@@ -65,7 +65,7 @@ STATUS_PATH::STATUS_PATH(const char *file, const char *dir, const char *lang)
         strcpy(m_language, lang);
     m_ini[0] = 0;
     if (lang)
-        sprintf(m_ini, aResourceTextsS_9, lang);
+        sprintf(m_ini, g_strResourceTextsIniInterfaceIni, lang);
 }
 
 // 0x10010090
@@ -107,7 +107,7 @@ const char *STATUS_PATH::ResolveIni(char *source)
             cursor = 0;
         }
         returned[0] = 0;
-        GetPrivateProfileStringA(AppName, keyName, g_defaultStrings, returned, 0x400, m_ini);
+        GetPrivateProfileStringA(g_strIniMainSection, keyName, g_defaultStrings, returned, 0x400, m_ini);
         strcat(destination, returned);
         mark = FindMarker(cursor, g_iniNextMarker);
     } while (mark);
@@ -125,7 +125,7 @@ const char *STATUS_PATH::ResolveHashString(char *buffer, const char *text)
         return 0;
     if (!text)
         return text;
-    sprintf(buffer, aS_13, text);
+    sprintf(buffer, g_strFormatHashTag_13, text);
     return ResolveIni(buffer);
 }
 
@@ -354,7 +354,7 @@ void STATUS_PATH::GetRectScaled(const char *app, const char *key, int *out, floa
     }
     strcpy(tmp, expanded);
 
-    sscanf(tmp, aDDDD, out, out + 1, out + 2, out + 3);
+    sscanf(tmp, g_strFormatInt4, out, out + 1, out + 2, out + 3);
     out[0] = (int)((double)out[0] * sx);
     out[1] = (int)((double)out[1] * sy);
     out[2] = (int)((double)out[2] * sx);
@@ -388,7 +388,7 @@ void STATUS_PATH::GetRect(const char *app, const char *key, int *out)
     strcpy(tmp, expanded);
 
     int left, top, width, height;
-    sscanf(tmp, aDDDD_0, &left, &top, &width, &height);
+    sscanf(tmp, g_strFormatInt4_0, &left, &top, &width, &height);
     out[0] = left;
     out[1] = top;
     out[2] = width + left;
@@ -422,7 +422,7 @@ void STATUS_PATH::GetRectEx(const char *app, const char *key, int *out, float sx
     strcpy(tmp, expanded);
 
     int left, top, width, height;
-    sscanf(tmp, aDDDD_0, &left, &top, &width, &height);
+    sscanf(tmp, g_strFormatInt4_0, &left, &top, &width, &height);
     out[0] = (int)((double)left * sx);
     out[1] = (int)((double)top * sy);
     out[2] = (int)((double)(width + left) * sx);
@@ -456,7 +456,7 @@ void STATUS_PATH::GetRectWithText(const char *app, const char *key, int *out, ch
     strcpy(tmp, expanded);
 
     int left, top, width, height;
-    sscanf(tmp, aDDDDS, &left, &top, &width, &height, extra);
+    sscanf(tmp, g_strFormatInt4Str, &left, &top, &width, &height, extra);
     out[0] = left;
     out[1] = top;
     out[2] = width + left;
@@ -488,7 +488,7 @@ int STATUS_PATH::GetPair(const char *app, const char *key, int *out)
         expanded[outPos] = 0;
     }
     strcpy(tmp, expanded);
-    return sscanf(tmp, aDD_5, out, out + 1);
+    return sscanf(tmp, g_strFormatInt2_5, out, out + 1);
 }
 
 // 0x10010FB0
@@ -516,7 +516,7 @@ void STATUS_PATH::GetPairScaled(const char *app, const char *key, int *out, floa
         expanded[outPos] = 0;
     }
     strcpy(tmp, expanded);
-    sscanf(tmp, aDD_5, out, out + 1);
+    sscanf(tmp, g_strFormatInt2_5, out, out + 1);
     out[0] = (int)((double)out[0] * scale);
     out[1] = (int)((double)out[1] * scale);
 }

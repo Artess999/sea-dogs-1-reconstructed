@@ -24,7 +24,7 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
 
     panel->m_redraw = 1;
     BlitRect(panel->m_surface8, panel->m_surface4, &edit->m_rect, 0, 0, 0);
-    int fontId = ArgList->GetFont(edit->m_fontName, edit->m_fontSize);
+    int fontId = g_uiFont->GetFont(edit->m_fontName, edit->m_fontSize);
     int top = edit->m_rect.top;
     int lines = edit->m_lineCount;
     int lineHeight = edit->m_lineHeight;
@@ -54,8 +54,8 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
                 strcpy(line, &line[1]);
             }
             int y = top + offset + lineHeight * (lineIndex - edit->m_topLine);
-            STATUS_DrawText(ArgList, edit->m_fontName, edit->m_fontSize, panel->m_surface8, edit->m_rect.left, y, 0, 1,
-                            edit->m_color, aS_14, line);
+            STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, panel->m_surface8, edit->m_rect.left, y, 0, 1,
+                            edit->m_color, g_strFormatStr_14, line);
         }
         else
         {
@@ -88,7 +88,7 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
                     if (word[0])
                     {
                         wordLength[wordCount] = strlen(word);
-                        ArgList->MeasureFont(fontId, word, &wordWidth[wordCount], 0);
+                        g_uiFont->MeasureFont(fontId, word, &wordWidth[wordCount], 0);
                         wordPointer = scan;
                         ++wordCount;
                         totalWidth = (float)wordWidth[wordCount - 1] + totalWidth;
@@ -109,8 +109,8 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
                 word[len] = 0;
                 int y = top + offset + lineHeight * (lineIndex - edit->m_topLine);
                 int x = (int)((double)edit->m_rect.left + pos);
-                STATUS_DrawText(ArgList, edit->m_fontName, edit->m_fontSize, panel->m_surface8, x, y, 0, 1,
-                                edit->m_color, aS_17, word);
+                STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, panel->m_surface8, x, y, 0, 1,
+                                edit->m_color, g_strFormatStr_17, word);
                 pos = (float)wordWidth[wi] + spacing + pos;
             }
         }
@@ -129,8 +129,8 @@ CCustomControl *__fastcall STATUS_CreateScroll(const char *app, const char *key,
     int value1;
     RECT rect;
 
-    const char *value = lpFileName->GetString(app, key);
-    sscanf(value, aDDDDDDDD, &value0, &value1, &value2, &value3);
+    const char *value = g_path->GetString(app, key);
+    sscanf(value, g_strFormatInt8, &value0, &value1, &value2, &value3);
     return wrapper->CreateCustomControl(id, &rect, 10, callback, (int)user);
 }
 
@@ -159,16 +159,16 @@ void __fastcall STATUS_LoadGoods()
     memset(g_chestGoodsType, 0, sizeof(g_chestGoodsType));
 
     STATUS_IDF idf;
-    if (idf.Open(aResourceWorlds_6))
+    if (idf.Open(g_strResourceWorldsGoodsIdfLower))
     {
         for (int i = 0; i < idf.m_recordCount; ++i)
         {
-            if (!idf.FindField(i, aName_6))
+            if (!idf.FindField(i, g_strName_6))
                 break;
-            const char *type = idf.FindField(i, aType_3);
-            sscanf(type, aD_42, &g_chestGoodsType[i]);
-            const char *weight = idf.FindField(i, aWeight_0);
-            sscanf(weight, aD_43, &g_chestGoodsWeight[i]);
+            const char *type = idf.FindField(i, g_strType_3);
+            sscanf(type, g_strFormatInt_42, &g_chestGoodsType[i]);
+            const char *weight = idf.FindField(i, g_strWeight_0);
+            sscanf(weight, g_strFormatInt_43, &g_chestGoodsWeight[i]);
         }
         idf.Close();
     }
@@ -224,12 +224,12 @@ CSChest::~CSChest()
     catch (int errorCode)
     {
         g_log->v01(&errorCode);
-        g_log->v01(aCschestCschest);
+        g_log->v01(g_strLogCSChestDestructor);
         throw;
     }
     catch (...)
     {
-        g_log->v01(aCschestCschest);
+        g_log->v01(g_strLogCSChestDestructor);
         throw;
     }
 }
@@ -240,8 +240,8 @@ dword CSChest::Init()
     try
     {
         m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
-        const char *background = lpFileName->GetString(aSchest, aBackground_0);
-        m_surface4 = LoadTextureName(background, ReturnedString);
+        const char *background = g_path->GetString(g_strSChest, g_strBackground_0);
+        m_surface4 = LoadTextureName(background, g_scratchBuffer);
         m_offsetX = 0;
         m_offsetY = 0;
         m_wrapper->SetCallback(0, 0);
@@ -252,67 +252,67 @@ dword CSChest::Init()
         g_api2d->v08(m_surface4);
         m_surface4 = workSurface;
 
-        STATUS_CreateText(aSchest_0, aTitle0_0, m_surface4, (STATUS_ITEM_DESC *)&m_titles[0]);
+        STATUS_CreateText(g_strSChest_0, g_strTitle0_0, m_surface4, (STATUS_ITEM_DESC *)&m_titles[0]);
         char buffer[256];
         for (int i = 1; i < 64; ++i)
         {
-            sprintf(buffer, aTitleD_0, i);
-            if (!STATUS_CreateText(aSchest_1, buffer, m_surface4, (STATUS_ITEM_DESC *)&m_titles[i]))
+            sprintf(buffer, g_strTitleD_0, i);
+            if (!STATUS_CreateText(g_strSChest_1, buffer, m_surface4, (STATUS_ITEM_DESC *)&m_titles[i]))
                 break;
         }
 
-        STATUS_CreateButton(aSstuff_10, aLbStuff_0, m_surface4, 1, 0, 15, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSStuff_10, g_strLbStuff_0, m_surface4, 1, 0, 15, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[1], m_wrapper);
-        STATUS_CreateButton(aSstuff_11, aLbGoods_0, m_surface4, 2, 0, 15, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSStuff_11, g_strLbGoods_0, m_surface4, 2, 0, 15, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[2], m_wrapper);
-        STATUS_CreateButton(aSstuff_12, aLbShip_0, m_surface4, 3, 0, 15, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSStuff_12, g_strLbShip_0, m_surface4, 3, 0, 15, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[3], m_wrapper);
-        STATUS_CreateButton(aSstuff_13, aLbLogbook_0, m_surface4, 5, 0, 15, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSStuff_13, g_strLbLogBook_0, m_surface4, 5, 0, 15, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[5], m_wrapper);
-        STATUS_CreateButton(aSstuff_14, aLbChest_0, m_surface4, 4, 0, 15, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSStuff_14, g_strLbChest_0, m_surface4, 4, 0, 15, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[4], m_wrapper);
-        STATUS_CreateButton(aSstuff_15, aLbExit_0, m_surface4, 0, 0, 15, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSStuff_15, g_strLbExit_0, m_surface4, 0, 0, 15, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[0], m_wrapper);
         ((CButton *)m_buttons[4].m_control)->SetState(0);
 
-        STATUS_CreateButton(aSchest_2, aLbItemup, m_surface4, 6, 0, 31, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSChest_2, g_strLbItemUp, m_surface4, 6, 0, 31, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[6], m_wrapper);
-        STATUS_CreateButton(aSchest_3, aLbItemdown, m_surface4, 7, 0, 31, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSChest_3, g_strLbItemDown, m_surface4, 7, 0, 31, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[7], m_wrapper);
-        STATUS_CreateButton(aSchest_4, aLbDescup, m_surface4, 8, 0, 31, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSChest_4, g_strLbDescUp, m_surface4, 8, 0, 31, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[8], m_wrapper);
-        STATUS_CreateButton(aSchest_5, aLbDescdown, m_surface4, 9, 0, 31, (int)ButtonCallback, this,
+        STATUS_CreateButton(g_strSChest_5, g_strLbDescDown, m_surface4, 9, 0, 31, (int)ButtonCallback, this,
                             (STATUS_ITEM_DESC *)&m_buttons[9], m_wrapper);
 
-        m_editInventory =
-            STATUS_CreateEdit(aSchest_6, aEditinventory, m_surface4, 2, (int)EditInventoryCallback, this, m_wrapper);
+        m_editInventory = STATUS_CreateEdit(g_strSChest_6, g_strEditInventory, m_surface4, 2,
+                                            (int)EditInventoryCallback, this, m_wrapper);
         m_editInventory->SetScrollOffset(0);
 
-        m_scroll = STATUS_CreateScroll(aSchest_7, aScrollInventor, m_surface4, m_wrapper, 0, &m_scrollData,
+        m_scroll = STATUS_CreateScroll(g_strSChest_7, g_strScrollInventory, m_surface4, m_wrapper, 0, &m_scrollData,
                                        (int)Scroll_Tovar, this);
         m_scroll->SetRange(0, 0, 10);
 
         m_inventoryImage = -1;
         m_inventoryCount = 0;
         m_selectedItem = 0;
-        m_editInvText =
-            STATUS_CreateEdit(aSchest_8, aEditinvtext, m_surface4, 0, (int)STATUS_EditTextCallback, this, m_wrapper);
+        m_editInvText = STATUS_CreateEdit(g_strSChest_8, g_strEditInvText, m_surface4, 0, (int)STATUS_EditTextCallback,
+                                          this, m_wrapper);
         m_editInvText->SetScrollOffset(0);
         m_editInvText->SetLineHeight(m_editInvText->m_lineHeight - 1);
         m_scroll->SetPageSize(m_editInventory->m_visibleLines);
         m_scroll->SetRange(0, 0, m_inventoryCount);
-        lpFileName->GetRectEx(aSchest_9, aInvPictRect, (int *)&m_inventoryPictRect, g_scaleXBase, g_scaleYBase);
+        g_path->GetRectEx(g_strSChest_9, g_strInvPictRect, (int *)&m_inventoryPictRect, g_scaleXBase, g_scaleYBase);
         return 1;
     }
     catch (int errorCode)
     {
         g_log->v01(&errorCode);
-        g_log->v01(aVoidCschestIni);
+        g_log->v01(g_strLogCSChestInit);
         throw;
     }
     catch (...)
     {
-        g_log->v01(aVoidCschestIni);
+        g_log->v01(g_strLogCSChestInit);
         throw;
     }
 }
@@ -349,12 +349,12 @@ dword CSChest::Start()
     catch (int errorCode)
     {
         g_log->v01(&errorCode);
-        g_log->v01(aVoidCschestSta);
+        g_log->v01(g_strLogCSChestStart);
         throw;
     }
     catch (...)
     {
-        g_log->v01(aVoidCschestSta);
+        g_log->v01(g_strLogCSChestStart);
         throw;
     }
 }
@@ -387,12 +387,12 @@ dword CSChest::Realize()
     catch (int errorCode)
     {
         g_log->v01(&errorCode);
-        g_log->v01(aBoolCschestRea);
+        g_log->v01(g_strLogCSChestRealize);
         throw;
     }
     catch (...)
     {
-        g_log->v01(aBoolCschestRea);
+        g_log->v01(g_strLogCSChestRealize);
         throw;
     }
 }
@@ -413,12 +413,12 @@ dword CSChest::Execute(dword delta)
     catch (int errorCode)
     {
         g_log->v01(&errorCode);
-        g_log->v01(aBoolCschestExe);
+        g_log->v01(g_strLogCSChestExecute);
         throw;
     }
     catch (...)
     {
-        g_log->v01(aBoolCschestExe);
+        g_log->v01(g_strLogCSChestExecute);
         throw;
     }
 }
@@ -481,12 +481,12 @@ dword CSChest::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     catch (int errorCode)
     {
         g_log->v01(&errorCode);
-        g_log->v01(aBoolCschestPro);
+        g_log->v01(g_strLogCSChestProcessMessage);
         throw;
     }
     catch (...)
     {
-        g_log->v01(aBoolCschestPro);
+        g_log->v01(g_strLogCSChestProcessMessage);
         throw;
     }
 }
@@ -555,12 +555,12 @@ void __fastcall CSChest::ButtonCallback(CButton *button, char *userData)
     catch (int errorCode)
     {
         g_log->v01(&errorCode);
-        g_log->v01(aVoidCschestBut);
+        g_log->v01(g_strLogCSChestButtonCallback);
         throw;
     }
     catch (...)
     {
-        g_log->v01(aVoidCschestBut);
+        g_log->v01(g_strLogCSChestButtonCallback);
         throw;
     }
 }
@@ -582,10 +582,10 @@ void CSChest::NewInventorySelect(long index)
             GAME_ITEM *item = &g_data->m_items[itemId];
             if (strlen(item->m_filename))
             {
-                sprintf(buffer, aGoodsItemsSTga, item->m_filename);
+                sprintf(buffer, g_strGoodsItemsTga, item->m_filename);
                 m_inventoryImage = LoadCachedImage(buffer, g_chestTexturePrefix);
             }
-            sprintf(fileName, aResourceTextsS_0, g_localeInfo->m_name, item->m_description);
+            sprintf(fileName, g_strResourceTextsGoodsItemsTxt, g_localeInfo->m_name, item->m_description);
             try
             {
                 STATUS_LoadTextFromFile(fileName, source, 0x1000);
@@ -593,12 +593,12 @@ void CSChest::NewInventorySelect(long index)
             catch (int errorCode)
             {
                 g_log->v01(&errorCode);
-                g_log->v01(aLoadtextfromfi);
+                g_log->v01(g_strLogLoadTextFromFile);
                 throw;
             }
             catch (...)
             {
-                g_log->v01(aLoadtextfromfi);
+                g_log->v01(g_strLogLoadTextFromFile);
                 throw;
             }
             try
@@ -608,12 +608,12 @@ void CSChest::NewInventorySelect(long index)
             catch (int errorCode)
             {
                 g_log->v01(&errorCode);
-                g_log->v01(aEditinvtextSet);
+                g_log->v01(g_strLogEditInvTextSetText);
                 throw;
             }
             catch (...)
             {
-                g_log->v01(aEditinvtextSet);
+                g_log->v01(g_strLogEditInvTextSetText);
                 throw;
             }
             m_editInvText->m_topLine = 0;
@@ -624,12 +624,12 @@ void CSChest::NewInventorySelect(long index)
     catch (int errorCode)
     {
         g_log->v01(&errorCode);
-        g_log->v01(aVoidCschestNew);
+        g_log->v01(g_strLogCSChestNewInventorySelect);
         throw;
     }
     catch (...)
     {
-        g_log->v01(aVoidCschestNew);
+        g_log->v01(g_strLogCSChestNewInventorySelect);
         throw;
     }
 }
@@ -653,12 +653,12 @@ void __fastcall CSChest::EditInventoryCallback(CEdit *edit, char *userData)
     catch (int errorCode)
     {
         g_log->v01(&errorCode);
-        g_log->v01(aVoidCschestEdi);
+        g_log->v01(g_strLogCSChestEditInventoryCallback);
         throw;
     }
     catch (...)
     {
-        g_log->v01(aVoidCschestEdi);
+        g_log->v01(g_strLogCSChestEditInventoryCallback);
         throw;
     }
 }
@@ -672,7 +672,8 @@ void CSChest::DrawInventory()
 
         int textWidth = 0;
         int textHeight = 0;
-        ArgList->Measure(m_editInventory->m_fontName, m_editInventory->m_fontSize, 1, aWicked, &textWidth, &textHeight);
+        g_uiFont->Measure(m_editInventory->m_fontName, m_editInventory->m_fontSize, 1, g_strSampleWicked, &textWidth,
+                          &textHeight);
 
         int first = m_scroll->m_pos;
         int end = m_editInventory->m_visibleLines + m_scroll->m_pos;
@@ -696,10 +697,10 @@ void CSChest::DrawInventory()
             }
             int itemIndex = m_inventoryItems[i];
             GAME_ITEM *item = &g_data->m_items[itemIndex];
-            sprintf(buffer, aResourceTextsS, g_localeInfo->m_name, item->m_description);
+            sprintf(buffer, g_strResourceTextsGoodsItemsNme, g_localeInfo->m_name, item->m_description);
             STATUS_LoadTextFromFile(buffer, source, 0x100);
-            STATUS_DrawText(ArgList, m_editInventory->m_fontName, m_editInventory->m_fontSize, m_surface8, x, y, 0, 1,
-                            m_editInventory->m_color, aS_6, source);
+            STATUS_DrawText(g_uiFont, m_editInventory->m_fontName, m_editInventory->m_fontSize, m_surface8, x, y, 0, 1,
+                            m_editInventory->m_color, g_strFormatStr_6, source);
         }
         ((CControl *)m_buttons[6].m_control)->Update();
         ((CControl *)m_buttons[7].m_control)->Update();
@@ -708,12 +709,12 @@ void CSChest::DrawInventory()
     catch (int errorCode)
     {
         g_log->v01(&errorCode);
-        g_log->v01(aVoidCschestDra);
+        g_log->v01(g_strLogCSChestDrawInventory);
         throw;
     }
     catch (...)
     {
-        g_log->v01(aVoidCschestDra);
+        g_log->v01(g_strLogCSChestDrawInventory);
         throw;
     }
 }

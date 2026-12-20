@@ -30,8 +30,8 @@ VAPI *g_api = 0;                       // 0x10025EC0
 VAPI_DISPATCH_OBJECT *g_dispatch = 0;  // 0x10025EC4
 API2D *g_api2d = 0;                    // 0x10025EC8
 LOG *g_log = 0;                        // 0x10025638
-STATUS_FONT *ArgList = 0;              // 0x10025EDC
-STATUS_PATH *lpFileName = 0;           // 0x10025EBC
+STATUS_FONT *g_uiFont = 0;             // 0x10025EDC
+STATUS_PATH *g_path = 0;               // 0x10025EBC
 STATUS_DATA *g_data = 0;               // 0x1002451C
 STATUS_PLAYER *g_player = 0;           // 0x10025EF4
 STATUS_UI_MANAGER g_ui;                // 0x100242C8
@@ -45,7 +45,7 @@ int g_defaultValueC = 3000;            // 0x10023468
 float g_scaleX = 1.0f;                 // 0x1002346C
 float g_scaleY = 1.0f;                 // 0x10023470
 dword g_currentSurface = 0xFFFFFFFF;   // 0x10023474
-char ReturnedString[0x1000];           // 0x10024528
+char g_scratchBuffer[0x1000];          // 0x10024528
 
 CLogBook *g_logBook = 0;  // 0x10025EF0
 CSChest *g_chest = 0;     // 0x10025EEC

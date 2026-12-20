@@ -294,7 +294,7 @@ STATUS_FONT::STATUS_FONT(VAPI *api, API2D *api2d)
     m_api2d = (API2D *)api->v59(api->v50(), 1);
     if (m_api && m_api2d)
     {
-        m_path = new STATUS_PATH(aFontsIni, aResourceIni, g_emptyLanguage);
+        m_path = new STATUS_PATH(g_strFontsIni, g_strResourceIniDir, g_emptyLanguage);
         m_fontCount = 0;
         m_scale = 1.0f;
         m_surface = m_api2d->v02(&rc);
@@ -307,7 +307,7 @@ STATUS_FONT::STATUS_FONT(VAPI *api, API2D *api2d)
     }
     else
     {
-        OutputDebugStringA(aErrorNewfontAp);
+        OutputDebugStringA(g_strErrorNewFontNoApi);
     }
 }
 
@@ -343,7 +343,8 @@ int STATUS_FONT::GetFont(char *faceName, int size)
     GAME_INFO *info = (GAME_INFO *)m_api->v31();
     if (info)
     {
-        sscanf(m_path->GetString(info->m_name, faceName), aFDDS, &configScale, &cWeight, &charSet, pszFaceName);
+        sscanf(m_path->GetString(info->m_name, faceName), g_strFormatFontConfig, &configScale, &cWeight, &charSet,
+               pszFaceName);
     }
 
     int pixelHeight = (int)((double)size * scale * configScale);
@@ -367,7 +368,7 @@ int STATUS_FONT::GetFont(char *faceName, int size)
     strcpy(fontEntry->faceName, faceName);
     fontEntry->bold = 0;
     char *lowerName = _strlwr(fontEntry->faceName);
-    if (!_strcmpi(lowerName, String2))
+    if (!_strcmpi(lowerName, g_strAppNameSeaDogs))
         fontEntry->bold = 1;
 
     HGDIOBJ oldFont = SelectObject(m_hdc, fontEntry->font);

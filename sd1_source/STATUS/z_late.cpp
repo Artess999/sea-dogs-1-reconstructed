@@ -30,12 +30,12 @@ dword CLogBook::SetCurrentQuest(long quest)
     catch (int errorCode)
     {
         g_log->v01(&errorCode);
-        g_log->v01(aVoidClogbookSe);
+        g_log->v01(g_strLogCLogBookSetCurrentQuest);
         throw;
     }
     catch (...)
     {
-        g_log->v01(aVoidClogbookSe);
+        g_log->v01(g_strLogCLogBookSetCurrentQuest);
         throw;
     }
 }

@@ -74,7 +74,7 @@ CButton::CButton(API2D *api2d)
     m_17C = 0;
     m_24 = 0;
     m_180 = 0;
-    strcpy(m_title, aClick);
+    strcpy(m_title, g_strDefaultTitleClick);
 }
 
 // 0x1000EE80
@@ -279,7 +279,7 @@ int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword
     strcpy(m_fontName, fontName);
     m_mode = 0;
     m_measuredHeight = 0;
-    m_font->Measure(m_fontName, fontSize, 1, aAbcd, 0, &m_measuredHeight);
+    m_font->Measure(m_fontName, fontSize, 1, g_strSampleAbcd, 0, &m_measuredHeight);
     m_lineHeight = m_measuredHeight;
     if (m_lineHeight <= 0)
         m_lineHeight = fontSize;
@@ -301,7 +301,7 @@ BOOL __fastcall IsEditCharAllowed(unsigned char ch)
     if ((ch >= 0x41 && ch <= 0x5A) || (ch >= 0x61 && ch <= 0x7A) || (ch >= 0x30 && ch <= 0x39))
         return 1;
     if ((ch < 0xC0 || ch > 0xDF) && ch < 0xE0)
-        return strchr(Str, ch) != 0;
+        return strchr(g_strTokenDelimiters, ch) != 0;
     return 1;
 }
 
@@ -460,7 +460,7 @@ int CEdit::SetIntText(int value)
     char buffer[256];
     m_relayout = 1;
     memset(m_text, 0, 0x1000);
-    sprintf(buffer, aD_69, value);
+    sprintf(buffer, g_strFormatInt_69, value);
     m_relayout = 1;
     int len = (int)strlen(buffer);
     if (len >= 4096)

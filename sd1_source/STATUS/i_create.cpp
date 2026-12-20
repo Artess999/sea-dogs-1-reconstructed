@@ -6,11 +6,11 @@
 // 0x100049D0
 int __fastcall STATUS_GetIniRect(const char *app, const char *key, int flags, int dx, int dy, int surface, RECT *out)
 {
-    const char *value = lpFileName->GetString(app, key);
+    const char *value = g_path->GetString(app, key);
     if (strlen(value))
     {
         int vals[5];
-        sscanf(value, aDDDDD_0, &vals[0], &vals[1], &vals[2], &vals[3], &vals[4]);
+        sscanf(value, g_strFormatInt5_0, &vals[0], &vals[1], &vals[2], &vals[3], &vals[4]);
         int x1 = vals[1] + dx;
         int y1 = vals[3] + dx;
         int x2 = vals[2] + dy;
@@ -37,11 +37,11 @@ void __fastcall STATUS_ParseRect(const char *value, RECT *rect, int *outX, int *
     char buffer[256];
     const char *mark;
 
-    mark = FindMarker(value, aXo);
+    mark = FindMarker(value, g_strTextXoMarker);
     if (mark)
     {
         STATUS_CutToken(mark, buffer, g_xoDelim);
-        sscanf(buffer, aD_25, &coordX);
+        sscanf(buffer, g_strFormatInt_25, &coordX);
         centerOffset = rect->right / 2;
         resultX = (int)((double)coordX * g_scaleXBase - (double)centerOffset);
     }
@@ -49,11 +49,11 @@ void __fastcall STATUS_ParseRect(const char *value, RECT *rect, int *outX, int *
     {
         resultX = centerOffset;
     }
-    mark = FindMarker(value, aYo);
+    mark = FindMarker(value, g_strTextYoMarker);
     if (mark)
     {
         STATUS_CutToken(mark, buffer, g_yoDelim);
-        sscanf(buffer, aD_26, &coordY);
+        sscanf(buffer, g_strFormatInt_26, &coordY);
         centerOffset = rect->bottom / 2;
         resultY = (int)((double)coordY * g_scaleYBase - (double)centerOffset);
     }
@@ -61,32 +61,32 @@ void __fastcall STATUS_ParseRect(const char *value, RECT *rect, int *outX, int *
     {
         resultY = centerOffset;
     }
-    mark = FindMarker(value, aXl);
+    mark = FindMarker(value, g_strTextXlMarker);
     if (mark)
     {
         STATUS_CutToken(mark, buffer, g_xlDelim);
-        sscanf(buffer, aD_27, &coordX);
+        sscanf(buffer, g_strFormatInt_27, &coordX);
         resultX = (int)((double)coordX * g_scaleXBase);
     }
-    mark = FindMarker(value, aYl);
+    mark = FindMarker(value, g_strTextYlMarker);
     if (mark)
     {
         STATUS_CutToken(mark, buffer, g_ylDelim);
-        sscanf(buffer, aD_28, &coordY);
+        sscanf(buffer, g_strFormatInt_28, &coordY);
         resultY = (int)((double)coordY * g_scaleYBase);
     }
-    mark = FindMarker(value, aXr);
+    mark = FindMarker(value, g_strTextXrMarker);
     if (mark)
     {
         STATUS_CutToken(mark, buffer, g_xrDelim);
-        sscanf(buffer, aD_29, &coordX);
+        sscanf(buffer, g_strFormatInt_29, &coordX);
         resultX = (int)((double)coordX * g_scaleXBase - (double)rect->right);
     }
-    mark = FindMarker(value, aYr);
+    mark = FindMarker(value, g_strTextYrMarker);
     if (mark)
     {
         STATUS_CutToken(mark, buffer, g_yrDelim);
-        sscanf(buffer, aD_30, &coordY);
+        sscanf(buffer, g_strFormatInt_30, &coordY);
         resultY = (int)((double)coordY * g_scaleYBase - (double)rect->bottom);
     }
     *outX = resultX;
@@ -116,57 +116,57 @@ int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, 
     memset(desc, 0, 0x1D0);
     desc->m_type = -1;
     desc->m_surfaces[0] = (int)0xFFFFFB2E;
-    value = lpFileName->GetString(app, key);
+    value = g_path->GetString(app, key);
     if (!strlen(value))
         return 0;
 
-    mark = FindMarker(value, aFont);
+    mark = FindMarker(value, g_strTextFontTag);
     if (mark)
     {
         const char *rest = STATUS_CutToken(mark, fontName, g_textFontDelim);
-        sscanf(rest, aDD_0, &fontSize, &alreadyScaled);
+        sscanf(rest, g_strFormatInt2_0, &fontSize, &alreadyScaled);
         if (!alreadyScaled && g_scaleXBase != 0.0f)
             fontSize = (int)((double)fontSize / ((double)g_scaleXBase + 0.1));
     }
-    mark = FindMarker(value, aFile);
+    mark = FindMarker(value, g_strTextFileTag);
     if (mark)
     {
         STATUS_CutToken(mark, token, g_textFileQuote);
-        int handle = LoadCachedImage(token, ReturnedString);
+        int handle = LoadCachedImage(token, g_scratchBuffer);
         desc->m_surfaces[0] = handle;
         g_api2d->v07(handle, &imageRect);
         hasImage = 1;
     }
-    mark = FindMarker(value, aRgb);
+    mark = FindMarker(value, g_strTextRgbTag);
     if (mark)
     {
-        sscanf(mark, aDDD_2, &red, &green, &blue);
+        sscanf(mark, g_strFormatInt3_2, &red, &green, &blue);
         color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
-    mark = FindMarker(value, aTxt);
+    mark = FindMarker(value, g_strTextTextTag);
     if (mark)
     {
         STATUS_CutToken(mark, desc->m_text, g_textTextQuote);
-        ArgList->Measure(fontName, fontSize, 0, desc->m_text, &textWidth, &textHeight);
+        g_uiFont->Measure(fontName, fontSize, 0, desc->m_text, &textWidth, &textHeight);
         textRect.left = 0;
         textRect.top = 0;
         textRect.right = textWidth;
         textRect.bottom = textHeight;
     }
-    mark = FindMarker(value, aRun);
+    mark = FindMarker(value, g_strTextRunTag);
     if (mark)
     {
         STATUS_CutToken(mark, desc->m_fontName, g_textRunQuote);
         _strlwr(desc->m_fontName);
     }
-    mark = FindMarker(value, aRgbfont);
+    mark = FindMarker(value, g_strTextRgbFontTag);
     if (mark)
     {
-        sscanf(mark, aDDD_3, &red, &green, &blue);
-        ArgList->m_hasAvg = 1;
-        ArgList->m_avgR = red;
-        ArgList->m_avgG = green;
-        ArgList->m_avgB = blue;
+        sscanf(mark, g_strFormatInt3_3, &red, &green, &blue);
+        g_uiFont->m_hasAvg = 1;
+        g_uiFont->m_avgR = red;
+        g_uiFont->m_avgG = green;
+        g_uiFont->m_avgB = blue;
     }
     if (hasImage)
     {
@@ -195,10 +195,10 @@ int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, 
             BlitImageAuto(newSurface, oldSurface, 0, 0, 0);
     }
     OffsetRect(&workRect, desc->m_dx, desc->m_dy);
-    STATUS_DrawText(ArgList, fontName, fontSize, desc->m_surfaces[0], 0, 0, 0, 0, color, desc->m_text);
+    STATUS_DrawText(g_uiFont, fontName, fontSize, desc->m_surfaces[0], 0, 0, 0, 0, color, desc->m_text);
     if (surface >= 0)
-        STATUS_DrawText(ArgList, fontName, fontSize, surface, desc->m_dx, desc->m_dy, 0, 0, color, desc->m_text);
-    ArgList->m_hasAvg = 0;
+        STATUS_DrawText(g_uiFont, fontName, fontSize, surface, desc->m_dx, desc->m_dy, 0, 0, color, desc->m_text);
+    g_uiFont->m_hasAvg = 0;
     return 1;
 }
 
@@ -224,58 +224,58 @@ CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surfac
     int offsetX = 0;
     int offsetY = 0;
 
-    value = lpFileName->GetString(app, key);
+    value = g_path->GetString(app, key);
     if (!strlen(value))
         return 0;
 
-    mark = FindMarker(value, aFont_0);
+    mark = FindMarker(value, g_strEditFontTag);
     if (mark)
     {
         const char *rest = STATUS_CutToken(mark, fontName, g_editFontDelim);
-        sscanf(rest, aDD_1, &fontSize, &alreadyScaled);
+        sscanf(rest, g_strFormatInt2_1, &fontSize, &alreadyScaled);
         if (!alreadyScaled && g_scaleXBase != 0.0f)
             fontSize = (int)((double)fontSize / ((double)g_scaleXBase + 0.1));
     }
-    mark = FindMarker(value, aType_1);
+    mark = FindMarker(value, g_strEditTypeTag);
     if (mark)
     {
         STATUS_CutToken(mark, token, g_editTypeDelim);
-        sscanf(token, aD_31, &typeIndex);
+        sscanf(token, g_strFormatInt_31, &typeIndex);
     }
-    mark = FindMarker(value, aShadow);
+    mark = FindMarker(value, g_strEditShadowTag);
     if (mark)
     {
         STATUS_CutToken(mark, token, g_editShadowDelim);
-        sscanf(token, aD_32, &hasShadow);
+        sscanf(token, g_strFormatInt_32, &hasShadow);
     }
     rc.left = 0;
     rc.top = 0;
     rc.right = 0;
     rc.bottom = 0;
-    mark = FindMarker(value, aDx);
+    mark = FindMarker(value, g_strEditDxTag);
     if (mark)
     {
         STATUS_CutToken(mark, token, g_editDxQuote);
-        sscanf(token, aD_33, &dxValue);
+        sscanf(token, g_strFormatInt_33, &dxValue);
         rc.right = (int)((double)dxValue * (alreadyScaled ? g_scaleXBase : 1.0));
     }
-    mark = FindMarker(value, aDy);
+    mark = FindMarker(value, g_strEditDyTag);
     if (mark)
     {
         STATUS_CutToken(mark, token, g_editDyQuote);
-        sscanf(token, aD_34, &dyValue);
+        sscanf(token, g_strFormatInt_34, &dyValue);
         rc.bottom = (int)((double)dyValue * (alreadyScaled ? g_scaleYBase : 1.0));
     }
-    mark = FindMarker(value, aRgb_0);
+    mark = FindMarker(value, g_strEditRgbTag);
     if (mark)
     {
-        sscanf(mark, aDDD_4, &red, &green, &blue);
+        sscanf(mark, g_strFormatInt3_4, &red, &green, &blue);
         textColor = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
-    mark = FindMarker(value, aRgb1);
+    mark = FindMarker(value, g_strEditRgbBgrTag);
     if (mark)
     {
-        sscanf(mark, aDDD_5, &blue, &green, &red);
+        sscanf(mark, g_strFormatInt3_5, &blue, &green, &red);
         altColor = (blue & 0xFF) | ((green & 0xFF) << 8) | ((red & 0xFF) << 16);
     }
     STATUS_ParseRect(value, &rc, &offsetX, &offsetY);
@@ -284,7 +284,7 @@ CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surfac
         g_api2d->v07(g_typeImages[typeIndex * 8], &typeRect);
     if (hasShadow)
         BlitImageRect(surface, g_textureTrans, &rc, 1);
-    CEdit *edit = wrapper->CreateEdit(id, &rc, ArgList, fontName, fontSize, surface, callback, (int)thisArg);
+    CEdit *edit = wrapper->CreateEdit(id, &rc, g_uiFont, fontName, fontSize, surface, callback, (int)thisArg);
     edit->m_color = textColor;
     edit->m_48 = altColor;
     return edit;
@@ -306,86 +306,86 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
         return 0;
     memset(desc, 0, 0x174);
     desc->m_color = 6541055;  // 0x63CEFF
-    value = lpFileName->GetString(app, key);
+    value = g_path->GetString(app, key);
     if (!strlen(value))
         return 0;
 
-    mark = FindMarker(value, aFont_1);
+    mark = FindMarker(value, g_strLabelFontTag);
     if (mark)
     {
         const char *rest = STATUS_CutToken(mark, desc->m_fontName, g_labelFontDelim);
-        sscanf(rest, aDD_2, &desc->m_fontSize, &alreadyScaled);
+        sscanf(rest, g_strFormatInt2_2, &desc->m_fontSize, &alreadyScaled);
         if (!alreadyScaled && g_scaleXBase != 0.0f)
             desc->m_fontSize = (int)((double)desc->m_fontSize / ((double)g_scaleXBase + 0.1));
     }
-    mark = FindMarker(value, aTxt_0);
+    mark = FindMarker(value, g_strLabelTextTag);
     if (mark)
     {
         STATUS_CutToken(mark, desc->m_text, g_labelTextQuote);
-        ArgList->Measure(desc->m_fontName, desc->m_fontSize, textFlags, desc->m_text, &textWidth, &textHeight);
+        g_uiFont->Measure(desc->m_fontName, desc->m_fontSize, textFlags, desc->m_text, &textWidth, &textHeight);
         desc->m_rect.left = 0;
         desc->m_rect.top = 0;
         desc->m_rect.right = textWidth;
         desc->m_rect.bottom = textHeight;
     }
-    mark = FindMarker(value, aDx_0);
+    mark = FindMarker(value, g_strLabelDxTag);
     if (mark)
     {
         STATUS_CutToken(mark, token, g_labelDxQuote);
-        sscanf(token, aD_35, &dxValue);
+        sscanf(token, g_strFormatInt_35, &dxValue);
         desc->m_rect.right = (int)((double)dxValue * (alreadyScaled ? g_scaleXBase : 1.0));
     }
-    mark = FindMarker(value, aDy_0);
+    mark = FindMarker(value, g_strLabelDyTag);
     if (mark)
     {
         STATUS_CutToken(mark, token, g_labelDyQuote);
-        sscanf(token, aD_36, &dyValue);
+        sscanf(token, g_strFormatInt_36, &dyValue);
         desc->m_rect.bottom = (int)((double)dyValue * (alreadyScaled ? g_scaleYBase : 1.0));
     }
-    mark = FindMarker(value, aXo_0);
+    mark = FindMarker(value, g_strLabelXoMarker);
     if (mark)
     {
         xMarker = (int)mark;
         desc->m_flags |= 1;
     }
-    mark = FindMarker(value, aYo_0);
+    mark = FindMarker(value, g_strLabelYoMarker);
     if (mark)
     {
         yMarker = (int)mark;
         desc->m_flags |= 4;
     }
-    mark = FindMarker(value, aXl_0);
+    mark = FindMarker(value, g_strLabelXlMarker);
     if (mark)
         xMarker = (int)mark;
-    mark = FindMarker(value, aYl_0);
+    mark = FindMarker(value, g_strLabelYlMarker);
     if (mark)
         yMarker = (int)mark;
-    mark = FindMarker(value, aXr_0);
+    mark = FindMarker(value, g_strLabelXrMarker);
     if (mark)
     {
         xMarker = (int)mark;
         desc->m_flags |= 2;
     }
-    mark = FindMarker(value, aYr_0);
+    mark = FindMarker(value, g_strLabelYrMarker);
     if (mark)
     {
         yMarker = (int)mark;
         desc->m_flags |= 8;
     }
-    mark = FindMarker(value, aRgb_1);
+    mark = FindMarker(value, g_strLabelRgbTag);
     if (mark)
     {
-        sscanf(mark, aDDD_6, &red, &green, &blue);
+        sscanf(mark, g_strFormatInt3_6, &red, &green, &blue);
         desc->m_color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
-    mark = FindMarker(value, aRgbfont_0);
+    mark = FindMarker(value, g_strLabelRgbFontTag);
     if (mark)
     {
-        sscanf(mark, aDDD_7, &ArgList->m_avgR, &ArgList->m_avgG, &ArgList->m_avgB);
-        ArgList->m_hasAvg = 1;
+        sscanf(mark, g_strFormatInt3_7, &g_uiFont->m_avgR, &g_uiFont->m_avgG, &g_uiFont->m_avgB);
+        g_uiFont->m_hasAvg = 1;
     }
-    sscanf((const char *)xMarker, aD_37, &markerX);
-    sscanf((const char *)yMarker, aD_38, &markerY);
+    sscanf((const char *)xMarker, g_strFormatInt_37, &markerX);
+    sscanf((const char *)yMarker, g_strFormatInt_38, &markerY);
     int x = (int)((double)(baseX + markerX) * (alreadyScaled ? g_scaleXBase : 1.0));
     int y = (int)((double)(baseY + markerY) * (alreadyScaled ? g_scaleYBase : 1.0));
     desc->m_x = x;
@@ -403,9 +403,9 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
         drawY -= desc->m_rect.bottom;
     OffsetRect(&desc->m_rect, drawX, drawY);
     if (drawNow)
-        STATUS_DrawText(ArgList, desc->m_fontName, desc->m_fontSize, surface, desc->m_x, desc->m_y, (char)flags,
+        STATUS_DrawText(g_uiFont, desc->m_fontName, desc->m_fontSize, surface, desc->m_x, desc->m_y, (char)flags,
                         (char)textFlags, desc->m_color, desc->m_text);
-    ArgList->m_hasAvg = 0;
+    g_uiFont->m_hasAvg = 0;
     return 1;
 }
 
@@ -443,20 +443,20 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
         strcpy(savedAltText, desc->m_altText);
     memset(desc, 0, 0x1D0);
     fileName[0] = 0;
-    value = lpFileName->GetString(app, key);
+    value = g_path->GetString(app, key);
     if (!strlen(value))
         return 0;
 
     desc->m_type = -1;
-    mark = FindMarker(value, aFont_2);
+    mark = FindMarker(value, g_strButtonFontTag);
     if (mark)
     {
         const char *rest = STATUS_CutToken(mark, fontName, g_buttonFontDelim);
-        sscanf(rest, aDD_3, &fontSize, &alreadyScaled);
+        sscanf(rest, g_strFormatInt2_3, &fontSize, &alreadyScaled);
         if (!alreadyScaled && g_scaleXBase != 0.0f)
             fontSize = (int)((double)fontSize / ((double)g_scaleXBase + 0.1));
     }
-    mark = FindMarker(value, aFile_0);
+    mark = FindMarker(value, g_strButtonFileTag);
     if (mark)
     {
         STATUS_CutToken(mark, fileName, g_buttonFileQuote);
@@ -466,8 +466,8 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
             for (i = 0; i < 4; ++i)
             {
                 char *suffix = g_stateSuffixes[i];
-                sprintf(buffer, aSSTga, fileName, suffix);
-                int handle = LoadCachedImage(buffer, ReturnedString);
+                sprintf(buffer, g_strFormatStrStrTga, fileName, suffix);
+                int handle = LoadCachedImage(buffer, g_scratchBuffer);
                 if (handle >= 0)
                 {
                     g_api2d->v07(handle, &imageRect);
@@ -480,26 +480,26 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
             hasImageRect = 1;
         }
     }
-    mark = FindMarker(value, aType_2);
+    mark = FindMarker(value, g_strButtonTypeTag);
     if (mark)
     {
         STATUS_CutToken(mark, buffer, g_buttonTypeDelim);
-        sscanf(buffer, aD_39, &desc->m_type);
+        sscanf(buffer, g_strFormatInt_39, &desc->m_type);
     }
-    mark = FindMarker(value, aTxt1);
+    mark = FindMarker(value, g_strButtonAltTextTag);
     if (mark)
         STATUS_CutToken(mark, desc->m_altText, g_buttonAltTextQuote);
-    mark = FindMarker(value, aTxt_1);
+    mark = FindMarker(value, g_strButtonTextTag);
     if (mark)
     {
         STATUS_CutToken(mark, desc->m_text, g_buttonTextQuote);
         if (stateFlags & 0x80000)
             strcpy(desc->m_text, savedAltText);
         if (strlen(desc->m_text) <= 1)
-            sprintf(buffer, aS_5, desc->m_text);
+            sprintf(buffer, g_strFormatStr_5, desc->m_text);
         else
-            sprintf(buffer, aASa, desc->m_text);
-        ArgList->Measure(fontName, fontSize, 0, buffer, &textWidth, &textHeight);
+            sprintf(buffer, g_strFormatMeasureSample, desc->m_text);
+        g_uiFont->Measure(fontName, fontSize, 0, buffer, &textWidth, &textHeight);
         rect.left = 0;
         rect.top = 0;
         rect.right = textWidth;
@@ -514,53 +514,53 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
         dyValue = 0;
     }
     int flags = stateFlags & 0xFFF7FFFF;
-    mark = FindMarker(value, aDx_1);
+    mark = FindMarker(value, g_strButtonDxTag);
     if (mark)
     {
-        sscanf(mark, aD_40, &dxValue);
+        sscanf(mark, g_strFormatInt_40, &dxValue);
         rect.right = (int)((double)dxValue * (alreadyScaled ? g_scaleXBase : 1.0));
     }
-    mark = FindMarker(value, aDy_1);
+    mark = FindMarker(value, g_strButtonDyTag);
     if (mark)
     {
-        sscanf(mark, aD_41, &dyValue);
+        sscanf(mark, g_strFormatInt_41, &dyValue);
         rect.bottom = (int)((double)dyValue * (alreadyScaled ? g_scaleYBase : 1.0));
     }
-    mark = FindMarker(value, aRun_0);
+    mark = FindMarker(value, g_strButtonRunTag);
     if (mark)
         STATUS_CutToken(mark, desc->m_fontName, g_buttonRunQuote);
-    mark = FindMarker(value, aRgbn);
+    mark = FindMarker(value, g_strButtonRgbNormalTag);
     if (mark)
     {
-        sscanf(mark, aDDD_8, &red, &green, &blue);
+        sscanf(mark, g_strFormatInt3_8, &red, &green, &blue);
         normalColor = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
-    mark = FindMarker(value, aRgba);
+    mark = FindMarker(value, g_strButtonRgbHighlightTag);
     if (mark)
     {
-        sscanf(mark, aDDD_9, &red, &green, &blue);
+        sscanf(mark, g_strFormatInt3_9, &red, &green, &blue);
         highlightColor = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
-    mark = FindMarker(value, aRgbd);
+    mark = FindMarker(value, g_strButtonRgbDownTag);
     if (mark)
     {
-        sscanf(mark, aDDD_10, &red, &green, &blue);
+        sscanf(mark, g_strFormatInt3_10, &red, &green, &blue);
         downColor = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
-    mark = FindMarker(value, aRgbi);
+    mark = FindMarker(value, g_strButtonRgbDisabledTag);
     if (mark)
     {
-        sscanf(mark, aDDD_11, &red, &green, &blue);
+        sscanf(mark, g_strFormatInt3_11, &red, &green, &blue);
         disabledColor = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
-    mark = FindMarker(value, aRgbfont_1);
+    mark = FindMarker(value, g_strButtonRgbFontTag);
     if (mark)
     {
-        sscanf(mark, aDDD_12, &red, &green, &blue);
-        ArgList->m_hasAvg = 1;
-        ArgList->m_avgR = red;
-        ArgList->m_avgG = green;
-        ArgList->m_avgB = blue;
+        sscanf(mark, g_strFormatInt3_12, &red, &green, &blue);
+        g_uiFont->m_hasAvg = 1;
+        g_uiFont->m_avgR = red;
+        g_uiFont->m_avgG = green;
+        g_uiFont->m_avgB = blue;
     }
     if (strlen(fileName))
         rect = imageRect;
@@ -595,7 +595,7 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
             DrawImageRaw(surf, surface, &surfaceRect, &rect, 0);
         }
         if (strlen(desc->m_text))
-            STATUS_DrawText(ArgList, fontName, fontSize, desc->m_surfaces[i], (rect.right - rect.left) / 2,
+            STATUS_DrawText(g_uiFont, fontName, fontSize, desc->m_surfaces[i], (rect.right - rect.left) / 2,
                             (rect.bottom - rect.top) / 2 + 1, 5, 0, colors[i], desc->m_text);
     }
     CButton *button = wrapper->CreateButton(id, &rect, flags, buttonFlags, callback, (dword)thisArg);
@@ -605,6 +605,6 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
         button->m_btnColors[i] = colors[i];
         button->m_btnSurfaces[i] = desc->m_surfaces[i];
     }
-    ArgList->m_hasAvg = 0;
+    g_uiFont->m_hasAvg = 0;
     return 1;
 }
