@@ -8,9 +8,9 @@ FISH_GROUP::FISH_GROUP()
     m_count = 0;
     m_vz = 0.0f;
     m_vx = 0.0f;
-    m_24 = 0.0f;
-    m_20 = 0.0f;
-    m_28 = 0.0f;
+    m_wanderZ = 0.0f;
+    m_wanderX = 0.0f;
+    m_yOffset = 0.0f;
 }
 
 FISH_GROUP::~FISH_GROUP()
@@ -48,69 +48,69 @@ void FISH_GROUP::Clear()
 
 void FISH_GROUP::AddForce(FISH_GROUP *other)
 {
-    float dx = m_x - other->m_x;
-    float dz = m_z - other->m_z;
-    float d2 = dz * dz + dx * dx;
-    if (d2 != 0.0f)
+    float offsetX = m_x - other->m_x;
+    float offsetZ = m_z - other->m_z;
+    float distanceSq = offsetZ * offsetZ + offsetX * offsetX;
+    if (distanceSq != 0.0f)
     {
-        float inv = 1.0f / d2;
-        m_forceX += inv * dx;
-        m_forceZ += inv * dz;
+        float inverseDistanceSq = 1.0f / distanceSq;
+        m_forceX += inverseDistanceSq * offsetX;
+        m_forceZ += inverseDistanceSq * offsetZ;
     }
 }
 
 void FISH_GROUP::Update(float x, float z, float delta)
 {
-    float dx = x - m_x;
-    float dz = z - m_z;
-    float d2 = dz * dz + dx * dx;
+    float offsetX = x - m_x;
+    float offsetZ = z - m_z;
+    float distanceSq = offsetZ * offsetZ + offsetX * offsetX;
 
-    if (d2 < 4.0f)
+    if (distanceSq < 4.0f)
     {
-        if (d2 > 1.0f)
+        if (distanceSq > 1.0f)
         {
-            float f = d2 - 1.0f;
-            dx *= f;
-            dz *= f;
+            float pushScale = distanceSq - 1.0f;
+            offsetX *= pushScale;
+            offsetZ *= pushScale;
         }
         else
         {
-            dx = -dx;
-            dz = -dz;
+            offsetX = -offsetX;
+            offsetZ = -offsetZ;
         }
     }
 
-    m_y = (d2 > 400.0f) ? -1.0f : -0.2f;
+    m_y = (distanceSq > 400.0f) ? -1.0f : -0.2f;
 
-    bool visible = d2 < 900.0f;
+    bool visible = distanceSq < 900.0f;
 
-    if (d2 != 0.0f)
+    if (distanceSq != 0.0f)
     {
-        float inv = 1.0f / (float)sqrt(d2);
-        dx *= inv;
-        dz *= inv;
+        float inverseDistance = 1.0f / (float)sqrt(distanceSq);
+        offsetX *= inverseDistance;
+        offsetZ *= inverseDistance;
     }
 
-    float fx, fz;
-    fx = m_forceX * 0.8f + dx * 0.5f;
-    fz = m_forceZ * 0.8f + dz * 0.5f;
+    float combinedForceX, combinedForceZ;
+    combinedForceX = m_forceX * 0.8f + offsetX * 0.5f;
+    combinedForceZ = m_forceZ * 0.8f + offsetZ * 0.5f;
 
     if ((rand() & 0x7F) == 0)
     {
-        m_20 = 0.05f - (float)rand() * 0.0000030518511f;
-        m_24 = 0.05f - (float)rand() * 0.0000030518511f;
+        m_wanderX = 0.05f - (float)rand() * 0.0000030518511f;
+        m_wanderZ = 0.05f - (float)rand() * 0.0000030518511f;
     }
 
     if ((rand() & 0x3F) == 0)
     {
-        float q = (float)(rand() & 3) * (1.0f / 3.0f);
-        m_28 = q * q * -0.2f;
+        float wave = (float)(rand() & 3) * (1.0f / 3.0f);
+        m_yOffset = wave * wave * -0.2f;
     }
 
-    float nx = (fx * 0.6f + m_20) * delta * 0.8f + m_vx;
-    float nz = (fz * 0.6f + m_24) * delta * 0.8f + m_vz;
-    m_vx = nx - nx * 0.0001f;
-    m_vz = nz - nz * 0.0001f;
+    float newVelocityX = (combinedForceX * 0.6f + m_wanderX) * delta * 0.8f + m_vx;
+    float newVelocityZ = (combinedForceZ * 0.6f + m_wanderZ) * delta * 0.8f + m_vz;
+    m_vx = newVelocityX - newVelocityX * 0.0001f;
+    m_vz = newVelocityZ - newVelocityZ * 0.0001f;
 
     if (m_vx > 0.5f)
         m_vx = 0.5f;
@@ -122,7 +122,7 @@ void FISH_GROUP::Update(float x, float z, float delta)
         m_vz = -0.5f;
 
     float newX = delta * m_vx + m_x;
-    float newY = m_28 + m_y;
+    float newY = m_yOffset + m_y;
     float newZ = delta * m_vz + m_z;
     m_x = newX;
     m_y = newY;
@@ -131,34 +131,34 @@ void FISH_GROUP::Update(float x, float z, float delta)
     for (int i = 0; i < m_count; ++i)
     {
         FISH_UNIT *unit = m_units[i];
-        unit->m_04 = visible;
-        float s = (float)sin(unit->m_yaw);
-        float c = (float)cos(unit->m_yaw);
-        float cdx = newX - unit->m_x;
-        float cdz = newZ - unit->m_z;
-        float cd2 = cdz * cdz + cdx * cdx;
-        if (cd2 != 0.0f)
+        unit->m_visible = visible;
+        float sinYaw = (float)sin(unit->m_yaw);
+        float cosYaw = (float)cos(unit->m_yaw);
+        float unitDx = newX - unit->m_x;
+        float unitDz = newZ - unit->m_z;
+        float unitDistanceSq = unitDz * unitDz + unitDx * unitDx;
+        if (unitDistanceSq != 0.0f)
         {
-            float inv = 1.0f / (float)sqrt(cd2);
-            cdx = cdx * inv;
-            cdz = cdz * inv;
+            float inverseDistance = 1.0f / (float)sqrt(unitDistanceSq);
+            unitDx = unitDx * inverseDistance;
+            unitDz = unitDz * inverseDistance;
         }
-        float v25 = cdx * c - cdz * s;
-        float v26 = cdz * c + cdx * s;
-        unit->m_speed += (v26 + 0.3f) * delta * 0.001f;
+        float lateralOffset = unitDx * cosYaw - unitDz * sinYaw;
+        float forwardOffset = unitDz * cosYaw + unitDx * sinYaw;
+        unit->m_speed += (forwardOffset + 0.3f) * delta * 0.001f;
         if (unit->m_speed > 0.4f)
             unit->m_speed = 0.4f;
         if (unit->m_speed < 0.1f)
             unit->m_speed = 0.1f;
 
-        if (v26 > 0.0f)
+        if (forwardOffset > 0.0f)
         {
-            if (v25 > 0.0f)
-                v25 = 2.0f - v25;
+            if (lateralOffset > 0.0f)
+                lateralOffset = 2.0f - lateralOffset;
             else
-                v25 = -2.0f - v25;
+                lateralOffset = -2.0f - lateralOffset;
         }
-        unit->m_yawVel += v25 * delta * 0.02f;
+        unit->m_yawVel += lateralOffset * delta * 0.02f;
         unit->m_pitchVel += (unit->m_y - newY) * delta * 0.01f;
     }
 }

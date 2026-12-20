@@ -25,7 +25,7 @@
 // The view/camera descriptor returned by VAPI v75(0): camera position at +0x18.
 struct FISH_VIEW
 {
-    char pad[0x18];
+    char pad_000[0x18];
     float x;  // +0x18
     float y;  // +0x1C
     float z;  // +0x20
@@ -40,8 +40,8 @@ public:
     void Update(float delta);
     void MakeMatrix(float *matrix);
 
-    byte m_04;         // +0x04
-    char pad[3];       // +0x05 .. +0x07
+    byte m_visible;    // +0x04
+    char pad_005[3];   // +0x05 .. +0x07
     float m_x;         // +0x08
     float m_y;         // +0x0C
     float m_z;         // +0x10
@@ -72,9 +72,9 @@ public:
     float m_z;              // +0x14
     float m_vx;             // +0x18
     float m_vz;             // +0x1C
-    float m_20;             // +0x20
-    float m_24;             // +0x24
-    float m_28;             // +0x28
+    float m_wanderX;        // +0x20
+    float m_wanderZ;        // +0x24
+    float m_yOffset;        // +0x28
     float m_forceX;         // +0x2C
     float m_forceZ;         // +0x30
 };
@@ -86,25 +86,25 @@ public:
     virtual ~FISH();
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
 
     bool Spawn();
 
-    dword m_04;               // +0x004
-    dword m_08;               // +0x008
-    dword m_0C;               // +0x00C
-    char m_pad10[0x74];       // +0x010 .. +0x083
+    dword unk_04;             // +0x004
+    dword unk_08;             // +0x008
+    dword m_flags;            // +0x00C
+    char pad_010[0x74];       // +0x010 .. +0x083
     VAPI *m_api;              // +0x084
     SERVICE *m_renderer;      // +0x088
     SEA_HEIGHT_API *m_sea;    // +0x08C
     long m_handle;            // +0x090
-    dword m_94;               // +0x094
-    byte m_98;                // +0x098
-    char m_pad99[3];          // +0x099 .. +0x09B
+    dword m_spawnTimer;       // +0x094
+    byte m_schoolActive;      // +0x098
+    char pad_099[3];          // +0x099 .. +0x09B
     FISH_GROUP m_groups[16];  // +0x09C .. +0x3DB
     FISH_UNIT m_units[16];    // +0x3DC .. +0x69B
-    dword m_69C;              // +0x69C
-    dword m_6A0;              // +0x6A0
+    dword m_groupCount;       // +0x69C
+    dword m_unitCount;        // +0x6A0
 };
 
 #endif
