@@ -37,8 +37,8 @@ byte VIDEO_AVI::Open(char *filename, unsigned int width, unsigned int height, by
     Close();
 
     m_compress = compress;
-    HRESULT hr = AVIFileOpenA(&m_file, filename, 0x1001, 0);
-    if (hr != AVIERR_OK)
+    HRESULT result = AVIFileOpenA(&m_file, filename, 0x1001, 0);
+    if (result != AVIERR_OK)
         return 0;
 
     m_stride = (int)(((width * 24 + 31) & ~31) / 8);
@@ -56,18 +56,18 @@ byte VIDEO_AVI::Open(char *filename, unsigned int width, unsigned int height, by
     m_bih.biClrImportant = 0;
     m_bih.biSizeImage = m_stride * height;
 
-    AVISTREAMINFOA psi;
-    memset(&psi, 0, sizeof(psi));
-    psi.fccType = streamtypeVIDEO;
-    psi.fccHandler = 0;
-    psi.dwScale = 1;
-    psi.dwRate = 25;
-    SetRect(&psi.rcFrame, 0, 0, width, height);
-    psi.dwSuggestedBufferSize = m_bih.biSizeImage;
-    strcpy(psi.szName, g_aviName);
+    AVISTREAMINFOA streamInfo;
+    memset(&streamInfo, 0, sizeof(streamInfo));
+    streamInfo.fccType = streamtypeVIDEO;
+    streamInfo.fccHandler = 0;
+    streamInfo.dwScale = 1;
+    streamInfo.dwRate = 25;
+    SetRect(&streamInfo.rcFrame, 0, 0, width, height);
+    streamInfo.dwSuggestedBufferSize = m_bih.biSizeImage;
+    strcpy(streamInfo.szName, g_aviName);
 
-    hr = AVIFileCreateStreamA(m_file, &m_stream, &psi);
-    if (hr != AVIERR_OK)
+    result = AVIFileCreateStreamA(m_file, &m_stream, &streamInfo);
+    if (result != AVIERR_OK)
     {
         AVIFileRelease(m_file);
         return 0;
@@ -77,11 +77,11 @@ byte VIDEO_AVI::Open(char *filename, unsigned int width, unsigned int height, by
     {
         m_compressed = m_stream;
         memset(&m_opts, 0, sizeof(m_opts));
-        LPAVICOMPRESSOPTIONS aopts = &m_opts;
-        if (AVISaveOptions(0, 0, 1, &m_compressed, (LPAVICOMPRESSOPTIONS FAR *)&aopts))
+        LPAVICOMPRESSOPTIONS optionsPtr = &m_opts;
+        if (AVISaveOptions(0, 0, 1, &m_compressed, (LPAVICOMPRESSOPTIONS FAR *)&optionsPtr))
         {
-            hr = AVIMakeCompressedStream(&m_stream, m_compressed, &m_opts, 0);
-            if (hr != AVIERR_OK)
+            result = AVIMakeCompressedStream(&m_stream, m_compressed, &m_opts, 0);
+            if (result != AVIERR_OK)
                 m_compress = 0;
         }
         else
@@ -90,8 +90,8 @@ byte VIDEO_AVI::Open(char *filename, unsigned int width, unsigned int height, by
         }
     }
 
-    hr = AVIStreamSetFormat(m_stream, 0, &m_bih, sizeof(m_bih));
-    if (hr != AVIERR_OK)
+    result = AVIStreamSetFormat(m_stream, 0, &m_bih, sizeof(m_bih));
+    if (result != AVIERR_OK)
     {
         AVIStreamRelease(m_stream);
         if (m_compress)
@@ -127,121 +127,121 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
     {
         case 1:
         {
-            int x = (int)m_bih.biWidth;
-            int y = (int)m_bih.biHeight;
-            unsigned int bmpPtch = (unsigned int)m_stride;
-            unsigned char *src = (unsigned char *)pixels;
-            unsigned char *dst = m_buffer + (y - 1) * (int)bmpPtch;
+            int width = (int)m_bih.biWidth;
+            int height = (int)m_bih.biHeight;
+            unsigned int dstStride = (unsigned int)m_stride;
+            unsigned char *srcRow = (unsigned char *)pixels;
+            unsigned char *dstRow = m_buffer + (height - 1) * (int)dstStride;
             do
             {
-                unsigned char *s = src;
-                unsigned char *d = dst;
-                int count = x;
+                unsigned char *srcPtr = srcRow;
+                unsigned char *dstPtr = dstRow;
+                int pixelCount = width;
                 do
                 {
-                    unsigned int v = *(const unsigned int *)s;
-                    unsigned int b = (v & 0x1f) << 3;
-                    unsigned int g = (v & 0x3e0) << 6;
-                    unsigned int r = (v & 0x7c00) << 1;
-                    unsigned char *bp = (unsigned char *)&b;
-                    unsigned char *gp = (unsigned char *)&g;
-                    unsigned char *rp = (unsigned char *)&r;
-                    d[0] = bp[0];
-                    d[1] = gp[1];
-                    d[2] = rp[1];
-                    s += 2;
-                    d += 3;
-                } while (--count);
-                src += pitch;
-                dst -= bmpPtch;
-            } while (--y);
+                    unsigned int pixel = *(const unsigned int *)srcPtr;
+                    unsigned int blue = (pixel & 0x1f) << 3;
+                    unsigned int green = (pixel & 0x3e0) << 6;
+                    unsigned int red = (pixel & 0x7c00) << 1;
+                    unsigned char *blueBytes = (unsigned char *)&blue;
+                    unsigned char *greenBytes = (unsigned char *)&green;
+                    unsigned char *redBytes = (unsigned char *)&red;
+                    dstPtr[0] = blueBytes[0];
+                    dstPtr[1] = greenBytes[1];
+                    dstPtr[2] = redBytes[1];
+                    srcPtr += 2;
+                    dstPtr += 3;
+                } while (--pixelCount);
+                srcRow += pitch;
+                dstRow -= dstStride;
+            } while (--height);
             return;
         }
 
         case 2:
         {
-            int x = (int)m_bih.biWidth;
-            int y = (int)m_bih.biHeight;
-            unsigned int bmpPtch = (unsigned int)m_stride;
-            unsigned char *src = (unsigned char *)pixels;
-            unsigned char *dst = m_buffer + (y - 1) * (int)bmpPtch;
+            int width = (int)m_bih.biWidth;
+            int height = (int)m_bih.biHeight;
+            unsigned int dstStride = (unsigned int)m_stride;
+            unsigned char *srcRow = (unsigned char *)pixels;
+            unsigned char *dstRow = m_buffer + (height - 1) * (int)dstStride;
             do
             {
-                unsigned char *s = src;
-                unsigned char *d = dst;
-                int count = x;
+                unsigned char *srcPtr = srcRow;
+                unsigned char *dstPtr = dstRow;
+                int pixelCount = width;
                 do
                 {
-                    unsigned int v = *(const unsigned int *)s;
-                    unsigned int b = (v & 0x1f) << 3;
-                    unsigned int g = (v & 0x7e0) << 5;
-                    unsigned int r = v & 0xf800;
-                    unsigned char *bp = (unsigned char *)&b;
-                    unsigned char *gp = (unsigned char *)&g;
-                    unsigned char *rp = (unsigned char *)&r;
-                    d[0] = bp[0];
-                    d[1] = gp[1];
-                    d[2] = rp[1];
-                    s += 2;
-                    d += 3;
-                } while (--count);
-                src += pitch;
-                dst -= bmpPtch;
-            } while (--y);
+                    unsigned int pixel = *(const unsigned int *)srcPtr;
+                    unsigned int blue = (pixel & 0x1f) << 3;
+                    unsigned int green = (pixel & 0x7e0) << 5;
+                    unsigned int red = pixel & 0xf800;
+                    unsigned char *blueBytes = (unsigned char *)&blue;
+                    unsigned char *greenBytes = (unsigned char *)&green;
+                    unsigned char *redBytes = (unsigned char *)&red;
+                    dstPtr[0] = blueBytes[0];
+                    dstPtr[1] = greenBytes[1];
+                    dstPtr[2] = redBytes[1];
+                    srcPtr += 2;
+                    dstPtr += 3;
+                } while (--pixelCount);
+                srcRow += pitch;
+                dstRow -= dstStride;
+            } while (--height);
             return;
         }
 
         case 3:
         {
-            int x = (int)m_bih.biWidth;
-            int y = (int)m_bih.biHeight;
-            unsigned int bmpPtch = (unsigned int)m_stride;
-            unsigned char *src = (unsigned char *)pixels;
-            unsigned char *dst = m_buffer + (y - 1) * (int)bmpPtch;
+            int width = (int)m_bih.biWidth;
+            int height = (int)m_bih.biHeight;
+            unsigned int dstStride = (unsigned int)m_stride;
+            unsigned char *srcRow = (unsigned char *)pixels;
+            unsigned char *dstRow = m_buffer + (height - 1) * (int)dstStride;
             do
             {
-                unsigned char *s = src;
-                unsigned char *d = dst;
-                int count = x;
+                unsigned char *srcPtr = srcRow;
+                unsigned char *dstPtr = dstRow;
+                int pixelCount = width;
                 do
                 {
-                    unsigned int v = *(const unsigned int *)s;
-                    short wordValue = (short)v;
-                    memcpy(d, &wordValue, sizeof(wordValue));
-                    d[2] = (unsigned char)(v >> 16);
-                    s += 3;
-                    d += 3;
-                } while (--count);
-                src += pitch;
-                dst -= bmpPtch;
-            } while (--y);
+                    unsigned int pixel = *(const unsigned int *)srcPtr;
+                    short pixel16 = (short)pixel;
+                    memcpy(dstPtr, &pixel16, sizeof(pixel16));
+                    dstPtr[2] = (unsigned char)(pixel >> 16);
+                    srcPtr += 3;
+                    dstPtr += 3;
+                } while (--pixelCount);
+                srcRow += pitch;
+                dstRow -= dstStride;
+            } while (--height);
             return;
         }
 
         case 4:
         {
-            int x = (int)m_bih.biWidth;
-            int y = (int)m_bih.biHeight;
-            unsigned int bmpPtch = (unsigned int)m_stride;
-            unsigned char *src = (unsigned char *)pixels;
-            unsigned char *dst = m_buffer + (y - 1) * (int)bmpPtch;
+            int width = (int)m_bih.biWidth;
+            int height = (int)m_bih.biHeight;
+            unsigned int dstStride = (unsigned int)m_stride;
+            unsigned char *srcRow = (unsigned char *)pixels;
+            unsigned char *dstRow = m_buffer + (height - 1) * (int)dstStride;
             do
             {
-                unsigned char *s = src;
-                unsigned char *d = dst;
-                int count = x;
+                unsigned char *srcPtr = srcRow;
+                unsigned char *dstPtr = dstRow;
+                int pixelCount = width;
                 do
                 {
-                    unsigned int v = *(const unsigned int *)s;
-                    short wordValue = (short)v;
-                    memcpy(d, &wordValue, sizeof(wordValue));
-                    d[2] = (unsigned char)(v >> 16);
-                    s += 3;
-                    d += 4;
-                } while (--count);
-                src += pitch;
-                dst -= bmpPtch;
-            } while (--y);
+                    unsigned int pixel = *(const unsigned int *)srcPtr;
+                    short pixel16 = (short)pixel;
+                    memcpy(dstPtr, &pixel16, sizeof(pixel16));
+                    dstPtr[2] = (unsigned char)(pixel >> 16);
+                    srcPtr += 3;
+                    dstPtr += 4;
+                } while (--pixelCount);
+                srcRow += pitch;
+                dstRow -= dstStride;
+            } while (--height);
             return;
         }
 

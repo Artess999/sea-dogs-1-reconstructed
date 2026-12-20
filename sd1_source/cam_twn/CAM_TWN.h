@@ -44,10 +44,10 @@ struct CAM_TWN_ENTITY
 // A record of the control table returned by the 0xBD4 event.
 struct CAM_TWN_CONTROL_ENTRY
 {
-    dword unk_00;       // +0x00
+    dword type;         // +0x00
     byte pad_04[0x08];  // +0x04 .. +0x0B
-    dword unk_0C;       // +0x0C
-    dword unk_10;       // +0x10
+    dword code1;        // +0x0C
+    dword code2;        // +0x10
 };
 
 class CAM_TWN_CONTROLS
@@ -66,25 +66,25 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(float v0, float v1, float v2, float v3, float v4, float v5);
+    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
     dword m_id;          // +0x004
-    dword m_08;          // +0x008
+    dword unk_08;        // +0x008
     dword m_flags;       // +0x00C
     long m_handle;       // +0x010
-    dword m_14;          // +0x014
-    dword m_18;          // +0x018
+    dword unk_14;        // +0x014
+    dword unk_18;        // +0x018
     byte pad_01C[0x0C];  // +0x01C .. +0x027
-    dword m_28;          // +0x028
+    dword unk_28;        // +0x028
     byte pad_02C[0x08];  // +0x02C .. +0x033
-    dword m_34;          // +0x034
+    dword unk_34;        // +0x034
     byte pad_038[0x08];  // +0x038 .. +0x03F
-    dword m_40;          // +0x040
+    dword unk_40;        // +0x040
     byte pad_044[0x0C];  // +0x044 .. +0x04F
-    void *m_50;          // +0x050
+    void *unk_50;        // +0x050
     byte pad_054[0x30];  // +0x054 .. +0x083
     float m_matrix[16];  // +0x084 .. +0x0C3
     byte pad_0C4[0x40];  // +0x0C4 .. +0x103
@@ -98,18 +98,19 @@ class CAM_TWN : public CAM_TWN_BASE
 public:
     virtual ~CAM_TWN()
     {
-        unk_3E4 = 0;
+        m_active = 0;
         ((VAPI *)m_api)->v62(0, m_id, 0);
     }
 
-    virtual dword Init(void *_API);
+    virtual dword Init(void *api);
     virtual dword Realize(dword time);
     virtual dword f5(dword Msg, dword wParam, dword lParam);
-    virtual dword ProcessMessage(MESSAGE *pData);
+    virtual dword ProcessMessage(MESSAGE *message);
 
     int CheckZombi();
-    void xyztoaxay(float x, float y, float z, float x1, float y1, float z1, float *ax, float *ay);
-    float chaek_free_pos(int id1, int id2);
+    void xyztoaxay(float posX, float posY, float posZ, float targetX, float targetY, float targetZ, float *outPitch,
+                   float *outYaw);
+    float chaek_free_pos(int entityId1, int entityId2);
 
     byte pad_158[0x1F4 - 0x158];  // +0x158 .. +0x1F3
     VAPI *m_api;                  // +0x1F4
@@ -124,26 +125,26 @@ public:
     float unk_330;                // +0x330
     dword unk_334;                // +0x334
     dword unk_338;                // +0x338
-    dword unk_33C;                // +0x33C
-    dword unk_340;                // +0x340
+    dword m_cursorX;              // +0x33C
+    dword m_cursorY;              // +0x340
     dword unk_344;                // +0x344
     dword unk_348;                // +0x348
     dword unk_34C;                // +0x34C
-    dword unk_350;                // +0x350
-    dword unk_354;                // +0x354
-    dword unk_358;                // +0x358
+    dword m_lastCursorX;          // +0x350
+    dword m_lastCursorY;          // +0x354
+    dword m_freeCursor;           // +0x358
     dword unk_35C;                // +0x35C
     dword unk_360;                // +0x360
     dword unk_364;                // +0x364
-    float unk_368;                // +0x368
-    float unk_36C;                // +0x36C
+    float m_mouseDeltaY;          // +0x368
+    float m_mouseDeltaX;          // +0x36C
     float unk_370;                // +0x370
     dword unk_374;                // +0x374
     float unk_378;                // +0x378
     dword unk_37C;                // +0x37C
     SERVICE *m_service2;          // +0x380
     dword unk_384;                // +0x384
-    dword unk_388;                // +0x388
+    dword m_cameraLocked;         // +0x388
     byte pad_38C[0x3A0 - 0x38C];  // +0x38C .. +0x39F
     float unk_3A0;                // +0x3A0
     float unk_3A4;                // +0x3A4
@@ -151,36 +152,36 @@ public:
     dword unk_3AC;                // +0x3AC
     byte pad_3B0[0x3B8 - 0x3B0];  // +0x3B0 .. +0x3B7
     CAM_TWN_ENTITY *m_man;        // +0x3B8
-    CAM_TWN_ENTITY *unk_3BC;      // +0x3BC
-    float unk_3C0;                // +0x3C0
-    float unk_3C4;                // +0x3C4
-    float unk_3C8;                // +0x3C8
+    CAM_TWN_ENTITY *m_entity;     // +0x3BC
+    float m_cameraTargetX;        // +0x3C0
+    float m_freePosHeight;        // +0x3C4
+    float m_cameraTargetZ;        // +0x3C8
     byte pad_3CC[0x3D0 - 0x3CC];  // +0x3CC .. +0x3CF
-    float unk_3D0;                // +0x3D0
+    float m_manAngle;             // +0x3D0
     byte pad_3D4[0x3DC - 0x3D4];  // +0x3D4 .. +0x3DB
-    dword unk_3DC;                // +0x3DC
+    dword m_entityId;             // +0x3DC
     dword unk_3E0;                // +0x3E0
-    byte unk_3E4;                 // +0x3E4
+    byte m_active;                // +0x3E4
     byte pad_3E5[0x02];           // +0x3E5 .. +0x3E6
     byte unk_3E7;                 // +0x3E7
     float unk_3E8;                // +0x3E8
-    float unk_3EC;                // +0x3EC
+    float m_cameraHeight;         // +0x3EC
     dword unk_3F0;                // +0x3F0
     CAM_TWN_VIEW *m_view;         // +0x3F4
     dword unk_3F8;                // +0x3F8
     dword unk_3FC;                // +0x3FC
-    dword unk_400;                // +0x400
+    dword m_positionInitialized;  // +0x400
     dword unk_404;                // +0x404
     dword unk_408;                // +0x408
-    dword unk_40C;                // +0x40C
-    float unk_410;                // +0x410
-    float unk_414;                // +0x414
-    float unk_418;                // +0x418
-    float unk_41C;                // +0x41C
-    float unk_420;                // +0x420
-    dword unk_424;                // +0x424
+    dword m_freePosActive;        // +0x40C
+    float m_savedFreeX;           // +0x410
+    float m_savedFreeZ;           // +0x414
+    float m_lookAtX;              // +0x418
+    float m_lookAtY;              // +0x41C
+    float m_lookAtZ;              // +0x420
+    dword m_fixedManId;           // +0x424
     byte pad_428[0x4F0 - 0x428];  // +0x428 .. +0x4EF
-    dword unk_4F0;                // +0x4F0
+    dword m_useFixedMan;          // +0x4F0
     byte pad_4F4[0x04];           // +0x4F4 .. +0x4F7
     float unk_4F8;                // +0x4F8
     dword unk_4FC;                // +0x4FC

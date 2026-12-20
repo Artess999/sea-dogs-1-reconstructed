@@ -48,27 +48,27 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new CAM_TWN;
 }
 
-dword CAM_TWN::Init(void *_API)
+dword CAM_TWN::Init(void *api)
 {
-    g_log = (void *)((VAPI *)_API)->v12();
+    g_log = (void *)((VAPI *)api)->v12();
 
     try
     {
-        m_api = (VAPI *)_API;
+        m_api = (VAPI *)api;
         if (!m_api)
             return 0;
 
         m_flags = 0x15;
-        m_40 = 5;
+        unk_40 = 5;
 
         m_service2 = (SERVICE *)m_api->v59(m_api->v50(), 2);
         m_view = (CAM_TWN_VIEW *)m_api->v59(m_api->v50(), 3);
 
-        VAPI *sys = (VAPI *)m_api->v60(-1);
-        if (!sys)
+        VAPI *systemApi = (VAPI *)m_api->v60(-1);
+        if (!systemApi)
             return 0;
 
-        g_controls = (CAM_TWN_CONTROLS *)sys->v46(0xBD4, 3, 0, 0);
+        g_controls = (CAM_TWN_CONTROLS *)systemApi->v46(0xBD4, 3, 0, 0);
         if (!g_controls)
             return 0;
 
@@ -76,31 +76,31 @@ dword CAM_TWN::Init(void *_API)
         unk_344 = (dword)-1;
         unk_348 = (dword)-1;
         unk_34C = (dword)-1;
-        unk_4F0 = 0;
-        unk_40C = 0;
-        unk_33C = 0xA0;
-        unk_340 = 0x64;
+        m_useFixedMan = 0;
+        m_freePosActive = 0;
+        m_cursorX = 0xA0;
+        m_cursorY = 0x64;
         m_api->v77(2, 0);
-        m_api->v78(&unk_33C);
+        m_api->v78(&m_cursorX);
         unk_338 = 1;
         unk_2B8 = 0;
         unk_2CC = 0;
         unk_2D0 = 0;
         unk_2DC = 0;
-        unk_3E4 = 0;
-        unk_350 = unk_33C;
-        unk_354 = unk_340;
-        unk_358 = 0;
+        m_active = 0;
+        m_lastCursorX = m_cursorX;
+        m_lastCursorY = m_cursorY;
+        m_freeCursor = 0;
         unk_374 = 0;
         unk_37C = 0;
         unk_370 = 3.5f;
         unk_378 = 1.5f;
-        unk_368 = m_value[3];
-        unk_36C = m_value[4];
+        m_mouseDeltaY = m_value[3];
+        m_mouseDeltaX = m_value[4];
         unk_35C = (dword)-1;
         unk_360 = (dword)-1;
         unk_384 = 0;
-        unk_388 = 0;
+        m_cameraLocked = 0;
         unk_3AC = 0;
         unk_4F8 = 0.0f;
         unk_3A0 = 5.0f;
@@ -111,16 +111,16 @@ dword CAM_TWN::Init(void *_API)
         m_value[2] = 0.0f;
         m_value[1] = 0.7f;
         unk_404 = 0;
-        unk_368 = 0.0f;
-        unk_36C = 0.0f;
-        unk_368 = m_value[3];
-        unk_36C = m_value[4];
-        unk_3D0 = 0.0f;
+        m_mouseDeltaY = 0.0f;
+        m_mouseDeltaX = 0.0f;
+        m_mouseDeltaY = m_value[3];
+        m_mouseDeltaX = m_value[4];
+        m_manAngle = 0.0f;
         unk_330 = 0.002f;
         m_man = 0;
         unk_3E7 = 0;
-        unk_400 = 0;
-        unk_3EC = 1.65f;
+        m_positionInitialized = 0;
+        m_cameraHeight = 1.65f;
         unk_3F8 = 0;
         unk_3FC = 0;
         unk_3F0 = 0;
@@ -132,9 +132,9 @@ dword CAM_TWN::Init(void *_API)
         m_api->v62(1, m_id, 2);
         return 1;
     }
-    catch (char *e)
+    catch (char *errorText)
     {
-        ((LOG *)g_log)->v01((void *)e);
+        ((LOG *)g_log)->v01((void *)errorText);
         ((LOG *)g_log)->v01((void *)g_funcInitName);
         throw 0;
     }
@@ -178,9 +178,9 @@ int CAM_TWN::CheckZombi()
 
         return 0;
     }
-    catch (char *e)
+    catch (char *errorText)
     {
-        ((LOG *)g_log)->v01((void *)e);
+        ((LOG *)g_log)->v01((void *)errorText);
         ((LOG *)g_log)->v01((void *)g_funcCheckName);
         throw 0;
     }
@@ -200,32 +200,32 @@ dword CAM_TWN::Realize(dword time)
         context[0] = unk_364;
         context[1] = (dword)-1;
 
-        if (unk_3E4)
+        if (m_active)
         {
-            int manId = unk_4F0 ? (int)unk_424 : (int)m_api->v42(g_manExec, 0);
+            int manId = m_useFixedMan ? (int)m_fixedManId : (int)m_api->v42(g_manExec, 0);
             if (manId > 0)
             {
                 m_man = (CAM_TWN_ENTITY *)m_api->v40((dword)manId);
-                if (!unk_400)
+                if (!m_positionInitialized)
                 {
                     CAM_TWN_ENTITY *man = (CAM_TWN_ENTITY *)m_api->v40((dword)manId);
                     m_man = man;
                     m_value[0] = (float)(sin(man->angle + 3.141592653589793) * 0.1f + man->x);
                     m_value[2] = (float)(cos(man->angle + 3.141592653589793) * 0.1f + man->z);
-                    unk_400 = 1;
+                    m_positionInitialized = 1;
                 }
 
                 CVECTOR pos;
                 CVECTOR angles;
 
-                if (unk_388)
+                if (m_cameraLocked)
                 {
                     CAM_TWN_ENTITY *man = m_man;
                     m_value[0] = m_value[0] - (m_value[0] - man->x);
                     m_value[2] = m_value[2] - (m_value[2] - man->z);
                     m_value[1] = m_value[1] - (m_value[1] - 0.7) * 0.1;
                     m_value[4] = man->angle;
-                    m_value[3] += unk_368;
+                    m_value[3] += m_mouseDeltaY;
                     if (m_value[3] < -3.141592653589793 / 2.0)
                         m_value[3] = -1.5707964f;
                     if (m_value[3] > 3.141592653589793 / 4.0)
@@ -240,15 +240,15 @@ dword CAM_TWN::Realize(dword time)
                 }
                 else
                 {
-                    if (unk_40C == 0)
+                    if (m_freePosActive == 0)
                     {
-                        unk_3EC += unk_368;
+                        m_cameraHeight += m_mouseDeltaY;
                         if (CheckZombi())
-                            unk_3EC = 2.0f;
-                        if (unk_3EC < 0.6f)
-                            unk_3EC = 0.6f;
-                        if (unk_3EC > 0.9f)
-                            unk_3EC = 0.9f;
+                            m_cameraHeight = 2.0f;
+                        if (m_cameraHeight < 0.6f)
+                            m_cameraHeight = 0.6f;
+                        if (m_cameraHeight > 0.9f)
+                            m_cameraHeight = 0.9f;
 
                         float dist = 2.0f;
                         CAM_TWN_ENTITY *man = m_man;
@@ -257,9 +257,9 @@ dword CAM_TWN::Realize(dword time)
                         p1.y = 0.6f;
                         p1.z = man->z;
                         CVECTOR p2;
-                        p2.x = (float)(sin(unk_3D0 + 3.141592653589793) * 2.0 + man->x);
+                        p2.x = (float)(sin(m_manAngle + 3.141592653589793) * 2.0 + man->x);
                         p2.y = 0.6f;
-                        p2.z = (float)(cos(unk_3D0 + 3.141592653589793) * 2.0 + man->z);
+                        p2.z = (float)(cos(m_manAngle + 3.141592653589793) * 2.0 + man->z);
 
                         CVECTOR outVec;
                         float outScalar;
@@ -273,27 +273,27 @@ dword CAM_TWN::Realize(dword time)
                             dist = 0.27f;
 
                         man = m_man;
-                        unk_3D0 = man->angle;
-                        unk_3C0 = (float)(sin(unk_3D0 + 3.141592653589793) * dist + man->x);
-                        unk_3C4 = 0.0f;
-                        unk_3C8 = (float)(cos(unk_3D0 + 3.141592653589793) * dist + man->z);
-                        unk_418 = man->x;
-                        unk_41C = 0.7f;
-                        unk_420 = man->z;
+                        m_manAngle = man->angle;
+                        m_cameraTargetX = (float)(sin(m_manAngle + 3.141592653589793) * dist + man->x);
+                        m_freePosHeight = 0.0f;
+                        m_cameraTargetZ = (float)(cos(m_manAngle + 3.141592653589793) * dist + man->z);
+                        m_lookAtX = man->x;
+                        m_lookAtY = 0.7f;
+                        m_lookAtZ = man->z;
                     }
                     else
                     {
-                        unk_3C0 = unk_410;
-                        unk_3C8 = unk_414;
-                        unk_3C4 = 1.1f;
-                        unk_3EC = 0.0f;
+                        m_cameraTargetX = m_savedFreeX;
+                        m_cameraTargetZ = m_savedFreeZ;
+                        m_freePosHeight = 1.1f;
+                        m_cameraHeight = 0.0f;
                     }
 
-                    float dx = (unk_3C0 - m_value[0]) * 0.1f;
-                    float dz = (unk_3C8 - m_value[2]) * 0.1f;
+                    float dx = (m_cameraTargetX - m_value[0]) * 0.1f;
+                    float dz = (m_cameraTargetZ - m_value[2]) * 0.1f;
                     m_value[0] += dx;
                     m_value[2] += dz;
-                    float newY = (unk_3EC + unk_3C4 - m_value[1]) * 0.14285715f + m_value[1];
+                    float newY = (m_cameraHeight + m_freePosHeight - m_value[1]) * 0.14285715f + m_value[1];
                     m_value[1] = newY;
 
                     CVECTOR p1;
@@ -314,7 +314,8 @@ dword CAM_TWN::Realize(dword time)
                         m_value[1] = m_value[1] - (p2.y - p1.y) * (1.0f - hit) * 0.14285715f;
                     }
 
-                    xyztoaxay(m_value[0], m_value[1], m_value[2], unk_418, unk_41C, unk_420, &m_value[3], &m_value[4]);
+                    xyztoaxay(m_value[0], m_value[1], m_value[2], m_lookAtX, m_lookAtY, m_lookAtZ, &m_value[3],
+                              &m_value[4]);
 
                     CAM_TWN_ENTITY *man = m_man;
                     pos.x = m_value[0];
@@ -341,9 +342,9 @@ dword CAM_TWN::Realize(dword time)
 
         return 1;
     }
-    catch (char *e)
+    catch (char *errorText)
     {
-        ((LOG *)g_log)->v01((void *)e);
+        ((LOG *)g_log)->v01((void *)errorText);
         ((LOG *)g_log)->v01((void *)g_funcExecuteName);
         throw 0;
     }
@@ -354,21 +355,23 @@ dword CAM_TWN::Realize(dword time)
     }
 }
 
-void CAM_TWN::xyztoaxay(float x, float y, float z, float x1, float y1, float z1, float *ax, float *ay)
+void CAM_TWN::xyztoaxay(float posX, float posY, float posZ, float targetX, float targetY, float targetZ,
+                        float *outPitch, float *outYaw)
 {
     try
     {
-        CVECTOR v(x - x1, 0.0f, z - z1);
-        v = !v;
-        *ay = (float)(atan2(v.x, v.z) + 3.141592653589793);
+        CVECTOR direction(posX - targetX, 0.0f, posZ - targetZ);
+        direction = !direction;
+        *outYaw = (float)(atan2(direction.x, direction.z) + 3.141592653589793);
 
-        v = CVECTOR(y - y1, 0.0f, (float)sqrt((z1 - z) * (z1 - z) + (x1 - x) * (x1 - x)));
-        v = !v;
-        *ax = (float)atan2(v.x, v.z);
+        direction = CVECTOR(posY - targetY, 0.0f,
+                            (float)sqrt((targetZ - posZ) * (targetZ - posZ) + (targetX - posX) * (targetX - posX)));
+        direction = !direction;
+        *outPitch = (float)atan2(direction.x, direction.z);
     }
-    catch (char *e)
+    catch (char *errorText)
     {
-        ((LOG *)g_log)->v01((void *)e);
+        ((LOG *)g_log)->v01((void *)errorText);
         ((LOG *)g_log)->v01((void *)g_funcXyzName);
         throw 0;
     }
@@ -383,24 +386,24 @@ dword CAM_TWN::f5(dword Msg, dword wParam, dword lParam)
 {
     try
     {
-        float value;
-        m_api->v33(-1.0f, &value);
-        if (value != 0.0)
+        float timeScale;
+        m_api->v33(-1.0f, &timeScale);
+        if (timeScale != 0.0)
         {
             switch (Msg)
             {
                 case 256:
                     if (wParam == 0x115)
                     {
-                        unk_358 = (unk_358 == 0);
-                        if (unk_358)
+                        m_freeCursor = (m_freeCursor == 0);
+                        if (m_freeCursor)
                             m_api->v77(1, 0);
                         else
                             m_api->v77(2, 0);
                     }
                     else if (wParam == 0x116)
                     {
-                        unk_358 = 0;
+                        m_freeCursor = 0;
                         m_api->v77(2, 0);
                     }
                     break;
@@ -408,9 +411,9 @@ dword CAM_TWN::f5(dword Msg, dword wParam, dword lParam)
                 case 257:
                     if (g_controls->Find(1, (int)wParam) == 0x29)
                     {
-                        unk_388 = (unk_388 == 0);
+                        m_cameraLocked = (m_cameraLocked == 0);
                         unk_408 = 1;
-                        if (unk_388)
+                        if (m_cameraLocked)
                         {
                             m_api->v46(0x77F, m_api->v42(g_manOn, 0), 0, g_lOn, 1);
                         }
@@ -427,25 +430,25 @@ dword CAM_TWN::f5(dword Msg, dword wParam, dword lParam)
 
                 case 512:
                 {
-                    dword x = lParam & 0xFFFF;
-                    dword y = lParam >> 16;
-                    dword point[2];
-                    m_api->v78(point);
-                    unk_350 = point[0];
-                    unk_354 = point[1];
-                    long dx = (long)x - (long)point[0];
-                    unk_36C = (float)dx * 0.002f;
-                    long dy = (long)y - (long)point[1];
-                    unk_368 = (float)dy * 0.002f;
+                    dword mouseX = lParam & 0xFFFF;
+                    dword mouseY = lParam >> 16;
+                    dword cursorPos[2];
+                    m_api->v78(cursorPos);
+                    m_lastCursorX = cursorPos[0];
+                    m_lastCursorY = cursorPos[1];
+                    long deltaX = (long)mouseX - (long)cursorPos[0];
+                    m_mouseDeltaX = (float)deltaX * 0.002f;
+                    long deltaY = (long)mouseY - (long)cursorPos[1];
+                    m_mouseDeltaY = (float)deltaY * 0.002f;
                     break;
                 }
             }
         }
         return 0;
     }
-    catch (char *e)
+    catch (char *errorText)
     {
-        ((LOG *)g_log)->v01((void *)e);
+        ((LOG *)g_log)->v01((void *)errorText);
         ((LOG *)g_log)->v01((void *)g_funcProcessName);
         throw 0;
     }
@@ -456,7 +459,7 @@ dword CAM_TWN::f5(dword Msg, dword wParam, dword lParam)
     }
 }
 
-float CAM_TWN::chaek_free_pos(int id1, int id2)
+float CAM_TWN::chaek_free_pos(int entityId1, int entityId2)
 {
     try
     {
@@ -464,69 +467,69 @@ float CAM_TWN::chaek_free_pos(int id1, int id2)
         context[0] = unk_364;
         context[1] = (dword)-1;
 
-        float angles[6] = {-1.5707964f, 1.5707964f, -0.7853982f, 0.7853982f, -2.3561945f, 2.3561945f};
+        float probeAngles[6] = {-1.5707964f, 1.5707964f, -0.7853982f, 0.7853982f, -2.3561945f, 2.3561945f};
 
-        CAM_TWN_ENTITY *obj1 = (CAM_TWN_ENTITY *)m_api->v40((dword)id1);
-        CAM_TWN_ENTITY *obj2 = (CAM_TWN_ENTITY *)m_api->v40((dword)id2);
+        CAM_TWN_ENTITY *entity1 = (CAM_TWN_ENTITY *)m_api->v40((dword)entityId1);
+        CAM_TWN_ENTITY *entity2 = (CAM_TWN_ENTITY *)m_api->v40((dword)entityId2);
 
-        CVECTOR v(obj2->x - obj1->x, 0.0f, obj2->z - obj1->z);
-        v = !v;
-        float angle = (float)atan2(v.x, v.z);
+        CVECTOR direction(entity2->x - entity1->x, 0.0f, entity2->z - entity1->z);
+        direction = !direction;
+        float baseAngle = (float)atan2(direction.x, direction.z);
 
-        CVECTOR a;
-        a.x = obj1->x;
-        a.z = obj1->z;
-        a.y = 0.7f;
-        CVECTOR b;
-        b.x = obj2->x;
-        b.z = obj2->z;
-        b.y = 0.7f;
+        CVECTOR point1;
+        point1.x = entity1->x;
+        point1.z = entity1->z;
+        point1.y = 0.7f;
+        CVECTOR point2;
+        point2.x = entity2->x;
+        point2.z = entity2->z;
+        point2.y = 0.7f;
         float radius = 1.1f;
 
-        CVECTOR mid;
-        mid.x = obj2->x - (obj2->x - obj1->x) * 0.5f;
-        mid.z = obj2->z - (obj2->z - obj1->z) * 0.5f;
-        mid.y = 0.94f;
+        CVECTOR midPoint;
+        midPoint.x = entity2->x - (entity2->x - entity1->x) * 0.5f;
+        midPoint.z = entity2->z - (entity2->z - entity1->z) * 0.5f;
+        midPoint.y = 0.94f;
 
-        unk_418 = mid.x;
-        unk_41C = 0.7f;
-        unk_420 = mid.z;
+        m_lookAtX = midPoint.x;
+        m_lookAtY = 0.7f;
+        m_lookAtZ = midPoint.z;
 
-        CVECTOR c;
-        CVECTOR outVec;
-        float outScalar;
-        int i;
-        for (i = 0; i < 6; ++i)
+        CVECTOR probePoint;
+        CVECTOR hitPoint;
+        float hitScalar;
+        int probeIndex;
+        for (probeIndex = 0; probeIndex < 6; ++probeIndex)
         {
-            c.x = (float)(sin(angle + angles[i]) * radius + mid.x);
-            c.y = mid.y;
-            c.z = (float)(cos(angle + angles[i]) * radius + mid.z);
+            probePoint.x = (float)(sin(baseAngle + probeAngles[probeIndex]) * radius + midPoint.x);
+            probePoint.y = midPoint.y;
+            probePoint.z = (float)(cos(baseAngle + probeAngles[probeIndex]) * radius + midPoint.z);
 
-            float r1 = m_service2->v32((float *)&c, (float *)&mid, &outScalar, &outScalar, &outScalar, (float *)&outVec,
-                                       1, context);
-            float r2 = m_service2->v32((float *)&c, (float *)&a, &outScalar, &outScalar, &outScalar, (float *)&outVec,
-                                       1, context);
-            float r3 = m_service2->v32((float *)&c, (float *)&b, &outScalar, &outScalar, &outScalar, (float *)&outVec,
-                                       1, context);
-            if (r1 > 0.8f)
-                r1 = 999.0f;
-            if (r2 > 0.8f)
-                r2 = 999.0f;
-            if (r3 > 0.8f)
-                r3 = 999.0f;
-            if (r1 > 1.0f && r2 > 1.0f && r3 > 1.0f)
+            float midHit = m_service2->v32((float *)&probePoint, (float *)&midPoint, &hitScalar, &hitScalar, &hitScalar,
+                                           (float *)&hitPoint, 1, context);
+            float point1Hit = m_service2->v32((float *)&probePoint, (float *)&point1, &hitScalar, &hitScalar,
+                                              &hitScalar, (float *)&hitPoint, 1, context);
+            float point2Hit = m_service2->v32((float *)&probePoint, (float *)&point2, &hitScalar, &hitScalar,
+                                              &hitScalar, (float *)&hitPoint, 1, context);
+            if (midHit > 0.8f)
+                midHit = 999.0f;
+            if (point1Hit > 0.8f)
+                point1Hit = 999.0f;
+            if (point2Hit > 0.8f)
+                point2Hit = 999.0f;
+            if (midHit > 1.0f && point1Hit > 1.0f && point2Hit > 1.0f)
                 break;
         }
 
-        if (i >= 6)
-            unk_40C = 0;
-        unk_410 = c.x;
-        unk_414 = c.z;
-        return angles[i] + 3.141592653589793;
+        if (probeIndex >= 6)
+            m_freePosActive = 0;
+        m_savedFreeX = probePoint.x;
+        m_savedFreeZ = probePoint.z;
+        return probeAngles[probeIndex] + 3.141592653589793;
     }
-    catch (char *e)
+    catch (char *errorText)
     {
-        ((LOG *)g_log)->v01((void *)e);
+        ((LOG *)g_log)->v01((void *)errorText);
         ((LOG *)g_log)->v01((void *)g_funcFreePosName);
         throw 0;
     }
@@ -537,22 +540,22 @@ float CAM_TWN::chaek_free_pos(int id1, int id2)
     }
 }
 
-dword CAM_TWN::ProcessMessage(MESSAGE *pData)
+dword CAM_TWN::ProcessMessage(MESSAGE *message)
 {
     try
     {
-        if (!pData)
+        if (!message)
             return 0;
 
-        CAM_TWN_DATA *data = (CAM_TWN_DATA *)pData;
-        MESSAGE_HEAD head = data->head;
-        CAM_TWN_WORD *p = &data->params[0];
-        int type = (int)head.type;
+        CAM_TWN_DATA *messageData = (CAM_TWN_DATA *)message;
+        MESSAGE_HEAD messageHead = messageData->head;
+        CAM_TWN_WORD *param = &messageData->params[0];
+        int messageType = (int)messageHead.type;
 
-        switch (type)
+        switch (messageType)
         {
             case 20:
-                unk_330 = p[0].f;
+                unk_330 = param[0].f;
                 break;
 
             case 23:
@@ -561,54 +564,54 @@ dword CAM_TWN::ProcessMessage(MESSAGE *pData)
                 break;
 
             case 2026:
-                unk_344 = p[0].d;
-                ++p;
-                unk_3E0 = p[0].d;
-                ++p;
+                unk_344 = param[0].d;
+                ++param;
+                unk_3E0 = param[0].d;
+                ++param;
                 break;
 
             case 2434:
-                unk_3DC = p[0].d;
-                ++p;
-                unk_3BC = (CAM_TWN_ENTITY *)m_api->v40(unk_3DC);
-                unk_344 = unk_3DC;
-                unk_3E4 = 1;
+                m_entityId = param[0].d;
+                ++param;
+                m_entity = (CAM_TWN_ENTITY *)m_api->v40(m_entityId);
+                unk_344 = m_entityId;
+                m_active = 1;
                 break;
 
             case 4554:
-                unk_364 = p[0].d;
-                ++p;
-                unk_3E4 = 1;
+                unk_364 = param[0].d;
+                ++param;
+                m_active = 1;
                 break;
 
             case 4566:
-                unk_35C = p[0].d;
-                ++p;
+                unk_35C = param[0].d;
+                ++param;
                 unk_3E0 = unk_35C;
                 break;
 
             case 5434:
-                unk_3E8 = p[0].f;
-                ++p;
+                unk_3E8 = param[0].f;
+                ++param;
                 break;
 
             case 9100:
             {
-                dword id = p[0].d;
-                ++p;
-                m_api->v40(id);
-                dword manId = m_api->v42(g_manProcA, 0);
-                m_api->v40(manId);
-                unk_40C = 1;
-                unk_3E8 = chaek_free_pos((int)id, (int)manId);
+                dword targetId = param[0].d;
+                ++param;
+                m_api->v40(targetId);
+                dword manEntityId = m_api->v42(g_manProcA, 0);
+                m_api->v40(manEntityId);
+                m_freePosActive = 1;
+                unk_3E8 = chaek_free_pos((int)targetId, (int)manEntityId);
                 break;
             }
 
             case 9111:
-                unk_40C = 0;
-                if (unk_388)
+                m_freePosActive = 0;
+                if (m_cameraLocked)
                 {
-                    unk_388 = 0;
+                    m_cameraLocked = 0;
                     m_api->v46(0x77F, m_api->v42(g_manProcB, 0), 0, 0, 0);
                 }
                 break;
@@ -616,9 +619,9 @@ dword CAM_TWN::ProcessMessage(MESSAGE *pData)
 
         return 1;
     }
-    catch (char *e)
+    catch (char *errorText)
     {
-        ((LOG *)g_log)->v01((void *)e);
+        ((LOG *)g_log)->v01((void *)errorText);
         ((LOG *)g_log)->v01((void *)g_funcProcessDataName);
         throw 0;
     }
