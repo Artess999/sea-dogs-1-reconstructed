@@ -402,7 +402,7 @@ void CSGoods::DrawTovars()
 }
 
 // 0x100090C0
-dword CSGoods::Execute(dword delta)
+dword CSGoods::Execute(dword DeltaTime)
 {
     try
     {
@@ -410,7 +410,7 @@ dword CSGoods::Execute(dword delta)
         GetCursorPoint(&point);
         if (g_goodsSelectCounter > 1)
             g_goodsSelectCounter = 0;
-        m_wrapper->ProcessMessage(&point, 275, delta, 0);
+        m_wrapper->ProcessMessage(&point, 275, DeltaTime, 0);
         return 1;
     }
     catch (int errorCode)
@@ -543,18 +543,18 @@ dword CSGoods::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 // ---------------------------------------------------------------------------
 
 // 0x10009420 (IDA entry 0x100093f8 is the switch byte table in front of it)
-void __fastcall CSGoods::ButtonCallback(CButton *button, char *userData)
+void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
 {
-    CSGoods *self = (CSGoods *)userData;
+    CSGoods *self = (CSGoods *)Temp;
     try
     {
-        int oldClicked = button->m_dragStep;
-        int wasPressed = (button->m_result == 1) ? 1 : 0;
-        button->m_dragStep = 0;
-        button->m_result = 0;
+        int oldClicked = b->m_dragStep;
+        int wasPressed = (b->m_result == 1) ? 1 : 0;
+        b->m_dragStep = 0;
+        b->m_result = 0;
 
-        BlitImageAuto(self->m_canvasSurface, self->m_buttons[button->m_id].m_surfaces[button->m_state],
-                      button->m_rect.left, button->m_rect.top, 1);
+        BlitImageAuto(self->m_canvasSurface, self->m_buttons[b->m_id].m_surfaces[b->m_state], b->m_rect.left,
+                      b->m_rect.top, 1);
 
         int step = 1;
         if (GetAsyncKeyState(0x10) < 0)
@@ -562,7 +562,7 @@ void __fastcall CSGoods::ButtonCallback(CButton *button, char *userData)
 
         if (wasPressed || oldClicked != 0)
         {
-            switch (button->m_id)
+            switch (b->m_id)
             {
                 case BUTTON_EXIT:
                     STATUS_SwitchScreen(10);
@@ -643,27 +643,27 @@ void __fastcall CSGoods::ButtonCallback(CButton *button, char *userData)
 }
 
 // 0x100096A0
-void __fastcall CSGoods::EditHelpCallback(CEdit *edit, char *userData)
+void __fastcall CSGoods::EditHelpCallback(CEdit *e, char *Temp)
 {
-    CSGoods *self = (CSGoods *)userData;
+    CSGoods *self = (CSGoods *)Temp;
     try
     {
         self->m_redraw = 1;
-        BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &edit->m_rect, 0, 0, 0);
+        BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &e->m_rect, 0, 0, 0);
 
-        int yOffset = edit->m_rect.bottom - edit->m_rect.top - edit->m_lineHeight * edit->m_lineCount;
+        int yOffset = e->m_rect.bottom - e->m_rect.top - e->m_lineHeight * e->m_lineCount;
         yOffset = (int)((double)yOffset * g_half);
-        for (int line = edit->m_topLine; line < edit->m_topLine + edit->m_visibleLines; ++line)
+        for (int line = e->m_topLine; line < e->m_topLine + e->m_visibleLines; ++line)
         {
-            if (line < edit->m_lineCount)
+            if (line < e->m_lineCount)
             {
                 char text[256];
-                strncpy(text, edit->m_lines[line].start, edit->m_lines[line].count);
-                text[edit->m_lines[line].count] = 0;
-                int x = (int)((double)(edit->m_rect.right + edit->m_rect.left) * g_half);
-                int y = yOffset + edit->m_rect.top + (line - edit->m_topLine) * edit->m_lineHeight;
-                STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, self->m_canvasSurface, x, y, 1, 1,
-                                edit->m_color, g_strFormatStr_7, text);
+                strncpy(text, e->m_lines[line].start, e->m_lines[line].count);
+                text[e->m_lines[line].count] = 0;
+                int x = (int)((double)(e->m_rect.right + e->m_rect.left) * g_half);
+                int y = yOffset + e->m_rect.top + (line - e->m_topLine) * e->m_lineHeight;
+                STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, self->m_canvasSurface, x, y, 1, 1, e->m_color,
+                                g_strFormatStr_7, text);
             }
         }
     }
@@ -681,39 +681,38 @@ void __fastcall CSGoods::EditHelpCallback(CEdit *edit, char *userData)
 }
 
 // 0x10009840
-void __fastcall CSGoods::Scroll_Tovar(CCustomControl *scroll, char *userData)
+void __fastcall CSGoods::Scroll_Tovar(CCustomControl *s, char *Temp)
 {
-    CSGoods *self = (CSGoods *)userData;
+    CSGoods *self = (CSGoods *)Temp;
     try
     {
-        if (scroll->m_drawMode == 0)
+        if (s->m_drawMode == 0)
         {
             RECT rc;
             g_api2d->GetSpriteRect(g_scrollThumbMiddleImage, &rc);
-            BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &scroll->m_rect, 0, 0, 0);
+            BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &s->m_rect, 0, 0, 0);
 
-            int thumbSize = scroll->m_thumbSize;
+            int thumbSize = s->m_thumbSize;
             if (thumbSize == 0)
                 thumbSize = 1;
-            BlitImageAuto(self->m_canvasSurface, g_scrollThumbTopImage, scroll->m_rect.left + 2, scroll->m_thumbPos, 1);
+            BlitImageAuto(self->m_canvasSurface, g_scrollThumbTopImage, s->m_rect.left + 2, s->m_thumbPos, 1);
 
-            int y = scroll->m_thumbPos + 19;
+            int y = s->m_thumbPos + 19;
             for (int part = 0; part < thumbSize - 1; part += 3)
             {
-                BlitImageAuto(self->m_canvasSurface, g_scrollThumbMiddleImage, scroll->m_rect.left + 2, y + part, 1);
+                BlitImageAuto(self->m_canvasSurface, g_scrollThumbMiddleImage, s->m_rect.left + 2, y + part, 1);
             }
-            BlitImageAuto(self->m_canvasSurface, g_scrollThumbBottomImage, scroll->m_rect.left + 2, y + thumbSize - 1,
-                          1);
+            BlitImageAuto(self->m_canvasSurface, g_scrollThumbBottomImage, s->m_rect.left + 2, y + thumbSize - 1, 1);
         }
-        else if (scroll->m_drawMode == 1)
+        else if (s->m_drawMode == 1)
         {
             for (int buttonIndex = 0; buttonIndex < 2; ++buttonIndex)
             {
                 CControl *control;
                 if (buttonIndex == 0)
-                    control = (CControl *)scroll->m_firstButton;
+                    control = (CControl *)s->m_firstButton;
                 else
-                    control = (CControl *)scroll->m_secondButton;
+                    control = (CControl *)s->m_secondButton;
                 if (control)
                 {
                     BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &control->m_rect, 0, 0, 0);
@@ -722,7 +721,7 @@ void __fastcall CSGoods::Scroll_Tovar(CCustomControl *scroll, char *userData)
                 }
             }
         }
-        if (scroll->m_dirty)
+        if (s->m_dirty)
             self->m_redrawGoods = 1;
         self->m_redraw = 1;
     }
@@ -740,14 +739,14 @@ void __fastcall CSGoods::Scroll_Tovar(CCustomControl *scroll, char *userData)
 }
 
 // 0x10009A10
-void CSGoods::NewTovarSelect(long index)
+void CSGoods::NewTovarSelect(long numtovar)
 {
     try
     {
         if (m_selectLockFlag < 0)
         {
-            m_selectedIndex = (int)index;
-            int idx = m_goodIndexList[index];
+            m_selectedIndex = (int)numtovar;
+            int idx = m_goodIndexList[numtovar];
             m_redrawGoods = 1;
             m_pendingAmount = 0;
             m_editThrow->SetIntText(0);
@@ -802,15 +801,15 @@ void CSGoods::isDrawTovars()
 }
 
 // 0x10009C60 (declared after use; prototype is in the class header)
-void __fastcall CSGoods::EditShipTovarCallback(CEdit *edit, char *userData)
+void __fastcall CSGoods::EditShipTovarCallback(CEdit *e, char *Temp)
 {
-    CSGoods *self = (CSGoods *)userData;
+    CSGoods *self = (CSGoods *)Temp;
     try
     {
-        if (edit->m_result == 100)
+        if (e->m_result == 100)
         {
             CCustomControl *scroll = self->m_scroll;
-            int line = edit->m_clickLine;
+            int line = e->m_clickLine;
             int idx = line + scroll->m_pos;
             if (idx < self->m_goodVisibleCount && idx >= 0 && line < scroll->m_pageSize && self->m_selectedIndex != idx)
             {

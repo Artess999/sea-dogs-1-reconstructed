@@ -446,13 +446,13 @@ dword CSShip::Realize()
 }
 
 // 0x1000B450
-dword CSShip::Execute(dword delta)
+dword CSShip::Execute(dword DeltaTime)
 {
     try
     {
         POINT point;
         GetCursorPoint(&point);
-        m_wrapper->ProcessMessage(&point, 0x113, delta, 0);
+        m_wrapper->ProcessMessage(&point, 0x113, DeltaTime, 0);
         return 1;
     }
     catch (int errorCode)
@@ -494,17 +494,17 @@ dword CSShip::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 }
 
 // 0x1000B5E0
-void __fastcall CSShip::ButtonCallback(CButton *button, CSShip *self)
+void __fastcall CSShip::ButtonCallback(CButton *b, CSShip *Temp)
 {
     try
     {
-        int oldState = button->m_result;
-        int clicked = (int)button->m_dragStep;
-        button->m_dragStep = 0;
-        button->m_result = 0;
-        int id = button->m_id;
-        int surface = self->m_buttons[id].m_surfaces[button->m_state];
-        BlitImageAuto(self->m_canvasSurface, surface, button->m_rect.left, button->m_rect.top, 1);
+        int oldState = b->m_result;
+        int clicked = (int)b->m_dragStep;
+        b->m_dragStep = 0;
+        b->m_result = 0;
+        int id = b->m_id;
+        int surface = Temp->m_buttons[id].m_surfaces[b->m_state];
+        BlitImageAuto(Temp->m_canvasSurface, surface, b->m_rect.left, b->m_rect.top, 1);
 
         if (oldState == 1 || clicked)
         {
@@ -529,23 +529,23 @@ void __fastcall CSShip::ButtonCallback(CButton *button, CSShip *self)
                     g_partyPlayer = g_party[--g_partyIndex];
                     g_partyShipIndex = STATUS_FindShipIndex(g_partyPlayer);
                     if (g_partyIndex == 0)
-                        button->SetEnabled(0);
+                        b->SetEnabled(0);
                     STATUS_SwitchScreen(2);
-                    self->m_buttons[7].m_control->SetEnabled(1);
+                    Temp->m_buttons[7].m_control->SetEnabled(1);
                     break;
                 case 7:
                     g_partyPlayer = g_party[++g_partyIndex];
                     g_partyShipIndex = STATUS_FindShipIndex(g_partyPlayer);
                     STATUS_SwitchScreen(2);
                     if (g_partyIndex >= g_partyCount - 1)
-                        button->SetEnabled(0);
-                    self->m_buttons[6].m_control->SetEnabled(1);
+                        b->SetEnabled(0);
+                    Temp->m_buttons[6].m_control->SetEnabled(1);
                     break;
                 default:
                     break;
             }
         }
-        self->m_redraw = 1;
+        Temp->m_redraw = 1;
     }
     catch (int errorCode)
     {
@@ -561,29 +561,29 @@ void __fastcall CSShip::ButtonCallback(CButton *button, CSShip *self)
 }
 
 // 0x1000B7D0
-void __fastcall CSShip::EditHelpCallback(CEdit *edit, CSShip *self)
+void __fastcall CSShip::EditHelpCallback(CEdit *e, CSShip *Temp)
 {
     try
     {
-        self->m_redraw = 1;
-        BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &edit->m_rect, 0, 0, 0);
+        Temp->m_redraw = 1;
+        BlitRect(Temp->m_canvasSurface, Temp->m_backgroundSurface, &e->m_rect, 0, 0, 0);
 
-        int lineHeight = edit->m_lineHeight;
-        int top = edit->m_rect.top;
-        int centeredY = (int)((double)(edit->m_rect.bottom - top - lineHeight * edit->m_lineCount) * g_half);
-        int line = edit->m_topLine;
+        int lineHeight = e->m_lineHeight;
+        int top = e->m_rect.top;
+        int centeredY = (int)((double)(e->m_rect.bottom - top - lineHeight * e->m_lineCount) * g_half);
+        int line = e->m_topLine;
         char destination[256];
-        while (line < edit->m_topLine + edit->m_visibleLines)
+        while (line < e->m_topLine + e->m_visibleLines)
         {
-            if (line < edit->m_lineCount)
+            if (line < e->m_lineCount)
             {
-                int count = edit->m_lines[line].count;
-                strncpy(destination, edit->m_lines[line].start, count);
+                int count = e->m_lines[line].count;
+                strncpy(destination, e->m_lines[line].start, count);
                 destination[count] = 0;
-                int x = (int)((double)(edit->m_rect.left + edit->m_rect.right) * g_half);
-                int y = top + centeredY + (line - edit->m_topLine) * lineHeight;
-                STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, self->m_canvasSurface, x, y, 1, 1,
-                                edit->m_color, g_strFormatStr_8, destination);
+                int x = (int)((double)(e->m_rect.left + e->m_rect.right) * g_half);
+                int y = top + centeredY + (line - e->m_topLine) * lineHeight;
+                STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, Temp->m_canvasSurface, x, y, 1, 1, e->m_color,
+                                g_strFormatStr_8, destination);
             }
             ++line;
         }
@@ -602,59 +602,58 @@ void __fastcall CSShip::EditHelpCallback(CEdit *edit, CSShip *self)
 }
 
 // 0x1000B970
-void __fastcall CSShip::EditShipNameCallback(CEdit *edit, CSShip *self)
+void __fastcall CSShip::EditShipNameCallback(CEdit *e, CSShip *Temp)
 {
     try
     {
         RECT rc;
-        rc.left = edit->m_rect.left - 7;
-        rc.top = edit->m_rect.top - 7;
-        rc.right = edit->m_rect.right + 7;
-        rc.bottom = edit->m_rect.bottom + 7;
-        self->m_redraw = 1;
-        BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &rc, 0, 0, 0);
+        rc.left = e->m_rect.left - 7;
+        rc.top = e->m_rect.top - 7;
+        rc.right = e->m_rect.right + 7;
+        rc.bottom = e->m_rect.bottom + 7;
+        Temp->m_redraw = 1;
+        BlitRect(Temp->m_canvasSurface, Temp->m_backgroundSurface, &rc, 0, 0, 0);
 
         if (g_partyIndex == 0)
         {
             STATUS_PLAYER_SHIP_VIEW *player = (STATUS_PLAYER_SHIP_VIEW *)g_player;
-            strncpy(player->m_shipName, edit->m_text, 0x1F);
+            strncpy(player->m_shipName, e->m_text, 0x1F);
         }
 
-        int centerY = edit->m_rect.top + (edit->m_rect.bottom - edit->m_rect.top) / 2;
-        int line = edit->m_topLine;
+        int centerY = e->m_rect.top + (e->m_rect.bottom - e->m_rect.top) / 2;
+        int line = e->m_topLine;
         char destination[256];
-        while (line <= edit->m_topLine)
+        while (line <= e->m_topLine)
         {
-            int count = edit->m_lines[line].count;
-            strncpy(destination, edit->m_lines[line].start, count);
+            int count = e->m_lines[line].count;
+            strncpy(destination, e->m_lines[line].start, count);
             destination[count] = 0;
-            int x = (int)((double)(edit->m_rect.left + edit->m_rect.right) * g_half);
-            int y = centerY - edit->m_lineHeight / 2;
-            STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, self->m_canvasSurface, x, y, 1, 1,
-                            edit->m_color, destination);
+            int x = (int)((double)(e->m_rect.left + e->m_rect.right) * g_half);
+            int y = centerY - e->m_lineHeight / 2;
+            STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, Temp->m_canvasSurface, x, y, 1, 1, e->m_color,
+                            destination);
             ++line;
         }
 
-        if (edit->m_blinkState)
+        if (e->m_blinkState)
         {
-            int activeLine = edit->m_activeLine;
-            strncpy(destination, edit->m_lines[activeLine].start, edit->m_lines[activeLine].count);
+            int activeLine = e->m_activeLine;
+            strncpy(destination, e->m_lines[activeLine].start, e->m_lines[activeLine].count);
 
             int halfLine;
-            g_uiFont->Measure(edit->m_fontName, edit->m_fontSize, 1, destination, &halfLine, 0);
+            g_uiFont->Measure(e->m_fontName, e->m_fontSize, 1, destination, &halfLine, 0);
 
-            int cursorPos = edit->m_cursor - (int)(edit->m_lines[activeLine].start - edit->m_lines[0].start);
+            int cursorPos = e->m_cursor - (int)(e->m_lines[activeLine].start - e->m_lines[0].start);
             destination[cursorPos] = 0;
 
             int halfCursor;
-            g_uiFont->Measure(edit->m_fontName, edit->m_fontSize, 1, destination, &halfCursor, 0);
+            g_uiFont->Measure(e->m_fontName, e->m_fontSize, 1, destination, &halfCursor, 0);
 
-            int x =
-                (int)((double)(halfCursor - halfLine / 2) + (double)(edit->m_rect.left + edit->m_rect.right) * g_half
-                      - (double)g_scaleXBase * g_cursorOffsetScale);
-            int y = centerY - edit->m_fontSize / 2;
-            STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, self->m_canvasSurface, x, y, 0, 1,
-                            edit->m_color, g_pipeSpace);
+            int x = (int)((double)(halfCursor - halfLine / 2) + (double)(e->m_rect.left + e->m_rect.right) * g_half
+                          - (double)g_scaleXBase * g_cursorOffsetScale);
+            int y = centerY - e->m_fontSize / 2;
+            STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, Temp->m_canvasSurface, x, y, 0, 1, e->m_color,
+                            g_pipeSpace);
         }
     }
     catch (int errorCode)

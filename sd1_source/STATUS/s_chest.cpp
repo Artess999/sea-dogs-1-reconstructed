@@ -398,7 +398,7 @@ dword CSChest::Realize()
 }
 
 // 0x10007690 (slot 5)
-dword CSChest::Execute(dword delta)
+dword CSChest::Execute(dword DeltaTime)
 {
     try
     {
@@ -407,7 +407,7 @@ dword CSChest::Execute(dword delta)
         ((CButton *)m_buttons[8].m_control)->SetState(m_editInvText->m_topLine > 0);
         ((CButton *)m_buttons[9].m_control)
             ->SetState(m_editInvText->m_topLine + m_editInvText->m_visibleLines < m_editInvText->m_lineCount);
-        m_wrapper->ProcessMessage(&point, 0x113, delta, 0);
+        m_wrapper->ProcessMessage(&point, 0x113, DeltaTime, 0);
         return 1;
     }
     catch (int errorCode)
@@ -492,20 +492,20 @@ dword CSChest::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 }
 
 // 0x10007B60
-void __fastcall CSChest::ButtonCallback(CButton *button, char *userData)
+void __fastcall CSChest::ButtonCallback(CButton *b, char *Temp)
 {
     try
     {
-        CSChest *self = (CSChest *)userData;
-        int count = button->m_dragStep;
-        int clicked = (button->m_result == 1);
-        button->m_dragStep = 0;
-        button->m_result = 0;
-        BlitImageAuto(self->m_canvasSurface, self->m_buttons[button->m_id].m_surfaces[button->m_state],
-                      button->m_rect.left, button->m_rect.top, 1);
+        CSChest *self = (CSChest *)Temp;
+        int count = b->m_dragStep;
+        int clicked = (b->m_result == 1);
+        b->m_dragStep = 0;
+        b->m_result = 0;
+        BlitImageAuto(self->m_canvasSurface, self->m_buttons[b->m_id].m_surfaces[b->m_state], b->m_rect.left,
+                      b->m_rect.top, 1);
         if (clicked || count)
         {
-            switch (button->m_id)
+            switch (b->m_id)
             {
                 case 0:
                     STATUS_SwitchScreen(10);
@@ -566,7 +566,7 @@ void __fastcall CSChest::ButtonCallback(CButton *button, char *userData)
 }
 
 // 0x10007D40
-void CSChest::NewInventorySelect(long index)
+void CSChest::NewInventorySelect(long clikstr)
 {
     char buffer[1024];
     char fileName[4096];
@@ -576,7 +576,7 @@ void CSChest::NewInventorySelect(long index)
     {
         if (m_inventoryCount > 0)
         {
-            m_selectedItem = index;
+            m_selectedItem = clikstr;
             m_editInvText->SetText(g_chestEmptyText);
             int itemId = m_inventoryItems[m_selectedItem];
             GAME_ITEM *item = &g_data->m_items[itemId];
@@ -635,15 +635,15 @@ void CSChest::NewInventorySelect(long index)
 }
 
 // 0x10007F70
-void __fastcall CSChest::EditInventoryCallback(CEdit *edit, char *userData)
+void __fastcall CSChest::EditInventoryCallback(CEdit *e, char *Temp)
 {
     try
     {
-        CSChest *self = (CSChest *)userData;
-        if (edit->m_result == 100)
+        CSChest *self = (CSChest *)Temp;
+        if (e->m_result == 100)
         {
             CCustomControl *scroll = self->m_scroll;
-            int clickLine = edit->m_clickLine;
+            int clickLine = e->m_clickLine;
             int index = scroll->m_pos + clickLine;
             if (index < self->m_inventoryCount && index >= 0 && clickLine < scroll->m_pageSize
                 && self->m_selectedItem != index)

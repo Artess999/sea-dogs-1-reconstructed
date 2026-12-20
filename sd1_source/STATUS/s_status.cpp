@@ -84,9 +84,9 @@ STATUS::~STATUS()
 }
 
 // 0x10004500
-dword STATUS::Init(void *apiPtr)
+dword STATUS::Init(void *__api)
 {
-    VAPI *api = (VAPI *)apiPtr;
+    VAPI *api = (VAPI *)__api;
     try
     {
         g_log = (LOG *)api->GetLog();

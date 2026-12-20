@@ -20,11 +20,11 @@ CControl::CControl()
 }
 
 // 0x10001DB0
-dword CLogBook::SetCurrentQuest(long quest)
+dword CLogBook::SetCurrentQuest(long q)
 {
     try
     {
-        m_currentQuest = (int)quest;
+        m_currentQuest = (int)q;
         return NewPage(0);
     }
     catch (int errorCode)
