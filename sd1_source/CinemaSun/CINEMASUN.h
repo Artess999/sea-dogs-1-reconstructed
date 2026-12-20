@@ -124,26 +124,26 @@ public:
     virtual ~CINEMASUN();
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
-    virtual dword f5(dword a, dword b, dword c);
+    virtual dword f4(dword, dword);
+    virtual dword f5(dword, dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
 
     void Apply();
     void LoadWeatherIni();
 
-    dword m_04;                      // +0x004
-    dword m_08;                      // +0x008
-    dword m_0C;                      // +0x00C
+    dword m_id;                      // +0x004
+    dword unk_08;                    // +0x008
+    dword m_flags;                   // +0x00C
     byte m_pad10[0x74];              // +0x010 .. +0x083
     dword m_active;                  // +0x084
     VAPI *m_api;                     // +0x088
     SERVICE *m_renderer;             // +0x08C
-    float m_90;                      // +0x090
-    float m_94;                      // +0x094
-    float m_98;                      // +0x098
-    float m_9C;                      // +0x09C
-    float m_A0;                      // +0x0A0
-    float m_A4;                      // +0x0A4
+    float m_sunX;                    // +0x090
+    float m_sunY;                    // +0x094
+    float m_sunZ;                    // +0x098
+    float m_sunAzimuth;              // +0x09C
+    float m_sunElevation;            // +0x0A0
+    float m_sunSize;                 // +0x0A4
     CINEMASUN_PRESET m_presets[25];  // +0x0A8 .. +0x6ECF
     CINEMASUN_PRESET m_current;      // +0x6ED0 .. +0x7337
     int m_count;                     // +0x7338
@@ -152,7 +152,7 @@ public:
     int m_presetIndex;               // +0x7344
     dword unk_7348;                  // +0x7348
     dword m_dayFlag;                 // +0x734C
-    dword m_7350;                    // +0x7350
+    dword unk_7350;                  // +0x7350
 };
 
 #endif

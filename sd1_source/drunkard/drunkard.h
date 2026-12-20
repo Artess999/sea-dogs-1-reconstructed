@@ -120,7 +120,7 @@ public:
 };
 
 // The shared 0x158-byte base prefix (same family as RAIN_BASE/FALL_BASE):
-// nine Entity slots followed by the SetValue/Set6 pair.
+// nine Entity slots followed by the SetValue/SetAllValues pair.
 class DRUNKARD_BASE : public Entity
 {
 public:
@@ -128,17 +128,17 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(dword a, dword b, dword c, dword d, dword e, dword f);
+    virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
 
-    dword m_04;          // +0x004
-    dword m_08;          // +0x008
+    dword m_id;          // +0x004
+    dword unk_08;        // +0x008
     dword m_flags;       // +0x00C
-    long m_handle0;      // +0x010 (ctor -1)
-    dword m_14;          // +0x014
-    dword m_18;          // +0x018 (ctor 1)
+    long m_handle;       // +0x010 (ctor -1)
+    dword unk_14;        // +0x014
+    dword unk_18;        // +0x018 (ctor 1)
     byte unk_1C[0x24];   // +0x01C .. +0x03F
     dword unk_40;        // +0x040
     byte unk_44[0x38];   // +0x044 .. +0x07B
@@ -146,7 +146,7 @@ public:
     byte unk_80[4];      // +0x080 .. +0x083
     float m_matrix[16];  // +0x084 .. +0x0C3
     byte unk_C4[0x40];   // +0x0C4 .. +0x103
-    dword m_104[3];      // +0x104 .. +0x10F
+    dword unk_104[3];    // +0x104 .. +0x10F
     byte unk_110[0x30];  // +0x110 .. +0x13F
 
     union
@@ -174,7 +174,7 @@ public:
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
     virtual dword Realize(dword delta);
-    virtual dword f5(dword a, dword b, dword c);
+    virtual dword f5(dword, dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
 
     void LoadAnimSet(const char *filename);
@@ -185,14 +185,14 @@ public:
     dword m_accum;                              // +0x2243C
     dword m_modelHandle;                        // +0x22440
     dword m_animObject;                         // +0x22444
-    dword m_22448;                              // +0x22448
+    dword unk_22448;                            // +0x22448
     dword m_frame;                              // +0x2244C
     dword m_frameEnd;                           // +0x22450
     byte unk_22454[0x0C];                       // +0x22454 .. +0x2245F
     GAME_TARGET *m_target;                      // +0x22460
     byte unk_22464[0x0C];                       // +0x22464 .. +0x2246F
-    dword m_22470;                              // +0x22470
-    dword m_22474;                              // +0x22474
+    dword unk_22470;                            // +0x22470
+    dword unk_22474;                            // +0x22474
     DRUNKARD_FRAME *m_btl1[5];                  // +0x22478 .. +0x2248B
     DRUNKARD_FRAME *m_btl2[5];                  // +0x2248C .. +0x2249F
     DRUNKARD_FRAME *m_mug1[5];                  // +0x224A0 .. +0x224B3
@@ -214,13 +214,13 @@ public:
     byte unk_23149[7];                          // +0x23149 .. +0x2314F
     dword unk_23150;                            // +0x23150
     byte unk_23154[0x18];                       // +0x23154 .. +0x2316B
-    dword m_2316C;                              // +0x2316C
+    dword m_animHandle;                         // +0x2316C
 
     union
     {
         dword u;
         float f;
-    } m_23170;  // +0x23170
+    } m_wordFloat;  // +0x23170
 
     byte unk_23174[8];               // +0x23174 .. +0x2317B
     dword unk_2317C;                 // +0x2317C

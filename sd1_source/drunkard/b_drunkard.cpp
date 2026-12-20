@@ -54,13 +54,13 @@ dword DRUNKARD::Init(void *api)
     m_flags = 0x1B;
     unk_40 = 4;
     m_api->v29(m_screenSize);
-    m_api->v62(1, m_04, 2);
+    m_api->v62(1, m_id, 2);
 
     m_frame = m_anims[0].start_action;
     m_frameEnd = m_anims[0].end_action;
 
     m_accum = 0;
-    m_22448 = 1;
+    unk_22448 = 1;
     memset(m_queue, 0, sizeof(m_queue));
     m_slot = 0;
     unk_224E0 = (dword)-1;
@@ -76,7 +76,7 @@ dword DRUNKARD::Execute(dword delta)
     return 1;
 }
 
-dword DRUNKARD::f5(dword a, dword b, dword c)
+dword DRUNKARD::f5(dword, dword, dword)
 {
     return 0;
 }
@@ -93,9 +93,9 @@ dword DRUNKARD::ProcessMessage(MESSAGE *message)
     {
         case 0x7E9:
         {
-            dword len = *cursor.words++;
-            memcpy(m_modelName, cursor.bytes, len);
-            cursor.bytes += len;
+            dword nameLength = *cursor.words++;
+            memcpy(m_modelName, cursor.bytes, nameLength);
+            cursor.bytes += nameLength;
 
             sprintf(m_modelPath, g_worldFormat, m_modelName);
             LoadAnimSet(m_modelPath);
@@ -119,18 +119,19 @@ dword DRUNKARD::ProcessMessage(MESSAGE *message)
                 target->m_148 = 4.0f;
             }
 
-            int count = m_service->v20(m_target->m_010);
+            int frameCount = m_service->v20(m_target->m_010);
             m_btl1Count = 0;
             m_btl2Count = 0;
             m_mug1Count = 0;
             m_mug2Count = 0;
 
-            for (int i = 0; i < count; ++i)
+            for (int frameIndex = 0; frameIndex < frameCount; ++frameIndex)
             {
-                DRUNKARD_FRAME *frame = (DRUNKARD_FRAME *)m_service->v21(&m_22470, &m_22474, m_target->m_010, i);
+                DRUNKARD_FRAME *framePtr =
+                    (DRUNKARD_FRAME *)m_service->v21(&unk_22470, &unk_22474, m_target->m_010, frameIndex);
 
-                memcpy(m_modelName, frame->name, 4);
-                m_currentFrame = frame;
+                memcpy(m_modelName, framePtr->name, 4);
+                m_currentFrame = framePtr;
                 m_modelName[4] = 0;
 
                 // Four-character frame tags plus the NUL copied into name[4].
@@ -144,27 +145,27 @@ dword DRUNKARD::ProcessMessage(MESSAGE *message)
                     m_mug2[m_mug2Count++] = m_currentFrame;
             }
 
-            m_2316C = m_animObject;
+            m_animHandle = m_animObject;
             m_service->v23(m_animObject, 0.0f);
 
-            GAME_TARGET *t = m_target;
-            dword value5;
+            GAME_TARGET *targetPtr = m_target;
+            dword extraWord;
 
             unk_23150 = *cursor.words++;
-            m_23170.u = *cursor.words++;
-            t->m_140 = m_23170.f;
-            m_23170.u = *cursor.words++;
-            t->m_144 = m_23170.f;
-            m_23170.u = *cursor.words++;
-            t->m_148 = m_23170.f;
-            m_23170.u = *cursor.words++;
-            value5 = *cursor.words;
-            unk_2317C = value5;
-            unk_7C = value5;
-            m_values.f[0] = t->m_140;
-            m_values.f[1] = t->m_144;
-            m_values.f[2] = t->m_148;
-            m_values.f[4] = t->m_150 = m_23170.f;
+            m_wordFloat.u = *cursor.words++;
+            targetPtr->m_140 = m_wordFloat.f;
+            m_wordFloat.u = *cursor.words++;
+            targetPtr->m_144 = m_wordFloat.f;
+            m_wordFloat.u = *cursor.words++;
+            targetPtr->m_148 = m_wordFloat.f;
+            m_wordFloat.u = *cursor.words++;
+            extraWord = *cursor.words;
+            unk_2317C = extraWord;
+            unk_7C = extraWord;
+            m_values.f[0] = targetPtr->m_140;
+            m_values.f[1] = targetPtr->m_144;
+            m_values.f[2] = targetPtr->m_148;
+            m_values.f[4] = targetPtr->m_150 = m_wordFloat.f;
 
             m_queue[(m_slot + 1) % 15] = 1;
             m_frameEnd = 0;
@@ -199,64 +200,64 @@ dword DRUNKARD::Realize(dword delta)
         {
             if (m_mode == 0)
             {
-                dword cur = m_queue[m_slot];
-                if (cur > 9 || cur == 8)
+                dword currentAction = m_queue[m_slot];
+                if (currentAction > 9 || currentAction == 8)
                 {
                     m_queue[(m_slot + 1) % 15] = 9;
                 }
                 else
                 {
                     m_totalWeight = 0;
-                    for (int i = 0; i < 8; ++i)
-                        m_totalWeight += m_anims[i].priority;
+                    for (int weightIndex = 0; weightIndex < 8; ++weightIndex)
+                        m_totalWeight += m_anims[weightIndex].priority;
 
                     if (!m_totalWeight)
                         MessageBoxA(NULL, g_maxPrior, g_errorUpdate, 0);
 
-                    srand(rand() * m_04 + GetTickCount() % m_04);
-                    int r = rand() % m_totalWeight;
-                    int idx = 0;
-                    int acc = 0;
-                    while (acc <= r)
+                    srand(rand() * m_id + GetTickCount() % m_id);
+                    int roll = rand() % m_totalWeight;
+                    int animIndex = 0;
+                    int weightSum = 0;
+                    while (weightSum <= roll)
                     {
-                        acc += m_anims[idx].priority;
-                        ++idx;
+                        weightSum += m_anims[animIndex].priority;
+                        ++animIndex;
                     }
-                    int chosen = idx - 1;
-                    if (chosen == m_prevChoice)
-                        chosen = (m_prevChoice + chosen) % 8;
-                    if (chosen % 8 >= 0)
-                        m_queue[(m_slot + 1) % 15] = chosen % 8;
+                    int chosenAnim = animIndex - 1;
+                    if (chosenAnim == m_prevChoice)
+                        chosenAnim = (m_prevChoice + chosenAnim) % 8;
+                    if (chosenAnim % 8 >= 0)
+                        m_queue[(m_slot + 1) % 15] = chosenAnim % 8;
                 }
             }
             else
             {
-                dword cur = m_queue[m_slot];
-                if (cur < 8 || cur == 9)
+                dword currentAction = m_queue[m_slot];
+                if (currentAction < 8 || currentAction == 9)
                 {
                     m_queue[(m_slot + 1) % 15] = 8;
                 }
                 else
                 {
                     m_totalWeight = 0;
-                    for (int i = 10; i < 22; ++i)
-                        m_totalWeight += m_anims[i].priority;
+                    for (int weightIndex = 10; weightIndex < 22; ++weightIndex)
+                        m_totalWeight += m_anims[weightIndex].priority;
 
-                    srand(rand() * m_04 + GetTickCount() % m_04);
-                    int r = rand() % m_totalWeight;
-                    int idx = 10;
-                    int acc = 0;
-                    while (acc <= r)
+                    srand(rand() * m_id + GetTickCount() % m_id);
+                    int roll = rand() % m_totalWeight;
+                    int animIndex = 10;
+                    int weightSum = 0;
+                    while (weightSum <= roll)
                     {
-                        acc += m_anims[idx].priority;
-                        ++idx;
+                        weightSum += m_anims[animIndex].priority;
+                        ++animIndex;
                     }
-                    int chosen = idx - 1;
-                    if (chosen == m_prevChoice)
-                        chosen = (m_prevChoice + chosen) % 10 + 10;
-                    int value = chosen % 10 + 10;
-                    if (value >= 0)
-                        m_queue[(m_slot + 1) % 15] = value;
+                    int chosenAnim = animIndex - 1;
+                    if (chosenAnim == m_prevChoice)
+                        chosenAnim = (m_prevChoice + chosenAnim) % 10 + 10;
+                    int selectedAnim = chosenAnim % 10 + 10;
+                    if (selectedAnim >= 0)
+                        m_queue[(m_slot + 1) % 15] = selectedAnim;
                 }
             }
 
@@ -265,58 +266,58 @@ dword DRUNKARD::Realize(dword delta)
                 m_prevChoice = (int)m_queue[m_slot];
                 m_queue[m_slot] = 1;
                 m_slot = (m_slot + 1) % 15;
-                int next = (int)m_queue[m_slot];
-                m_frame = m_anims[next].start_action;
-                m_frameEnd = m_anims[next].end_action;
+                int nextAnim = (int)m_queue[m_slot];
+                m_frame = m_anims[nextAnim].start_action;
+                m_frameEnd = m_anims[nextAnim].end_action;
             }
 
-            dword frame = m_frame;
-            if (frame < (dword)m_anims[22].end_action && frame > (dword)m_anims[22].start_action)
+            dword currentFrame = m_frame;
+            if (currentFrame < (dword)m_anims[22].end_action && currentFrame > (dword)m_anims[22].start_action)
             {
-                int n = m_btl2Count;
-                for (int i = 0; i < n; ++i)
-                    m_btl2[i]->flags |= 2;
-                n = m_btl1Count;
-                for (int j = 0; j < n; ++j)
-                    m_btl1[j]->flags &= ~2;
+                int frameCount = m_btl2Count;
+                for (int btl2Index = 0; btl2Index < frameCount; ++btl2Index)
+                    m_btl2[btl2Index]->flags |= 2;
+                frameCount = m_btl1Count;
+                for (int btl1Index = 0; btl1Index < frameCount; ++btl1Index)
+                    m_btl1[btl1Index]->flags &= ~2;
             }
             else
             {
-                int n = m_btl1Count;
-                for (int k = 0; k < n; ++k)
-                    m_btl1[k]->flags |= 2;
-                n = m_btl2Count;
-                for (int l = 0; l < n; ++l)
-                    m_btl2[l]->flags &= ~2;
+                int frameCount = m_btl1Count;
+                for (int btl1Index = 0; btl1Index < frameCount; ++btl1Index)
+                    m_btl1[btl1Index]->flags |= 2;
+                frameCount = m_btl2Count;
+                for (int btl2Index = 0; btl2Index < frameCount; ++btl2Index)
+                    m_btl2[btl2Index]->flags &= ~2;
             }
 
-            if (frame < (dword)m_anims[8].start_action)
+            if (currentFrame < (dword)m_anims[8].start_action)
             {
-                int n = m_mug1Count;
-                for (int m = 0; m < n; ++m)
-                    m_mug1[m]->flags |= 2;
-                n = m_mug2Count;
-                for (int o = 0; o < n; ++o)
-                    m_mug2[o]->flags &= ~2;
+                int frameCount = m_mug1Count;
+                for (int mug1Index = 0; mug1Index < frameCount; ++mug1Index)
+                    m_mug1[mug1Index]->flags |= 2;
+                frameCount = m_mug2Count;
+                for (int mug2Index = 0; mug2Index < frameCount; ++mug2Index)
+                    m_mug2[mug2Index]->flags &= ~2;
             }
             else
             {
-                int n = m_mug2Count;
-                for (int p = 0; p < n; ++p)
-                    m_mug2[p]->flags |= 2;
-                n = m_mug1Count;
-                for (int q = 0; q < n; ++q)
-                    m_mug1[q]->flags &= ~2;
+                int frameCount = m_mug2Count;
+                for (int mug2Index = 0; mug2Index < frameCount; ++mug2Index)
+                    m_mug2[mug2Index]->flags |= 2;
+                frameCount = m_mug1Count;
+                for (int mug1Index = 0; mug1Index < frameCount; ++mug1Index)
+                    m_mug1[mug1Index]->flags &= ~2;
             }
 
-            int anim = (int)m_queue[m_slot];
-            float f = (float)frame;
-            if (m_anims[anim].start_action < m_anims[anim].end_action)
-                ++frame;
+            int currentAnim = (int)m_queue[m_slot];
+            float frameValue = (float)currentFrame;
+            if (m_anims[currentAnim].start_action < m_anims[currentAnim].end_action)
+                ++currentFrame;
             else
-                --frame;
-            m_frame = frame;
-            m_service->v23(m_2316C, f);
+                --currentFrame;
+            m_frame = currentFrame;
+            m_service->v23(m_animHandle, frameValue);
             m_target->m_E4 = 100.0f;
         }
     }
@@ -329,24 +330,24 @@ dword DRUNKARD::Realize(dword delta)
 
 void DRUNKARD::LoadAnimSet(const char *filename)
 {
-    char names[45][45] = {"do_some1", "do_some2", "do_some3",    "do_some4",    "do_some5", "do_some6",
-                          "do_some7", "do_some8", "talk_2_some", "some_2_talk", "talk_1",   "talk_2",
-                          "talk_3",   "talk_4",   "talk_5",      "talk_6",      "talk_7",   "talk_8",
-                          "talk_9",   "talk_10",  "talk_11",     "talk_12",     "btl_on",   "0"};
+    char animNames[45][45] = {"do_some1", "do_some2", "do_some3",    "do_some4",    "do_some5", "do_some6",
+                              "do_some7", "do_some8", "talk_2_some", "some_2_talk", "talk_1",   "talk_2",
+                              "talk_3",   "talk_4",   "talk_5",      "talk_6",      "talk_7",   "talk_8",
+                              "talk_9",   "talk_10",  "talk_11",     "talk_12",     "btl_on",   "0"};
     char path[256];
-    char selected[256];
+    char selectedPath[256];
 
     strcpy(path, filename);
-    int len = strlen(path);
-    if (path[len] != '\\')
+    int length = strlen(path);
+    if (path[length] != '\\')
     {
         do
         {
-            --len;
-        } while (len >= 0 && path[len] != '\\');
+            --length;
+        } while (length >= 0 && path[length] != '\\');
     }
-    strcpy(selected, &path[len + 1]);
-    strcpy(path, selected);
+    strcpy(selectedPath, &path[length + 1]);
+    strcpy(path, selectedPath);
 
     if (m_file.Open(g_animTypes))
     {
@@ -358,8 +359,8 @@ void DRUNKARD::LoadAnimSet(const char *filename)
                 const char *found = m_file.FindField(record, g_nameRecord);
                 if (_strcmpi(found, path) == 0)
                 {
-                    strcpy(selected, g_characters);
-                    strcat(selected, m_file.FindField(record, g_animFileField));
+                    strcpy(selectedPath, g_characters);
+                    strcat(selectedPath, m_file.FindField(record, g_animFileField));
                     break;
                 }
                 ++record;
@@ -370,39 +371,40 @@ void DRUNKARD::LoadAnimSet(const char *filename)
 
         m_file.Close();
         m_totalWeight = 0;
-        strcpy(m_animFile, selected);
-        if (m_file.Open(selected))
+        strcpy(m_animFile, selectedPath);
+        if (m_file.Open(selectedPath))
         {
             memset(m_anims, 0, sizeof(m_anims));
-            int rec = 0;
-            while (strlen(m_file.FindField(rec, g_nameWhile)) > 1)
+            int animRecord = 0;
+            while (strlen(m_file.FindField(animRecord, g_nameWhile)) > 1)
             {
-                int row = 0;
-                const char *name = names[0];
+                int animIndex = 0;
+                const char *candidateName = animNames[0];
                 for (;;)
                 {
-                    if (strcmp(m_file.FindField(rec, g_nameMatch), name) == 0)
+                    if (strcmp(m_file.FindField(animRecord, g_nameMatch), candidateName) == 0)
                     {
-                        sscanf(m_file.FindField(rec, g_nameScan), g_fmtString, m_anims[row].name);
-                        sscanf(m_file.FindField(rec, g_startAction), g_fmtInt0, &m_anims[row].start_action);
-                        sscanf(m_file.FindField(rec, g_endAction), g_fmtInt1, &m_anims[row].end_action);
-                        sscanf(m_file.FindField(rec, g_class), g_fmtInt2, &m_anims[row].priority);
+                        sscanf(m_file.FindField(animRecord, g_nameScan), g_fmtString, m_anims[animIndex].name);
+                        sscanf(m_file.FindField(animRecord, g_startAction), g_fmtInt0,
+                               &m_anims[animIndex].start_action);
+                        sscanf(m_file.FindField(animRecord, g_endAction), g_fmtInt1, &m_anims[animIndex].end_action);
+                        sscanf(m_file.FindField(animRecord, g_class), g_fmtInt2, &m_anims[animIndex].priority);
                         break;
                     }
-                    if (memcmp(name, g_zero, 2) == 0)
+                    if (memcmp(candidateName, g_zero, 2) == 0)
                         break;
-                    name += 45;
-                    ++row;
+                    candidateName += 45;
+                    ++animIndex;
                 }
 
-                ++rec;
+                ++animRecord;
             }
 
             m_file.Close();
-            if (rec > 0)
+            if (animRecord > 0)
             {
-                for (int i = 0; i < rec; ++i)
-                    m_totalWeight += m_anims[i].priority;
+                for (int animIndex = 0; animIndex < animRecord; ++animIndex)
+                    m_totalWeight += m_anims[animIndex].priority;
             }
             if (!m_totalWeight)
                 MessageBoxA(NULL, g_errorLoad, g_loadError, 0);

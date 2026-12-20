@@ -51,7 +51,7 @@ class EXPLOSION : public Entity
 public:
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
 
     dword m_id;                         // +0x004
@@ -60,11 +60,11 @@ public:
     long m_handle;                      // +0x010
     char pad1[0x70];                    // +0x014 .. +0x083
     VEC3_UNION m_origin;                // +0x084
-    float m_90;                         // +0x090
-    float m_94;                         // +0x094
-    float m_98;                         // +0x098
+    float unk_90;                       // +0x090
+    float unk_94;                       // +0x094
+    float unk_98;                       // +0x098
     char pad2[0x04];                    // +0x09C
-    long m_A0;                          // +0x0A0
+    long m_budget;                      // +0x0A0
     char pad3[0x04];                    // +0x0A4
     EXPLOSION_PARTICLE m_particle[20];  // +0x0A8 .. +0x377
     VAPI *m_api;                        // +0x378

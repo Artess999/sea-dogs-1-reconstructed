@@ -43,16 +43,16 @@ struct RAIN_VERTEX
 // One indexed triangle of the drop mesh.
 struct RAIN_TRI
 {
-    dword v0;       // +0x00
-    dword v1;       // +0x04
-    dword v2;       // +0x08
+    dword vertex0;  // +0x00
+    dword vertex1;  // +0x04
+    dword vertex2;  // +0x08
     dword texture;  // +0x0C
 };
 
 // Descriptor passed to SERVICE::v13.
 struct RAIN_MESH
 {
-    dword m_00;               // +0x00
+    dword unk_00;             // +0x00
     RAIN_VERTEX *m_vertices;  // +0x04
     RAIN_TRI *m_triangles;    // +0x08
     int m_vertexCount;        // +0x0C
@@ -77,21 +77,21 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(dword a, dword b, dword c, dword d, dword e, dword f);
+    virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
 
-    dword m_04;         // +0x004
-    dword m_08;         // +0x008
+    dword m_id;         // +0x004
+    dword unk_08;       // +0x008
     dword m_flags;      // +0x00C
-    long m_handle0;     // +0x010 (ctor -1)
-    dword m_14;         // +0x014
-    dword m_18;         // +0x018 (ctor 1)
+    long m_handle;      // +0x010 (ctor -1)
+    dword unk_14;       // +0x014
+    dword unk_18;       // +0x018 (ctor 1)
     char pad1C[0x68];   // +0x01C .. +0x083
     float m_quad[16];   // +0x084 .. +0x0C3
     char padC4[0x40];   // +0x0C4 .. +0x103
-    dword m_104[3];     // +0x104 .. +0x10F
+    dword unk_104[3];   // +0x104 .. +0x10F
     char pad110[0x30];  // +0x110 .. +0x13F
 
     union
@@ -108,7 +108,7 @@ public:
     {
         m_dropCount = 0;
         m_splashCount = 0;
-        m_60C0 = 1.0f;
+        unk_60C0 = 1.0f;
         m_handle = -1;
     }
 
@@ -120,19 +120,19 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
 
     void DrawDrops();
 
-    long m_texture158;             // +0x158 (cloud.tf)
-    long m_texture15C;             // +0x15C (spl_rain.tf)
+    long m_dropTexture;            // +0x158 (cloud.tf)
+    long m_splashTexture;          // +0x15C (spl_rain.tf)
     RAIN_DROP m_drops[700];        // +0x160 .. +0x222F
     int m_dropCount;               // +0x2230
     RAIN_SPLASH m_splashes[1000];  // +0x2234 .. +0x60B3
     int m_splashCount;             // +0x60B4
     RAIN_VIEW *m_view;             // +0x60B8
     long m_handle;                 // +0x60BC (sound handle, ctor -1)
-    float m_60C0;                  // +0x60C0 (ctor 1.0f)
+    float unk_60C0;                // +0x60C0 (ctor 1.0f)
     SEA_HEIGHT_API *m_sea;         // +0x60C4
     VAPI *m_api;                   // +0x60C8
     SERVICE *m_service;            // +0x60CC (context 2)
