@@ -49,10 +49,14 @@ Reverse-engineered layout:
   `0x100102c0` size `0xA44`; `SAIL_MESH_LOD0` vtable `0x10010308` size
   `0xA64`; `SAIL_MESH_LOD1` vtable `0x10010370` size `0x6D8`;
   `SAIL_MESH_LOD1_LOW` vtable `0x100103a4` size `0x6EC`.
-- The mesh classes use packed layouts with odd vertex/face offsets and an
-  8/16-byte-aligned `m_render` pointer carved out of the render storage
-  (`((dword)m_renderStorage + 0xF) & ~0xF`), matching the reference
-  constructor's `(this + 0x93) & ~0xF`.
+- The mesh classes use packed layouts with odd vertex/face offsets. The
+  reference constructor aligns `m_render` up to 16 bytes inside the render
+  storage (`(this + 0x93) & ~0xF`); the reconstruction points `m_render`
+  directly at `m_renderStorage` and keeps the 15-byte `m_renderStoragePad`
+  trailing gap purely for reference-identical member offsets. This leaves a
+  small constructor residue (`SAIL_MESH::SAIL_MESH` 97.00 -> 96.18,
+  `SAIL_MESH_LOD1::SAIL_MESH_LOD1` 94.28 -> 93.40), with all render access
+  still going through `m_render`.
 - Group/tuple/vector tables are signed-byte lookup tables at
   `0x10010270` (`g_map32`), `0x10010290` (`g_group32`), `0x100102b0`
   (`g_group8Map`), `0x100102b8` (`g_group8`), `0x10010350` (`g_map16`),
@@ -149,14 +153,14 @@ compiler/source-shape differences:
 | `0x10002f00` | `SAIL_CLOTH::RandomWind` | 84.38% |
 | `0x10003000` | `SAIL_CLOTH::UpdateWind` | 75.81% |
 | `0x10003100` | `SAIL_CLOTH::GetAngle` | 95.83% |
-| `0x10003140` | `SAIL_MESH::SAIL_MESH` | 96.77% |
+| `0x10003140` | `SAIL_MESH::SAIL_MESH` | 96.18% |
 | `0x10003870` | `SAIL_MESH::BuildVertex` | 59.33% |
 | `0x10003b30` | `SAIL_MESH::UpdateNeighbors` | 83.78% |
 | `0x10003c80` | `SAIL_MESH::ApplyColors` | 65.79% |
 | `0x10003eb0` | `SAIL_MESH_LOD0::Advance` | 72.68% |
 | `0x10006380` | `SAIL_MESH_LOD0::MoveVertexToward` | 74.07% |
 | `0x10006430` | `SAIL_MESH_LOD0::CommitVertex` | 72.00% |
-| `0x100064f0` | `SAIL_MESH_LOD1::SAIL_MESH_LOD1` | 94.03% |
+| `0x100064f0` | `SAIL_MESH_LOD1::SAIL_MESH_LOD1` | 93.40% |
 | `0x10006a10` | `SAIL_MESH_LOD1::BuildVertex` | 55.01% |
 | `0x10006e10` | `SAIL_MESH_LOD1::UpdateNeighbors` | 92.19% |
 | `0x10006ed0` | `SAIL_MESH_LOD1::Release` | 96.97% |

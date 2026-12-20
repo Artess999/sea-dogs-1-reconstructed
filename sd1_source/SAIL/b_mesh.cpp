@@ -189,7 +189,7 @@ void SAIL_MESH::BuildVertex(unsigned int gx, unsigned int gy, int index, SAIL_DE
 
 SAIL_MESH::SAIL_MESH(SAIL_DESC *desc, int a3, int a4) : SAIL_CLOTH(desc, a3, a4)
 {
-    m_render = (SAIL_RENDER_VERTEX *)(((dword)m_renderStorage + 0xF) & ~0xFu);
+    m_render = m_renderStorage;
     memset(m_render, 0, sizeof(m_renderStorage));
     float az = desc->m_a[2] - desc->m_b[2];
     float ay = desc->m_a[1] - desc->m_b[1];
@@ -806,7 +806,7 @@ void SAIL_MESH_LOD1::CalcTargetPos(unsigned int gx, unsigned int gy, int index, 
 
 SAIL_MESH_LOD1::SAIL_MESH_LOD1(SAIL_DESC *desc, int a3, int a4) : SAIL_CLOTH(desc, a3, a4)
 {
-    m_render = (SAIL_RENDER_VERTEX *)(((dword)m_renderStorage + 0xF) & ~0xFu);
+    m_render = m_renderStorage;
     memset(m_render, 0, sizeof(m_renderStorage));
     m_nx = -m_nx;
     m_ny = -m_ny;

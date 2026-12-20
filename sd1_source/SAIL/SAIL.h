@@ -323,7 +323,7 @@ public:
     void UpdateNeighbors(int index);                                                 // 0x10003B30
 
     SAIL_RENDER_VERTEX m_renderStorage[25];  // +0x84 .. +0x3A3
-    byte m_alignSlack[15];                   // +0x3A4 .. +0x3B2
+    byte m_renderStoragePad[15];             // +0x3A4 .. +0x3B2 layout gap matching reference object
     SAIL_VERTEX m_vertices[25];              // +0x3B3 .. +0x79A
     SAIL_TRI m_faces32Data[32];              // +0x79B .. +0x99A
     SAIL_TRI m_faces8Data[8];                // +0x99B .. +0xA1A
@@ -387,7 +387,7 @@ public:
     void UpdateNeighbors(int index);                                                                       // 0x10006E10
 
     SAIL_RENDER_VERTEX m_renderStorage[15];  // +0x84 .. +0x263
-    byte m_alignSlack[15];                   // +0x264 .. +0x272
+    byte m_renderStoragePad[15];             // +0x264 .. +0x272 layout gap matching reference object
     SAIL_VERTEX m_vertices[15];              // +0x273 .. +0x4CA
     SAIL_TRI m_faces16Data[16];              // +0x4CB .. +0x5CA
     SAIL_TRI m_faces4Data[4];                // +0x5CB .. +0x60A
