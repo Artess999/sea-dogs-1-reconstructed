@@ -44,12 +44,12 @@ dword DRUNKARD::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (DRUNKARD_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
-    m_service2 = (DRUNKARD_SERVICE *)m_api->GetService(m_api->GetLayerId(), 3);
-    if (!m_service2)
+    m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
+    if (!m_soundService)
         return 0;
 
     m_flags = 0x1B;
@@ -111,7 +111,9 @@ dword DRUNKARD::ProcessMessage(LPBYTE pData)
                 m_animObject = m_api->LoadResourceByName(1, m_modelName);
                 target->m_animHandle = m_animObject;
                 target->flags |= 0x802;
-                target->m_boundsRadius = m_service->v19(m_animObject, target->m_boundsB, target->m_boundsA);
+                target->m_boundsRadius =
+                    m_service->GetBounds(reinterpret_cast<const float &>(m_animObject),
+                                         PointerBitsToFloat(target->m_boundsB), PointerBitsToFloat(target->m_boundsA));
                 target->unk_128[0] = 0.0f;
                 target->unk_128[1] = 0.0f;
                 target->unk_128[2] = 0.0f;
@@ -120,7 +122,7 @@ dword DRUNKARD::ProcessMessage(LPBYTE pData)
                 target->m_z = 4.0f;
             }
 
-            int frameCount = m_service->v20(m_target->m_animHandle);
+            int frameCount = (int)m_service->GetFrameCount(m_target->m_animHandle);
             m_btl1Count = 0;
             m_btl2Count = 0;
             m_mug1Count = 0;
@@ -128,8 +130,8 @@ dword DRUNKARD::ProcessMessage(LPBYTE pData)
 
             for (int frameIndex = 0; frameIndex < frameCount; ++frameIndex)
             {
-                DRUNKARD_FRAME *framePtr =
-                    (DRUNKARD_FRAME *)m_service->v21(&unk_22470, &unk_22474, m_target->m_animHandle, frameIndex);
+                DRUNKARD_FRAME *framePtr = (DRUNKARD_FRAME *)m_service->GetTrack(
+                    (dword)&unk_22470, (dword)&unk_22474, m_target->m_animHandle, (dword)frameIndex);
 
                 memcpy(m_modelName, framePtr->name, 4);
                 m_currentFrame = framePtr;
@@ -147,7 +149,7 @@ dword DRUNKARD::ProcessMessage(LPBYTE pData)
             }
 
             m_animHandle = m_animObject;
-            m_service->v23(m_animObject, 0.0f);
+            m_service->ComputeAnimation(m_animObject, 0.0f);
 
             GAME_TARGET *targetPtr = m_target;
             dword extraWord;
@@ -318,7 +320,7 @@ dword DRUNKARD::Execute(dword delta)
             else
                 --currentFrame;
             m_frame = currentFrame;
-            m_service->v23(m_animHandle, frameValue);
+            m_service->ComputeAnimation(m_animHandle, frameValue);
             m_target->unk_E4 = 100.0f;
         }
     }
