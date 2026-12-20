@@ -19,9 +19,9 @@ LAND_SECTOR::~LAND_SECTOR()
     if (m_alphaBlenderId > 0)
         m_api->DeleteEntity(m_alphaBlenderId);
     if (m_effectIdA >= 0)
-        m_service2->v39(m_effectIdA);
+        m_renderService->RemoveLight(m_effectIdA);
     if (m_effectIdB >= 0)
-        m_service2->v39(m_effectIdB);
+        m_renderService->RemoveLight(m_effectIdB);
 }
 
 dword LAND_SECTOR::Init(void *api)
@@ -33,18 +33,18 @@ dword LAND_SECTOR::Init(void *api)
         if (!api)
             return 0;
 
-        m_service1 = (LAND_SERVICE *)m_api->GetService(m_api->GetLayerId(), 1);
-        if (!m_service1)
+        m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
+        if (!m_api2d)
             return 0;
 
-        m_service2 = (LAND_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
-        if (!m_service2)
+        m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+        if (!m_renderService)
             return 0;
-        m_service2->v15(0.2f);
+        m_renderService->SetGamma(0.2f);
 
         m_api->UnknownStub54(m_api->GetLayerId(), 1);
-        m_service3 = (LAND_SERVICE *)m_api->GetService(m_api->GetLayerId(), 3);
-        if (!m_service3)
+        m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
+        if (!m_soundService)
             return 0;
 
         m_api->SetWatcher(1, m_id, 0);
@@ -111,12 +111,12 @@ dword LAND_SECTOR::f2(dword apiValue)
     return 1;
 }
 
-static float CalcDistance(LAND_SECTOR *self, LAND_MODEL *model)
+static float CalcDistance(LAND_SECTOR *self, GAME_ENTITY_VIEW *model)
 {
-    float modelZ = model->m_z;
-    float modelX = model->m_x;
-    float playerZ = self->m_playerModel->m_z;
-    float playerX = self->m_playerModel->m_x;
+    float modelZ = model->m_position[2];
+    float modelX = model->m_position[0];
+    float playerZ = self->m_playerModel->m_position[2];
+    float playerX = self->m_playerModel->m_position[0];
     return (float)sqrt((playerX - modelX) * (playerX - modelX) + (playerZ - modelZ) * (playerZ - modelZ));
 }
 
@@ -133,7 +133,7 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
 {
     try
     {
-        LAND_MODEL *effectModel;
+        RENDER_NODE_UNION *effectModel;
 
         if (m_realizePaused)
             return 1;
@@ -144,17 +144,17 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
 
         m_targetEntityId = -1;
         dword scanId = m_api->FindEntityByName(g_strZombi_2, 0);
-        for (LAND_MODEL *model = (LAND_MODEL *)m_api->GetEntity(scanId);;
-             model = (LAND_MODEL *)m_api->GetEntity(scanId))
+        for (GAME_ENTITY_VIEW *model = (GAME_ENTITY_VIEW *)m_api->GetEntity(scanId);;
+             model = (GAME_ENTITY_VIEW *)m_api->GetEntity(scanId))
         {
             if (scanId == (dword)-1)
                 break;
             if (CalcDistance(this, model) < 0.6)
             {
-                float deltaX = model->m_x - m_playerModel->m_x;
-                float deltaZ = model->m_z - m_playerModel->m_z;
-                float rotX = deltaX * cos(m_playerModel->m_angle) - deltaZ * sin(m_playerModel->m_angle);
-                float rotZ = deltaX * sin(m_playerModel->m_angle) + deltaZ * cos(m_playerModel->m_angle);
+                float deltaX = model->m_position[0] - m_playerModel->m_position[0];
+                float deltaZ = model->m_position[2] - m_playerModel->m_position[2];
+                float rotX = deltaX * cos(m_playerModel->m_rotation[1]) - deltaZ * sin(m_playerModel->m_rotation[1]);
+                float rotZ = deltaX * sin(m_playerModel->m_rotation[1]) + deltaZ * cos(m_playerModel->m_rotation[1]);
                 if (rotZ > 0.0f && fabs(rotX) < 0.25f)
                 {
                     m_targetEntityId = scanId;
@@ -167,7 +167,8 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
 
         if (m_targetEntityId < 0)
         {
-            m_targetEntityId = Check_dlg(m_playerModel->m_x, m_playerModel->m_z, m_playerModel->m_angle);
+            m_targetEntityId =
+                Check_dlg(m_playerModel->m_position[0], m_playerModel->m_position[2], m_playerModel->m_rotation[1]);
         }
 
         if (m_displayedTargetId != m_targetEntityId && m_targetEntityId > 0)
@@ -197,7 +198,8 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
             }
         }
 
-        int exitId = Check_exit(m_playerModel->m_x, m_playerModel->m_z, m_playerModel->m_angle, 1);
+        int exitId =
+            Check_exit(m_playerModel->m_position[0], m_playerModel->m_position[2], m_playerModel->m_rotation[1], 1);
         if (exitId != m_lastExitId)
         {
             m_lastExitId = exitId;
@@ -227,33 +229,41 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
             m_effectsPending = 0;
             if (m_createEffects)
             {
-                LAND_EFFECT_STATE *state = (LAND_EFFECT_STATE *)m_service2->v29();
+                LAND_EFFECT_STATE *state = (LAND_EFFECT_STATE *)m_renderService->GetLayerData();
                 state->unk_00 = 0;
                 state->unk_0C = 0.4f;
                 SetVector(state->m_scale, 1.0f, 1.0f, 1.0f);
                 state->unk_08 = 0;
-                m_service2->v30();
+                m_renderService->ResetLayerLights();
 
-                m_effectIdA = m_service2->v38();
+                m_effectIdA = m_renderService->AddLight();
                 if (m_effectIdA >= 0)
                 {
-                    effectModel = (LAND_MODEL *)m_service2->v40(m_effectIdA);
-                    effectModel->unk_08 = 1;
-                    SetVector(effectModel->m_color, -0.4f, 0.75f, -0.6f);
-                    effectModel->unk_34 = 1.0f;
-                    effectModel->unk_30 = 0.32f;
-                    SetVector(effectModel->m_scale, 1.0f, 0.8f, 0.6f);
+                    effectModel = (RENDER_NODE_UNION *)m_renderService->GetLight(m_effectIdA);
+                    effectModel->m_kind = 1;
+                    effectModel->pos.x = -0.4f;
+                    effectModel->pos.y = 0.75f;
+                    effectModel->pos.z = -0.6f;
+                    effectModel->m_exponent = 1.0f;
+                    effectModel->m_scale = 0.32f;
+                    effectModel->colour.x = 1.0f;
+                    effectModel->colour.y = 0.8f;
+                    effectModel->colour.z = 0.6f;
                 }
 
-                m_effectIdB = m_service2->v38();
+                m_effectIdB = m_renderService->AddLight();
                 if (m_effectIdB >= 0)
                 {
-                    effectModel = (LAND_MODEL *)m_service2->v40(m_effectIdB);
-                    effectModel->unk_08 = 1;
-                    SetVector(effectModel->m_color, -0.4f, 1.3f, 0.3f);
-                    effectModel->unk_34 = 1.0f;
-                    effectModel->unk_30 = 2.0f;
-                    SetVector(effectModel->m_scale, 1.0f, 0.8f, 0.6f);
+                    effectModel = (RENDER_NODE_UNION *)m_renderService->GetLight(m_effectIdB);
+                    effectModel->m_kind = 1;
+                    effectModel->pos.x = -0.4f;
+                    effectModel->pos.y = 1.3f;
+                    effectModel->pos.z = 0.3f;
+                    effectModel->m_exponent = 1.0f;
+                    effectModel->m_scale = 2.0f;
+                    effectModel->colour.x = 1.0f;
+                    effectModel->colour.y = 0.8f;
+                    effectModel->colour.z = 0.6f;
                 }
             }
         }
@@ -265,7 +275,7 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
             {
                 if (!m_soundStarted)
                 {
-                    m_service3->v01(m_sound.soundNameL, 0, 1);
+                    m_soundService->PlaySoundByName(m_sound.soundNameL, 0, 1);
                     m_soundStarted = !m_soundStarted;
                 }
             }
@@ -273,7 +283,7 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
             {
                 if (m_soundTimer > 15000)
                 {
-                    m_service3->v01(m_sound.soundNameK, 0, 0);
+                    m_soundService->PlaySoundByName(m_sound.soundNameK, 0, 0);
                     srand((unsigned)GetTickCount());
                     m_soundTimer = rand() % 5000;
                 }
@@ -285,12 +295,12 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
             {
                 if (!m_soundStarted)
                 {
-                    m_service3->v01(m_sound.soundNameH, 0, 1);
+                    m_soundService->PlaySoundByName(m_sound.soundNameH, 0, 1);
                     m_soundStarted = !m_soundStarted;
                 }
                 if (m_soundTimer > m_sound.soundIntervalMakeLight)
                 {
-                    m_service3->v01(m_sound.soundNameJ, 0, 0);
+                    m_soundService->PlaySoundByName(m_sound.soundNameJ, 0, 0);
                     srand((unsigned)GetTickCount());
                     m_soundTimer = rand() % (m_sound.soundIntervalMakeLight / 10);
                 }
@@ -299,12 +309,12 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
             {
                 if (!m_soundStarted)
                 {
-                    m_service3->v01(m_sound.soundNameG, 0, 1);
+                    m_soundService->PlaySoundByName(m_sound.soundNameG, 0, 1);
                     m_soundStarted = !m_soundStarted;
                 }
                 if (m_soundTimer > m_sound.soundIntervalDefault)
                 {
-                    m_service3->v01(m_sound.soundNameI, 0, 0);
+                    m_soundService->PlaySoundByName(m_sound.soundNameI, 0, 0);
                     srand((unsigned)GetTickCount());
                     m_soundTimer = rand() % (m_sound.soundIntervalDefault / 10);
                 }
@@ -368,13 +378,13 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
         long idNode;
         const char *musicString;
         MESSAGE_HEAD msgHeader;
-        LAND_MODEL *modelItem;
+        GAME_ENTITY_VIEW *modelItem;
         LAND_MESSAGE_FULL *payloadInfo;
         LAND_PLAYER *playerPtr;
         VAPI *popupInterface;
         int shipRec;
         char *keyRef;
-        LAND_MODEL *fieldModel;
+        GAME_ENTITY_VIEW *fieldModel;
 
         if (!pData)
             return 0;
@@ -386,12 +396,12 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
         {
             case 23:
             {
-                m_service2->v15(0.2f);
+                m_renderService->SetGamma(0.2f);
                 m_soundStarted = 0;
                 m_api->SetupCursor(2, 0);
-                modelItem = (LAND_MODEL *)m_api->GetEntity(unk_5198);
+                modelItem = (GAME_ENTITY_VIEW *)m_api->GetEntity(unk_5198);
                 if (modelItem)
-                    modelItem->v05(0x100, 0x116, 0);
+                    modelItem->ProcessMessage(0x100, 0x116, 0);
                 if (m_nationIndex < 0)
                     break;
                 if (!recordReader.Open(g_strResourceWorldsNationsIdf))
@@ -416,9 +426,9 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 m_spawnedCharacterCount++;
                 playerPtr = (LAND_PLAYER *)payloadInfo->reserved;
                 idNode = setzombie(idNode, playerPtr);
-                modelItem = (LAND_MODEL *)m_api->GetEntity((dword)idNode);
+                modelItem = (GAME_ENTITY_VIEW *)m_api->GetEntity((dword)idNode);
                 if (modelItem)
-                    modelItem->m_owner = (dword)playerPtr;
+                    modelItem->m_owner = playerPtr;
                 return (dword)idNode;
             }
             case 2010:
@@ -538,9 +548,9 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
                     uiApi = (VAPI *)m_api->GetCoreInterface((dword)-1);
                     if (uiApi)
                     {
-                        fieldModel = (LAND_MODEL *)m_api->GetEntity(m_targetEntityId);
+                        fieldModel = (GAME_ENTITY_VIEW *)m_api->GetEntity(m_targetEntityId);
                         if (fieldModel)
-                            uiApi->Send_Message(0xBC1, 5, fieldModel->m_owner, 0);
+                            uiApi->Send_Message(0xBC1, 5, (dword)fieldModel->m_owner, 0);
                         m_api->Send_Message(0x238C, m_api->FindEntityByName(m_viewName, 0), 0, g_strL_4,
                                             m_targetEntityId);
                         m_api->Send_Message(0x238C, m_api->FindEntityByName(g_strMan_3, 0), 0, g_strL_5, 1);

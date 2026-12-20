@@ -12,129 +12,22 @@
 #include "message.h"
 #include "vapi.h"
 #include "log.h"
+#include "service.h"
+#include "sound_api.h"
+#include "api2d.h"
+#include "game_views.h"
+#include "engine_views.h"
 #include "LAND_SECTOR_strings.h"
 
 class LAND_SECTOR_PATH;
 class LAND_SECTOR_IDF;
-class LAND_MODEL;
 class LAND_SECTOR;
-
-// ---------------------------------------------------------------------------
-// Engine interfaces used by this module.  Slot N is at vtable offset N*4.
-// ---------------------------------------------------------------------------
-
-class LAND_SERVICE
-{
-public:
-    virtual ~LAND_SERVICE();
-    virtual void v01(char *name, void *arg, dword loopFlag);
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual void v06();
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15(float value);
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual double v19(dword handle, float *boundsA, float *boundsB);
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual void v23();
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void v27();
-    virtual void v28();
-    virtual void *v29();
-    virtual void v30();
-    virtual void v31();
-    virtual void v32();
-    virtual void v33();
-    virtual void v34();
-    virtual void v35();
-    virtual void v36();
-    virtual void v37();
-    virtual dword v38();
-    virtual void v39(dword handle);
-    virtual void *v40(dword handle);
-};
 
 struct LAND_VECTOR3
 {
     float x;
     float y;
     float z;
-};
-
-// The object returned by VAPI::v40 (a scene model/entity).
-class LAND_MODEL
-{
-public:
-    virtual void v00();
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04(dword mode, dword flag);
-    virtual void v05(dword command, dword id, dword value);
-
-    dword m_id;    // +0x004 id
-    dword unk_08;  // +0x008
-
-    union
-    {
-        LAND_VECTOR3 m_color;  // +0x00c
-
-        struct
-        {
-            dword m_flags;      // +0x00c
-            dword m_texHandle;  // +0x010
-            dword unk_14;       // +0x014
-        } m_head;
-    };
-
-    byte pad_018[0x0C];    // +0x018 .. +0x023
-    LAND_VECTOR3 m_scale;  // +0x024
-    float unk_30;          // +0x030
-    float unk_34;          // +0x034
-    byte pad_038[0x18];    // +0x038 .. +0x04F
-    dword m_owner;         // +0x050
-    byte pad_054[0x30];    // +0x054 .. +0x083
-    float m_matrix[16];    // +0x084 .. +0x0C3
-    byte pad_0C4[0x4C];    // +0x0C4 .. +0x10F
-    float unk_110[3];      // +0x110 .. +0x11B
-    float unk_11C[3];      // +0x11C .. +0x127
-    dword unk_128[3];      // +0x128 .. +0x133
-    float unk_134;         // +0x134
-    byte pad_138[0x08];    // +0x138 .. +0x13F
-    float m_x;             // +0x140 x
-    float m_y;             // +0x144
-    float m_z;             // +0x148 z
-    byte pad_14C[4];       // +0x14C
-    float m_angle;         // +0x150 angle
-};
-
-// The small object returned by VAPI::v46(0x10001, ...).
-class LAND_ALPHA
-{
-public:
-    virtual void v00(dword texture);
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual dword v05();
-    virtual void v06();
-    virtual void v07(void *data);
 };
 
 struct LAND_PLAYER
@@ -298,9 +191,9 @@ public:
     LAND_PLAYER *m_player;          // +0x050
     byte pad_054[0x30];             // +0x054 .. +0x083
     VAPI *m_api;                    // +0x084
-    LAND_SERVICE *m_service1;       // +0x088
-    LAND_SERVICE *m_service2;       // +0x08C
-    LAND_SERVICE *m_service3;       // +0x090
+    API2D *m_api2d;                 // +0x088
+    SERVICE *m_renderService;       // +0x08C
+    SOUND_API *m_soundService;      // +0x090
     dword unk_094;                  // +0x094
     LAND_SECTOR_PATH *m_path;       // +0x098
     dword unk_09C;                  // +0x09C
@@ -327,8 +220,8 @@ public:
     byte pad_5190[8];               // +0x5190 .. +0x5197
     dword unk_5198;                 // +0x5198
     byte pad_519c[4];               // +0x519C .. +0x519F
-    LAND_MODEL *m_playerModel;      // +0x51A0
-    LAND_MODEL *m_secondaryModel;   // +0x51A4
+    GAME_ENTITY_VIEW *m_playerModel;     // +0x51A0
+    GAME_ENTITY_VIEW *m_secondaryModel;  // +0x51A4
     LAND_VIEW m_view;               // +0x51A8 .. +0x520B
     RECT m_rect;                    // +0x520C .. +0x521B
     int m_screenW;                  // +0x521C
