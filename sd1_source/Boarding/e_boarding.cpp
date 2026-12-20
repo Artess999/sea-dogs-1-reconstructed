@@ -66,10 +66,10 @@ dword CBoarding::Init(void *api)
         if (!api)
             return 0;
         g_logObject = (LOG *)m_api->GetLog();
-        m_renderService = (BRD_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+        m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
         if (!m_renderService)
             return 0;
-        m_soundService = (BRD_SERVICE *)m_api->GetService(m_api->GetLayerId(), 3);
+        m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
         m_flags = 0x11;
         srand(timeGetTime() ^ ((dword)this - 4));
         for (int i = timeGetTime() % 0xE7; i > 0; --i)
@@ -443,7 +443,7 @@ void CBoarding::OnActorHit(CBOARDING_ACTOR *actor)
 void CBoarding::OnInvoke(void *soundName)
 {
     if (m_soundService && soundName)
-        m_soundService->PlaySound(soundName, 0, 0);
+        m_soundService->PlaySoundByName((const char *)soundName, 0, 0);
 }
 
 byte CBoarding::IsFort()
@@ -576,7 +576,7 @@ byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
 
         m_texBlood = (dword)m_api->CreateEntityDefault(g_strBlood, 16, 0);
 
-        BRD_VIEW_STATE *view = (BRD_VIEW_STATE *)m_renderService->GetViewState();
+        BRD_VIEW_STATE *view = (BRD_VIEW_STATE *)m_renderService->GetLayerData();
         if (view)
         {
             memcpy(&m_viewSave, view, 0x20);
@@ -625,7 +625,7 @@ byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
                 CVECTOR col2(1.0f, 0.4f, 0.1f);
                 CVECTOR pos2(0.4f, 1.0f, 0.4f);
                 m_light2 = CreateLight(pos2, col2, 2, 0.3f, 0.0f);
-                m_lightObj = (BRD_LIGHT *)m_renderService->GetLight(m_light2);
+                m_lightObj = (BRD_LIGHT *)m_renderService->GetLight((dword)m_light2);
                 m_lightScale = 0.08f;
             }
             else
@@ -647,7 +647,7 @@ byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
             CVECTOR pos2(0.4f, 0.7f, -1.0f);
             m_light2 = CreateLight(pos2, col2, 2, 0.0f, 3.0f);
             m_lightScale = 0.1f;
-            m_lightObj = (BRD_LIGHT *)m_renderService->GetLight(m_light2);
+            m_lightObj = (BRD_LIGHT *)m_renderService->GetLight((dword)m_light2);
         }
         else
         {
@@ -659,7 +659,7 @@ byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
             m_light2 = CreateLight(pos2, col2, 2, 0.3f, 1.0f);
         }
 
-        m_renderService->ApplyViewState();
+        m_renderService->ResetLayerLights();
         m_introTimer = -1;
         m_ended = 0;
         m_api->MoveEntityToEdge(m_id, 1);
@@ -700,19 +700,19 @@ void CBoarding::Release()
             m_api->DeleteEntity(m_texLight);
             m_api->DeleteEntity(m_texShader);
             if (m_light1 >= 0)
-                m_renderService->ReleaseLight(m_light1);
+                m_renderService->RemoveLight((dword)m_light1);
             if (m_light2 >= 0)
-                m_renderService->ReleaseLight(m_light2);
+                m_renderService->RemoveLight((dword)m_light2);
             if (m_restoreView)
             {
-                BRD_VIEW_STATE *view = (BRD_VIEW_STATE *)m_renderService->GetViewState();
+                BRD_VIEW_STATE *view = (BRD_VIEW_STATE *)m_renderService->GetLayerData();
                 if (view)
                 {
                     memcpy(view, &m_viewSave, 0x20);
                     if (view->unk_04)
                         *view->unk_04 = m_savedViewChar;
                 }
-                m_renderService->ApplyViewState();
+                m_renderService->ResetLayerLights();
             }
         }
         if (m_actorLeft)
@@ -741,10 +741,10 @@ int CBoarding::CreateLight(CVECTOR &pos, CVECTOR &color, long flags, float inten
 {
     try
     {
-        int id = m_renderService->CreateLight();
+        int id = (int)m_renderService->AddLight();
         if (id < 0)
             return -1;
-        BRD_LIGHT *light = (BRD_LIGHT *)m_renderService->GetLight(id);
+        BRD_LIGHT *light = (BRD_LIGHT *)m_renderService->GetLight((dword)id);
         if (!light)
             return -1;
         light->flags = (dword)flags;

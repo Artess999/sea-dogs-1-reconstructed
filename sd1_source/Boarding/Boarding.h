@@ -14,6 +14,8 @@
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
+#include "service.h"
+#include "sound_api.h"
 
 // ---------------------------------------------------------------------------
 // Small engine-side structures used by this module.
@@ -78,53 +80,6 @@ struct BRD_LIGHT
     CVECTOR color;      // +0x24 .. +0x2F
     float intensity;    // +0x30
     float attenuation;  // +0x34
-};
-
-// The shared two-dimensional rendering service (API slot 0xEC context 2/3).
-class BRD_SERVICE
-{
-public:
-    virtual ~BRD_SERVICE();                                        // +0x00
-    virtual void PlaySound(void *soundName, dword, dword);         // +0x04
-    virtual void unkSlot08();                                      // +0x08
-    virtual void unkSlot0C();                                      // +0x0C
-    virtual void unkSlot10();                                      // +0x10
-    virtual void unkSlot14();                                      // +0x14
-    virtual dword LoadTexture(char *textureName);                  // +0x18
-    virtual void unkSlot1C();                                      // +0x1C
-    virtual void unkSlot20();                                      // +0x20
-    virtual void unkSlot24();                                      // +0x24
-    virtual void unkSlot28();                                      // +0x28
-    virtual void unkSlot2C();                                      // +0x2C
-    virtual void DrawFace(void *face, dword texture);              // +0x30
-    virtual void unkSlot34();                                      // +0x34
-    virtual void unkSlot38();                                      // +0x38
-    virtual void unkSlot3C();                                      // +0x3C
-    virtual void unkSlot40();                                      // +0x40
-    virtual void unkSlot44();                                      // +0x44
-    virtual void unkSlot48();                                      // +0x48
-    virtual void unkSlot4C();                                      // +0x4C
-    virtual int GetAttachCount(dword handle);                      // +0x50
-    virtual dword GetAttachItem(void *outDataA, void *outDataB, dword handle, int index);  // +0x54
-    virtual void unkSlot58();                                                              // +0x58
-    virtual float SetAnimationPosition(dword handle, float position);                      // +0x5C
-    virtual void unkSlot60();                                                              // +0x60
-    virtual void unkSlot64();                                                              // +0x64
-    virtual void unkSlot68();                                                              // +0x68
-    virtual void SetRenderState(dword state, dword value);                                 // +0x6C
-    virtual void unkSlot70();                                                              // +0x70
-    virtual void *GetViewState();                                                          // +0x74
-    virtual void ApplyViewState();                                                         // +0x78
-    virtual void unkSlot7C();                                                              // +0x7C
-    virtual void unkSlot80();                                                              // +0x80
-    virtual void unkSlot84();                                                              // +0x84
-    virtual void unkSlot88();                                                              // +0x88
-    virtual void unkSlot8C();                                                              // +0x8C
-    virtual void unkSlot90();                                                              // +0x90
-    virtual void unkSlot94();                                                              // +0x94
-    virtual int CreateLight();                                                             // +0x98
-    virtual void ReleaseLight(int lightId);                                                // +0x9C
-    virtual void *GetLight(int lightId);                                                   // +0xA0
 };
 
 // ---------------------------------------------------------------------------
@@ -223,7 +178,7 @@ struct BRD_VIEW_STATE
 class CBOARDING_HOOK
 {
 public:
-    CBOARDING_HOOK(BRD_ENTITY *entity, VAPI *api, BRD_SERVICE *service);
+    CBOARDING_HOOK(BRD_ENTITY *entity, VAPI *api, SERVICE *service);
     virtual void SetAnimationPosition(float position);    // +0x00  (0x10005b20)
     virtual void SetPosition(float x, float y, float z);  // +0x04
     virtual void SetRotation(float x, float y, float z);  // +0x08
@@ -232,7 +187,7 @@ public:
 
     BRD_ENTITY *m_entity;    // +0x04
     VAPI *m_api;             // +0x08
-    BRD_SERVICE *m_service;  // +0x0C
+    SERVICE *m_service;      // +0x0C
 };
 
 // The orbit/camera helper target stored in the base value block.
@@ -281,12 +236,12 @@ public:
     virtual void SetAlpha(float alpha);            // +0x08 (0x10006590)
     virtual ~CBOARDING_HUD();                      // +0x0C
 
-    byte Setup(VAPI *api, BRD_SERVICE *service, PLAYER *player, float x, float y, byte isLeft);
+    byte Setup(VAPI *api, SERVICE *service, PLAYER *player, float x, float y, byte isLeft);
     void SetPosition(float x, float y);
     void Draw();
 
     VAPI *m_api;                // +0x04
-    BRD_SERVICE *m_service;     // +0x08
+    SERVICE *m_service;         // +0x08
     PLAYER *m_player;           // +0x0C
     dword m_texBg;              // +0x10
     dword m_texMask;            // +0x14
@@ -521,8 +476,8 @@ public:
     byte HitCheck(float health, float damage, float opponentHealth);
 
     VAPI *m_api;                      // +0x15C
-    BRD_SERVICE *m_renderService;     // +0x160
-    BRD_SERVICE *m_soundService;      // +0x164
+    SERVICE *m_renderService;         // +0x160
+    SOUND_API *m_soundService;        // +0x164
     CBOARDING_KEY_TABLE *m_keyTable;  // +0x168
     int m_screenW;                    // +0x16C
     int m_screenH;                    // +0x170

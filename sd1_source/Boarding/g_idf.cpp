@@ -190,7 +190,7 @@ int CBOARDING_IDF::FindName(const char *name)
 // CBOARDING_HOOK
 // ---------------------------------------------------------------------------
 
-CBOARDING_HOOK::CBOARDING_HOOK(BRD_ENTITY *entity, VAPI *api, BRD_SERVICE *service)
+CBOARDING_HOOK::CBOARDING_HOOK(BRD_ENTITY *entity, VAPI *api, SERVICE *service)
 {
     m_entity = entity;
     m_api = api;
@@ -203,7 +203,7 @@ CBOARDING_HOOK::~CBOARDING_HOOK()
 
 void CBOARDING_HOOK::SetAnimationPosition(float position)
 {
-    m_service->SetAnimationPosition((dword)m_entity->m_handle, position);
+    m_service->ComputeAnimation((dword)m_entity->m_handle, position);
     m_entity->unk_E4 = 100.0f;
 }
 
@@ -223,13 +223,13 @@ void CBOARDING_HOOK::SetRotation(float x, float y, float z)
 
 void CBOARDING_HOOK::ToggleSwords(int side)
 {
-    int count = m_service->GetAttachCount((dword)m_entity->m_handle);
+    int count = (int)m_service->GetFrameCount((dword)m_entity->m_handle);
     for (int i = 0; i < count; ++i)
     {
         dword outDataA = 0;
         dword outDataB = 0;
         BRD_ATTACH_ITEM *item =
-            (BRD_ATTACH_ITEM *)m_service->GetAttachItem(&outDataA, &outDataB, (dword)m_entity->m_handle, i);
+            (BRD_ATTACH_ITEM *)m_service->GetTrack((dword)&outDataA, (dword)&outDataB, (dword)m_entity->m_handle, i);
         if (item)
         {
             dword tag = item->tag;
