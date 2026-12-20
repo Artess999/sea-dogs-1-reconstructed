@@ -16,7 +16,7 @@
 // affine matrix (15 stored floats, row stride 4) at +0x54.
 struct BLOOD_FRAME
 {
-    char pad0[0x24];   // +0x00 .. +0x23
+    char pad_00[0x24];  // +0x00 .. +0x23
     char name[0x30];   // +0x24 .. +0x53
     float matrix[15];  // +0x54 .. +0x8F
 };
@@ -25,9 +25,9 @@ struct BLOOD_FRAME
 // 15-float affine matrix at +0x84.
 struct BLOOD_NODE
 {
-    char pad0[0x10];   // +0x00 .. +0x0F
+    char pad_00[0x10];  // +0x00 .. +0x0F
     dword m_texture;   // +0x10
-    char pad1[0x70];   // +0x14 .. +0x83
+    char pad_14[0x70];  // +0x14 .. +0x83
     float matrix[15];  // +0x84 .. +0xBF
 };
 
@@ -43,7 +43,7 @@ public:
     void Spawn(float *matrix, float *scale, BLOOD_FRAME *frame);
     char Update(SERVICE *service, dword delta);
 
-    byte m_04;                         // +0x004
+    byte m_free;                       // +0x004 1 = free/unspawned, 0 = live
     SPRITE_TRAIL_VERTEX m_vertex[32];  // +0x005 .. +0x404
     float m_vel[32][3];                // +0x408 .. +0x587
 };
