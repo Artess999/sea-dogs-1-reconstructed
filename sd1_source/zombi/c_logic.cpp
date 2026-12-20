@@ -20,11 +20,11 @@ dword ZOMBI::Init(void *api)
     if (!api)
         return 0;
 
-    m_meshService = (ZOMBI_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    m_meshService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_meshService)
         return 0;
 
-    m_soundService = (ZOMBI_SERVICE *)m_api->GetService(m_api->GetLayerId(), 3);
+    m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
     if (!m_soundService)
         return 0;
 
@@ -197,7 +197,9 @@ dword ZOMBI::ProcessMessage(LPBYTE pData)
                 m_modelHandle = m_api->LoadResourceByName(1, m_modelFileName);
                 m_model->m_handle = m_modelHandle;
                 m_model->m_flags = 0x813;
-                m_model->unk_134 = (float)m_meshService->v19(m_model->m_handle, m_model->unk_11C, m_model->unk_110);
+                m_model->unk_134 = m_meshService->GetBounds(reinterpret_cast<const float &>(m_model->m_handle),
+                                                            PointerBitsToFloat(m_model->unk_11C),
+                                                            PointerBitsToFloat(m_model->unk_110));
                 m_model->unk_128[0] = 0.0f;
                 m_model->unk_128[1] = 0.0f;
                 m_model->unk_128[2] = 0.0f;
@@ -213,13 +215,13 @@ dword ZOMBI::ProcessMessage(LPBYTE pData)
                     m_api->Send_Message(0x0E, fakel2Id, (dword)-1, "l", m_modelId);
             }
 
-            dword segmentCount = (dword)m_meshService->v20(m_model->m_handle);
+            dword segmentCount = (dword)m_meshService->GetFrameCount(m_model->m_handle);
             m_sab1Count = 0;
             m_sab2Count = 0;
             for (int segmentIndex = 0; segmentIndex < (int)segmentCount; ++segmentIndex)
             {
-                ZOMBI_SEGMENT *segment = (ZOMBI_SEGMENT *)m_meshService->v21(&m_segmentPoints, &m_segmentOther,
-                                                                             m_model->m_handle, (dword)segmentIndex);
+                ZOMBI_SEGMENT *segment = (ZOMBI_SEGMENT *)m_meshService->GetTrack(
+                    (dword)&m_segmentPoints, (dword)&m_segmentOther, m_model->m_handle, (dword)segmentIndex);
                 memcpy(m_modelFileName, segment->m_name, 4);
                 m_segmentPtr = (dword)segment;
                 m_modelFileName[4] = 0;
@@ -230,7 +232,7 @@ dword ZOMBI::ProcessMessage(LPBYTE pData)
             }
 
             m_animationHandle = m_modelHandle;
-            m_meshService->v23(m_modelHandle, 0.0f);
+            m_meshService->ComputeAnimation(m_modelHandle, 0.0f);
 
             m_collisionTargetId = payloadCursor.words[0];
             payloadCursor.words += 1;
@@ -265,7 +267,7 @@ dword ZOMBI::ProcessMessage(LPBYTE pData)
                 ++m_canMove;
             } while ((signed char)m_canMove < 15);
 
-            m_meshService->v23(m_modelHandle, 1.0f);
+            m_meshService->ComputeAnimation(m_modelHandle, 1.0f);
             SetRingActions(1, -1, -1, -1);
 
             m_canMove = 1;
