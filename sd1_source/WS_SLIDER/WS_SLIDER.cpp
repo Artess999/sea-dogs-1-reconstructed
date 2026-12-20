@@ -21,7 +21,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
         return 0;
 
     item->m_texture = (dword)-1;
-    item->m_FC = (dword)-1;
+    item->m_notifyId = (dword)-1;
 
     return item;
 }
@@ -41,12 +41,12 @@ dword WS_SLIDER::Init(void *api)
     m_visible = 1;
     m_api->v29(&m_width);
 
-    m_F0 = 1;
+    unk_F0 = 1;
     g_height = (float)m_width * 0.00125f;
-    m_B8 = 0;
+    unk_B8 = 0;
     m_ready = 0;
     m_texture = (dword)-1;
-    m_108 = 0;
+    m_owner = 0;
 
     g_widget = (WIDGET_OBJECT *)m_api->v13(0);
 
@@ -74,45 +74,45 @@ dword WS_SLIDER::Init(void *api)
 
 // The two boxes: six faces over a rectangle, white faces with a black
 // transparent back and the texture corner flags in the last four arguments.
-void WS_SLIDER::BuildBox(RECT_F r, RECT_F uv, WS_BOX *out)
+void WS_SLIDER::BuildBox(RECT_F rect, RECT_F uv, WS_BOX *out)
 {
     memset(out, 0, sizeof(WS_BOX));
 
-    for (int i = 0; i < 6; ++i)
+    for (int faceIndex = 0; faceIndex < 6; ++faceIndex)
     {
-        out->face[i].color = 0x00FFFFFF;
-        out->face[i].back = 0xFF000000;
-        out->face[i].v = 0.5f;
-        out->face[i].u = 0.99999f;
+        out->face[faceIndex].color = 0x00FFFFFF;
+        out->face[faceIndex].back = 0xFF000000;
+        out->face[faceIndex].v = 0.5f;
+        out->face[faceIndex].u = 0.99999f;
     }
 
-    out->face[0].x = r.left;
-    out->face[0].y = r.top;
+    out->face[0].x = rect.left;
+    out->face[0].y = rect.top;
     out->face[0].a = uv.left;
     out->face[0].b = uv.top;
 
-    out->face[1].x = r.left;
-    out->face[1].y = r.bottom;
+    out->face[1].x = rect.left;
+    out->face[1].y = rect.bottom;
     out->face[1].a = uv.left;
     out->face[1].b = uv.bottom;
 
-    out->face[2].x = r.right;
-    out->face[2].y = r.top;
+    out->face[2].x = rect.right;
+    out->face[2].y = rect.top;
     out->face[2].a = uv.right;
     out->face[2].b = uv.top;
 
-    out->face[3].x = r.right;
-    out->face[3].y = r.top;
+    out->face[3].x = rect.right;
+    out->face[3].y = rect.top;
     out->face[3].a = uv.right;
     out->face[3].b = uv.top;
 
-    out->face[4].x = r.left;
-    out->face[4].y = r.bottom;
+    out->face[4].x = rect.left;
+    out->face[4].y = rect.bottom;
     out->face[4].a = uv.left;
     out->face[4].b = uv.bottom;
 
-    out->face[5].x = r.right;
-    out->face[5].y = r.bottom;
+    out->face[5].x = rect.right;
+    out->face[5].y = rect.bottom;
     out->face[5].a = uv.right;
     out->face[5].b = uv.bottom;
 }
@@ -127,22 +127,22 @@ static __inline RECT_F SliderUV()
 
 void WS_SLIDER::Draw()
 {
-    RECT_F r = m_rect;
+    RECT_F rect = m_rect;
 
     if (m_flags & 2)
     {
-        double off = (double)m_height * 0.0027;
-        r.top = (float)(r.top + (off - 2.0));
-        r.bottom = (float)(r.bottom - (off + 4.0));
+        double verticalInset = (double)m_height * 0.0027;
+        rect.top = (float)(rect.top + (verticalInset - 2.0));
+        rect.bottom = (float)(rect.bottom - (verticalInset + 4.0));
     }
 
     if ((m_flags & 4) && g_widget)
-        r.top += (float)(g_widget->fontHeight * 2);
+        rect.top += (float)(g_widget->fontHeight * 2);
 
-    float barTop = (r.bottom - r.top) * 0.5f + r.top - g_height * 2.0f;
+    float barTop = (rect.bottom - rect.top) * 0.5f + rect.top - g_height * 2.0f;
     float barBottom = g_height * 4.0f + barTop;
 
-    RECT_F bar = r;
+    RECT_F bar = rect;
     bar.bottom = barBottom;
     bar.top = barTop;
 
@@ -152,7 +152,7 @@ void WS_SLIDER::Draw()
     m_service->v12(&box, m_texture);
     m_service->v12(&box.face[3], m_texture);
 
-    RECT_F knob = r;
+    RECT_F knob = rect;
     knob.left = (float)m_knobX;
     knob.right = (float)m_handleW + knob.left;
 
@@ -170,35 +170,35 @@ dword WS_SLIDER::Realize(dword delta)
     if (!m_rect.IsInside(point.x, point.y))
         return 0;
 
-    long offset = m_dragOffset + delta;
-    long x = point.x;
-    long zone = delta;
-    long pos = m_knobX;
-    m_dragOffset = offset;
+    long accumulatedOffset = m_dragOffset + delta;
+    long cursorX = point.x;
+    long dragZone = delta;
+    long knobX = m_knobX;
+    m_dragOffset = accumulatedOffset;
 
-    if (x < pos)
-        zone = 0;
-    if (x > pos + m_handleW)
-        zone = 2;
+    if (cursorX < knobX)
+        dragZone = 0;
+    if (cursorX > knobX + m_handleW)
+        dragZone = 2;
 
-    if ((!m_drag || m_drag == 2) && m_drag == zone)
+    if ((!m_drag || m_drag == 2) && m_drag == dragZone)
     {
-        long step = offset / 80;
-        if (offset == -300)
-            step = 1;
-        else if (step <= 0)
+        long stepCount = accumulatedOffset / 80;
+        if (accumulatedOffset == -300)
+            stepCount = 1;
+        else if (stepCount <= 0)
             return 0;
 
-        m_dragOffset = offset - 80 * step;
+        m_dragOffset = accumulatedOffset - 80 * stepCount;
 
-        for (long i = step; i > 0; --i)
+        for (long stepIndex = stepCount; stepIndex > 0; --stepIndex)
             TrackPoint(&point);
     }
 
     return 0;
 }
 
-dword WS_SLIDER::f4(dword a, dword b)
+dword WS_SLIDER::f4(dword, dword)
 {
 
     if (m_ready)
@@ -217,55 +217,55 @@ dword WS_SLIDER::SetValue(long value)
     if (value > m_max)
         m_value = m_max;
 
-    long v = m_value;
+    long clampedValue = m_value;
 
-    float knobX =
-        (m_rect.right - m_rect.left - (float)m_handleW + g_height) / (float)(m_max - m_min) * (float)(v - m_min)
-        + m_rect.left;
+    float knobX = (m_rect.right - m_rect.left - (float)m_handleW + g_height) / (float)(m_max - m_min)
+                      * (float)(clampedValue - m_min)
+                  + m_rect.left;
     m_knobX = (long)knobX;
 
-    void *target = m_108;
+    void *owner = m_owner;
 
-    if (target)
-        return (VAPI_EVENT_OF(target))(target, 0x38D, m_FC, m_id, "ll", v, target);
+    if (owner)
+        return (VAPI_EVENT_OF(owner))(owner, 0x38D, m_notifyId, m_id, "ll", clampedValue, owner);
 }
 
 void WS_SLIDER::TrackPoint(POINT *point)
 {
-    float x = (float)point->x;
+    float cursorX = (float)point->x;
     float margin = (float)m_margin;
     float leftBound = margin + m_rect.left;
 
-    if (x < leftBound)
-        x = leftBound;
+    if (cursorX < leftBound)
+        cursorX = leftBound;
 
     float rightBound = m_rect.right - margin;
 
-    if (x > rightBound)
-        x = rightBound;
+    if (cursorX > rightBound)
+        cursorX = rightBound;
 
-    float dx = x - leftBound;
+    float distanceFromLeft = cursorX - leftBound;
     long range = m_max - m_min;
     float track = m_rect.right - m_rect.left - (float)m_handleW;
-    float half = track / (float)range * 0.5f;
+    float halfStep = track / (float)range * 0.5f;
 
-    long step = range ? range / 10 : 1;
+    long valueStep = range ? range / 10 : 1;
 
-    if (step <= 0)
-        step = 1;
+    if (valueStep <= 0)
+        valueStep = 1;
 
     switch (m_drag)
     {
         case 0:
-            SetValue(m_value - step);
+            SetValue(m_value - valueStep);
             break;
 
         case 1:
-            SetValue((long)(floor((range * dx - half) / track + 0.5f) + m_min));
+            SetValue((long)(floor((range * distanceFromLeft - halfStep) / track + 0.5f) + m_min));
             break;
 
         case 2:
-            SetValue(m_value + step);
+            SetValue(m_value + valueStep);
             break;
     }
 }
@@ -276,15 +276,15 @@ void WS_SLIDER::SetText()
 
     if ((flags & 0x80) && g_widget)
     {
-        long h = g_widget->fontHeight;
+        long fontHeight = g_widget->fontHeight;
 
-        m_rect.bottom = (float)h + m_rect.top;
+        m_rect.bottom = (float)fontHeight + m_rect.top;
 
         if (flags & 2)
             m_rect.bottom = (float)m_height * 0.0054 + m_rect.bottom + 8.0;
 
         if (flags & 4)
-            m_rect.bottom = (float)(2 * h + 4) + m_rect.bottom;
+            m_rect.bottom = (float)(2 * fontHeight + 4) + m_rect.bottom;
     }
 
     m_fillRect.bottom = m_rect.bottom / (float)m_height;
@@ -353,8 +353,8 @@ dword WS_SLIDER::ProcessMessage(MESSAGE *message)
         }
 
         case 0x38A:
-            m_FC = cursor.words[0];
-            m_108 = cursor.pointers[1];
+            m_notifyId = cursor.words[0];
+            m_owner = cursor.pointers[1];
             return 0;
 
         case 0x38E:
@@ -364,7 +364,7 @@ dword WS_SLIDER::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword WS_SLIDER::f5(dword a, dword b, dword c)
+dword WS_SLIDER::f5(dword msg, dword, dword)
 {
 
     POINT point;
@@ -373,7 +373,7 @@ dword WS_SLIDER::f5(dword a, dword b, dword c)
     if (!m_ready)
         return 0;
 
-    switch (a)
+    switch (msg)
     {
         case 0x200:
             if (m_drag == 1)
@@ -385,20 +385,20 @@ dword WS_SLIDER::f5(dword a, dword b, dword c)
             if (!m_rect.IsInside(point.x, point.y))
                 return 0;
 
-            long x = point.x;
+            long cursorX = point.x;
             long knobX = m_knobX;
 
             m_dragOffset = -300;
 
-            if (x < knobX)
+            if (cursorX < knobX)
                 m_drag = 0;
 
-            long right = knobX + m_handleW;
+            long knobRight = knobX + m_handleW;
 
-            if (x > right)
+            if (cursorX > knobRight)
                 m_drag = 2;
 
-            if (x >= knobX && x <= right)
+            if (cursorX >= knobX && cursorX <= knobRight)
                 m_drag = 1;
 
             TrackPoint(&point);
