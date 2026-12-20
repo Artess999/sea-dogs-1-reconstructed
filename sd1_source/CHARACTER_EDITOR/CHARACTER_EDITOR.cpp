@@ -18,7 +18,7 @@ dword CHARACTER_EDITOR::Init(void *api)
     if (!m_world)
         return 0;
 
-    m_0C = 1;
+    m_flags = 1;
     m_api->v30(2);
 
     m_extra = (void *)m_api->v60(-1);
@@ -89,7 +89,7 @@ dword CHARACTER_EDITOR::Realize(dword delta)
         if (model)
         {
             double step = (double)delta * 0.001;
-            model->m_150 = model->m_150 + step;
+            model->m_rotY = model->m_rotY + step;
             m_angle = m_angle + step;
         }
     }
@@ -101,7 +101,7 @@ dword CHARACTER_EDITOR::Realize(dword delta)
 dword CHARACTER_EDITOR::f5(dword msg, dword wparam, dword lparam)
 {
     if (msg == 0x100 && wparam == 0x1B)
-        (VAPI_EVENT_OF(m_extra))(m_extra, 913, 3, m_04, 0);
+        (VAPI_EVENT_OF(m_extra))(m_extra, 913, 3, m_id, 0);
     return 0;
 }
 
@@ -117,7 +117,7 @@ dword CHARACTER_EDITOR::ProcessMessage(MESSAGE *message)
     {
         case 0x38D:
         {
-            dword reserved = *cursor.words;
+            dword menuItem = *cursor.words;
             cursor.words += 2;
 
             if (head.command == (dword)m_charList)
@@ -131,7 +131,7 @@ dword CHARACTER_EDITOR::ProcessMessage(MESSAGE *message)
 
             if (head.command == (dword)m_hmenu)
             {
-                switch (reserved)
+                switch (menuItem)
                 {
                     case 2:
                         SaveCharacter();
@@ -139,7 +139,7 @@ dword CHARACTER_EDITOR::ProcessMessage(MESSAGE *message)
                         BuildMenu();
                         break;
                     case 3:
-                        (VAPI_EVENT_OF(m_extra))(m_extra, 913, 3, m_04, 0);
+                        (VAPI_EVENT_OF(m_extra))(m_extra, 913, 3, m_id, 0);
                         break;
                 }
             }
@@ -179,7 +179,7 @@ dword CHARACTER_EDITOR::ProcessMessage(MESSAGE *message)
                 if (m_addressHandle > 0)
                     (VAPI_CMD_OF(m_api))(m_api, 12, 0, m_addressHandle, 0);
                 m_addressHandle = m_api->v35(g_strAddressMaker, 0x200, 0);
-                (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_addressHandle, m_04, g_fmtL_addressEvent, m_04);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_addressHandle, m_id, g_fmtL_addressEvent, m_id);
             }
             if (head.command == (dword)m_buttonHandles[10])
             {
@@ -214,7 +214,7 @@ dword CHARACTER_EDITOR::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword CHARACTER_EDITOR::f4(dword a, dword b)
+dword CHARACTER_EDITOR::f4(dword, dword)
 {
     return 0;
 }
@@ -233,7 +233,7 @@ int CHARACTER_EDITOR::BuildMenu()
     m_hmenu = m_api->v35(g_wsHmenu, 0x41, 0);
     (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_hmenu, (dword)-1, g_fmtL_menuList, 0x83);
     (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_hmenu, (dword)-1, g_fmtS_menuRect, 0x10, &rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_hmenu, (dword)-1, g_fmtLL_menu, m_04, m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_hmenu, (dword)-1, g_fmtLL_menu, m_id, m_api);
 
     wsprintfA(g_textBuffer, g_formatMenuTitle, m_name);
     (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_hmenu, (dword)-1, g_fmtS_menuTitle, strlen(g_textBuffer) + 1, g_textBuffer);
@@ -255,11 +255,11 @@ int CHARACTER_EDITOR::BuildCharacterList()
 
     RECT_F rect = m_rectList;
     m_charList = m_api->v35(g_wsList_characters, 0x41, 0);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_charList, m_04, g_fmtL_listFlags, 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_charList, m_04, g_fmtS_listRect, 0x10, &rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_charList, m_04, g_fmtS_listTitle, strlen(g_titleCharactersLen) + 1,
+    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_charList, m_id, g_fmtL_listFlags, 7);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_charList, m_id, g_fmtS_listRect, 0x10, &rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_charList, m_id, g_fmtS_listTitle, strlen(g_titleCharactersLen) + 1,
                            g_titleCharactersData);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_charList, m_04, g_fmtLL_list, m_04, m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_charList, m_id, g_fmtLL_list, m_id, m_api);
 
     char FileName[256];
     wsprintfA(FileName, g_patternCharactersMtx);
@@ -271,13 +271,13 @@ int CHARACTER_EDITOR::BuildCharacterList()
 
     strcpy(FileName, findData.cFileName);
     FileName[strlen(FileName) - 4] = 0;
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_charList, m_04, g_fmtS_listItemAdd, strlen(FileName) + 1, FileName);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_charList, m_id, g_fmtS_listItemAdd, strlen(FileName) + 1, FileName);
 
     while (FindNextFileA(hFind, &findData))
     {
         strcpy(FileName, findData.cFileName);
         FileName[strlen(FileName) - 4] = 0;
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_charList, m_04, g_fmtS_listItemNext, strlen(FileName) + 1, FileName);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_charList, m_id, g_fmtS_listItemNext, strlen(FileName) + 1, FileName);
     }
     FindClose(hFind);
     return 1;
@@ -293,8 +293,8 @@ int CHARACTER_EDITOR::BuildFields(int update)
 
     RECT_F rect = m_rectBg;
     m_bg = m_api->v35(g_wsBackground, 2, 0);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_bg, m_04, g_fmtL_bg, 3);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_bg, m_04, g_fmtS_bgRect, 0x10, &rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_bg, m_id, g_fmtL_bg, 3);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_bg, m_id, g_fmtS_bgRect, 0x10, &rect);
 
     char buf[260];
     if (m_values[5][0])
@@ -308,15 +308,15 @@ int CHARACTER_EDITOR::BuildFields(int update)
         {
             dword anim = m_api->v06(1, buf);
             model->flags |= 0x212;
-            model->m_010 = anim;
-            model->m_140 = 0.3f;
-            model->m_144 = -0.8f;
-            model->m_148 = 2.0f;
-            model->m_14C = 0.0f;
-            model->m_150 = 3.1415927f;
-            model->m_154 = 0.0f;
-            model->m_134 = (float)m_world->v19(anim, model->m_11C, model->m_110);
-            memset(model->m_128, 0, sizeof(model->m_128));
+            model->m_animation = anim;
+            model->m_posX = 0.3f;
+            model->m_posY = -0.8f;
+            model->m_posZ = 2.0f;
+            model->m_rotX = 0.0f;
+            model->m_rotY = 3.1415927f;
+            model->m_rotZ = 0.0f;
+            model->m_radius = (float)m_world->v19(anim, model->m_max, model->m_min);
+            memset(model->unk_128, 0, sizeof(model->unk_128));
         }
     }
 
@@ -334,17 +334,17 @@ int CHARACTER_EDITOR::BuildFields(int update)
         rect.Offset(0.32f, rowY);
 
         m_labelHandles[i] = m_api->v35(g_wsEditstringLabel, 0x41, 0);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_labelHandles[i], m_04, g_fmtL_label, 0x180);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_labelHandles[i], m_04, g_fmtS_labelRect, 0x10, &rect);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_labelHandles[i], m_04, g_fmtS_labelText, strlen(g_fieldLabels[i]) + 1,
+        (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_labelHandles[i], m_id, g_fmtL_label, 0x180);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_labelHandles[i], m_id, g_fmtS_labelRect, 0x10, &rect);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_labelHandles[i], m_id, g_fmtS_labelText, strlen(g_fieldLabels[i]) + 1,
                                g_fieldLabels[i]);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38C, m_labelHandles[i], m_04, g_fmtL_labelFlags, 1);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38C, m_labelHandles[i], m_id, g_fmtL_labelFlags, 1);
 
         if (m_valueHandles[i] > 0)
         {
             if (!g_fieldFlags[i])
             {
-                const char *text = (const char *)(VAPI_EVENT_OF(m_api))(m_api, 0x390, m_valueHandles[i], m_04, 0);
+                const char *text = (const char *)(VAPI_EVENT_OF(m_api))(m_api, 0x390, m_valueHandles[i], m_id, 0);
                 if (text)
                     strcpy(m_values[i], text);
             }
@@ -369,20 +369,20 @@ int CHARACTER_EDITOR::BuildFields(int update)
         }
 
         m_valueHandles[i] = m_api->v35(g_wsEditstringValue, 0x41, 0);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_valueHandles[i], m_04, g_fmtL_value, valueFlags);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_valueHandles[i], m_04, g_fmtS_valueRect, 0x10, &rect);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_valueHandles[i], m_id, g_fmtL_value, valueFlags);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_valueHandles[i], m_id, g_fmtS_valueRect, 0x10, &rect);
 
         if (i == 9)
         {
             wsprintfA(buf, g_formatAddress, m_islandInfo.m_value, m_islandInfo.m_name);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_valueHandles[i], m_04, g_fmtS_valueText, strlen(buf) + 1, buf);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_valueHandles[i], m_id, g_fmtS_valueText, strlen(buf) + 1, buf);
         }
         else
         {
-            (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_valueHandles[i], m_04, g_fmtS_valueMenu, strlen(m_values[i]) + 1,
+            (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_valueHandles[i], m_id, g_fmtS_valueMenu, strlen(m_values[i]) + 1,
                                    m_values[i]);
         }
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38C, m_valueHandles[i], m_04, g_fmtL_valueFlags, 1);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38C, m_valueHandles[i], m_id, g_fmtL_valueFlags, 1);
 
         if (g_fieldFlags[i] == 1)
         {
@@ -396,11 +396,11 @@ int CHARACTER_EDITOR::BuildFields(int update)
             rect.Offset(0.27f, buttonY);
 
             m_buttonHandles[i] = m_api->v35(g_wsButton, 0x41, 0);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_buttonHandles[i], m_04, g_fmtL_button, 130);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_buttonHandles[i], m_04, g_fmtS_buttonRect, 0x10, &rect);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_buttonHandles[i], m_04, g_fmtS_buttonText, strlen(g_strSetLen) + 1,
+            (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_buttonHandles[i], m_id, g_fmtL_button, 130);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_buttonHandles[i], m_id, g_fmtS_buttonRect, 0x10, &rect);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_buttonHandles[i], m_id, g_fmtS_buttonText, strlen(g_strSetLen) + 1,
                                    g_strSetData);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_buttonHandles[i], m_04, g_fmtLL_button, m_04, m_api);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_buttonHandles[i], m_id, g_fmtLL_button, m_id, m_api);
         }
     }
     return 1;
@@ -438,10 +438,10 @@ int CHARACTER_EDITOR::BuildResourceList(const char *group, const char *filter)
 
     RECT_F rect = m_rectRight;
     m_rightList = m_api->v35(g_wsList_resource, 0x41, 0);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_rightList, m_04, g_fmtL_res, 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_04, g_fmtS_resRect, 0x10, &rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_04, g_fmtS_resTitle, strlen(group) + 1, group);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_04, g_fmtLL_res, m_04, m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_rightList, m_id, g_fmtL_res, 7);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_id, g_fmtS_resRect, 0x10, &rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_id, g_fmtS_resTitle, strlen(group) + 1, group);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_id, g_fmtLL_res, m_id, m_api);
 
     char FileName[256];
     wsprintfA(FileName, g_formatResourcePath, group, filter);
@@ -451,11 +451,11 @@ int CHARACTER_EDITOR::BuildResourceList(const char *group, const char *filter)
     if (hFind == INVALID_HANDLE_VALUE)
         return 0;
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, g_fmtS_resItem, strlen(findData.cFileName) + 1,
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_id, g_fmtS_resItem, strlen(findData.cFileName) + 1,
                            findData.cFileName);
     while (FindNextFileA(hFind, &findData))
     {
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, g_fmtS_resNext, strlen(findData.cFileName) + 1,
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_id, g_fmtS_resNext, strlen(findData.cFileName) + 1,
                                findData.cFileName);
     }
     FindClose(hFind);
@@ -469,16 +469,16 @@ int CHARACTER_EDITOR::BuildDialogList(const char *group, const char *filter)
 
     RECT_F rect = m_rectRight;
     m_rightList = m_api->v35(g_wsList_dialogs, 0x41, 0);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_rightList, m_04, g_fmtL_dlg, 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_04, g_fmtS_dlgRect, 0x10, &rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_04, g_fmtS_dlgTitle, strlen(group) + 1, group);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_04, g_fmtLL_dlg, m_04, m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_rightList, m_id, g_fmtL_dlg, 7);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_id, g_fmtS_dlgRect, 0x10, &rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_id, g_fmtS_dlgTitle, strlen(group) + 1, group);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_id, g_fmtLL_dlg, m_id, m_api);
 
     char FileName[256];
-    int len = strlen(m_values[1]);
+    int nameLength = strlen(m_values[1]);
     wsprintfA(FileName, g_patternDialog, m_values[1]);
     char suffix[260];
-    char *p = suffix + len + 1;
+    char *itemText = suffix + nameLength + 1;
 
     WIN32_FIND_DATAA findData;
     HANDLE hFind = FindFirstFileA(FileName, &findData);
@@ -487,14 +487,14 @@ int CHARACTER_EDITOR::BuildDialogList(const char *group, const char *filter)
         return 0;
 
     wsprintfA(suffix, g_fmtSlgFirst, findData.cFileName);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, g_fmtS_dlgItem1, strlen(p) + 1, p);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_id, g_fmtS_dlgItem1, strlen(itemText) + 1, itemText);
 
     if (FindNextFileA(hFindFile, &findData))
     {
         do
         {
             wsprintfA(suffix, g_fmtSlgNext, findData.cFileName);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, g_fmtS_dlgItem2, strlen(p) + 1, p);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_id, g_fmtS_dlgItem2, strlen(itemText) + 1, itemText);
         } while (FindNextFileA(hFindFile, &findData));
     }
     FindClose(hFindFile);
@@ -514,11 +514,11 @@ int CHARACTER_EDITOR::ShowNations()
     rect.top = 0.04f;
 
     m_rightList = m_api->v35(g_wsList_nations, 0x41, 0);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_rightList, m_04, g_fmtL_nations, 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_04, g_fmtS_nationsRect, 0x10, &rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_04, g_fmtS_nationsTitle, strlen(g_titleNationsLen) + 1,
+    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_rightList, m_id, g_fmtL_nations, 7);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_id, g_fmtS_nationsRect, 0x10, &rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_id, g_fmtS_nationsTitle, strlen(g_titleNationsLen) + 1,
                            g_titleNationsData);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_04, g_fmtLL_nations, m_04, m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_id, g_fmtLL_nations, m_id, m_api);
 
     CHARACTER_IDF idf;
     if (idf.Open(g_pathNationsShow))
@@ -528,7 +528,7 @@ int CHARACTER_EDITOR::ShowNations()
             const char *name = idf.GetField(i, g_fieldNameNationsShow);
             if (name)
             {
-                (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, g_fmtS_nationsItem, strlen(name) + 1, name);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_id, g_fmtS_nationsItem, strlen(name) + 1, name);
             }
         }
         idf.Close();
@@ -543,11 +543,11 @@ int CHARACTER_EDITOR::ShowRelations()
 
     RECT_F rect = m_rectRight;
     m_rightList = m_api->v35(g_wsList_relations, 0x41, 0);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_rightList, m_04, g_fmtL_relations, 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_04, g_fmtS_relationsRect, 0x10, &rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_04, g_fmtS_relationsTitle, strlen(g_titleRelationsLen) + 1,
+    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_rightList, m_id, g_fmtL_relations, 7);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_id, g_fmtS_relationsRect, 0x10, &rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_id, g_fmtS_relationsTitle, strlen(g_titleRelationsLen) + 1,
                            g_titleRelationsData);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_04, g_fmtLL_relations, m_04, m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_id, g_fmtLL_relations, m_id, m_api);
 
     CHARACTER_IDF idf;
     if (idf.Open(g_pathRelationsShow))
@@ -557,7 +557,7 @@ int CHARACTER_EDITOR::ShowRelations()
             const char *name = idf.GetField(i, g_fieldNameRelationsShow);
             if (name)
             {
-                (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, g_fmtS_relationsItem, strlen(name) + 1, name);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_id, g_fmtS_relationsItem, strlen(name) + 1, name);
             }
         }
         idf.Close();
@@ -569,21 +569,21 @@ dword CHARACTER_EDITOR::SaveCharacter()
 {
     CHARACTER_IDF idf;
 
-    char *value = m_values[0];
-    long *handle = m_valueHandles;
-    int count = 21;
+    char *valuePtr = m_values[0];
+    long *handlePtr = m_valueHandles;
+    int remainingFields = 21;
     do
     {
-        if (*handle > 0)
+        if (*handlePtr > 0)
         {
-            const char *text = (const char *)(VAPI_EVENT_OF(m_api))(m_api, 912, *handle, m_04, 0);
+            const char *text = (const char *)(VAPI_EVENT_OF(m_api))(m_api, 912, *handlePtr, m_id, 0);
             if (text)
-                strcpy(value, text);
+                strcpy(valuePtr, text);
         }
-        ++handle;
-        value += sizeof(m_values[0]);
-        --count;
-    } while (count);
+        ++handlePtr;
+        valuePtr += sizeof(m_values[0]);
+        --remainingFields;
+    } while (remainingFields);
 
     strcpy(g_characterData.m_body.m_name, m_values[0]);
     strcpy(g_characterData.m_body.m_file, m_values[1]);
@@ -603,9 +603,9 @@ dword CHARACTER_EDITOR::SaveCharacter()
         idf.Close();
     }
 
-    g_characterData.m_block7EC.m_7F8 = 1.0f;
-    g_characterData.m_state.m_520 = 1.0f;
-    g_characterData.m_body.m_1D4 = 1000;
+    g_characterData.m_block7EC.unk_7F8 = 1.0f;
+    g_characterData.m_state.unk_520 = 1.0f;
+    g_characterData.m_body.unk_1D4 = 1000;
     g_characterData.m_body.m_class = atol(m_values[4]);
     g_characterData.m_body.m_exp = g_characterData.CalcExperience(g_characterData.m_body.m_class);
     memcpy(&g_characterData.m_body.m_island, &m_islandInfo, sizeof(m_islandInfo));
@@ -642,19 +642,19 @@ dword CHARACTER_EDITOR::SaveCharacter()
     wsprintfA(FileName, g_formatSaveCharacter, g_characterData.m_body.m_file);
 
     DWORD writeInfo[2];
-    void *data = g_characterData.Serialize((int *)writeInfo);
-    if (data)
+    void *serializedData = g_characterData.Serialize((int *)writeInfo);
+    if (serializedData)
     {
         HANDLE hFile =
             CreateFileA(FileName, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
         if (hFile == INVALID_HANDLE_VALUE)
         {
-            free(data);
+            free(serializedData);
             return 0;
         }
-        WriteFile(hFile, data, writeInfo[0], &writeInfo[1], NULL);
+        WriteFile(hFile, serializedData, writeInfo[0], &writeInfo[1], NULL);
         CloseHandle(hFile);
-        free(data);
+        free(serializedData);
     }
 
     strcpy(m_name, g_characterData.m_body.m_name);
@@ -672,23 +672,23 @@ dword CHARACTER_EDITOR::LoadCharacter(const char *name)
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
-    DWORD size = GetFileSize(hFile, NULL);
-    void *data = malloc(size);
-    if (!data)
+    DWORD fileSize = GetFileSize(hFile, NULL);
+    void *serializedData = malloc(fileSize);
+    if (!serializedData)
         return 0;
 
-    DWORD read;
-    ReadFile(hFile, data, size, &read, NULL);
+    DWORD bytesRead;
+    ReadFile(hFile, serializedData, fileSize, &bytesRead, NULL);
     CloseHandle(hFile);
-    g_characterData.Deserialize(data);
-    free(data);
+    g_characterData.Deserialize(serializedData);
+    free(serializedData);
 
     DestroyControls();
 
-    int len = strlen(name) + 1;
-    if (len > 32)
-        len = 32;
-    memcpy(g_characterData.m_body.m_file, name, len);
+    int nameLength = strlen(name) + 1;
+    if (nameLength > 32)
+        nameLength = 32;
+    memcpy(g_characterData.m_body.m_file, name, nameLength);
     g_characterData.m_body.m_file[31] = 0;
 
     strcpy(m_values[0], g_characterData.m_body.m_name);
@@ -750,19 +750,19 @@ int CHARACTER_EDITOR::ShowTypes()
 
     RECT_F rect = m_rectRight;
     m_rightList = m_api->v35(g_wsList_types, 0x41, 0);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_rightList, m_04, g_fmtL_types, 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_04, g_fmtS_typesRect, 0x10, &rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_04, g_fmtS_typesTitle, strlen(g_titleTypesLen) + 1,
+    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_rightList, m_id, g_fmtL_types, 7);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_id, g_fmtS_typesRect, 0x10, &rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_id, g_fmtS_typesTitle, strlen(g_titleTypesLen) + 1,
                            g_titleTypesData);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_04, g_fmtLL_types, m_04, m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_id, g_fmtLL_types, m_id, m_api);
 
     char buf[256];
     wsprintfA(buf, g_fmtStrNpc, g_strNpcType);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, g_fmtS_typeItem1, strlen(buf) + 1, buf);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_id, g_fmtS_typeItem1, strlen(buf) + 1, buf);
     wsprintfA(buf, g_fmtStrRealPlayer, g_strRealPlayerType);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, g_fmtS_typeItem2, strlen(buf) + 1, buf);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_id, g_fmtS_typeItem2, strlen(buf) + 1, buf);
     wsprintfA(buf, g_fmtStrUndead, g_strUndeadType);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, g_fmtS_typeItem3, strlen(buf) + 1, buf);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_id, g_fmtS_typeItem3, strlen(buf) + 1, buf);
     return 1;
 }
 
@@ -773,17 +773,17 @@ int CHARACTER_EDITOR::ShowRanks()
 
     RECT_F rect = m_rectRight;
     m_rightList = m_api->v35(g_wsList_ranks, 0x41, 0);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_rightList, m_04, g_fmtL_ranks, 7);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_04, g_fmtS_ranksRect, 0x10, &rect);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_04, g_fmtS_ranksTitle, strlen(g_titleRanksLen) + 1,
+    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_rightList, m_id, g_fmtL_ranks, 7);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_rightList, m_id, g_fmtS_ranksRect, 0x10, &rect);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_rightList, m_id, g_fmtS_ranksTitle, strlen(g_titleRanksLen) + 1,
                            g_titleRanksData);
-    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_04, g_fmtLL_ranks, m_04, m_api);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x38A, m_rightList, m_id, g_fmtLL_ranks, m_id, m_api);
 
     char buf[256];
     for (int i = 0; i < 7; ++i)
     {
         wsprintfA(buf, g_fmtStrRank, g_ranks[i]);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_04, g_fmtS_rankItem, strlen(buf) + 1, buf);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_rightList, m_id, g_fmtS_rankItem, strlen(buf) + 1, buf);
     }
     return 1;
 }

@@ -8,10 +8,10 @@
 
 FIRE1_BASE::FIRE1_BASE()
 {
-    memset(m_84, 0, 0x40);
-    memset(m_104, 0, 0x0C);
+    memset(unk_84, 0, 0x40);
+    memset(unk_104, 0, 0x0C);
     memset(&m_pos, 0, 0x18);
-    m_18 = 1;
+    unk_18 = 1;
     m_handle = -1;
 }
 
@@ -31,14 +31,14 @@ dword FIRE1_BASE::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword FIRE1_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
+dword FIRE1_BASE::SetAllValues(dword posX, dword posY, dword posZ, dword dirX, dword dirY, dword dirZ)
 {
-    m_pos.bits[0] = a;
-    m_pos.bits[1] = b;
-    m_pos.bits[2] = c;
-    m_dir.bits[0] = d;
-    m_dir.bits[1] = e;
-    m_dir.bits[2] = f;
+    m_pos.bits[0] = posX;
+    m_pos.bits[1] = posY;
+    m_pos.bits[2] = posZ;
+    m_dir.bits[0] = dirX;
+    m_dir.bits[1] = dirY;
+    m_dir.bits[2] = dirZ;
     return 1;
 }
 
@@ -48,7 +48,7 @@ dword FIRE1_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FIRE1_BASE::f4(dword a, dword b)
+dword FIRE1_BASE::f4(dword, dword)
 {
     return 1;
 }
@@ -73,44 +73,44 @@ dword FIRE1::Init(void *api)
         return 0;
 
     m_flags = 0x19;
-    m_15C = (long)m_renderer->v06("fire2.tf");
-    if (m_15C <= 0)
+    m_textureHandle = (long)m_renderer->v06("fire2.tf");
+    if (m_textureHandle <= 0)
         return 0;
 
-    m_160 = 0;
-    m_174 = 0;
-    m_170 = 0;
-    m_180 = 0.0f;
-    m_17C = 0.0f;
-    m_184 = 0.0f;
-    m_178 = 0;
+    m_frame = 0;
+    m_deltaAccumulator = 0;
+    m_clock = 0;
+    m_textureOffsetY = 0.0f;
+    m_textureOffsetX = 0.0f;
+    m_height = 0.0f;
+    m_ready = 0;
     return 1;
 }
 
-dword FIRE1::f4(dword a, dword b)
+dword FIRE1::f4(dword delta, dword)
 {
 
-    if (!m_178)
+    if (!m_ready)
         return 0;
 
-    m_170 += (long)a;
+    m_clock += (long)delta;
 
-    if (m_170 >= 50)
+    if (m_clock >= 50)
     {
-        m_170 = 0;
+        m_clock = 0;
 
-        if (++m_160 >= 16)
-            m_160 = 0;
+        if (++m_frame >= 16)
+            m_frame = 0;
 
-        m_17C += 0.25f;
-        if (m_17C >= 1.0f)
+        m_textureOffsetX += 0.25f;
+        if (m_textureOffsetX >= 1.0f)
         {
-            m_17C = 0.0f;
-            m_180 += 0.25f;
+            m_textureOffsetX = 0.0f;
+            m_textureOffsetY += 0.25f;
         }
 
-        if (m_180 >= 1.0f)
-            m_180 = 0.0f;
+        if (m_textureOffsetY >= 1.0f)
+            m_textureOffsetY = 0.0f;
     }
 
     VEC3_UNION pos;
@@ -127,13 +127,13 @@ dword FIRE1::f4(dword a, dword b)
     TEXTURED_VERTEX3 face[3];
 
     face[0].x = pos.x;
-    face[0].y = pos.y + m_184;
+    face[0].y = pos.y + m_height;
     face[0].z = pos.z;
     face[0].u = 0.5f;
     face[0].color = 0xFFFFFF;
     face[0].back = 0xFF000000;
-    face[0].tw = m_17C;
-    face[0].th = m_180;
+    face[0].tw = m_textureOffsetX;
+    face[0].th = m_textureOffsetY;
 
     face[1].x = pos.x;
     face[1].y = pos.y;
@@ -141,48 +141,48 @@ dword FIRE1::f4(dword a, dword b)
     face[1].u = 0.5f;
     face[1].color = 0xFFFFFF;
     face[1].back = 0xFF000000;
-    face[1].tw = m_17C;
-    face[1].th = m_180 + 0.25f;
+    face[1].tw = m_textureOffsetX;
+    face[1].th = m_textureOffsetY + 0.25f;
 
-    face[2].x = pos.x + m_188;
+    face[2].x = pos.x + m_offsetX;
     face[2].y = pos.y;
-    face[2].z = pos.z + m_18C;
+    face[2].z = pos.z + m_offsetZ;
     face[2].u = 0.5f;
     face[2].color = 0xFFFFFF;
     face[2].back = 0xFF000000;
-    face[2].tw = m_17C + 0.25f;
-    face[2].th = m_180 + 0.25f;
+    face[2].tw = m_textureOffsetX + 0.25f;
+    face[2].th = m_textureOffsetY + 0.25f;
 
-    m_renderer->v10((dword)m_15C, &face[0], 0);
+    m_renderer->v10((dword)m_textureHandle, &face[0], 0);
 
     face[0].x = pos.x;
-    face[0].y = pos.y + m_184;
+    face[0].y = pos.y + m_height;
     face[0].z = pos.z;
     face[0].u = 0.5f;
     face[0].color = 0xFFFFFF;
     face[0].back = 0xFF000000;
-    face[0].tw = m_17C;
-    face[0].th = m_180;
+    face[0].tw = m_textureOffsetX;
+    face[0].th = m_textureOffsetY;
 
-    face[1].x = pos.x + m_188;
+    face[1].x = pos.x + m_offsetX;
     face[1].y = pos.y;
-    face[1].z = pos.z + m_18C;
+    face[1].z = pos.z + m_offsetZ;
     face[1].u = 0.5f;
     face[1].color = 0xFFFFFF;
     face[1].back = 0xFF000000;
-    face[1].tw = m_17C + 0.25f;
-    face[1].th = m_180 + 0.25f;
+    face[1].tw = m_textureOffsetX + 0.25f;
+    face[1].th = m_textureOffsetY + 0.25f;
 
-    face[2].x = pos.x + m_188;
-    face[2].y = pos.y + m_184;
-    face[2].z = pos.z + m_18C;
+    face[2].x = pos.x + m_offsetX;
+    face[2].y = pos.y + m_height;
+    face[2].z = pos.z + m_offsetZ;
     face[2].u = 0.5f;
     face[2].color = 0xFFFFFF;
     face[2].back = 0xFF000000;
-    face[2].tw = m_17C + 0.25f;
-    face[2].th = m_180;
+    face[2].tw = m_textureOffsetX + 0.25f;
+    face[2].th = m_textureOffsetY;
 
-    m_renderer->v10((dword)m_15C, &face[0], 0);
+    m_renderer->v10((dword)m_textureHandle, &face[0], 0);
 
     m_renderer->v27(0x0E, 1);
     m_renderer->v27(0x1B, 0);
@@ -207,23 +207,23 @@ dword FIRE1::ProcessMessage(MESSAGE *message)
         m_pos.z = *cursor.floats++;
 
         float radius = *cursor.floats++;
-        m_184 = *cursor.floats++;
+        m_height = *cursor.floats++;
         float angle = *cursor.floats;
 
         if (radius == 0.0f)
             return 0;
-        if (m_184 == 0.0f)
+        if (m_height == 0.0f)
             return 0;
 
-        m_188 = (float)cos(angle) * radius;
-        m_18C = (float)sin(angle) * radius;
+        m_offsetX = (float)cos(angle) * radius;
+        m_offsetZ = (float)sin(angle) * radius;
 
-        float px = radius * 0.5f + m_pos.x + 0.06f;
-        float py = m_184 * 0.5f + m_pos.y + 0.09f;
-        float pz = m_pos.z - 0.15f;
-        pos.x = px;
-        pos.y = py;
-        pos.z = pz;
+        float flameX = radius * 0.5f + m_pos.x + 0.06f;
+        float flameY = m_height * 0.5f + m_pos.y + 0.09f;
+        float flameZ = m_pos.z - 0.15f;
+        pos.x = flameX;
+        pos.y = flameY;
+        pos.z = flameZ;
 
         VEC3_UNION colour;
         colour.x = 1.0f;
@@ -231,18 +231,18 @@ dword FIRE1::ProcessMessage(MESSAGE *message)
         colour.z = 1.0f;
 
         FIRE1_STATE *state = (FIRE1_STATE *)m_renderer->v29();
-        state->m_00 = 0;
-        state->m_08 = 0;
-        state->m_0C = 0.33f;
-        state->m_10 = colour.x;
-        state->m_14 = colour.y;
-        state->m_18 = colour.z;
+        state->unk_00 = 0;
+        state->unk_08 = 0;
+        state->unk_0C = 0.33f;
+        state->m_colourX = colour.x;
+        state->m_colourY = colour.y;
+        state->m_colourZ = colour.z;
         m_renderer->v30();
 
-        m_164 = (long)m_renderer->v38();
-        if (m_164 >= 0)
+        m_firstNodeHandle = (long)m_renderer->v38();
+        if (m_firstNodeHandle >= 0)
         {
-            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_renderer->v40((dword)m_164);
+            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_renderer->v40((dword)m_firstNodeHandle);
 
             node->m_kind = 1;
             node->pos = pos;
@@ -254,13 +254,13 @@ dword FIRE1::ProcessMessage(MESSAGE *message)
             node->colour = colour;
         }
 
-        m_168 = (long)m_renderer->v38();
-        if (m_168 >= 0)
+        m_secondNodeHandle = (long)m_renderer->v38();
+        if (m_secondNodeHandle >= 0)
         {
             pos.z += 0.7f;
-            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_renderer->v40((dword)m_168);
+            RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_renderer->v40((dword)m_secondNodeHandle);
 
-            m_190 = node;
+            m_secondNode = node;
             node->m_kind = 2;
             node->pos = pos;
             node->m_30 = 0.8f;
@@ -276,22 +276,22 @@ dword FIRE1::ProcessMessage(MESSAGE *message)
     m_dir.y = 1.0f;
     m_dir.z = 0.0f;
 
-    m_16C = (long)m_service2->v01("fire_tn", pos.f, 1);
-    m_178 = 1;
+    m_soundHandle = (long)m_service2->v01("fire_tn", pos.f, 1);
+    m_ready = 1;
     return 1;
 }
 
 dword FIRE1::Realize(dword delta)
 {
-    if (!m_178)
+    if (!m_ready)
         return (dword)-1;
 
-    m_174 += delta;
+    m_deltaAccumulator += delta;
 
-    if (m_174 >= (dword)rand() * 100 / 32767 + 100)
+    if (m_deltaAccumulator >= (dword)rand() * 100 / 32767 + 100)
     {
-        m_174 = 0;
-        m_190->m_30 = (float)rand() * 0.0000076296274f + 0.75f;
+        m_deltaAccumulator = 0;
+        m_secondNode->m_30 = (float)rand() * 0.0000076296274f + 0.75f;
     }
     return 1;
 }
