@@ -143,6 +143,13 @@ differences are compiler tie-breaks and implementation-detail residues.
     entity into the deleted slot and compacting ranges; this removes the
     holes that caused `invalid entity pointer` exceptions in
     `LAYER::ExecuteNormal` during new-game loading.
+  - `g06_interfaces.h` `SERVER` layout now includes the missing
+    `m_unk_498C4` dword before `m_cursorMode`, matching `g01_types.h`.
+    Without it the G06 API TU placed `m_cursorMode`/`m_cursorPos`/
+    `m_cursorCenter` four bytes early, so `API_BASE_CON::v78` returned the
+    wrong cursor center and `CAM_TWN` accumulated a constant mouse delta,
+    spinning the town camera; the same shift broke G06's `m_unk_49A50`
+    sound-enabled offset.
 - Low-row audit: `ENGINE::ClipPolygon` (helper factorization vs inlined
   plane clipping), `EngineGeometry::LoadGeometry`, `ENGINE_LIGHT_ITEM` ctor
   (all 0x74 bytes initialized with reference values), `DrawMesh`,
@@ -158,8 +165,8 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **77.94%**, Progress **77.94%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 263 of 553 total rows (541 functions + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **78.09%**, Progress **78.09%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 271 of 553 total rows (541 functions + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **503 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -171,7 +178,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 77.94%**: every body has a recompiled counterpart and
+- **Function accuracy 78.09%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (3.70%),
@@ -219,7 +226,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   The reference calls `__CIsqrt` from `EngineGeometry::LoadGeometry`
   (`0x4043a3`, `0x404aef`); our `/O2 /GX` build inlines `fsqrt`, so the member
   had been absent. Missing code-member scan is now clean; imports unchanged;
-  `reccmp --nolib` is 77.94% / 541-541 implemented, `datacmp` 503/0,
+  `reccmp --nolib` is 78.09% / 541-541 implemented, `datacmp` 503/0,
   all 12 vtables 100%, `verexp` empty; `.text` parity is `0x2b09a`
   accepted/analysis (reference `0x2f8ba`).
 - `sd1_source/ENGINE/ENGINE.rc` + `ENGINE_resource_102.bin` restore the
