@@ -66,8 +66,8 @@ dword RansackEntity::Init(void *api)
     g_soundApi = sound;
     if (!sound)
         return 0;
-    sound->v09(1.0f);
-    sound->v04(g_strMain, 1);
+    sound->SetMasterVolume(1.0f);
+    sound->PlayMusic(g_strMain, 1);
 
     m_flags = 1;
     g_mainSurface = (dword)-1;
@@ -318,7 +318,7 @@ dword RansackEntity::ProcessMessage(MESSAGE *message)
     g_uiManager.UiNotify((int)message);
     if (head.type == 23)
     {
-        g_soundApi->v09(1.0f);
+        g_soundApi->SetMasterVolume(1.0f);
         g_api->v77(1, 0);
         g_screenSwitchPending = 1;
         g_requestedScreen = 0;

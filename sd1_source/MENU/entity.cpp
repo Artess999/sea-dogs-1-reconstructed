@@ -166,7 +166,7 @@ dword MenuEntity::Init(void *api)
     }
 
     g_vapi->v77(1, 0);
-    g_soundApi->v09(1.0f);
+    g_soundApi->SetMasterVolume(1.0f);
     srand(GetTickCount());
     return 1;
 }
@@ -255,7 +255,7 @@ dword MenuEntity::ProcessMessage(MESSAGE *message)
 
     if (head.type == 23)
     {
-        g_soundApi->v09(1.0f);
+        g_soundApi->SetMasterVolume(1.0f);
         g_gameObject = 0;
         VAPI_EVENT_OF(g_vapiDispatch)(g_vapiDispatch, 517, 5, 0, g_strSll, strlen(g_strMain_2) + 1, g_strMain, 10, 600);
         if ((int)g_pendingScreen >= 0)

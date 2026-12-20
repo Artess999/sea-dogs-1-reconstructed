@@ -292,18 +292,19 @@ void CMainMap::MapSailAndEvent(DWORD deltaTime, float x, float z)
                 if (warStatus != 0)
                 {
                     eventType = 9;
-                    g_api3->v01(g_soundMapAttackHostile1, 0, 0);
+                    g_api3->PlaySoundByName(g_soundMapAttackHostile1, 0, 0);
                 }
                 else
                 {
-                    g_api3->v01((strong && roll) ? g_soundMapAttackStrongNation : g_soundMapEnemyStrongNation, 0, 0);
+                    g_api3->PlaySoundByName(
+                        (strong && roll) ? g_soundMapAttackStrongNation : g_soundMapEnemyStrongNation, 0, 0);
                 }
             }
             else if (m_patternInfo[patternId].merchantCount != 0)
             {
                 eventType = 1;
                 shipCount = (int)ProcessPattern(0, nation, patternId);
-                g_api3->v01(g_soundMapShipMerchant, 0, 0);
+                g_api3->PlaySoundByName(g_soundMapShipMerchant, 0, 0);
             }
             else
             {
@@ -330,14 +331,14 @@ void CMainMap::MapSailAndEvent(DWORD deltaTime, float x, float z)
                 {
                     roll = false;
                     eventType = 9;
-                    g_api3->v01(g_soundMapAttackHostile2, 0, 0);
+                    g_api3->PlaySoundByName(g_soundMapAttackHostile2, 0, 0);
                 }
                 else
                 {
                     if (relations && relations[nation] != 2)
-                        g_api3->v01(g_soundMapShipNoRelation, 0, 0);
+                        g_api3->PlaySoundByName(g_soundMapShipNoRelation, 0, 0);
                     else
-                        g_api3->v01(roll ? g_soundMapAttackStrongOther : g_soundMapEnemyStrongOther, 0, 0);
+                        g_api3->PlaySoundByName(roll ? g_soundMapAttackStrongOther : g_soundMapEnemyStrongOther, 0, 0);
                 }
             }
             m_lastEventType = eventType;

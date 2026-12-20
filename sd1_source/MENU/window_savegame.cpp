@@ -401,7 +401,7 @@ int SaveGameWindow::Input(int msg, int wParam, int lParam)
                             continue;
 
                         m_ui2d->SelectWidget(0);
-                        g_soundApi->v01(g_strClick_4, 0, 0);
+                        g_soundApi->PlaySoundByName(g_strClick_4, 0, 0);
                         DWORD previous = GetTickCount();
                         DWORD elapsed = previous - m_lastClickTick;
                         DWORD now = GetTickCount();
@@ -660,7 +660,7 @@ void __fastcall SaveGameFilesNotify(MenuTextPanel *panel, SaveGameWindow *window
         if (row < window->m_count && row >= 0 && panel->m_clickLine < window->m_scrollBox->m_pageSize
             && window->m_selected != row)
         {
-            g_soundApi->v01(g_strClick_5, 0, 0);
+            g_soundApi->PlaySoundByName(g_strClick_5, 0, 0);
             window->m_selected = row;
             window->RenderFileList();
             window->m_editDesc->SetText(window->m_files[row].name);

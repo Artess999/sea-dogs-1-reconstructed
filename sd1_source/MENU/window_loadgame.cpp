@@ -344,7 +344,7 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
                         if (point.x < x || point.x > x + cellWidth || point.y < y || point.y > y + cellHeight)
                             continue;
 
-                        g_soundApi->v01(g_strClick, 0, 0);
+                        g_soundApi->PlaySoundByName(g_strClick, 0, 0);
                         DWORD elapsed = GetTickCount() - m_lastClickTick;
                         m_lastClickTick = GetTickCount();
                         if (m_selected == index && elapsed <= 0x190)
@@ -545,7 +545,7 @@ int __fastcall LoadGameEditFilesNotify(MenuTextPanel *panel, LoadGameWindow *win
             {
                 if (elapsed <= 0x190)
                 {
-                    g_soundApi->v01(g_strClick_3, 0, 0);
+                    g_soundApi->PlaySoundByName(g_strClick_3, 0, 0);
                     char Buffer[256];
                     sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
                     memcpy(Buffer + strlen(Buffer), g_strSaveExtension, 5);
@@ -559,7 +559,7 @@ int __fastcall LoadGameEditFilesNotify(MenuTextPanel *panel, LoadGameWindow *win
             {
                 window->m_selected = index;
                 window->RenderFiles();
-                return g_soundApi->v01(g_strClick_2, 0, 0);
+                return g_soundApi->PlaySoundByName(g_strClick_2, 0, 0);
             }
         }
     }

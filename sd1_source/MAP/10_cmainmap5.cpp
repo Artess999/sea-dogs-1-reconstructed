@@ -46,7 +46,7 @@ void CMainMap::SetMessages(BOOL flag, long message, char *text)
             static_cast<CControl *>(m_buttons[6].widget)->SetTitle(g_noDefaultTitle);
             if (message == 6)
             {
-                g_api3->v01(g_soundMapEvent2, 0, 0);
+                g_api3->PlaySoundByName(g_soundMapEvent2, 0, 0);
                 static_cast<CControl *>(m_buttons[5].widget)->SetTitle(g_payYesTitle);
                 static_cast<CControl *>(m_buttons[6].widget)->SetTitle(g_payNoTitle);
             }
@@ -572,7 +572,7 @@ void __fastcall MapEditAnchorCallback(void *sender, dword user)
                 return;
             if (owner->m_currentAnchor < 0)
             {
-                g_api3->v01(g_soundAnchor, 0, 0);
+                g_api3->PlaySoundByName(g_soundAnchor, 0, 0);
                 owner->m_currentAnchor = line;
                 owner->m_timeFactor = 20.0f;
                 int islandRef = owner->m_anchors[owner->m_currentAnchor].island;

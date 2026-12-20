@@ -343,7 +343,7 @@ void INTRODUCTION::LoadRecord(const char *name)
         {
             const char *music = idf.FindField(rec, g_strMusic);
             if (music)
-                m_sound->v04((char *)music, 1);
+                m_sound->PlayMusic((char *)music, 1);
 
             const char *text = idf.FindField(rec, g_strText);
             if (text)

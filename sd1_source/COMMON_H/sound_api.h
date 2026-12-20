@@ -8,20 +8,21 @@
 class SOUND_API
 {
 public:
-    virtual ~SOUND_API();                                  // +0x00
-    virtual long v01(const char *name, dword a, dword b);  // +0x04 play sound
-    virtual long v02(dword a, dword b, dword c);           // +0x08
-    virtual void v03(dword a, void *b);                    // +0x0C stop sound
-    virtual void v04(char *name, dword flag);              // +0x10 load music
-    virtual void v05(dword a, dword b, dword c, dword d, dword e, dword f);
-    virtual void v06(dword a);       // +0x18
-    virtual float v07(dword a);      // +0x1C
-    virtual void v08(dword a);       // +0x20
-    virtual void v09(float volume);  // +0x24
-    virtual dword v10();             // +0x28
-    virtual dword v11();             // +0x2C
-    virtual dword v12(dword a);      // +0x30
-    virtual dword v13(char *name);   // +0x34
+    virtual ~SOUND_API();                                                         // +0x00
+    virtual long PlaySoundByName(const char *name, dword position, dword flags);  // +0x04 play sound
+    virtual long SetSoundParam(dword id, dword type, dword value);                // +0x08
+    virtual void ControlSound(dword id, void *active);                            // +0x0C stop sound
+    virtual void PlayMusic(char *name, dword fromStart);                          // +0x10 load music
+    virtual void SetSoundParams(dword soundParam0, dword soundParam1, dword soundParam2, dword soundParam3,
+                                dword soundParam4, dword soundParam5);  // +0x14
+    virtual void ControlMusic(dword value);                             // +0x18
+    virtual float GetMusicProgress(dword name);                         // +0x1C
+    virtual void ReleaseSound(dword id);                                // +0x20
+    virtual void SetMasterVolume(float volume);                         // +0x24
+    virtual dword IsMusicEnabled();                                     // +0x28
+    virtual dword IsSoundEnabled();                                     // +0x2C
+    virtual dword IsSoundPlayingById(dword id);                         // +0x30
+    virtual dword IsSoundPlaying(char *name);                           // +0x34
 };
 
 #endif

@@ -35,7 +35,7 @@ static const char *TradeGameLanguage()
 
 static void PlayTradeSound(const char *name)
 {
-    reinterpret_cast<SOUND_API *>(g_soundApi)->v01(name, 0, 0);
+    reinterpret_cast<SOUND_API *>(g_soundApi)->PlaySoundByName(name, 0, 0);
 }
 
 static void TriggerTradeButton(TWN_BUTTON *button)

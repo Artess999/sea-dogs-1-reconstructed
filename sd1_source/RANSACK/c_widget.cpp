@@ -242,7 +242,7 @@ int RansackButton::Process(POINT *pt, int msg, int wParam, int lParam)
             if (g_ransack2dSound)
             {
                 SOUND_API *sound = reinterpret_cast<SOUND_API *>(g_ransack2dSound);
-                sound->v01(m_title, 0, 0);
+                sound->PlaySoundByName(m_title, 0, 0);
             }
             Process(pt, 512, wParam, lParam);
             return 1;

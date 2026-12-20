@@ -240,7 +240,7 @@ int TWN_BUTTON::Process(POINT *pt, int msg, int wParam, int lParam)
             if (g_twn2dSound)
             {
                 SOUND_API *sound = reinterpret_cast<SOUND_API *>(g_twn2dSound);
-                sound->v01(m_title, 0, 0);
+                sound->PlaySoundByName(m_title, 0, 0);
             }
             Process(pt, 512, wParam, lParam);
             return 1;

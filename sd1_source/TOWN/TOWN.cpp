@@ -175,7 +175,7 @@ dword TOWN::Init(void *apiArg)
     g_api->v77(1, 0);
     DWORD tick = GetTickCount();
     srand((unsigned)tick);
-    g_soundApi->v09(1.0f);
+    g_soundApi->SetMasterVolume(1.0f);
     return 1;
 }
 
@@ -354,7 +354,7 @@ dword TOWN::ProcessMessage(MESSAGE *message)
     if (head.type != 23)
         return 1;
 
-    g_soundApi->v09(1.0f);
+    g_soundApi->SetMasterVolume(1.0f);
     g_playerShip = 0;
     if ((int)g_activeScreen >= 0)
     {

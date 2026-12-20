@@ -959,7 +959,7 @@ class ISoundApi
 public:
     virtual ~ISoundApi();
 
-    virtual long PlaySound(char *name, dword position, dword flags)
+    virtual long PlaySoundByName(const char *name, dword position, dword flags)
     {
         return -1;
     }
@@ -973,7 +973,7 @@ public:
     {
     }
 
-    virtual void LoadMusic(char *name, void *fromStart)
+    virtual void PlayMusic(char *name, void *fromStart)
     {
     }
 
@@ -999,17 +999,17 @@ public:
     {
     }
 
-    virtual dword IsMusicAvailable()
+    virtual dword IsMusicEnabled()
     {
         return 0;
     }
 
-    virtual dword IsSoundAvailable()
+    virtual dword IsSoundEnabled()
     {
         return 0;
     }
 
-    virtual dword IsSoundPlayingId(dword id)
+    virtual dword IsSoundPlayingById(dword id)
     {
         return 0;
     }
@@ -1030,19 +1030,19 @@ public:
     {
     }
 
-    long PlaySound(char *name, dword position, dword flags);
+    long PlaySoundByName(const char *name, dword position, dword flags);
     long SetSoundParam(dword id, dword type, dword value);
     void ControlSound(dword id, void *active);
-    void LoadMusic(char *name, void *fromStart);
+    void PlayMusic(char *name, void *fromStart);
     void SetSoundParams(dword soundParam0, dword soundParam1, dword soundParam2, dword soundParam3, dword soundParam4,
                         dword soundParam5);
     void ControlMusic(dword value);
     float GetMusicProgress(dword name);
     void ReleaseSound(dword id);
     void SetMasterVolume(float volume);
-    dword IsMusicAvailable();
-    dword IsSoundAvailable();
-    dword IsSoundPlayingId(dword id);
+    dword IsMusicEnabled();
+    dword IsSoundEnabled();
+    dword IsSoundPlayingById(dword id);
     dword IsSoundPlaying(char *name);
 };
 

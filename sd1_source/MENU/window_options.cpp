@@ -383,8 +383,8 @@ int __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window)
                 else
                 {
                     g_vapi->v32(&g_optionSettings, 1);
-                    g_soundApi->v06(0);
-                    g_soundApi->v03((dword)-1, 0);
+                    g_soundApi->ControlMusic(0);
+                    g_soundApi->ControlSound((dword)-1, 0);
                 }
                 break;
             case 14:
@@ -576,13 +576,13 @@ int __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window)
     }
     if (button->m_id == 8 && state == 2 && window->m_soundTest < 0)
     {
-        window->m_soundTest = g_soundApi->v01(g_strVolumeTest, 0, 1);
+        window->m_soundTest = g_soundApi->PlaySoundByName(g_strVolumeTest, 0, 1);
     }
     if (!button->m_dragging && button->m_id == 8 && state <= 1)
     {
         if (window->m_soundTest >= 0)
         {
-            g_soundApi->v03(window->m_soundTest, 0);
+            g_soundApi->ControlSound(window->m_soundTest, 0);
             window->m_soundTest = -1;
         }
     }
@@ -678,8 +678,8 @@ void __fastcall OptionsApplyConfirm(int data, int button)
     if (button == 1 && data == 13)
     {
         g_vapi->v32(&g_optionSettings, 1);
-        g_soundApi->v06(0);
-        g_soundApi->v03((dword)-1, 0);
+        g_soundApi->ControlMusic(0);
+        g_soundApi->ControlSound((dword)-1, 0);
     }
     g_optionsWindow->m_refresh = 1;
 }

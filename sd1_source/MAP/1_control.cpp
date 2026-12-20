@@ -209,7 +209,7 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
             m_dragAccum = -300;
             m_dragging = 1;
             if (g_sound)
-                g_sound->v01(m_title, 0, 0);
+                g_sound->PlaySoundByName(m_title, 0, 0);
             ProcessMessage(point, 512, wParam, lParam);
             return 1;
 

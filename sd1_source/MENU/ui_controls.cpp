@@ -223,7 +223,7 @@ int MenuButton::Process(POINT *pt, int event, int wParam, int lParam)
             if (g_menu2dSound)
             {
                 SOUND_API *sound = (SOUND_API *)g_menu2dSound;
-                sound->v01(m_title, 0, 0);
+                sound->PlaySoundByName(m_title, 0, 0);
             }
             Process(pt, 512, wParam, lParam);
             return 1;
