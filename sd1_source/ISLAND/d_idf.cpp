@@ -83,14 +83,14 @@ BOOL ISLAND_IDF::LoadIndex()
         return 0;
 
     SetFilePointer(m_hFile, 12, NULL, FILE_BEGIN);
-    dword pos = 12;
+    dword fileOffset = 12;
     for (int i = 0; i < m_recordCount; ++i)
     {
-        m_offsets[i] = pos;
+        m_offsets[i] = fileOffset;
         LoadRecord(i);
         m_keys[i] = m_fields[0].unk_00;
-        pos += 132 * m_fieldCount + 4;
-        SetFilePointer(m_hFile, pos, NULL, FILE_BEGIN);
+        fileOffset += 132 * m_fieldCount + 4;
+        SetFilePointer(m_hFile, fileOffset, NULL, FILE_BEGIN);
     }
     return 1;
 }

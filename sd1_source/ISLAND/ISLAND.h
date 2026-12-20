@@ -18,7 +18,7 @@ class ISLAND_FORT_DATA;
 class ISLAND_PATH
 {
 public:
-    ISLAND_PATH(const char *a2, const char *a3, const char *a4);
+    ISLAND_PATH(const char *file, const char *dir, const char *lang);
     ~ISLAND_PATH();
 
     int ResolveIni(char *source);
@@ -39,34 +39,34 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(float v0, float v1, float v2, float v3, float v4, float v5);
+    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
     dword m_id;              // +0x004
-    dword m_08;              // +0x008
+    dword unk_08;            // +0x008
     dword m_flags;           // +0x00C
     long m_handle;           // +0x010
-    dword m_14;              // +0x014
-    dword m_18;              // +0x018
-    char pad0[0x0C];         // +0x01C .. +0x027
-    dword m_28;              // +0x028
-    char pad1[0x08];         // +0x02C .. +0x033
-    dword m_34;              // +0x034
-    char pad2[0x08];         // +0x038 .. +0x03F
-    dword m_40;              // +0x040
-    char pad3[0x0C];         // +0x044 .. +0x04F
-    ISLAND_FORT_DATA *m_50;  // +0x050
-    char pad4[0x30];         // +0x054 .. +0x083
+    dword unk_14;            // +0x014
+    dword unk_18;            // +0x018
+    char pad_01C[0x0C];      // +0x01C .. +0x027
+    dword unk_28;            // +0x028
+    char pad_02C[0x08];      // +0x02C .. +0x033
+    dword unk_34;            // +0x034
+    char pad_038[0x08];      // +0x038 .. +0x03F
+    dword unk_40;            // +0x040
+    char pad_044[0x0C];      // +0x044 .. +0x04F
+    ISLAND_FORT_DATA *m_fort;  // +0x050
+    char pad_054[0x30];        // +0x054 .. +0x083
     float m_matrix[16];      // +0x084 .. +0x0C3
-    char pad5[0x40];         // +0x0C4 .. +0x103
-    dword m_104[3];          // +0x104 .. +0x10F
-    char pad6[0x0C];         // +0x110 .. +0x11B
-    dword m_11C;             // +0x11C
-    dword m_120;             // +0x120
-    dword m_124;             // +0x124
-    char pad7[0x18];         // +0x128 .. +0x13F
+    char pad_0C4[0x40];      // +0x0C4 .. +0x103
+    dword unk_104[3];        // +0x104 .. +0x10F
+    char pad_110[0x0C];      // +0x110 .. +0x11B
+    dword unk_11C;           // +0x11C
+    dword unk_120;           // +0x120
+    dword unk_124;           // +0x124
+    char pad_128[0x18];      // +0x128 .. +0x13F
     float m_value[6];        // +0x140 .. +0x157
 };
 
@@ -113,22 +113,22 @@ public:
     {
     }
 
-    dword m_04[6];  // +0x04 .. +0x1B
-    dword m_1C[6];  // +0x1C .. +0x33
-    dword m_34[6];  // +0x34 .. +0x4B (m_34[3..5] = +0x40..+0x48)
-    float m_4C;     // +0x4C
-    dword m_50;     // +0x50
-    dword m_54;     // +0x54
-    dword m_58;     // +0x58
+    dword unk_04[6];  // +0x04 .. +0x1B
+    dword unk_1C[6];  // +0x1C .. +0x33
+    dword unk_34[6];  // +0x34 .. +0x4B (elements 3..5 = +0x40..+0x48)
+    float unk_4C;     // +0x4C
+    dword unk_50;     // +0x50
+    dword unk_54;     // +0x54
+    dword unk_58;     // +0x58
 };
 
 struct ISLAND_FORT_PTRS
 {
     byte unk_00[0x04];  // +0x8C .. +0x8F
-    int *m_90;          // +0x90
-    dword m_94;         // +0x94
+    int *m_teamFlags;   // +0x90
+    dword m_statusFlags;  // +0x94
     byte unk_08[0x04];  // +0x98 .. +0x9B
-    void *m_9C;         // +0x9C
+    void *m_scriptList;  // +0x9C
     byte unk_14[0x0C];  // +0xA0 .. +0xAB
 };
 
@@ -136,45 +136,45 @@ struct ISLAND_FORT_STATE
 {
     byte unk_00[0x24];  // +0x4D4 .. +0x4F7
     char name[0x20];    // +0x4F8 .. +0x517
-    dword m_518;        // +0x518
-    dword m_51C;        // +0x51C
-    float m_520;        // +0x520
-    int m_524;          // +0x524
+    dword unk_518;      // +0x518
+    dword unk_51C;      // +0x51C
+    float unk_520;      // +0x520
+    int m_maxStrength;  // +0x524
     dword unk_528;      // +0x528
-    int m_52C;          // +0x52C
-    byte m_530[0x250];  // +0x530 .. +0x77F
-    byte m_780[0x40];   // +0x780 .. +0x7BF
-    dword m_7C0;        // +0x7C0
+    int m_strength;     // +0x52C
+    byte unk_530[0x250];  // +0x530 .. +0x77F
+    byte unk_780[0x40];   // +0x780 .. +0x7BF
+    dword unk_7C0;        // +0x7C0
 };
 
 struct ISLAND_FORT_STATE2
 {
-    dword m_7EC;         // +0x7EC
+    dword m_flags;       // +0x7EC
     byte unk_7F0[0x0C];  // +0x7F0 .. +0x7FB
-    byte m_7FC[0x40];    // +0x7FC .. +0x83B
+    byte unk_7FC[0x40];  // +0x7FC .. +0x83B
 };
 
 struct ISLAND_FORT_VALUES
 {
-    dword m_83C[9];       // +0x83C .. +0x85F
-    dword m_860;          // +0x860
+    dword m_skills[9];    // +0x83C .. +0x85F
+    dword m_penalty;      // +0x860
     byte unk_864[0x1D8];  // +0x864 .. +0xA3B
 };
 
 struct ISLAND_FORT_LINKS
 {
-    dword m_A3C;     // +0xA3C
-    void *m_A40[6];  // +0xA40 .. +0xA57
+    dword unk_A3C;           // +0xA3C
+    void *m_linkedForts[6];  // +0xA40 .. +0xA57
 };
 
 struct ISLAND_FORT_REGION1
 {
     byte unk_178[0x20];   // +0x178 .. +0x197
-    char m_198[0x30];     // +0x198 .. +0x1C7
-    int m_1C8;            // +0x1C8
-    int m_1CC;            // +0x1CC
+    char name[0x30];      // +0x198 .. +0x1C7
+    int m_fortIndex;      // +0x1C8
+    int unk_1CC;          // +0x1CC
     byte unk_1D0[0x298];  // +0x1D0 .. +0x467
-    dword m_468[18];      // +0x468 .. +0x4AF
+    dword m_params[18];   // +0x468 .. +0x4AF
 };
 
 // The 0xA60-byte fort object: base entity vptr followed by the time block,
@@ -186,54 +186,54 @@ public:
 
     dword GetValue(int index);
 
-    byte m_unk04[0x80];           // +0x004 .. +0x083
-    dword m_84;                   // +0x084
-    dword m_88;                   // +0x088
+    byte unk_04[0x80];            // +0x004 .. +0x083
+    dword unk_84;                 // +0x084
+    dword unk_88;                 // +0x088
     ISLAND_FORT_PTRS m_ptrs;      // +0x08C .. +0x0AB
-    dword m_AC;                   // +0x0AC
+    dword unk_AC;                 // +0x0AC
     ISLAND_FORT_TIME m_time;      // +0x0B0 .. +0x10B
-    dword m_10C;                  // +0x10C
-    dword m_110[6];               // +0x110 .. +0x127
-    dword m_128;                  // +0x128
-    byte m_12C[0x20];             // +0x12C .. +0x14B
-    byte m_14C[0x20];             // +0x14C .. +0x16B
-    byte m_unk16C[0x0C];          // +0x16C .. +0x177
-    ISLAND_FORT_REGION1 m_r1;     // +0x178 .. +0x4AF
-    byte m_unk4B0[0x24];          // +0x4B0 .. +0x4D3
+    dword unk_10C;                // +0x10C
+    dword unk_110[6];             // +0x110 .. +0x127
+    dword unk_128;                // +0x128
+    byte unk_12C[0x20];           // +0x12C .. +0x14B
+    byte unk_14C[0x20];           // +0x14C .. +0x16B
+    byte unk_16C[0x0C];           // +0x16C .. +0x177
+    ISLAND_FORT_REGION1 m_region;  // +0x178 .. +0x4AF
+    byte unk_4B0[0x24];            // +0x4B0 .. +0x4D3
     ISLAND_FORT_STATE m_state;    // +0x4D4 .. +0x7C3
-    byte m_unk7C4[0x28];          // +0x7C4 .. +0x7EB
-    ISLAND_FORT_STATE2 m_state2;  // +0x7EC .. +0x83B
-    ISLAND_FORT_VALUES m_values;  // +0x83C .. +0xA3B
+    byte unk_7C4[0x28];           // +0x7C4 .. +0x7EB
+    ISLAND_FORT_STATE2 m_extraState;  // +0x7EC .. +0x83B
+    ISLAND_FORT_VALUES m_stats;       // +0x83C .. +0xA3B
     ISLAND_FORT_LINKS m_links;    // +0xA3C .. +0xA57
-    dword m_A58;                  // +0xA58
-    dword m_A5C;                  // +0xA5C
+    dword unk_A58;                // +0xA58
+    dword unk_A5C;                // +0xA5C
 };
 
 // Model/entity object returned by the engine API. Only the fields this module
 // touches are named.
 struct ISLAND_ENTITY
 {
-    dword m_00;              // +0x00
+    dword unk_00;            // +0x00
     dword m_id;              // +0x04
-    dword m_08;              // +0x08
+    dword unk_08;            // +0x08
     dword m_flags;           // +0x0C
-    dword m_10;              // +0x10
-    dword m_14;              // +0x14
-    dword m_18;              // +0x18
-    dword m_1C;              // +0x1C
-    byte m_20[0x14];         // +0x20 .. +0x33
-    dword m_34;              // +0x34
-    byte m_38[0x18];         // +0x38 .. +0x4F
-    ISLAND_FORT_DATA *m_50;  // +0x50
-    byte m_54[0xBC];         // +0x54 .. +0x10F
-    float m_110[3];          // +0x110 .. +0x11B
-    float m_11C[3];          // +0x11C .. +0x127
-    dword m_128;             // +0x128
-    dword m_12C;             // +0x12C
-    dword m_130;             // +0x130
-    float m_134;             // +0x134
-    byte m_138[0x08];        // +0x138 .. +0x13F
-    dword m_140[6];          // +0x140 .. +0x157
+    dword m_texHandle;       // +0x10
+    dword unk_14;            // +0x14
+    dword unk_18;            // +0x18
+    dword unk_1C;            // +0x1C
+    byte unk_20[0x14];       // +0x20 .. +0x33
+    dword m_ownerId;         // +0x34
+    byte unk_38[0x18];       // +0x38 .. +0x4F
+    ISLAND_FORT_DATA *m_fort;  // +0x50
+    byte unk_54[0xBC];         // +0x54 .. +0x10F
+    float m_boundsA[3];        // +0x110 .. +0x11B
+    float m_boundsB[3];        // +0x11C .. +0x127
+    dword unk_128;             // +0x128
+    dword unk_12C;             // +0x12C
+    dword unk_130;             // +0x130
+    float m_radius;            // +0x134
+    byte unk_138[0x08];        // +0x138 .. +0x13F
+    dword m_placement[6];      // +0x140 .. +0x157
 };
 
 // The engine information object returned by VAPI::v31; the language name
@@ -246,12 +246,12 @@ struct ISLAND_DEF_RECORD
     dword type;        // +0x004
     dword subtype;     // +0x008
     char name[0x100];  // +0x00C .. +0x10B
-    dword m_10C;       // +0x10C
-    dword m_110;       // +0x110
-    dword m_114;       // +0x114
-    dword m_118;       // +0x118
-    dword m_11C;       // +0x11C
-    dword m_120;       // +0x120
+    dword posAX;       // +0x10C
+    dword posAY;       // +0x110
+    dword posAZ;       // +0x114
+    dword posBX;       // +0x118
+    dword posBY;       // +0x11C
+    dword posBZ;       // +0x120
     dword parent;      // +0x124
 };
 
@@ -269,7 +269,7 @@ struct ISLAND_MODEL
 struct ISLAND_SCRIPT_RECORD
 {
     char name[0x40];    // +0x00 .. +0x3F
-    dword m_40;         // +0x40
+    dword m_fortIndex;  // +0x40
     byte pad44[0x2D0];  // +0x44 .. +0x313
 };
 
@@ -283,26 +283,26 @@ struct ISLAND_SCRIPT_LIST
 struct ISLAND_MESSAGE_200
 {
     MESSAGE_HEAD head;  // +0x00
-    float m_10;         // +0x10
-    dword m_14;         // +0x14
-    dword m_18[3];      // +0x18 .. +0x23
-    dword m_24;         // +0x24
-    dword m_28;         // +0x28
+    float m_floatValue;  // +0x10
+    dword m_intValue;    // +0x14
+    dword m_block[3];    // +0x18 .. +0x23
+    dword m_valueA;      // +0x24
+    dword m_valueB;      // +0x28
 };
 
 struct ISLAND_MESSAGE_19
 {
     MESSAGE_HEAD head;  // +0x00
-    dword m_10;         // +0x10
-    dword m_14;         // +0x14
-    dword m_18;         // +0x18
-    dword m_1C;         // +0x1C
-    dword m_20;         // +0x20
-    dword m_24;         // +0x24
-    dword m_28;         // +0x28
-    dword m_2C;         // +0x2C
-    dword m_30;         // +0x30
-    dword m_34;         // +0x34
+    dword unk_10;       // +0x10
+    dword m_blockA0;    // +0x14
+    dword m_blockA1;    // +0x18
+    dword m_blockA2;    // +0x1C
+    dword unk_20;       // +0x20
+    dword unk_24;       // +0x24
+    dword unk_28;       // +0x28
+    dword m_blockB0;    // +0x2C
+    dword m_blockB1;    // +0x30
+    dword m_blockB2;    // +0x34
 };
 
 // The island entity. 0x3A0 bytes.
@@ -312,7 +312,7 @@ public:
     ISLAND()
     {
         m_models = 0;
-        m_168 = -1;
+        m_islandId = -1;
         m_fortData = 0;
         m_path = 0;
     }
@@ -330,7 +330,7 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f5(dword a, dword b, dword c);
+    virtual dword f5(dword, dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
 
     int LoadModels();
@@ -341,20 +341,20 @@ public:
     VAPI *m_api;                   // +0x158
     SERVICE *m_service2;           // +0x15C
     SERVICE *m_service3;           // +0x160
-    dword m_164;                   // +0x164
-    long m_168;                    // +0x168
+    dword unk_164;                 // +0x164
+    long m_islandId;               // +0x168
     ISLAND_PATH *m_path;           // +0x16C
     char m_modelsDir[0x100];       // +0x170 .. +0x26F
     char m_modelsID[0x104];        // +0x270 .. +0x373
     ISLAND_MODEL *m_models;        // +0x374
     int m_modelCount;              // +0x378
     int m_mainModelId;             // +0x37C
-    dword m_380;                   // +0x380
-    dword m_384;                   // +0x384
-    dword m_388;                   // +0x388
-    dword m_38C;                   // +0x38C
-    int m_390;                     // +0x390
-    ISLAND_FORT_DATA *m_394;       // +0x394
+    dword unk_380;                 // +0x380
+    dword m_notifyDataA;           // +0x384
+    dword m_notifyDataB;           // +0x388
+    dword m_notifyDataC;           // +0x38C
+    int m_notifyOnLoad;            // +0x390
+    ISLAND_FORT_DATA *m_worldFort;  // +0x394
     ISLAND_FORT_DATA *m_fortData;  // +0x398
     int m_fortIndex;               // +0x39C
 };

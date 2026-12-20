@@ -21,7 +21,7 @@
 // FUNCTION: ISLAND 0x100010c0 SYMBOL
 // ?ProcessMessage@ISLAND_BASE@@UAEKPAUMESSAGE@@@Z
 // FUNCTION: ISLAND 0x100010d0 SYMBOL
-// ?Set6@ISLAND_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@ISLAND_BASE@@UAEKMMMMMM@Z
 // FUNCTION: ISLAND 0x10001120 SYMBOL
 // ?SetValue@ISLAND_BASE@@UAEKKM@Z
 // FUNCTION: ISLAND 0x10001140 SYMBOL
@@ -113,107 +113,107 @@
 // __strcmpi
 
 // GLOBAL: ISLAND 0x1000a030
-char g_slash[2];
+char g_strPathBackslash[2];
 // GLOBAL: ISLAND 0x1000a034
-char g_interfaceFormat[36];
+char g_strResourceTextsIniInterfaceIni[36];
 // GLOBAL: ISLAND 0x1000a058
-char g_hashA[4];
+char g_iniHashMarker[4];
 // GLOBAL: ISLAND 0x1000a05c
-char g_hashB[4];
+char g_iniKeyDelim[4];
 // GLOBAL: ISLAND 0x1000a060
-char g_appName[8];
+char g_strIniAppName[8];
 // GLOBAL: ISLAND 0x1000a068
-char g_hashC[4];
+char g_iniNextMarker[4];
 // GLOBAL: ISLAND 0x1000a06c
-char g_keyFormat[5];
+char g_strFormatHashStrHash[5];
 // GLOBAL: ISLAND 0x1000a074
-char g_keyFormatDead[5];
+char g_strFormatHashStrHash_2[5];
 // GLOBAL: ISLAND 0x1000a07c
-int g_dead40a;
+int g_unusedConst64A;
 // GLOBAL: ISLAND 0x1000a080
-int g_dead40b;
+int g_unusedConst64B;
 // GLOBAL: ISLAND 0x1000a084
-int g_dead40c;
+int g_unusedConst64C;
 // GLOBAL: ISLAND 0x1000a088
-char g_deadFormat1[12];
+char g_strFormatInt4[12];
 // GLOBAL: ISLAND 0x1000a094
-char g_deadFormat2[15];
+char g_strFormatInt4Str[15];
 // GLOBAL: ISLAND 0x1000a0a4
-char g_deadFormat3[12];
+char g_strFormatInt4_2[12];
 // GLOBAL: ISLAND 0x1000a0b0
-char g_deadFormat4[15];
+char g_strFormatInt4Str_2[15];
 // GLOBAL: ISLAND 0x1000a0c0
-char g_deadFormat5[6];
+char g_strFormatInt2[6];
 // GLOBAL: ISLAND 0x1000a0c8
-char g_s1[2];
+char g_strFormatS[2];
 // GLOBAL: ISLAND 0x1000a0cc
-char g_s2[2];
+char g_strFormatS_2[2];
 // GLOBAL: ISLAND 0x1000a0d0
-char g_fsll[5];
+char g_strFormatFsll[5];
 // GLOBAL: ISLAND 0x1000a0d8
-char g_ss[3];
+char g_strFormatSs[3];
 // GLOBAL: ISLAND 0x1000a0dc
-char g_explosion[10];
+char g_strExplosion[10];
 // GLOBAL: ISLAND 0x1000a0e8
-char g_islandhit[10];
+char g_strIslandHit[10];
 // GLOBAL: ISLAND 0x1000a0f4
-char g_model[6];
+char g_strModel[6];
 // GLOBAL: ISLAND 0x1000a0fc
-char g_model2[6];
+char g_strModel_2[6];
 // GLOBAL: ISLAND 0x1000a104
-char g_sail[5];
+char g_strSail[5];
 // GLOBAL: ISLAND 0x1000a10c
-char g_fortCannon[12];
+char g_strFortCannon[12];
 // GLOBAL: ISLAND 0x1000a118
-char g_flag[5];
+char g_strFlag[5];
 // GLOBAL: ISLAND 0x1000a120
-char g_model3[6];
+char g_strModel_3[6];
 // GLOBAL: ISLAND 0x1000a128
-char g_model4[6];
+char g_strModel_4[6];
 // GLOBAL: ISLAND 0x1000a130
-char g_resourceDesc[15];
+char g_strResourceDesc[15];
 // GLOBAL: ISLAND 0x1000a140
-char g_defExt[5];
+char g_strDefExt[5];
 // GLOBAL: ISLAND 0x1000a148
-char g_lss[4];
+char g_strFormatLss[4];
 // GLOBAL: ISLAND 0x1000a14c
-char g_fort[5];
+char g_strFort[5];
 // GLOBAL: ISLAND 0x1000a154
-char g_fort2[5];
+char g_strFort_2[5];
 // GLOBAL: ISLAND 0x1000a15c
-char g_bw[3];
+char g_strFormatBw[3];
 // GLOBAL: ISLAND 0x1000a160
-char g_b[2];
+char g_strFormatB[2];
 // GLOBAL: ISLAND 0x1000a164
-char g_bf[3];
+char g_strFormatBf[3];
 // GLOBAL: ISLAND 0x1000a168
-char g_nationsIdf[28];
+char g_strNationsIdf[28];
 // GLOBAL: ISLAND 0x1000a184
-char g_flagField[5];
+char g_strFlagField[5];
 // GLOBAL: ISLAND 0x1000a18c
-char g_whiteflag[13];
+char g_strWhiteflag[13];
 // GLOBAL: ISLAND 0x1000a19c
-char g_s3[2];
+char g_strFormatS_3[2];
 // GLOBAL: ISLAND 0x1000a1a0
-char g_s4[2];
+char g_strFormatS_4[2];
 // GLOBAL: ISLAND 0x1000a1a4
-char g_messageTerminal[17];
+char g_strMessageTerminal[17];
 // GLOBAL: ISLAND 0x1000a1b8
-char g_fortYouCanEnter[17];
+char g_strFortYouCanEnter[17];
 // GLOBAL: ISLAND 0x1000a1cc
-char g_s5[2];
+char g_strFormatS_5[2];
 // GLOBAL: ISLAND 0x1000a1d0
-char g_whiteflag2[13];
+char g_strWhiteflag_2[13];
 // GLOBAL: ISLAND 0x1000a1e0
-char g_bw2[3];
+char g_strFormatBw_2[3];
 // GLOBAL: ISLAND 0x1000a1e4
-char g_messageTerminal2[17];
+char g_strMessageTerminal_2[17];
 // GLOBAL: ISLAND 0x1000a1f8
-char g_fortAssault[13];
+char g_strFortAssault[13];
 // GLOBAL: ISLAND 0x1000a208
-char g_s6[2];
+char g_strFormatS_6[2];
 // GLOBAL: ISLAND 0x1000ae40
-char g_default[28];
+char g_defaultStrings[28];
 
 // VTABLE: ISLAND 0x100090c0
 // class ISLAND_BASE {};
