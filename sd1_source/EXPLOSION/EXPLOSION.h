@@ -70,7 +70,7 @@ public:
     EXPLOSION_PARTICLE m_particle[20];  // +0x0A8 .. +0x377
     VAPI *m_api;                        // +0x378
     SERVICE *m_service;                 // +0x37C
-    SOUND_API *m_service2;              // +0x380
+    SOUND_API *m_soundService;          // +0x380
 };
 
 #endif
