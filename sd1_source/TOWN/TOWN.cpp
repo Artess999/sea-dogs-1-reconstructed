@@ -192,7 +192,7 @@ dword TOWN::Execute(dword delta)
         g_selectedShip = ship;
         g_unk_1F550 = 0;
 
-        int modifierValue = ship->unk_3D8;
+        int modifierValue = ship->m_reputationScore;
         int roundedValue = (modifierValue >= 0) ? modifierValue + 5 : modifierValue - 5;
         int roundedModifier = 10 * (roundedValue / 10);
         g_priceModifier = roundedModifier;
