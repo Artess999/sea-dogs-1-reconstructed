@@ -3,74 +3,74 @@
 #include <string.h>
 #include "FORT_CANNON.h"
 
-static char g_slash[2] = "\\";
-static char g_interfaceFormat[] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
-static char g_hashA[4] = "#";
-static char g_hashB[4] = "#";
-static char g_appName[8] = "main";
-static char g_hashC[4] = "#";
-static char g_keyFormat[5] = "#%s#";
-static char g_keyFormatDead[5] = "#%s#";
-static int g_dead40a = 0x40;
-static int g_dead40b = 0x40;
-static int g_dead40c = 0x40;
-static char g_deadFormat1[12] = "%d,%d,%d,%d";
-static char g_deadFormat2[15] = "%d,%d,%d,%d,%s";
-static char g_deadFormat3[12] = "%d,%d,%d,%d";
-static char g_deadFormat4[15] = "%d,%d,%d,%d,%s";
-static char g_deadFormat5[6] = "%d,%d";
-char g_default[28];
+static char g_strPathBackslash[2] = "\\";
+static char g_strResourceTextsIniInterfaceIni[] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
+static char g_iniHashMarker[4] = "#";
+static char g_iniKeyDelim[4] = "#";
+static char g_strIniAppName[8] = "main";
+static char g_iniNextMarker[4] = "#";
+static char g_strFormatHashStrHash[5] = "#%s#";
+static char g_strFormatHashStrHash_2[5] = "#%s#";
+static int g_unusedConst64A = 0x40;
+static int g_unusedConst64B = 0x40;
+static int g_unusedConst64C = 0x40;
+static char g_strFormatInt4[12] = "%d,%d,%d,%d";
+static char g_strFormatInt4Str[15] = "%d,%d,%d,%d,%s";
+static char g_strFormatInt4_2[12] = "%d,%d,%d,%d";
+static char g_strFormatInt4Str_2[15] = "%d,%d,%d,%d,%s";
+static char g_strFormatInt2[6] = "%d,%d";
+char g_defaultStrings[28];
 
-static const char *__fastcall FindMarker(const char *a1, const char *a2)
+static const char *__fastcall FindMarker(const char *text, const char *marker)
 {
     const char *result;
-    const char *p;
-    const char *start;
-    const char *saved;
+    const char *cursor;
+    const char *candidateStart;
+    const char *markerSaved;
 
     result = 0;
-    p = a1;
-    if (a1 && a2 && strlen(a1))
+    cursor = text;
+    if (text && marker && strlen(text))
     {
-        int len = (int)strlen(a1);
-        int mlen = (int)strlen(a2);
-        saved = a2;
-        if (len > 0)
+        int textLen = (int)strlen(text);
+        int markerLen = (int)strlen(marker);
+        markerSaved = marker;
+        if (textLen > 0)
         {
-            int pos = 0;
+            int offset = 0;
             do
             {
-                start = p;
-                if (*p == *a2)
+                candidateStart = cursor;
+                if (*cursor == *marker)
                 {
-                    int j = 0;
-                    if (mlen <= 0)
+                    int matchIndex = 0;
+                    if (markerLen <= 0)
                     {
-                        result = p;
+                        result = cursor;
                         break;
                     }
                     while (1)
                     {
-                        char mc = *a2;
-                        char pc = *p;
-                        ++a2;
-                        ++p;
-                        if (pc != mc)
+                        char markerChar = *marker;
+                        char textChar = *cursor;
+                        ++marker;
+                        ++cursor;
+                        if (textChar != markerChar)
                             break;
-                        if (++j >= mlen)
+                        if (++matchIndex >= markerLen)
                         {
-                            result = p;
+                            result = cursor;
                             break;
                         }
                     }
                     if (result)
                         break;
-                    a2 = saved;
-                    p = start;
+                    marker = markerSaved;
+                    cursor = candidateStart;
                 }
-                ++p;
-                ++pos;
-            } while (pos < len);
+                ++cursor;
+                ++offset;
+            } while (offset < textLen);
         }
     }
     if (result)
@@ -85,23 +85,23 @@ FORT_CANNON_PATH::~FORT_CANNON_PATH()
 {
 }
 
-FORT_CANNON_PATH::FORT_CANNON_PATH(const char *a2, const char *a3, const char *a4)
+FORT_CANNON_PATH::FORT_CANNON_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
-    memcpy(&m_dir[strlen(m_dir)], g_slash, 2);
+    memcpy(&m_dir[strlen(m_dir)], g_strPathBackslash, 2);
 
-    if (a3)
-        strcat(m_dir, a3);
-    if (a2)
-        strcat(m_dir, a2);
+    if (dir)
+        strcat(m_dir, dir);
+    if (file)
+        strcat(m_dir, file);
 
     m_language[0] = 0;
-    if (a4)
-        strcpy(m_language, a4);
+    if (lang)
+        strcpy(m_language, lang);
 
     m_ini[0] = 0;
-    if (a4)
-        sprintf(m_ini, g_interfaceFormat, a4);
+    if (lang)
+        sprintf(m_ini, g_strResourceTextsIniInterfaceIni, lang);
 }
 
 int FORT_CANNON_PATH::ResolveIni(char *source)
@@ -109,51 +109,51 @@ int FORT_CANNON_PATH::ResolveIni(char *source)
     char destination[1024];
     char keyName[1024];
     char returned[1024];
-    const char *p;
+    const char *scan;
     const char *marker;
 
     memset(destination, 0, sizeof(destination));
-    p = source;
-    marker = FindMarker(source, g_hashA);
+    scan = source;
+    marker = FindMarker(source, g_iniHashMarker);
     if (!marker)
         return 0;
 
     do
     {
-        strncat(destination, p, marker - p - 1);
-        p = marker;
-        if (p && g_hashB && g_hashB[0])
+        strncat(destination, scan, marker - scan - 1);
+        scan = marker;
+        if (scan && g_iniKeyDelim && g_iniKeyDelim[0])
         {
-            int len = (int)strlen(p);
+            int len = (int)strlen(scan);
             char *dst = keyName;
             int remaining = len - 1;
             if (len != 0)
             {
-                char delim = g_hashB[0];
+                char delim = g_iniKeyDelim[0];
                 do
                 {
-                    if (*p == delim)
+                    if (*scan == delim)
                         break;
-                    *dst++ = *p++;
+                    *dst++ = *scan++;
                 } while (remaining--);
             }
             *dst = 0;
             if (remaining > 0)
-                ++p;
+                ++scan;
         }
         else
         {
-            p = 0;
+            scan = 0;
         }
 
         returned[0] = 0;
-        GetPrivateProfileStringA(g_appName, keyName, &g_default[12], returned, 0x400, m_ini);
+        GetPrivateProfileStringA(g_strIniAppName, keyName, &g_defaultStrings[12], returned, 0x400, m_ini);
         strcat(destination, returned);
-        marker = FindMarker(p, g_hashC);
+        marker = FindMarker(scan, g_iniNextMarker);
     } while (marker);
 
-    if (p)
-        strcat(destination, p);
+    if (scan)
+        strcat(destination, scan);
     int result = (int)strlen(destination) + 1;
     memcpy(source, destination, (size_t)result);
     return result;
@@ -165,7 +165,7 @@ char *FORT_CANNON_PATH::GetKey(const char *key)
     *buf = 0;
     if (key)
     {
-        sprintf(buf, g_keyFormat, key);
+        sprintf(buf, g_strFormatHashStrHash, key);
         ResolveIni(buf);
     }
     return buf;
