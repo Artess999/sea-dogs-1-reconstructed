@@ -11,16 +11,16 @@ dword MAKE_LIGHT::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SERVICE *)m_api->v59(m_api->v50(), 2);
-    if (!m_service)
+    m_renderService = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    if (!m_renderService)
         return 0;
 
-    m_service2 = (SERVICE *)m_api->v59(m_api->v50(), 3);
-    if (!m_service2)
+    m_secondaryService = (SERVICE *)m_api->v59(m_api->v50(), 3);
+    if (!m_secondaryService)
         return 0;
 
-    m_160 = 0;
-    m_164 = 0;
+    m_active = 0;
+    m_entryIndex = 0;
     for (int i = 0; i < 64; ++i)
     {
         m_entries[i].light = -1;
@@ -35,10 +35,10 @@ dword MAKE_LIGHT::ProcessMessage(MESSAGE *message)
     long count;
     long i;
     long target;
-    float a;
-    float b;
+    float frameScale;
+    float frameParam;
     MAKE_LIGHT_FRAME *frame;
-    char name[MAX_PATH];
+    char frameName[MAX_PATH];
 
     if (!message)
         return -1;
@@ -49,34 +49,34 @@ dword MAKE_LIGHT::ProcessMessage(MESSAGE *message)
     {
         target = message->reserved;
 
-        m_160 = 1;
-        count = m_service->v20(target);
+        m_active = 1;
+        count = m_renderService->v20(target);
 
         for (i = 0; i < count; ++i)
         {
-            frame = (MAKE_LIGHT_FRAME *)m_service->v21(&a, &b, target, i);
+            frame = (MAKE_LIGHT_FRAME *)m_renderService->v21(&frameScale, &frameParam, target, i);
 
             if (frame->flags & 0x40)
                 continue;
 
-            memcpy(name, frame->name, 3);
-            name[2] = 0;
+            memcpy(frameName, frame->name, 3);
+            frameName[2] = 0;
 
-            if (strcmp(name, "lm") == 0)
+            if (strcmp(frameName, "lm") == 0)
             {
-                m_entries[m_164].effect = m_api->v35("fakel", 0x27, 0);
-                VAPI_EVENT_OF(m_api)(m_api, 0x0E, m_entries[m_164].effect, 0, "fff", frame->pos.x, frame->pos.y,
+                m_entries[m_entryIndex].effect = m_api->v35("fakel", 0x27, 0);
+                VAPI_EVENT_OF(m_api)(m_api, 0x0E, m_entries[m_entryIndex].effect, 0, "fff", frame->pos.x, frame->pos.y,
                                      frame->pos.z);
 
                 if (frame->name[2] == 'l')
                 {
-                    m_entries[m_164].light = m_service->v38();
-                    if (m_entries[m_164].light >= 0)
+                    m_entries[m_entryIndex].light = m_renderService->v38();
+                    if (m_entries[m_entryIndex].light >= 0)
                     {
-                        MAKE_LIGHT_NODE *node = (MAKE_LIGHT_NODE *)m_service->v40(m_entries[m_164].light);
+                        MAKE_LIGHT_NODE *node = (MAKE_LIGHT_NODE *)m_renderService->v40(m_entries[m_entryIndex].light);
 
-                        node->m_34 = 1.8f;
-                        node->m_30 = 0.3f;
+                        node->unk_34 = 1.8f;
+                        node->unk_30 = 0.3f;
                         node->pos = frame->pos;
 
                         VEC3_UNION colour;
@@ -89,17 +89,17 @@ dword MAKE_LIGHT::ProcessMessage(MESSAGE *message)
 
                 if (frame->name[3] == 'x')
                 {
-                    m_164++;
-                    if (m_164 >= 64)
+                    m_entryIndex++;
+                    if (m_entryIndex >= 64)
                         return 0;
 
-                    m_entries[m_164].effect = m_api->v35("fly", 0x27, 0);
-                    VAPI_EVENT_OF(m_api)(m_api, 0x0E, m_entries[m_164].effect, 0, "fff", frame->pos.x, frame->pos.y,
-                                         frame->pos.z);
+                    m_entries[m_entryIndex].effect = m_api->v35("fly", 0x27, 0);
+                    VAPI_EVENT_OF(m_api)(m_api, 0x0E, m_entries[m_entryIndex].effect, 0, "fff", frame->pos.x,
+                                         frame->pos.y, frame->pos.z);
                 }
 
-                m_164++;
-                if (m_164 >= 64)
+                m_entryIndex++;
+                if (m_entryIndex >= 64)
                     return 0;
             }
         }

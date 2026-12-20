@@ -15,22 +15,22 @@
 // the frame name/type bytes at +0x24.
 struct MAKE_LIGHT_FRAME
 {
-    char pad0[0x14];  // +0x00 .. +0x13
-    VEC3_UNION pos;   // +0x14 .. +0x1F
-    byte flags;       // +0x20
-    char pad1[3];     // +0x21 .. +0x23
+    char pad_000[0x14];  // +0x00 .. +0x13
+    VEC3_UNION pos;      // +0x14 .. +0x1F
+    byte flags;          // +0x20
+    char pad_021[3];     // +0x21 .. +0x23
     char name[0x30];  // +0x24 .. +0x53
 };
 
 // The light node SERVICE::v40 resolves a v38 handle to.
 struct MAKE_LIGHT_NODE
 {
-    char pad0[0x0C];    // +0x00 .. +0x0B
-    VEC3_UNION pos;     // +0x0C .. +0x17
-    char pad1[0x0C];    // +0x18 .. +0x23
-    VEC3_UNION colour;  // +0x24 .. +0x2F
-    float m_30;         // +0x30
-    float m_34;         // +0x34
+    char pad_000[0x0C];  // +0x00 .. +0x0B
+    VEC3_UNION pos;      // +0x0C .. +0x17
+    char pad_018[0x0C];  // +0x18 .. +0x23
+    VEC3_UNION colour;   // +0x24 .. +0x2F
+    float unk_30;        // +0x30
+    float unk_34;        // +0x34
 };
 
 // One of the 64 slots: the spawned effect handle at +0 and, when the frame
@@ -50,31 +50,31 @@ public:
     MAKE_LIGHT_BASE();
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(dword a, dword b, dword c, dword d, dword e, dword f);
+    virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
 
-    dword m_id;        // +0x004
-    dword m_8;         // +0x008
-    dword m_flags;     // +0x00C
-    long m_handle;     // +0x010
-    dword m_14;        // +0x014
-    dword m_18;        // +0x018
-    char pad0[0x18];   // +0x01C .. +0x033
-    long m_34;         // +0x034
-    char pad1[0x4C];   // +0x038 .. +0x083
-    char m_84[0x40];   // +0x084 .. +0x0C3
-    char pad2[0x40];   // +0x0C4 .. +0x103
-    dword m_104[3];    // +0x104 .. +0x10F
-    float m_110[3];    // +0x110 .. +0x11B
-    float m_11C[3];    // +0x11C .. +0x127
-    float m_128[3];    // +0x128 .. +0x133
-    float m_134;       // +0x134
-    dword m_138;       // +0x138
-    dword m_13C;       // +0x13C
-    VEC3_UNION m_pos;  // +0x140 .. +0x14B
-    VEC3_UNION m_dir;  // +0x14C .. +0x157
+    dword m_id;           // +0x004
+    dword unk_08;         // +0x008
+    dword m_flags;        // +0x00C
+    long m_handle;        // +0x010
+    dword unk_14;         // +0x014
+    dword unk_18;         // +0x018
+    char pad_01C[0x18];   // +0x01C .. +0x033
+    long unk_34;          // +0x034
+    char pad_038[0x4C];   // +0x038 .. +0x083
+    char m_matrix[0x40];  // +0x084 .. +0x0C3 matrix storage (as in MODEL)
+    char pad_0C4[0x40];   // +0x0C4 .. +0x103
+    dword unk_104[3];     // +0x104 .. +0x10F
+    float unk_110[3];     // +0x110 .. +0x11B
+    float unk_11C[3];     // +0x11C .. +0x127
+    float unk_128[3];     // +0x128 .. +0x133
+    float unk_134;        // +0x134
+    dword unk_138;        // +0x138
+    dword unk_13C;        // +0x13C
+    VEC3_UNION m_pos;     // +0x140 .. +0x14B
+    VEC3_UNION m_dir;     // +0x14C .. +0x157
 };
 
 class MAKE_LIGHT : public MAKE_LIGHT_BASE
@@ -85,7 +85,7 @@ public:
         for (int i = 0; i < 64; ++i)
         {
             if (m_entries[i].light >= 0)
-                m_service->v39(m_entries[i].light);
+                m_renderService->v39(m_entries[i].light);
             if (m_entries[i].effect >= 0)
                 VAPI_EVENT_OF(m_api)(m_api, 0x0C, 0, m_entries[i].effect, (char *)&g_eventData);
         }
@@ -94,14 +94,14 @@ public:
     virtual dword Init(void *api);
     virtual dword ProcessMessage(MESSAGE *message);
 
-    char pad3[0x08];                 // +0x158 .. +0x15F
-    long m_160;                      // +0x160 active flag (set by the 0x0E message)
-    long m_164;                      // +0x164 next free slot / spawned count
-    char pad4[0x0C];                 // +0x168 .. +0x173
+    char pad_158[0x08];              // +0x158 .. +0x15F
+    long m_active;                   // +0x160 active flag (set by the 0x0E message)
+    long m_entryIndex;               // +0x164 next free slot / spawned count
+    char pad_168[0x0C];              // +0x168 .. +0x173
     MAKE_LIGHT_ENTRY m_entries[64];  // +0x174 .. +0x373
     VAPI *m_api;                     // +0x374
-    SERVICE *m_service;              // +0x378 context 2
-    SERVICE *m_service2;             // +0x37C context 3
+    SERVICE *m_renderService;        // +0x378 context 2
+    SERVICE *m_secondaryService;     // +0x37C context 3
 };
 
 #endif
