@@ -24,13 +24,13 @@ LAND_SECTOR::~LAND_SECTOR()
         m_renderService->RemoveLight(m_effectIdB);
 }
 
-dword LAND_SECTOR::Init(void *api)
+dword LAND_SECTOR::Init(void *_API)
 {
-    g_logger = (void *)((VAPI *)api)->GetLog();
+    g_logger = (void *)((VAPI *)_API)->GetLog();
     try
     {
-        m_api = (VAPI *)api;
-        if (!api)
+        m_api = (VAPI *)_API;
+        if (!_API)
             return 0;
 
         m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);

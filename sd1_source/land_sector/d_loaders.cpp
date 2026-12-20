@@ -6,7 +6,7 @@
 #include <math.h>
 #include "LAND_SECTOR.h"
 
-int LAND_SECTOR::Check_dlg(float x, float z, float yaw)
+int LAND_SECTOR::Check_dlg(float x, float z, float ay)
 {
     try
     {
@@ -28,8 +28,8 @@ int LAND_SECTOR::Check_dlg(float x, float z, float yaw)
                 m_targetZ = m_locations[loopIndex].z;
                 xDelta = m_targetX - x;
                 zDelta = m_targetZ - z;
-                rotX = xDelta * cos(yaw) - zDelta * sin(yaw);
-                rotZ = xDelta * sin(yaw) + zDelta * cos(yaw);
+                rotX = xDelta * cos(ay) - zDelta * sin(ay);
+                rotZ = xDelta * sin(ay) + zDelta * cos(ay);
                 xDelta = rotX;
                 zDelta = rotZ;
                 if (rotZ > 0.0f && fabs(rotX) < 0.256f)
@@ -51,7 +51,7 @@ int LAND_SECTOR::Check_dlg(float x, float z, float yaw)
     }
 }
 
-int LAND_SECTOR::Check_exit(float x, float z, float yaw, int mode)
+int LAND_SECTOR::Check_exit(float x, float z, float ay, int mode)
 {
     try
     {
@@ -73,8 +73,8 @@ int LAND_SECTOR::Check_exit(float x, float z, float yaw, int mode)
                 m_exitAngle = m_locations[loopIndex].angle;
                 xDelta = m_targetX - x;
                 zDelta = m_targetZ - z;
-                rotX = xDelta * cos(yaw) - zDelta * sin(yaw);
-                rotZ = xDelta * sin(yaw) + zDelta * cos(yaw);
+                rotX = xDelta * cos(ay) - zDelta * sin(ay);
+                rotZ = xDelta * sin(ay) + zDelta * cos(ay);
                 xDelta = rotX;
                 zDelta = rotZ;
                 if (rotZ > 0.0f)
@@ -140,18 +140,18 @@ void LAND_SECTOR::setfantom()
     }
 }
 
-int LAND_SECTOR::setzombie(long entityIdArg, LAND_PLAYER *player)
+int LAND_SECTOR::setzombie(long entity_id1, LAND_PLAYER *pl_ptr)
 {
     try
     {
         char modelName[92];
         int locationIndex;
         int secondIndex;
-        int entityClass = CheckModelType(player->m_modelName);
+        int entityClass = CheckModelType(pl_ptr->m_modelName);
         int entityId = -1;
         int spawnFlag = 1;
 
-        if (player->m_isPlayer == 1)
+        if (pl_ptr->m_isPlayer == 1)
         {
             locationIndex = 0;
             for (; locationIndex < m_locationCount; ++locationIndex)
@@ -167,7 +167,7 @@ int LAND_SECTOR::setzombie(long entityIdArg, LAND_PLAYER *player)
             }
         }
 
-        if (player->m_isPlayer == 1)
+        if (pl_ptr->m_isPlayer == 1)
         {
             locationIndex = 0;
             for (; locationIndex < m_locationCount; ++locationIndex)
@@ -175,7 +175,7 @@ int LAND_SECTOR::setzombie(long entityIdArg, LAND_PLAYER *player)
                 if (m_locations[locationIndex].type == 4
                     && strcmp(m_locations[locationIndex].name, m_locationName) == 0)
                 {
-                    strcpy(modelName, player->m_modelName);
+                    strcpy(modelName, pl_ptr->m_modelName);
                     if (_strcmpi(m_locationTypeName, g_strCave) == 0)
                         strcpy(modelName, g_strCharactersHeroFkCff);
                     spawnFlag = 0;
@@ -203,22 +203,22 @@ int LAND_SECTOR::setzombie(long entityIdArg, LAND_PLAYER *player)
                     case 7:
                         entityId = (int)m_api->CreateEntityDefault(g_strDrunkard, 4, 0);
                         m_locations[locationIndex].entityId = entityId;
-                        m_api->Send_Message(2025, (dword)entityId, 0, g_strSlffff, strlen(player->m_modelName) + 1,
-                                            player->m_modelName, (dword)entityId, m_locations[locationIndex].x,
+                        m_api->Send_Message(2025, (dword)entityId, 0, g_strSlffff, strlen(pl_ptr->m_modelName) + 1,
+                                            pl_ptr->m_modelName, (dword)entityId, m_locations[locationIndex].x,
                                             m_locations[locationIndex].y, m_locations[locationIndex].z,
                                             m_locations[locationIndex].angle);
-                        m_locations[locationIndex].player = player;
+                        m_locations[locationIndex].player = pl_ptr;
                         return entityId;
                     case 11:
                     case 12:
                         spawnFlag = 0;
-                        strcpy(modelName, player->m_modelName);
+                        strcpy(modelName, pl_ptr->m_modelName);
                         entityId = (int)m_api->CreateEntityDefault(g_strZombi_3, 4, 0);
                         m_api->Send_Message(2025, (dword)entityId, 0, g_strSslffffll, strlen(modelName) + 1, modelName,
                                             strlen(m_locationTypeName) + 1, m_locationTypeName, m_activeModelId,
                                             m_locations[locationIndex].x, 0.0f, m_locations[locationIndex].z,
                                             m_locations[locationIndex].angle, 0, entityClass);
-                        m_locations[locationIndex].player = player;
+                        m_locations[locationIndex].player = pl_ptr;
                         m_locations[locationIndex].entityId = entityId;
                         return entityId;
                     case 2:
@@ -228,13 +228,13 @@ int LAND_SECTOR::setzombie(long entityIdArg, LAND_PLAYER *player)
                             spawnFlag = 0;
                         if (m_msgB.type == 3)
                             spawnFlag = 0;
-                        strcpy(modelName, player->m_modelName);
+                        strcpy(modelName, pl_ptr->m_modelName);
                         entityId = (int)m_api->CreateEntityDefault(g_strZombi_4, 4, 0);
                         m_api->Send_Message(2025, (dword)entityId, 0, g_strSslffffl_2, strlen(modelName) + 1, modelName,
                                             strlen(m_locationTypeName) + 1, m_locationTypeName, m_activeModelId,
                                             m_locations[locationIndex].x, 0.0f, m_locations[locationIndex].z,
                                             m_locations[locationIndex].angle, spawnFlag, entityClass);
-                        m_locations[locationIndex].player = player;
+                        m_locations[locationIndex].player = pl_ptr;
                         m_locations[locationIndex].entityId = entityId;
                         secondIndex = 0;
                         while (secondIndex < m_locationCount)
@@ -381,14 +381,14 @@ int LAND_SECTOR::LoadLocation()
     }
 }
 
-void LAND_SECTOR::loadpoint(FILE *file, int locationIndex)
+void LAND_SECTOR::loadpoint(FILE *f_id, int i)
 {
     try
     {
         char token[72];
-        fscanf(file, g_strFormatStr_3, token);
-        m_locations[locationIndex].type = atoi(token);
-        switch (m_locations[locationIndex].type)
+        fscanf(f_id, g_strFormatStr_3, token);
+        m_locations[i].type = atoi(token);
+        switch (m_locations[i].type)
         {
             case 2:
                 ++m_type2LocationCount;
@@ -401,35 +401,35 @@ void LAND_SECTOR::loadpoint(FILE *file, int locationIndex)
             case 3:
             case 9:
             case 10:
-                m_locations[locationIndex].type = 3;
+                m_locations[i].type = 3;
                 ++m_type3LocationCount;
                 break;
             default:
                 break;
         }
-        m_locations[locationIndex].entityId = 0;
-        m_locations[locationIndex].player = 0;
-        fscanf(file, g_strFormatStr_4, token);
-        m_locations[locationIndex].x = (float)atof(token);
-        fscanf(file, g_strFormatStr_5, token);
-        m_locations[locationIndex].y = (float)atof(token);
-        fscanf(file, g_strFormatStr_6, token);
-        m_locations[locationIndex].z = (float)atof(token);
-        fscanf(file, g_strFormatStr_7, token);
-        m_locations[locationIndex].angle = (float)atof(token);
-        fscanf(file, g_strFormatStr_8, token);
-        m_locations[locationIndex].minX = (float)atof(token);
-        fscanf(file, g_strFormatStr_9, token);
-        m_locations[locationIndex].minY = (float)atof(token);
-        fscanf(file, g_strFormatStr_10, token);
-        m_locations[locationIndex].minZ = (float)atof(token);
-        fscanf(file, g_strFormatStr_11, token);
-        m_locations[locationIndex].sizeX = (float)(atof(token) + 0.07f);
-        fscanf(file, g_strFormatStr_12, token);
-        m_locations[locationIndex].sizeY = (float)(atof(token) + 0.07f);
-        fscanf(file, g_strFormatStr_13, token);
-        m_locations[locationIndex].sizeZ = (float)(atof(token) + 0.07f);
-        fscanf(file, g_strFormatStr_14, m_locations[locationIndex].name);
+        m_locations[i].entityId = 0;
+        m_locations[i].player = 0;
+        fscanf(f_id, g_strFormatStr_4, token);
+        m_locations[i].x = (float)atof(token);
+        fscanf(f_id, g_strFormatStr_5, token);
+        m_locations[i].y = (float)atof(token);
+        fscanf(f_id, g_strFormatStr_6, token);
+        m_locations[i].z = (float)atof(token);
+        fscanf(f_id, g_strFormatStr_7, token);
+        m_locations[i].angle = (float)atof(token);
+        fscanf(f_id, g_strFormatStr_8, token);
+        m_locations[i].minX = (float)atof(token);
+        fscanf(f_id, g_strFormatStr_9, token);
+        m_locations[i].minY = (float)atof(token);
+        fscanf(f_id, g_strFormatStr_10, token);
+        m_locations[i].minZ = (float)atof(token);
+        fscanf(f_id, g_strFormatStr_11, token);
+        m_locations[i].sizeX = (float)(atof(token) + 0.07f);
+        fscanf(f_id, g_strFormatStr_12, token);
+        m_locations[i].sizeY = (float)(atof(token) + 0.07f);
+        fscanf(f_id, g_strFormatStr_13, token);
+        m_locations[i].sizeZ = (float)(atof(token) + 0.07f);
+        fscanf(f_id, g_strFormatStr_14, m_locations[i].name);
     }
     catch (int e)
     {
@@ -444,7 +444,7 @@ void LAND_SECTOR::loadpoint(FILE *file, int locationIndex)
     }
 }
 
-int LAND_SECTOR::LoadLocatinFile(char *)
+int LAND_SECTOR::LoadLocatinFile(char *name)
 {
     try
     {
@@ -711,23 +711,23 @@ void LAND_SECTOR::LoadGoodsWeight()
     }
 }
 
-long LAND_SECTOR::CalculateVirtualWeight(LAND_PLAYER *player)
+long LAND_SECTOR::CalculateVirtualWeight(LAND_PLAYER *p)
 {
     try
     {
         long totalWeight = 0;
-        if (!player)
+        if (!p)
             return 0;
         for (int itemIndex = 0; itemIndex < 128; ++itemIndex)
         {
             if (m_types[itemIndex] != 1)
             {
-                totalWeight += m_weights[itemIndex] * player->m_goods[itemIndex];
+                totalWeight += m_weights[itemIndex] * p->m_goods[itemIndex];
             }
             else
             {
-                totalWeight = (long)((float)m_weights[itemIndex] * (float)player->m_goods[itemIndex] * 0.05f
-                                     + (float)totalWeight);
+                totalWeight =
+                    (long)((float)m_weights[itemIndex] * (float)p->m_goods[itemIndex] * 0.05f + (float)totalWeight);
             }
         }
         return totalWeight;
