@@ -55,6 +55,12 @@ same trap `WS_VMENU` and `WS_BACKGROUND` document. `structure_only_strong` in
 the module range is empty and no span of class `code`/`unclassified` lies in
 `0x10001000..0x10001b60`.
 
+## Quad type
+
+The local `WS_QUAD` is a 0xC0-byte six-face box (`TEXTURED_FACE face[6]`)
+with `Setup(RECT_F)`; it is unrelated to the 0x20-byte `WS_QUAD`/
+`WS_BACKGROUND_QUAD` vertex used by WS_BACKGROUND/XWINDOWS, so it stays local.
+
 ## What WS_HMENU is
 
 A horizontal menu bar, unlike every vertical WS control so far. Object

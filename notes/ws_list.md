@@ -1,5 +1,7 @@
 # WS_LIST — first pass record
 
+Reference class size/fields are module-local: standalone `new` is 0x28434 (0x800 rows, `m_bg` +0x28250); XWINDOWS `WS_LIST` is 0x5430 (0x100 rows, `m_bgChild` +0x542C), so the class declaration is not shared.
+
 Status: **CLOSED** (2026-12-18). 18 module functions implemented and matched
 (`Implemented 18/18`), Accuracy **100.00%**, Progress **100.00%**.
 `datacmp --all` 0 issues, 15 variables (all MATCH); `verexp` empty; both vtables

@@ -74,11 +74,19 @@ destructor, `XWINDOWS::Init`, `Realize`, `f5`, `f4`, `RemoveItem`,
 
 ## Object / contract facts
 
+- `WS_BACKGROUND` declaration/layout/vtable are shared in
+  `COMMON_H/ws_background_types.h` with the standalone module; the reference
+  implementations differ: XWINDOWS handles only helpers 0x385..0x398 (8 cases)
+  and has no font v16 load/font strings, while standalone WS_BACKGROUND handles
+  11 cases through 0x39A and loads `fonts\_font12*`.
 - `WS_BACKGROUND` 0xA18 bytes (vtable 0x10009098): same field layout as the
   standalone WS_BACKGROUND widget (area +0xA0, three `XW_FACE[6]` boxes
   +0xB0/+0x170/+0x230, text +0x2F4, border +0x3F8, 48 `XW_QUAD` +0x3FC,
   m_k +0x9FC, m_textOn +0xA00, m_flags +0xA04, m_altTexture +0xA08,
   m_current +0xA0C, m_enabled +0xA10, widget +0xA14).
+- `WS_LIST` is module-local, not the standalone class: reference `new` sizes are
+  0x5430 here vs 0x28434 in WS_LIST.dll (0x100 vs 0x800 rows, `m_bgChild`
+  +0x542C vs `m_bg` +0x28250).
 - `WS_LIST` 0x5430 bytes (vtable 0x100090ec): 0x100 rows, `m_items[0x100][0x40]`
   +0x22C, `m_rowRects[0x100]` +0x422C, scroll state +0x5410.., owned
   `WS_BACKGROUND *m_bgChild` at +0x542C. Its destructor deletes the child.

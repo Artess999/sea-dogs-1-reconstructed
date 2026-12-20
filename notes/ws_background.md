@@ -44,6 +44,16 @@ of `ProcessMessage` (`0 1 2 3 4 5 11 6 11 …`), followed by the jump table at
 0x10001914. Same IDA trap as `WS_VMENU`'s slot 5, but here the inventory only
 reports it as one `unknown` body.
 
+## Shared declarations vs reference implementations
+
+`WS_BACKGROUND` class layout/vtable is shared with `XWINDOWS` via
+`COMMON_H/ws_background_types.h` (`WS_BACKGROUND_QUAD` is the 0x20-byte quad,
+typedefed as `WS_QUAD` here and `XW_QUAD` there). The bodies remain per-module
+because the reference binaries differ: this module handles 11 message cases
+(0x385..0x39A, including 0x389/0x399/0x39A) and loads `fonts\_font12h.tf` via
+v16; XWINDOWS handles only 0x385..0x398 (8 cases) and has no font load. The
+WS_HMENU `WS_QUAD` is a different 0xC0 six-face box with `Setup`.
+
 ## `__DllMainCRTStartup@12` and the `__pRawDllMain` marker
 
 The startup body was at 97.26% with the only difference being
