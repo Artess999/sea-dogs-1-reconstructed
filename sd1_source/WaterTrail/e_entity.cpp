@@ -29,19 +29,19 @@ dword WATER_TRAIL::Init(void *api)
     if (!m_api)
         return 0;
 
-    m_service2 = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
-    if (!m_service2)
+    m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    if (!m_renderService)
         return 0;
 
     dword coordId = m_api->FindEntityByName(g_coordinatorClass, g_coordinatorType);
     if ((int)coordId >= 0)
-        m_service3 = (COORDINATOR_API *)m_api->GetEntity(coordId);
+        m_coordinator = (COORDINATOR_API *)m_api->GetEntity(coordId);
 
     m_flags = 1;
     dword seaId = m_api->FindEntityByName(g_seaName, 0);
     void *seaObject = (void *)m_api->GetEntity(seaId);
-    g_seaObject = (TRAIL_SEA *)seaObject;
-    g_sea = (TRAIL_SEA *)seaObject;
+    g_seaObject = (SEA_API *)seaObject;
+    g_sea = (SEA_API *)seaObject;
     m_radius = 1.0f;
 
     float particleHeight = (float)rand() * 6.1037021e-8f + 0.001f;
@@ -117,12 +117,12 @@ dword WATER_TRAIL::Realize(dword delta, dword viewIndex)
     color[0] = 255.0f;
     color[1] = 255.0f;
     color[2] = 255.0f;
-    if (m_service3)
+    if (m_coordinator)
     {
-        (void)m_service3->GetFloat(3);
-        m_service3->GetInt(0);
-        m_service3->GetVec3(2, (VEC3 *)color);
-        float colorScale = m_service3->GetFloat(2) * 255.0f;
+        (void)m_coordinator->GetFloat(3);
+        m_coordinator->GetInt(0);
+        m_coordinator->GetVec3(2, (VEC3 *)color);
+        float colorScale = m_coordinator->GetFloat(2) * 255.0f;
         color[0] = colorScale * color[0];
         color[1] = colorScale * color[1];
         color[2] = colorScale * color[2];
@@ -138,20 +138,20 @@ dword WATER_TRAIL::Realize(dword delta, dword viewIndex)
     }
 
     float alpha = 1.0f - distanceFactor * 0.0000125f;
-    m_service2->SetRenderState(22, 1);
-    m_service2->SetRenderState(19, 2);
-    m_service2->SetRenderState(20, 2);
-    m_service2->SetRenderState(27, 1);
-    m_service2->SetRenderState(14, 0);
+    m_renderService->SetRenderState(22, 1);
+    m_renderService->SetRenderState(19, 2);
+    m_renderService->SetRenderState(20, 2);
+    m_renderService->SetRenderState(27, 1);
+    m_renderService->SetRenderState(14, 0);
     float scale = shipEntity->speed * 10.0f;
     if (scale > 1.0f)
         scale = 1.0f;
-    m_particles[0].Render(m_service2, alpha, color);
+    m_particles[0].Render(m_renderService, alpha, color);
     if (enabled)
-        m_core.Render(m_service2, scale * alpha, color);
-    m_service2->SetRenderState(14, 1);
-    m_service2->SetRenderState(27, 0);
-    m_service2->SetRenderState(22, 3);
+        m_core.Render(m_renderService, scale * alpha, color);
+    m_renderService->SetRenderState(14, 1);
+    m_renderService->SetRenderState(27, 0);
+    m_renderService->SetRenderState(22, 3);
     return 0;
 }
 

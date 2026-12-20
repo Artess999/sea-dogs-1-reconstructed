@@ -184,7 +184,7 @@ int LAND_SECTOR::setzombie(long entityIdArg, LAND_PLAYER *player)
                                         strlen(m_locationTypeName) + 1, m_locationTypeName, m_activeModelId,
                                         m_locations[locationIndex].x, 0.0f, m_locations[locationIndex].z,
                                         m_locations[locationIndex].angle, 0);
-                    m_playerModel = (LAND_MODEL *)m_api->GetEntity((dword)entityId);
+                    m_playerModel = (GAME_ENTITY_VIEW *)m_api->GetEntity((dword)entityId);
                     m_playerSpawned = 1;
                     return entityId;
                 }
@@ -287,30 +287,33 @@ int LAND_SECTOR::LoadLocation()
         m_view.flag = -1;
         m_api->AddCamera(&m_view);
 
-        LAND_SERVICE *service2 = (LAND_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+        SERVICE *renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
         m_primaryModelId = m_api->CreateEntityDefault(g_strModel, 2, 0);
-        LAND_MODEL *locationModel = (LAND_MODEL *)m_api->GetEntity(m_primaryModelId);
+        GAME_ENTITY_VIEW *locationModel = (GAME_ENTITY_VIEW *)m_api->GetEntity(m_primaryModelId);
         if (locationModel)
         {
-            locationModel->m_head.m_texHandle = m_api->LoadResourceByName(1, m_primaryModelName);
+            locationModel->m_handle = m_api->LoadResourceByName(1, m_primaryModelName);
             if (m_alphaBlenderId >= 0)
             {
-                LAND_ALPHA *alphaBlender = (LAND_ALPHA *)m_api->Send_Message(0x10001, m_alphaBlenderId, 0, g_strL_9, 0);
-                alphaBlender->v00(locationModel->m_head.m_texHandle);
-                if (alphaBlender->v05())
-                    alphaBlender->v07(&locationModel->m_matrix[0]);
+                ALPHABLENDER_ITEM_API *alphaBlender =
+                    (ALPHABLENDER_ITEM_API *)m_api->Send_Message(0x10001, m_alphaBlenderId, 0, g_strL_9, 0);
+                alphaBlender->Load((dword)locationModel->m_handle);
+                if (alphaBlender->GetCount())
+                    alphaBlender->SetMatrix((ALPHABLENDER_MATRIX *)&locationModel->m_matrix[0]);
             }
-            locationModel->m_head.m_flags |= 0x40A;
-            locationModel->unk_134 = (float)service2->v19(locationModel->m_head.m_texHandle, &locationModel->unk_11C[0],
-                                                          &locationModel->unk_110[0]);
+            locationModel->m_flags |= 0x40A;
+            locationModel->m_radius = renderService->GetBounds(DwordBitsToFloat((dword)locationModel->m_handle),
+                                                               PointerBitsToFloat(&locationModel->m_boundsB[0]),
+                                                               PointerBitsToFloat(&locationModel->m_boundsA[0]));
             memset(locationModel->unk_128, 0, sizeof(locationModel->unk_128));
-            locationModel->m_x = 0.0f;
-            locationModel->m_z = 0.0f;
-            locationModel->m_y = -0.03f;
-            locationModel->m_angle = 0.0f;
+            locationModel->m_position[0] = 0.0f;
+            locationModel->m_position[2] = 0.0f;
+            locationModel->m_position[1] = -0.03f;
+            locationModel->m_rotation[1] = 0.0f;
 
             m_makeLightActive = 0;
-            LAND_MODEL *coordinatorModel = (LAND_MODEL *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
+            GAME_ENTITY_VIEW *coordinatorModel =
+                (GAME_ENTITY_VIEW *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
             if (coordinatorModel)
             {
                 int playerHour = m_player->m_hour;
@@ -318,7 +321,7 @@ int LAND_SECTOR::LoadLocation()
                 {
                     m_makeLightActive = 1;
                     dword makeLightId = m_api->CreateEntityDefault(g_strMakeLight, 4, 0);
-                    m_api->Send_Command(14, makeLightId, 0, g_strL_10, locationModel->m_head.m_texHandle);
+                    m_api->Send_Command(14, makeLightId, 0, g_strL_10, locationModel->m_handle);
                 }
             }
         }
@@ -341,18 +344,20 @@ int LAND_SECTOR::LoadLocation()
         if (strcmp(m_secondaryModelName, "null") != 0)
         {
             m_activeModelId = m_api->CreateEntityDefault(g_strModel_2, 2, 0);
-            m_secondaryModel = (LAND_MODEL *)m_api->GetEntity(m_activeModelId);
+            m_secondaryModel = (GAME_ENTITY_VIEW *)m_api->GetEntity(m_activeModelId);
             if (m_secondaryModel)
             {
-                m_secondaryModel->m_head.m_texHandle = m_api->LoadResourceByName(1, m_secondaryModelName);
-                m_secondaryModel->m_head.m_flags |= 0x100A;
-                m_secondaryModel->unk_134 = (float)service2->v19(
-                    m_secondaryModel->m_head.m_texHandle, &m_secondaryModel->unk_11C[0], &m_secondaryModel->unk_110[0]);
+                m_secondaryModel->m_handle = m_api->LoadResourceByName(1, m_secondaryModelName);
+                m_secondaryModel->m_flags |= 0x100A;
+                m_secondaryModel->m_radius =
+                    renderService->GetBounds(DwordBitsToFloat((dword)m_secondaryModel->m_handle),
+                                             PointerBitsToFloat(&m_secondaryModel->m_boundsB[0]),
+                                             PointerBitsToFloat(&m_secondaryModel->m_boundsA[0]));
                 memset(m_secondaryModel->unk_128, 0, sizeof(m_secondaryModel->unk_128));
-                m_secondaryModel->m_x = 0.0f;
-                m_secondaryModel->m_z = 0.0f;
-                m_secondaryModel->m_y = -0.03f;
-                m_secondaryModel->m_angle = 0.0f;
+                m_secondaryModel->m_position[0] = 0.0f;
+                m_secondaryModel->m_position[2] = 0.0f;
+                m_secondaryModel->m_position[1] = -0.03f;
+                m_secondaryModel->m_rotation[1] = 0.0f;
             }
         }
         else
@@ -517,22 +522,22 @@ int LAND_SECTOR::LoadLocatinFile(char *)
         {
             if (_strcmpi(m_locationTypeName, g_strCave_2) == 0)
             {
-                LAND_EFFECT_STATE *effectState = (LAND_EFFECT_STATE *)m_service2->v29();
+                LAND_EFFECT_STATE *effectState = (LAND_EFFECT_STATE *)m_renderService->GetLayerData();
                 effectState->unk_0C = 0.0f;
-                m_service2->v30();
+                m_renderService->ResetLayerLights();
             }
             else
             {
-                LAND_MODEL *coordObject =
-                    (LAND_MODEL *)m_api->GetEntity(m_api->CreateEntityDefault(g_strCoordinator_2, 0, 0));
+                GAME_ENTITY_VIEW *coordObject =
+                    (GAME_ENTITY_VIEW *)m_api->GetEntity(m_api->CreateEntityDefault(g_strCoordinator_2, 0, 0));
                 m_api->CreateEntityDefault(g_strSky, 4, 0);
                 dword sunHandle = m_api->CreateEntityDefault(g_strSun, 5, 0);
-                LAND_MODEL *sunModel = (LAND_MODEL *)m_api->GetEntity(sunHandle);
+                GAME_ENTITY_VIEW *sunModel = (GAME_ENTITY_VIEW *)m_api->GetEntity(sunHandle);
                 LAND_PLAYER *myPlayer = m_player;
                 playerEra = (float)myPlayer->m_hour;
                 m_api->Send_Message(14, sunHandle, 0, g_strFfl, playerEra, 0.0f, -1);
                 if (sunModel)
-                    sunModel->v04(1, 0);
+                    sunModel->Realize(1, 0);
             }
         }
 

@@ -76,8 +76,6 @@ struct FORT_CANNON_GAMEINFO
     dword flags;        // +0xA8
 };
 
-// Coordinator entity vtable (only GetFloat at +0x2C is called).
-
 // The fort logic/state object at entity +0x50. Layout matches the shared
 // 0xA60-byte fort struct; only methods/fields touched here are named.
 class FORT_CANNON_DATA
@@ -249,8 +247,8 @@ public:
     float m_halfGravity;                    // +0x158 gravity / 2
     byte m_startEventSent;                  // +0x15C one-shot event flag
     VAPI *m_api;                            // +0x160
-    SERVICE *m_service2;                    // +0x164
-    SOUND_API *m_service3;                  // +0x168
+    SERVICE *m_renderService;               // +0x164
+    SOUND_API *m_soundService;              // +0x168
     long m_explosionId;                     // +0x16C explosion_x id
     FORT_CANNON_DATA *m_worldFort;          // +0x170
     FORT_CANNON_GUN m_guns[4];              // +0x174 .. +0x223

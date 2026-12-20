@@ -64,7 +64,7 @@ char g_coordinatorType[] = "coordinator";
 char g_coordinatorClass[] = "coordinator";
 char g_seaName[] = "sea";
 
-TRAIL_SEA *g_sea;
+SEA_API *g_sea;
 dword g_unk_bb24;
 TRAIL_LINE g_lineB;
 dword g_polyCount;
@@ -86,7 +86,7 @@ float g_centerZ;
 TRAIL_LINE g_lineA;
 dword g_unk_57C7C;
 TRAIL_RENDER_DESC g_renderDesc;
-TRAIL_SEA *g_seaObject;
+SEA_API *g_seaObject;
 float *g_colorPtr;
 byte g_unk_57CE8[0x204];
 byte g_dropCandidate;

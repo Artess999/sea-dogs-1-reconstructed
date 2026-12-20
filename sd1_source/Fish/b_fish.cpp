@@ -67,12 +67,12 @@ dword FISH::Execute(dword delta)
         m_spawnTimer--;
         if (m_spawnTimer == 0 && (rand() & 7) == 0 && (long)m_api->FindEntityByName("island", 0) < 0)
         {
-            COORDINATOR_VIEW *coord = (COORDINATOR_VIEW *)m_api->GetEntity(m_api->FindEntityByName("coordinator", 0));
+            COORDINATOR_API *coord = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName("coordinator", 0));
             if (coord)
             {
                 if (coord->GetFloat(7) <= 0.00006f && coord->GetFloat(8) <= 800.0f)
                 {
-                    m_sea = (SEA_HEIGHT_API *)m_api->GetEntity(m_api->FindEntityByName("sea", 0));
+                    m_sea = (SEA_API *)m_api->GetEntity(m_api->FindEntityByName("sea", 0));
                     if (m_sea)
                         m_schoolActive = Spawn();
                 }
@@ -117,7 +117,7 @@ dword FISH::Realize(dword, dword)
     for (int i = 0; i < (int)m_unitCount; ++i)
     {
         m_units[i].MakeMatrix(matrix);
-        matrix[13] += m_sea->GetHeight(matrix[12], matrix[14]);
+        matrix[13] += m_sea->WaveHeight(matrix[12], matrix[14]);
         m_renderer->ApplyTransform((dword)matrix);
         m_renderer->AnimateInstance(m_handle);
     }

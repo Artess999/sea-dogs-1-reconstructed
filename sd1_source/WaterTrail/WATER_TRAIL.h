@@ -14,26 +14,6 @@
 // The sea entity returned by v40("sea",0): WaveHeight is at slot 11
 // (vtable offset 0x2C). Its mesh description pointer is at +0x10.  The other
 // slots are unknown placeholders that keep the reference vtable offsets.
-class TRAIL_SEA
-{
-public:
-    virtual ~TRAIL_SEA();
-    virtual void unkSlot04();
-    virtual void unkSlot08();
-    virtual void unkSlot0C();
-    virtual void unkSlot10();
-    virtual void unkSlot14();
-    virtual void unkSlot18();
-    virtual void unkSlot1C();
-    virtual void unkSlot20();
-    virtual void unkSlot24();
-    virtual void unkSlot28();
-    virtual float WaveHeight(float x, float z);
-
-    byte pad_04[0x0C];  // +0x04 .. +0x0F
-    void *m_mesh;       // +0x10
-};
-
 struct TRAIL_MESH_VERTEX
 {
     float x;            // +0x00
@@ -61,12 +41,6 @@ struct TRAIL_SEA_MESH
     TRAIL_FACE *faces;            // +0x08
     byte pad_0C[4];               // +0x0C
     int faceCount;                // +0x10
-};
-
-struct TRAIL_PARTICLES_MESH
-{
-    byte pad_00[0x10];     // +0x00 .. +0x0F
-    TRAIL_SEA_MESH *mesh;  // +0x10
 };
 
 struct TRAIL_WORLD_SYSTEM
@@ -315,8 +289,8 @@ public:
     void ResetTrail();
 
     VAPI *m_api;                          // +0x158
-    SERVICE *m_service2;                  // +0x15C
-    COORDINATOR_API *m_service3;          // +0x160
+    SERVICE *m_renderService;             // +0x15C
+    COORDINATOR_API *m_coordinator;       // +0x160
     WATER_TRAIL_CORE m_core;              // +0x164 .. +0x427F
     TRAIL_PARTICLE m_particles[32];       // +0x4280 .. +0x4C7F
     TRAIL_WORLD_ENTITY *shipEntity;       // +0x4C80
@@ -367,7 +341,7 @@ extern char g_coordinatorType[];
 extern char g_coordinatorClass[];
 extern char g_seaName[];
 
-extern TRAIL_SEA *g_sea;
+extern SEA_API *g_sea;
 extern dword g_unk_bb24;
 extern TRAIL_LINE g_lineB;
 extern dword g_polyCount;
@@ -389,7 +363,7 @@ extern float g_centerZ;
 extern TRAIL_LINE g_lineA;
 extern dword g_unk_57C7C;
 extern TRAIL_RENDER_DESC g_renderDesc;
-extern TRAIL_SEA *g_seaObject;
+extern SEA_API *g_seaObject;
 extern float *g_colorPtr;
 extern byte g_unk_57CE8[0x204];
 extern byte g_dropCandidate;

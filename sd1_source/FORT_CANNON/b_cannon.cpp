@@ -62,16 +62,16 @@ dword FORT_CANNON::Init(void *api)
     if (!api)
         return 0;
 
-    m_service2 = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
-    if (!m_service2)
+    m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    if (!m_renderService)
         return 0;
 
-    m_service3 = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
-    if (!m_service3)
+    m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
+    if (!m_soundService)
         return 0;
 
     for (int gunIndex = 0; gunIndex < 4; ++gunIndex)
-        m_guns[gunIndex].m_service = m_service2;
+        m_guns[gunIndex].m_service = m_renderService;
 
     m_flags = 0x11;
 
@@ -80,7 +80,7 @@ dword FORT_CANNON::Init(void *api)
     if ((int)coordId >= 0)
         coord = (FORT_CANNON_ENTITY *)m_api->GetEntity(coordId);
     if (coord)
-        m_halfGravity = ((COORDINATOR_VIEW *)coord)->GetFloat(5) * 0.5f;
+        m_halfGravity = ((COORDINATOR_API *)coord)->GetFloat(5) * 0.5f;
     else
         m_halfGravity = 4.9f;
 
@@ -366,7 +366,7 @@ dword FORT_CANNON::SpawnShot(VEC3 pos, VEC3 angles, dword extra)
         return 0;
 
     m_shots[m_shotCount].m_timer = 0;
-    m_service2->UpdateEntityTransform(m_id);
+    m_renderService->UpdateEntityTransform(m_id);
 
     m_shots[m_shotCount].pos.x = m_matrix[0] * pos.x + m_matrix[4] * pos.y + m_matrix[8] * pos.z + m_matrix[12];
     m_shots[m_shotCount].pos.y = m_matrix[1] * pos.x + m_matrix[5] * pos.y + m_matrix[9] * pos.z + m_matrix[13];
@@ -404,8 +404,8 @@ dword FORT_CANNON::SpawnShot(VEC3 pos, VEC3 angles, dword extra)
         rayEnd.x = (float)sin(sampleAngle) * 15.0f + rayStart.x;
         rayEnd.z = (float)cos(sampleAngle) * 15.0f + rayStart.z;
         float hitFraction =
-            m_service2->TraceModel((dword)&rayStart.x, (dword)&rayEnd.x, (dword)&angles.x, (dword)&angles.x,
-                                   (dword)&angles.x, (dword)normal, 1, (dword)targetPair);
+            m_renderService->TraceModel((dword)&rayStart.x, (dword)&rayEnd.x, (dword)&angles.x, (dword)&angles.x,
+                                        (dword)&angles.x, (dword)normal, 1, (dword)targetPair);
         if (hitFraction > 1.0f || hitFraction < 0.01f)
             hitFraction = 1.0f;
         m_shots[m_shotCount].m_heights[heightIndex] = hitFraction * 15.0f;
@@ -504,7 +504,7 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
                 pos[0] = m_shots[shotIndex].pos.x;
                 pos[1] = m_shots[shotIndex].pos.y;
                 pos[2] = m_shots[shotIndex].pos.z;
-                m_service3->PlaySoundByName(g_strFgun, (dword)pos, 0);
+                m_soundService->PlaySoundByName(g_strFgun, (dword)pos, 0);
             }
         }
     }
@@ -722,7 +722,7 @@ void FORT_CANNON::ApplyDamage(float damage, VEC3 pos, dword sourceId, dword targ
                 float shotYawCos = (float)cos(m_shots[shotIndex].m_yaw);
                 m_api->Send_Message(61610, sourceId, m_id, g_strFormatFffff, m_shots[shotIndex].pos.x,
                                     m_shots[shotIndex].pos.y, m_shots[shotIndex].pos.z, shotYawSin, shotYawCos);
-                m_service3->PlaySoundByName(g_strFboom, (dword)&pos.x, 0);
+                m_soundService->PlaySoundByName(g_strFboom, (dword)&pos.x, 0);
 
                 float sinPitch = (float)sin(m_shots[shotIndex].m_pitch);
                 float sinYaw = (float)sin(m_shots[shotIndex].m_yaw);
@@ -790,7 +790,7 @@ void FORT_CANNON::ApplyDamage(float damage, VEC3 pos, dword sourceId, dword targ
                                         shotYawCos);
                 }
             }
-            m_service3->PlaySoundByName(g_strKillboom, (dword)&pos.x, 0);
+            m_soundService->PlaySoundByName(g_strKillboom, (dword)&pos.x, 0);
         }
         healthTotal = 0.0f;
         const char *destroyedKey = m_path->GetKey(g_fortDestroyed);

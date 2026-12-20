@@ -172,7 +172,7 @@ dword FALL::Execute(dword delta)
     if (!obj)
         return (dword)-1;
 
-    SEA_HEIGHT_API *sea = (SEA_HEIGHT_API *)m_api->GetEntity(m_api->FindEntityByName(g_sea, 0));
+    SEA_API *sea = (SEA_API *)m_api->GetEntity(m_api->FindEntityByName(g_sea, 0));
 
     if (!sea || (m_state & 4))
     {
@@ -207,7 +207,7 @@ dword FALL::Execute(dword delta)
                     other.z = pt.y * obj->matrix[6] + pt.z * obj->matrix[10] + pt.x * obj->matrix[2] + obj->matrix[14];
 
                     float nextAccelY;
-                    if (own.y - sea->GetHeight(own.x, own.z) >= 0.0f)
+                    if (own.y - sea->WaveHeight(own.x, own.z) >= 0.0f)
                     {
                         nextAccelY = accel.y;
                     }

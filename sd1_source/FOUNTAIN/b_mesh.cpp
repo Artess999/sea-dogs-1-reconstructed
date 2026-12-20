@@ -129,7 +129,7 @@ int FOUNTAIN_MESH::RandType()
     return rand() % 3;
 }
 
-void FOUNTAIN_MESH::Render(FOUNTAIN_PARTICLE *particle, FOUNTAIN_SEA *sea)
+void FOUNTAIN_MESH::Render(FOUNTAIN_PARTICLE *particle, SEA_API *sea)
 {
     float scaledAge = particle->AgeClamped() * g_tex1[particle->type].frames;
     int sheetIndex = (int)(scaledAge * 0.0625f);
@@ -138,7 +138,7 @@ void FOUNTAIN_MESH::Render(FOUNTAIN_PARTICLE *particle, FOUNTAIN_SEA *sea)
     float uOffset = (float)(frameIndex % 4) * 0.25f;
     float vOffset = (float)(frameIndex / 4) * 0.25f;
 
-    float waterHeight = sea->GetHeight(particle->x, particle->y);
+    float waterHeight = sea->WaveHeight(particle->x, particle->y);
 
     memcpy(m_work, m_template, sizeof(m_work));
 
@@ -155,7 +155,7 @@ void FOUNTAIN_MESH::Render(FOUNTAIN_PARTICLE *particle, FOUNTAIN_SEA *sea)
     for (int fanVertexIndex = 0; fanVertexIndex < 9; fanVertexIndex++)
     {
         m_work[16 + fanVertexIndex].x += particle->x;
-        m_work[16 + fanVertexIndex].y = sea->GetHeight(particle->x, particle->y) + 0.008f;
+        m_work[16 + fanVertexIndex].y = sea->WaveHeight(particle->x, particle->y) + 0.008f;
         m_work[16 + fanVertexIndex].z += particle->y;
         m_work[16 + fanVertexIndex].u += uOffset;
         m_work[16 + fanVertexIndex].v += vOffset;

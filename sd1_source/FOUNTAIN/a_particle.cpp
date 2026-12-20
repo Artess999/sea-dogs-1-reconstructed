@@ -4,13 +4,13 @@
 
 // FOUNTAIN.dll: particle record methods (one translation unit).
 
-void FOUNTAIN_PARTICLE::Setup(float positionX, float positionY, int particleType, FOUNTAIN_COORD *coordinator)
+void FOUNTAIN_PARTICLE::Setup(float positionX, float positionY, int particleType, COORDINATOR_API *coordinator)
 {
     if (coordinator)
     {
         speedScale = coordinator->GetFloat(3);
         fadeCap = (float)coordinator->GetInt(0) * 0.0039215689f;
-        coordinator->GetVec3(2, &colour);
+        coordinator->GetVec3(2, (VEC3 *)&colour);
 
         float scale = coordinator->GetFloat(2);
         VEC3_UNION *color = &colour;

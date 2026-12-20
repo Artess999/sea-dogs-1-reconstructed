@@ -332,12 +332,12 @@ void __stdcall BuildRotatedQuad(float originX, float width, float height, float 
 
 int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)
 {
-    NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)id);
+    SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)id);
     if (!e)
         return 0;
-    float offsetU = e->m_screenX / m_map.m_worldToMapScale * 0.00390625f;
-    float offsetV = e->m_screenZ / m_map.m_worldToMapScale * 0.00390625f;
-    double ang = (double)e->m_angle + 3.141592653589793;
+    float offsetU = e->m_matrix[12] / m_map.m_worldToMapScale * 0.00390625f;
+    float offsetV = e->m_matrix[14] / m_map.m_worldToMapScale * 0.00390625f;
+    double ang = (double)e->m_value[4] + 3.141592653589793;
     float cosScaled = (float)(cos(ang) * scale);
     float sinScaled = (float)(sin(ang) * scale);
     for (int i = 0; i < 84; ++i)
@@ -355,10 +355,10 @@ int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)
 
 int NAVIGATOR::RotateCompassUV(int id, void *)
 {
-    NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)id);
+    SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)id);
     if (!e)
         return 0;
-    double ang = (double)e->m_angle + 3.141592653589793;
+    double ang = (double)e->m_value[4] + 3.141592653589793;
     float cosAngle = (float)cos(ang);
     float sinAngle = (float)sin(ang);
     for (int i = 0; i < 84; ++i)
@@ -374,7 +374,7 @@ int NAVIGATOR::RotateCompassUV(int id, void *)
 
 int NAVIGATOR::UpdateModeText(int mode, int musicIndex)
 {
-    int result = m_service3->s10();
+    int result = m_soundService->IsMusicEnabled();
     if (result)
     {
         char pendingText[256];
@@ -393,7 +393,7 @@ int NAVIGATOR::UpdateModeText(int mode, int musicIndex)
             default:
                 break;
         }
-        m_service3->s07(currentText);
+        m_soundService->GetMusicProgress((dword)currentText);
         result = _strcmpi(currentText, pendingText);
         if (result)
         {

@@ -18,6 +18,8 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
+#include "engine_views.h"
 
 // ---------------------------------------------------------------------------
 // Small geometry helper shared by the module.
@@ -26,135 +28,15 @@
 CVECTOR *__fastcall VecDivide(CVECTOR *out, const CVECTOR *in, float scale);
 
 // ---------------------------------------------------------------------------
-// Engine interfaces used by SHIP.  VAPI/SERVICE carry the base layout; these
-// local interfaces name the slots the module actually calls.
+// Engine interfaces used by SHIP.  VAPI/SERVICE carry the base layout; the
+// shared SERVICE/SOUND_API/COORDINATOR_API/SEA_API views name the slots the
+// module actually calls.
 // ---------------------------------------------------------------------------
-
-class SHIP_GAME_INFO
-{
-public:
-    virtual void g00();
-};
-
-class SHIP_SEA
-{
-public:
-    virtual void s00();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05();
-    virtual void s06();
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual double WaveXZ(float x, float z);
-};
 
 struct SHIP_GAME_INFO_LAYOUT
 {
     byte unk_000[0x74];
     char language[0x34];
-};
-
-class SHIP_SERVICE2
-{
-public:
-    virtual void s00();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05();
-    virtual dword s06(const char *name);
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual void s11();
-    virtual void s12();
-    virtual void s13();
-    virtual void s14();
-    virtual void s15();
-    virtual void s16();
-    virtual void s17();
-    virtual void s18();
-    virtual double s19(dword handle, void *boundsA, void *boundsB);
-    virtual int s20(dword handle);
-    virtual void *s21(void *verts, void *tris, dword meshHandle, dword groupIndex);
-    virtual void s22();
-    virtual void s23();
-    virtual void s24();
-    virtual void s25(dword handle, dword flag);
-    virtual void s26(dword id);
-    virtual dword s27(dword stateId, dword value);
-    virtual dword s28(dword stateId, dword *outState);
-    virtual void *s29();
-    virtual void s30();
-    virtual void *s31(CVECTOR *pos, CVECTOR *ang, float *box, int *count, dword flags, dword *types);
-    virtual float s32(void *start, void *end, void *hitPoint, void *hitFlag, void *hitParam, void *hitNormal,
-                      dword flags, void *filterList);
-    virtual void s33();
-    virtual void s34();
-    virtual void s35(void *data);
-    virtual dword s36(void *vec, dword *out);
-    virtual dword s37(dword id);
-    virtual long s38();
-};
-
-class SHIP_REG_IFACE
-{
-public:
-    virtual void s00(dword value);
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual dword s05();
-    virtual void s06();
-    virtual void s07(void *matrix);
-    virtual void s08();
-};
-
-class SHIP_COORD
-{
-public:
-    virtual void s00();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05();
-    virtual void s06();
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual double s11(dword kind);
-    virtual void s12();
-    virtual dword s13(dword kind);
-    virtual void s14(dword kind, dword flags);
-};
-
-class SHIP_SERVICE3
-{
-public:
-    virtual void s00();
-    virtual dword s01(char *name, void *pos, dword flag);
-    virtual void s02();
-    virtual void s03(dword id, dword flag);
-    virtual void s04();
-    virtual void s05();
-    virtual void s06();
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual void s11();
-    virtual void s12();
-    virtual dword s13(char *name);
 };
 
 // ---------------------------------------------------------------------------
@@ -529,7 +411,7 @@ public:
     float m_baseTurnDrag;         // +0x48B8
     dword m_damageTimer;          // +0x48BC
     dword unk_48C0;               // +0x48C0
-    SHIP_COORD *m_coordinator;    // +0x48C4
+    COORDINATOR_API *m_coordinator;  // +0x48C4
     byte m_steerRight;            // +0x48C8 steer input +1 while held
     byte m_steerLeft;             // +0x48C9 steer input -1 while held
     byte unk_48CA[2];             // +0x48CA .. +0x48CB
@@ -545,8 +427,8 @@ public:
     float m_wakeRightScore;       // +0x26DF8
     float m_forwardRayScore;      // +0x26DFC
     VAPI *m_api;                  // +0x26E00
-    SHIP_SERVICE2 *m_service2;    // +0x26E04
-    SHIP_SERVICE3 *m_service3;    // +0x26E08
+    SERVICE *m_renderService;     // +0x26E04
+    SOUND_API *m_soundService;    // +0x26E08
     SHIP_CONTROLS *m_controls;    // +0x26E0C
     dword unk_26E10;              // +0x26E10
     dword unk_26E14;              // +0x26E14

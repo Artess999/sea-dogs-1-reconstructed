@@ -87,11 +87,6 @@ struct CINEMASUN_COMPACT_STATE
     char m_textures[4][0x30];   // +0x68 .. +0x127
 };
 
-// The coordinator entity interface reached through VAPI v42/v40.
-
-// The "sea" interface reached through VAPI v42/v40: slot +0x30 sets a
-// texture handle.
-
 // The sky entity reached through VAPI v42/v40: texture handle at +0x10.
 struct CINEMASUN_SKY
 {

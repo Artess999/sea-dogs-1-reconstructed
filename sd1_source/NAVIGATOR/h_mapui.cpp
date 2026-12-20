@@ -27,9 +27,9 @@ void NAVIGATOR::UpdateCompass()
     if (!m_ui.m_filterEnemies)
         return;
 
-    m_service2->s27(27, 1);
-    m_service2->s27(19, 2);
-    m_service2->s27(20, 2);
+    m_renderService->SetRenderState(27, 1);
+    m_renderService->SetRenderState(19, 2);
+    m_renderService->SetRenderState(20, 2);
 
     D3D_TLVERTEX tri[16];
     for (int i = 0; i < 3; ++i)
@@ -66,7 +66,7 @@ void NAVIGATOR::UpdateCompass()
         endY = (float)(sin(nextAngle) * 63.0 + centerY);
         tri[2].x = endX;
         tri[2].y = endY;
-        m_service2->s12(tri, m_map.m_whiteTexture);
+        m_renderService->DrawProjectedTriangles((dword)tri, (dword)m_map.m_whiteTexture);
         angle = nextAngle;
         shadeStep += 255;
     } while (shadeStep < 7650);
@@ -80,22 +80,22 @@ void NAVIGATOR::UpdateCompass()
                        + 6.283185307179586;
     int currentId = m_map.m_currentId;
     m_ui.m_compassAngle = (float)compassAngle;
-    NAV_ENTITY_OBJ *ent = (NAV_ENTITY_OBJ *)m_api->GetEntity(currentId);
+    SHIP_API *ent = (SHIP_API *)m_api->GetEntity(currentId);
     if (ent)
     {
-        float shipScreenX = ent->m_screenX;
-        float shipScreenZ = ent->m_screenZ;
-        float shipAngle = ent->m_angle;
+        float shipScreenX = ent->m_matrix[12];
+        float shipScreenZ = ent->m_matrix[14];
+        float shipAngle = ent->m_value[4];
         int targetIndex = 0;
         if (m_map.m_targetCount > 0)
         {
             do
             {
                 NAV_TARGET_RECORD *t = &m_map.m_targets[targetIndex];
-                NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)t->id);
+                SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)t->id);
                 if (e)
                 {
-                    float targetScreenX = e->m_screenX;
+                    float targetScreenX = e->m_matrix[12];
                     float bearingAngle;
                     if (targetScreenX - shipScreenX == 0.0f)
                     {
@@ -103,7 +103,7 @@ void NAVIGATOR::UpdateCompass()
                     }
                     else
                     {
-                        float atanAngle = atan2((e->m_screenZ - shipScreenZ) / (targetScreenX - shipScreenX), 1.0);
+                        float atanAngle = atan2((e->m_matrix[14] - shipScreenZ) / (targetScreenX - shipScreenX), 1.0);
                         if (targetScreenX > shipScreenX)
                             bearingAngle = 1.5707963267948966 - atanAngle;
                         else
@@ -131,14 +131,14 @@ void NAVIGATOR::UpdateCompass()
                         && m_map.m_targets[targetIndex].m_alpha < 0.2f)
                     {
                         m_map.m_targets[targetIndex].m_alpha = 1.0f;
-                        m_service3->s01(g_target2SoundName, 0, 0);
+                        m_soundService->PlaySoundByName(g_target2SoundName, 0, 0);
                     }
                 }
                 ++targetIndex;
             } while (targetIndex < m_map.m_targetCount);
         }
     }
-    m_service2->s27(27, 0);
+    m_renderService->SetRenderState(27, 0);
 }
 
 int NAVIGATOR::ReduceMip(unsigned short *pixels)
@@ -213,11 +213,11 @@ int NAVIGATOR::LoadMap()
     }
     else
     {
-        NAV_ENTITY_OBJ *entity = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)m_world.m_islandEntityId);
+        SHIP_API *entity = (SHIP_API *)m_api->GetEntity((dword)m_world.m_islandEntityId);
         if (!entity)
             return 0;
 
-        float radius = entity->m_widthRadius > entity->m_radius ? entity->m_widthRadius : entity->m_radius;
+        float radius = entity->m_boxX > entity->m_boxZ ? entity->m_boxX : entity->m_boxZ;
         m_world.m_worldScale = (radius + radius) * 0.0041666669f;
         HANDLE file =
             CreateFileA(m_world.m_mapPath, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
@@ -230,14 +230,14 @@ int NAVIGATOR::LoadMap()
         {
             float halfScale = m_world.m_worldScale * 0.5;
             int shipFilter[2];
-            shipFilter[0] = entity->m_shipClassId;
+            shipFilter[0] = entity->m_serviceId;
             shipFilter[1] = -1;
             int hitResult[3];
             memset(hitResult, 0, sizeof(hitResult));
             VEC3 dir;
             dir.x = halfScale;
             dir.z = halfScale;
-            dir.y = entity->m_turnRate * 0.07692308f;
+            dir.y = entity->m_boxY * 0.07692308f;
             int hitCount;
             int y = 0;
             byte *row = &m_world.m_mapGrid[0][0];
@@ -253,10 +253,11 @@ int NAVIGATOR::LoadMap()
                         VEC3 pos;
                         pos.x = (float)x * m_world.m_worldScale + mapOffset;
                         pos.z = fy * m_world.m_worldScale + mapOffset;
-                        pos.y = (float)heightSample * dir.y + entity->m_waterLevel;
+                        pos.y = (float)heightSample * dir.y + entity->m_meshOffsetY;
                         if (heightSample == -12)
-                            pos.y = entity->m_waterLevel - dir.y * 12.0f + 0.05;
-                        if (m_service2->s31(&pos, hitResult, &dir, &hitCount, 4, shipFilter))
+                            pos.y = entity->m_meshOffsetY - dir.y * 12.0f + 0.05;
+                        if (m_renderService->QueryCollision((dword)&pos, (dword)hitResult, (dword)&dir,
+                                                            (dword)&hitCount, 4, (dword)shipFilter))
                         {
                             row[x] = (byte)(heightSample + 17);
                             break;
@@ -319,15 +320,15 @@ int NAVIGATOR::BuildMapData()
     }
     hdr.size = 2 * sum;
 
-    int texId = (int)m_service1->s03(g_landTexturePath);
-    void *texData = m_service1->s11((dword)texId);
+    int texId = (int)m_api2d->LoadSprite(g_landTexturePath);
+    void *texData = m_api2d->LockSprite((dword)texId);
     void *mem = malloc(hdr.size);
     if (!mem)
     {
         if (texData)
         {
-            m_service1->s09((dword)texId, (dword)texData);
-            m_service1->s08((dword)texId);
+            m_api2d->UnlockSprite((dword)texId, texData);
+            m_api2d->ReleaseSprite((dword)texId);
         }
         CloseHandle(file);
         return 0;
@@ -425,8 +426,8 @@ int NAVIGATOR::BuildMapData()
     CloseHandle(file);
     if (texData)
     {
-        m_service1->s09((dword)texId, (dword)texData);
-        m_service1->s08((dword)texId);
+        m_api2d->UnlockSprite((dword)texId, texData);
+        m_api2d->ReleaseSprite((dword)texId);
     }
     free(mem);
     return 1;
@@ -471,14 +472,15 @@ int NAVIGATOR::InitMapTexture(char *)
     if (file == INVALID_HANDLE_VALUE)
         return 0;
 
-    m_service2->s01(g_mapTextureFile, &m_map.m_mapTextureId);
+    m_renderService->LoadTexture((dword)g_mapTextureFile, (dword)&m_map.m_mapTextureId);
     if (m_map.m_mapTextureId < 0)
         return 0;
 
     int textureWidth;
     int textureHeight;
     void *lpBuffer;
-    void *buf = m_service2->s03((dword)m_map.m_mapTextureId, &textureWidth, &textureHeight, &lpBuffer);
+    void *buf = (void *)m_renderService->GetTextureInfo((dword)m_map.m_mapTextureId, (dword)&textureWidth,
+                                                        (dword)&textureHeight, (dword)&lpBuffer);
     if (!buf)
         return 0;
 
@@ -487,8 +489,8 @@ int NAVIGATOR::InitMapTexture(char *)
     ReadFile(file, buf, m_map.m_mapFileData, &bytesRead, 0);
     CloseHandle(file);
     m_map.m_worldToMapScaleY = m_map.m_viewBaseX1 / (m_map.m_worldToMapScale * 256.0f);
-    m_service2->s04((dword)m_map.m_mapTextureId);
-    m_service2->s05((dword)m_map.m_compassFanTexture, (dword)m_map.m_mapTextureId);
+    m_renderService->TextureSlotUnused((dword)m_map.m_mapTextureId);
+    m_renderService->BindTextureSlot((dword)m_map.m_compassFanTexture, (dword)m_map.m_mapTextureId);
     return 1;
 }
 
@@ -592,8 +594,8 @@ void NAVIGATOR::UpdateTargets(int delta)
             {
                 if (m_map.m_targets[idx].id != m_map.m_currentId)
                 {
-                    NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)m_map.m_targets[idx].id);
-                    if (e && !(e->m_flags & 0x48))
+                    SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)m_map.m_targets[idx].id);
+                    if (e && !(e->unk_40 & 0x48))
                     {
                         m_map.m_targets[idx].m_visibilityTimer += delta;
                         if (m_map.m_targets[idx].m_visibilityTimer >= 4000)
@@ -614,7 +616,7 @@ void NAVIGATOR::UpdateTargets(int delta)
         }
     }
 
-    NAV_ENTITY_OBJ *cur = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)m_map.m_currentId);
+    SHIP_API *cur = (SHIP_API *)m_api->GetEntity((dword)m_map.m_currentId);
     if (!cur)
         return;
 
@@ -628,19 +630,19 @@ void NAVIGATOR::UpdateTargets(int delta)
         {
             if (i != idx)
             {
-                NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)m_map.m_targets[i].id);
+                SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)m_map.m_targets[i].id);
                 if (e)
                 {
-                    if (e->m_flags & 8)
+                    if (e->unk_40 & 8)
                     {
                         m_map.m_targets[i].m_visibilityTimer = 0;
                     }
                     else
                     {
-                        int x0 = (int)(cur->m_screenX / m_map.m_worldToMapScale);
-                        int y0 = (int)(cur->m_screenZ / m_map.m_worldToMapScale);
-                        int x1 = (int)(e->m_screenX / m_map.m_worldToMapScale);
-                        int y1 = (int)(e->m_screenZ / m_map.m_worldToMapScale);
+                        int x0 = (int)(cur->m_matrix[12] / m_map.m_worldToMapScale);
+                        int y0 = (int)(cur->m_matrix[14] / m_map.m_worldToMapScale);
+                        int x1 = (int)(e->m_matrix[12] / m_map.m_worldToMapScale);
+                        int y1 = (int)(e->m_matrix[14] / m_map.m_worldToMapScale);
                         int out[4];
                         out[1] = x1;
                         if (!m_map.CheckPoint(x0, y0, x1, y1, 32, 24, out))
@@ -668,10 +670,10 @@ int NAVIGATOR::CanTarget(int id)
         return 0;
     if (!m_ui.m_currentShip)
         return 0;
-    NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)id);
+    SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)id);
     if (!e)
         return 0;
-    NAVIGATOR_SHIP_DATA *sd = e->m_shipData;
+    NAVIGATOR_SHIP_DATA *sd = ((NAVIGATOR_SHIP_DATA *)e->m_player);
     if (!sd || IsFriendlyTarget(id))
         return 0;
     dword cat = sd->m_shipCategory;
@@ -697,10 +699,10 @@ int NAVIGATOR::IsFriendlyTarget(int id)
         return 0;
     if (!m_ui.m_currentShip)
         return 0;
-    NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)id);
+    SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)id);
     if (!e)
         return 0;
-    NAVIGATOR_SHIP_DATA *sd = e->m_shipData;
+    NAVIGATOR_SHIP_DATA *sd = ((NAVIGATOR_SHIP_DATA *)e->m_player);
     if (!sd)
         return 0;
     if (sd == m_ui.m_currentShip)
@@ -731,12 +733,12 @@ int NAVIGATOR::DrawMap()
     int saved[4];
     for (int i = 0; i < 4; ++i)
     {
-        results[i] = (int)m_service2->s28((dword)ids[i], &saved[i]);
-        m_service2->s27((dword)ids[i], (dword)modes[i]);
+        results[i] = (int)m_renderService->GetRenderState((dword)ids[i], (dword)&saved[i]);
+        m_renderService->SetRenderState((dword)ids[i], (dword)modes[i]);
     }
-    m_service2->s27(27, 1);
-    m_service2->s27(19, 2);
-    m_service2->s27(20, 2);
+    m_renderService->SetRenderState(27, 1);
+    m_renderService->SetRenderState(19, 2);
+    m_renderService->SetRenderState(20, 2);
 
     D3D_TLVERTEX quad[6];
     double cosOverZoom = 0.0;
@@ -754,22 +756,22 @@ int NAVIGATOR::DrawMap()
 
     if (m_map.m_currentIndex >= 0)
     {
-        NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)m_map.m_targets[m_map.m_currentIndex].id);
+        SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)m_map.m_targets[m_map.m_currentIndex].id);
         if (e)
         {
-            double entityAngle = (double)e->m_angle + 3.141592653589793;
-            refScreenX = e->m_screenX;
-            refScreenZ = e->m_screenZ;
+            double entityAngle = (double)e->m_value[4] + 3.141592653589793;
+            refScreenX = e->m_matrix[12];
+            refScreenZ = e->m_matrix[14];
             refAngle = entityAngle;
             cosOverZoom = cos(entityAngle) / m_ui.m_zoom;
             sinOverZoom = sin(entityAngle) / m_ui.m_zoom;
-            double clampedScaleY = e->m_scaleY;
+            double clampedScaleY = e->m_value[5];
             double absScaleY = fabs(clampedScaleY);
             if (absScaleY > 0.7853981633974483)
                 clampedScaleY = clampedScaleY * 0.7853981633974483 / absScaleY;
             extentYMin = (float)(0.7853981633974483 - clampedScaleY);
             extentYMax = (float)(clampedScaleY + 0.7853981633974483);
-            double clampedScaleX = e->m_scaleX;
+            double clampedScaleX = e->m_value[3];
             double absScaleX = fabs(clampedScaleX);
             if (absScaleX > 0.7853981633974483)
                 clampedScaleX = clampedScaleX * 0.7853981633974483 / absScaleX;
@@ -790,8 +792,8 @@ int NAVIGATOR::DrawMap()
             float quadTop = (float)(heightOffset + compassCenterY);
             float clipLeft = compassCenterX - 64.0f + 7.0f;
             BuildQuadU(quadLeft, quadRight, quadTop, quadBottom, 0.0f, 1.0f, 1.0f, 0.0f, quad, clipLeft);
-            m_service2->s12(quad, (dword)g_babaTopTexture);
-            m_service2->s12(&quad[3], (dword)g_babaTopTexture);
+            m_renderService->DrawProjectedTriangles((dword)quad, (dword)(dword)g_babaTopTexture);
+            m_renderService->DrawProjectedTriangles((dword)&quad[3], (dword)(dword)g_babaTopTexture);
 
             double compassCenterX2 = (double)m_map.m_compassCenterX;
             quadLeft = (float)(quadHalfWidth * extentYMax + compassCenterX2);
@@ -802,8 +804,8 @@ int NAVIGATOR::DrawMap()
             quadTop = (float)(heightOffset2 + compassCenterY2);
             float clipRight = (float)(compassCenterX2 + 64.0 - 7.0);
             BuildQuadU2(quadLeft, quadRight, quadTop, quadBottom, 0.0f, 1.0f, 1.0f, 0.0f, quad, clipRight);
-            m_service2->s12(quad, (dword)g_babaTopTexture);
-            m_service2->s12(&quad[3], (dword)g_babaTopTexture);
+            m_renderService->DrawProjectedTriangles((dword)quad, (dword)(dword)g_babaTopTexture);
+            m_renderService->DrawProjectedTriangles((dword)&quad[3], (dword)(dword)g_babaTopTexture);
 
             double compassCenterX3 = (double)m_map.m_compassCenterX;
             double halfWidthOffset = quadHalfHeight * scaleXExtent;
@@ -814,8 +816,8 @@ int NAVIGATOR::DrawMap()
             quadTop = (float)(quadHalfWidth * scaleXExtent + compassCenterY3);
             BuildQuadRot(quadLeft, quadRight, quadTop, quadBottom, 0.0f, 1.0f, 1.0f, 0.0f, quad,
                          (int)(compassCenterY3 + 64.0 - 7.0));
-            m_service2->s12(quad, (dword)g_babaBottomTexture);
-            m_service2->s12(&quad[3], (dword)g_babaBottomTexture);
+            m_renderService->DrawProjectedTriangles((dword)quad, (dword)(dword)g_babaBottomTexture);
+            m_renderService->DrawProjectedTriangles((dword)&quad[3], (dword)(dword)g_babaBottomTexture);
         }
     }
 
@@ -827,27 +829,27 @@ int NAVIGATOR::DrawMap()
         {
             if (!m_map.m_trackTargets || t->m_visibilityTimer < 4000)
             {
-                NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)t->id);
+                SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)t->id);
                 if (!e)
                 {
                     RemoveTarget(t->id);
-                    m_service2->s27(27, 0);
+                    m_renderService->SetRenderState(27, 0);
                 }
                 else
                 {
-                    double markerX = e->m_screenX;
+                    double markerX = e->m_matrix[12];
                     double markerY;
                     if (m_map.m_showCompass)
                     {
                         double markerDx = -(markerX - refScreenX);
-                        double markerDz = (double)e->m_screenZ - refScreenZ;
+                        double markerDz = (double)e->m_matrix[14] - refScreenZ;
                         double markerDistanceScale = (double)m_map.m_worldToMapScale * 2.02;
                         markerX = (markerDz * sinOverZoom + markerDx * cosOverZoom) / markerDistanceScale;
                         markerY = (markerDx * sinOverZoom - markerDz * cosOverZoom) / markerDistanceScale;
                     }
                     else
                     {
-                        markerY = e->m_screenZ;
+                        markerY = e->m_matrix[14];
                     }
                     double radius = (double)m_map.m_compassRadius * 0.94;
                     if (markerY * markerY + markerX * markerX <= radius * radius)
@@ -874,16 +876,16 @@ int NAVIGATOR::DrawMap()
                         if (idx == m_map.m_currentIndex)
                             markerAngle = 0.0;
                         else
-                            markerAngle = refAngle + 3.141592653589793 - e->m_angle;
+                            markerAngle = refAngle + 3.141592653589793 - e->m_value[4];
                         float markerCos = (float)cos(markerAngle);
                         float markerSin = (float)sin(markerAngle);
                         BuildRotatedQuad(markerOriginX, markerSizeY, markerSizeZ, markerOriginY, markerCenterX,
                                          (float)markerCenterY, markerCos, markerSin, quad);
-                        NAV_ENTITY_OBJ *markerEntity = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)t->id);
+                        SHIP_API *markerEntity = (SHIP_API *)m_api->GetEntity((dword)t->id);
                         int color;
                         if (markerEntity)
                         {
-                            NAVIGATOR_SHIP_DATA *sd = markerEntity->m_shipData;
+                            NAVIGATOR_SHIP_DATA *sd = ((NAVIGATOR_SHIP_DATA *)markerEntity->m_player);
                             if (sd)
                             {
                                 int cls = (int)sd->m_nation;
@@ -904,7 +906,7 @@ int NAVIGATOR::DrawMap()
                         }
                         t->color = color;
                         int tex = color;
-                        if (e->m_flags & 8)
+                        if (e->unk_40 & 8)
                             tex = m_map.m_objectLandTexture;
                         m_map.m_targetMarkerTexture = tex;
                         if (m_ui.m_filterEnemies)
@@ -914,8 +916,9 @@ int NAVIGATOR::DrawMap()
                             for (int k = 0; k < 5; ++k)
                                 quad[k].color = (dword)argbColor;
                         }
-                        m_service2->s12(quad, (dword)m_map.m_targetMarkerTexture);
-                        m_service2->s12(&quad[2], (dword)m_map.m_targetMarkerTexture);
+                        m_renderService->DrawProjectedTriangles((dword)quad, (dword)(dword)m_map.m_targetMarkerTexture);
+                        m_renderService->DrawProjectedTriangles((dword)&quad[2],
+                                                                (dword)(dword)m_map.m_targetMarkerTexture);
                     }
                 }
             }
@@ -926,7 +929,7 @@ int NAVIGATOR::DrawMap()
 
     if (m_map.m_coordinator)
     {
-        double coordinatorHeading = m_map.m_coordinator->GetValue(1);
+        double coordinatorHeading = m_map.m_coordinator->GetFloat(1);
         float cornerSignX[4];
         cornerSignX[0] = -1.0f;
         cornerSignX[1] = 1.0f;
@@ -950,16 +953,17 @@ int NAVIGATOR::DrawMap()
             m_map.m_compassVerts[k].y = (float)(rotatedY * 800.0 + (double)m_map.m_compassCenterY);
         }
         memcpy(&m_map.m_compassVerts[4], &m_map.m_compassVerts[0], sizeof(D3D_TLVERTEX));
-        m_service2->s12(&m_map.m_compassVerts[0], (dword)m_map.m_windTexture);
-        m_service2->s12(&m_map.m_compassVerts[2], (dword)m_map.m_windTexture);
+        m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassVerts[0], (dword)(dword)m_map.m_windTexture);
+        m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassVerts[2], (dword)(dword)m_map.m_windTexture);
     }
 
     for (int j = 0; j < 4; ++j)
     {
         if (!results[j])
-            m_service2->s27((dword)ids[j], (dword)saved[j]);
+            m_renderService->SetRenderState((dword)ids[j], (dword)saved[j]);
     }
-    return (int)m_service2->s27(27, 0);
+    m_renderService->SetRenderState(27, 0);
+    return 0;
 }
 
 int NAVIGATOR::SendTargetEvent(NAV_EVENT_PACKET *data, int, int)
@@ -984,7 +988,7 @@ int NAVIGATOR::SendTargetEvent(NAV_EVENT_PACKET *data, int, int)
                 NAV_TARGET_RECORD *t = &m_map.m_targets[i];
                 if (IsFriendlyTarget(t->id) && m_ui.m_showFriendlyNames && t->id != m_map.m_currentId)
                 {
-                    NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)id);
+                    SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)id);
                     packet.m_message.head.source = (dword)t->id;
                     if (e)
                         e->ProcessMessage((LPBYTE)&packet.m_message);
@@ -993,7 +997,7 @@ int NAVIGATOR::SendTargetEvent(NAV_EVENT_PACKET *data, int, int)
         }
         else if (m_map.m_selectedTargetId >= 0)
         {
-            NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)id);
+            SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)id);
             packet.m_message.head.source = (dword)m_map.m_selectedTargetId;
             if (e)
                 return (int)e->ProcessMessage((LPBYTE)&packet.m_message);
@@ -1018,9 +1022,9 @@ VEC3 *NAVIGATOR::FindNearbyPoint(VEC3 *out, int id, VEC3 *locate)
     ids[1] = fortId;
     ids[2] = -1;
     if (islandId >= 0)
-        m_service2->s37((dword)islandId);
+        m_renderService->UpdateEntityTransform((dword)islandId);
     if (fortId >= 0)
-        m_service2->s37((dword)fortId);
+        m_renderService->UpdateEntityTransform((dword)fortId);
 
     if (g_gridStep <= 0.0f)
         throw g_errorGridStepNonPositive;
@@ -1053,7 +1057,8 @@ VEC3 *NAVIGATOR::FindNearbyPoint(VEC3 *out, int id, VEC3 *locate)
         pos.y = ly;
         pos.z = lz;
         memset(scanExtents, 0, sizeof(scanExtents));
-        if (!m_service2->s31(&pos, scanExtents, &ray, &scanResult, 5, ids))
+        if (!m_renderService->QueryCollision((dword)&pos, (dword)scanExtents, (dword)&ray, (dword)&scanResult, 5,
+                                             (dword)ids))
         {
             if (CheckTargets(id, &pos))
                 goto found;
@@ -1066,13 +1071,15 @@ VEC3 *NAVIGATOR::FindNearbyPoint(VEC3 *out, int id, VEC3 *locate)
             {
                 pos.x = (float)(lx - offset * g_gridStep);
                 pos.z = (float)(lz - (double)(diameter - ringRadius) * g_gridStep);
-                if (!m_service2->s31(&pos, scanExtents, &ray, &scanResult, 5, ids))
+                if (!m_renderService->QueryCollision((dword)&pos, (dword)scanExtents, (dword)&ray, (dword)&scanResult,
+                                                     5, (dword)ids))
                 {
                     if (CheckTargets(id, &pos))
                         goto found;
                 }
                 pos.x = (float)(offset * g_gridStep + lx);
-                if (!m_service2->s31(&pos, scanExtents, &ray, &scanResult, 5, ids))
+                if (!m_renderService->QueryCollision((dword)&pos, (dword)scanExtents, (dword)&ray, (dword)&scanResult,
+                                                     5, (dword)ids))
                 {
                     if (CheckTargets(id, &pos))
                         goto found;
@@ -1088,13 +1095,15 @@ VEC3 *NAVIGATOR::FindNearbyPoint(VEC3 *out, int id, VEC3 *locate)
             {
                 pos.x = (float)(lx - (double)(sideIndex - ringRadius) * g_gridStep);
                 pos.z = (float)(lz - offset * g_gridStep);
-                if (!m_service2->s31(&pos, scanExtents, &ray, &scanResult, 5, ids))
+                if (!m_renderService->QueryCollision((dword)&pos, (dword)scanExtents, (dword)&ray, (dword)&scanResult,
+                                                     5, (dword)ids))
                 {
                     if (CheckTargets(id, &pos))
                         goto found;
                 }
                 pos.z = (float)(offset * g_gridStep + lz);
-                if (!m_service2->s31(&pos, scanExtents, &ray, &scanResult, 5, ids))
+                if (!m_renderService->QueryCollision((dword)&pos, (dword)scanExtents, (dword)&ray, (dword)&scanResult,
+                                                     5, (dword)ids))
                 {
                     if (CheckTargets(id, &pos))
                         goto found;
@@ -1123,7 +1132,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
     pos.y = 0.0f;
     pos.z = 0.0f;
     float posZ = 0.0f;
-    NAV_ENTITY_OBJ *worldEnt = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)m_world.m_islandEntityId);
+    SHIP_API *worldEnt = (SHIP_API *)m_api->GetEntity((dword)m_world.m_islandEntityId);
     if (worldEnt)
     {
         if (m_ui.m_viewMap.m_mode == 2)
@@ -1133,9 +1142,8 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
         }
         else
         {
-            double dist = sqrt((double)worldEnt->m_widthRadius * worldEnt->m_widthRadius
-                               + (double)worldEnt->m_radius * worldEnt->m_radius)
-                          + 10.0;
+            double dist =
+                sqrt((double)worldEnt->m_boxX * worldEnt->m_boxX + (double)worldEnt->m_boxZ * worldEnt->m_boxZ) + 10.0;
             pos.x = (float)(cos((double)angleParam) * dist);
             posZ = (float)(sin((double)angleParam) * dist);
         }
@@ -1147,15 +1155,15 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
     pos.x = TruncToFloat(pos.x / g_gridStep) * g_gridStep;
     pos.z = TruncToFloat(posZ / g_gridStep) * g_gridStep;
 
-    NAV_ENTITY_OBJ *cur = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)m_map.m_currentId);
+    SHIP_API *cur = (SHIP_API *)m_api->GetEntity((dword)m_map.m_currentId);
     if (!cur)
         return 0;
 
     double evInit = (m_ui.m_viewMap.m_mode == 2) ? 0.0 : 0.1;
     m_api->Send_Message(14, (dword)m_map.m_currentId, 0, g_eventFormatShipFloat, evInit);
-    cur = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)m_map.m_currentId);
+    cur = (SHIP_API *)m_api->GetEntity((dword)m_map.m_currentId);
     if (cur)
-        g_gridStep = cur->m_radius * 4.3000002f;
+        g_gridStep = cur->m_boxZ * 4.3000002f;
     if (g_gridStep <= 0.0f)
         g_gridStep = 3.0f;
 
@@ -1163,9 +1171,9 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
     FindNearbyPoint(&out, m_map.m_currentId, &pos);
     pos = out;
     g_gridStep = 3.0f;
-    cur->m_worldX = pos.x;
-    cur->m_worldY = 0.0f;
-    cur->m_worldZ = pos.z;
+    cur->m_value[0] = pos.x;
+    cur->m_value[1] = 0.0f;
+    cur->m_value[2] = pos.z;
 
     float shipHeading = 0.0f;
     int mode = m_ui.m_viewMap.m_mode;
@@ -1189,8 +1197,8 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
         else
             shipHeading = (float)(norm + NAV_PI);
     }
-    cur->m_angle = shipHeading;
-    m_service2->s37((dword)m_map.m_currentId);
+    cur->m_value[4] = shipHeading;
+    m_renderService->UpdateEntityTransform((dword)m_map.m_currentId);
 
     int shipClassId = (int)m_api->FindResourceHandle(g_shipEntityName, 0);
     int friendlyCount = 0;
@@ -1221,7 +1229,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
     float cosBase = (float)cos(angleBase);
     float sinBase = (float)sin(angleBase);
     float coordinatorValue = (float)((double)(rand() % 40 - 20) * 0.050000001 * NAV_PI + camX);
-    m_map.m_coordinator->c12(1, coordinatorValue);
+    m_map.m_coordinator->SetFloat(1, coordinatorValue);
 
     int pendingId = -1;
     int listCount = friendlyCount;
@@ -1237,10 +1245,10 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
         int targetId = m_map.m_targets[ti].id;
         if (targetId == m_map.m_currentId)
             continue;
-        NAV_ENTITY_OBJ *te = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)targetId);
-        if (!te || te->m_shipClassId != shipClassId)
+        SHIP_API *te = (SHIP_API *)m_api->GetEntity((dword)targetId);
+        if (!te || te->m_serviceId != shipClassId)
             continue;
-        NAVIGATOR_SHIP_DATA *ts = te->m_shipData;
+        NAVIGATOR_SHIP_DATA *ts = ((NAVIGATOR_SHIP_DATA *)te->m_player);
         if (!ts)
             continue;
 
@@ -1259,7 +1267,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
             tz = (float)(sin(angle) * off + tz);
             if (mode == 2)
                 evArg = 0.0f;
-            te->m_angle = shipHeading;
+            te->m_value[4] = shipHeading;
         }
         else
         {
@@ -1274,12 +1282,12 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
             float offsetZ = (float)(sin(angleDelta) * angleOffset);
             baseX = baseX + offsetX;
             baseZ = baseZ + offsetZ;
-            te->m_angle = defaultAngleOffset;
+            te->m_value[4] = defaultAngleOffset;
             if (isType7)
             {
                 baseX = (float)(rand() % 5) + m_ui.m_camX - 2.0f;
                 baseZ = (float)(rand() % 5) + m_ui.m_camZ - 2.0f;
-                te->m_angle = (float)(rand() % 7 - 3) + shipHeading + (float)NAV_PI;
+                te->m_value[4] = (float)(rand() % 7 - 3) + shipHeading + (float)NAV_PI;
             }
             if (m_map.m_skyEvent.m_state == 9)
             {
@@ -1288,7 +1296,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
                 int randomZ = rand();
                 baseZ += (float)(randomZ % 10 - 5) + (float)(randomZ % 10 - 5) + offsetZ;
                 int randomAngle = rand();
-                te->m_angle = (float)(randomAngle % 7 - 3) + shipHeading + (float)NAV_PI;
+                te->m_value[4] = (float)(randomAngle % 7 - 3) + shipHeading + (float)NAV_PI;
             }
             tx = baseX;
             tz = baseZ;
@@ -1317,7 +1325,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
                 tz = m_ui.m_camZ;
                 int randomAngle2 = rand() % 7;
                 m_map.m_selectedTargetId = targetId;
-                te->m_angle = (float)(randomAngle2 - 3) + shipHeading + (float)NAV_PI;
+                te->m_value[4] = (float)(randomAngle2 - 3) + shipHeading + (float)NAV_PI;
                 NAV_EVENT_PACKET *eventPacket = (NAV_EVENT_PACKET *)m_api->Send_Event_For_Reply(
                     2007, (dword)targetId, (dword)m_id, g_targetFortEventFormat, 2, (dword)m_map.m_fortId);
                 SendTargetEvent(eventPacket, 4, 0);
@@ -1329,9 +1337,9 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
         }
 
         m_api->Send_Message(14, (dword)targetId, 0, g_eventFormatTargetFloat, (double)evArg);
-        NAV_ENTITY_OBJ *updatedTargetEntity = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)targetId);
+        SHIP_API *updatedTargetEntity = (SHIP_API *)m_api->GetEntity((dword)targetId);
         if (updatedTargetEntity)
-            g_gridStep = updatedTargetEntity->m_radius * 4.0f;
+            g_gridStep = updatedTargetEntity->m_boxZ * 4.0f;
         if (g_gridStep <= 0.0f)
             g_gridStep = 3.0f;
         VEC3 tgtPos;
@@ -1341,10 +1349,10 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
         VEC3 outTarget;
         FindNearbyPoint(&outTarget, targetId, &tgtPos);
         g_gridStep = 3.0f;
-        te->m_worldX = outTarget.x;
-        te->m_worldY = 0.0f;
-        te->m_worldZ = outTarget.z;
-        m_service2->s37((dword)targetId);
+        te->m_value[0] = outTarget.x;
+        te->m_value[1] = 0.0f;
+        te->m_value[2] = outTarget.z;
+        m_renderService->UpdateEntityTransform((dword)targetId);
     }
 
     for (int li = 0; li < listCount; ++li)
@@ -1384,10 +1392,10 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
         spawnPos.x = (float)(cos(spawnAngle) * spawnDistance + pos.x);
         spawnPos.y = 0.0f;
         spawnPos.z = (float)(sin(spawnAngle) * spawnDistance + pos.z);
-        m_map.m_coordinator->c16(3, &spawnPos);
-        dword coordinatorFlags = m_map.m_coordinator->c13(11);
+        m_map.m_coordinator->SetVec3(3, &spawnPos);
+        dword coordinatorFlags = m_map.m_coordinator->GetInt(11);
         coordinatorFlags |= 4;
-        m_map.m_coordinator->c14(11, coordinatorFlags);
+        m_map.m_coordinator->SetInt(11, coordinatorFlags);
     }
     m_map.m_selectedTargetId = -1;
     return 0;
@@ -1400,12 +1408,12 @@ int NAVIGATOR::CheckTargets(int ignoreId, VEC3 *pos)
     {
         do
         {
-            NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)m_map.m_targets[index].id);
+            SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)m_map.m_targets[index].id);
             if (e)
             {
-                m_map.m_targets[index].m_worldX = e->m_worldX;
-                m_map.m_targets[index].m_worldZ = e->m_worldZ;
-                m_map.m_targets[index].m_radius = e->m_radius + e->m_radius;
+                m_map.m_targets[index].m_worldX = e->m_value[0];
+                m_map.m_targets[index].m_worldZ = e->m_value[2];
+                m_map.m_targets[index].m_radius = e->m_boxZ + e->m_boxZ;
                 if (m_map.m_targets[index].m_radius <= 0.0f)
                     m_map.m_targets[index].m_radius = 1.5f;
             }

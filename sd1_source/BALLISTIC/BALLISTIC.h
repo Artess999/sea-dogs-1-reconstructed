@@ -7,33 +7,13 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "engine_views.h"
 
 // Typed cursor over the 0x0E payload starting at message->reserved.
 union BALLISTIC_MESSAGE_CURSOR
 {
     dword *words;
     float *floats;
-};
-
-// Local view of the "coordinator" object (VAPI v42/v40). Only GetFloat (+0x2C)
-// and GetInt (+0x34) are called; the cNN slots are unnamed vtable placeholders.
-class BALLISTIC_COORD
-{
-public:
-    virtual void c00();
-    virtual void c01();
-    virtual void c02();
-    virtual void c03();
-    virtual void c04();
-    virtual void c05();
-    virtual void c06();
-    virtual void c07();
-    virtual void c08();
-    virtual void c09();
-    virtual void c10();
-    virtual float GetFloat(dword index);  // +0x2C
-    virtual void c12();
-    virtual dword GetInt(dword index);  // +0x34
 };
 
 // BALLISTIC.dll: cannonball projectile entity. The object is 0x2B8 bytes:
