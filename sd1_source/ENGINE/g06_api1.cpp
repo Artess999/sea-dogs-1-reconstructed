@@ -589,17 +589,17 @@ void * API_BASE_CON::v59(long a, long b)
         return ViewAs<ENGINE_SERVER>(&g_server)->GetCoreVisual((int)a);
     case 1:
     {
-        LAYER * layer = g_server.m_layerPtrs[a];
+        LAYER * layer = g_server.m_layerPtrs[m_nLayerIndex];
         return &layer->m_api2;
     }
     case 2:
     {
-        LAYER * layer = g_server.m_layerPtrs[a];
+        LAYER * layer = g_server.m_layerPtrs[m_nLayerIndex];
         return &layer->m_api3;
     }
     case 3:
     {
-        LAYER * layer = g_server.m_layerPtrs[a];
+        LAYER * layer = g_server.m_layerPtrs[m_nLayerIndex];
         return &layer->m_api4;
     }
     case 4:

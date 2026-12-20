@@ -192,6 +192,7 @@ int LAYER::AllocSlot(int priority)
             ++m_scanIndex;
             ++m_issued;
         }
+        int nextUsed = oldCur;
         int p = oldCur;
         while (p > priority)
         {
@@ -202,24 +203,15 @@ int LAYER::AllocSlot(int priority)
                 MoveEntitySlot(from, to);
                 m_slots[p].m_first = from + 1;
                 m_slots[p].m_last = to;
+                nextUsed = p;
             }
             --p;
         }
         if (m_slots[priority].m_used)
             return ++m_slots[priority].m_last;
 
-        int prev = -1;
-        for (int i = 0; i < priority; ++i)
-        {
-            if (m_slots[i].m_used)
-                prev = i;
-        }
+        int base = m_slots[nextUsed].m_first - 1;
         m_slots[priority].m_used = 1;
-        int base;
-        if (prev == -1)
-            base = 0;
-        else
-            base = m_slots[prev].m_last + 1;
         m_slots[priority].m_first = base;
         m_slots[priority].m_last = base;
         return base;
@@ -395,10 +387,10 @@ BOOL LAYER::DeleteEntity(int handle, int freeEntity)
             int cur = m_currentPriority;
             if (type == cur)
             {
-                int first = m_slots[type].m_first;
-                if (first != slotIndex)
-                    MoveEntitySlot(first, slotIndex);
-                --m_slots[type].m_first;
+                int last = m_slots[type].m_last;
+                if (last != slotIndex)
+                    MoveEntitySlot(last, slotIndex);
+                --m_slots[type].m_last;
                 if (m_active)
                 {
                     int to = m_scanIndex - 1;
@@ -409,10 +401,10 @@ BOOL LAYER::DeleteEntity(int handle, int freeEntity)
             }
             else if (type >= 0 && type < cur)
             {
-                int first = m_slots[type].m_first;
-                if (first != slotIndex)
-                    MoveEntitySlot(first, slotIndex);
-                --m_slots[type].m_first;
+                int last = m_slots[type].m_last;
+                if (last != slotIndex)
+                    MoveEntitySlot(last, slotIndex);
+                --m_slots[type].m_last;
                 for (int p = type + 1; p <= m_currentPriority; ++p)
                 {
                     if (m_slots[p].m_used)
