@@ -200,7 +200,6 @@ public:
 // ---------------------------------------------------------------------------
 // UI controls (same layout as the SD1 UI framework).
 // ---------------------------------------------------------------------------
-typedef void (__fastcall *MAP_NOTIFY)(void * sender, dword user);
 
 #define UI_FONT_TYPE MAP_FONT
 #include "ui_controls.h"
@@ -211,7 +210,7 @@ class CScrollBar : public CControl
 public:
     CScrollBar();
     int Reset();
-    int Setup(int a2, RECT * rect, int a4, MAP_NOTIFY a5, dword a6);
+    int Setup(int a2, RECT * rect, int a4, UI_NOTIFY a5, dword a6);
     void UpdateScrollBar();
     void SetPageSize(int a2);
     void SetScrollPos(int a2);
@@ -250,11 +249,11 @@ public:
     ~MAP_2D();
 
     void SetViewport(int x, int y);
-    CButton * CreateButton(int a2, RECT * rc, int a4, int a5, MAP_NOTIFY a6, dword a7);
+    CButton * CreateButton(int a2, RECT * rc, int a4, int a5, UI_NOTIFY a6, dword a7);
     CEdit * CreateTextPanel(int a2, RECT * rc, MAP_FONT * font,
                             const char * fontName, int fontSize,
-                            int surface, MAP_NOTIFY callback, dword user);
-    CScrollBar * CreateEditBox(int a2, RECT * rc, int a4, MAP_NOTIFY a5, dword a6);
+                            int surface, UI_NOTIFY callback, dword user);
+    CScrollBar * CreateEditBox(int a2, RECT * rc, int a4, UI_NOTIFY a5, dword a6);
     void AttachEditBoxButtons(CScrollBar * edit, RECT * rc1, RECT * rc2,
                               int a5, int a6);
     int Reset();
@@ -858,15 +857,15 @@ int  __fastcall MapLayoutPositions(const char * layout, RECT * rect,
 int  __fastcall MapParseFormat(const char * app, const char * key,
                                int surface, void * out);
 CEdit * __fastcall MapCreateText(const char * app, const char * key,
-                                int surface, int a4, MAP_NOTIFY callback, dword owner,
+                                int surface, int a4, UI_NOTIFY callback, dword owner,
                                 MAP_2D * r2d);
 int  __fastcall MapCreateButton(const char * app, const char * key,
                                 int surface, int a4, int a5, int a6,
-                                MAP_NOTIFY callback, dword owner, void * slot,
+                                UI_NOTIFY callback, dword owner, void * slot,
                                 MAP_2D * r2d);
 CScrollBar * __fastcall MapCreateTextBox(const char * app, const char * key,
                                          int a3, MAP_2D * r2d, int a5, void * desc,
-                                         MAP_NOTIFY callback, dword owner);
+                                         UI_NOTIFY callback, dword owner);
 void __fastcall MapFillRect(int image, int id, int left, int top,
                             int right, int bottom, RECT * out);
 void __fastcall MapLoadLayoutRect(const char * app, const char * key, int id,

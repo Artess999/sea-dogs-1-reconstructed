@@ -26,7 +26,7 @@ __declspec(dllexport) Entity * CreateEntity(char * name)
 // The six-vertex box for one row. The reference zeroes the whole array and
 // then fills every vertex: same u/v/colour values for all six, and the
 // rectangle's corners in the order the two triangles need them.
-void WS_QUAD::Setup(RECT_F rect)
+void WS_BOX::Setup(RECT_F rect)
 {
     memset(this, 0, sizeof(*this));
 
@@ -162,7 +162,7 @@ dword WS_HMENU::f4(dword a, dword b)
             dword state = m_service->v28(0x17, &old);
             m_service->v27(0x17, 8);
 
-            WS_QUAD quad;
+            WS_BOX quad;
             quad.Setup(box);
 
             m_service->v12(&quad.face[0], m_texture);

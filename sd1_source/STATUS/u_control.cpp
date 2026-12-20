@@ -86,7 +86,7 @@ int CButton::Setup(dword id, RECT * rect, dword a4, dword a5, dword callback,
     m_28 = a5;
     m_20 = (int)a4;
     m_44 = user;
-    m_180 = (STATUS_NOTIFY)callback;
+    m_180 = (UI_NOTIFY)callback;
     return 1;
 }
 
@@ -262,7 +262,7 @@ int CEdit::Setup(dword a2, RECT * rect, const char * fontName, int fontSize,
     m_surface = surface;
     m_44 = (dword)user;
     m_fontSize = fontSize;
-    m_callback = (STATUS_NOTIFY)callback;
+    m_callback = (UI_NOTIFY)callback;
     if (fontSize <= 0)
         return 0;
 

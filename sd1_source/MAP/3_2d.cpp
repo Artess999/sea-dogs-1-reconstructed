@@ -47,7 +47,7 @@ void MAP_2D::SetViewport(int x, int y)
     m_viewportY = y;
 }
 
-CButton * MAP_2D::CreateButton(int a2, RECT * rc, int a4, int a5, MAP_NOTIFY a6, dword a7)
+CButton * MAP_2D::CreateButton(int a2, RECT * rc, int a4, int a5, UI_NOTIFY a6, dword a7)
 {
     CButton * w = new CButton((API2D *)m_owner);
     if (!w)
@@ -68,7 +68,7 @@ CButton * MAP_2D::CreateButton(int a2, RECT * rc, int a4, int a5, MAP_NOTIFY a6,
 
 CEdit * MAP_2D::CreateTextPanel(int a2, RECT * rc, MAP_FONT * font,
                                 const char * fontName, int fontSize,
-                                int surface, MAP_NOTIFY callback, dword user)
+                                int surface, UI_NOTIFY callback, dword user)
 {
     CEdit * w = new CEdit;
     if (!w)
@@ -88,7 +88,7 @@ CEdit * MAP_2D::CreateTextPanel(int a2, RECT * rc, MAP_FONT * font,
     return w;
 }
 
-CScrollBar * MAP_2D::CreateEditBox(int a2, RECT * rc, int a4, MAP_NOTIFY a5, dword a6)
+CScrollBar * MAP_2D::CreateEditBox(int a2, RECT * rc, int a4, UI_NOTIFY a5, dword a6)
 {
     CScrollBar * w = new CScrollBar;
     if (!w)

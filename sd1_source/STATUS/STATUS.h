@@ -227,7 +227,6 @@ public:
 // ---------------------------------------------------------------------------
 
 
-typedef void (__fastcall *STATUS_NOTIFY)(void * widget, dword user);
 
 #define UI_FONT_TYPE STATUS_FONT
 #include "ui_controls.h"

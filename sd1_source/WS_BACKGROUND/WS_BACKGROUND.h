@@ -17,6 +17,5 @@ union WS_BACKGROUND_MESSAGE_CURSOR
 
 #include "ws_background_types.h"
 
-typedef WS_BACKGROUND_QUAD WS_QUAD;
 
 #endif

@@ -397,7 +397,7 @@ dword STATUS_UI_WRAPPER::UpdateAll()
         m_paused = 1;
         return (dword)m_modal;
     }
-    STATUS_NOTIFY cb = (STATUS_NOTIFY)m_user;
+    UI_NOTIFY cb = (UI_NOTIFY)m_user;
     if (cb)
         cb(this, 0);
     int i;
@@ -418,7 +418,7 @@ dword STATUS_UI_WRAPPER::SetModal(dword modal)
     pt.y = 3000;
     if (!modal && m_modal == 1)
     {
-        STATUS_NOTIFY cb = (STATUS_NOTIFY)m_user;
+        UI_NOTIFY cb = (UI_NOTIFY)m_user;
         m_modal = 0;
         if (cb)
             cb(this, 0);
@@ -428,7 +428,7 @@ dword STATUS_UI_WRAPPER::SetModal(dword modal)
         }
         else
         {
-            cb = (STATUS_NOTIFY)m_user;
+            cb = (UI_NOTIFY)m_user;
             if (cb)
                 cb(this, 0);
             int i;
@@ -457,7 +457,7 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT * point, dword msg, dword wParam,
     int i;
     if (m_paused)
     {
-        STATUS_NOTIFY cb = (STATUS_NOTIFY)m_user;
+        UI_NOTIFY cb = (UI_NOTIFY)m_user;
         if (cb)
             cb(this, 0);
         for (i = 0; i < m_widgetCount; ++i)

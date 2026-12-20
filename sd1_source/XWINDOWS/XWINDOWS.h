@@ -13,7 +13,6 @@
 #include "ws_background_types.h"
 #undef WS_BACKGROUND_HAS_CTOR
 
-typedef WS_BACKGROUND_QUAD XW_QUAD;
 
 // The list widget (object 0x5430 bytes, vtable 0x100090EC) with 0x100 rows
 // and an owned background child at +0x542C.

@@ -29,7 +29,7 @@ handlers, the row layout and the process handler:
 |---|---|---|---|
 | 0x10001000 | `RECT_F::Floor` | `?Floor@RECT_F@@QAEXXZ` | 100 |
 | 0x10001050 | `CreateEntity` (`new 0x2204`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001080 | six-vertex box builder (207 B) | `?Setup@WS_QUAD@@QAEXURECT_F@@@Z` | 100 |
+| 0x10001080 | six-vertex box builder (207 B) | `?Setup@WS_BOX@@QAEXURECT_F@@@Z` | 100 |
 | 0x10001150 | deleting destructor, releases `m_bg` | `??_EWS_HMENU@@UAEPAXI@Z` | 100 |
 | 0x100011a0 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x100011b0 | `xor eax,eax; ret 8` | `?f4@Entity@@UAEKKK@Z` | 100 |
@@ -57,9 +57,9 @@ the module range is empty and no span of class `code`/`unclassified` lies in
 
 ## Quad type
 
-The local `WS_QUAD` is a 0xC0-byte six-face box (`TEXTURED_FACE face[6]`)
-with `Setup(RECT_F)`; it is unrelated to the 0x20-byte `WS_QUAD`/
-`WS_BACKGROUND_QUAD` vertex used by WS_BACKGROUND/XWINDOWS, so it stays local.
+The shared `WS_BOX` in `COMMON_H/face.h` is a 0xC0-byte six-face box
+(`TEXTURED_FACE face[6]`) with `Setup(RECT_F)`; it is unrelated to the
+0x20-byte `WS_BACKGROUND_QUAD` vertex used by WS_BACKGROUND/XWINDOWS.
 
 ## What WS_HMENU is
 
@@ -123,14 +123,14 @@ carrying only `Floor`.
    check, head/cursor declarations and `char text[0x104]` scoping are
    unchanged; this is the same prologue-shrink-wrap mechanism `notes/touch.md`
    records.
-2. **`f4` 0.9444 - compiler scheduling tie-break.** Only the `WS_QUAD::Setup`
+2. **`f4` 0.9444 - compiler scheduling tie-break.** Only the `WS_BOX::Setup`
    argument copy (7 instructions of 126) differs: the reference loads the first
    `box` dword through `edx`, does `sub esp, 0x10`, `mov eax, esp`, then
    `lea ecx, [esp+0x44]` (the quad `this` pointer) before storing, and copies
    the remaining three dwords sequentially through `edx`. Ours hoists the
    first two loads above `sub` (`ecx` and `edx`), then interleaves `ecx`/`edx`
    and puts `lea ecx` after the stores. No other instruction differs; frame,
-   stack slots, call target, callee and all `WS_QUAD::Setup` body are exact.
+   stack slots, call target, callee and all `WS_BOX::Setup` body are exact.
    Tried without effect (all canonicalize to the same 126-instruction body):
    declaring `box`/`quad`/`old`/`state`/`style`/`i` at function/loop/inner
    scopes in every order, `RECT_F` copy-init/temp copy/copy-assign through a

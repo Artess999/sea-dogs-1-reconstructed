@@ -47,12 +47,11 @@ reports it as one `unknown` body.
 ## Shared declarations vs reference implementations
 
 `WS_BACKGROUND` class layout/vtable is shared with `XWINDOWS` via
-`COMMON_H/ws_background_types.h` (`WS_BACKGROUND_QUAD` is the 0x20-byte quad,
-typedefed as `WS_QUAD` here and `XW_QUAD` there). The bodies remain per-module
+`COMMON_H/ws_background_types.h` (`WS_BACKGROUND_QUAD` is the 0x20-byte quad used directly by both modules). The bodies remain per-module
 because the reference binaries differ: this module handles 11 message cases
 (0x385..0x39A, including 0x389/0x399/0x39A) and loads `fonts\_font12h.tf` via
 v16; XWINDOWS handles only 0x385..0x398 (8 cases) and has no font load. The
-WS_HMENU `WS_QUAD` is a different 0xC0 six-face box with `Setup`.
+WS_HMENU `WS_BOX` is a different 0xC0 six-face box with `Setup`.
 
 ## `__DllMainCRTStartup@12` and the `__pRawDllMain` marker
 
@@ -91,7 +90,7 @@ therefore counts: 90.25 -> 90.39 (and 90.58 after the band pass).
 | +0x2F0 | `m_font` (`fonts\_font12h.tf` + `fonts\_font12.tff`) |
 | +0x2F4 | `char m_text[0x104]` |
 | +0x3F8 | `m_border` (`sle\border.tf`) |
-| +0x3FC | `WS_QUAD m_quad[48]` (0x600) |
+| +0x3FC | `WS_BACKGROUND_QUAD m_quad[48]` (0x600) |
 | +0x9FC | `float m_k` (0.0027) |
 | +0xA00 | `m_textOn` |
 | +0xA04 | `m_flags` |
@@ -102,7 +101,7 @@ therefore counts: 90.25 -> 90.39 (and 90.58 after the band pass).
 
 `WS_FACE` is `{x, y, u, v, color, back, a, b}`: the colour loop writes u at
 +0x08 and v at +0x0C, `QuadBand` writes x/y at +0x00/+0x04, `Faces` writes a/b at
-+0x18/+0x1C. `WS_QUAD` has the same first six fields and two more corner floats
++0x18/+0x1C. `WS_BACKGROUND_QUAD` has the same first six fields and two more corner floats
 at +0x18/+0x1C.
 
 ## What the module adds over the V-family

@@ -230,7 +230,7 @@ int __fastcall MapParseFormat(const char * app, const char * key,
 }
 
 CEdit * __fastcall MapCreateText(const char * app, const char * key,
-                               int surface, int a4, MAP_NOTIFY callback, dword owner,
+                               int surface, int a4, UI_NOTIFY callback, dword owner,
                                MAP_2D * r2d)
 {
     int scaleFlag = 1;
@@ -342,7 +342,7 @@ CEdit * __fastcall MapCreateText(const char * app, const char * key,
 
 int __fastcall MapCreateButton(const char * app, const char * key,
                                int surface, int a4, int a5, int a6,
-                               MAP_NOTIFY callback, dword owner, void * slot,
+                               UI_NOTIFY callback, dword owner, void * slot,
                                MAP_2D * r2d)
 {
     int scaleFlag = 1;
@@ -581,7 +581,7 @@ int __fastcall MapCreateButton(const char * app, const char * key,
 
 CScrollBar * __fastcall MapCreateTextBox(const char * app, const char * key,
                                          int surface, MAP_2D * r2d, int a5,
-                                         void * desc, MAP_NOTIFY callback,
+                                         void * desc, UI_NOTIFY callback,
                                          dword owner)
 {
     int values[8];

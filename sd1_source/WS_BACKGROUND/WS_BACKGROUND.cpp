@@ -402,7 +402,7 @@ void WS_BACKGROUND::QuadInit()
             break;
         }
 
-        WS_QUAD * q = &m_quad[band * 6];
+        WS_BACKGROUND_QUAD * q = &m_quad[band * 6];
 
         q[0].x2 = rect.left;
         q[0].y2 = rect.top;
@@ -540,7 +540,7 @@ void WS_BACKGROUND::QuadBand()
             break;
         }
 
-        WS_QUAD * q = &m_quad[band * 6];
+        WS_BACKGROUND_QUAD * q = &m_quad[band * 6];
 
         q[0].x = r.left;
         q[0].y = r.top;

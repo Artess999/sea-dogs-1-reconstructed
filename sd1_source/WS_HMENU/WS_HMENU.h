@@ -17,18 +17,6 @@ union WS_HMENU_MESSAGE_CURSOR
 
 // The vapi release entry (slot 0xB4): cdecl, api as its first stack argument.
 
-// One vertex of the six-vertex textured box a horizontal-menu row is drawn
-// from: position, texture coordinate, colours and the two gradient factors.
-// Same field order as the vertical menu's face (x, y, u, v, color, back, a, b).
-// fills the six vertices; DrawList hands the first three and then the last
-// three to the service as two triangles.
-struct WS_QUAD
-{
-    TEXTURED_FACE face[6];
-
-    void Setup(RECT_F rect);
-};
-
 // One menu entry: its caption, the screen x it was laid out at, and the
 // measured width of the caption. 0x108 bytes, which is what the row loop
 // advances by.
