@@ -25,15 +25,15 @@ dword FOUNTAIN::Init(void *api)
     if (!m_renderer)
         return 0;
 
-    m_service3 = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
-    if (!m_service3)
+    m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
+    if (!m_soundService)
         return 0;
 
-    m_sea = (FOUNTAIN_SEA *)m_api->GetEntity(m_api->FindEntityByName((char *)"sea", 0));
+    m_sea = (SEA_API *)m_api->GetEntity(m_api->FindEntityByName((char *)"sea", 0));
     if (!m_sea)
         return 0;
 
-    m_coord = (FOUNTAIN_COORD *)m_api->GetEntity(m_api->FindEntityByName((char *)"coordinator", 0));
+    m_coordinator = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName((char *)"coordinator", 0));
 
     m_flags = 1;
     memset(m_matrix, 0, sizeof(m_matrix));
@@ -57,7 +57,7 @@ dword FOUNTAIN::ProcessMessage(LPBYTE pData)
         position.y = 0.0f;
         position.z = cursor.floats[1];
 
-        m_service3->PlaySoundByName("fountain", (dword)position.f, 0);
+        m_soundService->PlaySoundByName("fountain", (dword)position.f, 0);
         Spawn(position.x, position.z);
     }
     return 0;
@@ -71,7 +71,7 @@ void FOUNTAIN::Spawn(float x, float y)
     {
         if (!m_particles[particleIndex].active)
         {
-            m_particles[particleIndex].Setup(x, y, g_mesh.RandType(), m_coord);
+            m_particles[particleIndex].Setup(x, y, g_mesh.RandType(), m_coordinator);
             return;
         }
     }
@@ -79,7 +79,7 @@ void FOUNTAIN::Spawn(float x, float y)
     m_count += 16;
     m_particles = (FOUNTAIN_PARTICLE *)realloc(m_particles, sizeof(FOUNTAIN_PARTICLE) * m_count);
     memset(&m_particles[particleIndex], 0, 16 * sizeof(FOUNTAIN_PARTICLE));
-    m_particles[particleIndex].Setup(x, y, g_mesh.RandType(), m_coord);
+    m_particles[particleIndex].Setup(x, y, g_mesh.RandType(), m_coordinator);
 }
 
 dword FOUNTAIN::Execute(dword delta)

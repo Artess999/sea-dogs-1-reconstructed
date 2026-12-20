@@ -10,6 +10,7 @@
 #include "vapi.h"
 #include "service.h"
 #include "sound_api.h"
+#include "engine_views.h"
 
 // Typed cursor over the 0x0E payload starting at message->reserved.
 union FOUNTAIN_MESSAGE_CURSOR
@@ -22,47 +23,6 @@ union FOUNTAIN_MESSAGE_CURSOR
 // spawns 44-byte particle records on message type 0x0E and draws them as
 // two textured meshes (8 splash triangles + 8 fan triangles) through a
 // module-global geometry object.
-// +0x2C GetFloat(index), +0x34 GetInt(index), +0x3C GetVec3(index, out).
-class FOUNTAIN_COORD
-{
-public:
-    virtual void c00();
-    virtual void c01();
-    virtual void c02();
-    virtual void c03();
-    virtual void c04();
-    virtual void c05();
-    virtual void c06();
-    virtual void c07();
-    virtual void c08();
-    virtual void c09();
-    virtual void c10();
-    virtual float GetFloat(int index);  // +0x2C
-    virtual void c12();
-    virtual int GetInt(int index);  // +0x34
-    virtual void c14();
-    virtual void GetVec3(int index, VEC3_UNION *out);  // +0x3C
-};
-
-// The "sea" interface, as reached through VAPI v42/v40: +0x2C returns the
-// water height at (x, y).
-class FOUNTAIN_SEA
-{
-public:
-    virtual void s00();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05();
-    virtual void s06();
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual float GetHeight(float x, float y);  // +0x2C
-};
-
 // One particle record in the pool (44 bytes).
 struct FOUNTAIN_PARTICLE
 {
@@ -88,7 +48,7 @@ struct FOUNTAIN_PARTICLE
         VEC3_UNION colour;  // +0x20 .. +0x2B
     };
 
-    void Setup(float positionX, float positionY, int particleType, FOUNTAIN_COORD *coordinator);
+    void Setup(float positionX, float positionY, int particleType, COORDINATOR_API *coordinator);
     void Update(float delta, float camX, float camZ);
     float AgeClamped();
 };
@@ -137,7 +97,7 @@ public:
 
     void LoadTextures(SERVICE *renderer);
     int RandType();
-    void Render(FOUNTAIN_PARTICLE *particle, FOUNTAIN_SEA *sea);
+    void Render(FOUNTAIN_PARTICLE *particle, SEA_API *sea);
     void Submit(SERVICE *renderer);
 
     dword unk_00;                    // +0x000
@@ -181,10 +141,10 @@ public:
     dword m_flags;                   // +0x00C
     char pad_010[0x74];              // +0x010 .. +0x083
     VAPI *m_api;                     // +0x084
-    SOUND_API *m_service3;           // +0x088 context 3
+    SOUND_API *m_soundService;       // +0x088 context 3
     SERVICE *m_renderer;             // +0x08C context 2
-    FOUNTAIN_COORD *m_coord;         // +0x090
-    FOUNTAIN_SEA *m_sea;             // +0x094
+    COORDINATOR_API *m_coordinator;  // +0x090
+    SEA_API *m_sea;                  // +0x094
     FOUNTAIN_PARTICLE *m_particles;  // +0x098
     int m_count;                     // +0x09C
     float m_matrix[16];              // +0x0A0 .. +0x0DF
