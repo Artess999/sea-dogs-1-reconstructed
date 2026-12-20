@@ -51,12 +51,12 @@ dword CINEMASUN::Init(void *api)
     m_active = 0;
     m_api = (VAPI *)api;
     m_renderer = (SERVICE *)m_api->v59(m_api->v50(), 2);
-    m_0C = 1;
+    m_flags = 1;
     m_dayFlag = 1;
-    m_9C = 0.0f;
-    m_A0 = 0.785375f;
-    m_A4 = 100.0f;
-    m_7350 = 0;
+    m_sunAzimuth = 0.0f;
+    m_sunElevation = 0.785375f;
+    m_sunSize = 100.0f;
+    unk_7350 = 0;
     m_presetIndex = 9;
     LoadWeatherIni();
     return 1;
@@ -67,12 +67,12 @@ dword CINEMASUN::Realize(dword delta)
     return 1;
 }
 
-dword CINEMASUN::f5(dword a, dword b, dword c)
+dword CINEMASUN::f5(dword, dword, dword)
 {
     return 1;
 }
 
-dword CINEMASUN::f4(dword a, dword b)
+dword CINEMASUN::f4(dword, dword)
 {
 
     if (!m_active)
@@ -82,8 +82,8 @@ dword CINEMASUN::f4(dword a, dword b)
     m_renderer->v27(0x14, 2);
     m_renderer->v27(0x1B, 1);
 
-    long texture = m_dayFlag ? m_textureSun : m_textureMoon;
-    m_renderer->v11(m_90, m_94, m_98, m_A4, (dword)texture, 0.0f, 1, 1, 0);
+    long selectedTexture = m_dayFlag ? m_textureSun : m_textureMoon;
+    m_renderer->v11(m_sunX, m_sunY, m_sunZ, m_sunSize, (dword)selectedTexture, 0.0f, 1, 1, 0);
 
     m_renderer->v27(0x13, 2);
     m_renderer->v27(0x14, 1);
@@ -122,8 +122,8 @@ dword CINEMASUN::ProcessMessage(MESSAGE *message)
 
                 memset(&m_current, 0, sizeof(m_current));
                 memcpy(&m_current, state, 0x128);
-                for (int i = 0; i < 4; ++i)
-                    memcpy(m_current.m_textures[i], state->m_textures[i], 0x30);
+                for (int textureIndex = 0; textureIndex < 4; ++textureIndex)
+                    memcpy(m_current.m_textures[textureIndex], state->m_textures[textureIndex], 0x30);
 
                 if (m_current.m_sunSize == 0.0f)
                 {
@@ -133,13 +133,13 @@ dword CINEMASUN::ProcessMessage(MESSAGE *message)
                     return 1;
                 }
 
-                m_A4 = m_current.m_sunSize;
-                m_9C = m_current.unk_18;
-                m_A0 = m_current.m_angle;
-                if (m_A4 < 0.0f)
+                m_sunSize = m_current.m_sunSize;
+                m_sunAzimuth = m_current.unk_18;
+                m_sunElevation = m_current.m_angle;
+                if (m_sunSize < 0.0f)
                 {
                     m_dayFlag = 0;
-                    m_A4 = m_A4 * -1.0f;
+                    m_sunSize = m_sunSize * -1.0f;
                 }
                 Apply();
                 return 1;
@@ -163,12 +163,12 @@ dword CINEMASUN::ProcessMessage(MESSAGE *message)
         {
             MESSAGE_PAYLOAD_FLOAT *payload = (MESSAGE_PAYLOAD_FLOAT *)&message->reserved;
             float value = payload->value;
-            for (int i = 0; i < m_count - 1; ++i)
+            for (int presetSlot = 0; presetSlot < m_count - 1; ++presetSlot)
             {
-                if (value >= m_presets[i].m_angle && value < m_presets[i + 1].m_angle)
+                if (value >= m_presets[presetSlot].m_angle && value < m_presets[presetSlot + 1].m_angle)
                 {
-                    m_presetIndex = i;
-                    m_current = m_presets[i];
+                    m_presetIndex = presetSlot;
+                    m_current = m_presets[presetSlot];
                     Apply();
                 }
             }
@@ -181,59 +181,59 @@ dword CINEMASUN::ProcessMessage(MESSAGE *message)
 
 void CINEMASUN::Apply()
 {
-    COORDINATOR_API *coord = (COORDINATOR_API *)m_api->v40(m_api->v42(g_coordinatorType, g_coordinatorClass));
-    if (!coord)
+    COORDINATOR_API *coordinator = (COORDINATOR_API *)m_api->v40(m_api->v42(g_coordinatorType, g_coordinatorClass));
+    if (!coordinator)
         return;
 
     if (!m_current.m_textureSun[0] || !m_current.m_textureMoon[0] || !m_current.m_textureSky[0]
         || !m_current.m_textureSea[0])
         return;
 
-    VEC3 vec;
-    ColorToVec(m_current.m_directSpectrum, &vec);
-    coord->SetVec3(0, &vec);
+    VEC3 colorVector;
+    ColorToVec(m_current.m_directSpectrum, &colorVector);
+    coordinator->SetVec3(0, &colorVector);
 
-    coord->SetFloat(3, m_current.m_fogDensity);
-    coord->SetInt(0, m_current.m_fogMax);
-    coord->SetFloat(2, m_current.m_ambient);
+    coordinator->SetFloat(3, m_current.m_fogDensity);
+    coordinator->SetInt(0, m_current.m_fogMax);
+    coordinator->SetFloat(2, m_current.m_ambient);
 
-    float x = (float)sin(m_9C) * (float)cos(m_A0) * 1000.0f;
-    m_90 = x;
-    float y = (float)sin(m_A0) * 1000.0f;
-    m_94 = y;
-    float z = (float)cos(m_9C) * (float)cos(m_A0) * 1000.0f;
-    m_98 = z;
+    float sunX = (float)sin(m_sunAzimuth) * (float)cos(m_sunElevation) * 1000.0f;
+    m_sunX = sunX;
+    float sunY = (float)sin(m_sunElevation) * 1000.0f;
+    m_sunY = sunY;
+    float sunZ = (float)cos(m_sunAzimuth) * (float)cos(m_sunElevation) * 1000.0f;
+    m_sunZ = sunZ;
 
-    float len = (float)sqrt(x * x + y * y + z * z);
-    float inv = 1.0f / len;
-    VEC3 dir;
-    dir.x = x * inv;
-    dir.y = y * inv;
-    dir.z = z * inv;
-    coord->SetVec3(1, &dir);
+    float sunLength = (float)sqrt(sunX * sunX + sunY * sunY + sunZ * sunZ);
+    float invLength = 1.0f / sunLength;
+    VEC3 sunDirection;
+    sunDirection.x = sunX * invLength;
+    sunDirection.y = sunY * invLength;
+    sunDirection.z = sunZ * invLength;
+    coordinator->SetVec3(1, &sunDirection);
 
-    coord->SetInt(2, m_current.m_fogColor);
+    coordinator->SetInt(2, m_current.m_fogColor);
 
-    ColorToVec(m_current.m_ambientSpectrum, &vec);
-    coord->SetVec3(2, &vec);
+    ColorToVec(m_current.m_ambientSpectrum, &colorVector);
+    coordinator->SetVec3(2, &colorVector);
 
-    coord->SetFloat(4, m_current.m_specular);
-    coord->SetInt(1, 0);
-    coord->SetFloat(6, m_current.m_seaSpeed);
-    coord->SetFloat(7, m_current.m_seaAmplitude);
-    coord->SetFloat(8, m_current.m_waterTransparency);
-    coord->SetInt(3, m_current.m_seaFrequency);
-    coord->SetInt(4, m_current.m_skyColor);
-    coord->SetInt(5, m_current.m_skySpecular);
-    coord->SetInt(6, (int)m_current.m_skyBrightArea);
+    coordinator->SetFloat(4, m_current.m_specular);
+    coordinator->SetInt(1, 0);
+    coordinator->SetFloat(6, m_current.m_seaSpeed);
+    coordinator->SetFloat(7, m_current.m_seaAmplitude);
+    coordinator->SetFloat(8, m_current.m_waterTransparency);
+    coordinator->SetInt(3, m_current.m_seaFrequency);
+    coordinator->SetInt(4, m_current.m_skyColor);
+    coordinator->SetInt(5, m_current.m_skySpecular);
+    coordinator->SetInt(6, (int)m_current.m_skyBrightArea);
 
     long skyId = (long)m_api->v42(g_sky, 0);
     if (skyId != -1)
     {
         (VAPI_EVENT_OF(m_api))(m_api, 0x0E, skyId & 0xFFFF, 0, g_skyFormat, m_current.m_skyTile, m_current.m_skySpeed,
                                ((-1 - m_current.m_skyFogNear) << 24), m_current.m_skySpecular,
-                               ((-1 - m_current.m_skyFogFar) << 24), m_current.m_skyColor, dir.x, dir.y, dir.z,
-                               m_current.m_skyBrightArea);
+                               ((-1 - m_current.m_skyFogFar) << 24), m_current.m_skyColor, sunDirection.x,
+                               sunDirection.y, sunDirection.z, m_current.m_skyBrightArea);
     }
 
     m_textureSun = (long)m_renderer->v06(m_current.m_textureSun);
@@ -243,43 +243,43 @@ void CINEMASUN::Apply()
     CINEMASUN_SKY *sky = (CINEMASUN_SKY *)m_api->v40(skyHandle);
     if (sky)
     {
-        long handle = (long)m_renderer->v06(m_current.m_textureSky);
-        if (handle >= 0)
-            sky->m_texture = handle;
+        long skyTexture = (long)m_renderer->v06(m_current.m_textureSky);
+        if (skyTexture >= 0)
+            sky->m_texture = skyTexture;
     }
 
     long seaHandle = (long)m_api->v42(g_sea, 0);
     SEA_SURFACE_API *sea = (SEA_SURFACE_API *)m_api->v40(seaHandle);
     if (sea)
     {
-        long handle = (long)m_renderer->v06(m_current.m_textureSea);
-        if (handle >= 0)
-            sea->s12((dword)handle);
+        long seaTexture = (long)m_renderer->v06(m_current.m_textureSea);
+        if (seaTexture >= 0)
+            sea->s12((dword)seaTexture);
     }
 
     (VAPI_EVENT_OF(m_api))(m_api, 0x0E, seaHandle, 0, g_modelFormat, m_current.m_seaSpeed, m_current.m_seaAmplitude,
                            m_current.m_seaTile, m_current.m_waterTransparency, m_current.m_seaFrequency,
-                           (long)m_api->v42(g_model, 0), m_90, m_94, m_98, m_current.m_ambient);
+                           (long)m_api->v42(g_model, 0), m_sunX, m_sunY, m_sunZ, m_current.m_ambient);
 
     m_active = 1;
 }
 
 void CINEMASUN::LoadWeatherIni()
 {
-    int period = 0;
-    char String1[256];
-    char Buffer[32];
-    char *EndPtr;
-    DWORD NumberOfBytesRead;
-    int v33;
-    HANDLE hFile;
-    char v35;
-    char *pLine;
+    int periodIndex = 0;
+    char tokenBuffer[256];
+    char headerBuffer[32];
+    char *endPtr;
+    DWORD bytesRead;
+    int currentKey;
+    HANDLE fileHandle;
+    char discardChar;
+    char *linePtr;
 
-    for (int i = 0; i < 25; ++i)
+    for (int presetSlot = 0; presetSlot < 25; ++presetSlot)
     {
-        for (int j = 0; j < 4; ++j)
-            strcpy(m_presets[i].m_textures[j], g_defaultTexture);
+        for (int textureIndex = 0; textureIndex < 4; ++textureIndex)
+            strcpy(m_presets[presetSlot].m_textures[textureIndex], g_defaultTexture);
     }
 
     char keyNames[31][36] = {"__THE__NEXT__TIME__PERIOD__",
@@ -314,187 +314,188 @@ void CINEMASUN::LoadWeatherIni()
                              "texture_sea",
                              "wind_speed"};
 
-    hFile = CreateFileA(g_weatherIni, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (hFile != INVALID_HANDLE_VALUE)
+    fileHandle =
+        CreateFileA(g_weatherIni, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    if (fileHandle != INVALID_HANDLE_VALUE)
     {
-        v33 = 0;
-        ReadFile(hFile, Buffer, 1, &NumberOfBytesRead, NULL);
-        if (Buffer[0] != '\n')
+        currentKey = 0;
+        ReadFile(fileHandle, headerBuffer, 1, &bytesRead, NULL);
+        if (headerBuffer[0] != '\n')
         {
-            char *p = Buffer;
+            char *readPtr = headerBuffer;
             do
             {
-                ++p;
-                ++v33;
-                ReadFile(hFile, p, 1, &NumberOfBytesRead, NULL);
-            } while (*p != '\n');
+                ++readPtr;
+                ++currentKey;
+                ReadFile(fileHandle, readPtr, 1, &bytesRead, NULL);
+            } while (*readPtr != '\n');
         }
-        Buffer[v33 - 1] = 0;
+        headerBuffer[currentKey - 1] = 0;
 
-        int v12;
-        int keyIndex;
-        char *keyName;
+        int tokenLength;
+        int keyMatchIndex;
+        char *candidateKeyName;
         for (;;)
         {
-            v12 = 0;
-            memset(String1, 0, sizeof(String1));
+            tokenLength = 0;
+            memset(tokenBuffer, 0, sizeof(tokenBuffer));
             while (1)
             {
-                if (!ReadFile(hFile, &String1[v12], 1, &NumberOfBytesRead, NULL) || !NumberOfBytesRead)
+                if (!ReadFile(fileHandle, &tokenBuffer[tokenLength], 1, &bytesRead, NULL) || !bytesRead)
                     goto done;
-                char c = String1[v12++];
-                if (c == ' ' || c == '\t')
+                char tokenChar = tokenBuffer[tokenLength++];
+                if (tokenChar == ' ' || tokenChar == '\t')
                     break;
             }
 
-            String1[v12 - 1] = 0;
-            SetFilePointer(hFile, -1, NULL, FILE_CURRENT);
+            tokenBuffer[tokenLength - 1] = 0;
+            SetFilePointer(fileHandle, -1, NULL, FILE_CURRENT);
 
-            keyIndex = 0;
-            keyName = keyNames[0];
-            while (lstrcmpiA(String1, keyName) != 0)
+            keyMatchIndex = 0;
+            candidateKeyName = keyNames[0];
+            while (lstrcmpiA(tokenBuffer, candidateKeyName) != 0)
             {
-                ++keyIndex;
-                keyName += 36;
-                if (keyIndex >= 31)
+                ++keyMatchIndex;
+                candidateKeyName += 36;
+                if (keyMatchIndex >= 31)
                     break;
             }
-            v33 = keyIndex;
-            if (keyIndex >= 31)
+            currentKey = keyMatchIndex;
+            if (keyMatchIndex >= 31)
                 continue;
 
             while (1)
             {
-                if (!ReadFile(hFile, String1, 1, &NumberOfBytesRead, NULL) || !NumberOfBytesRead)
+                if (!ReadFile(fileHandle, tokenBuffer, 1, &bytesRead, NULL) || !bytesRead)
                     goto done;
-                if (String1[0] != '\t' && String1[0] != ' ')
+                if (tokenBuffer[0] != '\t' && tokenBuffer[0] != ' ')
                     break;
             }
-            SetFilePointer(hFile, -1, NULL, FILE_CURRENT);
+            SetFilePointer(fileHandle, -1, NULL, FILE_CURRENT);
 
-            pLine = String1;
+            linePtr = tokenBuffer;
             while (1)
             {
-                if (!ReadFile(hFile, pLine, 1, &NumberOfBytesRead, NULL))
+                if (!ReadFile(fileHandle, linePtr, 1, &bytesRead, NULL))
                     goto done;
-                char ch = *pLine;
-                ++pLine;
-                if (ch == '\n' || ch == ' ' || ch == '\t' || NumberOfBytesRead != 1)
+                char readChar = *linePtr;
+                ++linePtr;
+                if (readChar == '\n' || readChar == ' ' || readChar == '\t' || bytesRead != 1)
                 {
-                    if (pLine[-1] != '\n')
+                    if (linePtr[-1] != '\n')
                     {
-                        while (ReadFile(hFile, &v35, 1, &NumberOfBytesRead, NULL) && NumberOfBytesRead == 1
-                               && v35 != '\n')
+                        while (ReadFile(fileHandle, &discardChar, 1, &bytesRead, NULL) && bytesRead == 1
+                               && discardChar != '\n')
                             ;
                     }
-                    if (pLine[-1] == '\n')
-                        pLine[-1] = 0;
-                    else if (NumberOfBytesRead == 1)
-                        pLine[-1] = 0;
+                    if (linePtr[-1] == '\n')
+                        linePtr[-1] = 0;
+                    else if (bytesRead == 1)
+                        linePtr[-1] = 0;
 
-                    switch (v33)
+                    switch (currentKey)
                     {
                         case 0:
-                            period = (int)strtoul(String1, &EndPtr, 0);
+                            periodIndex = (int)strtoul(tokenBuffer, &endPtr, 0);
                             break;
                         case 1:
-                            m_presets[period].m_angle = (float)strtoul(String1, &EndPtr, 0) * 24.0f;
-                            m_presets[period].m_angle =
-                                (float)(m_presets[period].m_angle + strtod(EndPtr + 1, &EndPtr));
+                            m_presets[periodIndex].m_angle = (float)strtoul(tokenBuffer, &endPtr, 0) * 24.0f;
+                            m_presets[periodIndex].m_angle =
+                                (float)(m_presets[periodIndex].m_angle + strtod(endPtr + 1, &endPtr));
                             break;
                         case 2:
-                            m_presets[period].m_fogColor = (dword)strtoul(String1, &EndPtr, 0) << 16;
-                            m_presets[period].m_fogColor |= (dword)strtoul(EndPtr + 1, &EndPtr, 0) << 8;
-                            m_presets[period].m_fogColor |= (dword)strtoul(EndPtr + 1, &EndPtr, 0);
+                            m_presets[periodIndex].m_fogColor = (dword)strtoul(tokenBuffer, &endPtr, 0) << 16;
+                            m_presets[periodIndex].m_fogColor |= (dword)strtoul(endPtr + 1, &endPtr, 0) << 8;
+                            m_presets[periodIndex].m_fogColor |= (dword)strtoul(endPtr + 1, &endPtr, 0);
                             break;
                         case 3:
-                            m_presets[period].m_fogMax = (int)strtoul(String1, &EndPtr, 0);
+                            m_presets[periodIndex].m_fogMax = (int)strtoul(tokenBuffer, &endPtr, 0);
                             break;
                         case 4:
-                            m_presets[period].m_fogDensity = (float)strtod(String1, &EndPtr);
+                            m_presets[periodIndex].m_fogDensity = (float)strtod(tokenBuffer, &endPtr);
                             break;
                         case 5:
-                            m_presets[period].m_ambient = (float)strtod(String1, &EndPtr);
+                            m_presets[periodIndex].m_ambient = (float)strtod(tokenBuffer, &endPtr);
                             break;
                         case 6:
-                            m_presets[period].m_ambientSpectrum = (dword)strtoul(String1, &EndPtr, 0) << 16;
-                            m_presets[period].m_ambientSpectrum |= (dword)strtoul(EndPtr + 1, &EndPtr, 0) << 8;
-                            m_presets[period].m_ambientSpectrum |= (dword)strtoul(EndPtr + 1, &EndPtr, 0);
+                            m_presets[periodIndex].m_ambientSpectrum = (dword)strtoul(tokenBuffer, &endPtr, 0) << 16;
+                            m_presets[periodIndex].m_ambientSpectrum |= (dword)strtoul(endPtr + 1, &endPtr, 0) << 8;
+                            m_presets[periodIndex].m_ambientSpectrum |= (dword)strtoul(endPtr + 1, &endPtr, 0);
                             break;
                         case 7:
-                            m_presets[period].m_skyBrightArea = (float)strtod(String1, &EndPtr);
+                            m_presets[periodIndex].m_skyBrightArea = (float)strtod(tokenBuffer, &endPtr);
                             break;
                         case 8:
-                            m_presets[period].m_directSpectrum = (dword)strtoul(String1, &EndPtr, 0) << 16;
-                            m_presets[period].m_directSpectrum |= (dword)strtoul(EndPtr + 1, &EndPtr, 0) << 8;
-                            m_presets[period].m_directSpectrum |= (dword)strtoul(EndPtr + 1, &EndPtr, 0);
+                            m_presets[periodIndex].m_directSpectrum = (dword)strtoul(tokenBuffer, &endPtr, 0) << 16;
+                            m_presets[periodIndex].m_directSpectrum |= (dword)strtoul(endPtr + 1, &endPtr, 0) << 8;
+                            m_presets[periodIndex].m_directSpectrum |= (dword)strtoul(endPtr + 1, &endPtr, 0);
                             break;
                         case 9:
-                            m_presets[period].m_specular = (float)strtod(String1, &EndPtr);
+                            m_presets[periodIndex].m_specular = (float)strtod(tokenBuffer, &endPtr);
                             break;
                         case 10:
-                            m_presets[period].m_contrast = (float)strtod(String1, &EndPtr);
+                            m_presets[periodIndex].m_contrast = (float)strtod(tokenBuffer, &endPtr);
                             break;
                         case 11:
-                            m_presets[period].m_skySpeed = (float)strtod(String1, &EndPtr);
+                            m_presets[periodIndex].m_skySpeed = (float)strtod(tokenBuffer, &endPtr);
                             break;
                         case 12:
-                            m_presets[period].m_skyFogNear = (int)strtoul(String1, &EndPtr, 0);
+                            m_presets[periodIndex].m_skyFogNear = (int)strtoul(tokenBuffer, &endPtr, 0);
                             break;
                         case 13:
-                            m_presets[period].m_skySpecular = (dword)strtoul(String1, &EndPtr, 0) << 16;
-                            m_presets[period].m_skySpecular |= (dword)strtoul(EndPtr + 1, &EndPtr, 0) << 8;
-                            m_presets[period].m_skySpecular |= (dword)strtoul(EndPtr + 1, &EndPtr, 0);
+                            m_presets[periodIndex].m_skySpecular = (dword)strtoul(tokenBuffer, &endPtr, 0) << 16;
+                            m_presets[periodIndex].m_skySpecular |= (dword)strtoul(endPtr + 1, &endPtr, 0) << 8;
+                            m_presets[periodIndex].m_skySpecular |= (dword)strtoul(endPtr + 1, &endPtr, 0);
                             break;
                         case 14:
-                            m_presets[period].m_skyFogFar = (int)strtoul(String1, &EndPtr, 0);
+                            m_presets[periodIndex].m_skyFogFar = (int)strtoul(tokenBuffer, &endPtr, 0);
                             break;
                         case 15:
-                            m_presets[period].m_skyColor = (dword)strtoul(String1, &EndPtr, 0) << 16;
-                            m_presets[period].m_skyColor |= (dword)strtoul(EndPtr + 1, &EndPtr, 0) << 8;
-                            m_presets[period].m_skyColor |= (dword)strtoul(EndPtr + 1, &EndPtr, 0);
+                            m_presets[periodIndex].m_skyColor = (dword)strtoul(tokenBuffer, &endPtr, 0) << 16;
+                            m_presets[periodIndex].m_skyColor |= (dword)strtoul(endPtr + 1, &endPtr, 0) << 8;
+                            m_presets[periodIndex].m_skyColor |= (dword)strtoul(endPtr + 1, &endPtr, 0);
                             break;
                         case 16:
-                            m_presets[period].m_skyTile = (float)strtod(String1, &EndPtr);
+                            m_presets[periodIndex].m_skyTile = (float)strtod(tokenBuffer, &endPtr);
                             break;
                         case 17:
-                            m_presets[period].m_seaSpeed = (float)strtod(String1, &EndPtr);
+                            m_presets[periodIndex].m_seaSpeed = (float)strtod(tokenBuffer, &endPtr);
                             break;
                         case 18:
-                            m_presets[period].m_seaAmplitude = (float)strtod(String1, &EndPtr);
+                            m_presets[periodIndex].m_seaAmplitude = (float)strtod(tokenBuffer, &endPtr);
                             break;
                         case 19:
-                            m_presets[period].m_seaFrequency = (int)strtoul(String1, &EndPtr, 0);
+                            m_presets[periodIndex].m_seaFrequency = (int)strtoul(tokenBuffer, &endPtr, 0);
                             break;
                         case 20:
-                            m_presets[period].m_waterTransparency = (float)strtod(String1, &EndPtr);
+                            m_presets[periodIndex].m_waterTransparency = (float)strtod(tokenBuffer, &endPtr);
                             break;
                         case 21:
-                            m_presets[period].m_seaTile = (float)strtod(String1, &EndPtr);
+                            m_presets[periodIndex].m_seaTile = (float)strtod(tokenBuffer, &endPtr);
                             break;
                         case 22:
-                            m_presets[period].m_sunSize = (float)strtod(String1, &EndPtr);
+                            m_presets[periodIndex].m_sunSize = (float)strtod(tokenBuffer, &endPtr);
                             break;
                         case 23:
-                            m_presets[period].m_moonSize = (float)strtod(String1, &EndPtr);
+                            m_presets[periodIndex].m_moonSize = (float)strtod(tokenBuffer, &endPtr);
                             break;
                         case 24:
-                            m_presets[period].m_moonAngle = (float)strtod(String1, &EndPtr);
+                            m_presets[periodIndex].m_moonAngle = (float)strtod(tokenBuffer, &endPtr);
                             break;
                         case 25:
-                            m_presets[period].m_flags = (int)strtoul(String1, &EndPtr, 0);
+                            m_presets[periodIndex].m_flags = (int)strtoul(tokenBuffer, &endPtr, 0);
                             break;
                         case 26:
-                            strcat(m_presets[period].m_textureSun, String1);
+                            strcat(m_presets[periodIndex].m_textureSun, tokenBuffer);
                             break;
                         case 27:
-                            strcat(m_presets[period].m_textureMoon, String1);
+                            strcat(m_presets[periodIndex].m_textureMoon, tokenBuffer);
                             break;
                         case 28:
-                            strcat(m_presets[period].m_textureSky, String1);
+                            strcat(m_presets[periodIndex].m_textureSky, tokenBuffer);
                             break;
                         case 29:
-                            strcat(m_presets[period].m_textureSea, String1);
+                            strcat(m_presets[periodIndex].m_textureSea, tokenBuffer);
                             break;
                         default:
                             break;
@@ -504,7 +505,7 @@ void CINEMASUN::LoadWeatherIni()
             }
         }
 done:
-        m_count = period + 1;
-        CloseHandle(hFile);
+        m_count = periodIndex + 1;
+        CloseHandle(fileHandle);
     }
 }
