@@ -3,24 +3,24 @@
 #include <string.h>
 #include "SQUAD_CONTROL.h"
 
-SQC_PATH::SQC_PATH(const char *a2, const char *a3, const char *a4)
+SQC_PATH::SQC_PATH(const char *pathSuffix, const char *pathPrefix, const char *language)
 {
     GetCurrentDirectoryA(0xFF, m_path);
     strcat(m_path, "\\");
-    if (a3)
-        strcat(m_path, a3);
-    if (a2)
-        strcat(m_path, a2);
+    if (pathPrefix)
+        strcat(m_path, pathPrefix);
+    if (pathSuffix)
+        strcat(m_path, pathSuffix);
     m_language[0] = 0;
-    if (a4)
-        strcpy(m_language, a4);
+    if (language)
+        strcpy(m_language, language);
     m_iniPath[0] = 0;
-    if (a4)
-        sprintf(m_iniPath, Format, a4);
+    if (language)
+        sprintf(m_iniPath, g_strInterfaceIniPathFormat, language);
 }
 
 dword SQC_PATH::ReadIni(const char *app, const char *key, char *out)
 {
     *out = 0;
-    return GetPrivateProfileStringA(app, key, g_defaultString, out, 0x400, m_iniPath);
+    return GetPrivateProfileStringA(app, key, g_iniDefaultString, out, 0x400, m_iniPath);
 }

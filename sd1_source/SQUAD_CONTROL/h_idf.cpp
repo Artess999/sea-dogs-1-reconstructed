@@ -7,7 +7,7 @@ SQC_IDF::SQC_IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
-    m_header2 = 0;
+    unk_000C = 0;
     m_offsets = 0;
     m_keys = 0;
     m_currentRecord = 0xFFFFFFFF;

@@ -2,54 +2,55 @@
 #include <string.h>
 #include "SQUAD_CONTROL.h"
 
-int SQC_KEY_TABLE::Find(dword a2, dword a3)
+int SQC_KEY_TABLE::Find(dword eventType, dword keyCode)
 {
     for (int i = 0; i < 96; ++i)
     {
-        if (m_entries[i].m_00 == a2 && (m_entries[i].m_0C == a3 || m_entries[i].m_10 == a3))
+        if (m_keys[i].m_eventType == eventType
+            && (m_keys[i].m_primaryKey == keyCode || m_keys[i].m_secondaryKey == keyCode))
             return i;
     }
     return -1;
 }
 
-const char *__fastcall SQC_FindChar(const char *text, const char *ch)
+const char *__fastcall SQC_FindChar(const char *text, const char *substring)
 {
-    if (!text || !ch)
+    if (!text || !substring)
         return 0;
     if (!strlen(text))
         return 0;
 
     int textLen = (int)strlen(text);
-    int chLen = (int)strlen(ch);
-    const char *p = text;
-    const char *q = ch;
+    int subLen = (int)strlen(substring);
+    const char *scan = text;
+    const char *subScan = substring;
     int pos = 0;
 
     if (textLen > 0)
     {
         do
         {
-            const char *p0 = p;
-            if (*p == *q)
+            const char *matchStart = scan;
+            if (*scan == *subScan)
             {
                 int i = 0;
-                if (chLen <= 0)
+                if (subLen <= 0)
                     goto found;
                 while (1)
                 {
-                    char c0 = *q;
-                    char c1 = *p;
-                    ++q;
-                    ++p;
-                    if (c1 != c0)
+                    char subChar = *subScan;
+                    char textChar = *scan;
+                    ++subScan;
+                    ++scan;
+                    if (textChar != subChar)
                         break;
-                    if (++i >= chLen)
+                    if (++i >= subLen)
                         goto found;
                 }
-                q = ch;
-                p = p0;
+                subScan = substring;
+                scan = matchStart;
             }
-            ++p;
+            ++scan;
             ++pos;
         } while (pos < textLen);
         return 0;
@@ -58,9 +59,9 @@ const char *__fastcall SQC_FindChar(const char *text, const char *ch)
         return 0;
 
 found:
-    while (*p == ' ')
-        ++p;
-    return p;
+    while (*scan == ' ')
+        ++scan;
+    return scan;
 }
 
 const char *__fastcall SQC_SkipToChar(const char *text, char *out, const char *stop)
@@ -68,22 +69,22 @@ const char *__fastcall SQC_SkipToChar(const char *text, char *out, const char *s
     if (!text || !out || !stop)
         return 0;
 
-    const char *p = text;
-    char *d = out;
+    const char *src = text;
+    char *dst = out;
     int len = (int)strlen(text);
     int remain = len - 1;
     if (len != 0)
     {
-        char delim = *stop;
+        char delimiter = *stop;
         do
         {
-            if (*p == delim)
+            if (*src == delimiter)
                 break;
-            *d++ = *p++;
+            *dst++ = *src++;
         } while (remain--);
     }
-    *d = 0;
+    *dst = 0;
     if (remain <= 0)
-        return p;
-    return p + 1;
+        return src;
+    return src + 1;
 }

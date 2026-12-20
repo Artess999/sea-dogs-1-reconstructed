@@ -18,9 +18,9 @@ int SQC_ACTION_ICON::Setup(VAPI *api, SERVICE *service, const char *name)
         return 0;
 
     char buf[260];
-    wsprintfA(buf, aIconsSATf, name);
+    wsprintfA(buf, g_strIconsActionActiveTfFormat, name);
     m_texActive = service->v06(buf);
-    wsprintfA(buf, aIconsSNTf, name);
+    wsprintfA(buf, g_strIconsActionNormalTfFormat, name);
     m_texNormal = service->v06(buf);
     RECT rc = {0, 0, 64, 50};
     RECT srcRect = {0, 0, 64, 50};
@@ -73,13 +73,13 @@ int SQC_COMMAND::Setup(VAPI *api, SERVICE *service)
     if (!service)
         return 0;
 
-    strcpy(m_text, aNoCommand);
-    m_texture = service->v06(aIconsCommandTe);
+    strcpy(m_text, g_strNoCommand);
+    m_texture = service->v06(g_strIconsCommandTextTf);
     RECT rc = {0, 0, 128, 20};
     RECT srcRect = {0, 0, 128, 20};
     RECT texRect = {0, 0, 128, 128};
     m_quad.SetupEx(m_texture, rc, service, texRect, srcRect);
-    m_font = api->v87(aArial_0, 10, 0);
+    m_font = api->v87(g_strArial, 10, 0);
     api->v88((dword)m_font);
     m_textWidth = api->v93(m_text);
     return 1;
