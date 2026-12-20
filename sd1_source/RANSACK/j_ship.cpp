@@ -294,7 +294,7 @@ void RansackShipExchange::Show()
         m_takePrizeFlag = 1;
     }
 
-    int lines = 6 - ((int)g_monthCount - 1) / 2;
+    int lines = 6 - ((int)g_playerRankNum - 1) / 2;
     if (lines < 1)
         lines = 1;
     char buffer[256];
@@ -537,7 +537,7 @@ int RansackShipExchange::SwapShips()
 
     m_host->Send_Message(0x0E, m_host->FindEntityByName(g_strSquadControl, 0), 0, 0);
 
-    int result = 6 - ((int)g_monthCount - 1) / 2;
+    int result = 6 - ((int)g_playerRankNum - 1) / 2;
     if (result < 1)
         result = 1;
     result -= static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_stats.m_shipClass;
@@ -637,7 +637,7 @@ void __fastcall RansackShipExchangeButtonNotify(RansackButton *button, RansackSh
 
             case 3:
             {
-                int limit = 6 - ((int)g_monthCount - 1) / 2;
+                int limit = 6 - ((int)g_playerRankNum - 1) / 2;
                 if (limit < 1)
                     limit = 1;
                 if (static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_stats.m_shipClass < limit)

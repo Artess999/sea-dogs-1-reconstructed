@@ -83,7 +83,7 @@ extern API2D *g_renderer;
 extern dword g_requestedScreen;
 extern dword g_ownShipIndex;
 extern dword g_targetShipIndex;
-extern dword g_monthCount;
+extern dword g_playerRankNum;
 extern dword g_clearTargetHullOnExit;
 extern dword g_backgroundImage;
 extern dword g_backgroundOffsetX;

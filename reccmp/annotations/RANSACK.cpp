@@ -37,7 +37,7 @@ dword g_ownShipIndex;
 // GLOBAL: RANSACK 0x1001821c
 dword g_targetShipIndex;
 // GLOBAL: RANSACK 0x10018240
-dword g_monthCount;
+dword g_playerRankNum;
 // GLOBAL: RANSACK 0x10018ccc
 dword g_clearTargetHullOnExit;
 // GLOBAL: RANSACK 0x10019a8c
