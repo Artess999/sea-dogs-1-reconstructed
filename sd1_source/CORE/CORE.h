@@ -157,8 +157,8 @@ struct CORE_PLAYER_PROFILE
     int unk_048;             // +0x048 (player+0x1C0)
     int isPlayer;            // +0x04C (player+0x1C4)
     int nation;              // +0x050 (player+0x1C8)
-    int monthCount;          // +0x054 (player+0x1CC)
-    int timeAccum;           // +0x058 (player+0x1D0)
+    int rankNum;             // +0x054 (player+0x1CC) rank number
+    int experience;          // +0x058 (player+0x1D0) experience points
     int items[128];          // +0x05C (player+0x1D4)
     int unk_3D4;             // +0x25C (player+0x3D4)
     int reputation;          // +0x260 (player+0x3D8) reputation score
@@ -279,13 +279,13 @@ public:
     int LoadFromBuffer(CORE_PLAYER_SAVE *buffer);
     CORE_PLAYER_SAVE *SaveRecord(dword *size);
     int LoadRecord(CORE_PLAYER_SAVE *buffer);
-    int AdvanceTime(int delta);
+    int UpdateExperience(int delta);
     int SetChildSlot(CORE_PLAYER *other);
     int RemoveChildSlot(CORE_PLAYER *other);
     int FindChildSlot(CORE_PLAYER *other);
 
     byte unk_004[0x80];             // +0x004 .. +0x083
-    int m_elapsedTime;              // +0x084
+    int m_nextRank;                 // +0x084 experience required for next rank
     int m_levelUpPending;           // +0x088
     dword unk_08C;                  // +0x08C
     dword *m_pMarqueStates;         // +0x090

@@ -614,7 +614,7 @@ int LCORE::LoadCharacterFiles()
             ReadFile(ship, p->unk_4B0, 0x24u, &got, 0);
             CloseHandle(ship);
         }
-        p->AdvanceTime(0);
+        p->UpdateExperience(0);
         p->m_date.Set(1601, 6, 12, 17, 0);
         p->m_state = 3;
         if (p->m_profile.isPlayer == 1)
