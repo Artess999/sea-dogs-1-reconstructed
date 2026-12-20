@@ -46,9 +46,9 @@ dword SUN::Init(void *api)
     if (!m_renderer)
         return 0;
 
-    m_service3 = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
+    m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
 
-    if (!m_service3)
+    if (!m_soundService)
         return 0;
 
     m_coordinator = 0;
@@ -175,10 +175,10 @@ dword SUN::Realize(dword, dword viewIndex)
         if (sky)
             sky->m_texture = m_renderer->LoadTextureResource((dword)preset->m_textureSky);
 
-        SEA_SURFACE_API *sea = (SEA_SURFACE_API *)m_api->GetEntity(m_api->FindEntityByName("sea", 0));
+        SEA_API *sea = (SEA_API *)m_api->GetEntity(m_api->FindEntityByName("sea", 0));
 
         if (sea)
-            sea->s12((dword)m_renderer->LoadTextureResource((dword)preset->m_textureSea));
+            sea->SetSaved((dword)m_renderer->LoadTextureResource((dword)preset->m_textureSea));
 
         m_fade = 0.0f;
     }
@@ -365,7 +365,7 @@ dword SUN::Execute(dword delta)
     {
         randomDelay = (dword)(15000 * rand()) / 0x7FFF;
         g_funderTime = randomDelay + GetTickCount() + 10000;
-        m_service3->PlaySoundByName("funder", 0, 0);
+        m_soundService->PlaySoundByName("funder", 0, 0);
     }
 
     timeStep = delta * m_speed;
