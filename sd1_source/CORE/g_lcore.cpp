@@ -510,7 +510,7 @@ int LCORE::LoadCharacters()
             node->player = p;
             p->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
             p->m_pMarqueStates = &g_marqueStates[0];
-            p->m_pNationCount = &g_nationTable.count;
+            p->m_pWorldTable = &g_nationTable.count;
             VAPI_SEND_MESSAGE_OF(iface)(iface, 704, iface->GetSelectedEntityId(), 0, g_coreCharacterDataArgTypes,
                                         p->m_profile.nodeHandle, 12, zeroArgBlock, 12, zeroArgBlock);
             VAPI_SEND_MESSAGE_OF(iface)(iface, 14, ev, 0, g_argTypeCoreCharacterData, 0);
@@ -839,7 +839,7 @@ int LCORE::CheckQuests()
                         CORE_Trace(this, g_traceObtainReputation);
                         dword value = CoreReadDword(&cursor);
                         CORE_PLAYER *cur = m_players[m_selectedPlayer];
-                        if (cur->m_profile.experience >= (int)value)
+                        if (cur->m_profile.reputation >= (int)value)
                             advance = 1;
                         break;
                     }
@@ -965,12 +965,11 @@ int LCORE::CheckQuests()
 // 0x10009A30: HandlePlayerDeath (player death / event handling).
 // ---------------------------------------------------------------------------
 
-int LCORE::HandlePlayerDeath(CORE_PACKET *packet)
+void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
 {
     m_questCheckPending = 1;
     if (!packet)
-        return 0;
-    int result = 0;
+        return;
     CORE_PLAYER *p = 0;
     if (packet->argument == 2011)
     {
@@ -1020,7 +1019,7 @@ int LCORE::HandlePlayerDeath(CORE_PACKET *packet)
             }
             m_returnToMenu = 1;
             unk_330 = 1;
-            result = m_slots[m_mode].iface->SetWatcherLimit(1);
+            m_slots[m_mode].iface->SetWatcherLimit(1);
             m_slots[0].name[0] = 0;
             if (m_slots[0].iface)
             {
@@ -1088,7 +1087,7 @@ int LCORE::HandlePlayerDeath(CORE_PACKET *packet)
             }
             m_returnToMenu = 1;
             unk_330 = 1;
-            result = m_slots[m_mode].iface->SetWatcherLimit(1);
+            m_slots[m_mode].iface->SetWatcherLimit(1);
             m_slots[0].name[0] = 0;
             if (m_slots[0].iface)
             {
@@ -1118,7 +1117,6 @@ int LCORE::HandlePlayerDeath(CORE_PACKET *packet)
         } while (m_questAdvanced);
         m_questCheckPending = 0;
     }
-    return result;
 }
 
 // ---------------------------------------------------------------------------

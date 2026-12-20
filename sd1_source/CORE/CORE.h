@@ -161,9 +161,9 @@ struct CORE_PLAYER_PROFILE
     int timeAccum;           // +0x058 (player+0x1D0)
     int items[128];          // +0x05C (player+0x1D4)
     int unk_3D4;             // +0x25C (player+0x3D4)
-    int experience;          // +0x260 (player+0x3D8)
+    int reputation;          // +0x260 (player+0x3D8) reputation score
     int originalNation;      // +0x264 (player+0x3DC)
-    int reputation;          // +0x268 (player+0x3E0)
+    int freeSkillPoints;     // +0x268 (player+0x3E0) unspent skill points
     int flags;               // +0x26C (player+0x3E4)
     char model[0x20];        // +0x270 (player+0x3E8)
     char shipName[0x20];     // +0x290 (player+0x408)
@@ -291,7 +291,7 @@ public:
     dword *m_pMarqueStates;         // +0x090
     int m_stateFlags;               // +0x094
     dword unk_098;                  // +0x098
-    dword *m_pNationCount;          // +0x09C
+    dword *m_pWorldTable;           // +0x09C shared world/island table header (islands_x.idf)
     dword unk_0A0;                  // +0x0A0
     dword unk_0A4;                  // +0x0A4
     dword unk_0A8;                  // +0x0A8
@@ -568,7 +568,7 @@ public:
     int AdvanceStoryLine(int index);                         // 0x10008F00
     int SetStoryLineQuest(const char *story, char *quest);   // 0x100090F0
     int CheckQuests();                                       // 0x100092D0
-    int HandlePlayerDeath(CORE_PACKET *packet);              // 0x10009A30
+    void HandlePlayerDeath(CORE_PACKET *packet);             // 0x10009A30
     int RestoreGameState();                                  // 0x10009FF0
     int SaveGame(const char *file);                          // 0x1000A430
     int LoadGame(const char *file);                          // 0x1000B0F0
@@ -591,7 +591,7 @@ public:
     SERVICE *m_service;            // +0x088
     API2D *m_renderer;             // +0x08C
     SOUND_API *m_audio;            // +0x090
-    void *m_service4;              // +0x094
+    void *m_movieApi;              // +0x094 GetService(-1, 4): engine SERVER_API_4 movie interface (m_api4)
     CORE_PLAYER **m_players;       // +0x098
     int m_sublevel;                // +0x09C
     int m_playerCount;             // +0x0A0
