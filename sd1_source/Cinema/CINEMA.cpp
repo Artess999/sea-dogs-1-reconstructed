@@ -130,7 +130,7 @@ CINEMA::~CINEMA()
     }
 
     if (m_keepResources)
-        m_service3->v08((dword)-1);
+        m_soundService->ReleaseSound((dword)-1);
 
     if (m_data)
         operator delete(m_data);
@@ -151,8 +151,8 @@ CINEMA::~CINEMA()
 dword CINEMA::Init(void *api)
 {
     m_api = (VAPI *)api;
-    m_service2 = (CINEMA_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
-    m_service3 = (CINEMA_SERVICE *)m_api->GetService(m_api->GetLayerId(), 3);
+    m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
 
     memset(m_frames, 0, 0x80);
     m_frameCount = 0;
@@ -218,7 +218,7 @@ dword CINEMA::ProcessMessage(LPBYTE pData)
             char buffer[0x80];
             memcpy(buffer, &((MESSAGE_CURSOR *)pData)->payload.word.word1, count);
             Load(buffer);
-            m_service2->v15(0.1f);
+            m_renderService->SetGamma(0.1f);
         }
     }
     return 1;
@@ -683,7 +683,7 @@ void CINEMA::CreateFrameA(const char *FileName)
 
     VAPI *view = (VAPI *)m_api->GetCoreInterface((dword)-1);
     view->SetCoreState(m_api->GetLayerId(), 0, 1, 0);
-    m_service2->v30();
+    m_renderService->ResetLayerLights();
     m_frameCount++;
     dword shaderId = m_api->CreateEntityDefault(g_strShader_3, 0x200, 0);
     m_api->Send_Message(0x0D, shaderId, 0, g_strLll_3, 1, 1, 1000);
@@ -702,7 +702,7 @@ void CINEMA::CreateFrameB(const char *FileName)
 
     m_frames[1] = new CINEMA_FRAME;
     m_frames[1]->Init(m_viewObj);
-    m_frames[1]->m_service3 = m_service3;
+    m_frames[1]->m_soundService = m_soundService;
     m_frames[1]->OpenFile(FileName);
     m_frames[1]->m_keepFlag = m_keepResources;
 
@@ -724,7 +724,7 @@ void CINEMA::CreateFrameB(const char *FileName)
     frameView.flag = -1;
     m_frames[1]->m_view = m_viewObj->AddCamera(&frameView);
     view->SetCoreState((dword)m_firstId, 1, 1, 0);
-    m_frames[1]->m_service2->v30();
+    m_frames[1]->m_renderService->ResetLayerLights();
     m_frameCount++;
 }
 
@@ -764,7 +764,7 @@ void CINEMA::CreateFrameC(const char *FileName)
     frameView.flag = -1;
     m_frames[m_frameCount]->m_view = viewObj->AddCamera(&frameView);
     view->SetCoreState(m_ids[m_frameCount], 1, 1, 0);
-    m_frames[m_frameCount]->m_service2->v30();
+    m_frames[m_frameCount]->m_renderService->ResetLayerLights();
     m_frameCount++;
 }
 
@@ -812,8 +812,8 @@ CINEMA_FRAME::~CINEMA_FRAME()
 dword CINEMA_FRAME::Init(void *api)
 {
     m_api = (VAPI *)api;
-    m_service2 = (CINEMA_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
-    m_service3 = (CINEMA_SERVICE *)m_api->GetService(m_api->GetLayerId(), 3);
+    m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
     m_api->UnknownStub54(m_api->GetLayerId(), 1);
 
     m_view = -1;
@@ -847,7 +847,9 @@ dword CINEMA_FRAME::Init(void *api)
     m_api->CreateEntityDefault(g_strAlphaBlender, 0x200, 0);
     VEC3 vectorA = {5.0f, 5.0f, 5.0f};
     VEC3 vectorB = {0.0f, 0.0f, 0.0f};
-    m_service3->v05(vectorA, vectorB);
+    m_soundService->SetSoundParams(FloatBitsToDword(vectorA.x), FloatBitsToDword(vectorA.y),
+                                   FloatBitsToDword(vectorA.z), FloatBitsToDword(vectorB.x),
+                                   FloatBitsToDword(vectorB.y), FloatBitsToDword(vectorB.z));
     return 1;
 }
 
@@ -1009,7 +1011,7 @@ dword CINEMA_FRAME::CreateEvent(CINEMA_RECORD record, void *payload)
             return entityId;
         }
         case 13:
-            return m_service3->v01(payload, 0, payload36->unk_20 | 2);
+            return (dword)m_soundService->PlaySoundByName((const char *)payload, 0, payload36->unk_20 | 2);
         default:
             return (dword)-1;
     }
@@ -1136,9 +1138,9 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             long coordId = (long)m_api->FindEntityByName(g_strCoordinator_7, g_strCoordinator_6);
             if (coordId >= 0)
             {
-                CINEMA_COORD_OBJ *coord = (CINEMA_COORD_OBJ *)m_api->GetEntity((dword)coordId);
+                COORDINATOR_API *coord = (COORDINATOR_API *)m_api->GetEntity((dword)coordId);
                 if (coord)
-                    coord->SetFloat(1, flagPayload->unk_10.dwordValue);
+                    coord->SetFloat(1, DwordBitsToFloat(flagPayload->unk_10.dwordValue));
             }
             m_api->Send_Message(0x0D, flagId, 0, g_strBf, 76, (double)flagPayload->unk_10.floatValue);
             if (flagPayload->linkTargetId < 0)
@@ -1238,11 +1240,11 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             VAPI *view = (VAPI *)m_api->GetCoreInterface((dword)-1);
             if (view)
             {
-                CINEMA_EVENT_OBJ *timeObject = (CINEMA_EVENT_OBJ *)view->Send_Message(0xBC5, 5, 0, 0);
+                PLAYER *timeObject = (PLAYER *)view->Send_Message(0xBC5, 5, 0, 0);
                 if (timeObject)
                 {
-                    unsigned int minute = timeObject->m_minute;
-                    int hour = timeObject->m_hour;
+                    unsigned int minute = timeObject->m_date.m_minute;
+                    int hour = timeObject->m_date.m_hour;
                     float timeOfDay = (float)minute * 0.016666668f + hour;
                     m_timeOfDay = timeOfDay;
                     if (cinemaSunId < 0)
@@ -1263,7 +1265,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             if ((int)record.size == 36)
             {
                 const CINEMA_PAYLOAD_36 *payload36 = (const CINEMA_PAYLOAD_36 *)payload;
-                m_service3->v01(payload, 0, payload36->unk_20);
+                m_soundService->PlaySoundByName((const char *)payload, 0, payload36->unk_20);
             }
             else if ((int)record.size == 4)
             {
@@ -1271,13 +1273,13 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
                 int value = intPayload->value;
                 if (value < 0)
                     return 0;
-                m_service3->v01(0, 0, (dword)(-value));
+                m_soundService->PlaySoundByName(0, 0, (dword)(-value));
             }
             return 0;
         case 14:
         {
             const CINEMA_PAYLOAD_36 *payload36 = (const CINEMA_PAYLOAD_36 *)payload;
-            m_service3->v04(payload, payload36->unk_20);
+            m_soundService->PlayMusic((char *)payload, payload36->unk_20);
         }
             return 0;
         case 34:
@@ -1314,7 +1316,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             m_done = 1;
             return 0;
         case 36:
-            m_service2->v15(((const CINEMA_FLOAT_PAYLOAD *)payload)->value);
+            m_renderService->SetGamma(((const CINEMA_FLOAT_PAYLOAD *)payload)->value);
             return 0;
         case 37:
             m_flicker = 1;
@@ -1380,11 +1382,13 @@ void CINEMA_FRAME::LoadModel(void *payload)
         m_modelTexB = texture;
     }
 
-    CINEMA_SERVICE *service = m_service2;
+    SERVICE *service = m_renderService;
     boundsZ = model->m_boundsA.z;
     boundsY = model->m_boundsA.y;
     boundsX = model->m_boundsA.x;
-    double meshRadius = service->v19(texture, &model->m_boundsB.x, &model->m_boundsA.x);
+    float meshRadius =
+        service->GetBounds(reinterpret_cast<const float &>(texture), PointerBitsToFloat(&model->m_boundsB.x),
+                           PointerBitsToFloat(&model->m_boundsA.x));
     model->m_radius = (float)(meshRadius + sqrt(boundsX * boundsX + boundsY * boundsY + boundsZ * boundsZ)) * 15.0f;
     memset(&model->unk_128, 0, sizeof(model->unk_128));
     model->x = record.x;
@@ -1396,23 +1400,25 @@ void CINEMA_FRAME::LoadModel(void *payload)
 
     if (isVariantA)
     {
-        m_service2->v21(&boundsY, &boundsZ, m_modelTexA, 109);
-        m_service2->v23(m_modelTexA, 0.0f);
+        m_renderService->GetTrack((dword)&boundsY, (dword)&boundsZ, m_modelTexA, 109);
+        m_renderService->ComputeAnimation(m_modelTexA, 0.0f);
         long alphaId = (long)m_api->FindEntityByName(g_strAlphaBlender_3, 0);
         if (alphaId < 0)
             return;
-        CINEMA_EVENT_OBJ *alpha = (CINEMA_EVENT_OBJ *)m_api->Send_Message(0x10001, (dword)alphaId, 0, g_strL_5, 0);
-        alpha->SetTextureHandle(model->m_handle);
-        alpha->SetMatrix(model->m_matrix);
+        ALPHABLENDER_ITEM_API *alpha =
+            (ALPHABLENDER_ITEM_API *)m_api->Send_Message(0x10001, (dword)alphaId, 0, g_strL_5, 0);
+        alpha->Load(model->m_handle);
+        alpha->SetMatrix((ALPHABLENDER_MATRIX *)model->m_matrix);
     }
     else
     {
         long alphaId = (long)m_api->FindEntityByName(g_strAlphaBlender_4, 0);
         if (alphaId < 0)
             return;
-        CINEMA_EVENT_OBJ *alpha = (CINEMA_EVENT_OBJ *)m_api->Send_Message(0x10001, (dword)alphaId, 0, g_strL_6, 0);
-        alpha->SetTextureHandle(model->m_handle);
-        alpha->SetMatrix(model->m_matrix);
+        ALPHABLENDER_ITEM_API *alpha =
+            (ALPHABLENDER_ITEM_API *)m_api->Send_Message(0x10001, (dword)alphaId, 0, g_strL_6, 0);
+        alpha->Load(model->m_handle);
+        alpha->SetMatrix((ALPHABLENDER_MATRIX *)model->m_matrix);
     }
 }
 
@@ -1507,7 +1513,7 @@ void CINEMA_FRAME::Cleanup()
     {
         CINEMA_RECORD *record = recordCursor;
         if (record->type == 13)
-            m_service3->v08(((CINEMA_EVENT_RECORD *)record)->eventId);
+            m_soundService->ReleaseSound(((CINEMA_EVENT_RECORD *)record)->eventId);
         if ((int)record->size > 0)
             recordCursor = record->Next();
         else
@@ -1555,7 +1561,7 @@ dword CINEMA_FRAME::Execute(dword delta)
 
     if ((float)m_trackCount > frameTime)
     {
-        m_service2->v23(m_modelTexA, frameTime);
+        m_renderService->ComputeAnimation(m_modelTexA, frameTime);
     }
     else if (m_nextTime < 0 && !unk_B0)
     {

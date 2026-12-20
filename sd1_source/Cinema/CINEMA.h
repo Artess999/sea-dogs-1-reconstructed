@@ -7,6 +7,11 @@
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
+#include "service.h"
+#include "sound_api.h"
+#include "engine_views.h"
+#include "game_views.h"
+#include "player_types.h"
 
 struct CINE_DWORD3
 {
@@ -160,61 +165,6 @@ struct CINEMA_EVENT_RECORD
     dword eventId;         // +0x0C
 };
 
-// The engine service object returned by VAPI::v59.
-class CINEMA_SERVICE
-{
-public:
-    virtual ~CINEMA_SERVICE();                              // +0x00
-    virtual dword v01(void *data, dword reserved, dword flags);  // +0x04
-    virtual void v02();                                     // +0x08
-    virtual void v03();                                     // +0x0C
-    virtual void v04(void *data, dword flags);              // +0x10
-    virtual void v05(VEC3 vectorA, VEC3 vectorB);           // +0x14
-    virtual void v06();                                     // +0x18
-    virtual void v07();                                     // +0x1C
-    virtual void v08(dword eventId);                        // +0x20
-    virtual void v09();                                     // +0x24
-    virtual void v10();                                     // +0x28
-    virtual void v11();                                     // +0x2C
-    virtual void v12();                                     // +0x30
-    virtual void v13();                                     // +0x34
-    virtual void v14();                                     // +0x38
-    virtual void v15(float value);                          // +0x3C
-    virtual void v16();                                     // +0x40
-    virtual void v17();                                     // +0x44
-    virtual void v18();                                     // +0x48
-    virtual double v19(dword handle, float *boundsA, float *boundsB);  // +0x4C
-    virtual void v20();                                     // +0x50
-    virtual void *v21(void *points, void *other, dword handle, dword groupIndex);  // +0x54
-    virtual void v22();                                     // +0x58
-    virtual float v23(dword handle, float value);           // +0x5C
-    virtual void v24();                                     // +0x60
-    virtual void v25();                                     // +0x64
-    virtual void v26();                                     // +0x68
-    virtual void v27(dword state, dword value);             // +0x6C
-    virtual dword v28(dword state, dword *outValue);        // +0x70
-    virtual void *v29();                                    // +0x74
-    virtual void v30();                                     // +0x78
-};
-
-// Result of the cinema event dispatcher (v46).
-class CINEMA_EVENT_OBJ
-{
-public:
-    virtual void SetTextureHandle(dword handle);  // +0x00
-    virtual void unkSlot04();                     // +0x04
-    virtual void unkSlot08();                     // +0x08
-    virtual void unkSlot0C();                     // +0x0C
-    virtual void unkSlot10();                     // +0x10
-    virtual void unkSlot14();                     // +0x14
-    virtual void unkSlot18();                     // +0x18
-    virtual void SetMatrix(void *matrix);         // +0x1C
-
-    byte unk_04[0xE4];  // +0x04 .. +0xE7
-    dword m_minute;     // +0xE8
-    int m_hour;         // +0xEC
-};
-
 // Engine model/entity object returned by VAPI::v40.
 class CINEMA_MODEL_OBJ : public Entity
 {
@@ -240,16 +190,6 @@ public:
     float m_rotX;        // +0x14C
     float m_rotY;        // +0x150
     float m_rotZ;        // +0x154
-};
-
-// Coordinator object reached through v40 (its slot 0x30 is used).
-class CINEMA_COORD_OBJ : public Entity
-{
-public:
-    virtual void unkSlot24();                         // +0x24
-    virtual void unkSlot28();                         // +0x28
-    virtual void unkSlot2C();                         // +0x2C
-    virtual void SetFloat(dword index, dword value);  // +0x30
 };
 
 struct CINEMA_RECT
@@ -312,8 +252,8 @@ public:
 
     byte pad_04[0x80];             // +0x04 .. +0x83
     VAPI *m_api;                   // +0x84
-    CINEMA_SERVICE *m_service2;    // +0x88
-    CINEMA_SERVICE *m_service3;    // +0x8C
+    SERVICE *m_renderService;      // +0x88
+    SOUND_API *m_soundService;     // +0x8C
     dword m_modelId;               // +0x90
     long m_view;                   // +0x94
     int m_trackCount;              // +0x98
@@ -369,8 +309,8 @@ public:
     byte pad_08[0x7C];           // +0x008 .. +0x083
     VAPI *m_api;                 // +0x084
     VAPI *m_viewObj;             // +0x088
-    CINEMA_SERVICE *m_service2;  // +0x08C
-    CINEMA_SERVICE *m_service3;  // +0x090
+    SERVICE *m_renderService;    // +0x08C
+    SOUND_API *m_soundService;   // +0x090
     CINEMA_FRAME *m_frames[32];  // +0x094 .. +0x113
     int m_frameCount;            // +0x114
     CINEMA_RECORD *m_data;       // +0x118
