@@ -131,63 +131,6 @@ struct TACTIC_WORLD_INFO
     byte flags;         // +0x14
 };
 
-// Second view of the world interface: slot 0xC4 with three arguments,
-// as used by the missing-module error path.
-class TACTIC_WORLD3
-{
-public:
-    virtual void e00();
-    virtual void e01();
-    virtual void e02();
-    virtual void e03();
-    virtual void e04();
-    virtual void e05();
-    virtual void e06();
-    virtual void e07();
-    virtual void e08();
-    virtual void e09();
-    virtual void e10();
-    virtual void e11();
-    virtual void e12();
-    virtual void e13();
-    virtual void e14();
-    virtual void e15();
-    virtual void e16();
-    virtual void e17();
-    virtual void e18();
-    virtual void e19();
-    virtual void e20();
-    virtual void e21();
-    virtual void e22();
-    virtual void e23();
-    virtual void e24();
-    virtual void e25();
-    virtual void e26();
-    virtual void e27();
-    virtual void e28();
-    virtual void e29();
-    virtual void e30();
-    virtual void e31();
-    virtual void e32();
-    virtual void e33();
-    virtual void e34();
-    virtual void e35();
-    virtual void e36();
-    virtual void e37();
-    virtual void e38();
-    virtual void e39();
-    virtual void e40();
-    virtual void e41();
-    virtual void e42();
-    virtual void e43();
-    virtual void e44();
-    virtual void e45();
-    virtual void e46();
-    virtual void e47();
-    virtual void e48();
-    virtual void e49(dword a, dword b, dword c);
-};
-
 // The exported tactic-logic entity. 0xCE054 bytes.
 class TACTICLOGIC : public Entity
 {

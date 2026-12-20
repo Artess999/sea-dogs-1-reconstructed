@@ -347,7 +347,7 @@ int TACTICLOGIC::StartBattle(const char *missingName, char *oceanName)
     {
         wsprintfA(g_buffer, g_missingModule, missingName);
         (VAPI_EVENT_OF(m_uiApi))(m_uiApi, 24, 2, 0, g_missingModuleFormatS, strlen(g_buffer), g_buffer);
-        ((TACTIC_WORLD3 *)m_uiApi)->e49((dword)-1, unk_CD674, 200);
+        m_uiApi->v49((dword)-1, unk_CD674, 200);
         strcpy(m_error1, g_err1);
         strcpy(m_error2, g_err2);
         return 0;
