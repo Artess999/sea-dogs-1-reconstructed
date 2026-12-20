@@ -16,7 +16,7 @@ dword AlphaBlender::Init(void *api)
     if (!m_api)
         return 0;
 
-    m_service = (ALPHABLENDER_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
@@ -180,18 +180,18 @@ dword AlphaBlender::Realize(dword, dword viewportIndex)
     if (info->m_primitiveCount)
     {
         m_handle = (long)info;
-        m_service->s41(m_id, 0, 0);
-        m_service->s27(0x16, 1);
-        m_service->s27(0x0F, 0);
-        m_service->s27(0x1B, 1);
-        m_service->s27(0x13, 6);
-        m_service->s27(0x14, 5);
-        m_service->s27(0x0E, 0);
-        m_service->s35(m_matrix);
-        m_service->s13(info);
-        m_service->s27(0x1B, 0);
-        m_service->s27(0x0E, 1);
-        m_service->s27(0x16, 3);
+        m_service->RealizeLightNode(m_id, 0, 0);
+        m_service->SetRenderState(0x16, 1);
+        m_service->SetRenderState(0x0F, 0);
+        m_service->SetRenderState(0x1B, 1);
+        m_service->SetRenderState(0x13, 6);
+        m_service->SetRenderState(0x14, 5);
+        m_service->SetRenderState(0x0E, 0);
+        m_service->ApplyTransform((dword)m_matrix);
+        m_service->DrawMesh((dword)info);
+        m_service->SetRenderState(0x1B, 0);
+        m_service->SetRenderState(0x0E, 1);
+        m_service->SetRenderState(0x16, 3);
     }
     return 0;
 }

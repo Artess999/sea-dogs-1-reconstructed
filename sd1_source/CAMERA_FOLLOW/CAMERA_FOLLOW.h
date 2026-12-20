@@ -7,12 +7,12 @@
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
+#include "service.h"
+#include "sound_api.h"
+#include "engine_views.h"
 #include "log.h"
 
 struct CAMERA_VERTEX;
-class CAMERA_FOLLOW_VIEW_API;
-class CAMERA_FOLLOW_SERVICE;
-class CAMERA_FOLLOW_COORDINATOR;
 class CAMERA_FOLLOW_CONTROLS;
 
 // The game's three-float vector.
@@ -103,84 +103,7 @@ struct CAMERA_VIEW_DESC
     byte pad14[0x50];  // +0x14 .. +0x63
 };
 
-// The sea object reached through v40("sea"); slot 0x2C is WaveXZ.
-
-// Context-2 core service (geometry queries, animation tracks, entity transforms).
-class CAMERA_FOLLOW_SERVICE
-{
-public:
-    virtual void unkSlot00();
-    virtual void unkSlot04();
-    virtual void unkSlot08();
-    virtual void unkSlot0C();
-    virtual void unkSlot10();
-    virtual void unkSlot14();
-    virtual void unkSlot18();
-    virtual void unkSlot1C();
-    virtual void unkSlot20();
-    virtual void unkSlot24();
-    virtual void unkSlot28();
-    virtual void unkSlot2C();
-    virtual void unkSlot30();
-    virtual void unkSlot34();
-    virtual void unkSlot38();
-    virtual void SetDepthFogScale(float value);
-    virtual void unkSlot40();
-    virtual void unkSlot44();
-    virtual void unkSlot48();
-    virtual void unkSlot4C();
-    virtual long GetPartCount(dword handle);
-    virtual CAMERA_MESH_INFO *GetPartMesh(Vertex3DF **vertices, unsigned short **indices, dword handle, dword part);
-    virtual void unkSlot58();
-    virtual void unkSlot5C();
-    virtual void unkSlot60();
-    virtual dword SetMeshFrame(dword handle, dword frame);
-    virtual void unkSlot68();
-    virtual void unkSlot6C();
-    virtual void unkSlot70();
-    virtual void unkSlot74();
-    virtual void unkSlot78();
-    virtual CAMERA_MESH_ENTRY *QueryCollision(CVECTOR *origin, CVECTOR *angles, CVECTOR *extents, int *count, int flags,
-                                              dword *ids);
-    virtual void unkSlot80();
-    virtual void unkSlot84();
-    virtual void unkSlot88();
-    virtual void unkSlot8C();
-    virtual void unkSlot90();
-    virtual void UpdateEntityTransform(dword handle);
-};
-
-// Context-3 service (sound listener): receives the camera position and angles.
-class CAMERA_FOLLOW_VIEW_API
-{
-public:
-    virtual void unkSlot00();
-    virtual void unkSlot04();
-    virtual void unkSlot08();
-    virtual void unkSlot0C();
-    virtual void unkSlot10();
-    virtual void SetSoundListener(CVECTOR position, CVECTOR angles);
-};
-
-// Coordinator object returned by v40(v42("coordinator", 0)).
-class CAMERA_FOLLOW_COORDINATOR
-{
-public:
-    virtual void unkSlot00();
-    virtual void unkSlot04();
-    virtual void unkSlot08();
-    virtual void unkSlot0C();
-    virtual void unkSlot10();
-    virtual void unkSlot14();
-    virtual void unkSlot18();
-    virtual void unkSlot1C();
-    virtual void unkSlot20();
-    virtual void unkSlot24();
-    virtual void unkSlot28();
-    virtual void unkSlot2C();
-    virtual void unkSlot30();
-    virtual dword GetFlags(dword id);
-};
+// The sea object reached through v40("sea"); slot 11 (+0x2C) is WaveHeight.
 
 // One 0x14-byte control binding record.
 struct CAMERA_CONTROL_ENTRY
@@ -306,11 +229,11 @@ public:
     byte pad_1E5[3];                   // +0x1E5 .. +0x1E7
     float m_targetYawOffset;           // +0x1E8
     float m_pitchOffset;               // +0x1EC
-    CAMERA_FOLLOW_COORDINATOR *m_coordinator;  // +0x1F0
-    VAPI *m_api;                               // +0x1F4
-    CAMERA_FOLLOW_SERVICE *m_service;          // +0x1F8
-    CAMERA_FOLLOW_VIEW_API *m_viewApi;         // +0x1FC
-    CAMERA_FOLLOW_CONTROLS *m_controls;        // +0x200
+    COORDINATOR_API *m_coordinator;    // +0x1F0
+    VAPI *m_api;                       // +0x1F4
+    SERVICE *m_renderService;          // +0x1F8
+    SOUND_API *m_soundService;         // +0x1FC
+    CAMERA_FOLLOW_CONTROLS *m_controls;  // +0x200
 };
 
 #endif

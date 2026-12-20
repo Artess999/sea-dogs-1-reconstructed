@@ -12,6 +12,7 @@
 #include "message_cursor.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
 #include "log.h"
 
 class CANNON_SHIP;
@@ -138,26 +139,6 @@ public:
 
 extern LOG *g_log;
 extern KEY_TABLE *g_keyTable;
-
-// Interface for the kind-3 service (slot offsets 4/0C/30/34 used here).
-class CANNON_SERVICE3
-{
-public:
-    virtual ~CANNON_SERVICE3();
-    virtual dword v01(char *name, void *data, dword flags);
-    virtual void v02();
-    virtual void v03(dword id, dword flags);
-    virtual void v04();
-    virtual void v05();
-    virtual void v06();
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v10();
-    virtual void v11();
-    virtual dword v12(dword id);
-    virtual dword v13(char *name);
-};
 
 // Officer stats pointer subtype of the ship data object.
 struct CANNON_OFFICER_OBJ
@@ -471,14 +452,14 @@ public:
     VAPI *m_api;                           // +0x33A9C
     VAPI_DISPATCH_OBJECT *m_dispatch;      // +0x33AA0
     VAPI_DISPATCH_OBJECT *m_dispatch2;     // +0x33AA4
-    CANNON_SERVICE3 *m_service3;           // +0x33AA8
-    SERVICE *m_service2;                   // +0x33AAC
+    SOUND_API *m_soundService;             // +0x33AA8
+    SERVICE *m_renderService;              // +0x33AAC
     byte pad_33AB0[0x08];                  // +0x33AB0 .. +0x33AB7
     CANNON_SHIP *m_ship;                   // +0x33AB8
     CANNON_SHIP *m_flagship;               // +0x33ABC
     char m_message[0x100];                 // +0x33AC0 .. +0x33BBF
     int m_messageTimer;                    // +0x33BC0
-    int m_service3Handle;                  // +0x33BC4
+    int m_soundHandle;                     // +0x33BC4
     int unk_33BC8;                         // +0x33BC8
     int m_fortId;                          // +0x33BCC
     CANNON_WEAPON_TYPE m_weaponTypes[32];  // +0x33BD0 .. +0x33D4F

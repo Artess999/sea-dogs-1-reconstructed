@@ -48,12 +48,12 @@ dword CAMERA_FOLLOW::Init(void *apiPtr)
     if (!m_api)
         return 0;
 
-    m_service = (CAMERA_FOLLOW_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
-    if (!m_service)
+    m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    if (!m_renderService)
         return 0;
 
-    m_viewApi = (CAMERA_FOLLOW_VIEW_API *)m_api->GetService(m_api->GetLayerId(), 3);
-    if (!m_viewApi)
+    m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
+    if (!m_soundService)
         return 0;
 
     void *dispatchObject = m_api->GetCoreInterface(-1);
@@ -129,7 +129,7 @@ dword CAMERA_FOLLOW::Execute(dword delta)
         }
 
         if (m_lookMode)
-            m_service->SetDepthFogScale(0.2f - (m_viewScale - 0.3f) * 0.2111111f);
+            m_renderService->SetGamma(0.2f - (m_viewScale - 0.3f) * 0.2111111f);
 
         CAMERA_VIEW_DESC desc;
         desc.mode = 8;
@@ -144,7 +144,9 @@ dword CAMERA_FOLLOW::Execute(dword delta)
         viewPos.x = m_matrix[12];
         viewPos.y = m_matrix[13];
         viewPos.z = m_matrix[14];
-        m_viewApi->SetSoundListener(viewPos, angles);
+        m_soundService->SetSoundParams(FloatBitsToDword(viewPos.x), FloatBitsToDword(viewPos.y),
+                                       FloatBitsToDword(viewPos.z), FloatBitsToDword(angles.x),
+                                       FloatBitsToDword(angles.y), FloatBitsToDword(angles.z));
 
         if (m_lookMode == 0)
         {
@@ -239,7 +241,7 @@ dword CAMERA_FOLLOW::Execute(dword delta)
                 float facingDot = targetEntity->matrix[0] * m_matrix[8] + targetEntity->matrix[1] * m_matrix[9]
                                   + targetEntity->matrix[2] * m_matrix[10];
                 m_viewDistance = (m_distanceBias + 2.0f - (float)fabs(facingDot)) * targetEntity->radius;
-                m_service->UpdateEntityTransform(m_id);
+                m_renderService->UpdateEntityTransform(m_id);
                 localPos.x = targetEntity->matrix[12] - m_viewDistance * m_matrix[8];
                 localPos.y = targetEntity->matrix[13] - m_viewDistance * m_matrix[9];
                 localPos.z = targetEntity->matrix[14] - m_viewDistance * m_matrix[10];
@@ -262,16 +264,16 @@ dword CAMERA_FOLLOW::Execute(dword delta)
                 }
 
                 int seaId = (int)m_api->FindEntityByName(g_strSea, 0);
-                SEA_HEIGHT_API *seaApi = (SEA_HEIGHT_API *)m_api->GetEntity((dword)seaId);
+                SEA_API *seaApi = (SEA_API *)m_api->GetEntity((dword)seaId);
                 if (seaApi)
                 {
-                    float waterLevel = seaApi->GetHeight(localPos.x, localPos.z) + 0.1f;
+                    float waterLevel = seaApi->WaveHeight(localPos.x, localPos.z) + 0.1f;
                     if (localPos.y < waterLevel)
                         localPos.y = waterLevel;
                 }
             }
 
-            m_service->SetDepthFogScale(0.03f);
+            m_renderService->SetGamma(0.03f);
 
             float dx = m_currentPos.x - localPos.x;
             float dy = m_currentPos.y - localPos.y;
@@ -287,15 +289,17 @@ dword CAMERA_FOLLOW::Execute(dword delta)
                 queryExtents.y = 0.03f;
                 queryExtents.z = 0.03f;
                 int hitCount;
-                CAMERA_MESH_ENTRY *hitList =
-                    m_service->QueryCollision(&m_currentPos, &queryAngles, &queryExtents, &hitCount, 0x1c, m_targetIds);
+                CAMERA_MESH_ENTRY *hitList = (CAMERA_MESH_ENTRY *)m_renderService->QueryCollision(
+                    (dword)&m_currentPos, (dword)&queryAngles, (dword)&queryExtents, (dword)&hitCount, 0x1c,
+                    (dword)m_targetIds);
                 if (hitList != 0)
                 {
                     while (hitList != 0)
                     {
                         m_currentPos.z += 0.03f;
-                        hitList = m_service->QueryCollision(&m_currentPos, &queryAngles, &queryExtents, &hitCount, 0x1c,
-                                                            m_targetIds);
+                        hitList = (CAMERA_MESH_ENTRY *)m_renderService->QueryCollision(
+                            (dword)&m_currentPos, (dword)&queryAngles, (dword)&queryExtents, (dword)&hitCount, 0x1c,
+                            (dword)m_targetIds);
                     }
                 }
 
@@ -425,14 +429,14 @@ dword CAMERA_FOLLOW::Execute(dword delta)
                 {
                     float bestHitT = 1.0f;
                     CVECTOR bestPosition = localPos;
-                    long partCount = m_service->GetPartCount(targetEntity->meshHandle);
+                    long partCount = m_renderService->GetFrameCount(targetEntity->meshHandle);
                     int partIndex;
                     for (partIndex = 0; partIndex < partCount; ++partIndex)
                     {
                         Vertex3DF *meshVertices;
                         unsigned short *meshIndices;
-                        CAMERA_MESH_INFO *mesh = m_service->GetPartMesh(&meshVertices, &meshIndices,
-                                                                        targetEntity->meshHandle, (dword)partIndex);
+                        CAMERA_MESH_INFO *mesh = (CAMERA_MESH_INFO *)m_renderService->GetTrack(
+                            (dword)&meshVertices, (dword)&meshIndices, targetEntity->meshHandle, (dword)partIndex);
                         int triCount = mesh->triangleCount;
                         int triIndex;
                         for (triIndex = 0; triIndex < triCount; ++triIndex)
@@ -533,9 +537,9 @@ dword CAMERA_FOLLOW::Execute(dword delta)
                 m_values.pos[0] = localPos.x;
                 m_values.pos[1] = localPos.y;
                 m_values.pos[2] = localPos.z;
-                m_service->UpdateEntityTransform(m_id);
+                m_renderService->UpdateEntityTransform(m_id);
                 dword targetId = m_api->FindEntityByName(g_strTarget, 0);
-                m_service->UpdateEntityTransform(targetId);
+                m_renderService->UpdateEntityTransform(targetId);
                 m_currentPos = localPos;
             }
         }
@@ -560,11 +564,11 @@ dword CAMERA_FOLLOW::ProcessMessage(dword msg, dword wParam, dword lParam)
     {
         if (!m_coordinator)
         {
-            m_coordinator = (CAMERA_FOLLOW_COORDINATOR *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
+            m_coordinator = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
         }
 
         if (GetAsyncKeyState(0x11) != 0 && msg == 0x100 && wParam == 'L' && m_coordinator != 0
-            && (m_coordinator->GetFlags(13) & 0x10) != 0)
+            && (m_coordinator->GetInt(13) & 0x10) != 0)
         {
             dword entityId = m_api->FindEntityByName(g_strShip, 0);
             while (true)
@@ -589,7 +593,7 @@ dword CAMERA_FOLLOW::ProcessMessage(dword msg, dword wParam, dword lParam)
         {
             if (ctrlDown && wParam == 'F')
             {
-                if (m_coordinator != 0 && (m_coordinator->GetFlags(13) & 0x20) != 0 && !m_lookMode)
+                if (m_coordinator != 0 && (m_coordinator->GetInt(13) & 0x20) != 0 && !m_lookMode)
                 {
                     if (m_targetId == -1)
                     {
@@ -600,7 +604,7 @@ dword CAMERA_FOLLOW::ProcessMessage(dword msg, dword wParam, dword lParam)
                             float facingDot = entity->matrix[0] * m_matrix[8] + entity->matrix[1] * m_matrix[9]
                                               + entity->matrix[2] * m_matrix[10];
                             m_viewDistance = (m_distanceBias + 2.0f - (float)fabs(facingDot)) * entity->radius;
-                            m_service->UpdateEntityTransform(m_id);
+                            m_renderService->UpdateEntityTransform(m_id);
                             m_values.pos[0] = entity->matrix[12] - m_viewDistance * m_matrix[8];
                             m_values.pos[1] = entity->matrix[13] - m_viewDistance * m_matrix[9];
                             m_values.pos[2] = entity->matrix[14] - m_viewDistance * m_matrix[10];
@@ -614,7 +618,7 @@ dword CAMERA_FOLLOW::ProcessMessage(dword msg, dword wParam, dword lParam)
             }
             else if (wParam == 0x60)
             {
-                if (m_coordinator != 0 && (m_coordinator->GetFlags(13) & 4) != 0)
+                if (m_coordinator != 0 && (m_coordinator->GetInt(13) & 4) != 0)
                 {
                     dword ballisticId = m_api->CreateEntityDefault(g_strBallistic, 0x21, 0);
                     (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(
@@ -647,7 +651,7 @@ dword CAMERA_FOLLOW::ProcessMessage(dword msg, dword wParam, dword lParam)
                     CAMERA_ENTITY *newTarget = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_targetId);
                     if (newTarget)
                     {
-                        m_service->UpdateEntityTransform(m_id);
+                        m_renderService->UpdateEntityTransform(m_id);
                         float facingDot = newTarget->matrix[0] * m_matrix[8] + newTarget->matrix[1] * m_matrix[9]
                                           + newTarget->matrix[2] * m_matrix[10];
                         m_viewDistance = (m_distanceBias + 2.0f - (float)fabs(facingDot)) * newTarget->radius;
@@ -674,7 +678,7 @@ dword CAMERA_FOLLOW::ProcessMessage(dword msg, dword wParam, dword lParam)
                         {
                             Vertex3DF *vertices;
                             unsigned short *indices;
-                            m_service->GetPartMesh(&vertices, &indices, entity->meshHandle, 0);
+                            m_renderService->GetTrack((dword)&vertices, (dword)&indices, entity->meshHandle, 0);
                             float posSumX = 0.0f;
                             float posSumY = 0.0f;
                             float sumCoordZ = 0.0f;
@@ -887,16 +891,16 @@ dword CAMERA_FOLLOW::ProcessMessage(LPBYTE pData)
                     float facingDot = targetEntity->matrix[0] * m_matrix[8] + targetEntity->matrix[1] * m_matrix[9]
                                       + targetEntity->matrix[2] * m_matrix[10];
                     m_viewDistance = (m_distanceBias + 2.0f - (float)fabs(facingDot)) * targetEntity->radius;
-                    m_service->UpdateEntityTransform(m_id);
+                    m_renderService->UpdateEntityTransform(m_id);
                     m_values.pos[0] = targetEntity->matrix[12] - m_viewDistance * m_matrix[8];
                     m_values.pos[1] = targetEntity->matrix[13] - m_viewDistance * m_matrix[9];
                     m_values.pos[2] = targetEntity->matrix[14] - m_viewDistance * m_matrix[10];
 
                     int seaId = (int)m_api->FindEntityByName(g_strSea_2, 0);
-                    SEA_HEIGHT_API *seaApi = (SEA_HEIGHT_API *)m_api->GetEntity((dword)seaId);
+                    SEA_API *seaApi = (SEA_API *)m_api->GetEntity((dword)seaId);
                     if (seaApi)
                     {
-                        float waterLevel = seaApi->GetHeight(m_values.pos[0], m_values.pos[2]) + 0.1f;
+                        float waterLevel = seaApi->WaveHeight(m_values.pos[0], m_values.pos[2]) + 0.1f;
                         if (m_values.pos[1] < waterLevel)
                             m_values.pos[1] = waterLevel;
                     }
@@ -951,7 +955,7 @@ dword CAMERA_FOLLOW::ProcessMessage(LPBYTE pData)
                         return 1;
                     Vertex3DF *vertices;
                     unsigned short *indices;
-                    m_service->GetPartMesh(&vertices, &indices, entity->meshHandle, 0);
+                    m_renderService->GetTrack((dword)&vertices, (dword)&indices, entity->meshHandle, 0);
                     float sumX = 0.0f;
                     float sumY = 0.0f;
                     float sumZ = 0.0f;

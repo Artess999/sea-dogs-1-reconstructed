@@ -20,7 +20,7 @@ dword TACTIC::Init(void *api)
 
     g_extraApi = (VAPI *)((VAPI *)api)->GetCoreInterface(-1);
 
-    m_service = (TACTIC_SERVICE *)g_api->GetService(g_api->GetLayerId(), 2);
+    m_service = (SERVICE *)g_api->GetService(g_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
@@ -448,12 +448,13 @@ int TACTIC::LoadMap(const char *name)
         return 0;
 
     dword texIndex;
-    m_service->s01(g_strMapLoadTexturePath, &texIndex);
+    m_service->LoadTexture((dword)g_strMapLoadTexturePath, (dword)&texIndex);
     if ((int)texIndex < 0)
         return 0;
 
     dword textureWidth, textureHeight, textureFormat;
-    void *pixels = m_service->s03(texIndex, &textureWidth, &textureHeight, &textureFormat);
+    void *pixels =
+        (void *)m_service->GetTextureInfo(texIndex, (dword)&textureWidth, (dword)&textureHeight, (dword)&textureFormat);
     if (!pixels)
         return 0;
 
@@ -462,8 +463,8 @@ int TACTIC::LoadMap(const char *name)
     ReadFile(fileHandle, pixels, g_mapPixelDataSize, &bytesRead, NULL);
     CloseHandle(fileHandle);
 
-    m_service->s04(texIndex);
-    m_service->s05(m_mapTexture, texIndex);
+    m_service->TextureSlotUnused(texIndex);
+    m_service->BindTextureSlot(m_mapTexture, texIndex);
     return 1;
 }
 

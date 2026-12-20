@@ -151,8 +151,8 @@ void TACTIC::DrawShips()
                 if (pixelY * pixelY + pixelX * pixelX <= radiusSq)
                 {
                     InitQuad(shipQuad, quadCoords[0], quadCoords[1], quadCoords[2], quadCoords[3]);
-                    m_service->s12(&shipQuad[0], texture);
-                    m_service->s12(&shipQuad[3], texture);
+                    m_service->DrawProjectedTriangles((dword)&shipQuad[0], texture);
+                    m_service->DrawProjectedTriangles((dword)&shipQuad[3], texture);
                     ++column;
                 }
                 else
@@ -190,8 +190,8 @@ void TACTIC::DrawShips()
                         (float)((offsetY * sinAngle + offsetX * cosAngle) * screenWidth + originX + centerX);
                 }
                 marker[4] = marker[0];
-                m_service->s12(&marker[0], m_windTexture);
-                m_service->s12(&marker[2], m_windTexture);
+                m_service->DrawProjectedTriangles((dword)&marker[0], m_windTexture);
+                m_service->DrawProjectedTriangles((dword)&marker[2], m_windTexture);
             }
         }
     }
@@ -201,13 +201,13 @@ dword TACTIC::Realize(dword, dword)
 {
     dword savedState17;
     dword savedState1B;
-    dword state17Set = m_service->s28(0x17, &savedState17);
-    dword state1BSet = m_service->s28(0x1B, &savedState1B);
+    dword state17Set = m_service->GetRenderState(0x17, (dword)&savedState17);
+    dword state1BSet = m_service->GetRenderState(0x1B, (dword)&savedState1B);
 
-    m_service->s27(0x17, 8);
-    m_service->s27(0x1B, 1);
-    m_service->s27(0x13, 2);
-    m_service->s27(0x14, 2);
+    m_service->SetRenderState(0x17, 8);
+    m_service->SetRenderState(0x1B, 1);
+    m_service->SetRenderState(0x13, 2);
+    m_service->SetRenderState(0x14, 2);
 
     TEXTURED_FACE windFaces[5];
     float cornerXOffsets[4] = {0.0f, 0.0f, 1.0f, 1.0f};
@@ -246,8 +246,8 @@ dword TACTIC::Realize(dword, dword)
         windFaces[cornerIndex].y = (float)(rotatedY * screenHeight + centerY);
     }
     windFaces[4] = windFaces[0];
-    m_service->s12(&windFaces[0], m_windTexture);
-    m_service->s12(&windFaces[2], m_windTexture);
+    m_service->DrawProjectedTriangles((dword)&windFaces[0], m_windTexture);
+    m_service->DrawProjectedTriangles((dword)&windFaces[2], m_windTexture);
 
     if ((dword)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_mapRadio, (dword)-1, 0) == 1)
     {
@@ -257,28 +257,28 @@ dword TACTIC::Realize(dword, dword)
             m_sectors[sectorIndex].a = ((m_screen[sectorIndex].a - 0.5f) * g_mapScale) / mapFactor + 0.5f;
             m_sectors[sectorIndex].b = ((m_screen[sectorIndex].b - 0.5f) * g_mapScale) / mapFactor + 0.5f;
         }
-        m_service->s27(3, 3);
+        m_service->SetRenderState(3, 3);
         TEXTURED_FACE *sector = m_sectors;
         for (int drawIndex = 0; drawIndex < 64; ++drawIndex)
         {
-            m_service->s12(sector, m_mapTexture);
+            m_service->DrawProjectedTriangles((dword)sector, m_mapTexture);
             sector += 3;
         }
-        m_service->s27(3, 1);
+        m_service->SetRenderState(3, 1);
     }
 
     DrawShips();
-    m_service->s27(0x1B, 0);
+    m_service->SetRenderState(0x1B, 0);
 
     TEXTURED_FACE mapBorder[6];
     InitQuad(mapBorder, g_mapRect.left, g_mapRect.right, g_mapRect.bottom, g_mapRect.top);
-    m_service->s12(&mapBorder[0], g_compassTexture);
-    m_service->s12(&mapBorder[3], g_compassTexture);
+    m_service->DrawProjectedTriangles((dword)&mapBorder[0], g_compassTexture);
+    m_service->DrawProjectedTriangles((dword)&mapBorder[3], g_compassTexture);
 
     if (!state17Set)
-        m_service->s27(0x17, savedState17);
+        m_service->SetRenderState(0x17, savedState17);
     if (!state1BSet)
-        m_service->s27(0x1B, savedState1B);
+        m_service->SetRenderState(0x1B, savedState1B);
     return 0;
 }
 
@@ -315,11 +315,11 @@ int TACTIC::BuildUI()
     m_enemyX = 0.0f;
     m_enemyY = -10.0f;
 
-    g_compassTexture = (int)m_service->s06(g_strCompassTexturePath);
-    m_windTexture = m_service->s06(g_strWindTexturePath);
-    m_mapTexture = m_service->s06(g_strMapTexturePath);
-    m_ourTexture = m_service->s06(g_strOurTexturePath);
-    m_enemyTexture = m_service->s06(g_strEnemyTexturePath);
+    g_compassTexture = (int)m_service->LoadTextureResource((dword)g_strCompassTexturePath);
+    m_windTexture = m_service->LoadTextureResource((dword)g_strWindTexturePath);
+    m_mapTexture = m_service->LoadTextureResource((dword)g_strMapTexturePath);
+    m_ourTexture = m_service->LoadTextureResource((dword)g_strOurTexturePath);
+    m_enemyTexture = m_service->LoadTextureResource((dword)g_strEnemyTexturePath);
 
     m_fortCount = LoadIslands();
 

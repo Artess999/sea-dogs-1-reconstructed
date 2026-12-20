@@ -13,19 +13,20 @@ CVECTOR CAMERA_FOLLOW::Move(CVECTOR prev_pos, CVECTOR pos)
         CAMERA_MESH_ENTRY *hitList;
         int hitCount;
         int hitIndex;
-        hitList = m_service->QueryCollision(&pos, &queryAngles, &queryExtents, &hitCount, 24, m_targetIds);
+        hitList = (CAMERA_MESH_ENTRY *)m_renderService->QueryCollision(
+            (dword)&pos, (dword)&queryAngles, (dword)&queryExtents, (dword)&hitCount, 24, (dword)m_targetIds);
         if (!hitList)
             return pos;
 
         for (hitIndex = 0; hitIndex < hitCount; ++hitIndex)
         {
             CAMERA_ENTITY *entity = (CAMERA_ENTITY *)m_api->GetEntity(hitList[hitIndex].entityId);
-            dword oldMeshState = m_service->SetMeshFrame(entity->meshHandle, 0);
+            dword oldMeshState = (dword)m_renderService->SetAnimIndex(entity->meshHandle, 0);
             Vertex3DF *vertices;
             Triangle3DF *triangles;
-            CAMERA_MESH_INFO *mesh = m_service->GetPartMesh(&vertices, (unsigned short **)&triangles,
-                                                            entity->meshHandle, hitList[hitIndex].packedInfo >> 16);
-            m_service->SetMeshFrame(entity->meshHandle, oldMeshState);
+            CAMERA_MESH_INFO *mesh = (CAMERA_MESH_INFO *)m_renderService->GetTrack(
+                (dword)&vertices, (dword)&triangles, entity->meshHandle, hitList[hitIndex].packedInfo >> 16);
+            m_renderService->SetAnimIndex(entity->meshHandle, oldMeshState);
             if (!mesh)
                 throw g_strGeometryError;
 
@@ -82,8 +83,9 @@ CVECTOR CAMERA_FOLLOW::Move(CVECTOR prev_pos, CVECTOR pos)
                 CVECTOR candidate = prev_pos + normalDisplacement * dirLength / offsetLength;
 
                 int candidateCount;
-                CAMERA_MESH_ENTRY *candidateHit = m_service->QueryCollision(&candidate, &queryAngles, &queryExtents,
-                                                                            &candidateCount, 0x1c, m_targetIds);
+                CAMERA_MESH_ENTRY *candidateHit = (CAMERA_MESH_ENTRY *)m_renderService->QueryCollision(
+                    (dword)&candidate, (dword)&queryAngles, (dword)&queryExtents, (dword)&candidateCount, 0x1c,
+                    (dword)m_targetIds);
                 if (!candidateHit)
                     return candidate;
             }

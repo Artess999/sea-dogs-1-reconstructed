@@ -8,6 +8,8 @@
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
+#include "service.h"
+#include "sound_api.h"
 
 // drunkard.dll: tavern drunkard entity.  The 0x2333C-byte object is a
 // multiple-inheritance class:
@@ -89,36 +91,6 @@ union DRUNKARD_MESSAGE_CURSOR
 // Model instance returned by VAPI::v40: flags at +0x0C, current render
 // object at +0x10, animation outputs at +0x110..+0x150.
 
-// The animation service object returned by VAPI::v59(VAPI::v50(2/3)).
-class DRUNKARD_SERVICE
-{
-public:
-    virtual void s00();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05();
-    virtual void s06();
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual void s11();
-    virtual void s12();
-    virtual void s13();
-    virtual void s14();
-    virtual void s15();
-    virtual void s16();
-    virtual void s17();
-    virtual void s18();
-    virtual float v19(dword handle, float *out1, float *out2);  // +0x4C
-    virtual int v20(dword handle);                              // +0x50
-    virtual void *v21(void *a, void *b, dword c, dword d);      // +0x54
-    virtual void s22();                                         // +0x58
-    virtual float v23(dword handle, float value);               // +0x5C
-};
-
 // The shared 0x158-byte base prefix (same family as RAIN_BASE/FALL_BASE):
 // nine Entity slots followed by the SetValue/SetAllValues pair.
 class DRUNKARD_BASE : public Entity
@@ -181,7 +153,7 @@ public:
 
     DRUNKARD_FILE m_file;                       // +0x16C .. +0x22433
     VAPI *m_api;                                // +0x22434
-    DRUNKARD_SERVICE *m_service;                // +0x22438
+    SERVICE *m_service;                         // +0x22438
     dword m_accum;                              // +0x2243C
     dword m_modelHandle;                        // +0x22440
     dword m_animObject;                         // +0x22444
@@ -201,7 +173,7 @@ public:
     int m_btl2Count;                            // +0x224CC
     int m_mug1Count;                            // +0x224D0
     int m_mug2Count;                            // +0x224D4
-    DRUNKARD_SERVICE *m_service2;               // +0x224D8
+    SOUND_API *m_soundService;                  // +0x224D8
     dword unk_224DC;                            // +0x224DC
     dword unk_224E0;                            // +0x224E0 (Init -1)
     byte unk_224E4[8];                          // +0x224E4 .. +0x224EB

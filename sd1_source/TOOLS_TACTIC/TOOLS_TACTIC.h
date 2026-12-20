@@ -15,41 +15,6 @@
 #include "service.h"
 #include "TOOLS_TACTIC_strings.h"
 
-class TACTIC_SERVICE
-{
-public:
-    virtual ~TACTIC_SERVICE();                  // +0x000
-    virtual dword s01(char *name, dword *out);  // +0x004
-    virtual void s02();                         // +0x008
-    virtual void *s03(dword handle, dword *width, dword *height,
-                      dword *format);                       // +0x00C
-    virtual void s04(dword handle);                         // +0x010
-    virtual void s05(dword oldHandle, dword newHandle);     // +0x014
-    virtual dword s06(char *name);                          // +0x018
-    virtual void s07();                                     // +0x01C
-    virtual void s08();                                     // +0x020
-    virtual void s09();                                     // +0x024
-    virtual void s10();                                     // +0x028
-    virtual void s11();                                     // +0x02C
-    virtual dword s12(TEXTURED_FACE *face, dword texture);  // +0x030
-    virtual void s13();                                     // +0x034
-    virtual void s14();                                     // +0x038
-    virtual void s15();                                     // +0x03C
-    virtual void s16();                                     // +0x040
-    virtual void s17();                                     // +0x044
-    virtual void s18();                                     // +0x048
-    virtual void s19();                                     // +0x04C
-    virtual void s20();                                     // +0x050
-    virtual void s21();                                     // +0x054
-    virtual void s22();                                     // +0x058
-    virtual void s23();                                     // +0x05C
-    virtual void s24();                                     // +0x060
-    virtual void s25();                                     // +0x064
-    virtual void s26();                                     // +0x068
-    virtual dword s27(dword state, dword value);            // +0x06C
-    virtual dword s28(dword state, dword *out);             // +0x070
-};
-
 #include "tactic_idf.h"
 
 // ---------------------------------------------------------------------------
@@ -122,7 +87,7 @@ public:
     byte unk_08[4];                   // +0x0008 .. +0x000B
     dword m_visible;                  // +0x000C
     byte unk_10[0x78];                // +0x0010 .. +0x0087
-    TACTIC_SERVICE *m_service;        // +0x0088
+    SERVICE *m_service;               // +0x0088
     TEXTURED_FACE m_sectors[192];     // +0x008C .. +0x188B
     byte unk_188C[0x1800];            // +0x188C .. +0x308B
     TEXTURED_FACE m_screen[192];      // +0x308C .. +0x488B

@@ -61,16 +61,16 @@ dword DAMAGE::Init(void *api)
             return 0;
 
         g_log = m_api->GetLog();
-        m_service = (DAMAGE_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+        m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
         if (!m_service)
             return 0;
-        m_service2 = (DAMAGE_SERVICE *)m_api->GetService(m_api->GetLayerId(), 3);
-        if (!m_service2)
+        m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
+        if (!m_soundService)
             return 0;
 
         m_flags = 0x51;
 
-        dword texture = m_service->s06(g_holeTf);
+        dword texture = m_service->LoadTextureResource((dword)g_holeTf);
         for (UINT i = 0; i < 16; ++i)
         {
             m_sets[i].m_texture = texture;
@@ -80,7 +80,7 @@ dword DAMAGE::Init(void *api)
         }
 
         m_handle = (long)&m_render;
-        m_colorRamp = m_service->s29()->m_table;
+        m_colorRamp = ((DAMAGE_RAMP *)m_service->GetLayerData())->m_table;
         return 1;
     }
     catch (int e)
@@ -199,16 +199,16 @@ dword DAMAGE::Realize(dword DeltaTime, dword vp_ind)
         if (m_render.m_stainCount == 0)
             return 1;
 
-        m_service->s27(22, 1);
-        m_service->s27(28, 0);
-        m_service->s27(14, 0);
-        m_service->s27(3, 3);
-        m_service->s27(15, 0);
-        m_service->s27(27, 1);
-        m_service->s27(21, 2);
-        m_service->s27(19, 1);
-        m_service->s27(20, 4);
-        m_service->s35(m_matrix);
+        m_service->SetRenderState(22, 1);
+        m_service->SetRenderState(28, 0);
+        m_service->SetRenderState(14, 0);
+        m_service->SetRenderState(3, 3);
+        m_service->SetRenderState(15, 0);
+        m_service->SetRenderState(27, 1);
+        m_service->SetRenderState(21, 2);
+        m_service->SetRenderState(19, 1);
+        m_service->SetRenderState(20, 4);
+        m_service->ApplyTransform((dword)m_matrix);
 
         DAMAGE_VIEW *viewInfo = (DAMAGE_VIEW *)m_api->GetCamera((dword)m_api->GetCameraSlotByIndex(vp_ind));
         int i;
@@ -252,12 +252,12 @@ dword DAMAGE::Realize(dword DeltaTime, dword vp_ind)
             }
         }
 
-        m_service->s13(&m_render);
-        m_service->s27(27, 0);
-        m_service->s27(3, 1);
-        m_service->s27(22, 3);
-        m_service->s27(28, 1);
-        m_service->s27(14, 1);
+        m_service->DrawMesh((dword)&m_render);
+        m_service->SetRenderState(27, 0);
+        m_service->SetRenderState(3, 1);
+        m_service->SetRenderState(22, 3);
+        m_service->SetRenderState(28, 1);
+        m_service->SetRenderState(14, 1);
         return 1;
     }
     catch (int e)
@@ -346,19 +346,19 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
 
         for (i = 0; i < sobj; ++i)
         {
-            seg = m_service->s21(&verts, &indices, geoID, i);
+            seg = (DAMAGE_SEGMENT *)m_service->GetTrack((dword)&verts, (dword)&indices, (dword)geoID, (dword)i);
             if (!seg || !verts || !indices)
                 return;
             total += seg->m_vertexCount;
         }
 
-        seg = m_service->s21(&verts, &indices, geoID, sobj);
+        seg = (DAMAGE_SEGMENT *)m_service->GetTrack((dword)&verts, (dword)&indices, (dword)geoID, (dword)sobj);
         if (!seg || !verts || !indices)
             return;
         if (trg >= seg->m_vertexCount)
             return;
 
-        DAMAGE_MODEL_OBJECT *model = m_service->s07(seg->m_modelId);
+        DAMAGE_MODEL_OBJECT *model = (DAMAGE_MODEL_OBJECT *)m_service->GetContextSlot(seg->m_modelId);
         if (!model)
             return;
 
@@ -562,7 +562,7 @@ void DAMAGE::RestoreStain(long geoID, dword state)
         int i = 0;
         for (i = 0; total <= trg; ++i)
         {
-            seg = m_service->s21(&verts, &indices, geoID, i);
+            seg = (DAMAGE_SEGMENT *)m_service->GetTrack((dword)&verts, (dword)&indices, (dword)geoID, (dword)i);
             if (!seg || !verts || !indices)
                 return;
             total += seg->m_vertexCount;
