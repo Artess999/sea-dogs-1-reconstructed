@@ -43,7 +43,7 @@ struct NAV_POINT
 struct NAV_ROUTE_POINT
 {
     float x;       // +0x00
-    float pad_04;  // +0x04
+    float unk_04;  // +0x04
     float y;       // +0x08
 };
 
@@ -110,7 +110,7 @@ public:
     GAME_SHIP_RECORD m_ships[64];        // +0x222C0 .. +0x25ABF
     int m_shipCount;                     // +0x25AC0
     int m_maxShipClass;                  // +0x25AC4
-    byte pad_25AC8[0x5C];                // +0x25AC8 .. +0x25B23
+    byte unk_25AC8[0x5C];                // +0x25AC8 .. +0x25B23
     int unk_25B24;                       // +0x25B24
     GAME_CANNON_RECORD m_cannons[32];    // +0x25B28 .. +0x270A7
     int m_cannonCount;                   // +0x270A8
@@ -129,7 +129,7 @@ public:
     char m_default[0x40];                // +0x33844 .. +0x33883
     char m_statusText[0x100];            // outer 0x55CB0
     char m_musicNames[4][0x40];          // outer 0x55DB0
-    byte pad_33A84[0x700];               // outer 0x55EB0 .. 0x565AF
+    byte unk_33A84[0x700];               // outer 0x55EB0 .. 0x565AF
     int m_targetScanTimer;               // outer 0x565B0
     int m_targetsUpdateTimer;            // outer 0x565B4
     char m_mapName[0x40];                // outer 0x565B8
@@ -143,7 +143,7 @@ public:
 // Helper view of the ship data object (same layout as other modules' ship).
 struct NAVIGATOR_OFFICER_OBJ
 {
-    byte pad_000[0x83C];  // +0x000
+    byte unk_000[0x83C];  // +0x000
     int m_stats[9];       // +0x83C
 };
 
@@ -153,38 +153,38 @@ public:
     int GetItemCount(const char *name);
     int GetSkill(int index);
 
-    byte pad_000[0x8C];                       // +0x000 .. +0x08B
+    byte unk_000[0x8C];                       // +0x000 .. +0x08B
     NAVIGATOR_SHIP_DATA *m_flagship;          // +0x08C
     dword *m_abordageResults;                 // +0x090
     dword m_statusFlags;                      // +0x094
     NAVIGATOR_SHIP_DATA *m_targetShip;        // +0x098
     NAV_ISLAND_TOWN_LIST *m_islandTowns;      // +0x09C
-    byte pad_A0[0x0C];                        // +0x0A0 .. +0x0AB
+    byte unk_A0[0x0C];                        // +0x0A0 .. +0x0AB
     byte m_boardingFlags;                     // +0x0AC
-    byte pad_AD[0x3F];                        // +0x0AD .. +0x0EB
+    byte unk_AD[0x3F];                        // +0x0AD .. +0x0EB
     dword m_shipState;                        // +0x0EC
-    byte pad_F0[0x3C];                        // +0x0F0 .. +0x12B
+    byte unk_F0[0x3C];                        // +0x0F0 .. +0x12B
     NAVIGATOR_SHIP_DATA *m_abordageShips[8];  // +0x12C .. +0x14B
-    byte pad_14C[0x04];                       // +0x14C .. +0x14F
-    byte pad_150[0x20];                       // +0x150 .. +0x16F
+    byte unk_14C[0x04];                       // +0x14C .. +0x14F
+    byte unk_150[0x20];                       // +0x150 .. +0x16F
     float m_speed;                            // +0x170
-    byte pad_174[0x48];                       // +0x174 .. +0x1BB
+    byte unk_174[0x48];                       // +0x174 .. +0x1BB
     int m_entityId;                           // +0x1BC
-    byte pad_1C0[0x04];                       // +0x1C0 .. +0x1C3
+    byte unk_1C0[0x04];                       // +0x1C0 .. +0x1C3
     dword m_shipCategory;                     // +0x1C4
     dword m_nation;                           // +0x1C8
     int m_shipType;                           // +0x1CC
-    byte pad_1D0[0x2E8];                      // +0x1D0 .. +0x4B7
+    byte unk_1D0[0x2E8];                      // +0x1D0 .. +0x4B7
     dword m_viewMode;                         // +0x4B8
-    byte pad_4BC[0x6C];                       // +0x4BC .. +0x527
+    byte unk_4BC[0x6C];                       // +0x4BC .. +0x527
     int unk_528;                              // +0x528
     int m_crewCount;                          // +0x52C
-    byte pad_530[0x4];                        // +0x530
+    byte unk_530[0x4];                        // +0x530
     char m_name[0x20];                        // +0x534
     int unk_554;                              // +0x554
-    byte pad_558[0x8];                        // +0x558
+    byte unk_558[0x8];                        // +0x558
     int m_itemCounts[128];                    // +0x560
-    byte pad_760[0x60];                       // +0x760 .. +0x7BF
+    byte unk_760[0x60];                       // +0x760 .. +0x7BF
     dword m_behaviorType;                     // +0x7C0
 
     struct NAV_SHIP_GAUGE
@@ -193,10 +193,10 @@ public:
         float m_ratio;  // +0x04
     } m_gauges[4];      // +0x7C4 .. +0x7E3
 
-    byte pad_7E4[0x58];                    // +0x7E4 .. +0x83B
+    byte unk_7E4[0x58];                    // +0x7E4 .. +0x83B
     int m_skills[9];                       // +0x83C
     int m_penalty;                         // +0x860
-    byte pad_864[0x1DC];                   // +0x864 .. +0xA3F
+    byte unk_864[0x1DC];                   // +0x864 .. +0xA3F
     NAVIGATOR_OFFICER_OBJ *m_officers[6];  // +0xA40
     char *m_itemNames;                     // +0xA58
 };
@@ -243,7 +243,7 @@ public:
     dword m_flags;                    // +0x040
     byte pad_044[0x0C];               // +0x044 .. +0x04F
     NAVIGATOR_SHIP_DATA *m_shipData;  // +0x050
-    byte pad_054[0x60];               // +0x054 .. +0x0B3
+    byte unk_054[0x60];               // +0x054 .. +0x0B3
     float m_screenX;                  // +0x0B4
     float m_screenY;                  // +0x0B8
     float m_screenZ;                  // +0x0BC
@@ -266,14 +266,14 @@ public:
     float m_forwardScale;             // +0x19C
     byte pad_1A0[0x1C];               // +0x1A0 .. +0x1BB
     void *unk_1BC;                    // +0x1BC
-    byte pad_1C0[0x10];               // +0x1C0 .. +0x1CF
+    byte unk_1C0[0x10];               // +0x1C0 .. +0x1CF
 };
 
 struct NAV_ENTITY_DESC
 {
-    byte pad_000[0x4];
+    byte unk_000[0x4];
     dword id;  // +0x04
-    byte pad_008[0x38];
+    byte unk_008[0x38];
     byte flags;  // +0x40
 };
 
@@ -292,12 +292,12 @@ struct NAV_TARGET_RECORD
 {
     int id;             // +0x00
     int color;          // +0x04
-    int timer8;         // +0x08
-    int timerC;         // +0x0C
-    int timer10;        // +0x10
+    int m_highlightTimer;   // +0x08
+    int m_visibilityTimer;  // +0x0C
+    int m_cooldownTimer;    // +0x10
     float m_worldX;     // +0x14
     float m_worldZ;     // +0x18
-    byte pad_1C[0x08];  // +0x1C .. +0x23
+    byte unk_1C[0x08];  // +0x1C .. +0x23
 
     union
     {
@@ -305,12 +305,12 @@ struct NAV_TARGET_RECORD
         int links[16];    // +0x24 .. +0x63
     };
 
-    int flag64;         // +0x64
-    int flag68;         // +0x68
-    int flag6C;         // +0x6C
+    int m_highlightEnabled;  // +0x64
+    int m_highlightApplied;  // +0x68
+    int m_eventFlags;        // +0x6C
     float m_alpha;      // +0x70
     float m_radius;     // +0x74
-    byte pad_78[0x0C];  // +0x78 .. +0x83
+    byte unk_78[0x0C];  // +0x78 .. +0x83
 };
 
 // 2D map/pathfinding and UI state block at NAVIGATOR + 0x66708.
@@ -325,7 +325,7 @@ struct NAV_PANEL_BAR
     float m_x1;         // +0x14
     float m_y0;         // +0x18
     float m_y1;         // +0x1C
-    byte pad_20[0x28];  // +0x20 .. +0x47
+    byte unk_20[0x28];  // +0x20 .. +0x47
 };
 
 struct NAV_CHARGE_BAR
@@ -400,8 +400,8 @@ struct NAV_DAMAGE_LEVEL
 
 struct NAV_DAMAGE_LAYOUT
 {
-    float m_unused0;               // +0x00
-    float m_unused1;               // +0x04
+    float unk_00;                  // +0x00
+    float unk_04;                  // +0x04
     NAV_DAMAGE_LEVEL m_levels[3];  // +0x08 .. +0x67
     int m_extraInt0;               // +0x68
     int m_extraInt1;               // +0x6C
@@ -414,7 +414,7 @@ struct NAV_MSG_WAYPOINT
     int m_id;           // +0x10
     int m_reserved;     // +0x14
     VEC3 m_to;          // +0x18
-    int m_pad;          // +0x24
+    int unk_24;         // +0x24
     VEC3 m_from;        // +0x28
 };
 
@@ -480,8 +480,8 @@ struct NAV_MSG_COMBAT
     MESSAGE_HEAD head;  // +0x00
     dword m_reserved;   // +0x10
     float m_angle;      // +0x14
-    int m_arg0;         // +0x18
-    int m_arg1;         // +0x1C
+    int m_combatArg0;   // +0x18
+    int m_combatArg1;   // +0x1C
 };
 
 struct NAV_SCREEN_COORD
@@ -580,7 +580,7 @@ public:
     D3D_TLVERTEX m_compassVerts[5];    // outer 0x07B548 rel +0x14E40
     int m_windTexture;                 // outer 0x07B5E8 rel +0x14EE0
     int m_enemySelectTexture;          // outer 0x07B5EC rel +0x14EE4
-    byte pad_7B5F0[0x550];             // outer 0x07B5F0: zeroed in Init, no other access
+    byte unk_7B5F0[0x550];             // outer 0x07B5F0: zeroed in Init, no other access
     int m_previousTargetId;            // outer 0x07BB40 rel +0x15438
     int m_selectedTargetId;            // outer 0x07BB44 rel +0x1543C
     char m_speedText[0x100];           // outer 0x07BB48 rel +0x15440
@@ -593,7 +593,7 @@ public:
     D3D_TLVERTEX m_compassA[84];       // outer 0x07C070 rel +0x15968
     D3D_TLVERTEX m_compassB[84];       // outer 0x07CAF0 rel +0x163E8
     D3D_TLVERTEX m_compassSrc[84];     // outer 0x07D570 rel +0x16E68
-    byte pad_7DFF0[0x4];               // outer 0x07DFF0 rel +0x178E8
+    byte unk_7DFF0[0x4];               // outer 0x07DFF0 rel +0x178E8
     float m_cannonSideX0;              // outer 0x07DFF4 rel +0x178EC
     float m_cannonSideX1;              // outer 0x07DFF8 rel +0x178F0
     float m_cannonSideX2;              // outer 0x07DFFC rel +0x178F4
@@ -601,9 +601,9 @@ public:
     float m_cannonSideY1;              // outer 0x07E004 rel +0x178FC
     float m_mapScaleFactor;            // outer 0x07E008 rel +0x17900
     int m_cannonSideExtra;             // outer 0x07E00C rel +0x17904
-    byte pad_7E010[0xC];               // outer 0x07E010 .. 0x07E01B
+    byte unk_7E010[0xC];               // outer 0x07E010 .. 0x07E01B
     RECT_F m_chargeIndicator[3];       // outer 0x07E01C .. 0x07E04B
-    byte pad_7E04C[0x10];              // outer 0x07E04C .. 0x07E05B
+    byte unk_7E04C[0x10];              // outer 0x07E04C .. 0x07E05B
     int m_damagePanelCenterX;          // outer 0x07E05C rel +0x17954
     int m_damagePanelCenterY;          // outer 0x07E060 rel +0x17958
     int m_damagePanelExtra;            // outer 0x07E064 rel +0x1795C
@@ -641,10 +641,10 @@ public:
     NAVIGATOR_UI();
     ~NAVIGATOR_UI();
 
-    byte pad_ui_0000[0xF0C];                    // outer 0x07E198 rel +0x00000
+    byte unk_ui_0000[0xF0C];                    // outer 0x07E198 rel +0x00000
     int m_lastSelectedIndex;                    // outer 0x07F0A4 rel +0x00F0C
     int m_lastSelectedSub;                      // outer 0x07F0A8 rel +0x00F10
-    byte pad_ui_F14[0xD8];                      // outer 0x07F0AC rel +0x00F14
+    byte unk_ui_F14[0xD8];                      // outer 0x07F0AC rel +0x00F14
     float m_commandLeft;                        // outer 0x07F184 rel +0x00FEC
     float m_commandRight;                       // outer 0x07F188 rel +0x00FF0
     float m_commandTop;                         // outer 0x07F18C rel +0x00FF4
@@ -654,7 +654,7 @@ public:
     float m_commandUVTop;                       // outer 0x07F19C rel +0x01004
     int m_commandUVRight;                       // outer 0x07F1A0 rel +0x01008
     NAV_UI_ROW m_rows[6];                       // outer 0x07F1A4 .. 0x07F263
-    byte pad_ui_1264[0x40];                     // outer 0x07F264 rel +0x010CC
+    byte unk_ui_1264[0x40];                     // outer 0x07F264 rel +0x010CC
     int m_scrollTop;                            // outer 0x07F2A4 rel +0x0110C
     int m_scrollBottom;                         // outer 0x07F2A8 rel +0x01110
     int m_commandLineHeight;                    // outer 0x07F2AC rel +0x01114
@@ -733,17 +733,17 @@ public:
     dword unk_08;        // +0x008
     dword m_flags;       // +0x00C
     long m_handle;       // +0x010
-    byte pad_014[0x04];  // +0x014 .. +0x017
+    byte unk_014[0x04];  // +0x014 .. +0x017
     dword unk_18;        // +0x018
-    byte pad_01C[0x18];  // +0x01C .. +0x033
+    byte unk_01C[0x18];  // +0x01C .. +0x033
     dword unk_34;        // +0x034
-    byte pad_038[0x18];  // +0x038 .. +0x04F
+    byte unk_038[0x18];  // +0x038 .. +0x04F
     void *m_shipData;    // +0x050
-    byte pad_054[0x30];  // +0x054 .. +0x083
+    byte unk_054[0x30];  // +0x054 .. +0x083
     float m_matrix[16];  // +0x084 .. +0x0C3
-    byte pad_0C4[0x40];  // +0x0C4 .. +0x103
+    byte unk_0C4[0x40];  // +0x0C4 .. +0x103
     float unk_104[3];    // +0x104 .. +0x10F
-    byte pad_110[0x30];  // +0x110 .. +0x13F
+    byte unk_110[0x30];  // +0x110 .. +0x13F
     float m_value[6];    // +0x140 .. +0x157
 };
 
@@ -917,7 +917,7 @@ public:
     int unk_50;         // +0x50
     int unk_54;         // +0x54
     int unk_58;         // +0x58
-    byte pad_5C[0x1C];  // +0x5C .. +0x77
+    byte unk_5C[0x1C];  // +0x5C .. +0x77
 };
 
 // Static manager object in the module .data (vtable 0x10014320).
@@ -930,33 +930,33 @@ public:
     {
     }
 
-    byte pad_04[0x80];   // +0x004 .. +0x083
+    byte unk_04[0x80];   // +0x004 .. +0x083
     int unk_84;          // +0x084
     int unk_88;          // +0x088
-    byte pad_8C[0x20];   // +0x08C .. +0x0AB
-    byte pad_AC[0x04];   // +0x0AC .. +0x0AF
+    byte unk_8C[0x20];   // +0x08C .. +0x0AB
+    byte unk_AC[0x04];   // +0x0AC .. +0x0AF
     NAV_CLOCK m_clock;   // +0x0B0 .. +0x127
     int unk_128;         // +0x128
-    byte pad_12C[0x20];  // +0x12C .. +0x14B
-    byte pad_14C[0x2C];  // +0x14C .. +0x177
+    byte unk_12C[0x20];  // +0x12C .. +0x14B
+    byte unk_14C[0x2C];  // +0x14C .. +0x177
 
     struct
     {
-        byte pad_178[0x54];   // +0x178 .. +0x1CB
+        byte unk_178[0x54];   // +0x178 .. +0x1CB
         int m_state;          // +0x1CC
-        byte pad_1D0[0x2E0];  // +0x1D0 .. +0x4AF
+        byte unk_1D0[0x2E0];  // +0x1D0 .. +0x4AF
     } m_clockState;
 
-    byte pad_4B0[0x24];   // +0x4B0 .. +0x4D3
-    byte pad_4D4[0x2F0];  // +0x4D4 .. +0x7C3
-    byte pad_7C4[0x28];   // +0x7C4 .. +0x7EB
-    byte pad_7EC[0x50];   // +0x7EC .. +0x83B
-    byte pad_83C[0x200];  // +0x83C .. +0xA3B
+    byte unk_4B0[0x24];   // +0x4B0 .. +0x4D3
+    byte unk_4D4[0x2F0];  // +0x4D4 .. +0x7C3
+    byte unk_7C4[0x28];   // +0x7C4 .. +0x7EB
+    byte unk_7EC[0x50];   // +0x7EC .. +0x83B
+    byte unk_83C[0x200];  // +0x83C .. +0xA3B
 
     struct
     {
         int value;       // +0xA3C
-        byte pad[0x18];  // +0xA40 .. +0xA57
+        byte unk_18[0x18];  // +0xA40 .. +0xA57
     } unk_A3C;           // +0xA3C .. +0xA57
 
     int unk_A58;  // +0xA58

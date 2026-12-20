@@ -75,14 +75,14 @@ NAV_CLOCK::NAV_CLOCK()
 NAV_CLOCK_MANAGER::NAV_CLOCK_MANAGER()
 {
     memset(&m_clockState, 0, sizeof(m_clockState));
-    memset(pad_4D4, 0, sizeof(pad_4D4));
-    memset(pad_4B0, 0, sizeof(pad_4B0));
-    memset(pad_7EC, 0, sizeof(pad_7EC));
-    memset(pad_83C, 0, sizeof(pad_83C));
+    memset(unk_4D4, 0, sizeof(unk_4D4));
+    memset(unk_4B0, 0, sizeof(unk_4B0));
+    memset(unk_7EC, 0, sizeof(unk_7EC));
+    memset(unk_83C, 0, sizeof(unk_83C));
     unk_A58 = 0;
     unk_A5C = 0;
-    memset(pad_12C, 0, sizeof(pad_12C));
-    memset(pad_8C, 0, sizeof(pad_8C));
+    memset(unk_12C, 0, sizeof(unk_12C));
+    memset(unk_8C, 0, sizeof(unk_8C));
     unk_128 = 0;
     unk_88 = 0;
     memset(&unk_A3C, 0, sizeof(unk_A3C));

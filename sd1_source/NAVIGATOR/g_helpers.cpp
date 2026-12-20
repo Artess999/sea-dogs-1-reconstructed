@@ -359,15 +359,15 @@ int NAVIGATOR::RotateCompassUV(int id, void *)
     if (!e)
         return 0;
     double ang = (double)e->m_angle + 3.141592653589793;
-    float c = (float)cos(ang);
-    float s = (float)sin(ang);
+    float cosAngle = (float)cos(ang);
+    float sinAngle = (float)sin(ang);
     for (int i = 0; i < 84; ++i)
     {
         float du = m_map.m_compassSrc[i].u - 0.5f;
         float negDu = -du;
         float dv = m_map.m_compassSrc[i].v - 0.5f;
-        m_map.m_compassB[i].u = dv * s + negDu * c + 0.5f;
-        m_map.m_compassB[i].v = negDu * s - dv * c + 0.5f;
+        m_map.m_compassB[i].u = dv * sinAngle + negDu * cosAngle + 0.5f;
+        m_map.m_compassB[i].v = negDu * sinAngle - dv * cosAngle + 0.5f;
     }
     return 1;
 }
@@ -385,10 +385,10 @@ int NAVIGATOR::UpdateModeText(int mode, int musicIndex)
                 strcpy(pendingText, m_world.m_musicNames[musicIndex]);
                 break;
             case 2:
-                strcpy(pendingText, aWin);
+                strcpy(pendingText, g_musicModeWinText);
                 break;
             case 3:
-                strcpy(pendingText, aDie);
+                strcpy(pendingText, g_musicModeDieText);
                 break;
             default:
                 break;
@@ -412,9 +412,9 @@ int NAVIGATOR::UpdateModeText(int mode, int musicIndex)
             }
             if (send)
             {
-                m_dispatch->v46(517, 5, 0, aSll_1, strlen(pendingText) + 1, pendingText, 0, 0);
-                result = (int)m_dispatch->v46(517, 5, 0, aSll_2, strlen(m_world.m_statusText) + 1, m_world.m_statusText,
-                                              9, 0);
+                m_dispatch->v46(517, 5, 0, g_pendingMusicEventFormat, strlen(pendingText) + 1, pendingText, 0, 0);
+                result = (int)m_dispatch->v46(517, 5, 0, g_statusMusicEventFormat, strlen(m_world.m_statusText) + 1,
+                                              m_world.m_statusText, 9, 0);
             }
         }
     }
