@@ -24,8 +24,8 @@ dword CSmokeContainer::Init(void *api)
         return 0;
 
     g_service3 = (SMOKE_SERVICE *)m_api->v59(((VAPI *)api)->v50(), 3);
-    dword handle = m_api->v42("coordinator", "coordinator");
-    m_coord = (SMOKE_COORD *)m_api->v40(handle);
+    dword coordinatorHandle = m_api->v42("coordinator", "coordinator");
+    m_coord = (SMOKE_COORD *)m_api->v40(coordinatorHandle);
     m_flags = 0x11;
     return 1;
 }
@@ -37,45 +37,45 @@ dword CSmokeContainer::ProcessMessage(MESSAGE *message)
         if (!message)
             return 0;
 
-        SMOKE_MESSAGE_0E *msg = (SMOKE_MESSAGE_0E *)message;
-        MESSAGE_HEAD head = msg->head;
+        SMOKE_MESSAGE_0E *smokeMessage = (SMOKE_MESSAGE_0E *)message;
+        MESSAGE_HEAD head = smokeMessage->head;
         if (head.type == 0x0E)
         {
-            SMOKE_FIELD *data = msg->fields;
-            dword duration = (data++)->u;
-            long flags = (data++)->s;
-            float x = (data++)->f;
-            float y = (data++)->f;
-            float z = (data++)->f;
-            float a = (data++)->f;
-            float b = (data++)->f;
+            SMOKE_FIELD *cursor = smokeMessage->fields;
+            dword duration = (cursor++)->u;
+            long flags = (cursor++)->s;
+            float x = (cursor++)->f;
+            float y = (cursor++)->f;
+            float z = (cursor++)->f;
+            float width = (cursor++)->f;
+            float depth = (cursor++)->f;
 
             if (!(flags & 0x80))
             {
-                for (unsigned int i = 0; i < 32; ++i)
+                for (unsigned int smokeIndex = 0; smokeIndex < 32; ++smokeIndex)
                 {
-                    if (!m_smoke[i].m_active)
+                    if (!m_smoke[smokeIndex].m_active)
                     {
-                        CSmoke *smoke = &m_smoke[i];
-                        smoke->Init(x, y, z, (int)duration, m_matrix, flags, flags >> 16, a, b);
+                        CSmoke *smoke = &m_smoke[smokeIndex];
+                        smoke->Init(x, y, z, (int)duration, m_matrix, flags, flags >> 16, width, depth);
                         return 1;
                     }
                 }
             }
             else
             {
-                for (unsigned int i = 0; i < 32; ++i)
+                for (unsigned int smokeIndex = 0; smokeIndex < 32; ++smokeIndex)
                 {
-                    CSmoke *smoke = &m_smoke[i];
+                    CSmoke *smoke = &m_smoke[smokeIndex];
                     smoke->m_active = 0;
                     smoke->m_fire.Reset();
                 }
             }
         }
     }
-    catch (char *e)
+    catch (char *errorMessage)
     {
-        g_log->v01(e);
+        g_log->v01(errorMessage);
         g_log->v01((void *)s_processMessageName);
         throw;
     }
@@ -87,13 +87,13 @@ dword CSmokeContainer::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword CSmokeContainer::f4(dword a, dword b)
+dword CSmokeContainer::f4(dword delta, dword viewIndex)
 {
 
-    for (int i = 0; i < 32; ++i)
+    for (int smokeIndex = 0; smokeIndex < 32; ++smokeIndex)
     {
-        if (m_smoke[i].m_active)
-            m_smoke[i].Draw(m_service);
+        if (m_smoke[smokeIndex].m_active)
+            m_smoke[smokeIndex].Draw(m_service);
     }
     return 0;
 }
@@ -103,12 +103,12 @@ dword CSmokeContainer::Realize(dword delta)
     float angle = m_coord->v11(1);
     float radius = m_coord->v11(0) * 0.2f;
 
-    for (int i = 0; i < 32; ++i)
+    for (int smokeIndex = 0; smokeIndex < 32; ++smokeIndex)
     {
-        if (m_smoke[i].m_active)
+        if (m_smoke[smokeIndex].m_active)
         {
-            m_smoke[i].Transform(m_matrix);
-            m_smoke[i].Update(delta, angle, radius);
+            m_smoke[smokeIndex].Transform(m_matrix);
+            m_smoke[smokeIndex].Update(delta, angle, radius);
         }
     }
     return 0;

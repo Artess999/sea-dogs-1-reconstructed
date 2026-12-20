@@ -5,9 +5,9 @@
 SMOKE_BASE::SMOKE_BASE()
 {
     memset(m_matrix, 0, sizeof(m_matrix));
-    memset(m_104, 0, sizeof(m_104));
+    memset(unk_104, 0, sizeof(unk_104));
     memset(m_values.u, 0, sizeof(m_values.u));
-    m_18 = 1;
+    unk_18 = 1;
     m_handle = -1;
 }
 
@@ -27,14 +27,14 @@ dword SMOKE_BASE::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword SMOKE_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
+dword SMOKE_BASE::SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5)
 {
-    m_values.u[0] = a;
-    m_values.u[1] = b;
-    m_values.u[2] = c;
-    m_values.u[3] = d;
-    m_values.u[4] = e;
-    m_values.u[5] = f;
+    m_values.u[0] = value0;
+    m_values.u[1] = value1;
+    m_values.u[2] = value2;
+    m_values.u[3] = value3;
+    m_values.u[4] = value4;
+    m_values.u[5] = value5;
     return 1;
 }
 
@@ -44,7 +44,7 @@ dword SMOKE_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword SMOKE_BASE::f4(dword a, dword b)
+dword SMOKE_BASE::f4(dword delta, dword viewIndex)
 {
     return 1;
 }

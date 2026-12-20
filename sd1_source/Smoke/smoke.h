@@ -21,9 +21,9 @@ class SMOKE_SERVICE
 {
 public:
     virtual ~SMOKE_SERVICE();
-    virtual dword v01(char *name, float *pos, dword a);
-    virtual dword v02(dword handle, dword part, dword arg);
-    virtual void v03(dword a, dword b);
+    virtual dword v01(char *name, float *pos, dword flag);
+    virtual dword v02(dword handle, dword property, dword value);
+    virtual void v03(dword handle, dword flags);
     virtual void v04();
     virtual void v05();
     virtual dword v06(char *name);
@@ -31,7 +31,8 @@ public:
     virtual void v08(dword handle);
     virtual void v09(float alpha);
     virtual dword v10(dword texture, void *face, dword flag);
-    virtual dword v11(float x, float y, float z, float w, dword handle, float scale, dword a, dword b, dword c);
+    virtual dword v11(float x, float y, float z, float w, dword handle, float scale, dword columns, dword rows,
+                      dword frame);
     virtual void v12(void *face, dword texture);
     virtual void v13(void *data);
     virtual void v14(dword handle);
@@ -47,7 +48,7 @@ public:
     virtual void v24();
     virtual void v25();
     virtual void v26();
-    virtual dword v27(dword a, dword b);
+    virtual dword v27(dword stateId, dword value);
 };
 
 // The coordinator object reached through VAPI v40(v42("coordinator", ...)).
@@ -76,21 +77,21 @@ public:
     SMOKE_BASE();
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword delta, dword viewIndex);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(dword a, dword b, dword c, dword d, dword e, dword f);
+    virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
 
-    dword m_04;           // +0x004
-    dword m_08;           // +0x008
+    dword unk_04;         // +0x004
+    dword unk_08;         // +0x008
     dword m_flags;        // +0x00C
     long m_handle;        // +0x010
-    dword m_14;           // +0x014
-    dword m_18;           // +0x018
+    dword unk_14;         // +0x014
+    dword unk_18;         // +0x018 set to 1 by the constructor
     char m_pad1C[0x68];   // +0x01C .. +0x083
     float m_matrix[16];   // +0x084 .. +0x0C3
     char m_padC4[0x40];   // +0x0C4 .. +0x103
-    dword m_104[3];       // +0x104 .. +0x10F
+    dword unk_104[3];     // +0x104 .. +0x10F zeroed by the constructor
     char m_pad110[0x30];  // +0x110 .. +0x13F
 
     union
@@ -110,12 +111,12 @@ public:
     CFireFort();
     virtual ~CFireFort();
 
-    void Init(float a1, float a2, float duration, long flags);
+    void Init(float extentX, float extentZ, float duration, long flags);
     void Reset();
     void Update(float x, float y, float z, int delta);
-    void SetUV(int index, int value);
+    void SetUV(int quadIndex, int frameIndex);
     void Prepare(float x, float y, float z);
-    void SetQuad(int index, float x0, float y0, float z0, float x1, float y1, float z1);
+    void SetQuad(int quadIndex, float baseX, float baseY, float baseZ, float topX, float topY, float topZ);
     void Draw(SMOKE_SERVICE *service);
 
     union SMOKE_TIME
@@ -129,8 +130,8 @@ public:
     float m_invDuration;           // +0x00C
     float m_phase[4];              // +0x010 .. +0x01F
     TEXTURED_VERTEX3 m_faces[16];  // +0x020 .. +0x21F
-    float m_220;                   // +0x220
-    float m_224;                   // +0x224
+    float m_extentX;               // +0x220 base footprint extent X
+    float m_extentZ;               // +0x224 base footprint extent Z
     long m_flags;                  // +0x228
     long m_handle;                 // +0x22C
     byte m_started;                // +0x230
@@ -166,11 +167,12 @@ public:
     CSmoke();
     virtual ~CSmoke();
 
-    void Init(float x, float y, float z, int duration, float *matrix, long flags, dword countdown, float a, float b);
+    void Init(float x, float y, float z, int duration, float *matrix, long flags, dword countdown, float fireExtentX,
+              float fireExtentZ);
     void Transform(float *matrix);
     void Update(dword delta, float angle, float radius);
     void Draw(SMOKE_SERVICE *service);
-    byte SpawnParticle(int index, float sinR, float cosR);
+    byte SpawnParticle(int particleIndex, float sinOffset, float cosOffset);
 
     byte m_active;                   // +0x004
     byte m_pad05[3];                 // +0x005 .. +0x007
@@ -200,7 +202,7 @@ class CSmokeContainer : public SMOKE_BASE
 public:
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword delta, dword viewIndex);
     virtual dword ProcessMessage(MESSAGE *message);
 
     CSmoke m_smoke[32];        // +0x158 .. +0x16057
@@ -211,13 +213,13 @@ public:
 
 struct SMOKE_MESSAGE_BODY
 {
-    dword duration;  // +0x00
-    long flags;      // +0x04
-    float x;         // +0x08
-    float y;         // +0x0C
-    float z;         // +0x10
-    float a;         // +0x14
-    float b;         // +0x18
+    dword duration;     // +0x00
+    long flags;         // +0x04
+    float x;            // +0x08
+    float y;            // +0x0C
+    float z;            // +0x10
+    float fireExtentX;  // +0x14 base footprint extent X
+    float fireExtentZ;  // +0x18 base footprint extent Z
 };
 
 // Type 0x0E payload for CSmokeContainer::ProcessMessage.

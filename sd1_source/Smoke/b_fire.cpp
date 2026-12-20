@@ -27,21 +27,21 @@ CFireFort::~CFireFort()
     }
 }
 
-void CFireFort::Init(float a1, float a2, float duration, long flags)
+void CFireFort::Init(float extentX, float extentZ, float duration, long flags)
 {
     m_flags = flags;
-    for (int i = 0; i < 16; ++i)
+    for (int faceIndex = 0; faceIndex < 16; ++faceIndex)
     {
-        m_faces[i].color = 0x00FFFFFF;
-        m_faces[i].back = 0xFF000000;
-        m_faces[i].u = 1.0f;
-        m_faces[i].tw = 0.0f;
-        m_faces[i].th = 0.0f;
+        m_faces[faceIndex].color = 0x00FFFFFF;
+        m_faces[faceIndex].back = 0xFF000000;
+        m_faces[faceIndex].u = 1.0f;
+        m_faces[faceIndex].tw = 0.0f;
+        m_faces[faceIndex].th = 0.0f;
     }
 
     m_duration.f = duration;
-    m_220 = a1;
-    m_224 = a2;
+    m_extentX = extentX;
+    m_extentZ = extentZ;
     m_elapsed.f = 0.0f;
     if (duration != 0.0f)
         m_invDuration = 1.0f / duration;
@@ -93,88 +93,88 @@ void CFireFort::Update(float x, float y, float z, int delta)
 
     if (m_handle >= 0)
     {
-        int value = (int)(m_invDuration * m_elapsed.f * -5100.0f);
+        int animationValue = (int)(m_invDuration * m_elapsed.f * -5100.0f);
         g_service3->v02((dword)m_handle, 0, (dword)pos);
-        g_service3->v02((dword)m_handle, 2, (dword)value);
+        g_service3->v02((dword)m_handle, 2, (dword)animationValue);
     }
 
     float dt = (float)delta;
-    for (int i = 0; i < 4; ++i)
+    for (int phaseIndex = 0; phaseIndex < 4; ++phaseIndex)
     {
-        m_phase[i] += dt * s_firePhaseSpeed[i] * 0.05f;
-        if (m_phase[i] > 16.0f)
-            m_phase[i] -= 16.0f;
-        SetUV(i, (int)m_phase[i]);
+        m_phase[phaseIndex] += dt * s_firePhaseSpeed[phaseIndex] * 0.05f;
+        if (m_phase[phaseIndex] > 16.0f)
+            m_phase[phaseIndex] -= 16.0f;
+        SetUV(phaseIndex, (int)m_phase[phaseIndex]);
     }
     m_elapsed.f += dt * 0.001f;
 }
 
-void CFireFort::SetUV(int index, int value)
+void CFireFort::SetUV(int quadIndex, int frameIndex)
 {
-    int base = index * 4;
-    m_faces[base + 0].tw = (float)(value & 3) * 0.25f;
-    m_faces[base + 0].th = ((float)((value >> 2) & 3) + 1.0f) * 0.25f;
-    m_faces[base + 1].tw = m_faces[base + 0].tw + 0.25f;
-    m_faces[base + 1].th = m_faces[base + 0].th;
-    m_faces[base + 2].tw = m_faces[base + 0].tw;
-    m_faces[base + 2].th = m_faces[base + 0].th - 0.25f;
-    m_faces[base + 3].tw = m_faces[base + 0].tw + 0.25f;
-    m_faces[base + 3].th = m_faces[base + 0].th - 0.25f;
+    int faceBase = quadIndex * 4;
+    m_faces[faceBase + 0].tw = (float)(frameIndex & 3) * 0.25f;
+    m_faces[faceBase + 0].th = ((float)((frameIndex >> 2) & 3) + 1.0f) * 0.25f;
+    m_faces[faceBase + 1].tw = m_faces[faceBase + 0].tw + 0.25f;
+    m_faces[faceBase + 1].th = m_faces[faceBase + 0].th;
+    m_faces[faceBase + 2].tw = m_faces[faceBase + 0].tw;
+    m_faces[faceBase + 2].th = m_faces[faceBase + 0].th - 0.25f;
+    m_faces[faceBase + 3].tw = m_faces[faceBase + 0].tw + 0.25f;
+    m_faces[faceBase + 3].th = m_faces[faceBase + 0].th - 0.25f;
 }
 
 void CFireFort::Prepare(float x, float y, float z)
 {
-    float t = (m_duration.f - m_elapsed.f) * m_invDuration;
-    int alpha = (int)(t * 255.0f);
-    float size = t * 0.08f;
+    float remainingFraction = (m_duration.f - m_elapsed.f) * m_invDuration;
+    int alpha = (int)(remainingFraction * 255.0f);
+    float flameSize = remainingFraction * 0.08f;
 
     if (m_flags & 1)
-        y -= size * 0.25f;
+        y -= flameSize * 0.25f;
 
-    float a;
-    float b;
-    float c;
-    float d;
+    float quadOffsetX;
+    float quadOffsetZ;
+    float positionOffsetZ;
+    float positionOffsetX;
     if (m_flags & 2)
     {
-        a = m_220 * 0.04f;
-        b = m_224 * 0.04f;
-        c = b;
-        d = a;
+        quadOffsetX = m_extentX * 0.04f;
+        quadOffsetZ = m_extentZ * 0.04f;
+        positionOffsetZ = quadOffsetZ;
+        positionOffsetX = quadOffsetX;
     }
     else
     {
-        a = (m_224 + m_220) * 0.02828427f;
-        b = (m_224 - m_220) * 0.02828427f;
-        d = m_220 * 0.02828427f;
-        c = m_224 * 0.02828427f;
+        quadOffsetX = (m_extentZ + m_extentX) * 0.02828427f;
+        quadOffsetZ = (m_extentZ - m_extentX) * 0.02828427f;
+        positionOffsetX = m_extentX * 0.02828427f;
+        positionOffsetZ = m_extentZ * 0.02828427f;
     }
 
     switch ((m_flags >> 3) & 7)
     {
         case 1:
-            x -= d;
-            z -= c;
+            x -= positionOffsetX;
+            z -= positionOffsetZ;
             break;
         case 2:
-            x += d;
-            z += c;
+            x += positionOffsetX;
+            z += positionOffsetZ;
             break;
         case 3:
-            x += c;
-            z -= d;
+            x += positionOffsetZ;
+            z -= positionOffsetX;
             break;
         case 4:
-            x -= c;
-            z += d;
+            x -= positionOffsetZ;
+            z += positionOffsetX;
             break;
     }
 
-    float y2 = y + size;
-    SetQuad(0, x + a, y, z + b, x + b, y2, z - a);
-    SetQuad(1, x + b, y, z - a, x - a, y2, z - b);
-    SetQuad(2, x - a, y, z - b, x - b, y2, z + a);
-    SetQuad(3, x - b, y, z + a, x + a, y2, z + b);
+    float topY = y + flameSize;
+    SetQuad(0, x + quadOffsetX, y, z + quadOffsetZ, x + quadOffsetZ, topY, z - quadOffsetX);
+    SetQuad(1, x + quadOffsetZ, y, z - quadOffsetX, x - quadOffsetX, topY, z - quadOffsetZ);
+    SetQuad(2, x - quadOffsetX, y, z - quadOffsetZ, x - quadOffsetZ, topY, z + quadOffsetX);
+    SetQuad(3, x - quadOffsetZ, y, z + quadOffsetX, x + quadOffsetX, topY, z + quadOffsetZ);
 
     if (alpha > 255)
         alpha = 255;
@@ -184,25 +184,25 @@ void CFireFort::Prepare(float x, float y, float z)
     dword color = (dword)alpha;
     color = (color << 8) | (dword)alpha;
     color = (color << 8) | (dword)alpha;
-    for (int i = 0; i < 16; ++i)
-        m_faces[i].color = color;
+    for (int faceIndex = 0; faceIndex < 16; ++faceIndex)
+        m_faces[faceIndex].color = color;
 }
 
-void CFireFort::SetQuad(int index, float x0, float y0, float z0, float x1, float y1, float z1)
+void CFireFort::SetQuad(int quadIndex, float baseX, float baseY, float baseZ, float topX, float topY, float topZ)
 {
-    int base = index * 4;
-    m_faces[base + 0].x = x0;
-    m_faces[base + 0].y = y0;
-    m_faces[base + 0].z = z0;
-    m_faces[base + 1].x = x1;
-    m_faces[base + 1].y = y0;
-    m_faces[base + 1].z = z1;
-    m_faces[base + 2].x = x0;
-    m_faces[base + 2].y = y1;
-    m_faces[base + 2].z = z0;
-    m_faces[base + 3].x = x1;
-    m_faces[base + 3].y = y1;
-    m_faces[base + 3].z = z1;
+    int faceBase = quadIndex * 4;
+    m_faces[faceBase + 0].x = baseX;
+    m_faces[faceBase + 0].y = baseY;
+    m_faces[faceBase + 0].z = baseZ;
+    m_faces[faceBase + 1].x = topX;
+    m_faces[faceBase + 1].y = baseY;
+    m_faces[faceBase + 1].z = topZ;
+    m_faces[faceBase + 2].x = baseX;
+    m_faces[faceBase + 2].y = topY;
+    m_faces[faceBase + 2].z = baseZ;
+    m_faces[faceBase + 3].x = topX;
+    m_faces[faceBase + 3].y = topY;
+    m_faces[faceBase + 3].z = topZ;
 }
 
 void CFireFort::Draw(SMOKE_SERVICE *service)

@@ -11,8 +11,8 @@ CSmoke::CSmoke()
     m_fade = 0.0f;
     m_size = 0.3f;
     m_elapsed = 0.0f;
-    for (int i = 0; i < 32; ++i)
-        m_particles[i].life = 1.0f;
+    for (int particleIndex = 0; particleIndex < 32; ++particleIndex)
+        m_particles[particleIndex].life = 1.0f;
     m_active = 0;
 }
 
@@ -20,31 +20,32 @@ CSmoke::~CSmoke()
 {
 }
 
-void CSmoke::Init(float x, float y, float z, int duration, float *matrix, long flags, dword countdown, float a, float b)
+void CSmoke::Init(float x, float y, float z, int duration, float *matrix, long flags, dword countdown,
+                  float fireExtentX, float fireExtentZ)
 {
-    float dx = x - matrix[12];
-    float dy = y - matrix[13];
-    float dz = z - matrix[14];
+    float offsetX = x - matrix[12];
+    float offsetY = y - matrix[13];
+    float offsetZ = z - matrix[14];
 
     m_active = 1;
     m_size = 0.3f;
     m_parity = (byte)(flags & 1);
     m_countdown = countdown;
 
-    float lx = dy * matrix[1];
-    lx += dz * matrix[2];
-    lx += dx * matrix[0];
-    m_localX = lx;
+    float localX = offsetY * matrix[1];
+    localX += offsetZ * matrix[2];
+    localX += offsetX * matrix[0];
+    m_localX = localX;
 
-    float ly = dx * matrix[4];
-    ly += dy * matrix[5];
-    ly += dz * matrix[6];
-    m_localY = ly;
+    float localY = offsetX * matrix[4];
+    localY += offsetY * matrix[5];
+    localY += offsetZ * matrix[6];
+    m_localY = localY;
 
-    float lz = dx * matrix[8];
-    lz += dy * matrix[9];
-    lz += dz * matrix[10];
-    m_localZ = lz;
+    float localZ = offsetX * matrix[8];
+    localZ += offsetY * matrix[9];
+    localZ += offsetZ * matrix[10];
+    m_localZ = localZ;
 
     m_spawnAccum = 0;
     m_fade = 0.0f;
@@ -52,11 +53,11 @@ void CSmoke::Init(float x, float y, float z, int duration, float *matrix, long f
     m_duration = (float)duration;
     m_invDuration = 1.0f / m_duration;
 
-    for (int i = 0; i < 32; ++i)
-        m_particles[i].life = 1.0f;
+    for (int particleIndex = 0; particleIndex < 32; ++particleIndex)
+        m_particles[particleIndex].life = 1.0f;
 
     if (flags & 0x100)
-        m_fire.Init(a, b, m_duration * 0.3f, (flags >> 9) & 0x7F);
+        m_fire.Init(fireExtentX, fireExtentZ, m_duration * 0.3f, (flags >> 9) & 0x7F);
     else
         m_fire.Reset();
 }
@@ -80,59 +81,63 @@ void CSmoke::Update(dword delta, float angle, float radius)
         return;
     }
 
-    for (int i = 0; i < 32; ++i)
+    for (int particleIndex = 0; particleIndex < 32; ++particleIndex)
     {
-        if (m_particles[i].life < 1.0f)
+        if (m_particles[particleIndex].life < 1.0f)
         {
-            m_particles[i].life += (float)delta * m_particles[i].lifeSpeed;
-            if (m_particles[i].life > 1.0f)
-                m_particles[i].life = 1.0f;
+            m_particles[particleIndex].life += (float)delta * m_particles[particleIndex].lifeSpeed;
+            if (m_particles[particleIndex].life > 1.0f)
+                m_particles[particleIndex].life = 1.0f;
 
-            float t2 = m_particles[i].life * m_particles[i].life;
-            float one = 1.0f - m_particles[i].life;
-            float mix = one * m_particles[i].life;
-            float one2 = one * one;
+            float lifeSq = m_particles[particleIndex].life * m_particles[particleIndex].life;
+            float lifeInv = 1.0f - m_particles[particleIndex].life;
+            float blend = lifeInv * m_particles[particleIndex].life;
+            float lifeInvSq = lifeInv * lifeInv;
 
-            m_particles[i].x = one2 * m_worldX + t2 * m_particles[i].targetX + mix * m_particles[i].ctrlX;
-            m_particles[i].y = one2 * m_worldY + t2 * m_particles[i].targetY + mix * m_particles[i].ctrlY;
-            m_particles[i].z = one2 * m_worldZ + t2 * m_particles[i].targetZ + mix * m_particles[i].ctrlZ;
+            m_particles[particleIndex].x = lifeInvSq * m_worldX + lifeSq * m_particles[particleIndex].targetX
+                                           + blend * m_particles[particleIndex].ctrlX;
+            m_particles[particleIndex].y = lifeInvSq * m_worldY + lifeSq * m_particles[particleIndex].targetY
+                                           + blend * m_particles[particleIndex].ctrlY;
+            m_particles[particleIndex].z = lifeInvSq * m_worldZ + lifeSq * m_particles[particleIndex].targetZ
+                                           + blend * m_particles[particleIndex].ctrlZ;
 
-            m_particles[i].frame = mix * m_particles[i].alphaCtrl + one2 * m_particles[i].alphaStart + t2;
-            if (m_particles[i].frame > 1.0f)
-                m_particles[i].frame = 1.0f;
-            if (m_particles[i].frame < 0.0f)
-                m_particles[i].frame = 0.0f;
+            m_particles[particleIndex].frame = blend * m_particles[particleIndex].alphaCtrl
+                                               + lifeInvSq * m_particles[particleIndex].alphaStart + lifeSq;
+            if (m_particles[particleIndex].frame > 1.0f)
+                m_particles[particleIndex].frame = 1.0f;
+            if (m_particles[particleIndex].frame < 0.0f)
+                m_particles[particleIndex].frame = 0.0f;
 
-            m_particles[i].size += (float)delta * m_particles[i].sizeSpeed;
+            m_particles[particleIndex].size += (float)delta * m_particles[particleIndex].sizeSpeed;
         }
     }
 
     if (m_worldY > -0.01f)
     {
-        unsigned int i = 0;
-        while (m_spawnAccum > 500 && i < 32)
+        unsigned int particleIndex = 0;
+        while (m_spawnAccum > 500 && particleIndex < 32)
         {
-            if (m_particles[i].life >= 1.0f)
+            if (m_particles[particleIndex].life >= 1.0f)
             {
                 float cosR = (float)cos(angle) * radius;
                 float sinR = (float)sin(angle) * radius;
-                SpawnParticle(i, sinR, cosR);
+                SpawnParticle(particleIndex, sinR, cosR);
                 m_spawnAccum -= 500;
             }
-            ++i;
+            ++particleIndex;
         }
     }
 
-    float t = m_invDuration * m_elapsed;
-    m_fade = t;
-    float size = t * 1.5f + 0.3f;
-    m_size = size;
-    if (size > 0.8f)
+    float elapsedFraction = m_invDuration * m_elapsed;
+    m_fade = elapsedFraction;
+    float expandedSize = elapsedFraction * 1.5f + 0.3f;
+    m_size = expandedSize;
+    if (expandedSize > 0.8f)
         m_size = 0.8f;
 
-    float other = (1.0f - t) * 0.5f;
-    if (other > 0.8f)
-        m_size = other;
+    float fadeOutSize = (1.0f - elapsedFraction) * 0.5f;
+    if (fadeOutSize > 0.8f)
+        m_size = fadeOutSize;
 }
 
 void CSmoke::Draw(SMOKE_SERVICE *service)
@@ -147,31 +152,32 @@ void CSmoke::Draw(SMOKE_SERVICE *service)
     service->v27(0x0E, 0);
     service->v27(0x03, 3);
 
-    int last = -1;
-    for (int i = 0; i < 32; ++i)
+    int lastRenderState = -1;
+    for (int particleIndex = 0; particleIndex < 32; ++particleIndex)
     {
-        if (m_particles[i].life < 1.0f)
+        if (m_particles[particleIndex].life < 1.0f)
         {
-            if (m_particles[i].flag != 0)
+            if (m_particles[particleIndex].flag != 0)
             {
-                if (last != 1)
+                if (lastRenderState != 1)
                 {
-                    last = 1;
+                    lastRenderState = 1;
                     service->v27(0x13, 1);
                     service->v27(0x14, 4);
                 }
             }
             else
             {
-                if (last != 2)
+                if (lastRenderState != 2)
                 {
-                    last = 2;
+                    lastRenderState = 2;
                     service->v27(0x13, 0x0A);
                     service->v27(0x14, 2);
                 }
             }
-            service->v11(m_particles[i].x, m_particles[i].y, m_particles[i].z, m_particles[i].size, (dword)m_texture,
-                         1.0f, 4, 4, TruncToDword(m_particles[i].frame * 15.0f));
+            service->v11(m_particles[particleIndex].x, m_particles[particleIndex].y, m_particles[particleIndex].z,
+                         m_particles[particleIndex].size, (dword)m_texture, 1.0f, 4, 4,
+                         TruncToDword(m_particles[particleIndex].frame * 15.0f));
         }
     }
 
@@ -186,37 +192,37 @@ void CSmoke::Draw(SMOKE_SERVICE *service)
         --m_countdown;
 }
 
-byte CSmoke::SpawnParticle(int index, float sinR, float cosR)
+byte CSmoke::SpawnParticle(int particleIndex, float sinOffset, float cosOffset)
 {
-    float r = (float)rand() / 32768.0f;
-    float yoff = (r * 0.2f + 0.9f) * 0.5f;
+    float randomValue = (float)rand() / 32768.0f;
+    float yOffset = (randomValue * 0.2f + 0.9f) * 0.5f;
 
-    m_particles[index].x = m_worldX;
-    m_particles[index].y = m_worldY;
-    m_particles[index].z = m_worldZ;
+    m_particles[particleIndex].x = m_worldX;
+    m_particles[particleIndex].y = m_worldY;
+    m_particles[particleIndex].z = m_worldZ;
 
-    m_particles[index].targetX = ((float)rand() / 32768.0f - 0.5f) * 0.1f + m_worldX + cosR;
-    m_particles[index].targetY = yoff + m_worldY;
-    m_particles[index].targetZ = ((float)rand() / 32768.0f - 0.5f) * 0.1f + m_worldZ + sinR;
+    m_particles[particleIndex].targetX = ((float)rand() / 32768.0f - 0.5f) * 0.1f + m_worldX + cosOffset;
+    m_particles[particleIndex].targetY = yOffset + m_worldY;
+    m_particles[particleIndex].targetZ = ((float)rand() / 32768.0f - 0.5f) * 0.1f + m_worldZ + sinOffset;
 
-    float midX = ((float)rand() / 32768.0f - 0.5f) * 0.1f + cosR * 0.5f + m_worldX;
-    float midY = yoff * 0.5f + m_worldY;
-    float midZ = ((float)rand() / 32768.0f - 0.5f) * 0.1f + sinR * 0.5f + m_worldZ;
+    float midX = ((float)rand() / 32768.0f - 0.5f) * 0.1f + cosOffset * 0.5f + m_worldX;
+    float midY = yOffset * 0.5f + m_worldY;
+    float midZ = ((float)rand() / 32768.0f - 0.5f) * 0.1f + sinOffset * 0.5f + m_worldZ;
 
-    m_particles[index].ctrlX = (midX - (m_worldX + m_particles[index].targetX) * 0.25f) * 4.0f;
-    m_particles[index].ctrlY = (midY - (m_worldY + m_particles[index].targetY) * 0.25f) * 4.0f;
-    m_particles[index].ctrlZ = (midZ - (m_worldZ + m_particles[index].targetZ) * 0.25f) * 4.0f;
+    m_particles[particleIndex].ctrlX = (midX - (m_worldX + m_particles[particleIndex].targetX) * 0.25f) * 4.0f;
+    m_particles[particleIndex].ctrlY = (midY - (m_worldY + m_particles[particleIndex].targetY) * 0.25f) * 4.0f;
+    m_particles[particleIndex].ctrlZ = (midZ - (m_worldZ + m_particles[particleIndex].targetZ) * 0.25f) * 4.0f;
 
-    m_particles[index].frame = m_fade;
-    m_particles[index].alphaStart = m_fade;
-    m_particles[index].alphaCtrl = (m_size - (m_fade + 1.0f) * 0.25f) * 4.0f;
-    r = (float)rand() / 32768.0f;
-    m_particles[index].size = (r * 0.3f + 0.85f) * 0.1f;
-    r = (float)rand() / 32768.0f;
-    m_particles[index].sizeSpeed = (r * 0.1f + 0.95f) * 0.00002f;
-    m_particles[index].life = 0.0f;
-    r = (float)rand() / 32768.0f;
-    m_particles[index].lifeSpeed = (r * 0.1f + 0.95f) * 0.0001f;
-    m_particles[index].flag = (byte)((m_countdown != 0) ^ m_parity);
-    return m_particles[index].flag;
+    m_particles[particleIndex].frame = m_fade;
+    m_particles[particleIndex].alphaStart = m_fade;
+    m_particles[particleIndex].alphaCtrl = (m_size - (m_fade + 1.0f) * 0.25f) * 4.0f;
+    randomValue = (float)rand() / 32768.0f;
+    m_particles[particleIndex].size = (randomValue * 0.3f + 0.85f) * 0.1f;
+    randomValue = (float)rand() / 32768.0f;
+    m_particles[particleIndex].sizeSpeed = (randomValue * 0.1f + 0.95f) * 0.00002f;
+    m_particles[particleIndex].life = 0.0f;
+    randomValue = (float)rand() / 32768.0f;
+    m_particles[particleIndex].lifeSpeed = (randomValue * 0.1f + 0.95f) * 0.0001f;
+    m_particles[particleIndex].flag = (byte)((m_countdown != 0) ^ m_parity);
+    return m_particles[particleIndex].flag;
 }
