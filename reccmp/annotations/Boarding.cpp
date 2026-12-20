@@ -86,7 +86,7 @@
 // FUNCTION: Boarding 0x10002a40 SYMBOL
 // ?Execute@CBoarding@@UAEKK@Z
 // FUNCTION: Boarding 0x10003000 SYMBOL
-// ?InitPlayers@CBoarding@@QAEEPAVPLAYER@@0@Z
+// ?Init@CBoarding@@QAEEPAVPLAYER@@0@Z
 // FUNCTION: Boarding 0x10003c80 SYMBOL
 // ?LoadDecoration@CBoarding@@QAEEPAVPLAYER@@0PAUBRD_PREDEF_MANS_POSITION@@@Z
 // FUNCTION: Boarding 0x100040d0 SYMBOL

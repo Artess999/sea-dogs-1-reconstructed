@@ -37,7 +37,7 @@ struct BRD_POINT
     int y;  // +0x04
 };
 
-// Descriptor passed to API slot 0x110 in CBoarding::InitPlayers.
+// Descriptor passed to API slot 0x110 in CBoarding::Init.
 struct BRD_VIEW_DESC
 {
     dword unk_00;        // +0x00 = 5
@@ -451,7 +451,7 @@ public:
     virtual ~CBoarding();
 
     // Entity / CBOARDING_BASE overrides.
-    virtual dword Init(void *api);
+    virtual dword Init(void *_api);
     virtual dword Execute(dword DeltaTime);
     virtual dword Realize(dword DeltaTime, dword viewport_code);
     virtual dword ProcessMessage(dword Msg, dword wParam, dword lParam);
@@ -465,12 +465,12 @@ public:
     virtual byte IsFort();
 
     // Module methods.
-    byte InitPlayers(PLAYER *real, PLAYER *rival);
-    byte LoadDecoration(PLAYER *real, PLAYER *rival, BRD_PREDEF_MANS_POSITION *out);
-    int LoadMan(PLAYER *player, char *nameOut);
-    void LoadActions(char *name, CBOARDING_ACTOR *actor);
+    byte Init(PLAYER *RealPlayer, PLAYER *RivalPlayer);
+    byte LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PREDEF_MANS_POSITION *pdef);
+    int LoadMan(PLAYER *player, char *name);
+    void LoadActions(char *name, CBOARDING_ACTOR *ac);
     void Release();
-    int CreateLight(CVECTOR &pos, CVECTOR &color, long flags, float intensity, float attenuation);
+    int CreateLight(CVECTOR &pos, CVECTOR &spect, long flags, float intensity, float attenuation);
     void EndBoarding();
     void PlayMovie(char *actionName);
     byte HitCheck(float health, float damage, float opponentHealth);
