@@ -16,6 +16,9 @@
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "sound_api.h"
+#include "api2d.h"
+#include "game_views.h"
 #include "log.h"
 
 class NAVIGATOR;
@@ -24,8 +27,6 @@ class NAVIGATOR_IDF;
 class NAVIGATOR_WORLD;
 class NAVIGATOR_MAP;
 class NAVIGATOR_UI;
-class NAV_SERVICE2;
-class NAV_SERVICE3;
 struct NAV_ISLAND_TOWN_LIST;
 
 struct NAV_VEC2
@@ -213,60 +214,6 @@ struct NAV_ISLAND_TOWN_LIST
 {
     int m_count;                         // +0x000
     NAV_ISLAND_TOWN_ENTRY m_entries[1];  // +0x004
-};
-
-// View of the engine entity objects returned by VAPI::v40.
-class NAV_ENTITY_OBJ
-{
-public:
-    virtual ~NAV_ENTITY_OBJ();
-    virtual dword Init(void *api);
-    virtual dword f2(dword value);
-    virtual dword Execute(dword DeltaTime);
-    virtual dword Realize(dword DeltaTime, dword viewportCode);
-    virtual dword ProcessMessage(LPBYTE pData);
-    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
-    virtual dword LoadState(dword state);
-    virtual dword CreateState(dword state, dword mode);
-    virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
-    virtual double GetValue(dword index);
-    virtual void c12(dword index, float value);
-    virtual dword c13(dword index);
-    virtual dword c14(dword index, dword value);
-    virtual void c15(dword index, float *out);
-    virtual void c16(dword index, void *in);
-
-    byte pad_004[0x04];               // +0x004 .. +0x007
-    int m_shipClassId;                // +0x008
-    byte pad_00C[0x34];               // +0x00C .. +0x03F
-    dword m_flags;                    // +0x040
-    byte pad_044[0x0C];               // +0x044 .. +0x04F
-    NAVIGATOR_SHIP_DATA *m_shipData;  // +0x050
-    byte unk_054[0x60];               // +0x054 .. +0x0B3
-    float m_screenX;                  // +0x0B4
-    float m_screenY;                  // +0x0B8
-    float m_screenZ;                  // +0x0BC
-    byte pad_0C0[0x2C];               // +0x0C0 .. +0x0EB
-    dword unk_EC;                     // +0x0EC
-    byte pad_0F0[0x24];               // +0x0F0 .. +0x113
-    float m_waterLevel;               // +0x114
-    byte pad_118[0x04];               // +0x118 .. +0x11B
-    float m_widthRadius;              // +0x11C
-    float m_turnRate;                 // +0x120
-    float m_radius;                   // +0x124
-    byte pad_128[0x18];               // +0x128 .. +0x13F
-    float m_worldX;                   // +0x140
-    float m_worldY;                   // +0x144
-    float m_worldZ;                   // +0x148
-    float m_scaleX;                   // +0x14C
-    float m_angle;                    // +0x150
-    float m_scaleY;                   // +0x154
-    byte pad_158[0x44];               // +0x158 .. +0x19B
-    float m_forwardScale;             // +0x19C
-    byte pad_1A0[0x1C];               // +0x1A0 .. +0x1BB
-    void *unk_1BC;                    // +0x1BC
-    byte unk_1C0[0x10];               // +0x1C0 .. +0x1CF
 };
 
 struct NAV_ENTITY_DESC
@@ -539,7 +486,7 @@ public:
     int m_waypointCount;               // outer 0x072C28 rel +0x0C520
     NAV_ROUTE_POINT m_routes[64];      // outer 0x072C2C rel +0x0C524
     VEC3 m_waypointTarget;             // outer 0x072F2C .. 0x072F37
-    NAV_ENTITY_OBJ *m_coordinator;     // outer 0x072F38 rel +0x0C830
+    COORDINATOR_API *m_coordinator;    // outer 0x072F38 rel +0x0C830
     int m_viewportId;                  // outer 0x072F3C rel +0x0C834
     int m_viewParam;                   // outer 0x072F40 rel +0x0C838
     int m_fortCannonId;                // outer 0x072F44 rel +0x0C83C
@@ -747,94 +694,6 @@ public:
     float m_value[6];    // +0x140 .. +0x157
 };
 
-// Forward declarations for helper interfaces.
-class NAV_SERVICE1
-{
-public:
-    virtual ~NAV_SERVICE1();
-    virtual void s01();                                    // +0x04
-    virtual void s02();                                    // +0x08
-    virtual dword s03(const char *file);                   // +0x0C
-    virtual void s04();                                    // +0x10
-    virtual void s05();                                    // +0x14
-    virtual void s06();                                    // +0x18
-    virtual void s07();                                    // +0x1C
-    virtual void s08(dword textureId);                     // +0x20
-    virtual void s09(dword textureId, dword textureData);  // +0x24
-    virtual void s10();                                    // +0x28
-    virtual void *s11(dword textureId);                    // +0x2C
-};
-
-class NAV_SERVICE2
-{
-public:
-    virtual ~NAV_SERVICE2();
-    virtual dword s01(const char *name, int *textureId);
-    virtual void s02(dword textureId);
-    virtual void *s03(dword textureId, int *width, int *height, void **textureData);
-    virtual void s04(dword textureId);
-    virtual void s05(dword firstTexture, dword secondTexture);
-    virtual dword s06(const char *name);
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual void s11();
-    virtual void s12(void *verts, dword texture);
-    virtual void s13();
-    virtual void s14();
-    virtual void s15();
-    virtual void s16();
-    virtual void s17();
-    virtual void s18();
-    virtual void s19();
-    virtual void s20();
-    virtual void s21();
-    virtual void s22();
-    virtual void s23();
-    virtual void s24();
-    virtual void s25();
-    virtual void s26();
-    virtual dword s27(dword stateId, dword value);
-    virtual dword s28(dword stateId, void *outValue);
-    virtual void s29();
-    virtual void s30();
-    virtual dword s31(void *position, void *extents, void *direction, void *result, dword flags, void *filterIds);
-    virtual void s32();
-    virtual void s33();
-    virtual void s34();
-    virtual void s35();
-    virtual void s36();
-    virtual void s37(dword entityId);
-    virtual void s38();
-    virtual void s39();
-    virtual void s40();
-    virtual void s41();
-    virtual void s42();
-    virtual void s43();
-    virtual void s44();
-};
-
-class NAV_SERVICE3
-{
-public:
-    virtual ~NAV_SERVICE3();
-    virtual void s01(const char *soundName, dword position, dword flags);
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05();
-    virtual void s06(dword soundId);
-    virtual float s07(char *outName);
-    virtual void s08();
-    virtual void s09();
-    virtual dword s10();
-    virtual void s11();
-    virtual void s12();
-    virtual void s13();
-    virtual void s14();
-};
-
 // The exported entity: 11-slot vtable, 0x7F438 bytes.
 void __stdcall BuildQuad(float left, float right, float top, float bottom, D3D_TLVERTEX *verts);
 void __stdcall BuildQuadColor(float left, float right, float top, float bottom, float uLeft, float uRight, float vTop,
@@ -882,9 +741,9 @@ public:
 
     VAPI *m_api;               // +0x158
     VAPI *m_dispatch;          // +0x15C
-    NAV_SERVICE2 *m_service2;  // +0x160
-    NAV_SERVICE3 *m_service3;  // +0x164
-    NAV_SERVICE1 *m_service1;  // +0x168
+    SERVICE *m_renderService;  // +0x160
+    SOUND_API *m_soundService;  // +0x164
+    API2D *m_api2d;             // +0x168
     NAVIGATOR_IDF m_idf;       // +0x16C
     NAVIGATOR_WORLD m_world;   // +0x2242C
     NAVIGATOR_MAP m_map;       // +0x66708

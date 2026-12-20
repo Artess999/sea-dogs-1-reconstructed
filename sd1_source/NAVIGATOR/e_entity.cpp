@@ -23,14 +23,14 @@ dword NAVIGATOR::Init(void *api)
     if (!api)
         return 0;
 
-    m_service2 = static_cast<NAV_SERVICE2 *>(m_api->GetService(m_api->GetLayerId(), 2));
-    if (!m_service2)
+    m_renderService = static_cast<SERVICE *>(m_api->GetService(m_api->GetLayerId(), 2));
+    if (!m_renderService)
         return 0;
-    m_service1 = static_cast<NAV_SERVICE1 *>(m_api->GetService(m_api->GetLayerId(), 1));
-    if (!m_service1)
+    m_api2d = static_cast<API2D *>(m_api->GetService(m_api->GetLayerId(), 1));
+    if (!m_api2d)
         return 0;
-    m_service3 = static_cast<NAV_SERVICE3 *>(m_api->GetService(m_api->GetLayerId(), 3));
-    if (!m_service3)
+    m_soundService = static_cast<SOUND_API *>(m_api->GetService(m_api->GetLayerId(), 3));
+    if (!m_soundService)
         return 0;
     m_dispatch = (VAPI *)m_api->GetCoreInterface((dword)-1);
     if (!m_dispatch)
@@ -84,7 +84,7 @@ dword NAVIGATOR::Init(void *api)
     {
         dword id = m_api->FindEntityByName(g_coordinatorClass, g_coordinatorName);
         if ((int)id >= 0)
-            m_map.m_coordinator = (NAV_ENTITY_OBJ *)m_api->GetEntity(id);
+            m_map.m_coordinator = (COORDINATOR_API *)m_api->GetEntity(id);
     }
     m_api->GetScreenSize(&m_ui.m_width);
     memset(&m_map.m_viewBaseX0, 0, sizeof(float) * 4);
@@ -135,11 +135,11 @@ dword NAVIGATOR::Init(void *api)
     m_map.m_classCount = m_idf.m_recordCount;
     if (m_map.m_classCount >= 32)
         m_map.m_classCount = 32;
-    m_map.m_gunsStatusTexture = (int)m_service2->s06(g_gunsStatusTexturePath);
-    m_map.m_gunsInfoTexture = (int)m_service2->s06(g_gunsInfoTexturePath);
-    m_map.m_selectTexture = (int)m_service2->s06(g_selectTexturePath);
-    m_map.m_enemySelectTexture = (int)m_service2->s06(g_enemySelectTexturePath);
-    m_map.m_objectLandTexture = (int)m_service2->s06(g_objectLandTexturePath);
+    m_map.m_gunsStatusTexture = (int)m_renderService->LoadTextureResource((dword)g_gunsStatusTexturePath);
+    m_map.m_gunsInfoTexture = (int)m_renderService->LoadTextureResource((dword)g_gunsInfoTexturePath);
+    m_map.m_selectTexture = (int)m_renderService->LoadTextureResource((dword)g_selectTexturePath);
+    m_map.m_enemySelectTexture = (int)m_renderService->LoadTextureResource((dword)g_enemySelectTexturePath);
+    m_map.m_objectLandTexture = (int)m_renderService->LoadTextureResource((dword)g_objectLandTexturePath);
     for (i = 0; i < m_map.m_classCount; ++i)
     {
         const char *music = m_idf.GetField(i, g_fieldMusic);
@@ -147,9 +147,9 @@ dword NAVIGATOR::Init(void *api)
             strcpy(m_world.m_musicNames[i], music);
         const char *color = m_idf.GetField(i, g_fieldColor);
         if (color)
-            m_map.m_classTextures[i] = (int)m_service2->s06(color);
+            m_map.m_classTextures[i] = (int)m_renderService->LoadTextureResource((dword)color);
         else
-            m_map.m_classTextures[i] = (int)m_service2->s06(g_checkerTexturePath);
+            m_map.m_classTextures[i] = (int)m_renderService->LoadTextureResource((dword)g_checkerTexturePath);
     }
     m_idf.Close();
 
@@ -186,8 +186,8 @@ dword NAVIGATOR::Init(void *api)
         m_map.m_panelBars[i].m_v1 = 0.0f;
         m_map.m_panelBars[i].m_u1 = 1.0f;
     }
-    m_map.m_compassGearTextureA = (int)m_service2->s06(g_compassGearTextureAPath);
-    m_map.m_compassGearTextureB = (int)m_service2->s06(g_compassGearTextureBPath);
+    m_map.m_compassGearTextureA = (int)m_renderService->LoadTextureResource((dword)g_compassGearTextureAPath);
+    m_map.m_compassGearTextureB = (int)m_renderService->LoadTextureResource((dword)g_compassGearTextureBPath);
     m_map.m_compassRadius = 63.0f;
     for (i = 0; i < 28; ++i)
     {
@@ -217,9 +217,9 @@ dword NAVIGATOR::Init(void *api)
         m_map.m_compassA[i * 3 + 2].u = cosNext * 0.5f;
         m_map.m_compassA[i * 3 + 2].v = sinNext * 0.5f;
     }
-    g_babaTopTexture = (int)m_service2->s06(g_babaTopTexturePath);
-    g_babaBottomTexture = (int)m_service2->s06(g_babaBottomTexturePath);
-    m_map.m_windTexture = (int)m_service2->s06(g_windTexturePath);
+    g_babaTopTexture = (int)m_renderService->LoadTextureResource((dword)g_babaTopTexturePath);
+    g_babaBottomTexture = (int)m_renderService->LoadTextureResource((dword)g_babaBottomTexturePath);
+    m_map.m_windTexture = (int)m_renderService->LoadTextureResource((dword)g_windTexturePath);
     {
         const float us[4] = {0.0f, 1.0f, 1.0f, 0.0f};
         const float vs[4] = {0.0f, 0.0f, 1.0f, 1.0f};
@@ -305,7 +305,7 @@ dword NAVIGATOR::Init(void *api)
         m_map.m_damageLayout.m_levels[2].m_top = dheight * heightStep + y3;
         m_map.m_damageLayout.m_levels[2].m_uvLeft = uvRight2 + dheight;
     }
-    m_map.m_whiteTexture = (int)m_service2->s06(g_whiteTexturePath);
+    m_map.m_whiteTexture = (int)m_renderService->LoadTextureResource((dword)g_whiteTexturePath);
     {
         int record = m_idf.FindKey(g_cannonSideSection);
         const char *text = m_idf.GetField(record, g_fieldCannonCoordinates);
@@ -434,14 +434,14 @@ dword NAVIGATOR::Init(void *api)
         int record = m_idf.FindKey(g_mainButtonSection);
         const char *text = m_idf.GetField(record, g_fieldMapButtonTexture);
         if (text)
-            m_ui.m_mapButtonTexture = (int)m_service2->s06(text);
+            m_ui.m_mapButtonTexture = (int)m_renderService->LoadTextureResource((dword)text);
         text = m_idf.GetField(record, g_fieldCityButtonTexture);
         if (text)
-            m_ui.m_cityButtonTexture = (int)m_service2->s06(text);
+            m_ui.m_cityButtonTexture = (int)m_renderService->LoadTextureResource((dword)text);
         text = m_idf.GetField(record, g_fieldBoardButtonTexture);
         if (text)
-            m_ui.m_boardButtonTexture = (int)m_service2->s06(text);
-        m_ui.m_assaultButtonTexture = (int)m_service2->s06(g_assaultButtonTexturePath);
+            m_ui.m_boardButtonTexture = (int)m_renderService->LoadTextureResource((dword)text);
+        m_ui.m_assaultButtonTexture = (int)m_renderService->LoadTextureResource((dword)g_assaultButtonTexturePath);
         m_ui.m_mainButtonU0 = 0.0f;
         m_ui.m_mainButtonU1 = 1.0f;
         m_ui.m_mainButtonV1 = 0.0f;
@@ -587,13 +587,13 @@ dword NAVIGATOR::Execute(dword delta)
             for (i = 0; i < m_map.m_targetCount; ++i)
             {
                 NAV_TARGET_RECORD *t = &m_map.m_targets[i];
-                NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)t->id);
+                SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)t->id);
                 if (e)
                 {
-                    dword flags = e->m_flags;
+                    dword flags = e->unk_40;
                     if ((flags & 4) && (flags & 9) == 0)
                     {
-                        NAVIGATOR_SHIP_DATA *ts = e->m_shipData;
+                        NAVIGATOR_SHIP_DATA *ts = ((NAVIGATOR_SHIP_DATA *)e->m_player);
                         if (ts)
                         {
                             if ((ts->m_boardingFlags & 2) == 0)
@@ -611,7 +611,7 @@ dword NAVIGATOR::Execute(dword delta)
                                 }
                                 else
                                 {
-                                    m_service3->s06(500);
+                                    m_soundService->ControlMusic(500);
                                 }
                             }
                             if (m_dispatch)
@@ -679,10 +679,10 @@ dword NAVIGATOR::Execute(dword delta)
             dword fortEventResult =
                 (dword)m_dispatch->Send_Message(51916, (dword)fortCannon, (dword)m_map.m_currentId, 0);
             m_map.m_fortEventState = (int)fortEventResult;
-            NAV_ENTITY_OBJ *fortEnt = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)fortCannon);
-            if (fortEnt && fortEnt->m_shipData)
+            SHIP_API *fortEnt = (SHIP_API *)m_api->GetEntity((dword)fortCannon);
+            if (fortEnt && ((NAVIGATOR_SHIP_DATA *)fortEnt->m_player))
             {
-                int idx = fortEnt->m_shipData->m_nation;
+                int idx = ((NAVIGATOR_SHIP_DATA *)fortEnt->m_player)->m_nation;
                 if (idx >= 0)
                 {
                     if (ship->m_abordageResults && ship->m_abordageResults[idx] != 2)
@@ -741,11 +741,11 @@ dword NAVIGATOR::Execute(dword delta)
             m_ui.m_nearestOtherDist = 220.0f;
             m_ui.m_targetMode = -1;
             m_ui.m_selectedTargetShip = 0;
-            NAV_ENTITY_OBJ *cur = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)m_map.m_currentId);
+            SHIP_API *cur = (SHIP_API *)m_api->GetEntity((dword)m_map.m_currentId);
             if (cur)
             {
-                float forwardX = (float)(cos(cur->m_angle) * cur->m_forwardScale);
-                float forwardZ = (float)(sin(cur->m_angle) * cur->m_forwardScale);
+                float forwardX = (float)(cos(cur->m_value[4]) * cur->m_speed.z);
+                float forwardZ = (float)(sin(cur->m_value[4]) * cur->m_speed.z);
                 for (i = 0; i < m_map.m_targetCount; ++i)
                 {
                     NAV_TARGET_RECORD *t = &m_map.m_targets[i];
@@ -753,13 +753,13 @@ dword NAVIGATOR::Execute(dword delta)
                     {
                         if (t->id != m_map.m_currentId)
                         {
-                            NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)t->id);
-                            if (e && (e->m_flags & 0xC))
+                            SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)t->id);
+                            if (e && (e->unk_40 & 0xC))
                             {
                                 int found = 0;
                                 for (k = 0; k < 8; ++k)
                                 {
-                                    if (ship->m_abordageShips[k] == e->m_shipData)
+                                    if (ship->m_abordageShips[k] == ((NAVIGATOR_SHIP_DATA *)e->m_player))
                                     {
                                         found = 1;
                                         break;
@@ -767,8 +767,8 @@ dword NAVIGATOR::Execute(dword delta)
                                 }
                                 if (!found)
                                 {
-                                    float dz = e->m_worldZ - cur->m_worldZ;
-                                    float dx = e->m_worldX - cur->m_worldX;
+                                    float dz = e->m_value[2] - cur->m_value[2];
+                                    float dx = e->m_value[0] - cur->m_value[0];
                                     float dist = dz * dz + dx * dx;
                                     if (dist < m_ui.m_nearestOtherDist)
                                         m_ui.m_nearestOtherDist = dist;
@@ -778,16 +778,16 @@ dword NAVIGATOR::Execute(dword delta)
                     }
                     else
                     {
-                        NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)t->id);
-                        if (e && (e->m_flags & 0xC))
+                        SHIP_API *e = (SHIP_API *)m_api->GetEntity((dword)t->id);
+                        if (e && (e->unk_40 & 0xC))
                         {
-                            NAVIGATOR_SHIP_DATA *ts = e->m_shipData;
+                            NAVIGATOR_SHIP_DATA *ts = ((NAVIGATOR_SHIP_DATA *)e->m_player);
                             if (ts && ts->m_behaviorType != 7)
                             {
-                                float dz = e->m_worldZ - cur->m_worldZ;
-                                float dx = e->m_worldX - cur->m_worldX;
+                                float dz = e->m_value[2] - cur->m_value[2];
+                                float dx = e->m_value[0] - cur->m_value[0];
                                 float dist = dz * dz + dx * dx;
-                                if (((e->m_flags & 4) || (ship->m_statusFlags & 0x10) == 0)
+                                if (((e->unk_40 & 4) || (ship->m_statusFlags & 0x10) == 0)
                                     && m_ui.m_nearestTargetDist > dist)
                                 {
                                     m_ui.m_nearestTargetDist = dist;
@@ -808,11 +808,11 @@ dword NAVIGATOR::Execute(dword delta)
                                     if (boardingValue > high)
                                         boardingValue = high;
                                     if (!m_map.m_abordageTriggered
-                                        && boardingValue * 0.0125 + cur->m_widthRadius + e->m_widthRadius + 0.14 > dist
-                                        && (e->m_flags & 4))
+                                        && boardingValue * 0.0125 + cur->m_boxX + e->m_boxX + 0.14 > dist
+                                        && (e->unk_40 & 4))
                                     {
-                                        float targetForwardX = (float)(cos(e->m_angle) * e->m_forwardScale);
-                                        float targetForwardZ = (float)(sin(e->m_angle) * e->m_forwardScale);
+                                        float targetForwardX = (float)(cos(e->m_value[4]) * e->m_speed.z);
+                                        float targetForwardZ = (float)(sin(e->m_value[4]) * e->m_speed.z);
                                         float diffX = forwardX - targetForwardX;
                                         float diffZ = forwardZ - targetForwardZ;
                                         float len =
@@ -823,7 +823,7 @@ dword NAVIGATOR::Execute(dword delta)
                                         vec[2] = forwardZ / len;
                                         if (diffZ * diffZ + diffX * diffX < 0.039999999f)
                                         {
-                                            NAVIGATOR_SHIP_DATA *tship = e->m_shipData;
+                                            NAVIGATOR_SHIP_DATA *tship = ((NAVIGATOR_SHIP_DATA *)e->m_player);
                                             m_ui.m_targetMode = 2;
                                             m_ui.m_selectedTargetShip = tship;
                                             if (tship && CanTarget(tship->m_entityId))
@@ -848,7 +848,8 @@ dword NAVIGATOR::Execute(dword delta)
                                     }
                                     if (m_dispatch)
                                     {
-                                        m_dispatch->Send_Message(3005, 2, m_id, g_eventFormatInt, e->m_shipData);
+                                        m_dispatch->Send_Message(3005, 2, m_id, g_eventFormatInt,
+                                                                 ((NAVIGATOR_SHIP_DATA *)e->m_player));
                                     }
                                 }
                             }
@@ -858,12 +859,12 @@ dword NAVIGATOR::Execute(dword delta)
 
                 if (m_map.m_coordinator)
                 {
-                    if (m_map.m_coordinator->c13(11) & 4)
+                    if (m_map.m_coordinator->GetInt(11) & 4)
                     {
                         float vec[3];
-                        m_map.m_coordinator->c15(3, vec);
-                        float dz = vec[2] - cur->m_worldZ;
-                        float dx = vec[0] - cur->m_worldX;
+                        m_map.m_coordinator->GetVec3(3, (VEC3 *)vec);
+                        float dz = vec[2] - cur->m_value[2];
+                        float dx = vec[0] - cur->m_value[0];
                         float dist = dz * dz + dx * dx;
                         if (dist * 0.033333335f < m_ui.m_nearestTargetDist)
                             m_ui.m_nearestTargetDist = dist * 0.033333335f;
@@ -874,11 +875,11 @@ dword NAVIGATOR::Execute(dword delta)
                 m_api->Send_Message(12, 3, 0, 0);
 
             ship->m_statusFlags &= ~0x40u;
-            NAV_ENTITY_OBJ *camEnt = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)m_map.m_currentId);
+            SHIP_API *camEnt = (SHIP_API *)m_api->GetEntity((dword)m_map.m_currentId);
             if (camEnt && !m_ui.m_cameraActive)
             {
-                float dz = m_ui.m_camZ - camEnt->m_screenZ;
-                float dx = m_ui.m_camX - camEnt->m_screenX;
+                float dz = m_ui.m_camZ - camEnt->m_matrix[14];
+                float dx = m_ui.m_camX - camEnt->m_matrix[12];
                 if (dz * dz + dx * dx >= 48.0)
                 {
                     if (m_ui.m_targetMode < 0 && m_ui.m_nearestTargetDist > 220.0f)
@@ -1004,16 +1005,16 @@ dword NAVIGATOR::Realize(dword, dword viewIndex)
         for (i = 0; i < 4; ++i)
         {
             int panelId = ids[i];
-            int savedState = (int)m_service2->s28((dword)panelId, &panelStates[i + 7]);
+            int savedState = (int)m_renderService->GetRenderState((dword)panelId, (dword)&panelStates[i + 7]);
             panelStates[i + 3] = savedState;
-            m_service2->s27((dword)panelId, (dword)modes[i]);
+            m_renderService->SetRenderState((dword)panelId, (dword)modes[i]);
         }
-        m_service2->s27(3, 3);
-        m_service2->s27(23, 8);
-        m_service2->s27(27, 0);
-        m_service2->s27(15, 0);
-        m_service2->s27(19, 1);
-        m_service2->s27(20, 3);
+        m_renderService->SetRenderState(3, 3);
+        m_renderService->SetRenderState(23, 8);
+        m_renderService->SetRenderState(27, 0);
+        m_renderService->SetRenderState(15, 0);
+        m_renderService->SetRenderState(19, 1);
+        m_renderService->SetRenderState(20, 3);
 
         if (!m_ui.m_interfaceActive)
         {
@@ -1028,8 +1029,10 @@ dword NAVIGATOR::Realize(dword, dword viewIndex)
                     float barTop = barX + 14.0f;
                     BuildQuadColor(panelLeft, panelRight, barTop, barX, 0.0f, 1.0f, 0.4140625f, 0.2109375f,
                                    m_map.m_verts);
-                    m_service2->s12(&m_map.m_verts[0], (dword)m_map.m_gunsStatusTexture);
-                    m_service2->s12(&m_map.m_verts[3], (dword)m_map.m_gunsStatusTexture);
+                    m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0],
+                                                            (dword)(dword)m_map.m_gunsStatusTexture);
+                    m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3],
+                                                            (dword)(dword)m_map.m_gunsStatusTexture);
                     for (int j = 1; j < 4; ++j)
                     {
                         NAVIGATOR_SHIP_DATA *ship = m_ui.m_currentShip;
@@ -1073,8 +1076,10 @@ dword NAVIGATOR::Realize(dword, dword viewIndex)
                             texV1 = 0.4140625f;
                         }
                         BuildQuadColor(x0, x1, bottom, top, u0, u1, texV0, texV1, m_map.m_verts);
-                        m_service2->s12(&m_map.m_verts[0], (dword)m_map.m_gunsStatusTexture);
-                        m_service2->s12(&m_map.m_verts[3], (dword)m_map.m_gunsStatusTexture);
+                        m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0],
+                                                                (dword)(dword)m_map.m_gunsStatusTexture);
+                        m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3],
+                                                                (dword)(dword)m_map.m_gunsStatusTexture);
                     }
                 }
             }
@@ -1092,8 +1097,10 @@ dword NAVIGATOR::Realize(dword, dword viewIndex)
                         float y0 = barX + yoff + 2.0f;
                         float y1 = y0 + 58.0f;
                         BuildQuadColor(panelLeft, panelRight, y1, y0, 0.0f, 1.0f, 0.921875f, 0.0f, m_map.m_verts);
-                        m_service2->s12(&m_map.m_verts[0], (dword)m_map.m_gunsInfoTexture);
-                        m_service2->s12(&m_map.m_verts[3], (dword)m_map.m_gunsInfoTexture);
+                        m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0],
+                                                                (dword)(dword)m_map.m_gunsInfoTexture);
+                        m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3],
+                                                                (dword)(dword)m_map.m_gunsInfoTexture);
                         const float xoff[3] = {13.0f, 64.0f, 114.0f};
                         const float yoffText[3] = {24.0f, 5.0f, 24.0f};
                         char buffer[256];
@@ -1112,16 +1119,16 @@ dword NAVIGATOR::Realize(dword, dword viewIndex)
             }
         }
 
-        m_service2->s27(27, 0);
-        m_service2->s27(3, 1);
-        m_service2->s27(23, 7);
-        NAV_ENTITY_OBJ *current = (NAV_ENTITY_OBJ *)m_api->GetEntity((dword)m_map.m_currentId);
-        m_service2->s27(3, 3);
-        m_service2->s27(23, 8);
-        m_service2->s27(27, 0);
-        m_service2->s27(15, 0);
-        m_service2->s27(19, 1);
-        m_service2->s27(20, 3);
+        m_renderService->SetRenderState(27, 0);
+        m_renderService->SetRenderState(3, 1);
+        m_renderService->SetRenderState(23, 7);
+        SHIP_API *current = (SHIP_API *)m_api->GetEntity((dword)m_map.m_currentId);
+        m_renderService->SetRenderState(3, 3);
+        m_renderService->SetRenderState(23, 8);
+        m_renderService->SetRenderState(27, 0);
+        m_renderService->SetRenderState(15, 0);
+        m_renderService->SetRenderState(19, 1);
+        m_renderService->SetRenderState(20, 3);
         if (m_map.m_currentId > 0 && m_ui.m_currentShip)
         {
             m_ui.m_ammoCounts[NAV_AMMO_CANNONBALLS] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameCannonballs);
@@ -1140,8 +1147,8 @@ dword NAVIGATOR::Realize(dword, dword viewIndex)
                     BuildQuadColor(5.0f, 69.0f, 55.0f, 5.0f, 0.0062500001f, 1.0f, 0.7875000238f, 0.0062500001f,
                                    m_map.m_verts);
                     dword tex = (dword)m_ui.m_cityButtonTexture;
-                    m_service2->s12(&m_map.m_verts[0], tex);
-                    m_service2->s12(&m_map.m_verts[3], tex);
+                    m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0], (dword)tex);
+                    m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3], (dword)tex);
                     buttonX = 74.0f;
                 }
             }
@@ -1153,8 +1160,8 @@ dword NAVIGATOR::Realize(dword, dword viewIndex)
                 BuildQuadColor(buttonX, buttonX + 64.0f, 55.0f, 5.0f, 0.0062500001f, 1.0f, 0.7875000238f, 0.0062500001f,
                                m_map.m_verts);
                 dword tex = (dword)m_ui.m_boardButtonTexture;
-                m_service2->s12(&m_map.m_verts[0], tex);
-                m_service2->s12(&m_map.m_verts[3], tex);
+                m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0], (dword)tex);
+                m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3], (dword)tex);
                 buttonX += 69.0f;
             }
             if (!m_ui.m_interfaceActive)
@@ -1167,14 +1174,14 @@ dword NAVIGATOR::Realize(dword, dword viewIndex)
                         BuildQuadColor(buttonX, buttonX + 64.0f, 55.0f, 5.0f, 0.0062500001f, 1.0f, 0.7875000238f,
                                        0.0062500001f, m_map.m_verts);
                         dword tex = (dword)m_ui.m_assaultButtonTexture;
-                        m_service2->s12(&m_map.m_verts[0], tex);
-                        m_service2->s12(&m_map.m_verts[3], tex);
+                        m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0], (dword)tex);
+                        m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3], (dword)tex);
                     }
                 }
             }
         }
-        m_service2->s27(27, 0);
-        m_service2->s27(23, 8);
+        m_renderService->SetRenderState(27, 0);
+        m_renderService->SetRenderState(23, 8);
         if (!m_ui.m_interfaceActive && (m_map.m_mapMode & 1))
         {
             if (m_map.m_showCompass)
@@ -1184,33 +1191,35 @@ dword NAVIGATOR::Realize(dword, dword viewIndex)
                     UpdateCompassUV(m_map.m_targets[idx].id, m_map.m_verts, m_ui.m_zoom);
             }
             for (i = 0; i < 28; ++i)
-                m_service2->s12(&m_map.m_compassA[i * 3], (dword)m_map.m_compassFanTexture);
+                m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassA[i * 3],
+                                                        (dword)(dword)m_map.m_compassFanTexture);
             DrawMap();
             UpdateCompass();
             RotateCompassUV(m_map.m_targets[m_map.m_currentIndex].id, m_map.m_verts);
-            m_service2->s27(18, 6);
-            m_service2->s27(17, 6);
-            m_service2->s27(15, 0);
-            m_service2->s27(27, 1);
-            m_service2->s27(19, 6);
-            m_service2->s27(20, 5);
+            m_renderService->SetRenderState(18, 6);
+            m_renderService->SetRenderState(17, 6);
+            m_renderService->SetRenderState(15, 0);
+            m_renderService->SetRenderState(27, 1);
+            m_renderService->SetRenderState(19, 6);
+            m_renderService->SetRenderState(20, 5);
             for (i = 0; i < 28; ++i)
-                m_service2->s12(&m_map.m_compassB[i * 3], (dword)m_map.m_compassGearTextureA);
+                m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassB[i * 3],
+                                                        (dword)(dword)m_map.m_compassGearTextureA);
             for (i = 0; i < 4; ++i)
-                m_service2->s27((dword)ids[i], (dword)modes[i]);
-            m_service2->s27(15, 1);
-            m_service2->s27(27, 0);
+                m_renderService->SetRenderState((dword)ids[i], (dword)modes[i]);
+            m_renderService->SetRenderState(15, 1);
+            m_renderService->SetRenderState(27, 0);
             int px = m_map.m_compassCenterX;
             int py = m_map.m_compassCenterY;
             BuildQuad((float)(px - 64), (float)(px + 64), (float)(py + 64), (float)(py - 64), m_map.m_verts);
             dword compassTex = (dword)m_map.m_compassGearTextureB;
-            m_service2->s12(&m_map.m_verts[0], compassTex);
-            m_service2->s12(&m_map.m_verts[3], compassTex);
+            m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0], (dword)compassTex);
+            m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3], (dword)compassTex);
             if (m_map.m_coordinator)
             {
                 m_api->SetCurrentFontPage((dword)m_map.m_font);
-                double heading = m_map.m_coordinator->GetValue(0);
-                double speed = current ? (double)current->m_forwardScale * 33.0 : -1.0;
+                double heading = m_map.m_coordinator->GetFloat(0);
+                double speed = current ? (double)current->m_speed.z * 33.0 : -1.0;
                 sprintf(m_map.m_speedText, g_formatSpeedFloat, speed);
                 sprintf(m_map.m_headingText, g_formatHeadingFloat, heading * 12.0);
                 int speedWidth = (int)m_api->MeasureCurrentText(m_map.m_speedText);
@@ -1223,15 +1232,15 @@ dword NAVIGATOR::Realize(dword, dword viewIndex)
                 m_api->DrawCurrentPageText((dword)headingX, (dword)headingY, m_map.m_headingText);
             }
         }
-        m_service2->s27(27, 0);
-        m_service2->s27(15, 0);
+        m_renderService->SetRenderState(27, 0);
+        m_renderService->SetRenderState(15, 0);
         for (k = 0; k < 4; ++k)
         {
             if (!panelStates[k + 3])
-                m_service2->s27((dword)ids[k], (dword)panelStates[k + 7]);
+                m_renderService->SetRenderState((dword)ids[k], (dword)panelStates[k + 7]);
         }
-        m_service2->s27(3, 1);
-        m_service2->s27(23, 7);
+        m_renderService->SetRenderState(3, 1);
+        m_renderService->SetRenderState(23, 7);
     }
     return 0;
 }
