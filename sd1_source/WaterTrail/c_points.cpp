@@ -226,8 +226,7 @@ void TRAIL_PARTICLE::Render(SERVICE *renderer, float alpha, float *color)
         tail = particle;
     }
 
-    TRAIL_PARTICLES_MESH *particlesMesh = (TRAIL_PARTICLES_MESH *)g_seaObject;
-    TRAIL_SEA_MESH *mesh = (TRAIL_SEA_MESH *)particlesMesh->mesh;
+    TRAIL_SEA_MESH *mesh = (TRAIL_SEA_MESH *)g_seaObject->m_mesh;
     g_renderDesc.candidateCount = 0;
     TRAIL_MESH_VERTEX *vertices = mesh->vertices;
     TRAIL_FACE *faces = mesh->faces;
