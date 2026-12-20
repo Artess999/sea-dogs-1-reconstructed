@@ -16,14 +16,14 @@ class MODULE_LOADER : public Entity
 public:
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
-    virtual dword f5(dword a, dword b, dword c);
+    virtual dword f4(dword, dword);
+    virtual dword f5(dword, dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
 
-    char pad0[0x80];  // +0x004 .. +0x083
-    VAPI *m_api;      // +0x084
-    VAPI *m_world;    // +0x088
-    dword m_8C;       // +0x08C
+    char pad_004[0x80];    // +0x004 .. +0x083
+    VAPI *m_api;           // +0x084
+    VAPI *m_world;         // +0x088
+    dword m_contextIndex;  // +0x08C
 };
 
 #endif
