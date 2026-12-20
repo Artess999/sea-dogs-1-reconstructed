@@ -23,7 +23,7 @@
 // FUNCTION: NAVIGATOR 0x100010B0 SYMBOL
 // ?Init@NAVIGATOR_BASE@@UAEKPAX@Z
 // FUNCTION: NAVIGATOR 0x100010C0 SYMBOL
-// ?Set6@NAVIGATOR_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@NAVIGATOR_BASE@@UAEKMMMMMM@Z
 // FUNCTION: NAVIGATOR 0x10001110 SYMBOL
 // ?SetValue@NAVIGATOR_BASE@@UAEKKM@Z
 // FUNCTION: NAVIGATOR 0x10001130 SYMBOL
@@ -581,21 +581,21 @@ char aControls[9];
 // GLOBAL: NAVIGATOR 0x10015074
 char aDDDDD_0[15];
 // GLOBAL: NAVIGATOR 0x10015084
-float flt_10015084;
+float g_minZoomScale;
 // GLOBAL: NAVIGATOR 0x10015088
-float flt_10015088;
+float g_gridStep;
 // GLOBAL: NAVIGATOR 0x1001508C
-float flt_1001508c;
+float g_minDistanceToEnemy;
 // GLOBAL: NAVIGATOR 0x10015090
-float flt_10015090;
+float g_distanceBetweenShips;
 // GLOBAL: NAVIGATOR 0x10015094
-float flt_10015094;
+float g_fireRangeModifier;
 // GLOBAL: NAVIGATOR 0x10015098
 int g_unk_15098[12];
 // GLOBAL: NAVIGATOR 0x100150C8
 char aCannonballs_0[4][32];
 // GLOBAL: NAVIGATOR 0x10015148
-int dword_10015148[211];
+int g_townNationData[211];
 // GLOBAL: NAVIGATOR 0x10015494
 char aCoordinator[12];
 // GLOBAL: NAVIGATOR 0x100154A0
@@ -681,17 +681,17 @@ char aSpecialForOrze[18];
 // GLOBAL: NAVIGATOR 0x100156EC
 char aMinDistanceToE[22];
 // GLOBAL: NAVIGATOR 0x10015704
-char g_str_10015704[3];
+char g_formatMinDistance[3];
 // GLOBAL: NAVIGATOR 0x10015708
 char aDistanceBetwee[23];
 // GLOBAL: NAVIGATOR 0x10015720
-char g_str_10015720[3];
+char g_formatShipDistance[3];
 // GLOBAL: NAVIGATOR 0x10015724
-char g_str_10015724[12];
+char g_keyLeftCharge[12];
 // GLOBAL: NAVIGATOR 0x10015730
-char g_str_10015730[12];
+char g_keyBackCharge[12];
 // GLOBAL: NAVIGATOR 0x1001573C
-char g_str_1001573C[13];
+char g_keyRightCharge[13];
 // GLOBAL: NAVIGATOR 0x1001574C
 char aChargeIndicato[17];
 // GLOBAL: NAVIGATOR 0x10015760
@@ -781,7 +781,7 @@ char aSll[4];
 // GLOBAL: NAVIGATOR 0x100158BC
 char aToolbarT256x25[20];
 // GLOBAL: NAVIGATOR 0x100158D0
-char g_str_100158D0[4];
+char g_suffixTf[4];
 // GLOBAL: NAVIGATOR 0x100158D4
 char aOcean[6];
 // GLOBAL: NAVIGATOR 0x100158DC
@@ -845,7 +845,7 @@ char aS_8[2];
 // GLOBAL: NAVIGATOR 0x100159DC
 char aLl_2[3];
 // GLOBAL: NAVIGATOR 0x100159E0
-char g_str_100159E0[2];
+char g_eventFormatInt[2];
 // GLOBAL: NAVIGATOR 0x100159E4
 char aS_9[2];
 // GLOBAL: NAVIGATOR 0x100159E8
@@ -865,7 +865,7 @@ char String2[6];
 // GLOBAL: NAVIGATOR 0x10015A28
 char aResourceDglmap_0[18];
 // GLOBAL: NAVIGATOR 0x10015A3C
-char g_str_10015A3C[5];
+char g_suffixDlt[5];
 // GLOBAL: NAVIGATOR 0x10015A44
 char aLandTga[9];
 // GLOBAL: NAVIGATOR 0x10015A50
@@ -937,19 +937,19 @@ char aLocateZIsNan[17];
 // GLOBAL: NAVIGATOR 0x10015BE0
 char a65535[6];
 // GLOBAL: NAVIGATOR 0x10015BE8
-char g_str_10015BE8[2];
+char g_eventFormatShipFloat[2];
 // GLOBAL: NAVIGATOR 0x10015BEC
 char aShip[5];
 // GLOBAL: NAVIGATOR 0x10015BF4
 char aLl[3];
 // GLOBAL: NAVIGATOR 0x10015BF8
-char g_str_10015BF8[2];
+char g_eventFormatTargetFloat[2];
 // GLOBAL: NAVIGATOR 0x10015BFC
 char aLl_0[3];
 // GLOBAL: NAVIGATOR 0x10015C00
-char g_str_10015C00[2];
+char g_eventFormatShipSkyEvent[2];
 // GLOBAL: NAVIGATOR 0x10015C04
-char g_str_10015C04[2];
+char g_eventFormatAbordageSkyEvent[2];
 // GLOBAL: NAVIGATOR 0x10015C08
 char aA[2];
 // GLOBAL: NAVIGATOR 0x10015C0C
@@ -1017,11 +1017,11 @@ char aD_8[3];
 // GLOBAL: NAVIGATOR 0x10015DB0
 char aLength[7];
 // GLOBAL: NAVIGATOR 0x10015DB8
-char g_str_10015DB8[3];
+char g_formatSpeedRate[3];
 // GLOBAL: NAVIGATOR 0x10015DBC
 char aSpeedrate[10];
 // GLOBAL: NAVIGATOR 0x10015DC8
-char g_str_10015DC8[3];
+char g_formatTurnRate[3];
 // GLOBAL: NAVIGATOR 0x10015DCC
 char aTurnrate[9];
 // GLOBAL: NAVIGATOR 0x10015DD8
@@ -1077,7 +1077,7 @@ char aD_16[3];
 // GLOBAL: NAVIGATOR 0x10015ED0
 char aFirerange[10];
 // GLOBAL: NAVIGATOR 0x10015EDC
-char g_str_10015EDC[3];
+char g_formatCannonDamage[3];
 // GLOBAL: NAVIGATOR 0x10015EE0
 char aDamage[7];
 // GLOBAL: NAVIGATOR 0x10015EE8
@@ -1293,11 +1293,11 @@ int g_fantomId;
 // GLOBAL: NAVIGATOR 0x10016F38
 NAV_CLOCK_MANAGER g_clockManager;
 // GLOBAL: NAVIGATOR 0x100179A0
-int dword_100179A0;
+int g_combatShipCount;
 // GLOBAL: NAVIGATOR 0x100179A4
-int dword_100179A4;
+int g_combatShipListSize;
 // GLOBAL: NAVIGATOR 0x100179A8
-void *dword_100179A8[64];
+void *g_combatShips[64];
 // GLOBAL: NAVIGATOR 0x10017AA8
 void *g_keyTable;
 // END GLOBAL TEST

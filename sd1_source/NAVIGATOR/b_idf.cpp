@@ -7,7 +7,7 @@ NAVIGATOR_IDF::NAVIGATOR_IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
-    m_header2 = 0;
+    unk_header2 = 0;
     m_offsets = 0;
     m_keys = 0;
     m_currentRecord = (dword)-1;
@@ -26,7 +26,7 @@ int NAVIGATOR_IDF::Open(const char *filename)
         goto fail;
     SetFilePointer(h, 0, 0, FILE_BEGIN);
     DWORD bytesRead;
-    if (!ReadFile(m_hFile, &m_header0, 12, &bytesRead, 0))
+    if (!ReadFile(m_hFile, &unk_header0, 12, &bytesRead, 0))
         goto fail;
     if (!LoadIndex())
         return 0;
@@ -73,9 +73,9 @@ int NAVIGATOR_IDF::LoadIndex()
     {
         m_offsets[i] = (dword)offset;
         LoadRecord(i);
-        int v5 = m_fieldCount;
+        int fieldCount = m_fieldCount;
         m_keys[i] = m_fields[0].unk_00;
-        offset += 132 * v5 + 4;
+        offset += 132 * fieldCount + 4;
         SetFilePointer(m_hFile, offset, 0, FILE_BEGIN);
     }
     return 1;
@@ -125,15 +125,15 @@ int NAVIGATOR_IDF::LoadRecord(int index)
 
 int NAVIGATOR_IDF::FindRecord(const char *field, const char *value)
 {
-    m_222B8 = 0;
+    m_queryRecord = 0;
     for (dword i = 0; i < (dword)m_recordCount; ++i)
     {
         LoadRecord((int)i);
-        for (dword f = 0; f < m_fieldCount; ++f)
+        for (dword fieldIndex = 0; fieldIndex < m_fieldCount; ++fieldIndex)
         {
-            if (!_strcmpi(field, m_fields[f].name) && !_strcmpi(m_fields[f].value, value))
+            if (!_strcmpi(field, m_fields[fieldIndex].name) && !_strcmpi(m_fields[fieldIndex].value, value))
             {
-                m_222B8 = i;
+                m_queryRecord = i;
                 return (int)i;
             }
         }

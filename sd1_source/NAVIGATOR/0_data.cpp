@@ -12,21 +12,21 @@ char aControls[9] = "Controls";
 // ref 0x10015074
 char aDDDDD_0[15] = "%d,%d,%d,%d,%d";
 // ref 0x10015084
-float flt_10015084 = 0.300000012f;
+float g_minZoomScale = 0.300000012f;
 // ref 0x10015088
-float flt_10015088 = 3.0f;
+float g_gridStep = 3.0f;
 // ref 0x1001508c
-float flt_1001508c = 7.0f;
+float g_minDistanceToEnemy = 7.0f;
 // ref 0x10015090
-float flt_10015090 = 5.0f;
+float g_distanceBetweenShips = 5.0f;
 // ref 0x10015094
-float flt_10015094 = 1.0f;
+float g_fireRangeModifier = 1.0f;
 // ref 0x10015098
 int g_unk_15098[12] = {-1, 4, 3, 6, 8, 7, 5, 4, 3, 2, 1, 0};
 // ref 0x100150c8
 char aCannonballs_0[4][32] = {"Cannonballs", "Grapes", "Knippels", "Bombs"};
 // ref 0x10015148
-int dword_10015148[211] = {
+int g_townNationData[211] = {
     -1, 40, 41, 40, 49, 49, 39, 40, 48, 40, 50, 40, 32, 40, 39, 41, 31, 40, 49, 49, 39, 41, 40, 48, 50, 40, 30,
     50, 40, 32, 48, 40, 39, 38, 41, 31, 40, 49, 58, 48, 29, 50, 33, 39, 41, 56, 60, 40, 30, 50, 60, 40, 32, 48,
     56, 40, 38, 39, 41, 42, 22, 31, 40, 49, 58, 58, 48, 29, 50, 33, 31, 39, 41, 56, 60, 40, 20, 30, 50, 60, 40,
@@ -120,17 +120,17 @@ char aSpecialForOrze[18] = "special_for_orzel";
 // ref 0x100156ec
 char aMinDistanceToE[22] = "min_distance_to_enemy";
 // ref 0x10015704
-char g_str_10015704[3] = "%f";
+char g_formatMinDistance[3] = "%f";
 // ref 0x10015708
 char aDistanceBetwee[23] = "distance_between_ships";
 // ref 0x10015720
-char g_str_10015720[3] = "%f";
+char g_formatShipDistance[3] = "%f";
 // ref 0x10015724
-char g_str_10015724[12] = "left_charge";
+char g_keyLeftCharge[12] = "left_charge";
 // ref 0x10015730
-char g_str_10015730[12] = "back_charge";
+char g_keyBackCharge[12] = "back_charge";
 // ref 0x1001573c
-char g_str_1001573C[13] = "right_charge";
+char g_keyRightCharge[13] = "right_charge";
 // ref 0x1001574c
 char aChargeIndicato[17] = "charge_indicator";
 // ref 0x10015760
@@ -220,7 +220,7 @@ char aSll[4] = "sll";
 // ref 0x100158bc
 char aToolbarT256x25[20] = "toolbar\\t256x256.tf";
 // ref 0x100158d0
-char g_str_100158D0[4] = ".tf";
+char g_suffixTf[4] = ".tf";
 // ref 0x100158d4
 char aOcean[6] = "ocean";
 // ref 0x100158dc
@@ -284,7 +284,7 @@ char aS_8[2] = "s";
 // ref 0x100159dc
 char aLl_2[3] = "ll";
 // ref 0x100159e0
-char g_str_100159E0[2] = "l";
+char g_eventFormatInt[2] = "l";
 // ref 0x100159e4
 char aS_9[2] = "s";
 // ref 0x100159e8
@@ -298,13 +298,13 @@ char aTarget2[8] = "target2";
 // ref 0x10015a04
 char aResourceDglmap[18] = "RESOURCE\\DGLMAPS\\";
 // ref 0x10015a18
-char g_str_10015A18[5] = ".dlm";
+char g_suffixDlm[5] = ".dlm";
 // ref 0x10015a20
 char String2[6] = "ocean";
 // ref 0x10015a28
 char aResourceDglmap_0[18] = "RESOURCE\\DGLMAPS\\";
 // ref 0x10015a3c
-char g_str_10015A3C[5] = ".dlt";
+char g_suffixDlt[5] = ".dlt";
 // ref 0x10015a44
 char aLandTga[9] = "land.tga";
 // ref 0x10015a50
@@ -375,19 +375,19 @@ char aLocateZIsNan[17] = "locate->z is NAN";
 // ref 0x10015be0
 char a65535[6] = "65535";
 // ref 0x10015be8
-char g_str_10015BE8[2] = "f";
+char g_eventFormatShipFloat[2] = "f";
 // ref 0x10015bec
 char aShip[5] = "ship";
 // ref 0x10015bf4
 char aLl[3] = "ll";
 // ref 0x10015bf8
-char g_str_10015BF8[2] = "f";
+char g_eventFormatTargetFloat[2] = "f";
 // ref 0x10015bfc
 char aLl_0[3] = "ll";
 // ref 0x10015c00
-char g_str_10015C00[2] = "l";
+char g_eventFormatShipSkyEvent[2] = "l";
 // ref 0x10015c04
-char g_str_10015C04[2] = "l";
+char g_eventFormatAbordageSkyEvent[2] = "l";
 // ref 0x10015c08
 char aA[2] = "a";
 // ref 0x10015c0c
@@ -455,11 +455,11 @@ char aD_8[3] = "%d";
 // ref 0x10015db0
 char aLength[7] = "length";
 // ref 0x10015db8
-char g_str_10015DB8[3] = "%f";
+char g_formatSpeedRate[3] = "%f";
 // ref 0x10015dbc
 char aSpeedrate[10] = "speedrate";
 // ref 0x10015dc8
-char g_str_10015DC8[3] = "%f";
+char g_formatTurnRate[3] = "%f";
 // ref 0x10015dcc
 char aTurnrate[9] = "turnrate";
 // ref 0x10015dd8
@@ -515,7 +515,7 @@ char aD_16[3] = "%d";
 // ref 0x10015ed0
 char aFirerange[10] = "firerange";
 // ref 0x10015edc
-char g_str_10015EDC[3] = "%f";
+char g_formatCannonDamage[3] = "%f";
 // ref 0x10015ee0
 char aDamage[7] = "damage";
 // ref 0x10015ee8

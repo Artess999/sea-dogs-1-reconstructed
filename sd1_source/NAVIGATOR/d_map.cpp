@@ -12,40 +12,40 @@ NAVIGATOR_MAP::NAVIGATOR_MAP()
     m_valid = 0;
 }
 
-int NAVIGATOR_MAP::InitMap(byte *grid, int w, int h)
+int NAVIGATOR_MAP::InitMap(byte *grid, int width, int height)
 {
     m_grid = grid;
-    m_width = w;
-    m_height = h;
+    m_width = width;
+    m_height = height;
     if (grid)
         m_valid = 1;
     return (int)grid;
 }
 
-NAV_POINT *NAVIGATOR_MAP::NextDir(NAV_POINT *out, NAV_POINT *a, NAV_POINT *b, int turn)
+NAV_POINT *NAVIGATOR_MAP::NextDir(NAV_POINT *out, NAV_POINT *from, NAV_POINT *to, int turn)
 {
-    int ax = a->x;
-    int ay = a->y;
-    int bx = b->x;
-    int by = b->y;
+    int fromX = from->x;
+    int fromY = from->y;
+    int toX = to->x;
+    int toY = to->y;
     int dir;
-    if (by == ay)
+    if (toY == fromY)
     {
-        dir = (bx >= ax) ? 3 : 7;
+        dir = (toX >= fromX) ? 3 : 7;
     }
-    else if (by > ay)
+    else if (toY > fromY)
     {
-        if (bx < ax)
+        if (toX < fromX)
             dir = 6;
         else
-            dir = (bx <= ax) + 4;
+            dir = (toX <= fromX) + 4;
     }
     else
     {
-        if (bx < ax)
+        if (toX < fromX)
             dir = 0;
         else
-            dir = (bx > ax) + 1;
+            dir = (toX > fromX) + 1;
     }
     if (turn)
     {
@@ -57,183 +57,183 @@ NAV_POINT *NAVIGATOR_MAP::NextDir(NAV_POINT *out, NAV_POINT *a, NAV_POINT *b, in
         dir = 7;
     else
         --dir;
-    out->x = ax + g_dirs[dir][0];
-    out->y = ay + g_dirs[dir][1];
+    out->x = fromX + g_dirs[dir][0];
+    out->y = fromY + g_dirs[dir][1];
     return out;
 }
 
-NAV_POINT *NAVIGATOR_MAP::StepDir(NAV_POINT *out, NAV_POINT *a, NAV_POINT *b, int turn)
+NAV_POINT *NAVIGATOR_MAP::StepDir(NAV_POINT *out, NAV_POINT *from, NAV_POINT *to, int turn)
 {
-    int v5 = a->y;
-    int v7 = a->x;
-    int v8 = b->x;
-    int v9 = b->y;
-    int v10;
-    if (v9 >= v5)
+    int fromY = from->y;
+    int fromX = from->x;
+    int toX = to->x;
+    int toY = to->y;
+    int dir;
+    if (toY >= fromY)
     {
-        if (v9 <= v5)
+        if (toY <= fromY)
         {
-            v10 = (v8 >= v7) ? 3 : 7;
+            dir = (toX >= fromX) ? 3 : 7;
         }
         else
         {
-            if (v8 < v7)
-                v10 = 6;
+            if (toX < fromX)
+                dir = 6;
             else
-                v10 = (v8 <= v7) + 4;
+                dir = (toX <= fromX) + 4;
         }
     }
     else
     {
-        if (v8 < v7)
-            v10 = 0;
+        if (toX < fromX)
+            dir = 0;
         else
-            v10 = (v8 > v7) + 1;
+            dir = (toX > fromX) + 1;
     }
-    int v27 = 0;
-    int v26 = m_width;
-    int v13 = 0;
-    int v14 = 0;
+    int stepCount = 0;
+    int width = m_width;
+    int nextX = 0;
+    int nextY = 0;
     if (turn)
     {
         while (1)
         {
-            if ((unsigned int)++v10 >= 7)
-                v10 = 0;
-            v13 = v7 + g_dirs[v10][0];
-            v14 = v5 + g_dirs[v10][1];
-            int v15 = m_width / 2 + v13;
-            if (v15 < 0 || v15 >= v26)
+            if ((unsigned int)++dir >= 7)
+                dir = 0;
+            nextX = fromX + g_dirs[dir][0];
+            nextY = fromY + g_dirs[dir][1];
+            int gridX = m_width / 2 + nextX;
+            if (gridX < 0 || gridX >= width)
                 break;
-            int v16 = v14 + m_height / 2;
-            if (v16 < 0 || v16 >= m_height || !m_grid[v16 * m_width + v15])
+            int gridY = nextY + m_height / 2;
+            if (gridY < 0 || gridY >= m_height || !m_grid[gridY * m_width + gridX])
                 break;
-            if (++v27 >= 8)
+            if (++stepCount >= 8)
             {
-                out->x = v7 + g_dirs[v10][0];
-                out->y = a->y + g_dirs[v10][1];
+                out->x = fromX + g_dirs[dir][0];
+                out->y = from->y + g_dirs[dir][1];
                 return out;
             }
         }
     }
     else
     {
-        int v17 = m_width / 2;
+        int halfWidth = m_width / 2;
         while (1)
         {
-            if (v10)
-                --v10;
+            if (dir)
+                --dir;
             else
-                v10 = 7;
-            v13 = v7 + g_dirs[v10][0];
-            v14 = v5 + g_dirs[v10][1];
-            int v18 = v17 + v13;
-            if (v18 < 0 || v18 >= v26)
+                dir = 7;
+            nextX = fromX + g_dirs[dir][0];
+            nextY = fromY + g_dirs[dir][1];
+            int sampleX = halfWidth + nextX;
+            if (sampleX < 0 || sampleX >= width)
                 break;
-            int v19 = v14 + m_height / 2;
-            if (v19 < 0 || v19 >= m_height || !m_grid[v19 * m_width + v18])
+            int sampleY = nextY + m_height / 2;
+            if (sampleY < 0 || sampleY >= m_height || !m_grid[sampleY * m_width + sampleX])
                 break;
-            v7 = a->x;
-            if (++v27 >= 8)
+            fromX = from->x;
+            if (++stepCount >= 8)
             {
-                out->x = v7 + g_dirs[v10][0];
-                out->y = a->y + g_dirs[v10][1];
+                out->x = fromX + g_dirs[dir][0];
+                out->y = from->y + g_dirs[dir][1];
                 return out;
             }
         }
     }
-    out->x = v13;
-    out->y = v14;
+    out->x = nextX;
+    out->y = nextY;
     return out;
 }
 
-NAV_POINT *NAVIGATOR_MAP::StepToClear(NAV_POINT *out, NAV_POINT *a)
+NAV_POINT *NAVIGATOR_MAP::StepToClear(NAV_POINT *out, NAV_POINT *from)
 {
-    NAV_POINT v26;
-    v26.x = a->x - 1;
-    v26.y = a->y - 1;
-    NAV_POINT v23;
-    StepDir(&v23, a, &v26, 1);
-    int v7 = m_width;
-    int v24 = v23.x;
-    int v25 = v23.y;
-    int v8 = v7 / 2 + v24;
-    if (v8 >= 0 && v8 < v7)
+    NAV_POINT probe;
+    probe.x = from->x - 1;
+    probe.y = from->y - 1;
+    NAV_POINT dirPoint;
+    StepDir(&dirPoint, from, &probe, 1);
+    int width = m_width;
+    int probeX = dirPoint.x;
+    int probeY = dirPoint.y;
+    int startGridX = width / 2 + probeX;
+    if (startGridX >= 0 && startGridX < width)
     {
-        int v28 = m_height;
-        int v9 = v28 / 2 + v25;
-        if (v9 >= 0 && v9 < v28 && m_grid[v9 * v7 + v8])
+        int height = m_height;
+        int startGridY = height / 2 + probeY;
+        if (startGridY >= 0 && startGridY < height && m_grid[startGridY * width + startGridX])
         {
-            NAV_POINT v27[8];
+            NAV_POINT rayPoints[8];
             for (int i = 0; i < 8; ++i)
-                v27[i] = *a;
-            int v22 = 128;
+                rayPoints[i] = *from;
+            int passes = 128;
             while (1)
             {
-                int v13 = 0;
+                int dirIndex = 0;
                 while (1)
                 {
-                    v27[v13].x += g_dirs[v13][0];
-                    v27[v13].y += g_dirs[v13][1];
-                    int v15 = v27[v13].y;
-                    int v16 = v27[v13].x + v7 / 2;
-                    if (v16 < 0 || v16 >= v7)
+                    rayPoints[dirIndex].x += g_dirs[dirIndex][0];
+                    rayPoints[dirIndex].y += g_dirs[dirIndex][1];
+                    int pointY = rayPoints[dirIndex].y;
+                    int gridX = rayPoints[dirIndex].x + width / 2;
+                    if (gridX < 0 || gridX >= width)
                         break;
-                    int v17 = v28 / 2 + v15;
-                    if (v17 < 0 || v17 >= v28 || !m_grid[v17 * v7 + v16])
+                    int gridY = height / 2 + pointY;
+                    if (gridY < 0 || gridY >= height || !m_grid[gridY * width + gridX])
                         break;
-                    if (++v13 >= 8)
+                    if (++dirIndex >= 8)
                     {
-                        if (--v22 <= 0)
+                        if (--passes <= 0)
                         {
-                            out->x = v24;
-                            out->y = v25;
+                            out->x = probeX;
+                            out->y = probeY;
                             return out;
                         }
                         break;
                     }
                 }
-                if (v13 < 8)
+                if (dirIndex < 8)
                 {
-                    out->x = v27[v13].x;
-                    out->y = v27[v13].y;
+                    out->x = rayPoints[dirIndex].x;
+                    out->y = rayPoints[dirIndex].y;
                     return out;
                 }
             }
         }
     }
-    out->x = v24;
-    out->y = v25;
+    out->x = probeX;
+    out->y = probeY;
     return out;
 }
 
-int NAVIGATOR_MAP::BuildPath(int a2, int a3, int a4, int a5)
+int NAVIGATOR_MAP::BuildPath(int startX, int startY, int targetX, int targetY)
 {
     if (!m_valid)
         return 0;
     NAV_POINT cur;
-    cur.x = a2;
-    cur.y = a3;
+    cur.x = startX;
+    cur.y = startY;
     m_temp[0] = cur;
     int count = 1;
     NAV_POINT *dst = &m_temp[1];
     NAV_POINT target;
-    target.x = a4;
-    target.y = a5;
+    target.x = targetX;
+    target.y = targetY;
     while (1)
     {
         NAV_POINT step;
-        NAV_POINT nxt = *StepDir(&step, &cur, &target, 1);
-        if (nxt.x == cur.x && nxt.y == cur.y)
+        NAV_POINT nextPoint = *StepDir(&step, &cur, &target, 1);
+        if (nextPoint.x == cur.x && nextPoint.y == cur.y)
             return 0;
-        dst->x = nxt.x;
-        dst->y = nxt.y;
-        NAV_POINT nt;
-        target = *NextDir(&nt, &cur, &nxt, 0);
+        dst->x = nextPoint.x;
+        dst->y = nextPoint.y;
+        NAV_POINT nextTarget;
+        target = *NextDir(&nextTarget, &cur, &nextPoint, 0);
         ++count;
         ++dst;
-        cur = nxt;
-        if (nxt.x == a2 && nxt.y == a3)
+        cur = nextPoint;
+        if (nextPoint.x == startX && nextPoint.y == startY)
             break;
         if (count >= 2048)
         {
@@ -247,54 +247,54 @@ int NAVIGATOR_MAP::BuildPath(int a2, int a3, int a4, int a5)
 
 int NAVIGATOR_MAP::MarkPath(int value)
 {
-    int result = m_height / 2;
+    int halfHeight = m_height / 2;
     int count = m_tempCount;
     for (int i = 0; i < count; ++i)
     {
-        m_grid[m_temp[i].x + m_width * (result + m_temp[i].y) + m_width / 2] = (byte)value;
+        m_grid[m_temp[i].x + m_width * (halfHeight + m_temp[i].y) + m_width / 2] = (byte)value;
     }
-    return result;
+    return halfHeight;
 }
 
-int NAVIGATOR_MAP::AtTarget(int a2, int a3, int a4)
+int NAVIGATOR_MAP::AtTarget(int newValue, int edgeValue, int targetValue)
 {
-    int result = m_height;
-    if (result > 0)
+    int remainingRows = m_height;
+    if (remainingRows > 0)
     {
-        int v6 = m_width;
+        int width = m_width;
         int rowOffset = 0;
-        for (int i = result;; --i)
+        for (int row = remainingRows;; --row)
         {
-            BOOL v8 = 0;
+            BOOL inside = 0;
             int col = 0;
-            int v7 = rowOffset;
-            if (v6 > 0)
+            int cellIndex = rowOffset;
+            if (width > 0)
             {
                 while (1)
                 {
-                    if (!v8)
+                    if (!inside)
                     {
-                        if (m_grid[rowOffset + col - 1] == (byte)a3 && m_grid[v7] == (byte)a4)
-                            v8 = 1;
+                        if (m_grid[rowOffset + col - 1] == (byte)edgeValue && m_grid[cellIndex] == (byte)targetValue)
+                            inside = 1;
                     }
-                    if (m_grid[v7] == (byte)a3 && !m_grid[v7 + 1])
-                        v8 = !v8;
-                    if (v8)
-                        m_grid[v7] = (byte)a2;
-                    v6 = m_width;
+                    if (m_grid[cellIndex] == (byte)edgeValue && !m_grid[cellIndex + 1])
+                        inside = !inside;
+                    if (inside)
+                        m_grid[cellIndex] = (byte)newValue;
+                    width = m_width;
                     ++col;
-                    ++v7;
-                    if (col >= v6)
+                    ++cellIndex;
+                    if (col >= width)
                         break;
                 }
             }
-            rowOffset += v6;
-            result = i - 1;
-            if (i == 1)
-                return result;
+            rowOffset += width;
+            remainingRows = row - 1;
+            if (row == 1)
+                return remainingRows;
         }
     }
-    return result;
+    return remainingRows;
 }
 
 int NAVIGATOR_MAP::Offscreen(int target, int *out)
@@ -330,525 +330,527 @@ int NAVIGATOR_MAP::Offscreen(int target, int *out)
     }
 }
 
-int NAVIGATOR_MAP::LineClear(int a2, int a3, int a4, int a5)
+int NAVIGATOR_MAP::LineClear(int x0, int y0, int x1, int y1)
 {
-    int v6 = a4 - a2;
-    int v7 = 0;
-    int v9 = a5 - a3;
-    int v21 = a3;
-    int v23 = (a4 == a2) ? 0 : (v6 <= 0 ? -1 : 1);
-    int v17 = v9 ? (v9 <= 0 ? -1 : 1) : 0;
-    int v19 = abs(v6);
-    int v20 = abs(v9);
-    int v11 = (v19 <= v20) ? v20 : v19;
-    if (v11 >= 2048)
-        v11 = 2048;
-    int v12 = 0;
-    int v18 = 0;
-    if (v11 <= 0)
+    int dx = x1 - x0;
+    int errorX = 0;
+    int dy = y1 - y0;
+    int curY = y0;
+    int stepX = (x1 == x0) ? 0 : (dx <= 0 ? -1 : 1);
+    int stepY = dy ? (dy <= 0 ? -1 : 1) : 0;
+    int absDx = abs(dx);
+    int absDy = abs(dy);
+    int steps = (absDx <= absDy) ? absDy : absDx;
+    if (steps >= 2048)
+        steps = 2048;
+    int errorY = 0;
+    int iter = 0;
+    if (steps <= 0)
         return 1;
-    int v22 = m_width;
-    int v13 = a2 + v22 / 2;
+    int width = m_width;
+    int sampleX = x0 + width / 2;
     while (1)
     {
-        if (v13 >= 0 && v13 < v22)
+        if (sampleX >= 0 && sampleX < width)
         {
-            int v14 = v21 + m_height / 2;
-            if (v14 >= 0 && v14 < m_height && m_grid[v14 * v22 + v13])
+            int sampleY = curY + m_height / 2;
+            if (sampleY >= 0 && sampleY < m_height && m_grid[sampleY * width + sampleX])
                 break;
         }
-        v7 += v19;
-        v12 += v20;
-        if (v7 > v11)
+        errorX += absDx;
+        errorY += absDy;
+        if (errorX > steps)
         {
-            v7 -= v11;
-            v13 += v23;
+            errorX -= steps;
+            sampleX += stepX;
         }
-        if (v12 > v11)
+        if (errorY > steps)
         {
-            v12 -= v11;
-            v21 += v17;
+            errorY -= steps;
+            curY += stepY;
         }
-        if (++v18 >= v11)
+        if (++iter >= steps)
             return 1;
     }
     return 0;
 }
 
-int NAVIGATOR_MAP::LineClearTarget(int target, int a3, int a4, int a5, int a6)
+int NAVIGATOR_MAP::LineClearTarget(int target, int x0, int y0, int x1, int y1)
 {
-    int v6 = a5 - a3;
-    int v7 = 0;
-    int v9 = a6 - a4;
-    int v22 = a4;
-    int v17 = (a5 == a3) ? 0 : (v6 <= 0 ? -1 : 1);
-    int v18 = v9 ? (v9 <= 0 ? -1 : 1) : 0;
-    int v20 = abs(v6);
-    int v21 = abs(v9);
-    int v11 = (v20 <= v21) ? v21 : v20;
-    if (v11 >= 2048)
-        v11 = 2048;
-    int v12 = 0;
-    int v19 = 0;
-    if (v11 <= 0)
+    int dx = x1 - x0;
+    int errorX = 0;
+    int dy = y1 - y0;
+    int curY = y0;
+    int stepX = (x1 == x0) ? 0 : (dx <= 0 ? -1 : 1);
+    int stepY = dy ? (dy <= 0 ? -1 : 1) : 0;
+    int absDx = abs(dx);
+    int absDy = abs(dy);
+    int steps = (absDx <= absDy) ? absDy : absDx;
+    if (steps >= 2048)
+        steps = 2048;
+    int errorY = 0;
+    int iter = 0;
+    if (steps <= 0)
         return 1;
-    int v24 = m_width;
-    int v13 = a3 + v24 / 2;
+    int width = m_width;
+    int sampleX = x0 + width / 2;
     while (1)
     {
-        byte v23;
-        if (v13 < 0 || v13 >= v24)
-            v23 = 0;
+        byte cellValue;
+        if (sampleX < 0 || sampleX >= width)
+            cellValue = 0;
         else
         {
-            int v14 = v22 + m_height / 2;
-            if (v14 < 0 || v14 >= m_height)
-                v23 = 0;
+            int sampleY = curY + m_height / 2;
+            if (sampleY < 0 || sampleY >= m_height)
+                cellValue = 0;
             else
-                v23 = m_grid[v14 * v24 + v13];
+                cellValue = m_grid[sampleY * width + sampleX];
         }
-        if (v23 == (byte)target)
+        if (cellValue == (byte)target)
             break;
-        v7 += v20;
-        v12 += v21;
-        if (v7 > v11)
+        errorX += absDx;
+        errorY += absDy;
+        if (errorX > steps)
         {
-            v7 -= v11;
-            v13 += v17;
+            errorX -= steps;
+            sampleX += stepX;
         }
-        if (v12 > v11)
+        if (errorY > steps)
         {
-            v12 -= v11;
-            v22 += v18;
+            errorY -= steps;
+            curY += stepY;
         }
-        if (++v19 >= v11)
+        if (++iter >= steps)
             return 1;
     }
     return 0;
 }
 
-int NAVIGATOR_MAP::CheckPoint(int a2, int a3, int a4, int a5, int a6, int a7, int *a8)
+int NAVIGATOR_MAP::CheckPoint(int x0, int y0, int x1, int y1, int minRun, int minSteps, int *blocked)
 {
-    int v9 = a4 - a2;
-    int v10 = 0;
-    int v12 = a5 - a3;
-    int v26 = a3;
-    int v22 = (a4 == a2) ? 0 : (v9 <= 0 ? -1 : 1);
-    int v23 = v12 ? (v12 <= 0 ? -1 : 1) : 0;
-    int v24 = abs(v9);
-    int v25 = abs(v12);
-    int v14 = (v24 <= v25) ? v25 : v24;
-    if (v14 >= 2048)
-        v14 = 2048;
-    int v15 = 0;
-    int v27 = 0;
-    *a8 = 1;
-    int v19 = 0;
-    if (v14 <= 0)
+    int dx = x1 - x0;
+    int errorX = 0;
+    int dy = y1 - y0;
+    int curY = y0;
+    int stepX = (x1 == x0) ? 0 : (dx <= 0 ? -1 : 1);
+    int stepY = dy ? (dy <= 0 ? -1 : 1) : 0;
+    int absDx = abs(dx);
+    int absDy = abs(dy);
+    int steps = (absDx <= absDy) ? absDy : absDx;
+    if (steps >= 2048)
+        steps = 2048;
+    int errorY = 0;
+    int runLength = 0;
+    *blocked = 1;
+    int iter = 0;
+    if (steps <= 0)
         return 0;
-    int v20 = m_width;
-    int v16 = a2 + v20 / 2;
+    int width = m_width;
+    int sampleX = x0 + width / 2;
     while (1)
     {
-        byte v28;
-        if (v16 < 0 || v16 >= v20)
-            v28 = 0;
+        byte cellValue;
+        if (sampleX < 0 || sampleX >= width)
+            cellValue = 0;
         else
         {
-            int v17 = v26 + m_height / 2;
-            if (v17 < 0 || v17 >= m_height)
-                v28 = 0;
+            int sampleY = curY + m_height / 2;
+            if (sampleY < 0 || sampleY >= m_height)
+                cellValue = 0;
             else
-                v28 = m_grid[v17 * v20 + v16];
+                cellValue = m_grid[sampleY * width + sampleX];
         }
-        if (v28)
+        if (cellValue)
         {
-            *a8 = 0;
-            ++v27;
+            *blocked = 0;
+            ++runLength;
         }
         else
-            v27 = 0;
-        if (v27 >= a6 && v19 > a7)
+            runLength = 0;
+        if (runLength >= minRun && iter > minSteps)
             break;
-        v10 += v24;
-        v15 += v25;
-        if (v10 > v14)
+        errorX += absDx;
+        errorY += absDy;
+        if (errorX > steps)
         {
-            v10 -= v14;
-            v16 += v22;
+            errorX -= steps;
+            sampleX += stepX;
         }
-        if (v15 > v14)
+        if (errorY > steps)
         {
-            v15 -= v14;
-            v26 += v23;
+            errorY -= steps;
+            curY += stepY;
         }
-        if (++v19 >= v14)
+        if (++iter >= steps)
             return 0;
     }
     return 1;
 }
 
-int NAVIGATOR_MAP::ScanBlock(int a2, int a3, int a4, int a5, int *a6, int *a7, int *a8)
+int NAVIGATOR_MAP::ScanBlock(int x0, int y0, int x1, int y1, int *prevPoint, int *hitPoint, int *hitValue)
 {
-    int v8 = a2;
-    int v10 = a4 - a2;
-    int v11 = a5 - a3;
-    int v27 = a2;
-    int v12 = a3;
-    int v20 = (a4 == a2) ? 0 : (v10 <= 0 ? -1 : 1);
-    int v21 = v11 ? (v11 <= 0 ? -1 : 1) : 0;
-    int v25 = abs(v10);
-    int v26 = abs(v11);
-    int v14 = (v25 <= v26) ? v26 : v25;
-    if (v14 >= 2048)
-        v14 = 2048;
-    int v15 = 0;
-    int v29 = 0;
-    int v24 = 0;
-    if (v14 <= 0)
+    int curX = x0;
+    int dx = x1 - x0;
+    int dy = y1 - y0;
+    int storedX = x0;
+    int curY = y0;
+    int stepX = (x1 == x0) ? 0 : (dx <= 0 ? -1 : 1);
+    int stepY = dy ? (dy <= 0 ? -1 : 1) : 0;
+    int absDx = abs(dx);
+    int absDy = abs(dy);
+    int steps = (absDx <= absDy) ? absDy : absDx;
+    if (steps >= 2048)
+        steps = 2048;
+    int errorX = 0;
+    int errorY = 0;
+    int iter = 0;
+    if (steps <= 0)
     {
-        *a7 = v8;
-        a7[1] = v12;
-        *a8 = 0;
+        *hitPoint = curX;
+        hitPoint[1] = curY;
+        *hitValue = 0;
         return 0;
     }
-    int v22 = m_width;
-    int v16 = a2 + v22 / 2;
-    byte v28 = 0;
+    int width = m_width;
+    int sampleX = x0 + width / 2;
+    byte cellValue = 0;
     while (1)
     {
-        if (v16 < 0 || v16 >= v22)
-            v28 = 0;
+        if (sampleX < 0 || sampleX >= width)
+            cellValue = 0;
         else
         {
-            int v17 = v12 + m_height / 2;
-            if (v17 < 0 || v17 >= m_height)
+            int sampleY = curY + m_height / 2;
+            if (sampleY < 0 || sampleY >= m_height)
             {
-                v8 = v27;
-                v28 = 0;
+                curX = storedX;
+                cellValue = 0;
             }
             else
             {
-                v8 = v27;
-                v28 = m_grid[v17 * v22 + v16];
+                curX = storedX;
+                cellValue = m_grid[sampleY * width + sampleX];
             }
         }
-        if (v28)
+        if (cellValue)
             break;
-        v15 += v25;
-        int v18 = v26 + v29;
-        v29 += v26;
-        if (v15 > v14)
+        errorX += absDx;
+        int sumErrorY = absDy + errorY;
+        errorY += absDy;
+        if (errorX > steps)
         {
-            v15 -= v14;
-            v8 += v20;
-            v16 += v20;
-            v27 = v8;
+            errorX -= steps;
+            curX += stepX;
+            sampleX += stepX;
+            storedX = curX;
         }
-        if (v18 > v14)
+        if (sumErrorY > steps)
         {
-            v29 = v18 - v14;
-            v12 += v21;
+            errorY = sumErrorY - steps;
+            curY += stepY;
         }
-        if (++v24 >= v14)
+        if (++iter >= steps)
         {
-            *a7 = v8;
-            a7[1] = v12;
-            *a8 = 0;
+            *hitPoint = curX;
+            hitPoint[1] = curY;
+            *hitValue = 0;
             return 0;
         }
     }
-    *a8 = v28;
-    *a7 = v8;
-    a7[1] = v12;
-    *a6 = v8 - v20;
-    a6[1] = v12 - v21;
+    *hitValue = cellValue;
+    *hitPoint = curX;
+    hitPoint[1] = curY;
+    *prevPoint = curX - stepX;
+    prevPoint[1] = curY - stepY;
     return 1;
 }
 
-int NAVIGATOR_MAP::FindPath2(int a2, int a3, int a4, int a5)
+int NAVIGATOR_MAP::FindPath2(int startX, int startY, int targetX, int targetY)
 {
     if (!m_valid)
         return 0;
-    int v6 = m_width;
-    int v7 = m_width / 2;
-    int v8 = v7 + a2;
-    if (v8 >= 0 && v8 < v6)
+    int width = m_width;
+    int halfWidth = m_width / 2;
+    int gridStartX = halfWidth + startX;
+    if (gridStartX >= 0 && gridStartX < width)
     {
-        int v9 = a3 + m_height / 2;
-        if (v9 >= 0 && v9 < m_height && m_grid[v9 * m_width + v8])
+        int gridStartY = startY + m_height / 2;
+        if (gridStartY >= 0 && gridStartY < m_height && m_grid[gridStartY * m_width + gridStartX])
             return 0;
     }
-    int v10 = a4;
-    int v11 = v7 + a4;
-    int v12 = a5;
-    if (v11 >= 0 && v11 < v6)
+    int destX = targetX;
+    int gridTargetX = halfWidth + targetX;
+    int destY = targetY;
+    if (gridTargetX >= 0 && gridTargetX < width)
     {
-        int v13 = a5 + m_height / 2;
-        if (v13 >= 0 && v13 < m_height && m_grid[v13 * m_width + v11])
+        int gridTargetY = targetY + m_height / 2;
+        if (gridTargetY >= 0 && gridTargetY < m_height && m_grid[gridTargetY * m_width + gridTargetX])
             return 0;
     }
-    m_path[0].x = a2;
-    m_path[0].y = a3;
+    m_path[0].x = startX;
+    m_path[0].y = startY;
     m_pathCount = 1;
-    int v33 = a4, v34 = a5;
-    int v31 = 0, v32 = 0, vaItem = 0;
-    int v16 = ScanBlock(a2, a3, v10, v12, &v33, &v31, &vaItem);
+    int prevX = targetX, prevY = targetY;
+    int hitX = 0, hitY = 0, hitValue = 0;
+    int scanResult = ScanBlock(startX, startY, destX, destY, &prevX, &hitX, &hitValue);
     m_pathCount = 2;
-    if (!v16)
+    if (!scanResult)
     {
-        m_path[1].x = v10;
-        m_path[1].y = v12;
+        m_path[1].x = destX;
+        m_path[1].y = destY;
         return 1;
     }
-    int v18 = v34;
-    int v19 = v33;
-    m_path[1].x = v33;
-    m_path[1].y = v34;
-    int v30 = v32;
-    int v29 = v31;
-    int v28 = v19;
-    int v20 = vaItem;
-    int v35[2];
-    int va4 = 0;
-    if (!FindPath3(v20, v28, v18, v29, v30, v10, v12, v35, &va4))
+    int savedY = prevY;
+    int savedX = prevX;
+    m_path[1].x = prevX;
+    m_path[1].y = prevY;
+    int startHitY = hitY;
+    int startHitX = hitX;
+    int startPrevX = savedX;
+    int obstacleValue = hitValue;
+    int cellPoint[2];
+    int stuckFlag = 0;
+    if (!FindPath3(obstacleValue, startPrevX, savedY, startHitX, startHitY, destX, destY, cellPoint, &stuckFlag))
         return 0;
-    int v21 = 0;
-    while (ScanBlock(v35[0], v35[1], v10, v12, &v33, &v31, &vaItem))
+    int retryCount = 0;
+    while (ScanBlock(cellPoint[0], cellPoint[1], destX, destY, &prevX, &hitX, &hitValue))
     {
-        if (++v21 >= 255 || !FindPath3(vaItem, v33, v34, v31, v32, v10, v12, v35, &va4))
+        if (++retryCount >= 255 || !FindPath3(hitValue, prevX, prevY, hitX, hitY, destX, destY, cellPoint, &stuckFlag))
             return 0;
     }
-    int v22 = m_pathCount;
-    m_path[v22].x = v10;
-    m_path[v22].y = v12;
+    int pathIndex = m_pathCount;
+    m_path[pathIndex].x = destX;
+    m_path[pathIndex].y = destY;
     ++m_pathCount;
     if (PrunePath())
     {
-        int v23 = vaItem;
+        int pruneIteration = hitValue;
         do
-            ++v23;
-        while (v23 < 16 && PrunePath());
+            ++pruneIteration;
+        while (pruneIteration < 16 && PrunePath());
     }
-    int v24 = m_pathCount;
-    if (v24 > 0)
+    int pathCount = m_pathCount;
+    if (pathCount > 0)
     {
-        int v25 = m_width;
-        for (int i = 0; i < v24; ++i)
+        int width = m_width;
+        for (int i = 0; i < pathCount; ++i)
         {
-            int v27 = v25 / 2 + m_path[i].x;
-            if (v27 >= 0 && v27 < v25)
-                a2 = m_path[i].y + m_height / 2;
+            int gridX = width / 2 + m_path[i].x;
+            if (gridX >= 0 && gridX < width)
+                startX = m_path[i].y + m_height / 2;
         }
     }
     return 1;
 }
 
-int NAVIGATOR_MAP::FindPath3(int a2, int a3, int a4, int a5, int a6, int a7, int a8, int *a9, int *a10)
+int NAVIGATOR_MAP::FindPath3(int obstacleValue, int startX, int startY, int awayX, int awayY, int targetX, int targetY,
+                             int *outPoint, int *stuckFlag)
 {
-    int v10 = a5;
-    int v13 = a4;
-    int v66 = a3;
-    int v14 = a6;
-    *a10 = 0;
+    int initialX = awayX;
+    int initialY = startY;
+    int curX = startX;
+    int initialAwayY = awayY;
+    *stuckFlag = 0;
     m_tempCount = 0;
-    int v62 = 1;
-    int v67 = v13;
-    int v68 = v10;
-    int v69 = v14;
-    int v63 = 0, v64 = 0, v65 = 0, v70 = 0, v71 = 0;
-    int v26 = 0;
-    int v24 = 0;
+    int firstFound = 1;
+    int curY = initialY;
+    int tgtX = initialX;
+    int tgtY = initialAwayY;
+    int firstPathCount = 0, nextX = 0, nextY = 0, firstEndX = 0, firstEndY = 0;
+    int bestCost = 0;
+    int firstTempCount = 0;
     do
     {
         NAV_POINT cur;
-        cur.x = v66;
-        cur.y = v67;
+        cur.x = curX;
+        cur.y = curY;
         NAV_POINT tgt;
-        tgt.x = v68;
-        tgt.y = v69;
+        tgt.x = tgtX;
+        tgt.y = tgtY;
         NAV_POINT out;
         StepDir(&out, &cur, &tgt, 0);
-        v64 = out.x;
-        v65 = out.y;
-        if (v64 == v66 && v65 == v67)
+        nextX = out.x;
+        nextY = out.y;
+        if (nextX == curX && nextY == curY)
         {
-            *a10 = 1;
+            *stuckFlag = 1;
             return 0;
         }
         NAV_POINT nxt;
         NextDir(&nxt, &cur, &out, 1);
-        int v17 = nxt.x;
-        int v20 = nxt.y;
-        int v18 = m_tempCount;
-        int v19 = v65;
-        m_temp[v18].x = v64;
-        m_temp[v18].y = v19;
-        int v22 = m_tempCount + 1;
-        m_tempCount = v22;
-        if (v22 >= 2048)
+        int nextTgtX = nxt.x;
+        int nextTgtY = nxt.y;
+        int tempIndex = m_tempCount;
+        int outY = nextY;
+        m_temp[tempIndex].x = nextX;
+        m_temp[tempIndex].y = outY;
+        int newTempCount = m_tempCount + 1;
+        m_tempCount = newTempCount;
+        if (newTempCount >= 2048)
         {
-            v62 = 0;
+            firstFound = 0;
             break;
         }
-        v66 = v64;
-        v67 = v19;
-        v68 = v17;
-        v69 = v20;
-        if (LineClearTarget(a2, v64, v19, a7, a8))
+        curX = nextX;
+        curY = outY;
+        tgtX = nextTgtX;
+        tgtY = nextTgtY;
+        if (LineClearTarget(obstacleValue, nextX, outY, targetX, targetY))
             break;
     } while (1);
-    if (v62)
+    if (firstFound)
     {
-        v71 = v65;
-        v24 = m_tempCount;
-        v70 = v64;
-        v26 = abs(a8 - v65) + v24 + abs(a7 - v64);
-        v63 = v24;
-        if (v24 > 0)
+        firstEndY = nextY;
+        firstTempCount = m_tempCount;
+        firstEndX = nextX;
+        bestCost = abs(targetY - nextY) + firstTempCount + abs(targetX - nextX);
+        firstPathCount = firstTempCount;
+        if (firstTempCount > 0)
         {
             for (int i = 0; i < m_tempCount; ++i)
             {
-                int v28 = m_pathCount + i;
-                m_path[v28].x = m_temp[i].x;
-                m_path[v28].y = m_temp[i].y;
+                int pathIndex = m_pathCount + i;
+                m_path[pathIndex].x = m_temp[i].x;
+                m_path[pathIndex].y = m_temp[i].y;
             }
         }
     }
-    int v30 = a4;
-    int v31 = a5;
-    int v66b = a3;
-    int v32 = a6;
+    int secondStartY = startY;
+    int secondTargetX = awayX;
+    int curX2 = startX;
+    int secondTargetY = awayY;
     m_tempCount = 0;
-    int v67b = v30;
-    int v68b = v31;
-    int v69b = v32;
+    int curY2 = secondStartY;
+    int tgtX2 = secondTargetX;
+    int tgtY2 = secondTargetY;
     do
     {
         NAV_POINT cur;
-        cur.x = v66b;
-        cur.y = v67b;
+        cur.x = curX2;
+        cur.y = curY2;
         NAV_POINT tgt;
-        tgt.x = v68b;
-        tgt.y = v69b;
+        tgt.x = tgtX2;
+        tgt.y = tgtY2;
         NAV_POINT out;
         StepDir(&out, &cur, &tgt, 1);
-        v64 = out.x;
-        v65 = out.y;
-        if (v64 == v66b && v65 == v67b)
+        nextX = out.x;
+        nextY = out.y;
+        if (nextX == curX2 && nextY == curY2)
         {
-            *a10 = 1;
+            *stuckFlag = 1;
             return 0;
         }
         NAV_POINT nxt;
         NextDir(&nxt, &cur, &out, 0);
-        int v35 = nxt.x;
-        int v38 = nxt.y;
-        int v36 = m_tempCount;
-        int v37 = v65;
-        m_temp[v36].x = v64;
-        m_temp[v36].y = v37;
-        int v40 = m_tempCount + 1;
-        m_tempCount = v40;
-        if (v40 >= 2048)
+        int nextTgtX2 = nxt.x;
+        int nextTgtY2 = nxt.y;
+        int tempIndex2 = m_tempCount;
+        int outY2 = nextY;
+        m_temp[tempIndex2].x = nextX;
+        m_temp[tempIndex2].y = outY2;
+        int newTempCount2 = m_tempCount + 1;
+        m_tempCount = newTempCount2;
+        if (newTempCount2 >= 2048)
             return 0;
-        v68b = v35;
-        v66b = v64;
-        v67b = v37;
-        v69b = v38;
-        if (LineClearTarget(a2, v64, v37, a7, a8))
+        tgtX2 = nextTgtX2;
+        curX2 = nextX;
+        curY2 = outY2;
+        tgtY2 = nextTgtY2;
+        if (LineClearTarget(obstacleValue, nextX, outY2, targetX, targetY))
             break;
     } while (1);
-    int v42 = m_tempCount;
-    if (v62)
+    int secondTempCount = m_tempCount;
+    if (firstFound)
     {
-        int v43 = v65;
-        if (abs(a8 - v65) + v42 + abs(a7 - v64) >= v26)
+        int secondOutY = nextY;
+        if (abs(targetY - nextY) + secondTempCount + abs(targetX - nextX) >= bestCost)
         {
-            m_pathCount += v63;
-            *a9 = v70;
-            a9[1] = v71;
+            m_pathCount += firstPathCount;
+            *outPoint = firstEndX;
+            outPoint[1] = firstEndY;
             return 1;
         }
         else
         {
-            for (int i = 0; i < v42; ++i)
+            for (int i = 0; i < secondTempCount; ++i)
             {
-                int v46 = m_pathCount + i;
-                m_path[v46].x = m_temp[i].x;
-                m_path[v46].y = m_temp[i].y;
+                int pathIndex = m_pathCount + i;
+                m_path[pathIndex].x = m_temp[i].x;
+                m_path[pathIndex].y = m_temp[i].y;
             }
-            int v48 = v42 + m_pathCount;
-            m_pathCount = v48;
-            *a9 = v64;
-            a9[1] = v43;
+            int newPathCount = secondTempCount + m_pathCount;
+            m_pathCount = newPathCount;
+            *outPoint = nextX;
+            outPoint[1] = secondOutY;
             return 1;
         }
     }
     else
     {
-        for (int i = 0; i < v42; ++i)
+        for (int i = 0; i < secondTempCount; ++i)
         {
-            int v56 = m_pathCount + i;
-            m_path[v56].x = m_temp[i].x;
-            m_path[v56].y = m_temp[i].y;
+            int pathIndex2 = m_pathCount + i;
+            m_path[pathIndex2].x = m_temp[i].x;
+            m_path[pathIndex2].y = m_temp[i].y;
         }
-        int v58 = v65;
-        int v59 = v42 + m_pathCount;
-        m_pathCount = v59;
-        *a9 = v64;
-        a9[1] = v58;
+        int secondNextY = nextY;
+        int newPathCount2 = secondTempCount + m_pathCount;
+        m_pathCount = newPathCount2;
+        *outPoint = nextX;
+        outPoint[1] = secondNextY;
         return 1;
     }
 }
 
 int NAVIGATOR_MAP::PrunePath()
 {
-    int v2 = 0;
-    int v3 = 0;
-    int v4 = 0;
-    int v5 = m_pathCount - 1;
-    int v12 = 0;
-    int v15 = v5;
-    if (v5 > 0)
+    int startIndex = 0;
+    int farthestIndex = 0;
+    int outCount = 0;
+    int lastIndex = m_pathCount - 1;
+    int savedOutCount = 0;
+    int savedLastIndex = lastIndex;
+    if (lastIndex > 0)
     {
-        int v6 = 0;
-        int v13 = 0;
+        int outIndex = 0;
+        int savedOutIndex = 0;
         do
         {
-            int v7 = v2;
-            if (v2 < m_pathCount)
+            int candidateIndex = startIndex;
+            if (startIndex < m_pathCount)
             {
-                int v8 = v2;
-                int v14 = v8;
-                int v9 = v8;
+                int anchorIndex = startIndex;
+                int anchorStart = anchorIndex;
+                int probeIndex = anchorIndex;
                 while (1)
                 {
-                    if (LineClear(m_path[v8].x, m_path[v8].y, m_path[v9].x, m_path[v9].y))
-                        v3 = v7;
-                    ++v7;
-                    ++v9;
-                    if (v7 >= m_pathCount)
+                    if (LineClear(m_path[anchorIndex].x, m_path[anchorIndex].y, m_path[probeIndex].x,
+                                  m_path[probeIndex].y))
+                        farthestIndex = candidateIndex;
+                    ++candidateIndex;
+                    ++probeIndex;
+                    if (candidateIndex >= m_pathCount)
                         break;
-                    v8 = v14;
+                    anchorIndex = anchorStart;
                 }
-                v5 = v15;
-                v4 = v12;
-                v6 = v13;
+                lastIndex = savedLastIndex;
+                outCount = savedOutCount;
+                outIndex = savedOutIndex;
             }
-            ++v6;
-            ++v4;
-            m_path[v6].x = m_path[v3].x;
-            m_path[v6].y = m_path[v3].y;
-            v12 = v4;
-            v13 = v6;
-            v2 = v3;
-        } while (v3 < v5);
+            ++outIndex;
+            ++outCount;
+            m_path[outIndex].x = m_path[farthestIndex].x;
+            m_path[outIndex].y = m_path[farthestIndex].y;
+            savedOutCount = outCount;
+            savedOutIndex = outIndex;
+            startIndex = farthestIndex;
+        } while (farthestIndex < lastIndex);
     }
-    m_path[v4].x = m_path[v5].x;
-    m_path[v4].y = m_path[v5].y;
-    int v10 = v4 + 1;
-    int result = m_pathCount > v10;
-    m_pathCount = v10;
+    m_path[outCount].x = m_path[lastIndex].x;
+    m_path[outCount].y = m_path[lastIndex].y;
+    int newCount = outCount + 1;
+    int result = m_pathCount > newCount;
+    m_pathCount = newCount;
     return result;
 }

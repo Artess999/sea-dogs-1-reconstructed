@@ -16,25 +16,25 @@ const char *NAVIGATOR_IDF::NavParseInt(int *out, const char *text)
     char buffer[256];
     buffer[0] = text[0];
     int i = 0;
-    const char *p = text;
+    const char *cursor = text;
     for (;;)
     {
         if (buffer[i] == ' ')
             break;
-        if (!*p)
+        if (!*cursor)
         {
             buffer[i] = 0;
             *out = atoi(buffer);
             return 0;
         }
         ++i;
-        ++p;
+        ++cursor;
         if (i > 64)
         {
             *out = 0;
             return 0;
         }
-        buffer[i] = *p;
+        buffer[i] = *cursor;
     }
     buffer[i] = 0;
     *out = atoi(buffer);
@@ -51,25 +51,25 @@ const char *NAVIGATOR_IDF::NavParseFloat(float *out, const char *text)
     char buffer[256];
     buffer[0] = text[0];
     int i = 0;
-    const char *p = text;
+    const char *cursor = text;
     for (;;)
     {
         if (buffer[i] == ' ')
             break;
-        if (!*p)
+        if (!*cursor)
         {
             buffer[i] = 0;
             *out = (float)atof(buffer);
             return 0;
         }
         ++i;
-        ++p;
+        ++cursor;
         if (i > 64)
         {
             *out = 0.0f;
             return 0;
         }
-        buffer[i] = *p;
+        buffer[i] = *cursor;
     }
     buffer[i] = 0;
     *out = (float)atof(buffer);
@@ -88,221 +88,221 @@ static __inline int NavFloatBits(float value)
     return bits.i;
 }
 
-void __stdcall BuildQuad(float a1, float a2, float a3, float a4, D3D_TLVERTEX *v)
+void __stdcall BuildQuad(float left, float right, float top, float bottom, D3D_TLVERTEX *verts)
 {
-    memset(v, 0, 0xC0);
+    memset(verts, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
     {
-        v[i].color = 0x00FFFFFF;
-        v[i].color2 = 0xFF000000;
-        v[i].rhw = 0.5f;
-        v[i].z = 0.99998999f;
+        verts[i].color = 0x00FFFFFF;
+        verts[i].color2 = 0xFF000000;
+        verts[i].rhw = 0.5f;
+        verts[i].z = 0.99998999f;
     }
-    v[0].x = a1;
-    v[0].y = a4;
-    v[0].u = 0.0f;
-    v[0].v = 0.0f;
-    v[1].x = a1;
-    v[1].y = a3;
-    v[1].u = 0.0f;
-    v[1].v = 1.0f;
-    v[2].x = a2;
-    v[2].y = a4;
-    v[2].u = 1.0f;
-    v[2].v = 0.0f;
-    v[3].x = a2;
-    v[3].y = a4;
-    v[3].u = 1.0f;
-    v[3].v = 0.0f;
-    v[4].x = a1;
-    v[4].y = a3;
-    v[4].u = 0.0f;
-    v[4].v = 1.0f;
-    v[5].x = a2;
-    v[5].y = a3;
-    v[5].u = 1.0f;
-    v[5].v = 1.0f;
+    verts[0].x = left;
+    verts[0].y = bottom;
+    verts[0].u = 0.0f;
+    verts[0].v = 0.0f;
+    verts[1].x = left;
+    verts[1].y = top;
+    verts[1].u = 0.0f;
+    verts[1].v = 1.0f;
+    verts[2].x = right;
+    verts[2].y = bottom;
+    verts[2].u = 1.0f;
+    verts[2].v = 0.0f;
+    verts[3].x = right;
+    verts[3].y = bottom;
+    verts[3].u = 1.0f;
+    verts[3].v = 0.0f;
+    verts[4].x = left;
+    verts[4].y = top;
+    verts[4].u = 0.0f;
+    verts[4].v = 1.0f;
+    verts[5].x = right;
+    verts[5].y = top;
+    verts[5].u = 1.0f;
+    verts[5].v = 1.0f;
 }
 
-void __stdcall BuildQuadColor(float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8,
-                              D3D_TLVERTEX *v)
+void __stdcall BuildQuadColor(float left, float right, float top, float bottom, float uLeft, float uRight, float vTop,
+                              float vBottom, D3D_TLVERTEX *verts)
 {
-    memset(v, 0, 0xC0);
+    memset(verts, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
     {
-        v[i].color = 0x00FFFFFF;
-        v[i].color2 = 0xFF000000;
-        v[i].rhw = 0.5f;
-        v[i].z = 0.99998999f;
+        verts[i].color = 0x00FFFFFF;
+        verts[i].color2 = 0xFF000000;
+        verts[i].rhw = 0.5f;
+        verts[i].z = 0.99998999f;
     }
-    v[0].x = a1;
-    v[0].y = a4;
-    v[0].u = a5;
-    v[0].v = a8;
-    v[1].x = a1;
-    v[1].y = a3;
-    v[1].u = a5;
-    v[1].v = a7;
-    v[2].x = a2;
-    v[2].y = a4;
-    v[2].u = a6;
-    v[2].v = a8;
-    v[3].x = a2;
-    v[3].y = a4;
-    v[3].u = a6;
-    v[3].v = a8;
-    v[4].x = a1;
-    v[4].y = a3;
-    v[4].u = a5;
-    v[4].v = a7;
-    v[5].x = a2;
-    v[5].y = a3;
-    v[5].u = a6;
-    v[5].v = a7;
+    verts[0].x = left;
+    verts[0].y = bottom;
+    verts[0].u = uLeft;
+    verts[0].v = vBottom;
+    verts[1].x = left;
+    verts[1].y = top;
+    verts[1].u = uLeft;
+    verts[1].v = vTop;
+    verts[2].x = right;
+    verts[2].y = bottom;
+    verts[2].u = uRight;
+    verts[2].v = vBottom;
+    verts[3].x = right;
+    verts[3].y = bottom;
+    verts[3].u = uRight;
+    verts[3].v = vBottom;
+    verts[4].x = left;
+    verts[4].y = top;
+    verts[4].u = uLeft;
+    verts[4].v = vTop;
+    verts[5].x = right;
+    verts[5].y = top;
+    verts[5].u = uRight;
+    verts[5].v = vTop;
 }
 
-void __stdcall BuildQuadU(float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8,
-                          D3D_TLVERTEX *v, float a10)
+void __stdcall BuildQuadU(float left, float right, float top, float bottom, float uLeft, float uRight, float vTop,
+                          float vBottom, D3D_TLVERTEX *verts, float clipX)
 {
-    memset(v, 0, 0xC0);
+    memset(verts, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
     {
-        v[i].color = 0x00FFFFFF;
-        v[i].color2 = 0xFF000000;
-        v[i].rhw = 0.5f;
-        v[i].z = 0.99998999f;
+        verts[i].color = 0x00FFFFFF;
+        verts[i].color2 = 0xFF000000;
+        verts[i].rhw = 0.5f;
+        verts[i].z = 0.99998999f;
     }
-    float width = a2 - a1;
-    float du = a6 - a5;
-    float t = (a1 < a10) ? (a2 - a10) / width : 1.0f;
-    float x0 = a2 - t * width;
-    float u0 = a6 - t * du;
-    v[0].x = x0;
-    v[0].y = a4;
-    v[0].u = u0;
-    v[0].v = a8;
-    v[1].x = x0;
-    v[1].y = a3;
-    v[1].u = u0;
-    v[1].v = a7;
-    v[2].x = a2;
-    v[2].y = a4;
-    v[2].u = a6;
-    v[2].v = a8;
-    v[3].x = a2;
-    v[3].y = a4;
-    v[3].u = a6;
-    v[3].v = a8;
-    v[4].x = x0;
-    v[4].y = a3;
-    v[4].u = u0;
-    v[4].v = a7;
-    v[5].x = a2;
-    v[5].y = a3;
-    v[5].u = a6;
-    v[5].v = a7;
+    float width = right - left;
+    float du = uRight - uLeft;
+    float t = (left < clipX) ? (right - clipX) / width : 1.0f;
+    float x0 = right - t * width;
+    float u0 = uRight - t * du;
+    verts[0].x = x0;
+    verts[0].y = bottom;
+    verts[0].u = u0;
+    verts[0].v = vBottom;
+    verts[1].x = x0;
+    verts[1].y = top;
+    verts[1].u = u0;
+    verts[1].v = vTop;
+    verts[2].x = right;
+    verts[2].y = bottom;
+    verts[2].u = uRight;
+    verts[2].v = vBottom;
+    verts[3].x = right;
+    verts[3].y = bottom;
+    verts[3].u = uRight;
+    verts[3].v = vBottom;
+    verts[4].x = x0;
+    verts[4].y = top;
+    verts[4].u = u0;
+    verts[4].v = vTop;
+    verts[5].x = right;
+    verts[5].y = top;
+    verts[5].u = uRight;
+    verts[5].v = vTop;
 }
 
-void __stdcall BuildQuadU2(float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8,
-                           D3D_TLVERTEX *v, float a10)
+void __stdcall BuildQuadU2(float left, float right, float top, float bottom, float uLeft, float uRight, float vTop,
+                           float vBottom, D3D_TLVERTEX *verts, float clipX)
 {
-    memset(v, 0, 0xC0);
+    memset(verts, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
     {
-        v[i].color = 0x00FFFFFF;
-        v[i].color2 = 0xFF000000;
-        v[i].rhw = 0.5f;
-        v[i].z = 0.99998999f;
+        verts[i].color = 0x00FFFFFF;
+        verts[i].color2 = 0xFF000000;
+        verts[i].rhw = 0.5f;
+        verts[i].z = 0.99998999f;
     }
-    float width = a1 - a2;
-    float du = a6 - a5;
-    float t = (a1 > a10) ? (a10 - a2) / width : 1.0f;
-    float x0 = t * width + a2;
-    float u0 = a6 - t * du;
-    v[0].x = x0;
-    v[0].y = a4;
-    v[0].u = u0;
-    v[0].v = a8;
-    v[1].x = x0;
-    v[1].y = a3;
-    v[1].u = u0;
-    v[1].v = a7;
-    v[2].x = a2;
-    v[2].y = a4;
-    v[2].u = a6;
-    v[2].v = a8;
-    v[3].x = a2;
-    v[3].y = a4;
-    v[3].u = a6;
-    v[3].v = a8;
-    v[4].x = x0;
-    v[4].y = a3;
-    v[4].u = u0;
-    v[4].v = a7;
-    v[5].x = a2;
-    v[5].y = a3;
-    v[5].u = a6;
-    v[5].v = a7;
+    float width = left - right;
+    float du = uRight - uLeft;
+    float t = (left > clipX) ? (clipX - right) / width : 1.0f;
+    float x0 = t * width + right;
+    float u0 = uRight - t * du;
+    verts[0].x = x0;
+    verts[0].y = bottom;
+    verts[0].u = u0;
+    verts[0].v = vBottom;
+    verts[1].x = x0;
+    verts[1].y = top;
+    verts[1].u = u0;
+    verts[1].v = vTop;
+    verts[2].x = right;
+    verts[2].y = bottom;
+    verts[2].u = uRight;
+    verts[2].v = vBottom;
+    verts[3].x = right;
+    verts[3].y = bottom;
+    verts[3].u = uRight;
+    verts[3].v = vBottom;
+    verts[4].x = x0;
+    verts[4].y = top;
+    verts[4].u = u0;
+    verts[4].v = vTop;
+    verts[5].x = right;
+    verts[5].y = top;
+    verts[5].u = uRight;
+    verts[5].v = vTop;
 }
 
-void __stdcall BuildQuadRot(float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8,
-                            D3D_TLVERTEX *v, int a10)
+void __stdcall BuildQuadRot(float left, float right, float top, float bottom, float uLeft, float uRight, float vTop,
+                            float vBottom, D3D_TLVERTEX *verts, int clipY)
 {
-    memset(v, 0, 0xC0);
+    memset(verts, 0, 0xC0);
     for (int i = 0; i < 6; ++i)
     {
-        v[i].color = 0x00FFFFFF;
-        v[i].color2 = 0xFF000000;
-        v[i].rhw = 0.5f;
-        v[i].z = 0.99998999f;
+        verts[i].color = 0x00FFFFFF;
+        verts[i].color2 = 0xFF000000;
+        verts[i].rhw = 0.5f;
+        verts[i].z = 0.99998999f;
     }
-    float height = a3 - a4;
-    float dv = a7 - a8;
-    float t = (a3 > (float)a10) ? ((float)a10 - a4) / height : 1.0f;
-    float y0 = t * height + a4;
-    float v0 = t * dv + a8;
-    v[0].x = a1;
-    v[0].y = a4;
-    v[0].u = a5;
-    v[0].v = a8;
-    v[1].x = a1;
-    v[1].y = y0;
-    v[1].u = a5;
-    v[1].v = v0;
-    v[2].x = a2;
-    v[2].y = a4;
-    v[2].u = a6;
-    v[2].v = a8;
-    v[3].x = a2;
-    v[3].y = a4;
-    v[3].u = a6;
-    v[3].v = a8;
-    v[4].x = a1;
-    v[4].y = y0;
-    v[4].u = a5;
-    v[4].v = v0;
-    v[5].x = a2;
-    v[5].y = y0;
-    v[5].u = a6;
-    v[5].v = v0;
+    float height = top - bottom;
+    float dv = vTop - vBottom;
+    float t = (top > (float)clipY) ? ((float)clipY - bottom) / height : 1.0f;
+    float y0 = t * height + bottom;
+    float clippedV = t * dv + vBottom;
+    verts[0].x = left;
+    verts[0].y = bottom;
+    verts[0].u = uLeft;
+    verts[0].v = vBottom;
+    verts[1].x = left;
+    verts[1].y = y0;
+    verts[1].u = uLeft;
+    verts[1].v = clippedV;
+    verts[2].x = right;
+    verts[2].y = bottom;
+    verts[2].u = uRight;
+    verts[2].v = vBottom;
+    verts[3].x = right;
+    verts[3].y = bottom;
+    verts[3].u = uRight;
+    verts[3].v = vBottom;
+    verts[4].x = left;
+    verts[4].y = y0;
+    verts[4].u = uLeft;
+    verts[4].v = clippedV;
+    verts[5].x = right;
+    verts[5].y = y0;
+    verts[5].u = uRight;
+    verts[5].v = clippedV;
 }
 
-void __stdcall BuildRotatedQuad(float a1, float a2, float a3, float a4, float a5, float a6, float a7, float a8,
-                                D3D_TLVERTEX *v)
+void __stdcall BuildRotatedQuad(float originX, float width, float height, float originY, float offsetX, float offsetY,
+                                float cosAngle, float sinAngle, D3D_TLVERTEX *verts)
 {
-    float halfWidth = a2 * 0.5f;
-    memset(v, 0, 0xC0);
+    float halfWidth = width * 0.5f;
+    memset(verts, 0, 0xC0);
     float xs[4];
-    xs[0] = a1 - halfWidth;
-    xs[1] = a2 - halfWidth;
-    xs[2] = a2 - halfWidth;
-    xs[3] = a1 - halfWidth;
-    float halfHeight = a3 * 0.5f;
+    xs[0] = originX - halfWidth;
+    xs[1] = width - halfWidth;
+    xs[2] = width - halfWidth;
+    xs[3] = originX - halfWidth;
+    float halfHeight = height * 0.5f;
     float ys[4];
-    ys[0] = a4 - halfHeight;
-    ys[1] = a4 - halfHeight;
-    ys[2] = a3 - halfHeight;
-    ys[3] = a3 - halfHeight;
+    ys[0] = originY - halfHeight;
+    ys[1] = originY - halfHeight;
+    ys[2] = height - halfHeight;
+    ys[3] = height - halfHeight;
     float us[4];
     us[0] = 0.0f;
     us[1] = 1.0f;
@@ -315,19 +315,19 @@ void __stdcall BuildRotatedQuad(float a1, float a2, float a3, float a4, float a5
     vs[3] = 1.0f;
     for (int i = 0; i < 4; ++i)
     {
-        v[i].color = 0x00FFFFFF;
-        v[i].color2 = 0xFF000000;
-        v[i].rhw = 0.5f;
-        v[i].z = 0.99998999f;
-        v[i].x = xs[i];
-        v[i].y = ys[i];
-        v[i].u = us[i];
-        v[i].v = vs[i];
-        float ny = a6 + a7 * v[i].y - a8 * v[i].x;
-        v[i].x = a5 + a7 * v[i].x + a8 * v[i].y;
-        v[i].y = ny;
+        verts[i].color = 0x00FFFFFF;
+        verts[i].color2 = 0xFF000000;
+        verts[i].rhw = 0.5f;
+        verts[i].z = 0.99998999f;
+        verts[i].x = xs[i];
+        verts[i].y = ys[i];
+        verts[i].u = us[i];
+        verts[i].v = vs[i];
+        float ny = offsetY + cosAngle * verts[i].y - sinAngle * verts[i].x;
+        verts[i].x = offsetX + cosAngle * verts[i].x + sinAngle * verts[i].y;
+        verts[i].y = ny;
     }
-    memcpy(&v[4], &v[0], 0x20);
+    memcpy(&verts[4], &verts[0], 0x20);
 }
 
 int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)
@@ -335,20 +335,20 @@ int NAVIGATOR::UpdateCompassUV(int id, void *, float scale)
     NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->v40((dword)id);
     if (!e)
         return 0;
-    float v7 = e->m_screenX / m_map.m_worldToMapScale * 0.00390625f;
-    float v8 = e->m_screenZ / m_map.m_worldToMapScale * 0.00390625f;
+    float offsetU = e->m_screenX / m_map.m_worldToMapScale * 0.00390625f;
+    float offsetV = e->m_screenZ / m_map.m_worldToMapScale * 0.00390625f;
     double ang = (double)e->m_angle + 3.141592653589793;
-    float v17 = (float)(cos(ang) * scale);
-    float v11 = (float)(sin(ang) * scale);
+    float cosScaled = (float)(cos(ang) * scale);
+    float sinScaled = (float)(sin(ang) * scale);
     for (int i = 0; i < 84; ++i)
     {
-        float v12 = m_map.m_compassSrc[i].u - 0.5f;
-        float v13 = -v12;
-        float v14 = m_map.m_compassSrc[i].v - 0.5f;
-        m_map.m_compassA[i].u = v14 * v11 + v13 * v17 + v7 + 0.5f;
-        m_map.m_compassA[i].v = v13 * v11 - v14 * v17 + 0.5f - v8;
-        m_map.m_compassB[i].u = v14 * v11 + v13 * v17 + 0.5f;
-        m_map.m_compassB[i].v = v13 * v11 - v14 * v17 + 0.5f;
+        float du = m_map.m_compassSrc[i].u - 0.5f;
+        float negDu = -du;
+        float dv = m_map.m_compassSrc[i].v - 0.5f;
+        m_map.m_compassA[i].u = dv * sinScaled + negDu * cosScaled + offsetU + 0.5f;
+        m_map.m_compassA[i].v = negDu * sinScaled - dv * cosScaled + 0.5f - offsetV;
+        m_map.m_compassB[i].u = dv * sinScaled + negDu * cosScaled + 0.5f;
+        m_map.m_compassB[i].v = negDu * sinScaled - dv * cosScaled + 0.5f;
     }
     return 1;
 }
@@ -363,46 +363,46 @@ int NAVIGATOR::RotateCompassUV(int id, void *)
     float s = (float)sin(ang);
     for (int i = 0; i < 84; ++i)
     {
-        float v9 = m_map.m_compassSrc[i].u - 0.5f;
-        float v10 = -v9;
-        float v11 = m_map.m_compassSrc[i].v - 0.5f;
-        m_map.m_compassB[i].u = v11 * s + v10 * c + 0.5f;
-        m_map.m_compassB[i].v = v10 * s - v11 * c + 0.5f;
+        float du = m_map.m_compassSrc[i].u - 0.5f;
+        float negDu = -du;
+        float dv = m_map.m_compassSrc[i].v - 0.5f;
+        m_map.m_compassB[i].u = dv * s + negDu * c + 0.5f;
+        m_map.m_compassB[i].v = negDu * s - dv * c + 0.5f;
     }
     return 1;
 }
 
-int NAVIGATOR::UpdateModeText(int a2, int a3)
+int NAVIGATOR::UpdateModeText(int mode, int musicIndex)
 {
     int result = m_service3->s10();
     if (result)
     {
-        char String2[256];
-        char String1[256];
-        switch (a2)
+        char pendingText[256];
+        char currentText[256];
+        switch (mode)
         {
             case 1:
-                strcpy(String2, m_world.m_musicNames[a3]);
+                strcpy(pendingText, m_world.m_musicNames[musicIndex]);
                 break;
             case 2:
-                strcpy(String2, aWin);
+                strcpy(pendingText, aWin);
                 break;
             case 3:
-                strcpy(String2, aDie);
+                strcpy(pendingText, aDie);
                 break;
             default:
                 break;
         }
-        m_service3->s07(String1);
-        result = _strcmpi(String1, String2);
+        m_service3->s07(currentText);
+        result = _strcmpi(currentText, pendingText);
         if (result)
         {
             bool send = true;
-            if (a2 == 1)
+            if (mode == 1)
             {
-                for (int v6 = 0; v6 < 4; ++v6)
+                for (int musicSlot = 0; musicSlot < 4; ++musicSlot)
                 {
-                    result = _strcmpi(String1, m_world.m_musicNames[v6]);
+                    result = _strcmpi(currentText, m_world.m_musicNames[musicSlot]);
                     if (!result)
                     {
                         send = false;
@@ -412,7 +412,7 @@ int NAVIGATOR::UpdateModeText(int a2, int a3)
             }
             if (send)
             {
-                m_dispatch->v46(517, 5, 0, aSll_1, strlen(String2) + 1, String2, 0, 0);
+                m_dispatch->v46(517, 5, 0, aSll_1, strlen(pendingText) + 1, pendingText, 0, 0);
                 result = (int)m_dispatch->v46(517, 5, 0, aSll_2, strlen(m_world.m_statusText) + 1, m_world.m_statusText,
                                               9, 0);
             }
