@@ -33,17 +33,17 @@ dword ENGINE_API_OBJECT::InitBase(void *api)
     return 1;
 }
 
-dword ENGINE_API_OBJECT::Realize(void *delta)
+dword ENGINE_API_OBJECT::Execute(dword DeltaTime)
 {
     return 0;
 }
 
-dword ENGINE_API_OBJECT::f4(void *state, dword mode)
+dword ENGINE_API_OBJECT::Realize(dword DeltaTime, dword viewportCode)
 {
     return 1;
 }
 
-dword ENGINE_API_OBJECT::ProcessMessage(void *message)
+dword ENGINE_API_OBJECT::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

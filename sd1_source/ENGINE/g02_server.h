@@ -56,8 +56,9 @@ struct PACKED_FLOAT
 };
 
 // Engine entity (G09 LAYER_ENTITY layout, 0x160 bytes).  The virtual slot
-// order mirrors G09's ENGINE_ENTITY: Destroy/Init/Execute/Realize/f4/f5/
-// ProcessMessage; the reference calls slots +0x10 (f4) and +0x18.
+// order mirrors G09's ENGINE_ENTITY: Destroy/Init/f2/Execute/Realize/
+// ProcessMessage(DWORD,DWORD,DWORD)/ProcessMessage(LPBYTE); the reference
+// calls slots +0x10 (Realize) and +0x18 (ProcessMessage(LPBYTE)).
 
 // Canonical engine LAYER object (0xBEB8 bytes).  G06 owns the first six
 // methods (ctor/dtor/LayerRange/Init/LayerIndex/Reset); G09 owns the entity

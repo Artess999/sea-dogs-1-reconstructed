@@ -433,6 +433,7 @@ dword SEA::Execute(dword delta)
     return 1;
 }
 
+// Slot 13 (+0x34): empty five-dword virtual hook; purpose unknown (see SEA.h).
 void SEA::f9(dword, dword, dword, dword, dword)
 {
 }

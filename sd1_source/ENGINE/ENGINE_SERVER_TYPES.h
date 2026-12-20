@@ -66,43 +66,51 @@ public:
 };
 
 // Small API object embedded in SERVER at +0x498F4.
+// Its virtual slots mirror the nine-slot Entity layout (see entity.h):
+// slot 2 (+0x08) f2, slot 3 (+0x0C) Execute, slot 4 (+0x10) Realize,
+// slot 5 (+0x14) ProcessMessage(DWORD,DWORD,DWORD), slot 6 (+0x18)
+// ProcessMessage(LPBYTE), slot 7 (+0x1C) LoadState, slot 8 (+0x20)
+// CreateState.  Slot 2 stays the f2 placeholder: its reference body is a bare
+// zero return with no semantic name evidence.  The ProcessMessage overloads
+// are declared pointer-first because VC6 emits overloaded virtuals in reverse
+// declaration order, which keeps slot 5 = three DWORDs and slot 6 = LPBYTE.
 class ENGINE_BASE
 {
 public:
     virtual ~ENGINE_BASE();
     virtual dword InitBase(void *api);
 
-    virtual dword Execute(void *delta)
+    virtual dword f2(dword value)
     {
         return 0;
     }
 
-    virtual dword Realize(void *delta)
+    virtual dword Execute(dword DeltaTime)
     {
         return 0;
     }
 
-    virtual dword f4(void *state, dword mode)
+    virtual dword Realize(dword DeltaTime, dword viewportCode)
     {
         return 0;
     }
 
-    virtual dword f5(void *state, dword mode, dword flags)
+    virtual dword ProcessMessage(LPBYTE pData)
     {
         return 0;
     }
 
-    virtual dword ProcessMessage(void *message)
+    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam)
     {
         return 0;
     }
 
-    virtual dword LoadState(void *state)
+    virtual dword LoadState(dword state)
     {
         return 0;
     }
 
-    virtual dword CreateState(void *state, dword mode)
+    virtual dword CreateState(dword state, dword mode)
     {
         return 0;
     }
@@ -118,9 +126,9 @@ public:
     }
 
     virtual dword InitBase(void *api);
-    virtual dword Realize(void *delta);
-    virtual dword f4(void *state, dword mode);
-    virtual dword ProcessMessage(void *message);
+    virtual dword Execute(dword DeltaTime);
+    virtual dword Realize(dword DeltaTime, dword viewportCode);
+    virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 

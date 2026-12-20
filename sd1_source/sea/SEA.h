@@ -246,6 +246,9 @@ public:
     virtual dword ProcessMessage(LPBYTE pData);
     virtual float WaveHeight(float x, float z);
     virtual dword SetSaved(dword value);
+    // Slot 13 (+0x34): empty five-dword virtual hook.  The reference body is
+    // a bare return with no observable state change and no semantic name
+    // evidence, so it stays the f9 placeholder.
     virtual void f9(dword, dword, dword, dword, dword);
     virtual dword GetSaved();
 
