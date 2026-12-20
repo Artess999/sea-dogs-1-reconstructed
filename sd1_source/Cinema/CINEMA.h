@@ -114,8 +114,8 @@ struct CINEMA_PAYLOAD_36
 
 union CINEMA_FLOAT_DWORD
 {
-    float f;
-    dword d;
+    float floatValue;
+    dword dwordValue;
 };
 
 // Type 6 payload: flag placement, optional link target and its name.
@@ -124,7 +124,7 @@ struct CINEMA_EVENT6_PAYLOAD
     VEC3 position;              // +0x00 .. +0x0B
     dword unk_0C;               // +0x0C
     CINEMA_FLOAT_DWORD unk_10;  // +0x10
-    int unk_14;                 // +0x14
+    int linkTargetId;           // +0x14
     char name[0x20];            // +0x18
 };
 
@@ -165,14 +165,14 @@ class CINEMA_SERVICE
 {
 public:
     virtual ~CINEMA_SERVICE();                              // +0x00
-    virtual dword v01(void *data, dword a, dword b);        // +0x04
+    virtual dword v01(void *data, dword reserved, dword flags);  // +0x04
     virtual void v02();                                     // +0x08
     virtual void v03();                                     // +0x0C
-    virtual void v04(void *data, dword a);                  // +0x10
-    virtual void v05(VEC3 a, VEC3 b);                       // +0x14
+    virtual void v04(void *data, dword flags);              // +0x10
+    virtual void v05(VEC3 vectorA, VEC3 vectorB);           // +0x14
     virtual void v06();                                     // +0x18
     virtual void v07();                                     // +0x1C
-    virtual void v08(dword a);                              // +0x20
+    virtual void v08(dword eventId);                        // +0x20
     virtual void v09();                                     // +0x24
     virtual void v10();                                     // +0x28
     virtual void v11();                                     // +0x2C
@@ -183,16 +183,16 @@ public:
     virtual void v16();                                     // +0x40
     virtual void v17();                                     // +0x44
     virtual void v18();                                     // +0x48
-    virtual double v19(dword handle, float *a, float *b);   // +0x4C
+    virtual double v19(dword handle, float *boundsA, float *boundsB);  // +0x4C
     virtual void v20();                                     // +0x50
-    virtual void *v21(void *a, void *b, dword c, dword d);  // +0x54
+    virtual void *v21(void *points, void *other, dword handle, dword groupIndex);  // +0x54
     virtual void v22();                                     // +0x58
     virtual float v23(dword handle, float value);           // +0x5C
     virtual void v24();                                     // +0x60
     virtual void v25();                                     // +0x64
     virtual void v26();                                     // +0x68
-    virtual void v27(dword a, dword b);                     // +0x6C
-    virtual dword v28(dword a, dword *out);                 // +0x70
+    virtual void v27(dword state, dword value);             // +0x6C
+    virtual dword v28(dword state, dword *outValue);        // +0x70
     virtual void *v29();                                    // +0x74
     virtual void v30();                                     // +0x78
 };
@@ -201,18 +201,18 @@ public:
 class CINEMA_EVENT_OBJ
 {
 public:
-    virtual void a00(dword handle);  // +0x00
-    virtual void a01();              // +0x04
-    virtual void a02();              // +0x08
-    virtual void a03();              // +0x0C
-    virtual void a04();              // +0x10
-    virtual void a05();              // +0x14
-    virtual void a06();              // +0x18
-    virtual void a07(void *data);    // +0x1C
+    virtual void SetTextureHandle(dword handle);  // +0x00
+    virtual void unkSlot04();                     // +0x04
+    virtual void unkSlot08();                     // +0x08
+    virtual void unkSlot0C();                     // +0x0C
+    virtual void unkSlot10();                     // +0x10
+    virtual void unkSlot14();                     // +0x14
+    virtual void unkSlot18();                     // +0x18
+    virtual void SetMatrix(void *matrix);         // +0x1C
 
-    byte pd04[0xE4];  // +0x04 .. +0xE7
-    dword m_E8;       // +0xE8
-    int m_EC;         // +0xEC
+    byte unk_04[0xE4];  // +0x04 .. +0xE7
+    dword m_minute;     // +0xE8
+    int m_hour;         // +0xEC
 };
 
 // Engine model/entity object returned by VAPI::v40.
@@ -223,33 +223,33 @@ public:
     dword m_flags;       // +0x0C
     dword m_handle;      // +0x10
     byte pad_14[4];      // +0x14 .. +0x17
-    dword m_18;          // +0x18
+    dword unk_18;        // +0x18
     byte pad_1C[0x68];   // +0x1C .. +0x83
     float m_matrix[16];  // +0x84 .. +0xC3
     byte pad_C4[0x20];   // +0xC4 .. +0xE3
-    float m_E4;          // +0xE4
+    float unk_E4;        // +0xE4
     byte pad_E8[0x28];   // +0xE8 .. +0x10F
-    VEC3 m_110;          // +0x110 .. +0x11B
-    VEC3 m_11C;          // +0x11C .. +0x127
-    CINE_DWORD3 m_128;   // +0x128 .. +0x133
-    float m_134;         // +0x134
+    VEC3 m_boundsA;      // +0x110 .. +0x11B
+    VEC3 m_boundsB;      // +0x11C .. +0x127
+    CINE_DWORD3 unk_128;  // +0x128 .. +0x133
+    float m_radius;       // +0x134
     byte pad_138[8];     // +0x138 .. +0x13F
     float x;             // +0x140
     float y;             // +0x144
     float z;             // +0x148
-    float m_14C;         // +0x14C
-    float m_150;         // +0x150
-    float m_154;         // +0x154
+    float m_rotX;        // +0x14C
+    float m_rotY;        // +0x150
+    float m_rotZ;        // +0x154
 };
 
 // Coordinator object reached through v40 (its slot 0x30 is used).
 class CINEMA_COORD_OBJ : public Entity
 {
 public:
-    virtual void s09();                  // +0x24
-    virtual void s10();                  // +0x28
-    virtual void s11();                  // +0x2C
-    virtual void s12(dword a, dword b);  // +0x30
+    virtual void unkSlot24();                         // +0x24
+    virtual void unkSlot28();                         // +0x28
+    virtual void unkSlot2C();                         // +0x2C
+    virtual void SetFloat(dword index, dword value);  // +0x30
 };
 
 struct CINEMA_RECT
@@ -300,15 +300,15 @@ public:
 
     void OpenFile(const char *filename);
     void ParseRecords(void *data, int count);
-    dword CreateEvent(CINEMA_RECORD rec, void *data);
+    dword CreateEvent(CINEMA_RECORD record, void *payload);
     dword Advance(float *time);
-    dword ApplyEvent(CINEMA_RECORD rec, void *data);
-    void LoadModel(void *data);
+    dword ApplyEvent(CINEMA_RECORD record, void *payload);
+    void LoadModel(void *payload);
     void UpdateModel();
     int GetRatio(float *out);
     void Cleanup();
-    float Lerp(float t, float a, float b);
-    float LerpAngle(float t, float a, float b);
+    float Lerp(float blend, float start, float end);
+    float LerpAngle(float blend, float startAngle, float endAngle);
 
     byte pad_04[0x80];             // +0x04 .. +0x83
     VAPI *m_api;                   // +0x84
@@ -322,7 +322,7 @@ public:
     int m_time;                    // +0xA4
     int m_state;                   // +0xA8
     int m_done;                    // +0xAC
-    int m_flagB0;                  // +0xB0
+    int unk_B0;                    // +0xB0
     dword m_modelTexA;             // +0xB4
     long m_modelIdA;               // +0xB8
     dword m_modelTexB;             // +0xBC
@@ -331,11 +331,11 @@ public:
     CINEMA_RECORD *m_cursor;       // +0xC8
     int m_recordCount;             // +0xCC
     int m_recordIndex;             // +0xD0
-    long m_unkD4;                  // +0xD4
+    long unk_D4;                   // +0xD4
     CINEMA_RECT m_rect;            // +0xD8 .. +0xE7
-    float m_E8;                    // +0xE8
+    float m_fovDegrees;            // +0xE8
     float m_offsetY;               // +0xEC
-    float m_F0;                    // +0xF0
+    float m_timeOfDay;             // +0xF0
     int m_flicker;                 // +0xF4
     int m_keepFlag;                // +0xF8
 };
@@ -352,20 +352,20 @@ public:
     }
 
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
-    virtual dword f5(dword a, dword b, dword c);
+    virtual dword f4(dword wParam, dword lParam);
+    virtual dword f5(dword message, dword wParam, dword lParam);
     virtual dword ProcessMessage(MESSAGE *message);
 
     void Load(const char *name);
     void StartEffect(int state);
     dword Seek(int time);
     dword Next(int time);
-    void Dispatch(dword a2, const void *a3);
+    void Dispatch(dword eventType, const void *data);
     void CreateFrameA(const char *filename);
     void CreateFrameB(const char *filename);
     void CreateFrameC(const char *filename);
 
-    dword m_04;                  // +0x004
+    dword unk_04;                // +0x004
     byte pad_08[0x7C];           // +0x008 .. +0x083
     VAPI *m_api;                 // +0x084
     VAPI *m_viewObj;             // +0x088
@@ -375,21 +375,21 @@ public:
     int m_frameCount;            // +0x114
     CINEMA_RECORD *m_data;       // +0x118
     CINEMA_RECORD *m_cursor;     // +0x11C
-    int m_120;                   // +0x120
-    int m_124;                   // +0x124
-    int m_128;                   // +0x128
+    int m_elapsedTime;           // +0x120
+    int unk_124;                 // +0x124
+    int m_nextRecordTime;        // +0x128
     int m_recordCount;           // +0x12C
     int m_recordIndex;           // +0x130
     long m_firstId;              // +0x134
     long m_ids[32];              // +0x138 .. +0x1B7
-    int m_1B8;                   // +0x1B8
+    int unk_1B8;                 // +0x1B8
     int m_currentFrame;          // +0x1BC
-    int m_1C0;                   // +0x1C0
+    int unk_1C0;                 // +0x1C0
     int m_state;                 // +0x1C4
-    int m_1C8;                   // +0x1C8
-    int m_1CC;                   // +0x1CC
-    int m_1D0;                   // +0x1D0
-    int m_1D4;                   // +0x1D4
+    int unk_1C8;                 // +0x1C8
+    int m_seekTime;              // +0x1CC
+    int m_keepResources;         // +0x1D0
+    int m_effectState;           // +0x1D4
 };
 
 #endif
