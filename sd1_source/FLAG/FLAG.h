@@ -134,8 +134,6 @@ struct FLAG_SHIP
 
 extern float g_waveBase;
 
-// The coordinator entity reached through VAPI::v42("coordinator") / v40.
-
 // Camera/view record returned by VAPI::v75(VAPI::v73(index)).
 struct FLAG_VIEW
 {
