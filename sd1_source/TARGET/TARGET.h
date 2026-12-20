@@ -21,10 +21,10 @@
 struct TARGET_VIEW
 {
     byte unk_00[0x30];  // +0x00 .. +0x2F
-    int m_30;           // +0x30
-    int m_34;           // +0x34
-    int m_38;           // +0x38
-    int m_3C;           // +0x3C
+    int left;           // +0x30
+    int top;            // +0x34
+    int right;          // +0x38
+    int bottom;         // +0x3C
 };
 
 class TARGET_SERVICE
@@ -49,7 +49,7 @@ public:
     virtual void v16();
     virtual void v17();
     virtual void v18();
-    virtual double v19(dword handle, float *a, float *b);
+    virtual double v19(dword handle, float *boundsA, float *boundsB);
     virtual void v20();
     virtual void v21();
     virtual void v22();
@@ -57,16 +57,16 @@ public:
     virtual void v24();
     virtual void v25();
     virtual void v26();
-    virtual void v27(dword a, dword b);
-    virtual dword v28(dword a, dword *out);
+    virtual void v27(dword stateId, dword value);
+    virtual dword v28(dword stateId, dword *outState);
     virtual void v29();
     virtual void v30();
     virtual void v31();
-    virtual float v32(float *a, float *b, dword *hitId, dword *hitFlag, dword *hitParam, float *out, dword flag,
-                      dword *list);
+    virtual float v32(float *start, float *end, dword *hitId, dword *hitFlag, dword *hitParam, float *hitPoint,
+                      dword flags, dword *filterList);
     virtual void v33();
     virtual void v34();
-    virtual void v35(void *data);
+    virtual void v35(void *matrix);
 };
 
 // ---------------------------------------------------------------------------
@@ -88,8 +88,8 @@ class TARGET_PANEL
 public:
     TARGET_PANEL();
 
-    dword Setup(long handle, RECT rc, TARGET_SERVICE *owner);
-    dword SetupTextured(long texture, RECT rcA, TARGET_SERVICE *owner, RECT rcB, RECT rcC);
+    dword Setup(long texture, RECT rect, TARGET_SERVICE *owner);
+    dword SetupTextured(long texture, RECT destRect, TARGET_SERVICE *owner, RECT textureRect, RECT sourceRect);
     void Draw();
 
     TARGET_SERVICE *m_owner;  // +0x000
@@ -104,7 +104,7 @@ struct TARGET_MATRIX
 {
     float m[16];  // +0x00 .. +0x3F
 
-    void Build(float a2, float a3, float a4, float a5, float a6, float a7, float a8);
+    void Build(float posX, float posY, float posZ, float rotX, float rotY, float rotZ, float scale);
 };
 
 // ---------------------------------------------------------------------------
@@ -114,63 +114,63 @@ struct TARGET_MATRIX
 class TARGET_SYSTEMDATA
 {
 public:
-    dword GetItemCount(dword index);
-    int FindTypeA(char *name);
-    int FindTypeB(char *name);
+    dword GetItemCount(dword itemIndex);
+    int FindGoodsType(char *name);
+    int FindItemType(char *name);
 
-    byte unk_000[0x1BC];         // +0x000 .. +0x1BB
-    dword m_entityId;            // +0x1BC
-    dword unk_1C0;               // +0x1C0
-    dword unk_1C4;               // +0x1C4
-    int m_nation;                // +0x1C8
-    dword unk_1CC;               // +0x1CC
-    dword unk_1D0;               // +0x1D0
-    dword m_itemCounts[0x80];    // +0x1D4 .. +0x3D3
-    byte unk_3D4[0x94];          // +0x3D4 .. +0x467
-    char m_islandName[0x48];     // +0x468 .. +0x4AF
-    byte unk_4B0[0x28];          // +0x4B0 .. +0x4D7
-    char m_name4D8[0x20];        // +0x4D8 .. +0x4F7
-    char m_name4F8[0x20];        // +0x4F8 .. +0x517 ("fort", ship class...)
-    dword m_518;                 // +0x518
-    dword m_51C;                 // +0x51C
-    float m_520;                 // +0x520
-    dword m_524;                 // +0x524
-    dword m_528;                 // +0x528
-    dword m_52C;                 // +0x52C
-    dword m_530;                 // +0x530
-    char m_weaponType[0x40];     // +0x534 .. +0x573
-    byte unk_574[0x24C];         // +0x574 .. +0x7BF
-    int m_type7C0;               // +0x7C0
-    int m_7C4;                   // +0x7C4
-    byte unk_7C8[0x30];          // +0x7C8 .. +0x7F7
-    float m_7F8;                 // +0x7F8
-    byte unk_7FC[0x40];          // +0x7FC .. +0x83B
-    int m_83C;                   // +0x83C
-    int m_840;                   // +0x840
-    int m_844;                   // +0x844
-    int m_848;                   // +0x848
-    int m_84C;                   // +0x84C
-    byte unk_850[0x208];         // +0x850 .. +0xA57
-    char (*m_typeNamesA)[0x20];  // +0xA58
-    char (*m_typeNamesB)[0x20];  // +0xA5C
-    byte unk_A60[0x04];          // +0xA60 .. +0xA63
+    byte unk_000[0x1BC];             // +0x000 .. +0x1BB
+    dword m_entityId;                // +0x1BC
+    dword unk_1C0;                   // +0x1C0
+    dword unk_1C4;                   // +0x1C4
+    int m_nation;                    // +0x1C8
+    dword unk_1CC;                   // +0x1CC
+    dword unk_1D0;                   // +0x1D0
+    dword m_itemCounts[0x80];        // +0x1D4 .. +0x3D3
+    byte unk_3D4[0x94];              // +0x3D4 .. +0x467
+    char m_islandName[0x48];         // +0x468 .. +0x4AF
+    byte unk_4B0[0x28];              // +0x4B0 .. +0x4D7
+    char m_shipName[0x20];           // +0x4D8 .. +0x4F7 display ship name
+    char m_modelName[0x20];          // +0x4F8 .. +0x517 ship class/model name ("fort" for a fort)
+    dword m_hullMax;                 // +0x518
+    dword m_hullCur;                 // +0x51C
+    float m_hullRatio;               // +0x520
+    dword m_crewMax;                 // +0x524
+    dword unk_528;                   // +0x528
+    dword m_crewCur;                 // +0x52C crew count (garrison for a fort)
+    dword m_crewRatio;               // +0x530
+    char m_weaponType[0x40];         // +0x534 .. +0x573
+    byte unk_574[0x24C];             // +0x574 .. +0x7BF
+    int m_shipClass;                 // +0x7C0 ship class (7 = boat)
+    int m_fortCannonCount;           // +0x7C4 cannon count shown for a fort
+    byte unk_7C8[0x30];              // +0x7C8 .. +0x7F7
+    float m_rigRatio;                // +0x7F8 rig integrity fraction
+    byte unk_7FC[0x40];              // +0x7FC .. +0x83B
+    int unk_83C;                     // +0x83C ship skill value
+    int unk_840;                     // +0x840
+    int unk_844;                     // +0x844
+    int unk_848;                     // +0x848 ship skill value
+    int unk_84C;                     // +0x84C ship skill value
+    byte unk_850[0x208];             // +0x850 .. +0xA57
+    char (*m_goodsTypeNames)[0x20];  // +0xA58 goods name table
+    char (*m_itemTypeNames)[0x20];   // +0xA5C item name table
+    byte unk_A60[0x04];              // +0xA60 .. +0xA63
 };
 
 // Engine entity returned by v40(): fields read by the target logic.
 struct TARGET_ENTITY
 {
-    byte unk_00[0x50];        // +0x00 .. +0x4F
-    TARGET_SYSTEMDATA *m_50;  // +0x50
-    byte unk_54[0x60];        // +0x54 .. +0xB3
-    float m_B4;               // +0xB4
-    float m_B8;               // +0xB8
-    float m_BC;               // +0xBC
-    byte unk_C0[0x44];        // +0xC0 .. +0x103
-    float m_104;              // +0x104
-    float m_108;              // +0x108
-    float m_10C;              // +0x10C
-    byte unk_110[0x8C];       // +0x110 .. +0x19B
-    float m_19C;              // +0x19C
+    byte unk_00[0x50];                // +0x00 .. +0x4F
+    TARGET_SYSTEMDATA *m_systemData;  // +0x50
+    byte unk_54[0x60];                // +0x54 .. +0xB3
+    float m_posX;                     // +0xB4
+    float m_posY;                     // +0xB8
+    float m_posZ;                     // +0xBC
+    byte unk_C0[0x44];                // +0xC0 .. +0x103
+    float m_rotX;                     // +0x104
+    float m_rotY;                     // +0x108
+    float m_rotZ;                     // +0x10C
+    byte unk_110[0x8C];               // +0x110 .. +0x19B
+    float unk_19C;                    // +0x19C
 };
 
 // ---------------------------------------------------------------------------
@@ -184,40 +184,40 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword delta, dword viewIndex);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(float v0, float v1, float v2, float v3, float v4, float v5);
+    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
-    dword m_id;               // +0x004
-    dword m_08;               // +0x008
-    dword m_flags;            // +0x00C
-    long m_handle;            // +0x010
-    dword m_14;               // +0x014
-    dword m_18;               // +0x018
-    dword m_1C;               // +0x01C
-    dword m_20;               // +0x020
-    byte pad0[0x2C];          // +0x024 .. +0x04F
-    TARGET_SYSTEMDATA *m_50;  // +0x050
-    byte pad1[0x30];          // +0x054 .. +0x083
-    TARGET_MATRIX m_matrix;   // +0x084 .. +0x0C3
-    byte pad2[0x40];          // +0x0C4 .. +0x103
-    dword m_104[3];           // +0x104 .. +0x10F
-    float m_110[3];           // +0x110 .. +0x11B
-    float m_11C[3];           // +0x11C .. +0x127
-    dword m_128;              // +0x128
-    dword m_12C;              // +0x12C
-    dword m_130;              // +0x130
-    dword m_134;              // +0x134
-    byte pad3[0x08];          // +0x138 .. +0x13F
-    float m_value[6];         // +0x140 .. +0x157
+    dword m_id;                       // +0x004
+    dword unk_08;                     // +0x008
+    dword m_flags;                    // +0x00C
+    long m_handle;                    // +0x010
+    dword unk_14;                     // +0x014
+    dword unk_18;                     // +0x018 set to 1 by the constructor
+    dword unk_1C;                     // +0x01C
+    dword m_cameraFollowId;           // +0x020 "camera_follow" entity id
+    byte pad0[0x2C];                  // +0x024 .. +0x04F
+    TARGET_SYSTEMDATA *m_systemData;  // +0x050
+    byte pad1[0x30];                  // +0x054 .. +0x083
+    TARGET_MATRIX m_matrix;           // +0x084 .. +0x0C3
+    byte pad2[0x40];                  // +0x0C4 .. +0x103
+    dword unk_104[3];                 // +0x104 .. +0x10F zeroed by the constructor
+    float m_boundsA[3];               // +0x110 .. +0x11B mesh bounds filled by v19
+    float m_boundsB[3];               // +0x11C .. +0x127 mesh bounds filled by v19
+    dword unk_128;                    // +0x128
+    dword unk_12C;                    // +0x12C
+    dword unk_130;                    // +0x130
+    dword unk_134;                    // +0x134
+    byte pad3[0x08];                  // +0x138 .. +0x13F
+    float m_value[6];                 // +0x140 .. +0x157
 };
 
 // The localized INI path helper (0x700 bytes).
 class TARGET_PATH
 {
 public:
-    TARGET_PATH(const char *a2, const char *a3, const char *a4);
+    TARGET_PATH(const char *sub, const char *logic, const char *lang);
     ~TARGET_PATH();
 
     void ResolveIni(char *source);
@@ -238,8 +238,8 @@ public:
 
     void Close();
     BOOL LoadIndex();
-    BOOL LoadRecord(int index);
-    const char *FindField(int record, const char *fieldName);
+    BOOL LoadRecord(int recordIndex);
+    const char *FindField(int recordIndex, const char *fieldName);
 
     dword m_header0;              // +0x0004
     int m_recordCount;            // +0x0008
@@ -307,10 +307,10 @@ public:
     int FindShipClass(const char *name);
     int FindIsland(const char *name);
 
-    const char *GetField(int index, const char *name)
+    const char *GetField(int recordIndex, const char *fieldName)
     {
         strcpy(m_scratch, a0);
-        const char *value = m_idf.FindField(index, name);
+        const char *value = m_idf.FindField(recordIndex, fieldName);
         if (!value)
             return m_scratch;
         return value;
@@ -321,7 +321,7 @@ public:
     int m_shipCount;                 // +0x25AC0
     int m_maxShipClass;              // +0x25AC4
     byte unk_25AC8[0x5C];            // +0x25AC8 .. +0x25B23
-    dword m_25B24;                   // +0x25B24
+    dword unk_25B24;                 // +0x25B24
     GAME_CANNON m_cannons[32];       // +0x25B28 .. +0x270A7
     int m_cannonCount;               // +0x270A8
     GAME_NATION m_nations[5];        // +0x270AC .. +0x275E7
@@ -372,8 +372,8 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
-    virtual dword f5(dword a, dword b, dword c);
+    virtual dword f4(dword delta, dword viewIndex);
+    virtual dword f5(dword msg, dword wParam, dword lParam);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual ~TARGET();
 
@@ -406,7 +406,7 @@ public:
     float m_scrollSpeed;            // +0x1C8C
     dword m_stateA;                 // +0x1C90
     dword m_stateB;                 // +0x1C94
-    dword m_1C98;                   // +0x1C98
+    dword unk_1C98;                 // +0x1C98
     byte pad1C9C[0x10];             // +0x1C9C .. +0x1CAB
     TARGET_PANEL m_panel1;          // +0x1CAC .. +0x1DA3
     TARGET_PANEL m_panel2;          // +0x1DA4 .. +0x1E9B

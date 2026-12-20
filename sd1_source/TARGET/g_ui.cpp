@@ -4,34 +4,34 @@
 #include <math.h>
 #include "TARGET.h"
 
-void TARGET_MATRIX::Build(float a2, float a3, float a4, float a5, float a6, float a7, float a8)
+void TARGET_MATRIX::Build(float posX, float posY, float posZ, float rotX, float rotY, float rotZ, float scale)
 {
 
-    float c6 = (float)cos(a6);
-    float s6 = (float)sin(a6);
-    float c5 = (float)cos(a5);
-    float s5 = (float)sin(a5);
-    float c7 = (float)cos(a7);
+    float cosRotY = (float)cos(rotY);
+    float sinRotY = (float)sin(rotY);
+    float cosRotX = (float)cos(rotX);
+    float sinRotX = (float)sin(rotX);
+    float cosRotZ = (float)cos(rotZ);
 
     m[3] = 0.0f;
     m[7] = 0.0f;
     m[11] = 0.0f;
-    m[12] = a2;
-    m[13] = a3;
-    m[14] = a4;
+    m[12] = posX;
+    m[13] = posY;
+    m[14] = posZ;
     m[15] = 1.0f;
 
-    m[0] = (float)sin(a7) * s5 * s6 + c7 * c6;
-    m[1] = (float)sin(a7) * c5;
-    m[2] = (float)sin(a7) * s5 * c6 - c7 * s6;
+    m[0] = (float)sin(rotZ) * sinRotX * sinRotY + cosRotZ * cosRotY;
+    m[1] = (float)sin(rotZ) * cosRotX;
+    m[2] = (float)sin(rotZ) * sinRotX * cosRotY - cosRotZ * sinRotY;
 
-    m[4] = c7 * s5 * s6 - (float)sin(a7) * c6;
-    m[5] = c7 * c5;
-    m[6] = c7 * s5 * c6 + (float)sin(a7) * s6;
+    m[4] = cosRotZ * sinRotX * sinRotY - (float)sin(rotZ) * cosRotY;
+    m[5] = cosRotZ * cosRotX;
+    m[6] = cosRotZ * sinRotX * cosRotY + (float)sin(rotZ) * sinRotY;
 
-    m[8] = c5 * s6;
-    m[9] = -s5;
-    m[10] = c5 * c6;
+    m[8] = cosRotX * sinRotY;
+    m[9] = -sinRotX;
+    m[10] = cosRotX * cosRotY;
 }
 
 dword TARGET::ProcessMessage(MESSAGE *message)
@@ -39,8 +39,8 @@ dword TARGET::ProcessMessage(MESSAGE *message)
     if (!message)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
-    switch (head.type)
+    MESSAGE_HEAD messageHead = message->head;
+    switch (messageHead.type)
     {
         case 13:
             m_stateA = message->reserved;
@@ -55,12 +55,12 @@ dword TARGET::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword TARGET::f5(dword a, dword b, dword c)
+dword TARGET::f5(dword msg, dword wParam, dword lParam)
 {
     return 1;
 }
 
-dword TARGET::f4(dword delta, dword arg)
+dword TARGET::f4(dword delta, dword viewIndex)
 {
     int glassLevel = 0;
 
@@ -91,14 +91,14 @@ dword TARGET::f4(dword delta, dword arg)
     }
     else if (m_showFlag)
     {
-        dword oldState;
-        int old = (int)m_service->v28(0x11, &oldState);
+        dword previousState;
+        int stateWasSet = (int)m_service->v28(0x11, &previousState);
         m_service->v27(0x11, 1);
         m_panel1.Draw();
         m_panel2.Draw();
         m_panel3.Draw();
-        if (!old)
-            m_service->v27(0x11, oldState);
+        if (!stateWasSet)
+            m_service->v27(0x11, previousState);
 
         int size[2];
         m_api->v29(size);
@@ -113,21 +113,22 @@ dword TARGET::f4(dword delta, dword arg)
         if (!strlen(m_bufs[2]))
             lineY = 24.0f;
 
-        for (int i = 0; i < 2; ++i)
+        for (int lineIndex = 0; lineIndex < 2; ++lineIndex)
         {
-            char *text = m_bufs[i * 2];
+            char *lineText = m_bufs[lineIndex * 2];
             m_api->v88((dword)m_font);
-            int textW = (int)m_api->v93(text);
-            int x = (int)((float)(size[0] - textW) * 0.5f);
-            m_api->v94((dword)x, TruncToDword(lineY), text);
+            int textWidth = (int)m_api->v93(lineText);
+            int textX = (int)((float)(size[0] - textWidth) * 0.5f);
+            m_api->v94((dword)textX, TruncToDword(lineY), lineText);
             lineY = (float)(lineY + (float)m_api->v92());
         }
     }
 
-    TARGET_ENTITY *cam = (TARGET_ENTITY *)m_api->v40((dword)m_cameraEntityId);
-    if (cam)
+    TARGET_ENTITY *cameraEntity = (TARGET_ENTITY *)m_api->v40((dword)m_cameraEntityId);
+    if (cameraEntity)
     {
-        m_matrix.Build(cam->m_B4, cam->m_B8, cam->m_BC, cam->m_104, cam->m_108, cam->m_10C, 1.0f);
+        m_matrix.Build(cameraEntity->m_posX, cameraEntity->m_posY, cameraEntity->m_posZ, cameraEntity->m_rotX,
+                       cameraEntity->m_rotY, cameraEntity->m_rotZ, 1.0f);
         m_matrix.m[12] += m_matrix.m[8] * 1.8f;
         m_matrix.m[13] += m_matrix.m[9] * 1.8f;
         m_matrix.m[14] += m_matrix.m[10] * 1.8f;
@@ -148,8 +149,8 @@ dword TARGET::f4(dword delta, dword arg)
         m_service->v27(0x14, 3);
         m_service->v27(3, 3);
 
-        for (int i = 0; i < 4; ++i)
-            m_service->v12(&Default.m_faces[i * 4], g_textureFill);
+        for (int faceIndex = 0; faceIndex < 4; ++faceIndex)
+            m_service->v12(&Default.m_faces[faceIndex * 4], g_textureFill);
 
         m_service->v27(0x1B, 0);
         m_service->v27(3, 1);
@@ -169,111 +170,117 @@ dword TARGET::f4(dword delta, dword arg)
         m_service->v12(&quad.face[0], g_textureTube);
         m_service->v12(&quad.face[3], g_textureTube);
 
-        if (cam && m_items)
+        if (cameraEntity && m_items)
         {
-            dword vp = m_api->v73(arg);
-            m_api->v75(vp);
+            dword viewHandle = m_api->v73(viewIndex);
+            m_api->v75(viewHandle);
 
-            float pointA[3];
-            float pointB[3];
-            pointA[0] = cam->m_B4;
-            pointA[1] = cam->m_B8;
-            pointA[2] = cam->m_BC;
-            pointB[0] = cam->m_B4 + m_matrix.m[8] * 99.900002f;
-            pointB[1] = cam->m_B8 + m_matrix.m[9] * 99.900002f;
-            pointB[2] = cam->m_BC + m_matrix.m[10] * 99.900002f;
+            float rayStart[3];
+            float rayEnd[3];
+            rayStart[0] = cameraEntity->m_posX;
+            rayStart[1] = cameraEntity->m_posY;
+            rayStart[2] = cameraEntity->m_posZ;
+            rayEnd[0] = cameraEntity->m_posX + m_matrix.m[8] * 99.900002f;
+            rayEnd[1] = cameraEntity->m_posY + m_matrix.m[9] * 99.900002f;
+            rayEnd[2] = cameraEntity->m_posZ + m_matrix.m[10] * 99.900002f;
 
-            dword ids[8];
-            int n = 0;
-            dword id = m_api->v05(aModel, 0);
-            if (id != (dword)-1)
-                ids[n++] = id;
-            id = m_api->v05(aFort, 0);
-            if (id != (dword)-1)
-                ids[n++] = id;
-            ids[n++] = (dword)-1;
-            ids[n++] = m_items->m_entityId;
-            ids[n] = (dword)-1;
+            dword filterIds[8];
+            int filterCount = 0;
+            dword entityId = m_api->v05(aModel, 0);
+            if (entityId != (dword)-1)
+                filterIds[filterCount++] = entityId;
+            entityId = m_api->v05(aFort, 0);
+            if (entityId != (dword)-1)
+                filterIds[filterCount++] = entityId;
+            filterIds[filterCount++] = (dword)-1;
+            filterIds[filterCount++] = m_items->m_entityId;
+            filterIds[filterCount] = (dword)-1;
 
             dword hitId = (dword)-1;
             dword hitFlag = 0;
             dword hitParam = 0;
-            float hitOut[3];
-            float frac = m_service->v32(pointA, pointB, &hitId, &hitFlag, &hitParam, hitOut, 0x18, ids);
+            float hitPoint[3];
+            float hitFraction =
+                m_service->v32(rayStart, rayEnd, &hitId, &hitFlag, &hitParam, hitPoint, 0x18, filterIds);
 
-            if (frac <= 1.0f)
+            if (hitFraction <= 1.0f)
             {
-                TARGET_ENTITY *hit = (TARGET_ENTITY *)m_api->v40(hitId);
-                TARGET_SYSTEMDATA *sys = hit->m_50;
-                if (sys)
+                TARGET_ENTITY *hitEntity = (TARGET_ENTITY *)m_api->v40(hitId);
+                TARGET_SYSTEMDATA *systemData = hitEntity->m_systemData;
+                if (systemData)
                 {
                     m_panelTimer = 1500;
 
-                    const char *suffix = (sys->m_type7C0 == 7) ? aBoat : g_emptyC;
-                    char Buffer[256];
-                    sprintf(Buffer, aTargetSS, g_targetData.m_nations[sys->m_nation].m_text, suffix);
-                    m_path->ResolveIni(Buffer);
+                    const char *suffix = (systemData->m_shipClass == 7) ? aBoat : g_emptyC;
+                    char targetLabel[256];
+                    sprintf(targetLabel, aTargetSS, g_targetData.m_nations[systemData->m_nation].m_text, suffix);
+                    m_path->ResolveIni(targetLabel);
 
                     memset(m_bufs[0], 0, 0x800);
 
-                    if (_strcmpi(sys->m_name4F8, String2) == 0)
+                    if (_strcmpi(systemData->m_modelName, String2) == 0)
                     {
                         switch (glassLevel)
                         {
                             case 3:
                             case 4:
-                                sprintf(m_bufs[2], m_fmtFortGarrison, (int)sys->m_52C);
+                                sprintf(m_bufs[2], m_fmtFortGarrison, (int)systemData->m_crewCur);
                             case 2:
-                                sprintf(m_bufs[1], m_fmtFortCannons, sys->m_7C4);
+                                sprintf(m_bufs[1], m_fmtFortCannons, systemData->m_fortCannonCount);
                             case 1:
-                                sprintf(m_bufs[4], m_fmtFortDestruct, TruncToDword((1.0f - sys->m_520) * 100.0f));
+                                sprintf(m_bufs[4], m_fmtFortDestruct,
+                                        TruncToDword((1.0f - systemData->m_hullRatio) * 100.0f));
                             case 0:
                             {
-                                int idx = g_targetData.FindIsland(sys->m_islandName);
-                                const char *isl;
-                                if (idx < 0)
-                                    isl = g_unknown;
+                                int islandIndex = g_targetData.FindIsland(systemData->m_islandName);
+                                const char *islandName;
+                                if (islandIndex < 0)
+                                    islandName = g_unknown;
                                 else
-                                    isl = g_targetData.m_islands[idx].m_00;
-                                sprintf(m_bufs[0], m_fmtFortLocation, isl);
+                                    islandName = g_targetData.m_islands[islandIndex].m_00;
+                                sprintf(m_bufs[0], m_fmtFortLocation, islandName);
                                 break;
                             }
                         }
                     }
                     else
                     {
-                        TARGET_ENTITY *owner = (TARGET_ENTITY *)m_api->v40(sys->m_entityId);
+                        TARGET_ENTITY *ownerEntity = (TARGET_ENTITY *)m_api->v40(systemData->m_entityId);
 
-                        int typeIdx = m_items->FindTypeA(sys->m_weaponType);
-                        if (typeIdx <= 0 || typeIdx >= 0x20)
-                            typeIdx = m_items->FindTypeA(aCannonballs);
+                        int goodsIndex = m_items->FindGoodsType(systemData->m_weaponType);
+                        if (goodsIndex <= 0 || goodsIndex >= 0x20)
+                            goodsIndex = m_items->FindGoodsType(aCannonballs);
 
-                        float ownerVal = 0.0f;
-                        if (owner)
-                            ownerVal = owner->m_19C;
+                        float ownerCrewValue = 0.0f;
+                        if (ownerEntity)
+                            ownerCrewValue = ownerEntity->unk_19C;
 
-                        int shipIdx = g_targetData.FindShipClass(sys->m_name4F8);
+                        int shipIndex = g_targetData.FindShipClass(systemData->m_modelName);
 
                         switch (glassLevel)
                         {
                             case 3:
                             case 4:
-                                sprintf(m_bufs[3], m_fmtShipSkills, sys->m_83C, sys->m_848, sys->m_84C);
+                                sprintf(m_bufs[3], m_fmtShipSkills, systemData->unk_83C, systemData->unk_848,
+                                        systemData->unk_84C);
                             case 2:
                             {
-                                int valA = (int)((1.0f - sys->m_7F8) * 100.0f);
-                                int valB = (int)((1.0f - sys->m_520) * 100.0f);
-                                sprintf(m_bufs[2], m_fmtShipDamage, m_goodsNames[typeIdx], valB, valA);
+                                int rigDamagePercent = (int)((1.0f - systemData->m_rigRatio) * 100.0f);
+                                int hullDamagePercent = (int)((1.0f - systemData->m_hullRatio) * 100.0f);
+                                sprintf(m_bufs[2], m_fmtShipDamage, m_goodsNames[goodsIndex], hullDamagePercent,
+                                        rigDamagePercent);
                             }
                             case 1:
-                                sprintf(m_bufs[1], m_fmtShipCrew, (int)sys->m_52C, (double)(ownerVal * 33.0f));
+                                sprintf(m_bufs[1], m_fmtShipCrew, (int)systemData->m_crewCur,
+                                        (double)(ownerCrewValue * 33.0f));
                             case 0:
-                                if (sys->m_type7C0 == 7)
-                                    sprintf(m_bufs[0], m_fmtShipBoat, Buffer, g_targetData.m_ships[shipIdx].m_name);
+                                if (systemData->m_shipClass == 7)
+                                    sprintf(m_bufs[0], m_fmtShipBoat, targetLabel,
+                                            g_targetData.m_ships[shipIndex].m_name);
                                 else
-                                    sprintf(m_bufs[0], m_fmtShipRealShip, Buffer, g_targetData.m_ships[shipIdx].m_name,
-                                            sys->m_name4D8, sys->m_type7C0,
-                                            g_targetData.m_ships[shipIdx].m_cannonstotal);
+                                    sprintf(m_bufs[0], m_fmtShipRealShip, targetLabel,
+                                            g_targetData.m_ships[shipIndex].m_name, systemData->m_shipName,
+                                            systemData->m_shipClass, g_targetData.m_ships[shipIndex].m_cannonstotal);
                                 break;
                         }
                     }

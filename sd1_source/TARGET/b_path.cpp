@@ -19,54 +19,54 @@ char g_deadFormat3[12] = "%d,%d,%d,%d";
 char g_deadFormat4[15] = "%d,%d,%d,%d,%s";
 char g_deadFormat5[6] = "%d,%d";
 
-static const char *__fastcall FindMarker(const char *a1, const char *a2)
+static const char *__fastcall FindMarker(const char *text, const char *marker)
 {
-    const char *p = a1;
-    const char *saved;
-    int len;
-    int mlen;
-    int pos;
-    int n;
-    if (!a1 || !a2)
+    const char *cursor = text;
+    const char *savedMarker;
+    int textLen;
+    int markerLen;
+    int scanPos;
+    int remainingLength;
+    if (!text || !marker)
         goto fail;
-    saved = a2;
-    if (!strlen(a1))
+    savedMarker = marker;
+    if (!strlen(text))
         goto fail;
-    len = (int)strlen(a1);
-    mlen = (int)strlen(a2);
-    pos = 0;
-    if (len > 0)
+    textLen = (int)strlen(text);
+    markerLen = (int)strlen(marker);
+    scanPos = 0;
+    if (textLen > 0)
     {
-        n = len;
+        remainingLength = textLen;
         do
         {
-            const char *start = p;
-            if (*p == *a2)
+            const char *matchStart = cursor;
+            if (*cursor == *marker)
             {
-                int j = 0;
-                if (mlen <= 0)
+                int matchedChars = 0;
+                if (markerLen <= 0)
                     goto found;
                 while (1)
                 {
-                    if (*p++ != *a2++)
+                    if (*cursor++ != *marker++)
                         break;
-                    if (++j >= mlen)
+                    if (++matchedChars >= markerLen)
                         goto found;
                 }
-                a2 = saved;
-                p = start;
+                marker = savedMarker;
+                cursor = matchStart;
             }
-            ++p;
-            ++pos;
-        } while (pos < len);
+            ++cursor;
+            ++scanPos;
+        } while (scanPos < textLen);
         goto fail;
     }
-    if (n == 0)
+    if (remainingLength == 0)
         goto fail;
 found:
-    while (*p == ' ')
-        ++p;
-    return p;
+    while (*cursor == ' ')
+        ++cursor;
+    return cursor;
 fail:
     return 0;
 }
@@ -76,19 +76,19 @@ static const char *__fastcall ExtractToken(const char *src, char *dst, const cha
     if (!src || !dst || !delim)
         return 0;
 
-    char d = *delim;
-    int len = (int)strlen(src);
-    int remaining = len - 1;
+    char delimiterChar = *delim;
+    int srcLength = (int)strlen(src);
+    int remainingChars = srcLength - 1;
 
-    if (len != 0)
+    if (srcLength != 0)
     {
         while (1)
         {
-            if (*src == d)
+            if (*src == delimiterChar)
                 break;
             *dst++ = *src++;
-            if (remaining)
-                --remaining;
+            if (remainingChars)
+                --remainingChars;
             else
                 break;
         }
@@ -96,7 +96,7 @@ static const char *__fastcall ExtractToken(const char *src, char *dst, const cha
 
     *dst = 0;
 
-    if (remaining > 0)
+    if (remainingChars > 0)
         return src + 1;
     return src;
 }
@@ -105,23 +105,23 @@ TARGET_PATH::~TARGET_PATH()
 {
 }
 
-TARGET_PATH::TARGET_PATH(const char *a2, const char *a3, const char *a4)
+TARGET_PATH::TARGET_PATH(const char *sub, const char *logic, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
     strcat(m_dir, "\\");
 
-    if (a3)
-        strcat(m_dir, a3);
-    if (a2)
-        strcat(m_dir, a2);
+    if (logic)
+        strcat(m_dir, logic);
+    if (sub)
+        strcat(m_dir, sub);
 
     m_language[0] = 0;
-    if (a4)
-        strcpy(m_language, a4);
+    if (lang)
+        strcpy(m_language, lang);
 
     m_ini[0] = 0;
-    if (a4)
-        sprintf(m_ini, g_interfaceFormat, a4);
+    if (lang)
+        sprintf(m_ini, g_interfaceFormat, lang);
 }
 
 void TARGET_PATH::ResolveIni(char *source)
@@ -129,25 +129,25 @@ void TARGET_PATH::ResolveIni(char *source)
     char destination[1024];
     char keyName[1024];
     char returned[1024];
-    const char *p;
+    const char *cursor;
 
     memset(destination, 0, sizeof(destination));
-    p = source;
+    cursor = source;
     const char *marker = FindMarker(source, g_hashA);
     if (marker)
     {
         do
         {
-            strncat(destination, p, marker - p - 1);
-            p = ExtractToken(marker, keyName, g_hashB);
+            strncat(destination, cursor, marker - cursor - 1);
+            cursor = ExtractToken(marker, keyName, g_hashB);
             returned[0] = 0;
             GetPrivateProfileStringA(g_appName, keyName, Default.m_iniDefault, returned, 0x400, m_ini);
             strcat(destination, returned);
-            marker = FindMarker(p, g_hashC);
+            marker = FindMarker(cursor, g_hashC);
         } while (marker);
 
-        if (p)
-            strcat(destination, p);
+        if (cursor)
+            strcat(destination, cursor);
 
         strcpy(source, destination);
     }

@@ -8,12 +8,12 @@
 void TARGET_QUAD::Setup(float left, float right, float bottom, float top)
 {
     memset(face, 0, sizeof(face));
-    for (int i = 0; i < 6; ++i)
+    for (int faceIndex = 0; faceIndex < 6; ++faceIndex)
     {
-        face[i].color = 0x00FFFFFF;
-        face[i].back = 0xFF000000;
-        face[i].v = 0.5f;
-        face[i].u = 0.99999f;
+        face[faceIndex].color = 0x00FFFFFF;
+        face[faceIndex].back = 0xFF000000;
+        face[faceIndex].v = 0.5f;
+        face[faceIndex].u = 0.99999f;
     }
 
     face[0].x = left;
@@ -60,50 +60,50 @@ dword TARGET::Init(void *api)
     m_font = m_api->v87(aArial, 10, 2);
     g_targetData.CheckAll();
 
-    char Buffer[256];
+    char pathBuffer[256];
     int size[4];
     GAME_INFO *info = (GAME_INFO *)m_api->v31();
     if (info)
     {
-        int i = 0;
+        int entryIndex = 0;
         {
             TARGET_SHIP *ship = g_targetData.m_ships;
-            while (i < g_targetData.m_shipCount)
+            while (entryIndex < g_targetData.m_shipCount)
             {
-                sprintf(Buffer, aResourceTextsS, info->name, ship->m_filename);
+                sprintf(pathBuffer, aResourceTextsS, info->name, ship->m_filename);
                 memset(ship->m_name, 0, 0x40);
-                FILE *f = fopen(Buffer, aRb);
-                if (f)
+                FILE *file = fopen(pathBuffer, aRb);
+                if (file)
                 {
-                    fread(ship->m_name, 0x40, 1, f);
-                    fclose(f);
+                    fread(ship->m_name, 0x40, 1, file);
+                    fclose(file);
                 }
-                ++i;
+                ++entryIndex;
                 ++ship;
             }
         }
 
-        i = 0;
+        entryIndex = 0;
         {
             GAME_ISLAND_VIEW *island = g_targetData.m_islands;
-            while (i < g_targetData.m_islandCount)
+            while (entryIndex < g_targetData.m_islandCount)
             {
-                sprintf(Buffer, aResourceTextsS_0, info->name, island->m_40);
+                sprintf(pathBuffer, aResourceTextsS_0, info->name, island->m_40);
                 memset(island->m_00, 0, 0x40);
-                FILE *f = fopen(Buffer, aRb);
-                if (f)
+                FILE *file = fopen(pathBuffer, aRb);
+                if (file)
                 {
-                    fread(island->m_00, 0x40, 1, f);
-                    fclose(f);
+                    fread(island->m_00, 0x40, 1, file);
+                    fclose(file);
                 }
-                ++i;
+                ++entryIndex;
                 ++island;
             }
         }
     }
 
     m_flags = 0x213;
-    m_20 = (dword)m_api->v42(aCameraFollow, 0);
+    m_cameraFollowId = (dword)m_api->v42(aCameraFollow, 0);
     m_handle = (long)m_api->v06(1, aPricelAniCff);
     m_scrollMax = (int)m_service->v23((dword)m_handle, 0.0f);
 
@@ -113,12 +113,12 @@ dword TARGET::Init(void *api)
         g_scaleY = (float)size[1] * 0.0016666667f;
     }
 
-    m_service->v19((dword)m_handle, m_110, m_11C);
+    m_service->v19((dword)m_handle, m_boundsA, m_boundsB);
 
     m_value[2] = 5.0f;
     m_scroll = 0.0f;
     m_items = 0;
-    m_1C98 = 0;
+    unk_1C98 = 0;
     m_scrollSpeed = 1.0f;
     m_cameraEntityId = -1;
     m_stateA = 0;
@@ -134,31 +134,32 @@ dword TARGET::Init(void *api)
         m_api->v29(size + 2);
 
         {
-            RECT rc = {0, 0, 0x100, 0x32};
-            RECT rcB = {0, 0, 0x100, 0x40};
-            RECT rcC = {0, 1, 0x100, 0x34};
-            OffsetRect(&rc, 5, 5);
-            m_panel1.SetupTextured(m_service->v06(aIconsMessageTe), rc, m_service, rcB, rcC);
+            RECT destRect = {0, 0, 0x100, 0x32};
+            RECT textureRect = {0, 0, 0x100, 0x40};
+            RECT sourceRect = {0, 1, 0x100, 0x34};
+            OffsetRect(&destRect, 5, 5);
+            m_panel1.SetupTextured(m_service->v06(aIconsMessageTe), destRect, m_service, textureRect, sourceRect);
         }
 
         {
-            RECT rcB = {0, 0, 0x100, 0x40};
-            RECT rcC = {0, 1, 0x100, 0x34};
-            RECT rcB3 = {0, 0, 0x40, 0x40};
-            RECT rcC3 = {0, 1, 0x40, 0x34};
-            RECT rc2 = {0, 0, 0x100, 0x32};
-            OffsetRect(&rc2, size[2] - 0x105, 5);
-            m_panel2.SetupTextured(m_service->v06(aIconsMessageTe_0), rc2, m_service, rcB, rcC);
+            RECT textureRect = {0, 0, 0x100, 0x40};
+            RECT sourceRect = {0, 1, 0x100, 0x34};
+            RECT smallTextureRect = {0, 0, 0x40, 0x40};
+            RECT smallSourceRect = {0, 1, 0x40, 0x34};
+            RECT panelRect = {0, 0, 0x100, 0x32};
+            OffsetRect(&panelRect, size[2] - 0x105, 5);
+            m_panel2.SetupTextured(m_service->v06(aIconsMessageTe_0), panelRect, m_service, textureRect, sourceRect);
 
             int width = size[2] - 0x1FA;
             if (width < 0x40)
                 width = 0x50;
-            rc2.left = 0;
-            rc2.top = 0;
-            rc2.right = width;
-            rc2.bottom = 0x32;
-            OffsetRect(&rc2, (size[2] - width) / 2, 5);
-            m_panel3.SetupTextured(m_service->v06(aIconsMtSegment), rc2, m_service, rcB3, rcC3);
+            panelRect.left = 0;
+            panelRect.top = 0;
+            panelRect.right = width;
+            panelRect.bottom = 0x32;
+            OffsetRect(&panelRect, (size[2] - width) / 2, 5);
+            m_panel3.SetupTextured(m_service->v06(aIconsMtSegment), panelRect, m_service, smallTextureRect,
+                                   smallSourceRect);
         }
     }
 
@@ -195,16 +196,16 @@ dword TARGET::Init(void *api)
         {
             if (m_goodsCount >= 32 || !goodsFile.FindField(m_goodsCount, aName_6))
                 break;
-            const char *fn = goodsFile.FindField(m_goodsCount, aFilename_6);
-            if (fn)
+            const char *fileName = goodsFile.FindField(m_goodsCount, aFilename_6);
+            if (fileName)
             {
-                sprintf(Buffer, aResourceTextsS_1, info->name, fn);
+                sprintf(pathBuffer, aResourceTextsS_1, info->name, fileName);
                 memset(m_goodsNames[m_goodsCount], 0, 0x40);
-                FILE *f = fopen(Buffer, aRb);
-                if (f)
+                FILE *file = fopen(pathBuffer, aRb);
+                if (file)
                 {
-                    fread(m_goodsNames[m_goodsCount], 0x40, 1, f);
-                    fclose(f);
+                    fread(m_goodsNames[m_goodsCount], 0x40, 1, file);
+                    fclose(file);
                 }
                 ++m_goodsCount;
             }
@@ -217,22 +218,22 @@ dword TARGET::Init(void *api)
 void TARGET::UpdateGeometry()
 {
     int size[2];
-    float fA, fB, fC, fD, fE, fF, fG, fH, fI, fJ;
+    float top, bottom, left, right, bandHeight, bandWidth, innerLeft, innerTop, innerRight, innerBottom;
 
     m_api->v29(size);
     TARGET_VIEW *view = (TARGET_VIEW *)m_api->v75(0);
 
-    fA = (float)view->m_34;
+    top = (float)view->top;
     Default.m_faces[0].u = 0.0f;
     Default.m_faces[0].a = 1.0f;
     Default.m_faces[0].b = 0.0f;
-    fA = fA - 0.1f;
-    fB = (float)view->m_3C;
+    top = top - 0.1f;
+    bottom = (float)view->bottom;
     Default.m_faces[0].v = 0.5f;
     Default.m_faces[0].color = 0x00FFFFFF;
     Default.m_faces[1].u = 0.0f;
     Default.m_faces[1].a = 0.0f;
-    fC = (float)view->m_30;
+    left = (float)view->left;
     Default.m_faces[1].b = 0.0f;
     Default.m_faces[1].v = 0.5f;
     Default.m_faces[1].color = 0x00FFFFFF;
@@ -243,12 +244,12 @@ void TARGET::UpdateGeometry()
     Default.m_faces[2].color = 0x00FFFFFF;
     Default.m_faces[4].u = 0.0f;
     Default.m_faces[4].a = 0.0f;
-    fC = fC - 0.1f;
-    fD = (float)view->m_38;
-    Default.m_faces[0].x = fC;
+    left = left - 0.1f;
+    right = (float)view->right;
+    Default.m_faces[0].x = left;
     Default.m_faces[0].back = 0xFF000000;
     Default.m_faces[1].back = 0xFF000000;
-    Default.m_faces[2].x = fC;
+    Default.m_faces[2].x = left;
     Default.m_faces[2].back = 0xFF000000;
     Default.m_faces[4].b = 0.0f;
     Default.m_faces[4].v = 0.5f;
@@ -257,32 +258,32 @@ void TARGET::UpdateGeometry()
     Default.m_faces[5].u = 0.0f;
     Default.m_faces[5].a = 1.0f;
     Default.m_faces[5].b = 0.0f;
-    fE = (fB - fA) * 0.77100003f;
-    fF = g_scaleX * 256.0f;
+    bandHeight = (bottom - top) * 0.77100003f;
+    bandWidth = g_scaleX * 256.0f;
     Default.m_faces[5].v = 0.5f;
-    Default.m_faces[0].y = fA;
-    fG = fF + fC;
-    Default.m_faces[1].x = fG;
-    Default.m_faces[1].y = fA;
-    fH = fE + fA;
-    Default.m_faces[2].y = fH;
-    fI = fD - fF;
-    Default.m_faces[4].x = fI;
-    Default.m_faces[4].y = fA;
-    Default.m_faces[5].x = fD;
-    Default.m_faces[5].y = fA;
-    Default.m_faces[6].x = fD;
-    Default.m_faces[6].y = fH;
-    Default.m_faces[8].x = fD;
-    Default.m_faces[9].x = fD;
-    Default.m_faces[9].y = fB;
-    Default.m_faces[10].x = fI;
-    Default.m_faces[10].y = fB;
-    Default.m_faces[12].x = fC;
-    Default.m_faces[13].x = fG;
-    fJ = fB - fE;
-    Default.m_faces[8].y = fJ;
-    Default.m_faces[12].y = fJ;
+    Default.m_faces[0].y = top;
+    innerLeft = bandWidth + left;
+    Default.m_faces[1].x = innerLeft;
+    Default.m_faces[1].y = top;
+    innerTop = bandHeight + top;
+    Default.m_faces[2].y = innerTop;
+    innerRight = right - bandWidth;
+    Default.m_faces[4].x = innerRight;
+    Default.m_faces[4].y = top;
+    Default.m_faces[5].x = right;
+    Default.m_faces[5].y = top;
+    Default.m_faces[6].x = right;
+    Default.m_faces[6].y = innerTop;
+    Default.m_faces[8].x = right;
+    Default.m_faces[9].x = right;
+    Default.m_faces[9].y = bottom;
+    Default.m_faces[10].x = innerRight;
+    Default.m_faces[10].y = bottom;
+    Default.m_faces[12].x = left;
+    Default.m_faces[13].x = innerLeft;
+    innerBottom = bottom - bandHeight;
+    Default.m_faces[8].y = innerBottom;
+    Default.m_faces[12].y = innerBottom;
     Default.m_faces[5].back = 0xFF000000;
     Default.m_faces[6].back = 0xFF000000;
     Default.m_faces[8].back = 0xFF000000;
@@ -290,7 +291,7 @@ void TARGET::UpdateGeometry()
     Default.m_faces[10].back = 0xFF000000;
     Default.m_faces[12].back = 0xFF000000;
     Default.m_faces[13].back = 0xFF000000;
-    Default.m_faces[13].y = fB;
+    Default.m_faces[13].y = bottom;
     Default.m_faces[5].color = 0x00FFFFFF;
     Default.m_faces[6].u = 0.0f;
     Default.m_faces[6].a = 1.0f;
@@ -323,18 +324,18 @@ void TARGET::UpdateGeometry()
     Default.m_faces[13].v = 0.5f;
     Default.m_faces[13].color = 0x00FFFFFF;
 
-    SetupFace(&Default.m_faces[14], 0x00FFFFFF, fC, fB, 0.0f, 0.5f, 1.0f, 0.0f, 0xFF000000);
+    SetupFace(&Default.m_faces[14], 0x00FFFFFF, left, bottom, 0.0f, 0.5f, 1.0f, 0.0f, 0xFF000000);
 }
 
 dword TARGET::Realize(dword delta)
 {
     if (!m_items)
     {
-        m_items = m_50;
-        m_superiorIdx = m_items->FindTypeB(aSuperiorGlass);
-        m_fineIdx = m_items->FindTypeB(aFineCraftedGla);
-        m_goodIdx = m_items->FindTypeB(aGoodGlass);
-        m_ordinaryIdx = m_items->FindTypeB(aOrdinaryGlass);
+        m_items = m_systemData;
+        m_superiorIdx = m_items->FindItemType(aSuperiorGlass);
+        m_fineIdx = m_items->FindItemType(aFineCraftedGla);
+        m_goodIdx = m_items->FindItemType(aGoodGlass);
+        m_ordinaryIdx = m_items->FindItemType(aOrdinaryGlass);
     }
 
     if (m_stateB != 0 || m_scroll != 0.0f)

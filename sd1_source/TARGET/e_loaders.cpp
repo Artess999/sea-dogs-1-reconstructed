@@ -20,7 +20,7 @@ TARGET_DATA::TARGET_DATA()
 {
     m_nationCount = 0;
     m_cannonCount = 0;
-    m_25B24 = 0;
+    unk_25B24 = 0;
     m_maxShipClass = 0;
     m_shipCount = 0;
     unk_2AB34 = 0;
@@ -70,9 +70,9 @@ int TARGET_DATA::LoadShips()
                &ship->m_deckcannons[2]);
         SetString(ship->m_filename, m_idf.FindField(m_shipCount, aFilename));
 
-        for (int i = 0; i < 3; ++i)
+        for (int deckIndex = 0; deckIndex < 3; ++deckIndex)
         {
-            if (ship->m_deckcannons[i])
+            if (ship->m_deckcannons[deckIndex])
                 ++ship->m_cannons;
         }
 
@@ -179,7 +179,7 @@ int TARGET_DATA::LoadOfficers()
 
 int TARGET_DATA::LoadItems()
 {
-    int i = 0;
+    int itemIndex = 0;
     memset(m_items, 0, sizeof(m_items));
 
     if (!m_idf.Open(aResourceWorlds_3))
@@ -189,33 +189,33 @@ int TARGET_DATA::LoadItems()
 
     while (1)
     {
-        const char *name = m_idf.FindField(i, aName_3);
+        const char *name = m_idf.FindField(itemIndex, aName_3);
         if (!name)
             break;
 
-        GAME_ITEM *item = &m_items[i];
+        GAME_ITEM *item = &m_items[itemIndex];
         SetString(item->m_name, name);
 
-        const char *filename = GetField(i, aFilename_4);
+        const char *filename = GetField(itemIndex, aFilename_4);
         if (filename)
             sscanf(filename, aS_0, item->m_filename);
 
-        const char *description = GetField(i, aDescription);
+        const char *description = GetField(itemIndex, aDescription);
         if (description)
             sscanf(description, aS_1, item->m_description);
 
-        ++i;
+        ++itemIndex;
         ++m_itemCount;
     }
 
-    m_itemCount = i;
+    m_itemCount = itemIndex;
     m_idf.Close();
-    return i;
+    return itemIndex;
 }
 
 int TARGET_DATA::LoadSkills()
 {
-    int i = 0;
+    int skillIndex = 0;
 
     if (!m_idf.Open(aResourceWorlds_4))
         return 0;
@@ -224,29 +224,29 @@ int TARGET_DATA::LoadSkills()
 
     while (1)
     {
-        const char *name = m_idf.FindField(i, aName_4);
+        const char *name = m_idf.FindField(skillIndex, aName_4);
         if (!name)
             break;
 
-        GAME_SKILL *skill = &m_skills[i];
+        GAME_SKILL *skill = &m_skills[skillIndex];
         SetString(skill->m_name, name);
-        sscanf(GetField(i, aFilename_5), aS_2, skill->m_filename);
-        sscanf(GetField(i, aUpgradePerPoin), aD_21, &skill->m_upgradePerPoint);
-        sscanf(GetField(i, aMinValue), aD_22, &skill->m_minValue);
-        sscanf(GetField(i, aMaxValue), aD_23, &skill->m_maxValue);
-        sscanf(GetField(i, aText_1), aS_3, skill->m_text);
-        ++i;
+        sscanf(GetField(skillIndex, aFilename_5), aS_2, skill->m_filename);
+        sscanf(GetField(skillIndex, aUpgradePerPoin), aD_21, &skill->m_upgradePerPoint);
+        sscanf(GetField(skillIndex, aMinValue), aD_22, &skill->m_minValue);
+        sscanf(GetField(skillIndex, aMaxValue), aD_23, &skill->m_maxValue);
+        sscanf(GetField(skillIndex, aText_1), aS_3, skill->m_text);
+        ++skillIndex;
         ++m_skillCount;
     }
 
-    m_skillCount = i;
+    m_skillCount = skillIndex;
     m_idf.Close();
-    return i;
+    return skillIndex;
 }
 
 int TARGET_DATA::LoadIslands()
 {
-    int i = 0;
+    int islandIndex = 0;
 
     if (!m_idf.Open(aResourceWorlds_5))
         return 0;
@@ -255,31 +255,31 @@ int TARGET_DATA::LoadIslands()
 
     while (1)
     {
-        const char *name = m_idf.FindField(i, aName_5);
+        const char *name = m_idf.FindField(islandIndex, aName_5);
         if (!name)
             break;
 
-        GAME_ISLAND_VIEW *island = &m_islands[i];
+        GAME_ISLAND_VIEW *island = &m_islands[islandIndex];
         SetString(island->m_40, name);
-        SetString(island->m_00, GetField(i, aClass_2));
-        sscanf(GetField(i, aMapCell), aD_24, &island->m_mapCell);
-        sscanf(GetField(i, aType_0), aDDD_1, &island->m_type[0], &island->m_type[1], &island->m_type[2]);
-        SetString(island->m_C0, GetField(i, aTradeName));
-        SetString(island->m_80, GetField(i, aTown));
-        sscanf(GetField(i, aNation), aD_25, &island->m_nation);
+        SetString(island->m_00, GetField(islandIndex, aClass_2));
+        sscanf(GetField(islandIndex, aMapCell), aD_24, &island->m_mapCell);
+        sscanf(GetField(islandIndex, aType_0), aDDD_1, &island->m_type[0], &island->m_type[1], &island->m_type[2]);
+        SetString(island->m_C0, GetField(islandIndex, aTradeName));
+        SetString(island->m_80, GetField(islandIndex, aTown));
+        sscanf(GetField(islandIndex, aNation), aD_25, &island->m_nation);
 
         if (island->m_type[0] <= 0)
             island->m_type[0] = 5;
         if (island->m_type[1] <= 0)
             island->m_type[1] = 5;
 
-        ++i;
+        ++islandIndex;
         ++m_islandCount;
     }
 
-    m_islandCount = i;
+    m_islandCount = islandIndex;
     m_idf.Close();
-    return i;
+    return islandIndex;
 }
 
 void TARGET_DATA::CheckAll()
@@ -304,10 +304,10 @@ int TARGET_DATA::FindShipClass(const char *name)
 {
     if (!name)
         return -1;
-    for (int i = 0; i < m_shipCount; ++i)
+    for (int shipIndex = 0; shipIndex < m_shipCount; ++shipIndex)
     {
-        if (_strcmpi(m_ships[i].m_filename, name) == 0)
-            return i;
+        if (_strcmpi(m_ships[shipIndex].m_filename, name) == 0)
+            return shipIndex;
     }
     return -1;
 }
@@ -316,10 +316,10 @@ int TARGET_DATA::FindIsland(const char *name)
 {
     if (!name)
         return -1;
-    for (int i = 0; i < m_islandCount; ++i)
+    for (int islandIndex = 0; islandIndex < m_islandCount; ++islandIndex)
     {
-        if (_strcmpi(m_islands[i].m_40, name) == 0)
-            return i;
+        if (_strcmpi(m_islands[islandIndex].m_40, name) == 0)
+            return islandIndex;
     }
     return -1;
 }

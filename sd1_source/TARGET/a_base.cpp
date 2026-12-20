@@ -6,9 +6,9 @@
 TARGET_BASE::TARGET_BASE()
 {
     memset(m_matrix.m, 0, sizeof(m_matrix.m));
-    memset(m_104, 0, sizeof(m_104));
+    memset(unk_104, 0, sizeof(unk_104));
     memset(m_value, 0, sizeof(m_value));
-    m_18 = 1;
+    unk_18 = 1;
     m_handle = -1;
 }
 
@@ -28,14 +28,14 @@ dword TARGET_BASE::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword TARGET_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
+dword TARGET_BASE::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
-    m_value[0] = v0;
-    m_value[1] = v1;
-    m_value[2] = v2;
-    m_value[3] = v3;
-    m_value[4] = v4;
-    m_value[5] = v5;
+    m_value[0] = value0;
+    m_value[1] = value1;
+    m_value[2] = value2;
+    m_value[3] = value3;
+    m_value[4] = value4;
+    m_value[5] = value5;
     return 1;
 }
 
@@ -45,7 +45,7 @@ dword TARGET_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword TARGET_BASE::f4(dword a, dword b)
+dword TARGET_BASE::f4(dword delta, dword viewIndex)
 {
     return 1;
 }
@@ -84,28 +84,28 @@ void TARGET_PANEL::Draw()
     m_owner->v12(&m_face[3], (dword)m_handle);
 }
 
-dword TARGET_PANEL::Setup(long handle, RECT rc, TARGET_SERVICE *owner)
+dword TARGET_PANEL::Setup(long texture, RECT rect, TARGET_SERVICE *owner)
 {
     m_owner = owner;
 
     if (!owner)
         return 0;
 
-    m_handle = handle;
+    m_handle = texture;
 
-    if (handle < 0)
+    if (texture < 0)
         return 0;
 
-    m_rectA = rc;
+    m_rectA = rect;
 
     memset(&m_face[0], 0, sizeof(m_face));
 
-    for (int i = 0; i < 6; ++i)
+    for (int faceIndex = 0; faceIndex < 6; ++faceIndex)
     {
-        m_face[i].color = 0x0FFFFFF;
-        m_face[i].back = 0xFF000000;
-        m_face[i].v = 0.5f;
-        m_face[i].u = 0.99999f;
+        m_face[faceIndex].color = 0x0FFFFFF;
+        m_face[faceIndex].back = 0xFF000000;
+        m_face[faceIndex].v = 0.5f;
+        m_face[faceIndex].u = 0.99999f;
     }
 
     m_face[0].x = (float)m_rectA.left;
@@ -121,50 +121,50 @@ dword TARGET_PANEL::Setup(long handle, RECT rc, TARGET_SERVICE *owner)
     m_face[5].x = (float)m_rectA.right;
     m_face[5].y = (float)m_rectA.bottom;
 
-    float k = 0.4f / (float)(m_rectA.right - m_rectA.left);
+    float uvBias = 0.4f / (float)(m_rectA.right - m_rectA.left);
 
-    m_face[0].a = k;
-    m_face[0].b = k;
-    m_face[1].a = k;
-    m_face[1].b = k + 1.0f;
-    m_face[2].a = k + 1.0f;
-    m_face[2].b = k;
-    m_face[3].a = k + 1.0f;
-    m_face[3].b = k;
-    m_face[4].a = k;
-    m_face[4].b = k + 1.0f;
-    m_face[5].a = k + 1.0f;
-    m_face[5].b = k + 1.0f;
+    m_face[0].a = uvBias;
+    m_face[0].b = uvBias;
+    m_face[1].a = uvBias;
+    m_face[1].b = uvBias + 1.0f;
+    m_face[2].a = uvBias + 1.0f;
+    m_face[2].b = uvBias;
+    m_face[3].a = uvBias + 1.0f;
+    m_face[3].b = uvBias;
+    m_face[4].a = uvBias;
+    m_face[4].b = uvBias + 1.0f;
+    m_face[5].a = uvBias + 1.0f;
+    m_face[5].b = uvBias + 1.0f;
 
     return 1;
 }
 
-dword TARGET_PANEL::SetupTextured(long texture, RECT rcA, TARGET_SERVICE *owner, RECT rcB, RECT rcC)
+dword TARGET_PANEL::SetupTextured(long texture, RECT destRect, TARGET_SERVICE *owner, RECT textureRect, RECT sourceRect)
 {
-    if (!Setup(texture, rcA, owner))
+    if (!Setup(texture, destRect, owner))
         return 0;
 
-    float k = 0.4f / (float)(m_rectA.right - m_rectA.left);
+    float uvBias = 0.4f / (float)(m_rectA.right - m_rectA.left);
 
-    m_rectB = rcB;
-    m_rectC = rcC;
-    float u1 = (float)m_rectC.left / (float)m_rectB.right;
-    float u2 = (float)m_rectC.right / (float)m_rectB.right;
-    float v1 = (float)m_rectC.top / (float)m_rectB.bottom;
-    float v2 = (float)m_rectC.bottom / (float)m_rectB.bottom;
+    m_rectB = textureRect;
+    m_rectC = sourceRect;
+    float uLeft = (float)m_rectC.left / (float)m_rectB.right;
+    float uRight = (float)m_rectC.right / (float)m_rectB.right;
+    float vTop = (float)m_rectC.top / (float)m_rectB.bottom;
+    float vBottom = (float)m_rectC.bottom / (float)m_rectB.bottom;
 
-    m_face[0].a = k + u1;
-    m_face[0].b = k + v1;
-    m_face[1].a = k + u1;
-    m_face[1].b = k + v2;
-    m_face[2].a = k + u2;
-    m_face[2].b = k + v1;
-    m_face[3].a = k + u2;
-    m_face[3].b = k + v1;
-    m_face[4].a = k + u1;
-    m_face[4].b = k + v2;
-    m_face[5].a = k + u2;
-    m_face[5].b = k + v2;
+    m_face[0].a = uvBias + uLeft;
+    m_face[0].b = uvBias + vTop;
+    m_face[1].a = uvBias + uLeft;
+    m_face[1].b = uvBias + vBottom;
+    m_face[2].a = uvBias + uRight;
+    m_face[2].b = uvBias + vTop;
+    m_face[3].a = uvBias + uRight;
+    m_face[3].b = uvBias + vTop;
+    m_face[4].a = uvBias + uLeft;
+    m_face[4].b = uvBias + vBottom;
+    m_face[5].a = uvBias + uRight;
+    m_face[5].b = uvBias + vBottom;
 
     return 1;
 }
@@ -173,39 +173,39 @@ dword TARGET_PANEL::SetupTextured(long texture, RECT rcA, TARGET_SERVICE *owner,
 // TARGET_SYSTEMDATA
 // ---------------------------------------------------------------------------
 
-dword TARGET_SYSTEMDATA::GetItemCount(dword index)
+dword TARGET_SYSTEMDATA::GetItemCount(dword itemIndex)
 {
-    if ((int)index < 0 || (int)index >= 0x80)
+    if ((int)itemIndex < 0 || (int)itemIndex >= 0x80)
         return 0;
-    return m_itemCounts[index];
+    return m_itemCounts[itemIndex];
 }
 
-int TARGET_SYSTEMDATA::FindTypeA(char *name)
+int TARGET_SYSTEMDATA::FindGoodsType(char *name)
 {
-    if (!m_typeNamesA)
+    if (!m_goodsTypeNames)
         return -1;
 
-    for (int i = 0; i < 0x80; ++i)
+    for (int typeIndex = 0; typeIndex < 0x80; ++typeIndex)
     {
-        if (!&m_typeNamesA[i][0])
+        if (!&m_goodsTypeNames[typeIndex][0])
             break;
-        if (_strcmpi(name, m_typeNamesA[i]) == 0)
-            return i;
+        if (_strcmpi(name, m_goodsTypeNames[typeIndex]) == 0)
+            return typeIndex;
     }
     return -1;
 }
 
-int TARGET_SYSTEMDATA::FindTypeB(char *name)
+int TARGET_SYSTEMDATA::FindItemType(char *name)
 {
-    if (!m_typeNamesB)
+    if (!m_itemTypeNames)
         return -1;
 
-    for (int i = 0; i < 0x80; ++i)
+    for (int typeIndex = 0; typeIndex < 0x80; ++typeIndex)
     {
-        if (!&m_typeNamesB[i][0])
+        if (!&m_itemTypeNames[typeIndex][0])
             break;
-        if (_strcmpi(name, m_typeNamesB[i]) == 0)
-            return i;
+        if (_strcmpi(name, m_itemTypeNames[typeIndex]) == 0)
+            return typeIndex;
     }
     return -1;
 }

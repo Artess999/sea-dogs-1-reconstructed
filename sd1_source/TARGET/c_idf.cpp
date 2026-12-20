@@ -86,41 +86,41 @@ BOOL TARGET_IDF::LoadIndex()
         return 0;
 
     SetFilePointer(m_hFile, 12, NULL, FILE_BEGIN);
-    dword pos = 12;
-    for (int i = 0; i < m_recordCount; ++i)
+    dword filePos = 12;
+    for (int recordIndex = 0; recordIndex < m_recordCount; ++recordIndex)
     {
-        m_offsets[i] = pos;
-        LoadRecord(i);
-        m_keys[i] = m_fields[0].unk_00;
-        pos += 132 * m_fieldCount + 4;
-        SetFilePointer(m_hFile, pos, NULL, FILE_BEGIN);
+        m_offsets[recordIndex] = filePos;
+        LoadRecord(recordIndex);
+        m_keys[recordIndex] = m_fields[0].unk_00;
+        filePos += 132 * m_fieldCount + 4;
+        SetFilePointer(m_hFile, filePos, NULL, FILE_BEGIN);
     }
     return 1;
 }
 
-BOOL TARGET_IDF::LoadRecord(int index)
+BOOL TARGET_IDF::LoadRecord(int recordIndex)
 {
     if (!m_hFile)
         return 0;
-    if (index >= m_recordCount)
+    if (recordIndex >= m_recordCount)
         return 0;
     if (!m_offsets)
         return 0;
 
     if (m_cacheEnabled)
     {
-        for (int i = 0; i < m_cacheCount; ++i)
+        for (int cacheSlot = 0; cacheSlot < m_cacheCount; ++cacheSlot)
         {
-            if ((int)m_cacheIds[i] == index)
+            if ((int)m_cacheIds[cacheSlot] == recordIndex)
             {
-                m_fieldCount = m_cache[i].fieldCount;
-                memcpy(m_fields, m_cache[i].fields, 132 * m_fieldCount);
+                m_fieldCount = m_cache[cacheSlot].fieldCount;
+                memcpy(m_fields, m_cache[cacheSlot].fields, 132 * m_fieldCount);
                 return 1;
             }
         }
     }
 
-    SetFilePointer(m_hFile, m_offsets[index], NULL, FILE_BEGIN);
+    SetFilePointer(m_hFile, m_offsets[recordIndex], NULL, FILE_BEGIN);
     DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_fieldCount, 4, &bytesRead, NULL))
         return 0;
@@ -129,12 +129,12 @@ BOOL TARGET_IDF::LoadRecord(int index)
     if (!ReadFile(m_hFile, m_fields, 132 * m_fieldCount, &bytesRead, NULL))
         return 0;
 
-    m_currentRecord = (dword)index;
+    m_currentRecord = (dword)recordIndex;
     if (m_cacheEnabled)
     {
         m_cache[m_cacheNext].fieldCount = m_fieldCount;
         memcpy(m_cache[m_cacheNext].fields, m_fields, 132 * m_fieldCount);
-        m_cacheIds[m_cacheNext] = (dword)index;
+        m_cacheIds[m_cacheNext] = (dword)recordIndex;
         if (m_cacheCount < 32)
             ++m_cacheCount;
         ++m_cacheNext;
@@ -144,20 +144,20 @@ BOOL TARGET_IDF::LoadRecord(int index)
     return 1;
 }
 
-const char *TARGET_IDF::FindField(int record, const char *fieldName)
+const char *TARGET_IDF::FindField(int recordIndex, const char *fieldName)
 {
-    if (record >= m_recordCount)
+    if (recordIndex >= m_recordCount)
         return 0;
-    if (record < 0)
+    if (recordIndex < 0)
         return 0;
 
-    LoadRecord(record);
-    for (dword i = 0; i < m_fieldCount; ++i)
+    LoadRecord(recordIndex);
+    for (dword fieldIndex = 0; fieldIndex < m_fieldCount; ++fieldIndex)
     {
-        if (_strcmpi(fieldName, m_fields[i].name) == 0)
+        if (_strcmpi(fieldName, m_fields[fieldIndex].name) == 0)
         {
-            m_lastFieldIndex = (int)i;
-            return m_fields[i].value;
+            m_lastFieldIndex = (int)fieldIndex;
+            return m_fields[fieldIndex].value;
         }
     }
     return 0;
