@@ -9,8 +9,8 @@
 
 // Fakels_Group.dll: a group of up to 64 "fire" billboards driven by an animated
 // model ("fkl"-style frames). Two classes: the shared 0x158-byte base with the
-// nine Entity slots plus SetValue/Set6, and the derived 0x600-byte instance the
-// factory returns.
+// nine Entity slots plus SetValue/SetAllValues, and the derived 0x600-byte
+// instance the factory returns.
 
 struct FGROUP_POINT
 {
@@ -24,52 +24,52 @@ struct FGROUP_POINT
 // the 3x4 transform matrix at +0x54.
 struct FGROUP_FRAME
 {
-    dword m_00;        // +0x00
-    char pad0[0x10];   // +0x04 .. +0x13
-    float x;           // +0x14
-    float y;           // +0x18
-    float z;           // +0x1C
-    char pad1[0x04];   // +0x20 .. +0x23
-    char name[4];      // +0x24
-    char pad2[0x2C];   // +0x28 .. +0x53
-    float matrix[16];  // +0x54 .. +0x93
+    dword m_isAnimated;  // +0x00
+    char pad_04[0x10];   // +0x04 .. +0x13
+    float x;             // +0x14
+    float y;             // +0x18
+    float z;             // +0x1C
+    char pad_20[0x04];   // +0x20 .. +0x23
+    char name[4];        // +0x24
+    char pad_28[0x2C];   // +0x28 .. +0x53
+    float matrix[16];    // +0x54 .. +0x93
 };
 
-// The node of the billboard group: the position at +0x0C and the five payload
-// dwords at +0x24..+0x34.
+// The node of the billboard group: the position at +0x0C, the RGB colour at
+// +0x24..+0x2F and the two trailing payload dwords at +0x30/+0x34.
 struct FGROUP_NODE
 {
-    char pad0[0x0C];   // +0x00 .. +0x0B
-    FGROUP_POINT pos;  // +0x0C .. +0x17
-    char pad1[0x0C];   // +0x18 .. +0x23
-    dword m_24;        // +0x24
-    dword m_28;        // +0x28
-    dword m_2C;        // +0x2C
-    dword m_30;        // +0x30
-    dword m_34;        // +0x34
+    char pad_00[0x0C];  // +0x00 .. +0x0B
+    FGROUP_POINT pos;   // +0x0C .. +0x17
+    char pad_18[0x0C];  // +0x18 .. +0x23
+    dword m_colourR;    // +0x24
+    dword m_colourG;    // +0x28
+    dword m_colourB;    // +0x2C
+    dword unk_30;       // +0x30
+    dword unk_34;       // +0x34
 };
 
 #pragma pack(push, 1)
 
 // Type 0x0E payload starting at message +0x14: a 3-byte tag, an unaligned
-// length and the variable-length model name that ends the record header.
+// length and the variable-length texture name that ends the record header.
 struct FGROUP_MESSAGE_0E
 {
-    char tag[3];   // +0x00 (= message +0x14)
-    dword len;     // +0x03 (= message +0x17)
-    char name[1];  // +0x07 (= message +0x1B), variable length
+    char tag[3];          // +0x00 (= message +0x14)
+    dword len;            // +0x03 (= message +0x17)
+    char textureName[1];  // +0x07 (= message +0x1B), variable length
 };
 
 // The seven fixed fields following the name in a type 0x0E message.
 struct FGROUP_MESSAGE_TAIL
 {
-    dword valA;   // +0x00
-    dword valB;   // +0x04
-    dword valC;   // +0x08
-    dword valD;   // +0x0C
-    dword valE;   // +0x10
-    dword model;  // +0x14
-    float m_5FC;  // +0x18
+    dword unk_A;             // +0x00
+    dword unk_B;             // +0x04
+    dword colourR;           // +0x08
+    dword colourG;           // +0x0C
+    dword colourB;           // +0x10
+    dword model;             // +0x14
+    float m_verticalOffset;  // +0x18
 };
 
 #pragma pack(pop)
@@ -80,22 +80,22 @@ public:
     FAKELS_GROUP_BASE();
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(dword a, dword b, dword c, dword d, dword e, dword f);
+    virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
 
-    dword m_04;        // +0x004
-    dword m_08;        // +0x008
-    dword m_flags;     // +0x00C
-    long m_handle;     // +0x010
-    dword m_14;        // +0x014
-    dword m_18;        // +0x018
-    char pad0[0x68];   // +0x01C .. +0x083
-    dword m_84[0x10];  // +0x084 .. +0x0C3
-    char pad1[0x40];   // +0x0C4 .. +0x103
-    dword m_104[3];    // +0x104 .. +0x10F
-    char pad2[0x30];   // +0x110 .. +0x13F
+    dword m_id;            // +0x004
+    dword unk_08;          // +0x008
+    dword m_flags;         // +0x00C
+    long m_handle;         // +0x010
+    dword unk_14;          // +0x014
+    dword unk_18;          // +0x018
+    char pad_01C[0x68];    // +0x01C .. +0x083
+    dword m_matrix[0x10];  // +0x084 .. +0x0C3
+    char pad_0C4[0x40];    // +0x0C4 .. +0x103
+    dword unk_104[3];      // +0x104 .. +0x10F
+    char pad_110[0x30];    // +0x110 .. +0x13F
 
     union
     {
@@ -116,7 +116,7 @@ public:
     virtual ~FAKELS_GROUP();
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
 
     VAPI *m_api;                // +0x158
@@ -124,14 +124,14 @@ public:
     FGROUP_POINT m_points[64];  // +0x160 .. +0x45F
     long m_handles[64];         // +0x460 .. +0x55F
     long m_model;               // +0x560
-    dword m_564;                // +0x564 animated flag
-    word m_state[64];           // +0x568 .. +0x5E7 frame index per point
-    dword m_5E8;                // +0x5E8 alive flag
-    long m_5EC;                 // +0x5EC point count
-    long m_5F0;                 // +0x5F0 texture handle
-    long m_5F4;                 // +0x5F4 frame 0..15
-    long m_5F8;                 // +0x5F8 100 ms clock
-    float m_5FC;                // +0x5FC vertical offset (0.2)
+    dword m_animated;           // +0x564 animated flag
+    word m_pointFrames[64];     // +0x568 .. +0x5E7 frame index per point
+    dword m_alive;              // +0x5E8 alive flag
+    long m_pointCount;          // +0x5EC point count
+    long m_texture;             // +0x5F0 texture handle
+    long m_frame;               // +0x5F4 frame 0..15
+    long m_clock;               // +0x5F8 100 ms clock
+    float m_verticalOffset;     // +0x5FC vertical offset (0.2)
 };
 
 #endif
