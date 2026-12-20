@@ -11,24 +11,6 @@
 #include "api2d.h"
 #include "vapi.h"
 
-struct DT_DISPATCH_TABLE
-{
-    void *slots[0xB4 / 4];
-    dword(__cdecl *cmd)(void *api, dword cmd, ...);
-    dword(__cdecl *event)(void *api, dword cmd, ...);
-    dword(__cdecl *eventRet)(void *api, dword cmd, ...);
-    void *unk_C0[0x48 / 4];
-    dword(__cdecl *v66)(dword a, char *fmt, dword b);
-};
-
-struct DT_DISPATCH_OBJECT
-{
-    DT_DISPATCH_TABLE *table;
-};
-
-#define DT_CMD_OF(iface) (((DT_DISPATCH_OBJECT *)(iface))->table->cmd)
-#define DT_EVENT_OF(iface) (((DT_DISPATCH_OBJECT *)(iface))->table->event)
-
 class DT_QUAD
 {
 public:
