@@ -37,13 +37,13 @@ static float BearingRaw(float fromX, float fromZ, float toX, float toZ)
     return (float)(1.570796326794897 - lineDirection);
 }
 
-void CANNON::FireSingleCannon(long gunIndex)
+void CANNON::FireSingleCannon(long idx)
 {
     try
     {
-        if (gunIndex < 0 || gunIndex >= 128)
+        if (idx < 0 || idx >= 128)
             return;
-        CANNON_GUN *gun = &m_guns[gunIndex];
+        CANNON_GUN *gun = &m_guns[idx];
         if (!gun->m_active)
             return;
 

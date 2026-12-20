@@ -58,12 +58,12 @@ CBoarding::~CBoarding()
 // CBoarding_BASE overrides
 // ---------------------------------------------------------------------------
 
-dword CBoarding::Init(void *api)
+dword CBoarding::Init(void *_api)
 {
     try
     {
-        m_api = (VAPI *)api;
-        if (!api)
+        m_api = (VAPI *)_api;
+        if (!_api)
             return 0;
         g_logObject = (LOG *)m_api->GetLog();
         m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
@@ -99,7 +99,7 @@ dword CBoarding::ProcessMessage(LPBYTE data)
             return 0;
         if (((MESSAGE_CURSOR *)data)->payload.word.word0 == (dword)m_realPlayer)
             return 0;
-        dword result = InitPlayers((PLAYER *)m_realPlayer, (PLAYER *)((MESSAGE_CURSOR *)data)->payload.word.word0);
+        dword result = Init((PLAYER *)m_realPlayer, (PLAYER *)((MESSAGE_CURSOR *)data)->payload.word.word0);
         if (!result)
             Release();
         return result;
@@ -455,20 +455,20 @@ byte CBoarding::IsFort()
 // Loading / initialization
 // ---------------------------------------------------------------------------
 
-byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
+byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
 {
     try
     {
-        m_rival = rival;
-        if (!real || !rival)
+        m_rival = RivalPlayer;
+        if (!RealPlayer || !RivalPlayer)
         {
             m_rival = 0;
             m_introTimer = 2000;
             return 1;
         }
-        if (!rival->m_ship.m_crewCur || !real->m_ship.m_crewCur)
+        if (!RivalPlayer->m_ship.m_crewCur || !RealPlayer->m_ship.m_crewCur)
         {
-            m_playerWon = real->m_ship.m_crewCur != 0;
+            m_playerWon = RealPlayer->m_ship.m_crewCur != 0;
             m_introTimer = 2000;
             return 1;
         }
@@ -478,7 +478,7 @@ byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
             return 0;
 
         BRD_PREDEF_MANS_POSITION pos;
-        if (!LoadDecoration(real, rival, &pos))
+        if (!LoadDecoration(RealPlayer, RivalPlayer, &pos))
             return 0;
 
         BRD_ENTITY *ent = (BRD_ENTITY *)m_api->GetEntity(m_modelId);
@@ -486,11 +486,11 @@ byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
             ent->m_flags |= 0x400;
 
         char leftName[MAX_PATH];
-        m_modelLeft = LoadMan(real, leftName);
+        m_modelLeft = LoadMan(RealPlayer, leftName);
         if (m_modelLeft < 0)
             return 0;
         char rightName[MAX_PATH];
-        m_modelRight = LoadMan(rival, rightName);
+        m_modelRight = LoadMan(RivalPlayer, rightName);
         if (m_modelRight < 0)
             return 0;
 
@@ -534,18 +534,18 @@ byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
 
         float leftX = 10.0f;
         float top = (float)(m_screenH - 10) - 64.0f;
-        m_hudLeft.Setup(m_api, m_renderService, real, leftX, top, 1);
+        m_hudLeft.Setup(m_api, m_renderService, RealPlayer, leftX, top, 1);
         m_hudLeft.SetPosition(10.0f, 10.0f);
 
         float rightX = (float)m_screenW - 256.0f - 10.0f;
-        m_hudRight.Setup(m_api, m_renderService, rival, rightX, top, 0);
+        m_hudRight.Setup(m_api, m_renderService, RivalPlayer, rightX, top, 0);
         m_hudRight.SetPosition((float)m_screenW - 64.0f - 10.0f, 10.0f);
 
-        m_actorLeft = new CBOARDING_PLAYER(m_hookLeft, real, &m_hudLeft);
-        m_actorRight = new CBOARDING_FIGHTER(m_hookRight, rival, &m_hudRight);
+        m_actorLeft = new CBOARDING_PLAYER(m_hookLeft, RealPlayer, &m_hudLeft);
+        m_actorRight = new CBOARDING_FIGHTER(m_hookRight, RivalPlayer, &m_hudRight);
 
-        float realHp = (float)real->m_ship.m_crewCur;
-        float rivalHp = (float)rival->m_ship.m_crewCur;
+        float realHp = (float)RealPlayer->m_ship.m_crewCur;
+        float rivalHp = (float)RivalPlayer->m_ship.m_crewCur;
         float minReal = realHp;
         float minRival = realHp;
         if (realHp > rivalHp)
@@ -566,13 +566,13 @@ byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
         m_hookLeft->ToggleSwords(0);
         m_hookRight->ToggleSwords(0);
 
-        float rivalPower = (float)(rival->GetStat(6) + 1) * rivalHp;
-        float realPower = (float)(real->GetStat(6) + 1) * realHp;
+        float rivalPower = (float)(RivalPlayer->GetStat(6) + 1) * rivalHp;
+        float realPower = (float)(RealPlayer->GetStat(6) + 1) * realHp;
         if (rivalPower < 1.0f)
             rivalPower = 1.0f;
         if (realPower < 1.0f)
             realPower = 1.0f;
-        m_ratio = (int)((float)rival->m_ship.m_hullMax * rivalPower / realPower);
+        m_ratio = (int)((float)RivalPlayer->m_ship.m_hullMax * rivalPower / realPower);
 
         m_texBlood = (dword)m_api->CreateEntityDefault(g_strBlood, 16, 0);
 
@@ -603,7 +603,7 @@ byte CBoarding::InitPlayers(PLAYER *real, PLAYER *rival)
             }
         }
 
-        int shipClass = real->m_date.m_hour;
+        int shipClass = RealPlayer->m_date.m_hour;
         if (m_fort)
         {
             if (shipClass > 0x15 || shipClass < 5)
@@ -737,7 +737,7 @@ void CBoarding::Release()
     }
 }
 
-int CBoarding::CreateLight(CVECTOR &pos, CVECTOR &color, long flags, float intensity, float attenuation)
+int CBoarding::CreateLight(CVECTOR &pos, CVECTOR &spect, long flags, float intensity, float attenuation)
 {
     try
     {
@@ -748,7 +748,7 @@ int CBoarding::CreateLight(CVECTOR &pos, CVECTOR &color, long flags, float inten
         if (!light)
             return -1;
         light->flags = (dword)flags;
-        light->color = color;
+        light->color = spect;
         light->intensity = intensity;
         light->attenuation = attenuation;
         light->pos = pos;

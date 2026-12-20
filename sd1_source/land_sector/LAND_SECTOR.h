@@ -165,24 +165,24 @@ public:
     LAND_SECTOR();
 
     virtual ~LAND_SECTOR();
-    virtual dword Init(void *api);
+    virtual dword Init(void *_API);
     virtual dword f2(dword apiValue);
-    virtual dword Execute(dword delta);
+    virtual dword Execute(dword DeltaTime);
     virtual dword Realize(dword a, dword b);
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
     virtual dword ProcessMessage(LPBYTE pData);
 
-    int Check_dlg(float x, float z, float yaw);
-    int Check_exit(float x, float z, float yaw, int mode);
+    int Check_dlg(float x, float z, float ay);
+    int Check_exit(float x, float z, float ay, int mode);
     void setfantom();
-    int setzombie(long entityIdArg, LAND_PLAYER *player);
+    int setzombie(long entity_id1, LAND_PLAYER *pl_ptr);
     int LoadLocation();
-    void loadpoint(FILE *file, int locationIndex);
+    void loadpoint(FILE *f_id, int i);
     int LoadLocatinFile(char *name);
     void LoadLocSound(char *filename);
     int CheckModelType(char *name);
     void LoadGoodsWeight();
-    long CalculateVirtualWeight(LAND_PLAYER *player);
+    long CalculateVirtualWeight(LAND_PLAYER *p);
 
     dword m_id;                     // +0x004
     byte pad_008[4];                // +0x008

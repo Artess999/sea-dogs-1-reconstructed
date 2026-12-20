@@ -105,11 +105,11 @@ dword CAMERA_FOLLOW::Init(void *apiPtr)
     return 1;
 }
 
-dword CAMERA_FOLLOW::Execute(dword delta)
+dword CAMERA_FOLLOW::Execute(dword time)
 {
     try
     {
-        float dt = (float)delta * 0.001f;
+        float dt = (float)time * 0.001f;
         if (m_targetMarkerId > 0 && m_viewScale != 1.2f)
         {
             (VAPI_SEND_MESSAGE_OF((VAPI_DISPATCH_OBJECT *)m_api))(m_api, 13, m_targetMarkerId, -1, g_strLl, 0, 0);
@@ -558,7 +558,7 @@ dword CAMERA_FOLLOW::Execute(dword delta)
     }
 }
 
-dword CAMERA_FOLLOW::ProcessMessage(dword msg, dword wParam, dword lParam)
+dword CAMERA_FOLLOW::ProcessMessage(dword Msg, dword wParam, dword lParam)
 {
     try
     {
@@ -567,7 +567,7 @@ dword CAMERA_FOLLOW::ProcessMessage(dword msg, dword wParam, dword lParam)
             m_coordinator = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
         }
 
-        if (GetAsyncKeyState(0x11) != 0 && msg == 0x100 && wParam == 'L' && m_coordinator != 0
+        if (GetAsyncKeyState(0x11) != 0 && Msg == 0x100 && wParam == 'L' && m_coordinator != 0
             && (m_coordinator->GetInt(13) & 0x10) != 0)
         {
             dword entityId = m_api->FindEntityByName(g_strShip, 0);
@@ -589,7 +589,7 @@ dword CAMERA_FOLLOW::ProcessMessage(dword msg, dword wParam, dword lParam)
         }
 
         bool ctrlDown = GetAsyncKeyState(0x11) != 0;
-        if (msg == 0x100)
+        if (Msg == 0x100)
         {
             if (ctrlDown && wParam == 'F')
             {
@@ -628,7 +628,7 @@ dword CAMERA_FOLLOW::ProcessMessage(dword msg, dword wParam, dword lParam)
             }
         }
 
-        if (msg == 0x100)
+        if (Msg == 0x100)
         {
             if (m_controls->Find(0, (int)wParam) == 9)
             {
@@ -753,7 +753,7 @@ dword CAMERA_FOLLOW::ProcessMessage(dword msg, dword wParam, dword lParam)
                     return 0;
             }
         }
-        else if (msg == 0x101)
+        else if (Msg == 0x101)
         {
             switch (m_controls->Find(0, (int)wParam))
             {
@@ -781,7 +781,7 @@ dword CAMERA_FOLLOW::ProcessMessage(dword msg, dword wParam, dword lParam)
                     return 0;
             }
         }
-        else if (msg == 0x200 && m_controlsEnabled)
+        else if (Msg == 0x200 && m_controlsEnabled)
         {
             CAMERA_ENTITY *targetEntity = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_targetId);
             long cursorPos[2];

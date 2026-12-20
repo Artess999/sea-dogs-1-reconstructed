@@ -425,24 +425,23 @@ public:
 
     float CalculateAngleForCannon(int bort, float angle);
     float CalculateAngle(int bort, float angle);
-    BOOL CheckAngleX(long bort, float angle);
+    BOOL CheckAngleX(long bort, float angle_x);
     int GetFirstCannonIdxFromBort(long bort);
-    void FireSingleCannon(long gunIndex);
+    void FireSingleCannon(long idx);
     int AcceptStateChanges();
     void LoadWeaponTypes();
-    dword AddCannon(VEC3 localPosition, VEC3 localRotation, long direction, long weaponType, float dispersion,
-                    float reloadTime);
+    dword AddCannon(VEC3 v1, VEC3 v2, long direction, long wtype, float dispers, float rtime);
     int Add_Object(long id);
     int Del_Object(long id);
     void UnloadCannons();
-    int LoadCannon(long gunIndex);
+    int LoadCannon(long idx);
     int isFriend(long id);
     int isEnemy(long id);
     static int __stdcall GetBortFromAngle(float angle);
     static int __stdcall GetBortFromAngleForShip(float angle);
     double GetMaximumDistance();
     double GetMaximumDistance(long bort);
-    BOOL isCanFire(long bort, VEC3 *source, VEC3 *destination);
+    BOOL isCanFire(long bort, VEC3 *v_src, VEC3 *v_dst);
     void CalculateAllSkills();
     void Fire();
     void AddLight(float x, float y, float z, float vx, float vy, float vz, float angle);

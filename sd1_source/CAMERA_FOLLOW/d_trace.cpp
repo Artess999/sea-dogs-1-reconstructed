@@ -15,7 +15,7 @@ int CAMERA_FOLLOW_CONTROLS::Find(int type, int code)
     return -1;
 }
 
-float CAMERA_FOLLOW::trace(long geoid, Vertex3DF **outVertices, Triangle3DF **outTriangles, CVECTOR *pos)
+float CAMERA_FOLLOW::trace(long geoid, Vertex3DF **_vrt, Triangle3DF **_trg, CVECTOR *pos)
 {
     try
     {
@@ -67,8 +67,8 @@ float CAMERA_FOLLOW::trace(long geoid, Vertex3DF **outVertices, Triangle3DF **ou
                 float planeEquation = polyNormal | CVECTOR(firstCorner->pos.x, firstCorner->pos.y, firstCorner->pos.z);
                 float signedDelta = polyNormal.x * pos->x - polyNormal.y + polyNormal.z * pos->z - planeEquation;
                 float mirrorDelta = polyNormal.y + polyNormal.z * pos->z + polyNormal.x * pos->x - planeEquation;
-                *outVertices = vertexList;
-                *outTriangles = &triangles[triIndex];
+                *_vrt = vertexList;
+                *_trg = &triangles[triIndex];
                 return (signedDelta + signedDelta) / (signedDelta - mirrorDelta) - 1.0f;
             }
             ++triIndex;

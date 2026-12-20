@@ -100,7 +100,7 @@ void CBOARDING_ACTOR::LoadActionFile(const char *name)
     }
 }
 
-void CBoarding::LoadActions(char *name, CBOARDING_ACTOR *actor)
+void CBoarding::LoadActions(char *name, CBOARDING_ACTOR *ac)
 {
     try
     {
@@ -117,7 +117,7 @@ void CBoarding::LoadActions(char *name, CBOARDING_ACTOR *actor)
                 break;
             }
         }
-        actor->LoadActionFile(&baseName[index]);
+        ac->LoadActionFile(&baseName[index]);
     }
     catch (int e)
     {
@@ -132,7 +132,7 @@ void CBoarding::LoadActions(char *name, CBOARDING_ACTOR *actor)
     }
 }
 
-byte CBoarding::LoadDecoration(PLAYER *real, PLAYER *rival, BRD_PREDEF_MANS_POSITION *out)
+byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PREDEF_MANS_POSITION *pdef)
 {
     try
     {
@@ -140,9 +140,9 @@ byte CBoarding::LoadDecoration(PLAYER *real, PLAYER *rival, BRD_PREDEF_MANS_POSI
         char *nationName = 0;
         char *bName = 0;
         char *eName = 0;
-        if (real->m_profile.m_location.m_type == 8)
+        if (RealPlayer->m_profile.m_location.m_type == 8)
         {
-            switch (rival->m_profile.m_nation)
+            switch (RivalPlayer->m_profile.m_nation)
             {
                 case 0:
                     nationName = g_strEngland;
@@ -170,7 +170,7 @@ byte CBoarding::LoadDecoration(PLAYER *real, PLAYER *rival, BRD_PREDEF_MANS_POSI
             }
             if (idf.Open(g_strResourceWorldsFortBrdIdf))
             {
-                int rec = idf.FindName(real->m_profile.m_location.m_name);
+                int rec = idf.FindName(RealPlayer->m_profile.m_location.m_name);
                 if (rec < 0)
                     rec = idf.FindName(g_strToAll);
                 const char *fieldValue = idf.FindField(rec, nationName);
@@ -182,7 +182,7 @@ byte CBoarding::LoadDecoration(PLAYER *real, PLAYER *rival, BRD_PREDEF_MANS_POSI
         }
         else
         {
-            switch (rival->m_profile.m_nation)
+            switch (RivalPlayer->m_profile.m_nation)
             {
                 case 0:
                     bName = g_strBeginEnglishActionRecordKey;
@@ -227,18 +227,18 @@ byte CBoarding::LoadDecoration(PLAYER *real, PLAYER *rival, BRD_PREDEF_MANS_POSI
             return 0;
         }
 
-        out->m_leftPos[0] = 0.0f;
-        out->m_leftPos[1] = 0.0f;
-        out->m_leftPos[2] = 0.349999994f;
-        out->m_leftRot[0] = 0.0f;
-        out->m_leftRot[1] = 3.1415925f;
-        out->m_leftRot[2] = 0.0f;
-        out->m_rightPos[0] = 0.0f;
-        out->m_rightPos[1] = 0.0f;
-        out->m_rightPos[2] = -0.349999994f;
-        out->m_rightRot[0] = 0.0f;
-        out->m_rightRot[1] = 0.0f;
-        out->m_rightRot[2] = 0.0f;
+        pdef->m_leftPos[0] = 0.0f;
+        pdef->m_leftPos[1] = 0.0f;
+        pdef->m_leftPos[2] = 0.349999994f;
+        pdef->m_leftRot[0] = 0.0f;
+        pdef->m_leftRot[1] = 3.1415925f;
+        pdef->m_leftRot[2] = 0.0f;
+        pdef->m_rightPos[0] = 0.0f;
+        pdef->m_rightPos[1] = 0.0f;
+        pdef->m_rightPos[2] = -0.349999994f;
+        pdef->m_rightRot[0] = 0.0f;
+        pdef->m_rightRot[1] = 0.0f;
+        pdef->m_rightRot[2] = 0.0f;
 
         m_api->MoveEntityToEdge(m_id, 1);
 
@@ -272,7 +272,7 @@ byte CBoarding::LoadDecoration(PLAYER *real, PLAYER *rival, BRD_PREDEF_MANS_POSI
     }
 }
 
-int CBoarding::LoadMan(PLAYER *player, char *outName)
+int CBoarding::LoadMan(PLAYER *player, char *name)
 {
     try
     {
@@ -287,38 +287,38 @@ int CBoarding::LoadMan(PLAYER *player, char *outName)
         bool useOriginal = false;
         if (player->m_profile.m_model[0])
         {
-            strcpy(outName, player->m_profile.m_model);
-            int nameLength = (int)strlen(outName);
+            strcpy(name, player->m_profile.m_model);
+            int nameLength = (int)strlen(name);
             if (nameLength > 5)
             {
-                outName[nameLength - 4] = 0;
-                char *digitChar = &outName[nameLength - 5];
+                name[nameLength - 4] = 0;
+                char *digitChar = &name[nameLength - 5];
                 if (*digitChar >= '1' && *digitChar <= '9')
                     *digitChar = 0;
 
                 int record = idf.FindName(g_strEnglishRecordKey);
                 const char *modelName = idf.FindField(record, g_strEnglishModelField);
-                if (modelName && !_strcmpi(modelName, outName))
+                if (modelName && !_strcmpi(modelName, name))
                     useOriginal = true;
                 if (!useOriginal)
                 {
                     record = idf.FindName(g_strFrenchRecordKey);
                     modelName = idf.FindField(record, g_strFrenchModelField);
-                    if (modelName && !_strcmpi(modelName, outName))
+                    if (modelName && !_strcmpi(modelName, name))
                         useOriginal = true;
                 }
                 if (!useOriginal)
                 {
                     record = idf.FindName(g_strSpanishRecordKey);
                     modelName = idf.FindField(record, g_strSpanishModelField);
-                    if (modelName && !_strcmpi(modelName, outName))
+                    if (modelName && !_strcmpi(modelName, name))
                         useOriginal = true;
                 }
                 if (!useOriginal)
                 {
                     record = idf.FindName(g_strPirateRecordKey);
                     modelName = idf.FindField(record, g_strPirateModelField);
-                    if (modelName && !_strcmpi(modelName, outName))
+                    if (modelName && !_strcmpi(modelName, name))
                         useOriginal = true;
                 }
                 if (!useOriginal)
@@ -327,7 +327,7 @@ int CBoarding::LoadMan(PLAYER *player, char *outName)
                     for (modelName = idf.FindField(record, g_strOtherModelField); modelName;
                          modelName = idf.NextField(record, g_strOtherModelNextField))
                     {
-                        if (!_strcmpi(modelName, outName))
+                        if (!_strcmpi(modelName, name))
                         {
                             useOriginal = true;
                             break;
@@ -339,7 +339,7 @@ int CBoarding::LoadMan(PLAYER *player, char *outName)
 
         if (useOriginal)
         {
-            strcpy(outName, player->m_profile.m_model);
+            strcpy(name, player->m_profile.m_model);
         }
         else
         {
@@ -365,7 +365,7 @@ int CBoarding::LoadMan(PLAYER *player, char *outName)
             const char *modelTemplate = idf.FindField(record, g_strModelTemplate);
             if (!modelTemplate)
                 return -1;
-            strcpy(outName, modelTemplate);
+            strcpy(name, modelTemplate);
             const char *modelCountField = idf.FindField(record, g_strModels);
             if (modelCountField)
             {
@@ -374,15 +374,13 @@ int CBoarding::LoadMan(PLAYER *player, char *outName)
                 {
                     int modelVariant = rand() % modelCount;
                     if (modelVariant != 0)
-                        sprintf(outName + strlen(outName), "%i", modelVariant);
+                        sprintf(name + strlen(name), "%i", modelVariant);
                 }
             }
-            strcat(outName, ".cff");
+            strcat(name, ".cff");
         }
 
-        if ((int)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1A, modelId, m_id, g_strLsModel, 0, strlen(outName) + 1,
-                                               outName)
-            < 0)
+        if ((int)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1A, modelId, m_id, g_strLsModel, 0, strlen(name) + 1, name) < 0)
         {
             m_api->DeleteEntity(modelId);
             return -1;

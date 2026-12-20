@@ -197,12 +197,12 @@ public:
     }
 
     virtual dword Init(void *apiPtr);
-    virtual dword Execute(dword delta);
-    virtual dword ProcessMessage(dword msg, dword wParam, dword lParam);
+    virtual dword Execute(dword time);
+    virtual dword ProcessMessage(dword Msg, dword wParam, dword lParam);
     virtual dword ProcessMessage(LPBYTE pData);
 
     CVECTOR Move(CVECTOR prev_pos, CVECTOR pos);
-    float trace(long geoid, Vertex3DF **outVertices, Triangle3DF **outTriangles, CVECTOR *pos);
+    float trace(long geoid, Vertex3DF **_vrt, Triangle3DF **_trg, CVECTOR *pos);
 
     CAMERA_GAMEINFO *m_gameInfo;       // +0x158
     float m_mouseSensitivity;          // +0x15C

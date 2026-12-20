@@ -104,11 +104,11 @@ float CANNON::CalculateAngle(int bort, float angle)
     }
 }
 
-BOOL CANNON::CheckAngleX(long bort, float angle)
+BOOL CANNON::CheckAngleX(long bort, float angle_x)
 {
     try
     {
-        float adjustedAngle = CalculateAngle((int)bort, angle);
+        float adjustedAngle = CalculateAngle((int)bort, angle_x);
         return (adjustedAngle >= 0.0f && adjustedAngle <= 0.35f)
                || (adjustedAngle >= 5.8f && adjustedAngle <= 6.283185307179586);
     }
@@ -213,8 +213,7 @@ void CANNON::LoadWeaponTypes()
     }
 }
 
-dword CANNON::AddCannon(VEC3 localPosition, VEC3 localRotation, long direction, long weaponType, float dispersion,
-                        float reloadTime)
+dword CANNON::AddCannon(VEC3 v1, VEC3 v2, long direction, long wtype, float dispers, float rtime)
 {
     try
     {
@@ -222,13 +221,13 @@ dword CANNON::AddCannon(VEC3 localPosition, VEC3 localRotation, long direction, 
             return 0;
         if (direction < 0 || direction >= 5)
             direction = 0;
-        m_guns[m_cannonCount].m_localPosition = localPosition;
-        m_guns[m_cannonCount].m_localRotation = localRotation;
+        m_guns[m_cannonCount].m_localPosition = v1;
+        m_guns[m_cannonCount].m_localRotation = v2;
         m_guns[m_cannonCount].unk_18 = 0;
         m_guns[m_cannonCount].m_active = 0;
         m_guns[m_cannonCount].m_timer = 0;
         m_guns[m_cannonCount].m_firing = 0;
-        float angle = NormalizeAngleF(localRotation.y);
+        float angle = NormalizeAngleF(v2.y);
         switch ((int)(angle * 0.6366197723675814 + 0.1f))
         {
             case 1:
@@ -242,10 +241,10 @@ dword CANNON::AddCannon(VEC3 localPosition, VEC3 localRotation, long direction, 
                 break;
         }
         if (m_shipData)
-            weaponType = ((CANNON_SHIP *)m_shipData)->m_weaponIndex;
-        m_borts[direction].m_reloadTime = (int)m_weaponTypes[weaponType].reloadTime;
-        m_borts[direction].m_fireRange = m_weaponTypes[weaponType].fireRange;
-        m_borts[direction].m_damage = m_weaponTypes[weaponType].damage;
+            wtype = ((CANNON_SHIP *)m_shipData)->m_weaponIndex;
+        m_borts[direction].m_reloadTime = (int)m_weaponTypes[wtype].reloadTime;
+        m_borts[direction].m_fireRange = m_weaponTypes[wtype].fireRange;
+        m_borts[direction].m_damage = m_weaponTypes[wtype].damage;
         m_borts[direction].m_dispersion = 0.3f;
         m_guns[m_cannonCount].m_bort = (int)direction;
         ++m_cannonCount;
@@ -401,18 +400,18 @@ void CANNON::UnloadCannons()
     }
 }
 
-int CANNON::LoadCannon(long gunIndex)
+int CANNON::LoadCannon(long idx)
 {
     try
     {
         if (!m_ship)
             return 0;
-        if (m_guns[gunIndex].m_active > 0)
+        if (m_guns[idx].m_active > 0)
             return 1;
         m_ship->FindItemIndex(m_ship->m_name);
-        m_guns[gunIndex].m_active = m_ship->ConsumeItem(m_ship->m_name, 1);
+        m_guns[idx].m_active = m_ship->ConsumeItem(m_ship->m_name, 1);
         m_usingKnippels = !_strcmpi(m_ship->m_name, g_strKnippels);
-        return m_guns[gunIndex].m_active;
+        return m_guns[idx].m_active;
     }
     catch (int exceptionCode)
     {
@@ -640,12 +639,12 @@ double CANNON::GetMaximumDistance(long bort)
     }
 }
 
-BOOL CANNON::isCanFire(long bort, VEC3 *source, VEC3 *destination)
+BOOL CANNON::isCanFire(long bort, VEC3 *v_src, VEC3 *v_dst)
 {
     try
     {
-        VEC3 sourceAnchor = *source;
-        VEC3 endPoint = *destination;
+        VEC3 sourceAnchor = *v_src;
+        VEC3 endPoint = *v_dst;
         CANNON_ENTITY *ship = (CANNON_ENTITY *)m_api->GetEntity((dword)m_ship->m_entityId);
         if (!ship)
             return 0;

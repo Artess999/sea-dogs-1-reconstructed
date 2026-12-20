@@ -153,7 +153,7 @@ public:
             m_api->DeleteEntity((dword)m_smokeHandle);
     }
 
-    virtual dword Init(void *api);
+    virtual dword Init(void *_API);
     virtual dword Execute(dword Time);
     virtual dword Realize(dword delta, dword viewIndex);
     virtual dword ProcessMessage(LPBYTE pData);
