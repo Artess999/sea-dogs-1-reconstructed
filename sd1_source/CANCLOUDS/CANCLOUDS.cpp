@@ -27,7 +27,7 @@ dword CANCLOUDS::Init(void *api)
 
     long id = ((VAPI *)m_api)->FindEntityByName("coordinator", "coordinator");
     if (id >= 0)
-        m_node = (CANCLOUDS_NODE *)((VAPI *)m_api)->GetEntity(id);
+        m_node = (COORDINATOR_API *)((VAPI *)m_api)->GetEntity(id);
 
     long texture = g_texture;
     m_flags = 1;
@@ -105,8 +105,8 @@ dword CANCLOUDS::ProcessMessage(LPBYTE pData)
 
         if (m_node)
         {
-            float windAngle = m_node->n0B(1);
-            float windStrength = m_node->n0B(0) * 0.08f;
+            float windAngle = m_node->GetFloat(1);
+            float windStrength = m_node->GetFloat(0) * 0.08f;
 
             m_windX = (float)cos(windAngle) * windStrength;
             m_windZ = (float)sin(windAngle) * windStrength;
