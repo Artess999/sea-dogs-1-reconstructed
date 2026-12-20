@@ -279,7 +279,7 @@ struct MAP_EDITBOX_LAYOUT
 };
 
 // ---------------------------------------------------------------------------
-// Window base used by the UI manager (0x60-byte prefix).
+// Window base used by the UI manager (0x60-byte prefix, 10-slot vtable).
 // ---------------------------------------------------------------------------
 class MAP_WINDOW_BASE
 {
@@ -288,8 +288,8 @@ public:
     {
         m_active = 1;
         m_created = 0;
-        m_surfaceA = (dword)-1;
-        m_surfaceB = (dword)-1;
+        m_backgroundSurface = -1;
+        m_canvasSurface = -1;
         m_redraw = 1;
         m_messageVisible = 0;
         unk_054 = 0;
@@ -298,40 +298,73 @@ public:
         m_refresh = 1;
     }
 
-    virtual int Create() = 0;    // slot 0
-    virtual void Show() = 0;     // slot 1
-    virtual int Activate() = 0;  // slot 2
+    virtual void Init()
+    {
+    }  // slot 0
 
-    virtual int AlwaysOne()
+    virtual void Start()
+    {
+    }  // slot 1
+
+    virtual BOOL Stop()  // slot 2
+    {
+        m_active = 1;
+        return 1;
+    }
+
+    virtual int Ready()  // slot 3
     {
         return 1;
-    }  // slot 3
+    }
 
-    virtual int Update() = 0;                       // slot 4
-    virtual int MouseMove(int delta) = 0;           // slot 5
-    virtual int Input(int event, int wParam, int lParam) = 0;  // slot 6
-    virtual int OnNotify(void *p) = 0;              // slot 7
+    virtual BOOL Realize()  // slot 4
+    {
+        return 1;
+    }
 
-    dword m_surfaceA;        // +0x004
-    dword m_surfaceB;        // +0x008
-    dword m_visible;         // +0x00C
-    dword m_created;         // +0x010
-    dword m_active;          // +0x014
-    dword m_offsetX;         // +0x018
-    dword m_offsetY;         // +0x01C
-    dword unk_020;           // +0x020
-    dword unk_024;           // +0x024
-    dword unk_028;           // +0x028
-    dword unk_02C;           // +0x02C
-    dword unk_030;           // +0x030
-    dword unk_034;           // +0x034
-    dword m_redraw;          // +0x038
-    dword m_refresh;         // +0x03C
-    dword m_messageVisible;  // +0x040
-    RECT m_screenRect;  // +0x044
-    dword unk_054;      // +0x054
-    dword m_modal;      // +0x058
-    dword unk_05C;      // +0x05C
+    virtual BOOL Execute(DWORD deltaTime)  // slot 5
+    {
+        return 1;
+    }
+
+    virtual BOOL ProcessMessage(LPBYTE data)  // slot 7
+    {
+        return 1;
+    }
+
+    virtual BOOL ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam)  // slot 6
+    {
+        return 1;
+    }
+
+    virtual void v8(dword value)
+    {
+    }  // slot 8
+
+    virtual void v9()
+    {
+    }  // slot 9
+
+    int m_backgroundSurface;  // +0x004
+    int m_canvasSurface;      // +0x008
+    int m_visible;            // +0x00C
+    int m_created;            // +0x010
+    int m_active;             // +0x014
+    int m_offsetX;            // +0x018
+    int m_offsetY;            // +0x01C
+    int unk_020;              // +0x020
+    int unk_024;              // +0x024
+    int unk_028;              // +0x028
+    int unk_02C;              // +0x02C
+    int unk_030;              // +0x030
+    int unk_034;              // +0x034
+    int m_redraw;             // +0x038
+    int m_refresh;            // +0x03C
+    int m_messageVisible;     // +0x040
+    RECT m_screenRect;        // +0x044
+    int unk_054;              // +0x054
+    int m_modal;              // +0x058
+    int unk_05C;              // +0x05C
 };
 
 // ---------------------------------------------------------------------------
@@ -521,7 +554,7 @@ struct MAP_PATTERN_INFO
     int merchantCount, merchantMaxClass, merchantMinClass, enemyCount, enemyMaxClass, enemyMinClass;  // +0x00
 };
 
-class CMainMap
+class CMainMap : public MAP_WINDOW_BASE
 {
 public:
     CMainMap();
@@ -539,12 +572,6 @@ public:
     BOOL ShowCell(long x, long y, long flag, long sprite);
     virtual void Start();
     virtual BOOL Stop();
-
-    virtual int AlwaysOne()
-    {
-        return 1;
-    }
-
     virtual BOOL Realize();
     void CheckCell(long cell);
     void WaitForTime(DWORD deltaTime);
@@ -565,10 +592,6 @@ public:
     virtual BOOL ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam);
     void GoGoGo();
 
-    virtual void NoopArg(dword value)
-    {
-    }
-
     void DrawIslands();
     void DrawAnchors();
     void DrawIslandsFlags();
@@ -585,68 +608,6 @@ public:
     BOOL Sail2Island(long visibleIndex);
     void EditIslandCallback(CEdit *edit, char *temp);
 
-    virtual void Noop()
-    {
-    }
-
-    virtual void NoopVoid()
-    {
-    }
-
-    virtual void NoopVoid2()
-    {
-    }
-
-    virtual int Activate();
-
-    virtual int ReturnOne()
-    {
-        return 1;
-    }
-
-    virtual int ReturnOne2()
-    {
-        return 1;
-    }
-
-    virtual int ReturnOneArg(dword value)
-    {
-        return 1;
-    }
-
-    virtual int ReturnOneArgs3(dword value0, dword value1, dword value2)
-    {
-        return 1;
-    }
-
-    virtual int ReturnOneArg2(dword value)
-    {
-        return 1;
-    }
-
-    virtual void NoopArg2(dword value)
-    {
-    }
-
-    virtual void NoopVoid3()
-    {
-    }
-
-    int m_backgroundSurface;
-    int m_canvasSurface;
-    int m_visible;
-    int m_created;
-    int m_active;
-    int m_offsetX;
-    int m_offsetY;
-    byte pad_020[0x18];
-    int m_redraw;
-    int m_refresh;
-    int m_messageVisible;
-    RECT m_screenRect;
-    int unk_054;
-    int m_modal;
-    int unk_05C;
     int m_suppressIslandMessage;
     int m_messageOpen;
     IDF m_idf;

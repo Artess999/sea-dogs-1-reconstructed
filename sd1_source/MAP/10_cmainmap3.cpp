@@ -689,9 +689,3 @@ BOOL CMainMap::GetWar(long existLayer, long x, long y, long firstNation, long ne
         throw;
     }
 }
-
-int CMainMap::Activate()
-{
-    m_active = 1;
-    return 1;
-}

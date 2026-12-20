@@ -429,7 +429,7 @@ void MAP_UI_MANAGER::UiAdd(void *windowPtr)
         int old = count;
         widgets[0] = widget;
         count = old + 1;
-        widget->Show();
+        widget->Start();
         active = 0;
         pressed = 0;
     }
@@ -446,7 +446,7 @@ void MAP_UI_MANAGER::UiAdd(void *windowPtr)
 int MAP_UI_MANAGER::UiRemove(void *windowPtr)
 {
     MAP_WINDOW_BASE *widget = (MAP_WINDOW_BASE *)windowPtr;
-    if (widget && widget->Activate())
+    if (widget && widget->Stop())
     {
         for (int i = 0; i < count; ++i)
         {
@@ -483,7 +483,7 @@ int MAP_UI_MANAGER::UiUpdate()
         OffsetRect(&rc, widgets[i]->m_offsetX, widgets[i]->m_offsetY);
         if (PtInRect(&rc, pt))
         {
-            widgets[i]->Input(0xF, 0, 0);
+            widgets[i]->ProcessMessage(0xF, 0, 0);
             break;
         }
     }
@@ -491,7 +491,7 @@ int MAP_UI_MANAGER::UiUpdate()
     {
         if (m_redrawAll)
             widgets[j]->m_redraw = 1;
-        widgets[j]->Update();
+        widgets[j]->Realize();
     }
     m_redrawAll = 0;
     return 1;
@@ -518,7 +518,7 @@ int MAP_UI_MANAGER::UiMouseMove(int delta)
     else if (pressed >= 0)
         target = pressed;
     if (target >= 0)
-        widgets[target]->MouseMove(delta);
+        widgets[target]->Execute(delta);
     return 1;
 }
 
@@ -526,7 +526,7 @@ int MAP_UI_MANAGER::UiNotify(void *message)
 {
     int widgetCount = count;
     for (int i = widgetCount - 1; i >= 0; --i)
-        widgets[i]->OnNotify(message);
+        widgets[i]->ProcessMessage((LPBYTE)message);
     return 1;
 }
 
@@ -583,7 +583,7 @@ int MAP_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
     if (widgets[0]->m_modal && hit != 0)
         return 1;
     if (hit >= 0)
-        widgets[hit]->Input(event, wParam, lParam);
+        widgets[hit]->ProcessMessage(event, wParam, lParam);
     if (event == 0x201)
     {
         MapGetCursor(&pt);

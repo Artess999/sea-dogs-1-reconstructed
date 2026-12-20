@@ -1377,6 +1377,9 @@ class IDF {};
 // VTABLE: MAP 0x1001BA3C
 class CMainMap {};
 
+// VTABLE: MAP 0x1001BA64
+class MAP_WINDOW_BASE {};
+
 // VTABLE: MAP 0x1001BAF0
 class MAP {};
 
@@ -1394,10 +1397,10 @@ class CScrollBar {};
 
 // Module functions.
 // FUNCTION: MAP 0x10001000 SYMBOL
-// ?f4@Entity@@UAEKKK@Z
+// ?CreateState@Entity@@UAEKKK@Z
 
 // FUNCTION: MAP 0x10001010 SYMBOL
-// ?Realize@Entity@@UAEKK@Z
+// ?LoadState@Entity@@UAEKK@Z
 
 // FUNCTION: MAP 0x10001020 SYMBOL
 // ?f5@Entity@@UAEKKKK@Z
@@ -1433,19 +1436,19 @@ class CScrollBar {};
 // ??0CMainMap@@QAE@XZ
 
 // FUNCTION: MAP 0x100016B0 SYMBOL
-// ?Activate@CMainMap@@UAEHXZ
+// ?Stop@MAP_WINDOW_BASE@@UAEHXZ
 
 // FUNCTION: MAP 0x100016C0 SYMBOL
-// ?ReturnOne2@CMainMap@@UAEHXZ
+// ?Realize@MAP_WINDOW_BASE@@UAEHXZ
 
 // FUNCTION: MAP 0x100016D0 SYMBOL
-// ?Init@Entity@@UAEKPAX@Z
+// ?ProcessMessage@MAP_WINDOW_BASE@@UAEHPAE@Z
 
 // FUNCTION: MAP 0x100016E0 SYMBOL
-// ?ReturnOneArgs3@CMainMap@@UAEHKKK@Z
+// ?ProcessMessage@MAP_WINDOW_BASE@@UAEHKKK@Z
 
 // FUNCTION: MAP 0x100016F0 SYMBOL
-// ?NoopArg2@CMainMap@@UAEXK@Z
+// ?v8@MAP_WINDOW_BASE@@UAEXK@Z
 
 // FUNCTION: MAP 0x10001700 SYMBOL
 // ?SaveAllFiles@CMainMap@@QAEXXZ
@@ -1691,7 +1694,7 @@ class CScrollBar {};
 // ?SetEnabled@CControl@@UAEXK@Z
 
 // FUNCTION: MAP 0x1000D3B0 SYMBOL
-// ?NoopVoid2@CMainMap@@UAEXXZ
+// ?Start@MAP_WINDOW_BASE@@UAEXXZ
 
 // FUNCTION: MAP 0x1000D3C0 SYMBOL
 // ?PointInRect@CControl@@UAEKPAH0@Z

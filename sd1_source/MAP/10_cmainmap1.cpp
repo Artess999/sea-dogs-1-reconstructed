@@ -24,16 +24,6 @@ CMainMap::CMainMap()
 {
     try
     {
-        m_active = 1;
-        m_created = 0;
-        m_backgroundSurface = (int)0xFFFFFFFF;
-        m_canvasSurface = (int)0xFFFFFFFF;
-        m_redraw = 1;
-        m_messageVisible = 0;
-        unk_054 = 0;
-        m_modal = 0;
-        unk_05C = 0;
-        m_refresh = 1;
         m_2d = 0;
     }
     catch (int e)
