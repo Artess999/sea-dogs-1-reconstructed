@@ -23,24 +23,63 @@ struct ENGINE_GEOM_FILEHDR
     float m_radius;      // +0x28
 };  // 0x2C bytes
 
-static short ReadS16(const byte *p)
-{
-    short value;
-    memcpy(&value, p, 2);
-    return value;
-}
+#pragma pack(push, 1)
 
-static signed char ReadS8(const byte *p)
+struct ENGINE_GEOM_RAW_VERTEX
 {
-    return (signed char)*p;
-}
+    short m_x;         // +0x00
+    short m_y;         // +0x02
+    short m_z;         // +0x04
+    short m_u;         // +0x06
+    short m_v;         // +0x08
+    signed char m_nx;  // +0x0A
+    signed char m_ny;  // +0x0B
+    signed char m_nz;  // +0x0C
+};
 
-static dword ReadDword(const byte *p)
+#pragma pack(pop)
+
+struct ENGINE_GEOM_SUBRECORD
 {
-    dword value;
-    memcpy(&value, p, 4);
-    return value;
-}
+    dword m_textureIndex;  // +0x00
+    dword m_unk[4];        // +0x04 .. +0x13
+};
+
+struct ENGINE_GEOM_SKIN
+{
+    dword m_field00;    // +0x00
+    dword m_field04;    // +0x04
+    dword m_field08;    // +0x08
+    float m_angles[3];  // +0x0C .. +0x17
+    dword m_field18;    // +0x18
+};
+
+struct ENGINE_GEOM_DATA_CURSOR
+{
+    ENGINE_GEOM_VERTEX *m_vertices;
+    word *m_indices;
+    ENGINE_GEOM_SKIN *m_skins;
+    dword m_skinCount;
+
+    ENGINE_GEOM_DATA_CURSOR(ENGINE_GEOM_SUBMESH *mesh, dword vertexCount, dword indexCount, dword skinCount)
+    {
+        m_vertices = reinterpret_cast<ENGINE_GEOM_VERTEX *>(mesh + 1);
+        m_indices = reinterpret_cast<word *>(m_vertices + vertexCount);
+        m_skins = reinterpret_cast<ENGINE_GEOM_SKIN *>(m_indices + 3 * (int)indexCount);
+        m_skinCount = skinCount;
+    }
+
+    ENGINE_GEOM_SUBMESH *Next() const
+    {
+        return reinterpret_cast<ENGINE_GEOM_SUBMESH *>(m_skins + m_skinCount);
+    }
+};
+
+union ENGINE_GEOM_INDEX_VIEW
+{
+    word *words;
+    byte *bytes;
+};
 
 static int ENGINE_GeomSubmeshSize(const ENGINE_GEOM_SUBMESH *mesh)
 {
@@ -121,22 +160,20 @@ int ENGINE_CACHE::LoadFile(const char *fileName, long pos)
     }
 
     ENGINE_GEOM_MATERIAL *materials = new ENGINE_GEOM_MATERIAL[meshCount];
-    byte **meshSubRecords = new byte *[meshCount];
+    ENGINE_GEOM_SUBRECORD **meshSubRecords = new ENGINE_GEOM_SUBRECORD *[meshCount];
 
     int j;
     for (j = 0; j < meshCount; ++j)
     {
         ReadFile(file, &materials[j], 0x28, &read, 0);
         int subCount = materials[j].m_subRecordCount;
-        meshSubRecords[j] = new byte[20 * subCount];
+        meshSubRecords[j] = new ENGINE_GEOM_SUBRECORD[subCount];
         ReadFile(file, meshSubRecords[j], 20 * subCount, &read, 0);
 
         for (int k = 0; k < subCount; ++k)
         {
-            byte *entry = meshSubRecords[j] + 20 * k;
-            dword texIndex = ReadDword(entry);
-            dword handle = (dword)textureHandles[texIndex];
-            memcpy(entry, &handle, 4);
+            dword texIndex = meshSubRecords[j][k].m_textureIndex;
+            meshSubRecords[j][k].m_textureIndex = (dword)textureHandles[texIndex];
         }
     }
 
@@ -181,7 +218,7 @@ int ENGINE_CACHE::LoadFile(const char *fileName, long pos)
         return -1;
 
     SetFilePointer(file, savedPos, 0, FILE_BEGIN);
-    byte *outPtr = outputBase;
+    ENGINE_GEOM_PART *nextPart = reinterpret_cast<ENGINE_GEOM_PART *>(outputBase);
 
     for (m = 0; m < partCount; ++m)
     {
@@ -189,63 +226,57 @@ int ENGINE_CACHE::LoadFile(const char *fileName, long pos)
         ReadFile(file, partHeader, 8, &read, 0);
         int subCount = partHeader[0];
 
-        ENGINE_GEOM_PART *part = (ENGINE_GEOM_PART *)outPtr;
+        ENGINE_GEOM_PART *part = nextPart;
         record->m_parts[m] = part;
         part->m_submeshCount = (dword)(partExtraCounts[m] + subCount);
         part->m_totalSize = (dword)totalSize;
 
         ENGINE_GEOM_SUBMESH **table = part->m_submeshes;
-        byte *subOut = part->DataStart();
+        ENGINE_GEOM_SUBMESH *subOut = part->DataStart();
         int maxSkin = 0;
 
         for (int n = 0; n < subCount; ++n)
         {
-            ENGINE_GEOM_SUBMESH *mesh = (ENGINE_GEOM_SUBMESH *)subOut;
+            ENGINE_GEOM_SUBMESH *mesh = subOut;
             table[n] = mesh;
 
             ENGINE_GEOM_SUBHDR hdr;
             ReadFile(file, &hdr, 0x2C, &read, 0);
 
             int rawCount = (int)hdr.m_vertexCount;
-            byte *raw = new byte[13 * rawCount];
+            ENGINE_GEOM_RAW_VERTEX *raw = new ENGINE_GEOM_RAW_VERTEX[rawCount];
             ReadFile(file, raw, 13 * rawCount, &read, 0);
 
-            ENGINE_GEOM_VERTEX *verts = (ENGINE_GEOM_VERTEX *)(mesh + 1);
+            ENGINE_GEOM_DATA_CURSOR data(mesh, hdr.m_vertexCount, hdr.m_indexCount, hdr.m_skinCount);
+            ENGINE_GEOM_VERTEX *verts = data.m_vertices;
             for (int ii = 0; ii < rawCount; ++ii)
             {
-                const byte *rp = raw + 13 * ii;
-                short sx = ReadS16(rp + 0);
-                short sy = ReadS16(rp + 2);
-                short sz = ReadS16(rp + 4);
-                short tu = ReadS16(rp + 6);
-                short tv = ReadS16(rp + 8);
-                signed char nx = ReadS8(rp + 10);
-                signed char ny = ReadS8(rp + 11);
-                signed char nz = ReadS8(rp + 12);
+                const ENGINE_GEOM_RAW_VERTEX &rp = raw[ii];
 
-                verts[ii].m_x = record->m_minX + (float)((double)sx * (double)record->m_extentX / 32767.0);
-                verts[ii].m_y = record->m_minY + (float)((double)sy * (double)record->m_extentY / 32767.0);
-                verts[ii].m_z = record->m_minZ + (float)((double)sz * (double)record->m_extentZ / 32767.0);
-                verts[ii].m_u = (float)tu / hdr.m_scale;
-                verts[ii].m_v = (float)tv / hdr.m_scale;
+                verts[ii].m_x = record->m_minX + (float)((double)rp.m_x * (double)record->m_extentX / 32767.0);
+                verts[ii].m_y = record->m_minY + (float)((double)rp.m_y * (double)record->m_extentY / 32767.0);
+                verts[ii].m_z = record->m_minZ + (float)((double)rp.m_z * (double)record->m_extentZ / 32767.0);
+                verts[ii].m_u = (float)rp.m_u / hdr.m_scale;
+                verts[ii].m_v = (float)rp.m_v / hdr.m_scale;
                 verts[ii].m_color = 0x00FFFFFF;
                 verts[ii].m_unk18 = 0;
-                verts[ii].m_nx = (float)nx / 127.0f;
-                verts[ii].m_ny = (float)ny / 127.0f;
-                verts[ii].m_nz = (float)nz / 127.0f;
+                verts[ii].m_nx = (float)rp.m_nx / 127.0f;
+                verts[ii].m_ny = (float)rp.m_ny / 127.0f;
+                verts[ii].m_nz = (float)rp.m_nz / 127.0f;
             }
             delete[] raw;
 
-            subOut = (byte *)(verts + rawCount);
-            word *indices = (word *)subOut;
+            word *indices = data.m_indices;
             if (rawCount <= 256)
             {
                 ReadFile(file, indices, (6 * (int)hdr.m_indexCount) >> 1, &read, 0);
                 int wordCount = 3 * (int)hdr.m_indexCount;
+                ENGINE_GEOM_INDEX_VIEW indexView;
+                indexView.words = indices;
                 for (int jj = 0; jj < wordCount; ++jj)
                 {
                     int k = wordCount - jj - 1;
-                    byte b = ((byte *)indices)[k];
+                    byte b = indexView.bytes[k];
                     indices[k] = (word)b;
                 }
             }
@@ -254,9 +285,8 @@ int ENGINE_CACHE::LoadFile(const char *fileName, long pos)
                 ReadFile(file, indices, 6 * (int)hdr.m_indexCount, &read, 0);
             }
 
-            subOut = (byte *)(indices + 3 * (int)hdr.m_indexCount);
-            ReadFile(file, subOut, 28 * (int)hdr.m_skinCount, &read, 0);
-            subOut += 28 * (int)hdr.m_skinCount;
+            ReadFile(file, data.m_skins, 28 * (int)hdr.m_skinCount, &read, 0);
+            subOut = data.Next();
 
             memset(mesh->m_zero54, 0, 0x40);
             mesh->m_skinCount = hdr.m_skinCount;
@@ -272,7 +302,7 @@ int ENGINE_CACHE::LoadFile(const char *fileName, long pos)
 
             memcpy(&mesh->m_material, &materials[hdr.m_materialIndex], 0x28);
             int subRecordCount = materials[hdr.m_materialIndex].m_subRecordCount;
-            byte *copied = new byte[20 * subRecordCount];
+            ENGINE_GEOM_SUBRECORD *copied = new ENGINE_GEOM_SUBRECORD[subRecordCount];
             mesh->m_subRecords = copied;
             memcpy(copied, meshSubRecords[hdr.m_materialIndex], 20 * subRecordCount);
 
@@ -288,15 +318,16 @@ int ENGINE_CACHE::LoadFile(const char *fileName, long pos)
             if (mesh->m_flags & 1)
             {
                 mesh->m_flags &= ~1u;
-                table[dupIndex++] = (ENGINE_GEOM_SUBMESH *)subOut;
+                ENGINE_GEOM_SUBMESH *dup = subOut;
+                table[dupIndex++] = dup;
 
                 int size = ENGINE_GeomSubmeshSize(mesh);
-                memcpy(subOut, mesh, size);
+                memcpy(dup, mesh, size);
 
-                ENGINE_GEOM_SUBMESH *dup = (ENGINE_GEOM_SUBMESH *)subOut;
                 dup->m_flags |= 0x40u;
 
-                ENGINE_GEOM_VERTEX *dupVerts = (ENGINE_GEOM_VERTEX *)(dup + 1);
+                ENGINE_GEOM_DATA_CURSOR dupData(dup, dup->m_vertexCount, dup->m_indexCount, dup->m_skinCount);
+                ENGINE_GEOM_VERTEX *dupVerts = dupData.m_vertices;
                 for (int kk = 0; kk < (int)dup->m_vertexCount; ++kk)
                 {
                     dupVerts[kk].m_nx = -dupVerts[kk].m_nx;
@@ -304,7 +335,7 @@ int ENGINE_CACHE::LoadFile(const char *fileName, long pos)
                     dupVerts[kk].m_nz = -dupVerts[kk].m_nz;
                 }
 
-                word *dupIndices = (word *)(dupVerts + dup->m_vertexCount);
+                word *dupIndices = dupData.m_indices;
                 for (int mm = 0; mm < (int)dup->m_indexCount; ++mm)
                 {
                     word saved = dupIndices[3 * mm + 1];
@@ -312,14 +343,14 @@ int ENGINE_CACHE::LoadFile(const char *fileName, long pos)
                     dupIndices[3 * mm + 2] = saved;
                 }
 
-                subOut += size;
+                subOut = dupData.Next();
             }
         }
 
         part->m_maxSkinCount = (dword)maxSkin;
         if (maxSkin > 0)
             record->m_radius = record->m_radius * 3.0f;
-        outPtr = subOut;
+        nextPart = reinterpret_cast<ENGINE_GEOM_PART *>(subOut);
     }
 
     delete[] materials;
@@ -342,17 +373,15 @@ int ENGINE_CACHE::LoadFile(const char *fileName, long pos)
             for (int i1 = 0; i1 < (int)countPart->m_submeshCount; ++i1)
             {
                 ENGINE_GEOM_SUBMESH *mesh = srcPart->m_submeshes[i1];
-                ENGINE_GEOM_VERTEX *verts = (ENGINE_GEOM_VERTEX *)(mesh + 1);
-                word *indices = (word *)(verts + mesh->m_vertexCount);
-                byte *skin = (byte *)(indices + 3 * mesh->m_indexCount);
-                float *angles = (float *)(skin + 12);
+                ENGINE_GEOM_DATA_CURSOR data(mesh, mesh->m_vertexCount, mesh->m_indexCount, mesh->m_skinCount);
+                ENGINE_GEOM_SKIN *skin = data.m_skins;
 
                 for (int q = 0; q < 3; ++q)
                 {
-                    float value = angles[q];
+                    float value = skin->m_angles[q];
                     double scaled = (double)value * 0.15915493667125702f;
                     double whole = floor(scaled);
-                    angles[q] = (float)((double)value - whole * 6.2831854820251465f);
+                    skin->m_angles[q] = (float)((double)value - whole * 6.2831854820251465f);
                 }
             }
         }

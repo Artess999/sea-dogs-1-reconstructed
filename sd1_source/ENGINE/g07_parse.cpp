@@ -17,6 +17,52 @@ static G04_CACHE *GetGlobalG04Cache()
     return ViewAs<G04_CACHE>(&g_geometryCache);
 }
 
+// The serialized BSP (version 1) stores child links as byte offsets from the
+// output node block; this typed cursor keeps the offset conversion in one
+// place.
+union BSP_ADDRESS_VIEW
+{
+    BspNode *m_node;
+    byte *m_bytes;
+};
+
+static BspNode *BspNodeAtByteOffset(BspNode *base, dword byteOffset)
+{
+    BSP_ADDRESS_VIEW view;
+    view.m_node = base;
+    view.m_bytes += byteOffset;
+    return view.m_node;
+}
+
+static BspNode *BspNodeFromWordCursor(dword *cursor)
+{
+    return reinterpret_cast<BspNode *>(cursor);
+}
+
+struct BSP_OUTPUT_CURSOR
+{
+    BspNode *m_node;
+
+    BSP_OUTPUT_CURSOR(BspNode *node) : m_node(node)
+    {
+    }
+
+    BspNode *Node() const
+    {
+        return m_node;
+    }
+
+    dword *Ids() const
+    {
+        return &m_node->m_ids[0];
+    }
+
+    void Advance(dword *idEnd)
+    {
+        m_node = BspNodeFromWordCursor(idEnd);
+    }
+};
+
 static __inline double PointPlaneDistance(const GeometryVertexKey &key, const double planeNormal[3], double planeD,
                                           dword key0, dword key1, dword key2)
 {
@@ -133,8 +179,8 @@ BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int count)
     m_record = record;
 
     g_bspIdWrite = &record->m_ids[0];
-    m_frontTriangles = (GeometryTriangle **)::operator new(8 * count);
-    m_backTriangles = (GeometryTriangle **)::operator new(8 * count);
+    m_frontTriangles = static_cast<GeometryTriangle **>(::operator new(8 * count));
+    m_backTriangles = static_cast<GeometryTriangle **>(::operator new(8 * count));
     m_backCount = 0;
     *g_bspIdWrite = g_planeTriangle.m_id;
     ++g_bspIdWrite;
@@ -330,7 +376,7 @@ BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int count)
     }
 
     g_bspIdWrite[-1] |= 0x80000000u;
-    g_bspNodeWrite = (BspNode *)g_bspIdWrite;
+    g_bspNodeWrite = BspNodeFromWordCursor(g_bspIdWrite);
     ::operator delete(triangles);
 
     BspNode *result = m_record;
@@ -367,28 +413,28 @@ BspNode *EngineGeometry::LoadGeometry(int model, HANDLE hFile)
     ReadFile(hFile, &header, 0x14, &bytesRead, 0);
     if (header.m_version == 1)
     {
-        dword *source = (dword *)::operator new(4 * ((int)header.m_dataBytes / 4));
-        BspNode *outBase = (BspNode *)::operator new(
-            4 * ((((unsigned int)(24 * (header.m_countA + header.m_countB))) >> 2) + (int)header.m_dataBytes / 4));
+        dword *source = static_cast<dword *>(::operator new(4 * ((int)header.m_dataBytes / 4)));
+        BspNode *outBase = static_cast<BspNode *>(::operator new(
+            4 * ((((unsigned int)(24 * (header.m_countA + header.m_countB))) >> 2) + (int)header.m_dataBytes / 4)));
         ReadFile(hFile, source, header.m_dataBytes, &bytesRead, 0);
 
-        dword *recordWords = (dword *)outBase;
+        BSP_OUTPUT_CURSOR outCursor(outBase);
         dword *src = source;
         for (int i = 0; i < (int)(header.m_countB + header.m_countA); ++i)
         {
-            BspNode *node = (BspNode *)recordWords;
+            BspNode *node = outCursor.Node();
             if (*src)
-                node->m_front = (BspNode *)((byte *)outBase + *src);
+                node->m_front = BspNodeAtByteOffset(outBase, *src);
             else
                 node->m_front = 0;
             ++src;
             if (*src)
-                node->m_back = (BspNode *)((byte *)outBase + *src);
+                node->m_back = BspNodeAtByteOffset(outBase, *src);
             else
                 node->m_back = 0;
             ++src;
 
-            dword *idWrite = &node->m_ids[0];
+            dword *idWrite = outCursor.Ids();
             while ((int)*src >= 0)
             {
                 *idWrite = *src;
@@ -427,16 +473,16 @@ BspNode *EngineGeometry::LoadGeometry(int model, HANDLE hFile)
             node->m_normal[2] = (float)nz;
             node->m_d = (float)(nz * p0[2] + ny * p0[1] + nx * p0[0]);
 
-            recordWords = idWrite;
+            outCursor.Advance(idWrite);
         }
 
         ::operator delete(source);
         return outBase;
     }
 
-    BspNode *outBase = (BspNode *)::operator new(
-        4 * (header.m_extra + (((unsigned int)(24 * (header.m_countA + header.m_countB))) >> 2)));
-    g_geometryBitBuffer = (byte *)::operator new(header.m_dataBytes);
+    BspNode *outBase = static_cast<BspNode *>(
+        ::operator new(4 * (header.m_extra + (((unsigned int)(24 * (header.m_countA + header.m_countB))) >> 2))));
+    g_geometryBitBuffer = static_cast<byte *>(::operator new(header.m_dataBytes));
     g_geometryBitPosition = 0;
     ReadFile(hFile, g_geometryBitBuffer, header.m_dataBytes, &bytesRead, 0);
 
@@ -451,7 +497,7 @@ BspNode *EngineGeometry::LoadGeometry(int model, HANDLE hFile)
         totalTriangles += group->m_triangleCount;
     }
 
-    GeometryTriangle **triangleList = (GeometryTriangle **)::operator new(4 * totalTriangles);
+    GeometryTriangle **triangleList = static_cast<GeometryTriangle **>(::operator new(4 * totalTriangles));
     int triangleCount = 0;
     for (int j2 = 0; j2 < groupCount; ++j2)
     {

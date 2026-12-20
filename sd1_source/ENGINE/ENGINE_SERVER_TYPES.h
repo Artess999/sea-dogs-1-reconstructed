@@ -904,9 +904,9 @@ struct ENGINE_GEOM_PART
         return m_submeshes;
     }
 
-    byte *DataStart()
+    ENGINE_GEOM_SUBMESH *DataStart()
     {
-        return (byte *)(&m_submeshes[m_submeshCount]);
+        return reinterpret_cast<ENGINE_GEOM_SUBMESH *>(&m_submeshes[m_submeshCount]);
     }
 };
 
