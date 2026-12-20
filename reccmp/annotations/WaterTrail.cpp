@@ -19,7 +19,7 @@
 // FUNCTION: WaterTrail 0x100010b0 SYMBOL
 // ?Init@WATER_TRAIL_BASE@@UAEKPAX@Z
 // FUNCTION: WaterTrail 0x100010c0 SYMBOL
-// ?Set6@WATER_TRAIL_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@WATER_TRAIL_BASE@@UAEKMMMMMM@Z
 // FUNCTION: WaterTrail 0x10001110 SYMBOL
 // ?SetValue@WATER_TRAIL_BASE@@UAEKKM@Z
 // FUNCTION: WaterTrail 0x10001130 SYMBOL
@@ -39,9 +39,9 @@
 // FUNCTION: WaterTrail 0x10001690 SYMBOL
 // ?Render@WATER_TRAIL_CORE@@QAEXPAVSERVICE@@MPAM@Z
 // FUNCTION: WaterTrail 0x10001730 SYMBOL
-// ?SetField34@WATER_TRAIL_CORE@@QAEXM@Z
+// ?SetTrailOffset@WATER_TRAIL_CORE@@QAEXM@Z
 // FUNCTION: WaterTrail 0x10001750 SYMBOL
-// ?SetField28@WATER_TRAIL_CORE@@QAEXM@Z
+// ?SetBaseSize@WATER_TRAIL_CORE@@QAEXM@Z
 // FUNCTION: WaterTrail 0x10001780 SYMBOL
 // ??0TRAIL_POINT@@QAE@XZ
 // FUNCTION: WaterTrail 0x100017a0 SYMBOL
@@ -75,11 +75,11 @@
 // FUNCTION: WaterTrail 0x10002cb0 SYMBOL
 // ?IntersectClipVertices@@YIXPBVTRAIL_CLIP_VERTEX@@0PAV1@@Z
 // FUNCTION: WaterTrail 0x10002d10 SYMBOL
-// ?ProjectVertexD10@@YIXPBUTRAIL_MESH_VERTEX@@PAM111PBUTRAIL_LINE@@2@Z
+// ?ProjectVertexToLines@@YIXPBUTRAIL_MESH_VERTEX@@PAM111PBUTRAIL_LINE@@2@Z
 // FUNCTION: WaterTrail 0x10002e00 SYMBOL
-// ?ProjectVertexE00@@YIXPAUTRAIL_MESH_VERTEX@@PAVTRAIL_PARTICLE@@1@Z
+// ?ProjectVertexToEdges@@YIXPAUTRAIL_MESH_VERTEX@@PAVTRAIL_PARTICLE@@1@Z
 // FUNCTION: WaterTrail 0x10002fa0 SYMBOL
-// ?FinishVertexFA0@@YIXPAUTRAIL_MESH_VERTEX@@PAVTRAIL_PARTICLE@@1@Z
+// ?FinishVertexUV@@YIXPAUTRAIL_MESH_VERTEX@@PAVTRAIL_PARTICLE@@1@Z
 // FUNCTION: WaterTrail 0x10002fe0 SYMBOL
 // ?ClipPolygon@@YIEPAUTRAIL_LINE@@@Z
 // FUNCTION: WaterTrail 0x10003140 SYMBOL
@@ -135,7 +135,7 @@ char g_seaName[4];
 // GLOBAL: WaterTrail 0x1000bb20
 void * g_sea;
 // GLOBAL: WaterTrail 0x1000bb24
-dword g_bb24;
+dword g_unk_bb24;
 // GLOBAL: WaterTrail 0x1000bb28
 float g_lineB[3];
 // GLOBAL: WaterTrail 0x1000bb34
@@ -145,7 +145,7 @@ char g_renderTriangles[0x3c000];
 // GLOBAL: WaterTrail 0x10047b38
 float g_edge2Line[3];
 // GLOBAL: WaterTrail 0x10047b44
-dword g_47B44;
+dword g_unk_47B44;
 // GLOBAL: WaterTrail 0x10047b48
 char g_indices[0x8000];
 // GLOBAL: WaterTrail 0x1004fb48
@@ -153,15 +153,15 @@ float g_edge1Line[3];
 // GLOBAL: WaterTrail 0x1004fb54
 int g_candidates[8096];
 // GLOBAL: WaterTrail 0x100579d4
-float g_579D4;
+float g_centerDistanceB;
 // GLOBAL: WaterTrail 0x100579d8
-float g_579D8;
+float g_edgeLengthScale;
 // GLOBAL: WaterTrail 0x100579dc
-dword g_579DC;
+dword g_projectionMode;
 // GLOBAL: WaterTrail 0x100579e0
-float g_579E0;
+float g_centerDistanceA;
 // GLOBAL: WaterTrail 0x100579e4
-dword g_579E4;
+dword g_unk_579E4;
 // GLOBAL: WaterTrail 0x100579e8
 char g_polyBufferA[0x140];
 // GLOBAL: WaterTrail 0x10057b28
@@ -173,7 +173,7 @@ float g_centerZ;
 // GLOBAL: WaterTrail 0x10057c70
 float g_lineA[3];
 // GLOBAL: WaterTrail 0x10057c7c
-dword g_57C7C;
+dword g_unk_57C7C;
 // GLOBAL: WaterTrail 0x10057c80
 char g_renderDesc[0x60];
 // GLOBAL: WaterTrail 0x10057ce0
@@ -181,7 +181,7 @@ void * g_seaObject;
 // GLOBAL: WaterTrail 0x10057ce4
 void * g_colorPtr;
 // GLOBAL: WaterTrail 0x10057ce8
-char g_dead_57CE8[0x204];
+char g_unk_57CE8[0x204];
 // GLOBAL: WaterTrail 0x10057eec
 char g_dropCandidate[1];
 
