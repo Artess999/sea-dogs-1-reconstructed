@@ -52,8 +52,8 @@ struct DT_NODE
     dword unk_414;         // +0x414 .. +0x417
     char *m_text;          // +0x418
     byte unk_41C[8];       // +0x41C .. +0x423
-    int m_424;             // +0x424
-    int m_428;             // +0x428
+    int unk_424;           // +0x424
+    int unk_428;           // +0x428
     int m_height;          // +0x42C
 };
 
@@ -125,9 +125,9 @@ public:
     int FindRecord(const char *name);
     const char *FindField(int record, const char *fieldName);
 
-    dword m_header0;              // +0x0004
+    dword unk_header0;            // +0x0004
     int m_recordCount;            // +0x0008
-    dword m_header2;              // +0x000C
+    dword unk_header2;            // +0x000C
     dword m_fieldCount;           // +0x0010
     IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
     dword m_cacheEnabled;         // +0x1094
@@ -174,7 +174,7 @@ public:
     virtual ~DIALOG_TERMINAL();
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword f5(dword msg, dword wparam, dword lparam);
     virtual dword ProcessMessage(MESSAGE *message);
 
@@ -183,13 +183,13 @@ public:
     dword Render(long a, long b);
     void UpdateSlide(int delta);
     int LoadDialog(int index, char *name);
-    int SelectLink(int a, int linkIndex);
+    int SelectLink(int, int linkIndex);
     int WrapText(const char *text, int index);
 
-    dword m_04;                  // +0x004
-    dword m_08;                  // +0x008
-    dword m_0C;                  // +0x00C
-    byte m_pad10[0x74];          // +0x010 .. +0x083
+    dword m_id;                  // +0x004 interface id
+    dword unk_08;                // +0x008
+    dword unk_0C;                // +0x00C
+    byte pad_10[0x74];           // +0x010 .. +0x083
     long m_font;                 // +0x084
     long m_fontShadow;           // +0x088
     dword m_charWidths[256];     // +0x08C .. +0x48B
@@ -200,27 +200,27 @@ public:
     VAPI *m_event;              // +0x25CD4
     SERVICE *m_service;         // +0x25CD8
     SERVICE *m_service2;        // +0x25CDC
-    dword m_25CE0;              // +0x25CE0
-    long m_25CE4;               // +0x25CE4
-    long m_25CE8;               // +0x25CE8
+    dword unk_25CE0;            // +0x25CE0
+    long unk_25CE4;             // +0x25CE4
+    long unk_25CE8;             // +0x25CE8
     RECT m_btnNext;             // +0x25CEC .. +0x25CFB
     RECT m_btnPrev;             // +0x25CFC .. +0x25D0B
-    byte m_padD0C[0x10];        // +0x25D0C .. +0x25D1B
+    byte pad_D0C[0x10];         // +0x25D0C .. +0x25D1B
     dword m_showNext;           // +0x25D1C
     dword m_showPrev;           // +0x25D20
     dword m_hoverNext;          // +0x25D24
     dword m_hoverPrev;          // +0x25D28
     long m_scrollAmount;        // +0x25D2C
     long m_scrollRemainder;     // +0x25D30
-    dword m_25D34;              // +0x25D34
-    dword m_25D38;              // +0x25D38
+    dword unk_25D34;            // +0x25D34
+    dword unk_25D38;            // +0x25D38
     dword m_oldStates[3];       // +0x25D3C .. +0x25D47
     dword m_stateFlags[3];      // +0x25D48 .. +0x25D53
     dword m_stateIds[3];        // +0x25D54 .. +0x25D5F
     dword m_stateStatus[3];     // +0x25D60 .. +0x25D6B
     long m_dialogId;            // +0x25D6C
-    long m_25D70;               // +0x25D70
-    char m_bufA[0x104];         // +0x25D74 .. +0x25E77
+    long unk_25D70;             // +0x25D70
+    char unk_25D74[0x104];      // +0x25D74 .. +0x25E77
     char m_dialogName[0x104];   // +0x25E78 .. +0x25F7B
     char m_messageText[0x104];  // +0x25F7C .. +0x2607F
     int m_nodeCount;            // +0x26080
@@ -228,14 +228,14 @@ public:
     DT_NODE m_nodes[256];       // +0x264B4 .. +0x694B3
 
     RECT_F m_layout;                  // +0x694B4 .. +0x694C3
-    RECT_F m_rectC4;                  // +0x694C4 .. +0x694D3
-    RECT_F m_rectD4;                  // +0x694D4 .. +0x694E3
+    RECT_F m_panelRect;               // +0x694C4 .. +0x694D3
+    RECT_F m_leftPanelRect;           // +0x694D4 .. +0x694E3
     RECT m_textRect;                  // +0x694E4 .. +0x694F3
     float m_scale;                    // +0x694F4
-    RECT_F m_rectF8;                  // +0x694F8 .. +0x69507
-    RECT_F m_rect508;                 // +0x69508 .. +0x69517
-    long m_69518;                     // +0x69518
-    long m_6951C;                     // +0x6951C
+    RECT_F m_textAreaRect;            // +0x694F8 .. +0x69507
+    RECT_F unk_rect508;               // +0x69508 .. +0x69517
+    long m_scrollUpHeld;              // +0x69518
+    long m_scrollDownHeld;            // +0x6951C
     int m_screenW;                    // +0x69520
     int m_screenH;                    // +0x69524
     int m_lineHeight;                 // +0x69528
@@ -245,9 +245,9 @@ public:
     char m_fontName[0x100];           // +0x69538 .. +0x69637
     char m_dtPrevText[0x100];         // +0x69638 .. +0x69737
     char m_dtNextText[0x100];         // +0x69738 .. +0x69837
-    dword m_69838;                    // +0x69838
-    dword m_6983C;                    // +0x6983C
-    dword m_69840;                    // +0x69840
+    dword unk_69838;                  // +0x69838
+    dword unk_6983C;                  // +0x6983C
+    dword unk_69840;                  // +0x69840
     long m_popup;                     // +0x69844
     float m_slide;                    // +0x69848
     long m_slideState;                // +0x6984C
@@ -258,15 +258,15 @@ public:
     char m_bgTextureName[0x100];      // +0x699E8 .. +0x69AE7
     char m_borderTextureName[0x100];  // +0x69AE8 .. +0x69BE7
     int m_contentHeight;              // +0x69BE8
-    byte m_69BEC[12];                 // +0x69BEC .. +0x69BF7
+    byte unk_69BEC[12];               // +0x69BEC .. +0x69BF7
     float m_scroll;                   // +0x69BF8
     DT_TEXT m_text;                   // +0x69BFC .. +0x6AD9F
-    dword m_6ADA0;                    // +0x6ADA0
+    dword m_savedCursorMode;          // +0x6ADA0
 };
 
 extern char g_linkText[0x104];
 extern char g_punctuation[];
-extern char g_seps[4];
+extern char g_tagSeparators[4];
 extern char g_exit[];
 
 #endif

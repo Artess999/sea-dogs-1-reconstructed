@@ -101,7 +101,7 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
             for (dword i = 0; i < m_itemCount;)
             {
                 ALPHABLENDER_ITEM *found = m_items[i];
-                if (message->reserved == found->m_handle)
+                if (message->reserved == found->m_geoId)
                 {
                     if (found)
                         delete found;
@@ -139,19 +139,19 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
     return (dword)item;
 }
 
-dword AlphaBlender::f4(dword delta, dword vp_ind)
+dword AlphaBlender::f4(dword, dword viewportIndex)
 {
     float *plane = m_render.m_plane;
-    ALPHABLENDER_VIEW *view = (ALPHABLENDER_VIEW *)m_api->v75(m_api->v73(vp_ind));
+    ALPHABLENDER_VIEW *view = (ALPHABLENDER_VIEW *)m_api->v75(m_api->v73(viewportIndex));
 
-    float c1 = (float)cos(view->m_24);
-    float fx = (float)sin(view->m_28) * c1;
-    plane[0] = fx;
-    float fy = -(float)sin(view->m_24);
-    plane[1] = fy;
-    float fz = c1 * (float)cos(view->m_28);
-    plane[2] = fz;
-    plane[3] = -(fz * view->m_20 + fy * view->m_1C + fx * view->m_18);
+    float cosPitch = (float)cos(view->m_pitch);
+    float normalX = (float)sin(view->m_yaw) * cosPitch;
+    plane[0] = normalX;
+    float normalY = -(float)sin(view->m_pitch);
+    plane[1] = normalY;
+    float normalZ = cosPitch * (float)cos(view->m_yaw);
+    plane[2] = normalZ;
+    plane[3] = -(normalZ * view->m_positionZ + normalY * view->m_positionY + normalX * view->m_positionX);
     m_render.SetTransform(plane);
 
     for (dword i = 0; i < m_itemCount; ++i)

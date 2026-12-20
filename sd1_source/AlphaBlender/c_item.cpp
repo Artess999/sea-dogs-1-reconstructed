@@ -27,7 +27,7 @@ ALPHABLENDER_ITEM::ALPHABLENDER_ITEM(dword id)
     m_count = 0;
     m_records = 0;
     m_matrix = 0;
-    m_handle = 0xFFFFFFFF;
+    m_geoId = 0xFFFFFFFF;
 }
 
 int ALPHABLENDER_ITEM::AddFrom(ALPHABLENDER_RECORD_DATA *data, dword count, dword id)
@@ -44,15 +44,15 @@ int ALPHABLENDER_ITEM::AddFrom(ALPHABLENDER_RECORD_DATA *data, dword count, dwor
         memcpy(&m_records[m_count + i].m_origin[3], &m_records[m_count + i].m_vertex[1].x, 3 * sizeof(float));
         memcpy(&m_records[m_count + i].m_origin[6], &m_records[m_count + i].m_vertex[2].x, 3 * sizeof(float));
 
-        m_records[m_count + i].m_00 = id;
+        m_records[m_count + i].m_id = id;
         m_records[m_count + i].m_matrixA = m_matrix;
         m_records[m_count + i].m_matrixB = 0;
     }
 
-    int old = m_count;
+    int oldCount = m_count;
     m_boundsValid = 0;
     m_count += count;
-    return old;
+    return oldCount;
 }
 
 int ALPHABLENDER_ITEM::Add(dword geoID, dword index)
@@ -65,31 +65,32 @@ void ALPHABLENDER_ITEM::AddSegment(dword geoID, dword index, char checkGeometry)
 {
     void *vertices = 0;
     void *indices = 0;
-    ALPHABLENDER_SEGMENT *seg = (ALPHABLENDER_SEGMENT *)g_service->s21(&vertices, &indices, geoID, index);
+    ALPHABLENDER_SEGMENT *segment = (ALPHABLENDER_SEGMENT *)g_service->s21(&vertices, &indices, geoID, index);
 
     if (checkGeometry)
     {
-        ALPHABLENDER_MODEL *model = (ALPHABLENDER_MODEL *)g_service->s07(seg->m_04);
+        ALPHABLENDER_MODEL *model = (ALPHABLENDER_MODEL *)g_service->s07(segment->m_modelId);
         if (!model || !model->m_geometry)
             return;
 
         ALPHABLENDER_QUERY query;
         memset(&query, 0, sizeof(query));
         query.m_size = 0x7C;
-        model->m_geometry->m_vtable->m_58(model->m_geometry, &query);
+        model->m_geometry->m_vtable->QueryGeometry(model->m_geometry, &query);
         if (!query.m_result || query.m_result == 0x8000)
             return;
 
-        seg->m_flags |= 2;
-        if (seg->m_flags & 0x40)
+        segment->m_flags |= 2;
+        if (segment->m_flags & 0x40)
             return;
     }
 
-    m_records = (ALPHABLENDER_RECORD *)realloc(m_records, sizeof(ALPHABLENDER_RECORD) * (m_count + seg->m_0C));
+    m_records =
+        (ALPHABLENDER_RECORD *)realloc(m_records, sizeof(ALPHABLENDER_RECORD) * (m_count + segment->m_triangleCount));
 
-    if (seg->m_0C > 0)
+    if (segment->m_triangleCount > 0)
     {
-        for (int i = 0; i < seg->m_0C; ++i)
+        for (int i = 0; i < segment->m_triangleCount; ++i)
         {
             CopyRecordVertex(&m_records[m_count + i].m_vertex[0],
                              &((MESH_VERTEX *)vertices)[((word *)indices)[3 * i + 0]]);
@@ -102,14 +103,14 @@ void ALPHABLENDER_ITEM::AddSegment(dword geoID, dword index, char checkGeometry)
             memcpy(&m_records[m_count + i].m_origin[3], &m_records[m_count + i].m_vertex[1].x, 3 * sizeof(float));
             memcpy(&m_records[m_count + i].m_origin[6], &m_records[m_count + i].m_vertex[2].x, 3 * sizeof(float));
 
-            m_records[m_count + i].m_00 = seg->m_04;
+            m_records[m_count + i].m_id = segment->m_modelId;
             m_records[m_count + i].m_matrixA = m_matrix;
-            m_records[m_count + i].m_matrixB = (seg->m_00 > 0) ? &seg->m_matrix : 0;
+            m_records[m_count + i].m_matrixB = (segment->m_matrixValid > 0) ? &segment->m_matrix : 0;
         }
     }
 
     m_boundsValid = 0;
-    m_count += seg->m_0C;
+    m_count += segment->m_triangleCount;
 }
 
 int ALPHABLENDER_ITEM::Load(dword geoID)
@@ -121,45 +122,45 @@ int ALPHABLENDER_ITEM::Load(dword geoID)
     for (int i = 0; i < count; ++i)
         AddSegment(geoID, (dword)i, 1);
 
-    int levels = g_service->s25(geoID, -1);
-    int level = 1;
-    if (levels > 1)
+    int levelTotal = g_service->s25(geoID, -1);
+    int currentLevel = 1;
+    if (levelTotal > 1)
     {
         do
         {
-            g_service->s25(geoID, level);
-            int levelCount = g_service->s20(geoID);
-            for (int j = 0; j < levelCount; ++j)
+            g_service->s25(geoID, currentLevel);
+            int levelSegmentCount = g_service->s20(geoID);
+            for (int j = 0; j < levelSegmentCount; ++j)
             {
                 void *vertices = 0;
                 void *indices = 0;
-                ALPHABLENDER_SEGMENT *seg =
+                ALPHABLENDER_SEGMENT *segment =
                     (ALPHABLENDER_SEGMENT *)g_service->s21(&vertices, &indices, geoID, (dword)j);
-                ALPHABLENDER_MODEL *model = (ALPHABLENDER_MODEL *)g_service->s07(seg->m_04);
+                ALPHABLENDER_MODEL *model = (ALPHABLENDER_MODEL *)g_service->s07(segment->m_modelId);
                 if (model)
                 {
                     ALPHABLENDER_QUERY query;
                     memset(&query, 0, sizeof(query));
                     query.m_size = 0x7C;
                     ALPHABLENDER_GEOMETRY *geometry = model->m_geometry;
-                    geometry->m_vtable->m_58(geometry, &query);
+                    geometry->m_vtable->QueryGeometry(geometry, &query);
                     if (query.m_result && query.m_result != 0x8000)
-                        seg->m_flags |= 2;
+                        segment->m_flags |= 2;
                 }
             }
-            level++;
-        } while (level < levels);
+            currentLevel++;
+        } while (currentLevel < levelTotal);
     }
     g_service->s25(geoID, 0);
-    m_handle = geoID;
+    m_geoId = geoID;
     return oldCount;
 }
 
 void ALPHABLENDER_ITEM::Remove(dword index)
 {
-    dword n = m_count;
-    memcpy(&m_records[index], &m_records[index + 1], sizeof(ALPHABLENDER_RECORD) * (n - index - 1));
-    m_count = n - 1;
+    dword oldCount = m_count;
+    memcpy(&m_records[index], &m_records[index + 1], sizeof(ALPHABLENDER_RECORD) * (oldCount - index - 1));
+    m_count = oldCount - 1;
     m_records = (ALPHABLENDER_RECORD *)realloc(m_records, m_count * 3 * sizeof(ALPHABLENDER_RECORD));
 }
 
@@ -187,11 +188,11 @@ void ALPHABLENDER_ITEM::SetMatrix(ALPHABLENDER_MATRIX *matrix)
     m_matrix = matrix;
     if (m_count > 0)
     {
-        ALPHABLENDER_RECORD *rec = m_records;
+        ALPHABLENDER_RECORD *record = m_records;
         for (dword i = m_count; i > 0; --i)
         {
-            rec->m_matrixA = matrix;
-            rec++;
+            record->m_matrixA = matrix;
+            record++;
         }
     }
 }

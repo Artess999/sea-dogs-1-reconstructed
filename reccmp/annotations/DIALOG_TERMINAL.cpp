@@ -154,7 +154,7 @@ unsigned long g_colorOurSpeechNormal;
 // GLOBAL: DIALOG_TERMINAL 0x1000d04c
 unsigned long g_colorOurSpeechActive;
 // GLOBAL: DIALOG_TERMINAL 0x1000d050
-char g_lDtor[2];
+char g_strFormatLong[2];
 // GLOBAL: DIALOG_TERMINAL 0x1000d054
 char g_idfFileName[33];
 // GLOBAL: DIALOG_TERMINAL 0x1000d078
@@ -162,19 +162,19 @@ char g_colors[7];
 // GLOBAL: DIALOG_TERMINAL 0x1000d080
 char g_npcName[9];
 // GLOBAL: DIALOG_TERMINAL 0x1000d08c
-char g_fmtDDD1[9];
+char g_strFormatInt3[9];
 // GLOBAL: DIALOG_TERMINAL 0x1000d098
 char g_npcSpeech[11];
 // GLOBAL: DIALOG_TERMINAL 0x1000d0a4
-char g_fmtDDD2[9];
+char g_strFormatInt3_2[9];
 // GLOBAL: DIALOG_TERMINAL 0x1000d0b0
 char g_ourSpeechNormal[18];
 // GLOBAL: DIALOG_TERMINAL 0x1000d0c4
-char g_fmtDDD3[9];
+char g_strFormatInt3_3[9];
 // GLOBAL: DIALOG_TERMINAL 0x1000d0d0
 char g_ourSpeechActive[18];
 // GLOBAL: DIALOG_TERMINAL 0x1000d0e4
-char g_fmtDDD4[9];
+char g_strFormatInt3_4[9];
 // GLOBAL: DIALOG_TERMINAL 0x1000d0f0
 char g_textures[9];
 // GLOBAL: DIALOG_TERMINAL 0x1000d0fc
@@ -192,33 +192,33 @@ char g_fontsIni[23];
 // GLOBAL: DIALOG_TERMINAL 0x1000d148
 char g_rgbNpcSpeech[15];
 // GLOBAL: DIALOG_TERMINAL 0x1000d158
-char g_dialogTerminal1[15];
+char g_strIniSectionDialogTerminal[15];
 // GLOBAL: DIALOG_TERMINAL 0x1000d168
-char g_fmtDDD5[9];
+char g_strFormatInt3_5[9];
 // GLOBAL: DIALOG_TERMINAL 0x1000d174
 char g_rgbOurSpeech[15];
 // GLOBAL: DIALOG_TERMINAL 0x1000d184
-char g_dialogTerminal2[15];
+char g_strIniSectionDialogTerminal_2[15];
 // GLOBAL: DIALOG_TERMINAL 0x1000d194
-char g_fmtDDD6[9];
+char g_strFormatInt3_6[9];
 // GLOBAL: DIALOG_TERMINAL 0x1000d1a0
-char g_fmtDDS[9];
+char g_strFormatIntIntStr[9];
 // GLOBAL: DIALOG_TERMINAL 0x1000d1ac
-char g_font2[5];
+char g_strIniKeyFont[5];
 // GLOBAL: DIALOG_TERMINAL 0x1000d1b4
-char g_dialogTerminal3[15];
+char g_strIniSectionDialogTerminal_3[15];
 // GLOBAL: DIALOG_TERMINAL 0x1000d1c4
 char g_fontShadow[12];
 // GLOBAL: DIALOG_TERMINAL 0x1000d1d0
-char g_dialogTerminal4[15];
+char g_strIniSectionDialogTerminal_4[15];
 // GLOBAL: DIALOG_TERMINAL 0x1000d1e0
-char g_fmtD[3];
+char g_strFormatInt[3];
 // GLOBAL: DIALOG_TERMINAL 0x1000d1e4
 char g_buttonTexture[23];
 // GLOBAL: DIALOG_TERMINAL 0x1000d1fc
 char g_wspopup[8];
 // GLOBAL: DIALOG_TERMINAL 0x1000d204
-char g_lInit[2];
+char g_strFormatLong_2[2];
 // GLOBAL: DIALOG_TERMINAL 0x1000d208
 char g_dtNext[8];
 // GLOBAL: DIALOG_TERMINAL 0x1000d210
@@ -226,91 +226,91 @@ char g_dtPrev[8];
 // GLOBAL: DIALOG_TERMINAL 0x1000d218
 char g_fmtDialogTexture[26];
 // GLOBAL: DIALOG_TERMINAL 0x1000d234
-char g_lCase8[2];
+char g_strFormatLong_3[2];
 // GLOBAL: DIALOG_TERMINAL 0x1000d238
-char g_lCase2[2];
+char g_strFormatLong_4[2];
 // GLOBAL: DIALOG_TERMINAL 0x1000d23c
 char g_fmtDialogPath[23];
 // GLOBAL: DIALOG_TERMINAL 0x1000d254
-char g_deadDlg1[11];
+char g_strDialogFile[11];
 // GLOBAL: DIALOG_TERMINAL 0x1000d260
-char g_deadNs[4];
+char g_strNs[4];
 // GLOBAL: DIALOG_TERMINAL 0x1000d264
-char g_deadDlg2[11];
+char g_strDialogFile_2[11];
 // GLOBAL: DIALOG_TERMINAL 0x1000d270
-char g_deadUnknown1[8];
+char g_strUnknown[8];
 // GLOBAL: DIALOG_TERMINAL 0x1000d278
-char g_deadRes1[23];
+char g_strDialogResourceFormat[23];
 // GLOBAL: DIALOG_TERMINAL 0x1000d290
-char g_deadRes2[23];
+char g_strDialogResourceFormat_2[23];
 // GLOBAL: DIALOG_TERMINAL 0x1000d2a8
-char g_deadNode1[5];
+char g_strNode[5];
 // GLOBAL: DIALOG_TERMINAL 0x1000d2b0
-char g_deadUnknown2[8];
+char g_strUnknown_2[8];
 // GLOBAL: DIALOG_TERMINAL 0x1000d2b8
-char g_deadRes3[23];
+char g_strDialogResourceFormat_3[23];
 // GLOBAL: DIALOG_TERMINAL 0x1000d2d0
-char g_deadRes4[23];
+char g_strDialogResourceFormat_4[23];
 // GLOBAL: DIALOG_TERMINAL 0x1000d2e8
-char g_deadNode2[5];
+char g_strNode_2[5];
 // GLOBAL: DIALOG_TERMINAL 0x1000d2f0
-char g_deadUnknown3[8];
+char g_strUnknown_3[8];
 // GLOBAL: DIALOG_TERMINAL 0x1000d2f8
-char g_deadRes5[23];
+char g_strDialogResourceFormat_5[23];
 // GLOBAL: DIALOG_TERMINAL 0x1000d310
-char g_fmtNumDot[7];
+char g_strFormatIntDotStr[7];
 // GLOBAL: DIALOG_TERMINAL 0x1000d318
-char g_fmtS[2];
+char g_strFormatS[2];
 // GLOBAL: DIALOG_TERMINAL 0x1000d31c
-char g_lSelect[2];
+char g_strFormatLong_5[2];
 // GLOBAL: DIALOG_TERMINAL 0x1000d320
 char g_punctuation[17];
 // GLOBAL: DIALOG_TERMINAL 0x1000d334
-char g_seps[4];
+char g_tagSeparators[4];
 // GLOBAL: DIALOG_TERMINAL 0x1000d338
 char g_exit[5];
 // GLOBAL: DIALOG_TERMINAL 0x1000d340
-char g_slash[2];
+char g_strPathBackslash[2];
 // GLOBAL: DIALOG_TERMINAL 0x1000d344
-char g_interfaceFormat[36];
+char g_strInterfaceIniFormat[36];
 // GLOBAL: DIALOG_TERMINAL 0x1000d368
-char g_hashA[4];
+char g_iniHashMarker[4];
 // GLOBAL: DIALOG_TERMINAL 0x1000d36c
-char g_hashB[4];
+char g_iniKeyDelim[4];
 // GLOBAL: DIALOG_TERMINAL 0x1000d370
-char g_appName[8];
+char g_strIniAppName[8];
 // GLOBAL: DIALOG_TERMINAL 0x1000d378
-char g_hashC[4];
+char g_iniNextMarker[4];
 // GLOBAL: DIALOG_TERMINAL 0x1000d37c
-char g_keyFormatDead[5];
+char g_strFormatHashStrHash_2[5];
 // GLOBAL: DIALOG_TERMINAL 0x1000d384
-char g_keyFormat[5];
+char g_strFormatHashStrHash[5];
 // GLOBAL: DIALOG_TERMINAL 0x1000d38c
-char g_atA[4];
+char g_iniAtMarker[4];
 // GLOBAL: DIALOG_TERMINAL 0x1000d390
-char g_atB[4];
+char g_iniAtKeyDelim[4];
 // GLOBAL: DIALOG_TERMINAL 0x1000d394
-char g_atC[4];
+char g_iniAtNextMarker[4];
 // GLOBAL: DIALOG_TERMINAL 0x1000d398
-char g_deadFormat1[12];
+char g_strFormatInt4[12];
 // GLOBAL: DIALOG_TERMINAL 0x1000d3a4
-char g_deadFormat2[15];
+char g_strFormatInt4Str[15];
 // GLOBAL: DIALOG_TERMINAL 0x1000d3b4
-char g_deadFormat3[12];
+char g_strFormatInt4_2[12];
 // GLOBAL: DIALOG_TERMINAL 0x1000d3c0
-char g_deadFormat4[15];
+char g_strFormatInt4Str_2[15];
 // GLOBAL: DIALOG_TERMINAL 0x1000d3d0
-char g_deadFormat5[6];
+char g_strFormatInt2[6];
 // GLOBAL: DIALOG_TERMINAL 0x1000e084
 void * g_path;
 // GLOBAL: DIALOG_TERMINAL 0x1000e088
 char g_dialogPath[260];
 // GLOBAL: DIALOG_TERMINAL 0x1000e18c
-char g_empty[16];
+char g_emptyStrings[16];
 // GLOBAL: DIALOG_TERMINAL 0x1000e19c
 char g_linkText[260];
 // GLOBAL: DIALOG_TERMINAL 0x1000e2a0
-char g_default[28];
+char g_iniDefaultValues[28];
 
 // VTABLE: DIALOG_TERMINAL 0x1000c0c8
 // class Entity {};

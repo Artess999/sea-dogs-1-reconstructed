@@ -34,13 +34,14 @@ int DT_TEXT::LoadFile(char *name)
     if (!name)
         return 0;
     strcpy(m_filename, name);
-    HANDLE h = CreateFileA(m_filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
-    if (h == INVALID_HANDLE_VALUE)
+    HANDLE fileHandle =
+        CreateFileA(m_filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    if (fileHandle == INVALID_HANDLE_VALUE)
         return 0;
-    m_fileSize = GetFileSize(h, 0);
+    m_fileSize = GetFileSize(fileHandle, 0);
     if (m_fileSize == (dword)-1)
     {
-        CloseHandle(h);
+        CloseHandle(fileHandle);
         return 0;
     }
     if (m_rawData)
@@ -49,17 +50,17 @@ int DT_TEXT::LoadFile(char *name)
     m_rawData = (char *)malloc(m_fileSize);
     if (!m_rawData)
     {
-        CloseHandle(h);
+        CloseHandle(fileHandle);
         return 0;
     }
-    dword read;
-    ReadFile(h, m_rawData, m_fileSize, &read, 0);
-    if (m_fileSize != read)
+    dword bytesRead;
+    ReadFile(fileHandle, m_rawData, m_fileSize, &bytesRead, 0);
+    if (m_fileSize != bytesRead)
     {
         if (m_rawData)
             free(m_rawData);
         m_rawData = 0;
-        CloseHandle(h);
+        CloseHandle(fileHandle);
         return 0;
     }
     if (m_textData)
@@ -68,14 +69,14 @@ int DT_TEXT::LoadFile(char *name)
     m_textData = (char *)malloc(m_fileSize);
     if (!m_textData)
     {
-        CloseHandle(h);
+        CloseHandle(fileHandle);
         if (m_rawData)
             free(m_rawData);
         m_rawData = 0;
         return 0;
     }
     memcpy(m_textData, m_rawData, m_fileSize);
-    CloseHandle(h);
+    CloseHandle(fileHandle);
     if (m_rawData && m_textData)
     {
         for (int i = 0; i < (int)m_fileSize; ++i)
@@ -84,22 +85,22 @@ int DT_TEXT::LoadFile(char *name)
                 m_textData[i] = 0;
         }
     }
-    int count = 0;
-    int pos = FindTag(count, 'N', &name);
-    if (pos >= 0)
+    int searchStart = 0;
+    int tagPos = FindTag(searchStart, 'N', &name);
+    if (tagPos >= 0)
     {
         while (1)
         {
-            if (count == 0)
+            if (searchStart == 0)
             {
                 SelectRecord(name);
                 break;
             }
-            ++count;
-            if (pos < 0)
+            ++searchStart;
+            if (tagPos < 0)
                 return 1;
-            pos = FindTag(pos + 1, 'N', &name);
-            if (pos < 0)
+            tagPos = FindTag(tagPos + 1, 'N', &name);
+            if (tagPos < 0)
                 return 1;
         }
     }
@@ -108,73 +109,73 @@ int DT_TEXT::LoadFile(char *name)
 
 int DT_TEXT::SelectIndex(int index)
 {
-    int count = 0;
-    char *str;
-    int pos = FindTag(0, 'N', &str);
-    if (pos < 0)
+    int recordIndex = 0;
+    char *recordName;
+    int tagPos = FindTag(0, 'N', &recordName);
+    if (tagPos < 0)
         return 0;
     while (1)
     {
-        if (count == index)
+        if (recordIndex == index)
             break;
-        ++count;
-        if (pos < 0)
+        ++recordIndex;
+        if (tagPos < 0)
             return 0;
-        pos = FindTag(pos + 1, 'N', &str);
-        if (pos < 0)
+        tagPos = FindTag(tagPos + 1, 'N', &recordName);
+        if (tagPos < 0)
             return 0;
     }
-    return SelectRecord(str);
+    return SelectRecord(recordName);
 }
 
 int DT_TEXT::SelectRecord(char *name)
 {
-    char *v2 = name;
-    int pos = -1;
+    char *requestedName = name;
+    int tagPos = -1;
     while (1)
     {
-        ++pos;
-        pos = FindTag(pos, 'N', &name);
-        if (pos < 0)
+        ++tagPos;
+        tagPos = FindTag(tagPos, 'N', &name);
+        if (tagPos < 0)
             return 0;
-        if (_strcmpi(v2, name) == 0)
+        if (_strcmpi(requestedName, name) == 0)
             break;
     }
     m_recordName = name;
-    m_recordIndex = pos;
-    if (FindTag(pos, 'T', &name) < 0)
+    m_recordIndex = tagPos;
+    if (FindTag(tagPos, 'T', &name) < 0)
         m_recordTitle = 0;
     else
         m_recordTitle = name;
     m_linkCount = 0;
-    if (m_rawData && pos + 1 >= 0)
+    if (m_rawData && tagPos + 1 >= 0)
     {
-        ++pos;
+        ++tagPos;
         while (1)
         {
-            pos = FindTag(pos, '*', &name);
-            if (pos < 0)
+            tagPos = FindTag(tagPos, '*', &name);
+            if (tagPos < 0)
                 break;
-            char c = m_rawData[pos + 1];
-            if (c == 'L')
+            char tagType = m_rawData[tagPos + 1];
+            if (tagType == 'L')
             {
-                if (pos < 0)
+                if (tagPos < 0)
                     break;
-                if (IsLinkOne(pos))
+                if (IsLinkOne(tagPos))
                 {
                     m_links[m_linkCount].m_name = name;
-                    m_links[m_linkCount].m_tag = (dword)pos;
-                    if (FindTextTag(pos + 1, &name) >= 0)
+                    m_links[m_linkCount].m_tag = (dword)tagPos;
+                    if (FindTextTag(tagPos + 1, &name) >= 0)
                         m_links[m_linkCount].m_title = name;
                     ++m_linkCount;
                 }
-                ++pos;
+                ++tagPos;
                 continue;
             }
-            if (c == 'N')
+            if (tagType == 'N')
                 break;
-            ++pos;
-            if (pos < 0 || pos > (int)m_fileSize)
+            ++tagPos;
+            if (tagPos < 0 || tagPos > (int)m_fileSize)
                 break;
         }
     }
@@ -183,28 +184,28 @@ int DT_TEXT::SelectRecord(char *name)
 
 int DT_TEXT::IsLinkOne(int pos)
 {
-    char *data = m_rawData;
-    char c = data[pos];
-    if (c == '<' && data[pos + 1] == 'L')
+    char *rawData = m_rawData;
+    char tagChar = rawData[pos];
+    if (tagChar == '<' && rawData[pos + 1] == 'L')
     {
-        int limit = (int)m_fileSize - 1;
-        int commas = 0;
-        if (pos < limit)
+        int scanLimit = (int)m_fileSize - 1;
+        int commaCount = 0;
+        if (pos < scanLimit)
         {
             while (1)
             {
-                char ch = data[pos];
-                if (ch == ',')
-                    ++commas;
-                if (commas == 2)
+                char currentChar = rawData[pos];
+                if (currentChar == ',')
+                    ++commaCount;
+                if (commaCount == 2)
                     break;
-                if (ch == '>')
+                if (currentChar == '>')
                     return 0;
-                if (++pos >= limit)
+                if (++pos >= scanLimit)
                     return 0;
             }
-            c = data[pos + 1];
-            return c == '1';
+            tagChar = rawData[pos + 1];
+            return tagChar == '1';
         }
     }
     return 0;
@@ -212,118 +213,118 @@ int DT_TEXT::IsLinkOne(int pos)
 
 int DT_TEXT::FindTag(int start, char tag, char **out)
 {
-    int found = 0;
+    int tagFound = 0;
     if (start < 0)
         return -1;
-    int size = (int)m_fileSize;
-    if (start >= size)
+    int dataSize = (int)m_fileSize;
+    if (start >= dataSize)
         return -1;
-    char *raw = m_rawData;
-    if (!raw)
+    char *rawData = m_rawData;
+    if (!rawData)
         return -1;
-    int wildcard = 0;
+    int isWildcard = 0;
     if (tag == '*')
-        wildcard = 1;
-    int result = -1;
-    int pos = start;
-    while (!found || raw[pos] != '>')
+        isWildcard = 1;
+    int tagStart = -1;
+    int scanPos = start;
+    while (!tagFound || rawData[scanPos] != '>')
     {
-        if (raw[pos] == '<')
+        if (rawData[scanPos] == '<')
         {
-            if (pos >= size - 1)
+            if (scanPos >= dataSize - 1)
                 return -1;
-            if (wildcard)
+            if (isWildcard)
             {
-                found = 1;
-                result = pos;
-                char *p = raw + pos + 2;
-                int count = 0;
+                tagFound = 1;
+                tagStart = scanPos;
+                char *tokenStart = rawData + scanPos + 2;
+                int tokenLength = 0;
                 while (1)
                 {
-                    char c = p[count];
-                    int j = 0;
-                    for (j = 0; j < 4; ++j)
+                    char ch = tokenStart[tokenLength];
+                    int sepIndex = 0;
+                    for (sepIndex = 0; sepIndex < 4; ++sepIndex)
                     {
-                        if (c == g_seps[j])
+                        if (ch == g_tagSeparators[sepIndex])
                             break;
                     }
-                    if (j == 4)
+                    if (sepIndex == 4)
                         break;
-                    ++count;
+                    ++tokenLength;
                 }
-                pos += count + 2;
-                *out = m_textData + pos;
+                scanPos += tokenLength + 2;
+                *out = m_textData + scanPos;
             }
-            else if (raw[pos + 1] == tag)
+            else if (rawData[scanPos + 1] == tag)
             {
-                found = 1;
-                result = pos;
-                char *p = raw + pos + 2;
-                int count = 0;
+                tagFound = 1;
+                tagStart = scanPos;
+                char *tokenStart = rawData + scanPos + 2;
+                int tokenLength = 0;
                 while (1)
                 {
-                    char c = p[count];
-                    int j = 0;
-                    for (j = 0; j < 4; ++j)
+                    char ch = tokenStart[tokenLength];
+                    int sepIndex = 0;
+                    for (sepIndex = 0; sepIndex < 4; ++sepIndex)
                     {
-                        if (c == g_seps[j])
+                        if (ch == g_tagSeparators[sepIndex])
                             break;
                     }
-                    if (j == 4)
+                    if (sepIndex == 4)
                         break;
-                    ++count;
+                    ++tokenLength;
                 }
-                pos += count + 2;
-                *out = m_textData + pos;
+                scanPos += tokenLength + 2;
+                *out = m_textData + scanPos;
             }
         }
-        if (++pos >= size)
+        if (++scanPos >= dataSize)
             return -1;
     }
-    m_textData[pos] = 0;
-    return result;
+    m_textData[scanPos] = 0;
+    return tagStart;
 }
 
 int DT_TEXT::GetLink(int index, const char **out)
 {
     *out = 0;
-    char *raw = m_rawData;
-    if (!raw)
+    char *rawData = m_rawData;
+    if (!rawData)
         return 0;
     if (index < 0 || index >= m_linkCount)
         return 0;
-    int tag = (int)m_links[index].m_tag;
-    if (raw[tag] != '<')
+    int tagPos = (int)m_links[index].m_tag;
+    if (rawData[tagPos] != '<')
         return 0;
-    if (raw[tag + 1] != 'L')
+    if (rawData[tagPos + 1] != 'L')
         return 0;
-    int commas = 0;
-    int pos = tag;
-    if (pos >= (int)m_fileSize - 1)
+    int commaCount = 0;
+    int scanPos = tagPos;
+    if (scanPos >= (int)m_fileSize - 1)
         return 0;
     while (1)
     {
-        char c = raw[pos];
-        if (c == ',')
-            ++commas;
-        if (commas == 3)
+        char ch = rawData[scanPos];
+        if (ch == ',')
+            ++commaCount;
+        if (commaCount == 3)
             break;
-        if (c != '>' && ++pos < (int)m_fileSize - 1)
+        if (ch != '>' && ++scanPos < (int)m_fileSize - 1)
             continue;
         return 0;
     }
-    char name[256];
-    strcpy(name, m_textData + pos + 1);
-    char *field;
-    if (FindActionTag(tag + 1, &field) >= 0)
+    char targetName[256];
+    strcpy(targetName, m_textData + scanPos + 1);
+    char *actionField;
+    if (FindActionTag(tagPos + 1, &actionField) >= 0)
     {
-        strcpy(g_linkText, field);
+        strcpy(g_linkText, actionField);
         *out = g_linkText;
     }
     else
         *out = 0;
-    if (_strcmpi(name, g_exit) == 0)
+    if (_strcmpi(targetName, g_exit) == 0)
         return 0;
-    SelectRecord(name);
+    SelectRecord(targetName);
     return 1;
 }
