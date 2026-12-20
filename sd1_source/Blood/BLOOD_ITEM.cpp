@@ -8,44 +8,44 @@ static long s_texture = -1;
 
 BLOOD_ITEM::BLOOD_ITEM()
 {
-    m_04 = 1;
+    m_free = 1;
 }
 
 BLOOD_ITEM::~BLOOD_ITEM()
 {
 }
 
-void BLOOD_ITEM::Spawn(float *mat, float *scale, BLOOD_FRAME *frame)
+void BLOOD_ITEM::Spawn(float *matrix, float *scale, BLOOD_FRAME *frame)
 {
 
-    float px = mat[4] * scale[1] + scale[2] * mat[8] + mat[0] * scale[0] + mat[12];
-    float py = mat[1] * scale[0] + mat[5] * scale[1] + scale[2] * mat[9] + mat[13];
-    float pz = mat[2] * scale[0] + mat[6] * scale[1] + scale[2] * mat[10] + mat[14];
+    float positionX = matrix[4] * scale[1] + scale[2] * matrix[8] + matrix[0] * scale[0] + matrix[12];
+    float positionY = matrix[1] * scale[0] + matrix[5] * scale[1] + scale[2] * matrix[9] + matrix[13];
+    float positionZ = matrix[2] * scale[0] + matrix[6] * scale[1] + scale[2] * matrix[10] + matrix[14];
 
-    for (int i = 0; i < 32; ++i)
+    for (int vertexIndex = 0; vertexIndex < 32; ++vertexIndex)
     {
-        m_vertex[i].m_00 = 0;
-        m_vertex[i].x = px;
-        m_vertex[i].y = py;
-        m_vertex[i].z = pz;
-        m_vertex[i].u = 0.005f;
-        m_vertex[i].m_14 = 0;
-        m_vertex[i].color = 0xFFFFFF;
-        m_vertex[i].m_1C = 0;
+        m_vertex[vertexIndex].m_00 = 0;
+        m_vertex[vertexIndex].x = positionX;
+        m_vertex[vertexIndex].y = positionY;
+        m_vertex[vertexIndex].z = positionZ;
+        m_vertex[vertexIndex].u = 0.005f;
+        m_vertex[vertexIndex].m_14 = 0;
+        m_vertex[vertexIndex].color = 0xFFFFFF;
+        m_vertex[vertexIndex].m_1C = 0;
 
-        float rnd = (float)rand() * (1.5f / 32767.0f) + 0.5f;
+        float randomScale = (float)rand() * (1.5f / 32767.0f) + 0.5f;
 
-        m_vel[i][0] = ((float)rand() * (1.4f / 32767.0f) + 0.3f) * rnd * mat[8];
-        m_vel[i][1] = ((float)rand() * (0.6f / 32767.0f) + 0.7f) * mat[9] * rnd;
-        m_vel[i][2] = ((float)rand() * (1.4f / 32767.0f) + 0.3f) * mat[10] * rnd;
+        m_vel[vertexIndex][0] = ((float)rand() * (1.4f / 32767.0f) + 0.3f) * randomScale * matrix[8];
+        m_vel[vertexIndex][1] = ((float)rand() * (0.6f / 32767.0f) + 0.7f) * matrix[9] * randomScale;
+        m_vel[vertexIndex][2] = ((float)rand() * (1.4f / 32767.0f) + 0.3f) * matrix[10] * randomScale;
     }
 
-    m_04 = 0;
+    m_free = 0;
 }
 
 char BLOOD_ITEM::Update(SERVICE *service, dword delta)
 {
-    char result = m_04;
+    char result = m_free;
 
     if (!result)
     {
@@ -55,24 +55,24 @@ char BLOOD_ITEM::Update(SERVICE *service, dword delta)
         float gravity = (float)delta * 0.009800001f;
         float step = (float)delta * 0.001f;
 
-        for (int i = 0; i < 32; ++i)
+        for (int vertexIndex = 0; vertexIndex < 32; ++vertexIndex)
         {
-            m_vel[i][1] -= gravity;
+            m_vel[vertexIndex][1] -= gravity;
 
-            m_vertex[i].x += step * m_vel[i][0];
-            m_vertex[i].y += step * m_vel[i][1];
-            m_vertex[i].z += step * m_vel[i][2];
+            m_vertex[vertexIndex].x += step * m_vel[vertexIndex][0];
+            m_vertex[vertexIndex].y += step * m_vel[vertexIndex][1];
+            m_vertex[vertexIndex].z += step * m_vel[vertexIndex][2];
 
-            m_04 &= (m_vertex[i].y < 0.0f);
+            m_free &= (m_vertex[vertexIndex].y < 0.0f);
 
-            long shade = (long)(m_vertex[i].y * 364.28571f);
+            long shade = (long)(m_vertex[vertexIndex].y * 364.28571f);
 
             if (shade > 255)
                 shade = 255;
             else if (shade < 0)
                 shade = 0;
 
-            m_vertex[i].color = (dword)((shade << 16) | (shade << 8) | shade);
+            m_vertex[vertexIndex].color = (dword)((shade << 16) | (shade << 8) | shade);
         }
 
         service->v27(0x0E, 0);

@@ -34,7 +34,7 @@ dword FOUNTAIN::Init(void *api)
 
     m_coord = (FOUNTAIN_COORD *)m_api->v40(m_api->v42((char *)"coordinator", 0));
 
-    m_0C = 1;
+    m_flags = 1;
     memset(m_matrix, 0, sizeof(m_matrix));
     m_matrix[15] = 1.0f;
     m_matrix[10] = 1.0f;
@@ -51,34 +51,34 @@ dword FOUNTAIN::ProcessMessage(MESSAGE *message)
 
     if (message->head.type == 0x0E)
     {
-        VEC3_UNION vec;
-        vec.x = cursor.floats[0];
-        vec.y = 0.0f;
-        vec.z = cursor.floats[1];
+        VEC3_UNION position;
+        position.x = cursor.floats[0];
+        position.y = 0.0f;
+        position.z = cursor.floats[1];
 
-        m_service3->v01((char *)"fountain", vec.f, 0);
-        Spawn(vec.x, vec.z);
+        m_service3->v01((char *)"fountain", position.f, 0);
+        Spawn(position.x, position.z);
     }
     return 0;
 }
 
 void FOUNTAIN::Spawn(float x, float y)
 {
-    int index;
+    int particleIndex;
 
-    for (index = 0; index < m_count; index++)
+    for (particleIndex = 0; particleIndex < m_count; particleIndex++)
     {
-        if (!m_particles[index].active)
+        if (!m_particles[particleIndex].active)
         {
-            m_particles[index].Setup(x, y, g_mesh.RandType(), m_coord);
+            m_particles[particleIndex].Setup(x, y, g_mesh.RandType(), m_coord);
             return;
         }
     }
 
     m_count += 16;
     m_particles = (FOUNTAIN_PARTICLE *)realloc(m_particles, sizeof(FOUNTAIN_PARTICLE) * m_count);
-    memset(&m_particles[index], 0, 16 * sizeof(FOUNTAIN_PARTICLE));
-    m_particles[index].Setup(x, y, g_mesh.RandType(), m_coord);
+    memset(&m_particles[particleIndex], 0, 16 * sizeof(FOUNTAIN_PARTICLE));
+    m_particles[particleIndex].Setup(x, y, g_mesh.RandType(), m_coord);
 }
 
 dword FOUNTAIN::Realize(dword delta)
@@ -101,20 +101,20 @@ dword FOUNTAIN::f4(dword delta, dword viewIndex)
     // The engine view descriptor: camera position at +0x18, look at +0x24.
     struct FOUNTAIN_VIEW
     {
-        char pad0[0x18];
+        char pad_00[0x18];
         float pos[3];
         float dir[3];
     };
 
     FOUNTAIN_VIEW *view = (FOUNTAIN_VIEW *)m_api->v75(m_api->v73(viewIndex));
-    float dt = (float)delta * 0.001f;
+    float deltaSeconds = (float)delta * 0.001f;
 
-    for (int i = 0; i < m_count; i++)
+    for (int particleIndex = 0; particleIndex < m_count; particleIndex++)
     {
-        if (m_particles[i].active)
+        if (m_particles[particleIndex].active)
         {
-            m_particles[i].Update(dt, view->pos[0], view->pos[2]);
-            g_mesh.Render(&m_particles[i], m_sea);
+            m_particles[particleIndex].Update(deltaSeconds, view->pos[0], view->pos[2]);
+            g_mesh.Render(&m_particles[particleIndex], m_sea);
             g_mesh.Submit(m_renderer);
         }
     }

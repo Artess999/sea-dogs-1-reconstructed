@@ -19,20 +19,20 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword delta, dword);
     virtual dword ProcessMessage(MESSAGE *message);
 
-    dword m_04;            // +0x004
-    dword m_08;            // +0x008
+    dword unk_04;          // +0x004
+    dword unk_08;          // +0x008
     dword m_flags;         // +0x00C
-    char m_pad10[0x74];    // +0x010 .. +0x083
+    char pad_010[0x74];    // +0x010 .. +0x083
     VAPI *m_api;           // +0x084
     SERVICE *m_service;    // +0x088
     BLOOD_ITEM **m_items;  // +0x08C
     dword m_count;         // +0x090
 
 private:
-    dword Spawn(dword index, dword target);
+    dword Spawn(dword index, dword targetId);
 };
 
 #endif

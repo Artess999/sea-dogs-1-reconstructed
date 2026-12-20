@@ -4,15 +4,15 @@
 
 // FOUNTAIN.dll: particle record methods (one translation unit).
 
-void FOUNTAIN_PARTICLE::Setup(float px, float py, int ptype, FOUNTAIN_COORD *coord)
+void FOUNTAIN_PARTICLE::Setup(float positionX, float positionY, int particleType, FOUNTAIN_COORD *coordinator)
 {
-    if (coord)
+    if (coordinator)
     {
-        field18 = coord->GetFloat(3);
-        field1C = (float)coord->GetInt(0) * 0.0039215689f;
-        coord->GetVec3(2, &colour);
+        speedScale = coordinator->GetFloat(3);
+        fadeCap = (float)coordinator->GetInt(0) * 0.0039215689f;
+        coordinator->GetVec3(2, &colour);
 
-        float scale = coord->GetFloat(2);
+        float scale = coordinator->GetFloat(2);
         VEC3_UNION *color = &colour;
         color->x = scale * color->x;
         color->y = scale * color->y;
@@ -25,13 +25,13 @@ void FOUNTAIN_PARTICLE::Setup(float px, float py, int ptype, FOUNTAIN_COORD *coo
     {
         VEC3_UNION white = {255.0f, 255.0f, 255.0f};
         colour = white;
-        field18 = 0.0f;
-        field1C = 0.0f;
+        speedScale = 0.0f;
+        fadeCap = 0.0f;
     }
 
-    type = ptype;
-    x = px;
-    y = py;
+    type = particleType;
+    x = positionX;
+    y = positionY;
     age = 0.0f;
     active = 1;
 }
@@ -41,17 +41,17 @@ void FOUNTAIN_PARTICLE::Update(float delta, float camX, float camZ)
     if (!active)
         return;
 
-    float t = delta + age;
-    age = t;
+    float currentAge = delta + age;
+    age = currentAge;
 
-    float dx = x - camX;
-    float dz = y - camZ;
-    float v = (float)sqrt(dz * dz + dx * dx) * 0.2f;
-    v = v * (field18 + 0.01f);
-    if (v > field1C)
-        v = field1C;
+    float offsetX = x - camX;
+    float offsetZ = y - camZ;
+    float attenuation = (float)sqrt(offsetZ * offsetZ + offsetX * offsetX) * 0.2f;
+    attenuation = attenuation * (speedScale + 0.01f);
+    if (attenuation > fadeCap)
+        attenuation = fadeCap;
 
-    float fade = 0.3f - v;
+    float fade = 0.3f - attenuation;
     if (fade > 1.0f)
         fade = 1.0f;
     if (fade < 0.0f)
@@ -62,7 +62,7 @@ void FOUNTAIN_PARTICLE::Update(float delta, float camX, float camZ)
     int blue = (int)(fade * b);
     color = ((dword)red << 16) | ((dword)green << 8) | (dword)blue;
 
-    if (t >= 1.0f)
+    if (currentAge >= 1.0f)
     {
         age = 1.0f;
         active = 0;
@@ -71,8 +71,8 @@ void FOUNTAIN_PARTICLE::Update(float delta, float camX, float camZ)
 
 float FOUNTAIN_PARTICLE::AgeClamped()
 {
-    float v = age;
-    if (v >= 0.999f)
-        v = 0.999f;
-    return v;
+    float clampedAge = age;
+    if (clampedAge >= 0.999f)
+        clampedAge = 0.999f;
+    return clampedAge;
 }

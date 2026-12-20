@@ -13,7 +13,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
         return 0;
 
     item->m_texture = (dword)-1;
-    item->m_FC = (dword)-1;
+    item->m_notifyId = (dword)-1;
 
     return item;
 }
@@ -51,7 +51,7 @@ dword WS_SPIN::Init(void *api)
 
     m_flags = 0;
 
-    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_FC2, (dword)-1, "l", 0);
+    (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_unusedChild, (dword)-1, "l", 0);
 
     m_api->v62(1, m_id, 2);
 
@@ -67,7 +67,7 @@ dword WS_SPIN::Realize(dword delta)
     return 0;
 }
 
-dword WS_SPIN::f4(dword a, dword b)
+dword WS_SPIN::f4(dword, dword)
 {
 
     return 0;
@@ -77,45 +77,45 @@ dword WS_SPIN::f4(dword a, dword b)
 // the normalised m_rect and the layout flags, and forward each to its child.
 void WS_SPIN::Layout()
 {
-    RECT_F r = m_rect;
-    RECT_F tmp;
+    RECT_F editRect = m_rect;
+    RECT_F buttonRect;
 
     if (m_flags & 0x200)
     {
-        tmp = m_rect;
-        tmp.right = (m_rect.bottom - m_rect.top) + tmp.left;
-        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_btnLeft, m_id, "s", 0x10, &tmp);
+        buttonRect = m_rect;
+        buttonRect.right = (m_rect.bottom - m_rect.top) + buttonRect.left;
+        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_btnLeft, m_id, "s", 0x10, &buttonRect);
         (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_btnLeft, m_id, "s", 2, "<");
 
-        r.left = tmp.right + 0.00125f;
+        editRect.left = buttonRect.right + 0.00125f;
 
-        tmp = m_rect;
-        tmp.left = tmp.right - (m_rect.bottom - m_rect.top);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_btnRight, m_id, "s", 0x10, &tmp);
+        buttonRect = m_rect;
+        buttonRect.left = buttonRect.right - (m_rect.bottom - m_rect.top);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_btnRight, m_id, "s", 0x10, &buttonRect);
         (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_btnRight, m_id, "s", 2, ">");
 
-        r.right = tmp.left - 0.00125f;
+        editRect.right = buttonRect.left - 0.00125f;
     }
 
     if (m_flags & 0x400)
     {
-        tmp = m_rect;
-        tmp.bottom = (m_rect.right - m_rect.left) + tmp.top;
-        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_btnLeft, m_id, "s", 0x10, &tmp);
+        buttonRect = m_rect;
+        buttonRect.bottom = (m_rect.right - m_rect.left) + buttonRect.top;
+        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_btnLeft, m_id, "s", 0x10, &buttonRect);
         (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_btnLeft, m_id, "s", 2, "^");
 
-        r.top = tmp.bottom + 0.00125f;
+        editRect.top = buttonRect.bottom + 0.00125f;
 
-        tmp = m_rect;
-        tmp.top = tmp.bottom - (m_rect.right - m_rect.left);
-        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_btnRight, m_id, "s", 0x10, &tmp);
+        buttonRect = m_rect;
+        buttonRect.top = buttonRect.bottom - (m_rect.right - m_rect.left);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_btnRight, m_id, "s", 0x10, &buttonRect);
         (VAPI_EVENT_OF(m_api))(m_api, 0x38B, m_btnLeft, m_id, "s", 2, "&");
 
-        r.bottom = tmp.top + 0.00125f;
+        editRect.bottom = buttonRect.top + 0.00125f;
     }
 
     if ((long)m_edit > 0)
-        (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_edit, (dword)-1, "s", 0x10, &r);
+        (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_edit, (dword)-1, "s", 0x10, &editRect);
 }
 
 dword WS_SPIN::ProcessMessage(MESSAGE *message)
@@ -125,7 +125,7 @@ dword WS_SPIN::ProcessMessage(MESSAGE *message)
 
     MESSAGE_HEAD msg = message->head;
     WS_SPIN_MESSAGE_CURSOR cursor = {&message->reserved};
-    dword id = (dword)(msg.id - 16);
+    dword idOffset = (dword)(msg.id - 16);
 
     switch ((long)msg.type)
     {
@@ -133,10 +133,10 @@ dword WS_SPIN::ProcessMessage(MESSAGE *message)
         {
             m_value = (long)*cursor.words++;
 
-            if (id > 4)
+            if (idOffset > 4)
                 m_min = (long)*cursor.words++;
 
-            if (id > 8)
+            if (idOffset > 8)
                 m_max = (long)*cursor.words;
 
             if (m_value < m_min)
@@ -145,16 +145,17 @@ dword WS_SPIN::ProcessMessage(MESSAGE *message)
             if (m_value > m_max)
                 m_value = m_max;
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x38D, m_FC, m_id, "ll", m_value, (dword)m_owner);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x38D, m_notifyId, m_id, "ll", m_value, (dword)m_owner);
             break;
         }
 
         case 0x38B:
         {
-            long len;
+            long textLength;
 
-            if ((len = (long)cursor.string->length, (long)m_edit > 0 && m_owner))
-                (VAPI_EVENT_OF(m_owner))(m_owner, 0x38B, (dword)m_edit, (dword)-1, "s", len, cursor.string->text);
+            if ((textLength = (long)cursor.string->length, (long)m_edit > 0 && m_owner))
+                (VAPI_EVENT_OF(m_owner))(m_owner, 0x38B, (dword)m_edit, (dword)-1, "s", textLength,
+                                         cursor.string->text);
 
             Layout();
             return 0;
@@ -179,7 +180,7 @@ dword WS_SPIN::ProcessMessage(MESSAGE *message)
             return 0;
 
         case 0x387:
-            m_CC = 0;
+            unk_CC = 0;
             m_rect = cursor.rect->rect;
             m_screenRect = cursor.rect->rect;
 
@@ -193,29 +194,29 @@ dword WS_SPIN::ProcessMessage(MESSAGE *message)
             return 0;
 
         case 0x38A:
-            m_FC = cursor.words[0];
+            m_notifyId = cursor.words[0];
             m_owner = cursor.pointers[1];
             return 0;
 
         case 0x38D:
         {
-            long delta = (long)*cursor.words;
+            long valueDelta = (long)*cursor.words;
 
             if (msg.command == m_btnLeft)
             {
-                m_value -= delta;
+                m_value -= valueDelta;
                 if (m_value < m_min)
                     m_value = (m_flags & 0x4000) ? m_max : m_min;
             }
 
             if (msg.command == m_btnRight)
             {
-                m_value += delta;
+                m_value += valueDelta;
                 if (m_value > m_max)
                     m_value = (m_flags & 0x4000) ? m_min : m_max;
             }
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x38D, m_FC, m_id, "ll", m_value, (dword)m_owner);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x38D, m_notifyId, m_id, "ll", m_value, (dword)m_owner);
             break;
         }
 
@@ -226,7 +227,7 @@ dword WS_SPIN::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword WS_SPIN::f5(dword a, dword b, dword c)
+dword WS_SPIN::f5(dword, dword, dword)
 {
 
     return 0;
