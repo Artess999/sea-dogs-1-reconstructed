@@ -21,7 +21,7 @@ union FIRE1_MESSAGE_CURSOR
 // FIRE1.dll: the two-triangle "fire2.tf" flame with two attached nodes and a
 // "fire_tn" sound. Object 0x1A0 - the shared 0x158 base prefix, then the
 // texture/frame/handles clock, the two node handles, the sound handle, the
-// animation offsets and the api/renderer/service2 triple at +0x194..+0x19F.
+// animation offsets and the api/renderer/sound service triple at +0x194..+0x19F.
 // layout the other billboard modules use.
 struct FIRE1_STATE
 {
@@ -80,7 +80,7 @@ public:
     virtual ~FIRE1()
     {
         if (m_soundHandle >= 0)
-            m_service2->ControlSound(m_soundHandle, 0);
+            m_soundService->ControlSound(m_soundHandle, 0);
         if (m_firstNodeHandle >= 0)
             m_renderer->RemoveLight(m_firstNodeHandle);
         if (m_secondNodeHandle >= 0)
@@ -110,7 +110,7 @@ public:
     RENDER_NODE_UNION *m_secondNode;  // +0x190 second node pointer
     VAPI *m_api;               // +0x194
     SERVICE *m_renderer;       // +0x198 context 2
-    SOUND_API *m_service2;     // +0x19C context 3
+    SOUND_API *m_soundService;  // +0x19C context 3
 };
 
 #endif
