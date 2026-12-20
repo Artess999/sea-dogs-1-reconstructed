@@ -5,10 +5,10 @@
 
 FLY_BASE::FLY_BASE()
 {
-    memset(m_84, 0, 0x40);
-    memset(m_104, 0, 0x0C);
+    memset(unk_84, 0, 0x40);
+    memset(unk_104, 0, 0x0C);
     memset(m_pos, 0, 0x18);
-    m_18 = 1;
+    unk_18 = 1;
     m_handle = -1;
 }
 
@@ -28,14 +28,14 @@ dword FLY_BASE::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword FLY_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
+dword FLY_BASE::SetAllValues(dword posX, dword posY, dword posZ, dword dirX, dword dirY, dword dirZ)
 {
-    m_bits[0] = a;
-    m_bits[1] = b;
-    m_bits[2] = c;
-    m_bits[3] = d;
-    m_bits[4] = e;
-    m_bits[5] = f;
+    m_bits[0] = posX;
+    m_bits[1] = posY;
+    m_bits[2] = posZ;
+    m_bits[3] = dirX;
+    m_bits[4] = dirY;
+    m_bits[5] = dirZ;
     return 1;
 }
 
@@ -45,7 +45,7 @@ dword FLY_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FLY_BASE::f4(dword a, dword b)
+dword FLY_BASE::f4(dword, dword)
 {
     return 1;
 }
@@ -69,8 +69,8 @@ dword FLY::Init(void *api)
     if (!m_node)
         return 0;
 
-    m_particles_api = (SERVICE *)m_api->v59(m_api->v50(), 3);
-    if (!m_particles_api)
+    m_particleService = (SERVICE *)m_api->v59(m_api->v50(), 3);
+    if (!m_particleService)
         return 0;
 
     m_flags = 0x11;
@@ -79,15 +79,15 @@ dword FLY::Init(void *api)
         return 0;
 
     m_count = 0;
-    m_158 = 1;
-    m_time = 0;
+    m_drawAllowed = 1;
+    m_elapsedTime = 0;
     return 1;
 }
 
-dword FLY::f4(dword a, dword b)
+dword FLY::f4(dword, dword)
 {
 
-    if (!m_count || !m_158)
+    if (!m_count || !m_drawAllowed)
         return -1;
 
     m_service->v27(0x0F, 0);
@@ -96,8 +96,9 @@ dword FLY::f4(dword a, dword b)
     m_service->v27(0x14, 2);
     m_service->v27(0x0E, 0);
 
-    for (dword i = 0; i < 32; ++i)
-        m_service->v11(m_particles[i].x, m_particles[i].y, m_particles[i].z, 0.02f, (dword)m_texture, 1.0f, 1, 1, 0);
+    for (dword particleIndex = 0; particleIndex < 32; ++particleIndex)
+        m_service->v11(m_particles[particleIndex].x, m_particles[particleIndex].y, m_particles[particleIndex].z, 0.02f,
+                       (dword)m_texture, 1.0f, 1, 1, 0);
 
     m_service->v27(0x0E, 1);
     m_service->v27(0x1B, 0);
@@ -123,47 +124,47 @@ dword FLY::ProcessMessage(MESSAGE *message)
         m_dir[1] = 1.0f;
         m_dir[2] = 0.0f;
 
-        for (dword i = 0; i < 32; ++i)
+        for (dword particleIndex = 0; particleIndex < 32; ++particleIndex)
         {
             double phase;
 
-            m_particles[i].x = m_pos[0];
-            m_particles[i].y = m_pos[0];
-            m_particles[i].z = m_pos[0];
+            m_particles[particleIndex].x = m_pos[0];
+            m_particles[particleIndex].y = m_pos[0];
+            m_particles[particleIndex].z = m_pos[0];
 
             phase = rand() * 6.28318530718;
-            m_particles[i].c0 = phase * 0.00003051850947599719;
+            m_particles[particleIndex].phaseCoeff0 = phase * 0.00003051850947599719;
             phase = rand() * 6.28318530718;
-            m_particles[i].c1 = phase * 0.00003051850947599719;
+            m_particles[particleIndex].phaseCoeff1 = phase * 0.00003051850947599719;
             phase = rand() * 6.28318530718;
-            m_particles[i].c2 = phase * 0.00003051850947599719;
+            m_particles[particleIndex].phaseCoeff2 = phase * 0.00003051850947599719;
         }
 
         FLY_VEC3 centre(m_pos[0], m_pos[2], m_pos[2]);
 
-        m_count = m_particles_api->v01("fly", centre.f, 1);
+        m_count = m_particleService->v01("fly", centre.f, 1);
     }
     return 1;
 }
 
 dword FLY::Realize(dword delta)
 {
-    FLY_VEC3 v = m_node->pos;
+    FLY_VEC3 nodePosition = m_node->pos;
 
-    m_158 = 1;
+    m_drawAllowed = 1;
 
-    float dz = v.z - m_pos[2];
-    float dx = v.x - m_pos[0];
+    float deltaZ = nodePosition.z - m_pos[2];
+    float deltaX = nodePosition.x - m_pos[0];
 
-    m_dist2 = dx * dx + dz * dz;
+    m_distanceSquared = deltaX * deltaX + deltaZ * deltaZ;
 
-    if (m_dist2 >= 12.0f)
-        m_158 = 0;
+    if (m_distanceSquared >= 12.0f)
+        m_drawAllowed = 0;
 
-    if (m_dist2 >= 1.0f)
+    if (m_distanceSquared >= 1.0f)
     {
         if (m_count > 0)
-            m_particles_api->v03((dword)m_count, 0);
+            m_particleService->v03((dword)m_count, 0);
 
         m_count = -1;
     }
@@ -171,27 +172,27 @@ dword FLY::Realize(dword delta)
     {
         FLY_VEC3 centre(m_pos[0], m_pos[2], m_pos[2]);
 
-        m_count = m_particles_api->v01("fly", centre.f, 1);
+        m_count = m_particleService->v01("fly", centre.f, 1);
     }
 
     if (m_count == 0)
         return -1;
 
-    m_time += delta;
+    m_elapsedTime += delta;
 
-    for (dword i = 0; i < 32; ++i)
+    for (dword particleIndex = 0; particleIndex < 32; ++particleIndex)
     {
-        float t = (float)m_time;
-        float c = t * m_particles[i].c2;
-        float b = t * m_particles[i].c1;
-        float y = (float)((sin(c * 0.5f * 0.001) + cos(b * 0.001)) * 0.1f) + m_pos[1];
-        float a = t * m_particles[i].c0;
-        float z = (float)((sin(a * 0.6f * 0.001) + sin(c * 0.001)) * 0.1f) + m_pos[2];
-        float x = (float)((sin(b * 0.4f * 0.001) + sin(a * 0.001)) * 0.1f) + m_pos[0];
+        float elapsedTime = (float)m_elapsedTime;
+        float phase2 = elapsedTime * m_particles[particleIndex].phaseCoeff2;
+        float phase1 = elapsedTime * m_particles[particleIndex].phaseCoeff1;
+        float y = (float)((sin(phase2 * 0.5f * 0.001) + cos(phase1 * 0.001)) * 0.1f) + m_pos[1];
+        float phase0 = elapsedTime * m_particles[particleIndex].phaseCoeff0;
+        float z = (float)((sin(phase0 * 0.6f * 0.001) + sin(phase2 * 0.001)) * 0.1f) + m_pos[2];
+        float x = (float)((sin(phase1 * 0.4f * 0.001) + sin(phase0 * 0.001)) * 0.1f) + m_pos[0];
 
-        m_particles[i].x = x;
-        m_particles[i].y = y;
-        m_particles[i].z = z;
+        m_particles[particleIndex].x = x;
+        m_particles[particleIndex].y = y;
+        m_particles[particleIndex].z = z;
     }
     return 1;
 }
