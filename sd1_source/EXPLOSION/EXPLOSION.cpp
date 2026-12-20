@@ -28,8 +28,8 @@ dword EXPLOSION::Init(void *api)
     if (!m_service)
         return 0;
 
-    m_service2 = (SOUND_API *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 3);
-    if (!m_service2)
+    m_soundService = (SOUND_API *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 3);
+    if (!m_soundService)
         return 0;
 
     textureHandle = s_texture;
@@ -169,7 +169,7 @@ dword EXPLOSION::ProcessMessage(LPBYTE pData)
         m_origin.y += direction.y * 0.1f;
         m_origin.z += direction.z * 0.1f;
 
-        m_service2->PlaySoundByName("eboom", (dword)m_origin.f, 0);
+        m_soundService->PlaySoundByName("eboom", (dword)m_origin.f, 0);
     }
     return 1;
 }

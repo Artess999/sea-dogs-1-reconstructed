@@ -69,8 +69,8 @@ dword FIRE1::Init(void *api)
     if (!m_renderer)
         return 0;
 
-    m_service2 = (SOUND_API *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 3);
-    if (!m_service2)
+    m_soundService = (SOUND_API *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 3);
+    if (!m_soundService)
         return 0;
 
     m_flags = 0x19;
@@ -277,7 +277,7 @@ dword FIRE1::ProcessMessage(LPBYTE pData)
     m_dir.y = 1.0f;
     m_dir.z = 0.0f;
 
-    m_soundHandle = m_service2->PlaySoundByName("fire_tn", (dword)pos.f, 1);
+    m_soundHandle = m_soundService->PlaySoundByName("fire_tn", (dword)pos.f, 1);
     m_ready = 1;
     return 1;
 }

@@ -62,7 +62,7 @@ __declspec(dllexport) Entity *CreateEntity()
 FIREPLACE2::~FIREPLACE2()
 {
     if (m_soundHandle >= 0)
-        m_service2->ControlSound(m_soundHandle, 0);
+        m_soundService->ControlSound(m_soundHandle, 0);
     if (m_firstNodeHandle >= 0)
         m_renderer->RemoveLight(m_firstNodeHandle);
     if (m_secondNodeHandle >= 0)
@@ -79,8 +79,8 @@ dword FIREPLACE2::Init(void *api)
     if (!m_renderer)
         return 0;
 
-    m_service2 = (SOUND_API *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 3);
-    if (!m_service2)
+    m_soundService = (SOUND_API *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 3);
+    if (!m_soundService)
         return 0;
 
     m_flags = 0x19;

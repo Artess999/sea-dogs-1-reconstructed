@@ -329,8 +329,8 @@ dword DIALOG_TERMINAL::Init(void *api_)
     m_service = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     if (!m_service)
         return 0;
-    m_service2 = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
-    if (!m_service2)
+    m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
+    if (!m_api2d)
         return 0;
     m_event = (VAPI *)m_api->GetCoreInterface(-1);
     if (!m_event)

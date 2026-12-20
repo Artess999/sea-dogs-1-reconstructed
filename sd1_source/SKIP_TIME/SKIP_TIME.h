@@ -398,7 +398,7 @@ public:
     VAPI *api;                         // +0x34094
     void *extra;                       // +0x34098
     API2D *nodeApi;                    // +0x3409C
-    SERVICE *service2;                 // +0x340A0
+    SERVICE *m_renderService;          // +0x340A0
     SOUND_API *m_soundService;         // +0x340A4
     byte unk_340A8[0x14];              // +0x340A8 .. +0x340BB
     SKIP_NODE_DESC nodeDesc;           // +0x340BC .. +0x340CB
