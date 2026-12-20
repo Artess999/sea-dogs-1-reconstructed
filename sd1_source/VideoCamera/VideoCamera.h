@@ -7,6 +7,9 @@
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
+#include "service.h"
+#include "api2d.h"
+#include "sound_api.h"
 
 struct VIDEO_VEC3
 {
@@ -44,7 +47,7 @@ struct VIDEO_VIEW_DESC
     char pad_5D[7];     // +0x5D .. +0x63
 };
 
-// Video mode description returned by VIDEO_SERVICE::s08(-1).
+// Video mode description returned by SERVICE::GetTextureDesc(-1).
 struct VIDEO_MODE
 {
     dword pad_00[2];   // +0x00 .. +0x07
@@ -96,57 +99,13 @@ struct VIDEO_VIEW
     float roll;        // +0x2C
 };
 
-// The sea object reached through VAPI::v40; slot 0x2C is GetHeight.
+// The sea object reached through VAPI::v40; slot 11 (+0x2C) is WaveHeight.
 
-// The mesh descriptor returned by VIDEO_SERVICE::s21.
+// The mesh descriptor returned by SERVICE::GetTrack.
 struct VIDEO_MESH_INFO
 {
     char pad_00[0x0C];  // +0x00 .. +0x0B
     int triangleCount;  // +0x0C
-};
-
-// The engine service interface reached through VAPI::v59(v50(kind)).
-class VIDEO_SERVICE
-{
-public:
-    virtual void s00();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05(VIDEO_VEC3 pos, VIDEO_VEC3 dir);
-    virtual void s06();
-    virtual void s07();
-    virtual void *s08(dword id);
-    virtual void s09(dword id, void *pixels);
-    virtual void s10();
-    virtual void *s11(dword id);
-    virtual void s12();
-    virtual void s13();
-    virtual void s14();
-    virtual void s15(float value);
-    virtual void s16();
-    virtual void s17();
-    virtual void s18();
-    virtual void s19();
-    virtual long s20(dword handle);
-    virtual void *s21(void *a, void *b, dword c, dword d);
-    virtual void s22();
-    virtual void s23();
-    virtual void s24();
-    virtual void s25();
-    virtual void s26();
-    virtual void s27();
-    virtual void s28();
-    virtual void s29();
-    virtual void s30();
-    virtual void s31();
-    virtual void s32();
-    virtual void s33();
-    virtual void s34();
-    virtual void s35();
-    virtual void s36();
-    virtual void s37(dword id);
 };
 
 // The GDI text overlay helper at object +0x274 (0xAC bytes).
@@ -294,9 +253,9 @@ public:
     VIDEO_HUD m_hud;            // +0x274 .. +0x31F
     char m_filename[0x100];     // +0x320 .. +0x41F
     VAPI *m_api;                // +0x420
-    VIDEO_SERVICE *m_service1;  // +0x424
-    VIDEO_SERVICE *m_service;   // +0x428
-    VIDEO_SERVICE *m_service3;  // +0x42C
+    API2D *m_api2d;             // +0x424
+    SERVICE *m_renderService;   // +0x428
+    SOUND_API *m_soundService;  // +0x42C
 };
 
 #endif

@@ -42,7 +42,8 @@ float VideoCamera::Collide(dword handle, float **outVerts, dword **outIdx, float
 {
     float *vertices;
     unsigned short *indices;
-    VIDEO_MESH_INFO *meshInfo = (VIDEO_MESH_INFO *)m_service->s21(&vertices, &indices, handle, 0);
+    VIDEO_MESH_INFO *meshInfo =
+        (VIDEO_MESH_INFO *)m_renderService->GetTrack((dword)&vertices, (dword)&indices, handle, 0);
     int triangleCount = meshInfo->triangleCount;
     if (triangleCount <= 0)
         return 999.99902f;
@@ -125,15 +126,15 @@ dword VideoCamera::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (VIDEO_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
-    if (!m_service)
+    m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    if (!m_renderService)
         return 0;
 
-    m_service3 = (VIDEO_SERVICE *)m_api->GetService(m_api->GetLayerId(), 3);
-    if (!m_service3)
+    m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
+    if (!m_soundService)
         return 0;
 
-    m_service1 = (VIDEO_SERVICE *)m_api->GetService(m_api->GetLayerId(), 1);
+    m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
 
     m_cameraPos = VIDEO_VEC3(0.0f, 0.0f, 0.0f);
     m_savedCameraPos = VIDEO_VEC3(0.0f, 0.0f, 0.0f);
@@ -169,7 +170,7 @@ dword VideoCamera::Init(void *api)
     m_api->UpdateCamera(0, &desc);
 
     m_recording = 0;
-    VIDEO_MODE *mode = (VIDEO_MODE *)m_service->s08(-1);
+    VIDEO_MODE *mode = (VIDEO_MODE *)m_renderService->GetTextureDesc((dword)-1);
     m_pitch = mode->pitch;
     m_screenWidth = mode->width;
     m_screenHeight = mode->height;
@@ -200,9 +201,9 @@ dword VideoCamera::Execute(dword delta)
 {
     if (m_recording)
     {
-        unsigned int *pixels = (unsigned int *)m_service1->s11(-1);
+        unsigned int *pixels = (unsigned int *)m_api2d->LockSprite((dword)-1);
         m_writer.Frame(pixels, (int)m_pitch, (int)m_bytesPerPixel);
-        m_service1->s09(-1, pixels);
+        m_api2d->UnlockSprite((dword)-1, pixels);
         if (!m_writer.WriteFrame())
         {
             m_recording = 0;
@@ -236,9 +237,9 @@ dword VideoCamera::Execute(dword delta)
     }
 
     if (m_attached == 0)
-        m_service->s15(0.1f);
+        m_renderService->SetGamma(0.1f);
     else
-        m_service->s15(0.2f - (m_zoom - 0.3f) * 0.2111111f);
+        m_renderService->SetGamma(0.2f - (m_zoom - 0.3f) * 0.2111111f);
 
     VIDEO_VIEW_DESC desc;
     desc.mode = 8;
@@ -253,7 +254,9 @@ dword VideoCamera::Execute(dword delta)
     posVec.x = m_matrix[12];
     posVec.y = m_matrix[13];
     posVec.z = m_matrix[14];
-    m_service3->s05(posVec, viewVec);
+    m_soundService->SetSoundParams(FloatBitsToDword(posVec.x), FloatBitsToDword(posVec.y), FloatBitsToDword(posVec.z),
+                                   FloatBitsToDword(viewVec.x), FloatBitsToDword(viewVec.y),
+                                   FloatBitsToDword(viewVec.z));
 
     if (m_attached != 0)
     {
@@ -297,13 +300,13 @@ dword VideoCamera::Execute(dword delta)
             if (1.0f < collisionDistance)
             {
                 float bestT = 1.0f;
-                long parts = m_service->s20(obj->handle);
+                long parts = m_renderService->GetFrameCount(obj->handle);
                 for (int part = 0; part < parts; ++part)
                 {
                     float *meshVerts;
                     unsigned short *meshIdx;
-                    VIDEO_MESH_INFO *mesh =
-                        (VIDEO_MESH_INFO *)m_service->s21(&meshVerts, &meshIdx, obj->handle, (dword)part);
+                    VIDEO_MESH_INFO *mesh = (VIDEO_MESH_INFO *)m_renderService->GetTrack(
+                        (dword)&meshVerts, (dword)&meshIdx, obj->handle, (dword)part);
                     int triCount = mesh->triangleCount;
                     if (triCount > 0)
                     {
@@ -409,9 +412,9 @@ dword VideoCamera::Execute(dword delta)
             m_values.pos[0] = desiredX;
             m_values.pos[2] = desiredZ;
             m_values.pos[1] = desiredY;
-            m_service->s37(m_id);
+            m_renderService->UpdateEntityTransform(m_id);
             dword targetId = m_api->FindEntityByName(g_target, 0);
-            m_service->s37(targetId);
+            m_renderService->UpdateEntityTransform(targetId);
             m_cameraPos.x = desiredX;
             m_cameraPos.y = desiredY;
             m_cameraPos.z = desiredZ;
@@ -507,7 +510,7 @@ dword VideoCamera::Execute(dword delta)
             (m_distanceOffset + 2.0f
              - (float)fabs(obj->matrix[0] * m_matrix[8] + obj->matrix[1] * m_matrix[9] + obj->matrix[2] * m_matrix[10]))
             * obj->radius;
-        m_service->s37(m_id);
+        m_renderService->UpdateEntityTransform(m_id);
         desiredX = obj->matrix[12] - m_cameraDistance * m_matrix[8];
         desiredY = obj->matrix[13] - m_cameraDistance * m_matrix[9];
         desiredZ = obj->matrix[14] - m_cameraDistance * m_matrix[10];
@@ -527,10 +530,10 @@ dword VideoCamera::Execute(dword delta)
             }
         }
         int seaEntityId = (int)m_api->FindEntityByName(g_sea, 0);
-        SEA_HEIGHT_API *sea = (SEA_HEIGHT_API *)m_api->GetEntity((dword)seaEntityId);
+        SEA_API *sea = (SEA_API *)m_api->GetEntity((dword)seaEntityId);
         if (sea)
         {
-            float seaHeight = sea->GetHeight(desiredX, desiredZ) + 0.1f;
+            float seaHeight = sea->WaveHeight(desiredX, desiredZ) + 0.1f;
             if (desiredY < seaHeight)
                 desiredY = seaHeight;
         }
@@ -647,7 +650,7 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                              - (float)fabs(entity->matrix[0] * m_matrix[8] + entity->matrix[1] * m_matrix[9]
                                            + entity->matrix[2] * m_matrix[10]))
                             * entity->radius;
-                        m_service->s37(m_id);
+                        m_renderService->UpdateEntityTransform(m_id);
                         m_values.pos[0] = entity->matrix[12] - m_cameraDistance * m_matrix[8];
                         m_values.pos[1] = entity->matrix[13] - m_cameraDistance * m_matrix[9];
                         m_values.pos[2] = entity->matrix[14] - m_cameraDistance * m_matrix[10];
@@ -678,7 +681,7 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                              - (float)fabs(newObj->matrix[0] * m_matrix[8] + newObj->matrix[1] * m_matrix[9]
                                            + newObj->matrix[2] * m_matrix[10]))
                             * newObj->radius;
-                        m_service->s37(m_id);
+                        m_renderService->UpdateEntityTransform(m_id);
                         m_cameraPos.x = oldObj->matrix[8] * m_values.pos[2] + oldObj->matrix[4] * m_values.pos[1]
                                         + oldObj->matrix[0] * m_values.pos[0] + oldObj->matrix[12];
                         m_cameraPos.y = oldObj->matrix[9] * m_values.pos[2] + oldObj->matrix[5] * m_values.pos[1]
@@ -697,7 +700,7 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     {
                         float *verts;
                         unsigned short *idx;
-                        m_service->s21(&verts, &idx, entity->handle, 0);
+                        m_renderService->GetTrack((dword)&verts, (dword)&idx, entity->handle, 0);
                         float sz = 0;
                         float sy = 0;
                         float sx = 0;
@@ -948,16 +951,16 @@ dword VideoCamera::ProcessMessage(LPBYTE pData)
                                     - (float)fabs(entity->matrix[1] * m_matrix[9] + entity->matrix[0] * m_matrix[8]
                                                   + entity->matrix[2] * m_matrix[10]))
                                    * entity->radius;
-                m_service->s37(m_id);
+                m_renderService->UpdateEntityTransform(m_id);
                 m_values.pos[0] = entity->matrix[12] - m_cameraDistance * m_matrix[8];
                 m_values.pos[1] = entity->matrix[13] - m_cameraDistance * m_matrix[9];
                 m_values.pos[2] = entity->matrix[14] - m_cameraDistance * m_matrix[10];
 
                 int seaEntityId = (int)m_api->FindEntityByName(g_seaMsg, 0);
-                SEA_HEIGHT_API *sea = (SEA_HEIGHT_API *)m_api->GetEntity((dword)seaEntityId);
+                SEA_API *sea = (SEA_API *)m_api->GetEntity((dword)seaEntityId);
                 if (sea)
                 {
-                    float seaHeight = sea->GetHeight(m_values.pos[0], m_values.pos[2]) + 0.1f;
+                    float seaHeight = sea->WaveHeight(m_values.pos[0], m_values.pos[2]) + 0.1f;
                     if (m_values.pos[1] < seaHeight)
                         m_values.pos[1] = seaHeight;
                 }
