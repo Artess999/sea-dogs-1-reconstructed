@@ -108,7 +108,7 @@ BOOL WSPOPUP_IDF::LoadIndex()
     {
         m_offsets[recordIndex] = recordOffset;
         LoadRecord(recordIndex);
-        m_keys[recordIndex] = m_fields[0].unk_00;
+        m_keys[recordIndex] = m_fields[0].id;
         recordOffset += 132 * m_fieldCount + 4;
         SetFilePointer(m_hFile, recordOffset, NULL, FILE_BEGIN);
     }

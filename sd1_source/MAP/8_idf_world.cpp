@@ -12,7 +12,7 @@ IDF::IDF()
     m_header2 = 0;
     m_offsets = 0;
     m_keys = 0;
-    m_currentIndex = (dword)-1;
+    m_currentRecord = (dword)-1;
     m_cacheCount = 0;
     m_cacheNext = 0;
     m_cacheEnabled = 1;
@@ -43,12 +43,12 @@ BOOL IDF::Open(const char *file)
         return 0;
     SetFilePointer(fileHandle, 0, 0, FILE_BEGIN);
     DWORD bytesRead;
-    if (!ReadFile(m_hFile, &m_004, 12, &bytesRead, 0))
+    if (!ReadFile(m_hFile, &m_header0, 12, &bytesRead, 0))
         return 0;
     if (!LoadIndex())
         return 0;
-    strcpy(m_fileName, file);
-    m_currentIndex = (dword)-1;
+    strcpy(m_filename, file);
+    m_currentRecord = (dword)-1;
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;
@@ -72,7 +72,7 @@ BOOL IDF::LoadIndex()
     {
         m_offsets[i] = (dword)offset;
         LoadRecord(i);
-        m_keys[i] = m_fields[0].unk_00;
+        m_keys[i] = m_fields[0].id;
         int fieldCount = (int)m_fieldCount;
         offset += 132 * fieldCount + 4;
         SetFilePointer(m_hFile, offset, 0, FILE_BEGIN);
@@ -92,9 +92,9 @@ BOOL IDF::LoadRecord(int index)
     {
         for (int i = 0; i < m_cacheCount; ++i)
         {
-            if ((int)m_cacheKeys[i] == index)
+            if ((int)m_cacheIds[i] == index)
             {
-                m_fieldCount = m_cache[i].count;
+                m_fieldCount = m_cache[i].fieldCount;
                 memcpy(m_fields, m_cache[i].fields, 132 * m_fieldCount);
                 return 1;
             }
@@ -108,12 +108,12 @@ BOOL IDF::LoadRecord(int index)
         m_fieldCount = 32;
     if (!ReadFile(m_hFile, m_fields, 132 * m_fieldCount, &bytesRead, 0))
         return 0;
-    m_currentIndex = (dword)index;
+    m_currentRecord = (dword)index;
     if (m_cacheEnabled)
     {
-        m_cache[m_cacheNext].count = (int)m_fieldCount;
+        m_cache[m_cacheNext].fieldCount = (int)m_fieldCount;
         memcpy(m_cache[m_cacheNext].fields, m_fields, 132 * m_fieldCount);
-        m_cacheKeys[m_cacheNext] = (dword)index;
+        m_cacheIds[m_cacheNext] = (dword)index;
         if (m_cacheCount < 32)
             ++m_cacheCount;
         if (++m_cacheNext >= 32)

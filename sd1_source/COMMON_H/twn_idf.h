@@ -39,20 +39,9 @@ public:
     dword unk_221A8;                              // +0x221A8
     char m_filename[MAX_PATH];                    // +0x221AC .. +0x222AF
     dword *m_offsets;                             // +0x222B0
-
-    union
-    {
-        dword *m_keys;
-        dword *m_sizes;
-    };  // +0x222B4
-
-    union
-    {
-        dword m_lastFindRecord;
-        dword unk_222B8;
-    };  // +0x222B8
-
-    int m_lastFieldIndex;  // +0x222BC
+    dword *m_keys;                                // +0x222B4
+    dword m_lastFindRecord;                       // +0x222B8
+    int m_lastFieldIndex;                         // +0x222BC
 };
 
 #endif

@@ -91,7 +91,7 @@ BOOL LAND_SECTOR_IDF::LoadIndex()
     {
         m_offsets[recordIndex] = filePosition;
         LoadRecord(recordIndex);
-        m_keys[recordIndex] = m_fields[0].unk_00;
+        m_keys[recordIndex] = m_fields[0].id;
         filePosition += 132 * m_fieldCount + 4;
         SetFilePointer(m_hFile, filePosition, NULL, FILE_BEGIN);
     }

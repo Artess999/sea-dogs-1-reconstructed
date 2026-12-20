@@ -88,7 +88,7 @@ BOOL ISLAND_IDF::LoadIndex()
     {
         m_offsets[i] = fileOffset;
         LoadRecord(i);
-        m_keys[i] = m_fields[0].unk_00;
+        m_keys[i] = m_fields[0].id;
         fileOffset += 132 * m_fieldCount + 4;
         SetFilePointer(m_hFile, fileOffset, NULL, FILE_BEGIN);
     }

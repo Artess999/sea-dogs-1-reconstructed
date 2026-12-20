@@ -15,7 +15,7 @@ IDF::IDF()
     m_hFile = 0;
     m_header2 = 0;
     m_offsets = 0;
-    m_sizes = 0;
+    m_keys = 0;
     m_currentRecord = (dword)-1;
     m_cacheCount = 0;
     m_cacheNext = 0;
@@ -58,10 +58,10 @@ void IDF::Close()
         CloseHandle(m_hFile);
     if (m_offsets)
         free(m_offsets);
-    if (m_sizes)
-        free(m_sizes);
+    if (m_keys)
+        free(m_keys);
     m_offsets = 0;
-    m_sizes = 0;
+    m_keys = 0;
     m_hFile = 0;
     m_cacheCount = 0;
     m_cacheNext = 0;
@@ -71,14 +71,14 @@ BOOL IDF::LoadIndex()
 {
     if (m_offsets)
         free(m_offsets);
-    if (m_sizes)
-        free(m_sizes);
+    if (m_keys)
+        free(m_keys);
 
     m_offsets = (dword *)malloc(4 * m_recordCount);
     if (!m_offsets)
         return 0;
-    m_sizes = (dword *)malloc(4 * m_recordCount);
-    if (!m_sizes)
+    m_keys = (dword *)malloc(4 * m_recordCount);
+    if (!m_keys)
         return 0;
 
     SetFilePointer(m_hFile, 12, NULL, FILE_BEGIN);
@@ -87,7 +87,7 @@ BOOL IDF::LoadIndex()
     {
         m_offsets[recordIndex] = recordOffset;
         LoadRecord(recordIndex);
-        m_sizes[recordIndex] = m_fields[0].unk_00;
+        m_keys[recordIndex] = m_fields[0].id;
         recordOffset += FANTOMS_IDF_FIELD_SIZE * m_fieldCount + 4;
         SetFilePointer(m_hFile, recordOffset, NULL, FILE_BEGIN);
     }

@@ -88,7 +88,7 @@ BOOL DRUNKARD_FILE::LoadIndex()
     {
         m_offsets[record] = offset;
         LoadRecord(record);
-        m_sizes[record] = m_fields[0].unk_00;
+        m_sizes[record] = m_fields[0].id;
         offset += 132 * m_fieldCount + 4;
         SetFilePointer(m_hFile, offset, NULL, FILE_BEGIN);
     }

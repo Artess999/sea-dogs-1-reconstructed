@@ -262,7 +262,7 @@ int SHIP_IDF::LoadRecord(int index)
         {
             if (m_cacheIndices[cacheIndex] == (dword)index)
             {
-                dword fieldCount = m_cache[cacheIndex].count;
+                dword fieldCount = m_cache[cacheIndex].fieldCount;
                 m_fieldCount = fieldCount;
                 memcpy(m_fields, m_cache[cacheIndex].fields, 132 * fieldCount);
                 return 1;
@@ -282,7 +282,7 @@ int SHIP_IDF::LoadRecord(int index)
     m_cachedRecord = index;
     if (m_cacheEnabled)
     {
-        m_cache[m_cacheNext].count = m_fieldCount;
+        m_cache[m_cacheNext].fieldCount = m_fieldCount;
         memcpy(m_cache[m_cacheNext].fields, m_fields, 132 * m_fieldCount);
         m_cacheIndices[m_cacheNext] = (dword)index;
         if (m_cacheCount < 32)

@@ -416,7 +416,7 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
         if (wParam == 1)
         {
             g_keyCaptureFlag = 1;
-            if (!m_keyFields[wParam].unk_00)
+            if (!m_keyFields[wParam].id)
                 return 1;
             newKey = wParam;
         }
@@ -427,7 +427,7 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
         }
         else
         {
-            if (!m_keyFields[wParam].unk_00)
+            if (!m_keyFields[wParam].id)
                 return 1;
             newKey = wParam;
         }

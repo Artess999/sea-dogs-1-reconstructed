@@ -84,7 +84,7 @@ BOOL CBOARDING_IDF::LoadIndex()
     {
         m_offsets[i] = pos;
         LoadRecord(i);
-        m_keys[i] = m_fields[0].unk_00;
+        m_keys[i] = m_fields[0].id;
         pos += 4 + 132 * m_fieldCount;
         SetFilePointer(m_hFile, pos, NULL, FILE_BEGIN);
     }

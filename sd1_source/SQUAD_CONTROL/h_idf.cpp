@@ -68,7 +68,7 @@ BOOL SQC_IDF::LoadIndex()
     {
         m_offsets[i] = offset;
         LoadRecord(i);
-        m_keys[i] = m_fields[0].unk_00;
+        m_keys[i] = m_fields[0].id;
         offset += 132 * (int)m_fieldCount + 4;
         SetFilePointer(m_hFile, offset, 0, FILE_BEGIN);
     }

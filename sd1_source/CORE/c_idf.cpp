@@ -285,7 +285,7 @@ int CORE_IDF::LoadRecord(int index)
         {
             if (m_cacheIndices[i] == (dword)index)
             {
-                dword fieldCount = m_cache[i].count;
+                dword fieldCount = m_cache[i].fieldCount;
                 m_fieldCount = fieldCount;
                 memcpy(m_fields, m_cache[i].fields, 132 * fieldCount);
                 return 1;
@@ -306,7 +306,7 @@ int CORE_IDF::LoadRecord(int index)
     if (m_cacheEnabled)
     {
         int slot = m_cacheNext;
-        m_cache[slot].count = m_fieldCount;
+        m_cache[slot].fieldCount = m_fieldCount;
         memcpy(m_cache[slot].fields, m_fields, 132 * m_fieldCount);
         m_cacheIndices[slot] = (dword)index;
         if (m_cacheCount < 32)

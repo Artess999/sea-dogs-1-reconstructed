@@ -99,7 +99,7 @@ int CANNON_IDF::LoadIndex()
     {
         m_offsets[i] = (dword)fileOffset;
         LoadRecord(i);
-        m_keys[i] = m_fields[0].unk_00;
+        m_keys[i] = m_fields[0].id;
         fileOffset += 132 * m_fieldCount + 4;
         SetFilePointer(m_hFile, fileOffset, 0, FILE_BEGIN);
     }

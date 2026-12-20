@@ -91,7 +91,7 @@ BOOL TARGET_IDF::LoadIndex()
     {
         m_offsets[recordIndex] = filePos;
         LoadRecord(recordIndex);
-        m_keys[recordIndex] = m_fields[0].unk_00;
+        m_keys[recordIndex] = m_fields[0].id;
         filePos += 132 * m_fieldCount + 4;
         SetFilePointer(m_hFile, filePos, NULL, FILE_BEGIN);
     }

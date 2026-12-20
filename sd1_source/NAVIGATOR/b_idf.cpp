@@ -74,7 +74,7 @@ int NAVIGATOR_IDF::LoadIndex()
         m_offsets[i] = (dword)offset;
         LoadRecord(i);
         int fieldCount = m_fieldCount;
-        m_keys[i] = m_fields[0].unk_00;
+        m_keys[i] = m_fields[0].id;
         offset += 132 * fieldCount + 4;
         SetFilePointer(m_hFile, offset, 0, FILE_BEGIN);
     }

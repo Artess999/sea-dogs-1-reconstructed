@@ -137,7 +137,7 @@ BOOL IDF_FILE::ReadRecord(int index)
         {
             if (m_cacheIndex[i] == (dword)index)
             {
-                m_fieldCount = m_cache[i].count;
+                m_fieldCount = m_cache[i].fieldCount;
                 memcpy(m_fields, m_cache[i].fields, 132 * m_fieldCount);
                 return 1;
             }
@@ -161,7 +161,7 @@ BOOL IDF_FILE::ReadRecord(int index)
 
     if (m_cacheEnabled)
     {
-        m_cache[m_cacheNext].count = m_fieldCount;
+        m_cache[m_cacheNext].fieldCount = m_fieldCount;
         memcpy(m_cache[m_cacheNext].fields, m_fields, 132 * m_fieldCount);
         m_cacheIndex[m_cacheNext] = (dword)index;
 
