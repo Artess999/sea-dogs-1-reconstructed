@@ -39,16 +39,16 @@ class WSPOPUP_PANEL
 public:
     WSPOPUP_PANEL();
 
-    dword Setup(long handle, RECT rc, SERVICE *owner);
-    dword SetupTextured(long texture, RECT rcA, SERVICE *owner, RECT rcB, RECT rcC);
-    void SetRect(RECT *rc);
+    dword Setup(long handle, RECT rect, SERVICE *owner);
+    dword SetupTextured(long texture, RECT destRect, SERVICE *owner, RECT textureRect, RECT sourceRect);
+    void SetRect(RECT *rect);
 
     SERVICE *m_owner;         // +0x000
     TEXTURED_FACE m_face[6];  // +0x004 .. +0x0C3
     long m_handle;            // +0x0C4
-    RECT m_rectA;             // +0x0C8 .. +0x0D7
-    RECT m_rectB;             // +0x0D8 .. +0x0E7
-    RECT m_rectC;             // +0x0E8 .. +0x0F7
+    RECT m_destRect;          // +0x0C8 .. +0x0D7
+    RECT m_textureRect;       // +0x0D8 .. +0x0E7
+    RECT m_sourceRect;        // +0x0E8 .. +0x0F7
 };
 
 // The path helper allocated by the font manager: current directory plus the
@@ -116,8 +116,8 @@ public:
 
     VAPI *m_api;                        // +0x00000
     API2D *m_api2d;                     // +0x00004
-    dword m_08;                         // +0x00008
-    dword m_0C;                         // +0x0000C
+    dword m_surface;                    // +0x00008
+    dword m_dc;                         // +0x0000C
     long unk_10;                        // +0x00010
     float m_scale;                      // +0x00014
     long unk_18;                        // +0x00018
@@ -190,7 +190,7 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword delta, dword);
     virtual dword ProcessMessage(MESSAGE *message);
 
     void Draw();
@@ -200,7 +200,7 @@ public:
     dword InitResources();
 
     dword m_id;               // +0x004
-    dword m_08;               // +0x008
+    dword unk_08;             // +0x008
     dword m_visible;          // +0x00C
     byte m_pad10[0x74];       // +0x010 .. +0x083
     VAPI *m_api;              // +0x084
@@ -220,10 +220,10 @@ public:
     char m_items[16][0x400];  // +0x184 .. +0x4183
     long unk_4184;            // +0x4184
     long unk_4188;            // +0x4188
-    long m_418C;              // +0x418C
-    long m_4190;              // +0x4190
-    long m_4194;              // +0x4194
-    long m_4198;              // +0x4198
+    long m_countdownEnabled;  // +0x418C
+    long m_countdown;         // +0x4190
+    long m_enabled;           // +0x4194
+    long unk_4198;            // +0x4198
     byte unk_419C[0x40];      // +0x419C .. +0x41DB
     dword m_color;            // +0x41DC
     long m_lineHeight;        // +0x41E0

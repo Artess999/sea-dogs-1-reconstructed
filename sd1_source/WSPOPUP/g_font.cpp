@@ -21,7 +21,7 @@ static int g_fontTable[0x400];
 
 WSPOPUP_FONT::WSPOPUP_FONT(VAPI *api, void *api2d)
 {
-    RECT rc = {0, 0, 5, 5};
+    RECT surfaceRect = {0, 0, 5, 5};
 
     m_api = api;
     m_api2d = (API2D *)m_api->v59(m_api->v50(), 1);
@@ -30,9 +30,9 @@ WSPOPUP_FONT::WSPOPUP_FONT(VAPI *api, void *api2d)
         m_path = new WSPOPUP_PATH(g_fontsIni, g_resourceIni, g_language);
         m_count = 0;
         m_scale = 1.0f;
-        m_08 = m_api2d->v02(&rc);
-        m_0C = (dword)m_api2d->v13(m_08);
-        SetMapMode((HDC)m_0C, MM_TEXT);
+        m_surface = m_api2d->v02(&surfaceRect);
+        m_dc = (dword)m_api2d->v13(m_surface);
+        SetMapMode((HDC)m_dc, MM_TEXT);
         unk_18 = 0x74;
         unk_1C = 0x45;
         unk_20 = 0x16;
@@ -46,14 +46,14 @@ WSPOPUP_FONT::WSPOPUP_FONT(VAPI *api, void *api2d)
 
 WSPOPUP_FONT::~WSPOPUP_FONT()
 {
-    int i = 0;
-    while (i < m_count)
+    int entryIndex = 0;
+    while (entryIndex < m_count)
     {
-        DeleteObject(m_entries[i].handle);
-        ++i;
+        DeleteObject(m_entries[entryIndex].handle);
+        ++entryIndex;
     }
-    m_api2d->v12(m_08, (HDC)m_0C);
-    m_api2d->v08(m_08);
+    m_api2d->v12(m_surface, (HDC)m_dc);
+    m_api2d->v08(m_surface);
     delete m_path;
     m_count = 0;
 }
@@ -61,8 +61,8 @@ WSPOPUP_FONT::~WSPOPUP_FONT()
 int __fastcall WSPopupFontInit(void *api2d)
 {
     g_fontApi2d = api2d;
-    for (int i = 0; i < 0x400; ++i)
-        g_fontTable[i] = -1234;
+    for (int glyphIndex = 0; glyphIndex < 0x400; ++glyphIndex)
+        g_fontTable[glyphIndex] = -1234;
     return -1234;
 }
 
@@ -71,8 +71,8 @@ void __fastcall WSPopupFontSetMode(int mode)
     g_fontFlag = mode;
 }
 
-void __stdcall WSPopupFontSetScale(float sx, float sy)
+void __stdcall WSPopupFontSetScale(float scaleX, float scaleY)
 {
-    g_scaleX = sx;
-    g_scaleY = sy;
+    g_scaleX = scaleX;
+    g_scaleY = scaleY;
 }

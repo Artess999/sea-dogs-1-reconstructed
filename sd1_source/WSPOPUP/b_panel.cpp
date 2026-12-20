@@ -6,10 +6,10 @@ WSPOPUP_PANEL::WSPOPUP_PANEL()
 {
     m_owner = 0;
     m_handle = 0;
-    memset(&m_rectA, 0, sizeof(m_rectA));
+    memset(&m_destRect, 0, sizeof(m_destRect));
 }
 
-dword WSPOPUP_PANEL::Setup(long handle, RECT rc, SERVICE *owner)
+dword WSPOPUP_PANEL::Setup(long handle, RECT rect, SERVICE *owner)
 {
     m_owner = owner;
 
@@ -21,95 +21,95 @@ dword WSPOPUP_PANEL::Setup(long handle, RECT rc, SERVICE *owner)
     if (handle < 0)
         return 0;
 
-    m_rectA = rc;
+    m_destRect = rect;
 
     memset(&m_face[0], 0, sizeof(m_face));
 
-    for (int i = 0; i < 6; ++i)
+    for (int faceIndex = 0; faceIndex < 6; ++faceIndex)
     {
-        m_face[i].color = 0x0FFFFFF;
-        m_face[i].back = 0xFF000000;
-        m_face[i].v = 0.5f;
-        m_face[i].u = 0.99999f;
+        m_face[faceIndex].color = 0x0FFFFFF;
+        m_face[faceIndex].back = 0xFF000000;
+        m_face[faceIndex].v = 0.5f;
+        m_face[faceIndex].u = 0.99999f;
     }
 
-    m_face[0].x = (float)m_rectA.left;
-    m_face[0].y = (float)m_rectA.top;
-    m_face[1].x = (float)m_rectA.left;
-    m_face[1].y = (float)m_rectA.bottom;
-    m_face[2].x = (float)m_rectA.right;
-    m_face[2].y = (float)m_rectA.top;
-    m_face[3].x = (float)m_rectA.right;
-    m_face[3].y = (float)m_rectA.top;
-    m_face[4].x = (float)m_rectA.left;
-    m_face[4].y = (float)m_rectA.bottom;
-    m_face[5].x = (float)m_rectA.right;
-    m_face[5].y = (float)m_rectA.bottom;
+    m_face[0].x = (float)m_destRect.left;
+    m_face[0].y = (float)m_destRect.top;
+    m_face[1].x = (float)m_destRect.left;
+    m_face[1].y = (float)m_destRect.bottom;
+    m_face[2].x = (float)m_destRect.right;
+    m_face[2].y = (float)m_destRect.top;
+    m_face[3].x = (float)m_destRect.right;
+    m_face[3].y = (float)m_destRect.top;
+    m_face[4].x = (float)m_destRect.left;
+    m_face[4].y = (float)m_destRect.bottom;
+    m_face[5].x = (float)m_destRect.right;
+    m_face[5].y = (float)m_destRect.bottom;
 
-    float k = 0.4f / (float)(m_rectA.right - m_rectA.left);
+    float uvOffset = 0.4f / (float)(m_destRect.right - m_destRect.left);
 
-    m_face[0].a = k;
-    m_face[0].b = k;
-    m_face[1].a = k;
-    m_face[1].b = k + 1.0f;
-    m_face[2].a = k + 1.0f;
-    m_face[2].b = k;
-    m_face[3].a = k + 1.0f;
-    m_face[3].b = k;
-    m_face[4].a = k;
-    m_face[4].b = k + 1.0f;
-    m_face[5].a = k + 1.0f;
-    m_face[5].b = k + 1.0f;
+    m_face[0].a = uvOffset;
+    m_face[0].b = uvOffset;
+    m_face[1].a = uvOffset;
+    m_face[1].b = uvOffset + 1.0f;
+    m_face[2].a = uvOffset + 1.0f;
+    m_face[2].b = uvOffset;
+    m_face[3].a = uvOffset + 1.0f;
+    m_face[3].b = uvOffset;
+    m_face[4].a = uvOffset;
+    m_face[4].b = uvOffset + 1.0f;
+    m_face[5].a = uvOffset + 1.0f;
+    m_face[5].b = uvOffset + 1.0f;
 
     return 1;
 }
 
-dword WSPOPUP_PANEL::SetupTextured(long texture, RECT rcA, SERVICE *owner, RECT rcB, RECT rcC)
+dword WSPOPUP_PANEL::SetupTextured(long texture, RECT destRect, SERVICE *owner, RECT textureRect, RECT sourceRect)
 {
-    if (!Setup(texture, rcA, owner))
+    if (!Setup(texture, destRect, owner))
         return 0;
 
-    float k = 0.4f / (float)(m_rectA.right - m_rectA.left);
+    float uvOffset = 0.4f / (float)(m_destRect.right - m_destRect.left);
 
-    m_rectB = rcB;
-    m_rectC = rcC;
-    float u1 = (float)m_rectC.left / (float)m_rectB.right;
-    float u2 = (float)m_rectC.right / (float)m_rectB.right;
-    float v1 = (float)m_rectC.top / (float)m_rectB.bottom;
-    float v2 = (float)m_rectC.bottom / (float)m_rectB.bottom;
+    m_textureRect = textureRect;
+    m_sourceRect = sourceRect;
+    float uLeft = (float)m_sourceRect.left / (float)m_textureRect.right;
+    float uRight = (float)m_sourceRect.right / (float)m_textureRect.right;
+    float vTop = (float)m_sourceRect.top / (float)m_textureRect.bottom;
+    float vBottom = (float)m_sourceRect.bottom / (float)m_textureRect.bottom;
 
-    m_face[0].a = k + u1;
-    m_face[0].b = k + v1;
-    m_face[1].a = k + u1;
-    m_face[1].b = k + v2;
-    m_face[2].a = k + u2;
-    m_face[2].b = k + v1;
-    m_face[3].a = k + u2;
-    m_face[3].b = k + v1;
-    m_face[4].a = k + u1;
-    m_face[4].b = k + v2;
-    m_face[5].a = k + u2;
-    m_face[5].b = k + v2;
+    m_face[0].a = uvOffset + uLeft;
+    m_face[0].b = uvOffset + vTop;
+    m_face[1].a = uvOffset + uLeft;
+    m_face[1].b = uvOffset + vBottom;
+    m_face[2].a = uvOffset + uRight;
+    m_face[2].b = uvOffset + vTop;
+    m_face[3].a = uvOffset + uRight;
+    m_face[3].b = uvOffset + vTop;
+    m_face[4].a = uvOffset + uLeft;
+    m_face[4].b = uvOffset + vBottom;
+    m_face[5].a = uvOffset + uRight;
+    m_face[5].b = uvOffset + vBottom;
 
     return 1;
 }
 
-void WSPOPUP_PANEL::SetRect(RECT *rc)
+void WSPOPUP_PANEL::SetRect(RECT *rect)
 {
-    m_rectA = *rc;
+    m_destRect = *rect;
 
-    m_face[0].x = (float)m_rectA.left;
-    m_face[0].y = (float)m_rectA.top;
-    m_face[1].x = (float)m_rectA.left;
-    m_face[1].y = (float)m_rectA.bottom;
-    m_face[2].x = (float)m_rectA.right;
-    m_face[2].y = (float)m_rectA.top;
-    m_face[3].x = (float)m_rectA.right;
-    m_face[3].y = (float)m_rectA.top;
-    m_face[4].x = (float)m_rectA.left;
-    m_face[4].y = (float)m_rectA.bottom;
-    m_face[5].x = (float)m_rectA.right;
-    m_face[5].y = (float)m_rectA.bottom;
+    m_face[0].x = (float)m_destRect.left;
+    m_face[0].y = (float)m_destRect.top;
+    m_face[1].x = (float)m_destRect.left;
+    m_face[1].y = (float)m_destRect.bottom;
+    m_face[2].x = (float)m_destRect.right;
+    m_face[2].y = (float)m_destRect.top;
+    m_face[3].x = (float)m_destRect.right;
+    m_face[3].y = (float)m_destRect.top;
+    m_face[4].x = (float)m_destRect.left;
+    m_face[4].y = (float)m_destRect.bottom;
+    m_face[5].x = (float)m_destRect.right;
+    m_face[5].y = (float)m_destRect.bottom;
 
     if (m_owner)
     {
