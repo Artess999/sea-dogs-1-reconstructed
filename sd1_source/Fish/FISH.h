@@ -16,11 +16,7 @@
 // 44-byte unit (one shark), the 52-byte group (a school of at most one unit),
 // and the main FISH entity (0x6A4 bytes) holding 16 groups and 16 units.
 
-// The "sea" interface reached through VAPI v40(v42("sea", 0)): slot 0x2C
-// returns the water height at (x, z).
-
-// The "coordinator" interface reached through VAPI v40(v42("coordinator", 0)):
-// slot 0x2C returns a parameter float by index.
+// The SEA_API sea object and COORDINATOR_API are the shared engine views.
 
 // The view/camera descriptor returned by VAPI v75(0): camera position at +0x18.
 struct FISH_VIEW
@@ -96,7 +92,7 @@ public:
     char pad_010[0x74];       // +0x010 .. +0x083
     VAPI *m_api;              // +0x084
     SERVICE *m_renderer;      // +0x088
-    SEA_HEIGHT_API *m_sea;    // +0x08C
+    SEA_API *m_sea;           // +0x08C
     long m_handle;            // +0x090
     dword m_spawnTimer;       // +0x094
     byte m_schoolActive;      // +0x098
