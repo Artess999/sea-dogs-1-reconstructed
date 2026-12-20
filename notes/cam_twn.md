@@ -1,5 +1,7 @@
 # cam_twn - town camera entity first pass
 
+Shared `CVECTOR` definition lives in `COMMON_H/cvector.h` (layout and inline operators shared with the other camera/geometry modules).
+
 Status: **IN PROGRESS** (2026-12-16). First pass done: **21/21** catalogued
 module bodies implemented and matched; `datacmp` **27 variables / 0 issues**;
 `verexp` empty; all three vtables 100%; PE structural missed-method audit

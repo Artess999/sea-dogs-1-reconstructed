@@ -91,9 +91,8 @@ int CButton::Setup(dword id, RECT * rect, dword a4, dword a5, dword callback,
 }
 
 // 0x1000EF10
-int CButton::SetState(int a2)
+void CButton::SetState(int a2)
 {
-    int result = 0;
     if (a2)
     {
         if (m_20 == 3)
@@ -102,19 +101,19 @@ int CButton::SetState(int a2)
             m_24 = 0;
             m_194 = 0;
             Update();
-            return 0;
         }
     }
-    else if (m_20 != 3)
+    else
     {
-        m_20 = 3;
-        m_24 = 0;
-        m_194 = 0;
-        m_18C = 0;
-        Update();
-        return 0;
+        if (m_20 != 3)
+        {
+            m_20 = 3;
+            m_24 = 0;
+            m_194 = 0;
+            m_18C = 0;
+            Update();
+        }
     }
-    return result;
 }
 
 // 0x1000EED0

@@ -51,28 +51,28 @@ int PLAYER::UpdateExperience(int delta)
     int result;
     for (;;)
     {
-        p->m_1D0 += amount;
-        int level = p->CalcLevel(p->m_1D0);
-        int diff = level - p->m_1CC;
-        if (level > p->m_1CC)
+        p->m_profile.m_timeAccum += amount;
+        int level = p->CalcLevel(p->m_profile.m_timeAccum);
+        int diff = level - p->m_profile.m_monthCount;
+        if (level > p->m_profile.m_monthCount)
         {
-            p->m_1CC = level;
-            p->m_88 = 1;
-            p->m_84 = p->XpForLevel(level + 1);
-            if (p->m_864 & 4)
-                p->m_3E0 += diff * 5;
-            else if (p->m_864 & 8)
-                p->m_3E0 += diff * 4;
+            p->m_profile.m_monthCount = level;
+            p->m_flag = 1;
+            p->m_time = p->XpForLevel(level + 1);
+            if (p->m_block.m_flags & 4)
+                p->m_profile.m_reputation += diff * 5;
+            else if (p->m_block.m_flags & 8)
+                p->m_profile.m_reputation += diff * 4;
             else
-                p->m_3E0 += diff * 3;
+                p->m_profile.m_reputation += diff * 3;
         }
-        result = (p->m_1CC - 1) / -2 - p->m_7C0 + 6;
-        p->m_860 = result;
+        result = (p->m_profile.m_monthCount - 1) / -2 - p->m_ship.m_field_7C0 + 6;
+        p->m_block.m_level = result;
         if (result < 0)
-            p->m_860 = 0;
-        if (p->m_1C4 == 1)
+            p->m_block.m_level = 0;
+        if (p->m_profile.m_isPlayer == 1)
             break;
-        p = p->m_128;
+        p = p->m_parent;
         if (!p)
             break;
         amount /= 2;

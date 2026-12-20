@@ -3,15 +3,15 @@
 // Addresses are the reference image's.
 //
 // Audit documentation (non-marker evidence; see notes/map.md):
-// UNCOVERED: 0x1000d844 is the 252-byte switch case map/jump data of CButton::Process
+// UNCOVERED: 0x1000d844 is the 252-byte switch case map/jump data of CButton::ProcessMessage
 // (0x1000d5f0); table data, not a game body.
 // UNCOVERED: 0x1000e1a0..0x1000e1f0 (0x1000e19d is 3-byte alignment padding 8d 49 00;
 // 0x1000e1a0 is the CEdit::HandleKey jump table; 0x1000e1bc..0x1000e1ef is its case map)
 // are switch-table data, not game bodies.
-// UNCOVERED: 0x1000e1f6 (29 bytes) is an interior split of CEdit::OnEvent (0x1000e1f0, marked).
+// UNCOVERED: 0x1000e1f6 (29 bytes) is an interior split of CEdit::OnNotify (0x1000e1f0, marked).
 // UNCOVERED: 0x1000d80e..0x1000d80f are the first two bytes of the valid
 // instruction `mov [esi+0x48], edx` (89 56 48) at 0x1000d80e inside marked
-// CButton::Process (0x1000d5f0); structure-audit boundary artefact, not a body.
+// CButton::ProcessMessage (0x1000d5f0); structure-audit boundary artefact, not a body.
 // UNCOVERED: 0x1000e1b7 is the 0x10 high byte of jump-table pointer 0x1000dff4
 // in CEdit::HandleKey's table at 0x1000e1a0; table data, not code.
 // UNCOVERED: coverage.before gap starts 0x10001093, 0x10009adb, 0x1000d34c,
@@ -1415,7 +1415,7 @@ class CScrollBar {};
 // ??1IDF@@UAE@XZ
 
 // FUNCTION: MAP 0x10001190 SYMBOL
-// ?Open@IDF@@UAEHPAD@Z
+// ?Open@IDF@@UAEHPBD@Z
 
 // FUNCTION: MAP 0x10001260 SYMBOL
 // ?Close@IDF@@QAEXXZ
@@ -1424,10 +1424,10 @@ class CScrollBar {};
 // ?LoadIndex@IDF@@QAEHXZ
 
 // FUNCTION: MAP 0x10001390 SYMBOL
-// ?ReadRecord@IDF@@QAEHH@Z
+// ?LoadRecord@IDF@@QAEHH@Z
 
 // FUNCTION: MAP 0x10001570 SYMBOL
-// ?FindField@IDF@@QAEPBDHPAD@Z
+// ?FindField@IDF@@QAEPBDHPBD@Z
 
 // FUNCTION: MAP 0x100015E0 SYMBOL
 // ??0CMainMap@@QAE@XZ
@@ -1682,85 +1682,85 @@ class CScrollBar {};
 // ??0CControl@@QAE@XZ
 
 // FUNCTION: MAP 0x1000D350 SYMBOL
-// ?SetText@CControl@@UAEXPBD@Z
+// ?SetTitle@CControl@@UAEXPBD@Z
 
 // FUNCTION: MAP 0x1000D390 SYMBOL
-// ?Process@CControl@@UAEHPAUtagPOINT@@HHH@Z
+// ?ProcessMessage@CControl@@UAEKPAHKKK@Z
 
 // FUNCTION: MAP 0x1000D3A0 SYMBOL
-// ?SetActive@CControl@@UAEXH@Z
+// ?SetEnabled@CControl@@UAEXK@Z
 
 // FUNCTION: MAP 0x1000D3B0 SYMBOL
 // ?Slot11@CMainMap@@UAEXXZ
 
 // FUNCTION: MAP 0x1000D3C0 SYMBOL
-// ?PointInRect@CControl@@UAEHPAUtagRECT@@0@Z
+// ?PointInRect@CControl@@UAEKPAH0@Z
 
 // FUNCTION: MAP 0x1000D400 SYMBOL
-// ?SetSize@CControl@@UAEHH@Z
+// ?SetWidth@CControl@@UAEKK@Z
 
 // FUNCTION: MAP 0x1000D410 SYMBOL
-// ?OffsetPosition@CControl@@UAEHHH@Z
+// ?OffsetRect@CControl@@UAEKHH@Z
 
 // FUNCTION: MAP 0x1000D450 SYMBOL
-// ??0CButton@@QAE@PAX@Z
+// ??0CButton@@QAE@PAVAPI2D@@@Z
 
 // FUNCTION: MAP 0x1000D4C0 SYMBOL
 // ??1CControl@@QAE@XZ
 
 // FUNCTION: MAP 0x1000D4D0 SYMBOL
-// ?Setup@CButton@@QAEHHPAUtagRECT@@HHP6IXPAXK@ZK@Z
+// ?Setup@CButton@@QAEHKPAUtagRECT@@KKKK@Z
 
 // FUNCTION: MAP 0x1000D520 SYMBOL
-// ?GetCallback@CButton@@UAEXXZ
+// ?Update@CButton@@UAEXXZ
 
 // FUNCTION: MAP 0x1000D560 SYMBOL
-// ?SetEnabledState@CButton@@QAEXH@Z
+// ?SetState@CButton@@QAEXH@Z
 
 // FUNCTION: MAP 0x1000D5B0 SYMBOL
-// ?SetActive@CButton@@UAEXH@Z
+// ?SetEnabled@CButton@@UAEXK@Z
 
 // FUNCTION: MAP 0x1000D5E0 SYMBOL
-// ?PointInRect@CButton@@UAEHPAUtagRECT@@0@Z
+// ?PointInRect@CButton@@UAEKPAH0@Z
 
 // FUNCTION: MAP 0x1000D5F0 SYMBOL
-// ?Process@CButton@@UAEHPAUtagPOINT@@HHH@Z
+// ?ProcessMessage@CButton@@UAEKPAHKKK@Z
 
 // FUNCTION: MAP 0x1000D940 SYMBOL
 // ??0CEdit@@QAE@XZ
 
 // FUNCTION: MAP 0x1000D970 SYMBOL
-// ?Setup@CEdit@@QAEHHPAUtagRECT@@PBDHHP6IXPAXK@ZK@Z
+// ?Setup@CEdit@@QAEHKPAUtagRECT@@PBDHKPAX2@Z
 
 // FUNCTION: MAP 0x1000DAC0 SYMBOL
-// ?SetLineHeight@CEdit@@QAEXH@Z
+// ?SetLineHeight@CEdit@@QAEHH@Z
 
 // FUNCTION: MAP 0x1000DAE0 SYMBOL
 // ?Layout@CEdit@@QAEHHPBDH@Z
 
 // FUNCTION: MAP 0x1000DCD0 SYMBOL
-// ?SetText@CEdit@@QAEHPAD@Z
+// ?SetText@CEdit@@QAEXPBD@Z
 
 // FUNCTION: MAP 0x1000DD50 SYMBOL
 // ?SetInputEnabled@CEdit@@QAEHH@Z
 
 // FUNCTION: MAP 0x1000DD60 SYMBOL
-// ?GetCallback@CEdit@@UAEXXZ
+// ?Update@CEdit@@UAEXXZ
 
 // FUNCTION: MAP 0x1000DEB0 SYMBOL
-// ?SetActive@CEdit@@UAEXH@Z
+// ?SetEnabled@CEdit@@UAEXK@Z
 
 // FUNCTION: MAP 0x1000DED0 SYMBOL
 // ?InputChar@CEdit@@QAEHI@Z
 
 // FUNCTION: MAP 0x1000DFD0 SYMBOL
-// ?HandleKey@CEdit@@QAEHH@Z
+// ?HandleKey@CEdit@@QAEXH@Z
 
 // FUNCTION: MAP 0x1000E1F0 SYMBOL
-// ?OnEvent@CEdit@@UAEXXZ
+// ?OnNotify@CEdit@@UAEXXZ
 
 // FUNCTION: MAP 0x1000E220 SYMBOL
-// ?Process@CEdit@@UAEHPAUtagPOINT@@HHH@Z
+// ?ProcessMessage@CEdit@@UAEKPAHKKK@Z
 
 // FUNCTION: MAP 0x1000E3F0 SYMBOL
 // ??0MAP_PATH@@QAE@PBD00@Z
@@ -1859,10 +1859,10 @@ class CScrollBar {};
 // ?Setup@CScrollBar@@QAEHHPAUtagRECT@@HP6IXPAXK@ZK@Z
 
 // FUNCTION: MAP 0x10010680 SYMBOL
-// ?GetCallback@CScrollBar@@UAEXXZ
+// ?Update@CScrollBar@@UAEXXZ
 
 // FUNCTION: MAP 0x10010690 SYMBOL
-// ?SetActive@CScrollBar@@UAEXH@Z
+// ?SetEnabled@CScrollBar@@UAEXK@Z
 
 // FUNCTION: MAP 0x100106A0 SYMBOL
 // ?UpdateScrollBar@CScrollBar@@QAEXXZ
@@ -1877,7 +1877,7 @@ class CScrollBar {};
 // ?SetScrollRange@CScrollBar@@QAEXHHH@Z
 
 // FUNCTION: MAP 0x100108C0 SYMBOL
-// ?Process@CScrollBar@@UAEHPAUtagPOINT@@HHH@Z
+// ?ProcessMessage@CScrollBar@@UAEKPAHKKK@Z
 
 // FUNCTION: MAP 0x100108D0 SYMBOL
 // ?MapRegisterApi2D@@YIXPAVAPI2D@@@Z

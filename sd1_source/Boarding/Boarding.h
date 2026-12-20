@@ -6,8 +6,10 @@
 #include <stdlib.h>
 #include <string.h>
 #include "d_types.h"
+#include "cvector.h"
 #include "face.h"
 #include "idf.h"
+#include "player_types.h"
 #include "log.h"
 #include "entity.h"
 #include "message.h"
@@ -17,12 +19,6 @@
 // Small engine-side structures used by this module.
 // ---------------------------------------------------------------------------
 
-struct CVECTOR
-{
-    float x;
-    float y;
-    float z;
-};
 
 // A text/logging interface returned by API slot 0x30.
 
@@ -54,50 +50,6 @@ struct BRD_VIEW_DESC
     dword m_3C;                  // +0x3C screen height
 };
 
-// The game player/ship object. Only the fields Boarding reads or writes.
-class PLAYER
-{
-public:
-    int GetStat(int index);
-    int UpdateExperience(int delta);
-    int CalcLevel(int xp);
-    int XpForLevel(int level);
-
-    byte  unk_000[0x84];         // +0x000 .. +0x083
-    int   m_84;                  // +0x084 next level threshold
-    int   m_88;                  // +0x088 level-up flag
-    byte  unk_08C[0xEC - 0x8C];  // +0x08C .. +0x0EB
-    int   m_EC;                  // +0x0EC ship type
-    byte  unk_0F0[0x128 - 0xF0]; // +0x0F0 .. +0x127
-    PLAYER *m_128;               // +0x128 linked officer/next player
-    byte  unk_12C[0x1C4 - 0x12C]; // +0x12C .. +0x1C3
-    int   m_1C4;                 // +0x1C4
-    int   m_1C8;                 // +0x1C8 nation (0..3)
-    int   m_1CC;                 // +0x1CC rank/level
-    int   m_1D0;                 // +0x1D0 experience accumulator
-    byte  unk_1D4[0x3E0 - 0x1D4]; // +0x1D4 .. +0x3DF
-    int   m_3E0;                 // +0x3E0
-    byte  unk_3E4[0x3E8 - 0x3E4]; // +0x3E4 .. +0x3E7
-    char  m_3E8[0x80];           // +0x3E8 requested character model
-    char  m_468[0x40];           // +0x468 ship name
-    int   m_4A8;                 // +0x4A8 ship class
-    byte  unk_4AC[0x518 - 0x4AC]; // +0x4AC .. +0x517
-    int   m_518;                 // +0x518
-    byte  unk_51C[0x524 - 0x51C]; // +0x51C .. +0x523
-    int   m_524;                 // +0x524
-    byte  unk_528[0x52C - 0x528]; // +0x528 .. +0x52B
-    int   m_52C;                 // +0x52C current hit points
-    float m_530;                 // +0x530 ratio written by EndBoarding
-    byte  unk_534[0x7C0 - 0x534]; // +0x534 .. +0x7BF
-    int   m_7C0;                 // +0x7C0
-    byte  unk_7C4[0x83C - 0x7C4]; // +0x7C4 .. +0x83B
-    int   m_83C[9];              // +0x83C .. +0x85F stats
-    int   m_860;                 // +0x860 stat penalty
-    int   m_864;                 // +0x864 flags
-    byte  unk_868[0xA40 - 0x868]; // +0x868 .. +0xA3F
-    PLAYER *m_A40[6];            // +0xA40 .. +0xA57 linked officers
-    byte  unk_A58[8];            // +0xA58 .. +0xA5F
-};
 
 // The model/light entity returned by API slot 0x40.
 struct BRD_ENTITY

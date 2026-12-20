@@ -4,9 +4,9 @@
 #include <string.h>
 #include "MAP.h"
 
-CButton::CButton(void * owner)
+CButton::CButton(API2D * api2d)
 {
-    m_owner = owner;
+    m_api2d_04 = api2d;
     m_dragging = 0;
     m_dragStep = 0;
     unk_17C = 0;

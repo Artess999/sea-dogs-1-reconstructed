@@ -33,7 +33,7 @@ IDF::~IDF()
     m_cacheNext = 0;
 }
 
-int IDF::Open(char * file)
+BOOL IDF::Open(const char * file)
 {
     HANDLE h = CreateFileA(file, GENERIC_READ, FILE_SHARE_READ, 0,
                            OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
@@ -55,7 +55,7 @@ int IDF::Open(char * file)
     return 1;
 }
 
-int IDF::LoadIndex()
+BOOL IDF::LoadIndex()
 {
     if (m_offsets)
         free(m_offsets);
@@ -72,7 +72,7 @@ int IDF::LoadIndex()
     for (int i = 0; i < m_recordCount; ++i)
     {
         m_offsets[i] = (dword)offset;
-        ReadRecord(i);
+        LoadRecord(i);
         m_keys[i] = m_fields[0].unk_00;
         int fieldCount = (int)m_fieldCount;
         offset += 132 * fieldCount + 4;
@@ -81,7 +81,7 @@ int IDF::LoadIndex()
     return 1;
 }
 
-int IDF::ReadRecord(int index)
+BOOL IDF::LoadRecord(int index)
 {
     if (!m_hFile)
         return 0;
@@ -123,13 +123,13 @@ int IDF::ReadRecord(int index)
     return 1;
 }
 
-const char * IDF::FindField(int index, char * name)
+const char * IDF::FindField(int index, const char * name)
 {
     if (index >= m_recordCount)
         return 0;
     if (index < 0)
         return 0;
-    ReadRecord(index);
+    LoadRecord(index);
     for (dword i = 0; i < m_fieldCount; ++i)
     {
         if (!_strcmpi(name, m_fields[i].name))

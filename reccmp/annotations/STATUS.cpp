@@ -2602,7 +2602,7 @@ char g_field25F4C[4];
 // ?Update@CButton@@UAEXXZ
 
 // FUNCTION: STATUS 0x1000ef10 SYMBOL
-// ?SetState@CButton@@QAEHH@Z
+// ?SetState@CButton@@QAEXH@Z
 
 // FUNCTION: STATUS 0x1000ef60 SYMBOL
 // ?SetEnabled@CButton@@UAEXK@Z

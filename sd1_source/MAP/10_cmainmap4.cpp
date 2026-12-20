@@ -238,13 +238,13 @@ BOOL CMainMap::ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam)
                 {
                     CControl * w;
                     w = static_cast<CControl *>(m_buttons[4].widget);
-                    w->m_24 = 1; w->GetCallback();
+                    w->m_24 = 1; w->Update();
                     w = static_cast<CControl *>(m_buttons[5].widget);
-                    w->m_24 = 1; w->GetCallback();
+                    w->m_24 = 1; w->Update();
                     w = static_cast<CControl *>(m_buttons[11].widget);
-                    w->m_24 = 1; w->GetCallback();
+                    w->m_24 = 1; w->Update();
                     w = static_cast<CControl *>(m_buttons[8].widget);
-                    w->m_24 = 1; w->GetCallback();
+                    w->m_24 = 1; w->Update();
                 }
             }
             else if (wParam == 0x1B)
@@ -263,11 +263,11 @@ BOOL CMainMap::ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam)
                     }
                     CControl * w;
                     w = static_cast<CControl *>(m_buttons[6].widget);
-                    w->m_24 = 1; w->GetCallback();
+                    w->m_24 = 1; w->Update();
                     w = static_cast<CControl *>(m_buttons[12].widget);
-                    w->m_24 = 1; w->GetCallback();
+                    w->m_24 = 1; w->Update();
                     w = static_cast<CControl *>(m_buttons[7].widget);
-                    w->m_24 = 1; w->GetCallback();
+                    w->m_24 = 1; w->Update();
                 }
             }
         }

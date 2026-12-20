@@ -25,30 +25,30 @@ void CMainMap::SetMessages(BOOL flag, long message, char * text)
         if (flag == 0)
         {
             CButton * exitButton = static_cast<CButton *>(m_buttons[0].widget);
-            exitButton->SetEnabledState(1);
-            m_editMessages->SetActive(0);
-            static_cast<CControl *>(m_buttons[4].widget)->SetActive(0);
-            static_cast<CControl *>(m_buttons[5].widget)->SetActive(0);
-            static_cast<CControl *>(m_buttons[6].widget)->SetActive(0);
-            static_cast<CControl *>(m_buttons[11].widget)->SetActive(0);
-            static_cast<CControl *>(m_buttons[12].widget)->SetActive(0);
-            static_cast<CControl *>(m_buttons[7].widget)->SetActive(0);
-            static_cast<CControl *>(m_buttons[8].widget)->SetActive(0);
+            exitButton->SetState(1);
+            m_editMessages->SetEnabled(0);
+            static_cast<CControl *>(m_buttons[4].widget)->SetEnabled(0);
+            static_cast<CControl *>(m_buttons[5].widget)->SetEnabled(0);
+            static_cast<CControl *>(m_buttons[6].widget)->SetEnabled(0);
+            static_cast<CControl *>(m_buttons[11].widget)->SetEnabled(0);
+            static_cast<CControl *>(m_buttons[12].widget)->SetEnabled(0);
+            static_cast<CControl *>(m_buttons[7].widget)->SetEnabled(0);
+            static_cast<CControl *>(m_buttons[8].widget)->SetEnabled(0);
         }
         else
         {
             g_player->m_time.TimeSet(0.0f);
             CButton * exitButton = static_cast<CButton *>(m_buttons[0].widget);
-            exitButton->SetEnabledState(0);
-            static_cast<CControl *>(m_buttons[11].widget)->SetText(aClick);
-            static_cast<CControl *>(m_buttons[12].widget)->SetText(aClick_0);
-            static_cast<CControl *>(m_buttons[5].widget)->SetText(aClick_1);
-            static_cast<CControl *>(m_buttons[6].widget)->SetText(aClick_2);
+            exitButton->SetState(0);
+            static_cast<CControl *>(m_buttons[11].widget)->SetTitle(aClick);
+            static_cast<CControl *>(m_buttons[12].widget)->SetTitle(aClick_0);
+            static_cast<CControl *>(m_buttons[5].widget)->SetTitle(aClick_1);
+            static_cast<CControl *>(m_buttons[6].widget)->SetTitle(aClick_2);
             if (message == 6)
             {
                 g_api3->v01(aMapevent2, 0, 0);
-                static_cast<CControl *>(m_buttons[5].widget)->SetText(aPayYes);
-                static_cast<CControl *>(m_buttons[6].widget)->SetText(aPayNo);
+                static_cast<CControl *>(m_buttons[5].widget)->SetTitle(aPayYes);
+                static_cast<CControl *>(m_buttons[6].widget)->SetTitle(aPayNo);
             }
             m_167C34 = (int)message;
             RECT rc = m_mapRect;
@@ -77,17 +77,17 @@ void CMainMap::SetMessages(BOOL flag, long message, char * text)
             if (!text)
                 text = g_2075C;
             m_editMessages->SetText(text);
-            m_editMessages->SetActive(1);
+            m_editMessages->SetEnabled(1);
             int msgNumber = m_messages[message].number;
-            static_cast<CControl *>(m_buttons[4].widget)->SetActive(msgNumber == 1 ? 1 : 0);
-            static_cast<CControl *>(m_buttons[5].widget)->SetActive(msgNumber == 0 ? 1 : 0);
-            static_cast<CControl *>(m_buttons[6].widget)->SetActive(msgNumber == 0 ? 1 : 0);
-            static_cast<CControl *>(m_buttons[11].widget)->SetActive(msgNumber == 4 ? 1 : 0);
-            static_cast<CControl *>(m_buttons[12].widget)->SetActive(msgNumber == 4 ? 1 : 0);
+            static_cast<CControl *>(m_buttons[4].widget)->SetEnabled(msgNumber == 1 ? 1 : 0);
+            static_cast<CControl *>(m_buttons[5].widget)->SetEnabled(msgNumber == 0 ? 1 : 0);
+            static_cast<CControl *>(m_buttons[6].widget)->SetEnabled(msgNumber == 0 ? 1 : 0);
+            static_cast<CControl *>(m_buttons[11].widget)->SetEnabled(msgNumber == 4 ? 1 : 0);
+            static_cast<CControl *>(m_buttons[12].widget)->SetEnabled(msgNumber == 4 ? 1 : 0);
             if (msgNumber == 3)
             {
-                static_cast<CControl *>(m_buttons[7].widget)->SetActive(1);
-                static_cast<CControl *>(m_buttons[8].widget)->SetActive(1);
+                static_cast<CControl *>(m_buttons[7].widget)->SetEnabled(1);
+                static_cast<CControl *>(m_buttons[8].widget)->SetEnabled(1);
                 m_167C38 = m_islands[m_2E938].nation;
                 m_038 = 1;
                 return;
@@ -490,13 +490,13 @@ void __fastcall MapEditMessagesCallback(void * sender_, dword user)
                         x, y, 1, 1, (COLORREF)edit->m_color, aS_11, text);
         }
 
-        static_cast<CControl *>(owner->m_buttons[4].widget)->GetCallback();
-        static_cast<CControl *>(owner->m_buttons[5].widget)->GetCallback();
-        static_cast<CControl *>(owner->m_buttons[6].widget)->GetCallback();
-        static_cast<CControl *>(owner->m_buttons[11].widget)->GetCallback();
-        static_cast<CControl *>(owner->m_buttons[12].widget)->GetCallback();
-        static_cast<CControl *>(owner->m_buttons[7].widget)->GetCallback();
-        static_cast<CControl *>(owner->m_buttons[8].widget)->GetCallback();
+        static_cast<CControl *>(owner->m_buttons[4].widget)->Update();
+        static_cast<CControl *>(owner->m_buttons[5].widget)->Update();
+        static_cast<CControl *>(owner->m_buttons[6].widget)->Update();
+        static_cast<CControl *>(owner->m_buttons[11].widget)->Update();
+        static_cast<CControl *>(owner->m_buttons[12].widget)->Update();
+        static_cast<CControl *>(owner->m_buttons[7].widget)->Update();
+        static_cast<CControl *>(owner->m_buttons[8].widget)->Update();
     }
     catch (int e)
     {

@@ -1073,7 +1073,7 @@ int SHIP::UpdateSails()
     opened = m_idf.Open(aResourceWorlds_3);
     PLAYER * player = m_player;
     if (player && opened)
-        flagName = m_idf.GetField(player->m_profile.m_shipIndex, aFlag_1);
+        flagName = m_idf.GetField(player->m_profile.m_nationIndex, aFlag_1);
 
     flagTex = (word)m_service2->s06(flagName);
 
@@ -1095,12 +1095,12 @@ int SHIP::UpdateSails()
                 if (entry->m_subtype == 6 && m_player &&
                     m_player->m_profile.m_monthCount > 4)
                 {
-                    base = m_idf.GetField(m_player->m_profile.m_shipIndex,
+                    base = m_idf.GetField(m_player->m_profile.m_nationIndex,
                                           aEmbSail_0);
                 }
                 else
                 {
-                    base = m_idf.GetField(m_player->m_profile.m_shipIndex,
+                    base = m_idf.GetField(m_player->m_profile.m_nationIndex,
                                           aSail_1);
                 }
                 sprintf(buffer, aSDirkFt_0, base);
@@ -1379,10 +1379,10 @@ int SHIP::LoadDef()
                 const char * base;
                 if (rec->m_subtype == 6 && m_player &&
                     m_player->m_profile.m_monthCount > 4)
-                    base = m_idf.GetField(m_player->m_profile.m_shipIndex,
+                    base = m_idf.GetField(m_player->m_profile.m_nationIndex,
                                           aEmbSail);
                 else
-                    base = m_idf.GetField(m_player->m_profile.m_shipIndex,
+                    base = m_idf.GetField(m_player->m_profile.m_nationIndex,
                                           aSail_0);
                 if (!base)
                     base = aPrProst;
@@ -1407,7 +1407,7 @@ int SHIP::LoadDef()
             if (entity)
             {
                 const char * flagField =
-                    m_idf.GetField(player->m_profile.m_shipIndex, aFlag_0);
+                    m_idf.GetField(player->m_profile.m_nationIndex, aFlag_0);
                 word tex;
                 if (flagField)
                     tex = (word)(m_service2->s06(flagField) & 0xFFFF);

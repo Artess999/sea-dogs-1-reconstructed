@@ -8,8 +8,8 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **89.53% Accuracy / 89.53% Progress**, **115 / 115 Implemented** (100.00%); 7 rows aligned |
-| `.text` | `0xd8ba` accepted/analysis on both sides; reference `.text` `0xdbfa` |
+| reccmp (`--nolib`) | **89.82% Accuracy / 89.82% Progress**, **115 / 115 Implemented** (100.00%); 7 rows aligned |
+| `.text` | `0xd8aa` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **129 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
 | verexp | **empty (0 differences)** |
@@ -95,6 +95,9 @@ body). The target remains IN PROGRESS in `plan.md`.
   `CBOARDING_CAMERA` (`0x18`, `0x1000f4d0`, orbit controller),
   `CBOARDING_HUD` (`0x2f0`, `0x1000f500`), and `CBOARDING_KEY_TABLE::Find`
   are reconstructed in `g_idf.cpp` / `h_hud.cpp`.
+- Shared definitions: `PLAYER` and its date/profile/ship/rig/block records live
+  in `COMMON_H/player_types.h` (shared with `SHIP`); `CVECTOR` lives in
+  `COMMON_H/cvector.h`.
 - `PLAYER` (engine object) helpers reconstructed in `j_player.cpp`:
   `GetStat` (0x100067e0), `UpdateExperience` (0x10006650), `XpForLevel`
   (0x10006740), `CalcLevel` (0x100067a0). The `PLAYER` struct names the
@@ -271,4 +274,4 @@ a dword flags argument (symbol `?StartAction@...QAEEHMMK@Z` is annotated).
 
 ## Missing LIBC member closed (2026-12-19)
 
-`tools/recon/targets.json` adds `/INCLUDE:__allshl` for `Boarding`, restoring the reference `LIBC.LIB` member `llshl.obj` (`__allshl`). The missing-code scan against the VC6 static libraries is clean (no ref-only or ours-only code members), imports are identical to the reference, and the `.text` parity is `0xd8ba` accepted/analysis vs reference `0xdbfa`. Metrics are unchanged: `reccmp --nolib` 89.53% / 89.53%, Implemented 115/115, `datacmp` 129 variables / 0 issues, all 12 vtables 100%, `verexp` empty. Remaining Rich differences are `0xc1c7b` AliasObj and closure counts (`0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`); no missing library code remains.
+`tools/recon/targets.json` adds `/INCLUDE:__allshl` for `Boarding`, restoring the reference `LIBC.LIB` member `llshl.obj` (`__allshl`). The missing-code scan against the VC6 static libraries is clean (no ref-only or ours-only code members), imports are identical to the reference, and the `.text` parity is `0xd8aa` accepted/analysis vs reference `0xdbfa`. Metrics are unchanged: `reccmp --nolib` 89.82% / 89.82%, Implemented 115/115, `datacmp` 129 variables / 0 issues, all 12 vtables 100%, `verexp` empty. Remaining Rich differences are `0xc1c7b` AliasObj and closure counts (`0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`); no missing library code remains.

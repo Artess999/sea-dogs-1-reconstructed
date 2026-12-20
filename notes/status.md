@@ -3,7 +3,7 @@
 Status: **IN PROGRESS** (2026-12-19, first pass: functional identity; reccmp
 closure not reached yet). All **229/229** reccmp function rows are
 implemented/matched at row level (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **80.99%**; `datacmp` **1077 variables / 0 issues**;
+Accuracy/Progress is **81.04%**; `datacmp` **1077 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
 The target remains IN PROGRESS until reccmp closure. Rows below 100% are
@@ -17,7 +17,7 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **80.99%**, Progress **80.99%**, Implemented **100.00% (229 / 229)** |
+| `reccmp --nolib` | Accuracy **81.04%**, Progress **81.04%**, Implemented **100.00% (229 / 229)** |
 | rows | 241 rows = 228 `FUNCTION` markers + 12 vtables + CRT entry row; 76 rows raw 100%, 165 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1077 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -82,6 +82,9 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `CCustomControl::Update`); the empty `STATUS_DrawFrame`,
   `STATUS_PATH`/`STATUS_UI_MANAGER` dtor stubs and `CSChest::Scroll_Tovar`
   are extra our-side stubs not referenced by reference bodies.
+- **Shared headers:** `CControl`/`CButton`/`CEdit` come from `COMMON_H/ui_controls.h`
+  (shared with `MAP`; `UI_FONT_TYPE` selects `STATUS_FONT`); `STATUS_FONT`
+  remains module-local.
 - **Layout:** `STATUS_PLAYER` exact flat offsets (date/profile/ship/goods/
   block/slots), `STATUS_TAVERN_INFO` + `STATUS_TAVERN_LIST` (`m_tavernList` at
   `+0x9C`), `STATUS_IDF` (`0x222C0` bytes), per-panel objects
@@ -134,7 +137,7 @@ library closure. Because the CRT member changes ICF survivor selection, the
 folded stub markers were remapped to the current PDB names (`0x10001000`
 `?Execute@Entity`, `0x10001010` `?CreateState@Entity`, `0x10001670`
 `?v9@UI_PANEL`, `0x1000a8f0` `?Stop@CSShip`). Missing code-member scan is
-clean; imports and `.rsrc` are unchanged. `reccmp --nolib` is 80.99% with
+clean; imports and `.rsrc` are unchanged. `reccmp --nolib` is 81.04% with
 Implemented 229/229, all 12 vtables 100%, `verexp` empty; `.text` parity is
 `0x1b22a` accepted/analysis. `datacmp` reports 1077 variables / 0 issues
 (the CRT static `_holdrand` has no PDB public symbol, so its annotation

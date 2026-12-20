@@ -1,5 +1,7 @@
 # CAMERA_FOLLOW - follow camera entity third pass
 
+Shared `CVECTOR` definition lives in `COMMON_H/cvector.h` (layout and inline operators shared with the other camera/geometry modules).
+
 Status: **IN PROGRESS** (2026-12-19). First pass committed as `bc610e5`
 (21/21 implemented, Accuracy/Progress 80.14/80.14); second pass `d8b81d2`
 (81.82/81.82). This third pass removes the per-TU `CAMERA_FOLLOW_VEC_OUTOFLINE`

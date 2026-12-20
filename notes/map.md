@@ -23,6 +23,10 @@
     `IDF::FindField` out of line instead of `/Ob2`-inline from loaders.
   - `1a_control_ctor.cpp`: `CButton::CButton` and `CEdit::CEdit`, keeping
     `CControl::CControl` out of line.
+- Shared definitions: `IDF` lives in `COMMON_H/idf_reader.h` (shared with
+    `FANTOMS`); `CControl`/`CButton`/`CEdit` live in `COMMON_H/ui_controls.h`
+    (shared with `STATUS`, with `UI_FONT_TYPE` selecting the module font
+    wrapper); `CScrollBar` remains MAP-local on the shared base.
   - `7a_uifw_fill.cpp`: `MapFillRect` kept in its own TU so
     `MapLoadLayoutRect`, `MapCreateText`, `MapCreateButton`, and
     `MapCreateTextBox` call it out of line as in the reference.
@@ -69,9 +73,9 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1902a bytes on both sides` (reference `.text` VSIZE `0x1912a`) |
-| reccmp Accuracy | **77.71%** |
-| reccmp Progress | **77.71%** |
+| `build_debug_vc6.py` `.text` parity | `0x1903a bytes on both sides` (reference `.text` VSIZE `0x1912a`) |
+| reccmp Accuracy | **77.83%** |
+| reccmp Progress | **77.83%** |
 | reccmp Implemented | **100.00% (199 / 199)** |
 | `function_count` | 199 (198 FUNCTION markers + automatically paired DLL entry point `0x100128dc`) |
 | catalogue markers | 198 FUNCTION, 216 LIBRARY, 8 VTABLE, 668 GLOBAL |
@@ -330,7 +334,7 @@ folded empty-body symbol naming. Key groups:
   cflags row is applied by the integration owner.
 - First-pass functional identity is complete per the acceptance rules
   (`Implemented` 199/199, datacmp 0, vtables 100%, verexp empty, blindspots and
-  structure audit documented). Accuracy is 77.71%, not 100%; MAP remains
+  structure audit documented). Accuracy is 77.83%, not 100%; MAP remains
   IN PROGRESS until reccmp closure. No `plan.md` / `docs/INDEX.md` edits were
   made by this target pass.
 - `AttachEditBoxButtons` intentionally reproduces the reference's unconditional

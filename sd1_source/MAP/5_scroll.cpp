@@ -59,7 +59,7 @@ void CScrollBar::UpdateScrollBar()
     int pos = (int)((float)(m_scrollPos - start) * track / scrollRange +
                     (float)top);
     m_thumbPos = pos;
-    SetActive(range >= page);
+    SetEnabled(range >= page);
 }
 
 void CScrollBar::SetPageSize(int a2)
@@ -108,15 +108,15 @@ void CScrollBar::SetScrollRange(int a2, int a3, int a4)
     UpdateScrollBar();
 }
 
-void CScrollBar::GetCallback()
+void CScrollBar::Update()
 {
 }
 
-int CScrollBar::Process(POINT *, int, int, int)
+dword CScrollBar::ProcessMessage(int *, dword, dword, dword)
 {
     return 0;
 }
 
-void CScrollBar::SetActive(int)
+void CScrollBar::SetEnabled(dword)
 {
 }

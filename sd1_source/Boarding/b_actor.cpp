@@ -7,19 +7,18 @@
 int PLAYER::GetStat(int index)
 {
     if (index == 9)
-        return m_860;
-    if (index > 8)
+        return m_block.m_level;
+    if (index < 0 || index >= 9)
         return 1;
-
-    int value = m_83C[index];
+    int result = m_block.m_stats[index];
     for (int i = 0; i < 6; ++i)
     {
-        if (m_A40[i])
-            value += m_A40[i]->m_83C[index];
+        if (m_slots[i])
+            result += m_slots[i]->m_block.m_stats[index];
     }
-    int result = value - m_860;
+    result -= m_block.m_level;
     if (result < 0)
-        return 0;
+        result = 0;
     return result;
 }
 
@@ -53,7 +52,7 @@ CBOARDING_ACTOR::CBOARDING_ACTOR(CBOARDING_HOOK * hook, PLAYER * player,
                                  CBOARDING_HUD * hud)
 {
     m_70 = player;
-    m_54 = (float)player->m_52C;
+    m_54 = (float)player->m_ship.m_crewCur;
     if (m_54 < 1.0f)
         m_54 = 1.0f;
     m_54 = 1.0f / m_54;
@@ -431,7 +430,7 @@ float CBOARDING_ACTOR::CalcDamage()
         b = 1.0f;
     int r = rand();
     float v = (((float)r * 6.10370189e-05f - 1.0f) +
-               (float)opponent->m_70->m_52C) * a * 0.1f / b;
+               (float)opponent->m_70->m_ship.m_crewCur) * a * 0.1f / b;
     if (v < 0.5f)
         v = 0.5f;
     return m_54 * m_4C * v;
@@ -555,7 +554,7 @@ void CBOARDING_ACTOR::OnHit(char flag)
         b = 1.0f;
     int r = rand();
     float damage = (((float)r * 6.10370189e-05f - 1.0f) +
-                    (float)opponent->m_70->m_52C) * a * 0.1f / b;
+                    (float)opponent->m_70->m_ship.m_crewCur) * a * 0.1f / b;
     if (damage < 0.5f)
         damage = 0.5f;
     if (flag)

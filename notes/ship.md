@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-19, third pass: source-shape refinements
 on top of the pass-2 full branch/field/call reconstruction; reccmp closure
 not reached yet). All **58/58** reccmp function rows are implemented/matched
 at row level (`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is
-**81.64%**; `datacmp` **170 variables / 0 issues**; empty `verexp`; all
+**81.67%**; `datacmp` **170 variables / 0 issues**; empty `verexp`; all
 **5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
 The target remains IN PROGRESS until reccmp closure. The rows below 100% are
 compiler shape/scheduling residues, not unfinished branches: every module
@@ -15,7 +15,7 @@ placeholder comments, no simplified paths).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.64%**, Progress **81.64%**, Implemented **100.00% (58 / 58)** |
+| `reccmp --nolib` | Accuracy **81.67%**, Progress **81.67%**, Implemented **100.00% (58 / 58)** |
 | exact/inspected rows | 32 function rows raw 100% + all 5 vtable rows raw 100% (37 rows total); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record, VecDivide, SHIP Execute/f4, `SHIP::IsMode`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
 | `reccmp-datacmp --all --verbose` | **170 variables, 0 issues** (all module strings, mutable globals, BSS buffers and `flt_1001E844[16]`) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -80,6 +80,10 @@ Reverse-engineered layout:
 - `SHIP` tail fields: wave samples `m_waveSamples[20]` at `0x26DA4`,
   `m_26DF4/8/C` at `0x26DF4..`, API pointers at `0x26E00/04/08/0C`, model
   id at `0x26E1C`, 32 tracked item ids at `0x26E20`.
+- `PLAYER`/`CVECTOR` definitions are shared in `COMMON_H/player_types.h` and
+  `COMMON_H/cvector.h`; `SHIP` keeps the reference out-of-line
+  `CVECTOR::CVECTOR(float,float,float)` and `LengthSq` definitions in
+  `z_vec.cpp` (`CVECTOR_OUT_OF_LINE`).
 - `PLAYER` mirrors `CORE_PLAYER`: date at `+0xB0..+0x10B`, profile at
   `+0x178..+0x4AF`, ship data `+0x4D4..+0x7C3` (model string at `+0x4F8`,
   hull max/cur/ratio `+0x518/+0x51C/+0x520`, crew max/cur/ratio
@@ -238,5 +242,5 @@ the SP3 toolchain and the accepted/analysis `.text` sizes are identical
 
 ## Duplicate CRT seed global removed (2026-12-20)
 
-The source already called the real CRT `srand`/`rand`, but also defined an unused module `dword_1001D854 = 1` at the reference's CRT `_holdrand` address. The declaration/definition were removed (`SHIP.h`, `0_data.cpp`), and the stale `GLOBAL: SHIP 0x1001d854` marker was removed because `0x1001d854` is CRT `_holdrand`, not a module symbol; with both sides resolving the operand as `<OFFSET1>`, `_srand` is now 100%. `datacmp` is 170 variables / 0 issues and `verexp` empty. `reccmp` is 58/58 Implemented, Accuracy/Progress **81.64%**, 5/5 vtables 100%, `.text` parity `0x164ba`. Rich residue is `0xc1c7b`/closure counts (`0x10000 57/56`, `0xa1fe8 92/90`, `0xb20ff 9/7`).
+The source already called the real CRT `srand`/`rand`, but also defined an unused module `dword_1001D854 = 1` at the reference's CRT `_holdrand` address. The declaration/definition were removed (`SHIP.h`, `0_data.cpp`), and the stale `GLOBAL: SHIP 0x1001d854` marker was removed because `0x1001d854` is CRT `_holdrand`, not a module symbol; with both sides resolving the operand as `<OFFSET1>`, `_srand` is now 100%. `datacmp` is 170 variables / 0 issues and `verexp` empty. `reccmp` is 58/58 Implemented, Accuracy/Progress **81.67%**, 5/5 vtables 100%, `.text` parity `0x164ba`. Rich residue is `0xc1c7b`/closure counts (`0x10000 57/56`, `0xa1fe8 92/90`, `0xb20ff 9/7`).
 

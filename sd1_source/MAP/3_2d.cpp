@@ -49,10 +49,10 @@ void MAP_2D::SetViewport(int x, int y)
 
 CButton * MAP_2D::CreateButton(int a2, RECT * rc, int a4, int a5, MAP_NOTIFY a6, dword a7)
 {
-    CButton * w = new CButton(m_owner);
+    CButton * w = new CButton((API2D *)m_owner);
     if (!w)
         return 0;
-    if (!w->Setup(a2, rc, a4, a5, a6, a7))
+    if (!w->Setup(a2, rc, a4, a5, (dword)a6, a7))
     {
         static_cast<CControl *>(w)->~CControl();
         operator delete(w);
@@ -74,7 +74,7 @@ CEdit * MAP_2D::CreateTextPanel(int a2, RECT * rc, MAP_FONT * font,
     if (!w)
         return 0;
     w->m_font = font;
-    if (!w->Setup(a2, rc, fontName, fontSize, surface, callback, user))
+    if (!w->Setup(a2, rc, fontName, fontSize, (dword)surface, (void *)callback, (void *)user))
     {
         static_cast<CControl *>(w)->~CControl();
         operator delete(w);
@@ -126,11 +126,11 @@ void MAP_2D::AttachEditBoxButtons(CScrollBar * edit, RECT * rc1, RECT * rc2,
 
     int flags = a6 | 0x10;
 
-    CButton * up = new CButton(m_owner);
+    CButton * up = new CButton((API2D *)m_owner);
     if (up)
     {
         if (!up->Setup(0, rc1, a5, flags,
-                       MapScrollNullCallback, (dword)edit))
+                       (dword)MapScrollNullCallback, (dword)edit))
         {
             static_cast<CControl *>(up)->~CControl();
             operator delete(up);
@@ -145,13 +145,13 @@ void MAP_2D::AttachEditBoxButtons(CScrollBar * edit, RECT * rc1, RECT * rc2,
         }
     }
     edit->m_scrollUp = up;
-    up->SetSize(60);
+    up->SetWidth(60);
 
-    CButton * down = new CButton(m_owner);
+    CButton * down = new CButton((API2D *)m_owner);
     if (down)
     {
         if (!down->Setup(1, rc2, a5, flags,
-                         MapScrollNullCallback, (dword)edit))
+                         (dword)MapScrollNullCallback, (dword)edit))
         {
             static_cast<CControl *>(down)->~CControl();
             operator delete(down);
@@ -166,7 +166,7 @@ void MAP_2D::AttachEditBoxButtons(CScrollBar * edit, RECT * rc1, RECT * rc2,
         }
     }
     edit->m_scrollDown = down;
-    down->SetSize(60);
+    down->SetWidth(60);
 }
 
 int MAP_2D::Reset()
@@ -183,7 +183,7 @@ int MAP_2D::Reset()
     for (int i = 0; i < count; ++i)
     {
         m_widgets[i]->m_24 = 0;
-        m_widgets[i]->GetCallback();
+        m_widgets[i]->Update();
         count = m_widgetCount;
     }
     m_closeFlag = 0;
@@ -212,7 +212,7 @@ int MAP_2D::SetModal(int mode)
             for (int i = 0; i < count; ++i)
             {
                 m_widgets[i]->m_24 = 0;
-                m_widgets[i]->GetCallback();
+                m_widgets[i]->Update();
                 count = m_widgetCount;
             }
             m_closeFlag = 0;
@@ -240,7 +240,7 @@ int MAP_2D::ProcessEvent(POINT * pt, int event, int a4, int a5)
         for (int i = 0; i < m_widgetCount; ++i)
         {
             m_widgets[i]->m_24 = 0;
-            m_widgets[i]->GetCallback();
+            m_widgets[i]->Update();
         }
         m_closeFlag = 0;
     }
@@ -252,10 +252,10 @@ int MAP_2D::ProcessEvent(POINT * pt, int event, int a4, int a5)
             m_mouseDown = 1;
             for (int i = 0; i < m_widgetCount; ++i)
             {
-                if (m_widgets[i]->Process(&p, 513, a4, a5))
+                if (m_widgets[i]->ProcessMessage((int *)&p, 513, a4, a5))
                 {
                     if (m_active >= 0 && m_active != i)
-                        m_widgets[m_active]->OnEvent();
+                        m_widgets[m_active]->OnNotify();
                     m_active = i;
                     if (m_widgets[i]->m_type != 2)
                         break;
@@ -267,24 +267,24 @@ int MAP_2D::ProcessEvent(POINT * pt, int event, int a4, int a5)
             m_mouseDown = 0;
             if (m_active >= 0)
             {
-                m_widgets[m_active]->Process(&p, 514, a4, a5);
+                m_widgets[m_active]->ProcessMessage((int *)&p, 514, a4, a5);
                 if (m_widgets[m_active]->m_type != 2)
                     m_active = -1;
             }
             else
             {
                 for (int i = 0; i < m_widgetCount; ++i)
-                    m_widgets[i]->Process(&p, 514, a4, a5);
+                    m_widgets[i]->ProcessMessage((int *)&p, 514, a4, a5);
             }
         }
         else if (event == 0x204)
         {
             for (int i = 0; i < m_widgetCount; ++i)
-                m_widgets[i]->Process(&p, 516, a4, a5);
+                m_widgets[i]->ProcessMessage((int *)&p, 516, a4, a5);
         }
         else if (m_active >= 0)
         {
-            m_widgets[m_active]->Process(&p, event, a4, a5);
+            m_widgets[m_active]->ProcessMessage((int *)&p, event, a4, a5);
         }
     }
     else if (event == 512)
@@ -294,11 +294,11 @@ int MAP_2D::ProcessEvent(POINT * pt, int event, int a4, int a5)
             if (m_active < 0 || m_widgets[m_active]->m_type == 2)
             {
                 for (int i = 0; i < m_widgetCount; ++i)
-                    m_widgets[i]->Process(&p, 512, a4, a5);
+                    m_widgets[i]->ProcessMessage((int *)&p, 512, a4, a5);
             }
             else
             {
-                m_widgets[m_active]->Process(&p, 512, a4, a5);
+                m_widgets[m_active]->ProcessMessage((int *)&p, 512, a4, a5);
             }
             m_moveX = p.x;
             m_moveY = p.y;
@@ -309,27 +309,27 @@ int MAP_2D::ProcessEvent(POINT * pt, int event, int a4, int a5)
         if (event == 0x113)
         {
             if (m_active >= 0 && (m_widgets[m_active]->m_28 & 0x10))
-                m_widgets[m_active]->Process(&p, 0x113, a4, a5);
+                m_widgets[m_active]->ProcessMessage((int *)&p, 0x113, a4, a5);
         }
         else if (m_active >= 0)
         {
-            m_widgets[m_active]->Process(&p, event, a4, a5);
+            m_widgets[m_active]->ProcessMessage((int *)&p, event, a4, a5);
         }
     }
     else if (event == 0x102)
     {
         if (m_active >= 0)
-            m_widgets[m_active]->Process(&p, 0x102, a4, a5);
+            m_widgets[m_active]->ProcessMessage((int *)&p, 0x102, a4, a5);
     }
     else if (event == 0x0F)
     {
         for (int i = 0; i < m_widgetCount; ++i)
-            m_widgets[i]->Process(&p, 15, a4, a5);
+            m_widgets[i]->ProcessMessage((int *)&p, 15, a4, a5);
     }
     else if (event == 0x100)
     {
         if (m_active >= 0)
-            m_widgets[m_active]->Process(&p, 0x100, a4, a5);
+            m_widgets[m_active]->ProcessMessage((int *)&p, 0x100, a4, a5);
         if (a4 == 9)
         {
             int count = m_widgetCount;
@@ -344,7 +344,7 @@ int MAP_2D::ProcessEvent(POINT * pt, int event, int a4, int a5)
                     if (w->m_type == 2 && w->m_50 != 0)
                     {
                         if (m_active >= 0)
-                            m_widgets[m_active]->OnEvent();
+                            m_widgets[m_active]->OnNotify();
                         m_active = next;
                         break;
                     }
@@ -354,7 +354,7 @@ int MAP_2D::ProcessEvent(POINT * pt, int event, int a4, int a5)
     }
     else if (m_active >= 0)
     {
-        m_widgets[m_active]->Process(&p, event, a4, a5);
+        m_widgets[m_active]->ProcessMessage((int *)&p, event, a4, a5);
     }
 
     m_drawX = p.x;

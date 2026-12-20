@@ -95,7 +95,7 @@ byte CBOARDING_HUD::Setup(VAPI * api, BRD_SERVICE * service, PLAYER * player,
     BRD_FONT_OBJECT * fontObj = (BRD_FONT_OBJECT *)api->v13(m_font);
     int width = api->v17(m_font, m_textB);
     float leftOffset = left ? 238.0f : 46.0f;
-    m_maxValue = player->m_52C;
+    m_maxValue = player->m_ship.m_crewCur;
     m_rectB.left = leftOffset + x;
     m_rectB.top = y + 48.0f;
     m_rectB.right = (float)width + m_rectB.left;
@@ -163,7 +163,7 @@ void CBOARDING_HUD::Draw()
     m_api->v23(m_rectB, 0);
     m_api->v21(m_font, &m_rectB, m_textB, 0);
 
-    sprintf(m_textA, "%i", m_player->m_52C);
+    sprintf(m_textA, "%i", m_player->m_ship.m_crewCur);
     int width = m_api->v17(m_font, m_textA);
     float offset = m_left ? 4.0f : 227.0f;
     float left = ((25.0f - (float)width) * 0.5f + m_facesA[0].x) + offset;
@@ -182,9 +182,9 @@ void CBOARDING_HUD::SetHealth(float value)
         value = 1.0f;
 
     int newHp = (int)((double)m_maxValue * value);
-    m_player->m_52C = newHp;
+    m_player->m_ship.m_crewCur = newHp;
     if (newHp == 0 && value > 0.0f)
-        m_player->m_52C = 1;
+        m_player->m_ship.m_crewCur = 1;
 
     float v5 = value + value;
     if (v5 > 1.0f)

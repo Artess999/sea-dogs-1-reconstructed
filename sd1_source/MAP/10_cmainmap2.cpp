@@ -93,8 +93,8 @@ void CMainMap::Init()
         MapCreateButton(aMainmap_11, aLbSetanchor, m_004, 3, 0, 0xF,
                         MapButtonCallback, (dword)this, &m_buttons[3], m_2d);
 
-        static_cast<CControl *>(m_buttons[2].widget)->SetActive(0);
-        static_cast<CControl *>(m_buttons[3].widget)->SetActive(0);
+        static_cast<CControl *>(m_buttons[2].widget)->SetEnabled(0);
+        static_cast<CControl *>(m_buttons[3].widget)->SetEnabled(0);
 
         m_editDesc = MapCreateText(aMainmap_12, aEditdesc, m_004, 0,
                                   MapEditCallback, (dword)this, m_2d);
@@ -107,16 +107,16 @@ void CMainMap::Init()
         m_editAnchor = MapCreateText(aMainmap_15, aEditanchor, m_004, 0,
                                      MapEditAnchorCallback, (dword)this, m_2d);
 
-        m_editIsland->SetActive(1);
-        m_editIsland->OffsetPosition(m_editIsland->m_rect.left,
+        m_editIsland->SetEnabled(1);
+        m_editIsland->OffsetRect(m_editIsland->m_rect.left,
                                      static_cast<CControl *>(m_buttons[2].widget)->m_rect.bottom + 1);
-        static_cast<CControl *>(m_buttons[3].widget)->OffsetPosition(
+        static_cast<CControl *>(m_buttons[3].widget)->OffsetRect(
             static_cast<CControl *>(m_buttons[3].widget)->m_rect.left,
             m_editIsland->m_rect.bottom + 1);
-        m_editAnchor->OffsetPosition(m_editAnchor->m_rect.left,
+        m_editAnchor->OffsetRect(m_editAnchor->m_rect.left,
                                      static_cast<CControl *>(m_buttons[3].widget)->m_rect.bottom + 1);
-        m_editAnchor->SetActive(1);
-        m_editAnchor->OffsetPosition(m_editAnchor->m_rect.left,
+        m_editAnchor->SetEnabled(1);
+        m_editAnchor->OffsetRect(m_editAnchor->m_rect.left,
                                      static_cast<CControl *>(m_buttons[3].widget)->m_rect.bottom + 1);
 
         m_scroll = MapCreateTextBox(aMainmap_16, aScrollIslands, m_004, m_2d, 0,
@@ -125,7 +125,7 @@ void CMainMap::Init()
 
         m_editMessages = MapCreateText(aMainmap_17, aEditmessages, m_004, 0,
                                        MapEditMessagesCallback, (dword)this, m_2d);
-        m_editMessages->SetActive(0);
+        m_editMessages->SetEnabled(0);
         m_editMessages->SetInputEnabled(0);
         m_editMessages->SetLineHeight(m_editMessages->m_lineHeight - 2);
 
@@ -144,13 +144,13 @@ void CMainMap::Init()
         MapCreateButton(aMainmap_24, aLbSail2island, m_004, 8, 0, 0xF,
                         MapButtonCallback, (dword)this, &m_buttons[8], m_2d);
 
-        static_cast<CControl *>(m_buttons[7].widget)->SetActive(0);
-        static_cast<CControl *>(m_buttons[8].widget)->SetActive(0);
-        static_cast<CControl *>(m_buttons[4].widget)->SetActive(0);
-        static_cast<CControl *>(m_buttons[5].widget)->SetActive(0);
-        static_cast<CControl *>(m_buttons[6].widget)->SetActive(0);
-        static_cast<CControl *>(m_buttons[11].widget)->SetActive(0);
-        static_cast<CControl *>(m_buttons[12].widget)->SetActive(0);
+        static_cast<CControl *>(m_buttons[7].widget)->SetEnabled(0);
+        static_cast<CControl *>(m_buttons[8].widget)->SetEnabled(0);
+        static_cast<CControl *>(m_buttons[4].widget)->SetEnabled(0);
+        static_cast<CControl *>(m_buttons[5].widget)->SetEnabled(0);
+        static_cast<CControl *>(m_buttons[6].widget)->SetEnabled(0);
+        static_cast<CControl *>(m_buttons[11].widget)->SetEnabled(0);
+        static_cast<CControl *>(m_buttons[12].widget)->SetEnabled(0);
 
         strcpy(m_armadaLabel, aTMaparmada);
         g_path->ResolveTemplate(m_armadaLabel);

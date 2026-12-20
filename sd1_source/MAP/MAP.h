@@ -11,6 +11,7 @@
 #include "ui_types.h"
 #include "game_data.h"
 #include "idf.h"
+#include "idf_reader.h"
 #include "sound_api.h"
 #include "api2d.h"
 #include "entity.h"
@@ -49,38 +50,6 @@ struct MAP_GAME_INFO
 
 
 
-class IDF
-{
-public:
-    IDF();
-    virtual ~IDF();
-    virtual int Open(char * file);
-
-    void Close();
-    int  LoadIndex();
-    int  ReadRecord(int index);
-    const char * FindField(int index, char * name);
-
-    dword m_004;                    // +0x004
-    int   m_recordCount;            // +0x008
-    dword m_header2;                // +0x00C
-    dword m_fieldCount;             // +0x010
-    IDF_FIELD m_fields[32];         // +0x014 .. +0x1093
-    dword m_cacheEnabled;           // +0x1094
-    int   m_cacheCount;             // +0x1098
-    int   m_cacheNext;              // +0x109C
-    dword m_cacheKeys[32];          // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32];      // +0x1120 .. +0x2219F
-    HANDLE m_hFile;                 // +0x221A0
-    dword m_currentIndex;           // +0x221A4
-    dword m_221A8;                  // +0x221A8
-    char  m_fileName[0x100];        // +0x221AC .. +0x222AB
-    dword m_222AC;                  // +0x222AC
-    dword *m_offsets;               // +0x222B0
-    dword *m_keys;                  // +0x222B4
-    dword m_222B8;                  // +0x222B8
-    int   m_lastFieldIndex;         // +0x222BC
-};
 
 class WorldData
 {
@@ -233,117 +202,9 @@ public:
 // ---------------------------------------------------------------------------
 typedef void (__fastcall *MAP_NOTIFY)(void * sender, dword user);
 
-class CControl
-{
-public:
-    CControl();
-    ~CControl();
-
-    virtual void SetText(const char * text);              // slot 0
-    virtual void GetCallback() {}                         // slot 1
-    virtual int Process(POINT * pt, int a3, int a4, int a5); // slot 2
-    virtual BOOL PointInRect(RECT * a, RECT * b);         // slot 3
-    virtual void SetActive(int v);                        // slot 4
-    virtual void OnEvent() {}                             // slot 5
-    virtual int SetSize(int v);                           // slot 6
-    virtual BOOL OffsetPosition(int dx, int dy);          // slot 7
-
-    void * m_owner;           // +0x004
-    int    m_type;            // +0x008
-    RECT   m_rect;            // +0x00C
-    int    m_1C;              // +0x01C
-    int    m_20;              // +0x020
-    int    m_24;              // +0x024
-    int    m_28;              // +0x028
-    dword  m_color;           // +0x02C
-    byte   pad_030[0x14];     // +0x030
-    dword  m_44;              // +0x044
-    dword  m_48;              // +0x048
-    int    m_enabled;         // +0x04C
-    int    m_50;              // +0x050
-    byte   pad_054[0x10];     // +0x054
-    dword  m_64;              // +0x064
-    dword  m_68;              // +0x068
-    dword  m_6C;              // +0x06C
-    int    m_70;              // +0x070
-    MAP_FONT * m_font;        // +0x074
-    int    m_fontSize;        // +0x078
-    char   m_fontName[0x80];  // +0x07C
-    char   m_title[0x80];     // +0x0FC
-};
-
-class CButton : public CControl
-{
-public:
-    CButton(void * owner);
-    int Setup(int a2, RECT * rect, int a4, int a5, MAP_NOTIFY a6, dword a7);
-
-    virtual void GetCallback();
-    virtual int Process(POINT * pt, int msg, int wParam, int lParam);
-    virtual BOOL PointInRect(RECT * a, RECT * b);
-    virtual void SetActive(int v);
-
-    void SetState(int state);
-    void SetEnabledState(int enabled);
-
-    int    unk_17C;           // +0x17C
-    MAP_NOTIFY m_callback;    // +0x180
-    int    m_dragX;           // +0x184
-    int    m_dragY;           // +0x188
-    int    m_dragging;        // +0x18C
-    int    m_dragOffset;      // +0x190
-    int    m_dragStep;        // +0x194
-};
-
-
-
-class CEdit : public CControl
-{
-public:
-    CEdit();
-    int Setup(int a2, RECT * rect, const char * fontName, int fontSize,
-              int a6, MAP_NOTIFY a7, dword a8);
-    int Layout(int mode, const char * text, int maxWidth);
-
-    using CControl::SetText;
-    int SetText(char * text);
-    int SetText(int value);
-    int InputChar(unsigned int ch);
-    int HandleKey(int key);
-    int SetInputEnabled(int value);
-    void SetLineHeight(int height);
-
-    virtual void GetCallback();
-    virtual int Process(POINT * pt, int a3, int a4, int a5);
-    virtual void SetActive(int v);
-    virtual void OnEvent();
-
-    dword  m_17C;             // +0x17C
-    TEXT_LINE m_lines[512];    // +0x180
-    int    m_lineCount;       // +0x1980
-    int    m_cursor;          // +0x1984
-    int    m_topLine;         // +0x1988
-    int    m_visibleLines;    // +0x198C
-    int    m_blinkState;      // +0x1990
-    int    m_activeLine;      // +0x1994
-    int    m_lineOffset;      // +0x1998
-    char   m_text[0x1000];    // +0x199C
-    char   m_maskedText[0x1000]; // +0x299C
-    int    m_clearFlag;       // +0x399C
-    int    m_maxLen;          // +0x39A0
-    int    m_mode;            // +0x39A4
-    int    m_clickLine;       // +0x39A8
-    int    m_lineHeight;      // +0x39AC
-    int    m_maxHeight;       // +0x39B0
-    int    m_scrollOffset;    // +0x39B4
-    int    m_measuredHeight;  // +0x39B8
-    int    pad_39BC;          // +0x39BC
-    int    m_redraw;          // +0x39C0
-    dword  m_surface;         // +0x39C4
-    int    pad_39C8;          // +0x39C8
-    int    m_relayout;        // +0x39CC
-    MAP_NOTIFY m_callback;    // +0x39D0
-};
+#define UI_FONT_TYPE MAP_FONT
+#include "ui_controls.h"
+#undef UI_FONT_TYPE
 
 class CScrollBar : public CControl
 {
@@ -356,9 +217,10 @@ public:
     void SetScrollPos(int a2);
     void SetScrollRange(int a2, int a3, int a4);
 
-    virtual void GetCallback();
-    virtual int Process(POINT * pt, int a3, int a4, int a5);
-    virtual void SetActive(int v);
+    virtual void Update();
+    virtual dword ProcessMessage(int * point, dword event,
+                                 dword x, dword y);
+    virtual void SetEnabled(dword enabled);
 
     int unk_17C;            // +0x17C
     int unk_180;            // +0x180

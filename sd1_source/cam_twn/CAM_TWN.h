@@ -3,6 +3,7 @@
 
 #include <math.h>
 #include "d_types.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -14,31 +15,6 @@ class CAM_TWN_CONTROLS;
 
 // The game's three-float vector. Normalization is the inline operator! built
 // on operator/ (the reference inlines both, including their return temporaries).
-struct CVECTOR
-{
-    union
-    {
-        struct { float x, y, z; };
-        float v[3];
-    };
-    CVECTOR() {}
-    CVECTOR(float a) { x = a; y = a; z = a; }
-    CVECTOR(float _x, float _y, float _z)
-    {
-        x = _x;
-        y = _y;
-        z = _z;
-    }
-    friend inline CVECTOR operator / (const CVECTOR & v, float f)
-    {
-        return CVECTOR(v.x / f, v.y / f, v.z / f);
-    }
-    friend inline CVECTOR operator ! (const CVECTOR & v)
-    {
-        float len = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
-        return v / len;
-    }
-};
 
 // The context-3 service object reached through VAPI v59(v50(3)).
 class CAM_TWN_VIEW

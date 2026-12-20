@@ -142,9 +142,9 @@ byte CBoarding::LoadDecoration(PLAYER * real, PLAYER * rival,
         char * nationName = 0;
         char * bName = 0;
         char * eName = 0;
-        if (real->m_4A8 == 8)
+        if (real->m_profile.m_location.m_type == 8)
         {
-            switch (rival->m_1C8)
+            switch (rival->m_profile.m_nationIndex)
             {
             case 0:
                 nationName = aEngland;
@@ -172,7 +172,7 @@ byte CBoarding::LoadDecoration(PLAYER * real, PLAYER * rival,
             }
             if (idf.Open(aResourceWorlds))
             {
-                int rec = idf.FindName(real->m_468);
+                int rec = idf.FindName(real->m_profile.m_location.m_name);
                 if (rec < 0)
                     rec = idf.FindName(aToAll);
                 const char * s = idf.FindField(rec, nationName);
@@ -184,7 +184,7 @@ byte CBoarding::LoadDecoration(PLAYER * real, PLAYER * rival,
         }
         else
         {
-            switch (rival->m_1C8)
+            switch (rival->m_profile.m_nationIndex)
             {
             case 0:
                 bName = aBEngl;
@@ -284,9 +284,9 @@ int CBoarding::LoadMan(PLAYER * player, char * outName)
             return -1;
 
         bool useOriginal = false;
-        if (player->m_3E8[0])
+        if (player->m_profile.m_model[0])
         {
-            strcpy(outName, player->m_3E8);
+            strcpy(outName, player->m_profile.m_model);
             int len = (int)strlen(outName);
             if (len > 5)
             {
@@ -338,12 +338,12 @@ int CBoarding::LoadMan(PLAYER * player, char * outName)
 
         if (useOriginal)
         {
-            strcpy(outName, player->m_3E8);
+            strcpy(outName, player->m_profile.m_model);
         }
         else
         {
             int rec;
-            switch (player->m_1C8)
+            switch (player->m_profile.m_nationIndex)
             {
             case 0:
                 rec = idf.FindName(aEngl_0);

@@ -38,6 +38,8 @@ bodies include the three CRT functions classified as module by inventory
 implemented across five translation units matching the reference Rich
 module-object count `0x0b/8447 x5`:
 
+- Shared `IDF` reader definition lives in `COMMON_H/idf_reader.h` (shared
+  with `MAP`); `b_idf.cpp` keeps the FANTOMS-specific implementation.
 - `FANTOMS.h` - complete `FANTOMS`, `FantomsData` (contains `IDF m_idf` at
   offset 0, no `FantomsData` vtable), `IDF`, `FantomShip`, `FantomCargo`
   and record layouts.

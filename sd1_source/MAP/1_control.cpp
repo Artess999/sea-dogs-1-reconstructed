@@ -31,64 +31,66 @@ CControl::~CControl()
 {
 }
 
-void CControl::SetText(const char * text)
+void CControl::SetTitle(const char * text)
 {
     if (text)
         strcpy(m_title, text);
 }
 
-int CControl::Process(POINT *, int, int, int)
+dword CControl::ProcessMessage(int * point, dword event, dword x, dword y)
 {
     return 1;
 }
 
-BOOL CControl::PointInRect(RECT * a, RECT * b)
+dword CControl::PointInRect(int * point, int * rect)
 {
-    if (a->left >= b->left && a->left <= b->right)
+    if (point[0] >= rect[0] && point[0] <= rect[2])
     {
-        if (a->top >= b->top && a->top <= b->bottom)
+        int y = point[1];
+        if (y >= rect[1] && y <= rect[3])
             return 1;
     }
     return 0;
 }
 
-void CControl::SetActive(int v)
+void CControl::SetEnabled(dword enabled)
 {
-    m_enabled = v;
+    m_enabled = enabled;
 }
 
-int CControl::SetSize(int v)
+dword CControl::SetWidth(dword width)
 {
-    if (v)
-        m_70 = v;
-    return v;
+    if (width)
+        m_70 = width;
+    return width;
 }
 
-BOOL CControl::OffsetPosition(int dx, int dy)
+dword CControl::OffsetRect(int dx, int dy)
 {
     LONG top = m_rect.top;
     m_rect.right -= m_rect.left;
     m_rect.bottom -= top;
     m_rect.top = 0;
     m_rect.left = 0;
-    return OffsetRect(&m_rect, dx, dy);
+    return ::OffsetRect(&m_rect, dx, dy);
 }
 
 // ---------------------------------------------------------------------------
 // CButton
 // ---------------------------------------------------------------------------
-int CButton::Setup(int a2, RECT * rect, int a4, int a5, MAP_NOTIFY a6, dword a7)
+int CButton::Setup(dword id, RECT * rect, dword a4, dword a5,
+                   dword callback, dword user)
 {
-    m_1C = a2;
+    m_1C = (int)id;
     m_rect = *rect;
-    m_28 = a5;
-    m_20 = a4;
-    m_44 = a7;
-    m_callback = a6;
+    m_28 = (int)a5;
+    m_20 = (int)a4;
+    m_44 = user;
+    m_callback = (UI_NOTIFY)callback;
     return 1;
 }
 
-void CButton::GetCallback()
+void CButton::Update()
 {
     if (m_enabled)
     {
@@ -103,7 +105,7 @@ void CButton::GetCallback()
     }
 }
 
-void CButton::SetEnabledState(int enabled)
+void CButton::SetState(int enabled)
 {
     if (enabled)
     {
@@ -112,7 +114,7 @@ void CButton::SetEnabledState(int enabled)
             m_20 = 0;
             m_24 = 0;
             m_dragStep = 0;
-            GetCallback();
+            Update();
         }
     }
     else
@@ -123,30 +125,31 @@ void CButton::SetEnabledState(int enabled)
             m_24 = 0;
             m_dragStep = 0;
             m_dragging = 0;
-            GetCallback();
+            Update();
         }
     }
 }
 
-void CButton::SetActive(int v)
+void CButton::SetEnabled(dword enabled)
 {
-    m_enabled = v;
-    if (!v)
+    m_enabled = enabled;
+    if (!enabled)
     {
         if (m_20 == 1 || m_20 == 2)
             m_20 = 0;
     }
     m_24 = 0;
-    GetCallback();
+    Update();
 }
 
-BOOL CButton::PointInRect(RECT *, RECT *)
+dword CButton::PointInRect(int *, int *)
 {
     return 0;
 }
 
-int CButton::Process(POINT * pt, int msg, int wParam, int lParam)
+dword CButton::ProcessMessage(int * point, dword msg, dword wParam, dword lParam)
 {
+    POINT * pt = (POINT *)point;
     if (!m_enabled)
         return 0;
 
@@ -172,7 +175,7 @@ int CButton::Process(POINT * pt, int msg, int wParam, int lParam)
                 m_48 += wParam;
                 m_dragOffset = wParam + v21;
             }
-            GetCallback();
+            Update();
             m_dragStep = 0;
         }
         return 0;
@@ -186,13 +189,13 @@ int CButton::Process(POINT * pt, int msg, int wParam, int lParam)
             if (hover == 1)
                 hover = (m_28 & 2) != 0;
             m_20 = hover;
-            GetCallback();
+            Update();
         }
         if (!m_dragging)
             return 0;
         if (m_20 != 2 && m_20 != 1)
             return 0;
-        GetCallback();
+        Update();
         return 0;
     }
 
@@ -208,16 +211,16 @@ int CButton::Process(POINT * pt, int msg, int wParam, int lParam)
         m_dragging = 1;
         if (g_sound)
             g_sound->v01(m_title, 0, 0);
-        Process(pt, 512, wParam, lParam);
+        ProcessMessage(point, 512, wParam, lParam);
         return 1;
 
     case 514:
         if (::PtInRect(&m_rect, *pt) && m_dragging)
         {
             m_24 = 1;
-            GetCallback();
+            Update();
         }
-        Process(pt, 512, wParam, lParam);
+        ProcessMessage(point, 512, wParam, lParam);
         m_dragging = 0;
         return 0;
 
@@ -229,22 +232,22 @@ int CButton::Process(POINT * pt, int msg, int wParam, int lParam)
 // ---------------------------------------------------------------------------
 // CEdit (multi-line editable text panel)
 // ---------------------------------------------------------------------------
-int CEdit::Setup(int a2, RECT * rect, const char * fontName, int fontSize,
-                 int a6, MAP_NOTIFY a7, dword a8)
+int CEdit::Setup(dword a2, RECT * rect, const char * fontName, int fontSize,
+                 dword surface, void * callback, void * user)
 {
-    m_17C = (dword)a2;
+    m_17C = a2;
     m_28 = 0x10;
     m_rect = *rect;
     m_maxLen = 0x1000;
     m_redraw = 0;
     m_cursor = 0;
     m_topLine = 0;
-    m_callback = a7;
-    m_44 = a8;
+    m_callback = (UI_NOTIFY)callback;
+    m_44 = (dword)user;
     m_lineCount = 0;
     m_blinkState = 0;
     m_clearFlag = 0;
-    m_surface = a6;
+    m_surface = surface;
     m_fontSize = fontSize;
     if (fontSize <= 0)
         return 0;
@@ -266,10 +269,12 @@ int CEdit::Setup(int a2, RECT * rect, const char * fontName, int fontSize,
     return 1;
 }
 
-void CEdit::SetLineHeight(int height)
+int CEdit::SetLineHeight(int height)
 {
+    int result = (m_rect.bottom - m_rect.top) / height;
     m_lineHeight = height;
-    m_visibleLines = (m_rect.bottom - m_rect.top) / height;
+    m_visibleLines = result;
+    return result;
 }
 
 int CEdit::Layout(int, const char * text, int)
@@ -388,10 +393,10 @@ int CEdit::Layout(int, const char * text, int)
     }
 }
 
-int CEdit::SetText(char * text)
+void CEdit::SetText(const char * text)
 {
     if (!text)
-        return 0;
+        return;
     m_relayout = 1;
     int len = (int)strlen(text);
     if (len >= 4096)
@@ -402,8 +407,7 @@ int CEdit::SetText(char * text)
     m_topLine = 0;
     m_cursor = 0;
     if (m_enabled)
-        GetCallback();
-    return 0;
+        Update();
 }
 
 int CEdit::SetText(int value)
@@ -424,7 +428,7 @@ int CEdit::SetText(int value)
         m_topLine = 0;
         m_cursor = 0;
         if (m_enabled)
-            GetCallback();
+            Update();
     }
     return 0;
 }
@@ -436,7 +440,7 @@ int CEdit::SetInputEnabled(int value)
     return value;
 }
 
-void CEdit::GetCallback()
+void CEdit::Update()
 {
     if (m_enabled)
     {
@@ -495,13 +499,13 @@ void CEdit::GetCallback()
     }
 }
 
-void CEdit::SetActive(int v)
+void CEdit::SetEnabled(dword enabled)
 {
-    if (m_enabled != v)
+    if (m_enabled != (int)enabled)
     {
-        m_enabled = v;
-        if (v)
-            GetCallback();
+        m_enabled = (int)enabled;
+        if (enabled)
+            Update();
     }
 }
 
@@ -553,7 +557,7 @@ int CEdit::InputChar(unsigned int ch)
     return result;
 }
 
-int CEdit::HandleKey(int key)
+void CEdit::HandleKey(int key)
 {
     int result = key - 8;
     switch (key)
@@ -589,21 +593,21 @@ int CEdit::HandleKey(int key)
         m_clearFlag = 0;
         m_24 = 1;
         m_redraw = 1;
-        return result;
+        return;
     case 35:
     case 36:
     case 38:
     case 40:
         m_clearFlag = 0;
         m_redraw = 1;
-        return result;
+        return;
     case 37:
         m_clearFlag = 0;
         if (m_cursor > 0)
         {
             --m_cursor;
             m_redraw = 1;
-            return result;
+            return;
         }
         break;
     case 39:
@@ -612,7 +616,7 @@ int CEdit::HandleKey(int key)
         {
             ++m_cursor;
             m_redraw = 1;
-            return result;
+            return;
         }
         break;
     case 46:
@@ -631,7 +635,7 @@ int CEdit::HandleKey(int key)
                 for (int j = cursor; j < 4095; ++j)
                     m_text[j] = m_text[j + 1];
                 m_redraw = 1;
-                return result;
+                return;
             }
         }
         break;
@@ -640,23 +644,24 @@ int CEdit::HandleKey(int key)
         break;
     }
     m_redraw = 1;
-    return result;
+    return;
 }
 
-void CEdit::OnEvent()
+void CEdit::OnNotify()
 {
     if (m_blinkState)
     {
         m_blinkState = 0;
         m_redraw = 1;
     }
-    GetCallback();
+    Update();
 }
 
-int CEdit::Process(POINT * pt, int event, int wParam, int lParam)
+dword CEdit::ProcessMessage(int * point, dword event, dword wParam, dword lParam)
 {
     if (!m_enabled)
         return 0;
+    POINT * pt = (POINT *)point;
     m_64 = event;
     m_68 = wParam;
     m_6C = lParam;
@@ -664,7 +669,7 @@ int CEdit::Process(POINT * pt, int event, int wParam, int lParam)
     switch ((unsigned int)event)
     {
     case 0x200:
-        if (PointInRect((RECT *)pt, &m_rect))
+        if (PointInRect(point, (int *)&m_rect))
         {
             m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
         }
@@ -679,7 +684,7 @@ int CEdit::Process(POINT * pt, int event, int wParam, int lParam)
                 m_blinkState = 1;
                 m_redraw = 1;
             }
-            GetCallback();
+            Update();
         }
         break;
     case 0x102:
@@ -707,19 +712,19 @@ int CEdit::Process(POINT * pt, int event, int wParam, int lParam)
         }
         break;
     case 0x201:
-        if (PointInRect((RECT *)pt, &m_rect))
+        if (PointInRect(point, (int *)&m_rect))
         {
             m_24 = 1;
-            GetCallback();
+            Update();
             return 1;
         }
         break;
     case 0x202:
-        if (PointInRect((RECT *)pt, &m_rect))
+        if (PointInRect(point, (int *)&m_rect))
         {
             m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
             m_24 = 100;
-            GetCallback();
+            Update();
             return 1;
         }
         break;
@@ -727,6 +732,6 @@ int CEdit::Process(POINT * pt, int event, int wParam, int lParam)
         break;
     }
     if (m_redraw)
-        GetCallback();
+        Update();
     return 0;
 }

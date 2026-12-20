@@ -469,9 +469,9 @@ byte CBoarding::InitPlayers(PLAYER * real, PLAYER * rival)
             m_introTimer = 2000;
             return 1;
         }
-        if (!rival->m_52C || !real->m_52C)
+        if (!rival->m_ship.m_crewCur || !real->m_ship.m_crewCur)
         {
-            m_angleDir = real->m_52C != 0;
+            m_angleDir = real->m_ship.m_crewCur != 0;
             m_introTimer = 2000;
             return 1;
         }
@@ -547,8 +547,8 @@ byte CBoarding::InitPlayers(PLAYER * real, PLAYER * rival)
         m_actorLeft = new CBOARDING_PLAYER(m_hookLeft, real, &m_hudLeft);
         m_actorRight = new CBOARDING_FIGHTER(m_hookRight, rival, &m_hudRight);
 
-        float realHp = (float)real->m_52C;
-        float rivalHp = (float)rival->m_52C;
+        float realHp = (float)real->m_ship.m_crewCur;
+        float rivalHp = (float)rival->m_ship.m_crewCur;
         float minReal = realHp;
         float minRival = realHp;
         if (realHp > rivalHp)
@@ -575,7 +575,7 @@ byte CBoarding::InitPlayers(PLAYER * real, PLAYER * rival)
             rivalPower = 1.0f;
         if (realPower < 1.0f)
             realPower = 1.0f;
-        m_ratio = (int)((float)rival->m_518 * rivalPower / realPower);
+        m_ratio = (int)((float)rival->m_ship.m_hullMax * rivalPower / realPower);
 
         m_texBlood = (dword)m_api->v35(aBlood, 16, 0);
 
@@ -606,7 +606,7 @@ byte CBoarding::InitPlayers(PLAYER * real, PLAYER * rival)
             }
         }
 
-        int shipClass = real->m_EC;
+        int shipClass = real->m_date.m_hour;
         if (m_fort)
         {
             if (shipClass > 0x15 || shipClass < 5)
@@ -622,43 +622,43 @@ byte CBoarding::InitPlayers(PLAYER * real, PLAYER * rival)
                 if (lightEnt && lightEnt->m_10 >= 0)
                     (VAPI_EVENT_OF(m_api))(m_api, 14, m_texLight, 0, aL_1, lightEnt->m_10);
 
-                CVECTOR pos1 = { 0.0f, 5.0f, -4.2f };
-                CVECTOR col1 = { 0.25f, 0.25f, 1.0f };
+                CVECTOR pos1(0.0f, 5.0f, -4.2f);
+                CVECTOR col1(0.25f, 0.25f, 1.0f);
                 m_light1 = CreateLight(pos1, col1, 2, 2.5f, 1.0f);
-                CVECTOR col2 = { 1.0f, 0.4f, 0.1f };
-                CVECTOR pos2 = { 0.4f, 1.0f, 0.4f };
+                CVECTOR col2(1.0f, 0.4f, 0.1f);
+                CVECTOR pos2(0.4f, 1.0f, 0.4f);
                 m_light2 = CreateLight(pos2, col2, 2, 0.3f, 0.0f);
                 m_lightObj = (BRD_LIGHT *)m_service2->s40(m_light2);
                 m_lightScale = 0.08f;
             }
             else
             {
-                CVECTOR col1 = { 1.0f, 1.0f, 0.4f };
-                CVECTOR pos1 = { 0.0f, 5.0f, -4.2f };
+                CVECTOR col1(1.0f, 1.0f, 0.4f);
+                CVECTOR pos1(0.0f, 5.0f, -4.2f);
                 m_light1 = CreateLight(pos1, col1, 2, 4.0f, 2.0f);
-                CVECTOR col2 = { 0.7f, 0.9f, 1.0f };
-                CVECTOR pos2 = { 1.0f, 1.0f, 1.0f };
+                CVECTOR col2(0.7f, 0.9f, 1.0f);
+                CVECTOR pos2(1.0f, 1.0f, 1.0f);
                 m_light2 = CreateLight(pos2, col2, 2, 2.0f, 1.0f);
             }
         }
         else if (shipClass > 0x15 || shipClass < 5)
         {
-            CVECTOR col1 = { 1.0f, 0.9f, 0.4f };
-            CVECTOR pos1 = { 0.0f, 0.8f, -1.2f };
+            CVECTOR col1(1.0f, 0.9f, 0.4f);
+            CVECTOR pos1(0.0f, 0.8f, -1.2f);
             m_light1 = CreateLight(pos1, col1, 2, 0.8f, 1.0f);
-            CVECTOR col2 = { 1.0f, 0.7f, 0.1f };
-            CVECTOR pos2 = { 0.4f, 0.7f, -1.0f };
+            CVECTOR col2(1.0f, 0.7f, 0.1f);
+            CVECTOR pos2(0.4f, 0.7f, -1.0f);
             m_light2 = CreateLight(pos2, col2, 2, 0.0f, 3.0f);
             m_lightScale = 0.1f;
             m_lightObj = (BRD_LIGHT *)m_service2->s40(m_light2);
         }
         else
         {
-            CVECTOR col1 = { 0.8f, 1.0f, 1.0f };
-            CVECTOR pos1 = { 0.0f, 0.7f, -1.3f };
+            CVECTOR col1(0.8f, 1.0f, 1.0f);
+            CVECTOR pos1(0.0f, 0.7f, -1.3f);
             m_light1 = CreateLight(pos1, col1, 2, 0.8f, 1.0f);
-            CVECTOR col2 = { 1.0f, 1.0f, 0.9f };
-            CVECTOR pos2 = { 0.0f, 0.9f, -3.0f };
+            CVECTOR col2(1.0f, 1.0f, 0.9f);
+            CVECTOR pos2(0.0f, 0.9f, -3.0f);
             m_light2 = CreateLight(pos2, col2, 2, 0.3f, 1.0f);
         }
 
@@ -789,17 +789,17 @@ void CBoarding::EndBoarding()
             if (m_angleDir)
             {
                 ((PLAYER *)m_50)->UpdateExperience(m_ratio);
-                ((PLAYER *)m_50)->m_530 =
-                    (float)((PLAYER *)m_50)->m_52C /
-                    (float)((PLAYER *)m_50)->m_524;
+                ((PLAYER *)m_50)->m_ship.m_crewRatio =
+                    (float)((PLAYER *)m_50)->m_ship.m_crewCur /
+                    (float)((PLAYER *)m_50)->m_ship.m_crewMax;
                 PlayMovie(m_endAction);
                 m_endAction[0] = 0;
                 if (m_fort)
                 {
-                    strcat(((PLAYER *)m_50)->m_468, "_");
-                    ((PLAYER *)m_50)->m_4A8 = 2;
+                    strcat(((PLAYER *)m_50)->m_profile.m_location.m_name, "_");
+                    ((PLAYER *)m_50)->m_profile.m_location.m_type = 2;
                     (VAPI_EVENT_OF(dispatch))(dispatch, 0x1F40, 5, 0,
-                        aS_0, 0x48, ((PLAYER *)m_50)->m_468);
+                        aS_0, 0x48, ((PLAYER *)m_50)->m_profile.m_location.m_name);
                     (VAPI_EVENT_OF(dispatch))(dispatch, 0xBC2, 5, 0, (char *)0);
                     m_ended = 1;
                     return;
@@ -816,14 +816,14 @@ void CBoarding::EndBoarding()
             m_ended = 1;
             return;
         }
-        if ((PLAYER *)m_50 && ((PLAYER *)m_50)->m_52C)
+        if ((PLAYER *)m_50 && ((PLAYER *)m_50)->m_ship.m_crewCur)
         {
-            if (((PLAYER *)m_50)->m_4A8 == 8)
+            if (((PLAYER *)m_50)->m_profile.m_location.m_type == 8)
             {
-                strcat(((PLAYER *)m_50)->m_468, "_");
-                ((PLAYER *)m_50)->m_4A8 = 2;
+                strcat(((PLAYER *)m_50)->m_profile.m_location.m_name, "_");
+                ((PLAYER *)m_50)->m_profile.m_location.m_type = 2;
                 (VAPI_EVENT_OF(dispatch))(dispatch, 0x1F40, 5, 0,
-                    aS_1, 0x48, ((PLAYER *)m_50)->m_468);
+                    aS_1, 0x48, ((PLAYER *)m_50)->m_profile.m_location.m_name);
                 (VAPI_EVENT_OF(dispatch))(dispatch, 0xBC2, 5, 0, (char *)0);
                 m_ended = 1;
                 return;
