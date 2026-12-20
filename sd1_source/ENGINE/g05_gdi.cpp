@@ -10,7 +10,7 @@
 // area accumulator.  Both are owned by other translation units.
 // ---------------------------------------------------------------------------
 extern ENGINE_G12_VERTEX g_screenVertices[256];  // 0x44FF58 (g12_math.cpp)
-extern float dword_44D5CC;                       // 0x44D5CC (g04_data.cpp)
+extern float g_accumulatedArea;                  // 0x44D5CC (g04_data.cpp)
 
 static int g_lastGamma = 1;  // 0x436EA8
 
@@ -47,10 +47,10 @@ void ENGINE_CONTEXT::DrawSpriteQuads(int, int textureId, int gridWidth, int grid
             ENGINE_SPRITE_INSTANCE *sprite = &sprites[i];
 
             int cell = sprite->m_cell;
-            float u0 = (float)(cell % gridWidth) * invW;
-            float v0 = (float)(cell / gridWidth) * invH;
-            float u1 = u0 + invW;
-            float v1 = v0 + invH;
+            float texU0 = (float)(cell % gridWidth) * invW;
+            float texV0 = (float)(cell / gridWidth) * invH;
+            float texU1 = texU0 + invW;
+            float texV1 = texV0 + invH;
 
             float dx = sprite->m_x - m_cameraX;
             float dy = sprite->m_y - m_cameraY;
@@ -81,65 +81,65 @@ void ENGINE_CONTEXT::DrawSpriteQuads(int, int textureId, int gridWidth, int grid
 
             if (x0 < m_clipLeft)
             {
-                u0 = (m_clipLeft + 0.5f - x0) * invW * 0.5f / half + u0;
+                texU0 = (m_clipLeft + 0.5f - x0) * invW * 0.5f / half + texU0;
                 x0 = m_clipLeft + 0.5f;
             }
             if (y0 < m_clipTop)
             {
-                v0 = (m_clipTop + 0.5f - y0) * invH * 0.5f / half + v0;
+                texV0 = (m_clipTop + 0.5f - y0) * invH * 0.5f / half + texV0;
                 y0 = m_clipTop + 0.5f;
             }
             if (x1 > m_clipRight)
             {
-                u1 = u1 - (x1 - m_clipRight + 0.5f) * invW * 0.5f / half;
+                texU1 = texU1 - (x1 - m_clipRight + 0.5f) * invW * 0.5f / half;
                 x1 = m_clipRight - 0.5f;
             }
             if (y1 > m_clipBottom)
             {
-                v1 = v1 - (y1 - m_clipBottom + 0.5f) * invH * 0.5f / half;
+                texV1 = texV1 - (y1 - m_clipBottom + 0.5f) * invH * 0.5f / half;
                 y1 = m_clipBottom - 0.5f;
             }
 
             ENGINE_G12_VERTEX *vtx = g_screenVertices;
-            for (int v = 0; v < 6; ++v)
+            for (int vertexIndex = 0; vertexIndex < 6; ++vertexIndex)
             {
-                vtx[v].z = z;
-                vtx[v].rhw = w;
-                vtx[v].color0 = color;
-                vtx[v].color1 = 0xFF000000;
+                vtx[vertexIndex].z = z;
+                vtx[vertexIndex].rhw = w;
+                vtx[vertexIndex].color0 = color;
+                vtx[vertexIndex].color1 = 0xFF000000;
             }
 
             // First triangle: top-left, top-right, bottom-right.
             vtx[0].x = x0;
             vtx[0].y = y0;
-            vtx[0].u = u0;
-            vtx[0].v = v0;
+            vtx[0].u = texU0;
+            vtx[0].v = texV0;
             vtx[1].x = x1;
             vtx[1].y = y0;
-            vtx[1].u = u1;
-            vtx[1].v = v0;
+            vtx[1].u = texU1;
+            vtx[1].v = texV0;
             vtx[2].x = x1;
             vtx[2].y = y1;
-            vtx[2].u = u1;
-            vtx[2].v = v1;
+            vtx[2].u = texU1;
+            vtx[2].v = texV1;
             // Second triangle: top-left, bottom-right, bottom-left.
             vtx[3].x = x0;
             vtx[3].y = y0;
-            vtx[3].u = u0;
-            vtx[3].v = v0;
+            vtx[3].u = texU0;
+            vtx[3].v = texV0;
             vtx[4].x = x1;
             vtx[4].y = y1;
-            vtx[4].u = u1;
-            vtx[4].v = v1;
+            vtx[4].u = texU1;
+            vtx[4].v = texV1;
             vtx[5].x = x0;
             vtx[5].y = y1;
-            vtx[5].u = u0;
-            vtx[5].v = v1;
+            vtx[5].u = texU0;
+            vtx[5].v = texV1;
 
             float area = (x1 - x0) * (y1 - y0);
-            if (dword_44D5CC < 240000.0f || area < 4800.0f)
+            if (g_accumulatedArea < 240000.0f || area < 4800.0f)
                 SendEntityCommand((dword)g_screenVertices, 6, (dword)textureId);
-            dword_44D5CC += area;
+            g_accumulatedArea += area;
         }
     }
 
@@ -183,8 +183,8 @@ FontTexturePage::FontTexturePage()
     m_color = 0x00FFFFFF;
     m_clipEnabled = 0;
     m_refCount = 0;
-    m_unk24 = 0;
-    m_unk3C = 0;
+    m_unk_24 = 0;
+    m_unk_3C = 0;
 
     for (int i = 0; i < 4; ++i)
     {
@@ -192,8 +192,8 @@ FontTexturePage::FontTexturePage()
         m_textureBuffer[i] = -1;
     }
 
-    m_unk2A58 = 0;
-    m_unk2A5C = 0;
+    m_unk_2A58 = 0;
+    m_unk_2A5C = 0;
     m_surfaceWidth = -1;
     m_surfaceHeight = -1;
     m_maxTextureSize = -1;
@@ -253,7 +253,7 @@ void FontTexturePage::AttachDevice(void *device)
 int FontTexturePage::CreatePageTexture(int slot, int width, int height, void *bits)
 {
     char name[256];
-    wsprintfA(name, aSrD, m_faceKey, slot);
+    wsprintfA(name, g_strFormatStringInt, m_faceKey, slot);
 
     ENGINE_CONTEXT *g03 = ViewAs<ENGINE_CONTEXT>(lpContext);
     ENGINE_CONTEXT *g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
@@ -267,10 +267,10 @@ int FontTexturePage::CreatePageTexture(int slot, int width, int height, void *bi
         return -1;
     }
 
-    dword w = 0;
-    dword h = 0;
+    dword textureWidth = 0;
+    dword textureHeight = 0;
     dword format = 0;
-    void *lockBits = g04->GetTextureInfo(m_textureBuffer[slot], &w, &h, &format);
+    void *lockBits = g04->GetTextureInfo(m_textureBuffer[slot], &textureWidth, &textureHeight, &format);
     if (!lockBits)
     {
         g04->FreeTexture(m_textureBuffer[slot]);
@@ -284,12 +284,12 @@ int FontTexturePage::CreatePageTexture(int slot, int width, int height, void *bi
 
     int pixelToggle = 1;
     int rowToggle = 1;
-    for (int row = 0; row < (int)h; ++row)
+    for (int row = 0; row < (int)textureHeight; ++row)
     {
         word *dest = destBase;
-        for (int col = 0; col < (int)w; ++col)
+        for (int col = 0; col < (int)textureWidth; ++col)
         {
-            const byte *src = srcBase + 4 * (col + w * row);
+            const byte *src = srcBase + 4 * (col + textureWidth * row);
             dword pixel;
             memcpy(&pixel, src, 4);
             word value;
@@ -309,7 +309,7 @@ int FontTexturePage::CreatePageTexture(int slot, int width, int height, void *bi
         }
         pixelToggle = rowToggle;
         rowToggle = !rowToggle;
-        destBase += (int)w;
+        destBase += (int)textureWidth;
     }
 
     g04->TextureSlotUnused(m_textureBuffer[slot]);
@@ -348,9 +348,9 @@ int FontTexturePage::BuildAtlasPage(HDC hdc, int slot, int firstChar, int lastCh
     if (startChar <= endChar)
     {
         char ch = (char)startChar;
-        for (int c = startChar; c <= endChar; ++c)
+        for (int charCode = startChar; charCode <= endChar; ++charCode)
         {
-            ch = (char)c;
+            ch = (char)charCode;
             SIZE size;
             GetTextExtentPoint32A(hdc, &ch, 1, &size);
 
@@ -361,7 +361,7 @@ int FontTexturePage::BuildAtlasPage(HDC hdc, int slot, int firstChar, int lastCh
             }
             ExtTextOutA(hdc, x, y, 2, 0, &ch, 1, 0);
 
-            ENGINE_GDIFONT_GLYPH *glyph = &m_glyphs[(unsigned char)c];
+            ENGINE_GDIFONT_GLYPH *glyph = &m_glyphs[(unsigned char)charCode];
             glyph->m_page = (dword)slot;
             glyph->m_rect.left = 0;
             glyph->m_rect.top = 0;
@@ -387,8 +387,8 @@ int FontTexturePage::BuildAtlasPage(HDC hdc, int slot, int firstChar, int lastCh
     DeleteObject(hBitmap);
     if (startChar <= endChar)
     {
-        for (int c = startChar; c <= endChar; ++c)
-            m_glyphs[(unsigned char)c].m_textureHandle = (dword)handle;
+        for (int charCode = startChar; charCode <= endChar; ++charCode)
+            m_glyphs[(unsigned char)charCode].m_textureHandle = (dword)handle;
     }
     return 1;
 }
@@ -423,9 +423,9 @@ int FontTexturePage::Load(const char *faceName, int pointSize, int flags)
     SIZE size;
     char str[2];
     str[1] = 0;
-    for (int c = 32; c < 256; ++c)
+    for (int charCode = 32; charCode < 256; ++charCode)
     {
-        str[0] = (char)c;
+        str[0] = (char)charCode;
         GetTextExtentPoint32A(dc, str, 1, &size);
         areaSum += size.cx * size.cy;
     }
@@ -450,7 +450,7 @@ int FontTexturePage::Load(const char *faceName, int pointSize, int flags)
             factor = bit;
     }
 
-    wsprintfA(m_faceKey, aSDD_0, faceName, pointSize, flags);
+    wsprintfA(m_faceKey, g_strFormatStringIntIntAlt, faceName, pointSize, flags);
 
     int limit = m_maxTextureSize;
     if (limit <= 0)
@@ -538,7 +538,7 @@ int FontTexturePage::Load(const char *faceName, int pointSize, int flags)
 }
 
 // 0x40D0B0: draw a text string with the GDI atlas font.
-int FontTexturePage::Draw(int a2, int dy, byte *a4)
+int FontTexturePage::Draw(int x, int y, byte *text)
 {
     ENGINE_CONTEXT *g03 = ViewAs<ENGINE_CONTEXT>(lpContext);
     g03->BindTexture((int)m_textureHandle[0], 0);
@@ -574,11 +574,11 @@ int FontTexturePage::Draw(int a2, int dy, byte *a4)
     renderer->m_vtable->m_setRenderState(renderer, 0x14, 5);
 
     int advance = 0;
-    if (a4 && *a4)
+    if (text && *text)
     {
-        const unsigned char *p = (const unsigned char *)a4;
+        const unsigned char *p = (const unsigned char *)text;
         for (; *p; ++p)
-            advance += DrawGlyph(*p, a2 + advance, dy);
+            advance += DrawGlyph(*p, x + advance, y);
     }
 
     for (i = 0; i < 7; ++i)
@@ -655,38 +655,38 @@ int FontTexturePage::DrawGlyph(unsigned char ch, int x, int y)
     float top = (float)m_glyphRectTemp.top;
     float right = (float)m_glyphRectTemp.right;
     float bottom = (float)m_glyphRectTemp.bottom;
-    float u0 = m_uv.m_u0;
-    float v0 = m_uv.m_v0;
-    float u1 = m_uv.m_u1;
-    float v1 = m_uv.m_v1;
+    float texU0 = m_uv.m_u0;
+    float texV0 = m_uv.m_v0;
+    float texU1 = m_uv.m_u1;
+    float texV1 = m_uv.m_v1;
 
     // Triangle 1: (left, top), (left, bottom), (right, top)
     m_vertices[0].m_x = left;
     m_vertices[0].m_y = top;
-    m_vertices[0].m_u = u0;
-    m_vertices[0].m_v = v0;
+    m_vertices[0].m_u = texU0;
+    m_vertices[0].m_v = texV0;
     m_vertices[1].m_x = left;
     m_vertices[1].m_y = bottom;
-    m_vertices[1].m_u = u0;
-    m_vertices[1].m_v = v1;
+    m_vertices[1].m_u = texU0;
+    m_vertices[1].m_v = texV1;
     m_vertices[2].m_x = right;
     m_vertices[2].m_y = top;
-    m_vertices[2].m_u = u1;
-    m_vertices[2].m_v = v0;
+    m_vertices[2].m_u = texU1;
+    m_vertices[2].m_v = texV0;
 
     // Triangle 2: (right, top), (left, bottom), (right, bottom)
     m_vertices[3].m_x = right;
     m_vertices[3].m_y = top;
-    m_vertices[3].m_u = u1;
-    m_vertices[3].m_v = v0;
+    m_vertices[3].m_u = texU1;
+    m_vertices[3].m_v = texV0;
     m_vertices[4].m_x = left;
     m_vertices[4].m_y = bottom;
-    m_vertices[4].m_u = u0;
-    m_vertices[4].m_v = v1;
+    m_vertices[4].m_u = texU0;
+    m_vertices[4].m_v = texV1;
     m_vertices[5].m_x = right;
     m_vertices[5].m_y = bottom;
-    m_vertices[5].m_u = u1;
-    m_vertices[5].m_v = v1;
+    m_vertices[5].m_u = texU1;
+    m_vertices[5].m_v = texV1;
 
     ENGINE_RENDERER *renderer = m_device;
     renderer->m_vtable->m_drawPrimitive(renderer, 4, 0x1C4, m_vertices, 6, 28);
@@ -695,16 +695,16 @@ int FontTexturePage::DrawGlyph(unsigned char ch, int x, int y)
 }
 
 // 0x40D4D0: set the text colour for the six vertices.
-dword FontTexturePage::SetColor(byte r, byte g, byte b)
+dword FontTexturePage::SetColor(byte red, byte green, byte blue)
 {
     dword color = 0xFF000000u;
-    color |= ((dword)(r & 0xFF)) << 16;
-    color |= ((dword)(g & 0xFF)) << 8;
-    color |= ((dword)(b & 0xFF));
+    color |= ((dword)(red & 0xFF)) << 16;
+    color |= ((dword)(green & 0xFF)) << 8;
+    color |= ((dword)(blue & 0xFF));
     m_color = color;
     for (int i = 0; i < 6; ++i)
         m_vertices[i].m_rgb = color;
-    return (dword)(&m_unk2928[0]);
+    return (dword)(&m_unk_2928[0]);
 }
 
 // 0x40D520: width of text with the GDI atlas font.

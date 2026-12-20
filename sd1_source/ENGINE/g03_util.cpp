@@ -1,7 +1,7 @@
 #include <stdarg.h>
 #include "g03_util.h"
 
-int dword_437960 = 1;
+int g_traceLogFirstWrite = 1;
 dword g_traceEnabled;  // 0x7C7798 (G06 canonical name)
 
 // Empty varargs logging stub (reference 0x410B70 is a bare ret).
@@ -75,17 +75,17 @@ void __cdecl WriteTraceLog(const char *format, ...)
         return;
     va_list args;
     va_start(args, format);
-    if (dword_437960)
+    if (g_traceLogFirstWrite)
     {
-        DeleteFileA(FileName);
-        dword_437960 = 0;
+        DeleteFileA(g_strTraceLogFileName);
+        g_traceLogFirstWrite = 0;
     }
-    HANDLE hFile =
-        CreateFileA(aTraceLog_0, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
+    HANDLE hFile = CreateFileA(g_strTraceLogFileNameAlt, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_ALWAYS,
+                               FILE_ATTRIBUTE_NORMAL, NULL);
     SetFilePointer(hFile, 0, NULL, FILE_END);
     char buffer[256];
     vsprintf(buffer, format, args);
-    lstrcatA(buffer, String2);
+    lstrcatA(buffer, g_strCarriageReturn);
     OutputDebugStringA(buffer);
     DWORD length = lstrlenA(buffer);
     DWORD written = 0;
@@ -110,32 +110,32 @@ void __fastcall G03_MatrixMultiply(float *lhs, float *rhs, float *out)
 }
 
 // 0x4266F0
-void G03_Matrix4::SetFromAngles(float x, float y, float z, float a5, float a6, float a7, float)
+void G03_Matrix4::SetFromAngles(float posX, float posY, float posZ, float angleX, float angleY, float angleZ, float)
 {
-    float cosA6 = cos(a6);
+    float cosY = cos(angleY);
     m[3] = 0.0f;
     m[7] = 0.0f;
     m[11] = 0.0f;
-    m[12] = x;
-    m[13] = y;
-    m[14] = z;
+    m[12] = posX;
+    m[13] = posY;
+    m[14] = posZ;
     m[15] = 1.0f;
 
-    float sinA6 = sin(a6);
-    float cosA5 = cos(a5);
-    float sinA5 = sin(a5);
-    float cosA7 = cos(a7);
-    float sinA7 = sin(a7);
+    float sinY = sin(angleY);
+    float cosX = cos(angleX);
+    float sinX = sin(angleX);
+    float cosZ = cos(angleZ);
+    float sinZ = sin(angleZ);
 
-    float sinA7sinA5 = sinA7 * sinA5;
-    m[0] = sinA7sinA5 * sinA6 + cosA7 * cosA6;
-    m[1] = sinA7 * cosA5;
-    m[2] = sinA7sinA5 * cosA6 - cosA7 * sinA6;
-    float cosA7sinA5 = cosA7 * sinA5;
-    m[4] = cosA7sinA5 * sinA6 - sinA7 * cosA6;
-    m[5] = cosA7 * cosA5;
-    m[6] = cosA7sinA5 * cosA6 + sinA7 * sinA6;
-    m[8] = cosA5 * sinA6;
-    m[9] = -sinA5;
-    m[10] = cosA5 * cosA6;
+    float sinZSinX = sinZ * sinX;
+    m[0] = sinZSinX * sinY + cosZ * cosY;
+    m[1] = sinZ * cosX;
+    m[2] = sinZSinX * cosY - cosZ * sinY;
+    float cosZSinX = cosZ * sinX;
+    m[4] = cosZSinX * sinY - sinZ * cosY;
+    m[5] = cosZ * cosX;
+    m[6] = cosZSinX * cosY + sinZ * sinY;
+    m[8] = cosX * sinY;
+    m[9] = -sinX;
+    m[10] = cosX * cosY;
 }

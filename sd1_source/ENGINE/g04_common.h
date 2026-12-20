@@ -36,24 +36,24 @@ class LAYER;
 // ---------------------------------------------------------------------------
 extern ENGINE_CONTEXT *lpContext;  // 0x77DD1C
 extern SERVER g_server;            // 0x77DD28
-extern dword g_77DD20;             // 0x77DD20 (pointer to G10 ENGINE_LIGHT_CACHE)
+extern dword g_lightCache;         // 0x77DD20 (pointer to G10 ENGINE_LIGHT_CACHE)
 extern LOG_OBJECT *g_logPointer;   // 0x77DD24
 extern LAYER *g_layerList[0x400];  // 0x7C55DC
 
 // Globals defined by this group (g04_data.cpp).
-extern char byte_44D4CC[256];
-extern float dword_44D5CC;
-extern int dword_44D6D4;
-extern float dword_4373F4;
-extern float flt_437404;
-extern char g04_aResourceImages[17];
-extern char g04_aBpp[4];
-extern char g04_aEax[4];
+extern char g_localErrorText[256];
+extern float g_accumulatedArea;
+extern int g_animationUpdateCount;
+extern float g_secondTextureScale;
+extern float g_depthFogScale;
+extern char g_strResourceImagesDirG04[17];
+extern char g_strIniKeyBpp[4];
+extern char g_strIniKeyEax[4];
 extern char *g04_iniKeys[17];
 
 // External helpers implemented by other groups.
 extern char *__fastcall D3DErrorMessage(int errorCode);         // G08 0x407A70
 extern char *__fastcall DirectDrawErrorMessage(int errorCode);  // G08 0x407D20
-extern int __stdcall sub_410920(int modelHandle, int coreItemId);
+extern int __stdcall G04_IsInstanceVisible(int modelHandle, int coreItemId);
 
 #endif

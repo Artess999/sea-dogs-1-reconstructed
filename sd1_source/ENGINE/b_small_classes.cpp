@@ -21,29 +21,29 @@ dword ENGINE_BASE::InitBase(void *api)
 ENGINE_API_OBJECT::ENGINE_API_OBJECT()
 {
     memset(m_matrix, 0, sizeof(m_matrix));
-    memset(m_104, 0, sizeof(m_104));
+    memset(m_unk_104, 0, sizeof(m_unk_104));
     memset(m_cameraParams, 0, sizeof(m_cameraParams));
-    m_18 = 1;
+    m_unk_18 = 1;
     m_texture = -1;
 }
 
 dword ENGINE_API_OBJECT::InitBase(void *api)
 {
-    m_0C = 16;
+    m_flags = 16;
     return 1;
 }
 
-dword ENGINE_API_OBJECT::Notify0b(void *a)
+dword ENGINE_API_OBJECT::Realize(void *delta)
 {
     return 0;
 }
 
-dword ENGINE_API_OBJECT::Notify1(void *a, dword b)
+dword ENGINE_API_OBJECT::f4(void *state, dword mode)
 {
     return 1;
 }
 
-dword ENGINE_API_OBJECT::Notify3(void *a)
+dword ENGINE_API_OBJECT::ProcessMessage(void *message)
 {
     return 0;
 }
@@ -54,14 +54,15 @@ dword ENGINE_API_OBJECT::SetValue(dword index, float value)
     return 1;
 }
 
-dword ENGINE_API_OBJECT::SetParams(float a, float b, float c, float d, float e, float f)
+dword ENGINE_API_OBJECT::SetAllValues(float value0, float value1, float value2, float value3, float value4,
+                                      float value5)
 {
-    m_cameraParams[0] = a;
-    m_cameraParams[1] = b;
-    m_cameraParams[2] = c;
-    m_cameraParams[3] = d;
-    m_cameraParams[4] = e;
-    m_cameraParams[5] = f;
+    m_cameraParams[0] = value0;
+    m_cameraParams[1] = value1;
+    m_cameraParams[2] = value2;
+    m_cameraParams[3] = value3;
+    m_cameraParams[4] = value4;
+    m_cameraParams[5] = value5;
     return 1;
 }
 
@@ -104,8 +105,8 @@ ENGINE_FONT_MANAGER::~ENGINE_FONT_MANAGER()
 
 ENGINE_CACHE::ENGINE_CACHE()
 {
-    m_records[0].m_field00 = 0;
-    m_records[0].m_field04 = 0;
+    m_records[0].m_unk_00 = 0;
+    m_records[0].m_unk_04 = 0;
     for (int i = 0; i < 0x1000; ++i)
     {
         m_records[i].m_partCount = 0;
@@ -115,7 +116,7 @@ ENGINE_CACHE::ENGINE_CACHE()
 
 ENGINE_CACHE::~ENGINE_CACHE()
 {
-    for (int i = 0; i < m_records[0].m_field00; ++i)
+    for (int i = 0; i < m_records[0].m_unk_00; ++i)
     {
         if (m_records[i].m_partCount)
             operator delete(m_records[i].m_parts[0]);

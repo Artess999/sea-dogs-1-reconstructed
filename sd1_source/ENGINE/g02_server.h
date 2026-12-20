@@ -90,7 +90,7 @@ void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE *font, int x, int y, const cha
 
 // G08 owner views.
 
-dword __stdcall SetGlobal711F70(dword value);
+dword __stdcall SetClipScaleB(dword value);
 
 // G10 owner view.
 
@@ -107,7 +107,7 @@ dword __stdcall SetGlobal711F70(dword value);
 extern SERVER g_server;
 extern ENGINE_CONTEXT g_engineContext;
 extern ENGINE_CONTEXT *lpContext;
-extern dword g_77DD20;
+extern dword g_lightCache;
 extern LOG_OBJECT *g_logPointer;
 extern char *g_traceBuffer;
 extern dword g_traceLength;
@@ -118,31 +118,31 @@ extern ENGINE_INI_NAME g_iniName;
 extern ENGINE_MCI_VIDEO g_mciVideo;
 extern CSOUND g_sound;
 extern API_BASE_CON g_apiBaseCon;
-extern dword g_7C5564;
-extern dword g_9A3DD4;
-extern dword g_9A3DDC;
-extern int dword_9A3DE8;
-extern int dword_9A3DEC;
-extern int dword_9A3DF0;
-extern byte g_global7C87F4;
+extern dword g_soundStateFlags;
+extern dword g_cheatFlag;
+extern dword g_moviePlaying;
+extern int g_textureNameCount;
+extern int g_loadedTextureCount;
+extern int g_loadedTextureBytes;
+extern byte g_debugLineHeight;
 extern dword g_activeEntityId;
 extern byte *g_alphaRamp;
 extern const float g_f_zero;
 extern const float g_f_half;
-extern char byte_7C8E44[256];
+extern char g_sharedMessageBuffer[256];
 
 // Group-owned globals defined in g02_server.cpp.
 extern char g_consoleLines[4][256];
 extern int g_renderedItemCount;
 extern dword g_renderTicks;
 extern int g_frameValue;
-extern int g_717B18;
-extern int g_717B1C;
+extern int g_soundCount;
+extern int g_soundBufferCount;
 extern char g_dllExtension[5];
 extern const float g_mbScale;
 extern const unsigned char g_creditsEncoded[0x25];
-extern char byte_77DC1C[260];
-extern short word_437814;
-extern const float flt_431B54;
+extern char g_traceMessageBuffer[260];
+extern short g_newlineString;
+extern const float g_cameraAngleSpeed;
 
 #endif

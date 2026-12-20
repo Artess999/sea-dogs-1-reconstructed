@@ -68,8 +68,8 @@ public:
     virtual dword Init(API_BASE_CON *service);    // +0x04
     virtual dword Execute(dword delta);           // +0x08
     virtual dword Realize(dword delta);           // +0x0C
-    virtual dword f4(dword a, dword b);           // +0x10
-    virtual dword f5(dword a, dword b, dword c);  // +0x14
+    virtual dword f4(dword delta, dword flags);   // +0x10
+    virtual dword f5(dword message, dword wParam, dword lParam);  // +0x14
     virtual dword ProcessMessage(void *message);  // +0x18
 
     union
@@ -112,7 +112,7 @@ struct ENGINE_EVENT_ENTRY
 };
 
 // The reference camera descriptor is 0x61 bytes: byte m_enabled at +0x5C is
-// followed by the unaligned float m_param5D at +0x5D, so packing is required.
+// followed by the unaligned float m_renderValue at +0x5D, so packing is required.
 #pragma pack(push, 1)
 
 struct ENGINE_CAMERA_RECORD
@@ -122,11 +122,11 @@ struct ENGINE_CAMERA_RECORD
     int m_entityA;    // +0x08
     int m_entityB;    // +0x0C
     float m_fov;      // +0x10
-    dword m_param14;  // +0x14
+    dword m_unk_14;   // +0x14
     float m_vecA[3];  // +0x18..+0x20
     float m_vecB[3];  // +0x24..+0x2C
     dword m_rect[4];  // +0x30..+0x3C
-    dword m_param40;  // +0x40
+    dword m_unk_40;   // +0x40
     float m_tan;      // +0x44
     float m_aspect;   // +0x48
     int m_centerX;    // +0x4C
@@ -134,7 +134,7 @@ struct ENGINE_CAMERA_RECORD
     int m_width;      // +0x54
     int m_height;     // +0x58
     byte m_enabled;   // +0x5C
-    float m_param5D;  // +0x5D
+    float m_renderValue;  // +0x5D
 };
 
 #pragma pack(pop)
@@ -165,8 +165,8 @@ struct ENGINE_SERVER_MESSAGE
 {
     dword m_id;                       // +0x00
     dword m_event;                    // +0x04
-    dword m_param8;                   // +0x08
-    int m_paramC;                     // +0x0C
+    dword m_targetId;                 // +0x08
+    int m_argument;                   // +0x0C
     dword m_length;                   // +0x10
     ENGINE_SERVER_PAYLOAD m_payload;  // +0x14
 };
@@ -182,7 +182,7 @@ extern SERVER g_server;
 extern LOG_OBJECT *g_logPointer;
 
 // LAYER translation-unit globals.
-extern char byte_7C8E44[0x100];
+extern char g_sharedMessageBuffer[0x100];
 extern dword g_engineTickSaved;
 
 class LAYER
@@ -190,7 +190,7 @@ class LAYER
 public:
     LAYER();
     ~LAYER();
-    long SetLayerRange(long a, long b);
+    long SetLayerRange(long shareMode, long paused);
     int Init(ENGINE_IDF *idf, long layerId, long layerIndex);
     void SetLayerIndex(long index);
     int AllocateBuffers();
@@ -224,7 +224,7 @@ public:
 
     // Exclusive entity selection and watchers/events.
     void SetExclusiveEntity(int mode, const char *name);  // 0x414020
-    int ProcessInput(int a, int b, int c);                // 0x414190
+    int ProcessInput(int message, int wParam, int lParam);  // 0x414190
     int AddWatcher(int handle, int limit);                // 0x4143D0
     int RemoveWatcher(int handle);                        // 0x414470
     int SetWatcherLimit(int limit);                       // 0x4144F0
@@ -270,12 +270,12 @@ public:
     int m_watcherLimit;                  // +0x2058
     ENGINE_CAMERA_RECORD m_cameras[32];  // +0x205C..+0x2C7B
     int m_cameraIndexMap[32];            // +0x2C7C..+0x2CFB
-    dword m_unk2CFC;                     // +0x2CFC
+    dword m_unk_2CFC;                    // +0x2CFC
     void *m_defaultData;                 // +0x2D00
 
     union
     {
-        dword m_unk2D04[6];  // +0x2D04..+0x2D1B
+        dword m_unk_2D04[6];  // +0x2D04..+0x2D1B
 
         struct
         {

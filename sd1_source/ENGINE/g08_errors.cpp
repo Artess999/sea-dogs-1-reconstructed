@@ -8,122 +8,122 @@
 char *__fastcall D3DErrorMessage(int errorCode)
 {
     if (errorCode > 0)
-        return aUnknownError;
+        return g_strD3dUnknownError;
     if (errorCode == 0)
-        return aD3dOk;
+        return g_strD3dOk;
 
     switch (errorCode)
     {
         case -2005531972:
-            return aD3derrBadmajor;
+            return g_strD3dErrBadMajorVersion;
         case -2005531971:
-            return aD3derrBadminor;
+            return g_strD3dErrBadMinorVersion;
         case -2005531967:
-            return aD3derrInvalidD;
+            return g_strD3dErrInvalidDevice;
         case -2005531966:
-            return aD3derrInitfail;
+            return g_strD3dErrInitFailed;
         case -2005531965:
-            return aD3derrDeviceag;
+            return g_strD3dErrDeviceAggregated;
         case -2005531962:
-            return aD3derrExecuteC_0;
+            return g_strD3dErrExecuteCreateFailed;
         case -2005531961:
-            return aD3derrExecuteD;
+            return g_strD3dErrExecuteDestroyFailed;
         case -2005531960:
-            return aD3derrExecuteL;
+            return g_strD3dErrExecuteLockFailed;
         case -2005531959:
-            return aD3derrExecuteU;
+            return g_strD3dErrExecuteUnlockFailed;
         case -2005531958:
-            return aD3derrExecuteL_0;
+            return g_strD3dErrExecuteLocked;
         case -2005531957:
-            return aD3derrExecuteN;
+            return g_strD3dErrExecuteNotLocked;
         case -2005531956:
-            return aD3derrExecuteF;
+            return g_strD3dErrExecuteFailed;
         case -2005531955:
-            return aD3derrExecuteC;
+            return g_strD3dErrExecuteClippedFailed;
         case -2005531952:
-            return aD3derrTextureN;
+            return g_strD3dErrTextureNoSupport;
         case -2005531951:
-            return aD3derrTextureC;
+            return g_strD3dErrTextureCreateFailed;
         case -2005531950:
-            return aD3derrTextureD;
+            return g_strD3dErrTextureDestroyFailed;
         case -2005531949:
-            return aD3derrTextureL_0;
+            return g_strD3dErrTextureLockFailed;
         case -2005531948:
-            return aD3derrTextureU;
+            return g_strD3dErrTextureUnlockFailed;
         case -2005531947:
-            return aD3derrTextureL;
+            return g_strD3dErrTextureLoadFailed;
         case -2005531946:
-            return aD3derrTextureS;
+            return g_strD3dErrTextureSwapFailed;
         case -2005531945:
-            return aD3derrTextureL_1;
+            return g_strD3dErrTextureLocked;
         case -2005531944:
-            return aD3derrTextureN_0;
+            return g_strD3dErrTextureNotLocked;
         case -2005531943:
-            return aD3derrTextureG;
+            return g_strD3dErrTextureGetSurfFailed;
         case -2005531942:
-            return aD3derrMatrixCr;
+            return g_strD3dErrMatrixCreateFailed;
         case -2005531941:
-            return aD3derrMatrixDe;
+            return g_strD3dErrMatrixDestroyFailed;
         case -2005531940:
-            return aD3derrMatrixSe;
+            return g_strD3dErrMatrixSetDataFailed;
         case -2005531939:
-            return aD3derrMatrixGe;
+            return g_strD3dErrMatrixGetDataFailed;
         case -2005531938:
-            return aD3derrSetviewp;
+            return g_strD3dErrSetViewportDataFailed;
         case -2005531937:
-            return aD3derrInvalidc;
+            return g_strD3dErrInvalidCurrentViewport;
         case -2005531936:
-            return aD3derrInvalidp_0;
+            return g_strD3dErrInvalidPrimitiveType;
         case -2005531935:
-            return aD3derrInvalidv;
+            return g_strD3dErrInvalidVertexType;
         case -2005531934:
-            return aD3derrTextureB;
+            return g_strD3dErrTextureBadSize;
         case -2005531933:
-            return aD3derrInvalidr;
+            return g_strD3dErrInvalidRampTexture;
         case -2005531932:
-            return aD3derrMaterial;
+            return g_strD3dErrMaterialCreateFailed;
         case -2005531931:
-            return aD3derrMaterial_0;
+            return g_strD3dErrMaterialDestroyFailed;
         case -2005531930:
-            return aD3derrMaterial_2;
+            return g_strD3dErrMaterialSetDataFailed;
         case -2005531929:
-            return aD3derrMaterial_1;
+            return g_strD3dErrMaterialGetDataFailed;
         case -2005531928:
-            return aD3derrInvalidp;
+            return g_strD3dErrInvalidPalette;
         case -2005531927:
-            return aD3derrZbuffNee;
+            return g_strD3dErrZBufferNeedsSystemMemory;
         case -2005531926:
-            return aD3derrZbuffNee_0;
+            return g_strD3dErrZBufferNeedsVideoMemory;
         case -2005531925:
-            return aD3derrSurfacen;
+            return g_strD3dErrSurfaceNotInVidMem;
         case -2005531922:
-            return aD3derrLightSet;
+            return g_strD3dErrLightSetFailed;
         case -2005531921:
-            return aD3derrLighthas;
+            return g_strD3dErrLightHasViewport;
         case -2005531920:
-            return aD3derrLightnot;
+            return g_strD3dErrLightNotInThisViewport;
         case -2005531912:
-            return aD3derrSceneInS;
+            return g_strD3dErrSceneInScene;
         case -2005531911:
-            return aD3derrSceneNot;
+            return g_strD3dErrSceneNotInScene;
         case -2005531910:
-            return aD3derrSceneBeg;
+            return g_strD3dErrSceneBeginFailed;
         case -2005531909:
-            return aD3derrSceneEnd;
+            return g_strD3dErrSceneEndFailed;
         case -2005531902:
-            return aD3derrInbegin;
+            return g_strD3dErrInBegin;
         case -2005531901:
-            return aD3derrNotinbeg;
+            return g_strD3dErrNotInBegin;
         case -2005531900:
-            return aD3derrNoviewpo;
+            return g_strD3dErrNoViewports;
         case -2005531899:
-            return aD3derrViewport;
+            return g_strD3dErrViewportDataNotSet;
         case -2005531898:
-            return aD3derrViewport_0;
+            return g_strD3dErrViewportHasNoDevice;
         case -2005531897:
-            return aD3derrNocurren;
+            return g_strD3dErrNoCurrentViewport;
         default:
-            return aUnknownError;
+            return g_strD3dUnknownError;
     }
 }
 
@@ -135,226 +135,226 @@ char *__fastcall DirectDrawErrorMessage(int errorCode)
     switch (errorCode)
     {
         case -2005532662:
-            return aASurfaceCannot;
+            return g_strDdErrSurfaceCannotAttach;
         case -2005532667:
-            return aTheObjectHasAl;
+            return g_strDdErrAlreadyInitialized;
         case -2147024882:
-            return aDirectdrawDoes;
+            return g_strDdErrOutOfMemory;
         case -2147467263:
-            return aTheOperationIs;
+            return g_strDdErrOperationNotSupported;
         case -2147467259:
-            return aThereIsAnUndef;
+            return g_strDdErrUndefinedErrorCondition;
         case -2147221008:
-            return aAnAttemptWasMa;
+            return g_strDdErrInterfaceCalledBeforeInit;
         case -2147024809:
-            return aOneOrMoreOfThe;
+            return g_strDdErrInvalidParameters;
 
         case -2005532652:
-            return aASurfaceCannot_0;
+            return g_strDdErrSurfaceCannotDetach;
         case -2005532632:
-            return aNoSupportIsCur;
+            return g_strDdErrNoSupportAvailable;
         case -2005532617:
-            return aAnExceptionWas;
+            return g_strDdErrExceptionInOperation;
         case -2005532582:
-            return aTheHeightOfThe;
+            return g_strDdErrHeightNotAligned;
         case -2005532577:
-            return aThePrimarySurf;
+            return g_strDdErrPrimarySurfaceMismatch;
         case -2005532572:
-            return aOneOrMoreOfThe_0;
+            return g_strDdErrInvalidCapabilityBits;
 
         case -2005532562:
-            return aDirectdrawDoes_0;
+            return g_strDdErrCliplistNotSupported;
         case -2005532552:
-            return aDirectdrawDoes_1;
+            return g_strDdErrModeNotSupported;
         case -2005532542:
-            return aDirectdrawRece;
+            return g_strDdErrInvalidDirectDrawObject;
         case -2005532527:
-            return aThePixelFormat;
+            return g_strDdErrInvalidPixelFormat;
         case -2005532522:
-            return aTheProvidedRec;
+            return g_strDdErrInvalidRectangle;
         case -2005532512:
-            return aOneOrMoreSurfa;
+            return g_strDdErrSurfacesLocked;
         case -2005532502:
-            return aNo3DHardwareOr;
+            return g_strDdErrNo3dHardware;
         case -2005532492:
-            return aNoAlphaAcceler;
+            return g_strDdErrNoAlphaAcceleration;
         case -2005532467:
-            return aNoClipListIsAv;
+            return g_strDdErrNoClipList;
         case -2005532462:
-            return aTheOperationCa;
+            return g_strDdErrNoColorConversionHardware;
         case -2005532460:
-            return aACreateFunctio;
+            return g_strDdErrCreateWithoutCooperativeLevel;
         case -2005532457:
-            return aTheSurfaceDoes;
+            return g_strDdErrSurfaceHasNoColorKey;
         case -2005532452:
-            return aTheOperationCa_0;
+            return g_strDdErrNoDestColorKeyHardware;
 
         case -2005532450:
-            return aDirectdrawSupp;
+            return g_strDdErrDirectDrawUnsupportedDisplay;
         case -2005532447:
-            return aTheOperationRe;
+            return g_strDdErrExclusiveModeRequired;
         case -2005532442:
-            return aFlippingVisibl;
+            return g_strDdErrFlipVisibleNotSupported;
         case -2005532432:
-            return aNoGdiIsPresent;
+            return g_strDdErrNoGdi;
         case -2005532422:
-            return aTheOperationCa_1;
+            return g_strDdErrNoMirroringHardware;
         case -2005532417:
-            return aTheRequestedIt;
+            return g_strDdErrRequestedItemNotFound;
         case -2005532412:
-            return aTheOperationCa_2;
+            return g_strDdErrNoOverlayHardware;
         case -2005532392:
-            return aTheOperationCa_3;
+            return g_strDdErrNoRasterOperationHardware;
         case -2005532382:
-            return aTheOperationCa_4;
+            return g_strDdErrNoRotationHardware;
         case -2005532362:
-            return aTheOperationCa_5;
+            return g_strDdErrNoStretchingHardware;
         case -2005532356:
-            return aTheDirectdraws;
+            return g_strDdErrRequires4BitPalette;
         case -2005532355:
-            return aTheDirectdraws_0;
+            return g_strDdErrRequires4BitIndexPalette;
         case -2005532352:
-            return aTheDirectdraws_1;
+            return g_strDdErrRequires8BitPalette;
         case -2005532342:
-            return aTheOperationCa_6;
+            return g_strDdErrNoTextureMappingHardware;
         case -2005532337:
-            return aTheOperationCa_7;
+            return g_strDdErrNoVerticalBlankHardware;
         case -2005532332:
-            return aTheOperationTo;
+            return g_strDdErrNoZBufferHardware;
         case -2005532322:
-            return aTheOverlaySurf;
+            return g_strDdErrNoOverlayZOrderHardware;
         case -2005532312:
-            return aTheHardwareNee;
+            return g_strDdErrHardwareAlreadyAllocated;
         case -2005532292:
-            return aDirectdrawDoes_2;
+            return g_strDdErrOutOfDisplayMemory;
         case -2005532290:
-            return aTheHardwareDoe;
+            return g_strDdErrNoClippedOverlays;
         case -2005532288:
-            return aAnAttemptWasMa_0;
+            return g_strDdErrOverlayMultipleColorKeys;
         case -2005532285:
-            return aAccessToThisPa;
+            return g_strDdErrPaletteLockedByThread;
         case -2005532272:
-            return aNoSourceColorK;
+            return g_strDdErrNoSourceColorKey;
         case -2005532262:
-            return aAnAttemptWasMa_1;
+            return g_strDdErrSurfaceAlreadyAttachedToSurface;
         case -2005532252:
-            return aAnAttemptWasMa_2;
+            return g_strDdErrSurfaceAlreadyDependent;
         case -2005532242:
-            return aAccessToTheSur;
+            return g_strDdErrSurfaceLockedByThread;
         case -2005532237:
-            return aAccessToThisSu;
+            return g_strDdErrLockPrimaryWithoutDci;
         case -2005532232:
-            return aAccessToTheSur_0;
+            return g_strDdErrSurfaceObscured;
 
         case -2005532222:
-            return aAccessToTheSur_1;
+            return g_strDdErrSurfaceMemoryGone;
         case -2005532212:
-            return aTheRequestedSu;
+            return g_strDdErrRequestedSurfaceNotAttached;
         case -2005532202:
-            return aTheHeightReque;
+            return g_strDdErrRequestedHeightTooLarge;
         case -2005532192:
-            return aTheSizeRequest;
+            return g_strDdErrRequestedSizeTooLarge;
         case -2005532182:
-            return aTheWidthReques;
+            return g_strDdErrRequestedWidthTooLarge;
         case -2005532162:
-            return aTheFourccForma;
+            return g_strDdErrFourccFormatNotSupported;
         case -2005532152:
-            return aTheBitmaskInTh;
+            return g_strDdErrBitmaskNotSupported;
         case -2005532135:
-            return aAVerticalBlank;
+            return g_strDdErrVerticalBlankInProgress;
         case -2005532132:
-            return aThePreviousBli;
+            return g_strDdErrPreviousBlitIncomplete;
         case -2005532112:
-            return aTheProvidedRec_0;
+            return g_strDdErrRectangleNotHorizontallyAligned;
         case -2005532111:
-            return aTheGloballyUni;
+            return g_strDdErrInvalidDriverGuid;
         case -2005532110:
-            return aADirectdrawObj;
+            return g_strDdErrDirectDrawAlreadyCreated;
         case -2005532109:
-            return aHardwareOnlyDi;
+            return g_strDdErrDriverDoesNotSupportHardware;
         case -2005532108:
-            return aThisProcessHas;
+            return g_strDdErrPrimarySurfaceAlreadyCreated;
         case -2005532107:
-            return aSoftwareEmulat;
+            return g_strDdErrNoSoftwareEmulation;
         case -2005532106:
-            return aTheRegionPasse;
+            return g_strDdErrClipListRegionTooSmall;
         case -2005532105:
-            return aAnAttemptWasMa_3;
+            return g_strDdErrClipperAlreadyOnWindow;
         case -2005532104:
-            return aNoDirectdrawcl;
+            return g_strDdErrNoClipperAttached;
         case -2005532103:
-            return aClipperNotific;
+            return g_strDdErrClipperNotificationNeedsWindow;
         case -2005532102:
-            return aDirectdrawIsPr;
+            return g_strDdErrCooperativeWindowSubclassed;
         case -2005532101:
-            return aTheDirectdrawC;
+            return g_strDdErrCooperativeWindowAlreadySet;
         case -2005532100:
-            return aNoPaletteObjec;
+            return g_strDdErrNoPaletteAttached;
         case -2005532099:
-            return aThereIsNoHardw;
+            return g_strDdErrNo16Or256ColorPaletteHardware;
         case -2005532098:
-            return aADirectdrawcli;
+            return g_strDdErrClipperOnSourceSurface;
         case -2005532097:
-            return aNoBlitterHardw;
+            return g_strDdErrNoBlitterHardware;
         case -2005532096:
-            return aNoDirectdrawRa;
+            return g_strDdErrNoRasterOpHardware;
         case -2005532095:
-            return aTheIdirectdraw;
+            return g_strDdErrOverlayHidden;
 
         case -2005532094:
-            return aTheIdirectdraw_0;
+            return g_strDdErrOverlayDestinationNotEstablished;
         case -2005532093:
-            return aThePositionOfT;
+            return g_strDdErrOverlayPositionIllegal;
         case -2005532092:
-            return aAnOverlayCompo;
+            return g_strDdErrOverlayComponentOnNonOverlay;
         case -2005532091:
-            return aAnAttemptWasMa_4;
+            return g_strDdErrCooperativeLevelAlreadyExclusive;
         case -2005532090:
-            return aAnAttemptHasBe;
+            return g_strDdErrSurfaceCannotBeFlipped;
         case -2005532089:
-            return aPrimaryAnd3DSu;
+            return g_strDdErrCannotDuplicateSurface;
         case -2005532088:
-            return aAnAttemptIsMad;
+            return g_strDdErrUnlockNotLockedSurface;
         case -2005532087:
-            return aWindowsCannotC;
+            return g_strDdErrNoMoreDeviceContexts;
         case -2005532086:
-            return aNoDcHasEverBee;
+            return g_strDdErrNoDcCreatedForSurface;
         case -2005532085:
-            return aThisSurfaceCan;
+            return g_strDdErrSurfaceCreatedInOtherMode;
         case -2005532084:
-            return aTheSurfaceCann;
+            return g_strDdErrCannotRestoreImplicitSurface;
         case -2005532083:
-            return aTheSurfaceBein;
+            return g_strDdErrSurfaceNotPaletteBased;
         case -2005532082:
-            return aTheDisplayIsCu;
+            return g_strDdErrDisplayModeUnsupported;
         case -2005532081:
-            return aTheOperationCa_8;
+            return g_strDdErrNoMipmapHardware;
         case -2005532080:
-            return aTheRequestedOp;
+            return g_strDdErrWrongSurfaceType;
         case -2005532072:
-            return aTheDeviceDoesN;
+            return g_strDdErrNoOptimizedSurfaces;
         case -2005532071:
-            return aTheSurfaceIsAn;
+            return g_strDdErrOptimizedSurfaceNoMemory;
         case -2005532052:
-            return aADeviceContext;
+            return g_strDdErrDeviceContextAlreadyReturned;
 
         case -2005532042:
-            return aAnAttemptWasMa_5;
+            return g_strDdErrNoNonLocalVideoMemory;
         case -2005532032:
-            return aAnAttemptToPag_0;
+            return g_strDdErrPageLockFailed;
         case -2005532012:
-            return aAnAttemptToPag;
+            return g_strDdErrPageUnlockFailed;
         case -2005531992:
-            return aAnAttemptIsMad_0;
+            return g_strDdErrPageUnlockNoLocks;
         case -2005531982:
-            return aThereIsMoreDat;
+            return g_strDdErrMoreDataThanBuffer;
         case -2005531977:
-            return aTheVideoPortIs;
+            return g_strDdErrVideoPortNotActive;
         case -2005531973:
-            return aSurfacesCreate;
+            return g_strDdErrSurfaceFromOtherDevice;
         case 0:
-            return aTheRequestComp;
+            return g_strDdSuccess;
         default:
-            return aUnidentifiedEr;
+            return g_strDdErrUnidentifiedError;
     }
 }

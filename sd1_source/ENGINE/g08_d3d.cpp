@@ -6,7 +6,7 @@ unsigned int g_gammaRamp[0x4000];
 
 // Canonical owner views (implemented by sibling groups).
 
-dword __stdcall SetGlobal711F70(dword value);  // 0x418100 (G01)
+dword __stdcall SetClipScaleB(dword value);  // 0x418100 (G01)
 
 const GUID g_guidDirect3DHalDevice = {0x84E63DE0, 0x46AA, 0x11CF, {0x81, 0x6F, 0x00, 0x00, 0xC0, 0x20, 0x15, 0x6E}};
 const GUID g_guidDirect3D3 = {0xBB223240, 0xE72B, 0x11D0, {0xA9, 0xB4, 0x00, 0xAA, 0x00, 0xC0, 0x99, 0x3E}};
@@ -323,7 +323,7 @@ char *EngineRenderDevice::InitializeDirect3D(int adapterIndex, int width, int he
     m_device->lpVtbl->SetTextureStageState(m_device, 1, D3DTSS_TEXCOORDINDEX, 1);
 
     memset(g_alphaRamp, 0xFF, 0x10000);
-    SetGlobal711F70(0x43800000u);
+    SetClipScaleB(0x43800000u);
 
     hr = m_primarySurface->lpVtbl->QueryInterface(m_primarySurface, g_guidDirectDrawGammaControl, (void **)&m_gamma);
     if (hr)

@@ -12,8 +12,8 @@ char g_consoleLines[4][256];
 int g_renderedItemCount;
 dword g_renderTicks;
 int g_frameValue;  // ref 0x7C8D20
-int g_717B18;
-int g_717B1C;
+int g_soundCount;
+int g_soundBufferCount;
 char g_dllExtension[5] = ".dll";
 
 // 0x431CB8: 1 / 1048576 (float bit pattern 0x35800000).
@@ -29,9 +29,9 @@ static void AppendTraceText(const char *text)
     ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer)->Append(text);
 }
 
-char byte_77DC1C[260];
-short word_437814 = 10;
-const float flt_431B54 = 0.001f;
+char g_traceMessageBuffer[260];
+short g_newlineString = 10;
+const float g_cameraAngleSpeed = 0.001f;
 
 // ---------------------------------------------------------------------------
 // 0x41EB30
@@ -55,14 +55,14 @@ int ENGINE_SERVER::QueueMessage(const void *message)
 // 0x41EBA0
 // ---------------------------------------------------------------------------
 
-int ENGINE_SERVER::PushEvent(dword a, dword b, dword c)
+int ENGINE_SERVER::PushEvent(dword message, dword wParam, dword lParam)
 {
     if (m_eventCount >= 255)
         return 0;
 
-    m_events[m_eventCount].a = a;
-    m_events[m_eventCount].b = b;
-    m_events[m_eventCount].c = c;
+    m_events[m_eventCount].message = message;
+    m_events[m_eventCount].wParam = wParam;
+    m_events[m_eventCount].lParam = lParam;
     ++m_eventCount;
     return 1;
 }
@@ -80,7 +80,7 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
     {
         dword saved = m_config.unk_AC;
         m_config = *config;
-        m_flag_49A54 = 1;
+        m_restartRequested = 1;
         m_config.unk_AC = saved;
     }
     else
@@ -104,7 +104,7 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
             if (error)
             {
                 ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
-                MessageBoxA(lpContext->m_hwnd, error, aChangeMode, 0);
+                MessageBoxA(lpContext->m_hwnd, error, g_strChangeModeTrace, 0);
 
                 if (g_traceBuffer)
                 {
@@ -135,13 +135,13 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
                         m_savedState = state;
                     m_api4.m_unk_08 = 0;
                     m_state = 1;
-                    m_flag_49A74 = 1;
+                    m_frameActive = 1;
                     m_quitFlag = 1;
                 }
             }
             else
             {
-                SetGlobal711F70(0x43800000u);
+                SetClipScaleB(0x43800000u);
                 lpContext->SetGamma(m_config.gamma);
             }
         }
@@ -168,7 +168,7 @@ int ENGINE_SERVER::HardwareRestart()
 {
     try
     {
-        m_flag_49A54 = 0;
+        m_restartRequested = 0;
 
         for (int i = 0; i < m_coreCount; ++i)
         {
@@ -239,13 +239,13 @@ int ENGINE_SERVER::HardwareRestart()
                 if (error)
                 {
                     ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
-                    MessageBoxA(lpContext->m_hwnd, error, Caption, 0);
+                    MessageBoxA(lpContext->m_hwnd, error, g_strDxInitCaption, 0);
                 }
             }
             else
             {
                 ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
-                MessageBoxA(lpContext->m_hwnd, error, aDxinit, 0);
+                MessageBoxA(lpContext->m_hwnd, error, g_strDxInitTitle, 0);
             }
             return 0;
         }
@@ -263,14 +263,14 @@ int ENGINE_SERVER::HardwareRestart()
         m_cursorSaved.y = m_cursorCenter.y;
         SetCursorPos(m_cursorPos.x, m_cursorSaved.y);
 
-        m_flag_49A58 = 0;
-        m_field_36AE8 = 0;
+        m_overrideDelta = 0;
+        m_exitCode = 0;
         strcpy(m_coreName, m_config.coreName);
         int module = LoadModule(m_coreName);
         if (module < 0)
         {
             m_state = 1;
-            m_flag_49A74 = 1;
+            m_frameActive = 1;
         }
         else
         {
@@ -284,19 +284,19 @@ int ENGINE_SERVER::HardwareRestart()
             }
         }
 
-        SetGlobal711F70(0x43800000u);
-        m_api.m_texture = g_geometryCache.LoadFile(aCursorClf, -1);
-        m_api.m_0C = 18;
-        m_api.m_49A28 =
-            ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds((int)m_api.m_texture, &m_api.m_49A10, &m_api.m_49A04);
-        m_api.m_49A1C = 0;
-        m_api.m_49A20 = 0;
-        m_api.m_49A24 = 0;
-        m_api.m_49A3C = 2.0f;
-        m_api.m_49A34 = -0.2f;
-        m_api.m_49A38 = 0.2f;
-        m_api.m_49A44 = -1.57079637f;
-        m_api.m_49A40 = -0.78539819f;
+        SetClipScaleB(0x43800000u);
+        m_api.m_texture = g_geometryCache.LoadFile(g_strCursorClf, -1);
+        m_api.m_flags = 18;
+        m_api.m_boundsRadius =
+            ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds((int)m_api.m_texture, &m_api.m_boundsA0, &m_api.m_boundsB0);
+        m_api.m_unk_128 = 0;
+        m_api.m_unk_12C = 0;
+        m_api.m_unk_130 = 0;
+        m_api.m_cameraPosZ = 2.0f;
+        m_api.m_cameraPosX = -0.2f;
+        m_api.m_cameraPosY = 0.2f;
+        m_api.m_cameraAngleY = -1.57079637f;
+        m_api.m_cameraAngleX = -0.78539819f;
         m_unk_36B74 = 1.0f;
         lpContext->SetGamma(m_config.gamma);
         return 1;
@@ -304,12 +304,12 @@ int ENGINE_SERVER::HardwareRestart()
     catch (char *text)
     {
         g_logPointer->v01(text);
-        g_logPointer->v01(aServerHardware);
+        g_logPointer->v01(g_strTraceServerHardwareRestart);
         throw;
     }
     catch (...)
     {
-        g_logPointer->v01(aServerHardware);
+        g_logPointer->v01(g_strTraceServerHardwareRestart);
         throw;
     }
 }
@@ -326,7 +326,7 @@ int ENGINE_SERVER::Init(HWND hwnd)
         lpContext = &g_engineContext;
 
         ENGINE_LIGHT_CACHE *engine = new ENGINE_LIGHT_CACHE(lpContext, &g_geometryCache);
-        g_77DD20 = (dword)engine;
+        g_lightCache = (dword)engine;
 
         m_messageBuffer = (char *)malloc(0xFFFF);
         if (!m_messageBuffer)
@@ -361,13 +361,13 @@ int ENGINE_SERVER::Init(HWND hwnd)
                 if (error)
                 {
                     ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
-                    MessageBoxA(lpContext->m_hwnd, error, aDxinit_2, 0);
+                    MessageBoxA(lpContext->m_hwnd, error, g_strDxInitAlt2, 0);
                 }
             }
             else
             {
                 ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
-                MessageBoxA(lpContext->m_hwnd, error, aDxinit_1, 0);
+                MessageBoxA(lpContext->m_hwnd, error, g_strDxInitAlt1, 0);
             }
             return 0;
         }
@@ -375,7 +375,7 @@ int ENGINE_SERVER::Init(HWND hwnd)
         lpContext->SetRenderState(8, 3);
         lpContext->SetGamma(m_config.gamma);
 
-        HRSRC resourceInfo = FindResourceA(0, (LPCSTR)0x66, Type);
+        HRSRC resourceInfo = FindResourceA(0, (LPCSTR)0x66, g_strBinaryType);
         HGLOBAL resource = LoadResource(0, resourceInfo);
         void *data = LockResource(resource);
         g_renderCache.Load(data);
@@ -383,13 +383,13 @@ int ENGINE_SERVER::Init(HWND hwnd)
         g_mciVideo.SetWnd(hwnd);
 
         if (m_config.fullscreen)
-            m_api.m_49A50 = 1;
+            m_api.m_soundEnabled = 1;
         else
-            m_api.m_49A50 = 0;
+            m_api.m_soundEnabled = 0;
 
-        if (m_api.m_49A50)
+        if (m_api.m_soundEnabled)
         {
-            g_7C5564 |= 3;
+            g_soundStateFlags |= 3;
             if (!g_sound.InitDirectSound(hwnd))
             {
                 m_config.unk_1C = 1;
@@ -404,33 +404,33 @@ int ENGINE_SERVER::Init(HWND hwnd)
         m_timing[2] = (int)(lpContext->m_width * 6) / 100;
         m_timing[3] = m_timing[2];
 
-        m_mutex = CreateMutexA(0, 0, Name);
+        m_mutex = CreateMutexA(0, 0, g_strThreadSyncName);
         ViewAs<SERVER>(this)->SetupCursor(2, 0);
-        m_field_36AE8 = 0;
+        m_exitCode = 0;
 
         strcpy(m_coreName, m_config.coreName);
         int module = LoadModule(m_coreName);
         if (module < 0)
         {
-            wsprintfA(byte_7C8E44, aNoCoreS, m_coreName);
+            wsprintfA(g_sharedMessageBuffer, g_strNoCoreFormat, m_coreName);
 
             if (g_traceBuffer)
             {
-                if (g_traceLength > (int)strlen(byte_7C8E44))
+                if (g_traceLength > (int)strlen(g_sharedMessageBuffer))
                 {
-                    strcpy(g_traceBuffer, byte_7C8E44);
+                    strcpy(g_traceBuffer, g_sharedMessageBuffer);
                 }
                 else
                 {
                     free(g_traceBuffer);
                     g_traceBuffer = 0;
                     g_traceLength = 0;
-                    AppendTraceText(byte_7C8E44);
+                    AppendTraceText(g_sharedMessageBuffer);
                 }
             }
             else
             {
-                AppendTraceText(byte_7C8E44);
+                AppendTraceText(g_sharedMessageBuffer);
             }
             WriteTraceLog(g_traceBuffer);
 
@@ -440,7 +440,7 @@ int ENGINE_SERVER::Init(HWND hwnd)
                     m_savedState = m_state;
                 m_api4.m_unk_08 = 0;
                 m_state = 1;
-                m_flag_49A74 = 1;
+                m_frameActive = 1;
                 m_quitFlag = 1;
             }
         }
@@ -465,28 +465,28 @@ int ENGINE_SERVER::Init(HWND hwnd)
         SetCursorPos(m_cursorPos.x, m_cursorSaved.y);
 
         ViewAs<FontTextureCache>(&g_dataTable)->SetDevice(reinterpret_cast<void *>(lpContext->m_surface));
-        m_api.m_texture = g_geometryCache.LoadFile(aCursorClf_0, -1);
-        m_api.m_0C = 18;
-        m_api.m_49A28 =
-            ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds((int)m_api.m_texture, &m_api.m_49A10, &m_api.m_49A04);
-        m_api.m_49A1C = 0;
-        m_api.m_49A20 = 0;
-        m_api.m_49A24 = 0;
-        m_api.m_49A3C = 2.0f;
-        m_api.m_49A34 = -0.2f;
-        m_api.m_49A38 = 0.2f;
-        m_api.m_49A44 = -1.57079637f;
-        m_api.m_49A40 = -0.78539819f;
+        m_api.m_texture = g_geometryCache.LoadFile(g_strCursorClfAlt, -1);
+        m_api.m_flags = 18;
+        m_api.m_boundsRadius =
+            ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds((int)m_api.m_texture, &m_api.m_boundsA0, &m_api.m_boundsB0);
+        m_api.m_unk_128 = 0;
+        m_api.m_unk_12C = 0;
+        m_api.m_unk_130 = 0;
+        m_api.m_cameraPosZ = 2.0f;
+        m_api.m_cameraPosX = -0.2f;
+        m_api.m_cameraPosY = 0.2f;
+        m_api.m_cameraAngleY = -1.57079637f;
+        m_api.m_cameraAngleX = -0.78539819f;
 
         if (GetAsyncKeyState(16) >= 0)
         {
-            g_7C5564 |= 3;
+            g_soundStateFlags |= 3;
             g_sound.StopAllVoices();
             g_sound.ReleaseStreams();
-            g_mciVideo.Play(aResourceWorlds);
-            m_flag_49A74 = 0;
+            g_mciVideo.Play(g_strResourceWorldsLogo1Avi);
+            m_frameActive = 0;
             ViewAs<EngineRenderDevice>(lpContext)->FlipToGDISurface();
-            g_9A3DDC = 1;
+            g_moviePlaying = 1;
         }
         return 1;
     }
@@ -507,10 +507,10 @@ int ENGINE_SERVER::Init(HWND hwnd)
                 AppendTraceText(text);
             }
         }
-        if (g_traceBuffer && g_traceLength > (int)strlen(ViewAs<const char>(&word_437814)))
-            strcpy(g_traceBuffer, ViewAs<const char>(&word_437814));
+        if (g_traceBuffer && g_traceLength > (int)strlen(ViewAs<const char>(&g_newlineString)))
+            strcpy(g_traceBuffer, ViewAs<const char>(&g_newlineString));
         else
-            AppendTraceText(ViewAs<const char>(&word_437814));
+            AppendTraceText(ViewAs<const char>(&g_newlineString));
 
         WriteTraceLog(g_traceBuffer);
         if (m_config.errorFlag)
@@ -519,15 +519,15 @@ int ENGINE_SERVER::Init(HWND hwnd)
                 m_savedState = m_state;
             m_api4.m_unk_08 = 0;
             m_state = 1;
-            m_flag_49A74 = 1;
+            m_frameActive = 1;
             m_quitFlag = 1;
         }
         return 0;
     }
     catch (...)
     {
-        if (g_traceBuffer && g_traceLength > (int)strlen(aServerInit))
-            strcpy(g_traceBuffer, aServerInit);
+        if (g_traceBuffer && g_traceLength > (int)strlen(g_strTraceServerInit))
+            strcpy(g_traceBuffer, g_strTraceServerInit);
         else
         {
             if (g_traceBuffer)
@@ -536,12 +536,12 @@ int ENGINE_SERVER::Init(HWND hwnd)
                 g_traceBuffer = 0;
                 g_traceLength = 0;
             }
-            AppendTraceText(aServerInit);
+            AppendTraceText(g_strTraceServerInit);
         }
-        if (g_traceBuffer && g_traceLength > (int)strlen(ViewAs<const char>(&word_437814)))
-            strcpy(g_traceBuffer, ViewAs<const char>(&word_437814));
+        if (g_traceBuffer && g_traceLength > (int)strlen(ViewAs<const char>(&g_newlineString)))
+            strcpy(g_traceBuffer, ViewAs<const char>(&g_newlineString));
         else
-            AppendTraceText(ViewAs<const char>(&word_437814));
+            AppendTraceText(ViewAs<const char>(&g_newlineString));
 
         WriteTraceLog(g_traceBuffer);
         if (m_config.errorFlag)
@@ -550,7 +550,7 @@ int ENGINE_SERVER::Init(HWND hwnd)
                 m_savedState = m_state;
             m_api4.m_unk_08 = 0;
             m_state = 1;
-            m_flag_49A74 = 1;
+            m_frameActive = 1;
             m_quitFlag = 1;
         }
         return 0;
@@ -597,10 +597,10 @@ int ENGINE_SERVER::Shutdown()
     ViewAs<FontTextureCache>(&g_dataTable)->ReleaseAllPages();
     ViewAs<G04_CACHE>(&g_geometryCache)->DeleteRecord(m_api.m_texture);
 
-    if (g_77DD20)
+    if (g_lightCache)
     {
-        G03_LogNoop((void *)g_77DD20, 0);
-        operator delete((void *)g_77DD20);
+        G03_LogNoop((void *)g_lightCache, 0);
+        operator delete((void *)g_lightCache);
     }
 
     ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
@@ -622,8 +622,8 @@ int ENGINE_SERVER::Shutdown()
         module->refCount = 0;
     }
 
-    if (m_handle_498B8)
-        CloseHandle(m_handle_498B8);
+    if (m_auxHandle)
+        CloseHandle(m_auxHandle);
 
     ViewAs<G04_INI_FILE>(&g_iniName)->Save(ViewAs<G04_INI_CONFIG>(&m_config));
     return 1;
@@ -652,38 +652,38 @@ int ENGINE_SERVER::LoadResourceByName(int type, const char *name)
         if (type == 2)
         {
             if (m_logLoading)
-                G03_LogNoop(this, aLoadingTexture, name);
+                G03_LogNoop(this, g_strLoadingTexture, name);
             return lpContext->LoadTextureResource(name);
         }
         if (type == 1)
         {
             if (m_logLoading)
-                G03_LogNoop(this, aLoadingGeometr, name);
+                G03_LogNoop(this, g_strLoadingGeometry, name);
             return g_geometryCache.LoadFile(name, -1);
         }
         return -1;
     }
     catch (...)
     {
-        wsprintfA(byte_77DC1C, aBadResourceSNo, name);
+        wsprintfA(g_traceMessageBuffer, g_strBadResourceNotLoaded, name);
 
         if (g_traceBuffer)
         {
-            if (g_traceLength > (int)strlen(byte_77DC1C))
+            if (g_traceLength > (int)strlen(g_traceMessageBuffer))
             {
-                strcpy(g_traceBuffer, byte_77DC1C);
+                strcpy(g_traceBuffer, g_traceMessageBuffer);
             }
             else
             {
                 free(g_traceBuffer);
                 g_traceBuffer = 0;
                 g_traceLength = 0;
-                AppendTraceText(byte_77DC1C);
+                AppendTraceText(g_traceMessageBuffer);
             }
         }
         else
         {
-            AppendTraceText(byte_77DC1C);
+            AppendTraceText(g_traceMessageBuffer);
         }
         WriteTraceLog(g_traceBuffer);
 
@@ -694,7 +694,7 @@ int ENGINE_SERVER::LoadResourceByName(int type, const char *name)
                 m_savedState = state;
             m_api4.m_unk_08 = 0;
             m_state = 1;
-            m_flag_49A74 = 1;
+            m_frameActive = 1;
             m_quitFlag = 1;
         }
         return -1;
@@ -772,7 +772,7 @@ int ENGINE_SERVER::SetErrorText(const char *text)
             m_savedState = result;
         m_api4.m_unk_08 = 0;
         m_state = 1;
-        m_flag_49A74 = 1;
+        m_frameActive = 1;
         m_quitFlag = 1;
     }
     return result;
@@ -806,12 +806,12 @@ void ENGINE_SERVER::Realize()
     catch (char *text)
     {
         g_logPointer->v01(text);
-        g_logPointer->v01(aServerRealize);
+        g_logPointer->v01(g_strTraceServerRealize);
         throw;
     }
     catch (...)
     {
-        g_logPointer->v01(aServerRealize);
+        g_logPointer->v01(g_strTraceServerRealize);
         throw;
     }
 }
@@ -839,12 +839,12 @@ void ENGINE_SERVER::Realize_Core()
                 dword state = m_savedState;
                 m_state = state;
                 if (state)
-                    m_flag_49A74 = 1;
+                    m_frameActive = 1;
                 m_quitFlag = 0;
             }
-            ENGINE_DrawFormattedText(&g_renderCache, 0, 0, aStormEngineVDD, 1, 5);
-            ENGINE_DrawFormattedText(&g_renderCache, 0, g_global7C87F4, aCexceptionsSta, 1);
-            ENGINE_DrawFormattedText(&g_renderCache, 0, 2 * g_global7C87F4, g_traceBuffer);
+            ENGINE_DrawFormattedText(&g_renderCache, 0, 0, g_strStormEngineSplash, 1, 5);
+            ENGINE_DrawFormattedText(&g_renderCache, 0, g_debugLineHeight, g_strExceptionsStack, 1);
+            ENGINE_DrawFormattedText(&g_renderCache, 0, 2 * g_debugLineHeight, g_traceBuffer);
         }
         else if (mode == 1)
         {
@@ -855,15 +855,15 @@ void ENGINE_SERVER::Realize_Core()
                     ++textures;
             }
 
-            ENGINE_DrawFormattedText(&g_renderCache, 0, 0, aLayersCDCloade, 1, m_coreCount, 0, 1, m_loadedModules, 0, 1,
-                                     m_coreName, 0, 1, m_objectCount, 0, 1, g_renderedItemCount);
+            ENGINE_DrawFormattedText(&g_renderCache, 0, 0, g_strDebugLayersLoadedModules, 1, m_coreCount, 0, 1,
+                                     m_loadedModules, 0, 1, m_coreName, 0, 1, m_objectCount, 0, 1, g_renderedItemCount);
 
-            int lineHeight = g_global7C87F4;
-            ENGINE_DrawFormattedText(&g_renderCache, 0, lineHeight, aTexturesTotalC, 1, dword_9A3DE8, 0, 1,
-                                     dword_9A3DEC, 0, 1, (double)dword_9A3DF0 * g_mbScale);
+            int lineHeight = g_debugLineHeight;
+            ENGINE_DrawFormattedText(&g_renderCache, 0, lineHeight, g_strDebugTexturesMemory, 1, g_textureNameCount, 0,
+                                     1, g_loadedTextureCount, 0, 1, (double)g_loadedTextureBytes * g_mbScale);
 
-            ENGINE_DrawFormattedText(&g_renderCache, 0, 2 * lineHeight, aSoundsCDCbuffe, 1, g_717B18, 0, 1, g_717B1C, 0,
-                                     1, textures);
+            ENGINE_DrawFormattedText(&g_renderCache, 0, 2 * lineHeight, g_strDebugSoundsBuffers, 1, g_soundCount, 0, 1,
+                                     g_soundBufferCount, 0, 1, textures);
 
             int line = 3;
             int y = line * lineHeight;
@@ -872,7 +872,8 @@ void ENGINE_SERVER::Realize_Core()
             {
                 if (m_modules[i].refCount)
                 {
-                    ENGINE_DrawFormattedText(&g_renderCache, x, y, aSCD_1, m_modules[i].name, 1, m_modules[i].refCount);
+                    ENGINE_DrawFormattedText(&g_renderCache, x, y, g_strFormatNameCharInt, m_modules[i].name, 1,
+                                             m_modules[i].refCount);
                     int next = line + 1;
                     if (next * lineHeight <= (int)m_config.height - lineHeight)
                     {
@@ -889,17 +890,17 @@ void ENGINE_SERVER::Realize_Core()
         }
         else if (mode == 2)
         {
-            ENGINE_DrawFormattedText(&g_renderCache, 0, 0, aTopDSleepers, 0x14);
-            ENGINE_DrawFormattedText(&g_renderCache, 0, g_global7C87F4, aExecute, 0x14);
-            ENGINE_DrawFormattedText(&g_renderCache, 0x140, g_global7C87F4, aRealize, 0x14);
+            ENGINE_DrawFormattedText(&g_renderCache, 0, 0, g_strTopSleepers, 0x14);
+            ENGINE_DrawFormattedText(&g_renderCache, 0, g_debugLineHeight, g_strDebugExecute, 0x14);
+            ENGINE_DrawFormattedText(&g_renderCache, 0x140, g_debugLineHeight, g_strDebugRealize, 0x14);
 
             int line = 2;
             for (int i = 0; i < m_tableLayerCount; ++i)
             {
-                ENGINE_DrawFormattedText(&g_renderCache, 0, line * g_global7C87F4, aSCD, m_layersB[i].name, 1,
-                                         m_layersB[i].unk_00);
-                ENGINE_DrawFormattedText(&g_renderCache, 0x140, line * g_global7C87F4, aSCD_0, m_layersA[i].name, 1,
-                                         m_layersA[i].unk_00);
+                ENGINE_DrawFormattedText(&g_renderCache, 0, line * g_debugLineHeight, g_strFormatNameCharIntAlt1,
+                                         m_layersB[i].name, 1, m_layersB[i].unk_00);
+                ENGINE_DrawFormattedText(&g_renderCache, 0x140, line * g_debugLineHeight, g_strFormatNameCharIntAlt2,
+                                         m_layersA[i].name, 1, m_layersA[i].unk_00);
                 ++line;
             }
         }
@@ -908,12 +909,12 @@ void ENGINE_SERVER::Realize_Core()
     catch (char *text)
     {
         g_logPointer->v01(text);
-        g_logPointer->v01(aServerRealizeC);
+        g_logPointer->v01(g_strTraceServerRealizeCore);
         throw;
     }
     catch (...)
     {
-        g_logPointer->v01(aServerRealizeC);
+        g_logPointer->v01(g_strTraceServerRealizeCore);
         throw;
     }
 }
@@ -961,7 +962,7 @@ void ENGINE_SERVER::Realize_Layers()
             }
 
             if (core->m_flags & 1)
-                ViewAddress<ENGINE_LIGHT_CACHE>(g_77DD20)->RealizeLayer(core->m_layerTag, 5, 0);
+                ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache)->RealizeLayer(core->m_layerTag, 5, 0);
 
             m_objectCount += core->m_entityCount;
 
@@ -972,8 +973,8 @@ void ENGINE_SERVER::Realize_Layers()
                 if (!layer->m_enabled)
                     continue;
 
-                if (layer->m_param5D >= g_f_zero)
-                    lpContext->m_value = layer->m_param5D;
+                if (layer->m_renderValue >= g_f_zero)
+                    lpContext->m_value = layer->m_renderValue;
 
                 int left = (int)layer->m_rect[0];
                 int top = (int)layer->m_rect[1];
@@ -989,7 +990,7 @@ void ENGINE_SERVER::Realize_Layers()
                 LAYER *c = m_cores[ci];
                 g_alphaRamp = ViewAddress<byte>((dword)c->m_defaultData);
                 lpContext->SetRenderState(34, c->m_unk_2D18);
-                SetGlobal711F70(c->m_unk2D04[0]);
+                SetClipScaleB(c->m_unk_2D04[0]);
                 ViewAs<ENGINE_G12_RENDERER>(lpContext)->SetupCamera(layer->m_vecA[0], layer->m_vecA[1],
                                                                     layer->m_vecA[2], layer->m_vecB[0],
                                                                     layer->m_vecB[1], layer->m_vecB[2]);
@@ -1059,32 +1060,32 @@ void ENGINE_SERVER::Realize_Layers()
                 float cy = (float)(m_cursorPos.y + half);
                 lpContext->SetProjection(0.5f, fsize, fsize, cx, cy);
                 ViewAs<ENGINE_G12_RENDERER>(lpContext)->SetupCamera(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-                ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(m_api.m_49A34, m_api.m_49A38, m_api.m_49A3C,
-                                                                    m_api.m_49A40, m_api.m_49A44, m_api.m_49A48,
-                                                                    ViewAs<ENGINE_G12_MATRIX4>(m_api.m_matrix), 1);
+                ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(
+                    m_api.m_cameraPosX, m_api.m_cameraPosY, m_api.m_cameraPosZ, m_api.m_cameraAngleX,
+                    m_api.m_cameraAngleY, m_api.m_cameraAngleZ, ViewAs<ENGINE_G12_MATRIX4>(m_api.m_matrix), 1);
                 lpContext->SetRenderState(7, 0);
                 ViewAs<G04_CACHE>(&g_geometryCache)->DrawInstanceSimple(ViewAs<G04_TEXTURE_INSTANCE>(&m_api));
                 lpContext->SetRenderState(7, 1);
-                m_api.m_49A48 -= (float)m_delta * flt_431B54;
+                m_api.m_cameraAngleZ -= (float)m_delta * g_cameraAngleSpeed;
             }
         }
 
         if (GetAsyncKeyState('A') && GetAsyncKeyState('7'))
-            ENGINE_DrawFormattedText(&g_renderCache, 2, 2, aStormEngineV16);
+            ENGINE_DrawFormattedText(&g_renderCache, 2, 2, g_strStormEngineVersion16);
 
-        if (g_9A3DD4 && GetAsyncKeyState('A') < 0 && GetAsyncKeyState('R') < 0 && GetAsyncKeyState('C') < 0
+        if (g_cheatFlag && GetAsyncKeyState('A') < 0 && GetAsyncKeyState('R') < 0 && GetAsyncKeyState('C') < 0
             && GetAsyncKeyState('T') < 0)
         {
             char decoded[256];
             memset(decoded, 0, sizeof(decoded));
             for (int i = 0; i < 0x25; ++i)
                 decoded[i] = (char)(g_creditsEncoded[i] ^ 0x55);
-            ENGINE_DrawFormattedText(&g_renderCache, 0, 0, aStormEngineVDD_0, 1, 5, decoded);
+            ENGINE_DrawFormattedText(&g_renderCache, 0, 0, g_strStormEngineVersionFormat, 1, 5, decoded);
         }
 
-        if (m_api.m_49A4C > 0)
+        if (m_api.m_endSceneCountdown > 0)
         {
-            --m_api.m_49A4C;
+            --m_api.m_endSceneCountdown;
             lpContext->EndScene();
         }
         lpContext->FlipFrame();
@@ -1092,12 +1093,12 @@ void ENGINE_SERVER::Realize_Layers()
     catch (char *text)
     {
         g_logPointer->v01(text);
-        g_logPointer->v01(aServerRealizeL);
+        g_logPointer->v01(g_strTraceServerRealizeLayers);
         throw;
     }
     catch (...)
     {
-        g_logPointer->v01(aServerRealizeL);
+        g_logPointer->v01(g_strTraceServerRealizeLayers);
         throw;
     }
 }
@@ -1153,12 +1154,13 @@ void ENGINE_SERVER::ProcessSystemMessages()
     try
     {
         for (int i = 0; i < m_eventCount; ++i)
-            ViewAs<SERVER>(this)->ProcessSystemMessageDirect(m_events[i].a, m_events[i].b, m_events[i].c);
+            ViewAs<SERVER>(this)->ProcessSystemMessageDirect(m_events[i].message, m_events[i].wParam,
+                                                             m_events[i].lParam);
 
         if (m_coreModule)
         {
             for (int j = 0; j < m_eventCount; ++j)
-                m_coreModule->f5(m_events[j].a, m_events[j].b, m_events[j].c);
+                m_coreModule->f5(m_events[j].message, m_events[j].wParam, m_events[j].lParam);
         }
 
         for (int k = 0; k < m_coreCount; ++k)
@@ -1169,7 +1171,7 @@ void ENGINE_SERVER::ProcessSystemMessages()
             if (core->m_layerMode == 3 || core->m_layerMode == 1)
                 continue;
             for (int m = 0; m < m_eventCount; ++m)
-                core->ProcessInput(m_events[m].a, m_events[m].b, m_events[m].c);
+                core->ProcessInput(m_events[m].message, m_events[m].wParam, m_events[m].lParam);
         }
 
         m_eventCount = 0;
@@ -1177,12 +1179,12 @@ void ENGINE_SERVER::ProcessSystemMessages()
     catch (char *text)
     {
         g_logPointer->v01(text);
-        g_logPointer->v01(aServerProcesss);
+        g_logPointer->v01(g_strTraceServerProcessSystemMessages);
         throw;
     }
     catch (...)
     {
-        g_logPointer->v01(aServerProcesss);
+        g_logPointer->v01(g_strTraceServerProcessSystemMessages);
         throw;
     }
 }
@@ -1235,7 +1237,7 @@ int ENGINE_SERVER::LoadModule(const char *name)
     }
 
     char fileName[32];
-    strcpy(fileName, aModules);
+    strcpy(fileName, g_strModulesDir);
     strcat(fileName, name);
     strcat(fileName, g_dllExtension);
 
@@ -1449,22 +1451,22 @@ void ENGINE_SERVER::ReleaseModuleByName(const char *name)
 // 0x421500
 // ---------------------------------------------------------------------------
 
-void ENGINE_SERVER::UnloadByName(const char *a, const char *b)
+void ENGINE_SERVER::UnloadByName(const char *argModule, const char *argData)
 {
     const char *moduleName;
     const char *dataName;
 
-    if (a)
+    if (argModule)
     {
-        moduleName = a;
-        dataName = b ? b : a;
+        moduleName = argModule;
+        dataName = argData ? argData : argModule;
     }
     else
     {
-        if (!b)
+        if (!argData)
             return;
-        moduleName = b;
-        dataName = b;
+        moduleName = argData;
+        dataName = argData;
     }
 
     for (int i = 0; i < m_dataCount; ++i)
@@ -1504,22 +1506,22 @@ int ENGINE_SERVER::FindModule(const char *name)
 // 0x421690
 // ---------------------------------------------------------------------------
 
-int ENGINE_SERVER::FindResourceHandle(const char *a, const char *b)
+int ENGINE_SERVER::FindResourceHandle(const char *argModule, const char *argData)
 {
     const char *moduleName;
     const char *dataName;
 
-    if (a)
+    if (argModule)
     {
-        moduleName = a;
-        dataName = b ? b : a;
+        moduleName = argModule;
+        dataName = argData ? argData : argModule;
     }
     else
     {
-        if (!b)
+        if (!argData)
             return -1;
-        moduleName = b;
-        dataName = b;
+        moduleName = argData;
+        dataName = argData;
     }
 
     int moduleIndex = -1;
@@ -1568,25 +1570,25 @@ void *ENGINE_SERVER::TransferMessage(MESSAGE *message)
     }
     catch (...)
     {
-        wsprintfA(byte_77DC1C, aExceptionServe);
+        wsprintfA(g_traceMessageBuffer, g_strTraceExceptionServerTransferMessage);
 
         if (g_traceBuffer)
         {
-            if (g_traceLength > (int)strlen(byte_77DC1C))
+            if (g_traceLength > (int)strlen(g_traceMessageBuffer))
             {
-                strcpy(g_traceBuffer, byte_77DC1C);
+                strcpy(g_traceBuffer, g_traceMessageBuffer);
             }
             else
             {
                 free(g_traceBuffer);
                 g_traceBuffer = 0;
                 g_traceLength = 0;
-                AppendTraceText(byte_77DC1C);
+                AppendTraceText(g_traceMessageBuffer);
             }
         }
         else
         {
-            AppendTraceText(byte_77DC1C);
+            AppendTraceText(g_traceMessageBuffer);
         }
         WriteTraceLog(g_traceBuffer);
 
@@ -1597,7 +1599,7 @@ void *ENGINE_SERVER::TransferMessage(MESSAGE *message)
                 m_savedState = state;
             m_api4.m_unk_08 = 0;
             m_state = 1;
-            m_flag_49A74 = 1;
+            m_frameActive = 1;
             m_quitFlag = 1;
         }
         return 0;
@@ -1637,12 +1639,12 @@ int ENGINE_SERVER::ProcessMessages()
     catch (char *text)
     {
         g_logPointer->v01(text);
-        g_logPointer->v01(aServerProcessm);
+        g_logPointer->v01(g_strTraceServerProcessMessages);
         throw;
     }
     catch (...)
     {
-        g_logPointer->v01(aServerProcessm);
+        g_logPointer->v01(g_strTraceServerProcessMessages);
         throw;
     }
 }
@@ -1660,7 +1662,7 @@ void *ENGINE_SERVER::ProcessSystemMessage(MESSAGE *message)
     switch (type)
     {
         case 0x0B:
-            m_field_36AE8 = 11;
+            m_exitCode = 11;
             m_messageAbort = 1;
             return 0;
 
@@ -1669,15 +1671,15 @@ void *ENGINE_SERVER::ProcessSystemMessage(MESSAGE *message)
             unsigned int length = value;
             if ((int)length < 0 || length >= 0x100)
                 return 0;
-            memset(byte_7C8E44, 0, sizeof(byte_7C8E44));
-            memcpy(byte_7C8E44, &message->argument, length);
+            memset(g_sharedMessageBuffer, 0, sizeof(g_sharedMessageBuffer));
+            memcpy(g_sharedMessageBuffer, &message->argument, length);
             if (lpContext->BeginFrame() != 0)
             {
                 ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
             }
             else
             {
-                ENGINE_DrawFormattedText(&g_renderCache, 0, 0, byte_7C8E44);
+                ENGINE_DrawFormattedText(&g_renderCache, 0, 0, g_sharedMessageBuffer);
                 lpContext->FlipFrame();
             }
             return 0;
@@ -1688,14 +1690,14 @@ void *ENGINE_SERVER::ProcessSystemMessage(MESSAGE *message)
             return 0;
 
         case 0x23:
-            m_flag_49A58 = 1;
-            m_value_49A5C = (int)value;
+            m_overrideDelta = 1;
+            m_overrideDeltaValue = (int)value;
             if ((int)value < 0)
-                m_flag_49A58 = 0;
+                m_overrideDelta = 0;
             return 0;
 
         case 0x2A:
-            m_flag_49A78 = value ? 1 : 0;
+            m_exclusiveLayerActive = value ? 1 : 0;
             return 0;
 
         case 0x2B:
@@ -1840,7 +1842,7 @@ int ENGINE_SERVER::IsCoreValid(int handle)
 // 0x421F20
 // ---------------------------------------------------------------------------
 
-int ENGINE_SERVER::SetCoreState(int handle, int a3, int a4, int a5)
+int ENGINE_SERVER::SetCoreState(int handle, int shareMode, int paused, int shareLimit)
 {
     if (m_coreCount <= 0)
         return 0;
@@ -1853,9 +1855,9 @@ int ENGINE_SERVER::SetCoreState(int handle, int a3, int a4, int a5)
     if (!core)
         return 0;
 
-    core->m_shareMode = a3;
-    core->m_paused = a4;
-    core->m_shareLimit = a5;
+    core->m_shareMode = shareMode;
+    core->m_paused = paused;
+    core->m_shareLimit = shareLimit;
     return 1;
 }
 
@@ -1939,7 +1941,7 @@ int ENGINE_SERVER::MoveCoreZOrder(int handle, int direction)
 
 int ENGINE_SERVER::SetWorldState(int mode, int handle, int value)
 {
-    m_api.m_49A4C = value;
+    m_api.m_endSceneCountdown = value;
     g_activeEntityId = 0;
 
     int result;
@@ -1986,7 +1988,7 @@ int ENGINE_SERVER::SetWorldState(int mode, int handle, int value)
             }
             result = m_coreCount;
             m_state = 4;
-            m_flag_49A74 = 1;
+            m_frameActive = 1;
         }
     }
     return result;

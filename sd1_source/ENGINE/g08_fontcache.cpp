@@ -20,7 +20,7 @@ public:
     void AttachDevice(void *device);
     int Load(const char *faceName, int pointSize, int flags);
     int Draw(int x, int y, byte *text);
-    dword SetColor(byte r, byte g, byte b);
+    dword SetColor(byte red, byte green, byte blue);
     int MeasureText(byte *text);
     int GetRefCount();
     void AddRef();
@@ -29,7 +29,7 @@ public:
     byte m_unk_00[0x28];              // +0x00 .. +0x27
     int m_clipEnabled;                // +0x28
     RECT m_clipRect;                  // +0x2C .. +0x3B
-    dword m_unk3C;                    // +0x3C
+    dword m_unk_3C;                   // +0x3C
     int m_flags;                      // +0x40
     dword m_color;                    // +0x44
     int m_refCount;                   // +0x48
@@ -80,7 +80,7 @@ void FontTextureCache::ReleaseAllPages()
 int FontTextureCache::LoadPage(const char *faceName, int number, int style)
 {
     char name[256];
-    wsprintfA(name, aSDD, faceName, number, style);
+    wsprintfA(name, g_strFormatStringIntInt, faceName, number, style);
 
     int i;
     for (i = 0; i < 0x100; ++i)
@@ -158,17 +158,17 @@ dword FontTextureCache::SetPose(const dword *state)
     return state[3];
 }
 
-dword FontTextureCache::ApplyColor(byte r, byte g, byte b)
+dword FontTextureCache::ApplyColor(byte red, byte green, byte blue)
 {
     int index = m_current;
     if (index >= 0 && index < 0x100 && m_pages[index])
     {
-        return m_pages[index]->SetColor(r, g, b);
+        return m_pages[index]->SetColor(red, green, blue);
     }
     return (dword)index;
 }
 
-dword FontTextureCache::SetPageField3C(dword value)
+dword FontTextureCache::SetCurrentPageAux(dword value)
 {
     int index = m_current;
     if (index < 0 || index >= 0x100)
@@ -176,11 +176,11 @@ dword FontTextureCache::SetPageField3C(dword value)
     FontTexturePage *page = m_pages[index];
     if (!page)
         return 0;
-    page->m_unk3C = value;
+    page->m_unk_3C = value;
     return (dword)page;
 }
 
-dword FontTextureCache::GetPageField4C()
+dword FontTextureCache::GetCurrentPageFontHeight()
 {
     int index = m_current;
     if (index < 0 || index >= 0x100)
@@ -202,7 +202,7 @@ dword FontTextureCache::MeasureCurrentText(byte *text)
     return (dword)page->MeasureText((byte *)text);
 }
 
-dword FontTextureCache::DrawCurrentPage(int a2, int dy, byte *a4)
+dword FontTextureCache::DrawCurrentPage(int x, int y, byte *text)
 {
     int index = m_current;
     if (index < 0 || index >= 0x100)
@@ -215,5 +215,5 @@ dword FontTextureCache::DrawCurrentPage(int a2, int dy, byte *a4)
     page->m_clipRect.top = (LONG)m_state[1];
     page->m_clipRect.right = (LONG)m_state[2];
     page->m_clipRect.bottom = (LONG)m_state[3];
-    return (dword)page->Draw(a2, dy, (byte *)a4);
+    return (dword)page->Draw(x, y, (byte *)text);
 }

@@ -29,15 +29,15 @@ struct G03_TEX_FILE_HEADER
 extern ENGINE_CONTEXT *lpContext;  // 0x77DD1C (G01 definition)
 
 // Texture statistics globals (reported by 420220 in G02).
-extern int dword_9A3DE8;
-extern int dword_9A3DEC;
-extern int dword_9A3DF0;
-extern DDSURFACEDESC2 dword_9A3DF8;
-extern char byte_9A3E80[4];
-extern char byte_9A3E84[4];
-extern byte unk_9A3E88[0x2000];
+extern int g_textureNameCount;
+extern int g_loadedTextureCount;
+extern int g_loadedTextureBytes;
+extern DDSURFACEDESC2 g_surfaceDescScratch;
+extern char g_emptyTextureName[4];
+extern char g_emptySlotName[4];
+extern byte g_scanlineConvertBuffer[0x2000];
 
-extern int dword_7C5590;
+extern int g_disableTextureScaling;
 
 // TGA header template (0x437978) and screenshot writer (0x4264E0 / G01 name).
 struct G03_TGA_HEADER
@@ -55,7 +55,7 @@ struct G03_TGA_HEADER
     byte m_pad[2];           // +0x12
 };
 
-extern G03_TGA_HEADER unk_437978;
+extern G03_TGA_HEADER g_tgaHeader;
 
 void TakeScreenshot();  // 0x4264E0
 

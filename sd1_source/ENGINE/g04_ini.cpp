@@ -26,8 +26,8 @@ int G04_INI_FILE::Parse(G04_INI_CONFIG *config)
     config->m_windowWidth = 640;
     config->m_windowHeight = 480;
     config->m_textureDetail = 1;
-    strcpy(config->m_moduleName, aCore);
-    strcpy(config->m_language, aEnglish);
+    strcpy(config->m_moduleName, g_strIniValueCore);
+    strcpy(config->m_language, g_strIniValueEnglish);
 
     HANDLE hFile = CreateFileA(m_fileName, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (hFile == INVALID_HANDLE_VALUE)
@@ -121,9 +121,9 @@ int G04_INI_FILE::Parse(G04_INI_CONFIG *config)
                 break;
             case 6:
             {
-                int v = atol(text);
-                config->m_soundOnRaw = v;
-                config->m_soundOff = (v == 0) ? 1 : 0;
+                int soundOnValue = atol(text);
+                config->m_soundOnRaw = soundOnValue;
+                config->m_soundOff = (soundOnValue == 0) ? 1 : 0;
                 break;
             }
             case 7:
@@ -151,7 +151,7 @@ int G04_INI_FILE::Parse(G04_INI_CONFIG *config)
                 config->m_sleepTime = atol(text);
                 break;
             case 15:
-                config->m_eax = atol(text);
+                config->m_eaxSetting = atol(text);
                 break;
             case 16:
                 strcpy(config->m_language, text);
@@ -252,7 +252,7 @@ int G04_INI_FILE::Save(G04_INI_CONFIG *config)
                 _ltoa(config->m_sleepTime, buffer, 10);
                 break;
             case 15:
-                _ltoa(config->m_eax, buffer, 10);
+                _ltoa(config->m_eaxSetting, buffer, 10);
                 break;
             case 16:
                 strcpy(buffer, config->m_language);

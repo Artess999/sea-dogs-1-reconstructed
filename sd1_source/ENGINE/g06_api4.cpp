@@ -9,99 +9,100 @@
 // Reference vtables: derived 0x4315BC, base 0x431AD4.
 // ---------------------------------------------------------------------------
 
-long ENGINE_SOUND_API::PlaySound(char *name, dword a, dword b)
+long ENGINE_SOUND_API::PlaySound(char *name, dword position, dword flags)
 {
-    if (!g_server.m_api.m_49A50)
+    if (!g_server.m_api.m_soundEnabled)
         return -1;
-    return (long)g_sound.PlaySoundByName(name, (int)a, (int)b);
+    return (long)g_sound.PlaySoundByName(name, (int)position, (int)flags);
 }
 
-long ENGINE_SOUND_API::SoundMethod2(dword a, dword b, dword c)
+long ENGINE_SOUND_API::SetSoundParam(dword id, dword type, dword value)
 {
-    if (!g_server.m_api.m_49A50)
+    if (!g_server.m_api.m_soundEnabled)
         return 0;
-    return (long)g_sound.SetSoundParam((unsigned int)a, (int)b, (int)c);
+    return (long)g_sound.SetSoundParam((unsigned int)id, (int)type, (int)value);
 }
 
-void ENGINE_SOUND_API::SoundMethod3(dword a, void *b)
+void ENGINE_SOUND_API::ControlSound(dword id, void *active)
 {
-    if (!g_server.m_api.m_49A50)
+    if (!g_server.m_api.m_soundEnabled)
         return;
-    g_sound.ControlSound((unsigned int)a, (char)(b != 0));
+    g_sound.ControlSound((unsigned int)id, (char)(active != 0));
 }
 
-void ENGINE_SOUND_API::LoadMusic(char *name, void *flag)
+void ENGINE_SOUND_API::LoadMusic(char *name, void *fromStart)
 {
-    if (!g_server.m_api.m_49A50)
+    if (!g_server.m_api.m_soundEnabled)
         return;
 
     if (g_traceEnabled)
     {
         if (name)
-            Engine_Trace(&g_server, aLoadingMusicS, name);
+            Engine_Trace(&g_server, g_strLoadingMusic, name);
         else
-            Engine_Trace(&g_server, aLoadingMusicEr);
+            Engine_Trace(&g_server, g_strLoadingMusicNullName);
     }
 
-    g_sound.PlayMusic((const char *)name, (char)(flag != 0));
+    g_sound.PlayMusic((const char *)name, (char)(fromStart != 0));
 }
 
-void ENGINE_SOUND_API::SetSoundParams(dword a, dword b, dword c, dword d, dword e, dword f)
+void ENGINE_SOUND_API::SetSoundParams(dword soundParam0, dword soundParam1, dword soundParam2, dword soundParam3,
+                                      dword soundParam4, dword soundParam5)
 {
-    if (!g_server.m_api.m_49A50)
+    if (!g_server.m_api.m_soundEnabled)
         return;
-    g_soundVarsA[0] = a;
-    g_soundVarsA[1] = b;
-    g_soundVarsA[2] = c;
-    g_soundVarsB[0] = d;
-    g_soundVarsB[1] = e;
-    g_soundVarsB[2] = f;
+    g_soundVarsA[0] = soundParam0;
+    g_soundVarsA[1] = soundParam1;
+    g_soundVarsA[2] = soundParam2;
+    g_soundVarsB[0] = soundParam3;
+    g_soundVarsB[1] = soundParam4;
+    g_soundVarsB[2] = soundParam5;
 }
 
-void ENGINE_SOUND_API::SoundMethod6(dword a)
+void ENGINE_SOUND_API::ControlMusic(dword value)
 {
-    if (!g_server.m_api.m_49A50)
+    if (!g_server.m_api.m_soundEnabled)
         return;
-    g_sound.ControlMusic((int)a);
+    g_sound.ControlMusic((int)value);
 }
 
-float ENGINE_SOUND_API::GetSoundFloat7(dword a)
+float ENGINE_SOUND_API::GetMusicProgress(dword name)
 {
-    if (!g_server.m_api.m_49A50)
-        return flt_4312A4;
-    return g_sound.GetMusicProgress((char *)a);
+    if (!g_server.m_api.m_soundEnabled)
+        return g_f_negOne;
+    return g_sound.GetMusicProgress((char *)name);
 }
 
-void ENGINE_SOUND_API::SoundMethod8(dword a)
+void ENGINE_SOUND_API::ReleaseSound(dword id)
 {
-    if (!g_server.m_api.m_49A50)
+    if (!g_server.m_api.m_soundEnabled)
         return;
-    g_sound.ReleaseSound((unsigned int)a);
+    g_sound.ReleaseSound((unsigned int)id);
 }
 
-void ENGINE_SOUND_API::SoundMethod9(float a)
+void ENGINE_SOUND_API::SetMasterVolume(float volume)
 {
-    if (!g_server.m_api.m_49A50)
+    if (!g_server.m_api.m_soundEnabled)
         return;
-    g_sound.SetMasterVolume(a);
+    g_sound.SetMasterVolume(volume);
 }
 
-dword ENGINE_SOUND_API::IsSoundFlag10()
+dword ENGINE_SOUND_API::IsMusicAvailable()
 {
     return g_soundLockB == 0;
 }
 
-dword ENGINE_SOUND_API::IsSoundFlag11()
+dword ENGINE_SOUND_API::IsSoundAvailable()
 {
     return g_soundLockA == 0;
 }
 
-dword ENGINE_SOUND_API::SoundMethod12(dword a)
+dword ENGINE_SOUND_API::IsSoundPlayingId(dword id)
 {
-    return (dword)g_sound.IsSoundPlayingId((unsigned int)a);
+    return (dword)g_sound.IsSoundPlayingId((unsigned int)id);
 }
 
-dword ENGINE_SOUND_API::SoundMethod13(char *name)
+dword ENGINE_SOUND_API::IsSoundPlaying(char *name)
 {
     return (dword)g_sound.IsSoundPlaying((const char *)name);
 }

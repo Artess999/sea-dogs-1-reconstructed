@@ -68,10 +68,10 @@ void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE *node, int, int layerSlot)
 
     int i;
     LAYER *layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
-    int r = (int)(layer->m_lightR * layer->m_lightScale * 255.0f);
-    int g = (int)(layer->m_lightG * layer->m_lightScale * 255.0f);
-    int b = (int)(layer->m_lightB * layer->m_lightScale * 255.0f);
-    dword layerColor = (dword)(((r << 8) | g) << 8 | b);
+    int red = (int)(layer->m_lightR * layer->m_lightScale * 255.0f);
+    int green = (int)(layer->m_lightG * layer->m_lightScale * 255.0f);
+    int blue = (int)(layer->m_lightB * layer->m_lightScale * 255.0f);
+    dword layerColor = (dword)(((red << 8) | green) << 8 | blue);
     color = layerColor;
 
     if (node->u.f.flags & 0x40)
@@ -148,18 +148,18 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
             if (cluster->items[j]->flags & 2)
                 continue;
 
-            int s1 = 0;
-            while (s1 < 64 && cluster->ids[s1] != i)
-                ++s1;
-            int s2 = 0;
-            while (s2 < 64 && cluster->ids[s2] != j)
-                ++s2;
+            int slotIndex1 = 0;
+            while (slotIndex1 < 64 && cluster->ids[slotIndex1] != i)
+                ++slotIndex1;
+            int slotIndex2 = 0;
+            while (slotIndex2 < 64 && cluster->ids[slotIndex2] != j)
+                ++slotIndex2;
 
             ENGINE_LIGHT_ITEM *tmp = cluster->items[i];
             cluster->items[i] = cluster->items[j];
             cluster->items[j] = tmp;
-            cluster->ids[s1] = j;
-            cluster->ids[s2] = i;
+            cluster->ids[slotIndex1] = j;
+            cluster->ids[slotIndex2] = i;
             count = cluster->count;
         }
     }
@@ -331,7 +331,7 @@ int ENGINE_LIGHT_CACHE::RemoveLight(int layerSlot, int slot)
         G10_RENDER_CLUSTER *cluster = &clusters[layerSlot];
         int count = cluster->count;
         if (count <= 0)
-            throw aRemovelightLon;
+            throw g_strTraceRemoveLightNegativeId;
 
         int last = count - 1;
         cluster->count = last;
@@ -358,15 +358,15 @@ int ENGINE_LIGHT_CACHE::RemoveLight(int layerSlot, int slot)
         cluster->ids[slot] = -1;
         return target;
     }
-    catch (char *e)
+    catch (char *errorText)
     {
-        g_logPointer->v01(e);
-        g_logPointer->v01(aRemovelightLon_0);
+        g_logPointer->v01(errorText);
+        g_logPointer->v01(g_strTraceRemoveLight);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->v01(aRemovelightLon_0);
+        g_logPointer->v01(g_strTraceRemoveLight);
         throw;
     }
 }
@@ -383,9 +383,9 @@ ENGINE_LIGHT_ITEM *ENGINE_LIGHT_CACHE::GetLight(int layerSlot, int slot)
 // 0x4166E0: drop the cached bindings for one geometry id from every cluster.
 void ENGINE_LIGHT_CACHE::RemoveMeshLights(int meshId)
 {
-    for (int c = 0; c < 64; ++c)
+    for (int clusterIndex = 0; clusterIndex < 64; ++clusterIndex)
     {
-        G10_RENDER_CLUSTER *cluster = &clusters[c];
+        G10_RENDER_CLUSTER *cluster = &clusters[clusterIndex];
         for (int i = cluster->count - 1; i >= 0; --i)
             cluster->items[i]->RemoveMesh(meshId);
     }
@@ -399,10 +399,10 @@ void ENGINE_LIGHT_CACHE::InitLight(G10_LAYER_NODE *node, int layerSlot)
         return;
 
     LAYER *layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
-    int r = (int)(layer->m_lightR * layer->m_lightScale * 255.0f);
-    int g = (int)(layer->m_lightG * layer->m_lightScale * 255.0f);
-    int b = (int)(layer->m_lightB * layer->m_lightScale * 255.0f);
-    color = (dword)(((r << 8) | g) << 8 | b);
+    int red = (int)(layer->m_lightR * layer->m_lightScale * 255.0f);
+    int green = (int)(layer->m_lightG * layer->m_lightScale * 255.0f);
+    int blue = (int)(layer->m_lightB * layer->m_lightScale * 255.0f);
+    color = (dword)(((red << 8) | green) << 8 | blue);
 
     dword flags = node->u.f.flags;
     if ((flags & 2) == 0 || (flags & 0x0C00) == 0)

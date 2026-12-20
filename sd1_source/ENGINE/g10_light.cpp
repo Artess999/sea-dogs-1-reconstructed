@@ -67,9 +67,9 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
     if (range + node->radius < dist)
         return;
 
-    float cr = r * 255.0f;
-    float cg = g * 255.0f;
-    float cb = b * 255.0f;
+    float baseRed = r * 255.0f;
+    float baseGreen = g * 255.0f;
+    float baseBlue = b * 255.0f;
 
     int meshId = node->u.f.meshRef.meshId;
     int submeshTotal = G10_GeomCache()->GetFrameCount(meshId);
@@ -99,22 +99,22 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
 
         for (int vi = 0; vi < vertexCount; ++vi)
         {
-            G10_GEOM_VERTEX *v = &verts[vi];
-            if (v->color2 & 0x1000000)
+            G10_GEOM_VERTEX *vertex = &verts[vi];
+            if (vertex->color2 & 0x1000000)
                 continue;
 
-            float vx = lx - v->x;
-            float vy = ly - v->y;
-            float vz = lz - v->z;
+            float vx = lx - vertex->x;
+            float vy = ly - vertex->y;
+            float vz = lz - vertex->z;
 
             if ((flags & 1) && (mode & 1))
             {
-                float nx = v->nx;
-                float ny = v->ny;
-                float nz = v->nz;
-                float ox = v->x + nx * 0.001f;
-                float oy = v->y + ny * 0.001f;
-                float oz = v->z + nz * 0.001f;
+                float nx = vertex->nx;
+                float ny = vertex->ny;
+                float nz = vertex->nz;
+                float ox = vertex->x + nx * 0.001f;
+                float oy = vertex->y + ny * 0.001f;
+                float oz = vertex->z + nz * 0.001f;
                 float world[4];
                 world[0] =
                     ox * node->matrix[0][0] + oy * node->matrix[1][0] + oz * node->matrix[2][0] + node->matrix[3][0];
@@ -136,7 +136,7 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
                     continue;
             }
 
-            float dot = vz * v->nz + vy * v->ny + vx * v->nx;
+            float dot = vz * vertex->nz + vy * vertex->ny + vx * vertex->nx;
             if (!(dot > 0.0))
                 continue;
 
@@ -169,37 +169,37 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
                 G10_LIGHT_RECORD *rec = &grp->records[oldRecCount];
                 rec->submeshIndex = (word)si;
                 rec->vertexIndex = (word)vi;
-                rec->color1 = v->color1;
-                rec->color2 = v->color2;
+                rec->color1 = vertex->color1;
+                rec->color2 = vertex->color2;
             }
 
-            float pr = cr * atten;
-            float pg = cg * atten;
-            float pb = cb * atten;
+            float litRed = baseRed * atten;
+            float litGreen = baseGreen * atten;
+            float litBlue = baseBlue * atten;
 
-            dword old1 = v->color1;
-            dword rr = (old1 & 0x00FF0000) + (TruncToDword(pr) << 16);
-            if (rr > 0x00FF0000)
-                rr = 0x00FF0000;
-            dword gg = (old1 & 0x0000FF00) + (TruncToDword(pg) << 8);
-            if (gg > 0x0000FF00)
-                gg = 0x0000FF00;
-            dword bb = (old1 & 0x000000FF) + TruncToDword(pb);
-            if (bb > 0xFF)
-                bb = 0xFF;
-            v->color1 = rr | gg | bb;
+            dword oldColor1 = vertex->color1;
+            dword redOut = (oldColor1 & 0x00FF0000) + (TruncToDword(litRed) << 16);
+            if (redOut > 0x00FF0000)
+                redOut = 0x00FF0000;
+            dword greenOut = (oldColor1 & 0x0000FF00) + (TruncToDword(litGreen) << 8);
+            if (greenOut > 0x0000FF00)
+                greenOut = 0x0000FF00;
+            dword blueOut = (oldColor1 & 0x000000FF) + TruncToDword(litBlue);
+            if (blueOut > 0xFF)
+                blueOut = 0xFF;
+            vertex->color1 = redOut | greenOut | blueOut;
 
-            dword old2 = v->color2;
-            dword r2 = (old2 & 0x00FF0000) + (TruncToDword(pr * 0.1f) << 16);
-            if (r2 > 0x00FF0000)
-                r2 = 0x00FF0000;
-            dword g2 = (old2 & 0x0000FF00) + (TruncToDword(pg * 0.1f) << 8);
-            if (g2 > 0x0000FF00)
-                g2 = 0x0000FF00;
-            dword b2 = (old2 & 0x000000FF) + TruncToDword(pb * 0.1f);
-            if (b2 > 0xFF)
-                b2 = 0xFF;
-            v->color2 = r2 | g2 | b2 | 0x2000000;
+            dword oldColor2 = vertex->color2;
+            dword red2 = (oldColor2 & 0x00FF0000) + (TruncToDword(litRed * 0.1f) << 16);
+            if (red2 > 0x00FF0000)
+                red2 = 0x00FF0000;
+            dword green2 = (oldColor2 & 0x0000FF00) + (TruncToDword(litGreen * 0.1f) << 8);
+            if (green2 > 0x0000FF00)
+                green2 = 0x0000FF00;
+            dword blue2 = (oldColor2 & 0x000000FF) + TruncToDword(litBlue * 0.1f);
+            if (blue2 > 0xFF)
+                blue2 = 0xFF;
+            vertex->color2 = red2 | green2 | blue2 | 0x2000000;
             sub->m_flags |= 0x20;
             ++g_lightPassCounterA;
         }
@@ -223,9 +223,9 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
         return;
 
     double expHalf = ((double)exponent + 1.0) * -0.5;
-    float cr = r * 255.0f;
-    float cg = g * 255.0f;
-    float cb = b * 255.0f;
+    float baseRed = r * 255.0f;
+    float baseGreen = g * 255.0f;
+    float baseBlue = b * 255.0f;
 
     int meshId = node->u.f.meshRef.meshId;
     int submeshTotal = G10_GeomCache()->GetFrameCount(meshId);
@@ -249,9 +249,9 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
         if (range + sub->m_radius < sd)
             continue;
 
-        float t0 = sdx * sub->m_matrix[0] + sdy * sub->m_matrix[1] + sdz * sub->m_matrix[2];
-        float t1 = sdx * sub->m_matrix[4] + sdy * sub->m_matrix[5] + sdz * sub->m_matrix[6];
-        float t2 = sdx * sub->m_matrix[8] + sdy * sub->m_matrix[9] + sdz * sub->m_matrix[10];
+        float localX = sdx * sub->m_matrix[0] + sdy * sub->m_matrix[1] + sdz * sub->m_matrix[2];
+        float localY = sdx * sub->m_matrix[4] + sdy * sub->m_matrix[5] + sdz * sub->m_matrix[6];
+        float localZ = sdx * sub->m_matrix[8] + sdy * sub->m_matrix[9] + sdz * sub->m_matrix[10];
 
         int vertexCount = sub->m_frameBase;
         if (vertexCount <= 0)
@@ -259,19 +259,19 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
 
         for (int vi = 0; vi < vertexCount; ++vi)
         {
-            G10_GEOM_VERTEX *v = &verts[vi];
-            if (v->color2 & 0x1000000)
+            G10_GEOM_VERTEX *vertex = &verts[vi];
+            if (vertex->color2 & 0x1000000)
                 continue;
 
-            float vx = v->x - t0;
-            float vy = v->y - t1;
-            float vz = v->z - t2;
-            float dot = vz * v->nz + vy * v->ny + vx * v->nx;
+            float vx = vertex->x - localX;
+            float vy = vertex->y - localY;
+            float vz = vertex->z - localZ;
+            float dot = vz * vertex->nz + vy * vertex->ny + vx * vertex->nx;
             if (!(dot > 0.0))
                 continue;
 
-            float d2 = vz * vz + vy * vy + vx * vx;
-            float power = (float)pow((double)d2, expHalf);
+            float squaredDistance = vz * vz + vy * vy + vx * vx;
+            float power = (float)pow((double)squaredDistance, expHalf);
             float atten = power * scale * dot;
             if (atten < 0.0039215689f)
                 continue;
@@ -296,33 +296,33 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
             G10_LIGHT_RECORD *rec = &grp->records[oldRecCount];
             rec->submeshIndex = (word)si;
             rec->vertexIndex = (word)vi;
-            rec->color1 = v->color1;
-            rec->color2 = v->color2;
+            rec->color1 = vertex->color1;
+            rec->color2 = vertex->color2;
 
-            dword old1 = v->color1;
-            dword rr = (old1 & 0x00FF0000) + (TruncToDword(cr * atten) << 16);
-            if (rr > 0x00FF0000)
-                rr = 0x00FF0000;
-            dword gg = (old1 & 0x0000FF00) + (TruncToDword(cg * atten) << 8);
-            if (gg > 0x0000FF00)
-                gg = 0x0000FF00;
-            dword bb = (old1 & 0x000000FF) + TruncToDword(cb * atten);
-            if (bb > 0xFF)
-                bb = 0xFF;
-            v->color1 = rr | gg | bb;
+            dword oldColor1 = vertex->color1;
+            dword redOut = (oldColor1 & 0x00FF0000) + (TruncToDword(baseRed * atten) << 16);
+            if (redOut > 0x00FF0000)
+                redOut = 0x00FF0000;
+            dword greenOut = (oldColor1 & 0x0000FF00) + (TruncToDword(baseGreen * atten) << 8);
+            if (greenOut > 0x0000FF00)
+                greenOut = 0x0000FF00;
+            dword blueOut = (oldColor1 & 0x000000FF) + TruncToDword(baseBlue * atten);
+            if (blueOut > 0xFF)
+                blueOut = 0xFF;
+            vertex->color1 = redOut | greenOut | blueOut;
 
             float atten2 = atten * 0.1f;
-            dword old2 = v->color2;
-            dword r2 = (old2 & 0x00FF0000) + (TruncToDword(cr * atten2) << 16);
-            if (r2 > 0x00FF0000)
-                r2 = 0x00FF0000;
-            dword g2 = (old2 & 0x0000FF00) + (TruncToDword(cg * atten2) << 8);
-            if (g2 > 0x0000FF00)
-                g2 = 0x0000FF00;
-            dword b2 = (old2 & 0x000000FF) + TruncToDword(cb * atten2);
-            if (b2 > 0xFF)
-                b2 = 0xFF;
-            v->color2 = r2 | g2 | b2 | 0x2000000;
+            dword oldColor2 = vertex->color2;
+            dword red2 = (oldColor2 & 0x00FF0000) + (TruncToDword(baseRed * atten2) << 16);
+            if (red2 > 0x00FF0000)
+                red2 = 0x00FF0000;
+            dword green2 = (oldColor2 & 0x0000FF00) + (TruncToDword(baseGreen * atten2) << 8);
+            if (green2 > 0x0000FF00)
+                green2 = 0x0000FF00;
+            dword blue2 = (oldColor2 & 0x000000FF) + TruncToDword(baseBlue * atten2);
+            if (blue2 > 0xFF)
+                blue2 = 0xFF;
+            vertex->color2 = red2 | green2 | blue2 | 0x2000000;
             sub->m_flags |= 0x20;
             ++g_lightPassCounterB;
         }
@@ -349,9 +349,9 @@ void ENGINE_LIGHT_ITEM::ApplyMesh(int, int layerSlot, G10_LAYER_NODE *node)
     if (range + node->radius < dist)
         return;
 
-    float cr = r * 255.0f;
-    float cg = g * 255.0f;
-    float cb = b * 255.0f;
+    float baseRed = r * 255.0f;
+    float baseGreen = g * 255.0f;
+    float baseBlue = b * 255.0f;
 
     G10_MESH *mesh = node->u.f.meshRef.mesh;
     if (mesh->flags & 0x10)
@@ -362,14 +362,14 @@ void ENGINE_LIGHT_ITEM::ApplyMesh(int, int layerSlot, G10_LAYER_NODE *node)
     G10_MESH_VERTEX *verts = mesh->vertices;
     for (int i = 0; i < count; ++i)
     {
-        G10_MESH_VERTEX *v = &verts[i];
-        if (v->color2 & 0x1000000)
+        G10_MESH_VERTEX *vertex = &verts[i];
+        if (vertex->color2 & 0x1000000)
             continue;
 
-        float vx = lx - v->x;
-        float vy = ly - v->y;
-        float vz = lz - v->z;
-        float dot = vz * v->nz + vx * v->nx + vy * v->ny;
+        float vx = lx - vertex->x;
+        float vy = ly - vertex->y;
+        float vz = lz - vertex->z;
+        float dot = vz * vertex->nz + vx * vertex->nx + vy * vertex->ny;
         if (!(dot > 0.0))
             continue;
 
@@ -378,33 +378,33 @@ void ENGINE_LIGHT_ITEM::ApplyMesh(int, int layerSlot, G10_LAYER_NODE *node)
         if (atten < 0.0039215689f)
             continue;
 
-        float pr = cr * atten;
-        float pg = cg * atten;
-        float pb = cb * atten;
+        float litRed = baseRed * atten;
+        float litGreen = baseGreen * atten;
+        float litBlue = baseBlue * atten;
 
-        dword old1 = v->color1;
-        dword rr = (old1 & 0x00FF0000) + (TruncToDword(pr) << 16);
-        if (rr > 0x00FF0000)
-            rr = 0x00FF0000;
-        dword gg = (old1 & 0x0000FF00) + (TruncToDword(pg) << 8);
-        if (gg > 0x0000FF00)
-            gg = 0x0000FF00;
-        dword bb = (old1 & 0x000000FF) + TruncToDword(pb);
-        if (bb > 0xFF)
-            bb = 0xFF;
-        v->color1 = rr | gg | bb;
+        dword oldColor1 = vertex->color1;
+        dword redOut = (oldColor1 & 0x00FF0000) + (TruncToDword(litRed) << 16);
+        if (redOut > 0x00FF0000)
+            redOut = 0x00FF0000;
+        dword greenOut = (oldColor1 & 0x0000FF00) + (TruncToDword(litGreen) << 8);
+        if (greenOut > 0x0000FF00)
+            greenOut = 0x0000FF00;
+        dword blueOut = (oldColor1 & 0x000000FF) + TruncToDword(litBlue);
+        if (blueOut > 0xFF)
+            blueOut = 0xFF;
+        vertex->color1 = redOut | greenOut | blueOut;
 
-        dword old2 = v->color2;
-        dword r2 = (old2 & 0x00FF0000) + (TruncToDword(pr * 0.1f) << 16);
-        if (r2 > 0x00FF0000)
-            r2 = 0x00FF0000;
-        dword g2 = (old2 & 0x0000FF00) + (TruncToDword(pg * 0.1f) << 8);
-        if (g2 > 0x0000FF00)
-            g2 = 0x0000FF00;
-        dword b2 = (old2 & 0x000000FF) + TruncToDword(pb * 0.1f);
-        if (b2 > 0xFF)
-            b2 = 0xFF;
-        v->color2 = r2 | g2 | b2;
+        dword oldColor2 = vertex->color2;
+        dword red2 = (oldColor2 & 0x00FF0000) + (TruncToDword(litRed * 0.1f) << 16);
+        if (red2 > 0x00FF0000)
+            red2 = 0x00FF0000;
+        dword green2 = (oldColor2 & 0x0000FF00) + (TruncToDword(litGreen * 0.1f) << 8);
+        if (green2 > 0x0000FF00)
+            green2 = 0x0000FF00;
+        dword blue2 = (oldColor2 & 0x000000FF) + TruncToDword(litBlue * 0.1f);
+        if (blue2 > 0xFF)
+            blue2 = 0xFF;
+        vertex->color2 = red2 | green2 | blue2;
         ++g_lightPassCounterA;
     }
 }

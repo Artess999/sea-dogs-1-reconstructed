@@ -19,9 +19,9 @@ long ENGINE_2D_API::CreateSprite(RECT *rect)
     if (g_traceEnabled)
     {
         if (rect)
-            Engine_Trace(&g_server, aCreatingSprite, rect->right - rect->left, rect->bottom - rect->top);
+            Engine_Trace(&g_server, g_strCreatingSprite, rect->right - rect->left, rect->bottom - rect->top);
         else
-            Engine_Trace(&g_server, aCreatingSprite_0);
+            Engine_Trace(&g_server, g_strCreatingSpriteNullRect);
     }
 
     int id = 0;
@@ -35,9 +35,9 @@ long ENGINE_2D_API::LoadSprite(const char *name)
     if (g_traceEnabled)
     {
         if (name)
-            Engine_Trace(&g_server, aLoadingSpriteS, name);
+            Engine_Trace(&g_server, g_strLoadingSprite, name);
         else
-            Engine_Trace(&g_server, aLoadingSpriteE);
+            Engine_Trace(&g_server, g_strLoadingSpriteNullName);
     }
 
     int id = 0;
@@ -46,29 +46,30 @@ long ENGINE_2D_API::LoadSprite(const char *name)
     return -1;
 }
 
-void ENGINE_2D_API::DrawImage(dword, dword a1, dword a2, dword a3, dword a4, float a5)
+void ENGINE_2D_API::DrawImage(dword, dword spriteIndex, dword leftFrac, dword topFrac, dword rightFrac, float flags)
 {
-    lpContext->DrawSpriteProjected((int)a1, reinterpret_cast<float &>(a2), reinterpret_cast<float &>(a3),
-                                   reinterpret_cast<float &>(a4), reinterpret_cast<int &>(a5));
+    lpContext->DrawSpriteProjected((int)spriteIndex, reinterpret_cast<float &>(leftFrac),
+                                   reinterpret_cast<float &>(topFrac), reinterpret_cast<float &>(rightFrac),
+                                   reinterpret_cast<int &>(flags));
 }
 
-void ENGINE_2D_API::FillRect(dword, dword a1, dword a2, dword a3, dword a4, dword a5)
+void ENGINE_2D_API::FillRect(dword, dword destId, dword srcId, dword destRect, dword srcRect, dword flags)
 {
-    lpContext->DrawSpriteBlend((int)a1, (int)a2, (RECT *)a3, (RECT *)a4, (int)a5);
+    lpContext->DrawSpriteBlend((int)destId, (int)srcId, (RECT *)destRect, (RECT *)srcRect, (int)flags);
 }
 
-void ENGINE_2D_API::DrawSprite(dword a, dword b, RECT *rc, dword d, dword e)
+void ENGINE_2D_API::DrawSprite(dword cameraSlot, dword srcId, RECT *rect, dword srcRect, dword flags)
 {
     LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    int index = layer->GetCameraIndexBySlot((int)a);
+    int index = layer->GetCameraIndexBySlot((int)cameraSlot);
     if (index < 0)
         return;
 
-    RECT out = *rc;
+    RECT out = *rect;
     RECT drawRect;
     memcpy(&drawRect, layer->m_cameras[index].m_rect, sizeof(RECT));
     OffsetRect(&out, drawRect.left, drawRect.top);
-    lpContext->DrawSpriteClipped((int)b, &out, (RECT *)d, (dword)e);
+    lpContext->DrawSpriteClipped((int)srcId, &out, (RECT *)srcRect, (dword)flags);
 }
 
 long ENGINE_2D_API::GetSpriteRect(long id, RECT *out)
@@ -85,29 +86,29 @@ void ENGINE_2D_API::SetException(void *exception)
     lpContext->ReleaseSprite((int)exception);
 }
 
-void ENGINE_2D_API::UnlockSurface(dword a, void *b)
+void ENGINE_2D_API::UnlockSurface(dword spriteId, void *data)
 {
-    lpContext->UnlockSprite((int)a, (int)b);
+    lpContext->UnlockSprite((int)spriteId, (int)data);
 }
 
-void ENGINE_2D_API::LockSurfaceRect(dword a, dword b)
+void ENGINE_2D_API::LockSurfaceRect(dword spriteId, dword color)
 {
-    lpContext->FillSprite((int)a, (dword)b);
+    lpContext->FillSprite((int)spriteId, (dword)color);
 }
 
-byte *ENGINE_2D_API::LockSurface(dword a)
+byte *ENGINE_2D_API::LockSurface(dword spriteId)
 {
-    return (byte *)lpContext->LockSprite((int)a);
+    return (byte *)lpContext->LockSprite((int)spriteId);
 }
 
-void ENGINE_2D_API::DrawLine(dword a, dword b)
+void ENGINE_2D_API::DrawLine(dword spriteId, dword hdc)
 {
-    lpContext->ReleaseSpriteDC((int)a, (HDC)b);
+    lpContext->ReleaseSpriteDC((int)spriteId, (HDC)hdc);
 }
 
-dword ENGINE_2D_API::SetClip(dword a)
+dword ENGINE_2D_API::SetClip(dword spriteId)
 {
-    return (dword)lpContext->GetSpriteDC((int)a);
+    return (dword)lpContext->GetSpriteDC((int)spriteId);
 }
 
 dword ENGINE_2D_API::GetFrame()
@@ -178,8 +179,8 @@ long ENGINE_2D_API::SaveScreenTga(long id, const char *fileName)
             int count = (int)(stride >> 1);
             for (int i = 0; i < count; ++i)
             {
-                word c = src[i];
-                g_screenSaveBuffer[i] = (word)(((c >> 1) & 0x7FE0) | (c & 0x1F));
+                word pixel = src[i];
+                g_screenSaveBuffer[i] = (word)(((pixel >> 1) & 0x7FE0) | (pixel & 0x1F));
             }
             WriteFile(hFile, g_screenSaveBuffer, lineBytes, &written, 0);
             --y;

@@ -37,23 +37,23 @@ dword g_geometryCullFlag;                            // 0x44D720
 
 static const double ENGINE_CLIP_EPSILON = 1.0e-10;
 
-static dword LerpColor(dword c0, dword c1, double t)
+static dword LerpColor(dword color0, dword color1, double blend)
 {
-    int a0 = (int)(c0 >> 24);
-    int a1 = (int)(c1 >> 24);
-    int b0 = (int)(c0 & 0x000000FF);
-    int b1 = (int)(c1 & 0x000000FF);
-    int r0 = (int)(c0 & 0x00FF0000);
-    int r1 = (int)(c1 & 0x00FF0000);
-    int g0 = (int)(c0 & 0x0000FF00);
-    int g1 = (int)(c1 & 0x0000FF00);
+    int alpha0 = (int)(color0 >> 24);
+    int alpha1 = (int)(color1 >> 24);
+    int blue0 = (int)(color0 & 0x000000FF);
+    int blue1 = (int)(color1 & 0x000000FF);
+    int red0 = (int)(color0 & 0x00FF0000);
+    int red1 = (int)(color1 & 0x00FF0000);
+    int green0 = (int)(color0 & 0x0000FF00);
+    int green1 = (int)(color1 & 0x0000FF00);
 
-    int a = (int)((double)(a1 - a0) * t + (double)a0);
-    int b = (int)((double)(b1 - b0) * t + (double)b0);
-    int r = (int)((double)(r1 - r0) * t + (double)r0);
-    int g = (int)((double)(g1 - g0) * t + (double)g0);
+    int alpha = (int)((double)(alpha1 - alpha0) * blend + (double)alpha0);
+    int blue = (int)((double)(blue1 - blue0) * blend + (double)blue0);
+    int red = (int)((double)(red1 - red0) * blend + (double)red0);
+    int green = (int)((double)(green1 - green0) * blend + (double)green0);
 
-    return ((dword)a << 24) | ((dword)r & 0x00FF0000) | ((dword)g & 0x0000FF00) | ((dword)b & 0x000000FF);
+    return ((dword)alpha << 24) | ((dword)red & 0x00FF0000) | ((dword)green & 0x0000FF00) | ((dword)blue & 0x000000FF);
 }
 
 static void CopyClipVertex(ENGINE *self, int dst, int src)
@@ -77,13 +77,13 @@ static void ComputeIntersection(ENGINE *self, double *clipX, double *clipY, doub
 
     double dx = clipX[cur] - clipX[prev];
     double dy = clipY[cur] - clipY[prev];
-    double t = (dx * clipY[prev] - dy * clipX[prev]) / ((double)scale * dx - dy);
+    double intersectionX = (dx * clipY[prev] - dy * clipX[prev]) / ((double)scale * dx - dy);
 
-    clipX[scratch] = t;
-    clipY[scratch] = (double)scale * t;
-    clipOther[scratch] = clipOther[prev] + (clipOther[cur] - clipOther[prev]) * (t - clipX[prev]) / dx;
+    clipX[scratch] = intersectionX;
+    clipY[scratch] = (double)scale * intersectionX;
+    clipOther[scratch] = clipOther[prev] + (clipOther[cur] - clipOther[prev]) * (intersectionX - clipX[prev]) / dx;
 
-    double ratio = (t - clipX[prev]) / dx;
+    double ratio = (intersectionX - clipX[prev]) / dx;
     self->m_clipU[scratch] = (float)(self->m_clipU[prev] + (self->m_clipU[cur] - self->m_clipU[prev]) * ratio);
     self->m_clipV[scratch] = (float)(self->m_clipV[prev] + (self->m_clipV[cur] - self->m_clipV[prev]) * ratio);
     self->m_clipColor0[scratch] = LerpColor(self->m_clipColor0[prev], self->m_clipColor0[cur], ratio);
@@ -119,18 +119,18 @@ static int ClipAgainstPlane(ENGINE *self, int plane)
         greater = (plane == 3);
     }
 
-    int n = self->m_clipCount;
-    if (n <= 0)
+    int vertexCount = self->m_clipCount;
+    if (vertexCount <= 0)
         return 1;
 
     int i = 0;
-    while (i < n)
+    while (i < vertexCount)
     {
         double lhs = (double)scale * clipX[i];
         bool out = greater ? (lhs > clipY[i]) : (lhs < clipY[i]);
         if (out)
         {
-            int prev = (i == 0) ? n - 1 : i - 1;
+            int prev = (i == 0) ? vertexCount - 1 : i - 1;
             double lhsPrev = (double)scale * clipX[prev];
             bool prevOut = greater ? (lhsPrev > clipY[prev]) : (lhsPrev < clipY[prev]);
             if (!prevOut)
@@ -139,14 +139,14 @@ static int ClipAgainstPlane(ENGINE *self, int plane)
         ++i;
     }
 
-    if (i >= n)
+    if (i >= vertexCount)
         return 1;
 
-    int prev = (i == 0) ? n - 1 : i - 1;
+    int prev = (i == 0) ? vertexCount - 1 : i - 1;
     ComputeIntersection(self, clipX, clipY, clipOther, scale, i, prev, 7);
 
     int next = i + 1;
-    if (next >= n)
+    if (next >= vertexCount)
         next = 0;
 
     double lhsNext = (double)scale * clipX[next];
@@ -155,9 +155,9 @@ static int ClipAgainstPlane(ENGINE *self, int plane)
     int cur;
     if (nextInside)
     {
-        for (int k = n - 1; k >= next; --k)
+        for (int k = vertexCount - 1; k >= next; --k)
             CopyClipVertex(self, k + 1, k);
-        ++n;
+        ++vertexCount;
         if (i > next)
             ++i;
         cur = next;
@@ -166,7 +166,7 @@ static int ClipAgainstPlane(ENGINE *self, int plane)
     {
         int candidate = next;
         cur = next + 1;
-        if (cur >= n)
+        if (cur >= vertexCount)
             cur = 0;
         for (;;)
         {
@@ -175,36 +175,36 @@ static int ClipAgainstPlane(ENGINE *self, int plane)
             if (curInside)
                 break;
             int deleted = candidate;
-            for (int k = deleted; k < n - 1; ++k)
+            for (int k = deleted; k < vertexCount - 1; ++k)
                 CopyClipVertex(self, k, k + 1);
-            --n;
+            --vertexCount;
             if (deleted < i)
                 --i;
             if (deleted < cur)
                 --cur;
-            if (n <= 2)
+            if (vertexCount <= 2)
             {
-                self->m_clipCount = n;
+                self->m_clipCount = vertexCount;
                 return 0;
             }
             candidate = cur;
             ++cur;
-            if (cur >= n)
+            if (cur >= vertexCount)
                 cur = 0;
         }
     }
 
     int prev2 = cur - 1;
     if (prev2 < 0)
-        prev2 = n - 1;
+        prev2 = vertexCount - 1;
     ComputeIntersection(self, clipX, clipY, clipOther, scale, cur, prev2, 8);
 
     int dst = i + 1;
     CopyClipVertex(self, dst - 1, 7);
-    if (dst >= n)
+    if (dst >= vertexCount)
         dst = 0;
     CopyClipVertex(self, dst, 8);
-    self->m_clipCount = n;
+    self->m_clipCount = vertexCount;
     return 1;
 }
 
@@ -231,52 +231,56 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
         return;
 
     if (header.submeshCount > 1)
-        dword_4373F4 = header.submeshes[1].scale;
+        g_secondTextureScale = header.submeshes[1].scale;
 
     if (header.enabled > 0)
     {
-        float a0 = m_cameraRotation[0][0];
-        float a1 = m_cameraRotation[0][1];
-        float a2 = m_cameraRotation[0][2];
-        float b0 = m_cameraRotation[1][0];
-        float b1 = m_cameraRotation[1][1];
-        float b2 = m_cameraRotation[1][2];
-        float c0 = m_cameraRotation[2][0];
-        float c1 = m_cameraRotation[2][1];
-        float c2 = m_cameraRotation[2][2];
+        float rot00 = m_cameraRotation[0][0];
+        float rot01 = m_cameraRotation[0][1];
+        float rot02 = m_cameraRotation[0][2];
+        float rot10 = m_cameraRotation[1][0];
+        float rot11 = m_cameraRotation[1][1];
+        float rot12 = m_cameraRotation[1][2];
+        float rot20 = m_cameraRotation[2][0];
+        float rot21 = m_cameraRotation[2][1];
+        float rot22 = m_cameraRotation[2][2];
         float (*m)[4] = header.transform;
 
-        g_clipM00 = a1 * m[0][1] + a0 * m[0][0] + a2 * m[0][2];
-        g_clipM01 = a2 * m[1][2] + a0 * m[1][0] + a1 * m[1][1];
-        g_clipM02 = a0 * m[2][0] + a2 * m[2][2] + a1 * m[2][1];
+        g_clipM00 = rot01 * m[0][1] + rot00 * m[0][0] + rot02 * m[0][2];
+        g_clipM01 = rot02 * m[1][2] + rot00 * m[1][0] + rot01 * m[1][1];
+        g_clipM02 = rot00 * m[2][0] + rot02 * m[2][2] + rot01 * m[2][1];
 
-        g_clipM10 = b1 * m[0][1] + b2 * m[0][2] + b0 * m[0][0];
-        g_clipM11 = b2 * m[1][2] + b1 * m[1][1] + b0 * m[1][0];
-        g_clipM12 = b0 * m[2][0] + b2 * m[2][2] + b1 * m[2][1];
+        g_clipM10 = rot11 * m[0][1] + rot12 * m[0][2] + rot10 * m[0][0];
+        g_clipM11 = rot12 * m[1][2] + rot11 * m[1][1] + rot10 * m[1][0];
+        g_clipM12 = rot10 * m[2][0] + rot12 * m[2][2] + rot11 * m[2][1];
 
-        g_clipM20 = c0 * m[0][0] + c2 * m[0][2] + c1 * m[0][1];
-        g_clipM21 = c0 * m[1][0] + m[1][1] * c1 + c2 * m[1][2];
-        g_clipM22 = c0 * m[2][0] + c2 * m[2][2] + m[2][1] * c1;
+        g_clipM20 = rot20 * m[0][0] + rot22 * m[0][2] + rot21 * m[0][1];
+        g_clipM21 = rot20 * m[1][0] + m[1][1] * rot21 + rot22 * m[1][2];
+        g_clipM22 = rot20 * m[2][0] + rot22 * m[2][2] + m[2][1] * rot21;
 
-        g_clipTx = m[3][2] * a2 + a0 * m[3][0] + a1 * m[3][1] + m_cameraPosition[0];
-        g_clipTy = b2 * m[3][2] + b1 * m[3][1] + b0 * m[3][0] + m_cameraPosition[1];
-        g_clipTz = c0 * m[3][0] + m[3][1] * c1 + c2 * m[3][2] + m_cameraPosition[2];
+        g_clipTx = m[3][2] * rot02 + rot00 * m[3][0] + rot01 * m[3][1] + m_cameraPosition[0];
+        g_clipTy = rot12 * m[3][2] + rot11 * m[3][1] + rot10 * m[3][0] + m_cameraPosition[1];
+        g_clipTz = rot20 * m[3][0] + m[3][1] * rot21 + rot22 * m[3][2] + m_cameraPosition[2];
     }
 
-    float v8 = g_clipM02 * header.centerZ + g_clipM01 * header.centerY + g_clipM00 * header.centerX + g_clipTx;
-    float v9 = g_clipM12 * header.centerZ + g_clipM11 * header.centerY + g_clipM10 * header.centerX + g_clipTy;
-    float v10 = g_clipM22 * header.centerZ + g_clipM21 * header.centerY + g_clipM20 * header.centerX + g_clipTz;
+    float centerClipX = g_clipM02 * header.centerZ + g_clipM01 * header.centerY + g_clipM00 * header.centerX + g_clipTx;
+    float centerClipY = g_clipM12 * header.centerZ + g_clipM11 * header.centerY + g_clipM10 * header.centerX + g_clipTy;
+    float centerClipZ = g_clipM22 * header.centerZ + g_clipM21 * header.centerY + g_clipM20 * header.centerX + g_clipTz;
 
-    float v35 = v10 * m_frustumPlane[0].z + v9 * m_frustumPlane[0].y + v8 * m_frustumPlane[0].x;
-    float v33 = v10 * m_frustumPlane[1].z + v9 * m_frustumPlane[1].y + v8 * m_frustumPlane[1].x;
-    float v31 = v10 * m_frustumPlane[3].z + v9 * m_frustumPlane[3].y + v8 * m_frustumPlane[3].x;
-    float v29 = v10 * m_frustumPlane[2].z + v9 * m_frustumPlane[2].y + v8 * m_frustumPlane[2].x;
+    float distPlane0 =
+        centerClipZ * m_frustumPlane[0].z + centerClipY * m_frustumPlane[0].y + centerClipX * m_frustumPlane[0].x;
+    float distPlane1 =
+        centerClipZ * m_frustumPlane[1].z + centerClipY * m_frustumPlane[1].y + centerClipX * m_frustumPlane[1].x;
+    float distPlane3 =
+        centerClipZ * m_frustumPlane[3].z + centerClipY * m_frustumPlane[3].y + centerClipX * m_frustumPlane[3].x;
+    float distPlane2 =
+        centerClipZ * m_frustumPlane[2].z + centerClipY * m_frustumPlane[2].y + centerClipX * m_frustumPlane[2].x;
 
     float radius = header.radius;
-    if (!(v35 <= radius && v33 <= radius && v31 <= radius && v29 <= radius))
+    if (!(distPlane0 <= radius && distPlane1 <= radius && distPlane3 <= radius && distPlane2 <= radius))
         return;
 
-    if (-v35 < radius || -v33 < radius || -v31 < radius || -v29 < radius)
+    if (-distPlane0 < radius || -distPlane1 < radius || -distPlane3 < radius || -distPlane2 < radius)
     {
         RenderClippedGeometry(geometryIndex, savedMeshIndex, flags);
         return;
@@ -314,13 +318,13 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
         float yClip = src.y * g_clipM11 + yBase + src.z * g_clipM12;
 
         dst.invZ = invZ;
-        dst.fog = flt_437404 * invZ;
+        dst.fog = g_depthFogScale * invZ;
 
         float proj = invZ * projScale;
         dst.screenX = (zPart + xyPart) * proj + offX;
         dst.screenY = offY - proj * yClip;
-        dst.tex1u = src.texU * dword_4373F4;
-        dst.tex1v = src.texV * dword_4373F4;
+        dst.tex1u = src.texU * g_secondTextureScale;
+        dst.tex1v = src.texV * g_secondTextureScale;
     }
 
     g_geometryCullFlag = header.flags & 1;
@@ -333,9 +337,9 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
     {
         ENGINE_SUBMESH &sub = header.submeshes[subIndex];
         G11_BindTexture(this, sub.textureIndex, subIndex);
-        m_device->SetTextureStageState((dword)subIndex, 2, sub.arg2);
-        m_device->SetTextureStageState((dword)subIndex, 3, sub.arg3);
-        m_device->SetTextureStageState((dword)subIndex, 1, sub.arg1);
+        m_device->SetTextureStageState((dword)subIndex, 2, sub.stageValue2);
+        m_device->SetTextureStageState((dword)subIndex, 3, sub.stageValue3);
+        m_device->SetTextureStageState((dword)subIndex, 1, sub.stageValue1);
     }
 
     m_processedTriangles += (dword)header.triangleCount;
@@ -396,7 +400,7 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
                     alphaIndex = 0xFFFF;
                 dst.color |= (dword)g_alphaRamp[alphaIndex] << 24;
 
-                dst.fog = flt_437404 * invZ;
+                dst.fog = g_depthFogScale * invZ;
                 float proj = invZ * m_projScale;
                 dst.screenX = proj * xClip + m_screenOffsetX;
                 dst.screenY = m_screenOffsetY - proj * yClip;
@@ -406,64 +410,64 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
 
     m_device->SetRenderState(22, 1);
 
-    int v83 = 0;
+    int outputVertexCount = 0;
     for (int triIndex = 0; triIndex < header.triangleCount; ++triIndex)
     {
-        if (v83 > 63)
+        if (outputVertexCount > 63)
         {
             for (int s = 0; s < header.submeshCount; ++s)
             {
                 ENGINE_SUBMESH &sub = header.submeshes[s];
                 G11_BindTexture(this, sub.textureIndex, s);
-                m_device->SetTextureStageState((dword)s, 2, sub.arg2);
-                m_device->SetTextureStageState((dword)s, 3, sub.arg3);
-                m_device->SetTextureStageState((dword)s, 1, sub.arg1);
+                m_device->SetTextureStageState((dword)s, 2, sub.stageValue2);
+                m_device->SetTextureStageState((dword)s, 3, sub.stageValue3);
+                m_device->SetTextureStageState((dword)s, 1, sub.stageValue1);
             }
-            m_processedTriangles += (dword)(v83 / 3);
-            m_device->DrawPrimitive(4, 0x2C4, g_clippedVertexBuffer, (dword)v83, 28);
-            v83 = 0;
+            m_processedTriangles += (dword)(outputVertexCount / 3);
+            m_device->DrawPrimitive(4, 0x2C4, g_clippedVertexBuffer, (dword)outputVertexCount, 28);
+            outputVertexCount = 0;
         }
 
         const word *tri = indexStart + triIndex * 3;
-        int i0 = tri[0];
-        int i1 = tri[1];
-        int i2 = tri[2];
-        ENGINE_TRANSFORMED_VERTEX &v0 = g_transformedVertices[i0];
-        ENGINE_TRANSFORMED_VERTEX &v1 = g_transformedVertices[i1];
-        ENGINE_TRANSFORMED_VERTEX &v2 = g_transformedVertices[i2];
+        int index0 = tri[0];
+        int index1 = tri[1];
+        int index2 = tri[2];
+        ENGINE_TRANSFORMED_VERTEX &triVertex0 = g_transformedVertices[index0];
+        ENGINE_TRANSFORMED_VERTEX &triVertex1 = g_transformedVertices[index1];
+        ENGINE_TRANSFORMED_VERTEX &triVertex2 = g_transformedVertices[index2];
 
-        int c0 = v0.clipFlags[0] + v1.clipFlags[0] + v2.clipFlags[0];
-        int c1 = v0.clipFlags[1] + v1.clipFlags[1] + v2.clipFlags[1];
-        int c2 = v0.clipFlags[2] + v1.clipFlags[2] + v2.clipFlags[2];
-        int c3 = v0.clipFlags[3] + v1.clipFlags[3] + v2.clipFlags[3];
-        g_clipCounts.plane0 = (byte)c0;
-        g_clipCounts.plane1 = (byte)c1;
-        g_clipCounts.plane2 = (byte)c2;
-        g_clipCounts.plane3 = (byte)c3;
+        int planeCount0 = triVertex0.clipFlags[0] + triVertex1.clipFlags[0] + triVertex2.clipFlags[0];
+        int planeCount1 = triVertex0.clipFlags[1] + triVertex1.clipFlags[1] + triVertex2.clipFlags[1];
+        int planeCount2 = triVertex0.clipFlags[2] + triVertex1.clipFlags[2] + triVertex2.clipFlags[2];
+        int planeCount3 = triVertex0.clipFlags[3] + triVertex1.clipFlags[3] + triVertex2.clipFlags[3];
+        g_clipCounts.plane0 = (byte)planeCount0;
+        g_clipCounts.plane1 = (byte)planeCount1;
+        g_clipCounts.plane2 = (byte)planeCount2;
+        g_clipCounts.plane3 = (byte)planeCount3;
 
-        if (c0 == 3 || c1 == 3 || c2 == 3 || c3 == 3)
+        if (planeCount0 == 3 || planeCount1 == 3 || planeCount2 == 3 || planeCount3 == 3)
             continue;
 
-        if (c0 + c1 + c2 + c3 == 0)
+        if (planeCount0 + planeCount1 + planeCount2 + planeCount3 == 0)
         {
             bool skipTriangle = false;
             if ((header.flags & 1) == 0)
             {
-                float d1x = v1.screenX - v0.screenX;
-                float d1y = v1.screenY - v0.screenY;
-                float d2x = v2.screenX - v0.screenX;
-                float d2y = v2.screenY - v0.screenY;
+                float d1x = triVertex1.screenX - triVertex0.screenX;
+                float d1y = triVertex1.screenY - triVertex0.screenY;
+                float d2x = triVertex2.screenX - triVertex0.screenX;
+                float d2y = triVertex2.screenY - triVertex0.screenY;
                 if (d1y * d2x > d2y * d1x)
                     skipTriangle = true;
             }
             if (skipTriangle)
                 continue;
 
-            const ENGINE_TRANSFORMED_VERTEX *triVerts[3] = {&v0, &v1, &v2};
+            const ENGINE_TRANSFORMED_VERTEX *triVerts[3] = {&triVertex0, &triVertex1, &triVertex2};
             for (int k = 0; k < 3; ++k)
             {
                 const ENGINE_TRANSFORMED_VERTEX &tv = *triVerts[k];
-                ENGINE_SCREEN_VERTEX &out = g_clippedVertexBuffer[v83 + k];
+                ENGINE_SCREEN_VERTEX &out = g_clippedVertexBuffer[outputVertexCount + k];
                 out.screenX = tv.screenX;
                 out.screenY = tv.screenY;
                 out.fog = tv.fog;
@@ -472,14 +476,14 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
                 out.specular = tv.color;
                 out.tex0u = tv.texU;
                 out.tex0v = tv.texV;
-                out.tex1u = tv.texU * dword_4373F4;
-                out.tex1v = tv.texV * dword_4373F4;
+                out.tex1u = tv.texU * g_secondTextureScale;
+                out.tex1v = tv.texV * g_secondTextureScale;
             }
-            v83 += 3;
+            outputVertexCount += 3;
             continue;
         }
 
-        const ENGINE_TRANSFORMED_VERTEX *triVerts[3] = {&v0, &v1, &v2};
+        const ENGINE_TRANSFORMED_VERTEX *triVerts[3] = {&triVertex0, &triVertex1, &triVertex2};
         for (int j = 0; j < 3; ++j)
         {
             const ENGINE_TRANSFORMED_VERTEX &tv = *triVerts[j];
@@ -519,7 +523,7 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
 
         while (valid < 3)
         {
-            ENGINE_SCREEN_VERTEX &out = g_clippedVertexBuffer[v83 + valid];
+            ENGINE_SCREEN_VERTEX &out = g_clippedVertexBuffer[outputVertexCount + valid];
             double invZ = (double)g_invZScale / m_clipC[valid];
             out.invZ = (float)invZ;
 
@@ -530,14 +534,14 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
                 alphaIndex = 0xFFFF;
             byte alpha = g_alphaRamp[alphaIndex];
 
-            out.tex1u = dword_4373F4 * m_clipU[valid];
-            out.tex1v = dword_4373F4 * m_clipV[valid];
+            out.tex1u = g_secondTextureScale * m_clipU[valid];
+            out.tex1v = g_secondTextureScale * m_clipV[valid];
             out.tex0u = m_clipU[valid];
             out.tex0v = m_clipV[valid];
             out.diffuse = m_clipColor0[valid];
             out.specular = (m_clipColor1[valid] & 0x00FFFFFF) | ((dword)alpha << 24);
 
-            double fog = flt_437404 * invZ;
+            double fog = g_depthFogScale * invZ;
             if (fog >= 1.0)
                 fog = 1.0;
             out.fog = (float)fog;
@@ -559,8 +563,8 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
 
         for (int k = 3; k < clipN; ++k)
         {
-            int dstIdx = v83 + kept;
-            g_clippedVertexBuffer[dstIdx] = g_clippedVertexBuffer[v83];
+            int dstIdx = outputVertexCount + kept;
+            g_clippedVertexBuffer[dstIdx] = g_clippedVertexBuffer[outputVertexCount];
             g_clippedVertexBuffer[dstIdx + 1] = g_clippedVertexBuffer[dstIdx - 1];
 
             ENGINE_SCREEN_VERTEX &out = g_clippedVertexBuffer[dstIdx + 2];
@@ -578,10 +582,10 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
             out.tex0v = m_clipV[k];
             out.diffuse = m_clipColor0[k];
             out.specular = (m_clipColor1[k] & 0x00FFFFFF) | ((dword)alpha << 24);
-            out.tex1u = dword_4373F4 * m_clipU[k];
-            out.tex1v = dword_4373F4 * m_clipV[k];
+            out.tex1u = g_secondTextureScale * m_clipU[k];
+            out.tex1v = g_secondTextureScale * m_clipV[k];
 
-            double fog = flt_437404 * invZ;
+            double fog = g_depthFogScale * invZ;
             if (fog >= 1.0)
                 fog = 1.0;
             out.fog = (float)fog;
@@ -595,21 +599,21 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
                 kept += 3;
         }
 
-        v83 += kept;
+        outputVertexCount += kept;
     }
 
-    if (v83 != 0)
+    if (outputVertexCount != 0)
     {
         for (int s = 0; s < header.submeshCount; ++s)
         {
             ENGINE_SUBMESH &sub = header.submeshes[s];
             G11_BindTexture(this, sub.textureIndex, s);
-            m_device->SetTextureStageState((dword)s, 2, sub.arg2);
-            m_device->SetTextureStageState((dword)s, 3, sub.arg3);
-            m_device->SetTextureStageState((dword)s, 1, sub.arg1);
+            m_device->SetTextureStageState((dword)s, 2, sub.stageValue2);
+            m_device->SetTextureStageState((dword)s, 3, sub.stageValue3);
+            m_device->SetTextureStageState((dword)s, 1, sub.stageValue1);
         }
-        m_processedTriangles += (dword)(v83 / 3);
-        m_device->DrawPrimitive(4, 0x2C4, g_clippedVertexBuffer, (dword)v83, 28);
+        m_processedTriangles += (dword)(outputVertexCount / 3);
+        m_device->DrawPrimitive(4, 0x2C4, g_clippedVertexBuffer, (dword)outputVertexCount, 28);
     }
 
     m_device->SetTextureStageState(1, 1, 1);
@@ -638,41 +642,41 @@ int ENGINE::ClipPolygon()
 
     m_planeScaleB = -m_planeScaleB;
 
-    int n = m_clipCount;
-    int count = 0;
-    if (n > 0)
+    int vertexCount = m_clipCount;
+    int outsideCount = 0;
+    if (vertexCount > 0)
     {
-        for (int i = 0; i < n; ++i)
+        for (int i = 0; i < vertexCount; ++i)
         {
             if (m_planeScaleA * m_clipA[i] > m_clipC[i])
-                ++count;
+                ++outsideCount;
         }
     }
-    g_clipCounts.plane0 = (byte)count;
-    if (count == n)
+    g_clipCounts.plane0 = (byte)outsideCount;
+    if (outsideCount == vertexCount)
         return 0;
-    if (count != 0)
+    if (outsideCount != 0)
     {
         if (!ClipAgainstPlane(this, 0))
             return 0;
     }
 
-    n = m_clipCount;
-    count = 0;
-    if (n > 0)
+    vertexCount = m_clipCount;
+    outsideCount = 0;
+    if (vertexCount > 0)
     {
-        for (int i = 0; i < n; ++i)
+        for (int i = 0; i < vertexCount; ++i)
         {
             if (-(m_planeScaleA * m_clipA[i]) > m_clipC[i])
-                ++count;
+                ++outsideCount;
         }
     }
-    g_clipCounts.plane1 = (byte)count;
-    if (count == n)
+    g_clipCounts.plane1 = (byte)outsideCount;
+    if (outsideCount == vertexCount)
         return 0;
 
     m_planeScaleA = -m_planeScaleA;
-    if (count != 0)
+    if (outsideCount != 0)
     {
         if (!ClipAgainstPlane(this, 1))
             return 0;

@@ -67,15 +67,15 @@ int ENGINE_RENDER_CACHE::Load(const void *data)
     const byte *pixels = (const byte *)m_pixelData;
     for (i = 0; i < pixelCount; ++i)
     {
-        byte c0 = pixels[3 * i];
-        byte c1 = pixels[3 * i + 1];
-        byte c2 = pixels[3 * i + 2];
-        if (m_maxComponent < c0)
-            m_maxComponent = c0;
-        if (m_maxComponent < c1)
-            m_maxComponent = c1;
-        if (m_maxComponent < c2)
-            m_maxComponent = c2;
+        byte red = pixels[3 * i];
+        byte green = pixels[3 * i + 1];
+        byte blue = pixels[3 * i + 2];
+        if (m_maxComponent < red)
+            m_maxComponent = red;
+        if (m_maxComponent < green)
+            m_maxComponent = green;
+        if (m_maxComponent < blue)
+            m_maxComponent = blue;
     }
 
     if (m_maxComponent == 0)
@@ -91,8 +91,8 @@ int ENGINE_RENDER_CACHE::Load(const void *data)
 }
 
 // 0x40E3B0
-int ENGINE_RENDER_CACHE::AddColor(unsigned char r, unsigned char g, unsigned char b, unsigned char a, unsigned char c,
-                                  unsigned char d)
+int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsigned char blue, unsigned char fallbackRed,
+                                  unsigned char fallbackGreen, unsigned char fallbackBlue)
 {
     if (m_colorCount >= 4)
         return -1;
@@ -119,22 +119,22 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char r, unsigned char g, unsigned cha
     int pitch = g04->GetSpriteLineSize(m_currentHandle) >> 1;
 
     float maxTo31 = 31.0f / (float)m_maxComponent;
-    float rScale = (float)r * 0.003921568859368563f;
-    float gScale = (float)g * 0.003921568859368563f;
-    float bScale = (float)b * 0.003921568859368563f;
-    float aScale = (float)a;
-    float cScale = (float)c;
-    float dScale = (float)d;
+    float redScale = (float)red * 0.003921568859368563f;
+    float greenScale = (float)green * 0.003921568859368563f;
+    float blueScale = (float)blue * 0.003921568859368563f;
+    float fallbackRedScale = (float)fallbackRed;
+    float fallbackGreenScale = (float)fallbackGreen;
+    float fallbackBlueScale = (float)fallbackBlue;
 
-    float maxC = aScale;
-    if (cScale > maxC)
-        maxC = cScale;
-    if (maxC < dScale)
-        maxC = dScale;
+    float maxComponent = fallbackRedScale;
+    if (fallbackGreenScale > maxComponent)
+        maxComponent = fallbackGreenScale;
+    if (maxComponent < fallbackBlueScale)
+        maxComponent = fallbackBlueScale;
 
     float fallbackScale;
-    if (maxC >= 31.0f)
-        fallbackScale = 31.0f / maxC;
+    if (maxComponent >= 31.0f)
+        fallbackScale = 31.0f / maxComponent;
     else
         fallbackScale = 1.0f;
 
@@ -158,16 +158,17 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char r, unsigned char g, unsigned cha
                     {
                         for (int x = 0; x < width; ++x)
                         {
-                            int rr = (int)((float)p[0] * rScale * maxTo31);
-                            int gg = (int)((float)p[1] * gScale * maxTo31);
-                            int bb = (int)((float)p[2] * bScale * maxTo31);
-                            word value = (word)((((rr << 5) | gg) << 5) | bb);
+                            int redValue = (int)((float)p[0] * redScale * maxTo31);
+                            int greenValue = (int)((float)p[1] * greenScale * maxTo31);
+                            int blueValue = (int)((float)p[2] * blueScale * maxTo31);
+                            word value = (word)((((redValue << 5) | greenValue) << 5) | blueValue);
                             if (value == 0)
                             {
-                                int fr = (int)(aScale * fallbackScale);
-                                int fg = (int)(cScale * fallbackScale);
-                                int fb = (int)(dScale * fallbackScale);
-                                value = (word)((((fr << 5) | fg) << 6) | fb);
+                                int fallbackRedValue = (int)(fallbackRedScale * fallbackScale);
+                                int fallbackGreenValue = (int)(fallbackGreenScale * fallbackScale);
+                                int fallbackBlueValue = (int)(fallbackBlueScale * fallbackScale);
+                                value =
+                                    (word)((((fallbackRedValue << 5) | fallbackGreenValue) << 6) | fallbackBlueValue);
                             }
                             *dest++ = value;
                             p += 3;
@@ -190,16 +191,17 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char r, unsigned char g, unsigned cha
                     {
                         for (int x = 0; x < width; ++x)
                         {
-                            int rr = (int)((float)p[0] * rScale * maxTo31);
-                            int gg = (int)((float)p[1] * gScale * maxTo31);
-                            int bb = (int)((float)p[2] * bScale * maxTo31);
-                            word value = (word)((((rr << 5) | gg) << 6) | bb);
+                            int redValue = (int)((float)p[0] * redScale * maxTo31);
+                            int greenValue = (int)((float)p[1] * greenScale * maxTo31);
+                            int blueValue = (int)((float)p[2] * blueScale * maxTo31);
+                            word value = (word)((((redValue << 5) | greenValue) << 6) | blueValue);
                             if (value == 0)
                             {
-                                int fr = (int)(aScale * fallbackScale);
-                                int fg = (int)(cScale * fallbackScale);
-                                int fb = (int)(dScale * fallbackScale);
-                                value = (word)((((fr << 5) | fg) << 6) | fb);
+                                int fallbackRedValue = (int)(fallbackRedScale * fallbackScale);
+                                int fallbackGreenValue = (int)(fallbackGreenScale * fallbackScale);
+                                int fallbackBlueValue = (int)(fallbackBlueScale * fallbackScale);
+                                value =
+                                    (word)((((fallbackRedValue << 5) | fallbackGreenValue) << 6) | fallbackBlueValue);
                             }
                             *dest++ = value;
                             p += 3;
@@ -216,12 +218,12 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char r, unsigned char g, unsigned cha
 
     int index = m_colorCount;
     ENGINE_FONT_COLOR_ENTRY *entry = &m_entries[index];
-    entry->m_bytes[0] = r;
-    entry->m_bytes[1] = g;
-    entry->m_bytes[2] = b;
-    entry->m_bytes[3] = a;
-    entry->m_bytes[4] = c;
-    entry->m_bytes[5] = d;
+    entry->m_bytes[0] = red;
+    entry->m_bytes[1] = green;
+    entry->m_bytes[2] = blue;
+    entry->m_bytes[3] = fallbackRed;
+    entry->m_bytes[4] = fallbackGreen;
+    entry->m_bytes[5] = fallbackBlue;
     entry->SetHandle(m_currentHandle);
 
     ++m_colorCount;
@@ -246,14 +248,14 @@ int ENGINE_RENDER_CACHE::ResetColors()
 
     for (i = 0; i < count; ++i)
     {
-        byte r = m_entries[i].m_bytes[0];
-        byte g = m_entries[i].m_bytes[1];
-        byte b = m_entries[i].m_bytes[2];
-        byte a = m_entries[i].m_bytes[3];
-        byte c = m_entries[i].m_bytes[4];
-        byte d = m_entries[i].m_bytes[5];
+        byte red = m_entries[i].m_bytes[0];
+        byte green = m_entries[i].m_bytes[1];
+        byte blue = m_entries[i].m_bytes[2];
+        byte fallbackRed = m_entries[i].m_bytes[3];
+        byte fallbackGreen = m_entries[i].m_bytes[4];
+        byte fallbackBlue = m_entries[i].m_bytes[5];
         m_colorCount = i;
-        AddColor(r, g, b, a, c, d);
+        AddColor(red, green, blue, fallbackRed, fallbackGreen, fallbackBlue);
     }
 
     return 1;

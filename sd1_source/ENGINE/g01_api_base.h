@@ -18,59 +18,59 @@ struct ENGINE_CONTEXT_SLOT
 };
 
 extern const float g_f_zero;
-extern float flt_4312A4;
+extern float g_f_negOne;
 
 class IEngineApi
 {
 public:
     virtual ~IEngineApi();
 
-    virtual long v01(long a, long b)
+    virtual long v01(long moduleName, long dataName)
     {
         return -1;
     }
 
-    virtual long v02(long a)
+    virtual long v02(long handle)
     {
         return 0;
     }
 
-    virtual void v03(void *a, void *b)
+    virtual void v03(void *moduleName, void *dataName)
     {
     }
 
-    virtual void v04(dword a)
+    virtual void v04(dword handle)
     {
     }
 
-    virtual long v05(long a, char *name)
-    {
-        return -1;
-    }
-
-    virtual long v06(long a, long b)
+    virtual long v05(long moduleName, char *dataName)
     {
         return -1;
     }
 
-    virtual long v07(long a, long b)
+    virtual long v06(long type, long name)
     {
         return -1;
     }
 
-    virtual void v08(dword a)
+    virtual long v07(long type, long name)
+    {
+        return -1;
+    }
+
+    virtual void v08(dword index)
     {
     }
 
-    virtual void v09(void *a)
+    virtual void v09(void *resource)
     {
     }
 
-    virtual void v10(dword a)
+    virtual void v10(dword text)
     {
     }
 
-    virtual long v11(long a, long b, long c)
+    virtual long v11(long handle, long moduleName, long dataName)
     {
         return 0;
     }
@@ -80,7 +80,7 @@ public:
         return 0;
     }
 
-    virtual dword v13(dword a)
+    virtual dword v13(dword index)
     {
         return 0;
     }
@@ -90,45 +90,45 @@ public:
         return 0;
     }
 
-    virtual dword v15(dword a)
+    virtual dword v15(dword)
     {
         return 0;
     }
 
-    virtual long v16(long a, long b)
+    virtual long v16(long name, long fileName)
     {
         return -1;
     }
 
-    virtual long v17(long a, long b)
+    virtual long v17(long fontIndex, long text)
     {
         return 0;
     }
 
-    virtual long v18(long a, long b)
+    virtual long v18(long fontIndex, long text)
     {
         return 0;
     }
 
-    virtual long v19(long a, long b, long c)
+    virtual long v19(long fontIndex, long lineStarts, long text)
     {
         return 0;
     }
 
-    virtual long v20(long a, long b, long c)
+    virtual long v20(long fontIndex, long position, long ch)
     {
         return -1;
     }
 
-    virtual void v21(dword a, dword b, dword c, float d)
+    virtual void v21(dword fontIndex, dword rect, dword text, float flags)
     {
     }
 
-    virtual void v22(dword a)
+    virtual void v22(dword state)
     {
     }
 
-    virtual void v23(dword a, dword b, dword c, dword d, dword e)
+    virtual void v23(dword value0, dword value1, dword value2, dword value3, dword)
     {
     }
 
@@ -137,29 +137,29 @@ public:
         return 0;
     }
 
-    virtual long v25(long a)
+    virtual long v25(long name)
     {
         return -1;
     }
 
-    virtual void v26(dword a)
+    virtual void v26(dword name)
     {
     }
 
-    virtual void v27(dword a)
+    virtual void v27(dword index)
     {
     }
 
-    virtual long v28(long a)
+    virtual long v28(long name)
     {
         return -1;
     }
 
-    virtual void v29(dword *out)
+    virtual void v29(dword *screenSize)
     {
     }
 
-    virtual void v30(dword a)
+    virtual void v30(dword flags)
     {
     }
 
@@ -168,7 +168,7 @@ public:
         return 0;
     }
 
-    virtual long v32(long a, long b)
+    virtual long v32(long config, long directCopy)
     {
         return 0;
     }
@@ -177,22 +177,22 @@ public:
     {
     }
 
-    virtual long v34(long a, long b, long c)
+    virtual long v34(long name, long category, long type)
     {
         return -1;
     }
 
-    virtual long v35(long a, long b, long c)
+    virtual long v35(long name, long type, long initArg)
     {
         return -1;
     }
 
-    virtual long v36(long a, long b, long c, long d, long e, long f)
+    virtual long v36(long name, long category, long unused, long configId, long type, long initArg)
     {
         return -1;
     }
 
-    virtual dword v37(dword a)
+    virtual dword v37(dword handle)
     {
         return 0;
     }
@@ -202,22 +202,22 @@ public:
         return -1;
     }
 
-    virtual void *v39(dword a)
+    virtual void *v39(dword entityIndex)
     {
         return 0;
     }
 
-    virtual dword v40(dword a)
+    virtual dword v40(dword handle)
     {
         return 0;
     }
 
-    virtual long v41(long a)
+    virtual long v41(long serviceId)
     {
         return -1;
     }
 
-    virtual long v42(long a, long b)
+    virtual long v42(long name, long mode)
     {
         return -1;
     }
@@ -227,21 +227,21 @@ public:
         return -1;
     }
 
-    virtual long v44(long a, long b)
+    virtual long v44(long id, long down)
     {
         return 0;
     }
 
-    virtual void __cdecl v45(long a, long b, long c, char *fmt, ...)
+    virtual void __cdecl v45(long message, long destination, long source, char *fmt, ...)
     {
     }
 
-    virtual long __cdecl v46(long a, long b, long c, char *fmt, ...)
+    virtual long __cdecl v46(long message, long destination, long source, char *fmt, ...)
     {
         return -1;
     }
 
-    virtual void *__cdecl v47(long a, long b, long c, char *fmt, ...)
+    virtual void *__cdecl v47(long message, long destination, long source, char *fmt, ...)
     {
         return 0;
     }
@@ -251,7 +251,7 @@ public:
         return -1;
     }
 
-    virtual void v49(long a, long b, long c)
+    virtual void v49(long mode, long handle, long value)
     {
     }
 
@@ -260,51 +260,51 @@ public:
         return -1;
     }
 
-    virtual long v51(long a)
+    virtual long v51(long fileName)
     {
         return -1;
     }
 
-    virtual long v52(long a)
+    virtual long v52(long handle)
     {
         return 0;
     }
 
-    virtual long v53(long a, long b, long c, long d)
+    virtual long v53(long handle, long shareMode, long paused, long shareLimit)
     {
         return 0;
     }
 
-    virtual void v54(dword a, dword b)
+    virtual void v54(dword, dword flags)
     {
     }
 
-    virtual long v55(long a)
+    virtual long v55(long handle)
     {
         return -1;
     }
 
-    virtual long v56(long a)
+    virtual long v56(long handle)
     {
         return -1;
     }
 
-    virtual long v57(long a, long b)
+    virtual long v57(long handle, long direction)
     {
         return 0;
     }
 
-    virtual long v58(dword a)
+    virtual long v58(dword handle)
     {
         return 0;
     }
 
-    virtual void *v59(long a, long b)
+    virtual void *v59(long coreHandle, long interfaceType)
     {
         return 0;
     }
 
-    virtual void *v60(long a)
+    virtual void *v60(long handle)
     {
         return 0;
     }
@@ -314,21 +314,21 @@ public:
         return -1;
     }
 
-    virtual long v62(long a, long b, long c)
+    virtual long v62(long add, long handle, long limit)
     {
         return 0;
     }
 
-    virtual void v63(dword a)
+    virtual void v63(dword limit)
     {
     }
 
-    virtual long v64(long a, long b, long c, long d, long e)
+    virtual long v64(long add, long handle, long eventCode, long fieldIndex, long mask)
     {
         return 0;
     }
 
-    virtual long v65(long a)
+    virtual long v65(long handle)
     {
         return -1;
     }
@@ -343,56 +343,56 @@ public:
         return -1;
     }
 
-    virtual long v68(long a)
+    virtual long v68(long desc)
     {
         return -1;
     }
 
-    virtual long v69(dword a)
+    virtual long v69(dword slot)
     {
         return 0;
     }
 
-    virtual long v70(long a, long b, long c)
+    virtual long v70(long slot, long vecA, long vecB)
     {
         return 0;
     }
 
-    virtual long v71(long a, long b)
+    virtual long v71(long slot, long desc)
     {
         return 0;
     }
 
-    virtual long v72(long a, long b)
+    virtual long v72(long slot, long direction)
     {
         return 0;
     }
 
-    virtual long v73(long a)
+    virtual long v73(long index)
     {
         return -1;
     }
 
-    virtual long v74(long a)
+    virtual long v74(long slot)
     {
         return -1;
     }
 
-    virtual dword v75(dword a)
+    virtual dword v75(dword slot)
     {
         return 0;
     }
 
-    virtual long v76(long a)
+    virtual long v76(long value)
     {
         return 0;
     }
 
-    virtual void v77(long a, long b)
+    virtual void v77(long mode, long pos)
     {
     }
 
-    virtual long v78(dword *out)
+    virtual long v78(dword *cursorPos)
     {
         return 0;
     }
@@ -407,55 +407,55 @@ public:
         return 0;
     }
 
-    virtual long v81(long a, long b)
+    virtual long v81(long childId, long parentId)
     {
         return 0;
     }
 
-    virtual long v82(long a)
+    virtual long v82(long childId)
     {
         return 0;
     }
 
-    virtual long v83(long a)
+    virtual long v83(long rootId)
     {
         return 0;
     }
 
-    virtual long v84(long a, long b, long c, long d)
+    virtual long v84(long rootId, long field, long value, long mode)
     {
         return 0;
     }
 
-    virtual void *v85(dword a, dword *out)
+    virtual void *v85(dword rootId, dword *outCount)
     {
         return 0;
     }
 
-    virtual long v86(long a)
+    virtual long v86(long childId)
     {
         return -1;
     }
 
-    virtual long v87(char *name, long height, long style)
+    virtual long v87(char *faceName, long height, long style)
     {
         return -1;
     }
 
-    virtual long v88(long a)
+    virtual long v88(long index)
     {
         return -1;
     }
 
-    virtual void v89(long a)
+    virtual void v89(long index)
     {
     }
 
-    virtual void v90(long a, long b, long c)
+    virtual void v90(long red, long green, long blue)
     {
     }
 
-    virtual void v91(long a)
+    virtual void v91(long value)
     {
     }
 
@@ -464,12 +464,12 @@ public:
         return 0;
     }
 
-    virtual long v93(long a)
+    virtual long v93(long text)
     {
         return 0;
     }
 
-    virtual long v94(long a, long b, long c)
+    virtual long v94(long x, long y, long text)
     {
         return 0;
     }
@@ -489,100 +489,100 @@ public:
     {
     }
 
-    long v01(long a, long b);
-    long v02(long a);
-    void v03(void *a, void *b);
-    void v04(dword a);
-    long v05(long a, char *name);
-    long v06(long a, long b);
-    long v07(long a, long b);
-    void v08(dword a);
-    void v09(void *a);
-    void v10(dword a);
-    long v11(long a, long b, long c);
+    long v01(long moduleName, long dataName);
+    long v02(long handle);
+    void v03(void *moduleName, void *dataName);
+    void v04(dword handle);
+    long v05(long moduleName, char *dataName);
+    long v06(long type, long name);
+    long v07(long type, long name);
+    void v08(dword index);
+    void v09(void *resource);
+    void v10(dword text);
+    long v11(long handle, long moduleName, long dataName);
     void *v12();
-    dword v13(dword a);
+    dword v13(dword index);
     void *v14();
-    dword v15(dword a);
-    long v16(long a, long b);
-    long v17(long a, long b);
-    long v18(long a, long b);
-    long v19(long a, long b, long c);
-    long v20(long a, long b, long c);
-    void v21(dword a, dword b, dword c, float d);
-    void v22(dword a);
-    void v23(dword a, dword b, dword c, dword d, dword e);
+    dword v15(dword);
+    long v16(long name, long fileName);
+    long v17(long fontIndex, long text);
+    long v18(long fontIndex, long text);
+    long v19(long fontIndex, long lineStarts, long text);
+    long v20(long fontIndex, long position, long ch);
+    void v21(dword fontIndex, dword rect, dword text, float flags);
+    void v22(dword state);
+    void v23(dword value0, dword value1, dword value2, dword value3, dword);
     dword v24();
-    long v25(long a);
-    void v26(dword a);
-    void v27(dword a);
-    long v28(long a);
-    void v29(dword *out);
-    void v30(dword a);
+    long v25(long name);
+    void v26(dword name);
+    void v27(dword index);
+    long v28(long name);
+    void v29(dword *screenSize);
+    void v30(dword flags);
     void *v31();
-    long v32(long a, long b);
+    long v32(long config, long directCopy);
     void v33(float value, float *oldValue);
-    long v34(long a, long b, long c);
-    long v35(long a, long b, long c);
-    long v36(long a, long b, long c, long d, long e, long f);
-    dword v37(dword a);
+    long v34(long name, long category, long type);
+    long v35(long name, long type, long initArg);
+    long v36(long name, long category, long unused, long configId, long type, long initArg);
+    dword v37(dword handle);
     long v38();
-    void *v39(dword a);
-    dword v40(dword a);
-    long v41(long a);
-    long v42(long a, long b);
+    void *v39(dword entityIndex);
+    dword v40(dword handle);
+    long v41(long serviceId);
+    long v42(long name, long mode);
     long v43();
-    long v44(long a, long b);
-    void __cdecl v45(long a, long b, long c, char *fmt, ...);
-    long __cdecl v46(long a, long b, long c, char *fmt, ...);
-    void *__cdecl v47(long a, long b, long c, char *fmt, ...);
+    long v44(long id, long down);
+    void __cdecl v45(long message, long destination, long source, char *fmt, ...);
+    long __cdecl v46(long message, long destination, long source, char *fmt, ...);
+    void *__cdecl v47(long message, long destination, long source, char *fmt, ...);
     long v48();
-    void v49(long a, long b, long c);
+    void v49(long mode, long handle, long value);
     long v50();
-    long v51(long a);
-    long v52(long a);
-    long v53(long a, long b, long c, long d);
-    void v54(dword a, dword b);
-    long v55(long a);
-    long v56(long a);
-    long v57(long a, long b);
-    long v58(dword a);
-    void *v59(long a, long b);
-    void *v60(long a);
+    long v51(long fileName);
+    long v52(long handle);
+    long v53(long handle, long shareMode, long paused, long shareLimit);
+    void v54(dword, dword flags);
+    long v55(long handle);
+    long v56(long handle);
+    long v57(long handle, long direction);
+    long v58(dword handle);
+    void *v59(long coreHandle, long interfaceType);
+    void *v60(long handle);
     long v61();
-    long v62(long a, long b, long c);
-    void v63(dword a);
-    long v64(long a, long b, long c, long d, long e);
-    long v65(long a);
+    long v62(long add, long handle, long limit);
+    void v63(dword limit);
+    long v64(long add, long handle, long eventCode, long fieldIndex, long mask);
+    long v65(long handle);
     long v66();
     long v67();
-    long v68(long a);
-    long v69(dword a);
-    long v70(long a, long b, long c);
-    long v71(long a, long b);
-    long v72(long a, long b);
-    long v73(long a);
-    long v74(long a);
-    dword v75(dword a);
-    long v76(long a);
-    void v77(long a, long b);
-    long v78(dword *out);
+    long v68(long desc);
+    long v69(dword slot);
+    long v70(long slot, long vecA, long vecB);
+    long v71(long slot, long desc);
+    long v72(long slot, long direction);
+    long v73(long index);
+    long v74(long slot);
+    dword v75(dword slot);
+    long v76(long value);
+    void v77(long mode, long pos);
+    long v78(dword *cursorPos);
     long v79();
     void *v80();
-    long v81(long a, long b);
-    long v82(long a);
-    long v83(long a);
-    long v84(long a, long b, long c, long d);
-    void *v85(dword a, dword *out);
-    long v86(long a);
-    long v87(char *name, long height, long style);
-    long v88(long a);
-    void v89(long a);
-    void v90(long a, long b, long c);
-    void v91(long a);
+    long v81(long childId, long parentId);
+    long v82(long childId);
+    long v83(long rootId);
+    long v84(long rootId, long field, long value, long mode);
+    void *v85(dword rootId, dword *outCount);
+    long v86(long childId);
+    long v87(char *faceName, long height, long style);
+    long v88(long index);
+    void v89(long index);
+    void v90(long red, long green, long blue);
+    void v91(long value);
     dword v92();
-    long v93(long a);
-    long v94(long a, long b, long c);
+    long v93(long text);
+    long v94(long x, long y, long text);
 };
 
 class IRenderApi
@@ -604,15 +604,15 @@ public:
         return -1;
     }
 
-    virtual void DrawImage(dword a0, dword a1, dword a2, dword a3, dword a4, float a5)
+    virtual void DrawImage(dword, dword spriteIndex, dword leftFrac, dword topFrac, dword rightFrac, float flags)
     {
     }
 
-    virtual void FillRect(dword a0, dword a1, dword a2, dword a3, dword a4, dword a5)
+    virtual void FillRect(dword, dword destId, dword srcId, dword destRect, dword srcRect, dword flags)
     {
     }
 
-    virtual void DrawSprite(dword a, dword b, RECT *rc, dword d, dword e)
+    virtual void DrawSprite(dword cameraSlot, dword srcId, RECT *rect, dword srcRect, dword flags)
     {
     }
 
@@ -625,24 +625,24 @@ public:
     {
     }
 
-    virtual void UnlockSurface(dword a, void *b)
+    virtual void UnlockSurface(dword spriteId, void *data)
     {
     }
 
-    virtual void LockSurfaceRect(dword a, dword b)
+    virtual void LockSurfaceRect(dword spriteId, dword color)
     {
     }
 
-    virtual byte *LockSurface(dword a)
+    virtual byte *LockSurface(dword spriteId)
     {
         return 0;
     }
 
-    virtual void DrawLine(dword a, dword b)
+    virtual void DrawLine(dword spriteId, dword hdc)
     {
     }
 
-    virtual dword SetClip(dword a)
+    virtual dword SetClip(dword spriteId)
     {
         return 0;
     }
@@ -671,16 +671,16 @@ public:
     void BeginFrame();
     long CreateSprite(RECT *rect);
     long LoadSprite(const char *name);
-    void DrawImage(dword a0, dword a1, dword a2, dword a3, dword a4, float a5);
-    void FillRect(dword a0, dword a1, dword a2, dword a3, dword a4, dword a5);
-    void DrawSprite(dword a, dword b, RECT *rc, dword d, dword e);
+    void DrawImage(dword, dword spriteIndex, dword leftFrac, dword topFrac, dword rightFrac, float flags);
+    void FillRect(dword, dword destId, dword srcId, dword destRect, dword srcRect, dword flags);
+    void DrawSprite(dword cameraSlot, dword srcId, RECT *rect, dword srcRect, dword flags);
     long GetSpriteRect(long id, RECT *out);
     void SetException(void *exception);
-    void UnlockSurface(dword a, void *b);
-    void LockSurfaceRect(dword a, dword b);
-    byte *LockSurface(dword a);
-    void DrawLine(dword a, dword b);
-    dword SetClip(dword a);
+    void UnlockSurface(dword spriteId, void *data);
+    void LockSurfaceRect(dword spriteId, dword color);
+    byte *LockSurface(dword spriteId);
+    void DrawLine(dword spriteId, dword hdc);
+    dword SetClip(dword spriteId);
     dword GetFrame();
     long SaveScreenTga(long id, const char *fileName);
 };
@@ -690,30 +690,30 @@ class ICoreApi
 public:
     virtual ~ICoreApi();
 
-    virtual long Is40B650(dword a, dword b)
+    virtual long LoadTexture(dword fileName, dword outIndex)
     {
         return 0;
     }
 
-    virtual void Call40B820(dword a)
+    virtual void FreeTexture(dword index)
     {
     }
 
-    virtual long Call40B850(dword a, dword b, dword c, dword d)
-    {
-        return 0;
-    }
-
-    virtual void Call40B8A0(dword a)
-    {
-    }
-
-    virtual long Is40B8B0(dword a, dword b)
+    virtual long GetTextureInfo(dword index, dword outA, dword outB, dword outC)
     {
         return 0;
     }
 
-    virtual long Find424E90(dword a)
+    virtual void TextureSlotUnused(dword slot)
+    {
+    }
+
+    virtual long BindTextureSlot(dword slot, dword textureIndex)
+    {
+        return 0;
+    }
+
+    virtual long LoadTextureResource(dword fileName)
     {
         return -1;
     }
@@ -723,32 +723,33 @@ public:
         return 0;
     }
 
-    virtual long Call426220(dword a)
+    virtual long GetTextureDesc(dword index)
     {
         return 0;
     }
 
-    virtual void RenderState8(dword a, dword b, dword c, dword d, dword e, dword f, dword g, dword h)
+    virtual void SetRenderStateBlock(dword, dword, dword, dword, dword, dword, dword, dword)
     {
     }
 
-    virtual void DrawSprite3D(dword a, dword b, dword c)
+    virtual void DrawClippedPolygon(dword textureId, dword verts, dword mode)
     {
     }
 
-    virtual void DrawGeneral9(float a0, dword a1, float a2, float a3, dword a4, float a5, dword a6, dword a7, dword a8)
+    virtual void DrawGridSprite(float x, dword y, float z, float size, dword layer, float alpha, dword columns,
+                                dword rows, dword frame)
     {
     }
 
-    virtual void Call41D160(dword a, dword b)
+    virtual void DrawProjectedTriangles(dword verts, dword textureId)
     {
     }
 
-    virtual void Call41D5A0(dword a)
+    virtual void DrawMesh(dword mesh)
     {
     }
 
-    virtual void RemoveLayerObjects(dword a)
+    virtual void AnimateInstance(dword index)
     {
     }
 
@@ -756,136 +757,138 @@ public:
     {
     }
 
-    virtual dword CacheCall16(dword a)
+    virtual dword IsInstanceVisible(dword coreItemId)
     {
         return 0;
     }
 
-    virtual float CacheCall17(dword a, float b)
+    virtual float GetInstanceDistance(dword coreItemId, float)
     {
         return g_f_zero;
     }
 
-    virtual long Check18(dword a, dword b, dword c)
+    virtual long CheckObjectState(dword, dword, dword)
     {
         return 0;
     }
 
-    virtual float CacheCall19(float a, float b, float c)
+    virtual float GetBounds(float indexArg, float outAArg, float outBArg)
     {
         return g_f_zero;
     }
 
-    virtual long CacheCall20(dword a)
+    virtual long GetFrameCount(dword index)
     {
         return -1;
     }
 
-    virtual long CacheCall21(dword a, dword b, dword c, dword d)
+    virtual long GetTrack(dword outKeyBase, dword outKeyBase2, dword index, dword subIndex)
     {
         return 0;
     }
 
-    virtual float CacheCall22(float a)
+    virtual float GetAnimTime(float indexArg)
     {
-        return flt_4312A4;
+        return g_f_negOne;
     }
 
-    virtual float CacheCall23(dword a, float b)
+    virtual float ComputeAnimation(dword index, float time)
     {
-        return flt_4312A4;
+        return g_f_negOne;
     }
 
-    virtual long CacheCall24(dword a)
+    virtual long GetAnimIndex(dword index)
     {
         return -1;
     }
 
-    virtual long CacheCall25(dword a, dword b)
+    virtual long SetAnimIndex(dword index, dword newIndex)
     {
         return -1;
     }
 
-    virtual void ServerCall26(dword a)
+    virtual void RenderCoreItem(dword itemIndex)
     {
     }
 
-    virtual void Call40C030(dword a, dword b)
+    virtual void SetRenderState(dword state, dword value)
     {
     }
 
-    virtual long Call40C050(dword a, dword b)
-    {
-        return 0;
-    }
-
-    virtual void *GetLayerData29()
+    virtual long GetRenderState(dword state, dword outValue)
     {
         return 0;
     }
 
-    virtual void ReleaseModels30()
-    {
-    }
-
-    virtual long CacheCall31(dword a, dword b, dword c, dword d, dword e, dword f)
+    virtual void *GetLayerData()
     {
         return 0;
     }
 
-    virtual float CacheCall32(dword a, dword b, dword c, dword d, dword e, dword f, dword g, dword h)
+    virtual void ResetLayerLights()
+    {
+    }
+
+    virtual long QueryCollision(dword origin, dword angles, dword extents, dword outCount, dword flags, dword handles)
+    {
+        return 0;
+    }
+
+    virtual float TraceModel(dword start, dword end, dword objectIdOut, dword groupOut, dword triangleOut,
+                             dword normalOut, dword flags, dword idList)
     {
         return g_f_zero;
     }
 
-    virtual void Call40C070(dword a, dword b, dword c)
+    virtual void ProjectToScreen(dword, dword world, dword screen)
     {
     }
 
-    virtual void Call40C110(dword a, dword b, dword c)
+    virtual void UnprojectFromScreen(dword, dword screen, dword world)
     {
     }
 
-    virtual void Call41DF50(dword a)
+    virtual void ApplyTransform(dword matrix)
     {
     }
 
-    virtual void TransformVector2(const ENGINE_FLOAT3 *a, const ENGINE_FLOAT3 *b)
+    virtual void UpdateCamera(const ENGINE_FLOAT3 *position, const ENGINE_FLOAT3 *angles)
     {
     }
 
-    virtual void LayerCall37(dword a)
+    virtual void UpdateEntityTransform(dword handle)
     {
     }
 
-    virtual long ModelCall38()
+    virtual long AddLight()
     {
         return -1;
     }
 
-    virtual void ModelCall39(dword a)
+    virtual void RemoveLight(dword slot)
     {
     }
 
-    virtual long ModelCall40(dword a)
+    virtual long GetLight(dword slot)
     {
         return 0;
     }
 
-    virtual void ModelCall41(dword a, dword b, dword c)
+    virtual void RealizeLightNode(dword entityHandle, dword, dword)
     {
     }
 
-    virtual bool Call40C2A0(dword a, dword b, dword c)
+    virtual bool SetGlobalParam(dword index, dword value, dword param)
     {
         return false;
     }
 
-    virtual void Call40C2C0(dword a, dword b, dword c)
+    virtual void SetTextureStageState(dword stage, dword type, dword value)
     {
     }
 
-    virtual void Call40C2F0(dword a, dword b, dword c, dword d, dword e, dword f)
+    virtual void DrawSpriteQuads(dword reserved, dword textureId, dword gridWidth, dword gridHeight, dword count,
+                                 dword sprites)
     {
     }
 
@@ -900,50 +903,53 @@ public:
     {
     }
 
-    long Is40B650(dword a, dword b);
-    void Call40B820(dword a);
-    long Call40B850(dword a, dword b, dword c, dword d);
-    void Call40B8A0(dword a);
-    long Is40B8B0(dword a, dword b);
-    long Find424E90(dword a);
+    long LoadTexture(dword fileName, dword outIndex);
+    void FreeTexture(dword index);
+    long GetTextureInfo(dword index, dword outA, dword outB, dword outC);
+    void TextureSlotUnused(dword slot);
+    long BindTextureSlot(dword slot, dword textureIndex);
+    long LoadTextureResource(dword fileName);
     ENGINE_CONTEXT_SLOT *GetContextSlot(dword index);
-    long Call426220(dword a);
-    void RenderState8(dword a, dword b, dword c, dword d, dword e, dword f, dword g, dword h);
-    void DrawSprite3D(dword a, dword b, dword c);
-    void DrawGeneral9(float a0, dword a1, float a2, float a3, dword a4, float a5, dword a6, dword a7, dword a8);
-    void Call41D160(dword a, dword b);
-    void Call41D5A0(dword a);
-    void RemoveLayerObjects(dword a);
+    long GetTextureDesc(dword index);
+    void SetRenderStateBlock(dword, dword, dword, dword, dword, dword, dword, dword);
+    void DrawClippedPolygon(dword textureId, dword verts, dword mode);
+    void DrawGridSprite(float x, dword y, float z, float size, dword layer, float alpha, dword columns, dword rows,
+                        dword frame);
+    void DrawProjectedTriangles(dword verts, dword textureId);
+    void DrawMesh(dword mesh);
+    void AnimateInstance(dword index);
     void SetGamma(float value);
-    dword CacheCall16(dword a);
-    float CacheCall17(dword a, float b);
-    long Check18(dword a, dword b, dword c);
-    float CacheCall19(float a, float b, float c);
-    long CacheCall20(dword a);
-    long CacheCall21(dword a, dword b, dword c, dword d);
-    float CacheCall22(float a);
-    float CacheCall23(dword a, float b);
-    long CacheCall24(dword a);
-    long CacheCall25(dword a, dword b);
-    void ServerCall26(dword a);
-    void Call40C030(dword a, dword b);
-    long Call40C050(dword a, dword b);
-    void *GetLayerData29();
-    void ReleaseModels30();
-    long CacheCall31(dword a, dword b, dword c, dword d, dword e, dword f);
-    float CacheCall32(dword a, dword b, dword c, dword d, dword e, dword f, dword g, dword h);
-    void Call40C070(dword a, dword b, dword c);
-    void Call40C110(dword a, dword b, dword c);
-    void Call41DF50(dword a);
-    void TransformVector2(const ENGINE_FLOAT3 *a, const ENGINE_FLOAT3 *b);
-    void LayerCall37(dword a);
-    long ModelCall38();
-    void ModelCall39(dword a);
-    long ModelCall40(dword a);
-    void ModelCall41(dword a, dword b, dword c);
-    bool Call40C2A0(dword a, dword b, dword c);
-    void Call40C2C0(dword a, dword b, dword c);
-    void Call40C2F0(dword a, dword b, dword c, dword d, dword e, dword f);
+    dword IsInstanceVisible(dword coreItemId);
+    float GetInstanceDistance(dword coreItemId, float);
+    long CheckObjectState(dword, dword, dword);
+    float GetBounds(float indexArg, float outAArg, float outBArg);
+    long GetFrameCount(dword index);
+    long GetTrack(dword outKeyBase, dword outKeyBase2, dword index, dword subIndex);
+    float GetAnimTime(float indexArg);
+    float ComputeAnimation(dword index, float time);
+    long GetAnimIndex(dword index);
+    long SetAnimIndex(dword index, dword newIndex);
+    void RenderCoreItem(dword itemIndex);
+    void SetRenderState(dword state, dword value);
+    long GetRenderState(dword state, dword outValue);
+    void *GetLayerData();
+    void ResetLayerLights();
+    long QueryCollision(dword origin, dword angles, dword extents, dword outCount, dword flags, dword handles);
+    float TraceModel(dword start, dword end, dword objectIdOut, dword groupOut, dword triangleOut, dword normalOut,
+                     dword flags, dword idList);
+    void ProjectToScreen(dword, dword world, dword screen);
+    void UnprojectFromScreen(dword, dword screen, dword world);
+    void ApplyTransform(dword matrix);
+    void UpdateCamera(const ENGINE_FLOAT3 *position, const ENGINE_FLOAT3 *angles);
+    void UpdateEntityTransform(dword handle);
+    long AddLight();
+    void RemoveLight(dword slot);
+    long GetLight(dword slot);
+    void RealizeLightNode(dword entityHandle, dword, dword);
+    bool SetGlobalParam(dword index, dword value, dword param);
+    void SetTextureStageState(dword stage, dword type, dword value);
+    void DrawSpriteQuads(dword reserved, dword textureId, dword gridWidth, dword gridHeight, dword count,
+                         dword sprites);
 };
 
 class ISoundApi
@@ -951,61 +957,62 @@ class ISoundApi
 public:
     virtual ~ISoundApi();
 
-    virtual long PlaySound(char *name, dword a, dword b)
+    virtual long PlaySound(char *name, dword position, dword flags)
     {
         return -1;
     }
 
-    virtual long SoundMethod2(dword a, dword b, dword c)
+    virtual long SetSoundParam(dword id, dword type, dword value)
     {
         return 0;
     }
 
-    virtual void SoundMethod3(dword a, void *b)
+    virtual void ControlSound(dword id, void *active)
     {
     }
 
-    virtual void LoadMusic(char *name, void *flag)
+    virtual void LoadMusic(char *name, void *fromStart)
     {
     }
 
-    virtual void SetSoundParams(dword a, dword b, dword c, dword d, dword e, dword f)
+    virtual void SetSoundParams(dword soundParam0, dword soundParam1, dword soundParam2, dword soundParam3,
+                                dword soundParam4, dword soundParam5)
     {
     }
 
-    virtual void SoundMethod6(dword a)
+    virtual void ControlMusic(dword value)
     {
     }
 
-    virtual float GetSoundFloat7(dword a)
+    virtual float GetMusicProgress(dword name)
     {
-        return flt_4312A4;
+        return g_f_negOne;
     }
 
-    virtual void SoundMethod8(dword a)
-    {
-    }
-
-    virtual void SoundMethod9(float a)
+    virtual void ReleaseSound(dword id)
     {
     }
 
-    virtual dword IsSoundFlag10()
+    virtual void SetMasterVolume(float volume)
     {
-        return 0;
     }
 
-    virtual dword IsSoundFlag11()
+    virtual dword IsMusicAvailable()
     {
         return 0;
     }
 
-    virtual dword SoundMethod12(dword a)
+    virtual dword IsSoundAvailable()
     {
         return 0;
     }
 
-    virtual dword SoundMethod13(char *name)
+    virtual dword IsSoundPlayingId(dword id)
+    {
+        return 0;
+    }
+
+    virtual dword IsSoundPlaying(char *name)
     {
         return 0;
     }
@@ -1021,19 +1028,20 @@ public:
     {
     }
 
-    long PlaySound(char *name, dword a, dword b);
-    long SoundMethod2(dword a, dword b, dword c);
-    void SoundMethod3(dword a, void *b);
-    void LoadMusic(char *name, void *flag);
-    void SetSoundParams(dword a, dword b, dword c, dword d, dword e, dword f);
-    void SoundMethod6(dword a);
-    float GetSoundFloat7(dword a);
-    void SoundMethod8(dword a);
-    void SoundMethod9(float a);
-    dword IsSoundFlag10();
-    dword IsSoundFlag11();
-    dword SoundMethod12(dword a);
-    dword SoundMethod13(char *name);
+    long PlaySound(char *name, dword position, dword flags);
+    long SetSoundParam(dword id, dword type, dword value);
+    void ControlSound(dword id, void *active);
+    void LoadMusic(char *name, void *fromStart);
+    void SetSoundParams(dword soundParam0, dword soundParam1, dword soundParam2, dword soundParam3, dword soundParam4,
+                        dword soundParam5);
+    void ControlMusic(dword value);
+    float GetMusicProgress(dword name);
+    void ReleaseSound(dword id);
+    void SetMasterVolume(float volume);
+    dword IsMusicAvailable();
+    dword IsSoundAvailable();
+    dword IsSoundPlayingId(dword id);
+    dword IsSoundPlaying(char *name);
 };
 
 #endif

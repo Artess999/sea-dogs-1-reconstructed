@@ -17,20 +17,20 @@ CollisionQueryState g_collisionQuery;
 static void ClipPolygonAgainstPlane(float poly[64][3], int *polyCount, const float *normal, float planeDist,
                                     float width)
 {
-    int n = *polyCount;
+    int vertexCount = *polyCount;
     int pos = 0;
     int neg = 0;
     int i;
 
-    for (i = 0; i < n; ++i)
+    for (i = 0; i < vertexCount; ++i)
     {
-        float d = poly[i][0] * normal[0] + poly[i][1] * normal[1] + poly[i][2] * normal[2] - planeDist;
-        if (d > 0.0)
+        float pointDistance = poly[i][0] * normal[0] + poly[i][1] * normal[1] + poly[i][2] * normal[2] - planeDist;
+        if (pointDistance > 0.0)
             ++pos;
-        if (d + width < 0.0)
+        if (pointDistance + width < 0.0)
             ++neg;
     }
-    if (pos == n || neg == n)
+    if (pos == vertexCount || neg == vertexCount)
     {
         *polyCount = 0;
         return;
@@ -39,14 +39,14 @@ static void ClipPolygonAgainstPlane(float poly[64][3], int *polyCount, const flo
         return;
 
     float tmp[64][3];
-    int m = 0;
-    for (i = 0; i < n; ++i)
+    int outputCount = 0;
+    for (i = 0; i < vertexCount; ++i)
     {
-        int j = (i + 1 == n) ? 0 : (i + 1);
-        tmp[m][0] = poly[i][0];
-        tmp[m][1] = poly[i][1];
-        tmp[m][2] = poly[i][2];
-        ++m;
+        int j = (i + 1 == vertexCount) ? 0 : (i + 1);
+        tmp[outputCount][0] = poly[i][0];
+        tmp[outputCount][1] = poly[i][1];
+        tmp[outputCount][2] = poly[i][2];
+        ++outputCount;
 
         float dA = poly[i][0] * normal[0] + poly[i][1] * normal[1] + poly[i][2] * normal[2] - planeDist;
         float dB = poly[j][0] * normal[0] + poly[j][1] * normal[1] + poly[j][2] * normal[2] - planeDist;
@@ -54,70 +54,72 @@ static void ClipPolygonAgainstPlane(float poly[64][3], int *polyCount, const flo
 
         if ((dA > 0.0 && dB + width < 0.0) || (dB > 0.0 && dA + width < 0.0))
         {
-            double t0 = fabs((double)dA / denom);
-            double tw = fabs(((double)dA + (double)width) / denom);
+            double firstFraction = fabs((double)dA / denom);
+            double widthFraction = fabs(((double)dA + (double)width) / denom);
             float p0[3];
             float pw[3];
-            int c;
-            for (c = 0; c < 3; ++c)
+            int axis;
+            for (axis = 0; axis < 3; ++axis)
             {
-                double diff = (double)poly[j][c] - (double)poly[i][c];
-                p0[c] = (float)(poly[i][c] + diff * t0);
-                pw[c] = (float)(poly[i][c] + diff * tw);
+                double diff = (double)poly[j][axis] - (double)poly[i][axis];
+                p0[axis] = (float)(poly[i][axis] + diff * firstFraction);
+                pw[axis] = (float)(poly[i][axis] + diff * widthFraction);
             }
             if (dA <= 0.0)
             {
-                tmp[m][0] = pw[0];
-                tmp[m][1] = pw[1];
-                tmp[m][2] = pw[2];
-                ++m;
-                tmp[m][0] = p0[0];
-                tmp[m][1] = p0[1];
-                tmp[m][2] = p0[2];
-                ++m;
+                tmp[outputCount][0] = pw[0];
+                tmp[outputCount][1] = pw[1];
+                tmp[outputCount][2] = pw[2];
+                ++outputCount;
+                tmp[outputCount][0] = p0[0];
+                tmp[outputCount][1] = p0[1];
+                tmp[outputCount][2] = p0[2];
+                ++outputCount;
             }
             else
             {
-                tmp[m][0] = p0[0];
-                tmp[m][1] = p0[1];
-                tmp[m][2] = p0[2];
-                ++m;
-                tmp[m][0] = pw[0];
-                tmp[m][1] = pw[1];
-                tmp[m][2] = pw[2];
-                ++m;
+                tmp[outputCount][0] = p0[0];
+                tmp[outputCount][1] = p0[1];
+                tmp[outputCount][2] = p0[2];
+                ++outputCount;
+                tmp[outputCount][0] = pw[0];
+                tmp[outputCount][1] = pw[1];
+                tmp[outputCount][2] = pw[2];
+                ++outputCount;
             }
         }
         else if (dA * dB < 0.0)
         {
-            double t = fabs((double)dA / denom);
-            int c;
-            for (c = 0; c < 3; ++c)
-                tmp[m][c] = (float)(poly[i][c] + ((double)poly[j][c] - (double)poly[i][c]) * t);
-            ++m;
+            double fraction = fabs((double)dA / denom);
+            int axis;
+            for (axis = 0; axis < 3; ++axis)
+                tmp[outputCount][axis] =
+                    (float)(poly[i][axis] + ((double)poly[j][axis] - (double)poly[i][axis]) * fraction);
+            ++outputCount;
         }
         else if ((dA + width) * (dB + width) < 0.0)
         {
-            double t = fabs(((double)dA + (double)width) / denom);
-            int c;
-            for (c = 0; c < 3; ++c)
-                tmp[m][c] = (float)(poly[i][c] + ((double)poly[j][c] - (double)poly[i][c]) * t);
-            ++m;
+            double fraction = fabs(((double)dA + (double)width) / denom);
+            int axis;
+            for (axis = 0; axis < 3; ++axis)
+                tmp[outputCount][axis] =
+                    (float)(poly[i][axis] + ((double)poly[j][axis] - (double)poly[i][axis]) * fraction);
+            ++outputCount;
         }
     }
 
-    int k = 0;
-    for (i = 0; i < m; ++i)
+    int writeIndex = 0;
+    for (i = 0; i < outputCount; ++i)
     {
-        float d = tmp[i][0] * normal[0] + tmp[i][1] * normal[1] + tmp[i][2] * normal[2] - planeDist;
-        if (d > 0.00001 || d + width < -0.00001)
+        float pointDistance = tmp[i][0] * normal[0] + tmp[i][1] * normal[1] + tmp[i][2] * normal[2] - planeDist;
+        if (pointDistance > 0.00001 || pointDistance + width < -0.00001)
             continue;
-        poly[k][0] = tmp[i][0];
-        poly[k][1] = tmp[i][1];
-        poly[k][2] = tmp[i][2];
-        ++k;
+        poly[writeIndex][0] = tmp[i][0];
+        poly[writeIndex][1] = tmp[i][1];
+        poly[writeIndex][2] = tmp[i][2];
+        ++writeIndex;
     }
-    *polyCount = k;
+    *polyCount = writeIndex;
 }
 
 void *CollisionWorld::TestObject(CollisionObject *obj)
@@ -172,12 +174,12 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
 
     while (current)
     {
-        float v13 = g_collisionQuery.m_transformedOrigin[0] * current->m_plane[0]
-                    + g_collisionQuery.m_transformedOrigin[1] * current->m_plane[1]
-                    + g_collisionQuery.m_transformedOrigin[2] * current->m_plane[2] - current->m_planeDist;
-        float v14 = (float)fabs(v13);
+        float planeDistance = g_collisionQuery.m_transformedOrigin[0] * current->m_plane[0]
+                              + g_collisionQuery.m_transformedOrigin[1] * current->m_plane[1]
+                              + g_collisionQuery.m_transformedOrigin[2] * current->m_plane[2] - current->m_planeDist;
+        float absDistance = (float)fabs(planeDistance);
 
-        if (v14 < g_collisionQuery.m_tolerance && g_collisionQuery.m_hitCount != 0x400)
+        if (absDistance < g_collisionQuery.m_tolerance && g_collisionQuery.m_hitCount != 0x400)
         {
             int facePos = 0;
             while (1)
@@ -191,9 +193,10 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                 }
                 else
                 {
-                    for (int h = g_collisionQuery.m_scanStart; h < g_collisionQuery.m_hitCount; ++h)
+                    for (int hitIndex = g_collisionQuery.m_scanStart; hitIndex < g_collisionQuery.m_hitCount;
+                         ++hitIndex)
                     {
-                        if (g_collisionQuery.m_hits[h].m_faceIndex == (faceRef & 0x7FFFFFFF))
+                        if (g_collisionQuery.m_hits[hitIndex].m_faceIndex == (faceRef & 0x7FFFFFFF))
                         {
                             skipFace = 1;
                             break;
@@ -206,34 +209,35 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                     CollisionMesh *mesh = g_collisionQuery.m_meshTable[(faceRef >> 16) & 0x7FFF];
                     unsigned short *indices = mesh->IndexArray();
                     int triBase = (int)(faceRef & 0xFFFF) * 3;
-                    CollisionMeshVertex *v0 = mesh->VertexAt(indices[triBase + 0]);
-                    CollisionMeshVertex *v1 = mesh->VertexAt(indices[triBase + 1]);
-                    CollisionMeshVertex *v2 = mesh->VertexAt(indices[triBase + 2]);
+                    CollisionMeshVertex *vertex0 = mesh->VertexAt(indices[triBase + 0]);
+                    CollisionMeshVertex *vertex1 = mesh->VertexAt(indices[triBase + 1]);
+                    CollisionMeshVertex *vertex2 = mesh->VertexAt(indices[triBase + 2]);
 
                     float poly[64][3];
-                    poly[0][0] = v0->x;
-                    poly[0][1] = v0->y;
-                    poly[0][2] = v0->z;
-                    poly[1][0] = v1->x;
-                    poly[1][1] = v1->y;
-                    poly[1][2] = v1->z;
-                    poly[2][0] = v2->x;
-                    poly[2][1] = v2->y;
-                    poly[2][2] = v2->z;
+                    poly[0][0] = vertex0->x;
+                    poly[0][1] = vertex0->y;
+                    poly[0][2] = vertex0->z;
+                    poly[1][0] = vertex1->x;
+                    poly[1][1] = vertex1->y;
+                    poly[1][2] = vertex1->z;
+                    poly[2][0] = vertex2->x;
+                    poly[2][1] = vertex2->y;
+                    poly[2][2] = vertex2->z;
 
                     int reject = 0;
                     for (int k = 0; k < 3; ++k)
                     {
                         int pos = 0;
                         int neg = 0;
-                        for (int v = 0; v < 3; ++v)
+                        for (int vertexIndex = 0; vertexIndex < 3; ++vertexIndex)
                         {
-                            float d = poly[v][0] * g_collisionQuery.m_planes[k][0]
-                                      + poly[v][1] * g_collisionQuery.m_planes[k][1]
-                                      + poly[v][2] * g_collisionQuery.m_planes[k][2] - planeDist[k];
-                            if (d > 0.0)
+                            float vertexDistance = poly[vertexIndex][0] * g_collisionQuery.m_planes[k][0]
+                                                   + poly[vertexIndex][1] * g_collisionQuery.m_planes[k][1]
+                                                   + poly[vertexIndex][2] * g_collisionQuery.m_planes[k][2]
+                                                   - planeDist[k];
+                            if (vertexDistance > 0.0)
                                 ++pos;
-                            if (d + g_collisionQuery.m_slabWidth[k] < 0.0)
+                            if (vertexDistance + g_collisionQuery.m_slabWidth[k] < 0.0)
                                 ++neg;
                         }
                         if (pos == 3 || neg == 3)
@@ -243,19 +247,19 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
                         }
                     }
 
-                    int n = 3;
+                    int polyCount = 3;
                     if (!reject)
                     {
                         for (int k = 0; k < 3; ++k)
                         {
-                            ClipPolygonAgainstPlane(poly, &n, g_collisionQuery.m_planes[k], planeDist[k],
+                            ClipPolygonAgainstPlane(poly, &polyCount, g_collisionQuery.m_planes[k], planeDist[k],
                                                     g_collisionQuery.m_slabWidth[k]);
-                            if (n <= 0)
+                            if (polyCount <= 0)
                                 break;
                         }
                     }
 
-                    if (!reject && n > 0)
+                    if (!reject && polyCount > 0)
                     {
                         int count = g_collisionQuery.m_hitCount;
                         g_collisionQuery.m_hits[count].m_objectId = obj->m_id;
@@ -274,9 +278,9 @@ void *CollisionWorld::TestObject(CollisionObject *obj)
             }
         }
 
-        if (v14 >= g_collisionQuery.m_tolerance)
+        if (absDistance >= g_collisionQuery.m_tolerance)
         {
-            if (v13 < 0.0)
+            if (planeDistance < 0.0)
                 current = current->m_left;
             else
                 current = current->m_right;
@@ -365,28 +369,28 @@ void *CollisionWorld::Query(int layerHandle, float *origin, float *angles, float
     g_collisionQuery.m_slabWidth[2] = extents[2] + extents[2];
     g_collisionQuery.m_flags = flags;
 
-    int v10 = 0;
-    int v80 = 0;
+    int filterStartIndex = 0;
+    int extraFilterStart = 0;
     if ((flags & 0x18) != 0 && (flags & 3) != 3)
     {
         if (handles[0] != -1)
         {
-            int *p = handles;
+            int *handleCursor = handles;
             do
             {
-                ++p;
-                ++v10;
-            } while (*p != -1);
+                ++handleCursor;
+                ++filterStartIndex;
+            } while (*handleCursor != -1);
         }
-        v80 = ++v10;
+        extraFilterStart = ++filterStartIndex;
     }
 
     if ((flags & 3) == 1)
     {
-        for (int *p = handles; *p != -1; ++p)
+        for (int *handleCursor = handles; *handleCursor != -1; ++handleCursor)
         {
             LAYER *layer = g_server.m_layerPtrs[layerIndex];
-            ENGINE_ENTITY *entity = layer->GetEntity(*p);
+            ENGINE_ENTITY *entity = layer->GetEntity(*handleCursor);
             CollisionObject *obj = (CollisionObject *)entity;
             if (obj)
             {
@@ -420,13 +424,13 @@ void *CollisionWorld::Query(int layerHandle, float *origin, float *angles, float
                 {
                     if (handle != -1)
                     {
-                        int *p = handles;
+                        int *handleCursor = handles;
                         while (1)
                         {
                             if (obj->m_filterIdB == (dword)handle)
                                 break;
-                            handle = p[1];
-                            ++p;
+                            handle = handleCursor[1];
+                            ++handleCursor;
                             ++foundIndex;
                             if (handle == -1)
                                 break;
@@ -437,13 +441,13 @@ void *CollisionWorld::Query(int layerHandle, float *origin, float *angles, float
                 {
                     if (handle != -1)
                     {
-                        int *p = handles;
+                        int *handleCursor = handles;
                         while (1)
                         {
                             if (obj->m_filterIdC == (dword)handle)
                                 break;
-                            handle = p[1];
-                            ++p;
+                            handle = handleCursor[1];
+                            ++handleCursor;
                             ++foundIndex;
                             if (handle == -1)
                                 break;
@@ -452,20 +456,20 @@ void *CollisionWorld::Query(int layerHandle, float *origin, float *angles, float
                 }
                 if (handles[foundIndex] == -1)
                 {
-                    v10 = v80;
+                    filterStartIndex = extraFilterStart;
                     continue;
                 }
-                v10 = v80;
+                filterStartIndex = extraFilterStart;
             }
 
             if ((flags & 0x18) != 0)
             {
-                int filterIndex = v10;
+                int filterIndex = filterStartIndex;
                 int kind = flags & 0x18;
                 int handle = handles[filterIndex];
                 if (handle != -1)
                 {
-                    int *p = &handles[filterIndex];
+                    int *handleCursor = &handles[filterIndex];
                     while (1)
                     {
                         int match;
@@ -477,8 +481,8 @@ void *CollisionWorld::Query(int layerHandle, float *origin, float *angles, float
                             match = (obj->m_filterIdC == (dword)handle);
                         if (match)
                             break;
-                        handle = p[1];
-                        ++p;
+                        handle = handleCursor[1];
+                        ++handleCursor;
                         ++filterIndex;
                         if (handle == -1)
                             break;
@@ -486,10 +490,10 @@ void *CollisionWorld::Query(int layerHandle, float *origin, float *angles, float
                 }
                 if (handles[filterIndex] != -1)
                 {
-                    v10 = v80;
+                    filterStartIndex = extraFilterStart;
                     continue;
                 }
-                v10 = v80;
+                filterStartIndex = extraFilterStart;
             }
 
             float ddx = obj->m_position[0] - origin[0];

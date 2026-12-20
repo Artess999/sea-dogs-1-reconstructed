@@ -47,11 +47,11 @@ struct ENGINE_GEOM_SUBRECORD
 
 struct ENGINE_GEOM_SKIN
 {
-    dword m_field00;    // +0x00
-    dword m_field04;    // +0x04
-    dword m_field08;    // +0x08
+    dword m_unk_00;     // +0x00
+    dword m_unk_04;     // +0x04
+    dword m_unk_08;     // +0x08
     float m_angles[3];  // +0x0C .. +0x17
-    dword m_field18;    // +0x18
+    dword m_unk_18;     // +0x18
 };
 
 struct ENGINE_GEOM_DATA_CURSOR
@@ -94,22 +94,22 @@ int ENGINE_CACHE::LoadFile(const char *fileName, long pos)
     if (pos == -1)
     {
         index = 0;
-        while (index < m_records[0].m_field04 && m_records[index].m_partCount != 0)
+        while (index < m_records[0].m_unk_04 && m_records[index].m_partCount != 0)
             ++index;
 
-        if (index == m_records[0].m_field04)
-            ++m_records[0].m_field04;
-        if (m_records[0].m_field04 == 0x1000)
+        if (index == m_records[0].m_unk_04)
+            ++m_records[0].m_unk_04;
+        if (m_records[0].m_unk_04 == 0x1000)
             return -1;
     }
 
     ENGINE_GEOM_RECORD *record = &m_records[index];
-    record->m_field0C = 0;
-    record->m_field08 = 0;
+    record->m_unk_0C = 0;
+    record->m_unk_08 = 0;
     strcpy(record->m_fileName, fileName);
 
     char path[260];
-    strcpy(path, aResourceModels);
+    strcpy(path, g_strResourceModelsDir);
     strcat(path, fileName);
     path[strlen(path) - 2] = 'f';
 
@@ -198,16 +198,16 @@ int ENGINE_CACHE::LoadFile(const char *fileName, long pos)
             ENGINE_GEOM_SUBHDR hdr;
             ReadFile(file, &hdr, 0x2C, &read, 0);
             totalSize += 4;
-            int v81 = 28 * (int)hdr.m_skinCount;
+            int skinDataSize = 28 * (int)hdr.m_skinCount;
             int skip = ((6 * (int)hdr.m_indexCount) >> 1) + 13 * (int)hdr.m_vertexCount + 28 * (int)hdr.m_skinCount;
             SetFilePointer(file, skip, 0, FILE_CURRENT);
             if ((int)hdr.m_vertexCount > 256)
                 SetFilePointer(file, (6 * (int)hdr.m_indexCount) >> 1, 0, FILE_CURRENT);
 
-            totalSize += v81 + 40 * (int)hdr.m_vertexCount + 148 + 6 * (int)hdr.m_indexCount;
+            totalSize += skinDataSize + 40 * (int)hdr.m_vertexCount + 148 + 6 * (int)hdr.m_indexCount;
             if (hdr.m_flags & 1)
             {
-                totalSize += v81 + 40 * (int)hdr.m_vertexCount + 152 + 6 * (int)hdr.m_indexCount;
+                totalSize += skinDataSize + 40 * (int)hdr.m_vertexCount + 152 + 6 * (int)hdr.m_indexCount;
                 ++partExtraCounts[m];
             }
         }
@@ -259,7 +259,7 @@ int ENGINE_CACHE::LoadFile(const char *fileName, long pos)
                 verts[ii].m_u = (float)rp.m_u / hdr.m_scale;
                 verts[ii].m_v = (float)rp.m_v / hdr.m_scale;
                 verts[ii].m_color = 0x00FFFFFF;
-                verts[ii].m_unk18 = 0;
+                verts[ii].m_unk_18 = 0;
                 verts[ii].m_nx = (float)rp.m_nx / 127.0f;
                 verts[ii].m_ny = (float)rp.m_ny / 127.0f;
                 verts[ii].m_nz = (float)rp.m_nz / 127.0f;
@@ -276,8 +276,8 @@ int ENGINE_CACHE::LoadFile(const char *fileName, long pos)
                 for (int jj = 0; jj < wordCount; ++jj)
                 {
                     int k = wordCount - jj - 1;
-                    byte b = indexView.bytes[k];
-                    indices[k] = (word)b;
+                    byte indexByte = indexView.bytes[k];
+                    indices[k] = (word)indexByte;
                 }
             }
             else
@@ -293,12 +293,12 @@ int ENGINE_CACHE::LoadFile(const char *fileName, long pos)
             mesh->m_textureHandle = (dword)textureHandles[hdr.m_materialIndex];
             mesh->m_vertexCount = hdr.m_vertexCount;
             mesh->m_indexCount = hdr.m_indexCount;
-            mesh->m_field10 = hdr.m_field10;
-            mesh->m_field14 = hdr.m_field00;
-            mesh->m_field18 = hdr.m_field04;
-            mesh->m_field1C = hdr.m_field08;
+            mesh->m_unk_10 = hdr.m_unk_10;
+            mesh->m_unk_14 = hdr.m_unk_00;
+            mesh->m_unk_18 = hdr.m_unk_04;
+            mesh->m_unk_1C = hdr.m_unk_08;
             mesh->m_flags = hdr.m_flags;
-            mesh->m_field24 = hdr.m_field28;
+            mesh->m_unk_24 = hdr.m_unk_28;
 
             memcpy(&mesh->m_material, &materials[hdr.m_materialIndex], 0x28);
             int subRecordCount = materials[hdr.m_materialIndex].m_subRecordCount;
@@ -311,10 +311,10 @@ int ENGINE_CACHE::LoadFile(const char *fileName, long pos)
         }
 
         int dupIndex = subCount;
-        int d;
-        for (d = 0; d < subCount; ++d)
+        int subIndex;
+        for (subIndex = 0; subIndex < subCount; ++subIndex)
         {
-            ENGINE_GEOM_SUBMESH *mesh = table[d];
+            ENGINE_GEOM_SUBMESH *mesh = table[subIndex];
             if (mesh->m_flags & 1)
             {
                 mesh->m_flags &= ~1u;
@@ -366,7 +366,7 @@ int ENGINE_CACHE::LoadFile(const char *fileName, long pos)
 
     if (record->m_parts[0] && (int)record->m_parts[0]->m_maxSkinCount > 0)
     {
-        ENGINE_GEOM_PART *srcPart = record->m_parts[record->m_field08];
+        ENGINE_GEOM_PART *srcPart = record->m_parts[record->m_unk_08];
         for (int nn = 0; nn < record->m_partCount; ++nn)
         {
             ENGINE_GEOM_PART *countPart = record->m_parts[nn];

@@ -212,13 +212,13 @@ BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int count)
                 int found = 0;
                 if (g_nodeIdCount > 0)
                 {
-                    dword *p = g_bspIdWrite - 1;
+                    dword *idCursor = g_bspIdWrite - 1;
                     while (found < g_nodeIdCount)
                     {
-                        if (*p == triangle->m_id)
+                        if (*idCursor == triangle->m_id)
                             break;
                         ++found;
-                        --p;
+                        --idCursor;
                     }
                 }
                 if (found == g_nodeIdCount)
@@ -266,40 +266,40 @@ BspNode *BspBuildNode::Build(GeometryTriangle **triangles, int count)
 
                 double product = g_vertexDistances[odd] * g_vertexDistances[next];
                 double dOdd = g_vertexDistances[odd];
-                double denom1;
+                double denominator1;
                 if (product < 0.0)
-                    denom1 = dOdd - g_vertexDistances[next];
+                    denominator1 = dOdd - g_vertexDistances[next];
                 else
-                    denom1 = dOdd + g_vertexDistances[next];
-                double t1 = dOdd / denom1;
-                if (t1 < 0.0)
-                    t1 = -t1;
+                    denominator1 = dOdd + g_vertexDistances[next];
+                double fraction1 = dOdd / denominator1;
+                if (fraction1 < 0.0)
+                    fraction1 = -fraction1;
 
-                double dx1 = triangle->m_v[next].m_x - triangle->m_v[odd].m_x;
-                double dy1 = triangle->m_v[next].m_y - triangle->m_v[odd].m_y;
-                double dz1 = triangle->m_v[next].m_z - triangle->m_v[odd].m_z;
-                g_intersection1.m_x = dx1 * t1 + triangle->m_v[odd].m_x;
-                g_intersection1.m_y = dy1 * t1 + triangle->m_v[odd].m_y;
-                g_intersection1.m_z = dz1 * t1 + triangle->m_v[odd].m_z;
+                double edgeDx1 = triangle->m_v[next].m_x - triangle->m_v[odd].m_x;
+                double edgeDy1 = triangle->m_v[next].m_y - triangle->m_v[odd].m_y;
+                double edgeDz1 = triangle->m_v[next].m_z - triangle->m_v[odd].m_z;
+                g_intersection1.m_x = edgeDx1 * fraction1 + triangle->m_v[odd].m_x;
+                g_intersection1.m_y = edgeDy1 * fraction1 + triangle->m_v[odd].m_y;
+                g_intersection1.m_z = edgeDz1 * fraction1 + triangle->m_v[odd].m_z;
                 g_intersection1.m_index = (dword)g_nextVertexKey;
                 ++g_nextVertexKey;
 
-                double denom2;
+                double denominator2;
                 if (product < 0.0)
-                    denom2 = dOdd - g_vertexDistances[prev];
+                    denominator2 = dOdd - g_vertexDistances[prev];
                 else
-                    denom2 = g_vertexDistances[prev] + dOdd;
-                double t2 = dOdd / denom2;
-                if (t2 < 0.0)
-                    t2 = -t2;
-                g_secondEdgeT = t2;
+                    denominator2 = g_vertexDistances[prev] + dOdd;
+                double fraction2 = dOdd / denominator2;
+                if (fraction2 < 0.0)
+                    fraction2 = -fraction2;
+                g_secondEdgeT = fraction2;
 
-                double dx2 = triangle->m_v[prev].m_x - triangle->m_v[odd].m_x;
-                double dy2 = triangle->m_v[prev].m_y - triangle->m_v[odd].m_y;
-                double dz2 = triangle->m_v[prev].m_z - triangle->m_v[odd].m_z;
-                g_intersection2.m_x = dx2 * t2 + triangle->m_v[odd].m_x;
-                g_intersection2.m_y = dy2 * t2 + triangle->m_v[odd].m_y;
-                g_intersection2.m_z = dz2 * t2 + triangle->m_v[odd].m_z;
+                double edgeDx2 = triangle->m_v[prev].m_x - triangle->m_v[odd].m_x;
+                double edgeDy2 = triangle->m_v[prev].m_y - triangle->m_v[odd].m_y;
+                double edgeDz2 = triangle->m_v[prev].m_z - triangle->m_v[odd].m_z;
+                g_intersection2.m_x = edgeDx2 * fraction2 + triangle->m_v[odd].m_x;
+                g_intersection2.m_y = edgeDy2 * fraction2 + triangle->m_v[odd].m_y;
+                g_intersection2.m_z = edgeDz2 * fraction2 + triangle->m_v[odd].m_z;
                 g_intersection2.m_index = (dword)g_nextVertexKey;
                 ++g_nextVertexKey;
 
@@ -451,18 +451,18 @@ BspNode *EngineGeometry::LoadGeometry(int model, HANDLE hFile)
             G07FetchGroup(reinterpret_cast<G04_CACHE *>(this), &vertices, &indices, model,
                           (firstId & 0x7fff0000u) >> 16);
             GeometryTriangleIndices &triIndices = indices[firstId & 0xffffu];
-            GeometryVertex *v0 = &vertices[triIndices.m_index[0]];
-            GeometryVertex *v1 = &vertices[triIndices.m_index[1]];
-            GeometryVertex *v2 = &vertices[triIndices.m_index[2]];
+            GeometryVertex *vertex0 = &vertices[triIndices.m_index[0]];
+            GeometryVertex *vertex1 = &vertices[triIndices.m_index[1]];
+            GeometryVertex *vertex2 = &vertices[triIndices.m_index[2]];
 
-            double p0[3] = {v0->m_x, v0->m_y, v0->m_z};
-            double p1[3] = {v1->m_x, v1->m_y, v1->m_z};
-            double p2[3] = {v2->m_x, v2->m_y, v2->m_z};
-            double e1[3] = {p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]};
-            double e2[3] = {p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]};
-            double nx = e1[1] * e2[2] - e1[2] * e2[1];
-            double ny = e1[2] * e2[0] - e1[0] * e2[2];
-            double nz = e1[0] * e2[1] - e1[1] * e2[0];
+            double point0[3] = {vertex0->m_x, vertex0->m_y, vertex0->m_z};
+            double point1[3] = {vertex1->m_x, vertex1->m_y, vertex1->m_z};
+            double point2[3] = {vertex2->m_x, vertex2->m_y, vertex2->m_z};
+            double edge1[3] = {point1[0] - point0[0], point1[1] - point0[1], point1[2] - point0[2]};
+            double edge2[3] = {point2[0] - point0[0], point2[1] - point0[1], point2[2] - point0[2]};
+            double nx = edge1[1] * edge2[2] - edge1[2] * edge2[1];
+            double ny = edge1[2] * edge2[0] - edge1[0] * edge2[2];
+            double nz = edge1[0] * edge2[1] - edge1[1] * edge2[0];
             double len = sqrt(nx * nx + ny * ny + nz * nz);
             double inv = 1.0 / len;
             nx *= inv;
@@ -471,7 +471,7 @@ BspNode *EngineGeometry::LoadGeometry(int model, HANDLE hFile)
             node->m_normal[0] = (float)nx;
             node->m_normal[1] = (float)ny;
             node->m_normal[2] = (float)nz;
-            node->m_d = (float)(nz * p0[2] + ny * p0[1] + nx * p0[0]);
+            node->m_d = (float)(nz * point0[2] + ny * point0[1] + nx * point0[0]);
 
             outCursor.Advance(idWrite);
         }
@@ -510,34 +510,35 @@ BspNode *EngineGeometry::LoadGeometry(int model, HANDLE hFile)
             const GeometryTriangleIndices &triIndices = indices[k];
             for (int n = 0; n < 3; ++n)
             {
-                GeometryVertex *v = &vertices[triIndices.m_index[n]];
-                triangle->m_v[n].m_x = (double)v->m_x;
-                triangle->m_v[n].m_y = (double)v->m_y;
-                triangle->m_v[n].m_z = (double)v->m_z;
+                GeometryVertex *vertex = &vertices[triIndices.m_index[n]];
+                triangle->m_v[n].m_x = (double)vertex->m_x;
+                triangle->m_v[n].m_y = (double)vertex->m_y;
+                triangle->m_v[n].m_z = (double)vertex->m_z;
                 int ii = 0;
                 while (ii < (int)group->m_vertexCount
-                       && (vertices[ii].m_x != v->m_x || vertices[ii].m_y != v->m_y || vertices[ii].m_z != v->m_z))
+                       && (vertices[ii].m_x != vertex->m_x || vertices[ii].m_y != vertex->m_y
+                           || vertices[ii].m_z != vertex->m_z))
                 {
                     ++ii;
                 }
                 triangle->m_v[n].m_index = (dword)ii | ((dword)j2 << 16);
             }
 
-            double p0[3] = {triangle->m_v[0].m_x, triangle->m_v[0].m_y, triangle->m_v[0].m_z};
-            double p1[3] = {triangle->m_v[1].m_x, triangle->m_v[1].m_y, triangle->m_v[1].m_z};
-            double p2[3] = {triangle->m_v[2].m_x, triangle->m_v[2].m_y, triangle->m_v[2].m_z};
-            double e1[3] = {p1[0] - p0[0], p1[1] - p0[1], p1[2] - p0[2]};
-            double e2[3] = {p2[0] - p0[0], p2[1] - p0[1], p2[2] - p0[2]};
-            double nx = e1[1] * e2[2] - e1[2] * e2[1];
-            double ny = e1[2] * e2[0] - e1[0] * e2[2];
-            double nz = e1[0] * e2[1] - e1[1] * e2[0];
+            double point0[3] = {triangle->m_v[0].m_x, triangle->m_v[0].m_y, triangle->m_v[0].m_z};
+            double point1[3] = {triangle->m_v[1].m_x, triangle->m_v[1].m_y, triangle->m_v[1].m_z};
+            double point2[3] = {triangle->m_v[2].m_x, triangle->m_v[2].m_y, triangle->m_v[2].m_z};
+            double edge1[3] = {point1[0] - point0[0], point1[1] - point0[1], point1[2] - point0[2]};
+            double edge2[3] = {point2[0] - point0[0], point2[1] - point0[1], point2[2] - point0[2]};
+            double nx = edge1[1] * edge2[2] - edge1[2] * edge2[1];
+            double ny = edge1[2] * edge2[0] - edge1[0] * edge2[2];
+            double nz = edge1[0] * edge2[1] - edge1[1] * edge2[0];
             double len = sqrt(nx * nx + ny * ny + nz * nz);
             double inv = 1.0 / len;
             triangle->m_normal[0] = nx * inv;
             triangle->m_normal[1] = ny * inv;
             triangle->m_normal[2] = nz * inv;
-            triangle->m_d =
-                p0[0] * triangle->m_normal[0] + p0[1] * triangle->m_normal[1] + p0[2] * triangle->m_normal[2];
+            triangle->m_d = point0[0] * triangle->m_normal[0] + point0[1] * triangle->m_normal[1]
+                            + point0[2] * triangle->m_normal[2];
             triangle->m_id = (dword)k | ((dword)j2 << 16);
             triangleList[triangleCount++] = triangle;
         }

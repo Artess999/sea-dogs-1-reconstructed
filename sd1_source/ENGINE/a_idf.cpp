@@ -22,7 +22,7 @@ ENGINE_IDF::ENGINE_IDF()
 {
     m_recordCount = 0;
     m_file = 0;
-    m_header0C = 0;
+    m_unk_0C = 0;
     m_recordOffsets = 0;
     m_recordKeys = 0;
     m_cachedRecord = -1;
@@ -40,7 +40,7 @@ int ENGINE_IDF::Open(const char *fileName)
         return 0;
     SetFilePointer(m_file, 0, 0, 0);
     DWORD read;
-    if (!ReadFile(m_file, &m_header04, 0x0Cu, &read, 0))
+    if (!ReadFile(m_file, &m_unk_04, 0x0Cu, &read, 0))
         return 0;
     if (!LoadIndex())
         return 0;
@@ -94,9 +94,9 @@ int ENGINE_IDF::LoadRecord(int index)
         {
             if (m_cacheIndices[i] == (dword)index)
             {
-                dword n = m_cache[i].count;
-                m_fieldCount = n;
-                memcpy(m_fields, m_cache[i].fields, 132 * n);
+                dword cachedFieldCount = m_cache[i].count;
+                m_fieldCount = cachedFieldCount;
+                memcpy(m_fields, m_cache[i].fields, 132 * cachedFieldCount);
                 return 1;
             }
         }

@@ -13,8 +13,8 @@
 // G06: engine module interfaces and the LAYER implementation object.
 //
 // Layout of the LAYER object (0xBEB8 bytes):
-//   +0x0000  dword m_unk0000
-//   +0x0004  dword m_unk0004
+//   +0x0000  dword m_unk_0000
+//   +0x0004  dword m_unk_0004
 //   +0x0008  ENGINE_IDF * m_pIdf
 //   +0x000C  API_BASE_CON m_api1      (95-slot interface, vtable 0x4316E8)
 //   +0x0018  ENGINE_2D_API m_api2     (16-slot interface, vtable 0x4316A8)
@@ -25,7 +25,7 @@
 class ENGINE_IDF;
 class LAYER;
 
-extern float flt_4312A4;
+extern float g_f_negOne;
 extern const float g_f_zero;
 extern unsigned int g_gammaRamp[0x4000];
 
@@ -57,7 +57,7 @@ struct G04_TRACK;
 // G04 geometry/animation cache (global g_geometryCache, 0x7C9388).
 
 // Free G04 helper (0x410920).
-extern int __stdcall sub_410920(int modelHandle, int coreItemId);
+extern int __stdcall G04_IsInstanceVisible(int modelHandle, int coreItemId);
 
 // G07 geometry trace view of g_geometryCache.
 
@@ -87,7 +87,7 @@ class IEngineHook
 public:
     virtual ~IEngineHook();
 
-    virtual long Hook(long a)
+    virtual long Hook(long fileName)
     {
         return -1;
     }
@@ -98,7 +98,7 @@ public:
 class SERVER_HOOK_API : public IEngineHook
 {
 public:
-    virtual long Hook(long a);
+    virtual long Hook(long fileName);
 };
 
 // A polymorphic layer object stored in LAYER::m_pEntityList.
@@ -147,8 +147,8 @@ extern ENGINE_DATA_TABLE g_dataTable;
 extern CSOUND g_sound;
 extern LOG_OBJECT g_log;
 extern LOG_OBJECT *g_logPointer;
-extern dword g_77DD20;
-extern dword g_7C75F0;
+extern dword g_lightCache;
+extern dword g_unk_7C75F0;
 
 // Shared owner globals (G03 owns the sound-lock/trace flags).
 extern dword g_traceEnabled;  // 0x7C7798 (G03)
@@ -158,7 +158,7 @@ extern dword g_soundLockB;    // 0x7C5518 (G03)
 // G06-owned shared globals (defined in g06_layer.cpp).
 extern dword g_controlFlags;    // 0x7B4840
 extern dword g_activeEntityId;  // 0x7B54A8
-extern byte g_global7C87F4;     // 0x7C87F4
+extern byte g_debugLineHeight;  // 0x7C87F4
 extern float g_sensitivity;     // 0x7B489C
 extern dword g_displaySizeA;    // 0x7C75F4
 extern dword g_displaySizeB;    // 0x7C75F8
@@ -167,11 +167,11 @@ extern dword g_displayOtherB;   // 0x7C7600
 extern dword g_globalVars1[4];  // 0x71245C .. 0x712468
 extern dword g_soundVarsA[3];   // 0x717B20,0x717B24,0x717B28
 extern dword g_soundVarsB[3];   // 0x717B38,0x717B3C,0x717B40
-extern byte g_global7C54B4;
-extern byte g_global7C54C0;
-extern byte g_global7C54CC;
-extern byte g_global7C54D8;
-extern byte g_global7C54F8;
+extern byte g_unk_7C54B4;
+extern byte g_unk_7C54C0;
+extern byte g_unk_7C54CC;
+extern byte g_unk_7C54D8;
+extern byte g_unk_7C54F8;
 extern ENGINE_MESSAGE_BUFFER g_defaultMessage;
 extern word g_screenSaveBuffer[0x800];  // 0x4388B0 screen-save scratch line
 

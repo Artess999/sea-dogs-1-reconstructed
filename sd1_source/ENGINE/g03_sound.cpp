@@ -3,8 +3,8 @@
 // ---------------------------------------------------------------------------
 // Globals owned by the sound translation unit.
 // ---------------------------------------------------------------------------
-float flt_7C551C;    // sound volume, 0..1
-float flt_7C5520;    // music volume, 0..1
+float g_soundVolume;  // sound volume, 0..1
+float g_musicVolume;  // music volume, 0..1
 dword g_soundLockA;  // 0x7C5514: sound disabled flag
 dword g_soundLockB;  // 0x7C5518: music disabled flag
 
@@ -54,8 +54,8 @@ dword CSOUND::InitDirectSound(HWND hwnd)
 
     m_musicDisabled = (g_soundLockB != 0);
     m_soundDisabled = (g_soundLockA != 0);
-    m_musicVolume = (int)((1.0f - flt_7C5520) * -5000.0f);
-    m_soundVolume = (int)((1.0f - flt_7C551C) * -5000.0f);
+    m_musicVolume = (int)((1.0f - g_musicVolume) * -5000.0f);
+    m_soundVolume = (int)((1.0f - g_soundVolume) * -5000.0f);
     m_defaultSub.m_pan = 0;
     m_defaultSub.m_volume = m_soundVolume;
     m_defaultSub.m_mode = 1;
@@ -70,17 +70,17 @@ int CSOUND::LoadSound(int variant)
     {
         const char *name = m_sounds[m_currentSound].m_fileName;
         if (name)
-            G03_LogNoop(&g_server, aLoadingSoundS, name);
+            G03_LogNoop(&g_server, g_strLoadingSound, name);
         else
-            G03_LogNoop(&g_server, aLoadingSoundEr);
+            G03_LogNoop(&g_server, g_strLoadingSoundNullName);
     }
 
     char fileName[256];
     const char *soundName = m_sounds[m_currentSound].m_fileName;
     if (variant >= 0)
-        wsprintfA(fileName, aResourceSounds_0, soundName, variant);
+        wsprintfA(fileName, g_strResourceSoundsNumberedWavFormat, soundName, variant);
     else
-        wsprintfA(fileName, aResourceSounds, soundName);
+        wsprintfA(fileName, g_strResourceSoundsWavFormat, soundName);
 
     HMMIO hmmio = mmioOpenA(fileName, NULL, 0x10000u);
     if (!hmmio)
@@ -466,17 +466,17 @@ int CSOUND::SetSoundParam(unsigned int id, int type, int value)
                 IDirectSoundBuffer *buf = m_sounds[soundIdx].m_buffers[sub];
                 buf->SetVolume(vol);
 
-                float v18 =
+                float axis1Dot =
                     dz * lpContext->m_dotAxis1[2] + dy * lpContext->m_dotAxis1[1] + dx * lpContext->m_dotAxis1[0];
-                float v20 =
+                float axis2Dot =
                     dz * lpContext->m_dotAxis2[2] + dy * lpContext->m_dotAxis2[1] + dx * lpContext->m_dotAxis2[0];
                 int pan = s.m_pan;
                 float posPan = dist * 200.0f;
                 float result;
-                if (v18 <= 0.0f)
-                    result = (float)pan - cos(atan2(v20 / v18, 1.0f)) * posPan;
+                if (axis1Dot <= 0.0f)
+                    result = (float)pan - cos(atan2(axis2Dot / axis1Dot, 1.0f)) * posPan;
                 else
-                    result = cos(atan2(v20 / v18, 1.0f)) * posPan + (float)pan;
+                    result = cos(atan2(axis2Dot / axis1Dot, 1.0f)) * posPan + (float)pan;
                 int newPan = (int)result;
                 if (newPan > 10000)
                 {
@@ -574,9 +574,9 @@ dword CSOUND::Execute(dword deltaTime)
         }
     }
 
-    if (g_7C5564 & 1)
+    if (g_soundStateFlags & 1)
     {
-        int vol = (int)((1.0f - flt_7C551C) * -5000.0f);
+        int vol = (int)((1.0f - g_soundVolume) * -5000.0f);
         if (g_soundLockA)
         {
             for (int i = 0; i < m_soundCount; ++i)
@@ -616,12 +616,12 @@ dword CSOUND::Execute(dword deltaTime)
             m_soundVolume = vol;
             m_defaultSub.m_volume = vol;
         }
-        g_7C5564 &= ~1;
+        g_soundStateFlags &= ~1;
     }
 
-    if (g_7C5564 & 2)
+    if (g_soundStateFlags & 2)
     {
-        int vol = (int)((1.0f - flt_7C5520) * -5000.0f);
+        int vol = (int)((1.0f - g_musicVolume) * -5000.0f);
         if (g_soundLockB)
         {
             ControlMusic(0);
@@ -640,7 +640,7 @@ dword CSOUND::Execute(dword deltaTime)
                 m_musicVolume = vol;
             }
         }
-        g_7C5564 &= ~2;
+        g_soundStateFlags &= ~2;
     }
 
     if (m_listenerPos[0] != m_prevListenerPos[0] || m_listenerPos[1] != m_prevListenerPos[1]
@@ -737,7 +737,7 @@ int __stdcall G03_ReadIniLine(FILE *stream, char *buffer)
 // 0x424110
 dword CSOUND::LoadConfig()
 {
-    FILE *stream = fopen(aResourceSounds_1, aRb);
+    FILE *stream = fopen(g_strResourceSoundsIni, g_strFileModeReadBinary);
     if (!stream)
         return 0;
 
@@ -761,10 +761,10 @@ dword CSOUND::LoadConfig()
         if (entry->m_variantCount > 1)
         {
             int last = i;
-            int v;
-            for (v = 1; v < entry->m_variantCount; ++v)
+            int variant;
+            for (variant = 1; variant < entry->m_variantCount; ++variant)
             {
-                int target = i + v;
+                int target = i + variant;
                 if (target == 768)
                 {
                     last = 768;
@@ -773,7 +773,7 @@ dword CSOUND::LoadConfig()
                 G03_SOUND_ENTRY *clone = &m_sounds[target];
                 strcpy(clone->m_name, entry->m_name);
                 strcpy(clone->m_fileName, entry->m_fileName);
-                clone->m_variantIndex = v;
+                clone->m_variantIndex = variant;
                 memset(clone->m_buffers, 0, sizeof(clone->m_buffers));
                 last = target;
             }
@@ -794,7 +794,7 @@ dword CSOUND::LoadConfig()
     }
     fclose(stream);
 
-    FILE *musicStream = fopen(aResourceMusicM, aRb_0);
+    FILE *musicStream = fopen(g_strResourceMusicIni, g_strFileModeReadBinaryAlt);
     if (!musicStream)
         return 0;
 
@@ -806,7 +806,7 @@ dword CSOUND::LoadConfig()
         if (G03_ReadIniLine(musicStream, buffer))
         {
             strcpy(music->m_name, buffer);
-            wsprintfA(multiByte, aResourceMusicS, &buffer[strlen(buffer) + 1]);
+            wsprintfA(multiByte, g_strResourceMusicMp3Format, &buffer[strlen(buffer) + 1]);
             MultiByteToWideChar(0, 0, multiByte, -1, music->m_wzFileName, 260);
             m_musicCount = m + 1;
         }

@@ -20,26 +20,26 @@ ENGINE_DATA_TABLE g_dataTable;            // 0x7c8900
 // Shared pointer/array globals.  lpContext and g_layerList are set by the
 // server initialisation code in G02/G06.
 ENGINE_CONTEXT *lpContext;  // 0x77dd1c
-dword g_77DD20;             // 0x77dd20
+dword g_lightCache;         // 0x77dd20
 LOG_OBJECT *g_logPointer;   // 0x77dd24
 LAYER *g_layerList[0x400];  // 0x7c55dc
 
 // Window / input / MCI driver state.
 HINSTANCE g_hInstance;     // 0x44d700
 HWND g_hWnd;               // 0x44d704
-dword g_44D708;            // 0x44d708
-dword g_44D70C;            // 0x44d70c
-word g_44D6FC;             // 0x44d6fc
-dword g_7C75F0;            // 0x7c75f0
-dword g_7C75E8;            // 0x7c75e8
-dword g_7C77A4;            // 0x7c77a4
-dword g_7C54FC;            // 0x7c54fc
-dword g_7C5500;            // 0x7c5500
-dword g_7C5564;            // 0x7c5564
-dword g_9A3DD0;            // 0x9a3dd0
-dword g_9A3DD4;            // 0x9a3dd4
-dword g_9A3DD8;            // 0x9a3dd8
-dword g_9A3DDC;            // 0x9a3ddc
+dword g_savedFrameFlags;   // 0x44d708
+dword g_engineRunning;     // 0x44d70c
+word g_windowActivateState;       // 0x44d6fc
+dword g_unk_7C75F0;               // 0x7c75f0
+dword g_unk_7C75E8;               // 0x7c75e8
+dword g_unk_7C77A4;               // 0x7c77a4
+dword g_unk_7C54FC;               // 0x7c54fc
+dword g_unk_7C5500;               // 0x7c5500
+dword g_soundStateFlags;          // 0x7c5564
+dword g_typedCharCount;           // 0x9a3dd0
+dword g_cheatFlag;                // 0x9a3dd4
+dword g_intermediateMoviePlayed;  // 0x9a3dd8
+dword g_moviePlaying;             // 0x9a3ddc
 char g_typedBuffer[0x40];  // 0x7c9344
 char *g_traceBuffer;       // 0x7c8e38 (Block)
 dword g_traceLength;       // 0x7c8e3c

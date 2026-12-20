@@ -11,7 +11,7 @@ void G04_CACHE::DeleteRecord(int index)
     if (index < 0 || index >= m_records[0].m_headerMax)
         return;
 
-    ViewAddress<ENGINE_LIGHT_CACHE>(g_77DD20)->RemoveMeshLights(index);
+    ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache)->RemoveMeshLights(index);
     G04_CACHE_RECORD *record = &m_records[index];
     if (record->m_count != 0)
         operator delete(record->m_frames[0]);
@@ -143,7 +143,7 @@ double G04_CACHE::ComputeAnimation(int index, float time)
                 track->m_transX = -from->m_posX - (to->m_posX - from->m_posX) * blend;
                 track->m_transY = (to->m_posY - from->m_posY) * blend + from->m_posY;
                 track->m_transZ = (to->m_posZ - from->m_posZ) * blend + from->m_posZ;
-                dword_44D6D4++;
+                g_animationUpdateCount++;
             }
         }
     }
@@ -156,16 +156,16 @@ float G04_CACHE::GetBounds(int index, float *outA, float *outB)
         return 0.0f;
 
     G04_CACHE_RECORD *record = &m_records[index];
-    outA[0] = record->m_unk10;
-    outA[1] = record->m_unk14;
-    outA[2] = record->m_unk18;
-    outB[0] = record->m_unk1C;
-    outB[1] = record->m_unk20;
-    outB[2] = record->m_unk24;
-    return record->m_unk28;
+    outA[0] = record->m_unk_10;
+    outA[1] = record->m_unk_14;
+    outA[2] = record->m_unk_18;
+    outB[0] = record->m_unk_1C;
+    outB[1] = record->m_unk_20;
+    outB[2] = record->m_unk_24;
+    return record->m_unk_28;
 }
 
-int __stdcall sub_410920(int modelHandle, int coreItemId)
+int __stdcall G04_IsInstanceVisible(int modelHandle, int coreItemId)
 {
     int idx = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(modelHandle);
     if (idx < 0)
@@ -201,7 +201,7 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
     int recordIndex = inst->m_recordIndex;
     if (recordIndex == -1)
         return 0;
-    if (!sub_410920(modelHandle, coreItemId))
+    if (!G04_IsInstanceVisible(modelHandle, coreItemId))
         return 0;
 
     ENGINE_CONTEXT *ctx = lpContext;
@@ -237,7 +237,8 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
             if (frame >= 0 && frame < frameCount)
                 record->m_animIndex = frame;
             if (frame != oldFrame)
-                ViewAddress<ENGINE_LIGHT_CACHE>(g_77DD20)->RealizeNode(ViewAs<G10_LAYER_NODE>(inst), 0, modelHandle);
+                ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache)
+                    ->RealizeNode(ViewAs<G10_LAYER_NODE>(inst), 0, modelHandle);
         }
         G04_ANIM_SET *set = record->m_frames[record->m_animIndex];
         drawCount = set->m_count;
@@ -296,7 +297,7 @@ float G04_CACHE::GetInstanceDistance(int modelHandle, int coreItemId)
     float radius = inst->m_radius;
     if (radius < 15.0f)
         radius = 15.0f;
-    float dz = inst->m_field120 + inst->m_posZ;
+    float dz = inst->m_zOffset + inst->m_posZ;
     return radius + (float)sqrt((double)(dz * 499.99997f));
 }
 

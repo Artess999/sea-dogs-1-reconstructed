@@ -218,10 +218,10 @@ struct GeometryVec3
 
 float *__fastcall GeometryScaleVector(float *out, const float *in, float scale);       // 0x405c30
 float *__fastcall GeometryNegateVector(float *out, const float *in);                   // 0x406570
-float *__fastcall GeometrySubtractVector(float *out, const float *a, const float *b);  // 0x4065b0
-double __fastcall GeometryLengthSquared(const float *v);                               // 0x406600
-double __fastcall GeometryDot(const float *a, const float *b);                         // 0x406620
-float *__fastcall GeometryCross(float *out, const float *a, const float *b);           // 0x406640
+float *__fastcall GeometrySubtractVector(float *out, const float *left, const float *right);  // 0x4065b0
+double __fastcall GeometryLengthSquared(const float *vector);                                 // 0x406600
+double __fastcall GeometryDot(const float *left, const float *right);                         // 0x406620
+float *__fastcall GeometryCross(float *out, const float *left, const float *right);           // 0x406640
 
 // Null stubs in the reference geometry code.
 void GeometryNullStub1();  // 0x404ce0

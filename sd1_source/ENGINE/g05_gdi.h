@@ -58,12 +58,12 @@ struct ENGINE_DISPLAY_CAPS
 // Sprite instance consumed by DrawSpriteQuads (0x20 bytes).
 struct ENGINE_SPRITE_INSTANCE
 {
-    dword m_unk00;  // +0x00
+    dword m_unk_00;  // +0x00
     float m_x;      // +0x04
     float m_y;      // +0x08
     float m_z;      // +0x0C
     float m_size;   // +0x10
-    dword m_unk14;  // +0x14
+    dword m_unk_14;  // +0x14
     dword m_color;  // +0x18
     int m_cell;     // +0x1C
 };
@@ -116,9 +116,9 @@ public:
     int CreatePageTexture(int slot, int width, int height, void *bits);
     int BuildAtlasPage(HDC hdc, int slot, int firstChar, int lastChar, int width, int height);
     int Load(const char *faceName, int pointSize, int flags);
-    int Draw(int a2, int dy, byte *a4);
+    int Draw(int x, int y, byte *text);
     int DrawGlyph(unsigned char ch, int x, int y);
-    dword SetColor(byte r, byte g, byte b);
+    dword SetColor(byte red, byte green, byte blue);
     int MeasureText(byte *text);
     int GetRefCount();
     void AddRef();
@@ -127,10 +127,10 @@ public:
     ENGINE_RENDERER *m_device;           // +0x0000
     dword m_textureHandle[4];            // +0x0004
     int m_textureBuffer[4];              // +0x0014
-    dword m_unk24;                       // +0x0024
+    dword m_unk_24;                      // +0x0024
     int m_clipEnabled;                   // +0x0028
     RECT m_clipRect;                     // +0x002C
-    dword m_unk3C;                       // +0x003C
+    dword m_unk_3C;                      // +0x003C
     int m_flags;                         // +0x0040
     dword m_color;                       // +0x0044
     int m_refCount;                      // +0x0048
@@ -140,15 +140,15 @@ public:
     int m_atlasHeight;                   // +0x2854
     ENGINE_GDRAW_VERTEX m_vertices[6];   // +0x2858
     RECT m_glyphRectTemp;                // +0x2918
-    byte m_unk2928[0x20];                // +0x2928
+    byte m_unk_2928[0x20];               // +0x2928
     char m_faceKey[0x100];               // +0x2948
     ENGINE_GDIFONT_UV m_uv;              // +0x2A48
-    dword m_unk2A58;                     // +0x2A58
-    dword m_unk2A5C;                     // +0x2A5C
+    dword m_unk_2A58;                    // +0x2A58
+    dword m_unk_2A5C;                    // +0x2A5C
     int m_surfaceWidth;                  // +0x2A60
     int m_surfaceHeight;                 // +0x2A64
     int m_maxTextureSize;                // +0x2A68
-    byte m_unk2A6C[0x20];                // +0x2A6C
+    byte m_unk_2A6C[0x20];               // +0x2A6C
     dword m_currentTextureHandle;        // +0x2A8C
 };
 

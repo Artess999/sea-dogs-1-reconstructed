@@ -22,7 +22,7 @@
 // Globals shared with the engine renderer/geometry code.
 // ---------------------------------------------------------------------------
 extern byte *g_alphaRamp;                                       // 0x44D710
-extern float dword_44D5CC;                                      // 0x44D5CC (defined in G04 data)
+extern float g_accumulatedArea;                                 // 0x44D5CC (defined in G04 data)
 extern float g_projScaleCached;                                 // 0x44D714
 extern float g_planeScaleACached;                               // 0x44D718
 extern float g_planeScaleBCached;                               // 0x44D71C
@@ -58,7 +58,7 @@ extern const float g_f_minTriangleArea;  // 0x431B80
 extern const float g_f_areaLimit;        // 0x431B84
 extern const float g_f_neg255;           // 0x431B88
 extern float g_invZScale;                // 0x4373F8 (1.0f)
-extern float flt_437404;                 // 0x437404 (G04 owner)
+extern float g_depthFogScale;            // 0x437404 (G04 owner)
 
 int __stdcall ClipPolygonVertices(ENGINE_G12_VERTEX *verts, const float *plane, float distance, int count);
 

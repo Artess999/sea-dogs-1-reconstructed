@@ -60,7 +60,7 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
     }
 
     char path[260];
-    strcpy(path, aResourceTextur_1);
+    strcpy(path, g_strResourceTexturesDirAlt);
     strcat(path, font->m_fileName);
 
     HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
@@ -163,38 +163,38 @@ int ENGINE_FONT_MANAGER::DrawGlyphQuad(int fontIndex, float *position, unsigned 
     float right = m_tempRect.right;
     float bottom = m_tempRect.bottom;
     float top = m_tempRect.top;
-    float u0 = m_glyphRect.left;
-    float v0 = m_glyphRect.top;
-    float u1 = m_glyphRect.right;
-    float v1 = m_glyphRect.bottom;
+    float texU0 = m_glyphRect.left;
+    float texV0 = m_glyphRect.top;
+    float texU1 = m_glyphRect.right;
+    float texV1 = m_glyphRect.bottom;
 
     // Triangle 1: (left,top), (left,bottom), (right,top)
     m_vertices[0].m_x = left;
     m_vertices[0].m_y = top;
-    m_vertices[0].m_u = u0;
-    m_vertices[0].m_v = v0;
+    m_vertices[0].m_u = texU0;
+    m_vertices[0].m_v = texV0;
     m_vertices[1].m_x = left;
     m_vertices[1].m_y = bottom;
-    m_vertices[1].m_u = u0;
-    m_vertices[1].m_v = v1;
+    m_vertices[1].m_u = texU0;
+    m_vertices[1].m_v = texV1;
     m_vertices[2].m_x = right;
     m_vertices[2].m_y = top;
-    m_vertices[2].m_u = u1;
-    m_vertices[2].m_v = v0;
+    m_vertices[2].m_u = texU1;
+    m_vertices[2].m_v = texV0;
 
     // Triangle 2: (right,top), (left,bottom), (right,bottom)
     m_vertices[3].m_x = right;
     m_vertices[3].m_y = top;
-    m_vertices[3].m_u = u1;
-    m_vertices[3].m_v = v0;
+    m_vertices[3].m_u = texU1;
+    m_vertices[3].m_v = texV0;
     m_vertices[4].m_x = left;
     m_vertices[4].m_y = bottom;
-    m_vertices[4].m_u = u0;
-    m_vertices[4].m_v = v1;
+    m_vertices[4].m_u = texU0;
+    m_vertices[4].m_v = texV1;
     m_vertices[5].m_x = right;
     m_vertices[5].m_y = bottom;
-    m_vertices[5].m_u = u1;
-    m_vertices[5].m_v = v1;
+    m_vertices[5].m_u = texU1;
+    m_vertices[5].m_v = texV1;
 
     ENGINE_G12_RENDERER *g12 = ViewAs<ENGINE_G12_RENDERER>(lpContext);
     g12->DrawProjectedTriangles((const ENGINE_G12_VERTEX *)m_vertices, font->m_textureHandle);
@@ -216,11 +216,11 @@ int ENGINE_FONT_MANAGER::MeasureWord(int fontIndex, const char *text)
     const unsigned char *p = (const unsigned char *)text;
     while (*p)
     {
-        unsigned char c = *p;
-        if (c == ' ' || c == '\r' || c == '\n' || c == 0)
+        unsigned char character = *p;
+        if (character == ' ' || character == '\r' || character == '\n' || character == 0)
             break;
 
-        unsigned char glyphIndex = font->m_charMap[c];
+        unsigned char glyphIndex = font->m_charMap[character];
         ENGINE_GLYPH_BOUNDS *bounds = &font->m_glyphs[glyphIndex];
         m_glyphRect.left = bounds->m_x0;
         m_glyphRect.right = bounds->m_x1;

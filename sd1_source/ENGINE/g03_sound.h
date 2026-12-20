@@ -61,7 +61,7 @@ void __cdecl G03_LogNoop(void *logger, const char *format, ...);
 // Shared engine globals (owner definitions live in G01/G06; see manifest).
 // ---------------------------------------------------------------------------
 extern CSOUND g_sound;        // 0x713488 (G01)
-extern dword g_7C5564;        // 0x7C5564 (G01)
+extern dword g_soundStateFlags;  // 0x7C5564 (G01)
 extern dword g_soundLockA;    // 0x7C5514 (defined in g03_sound.cpp; G06 name)
 extern dword g_soundLockB;    // 0x7C5518 (defined in g03_sound.cpp; G06 name)
 extern dword g_traceEnabled;  // 0x7C7798 (defined in g03_util.cpp; G06 name)

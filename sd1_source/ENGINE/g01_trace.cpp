@@ -1,7 +1,7 @@
 #include "g01_types.h"
 
 // ---------------------------------------------------------------------------
-// Trace buffer append helpers (Block / dword_7C8E3C).
+// Trace buffer append helpers (Block / g_traceLength).
 // ---------------------------------------------------------------------------
 
 static void AppendTracePart(const char *text)

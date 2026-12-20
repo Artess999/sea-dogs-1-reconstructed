@@ -23,13 +23,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int)
     wc.hCursor = LoadCursorA(NULL, (LPCSTR)0x7F00);
     wc.hbrBackground = (HBRUSH)GetStockObject(4);
     wc.lpszMenuName = NULL;
-    wc.lpszClassName = WindowName;
+    wc.lpszClassName = g_strWindowClassName;
     wc.hIconSm = LoadIconA(NULL, (LPCSTR)0x7F00);
 
     g_hInstance = hInstance;
     RegisterClassExA(&wc);
 
-    HWND hWnd = CreateWindowExA(0, WindowName, WindowName, 0x80000000, 0, 0, 800, 600, NULL, NULL, hInstance, NULL);
+    HWND hWnd = CreateWindowExA(0, g_strWindowClassName, g_strWindowClassName, 0x80000000, 0, 0, 800, 600, NULL, NULL,
+                                hInstance, NULL);
     g_hWnd = hWnd;
     ShowWindow(hWnd, 1);
     UpdateWindow(hWnd);
@@ -44,7 +45,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int)
             TranslateMessage(&Msg);
             DispatchMessageA(&Msg);
         }
-        else if (g_44D70C && g_server.Execute() < 0)
+        else if (g_engineRunning && g_server.Execute() < 0)
         {
             SendMessageA(hWnd, WM_CLOSE, 0, 0);
         }
@@ -66,9 +67,9 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
             if (!EngineServer()->Init(hWnd))
                 return -1;
             g_server.m_unk_49A7C = g_server.m_cursorMode;
-            g_44D708 = g_server.m_frameFlags;
+            g_savedFrameFlags = g_server.m_frameFlags;
             ShowCursor(0);
-            g_44D70C = 1;
+            g_engineRunning = 1;
             return 0;
 
         case WM_DESTROY:
@@ -81,11 +82,11 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
             return 0;
 
         case WM_ACTIVATE:
-            g_44D6FC = (word)wParam;
-            if (g_44D6FC == 1 || g_44D6FC == 2)
+            g_windowActivateState = (word)wParam;
+            if (g_windowActivateState == 1 || g_windowActivateState == 2)
             {
                 g_server.m_cursorMode = g_server.m_unk_49A7C;
-                g_server.SetFrameFlags(g_44D708);
+                g_server.SetFrameFlags(g_savedFrameFlags);
                 g_server.SetSoundEnabled(1);
                 Rect.left = 0;
                 Rect.top = 0;
@@ -93,9 +94,9 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
                 Rect.bottom = g_server.m_config.height;
                 ClipCursor(&Rect);
             }
-            if (g_44D6FC == 0)
+            if (g_windowActivateState == 0)
             {
-                g_44D708 = g_server.m_frameFlags;
+                g_savedFrameFlags = g_server.m_frameFlags;
                 g_server.SetFrameFlags(0);
                 g_server.m_unk_49A7C = g_server.m_cursorMode;
                 g_server.m_cursorMode = 1;
@@ -147,7 +148,7 @@ MCIERROR ENGINE_MCI_VIDEO::Play(const char *fileName)
         m_device = 0;
     }
 
-    m_open.lpstrDeviceType = aAvivideo;
+    m_open.lpstrDeviceType = g_strMciDeviceAvivideo;
     m_open.lpstrElementName = fileName;
     MCIERROR err = mciSendCommandA(0, MCI_OPEN, MCI_OPEN_TYPE | MCI_OPEN_ELEMENT, (DWORD_PTR)&m_open);
     mciGetErrorStringA(err, m_errorText, 0x100);
@@ -182,7 +183,7 @@ MCIERROR ENGINE_MCI_VIDEO::Stop()
 // ---------------------------------------------------------------------------
 // 0x418100: store a global dword and return it.
 // ---------------------------------------------------------------------------
-dword __stdcall SetGlobal711F70(dword value)
+dword __stdcall SetClipScaleB(dword value)
 {
     memcpy(&g_clipScaleB, &value, sizeof(g_clipScaleB));
     return value;

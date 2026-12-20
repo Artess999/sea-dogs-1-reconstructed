@@ -6,22 +6,22 @@ void *__cdecl operator new(unsigned int size);
 // ---------------------------------------------------------------------------
 // Globals owned by the texture/render-context translation unit.
 // ---------------------------------------------------------------------------
-int dword_9A3DE8;             // named texture entries
-int dword_9A3DEC;             // loaded textures
-int dword_9A3DF0;             // loaded texture bytes
-DDSURFACEDESC2 dword_9A3DF8;  // scratch surface descriptor
-char byte_9A3E80[4];          // empty texture name
-char byte_9A3E84[4];          // empty slot name
-byte unk_9A3E88[0x2000];      // scanline conversion buffer
+int g_textureNameCount;                // named texture entries
+int g_loadedTextureCount;              // loaded textures
+int g_loadedTextureBytes;              // loaded texture bytes
+DDSURFACEDESC2 g_surfaceDescScratch;   // scratch surface descriptor
+char g_emptyTextureName[4];            // empty texture name
+char g_emptySlotName[4];               // empty slot name
+byte g_scanlineConvertBuffer[0x2000];  // scanline conversion buffer
 
-int dword_7C5590;  // disable texture downscaling when non-zero
+int g_disableTextureScaling;  // disable texture downscaling when non-zero
 
-G03_TGA_HEADER unk_437978 = {0, 0, 2, {0, 0, 0, 0, 0}, 0, 0, 0, 0, 0x10, 0, {0, 0}};
+G03_TGA_HEADER g_tgaHeader = {0, 0, 2, {0, 0, 0, 0, 0}, 0, 0, 0, 0, 0x10, 0, {0, 0}};
 
-char Mode[4] = "w+b";
+char g_strFileModeWriteBinary[4] = "w+b";
 
-char off_437900[4] = ".tf";
-char asc_437920[2] = "*";
+char g_strExtensionTf[4] = ".tf";
+char g_strAsterisk[2] = "*";
 
 static const GUID g03_iidTexture2 = {0x93281502, 0x8cf8, 0x11d0, {0x89, 0xab, 0x00, 0xa0, 0xc9, 0x05, 0x41, 0x29}};
 
@@ -63,7 +63,7 @@ int ENGINE_CONTEXT::InitTextureCache()
     for (int i = 0; i < 2048; ++i)
     {
         G03_TEXTURE_ENTRY *entry = &m_textureEntries[i];
-        strcpy(entry->m_name, byte_9A3E80);
+        strcpy(entry->m_name, g_emptyTextureName);
         entry->m_width = 0;
         entry->m_height = 0;
         entry->m_usage = 0;
@@ -73,7 +73,7 @@ int ENGINE_CONTEXT::InitTextureCache()
         entry->m_surface = NULL;
         entry->m_texture = NULL;
     }
-    return (int)strlen(byte_9A3E80) + 1;
+    return (int)strlen(g_emptyTextureName) + 1;
 }
 
 // 0x424BF0
@@ -83,7 +83,7 @@ int ENGINE_CONTEXT::ReleaseTextures()
     for (int i = 0; i < 2048; ++i)
     {
         G03_TEXTURE_ENTRY *entry = &m_textureEntries[i];
-        strcpy(entry->m_name, byte_9A3E84);
+        strcpy(entry->m_name, g_emptySlotName);
         if (entry->m_surface)
             result = entry->m_surface->Release();
         if (entry->m_texture)
@@ -96,7 +96,7 @@ int ENGINE_CONTEXT::ReleaseTextures()
 int ENGINE_CONTEXT::CreateTextureResource(const char *name, int, int width, int height, int format, int *outDataIndex)
 {
     char uniqueName[256];
-    wsprintfA(uniqueName, aSTf, name);
+    wsprintfA(uniqueName, g_strTextureFileFormat, name);
 
     int dataIndex = 0;
     while (dataIndex < 2048)
@@ -150,11 +150,11 @@ int ENGINE_CONTEXT::CreateTextureResource(const char *name, int, int width, int 
 int ENGINE_CONTEXT::LoadTextureResource(const char *fileName)
 {
     char str[256];
-    strcpy(str, aResourceTextur);
+    strcpy(str, g_strResourceTexturesDirAlt2);
     strcat(str, fileName);
     char *dot = strrchr(str, '.');
     if (dot)
-        strcpy(dot, off_437900);
+        strcpy(dot, g_strExtensionTf);
 
     for (int i = 0; i < 2048; ++i)
     {
@@ -182,9 +182,9 @@ int ENGINE_CONTEXT::LoadTextureResource(const char *fileName)
     if (hFile == INVALID_HANDLE_VALUE)
     {
         char message[256];
-        sprintf(message, Format, entry->m_name);
+        sprintf(message, g_strCannotOpenTextureFile, entry->m_name);
         ViewAs<ENGINE_SERVER>(&g_server)->SetErrorText(message);
-        strcpy(entry->m_name, asc_437920);
+        strcpy(entry->m_name, g_strAsterisk);
         return -1;
     }
 
@@ -192,7 +192,7 @@ int ENGINE_CONTEXT::LoadTextureResource(const char *fileName)
     memset(&header, 0, sizeof(header));
     DWORD bytesRead = 0;
     ReadFile(hFile, &header, sizeof(header), &bytesRead, NULL);
-    if (dword_7C5590 == 1)
+    if (g_disableTextureScaling == 1)
         m_lowDetail = 1;
     if (m_lowDetail == 1 && header.m_mipCount > 1)
     {
@@ -501,9 +501,9 @@ int ENGINE_CONTEXT::UpdateTextureCache()
     m_availableVidMem = (int)freeMem;
 
     int minFrame = m_frameCounter - m_textureTimeout;
-    dword_9A3DEC = 0;
-    dword_9A3DE8 = 0;
-    dword_9A3DF0 = 0;
+    g_loadedTextureCount = 0;
+    g_textureNameCount = 0;
+    g_loadedTextureBytes = 0;
     int freed = 0;
 
     for (int i = 0; i < 2048; ++i)
@@ -511,11 +511,11 @@ int ENGINE_CONTEXT::UpdateTextureCache()
         G03_TEXTURE_ENTRY *entry = &m_textureEntries[i];
         if (entry->m_name[0] != 0)
         {
-            ++dword_9A3DE8;
+            ++g_textureNameCount;
             if (entry->m_surface)
             {
-                ++dword_9A3DEC;
-                dword_9A3DF0 += 2 * entry->m_width * entry->m_height;
+                ++g_loadedTextureCount;
+                g_loadedTextureBytes += 2 * entry->m_width * entry->m_height;
             }
         }
         if (entry->m_surface)
@@ -534,10 +534,10 @@ int ENGINE_CONTEXT::UpdateTextureCache()
                 DWORD free2 = 0;
                 m_ddraw->GetAvailableVidMem(&availCaps, &total2, &free2);
                 m_availableVidMem = (int)free2;
-                if (!dword_7C5590)
+                if (!g_disableTextureScaling)
                     m_lowDetail = 0;
             }
-            else if (!dword_7C5590 && entry->m_usage > m_lowDetail
+            else if (!g_disableTextureScaling && entry->m_usage > m_lowDetail
                      && (m_availableVidMem - freed) >= 8 * entry->m_width * entry->m_height)
             {
                 entry->m_texture->Release();
@@ -557,54 +557,54 @@ int ENGINE_CONTEXT::UpdateTextureCache()
 // 0x426220
 DDSURFACEDESC2 *ENGINE_CONTEXT::GetTextureDesc(int index)
 {
-    memset(&dword_9A3DF8, 0, sizeof(dword_9A3DF8));
-    dword_9A3DF8.dwSize = sizeof(DDSURFACEDESC2);
+    memset(&g_surfaceDescScratch, 0, sizeof(g_surfaceDescScratch));
+    g_surfaceDescScratch.dwSize = sizeof(DDSURFACEDESC2);
     if (index == -1)
     {
-        m_surface1->GetSurfaceDesc(&dword_9A3DF8);
-        return &dword_9A3DF8;
+        m_surface1->GetSurfaceDesc(&g_surfaceDescScratch);
+        return &g_surfaceDescScratch;
     }
 
     G03_TEXTURE_ENTRY *entry = &m_textureEntries[index];
     if (entry->m_surface)
     {
-        entry->m_surface->GetSurfaceDesc(&dword_9A3DF8);
-        return &dword_9A3DF8;
+        entry->m_surface->GetSurfaceDesc(&g_surfaceDescScratch);
+        return &g_surfaceDescScratch;
     }
 
-    dword_9A3DF8.dwHeight = entry->m_height;
-    dword_9A3DF8.dwWidth = entry->m_width;
-    dword_9A3DF8.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT | DDSD_MIPMAPCOUNT;
-    dword_9A3DF8.ddsCaps.dwCaps = 0x4405008;
-    dword_9A3DF8.dwMipMapCount = 1;
-    dword_9A3DF8.ddpfPixelFormat.dwRGBBitCount = 16;
+    g_surfaceDescScratch.dwHeight = entry->m_height;
+    g_surfaceDescScratch.dwWidth = entry->m_width;
+    g_surfaceDescScratch.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT | DDSD_MIPMAPCOUNT;
+    g_surfaceDescScratch.ddsCaps.dwCaps = 0x4405008;
+    g_surfaceDescScratch.dwMipMapCount = 1;
+    g_surfaceDescScratch.ddpfPixelFormat.dwRGBBitCount = 16;
     if (entry->m_pixelFormat)
     {
-        dword_9A3DF8.ddpfPixelFormat.dwFlags = 0x41;
-        dword_9A3DF8.ddpfPixelFormat.dwRBitMask = 0x7C00;
-        dword_9A3DF8.ddpfPixelFormat.dwGBitMask = 0x3E0;
-        dword_9A3DF8.ddpfPixelFormat.dwBBitMask = 0x1F;
-        dword_9A3DF8.ddpfPixelFormat.dwRGBAlphaBitMask = 0x8000;
-        dword_9A3DF8.dwAlphaBitDepth = 1;
+        g_surfaceDescScratch.ddpfPixelFormat.dwFlags = 0x41;
+        g_surfaceDescScratch.ddpfPixelFormat.dwRBitMask = 0x7C00;
+        g_surfaceDescScratch.ddpfPixelFormat.dwGBitMask = 0x3E0;
+        g_surfaceDescScratch.ddpfPixelFormat.dwBBitMask = 0x1F;
+        g_surfaceDescScratch.ddpfPixelFormat.dwRGBAlphaBitMask = 0x8000;
+        g_surfaceDescScratch.dwAlphaBitDepth = 1;
     }
     else
     {
-        dword_9A3DF8.ddpfPixelFormat.dwFlags = 0x40;
-        dword_9A3DF8.ddpfPixelFormat.dwRBitMask = 0xF800;
-        dword_9A3DF8.ddpfPixelFormat.dwGBitMask = 0x7E0;
-        dword_9A3DF8.ddpfPixelFormat.dwBBitMask = 0x1F;
+        g_surfaceDescScratch.ddpfPixelFormat.dwFlags = 0x40;
+        g_surfaceDescScratch.ddpfPixelFormat.dwRBitMask = 0xF800;
+        g_surfaceDescScratch.ddpfPixelFormat.dwGBitMask = 0x7E0;
+        g_surfaceDescScratch.ddpfPixelFormat.dwBBitMask = 0x1F;
     }
-    return &dword_9A3DF8;
+    return &g_surfaceDescScratch;
 }
 
 // 0x4264E0
 void TakeScreenshot()
 {
-    G03_TGA_HEADER *header = &unk_437978;
+    G03_TGA_HEADER *header = &g_tgaHeader;
     header->m_width = (word)lpContext->m_screenWidth;
     header->m_height = (word)lpContext->m_screenHeight;
 
-    FILE *stream = fopen(aShot0000Tga, Mode);
+    FILE *stream = fopen(g_strScreenshotTgaName, g_strFileModeWriteBinary);
     if (!stream)
         return;
     fwrite(header, 0x14, 1, stream);
@@ -627,7 +627,7 @@ void TakeScreenshot()
             if (g04Context->IsScreenFlipped())
             {
                 WORD *src = (WORD *)rowPtr;
-                WORD *dst = (WORD *)unk_9A3E88;
+                WORD *dst = (WORD *)g_scanlineConvertBuffer;
                 unsigned int count = (unsigned int)pitch >> 1;
                 do
                 {
@@ -637,9 +637,9 @@ void TakeScreenshot()
             }
             else
             {
-                memcpy(unk_9A3E88, rowPtr, pitch);
+                memcpy(g_scanlineConvertBuffer, rowPtr, pitch);
             }
-            fwrite(unk_9A3E88, 2, lpContext->m_screenWidth, stream);
+            fwrite(g_scanlineConvertBuffer, 2, lpContext->m_screenWidth, stream);
             ++row;
             if (row >= height)
                 break;
@@ -649,19 +649,19 @@ void TakeScreenshot()
     g04Context->UnlockScreen();
     fclose(stream);
 
-    ++aShot0000Tga[7];
-    if (aShot0000Tga[7] > '9')
+    ++g_strScreenshotTgaName[7];
+    if (g_strScreenshotTgaName[7] > '9')
     {
-        aShot0000Tga[7] = '0';
-        ++aShot0000Tga[6];
-        if (aShot0000Tga[6] > '9')
+        g_strScreenshotTgaName[7] = '0';
+        ++g_strScreenshotTgaName[6];
+        if (g_strScreenshotTgaName[6] > '9')
         {
-            aShot0000Tga[6] = '0';
-            ++aShot0000Tga[5];
-            if (aShot0000Tga[5] > '9')
+            g_strScreenshotTgaName[6] = '0';
+            ++g_strScreenshotTgaName[5];
+            if (g_strScreenshotTgaName[5] > '9')
             {
-                aShot0000Tga[5] = '0';
-                ++aShot0000Tga[4];
+                g_strScreenshotTgaName[5] = '0';
+                ++g_strScreenshotTgaName[4];
             }
         }
     }

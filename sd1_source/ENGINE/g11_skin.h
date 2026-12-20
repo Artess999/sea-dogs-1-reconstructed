@@ -29,9 +29,9 @@ struct ENGINE_SUBMESH
 {
     int textureIndex;  // +0x00
     float scale;       // +0x04 (used as the shading scale of submesh 1)
-    dword arg2;        // +0x08
-    dword arg3;        // +0x0C
-    dword arg1;        // +0x10
+    dword stageValue2;  // +0x08
+    dword stageValue3;  // +0x0C
+    dword stageValue1;  // +0x10
 };
 
 // Geometry record header.  The cached vertex array immediately follows it at
@@ -161,9 +161,9 @@ extern dword g_geometryCullFlag;                            // 0x44D720
 
 // Core globals shared with the other renderer groups (declared extern here).
 extern byte *g_alphaRamp;              // 0x44D710
-extern float dword_4373F4;             // 0x4373F4 (G04 owner)
+extern float g_secondTextureScale;     // 0x4373F4 (G04 owner)
 extern float g_invZScale;              // 0x4373F8
-extern float flt_437404;               // 0x437404
+extern float g_depthFogScale;          // 0x437404
 extern float g_clipScaleB;             // 0x711F70
 extern float g_activeDepthAlphaScale;  // 0x44D724
 

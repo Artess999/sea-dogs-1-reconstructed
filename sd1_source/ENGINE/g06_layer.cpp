@@ -59,10 +59,10 @@ LAYER::LAYER()
     m_executingId1 = -1;
     m_executingId2 = -1;
 
-    m_unk2CFC = 0;
+    m_unk_2CFC = 0;
     m_defaultData = 0;
     for (i = 0; i < 6; ++i)
-        m_unk2D04[i] = 0;
+        m_unk_2D04[i] = 0;
     m_defaultData = g_gammaRamp;
 
     m_cameraCount = 0;
@@ -167,11 +167,11 @@ int LAYER::AllocateBuffers()
     return 1;
 }
 
-long LAYER::SetLayerRange(long a, long b)
+long LAYER::SetLayerRange(long shareMode, long paused)
 {
-    m_shareMode = a;
-    m_paused = b;
-    return a;
+    m_shareMode = shareMode;
+    m_paused = paused;
+    return shareMode;
 }
 
 int LAYER::Init(ENGINE_IDF *idf, long layerId, long layerIndex)
@@ -202,9 +202,9 @@ void LAYER::SetLayerIndex(long index)
 // ---------------------------------------------------------------------------
 // Small server hook method (vtable 0x431CA8 slot 1, reference 0x4030D0).
 // ---------------------------------------------------------------------------
-long SERVER_HOOK_API::Hook(long a)
+long SERVER_HOOK_API::Hook(long fileName)
 {
-    return (long)g_server.PlayMovie((const char *)a);
+    return (long)g_server.PlayMovie((const char *)fileName);
 }
 
 // ---------------------------------------------------------------------------
@@ -214,14 +214,14 @@ void __stdcall VectorConstruct(void *base, dword stride, int count, ENGINE_CTOR_
 {
     if ((int)((dword)count - 1) < 0)
         return;
-    int n = count;
-    byte *p = (byte *)base;
+    int remaining = count;
+    byte *cursor = (byte *)base;
     do
     {
-        ctor(p);
-        p += stride;
-        --n;
-    } while (n);
+        ctor(cursor);
+        cursor += stride;
+        --remaining;
+    } while (remaining);
 }
 
 // ---------------------------------------------------------------------------
@@ -244,7 +244,7 @@ int __cdecl ApiBaseConSendMessage(API_BASE_CON *target, long message, long desti
 // ---------------------------------------------------------------------------
 dword g_controlFlags;
 dword g_activeEntityId;
-byte g_global7C87F4;
+byte g_debugLineHeight;
 float g_sensitivity;
 dword g_displaySizeA;
 dword g_displaySizeB;
@@ -253,11 +253,11 @@ dword g_displayOtherB;
 dword g_globalVars1[4];
 dword g_soundVarsA[3];
 dword g_soundVarsB[3];
-byte g_global7C54B4;
-byte g_global7C54C0;
-byte g_global7C54CC;
-byte g_global7C54D8;
-byte g_global7C54F8;
+byte g_unk_7C54B4;
+byte g_unk_7C54C0;
+byte g_unk_7C54CC;
+byte g_unk_7C54D8;
+byte g_unk_7C54F8;
 ENGINE_MESSAGE_BUFFER g_defaultMessage;
 word g_screenSaveBuffer[0x800];
-float flt_4312A4 = -1.0f;
+float g_f_negOne = -1.0f;

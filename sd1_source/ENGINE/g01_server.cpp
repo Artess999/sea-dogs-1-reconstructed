@@ -81,13 +81,13 @@ const char *ENGINE_CONTEXT::SetDisplayMode(int mode, int width, int height, int 
 }
 
 // 0x4180a0: queue a rectangle/entity command through the render subsystem.
-dword ENGINE_CONTEXT::SendEntityCommand(dword a2, int a3, dword a4)
+dword ENGINE_CONTEXT::SendEntityCommand(dword vertices, int vertexCount, dword textureId)
 {
-    m_renderCounter += (dword)(a3 / 3);
-    ViewAs<ENGINE_CONTEXT>(this)->BindTexture((int)a4, 0);
+    m_renderCounter += (dword)(vertexCount / 3);
+    ViewAs<ENGINE_CONTEXT>(this)->BindTexture((int)textureId, 0);
 
     RENDER_DEVICE *dev = m_renderDevice;
-    return dev->m_vtable->m_slot70(dev, 4, 0x1C4, a2, (dword)a3, 0x1C);
+    return dev->m_vtable->m_drawPrimitive(dev, 4, 0x1C4, vertices, (dword)vertexCount, 0x1C);
 }
 
 // ---------------------------------------------------------------------------
@@ -112,24 +112,24 @@ SERVER::SERVER()  // 0x41e530
 
     m_cursorTexture = 0xFFFFFFFF;
     m_timeScale = 1.0f;
-    m_unk_49A58 = 0;
-    m_unk_49A74 = 1;
-    g_77DD20 = 0;
+    m_overrideDelta = 0;
+    m_frameActive = 1;
+    g_lightCache = 0;
     m_cursorCenter.x = 0;
     m_cursorCenter.y = 0;
     SetupCursor(2, NULL);
 
-    m_unk_498B8 = 0;
+    m_auxHandle = 0;
     m_unk_498BC = 0;
     m_unk_36B78 = 0;
     m_cursorSaved.x = 0;
     m_cursorSaved.y = 0;
 
     memset(m_unk_0410, 0, sizeof(m_unk_0410));
-    m_api.m_49A4C = 0;
-    m_unk_49A54 = 0;
+    m_api.m_endSceneCountdown = 0;
+    m_restartRequested = 0;
 
-    strcpy(m_config.language, aEnglish_0);
+    strcpy(m_config.language, g_strEnglishLocale);
     m_config.unk_20 = 1;
     m_config.errorFlag = 0;
     m_config.unk_AC = 0;
@@ -140,7 +140,7 @@ SERVER::SERVER()  // 0x41e530
     m_unk_49A68 = 0;
     m_unk_49A6C = 0;
     m_unk_49A70 = 0;
-    m_unk_49A78 = 0;
+    m_exclusiveLayerActive = 0;
 }
 
 SERVER::~SERVER()  // 0x41e760
@@ -153,13 +153,13 @@ MCIERROR SERVER::PlayMovie(const char *fileName)
     if (GetAsyncKeyState(VK_SHIFT) < 0)
         return 0;
 
-    g_7C5564 |= 3;
+    g_soundStateFlags |= 3;
     g_sound.StopAllVoices();
     g_sound.ReleaseStreams();
     MCIERROR err = g_mciVideo.Play(fileName);
-    m_unk_49A74 = 0;
+    m_frameActive = 0;
     ViewAs<EngineRenderDevice>(lpContext)->FlipToGDISurface();
-    g_9A3DDC = 1;
+    g_moviePlaying = 1;
     return err;
 }
 
@@ -174,10 +174,10 @@ dword SERVER::ProcessSystemMessageDirect(dword msg, dword wParam, dword lParam)
             case VK_RETURN:
                 if (m_unk_36B7C)
                 {
-                    dword v = m_unk_477BC;
-                    m_frameFlags = v;
-                    if (v)
-                        m_unk_49A74 = 1;
+                    dword savedFlags = m_unk_477BC;
+                    m_frameFlags = savedFlags;
+                    if (savedFlags)
+                        m_frameActive = 1;
                     m_unk_36B7C = 0;
                     m_messageCount = 0;
                     GetAsyncKeyState(VK_CONTROL);
@@ -187,20 +187,20 @@ dword SERVER::ProcessSystemMessageDirect(dword msg, dword wParam, dword lParam)
 
             case VK_SHIFT:
                 g_typedBuffer[0] = 0;
-                g_9A3DD0 = 0;
+                g_typedCharCount = 0;
                 break;
 
             case VK_ESCAPE:
-                if (g_9A3DDC)
+                if (g_moviePlaying)
                 {
                     g_mciVideo.Stop();
-                    g_9A3DDC = 0;
-                    if (g_9A3DD8)
+                    g_moviePlaying = 0;
+                    if (g_intermediateMoviePlayed)
                     {
-                        m_unk_49A74 = 1;
-                        if (m_api.m_49A50)
+                        m_frameActive = 1;
+                        if (m_api.m_soundEnabled)
                         {
-                            g_7C5564 |= 3;
+                            g_soundStateFlags |= 3;
                             if (!g_sound.InitDirectSound(m_hwnd))
                             {
                                 m_config.unk_20 = 1;
@@ -210,16 +210,16 @@ dword SERVER::ProcessSystemMessageDirect(dword msg, dword wParam, dword lParam)
                         GetAsyncKeyState(VK_CONTROL);
                         return 1;
                     }
-                    g_9A3DD8 = 1;
+                    g_intermediateMoviePlayed = 1;
                     if (GetAsyncKeyState(VK_SHIFT) < 0)
                         return 1;
-                    g_7C5564 |= 3;
+                    g_soundStateFlags |= 3;
                     g_sound.StopAllVoices();
                     g_sound.ReleaseStreams();
-                    g_mciVideo.Play(aResourceWorlds_1);
-                    m_unk_49A74 = 0;
+                    g_mciVideo.Play(g_strResourceWorldsLogo2AviAlt);
+                    m_frameActive = 0;
                     ViewAs<EngineRenderDevice>(lpContext)->FlipToGDISurface();
-                    g_9A3DDC = 1;
+                    g_moviePlaying = 1;
                     return 1;
                 }
                 break;
@@ -231,16 +231,16 @@ dword SERVER::ProcessSystemMessageDirect(dword msg, dword wParam, dword lParam)
 
             default:
             {
-                int idx = (int)g_9A3DD0;
+                int idx = (int)g_typedCharCount;
                 if (idx < 0 || idx >= 0x3F)
                     idx = 0;
                 g_typedBuffer[idx] = (char)wParam;
                 g_typedBuffer[idx + 1] = 0;
-                g_9A3DD0 = idx + 1;
-                if (_strcmpi(g_typedBuffer, aBeyondTheLimit) == 0)
+                g_typedCharCount = idx + 1;
+                if (_strcmpi(g_typedBuffer, g_strCheatBeyondTheLimit) == 0)
                 {
-                    g_9A3DD4 = 1;
-                    g_9A3DD0 = 0;
+                    g_cheatFlag = 1;
+                    g_typedCharCount = 0;
                 }
                 break;
             }
@@ -260,13 +260,13 @@ dword SERVER::ProcessSystemMessageDirect(dword msg, dword wParam, dword lParam)
     if (msg == 0x3B9 && wParam == 1)
     {
         g_mciVideo.Stop();
-        g_9A3DDC = 0;
-        if (g_9A3DD8)
+        g_moviePlaying = 0;
+        if (g_intermediateMoviePlayed)
         {
-            m_unk_49A74 = 1;
-            if (m_api.m_49A50)
+            m_frameActive = 1;
+            if (m_api.m_soundEnabled)
             {
-                g_7C5564 |= 3;
+                g_soundStateFlags |= 3;
                 if (!g_sound.InitDirectSound(m_hwnd))
                 {
                     m_config.unk_20 = 1;
@@ -276,16 +276,16 @@ dword SERVER::ProcessSystemMessageDirect(dword msg, dword wParam, dword lParam)
             GetAsyncKeyState(VK_CONTROL);
             return 1;
         }
-        g_9A3DD8 = 1;
+        g_intermediateMoviePlayed = 1;
         if (GetAsyncKeyState(VK_SHIFT) < 0)
             return 1;
-        g_7C5564 |= 3;
+        g_soundStateFlags |= 3;
         g_sound.StopAllVoices();
         g_sound.ReleaseStreams();
-        g_mciVideo.Play(aResourceWorlds_0);
-        m_unk_49A74 = 0;
+        g_mciVideo.Play(g_strResourceWorldsLogo2Avi);
+        m_frameActive = 0;
         ViewAs<EngineRenderDevice>(lpContext)->FlipToGDISurface();
-        g_9A3DDC = 1;
+        g_moviePlaying = 1;
         return 1;
     }
 
@@ -301,13 +301,13 @@ int SERVER::Execute()
         if ((int)m_config.unk_AC > 0)
             Sleep(m_config.unk_AC);
 
-        if (m_unk_49A54)
+        if (m_restartRequested)
         {
             ViewAs<ENGINE_SERVER>(this)->HardwareRestart();
             return 0;
         }
 
-        if (m_unk_36AE8 == 0x0B)
+        if (m_exitCode == 0x0B)
             return -1;
 
         if (m_unk_36B7C)
@@ -319,7 +319,7 @@ int SERVER::Execute()
             return 0;
         }
 
-        if (!m_unk_49A74)
+        if (!m_frameActive)
         {
             for (int i = 0; i < (int)m_messageCount; ++i)
                 ProcessSystemMessageDirect(m_messages[i].message, m_messages[i].wParam, m_messages[i].lParam);
@@ -327,7 +327,7 @@ int SERVER::Execute()
             return 0;
         }
 
-        if (g_9A3DDC)
+        if (g_moviePlaying)
         {
             for (int i = 0; i < (int)m_messageCount; ++i)
                 ProcessSystemMessageDirect(m_messages[i].message, m_messages[i].wParam, m_messages[i].lParam);
@@ -340,9 +340,9 @@ int SERVER::Execute()
         g_traceBuffer = 0;
         g_traceLength = 0;
 
-        m_deltaTime = m_timer1.Update();
-        if (m_unk_49A58)
-            m_deltaTime = m_unk_49A5C;
+        m_deltaTime = m_frameTimer.Update();
+        if (m_overrideDelta)
+            m_deltaTime = m_overrideDeltaValue;
 
         double scaled = TruncToDouble(m_deltaTime) * (double)m_timeScale;
         m_deltaTime = TruncToDword(scaled);
@@ -356,12 +356,12 @@ int SERVER::Execute()
             catch (char *text)
             {
                 g_logPointer->v01(text);
-                g_logPointer->v01(aExclusiveentit);
+                g_logPointer->v01(g_strTraceExclusiveEntityExecute);
                 throw;
             }
             catch (...)
             {
-                g_logPointer->v01(aExclusiveentit);
+                g_logPointer->v01(g_strTraceExclusiveEntityExecute);
                 throw;
             }
         }
@@ -384,12 +384,12 @@ int SERVER::Execute()
         catch (char *text)
         {
             g_logPointer->v01(text);
-            g_logPointer->v01(aServerExecuteL);
+            g_logPointer->v01(g_strTraceServerExecuteLayers);
             throw;
         }
         catch (...)
         {
-            g_logPointer->v01(aServerExecuteL);
+            g_logPointer->v01(g_strTraceServerExecuteLayers);
             throw;
         }
 
@@ -406,12 +406,12 @@ int SERVER::Execute()
         catch (char *text)
         {
             g_logPointer->v01(text);
-            g_logPointer->v01(aCsoundExecuteD);
+            g_logPointer->v01(g_strTraceSoundExecute);
             throw;
         }
         catch (...)
         {
-            g_logPointer->v01(aCsoundExecuteD);
+            g_logPointer->v01(g_strTraceSoundExecute);
             throw;
         }
 
@@ -430,21 +430,21 @@ int SERVER::Execute()
             m_unk_477BC = m_frameFlags;
             m_api4.m_unk_08 = 0;
             m_frameFlags = 1;
-            m_unk_49A74 = 1;
+            m_frameActive = 1;
             m_unk_36B7C = 1;
         }
         return 0;
     }
     catch (...)
     {
-        AppendTrace(aServerExecute);
+        AppendTrace(g_strTraceServerExecute);
         WriteTraceLog(g_traceBuffer);
         if (m_config.errorFlag)
         {
             m_unk_477BC = m_frameFlags;
             m_api4.m_unk_08 = 0;
             m_frameFlags = 1;
-            m_unk_49A74 = 1;
+            m_frameActive = 1;
             m_unk_36B7C = 1;
         }
         return 0;
@@ -457,7 +457,7 @@ dword SERVER::SetFrameFlags(dword flags)
 {
     m_frameFlags = flags;
     if (flags)
-        m_unk_49A74 = 1;
+        m_frameActive = 1;
     return flags;
 }
 
@@ -520,7 +520,7 @@ POINT *SERVER::GetCursorPosPtr()
 // 0x422b90.
 void SERVER::NotifyExclusiveLayer()
 {
-    if (!m_unk_49A78)
+    if (!m_exclusiveLayerActive)
         return;
     if (!m_exclusiveEntity)
         return;

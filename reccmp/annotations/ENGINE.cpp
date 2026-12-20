@@ -55,13 +55,13 @@
 // ?InitBase@ENGINE_API_OBJECT@@UAEKPAX@Z
 
 // FUNCTION: ENGINE 0x004010D0 SYMBOL
-// ?SetParams@ENGINE_API_OBJECT@@UAEKMMMMMM@Z
+// ?SetAllValues@ENGINE_API_OBJECT@@UAEKMMMMMM@Z
 
 // FUNCTION: ENGINE 0x00401120 SYMBOL
 // ?SetValue@ENGINE_API_OBJECT@@UAEKKM@Z
 
 // FUNCTION: ENGINE 0x00401140 SYMBOL
-// ?Notify1@ENGINE_API_OBJECT@@UAEKPAXK@Z
+// ?f4@ENGINE_API_OBJECT@@UAEKPAXK@Z
 
 // FUNCTION: ENGINE 0x00401150 SYMBOL
 // ?BeginFrame@ENGINE_2D_API@@UAEXXZ
@@ -109,136 +109,136 @@
 // ?SaveScreenTga@ENGINE_2D_API@@UAEJJPBD@Z
 
 // FUNCTION: ENGINE 0x00401620 SYMBOL
-// ?Is40B650@ENGINE_CORE_API@@UAEJKK@Z
+// ?LoadTexture@ENGINE_CORE_API@@UAEJKK@Z
 
 // FUNCTION: ENGINE 0x00401640 SYMBOL
-// ?Call40B820@ENGINE_CORE_API@@UAEXK@Z
+// ?FreeTexture@ENGINE_CORE_API@@UAEXK@Z
 
 // FUNCTION: ENGINE 0x00401660 SYMBOL
-// ?Call40B850@ENGINE_CORE_API@@UAEJKKKK@Z
+// ?GetTextureInfo@ENGINE_CORE_API@@UAEJKKKK@Z
 
 // FUNCTION: ENGINE 0x00401690 SYMBOL
-// ?Call40B8A0@ENGINE_CORE_API@@UAEXK@Z
+// ?TextureSlotUnused@ENGINE_CORE_API@@UAEXK@Z
 
 // FUNCTION: ENGINE 0x004016B0 SYMBOL
-// ?Is40B8B0@ENGINE_CORE_API@@UAEJKK@Z
+// ?BindTextureSlot@ENGINE_CORE_API@@UAEJKK@Z
 
 // FUNCTION: ENGINE 0x004016D0 SYMBOL
-// ?Find424E90@ENGINE_CORE_API@@UAEJK@Z
+// ?LoadTextureResource@ENGINE_CORE_API@@UAEJK@Z
 
 // FUNCTION: ENGINE 0x004016F0 SYMBOL
 // ?GetContextSlot@ENGINE_CORE_API@@UAEPAUENGINE_CONTEXT_SLOT@@K@Z
 
 // FUNCTION: ENGINE 0x00401720 SYMBOL
-// ?Call426220@ENGINE_CORE_API@@UAEJK@Z
+// ?GetTextureDesc@ENGINE_CORE_API@@UAEJK@Z
 
 // FUNCTION: ENGINE 0x00401740 SYMBOL
-// ?RenderState8@ENGINE_CORE_API@@UAEXKKKKKKKK@Z
+// ?SetRenderStateBlock@ENGINE_CORE_API@@UAEXKKKKKKKK@Z
 
 // FUNCTION: ENGINE 0x00401750 SYMBOL
-// ?DrawSprite3D@ENGINE_CORE_API@@UAEXKKK@Z
+// ?DrawClippedPolygon@ENGINE_CORE_API@@UAEXKKK@Z
 
 // FUNCTION: ENGINE 0x00401770 SYMBOL
-// ?DrawGeneral9@ENGINE_CORE_API@@UAEXMKMMKMKKK@Z
+// ?DrawGridSprite@ENGINE_CORE_API@@UAEXMKMMKMKKK@Z
 
 // FUNCTION: ENGINE 0x004017B0 SYMBOL
-// ?Call41D160@ENGINE_CORE_API@@UAEXKK@Z
+// ?DrawProjectedTriangles@ENGINE_CORE_API@@UAEXKK@Z
 
 // FUNCTION: ENGINE 0x004017D0 SYMBOL
-// ?Call41D5A0@ENGINE_CORE_API@@UAEXK@Z
+// ?DrawMesh@ENGINE_CORE_API@@UAEXK@Z
 
 // FUNCTION: ENGINE 0x004017F0 SYMBOL
-// ?RemoveLayerObjects@ENGINE_CORE_API@@UAEXK@Z
+// ?AnimateInstance@ENGINE_CORE_API@@UAEXK@Z
 
 // FUNCTION: ENGINE 0x00401810 SYMBOL
 // ?SetGamma@ENGINE_CORE_API@@UAEXM@Z
 
 // FUNCTION: ENGINE 0x00401830 SYMBOL
-// ?CacheCall16@ENGINE_CORE_API@@UAEKK@Z
+// ?IsInstanceVisible@ENGINE_CORE_API@@UAEKK@Z
 
 // FUNCTION: ENGINE 0x00401850 SYMBOL
-// ?CacheCall17@ENGINE_CORE_API@@UAEMKM@Z
+// ?GetInstanceDistance@ENGINE_CORE_API@@UAEMKM@Z
 
 // FUNCTION: ENGINE 0x00401870 SYMBOL
-// ?Check18@ENGINE_CORE_API@@UAEJKKK@Z
+// ?CheckObjectState@ENGINE_CORE_API@@UAEJKKK@Z
 
 // FUNCTION: ENGINE 0x00401880 SYMBOL
-// ?CacheCall19@ENGINE_CORE_API@@UAEMMMM@Z
+// ?GetBounds@ENGINE_CORE_API@@UAEMMMM@Z
 
 // FUNCTION: ENGINE 0x004018A0 SYMBOL
-// ?CacheCall20@ENGINE_CORE_API@@UAEJK@Z
+// ?GetFrameCount@ENGINE_CORE_API@@UAEJK@Z
 
 // FUNCTION: ENGINE 0x004018C0 SYMBOL
-// ?CacheCall21@ENGINE_CORE_API@@UAEJKKKK@Z
+// ?GetTrack@ENGINE_CORE_API@@UAEJKKKK@Z
 
 // FUNCTION: ENGINE 0x004018F0 SYMBOL
-// ?CacheCall22@ENGINE_CORE_API@@UAEMM@Z
+// ?GetAnimTime@ENGINE_CORE_API@@UAEMM@Z
 
 // FUNCTION: ENGINE 0x00401910 SYMBOL
-// ?CacheCall23@ENGINE_CORE_API@@UAEMKM@Z
+// ?ComputeAnimation@ENGINE_CORE_API@@UAEMKM@Z
 
 // FUNCTION: ENGINE 0x00401930 SYMBOL
-// ?CacheCall24@ENGINE_CORE_API@@UAEJK@Z
+// ?GetAnimIndex@ENGINE_CORE_API@@UAEJK@Z
 
 // FUNCTION: ENGINE 0x00401950 SYMBOL
-// ?CacheCall25@ENGINE_CORE_API@@UAEJKK@Z
+// ?SetAnimIndex@ENGINE_CORE_API@@UAEJKK@Z
 
 // FUNCTION: ENGINE 0x00401970 SYMBOL
-// ?ServerCall26@ENGINE_CORE_API@@UAEXK@Z
+// ?RenderCoreItem@ENGINE_CORE_API@@UAEXK@Z
 
 // FUNCTION: ENGINE 0x00401990 SYMBOL
-// ?Call40C030@ENGINE_CORE_API@@UAEXKK@Z
+// ?SetRenderState@ENGINE_CORE_API@@UAEXKK@Z
 
 // FUNCTION: ENGINE 0x004019B0 SYMBOL
-// ?Call40C050@ENGINE_CORE_API@@UAEJKK@Z
+// ?GetRenderState@ENGINE_CORE_API@@UAEJKK@Z
 
 // FUNCTION: ENGINE 0x004019D0 SYMBOL
-// ?GetLayerData29@ENGINE_CORE_API@@UAEPAXXZ
+// ?GetLayerData@ENGINE_CORE_API@@UAEPAXXZ
 
 // FUNCTION: ENGINE 0x00401A00 SYMBOL
-// ?ReleaseModels30@ENGINE_CORE_API@@UAEXXZ
+// ?ResetLayerLights@ENGINE_CORE_API@@UAEXXZ
 
 // FUNCTION: ENGINE 0x00401A10 SYMBOL
-// ?CacheCall31@ENGINE_CORE_API@@UAEJKKKKKK@Z
+// ?QueryCollision@ENGINE_CORE_API@@UAEJKKKKKK@Z
 
 // FUNCTION: ENGINE 0x00401A40 SYMBOL
-// ?CacheCall32@ENGINE_CORE_API@@UAEMKKKKKKKK@Z
+// ?TraceModel@ENGINE_CORE_API@@UAEMKKKKKKKK@Z
 
 // FUNCTION: ENGINE 0x00401A80 SYMBOL
-// ?Call40C070@ENGINE_CORE_API@@UAEXKKK@Z
+// ?ProjectToScreen@ENGINE_CORE_API@@UAEXKKK@Z
 
 // FUNCTION: ENGINE 0x00401AA0 SYMBOL
-// ?Call40C110@ENGINE_CORE_API@@UAEXKKK@Z
+// ?UnprojectFromScreen@ENGINE_CORE_API@@UAEXKKK@Z
 
 // FUNCTION: ENGINE 0x00401AC0 SYMBOL
-// ?TransformVector2@ENGINE_CORE_API@@UAEXPBUENGINE_FLOAT3@@0@Z
+// ?UpdateCamera@ENGINE_CORE_API@@UAEXPBUENGINE_FLOAT3@@0@Z
 
 // FUNCTION: ENGINE 0x00401AF0 SYMBOL
-// ?LayerCall37@ENGINE_CORE_API@@UAEXK@Z
+// ?UpdateEntityTransform@ENGINE_CORE_API@@UAEXK@Z
 
 // FUNCTION: ENGINE 0x00401B10 SYMBOL
-// ?Call41DF50@ENGINE_CORE_API@@UAEXK@Z
+// ?ApplyTransform@ENGINE_CORE_API@@UAEXK@Z
 
 // FUNCTION: ENGINE 0x00401B30 SYMBOL
-// ?ModelCall38@ENGINE_CORE_API@@UAEJXZ
+// ?AddLight@ENGINE_CORE_API@@UAEJXZ
 
 // FUNCTION: ENGINE 0x00401B50 SYMBOL
-// ?ModelCall39@ENGINE_CORE_API@@UAEXK@Z
+// ?RemoveLight@ENGINE_CORE_API@@UAEXK@Z
 
 // FUNCTION: ENGINE 0x00401B70 SYMBOL
-// ?ModelCall40@ENGINE_CORE_API@@UAEJK@Z
+// ?GetLight@ENGINE_CORE_API@@UAEJK@Z
 
 // FUNCTION: ENGINE 0x00401B90 SYMBOL
-// ?ModelCall41@ENGINE_CORE_API@@UAEXKKK@Z
+// ?RealizeLightNode@ENGINE_CORE_API@@UAEXKKK@Z
 
 // FUNCTION: ENGINE 0x00401BD0 SYMBOL
-// ?Call40C2A0@ENGINE_CORE_API@@UAE_NKKK@Z
+// ?SetGlobalParam@ENGINE_CORE_API@@UAE_NKKK@Z
 
 // FUNCTION: ENGINE 0x00401BF0 SYMBOL
-// ?Call40C2C0@ENGINE_CORE_API@@UAEXKKK@Z
+// ?SetTextureStageState@ENGINE_CORE_API@@UAEXKKK@Z
 
 // FUNCTION: ENGINE 0x00401C10 SYMBOL
-// ?Call40C2F0@ENGINE_CORE_API@@UAEXKKKKKK@Z
+// ?DrawSpriteQuads@ENGINE_CORE_API@@UAEXKKKKKK@Z
 
 // FUNCTION: ENGINE 0x00401C40 SYMBOL
 // ?v01@API_BASE_CON@@UAEJJJ@Z
@@ -274,7 +274,7 @@
 // ?v14@API_BASE_CON@@UAEPAXXZ
 
 // FUNCTION: ENGINE 0x00401D80 SYMBOL
-// ?Notify3@ENGINE_API_OBJECT@@UAEKPAX@Z
+// ?ProcessMessage@ENGINE_API_OBJECT@@UAEKPAX@Z
 
 // FUNCTION: ENGINE 0x00401D90 SYMBOL
 // ?v16@API_BASE_CON@@UAEJJJ@Z
@@ -526,10 +526,10 @@
 // ?PlaySoundA@ENGINE_SOUND_API@@UAEJPADKK@Z
 
 // FUNCTION: ENGINE 0x00402ED0 SYMBOL
-// ?SoundMethod2@ENGINE_SOUND_API@@UAEJKKK@Z
+// ?SetSoundParam@ENGINE_SOUND_API@@UAEJKKK@Z
 
 // FUNCTION: ENGINE 0x00402F00 SYMBOL
-// ?SoundMethod3@ENGINE_SOUND_API@@UAEXKPAX@Z
+// ?ControlSound@ENGINE_SOUND_API@@UAEXKPAX@Z
 
 // FUNCTION: ENGINE 0x00402F30 SYMBOL
 // ?LoadMusic@ENGINE_SOUND_API@@UAEXPADPAX@Z
@@ -538,28 +538,28 @@
 // ?SetSoundParams@ENGINE_SOUND_API@@UAEXKKKKKK@Z
 
 // FUNCTION: ENGINE 0x00402FE0 SYMBOL
-// ?SoundMethod6@ENGINE_SOUND_API@@UAEXK@Z
+// ?ControlMusic@ENGINE_SOUND_API@@UAEXK@Z
 
 // FUNCTION: ENGINE 0x00403000 SYMBOL
-// ?GetSoundFloat7@ENGINE_SOUND_API@@UAEMK@Z
+// ?GetMusicProgress@ENGINE_SOUND_API@@UAEMK@Z
 
 // FUNCTION: ENGINE 0x00403030 SYMBOL
-// ?SoundMethod8@ENGINE_SOUND_API@@UAEXK@Z
+// ?ReleaseSound@ENGINE_SOUND_API@@UAEXK@Z
 
 // FUNCTION: ENGINE 0x00403050 SYMBOL
-// ?SoundMethod9@ENGINE_SOUND_API@@UAEXM@Z
+// ?SetMasterVolume@ENGINE_SOUND_API@@UAEXM@Z
 
 // FUNCTION: ENGINE 0x00403070 SYMBOL
-// ?IsSoundFlag10@ENGINE_SOUND_API@@UAEKXZ
+// ?IsMusicAvailable@ENGINE_SOUND_API@@UAEKXZ
 
 // FUNCTION: ENGINE 0x00403080 SYMBOL
-// ?IsSoundFlag11@ENGINE_SOUND_API@@UAEKXZ
+// ?IsSoundAvailable@ENGINE_SOUND_API@@UAEKXZ
 
 // FUNCTION: ENGINE 0x00403090 SYMBOL
-// ?SoundMethod13@ENGINE_SOUND_API@@UAEKPAD@Z
+// ?IsSoundPlaying@ENGINE_SOUND_API@@UAEKPAD@Z
 
 // FUNCTION: ENGINE 0x004030B0 SYMBOL
-// ?SoundMethod12@ENGINE_SOUND_API@@UAEKK@Z
+// ?IsSoundPlayingId@ENGINE_SOUND_API@@UAEKK@Z
 
 // FUNCTION: ENGINE 0x004030D0 SYMBOL
 // ?PlayMovie@SERVER_API_4@@UAEKPBD@Z
@@ -664,10 +664,10 @@
 // ?ApplyColor@FontTextureCache@@QAEKEEE@Z
 
 // FUNCTION: ENGINE 0x004087E0 SYMBOL
-// ?SetPageField3C@FontTextureCache@@QAEKK@Z
+// ?SetCurrentPageAux@FontTextureCache@@QAEKK@Z
 
 // FUNCTION: ENGINE 0x00408800 SYMBOL
-// ?GetPageField4C@FontTextureCache@@QAEKXZ
+// ?GetCurrentPageFontHeight@FontTextureCache@@QAEKXZ
 
 // FUNCTION: ENGINE 0x00408820 SYMBOL
 // ?MeasureCurrentText@FontTextureCache@@QAEKPAE@Z
@@ -934,7 +934,7 @@
 // ?DrawInstanceSimple@G04_CACHE@@QAEHPAUG04_TEXTURE_INSTANCE@@@Z
 
 // FUNCTION: ENGINE 0x00410920 SYMBOL
-// ?sub_410920@@YGHHH@Z
+// ?G04_IsInstanceVisible@@YGHHH@Z
 
 // FUNCTION: ENGINE 0x00410A50 SYMBOL
 // ?GetInstanceDistance@G04_CACHE@@QAEMHH@Z
@@ -1051,28 +1051,28 @@
 // ??1ICoreApi@@UAE@XZ
 
 // FUNCTION: ENGINE 0x00411B30 SYMBOL
-// ?RenderState8@ICoreApi@@UAEXKKKKKKKK@Z
+// ?SetRenderStateBlock@ICoreApi@@UAEXKKKKKKKK@Z
 
 // FUNCTION: ENGINE 0x00411B40 SYMBOL
-// ?DrawGeneral9@ICoreApi@@UAEXMKMMKMKKK@Z
+// ?DrawGridSprite@ICoreApi@@UAEXMKMMKMKKK@Z
 
 // FUNCTION: ENGINE 0x00411B50 SYMBOL
-// ?CacheCall17@ICoreApi@@UAEMKM@Z
+// ?GetInstanceDistance@ICoreApi@@UAEMKM@Z
 
 // FUNCTION: ENGINE 0x00411B60 SYMBOL
-// ?CacheCall19@ICoreApi@@UAEMMMM@Z
+// ?GetBounds@ICoreApi@@UAEMMMM@Z
 
 // FUNCTION: ENGINE 0x00411B70 SYMBOL
-// ?CacheCall23@ICoreApi@@UAEMKM@Z
+// ?ComputeAnimation@ICoreApi@@UAEMKM@Z
 
 // FUNCTION: ENGINE 0x00411B80 SYMBOL
-// ?CacheCall31@ICoreApi@@UAEJKKKKKK@Z
+// ?QueryCollision@ICoreApi@@UAEJKKKKKK@Z
 
 // FUNCTION: ENGINE 0x00411B90 SYMBOL
-// ?CacheCall32@ICoreApi@@UAEMKKKKKKKK@Z
+// ?TraceModel@ICoreApi@@UAEMKKKKKKKK@Z
 
 // FUNCTION: ENGINE 0x00411BA0 SYMBOL
-// ?Call40C2A0@ICoreApi@@UAE_NKKK@Z
+// ?SetGlobalParam@ICoreApi@@UAE_NKKK@Z
 
 // FUNCTION: ENGINE 0x00411BB0 SYMBOL
 // ??_GICoreApi@@UAEPAXI@Z
@@ -1087,7 +1087,7 @@
 // ?SetSoundParams@ISoundApi@@UAEXKKKKKK@Z
 
 // FUNCTION: ENGINE 0x00411C10 SYMBOL
-// ?GetSoundFloat7@ISoundApi@@UAEMK@Z
+// ?GetMusicProgress@ISoundApi@@UAEMK@Z
 
 // FUNCTION: ENGINE 0x00411C20 SYMBOL
 // ??_EISoundApi@@UAEPAXI@Z
@@ -1315,7 +1315,7 @@
 // ?SendEntityCommand@ENGINE_CONTEXT@@QAEKKHK@Z
 
 // FUNCTION: ENGINE 0x00418100 SYMBOL
-// ?SetGlobal711F70@@YGKK@Z
+// ?SetClipScaleB@@YGKK@Z
 
 // FUNCTION: ENGINE 0x00418110 SYMBOL
 // ?RenderGeometry@ENGINE@@QAEXHHK@Z
@@ -1675,13 +1675,13 @@
 // reference address order).
 
 // GLOBAL: ENGINE 0x00431240
-char aApiBaseConSend[96];
+char g_strTraceApiBaseConSend[96];
 
 // GLOBAL: ENGINE 0x004312A0
 const float g_f_zero;
 
 // GLOBAL: ENGINE 0x004312A4
-const float flt_4312A4;
+const float g_f_negOne;
 
 // GLOBAL: ENGINE 0x004312A8
 const double g_d_zero;
@@ -1693,58 +1693,58 @@ const double g_d_one;
 const float g_f_one_1;
 
 // GLOBAL: ENGINE 0x004312E8
-char aEngineSpritelo[28];
+char g_strTraceEngineSpriteLock[28];
 
 // GLOBAL: ENGINE 0x0043130C
 const float g_f_half;
 
 // GLOBAL: ENGINE 0x0043135C
-char aLongGeometryLo[47];
+char g_strTraceGeometryLoadFile[47];
 
 // GLOBAL: ENGINE 0x004313C8
-char aDeleteentityLo[47];
+char g_strTraceDeleteEntity[47];
 
 // GLOBAL: ENGINE 0x004313F8
-char aLayerExecutese[42];
+char g_strTraceLayerExecuteServerMessage[42];
 
 // GLOBAL: ENGINE 0x00431424
-char aLayerProcessme[25];
+char g_strTraceLayerProcessMessages[25];
 
 // GLOBAL: ENGINE 0x00431440
-char aLayerExecuteDw[32];
+char g_strTraceLayerExecute[32];
 
 // GLOBAL: ENGINE 0x00431460
-char aLayerExecuteex[41];
+char g_strTraceLayerExecuteExclusive[41];
 
 // GLOBAL: ENGINE 0x0043148C
-char aLayerExecuteno[38];
+char g_strTraceLayerExecuteNormal[38];
 
 // GLOBAL: ENGINE 0x004314B4
-char aLayerProcessev[79];
+char g_strTraceLayerProcessEvent[79];
 
 // GLOBAL: ENGINE 0x00431504
-char aLayerLinkLongC[42];
+char g_strTraceLayerLink[42];
 
 // GLOBAL: ENGINE 0x00431530
-char aLayerUnlinkLon[29];
+char g_strTraceLayerUnlink[29];
 
 // GLOBAL: ENGINE 0x00431550
-char aLayerBuildChai[37];
+char g_strTraceLayerBuildChainList[37];
 
 // GLOBAL: ENGINE 0x00431578
-char aLayerFindrootL[31];
+char g_strTraceLayerFindRoot[31];
 
 // GLOBAL: ENGINE 0x00431598
-char aLayerAddChainn[35];
+char g_strTraceLayerAddChainNode[35];
 
 // GLOBAL: ENGINE 0x00431B0C
-char aRemovelightLon_0[38];
+char g_strTraceRemoveLight[38];
 
 // GLOBAL: ENGINE 0x00431B50
 const float g_f_depthMask;
 
 // GLOBAL: ENGINE 0x00431B54
-const float flt_431B54;
+const float g_cameraAngleSpeed;
 
 // GLOBAL: ENGINE 0x00431B78
 const double g_d_256;
@@ -1759,40 +1759,40 @@ const float g_f_areaLimit;
 const float g_f_neg255;
 
 // GLOBAL: ENGINE 0x00431B8C
-char aServerHardware[26];
+char g_strTraceServerHardwareRestart[26];
 
 // GLOBAL: ENGINE 0x00431BA8
-char aServerRealize[18];
+char g_strTraceServerRealize[18];
 
 // GLOBAL: ENGINE 0x00431BBC
-char aServerRealizeC[23];
+char g_strTraceServerRealizeCore[23];
 
 // GLOBAL: ENGINE 0x00431BD4
-char aServerRealizeL[25];
+char g_strTraceServerRealizeLayers[25];
 
 // GLOBAL: ENGINE 0x00431BF0
-char aServerProcesss[32];
+char g_strTraceServerProcessSystemMessages[32];
 
 // GLOBAL: ENGINE 0x00431C10
-char aServerProcessm[26];
+char g_strTraceServerProcessMessages[26];
 
 // GLOBAL: ENGINE 0x00431C2C
-char aExclusiveentit[36];
+char g_strTraceExclusiveEntityExecute[36];
 
 // GLOBAL: ENGINE 0x00431C50
-char aServerExecuteL[34];
+char g_strTraceServerExecuteLayers[34];
 
 // GLOBAL: ENGINE 0x00431C74
-char aCsoundExecuteD[26];
+char g_strTraceSoundExecute[26];
 
 // GLOBAL: ENGINE 0x00431CB8
 const float g_mbScale;
 
 // GLOBAL: ENGINE 0x00431CCC
-char aEngineCreatete[39];
+char g_strTraceEngineCreateTextureName[39];
 
 // GLOBAL: ENGINE 0x00431CF4
-char aEngineCreatete_0[35];
+char g_strTraceEngineCreateTextureFile[35];
 
 // GLOBAL: ENGINE 0x00431D1C
 GUID g03_iidTexture2;
@@ -1828,1021 +1828,1021 @@ GUID g03_clsidFilterGraph;
 GUID g03_iidGraphBuilder;
 
 // GLOBAL: ENGINE 0x00431E18
-char ProcName[26];
+char g_strProcessorFeaturePresent[26];
 
 // GLOBAL: ENGINE 0x00431E34
-char ModuleName[9];
+char g_strKernel32ModuleName[9];
 
 // GLOBAL: ENGINE 0x00431E40
-char Source[6];
+char g_strPositiveExponentZero[6];
 
 // GLOBAL: ENGINE 0x00434080
-char aLoadingSpriteS[19];
+char g_strLoadingSprite[19];
 
 // GLOBAL: ENGINE 0x00434094
-char aLoadingSpriteE[43];
+char g_strLoadingSpriteNullName[43];
 
 // GLOBAL: ENGINE 0x004340C0
-char aCreatingSprite[27];
+char g_strCreatingSprite[27];
 
 // GLOBAL: ENGINE 0x004340DC
-char aCreatingSprite_0[44];
+char g_strCreatingSpriteNullRect[44];
 
 // GLOBAL: ENGINE 0x00434124
-char aLoadingMusicS[18];
+char g_strLoadingMusic[18];
 
 // GLOBAL: ENGINE 0x00434138
-char aLoadingMusicEr[42];
+char g_strLoadingMusicNullName[42];
 
 // GLOBAL: ENGINE 0x00434164
-char aWindowWidth[13];
+char g_strKeyWindowWidth[13];
 
 // GLOBAL: ENGINE 0x00434174
-char aWindowHeight[14];
+char g_strKeyWindowHeight[14];
 
 // GLOBAL: ENGINE 0x00434184
-char aWindowMode[12];
+char g_strKeyWindowMode[12];
 
 // GLOBAL: ENGINE 0x00434190
-char aDdrawDevice[13];
+char g_strKeyDdrawDevice[13];
 
 // GLOBAL: ENGINE 0x004341A0
-char aAntialiasMode[15];
+char g_strKeyAntialiasMode[15];
 
 // GLOBAL: ENGINE 0x004341B0
-char aFogMode[9];
+char g_strKeyFogMode[9];
 
 // GLOBAL: ENGINE 0x004341BC
-char aSoundOn[9];
+char g_strKeySoundOn[9];
 
 // GLOBAL: ENGINE 0x004341C8
-char aEngineIni_0[11];
+char g_strEngineIni[11];
 
 // GLOBAL: ENGINE 0x004341D4
-char aDxinit_0[7];
+char g_strDxInit[7];
 
 // GLOBAL: ENGINE 0x004341DC
-char aD3dOk[7];
+char g_strD3dOk[7];
 
 // GLOBAL: ENGINE 0x004341E4
-char aD3derrBadmajor[23];
+char g_strD3dErrBadMajorVersion[23];
 
 // GLOBAL: ENGINE 0x004341FC
-char aD3derrBadminor[23];
+char g_strD3dErrBadMinorVersion[23];
 
 // GLOBAL: ENGINE 0x00434214
-char aD3derrDeviceag[24];
+char g_strD3dErrDeviceAggregated[24];
 
 // GLOBAL: ENGINE 0x0043422C
-char aD3derrExecuteC[30];
+char g_strD3dErrExecuteClippedFailed[30];
 
 // GLOBAL: ENGINE 0x0043424C
-char aD3derrExecuteC_0[29];
+char g_strD3dErrExecuteCreateFailed[29];
 
 // GLOBAL: ENGINE 0x0043426C
-char aD3derrExecuteD[30];
+char g_strD3dErrExecuteDestroyFailed[30];
 
 // GLOBAL: ENGINE 0x0043428C
-char aD3derrExecuteF[22];
+char g_strD3dErrExecuteFailed[22];
 
 // GLOBAL: ENGINE 0x004342A4
-char aD3derrExecuteL[27];
+char g_strD3dErrExecuteLockFailed[27];
 
 // GLOBAL: ENGINE 0x004342C0
-char aD3derrExecuteL_0[22];
+char g_strD3dErrExecuteLocked[22];
 
 // GLOBAL: ENGINE 0x004342D8
-char aD3derrExecuteN[26];
+char g_strD3dErrExecuteNotLocked[26];
 
 // GLOBAL: ENGINE 0x004342F4
-char aD3derrExecuteU[29];
+char g_strD3dErrExecuteUnlockFailed[29];
 
 // GLOBAL: ENGINE 0x00434314
-char aD3derrInitfail[18];
+char g_strD3dErrInitFailed[18];
 
 // GLOBAL: ENGINE 0x00434328
-char aD3derrInbegin[15];
+char g_strD3dErrInBegin[15];
 
 // GLOBAL: ENGINE 0x00434338
-char aD3derrInvalidD[22];
+char g_strD3dErrInvalidDevice[22];
 
 // GLOBAL: ENGINE 0x00434350
-char aD3derrInvalidc[30];
+char g_strD3dErrInvalidCurrentViewport[30];
 
 // GLOBAL: ENGINE 0x00434370
-char aD3derrInvalidp[22];
+char g_strD3dErrInvalidPalette[22];
 
 // GLOBAL: ENGINE 0x00434388
-char aD3derrInvalidp_0[28];
+char g_strD3dErrInvalidPrimitiveType[28];
 
 // GLOBAL: ENGINE 0x004343A4
-char aD3derrInvalidr[26];
+char g_strD3dErrInvalidRampTexture[26];
 
 // GLOBAL: ENGINE 0x004343C0
-char aD3derrInvalidv[25];
+char g_strD3dErrInvalidVertexType[25];
 
 // GLOBAL: ENGINE 0x004343DC
-char aD3derrLightSet[24];
+char g_strD3dErrLightSetFailed[24];
 
 // GLOBAL: ENGINE 0x004343F4
-char aD3derrLighthas[24];
+char g_strD3dErrLightHasViewport[24];
 
 // GLOBAL: ENGINE 0x0043440C
-char aD3derrLightnot[30];
+char g_strD3dErrLightNotInThisViewport[30];
 
 // GLOBAL: ENGINE 0x0043442C
-char aD3derrMaterial[30];
+char g_strD3dErrMaterialCreateFailed[30];
 
 // GLOBAL: ENGINE 0x0043444C
-char aD3derrMaterial_0[31];
+char g_strD3dErrMaterialDestroyFailed[31];
 
 // GLOBAL: ENGINE 0x0043446C
-char aD3derrMaterial_1[31];
+char g_strD3dErrMaterialGetDataFailed[31];
 
 // GLOBAL: ENGINE 0x0043448C
-char aD3derrMaterial_2[31];
+char g_strD3dErrMaterialSetDataFailed[31];
 
 // GLOBAL: ENGINE 0x004344AC
-char aD3derrMatrixCr[28];
+char g_strD3dErrMatrixCreateFailed[28];
 
 // GLOBAL: ENGINE 0x004344C8
-char aD3derrMatrixDe[29];
+char g_strD3dErrMatrixDestroyFailed[29];
 
 // GLOBAL: ENGINE 0x004344E8
-char aD3derrMatrixGe[29];
+char g_strD3dErrMatrixGetDataFailed[29];
 
 // GLOBAL: ENGINE 0x00434508
-char aD3derrMatrixSe[29];
+char g_strD3dErrMatrixSetDataFailed[29];
 
 // GLOBAL: ENGINE 0x00434528
-char aD3derrNocurren[25];
+char g_strD3dErrNoCurrentViewport[25];
 
 // GLOBAL: ENGINE 0x00434544
-char aD3derrNotinbeg[18];
+char g_strD3dErrNotInBegin[18];
 
 // GLOBAL: ENGINE 0x00434558
-char aD3derrNoviewpo[19];
+char g_strD3dErrNoViewports[19];
 
 // GLOBAL: ENGINE 0x0043456C
-char aD3derrSceneBeg[26];
+char g_strD3dErrSceneBeginFailed[26];
 
 // GLOBAL: ENGINE 0x00434588
-char aD3derrSceneEnd[24];
+char g_strD3dErrSceneEndFailed[24];
 
 // GLOBAL: ENGINE 0x004345A0
-char aD3derrSceneInS[22];
+char g_strD3dErrSceneInScene[22];
 
 // GLOBAL: ENGINE 0x004345B8
-char aD3derrSceneNot[26];
+char g_strD3dErrSceneNotInScene[26];
 
 // GLOBAL: ENGINE 0x004345D4
-char aD3derrSetviewp[30];
+char g_strD3dErrSetViewportDataFailed[30];
 
 // GLOBAL: ENGINE 0x004345F4
-char aD3derrSurfacen[26];
+char g_strD3dErrSurfaceNotInVidMem[26];
 
 // GLOBAL: ENGINE 0x00434610
-char aD3derrTextureB[23];
+char g_strD3dErrTextureBadSize[23];
 
 // GLOBAL: ENGINE 0x00434628
-char aD3derrTextureC[29];
+char g_strD3dErrTextureCreateFailed[29];
 
 // GLOBAL: ENGINE 0x00434648
-char aD3derrTextureD[30];
+char g_strD3dErrTextureDestroyFailed[30];
 
 // GLOBAL: ENGINE 0x00434668
-char aD3derrTextureG[30];
+char g_strD3dErrTextureGetSurfFailed[30];
 
 // GLOBAL: ENGINE 0x00434688
-char aD3derrTextureL[27];
+char g_strD3dErrTextureLoadFailed[27];
 
 // GLOBAL: ENGINE 0x004346A4
-char aD3derrTextureL_0[27];
+char g_strD3dErrTextureLockFailed[27];
 
 // GLOBAL: ENGINE 0x004346C0
-char aD3derrTextureL_1[22];
+char g_strD3dErrTextureLocked[22];
 
 // GLOBAL: ENGINE 0x004346D8
-char aD3derrTextureN[26];
+char g_strD3dErrTextureNoSupport[26];
 
 // GLOBAL: ENGINE 0x004346F4
-char aD3derrTextureN_0[26];
+char g_strD3dErrTextureNotLocked[26];
 
 // GLOBAL: ENGINE 0x00434710
-char aD3derrTextureS[27];
+char g_strD3dErrTextureSwapFailed[27];
 
 // GLOBAL: ENGINE 0x0043472C
-char aD3derrTextureU[29];
+char g_strD3dErrTextureUnlockFailed[29];
 
 // GLOBAL: ENGINE 0x0043474C
-char aD3derrViewport[26];
+char g_strD3dErrViewportDataNotSet[26];
 
 // GLOBAL: ENGINE 0x00434768
-char aD3derrViewport_0[27];
+char g_strD3dErrViewportHasNoDevice[27];
 
 // GLOBAL: ENGINE 0x00434784
-char aD3derrZbuffNee[32];
+char g_strD3dErrZBufferNeedsSystemMemory[32];
 
 // GLOBAL: ENGINE 0x004347A4
-char aD3derrZbuffNee_0[31];
+char g_strD3dErrZBufferNeedsVideoMemory[31];
 
 // GLOBAL: ENGINE 0x004347C4
-char aUnknownError[14];
+char g_strD3dUnknownError[14];
 
 // GLOBAL: ENGINE 0x004347D4
-char aTheRequestComp[35];
+char g_strDdSuccess[35];
 
 // GLOBAL: ENGINE 0x004347F8
-char aTheObjectHasAl[40];
+char g_strDdErrAlreadyInitialized[40];
 
 // GLOBAL: ENGINE 0x00434820
-char aADirectdrawcli[130];
+char g_strDdErrClipperOnSourceSurface[130];
 
 // GLOBAL: ENGINE 0x004348A4
-char aASurfaceCannot[58];
+char g_strDdErrSurfaceCannotAttach[58];
 
 // GLOBAL: ENGINE 0x004348E0
-char aASurfaceCannot_0[60];
+char g_strDdErrSurfaceCannotDetach[60];
 
 // GLOBAL: ENGINE 0x0043491C
-char aWindowsCannotC[53];
+char g_strDdErrNoMoreDeviceContexts[53];
 
 // GLOBAL: ENGINE 0x00434954
-char aPrimaryAnd3DSu[88];
+char g_strDdErrCannotDuplicateSurface[88];
 
 // GLOBAL: ENGINE 0x004349AC
-char aAccessToThisSu[110];
+char g_strDdErrLockPrimaryWithoutDci[110];
 
 // GLOBAL: ENGINE 0x00434A1C
-char aAnAttemptToPag_0[125];
+char g_strDdErrPageLockFailed[125];
 
 // GLOBAL: ENGINE 0x00434A9C
-char aAnAttemptToPag[129];
+char g_strDdErrPageUnlockFailed[129];
 
 // GLOBAL: ENGINE 0x00434B20
-char aAnAttemptWasMa_3[113];
+char g_strDdErrClipperAlreadyOnWindow[113];
 
 // GLOBAL: ENGINE 0x00434B94
-char aNoSourceColorK[52];
+char g_strDdErrNoSourceColorKey[52];
 
 // GLOBAL: ENGINE 0x00434BC8
-char aNoSupportIsCur[34];
+char g_strDdErrNoSupportAvailable[34];
 
 // GLOBAL: ENGINE 0x00434BEC
-char aADeviceContext[112];
+char g_strDdErrDeviceContextAlreadyReturned[112];
 
 // GLOBAL: ENGINE 0x00434C5C
-char aSurfacesCreate[97];
+char g_strDdErrSurfaceFromOtherDevice[97];
 
 // GLOBAL: ENGINE 0x00434CC0
-char aADirectdrawObj[87];
+char g_strDdErrDirectDrawAlreadyCreated[87];
 
 // GLOBAL: ENGINE 0x00434D18
-char aAnExceptionWas[70];
+char g_strDdErrExceptionInOperation[70];
 
 // GLOBAL: ENGINE 0x00434D60
-char aAnAttemptWasMa_4[86];
+char g_strDdErrCooperativeLevelAlreadyExclusive[86];
 
 // GLOBAL: ENGINE 0x00434DB8
-char aThereIsAnUndef[38];
+char g_strDdErrUndefinedErrorCondition[38];
 
 // GLOBAL: ENGINE 0x00434DE0
-char aTheHeightOfThe[81];
+char g_strDdErrHeightNotAligned[81];
 
 // GLOBAL: ENGINE 0x00434E34
-char aTheDirectdrawC[139];
+char g_strDdErrCooperativeWindowAlreadySet[139];
 
 // GLOBAL: ENGINE 0x00434EC0
-char aDirectdrawIsPr[120];
+char g_strDdErrCooperativeWindowSubclassed[120];
 
 // GLOBAL: ENGINE 0x00434F38
-char aTheSurfaceCann[75];
+char g_strDdErrCannotRestoreImplicitSurface[75];
 
 // GLOBAL: ENGINE 0x00434F84
-char aThePrimarySurf[86];
+char g_strDdErrPrimarySurfaceMismatch[86];
 
 // GLOBAL: ENGINE 0x00434FDC
-char aOneOrMoreOfThe_0[81];
+char g_strDdErrInvalidCapabilityBits[81];
 
 // GLOBAL: ENGINE 0x00435030
-char aDirectdrawDoes_0[53];
+char g_strDdErrCliplistNotSupported[53];
 
 // GLOBAL: ENGINE 0x00435068
-char aTheGloballyUni[124];
+char g_strDdErrInvalidDriverGuid[124];
 
 // GLOBAL: ENGINE 0x004350E4
-char aDirectdrawDoes_1[49];
+char g_strDdErrModeNotSupported[49];
 
 // GLOBAL: ENGINE 0x00435118
-char aDirectdrawRece[70];
+char g_strDdErrInvalidDirectDrawObject[70];
 
 // GLOBAL: ENGINE 0x00435160
-char aOneOrMoreOfThe[66];
+char g_strDdErrInvalidParameters[66];
 
 // GLOBAL: ENGINE 0x004351A4
-char aThePixelFormat[44];
+char g_strDdErrInvalidPixelFormat[44];
 
 // GLOBAL: ENGINE 0x004351D0
-char aThePositionOfT[68];
+char g_strDdErrOverlayPositionIllegal[68];
 
 // GLOBAL: ENGINE 0x00435214
-char aTheProvidedRec[37];
+char g_strDdErrInvalidRectangle[37];
 
 // GLOBAL: ENGINE 0x0043523C
-char aTheRequestedOp[91];
+char g_strDdErrWrongSurfaceType[91];
 
 // GLOBAL: ENGINE 0x00435298
-char aOneOrMoreSurfa[82];
+char g_strDdErrSurfacesLocked[82];
 
 // GLOBAL: ENGINE 0x004352EC
-char aThereIsMoreDat[70];
+char g_strDdErrMoreDataThanBuffer[70];
 
 // GLOBAL: ENGINE 0x00435334
-char aNo3DHardwareOr[42];
+char g_strDdErrNo3dHardware[42];
 
 // GLOBAL: ENGINE 0x00435360
-char aNoAlphaAcceler[105];
+char g_strDdErrNoAlphaAcceleration[105];
 
 // GLOBAL: ENGINE 0x004353CC
-char aNoBlitterHardw[33];
+char g_strDdErrNoBlitterHardware[33];
 
 // GLOBAL: ENGINE 0x004353F0
-char aNoClipListIsAv[28];
+char g_strDdErrNoClipList[28];
 
 // GLOBAL: ENGINE 0x0043540C
-char aNoDirectdrawcl[64];
+char g_strDdErrNoClipperAttached[64];
 
 // GLOBAL: ENGINE 0x0043544C
-char aTheOperationCa[99];
+char g_strDdErrNoColorConversionHardware[99];
 
 // GLOBAL: ENGINE 0x004354B0
-char aTheSurfaceDoes[50];
+char g_strDdErrSurfaceHasNoColorKey[50];
 
 // GLOBAL: ENGINE 0x004354E4
-char aTheOperationCa_0[105];
+char g_strDdErrNoDestColorKeyHardware[105];
 
 // GLOBAL: ENGINE 0x00435550
-char aACreateFunctio[96];
+char g_strDdErrCreateWithoutCooperativeLevel[96];
 
 // GLOBAL: ENGINE 0x004355B0
-char aNoDcHasEverBee[47];
+char g_strDdErrNoDcCreatedForSurface[47];
 
 // GLOBAL: ENGINE 0x004355E0
-char aNoDirectdrawRa[61];
+char g_strDdErrNoRasterOpHardware[61];
 
 // GLOBAL: ENGINE 0x00435620
-char aHardwareOnlyDi[101];
+char g_strDdErrDriverDoesNotSupportHardware[101];
 
 // GLOBAL: ENGINE 0x00435688
-char aDirectdrawSupp[69];
+char g_strDdErrDirectDrawUnsupportedDisplay[69];
 
 // GLOBAL: ENGINE 0x004356D0
-char aSoftwareEmulat[38];
+char g_strDdErrNoSoftwareEmulation[38];
 
 // GLOBAL: ENGINE 0x004356F8
-char aTheOperationRe[114];
+char g_strDdErrExclusiveModeRequired[114];
 
 // GLOBAL: ENGINE 0x0043576C
-char aFlippingVisibl[45];
+char g_strDdErrFlipVisibleNotSupported[45];
 
 // GLOBAL: ENGINE 0x0043579C
-char aNoGdiIsPresent[20];
+char g_strDdErrNoGdi[20];
 
 // GLOBAL: ENGINE 0x004357B0
-char aClipperNotific[132];
+char g_strDdErrClipperNotificationNeedsWindow[132];
 
 // GLOBAL: ENGINE 0x00435834
-char aTheOperationCa_8[105];
+char g_strDdErrNoMipmapHardware[105];
 
 // GLOBAL: ENGINE 0x004358A0
-char aTheOperationCa_1[92];
+char g_strDdErrNoMirroringHardware[92];
 
 // GLOBAL: ENGINE 0x004358FC
-char aAnAttemptWasMa_5[115];
+char g_strDdErrNoNonLocalVideoMemory[115];
 
 // GLOBAL: ENGINE 0x00435970
-char aTheDeviceDoesN[48];
+char g_strDdErrNoOptimizedSurfaces[48];
 
 // GLOBAL: ENGINE 0x004359A0
-char aTheIdirectdraw_0[178];
+char g_strDdErrOverlayDestinationNotEstablished[178];
 
 // GLOBAL: ENGINE 0x00435A54
-char aTheOperationCa_2[90];
+char g_strDdErrNoOverlayHardware[90];
 
 // GLOBAL: ENGINE 0x00435AB0
-char aNoPaletteObjec[48];
+char g_strDdErrNoPaletteAttached[48];
 
 // GLOBAL: ENGINE 0x00435AE0
-char aThereIsNoHardw[61];
+char g_strDdErrNo16Or256ColorPaletteHardware[61];
 
 // GLOBAL: ENGINE 0x00435B20
-char aTheOperationCa_3[111];
+char g_strDdErrNoRasterOperationHardware[111];
 
 // GLOBAL: ENGINE 0x00435B90
-char aTheOperationCa_4[91];
+char g_strDdErrNoRotationHardware[91];
 
 // GLOBAL: ENGINE 0x00435BEC
-char aTheOperationCa_5[90];
+char g_strDdErrNoStretchingHardware[90];
 
 // GLOBAL: ENGINE 0x00435C48
-char aTheDirectdraws[125];
+char g_strDdErrRequires4BitPalette[125];
 
 // GLOBAL: ENGINE 0x00435CC8
-char aTheDirectdraws_0[137];
+char g_strDdErrRequires4BitIndexPalette[137];
 
 // GLOBAL: ENGINE 0x00435D54
-char aTheDirectdraws_1[127];
+char g_strDdErrRequires8BitPalette[127];
 
 // GLOBAL: ENGINE 0x00435DD4
-char aAnOverlayCompo[59];
+char g_strDdErrOverlayComponentOnNonOverlay[59];
 
 // GLOBAL: ENGINE 0x00435E10
-char aTheOperationCa_6[98];
+char g_strDdErrNoTextureMappingHardware[98];
 
 // GLOBAL: ENGINE 0x00435E74
-char aAnAttemptHasBe[68];
+char g_strDdErrSurfaceCannotBeFlipped[68];
 
 // GLOBAL: ENGINE 0x00435EB8
-char aTheRequestedIt[35];
+char g_strDdErrRequestedItemNotFound[35];
 
 // GLOBAL: ENGINE 0x00435EDC
-char aAnAttemptWasMa[135];
+char g_strDdErrInterfaceCalledBeforeInit[135];
 
 // GLOBAL: ENGINE 0x00435F64
-char aTheSurfaceIsAn[83];
+char g_strDdErrOptimizedSurfaceNoMemory[83];
 
 // GLOBAL: ENGINE 0x00435FB8
-char aAnAttemptIsMad[61];
+char g_strDdErrUnlockNotLockedSurface[61];
 
 // GLOBAL: ENGINE 0x00435FF8
-char aAnAttemptIsMad_0[77];
+char g_strDdErrPageUnlockNoLocks[77];
 
 // GLOBAL: ENGINE 0x00436048
-char aTheSurfaceBein[56];
+char g_strDdErrSurfaceNotPaletteBased[56];
 
 // GLOBAL: ENGINE 0x00436080
-char aTheOperationCa_7[118];
+char g_strDdErrNoVerticalBlankHardware[118];
 
 // GLOBAL: ENGINE 0x004360F8
-char aTheOperationTo[166];
+char g_strDdErrNoZBufferHardware[166];
 
 // GLOBAL: ENGINE 0x004361A0
-char aTheOverlaySurf[125];
+char g_strDdErrNoOverlayZOrderHardware[125];
 
 // GLOBAL: ENGINE 0x00436220
-char aTheHardwareNee[77];
+char g_strDdErrHardwareAlreadyAllocated[77];
 
 // GLOBAL: ENGINE 0x00436270
-char aDirectdrawDoes[66];
+char g_strDdErrOutOfMemory[66];
 
 // GLOBAL: ENGINE 0x004362B4
-char aDirectdrawDoes_2[74];
+char g_strDdErrOutOfDisplayMemory[74];
 
 // GLOBAL: ENGINE 0x00436300
-char aTheHardwareDoe[49];
+char g_strDdErrNoClippedOverlays[49];
 
 // GLOBAL: ENGINE 0x00436334
-char aAnAttemptWasMa_0[75];
+char g_strDdErrOverlayMultipleColorKeys[75];
 
 // GLOBAL: ENGINE 0x00436380
-char aTheIdirectdraw[83];
+char g_strDdErrOverlayHidden[83];
 
 // GLOBAL: ENGINE 0x004363D4
-char aAccessToThisPa[84];
+char g_strDdErrPaletteLockedByThread[84];
 
 // GLOBAL: ENGINE 0x00436428
-char aThisProcessHas[53];
+char g_strDdErrPrimarySurfaceAlreadyCreated[53];
 
 // GLOBAL: ENGINE 0x00436460
-char aTheRegionPasse[79];
+char g_strDdErrClipListRegionTooSmall[79];
 
 // GLOBAL: ENGINE 0x004364B0
-char aAnAttemptWasMa_1[93];
+char g_strDdErrSurfaceAlreadyAttachedToSurface[93];
 
 // GLOBAL: ENGINE 0x00436510
-char aAnAttemptWasMa_2[105];
+char g_strDdErrSurfaceAlreadyDependent[105];
 
 // GLOBAL: ENGINE 0x0043657C
-char aAccessToTheSur[83];
+char g_strDdErrSurfaceLockedByThread[83];
 
 // GLOBAL: ENGINE 0x004365D0
-char aAccessToTheSur_0[67];
+char g_strDdErrSurfaceObscured[67];
 
 // GLOBAL: ENGINE 0x00436614
-char aAccessToTheSur_1[191];
+char g_strDdErrSurfaceMemoryGone[191];
 
 // GLOBAL: ENGINE 0x004366D4
-char aTheRequestedSu[40];
+char g_strDdErrRequestedSurfaceNotAttached[40];
 
 // GLOBAL: ENGINE 0x004366FC
-char aTheHeightReque[50];
+char g_strDdErrRequestedHeightTooLarge[50];
 
 // GLOBAL: ENGINE 0x00436730
-char aTheSizeRequest[97];
+char g_strDdErrRequestedSizeTooLarge[97];
 
 // GLOBAL: ENGINE 0x00436794
-char aTheWidthReques[49];
+char g_strDdErrRequestedWidthTooLarge[49];
 
 // GLOBAL: ENGINE 0x004367C8
-char aTheOperationIs[33];
+char g_strDdErrOperationNotSupported[33];
 
 // GLOBAL: ENGINE 0x004367EC
-char aTheFourccForma[61];
+char g_strDdErrFourccFormatNotSupported[61];
 
 // GLOBAL: ENGINE 0x0043682C
-char aTheBitmaskInTh[75];
+char g_strDdErrBitmaskNotSupported[75];
 
 // GLOBAL: ENGINE 0x00436878
-char aTheDisplayIsCu[50];
+char g_strDdErrDisplayModeUnsupported[50];
 
 // GLOBAL: ENGINE 0x004368AC
-char aAVerticalBlank[34];
+char g_strDdErrVerticalBlankInProgress[34];
 
 // GLOBAL: ENGINE 0x004368D0
-char aTheVideoPortIs[30];
+char g_strDdErrVideoPortNotActive[30];
 
 // GLOBAL: ENGINE 0x004368F0
-char aThePreviousBli[101];
+char g_strDdErrPreviousBlitIncomplete[101];
 
 // GLOBAL: ENGINE 0x00436958
-char aThisSurfaceCan[77];
+char g_strDdErrSurfaceCreatedInOtherMode[77];
 
 // GLOBAL: ENGINE 0x004369A8
-char aTheProvidedRec_0[77];
+char g_strDdErrRectangleNotHorizontallyAligned[77];
 
 // GLOBAL: ENGINE 0x004369F8
-char aUnidentifiedEr[19];
+char g_strDdErrUnidentifiedError[19];
 
 // GLOBAL: ENGINE 0x00436A0C
-char aTheRequestComp_0[35];
+char g_strDsSuccess[35];
 
 // GLOBAL: ENGINE 0x00436A30
-char aTheRequestFail[104];
+char g_strDsErrResourcesInUse[104];
 
 // GLOBAL: ENGINE 0x00436A98
-char aTheObjectIsAlr[36];
+char g_strDsErrAlreadyInitialized[36];
 
 // GLOBAL: ENGINE 0x00436ABC
-char aTheSpecifiedWa[45];
+char g_strDsErrWaveFormatNotSupported[45];
 
 // GLOBAL: ENGINE 0x00436AEC
-char aTheBufferMemor[55];
+char g_strDsErrBufferLost[55];
 
 // GLOBAL: ENGINE 0x00436B24
-char aTheControlVolu[83];
+char g_strDsErrControlUnavailable[83];
 
 // GLOBAL: ENGINE 0x00436B78
-char aAnUndetermined[66];
+char g_strDsErrUndeterminedError[66];
 
 // GLOBAL: ENGINE 0x00436BBC
-char aThisFunctionIs[66];
+char g_strDsErrInvalidState[66];
 
 // GLOBAL: ENGINE 0x00436C00
-char aAnInvalidParam[60];
+char g_strDsErrInvalidParameter[60];
 
 // GLOBAL: ENGINE 0x00436C3C
-char aTheObjectDoesN[42];
+char g_strDsErrNoAggregation[42];
 
 // GLOBAL: ENGINE 0x00436C68
-char aNoSoundDriverI[39];
+char g_strDsErrNoSoundDriver[39];
 
 // GLOBAL: ENGINE 0x00436C90
-char aTheRequestedCo[47];
+char g_strDsErrInterfaceNotAvailable[47];
 
 // GLOBAL: ENGINE 0x00436CC0
-char aAnotherApplica[87];
+char g_strDsErrOtherApplicationHasPriority[87];
 
 // GLOBAL: ENGINE 0x00436D18
-char aTheDirectsound[98];
+char g_strDsErrOutOfMemory[98];
 
 // GLOBAL: ENGINE 0x00436D7C
-char aTheCallerDoesN[83];
+char g_strDsErrPriorityLevelRequired[83];
 
 // GLOBAL: ENGINE 0x00436DD0
-char aTheIdirectsoun[127];
+char g_strDsErrNotInitialized[127];
 
 // GLOBAL: ENGINE 0x00436E50
-char aTheFunctionCal[52];
+char g_strDsErrUnsupportedFunction[52];
 
 // GLOBAL: ENGINE 0x00436E84
-char aUnknownDirectS[27];
+char g_strDsErrUnknown[27];
 
 // GLOBAL: ENGINE 0x00436EA0
-char aSDD[7];
+char g_strFormatStringIntInt[7];
 
 // GLOBAL: ENGINE 0x00436EA8
 static int g_lastGamma;
 
 // GLOBAL: ENGINE 0x00436EAC
-char aEngineErrorMax_0[26];
+char g_strEngineErrorMaxSprites[26];
 
 // GLOBAL: ENGINE 0x00436EC8
-char g04_aResourceImages[17];
+char g_strResourceImagesDirG04[17];
 
 // GLOBAL: ENGINE 0x00436EDC
-char aCanTOpenTgaFil[21];
+char g_strCannotOpenTgaFile[21];
 
 // GLOBAL: ENGINE 0x00436EF4
-char aFileIsNotA16Bi[22];
+char g_strFileIsNot16Bit[22];
 
 // GLOBAL: ENGINE 0x00436F0C
-char aEngineErrorMax[26];
+char g_strEngineErrorMaxSpritesAlt[26];
 
 // GLOBAL: ENGINE 0x00436F28
-char aAttemptToRelea[40];
+char g_strAttemptReleaseSystemLockedSprite[40];
 
 // GLOBAL: ENGINE 0x00436F50
-char aAttemptToLockS[37];
+char g_strAttemptLockSystemLockedSprite[37];
 
 // GLOBAL: ENGINE 0x00436F78
-char aResourceTextur_0[19];
+char g_strResourceTexturesDir[19];
 
 // GLOBAL: ENGINE 0x00436F8C
-char aCanTOpenTgaFil_0[21];
+char g_strCannotOpenTgaFileAlt[21];
 
 // GLOBAL: ENGINE 0x00436FB0
-char aPax[5];
+char g_strExtensionPax[5];
 
 // GLOBAL: ENGINE 0x00436FB8
-char aTga[5];
+char g_strExtensionTga[5];
 
 // GLOBAL: ENGINE 0x00436FC0
-char aResourceImages[17];
+char g_strResourceImagesDir[17];
 
 // GLOBAL: ENGINE 0x00436FD4
-char aLay[5];
+char g_strExtensionLay[5];
 
 // GLOBAL: ENGINE 0x00436FDC
-char aResourceImages_0[17];
+char g_strResourceImagesDirAlt[17];
 
 // GLOBAL: ENGINE 0x00436FF0
-char aFls[5];
+char g_strExtensionFls[5];
 
 // GLOBAL: ENGINE 0x0043702C
-char aSrD[6];
+char g_strFormatStringInt[6];
 
 // GLOBAL: ENGINE 0x00437034
-char aSDD_0[7];
+char g_strFormatStringIntIntAlt[7];
 
 // GLOBAL: ENGINE 0x0043703C
-char aResourceTextur_1[19];
+char g_strResourceTexturesDirAlt[19];
 
 // GLOBAL: ENGINE 0x00437050
-char aResourceModels[17];
+char g_strResourceModelsDir[17];
 
 // GLOBAL: ENGINE 0x00437064
 char * g04_iniKeys[17];
 
 // GLOBAL: ENGINE 0x004370A8
-char aCoreModule[12];
+char g_strIniKeyCoreModule[12];
 
 // GLOBAL: ENGINE 0x004370B4
-char aWindowWidth_0[13];
+char g_strIniKeyWindowWidth[13];
 
 // GLOBAL: ENGINE 0x004370C4
-char aWindowHeight_0[14];
+char g_strIniKeyWindowHeight[14];
 
 // GLOBAL: ENGINE 0x004370D4
-char aWindowMode_0[12];
+char g_strIniKeyWindowMode[12];
 
 // GLOBAL: ENGINE 0x004370E0
-char aDdrawDevice_0[13];
+char g_strIniKeyDdrawDevice[13];
 
 // GLOBAL: ENGINE 0x004370F0
-char aAntialiasMode_0[15];
+char g_strIniKeyAntialiasMode[15];
 
 // GLOBAL: ENGINE 0x00437100
-char aSoundOn_0[9];
+char g_strIniKeySoundOn[9];
 
 // GLOBAL: ENGINE 0x0043710C
-char aMusicOn[9];
+char g_strIniKeyMusicOn[9];
 
 // GLOBAL: ENGINE 0x00437118
-char g04_aBpp[4];
+char g_strIniKeyBpp[4];
 
 // GLOBAL: ENGINE 0x0043711C
-char aGamma[6];
+char g_strIniKeyGamma[6];
 
 // GLOBAL: ENGINE 0x00437124
-char aSoundVol[10];
+char g_strIniKeySoundVol[10];
 
 // GLOBAL: ENGINE 0x00437130
-char aMusicVol[10];
+char g_strIniKeyMusicVol[10];
 
 // GLOBAL: ENGINE 0x0043713C
-char aTextureDetail[15];
+char g_strIniKeyTextureDetail[15];
 
 // GLOBAL: ENGINE 0x0043714C
-char aSystemMonitor[15];
+char g_strIniKeySystemMonitor[15];
 
 // GLOBAL: ENGINE 0x0043715C
-char aSleepTime[11];
+char g_strIniKeySleepTime[11];
 
 // GLOBAL: ENGINE 0x00437168
-char g04_aEax[4];
+char g_strIniKeyEax[4];
 
 // GLOBAL: ENGINE 0x0043716C
-char aLanguage[9];
+char g_strIniKeyLanguage[9];
 
 // GLOBAL: ENGINE 0x00437178
-char aCore[5];
+char g_strIniValueCore[5];
 
 // GLOBAL: ENGINE 0x00437180
-char aEnglish[8];
+char g_strIniValueEnglish[8];
 
 // GLOBAL: ENGINE 0x00437188
-char aLayerCreateent[24];
+char g_strLayerCreateEntity[24];
 
 // GLOBAL: ENGINE 0x004371A0
-char aCreatingEntity[25];
+char g_strCreatingEntity[25];
 
 // GLOBAL: ENGINE 0x004371BC
-char aEntityDeletedS[41];
+char g_strEntityDeleted[41];
 
 // GLOBAL: ENGINE 0x004371E8
-char aEntityDeletedS_0[43];
+char g_strEntityDeletedAlt[43];
 
 // GLOBAL: ENGINE 0x00437214
-char aEntityDeletedU[47];
+char g_strEntityDeletedUnknown[47];
 
 // GLOBAL: ENGINE 0x00437244
-char aLayerTransferM[45];
+char g_strTraceLayerTransferMessageUnknown[45];
 
 // GLOBAL: ENGINE 0x00437274
-char aLayerTransferM_0[44];
+char g_strTraceLayerTransferMessage[44];
 
 // GLOBAL: ENGINE 0x004372A0
-char aInvalidEntityP[23];
+char g_strInvalidEntityPointer[23];
 
 // GLOBAL: ENGINE 0x004372B8
-char aSSIdDIllegalOp[45];
+char g_strEntityIllegalOperation[45];
 
 // GLOBAL: ENGINE 0x004372E8
-char aNone_0[5];
+char g_strNoneAlt[5];
 
 // GLOBAL: ENGINE 0x004372F0
-char aNone[5];
+char g_strNone[5];
 
 // GLOBAL: ENGINE 0x004372F8
-char aObsoleteFuncti[53];
+char g_strObsoleteCreateEntityCall[53];
 
 // GLOBAL: ENGINE 0x00437330
-char aS[2];
+char g_strLetterS[2];
 
 // GLOBAL: ENGINE 0x00437334
-char aS_0[2];
+char g_strLetterSAlt1[2];
 
 // GLOBAL: ENGINE 0x00437338
-char aS_1[2];
+char g_strLetterSAlt2[2];
 
 // GLOBAL: ENGINE 0x0043733C
-char aInfinityCycle[15];
+char g_strInfinityCycle[15];
 
 // GLOBAL: ENGINE 0x0043734C
-char aInfinityCycle_0[15];
+char g_strInfinityCycleAlt1[15];
 
 // GLOBAL: ENGINE 0x0043735C
-char aInfinityCycle_1[15];
+char g_strInfinityCycleAlt2[15];
 
 // GLOBAL: ENGINE 0x0043736C
-char aUnknown[8];
+char g_strUnknown[8];
 
 // GLOBAL: ENGINE 0x00437374
-char aSEntitySS[21];
+char g_strFormatEntityPath[21];
 
 // GLOBAL: ENGINE 0x0043738C
-char aSEntitySS_0[21];
+char g_strFormatEntityPathAlt[21];
 
 // GLOBAL: ENGINE 0x004373A4
-char aRemovelightLon[42];
+char g_strTraceRemoveLightNegativeId[42];
 
 // GLOBAL: ENGINE 0x004373D8
-char WindowName[14];
+char g_strWindowClassName[14];
 
 // GLOBAL: ENGINE 0x004373E8
-char aAvivideo[9];
+char g_strMciDeviceAvivideo[9];
 
 // GLOBAL: ENGINE 0x004373F4
-float dword_4373F4;
+float g_secondTextureScale;
 
 // GLOBAL: ENGINE 0x004373F8
 float g_invZScale;
 
 // GLOBAL: ENGINE 0x00437404
-float flt_437404;
+float g_depthFogScale;
 
 // GLOBAL: ENGINE 0x00437410
-char Name[13];
+char g_strThreadSyncName[13];
 
 // GLOBAL: ENGINE 0x00437420
 const unsigned char g_creditsEncoded[0x25];
 
 // GLOBAL: ENGINE 0x00437448
-char aEngineIni[11];
+char g_strEngineIniAlt[11];
 
 // GLOBAL: ENGINE 0x00437454
-char aEnglish_0[8];
+char g_strEnglishLocale[8];
 
 // GLOBAL: ENGINE 0x0043745C
-char aResourceWorlds_0[26];
+char g_strResourceWorldsLogo2Avi[26];
 
 // GLOBAL: ENGINE 0x00437478
-char aResourceWorlds_1[26];
+char g_strResourceWorldsLogo2AviAlt[26];
 
 // GLOBAL: ENGINE 0x00437494
-char aBeyondTheLimit[17];
+char g_strCheatBeyondTheLimit[17];
 
 // GLOBAL: ENGINE 0x004374A8
-char aServerAddsyste[63];
+char g_strTraceServerAddSystemMessage[63];
 
 // GLOBAL: ENGINE 0x004374E8
-char aDxinit[7];
+char g_strDxInitTitle[7];
 
 // GLOBAL: ENGINE 0x004374F0
-char Caption[7];
+char g_strDxInitCaption[7];
 
 // GLOBAL: ENGINE 0x004374F8
-char aCursorClf[11];
+char g_strCursorClf[11];
 
 // GLOBAL: ENGINE 0x00437504
-char aChangeMode[12];
+char g_strChangeModeTrace[12];
 
 // GLOBAL: ENGINE 0x00437510
-char aDxinit_1[7];
+char g_strDxInitAlt1[7];
 
 // GLOBAL: ENGINE 0x00437518
-char aDxinit_2[7];
+char g_strDxInitAlt2[7];
 
 // GLOBAL: ENGINE 0x00437520
-char Type[7];
+char g_strBinaryType[7];
 
 // GLOBAL: ENGINE 0x00437528
-char aNoCoreS[12];
+char g_strNoCoreFormat[12];
 
 // GLOBAL: ENGINE 0x00437534
-char aCursorClf_0[11];
+char g_strCursorClfAlt[11];
 
 // GLOBAL: ENGINE 0x00437540
-char aResourceWorlds[26];
+char g_strResourceWorldsLogo1Avi[26];
 
 // GLOBAL: ENGINE 0x0043755C
-char aServerInit[15];
+char g_strTraceServerInit[15];
 
 // GLOBAL: ENGINE 0x0043756C
-char aLoadingGeometr[21];
+char g_strLoadingGeometry[21];
 
 // GLOBAL: ENGINE 0x00437584
-char aLoadingTexture[20];
+char g_strLoadingTexture[20];
 
 // GLOBAL: ENGINE 0x00437598
-char aBadResourceSNo[28];
+char g_strBadResourceNotLoaded[28];
 
 // GLOBAL: ENGINE 0x004375B4
-char aLayersCDCloade[93];
+char g_strDebugLayersLoadedModules[93];
 
 // GLOBAL: ENGINE 0x00437614
-char aTexturesTotalC[61];
+char g_strDebugTexturesMemory[61];
 
 // GLOBAL: ENGINE 0x00437654
-char aSoundsCDCbuffe[52];
+char g_strDebugSoundsBuffers[52];
 
 // GLOBAL: ENGINE 0x00437688
-char aSCD_1[10];
+char g_strFormatNameCharInt[10];
 
 // GLOBAL: ENGINE 0x00437694
-char aTopDSleepers[16];
+char g_strTopSleepers[16];
 
 // GLOBAL: ENGINE 0x004376A4
-char aExecute[10];
+char g_strDebugExecute[10];
 
 // GLOBAL: ENGINE 0x004376B0
-char aRealize[10];
+char g_strDebugRealize[10];
 
 // GLOBAL: ENGINE 0x004376BC
-char aSCD[10];
+char g_strFormatNameCharIntAlt1[10];
 
 // GLOBAL: ENGINE 0x004376C8
-char aSCD_0[10];
+char g_strFormatNameCharIntAlt2[10];
 
 // GLOBAL: ENGINE 0x004376D4
-char aStormEngineVDD[66];
+char g_strStormEngineSplash[66];
 
 // GLOBAL: ENGINE 0x00437718
-char aCexceptionsSta[19];
+char g_strExceptionsStack[19];
 
 // GLOBAL: ENGINE 0x0043772C
-char aStormEngineV16[18];
+char g_strStormEngineVersion16[18];
 
 // GLOBAL: ENGINE 0x00437740
-char aStormEngineVDD_0[24];
+char g_strStormEngineVersionFormat[24];
 
 // GLOBAL: ENGINE 0x00437758
-char aServerProcesss_0[74];
+char g_strTraceServerProcessSystemMessagesDirect[74];
 
 // GLOBAL: ENGINE 0x004377A4
-char aModules[9];
+char g_strModulesDir[9];
 
 // GLOBAL: ENGINE 0x004377B0
 char g_dllExtension[5];
 
 // GLOBAL: ENGINE 0x004377B8
-char aSD[7];
+char g_strFormatSpaceStringInt[7];
 
 // GLOBAL: ENGINE 0x004377C0
-char aExceptionServe[41];
+char g_strTraceExceptionServerTransferMessage[41];
 
 // GLOBAL: ENGINE 0x004377EC
-char aServerExecute[18];
+char g_strTraceServerExecute[18];
 
 // GLOBAL: ENGINE 0x00437800
-char aModules_0[9];
+char g_strModulesDirAlt[9];
 
 // GLOBAL: ENGINE 0x0043780C
-char aDll[5];
+char g_strExtensionDll[5];
 
 // GLOBAL: ENGINE 0x00437814
-short word_437814;
+short g_newlineString;
 
 // GLOBAL: ENGINE 0x00437818
-char aLoadingSoundS[18];
+char g_strLoadingSound[18];
 
 // GLOBAL: ENGINE 0x0043782C
-char aLoadingSoundEr[42];
+char g_strLoadingSoundNullName[42];
 
 // GLOBAL: ENGINE 0x00437858
-char aResourceSounds[23];
+char g_strResourceSoundsWavFormat[23];
 
 // GLOBAL: ENGINE 0x00437870
-char aResourceSounds_0[25];
+char g_strResourceSoundsNumberedWavFormat[25];
 
 // GLOBAL: ENGINE 0x0043788C
-char aRb[3];
+char g_strFileModeReadBinary[3];
 
 // GLOBAL: ENGINE 0x00437890
-char aResourceSounds_1[27];
+char g_strResourceSoundsIni[27];
 
 // GLOBAL: ENGINE 0x004378AC
-char aRb_0[3];
+char g_strFileModeReadBinaryAlt[3];
 
 // GLOBAL: ENGINE 0x004378B0
-char aResourceMusicM[26];
+char g_strResourceMusicIni[26];
 
 // GLOBAL: ENGINE 0x004378CC
-char aResourceMusicS[22];
+char g_strResourceMusicMp3Format[22];
 
 // GLOBAL: ENGINE 0x004378E4
-char aSTf[7];
+char g_strTextureFileFormat[7];
 
 // GLOBAL: ENGINE 0x004378EC
-char aResourceTextur[19];
+char g_strResourceTexturesDirAlt2[19];
 
 // GLOBAL: ENGINE 0x00437900
-char off_437900[4];
+char g_strExtensionTf[4];
 
 // GLOBAL: ENGINE 0x00437904
-char Format[27];
+char g_strCannotOpenTextureFile[27];
 
 // GLOBAL: ENGINE 0x00437920
-char asc_437920[2];
+char g_strAsterisk[2];
 
 // GLOBAL: ENGINE 0x00437928
-char aResourceSystem[17];
+char g_strResourceSystemDir[17];
 
 // GLOBAL: ENGINE 0x0043793C
-char aLay_0[5];
+char g_strExtensionLayAlt[5];
 
 // GLOBAL: ENGINE 0x00437944
-char aResourceSystem_0[17];
+char g_strResourceSystemDirAlt[17];
 
 // GLOBAL: ENGINE 0x00437958
-char aFlt[5];
+char g_strExtensionFlt[5];
 
 // GLOBAL: ENGINE 0x00437960
-int dword_437960;
+int g_traceLogFirstWrite;
 
 // GLOBAL: ENGINE 0x00437964
-char aShot0000Tga[13];
+char g_strScreenshotTgaName[13];
 
 // GLOBAL: ENGINE 0x00437978
-G03_TGA_HEADER unk_437978;
+G03_TGA_HEADER g_tgaHeader;
 
 // GLOBAL: ENGINE 0x0043798C
-char FileName[10];
+char g_strTraceLogFileName[10];
 
 // GLOBAL: ENGINE 0x00437998
-char aTraceLog_0[10];
+char g_strTraceLogFileNameAlt[10];
 
 // GLOBAL: ENGINE 0x004379A4
-char String2[2];
+char g_strCarriageReturn[2];
 
 // GLOBAL: ENGINE 0x004379A8
-char Mode[4];
+char g_strFileModeWriteBinary[4];
 
 // GLOBAL: ENGINE 0x004379B0
-char aLuK[6];
+char g_strFormatUnsignedLongK[6];
 
 // GLOBAL: ENGINE 0x004379D8
-char aAvtypeInfo[16];
+char g_strTypeInfoTypeName[16];
 
 // GLOBAL: ENGINE 0x004388B0
 word g_screenSaveBuffer[0x800];
@@ -2950,16 +2950,16 @@ CollisionQueryState g_collisionQuery;
 unsigned int g_gammaRamp[0x4000];
 
 // GLOBAL: ENGINE 0x0044D4CC
-char byte_44D4CC[256];
+char g_localErrorText[256];
 
 // GLOBAL: ENGINE 0x0044D5CC
-float dword_44D5CC;
+float g_accumulatedArea;
 
 // GLOBAL: ENGINE 0x0044D5D4
 char g_textFormatBuffer[256];
 
 // GLOBAL: ENGINE 0x0044D6D4
-int dword_44D6D4;
+int g_animationUpdateCount;
 
 // GLOBAL: ENGINE 0x0044D6D8
 dword g_engineTickSaved;
@@ -2971,7 +2971,7 @@ int g_lightPassCounterA;
 int g_lightPassCounterB;
 
 // GLOBAL: ENGINE 0x0044D6FC
-word g_44D6FC;
+word g_windowActivateState;
 
 // GLOBAL: ENGINE 0x0044D700
 HINSTANCE g_hInstance;
@@ -2980,10 +2980,10 @@ HINSTANCE g_hInstance;
 HWND g_hWnd;
 
 // GLOBAL: ENGINE 0x0044D708
-dword g_44D708;
+dword g_savedFrameFlags;
 
 // GLOBAL: ENGINE 0x0044D70C
-dword g_44D70C;
+dword g_engineRunning;
 
 // GLOBAL: ENGINE 0x0044D710
 byte * g_alphaRamp;
@@ -3076,10 +3076,10 @@ API_BASE_CON g_apiBaseCon;
 CSOUND g_sound;
 
 // GLOBAL: ENGINE 0x00717B18
-int  g_717B18;
+int  g_soundCount;
 
 // GLOBAL: ENGINE 0x00717B1C
-int  g_717B1C;
+int  g_soundBufferCount;
 
 // GLOBAL: ENGINE 0x00717B20
 dword g_soundVarsA[3];
@@ -3091,13 +3091,13 @@ dword g_soundVarsB[3];
 int  g_renderedItemCount;
 
 // GLOBAL: ENGINE 0x0077DC1C
-char byte_77DC1C[260];
+char g_traceMessageBuffer[260];
 
 // GLOBAL: ENGINE 0x0077DD1C
 ENGINE_CONTEXT * lpContext;
 
 // GLOBAL: ENGINE 0x0077DD20
-dword g_77DD20;
+dword g_lightCache;
 
 // GLOBAL: ENGINE 0x0077DD24
 LOG_OBJECT * g_logPointer;
@@ -3109,7 +3109,7 @@ SERVER g_server;
 ENGINE_RENDER_CACHE g_renderCache;
 
 // GLOBAL: ENGINE 0x007C87F4
-byte g_global7C87F4;
+byte g_debugLineHeight;
 
 // GLOBAL: ENGINE 0x007C8900
 ENGINE_DATA_TABLE g_dataTable;
@@ -3130,7 +3130,7 @@ char * g_traceBuffer;
 dword g_traceLength;
 
 // GLOBAL: ENGINE 0x007C8E44
-char byte_7C8E44[256];
+char g_sharedMessageBuffer[256];
 
 // GLOBAL: ENGINE 0x007C8F44
 char g_consoleLines[4][256];
@@ -3151,37 +3151,37 @@ LOG_OBJECT g_log;
 ENGINE_MCI_VIDEO g_mciVideo;
 
 // GLOBAL: ENGINE 0x009A3DD0
-dword g_9A3DD0;
+dword g_typedCharCount;
 
 // GLOBAL: ENGINE 0x009A3DD4
-dword g_9A3DD4;
+dword g_cheatFlag;
 
 // GLOBAL: ENGINE 0x009A3DD8
-dword g_9A3DD8;
+dword g_intermediateMoviePlayed;
 
 // GLOBAL: ENGINE 0x009A3DDC
-dword g_9A3DDC;
+dword g_moviePlaying;
 
 // GLOBAL: ENGINE 0x009A3DE8
-int dword_9A3DE8;
+int g_textureNameCount;
 
 // GLOBAL: ENGINE 0x009A3DEC
-int dword_9A3DEC;
+int g_loadedTextureCount;
 
 // GLOBAL: ENGINE 0x009A3DF0
-int dword_9A3DF0;
+int g_loadedTextureBytes;
 
 // GLOBAL: ENGINE 0x009A3DF8
-DDSURFACEDESC2 dword_9A3DF8;
+DDSURFACEDESC2 g_surfaceDescScratch;
 
 // GLOBAL: ENGINE 0x009A3E80
-char byte_9A3E80[4];
+char g_emptyTextureName[4];
 
 // GLOBAL: ENGINE 0x009A3E84
-char byte_9A3E84[4];
+char g_emptySlotName[4];
 
 // GLOBAL: ENGINE 0x009A3E88
-byte unk_9A3E88[0x2000];
+byte g_scanlineConvertBuffer[0x2000];
 
 // CRT / import thunks and library bodies (>= 0x4267e0).  --nolib excludes
 // them; the entry row is auto-paired by reccmp.

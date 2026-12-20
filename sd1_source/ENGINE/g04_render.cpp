@@ -6,14 +6,14 @@
 // Engine renderer / sprite / texture methods (0x40A000..0x40C2C0).
 // ---------------------------------------------------------------------------
 
-static word G04_ReadU16(const byte *p)
+static word G04_ReadU16(const byte *data)
 {
-    return (word)(p[0] | (p[1] << 8));
+    return (word)(data[0] | (data[1] << 8));
 }
 
-static dword G04_ReadU32(const byte *p)
+static dword G04_ReadU32(const byte *data)
 {
-    return (dword)p[0] | ((dword)p[1] << 8) | ((dword)p[2] << 16) | ((dword)p[3] << 24);
+    return (dword)data[0] | ((dword)data[1] << 8) | ((dword)data[2] << 16) | ((dword)data[3] << 24);
 }
 
 BOOL CALLBACK G04_DDrawEnumCallback(GUID *lpGUID, LPSTR lpDescription, LPSTR lpDriverName, LPVOID lpContext)
@@ -89,7 +89,7 @@ char *ENGINE_CONTEXT::BeginFrame()
     {
         ViewAs<ENGINE_CONTEXT>(this)->ReleaseLostTextures();
         m_renderCounter = 0;
-        dword_44D5CC = 0.0f;
+        g_accumulatedArea = 0.0f;
     }
     return 0;
 }
@@ -105,7 +105,7 @@ void ENGINE_CONTEXT::FlipFrame()
         return;
 
     ViewAs<ENGINE_CONTEXT>(this)->UpdateTextureCache();
-    flt_437404 = m_unk_9C4AC;
+    g_depthFogScale = m_unk_9C4AC;
     if ((m_flags & 1) == 0)
     {
         m_surface0->Flip(0, 1);
@@ -149,7 +149,7 @@ char *ENGINE_CONTEXT::LoadSprite(int *outIndex, const char *fileName)
     {
         if (outIndex != 0)
             *outIndex = -1234;
-        return aEngineErrorMax_0;
+        return g_strEngineErrorMaxSprites;
     }
 
     m_spriteFlags[index] = 0;
@@ -161,14 +161,14 @@ char *ENGINE_CONTEXT::LoadSprite(int *outIndex, const char *fileName)
         return DirectDrawErrorMessage(hr);
 
     char fullName[260];
-    strcpy(fullName, g04_aResourceImages);
+    strcpy(fullName, g_strResourceImagesDirG04);
     strcat(fullName, fileName);
     HANDLE hFile = CreateFileA(fullName, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (hFile == INVALID_HANDLE_VALUE)
     {
-        strcpy(byte_44D4CC, aCanTOpenTgaFil);
-        strcat(byte_44D4CC, fullName);
-        return byte_44D4CC;
+        strcpy(g_localErrorText, g_strCannotOpenTgaFile);
+        strcat(g_localErrorText, fullName);
+        return g_localErrorText;
     }
 
     byte header[18];
@@ -247,10 +247,10 @@ char *ENGINE_CONTEXT::LoadSprite(int *outIndex, const char *fileName)
             {
                 for (int x = 0; x < width; ++x)
                 {
-                    WORD v = src[(height - y - 1) * width + x];
+                    WORD pixelValue = src[(height - y - 1) * width + x];
                     if (!is555)
-                        v = (WORD)((v & 0x1F) | (2 * (v & 0xFFE0)));
-                    dst[y * pitch + x] = v;
+                        pixelValue = (WORD)((pixelValue & 0x1F) | (2 * (pixelValue & 0xFFE0)));
+                    dst[y * pitch + x] = pixelValue;
                 }
             }
             free(temp16);
@@ -263,11 +263,12 @@ char *ENGINE_CONTEXT::LoadSprite(int *outIndex, const char *fileName)
                 for (int x = 0; x < width; ++x)
                 {
                     byte idx = src[(height - y - 1) * width + x];
-                    WORD v = (WORD)((palette[3 * idx] >> 3)
-                                    + 4 * ((palette[3 * idx + 1] & 0xF8) + 32 * (palette[3 * idx + 2] & 0xF8)));
+                    WORD pixelValue =
+                        (WORD)((palette[3 * idx] >> 3)
+                               + 4 * ((palette[3 * idx + 1] & 0xF8) + 32 * (palette[3 * idx + 2] & 0xF8)));
                     if (!is555)
-                        v = (WORD)((v & 0x1F) | (2 * (v & 0xFFE0)));
-                    dst[y * pitch + x] = v;
+                        pixelValue = (WORD)((pixelValue & 0x1F) | (2 * (pixelValue & 0xFFE0)));
+                    dst[y * pitch + x] = pixelValue;
                 }
             }
             free(temp8);
@@ -285,9 +286,9 @@ char *ENGINE_CONTEXT::LoadSprite(int *outIndex, const char *fileName)
         return 0;
     }
 
-    strcpy(byte_44D4CC, fullName);
-    strcat(byte_44D4CC, aFileIsNotA16Bi);
-    return byte_44D4CC;
+    strcpy(g_localErrorText, fullName);
+    strcat(g_localErrorText, g_strFileIsNot16Bit);
+    return g_localErrorText;
 }
 
 char *ENGINE_CONTEXT::CreateSprite(int *outIndex, const RECT *rect)
@@ -301,7 +302,7 @@ char *ENGINE_CONTEXT::CreateSprite(int *outIndex, const RECT *rect)
     {
         if (outIndex != 0)
             *outIndex = -1234;
-        return aEngineErrorMax;
+        return g_strEngineErrorMaxSpritesAlt;
     }
 
     DDPIXELFORMAT ddpf;
@@ -355,7 +356,7 @@ void ENGINE_CONTEXT::ReleaseSprite(int index)
     if (m_sprites[index] == 0)
         return;
     if ((m_spriteFlags[index] & 2) != 0)
-        throw (char *)aAttemptToRelea;
+        throw (char *)g_strAttemptReleaseSystemLockedSprite;
     if (m_spriteFlags[index] == 0)
     {
         IDirectDrawSurface7 *surface = (IDirectDrawSurface7 *)m_sprites[index];
@@ -520,32 +521,32 @@ void ENGINE_CONTEXT::DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect,
     IDirectDrawSurface7 *sourceSurface = (IDirectDrawSurface7 *)m_sprites[srcId];
     sourceSurface->GetSurfaceDesc(&desc);
 
-    RECT s = *srcRect;
-    RECT d = *destRect;
+    RECT srcCopy = *srcRect;
+    RECT dstCopy = *destRect;
 
-    if (d.right >= m_width)
+    if (dstCopy.right >= m_width)
     {
-        int delta = d.right - m_width;
-        d.right = m_width;
-        s.right -= delta;
+        int delta = dstCopy.right - m_width;
+        dstCopy.right = m_width;
+        srcCopy.right -= delta;
     }
-    if (d.left < 0)
+    if (dstCopy.left < 0)
     {
-        int delta = d.left;
-        d.left = 0;
-        s.left -= delta;
+        int delta = dstCopy.left;
+        dstCopy.left = 0;
+        srcCopy.left -= delta;
     }
-    if (d.bottom >= m_height)
+    if (dstCopy.bottom >= m_height)
     {
-        int delta = d.bottom - m_height;
-        d.bottom = m_height;
-        s.bottom -= delta;
+        int delta = dstCopy.bottom - m_height;
+        dstCopy.bottom = m_height;
+        srcCopy.bottom -= delta;
     }
-    if (d.top < 0)
+    if (dstCopy.top < 0)
     {
-        int delta = d.top;
-        d.top = 0;
-        s.top -= delta;
+        int delta = dstCopy.top;
+        dstCopy.top = 0;
+        srcCopy.top -= delta;
     }
 
     dword bltFlags;
@@ -555,7 +556,7 @@ void ENGINE_CONTEXT::DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect,
         bltFlags = flags;
     bltFlags |= 0x1000000;
 
-    m_surface1->Blt(&d, sourceSurface, &s, bltFlags, 0);
+    m_surface1->Blt(&dstCopy, sourceSurface, &srcCopy, bltFlags, 0);
 }
 
 void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect)
@@ -603,17 +604,20 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *
                 WORD *dstRow = targetBase + (destRect->top + y) * pitch + destRect->left;
                 for (int x = 0; x < dstW; ++x)
                 {
-                    DWORD src = srcRow[x];
-                    int alpha = (int)(src >> 24);
+                    DWORD srcPixel = srcRow[x];
+                    int alpha = (int)(srcPixel >> 24);
                     if (alpha != 0)
                     {
-                        WORD dst = dstRow[x];
-                        float af = (float)alpha * 0.0039215689f;
-                        float inv = 1.0f - af;
-                        int r = (int)((float)(dst & 0xF800) * inv + (float)((src >> 8) & 0xF800) * af);
-                        int g = (int)((float)(dst & 0x07C0) * inv + (float)((src >> 5) & 0x07C0) * af);
-                        int b = (int)((float)(dst & 0x001F) * inv + (float)((src >> 3) & 0x001F) * af);
-                        dstRow[x] = (WORD)((r & 0xF800) | (g & 0x07C0) | (b & 0x001F));
+                        WORD dstPixel = dstRow[x];
+                        float alphaFactor = (float)alpha * 0.0039215689f;
+                        float invFactor = 1.0f - alphaFactor;
+                        int red = (int)((float)(dstPixel & 0xF800) * invFactor
+                                        + (float)((srcPixel >> 8) & 0xF800) * alphaFactor);
+                        int green = (int)((float)(dstPixel & 0x07C0) * invFactor
+                                          + (float)((srcPixel >> 5) & 0x07C0) * alphaFactor);
+                        int blue = (int)((float)(dstPixel & 0x001F) * invFactor
+                                         + (float)((srcPixel >> 3) & 0x001F) * alphaFactor);
+                        dstRow[x] = (WORD)((red & 0xF800) | (green & 0x07C0) | (blue & 0x001F));
                     }
                 }
             }
@@ -626,17 +630,17 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *
                 WORD *dstRow = targetBase + (destRect->top + y) * pitch + destRect->left;
                 for (int x = 0; x < dstW; ++x)
                 {
-                    DWORD src = srcRow[x];
-                    WORD dst = dstRow[x];
-                    int alpha = (int)(src >> 24);
-                    int inv = 255 - alpha;
-                    int r = (int)((double)(((int)(dst >> 10) & 0x1F) * inv) * 0.003921568627451
-                                  + (double)(((int)(src >> 19) & 0x1F) * alpha));
-                    int g = (int)((double)(((int)(dst >> 5) & 0x1F) * inv) * 0.003921568627451
-                                  + (double)(((int)(src >> 11) & 0x1F) * alpha));
-                    int b = (int)((double)(((int)dst & 0x1F) * inv) * 0.003921568627451
-                                  + (double)(((int)(src >> 3) & 0x1F) * alpha));
-                    dstRow[x] = (WORD)(((r << 5) | g) << 5 | b);
+                    DWORD srcPixel = srcRow[x];
+                    WORD dstPixel = dstRow[x];
+                    int alpha = (int)(srcPixel >> 24);
+                    int invFactor = 255 - alpha;
+                    int red = (int)((double)(((int)(dstPixel >> 10) & 0x1F) * invFactor) * 0.003921568627451
+                                    + (double)(((int)(srcPixel >> 19) & 0x1F) * alpha));
+                    int green = (int)((double)(((int)(dstPixel >> 5) & 0x1F) * invFactor) * 0.003921568627451
+                                      + (double)(((int)(srcPixel >> 11) & 0x1F) * alpha));
+                    int blue = (int)((double)(((int)dstPixel & 0x1F) * invFactor) * 0.003921568627451
+                                     + (double)(((int)(srcPixel >> 3) & 0x1F) * alpha));
+                    dstRow[x] = (WORD)(((red << 5) | green) << 5 | blue);
                 }
             }
         }
@@ -653,14 +657,17 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *
                 for (int x = 0; x < dstW; ++x)
                 {
                     int srcX = (int)((float)x * scaleX);
-                    DWORD src = srcRow[srcX];
-                    WORD dst = dstRow[x];
-                    float af = TruncToFloat(src >> 24) * 0.0039215689f;
-                    float inv = 1.0f - af;
-                    int r = (int)((float)(((int)dst >> 11) & 0x1F) * inv + (float)(((int)src >> 19) & 0x1F) * af);
-                    int g = (int)((float)(((int)dst >> 6) & 0x1F) * inv + (float)(((int)src >> 11) & 0x1F) * af);
-                    int b = (int)((float)((int)dst & 0x1F) * inv + (float)(((int)src >> 3) & 0x1F) * af);
-                    dstRow[x] = (WORD)(((r << 5) | g) << 6 | b);
+                    DWORD srcPixel = srcRow[srcX];
+                    WORD dstPixel = dstRow[x];
+                    float alphaFactor = TruncToFloat(srcPixel >> 24) * 0.0039215689f;
+                    float invFactor = 1.0f - alphaFactor;
+                    int red = (int)((float)(((int)dstPixel >> 11) & 0x1F) * invFactor
+                                    + (float)(((int)srcPixel >> 19) & 0x1F) * alphaFactor);
+                    int green = (int)((float)(((int)dstPixel >> 6) & 0x1F) * invFactor
+                                      + (float)(((int)srcPixel >> 11) & 0x1F) * alphaFactor);
+                    int blue = (int)((float)((int)dstPixel & 0x1F) * invFactor
+                                     + (float)(((int)srcPixel >> 3) & 0x1F) * alphaFactor);
+                    dstRow[x] = (WORD)(((red << 5) | green) << 6 | blue);
                 }
             }
         }
@@ -674,14 +681,17 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *
                 for (int x = 0; x < dstW; ++x)
                 {
                     int srcX = (int)((float)x * scaleX);
-                    DWORD src = srcRow[srcX];
-                    WORD dst = dstRow[x];
-                    float af = TruncToFloat(src >> 24) * 0.0039215689f;
-                    float inv = 1.0f - af;
-                    int r = (int)((float)(((int)dst >> 10) & 0x1F) * inv + (float)(((int)src >> 19) & 0x1F) * af);
-                    int g = (int)((float)(((int)dst >> 5) & 0x1F) * inv + (float)(((int)src >> 11) & 0x1F) * af);
-                    int b = (int)((float)((int)dst & 0x1F) * inv + (float)(((int)src >> 3) & 0x1F) * af);
-                    dstRow[x] = (WORD)(((r << 5) | g) << 5 | b);
+                    DWORD srcPixel = srcRow[srcX];
+                    WORD dstPixel = dstRow[x];
+                    float alphaFactor = TruncToFloat(srcPixel >> 24) * 0.0039215689f;
+                    float invFactor = 1.0f - alphaFactor;
+                    int red = (int)((float)(((int)dstPixel >> 10) & 0x1F) * invFactor
+                                    + (float)(((int)srcPixel >> 19) & 0x1F) * alphaFactor);
+                    int green = (int)((float)(((int)dstPixel >> 5) & 0x1F) * invFactor
+                                      + (float)(((int)srcPixel >> 11) & 0x1F) * alphaFactor);
+                    int blue = (int)((float)((int)dstPixel & 0x1F) * invFactor
+                                     + (float)(((int)srcPixel >> 3) & 0x1F) * alphaFactor);
+                    dstRow[x] = (WORD)(((red << 5) | green) << 5 | blue);
                 }
             }
         }
@@ -730,7 +740,7 @@ void *ENGINE_CONTEXT::LockSprite(int index)
         }
 
         if ((lpContext->m_spriteFlags[index] & 2) != 0)
-            throw (char *)aAttemptToLockS;
+            throw (char *)g_strAttemptLockSystemLockedSprite;
 
         if ((m_spriteFlags[index] & 1) != 0)
             return m_sprites[index];
@@ -746,12 +756,12 @@ void *ENGINE_CONTEXT::LockSprite(int index)
     catch (char *message)
     {
         g_logPointer->v01(message);
-        g_logPointer->v01(aEngineSpritelo);
+        g_logPointer->v01(g_strTraceEngineSpriteLock);
         throw 0;
     }
     catch (...)
     {
-        g_logPointer->v01(aEngineSpritelo);
+        g_logPointer->v01(g_strTraceEngineSpriteLock);
         throw;
     }
 }
@@ -816,13 +826,13 @@ void ENGINE_CONTEXT::SetProjection(float fov, float width, float height, float c
 {
     m_centerX = centerX;
     m_centerY = centerY;
-    float t = (float)tan(1.5700001 - fov * 0.5);
-    m_projScale = t * width * 0.5f;
-    m_tanHalfFov = t;
-    float v = height / width / t;
-    m_unk_9C44C = v;
-    m_unk_9C450 = 1.0f / t;
-    m_unk_9C454 = 1.0f / v;
+    float tanHalfFov = (float)tan(1.5700001 - fov * 0.5);
+    m_projScale = tanHalfFov * width * 0.5f;
+    m_tanHalfFov = tanHalfFov;
+    float aspectRatio = height / width / tanHalfFov;
+    m_unk_9C44C = aspectRatio;
+    m_unk_9C450 = 1.0f / tanHalfFov;
+    m_unk_9C454 = 1.0f / aspectRatio;
 
     float halfWidth = width * 0.5f;
     m_boundLeft = centerX - halfWidth - 0.05f;
@@ -840,14 +850,14 @@ char *ENGINE_CONTEXT::LoadTexture(const char *fileName, int *outIndex)
 
     char path[256];
     GetCurrentDirectoryA(0x100, path);
-    strcpy(path, aResourceTextur_0);
+    strcpy(path, g_strResourceTexturesDir);
     strcat(path, fileName);
     HANDLE hFile = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (hFile == INVALID_HANDLE_VALUE)
     {
-        strcpy(byte_44D4CC, aCanTOpenTgaFil_0);
-        strcat(byte_44D4CC, path);
-        return byte_44D4CC;
+        strcpy(g_localErrorText, g_strCannotOpenTgaFileAlt);
+        strcat(g_localErrorText, path);
+        return g_localErrorText;
     }
 
     byte header[16];
@@ -855,21 +865,21 @@ char *ENGINE_CONTEXT::LoadTexture(const char *fileName, int *outIndex)
     ReadFile(hFile, header, 0x10, &read, 0);
 
     G04_TEXTURE_ENTRY *entry = &m_textures[index];
-    dword w = G04_ReadU32(header + 8);
-    dword h = G04_ReadU32(header + 12);
+    dword textureWidth = G04_ReadU32(header + 8);
+    dword textureHeight = G04_ReadU32(header + 12);
     dword bpp = header[6];
-    entry->m_field4 = w;
-    entry->m_field8 = h;
+    entry->m_width = textureWidth;
+    entry->m_height = textureHeight;
     entry->m_bpp = bpp;
 
     dword sum = 0;
-    dword a = w;
-    dword b = h;
+    dword mipWidth = textureWidth;
+    dword mipHeight = textureHeight;
     for (dword i = 0; i < bpp; ++i)
     {
-        sum += a * b;
-        a >>= 1;
-        b >>= 1;
+        sum += mipWidth * mipHeight;
+        mipWidth >>= 1;
+        mipHeight >>= 1;
     }
     dword bytes = sum * 2;
     void *data = operator new(bytes);
@@ -890,21 +900,21 @@ void ENGINE_CONTEXT::FreeTexture(int index)
 void *ENGINE_CONTEXT::GetTextureInfo(int index, dword *outA, dword *outB, dword *outC)
 {
     G04_TEXTURE_ENTRY *entry = &m_textures[index];
-    *outA = entry->m_field4;
-    *outB = entry->m_field8;
+    *outA = entry->m_width;
+    *outB = entry->m_height;
     *outC = entry->m_bpp;
     return entry->m_data;
 }
 
-void ENGINE_CONTEXT::TextureSlotUnused(int x)
+void ENGINE_CONTEXT::TextureSlotUnused(int index)
 {
 }
 
 int ENGINE_CONTEXT::BindTextureSlot(int slot, int textureIndex)
 {
     G04_TEXTURE_ENTRY *entry = &m_textures[textureIndex];
-    m_slots[slot].m_width = entry->m_field4;
-    m_slots[slot].m_height = entry->m_field8;
+    m_slots[slot].m_width = entry->m_width;
+    m_slots[slot].m_height = entry->m_height;
     m_slots[slot].m_data = entry;
     if (m_slots[slot].m_surface != 0)
     {
@@ -958,7 +968,7 @@ void *ENGINE_CONTEXT::GetSpriteDC(int index)
 
 bool ENGINE_CONTEXT::SetGlobalParam(int index, dword value, float param)
 {
-    dword_4373F4 = param;
+    g_secondTextureScale = param;
     m_unk_90034[index] = value;
     return true;
 }
