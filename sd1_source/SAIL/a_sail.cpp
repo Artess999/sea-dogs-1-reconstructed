@@ -9,9 +9,9 @@
 
 void InitNoise()
 {
-    for (unsigned int i = 0; i < 0x4000; ++i)
+    for (unsigned int sampleIndex = 0; sampleIndex < 0x4000; ++sampleIndex)
     {
-        g_noise[i] = (signed char)(((rand() + rand()) & 7) - 2);
+        g_noise[sampleIndex] = (signed char)(((rand() + rand()) & 7) - 2);
     }
 }
 
@@ -42,15 +42,15 @@ int SAIL_PLAYER::GetStat(int index)
 
 int SAIL_PLAYER::FindItem(char *name)
 {
-    if (m_names)
+    if (m_goodsNames)
     {
-        for (int i = 0; i < 0x80 && m_names + i; ++i)
+        for (int itemIndex = 0; itemIndex < 0x80 && m_goodsNames + itemIndex; ++itemIndex)
         {
-            if (_strcmpi(name, m_names[i].name) == 0)
+            if (_strcmpi(name, m_goodsNames[itemIndex].name) == 0)
             {
-                if (i < 0 || i >= 0x80)
+                if (itemIndex < 0 || itemIndex >= 0x80)
                     return 0;
-                return m_values[i];
+                return m_goods[itemIndex];
             }
         }
     }
@@ -59,22 +59,22 @@ int SAIL_PLAYER::FindItem(char *name)
 
 int SAIL_PLAYER::ConsumeItem(char *name, int count)
 {
-    if (m_names)
+    if (m_goodsNames)
     {
-        for (int i = 0; i < 0x80 && m_names + i; ++i)
+        for (int itemIndex = 0; itemIndex < 0x80 && m_goodsNames + itemIndex; ++itemIndex)
         {
-            if (_strcmpi(name, m_names[i].name) == 0)
+            if (_strcmpi(name, m_goodsNames[itemIndex].name) == 0)
             {
-                if (i < 0 || i >= 0x80)
+                if (itemIndex < 0 || itemIndex >= 0x80)
                     return 0;
-                int value = m_values[i];
-                if (value >= count)
+                int stock = m_goods[itemIndex];
+                if (stock >= count)
                 {
-                    m_values[i] = value - count;
+                    m_goods[itemIndex] = stock - count;
                     return count;
                 }
-                m_values[i] = 0;
-                return value;
+                m_goods[itemIndex] = 0;
+                return stock;
             }
         }
     }
@@ -88,17 +88,17 @@ int SAIL_PLAYER::ConsumeItem(char *name, int count)
 SAIL_BASE::SAIL_BASE()
 {
     memset(m_matrix, 0, sizeof(m_matrix));
-    m_104[0] = 0;
-    m_104[1] = 0;
-    m_104[2] = 0;
+    unk_104[0] = 0;
+    unk_104[1] = 0;
+    unk_104[2] = 0;
     memset(m_value, 0, sizeof(m_value));
-    m_18 = 1;
-    m_10 = (void *)-1;
+    unk_18 = 1;
+    m_context = (void *)-1;
 }
 
 dword SAIL_BASE::Init(void *api)
 {
-    m_0C = 0x10;
+    m_flags = 0x10;
     return 1;
 }
 
@@ -107,7 +107,7 @@ dword SAIL_BASE::Realize(dword delta)
     return 0;
 }
 
-dword SAIL_BASE::f4(dword a, dword b)
+dword SAIL_BASE::f4(dword delta, dword viewIndex)
 {
     return 1;
 }
@@ -123,14 +123,14 @@ dword SAIL_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword SAIL_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
+dword SAIL_BASE::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
-    m_value[0] = v0;
-    m_value[1] = v1;
-    m_value[2] = v2;
-    m_value[3] = v3;
-    m_value[4] = v4;
-    m_value[5] = v5;
+    m_value[0] = value0;
+    m_value[1] = value1;
+    m_value[2] = value2;
+    m_value[3] = value3;
+    m_value[4] = value4;
+    m_value[5] = value5;
     return 1;
 }
 
@@ -140,25 +140,25 @@ dword SAIL_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5
 
 SAIL::SAIL()
 {
-    m_1B4 = -1;
-    m_1AC = -1;
-    m_1C4 = 1.0f;
-    m_1C8 = 0.0;
-    m_1D0 = 0.0;
+    m_ownerHandle = -1;
+    m_lastCoordinatorState = -1;
+    m_furlTimer = 1.0f;
+    m_wearAccum = 0.0;
+    m_lastDate = 0.0;
     m_api = 0;
     m_service2 = 0;
     m_service3 = 0;
     m_coordinator = 0;
     m_cloth = 0;
-    m_1D8 = 0;
-    m_1E4 = 0;
-    m_18 = 0;
+    unk_1D8 = 0;
+    m_windTimer = 0;
+    unk_18 = 0;
     m_sections = 0;
-    m_1FC = 0;
-    m_1DC = 0;
-    m_1E0 = 20;
-    m_1BC = 0.0625f;
-    m_1C0 = 1.06666672f;
+    m_clothReleased = 0;
+    m_lodTimer = 0;
+    m_colorRefreshTimer = 20;
+    m_clothValueBias = 0.0625f;
+    m_clothValueScale = 1.06666672f;
 }
 
 __declspec(dllexport) Entity *CreateEntity()
@@ -173,12 +173,12 @@ SAIL::~SAIL()
         operator delete(m_cloth);
     if (m_sections)
     {
-        for (int i = 0; i < m_sectionCount; ++i)
+        for (int sectionIndex = 0; sectionIndex < m_sectionCount; ++sectionIndex)
         {
-            if (m_sections[i].m_verts)
-                operator delete(m_sections[i].m_verts);
-            if (m_sections[i].m_faces)
-                operator delete(m_sections[i].m_faces);
+            if (m_sections[sectionIndex].m_verts)
+                operator delete(m_sections[sectionIndex].m_verts);
+            if (m_sections[sectionIndex].m_faces)
+                operator delete(m_sections[sectionIndex].m_faces);
         }
     }
     operator delete(m_sections);
@@ -195,9 +195,9 @@ dword SAIL::Init(void *api)
     m_service3 = (SAIL_SERVICE *)m_api->v59(m_api->v50(), 3);
     if (!m_service3)
         return 0;
-    dword id = m_api->v42(g_coordinator, g_coordinatorInit);
-    if ((int)id >= 0)
-        m_coordinator = (SAIL_COORDINATOR *)m_api->v40(id);
+    dword coordinatorId = m_api->v42(g_coordinator, g_coordinatorInit);
+    if ((int)coordinatorId >= 0)
+        m_coordinator = (SAIL_COORDINATOR *)m_api->v40(coordinatorId);
     VAPI_DISPATCH_OBJECT *dispatch = (VAPI_DISPATCH_OBJECT *)m_api->v60((dword)-1);
     m_timeObj = (SAIL_TIME_OBJECT *)VAPI_EVENT_OF(dispatch)(dispatch, 0xBC5, 0, (dword)-1, 0);
     return 1;
@@ -217,13 +217,13 @@ char SAIL::LoadResource(const char *name, int key)
     memcpy(FileName, g_resourceDesc, 15);
     memset(&FileName[15], 0, 0xF0);
     strcat(FileName, name);
-    ifstream f(FileName, 0xA0, filebuf::openprot);
-    if (!f)
+    ifstream file(FileName, 0xA0, filebuf::openprot);
+    if (!file)
         return 0;
 
-    while (f.peek() != -1)
+    while (file.peek() != -1)
     {
-        f.read((char *)&m_desc, 0x40);
+        file.read((char *)&m_desc, 0x40);
         if (m_desc.m_key == (dword)key)
         {
             if (m_desc.m_sectionCount > 0)
@@ -233,54 +233,54 @@ char SAIL::LoadResource(const char *name, int key)
                 if (!m_sections)
                     return 0;
                 memset(m_sections, 0, 28 * m_sectionCount);
-                for (int s = 0; s < m_desc.m_sectionCount; ++s)
+                for (int sectionIndex = 0; sectionIndex < m_desc.m_sectionCount; ++sectionIndex)
                 {
-                    f.read((char *)&secRec, 0x28);
-                    m_sections[s].m_14 = 0;
-                    m_sections[s].m_18 = -1;
-                    m_sections[s].m_00 = 0;
-                    m_sections[s].m_vertCount = secRec.m_vertCount;
-                    m_sections[s].m_faceCount = secRec.m_faceCount;
-                    m_sections[s].m_verts = new SAIL_DESC_VERTEX[secRec.m_vertCount];
-                    m_sections[s].m_faces = new SAIL_DESC_FACE[secRec.m_faceCount];
-                    if (!m_sections[s].m_verts || !m_sections[s].m_faces)
+                    file.read((char *)&secRec, 0x28);
+                    m_sections[sectionIndex].unk_14 = 0;
+                    m_sections[sectionIndex].unk_18 = -1;
+                    m_sections[sectionIndex].unk_00 = 0;
+                    m_sections[sectionIndex].m_vertCount = secRec.m_vertCount;
+                    m_sections[sectionIndex].m_faceCount = secRec.m_faceCount;
+                    m_sections[sectionIndex].m_verts = new SAIL_DESC_VERTEX[secRec.m_vertCount];
+                    m_sections[sectionIndex].m_faces = new SAIL_DESC_FACE[secRec.m_faceCount];
+                    if (!m_sections[sectionIndex].m_verts || !m_sections[sectionIndex].m_faces)
                     {
-                        for (int k = 0; k < m_sectionCount; ++k)
+                        for (int cleanupSection = 0; cleanupSection < m_sectionCount; ++cleanupSection)
                         {
-                            if (m_sections[k].m_verts)
-                                operator delete(m_sections[k].m_verts);
-                            if (m_sections[k].m_faces)
-                                operator delete(m_sections[k].m_faces);
+                            if (m_sections[cleanupSection].m_verts)
+                                operator delete(m_sections[cleanupSection].m_verts);
+                            if (m_sections[cleanupSection].m_faces)
+                                operator delete(m_sections[cleanupSection].m_faces);
                         }
                         operator delete(m_sections);
                         return 0;
                     }
                     material = (int)m_service2->s06(secRec.m_name);
-                    for (int v = 0; v < secRec.m_vertCount; ++v)
+                    for (int vertexIndex = 0; vertexIndex < secRec.m_vertCount; ++vertexIndex)
                     {
-                        f.read((char *)&vertRec, 0x1C);
-                        ((SAIL_DESC_VERTEX *)m_sections[s].m_verts)[v].m_00 = vertRec.m_00;
-                        ((SAIL_DESC_VERTEX *)m_sections[s].m_verts)[v].m_04 = vertRec.m_04;
-                        ((SAIL_DESC_VERTEX *)m_sections[s].m_verts)[v].m_08 = vertRec.m_08;
-                        ((SAIL_DESC_VERTEX *)m_sections[s].m_verts)[v].m_0C = vertRec.m_0C;
-                        ((SAIL_DESC_VERTEX *)m_sections[s].m_verts)[v].m_10 = vertRec.m_10;
-                        ((SAIL_DESC_VERTEX *)m_sections[s].m_verts)[v].m_14 = vertRec.m_14;
-                        ((SAIL_DESC_VERTEX *)m_sections[s].m_verts)[v].m_20 = vertRec.m_20;
-                        ((SAIL_DESC_VERTEX *)m_sections[s].m_verts)[v].m_24 = 0;
+                        file.read((char *)&vertRec, 0x1C);
+                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].x = vertRec.x;
+                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].y = vertRec.y;
+                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].z = vertRec.z;
+                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].unk_0C = vertRec.unk_0C;
+                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].unk_10 = vertRec.unk_10;
+                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].unk_14 = vertRec.unk_14;
+                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].color = vertRec.color;
+                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].unk_24 = 0;
                     }
-                    for (int t = 0; t < secRec.m_faceCount; ++t)
+                    for (int faceIndex = 0; faceIndex < secRec.m_faceCount; ++faceIndex)
                     {
-                        f.read((char *)&faceRec, 0x20);
-                        ((SAIL_DESC_FACE *)m_sections[s].m_faces)[t].m_i0 = faceRec.m_i0;
-                        ((SAIL_DESC_FACE *)m_sections[s].m_faces)[t].m_i1 = faceRec.m_i1;
-                        ((SAIL_DESC_FACE *)m_sections[s].m_faces)[t].m_i2 = faceRec.m_i2;
-                        ((SAIL_DESC_FACE *)m_sections[s].m_faces)[t].m_tex = (dword)material;
-                        ((SAIL_DESC_VERTEX *)m_sections[s].m_verts)[faceRec.m_i0].m_18 = faceRec.m_uv[0];
-                        ((SAIL_DESC_VERTEX *)m_sections[s].m_verts)[faceRec.m_i0].m_18 = faceRec.m_uv[1];
-                        ((SAIL_DESC_VERTEX *)m_sections[s].m_verts)[faceRec.m_i1].m_18 = faceRec.m_uv[2];
-                        ((SAIL_DESC_VERTEX *)m_sections[s].m_verts)[faceRec.m_i1].m_18 = faceRec.m_uv[3];
-                        ((SAIL_DESC_VERTEX *)m_sections[s].m_verts)[faceRec.m_i2].m_18 = faceRec.m_uv[4];
-                        ((SAIL_DESC_VERTEX *)m_sections[s].m_verts)[faceRec.m_i2].m_18 = faceRec.m_uv[5];
+                        file.read((char *)&faceRec, 0x20);
+                        ((SAIL_DESC_FACE *)m_sections[sectionIndex].m_faces)[faceIndex].m_i0 = faceRec.m_i0;
+                        ((SAIL_DESC_FACE *)m_sections[sectionIndex].m_faces)[faceIndex].m_i1 = faceRec.m_i1;
+                        ((SAIL_DESC_FACE *)m_sections[sectionIndex].m_faces)[faceIndex].m_i2 = faceRec.m_i2;
+                        ((SAIL_DESC_FACE *)m_sections[sectionIndex].m_faces)[faceIndex].m_tex = (dword)material;
+                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[faceRec.m_i0].u = faceRec.m_uv[0];
+                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[faceRec.m_i0].u = faceRec.m_uv[1];
+                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[faceRec.m_i1].u = faceRec.m_uv[2];
+                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[faceRec.m_i1].u = faceRec.m_uv[3];
+                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[faceRec.m_i2].u = faceRec.m_uv[4];
+                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[faceRec.m_i2].u = faceRec.m_uv[5];
                     }
                 }
             }
@@ -288,17 +288,17 @@ char SAIL::LoadResource(const char *name, int key)
         }
         if (m_desc.m_sectionCount > 0)
         {
-            for (int i = 0; i < m_desc.m_sectionCount; ++i)
+            for (int skipIndex = 0; skipIndex < m_desc.m_sectionCount; ++skipIndex)
             {
-                f.read((char *)&secRec, 0x28);
-                f.seekg(32 * secRec.m_faceCount + 28 * secRec.m_vertCount, ios::cur);
+                file.read((char *)&secRec, 0x28);
+                file.seekg(32 * secRec.m_faceCount + 28 * secRec.m_vertCount, ios::cur);
             }
         }
     }
     return 0;
 }
 
-SAIL_CLOTH *SAIL::CreateCloth(char a2, char a3)
+SAIL_CLOTH *SAIL::CreateCloth(char create, char startExpanded)
 {
     switch (m_desc.m_type)
     {
@@ -306,13 +306,13 @@ SAIL_CLOTH *SAIL::CreateCloth(char a2, char a3)
         case 1:
         case 2:
         case 4:
-            if (!a2)
+            if (!create)
                 return 0;
-            return new SAIL_MESH_LOD0(&m_desc, (int)m_198, (int)m_19C, a3);
+            return new SAIL_MESH_LOD0(&m_desc, (int)m_colorA, (int)m_colorB, startExpanded);
         case 3:
-            if (!a2)
+            if (!create)
                 return 0;
-            return new SAIL_MESH_LOD1_LOW(&m_desc, (int)m_198, (int)m_19C, a3);
+            return new SAIL_MESH_LOD1_LOW(&m_desc, (int)m_colorA, (int)m_colorB, startExpanded);
         default:
             return 0;
     }
@@ -323,85 +323,85 @@ void SAIL::ReleaseCloth()
     SAIL_PLAYER *player = m_player;
     if (!player)
     {
-        m_1FC = 1;
+        m_clothReleased = 1;
     }
     else
     {
-        float value = 0.0f;
-        if (m_cloth && !m_1FC)
+        float clothValue = 0.0f;
+        if (m_cloth && !m_clothReleased)
         {
             dword mask = m_cloth->m_mask;
-            unsigned int zeros = 0;
-            int count = 32;
+            unsigned int unblockedCount = 0;
+            int bitCount = 32;
             do
             {
-                zeros += (~mask) & 1;
+                unblockedCount += (~mask) & 1;
                 mask >>= 1;
-            } while (--count);
-            value = ((float)zeros * 0.03125f - m_1BC) * m_1C0;
-            if (value < 0.0f)
-                value = 0.0f;
+            } while (--bitCount);
+            clothValue = ((float)unblockedCount * 0.03125f - m_clothValueBias) * m_clothValueScale;
+            if (clothValue < 0.0f)
+                clothValue = 0.0f;
         }
-        float rest = player->m_7F4 - value;
-        player->m_7F4 = rest;
-        if (rest < 0.0f)
-            player->m_7F4 = 0.0f;
-        player->m_7F8 = player->m_7F4 / (float)player->m_7F0;
-        m_1FC = 1;
-        player->m_7FC[m_1B8] = m_cloth->m_mask;
+        float newRig = player->m_curRig - clothValue;
+        player->m_curRig = newRig;
+        if (newRig < 0.0f)
+            player->m_curRig = 0.0f;
+        player->m_rigRatio = player->m_curRig / (float)player->m_maxRig;
+        m_clothReleased = 1;
+        player->m_clothMasks[m_slotIndex] = m_cloth->m_mask;
     }
 }
 
 float SAIL::BlockRandom(int index)
 {
-    float before;
-    if (m_cloth && !m_1FC)
+    float beforeValue;
+    if (m_cloth && !m_clothReleased)
     {
         dword mask = m_cloth->m_mask;
-        unsigned int zeros = 0;
-        int count = 32;
+        unsigned int unblockedCount = 0;
+        int bitCount = 32;
         do
         {
-            zeros += (~mask) & 1;
+            unblockedCount += (~mask) & 1;
             mask >>= 1;
-        } while (--count);
-        before = ((float)zeros * 0.03125f - m_1BC) * m_1C0;
-        if (before < 0.0f)
-            before = 0.0f;
+        } while (--bitCount);
+        beforeValue = ((float)unblockedCount * 0.03125f - m_clothValueBias) * m_clothValueScale;
+        if (beforeValue < 0.0f)
+            beforeValue = 0.0f;
     }
     else
     {
-        before = 0.0f;
+        beforeValue = 0.0f;
     }
     m_cloth->Block(index);
-    float after;
-    if (m_cloth && !m_1FC)
+    float afterValue;
+    if (m_cloth && !m_clothReleased)
     {
         dword mask = m_cloth->m_mask;
-        unsigned int zeros = 0;
-        int count = 32;
+        unsigned int unblockedCount = 0;
+        int bitCount = 32;
         do
         {
-            zeros += (~mask) & 1;
+            unblockedCount += (~mask) & 1;
             mask >>= 1;
-        } while (--count);
-        after = ((float)zeros * 0.03125f - m_1BC) * m_1C0;
-        if (after < 0.0f)
-            after = 0.0f;
+        } while (--bitCount);
+        afterValue = ((float)unblockedCount * 0.03125f - m_clothValueBias) * m_clothValueScale;
+        if (afterValue < 0.0f)
+            afterValue = 0.0f;
     }
     else
     {
-        after = 0.0f;
+        afterValue = 0.0f;
     }
     if (m_player)
     {
-        m_player->m_7F4 -= (float)fabs(before - after);
-        if (m_player->m_7F4 < 0.0f)
-            m_player->m_7F4 = 0.0f;
-        m_player->m_7F8 = m_player->m_7F4 / (float)m_player->m_7F0;
-        m_player->m_7FC[m_1B8] = m_cloth->m_mask;
+        m_player->m_curRig -= (float)fabs(beforeValue - afterValue);
+        if (m_player->m_curRig < 0.0f)
+            m_player->m_curRig = 0.0f;
+        m_player->m_rigRatio = m_player->m_curRig / (float)m_player->m_maxRig;
+        m_player->m_clothMasks[m_slotIndex] = m_cloth->m_mask;
     }
-    return after;
+    return afterValue;
 }
 
 // ---------------------------------------------------------------------------
@@ -417,104 +417,104 @@ dword SAIL::ProcessMessage(MESSAGE *message)
         case 14:
         {
             SAIL_PAYLOAD14 *msg = &payload->m14;
-            m_198 = msg->m198;
-            m_19C = msg->m19c;
-            byte arg1 = ((msg->flags & 1) == 0) ? 1 : 0;
-            byte arg2 = ((msg->flags & 2) != 0) ? 1 : 0;
-            m_1B8 = msg->m1b8;
+            m_colorA = msg->colorA;
+            m_colorB = msg->colorB;
+            byte createFlag = ((msg->flags & 1) == 0) ? 1 : 0;
+            byte startExpandedFlag = ((msg->flags & 2) != 0) ? 1 : 0;
+            m_slotIndex = msg->slotIndex;
             if (!LoadResource(msg->m_name, msg->m_key))
                 return 0;
-            m_cloth = CreateCloth((char)arg1, (char)arg2);
+            m_cloth = CreateCloth((char)createFlag, (char)startExpandedFlag);
             if (!m_cloth)
                 return 0;
             if (m_desc.m_type == 4)
-                m_cloth->SetFlagA(0);
-            SAIL_PLAYER *obj = m_player;
-            if (obj)
+                m_cloth->SetWindAngleEnabled(0);
+            SAIL_PLAYER *playerObj = m_player;
+            if (playerObj)
             {
-                int idx = m_1B8;
-                if (idx < 16)
+                int slotIndex = m_slotIndex;
+                if (slotIndex < 16)
                 {
-                    dword mask = obj->m_7FC[idx];
-                    unsigned int i = 0;
+                    dword savedMask = playerObj->m_clothMasks[slotIndex];
+                    unsigned int faceIndex = 0;
                     do
                     {
-                        if (mask & 1)
-                            m_cloth->Block(i);
-                        ++i;
-                        mask >>= 1;
-                    } while (i < 0x20);
-                    if (obj->m_7F4 < 0.0f)
-                        obj->m_7F4 = 0.0f;
-                    float v;
-                    if (m_cloth && !m_1FC)
+                        if (savedMask & 1)
+                            m_cloth->Block(faceIndex);
+                        ++faceIndex;
+                        savedMask >>= 1;
+                    } while (faceIndex < 0x20);
+                    if (playerObj->m_curRig < 0.0f)
+                        playerObj->m_curRig = 0.0f;
+                    float clothValue;
+                    if (m_cloth && !m_clothReleased)
                     {
-                        dword m = m_cloth->m_mask;
-                        unsigned int zeros = 0;
-                        int count = 32;
+                        dword mask = m_cloth->m_mask;
+                        unsigned int unblockedCount = 0;
+                        int bitCount = 32;
                         do
                         {
-                            zeros += (~m) & 1;
-                            m >>= 1;
-                        } while (--count);
-                        v = ((float)zeros * 0.03125f - m_1BC) * m_1C0;
-                        if (v < 0.0f)
-                            v = 0.0f;
+                            unblockedCount += (~mask) & 1;
+                            mask >>= 1;
+                        } while (--bitCount);
+                        clothValue = ((float)unblockedCount * 0.03125f - m_clothValueBias) * m_clothValueScale;
+                        if (clothValue < 0.0f)
+                            clothValue = 0.0f;
                     }
                     else
                     {
-                        v = 0.0f;
+                        clothValue = 0.0f;
                     }
-                    float total = obj->m_7F4 + v;
-                    obj->m_7F4 = total;
-                    obj->m_7F8 = total / (float)obj->m_7F0;
+                    float totalRig = playerObj->m_curRig + clothValue;
+                    playerObj->m_curRig = totalRig;
+                    playerObj->m_rigRatio = totalRig / (float)playerObj->m_maxRig;
                 }
             }
-            float dz = m_desc.m_c[2] - m_desc.m_a[2];
-            float dy = m_desc.m_c[1] - m_desc.m_a[1];
-            float dx = m_desc.m_c[0] - m_desc.m_a[0];
-            m_110 = 0.0f;
-            m_114 = 0.0f;
-            m_118 = 0.0f;
-            m_128 = 0.0f;
-            m_12C = 0.0f;
-            m_130 = 0.0f;
-            float len = (float)sqrt(dz * dz + dy * dy + dx * dx) * 3.2f;
-            m_134 = len;
-            float size = len + len;
-            m_11C = size;
-            m_120 = size;
-            m_124 = size;
-            m_1B0 = (float)m_cloth->GetAngle();
-            m_0C = 0x59;
-            m_10 = (void *)&m_cloth->m_active;
-            unsigned int i;
-            for (i = 0; i < 16; ++i)
+            float extentZ = m_desc.m_cornerC[2] - m_desc.m_cornerA[2];
+            float extentY = m_desc.m_cornerC[1] - m_desc.m_cornerA[1];
+            float extentX = m_desc.m_cornerC[0] - m_desc.m_cornerA[0];
+            m_minX = 0.0f;
+            m_minY = 0.0f;
+            m_minZ = 0.0f;
+            unk_128 = 0.0f;
+            unk_12C = 0.0f;
+            unk_130 = 0.0f;
+            float radius = (float)sqrt(extentZ * extentZ + extentY * extentY + extentX * extentX) * 3.2f;
+            m_radius = radius;
+            float boxSize = radius + radius;
+            m_maxX = boxSize;
+            m_maxY = boxSize;
+            m_maxZ = boxSize;
+            m_sailAngle = (float)m_cloth->GetAngle();
+            m_flags = 0x59;
+            m_context = (void *)&m_cloth->m_active;
+            unsigned int matrixIndex;
+            for (matrixIndex = 0; matrixIndex < 16; ++matrixIndex)
             {
-                if (m_matrix[i] != 0.0f)
+                if (m_matrix[matrixIndex] != 0.0f)
                     break;
             }
-            if (i >= 16)
-                m_service2->s37(m_04);
-            m_1C8 = 0.0;
+            if (matrixIndex >= 16)
+                m_service2->s37(m_id);
+            m_wearAccum = 0.0;
             return 1;
         }
         case 21:
         {
             if (!m_cloth)
                 return 1;
-            int sub = payload->m21.sub;
-            if (sub > 0x2000)
+            int subCommand = payload->m21.subCommand;
+            if (subCommand > 0x2000)
                 return 1;
-            if (sub == 0x2000)
+            if (subCommand == 0x2000)
             {
                 SAIL_PAYLOAD21_2000 *msg = &payload->m2000;
-                m_19C = msg->a;
-                m_198 = msg->b;
-                m_cloth->ChangeColors((int)m_198, (int)m_19C);
+                m_colorB = msg->colorA;
+                m_colorA = msg->colorB;
+                m_cloth->ChangeColors((int)m_colorA, (int)m_colorB);
                 return 1;
             }
-            switch (sub)
+            switch (subCommand)
             {
                 case 4097:
                     m_cloth->TransitionForward();
@@ -528,36 +528,36 @@ dword SAIL::ProcessMessage(MESSAGE *message)
                 case 4102:
                 {
                     SAIL_PAYLOAD21_4102 *msg = &payload->m4102;
-                    float v = msg->value;
-                    if (m_cloth->GetFlagB())
-                        v = v * 0.1f;
-                    float t = m_1C4 - ((float)rand() * 2.44148086e-05f + 0.5f) * v * 0.5f;
-                    m_1C4 = t;
-                    if (t > 0.0f)
+                    float amount = msg->amount;
+                    if (m_cloth->IsFurled())
+                        amount = amount * 0.1f;
+                    float nextTimer = m_furlTimer - ((float)rand() * 2.44148086e-05f + 0.5f) * amount * 0.5f;
+                    m_furlTimer = nextTimer;
+                    if (nextTimer > 0.0f)
                         return 1;
-                    float data[3];
-                    data[0] = m_matrix[12];
-                    data[1] = m_matrix[13];
-                    data[2] = m_matrix[14];
-                    m_service3->s01(g_sailInit, data, 0);
+                    float position[3];
+                    position[0] = m_matrix[12];
+                    position[1] = m_matrix[13];
+                    position[2] = m_matrix[14];
+                    m_service3->s01(g_sailInit, position, 0);
                     while (true)
                     {
-                        m_1C4 += 1.0f;
-                        if (BlockRandom(rand() & 0x1F) <= 0.0f && !m_1FC)
+                        m_furlTimer += 1.0f;
+                        if (BlockRandom(rand() & 0x1F) <= 0.0f && !m_clothReleased)
                             break;
-                        if (m_1C4 >= 0.1f)
+                        if (m_furlTimer >= 0.1f)
                             return 1;
                     }
                     ReleaseCloth();
-                    m_1C4 = 0.0f;
+                    m_furlTimer = 0.0f;
                     return 1;
                 }
                 case 4101:
                 {
                     SAIL_PAYLOAD21_4101 *msg = &payload->m4101;
-                    if (msg->magic != 8)
+                    if (msg->byteCount != 8)
                         return 1;
-                    memcpy(&m_1D0, &msg->a, 8);
+                    memcpy(&m_lastDate, &msg->dateLow, 8);
                     return 1;
                 }
                 case 4103:
@@ -572,11 +572,11 @@ dword SAIL::ProcessMessage(MESSAGE *message)
             if (m_cloth)
             {
                 SAIL_PAYLOAD25 *msg = &payload->m25;
-                float data[3];
-                data[0] = msg->vec[0];
-                data[1] = msg->vec[1];
-                data[2] = msg->vec[2];
-                int idx = msg->idx;
+                float eventData[3];
+                eventData[0] = msg->vec[0];
+                eventData[1] = msg->vec[1];
+                eventData[2] = msg->vec[2];
+                int blockIndex = msg->index;
                 float scale = msg->scale * 0.125f;
                 switch (msg->key)
                 {
@@ -595,21 +595,21 @@ dword SAIL::ProcessMessage(MESSAGE *message)
                     default:
                         break;
                 }
-                m_1C4 = m_1C4 - scale * 4.0f;
-                m_service3->s01(g_sail, data, 0);
-                if (m_1C4 <= 0.0f)
+                m_furlTimer = m_furlTimer - scale * 4.0f;
+                m_service3->s01(g_sail, eventData, 0);
+                if (m_furlTimer <= 0.0f)
                 {
                     while (true)
                     {
-                        m_1C4 += 1.0f;
-                        if (BlockRandom(idx) <= 0.0f && !m_1FC)
+                        m_furlTimer += 1.0f;
+                        if (BlockRandom(blockIndex) <= 0.0f && !m_clothReleased)
                             break;
-                        idx = rand() & 0x1F;
-                        if (m_1C4 >= 0.1f)
+                        blockIndex = rand() & 0x1F;
+                        if (m_furlTimer >= 0.1f)
                             return 1;
                     }
                     ReleaseCloth();
-                    m_1C4 = 0.0f;
+                    m_furlTimer = 0.0f;
                     return 1;
                 }
             }
@@ -624,26 +624,26 @@ dword SAIL::ProcessMessage(MESSAGE *message)
 // SAIL::f4
 // ---------------------------------------------------------------------------
 
-dword SAIL::f4(dword a2, dword a3)
+dword SAIL::f4(dword delta, dword viewIndex)
 {
-    int v4 = (int)m_api->v73(a3);
+    int viewportId = (int)m_api->v73(viewIndex);
     if (m_cloth)
     {
-        if (m_1E4 > 0x509)
+        if (m_windTimer > 0x509)
         {
-            m_1E4 = 0;
+            m_windTimer = 0;
             m_cloth->RandomWind();
         }
-        if (!v4)
+        if (!viewportId)
         {
-            if (m_1DC > 0x64)
-                m_1DC = 0;
-            if (m_1DC == 0)
+            if (m_lodTimer > 0x64)
+                m_lodTimer = 0;
+            if (m_lodTimer == 0)
             {
-                SAIL_TARGET *t = (SAIL_TARGET *)m_api->v75(0);
-                float dx = t->m_18 - m_matrix[12];
-                float dz = t->m_20 - m_matrix[14];
-                float dist = (dx * dx + dz * dz) * t->m_54 / t->m_44;
+                SAIL_TARGET *view = (SAIL_TARGET *)m_api->v75(0);
+                float dx = view->x - m_matrix[12];
+                float dz = view->z - m_matrix[14];
+                float dist = (dx * dx + dz * dz) * view->viewportHeight / view->projectionScale;
                 if (dist < 100000.0f)
                     m_cloth->UpdateLevel(0);
                 else if (dist < 1000000.0f)
@@ -654,36 +654,36 @@ dword SAIL::f4(dword a2, dword a3)
         }
         else
         {
-            if (!m_cloth->GetFlagB())
+            if (!m_cloth->IsFurled())
                 m_cloth->UpdateLevel(0);
             else
                 m_cloth->UpdateLevel(2);
         }
-        if (m_1FD && m_matrix[13] > -0.2f)
-            m_cloth->Advance((int)a2);
+        if (m_advanceRequested && m_matrix[13] > -0.2f)
+            m_cloth->Advance((int)delta);
         if (m_matrix[13] < -0.2f && (rand() & 0xF) == 0)
             BlockRandom(rand() & 0x1F);
-        m_1FD = 0;
-        m_10 = (void *)&m_cloth->m_next;
+        m_advanceRequested = 0;
+        m_context = (void *)&m_cloth->m_next;
     }
     m_service2->s27(0x16, 1);
     m_service2->s27(0x1C, 1);
     if (m_cloth)
-        m_service2->s26(m_04);
+        m_service2->s26(m_id);
     if (m_sections)
     {
         if (!m_cloth)
-            m_0C |= 0x40;
-        for (int i = 0; i < m_sectionCount; ++i)
+            m_flags |= 0x40;
+        for (int sectionIndex = 0; sectionIndex < m_sectionCount; ++sectionIndex)
         {
-            m_10 = (void *)&m_sections[i];
-            m_service2->s26(m_04);
+            m_context = (void *)&m_sections[sectionIndex];
+            m_service2->s26(m_id);
         }
         if (!m_cloth)
-            m_0C &= ~0x40;
+            m_flags &= ~0x40;
     }
     if (m_cloth)
-        m_10 = (void *)&m_cloth->m_active;
+        m_context = (void *)&m_cloth->m_active;
     m_service2->s27(0x16, 3);
     return 1;
 }
@@ -694,156 +694,160 @@ dword SAIL::f4(dword a2, dword a3)
 
 dword SAIL::Realize(dword delta)
 {
-    m_1DC += delta;
-    m_1E4 += delta;
-    m_1FD = 1;
-    if (m_1FC)
+    m_lodTimer += delta;
+    m_windTimer += delta;
+    m_advanceRequested = 1;
+    if (m_clothReleased)
     {
-        if (m_cloth && m_cloth->GetFlagB())
+        if (m_cloth && m_cloth->IsFurled())
             ReleaseCloth();
     }
     if (m_coordinator && m_cloth)
     {
-        if (m_coordinator->GetFloat(6) > 1.4f && !m_cloth->GetFlagB())
+        if (m_coordinator->GetFloat(6) > 1.4f && !m_cloth->IsFurled())
         {
-            float f = m_coordinator->GetFloat(6);
-            float v = m_1C4 - (float)rand() * f * (float)delta * 3.05185099e-10f;
-            m_1C4 = v;
-            if (v < 0.1f)
+            float windStrength = m_coordinator->GetFloat(6);
+            float nextTimer = m_furlTimer - (float)rand() * windStrength * (float)delta * 3.05185099e-10f;
+            m_furlTimer = nextTimer;
+            if (nextTimer < 0.1f)
             {
-                m_1C4 = v + 1.0f;
-                if (BlockRandom(rand() & 0x1F) <= 0.0f && !m_1FC)
+                m_furlTimer = nextTimer + 1.0f;
+                if (BlockRandom(rand() & 0x1F) <= 0.0f && !m_clothReleased)
                 {
                     ReleaseCloth();
-                    m_1C4 = 0.0f;
+                    m_furlTimer = 0.0f;
                 }
             }
         }
         if (m_player)
         {
-            float f = (float)m_player->GetStat(0) * 0.111111112f + 0.4f;
-            if (f > 2.0f)
-                f = 2.0f;
-            m_cloth->m_scale = f;
+            float clothScale = (float)m_player->GetStat(0) * 0.111111112f + 0.4f;
+            if (clothScale > 2.0f)
+                clothScale = 2.0f;
+            m_cloth->m_scale = clothScale;
             if (m_timeObj)
             {
-                if (m_1D0 == 0.0)
+                if (m_lastDate == 0.0)
                 {
-                    unsigned int a = m_timeObj->m_00E8;
-                    unsigned int b = m_timeObj->m_00EC;
-                    unsigned int c = m_timeObj->m_00F0;
-                    unsigned int d = m_timeObj->m_00F4;
-                    unsigned int e = m_timeObj->m_00F8;
-                    m_1D0 = (((double)a * 0.016666666666666666 + (double)b) * 0.041666666666666664 + (double)c)
-                                * 0.03225806451612903
-                            + (double)d;
-                    m_1D0 = m_1D0 * 0.083333333333333329 + (double)e;
+                    unsigned int minute = m_timeObj->m_minute;
+                    unsigned int hour = m_timeObj->m_hour;
+                    unsigned int day = m_timeObj->m_day;
+                    unsigned int month = m_timeObj->m_month;
+                    unsigned int year = m_timeObj->m_year;
+                    m_lastDate =
+                        (((double)minute * 0.016666666666666666 + (double)hour) * 0.041666666666666664 + (double)day)
+                            * 0.03225806451612903
+                        + (double)month;
+                    m_lastDate = m_lastDate * 0.083333333333333329 + (double)year;
                 }
                 else
                 {
-                    unsigned int a = m_timeObj->m_00E8;
-                    unsigned int b = m_timeObj->m_00EC;
-                    unsigned int c = m_timeObj->m_00F0;
-                    unsigned int d = m_timeObj->m_00F4;
-                    unsigned int e = m_timeObj->m_00F8;
-                    double date = (((double)a * 0.016666666666666666 + (double)b) * 0.041666666666666664 + (double)c)
-                                      * 0.03225806451612903
-                                  + (double)d;
-                    date = date * 0.083333333333333329 + (double)e;
-                    double diff = date - m_1D0;
-                    if (diff > 0.0)
+                    unsigned int minute = m_timeObj->m_minute;
+                    unsigned int hour = m_timeObj->m_hour;
+                    unsigned int day = m_timeObj->m_day;
+                    unsigned int month = m_timeObj->m_month;
+                    unsigned int year = m_timeObj->m_year;
+                    double currentDate =
+                        (((double)minute * 0.016666666666666666 + (double)hour) * 0.041666666666666664 + (double)day)
+                            * 0.03225806451612903
+                        + (double)month;
+                    currentDate = currentDate * 0.083333333333333329 + (double)year;
+                    double dateDelta = currentDate - m_lastDate;
+                    if (dateDelta > 0.0)
                     {
-                        double v66 = diff * 372.0;
-                        v66 = v66 * 0.1;
-                        float fs = m_player->m_530 * 3.33333325f;
-                        if (fs > 1.0f)
-                            fs = 1.0f;
-                        float v20 = (float)m_player->GetStat(1) * fs * 0.666666687f;
-                        if (v20 > 6.0f)
-                            v20 = 6.0f;
-                        else if (v20 < 0.0f)
-                            v20 = 0.0f;
-                        m_1C8 += (double)v20 * v66 * 32.0;
+                        double wearInterval = dateDelta * 372.0;
+                        wearInterval = wearInterval * 0.1;
+                        float crewFactor = m_player->m_crewRatio * 3.33333325f;
+                        if (crewFactor > 1.0f)
+                            crewFactor = 1.0f;
+                        float wearRate = (float)m_player->GetStat(1) * crewFactor * 0.666666687f;
+                        if (wearRate > 6.0f)
+                            wearRate = 6.0f;
+                        else if (wearRate < 0.0f)
+                            wearRate = 0.0f;
+                        m_wearAccum += (double)wearRate * wearInterval * 32.0;
                     }
-                    m_1D0 = date;
+                    m_lastDate = currentDate;
                 }
-                if (m_1C8 >= 1.0)
+                if (m_wearAccum >= 1.0)
                 {
                     for (;;)
                     {
                         if (m_cloth->m_mask == 0)
                         {
-                            m_1C8 = 0.0;
+                            m_wearAccum = 0.0;
                             break;
                         }
                         if (m_player->FindItem(g_sailclothInit))
                         {
                             float before = 0.0f;
-                            if (m_cloth && !m_1FC)
+                            if (m_cloth && !m_clothReleased)
                             {
                                 dword mask = m_cloth->m_mask;
-                                unsigned int zeros = 0;
-                                int count = 32;
+                                unsigned int unblockedCount = 0;
+                                int bitCount = 32;
                                 do
                                 {
-                                    zeros += (~mask) & 1;
+                                    unblockedCount += (~mask) & 1;
                                     mask >>= 1;
-                                } while (--count);
-                                float v = ((float)zeros * 0.03125f - m_1BC) * m_1C0;
-                                if (v >= 0.0f)
-                                    before = v;
+                                } while (--bitCount);
+                                float clothValue =
+                                    ((float)unblockedCount * 0.03125f - m_clothValueBias) * m_clothValueScale;
+                                if (clothValue >= 0.0f)
+                                    before = clothValue;
                             }
                             m_cloth->Release();
                             float after = 0.0f;
-                            if (m_cloth && !m_1FC)
+                            if (m_cloth && !m_clothReleased)
                             {
                                 dword mask = m_cloth->m_mask;
-                                unsigned int zeros = 0;
-                                int count = 32;
+                                unsigned int unblockedCount = 0;
+                                int bitCount = 32;
                                 do
                                 {
-                                    zeros += (~mask) & 1;
+                                    unblockedCount += (~mask) & 1;
                                     mask >>= 1;
-                                } while (--count);
-                                float v = ((float)zeros * 0.03125f - m_1BC) * m_1C0;
-                                if (v >= 0.0f)
-                                    after = v;
+                                } while (--bitCount);
+                                float clothValue =
+                                    ((float)unblockedCount * 0.03125f - m_clothValueBias) * m_clothValueScale;
+                                if (clothValue >= 0.0f)
+                                    after = clothValue;
                             }
-                            m_player->m_7F4 += after - before;
-                            m_player->m_7F8 = m_player->m_7F4 / (float)m_player->m_7F0;
-                            m_player->m_7FC[m_1B8] = m_cloth->m_mask;
+                            m_player->m_curRig += after - before;
+                            m_player->m_rigRatio = m_player->m_curRig / (float)m_player->m_maxRig;
+                            m_player->m_clothMasks[m_slotIndex] = m_cloth->m_mask;
                             m_player->ConsumeItem(g_sailcloth, 1);
                         }
-                        m_1C8 -= 1.0;
-                        if (m_1C8 < 1.0)
+                        m_wearAccum -= 1.0;
+                        if (m_wearAccum < 1.0)
                             break;
                     }
                 }
             }
         }
     }
-    float v68 = 0.0f;
-    int handle = m_1B4;
-    if (handle < 0)
+    float relativeWindAngle = 0.0f;
+    int ownerHandle = m_ownerHandle;
+    if (ownerHandle < 0)
     {
-        m_1B4 = (int)m_api->v86(m_04);
+        m_ownerHandle = (int)m_api->v86(m_id);
     }
     else
     {
-        SAIL_TARGET *obj = (SAIL_TARGET *)m_api->v40(handle);
-        if (obj)
+        SAIL_TARGET *owner = (SAIL_TARGET *)m_api->v40(ownerHandle);
+        if (owner)
         {
-            v68 = m_coordinator->GetFloat(1) - obj->m_108;
-            if (m_cloth->GetFlagA())
+            relativeWindAngle = m_coordinator->GetFloat(1) - owner->yaw;
+            if (m_cloth->GetWindAngleEnabled())
             {
-                float a = (v68 + m_1B0) * 0.159154937f;
-                float b = (a - TruncToFloat(a)) * 6.28318548f;
-                if (b < -3.14159274f)
-                    b += 6.28318548f;
-                if (b > 3.14159274f)
-                    b -= 6.28318548f;
-                float diff = b - m_value[4];
-                m_value[4] = diff * m_cloth->m_scale * delta * 9.99999975e-05f + m_value[4];
+                float turns = (relativeWindAngle + m_sailAngle) * 0.159154937f;
+                float wrappedAngle = (turns - TruncToFloat(turns)) * 6.28318548f;
+                if (wrappedAngle < -3.14159274f)
+                    wrappedAngle += 6.28318548f;
+                if (wrappedAngle > 3.14159274f)
+                    wrappedAngle -= 6.28318548f;
+                float angleDelta = wrappedAngle - m_value[4];
+                m_value[4] = angleDelta * m_cloth->m_scale * delta * 9.99999975e-05f + m_value[4];
                 if (m_value[4] > 0.5f)
                     m_value[4] = 0.5f;
                 if (m_value[4] < -0.5f)
@@ -851,53 +855,53 @@ dword SAIL::Realize(dword delta)
             }
         }
     }
-    float f0 = m_coordinator->GetFloat(0);
-    m_cloth->UpdateWind(v68, f0);
-    int v48 = m_coordinator->GetInt(1);
-    if (v48 != m_1AC || m_1E0 != 0)
+    float windSpeed = m_coordinator->GetFloat(0);
+    m_cloth->UpdateWind(relativeWindAngle, windSpeed);
+    int coordinatorState = m_coordinator->GetInt(1);
+    if (coordinatorState != m_lastCoordinatorState || m_colorRefreshTimer != 0)
     {
-        if (m_1E0 > 0)
-            m_1E0--;
-        m_1AC = v48;
-        float vb[3];
-        float va[3];
-        m_coordinator->GetVector(2, vb);
-        m_coordinator->GetVector(0, va);
-        vb[1] *= 0.5f;
-        vb[2] *= 0.5f;
-        va[0] *= 0.5f;
-        va[1] *= 0.5f;
-        va[2] *= 0.5f;
-        vb[0] = va[0] + vb[0] * 0.5f;
-        vb[1] = va[1] + vb[1];
-        vb[2] = va[2] + vb[2];
-        m_coordinator->GetVector(1, va);
-        float v52 = m_coordinator->GetFloat(2);
-        float v69 = (vb[2] * 0.2f + vb[1] * 0.5f + vb[0] * 0.3f) * 0.1f;
-        vb[0] = vb[0] * v52;
-        vb[1] = vb[1] * v52;
-        vb[0] += v69;
-        vb[1] += v69;
-        vb[2] = v52 * vb[2] + v69;
-        if (vb[0] > 1.0f)
-            vb[0] = 1.0f;
-        if (vb[1] > 1.0f)
-            vb[1] = 1.0f;
-        if (vb[2] > 1.0f)
-            vb[2] = 1.0f;
-        dword color =
-            (TruncToDword(vb[0] * 255.0f) << 16) | (TruncToDword(vb[1] * 255.0f) << 8) | TruncToDword(vb[2] * 255.0f);
+        if (m_colorRefreshTimer > 0)
+            m_colorRefreshTimer--;
+        m_lastCoordinatorState = coordinatorState;
+        float colorVec[3];
+        float auxColor[3];
+        m_coordinator->GetVector(2, colorVec);
+        m_coordinator->GetVector(0, auxColor);
+        colorVec[1] *= 0.5f;
+        colorVec[2] *= 0.5f;
+        auxColor[0] *= 0.5f;
+        auxColor[1] *= 0.5f;
+        auxColor[2] *= 0.5f;
+        colorVec[0] = auxColor[0] + colorVec[0] * 0.5f;
+        colorVec[1] = auxColor[1] + colorVec[1];
+        colorVec[2] = auxColor[2] + colorVec[2];
+        m_coordinator->GetVector(1, auxColor);
+        float colorGain = m_coordinator->GetFloat(2);
+        float colorBias = (colorVec[2] * 0.2f + colorVec[1] * 0.5f + colorVec[0] * 0.3f) * 0.1f;
+        colorVec[0] = colorVec[0] * colorGain;
+        colorVec[1] = colorVec[1] * colorGain;
+        colorVec[0] += colorBias;
+        colorVec[1] += colorBias;
+        colorVec[2] = colorGain * colorVec[2] + colorBias;
+        if (colorVec[0] > 1.0f)
+            colorVec[0] = 1.0f;
+        if (colorVec[1] > 1.0f)
+            colorVec[1] = 1.0f;
+        if (colorVec[2] > 1.0f)
+            colorVec[2] = 1.0f;
+        dword packedColor = (TruncToDword(colorVec[0] * 255.0f) << 16) | (TruncToDword(colorVec[1] * 255.0f) << 8)
+                            | TruncToDword(colorVec[2] * 255.0f);
         if (m_sections)
         {
-            for (int s = 0; s < m_sectionCount; ++s)
+            for (int sectionIndex = 0; sectionIndex < m_sectionCount; ++sectionIndex)
             {
-                SAIL_SECTION *sec = &m_sections[s];
-                SAIL_DESC_VERTEX *verts = (SAIL_DESC_VERTEX *)sec->m_verts;
-                for (int i = 0; i < sec->m_vertCount; ++i)
-                    verts[i].m_20 = color;
+                SAIL_SECTION *section = &m_sections[sectionIndex];
+                SAIL_DESC_VERTEX *descVerts = (SAIL_DESC_VERTEX *)section->m_verts;
+                for (int vertexIndex = 0; vertexIndex < section->m_vertCount; ++vertexIndex)
+                    descVerts[vertexIndex].color = packedColor;
             }
         }
-        m_cloth->ApplyColors(vb, va);
+        m_cloth->ApplyColors(colorVec, auxColor);
     }
     return 1;
 }
