@@ -55,7 +55,7 @@ int RansackShipExchange::Create()
     char format[0x174];
 
     m_ui2d = new Ransack2D(g_api, 0);
-    m_host = reinterpret_cast<RANSACK_SHIP_HOST *>(VAPI_EVENT_OF(g_dispatch)(g_dispatch, 3018, 5, 0, 0));
+    m_host = reinterpret_cast<VAPI *>(VAPI_EVENT_OF(g_dispatch)(g_dispatch, 3018, 5, 0, 0));
 
     m_backgroundSurface = RansackLoadImage(g_ransackPath->GetKey(g_strShipExchange, g_strBackground_2), g_pathPrefix);
     m_offsetX = 0;
@@ -484,38 +484,38 @@ int RansackShipExchange::SwapShips()
     static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_shipId = static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_shipId;
     static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_shipId = oldTargetId;
 
-    RANSACK_GAME_SHIP *targetObject = static_cast<RANSACK_GAME_SHIP *>(m_host->GetObject(oldTargetId));
-    m_host->GetObject(static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_shipId);
+    RANSACK_GAME_SHIP *targetObject = reinterpret_cast<RANSACK_GAME_SHIP *>(m_host->v40(oldTargetId));
+    m_host->v40(static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_shipId);
 
     RANSACK_SHIP_BLOCK_7EC temp7EC = static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_rigData;
     static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_rigData = static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_rigData;
     static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_rigData = temp7EC;
 
     int count = 0;
-    int *ids = m_host->GetCompartments(static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_shipId, &count);
+    int *ids = reinterpret_cast<int *>(m_host->v85(static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_shipId, &count));
     if (ids && count > 0)
     {
         for (int i = 0; i < count; ++i)
         {
-            RANSACK_SHIP_COMPONENT *component = static_cast<RANSACK_SHIP_COMPONENT *>(m_host->GetObject(ids[i]));
+            RANSACK_SHIP_COMPONENT *component = reinterpret_cast<RANSACK_SHIP_COMPONENT *>(m_host->v40(ids[i]));
             if (component)
                 component->m_owner = static_cast<RANSACK_GAME_SHIP *>(g_ownShip);
         }
     }
 
-    m_host->Event(0x7EB, m_host->Invoke(g_strNavigator, 0), 0, g_strL, targetObject->m_navHandle);
-    m_host->Event(0x7EC, targetObject->m_navHandle, 0, g_strS,
-                  (dword)(strlen(static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_stats.m_name) + 1),
-                  static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_stats.m_name);
+    m_host->v46(0x7EB, m_host->v42(g_strNavigator, 0), 0, g_strL, targetObject->m_navHandle);
+    m_host->v46(0x7EC, targetObject->m_navHandle, 0, g_strS,
+                (dword)(strlen(static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_stats.m_name) + 1),
+                static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_stats.m_name);
 
-    m_host->Event(0x7EA, m_host->Invoke(g_strCameraFollow, 0), 0, g_strLl_2, 0,
-                  static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_shipId);
+    m_host->v46(0x7EA, m_host->v42(g_strCameraFollow, 0), 0, g_strLl_2, 0,
+                static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_shipId);
 
     RANSACK_GAME_SHIP *currentObject =
-        static_cast<RANSACK_GAME_SHIP *>(m_host->GetObject(static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_shipId));
+        reinterpret_cast<RANSACK_GAME_SHIP *>(m_host->v40(static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_shipId));
     if (currentObject)
     {
-        m_host->Event(0x7EA, m_host->Invoke(g_strCameraFollow_2, 0), 0, g_strLl_3, 1, currentObject->m_cameraHandle);
+        m_host->v46(0x7EA, m_host->v42(g_strCameraFollow_2, 0), 0, g_strLl_3, 1, currentObject->m_cameraHandle);
     }
 
     static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_stats.m_crewCur = remainingCurrent;
@@ -526,14 +526,14 @@ int RansackShipExchange::SwapShips()
 
     if (static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_shipId >= 0)
     {
-        m_host->Event(0x669, static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_shipId, 0, 0);
+        m_host->v46(0x669, static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_shipId, 0, 0);
     }
     if (static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_shipId >= 0)
     {
-        m_host->Event(0x669, static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_shipId, 0, 0);
+        m_host->v46(0x669, static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_shipId, 0, 0);
     }
 
-    m_host->Event(0x0E, m_host->Invoke(g_strSquadControl, 0), 0, 0);
+    m_host->v46(0x0E, m_host->v42(g_strSquadControl, 0), 0, 0);
 
     int result = 6 - ((int)g_monthCount - 1) / 2;
     if (result < 1)
@@ -679,13 +679,13 @@ void __fastcall RansackShipExchangeButtonNotify(RansackButton *button, RansackSh
                 {
                     int targetId = static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_shipId;
                     int count = 0;
-                    int *ids = self->m_host->GetCompartments(targetId, &count);
+                    int *ids = reinterpret_cast<int *>(self->m_host->v85(targetId, &count));
                     if (ids && count > 0)
                     {
                         for (int i = 0; i < count; ++i)
                         {
                             RANSACK_SHIP_COMPONENT *component =
-                                static_cast<RANSACK_SHIP_COMPONENT *>(self->m_host->GetObject(ids[i]));
+                                reinterpret_cast<RANSACK_SHIP_COMPONENT *>(self->m_host->v40(ids[i]));
                             if (component)
                                 component->m_owner = static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_prizeShip;
                         }
@@ -717,8 +717,8 @@ void __fastcall RansackShipExchangeButtonNotify(RansackButton *button, RansackSh
                     }
 
                     prize->unk_1C8 = static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->unk_1C8;
-                    self->m_host->Event(0x669, prize->m_shipId, 0, 0);
-                    self->m_host->Event(0x0E, self->m_host->Invoke(g_strSquadControl_2, 0), 0, 0);
+                    self->m_host->v46(0x669, prize->m_shipId, 0, 0);
+                    self->m_host->v46(0x0E, self->m_host->v42(g_strSquadControl_2, 0), 0, 0);
                 }
                 self->m_redraw = 1;
                 return;
