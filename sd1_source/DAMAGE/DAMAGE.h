@@ -8,6 +8,8 @@
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
+#include "service.h"
+#include "sound_api.h"
 #include "log.h"
 
 // One vertex of the triangle mesh the stain is painted on (0x28 bytes).
@@ -188,48 +190,6 @@ union DAMAGE_MESSAGE_CURSOR
     byte *bytes;
 };
 
-// Service interface (engine context returned by v59(v50(n))).
-class DAMAGE_SERVICE
-{
-public:
-    virtual void s00();                                                                            // +0x00
-    virtual void s01();                                                                            // +0x04
-    virtual void s02();                                                                            // +0x08
-    virtual void s03();                                                                            // +0x0C
-    virtual void s04();                                                                            // +0x10
-    virtual void s05();                                                                            // +0x14
-    virtual dword s06(char *name);                                                                 // +0x18
-    virtual DAMAGE_MODEL_OBJECT *s07(dword id);                                                    // +0x1C
-    virtual void s08();                                                                            // +0x20
-    virtual void s09();                                                                            // +0x24
-    virtual void s10();                                                                            // +0x28
-    virtual void s11();                                                                            // +0x2C
-    virtual void s12();                                                                            // +0x30
-    virtual void s13(void *data);                                                                  // +0x34
-    virtual void s14();                                                                            // +0x38
-    virtual void s15();                                                                            // +0x3C
-    virtual void s16();                                                                            // +0x40
-    virtual void s17();                                                                            // +0x44
-    virtual void s18();                                                                            // +0x48
-    virtual void s19();                                                                            // +0x4C
-    virtual void s20();                                                                            // +0x50
-    virtual DAMAGE_SEGMENT *s21(MESH_VERTEX **vertices, word **indices, long geoID, dword index);  // +0x54
-    virtual void s22();                                                                            // +0x58
-    virtual void s23();                                                                            // +0x5C
-    virtual void s24();                                                                            // +0x60
-    virtual void s25();                                                                            // +0x64
-    virtual void s26();                                                                            // +0x68
-    virtual dword s27(dword mode, dword value);                                                    // +0x6C
-    virtual void s28();                                                                            // +0x70
-    virtual DAMAGE_RAMP *s29();                                                                    // +0x74
-    virtual void s30();                                                                            // +0x78
-    virtual void s31();                                                                            // +0x7C
-    virtual void s32();                                                                            // +0x80
-    virtual void s33();                                                                            // +0x84
-    virtual void s34();                                                                            // +0x88
-    virtual void s35(void *data);                                                                  // +0x8C
-};
-
 // The shared v1 entity base (0x158 bytes).
 class DAMAGE_BASE : public Entity
 {
@@ -284,8 +244,8 @@ public:
     static bool __fastcall DecodeDamageState(dword data, int &targetIndex, float &tx, float &ty);
 
     VAPI *m_api;                  // +0x158
-    DAMAGE_SERVICE *m_service;    // +0x15C
-    DAMAGE_SERVICE *m_service2;   // +0x160
+    SERVICE *m_service;           // +0x15C
+    SOUND_API *m_soundService;    // +0x160
     DAMAGE_ENTITY *m_entity;      // +0x164
     DAMAGE_RENDER_INFO m_render;  // +0x168 .. +0x183
     TSET_VERTEX m_vertices[48];   // +0x184 .. +0x903
