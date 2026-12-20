@@ -505,245 +505,245 @@
 // GLOBAL: QUEST_EDITOR 0x1000b030
 char * g_commands[13];
 // GLOBAL: QUEST_EDITOR 0x1000b064
-dword g_unknownA064;
+dword unk_A064;
 // GLOBAL: QUEST_EDITOR 0x1000b068
 QUEST_TYPE g_types[26];
 // GLOBAL: QUEST_EDITOR 0x1000b138
 QUEST_RESOURCE g_resources[26];
 // GLOBAL: QUEST_EDITOR 0x1000b208
-char aClose[6];
+char g_commandClose[6];
 // GLOBAL: QUEST_EDITOR 0x1000b210
-char aAdd[4];
+char g_commandAdd[4];
 // GLOBAL: QUEST_EDITOR 0x1000b214
-char aDelete_0[7];
+char g_commandDelete[7];
 // GLOBAL: QUEST_EDITOR 0x1000b21c
-char aSetFor[8];
+char g_commandSetFor[8];
 // GLOBAL: QUEST_EDITOR 0x1000b224
-char aComplete[9];
+char g_commandComplete[9];
 // GLOBAL: QUEST_EDITOR 0x1000b230
-char aDestroy[8];
+char g_commandDestroy[8];
 // GLOBAL: QUEST_EDITOR 0x1000b238
-char aPlay[5];
+char g_commandPlay[5];
 // GLOBAL: QUEST_EDITOR 0x1000b240
-char aLaunch[7];
+char g_commandLaunch[7];
 // GLOBAL: QUEST_EDITOR 0x1000b248
-char aCheck[6];
+char g_commandCheck[6];
 // GLOBAL: QUEST_EDITOR 0x1000b250
-char aAdvance[8];
+char g_commandAdvance[8];
 // GLOBAL: QUEST_EDITOR 0x1000b258
-char aOpen[5];
+char g_commandOpen[5];
 // GLOBAL: QUEST_EDITOR 0x1000b260
-char aMessageBox[12];
+char g_commandMessageBox[12];
 // GLOBAL: QUEST_EDITOR 0x1000b26c
-char aSet[4];
+char g_commandSet[4];
 // GLOBAL: QUEST_EDITOR 0x1000b270
-char aPerson[7];
+char g_typePersonName[7];
 // GLOBAL: QUEST_EDITOR 0x1000b278
-char aS_22[2];
+char g_typePersonFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b27c
-char aGame[5];
+char g_typeGameName[5];
 // GLOBAL: QUEST_EDITOR 0x1000b284
-char aS_58[2];
+char g_typeGameFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b288
-char aShip[5];
+char g_typeShipName[5];
 // GLOBAL: QUEST_EDITOR 0x1000b290
-char aS_59[2];
+char g_typeShipFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b294
-char aItem[5];
+char g_typeItemName[5];
 // GLOBAL: QUEST_EDITOR 0x1000b29c
-char aSl[3];
+char g_typeItemFormat[3];
 // GLOBAL: QUEST_EDITOR 0x1000b2a0
-char aGoods_1[6];
+char g_typeGoodsName[6];
 // GLOBAL: QUEST_EDITOR 0x1000b2a8
-char aSl_0[3];
+char g_typeGoodsFormat[3];
 // GLOBAL: QUEST_EDITOR 0x1000b2ac
-char aRecord[7];
+char g_typeRecordName[7];
 // GLOBAL: QUEST_EDITOR 0x1000b2b4
-char aS_60[2];
+char g_typeRecordFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b2b8
-char aQuest[6];
+char g_typeQuestName[6];
 // GLOBAL: QUEST_EDITOR 0x1000b2c0
-char aS_61[2];
+char g_typeQuestFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b2c4
-char aLocation[9];
+char g_typeLocationName[9];
 // GLOBAL: QUEST_EDITOR 0x1000b2d0
-char aA_1[2];
+char g_typeLocationFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b2d4
-char aExpirience[11];
+char g_typeExpirienceName[11];
 // GLOBAL: QUEST_EDITOR 0x1000b2e0
-char g_s_b2e0[2];
+char g_typeExpirienceFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b2e4
-char aModule[7];
+char g_typeModuleName[7];
 // GLOBAL: QUEST_EDITOR 0x1000b2ec
-char aS_62[2];
+char g_typeModuleFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b2f0
-char aCharacteristic[16];
+char g_typeCharacteristicsName[16];
 // GLOBAL: QUEST_EDITOR 0x1000b300
-char aS_63[2];
+char g_typeCharacteristicsFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b304
-char aFile[5];
+char g_typeFileName[5];
 // GLOBAL: QUEST_EDITOR 0x1000b30c
-char aS_64[2];
+char g_typeFileFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b310
-char aRank[5];
+char g_typeRankName[5];
 // GLOBAL: QUEST_EDITOR 0x1000b318
-char g_s_b318[2];
+char g_typeRankFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b31c
-char aDialog[7];
+char g_typeDialogName[7];
 // GLOBAL: QUEST_EDITOR 0x1000b324
-char aS_65[2];
+char g_typeDialogFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b328
-char aDlink[6];
+char g_typeDLinkName[6];
 // GLOBAL: QUEST_EDITOR 0x1000b330
-char aS_66[2];
+char g_typeDLinkFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b334
-char aStoryLine[11];
+char g_typeStoryLineName[11];
 // GLOBAL: QUEST_EDITOR 0x1000b340
-char aS_67[2];
+char g_typeStoryLineFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b344
-char aString[7];
+char g_typeStringName[7];
 // GLOBAL: QUEST_EDITOR 0x1000b34c
-char aS_68[2];
+char g_typeStringFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b350
-char aInterface[10];
+char g_typeInterfaceName[10];
 // GLOBAL: QUEST_EDITOR 0x1000b35c
-char aS_69[2];
+char g_typeInterfaceFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b360
-char aPlayside[9];
+char g_typePlaysideName[9];
 // GLOBAL: QUEST_EDITOR 0x1000b36c
-char aS_70[2];
+char g_typePlaysideFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b370
-char aModel[6];
+char g_typeModelName[6];
 // GLOBAL: QUEST_EDITOR 0x1000b378
-char aS_71[2];
+char g_typeModelFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b37c
-char aReputation[11];
+char g_typeReputationName[11];
 // GLOBAL: QUEST_EDITOR 0x1000b388
-char g_s_b388[2];
+char g_typeReputationFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b38c
-char aDnode[6];
+char g_typeDNodeName[6];
 // GLOBAL: QUEST_EDITOR 0x1000b394
-char aS_72[2];
+char g_typeDNodeFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b398
-char aState[6];
+char g_typeStateName[6];
 // GLOBAL: QUEST_EDITOR 0x1000b3a0
-char g_s_b3a0[2];
+char g_typeStateFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b3a4
-char aOfficer[8];
+char g_typeOfficerName[8];
 // GLOBAL: QUEST_EDITOR 0x1000b3ac
-char aS_73[2];
+char g_typeOfficerFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b3b0
-char aOfficerRank[13];
+char g_typeOfficerRankName[13];
 // GLOBAL: QUEST_EDITOR 0x1000b3c0
-char g_s_b3c0[2];
+char g_typeOfficerRankFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b3c4
-char aEngineMovie[13];
+char g_typeEngineMovieName[13];
 // GLOBAL: QUEST_EDITOR 0x1000b3d4
-char aS_74[2];
+char g_typeEngineMovieFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b3d8
-char aResourceCharac[20];
+char g_typePersonDir[20];
 // GLOBAL: QUEST_EDITOR 0x1000b3ec
-char aMtx[6];
+char g_typePersonFilter[6];
 // GLOBAL: QUEST_EDITOR 0x1000b3f4
-char aNull[5];
+char g_typeGameDir[5];
 // GLOBAL: QUEST_EDITOR 0x1000b3fc
-char g_s_b3fc[4];
+char g_typeGameFilter[4];
 // GLOBAL: QUEST_EDITOR 0x1000b400
-char aResourceShips[15];
+char g_typeShipDir[15];
 // GLOBAL: QUEST_EDITOR 0x1000b410
-char aShp[6];
+char g_typeShipFilter[6];
 // GLOBAL: QUEST_EDITOR 0x1000b418
-char aNull_0[5];
+char g_typeItemDir[5];
 // GLOBAL: QUEST_EDITOR 0x1000b420
-char g_s_b420[4];
+char g_typeItemFilter[4];
 // GLOBAL: QUEST_EDITOR 0x1000b424
-char aNull_1[5];
+char g_typeGoodsDir[5];
 // GLOBAL: QUEST_EDITOR 0x1000b42c
-char g_s_b42c[4];
+char g_typeGoodsFilter[4];
 // GLOBAL: QUEST_EDITOR 0x1000b430
-char aResourceDialog_0[25];
+char g_typeRecordDir[25];
 // GLOBAL: QUEST_EDITOR 0x1000b44c
-char aRcd[6];
+char g_typeRecordFilter[6];
 // GLOBAL: QUEST_EDITOR 0x1000b454
-char aNull_2[5];
+char g_typeQuestDir[5];
 // GLOBAL: QUEST_EDITOR 0x1000b45c
-char g_s_b45c[4];
+char g_typeQuestFilter[4];
 // GLOBAL: QUEST_EDITOR 0x1000b460
-char aNull_3[5];
+char g_typeLocationDir[5];
 // GLOBAL: QUEST_EDITOR 0x1000b468
-char g_s_b468[4];
+char g_typeLocationFilter[4];
 // GLOBAL: QUEST_EDITOR 0x1000b46c
-char aNull_4[5];
+char g_typeExpirienceDir[5];
 // GLOBAL: QUEST_EDITOR 0x1000b474
-char g_s_b474[4];
+char g_typeExpirienceFilter[4];
 // GLOBAL: QUEST_EDITOR 0x1000b478
-char aModules[8];
+char g_typeModuleDir[8];
 // GLOBAL: QUEST_EDITOR 0x1000b480
-char aDll[6];
+char g_typeModuleFilter[6];
 // GLOBAL: QUEST_EDITOR 0x1000b488
-char aNull_5[5];
+char g_typeCharacteristicsDir[5];
 // GLOBAL: QUEST_EDITOR 0x1000b490
-char g_s_b490[4];
+char g_typeCharacteristicsFilter[4];
 // GLOBAL: QUEST_EDITOR 0x1000b494
-char aNull_6[5];
+char g_typeFileDir[5];
 // GLOBAL: QUEST_EDITOR 0x1000b49c
-char g_s_b49c[4];
+char g_typeFileFilter[4];
 // GLOBAL: QUEST_EDITOR 0x1000b4a0
-char aNull_7[5];
+char g_typeRankDir[5];
 // GLOBAL: QUEST_EDITOR 0x1000b4a8
-char g_s_b4a8[4];
+char g_typeRankFilter[4];
 // GLOBAL: QUEST_EDITOR 0x1000b4ac
-char aResourceDialog_1[17];
+char g_typeDialogDir[17];
 // GLOBAL: QUEST_EDITOR 0x1000b4c0
-char aDlg_0[6];
+char g_typeDialogFilter[6];
 // GLOBAL: QUEST_EDITOR 0x1000b4c8
-char aNull_8[5];
+char g_typeDLinkDir[5];
 // GLOBAL: QUEST_EDITOR 0x1000b4d0
-char g_s_b4d0[4];
+char g_typeDLinkFilter[4];
 // GLOBAL: QUEST_EDITOR 0x1000b4d4
-char aResourceQuests_2[17];
+char g_typeStoryLineDir[17];
 // GLOBAL: QUEST_EDITOR 0x1000b4e8
-char aQl_1[5];
+char g_typeStoryLineFilter[5];
 // GLOBAL: QUEST_EDITOR 0x1000b4f0
-char aNull_9[5];
+char g_typeStringDir[5];
 // GLOBAL: QUEST_EDITOR 0x1000b4f8
-char g_s_b4f8[4];
+char g_typeStringFilter[4];
 // GLOBAL: QUEST_EDITOR 0x1000b4fc
-char aModules_0[8];
+char g_typeInterfaceDir[8];
 // GLOBAL: QUEST_EDITOR 0x1000b504
-char aDll_0[6];
+char g_typeInterfaceFilter[6];
 // GLOBAL: QUEST_EDITOR 0x1000b50c
-char aNull_10[5];
+char g_typePlaysideDir[5];
 // GLOBAL: QUEST_EDITOR 0x1000b514
-char g_s_b514[4];
+char g_typePlaysideFilter[4];
 // GLOBAL: QUEST_EDITOR 0x1000b518
-char aResourceModels[27];
+char g_typeModelDir[27];
 // GLOBAL: QUEST_EDITOR 0x1000b534
-char aCff[6];
+char g_typeModelFilter[6];
 // GLOBAL: QUEST_EDITOR 0x1000b53c
-char aNull_11[5];
+char g_typeReputationDir[5];
 // GLOBAL: QUEST_EDITOR 0x1000b544
-char g_s_b544[4];
+char g_typeReputationFilter[4];
 // GLOBAL: QUEST_EDITOR 0x1000b548
-char aNull_12[5];
+char g_typeDNodeDir[5];
 // GLOBAL: QUEST_EDITOR 0x1000b550
-char g_s_b550[4];
+char g_typeDNodeFilter[4];
 // GLOBAL: QUEST_EDITOR 0x1000b554
-char aNull_13[5];
+char g_typeStateDir[5];
 // GLOBAL: QUEST_EDITOR 0x1000b55c
-char g_s_b55c[4];
+char g_typeStateFilter[4];
 // GLOBAL: QUEST_EDITOR 0x1000b560
-char aResourceCharac_0[20];
+char g_typeOfficerDir[20];
 // GLOBAL: QUEST_EDITOR 0x1000b574
-char aMtx_0[6];
+char g_typeOfficerFilter[6];
 // GLOBAL: QUEST_EDITOR 0x1000b57c
-char aNull_14[5];
+char g_typeOfficerRankDir[5];
 // GLOBAL: QUEST_EDITOR 0x1000b584
-char g_s_b584[4];
+char g_typeOfficerRankFilter[4];
 // GLOBAL: QUEST_EDITOR 0x1000b588
-char aResourceDesc[14];
+char g_typeEngineMovieDir[14];
 // GLOBAL: QUEST_EDITOR 0x1000b598
-char aAni[6];
+char g_typeEngineMovieFilter[6];
 // GLOBAL: QUEST_EDITOR 0x1000b5a0
 char * g_questTypes[5];
 // GLOBAL: QUEST_EDITOR 0x1000b5b4
@@ -751,377 +751,377 @@ char * g_ranks[7];
 // GLOBAL: QUEST_EDITOR 0x1000b5d0
 char * g_menuStrings[4];
 // GLOBAL: QUEST_EDITOR 0x1000b5e0
-char aNoCondition[13];
+char g_questTypeNoCondition[13];
 // GLOBAL: QUEST_EDITOR 0x1000b5f0
-char aObtain[7];
+char g_questTypeObtain[7];
 // GLOBAL: QUEST_EDITOR 0x1000b5f8
-char aKill[5];
+char g_questTypeKill[5];
 // GLOBAL: QUEST_EDITOR 0x1000b600
-char aEscort[7];
+char g_questTypeEscort[7];
 // GLOBAL: QUEST_EDITOR 0x1000b608
-char aMatch[6];
+char g_questTypeMatch[6];
 // GLOBAL: QUEST_EDITOR 0x1000b610
-char aNoOfficerRank[16];
+char g_rankNoOfficerRank[16];
 // GLOBAL: QUEST_EDITOR 0x1000b620
-char aFirstMate[11];
+char g_rankFirstMate[11];
 // GLOBAL: QUEST_EDITOR 0x1000b62c
-char aBoatswain[10];
+char g_rankBoatswain[10];
 // GLOBAL: QUEST_EDITOR 0x1000b638
-char aMasterPurser[14];
+char g_rankMasterPurser[14];
 // GLOBAL: QUEST_EDITOR 0x1000b648
-char aMasterGunner[14];
+char g_rankMasterGunner[14];
 // GLOBAL: QUEST_EDITOR 0x1000b658
-char aSurgeon[8];
+char g_rankSurgeon[8];
 // GLOBAL: QUEST_EDITOR 0x1000b660
-char aCarpenter[10];
+char g_rankCarpenter[10];
 // GLOBAL: QUEST_EDITOR 0x1000b66c
-char aDelete[9];
+char g_menuDeleteLabel[9];
 // GLOBAL: QUEST_EDITOR 0x1000b678
-char aSave[7];
+char g_menuSaveLabel[7];
 // GLOBAL: QUEST_EDITOR 0x1000b680
-char aNew[6];
+char g_menuNewLabel[6];
 // GLOBAL: QUEST_EDITOR 0x1000b688
-char aExit[7];
+char g_menuExitLabel[7];
 // GLOBAL: QUEST_EDITOR 0x1000b690
-char aNone[5];
+char g_defaultQuestName[5];
 // GLOBAL: QUEST_EDITOR 0x1000b698
-char aQl[5];
+char g_questFilterInitial[5];
 // GLOBAL: QUEST_EDITOR 0x1000b6a0
-char aResourceQuests[16];
+char g_questDirInitial[16];
 // GLOBAL: QUEST_EDITOR 0x1000b6b0
-char aResourceQuests_0[16];
+char g_questDirectory[16];
 // GLOBAL: QUEST_EDITOR 0x1000b6c4
-char aSQl[6];
+char g_questFileNameFormat[6];
 // GLOBAL: QUEST_EDITOR 0x1000b6cc
-char aQl_0[5];
+char g_questFilterReload[5];
 // GLOBAL: QUEST_EDITOR 0x1000b6d4
-char aResourceQuests_1[16];
+char g_questDirReload[16];
 // GLOBAL: QUEST_EDITOR 0x1000b6e4
-char aA[4];
+char g_beginFilter[4];
 // GLOBAL: QUEST_EDITOR 0x1000b6e8
-char aResourceAction[17];
+char g_beginDir[17];
 // GLOBAL: QUEST_EDITOR 0x1000b6fc
-char aA_0[4];
+char g_completeFilter[4];
 // GLOBAL: QUEST_EDITOR 0x1000b700
-char aResourceAction_0[17];
+char g_completeDir[17];
 // GLOBAL: QUEST_EDITOR 0x1000b714
-char aSQl_0[6];
+char g_questFileNameFormatUnused[6];
 // GLOBAL: QUEST_EDITOR 0x1000b71c
-char aAddressMaker[14];
+char g_addressMakerType[14];
 // GLOBAL: QUEST_EDITOR 0x1000b72c
-char g_s_b72c[2];
+char g_addressMakerEventFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b730
-char aWsHmenu[9];
+char g_menuWidgetType[9];
 // GLOBAL: QUEST_EDITOR 0x1000b73c
-char g_s_b73c[2];
+char g_menuFlagsFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b740
-char aS[2];
+char g_menuRectFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b744
-char aLl[3];
+char g_menuCallbackFormat[3];
 // GLOBAL: QUEST_EDITOR 0x1000b748
-char aS_0[9];
+char g_statusFormat[9];
 // GLOBAL: QUEST_EDITOR 0x1000b754
-char aS_1[2];
+char g_statusStringFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b758
-char aS_2[2];
+char g_menuStringFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b75c
-char aWsList[8];
+char g_fileListWidgetType[8];
 // GLOBAL: QUEST_EDITOR 0x1000b764
-char g_s_b764[2];
+char g_fileListFlagsFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b768
-char aS_3[2];
+char g_fileListRectFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b76c
-char aSS[6];
+char g_searchPathFormat[6];
 // GLOBAL: QUEST_EDITOR 0x1000b774
-char aS_4[2];
+char g_fileListDirFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b778
-char aLl_0[3];
+char g_fileListCallbackFormat[3];
 // GLOBAL: QUEST_EDITOR 0x1000b77c
-char aSS_0[6];
+char g_searchFilePatternFormat[6];
 // GLOBAL: QUEST_EDITOR 0x1000b784
-char aS_5[2];
+char g_fileListItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b788
-char aS_6[2];
+char g_fileListItemNextFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b78c
-char aWsEditstring[14];
+char g_nameEditWidgetType[14];
 // GLOBAL: QUEST_EDITOR 0x1000b79c
-char g_s_b79c[2];
+char g_nameEditFlagsFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b7a0
-char aS_23[2];
+char g_nameEditRectFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b7a4
-char g_s_b7a4[2];
+char g_nameEditEnabledFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b7a8
-char aLl_3[3];
+char g_nameEditCallbackFormat[3];
 // GLOBAL: QUEST_EDITOR 0x1000b7ac
-char aWsList_0[8];
+char g_contentListWidgetType[8];
 // GLOBAL: QUEST_EDITOR 0x1000b7b4
-char g_s_b7b4[2];
+char g_contentListFlagsFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b7b8
-char aS_7[2];
+char g_contentListRectFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b7bc
-char aQuestContentS[18];
+char g_questContentFormat[18];
 // GLOBAL: QUEST_EDITOR 0x1000b7d0
-char aS_8[2];
+char g_contentListTitleFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b7d4
-char aLl_1[3];
+char g_contentListCallbackFormat[3];
 // GLOBAL: QUEST_EDITOR 0x1000b7d8
-char aQuestNameS[15];
+char g_questNameFormat[15];
 // GLOBAL: QUEST_EDITOR 0x1000b7e8
-char aS_9[2];
+char g_questNameItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b7ec
-char aS_10[2];
+char g_contentFormattedItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b7f0
-char aBeginS[10];
+char g_questBeginFormat[10];
 // GLOBAL: QUEST_EDITOR 0x1000b7fc
-char aS_11[2];
+char g_questBeginItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b800
-char aCompleteS[13];
+char g_questCompleteFormat[13];
 // GLOBAL: QUEST_EDITOR 0x1000b810
-char aS_12[2];
+char g_questCompleteItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b814
-char aWriteNewQuest[20];
+char g_writeNewQuestText[20];
 // GLOBAL: QUEST_EDITOR 0x1000b828
-char aS_13[2];
+char g_writeNewQuestItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b82c
-char aUpdateSelected[26];
+char g_updateSelectedQuestText[26];
 // GLOBAL: QUEST_EDITOR 0x1000b848
-char aS_14[2];
+char g_updateSelectedQuestItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b84c
-char aWsList_2[8];
+char g_loadedContentListWidgetType[8];
 // GLOBAL: QUEST_EDITOR 0x1000b854
-char g_s_b854[2];
+char g_loadedContentListFlagsFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b858
-char aS_24[2];
+char g_loadedContentListRectFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b85c
-char aQuestContentS_0[18];
+char g_loadedQuestContentFormat[18];
 // GLOBAL: QUEST_EDITOR 0x1000b870
-char aS_25[2];
+char g_loadedContentListTitleFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b874
-char aLl_4[3];
+char g_loadedContentListCallbackFormat[3];
 // GLOBAL: QUEST_EDITOR 0x1000b878
-char aQuestNameS_0[15];
+char g_loadedQuestNameFormat[15];
 // GLOBAL: QUEST_EDITOR 0x1000b888
-char aS_26[2];
+char g_loadedQuestNameItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b88c
-char aS_27[2];
+char g_loadedContentItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b890
-char aBeginS_0[10];
+char g_loadedQuestBeginFormat[10];
 // GLOBAL: QUEST_EDITOR 0x1000b89c
-char aS_28[2];
+char g_loadedQuestBeginItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b8a0
-char aCompleteS_0[13];
+char g_loadedQuestCompleteFormat[13];
 // GLOBAL: QUEST_EDITOR 0x1000b8b0
-char aS_29[2];
+char g_loadedQuestCompleteItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b8b4
-char aWriteNewQuest_0[20];
+char g_loadedWriteNewQuestText[20];
 // GLOBAL: QUEST_EDITOR 0x1000b8c8
-char aS_30[2];
+char g_loadedWriteNewQuestItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b8cc
-char aUpdateSelected_0[26];
+char g_loadedUpdateSelectedQuestText[26];
 // GLOBAL: QUEST_EDITOR 0x1000b8e8
-char aS_31[2];
+char g_loadedUpdateSelectedQuestItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b8ec
-char aResourceQuests_3[19];
+char g_questPathFormatUnused[19];
 // GLOBAL: QUEST_EDITOR 0x1000b900
-char aQl_2[4];
+char g_questExtensionUnused[4];
 // GLOBAL: QUEST_EDITOR 0x1000b904
-char aS_75[2];
+char g_unusedStringFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b908
-char aWsList_1[8];
+char g_questTypesListWidgetType[8];
 // GLOBAL: QUEST_EDITOR 0x1000b910
-char g_s_b910[2];
+char g_questTypesListFlagsFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b914
-char aS_15[2];
+char g_questTypesListRectFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b918
-char aQuestType_0[11];
+char g_questTypesListTitleArg[11];
 // GLOBAL: QUEST_EDITOR 0x1000b924
-char aQuestType[11];
+char g_questTypesListTitle[11];
 // GLOBAL: QUEST_EDITOR 0x1000b930
-char aS_16[2];
+char g_questTypesListTitleFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b934
-char aLl_2[3];
+char g_questTypesListCallbackFormat[3];
 // GLOBAL: QUEST_EDITOR 0x1000b938
-char aS_17[2];
+char g_questTypesListItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b93c
-char aWsList_3[8];
+char g_objectsListWidgetType[8];
 // GLOBAL: QUEST_EDITOR 0x1000b944
-char g_s_b944[2];
+char g_objectsListFlagsFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b948
-char aS_32[2];
+char g_objectsListRectFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b94c
-char aObject_0[7];
+char g_objectsListTitleArg[7];
 // GLOBAL: QUEST_EDITOR 0x1000b954
-char aObject[7];
+char g_objectsListTitle[7];
 // GLOBAL: QUEST_EDITOR 0x1000b95c
-char aS_33[2];
+char g_objectsListTitleFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b960
-char aLl_5[3];
+char g_objectsListCallbackFormat[3];
 // GLOBAL: QUEST_EDITOR 0x1000b964
-char aS_34[2];
+char g_objectsListItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b968
-char aQuestCondition[22];
+char g_questConditionReadyText[22];
 // GLOBAL: QUEST_EDITOR 0x1000b980
-char aS_35[2];
+char g_objectsReadyItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b984
-char aNoCommands[12];
+char g_noCommandsText[12];
 // GLOBAL: QUEST_EDITOR 0x1000b990
-char aS_18[4];
+char g_questTypeNameFormat[4];
 // GLOBAL: QUEST_EDITOR 0x1000b994
-char aS_19[4];
+char g_fieldTypeNameFormat[4];
 // GLOBAL: QUEST_EDITOR 0x1000b998
-char aADOnS[10];
+char g_areaTextFormat[10];
 // GLOBAL: QUEST_EDITOR 0x1000b9a4
-char aS_20[6];
+char g_quotedStringFormat[6];
 // GLOBAL: QUEST_EDITOR 0x1000b9ac
-char aD[4];
+char g_integerFormat[4];
 // GLOBAL: QUEST_EDITOR 0x1000b9b0
-char aS_21[4];
+char g_nextTypeFormat[4];
 // GLOBAL: QUEST_EDITOR 0x1000b9b4
-char aWsEditstring_0[14];
+char g_wizardEditWidgetType[14];
 // GLOBAL: QUEST_EDITOR 0x1000b9c4
-char g_s_b9c4[2];
+char g_wizardEditFlagsFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b9c8
-char aS_36[2];
+char g_wizardEditRectFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b9cc
-char aQuestWizard_0[13];
+char g_wizardTitleArg[13];
 // GLOBAL: QUEST_EDITOR 0x1000b9dc
-char aQuestWizard[13];
+char g_wizardTitle[13];
 // GLOBAL: QUEST_EDITOR 0x1000b9ec
-char aS_37[2];
+char g_wizardTitleFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b9f0
-char aLl_6[3];
+char g_wizardCallbackFormat[3];
 // GLOBAL: QUEST_EDITOR 0x1000b9f4
-char aS_38[2];
+char g_wizardTextFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000b9f8
-char aWsList_4[8];
+char g_itemsListWidgetType[8];
 // GLOBAL: QUEST_EDITOR 0x1000ba00
-char g_s_ba00[2];
+char g_itemsListFlagsFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000ba04
-char aS_39[2];
+char g_itemsListRectFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000ba08
-char aItems_0[6];
+char g_itemsListTitleArg[6];
 // GLOBAL: QUEST_EDITOR 0x1000ba10
-char aItems[6];
+char g_itemsListTitle[6];
 // GLOBAL: QUEST_EDITOR 0x1000ba18
-char aS_40[2];
+char g_itemsListTitleFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000ba1c
-char aLl_7[3];
+char g_itemsListCallbackFormat[3];
 // GLOBAL: QUEST_EDITOR 0x1000ba20
-char FileName[26];
+char g_itemsIdfPath[26];
 // GLOBAL: QUEST_EDITOR 0x1000ba3c
-char String1[5];
+char g_itemNameKey[5];
 // GLOBAL: QUEST_EDITOR 0x1000ba44
-char aS_41[2];
+char g_itemsListItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000ba48
-char aWsList_5[8];
+char g_dialogsListWidgetType[8];
 // GLOBAL: QUEST_EDITOR 0x1000ba50
-char g_s_ba50[2];
+char g_dialogsListFlagsFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000ba54
-char aS_42[2];
+char g_dialogsListRectFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000ba58
-char aDialogs_0[8];
+char g_dialogsListTitleArg[8];
 // GLOBAL: QUEST_EDITOR 0x1000ba60
-char aDialogs[8];
+char g_dialogsListTitle[8];
 // GLOBAL: QUEST_EDITOR 0x1000ba68
-char aS_43[2];
+char g_dialogsListTitleFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000ba6c
-char aLl_8[3];
+char g_dialogsListCallbackFormat[3];
 // GLOBAL: QUEST_EDITOR 0x1000ba70
-char aDlg[6];
+char g_dialogFilter[6];
 // GLOBAL: QUEST_EDITOR 0x1000ba78
-char aD_0[4];
+char g_dialogFileFilterArg[4];
 // GLOBAL: QUEST_EDITOR 0x1000ba7c
-char aResourceDialog[23];
+char g_dialogPathFormat[23];
 // GLOBAL: QUEST_EDITOR 0x1000ba94
-char aS_44[2];
+char g_dialogsListItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000ba98
-char aS_45[2];
+char g_dialogsListItemNextFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000ba9c
-char aWsList_6[8];
+char g_goodsListWidgetType[8];
 // GLOBAL: QUEST_EDITOR 0x1000baa4
-char g_s_baa4[2];
+char g_goodsListFlagsFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000baa8
-char aS_46[2];
+char g_goodsListRectFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000baac
-char aGoods_0[6];
+char g_goodsListTitleArg[6];
 // GLOBAL: QUEST_EDITOR 0x1000bab4
-char aGoods[6];
+char g_goodsListTitle[6];
 // GLOBAL: QUEST_EDITOR 0x1000babc
-char aS_47[2];
+char g_goodsListTitleFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000bac0
-char aLl_9[3];
+char g_goodsListCallbackFormat[3];
 // GLOBAL: QUEST_EDITOR 0x1000bac4
-char aResourceWorlds_0[26];
+char g_goodsIdfPath[26];
 // GLOBAL: QUEST_EDITOR 0x1000bae0
-char aName_0[5];
+char g_goodsNameKey[5];
 // GLOBAL: QUEST_EDITOR 0x1000bae8
-char aS_48[2];
+char g_goodsListItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000baec
-char aWsEditstring_1[14];
+char g_fieldEditWidgetType[14];
 // GLOBAL: QUEST_EDITOR 0x1000bafc
-char g_s_bafc[2];
+char g_fieldEditFlagsFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000bb00
-char aS_49[2];
+char g_fieldEditRectFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000bb04
-char g_s_bb04[2];
+char g_fieldEditEnabledFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000bb08
-char aLl_10[3];
+char g_fieldEditCallbackFormat[3];
 // GLOBAL: QUEST_EDITOR 0x1000bb0c
-char aWsList_7[8];
+char g_recordsListWidgetType[8];
 // GLOBAL: QUEST_EDITOR 0x1000bb14
-char g_s_bb14[2];
+char g_recordsListFlagsFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000bb18
-char aS_50[2];
+char g_recordsListRectFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000bb1c
-char aQuests_0[7];
+char g_recordsListTitleArg[7];
 // GLOBAL: QUEST_EDITOR 0x1000bb24
-char aQuests[7];
+char g_recordsListTitle[7];
 // GLOBAL: QUEST_EDITOR 0x1000bb2c
-char aS_51[2];
+char g_recordsListTitleFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000bb30
-char aLl_11[3];
+char g_recordsListCallbackFormat[3];
 // GLOBAL: QUEST_EDITOR 0x1000bb34
-char aS_52[2];
+char g_recordsListItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000bb38
-char aQuestReadError_0[17];
+char g_questReadErrorArg[17];
 // GLOBAL: QUEST_EDITOR 0x1000bb4c
-char aQuestReadError[17];
+char g_questReadError[17];
 // GLOBAL: QUEST_EDITOR 0x1000bb60
-char aS_53[2];
+char g_questReadErrorItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000bb64
-char aWsList_8[8];
+char g_ranksListWidgetType[8];
 // GLOBAL: QUEST_EDITOR 0x1000bb6c
-char g_s_bb6c[2];
+char g_ranksListFlagsFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000bb70
-char aS_54[2];
+char g_ranksListRectFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000bb74
-char aRanks_0[6];
+char g_ranksListTitleArg[6];
 // GLOBAL: QUEST_EDITOR 0x1000bb7c
-char aRanks[6];
+char g_ranksListTitle[6];
 // GLOBAL: QUEST_EDITOR 0x1000bb84
-char aS_55[2];
+char g_ranksListTitleFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000bb88
-char aLl_12[3];
+char g_ranksListCallbackFormat[3];
 // GLOBAL: QUEST_EDITOR 0x1000bb8c
-char aS_56[3];
+char g_rankTextFormat[3];
 // GLOBAL: QUEST_EDITOR 0x1000bb90
-char aS_57[2];
+char g_ranksListItemFormat[2];
 // GLOBAL: QUEST_EDITOR 0x1000bb94
-char aSS_1[6];
+char g_questPathFormatCreate[6];
 // GLOBAL: QUEST_EDITOR 0x1000bb9c
-char aSS_2[6];
+char g_questPathFormatOpen[6];
 // GLOBAL: QUEST_EDITOR 0x1000bba4
-char aSS_3[6];
+char g_questPathFormatHeaderRead[6];
 // GLOBAL: QUEST_EDITOR 0x1000bbac
-char aSS_5[6];
+char g_questPathFormatHeaderWrite[6];
 // GLOBAL: QUEST_EDITOR 0x1000bbb4
-char aSS_4[6];
+char g_questPathFormatRecordAppend[6];
 // GLOBAL: QUEST_EDITOR 0x1000bbbc
-char aSS_6[6];
+char g_questPathFormatDeleteRead[6];
 // GLOBAL: QUEST_EDITOR 0x1000bbc4
-char aSS_7[6];
+char g_questPathFormatReplaceRead[6];
 // GLOBAL: QUEST_EDITOR 0x1000bbcc
-char aSS_8[6];
+char g_questPathFormatRecordRead[6];
 // GLOBAL: QUEST_EDITOR 0x1000c4a0
 QUEST_RECORD g_record;
 // GLOBAL: QUEST_EDITOR 0x1000c5b0

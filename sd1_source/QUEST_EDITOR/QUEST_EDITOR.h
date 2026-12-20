@@ -51,12 +51,12 @@ public:
 
     void Close();
     BOOL LoadIndex();
-    BOOL LoadRecord(int index);
-    const char *GetField(int record, const char *fieldName);
+    BOOL LoadRecord(int recordIndex);
+    const char *GetField(int recordIndex, const char *fieldName);
 
-    dword m_header0;              // +0x0004
+    dword unk_04;                 // +0x0004
     int m_recordCount;            // +0x0008
-    dword m_header2;              // +0x000C
+    dword unk_0C;                 // +0x000C
     dword m_fieldCount;           // +0x0010
     IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
     dword m_cacheEnabled;         // +0x1094
@@ -66,11 +66,11 @@ public:
     IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
     HANDLE m_hFile;               // +0x221A0
     dword m_currentRecord;        // +0x221A4
-    dword m_221A8;                // +0x221A8
+    dword unk_221A8;              // +0x221A8
     char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
     dword *m_offsets;             // +0x222B0
     dword *m_keys;                // +0x222B4
-    dword m_222B8;                // +0x222B8
+    dword unk_222B8;              // +0x222B8
     int m_lastFieldIndex;         // +0x222BC
 };
 
@@ -81,17 +81,17 @@ public:
     QUEST_FILE();
     ~QUEST_FILE();
 
-    int SetDirectory(char *dir);
-    int Create(char *filename);
-    int Open(char *filename);
+    int SetDirectory(char *directory);
+    int Create(char *fileName);
+    int Open(char *fileName);
     int SaveRecord(QUEST_RECORD *record);
-    int DeleteRecord(int index);
-    int ReplaceRecord(int index, QUEST_RECORD *record);
-    int LoadRecord(int index);
+    int DeleteRecord(int recordIndex);
+    int ReplaceRecord(int recordIndex, QUEST_RECORD *record);
+    int LoadRecord(int recordIndex);
     int GetIndex();
-    BOOL Load(int index);
+    BOOL Load(int recordIndex);
     int ReadHeader();
-    const char *GetRecordName(int index);
+    const char *GetRecordName(int recordIndex);
 
     dword m_header[3];      // +0x000 .. +0x00B
     QUEST_RECORD m_record;  // +0x00C .. +0x117
@@ -145,7 +145,7 @@ public:
     virtual dword ProcessMessage(MESSAGE *message);
 
     int BuildMenu();
-    long BuildList(long old, RECT_F rect, char *dir, char *filter);
+    long BuildList(long oldHandle, RECT_F listRect, char *directory, char *fileFilter);
 
     void AppendDword(dword value)
     {
@@ -168,7 +168,7 @@ public:
 
     int BuildEdit();
     long BuildContent();
-    long LoadContent(int index);
+    long LoadContent(int recordIndex);
     int BuildQuestTypes();
     int BuildObjects();
     char *FormatContent();
@@ -176,23 +176,23 @@ public:
     void BuildItems();
     void BuildDialogs();
     void BuildGoods();
-    long CreateEdit(long old, RECT_F rect);
+    long CreateEdit(long oldHandle, RECT_F editRect);
     void BuildQuests();
     int BuildRanks();
 
-    dword m_04;             // +0x004
-    dword m_08;             // +0x008
-    dword m_0C;             // +0x00C
-    byte m_pad10[0x74];     // +0x010 .. +0x083
+    dword m_id;             // +0x004
+    dword unk_08;           // +0x008
+    dword m_flags;          // +0x00C
+    byte pad_010[0x74];     // +0x010 .. +0x083
     VAPI *m_api;            // +0x084
-    void *m_extra;          // +0x088
+    void *m_eventApi;       // +0x088
     char m_name[0x104];     // +0x08C .. +0x18F
-    RECT_F m_rect0;         // +0x190 .. +0x19F
-    RECT_F m_rect1;         // +0x1A0 .. +0x1AF
-    RECT_F m_rect2;         // +0x1B0 .. +0x1BF
-    RECT_F m_rect3;         // +0x1C0 .. +0x1CF
-    RECT_F m_rect4;         // +0x1D0 .. +0x1DF
-    RECT_F m_rect5;         // +0x1E0 .. +0x1EF
+    RECT_F m_leftPaneRect;  // +0x190 .. +0x19F
+    RECT_F m_rightPaneRect;    // +0x1A0 .. +0x1AF
+    RECT_F m_wizardRect;       // +0x1B0 .. +0x1BF
+    RECT_F m_contentListRect;  // +0x1C0 .. +0x1CF
+    RECT_F m_questListRect;    // +0x1D0 .. +0x1DF
+    RECT_F m_recordListRect;   // +0x1E0 .. +0x1EF
     char m_buffer[0x4097];  // +0x1F0 .. +0x4286
     dword m_used;           // +0x4288
     dword m_building;       // +0x428C
@@ -200,7 +200,7 @@ public:
     int m_fieldIndex;       // +0x4294
     long m_recordList;      // +0x4298
     long m_editMode;        // +0x429C
-    long m_42A0;            // +0x42A0
+    long unk_42A0;          // +0x42A0
     long m_rightList;       // +0x42A4
     long m_questList;       // +0x42A8
     long m_hmenu;           // +0x42AC

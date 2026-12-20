@@ -10,17 +10,17 @@ __declspec(dllexport) Entity *CreateEntity(char *)
 
 dword QUEST_EDITOR::Init(void *api)
 {
-    long size[2];
+    long screenSize[2];
 
     m_api = (VAPI *)api;
     if (!api)
         return 0;
 
-    m_0C = 1;
+    m_flags = 1;
     m_api->v30(2);
 
-    m_extra = (void *)m_api->v60(-1);
-    if (!m_extra)
+    m_eventApi = (void *)m_api->v60(-1);
+    if (!m_eventApi)
         return 0;
 
     m_editMode = -1;
@@ -38,46 +38,46 @@ dword QUEST_EDITOR::Init(void *api)
         return 0;
 
     m_fontHeight = g_widget->fontHeight;
-    m_api->v29(size);
-    m_lineHeight = ((float)m_fontHeight * 2.0f) / size[1];
-    strcpy(m_name, aNone);
+    m_api->v29(screenSize);
+    m_lineHeight = ((float)m_fontHeight * 2.0f) / screenSize[1];
+    strcpy(m_name, g_defaultQuestName);
     BuildMenu();
 
     float lineHeight = m_lineHeight;
-    m_rect0.top = lineHeight;
-    m_rect0.left = 0.0f;
-    m_rect0.right = 0.25f;
-    m_rect0.bottom = 1.0f;
+    m_leftPaneRect.top = lineHeight;
+    m_leftPaneRect.left = 0.0f;
+    m_leftPaneRect.right = 0.25f;
+    m_leftPaneRect.bottom = 1.0f;
 
-    m_rect1 = m_rect0;
-    m_rect1.left = 0.75f;
-    m_rect1.right = 1.0f;
+    m_rightPaneRect = m_leftPaneRect;
+    m_rightPaneRect.left = 0.75f;
+    m_rightPaneRect.right = 1.0f;
 
     float middleBottom = 1.0 - (lineHeight + lineHeight);
-    m_rect2.left = 0.25f;
-    m_rect2.right = 0.75f;
-    m_rect2.bottom = 1.0f;
-    m_rect2.top = middleBottom;
+    m_wizardRect.left = 0.25f;
+    m_wizardRect.right = 0.75f;
+    m_wizardRect.bottom = 1.0f;
+    m_wizardRect.top = middleBottom;
 
-    m_rect3 = m_rect2;
-    m_rect3.bottom = middleBottom;
-    m_rect3.top = lineHeight;
+    m_contentListRect = m_wizardRect;
+    m_contentListRect.bottom = middleBottom;
+    m_contentListRect.top = lineHeight;
 
-    m_rect4 = m_rect0;
-    m_rect4.bottom = 0.5f;
+    m_questListRect = m_leftPaneRect;
+    m_questListRect.bottom = 0.5f;
 
-    m_rect5 = m_rect0;
-    m_rect5.top = 0.5f;
+    m_recordListRect = m_leftPaneRect;
+    m_recordListRect.top = 0.5f;
 
     m_questList = -1;
-    m_questList = BuildList(m_questList, m_rect4, aResourceQuests, aQl);
+    m_questList = BuildList(m_questList, m_questListRect, g_questDirInitial, g_questFilterInitial);
 
     memset(m_buffer, 0, sizeof(m_buffer));
     m_used = 0;
     memset(&g_record, 0, sizeof(g_record));
     BuildContent();
     BuildQuestTypes();
-    g_questFile.SetDirectory(aResourceQuests_0);
+    g_questFile.SetDirectory(g_questDirectory);
     return 1;
 }
 
@@ -95,7 +95,7 @@ dword QUEST_EDITOR::f4(dword, dword)
 dword QUEST_EDITOR::f5(dword msg, dword wparam, dword)
 {
     if (msg == 0x100 && wparam == 0x1B)
-        (VAPI_EVENT_OF(m_extra))(m_extra, 0x391, 3, m_04, 0);
+        (VAPI_EVENT_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
     return 0;
 }
 
@@ -111,20 +111,20 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE *message)
     {
         case 0x38D:
         {
-            dword reserved = *cursor.words;
+            dword selectedIndex = *cursor.words;
             cursor.words += 2;
 
-            (VAPI_EVENT_OF(m_extra))(m_extra, 0x20, 2, m_04, 0);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x20, 0, m_04, 0);
+            (VAPI_EVENT_OF(m_eventApi))(m_eventApi, 0x20, 2, m_id, 0);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x20, 0, m_id, 0);
 
             if (head.command == (dword)m_contentList)
             {
-                switch (reserved)
+                switch (selectedIndex)
                 {
                     case 0:
                         m_editMode = 0;
                         m_rightMode = -1;
-                        m_rightList = CreateEdit(m_rightList, m_rect1);
+                        m_rightList = CreateEdit(m_rightList, m_rightPaneRect);
                         break;
                     case 1:
                         m_editMode = 1;
@@ -134,11 +134,11 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE *message)
                         break;
                     case 2:
                         m_editMode = 2;
-                        m_rightList = BuildList(m_rightList, m_rect1, aResourceAction, aA);
+                        m_rightList = BuildList(m_rightList, m_rightPaneRect, g_beginDir, g_beginFilter);
                         break;
                     case 3:
                         m_editMode = 3;
-                        m_rightList = BuildList(m_rightList, m_rect1, aResourceAction_0, aA_0);
+                        m_rightList = BuildList(m_rightList, m_rightPaneRect, g_completeDir, g_completeFilter);
                         break;
                     case 4:
                         g_record.size = m_used;
@@ -162,9 +162,9 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE *message)
 
             if (head.command == (dword)m_recordList)
             {
-                int index = (int)reserved;
-                g_questFile.Load(index);
-                LoadContent(index);
+                int recordIndex = (int)selectedIndex;
+                g_questFile.Load(recordIndex);
+                LoadContent(recordIndex);
                 return 0;
             }
 
@@ -172,7 +172,7 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE *message)
             {
                 strcpy(m_name, cursor.list->text);
                 BuildMenu();
-                wsprintfA(g_textBuffer, aSQl, m_name);
+                wsprintfA(g_textBuffer, g_questFileNameFormat, m_name);
                 g_questFile.Open(g_textBuffer);
                 BuildQuests();
                 return 0;
@@ -203,13 +203,13 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE *message)
                         BuildObjects();
                         m_used = 0;
                         m_fieldIndex = 0;
-                        m_buffer[m_used] = (char)reserved;
+                        m_buffer[m_used] = (char)selectedIndex;
                         ++m_used;
                         BuildWizard();
                         break;
                     case 1:
                         m_fieldIndex = 0;
-                        if ((int)reserved >= 26)
+                        if ((int)selectedIndex >= 26)
                         {
                             if (m_editMode == 1)
                             {
@@ -219,30 +219,30 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE *message)
                             BuildContent();
                             return 0;
                         }
-                        m_selectedType = reserved;
-                        m_buffer[m_used] = (char)reserved;
+                        m_selectedType = selectedIndex;
+                        m_buffer[m_used] = (char)selectedIndex;
                         ++m_used;
                         BuildWizard();
                         m_building = 1;
-                        switch (reserved)
+                        switch (selectedIndex)
                         {
                             case 16:
                             case 18:
                                 m_rightMode = 6;
-                                m_rightList = CreateEdit(m_rightList, m_rect1);
+                                m_rightList = CreateEdit(m_rightList, m_rightPaneRect);
                                 break;
                             case 8:
                             case 12:
                             case 20:
                                 m_rightMode = 4;
-                                m_rightList = CreateEdit(m_rightList, m_rect1);
+                                m_rightList = CreateEdit(m_rightList, m_rightPaneRect);
                                 break;
                             case 7:
                                 m_rightMode = 5;
                                 if (m_rightList > 0)
                                     VAPI_CMD_OF(m_api)(m_api, 12, 0, m_rightList, 0);
-                                m_rightList = m_api->v35(aAddressMaker, 0x200, 0);
-                                (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_rightList, m_04, g_s_b72c, m_04);
+                                m_rightList = m_api->v35(g_addressMakerType, 0x200, 0);
+                                (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_rightList, m_id, g_addressMakerEventFormat, m_id);
                                 break;
                             case 13:
                                 m_rightMode = 2;
@@ -256,8 +256,8 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE *message)
                             case 14:
                             case 23:
                                 m_rightMode = 2;
-                                m_rightList = BuildList(m_rightList, m_rect1, g_resources[reserved].dir,
-                                                        g_resources[reserved].filter);
+                                m_rightList = BuildList(m_rightList, m_rightPaneRect, g_resources[selectedIndex].dir,
+                                                        g_resources[selectedIndex].filter);
                                 break;
                             case 3:
                                 m_rightMode = 2;
@@ -277,7 +277,7 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE *message)
                         break;
                     case 3:
                     {
-                        AppendDword(reserved);
+                        AppendDword(selectedIndex);
                         BuildWizard();
                         if (++m_fieldIndex >= (int)strlen(g_types[m_selectedType].format))
                             BuildObjects();
@@ -285,16 +285,16 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE *message)
                     }
                     case 2:
                     {
-                        dword len = cursor.list->length;
-                        AppendDword(len);
-                        AppendBytes(cursor.list->text, len);
+                        dword textLength = cursor.list->length;
+                        AppendDword(textLength);
+                        AppendBytes(cursor.list->text, textLength);
                         BuildWizard();
                         if (++m_fieldIndex >= (int)strlen(g_types[m_selectedType].format))
                             BuildObjects();
                         else if (g_types[m_selectedType].format[m_fieldIndex] == 'l')
                         {
                             m_rightMode = 4;
-                            m_rightList = CreateEdit(m_rightList, m_rect1);
+                            m_rightList = CreateEdit(m_rightList, m_rightPaneRect);
                         }
                         break;
                     }
@@ -305,13 +305,13 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE *message)
 
             if (head.command == (dword)m_hmenu)
             {
-                switch (reserved)
+                switch (selectedIndex)
                 {
                     case 3:
                         BuildEdit();
                         return 0;
                     case 4:
-                        (VAPI_EVENT_OF(m_extra))(m_extra, 0x391, 3, m_04, 0);
+                        (VAPI_EVENT_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
                         return 0;
                     default:
                         break;
@@ -339,11 +339,11 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE *message)
                 // The reference copies m_name onto itself here (original no-op).
                 strcpy(m_name, m_name);
                 BuildMenu();
-                wsprintfA(g_textBuffer, aSQl, m_name);
+                wsprintfA(g_textBuffer, g_questFileNameFormat, m_name);
                 g_questFile.Open(g_textBuffer);
                 BuildQuests();
                 BuildMenu();
-                m_questList = BuildList(m_questList, m_rect4, aResourceQuests_1, aQl_0);
+                m_questList = BuildList(m_questList, m_questListRect, g_questDirReload, g_questFilterReload);
                 VAPI_CMD_OF(m_api)(m_api, 12, 0, m_nameEdit, 0);
             }
 
@@ -353,15 +353,15 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE *message)
                 {
                     case 4:
                     {
-                        dword val = (dword)atol(cursor.edit->text);
-                        AppendDword(val);
+                        dword numericValue = (dword)atol(cursor.edit->text);
+                        AppendDword(numericValue);
                         break;
                     }
                     case 6:
                     {
-                        dword len = cursor.edit->value;
-                        AppendDword(len);
-                        AppendBytes(cursor.edit->text, len);
+                        dword textLength = cursor.edit->value;
+                        AppendDword(textLength);
+                        AppendBytes(cursor.edit->text, textLength);
                         break;
                     }
                     default:
@@ -377,16 +377,16 @@ dword QUEST_EDITOR::ProcessMessage(MESSAGE *message)
 
         case 0x396:
         {
-            dword reserved = *cursor.words;
+            dword selectedIndex = *cursor.words;
             if (head.command == (dword)m_recordList)
             {
-                g_questFile.DeleteRecord((int)reserved);
+                g_questFile.DeleteRecord((int)selectedIndex);
                 BuildQuests();
                 return 0;
             }
             if (head.command == (dword)m_contentList)
             {
-                switch (reserved)
+                switch (selectedIndex)
                 {
                     case 2:
                         g_record.begin[0] = 0;
