@@ -33,7 +33,7 @@ dword INTRODUCTION::Init(void *api)
     if (!m_serviceA)
         return 0;
 
-    m_renderApi = (INTRO_RENDER_API *)m_api->GetService(m_api->GetLayerId(), 2);
+    m_renderApi = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
     RegisterApi2D(m_api2d);
     m_api->SetWatcher(1, unk_04, 0);
@@ -51,7 +51,7 @@ dword INTRODUCTION::Init(void *api)
     clientSize.width = 0;
     clientSize.height = 0;
     m_api->GetScreenSize(&clientSize);
-    m_texture = m_renderApi->v06(g_strToolbarWhiteZapolnenieTf);
+    m_texture = m_renderApi->LoadTextureResource((dword)g_strToolbarWhiteZapolnenieTf);
 
     float w = (float)m_size.width;
     float h = (float)m_size.height;
@@ -177,13 +177,13 @@ dword INTRODUCTION::Execute(dword delta)
             m_api->SetupCursor(2, 0);
             m_serviceA->Send_Message(0xBC3, 5, 0, 0);
             if ((gi->m_aliasing & 1) != 0)
-                m_renderApi->v27(2, 2);
+                m_renderApi->SetRenderState(2, 2);
             m_api->Send_Message(2030, m_navId, 0, (char *)g_strLl_2, (m_surfaceId == 0) ? 1 : 0, 900);
         }
         if (m_state == 1)
         {
             if ((gi->m_aliasing & 1) != 0)
-                m_renderApi->v27(2, 0);
+                m_renderApi->SetRenderState(2, 0);
             g_api2dGlobal->DrawSpriteBlend(0, m_surfaceA, (dword)-2, &m_clientRect, &m_clientRect, 0);
             g_api2dGlobal->DrawSpriteBlend(0, m_surfaceB, (dword)-2, &m_clientRect, &m_clientRect, 0);
             m_api->Send_Message(34, 0, 1, 0);
@@ -246,17 +246,17 @@ dword INTRODUCTION::Realize(dword delta, dword viewIndex)
         return 0;
     if (m_state)
     {
-        m_renderApi->v27(0x0F, 0);
-        m_renderApi->v27(0x1B, 1);
-        m_renderApi->v27(0x13, 1);
-        m_renderApi->v27(0x14, 3);
+        m_renderApi->SetRenderState(0x0F, 0);
+        m_renderApi->SetRenderState(0x1B, 1);
+        m_renderApi->SetRenderState(0x13, 1);
+        m_renderApi->SetRenderState(0x14, 3);
         dword shade = m_shade | (m_shade << 8);
         shade |= shade << 8;
         for (int i = 0; i < 5; ++i)
             m_faces[i].color = shade;
-        m_renderApi->v12(&m_faces[0], m_texture);
-        m_renderApi->v12(&m_faces[2], m_texture);
-        m_renderApi->v27(0x1B, 0);
+        m_renderApi->DrawProjectedTriangles((dword)&m_faces[0], m_texture);
+        m_renderApi->DrawProjectedTriangles((dword)&m_faces[2], m_texture);
+        m_renderApi->SetRenderState(0x1B, 0);
         return 1;
     }
     BlitRect(m_surfaceA, m_surfaceB, &m_rectC, 0, 0, 0);

@@ -9,6 +9,8 @@
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
+#include "service.h"
+#include "sound_api.h"
 
 #define TWN_FONTOMS_ACTIONS 35
 
@@ -96,54 +98,6 @@ public:
     };
 };
 
-// Context-2 service object returned through VAPI::v59(VAPI::v50(2)).
-class TWN_SERVICE
-{
-public:
-    virtual void s00();
-    virtual void s01();
-    virtual void s02();
-    virtual void s03();
-    virtual void s04();
-    virtual void s05();
-    virtual void s06();
-    virtual void s07();
-    virtual void s08();
-    virtual void s09();
-    virtual void s10();
-    virtual void s11();
-    virtual void s12();
-    virtual void s13();
-    virtual void s14();
-    virtual void s15();
-    virtual void s16();
-    virtual void s17();
-    virtual void s18();
-    virtual float v19(dword handle, float *boundsA, float *boundsB);               // +0x4C
-    virtual long v20(dword handle);                                                // +0x50
-    virtual void *v21(void *points, void *other, dword handle, dword groupIndex);  // +0x54
-    virtual void s22();                                                            // +0x58
-    virtual float v23(dword handle, float value);                                  // +0x5C
-    virtual void s24();
-    virtual void s25();
-    virtual void s26();
-    virtual void s27();
-    virtual void s28();
-    virtual void s29();
-    virtual void s30();
-    virtual void s31();
-    virtual float v32(float *start, float *end, void *hitId, void *hitFlag, void *hitParam, float *out, dword flags,
-                      void *filterList);  // +0x80
-};
-
-// Context-3 effect service object returned through VAPI::v59(VAPI::v50(3)).
-class TWN_SERVICE3
-{
-public:
-    virtual void v00();
-    virtual void v01(char *name, float *pos);
-};
-
 // The model/entity object returned by VAPI::v40.
 
 class TWN_FONTOMS : public TWN_FONTOMS_BASE
@@ -167,9 +121,9 @@ public:
 
     TWN_IDF m_file;                             // +0x158 .. +0x22417
     VAPI *m_api;                                // +0x22418
-    TWN_SERVICE *m_service;                     // +0x2241C
+    SERVICE *m_meshService;                     // +0x2241C
     GAME_TARGET *m_target;                      // +0x22420
-    TWN_SERVICE3 *m_service3;                   // +0x22424
+    SOUND_API *m_soundService;                  // +0x22424
     TWN_ACTION m_actions[TWN_FONTOMS_ACTIONS];  // +0x22428 .. +0x2299F
     dword m_accum;                              // +0x229A0
     dword m_animHandle;                         // +0x229A4

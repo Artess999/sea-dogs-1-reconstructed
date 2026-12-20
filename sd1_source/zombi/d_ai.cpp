@@ -225,16 +225,20 @@ int ZOMBI::AvoidCollisions()
     frontLeftProbe[1] = 0.3f;
     frontLeftProbe[2] = cos(m_model->angle - 0.78539819f) * 0.39499999955296516 + centerPos[2];
 
-    rightHit = m_meshService->v32(centerPos, rightProbe, &m_hitScratch, &m_hitScratch, &m_hitScratch, &m_hitOut.x, 1,
-                                  targetPair);
-    frontRightHit = m_meshService->v32(centerPos, frontRightProbe, &m_hitScratch, &m_hitScratch, &m_hitScratch,
-                                       &m_hitOut.x, 1, targetPair);
-    centerHit = m_meshService->v32(backProbe, forwardProbe, &m_hitScratch, &m_hitScratch, &m_hitScratch, &m_hitOut.x, 1,
-                                   targetPair);
-    leftHit = m_meshService->v32(centerPos, leftProbe, &m_hitScratch, &m_hitScratch, &m_hitScratch, &m_hitOut.x, 1,
-                                 targetPair);
-    frontLeftHit = m_meshService->v32(centerPos, frontLeftProbe, &m_hitScratch, &m_hitScratch, &m_hitScratch,
-                                      &m_hitOut.x, 1, targetPair);
+    rightHit =
+        m_meshService->TraceModel((dword)centerPos, (dword)rightProbe, (dword)&m_hitScratch, (dword)&m_hitScratch,
+                                  (dword)&m_hitScratch, (dword)&m_hitOut.x, 1, (dword)targetPair);
+    frontRightHit =
+        m_meshService->TraceModel((dword)centerPos, (dword)frontRightProbe, (dword)&m_hitScratch, (dword)&m_hitScratch,
+                                  (dword)&m_hitScratch, (dword)&m_hitOut.x, 1, (dword)targetPair);
+    centerHit =
+        m_meshService->TraceModel((dword)backProbe, (dword)forwardProbe, (dword)&m_hitScratch, (dword)&m_hitScratch,
+                                  (dword)&m_hitScratch, (dword)&m_hitOut.x, 1, (dword)targetPair);
+    leftHit = m_meshService->TraceModel((dword)centerPos, (dword)leftProbe, (dword)&m_hitScratch, (dword)&m_hitScratch,
+                                        (dword)&m_hitScratch, (dword)&m_hitOut.x, 1, (dword)targetPair);
+    frontLeftHit =
+        m_meshService->TraceModel((dword)centerPos, (dword)frontLeftProbe, (dword)&m_hitScratch, (dword)&m_hitScratch,
+                                  (dword)&m_hitScratch, (dword)&m_hitOut.x, 1, (dword)targetPair);
 
     if (centerHit <= 1.0f)
     {
@@ -361,8 +365,8 @@ int ZOMBI::SelectPathPoint()
     for (int pointIndex = 0; pointIndex < (int)m_pointCount; ++pointIndex)
     {
         VEC3 *point = &m_points[pointIndex];
-        if (m_meshService->v32(startPoint, &point->x, &m_hitScratch, &m_hitScratch, &m_hitScratch, &m_hitOut.x, 1,
-                               targetPair)
+        if (m_meshService->TraceModel((dword)startPoint, (dword)&point->x, (dword)&m_hitScratch, (dword)&m_hitScratch,
+                                      (dword)&m_hitScratch, (dword)&m_hitOut.x, 1, (dword)targetPair)
             > 1.0f)
         {
             m_filtered[m_filteredCount] = m_points[pointIndex];
@@ -463,7 +467,7 @@ void ZOMBI::UpdateAI(dword delta)
                 speechPosition[1] = speechY;
                 float speechZ = m_value[0];
                 speechPosition[2] = speechZ;
-                m_speechHandle = m_soundService->v01("nSpeech", speechPosition, 0);
+                m_speechHandle = m_soundService->PlaySoundByName("nSpeech", (dword)speechPosition, 0);
                 m_remainingActions = 1;
             }
         }
@@ -709,8 +713,8 @@ dword ZOMBI::Execute(dword delta)
                 m_elapsedTime = (dword)(idleSoundStep * 300);
                 if (m_scriptMode == 0)
                 {
-                    if (m_soundService->v13("svist") == 0)
-                        m_soundService->v01("svist", soundPos, 0);
+                    if (m_soundService->IsSoundPlaying("svist") == 0)
+                        m_soundService->PlaySoundByName("svist", (dword)soundPos, 0);
                 }
             }
 
@@ -725,14 +729,14 @@ dword ZOMBI::Execute(dword delta)
                         case 56:
                         case 76:
                         case 96:
-                            m_soundService->v01(m_sndNames[4], soundPos, 0);
+                            m_soundService->PlaySoundByName(m_sndNames[4], (dword)soundPos, 0);
                             break;
                         case 26:
                         case 46:
                         case 66:
                         case 86:
                         case 106:
-                            m_soundService->v01(m_sndNames[5], soundPos, 0);
+                            m_soundService->PlaySoundByName(m_sndNames[5], (dword)soundPos, 0);
                             break;
                     }
                 }
@@ -740,14 +744,14 @@ dword ZOMBI::Execute(dword delta)
             else
             {
                 if (m_frame == 10.0f || m_frame == 30.0f)
-                    m_soundService->v01(m_sndNames[2], soundPos, 0);
+                    m_soundService->PlaySoundByName(m_sndNames[2], (dword)soundPos, 0);
                 if (m_frame == 21.0f || m_frame == 40.0f)
-                    m_soundService->v01(m_sndNames[3], soundPos, 0);
+                    m_soundService->PlaySoundByName(m_sndNames[3], (dword)soundPos, 0);
             }
             if (m_frame == 12.0f || m_frame == 32.0f)
-                m_soundService->v01(m_sndNames[5], soundPos, 0);
+                m_soundService->PlaySoundByName(m_sndNames[5], (dword)soundPos, 0);
             if (m_frame == 21.0f || m_frame == 38.0f)
-                m_soundService->v01(m_sndNames[4], soundPos, 0);
+                m_soundService->PlaySoundByName(m_sndNames[4], (dword)soundPos, 0);
 
             if ((float)m_actionEnd == m_frame)
             {
@@ -801,18 +805,18 @@ dword ZOMBI::Execute(dword delta)
             m_animationHandle = m_modelHandle;
             if (m_actions[(int)m_actionRing[(signed char)m_actionRingIndex]].start_action
                 == m_actions[(int)m_actionRing[(signed char)m_actionRingIndex]].end_action)
-                m_meshService->v23(m_animationHandle, m_frame);
+                m_meshService->ComputeAnimation(m_animationHandle, m_frame);
             if (m_actions[(int)m_actionRing[(signed char)m_actionRingIndex]].start_action
                 < m_actions[(int)m_actionRing[(signed char)m_actionRingIndex]].end_action)
             {
                 m_frame += 0.5f;
-                m_meshService->v23(m_animationHandle, m_frame);
+                m_meshService->ComputeAnimation(m_animationHandle, m_frame);
             }
             if (m_actions[(int)m_actionRing[(signed char)m_actionRingIndex]].start_action
                 > m_actions[(int)m_actionRing[(signed char)m_actionRingIndex]].end_action)
             {
                 m_frame -= 0.5f;
-                m_meshService->v23(m_animationHandle, m_frame);
+                m_meshService->ComputeAnimation(m_animationHandle, m_frame);
             }
 
             m_value[1] = m_model->y;
@@ -854,7 +858,7 @@ dword ZOMBI::Realize(dword delta, dword viewIndex)
         return 1;
     if (GetAsyncKeyState(0xDD) < 0)
     {
-        m_meshService->v26(m_model->m_id);
+        m_meshService->RenderCoreItem(m_model->m_id);
         return 0;
     }
 
@@ -900,17 +904,21 @@ dword ZOMBI::Realize(dword delta, dword viewIndex)
     baseLowPoint[1] = basePoint[1];
     baseLowPoint[2] = basePoint[2];
 
-    rightHit = m_meshService->v32(startPoint, rightProbe, &hitScratch, &hitScratch, &hitScratch, hitOut, 1, targetPair);
-    leftHit = m_meshService->v32(startPoint, leftProbe, &hitScratch, &hitScratch, &hitScratch, hitOut, 1, targetPair);
+    rightHit = m_meshService->TraceModel((dword)startPoint, (dword)rightProbe, (dword)&hitScratch, (dword)&hitScratch,
+                                         (dword)&hitScratch, (dword)hitOut, 1, (dword)targetPair);
+    leftHit = m_meshService->TraceModel((dword)startPoint, (dword)leftProbe, (dword)&hitScratch, (dword)&hitScratch,
+                                        (dword)&hitScratch, (dword)hitOut, 1, (dword)targetPair);
     baseHighHit =
-        m_meshService->v32(startPoint, baseHighPoint, &hitScratch, &hitScratch, &hitScratch, hitOut, 1, targetPair);
-    baseLowHit =
-        m_meshService->v32(startPoint, baseLowPoint, &hitScratch, &hitScratch, &hitScratch, hitOut, 1, targetPair);
-    lowHit = m_meshService->v32(lowStart, baseLowPoint, &hitScratch, &hitScratch, &hitScratch, hitOut, 1, targetPair);
+        m_meshService->TraceModel((dword)startPoint, (dword)baseHighPoint, (dword)&hitScratch, (dword)&hitScratch,
+                                  (dword)&hitScratch, (dword)hitOut, 1, (dword)targetPair);
+    baseLowHit = m_meshService->TraceModel((dword)startPoint, (dword)baseLowPoint, (dword)&hitScratch,
+                                           (dword)&hitScratch, (dword)&hitScratch, (dword)hitOut, 1, (dword)targetPair);
+    lowHit = m_meshService->TraceModel((dword)lowStart, (dword)baseLowPoint, (dword)&hitScratch, (dword)&hitScratch,
+                                       (dword)&hitScratch, (dword)hitOut, 1, (dword)targetPair);
 
     if (rightHit > 1.0f || leftHit > 1.0f || baseHighHit > 1.0f || baseLowHit > 1.0f || lowHit > 1.0f)
     {
-        m_meshService->v26(m_model->m_id);
+        m_meshService->RenderCoreItem(m_model->m_id);
         m_collisionTimer = 900;
     }
     else
@@ -921,7 +929,7 @@ dword ZOMBI::Realize(dword delta, dword viewIndex)
             m_collisionTimer = 0;
     }
     if ((int)m_collisionTimer > 0)
-        m_meshService->v26(m_model->m_id);
+        m_meshService->RenderCoreItem(m_model->m_id);
     return 1;
 }
 

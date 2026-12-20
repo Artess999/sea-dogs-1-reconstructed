@@ -11,6 +11,9 @@
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
+#include "service.h"
+#include "api2d.h"
+#include "sound_api.h"
 
 class LOG;
 class CORE_PLAYER;
@@ -35,75 +38,6 @@ struct CORE_API_VTABLE
     CORE_DISPATCH_FN eventRet;           // +0x0BC
     void *slots_C0[(0x108 - 0xC0) / 4];  // +0x0C0 .. +0x107
     void *s66;                           // +0x108 (VAPI::v66 thiscall)
-};
-
-class CORE_SERVICE1
-{
-public:
-    virtual void Destroy();
-    virtual void IsTextureLoaded();
-    virtual void FreeTexture();
-    virtual void GetTextureInfo();
-    virtual void MarkTextureSlotUnused();
-    virtual void BindTextureSlot();
-    virtual void LoadTextureResource();
-    virtual void GetContextSlot();
-    virtual void GetTextureDesc();
-    virtual void SetRenderStateBlock();
-    virtual void DrawClippedPolygon();
-    virtual void DrawGridSprite();
-    virtual void DrawProjectedTriangles();
-    virtual void DrawMesh();
-    virtual void AnimateInstance();
-    virtual void SetGamma();
-    virtual void GetCoreItemId();
-    virtual void GetInstanceDistance();
-    virtual void CheckAnchor();
-    virtual void GetBounds();
-    virtual void GetFrameCount();
-    virtual void GetTrack();
-    virtual void GetAnimTime();
-    virtual void ComputeAnimation();
-    virtual void GetAnimIndex();
-    virtual void SetAnimIndex();
-    virtual void RenderCoreItem();
-    virtual void SetRenderState(int state, int value);
-};
-
-class CORE_RENDER
-{
-public:
-    virtual void Destroy();
-    virtual void BeginFrame();
-    virtual int CreateSprite(RECT *rect);
-    virtual int LoadSprite(const char *name);
-    virtual void DrawImage();
-    virtual void DrawSpriteBlend(int layer, int destId, int srcId, RECT *destRect, RECT *srcRect, int flags);
-    virtual void DrawSprite();
-    virtual void GetSpriteRect(int sprite, RECT *out);
-    virtual int ReleaseSprite(int sprite);
-    virtual void UnlockSurface();
-    virtual void LockSurfaceRect();
-    virtual void LockSurface();
-    virtual void ReleaseSpriteDC();
-    virtual void GetSpriteDC();
-    virtual void GetFrame();
-    virtual void SaveScreenTga(int sprite, const char *fileName);
-};
-
-class CORE_AUDIO
-{
-public:
-    virtual void Destroy();
-    virtual void PlaySound(void *name, int position, int flags);
-    virtual void SetSoundParam();
-    virtual void ControlSound(int soundId, int start);
-    virtual void LoadMusic(const char *name, int flag);
-    virtual void SetSoundParams();
-    virtual void ControlMusic(int command);
-    virtual float GetMusicProgress(char *name);
-    virtual void ReleaseSound();
-    virtual void SetMasterVolume(float value);
 };
 
 struct CORE_ARG_DESC
@@ -678,9 +612,9 @@ public:
     int m_ready;                   // +0x00C
     byte unk_10[0x74];             // +0x010 .. +0x083
     VAPI *m_api;                   // +0x084
-    CORE_SERVICE1 *m_service1;     // +0x088
-    CORE_RENDER *m_renderer;       // +0x08C
-    CORE_AUDIO *m_audio;           // +0x090
+    SERVICE *m_service;            // +0x088
+    API2D *m_renderer;             // +0x08C
+    SOUND_API *m_audio;            // +0x090
     void *m_service4;              // +0x094
     CORE_PLAYER **m_players;       // +0x098
     int m_sublevel;                // +0x09C
