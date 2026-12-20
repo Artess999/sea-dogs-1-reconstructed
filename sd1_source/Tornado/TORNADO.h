@@ -5,6 +5,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "d_types.h"
+#include "engine_views.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -12,30 +13,6 @@
 
 // vapi slot 0xB8: a printf-style cdecl event; the api pointer is passed as
 // the first stack argument (same shape as ADDRESS_MAKER / SHADER).
-
-// Coordinator interface reached through v40(v42("coordinator", ...)): slot 15
-// (offset 0x3C) writes three floats for the requested index.
-class TORNADO_COORD
-{
-public:
-    virtual void unkSlot00();
-    virtual void unkSlot04();
-    virtual void unkSlot08();
-    virtual void unkSlot0C();
-    virtual void unkSlot10();
-    virtual void unkSlot14();
-    virtual void unkSlot18();
-    virtual void unkSlot1C();
-    virtual void unkSlot20();
-    virtual void unkSlot24();
-    virtual void unkSlot28();
-    virtual void unkSlot2C();
-    virtual void unkSlot30();
-    virtual void unkSlot34();
-    virtual void unkSlot38();
-    virtual void GetVec3(dword index, float *out);
-    virtual void GetVec3B(dword index, float *out);
-};
 
 // The shared 0x158-byte base: Entity's nine slots plus SetValue and Set6.
 class TORNADO_BASE : public Entity
@@ -224,7 +201,7 @@ public:
     VAPI *m_api;                    // +0x158
     SERVICE *m_renderer;            // +0x15C
     SERVICE *m_service3;            // +0x160
-    TORNADO_COORD *m_coord;         // +0x164
+    COORDINATOR_API *m_coord;       // +0x164
     TORNADO_SMOKE *m_smoke;         // +0x168
     TORNADO_PARTICLES m_particles;  // +0x16C .. +0x3D77
     float m_windX;                  // +0x3D78
