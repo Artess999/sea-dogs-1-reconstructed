@@ -6,9 +6,9 @@
 
 inline FISH::FISH()
 {
-    m_94 = 20;
-    m_98 = 0;
-    m_6A0 = 0;
+    m_spawnTimer = 20;
+    m_schoolActive = 0;
+    m_unitCount = 0;
     srand(GetTickCount() ^ (unsigned int)this);
     m_handle = -1;
     m_sea = 0;
@@ -35,26 +35,26 @@ dword FISH::Init(void *api)
     if (!m_renderer)
         return 0;
 
-    m_0C |= 1;
+    m_flags |= 1;
     m_handle = (long)m_api->v06(1, "shark.cff");
     return m_handle >= 0;
 }
 
 bool FISH::Spawn()
 {
-    float r = (float)rand() * (1.0f / 32767.0f);
-    m_69C = (int)(r * r * 16.0f);
-    if ((int)m_69C < 1)
-        m_69C = 1;
+    float randomValue = (float)rand() * (1.0f / 32767.0f);
+    m_groupCount = (int)(randomValue * randomValue * 16.0f);
+    if ((int)m_groupCount < 1)
+        m_groupCount = 1;
 
     FISH_VIEW *view = (FISH_VIEW *)m_api->v75(0);
     if (!view)
         return false;
 
-    for (int i = 0; i < (int)m_69C; ++i)
+    for (int i = 0; i < (int)m_groupCount; ++i)
     {
-        m_groups[i].Add(&m_units[m_6A0]);
-        m_6A0++;
+        m_groups[i].Add(&m_units[m_unitCount]);
+        m_unitCount++;
         m_groups[i].Init(view->x, view->z);
     }
     return true;
@@ -62,10 +62,10 @@ bool FISH::Spawn()
 
 dword FISH::Realize(dword delta)
 {
-    if (m_94 != 0)
+    if (m_spawnTimer != 0)
     {
-        m_94--;
-        if (m_94 == 0 && (rand() & 7) == 0 && (long)m_api->v42("island", 0) < 0)
+        m_spawnTimer--;
+        if (m_spawnTimer == 0 && (rand() & 7) == 0 && (long)m_api->v42("island", 0) < 0)
         {
             COORDINATOR_VIEW *coord = (COORDINATOR_VIEW *)m_api->v40(m_api->v42("coordinator", 0));
             if (coord)
@@ -74,14 +74,14 @@ dword FISH::Realize(dword delta)
                 {
                     m_sea = (SEA_HEIGHT_API *)m_api->v40(m_api->v42("sea", 0));
                     if (m_sea)
-                        m_98 = Spawn();
+                        m_schoolActive = Spawn();
                 }
             }
         }
         return 0;
     }
 
-    if (!m_98)
+    if (!m_schoolActive)
         return 0;
 
     float dt = (float)delta * 0.001f;
@@ -89,32 +89,32 @@ dword FISH::Realize(dword delta)
     if (view)
     {
         int i, j;
-        for (i = 0; i < (int)m_69C; ++i)
+        for (i = 0; i < (int)m_groupCount; ++i)
             m_groups[i].Clear();
-        for (i = 0; i < (int)m_69C; ++i)
+        for (i = 0; i < (int)m_groupCount; ++i)
         {
-            for (j = 0; j < (int)m_69C; ++j)
+            for (j = 0; j < (int)m_groupCount; ++j)
                 m_groups[i].AddForce(&m_groups[j]);
         }
-        for (i = 0; i < (int)m_69C; ++i)
+        for (i = 0; i < (int)m_groupCount; ++i)
             m_groups[i].Update(view->x, view->z, dt);
     }
 
     int k;
-    for (k = 0; k < (int)m_6A0; ++k)
+    for (k = 0; k < (int)m_unitCount; ++k)
         m_units[k].Update(dt);
 
     return 0;
 }
 
-dword FISH::f4(dword a, dword b)
+dword FISH::f4(dword, dword)
 {
 
-    if (!m_98 || m_handle == -1)
+    if (!m_schoolActive || m_handle == -1)
         return 0;
 
     float matrix[16];
-    for (int i = 0; i < (int)m_6A0; ++i)
+    for (int i = 0; i < (int)m_unitCount; ++i)
     {
         m_units[i].MakeMatrix(matrix);
         matrix[13] += m_sea->GetHeight(matrix[12], matrix[14]);

@@ -4,14 +4,14 @@
 #include <windows.h>
 #include "MESSAGE_TERMINAL.h"
 
-dword MT_KEYTABLE::Find(dword a, dword b)
+dword MT_KEYTABLE::Find(dword key, dword code)
 {
     for (long i = 0; i < 0x60; ++i)
     {
-        if (m_entries[i].m_0 != a)
+        if (m_entries[i].m_key != key)
             continue;
 
-        if (m_entries[i].m_C == b || m_entries[i].m_10 == b)
+        if (m_entries[i].m_code1 == code || m_entries[i].m_code2 == code)
             return i;
     }
 

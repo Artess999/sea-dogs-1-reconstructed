@@ -31,65 +31,65 @@ dword SEA_SECTOR::Init(void *api)
     if (!api)
         return 0;
 
-    m_extra = (void *)m_api->v60(-1);
+    m_event = (void *)m_api->v60(-1);
 
-    if (!m_extra)
+    if (!m_event)
         return 0;
 
-    m_service2 = (SERVICE *)m_api->v59(m_api->v50(), 2);
+    m_renderService = (SERVICE *)m_api->v59(m_api->v50(), 2);
 
-    if (!m_service2)
+    if (!m_renderService)
         return 0;
 
-    m_service2->v15(0.05f);
+    m_renderService->v15(0.05f);
 
-    m_service3 = (SERVICE *)m_api->v59(m_api->v50(), 3);
+    m_secondaryService = (SERVICE *)m_api->v59(m_api->v50(), 3);
 
-    if (!m_service3)
+    if (!m_secondaryService)
         return 0;
 
-    m_api->v62(1, m_04, 0);
+    m_api->v62(1, m_id, 0);
 
-    long data[6];
-    m_0C = 1;
-    m_api->v29(data);
+    long screenData[6];
+    m_flags = 1;
+    m_api->v29(screenData);
 
     m_api->v35("alphablender", 0x2D, 0);
 
     if ((long)m_api->v42("explosion_x", 0) == -1)
         m_api->v35("explosion_x", 0x2D, 0);
 
-    m_B8 = m_api->v35("camera_follow", 0x200, 0);
+    m_cameraHandle = m_api->v35("camera_follow", 0x200, 0);
 
-    data[3] = 0;
-    data[4] = 0;
-    data[5] = 0;
+    screenData[3] = 0;
+    screenData[4] = 0;
+    screenData[5] = 0;
 
-    VIEW_STATE z_view;
-    z_view.left = 0;
-    z_view.right = data[0];
-    z_view.mode = 0x0D;
-    z_view.top = 0;
-    z_view.bottom = data[1];
-    z_view.scale = 1.2f;
-    z_view.handle = m_B8;
-    z_view.flag = 0xFFFFFFFF;
-    m_B0 = m_api->v68(&z_view);
+    VIEW_STATE view;
+    view.left = 0;
+    view.right = screenData[0];
+    view.mode = 0x0D;
+    view.top = 0;
+    view.bottom = screenData[1];
+    view.scale = 1.2f;
+    view.handle = m_cameraHandle;
+    view.flag = 0xFFFFFFFF;
+    m_viewHandle = m_api->v68(&view);
 
     if ((long)m_api->v35("sea", 0x20, 0) <= 0)
     {
-        FILE *f = fopen("errors.err", "a");
+        FILE *errorFile = fopen("errors.err", "a");
 
-        if (f)
+        if (errorFile)
         {
-            fprintf(f, "sea_id < 0\n");
-            fclose(f);
+            fprintf(errorFile, "sea_id < 0\n");
+            fclose(errorFile);
         }
     }
 
-    m_AC = m_api->v35("shelf", 2, 0);
+    m_shelfHandle = m_api->v35("shelf", 2, 0);
     m_api->v35("touch", 5, 0);
-    m_C0 = m_api->v35("plane", 5, 0);
+    m_planeHandle = m_api->v35("plane", 5, 0);
 
     m_api->v40(m_api->v35("coordinator", 0, 0));
 
@@ -97,12 +97,12 @@ dword SEA_SECTOR::Init(void *api)
 
     m_api->v40(m_api->v35("sun", 5, 0));
 
-    m_B4 = m_api->v35("navigator", 0x100, 0);
+    m_navigatorHandle = m_api->v35("navigator", 0x100, 0);
 
-    SEA_SECTOR_LINK *nav = (SEA_SECTOR_LINK *)m_api->v40(m_B4);
+    SEA_SECTOR_LINK *navigator = (SEA_SECTOR_LINK *)m_api->v40(m_navigatorHandle);
 
-    if (nav)
-        nav->m_50 = m_50;
+    if (navigator)
+        navigator->m_shipData = m_shipData;
 
     m_api->v35("squad_control", 0x1FE, 0);
     m_api->v35("fountain", 0x32, 0);
@@ -112,9 +112,9 @@ dword SEA_SECTOR::Init(void *api)
     m_api->v01("canclouds", 0);
     m_api->v01("explosion", 0);
 
-    m_9C = 1;
-    m_A0 = 1;
-    m_A8 = 0;
+    m_seaReleasePending = 1;
+    m_timerActive = 1;
+    m_timerElapsed = 0;
     m_api->v54((dword)m_api->v50(), 1);
 
     return 1;
@@ -127,22 +127,22 @@ dword SEA_SECTOR::Execute(dword delta)
     if (!delta)
         return 0;
 
-    m_0C = 1;
+    m_flags = 1;
     return 1;
 }
 
 dword SEA_SECTOR::Realize(dword delta)
 {
-    if (m_9C)
+    if (m_seaReleasePending)
     {
-        m_service3->v01("sea", 0, 1);
-        m_9C = 0;
+        m_secondaryService->v01("sea", 0, 1);
+        m_seaReleasePending = 0;
     }
 
-    m_A8 = (long)m_A8 + (long)delta;
+    m_timerElapsed = (long)m_timerElapsed + (long)delta;
 
-    if (m_A0 && m_A8 >= 0x1388)
-        m_A0 = 0;
+    if (m_timerActive && m_timerElapsed >= 0x1388)
+        m_timerActive = 0;
 
     return 1;
 }
@@ -158,27 +158,27 @@ dword SEA_SECTOR::ProcessMessage(MESSAGE *message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
-    long type = (long)head.type;
+    long messageType = (long)head.type;
 
-    switch (type)
+    switch (messageType)
     {
         case 0x17:
         {
-            m_service2->v15(0.05f);
+            m_renderService->v15(0.05f);
 
             dword reserved = message->reserved;
 
             if (reserved == 1)
             {
-                (VAPI_EVENT_OF(m_api))(m_api, 0x17, m_B8, m_04, "l", reserved);
-                (VAPI_EVENT_OF(m_api))(m_api, 0x17, m_B4, m_04, "l", reserved);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x17, m_cameraHandle, m_id, "l", reserved);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x17, m_navigatorHandle, m_id, "l", reserved);
             }
 
-            m_9C = 1;
-            SEA_SECTOR_LINK *entity = (SEA_SECTOR_LINK *)m_api->v40(m_api->v42("sun", 0));
+            m_seaReleasePending = 1;
+            SEA_SECTOR_LINK *sunLink = (SEA_SECTOR_LINK *)m_api->v40(m_api->v42("sun", 0));
 
-            if (entity)
-                entity->m_50 = m_50;
+            if (sunLink)
+                sunLink->m_shipData = m_shipData;
 
             return 0;
         }
@@ -187,74 +187,74 @@ dword SEA_SECTOR::ProcessMessage(MESSAGE *message)
             return (dword) "ship";
 
         case 0x204:
-            (VAPI_EVENT_OF(m_api))(m_api, 0x204, m_B4, m_04, "s", message->reserved, &message->argument);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x204, m_navigatorHandle, m_id, "s", message->reserved, &message->argument);
             return 0;
 
         case 0x7D1:
         {
-            dword v9 = message->reserved;
-            SEA_SECTOR_SHIP *shipData = (SEA_SECTOR_SHIP *)v9;
+            dword shipDataRaw = message->reserved;
+            SEA_SECTOR_SHIP *shipData = (SEA_SECTOR_SHIP *)shipDataRaw;
 
-            if (!v9)
+            if (!shipDataRaw)
                 return (dword)-1;
 
             if (!strlen(shipData->name))
                 return (dword)-1;
 
-            dword ship = m_api->v35("ship", 4, 0);
-            SEA_SECTOR_LINK *entity = (SEA_SECTOR_LINK *)m_api->v40(ship);
+            dword shipHandle = m_api->v35("ship", 4, 0);
+            SEA_SECTOR_LINK *shipLink = (SEA_SECTOR_LINK *)m_api->v40(shipHandle);
 
-            if (entity)
+            if (shipLink)
             {
-                entity->m_50 = v9;
-                shipData->m_1BC = ship;
+                shipLink->m_shipData = shipDataRaw;
+                shipData->m_shipHandle = shipHandle;
 
                 if (!strlen(shipData->cargo))
                     strcpy(shipData->cargo, "Cannonballs");
 
-                if (shipData->m_1C4 == 1)
+                if (shipData->unk_1C4 == 1)
                 {
-                    (VAPI_EVENT_OF(m_api))(m_api, 0x7EA, m_B4, m_04, "l", ship);
-                    (VAPI_EVENT_OF(m_api))(m_api, 0x7EA, m_B8, m_04, "ll", 0, ship);
-                    (VAPI_EVENT_OF(m_api))(m_api, 0x7EA, m_C0, m_04, "l", ship);
+                    (VAPI_EVENT_OF(m_api))(m_api, 0x7EA, m_navigatorHandle, m_id, "l", shipHandle);
+                    (VAPI_EVENT_OF(m_api))(m_api, 0x7EA, m_cameraHandle, m_id, "ll", 0, shipHandle);
+                    (VAPI_EVENT_OF(m_api))(m_api, 0x7EA, m_planeHandle, m_id, "l", shipHandle);
                 }
             }
 
-            return ship;
+            return shipHandle;
         }
 
         case 0x7D4:
         {
-            dword data[3];
-            memcpy(data, &message->argument, 12);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_B4, m_04, "s", 0x0C, data);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_C0, m_04, 0);
+            dword eventData[3];
+            memcpy(eventData, &message->argument, 12);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_navigatorHandle, m_id, "s", 0x0C, eventData);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_planeHandle, m_id, 0);
             return 0;
         }
 
         case 0x7D8:
         {
-            byte buffer[0x550];
-            memcpy(buffer, &message->argument, 0x550);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x7D8, m_B4, m_04, "s", 0x550, buffer);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_C0, m_04, 0);
+            byte eventBuffer[0x550];
+            memcpy(eventBuffer, &message->argument, 0x550);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x7D8, m_navigatorHandle, m_id, "s", 0x550, eventBuffer);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_planeHandle, m_id, 0);
             return 0;
         }
 
         case 0x7D9:
-            (VAPI_EVENT_OF(m_api))(m_api, 0x7D9, m_B4, m_04, "s", message->reserved, &message->argument);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x7D9, m_navigatorHandle, m_id, "s", message->reserved, &message->argument);
             return 0;
 
         case 0xBB8:
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_B4, m_04, "s", message->reserved, &message->argument);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x13, m_B4, m_04, "l", m_B0);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_navigatorHandle, m_id, "s", message->reserved, &message->argument);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x13, m_navigatorHandle, m_id, "l", m_viewHandle);
             return 0;
     }
 
     return 0;
 }
 
-dword SEA_SECTOR::f4(dword a, dword b)
+dword SEA_SECTOR::f4(dword, dword)
 {
     return 1;
 }

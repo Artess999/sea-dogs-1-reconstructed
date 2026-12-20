@@ -45,14 +45,14 @@ void FISH_UNIT::Update(float delta)
 
     float step = delta * m_speed;
     m_x += (float)sin(m_yaw) * step;
-    float dy = -(float)sin(m_pitch) * step;
-    m_y += dy;
+    float verticalDelta = -(float)sin(m_pitch) * step;
+    m_y += verticalDelta;
     m_z += (float)cos(m_yaw) * (float)cos(m_pitch) * step;
 
     if (m_y > 0.0f)
         m_y = 0.0f;
 
-    m_04 = 0;
+    m_visible = 0;
 }
 
 void FISH_UNIT::MakeMatrix(float *matrix)
@@ -65,23 +65,23 @@ void FISH_UNIT::MakeMatrix(float *matrix)
     matrix[13] = m_y;
     matrix[15] = 1.0f;
 
-    float ca, sp, cr, sr, sa, cp;
-    ca = cos(angle);
-    sa = sin(angle);
-    cr = cos(m_roll);
-    sr = sin(m_roll);
-    cp = cos(m_pitch);
-    sp = sin(m_pitch);
+    float cosAngle, sinPitch, cosRoll, sinRoll, sinAngle, cosPitch;
+    cosAngle = cos(angle);
+    sinAngle = sin(angle);
+    cosRoll = cos(m_roll);
+    sinRoll = sin(m_roll);
+    cosPitch = cos(m_pitch);
+    sinPitch = sin(m_pitch);
 
     matrix[14] = m_z;
 
-    matrix[0] = sp * sr * sa + cp * ca;
-    matrix[1] = sp * cr;
-    matrix[2] = sp * sr * ca - cp * sa;
-    matrix[4] = cp * sr * sa - sp * ca;
-    matrix[5] = cp * cr;
-    matrix[6] = cp * sr * ca + sp * sa;
-    matrix[8] = cr * sa;
-    matrix[9] = -sr;
-    matrix[10] = cr * ca;
+    matrix[0] = sinPitch * sinRoll * sinAngle + cosPitch * cosAngle;
+    matrix[1] = sinPitch * cosRoll;
+    matrix[2] = sinPitch * sinRoll * cosAngle - cosPitch * sinAngle;
+    matrix[4] = cosPitch * sinRoll * sinAngle - sinPitch * cosAngle;
+    matrix[5] = cosPitch * cosRoll;
+    matrix[6] = cosPitch * sinRoll * cosAngle + sinPitch * sinAngle;
+    matrix[8] = cosRoll * sinAngle;
+    matrix[9] = -sinRoll;
+    matrix[10] = cosRoll * cosAngle;
 }

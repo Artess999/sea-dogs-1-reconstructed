@@ -10,20 +10,20 @@
 // Child object linked through its +0x50 field (navigator, sun, ship).
 struct SEA_SECTOR_LINK
 {
-    char pad0[0x50];  // +0x00 .. +0x4F
-    dword m_50;       // +0x50
+    char pad_000[0x50];  // +0x00 .. +0x4F
+    dword m_shipData;    // +0x50 ship logic pointer
 };
 
 // Ship logic object addressed by message->reserved in case 0x7D1.
 struct SEA_SECTOR_SHIP
 {
-    char pad0[0x1BC];  // +0x000 .. +0x1BB
-    dword m_1BC;       // +0x1BC
-    char pad1[0x04];   // +0x1C0 .. +0x1C3
-    dword m_1C4;       // +0x1C4
-    char pad2[0x330];  // +0x1C8 .. +0x4F7
-    char name[0x3C];   // +0x4F8 .. +0x533
-    char cargo[0x20];  // +0x534 .. +0x553
+    char pad_000[0x1BC];  // +0x000 .. +0x1BB
+    dword m_shipHandle;   // +0x1BC
+    char pad_1C0[0x04];   // +0x1C0 .. +0x1C3
+    dword unk_1C4;        // +0x1C4
+    char pad_1C8[0x330];  // +0x1C8 .. +0x4F7
+    char name[0x3C];      // +0x4F8 .. +0x533
+    char cargo[0x20];     // +0x534 .. +0x553
 };
 
 // sea_sector.dll: the world session entity.  CreateEntity makes the bare
@@ -41,32 +41,32 @@ public:
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword f5(dword msg, dword wparam, dword lparam);
     virtual dword ProcessMessage(MESSAGE *message);
 
-    dword m_04;           // +0x004 entity id
-    dword m_08;           // +0x008
-    dword m_0C;           // +0x00C
-    char m_pad10[0x40];   // +0x010 .. +0x04F
-    dword m_50;           // +0x050 passed to the navigator child
-    char m_pad54[0x30];   // +0x054 .. +0x083
-    VAPI *m_api;          // +0x084
-    void *m_extra;        // +0x088 api->v60(-1)
-    char m_pad8C[4];      // +0x08C
-    SERVICE *m_service2;  // +0x090 v59(v50(2)), renderer
-    SERVICE *m_service3;  // +0x094 v59(v50(3))
-    char m_pad98[4];      // +0x098
-    dword m_9C;           // +0x09C "sea" release pending
-    dword m_A0;           // +0x0A0 timer active
-    char m_padA4[4];      // +0x0A4
-    long m_A8;            // +0x0A8 timer accumulator
-    dword m_AC;           // +0x0AC "shelf" handle
-    dword m_B0;           // +0x0B0 view descriptor result
-    dword m_B4;           // +0x0B4 "navigator" handle
-    dword m_B8;           // +0x0B8 "camera_follow" handle
-    dword m_BC;           // +0x0BC
-    dword m_C0;           // +0x0C0 "plane" handle
+    dword m_id;                   // +0x004 entity id
+    dword unk_08;                 // +0x008
+    dword m_flags;                // +0x00C
+    char pad_010[0x40];           // +0x010 .. +0x04F
+    dword m_shipData;             // +0x050 ship logic pointer passed to children
+    char pad_054[0x30];           // +0x054 .. +0x083
+    VAPI *m_api;                  // +0x084
+    void *m_event;                // +0x088 api->v60(-1)
+    char pad_08C[4];              // +0x08C
+    SERVICE *m_renderService;     // +0x090 v59(v50(2)), renderer
+    SERVICE *m_secondaryService;  // +0x094 v59(v50(3))
+    char pad_098[4];              // +0x098
+    dword m_seaReleasePending;    // +0x09C "sea" release pending
+    dword m_timerActive;          // +0x0A0 timer active
+    char pad_0A4[4];              // +0x0A4
+    long m_timerElapsed;          // +0x0A8 timer accumulator
+    dword m_shelfHandle;          // +0x0AC "shelf" handle
+    dword m_viewHandle;           // +0x0B0 view descriptor result
+    dword m_navigatorHandle;      // +0x0B4 "navigator" handle
+    dword m_cameraHandle;         // +0x0B8 "camera_follow" handle
+    dword unk_BC;                 // +0x0BC
+    dword m_planeHandle;          // +0x0C0 "plane" handle
 };
 
 #endif
