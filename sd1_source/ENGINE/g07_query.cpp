@@ -115,7 +115,8 @@ char EngineGeometry::TraceBsp(BspNode *node, const double *start, const double *
         double v47 = v16 * v12 - v15 * v40;
 
         bool hit = false;
-        if ((v37 * v40 - v35 * v41) * v45 + (v18 * v41 - v37 * v12) * v46 + (v35 * v12 - v18 * v40) * v47 >= 0.0)
+        if ((v37 * v40 - v35 * v41) * v45 + (v18 * v41 - v37 * v12) * v46 + (v35 * v12 - v18 * v40) * v47 >= 0.0
+            && (v35 * v17 - v37 * v16) * v45 + (v37 * v15 - v18 * v17) * v46 + (v18 * v16 - v35 * v15) * v47 >= 0.0)
         {
             double v21 = (double)v2->m_x - v1->m_x;
             double v22 = (double)v2->m_y - v1->m_y;

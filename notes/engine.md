@@ -194,6 +194,12 @@ differences are compiler tie-breaks and implementation-detail residues.
     `API_BASE_CON::v78` returned the wrong cursor center and `CAM_TWN`
     accumulated a constant mouse delta, spinning the town camera; the same
     shift broke G06's `m_unk_49A50` sound-enabled offset.
+  - `EngineGeometry::TraceBsp` was missing the second edge test of the
+    barycentric triangle check (`cross(point - v0, v2 - v0) . normal >= 0`).
+    Without it rays passing through the extended plane of a BSP triangle
+    registered false hits, producing an invisible collision wall in the
+    open HighRock courtyard; the reference assembly has all three edge
+    tests. Restoring the test matches the reference collision behaviour.
 - Low-row audit: `ENGINE::ClipPolygon` (helper factorization vs inlined
   plane clipping), `EngineGeometry::LoadGeometry`, `ENGINE_LIGHT_ITEM` ctor
   (all 0x74 bytes initialized with reference values), `DrawMesh`,
@@ -209,12 +215,12 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **78.20%**, Progress **78.20%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| `reccmp --nolib` | Accuracy **78.22%**, Progress **78.22%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
 | function rows | 541 function rows; 271 of 553 total rows (541 functions + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **503 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2b18a bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2b1da bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
@@ -222,7 +228,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 78.20%**: every body has a recompiled counterpart and
+- **Function accuracy 78.22%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (3.70%),
@@ -270,8 +276,8 @@ differences are compiler tie-breaks and implementation-detail residues.
   The reference calls `__CIsqrt` from `EngineGeometry::LoadGeometry`
   (`0x4043a3`, `0x404aef`); our `/O2 /GX` build inlines `fsqrt`, so the member
   had been absent. Missing code-member scan is now clean; imports unchanged;
-  `reccmp --nolib` is 78.20% / 541-541 implemented, `datacmp` 503/0,
-  all 12 vtables 100%, `verexp` empty; `.text` parity is `0x2b18a`
+  `reccmp --nolib` is 78.22% / 541-541 implemented, `datacmp` 503/0,
+  all 12 vtables 100%, `verexp` empty; `.text` parity is `0x2b1da`
   accepted/analysis (reference `0x2f8ba`).
 - `sd1_source/ENGINE/ENGINE.rc` + `ENGINE_resource_102.bin` restore the
   reference resource tree `BINARY/102/1049` (63 041 data bytes). The built
