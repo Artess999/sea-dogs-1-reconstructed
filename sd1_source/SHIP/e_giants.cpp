@@ -76,7 +76,7 @@ void SHIP::Move(float ftime)
         }
 
         m_savedState = m_state;
-        UpdateState(&m_state, &wind, ftime);
+        Update(&m_state, &wind, ftime);
 
         if (m_state.m_flags & 1u)
         {
@@ -1937,7 +1937,7 @@ static void SHIP_BuildBoundsXZ(const CVECTOR &pos, const SHIP_MATRIX &matrix, fl
 void SHIP::OnWave(float value)
 {
     // -----------------------------------------------------------------------
-    // Current-state rotation axes (same entries as SHIP::UpdateState).
+    // Current-state rotation axes (same entries as SHIP::Update).
     // -----------------------------------------------------------------------
     SHIP_ROT_AXES curAxes = SHIP_MakeRotAxes(m_state.m_ang);
 

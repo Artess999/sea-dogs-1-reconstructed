@@ -6,7 +6,7 @@
 #include "SHIP.h"
 
 // 0x10001160: SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)
-int SHIP::UpdateState(SHIP_STATE *state, CVECTOR *wind, float dtime)
+int SHIP::Update(SHIP_STATE *state, CVECTOR *wind, float dtime)
 {
     try
     {
