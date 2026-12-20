@@ -7,6 +7,7 @@
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
+#include "service.h"
 
 // Typed cursor over the message payload starting at message->reserved.
 union FALL_MESSAGE_CURSOR
@@ -27,53 +28,6 @@ struct FALL_SCAN_OUT
     dword unk_0C;  // +0x0C
 };
 
-// Context service interface (VAPI v59(v50(2))). Only called slots carry real
-// signatures; the rest keep the vtable spacing.
-class FALL_SERVICE
-{
-public:
-    virtual ~FALL_SERVICE();  // +0x00
-    virtual void unkSlot04();
-    virtual void unkSlot08();
-    virtual void unkSlot0C();
-    virtual void unkSlot10();
-    virtual void unkSlot14();
-    virtual void unkSlot18();
-    virtual void unkSlot1C();
-    virtual void unkSlot20();
-    virtual void unkSlot24();
-    virtual void unkSlot28();
-    virtual void unkSlot2C();
-    virtual void unkSlot30();
-    virtual void unkSlot34();
-    virtual void unkSlot38();
-    virtual void unkSlot3C();
-    virtual void unkSlot40();
-    virtual void unkSlot44();
-    virtual void unkSlot48();
-    virtual void unkSlot4C();
-    virtual long GetGroupCount(dword handle);                                               // +0x50
-    virtual void *GetGroup(void *points, void *otherInfo, dword handle, dword groupIndex);  // +0x54
-    virtual void unkSlot58();
-    virtual void unkSlot5C();
-    virtual void unkSlot60();
-    virtual void unkSlot64();
-    virtual void unkSlot68();
-    virtual void unkSlot6C();
-    virtual void unkSlot70();
-    virtual void unkSlot74();
-    virtual void unkSlot78();
-    virtual dword QueryCollision(VEC3_UNION *pos, VEC3_UNION *velocity, VEC3_UNION *extent, void *out, dword count,
-                                 dword *targets);  // +0x7C
-    virtual float TraceSegment(float *start, float *end, void *hitPoint, void *hitFlag, void *hitParam, float *normal,
-                               dword flags, void *targets);  // +0x80
-    virtual void unkSlot84();
-    virtual void unkSlot88();
-    virtual void unkSlot8C();
-    virtual void unkSlot90();
-    virtual void unkSlot94(dword id);  // +0x94
-};
-
 // The "sea" object reached through VAPI s40(s42("sea", 0)). Slot 0x2C
 // returns the water height at (x, z).
 
@@ -88,7 +42,7 @@ struct FALL_OBJECT
     float matrix[16];    // +0x84 .. +0xC3
 };
 
-// Group descriptor returned by FALL_SERVICE::GetGroup; point count is at +0x08.
+// Group descriptor returned by SERVICE::v21; point count is at +0x08.
 struct FALL_GROUP
 {
     dword unk_00;  // +0x00
@@ -160,7 +114,7 @@ public:
     VEC3_UNION m_angularVelocity;  // +0x16C
     VEC3_UNION unk_vec3;           // +0x178
     VAPI *m_api;                   // +0x184
-    FALL_SERVICE *m_service;       // +0x188
+    SERVICE *m_service;            // +0x188
 };
 
 #endif
