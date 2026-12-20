@@ -146,23 +146,23 @@ byte CBoarding::LoadDecoration(PLAYER *real, PLAYER *rival, BRD_PREDEF_MANS_POSI
             {
                 case 0:
                     nationName = g_strEngland;
-                    bName = g_strBFEngl;
-                    eName = g_strEFEngl;
+                    bName = g_strFortBeginEnglishActionRecordKey;
+                    eName = g_strFortEndEnglishActionRecordKey;
                     break;
                 case 1:
                     nationName = g_strPirate;
-                    bName = g_strBFPirat;
-                    eName = g_strEFPirat;
+                    bName = g_strFortBeginPirateActionRecordKey;
+                    eName = g_strFortEndPirateActionRecordKey;
                     break;
                 case 2:
                     nationName = g_strFrance;
-                    bName = g_strBFFrance;
-                    eName = g_strEFFrance;
+                    bName = g_strFortBeginFrenchActionRecordKey;
+                    eName = g_strFortEndFrenchActionRecordKey;
                     break;
                 case 3:
                     nationName = g_strSpain;
-                    bName = g_strBFSpain;
-                    eName = g_strEFSpain;
+                    bName = g_strFortBeginSpanishActionRecordKey;
+                    eName = g_strFortEndSpanishActionRecordKey;
                     break;
                 default:
                     nationName = g_strError;
@@ -185,20 +185,20 @@ byte CBoarding::LoadDecoration(PLAYER *real, PLAYER *rival, BRD_PREDEF_MANS_POSI
             switch (rival->m_profile.m_nationIndex)
             {
                 case 0:
-                    bName = g_strBEngl;
-                    eName = g_strEEngl;
+                    bName = g_strBeginEnglishActionRecordKey;
+                    eName = g_strEndEnglishActionRecordKey;
                     break;
                 case 1:
-                    bName = g_strBPirat;
-                    eName = g_strEPirat;
+                    bName = g_strBeginPirateActionRecordKey;
+                    eName = g_strEndPirateActionRecordKey;
                     break;
                 case 2:
-                    bName = g_strBFrance;
-                    eName = g_strEFrance;
+                    bName = g_strBeginFrenchActionRecordKey;
+                    eName = g_strEndFrenchActionRecordKey;
                     break;
                 case 3:
-                    bName = g_strBSpain;
-                    eName = g_strESpain;
+                    bName = g_strBeginSpanishActionRecordKey;
+                    eName = g_strEndSpanishActionRecordKey;
                     break;
                 default:
                     break;
@@ -296,36 +296,36 @@ int CBoarding::LoadMan(PLAYER *player, char *outName)
                 if (*digitChar >= '1' && *digitChar <= '9')
                     *digitChar = 0;
 
-                int record = idf.FindName(g_strEngl);
-                const char *modelName = idf.FindField(record, g_strModelEngl);
+                int record = idf.FindName(g_strEnglishRecordKey);
+                const char *modelName = idf.FindField(record, g_strEnglishModelField);
                 if (modelName && !_strcmpi(modelName, outName))
                     useOriginal = true;
                 if (!useOriginal)
                 {
-                    record = idf.FindName(g_strFrnc);
-                    modelName = idf.FindField(record, g_strModelFrnc);
+                    record = idf.FindName(g_strFrenchRecordKey);
+                    modelName = idf.FindField(record, g_strFrenchModelField);
                     if (modelName && !_strcmpi(modelName, outName))
                         useOriginal = true;
                 }
                 if (!useOriginal)
                 {
-                    record = idf.FindName(g_strSpan);
-                    modelName = idf.FindField(record, g_strModelSpan);
+                    record = idf.FindName(g_strSpanishRecordKey);
+                    modelName = idf.FindField(record, g_strSpanishModelField);
                     if (modelName && !_strcmpi(modelName, outName))
                         useOriginal = true;
                 }
                 if (!useOriginal)
                 {
-                    record = idf.FindName(g_strPira);
-                    modelName = idf.FindField(record, g_strModelPira);
+                    record = idf.FindName(g_strPirateRecordKey);
+                    modelName = idf.FindField(record, g_strPirateModelField);
                     if (modelName && !_strcmpi(modelName, outName))
                         useOriginal = true;
                 }
                 if (!useOriginal)
                 {
-                    record = idf.FindName(g_strOthe);
-                    for (modelName = idf.FindField(record, g_strModelOther); modelName;
-                         modelName = idf.NextField(record, g_strModelOtherNext))
+                    record = idf.FindName(g_strOtherRecordKey);
+                    for (modelName = idf.FindField(record, g_strOtherModelField); modelName;
+                         modelName = idf.NextField(record, g_strOtherModelNextField))
                     {
                         if (!_strcmpi(modelName, outName))
                         {
@@ -347,16 +347,16 @@ int CBoarding::LoadMan(PLAYER *player, char *outName)
             switch (player->m_profile.m_nationIndex)
             {
                 case 0:
-                    record = idf.FindName(g_strEngl_2);
+                    record = idf.FindName(g_strEnglishFallbackRecordKey);
                     break;
                 case 1:
-                    record = idf.FindName(g_strPira_2);
+                    record = idf.FindName(g_strPirateFallbackRecordKey);
                     break;
                 case 2:
-                    record = idf.FindName(g_strFrnc_2);
+                    record = idf.FindName(g_strFrenchFallbackRecordKey);
                     break;
                 case 3:
-                    record = idf.FindName(g_strSpan_2);
+                    record = idf.FindName(g_strSpanishFallbackRecordKey);
                     break;
                 default:
                     return -1;

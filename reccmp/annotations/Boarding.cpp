@@ -758,27 +758,27 @@ char g_strL_3[2];
 // GLOBAL: Boarding 0x1001133c
 char g_strEngland[8];
 // GLOBAL: Boarding 0x10011344
-char g_strBFEngl[8];
+char g_strFortBeginEnglishActionRecordKey[8];
 // GLOBAL: Boarding 0x1001134c
-char g_strEFEngl[8];
+char g_strFortEndEnglishActionRecordKey[8];
 // GLOBAL: Boarding 0x10011354
 char g_strPirate[7];
 // GLOBAL: Boarding 0x1001135c
-char g_strBFPirat[9];
+char g_strFortBeginPirateActionRecordKey[9];
 // GLOBAL: Boarding 0x10011368
-char g_strEFPirat[9];
+char g_strFortEndPirateActionRecordKey[9];
 // GLOBAL: Boarding 0x10011374
 char g_strFrance[7];
 // GLOBAL: Boarding 0x1001137c
-char g_strBFFrance[10];
+char g_strFortBeginFrenchActionRecordKey[10];
 // GLOBAL: Boarding 0x10011388
-char g_strEFFrance[10];
+char g_strFortEndFrenchActionRecordKey[10];
 // GLOBAL: Boarding 0x10011394
 char g_strSpain[6];
 // GLOBAL: Boarding 0x1001139c
-char g_strBFSpain[9];
+char g_strFortBeginSpanishActionRecordKey[9];
 // GLOBAL: Boarding 0x100113a8
-char g_strEFSpain[9];
+char g_strFortEndSpanishActionRecordKey[9];
 // GLOBAL: Boarding 0x100113b4
 char g_strError[6];
 // GLOBAL: Boarding 0x100113bc
@@ -786,21 +786,21 @@ char g_strResourceWorldsFortBrdIdf[28];
 // GLOBAL: Boarding 0x100113d8
 char g_strToAll[7];
 // GLOBAL: Boarding 0x100113e0
-char g_strBEngl[7];
+char g_strBeginEnglishActionRecordKey[7];
 // GLOBAL: Boarding 0x100113e8
-char g_strEEngl[7];
+char g_strEndEnglishActionRecordKey[7];
 // GLOBAL: Boarding 0x100113f0
-char g_strBPirat[8];
+char g_strBeginPirateActionRecordKey[8];
 // GLOBAL: Boarding 0x100113f8
-char g_strEPirat[8];
+char g_strEndPirateActionRecordKey[8];
 // GLOBAL: Boarding 0x10011400
-char g_strBFrance[9];
+char g_strBeginFrenchActionRecordKey[9];
 // GLOBAL: Boarding 0x1001140c
-char g_strEFrance[9];
+char g_strEndFrenchActionRecordKey[9];
 // GLOBAL: Boarding 0x10011418
-char g_strBSpain[8];
+char g_strBeginSpanishActionRecordKey[8];
 // GLOBAL: Boarding 0x10011420
-char g_strESpain[8];
+char g_strEndSpanishActionRecordKey[8];
 // GLOBAL: Boarding 0x10011428
 char g_strKayutaCff[11];
 // GLOBAL: Boarding 0x10011434
@@ -818,35 +818,35 @@ char g_strModelMan[6];
 // GLOBAL: Boarding 0x10011478
 char g_strResourceWorldsCharactersBrdMansIdf[40];
 // GLOBAL: Boarding 0x100114a0
-char g_strEngl[5];
+char g_strEnglishRecordKey[5];
 // GLOBAL: Boarding 0x100114a8
-char g_strModelEngl[6];
+char g_strEnglishModelField[6];
 // GLOBAL: Boarding 0x100114b0
-char g_strFrnc[5];
+char g_strFrenchRecordKey[5];
 // GLOBAL: Boarding 0x100114b8
-char g_strModelFrnc[6];
+char g_strFrenchModelField[6];
 // GLOBAL: Boarding 0x100114c0
-char g_strSpan[5];
+char g_strSpanishRecordKey[5];
 // GLOBAL: Boarding 0x100114c8
-char g_strModelSpan[6];
+char g_strSpanishModelField[6];
 // GLOBAL: Boarding 0x100114d0
-char g_strPira[5];
+char g_strPirateRecordKey[5];
 // GLOBAL: Boarding 0x100114d8
-char g_strModelPira[6];
+char g_strPirateModelField[6];
 // GLOBAL: Boarding 0x100114e0
-char g_strOthe[5];
+char g_strOtherRecordKey[5];
 // GLOBAL: Boarding 0x100114e8
-char g_strModelOther[6];
+char g_strOtherModelField[6];
 // GLOBAL: Boarding 0x100114f0
-char g_strModelOtherNext[6];
+char g_strOtherModelNextField[6];
 // GLOBAL: Boarding 0x100114f8
-char g_strEngl_2[5];
+char g_strEnglishFallbackRecordKey[5];
 // GLOBAL: Boarding 0x10011500
-char g_strPira_2[5];
+char g_strPirateFallbackRecordKey[5];
 // GLOBAL: Boarding 0x10011508
-char g_strFrnc_2[5];
+char g_strFrenchFallbackRecordKey[5];
 // GLOBAL: Boarding 0x10011510
-char g_strSpan_2[5];
+char g_strSpanishFallbackRecordKey[5];
 // GLOBAL: Boarding 0x10011518
 char g_strModelTemplate[6];
 // GLOBAL: Boarding 0x10011520
