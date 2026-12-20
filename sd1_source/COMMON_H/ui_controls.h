@@ -44,7 +44,7 @@ public:
     int m_result;            // +0x024
     int m_flags;             // +0x028
     dword m_color;           // +0x02C
-    dword m_unk30;           // +0x030
+    dword m_shadowColor;     // +0x030
     dword m_btnColors[4];    // +0x034 .. +0x043
     dword m_userData;        // +0x044
     dword m_dragAccum;       // +0x048

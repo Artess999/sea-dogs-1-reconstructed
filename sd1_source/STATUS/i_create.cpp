@@ -286,7 +286,7 @@ CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surfac
         BlitImageRect(surface, g_textureTrans, &rc, 1);
     CEdit *edit = wrapper->CreateEdit(id, &rc, g_uiFont, fontName, fontSize, surface, callback, (int)thisArg);
     edit->m_color = textColor;
-    edit->m_dragAccum = altColor;
+    edit->m_shadowColor = altColor;
     return edit;
 }
 
