@@ -27,33 +27,33 @@ public:
     MODEL_BASE();
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(dword a, dword b, dword c, dword d, dword e, dword f);
+    virtual dword SetAllValues(dword posX, dword posY, dword posZ, dword dirX, dword dirY, dword dirZ);
 
-    dword m_id;        // +0x004
-    dword m_8;         // +0x008
-    dword m_flags;     // +0x00C
-    long m_handle;     // +0x010
-    dword m_14;        // +0x014
-    dword m_18;        // +0x018
-    char pad0[0x18];   // +0x01C .. +0x033
-    long m_34;         // +0x034
-    char pad1[0x4C];   // +0x038 .. +0x083
-    char m_84[0x40];   // +0x084 .. +0x0C3
-    char pad2[0x40];   // +0x0C4 .. +0x103
-    dword m_104[3];    // +0x104 .. +0x10F
-    float m_110[3];    // +0x110 .. +0x11B
-    float m_11C[3];    // +0x11C .. +0x127
-    float m_128[3];    // +0x128 .. +0x133
-    float m_134;       // +0x134
-    dword m_138;       // +0x138
-    dword m_13C;       // +0x13C
-    VEC3_UNION m_pos;  // +0x140 .. +0x14B
-    VEC3_UNION m_dir;  // +0x14C .. +0x157
-    void *m_158;       // +0x158
-    void *m_15C;       // +0x15C
+    dword m_id;          // +0x004
+    dword unk_08;        // +0x008
+    dword m_flags;       // +0x00C
+    long m_handle;       // +0x010
+    dword unk_14;        // +0x014
+    dword unk_18;        // +0x018
+    char pad_01C[0x18];  // +0x01C .. +0x033
+    long m_targetId;     // +0x034
+    char pad_038[0x4C];  // +0x038 .. +0x083
+    char unk_84[0x40];   // +0x084 .. +0x0C3
+    char pad_0C4[0x40];  // +0x0C4 .. +0x103
+    dword unk_104[3];    // +0x104 .. +0x10F
+    float m_boundsA[3];  // +0x110 .. +0x11B
+    float m_boundsB[3];  // +0x11C .. +0x127
+    float unk_128[3];    // +0x128 .. +0x133
+    float m_radius;      // +0x134
+    dword unk_138;       // +0x138
+    dword unk_13C;       // +0x13C
+    VEC3_UNION m_pos;    // +0x140 .. +0x14B
+    VEC3_UNION m_dir;    // +0x14C .. +0x157
+    void *m_api;         // +0x158
+    void *m_service;     // +0x15C
 };
 
 class MODEL : public MODEL_BASE
