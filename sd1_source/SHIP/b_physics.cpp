@@ -155,7 +155,7 @@ void SHIP::WaveMotion(float ftime)
         float waveHeaveForceY;
         float longitudinalForce;
         float waveFactor;
-        SHIP_SEA *seaService;
+        SEA_API *seaService;
         float rollTorqueValue;
         int zeroScratch;
         float torqueZAxisMoment;
@@ -164,7 +164,7 @@ void SHIP::WaveMotion(float ftime)
         float workImpulseSum;
 
         dword seaId = m_api->FindEntityByName(g_strEntityTypeSea, 0);
-        seaService = (SHIP_SEA *)(dword)m_api->GetEntity(seaId);
+        seaService = (SEA_API *)m_api->GetEntity(seaId);
         if (seaService)
         {
             // boxExtent first holds the inverse-volume wave scale, then the box diagonal.
@@ -186,7 +186,7 @@ void SHIP::WaveMotion(float ftime)
                     worldSampleY = cellOffsetZ * m_matrix.m21 + gridStepX * m_matrix.m01 + m_state.m_pos.y;
                     worldSampleZ = cellOffsetZ * m_matrix.m22 + gridStepX * m_matrix.m02 + m_state.m_pos.z;
                     relativeWaveHeight =
-                        (float)(seaService->WaveXZ(worldSampleX, worldSampleZ) - worldSampleY - m_waveOffset);
+                        (float)(seaService->WaveHeight(worldSampleX, worldSampleZ) - worldSampleY - m_waveOffset);
                     if (m_boxY * 0.5f < relativeWaveHeight)
                         relativeWaveHeight = m_boxY * 1.5f;
                     if (m_boxY * -0.5f > relativeWaveHeight)

@@ -539,12 +539,12 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 // SHIP::~SHIP() -- reference 0x10003aa0 (280 bytes)
 // Notes:
-//  - All SHIP/VAPI/SHIP_SERVICE3 fields and methods used below already
+//  - All SHIP/VAPI/SOUND_API fields and methods used below already
 //    exist in SHIP.h.
 //  - The reference starts by setting the SHIP vtable (compiler emits that
 //    for the virtual destructor), frees m_entries, releases the watertrail /
-//    tracking handles through s37, releases the event handle, destroys the
-//    two sound handles through service3 s03, deletes m_path, deletes m_waypoints,
+//    tracking handles through UpdateEntityTransform, releases the event
+//    handle, destroys the two sound handles through ControlSound, deletes m_path, deletes m_waypoints,
 //    then runs the member SHIP_IDF destructor (sub_10003050) and the base
 //    destructor (vtable off_1001B10C); the member/base destruction is emitted
 //    automatically by C++ at the end of ~SHIP.
@@ -569,10 +569,10 @@ SHIP::~SHIP()
         m_api->DeleteEntity((dword)m_smokeHandle);
 
     if (unk_47C0 >= 0)
-        m_service3->s03((dword)unk_47C0, 0);
+        m_soundService->ControlSound((dword)unk_47C0, 0);
 
     if (m_sinkSoundHandle >= 0)
-        m_service3->s03((dword)m_sinkSoundHandle, 0);
+        m_soundService->ControlSound((dword)m_sinkSoundHandle, 0);
 
     if (m_path)
         delete m_path;

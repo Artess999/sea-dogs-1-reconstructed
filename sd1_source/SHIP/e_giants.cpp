@@ -41,7 +41,7 @@ void SHIP::Move(float ftime)
 
             if (m_sinkSoundHandle != -1 && m_state.m_pos.y < -0.30000001f)
             {
-                m_service3->s03((dword)m_sinkSoundHandle, 1);
+                m_soundService->ControlSound((dword)m_sinkSoundHandle, (void *)1);
                 m_sinkSoundHandle = -1;
             }
             if (m_state.m_pos.y < -2.0f)
@@ -66,11 +66,11 @@ void SHIP::Move(float ftime)
         wind.z = 0.7f;
 
         dword coordId = m_api->FindEntityByName(g_strEntityNameCoordinator, 0);
-        SHIP_COORD *coord = (SHIP_COORD *)(dword)m_api->GetEntity(coordId);
+        COORDINATOR_API *coord = (COORDINATOR_API *)m_api->GetEntity(coordId);
         if (coord)
         {
-            float windSpeed = (float)coord->s11(0);
-            float windAngle = (float)coord->s11(1);
+            float windSpeed = coord->GetFloat(0);
+            float windAngle = coord->GetFloat(1);
             wind.z = (float)(cos((double)windAngle) * (double)windSpeed);
             wind.x = (float)(sin((double)windAngle) * (double)windSpeed);
         }
@@ -137,7 +137,8 @@ void SHIP::Move(float ftime)
                 dword rayParam;
                 CVECTOR rayNormal;
                 float frac =
-                    m_service2->s32(&startPoint, &endPoint, &rayHit, &rayFlag, &rayParam, &rayNormal, 1, targetIds);
+                    m_renderService->TraceModel((dword)&startPoint, (dword)&endPoint, (dword)&rayHit, (dword)&rayFlag,
+                                                (dword)&rayParam, (dword)&rayNormal, 1, (dword)targetIds);
                 if (frac > 1.0f)
                     frac = 1.0f;
                 m_waveSamples[sampleIndex] = frac;
@@ -168,7 +169,8 @@ void SHIP::Move(float ftime)
                 dword rayParam;
                 CVECTOR rayNormal;
                 float frac =
-                    m_service2->s32(&startPoint, &endPoint, &rayHit, &rayFlag, &rayParam, &rayNormal, 1, targetIds);
+                    m_renderService->TraceModel((dword)&startPoint, (dword)&endPoint, (dword)&rayHit, (dword)&rayFlag,
+                                                (dword)&rayParam, (dword)&rayNormal, 1, (dword)targetIds);
                 if (frac > 1.0f)
                     frac = 1.0f;
                 m_forwardRayScore += frac * 0.2f;
@@ -257,8 +259,9 @@ void SHIP::Move(float ftime)
 
                         CVECTOR rayHit;
                         CVECTOR rayNormal;
-                        float frac = m_service2->s32(&m_state.m_pos, &enemyTarget, &rayHit, &rayHit, &rayHit,
-                                                     &rayNormal, 1, targetIds);
+                        float frac = m_renderService->TraceModel((dword)&m_state.m_pos, (dword)&enemyTarget,
+                                                                 (dword)&rayHit, (dword)&rayHit, (dword)&rayHit,
+                                                                 (dword)&rayNormal, 1, (dword)targetIds);
                         if (frac <= 1.0f)
                             m_avoidingEnemy = 1;
 
@@ -383,8 +386,9 @@ void SHIP::Move(float ftime)
 
                         CVECTOR rayHit;
                         CVECTOR rayNormal;
-                        float frac = m_service2->s32(&m_state.m_pos, &enemyTarget, &rayHit, &rayHit, &rayHit,
-                                                     &rayNormal, 1, targetIds);
+                        float frac = m_renderService->TraceModel((dword)&m_state.m_pos, (dword)&enemyTarget,
+                                                                 (dword)&rayHit, (dword)&rayHit, (dword)&rayHit,
+                                                                 (dword)&rayNormal, 1, (dword)targetIds);
                         if (frac <= 1.0f)
                             m_avoidingEnemy = 1;
 
@@ -434,8 +438,9 @@ void SHIP::Move(float ftime)
 
                     CVECTOR rayHit;
                     CVECTOR rayNormal;
-                    float frac = m_service2->s32(&m_state.m_pos, &enemyTarget, &rayHit, &rayHit, &rayHit, &rayNormal, 1,
-                                                 targetIds);
+                    float frac = m_renderService->TraceModel((dword)&m_state.m_pos, (dword)&enemyTarget, (dword)&rayHit,
+                                                             (dword)&rayHit, (dword)&rayHit, (dword)&rayNormal, 1,
+                                                             (dword)targetIds);
                     if (frac <= 1.0f)
                         m_avoidingEnemy = 1;
 
@@ -1163,7 +1168,7 @@ dword SHIP::ProcessMessage(BYTE *pData)
                 {
                     m_damageTimer = 0;
                     if (rand() % 40 == 20)
-                        m_service3->s01(g_strSoundShipDamageShort, 0, 0);
+                        m_soundService->PlaySoundByName(g_strSoundShipDamageShort, 0, 0);
                 }
             }
 
@@ -1268,7 +1273,7 @@ dword SHIP::ProcessMessage(BYTE *pData)
                 }
             }
 
-            m_service3->s01(g_strSoundShipDamage, &m_state.m_pos, 0);
+            m_soundService->PlaySoundByName(g_strSoundShipDamage, (dword)&m_state.m_pos, 0);
 
             if (player->m_ship.m_hullRatio < 0.1f && (m_state.m_flags & 0x11) == 0)
             {
@@ -1342,7 +1347,7 @@ dword SHIP::ProcessMessage(BYTE *pData)
                 fall->m_destAxisY = target->m_axisY;
                 fall->m_destAxisZ = target->m_axisZ;
 
-                m_service3->s01(g_strSoundMastFall, &m_state.m_pos, 0);
+                m_soundService->PlaySoundByName(g_strSoundMastFall, (dword)&m_state.m_pos, 0);
                 HitEffect(fall->m_destX, fall->m_destY, fall->m_destZ, 1);
 
                 float dx = fall->m_destX - hitPos.x;
@@ -1825,7 +1830,7 @@ dword SHIP::ProcessMessage(BYTE *pData)
 //   VAPI::v05(char * name, dword a) -> dword                 (vtable +0x14)
 //   VAPI::v41(dword a) -> dword                              (vtable +0xA4)
 //   VAPI::v43() already returns dword                         (vtable +0xAC)
-//   SHIP_SERVICE2::s31(CVECTOR * pos, CVECTOR * ang, float * box,
+//   SERVICE::QueryCollision(CVECTOR * pos, CVECTOR * ang, float * box,
 //                       int * count, dword flags, dword * types) -> void *
 //                                                                 (vtable +0x7C)
 //   SHIP_MESH_RESULT needs: dword m_vertexCount;                 (+0x08)
@@ -2226,7 +2231,7 @@ void SHIP::OnWave(float value)
             PLAYER *player = m_player;
             if (player && m_state.m_speed.z > 0.029999999f)
             {
-                m_service3->s01(g_strSoundShip2Ship, &m_state.m_pos, 0);
+                m_soundService->PlaySoundByName(g_strSoundShip2Ship, (dword)&m_state.m_pos, 0);
 
                 int hullMax = player->m_ship.m_hullMax;
                 int hullCur = player->m_ship.m_hullCur;
@@ -2271,8 +2276,8 @@ void SHIP::OnWave(float value)
     if (m_player && m_player->m_ship.m_hullCur)
     {
         int hitCount = 0;
-        SHIP_COLLISION_RECORD *hits =
-            (SHIP_COLLISION_RECORD *)m_service2->s31(&m_state.m_pos, &m_state.m_ang, &m_boxX, &hitCount, 0, typeIds);
+        SHIP_COLLISION_RECORD *hits = (SHIP_COLLISION_RECORD *)m_renderService->QueryCollision(
+            (dword)&m_state.m_pos, (dword)&m_state.m_ang, (dword)&m_boxX, (dword)&hitCount, 0, (dword)typeIds);
 
         if (hits)
         {
@@ -2297,7 +2302,8 @@ void SHIP::OnWave(float value)
 
                     void *verts = 0;
                     void *tris = 0;
-                    m_service2->s21(&verts, &tris, hitEntity->m_meshHandle, hits[hitIndex].m_group);
+                    m_renderService->GetTrack((dword)&verts, (dword)&tris, hitEntity->m_meshHandle,
+                                              hits[hitIndex].m_group);
 
                     unsigned short *indices = (unsigned short *)tris;
                     int triangleIndex = (int)hits[hitIndex].m_triangle;
@@ -2329,7 +2335,7 @@ void SHIP::OnWave(float value)
                 }
             }
 
-            int groupCount = m_service2->s20(m_shipMeshHandle);
+            int groupCount = m_renderService->GetFrameCount(m_shipMeshHandle);
             float bestDepth = 0.0f;
             CVECTOR newPos = m_state.m_pos;
             CVECTOR savedAngSpeed = m_state.m_angSpeed;
@@ -2339,7 +2345,8 @@ void SHIP::OnWave(float value)
             {
                 void *verts = 0;
                 void *tris = 0;
-                SHIP_MESH_RESULT *mesh = (SHIP_MESH_RESULT *)m_service2->s21(&verts, &tris, m_shipMeshHandle, group);
+                SHIP_MESH_RESULT *mesh =
+                    (SHIP_MESH_RESULT *)m_renderService->GetTrack((dword)&verts, (dword)&tris, m_shipMeshHandle, group);
                 int vertexCount = mesh->m_vertexCount;
                 if (vertexCount <= 0)
                     continue;
@@ -2460,7 +2467,8 @@ void SHIP::OnWave(float value)
 
                                             if (m_player && m_state.m_speed.z > 0.029999999f)
                                             {
-                                                m_service3->s01(g_strSoundShip2Island, &m_state.m_pos, 0);
+                                                m_soundService->PlaySoundByName(g_strSoundShip2Island,
+                                                                                (dword)&m_state.m_pos, 0);
 
                                                 PLAYER *player = m_player;
                                                 int hullMax = player->m_ship.m_hullMax;
