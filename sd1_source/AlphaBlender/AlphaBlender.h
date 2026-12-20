@@ -8,55 +8,7 @@
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
-
-// Engine service returned by VAPI::v59(v50(2)). Only the virtual slots the
-// module calls carry a useful signature; the rest keep the slot offsets.
-class ALPHABLENDER_SERVICE
-{
-public:
-    virtual ~ALPHABLENDER_SERVICE();                                               // +0x00
-    virtual void s01();                                                            // +0x04
-    virtual void s02();                                                            // +0x08
-    virtual void s03();                                                            // +0x0C
-    virtual void s04();                                                            // +0x10
-    virtual void s05();                                                            // +0x14
-    virtual void s06();                                                            // +0x18
-    virtual void *s07(dword modelId);                                              // +0x1C model object
-    virtual void s08();                                                            // +0x20
-    virtual void s09();                                                            // +0x24
-    virtual void s10();                                                            // +0x28
-    virtual void s11();                                                            // +0x2C
-    virtual void s12();                                                            // +0x30
-    virtual void s13(void *renderInfo);                                            // +0x34 submit render info
-    virtual void s14();                                                            // +0x38
-    virtual void s15();                                                            // +0x3C
-    virtual void s16();                                                            // +0x40
-    virtual void s17();                                                            // +0x44
-    virtual void s18();                                                            // +0x48
-    virtual void s19();                                                            // +0x4C
-    virtual int s20(dword geoID);                                                  // +0x50 segment count
-    virtual void *s21(void **vertices, void **indices, dword geoID, dword index);  // +0x54 segment lookup
-    virtual void s22();                                                            // +0x58
-    virtual void s23();                                                            // +0x5C
-    virtual void s24();                                                            // +0x60
-    virtual int s25(dword geoID, int level);                                       // +0x64 group/level select
-    virtual void s26();                                                            // +0x68
-    virtual void s27(dword state, dword value);                                    // +0x6C render state
-    virtual void s28();                                                            // +0x70
-    virtual void s29();                                                            // +0x74
-    virtual void s30();                                                            // +0x78
-    virtual void s31();                                                            // +0x7C
-    virtual void s32();                                                            // +0x80
-    virtual void s33();                                                            // +0x84
-    virtual void s34();                                                            // +0x88
-    virtual void s35(void *matrix);                                                // +0x8C
-    virtual void s36();                                                            // +0x90
-    virtual void s37();                                                            // +0x94
-    virtual void s38();                                                            // +0x98
-    virtual void s39();                                                            // +0x9C
-    virtual void s40();                                                            // +0xA0
-    virtual void s41(dword id, dword reserved, dword flags);                       // +0xA4
-};
+#include "service.h"
 
 // 4x4 affine matrix, row-vector convention. The fourth column is implicit
 // and not stored; rows use a 4-float stride (m[0..2], m[4..6], m[8..10],
@@ -129,7 +81,7 @@ struct ALPHABLENDER_MODEL
     ALPHABLENDER_GEOMETRY *m_geometry;  // +0x118
 };
 
-// Segment descriptor returned by ALPHABLENDER_SERVICE::s21.
+// Segment descriptor returned by SERVICE::GetTrack.
 struct ALPHABLENDER_SEGMENT
 {
     int m_matrixValid;             // +0x00 (>0 means matrix at +0x54 is valid)
@@ -335,7 +287,7 @@ public:
     }
 
     VAPI *m_api;                           // +0x158
-    ALPHABLENDER_SERVICE *m_service;       // +0x15C
+    SERVICE *m_service;                    // +0x15C
     ALPHABLENDER_ITEM **m_items;           // +0x160
     dword m_itemCount;                     // +0x164
     dword m_itemCapacity;                  // +0x168
@@ -355,6 +307,6 @@ struct ALPHABLENDER_VIEW
     float m_yaw;        // +0x28 angle
 };
 
-extern ALPHABLENDER_SERVICE *g_service;
+extern SERVICE *g_service;
 
 #endif

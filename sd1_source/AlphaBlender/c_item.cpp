@@ -5,7 +5,7 @@
 #include <math.h>
 #include "AlphaBlender.h"
 
-ALPHABLENDER_SERVICE *g_service = 0;
+SERVICE *g_service = 0;
 
 static __inline void CopyRecordVertex(ALPHABLENDER_RECORD_VERTEX *dst, const MESH_VERTEX *src)
 {
@@ -65,11 +65,12 @@ void ALPHABLENDER_ITEM::AddSegment(dword geoID, dword index, char checkGeometry)
 {
     void *vertices = 0;
     void *indices = 0;
-    ALPHABLENDER_SEGMENT *segment = (ALPHABLENDER_SEGMENT *)g_service->s21(&vertices, &indices, geoID, index);
+    ALPHABLENDER_SEGMENT *segment =
+        (ALPHABLENDER_SEGMENT *)g_service->GetTrack((dword)&vertices, (dword)&indices, geoID, index);
 
     if (checkGeometry)
     {
-        ALPHABLENDER_MODEL *model = (ALPHABLENDER_MODEL *)g_service->s07(segment->m_modelId);
+        ALPHABLENDER_MODEL *model = (ALPHABLENDER_MODEL *)g_service->GetContextSlot(segment->m_modelId);
         if (!model || !model->m_geometry)
             return;
 
@@ -117,26 +118,26 @@ int ALPHABLENDER_ITEM::Load(dword geoID)
 {
     int oldCount = m_count;
 
-    g_service->s25(geoID, 0);
-    int count = g_service->s20(geoID);
+    g_service->SetAnimIndex(geoID, 0);
+    int count = (int)g_service->GetFrameCount(geoID);
     for (int i = 0; i < count; ++i)
         AddSegment(geoID, (dword)i, 1);
 
-    int levelTotal = g_service->s25(geoID, -1);
+    int levelTotal = (int)g_service->SetAnimIndex(geoID, (dword)-1);
     int currentLevel = 1;
     if (levelTotal > 1)
     {
         do
         {
-            g_service->s25(geoID, currentLevel);
-            int levelSegmentCount = g_service->s20(geoID);
+            g_service->SetAnimIndex(geoID, (dword)currentLevel);
+            int levelSegmentCount = (int)g_service->GetFrameCount(geoID);
             for (int j = 0; j < levelSegmentCount; ++j)
             {
                 void *vertices = 0;
                 void *indices = 0;
                 ALPHABLENDER_SEGMENT *segment =
-                    (ALPHABLENDER_SEGMENT *)g_service->s21(&vertices, &indices, geoID, (dword)j);
-                ALPHABLENDER_MODEL *model = (ALPHABLENDER_MODEL *)g_service->s07(segment->m_modelId);
+                    (ALPHABLENDER_SEGMENT *)g_service->GetTrack((dword)&vertices, (dword)&indices, geoID, (dword)j);
+                ALPHABLENDER_MODEL *model = (ALPHABLENDER_MODEL *)g_service->GetContextSlot(segment->m_modelId);
                 if (model)
                 {
                     ALPHABLENDER_QUERY query;
@@ -151,7 +152,7 @@ int ALPHABLENDER_ITEM::Load(dword geoID)
             currentLevel++;
         } while (currentLevel < levelTotal);
     }
-    g_service->s25(geoID, 0);
+    g_service->SetAnimIndex(geoID, 0);
     m_geoId = geoID;
     return oldCount;
 }
