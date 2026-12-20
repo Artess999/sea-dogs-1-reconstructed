@@ -70,7 +70,7 @@ class MESSAGE_TERMINAL : public Entity
 public:
     virtual ~MESSAGE_TERMINAL();
 
-    virtual dword Init(void *api);
+    virtual dword Init(void *_API);
     virtual dword Execute(dword delta);
     virtual dword Realize(dword DeltaTime, dword viewport_code);
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
