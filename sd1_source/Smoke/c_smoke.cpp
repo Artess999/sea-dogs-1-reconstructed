@@ -140,17 +140,17 @@ void CSmoke::Update(dword delta, float angle, float radius)
         m_size = fadeOutSize;
 }
 
-void CSmoke::Draw(SMOKE_SERVICE *service)
+void CSmoke::Draw(SERVICE *service)
 {
     if (m_texture == -1)
-        m_texture = (long)service->v06("smoke_n.tf");
+        m_texture = (long)service->LoadTextureResource((dword) "smoke_n.tf");
 
-    service->v27(0x0F, 0);
-    service->v27(0x1B, 1);
-    service->v27(0x15, 2);
-    service->v27(0x07, 1);
-    service->v27(0x0E, 0);
-    service->v27(0x03, 3);
+    service->SetRenderState(0x0F, 0);
+    service->SetRenderState(0x1B, 1);
+    service->SetRenderState(0x15, 2);
+    service->SetRenderState(0x07, 1);
+    service->SetRenderState(0x0E, 0);
+    service->SetRenderState(0x03, 3);
 
     int lastRenderState = -1;
     for (int particleIndex = 0; particleIndex < 32; ++particleIndex)
@@ -162,8 +162,8 @@ void CSmoke::Draw(SMOKE_SERVICE *service)
                 if (lastRenderState != 1)
                 {
                     lastRenderState = 1;
-                    service->v27(0x13, 1);
-                    service->v27(0x14, 4);
+                    service->SetRenderState(0x13, 1);
+                    service->SetRenderState(0x14, 4);
                 }
             }
             else
@@ -171,22 +171,22 @@ void CSmoke::Draw(SMOKE_SERVICE *service)
                 if (lastRenderState != 2)
                 {
                     lastRenderState = 2;
-                    service->v27(0x13, 0x0A);
-                    service->v27(0x14, 2);
+                    service->SetRenderState(0x13, 0x0A);
+                    service->SetRenderState(0x14, 2);
                 }
             }
-            service->v11(m_particles[particleIndex].x, m_particles[particleIndex].y, m_particles[particleIndex].z,
-                         m_particles[particleIndex].size, (dword)m_texture, 1.0f, 4, 4,
-                         TruncToDword(m_particles[particleIndex].frame * 15.0f));
+            service->DrawGridSprite(m_particles[particleIndex].x, FloatBitsToDword(m_particles[particleIndex].y),
+                                    m_particles[particleIndex].z, m_particles[particleIndex].size, (dword)m_texture,
+                                    1.0f, 4, 4, TruncToDword(m_particles[particleIndex].frame * 15.0f));
         }
     }
 
-    service->v27(0x03, 1);
-    service->v27(0x13, 0x0A);
-    service->v27(0x14, 2);
+    service->SetRenderState(0x03, 1);
+    service->SetRenderState(0x13, 0x0A);
+    service->SetRenderState(0x14, 2);
     m_fire.Draw(service);
-    service->v27(0x1B, 0);
-    service->v27(0x0E, 1);
+    service->SetRenderState(0x1B, 0);
+    service->SetRenderState(0x0E, 1);
 
     if (m_countdown != 0)
         --m_countdown;
