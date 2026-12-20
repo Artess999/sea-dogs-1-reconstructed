@@ -11,11 +11,11 @@
 // ---------------------------------------------------------------------------
 INTRO_API2D_WRAPPER::INTRO_API2D_WRAPPER(VAPI *api, dword cookie)
 {
-    g_ptr418 = (dword)api;
+    g_wrapperApi = (dword)api;
     m_api = api;
-    g_ptr41c = (dword)m_api->v59(m_api->v50(), 1);
-    g_ptr420 = (dword)m_api->v59(m_api->v50(), 3);
-    g_ptr414 = (dword)m_api->v60((dword)-1);
+    g_wrapperApi2d = (dword)m_api->v59(m_api->v50(), 1);
+    g_wrapperSound = (dword)m_api->v59(m_api->v50(), 3);
+    g_serviceApi = (dword)m_api->v60((dword)-1);
     m_curWidget = -1;
     m_widgetCount = 0;
     unk_82C = 0;
@@ -26,14 +26,14 @@ INTRO_API2D_WRAPPER::INTRO_API2D_WRAPPER(VAPI *api, dword cookie)
     m_cookie = (void *)cookie;
 }
 
-INTRO_TEXTBOX *INTRO_API2D_WRAPPER::CreateText(dword a2, RECT *rect, const char *fontName, INTRO_FONT *font,
+INTRO_TEXTBOX *INTRO_API2D_WRAPPER::CreateText(dword controlId, RECT *rect, const char *fontName, INTRO_FONT *font,
                                                int fontSize, dword surface, INTRO_NOTIFY callback, void *user)
 {
     INTRO_TEXTBOX *w = new INTRO_TEXTBOX;
     if (!w)
         return 0;
     w->m_font = font;
-    if (!w->Setup(a2, rect, fontName, fontSize, surface, callback, user))
+    if (!w->Setup(controlId, rect, fontName, fontSize, surface, callback, user))
     {
         w->~INTRO_TEXTBOX();
         operator delete(w);
@@ -61,7 +61,7 @@ INTRO_FONT::INTRO_FONT(VAPI *api, API2D *)
     m_api2d = (API2D *)api->v59(api->v50(), 1);
     if (m_api && m_api2d)
     {
-        m_path = new INTRO_PATH(aFontsIni, aResourceIni, g_emptyLang);
+        m_path = new INTRO_PATH(g_strFontsIni, g_strResourceIni, g_emptyLang);
         m_fontCount = 0;
         m_scale = 1.0f;
         m_surface = m_api2d->v02(&r);
@@ -74,7 +74,7 @@ INTRO_FONT::INTRO_FONT(VAPI *api, API2D *)
     }
     else
     {
-        OutputDebugStringA(aErrorNewfontAp);
+        OutputDebugStringA(g_strErrorNewfontApiApi2dNull);
     }
 }
 
@@ -97,12 +97,12 @@ INTRO_FONT::~INTRO_FONT()
 
 int INTRO_FONT::GetFont(char *faceName, int size)
 {
-    float v17 = m_scale;
-    float v22 = 1.0f;
+    float scale = m_scale;
+    float sizeMultiplier = 1.0f;
     if (!faceName)
         return -1;
 
-    int v21 = 0;
+    int russianCharset = 0;
     int cWeight = 400;
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
@@ -110,55 +110,57 @@ int INTRO_FONT::GetFont(char *faceName, int size)
     GAME_INFO *info = (GAME_INFO *)m_api->v31();
     if (info)
     {
-        sscanf(m_path->GetString(info->m_name, faceName), aFDDS, &v22, &cWeight, &v21, pszFaceName);
+        sscanf(m_path->GetString(info->m_name, faceName), g_strFormatFontSpec, &sizeMultiplier, &cWeight,
+               &russianCharset, pszFaceName);
     }
 
-    int v8 = (int)((double)size * v17 * v22);
-    int v9 = 0;
-    int v18 = 0;
+    int pixelHeight = (int)((double)size * scale * sizeMultiplier);
+    int fontIndex = 0;
+    int newFontIndex = 0;
     if (m_fontCount > 0)
     {
         INTRO_FONT_ENTRY *fe = m_fonts;
-        for (; v9 < m_fontCount; ++v9, ++fe)
+        for (; fontIndex < m_fontCount; ++fontIndex, ++fe)
         {
-            if (fe->height == v8 && _strcmpi(faceName, fe->faceName) == 0)
-                return v9;
+            if (fe->height == pixelHeight && _strcmpi(faceName, fe->faceName) == 0)
+                return fontIndex;
         }
-        v18 = v9;
+        newFontIndex = fontIndex;
     }
 
-    INTRO_FONT_ENTRY *v11 = &m_fonts[v9];
-    v11->font = CreateFontA(2 * v8, 0, 0, 0, cWeight, 0, 0, 0, v21 != 0 ? 204 : 1, 2, 0, 1, 2, pszFaceName);
-    v11->height = v8;
-    strcpy(v11->faceName, faceName);
-    v11->bold = 0;
-    char *v12 = _strlwr(v11->faceName);
-    if (!_strcmpi(v12, String2))
-        v11->bold = 1;
+    INTRO_FONT_ENTRY *entry = &m_fonts[fontIndex];
+    entry->font =
+        CreateFontA(2 * pixelHeight, 0, 0, 0, cWeight, 0, 0, 0, russianCharset != 0 ? 204 : 1, 2, 0, 1, 2, pszFaceName);
+    entry->height = pixelHeight;
+    strcpy(entry->faceName, faceName);
+    entry->bold = 0;
+    char *lowerFaceName = _strlwr(entry->faceName);
+    if (!_strcmpi(lowerFaceName, g_strBoldFontName))
+        entry->bold = 1;
 
-    HGDIOBJ v13 = SelectObject(m_hdc, v11->font);
-    int v20 = 0;
-    HGDIOBJ h = v13;
-    char String[2];
-    String[1] = 0;
-    SIZE psizl;
-    INTRO_GLYPH *v14 = v11->glyphs;
+    HGDIOBJ oldFont = SelectObject(m_hdc, entry->font);
+    int charCode = 0;
+    HGDIOBJ previousFont = oldFont;
+    char glyphText[2];
+    glyphText[1] = 0;
+    SIZE textSize;
+    INTRO_GLYPH *glyph = entry->glyphs;
     do
     {
-        String[0] = (char)v20;
-        GetTextExtentPoint32A(m_hdc, String, 1, &psizl);
-        BOOL v15 = (psizl.cx == 0);
-        v14->cx = psizl.cx;
-        if (v15)
-            v14->cx = 5;
-        ++v14;
-        ++v20;
-    } while (v20 < 256);
-    v11->glyphs[10].cx = 0;
-    v11->glyphs[13].cx = 0;
-    SelectObject(m_hdc, h);
+        glyphText[0] = (char)charCode;
+        GetTextExtentPoint32A(m_hdc, glyphText, 1, &textSize);
+        BOOL zeroWidth = (textSize.cx == 0);
+        glyph->cx = textSize.cx;
+        if (zeroWidth)
+            glyph->cx = 5;
+        ++glyph;
+        ++charCode;
+    } while (charCode < 256);
+    entry->glyphs[10].cx = 0;
+    entry->glyphs[13].cx = 0;
+    SelectObject(m_hdc, previousFont);
     ++m_fontCount;
-    return v18;
+    return newFontIndex;
 }
 
 int INTRO_FONT::FitFont(char *faceName, int size)
@@ -174,152 +176,156 @@ int INTRO_FONT::GetFontId(const char *faceName, int size)
 void INTRO_FONT::Measure(const char *str, int size, int, const char *sample, int *outHalf, int *outHeight)
 {
     int fontId = GetFont((char *)str, size);
-    int v5 = 0;
+    int totalWidth = 0;
     if (m_fonts[fontId].bold)
-        v5 = 2 * abs(m_fonts[fontId].glyphs[65].cx);
+        totalWidth = 2 * abs(m_fonts[fontId].glyphs[65].cx);
     for (unsigned int i = 0; i < strlen(sample); ++i)
     {
-        v5 += abs(m_fonts[fontId].glyphs[(unsigned char)sample[i]].cx);
+        totalWidth += abs(m_fonts[fontId].glyphs[(unsigned char)sample[i]].cx);
     }
     if (outHalf)
-        *outHalf = v5 >> 1;
+        *outHalf = totalWidth >> 1;
     if (outHeight)
         *outHeight = m_fonts[fontId].height;
 }
 
 void INTRO_FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
 {
-    int v5 = 0;
+    int totalWidth = 0;
     if (m_fonts[fontId].bold)
-        v5 = 2 * abs(m_fonts[fontId].glyphs[65].cx);
+        totalWidth = 2 * abs(m_fonts[fontId].glyphs[65].cx);
     for (unsigned int i = 0; i < strlen(str); ++i)
     {
-        v5 += abs(m_fonts[fontId].glyphs[(unsigned char)str[i]].cx);
+        totalWidth += abs(m_fonts[fontId].glyphs[(unsigned char)str[i]].cx);
     }
     if (outWidth)
-        *outWidth = v5 >> 1;
+        *outWidth = totalWidth >> 1;
     if (outHeight)
         *outHeight = m_fonts[fontId].height;
 }
 
-void INTRO_FONT::BlendSurfaces(int a2, int a3)
+void INTRO_FONT::BlendSurfaces(int destSurface, int srcSurface)
 {
-    dword *v32 = (dword *)m_api2d->v11(a3);
-    g_conv438 = m_api2d->v07(a3, 0);
-    WORD *v33 = (WORD *)m_api2d->v11(a2);
-    g_conv440 = m_api2d->v07(a2, 0);
-    g_conv474 = 0;
+    dword *srcPixels = (dword *)m_api2d->v11(srcSurface);
+    g_blendSrcPitch = m_api2d->v07(srcSurface, 0);
+    WORD *dstPixels = (WORD *)m_api2d->v11(destSurface);
+    g_blendDstPitch = m_api2d->v07(destSurface, 0);
+    g_blendTransparentColor = 0;
     if (m_api2d->v14())
     {
-        g_conv46c = 11;
-        g_conv43c = 0x3F003F;
+        g_blendBlueShift = 11;
+        g_blendGreenMask = 0x3F003F;
         if (m_hasAvg)
-            g_conv474 = ((dword)m_avgB >> 3) + 8 * ((m_avgG & 0x1FFFFFFC) + 32 * (m_avgR & 0xFFFFF8));
+            g_blendTransparentColor = ((dword)m_avgB >> 3) + 8 * ((m_avgG & 0x1FFFFFFC) + 32 * (m_avgR & 0xFFFFF8));
         else
-            g_conv474 = 0;
+            g_blendTransparentColor = 0;
     }
     else
     {
-        g_conv46c = 10;
-        g_conv43c = 0x1F001F;
+        g_blendBlueShift = 10;
+        g_blendGreenMask = 0x1F001F;
         if (m_hasAvg)
-            g_conv474 = ((dword)m_avgB >> 3) + 4 * ((m_avgG & 0x3FFFFFF8) + 32 * (m_avgR & 0x1FFFFF8));
+            g_blendTransparentColor = ((dword)m_avgB >> 3) + 4 * ((m_avgG & 0x3FFFFFF8) + 32 * (m_avgR & 0x1FFFFF8));
         else
-            g_conv474 = 0;
+            g_blendTransparentColor = 0;
     }
 
-    RECT info;
-    m_api2d->v07(a2, &info);
-    g_conv444 = info.right;
-    g_conv464 = info.bottom;
-    g_conv470 = 0;
-    dword *src = v32;
-    WORD *dst = v33;
-    dword srcPitch = g_conv438 / sizeof(dword);
-    dword dstPitch = g_conv440 / sizeof(WORD);
+    RECT dstBounds;
+    m_api2d->v07(destSurface, &dstBounds);
+    g_blendWidth = dstBounds.right;
+    g_blendHeight = dstBounds.bottom;
+    g_blendRow = 0;
+    dword *src = srcPixels;
+    WORD *dst = dstPixels;
+    dword srcPitch = g_blendSrcPitch / sizeof(dword);
+    dword dstPitch = g_blendDstPitch / sizeof(WORD);
     do
     {
-        dword *row = src;
-        WORD *drow = dst;
-        g_conv468 = 0;
+        dword *srcRow = src;
+        WORD *dstRow = dst;
+        g_blendCol = 0;
         do
         {
-            dword p0 = row[0];
-            dword *rowNext = row + srcPitch;
-            dword p1 = *rowNext;
-            dword v19 = p1 | p0;
-            if (v19)
+            dword src0 = srcRow[0];
+            dword *nextRow = srcRow + srcPitch;
+            dword src1 = *nextRow;
+            dword outPixel = src1 | src0;
+            if (outPixel)
             {
-                dword v20 = ((unsigned __int16)((p0 & 0xFFFF0000) == 0 ? g_conv474 : 0) << 16) | p0;
-                dword v21 = ((unsigned __int16)((p1 & 0xFFFF0000) == 0 ? g_conv474 : 0) << 16) | p1;
-                v20 = (unsigned __int16)((v20 & 0xFFFF) == 0 ? g_conv474 : 0) | v20;
-                v21 = (unsigned __int16)((v21 & 0xFFFF) == 0 ? g_conv474 : 0) | v21;
-                g_conv434 = v20;
-                g_conv45c = v21;
-                unsigned int lo = (g_conv434 & 0x1F001F) + (g_conv45c & 0x1F001F);
-                unsigned int ch = ((lo & 0xFF) + ((lo >> 16) & 0xFF)) >> 2;
-                unsigned int sh = ((g_conv434 >> g_conv46c) & 0x1F001F) + ((g_conv45c >> g_conv46c) & 0x1F001F);
-                unsigned int bl = ((sh & 0xFF) + ((sh >> 16) & 0xFF)) >> 2;
-                v19 = (bl << g_conv46c) | ch;
-                unsigned int gs = ((g_conv434 >> 5) & g_conv43c) + ((g_conv45c >> 5) & g_conv43c);
-                unsigned int gv = ((gs + (gs >> 16)) >> 2) & g_conv43c;
-                v19 |= gv << 5;
+                dword pixel0 =
+                    ((unsigned __int16)((src0 & 0xFFFF0000) == 0 ? g_blendTransparentColor : 0) << 16) | src0;
+                dword pixel1 =
+                    ((unsigned __int16)((src1 & 0xFFFF0000) == 0 ? g_blendTransparentColor : 0) << 16) | src1;
+                pixel0 = (unsigned __int16)((pixel0 & 0xFFFF) == 0 ? g_blendTransparentColor : 0) | pixel0;
+                pixel1 = (unsigned __int16)((pixel1 & 0xFFFF) == 0 ? g_blendTransparentColor : 0) | pixel1;
+                g_blendPixel0 = pixel0;
+                g_blendPixel1 = pixel1;
+                unsigned int lowSum = (g_blendPixel0 & 0x1F001F) + (g_blendPixel1 & 0x1F001F);
+                unsigned int lowAvg = ((lowSum & 0xFF) + ((lowSum >> 16) & 0xFF)) >> 2;
+                unsigned int highSum =
+                    ((g_blendPixel0 >> g_blendBlueShift) & 0x1F001F) + ((g_blendPixel1 >> g_blendBlueShift) & 0x1F001F);
+                unsigned int highAvg = ((highSum & 0xFF) + ((highSum >> 16) & 0xFF)) >> 2;
+                outPixel = (highAvg << g_blendBlueShift) | lowAvg;
+                unsigned int greenSum =
+                    ((g_blendPixel0 >> 5) & g_blendGreenMask) + ((g_blendPixel1 >> 5) & g_blendGreenMask);
+                unsigned int greenAvg = ((greenSum + (greenSum >> 16)) >> 2) & g_blendGreenMask;
+                outPixel |= greenAvg << 5;
             }
-            ++row;
-            *drow++ = (WORD)v19;
-            ++g_conv468;
-        } while (g_conv444 > (unsigned int)g_conv468);
+            ++srcRow;
+            *dstRow++ = (WORD)outPixel;
+            ++g_blendCol;
+        } while (g_blendWidth > (unsigned int)g_blendCol);
         dst += dstPitch;
-        ++g_conv470;
+        ++g_blendRow;
         src += srcPitch * 2;
-    } while (g_conv464 > (unsigned int)g_conv470);
+    } while (g_blendHeight > (unsigned int)g_blendRow);
 
-    m_api2d->v09(a2, v33);
-    m_api2d->v09(a3, v32);
+    m_api2d->v09(destSurface, dstPixels);
+    m_api2d->v09(srcSurface, srcPixels);
 }
 
-void INTRO_FONT::ClipBlit(dword surface, RECT *a3, RECT *a4)
+void INTRO_FONT::ClipBlit(dword surface, RECT *srcRect, RECT *destRect)
 {
     if ((int)surface < 0)
         return;
     RECT bounds;
     m_api2d->v07(surface, &bounds);
-    int v7 = a4->bottom;
-    int v8 = a4->left;
-    int v9 = a4->right - a4->left;
-    int v26 = a4->top;
-    int v10 = v7 - v26;
-    int v19 = a3->right;
-    int v18 = a3->left;
-    float v11 = (float)v9 / (float)(v19 - v18);
-    int v20 = a3->bottom;
-    int v24 = v8;
-    int v17 = a3->top;
-    float v25 = (float)v10 / (float)(v20 - v17);
-    if (v8 < 0)
+    int destBottom = destRect->bottom;
+    int destLeft = destRect->left;
+    int destWidth = destRect->right - destRect->left;
+    int destTop = destRect->top;
+    int destHeight = destBottom - destTop;
+    int srcRight = srcRect->right;
+    int srcLeft = srcRect->left;
+    float scaleX = (float)destWidth / (float)(srcRight - srcLeft);
+    int srcBottom = srcRect->bottom;
+    int origDestLeft = destLeft;
+    int srcTop = srcRect->top;
+    float scaleY = (float)destHeight / (float)(srcBottom - srcTop);
+    if (destLeft < 0)
     {
-        a4->left = 0;
-        long v12 = (long)((double)v18 - (double)v8 * v11);
-        v8 = v24;
-        a3->left = v12;
+        destRect->left = 0;
+        long clippedSrcLeft = (long)((double)srcLeft - (double)destLeft * scaleX);
+        destLeft = origDestLeft;
+        srcRect->left = clippedSrcLeft;
     }
-    if (v26 < 0)
+    if (destTop < 0)
     {
-        a4->top = 0;
-        long v13 = (long)((double)v17 - (double)v26 * v25);
-        v8 = v24;
-        a3->top = v13;
+        destRect->top = 0;
+        long clippedSrcTop = (long)((double)srcTop - (double)destTop * scaleY);
+        destLeft = origDestLeft;
+        srcRect->top = clippedSrcTop;
     }
-    if (v9 + v8 > bounds.right)
+    if (destWidth + destLeft > bounds.right)
     {
-        int v14 = v9 - bounds.right;
-        a4->right = bounds.right;
-        a3->right = (long)((double)v19 - (double)(v8 + v14) * v11);
+        int excessWidth = destWidth - bounds.right;
+        destRect->right = bounds.right;
+        srcRect->right = (long)((double)srcRight - (double)(destLeft + excessWidth) * scaleX);
     }
-    if (v26 + v10 > bounds.bottom)
+    if (destTop + destHeight > bounds.bottom)
     {
-        int v15 = v10 - bounds.bottom;
-        a4->bottom = bounds.bottom;
-        a3->bottom = (long)((double)v20 - (double)(v26 + v15) * v25);
+        int excessHeight = destHeight - bounds.bottom;
+        destRect->bottom = bounds.bottom;
+        srcRect->bottom = (long)((double)srcBottom - (double)(destTop + excessHeight) * scaleY);
     }
 }

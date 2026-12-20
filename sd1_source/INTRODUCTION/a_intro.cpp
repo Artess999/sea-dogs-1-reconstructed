@@ -49,7 +49,7 @@ dword INTRODUCTION::Init(void *api)
     clientSize.width = 0;
     clientSize.height = 0;
     m_api->v29(&clientSize);
-    m_texture = m_renderApi->v06(aToolbarWhiteZa);
+    m_texture = m_renderApi->v06(g_strToolbarWhiteZapolnenieTf);
 
     float w = (float)m_size.width;
     float h = (float)m_size.height;
@@ -93,7 +93,7 @@ dword INTRODUCTION::Init(void *api)
         font->m_scale = m_scaleY;
     m_font = font;
     m_api->v77(2, 0);
-    m_serviceA->v46(0x205, 5, 0, aSll, strlen(aMain) + 1, (dword)aMain_0, 2, 100);
+    m_serviceA->v46(0x205, 5, 0, g_strSll, strlen(g_strMain_2) + 1, (dword)g_strMain, 2, 100);
     m_textBox = 0;
     m_wrapper = new INTRO_API2D_WRAPPER(m_api, 0);
     LoadConfig(-1);
@@ -126,41 +126,41 @@ dword INTRODUCTION::Realize(dword delta)
 
     if (m_state)
     {
-        float v10 = m_elapsed * 0.00066666666f;
+        float fadeValue = m_elapsed * 0.00066666666f;
         if ((int)m_state > 0)
-            v10 = 1.0f - v10;
-        m_fade = v10;
+            fadeValue = 1.0f - fadeValue;
+        m_fade = fadeValue;
         m_api->v33(m_fade, 0);
 
         m_fadeA = 0.0f;
         m_fadeB = 1.0f;
         m_elapsed = m_elapsed + (float)m_delta;
-        float v14 = m_elapsed * 0.00066666666f;
-        float v15 = v14 * 105.0f;
+        float normalizedTime = m_elapsed * 0.00066666666f;
+        float shadeDelta = normalizedTime * 105.0f;
         if ((int)m_state > 0)
         {
-            m_shade = TruncToDword(255.0f - v15);
-            m_colB = v14 * 0.15000001f;
-            m_colA = 1.0f - v14 * 0.15000001f;
+            m_shade = TruncToDword(255.0f - shadeDelta);
+            m_colB = normalizedTime * 0.15000001f;
+            m_colA = 1.0f - normalizedTime * 0.15000001f;
         }
         else
         {
-            m_shade = TruncToDword(v15 + 150.0f);
-            m_colB = 0.15000001f - v14 * 0.15000001f;
-            m_colA = v14 * 0.15000001f + 0.85000002f;
+            m_shade = TruncToDword(shadeDelta + 150.0f);
+            m_colB = 0.15000001f - normalizedTime * 0.15000001f;
+            m_colA = normalizedTime * 0.15000001f + 0.85000002f;
         }
         m_fadeA = 0.0f;
         m_fadeB = (float)m_size.width;
-        float hdca = (float)m_size.height * m_colB;
-        m_colB = hdca;
-        float v18 = (float)m_size.height * m_colA;
-        m_colA = v18;
-        view->unk_34 = LongToDword(hdca);
-        view->unk_3C = LongToDword(v18);
+        float colBHeight = (float)m_size.height * m_colB;
+        m_colB = colBHeight;
+        float colAHeight = (float)m_size.height * m_colA;
+        m_colA = colAHeight;
+        view->unk_34 = LongToDword(colBHeight);
+        view->unk_3C = LongToDword(colAHeight);
         view->unk_00 = 1;
-        float v21 = v14 * 0.2f * (float)m_state + m_baseAlpha;
-        m_alpha = v21;
-        view->unk_10 = v21;
+        float alphaValue = normalizedTime * 0.2f * (float)m_state + m_baseAlpha;
+        m_alpha = alphaValue;
+        view->unk_10 = alphaValue;
         m_api->v71(0, view);
         if (m_elapsed < 1500.0f)
             return 1;
@@ -168,7 +168,7 @@ dword INTRODUCTION::Realize(dword delta)
         m_baseAlpha = m_alpha;
         if (m_state == (dword)-1)
         {
-            m_api->v45(0x11, 0, 0, aS_4, (dword)strlen(aNone), (dword)aNone_0);
+            m_api->v45(0x11, 0, 0, g_strS, (dword)strlen(g_strNone_2), (dword)g_strNone);
             m_api->v77(2, 0);
             m_serviceA->v45(0xBBE, 5, 0, 0);
             if ((gi->m_flags14 & 1) != 0)
@@ -211,9 +211,9 @@ dword INTRODUCTION::Realize(dword delta)
     {
         INTRO_TEXTBOX *tb = m_textBox;
         int limit = tb->m_lineHeight * tb->m_lineCount + m_rectB.bottom + 30;
-        float v34 = (float)tb->m_lineHeight * m_lineSpeed * (float)m_delta * 0.001f + m_scroll;
-        m_scroll = v34;
-        if ((double)v34 >= (double)limit)
+        float newScroll = (float)tb->m_lineHeight * m_lineSpeed * (float)m_delta * 0.001f + m_scroll;
+        m_scroll = newScroll;
+        if ((double)newScroll >= (double)limit)
         {
             m_state = (dword)-1;
             m_elapsed = 1500.0f;
@@ -230,9 +230,9 @@ dword INTRODUCTION::Realize(dword delta)
     return 1;
 }
 
-dword INTRODUCTION::f4(dword a, dword b)
+dword INTRODUCTION::f4(dword delta, dword viewIndex)
 {
-    if (m_api->v73(b))
+    if (m_api->v73(viewIndex))
         return 0;
     if (m_state)
     {
@@ -260,7 +260,7 @@ dword INTRODUCTION::f4(dword a, dword b)
     return 1;
 }
 
-int INTRODUCTION::LoadConfig(int a2)
+int INTRODUCTION::LoadConfig(int recordIndex)
 {
     INTRO_IDF idf;
     m_fracLeft = 0.2f;
@@ -268,38 +268,38 @@ int INTRODUCTION::LoadConfig(int a2)
     m_fracRight = 0.8f;
     m_fracBottom = 0.8f;
     m_fontColor = 0xFFFFFF;
-    strcpy(m_fontName, aSeadogs);
+    strcpy(m_fontName, g_strSeaDogs);
     m_fontSize = 45;
 
-    if (!idf.Open(FileName))
+    if (!idf.Open(g_strResourceWorldsIntroductionIdf))
         return 0;
 
-    int rec = a2;
+    int rec = recordIndex;
     if (rec < 0)
-        rec = idf.FindRecord(aDefaultSetting);
+        rec = idf.FindRecord(g_strDefaultSettings);
     if (rec < 0)
         return 0;
 
-    const char *v;
-    v = idf.FindField(rec, String1);
-    if (v)
-        sscanf(v, Format, &m_fracLeft, &m_fracTop, &m_fracRight, &m_fracBottom);
-    v = idf.FindField(rec, aFont);
-    if (v)
-        sscanf(v, aDS, &m_fontSize, m_fontName);
-    v = idf.FindField(rec, aRgb1);
-    if (v)
+    const char *fieldValue;
+    fieldValue = idf.FindField(rec, g_strRect);
+    if (fieldValue)
+        sscanf(fieldValue, g_strFormatFloat4, &m_fracLeft, &m_fracTop, &m_fracRight, &m_fracBottom);
+    fieldValue = idf.FindField(rec, g_strFont);
+    if (fieldValue)
+        sscanf(fieldValue, g_strFormatIntStr, &m_fontSize, m_fontName);
+    fieldValue = idf.FindField(rec, g_strRgb1);
+    if (fieldValue)
     {
         int r, g, b;
-        sscanf(v, aDDD, &r, &g, &b);
+        sscanf(fieldValue, g_strFormatInt3, &r, &g, &b);
         m_fontColor = (r & 0xFF) | ((g & 0xFF) << 8) | ((b & 0xFF) << 16);
     }
-    v = idf.FindField(rec, aTime2shade);
-    if (v)
-        sscanf(v, aD, &m_time2Shade);
-    v = idf.FindField(rec, aLineSpeed);
-    if (v)
-        sscanf(v, g_fmtF_a, &m_lineSpeed);
+    fieldValue = idf.FindField(rec, g_strTime2shade);
+    if (fieldValue)
+        sscanf(fieldValue, g_strFormatInt, &m_time2Shade);
+    fieldValue = idf.FindField(rec, g_strLineSpeed);
+    if (fieldValue)
+        sscanf(fieldValue, g_fmtLineSpeed, &m_lineSpeed);
 
     m_rectA.left = (long)((double)m_size.width * m_fracLeft);
     m_rectA.top = (long)((double)m_size.height * m_fracTop);
@@ -318,7 +318,7 @@ int INTRODUCTION::LoadConfig(int a2)
     m_rectB.bottom = height;
     m_rectC.right += 10;
 
-    m_textBox = m_wrapper->CreateText(0, &rect, m_fontName, m_font, m_fontSize, m_surfaceA, NullSub1, this);
+    m_textBox = m_wrapper->CreateText(0, &rect, m_fontName, m_font, m_fontSize, m_surfaceA, IgnoreTextNotify, this);
     m_textBox->m_color = m_fontColor;
     idf.Close();
     return 1;
@@ -327,23 +327,23 @@ int INTRODUCTION::LoadConfig(int a2)
 void INTRODUCTION::LoadRecord(const char *name)
 {
     INTRO_IDF idf;
-    if (idf.Open(aResourceWorlds_7))
+    if (idf.Open(g_strResourceWorldsIntroductionIdf_2))
     {
         int rec = idf.FindRecord(name);
         if (rec >= 0)
         {
-            const char *music = idf.FindField(rec, aMusic_0);
+            const char *music = idf.FindField(rec, g_strMusic);
             if (music)
                 m_sound->v04((char *)music, 1);
 
-            int image;
-            const char *imageField = idf.FindField(rec, aImage);
+            int imageHandle;
+            const char *imageField = idf.FindField(rec, g_strImage);
             if (imageField)
-                image = LoadCachedImage(imageField, g_imageCachePrefix);
-            BlitImage(m_surfaceA, image, &m_clientRect, 0, 0, 0);
-            BlitImage(m_surfaceB, image, &m_clientRect, 0, 0, 0);
+                imageHandle = LoadCachedImage(imageField, g_imageCachePrefix);
+            BlitImage(m_surfaceA, imageHandle, &m_clientRect, 0, 0, 0);
+            BlitImage(m_surfaceB, imageHandle, &m_clientRect, 0, 0, 0);
 
-            const char *text = idf.FindField(rec, aText_2);
+            const char *text = idf.FindField(rec, g_strText);
             if (text)
             {
                 char *textData = LoadTextResource(text);
@@ -351,26 +351,27 @@ void INTRODUCTION::LoadRecord(const char *name)
                 if (textData)
                     m_textBox->SetText(textData);
 
-                RECT v20 = m_rectB;
-                v20.right = m_textX + v20.right;
-                v20.bottom = m_textY + m_textBox->m_lineHeight;
+                RECT lineRect = m_rectB;
+                lineRect.right = m_textX + lineRect.right;
+                lineRect.bottom = m_textY + m_textBox->m_lineHeight;
 
-                char Destination[1024];
+                char lineText[1024];
                 int lineCount = m_textBox->m_lineCount;
                 if (lineCount > 0)
                 {
-                    float v18 = (float)(((double)m_rectB.left + (double)m_rectB.right) * 0.5);
+                    float centerX = (float)(((double)m_rectB.left + (double)m_rectB.right) * 0.5);
                     for (int i = 0; i < lineCount; ++i)
                     {
                         const char *src = m_textBox->m_lines[i].start;
                         int count = m_textBox->m_lines[i].count;
-                        strncpy(Destination, src, count);
-                        Destination[count] = 0;
-                        m_lineIds[i] = (int)CreateManagedSurface(&v20);
+                        strncpy(lineText, src, count);
+                        lineText[count] = 0;
+                        m_lineIds[i] = (int)CreateManagedSurface(&lineRect);
                         IntroDrawText(m_font, m_textBox->m_fontName, m_textBox->m_fontSize, m_lineIds[i],
-                                      (int)((double)m_textX + v18), m_textY, 1, 0, 0x80808, aS_5, Destination);
-                        IntroDrawText(m_font, m_textBox->m_fontName, m_textBox->m_fontSize, m_lineIds[i], (int)v18, 0,
-                                      1, 0, m_textBox->m_color, aS_6, Destination);
+                                      (int)((double)m_textX + centerX), m_textY, 1, 0, 0x80808, g_strFormatStr,
+                                      lineText);
+                        IntroDrawText(m_font, m_textBox->m_fontName, m_textBox->m_fontSize, m_lineIds[i], (int)centerX,
+                                      0, 1, 0, m_textBox->m_color, g_strFormatStr_2, lineText);
                     }
                 }
                 idf.Close();
@@ -386,24 +387,24 @@ dword INTRODUCTION::ProcessMessage(MESSAGE *message)
     MESSAGE_HEAD head = message->head;
     if (head.type == 14)
     {
-        MESSAGE_EDIT *m = (MESSAGE_EDIT *)message;
-        memcpy(m_recordName, m->text, m->length);
+        MESSAGE_EDIT *editMessage = (MESSAGE_EDIT *)message;
+        memcpy(m_recordName, editMessage->text, editMessage->length);
     }
     else if (head.type == 23)
     {
-        m_serviceA->v46(0x205, 5, 0, aSll_0, strlen(aMain_1) + 1, (dword)aMain_2, 2, 600);
+        m_serviceA->v46(0x205, 5, 0, g_strSll_2, strlen(g_strMain_4) + 1, (dword)g_strMain_3, 2, 600);
         m_api->v77(2, 0);
         return 1;
     }
     return 1;
 }
 
-dword INTRODUCTION::f5(dword a, dword b, dword c)
+dword INTRODUCTION::f5(dword msg, dword wParam, dword lParam)
 {
-    switch (a)
+    switch (msg)
     {
         case 0x100:
-            if (b != 0x0D && b != 0x1B && b != 0x20)
+            if (wParam != 0x0D && wParam != 0x1B && wParam != 0x20)
                 return 1;
         case 0x202:
             m_state = (dword)-1;
@@ -412,9 +413,9 @@ dword INTRODUCTION::f5(dword a, dword b, dword c)
             return 1;
         case 0x20A:
         {
-            int delta = ShortToInt((b >> 16) & 0xFFFF);
+            int wheelDelta = ShortToInt((wParam >> 16) & 0xFFFF);
             m_scrollDelay = 3000.0f;
-            float step = (float)delta * 0.0083333338f;
+            float step = (float)wheelDelta * 0.0083333338f;
             step = step * m_textBox->m_lineHeight;
             step = step * -0.5f;
             m_scroll += step;
@@ -432,7 +433,7 @@ char *INTRODUCTION::LoadTextResource(const char *name)
         return 0;
 
     char Buffer[512];
-    sprintf(Buffer, aResourceTextsS_0, gi->m_name, name);
+    sprintf(Buffer, g_strResourceTextsLangFile, gi->m_name, name);
     HANDLE h = CreateFileA(Buffer, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (h == INVALID_HANDLE_VALUE)
         return 0;

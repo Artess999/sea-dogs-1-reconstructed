@@ -3,54 +3,54 @@
 #include <string.h>
 #include "INTRODUCTION.h"
 
-const char *__fastcall FindMarker(const char *a1, const char *a2)
+const char *__fastcall FindMarker(const char *text, const char *marker)
 {
-    const char *p = a1;
-    const char *saved;
-    int len;
-    int mlen;
-    int pos;
-    int n;
-    if (!a1 || !a2)
+    const char *cursor = text;
+    const char *markerSaved;
+    int textLen;
+    int markerLen;
+    int offset;
+    int lengthCheck;
+    if (!text || !marker)
         goto fail;
-    saved = a2;
-    if (!strlen(a1))
+    markerSaved = marker;
+    if (!strlen(text))
         goto fail;
-    len = (int)strlen(a1);
-    mlen = (int)strlen(a2);
-    pos = 0;
-    if (len > 0)
+    textLen = (int)strlen(text);
+    markerLen = (int)strlen(marker);
+    offset = 0;
+    if (textLen > 0)
     {
-        n = len;
+        lengthCheck = textLen;
         do
         {
-            const char *start = p;
-            if (*p == *a2)
+            const char *candidateStart = cursor;
+            if (*cursor == *marker)
             {
-                int j = 0;
-                if (mlen <= 0)
+                int matchIndex = 0;
+                if (markerLen <= 0)
                     goto found;
                 while (1)
                 {
-                    if (*p++ != *a2++)
+                    if (*cursor++ != *marker++)
                         break;
-                    if (++j >= mlen)
+                    if (++matchIndex >= markerLen)
                         goto found;
                 }
-                a2 = saved;
-                p = start;
+                marker = markerSaved;
+                cursor = candidateStart;
             }
-            ++p;
-            ++pos;
-        } while (pos < len);
+            ++cursor;
+            ++offset;
+        } while (offset < textLen);
         goto fail;
     }
-    if (n == 0)
+    if (lengthCheck == 0)
         goto fail;
 found:
-    while (*p == ' ')
-        ++p;
-    return p;
+    while (*cursor == ' ')
+        ++cursor;
+    return cursor;
 fail:
     return 0;
 }
@@ -59,14 +59,14 @@ INTRO_PATH::~INTRO_PATH()
 {
 }
 
-extern "C" void __fastcall NullSub1(void *, dword)
+extern "C" void __fastcall IgnoreTextNotify(void *widget, dword user)
 {
 }
 
 INTRO_PATH::INTRO_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
-    strcat(m_dir, g_slash);
+    strcat(m_dir, g_strPathBackslash);
 
     if (dir)
         strcat(m_dir, dir);
@@ -79,7 +79,7 @@ INTRO_PATH::INTRO_PATH(const char *file, const char *dir, const char *lang)
 
     m_ini[0] = 0;
     if (lang)
-        sprintf(m_ini, aResourceTextsS, lang);
+        sprintf(m_ini, g_strResourceTextsIniInterfaceIni, lang);
 }
 
 const char *INTRO_PATH::ResolveIni(char *source)
@@ -88,45 +88,45 @@ const char *INTRO_PATH::ResolveIni(char *source)
     char keyName[1024];
     char returned[1024];
     memset(destination, 0, sizeof(destination));
-    const char *v2 = source;
-    const char *result = FindMarker(source, g_hashA);
-    const char *v4 = result;
+    const char *scan = source;
+    const char *result = FindMarker(source, g_iniHashMarker);
+    const char *nextMarker = result;
     if (result)
     {
         do
         {
-            strncat(destination, v2, v4 - v2 - 1);
-            v2 = v4;
-            if (v4 && g_hashB)
+            strncat(destination, scan, nextMarker - scan - 1);
+            scan = nextMarker;
+            if (nextMarker && g_iniKeyDelim)
             {
-                int len = (int)strlen(v4) + 1;
+                int len = (int)strlen(nextMarker) + 1;
                 char *dst = keyName;
                 int remaining = len - 2;
                 if (len != 1)
                 {
-                    char delim = g_hashB[0];
+                    char delim = g_iniKeyDelim[0];
                     do
                     {
-                        if (*v2 == delim)
+                        if (*scan == delim)
                             break;
-                        *dst++ = *v2++;
+                        *dst++ = *scan++;
                     } while (remaining--);
                 }
                 *dst = 0;
                 if (remaining > 0)
-                    ++v2;
+                    ++scan;
             }
             else
             {
-                v2 = 0;
+                scan = 0;
             }
             returned[0] = 0;
-            GetPrivateProfileStringA(AppName, keyName, g_defaultStrings, returned, 0x400, m_ini);
+            GetPrivateProfileStringA(g_strIniAppName, keyName, g_defaultStrings, returned, 0x400, m_ini);
             strcat(destination, returned);
-            v4 = FindMarker(v2, g_hashC);
-        } while (v4);
-        if (v2)
-            strcat(destination, v2);
+            nextMarker = FindMarker(scan, g_iniNextMarker);
+        } while (nextMarker);
+        if (scan)
+            strcat(destination, scan);
         result = (const char *)(strlen(destination) + 1);
         memcpy(source, destination, (size_t)result);
     }
@@ -136,78 +136,78 @@ const char *INTRO_PATH::ResolveIni(char *source)
 const char *INTRO_PATH::ResolveAt(const char *app, char *source)
 {
     char ReturnedString[1024];
-    char v20[1024];
+    char expandedText[1024];
     char Destination[1024];
     char KeyName[1024];
     memset(Destination, 0, sizeof(Destination));
-    const char *v4 = source;
-    const char *result = FindMarker(source, g_atA);
-    const char *v6 = result;
-    const char *v17 = 0;
-    const char *v18 = 0;
+    const char *segmentStart = source;
+    const char *result = FindMarker(source, g_atMarker);
+    const char *marker = result;
+    const char *markerCursor = 0;
+    const char *nextSegment = 0;
     if (result)
     {
         while (1)
         {
-            strncat(Destination, v4, v6 - v4 - 1);
-            v17 = v6;
-            if (v6 && g_atB)
+            strncat(Destination, segmentStart, marker - segmentStart - 1);
+            markerCursor = marker;
+            if (marker && g_atKeyDelim)
             {
-                unsigned int len = (unsigned int)strlen(v6) + 1;
+                unsigned int len = (unsigned int)strlen(marker) + 1;
                 char *dst = KeyName;
                 int remaining = (int)len - 2;
                 if (len != 1)
                 {
-                    char delim = g_atB[0];
+                    char delim = g_atKeyDelim[0];
                     do
                     {
-                        if (*v17 == delim)
+                        if (*markerCursor == delim)
                             break;
-                        *dst++ = *v17++;
+                        *dst++ = *markerCursor++;
                     } while (remaining--);
                 }
                 *dst = 0;
                 if (remaining > 0)
-                    ++v17;
+                    ++markerCursor;
             }
             else
             {
-                v17 = 0;
+                markerCursor = 0;
             }
-            v18 = v17;
+            nextSegment = markerCursor;
             GetPrivateProfileStringA(app, KeyName, &g_defaultStrings[4], ReturnedString, 0x400, m_ini);
             ResolveIni(ReturnedString);
             ResolveAt(app, ReturnedString);
-            unsigned int v13 = 0;
-            v20[0] = 0;
-            unsigned int v14 = 0;
+            unsigned int outIndex = 0;
+            expandedText[0] = 0;
+            unsigned int charIndex = 0;
             if (strlen(ReturnedString) != (unsigned int)-1)
             {
                 do
                 {
-                    char v15 = ReturnedString[v14];
-                    if (v15 == 36)
+                    char ch = ReturnedString[charIndex];
+                    if (ch == 36)
                     {
-                        strcat(v20, m_language);
-                        v13 = (unsigned int)strlen(v20);
+                        strcat(expandedText, m_language);
+                        outIndex = (unsigned int)strlen(expandedText);
                     }
                     else
                     {
-                        v20[v13++] = v15;
+                        expandedText[outIndex++] = ch;
                     }
-                    ++v14;
-                    v20[v13] = 0;
-                } while (v14 < strlen(ReturnedString) + 1);
+                    ++charIndex;
+                    expandedText[outIndex] = 0;
+                } while (charIndex < strlen(ReturnedString) + 1);
             }
-            strcpy(ReturnedString, v20);
+            strcpy(ReturnedString, expandedText);
             strcat(Destination, ReturnedString);
-            v6 = FindMarker(v17, g_atC);
-            if (!v6)
+            marker = FindMarker(markerCursor, g_atNextMarker);
+            if (!marker)
                 break;
-            v4 = v18;
+            segmentStart = nextSegment;
         }
-        if (v18)
-            strcat(Destination, v18);
+        if (nextSegment)
+            strcat(Destination, nextSegment);
         result = (const char *)(strlen(Destination) + 1);
         memcpy(source, Destination, (size_t)result);
     }
