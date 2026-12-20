@@ -23,7 +23,7 @@ float CAMERA_FOLLOW::trace(long geoid, Vertex3DF **outVertices, Triangle3DF **ou
         Vertex3DF *vertexList;
         int triIndex;
         CAMERA_MESH_INFO *model;
-        model = m_service->GetPartMesh(&vertexList, (unsigned short **)&triangles, (dword)geoid, 0);
+        model = (CAMERA_MESH_INFO *)m_renderService->GetTrack((dword)&vertexList, (dword)&triangles, (dword)geoid, 0);
         triIndex = 0;
         while (triIndex < model->triangleCount)
         {
