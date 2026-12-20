@@ -21,7 +21,7 @@
 // FUNCTION: PLANE 0x100010c0 SYMBOL
 // ?ProcessMessage@PLANE_BASE@@UAEKPAUMESSAGE@@@Z
 // FUNCTION: PLANE 0x100010d0 SYMBOL
-// ?Set6@PLANE_BASE@@UAEKKKKKKK@Z
+// ?SetAllValues@PLANE_BASE@@UAEKKKKKKK@Z
 // FUNCTION: PLANE 0x10001120 SYMBOL
 // ?SetValue@PLANE_BASE@@UAEKKM@Z
 // FUNCTION: PLANE 0x10001140 SYMBOL
@@ -188,27 +188,27 @@
 // GLOBAL: PLANE 0x1000b030
 char g_taskNames[8][32];
 // GLOBAL: PLANE 0x1000b24c
-char g_wspopup[8];
+char g_strWspopup[8];
 // GLOBAL: PLANE 0x1000b254
-char g_l1[4];
+char g_strFormatL1[4];
 // GLOBAL: PLANE 0x1000b258
-char g_s1[4];
+char g_strFormatS1[4];
 // GLOBAL: PLANE 0x1000b25c
-char g_l_lll_s[8];
+char g_strFormatLllS[8];
 // GLOBAL: PLANE 0x1000b264
-char g_ll1[4];
+char g_strFormatLl1[4];
 // GLOBAL: PLANE 0x1000b268
-char g_hello1[16];
+char g_strHelloWorld1[16];
 // GLOBAL: PLANE 0x1000b278
-char g_hello2[16];
+char g_strHelloWorld2[16];
 // GLOBAL: PLANE 0x1000b288
-char g_s2[4];
+char g_strFormatS2[4];
 // GLOBAL: PLANE 0x1000b28c
-char g_l2[4];
+char g_strFormatL2[4];
 // GLOBAL: PLANE 0x1000b290
-char g_taskDebug[52];
+char g_strTaskDebug[52];
 // GLOBAL: PLANE 0x1000b2c4
-char g_s3[4];
+char g_strFormatS3[4];
 // GLOBAL: PLANE 0x1000b2c8
 char *g_months[12];
 // GLOBAL: PLANE 0x1000b2f8

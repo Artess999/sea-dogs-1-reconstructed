@@ -5,10 +5,10 @@
 PLANE_BASE::PLANE_BASE()
 {
     memset(m_matrix, 0, sizeof(m_matrix));
-    memset(m_104, 0, sizeof(m_104));
+    memset(unk_104, 0, sizeof(unk_104));
     memset(m_value.u, 0, sizeof(m_value.u));
-    m_18 = 1;
-    m_10 = -1;
+    unk_18 = 1;
+    m_handle = -1;
 }
 
 dword PLANE_BASE::Init(void *api)
@@ -22,7 +22,7 @@ dword PLANE_BASE::Realize(dword delta)
     return 0;
 }
 
-dword PLANE_BASE::f4(dword a, dword b)
+dword PLANE_BASE::f4(dword, dword)
 {
     return 1;
 }
@@ -38,13 +38,13 @@ dword PLANE_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword PLANE_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
+dword PLANE_BASE::SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5)
 {
-    m_value.u[0] = a;
-    m_value.u[1] = b;
-    m_value.u[2] = c;
-    m_value.u[3] = d;
-    m_value.u[4] = e;
-    m_value.u[5] = f;
+    m_value.u[0] = value0;
+    m_value.u[1] = value1;
+    m_value.u[2] = value2;
+    m_value.u[3] = value3;
+    m_value.u[4] = value4;
+    m_value.u[5] = value5;
     return 1;
 }

@@ -1,16 +1,16 @@
 // Trailing module data block: unused UI/task/calendar strings and the
 // month-name pointer table kept in the reference .data image.
-char g_wspopup[8] = "wspopup";
-char g_l1[4] = "l";
-char g_s1[4] = "s";
-char g_l_lll_s[8] = "l_lll_s";
-char g_ll1[4] = "ll";
-char g_hello1[16] = "Hello World!";
-char g_hello2[16] = "Hello World!";
-char g_s2[4] = "s";
-char g_l2[4] = "l";
-char g_taskDebug[52] = "ID : %d  -  TASK : %s ID : %d, ACTION : %s ID : %d";
-char g_s3[4] = "s";
+char g_strWspopup[8] = "wspopup";
+char g_strFormatL1[4] = "l";
+char g_strFormatS1[4] = "s";
+char g_strFormatLllS[8] = "l_lll_s";
+char g_strFormatLl1[4] = "ll";
+char g_strHelloWorld1[16] = "Hello World!";
+char g_strHelloWorld2[16] = "Hello World!";
+char g_strFormatS2[4] = "s";
+char g_strFormatL2[4] = "l";
+char g_strTaskDebug[52] = "ID : %d  -  TASK : %s ID : %d, ACTION : %s ID : %d";
+char g_strFormatS3[4] = "s";
 
 extern char g_month_jan[8];
 extern char g_month_feb[12];
