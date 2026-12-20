@@ -1,4 +1,4 @@
-param([string]$Dir="$env:TEMP\opencode\mixcur",[string]$Out="$env:TEMP\opencode\townspin",[int]$Wait=2500,[int]$Frames=6,[int]$IntervalMs=500)
+param([string]$Dir="C:\Program Files (x86)\1C\Sea Dogs",[string]$Out="$env:TEMP\opencode\townspin",[int]$Wait=2500,[int]$Frames=6,[int]$IntervalMs=500)
 Get-Process ENGINE -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Milliseconds 200
 Add-Type -AssemblyName System.Drawing
