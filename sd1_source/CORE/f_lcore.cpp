@@ -654,7 +654,8 @@ int LCORE::SyncLocationToPlayers()
         if (p)
         {
             p->m_profile.location = m_location;
-            if (m_unk_9C >= 3 && (m_unk_9C <= 6 || m_unk_9C == 8))
+            if (m_location.type >= 3 &&
+                (m_location.type <= 6 || m_location.type == 8))
                 p->m_profile.location.extra = 2;
         }
     }
@@ -664,7 +665,8 @@ int LCORE::SyncLocationToPlayers()
         if (p)
         {
             p->m_profile.location = m_location;
-            if (m_unk_9C >= 3 && (m_unk_9C <= 6 || m_unk_9C == 8))
+            if (m_location.type >= 3 &&
+                (m_location.type <= 6 || m_location.type == 8))
                 p->m_profile.location.extra = 2;
         }
     }

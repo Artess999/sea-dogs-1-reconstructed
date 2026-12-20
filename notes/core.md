@@ -12,12 +12,12 @@
   13 `UNCOVERED` audit notes.  `ref_inventory.py --check-catalogue` exits 0
   with no missing module bodies; `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
-  - **Implemented 100.00% (113 / 113)**
-  - **Accuracy 78.23% / Progress 78.23%**
-  - **36 / 113 rows at matching 1.0**; CLI prints 6 functions aligned (5.31%).
+  - **Implemented 100.00% (114 / 114)**
+  - **Accuracy 78.52% / Progress 78.52%**
+  - **38 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14e9a` bytes on
   both sides.
-- `reccmp-datacmp --target CORE --all --verbose`: **461 variables MATCH,
+- `reccmp-datacmp --target CORE --all --verbose`: **463 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
 - `blindspots --module CORE`: `blind: 67 procedures, 5533 bytes`,
@@ -67,7 +67,10 @@
   compare against `g_nations[nationIdx].name`; script reads use typed cursor
   helpers.  `LoadCharacters` now uses the reference nesting
   `if (!m_flag964) { if (!m_flag960) {...} } else if (!m_flag960) {...}` with
-  the common `m_flag960` tail.  `LoadInterface`, `LoadMain`, `LoadSublevel`,
+  the common `m_flag960` tail; its location match and
+  `SyncLocationToPlayers` compare `m_location.type` (`+0xEC`) rather than the
+  unrelated `m_unk_9C` (`+0x9C`), so the player character node is created and
+  town controls attach to it.  `LoadInterface`, `LoadMain`, `LoadSublevel`,
   `LoadQuest`, `AdvanceStoryLine`, `SetStoryLineQuest` and `SomeEventA` use
   the direct `s42`/`s66`/`event` call shapes with full event arguments.
 - `sd1_source/CORE/i_save.cpp` — `SaveGame` now clears and writes
@@ -123,7 +126,7 @@ or handlers.
 | 0x1000d130 | `CORE_DIALOG::FindTag` | 29.25 | Shared `CoreScanDelimiter` helper inlines into the two reference star/tag branches; register roles (`eax`/`edx`/`esi`) and repeated scan sequence remain |
 | 0x1000cf20 | `CORE_DIALOG::Parse` | 31.05 | Reference reuses its parameter stack slot for `out` and one shared FindTag loop; our structured outer/inner loop and register roles differ |
 | 0x10004d40 | `LCORE::ProcessMessage` | 32.40 | Flat switch matches all reference cases (including 2010); frame 0x39c vs ref 0x32c; reference array-address guards removed; event-call nesting and switch jump-table layout differ |
-| 0x100083c0 | `LCORE::LoadCharacters` | 35.91 | Reference nesting restored; repeated continue/skip loop edges and local spill/register roles differ; reference array-address guards removed |
+| 0x100083c0 | `LCORE::LoadCharacters` | 36.09 | Reference nesting restored; location match uses `m_location.type` (`+0xEC`), fixing player-character creation in town; repeated continue/skip loop edges and local spill/register roles differ; reference array-address guards removed |
 | 0x1000c210 | `CORE_DecompressFile` | 37.50 | Copy/fill expand to reference rep movsd/stosd forms; local file-size/buffer register roles and frame (0x1c vs 0x18) differ |
 | 0x10003cd0 | `LCORE::LCORE` | 37.68 | Field initialization order matches; VC6 uses eax rather than ebx as the zero register and a different prologue/epilogue |
 | 0x1000d070 | `CORE_DIALOG::FindLinkAt` | 38.96 | Logic matches; data/limit register roles (`esi`/`edx`) and loop-edge layout differ from reference |

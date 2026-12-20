@@ -452,7 +452,7 @@ int LCORE::LoadCharacters()
                     }
                     CORE_PLAYER * cur = m_players[v8];
                     int locType = cur->m_profile.location.type;
-                    if (!locType || m_unk_9C != locType ||
+                    if (!locType || m_location.type != locType ||
                         _strcmpi(m_location.name,
                                  cur->m_profile.location.name))
                     {
