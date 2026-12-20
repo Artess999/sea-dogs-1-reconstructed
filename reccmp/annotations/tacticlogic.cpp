@@ -131,105 +131,105 @@
 // GLOBAL: tacticlogic 0x1000b040
 dword g_resultOwner;
 // GLOBAL: tacticlogic 0x1000b044
-char g_wsVradio[10];
+char g_vradioClass[10];
 // GLOBAL: tacticlogic 0x1000b050
-char g_ll_vradio[3];
+char g_vradioFormatLL[3];
 // GLOBAL: tacticlogic 0x1000b054
-char g_l_vradio[2];
+char g_vradioFormatL[2];
 // GLOBAL: tacticlogic 0x1000b058
-char g_s_vradio[2];
+char g_vradioFormatS[2];
 // GLOBAL: tacticlogic 0x1000b05c
-char g_wsButton[10];
+char g_buttonClass[10];
 // GLOBAL: tacticlogic 0x1000b068
-char g_ll_button[3];
+char g_buttonFormatLL[3];
 // GLOBAL: tacticlogic 0x1000b06c
-char g_l_button[2];
+char g_buttonFormatL[2];
 // GLOBAL: tacticlogic 0x1000b070
-char g_s_button[2];
+char g_buttonFormatS[2];
 // GLOBAL: tacticlogic 0x1000b074
-char g_s_button2[2];
+char g_buttonTextFormatS[2];
 // GLOBAL: tacticlogic 0x1000b078
-char g_wsVcheck[10];
+char g_vcheckClass[10];
 // GLOBAL: tacticlogic 0x1000b084
-char g_ll_vcheck[3];
+char g_vcheckFormatLL[3];
 // GLOBAL: tacticlogic 0x1000b088
-char g_l_vcheck[2];
+char g_vcheckFormatL[2];
 // GLOBAL: tacticlogic 0x1000b08c
-char g_s_vcheck[2];
+char g_vcheckFormatS[2];
 // GLOBAL: tacticlogic 0x1000b090
-char g_wsEditstring[14];
+char g_editClass[14];
 // GLOBAL: tacticlogic 0x1000b0a0
-char g_ll_edit[3];
+char g_editFormatLL[3];
 // GLOBAL: tacticlogic 0x1000b0a4
-char g_l_edit[2];
+char g_editFormatL[2];
 // GLOBAL: tacticlogic 0x1000b0a8
-char g_s_edit[2];
+char g_editFormatS[2];
 // GLOBAL: tacticlogic 0x1000b0ac
-char g_s_edit2[2];
+char g_editTextFormatS[2];
 // GLOBAL: tacticlogic 0x1000b0b0
-char g_wsProgress[12];
+char g_progressClass[12];
 // GLOBAL: tacticlogic 0x1000b0bc
-char g_ll_progress[3];
+char g_progressFormatLL[3];
 // GLOBAL: tacticlogic 0x1000b0c0
-char g_l_progress[2];
+char g_progressFormatL[2];
 // GLOBAL: tacticlogic 0x1000b0c4
-char g_s_progress[2];
+char g_progressFormatS[2];
 // GLOBAL: tacticlogic 0x1000b0c8
-char g_ll_bg0[3];
+char g_unusedFormatLL[3];
 // GLOBAL: tacticlogic 0x1000b0cc
-char g_wsBackground[14];
+char g_backgroundClass[14];
 // GLOBAL: tacticlogic 0x1000b0dc
-char g_ll_bg[3];
+char g_backgroundFormatLL[3];
 // GLOBAL: tacticlogic 0x1000b0e0
-char g_l_bg[2];
+char g_backgroundFormatL[2];
 // GLOBAL: tacticlogic 0x1000b0e4
-char g_s_bg[2];
+char g_backgroundFormatS[2];
 // GLOBAL: tacticlogic 0x1000b0e8
-char g_wsSpin[8];
+char g_spinClass[8];
 // GLOBAL: tacticlogic 0x1000b0f0
-char g_ll_spin[3];
+char g_spinFormatLL[3];
 // GLOBAL: tacticlogic 0x1000b0f4
-char g_l_spin[2];
+char g_spinFormatL[2];
 // GLOBAL: tacticlogic 0x1000b0f8
-char g_s_spin[2];
+char g_spinFormatS[2];
 // GLOBAL: tacticlogic 0x1000b0fc
-char g_lll_spin[4];
+char g_spinFormatLLL[4];
 // GLOBAL: tacticlogic 0x1000b100
-char g_wsVmenu[9];
+char g_vmenuClass[9];
 // GLOBAL: tacticlogic 0x1000b10c
-char g_ll_vmenu[3];
+char g_vmenuFormatLL[3];
 // GLOBAL: tacticlogic 0x1000b110
-char g_l_vmenu[2];
+char g_vmenuFormatL[2];
 // GLOBAL: tacticlogic 0x1000b114
-char g_s_vmenu[2];
+char g_vmenuFormatS[2];
 // GLOBAL: tacticlogic 0x1000b118
-char g_wsHmenu[9];
+char g_hmenuClass[9];
 // GLOBAL: tacticlogic 0x1000b124
-char g_ll_hmenu[3];
+char g_hmenuFormatLL[3];
 // GLOBAL: tacticlogic 0x1000b128
-char g_l_hmenu[2];
+char g_hmenuFormatL[2];
 // GLOBAL: tacticlogic 0x1000b12c
-char g_s_hmenu[2];
+char g_hmenuFormatS[2];
 // GLOBAL: tacticlogic 0x1000b130
-char g_wsSlider[10];
+char g_sliderClass[10];
 // GLOBAL: tacticlogic 0x1000b13c
-char g_ll_slider[3];
+char g_sliderFormatLL[3];
 // GLOBAL: tacticlogic 0x1000b140
-char g_s_slider[2];
+char g_sliderFormatS[2];
 // GLOBAL: tacticlogic 0x1000b144
-char g_lll_slider[4];
+char g_sliderFormatLLL[4];
 // GLOBAL: tacticlogic 0x1000b148
-char g_l_slider[2];
+char g_sliderFormatL[2];
 // GLOBAL: tacticlogic 0x1000b14c
-char g_wsList[8];
+char g_listClass[8];
 // GLOBAL: tacticlogic 0x1000b154
-char g_l_list[2];
+char g_listFormatL[2];
 // GLOBAL: tacticlogic 0x1000b158
-char g_s_list[2];
+char g_listFormatS[2];
 // GLOBAL: tacticlogic 0x1000b15c
-char g_s_list2[2];
+char g_listTextFormatS[2];
 // GLOBAL: tacticlogic 0x1000b160
-char g_ll_list[3];
+char g_listFormatLL[3];
 // GLOBAL: tacticlogic 0x1000b164
 char * g_months[12];
 // GLOBAL: tacticlogic 0x1000b194
@@ -259,7 +259,7 @@ char g_december[9];
 // GLOBAL: tacticlogic 0x1000b200
 char g_dateFormat[17];
 // GLOBAL: tacticlogic 0x1000b214
-int g_deadB214;
+int unk_0B214;
 // GLOBAL: tacticlogic 0x1000b218
 long g_fortCannonId;
 // GLOBAL: tacticlogic 0x1000b21c
@@ -309,57 +309,57 @@ char g_we[3];
 // GLOBAL: tacticlogic 0x1000b494
 char g_enemy[6];
 // GLOBAL: tacticlogic 0x1000b49c
-char g_fmtD1[3];
+char g_resultIntFormat1[3];
 // GLOBAL: tacticlogic 0x1000b4a0
-char g_fmtD2[3];
+char g_resultIntFormat2[3];
 // GLOBAL: tacticlogic 0x1000b4a4
-char g_fmtD3[3];
+char g_resultIntFormat3[3];
 // GLOBAL: tacticlogic 0x1000b4a8
-char g_fmtD4[3];
+char g_resultIntFormat4[3];
 // GLOBAL: tacticlogic 0x1000b4ac
-char g_fmtD5[3];
+char g_resultIntFormat5[3];
 // GLOBAL: tacticlogic 0x1000b4b0
-char g_fmtD6[3];
+char g_resultIntFormat6[3];
 // GLOBAL: tacticlogic 0x1000b4b4
-char g_fmtDD1[7];
+char g_resultPairFormat1[7];
 // GLOBAL: tacticlogic 0x1000b4bc
-char g_fmtD7[3];
+char g_resultIntFormat7[3];
 // GLOBAL: tacticlogic 0x1000b4c0
-char g_fmtDD2[7];
+char g_resultPairFormat2[7];
 // GLOBAL: tacticlogic 0x1000b4c8
-char g_fmtD8[3];
+char g_resultIntFormat8[3];
 // GLOBAL: tacticlogic 0x1000b4cc
 char g_close[6];
 // GLOBAL: tacticlogic 0x1000b4d4
 char g_toolsTactic[13];
 // GLOBAL: tacticlogic 0x1000b4e4
-char g_fmt_l1[2];
+char g_toolsTacticFormatL[2];
 // GLOBAL: tacticlogic 0x1000b4e8
 char g_toolsTactic2[13];
 // GLOBAL: tacticlogic 0x1000b4f8
-char g_fmt_l2[2];
+char g_toolsTactic2FormatL[2];
 // GLOBAL: tacticlogic 0x1000b4fc
 char g_ocean[6];
 // GLOBAL: tacticlogic 0x1000b504
 char g_loading[11];
 // GLOBAL: tacticlogic 0x1000b510
-char g_fmt_s1[2];
+char g_loadingFormatS[2];
 // GLOBAL: tacticlogic 0x1000b514
 char g_seaSector[11];
 // GLOBAL: tacticlogic 0x1000b520
 char g_missingModule[19];
 // GLOBAL: tacticlogic 0x1000b534
-char g_fmt_s2[2];
+char g_missingModuleFormatS[2];
 // GLOBAL: tacticlogic 0x1000b538
-char g_fmt_l3[2];
+char g_seaSectorEventFormatL[2];
 // GLOBAL: tacticlogic 0x1000b53c
-char g_fmt_s3[2];
+char g_oceanNameFormatS[2];
 // GLOBAL: tacticlogic 0x1000b540
-char g_fmt_l4[2];
+char g_seaSectorEventFormatL2[2];
 // GLOBAL: tacticlogic 0x1000b544
 char g_fortCannon[12];
 // GLOBAL: tacticlogic 0x1000b550
-char g_fmt_l5[2];
+char g_fortCannonFormatL[2];
 // GLOBAL: tacticlogic 0x1000b554
 char g_goodsIdf[26];
 // GLOBAL: tacticlogic 0x1000b570
@@ -369,7 +369,7 @@ char g_itemsIdf[26];
 // GLOBAL: tacticlogic 0x1000b594
 char g_nameField2[5];
 // GLOBAL: tacticlogic 0x1000b59c
-char g_fantomFmt[10];
+char g_fantomFormat[10];
 // GLOBAL: tacticlogic 0x1000b5a8
 char g_cannonballsDead1[12];
 // GLOBAL: tacticlogic 0x1000b5b4
@@ -407,7 +407,7 @@ char g_mode1[4];
 // GLOBAL: tacticlogic 0x1000b664
 char g_cannonballs1[12];
 // GLOBAL: tacticlogic 0x1000b670
-char g_llf1[4];
+char g_playerShipSpawnFormatLLF[4];
 // GLOBAL: tacticlogic 0x1000b674
 char g_resourceShips2[18];
 // GLOBAL: tacticlogic 0x1000b688
@@ -415,9 +415,9 @@ char g_mode2[4];
 // GLOBAL: tacticlogic 0x1000b68c
 char g_cannonballs2[12];
 // GLOBAL: tacticlogic 0x1000b698
-char g_llf2[4];
+char g_enemyShipSpawnFormatLLF[4];
 // GLOBAL: tacticlogic 0x1000b69c
-char g_fmt_s4[2];
+char g_resultFormatS[2];
 // GLOBAL: tacticlogic 0x1000a0e4
 const float g_inv600;
 // GLOBAL: tacticlogic 0x1000a0e8

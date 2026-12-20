@@ -21,43 +21,43 @@ public:
     {
     }
 
-    dword m_04[6];  // +0x04 .. +0x1B
-    dword m_1C[6];  // +0x1C .. +0x33
-    dword m_34[6];  // +0x34 .. +0x4B
-    float m_4C;     // +0x4C
-    dword m_50;     // +0x50
-    dword m_54;     // +0x54
-    dword m_58;     // +0x58
+    dword m_units[6];          // +0x04 .. +0x1B time unit factors
+    dword m_calendarState[6];  // +0x1C .. +0x33
+    dword unk_34[6];           // +0x34 .. +0x4B
+    float unk_4C;              // +0x4C
+    dword unk_50;              // +0x50
+    dword unk_54;              // +0x54
+    dword unk_58;              // +0x58
 };
 
 // The 0x338-byte body block at object +0x178.
 struct TACTIC_SHIP_BODY
 {
-    byte pad00[0x44];          // +0x178 .. +0x1BB
-    long m_handle;             // +0x1BC
-    dword m_1C0;               // +0x1C0
-    dword m_1C4;               // +0x1C4
-    dword m_1C8;               // +0x1C8
-    dword m_1CC;               // +0x1CC
-    dword m_1D0;               // +0x1D0
-    byte pad5C[0x338 - 0x5C];  // +0x1D4 .. +0x4AF
+    byte pad_178[0x44];          // +0x178 .. +0x1BB
+    long m_handle;               // +0x1BC
+    dword unk_1C0;               // +0x1C0
+    dword m_isLeader;            // +0x1C4
+    dword m_teamId;              // +0x1C8 team/side from the result message
+    dword m_classRating;         // +0x1CC scoreboard class value
+    dword m_experience;          // +0x1D0 scoreboard experience value
+    byte pad_1D4[0x338 - 0x5C];  // +0x1D4 .. +0x4AF
 };
 
 // The 0x2F0-byte ship state block at object +0x4D4.
 struct TACTIC_SHIP_STATE
 {
-    byte pad00[0x44];           // +0x4D4 .. +0x517
-    dword m_518;                // +0x518
-    dword m_51C;                // +0x51C
-    byte pad20[0x14];           // +0x520 .. +0x533
+    byte pad_4D4[0x44];         // +0x4D4 .. +0x517
+    dword m_hullMax;            // +0x518
+    dword m_hullCurrent;        // +0x51C
+    byte pad_520[0x14];         // +0x520 .. +0x533
     char m_cannonballs[0x290];  // +0x534 .. +0x7C3
 };
 
 // The 0x1C-byte link-state block at object +0xA3C.
 struct TACTIC_SHIP_TAIL
 {
-    dword m_A3C;     // +0xA3C
-    byte pad[0x18];  // +0xA40 .. +0xA57
+    dword unk_A3C;       // +0xA3C
+    byte pad_A40[0x18];  // +0xA40 .. +0xA57
 };
 
 // The 0xA60-byte ship logic object attached to a ship entity at +0x50 and
@@ -70,26 +70,26 @@ public:
     void SetTables(void *goods, void *items);
     int AddLink(TACTIC_SHIP *other);
 
-    byte m_pad04[0x80];         // +0x004 .. +0x083
-    dword m_84;                 // +0x084 3000
-    dword m_88;                 // +0x088
-    byte m_8C[0x20];            // +0x08C .. +0x0AB
+    byte pad_004[0x80];         // +0x004 .. +0x083
+    dword unk_084;              // +0x084 3000
+    dword unk_088;              // +0x088
+    byte unk_08C[0x20];         // +0x08C .. +0x0AB
     dword m_flags;              // +0x0AC
     TACTIC_SHIP_TIME m_time;    // +0x0B0 .. +0x10B
-    dword m_10C;                // +0x10C
-    dword m_110[6];             // +0x110 .. +0x127
-    dword m_128;                // +0x128
+    dword unk_10C;              // +0x10C
+    dword unk_110[6];           // +0x110 .. +0x127
+    dword m_previousOwner;      // +0x128 previous link owner
     TACTIC_SHIP *m_links[8];    // +0x12C .. +0x14B
-    byte m_pad14C[0x2C];        // +0x14C .. +0x177
+    byte pad_14C[0x2C];         // +0x14C .. +0x177
     TACTIC_SHIP_BODY m_body;    // +0x178 .. +0x4AF
-    byte m_4B0[0x24];           // +0x4B0 .. +0x4D3
+    byte unk_4B0[0x24];         // +0x4B0 .. +0x4D3
     TACTIC_SHIP_STATE m_state;  // +0x4D4 .. +0x7C3
-    byte m_pad7C4[0x28];        // +0x7C4 .. +0x7EB
-    byte m_7EC[0x50];           // +0x7EC .. +0x83B
-    byte m_83C[0x200];          // +0x83C .. +0xA3B
+    byte pad_7C4[0x28];         // +0x7C4 .. +0x7EB
+    byte unk_7EC[0x50];         // +0x7EC .. +0x83B
+    byte unk_83C[0x200];        // +0x83C .. +0xA3B
     TACTIC_SHIP_TAIL m_tail;    // +0xA3C .. +0xA57
-    void *m_A58;                // +0xA58
-    void *m_A5C;                // +0xA5C
+    void *m_goods;              // +0xA58 goods table pointer
+    void *m_items;              // +0xA5C items table pointer
 };
 
 // The 0x550-byte battle description block copied from a 0xBB8 message.
@@ -97,12 +97,12 @@ struct TACTIC_RESULT_MESSAGE
 {
     dword unk_00[4];             // +0x000 .. +0x00F
     char name[0x100];            // +0x010 .. +0x10F
-    dword m_110;                 // +0x110
+    dword m_fortTeam;            // +0x110
     byte unk_114[0x1C];          // +0x114 .. +0x12F
-    dword m_130;                 // +0x130
-    dword m_134;                 // +0x134
+    dword m_playerTeam;          // +0x130
+    dword m_enemyTeam;           // +0x134
     byte unk_138[8];             // +0x138 .. +0x13F
-    dword m_140;                 // +0x140
+    dword m_winCondition;        // +0x140
     byte unk_144[0x0C];          // +0x144 .. +0x14F
     char m_shipNamesA[8][0x40];  // +0x150 .. +0x34F
     char m_shipNamesB[8][0x40];  // +0x350 .. +0x54F
@@ -119,8 +119,8 @@ struct TACTIC_MESSAGE_BB8
 // Entity view with the +0x50 link slot.
 struct TACTIC_ENTITY
 {
-    byte pad00[0x50];   // +0x00 .. +0x4F
-    TACTIC_SHIP *m_50;  // +0x50
+    byte pad_000[0x50];   // +0x00 .. +0x4F
+    TACTIC_SHIP *m_ship;  // +0x50
 };
 
 // Object returned by the world interface's v31 slot; only the flag byte at
@@ -195,15 +195,15 @@ public:
     TACTICLOGIC()
     {
         m_showResult = 0;
-        m_CE01C = (dword)-1;
+        unk_CE01C = (dword)-1;
     }
 
     virtual ~TACTICLOGIC();
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
-    virtual dword f5(dword a, dword b, dword c);
+    virtual dword f4(dword, dword);
+    virtual dword f5(dword msg, dword wparam, dword lparam);
     virtual dword ProcessMessage(MESSAGE *message);
 
     int ShowResult(int index);
@@ -211,21 +211,21 @@ public:
     int LoadNames();
     int LoadShips();
 
-    dword m_04;                      // +0x004
-    byte m_pad08[4];                 // +0x008 .. +0x00B
-    dword m_0C;                      // +0x00C
-    byte m_pad10[0x74];              // +0x010 .. +0x083
-    VAPI *m_84;                      // +0x084
-    void *m_88;                      // +0x088
-    VAPI *m_8C;                      // +0x08C
+    dword m_id;                      // +0x004
+    byte pad_008[4];                 // +0x008 .. +0x00B
+    dword m_flags;                   // +0x00C
+    byte pad_010[0x74];              // +0x010 .. +0x083
+    VAPI *m_uiApi;                   // +0x084
+    void *m_service;                 // +0x088
+    VAPI *m_overlayApi;              // +0x08C
     TACTIC_IDF m_idf;                // +0x090 .. +0x2234F
     TACTIC_RESULT_MESSAGE m_result;  // +0x22350 .. +0x2289F
     TACTIC_IDF m_extraIdf[5];        // +0x228A0 .. +0xCD65F
-    byte m_padCD660[0x14];           // +0xCD660 .. +0xCD673
-    dword m_CD674;                   // +0xCD674
-    byte m_padCD678[0x84];           // +0xCD678 .. +0xCD6FB
+    byte pad_CD660[0x14];            // +0xCD660 .. +0xCD673
+    dword unk_CD674;                 // +0xCD674
+    byte pad_CD678[0x84];            // +0xCD678 .. +0xCD6FB
     TACTIC_SHIP *m_ship;             // +0xCD6FC
-    byte m_padCD700[0x3FC];          // +0xCD700 .. +0xCDAFB
+    byte pad_CD700[0x3FC];           // +0xCD700 .. +0xCDAFB
     char m_resultText[0x100];        // +0xCDAFC .. +0xCDBFB
     char m_error1[0x100];            // +0xCDBFC .. +0xCDCFB
     char m_error2[0x100];            // +0xCDCFC .. +0xCDDFB
@@ -233,17 +233,17 @@ public:
     char m_missingName[0x100];       // +0xCDE00 .. +0xCDFFF
     char m_oceanName[0x100];         // +0xCDF00 .. +0xCDFFF
     dword m_showResult;              // +0xCE000
-    byte m_padCE004[0x18];           // +0xCE004 .. +0xCE01B
-    dword m_CE01C;                   // +0xCE01C
-    dword m_CE020;                   // +0xCE020
+    byte pad_CE004[0x18];            // +0xCE004 .. +0xCE01B
+    dword unk_CE01C;                 // +0xCE01C
+    dword unk_CE020;                 // +0xCE020
     int m_goodsCount;                // +0xCE024
     int m_itemsCount;                // +0xCE028
-    byte m_padCE02C[8];              // +0xCE02C .. +0xCE033
+    byte pad_CE02C[8];               // +0xCE02C .. +0xCE033
     dword m_font;                    // +0xCE034
     int m_playerCount;               // +0xCE038
     int m_enemyCount;                // +0xCE03C
     dword m_resultButton;            // +0xCE040
-    byte m_padCE044[0x10];           // +0xCE044 .. +0xCE053
+    byte pad_CE044[0x10];            // +0xCE044 .. +0xCE053
 };
 
 // Widget helpers (internal module functions).
@@ -273,56 +273,56 @@ extern char g_err1[4];
 extern char g_err2[16];
 
 // Initialized data block.
-extern char g_wsVradio[10];
-extern char g_ll_vradio[3];
-extern char g_l_vradio[2];
-extern char g_s_vradio[2];
-extern char g_wsButton[10];
-extern char g_ll_button[3];
-extern char g_l_button[2];
-extern char g_s_button[2];
-extern char g_s_button2[2];
-extern char g_wsVcheck[10];
-extern char g_ll_vcheck[3];
-extern char g_l_vcheck[2];
-extern char g_s_vcheck[2];
-extern char g_wsEditstring[14];
-extern char g_ll_edit[3];
-extern char g_l_edit[2];
-extern char g_s_edit[2];
-extern char g_s_edit2[2];
-extern char g_wsProgress[12];
-extern char g_ll_progress[3];
-extern char g_l_progress[2];
-extern char g_s_progress[2];
-extern char g_ll_bg0[3];
-extern char g_wsBackground[14];
-extern char g_ll_bg[3];
-extern char g_l_bg[2];
-extern char g_s_bg[2];
-extern char g_wsSpin[8];
-extern char g_ll_spin[3];
-extern char g_l_spin[2];
-extern char g_s_spin[2];
-extern char g_lll_spin[4];
-extern char g_wsVmenu[9];
-extern char g_ll_vmenu[3];
-extern char g_l_vmenu[2];
-extern char g_s_vmenu[2];
-extern char g_wsHmenu[9];
-extern char g_ll_hmenu[3];
-extern char g_l_hmenu[2];
-extern char g_s_hmenu[2];
-extern char g_wsSlider[10];
-extern char g_ll_slider[3];
-extern char g_s_slider[2];
-extern char g_lll_slider[4];
-extern char g_l_slider[2];
-extern char g_wsList[8];
-extern char g_l_list[2];
-extern char g_s_list[2];
-extern char g_s_list2[2];
-extern char g_ll_list[3];
+extern char g_vradioClass[10];
+extern char g_vradioFormatLL[3];
+extern char g_vradioFormatL[2];
+extern char g_vradioFormatS[2];
+extern char g_buttonClass[10];
+extern char g_buttonFormatLL[3];
+extern char g_buttonFormatL[2];
+extern char g_buttonFormatS[2];
+extern char g_buttonTextFormatS[2];
+extern char g_vcheckClass[10];
+extern char g_vcheckFormatLL[3];
+extern char g_vcheckFormatL[2];
+extern char g_vcheckFormatS[2];
+extern char g_editClass[14];
+extern char g_editFormatLL[3];
+extern char g_editFormatL[2];
+extern char g_editFormatS[2];
+extern char g_editTextFormatS[2];
+extern char g_progressClass[12];
+extern char g_progressFormatLL[3];
+extern char g_progressFormatL[2];
+extern char g_progressFormatS[2];
+extern char g_unusedFormatLL[3];
+extern char g_backgroundClass[14];
+extern char g_backgroundFormatLL[3];
+extern char g_backgroundFormatL[2];
+extern char g_backgroundFormatS[2];
+extern char g_spinClass[8];
+extern char g_spinFormatLL[3];
+extern char g_spinFormatL[2];
+extern char g_spinFormatS[2];
+extern char g_spinFormatLLL[4];
+extern char g_vmenuClass[9];
+extern char g_vmenuFormatLL[3];
+extern char g_vmenuFormatL[2];
+extern char g_vmenuFormatS[2];
+extern char g_hmenuClass[9];
+extern char g_hmenuFormatLL[3];
+extern char g_hmenuFormatL[2];
+extern char g_hmenuFormatS[2];
+extern char g_sliderClass[10];
+extern char g_sliderFormatLL[3];
+extern char g_sliderFormatS[2];
+extern char g_sliderFormatLLL[4];
+extern char g_sliderFormatL[2];
+extern char g_listClass[8];
+extern char g_listFormatL[2];
+extern char g_listFormatS[2];
+extern char g_listTextFormatS[2];
+extern char g_listFormatLL[3];
 
 extern char *g_months[12];
 extern char g_january[8];
@@ -338,7 +338,7 @@ extern char g_october[8];
 extern char g_november[9];
 extern char g_december[9];
 extern char g_dateFormat[17];
-extern int g_deadB214;
+extern int unk_0B214;
 extern long g_fortCannonId;
 extern char *g_idfPaths[5];
 extern char g_idfShips[26];
@@ -363,37 +363,37 @@ extern char g_classObtained[15];
 extern char g_timeFormat[44];
 extern char g_we[3];
 extern char g_enemy[6];
-extern char g_fmtD1[3];
-extern char g_fmtD2[3];
-extern char g_fmtD3[3];
-extern char g_fmtD4[3];
-extern char g_fmtD5[3];
-extern char g_fmtD6[3];
-extern char g_fmtDD1[7];
-extern char g_fmtD7[3];
-extern char g_fmtDD2[7];
-extern char g_fmtD8[3];
+extern char g_resultIntFormat1[3];
+extern char g_resultIntFormat2[3];
+extern char g_resultIntFormat3[3];
+extern char g_resultIntFormat4[3];
+extern char g_resultIntFormat5[3];
+extern char g_resultIntFormat6[3];
+extern char g_resultPairFormat1[7];
+extern char g_resultIntFormat7[3];
+extern char g_resultPairFormat2[7];
+extern char g_resultIntFormat8[3];
 extern char g_close[6];
 extern char g_toolsTactic[13];
-extern char g_fmt_l1[2];
+extern char g_toolsTacticFormatL[2];
 extern char g_toolsTactic2[13];
-extern char g_fmt_l2[2];
+extern char g_toolsTactic2FormatL[2];
 extern char g_ocean[6];
 extern char g_loading[11];
-extern char g_fmt_s1[2];
+extern char g_loadingFormatS[2];
 extern char g_seaSector[11];
 extern char g_missingModule[19];
-extern char g_fmt_s2[2];
-extern char g_fmt_l3[2];
-extern char g_fmt_s3[2];
-extern char g_fmt_l4[2];
+extern char g_missingModuleFormatS[2];
+extern char g_seaSectorEventFormatL[2];
+extern char g_oceanNameFormatS[2];
+extern char g_seaSectorEventFormatL2[2];
 extern char g_fortCannon[12];
-extern char g_fmt_l5[2];
+extern char g_fortCannonFormatL[2];
 extern char g_goodsIdf[26];
 extern char g_nameField1[5];
 extern char g_itemsIdf[26];
 extern char g_nameField2[5];
-extern char g_fantomFmt[10];
+extern char g_fantomFormat[10];
 extern char g_cannonballsDead1[12];
 extern char g_grapes[7];
 extern char g_knippels[9];
@@ -412,11 +412,11 @@ extern char g_cannonballsDead2[12];
 extern char g_resourceShips1[18];
 extern char g_mode1[4];
 extern char g_cannonballs1[12];
-extern char g_llf1[4];
+extern char g_playerShipSpawnFormatLLF[4];
 extern char g_resourceShips2[18];
 extern char g_mode2[4];
 extern char g_cannonballs2[12];
-extern char g_llf2[4];
-extern char g_fmt_s4[2];
+extern char g_enemyShipSpawnFormatLLF[4];
+extern char g_resultFormatS[2];
 
 #endif
