@@ -107,9 +107,9 @@ struct CVECTOR
         return v;
     }
 
-    friend inline CVECTOR operator+(const CVECTOR &v1, const CVECTOR &v2)
+    friend inline CVECTOR operator+(const CVECTOR &lhs, const CVECTOR &rhs)
     {
-        return CVECTOR(v1.x + v2.x, v1.y + v2.y, v1.z + v2.z);
+        return CVECTOR(lhs.x + rhs.x, lhs.y + rhs.y, lhs.z + rhs.z);
     }
 
     friend inline CVECTOR operator-(const CVECTOR &v)
@@ -117,48 +117,48 @@ struct CVECTOR
         return CVECTOR(-v.x, -v.y, -v.z);
     }
 
-    friend inline CVECTOR operator-(const CVECTOR &v1, const CVECTOR &v2)
+    friend inline CVECTOR operator-(const CVECTOR &lhs, const CVECTOR &rhs)
     {
-        return CVECTOR(v1.x - v2.x, v1.y - v2.y, v1.z - v2.z);
+        return CVECTOR(lhs.x - rhs.x, lhs.y - rhs.y, lhs.z - rhs.z);
     }
 
-    friend inline CVECTOR operator*(const CVECTOR &v1, const CVECTOR &v2)
+    friend inline CVECTOR operator*(const CVECTOR &lhs, const CVECTOR &rhs)
     {
-        return CVECTOR(v1.x * v2.x, v1.y * v2.y, v1.z * v2.z);
+        return CVECTOR(lhs.x * rhs.x, lhs.y * rhs.y, lhs.z * rhs.z);
     }
 
-    friend inline CVECTOR operator*(const CVECTOR &v1, float f)
+    friend inline CVECTOR operator*(const CVECTOR &lhs, float f)
     {
-        return CVECTOR(v1.x * f, v1.y * f, v1.z * f);
+        return CVECTOR(lhs.x * f, lhs.y * f, lhs.z * f);
     }
 
-    friend inline CVECTOR operator*(float f, const CVECTOR &v1)
+    friend inline CVECTOR operator*(float f, const CVECTOR &rhs)
     {
-        return CVECTOR(v1.x * f, v1.y * f, v1.z * f);
+        return CVECTOR(rhs.x * f, rhs.y * f, rhs.z * f);
     }
 
-    friend inline CVECTOR operator/(const CVECTOR &v1, const CVECTOR &v2)
+    friend inline CVECTOR operator/(const CVECTOR &lhs, const CVECTOR &rhs)
     {
-        return CVECTOR(v1.x / v2.x, v1.y / v2.y, v1.z / v2.z);
+        return CVECTOR(lhs.x / rhs.x, lhs.y / rhs.y, lhs.z / rhs.z);
     }
 
-    friend inline CVECTOR operator/(const CVECTOR &v1, float f)
+    friend inline CVECTOR operator/(const CVECTOR &lhs, float f)
     {
-        return CVECTOR(v1.x / f, v1.y / f, v1.z / f);
+        return CVECTOR(lhs.x / f, lhs.y / f, lhs.z / f);
     }
 
-    friend inline CVECTOR operator^(const CVECTOR &v1, const CVECTOR &v2)
+    friend inline CVECTOR operator^(const CVECTOR &lhs, const CVECTOR &rhs)
     {
         CVECTOR r;
-        r.x = v1.y * v2.z - v1.z * v2.y;
-        r.y = v1.z * v2.x - v1.x * v2.z;
-        r.z = v1.x * v2.y - v1.y * v2.x;
+        r.x = lhs.y * rhs.z - lhs.z * rhs.y;
+        r.y = lhs.z * rhs.x - lhs.x * rhs.z;
+        r.z = lhs.x * rhs.y - lhs.y * rhs.x;
         return r;
     }
 
-    friend inline float operator|(const CVECTOR &v1, const CVECTOR &v2)
+    friend inline float operator|(const CVECTOR &lhs, const CVECTOR &rhs)
     {
-        return v1.x * v2.x + v1.y * v2.y + v1.z * v2.z;
+        return lhs.x * rhs.x + lhs.y * rhs.y + lhs.z * rhs.z;
     }
 };
 
