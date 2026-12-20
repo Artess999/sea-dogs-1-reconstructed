@@ -35,27 +35,27 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
-    virtual dword f5(dword a, dword b, dword c);
+    virtual dword f4(dword, dword);
+    virtual dword f5(dword, dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
 
-    void BuildBox(RECT_F r, WS_BOX *out);
+    void BuildBox(RECT_F rect, WS_BOX *out);
     void Draw();
     void SetText();
 
     dword m_id;          // +0x004
-    dword m_unused08;    // +0x008
+    dword unk_08;        // +0x008
     dword m_visible;     // +0x00C
-    char m_pad[0x74];    // +0x010 .. +0x083
+    char pad_010[0x74];  // +0x010 .. +0x083
     VAPI *m_api;         // +0x084
     SERVICE *m_service;  // +0x088
-    dword m_8C;          // +0x08C
+    dword unk_8C;        // +0x08C
     char m_text[0x100];  // +0x090 .. +0x18F
     dword m_child;       // +0x190
     dword m_color;       // +0x194
     long m_direction;    // +0x198
     float m_value;       // +0x19C
-    dword m_1A0;         // +0x1A0
+    dword unk_1A0;       // +0x1A0
     dword m_ready;       // +0x1A4
     dword m_flags;       // +0x1A8
     long m_width;        // +0x1AC
@@ -63,12 +63,12 @@ public:
     dword m_texture;     // +0x1B4
     RECT_F m_rect;       // +0x1B8 .. +0x1C7
     RECT_F m_fillRect;   // +0x1C8 .. +0x1D7
-    dword m_1D8;         // +0x1D8
-    dword m_1DC;         // +0x1DC
-    dword m_1E0;         // +0x1E0
+    dword unk_1D8;       // +0x1D8
+    dword unk_1DC;       // +0x1DC
+    dword unk_1E0;       // +0x1E0
     long m_owner;        // +0x1E4
-    dword m_1E8;         // +0x1E8
-    dword m_1EC;         // +0x1EC
+    dword unk_1E8;       // +0x1E8
+    dword unk_1EC;       // +0x1EC
     dword m_user;        // +0x1F0
 };
 

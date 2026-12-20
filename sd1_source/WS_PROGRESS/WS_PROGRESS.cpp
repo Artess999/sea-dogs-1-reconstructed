@@ -29,47 +29,47 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 // The fill box: six faces over the rectangle the visible pass computed, the
 // face colour from m_color with an opaque alpha.
-void WS_PROGRESS::BuildBox(RECT_F r, WS_BOX *out)
+void WS_PROGRESS::BuildBox(RECT_F rect, WS_BOX *out)
 {
     memset(out, 0, sizeof(WS_BOX));
 
-    dword back = m_color | 0xFF000000;
+    dword fillColor = m_color | 0xFF000000;
 
-    for (int i = 0; i < 6; ++i)
+    for (int faceIndex = 0; faceIndex < 6; ++faceIndex)
     {
-        out->face[i].color = 0;
-        out->face[i].back = back;
-        out->face[i].v = 0.5f;
-        out->face[i].u = 0.99999f;
+        out->face[faceIndex].color = 0;
+        out->face[faceIndex].back = fillColor;
+        out->face[faceIndex].v = 0.5f;
+        out->face[faceIndex].u = 0.99999f;
     }
 
-    out->face[0].x = r.left;
-    out->face[0].y = r.top;
+    out->face[0].x = rect.left;
+    out->face[0].y = rect.top;
     out->face[0].a = 0;
     out->face[0].b = 0;
 
-    out->face[1].x = r.left;
-    out->face[1].y = r.bottom;
+    out->face[1].x = rect.left;
+    out->face[1].y = rect.bottom;
     out->face[1].a = 0;
     out->face[1].b = 1.0f;
 
-    out->face[2].x = r.right;
-    out->face[2].y = r.top;
+    out->face[2].x = rect.right;
+    out->face[2].y = rect.top;
     out->face[2].a = 1.0f;
     out->face[2].b = 0;
 
-    out->face[3].x = r.right;
-    out->face[3].y = r.top;
+    out->face[3].x = rect.right;
+    out->face[3].y = rect.top;
     out->face[3].a = 1.0f;
     out->face[3].b = 0;
 
-    out->face[4].x = r.left;
-    out->face[4].y = r.bottom;
+    out->face[4].x = rect.left;
+    out->face[4].y = rect.bottom;
     out->face[4].a = 0;
     out->face[4].b = 1.0f;
 
-    out->face[5].x = r.right;
-    out->face[5].y = r.bottom;
+    out->face[5].x = rect.right;
+    out->face[5].y = rect.bottom;
     out->face[5].a = 1.0f;
     out->face[5].b = 1.0f;
 }
@@ -90,11 +90,11 @@ dword WS_PROGRESS::Init(void *api)
 
     m_api->v29(&m_width);
 
-    m_1D8 = 1;
+    unk_1D8 = 1;
 
     g_height = (float)m_width * 0.00125f;
 
-    m_1A0 = 0;
+    unk_1A0 = 0;
     m_ready = 0;
     m_texture = (dword)-1;
     m_user = 0;
@@ -104,7 +104,7 @@ dword WS_PROGRESS::Init(void *api)
     m_texture = m_service->v06("toolbar\\white-zapolnenie.tf");
 
     m_child = m_api->v35("ws_editstring", 0x40, 0);
-    m_8C = (dword)-1;
+    unk_8C = (dword)-1;
 
     m_flags = 0;
 
@@ -128,22 +128,22 @@ dword WS_PROGRESS::Realize(dword delta)
 // per call), then the caption centred in the rectangle the flags computed.
 void WS_PROGRESS::Draw()
 {
-    RECT_F r = m_rect;
+    RECT_F fillRect = m_rect;
 
-    r.left += 2.0f;
-    r.right -= 2.0f;
-    r.top += 2.0f;
-    r.bottom -= 2.0f;
+    fillRect.left += 2.0f;
+    fillRect.right -= 2.0f;
+    fillRect.top += 2.0f;
+    fillRect.bottom -= 2.0f;
 
-    float amount = (1.0f - m_value) * (r.right - r.left);
+    float emptyWidth = (1.0f - m_value) * (fillRect.right - fillRect.left);
 
     if (m_direction < 0)
-        r.left = r.left + amount;
+        fillRect.left = fillRect.left + emptyWidth;
     else
-        r.right = r.right - amount;
+        fillRect.right = fillRect.right - emptyWidth;
 
     WS_BOX box;
-    BuildBox(r, &box);
+    BuildBox(fillRect, &box);
 
     m_service->v27(0x0F, 0);
     m_service->v27(0x17, 8);
@@ -157,29 +157,29 @@ void WS_PROGRESS::Draw()
     char text[0x100];
     strcpy(text, m_text);
 
-    RECT_F t = m_rect;
+    RECT_F captionRect = m_rect;
 
-    t.left += (float)m_width * 0.0027f + 4.0f;
+    captionRect.left += (float)m_width * 0.0027f + 4.0f;
 
     if (m_flags & 2)
-        t.top += (float)m_height * 0.0027f + 4.0f;
+        captionRect.top += (float)m_height * 0.0027f + 4.0f;
 
-    t.right -= 4.0f;
+    captionRect.right -= 4.0f;
 
-    m_api->v23(t, 0);
+    m_api->v23(captionRect, 0);
 
-    float span = t.right - t.left;
+    float availableWidth = captionRect.right - captionRect.left;
 
-    long width = (long)m_api->v17(0, text);
+    long textWidth = (long)m_api->v17(0, text);
 
-    t.left += (span - (float)width) * 0.5f;
+    captionRect.left += (availableWidth - (float)textWidth) * 0.5f;
 
-    m_api->v21(0, &t, text, 0);
+    m_api->v21(0, &captionRect, text, 0);
 
     m_service->v27(0x17, 7);
 }
 
-dword WS_PROGRESS::f4(dword a, dword b)
+dword WS_PROGRESS::f4(dword, dword)
 {
 
     if (m_ready)
@@ -205,9 +205,9 @@ void WS_PROGRESS::SetText()
 
         if (widget && (flags & 4))
         {
-            float h = (float)widget->fontHeight;
+            float fontHeight = (float)widget->fontHeight;
 
-            m_rect.bottom = h * 2 + m_rect.bottom + 4.0f;
+            m_rect.bottom = fontHeight * 2 + m_rect.bottom + 4.0f;
         }
     }
 
@@ -269,13 +269,13 @@ dword WS_PROGRESS::ProcessMessage(MESSAGE *message)
 
         case 0x388:
         {
-            long len = (long)*cursor.words++;
+            long textLength = (long)*cursor.words++;
 
-            if (len >= 0x104)
-                len = 0x103;
+            if (textLength >= 0x104)
+                textLength = 0x103;
 
             memset(text, 0, 0x104);
-            memcpy(text, cursor.text, len);
+            memcpy(text, cursor.text, textLength);
 
             (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s", strlen(text) + 1, text);
 
@@ -287,7 +287,7 @@ dword WS_PROGRESS::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword WS_PROGRESS::f5(dword a, dword b, dword c)
+dword WS_PROGRESS::f5(dword, dword, dword)
 {
     return 0;
 }
