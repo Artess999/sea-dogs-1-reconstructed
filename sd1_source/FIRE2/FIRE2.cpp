@@ -6,10 +6,10 @@
 
 FIRE2_BASE::FIRE2_BASE()
 {
-    memset(m_84, 0, 0x40);
-    memset(m_104, 0, 0x0C);
+    memset(m_matrix, 0, 0x40);
+    memset(unk_104, 0, 0x0C);
     memset(&m_pos, 0, 0x18);
-    m_18 = 1;
+    unk_18 = 1;
     m_handle = -1;
 }
 
@@ -29,14 +29,14 @@ dword FIRE2_BASE::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword FIRE2_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
+dword FIRE2_BASE::SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5)
 {
-    m_pos.bits[0] = a;
-    m_pos.bits[1] = b;
-    m_pos.bits[2] = c;
-    m_dir.bits[0] = d;
-    m_dir.bits[1] = e;
-    m_dir.bits[2] = f;
+    m_pos.bits[0] = value0;
+    m_pos.bits[1] = value1;
+    m_pos.bits[2] = value2;
+    m_dir.bits[0] = value3;
+    m_dir.bits[1] = value4;
+    m_dir.bits[2] = value5;
     return 1;
 }
 
@@ -46,7 +46,7 @@ dword FIRE2_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FIRE2_BASE::f4(dword a, dword b)
+dword FIRE2_BASE::f4(dword, dword)
 {
     return 1;
 }
@@ -58,7 +58,7 @@ __declspec(dllexport) Entity *CreateEntity()
 
 dword FIRE2::Init(void *api)
 {
-    char name[260];
+    char textureName[260];
     bool variant;
 
     m_api = (VAPI *)api;
@@ -75,13 +75,13 @@ dword FIRE2::Init(void *api)
         variant = 0;
     else
         variant = 1;
-    wsprintf(name, "svecha%d.cff", variant);
+    wsprintf(textureName, "svecha%d.cff", variant);
 
-    m_handle = ((VAPI *)m_api)->v06(1, name);
+    m_handle = ((VAPI *)m_api)->v06(1, textureName);
     if (m_handle >= 0)
     {
-        m_134 = (float)m_service->v19(m_handle, m_11C, m_110);
-        memset(m_128, 0, 0x0C);
+        m_radius = (float)m_service->v19(m_handle, m_boundsB, m_boundsA);
+        memset(unk_128, 0, 0x0C);
     }
 
     m_texture[0] = m_service->v06("fire3.tf");
@@ -92,27 +92,27 @@ dword FIRE2::Init(void *api)
     if (m_texture[1] == -1)
         return 0;
 
-    m_178 = 0.07f;
-    m_158 = 0;
-    m_168 = 0;
-    m_174 = 0;
-    m_170 = 0;
-    m_16C = 0;
+    m_height = 0.07f;
+    m_textureSelector = 0;
+    m_ready = 0;
+    m_clock = 0;
+    m_generation = 0;
+    m_frame = 0;
     return 1;
 }
 
-dword FIRE2::f4(dword a, dword b)
+dword FIRE2::f4(dword, dword)
 {
 
     VEC3_UNION pos;
 
     pos.x = m_pos.x;
-    pos.y = m_pos.y + m_178;
+    pos.y = m_pos.y + m_height;
     pos.z = m_pos.z;
 
     m_service->v26(m_id);
 
-    if (!m_168)
+    if (!m_ready)
         return -1;
 
     m_service->v27(0x0F, 0);
@@ -121,7 +121,7 @@ dword FIRE2::f4(dword a, dword b)
     m_service->v27(0x14, 2);
     m_service->v27(0x0E, 0);
 
-    m_service->v11(pos.x, pos.y, pos.z, 0.05f, m_texture[m_158], 1.0f, 4, 4, m_16C);
+    m_service->v11(pos.x, pos.y, pos.z, 0.05f, m_texture[m_textureSelector], 1.0f, 4, 4, m_frame);
 
     m_service->v27(0x0E, 1);
     m_service->v27(0x1B, 0);
@@ -146,49 +146,49 @@ dword FIRE2::ProcessMessage(MESSAGE *message)
         m_dir.y = 1.0f;
         m_dir.z = 0.0f;
 
-        long frames = m_service->v20(m_handle);
+        long frameCount = m_service->v20(m_handle);
 
-        for (long i = 0; i < frames; ++i)
+        for (long i = 0; i < frameCount; ++i)
         {
-            float a;
-            float b;
-            FIRE2_FRAME *frame = (FIRE2_FRAME *)m_service->v21(&a, &b, m_handle, i);
+            float frameScale;
+            float frameAux;
+            FIRE2_FRAME *frame = (FIRE2_FRAME *)m_service->v21(&frameScale, &frameAux, m_handle, i);
 
             if (!memcmp(frame->name, "up", 3))
             {
-                m_178 = frame->value + 0.025f;
+                m_height = frame->height + 0.025f;
                 break;
             }
         }
-        m_168 = 1;
+        m_ready = 1;
     }
     return 1;
 }
 
 dword FIRE2::Realize(dword delta)
 {
-    if (!m_168)
+    if (!m_ready)
         return -1;
 
-    m_174 += (long)delta;
+    m_clock += (long)delta;
 
-    if (m_174 >= 100)
+    if (m_clock >= 100)
     {
-        m_174 = 0;
+        m_clock = 0;
 
-        if (++m_16C >= 16)
+        if (++m_frame >= 16)
         {
-            m_16C = 0;
+            m_frame = 0;
 
-            if (++m_170 >= 16)
+            if (++m_generation >= 16)
             {
-                m_170 = 0;
-                m_158 = 1;
+                m_generation = 0;
+                m_textureSelector = 1;
                 return 0;
             }
 
-            if (m_158)
-                m_158 = 0;
+            if (m_textureSelector)
+                m_textureSelector = 0;
         }
     }
     return 1;
