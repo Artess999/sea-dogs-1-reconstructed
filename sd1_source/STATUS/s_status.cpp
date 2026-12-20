@@ -40,15 +40,15 @@ __declspec(dllexport) Entity *CreateEntity(char *)
 STATUS::~STATUS()
 {
     ReleaseSurfaces();
-    if (lpFileName)
+    if (g_path)
     {
-        lpFileName->~STATUS_PATH();
-        ::operator delete(lpFileName);
+        g_path->~STATUS_PATH();
+        ::operator delete(g_path);
     }
-    if (ArgList)
+    if (g_uiFont)
     {
-        ArgList->~STATUS_FONT();
-        ::operator delete(ArgList);
+        g_uiFont->~STATUS_FONT();
+        ::operator delete(g_uiFont);
     }
     if (g_stuff)
     {
@@ -89,7 +89,7 @@ dword STATUS::Init(void *apiPtr)
     try
     {
         g_log = (LOG *)api->v12();
-        DeleteFileA(FileName);
+        DeleteFileA(g_strStatusErrFileName);
         g_api = api;
         if (!api)
             return 0;
@@ -131,27 +131,27 @@ dword STATUS::Init(void *apiPtr)
         SetCurrentSurface((dword)g_mainSurface);
 
         g_localeInfo = (GAME_INFO *)api->v31();
-        const char *lang = g_localeInfo ? g_localeInfo->m_name : aEnglish;
+        const char *lang = g_localeInfo ? g_localeInfo->m_name : g_strEnglish;
         strcpy(g_languageName, lang);
 
         char buffer[256];
-        sprintf(buffer, aResourceIniSta);
+        sprintf(buffer, g_strResourceIniStatusIni);
         if (!STATUS_FileExists(buffer))
         {
-            OutputDebugStringA(aErrorNotFoundI);
+            OutputDebugStringA(g_strErrorNotFoundStatusIni);
             return 0;
         }
 
-        lpFileName = new STATUS_PATH(buffer, g_emptyPathDir, g_localeInfo ? g_localeInfo->m_name : aEnglish_0);
-        lpFileName->GetValue(aCommon_0, aPath, ReturnedString);
-        const char *cursor = lpFileName->GetString(aCommon_1, aCursor);
-        m_cursorImage = LoadCachedImage(cursor, ReturnedString);
+        g_path = new STATUS_PATH(buffer, g_emptyPathDir, g_localeInfo ? g_localeInfo->m_name : g_strEnglish_0);
+        g_path->GetValue(g_strCommon_0, g_strIniPathKey, g_scratchBuffer);
+        const char *cursor = g_path->GetString(g_strCommon_1, g_strCursor);
+        m_cursorImage = LoadCachedImage(cursor, g_scratchBuffer);
 
         g_data = new STATUS_DATA();
         g_data->CheckAll();
 
-        ArgList = new STATUS_FONT(g_api, g_api2d);
-        ArgList->m_scale = g_scaleYBase;
+        g_uiFont = new STATUS_FONT(g_api, g_api2d);
+        g_uiFont->m_scale = g_scaleYBase;
 
         g_stuff = new CSStuff();
         g_goods = new CSGoods();
@@ -168,8 +168,8 @@ dword STATUS::Init(void *apiPtr)
         g_screenChanged = 1;
         g_currentScreen = 0;
 
-        g_textureTrans = LoadCachedImage(aTrans137Tga, ReturnedString);
-        g_textureWhite = LoadCachedImage(aWhite137Tga, ReturnedString);
+        g_textureTrans = LoadCachedImage(g_strTrans137Tga, g_scratchBuffer);
+        g_textureWhite = LoadCachedImage(g_strWhite137Tga, g_scratchBuffer);
 
         memset(g_unk_25D68, 0, sizeof(g_unk_25D68));
         STATUS_LoadGoods();
@@ -180,12 +180,12 @@ dword STATUS::Init(void *apiPtr)
     catch (int errorCode)
     {
         g_log->v01(&errorCode);
-        g_log->v01(aBoolStatusInit);
+        g_log->v01(g_strLogStatusInit);
         throw;
     }
     catch (...)
     {
-        g_log->v01(aBoolStatusInit);
+        g_log->v01(g_strLogStatusInit);
         throw;
     }
 }
@@ -207,10 +207,10 @@ dword STATUS::Realize(dword delta)
 
                 g_partyPlayer = g_player;
                 g_fontScale = 0.0f;
-                g_faceImage = LoadCachedImage(aOurfaceTga, aFaces);
+                g_faceImage = LoadCachedImage(g_strOurFaceTga, g_strFacesDir);
                 player = g_player;
                 g_playerGoldPtr = &player->m_items[0];
-                strcpy(aJonhGorynuch, player->m_title);
+                strcpy(g_playerTitle, player->m_title);
                 g_playerCrewPtr = &player->m_crewCur;
                 g_playerMonthPtr = &player->m_monthCount;
 
@@ -233,12 +233,12 @@ dword STATUS::Realize(dword delta)
             catch (int errorCode)
             {
                 g_log->v01(&errorCode);
-                g_log->v01(aStatusGetPlaye);
+                g_log->v01(g_strLogStatusGetPlayer);
                 throw;
             }
             catch (...)
             {
-                g_log->v01(aStatusGetPlaye);
+                g_log->v01(g_strLogStatusGetPlayer);
                 throw;
             }
 
@@ -297,12 +297,12 @@ dword STATUS::Realize(dword delta)
             catch (int errorCode)
             {
                 g_log->v01(&errorCode);
-                g_log->v01(aStatusGetIslan);
+                g_log->v01(g_strLogStatusGetIslandInfo);
                 throw;
             }
             catch (...)
             {
-                g_log->v01(aStatusGetIslan);
+                g_log->v01(g_strLogStatusGetIslandInfo);
                 throw;
             }
 
@@ -357,12 +357,12 @@ dword STATUS::Realize(dword delta)
     catch (int errorCode)
     {
         g_log->v01(&errorCode);
-        g_log->v01(aStatusExecuteD);
+        g_log->v01(g_strLogStatusExecute);
         throw;
     }
     catch (...)
     {
-        g_log->v01(aStatusExecuteD);
+        g_log->v01(g_strLogStatusExecute);
         throw;
     }
 }
@@ -383,12 +383,12 @@ dword STATUS::f4(dword delta, dword viewport)
     catch (int errorCode)
     {
         g_log->v01(&errorCode);
-        g_log->v01(aStatusRealizeD);
+        g_log->v01(g_strLogStatusRealize);
         throw;
     }
     catch (...)
     {
-        g_log->v01(aStatusRealizeD);
+        g_log->v01(g_strLogStatusRealize);
         throw;
     }
 }
@@ -420,12 +420,12 @@ dword STATUS::ProcessMessage(MESSAGE *message)
     catch (int errorCode)
     {
         g_log->v01(&errorCode);
-        g_log->v01(aStatusProcessm);
+        g_log->v01(g_strLogStatusProcessMessage);
         throw;
     }
     catch (...)
     {
-        g_log->v01(aStatusProcessm);
+        g_log->v01(g_strLogStatusProcessMessage);
         throw;
     }
 }
@@ -441,12 +441,12 @@ dword STATUS::f5(dword iMsg, dword wParam, dword lParam)
     catch (int errorCode)
     {
         g_log->v01(&errorCode);
-        g_log->v01(aStatusProcessm_0);
+        g_log->v01(g_strLogStatusProcessMessage_0);
         throw;
     }
     catch (...)
     {
-        g_log->v01(aStatusProcessm_0);
+        g_log->v01(g_strLogStatusProcessMessage_0);
         throw;
     }
 }

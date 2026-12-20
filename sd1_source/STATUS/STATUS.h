@@ -550,8 +550,8 @@ extern VAPI *g_api;                       // 0x10025EC0
 extern VAPI_DISPATCH_OBJECT *g_dispatch;  // 0x10025EC4
 extern API2D *g_api2d;                    // 0x10025EC8
 extern LOG *g_log;                        // 0x10025638
-extern STATUS_FONT *ArgList;              // 0x10025EDC
-extern STATUS_PATH *lpFileName;           // 0x10025EBC
+extern STATUS_FONT *g_uiFont;             // 0x10025EDC
+extern STATUS_PATH *g_path;               // 0x10025EBC
 extern STATUS_DATA *g_data;               // 0x1002451C
 extern STATUS_PLAYER *g_player;           // 0x10025EF4
 extern STATUS_UI_MANAGER g_ui;            // 0x100242C8
@@ -565,7 +565,7 @@ extern int g_defaultValueC;               // 0x10023468
 extern float g_scaleX;                    // 0x1002346C
 extern float g_scaleY;                    // 0x10023470
 extern dword g_currentSurface;            // 0x10023474
-extern char ReturnedString[0x1000];       // 0x10024528
+extern char g_scratchBuffer[0x1000];      // 0x10024528
 
 extern CLogBook *g_logBook;  // 0x10025EF0
 extern CSChest *g_chest;     // 0x10025EEC
