@@ -181,7 +181,7 @@ extern dword g_screenSwitchPending;
 extern dword g_lastFrameDelta;
 extern dword g_pendingScreen;
 extern dword g_defaultFaceImage;
-extern dword g_playerTimeAccum;
+extern dword g_playerExperience;
 extern void *g_gameObject;
 extern dword g_playerItems;
 extern dword g_framesPerSecond;
