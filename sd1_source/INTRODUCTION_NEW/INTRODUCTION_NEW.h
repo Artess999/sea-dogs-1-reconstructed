@@ -4,4 +4,6 @@
 #include "data_externs.h"
 #include "introduction_types.h"
 
+extern "C" void __fastcall IgnoreTextNotify(void *widget, dword user);
+
 #endif

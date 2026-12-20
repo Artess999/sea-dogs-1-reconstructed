@@ -15,10 +15,10 @@ INTRO_TEXTBOX::~INTRO_TEXTBOX()
 {
 }
 
-int INTRO_TEXTBOX::Setup(dword a2, RECT *rect, const char *fontName, int fontSize, dword surface, INTRO_NOTIFY callback,
-                         void *user)
+int INTRO_TEXTBOX::Setup(dword controlId, RECT *rect, const char *fontName, int fontSize, dword surface,
+                         INTRO_NOTIFY callback, void *user)
 {
-    m_17C = a2;
+    m_17C = controlId;
     m_rect = *rect;
     m_28 = 0x10;
     m_maxLen = 0x1000;
@@ -38,7 +38,7 @@ int INTRO_TEXTBOX::Setup(dword a2, RECT *rect, const char *fontName, int fontSiz
     strcpy(m_fontName, fontName);
     m_mode = 0;
     m_measuredHeight = 0;
-    m_font->Measure(m_fontName, fontSize, 1, aAbcd, 0, &m_measuredHeight);
+    m_font->Measure(m_fontName, fontSize, 1, g_strSampleText, 0, &m_measuredHeight);
     m_lineHeight = m_measuredHeight;
     if (m_lineHeight <= 0)
         m_lineHeight = fontSize;
@@ -52,113 +52,114 @@ int INTRO_TEXTBOX::Setup(dword a2, RECT *rect, const char *fontName, int fontSiz
     return 1;
 }
 
-int INTRO_TEXTBOX::Layout(int, const char *a3, int)
+int INTRO_TEXTBOX::Layout(int mode, const char *text, int maxHeight)
 {
-    const char *v4 = a3;
+    const char *scan = text;
     char line[1024];
     line[0] = 0;
-    if (!strlen(a3))
+    if (!strlen(text))
         return 0;
 
-    m_lines[0].start = a3;
+    m_lines[0].start = text;
     int fontId = m_font->GetFontId(m_fontName, m_fontSize);
     if (fontId < 0)
         return 0;
 
-    int v8 = 2 * (m_rect.right - m_rect.left) - 20;
+    int maxWidth = 2 * (m_rect.right - m_rect.left) - 20;
     INTRO_FONT_ENTRY *fe = &m_font->m_fonts[fontId];
     INTRO_GLYPH *glyphs = fe->glyphs;
     int lineIndex = 0;
 
     while (1)
     {
-        int v10 = 0;
-        int v11 = 0;
+        int lineWidth = 0;
+        int charCount = 0;
         line[0] = 0;
-        for (; v10 < v8; ++v11)
+        for (; lineWidth < maxWidth; ++charCount)
         {
-            char v12 = *v4;
-            if (!*v4)
+            char ch = *scan;
+            if (!*scan)
                 break;
-            if (v12 == 13 || v12 == 10)
+            if (ch == 13 || ch == 10)
             {
-                ++v4;
+                ++scan;
                 break;
             }
-            v10 += glyphs[(unsigned char)*v4++].cx;
+            lineWidth += glyphs[(unsigned char)*scan++].cx;
         }
 
-        int v13 = v11;
-        const char *v14 = v4;
-        int v22 = v11;
-        if (*v4)
+        int breakCount = charCount;
+        const char *breakScan = scan;
+        int prevCount = charCount;
+        if (*scan)
         {
-            int v15 = (v11 == 0);
+            int lineEmpty = (charCount == 0);
             bool lineKept = false;
-            if (v11 > 0)
+            if (charCount > 0)
             {
                 while (1)
                 {
-                    unsigned char v16 = (unsigned char)*(v14 - 1);
-                    if (!v16)
+                    unsigned char prevChar = (unsigned char)*(breakScan - 1);
+                    if (!prevChar)
                         break;
-                    if ((v16 < 0x41 || v16 > 0x5A) && (v16 < 0x61 || v16 > 0x7A) && (v16 < 0x30 || v16 > 0x39)
-                        && (v16 < 0xC0 || v16 > 0xDF) && (v16 < 0xE0))
+                    if ((prevChar < 0x41 || prevChar > 0x5A) && (prevChar < 0x61 || prevChar > 0x7A)
+                        && (prevChar < 0x30 || prevChar > 0x39) && (prevChar < 0xC0 || prevChar > 0xDF)
+                        && (prevChar < 0xE0))
                     {
-                        char *v17 = strchr(Str, (unsigned char)*(v14 - 1));
-                        v13 = v22;
-                        if (!v17)
+                        char *punctPos = strchr(g_strPunctuationChars, (unsigned char)*(breakScan - 1));
+                        breakCount = prevCount;
+                        if (!punctPos)
                             break;
                     }
-                    v10 -= glyphs[(unsigned char)*v14].cx;
-                    --v14;
-                    v22 = --v13;
-                    if (v13 <= 0)
+                    lineWidth -= glyphs[(unsigned char)*breakScan].cx;
+                    --breakScan;
+                    prevCount = --breakCount;
+                    if (breakCount <= 0)
                         break;
                 }
-                if (v13 > 0)
+                if (breakCount > 0)
                 {
-                    v4 = v14;
-                    v11 = v13;
+                    scan = breakScan;
+                    charCount = breakCount;
                     lineKept = true;
                 }
                 else
                 {
-                    v15 = (v11 == 0);
+                    lineEmpty = (charCount == 0);
                 }
             }
-            if (!lineKept && !v15)
+            if (!lineKept && !lineEmpty)
             {
                 do
                 {
-                    if (v10 <= v8)
+                    if (lineWidth <= maxWidth)
                         break;
-                    v10 -= glyphs[(unsigned char)*v4].cx;
-                    --v11;
-                    --v4;
-                } while (v11);
+                    lineWidth -= glyphs[(unsigned char)*scan].cx;
+                    --charCount;
+                    --scan;
+                } while (charCount);
             }
         }
-        if (*v4 == ' ')
+        if (*scan == ' ')
         {
-            char v18;
+            char skippedChar;
             do
             {
-                v18 = *++v4;
-            } while (v18 == ' ');
+                skippedChar = *++scan;
+            } while (skippedChar == ' ');
         }
-        if (v11)
+        if (charCount)
         {
-            if (line[v11 - 1] == 13)
-                --v11;
-            if (v11 && line[v11 - 1] == 10)
-                --v11;
+            if (line[charCount - 1] == 13)
+                --charCount;
+            if (charCount && line[charCount - 1] == 10)
+                --charCount;
         }
-        m_lines[lineIndex].count = v11;
-        m_lines[lineIndex].width = v10;
-        m_lines[lineIndex + 1].start = v4;
+        m_lines[lineIndex].count = charCount;
+        m_lines[lineIndex].width = lineWidth;
+        m_lines[lineIndex + 1].start = scan;
         ++lineIndex;
-        if (!*v4 || lineIndex >= 511)
+        if (!*scan || lineIndex >= 511)
             return lineIndex;
     }
 }
@@ -188,18 +189,18 @@ void INTRO_TEXTBOX::Update()
 
     if (m_relayout)
     {
-        int v2;
+        int newLineCount;
         if (m_mode == 0)
         {
-            v2 = Layout(21, m_text, m_maxHeight);
+            newLineCount = Layout(21, m_text, m_maxHeight);
         }
         else
         {
             memset(m_maskedText, '*', strlen(m_text));
             m_maskedText[strlen(m_text)] = 0;
-            v2 = Layout(21, m_maskedText, m_maxHeight);
+            newLineCount = Layout(21, m_maskedText, m_maxHeight);
         }
-        m_lineCount = v2;
+        m_lineCount = newLineCount;
         m_relayout = 0;
     }
 
@@ -425,10 +426,10 @@ dword INTRO_TEXTBOX::ProcessMessage(int *point, dword event, dword x, dword y)
         case 0x113:
             if (m_50)
             {
-                dword v = (GetTickCount() % 0x1F4) > 0xFA ? 1 : 0;
-                if (m_blinkState != (int)v)
+                dword blinkOn = (GetTickCount() % 0x1F4) > 0xFA ? 1 : 0;
+                if (m_blinkState != (int)blinkOn)
                 {
-                    m_blinkState = v;
+                    m_blinkState = blinkOn;
                     m_redraw = 1;
                 }
             }

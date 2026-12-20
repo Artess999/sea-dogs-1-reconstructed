@@ -48,83 +48,84 @@ dword __fastcall CreateManagedSurface(RECT *rect)
     return result;
 }
 
-void __fastcall ClipRects(RECT *a1, RECT *a2, RECT *a3)
+void __fastcall ClipRects(RECT *srcRect, RECT *dstRect, RECT *clipRect)
 {
-    int v5, v6, v7, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21;
-    float v22, v8;
+    int dstLeft, dstWidth, dstHeight, clipTop, origDstLeft, clipRight, clipBottom, dstTop, clipLeft, srcLeft, srcTop,
+        srcRight, srcBottom;
+    float srcScaleX, srcScaleY;
 
-    v14 = a3->right;
-    v15 = a3->bottom;
-    v17 = a3->left;
-    v5 = a2->left;
-    v16 = a2->top;
-    v6 = a2->right - a2->left;
-    v7 = a2->bottom - a2->top;
-    v12 = a3->top;
-    v20 = a1->right;
-    v18 = a1->left;
-    v21 = a1->bottom;
-    v13 = a2->left;
-    v19 = a1->top;
-    v22 = (float)v6 / (float)(v20 - a1->left);
-    v8 = (float)v7 / (float)(v21 - v19);
-    if (v22 != 0.0f)
-        v22 = 1.0f / v22;
-    if (v8 != 0.0f)
-        v8 = 1.0f / v8;
-    if (v5 < v17)
+    clipRight = clipRect->right;
+    clipBottom = clipRect->bottom;
+    clipLeft = clipRect->left;
+    dstLeft = dstRect->left;
+    dstTop = dstRect->top;
+    dstWidth = dstRect->right - dstRect->left;
+    dstHeight = dstRect->bottom - dstRect->top;
+    clipTop = clipRect->top;
+    srcRight = srcRect->right;
+    srcLeft = srcRect->left;
+    srcBottom = srcRect->bottom;
+    origDstLeft = dstRect->left;
+    srcTop = srcRect->top;
+    srcScaleX = (float)dstWidth / (float)(srcRight - srcRect->left);
+    srcScaleY = (float)dstHeight / (float)(srcBottom - srcTop);
+    if (srcScaleX != 0.0f)
+        srcScaleX = 1.0f / srcScaleX;
+    if (srcScaleY != 0.0f)
+        srcScaleY = 1.0f / srcScaleY;
+    if (dstLeft < clipLeft)
     {
-        a2->left = v17;
-        a1->left = (long)((double)v18 - (double)(v5 - v17) * v22);
-        v5 = v13;
+        dstRect->left = clipLeft;
+        srcRect->left = (long)((double)srcLeft - (double)(dstLeft - clipLeft) * srcScaleX);
+        dstLeft = origDstLeft;
     }
-    if (v16 < v12)
+    if (dstTop < clipTop)
     {
-        a2->top = v12;
-        v5 = v13;
-        a1->top = (long)((double)v19 - (double)(v16 - v12) * v8);
+        dstRect->top = clipTop;
+        dstLeft = origDstLeft;
+        srcRect->top = (long)((double)srcTop - (double)(dstTop - clipTop) * srcScaleY);
     }
-    if (v6 + v5 > v14)
+    if (dstWidth + dstLeft > clipRight)
     {
-        a2->right = v14;
-        a1->right = (long)((double)v20 - (double)(v5 + v6 - v14) * v22);
+        dstRect->right = clipRight;
+        srcRect->right = (long)((double)srcRight - (double)(dstLeft + dstWidth - clipRight) * srcScaleX);
     }
-    if (v16 + v7 > v15)
+    if (dstTop + dstHeight > clipBottom)
     {
-        a2->bottom = v15;
-        a1->bottom = (long)((double)v21 - (double)(v16 + v7 - v15) * v8);
+        dstRect->bottom = clipBottom;
+        srcRect->bottom = (long)((double)srcBottom - (double)(dstTop + dstHeight - clipBottom) * srcScaleY);
     }
 }
 
-int __fastcall BlitSurface(int a1, int a2, RECT *a3, int a4, int dy, int a6)
+int __fastcall BlitSurface(int destSurface, int srcImage, RECT *clipRect, int dx, int dy, int flags)
 {
     int result = 0;
-    RECT v9;
-    RECT rc;
-    if (a1 >= -2 && a2 >= 0)
+    RECT srcRect;
+    RECT dstRect;
+    if (destSurface >= -2 && srcImage >= 0)
     {
-        g_api2dGlobal->v07(a2, &v9);
-        rc = v9;
-        OffsetRect(&rc, a4, dy);
-        ClipRects(&v9, &rc, a3);
-        result = (int)g_api2dGlobal->v05(0, a1, a2, &rc, &v9, a6);
+        g_api2dGlobal->v07(srcImage, &srcRect);
+        dstRect = srcRect;
+        OffsetRect(&dstRect, dx, dy);
+        ClipRects(&srcRect, &dstRect, clipRect);
+        result = (int)g_api2dGlobal->v05(0, destSurface, srcImage, &dstRect, &srcRect, flags);
     }
     return result;
 }
 
-int __fastcall BlitRect(int a1, int a2, RECT *a3, dword, dword, dword a6)
+int __fastcall BlitRect(int destSurface, int srcSurface, RECT *rect, dword, dword, dword flags)
 {
     int result = 0;
-    RECT v12;
-    RECT v13;
-    RECT v14;
-    if (a1 >= -2 && a2 >= 0)
+    RECT srcRect;
+    RECT dstRect;
+    RECT surfaceBounds;
+    if (destSurface >= -2 && srcSurface >= 0)
     {
-        v12 = *a3;
-        v13 = *a3;
-        g_api2dGlobal->v07(a1, &v14);
-        ClipRects(&v12, &v13, &v14);
-        result = (int)g_api2dGlobal->v05(0, a1, a2, &v13, &v12, a6);
+        srcRect = *rect;
+        dstRect = *rect;
+        g_api2dGlobal->v07(destSurface, &surfaceBounds);
+        ClipRects(&srcRect, &dstRect, &surfaceBounds);
+        result = (int)g_api2dGlobal->v05(0, destSurface, srcSurface, &dstRect, &srcRect, flags);
     }
     return result;
 }
