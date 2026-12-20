@@ -12,7 +12,9 @@
 union WS_BACKGROUND_MESSAGE_CURSOR
 {
     dword *words;
+    float *floats;
     char *text;
+    MESSAGE_PAYLOAD_RECT *rectPayload;
 };
 
 #include "ws_background_types.h"

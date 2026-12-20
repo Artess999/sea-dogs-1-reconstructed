@@ -13,6 +13,8 @@ union WS_HMENU_MESSAGE_CURSOR
 {
     dword *words;
     char *text;
+    void **pointers;
+    MESSAGE_PAYLOAD_RECT *rectPayload;
 };
 
 // The vapi release entry (slot 0xB4): cdecl, api as its first stack argument.

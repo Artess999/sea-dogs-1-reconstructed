@@ -326,7 +326,7 @@ dword WS_BUTTON::ProcessMessage(MESSAGE *message)
     {
         case 0x38A:
             m_10E8 = cursor.words[0];
-            m_10F0 = (void *)cursor.words[1];
+            m_10F0 = cursor.pointers[1];
             goto done;
 
         case 0x38B:
@@ -345,8 +345,8 @@ dword WS_BUTTON::ProcessMessage(MESSAGE *message)
             break;
 
         case 0x387:
-            m_textRect = *(RECT_F *)&cursor.words[1];
-            m_rect = *(RECT_F *)&cursor.words[1];
+            m_textRect = cursor.rectPayload->rect;
+            m_rect = cursor.rectPayload->rect;
 
             m_rect.left = m_rect.left * (float)m_10C8;
             m_rect.right = m_rect.right * (float)m_10C8;

@@ -235,7 +235,7 @@ dword WS_VMENU::ProcessMessage(MESSAGE *message)
     {
         case 0x38A:
             m_target = cursor.words[0];
-            m_handle = (void *)cursor.words[1];
+            m_handle = cursor.pointers[1];
             return 0;
 
         case 0x385:
@@ -245,7 +245,7 @@ dword WS_VMENU::ProcessMessage(MESSAGE *message)
 
         case 0x387:
         {
-            m_clip = *(RECT_F *)&cursor.words[1];
+            m_clip = cursor.rectPayload->rect;
             (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_bg, m_id, "s", 0x10, &m_clip);
 
             m_api->v29(size);

@@ -901,20 +901,20 @@ dword VideoCamera::ProcessMessage(MESSAGE *message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
-    dword *payload = &message->reserved;
-    float *payloadF = (float *)&message->reserved;
+    VIDEO_MESSAGE_CURSOR cursor;
+    cursor.words = &message->reserved;
 
     switch (head.type)
     {
         case 0x0E:
         {
-            memcpy(&m_1C0, &message->reserved, sizeof(m_1C0));
+            memcpy(&m_1C0, cursor.words, sizeof(m_1C0));
             m_values.pos[0] = m_1C0.x;
             m_values.pos[1] = m_1C0.y;
             m_values.pos[2] = m_1C0.z;
-            m_values.pitch = payloadF[3];
-            m_values.yaw = payloadF[4];
-            m_values.roll = payloadF[5];
+            m_values.pitch = cursor.floats[3];
+            m_values.yaw = cursor.floats[4];
+            m_values.roll = cursor.floats[5];
             return 1;
         }
 
@@ -986,7 +986,7 @@ dword VideoCamera::ProcessMessage(MESSAGE *message)
         }
 
         case 0x14:
-            m_158 = payloadF[0];
+            m_158 = cursor.floats[0];
             return 1;
 
         case 0x17:
@@ -995,13 +995,13 @@ dword VideoCamera::ProcessMessage(MESSAGE *message)
 
         case 0x7EA:
         {
-            if (payload[0] != 0)
+            if (cursor.words[0] != 0)
             {
-                m_164 = (long)payload[1];
+                m_164 = (long)cursor.words[1];
                 return 1;
             }
-            m_15C = (long)payload[1];
-            m_160 = (long)payload[1];
+            m_15C = (long)cursor.words[1];
+            m_160 = (long)cursor.words[1];
             if (m_1CC < 0)
             {
                 m_1CC = (long)m_api->v35(g_targetMsg, 0x40, 0);
@@ -1020,7 +1020,7 @@ dword VideoCamera::ProcessMessage(MESSAGE *message)
         }
 
         case 0x7ED:
-            (VAPI_EVENT_OF(m_api))(m_api, 13, m_1CC, -1, g_llMsg, payload[0], 0);
+            (VAPI_EVENT_OF(m_api))(m_api, 13, m_1CC, -1, g_llMsg, cursor.words[0], 0);
             return 1;
 
         default:

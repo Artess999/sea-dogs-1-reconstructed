@@ -269,11 +269,11 @@ dword L_FLARE::ProcessMessage(MESSAGE *message)
     if (head.type == 0x0E)
     {
         cursor.words++;
-        m_sun.x = *(float *)&cursor.words[0];
+        m_sun.x = cursor.floats[0];
         cursor.words++;
         m_sunValid = 1;
-        m_sun.y = *(float *)&cursor.words[0];
-        m_sun.z = *(float *)&cursor.words[1];
+        m_sun.y = cursor.floats[0];
+        m_sun.z = cursor.floats[1];
     }
     return 1;
 }

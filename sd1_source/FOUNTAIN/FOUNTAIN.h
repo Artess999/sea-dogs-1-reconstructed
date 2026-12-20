@@ -13,6 +13,7 @@
 union FOUNTAIN_MESSAGE_CURSOR
 {
     dword *words;
+    float *floats;
 };
 
 // FOUNTAIN.dll: a sea fountain particle emitter. One entity (0xE0 bytes)

@@ -57,8 +57,8 @@ dword EXP_PIECE::ProcessMessage(MESSAGE *message)
         memcpy(m_value, cursor.words, 6 * sizeof(float));
         cursor.words += 6;
 
-        float scale = *(float *)cursor.words++;
-        float spread = *(float *)cursor.words;
+        float scale = *cursor.floats++;
+        float spread = *cursor.floats;
 
         float c1 = (float)cos(m_value[4]);
         float s1 = (float)sin(m_value[4]);

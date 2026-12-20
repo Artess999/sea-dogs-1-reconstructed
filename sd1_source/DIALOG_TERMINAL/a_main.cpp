@@ -503,8 +503,9 @@ dword DIALOG_TERMINAL::ProcessMessage(MESSAGE *message)
     if (!message)
         return 0;
     MESSAGE_HEAD head = message->head;
-    int *length = (int *)&message->reserved;
-    char *payload = (char *)&message->argument;
+    DT_MESSAGE_CURSOR cursor = {&message->reserved};
+    int *length = cursor.ints;
+    char *payload = cursor.payload->payload;
     switch ((int)head.type)
     {
         case 7:
@@ -513,8 +514,8 @@ dword DIALOG_TERMINAL::ProcessMessage(MESSAGE *message)
             const char *p = payload;
             strcpy(v15, p);
             const char *q = p + offset;
-            dword len = *(dword *)q;
             DT_MESSAGE_ITEM *item = (DT_MESSAGE_ITEM *)q;
+            dword len = item->length;
             strcpy(String1, item->text);
             strcpy(v15, item->text + len + 4);
             return 0;
@@ -554,9 +555,12 @@ dword DIALOG_TERMINAL::ProcessMessage(MESSAGE *message)
             }
             return 0;
         case 1:
+        {
             strcpy(m_dialogName, payload);
-            m_dialogId = *(dword *)(payload + *length);
+            DT_MESSAGE_ITEM *item = (DT_MESSAGE_ITEM *)(payload + *length);
+            m_dialogId = item->length;
             return 0;
+        }
         case 0x38D:
             return 0;
         case 0x2329:

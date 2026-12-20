@@ -95,20 +95,21 @@ dword ACTION_EDITOR::ProcessMessage(MESSAGE *message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
-    byte *cursor = (byte *)&message->reserved;
+    ACTION_EDITOR_MESSAGE_CURSOR cursor;
+    cursor.words = &message->reserved;
 
     switch ((int)head.type)
     {
         case 0x38D:
         {
-            int reserved = *(int *)cursor;
-            cursor += 8;
+            int reserved = *cursor.ints;
+            cursor.bytes += 8;
             (VAPI_EVENT_OF(m_extra))(m_extra, 0x20, 2, m_04, 0);
             (VAPI_EVENT_OF(m_api))(m_api, 0x20, 0, m_04, 0);
 
             if (head.command == (dword)m_actionList)
             {
-                strcpy(m_name, (char *)(cursor + 4));
+                strcpy(m_name, cursor.text + 4);
                 BuildMenu();
                 BuildActionContent(m_name);
                 return 0;
@@ -221,10 +222,10 @@ dword ACTION_EDITOR::ProcessMessage(MESSAGE *message)
 
                     case 2:
                     {
-                        dword len = *(dword *)cursor;
+                        dword len = *cursor.words;
                         memcpy(m_buffer + m_used, &len, sizeof(len));
                         m_used += 4;
-                        memcpy(m_buffer + m_used, cursor + 4, len);
+                        memcpy(m_buffer + m_used, cursor.bytes + 4, len);
                         m_used += len;
                         BuildWizard();
                         char *format = g_types[m_selectedType].format;
@@ -259,8 +260,8 @@ dword ACTION_EDITOR::ProcessMessage(MESSAGE *message)
         case 0x393:
             if (head.command == (dword)m_nameEdit)
             {
-                cursor += 4;
-                strcpy(m_name, (char *)cursor);
+                cursor.bytes += 4;
+                strcpy(m_name, cursor.text);
                 strcat(m_name, ".act");
                 char FileName[260];
                 wsprintfA(FileName, aResourceAction_1, m_name);
@@ -284,18 +285,18 @@ dword ACTION_EDITOR::ProcessMessage(MESSAGE *message)
                 {
                     case 4:
                     {
-                        cursor += 4;
-                        int value = atol((char *)cursor);
+                        cursor.bytes += 4;
+                        int value = atol(cursor.text);
                         memcpy(m_buffer + m_used, &value, sizeof(value));
                         m_used += 4;
                         break;
                     }
                     case 6:
                     {
-                        dword len = *(dword *)cursor;
+                        dword len = *cursor.words;
                         memcpy(m_buffer + m_used, &len, sizeof(len));
                         m_used += 4;
-                        memcpy(m_buffer + m_used, cursor + 4, len);
+                        memcpy(m_buffer + m_used, cursor.bytes + 4, len);
                         m_used += len;
                         BuildWizard();
                         int formatLen = (int)strlen(g_types[m_selectedType].format);
@@ -322,13 +323,13 @@ dword ACTION_EDITOR::ProcessMessage(MESSAGE *message)
 
         case 0x396:
             if (head.command == (dword)m_contentList)
-                DeleteActionRecord((int)*(dword *)cursor);
+                DeleteActionRecord((int)*cursor.words);
             return 0;
 
         case 0x1F40:
-            memcpy(m_buffer + m_used, cursor, sizeof(dword));
+            memcpy(m_buffer + m_used, cursor.words, sizeof(dword));
             m_used += 4;
-            memcpy(m_buffer + m_used, cursor + 4, 0x48);
+            memcpy(m_buffer + m_used, cursor.bytes + 4, 0x48);
             m_used += 0x48;
             break;
     }

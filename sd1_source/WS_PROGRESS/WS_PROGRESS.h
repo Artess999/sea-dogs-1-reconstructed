@@ -12,7 +12,9 @@
 union WS_PROGRESS_MESSAGE_CURSOR
 {
     dword *words;
+    float *floats;
     char *text;
+    MESSAGE_PAYLOAD_RECT *rectPayload;
 };
 
 // One face of a six-face box, same field order as the other WS modules.

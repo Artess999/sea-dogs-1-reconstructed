@@ -51,6 +51,7 @@ struct CANCLOUDS_PARTICLE
 // radius and angle.
 union CANCLOUDS_MESSAGE_CURSOR
 {
+    dword *words;
     float *floats;
 };
 

@@ -14,6 +14,8 @@ union WS_SLIDER_MESSAGE_CURSOR
 {
     dword *words;
     char *text;
+    void **pointers;
+    MESSAGE_PAYLOAD_RECT *rectPayload;
 };
 
 // One face of a six-face box, same field order as the other WS modules.

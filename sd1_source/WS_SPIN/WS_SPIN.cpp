@@ -194,7 +194,7 @@ dword WS_SPIN::ProcessMessage(MESSAGE *message)
 
         case 0x38A:
             m_FC = cursor.words[0];
-            m_owner = (void *)cursor.words[1];
+            m_owner = cursor.pointers[1];
             return 0;
 
         case 0x38D:

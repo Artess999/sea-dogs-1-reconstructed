@@ -88,7 +88,7 @@ dword CANCLOUDS::ProcessMessage(MESSAGE *message)
 
     if (head.type == 0x0E)
     {
-        cursor.floats = (float *)&message->reserved;
+        cursor.words = &message->reserved;
 
         m_8C = *cursor.floats++;
         m_90 = *cursor.floats++;

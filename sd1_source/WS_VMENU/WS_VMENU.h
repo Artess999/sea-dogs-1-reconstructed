@@ -14,6 +14,8 @@ union WS_VMENU_MESSAGE_CURSOR
 {
     dword *words;
     char *text;
+    void **pointers;
+    MESSAGE_PAYLOAD_RECT *rectPayload;
 };
 
 // A radio-button column: one of the rows is selected (m_current), there is no

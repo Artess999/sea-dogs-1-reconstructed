@@ -159,6 +159,13 @@ struct DT_MESSAGE_ITEM
     char text[1];  // +0x04
 };
 
+union DT_MESSAGE_CURSOR
+{
+    dword *words;
+    int *ints;
+    DT_MESSAGE_PAYLOAD *payload;
+};
+
 // The dialog terminal entity. 0x6ADA4 bytes.
 class DIALOG_TERMINAL : public Entity
 {

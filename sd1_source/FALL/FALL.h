@@ -8,6 +8,13 @@
 #include "message.h"
 #include "vapi.h"
 
+// Typed cursor over the message payload starting at message->reserved.
+union FALL_MESSAGE_CURSOR
+{
+    dword *words;
+    float *floats;
+};
+
 // FALL.dll: sea-current / falling-water physics entity. The 0x18C-byte
 // object owns a 4x4 transform matrix, a 3-axis extent, position and velocity
 // pairs, and a few simulation vectors driven by message 0x0E.

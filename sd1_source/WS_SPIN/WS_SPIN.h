@@ -17,6 +17,7 @@ union WS_SPIN_MESSAGE_CURSOR
     MESSAGE_PAYLOAD_STRING *string;
     MESSAGE_PAYLOAD_RECT *rect;
     char *bytes;
+    void **pointers;
 };
 
 // The v1 spin widget: a value with min/max, two arrow buttons and a lazily

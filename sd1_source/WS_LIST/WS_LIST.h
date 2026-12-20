@@ -9,6 +9,15 @@
 #include "vapi.h"
 #include "service.h"
 
+// Typed cursor over the message payload starting at message->reserved.
+union WS_LIST_MESSAGE_CURSOR
+{
+    dword *words;
+    char *text;
+    RECT_F *rect;
+    void **pointers;
+};
+
 class WS_LIST : public Entity
 {
 public:

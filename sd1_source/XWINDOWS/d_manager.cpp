@@ -63,23 +63,23 @@ dword XWINDOWS::ProcessMessage(MESSAGE *message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
-    dword *arg = &message->reserved;
+    XWINDOWS_MESSAGE_CURSOR cursor = {&message->reserved};
 
     switch (head.type)
     {
         case 0x0C:
-            RemoveItem((long)*arg);
+            RemoveItem((long)*cursor.words);
             return 0;
 
         case 0x13:
-            MoveItem((long)*arg);
+            MoveItem((long)*cursor.words);
             return 0;
 
         case 0x21:
         {
-            strcpy(g_windowName, (char *)&arg[1]);
+            strcpy(g_windowName, cursor.text + 4);
 
-            XW_WIDGET *item = CreateWidget((char *)&arg[1]);
+            XW_WIDGET *item = CreateWidget(cursor.text + 4);
 
             if (!item)
                 return (dword)-1;

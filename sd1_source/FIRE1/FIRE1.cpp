@@ -200,7 +200,7 @@ dword FIRE1::ProcessMessage(MESSAGE *message)
 
     if (head.type == 0x0E)
     {
-        cursor.floats = (float *)&message->reserved;
+        cursor.words = &message->reserved;
 
         m_pos.x = *cursor.floats++;
         m_pos.y = *cursor.floats++;

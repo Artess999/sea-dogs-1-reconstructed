@@ -52,9 +52,9 @@ dword FOUNTAIN::ProcessMessage(MESSAGE *message)
     if (message->head.type == 0x0E)
     {
         VEC3_UNION vec;
-        vec.x = *(float *)&cursor.words[0];
+        vec.x = cursor.floats[0];
         vec.y = 0.0f;
-        vec.z = *(float *)&cursor.words[1];
+        vec.z = cursor.floats[1];
 
         m_service3->v01((char *)"fountain", vec.f, 0);
         Spawn(vec.x, vec.z);

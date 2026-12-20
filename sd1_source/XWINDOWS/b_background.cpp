@@ -214,36 +214,36 @@ dword WS_BACKGROUND::ProcessMessage(MESSAGE *message)
     if (!message)
         return (dword)-1;
 
-    dword *arg = &message->reserved;
+    XWINDOWS_MESSAGE_CURSOR cursor = {&message->reserved};
     MESSAGE_HEAD msg = message->head;
 
     switch (msg.type)
     {
         case 0x398:
-            m_enabled = *arg;
+            m_enabled = *cursor.words;
             return 0;
 
         case 0x397:
-            if (*arg == 0)
+            if (*cursor.words == 0)
                 m_altTexture = 0;
             else
                 m_altTexture = 1;
             return 0;
 
         case 0x385:
-            m_flags = *arg;
+            m_flags = *cursor.words;
             return 0;
 
         case 0x386:
-            arg++;
-            m_area = *(RECT_F *)arg;
+            ++cursor.words;
+            m_area = *cursor.rect;
             QuadBand();
             return 0;
 
         case 0x387:
         {
-            arg++;
-            m_area = *(RECT_F *)arg;
+            ++cursor.words;
+            m_area = *cursor.rect;
 
             long size[2];
             m_api->v29(size);
@@ -260,24 +260,24 @@ dword WS_BACKGROUND::ProcessMessage(MESSAGE *message)
 
         case 0x388:
         {
-            long len = (long)*arg++;
+            long len = (long)*cursor.words++;
 
             if (len >= 0x104)
                 len = 0x103;
 
             memset(m_text, 0, sizeof(m_text));
-            memcpy(m_text, arg, len);
+            memcpy(m_text, cursor.text, len);
 
             m_textOn = 1;
             return 0;
         }
 
         case 0x38A:
-            m_level = *arg;
+            m_level = *cursor.words;
             return 0;
 
         case 0x38C:
-            m_font = arg[1];
+            m_font = cursor.words[1];
             return 0;
     }
 

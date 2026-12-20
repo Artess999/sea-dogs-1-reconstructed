@@ -93,17 +93,19 @@ dword TWN_FONTOMS::ProcessMessage(MESSAGE *message)
         return (dword)message;
 
     MESSAGE_HEAD head = message->head;
-    dword *p = &message->reserved;
+    TWN_FONTOMS_MESSAGE_CURSOR cursor;
+    cursor.words = &message->reserved;
     if (head.type == 0x7E9)
     {
-        m_contextId = *p++;
+        m_contextId = *cursor.words++;
         m_flag = 1;
-        dword x = *p++;
+        TWN_WORD_FLOAT x;
+        x.word = *cursor.words++;
         GAME_TARGET *target = m_target;
         m_active = 1;
-        target->m_140 = *(float *)&x;
-        target->m_144 = *(float *)p++;
-        target->m_148 = *(float *)p;
+        target->m_140 = x.value;
+        target->m_144 = *cursor.floats++;
+        target->m_148 = *cursor.floats;
     }
     return 1;
 }

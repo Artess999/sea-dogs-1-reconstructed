@@ -118,7 +118,6 @@ dword ISLAND::f5(dword a, dword b, dword c)
 
 dword ISLAND::ProcessMessage(MESSAGE *message)
 {
-    float *v4;
     int v5;
     int v16;
     int v17;
@@ -132,7 +131,6 @@ dword ISLAND::ProcessMessage(MESSAGE *message)
     if (!message)
         return 0;
 
-    v4 = (float *)&message->reserved;
     MESSAGE_HEAD head = message->head;
     v21[0] = (dword)head.id;
     v5 = (int)head.type;

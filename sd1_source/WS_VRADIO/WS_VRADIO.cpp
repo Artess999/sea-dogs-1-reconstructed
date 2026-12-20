@@ -211,7 +211,7 @@ dword WS_VRADIO::ProcessMessage(MESSAGE *message)
 
         case 0x38A:
             m_target = cursor.words[0];
-            m_handle = (void *)cursor.words[1];
+            m_handle = cursor.pointers[1];
             return 0;
 
         case 0x385:

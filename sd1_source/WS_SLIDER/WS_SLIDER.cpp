@@ -323,8 +323,8 @@ dword WS_SLIDER::ProcessMessage(MESSAGE *message)
             return 0;
 
         case 0x387:
-            m_fillRect = *(RECT_F *)&cursor.words[1];
-            m_rect = *(RECT_F *)&cursor.words[1];
+            m_fillRect = cursor.rectPayload->rect;
+            m_rect = cursor.rectPayload->rect;
 
             m_rect.left = m_rect.left * (float)m_width + m_width * 0.00875;
             m_rect.right = m_rect.right * (float)m_width - m_width * 0.00875;
@@ -354,7 +354,7 @@ dword WS_SLIDER::ProcessMessage(MESSAGE *message)
 
         case 0x38A:
             m_FC = cursor.words[0];
-            m_108 = (void *)cursor.words[1];
+            m_108 = cursor.pointers[1];
             return 0;
 
         case 0x38E:

@@ -65,9 +65,8 @@ dword ITEM::ProcessMessage(MESSAGE *message)
             node->m_140[1] = *cursor.words++;
             node->m_140[2] = *cursor.words++;
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, node->m_04, 0, "lfffffff", 2, *(float *)&cursor.words[0],
-                                   *(float *)&cursor.words[1], *(float *)&cursor.words[2], *(float *)&cursor.words[3],
-                                   *(float *)&cursor.words[4], *(float *)&cursor.words[5], 0.5);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, node->m_04, 0, "lfffffff", 2, cursor.floats[0], cursor.floats[1],
+                                   cursor.floats[2], cursor.floats[3], cursor.floats[4], cursor.floats[5], 0.5);
 
             m_handle = (long)m_api->v06(1, (void *)names[m_158]);
             if (m_handle == -1)
@@ -85,8 +84,8 @@ dword ITEM::ProcessMessage(MESSAGE *message)
 
         case 0x15:
         {
-            dword *out0 = (dword *)cursor.words[0];
-            dword *out1 = (dword *)cursor.words[1];
+            dword *out0 = cursor.pointers[0];
+            dword *out1 = cursor.pointers[1];
             *out0 = m_158;
             *out1 = m_15C;
         }

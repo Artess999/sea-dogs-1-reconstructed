@@ -15,6 +15,7 @@ union WS_VCHECK_MESSAGE_CURSOR
     dword *words;
     RECT_F *rect;
     char *text;
+    void **pointers;
 };
 
 class WS_VCHECK : public Entity

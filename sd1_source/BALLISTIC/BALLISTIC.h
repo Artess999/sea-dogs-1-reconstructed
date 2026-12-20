@@ -12,6 +12,7 @@
 union BALLISTIC_MESSAGE_CURSOR
 {
     dword *words;
+    float *floats;
 };
 
 // BALLISTIC.dll: cannonball projectile entity. The object is 0x2B8 bytes:

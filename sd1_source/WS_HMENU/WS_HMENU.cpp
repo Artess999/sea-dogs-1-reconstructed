@@ -229,7 +229,7 @@ dword WS_HMENU::ProcessMessage(MESSAGE *message)
     {
         case 0x38A:
             m_target = cursor.words[0];
-            m_handle = (void *)cursor.words[1];
+            m_handle = cursor.pointers[1];
             break;
 
         case 0x38B:
@@ -256,7 +256,7 @@ dword WS_HMENU::ProcessMessage(MESSAGE *message)
 
         case 0x387:
         {
-            m_rect = *(RECT_F *)&cursor.words[1];
+            m_rect = cursor.rectPayload->rect;
 
             m_rect.left = m_rect.left * (float)m_size[0];
             m_rect.right = m_rect.right * (float)m_size[0];

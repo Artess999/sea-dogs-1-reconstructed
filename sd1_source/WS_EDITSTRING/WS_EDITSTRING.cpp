@@ -205,8 +205,8 @@ dword WS_EDITSTRING::ProcessMessage(MESSAGE *message)
             return 0;
 
         case 0x387:
-            m_clip = *(RECT_F *)&cursor.words[1];
-            m_rect = *(RECT_F *)&cursor.words[1];
+            m_clip = cursor.rectPayload->rect;
+            m_rect = cursor.rectPayload->rect;
 
             m_rect.left = m_rect.left * (float)m_size[0];
             m_rect.right = m_rect.right * (float)m_size[0];
@@ -236,12 +236,12 @@ dword WS_EDITSTRING::ProcessMessage(MESSAGE *message)
         }
 
         case 0x389:
-            (VAPI_EVENT_OF(m_api))(m_api, 0x389, (dword)m_bg, m_id, "s", cursor.words[0], (char *)&cursor.words[1]);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x389, (dword)m_bg, m_id, "s", cursor.words[0], cursor.text + 4);
             return 0;
 
         case 0x38A:
             m_target = cursor.words[0];
-            m_handle = (void *)cursor.words[1];
+            m_handle = cursor.pointers[1];
             return 0;
 
         case 0x38B:
@@ -271,13 +271,13 @@ dword WS_EDITSTRING::ProcessMessage(MESSAGE *message)
             return 0;
 
         case 0x399:
-            m_scale = *(float *)&cursor.words[0];
+            m_scale = cursor.floats[0];
             (VAPI_EVENT_OF(m_api))(m_api, 0x399, (dword)m_bg, m_id, "f", (double)m_scale);
             Layout();
             return 0;
 
         case 0x39A:
-            (VAPI_EVENT_OF(m_api))(m_api, 0x39A, (dword)m_bg, m_id, "s", cursor.words[0], (char *)&cursor.words[1]);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x39A, (dword)m_bg, m_id, "s", cursor.words[0], cursor.text + 4);
             return 0;
     }
 

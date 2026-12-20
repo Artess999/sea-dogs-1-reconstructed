@@ -240,13 +240,13 @@ dword WS_PROGRESS::ProcessMessage(MESSAGE *message)
             break;
 
         case 0x0D:
-            m_value = *(float *)&cursor.words[0];
-            strcpy(m_text, (char *)&cursor.words[2]);
+            m_value = cursor.floats[0];
+            strcpy(m_text, cursor.text + 8);
             break;
 
         case 0x387:
-            m_fillRect = *(RECT_F *)&cursor.words[1];
-            m_rect = *(RECT_F *)&cursor.words[1];
+            m_fillRect = cursor.rectPayload->rect;
+            m_rect = cursor.rectPayload->rect;
 
             m_rect.left = m_rect.left * (float)m_width;
             m_rect.right = m_rect.right * (float)m_width;
@@ -264,7 +264,7 @@ dword WS_PROGRESS::ProcessMessage(MESSAGE *message)
             break;
 
         case 0x389:
-            (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s", cursor.words[0], (char *)&cursor.words[1]);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_child, m_id, "s", cursor.words[0], cursor.text + 4);
             break;
 
         case 0x388:

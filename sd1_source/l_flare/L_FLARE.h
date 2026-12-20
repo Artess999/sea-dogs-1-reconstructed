@@ -11,6 +11,7 @@
 union LFLARE_MESSAGE_CURSOR
 {
     dword *words;
+    float *floats;
 };
 
 // l_flare.dll: a lens-flare entity. Init loads the four lensflareN.tf

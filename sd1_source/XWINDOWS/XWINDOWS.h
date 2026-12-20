@@ -9,6 +9,15 @@
 #include "vapi.h"
 #include "service.h"
 
+// Typed cursor over the message payload starting at message->reserved.
+union XWINDOWS_MESSAGE_CURSOR
+{
+    dword *words;
+    char *text;
+    RECT_F *rect;
+    void **pointers;
+};
+
 #define WS_BACKGROUND_HAS_CTOR
 #include "ws_background_types.h"
 #undef WS_BACKGROUND_HAS_CTOR

@@ -12,6 +12,19 @@
 
 #define TWN_FONTOMS_ACTIONS 35
 
+// Typed cursor over the message payload starting at message->reserved.
+union TWN_FONTOMS_MESSAGE_CURSOR
+{
+    dword *words;
+    float *floats;
+};
+
+union TWN_WORD_FLOAT
+{
+    dword word;
+    float value;
+};
+
 // A three-float direction/position helper. The module uses plain CVECTOR
 // storage for its trace points and for the effect-service position argument.
 struct TWN_VECTOR

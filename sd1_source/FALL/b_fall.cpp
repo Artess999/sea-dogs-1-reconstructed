@@ -104,17 +104,18 @@ dword FALL::ProcessMessage(MESSAGE *message)
     if (!message)
         return 0;
 
-    dword *p = &message->reserved;
+    FALL_MESSAGE_CURSOR cursor;
+    cursor.words = &message->reserved;
     if (message->head.type == 0x0E)
     {
-        m_state = *p++;
-        m_vec1.x = *(float *)p++;
-        m_vec1.y = *(float *)p++;
-        m_vec1.z = *(float *)p++;
-        m_vec2.x = *(float *)p++;
-        m_vec2.y = *(float *)p++;
-        m_vec2.z = *(float *)p;
-        m_15C = *(float *)(p + 1);
+        m_state = *cursor.words++;
+        m_vec1.x = *cursor.floats++;
+        m_vec1.y = *cursor.floats++;
+        m_vec1.z = *cursor.floats++;
+        m_vec2.x = *cursor.floats++;
+        m_vec2.y = *cursor.floats++;
+        m_vec2.z = *cursor.floats;
+        m_15C = cursor.floats[1];
     }
     return 1;
 }

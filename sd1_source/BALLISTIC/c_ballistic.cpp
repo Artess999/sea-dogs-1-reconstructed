@@ -83,8 +83,8 @@ dword BALLISTIC::ProcessMessage(MESSAGE *message)
         memcpy(m_value, cursor.words, 5 * sizeof(float));
         cursor.words += 5;
 
-        float power = *(float *)cursor.words++;
-        m_198 = *(float *)cursor.words;
+        float power = *cursor.floats++;
+        m_198 = *cursor.floats;
         m_180 = 0.0f;
 
         long coordHandle = m_api->v42((char *)"coordinator", (char *)"coordinator");

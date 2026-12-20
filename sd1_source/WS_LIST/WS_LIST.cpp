@@ -602,26 +602,26 @@ dword WS_LIST::ProcessMessage(MESSAGE *message)
         return (dword)-1;
 
     MESSAGE_HEAD msg = message->head;
-    dword *arg = (dword *)&message->reserved;
+    WS_LIST_MESSAGE_CURSOR cursor = {&message->reserved};
 
     switch ((long)msg.type)
     {
         case 0x398:
         {
-            dword value = *arg;
+            dword value = *cursor.words;
             m_enabled = value;
             (VAPI_EVENT_OF(m_api))(m_api, 0x398, m_bg, m_id, g_l398, value);
             return 0;
         }
 
         case 0x38A:
-            m_notifyId = arg[0];
-            m_owner = (void *)arg[1];
+            m_notifyId = cursor.words[0];
+            m_owner = cursor.pointers[1];
             return 0;
 
         case 0x385:
         {
-            dword value = *arg;
+            dword value = *cursor.words;
             m_flags = value;
             (VAPI_EVENT_OF(m_api))(m_api, 0x385, m_bg, m_id, g_l385, value);
             return 0;
@@ -629,7 +629,7 @@ dword WS_LIST::ProcessMessage(MESSAGE *message)
 
         case 0x38D:
         {
-            m_selected = (long)*arg;
+            m_selected = (long)*cursor.words;
 
             if (m_hover >= 0 && m_owner)
             {
@@ -648,8 +648,8 @@ dword WS_LIST::ProcessMessage(MESSAGE *message)
 
         case 0x387:
         {
-            arg++;
-            m_normRect = *(RECT_F *)arg;
+            ++cursor.words;
+            m_normRect = *cursor.rect;
             (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_bg, m_id, g_s387, 0x10, &m_normRect);
 
             long size[2];
@@ -700,13 +700,13 @@ dword WS_LIST::ProcessMessage(MESSAGE *message)
 
         case 0x388:
         {
-            long len = (long)*arg++;
+            long len = (long)*cursor.words++;
             if (len >= 0x104)
                 len = 0x103;
 
             char text[0x104];
             memset(text, 0, sizeof(text));
-            memcpy(text, arg, len);
+            memcpy(text, cursor.text, len);
 
             (VAPI_EVENT_OF(m_api))(m_api, 0x388, m_bg, m_id, g_s388, strlen(text) + 1, text);
             return 0;
@@ -716,11 +716,11 @@ dword WS_LIST::ProcessMessage(MESSAGE *message)
         {
             if (m_count < 0x800)
             {
-                long len = (long)*arg++;
+                long len = (long)*cursor.words++;
                 memset(m_items[m_count], 0, 0x40);
                 if (len >= 0x40)
                     len = 0x3F;
-                memcpy(m_items[m_count], arg, len);
+                memcpy(m_items[m_count], cursor.text, len);
                 ++m_count;
                 UpdateHoverFace(m_hover);
             }

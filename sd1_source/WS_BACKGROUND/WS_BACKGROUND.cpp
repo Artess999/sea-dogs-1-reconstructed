@@ -256,17 +256,17 @@ dword WS_BACKGROUND::ProcessMessage(MESSAGE *message)
             return 0;
 
         case 0x386:
-            m_area = *(RECT_F *)&cursor.words[1];
+            m_area = cursor.rectPayload->rect;
             QuadBand();
             return 0;
 
         case 0x399:
-            m_k = *(float *)cursor.words;
+            m_k = cursor.floats[0];
             return 0;
 
         case 0x387:
         {
-            m_area = *(RECT_F *)&cursor.words[1];
+            m_area = cursor.rectPayload->rect;
 
             long size[2];
             m_api->v29(size);
@@ -297,12 +297,12 @@ dword WS_BACKGROUND::ProcessMessage(MESSAGE *message)
 
         case 0x389:
             if ((long)*cursor.words > 0)
-                m_texture0 = m_service->v06((char *)&cursor.words[1]);
+                m_texture0 = m_service->v06(cursor.text + 4);
             return 0;
 
         case 0x39A:
             if ((long)*cursor.words > 0)
-                m_border = m_service->v06((char *)&cursor.words[1]);
+                m_border = m_service->v06(cursor.text + 4);
             return 0;
 
         case 0x38A:

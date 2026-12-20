@@ -13,6 +13,7 @@
 // position, radius, height and angle.
 union FIRE1_MESSAGE_CURSOR
 {
+    dword *words;
     float *floats;
 };
 
