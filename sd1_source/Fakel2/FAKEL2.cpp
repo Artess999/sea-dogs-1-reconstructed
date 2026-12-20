@@ -5,10 +5,10 @@
 
 FAKEL2_BASE::FAKEL2_BASE()
 {
-    memset(m_84, 0, 0x40);
-    memset(m_104, 0, 0x0C);
+    memset(m_matrix, 0, 0x40);
+    memset(unk_104, 0, 0x0C);
     memset(&m_pos, 0, 0x18);
-    m_18 = 1;
+    unk_18 = 1;
     m_handle = -1;
 }
 
@@ -28,14 +28,14 @@ dword FAKEL2_BASE::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword FAKEL2_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
+dword FAKEL2_BASE::SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5)
 {
-    m_pos.bits[0] = a;
-    m_pos.bits[1] = b;
-    m_pos.bits[2] = c;
-    m_angle.bits[0] = d;
-    m_angle.bits[1] = e;
-    m_angle.bits[2] = f;
+    m_pos.bits[0] = value0;
+    m_pos.bits[1] = value1;
+    m_pos.bits[2] = value2;
+    m_angle.bits[0] = value3;
+    m_angle.bits[1] = value4;
+    m_angle.bits[2] = value5;
     return 1;
 }
 
@@ -45,7 +45,7 @@ dword FAKEL2_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FAKEL2_BASE::f4(dword a, dword b)
+dword FAKEL2_BASE::f4(dword, dword)
 {
     return 1;
 }
@@ -61,30 +61,30 @@ dword FAKEL2::Init(void *api)
     if (!m_api)
         return 0;
 
-    m_service1 = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
-    if (!m_service1)
+    m_renderService = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
+    if (!m_renderService)
         return 0;
 
-    m_service2 = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
-    if (!m_service2)
+    m_effectService = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 3);
+    if (!m_effectService)
         return 0;
 
     m_flags = 0x19;
 
-    m_texture = (long)m_service1->v06("fire1.tf");
+    m_texture = (long)m_renderService->v06("fire1.tf");
     if (m_texture <= 0)
         return 0;
 
     m_frame = 0;
     m_clock = 0;
-    m_170 = 0.0f;
+    unk_170 = 0.0f;
     m_alive = 0;
     m_node = null;
     m_fireHandle = -1;
     return 1;
 }
 
-dword FAKEL2::f4(dword a, dword b)
+dword FAKEL2::f4(dword, dword)
 {
 
     if (!m_alive)
@@ -99,7 +99,7 @@ dword FAKEL2::f4(dword a, dword b)
         const float wz = m_matrix[10] * m_scale[2] + m_matrix[6] * m_scale[1] + m_matrix[2] * m_scale[0] + m_matrix[14];
         FAKEL2_TARGET *target = m_target;
 
-        node->m_30 = 0.2f;
+        node->unk_30 = 0.2f;
 
         m_pos.x = node->m_pos.x =
             target->m_view[8] * wz + target->m_view[4] * wy + target->m_view[0] * wx + target->m_view[12];
@@ -115,16 +115,16 @@ dword FAKEL2::f4(dword a, dword b)
     pos.z = m_pos.z;
 
     if (m_fireHandle >= 0)
-        m_service2->v02(m_fireHandle, 0, pos.f);
+        m_effectService->v02(m_fireHandle, 0, pos.f);
 
-    m_service1->v27(0x0F, 0);
-    m_service1->v27(0x1B, 1);
-    m_service1->v27(0x13, 0x0A);
-    m_service1->v27(0x14, 2);
-    m_service1->v27(0x0E, 0);
-    m_service1->v11(pos.x, pos.y, pos.z, 0.25f, m_texture, 1.0f, 4, 4, m_frame);
-    m_service1->v27(0x0E, 1);
-    m_service1->v27(0x1B, 0);
+    m_renderService->v27(0x0F, 0);
+    m_renderService->v27(0x1B, 1);
+    m_renderService->v27(0x13, 0x0A);
+    m_renderService->v27(0x14, 2);
+    m_renderService->v27(0x0E, 0);
+    m_renderService->v11(pos.x, pos.y, pos.z, 0.25f, m_texture, 1.0f, 4, 4, m_frame);
+    m_renderService->v27(0x0E, 1);
+    m_renderService->v27(0x1B, 0);
     return 1;
 }
 
@@ -132,8 +132,8 @@ dword FAKEL2::ProcessMessage(MESSAGE *message)
 {
     MESSAGE_HEAD head;
     FAKEL2_VEC3 pos;
-    dword v21out;
-    long count;
+    dword frameAux;
+    long frameCount;
     long i;
 
     if (!message)
@@ -146,15 +146,15 @@ dword FAKEL2::ProcessMessage(MESSAGE *message)
         FAKEL2_FRAME *frame;
         FAKEL2_VEC3 colour;
 
-        m_170 = 0.25f;
-        m_174 = 0.25f;
+        unk_170 = 0.25f;
+        unk_174 = 0.25f;
         m_target = (FAKEL2_TARGET *)((VAPI *)m_api)->v40(message->reserved);
-        count = m_service1->v20(m_target->m_texture);
+        frameCount = m_renderService->v20(m_target->m_texture);
 
         bool found = false;
-        for (i = 0; i < count; ++i)
+        for (i = 0; i < frameCount; ++i)
         {
-            frame = (FAKEL2_FRAME *)m_service1->v21(&m_scale, &v21out, m_target->m_texture, i);
+            frame = (FAKEL2_FRAME *)m_renderService->v21(&m_scale, &frameAux, m_target->m_texture, i);
 
             if (!strcmp(frame->name, "fkl"))
             {
@@ -173,14 +173,14 @@ dword FAKEL2::ProcessMessage(MESSAGE *message)
 
             pos = FAKEL2_VEC3(m_pos.x, m_pos.y, m_pos.z);
 
-            m_spawnHandle = m_service1->v38();
+            m_spawnHandle = m_renderService->v38();
             if (m_spawnHandle >= 0)
             {
-                m_node = (FAKEL2_NODE *)m_service1->v40(m_spawnHandle);
+                m_node = (FAKEL2_NODE *)m_renderService->v40(m_spawnHandle);
                 m_node->m_kind = 2;
                 m_node->m_pos = pos;
-                m_node->m_34 = 2.0f;
-                m_node->m_30 = 0.0f;
+                m_node->unk_34 = 2.0f;
+                m_node->unk_30 = 0.0f;
                 colour.x = 1.0f;
                 colour.y = 0.46f;
                 colour.z = 0.3f;
@@ -192,7 +192,7 @@ dword FAKEL2::ProcessMessage(MESSAGE *message)
     m_angle.x = 0.0f;
     m_angle.z = 0.0f;
     m_angle.y = 1.0f;
-    m_fireHandle = m_service2->v01("fire_fkl", pos.f, 1);
+    m_fireHandle = m_effectService->v01("fire_fkl", pos.f, 1);
     m_alive = 1;
     return 1;
 }
