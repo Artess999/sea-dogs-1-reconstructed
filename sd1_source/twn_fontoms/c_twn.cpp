@@ -53,8 +53,8 @@ dword TWN_FONTOMS::Init(void *api)
                 m_flags = 0x1B;
                 LoadActions("RESOURCE\\WORLDS\\CHARACTERS\\Chicken.idf");
 
-                dword model = m_api->v35("model", 2, 0);
-                m_target = (GAME_TARGET *)m_api->v40(model);
+                dword modelId = m_api->v35("model", 2, 0);
+                m_target = (GAME_TARGET *)m_api->v40(modelId);
                 if (m_target)
                 {
                     m_api->v08(m_target->m_010);
@@ -76,8 +76,8 @@ dword TWN_FONTOMS::Init(void *api)
                     m_accum = 0;
                     m_active = 0;
                     m_direction = 1;
-                    for (int i = 0; i < 15; ++i)
-                        m_queue[i] = 1;
+                    for (int queueIndex = 0; queueIndex < 15; ++queueIndex)
+                        m_queue[queueIndex] = 1;
                     m_slot = 0;
                     return 1;
                 }
@@ -99,18 +99,18 @@ dword TWN_FONTOMS::ProcessMessage(MESSAGE *message)
     {
         m_contextId = *cursor.words++;
         m_flag = 1;
-        TWN_WORD_FLOAT x;
-        x.word = *cursor.words++;
+        TWN_WORD_FLOAT xValue;
+        xValue.word = *cursor.words++;
         GAME_TARGET *target = m_target;
         m_active = 1;
-        target->m_140 = x.value;
+        target->m_140 = xValue.value;
         target->m_144 = *cursor.floats++;
         target->m_148 = *cursor.floats;
     }
     return 1;
 }
 
-dword TWN_FONTOMS::f5(dword a, dword b, dword c)
+dword TWN_FONTOMS::f5(dword, dword, dword)
 {
     return 1;
 }
@@ -125,7 +125,7 @@ int TWN_FONTOMS::CheckZombi()
     int id = (int)m_api->v42("zombi", 0);
     while (id >= 0)
     {
-        if (id != (int)m_04)
+        if (id != (int)m_id)
         {
             GAME_TARGET *target = (GAME_TARGET *)m_api->v40((dword)id);
             if (TwnDist(pos.x, pos.z, target->m_140, target->m_148) < g_farDist)
@@ -168,7 +168,7 @@ int TWN_FONTOMS::CheckMan()
     int id = (int)m_api->v42("man", 0);
     while (id >= 0)
     {
-        if (id != (int)m_04)
+        if (id != (int)m_id)
         {
             GAME_TARGET *target = (GAME_TARGET *)m_api->v40((dword)id);
             if (TwnDist(pos.x, pos.z, target->m_140, target->m_148) < g_farDist)
@@ -213,52 +213,52 @@ int TWN_FONTOMS::CheckTrace()
     m_tracePoints[0].y = 0.5f;
     m_tracePoints[0].z = target->m_148;
 
-    float plus = target->m_150 + g_pi6F;
-    m_tracePoints[3].x = (float)(sin(plus) * g_halfD + target->m_140);
+    float plusAngle = target->m_150 + g_pi6F;
+    m_tracePoints[3].x = (float)(sin(plusAngle) * g_halfD + target->m_140);
     m_tracePoints[3].y = 0.5f;
-    m_tracePoints[3].z = (float)(cos(plus) * g_halfD + target->m_148);
+    m_tracePoints[3].z = (float)(cos(plusAngle) * g_halfD + target->m_148);
 
-    float minus = target->m_150 - g_pi6F;
-    m_tracePoints[4].x = (float)(sin(minus) * g_halfD + target->m_140);
+    float minusAngle = target->m_150 - g_pi6F;
+    m_tracePoints[4].x = (float)(sin(minusAngle) * g_halfD + target->m_140);
     m_tracePoints[4].y = 0.5f;
-    m_tracePoints[4].z = (float)(cos(minus) * g_halfD + target->m_148);
+    m_tracePoints[4].z = (float)(cos(minusAngle) * g_halfD + target->m_148);
 
     m_tracePoints[5].x = (float)(sin(target->m_150) * g_traceRadius + target->m_140);
     m_tracePoints[5].y = 0.5f;
     m_tracePoints[5].z = (float)(cos(target->m_150) * g_traceRadius + target->m_148);
 
     float outScalar;
-    int first = 0;
-    int second = 0;
-    int third = 0;
+    int plusResult = 0;
+    int minusResult = 0;
+    int forwardResult = 0;
 
     if (m_service->v32((float *)&m_tracePoints[0], (float *)&m_tracePoints[3], &outScalar, &outScalar, &outScalar,
                        m_traceOut, 1, context)
         <= g_oneF)
-        first = 1;
+        plusResult = 1;
 
-    second = 1;
+    minusResult = 1;
     if (m_service->v32((float *)&m_tracePoints[0], (float *)&m_tracePoints[4], &outScalar, &outScalar, &outScalar,
                        m_traceOut, 1, context)
         > g_oneF)
-        second = 0;
+        minusResult = 0;
 
-    third = 1;
+    forwardResult = 1;
     if (m_service->v32((float *)&m_tracePoints[0], (float *)&m_tracePoints[5], &outScalar, &outScalar, &outScalar,
                        m_traceOut, 1, context)
         > g_oneF)
-        third = 0;
+        forwardResult = 0;
 
-    return third + 2 * (second + 2 * first);
+    return forwardResult + 2 * (minusResult + 2 * plusResult);
 }
 
-void TWN_FONTOMS::UpdateDirection(dword value)
+void TWN_FONTOMS::UpdateDirection(dword)
 {
 
-    int a = CheckZombi();
-    int b = CheckMan();
-    int c = CheckTrace();
-    int mask = a | b | c;
+    int zombiMask = CheckZombi();
+    int manMask = CheckMan();
+    int traceMask = CheckTrace();
+    int mask = zombiMask | manMask | traceMask;
     if (!mask)
         m_direction = -m_direction;
 
@@ -287,11 +287,11 @@ dword TWN_FONTOMS::Realize(dword delta)
     float oldY = pos.y;
     float oldZ = pos.z;
 
-    dword acc = m_accum + delta;
+    dword accum = m_accum + delta;
     m_timer += delta;
-    m_accum = acc;
+    m_accum = accum;
 
-    for (dword i = 0; i < m_accum / 33; ++i)
+    for (dword step = 0; step < m_accum / 33; ++step)
     {
         m_speed = (float)m_actions[m_queue[(signed char)m_slot]].speed * g_speedScale;
         if (m_queue[(signed char)m_slot] == 10)
@@ -329,10 +329,10 @@ dword TWN_FONTOMS::Realize(dword delta)
 
         if (m_speed > g_zeroF && m_timer > 6000)
         {
-            int r = rand();
-            float where[3] = {oldX, oldY, oldZ};
-            m_timer = 8 * (25 * (r % 10));
-            m_service3->v01("chicken", where);
+            int randomValue = rand();
+            float effectPos[3] = {oldX, oldY, oldZ};
+            m_timer = 8 * (25 * (randomValue % 10));
+            m_service3->v01("chicken", effectPos);
         }
 
         m_activeAnim = m_animHandle;
@@ -367,16 +367,16 @@ dword TWN_FONTOMS::Realize(dword delta)
     return 1;
 }
 
-void TWN_FONTOMS::SetQueue(int a0, int a1, int a2, int a3)
+void TWN_FONTOMS::SetQueue(int action1, int action2, int action3, int action4)
 {
-    if (a0 >= 0)
-        m_queue[((signed char)m_slot + 1) % 15] = a0;
-    if (a1 >= 0)
-        m_queue[((signed char)m_slot + 2) % 15] = a1;
-    if (a2 >= 0)
-        m_queue[((signed char)m_slot + 3) % 15] = a2;
-    if (a3 >= 0)
-        m_queue[((signed char)m_slot + 4) % 15] = a3;
+    if (action1 >= 0)
+        m_queue[((signed char)m_slot + 1) % 15] = action1;
+    if (action2 >= 0)
+        m_queue[((signed char)m_slot + 2) % 15] = action2;
+    if (action3 >= 0)
+        m_queue[((signed char)m_slot + 3) % 15] = action3;
+    if (action4 >= 0)
+        m_queue[((signed char)m_slot + 4) % 15] = action4;
 }
 
 dword TWN_FONTOMS::Execute(dword delta)
