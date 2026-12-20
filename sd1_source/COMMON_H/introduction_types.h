@@ -10,6 +10,7 @@
 #include "game_data.h"
 #include "face.h"
 #include "idf.h"
+#include "service.h"
 #include "sound_api.h"
 #include "api2d.h"
 #include "entity.h"
@@ -377,7 +378,7 @@ public:
     VAPI *m_api;                     // +0x33924
     VAPI *m_serviceA;                // +0x33928
     API2D *m_api2d;                  // +0x3392C
-    INTRO_RENDER_API *m_renderApi;   // +0x33930
+    SERVICE *m_renderApi;            // +0x33930
     SOUND_API *m_sound;              // +0x33934
     dword unk_33938;                 // +0x33938
     int m_time2Shade;                // +0x3393C
