@@ -105,8 +105,8 @@ dword STATUS::Init(void *apiPtr)
         RegisterApi2D(g_api2d);
         api->v62(1, m_id, 0);
         m_flags = 1;
-        g_field25BD4 = -1;
-        m_84 = -1;
+        g_mainSurface = -1;
+        m_cursorImage = -1;
 
         struct
         {
@@ -120,15 +120,15 @@ dword STATUS::Init(void *apiPtr)
         g_screenRect.right = size.width;
         g_screenRect.bottom = size.height;
 
-        g_field25BD4 = (int)CreateSurface(&g_screenRect);
-        if (g_field25BD4 < 0)
+        g_mainSurface = (int)CreateSurface(&g_screenRect);
+        if (g_mainSurface < 0)
             return 0;
 
-        g_scaleXBase = (float)size.width * g_flt00125;
-        g_scaleYBase = (float)size.height * g_flt001666;
-        SetCurrentSurface((dword)g_field25BD4);
+        g_scaleXBase = (float)size.width * g_scaleXBaseFactor;
+        g_scaleYBase = (float)size.height * g_scaleYBaseFactor;
+        SetCurrentSurface((dword)g_mainSurface);
         SetRenderScale(g_scaleXBase, g_scaleYBase);
-        SetCurrentSurface((dword)g_field25BD4);
+        SetCurrentSurface((dword)g_mainSurface);
 
         g_localeInfo = (GAME_INFO *)api->v31();
         const char *lang = g_localeInfo ? g_localeInfo->m_name : aEnglish;
@@ -142,10 +142,10 @@ dword STATUS::Init(void *apiPtr)
             return 0;
         }
 
-        lpFileName = new STATUS_PATH(buffer, g_field25F00, lang);
+        lpFileName = new STATUS_PATH(buffer, g_emptyPathDir, lang);
         lpFileName->GetValue(aCommon_0, aPath, ReturnedString);
         const char *cursor = lpFileName->GetString(aCommon_1, aCursor);
-        m_84 = LoadCachedImage(cursor, ReturnedString);
+        m_cursorImage = LoadCachedImage(cursor, ReturnedString);
 
         g_data = new STATUS_DATA();
         g_data->CheckAll();
@@ -171,15 +171,15 @@ dword STATUS::Init(void *apiPtr)
         g_textureTrans = LoadCachedImage(aTrans137Tga, ReturnedString);
         g_textureWhite = LoadCachedImage(aWhite137Tga, ReturnedString);
 
-        memset(g_field25D68, 0, sizeof(g_field25D68));
+        memset(g_unk_25D68, 0, sizeof(g_unk_25D68));
         STATUS_LoadGoods();
         g_api->v77(1, 0);
         srand(GetTickCount());
         return 1;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aBoolStatusInit);
         throw;
     }
@@ -201,46 +201,46 @@ dword STATUS::Realize(dword delta)
             if (!g_player)
                 return 0;
 
-            g_field25EF8 = g_player;
+            g_partyPlayer = g_player;
             g_fontScale = 0.0f;
-            g_field21934 = LoadCachedImage(aOurfaceTga, aFaces);
-            STATUS_PLAYER *p = g_player;
-            g_field24088 = &p->m_items[0];
-            strcpy(aJonhGorynuch, p->m_title);
-            g_field2563C = &p->m_crewCur;
-            g_field25644 = &p->m_monthCount;
+            g_faceImage = LoadCachedImage(aOurfaceTga, aFaces);
+            STATUS_PLAYER *player = g_player;
+            g_playerGoldPtr = &player->m_items[0];
+            strcpy(aJonhGorynuch, player->m_title);
+            g_playerCrewPtr = &player->m_crewCur;
+            g_playerMonthPtr = &player->m_monthCount;
 
             int shipIndex = -1;
             if (g_data)
             {
                 for (int i = 0; i < g_data->m_shipCount; ++i)
                 {
-                    if (!_strcmpi(p->m_model, g_data->m_ships[i].m_filename))
+                    if (!_strcmpi(player->m_model, g_data->m_ships[i].m_filename))
                     {
                         shipIndex = i;
                         break;
                     }
                 }
             }
-            g_field25EFC = shipIndex;
+            g_partyShipIndex = shipIndex;
 
-            STATUS_TAVERN_LIST *list = p->m_tavernList;
+            STATUS_TAVERN_LIST *list = player->m_tavernList;
             if (list)
             {
                 for (int i = 0; i < list->m_count; ++i)
                 {
                     STATUS_TAVERN_INFO *entry = &list->m_entries[i];
-                    if (_strcmpi(p->m_locationName, entry->m_name))
+                    if (_strcmpi(player->m_locationName, entry->m_name))
                         continue;
 
-                    int islandIndex = g_data->FindIsland(p->m_locationName);
+                    int islandIndex = g_data->FindIsland(player->m_locationName);
                     if (islandIndex < 0)
                         break;
-                    g_stuff_tavern = entry;
+                    g_tavernInfo = entry;
 
-                    int day = (int)p->m_date.m_day;
-                    int month = (int)p->m_date.m_month;
-                    int year = (int)p->m_date.m_year;
+                    int day = (int)player->m_date.m_day;
+                    int month = (int)player->m_date.m_month;
+                    int year = (int)player->m_date.m_year;
                     if (!entry->m_year)
                     {
                         entry->m_year = year;
@@ -250,7 +250,7 @@ dword STATUS::Realize(dword delta)
                     int months = month - entry->m_month;
                     int days = months * 31 + (year - entry->m_year) * 367 - entry->m_day + day;
                     GAME_ISLAND_DATA *island = &g_data->m_islands[islandIndex];
-                    for (int d = 0; d < days; ++d)
+                    for (int dayIndex = 0; dayIndex < days; ++dayIndex)
                     {
                         entry->m_crewAvailable += rand() % (island->m_type[0] + 1);
                         entry->m_crewAvailable -= rand() % (island->m_type[1] + 1);
@@ -272,12 +272,12 @@ dword STATUS::Realize(dword delta)
                     break;
                 }
             }
-            if (g_stuff_tavern && g_stuff_tavern->m_crewAvailable < 0)
-                g_stuff_tavern->m_crewAvailable = 0;
+            if (g_tavernInfo && g_tavernInfo->m_crewAvailable < 0)
+                g_tavernInfo->m_crewAvailable = 0;
 
             g_party[0] = g_player;
-            g_field25528 = 1;
-            g_field24520 = 0;
+            g_partyCount = 1;
+            g_partyIndex = 0;
             int count = 1;
             for (int i = 1; i < 8; ++i)
             {
@@ -287,7 +287,7 @@ dword STATUS::Realize(dword delta)
                 if (!strlen(child->m_model))
                     continue;
                 g_party[count++] = child;
-                g_field25528 = count;
+                g_partyCount = count;
             }
         }
 
@@ -304,7 +304,7 @@ dword STATUS::Realize(dword delta)
             if (prev >= 0)
             {
                 UI_PANEL *oldPanel = g_screens[prev];
-                if (!oldPanel->m_flag14)
+                if (!oldPanel->m_stopRequested)
                     doSwitch = false;
                 else
                     g_ui.Remove(oldPanel);
@@ -323,9 +323,9 @@ dword STATUS::Realize(dword delta)
         g_screenFlag = (int)delta;
         return 1;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aStatusExecuteD);
         throw;
     }
@@ -337,7 +337,7 @@ dword STATUS::Realize(dword delta)
 }
 
 // 0x10005000 (slot 4: Realize in the reference source)
-dword STATUS::f4(dword, dword viewport)
+dword STATUS::f4(dword delta, dword viewport)
 {
     try
     {
@@ -346,12 +346,12 @@ dword STATUS::f4(dword, dword viewport)
         if (g_api->v73(viewport))
             return 0;
         g_ui.Realize();
-        g_api2d->v05(0, 0xFFFFFFFE, (dword)g_field25BD4, &g_screenRect, &g_screenRect, 0);
+        g_api2d->v05(0, 0xFFFFFFFE, (dword)g_mainSurface, &g_screenRect, &g_screenRect, 0);
         return 1;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aStatusRealizeD);
         throw;
     }
@@ -386,9 +386,9 @@ dword STATUS::ProcessMessage(MESSAGE *message)
         }
         return 1;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aStatusProcessm);
         throw;
     }
@@ -400,16 +400,16 @@ dword STATUS::ProcessMessage(MESSAGE *message)
 }
 
 // 0x10005200 (slot 5: ProcessMessage(DWORD,DWORD,DWORD))
-dword STATUS::f5(dword a, dword b, dword c)
+dword STATUS::f5(dword iMsg, dword wParam, dword lParam)
 {
     try
     {
-        g_ui.Dispatch(a, b, c);
+        g_ui.Dispatch(iMsg, wParam, lParam);
         return 1;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aStatusProcessm_0);
         throw;
     }

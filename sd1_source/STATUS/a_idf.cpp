@@ -141,7 +141,7 @@ STATUS_DATA::STATUS_DATA()
     // m_idf is constructed first (vtable 0x1001d144).
     m_nationCount = 0;
     m_cannonCount = 0;
-    m_25B24 = 0;
+    unk_25B24 = 0;
     m_maxShipClass = 0;
     m_shipCount = 0;
     unk_2AB34 = 0;
@@ -195,8 +195,8 @@ int STATUS_DATA::LoadShips()
         sscanf(GetField(m_shipCount, aMaxcrew), aD_2, &ship->m_maxcrew);
         sscanf(GetField(m_shipCount, aMincrew), aD_3, &ship->m_mincrew);
         sscanf(GetField(m_shipCount, aLength), aD_4, &ship->m_length);
-        sscanf(GetField(m_shipCount, aSpeedrate), g_fmtF_213ac, &ship->m_speedrate);
-        sscanf(GetField(m_shipCount, aTurnrate), g_fmtF_213bc, &ship->m_turnrate);
+        sscanf(GetField(m_shipCount, aSpeedrate), g_fmtSpeedrate, &ship->m_speedrate);
+        sscanf(GetField(m_shipCount, aTurnrate), g_fmtTurnrate, &ship->m_turnrate);
         sscanf(GetField(m_shipCount, aHitpoint), aD_5, &ship->m_hitpoint);
         sscanf(GetField(m_shipCount, aDraft), aDD, &ship->m_draft[0], &ship->m_draft[1]);
         sscanf(GetField(m_shipCount, aDamagemin), aD_6, &ship->m_damagemin);
@@ -246,7 +246,7 @@ int STATUS_DATA::LoadCannons()
         SetString(cannon->m_name, name);
         SetString(cannon->m_filename, GetField(m_cannonCount, aFilename_0));
         sscanf(GetField(m_cannonCount, aFirerange), aD_12, &cannon->m_firerange);
-        sscanf(GetField(m_cannonCount, aDamage), g_fmtF_214d0, &cannon->m_damage);
+        sscanf(GetField(m_cannonCount, aDamage), g_fmtDamage, &cannon->m_damage);
         sscanf(GetField(m_cannonCount, aReloadtime), aD_13, &cannon->m_reloadtime);
         sscanf(GetField(m_cannonCount, aWeight), aD_14, &cannon->m_weight);
         sscanf(GetField(m_cannonCount, aPrice), aD_15, &cannon->m_price);

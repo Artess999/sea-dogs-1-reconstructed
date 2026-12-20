@@ -20,16 +20,16 @@ CControl::CControl()
 }
 
 // 0x10001DB0
-dword CLogBook::SetCurrentQuest(long q)
+dword CLogBook::SetCurrentQuest(long quest)
 {
     try
     {
-        m_currentQuest = (int)q;
+        m_currentQuest = (int)quest;
         return NewPage(0);
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aVoidClogbookSe);
         throw;
     }
@@ -70,7 +70,7 @@ void CSStuff::AddOneSkillPoint()
     if (g_player->m_stats[skill] == 9)
         return;
     --player->m_freeSkillPoints;
-    unk_3C = 1;
+    m_rebuild = 1;
     ++g_player->m_stats[skill];
 }
 
@@ -86,7 +86,7 @@ void CSStuff::DelOneSkillPoint()
     if (g_player->m_stats[skill] <= 0)
         return;
     ++player->m_freeSkillPoints;
-    unk_3C = 1;
+    m_rebuild = 1;
     --g_player->m_stats[skill];
 }
 
@@ -117,7 +117,7 @@ void CSStuff::ProcessOfficersOrder()
 // 0x10001640
 dword UI_PANEL::Stop()
 {
-    m_flag14 = 1;
+    m_stopRequested = 1;
     return 1;
 }
 
@@ -140,22 +140,22 @@ char *__fastcall STATUS_CutToken(const char *src, char *dst, const char *delims)
         return 0;
     unsigned int len = (unsigned int)strlen(src) + 1;
     int remaining = (int)len - 2;
-    const char *p = src;
+    const char *cursor = src;
     char *out = dst;
     if (len != 1)
     {
         char delim = delims[0];
         do
         {
-            if (*p == delim)
+            if (*cursor == delim)
                 break;
-            *out++ = *p++;
+            *out++ = *cursor++;
         } while (remaining--);
     }
     *out = 0;
-    char *result = const_cast<char *>(p + 1);
+    char *result = const_cast<char *>(cursor + 1);
     if (remaining <= 0)
-        return const_cast<char *>(p);
+        return const_cast<char *>(cursor);
     return result;
 }
 

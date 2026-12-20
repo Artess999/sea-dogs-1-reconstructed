@@ -6,10 +6,10 @@
 #include "s_chest.h"
 
 // Module globals introduced by this translation unit.
-int g_chest_goodsWeight[128];   // 0x100240AC
-int g_chest_goodsType[128];     // 0x1002431C
-char g_chest_emptyString[4];    // 0x10025F08
-char g_chest_texturePrefix[4];  // 0x10025F0C
+int g_chestGoodsWeight[128];   // 0x100240AC
+int g_chestGoodsType[128];     // 0x1002431C
+char g_chestEmptyText[4];      // 0x10025F08
+char g_chestTexturePrefix[4];  // 0x10025F0C
 
 // ---------------------------------------------------------------------------
 // Shared edit-text layout callback (0x100068C0).
@@ -22,7 +22,7 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
     size_t wordLength[256];
     int wordWidth[256];
 
-    panel->unk_38 = 1;
+    panel->m_redraw = 1;
     BlitRect(panel->m_surface8, panel->m_surface4, &edit->m_rect, 0, 0, 0);
     int fontId = ArgList->GetFont(edit->m_fontName, edit->m_fontSize);
     int top = edit->m_rect.top;
@@ -38,14 +38,14 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
         if (lineIndex >= edit->m_lineCount)
             continue;
 
-        TEXT_LINE *ln = &edit->m_lines[lineIndex];
-        strncpy(line, ln->start, ln->count);
-        line[ln->count] = 0;
+        TEXT_LINE *textLine = &edit->m_lines[lineIndex];
+        strncpy(line, textLine->start, textLine->count);
+        line[textLine->count] = 0;
 
-        int single = 0;
+        int singleLine = 0;
         if (lineIndex < edit->m_lineCount - 1 && edit->m_lines[lineIndex + 1].count <= 1)
-            single = 1;
-        if (lineIndex == edit->m_lineCount - 1 || single)
+            singleLine = 1;
+        if (lineIndex == edit->m_lineCount - 1 || singleLine)
         {
             while (strlen(line))
             {
@@ -63,22 +63,22 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
             float totalWidth = 0.0f;
             if (strlen(line))
             {
-                char *p = line;
-                char *scan = p;
+                char *wordPointer = line;
+                char *scan = wordPointer;
                 do
                 {
-                    wordStart[wordCount] = p;
-                    scan = p;
-                    char *w = word;
+                    wordStart[wordCount] = wordPointer;
+                    scan = wordPointer;
+                    char *wordCursor = word;
                     char ch;
                     do
                     {
                         ch = *scan++;
-                        *w++ = ch;
+                        *wordCursor++ = ch;
                     } while (ch != ' ' && ch != '\n' && ch != '\r' && strlen(scan));
-                    *w = 0;
+                    *wordCursor = 0;
 
-                    p = scan;
+                    wordPointer = scan;
                     while (strlen(word))
                     {
                         if ((unsigned char)word[strlen(word) - 1] > 0x20)
@@ -89,7 +89,7 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
                     {
                         wordLength[wordCount] = strlen(word);
                         ArgList->MeasureFont(fontId, word, &wordWidth[wordCount], 0);
-                        p = scan;
+                        wordPointer = scan;
                         ++wordCount;
                         totalWidth = (float)wordWidth[wordCount - 1] + totalWidth;
                     }
@@ -123,14 +123,14 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
 CCustomControl *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface,
                                                STATUS_UI_WRAPPER *wrapper, int id, void *, int callback, void *user)
 {
-    int v10 = -1;
-    int v11;
-    int v12;
-    int v13;
+    int value0 = -1;
+    int value3;
+    int value2;
+    int value1;
     RECT rect;
 
     const char *value = lpFileName->GetString(app, key);
-    sscanf(value, aDDDDDDDD, &v10, &v13, &v12, &v11);
+    sscanf(value, aDDDDDDDD, &value0, &value1, &value2, &value3);
     return wrapper->CreateCustomControl(id, &rect, 10, callback, (int)user);
 }
 
@@ -155,8 +155,8 @@ int __fastcall STATUS_FindShipIndex(STATUS_PLAYER *player)
 // ---------------------------------------------------------------------------
 void __fastcall STATUS_LoadGoods()
 {
-    memset(g_chest_goodsWeight, 0, sizeof(g_chest_goodsWeight));
-    memset(g_chest_goodsType, 0, sizeof(g_chest_goodsType));
+    memset(g_chestGoodsWeight, 0, sizeof(g_chestGoodsWeight));
+    memset(g_chestGoodsType, 0, sizeof(g_chestGoodsType));
 
     STATUS_IDF idf;
     if (idf.Open(aResourceWorlds_6))
@@ -166,9 +166,9 @@ void __fastcall STATUS_LoadGoods()
             if (!idf.FindField(i, aName_6))
                 break;
             const char *type = idf.FindField(i, aType_3);
-            sscanf(type, aD_42, &g_chest_goodsType[i]);
+            sscanf(type, aD_42, &g_chestGoodsType[i]);
             const char *weight = idf.FindField(i, aWeight_0);
-            sscanf(weight, aD_43, &g_chest_goodsWeight[i]);
+            sscanf(weight, aD_43, &g_chestGoodsWeight[i]);
         }
         idf.Close();
     }
@@ -184,10 +184,11 @@ int __fastcall STATUS_CalcCargoWeight(STATUS_PLAYER *player)
         return 0;
     for (int i = 0; i < 128; ++i)
     {
-        if (g_chest_goodsType[i] == 1)
-            total = (int)((double)g_chest_goodsWeight[i] * (double)player->m_goods[i] * g_flt005 + (double)total);
+        if (g_chestGoodsType[i] == 1)
+            total =
+                (int)((double)g_chestGoodsWeight[i] * (double)player->m_goods[i] * g_cargoWeightScale + (double)total);
         else
-            total += player->m_goods[i] * g_chest_goodsWeight[i];
+            total += player->m_goods[i] * g_chestGoodsWeight[i];
     }
     return total;
 }
@@ -197,16 +198,16 @@ int __fastcall STATUS_CalcCargoWeight(STATUS_PLAYER *player)
 // ---------------------------------------------------------------------------
 CSChest::CSChest()
 {
-    m_flag14 = 1;
+    m_stopRequested = 1;
     m_initialized = 0;
     m_surface4 = -1;
     m_surface8 = -1;
-    unk_38 = 1;
+    m_redraw = 1;
     unk_40 = 0;
-    unk_54 = 0;
-    unk_58 = 0;
+    m_canBringToFront = 0;
+    m_modal = 0;
     unk_5C = 0;
-    unk_3C = 1;
+    m_rebuild = 1;
     m_wrapper = 0;
 }
 
@@ -220,9 +221,9 @@ CSChest::~CSChest()
             operator delete(m_wrapper);
         }
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aCschestCschest);
         throw;
     }
@@ -241,8 +242,8 @@ dword CSChest::Init()
         m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
         const char *background = lpFileName->GetString(aSchest, aBackground_0);
         m_surface4 = LoadTextureName(background, ReturnedString);
-        unk_18 = 0;
-        unk_1C = 0;
+        m_offsetX = 0;
+        m_offsetY = 0;
         m_wrapper->SetCallback(0, 0);
         m_screenRect = g_screenRect;
         m_surface8 = (int)CreateSurface(&m_screenRect);
@@ -303,9 +304,9 @@ dword CSChest::Init()
         lpFileName->GetRectEx(aSchest_9, aInvPictRect, (int *)&m_inventoryPictRect, g_scaleXBase, g_scaleYBase);
         return 1;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aVoidCschestIni);
         throw;
     }
@@ -342,12 +343,12 @@ dword CSChest::Start()
         m_wrapper->SetModal(0);
         m_wrapper->UpdateAll();
         NewInventorySelect(m_selectedItem);
-        unk_3C = 1;
+        m_rebuild = 1;
         return 1;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aVoidCschestSta);
         throw;
     }
@@ -361,7 +362,7 @@ dword CSChest::Start()
 // 0x100075A0 (slot 2)
 dword CSChest::Stop()
 {
-    m_flag14 = 1;
+    m_stopRequested = 1;
     return 1;
 }
 
@@ -370,22 +371,22 @@ dword CSChest::Realize()
 {
     try
     {
-        if (unk_3C)
+        if (m_rebuild)
         {
             BlitImageAuto(m_surface8, m_surface4, 0, 0, 0);
             m_wrapper->UpdateAll();
             DrawInventory();
-            unk_3C = 0;
-            unk_38 = 1;
+            m_rebuild = 0;
+            m_redraw = 1;
         }
-        if (unk_38)
-            DrawImageRect(m_surface8, unk_18, unk_1C, 0);
-        unk_38 = 0;
+        if (m_redraw)
+            DrawImageRect(m_surface8, m_offsetX, m_offsetY, 0);
+        m_redraw = 0;
         return 1;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aBoolCschestRea);
         throw;
     }
@@ -409,9 +410,9 @@ dword CSChest::Execute(dword delta)
         m_wrapper->ProcessMessage(&point, 0x113, delta, 0);
         return 1;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aBoolCschestExe);
         throw;
     }
@@ -433,7 +434,7 @@ dword CSChest::ProcessMessage(dword iMsg, dword wParam, dword lParam)
         if (iMsg != 256 && iMsg == 522)
         {
             int delta = (short)((int)wParam >> 16);
-            int steps = (int)((double)delta * g_flt000833);
+            int steps = (int)((double)delta * g_wheelDeltaScale);
             int count = steps < 0 ? -steps : steps;
             for (int i = 0; i < count; ++i)
             {
@@ -452,8 +453,8 @@ dword CSChest::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                 case 38:
                     if (m_selectedItem > 0)
                     {
-                        int old = m_selectedItem;
-                        m_selectedItem = old - 1;
+                        int oldSelection = m_selectedItem;
+                        m_selectedItem = oldSelection - 1;
                         int pos = m_scroll->m_pos;
                         if (m_selectedItem < pos)
                             m_scroll->SetPos(pos - 1);
@@ -463,8 +464,8 @@ dword CSChest::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                 case 40:
                     if (m_selectedItem < m_inventoryCount - 1)
                     {
-                        int old = m_selectedItem;
-                        int next = old + 1;
+                        int oldSelection = m_selectedItem;
+                        int next = oldSelection + 1;
                         m_selectedItem = next;
                         int pos = m_scroll->m_pos;
                         if (next >= pos + m_scroll->m_pageSize)
@@ -477,9 +478,9 @@ dword CSChest::ProcessMessage(dword iMsg, dword wParam, dword lParam)
         m_wrapper->ProcessMessage(&point, msg, wParam, lParam);
         return 1;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aBoolCschestPro);
         throw;
     }
@@ -491,19 +492,20 @@ dword CSChest::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 }
 
 // 0x10007B60
-void __fastcall CSChest::ButtonCallback(CButton *b, char *Temp)
+void __fastcall CSChest::ButtonCallback(CButton *button, char *userData)
 {
     try
     {
-        CSChest *self = (CSChest *)Temp;
-        int count = b->m_194;
-        int clicked = (b->m_24 == 1);
-        b->m_194 = 0;
-        b->m_24 = 0;
-        BlitImageAuto(self->m_surface8, self->m_buttons[b->m_1C].m_surfaces[b->m_20], b->m_rect.left, b->m_rect.top, 1);
+        CSChest *self = (CSChest *)userData;
+        int count = button->m_194;
+        int clicked = (button->m_24 == 1);
+        button->m_194 = 0;
+        button->m_24 = 0;
+        BlitImageAuto(self->m_surface8, self->m_buttons[button->m_1C].m_surfaces[button->m_20], button->m_rect.left,
+                      button->m_rect.top, 1);
         if (clicked || count)
         {
-            switch (b->m_1C)
+            switch (button->m_1C)
             {
                 case 0:
                     STATUS_SwitchScreen(10);
@@ -548,11 +550,11 @@ void __fastcall CSChest::ButtonCallback(CButton *b, char *Temp)
                     break;
             }
         }
-        self->unk_38 = 1;
+        self->m_redraw = 1;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aVoidCschestBut);
         throw;
     }
@@ -564,7 +566,7 @@ void __fastcall CSChest::ButtonCallback(CButton *b, char *Temp)
 }
 
 // 0x10007D40
-void CSChest::NewInventorySelect(long clickstr)
+void CSChest::NewInventorySelect(long index)
 {
     char buffer[1024];
     char fileName[4096];
@@ -574,23 +576,23 @@ void CSChest::NewInventorySelect(long clickstr)
     {
         if (m_inventoryCount > 0)
         {
-            m_selectedItem = clickstr;
-            m_editInvText->SetText(g_chest_emptyString);
-            int itemIndex = m_inventoryItems[m_selectedItem];
-            GAME_ITEM *item = &g_data->m_items[itemIndex];
+            m_selectedItem = index;
+            m_editInvText->SetText(g_chestEmptyText);
+            int itemId = m_inventoryItems[m_selectedItem];
+            GAME_ITEM *item = &g_data->m_items[itemId];
             if (strlen(item->m_filename))
             {
                 sprintf(buffer, aGoodsItemsSTga, item->m_filename);
-                m_inventoryImage = LoadCachedImage(buffer, g_chest_texturePrefix);
+                m_inventoryImage = LoadCachedImage(buffer, g_chestTexturePrefix);
             }
             sprintf(fileName, aResourceTextsS_0, g_localeInfo->m_name, item->m_description);
             try
             {
                 STATUS_LoadTextFromFile(fileName, source, 0x1000);
             }
-            catch (int e)
+            catch (int errorCode)
             {
-                g_log->v01(&e);
+                g_log->v01(&errorCode);
                 g_log->v01(aLoadtextfromfi);
                 throw;
             }
@@ -603,9 +605,9 @@ void CSChest::NewInventorySelect(long clickstr)
             {
                 m_editInvText->SetText(source);
             }
-            catch (int e)
+            catch (int errorCode)
             {
-                g_log->v01(&e);
+                g_log->v01(&errorCode);
                 g_log->v01(aEditinvtextSet);
                 throw;
             }
@@ -616,12 +618,12 @@ void CSChest::NewInventorySelect(long clickstr)
             }
             m_editInvText->m_topLine = 0;
             DrawInventory();
-            unk_38 = 1;
+            m_redraw = 1;
         }
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aVoidCschestNew);
         throw;
     }
@@ -633,24 +635,24 @@ void CSChest::NewInventorySelect(long clickstr)
 }
 
 // 0x10007F70
-void __fastcall CSChest::EditInventoryCallback(CEdit *e, char *Temp)
+void __fastcall CSChest::EditInventoryCallback(CEdit *edit, char *userData)
 {
     try
     {
-        CSChest *self = (CSChest *)Temp;
-        if (e->m_24 == 100)
+        CSChest *self = (CSChest *)userData;
+        if (edit->m_24 == 100)
         {
             CCustomControl *scroll = self->m_scroll;
-            int clickLine = e->m_clickLine;
+            int clickLine = edit->m_clickLine;
             int index = scroll->m_pos + clickLine;
             if (index < self->m_inventoryCount && index >= 0 && clickLine < scroll->m_pageSize
                 && self->m_selectedItem != index)
                 self->NewInventorySelect(index);
         }
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aVoidCschestEdi);
         throw;
     }
@@ -701,11 +703,11 @@ void CSChest::DrawInventory()
         }
         ((CControl *)m_buttons[6].m_control)->Update();
         ((CControl *)m_buttons[7].m_control)->Update();
-        unk_38 = 1;
+        m_redraw = 1;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aVoidCschestDra);
         throw;
     }
@@ -717,6 +719,6 @@ void CSChest::DrawInventory()
 }
 
 // 0x10013500 (folded empty scroll callback used by Init).
-void __fastcall CSChest::Scroll_Tovar(void *s, char *Temp)
+void __fastcall CSChest::Scroll_Tovar(void *scroll, char *userData)
 {
 }

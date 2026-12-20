@@ -11,16 +11,16 @@
 // 0x10008040
 CSGoods::CSGoods()
 {
-    m_flag14 = 1;
+    m_stopRequested = 1;
     m_initialized = 0;
     m_surface4 = -1;
     m_surface8 = -1;
-    unk_38 = 1;
+    m_redraw = 1;
     unk_40 = 0;
-    unk_54 = 0;
-    unk_58 = 0;
+    m_canBringToFront = 0;
+    m_modal = 0;
     unk_5C = 0;
-    unk_3C = 1;
+    m_rebuild = 1;
     m_wrapper = 0;
 }
 
@@ -35,9 +35,9 @@ CSGoods::~CSGoods()
             ::operator delete(m_wrapper);
         }
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01((void *)aCsgoodsCsgoods);
         throw;
     }
@@ -59,8 +59,8 @@ dword CSGoods::Init()
     {
         m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
         m_surface4 = LoadTextureName(lpFileName->GetString(aSgoods, aBackground_1), ReturnedString);
-        unk_18 = 0;
-        unk_1C = 0;
+        m_offsetX = 0;
+        m_offsetY = 0;
         m_wrapper->SetCallback(0, 0);
         m_screenRect = g_screenRect;
         m_surface8 = CreateSurface(&m_screenRect);
@@ -155,7 +155,7 @@ dword CSGoods::Init()
 
             char textureName[256];
             sprintf(textureName, aGoodsGoodsS138, filename);
-            m_goods[goodIndex].m_texture = LoadCachedImage(textureName, (const char *)&g_field25F14);
+            m_goods[goodIndex].m_texture = LoadCachedImage(textureName, (const char *)&g_goodsTexturePrefix);
 
             sscanf(idf.FindField(goodIndex, aType_4), aD_47, &m_goods[goodIndex].m_type);
             sscanf(idf.FindField(goodIndex, aParams_0), aDDDDD_1, &m_goods[goodIndex].m_params[0],
@@ -210,9 +210,9 @@ dword CSGoods::Init()
         m_redrawGoods = 1;
         return 1;
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01((void *)aVoidCsgoodsIni);
         throw;
     }
@@ -249,12 +249,12 @@ dword CSGoods::Start()
         m_redrawGoods = 1;
         m_wrapper->SetModal(0);
         dword result = m_wrapper->UpdateAll();
-        unk_3C = 1;
+        m_rebuild = 1;
         return result;
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01((void *)aVoidCsgoodsSta);
         throw;
     }
@@ -270,15 +270,15 @@ dword CSGoods::Realize()
 {
     try
     {
-        if (unk_3C)
+        if (m_rebuild)
         {
             BlitImageAuto(m_surface8, m_surface4, 0, 0, 0);
             m_wrapper->UpdateAll();
-            unk_3C = 0;
+            m_rebuild = 0;
             m_redrawGoods = 1;
-            unk_38 = 1;
+            m_redraw = 1;
 
-            int capacity = g_data->m_ships[g_field25EFC].m_capacity;
+            int capacity = g_data->m_ships[g_partyShipIndex].m_capacity;
             STATUS_DrawText(ArgList, m_labelMaxWeight.m_fontName, m_labelMaxWeight.m_fontSize, m_surface8,
                             m_labelMaxWeight.m_x, m_labelMaxWeight.m_y, (char)m_labelMaxWeight.m_flags, 1,
                             m_labelMaxWeight.m_color, m_labelMaxWeight.m_text, capacity);
@@ -290,14 +290,14 @@ dword CSGoods::Realize()
         }
 
         isDrawTovars();
-        if (unk_38)
-            DrawImageRect(m_surface8, unk_18, unk_1C, 0);
-        unk_38 = 0;
+        if (m_redraw)
+            DrawImageRect(m_surface8, m_offsetX, m_offsetY, 0);
+        m_redraw = 0;
         return 1;
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01((void *)aBoolCsgoodsRea);
         throw;
     }
@@ -320,8 +320,8 @@ long CSGoods::CalculateVirtualWeight()
             int idx = m_goodIndexList[listIndex];
             if (m_goods[idx].m_type == 1)
             {
-                total =
-                    (long)((double)g_player->m_goods[idx] * (double)m_goods[idx].m_weight * g_flt005 + (double)total);
+                total = (long)((double)g_player->m_goods[idx] * (double)m_goods[idx].m_weight * g_cargoWeightScale
+                               + (double)total);
             }
             else
             {
@@ -384,11 +384,11 @@ void CSGoods::DrawTovars()
             int idx = m_goodIndexList[m_selectedIndex];
             BlitImage(m_surface8, m_goods[idx].m_texture, &iconRect, 0, 0, 0);
         }
-        unk_38 = 1;
+        m_redraw = 1;
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01((void *)aVoidCsgoodsDra);
         throw;
     }
@@ -406,14 +406,14 @@ dword CSGoods::Execute(dword delta)
     {
         POINT point;
         GetCursorPoint(&point);
-        if (g_field25F10 > 1)
-            g_field25F10 = 0;
+        if (g_goodsSelectCounter > 1)
+            g_goodsSelectCounter = 0;
         m_wrapper->ProcessMessage(&point, 275, delta, 0);
         return 1;
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01((void *)aBoolCsgoodsExe);
         throw;
     }
@@ -432,7 +432,7 @@ dword CSGoods::ProcessMessage(LPBYTE pMData)
         MESSAGE_HEAD head;
         memcpy(&head, pMData, sizeof(head));
         if (head.type == 0x17)
-            unk_3C = 1;
+            m_rebuild = 1;
         return 1;
     }
     return 0;
@@ -449,7 +449,7 @@ dword CSGoods::ProcessMessage(dword iMsg, dword wParam, dword lParam)
         if (iMsg == 0x20A)
         {
             int wheel = (short)(wParam >> 16);
-            int delta = (int)((double)wheel * g_flt000833);
+            int delta = (int)((double)wheel * g_wheelDeltaScale);
             for (int wheelStep = 0; wheelStep < abs(delta); ++wheelStep)
                 ProcessMessage(0x100, delta <= 0 ? 40 : 38, 0);
         }
@@ -460,9 +460,9 @@ dword CSGoods::ProcessMessage(dword iMsg, dword wParam, dword lParam)
             {
                 case 13:
                 {
-                    CButton *button = (CButton *)m_buttons[BUTTON_OK].m_control;
-                    button->m_194 = 1;
-                    button->Update();
+                    CButton *okButton = (CButton *)m_buttons[BUTTON_OK].m_control;
+                    okButton->m_194 = 1;
+                    okButton->Update();
                     break;
                 }
                 case 27:
@@ -470,9 +470,9 @@ dword CSGoods::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                     break;
                 case 37:
                 {
-                    CButton *button = (CButton *)m_buttons[BUTTON_LEFT].m_control;
-                    button->m_194 = 1;
-                    button->Update();
+                    CButton *leftButton = (CButton *)m_buttons[BUTTON_LEFT].m_control;
+                    leftButton->m_194 = 1;
+                    leftButton->Update();
                     break;
                 }
                 case 38:
@@ -488,15 +488,15 @@ dword CSGoods::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                             m_scroll->SetPos(pos);
                         }
                         NewTovarSelect(m_selectedIndex);
-                        ++g_field25F10;
+                        ++g_goodsSelectCounter;
                     }
                     break;
                 }
                 case 39:
                 {
-                    CButton *button = (CButton *)m_buttons[BUTTON_RIGHT].m_control;
-                    button->m_194 = 1;
-                    button->Update();
+                    CButton *rightButton = (CButton *)m_buttons[BUTTON_RIGHT].m_control;
+                    rightButton->m_194 = 1;
+                    rightButton->Update();
                     break;
                 }
                 case 40:
@@ -523,9 +523,9 @@ dword CSGoods::ProcessMessage(dword iMsg, dword wParam, dword lParam)
         m_wrapper->ProcessMessage(&point, iMsg, wParam, lParam);
         return 1;
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01((void *)aBoolCsgoodsPro);
         throw;
     }
@@ -541,17 +541,18 @@ dword CSGoods::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 // ---------------------------------------------------------------------------
 
 // 0x10009420 (IDA entry 0x100093f8 is the switch byte table in front of it)
-void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
+void __fastcall CSGoods::ButtonCallback(CButton *button, char *userData)
 {
-    CSGoods *self = (CSGoods *)Temp;
+    CSGoods *self = (CSGoods *)userData;
     try
     {
-        int oldClicked = b->m_194;
-        int wasPressed = (b->m_24 == 1) ? 1 : 0;
-        b->m_194 = 0;
-        b->m_24 = 0;
+        int oldClicked = button->m_194;
+        int wasPressed = (button->m_24 == 1) ? 1 : 0;
+        button->m_194 = 0;
+        button->m_24 = 0;
 
-        BlitImageAuto(self->m_surface8, self->m_buttons[b->m_1C].m_surfaces[b->m_20], b->m_rect.left, b->m_rect.top, 1);
+        BlitImageAuto(self->m_surface8, self->m_buttons[button->m_1C].m_surfaces[button->m_20], button->m_rect.left,
+                      button->m_rect.top, 1);
 
         int step = 1;
         if (GetAsyncKeyState(0x10) < 0)
@@ -559,7 +560,7 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
 
         if (wasPressed || oldClicked != 0)
         {
-            switch (b->m_1C)
+            switch (button->m_1C)
             {
                 case BUTTON_EXIT:
                     STATUS_SwitchScreen(10);
@@ -585,7 +586,7 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
                     self->m_pendingAmount = 0;
                     g_player->m_goods[idx] = amount;
                     self->m_editThrow->SetIntText(0);
-                    self->unk_3C = 1;
+                    self->m_rebuild = 1;
                     break;
                 }
                 case BUTTON_LEFT:
@@ -624,11 +625,11 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
                     break;
             }
         }
-        self->unk_38 = 1;
+        self->m_redraw = 1;
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01((void *)aVoidCsgoodsBut);
         throw;
     }
@@ -640,33 +641,33 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
 }
 
 // 0x100096A0
-void __fastcall CSGoods::EditHelpCallback(CEdit *e, char *Temp)
+void __fastcall CSGoods::EditHelpCallback(CEdit *edit, char *userData)
 {
-    CSGoods *self = (CSGoods *)Temp;
+    CSGoods *self = (CSGoods *)userData;
     try
     {
-        self->unk_38 = 1;
-        BlitRect(self->m_surface8, self->m_surface4, &e->m_rect, 0, 0, 0);
+        self->m_redraw = 1;
+        BlitRect(self->m_surface8, self->m_surface4, &edit->m_rect, 0, 0, 0);
 
-        int yOffset = e->m_rect.bottom - e->m_rect.top - e->m_lineHeight * e->m_lineCount;
-        yOffset = (int)((double)yOffset * g_flt05);
-        for (int line = e->m_topLine; line < e->m_topLine + e->m_visibleLines; ++line)
+        int yOffset = edit->m_rect.bottom - edit->m_rect.top - edit->m_lineHeight * edit->m_lineCount;
+        yOffset = (int)((double)yOffset * g_half);
+        for (int line = edit->m_topLine; line < edit->m_topLine + edit->m_visibleLines; ++line)
         {
-            if (line < e->m_lineCount)
+            if (line < edit->m_lineCount)
             {
                 char text[256];
-                strncpy(text, e->m_lines[line].start, e->m_lines[line].count);
-                text[e->m_lines[line].count] = 0;
-                int x = (int)((double)(e->m_rect.right + e->m_rect.left) * g_flt05);
-                int y = yOffset + e->m_rect.top + (line - e->m_topLine) * e->m_lineHeight;
-                STATUS_DrawText(ArgList, e->m_fontName, e->m_fontSize, self->m_surface8, x, y, 1, 1, e->m_color, aS_7,
-                                text);
+                strncpy(text, edit->m_lines[line].start, edit->m_lines[line].count);
+                text[edit->m_lines[line].count] = 0;
+                int x = (int)((double)(edit->m_rect.right + edit->m_rect.left) * g_half);
+                int y = yOffset + edit->m_rect.top + (line - edit->m_topLine) * edit->m_lineHeight;
+                STATUS_DrawText(ArgList, edit->m_fontName, edit->m_fontSize, self->m_surface8, x, y, 1, 1,
+                                edit->m_color, aS_7, text);
             }
         }
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01((void *)aVoidCsgoodsEdi);
         throw;
     }
@@ -678,53 +679,53 @@ void __fastcall CSGoods::EditHelpCallback(CEdit *e, char *Temp)
 }
 
 // 0x10009840
-void __fastcall CSGoods::Scroll_Tovar(CCustomControl *s, char *Temp)
+void __fastcall CSGoods::Scroll_Tovar(CCustomControl *scroll, char *userData)
 {
-    CSGoods *self = (CSGoods *)Temp;
+    CSGoods *self = (CSGoods *)userData;
     try
     {
-        if (s->unk_1A4 == 0)
+        if (scroll->m_drawMode == 0)
         {
             RECT rc;
-            g_api2d->v07(g_field25BDC, &rc);
-            BlitRect(self->m_surface8, self->m_surface4, &s->m_rect, 0, 0, 0);
+            g_api2d->v07(g_scrollThumbMiddleImage, &rc);
+            BlitRect(self->m_surface8, self->m_surface4, &scroll->m_rect, 0, 0, 0);
 
-            int thumbSize = s->m_thumbSize;
+            int thumbSize = scroll->m_thumbSize;
             if (thumbSize == 0)
                 thumbSize = 1;
-            BlitImageAuto(self->m_surface8, g_field25BD8, s->m_rect.left + 2, s->m_thumbPos, 1);
+            BlitImageAuto(self->m_surface8, g_scrollThumbTopImage, scroll->m_rect.left + 2, scroll->m_thumbPos, 1);
 
-            int y = s->m_thumbPos + 19;
+            int y = scroll->m_thumbPos + 19;
             for (int part = 0; part < thumbSize - 1; part += 3)
             {
-                BlitImageAuto(self->m_surface8, g_field25BDC, s->m_rect.left + 2, y + part, 1);
+                BlitImageAuto(self->m_surface8, g_scrollThumbMiddleImage, scroll->m_rect.left + 2, y + part, 1);
             }
-            BlitImageAuto(self->m_surface8, g_field25BE0, s->m_rect.left + 2, y + thumbSize - 1, 1);
+            BlitImageAuto(self->m_surface8, g_scrollThumbBottomImage, scroll->m_rect.left + 2, y + thumbSize - 1, 1);
         }
-        else if (s->unk_1A4 == 1)
+        else if (scroll->m_drawMode == 1)
         {
             for (int buttonIndex = 0; buttonIndex < 2; ++buttonIndex)
             {
                 CControl *control;
                 if (buttonIndex == 0)
-                    control = (CControl *)s->unk_19C;
+                    control = (CControl *)scroll->m_firstButton;
                 else
-                    control = (CControl *)s->unk_1A0;
+                    control = (CControl *)scroll->m_secondButton;
                 if (control)
                 {
                     BlitRect(self->m_surface8, self->m_surface4, &control->m_rect, 0, 0, 0);
-                    int image = (&g_field25BEC)[5 * control->m_1C + control->m_20];
+                    int image = (&g_scrollButtonImages)[5 * control->m_1C + control->m_20];
                     BlitImageAuto(self->m_surface8, image, control->m_rect.left, control->m_rect.top, 1);
                 }
             }
         }
-        if (s->m_dirty)
+        if (scroll->m_dirty)
             self->m_redrawGoods = 1;
-        self->unk_38 = 1;
+        self->m_redraw = 1;
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01((void *)aVoidCsgoodsScr);
         throw;
     }
@@ -736,24 +737,24 @@ void __fastcall CSGoods::Scroll_Tovar(CCustomControl *s, char *Temp)
 }
 
 // 0x10009A10
-void CSGoods::NewTovarSelect(long numtovar)
+void CSGoods::NewTovarSelect(long index)
 {
     try
     {
         if (m_selectLockFlag < 0)
         {
-            m_selectedIndex = (int)numtovar;
-            int idx = m_goodIndexList[numtovar];
+            m_selectedIndex = (int)index;
+            int idx = m_goodIndexList[index];
             m_redrawGoods = 1;
             m_pendingAmount = 0;
             m_editThrow->SetIntText(0);
             m_editTovarName->SetText(m_goods[idx].m_name);
-            unk_38 = 1;
+            m_redraw = 1;
         }
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01((void *)aVoidCsgoodsNew);
         throw;
     }
@@ -784,9 +785,9 @@ void CSGoods::isDrawTovars()
             }
         }
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01((void *)aVoidCsgoodsIsd);
         throw;
     }
@@ -798,15 +799,15 @@ void CSGoods::isDrawTovars()
 }
 
 // 0x10009C60 (declared after use; prototype is in the class header)
-void __fastcall CSGoods::EditShipTovarCallback(CEdit *e, char *Temp)
+void __fastcall CSGoods::EditShipTovarCallback(CEdit *edit, char *userData)
 {
-    CSGoods *self = (CSGoods *)Temp;
+    CSGoods *self = (CSGoods *)userData;
     try
     {
-        if (e->m_24 == 100)
+        if (edit->m_24 == 100)
         {
             CCustomControl *scroll = self->m_scroll;
-            int line = e->m_clickLine;
+            int line = edit->m_clickLine;
             int idx = line + scroll->m_pos;
             if (idx < self->m_goodVisibleCount && idx >= 0 && line < scroll->m_pageSize && self->m_selectedIndex != idx)
             {
@@ -814,9 +815,9 @@ void __fastcall CSGoods::EditShipTovarCallback(CEdit *e, char *Temp)
             }
         }
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01((void *)aVoidCsgoodsEdi_0);
         throw;
     }

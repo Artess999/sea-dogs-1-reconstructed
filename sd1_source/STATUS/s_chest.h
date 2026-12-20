@@ -44,14 +44,14 @@ public:
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
 
     void DrawInventory();
-    void NewInventorySelect(long clickstr);
-    static void __fastcall ButtonCallback(CButton *b, char *Temp);
-    static void __fastcall EditInventoryCallback(CEdit *e, char *Temp);
-    static void __fastcall Scroll_Tovar(void *s, char *Temp);
+    void NewInventorySelect(long index);
+    static void __fastcall ButtonCallback(CButton *button, char *userData);
+    static void __fastcall EditInventoryCallback(CEdit *edit, char *userData);
+    static void __fastcall Scroll_Tovar(void *scroll, char *userData);
 
     CHEST_ITEM_DESC m_buttons[64];  // +0x0060 .. +0x745F
     CHEST_ITEM_DESC m_titles[64];   // +0x7460 .. +0xE85F
-    CHEST_ITEM_DESC m_unk_E860;     // +0xE860 .. +0xEA2F
+    CHEST_ITEM_DESC unk_E860;       // +0xE860 .. +0xEA2F
     int m_inventoryItems[128];      // +0xEA30 .. +0xEC2F
     int m_inventoryImage;           // +0xEC30
     RECT m_inventoryPictRect;       // +0xEC34 .. +0xEC43
@@ -82,9 +82,9 @@ void __fastcall STATUS_LoadTextFromFile(char *fileName, void *buffer,
                                         unsigned int size);  // 0x10012E90
 
 // Module globals introduced here (reference addresses).
-extern int g_chest_goodsWeight[128];   // 0x100240AC
-extern int g_chest_goodsType[128];     // 0x1002431C
-extern char g_chest_emptyString[4];    // 0x10025F08
-extern char g_chest_texturePrefix[4];  // 0x10025F0C
+extern int g_chestGoodsWeight[128];   // 0x100240AC
+extern int g_chestGoodsType[128];     // 0x1002431C
+extern char g_chestEmptyText[4];      // 0x10025F08
+extern char g_chestTexturePrefix[4];  // 0x10025F0C
 
 #endif

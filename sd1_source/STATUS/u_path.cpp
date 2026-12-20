@@ -13,34 +13,34 @@ const char *__fastcall FindMarker(const char *text, const char *marker)
     if (!len)
         return 0;
     int mlen = (int)strlen(marker);
-    const char *p = text;
+    const char *cursor = text;
     for (int pos = 0; pos < len; ++pos)
     {
-        const char *start = p;
-        if (*p == *marker)
+        const char *start = cursor;
+        if (*cursor == *marker)
         {
             int j = 0;
             if (mlen <= 0)
             {
-                while (*p == ' ')
-                    ++p;
-                return p;
+                while (*cursor == ' ')
+                    ++cursor;
+                return cursor;
             }
             while (1)
             {
-                if (*p++ != *marker++)
+                if (*cursor++ != *marker++)
                     break;
                 if (++j >= mlen)
                 {
-                    while (*p == ' ')
-                        ++p;
-                    return p;
+                    while (*cursor == ' ')
+                        ++cursor;
+                    return cursor;
                 }
             }
             marker = savedMarker;
-            p = start;
+            cursor = start;
         }
-        ++p;
+        ++cursor;
     }
     return 0;
 }
@@ -54,7 +54,7 @@ STATUS_PATH::STATUS_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
     size_t len = strlen(m_dir);
-    m_dir[len] = g_backslash[0];
+    m_dir[len] = g_pathBackslash[0];
     m_dir[len + 1] = 0;
     if (dir)
         strcat(m_dir, dir);
@@ -75,47 +75,47 @@ const char *STATUS_PATH::ResolveIni(char *source)
     char keyName[1024];
     char returned[1024];
     memset(destination, 0, sizeof(destination));
-    const char *p = source;
-    const char *mark = FindMarker(source, g_hash_23398);
+    const char *cursor = source;
+    const char *mark = FindMarker(source, g_iniHashMarker);
     if (!mark)
         return 0;
     do
     {
-        strncat(destination, p, mark - p - 1);
-        p = mark;
-        if (p && g_hash_2339c[0])
+        strncat(destination, cursor, mark - cursor - 1);
+        cursor = mark;
+        if (cursor && g_iniKeyDelim[0])
         {
-            int len = (int)strlen(p) + 1;
+            int len = (int)strlen(cursor) + 1;
             char *dst = keyName;
             int remaining = len - 2;
             if (len != 1)
             {
-                char delim = g_hash_2339c[0];
+                char delim = g_iniKeyDelim[0];
                 do
                 {
-                    if (*p == delim)
+                    if (*cursor == delim)
                         break;
-                    *dst++ = *p++;
+                    *dst++ = *cursor++;
                 } while (remaining--);
             }
             *dst = 0;
             if (remaining > 0)
-                ++p;
+                ++cursor;
         }
         else
         {
-            p = 0;
+            cursor = 0;
         }
         returned[0] = 0;
         GetPrivateProfileStringA(AppName, keyName, g_defaultStrings, returned, 0x400, m_ini);
         strcat(destination, returned);
-        mark = FindMarker(p, g_hash_233a8);
+        mark = FindMarker(cursor, g_iniNextMarker);
     } while (mark);
-    if (p)
-        strcat(destination, p);
-    size_t n = strlen(destination) + 1;
-    memcpy(source, destination, n);
-    return (const char *)n;
+    if (cursor)
+        strcat(destination, cursor);
+    size_t copiedLength = strlen(destination) + 1;
+    memcpy(source, destination, copiedLength);
+    return (const char *)copiedLength;
 }
 
 // 0x10010210
@@ -137,39 +137,39 @@ const char *STATUS_PATH::ResolveAt(const char *app, char *source)
     char destination[1024];
     char keyName[1024];
     memset(destination, 0, sizeof(destination));
-    const char *p = source;
-    const char *mark = FindMarker(source, g_at_233bc);
+    const char *cursor = source;
+    const char *mark = FindMarker(source, g_atMarker);
     const char *saved = 0;
     if (!mark)
         return 0;
     while (1)
     {
-        strncat(destination, p, mark - p - 1);
-        const char *k = mark;
-        if (k && g_at_233c0[0])
+        strncat(destination, cursor, mark - cursor - 1);
+        const char *keyCursor = mark;
+        if (keyCursor && g_atKeyDelim[0])
         {
-            unsigned int len = (unsigned int)strlen(k) + 1;
+            unsigned int len = (unsigned int)strlen(keyCursor) + 1;
             char *dst = keyName;
             int remaining = (int)len - 2;
             if (len != 1)
             {
-                char delim = g_at_233c0[0];
+                char delim = g_atKeyDelim[0];
                 do
                 {
-                    if (*k == delim)
+                    if (*keyCursor == delim)
                         break;
-                    *dst++ = *k++;
+                    *dst++ = *keyCursor++;
                 } while (remaining--);
             }
             *dst = 0;
             if (remaining > 0)
-                ++k;
+                ++keyCursor;
         }
         else
         {
-            k = 0;
+            keyCursor = 0;
         }
-        const char *next = k;
+        const char *next = keyCursor;
         GetPrivateProfileStringA(app, keyName, g_defaultStrings + 4, returned, 0x400, m_ini);
         ResolveIni(returned);
         ResolveAt(app, returned);
@@ -177,31 +177,31 @@ const char *STATUS_PATH::ResolveAt(const char *app, char *source)
         unsigned int out = 0;
         for (unsigned int i = 0; i < strlen(returned) + 1; ++i)
         {
-            char c = returned[i];
-            if (c == '$')
+            char ch = returned[i];
+            if (ch == '$')
             {
                 strcat(expanded, m_language);
                 out = (unsigned int)strlen(expanded);
             }
             else
             {
-                expanded[out++] = c;
+                expanded[out++] = ch;
             }
             expanded[out] = 0;
         }
         strcpy(returned, expanded);
         strcat(destination, returned);
-        mark = FindMarker(next, g_at_233c4);
+        mark = FindMarker(next, g_atNextMarker);
         if (!mark)
             break;
-        p = next;
+        cursor = next;
         saved = next;
     }
     if (saved)
         strcat(destination, saved);
-    size_t n = strlen(destination) + 1;
-    memcpy(source, destination, n);
-    return (const char *)n;
+    size_t copiedLength = strlen(destination) + 1;
+    memcpy(source, destination, copiedLength);
+    return (const char *)copiedLength;
 }
 
 // 0x100104B0
@@ -215,15 +215,15 @@ const char *STATUS_PATH::GetValue(const char *app, const char *key, char *out)
     unsigned int outPos = 0;
     for (unsigned int i = 0; i < strlen(out) + 1; ++i)
     {
-        char c = out[i];
-        if (c == '$')
+        char ch = out[i];
+        if (ch == '$')
         {
             strcat(expanded, m_language);
             outPos = (unsigned int)strlen(expanded);
         }
         else
         {
-            expanded[outPos++] = c;
+            expanded[outPos++] = ch;
         }
         expanded[outPos] = 0;
     }
@@ -243,15 +243,15 @@ char *STATUS_PATH::GetString(const char *app, const char *key)
     unsigned int outPos = 0;
     for (unsigned int i = 0; i < strlen(out) + 1; ++i)
     {
-        char c = out[i];
-        if (c == '$')
+        char ch = out[i];
+        if (ch == '$')
         {
             strcat(expanded, m_language);
             outPos = (unsigned int)strlen(expanded);
         }
         else
         {
-            expanded[outPos++] = c;
+            expanded[outPos++] = ch;
         }
         expanded[outPos] = 0;
     }
@@ -271,35 +271,35 @@ const char *STATUS_PATH::GetText(const char *app, const char *key, char *source)
     unsigned int outPos = 0;
     for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
     {
-        char c = tmp[i];
-        if (c == '$')
+        char ch = tmp[i];
+        if (ch == '$')
         {
             strcat(expanded, m_language);
             outPos = (unsigned int)strlen(expanded);
         }
         else
         {
-            expanded[outPos++] = c;
+            expanded[outPos++] = ch;
         }
         expanded[outPos] = 0;
     }
     strcpy(tmp, expanded);
 
-    int n = 0;
+    int outIndex = 0;
     source[0] = 0;
-    for (unsigned int k = 0; k < strlen(tmp);)
+    for (unsigned int sourceIndex = 0; sourceIndex < strlen(tmp);)
     {
-        if (tmp[k] == '\\' && tmp[k + 1] == 'n')
+        if (tmp[sourceIndex] == '\\' && tmp[sourceIndex + 1] == 'n')
         {
-            source[n++] = '\n';
-            k += 2;
+            source[outIndex++] = '\n';
+            sourceIndex += 2;
         }
         else
         {
-            source[n++] = tmp[k++];
+            source[outIndex++] = tmp[sourceIndex++];
         }
     }
-    source[n] = 0;
+    source[outIndex] = 0;
     return ResolveIni(source);
 }
 
@@ -311,21 +311,21 @@ void STATUS_PATH::ExpandText(char *source)
     ResolveIni(source);
     char *tmp = m_key;
     strcpy(tmp, source);
-    int n = 0;
+    int outIndex = 0;
     source[0] = 0;
-    for (unsigned int k = 0; k < strlen(tmp);)
+    for (unsigned int sourceIndex = 0; sourceIndex < strlen(tmp);)
     {
-        if (tmp[k] == '\\' && tmp[k + 1] == 'n')
+        if (tmp[sourceIndex] == '\\' && tmp[sourceIndex + 1] == 'n')
         {
-            source[n++] = '\n';
-            k += 2;
+            source[outIndex++] = '\n';
+            sourceIndex += 2;
         }
         else
         {
-            source[n++] = tmp[k++];
+            source[outIndex++] = tmp[sourceIndex++];
         }
     }
-    source[n] = 0;
+    source[outIndex] = 0;
 }
 
 // 0x100108D0
@@ -340,15 +340,15 @@ void STATUS_PATH::GetRectScaled(const char *app, const char *key, int *out, floa
     unsigned int outPos = 0;
     for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
     {
-        char c = tmp[i];
-        if (c == '$')
+        char ch = tmp[i];
+        if (ch == '$')
         {
             strcat(expanded, m_language);
             outPos = (unsigned int)strlen(expanded);
         }
         else
         {
-            expanded[outPos++] = c;
+            expanded[outPos++] = ch;
         }
         expanded[outPos] = 0;
     }
@@ -373,26 +373,26 @@ void STATUS_PATH::GetRect(const char *app, const char *key, int *out)
     unsigned int outPos = 0;
     for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
     {
-        char c = tmp[i];
-        if (c == '$')
+        char ch = tmp[i];
+        if (ch == '$')
         {
             strcat(expanded, m_language);
             outPos = (unsigned int)strlen(expanded);
         }
         else
         {
-            expanded[outPos++] = c;
+            expanded[outPos++] = ch;
         }
         expanded[outPos] = 0;
     }
     strcpy(tmp, expanded);
 
-    int x, y, w, h;
-    sscanf(tmp, aDDDD, &x, &y, &w, &h);
-    out[0] = x;
-    out[1] = y;
-    out[2] = w + x;
-    out[3] = h + y;
+    int left, top, width, height;
+    sscanf(tmp, aDDDD, &left, &top, &width, &height);
+    out[0] = left;
+    out[1] = top;
+    out[2] = width + left;
+    out[3] = height + top;
 }
 
 // 0x10010B90
@@ -407,26 +407,26 @@ void STATUS_PATH::GetRectEx(const char *app, const char *key, int *out, float sx
     unsigned int outPos = 0;
     for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
     {
-        char c = tmp[i];
-        if (c == '$')
+        char ch = tmp[i];
+        if (ch == '$')
         {
             strcat(expanded, m_language);
             outPos = (unsigned int)strlen(expanded);
         }
         else
         {
-            expanded[outPos++] = c;
+            expanded[outPos++] = ch;
         }
         expanded[outPos] = 0;
     }
     strcpy(tmp, expanded);
 
-    int x, y, w, h;
-    sscanf(tmp, aDDDD_0, &x, &y, &w, &h);
-    out[0] = (int)((double)x * sx);
-    out[1] = (int)((double)y * sy);
-    out[2] = (int)((double)(w + x) * sx);
-    out[3] = (int)((double)(h + y) * sy);
+    int left, top, width, height;
+    sscanf(tmp, aDDDD_0, &left, &top, &width, &height);
+    out[0] = (int)((double)left * sx);
+    out[1] = (int)((double)top * sy);
+    out[2] = (int)((double)(width + left) * sx);
+    out[3] = (int)((double)(height + top) * sy);
 }
 
 // 0x10010D30
@@ -441,26 +441,26 @@ void STATUS_PATH::GetRectWithText(const char *app, const char *key, int *out, ch
     unsigned int outPos = 0;
     for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
     {
-        char c = tmp[i];
-        if (c == '$')
+        char ch = tmp[i];
+        if (ch == '$')
         {
             strcat(expanded, m_language);
             outPos = (unsigned int)strlen(expanded);
         }
         else
         {
-            expanded[outPos++] = c;
+            expanded[outPos++] = ch;
         }
         expanded[outPos] = 0;
     }
     strcpy(tmp, expanded);
 
-    int x, y, w, h;
-    sscanf(tmp, aDDDDS, &x, &y, &w, &h, extra);
-    out[0] = x;
-    out[1] = y;
-    out[2] = w + x;
-    out[3] = h + y;
+    int left, top, width, height;
+    sscanf(tmp, aDDDDS, &left, &top, &width, &height, extra);
+    out[0] = left;
+    out[1] = top;
+    out[2] = width + left;
+    out[3] = height + top;
 }
 
 // 0x10010E90
@@ -475,15 +475,15 @@ int STATUS_PATH::GetPair(const char *app, const char *key, int *out)
     unsigned int outPos = 0;
     for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
     {
-        char c = tmp[i];
-        if (c == '$')
+        char ch = tmp[i];
+        if (ch == '$')
         {
             strcat(expanded, m_language);
             outPos = (unsigned int)strlen(expanded);
         }
         else
         {
-            expanded[outPos++] = c;
+            expanded[outPos++] = ch;
         }
         expanded[outPos] = 0;
     }
@@ -503,15 +503,15 @@ void STATUS_PATH::GetPairScaled(const char *app, const char *key, int *out, floa
     unsigned int outPos = 0;
     for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
     {
-        char c = tmp[i];
-        if (c == '$')
+        char ch = tmp[i];
+        if (ch == '$')
         {
             strcat(expanded, m_language);
             outPos = (unsigned int)strlen(expanded);
         }
         else
         {
-            expanded[outPos++] = c;
+            expanded[outPos++] = ch;
         }
         expanded[outPos] = 0;
     }

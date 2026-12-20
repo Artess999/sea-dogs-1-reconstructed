@@ -32,8 +32,8 @@ struct STATUS_PLAYER_SHIP_VIEW
     int m_weaponIndex;      // +0x554
     byte unk_558[0x298];    // +0x558 .. +0x7EF
     int m_weaponCount;      // +0x7F0
-    float m_field_7F4;      // +0x7F4
-    float m_field_7F8;      // +0x7F8
+    float unk_7F4;          // +0x7F4
+    float unk_7F8;          // +0x7F8
     int m_weaponMasks[16];  // +0x7FC .. +0x83B
 };
 
@@ -77,9 +77,9 @@ public:
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
 
     void DrawInfo();
-    static void __fastcall ButtonCallback(CButton *b, CSShip *self);
-    static void __fastcall EditHelpCallback(CEdit *e, CSShip *self);
-    static void __fastcall EditShipNameCallback(CEdit *e, CSShip *self);
+    static void __fastcall ButtonCallback(CButton *button, CSShip *self);
+    static void __fastcall EditHelpCallback(CEdit *edit, CSShip *self);
+    static void __fastcall EditShipNameCallback(CEdit *edit, CSShip *self);
 
     char m_textGold[0x100];                      // +0x060 .. +0x15F
     char m_textLeaking[0x100];                   // +0x160 .. +0x25F
@@ -154,9 +154,9 @@ public:
 };
 
 // Panel-local empty buffers (reference .bss locations).
-extern char g_shipScreen_empty18[4];  // 0x10025F18
-extern char g_shipScreen_empty1C[4];  // 0x10025F1C
-extern char g_shipScreen_empty20[4];  // 0x10025F20
-extern char g_shipScreen_empty24[4];  // 0x10025F24
+extern char g_shipWeaponImagePrefix[4];  // 0x10025F18
+extern char g_shipSpriteImagePrefix[4];  // 0x10025F1C
+extern char g_shipNoLeakText[4];         // 0x10025F20
+extern char g_shipNoMastBrokenText[4];   // 0x10025F24
 
 #endif

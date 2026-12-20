@@ -35,13 +35,13 @@ public:
 
     long CalculateVirtualWeight();
     void DrawTovars();
-    void NewTovarSelect(long numtovar);
+    void NewTovarSelect(long index);
     void isDrawTovars();
 
-    static void __fastcall ButtonCallback(CButton *b, char *Temp);
-    static void __fastcall EditHelpCallback(CEdit *e, char *Temp);
-    static void __fastcall Scroll_Tovar(CCustomControl *s, char *Temp);
-    static void __fastcall EditShipTovarCallback(CEdit *e, char *Temp);
+    static void __fastcall ButtonCallback(CButton *button, char *userData);
+    static void __fastcall EditHelpCallback(CEdit *edit, char *userData);
+    static void __fastcall Scroll_Tovar(CCustomControl *scroll, char *userData);
+    static void __fastcall EditShipTovarCallback(CEdit *edit, char *userData);
 
     enum
     {

@@ -77,7 +77,7 @@ void STATUS_UI_MANAGER::Remove(UI_PANEL *panel)
     }
     int i;
     for (i = 0; i < m_count; ++i)
-        m_widgets[i]->unk_3C = 1;
+        m_widgets[i]->m_rebuild = 1;
 }
 
 // 0x10013610
@@ -91,9 +91,9 @@ dword STATUS_UI_MANAGER::Realize()
     int i;
     for (i = 0; i < m_count; ++i)
     {
-        UI_PANEL *w = m_widgets[i];
-        RECT rc = w->m_screenRect;
-        OffsetRect(&rc, w->unk_18, w->unk_1C);
+        UI_PANEL *widget = m_widgets[i];
+        RECT rc = widget->m_screenRect;
+        OffsetRect(&rc, widget->m_offsetX, widget->m_offsetY);
         if (PtInRect(&rc, pt))
         {
             hovered = i;
@@ -105,7 +105,7 @@ dword STATUS_UI_MANAGER::Realize()
     for (i = m_count - 1; i >= 0; --i)
     {
         if (m_modal)
-            m_widgets[i]->unk_38 = 1;
+            m_widgets[i]->m_redraw = 1;
         m_widgets[i]->Realize();
     }
     m_modal = 0;
@@ -123,10 +123,10 @@ dword STATUS_UI_MANAGER::Execute(dword delta)
     int i;
     for (i = 0; i < m_count; ++i)
     {
-        UI_PANEL *w = m_widgets[i];
-        RECT rc = w->m_screenRect;
-        OffsetRect(&rc, w->unk_18, w->unk_1C);
-        if (PtInRect(&rc, pt) || w->unk_58)
+        UI_PANEL *widget = m_widgets[i];
+        RECT rc = widget->m_screenRect;
+        OffsetRect(&rc, widget->m_offsetX, widget->m_offsetY);
+        if (PtInRect(&rc, pt) || widget->m_modal)
         {
             hit = i;
             break;
@@ -160,16 +160,16 @@ void STATUS_UI_MANAGER::BringToFront(int index)
 {
     if (index < 0 || index >= m_count)
         return;
-    if (m_widgets[0]->unk_58)
+    if (m_widgets[0]->m_modal)
         return;
-    UI_PANEL *w = m_widgets[index];
-    if (!w->unk_54)
+    UI_PANEL *widget = m_widgets[index];
+    if (!widget->m_canBringToFront)
         return;
     int pos = 0;
     int i;
     for (i = 0; i < m_count; ++i)
     {
-        if (m_widgets[i] == w)
+        if (m_widgets[i] == widget)
         {
             pos = i;
             break;
@@ -183,7 +183,7 @@ void STATUS_UI_MANAGER::BringToFront(int index)
     }
     for (i = pos - 1; i >= 0; --i)
         m_widgets[i + 1] = m_widgets[i];
-    m_widgets[0] = w;
+    m_widgets[0] = widget;
 }
 
 // 0x10013870
@@ -199,10 +199,10 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
     int i;
     for (i = 0; i < m_count; ++i)
     {
-        UI_PANEL *w = m_widgets[i];
-        RECT rc = w->m_screenRect;
-        OffsetRect(&rc, w->unk_18, w->unk_1C);
-        if (PtInRect(&rc, pt) || w->unk_58)
+        UI_PANEL *widget = m_widgets[i];
+        RECT rc = widget->m_screenRect;
+        OffsetRect(&rc, widget->m_offsetX, widget->m_offsetY);
+        if (PtInRect(&rc, pt) || widget->m_modal)
         {
             hit = i;
             break;
@@ -214,7 +214,7 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
     else if (m_prevHover >= 0 && iMsg != 0x200)
         target = m_prevHover;
 
-    if (m_widgets[0]->unk_58)
+    if (m_widgets[0]->m_modal)
     {
         if (target != 0)
             return 1;
@@ -233,10 +233,10 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
         hit = -1;
         for (i = 0; i < m_count; ++i)
         {
-            UI_PANEL *w = m_widgets[i];
-            RECT rc = w->m_screenRect;
-            OffsetRect(&rc, w->unk_18, w->unk_1C);
-            if (PtInRect(&rc, pt) || w->unk_58)
+            UI_PANEL *widget = m_widgets[i];
+            RECT rc = widget->m_screenRect;
+            OffsetRect(&rc, widget->m_offsetX, widget->m_offsetY);
+            if (PtInRect(&rc, pt) || widget->m_modal)
             {
                 hit = i;
                 break;
@@ -248,9 +248,9 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
     }
     if (iMsg == 0x202)
     {
-        int old = m_hover;
+        int oldHover = m_hover;
         m_hover = -1;
-        m_prevHover = old;
+        m_prevHover = oldHover;
         return 1;
     }
     return 1;
@@ -279,10 +279,10 @@ STATUS_UI_WRAPPER::STATUS_UI_WRAPPER(VAPI *api, dword cookie)
 }
 
 // 0x100111F0
-void STATUS_UI_WRAPPER::SetCallback(dword a, dword b)
+void STATUS_UI_WRAPPER::SetCallback(dword x, dword y)
 {
-    m_mouseX = (int)a;
-    m_mouseY = (int)b;
+    m_mouseX = (int)x;
+    m_mouseY = (int)y;
 }
 
 // 0x10011190
@@ -291,9 +291,9 @@ void STATUS_UI_WRAPPER::ReleaseWidgets()
     int i;
     for (i = 0; i < m_widgetCount; ++i)
     {
-        CControl *w = m_widgets[i];
-        if (w)
-            delete w;
+        CControl *widget = m_widgets[i];
+        if (widget)
+            delete widget;
     }
     m_hover = -1;
     m_widgetCount = 0;
@@ -301,63 +301,63 @@ void STATUS_UI_WRAPPER::ReleaseWidgets()
 }
 
 // 0x10011210
-CButton *STATUS_UI_WRAPPER::CreateButton(dword id, RECT *rect, int a4, int a5, dword callback, dword user)
+CButton *STATUS_UI_WRAPPER::CreateButton(dword id, RECT *rect, int state, int flags, dword callback, dword user)
 {
-    CButton *b = new CButton((API2D *)unk_004);
-    if (!b)
+    CButton *button = new CButton((API2D *)unk_004);
+    if (!button)
         return 0;
-    if (!b->Setup(id, rect, a4, a5, callback, user))
+    if (!button->Setup(id, rect, state, flags, callback, user))
     {
-        b->~CButton();
-        delete b;
+        button->~CButton();
+        delete button;
         return 0;
     }
     int index = m_widgetCount;
-    m_widgets[index] = b;
+    m_widgets[index] = button;
     m_widgets[index]->m_type = 0;
     m_widgetCount = index + 1;
-    return b;
+    return button;
 }
 
 // 0x10011300
-CEdit *STATUS_UI_WRAPPER::CreateEdit(dword a2, RECT *rect, STATUS_FONT *font, const char *fontName, int fontSize,
+CEdit *STATUS_UI_WRAPPER::CreateEdit(dword id, RECT *rect, STATUS_FONT *font, const char *fontName, int fontSize,
                                      dword surface, int callback, int user)
 {
-    CEdit *e = new CEdit();
-    if (!e)
+    CEdit *edit = new CEdit();
+    if (!edit)
         return 0;
-    e->m_font = font;
-    if (!e->Setup(a2, rect, fontName, fontSize, surface, (void *)callback, (void *)user))
+    edit->m_font = font;
+    if (!edit->Setup(id, rect, fontName, fontSize, surface, (void *)callback, (void *)user))
     {
-        e->~CEdit();
-        delete e;
+        edit->~CEdit();
+        delete edit;
         return 0;
     }
     int index = m_widgetCount;
-    m_widgets[index] = e;
+    m_widgets[index] = edit;
     m_widgets[index]->m_type = 2;
     m_widgetCount = index + 1;
-    return e;
+    return edit;
 }
 
 // 0x10011400
-CCustomControl *STATUS_UI_WRAPPER::CreateCustomControl(dword a2, RECT *rect, int a4, int a5, int a6)
+CCustomControl *STATUS_UI_WRAPPER::CreateCustomControl(dword id, RECT *rect, int pageSize, int orientation, int user)
 {
-    CCustomControl *c = new CCustomControl();
-    if (!c)
+    CCustomControl *customControl = new CCustomControl();
+    if (!customControl)
         return 0;
-    c->m_28 |= 0x10;
-    if (!c->Setup(a2, rect, a4, a5, a6))
+    customControl->m_28 |= 0x10;
+    if (!customControl->Setup(id, rect, pageSize, orientation, user))
     {
-        c->~CCustomControl();
-        delete c;
+        customControl->~CCustomControl();
+        delete customControl;
         return 0;
     }
     int index = m_widgetCount;
-    m_widgets[index] = c;
+    m_widgets[index] = customControl;
     m_widgets[index]->m_type = 1;
     m_widgetCount = index + 1;
-    return c;
+    return customControl;
 }
 
 // 0x100114F0
@@ -365,10 +365,10 @@ int STATUS_UI_WRAPPER::RemoveWidget(CControl *widget)
 {
     if (m_hover >= 0)
     {
-        CControl *old = m_widgets[m_hover];
-        if (old != widget)
+        CControl *oldWidget = m_widgets[m_hover];
+        if (oldWidget != widget)
         {
-            old->OnNotify();
+            oldWidget->OnNotify();
             m_hover = -1;
         }
     }
@@ -393,9 +393,9 @@ dword STATUS_UI_WRAPPER::UpdateAll()
         m_paused = 1;
         return (dword)m_modal;
     }
-    UI_NOTIFY cb = (UI_NOTIFY)m_user;
-    if (cb)
-        cb(this, 0);
+    UI_NOTIFY callback = (UI_NOTIFY)m_user;
+    if (callback)
+        callback(this, 0);
     int i;
     for (i = 0; i < m_widgetCount; ++i)
     {
@@ -414,19 +414,19 @@ dword STATUS_UI_WRAPPER::SetModal(dword modal)
     pt.y = 3000;
     if (!modal && m_modal == 1)
     {
-        UI_NOTIFY cb = (UI_NOTIFY)m_user;
+        UI_NOTIFY callback = (UI_NOTIFY)m_user;
         m_modal = 0;
-        if (cb)
-            cb(this, 0);
+        if (callback)
+            callback(this, 0);
         if (m_modal)
         {
             m_paused = 1;
         }
         else
         {
-            cb = (UI_NOTIFY)m_user;
-            if (cb)
-                cb(this, 0);
+            callback = (UI_NOTIFY)m_user;
+            if (callback)
+                callback(this, 0);
             int i;
             for (i = 0; i < m_widgetCount; ++i)
             {
@@ -452,9 +452,9 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
     int i;
     if (m_paused)
     {
-        UI_NOTIFY cb = (UI_NOTIFY)m_user;
-        if (cb)
-            cb(this, 0);
+        UI_NOTIFY callback = (UI_NOTIFY)m_user;
+        if (callback)
+            callback(this, 0);
         for (i = 0; i < m_widgetCount; ++i)
         {
             m_widgets[i]->m_24 = 0;
@@ -551,16 +551,16 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
             int count = m_widgetCount;
             if (count >= 0)
             {
-                int k;
-                for (k = 0; k <= count; ++k)
+                int searchOffset;
+                for (searchOffset = 0; searchOffset <= count; ++searchOffset)
                 {
-                    int idx = m_hover + k + 1;
+                    int idx = m_hover + searchOffset + 1;
                     if (idx >= count)
                         idx -= count;
-                    CControl *w = m_widgets[idx];
-                    if (w->m_type == 2)
+                    CControl *widget = m_widgets[idx];
+                    if (widget->m_type == 2)
                     {
-                        if (w->m_50)
+                        if (widget->m_50)
                         {
                             if (m_hover >= 0)
                                 m_widgets[m_hover]->OnNotify();
@@ -568,7 +568,7 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
                             break;
                         }
                     }
-                    if (k > count)
+                    if (searchOffset > count)
                         break;
                 }
             }

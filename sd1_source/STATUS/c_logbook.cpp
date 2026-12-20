@@ -8,15 +8,15 @@
 CLogBook::CLogBook()
 {
     m_initialized = 0;
-    m_flag14 = 1;
+    m_stopRequested = 1;
     m_surface4 = -1;
     m_surface8 = -1;
-    unk_38 = 1;
+    m_redraw = 1;
     unk_40 = 0;
-    unk_54 = 0;
-    unk_58 = 0;
+    m_canBringToFront = 0;
+    m_modal = 0;
     unk_5C = 0;
-    unk_3C = 1;
+    m_rebuild = 1;
     m_questText = 0;
     m_wrapper = 0;
 }
@@ -40,8 +40,8 @@ dword CLogBook::Init()
     {
         m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
         m_surface4 = LoadTextureName(lpFileName->GetString(aLogbook, aBackground), ReturnedString);
-        unk_18 = 0;
-        unk_1C = 0;
+        m_offsetX = 0;
+        m_offsetY = 0;
         m_wrapper->SetCallback(0, 0);
         m_screenRect = g_screenRect;
         m_surface8 = CreateSurface(&m_screenRect);
@@ -112,9 +112,9 @@ dword CLogBook::Init()
         STATUS_GetIniRect(aLogbook_12, aRamka, -1, 0, 0, m_surface4, 0);
         return 0;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aClogbookInit);
         throw;
     }
@@ -145,12 +145,12 @@ dword CLogBook::Start()
         BlitImageAuto(m_surface8, m_surface4, 0, 0, 0);
         m_wrapper->SetModal(0);
         m_wrapper->UpdateAll();
-        unk_3C = 1;
+        m_rebuild = 1;
         return 1;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aClogbookStart);
         throw;
     }
@@ -182,20 +182,20 @@ char *CLogBook::LoadQuestText(const char *name)
     unsigned int remaining = size;
     while (remaining > 0)
     {
-        char c = *src;
-        if ((c == '\n' && src[1] == '\r') || (c == '\r' && src[1] == '\n'))
+        char ch = *src;
+        if ((ch == '\n' && src[1] == '\r') || (ch == '\r' && src[1] == '\n'))
         {
             src += 2;
             remaining -= 2;
         }
-        else if (c == '\n' || c == '\r')
+        else if (ch == '\n' || ch == '\r')
         {
             src++;
             remaining--;
         }
         else
         {
-            *dst++ = c;
+            *dst++ = ch;
             src++;
             remaining--;
             continue;
@@ -224,7 +224,7 @@ void CLogBook::ListPages(char *text)
         int widthMax = 2 * (m_editPage1->m_rect.right - m_editPage1->m_rect.left) - 0x14;
         STATUS_GLYPH *glyphs = ArgList->m_fonts[fontId].glyphs;
         int linesLeft = linesPerPage;
-        char *p = text;
+        char *cursor = text;
 
         while (m_lineCount < 0x3FFF)
         {
@@ -232,62 +232,62 @@ void CLogBook::ListPages(char *text)
             int count = 0;
             while (lineWidth < widthMax)
             {
-                unsigned char c = (unsigned char)*p;
-                if (!c)
+                unsigned char ch = (unsigned char)*cursor;
+                if (!ch)
                     break;
-                if (c == 0x0D || c == 0x0A)
+                if (ch == 0x0D || ch == 0x0A)
                 {
-                    p++;
+                    cursor++;
                     break;
                 }
-                lineWidth += glyphs[c].cx;
-                p++;
+                lineWidth += glyphs[ch].cx;
+                cursor++;
                 count++;
             }
 
-            if (*p != 0)
+            if (*cursor != 0)
             {
                 if (count > 0)
                 {
-                    char *q = p;
+                    char *backCursor = cursor;
                     int remain = count;
                     while (remain > 0)
                     {
-                        if (!IsEditCharAllowed((unsigned char)*(q - 1)))
+                        if (!IsEditCharAllowed((unsigned char)*(backCursor - 1)))
                             break;
-                        lineWidth -= glyphs[(unsigned char)*q].cx;
-                        q--;
+                        lineWidth -= glyphs[(unsigned char)*backCursor].cx;
+                        backCursor--;
                         remain--;
                     }
                     if (remain > 0)
                     {
-                        p = q;
-                        while (*p == ' ')
-                            p++;
+                        cursor = backCursor;
+                        while (*cursor == ' ')
+                            cursor++;
                     }
                     else
                     {
                         count = remain;
                         while (count > 0 && lineWidth > widthMax)
                         {
-                            lineWidth -= glyphs[(unsigned char)*p].cx;
+                            lineWidth -= glyphs[(unsigned char)*cursor].cx;
                             count--;
-                            p--;
+                            cursor--;
                         }
-                        while (*p == ' ')
-                            p++;
+                        while (*cursor == ' ')
+                            cursor++;
                     }
                 }
                 else
                 {
-                    while (*p == ' ')
-                        p++;
+                    while (*cursor == ' ')
+                        cursor++;
                 }
             }
             else
             {
-                while (*p == ' ')
-                    p++;
+                while (*cursor == ' ')
+                    cursor++;
             }
 
             linesLeft--;
@@ -295,20 +295,20 @@ void CLogBook::ListPages(char *text)
             {
                 linesLeft = linesPerPage;
                 m_lineCount++;
-                m_lines[m_lineCount] = p;
+                m_lines[m_lineCount] = cursor;
             }
-            if (*p == 0)
+            if (*cursor == 0)
             {
                 if (linesLeft != linesPerPage)
                     m_lineCount++;
-                m_lines[m_lineCount] = p;
+                m_lines[m_lineCount] = cursor;
                 break;
             }
         }
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aClogbookListpa);
         throw;
     }
@@ -324,7 +324,7 @@ dword CLogBook::Realize()
 {
     try
     {
-        if (unk_3C)
+        if (m_rebuild)
         {
             BlitImageAuto(m_surface8, m_surface4, 0, 0, 0);
             m_wrapper->UpdateAll();
@@ -341,19 +341,19 @@ dword CLogBook::Realize()
                                     texts[flags[i]]);
                 }
             }
-            unk_3C = 0;
-            unk_38 = 1;
+            m_rebuild = 0;
+            m_redraw = 1;
         }
-        if (unk_38)
+        if (m_redraw)
         {
-            DrawImageRect(m_surface8, unk_18, unk_1C, 0);
+            DrawImageRect(m_surface8, m_offsetX, m_offsetY, 0);
         }
-        unk_38 = 0;
+        m_redraw = 0;
         return 1;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aClogbookRealiz);
         throw;
     }
@@ -379,9 +379,9 @@ dword CLogBook::Execute(dword delta)
         m_wrapper->ProcessMessage(&pt, 0x113, delta, 0);
         return 1;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aClogbookExecut);
         throw;
     }
@@ -404,9 +404,9 @@ dword CLogBook::ProcessMessage(dword iMsg, dword wParam, dword lParam)
         m_wrapper->ProcessMessage(&pt, iMsg, wParam, lParam);
         return 1;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aClogbookProces);
         throw;
     }
@@ -431,7 +431,7 @@ dword CLogBook::NewPage(long delta)
         {
             ((CButton *)m_buttons[7].m_control)->SetState(0);
             ((CButton *)m_buttons[6].m_control)->SetState(0);
-            m_editPage2->SetText(g_field24080);
+            m_editPage2->SetText(g_logbookEmptyText);
             return 0;
         }
 
@@ -456,7 +456,7 @@ dword CLogBook::NewPage(long delta)
         }
         else
         {
-            m_editPage2->SetText(g_field24084);
+            m_editPage2->SetText(g_logbookNoPageText);
         }
 
         int prevEnabled = (m_firstLine > 0) ? 1 : 0;
@@ -465,9 +465,9 @@ dword CLogBook::NewPage(long delta)
         ((CButton *)m_buttons[6].m_control)->SetState(nextEnabled);
         return 1;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aClogbookNewpag);
         throw;
     }
@@ -479,18 +479,18 @@ dword CLogBook::NewPage(long delta)
 }
 
 // 0x10002650
-dword __fastcall CLogBook::ButtonCallback(CButton *b, CLogBook *self)
+dword __fastcall CLogBook::ButtonCallback(CButton *button, CLogBook *self)
 {
     try
     {
-        int oldState = b->m_24;
-        int clicked = (int)b->m_194;
-        b->m_194 = 0;
-        b->m_24 = 0;
+        int oldState = button->m_24;
+        int clicked = (int)button->m_194;
+        button->m_194 = 0;
+        button->m_24 = 0;
 
-        int id = b->m_1C;
-        int surface = self->m_buttons[id].m_surfaces[b->m_20];
-        BlitImageAuto(self->m_surface8, surface, b->m_rect.left, b->m_rect.top, 1);
+        int id = button->m_1C;
+        int surface = self->m_buttons[id].m_surfaces[button->m_20];
+        BlitImageAuto(self->m_surface8, surface, button->m_rect.left, button->m_rect.top, 1);
 
         if (oldState == 1 || clicked)
         {
@@ -523,12 +523,12 @@ dword __fastcall CLogBook::ButtonCallback(CButton *b, CLogBook *self)
                     break;
             }
         }
-        self->unk_38 = 1;
+        self->m_redraw = 1;
         return 0;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aClogbookButton);
         throw;
     }
@@ -540,16 +540,16 @@ dword __fastcall CLogBook::ButtonCallback(CButton *b, CLogBook *self)
 }
 
 // 0x100027B0
-dword __fastcall CLogBook::EditHelpCallback(CEdit *e, CLogBook *self)
+dword __fastcall CLogBook::EditHelpCallback(CEdit *edit, CLogBook *self)
 {
     try
     {
         RECT rc;
-        rc.left = e->m_rect.left;
-        rc.top = e->m_rect.top;
-        rc.right = (int)((double)g_scaleXBase * 20.0 + (double)e->m_rect.right);
-        rc.bottom = e->m_rect.bottom;
-        self->unk_38 = 1;
+        rc.left = edit->m_rect.left;
+        rc.top = edit->m_rect.top;
+        rc.right = (int)((double)g_scaleXBase * 20.0 + (double)edit->m_rect.right);
+        rc.bottom = edit->m_rect.bottom;
+        self->m_redraw = 1;
         BlitRect(self->m_surface8, self->m_surface4, &rc, 0, 0, 0);
 
         ArgList->m_hasAvg = 1;
@@ -558,26 +558,27 @@ dword __fastcall CLogBook::EditHelpCallback(CEdit *e, CLogBook *self)
         ArgList->m_avgB = 0xB5;
 
         char buffer[1024];
-        int startLine = e->m_topLine;
-        int endLine = e->m_visibleLines + e->m_topLine;
+        int startLine = edit->m_topLine;
+        int endLine = edit->m_visibleLines + edit->m_topLine;
         for (int i = startLine; i < endLine; ++i)
         {
-            if (i >= e->m_lineCount)
+            if (i >= edit->m_lineCount)
                 continue;
-            int len = e->m_lines[i].count;
+            int len = edit->m_lines[i].count;
             if (len > 0x3FF)
                 len = 0x3FF;
-            strncpy(buffer, e->m_lines[i].start, len);
+            strncpy(buffer, edit->m_lines[i].start, len);
             buffer[len] = 0;
-            STATUS_DrawText(ArgList, e->m_fontName, e->m_fontSize, self->m_surface8, e->m_rect.left,
-                            e->m_rect.top + (i - e->m_topLine) * e->m_lineHeight, 0, 1, e->m_color, aS, buffer);
+            STATUS_DrawText(ArgList, edit->m_fontName, edit->m_fontSize, self->m_surface8, edit->m_rect.left,
+                            edit->m_rect.top + (i - edit->m_topLine) * edit->m_lineHeight, 0, 1, edit->m_color, aS,
+                            buffer);
         }
         ArgList->m_hasAvg = 0;
         return 0;
     }
-    catch (int e)
+    catch (int errorCode)
     {
-        g_log->v01(&e);
+        g_log->v01(&errorCode);
         g_log->v01(aClogbookEdithe);
         throw;
     }

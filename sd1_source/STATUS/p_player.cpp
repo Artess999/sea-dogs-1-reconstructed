@@ -9,70 +9,70 @@ int STATUS_PLAYER::AdvanceTime(int delta)
     STATUS_PLAYER *cur = this;
     for (;;)
     {
-        int v3 = delta + cur->m_timeAccum;
-        cur->m_timeAccum = v3;
-        int v5 = v3;
-        int v6 = 1;
-        int v15 = 3000;
+        int accumulatedTime = delta + cur->m_timeAccum;
+        cur->m_timeAccum = accumulatedTime;
+        int remainingTime = accumulatedTime;
+        int newMonthCount = 1;
+        int threshold = 3000;
         for (;;)
         {
-            v5 -= v15;
-            v15 = (int)((float)v15 * 1.92f);
-            if (v5 <= 0)
+            remainingTime -= threshold;
+            threshold = (int)((float)threshold * 1.92f);
+            if (remainingTime <= 0)
                 break;
-            ++v6;
+            ++newMonthCount;
         }
-        int v7 = cur->m_monthCount;
-        int v8 = v6 - v7;
-        if (v6 > v7)
+        int oldMonthCount = cur->m_monthCount;
+        int monthDelta = newMonthCount - oldMonthCount;
+        if (newMonthCount > oldMonthCount)
         {
-            cur->m_monthCount = v6;
-            int v9 = 0;
-            int v10 = v6 + 1;
-            cur->m_flag = 1;
-            int v16 = 3000;
-            int v14 = 0;
-            if (v10 > 0)
+            cur->m_monthCount = newMonthCount;
+            int step = 0;
+            int stepLimit = newMonthCount + 1;
+            cur->m_timeUpdated = 1;
+            int stepThreshold = 3000;
+            int newTime = 0;
+            if (stepLimit > 0)
             {
                 do
                 {
-                    if (v9)
+                    if (step)
                     {
-                        if (v9 == 1)
-                            v14 = 3000;
+                        if (step == 1)
+                            newTime = 3000;
                         else
                         {
-                            v16 = (int)((float)v16 * 1.92f);
-                            v14 += v16;
+                            stepThreshold = (int)((float)stepThreshold * 1.92f);
+                            newTime += stepThreshold;
                         }
                     }
                     else
                     {
-                        v14 = 0;
+                        newTime = 0;
                     }
-                    ++v9;
-                } while (v9 < v10);
+                    ++step;
+                } while (step < stepLimit);
             }
-            int v11 = cur->m_blockFlags;
-            cur->m_time = v14;
-            if (v11 & 4)
+            int blockFlags = cur->m_blockFlags;
+            cur->m_time = newTime;
+            if (blockFlags & 4)
             {
-                cur->m_reputation = 5 * v8 + cur->m_reputation;
+                cur->m_reputation = 5 * monthDelta + cur->m_reputation;
             }
             else
             {
-                if (v11 & 8)
+                if (blockFlags & 8)
                 {
-                    cur->m_reputation += 4 * v8;
+                    cur->m_reputation += 4 * monthDelta;
                 }
                 else
                 {
-                    cur->m_reputation = 3 * v8 + cur->m_reputation;
+                    cur->m_reputation = 3 * monthDelta + cur->m_reputation;
                 }
             }
         }
         int half = (cur->m_monthCount - 1) / 2;
-        int result = 6 - half - cur->m_field_7C0;
+        int result = 6 - half - cur->unk_7C0;
         cur->m_level = result;
         if (result < 0)
             cur->m_level = 0;

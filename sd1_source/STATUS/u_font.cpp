@@ -141,51 +141,52 @@ void __fastcall ClipScreenRects(RECT *src, RECT *dst)
 }
 
 // 0x10013090
-void __fastcall ClipRects(RECT *a1, RECT *a2, RECT *a3)
+void __fastcall ClipRects(RECT *src, RECT *dst, RECT *bounds)
 {
-    int v5, v6, v7, v12, v13, v14, v15, v16, v17, v18, v19, v20, v21;
-    float v22, v8;
+    int dstLeft, dstWidth, dstHeight, boundsTop, savedDstLeft, boundsRight, boundsBottom, dstTop, boundsLeft, srcLeft,
+        srcTop, srcRight, srcBottom;
+    float xScale, yScale;
 
-    v14 = a3->right;
-    v15 = a3->bottom;
-    v17 = a3->left;
-    v5 = a2->left;
-    v16 = a2->top;
-    v6 = a2->right - a2->left;
-    v7 = a2->bottom - a2->top;
-    v12 = a3->top;
-    v20 = a1->right;
-    v18 = a1->left;
-    v21 = a1->bottom;
-    v13 = a2->left;
-    v19 = a1->top;
-    v22 = (float)v6 / (float)(v20 - a1->left);
-    v8 = (float)v7 / (float)(v21 - v19);
-    if (v22 != 0.0f)
-        v22 = 1.0f / v22;
-    if (v8 != 0.0f)
-        v8 = 1.0f / v8;
-    if (v5 < v17)
+    boundsRight = bounds->right;
+    boundsBottom = bounds->bottom;
+    boundsLeft = bounds->left;
+    dstLeft = dst->left;
+    dstTop = dst->top;
+    dstWidth = dst->right - dst->left;
+    dstHeight = dst->bottom - dst->top;
+    boundsTop = bounds->top;
+    srcRight = src->right;
+    srcLeft = src->left;
+    srcBottom = src->bottom;
+    savedDstLeft = dst->left;
+    srcTop = src->top;
+    xScale = (float)dstWidth / (float)(srcRight - src->left);
+    yScale = (float)dstHeight / (float)(srcBottom - srcTop);
+    if (xScale != 0.0f)
+        xScale = 1.0f / xScale;
+    if (yScale != 0.0f)
+        yScale = 1.0f / yScale;
+    if (dstLeft < boundsLeft)
     {
-        a2->left = v17;
-        a1->left = (long)((double)v18 - (double)(v5 - v17) * v22);
-        v5 = v13;
+        dst->left = boundsLeft;
+        src->left = (long)((double)srcLeft - (double)(dstLeft - boundsLeft) * xScale);
+        dstLeft = savedDstLeft;
     }
-    if (v16 < v12)
+    if (dstTop < boundsTop)
     {
-        a2->top = v12;
-        v5 = v13;
-        a1->top = (long)((double)v19 - (double)(v16 - v12) * v8);
+        dst->top = boundsTop;
+        dstLeft = savedDstLeft;
+        src->top = (long)((double)srcTop - (double)(dstTop - boundsTop) * yScale);
     }
-    if (v6 + v5 > v14)
+    if (dstWidth + dstLeft > boundsRight)
     {
-        a2->right = v14;
-        a1->right = (long)((double)v20 - (double)(v5 + v6 - v14) * v22);
+        dst->right = boundsRight;
+        src->right = (long)((double)srcRight - (double)(dstLeft + dstWidth - boundsRight) * xScale);
     }
-    if (v16 + v7 > v15)
+    if (dstTop + dstHeight > boundsBottom)
     {
-        a2->bottom = v15;
-        a1->bottom = (long)((double)v21 - (double)(v16 + v7 - v15) * v8);
+        dst->bottom = boundsBottom;
+        src->bottom = (long)((double)srcBottom - (double)(dstTop + dstHeight - boundsBottom) * yScale);
     }
 }
 
@@ -250,19 +251,19 @@ int __fastcall BlitImage(dword surface, int image, RECT *rect, int dx, int dy, i
 }
 
 // 0x10013400
-int __fastcall BlitRect(int a1, int a2, RECT *a3, dword, dword, dword a6)
+int __fastcall BlitRect(int surface, int image, RECT *rect, dword, dword, dword flag)
 {
     int result = 0;
     RECT src;
     RECT dst;
     RECT bounds;
-    if (a1 >= -2 && a2 >= 0)
+    if (surface >= -2 && image >= 0)
     {
-        src = *a3;
-        dst = *a3;
-        g_api2dGlobal->v07(a1, &bounds);
+        src = *rect;
+        dst = *rect;
+        g_api2dGlobal->v07(surface, &bounds);
         ClipRects(&src, &dst, &bounds);
-        result = (int)g_api2dGlobal->v05(0, a1, a2, &dst, &src, a6);
+        result = (int)g_api2dGlobal->v05(0, surface, image, &dst, &src, flag);
     }
     return result;
 }
@@ -299,9 +300,9 @@ STATUS_FONT::STATUS_FONT(VAPI *api, API2D *api2d)
         m_surface = m_api2d->v02(&rc);
         m_hdc = m_api2d->v13(m_surface);
         SetMapMode(m_hdc, MM_TEXT);
-        m_18 = 0x74;
-        m_1C = 0x45;
-        m_20 = 0x16;
+        unk_18 = 0x74;
+        unk_1C = 0x45;
+        unk_20 = 0x16;
         m_hasAvg = 0;
     }
     else
@@ -329,12 +330,12 @@ STATUS_FONT::~STATUS_FONT()
 // 0x10012020
 int STATUS_FONT::GetFont(char *faceName, int size)
 {
-    float v17 = m_scale;
-    float v22 = 1.0f;
+    float scale = m_scale;
+    float configScale = 1.0f;
     if (!faceName)
         return -1;
 
-    int v21 = 0;
+    int charSet = 0;
     int cWeight = 400;
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
@@ -342,55 +343,56 @@ int STATUS_FONT::GetFont(char *faceName, int size)
     GAME_INFO *info = (GAME_INFO *)m_api->v31();
     if (info)
     {
-        sscanf(m_path->GetString(info->m_name, faceName), aFDDS, &v22, &cWeight, &v21, pszFaceName);
+        sscanf(m_path->GetString(info->m_name, faceName), aFDDS, &configScale, &cWeight, &charSet, pszFaceName);
     }
 
-    int v8 = (int)((double)size * v17 * v22);
-    int v9 = 0;
-    int v18 = 0;
+    int pixelHeight = (int)((double)size * scale * configScale);
+    int fontIndex = 0;
+    int newFontIndex = 0;
     if (m_fontCount > 0)
     {
         STATUS_FONT_ENTRY *fe = m_fonts;
-        for (; v9 < m_fontCount; ++v9, ++fe)
+        for (; fontIndex < m_fontCount; ++fontIndex, ++fe)
         {
-            if (fe->height == v8 && _strcmpi(faceName, fe->faceName) == 0)
-                return v9;
+            if (fe->height == pixelHeight && _strcmpi(faceName, fe->faceName) == 0)
+                return fontIndex;
         }
-        v18 = v9;
+        newFontIndex = fontIndex;
     }
 
-    STATUS_FONT_ENTRY *v11 = &m_fonts[v9];
-    v11->font = CreateFontA(2 * v8, 0, 0, 0, cWeight, 0, 0, 0, v21 != 0 ? 204 : 1, 2, 0, 1, 2, pszFaceName);
-    v11->height = v8;
-    strcpy(v11->faceName, faceName);
-    v11->bold = 0;
-    char *v12 = _strlwr(v11->faceName);
-    if (!_strcmpi(v12, String2))
-        v11->bold = 1;
+    STATUS_FONT_ENTRY *fontEntry = &m_fonts[fontIndex];
+    fontEntry->font =
+        CreateFontA(2 * pixelHeight, 0, 0, 0, cWeight, 0, 0, 0, charSet != 0 ? 204 : 1, 2, 0, 1, 2, pszFaceName);
+    fontEntry->height = pixelHeight;
+    strcpy(fontEntry->faceName, faceName);
+    fontEntry->bold = 0;
+    char *lowerName = _strlwr(fontEntry->faceName);
+    if (!_strcmpi(lowerName, String2))
+        fontEntry->bold = 1;
 
-    HGDIOBJ v13 = SelectObject(m_hdc, v11->font);
-    int v20 = 0;
-    HGDIOBJ h = v13;
-    char String[2];
-    String[1] = 0;
+    HGDIOBJ oldFont = SelectObject(m_hdc, fontEntry->font);
+    int charCode = 0;
+    HGDIOBJ h = oldFont;
+    char charString[2];
+    charString[1] = 0;
     SIZE psizl;
-    STATUS_GLYPH *v14 = v11->glyphs;
+    STATUS_GLYPH *glyph = fontEntry->glyphs;
     do
     {
-        String[0] = (char)v20;
-        GetTextExtentPoint32A(m_hdc, String, 1, &psizl);
-        BOOL v15 = (psizl.cx == 0);
-        v14->cx = psizl.cx;
-        if (v15)
-            v14->cx = 5;
-        ++v14;
-        ++v20;
-    } while (v20 < 256);
-    v11->glyphs[10].cx = 0;
-    v11->glyphs[13].cx = 0;
+        charString[0] = (char)charCode;
+        GetTextExtentPoint32A(m_hdc, charString, 1, &psizl);
+        BOOL glyphEmpty = (psizl.cx == 0);
+        glyph->cx = psizl.cx;
+        if (glyphEmpty)
+            glyph->cx = 5;
+        ++glyph;
+        ++charCode;
+    } while (charCode < 256);
+    fontEntry->glyphs[10].cx = 0;
+    fontEntry->glyphs[13].cx = 0;
     SelectObject(m_hdc, h);
     ++m_fontCount;
-    return v18;
+    return newFontIndex;
 }
 
 // 0x10012740
@@ -400,16 +402,16 @@ int STATUS_FONT::GetFontId(const char *faceName, int size)
 }
 
 // 0x10012680
-void STATUS_FONT::Measure(const char *str, int size, int, const char *sample, int *outHalf, int *outHeight)
+void STATUS_FONT::Measure(const char *str, int size, int flags, const char *sample, int *outHalf, int *outHeight)
 {
     int fontId = GetFont((char *)str, size);
-    int v5 = 0;
+    int totalWidth = 0;
     if (m_fonts[fontId].bold)
-        v5 = 2 * abs(m_fonts[fontId].glyphs[65].cx);
+        totalWidth = 2 * abs(m_fonts[fontId].glyphs[65].cx);
     for (unsigned int i = 0; i < strlen(sample); ++i)
-        v5 += abs(m_fonts[fontId].glyphs[(unsigned char)sample[i]].cx);
+        totalWidth += abs(m_fonts[fontId].glyphs[(unsigned char)sample[i]].cx);
     if (outHalf)
-        *outHalf = v5 >> 1;
+        *outHalf = totalWidth >> 1;
     if (outHeight)
         *outHeight = m_fonts[fontId].height;
 }
@@ -417,24 +419,24 @@ void STATUS_FONT::Measure(const char *str, int size, int, const char *sample, in
 // 0x10012760
 void STATUS_FONT::MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight)
 {
-    int v5 = 0;
+    int totalWidth = 0;
     if (m_fonts[fontId].bold)
-        v5 = 2 * abs(m_fonts[fontId].glyphs[65].cx);
+        totalWidth = 2 * abs(m_fonts[fontId].glyphs[65].cx);
     for (unsigned int i = 0; i < strlen(str); ++i)
-        v5 += abs(m_fonts[fontId].glyphs[(unsigned char)str[i]].cx);
+        totalWidth += abs(m_fonts[fontId].glyphs[(unsigned char)str[i]].cx);
     if (outWidth)
-        *outWidth = v5 >> 1;
+        *outWidth = totalWidth >> 1;
     if (outHeight)
         *outHeight = m_fonts[fontId].height;
 }
 
 // 0x10011AB0
-void STATUS_FONT::BlendSurfaces(int a2, int a3)
+void STATUS_FONT::BlendSurfaces(int destSurface, int sourceSurface)
 {
-    dword *v32 = (dword *)m_api2d->v11(a3);
-    g_blendSrcPitch = m_api2d->v07(a3, 0);
-    WORD *v33 = (WORD *)m_api2d->v11(a2);
-    g_blendDstPitch = m_api2d->v07(a2, 0);
+    dword *srcPixels = (dword *)m_api2d->v11(sourceSurface);
+    g_blendSrcPitch = m_api2d->v07(sourceSurface, 0);
+    WORD *dstPixels = (WORD *)m_api2d->v11(destSurface);
+    g_blendDstPitch = m_api2d->v07(destSurface, 0);
     g_blendAvg = 0;
     if (m_api2d->v14())
     {
@@ -456,12 +458,12 @@ void STATUS_FONT::BlendSurfaces(int a2, int a3)
     }
 
     RECT info;
-    m_api2d->v07(a2, &info);
+    m_api2d->v07(destSurface, &info);
     g_blendWidth = info.right;
     g_blendHeight = info.bottom;
     g_blendRow = 0;
-    dword *src = v32;
-    WORD *dst = v33;
+    dword *src = srcPixels;
+    WORD *dst = dstPixels;
     dword srcPitch = g_blendSrcPitch / sizeof(dword);
     dword dstPitch = g_blendDstPitch / sizeof(WORD);
     do
@@ -474,27 +476,27 @@ void STATUS_FONT::BlendSurfaces(int a2, int a3)
             dword p0 = row[0];
             dword *rowNext = row + srcPitch;
             dword p1 = *rowNext;
-            dword v19 = p1 | p0;
-            if (v19)
+            dword pixelValue = p1 | p0;
+            if (pixelValue)
             {
-                dword v20 = ((unsigned __int16)((p0 & 0xFFFF0000) == 0 ? g_blendAvg : 0) << 16) | p0;
-                dword v21 = ((unsigned __int16)((p1 & 0xFFFF0000) == 0 ? g_blendAvg : 0) << 16) | p1;
-                v20 = (unsigned __int16)((v20 & 0xFFFF) == 0 ? g_blendAvg : 0) | v20;
-                v21 = (unsigned __int16)((v21 & 0xFFFF) == 0 ? g_blendAvg : 0) | v21;
-                g_blendPixA = v20;
-                g_blendPixB = v21;
+                dword color0 = ((unsigned __int16)((p0 & 0xFFFF0000) == 0 ? g_blendAvg : 0) << 16) | p0;
+                dword color1 = ((unsigned __int16)((p1 & 0xFFFF0000) == 0 ? g_blendAvg : 0) << 16) | p1;
+                color0 = (unsigned __int16)((color0 & 0xFFFF) == 0 ? g_blendAvg : 0) | color0;
+                color1 = (unsigned __int16)((color1 & 0xFFFF) == 0 ? g_blendAvg : 0) | color1;
+                g_blendPixA = color0;
+                g_blendPixB = color1;
                 unsigned int lo = (g_blendPixA & 0x1F001F) + (g_blendPixB & 0x1F001F);
                 unsigned int ch = ((lo & 0xFF) + ((lo >> 16) & 0xFF)) >> 2;
                 unsigned int sh =
                     ((g_blendPixA >> g_blendShift) & 0x1F001F) + ((g_blendPixB >> g_blendShift) & 0x1F001F);
                 unsigned int bl = ((sh & 0xFF) + ((sh >> 16) & 0xFF)) >> 2;
-                v19 = (bl << g_blendShift) | ch;
+                pixelValue = (bl << g_blendShift) | ch;
                 unsigned int gs = ((g_blendPixA >> 5) & g_blendColorKey) + ((g_blendPixB >> 5) & g_blendColorKey);
                 unsigned int gv = ((gs + (gs >> 16)) >> 2) & g_blendColorKey;
-                v19 |= gv << 5;
+                pixelValue |= gv << 5;
             }
             ++row;
-            *drow++ = (WORD)v19;
+            *drow++ = (WORD)pixelValue;
             ++g_blendCol;
         } while (g_blendWidth > (int)g_blendCol);
         dst += dstPitch;
@@ -502,54 +504,54 @@ void STATUS_FONT::BlendSurfaces(int a2, int a3)
         src += srcPitch * 2;
     } while (g_blendHeight > (int)g_blendRow);
 
-    m_api2d->v09(a2, v33);
-    m_api2d->v09(a3, v32);
+    m_api2d->v09(destSurface, dstPixels);
+    m_api2d->v09(sourceSurface, srcPixels);
 }
 
 // 0x10011D50
-void STATUS_FONT::ClipBlit(dword surface, RECT *a3, RECT *a4)
+void STATUS_FONT::ClipBlit(dword surface, RECT *srcRect, RECT *dstRect)
 {
     if ((int)surface < 0)
         return;
     RECT bounds;
     m_api2d->v07(surface, &bounds);
-    int v7 = a4->bottom;
-    int v8 = a4->left;
-    int v9 = a4->right - a4->left;
-    int v26 = a4->top;
-    int v10 = v7 - v26;
-    int v19 = a3->right;
-    int v18 = a3->left;
-    float v11 = (float)v9 / (float)(v19 - v18);
-    int v20 = a3->bottom;
-    int v24 = v8;
-    int v17 = a3->top;
-    float v25 = (float)v10 / (float)(v20 - v17);
-    if (v8 < 0)
+    int dstBottom = dstRect->bottom;
+    int dstLeft = dstRect->left;
+    int dstWidth = dstRect->right - dstRect->left;
+    int dstTop = dstRect->top;
+    int dstHeight = dstBottom - dstTop;
+    int srcRight = srcRect->right;
+    int srcLeft = srcRect->left;
+    float scaleX = (float)dstWidth / (float)(srcRight - srcLeft);
+    int srcBottom = srcRect->bottom;
+    int savedDstLeft = dstLeft;
+    int srcTop = srcRect->top;
+    float scaleY = (float)dstHeight / (float)(srcBottom - srcTop);
+    if (dstLeft < 0)
     {
-        a4->left = 0;
-        long v12 = (long)((double)v18 - (double)v8 * v11);
-        v8 = v24;
-        a3->left = v12;
+        dstRect->left = 0;
+        long clippedSrcLeft = (long)((double)srcLeft - (double)dstLeft * scaleX);
+        dstLeft = savedDstLeft;
+        srcRect->left = clippedSrcLeft;
     }
-    if (v26 < 0)
+    if (dstTop < 0)
     {
-        a4->top = 0;
-        long v13 = (long)((double)v17 - (double)v26 * v25);
-        v8 = v24;
-        a3->top = v13;
+        dstRect->top = 0;
+        long clippedSrcTop = (long)((double)srcTop - (double)dstTop * scaleY);
+        dstLeft = savedDstLeft;
+        srcRect->top = clippedSrcTop;
     }
-    if (v9 + v8 > bounds.right)
+    if (dstWidth + dstLeft > bounds.right)
     {
-        int v14 = v9 - bounds.right;
-        a4->right = bounds.right;
-        a3->right = (long)((double)v19 - (double)(v8 + v14) * v11);
+        int excessWidth = dstWidth - bounds.right;
+        dstRect->right = bounds.right;
+        srcRect->right = (long)((double)srcRight - (double)(dstLeft + excessWidth) * scaleX);
     }
-    if (v26 + v10 > bounds.bottom)
+    if (dstTop + dstHeight > bounds.bottom)
     {
-        int v15 = v10 - bounds.bottom;
-        a4->bottom = bounds.bottom;
-        a3->bottom = (long)((double)v20 - (double)(v26 + v15) * v25);
+        int excessHeight = dstHeight - bounds.bottom;
+        dstRect->bottom = bounds.bottom;
+        srcRect->bottom = (long)((double)srcBottom - (double)(dstTop + excessHeight) * scaleY);
     }
 }
 
@@ -559,116 +561,116 @@ long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surfac
 {
     LONG result;
     LONG fontId;
-    int v12;
-    HDC v13;
-    int v14;
-    int v15;
-    int v16;
-    int v17;
-    int h;
+    int tempSurface;
+    HDC tempHdc;
+    int blitSurface;
+    int drawY;
+    int xAligned;
+    int drawX;
+    int yAligned;
     HGDIOBJ ha;
-    RECT v20;
-    RECT rc;
-    RECT v22;
-    int v24;
-    int v25;
-    int v26;
-    int v27;
-    int v28;
-    int v29;
-    RECT v30;
-    RECT v31;
-    RECT v32;
+    RECT measureRect;
+    RECT positionedRect;
+    RECT canvasRect;
+    int textSurface;
+    int centerX;
+    int textWidth;
+    int centerY;
+    int textHeight;
+    int rightAligned;
+    RECT sourceRect;
+    RECT destRect;
+    RECT tempRect;
     char Buffer[2048];
     va_list va;
 
     va_start(va, fmt);
-    v16 = 0;
-    h = 0;
+    xAligned = 0;
+    yAligned = 0;
     vsprintf(Buffer, fmt, va);
     result = font->GetFont(face, size);
     fontId = result;
     if (result >= 0)
     {
-        font->MeasureFont(fontId, Buffer, &v26, &v28);
-        result = v26;
-        v20.left = 0;
-        v20.right = v26;
-        v20.top = 0;
-        v20.bottom = v28;
-        if (v26 > 0 && v28 > 0)
+        font->MeasureFont(fontId, Buffer, &textWidth, &textHeight);
+        result = textWidth;
+        measureRect.left = 0;
+        measureRect.right = textWidth;
+        measureRect.top = 0;
+        measureRect.bottom = textHeight;
+        if (textWidth > 0 && textHeight > 0)
         {
-            v24 = (int)font->m_api2d->v02(&v20);
-            rc = v20;
-            result = 2 * (v20.right - v20.left);
-            v22.left = 0;
-            v22.top = 0;
-            v22.right = result;
-            v22.bottom = 2 * (v20.bottom - v20.top);
+            textSurface = (int)font->m_api2d->v02(&measureRect);
+            positionedRect = measureRect;
+            result = 2 * (measureRect.right - measureRect.left);
+            canvasRect.left = 0;
+            canvasRect.top = 0;
+            canvasRect.right = result;
+            canvasRect.bottom = 2 * (measureRect.bottom - measureRect.top);
             if (result != 0)
             {
-                if (v22.bottom != 0)
+                if (canvasRect.bottom != 0)
                 {
-                    v12 = (int)font->m_api2d->v02(&v22);
-                    v25 = flags & 1;
-                    if (v25 != 0)
+                    tempSurface = (int)font->m_api2d->v02(&canvasRect);
+                    centerX = flags & 1;
+                    if (centerX != 0)
                     {
-                        OffsetRect(&rc, (long)((double)x - (double)v20.right * 0.5), 0);
-                        v16 = 1;
+                        OffsetRect(&positionedRect, (long)((double)x - (double)measureRect.right * 0.5), 0);
+                        xAligned = 1;
                     }
-                    v27 = flags & 4;
-                    if (v27 != 0)
+                    centerY = flags & 4;
+                    if (centerY != 0)
                     {
-                        OffsetRect(&rc, 0, (long)((double)y - (double)v20.bottom * 0.5));
-                        h = 1;
+                        OffsetRect(&positionedRect, 0, (long)((double)y - (double)measureRect.bottom * 0.5));
+                        yAligned = 1;
                     }
-                    v29 = flags & 2;
-                    if (v29 != 0)
+                    rightAligned = flags & 2;
+                    if (rightAligned != 0)
                     {
-                        OffsetRect(&rc, x - v20.right, 0);
-                        v16 = 1;
+                        OffsetRect(&positionedRect, x - measureRect.right, 0);
+                        xAligned = 1;
                     }
-                    int v23 = flags & 8;
-                    if (v23 != 0)
+                    int bottomAligned = flags & 8;
+                    if (bottomAligned != 0)
                     {
-                        OffsetRect(&rc, 0, y - v20.bottom);
-                        h = 1;
+                        OffsetRect(&positionedRect, 0, y - measureRect.bottom);
+                        yAligned = 1;
                     }
-                    if (!v16)
-                        OffsetRect(&rc, x, 0);
-                    if (!h)
-                        OffsetRect(&rc, 0, y);
-                    font->m_api2d->v05(0, v24, surface, &v22, &rc, 0);
-                    v13 = font->m_api2d->v13(v12);
-                    SetBkMode(v13, 1);
-                    SetTextColor(v13, color);
-                    ha = SelectObject(v13, font->m_fonts[fontId].font);
-                    DrawTextA(v13, Buffer, strlen(Buffer), &v22, ((flags2 & 1) ^ 1) | 4);
-                    SelectObject(v13, ha);
-                    font->m_api2d->v12(v12, v13);
-                    v14 = v24;
-                    font->BlendSurfaces(v24, v12);
-                    font->m_api2d->v07(v14, &v32);
-                    v15 = y;
-                    v17 = x;
-                    if (v25)
-                        v17 = (long)((double)x - (double)v20.right * 0.5);
-                    if (v27)
-                        v15 = (long)((double)y - (double)v20.bottom * 0.5);
-                    if (v29)
-                        v17 -= v20.right;
-                    if (v23)
-                        v15 -= v20.bottom;
-                    if (v14 >= 0)
+                    if (!xAligned)
+                        OffsetRect(&positionedRect, x, 0);
+                    if (!yAligned)
+                        OffsetRect(&positionedRect, 0, y);
+                    font->m_api2d->v05(0, textSurface, surface, &canvasRect, &positionedRect, 0);
+                    tempHdc = font->m_api2d->v13(tempSurface);
+                    SetBkMode(tempHdc, 1);
+                    SetTextColor(tempHdc, color);
+                    ha = SelectObject(tempHdc, font->m_fonts[fontId].font);
+                    DrawTextA(tempHdc, Buffer, strlen(Buffer), &canvasRect, ((flags2 & 1) ^ 1) | 4);
+                    SelectObject(tempHdc, ha);
+                    font->m_api2d->v12(tempSurface, tempHdc);
+                    blitSurface = textSurface;
+                    font->BlendSurfaces(textSurface, tempSurface);
+                    font->m_api2d->v07(blitSurface, &tempRect);
+                    drawY = y;
+                    drawX = x;
+                    if (centerX)
+                        drawX = (long)((double)x - (double)measureRect.right * 0.5);
+                    if (centerY)
+                        drawY = (long)((double)y - (double)measureRect.bottom * 0.5);
+                    if (rightAligned)
+                        drawX -= measureRect.right;
+                    if (bottomAligned)
+                        drawY -= measureRect.bottom;
+                    if (blitSurface >= 0)
                     {
-                        font->m_api2d->v07(v14, &v30);
-                        v31 = v30;
-                        OffsetRect(&v31, v17, v15);
-                        font->ClipBlit(surface, &v30, &v31);
-                        font->m_api2d->v05(0, surface, v14, &v31, &v30, 1);
+                        font->m_api2d->v07(blitSurface, &sourceRect);
+                        destRect = sourceRect;
+                        OffsetRect(&destRect, drawX, drawY);
+                        font->ClipBlit(surface, &sourceRect, &destRect);
+                        font->m_api2d->v05(0, surface, blitSurface, &destRect, &sourceRect, 1);
                     }
-                    font->m_api2d->v08(v14);
-                    return (long)font->m_api2d->v08(v12);
+                    font->m_api2d->v08(blitSurface);
+                    return (long)font->m_api2d->v08(tempSurface);
                 }
             }
         }

@@ -1875,121 +1875,121 @@ char aRb[3];
 // GLOBAL: STATUS 0x100234a8
 char aWB[4];
 // GLOBAL: STATUS 0x100213ac
-char g_fmtF_213ac[3];
+char g_fmtSpeedrate[3];
 // GLOBAL: STATUS 0x100213bc
-char g_fmtF_213bc[3];
+char g_fmtTurnrate[3];
 // GLOBAL: STATUS 0x100214d0
-char g_fmtF_214d0[3];
+char g_fmtDamage[3];
 // GLOBAL: STATUS 0x10021b38
-char g_comma_21b38[2];
+char g_xoDelim[2];
 // GLOBAL: STATUS 0x10021b44
-char g_comma_21b44[2];
+char g_yoDelim[2];
 // GLOBAL: STATUS 0x10021b50
-char g_comma_21b50[2];
+char g_xlDelim[2];
 // GLOBAL: STATUS 0x10021b5c
-char g_comma_21b5c[2];
+char g_ylDelim[2];
 // GLOBAL: STATUS 0x10021b68
-char g_comma_21b68[2];
+char g_xrDelim[2];
 // GLOBAL: STATUS 0x10021b74
-char g_comma_21b74[2];
+char g_yrDelim[2];
 // GLOBAL: STATUS 0x10021b84
-char g_comma_21b84[2];
+char g_textFontDelim[2];
 // GLOBAL: STATUS 0x10021b98
-char g_quote_21b98[2];
+char g_textFileQuote[2];
 // GLOBAL: STATUS 0x10021bb8
-char g_quote_21bb8[2];
+char g_textTextQuote[2];
 // GLOBAL: STATUS 0x10021bc4
-char g_quote_21bc4[2];
+char g_textRunQuote[2];
 // GLOBAL: STATUS 0x10021be8
-char g_comma_21be8[2];
+char g_editFontDelim[2];
 // GLOBAL: STATUS 0x10021bfc
-char g_comma_21bfc[2];
+char g_editTypeDelim[2];
 // GLOBAL: STATUS 0x10021c0c
-char g_comma_21c0c[2];
+char g_editShadowDelim[2];
 // GLOBAL: STATUS 0x10021c18
-char g_quote_21c18[2];
+char g_editDxQuote[2];
 // GLOBAL: STATUS 0x10021c24
-char g_quote_21c24[2];
+char g_editDyQuote[2];
 // GLOBAL: STATUS 0x10021c5c
-char g_comma_21c5c[2];
+char g_labelFontDelim[2];
 // GLOBAL: STATUS 0x10021c70
-char g_quote_21c70[2];
+char g_labelTextQuote[2];
 // GLOBAL: STATUS 0x10021c78
-char g_quote_21c78[2];
+char g_labelDxQuote[2];
 // GLOBAL: STATUS 0x10021c84
-char g_quote_21c84[2];
+char g_labelDyQuote[2];
 // GLOBAL: STATUS 0x10021ce0
-char g_comma_21ce0[2];
+char g_buttonFontDelim[2];
 // GLOBAL: STATUS 0x10021cf4
-char g_quote_21cf4[2];
+char g_buttonFileQuote[2];
 // GLOBAL: STATUS 0x10021d0c
-char g_comma_21d0c[2];
+char g_buttonTypeDelim[2];
 // GLOBAL: STATUS 0x10021d1c
-char g_quote_21d1c[2];
+char g_buttonAltTextQuote[2];
 // GLOBAL: STATUS 0x10021d28
-char g_quote_21d28[2];
+char g_buttonTextQuote[2];
 // GLOBAL: STATUS 0x10021d50
-char g_quote_21d50[2];
+char g_buttonRunQuote[2];
 // GLOBAL: STATUS 0x10022b30
 char g_pipeSpace[3];
 // GLOBAL: STATUS 0x100230d0
-char g_comma_230d0[2];
+char g_skillOrderDelim[2];
 // GLOBAL: STATUS 0x1002316c
-char g_comma_2316c[2];
+char g_reputationDelim[2];
 // GLOBAL: STATUS 0x100231e8
-char g_plus_231e8[2];
+char g_skillPointsPlus[2];
 // GLOBAL: STATUS 0x100231ec
-char g_minus_231ec[2];
+char g_skillPointsMinus[2];
 // GLOBAL: STATUS 0x10023250
-char g_plus_23250[2];
+char g_officerSkillPlus[2];
 // GLOBAL: STATUS 0x10023370
-char g_backslash[2];
+char g_pathBackslash[2];
 // GLOBAL: STATUS 0x10023398
-char g_hash_23398[2];
+char g_iniHashMarker[2];
 // GLOBAL: STATUS 0x1002339c
-char g_hash_2339c[2];
+char g_iniKeyDelim[2];
 // GLOBAL: STATUS 0x100233a8
-char g_hash_233a8[2];
+char g_iniNextMarker[2];
 // GLOBAL: STATUS 0x100233bc
-char g_at_233bc[2];
+char g_atMarker[2];
 // GLOBAL: STATUS 0x100233c0
-char g_at_233c0[2];
+char g_atKeyDelim[2];
 // GLOBAL: STATUS 0x100233c4
-char g_at_233c4[2];
+char g_atNextMarker[2];
 // GLOBAL: STATUS 0x1001d320
-float g_flt20;
+float g_unk_1d320;
 // GLOBAL: STATUS 0x1001d328
-float g_flt192;
+float g_unk_1d328;
 // GLOBAL: STATUS 0x1001d480
-float g_flt001666;
+float g_scaleYBaseFactor;
 // GLOBAL: STATUS 0x1001d484
-float g_flt00125;
+float g_scaleXBaseFactor;
 // GLOBAL: STATUS 0x1001d488
-float g_flt01;
+float g_unk_1d488;
 // GLOBAL: STATUS 0x1001d48c
-float g_flt10;
+float g_oneFloat;
 // GLOBAL: STATUS 0x1001d490
-float g_flt05;
+float g_half;
 // GLOBAL: STATUS 0x1001d498
-double g_dbl12;
+double g_unk_1d498;
 // GLOBAL: STATUS 0x1001d4a0
-float g_flt005;
+float g_cargoWeightScale;
 // GLOBAL: STATUS 0x1001d7c0
-float g_flt000833;
+float g_wheelDeltaScale;
 // GLOBAL: STATUS 0x1001dc5c
-float g_flt003125;
+float g_riggingBitScale;
 // GLOBAL: STATUS 0x1001dc60
-float g_flt100;
+float g_percentScale;
 // GLOBAL: STATUS 0x1001dc64
-float g_flt30;
+float g_cursorOffsetScale;
 // GLOBAL: STATUS 0x1001df68
-float g_flt40;
+float g_unk_1df68;
 // GLOBAL: STATUS 0x1001df6c
-float g_flt600;
+float g_unk_1df6c;
 // GLOBAL: STATUS 0x1001df70
-float g_flt03;
+float g_unk_1df70;
 // GLOBAL: STATUS 0x1001df74
-float g_flt800;
+float g_unk_1df74;
 // GLOBAL: STATUS 0x10025ec0
 STATUS_API * g_api;
 // GLOBAL: STATUS 0x10025ec4
@@ -2053,7 +2053,7 @@ GAME_INFO * g_localeInfo;
 // GLOBAL: STATUS 0x10025c68
 char g_languageName[0x100];
 // GLOBAL: STATUS 0x10025d68
-byte g_field25D68[0x154];
+byte g_unk_25D68[0x154];
 // GLOBAL: STATUS 0x10025a48
 float g_scaleXBase;
 // GLOBAL: STATUS 0x10025a90
@@ -2061,41 +2061,41 @@ float g_scaleYBase;
 // GLOBAL: STATUS 0x10025a4c
 float g_fontScale;
 // GLOBAL: STATUS 0x1002563c
-int *g_field2563C;
+int *g_playerCrewPtr;
 // GLOBAL: STATUS 0x10025644
-int *g_field25644;
+int *g_playerMonthPtr;
 // GLOBAL: STATUS 0x10025658
-int g_field25658[64];
+int g_typeImages[64];
 // GLOBAL: STATUS 0x10025bd4
-int g_field25BD4;
+int g_mainSurface;
 // GLOBAL: STATUS 0x10025bd8
-int g_field25BD8;
+int g_scrollThumbTopImage;
 // GLOBAL: STATUS 0x10025bdc
-int g_field25BDC;
+int g_scrollThumbMiddleImage;
 // GLOBAL: STATUS 0x10025be0
-int g_field25BE0;
+int g_scrollThumbBottomImage;
 // GLOBAL: STATUS 0x10025bec
-int g_field25BEC;
+int g_scrollButtonImages;
 // GLOBAL: STATUS 0x10024080
-char g_field24080[4];
+char g_logbookEmptyText[4];
 // GLOBAL: STATUS 0x10024084
-char g_field24084[4];
+char g_logbookNoPageText[4];
 // GLOBAL: STATUS 0x10024088
-int *g_field24088;
+int *g_playerGoldPtr;
 // GLOBAL: STATUS 0x10025ed0
-STATUS_TAVERN_INFO * g_stuff_tavern;
+STATUS_TAVERN_INFO * g_tavernInfo;
 // GLOBAL: STATUS 0x10025ef8
-STATUS_PLAYER * g_field25EF8;
+STATUS_PLAYER * g_partyPlayer;
 // GLOBAL: STATUS 0x10025efc
-int g_field25EFC;
+int g_partyShipIndex;
 // GLOBAL: STATUS 0x10024520
-int g_field24520;
+int g_partyIndex;
 // GLOBAL: STATUS 0x10025528
-int g_field25528;
+int g_partyCount;
 // GLOBAL: STATUS 0x1002408c
 STATUS_PLAYER * g_party[8];
 // GLOBAL: STATUS 0x10021934
-int g_field21934;
+int g_faceImage;
 // GLOBAL: STATUS 0x10025c18
 UI_PANEL * g_screens[5];
 // GLOBAL: STATUS 0x10021930
@@ -2107,11 +2107,11 @@ int g_screenChanged;
 // GLOBAL: STATUS 0x10025ed8
 int g_screenFlag;
 // GLOBAL: STATUS 0x10025f00
-char g_field25F00[8];
+char g_emptyPathDir[8];
 // GLOBAL: STATUS 0x10025f10
-int g_field25F10;
+int g_goodsSelectCounter;
 // GLOBAL: STATUS 0x10025f14
-int g_field25F14;
+int g_goodsTexturePrefix;
 // GLOBAL: STATUS 0x10025f50
 VAPI_DISPATCH_OBJECT * g_dispatchUi;
 // GLOBAL: STATUS 0x10025f54
@@ -2153,41 +2153,41 @@ dword g_blendPixA;
 // GLOBAL: STATUS 0x10025f94
 dword g_blendPixB;
 // GLOBAL: STATUS 0x100240ac
-int g_chest_goodsWeight[128];
+int g_chestGoodsWeight[128];
 // GLOBAL: STATUS 0x1002431c
-int g_chest_goodsType[128];
+int g_chestGoodsType[128];
 // GLOBAL: STATUS 0x10025f08
-char g_chest_emptyString[4];
+char g_chestEmptyText[4];
 // GLOBAL: STATUS 0x10025f0c
-char g_chest_texturePrefix[4];
+char g_chestTexturePrefix[4];
 // GLOBAL: STATUS 0x10025f18
-char g_shipScreen_empty18[4];
+char g_shipWeaponImagePrefix[4];
 // GLOBAL: STATUS 0x10025f1c
-char g_shipScreen_empty1C[4];
+char g_shipSpriteImagePrefix[4];
 // GLOBAL: STATUS 0x10025f20
-char g_shipScreen_empty20[4];
+char g_shipNoLeakText[4];
 // GLOBAL: STATUS 0x10025f24
-char g_shipScreen_empty24[4];
+char g_shipNoMastBrokenText[4];
 // GLOBAL: STATUS 0x10025f28
-char g_field25F28[4];
+char g_officerNormalPrefix[4];
 // GLOBAL: STATUS 0x10025f2c
-char g_field25F2C[4];
+char g_officerSelectedPrefix[4];
 // GLOBAL: STATUS 0x10025f30
-char g_field25F30[4];
+char g_skillSelectedPrefix[4];
 // GLOBAL: STATUS 0x10025f34
-char g_field25F34[4];
+char g_skillNormalPrefix[4];
 // GLOBAL: STATUS 0x10025f38
-char g_field25F38[4];
+char g_officerSkillEmptySign[4];
 // GLOBAL: STATUS 0x10025f3c
-char g_field25F3C[4];
+char g_officerEmptyText[4];
 // GLOBAL: STATUS 0x10025f40
-char g_field25F40[4];
+char g_crewAvailableEmptyText[4];
 // GLOBAL: STATUS 0x10025f44
-char g_field25F44[4];
+char g_crewModeEmptyText[4];
 // GLOBAL: STATUS 0x10025f48
-char g_field25F48[4];
+char g_crewPriceEmptyText[4];
 // GLOBAL: STATUS 0x10025f4c
-char g_field25F4C[4];
+char g_crewAmountEmptyText[4];
 
 // Module functions.
 // FUNCTION: STATUS 0x10001000 SYMBOL

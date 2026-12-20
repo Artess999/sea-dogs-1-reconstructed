@@ -6,24 +6,24 @@
 #include "s_ship.h"
 
 // Empty texture/text buffers local to the ship panel (reference .bss).
-char g_shipScreen_empty18[4];  // 0x10025F18
-char g_shipScreen_empty1C[4];  // 0x10025F1C
-char g_shipScreen_empty20[4];  // 0x10025F20
-char g_shipScreen_empty24[4];  // 0x10025F24
+char g_shipWeaponImagePrefix[4];  // 0x10025F18
+char g_shipSpriteImagePrefix[4];  // 0x10025F1C
+char g_shipNoLeakText[4];         // 0x10025F20
+char g_shipNoMastBrokenText[4];   // 0x10025F24
 
 // 0x10009D30
 CSShip::CSShip()
 {
-    m_flag14 = 1;
+    m_stopRequested = 1;
     m_initialized = 0;
     m_surface4 = -1;
     m_surface8 = -1;
-    unk_38 = 1;
+    m_redraw = 1;
     unk_40 = 0;
-    unk_54 = 0;
-    unk_58 = 0;
+    m_canBringToFront = 0;
+    m_modal = 0;
     unk_5C = 0;
-    unk_3C = 1;
+    m_rebuild = 1;
     m_wrapper = 0;
 }
 
@@ -38,9 +38,9 @@ CSShip::~CSShip()
             ::operator delete(m_wrapper);
         }
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01(aCsshipCsship);
         throw;
     }
@@ -62,8 +62,8 @@ dword CSShip::Init()
 
         m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
         m_surface4 = LoadTextureName(lpFileName->GetString(aSship, aBackground_2), ReturnedString);
-        unk_18 = 0;
-        unk_1C = 0;
+        m_offsetX = 0;
+        m_offsetY = 0;
         m_wrapper->SetCallback(0, 0);
         m_screenRect = g_screenRect;
         m_surface8 = (int)CreateSurface(&m_screenRect);
@@ -193,14 +193,14 @@ dword CSShip::Init()
             m_weapons[iWeapon].m_param1 = g_data->m_cannons[iWeapon].m_params[1];
             m_weapons[iWeapon].m_reloadtime = g_data->m_cannons[iWeapon].m_reloadtime;
             sprintf(buffer, aGoodsGoodsS64T, g_data->m_cannons[iWeapon].m_filename);
-            result = LoadCachedImage(buffer, g_shipScreen_empty18);
+            result = LoadCachedImage(buffer, g_shipWeaponImagePrefix);
             m_weapons[iWeapon].m_image = result;
         }
         return result;
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01(aVoidCsshipInit);
         throw;
     }
@@ -222,62 +222,62 @@ dword CSShip::Start()
             m_initialized = 1;
         }
 
-        int shipIndex = STATUS_FindShipIndex(g_field25EF8);
-        g_field25EFC = shipIndex;
+        int shipIndex = STATUS_FindShipIndex(g_partyPlayer);
+        g_partyShipIndex = shipIndex;
         if (shipIndex >= 0)
         {
             char buffer[256];
             GAME_SHIP *ship = &g_data->m_ships[shipIndex];
             sprintf(buffer, aGoodsShipsSLgT, ship->m_filename);
-            int image = LoadCachedImage(buffer, g_shipScreen_empty1C);
+            int image = LoadCachedImage(buffer, g_shipSpriteImagePrefix);
             BlitImageRect(m_surface4, image, &m_shipSpriteRect, 0);
             m_editShipDesc->SetText(m_shipDesc[shipIndex]);
         }
 
-        if (g_field24520 == 0)
+        if (g_partyIndex == 0)
             m_buttons[6].m_control->SetEnabled(0);
-        if (g_field25528 == 1)
+        if (g_partyCount == 1)
             m_buttons[7].m_control->SetEnabled(0);
 
-        STATUS_PLAYER_SHIP_VIEW *player = (STATUS_PLAYER_SHIP_VIEW *)g_field25EF8;
-        float fWeaponFraction = 0.0625f;
-        float fScale = 1.0666667f;
+        STATUS_PLAYER_SHIP_VIEW *player = (STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer;
+        float weaponFraction = 0.0625f;
+        float rigScale = 1.0666667f;
         float hullRatio = (float)player->m_hullCur / (float)player->m_hullMax;
         player->m_hullRatio = hullRatio;
-        m_hullPercent = (int)(hullRatio * g_flt100 + g_flt05);
+        m_hullPercent = (int)(hullRatio * g_percentScale + g_half);
 
         if (player->m_weaponCount <= 0)
             player->m_weaponCount = 16;
-        float total = g_flt0;
+        float total = g_zeroFloat;
         for (int iWeapon = 0; iWeapon < player->m_weaponCount; ++iWeapon)
         {
-            float value = g_flt0;
+            float value = g_zeroFloat;
             for (int iBit = 0; iBit < 32; ++iBit)
             {
                 if (((player->m_weaponMasks[iWeapon] >> iBit) & 1) == 0)
-                    value = value + g_flt10;
+                    value = value + g_oneFloat;
             }
-            value = (value * g_flt003125 - fWeaponFraction) * fScale;
-            if (value < g_flt0)
-                value = g_flt0;
+            value = (value * g_riggingBitScale - weaponFraction) * rigScale;
+            if (value < g_zeroFloat)
+                value = g_zeroFloat;
             total = total + value;
         }
-        m_rigPercent = (int)(total / (float)player->m_weaponCount * g_flt100 + g_flt05);
+        m_rigPercent = (int)(total / (float)player->m_weaponCount * g_percentScale + g_half);
 
         BlitImageAuto(m_surface8, m_surface4, 0, 0, 0);
         m_editShipName->SetText(player->m_shipName);
-        m_editShipName->SetScrollOffset(g_field24520 == 0);
+        m_editShipName->SetScrollOffset(g_partyIndex == 0);
         m_wrapper->RemoveWidget(m_editShipName);
         m_editShipName->m_activeLine = 0;
         m_editShipName->m_cursor = (int)strlen(m_editShipName->m_text);
         m_wrapper->SetModal(0);
         dword result = m_wrapper->UpdateAll();
-        unk_3C = 1;
+        m_rebuild = 1;
         return result;
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01(aVoidCsshipStar);
         throw;
     }
@@ -293,10 +293,10 @@ void CSShip::DrawInfo()
 {
     try
     {
-        if (g_field25EFC < 0)
+        if (g_partyShipIndex < 0)
             return;
 
-        GAME_SHIP *ship = &g_data->m_ships[g_field25EFC];
+        GAME_SHIP *ship = &g_data->m_ships[g_partyShipIndex];
         char buffer[256];
 
         STATUS_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, m_surface8, m_labelClass.m_x,
@@ -311,11 +311,11 @@ void CSShip::DrawInfo()
                         m_labelMincrew.m_y, 0, 1, m_editChar->m_color, aD_53, ship->m_mincrew);
         STATUS_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, m_surface8, m_labelCapacity.m_x,
                         m_labelCapacity.m_y, 0, 1, m_editChar->m_color, aD_54, ship->m_capacity);
-        int cargoWeight = STATUS_CalcCargoWeight(g_field25EF8);
+        int cargoWeight = STATUS_CalcCargoWeight(g_partyPlayer);
         STATUS_DrawText(ArgList, m_editChar->m_fontName, m_editChar->m_fontSize, m_surface8, m_labelWeight.m_x,
                         m_labelWeight.m_y, 0, 1, m_editChar->m_color, aD_55, cargoWeight);
 
-        m_editShipTypeName->SetText(m_shipTypeNames[g_field25EFC].m_name);
+        m_editShipTypeName->SetText(m_shipTypeNames[g_partyShipIndex].m_name);
 
         m_buttons[6].m_control->Update();
         m_buttons[7].m_control->Update();
@@ -325,18 +325,18 @@ void CSShip::DrawInfo()
         sprintf(buffer, aD_57, m_rigPercent);
         m_editRigPercent->SetText(buffer);
 
-        STATUS_PLAYER_SHIP_VIEW *player = (STATUS_PLAYER_SHIP_VIEW *)g_field25EF8;
+        STATUS_PLAYER_SHIP_VIEW *player = (STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer;
         sprintf(buffer, aDDS, player->m_hullCur, ship->m_hitpoint, m_textHP);
         m_editHullHP->SetText(buffer);
 
-        if (player->m_field_7F4 <= g_flt0 || player->m_weaponCount <= 0)
+        if (player->unk_7F4 <= g_zeroFloat || player->m_weaponCount <= 0)
         {
             sprintf(buffer, aDDS_1, 650 * m_rigPercent / 100, 650, m_textHP);
         }
         else
         {
-            int maxRig = (int)((double)player->m_weaponCount * player->m_field_7F8 * g_flt100);
-            int curRig = (int)((double)player->m_weaponCount * g_flt100);
+            int maxRig = (int)((double)player->m_weaponCount * player->unk_7F8 * g_percentScale);
+            int curRig = (int)((double)player->m_weaponCount * g_percentScale);
             sprintf(buffer, aDDS_0, maxRig, curRig, m_textHP);
         }
         m_editRigHP->SetText(buffer);
@@ -346,9 +346,9 @@ void CSShip::DrawInfo()
         lpFileName->GetText(aSship_50, aSRigrepair0, m_rigRepairText0);
         lpFileName->GetText(aSship_51, aSRigrepair1, m_rigRepairText1);
 
-        const char *leakText = (player->m_hullRatio < g_flt05) ? m_textLeaking : g_shipScreen_empty20;
+        const char *leakText = (player->m_hullRatio < g_half) ? m_textLeaking : g_shipNoLeakText;
         m_editLeaking->SetText(leakText);
-        m_editMastBroken->SetText(g_shipScreen_empty24);
+        m_editMastBroken->SetText(g_shipNoMastBrokenText);
 
         int deckCannons = 0;
         int backCannons = 0;
@@ -392,9 +392,9 @@ void CSShip::DrawInfo()
                         m_labelReloadrate.m_y, (char)m_labelReloadrate.m_flags, 0, m_labelReloadrate.m_color, aD_64,
                         m_weapons[selectedWeapon].m_reloadtime);
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01(aVoidCsshipDraw);
         throw;
     }
@@ -410,22 +410,22 @@ dword CSShip::Realize()
 {
     try
     {
-        if (unk_3C)
+        if (m_rebuild)
         {
             BlitImageAuto(m_surface8, m_surface4, 0, 0, 0);
             DrawInfo();
             m_wrapper->UpdateAll();
-            unk_3C = 0;
-            unk_38 = 1;
+            m_rebuild = 0;
+            m_redraw = 1;
         }
-        if (unk_38)
-            DrawImageRect(m_surface8, unk_18, unk_1C, 0);
-        unk_38 = 0;
+        if (m_redraw)
+            DrawImageRect(m_surface8, m_offsetX, m_offsetY, 0);
+        m_redraw = 0;
         return 1;
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01(aBoolCsshipReal);
         throw;
     }
@@ -446,9 +446,9 @@ dword CSShip::Execute(dword delta)
         m_wrapper->ProcessMessage(&point, 0x113, delta, 0);
         return 1;
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01(aBoolCsshipExec);
         throw;
     }
@@ -471,9 +471,9 @@ dword CSShip::ProcessMessage(dword iMsg, dword wParam, dword lParam)
         m_wrapper->ProcessMessage(&point, iMsg, wParam, lParam);
         return 1;
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01(aBoolCsshipProc);
         throw;
     }
@@ -485,17 +485,17 @@ dword CSShip::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 }
 
 // 0x1000B5E0
-void __fastcall CSShip::ButtonCallback(CButton *b, CSShip *self)
+void __fastcall CSShip::ButtonCallback(CButton *button, CSShip *self)
 {
     try
     {
-        int oldState = b->m_24;
-        int clicked = (int)b->m_194;
-        b->m_194 = 0;
-        b->m_24 = 0;
-        int id = b->m_1C;
-        int surface = self->m_buttons[id].m_surfaces[b->m_20];
-        BlitImageAuto(self->m_surface8, surface, b->m_rect.left, b->m_rect.top, 1);
+        int oldState = button->m_24;
+        int clicked = (int)button->m_194;
+        button->m_194 = 0;
+        button->m_24 = 0;
+        int id = button->m_1C;
+        int surface = self->m_buttons[id].m_surfaces[button->m_20];
+        BlitImageAuto(self->m_surface8, surface, button->m_rect.left, button->m_rect.top, 1);
 
         if (oldState == 1 || clicked)
         {
@@ -517,30 +517,30 @@ void __fastcall CSShip::ButtonCallback(CButton *b, CSShip *self)
                     STATUS_SwitchScreen(4);
                     break;
                 case 6:
-                    g_field25EF8 = g_party[--g_field24520];
-                    g_field25EFC = STATUS_FindShipIndex(g_field25EF8);
-                    if (g_field24520 == 0)
-                        b->SetEnabled(0);
+                    g_partyPlayer = g_party[--g_partyIndex];
+                    g_partyShipIndex = STATUS_FindShipIndex(g_partyPlayer);
+                    if (g_partyIndex == 0)
+                        button->SetEnabled(0);
                     STATUS_SwitchScreen(2);
                     self->m_buttons[7].m_control->SetEnabled(1);
                     break;
                 case 7:
-                    g_field25EF8 = g_party[++g_field24520];
-                    g_field25EFC = STATUS_FindShipIndex(g_field25EF8);
+                    g_partyPlayer = g_party[++g_partyIndex];
+                    g_partyShipIndex = STATUS_FindShipIndex(g_partyPlayer);
                     STATUS_SwitchScreen(2);
-                    if (g_field24520 >= g_field25528 - 1)
-                        b->SetEnabled(0);
+                    if (g_partyIndex >= g_partyCount - 1)
+                        button->SetEnabled(0);
                     self->m_buttons[6].m_control->SetEnabled(1);
                     break;
                 default:
                     break;
             }
         }
-        self->unk_38 = 1;
+        self->m_redraw = 1;
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01(aVoidCsshipButt);
         throw;
     }
@@ -552,36 +552,36 @@ void __fastcall CSShip::ButtonCallback(CButton *b, CSShip *self)
 }
 
 // 0x1000B7D0
-void __fastcall CSShip::EditHelpCallback(CEdit *e, CSShip *self)
+void __fastcall CSShip::EditHelpCallback(CEdit *edit, CSShip *self)
 {
     try
     {
-        self->unk_38 = 1;
-        BlitRect(self->m_surface8, self->m_surface4, &e->m_rect, 0, 0, 0);
+        self->m_redraw = 1;
+        BlitRect(self->m_surface8, self->m_surface4, &edit->m_rect, 0, 0, 0);
 
-        int lineHeight = e->m_lineHeight;
-        int top = e->m_rect.top;
-        int centeredY = (int)((double)(e->m_rect.bottom - top - lineHeight * e->m_lineCount) * g_flt05);
-        int line = e->m_topLine;
+        int lineHeight = edit->m_lineHeight;
+        int top = edit->m_rect.top;
+        int centeredY = (int)((double)(edit->m_rect.bottom - top - lineHeight * edit->m_lineCount) * g_half);
+        int line = edit->m_topLine;
         char destination[256];
-        while (line < e->m_topLine + e->m_visibleLines)
+        while (line < edit->m_topLine + edit->m_visibleLines)
         {
-            if (line < e->m_lineCount)
+            if (line < edit->m_lineCount)
             {
-                int count = e->m_lines[line].count;
-                strncpy(destination, e->m_lines[line].start, count);
+                int count = edit->m_lines[line].count;
+                strncpy(destination, edit->m_lines[line].start, count);
                 destination[count] = 0;
-                int x = (int)((double)(e->m_rect.left + e->m_rect.right) * g_flt05);
-                int y = top + centeredY + (line - e->m_topLine) * lineHeight;
-                STATUS_DrawText(ArgList, e->m_fontName, e->m_fontSize, self->m_surface8, x, y, 1, 1, e->m_color, aS_8,
-                                destination);
+                int x = (int)((double)(edit->m_rect.left + edit->m_rect.right) * g_half);
+                int y = top + centeredY + (line - edit->m_topLine) * lineHeight;
+                STATUS_DrawText(ArgList, edit->m_fontName, edit->m_fontSize, self->m_surface8, x, y, 1, 1,
+                                edit->m_color, aS_8, destination);
             }
             ++line;
         }
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01(aVoidCsshipEdit);
         throw;
     }
@@ -593,63 +593,64 @@ void __fastcall CSShip::EditHelpCallback(CEdit *e, CSShip *self)
 }
 
 // 0x1000B970
-void __fastcall CSShip::EditShipNameCallback(CEdit *e, CSShip *self)
+void __fastcall CSShip::EditShipNameCallback(CEdit *edit, CSShip *self)
 {
     try
     {
         RECT rc;
-        rc.left = e->m_rect.left - 7;
-        rc.top = e->m_rect.top - 7;
-        rc.right = e->m_rect.right + 7;
-        rc.bottom = e->m_rect.bottom + 7;
-        self->unk_38 = 1;
+        rc.left = edit->m_rect.left - 7;
+        rc.top = edit->m_rect.top - 7;
+        rc.right = edit->m_rect.right + 7;
+        rc.bottom = edit->m_rect.bottom + 7;
+        self->m_redraw = 1;
         BlitRect(self->m_surface8, self->m_surface4, &rc, 0, 0, 0);
 
-        if (g_field24520 == 0)
+        if (g_partyIndex == 0)
         {
             STATUS_PLAYER_SHIP_VIEW *player = (STATUS_PLAYER_SHIP_VIEW *)g_player;
-            strncpy(player->m_shipName, e->m_text, 0x1F);
+            strncpy(player->m_shipName, edit->m_text, 0x1F);
         }
 
-        int centerY = e->m_rect.top + (e->m_rect.bottom - e->m_rect.top) / 2;
-        int line = e->m_topLine;
+        int centerY = edit->m_rect.top + (edit->m_rect.bottom - edit->m_rect.top) / 2;
+        int line = edit->m_topLine;
         char destination[256];
-        while (line <= e->m_topLine)
+        while (line <= edit->m_topLine)
         {
-            int count = e->m_lines[line].count;
-            strncpy(destination, e->m_lines[line].start, count);
+            int count = edit->m_lines[line].count;
+            strncpy(destination, edit->m_lines[line].start, count);
             destination[count] = 0;
-            int x = (int)((double)(e->m_rect.left + e->m_rect.right) * g_flt05);
-            int y = centerY - e->m_lineHeight / 2;
-            STATUS_DrawText(ArgList, e->m_fontName, e->m_fontSize, self->m_surface8, x, y, 1, 1, e->m_color,
+            int x = (int)((double)(edit->m_rect.left + edit->m_rect.right) * g_half);
+            int y = centerY - edit->m_lineHeight / 2;
+            STATUS_DrawText(ArgList, edit->m_fontName, edit->m_fontSize, self->m_surface8, x, y, 1, 1, edit->m_color,
                             destination);
             ++line;
         }
 
-        if (e->m_blinkState)
+        if (edit->m_blinkState)
         {
-            int activeLine = e->m_activeLine;
-            strncpy(destination, e->m_lines[activeLine].start, e->m_lines[activeLine].count);
+            int activeLine = edit->m_activeLine;
+            strncpy(destination, edit->m_lines[activeLine].start, edit->m_lines[activeLine].count);
 
             int halfLine;
-            ArgList->Measure(e->m_fontName, e->m_fontSize, 1, destination, &halfLine, 0);
+            ArgList->Measure(edit->m_fontName, edit->m_fontSize, 1, destination, &halfLine, 0);
 
-            int cursorPos = e->m_cursor - (int)(e->m_lines[activeLine].start - e->m_lines[0].start);
+            int cursorPos = edit->m_cursor - (int)(edit->m_lines[activeLine].start - edit->m_lines[0].start);
             destination[cursorPos] = 0;
 
             int halfCursor;
-            ArgList->Measure(e->m_fontName, e->m_fontSize, 1, destination, &halfCursor, 0);
+            ArgList->Measure(edit->m_fontName, edit->m_fontSize, 1, destination, &halfCursor, 0);
 
-            int x = (int)((double)(halfCursor - halfLine / 2) + (double)(e->m_rect.left + e->m_rect.right) * g_flt05
-                          - (double)g_scaleXBase * g_flt30);
-            int y = centerY - e->m_fontSize / 2;
-            STATUS_DrawText(ArgList, e->m_fontName, e->m_fontSize, self->m_surface8, x, y, 0, 1, e->m_color,
+            int x =
+                (int)((double)(halfCursor - halfLine / 2) + (double)(edit->m_rect.left + edit->m_rect.right) * g_half
+                      - (double)g_scaleXBase * g_cursorOffsetScale);
+            int y = centerY - edit->m_fontSize / 2;
+            STATUS_DrawText(ArgList, edit->m_fontName, edit->m_fontSize, self->m_surface8, x, y, 0, 1, edit->m_color,
                             g_pipeSpace);
         }
     }
-    catch (int ex)
+    catch (int errorCode)
     {
-        g_log->v01(&ex);
+        g_log->v01(&errorCode);
         g_log->v01(aVoidCsshipEdit_0);
         throw;
     }

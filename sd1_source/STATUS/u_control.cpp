@@ -78,21 +78,21 @@ CButton::CButton(API2D *api2d)
 }
 
 // 0x1000EE80
-int CButton::Setup(dword id, RECT *rect, dword a4, dword a5, dword callback, dword user)
+int CButton::Setup(dword id, RECT *rect, dword state, dword flags, dword callback, dword user)
 {
     m_1C = (int)id;
     m_rect = *rect;
-    m_28 = a5;
-    m_20 = (int)a4;
+    m_28 = flags;
+    m_20 = (int)state;
     m_44 = user;
     m_180 = (UI_NOTIFY)callback;
     return 1;
 }
 
 // 0x1000EF10
-void CButton::SetState(int a2)
+void CButton::SetState(int state)
 {
-    if (a2)
+    if (state)
     {
         if (m_20 == 3)
         {
@@ -192,8 +192,8 @@ dword CButton::ProcessMessage(int *point, dword event, dword x, dword y)
             pt.y = point[1];
             BOOL inside = PtInRect(&m_rect, pt);
             int state = m_18C ? (int)inside + 1 : (int)inside;
-            int old = m_20;
-            if (old != 3 && state != old)
+            int oldState = m_20;
+            if (oldState != 3 && state != oldState)
             {
                 if (state == 1)
                     state = (m_28 & 2) ? 1 : 0;
@@ -257,9 +257,9 @@ CEdit::CEdit()
 }
 
 // 0x1000F320
-int CEdit::Setup(dword a2, RECT *rect, const char *fontName, int fontSize, dword surface, void *callback, void *user)
+int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword surface, void *callback, void *user)
 {
-    m_17C = a2;
+    m_17C = id;
     m_rect = *rect;
     m_28 = 0x10;
     m_maxLen = 0x1000;
@@ -306,129 +306,129 @@ BOOL __fastcall IsEditCharAllowed(unsigned char ch)
 }
 
 // 0x1000F4F0
-int CEdit::Layout(int, const char *a3, int)
+int CEdit::Layout(int, const char *text, int)
 {
-    const char *v4 = a3;
+    const char *sourceCursor = text;
     char line[1024];
     line[0] = 0;
-    if (!strlen(a3))
+    if (!strlen(text))
         return 0;
 
-    m_lines[0].start = a3;
+    m_lines[0].start = text;
     int fontId = m_font->GetFontId(m_fontName, m_fontSize);
     if (fontId < 0)
         return 0;
 
-    int v8 = 2 * (m_rect.right - m_rect.left) - 20;
+    int maxWidth = 2 * (m_rect.right - m_rect.left) - 20;
     STATUS_FONT_ENTRY *fe = &m_font->m_fonts[fontId];
     STATUS_GLYPH *glyphs = fe->glyphs;
     int lineIndex = 0;
 
     while (1)
     {
-        int v10 = 0;
-        int v11 = 0;
+        int lineWidth = 0;
+        int charCount = 0;
         line[0] = 0;
-        for (; v10 < v8; ++v11)
+        for (; lineWidth < maxWidth; ++charCount)
         {
-            char v12 = *v4;
-            if (!*v4)
+            char ch = *sourceCursor;
+            if (!*sourceCursor)
                 break;
-            if (v12 == 13 || v12 == 10)
+            if (ch == 13 || ch == 10)
             {
-                ++v4;
+                ++sourceCursor;
                 break;
             }
-            line[v11] = v12;
-            v10 += glyphs[(unsigned char)*v4++].cx;
+            line[charCount] = ch;
+            lineWidth += glyphs[(unsigned char)*sourceCursor++].cx;
         }
 
-        int v13 = v11;
-        const char *v14 = v4;
-        int v22 = v11;
-        if (*v4)
+        int fitCount = charCount;
+        const char *backCursor = sourceCursor;
+        int candidateCount = charCount;
+        if (*sourceCursor)
         {
-            int v15 = (v11 == 0);
+            int lineEmpty = (charCount == 0);
             bool lineKept = false;
-            if (v11 > 0)
+            if (charCount > 0)
             {
                 while (1)
                 {
-                    unsigned char v16 = (unsigned char)*(v14 - 1);
-                    if (!v16)
+                    unsigned char prevChar = (unsigned char)*(backCursor - 1);
+                    if (!prevChar)
                         break;
-                    if (!IsEditCharAllowed(v16))
+                    if (!IsEditCharAllowed(prevChar))
                     {
-                        v13 = v22;
+                        fitCount = candidateCount;
                         break;
                     }
-                    v10 -= glyphs[(unsigned char)*v14].cx;
-                    --v14;
-                    v22 = --v13;
-                    if (v13 <= 0)
+                    lineWidth -= glyphs[(unsigned char)*backCursor].cx;
+                    --backCursor;
+                    candidateCount = --fitCount;
+                    if (fitCount <= 0)
                         break;
                 }
-                if (v13 > 0)
+                if (fitCount > 0)
                 {
-                    v4 = v14;
-                    v11 = v13;
+                    sourceCursor = backCursor;
+                    charCount = fitCount;
                     lineKept = true;
                 }
                 else
                 {
-                    v15 = (v11 == 0);
+                    lineEmpty = (charCount == 0);
                 }
             }
-            if (!lineKept && !v15)
+            if (!lineKept && !lineEmpty)
             {
                 do
                 {
-                    if (v10 <= v8)
+                    if (lineWidth <= maxWidth)
                         break;
-                    v10 -= glyphs[(unsigned char)*v4].cx;
-                    --v11;
-                    --v4;
-                } while (v11);
+                    lineWidth -= glyphs[(unsigned char)*sourceCursor].cx;
+                    --charCount;
+                    --sourceCursor;
+                } while (charCount);
             }
         }
-        if (*v4 == ' ')
+        if (*sourceCursor == ' ')
         {
-            char v18;
+            char spaceChar;
             do
             {
-                v18 = *++v4;
-            } while (v18 == ' ');
+                spaceChar = *++sourceCursor;
+            } while (spaceChar == ' ');
         }
-        if (v11)
+        if (charCount)
         {
-            if (line[v11 - 1] == 13)
-                --v11;
-            if (v11 && line[v11 - 1] == 10)
-                --v11;
+            if (line[charCount - 1] == 13)
+                --charCount;
+            if (charCount && line[charCount - 1] == 10)
+                --charCount;
         }
-        m_lines[lineIndex].count = v11;
-        m_lines[lineIndex].width = v10;
-        m_lines[lineIndex + 1].start = v4;
+        m_lines[lineIndex].count = charCount;
+        m_lines[lineIndex].width = lineWidth;
+        m_lines[lineIndex + 1].start = sourceCursor;
         ++lineIndex;
-        if (!*v4 || lineIndex >= 511)
+        if (!*sourceCursor || lineIndex >= 511)
             return lineIndex;
     }
 }
 
 // 0x1000F470
-int CEdit::SetLineHeight(int a2)
+int CEdit::SetLineHeight(int lineHeight)
 {
-    int result = (m_rect.bottom - m_rect.top) / a2;
-    m_lineHeight = a2;
+    int result = (m_rect.bottom - m_rect.top) / lineHeight;
+    m_lineHeight = lineHeight;
     m_visibleLines = result;
     return result;
 }
 
 // 0x1000F6E0
-int CEdit::SetMaxLen(int a2)
+int CEdit::SetMaxLen(int maxLen)
 {
-    m_maxLen = a2;
-    if (a2 < 0)
+    m_maxLen = maxLen;
+    if (maxLen < 0)
         m_maxLen = 0;
     if (m_maxLen > 4096)
         m_maxLen = 4096;
@@ -455,12 +455,12 @@ void CEdit::SetText(const char *text)
 }
 
 // 0x1000F790
-int CEdit::SetIntText(int a2)
+int CEdit::SetIntText(int value)
 {
     char buffer[256];
     m_relayout = 1;
     memset(m_text, 0, 0x1000);
-    sprintf(buffer, "%d", a2);
+    sprintf(buffer, "%d", value);
     m_relayout = 1;
     int len = (int)strlen(buffer);
     if (len >= 4096)
@@ -477,11 +477,11 @@ int CEdit::SetIntText(int a2)
 }
 
 // 0x1000F850
-int CEdit::SetScrollOffset(int a2)
+int CEdit::SetScrollOffset(int offset)
 {
-    m_50 = a2;
-    m_scrollOffset = a2;
-    return a2;
+    m_50 = offset;
+    m_scrollOffset = offset;
+    return offset;
 }
 
 // 0x1000F860
@@ -492,18 +492,18 @@ void CEdit::Update()
 
     if (m_relayout)
     {
-        int v2;
+        int layoutLines;
         if (m_mode == 0)
         {
-            v2 = Layout(21, m_text, m_maxHeight);
+            layoutLines = Layout(21, m_text, m_maxHeight);
         }
         else
         {
             memset(m_maskedText, '*', strlen(m_text));
             m_maskedText[strlen(m_text)] = 0;
-            v2 = Layout(21, m_maskedText, m_maxHeight);
+            layoutLines = Layout(21, m_maskedText, m_maxHeight);
         }
-        m_lineCount = v2;
+        m_lineCount = layoutLines;
         m_relayout = 0;
     }
 
@@ -734,10 +734,10 @@ dword CEdit::ProcessMessage(int *point, dword event, dword x, dword y)
         case 0x113:
             if (m_50)
             {
-                dword v = (GetTickCount() % 0x1F4) > 0xFA ? 1 : 0;
-                if (m_blinkState != (int)v)
+                dword blinkOn = (GetTickCount() % 0x1F4) > 0xFA ? 1 : 0;
+                if (m_blinkState != (int)blinkOn)
                 {
-                    m_blinkState = v;
+                    m_blinkState = blinkOn;
                     m_redraw = 1;
                 }
             }
@@ -781,22 +781,22 @@ CCustomControl::~CCustomControl()
 }
 
 // 0x10012850
-int CCustomControl::Setup(dword a2, RECT *rect, dword a4, dword a5, dword a6)
+int CCustomControl::Setup(dword id, RECT *rect, dword pageSize, dword orientation, dword user)
 {
-    m_1C = (int)a2;
+    m_1C = (int)id;
     m_20 = -1;
     m_rect = *rect;
     m_enabled = 1;
-    m_44 = a6;
-    m_orientation = (int)a5;
-    m_pageSize = (int)a4;
+    m_44 = user;
+    m_orientation = (int)orientation;
+    m_pageSize = (int)pageSize;
     m_pos = 0;
     m_min = 0;
     m_max = 0;
-    m_flag1A8 = 1;
+    unk_1A8 = 1;
     m_dirty = 0;
-    unk_19C = 0;
-    unk_1A0 = 0;
+    m_firstButton = 0;
+    m_secondButton = 0;
     m_thumbPos = 0;
     unk_1AC = 0;
     m_thumbSize = 0;
@@ -841,7 +841,7 @@ void CCustomControl::SetPageSize(int pageSize)
 // 0x10012A30
 void CCustomControl::SetPos(int pos)
 {
-    int old = m_pos;
+    int oldPosition = m_pos;
     m_pos = pos;
     if (pos < m_min)
         m_pos = m_min;
@@ -851,7 +851,7 @@ void CCustomControl::SetPos(int pos)
         m_pos = m_max - m_pageSize;
     if (m_max - m_min <= m_pageSize)
         m_pos = m_min;
-    if (m_pos != old)
+    if (m_pos != oldPosition)
         m_dirty = 1;
     UpdateThumb();
 }
