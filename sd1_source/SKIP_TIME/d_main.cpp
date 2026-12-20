@@ -59,7 +59,7 @@ dword SKIP_TIME::Init(void *api)
     if (!m_world.extra)
         return 0;
 
-    m_world.service2 = (SERVICE *)m_world.api->GetService(m_world.api->GetLayerId(), 2);
+    m_world.m_renderService = (SERVICE *)m_world.api->GetService(m_world.api->GetLayerId(), 2);
     m_world.m_soundService = (SOUND_API *)m_world.api->GetService(m_world.api->GetLayerId(), 3);
     if (!m_world.m_soundService)
         return 0;
@@ -80,7 +80,7 @@ dword SKIP_TIME::Init(void *api)
     m_world.api->GetScreenSize(&m_world.screenWidth);
     m_world.api->GetScreenSize(nodeSize);
 
-    m_world.texture = m_world.service2->LoadTextureResource((dword)g_toolbarWhiteTexture);
+    m_world.texture = m_world.m_renderService->LoadTextureResource((dword)g_toolbarWhiteTexture);
 
     InitFace(&m_world.faces[0], 0x00FFFFFF, 0.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0xFF000000);
     InitFace(&m_world.faces[1], 0x00FFFFFF, (float)m_world.screenWidth, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0xFF000000);
@@ -461,7 +461,7 @@ dword SKIP_TIME::Execute(dword)
 
         GAME_INFO *gameInfo = (GAME_INFO *)m_world.api->GetGameConfig();
         if ((gameInfo->m_aliasing & 1) != 0)
-            m_world.service2->SetRenderState(2, 2);
+            m_world.m_renderService->SetRenderState(2, 2);
 
         m_world.api->Send_Message(2030, m_world.navigatorId, 0, g_navigationResetLl, m_world.navigatorEvent == 0, 900);
         m_gameInfo1.unk_A0 = m_gameInfo2.unk_A0;
@@ -515,10 +515,10 @@ dword SKIP_TIME::Realize(dword, dword eventId)
 
     if (m_world.fadeState != 0)
     {
-        m_world.service2->SetRenderState(0x0F, 0);
-        m_world.service2->SetRenderState(0x1B, 1);
-        m_world.service2->SetRenderState(0x13, 1);
-        m_world.service2->SetRenderState(0x14, 3);
+        m_world.m_renderService->SetRenderState(0x0F, 0);
+        m_world.m_renderService->SetRenderState(0x1B, 1);
+        m_world.m_renderService->SetRenderState(0x13, 1);
+        m_world.m_renderService->SetRenderState(0x14, 3);
 
         for (int faceIndex = 0; faceIndex < 5; ++faceIndex)
         {
@@ -526,9 +526,9 @@ dword SKIP_TIME::Realize(dword, dword eventId)
             m_world.faces[faceIndex].color = shadeValue | ((shadeValue | (shadeValue << 8)) << 8);
         }
 
-        m_world.service2->DrawProjectedTriangles((dword)&m_world.faces[0], m_world.texture);
-        m_world.service2->DrawProjectedTriangles((dword)&m_world.faces[2], m_world.texture);
-        m_world.service2->SetRenderState(0x1B, 0);
+        m_world.m_renderService->DrawProjectedTriangles((dword)&m_world.faces[0], m_world.texture);
+        m_world.m_renderService->DrawProjectedTriangles((dword)&m_world.faces[2], m_world.texture);
+        m_world.m_renderService->SetRenderState(0x1B, 0);
         return 1;
     }
 
