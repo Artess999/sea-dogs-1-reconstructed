@@ -20,15 +20,15 @@ dword EXP_PIECE::Init(void *api)
     if (!m_service)
         return 0;
 
-    char names[5][256] = {"particle0.clf", "particle1.clf", "particle2.clf", "particle3.clf", "particle4.clf"};
+    char textureNames[5][256] = {"particle0.clf", "particle1.clf", "particle2.clf", "particle3.clf", "particle4.clf"};
 
     m_flags = 0x12;
     m_vx = 0.0f;
     m_vy = 0.0f;
     m_vz = 0.0f;
 
-    int index = (rand() * 5 - 5) / 32767;
-    m_handle = m_api->v06(1, names[index]);
+    int textureIndex = (rand() * 5 - 5) / 32767;
+    m_handle = m_api->v06(1, textureNames[textureIndex]);
 
     if (m_handle == -1)
         return 0;
@@ -36,9 +36,9 @@ dword EXP_PIECE::Init(void *api)
     m_value[1] = 1.0f;
     m_value[3] = (float)rand() * 0.000030518509f;
     m_value[4] = (float)rand() * 0.000030518509f;
-    m_fire = -1;
+    m_fireHandle = -1;
     m_value[5] = (float)rand() * 0.000030518509f;
-    m_timer = rand() * 8000 / 32767;
+    m_lifetimeMs = rand() * 8000 / 32767;
     return 1;
 }
 
@@ -53,41 +53,41 @@ dword EXP_PIECE::ProcessMessage(MESSAGE *message)
     {
         EXP_PIECE_MESSAGE_CURSOR cursor;
         cursor.words = &message->reserved;
-        m_34 = *cursor.words++;
+        m_traceFilter = *cursor.words++;
         memcpy(m_value, cursor.words, 6 * sizeof(float));
         cursor.words += 6;
 
         float scale = *cursor.floats++;
         float spread = *cursor.floats;
 
-        float c1 = (float)cos(m_value[4]);
-        float s1 = (float)sin(m_value[4]);
-        float c2 = (float)cos(m_value[3]);
-        float s2 = (float)sin(m_value[3]);
+        float cosYaw = (float)cos(m_value[4]);
+        float sinYaw = (float)sin(m_value[4]);
+        float cosPitch = (float)cos(m_value[3]);
+        float sinPitch = (float)sin(m_value[3]);
 
-        m_vx = (rand() * spread * 0.000030518509f + c2 * s1) * scale;
-        m_vy = (rand() * spread * 0.000030518509f - s2) * scale;
-        m_vz = (rand() * spread * 0.000030518509f + c2 * c1) * scale;
+        m_vx = (rand() * spread * 0.000030518509f + cosPitch * sinYaw) * scale;
+        m_vy = (rand() * spread * 0.000030518509f - sinPitch) * scale;
+        m_vz = (rand() * spread * 0.000030518509f + cosPitch * cosYaw) * scale;
 
         if (rand() & 1)
         {
-            m_fire = m_api->v35("fire", 40, 0);
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_fire, 0, "lfff", m_id, (double)m_value[0], (double)m_value[0],
+            m_fireHandle = m_api->v35("fire", 40, 0);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_fireHandle, 0, "lfff", m_id, (double)m_value[0], (double)m_value[0],
                                    (double)m_value[0]);
 
-            if (m_fire != -1)
+            if (m_fireHandle != -1)
             {
-                EXP_NODE *node = (EXP_NODE *)m_api->v40(m_fire);
+                EXP_NODE *node = (EXP_NODE *)m_api->v40(m_fireHandle);
 
                 if (node)
                 {
-                    node->m_140 = 0.05f;
-                    node->m_20 = m_id;
-                    node->m_144 = 0.0f;
-                    node->m_148 = 0.0f;
-                    node->m_14C = 0.0f;
-                    node->m_150 = 1.0f;
-                    node->m_154 = 0.0f;
+                    node->x = 0.05f;
+                    node->m_ownerId = m_id;
+                    node->y = 0.0f;
+                    node->z = 0.0f;
+                    node->rotX = 0.0f;
+                    node->rotY = 1.0f;
+                    node->rotZ = 0.0f;
                 }
             }
         }
@@ -115,73 +115,73 @@ struct EXP_VEC
     {
     }
 
-    EXP_VEC(float _x, float _y, float _z)
+    EXP_VEC(float xValue, float yValue, float zValue)
     {
-        x = _x;
-        y = _y;
-        z = _z;
+        x = xValue;
+        y = yValue;
+        z = zValue;
     }
 };
 
-static inline EXP_VEC operator+(const EXP_VEC &a, const EXP_VEC &b)
+static inline EXP_VEC operator+(const EXP_VEC &left, const EXP_VEC &right)
 {
-    return EXP_VEC(a.x + b.x, a.y + b.y, a.z + b.z);
+    return EXP_VEC(left.x + right.x, left.y + right.y, left.z + right.z);
 }
 
-static inline EXP_VEC operator-(const EXP_VEC &a, const EXP_VEC &b)
+static inline EXP_VEC operator-(const EXP_VEC &left, const EXP_VEC &right)
 {
-    return EXP_VEC(a.x - b.x, a.y - b.y, a.z - b.z);
+    return EXP_VEC(left.x - right.x, left.y - right.y, left.z - right.z);
 }
 
-static inline EXP_VEC operator*(const EXP_VEC &a, float f)
+static inline EXP_VEC operator*(const EXP_VEC &vec, float scale)
 {
-    return EXP_VEC(a.x * f, a.y * f, a.z * f);
+    return EXP_VEC(vec.x * scale, vec.y * scale, vec.z * scale);
 }
 
 dword EXP_PIECE::Realize(dword delta)
 {
     float dt = (float)delta * 0.001f;
 
-    long timer = m_timer - (long)delta;
-    m_timer = timer;
+    long remainingMs = m_lifetimeMs - (long)delta;
+    m_lifetimeMs = remainingMs;
 
-    EXP_VEC vel;
-    vel.x = m_vx;
-    vel.y = m_vy - dt * 0.5f;
-    m_vy = vel.y;
-    vel.z = m_vz;
+    EXP_VEC velocity;
+    velocity.x = m_vx;
+    velocity.y = m_vy - dt * 0.5f;
+    m_vy = velocity.y;
+    velocity.z = m_vz;
 
-    float speed = (float)sqrt(vel.z * vel.z + vel.y * vel.y + vel.x * vel.x);
-    float half = speed * 0.5f;
+    float speed = (float)sqrt(velocity.z * velocity.z + velocity.y * velocity.y + velocity.x * velocity.x);
+    float halfSpeed = speed * 0.5f;
 
-    if (half < 0.02f && timer > -1000000)
-        m_timer = -1000000;
+    if (halfSpeed < 0.02f && remainingMs > -1000000)
+        m_lifetimeMs = -1000000;
 
-    float v8 = half * dt;
+    float angleStep = halfSpeed * dt;
 
     EXP_VEC oldPos;
     oldPos.x = m_value[0];
     oldPos.y = m_value[1];
     oldPos.z = m_value[2];
 
-    m_value[3] += v8;
-    m_value[4] += v8 + v8;
-    m_value[5] += v8 * 4.0f;
+    m_value[3] += angleStep;
+    m_value[4] += angleStep + angleStep;
+    m_value[5] += angleStep * 4.0f;
 
-    EXP_VEC pos = oldPos + vel * dt;
+    EXP_VEC pos = oldPos + velocity * dt;
 
     dword info[2];
-    info[0] = m_34;
+    info[0] = m_traceFilter;
     info[1] = 0xFFFFFFFF;
 
     float probe;
     float out[6];
     float frac = m_service->v32(oldPos.f, pos.f, &probe, &probe, &probe, out, 0x18, info);
-    float f = frac;
+    float fraction = frac;
 
     if (frac <= 1.0f)
     {
-        pos = oldPos + (pos - oldPos) * f;
+        pos = oldPos + (pos - oldPos) * fraction;
 
         float factor = 0.6f / speed;
         if (speed < 0.6f)
@@ -189,10 +189,10 @@ dword EXP_PIECE::Realize(dword delta)
 
         if (speed > 1.0f)
         {
-            dword handle = (VAPI_EVENT_RET_OF(m_api))(
-                m_api, 0x0E, 0, 0, "lfff", (long)out[3], (double)(oldPos.x + (pos.x - oldPos.x) * f),
-                (double)(oldPos.y + (pos.y - oldPos.y) * f), (double)(oldPos.z + (pos.z - oldPos.z) * f));
-            m_api->v34("fire", 40, handle);
+            dword fireHandle = (VAPI_EVENT_RET_OF(m_api))(
+                m_api, 0x0E, 0, 0, "lfff", (long)out[3], (double)(oldPos.x + (pos.x - oldPos.x) * fraction),
+                (double)(oldPos.y + (pos.y - oldPos.y) * fraction), (double)(oldPos.z + (pos.z - oldPos.z) * fraction));
+            m_api->v34("fire", 40, fireHandle);
         }
 
         EXP_VEC normal;
@@ -200,32 +200,33 @@ dword EXP_PIECE::Realize(dword delta)
         normal.y = out[1];
         normal.z = out[2];
 
-        vel = vel * factor;
+        velocity = velocity * factor;
 
-        float dot = normal.x * vel.x + normal.y * vel.y + normal.z * vel.z;
-        vel = vel - normal * 2.0f * dot;
+        float dot = normal.x * velocity.x + normal.y * velocity.y + normal.z * velocity.z;
+        velocity = velocity - normal * 2.0f * dot;
 
-        m_vx = vel.x;
-        m_vy = vel.y;
-        m_vz = vel.z;
+        m_vx = velocity.x;
+        m_vy = velocity.y;
+        m_vz = velocity.z;
 
-        pos = pos + vel * 0.01f;
+        pos = pos + velocity * 0.01f;
     }
 
-    if (pos.y < 0.0f || m_timer < -1004000)
+    if (pos.y < 0.0f || m_lifetimeMs < -1004000)
     {
         (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
-        dword handle = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x0E, 0, 0, "ff", (double)m_value[0], (double)m_value[2]);
-        m_api->v34("fountain", 40, handle);
+        dword fountainHandle =
+            (VAPI_EVENT_RET_OF(m_api))(m_api, 0x0E, 0, 0, "ff", (double)m_value[0], (double)m_value[2]);
+        m_api->v34("fountain", 40, fountainHandle);
     }
 
-    if (pos.y < 0.0f || m_timer < 0)
+    if (pos.y < 0.0f || m_lifetimeMs < 0)
     {
-        if (m_fire != -1)
+        if (m_fireHandle != -1)
         {
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_fire, 0, "lfff", -1, (double)m_value[0], (double)m_value[1],
+            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_fireHandle, 0, "lfff", -1, (double)m_value[0], (double)m_value[1],
                                    (double)m_value[2]);
-            m_fire = -1;
+            m_fireHandle = -1;
         }
     }
 
