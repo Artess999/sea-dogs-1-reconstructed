@@ -15,19 +15,19 @@ struct CHARACTER_MODEL
 {
     byte unk_000[0x0C];  // +0x000 .. +0x00B
     dword flags;         // +0x00C
-    dword m_010;         // +0x010
+    dword m_animation;   // +0x010
     byte unk_014[0xFC];  // +0x014 .. +0x10F
-    float m_110[3];      // +0x110 .. +0x11B
-    float m_11C[3];      // +0x11C .. +0x127
-    float m_128[3];      // +0x128 .. +0x133
-    float m_134;         // +0x134
+    float m_min[3];      // +0x110 .. +0x11B
+    float m_max[3];      // +0x11C .. +0x127
+    float unk_128[3];    // +0x128 .. +0x133
+    float m_radius;      // +0x134
     byte unk_138[8];     // +0x138 .. +0x13F
-    float m_140;         // +0x140
-    float m_144;         // +0x144
-    float m_148;         // +0x148
-    float m_14C;         // +0x14C
-    float m_150;         // +0x150
-    float m_154;         // +0x154
+    float m_posX;        // +0x140
+    float m_posY;        // +0x144
+    float m_posZ;        // +0x148
+    float m_rotX;        // +0x14C
+    float m_rotY;        // +0x150
+    float m_rotZ;        // +0x154
 };
 
 // The 0x5C-byte time/value block embedded at +0xB0 of CHARACTER_DATA.
@@ -40,13 +40,13 @@ public:
     {
     }
 
-    dword m_04[6];  // +0x04 .. +0x1B
-    dword m_1C[6];  // +0x1C .. +0x33
-    dword m_34[6];  // +0x34 .. +0x4B
-    float m_4C;     // +0x4C
-    dword m_50;     // +0x50
-    dword m_54;     // +0x54
-    dword m_58;     // +0x58
+    dword unk_04[6];  // +0x04 .. +0x1B
+    dword unk_1C[6];  // +0x1C .. +0x33
+    dword unk_34[6];  // +0x34 .. +0x4B
+    float unk_4C;     // +0x4C
+    dword unk_50;     // +0x50
+    dword unk_54;     // +0x54
+    dword unk_58;     // +0x58
 };
 
 // The 0x48-byte island/address block copied from message type 0x1F40.
@@ -62,17 +62,17 @@ struct CHARACTER_DATA_BODY
 {
     char m_name[0x20];               // +0x000 .. +0x01F
     char m_file[0x20];               // +0x020 .. +0x03F
-    dword m_1B8;                     // +0x040
-    dword m_1BC;                     // +0x044
-    dword m_1C0;                     // +0x048
+    dword unk_1B8;                   // +0x040
+    dword unk_1BC;                   // +0x044
+    dword unk_1C0;                   // +0x048
     dword m_type;                    // +0x04C
     dword m_nation;                  // +0x050
     int m_class;                     // +0x054
     dword m_exp;                     // +0x058
-    dword m_1D4;                     // +0x05C
-    byte m_pad1D8[0x1FC];            // +0x060 .. +0x25B
+    dword unk_1D4;                   // +0x05C
+    byte pad_060[0x1FC];             // +0x060 .. +0x25B
     dword m_relation;                // +0x25C
-    byte m_pad260[0x0C];             // +0x260 .. +0x26B
+    byte pad_260[0x0C];              // +0x260 .. +0x26B
     dword m_flags;                   // +0x26C
     char m_model[0x20];              // +0x270 .. +0x28F
     char m_ship[0x20];               // +0x290 .. +0x2AF
@@ -84,24 +84,24 @@ struct CHARACTER_DATA_BODY
 // The 0x2F0-byte state block at CHARACTER_DATA +0x4D4.
 struct CHARACTER_DATA_STATE
 {
-    byte pad00[0x4C];   // +0x000 .. +0x04B
-    float m_520;        // +0x04C
-    byte pad50[0x2A0];  // +0x050 .. +0x2EF
+    byte pad_000[0x4C];   // +0x000 .. +0x04B
+    float unk_520;        // +0x04C
+    byte pad_050[0x2A0];  // +0x050 .. +0x2EF
 };
 
 // The 0x50-byte block at CHARACTER_DATA +0x7EC.
 struct CHARACTER_DATA_BLOCK7EC
 {
-    byte pad00[0x0C];  // +0x00 .. +0x0B
-    float m_7F8;       // +0x0C
-    byte pad10[0x40];  // +0x10 .. +0x4F
+    byte pad_000[0x0C];  // +0x00 .. +0x0B
+    float unk_7F8;       // +0x0C
+    byte pad_010[0x40];  // +0x10 .. +0x4F
 };
 
 // The 0x200-byte skill block at CHARACTER_DATA +0x83C.
 struct CHARACTER_DATA_SKILLS
 {
     dword m_values[9];  // +0x00 .. +0x23
-    byte pad24[0x1DC];  // +0x24 .. +0x1FF
+    byte pad_024[0x1DC];  // +0x24 .. +0x1FF
 };
 
 // The 0x1C-byte tail block at CHARACTER_DATA +0xA3C.
@@ -123,46 +123,46 @@ public:
     int DeserializeData(void *data);
     int CalcExperience(int level);
 
-    byte m_pad04[0x80];                  // +0x004 .. +0x083
-    dword m_84;                          // +0x084
-    dword m_88;                          // +0x088
-    byte m_8C[0x20];                     // +0x08C .. +0x0AB
-    dword m_AC;                          // +0x0AC
+    byte pad_004[0x80];                  // +0x004 .. +0x083
+    dword m_experience;                  // +0x084
+    dword unk_88;                        // +0x088
+    byte unk_8C[0x20];                   // +0x08C .. +0x0AB
+    dword unk_AC;                        // +0x0AC
     CHARACTER_TIME m_time;               // +0x0B0 .. +0x10B
-    dword m_10C;                         // +0x10C
-    dword m_110[6];                      // +0x110 .. +0x127
-    dword m_128;                         // +0x128
-    dword m_12C[8];                      // +0x12C .. +0x14B
-    dword m_14C[8];                      // +0x14C .. +0x16B
-    dword m_16C[3];                      // +0x16C .. +0x177
+    dword unk_10C;                       // +0x10C
+    dword unk_110[6];                    // +0x110 .. +0x127
+    dword unk_128;                       // +0x128
+    dword unk_12C[8];                    // +0x12C .. +0x14B
+    dword unk_14C[8];                    // +0x14C .. +0x16B
+    dword unk_16C[3];                    // +0x16C .. +0x177
     CHARACTER_DATA_BODY m_body;          // +0x178 .. +0x4AF
-    dword m_4B0[9];                      // +0x4B0 .. +0x4D3
+    dword unk_4B0[9];                    // +0x4B0 .. +0x4D3
     CHARACTER_DATA_STATE m_state;        // +0x4D4 .. +0x7C3
-    dword m_7C4[10];                     // +0x7C4 .. +0x7EB
+    dword unk_7C4[10];                   // +0x7C4 .. +0x7EB
     CHARACTER_DATA_BLOCK7EC m_block7EC;  // +0x7EC .. +0x83B
     CHARACTER_DATA_SKILLS m_skills;      // +0x83C .. +0xA3B
     CHARACTER_DATA_TAIL m_tail;          // +0xA3C .. +0xA57
-    dword m_A58;                         // +0xA58
-    dword m_A5C;                         // +0xA5C
+    dword unk_A58;                       // +0xA58
+    dword unk_A5C;                       // +0xA5C
 };
 
 // The 0x950-byte on-disk record built by CHARACTER_DATA::SerializeData.
 struct CHARACTER_DATA_RECORD
 {
     dword size;                        // +0x000
-    dword m_AC;                        // +0x004
-    dword m_128;                       // +0x008
-    dword m_12C[8];                    // +0x00C .. +0x02B
-    dword m_14C[8];                    // +0x02C .. +0x04B
-    dword m_16C[3];                    // +0x04C .. +0x057
+    dword unk_AC;                      // +0x004
+    dword unk_128;                     // +0x008
+    dword unk_12C[8];                  // +0x00C .. +0x02B
+    dword unk_14C[8];                  // +0x02C .. +0x04B
+    dword unk_16C[3];                  // +0x04C .. +0x057
     CHARACTER_DATA_BODY body;          // +0x058 .. +0x38F
-    dword m_4B0[9];                    // +0x390 .. +0x3B3
+    dword unk_4B0[9];                  // +0x390 .. +0x3B3
     CHARACTER_DATA_STATE state;        // +0x3B4 .. +0x6A3
-    dword m_7C4[10];                   // +0x6A4 .. +0x6CB
+    dword unk_7C4[10];                 // +0x6A4 .. +0x6CB
     CHARACTER_DATA_BLOCK7EC block7EC;  // +0x6CC .. +0x71B
-    dword m_time34[6];                 // +0x71C .. +0x733
+    dword unk_timeData[6];             // +0x71C .. +0x733
     CHARACTER_DATA_SKILLS skills;      // +0x734 .. +0x933
-    dword m_tail[7];                   // +0x934 .. +0x94F
+    dword unk_tail[7];                 // +0x934 .. +0x94F
 };
 
 // Binary IDF field and cached record layout shared by the records reader.
@@ -195,7 +195,7 @@ public:
     char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
     dword *m_offsets;             // +0x222B0
     dword *m_keys;                // +0x222B4
-    dword unk_222B8;              // +0x222B8
+    dword m_lastFoundRecord;      // +0x222B8
     int m_lastFieldIndex;         // +0x222BC
 };
 
@@ -237,10 +237,10 @@ public:
     int ShowTypes();
     int ShowRanks();
 
-    dword m_04;                          // +0x004
-    dword m_08;                          // +0x008
-    dword m_0C;                          // +0x00C
-    byte m_pad10[0x74];                  // +0x010 .. +0x083
+    dword m_id;                          // +0x004
+    dword unk_08;                        // +0x008
+    dword m_flags;                       // +0x00C
+    byte pad_010[0x74];                  // +0x010 .. +0x083
     VAPI *m_api;                         // +0x084
     void *m_extra;                       // +0x088
     SERVICE *m_world;                    // +0x08C

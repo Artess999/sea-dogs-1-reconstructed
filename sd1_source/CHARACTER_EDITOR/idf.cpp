@@ -147,7 +147,7 @@ BOOL CHARACTER_IDF::LoadRecord(int index)
 
 int CHARACTER_IDF::FindRecord(const char *fieldName, const char *fieldValue)
 {
-    unk_222B8 = 0;
+    m_lastFoundRecord = 0;
     for (dword record = 0; record < (dword)m_recordCount; ++record)
     {
         LoadRecord((int)record);
@@ -156,7 +156,7 @@ int CHARACTER_IDF::FindRecord(const char *fieldName, const char *fieldValue)
         {
             if (_strcmpi(fieldName, field->name) == 0 && _strcmpi(field->value, fieldValue) == 0)
             {
-                unk_222B8 = record;
+                m_lastFoundRecord = record;
                 return (int)record;
             }
         }
