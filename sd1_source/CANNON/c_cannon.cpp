@@ -27,11 +27,11 @@ dword CANNON::Init(void *api)
     {
         g_log = (LOG *)m_api->GetLog();
 
-        m_service3 = (CANNON_SERVICE3 *)m_api->GetService(m_api->GetLayerId(), 3);
-        if (!m_service3)
+        m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
+        if (!m_soundService)
             return 0;
-        m_service2 = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
-        if (!m_service2)
+        m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+        if (!m_renderService)
             return 0;
         m_dispatch = (VAPI_DISPATCH_OBJECT *)m_api->GetCoreInterface((dword)-1);
         if (!m_dispatch)
@@ -58,7 +58,7 @@ dword CANNON::Init(void *api)
         m_navigatorId = -1;
         m_planeId = -1;
         m_manualAim = 0;
-        m_service3Handle = -1;
+        m_soundHandle = -1;
         m_messageTimer = 0;
         m_message[0] = 0;
         m_api->SetWatcher(1, m_id, 0);
@@ -87,7 +87,7 @@ dword CANNON::Init(void *api)
         m_bortsLoaded = 1;
         m_initialReloadPending = 1;
         for (int lightLoopIndex = 0; lightLoopIndex < 4; ++lightLoopIndex)
-            m_lights[lightLoopIndex].m_service = m_service2;
+            m_lights[lightLoopIndex].m_service = m_renderService;
         m_world.LoadAll();
 
         int skillKeyIndex = m_world.FindSkill(g_strReloadspeed);
@@ -279,9 +279,9 @@ dword CANNON::Execute(dword dtime)
                 strcpy(m_lastShipName, m_ship->m_name);
                 if (m_ship->m_isPlayer == 1)
                 {
-                    if (m_service3Handle >= 0 && m_service3->v12(m_service3Handle))
-                        m_service3->v03(m_service3Handle, 0);
-                    m_service3Handle = m_service3->v01(m_lastShipName, 0, 0);
+                    if (m_soundHandle >= 0 && m_soundService->IsSoundPlayingById(m_soundHandle))
+                        m_soundService->ControlSound(m_soundHandle, 0);
+                    m_soundHandle = m_soundService->PlaySoundByName(m_lastShipName, 0, 0);
                 }
             }
         }
@@ -290,7 +290,7 @@ dword CANNON::Execute(dword dtime)
         if (strlen(m_message) && m_messageTimer <= 0)
         {
             m_messageTimer = 1400;
-            m_service3->v01(m_message, 0, 0);
+            m_soundService->PlaySoundByName(m_message, 0, 0);
             m_message[0] = 0;
         }
 

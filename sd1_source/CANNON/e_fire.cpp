@@ -132,7 +132,7 @@ void CANNON::FireSingleCannon(long gunIndex)
         AddLight(shotPosition.x, shotPosition.y, shotPosition.z, cosTilt * sineAim, sineElevation,
                  cosTilt * horizontalCosine, gun->m_localRotation.y);
 
-        m_service3->v01(g_strSfire, &shotPosition, 0);
+        m_soundService->PlaySoundByName(g_strSfire, (dword)&shotPosition, 0);
         if (m_manualAim)
             m_api->Send_Message(0x666, m_ship->m_entityId, m_id, g_strFormatFf, 0.3f, 0.02f);
 
@@ -206,10 +206,10 @@ void CANNON::Fire()
                     continue;
 
                 if (m_gunReadyTimer <= 0 && !fired && m_ship->m_isPlayer == 1 && m_borts[bort].m_reloadTimer > 0
-                    && !m_service3->v13(g_strGnr))
+                    && !m_soundService->IsSoundPlaying(g_strGnr))
                 {
                     m_gunReadyTimer = 4000;
-                    m_service3->v01(g_strGnr_2, 0, 0);
+                    m_soundService->PlaySoundByName(g_strGnr_2, 0, 0);
                 }
 
                 CANNON_BORT *gunportData = &m_borts[bort];
@@ -244,9 +244,9 @@ void CANNON::Fire()
 
                 byte bufferHitA[16];
                 char bufferHitB[12];
-                float fraction = m_service2->TraceModel((dword)&sourceAnchor.x, (dword)&endPoint.x, (dword)rayResult,
-                                                        (dword)bufferHitA, (dword)bufferHitA, (dword)bufferHitB, 24,
-                                                        (dword)filterList);
+                float fraction = m_renderService->TraceModel((dword)&sourceAnchor.x, (dword)&endPoint.x,
+                                                             (dword)rayResult, (dword)bufferHitA, (dword)bufferHitA,
+                                                             (dword)bufferHitB, 24, (dword)filterList);
                 if (fraction <= 1.0f)
                 {
                     CANNON_SHIP *struckObject = ((CANNON_ENTITY *)m_api->GetEntity(rayResult[0]))->m_ship;
@@ -351,10 +351,11 @@ void CANNON::Fire()
             float bearing = rawBearingAngle - 3.141592653589793;
             float yaw = NormalizeAngle(camera->m_axisY - m_axes[1]);
             int bort = GetBortFromAngle(yaw);
-            if (m_gunReadyTimer <= 0 && bort >= 0 && m_borts[bort].m_reloadTimer > 0 && !m_service3->v13(g_strGnr_3))
+            if (m_gunReadyTimer <= 0 && bort >= 0 && m_borts[bort].m_reloadTimer > 0
+                && !m_soundService->IsSoundPlaying(g_strGnr_3))
             {
                 m_gunReadyTimer = 4000;
-                m_service3->v01(g_strGnr_4, 0, 0);
+                m_soundService->PlaySoundByName(g_strGnr_4, 0, 0);
             }
             if (bort < 0)
             {
