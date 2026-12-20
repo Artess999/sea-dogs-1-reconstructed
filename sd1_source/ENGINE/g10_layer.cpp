@@ -12,16 +12,16 @@ int ENGINE_LAYER::Link(long childId, long parentId)
 {
     try
     {
-        int count = nodeCount;
+        int count = m_entityCount;
         if (!count)
             return 0;
         if (childId < 0x0A || childId >= 0x2800)
             return 0;
-        int* map = idMap;
+        int* map = m_handleMap;
         int childIndex = map[childId];
         if (childIndex < 0 || childIndex >= count)
             return 0;
-        G10_LAYER_NODE** list = nodes;
+        G10_LAYER_NODE** list = m_nodes;
         G10_LAYER_NODE* child = list[childIndex];
         if (!child)
             return 0;
@@ -47,42 +47,42 @@ int ENGINE_LAYER::Link(long childId, long parentId)
             if (first < 0x0A || first >= 0x2800)
                 return 0;
             int firstIndex = map[first];
-            if (firstIndex < 0 || firstIndex >= nodeCount)
+            if (firstIndex < 0 || firstIndex >= m_entityCount)
                 return 0;
             G10_LAYER_NODE* cur = list[firstIndex];
             if (!cur)
                 return 0;
 
-            chainCount = 0;
-            chain[0] = cur->u.f.id;
-            chainCount = 1;
+            m_chainCount = 0;
+            m_chain[0] = cur->u.f.id;
+            m_chainCount = 1;
 
             for (;;)
             {
                 int next = cur->u.f.nextSibling;
                 if (next == -1)
                     break;
-                int chainLen = chainCount;
+                int chainLen = m_chainCount;
                 if (chainLen < 0x400)
                 {
                     for (int i = 0; i < chainLen; ++i)
                     {
-                        if (chain[i] == next)
+                        if (m_chain[i] == next)
                             throw aInfinityCycle;
                     }
-                    chain[chainLen] = next;
-                    chainCount = chainLen + 1;
+                    m_chain[chainLen] = next;
+                    m_chainCount = chainLen + 1;
                 }
 
-                count = nodeCount;
+                count = m_entityCount;
                 if (!count)
                     return 0;
                 if (next < 0x0A || next >= 0x2800)
                     return 0;
-                int nextIndex = idMap[next];
+                int nextIndex = m_handleMap[next];
                 if (nextIndex < 0 || nextIndex >= count)
                     return 0;
-                G10_LAYER_NODE* nextNode = nodes[nextIndex];
+                G10_LAYER_NODE* nextNode = m_nodes[nextIndex];
                 if (!nextNode)
                     return 0;
                 cur = nextNode;
@@ -113,13 +113,13 @@ int ENGINE_LAYER::Unlink(long childId)
 {
     try
     {
-        int count = nodeCount;
+        int count = m_entityCount;
         if (!count)
             return 0;
         if (childId < 0x0A || childId >= 0x2800)
             return 0;
-        G10_LAYER_NODE** list = nodes;
-        int* map = idMap;
+        G10_LAYER_NODE** list = m_nodes;
+        int* map = m_handleMap;
         int index = map[childId];
         if (index < 0 || index >= count)
             return 0;
@@ -173,10 +173,10 @@ int ENGINE_LAYER::Unlink(long childId)
         int next = child->u.f.nextSibling;
         prevNode->u.f.nextSibling = next;
         int nextIndex = G10_Layer(this)->GetHandleSlot(next);
-        if (nextIndex >= 0 && nextIndex < nodeCount && nodes[nextIndex])
+        if (nextIndex >= 0 && nextIndex < m_entityCount && m_nodes[nextIndex])
         {
-            int mapIndex = idMap[next];
-            G10_LAYER_NODE* nextNode = nodes[mapIndex];
+            int mapIndex = m_handleMap[next];
+            G10_LAYER_NODE* nextNode = m_nodes[mapIndex];
             if (nextNode)
                 nextNode->u.f.prevSibling = prevNode->u.f.id;
         }
@@ -205,7 +205,7 @@ int ENGINE_LAYER::BuildChainList(long rootId)
 {
     try
     {
-        chainCount = 0;
+        m_chainCount = 0;
         AddChainNode(rootId);
         return 1;
     }
@@ -227,15 +227,15 @@ int ENGINE_LAYER::FindRoot(long childId)
 {
     try
     {
-        int count = nodeCount;
+        int count = m_entityCount;
         if (!count)
             return -1;
         if (childId < 0x0A || childId >= 0x2800)
             return -1;
-        int index = idMap[childId];
+        int index = m_handleMap[childId];
         if (index < 0 || index >= count)
             return -1;
-        G10_LAYER_NODE* node = nodes[index];
+        G10_LAYER_NODE* node = m_nodes[index];
         if (!node)
             return -1;
 
@@ -245,23 +245,23 @@ int ENGINE_LAYER::FindRoot(long childId)
         if (parent < 0)
             return -1;
 
-        chainCount = 0;
-        chain[0] = parent;
-        chainCount = 1;
+        m_chainCount = 0;
+        m_chain[0] = parent;
+        m_chainCount = 1;
 
         for (;;)
         {
             if (parent <= 0)
                 return -1;
-            count = nodeCount;
+            count = m_entityCount;
             if (!count)
                 return -1;
             if (parent < 0x0A || parent >= 0x2800)
                 return -1;
-            int parentIndex = idMap[parent];
+            int parentIndex = m_handleMap[parent];
             if (parentIndex < 0 || parentIndex >= count)
                 return -1;
-            G10_LAYER_NODE* parentNode = nodes[parentIndex];
+            G10_LAYER_NODE* parentNode = m_nodes[parentIndex];
             if (!parentNode)
                 return -1;
 
@@ -272,16 +272,16 @@ int ENGINE_LAYER::FindRoot(long childId)
             if (parent < 0)
                 return parentNode->u.f.id;
 
-            int chainLen = chainCount;
+            int chainLen = m_chainCount;
             if (chainLen < 0x400)
             {
                 for (int i = 0; i < chainLen; ++i)
                 {
-                    if (chain[i] == parent)
+                    if (m_chain[i] == parent)
                         throw aInfinityCycle_0;
                 }
-                chain[chainLen] = parent;
-                chainCount = chainLen + 1;
+                m_chain[chainLen] = parent;
+                m_chainCount = chainLen + 1;
             }
         }
     }
@@ -304,34 +304,34 @@ int ENGINE_LAYER::AddChainNode(long rootId)
 {
     try
     {
-        int count = nodeCount;
+        int count = m_entityCount;
         if (!count)
             return 0;
         if (rootId < 0x0A || rootId >= 0x2800)
             return 0;
-        int index = idMap[rootId];
+        int index = m_handleMap[rootId];
         if (index < 0 || index >= count)
             return 0;
-        G10_LAYER_NODE* node = nodes[index];
+        G10_LAYER_NODE* node = m_nodes[index];
         if (!node)
             return 0;
 
-        int chainLen = chainCount;
+        int chainLen = m_chainCount;
         int first = node->u.f.firstChild;
-        chain[chainLen] = node->u.f.id;
-        chainCount = chainLen + 1;
+        m_chain[chainLen] = node->u.f.id;
+        m_chainCount = chainLen + 1;
         if (first == -1)
             return 1;
 
-        count = nodeCount;
+        count = m_entityCount;
         if (!count)
             return 0;
         if (first < 0x0A || first >= 0x2800)
             return 0;
-        int firstIndex = idMap[first];
+        int firstIndex = m_handleMap[first];
         if (firstIndex < 0 || firstIndex >= count)
             return 0;
-        G10_LAYER_NODE* child = nodes[firstIndex];
+        G10_LAYER_NODE* child = m_nodes[firstIndex];
         if (!child)
             return 0;
 
@@ -340,15 +340,15 @@ int ENGINE_LAYER::AddChainNode(long rootId)
         int firstNext = next;
         while (next != -1)
         {
-            count = nodeCount;
+            count = m_entityCount;
             if (!count)
                 return 0;
             if (next < 0x0A || next >= 0x2800)
                 return 0;
-            int nextIndex = idMap[next];
+            int nextIndex = m_handleMap[next];
             if (nextIndex < 0 || nextIndex >= count)
                 return 0;
-            G10_LAYER_NODE* sibling = nodes[nextIndex];
+            G10_LAYER_NODE* sibling = m_nodes[nextIndex];
             if (!sibling)
                 return 0;
 
@@ -377,14 +377,14 @@ int ENGINE_LAYER::AddChainNode(long rootId)
 int ENGINE_LAYER::ExecuteChain(long rootId)
 {
     BuildChainList(rootId);
-    if (chainCount <= 1)
+    if (m_chainCount <= 1)
         return 1;
-    for (int i = 1; i < chainCount; ++i)
+    for (int i = 1; i < m_chainCount; ++i)
     {
-        int id = chain[i];
-        if (id == currentId)
+        int id = m_chain[i];
+        if (id == m_executingId1)
         {
-            m_dispatch.table->cmd(&m_dispatch, 0x0C, 0, (dword)id, 0);
+            m_api1.v45(0x0C, 0, (long)id, (char *)0);
         }
         else
         {
@@ -400,21 +400,21 @@ int ENGINE_LAYER::SetChainField(long rootId, int field, dword value, int mode)
     if (field >= 0x20)
         return 0;
     BuildChainList(rootId);
-    int count = chainCount;
+    int count = m_chainCount;
     if (count > 0)
     {
-        int nodesCount = nodeCount;
-        G10_LAYER_NODE** list = nodes;
-        int* map = idMap;
+        int m_nodesCount = m_entityCount;
+        G10_LAYER_NODE** list = m_nodes;
+        int* map = m_handleMap;
         for (int i = 0; i < count; ++i)
         {
-            int id = chain[i];
-            if (!nodesCount)
+            int id = m_chain[i];
+            if (!m_nodesCount)
                 continue;
             if (id < 0x0A || id >= 0x2800)
                 continue;
             int index = map[id];
-            if (index < 0 || index >= nodesCount)
+            if (index < 0 || index >= m_nodesCount)
                 continue;
             G10_LAYER_NODE* node = list[index];
             if (!node)
@@ -434,16 +434,16 @@ int ENGINE_LAYER::SetChainField(long rootId, int field, dword value, int mode)
 // neighbour inside its ordering group, unless it is at that group's edge.
 int ENGINE_LAYER::MoveInOrder(long id, int down)
 {
-    int count = nodeCount;
+    int count = m_entityCount;
     if (!count)
         return 1;
     if (id < 0x0A || id >= 0x2800)
         return 1;
-    int* map = idMap;
+    int* map = m_handleMap;
     int index = map[id];
     if (index < 0 || index >= count)
         return 1;
-    G10_LAYER_NODE* node = nodes[index];
+    G10_LAYER_NODE* node = m_nodes[index];
     if (!node)
         return 1;
 
@@ -453,49 +453,49 @@ int ENGINE_LAYER::MoveInOrder(long id, int down)
 
     if (group == 0x200)
     {
-        if (!m_specialActive)
+        if (!m_active)
             return 0;
         if (down)
         {
-            if (index == m_specialHigh)
+            if (index == m_issued)
                 return 0;
-            G10_LAYER_NODE* next = nodes[index + 1];
-            nodes[index] = next;
-            idMap[next->u.f.id] = index;
-            nodes[index + 1] = node;
-            idMap[node->u.f.id] = index + 1;
+            G10_LAYER_NODE* next = m_nodes[index + 1];
+            m_nodes[index] = next;
+            m_handleMap[next->u.f.id] = index;
+            m_nodes[index + 1] = node;
+            m_handleMap[node->u.f.id] = index + 1;
             return 1;
         }
-        if (index == m_specialLow)
+        if (index == m_scanIndex)
             return 0;
-        G10_LAYER_NODE* prev = nodes[index - 1];
-        nodes[index] = prev;
-        idMap[prev->u.f.id] = index;
-        nodes[index - 1] = node;
-        idMap[node->u.f.id] = index - 1;
+        G10_LAYER_NODE* prev = m_nodes[index - 1];
+        m_nodes[index] = prev;
+        m_handleMap[prev->u.f.id] = index;
+        m_nodes[index - 1] = node;
+        m_handleMap[node->u.f.id] = index - 1;
         return 1;
     }
 
-    if (group < 0 || group > m_maxGroup || !m_groups[group].active)
+    if (group < 0 || group > m_currentPriority || !m_slots[group].m_used)
         return 0;
     if (down)
     {
-        if (index == m_groups[group].high)
+        if (index == m_slots[group].m_last)
             return 0;
-        G10_LAYER_NODE* next = nodes[index + 1];
-        nodes[index] = next;
-        idMap[next->u.f.id] = index;
-        nodes[index + 1] = node;
-        idMap[node->u.f.id] = index + 1;
+        G10_LAYER_NODE* next = m_nodes[index + 1];
+        m_nodes[index] = next;
+        m_handleMap[next->u.f.id] = index;
+        m_nodes[index + 1] = node;
+        m_handleMap[node->u.f.id] = index + 1;
         return 1;
     }
-    if (index == m_groups[group].low)
+    if (index == m_slots[group].m_first)
         return 0;
-    G10_LAYER_NODE* prev = nodes[index - 1];
-    nodes[index] = prev;
-    idMap[prev->u.f.id] = index;
-    nodes[index - 1] = node;
-    idMap[node->u.f.id] = index - 1;
+    G10_LAYER_NODE* prev = m_nodes[index - 1];
+    m_nodes[index] = prev;
+    m_handleMap[prev->u.f.id] = index;
+    m_nodes[index - 1] = node;
+    m_handleMap[node->u.f.id] = index - 1;
     return 1;
 }
 

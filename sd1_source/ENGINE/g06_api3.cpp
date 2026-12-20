@@ -44,7 +44,7 @@ ENGINE_CONTEXT_SLOT * ENGINE_CORE_API::GetContextSlot(dword index)
 {
     if ((long)index < 0 || index >= 0x800)
         return 0;
-    return &lpContext->m_slots[index];
+    return (ENGINE_CONTEXT_SLOT *)&lpContext->m_slots[index];
 }
 
 long ENGINE_CORE_API::Call426220(dword a)

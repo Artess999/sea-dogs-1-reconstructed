@@ -385,7 +385,7 @@ int SERVER::Execute()
                 if (layer)
                 {
                     LAYER * globalLayer = g_server.m_layerPtrs[i];
-                    dword kind = globalLayer->m_kind;
+                    dword kind = globalLayer->m_shareMode;
                     if (kind != 1 && kind != 3)
                         layer->Execute(m_deltaTime);
                 }

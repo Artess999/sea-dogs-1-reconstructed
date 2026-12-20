@@ -10,6 +10,7 @@
 #include "ENGINE_strings.h"
 #include "log.h"
 #include "vapi.h"
+#include "g09_layer.h"
 
 struct G04_TRACK;
 struct G04_ANIM_SET;
@@ -75,72 +76,8 @@ struct G10_MESH
 // One cached track; the light passes at 0x416990/0x417040 treat its +0x10,
 // +0x14..0x1C, +0x20 and +0x54.. blocks as bounding/transform data and its
 // +0x94 block as 40-byte vertices.
-struct G04_TRACK
-{
-    int m_count;            // +0x00
-    int m_unk04;            // +0x04
-    int m_frameBase;        // +0x08 (also vertex count for the light passes)
-    int m_keyOffset;        // +0x0C
-    float m_radius;         // +0x10
-    float m_centerX;        // +0x14
-    float m_centerY;        // +0x18
-    float m_centerZ;        // +0x1C
-    dword m_flags;          // +0x20 (bit 0x10: skip lighting)
-    byte  m_pad24[0x30];    // +0x24 .. +0x53
-    float m_matrix[16];     // +0x54 .. +0x93 (translation at [12..14])
-    byte  m_keyData[1];     // +0x94 (variable-size data follows)
-};
-
-struct G04_ANIM_SET
-{
-    int m_count;            // +0x00
-    int m_length;           // +0x04
-    int m_unk08;            // +0x08
-};
-
-struct G04_CACHE_RECORD
-{
-    int m_headerCount;      // +0x00
-    int m_headerMax;        // +0x04
-    int m_animIndex;        // +0x08
-    float m_animTime;       // +0x0C
-    float m_unk10;          // +0x10
-    float m_unk14;          // +0x14
-    float m_unk18;          // +0x18
-    float m_unk1C;          // +0x1C
-    float m_unk20;          // +0x20
-    float m_unk24;          // +0x24
-    float m_unk28;          // +0x28
-    int m_count;            // +0x2C
-    G04_ANIM_SET* m_frames[4]; // +0x30 .. +0x3F
-    void* m_extra;          // +0x40
-    byte  m_pad44[0x13C - 0x44]; // +0x44 .. +0x13B
-};
-
-class G04_CACHE
-{
-public:
-    void DeleteRecord(int index);                    // 0x410110
-    int GetFrameCount(int index);                    // 0x410170
-    G04_TRACK* GetTrack(void** outKeyBase, void** outKeyBase2,
-                        int index, int subIndex);    // 0x4101B0
-    int GetAnimIndex(int index);                     // 0x410220
-    int SetAnimIndex(int index, int newIndex);       // 0x410250
-    float GetAnimTime(int index);                    // 0x410290
-    double ComputeAnimation(int index, float time);  // 0x4102C0
-    float GetBounds(int index, float* outA, float* outB); // 0x410650
-
-    G04_CACHE_RECORD m_records[0x1000]; // +0x0000
-};
 
 // G07 collision/geometry trace owner (0x404D00).
-class EngineGeometry
-{
-public:
-    double TraceModel(int model, const float* start, const float* end,
-                      dword* objectIdOut, dword* groupOut, dword* triangleOut,
-                      float* normalOut, char flags, const dword* idList);
-};
 
 // ---------------------------------------------------------------------------
 // LAYER tree records and the per-world LAYER object (0x7C55DC[] entries).
@@ -195,7 +132,7 @@ struct G10_LAYER_GROUP_STATE
     int high;               // +0x08
 };
 
-class ENGINE_LAYER
+class ENGINE_LAYER : public LAYER
 {
 public:
     // LAYER methods reconstructed in g10_layer.cpp.
@@ -209,38 +146,6 @@ public:
     int MoveInOrder(long id, int down);                          // 0x415B60
     int MoveToEdge(long id, int down);                           // 0x415CD0
 
-    dword unk_0000[3];                  // +0x0000 .. +0x000B
-    VAPI_DISPATCH_OBJECT m_dispatch;    // +0x000C
-    dword unk_0010[11];                 // +0x0010 .. +0x003B
-    G10_LAYER_GROUP_STATE m_groups[512]; // +0x003C .. +0x183B
-    int m_specialActive;                // +0x183C
-    int m_specialLow;                   // +0x1840
-    int m_specialHigh;                  // +0x1844
-    int m_maxGroup;                     // +0x1848
-    byte unk_184C[0x14BC];              // +0x184C .. +0x2D07
-    float m_lightScale;                 // +0x2D08
-    float m_lightR;                     // +0x2D0C
-    float m_lightG;                     // +0x2D10
-    float m_lightB;                     // +0x2D14
-    dword m_unk_2D18;                   // +0x2D18
-    byte unk_2D1C[0x1004];              // +0x2D1C .. +0x3D1F
-    int chainCount;                     // +0x3D20
-    void* m_unk_3D24;                   // +0x3D24
-    G10_LAYER_NODE** nodes;             // +0x3D28
-    int nodeCount;                      // +0x3D2C
-    int* idMap;                         // +0x3D30
-    dword unk_3D34[2];                  // +0x3D34 .. +0x3D3B
-    dword layerSlot;                    // +0x3D3C
-    int fieldCount;                     // +0x3D40
-    int state;                          // +0x3D44
-    byte unk_3D48[0x4004];              // +0x3D48 .. +0x7D4B
-    int chain[0x400];                   // +0x7D4C .. +0x8D4B
-    byte unk_8D4C[0x304C];              // +0x8D4C .. +0xBD97
-    byte flagsBD98;                     // +0xBD98
-    byte unk_BD99[7];                   // +0xBD99 .. +0xBD9F
-    dword unk_BDA0;                     // +0xBDA0
-    int currentId;                      // +0xBDAC
-    dword unk_BDB0;                     // +0xBDB0
 };
 
 // ---------------------------------------------------------------------------
@@ -337,22 +242,9 @@ public:
 
 // G01 SERVER object at 0x77DD28 and G02 ENGINE_SERVER method 0x421D90.
 
-
 // G09 LAYER methods at 0x412590 / 0x412610.
-class LAYER
-{
-public:
-    int GetHandleSlot(int handle);          // 0x412590
-    int DeleteEntity(int handle, int flag); // 0x412610
-};
 
 // G01 LOG_OBJECT at 0x9A2C68, pointed to by 0x77DD24.
-class LOG_OBJECT
-{
-public:
-    virtual ~LOG_OBJECT();
-    virtual void v01(const char* text);     // vtable slot 1 (0x4267C0)
-};
 
 extern SERVER g_server;                 // 0x77DD28 (defined by G01)
 extern LAYER* g_layerList[0x400];       // 0x7C55DC (defined by G01)

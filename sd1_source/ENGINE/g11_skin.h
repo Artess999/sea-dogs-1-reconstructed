@@ -9,13 +9,6 @@
 // (reference 0x418110 / 0x418770 / 0x4191A0).
 // ---------------------------------------------------------------------------
 
-struct ENGINE_VECTOR3F
-{
-    float x;
-    float y;
-    float z;
-};
-
 // A vertex in the geometry file cache.  The file stores 40 bytes per vertex.
 struct ENGINE_MESH_VERTEX
 {
@@ -161,53 +154,6 @@ public:
 
 // The engine object (global lpContext).  Fields above 0x9C1D8 are the render
 // state and the clip-polygon working arrays used by these functions.
-class ENGINE
-{
-public:
-    // 0x418110: draw an indexed geometry submesh, or route it through the
-    // triangle clipper when its bounding sphere crosses a frustum plane.
-    void RenderGeometry(int geometryIndex, int meshIndex, dword flags);
-
-    // 0x418770: transform all geometry vertices, clip triangles crossing the
-    // view frustum and submit the resulting clipped triangle batches.
-    void RenderClippedGeometry(int geometryIndex, int meshIndex, dword flags);
-
-    // 0x4191A0: clip the current 3+ vertex polygon against all frustum planes.
-    // Returns 0 when the polygon degenerates completely.
-    int ClipPolygon();
-
-    byte m_unknown_0000[0x9C17C];        // +0x000000 .. +0x09C17B
-    ENGINE_RENDER_DEVICE *m_device;      // +0x09C17C
-    byte m_unknown_0180[0x58];           // +0x09C180 .. +0x09C1D7
-
-    double m_clipA[10];                  // +0x09C1D8 (clip x, + scratch 7/8)
-    double m_clipB[10];                  // +0x09C228 (clip y)
-    double m_clipC[10];                  // +0x09C278 (clip z)
-    float  m_clipU[10];                  // +0x09C2C8
-    float  m_clipV[10];                  // +0x09C2F0
-    dword  m_clipColor0[10];             // +0x09C318
-    dword  m_clipColor1[10];             // +0x09C340
-    int    m_clipCount;                  // +0x09C368
-    dword  m_unknown_036C[2];            // +0x09C36C
-    float  m_screenOffsetX;              // +0x09C374
-    float  m_screenOffsetY;              // +0x09C378
-    float  m_clipLeft;                   // +0x09C37C
-    float  m_clipRight;                  // +0x09C380
-    float  m_clipTop;                    // +0x09C384 (smallest y)
-    float  m_clipBottom;                 // +0x09C388 (largest y)
-    float  m_projScale;                  // +0x09C38C
-    byte   m_unknown_0390[0x2C];         // +0x09C390 .. +0x09C3BB
-    dword  m_processedTriangles;         // +0x09C3BC
-    ENGINE_VECTOR3F m_frustumPlane[4];   // +0x09C3C0 .. +0x09C3EF
-    byte   m_unknown_03F0[0x58];         // +0x09C3F0 .. +0x09C447
-    float  m_planeScaleA;                // +0x09C448
-    float  m_planeScaleB;                // +0x09C44C
-    float  m_planeInvA;                  // +0x09C450
-    float  m_planeInvB;                  // +0x09C454
-    byte   m_unknown_0458[0x24];         // +0x09C458 .. +0x09C47B
-    float  m_cameraRotation[3][3];       // +0x09C47C .. +0x09C49B
-    float  m_cameraPosition[3];          // +0x09C4A0 .. +0x09C4AB
-};
 
 // Globals owned by this translation unit.
 extern ENGINE_SCREEN_VERTEX g_geometryVertexBuffer[32768]; // 0x451F58

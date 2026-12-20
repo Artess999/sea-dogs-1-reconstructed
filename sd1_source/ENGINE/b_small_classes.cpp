@@ -74,14 +74,14 @@ dword ENGINE_API_OBJECT::SetParams(float a, float b, float c, float d, float e, 
 ENGINE_FONT_MANAGER::ENGINE_FONT_MANAGER()
 {
     memset(m_fonts, 0, sizeof(m_fonts));
-    memset(&m_unk_04E4[0], 0, sizeof(m_unk_04E4));
-    memset(&m_unk_0404[0], 0, 0x30 * sizeof(dword));
+    memset(&m_clipRect, 0, sizeof(m_clipRect));
+    memset(m_vertices, 0, sizeof(m_vertices));
     for (int i = 0; i < 6; ++i)
     {
-        m_colors[i].m_rgb = 0x00FFFFFF;
-        m_colors[i].m_alpha = 0xFF000000;
-        m_colors[i].m_b = 0.5f;
-        m_colors[i].m_a = 0.99999f;
+        m_vertices[i].m_rgb = 0x00FFFFFF;
+        m_vertices[i].m_alpha = 0xFF000000;
+        m_vertices[i].m_b = 0.5f;
+        m_vertices[i].m_a = 0.99999f;
     }
     m_scaleX = 1.0f;
     m_scaleY = 1.0f;
@@ -104,23 +104,23 @@ ENGINE_FONT_MANAGER::~ENGINE_FONT_MANAGER()
 
 ENGINE_CACHE::ENGINE_CACHE()
 {
-    m_count = 0;
-    m_total = 0;
+    m_records[0].m_field00 = 0;
+    m_records[0].m_field04 = 0;
     for (int i = 0; i < 0x1000; ++i)
     {
-        m_entries[i].m_used = 0;
-        m_entries[i].m_dataB = 0;
+        m_records[i].m_partCount = 0;
+        m_records[i].m_extra.m_pointer = 0;
     }
 }
 
 ENGINE_CACHE::~ENGINE_CACHE()
 {
-    for (int i = 0; i < m_count; ++i)
+    for (int i = 0; i < m_records[0].m_field00; ++i)
     {
-        if (m_entries[i].m_used)
-            operator delete(m_entries[i].m_dataA);
-        if (m_entries[i].m_dataB)
-            operator delete(m_entries[i].m_dataB);
+        if (m_records[i].m_partCount)
+            operator delete(m_records[i].m_parts[0]);
+        if (m_records[i].m_extra.m_pointer)
+            operator delete(m_records[i].m_extra.m_pointer);
     }
 }
 
@@ -150,7 +150,7 @@ ENGINE_MCI_VIDEO::ENGINE_MCI_VIDEO()
 
 ENGINE_MCI_VIDEO::~ENGINE_MCI_VIDEO()
 {
-    mciSendCommandA(m_device, MCI_CLOSE, 2, (DWORD_PTR)&m_unk_004);
+    mciSendCommandA(m_device, MCI_CLOSE, 2, (DWORD_PTR)&m_closeParms);
 }
 
 void ENGINE_MCI_VIDEO::SetWnd(HWND hwnd)

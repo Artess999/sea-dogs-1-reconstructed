@@ -92,7 +92,7 @@ char * ENGINE_CONTEXT::BeginFrame()
     if (m_device->BeginScene() == 0)
     {
         ViewAs<ENGINE_CONTEXT>(this)->ReleaseLostTextures();
-        m_unk_9C3BC = 0;
+        m_renderCounter = 0;
         dword_44D5CC = 0.0f;
     }
     return 0;
@@ -215,7 +215,7 @@ char * ENGINE_CONTEXT::LoadSprite(int * outIndex, const char * fileName)
         desc.dwWidth = width;
         desc.ddpfPixelFormat = ddpf;
         desc.ddsCaps.dwCaps = 0x840;
-        hr = m_ddraw->CreateSurface(&desc, (LPDIRECTDRAWSURFACE7 *)&m_sprites[index], 0);
+        hr = m_ddraw->CreateSurface(&desc, (LPDIRECTDRAWSURFACE4 *)&m_sprites[index], 0);
         if (hr != 0)
             return DirectDrawErrorMessage(hr);
 
@@ -325,7 +325,7 @@ char * ENGINE_CONTEXT::CreateSprite(int * outIndex, const RECT * rect)
     desc.dwWidth = rect->right;
     desc.ddpfPixelFormat = ddpf;
     desc.ddsCaps.dwCaps = 0x840;
-    hr = m_ddraw->CreateSurface(&desc, (LPDIRECTDRAWSURFACE7 *)&m_sprites[index], 0);
+    hr = m_ddraw->CreateSurface(&desc, (LPDIRECTDRAWSURFACE4 *)&m_sprites[index], 0);
     if (hr != 0)
         return DirectDrawErrorMessage(hr);
 

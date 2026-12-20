@@ -38,17 +38,17 @@ void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
     for (int i = cluster->count - 1; i >= 0; --i)
         cluster->items[i]->FreeData();
 
-    ENGINE_LAYER* layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
+    LAYER* layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
     if (!layer)
         return;
-    if ((layer->flagsBD98 & 1) == 0)
+    if ((layer->m_flags & 1) == 0)
         return;
-    if (layer->nodeCount <= 0)
+    if (layer->m_entityCount <= 0)
         return;
 
-    for (int n = 0; n < layer->nodeCount; ++n)
+    for (int n = 0; n < layer->m_entityCount; ++n)
     {
-        G10_LAYER_NODE* node = layer->nodes[n];
+        G10_LAYER_NODE* node = (G10_LAYER_NODE *)layer->m_nodes[n];
         if (node->u.f.flags & 0x0C00)
         {
             node->oldMatrix[2][1] = 0.0f;
@@ -67,7 +67,7 @@ void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE* node, int unused, int layer
         return;
 
     int i;
-    ENGINE_LAYER* layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
+    LAYER* layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
     int r = (int)(layer->m_lightR * layer->m_lightScale * 255.0f);
     int g = (int)(layer->m_lightG * layer->m_lightScale * 255.0f);
     int b = (int)(layer->m_lightB * layer->m_lightScale * 255.0f);
@@ -194,11 +194,11 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
         dynamicStart = i;
     }
 
-    ENGINE_LAYER* layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
-    int nodeCount = layer->nodeCount;
+    LAYER* layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
+    int nodeCount = layer->m_entityCount;
     for (n = 0; n < nodeCount; ++n)
     {
-        G10_LAYER_NODE* node = layer->nodes[n];
+        G10_LAYER_NODE* node = (G10_LAYER_NODE *)layer->m_nodes[n];
         dword flags = node->u.f.flags;
         if ((flags & 2) == 0 || (flags & 0x0C00) == 0 ||
             (flags & 0x2000) == 0 || node->u.f.meshRef.meshId == -1)
@@ -268,10 +268,10 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
 
     // Refresh the remaining dynamic items and snapshot their state.
     layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
-    nodeCount = layer->nodeCount;
+    nodeCount = layer->m_entityCount;
     for (n = 0; n < nodeCount; ++n)
     {
-        G10_LAYER_NODE* node = layer->nodes[n];
+        G10_LAYER_NODE* node = (G10_LAYER_NODE *)layer->m_nodes[n];
         dword flags = node->u.f.flags;
         if ((flags & 2) == 0 || node->u.f.meshRef.meshId == -1 ||
             (flags & 0x0C00) == 0 || (flags & 0x2000) == 0)
@@ -403,7 +403,7 @@ void ENGINE_LIGHT_CACHE::InitLight(G10_LAYER_NODE* node, int layerSlot)
     if (layerIndex < 0)
         return;
 
-    ENGINE_LAYER* layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
+    LAYER* layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
     int r = (int)(layer->m_lightR * layer->m_lightScale * 255.0f);
     int g = (int)(layer->m_lightG * layer->m_lightScale * 255.0f);
     int b = (int)(layer->m_lightB * layer->m_lightScale * 255.0f);

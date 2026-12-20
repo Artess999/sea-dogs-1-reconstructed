@@ -30,139 +30,139 @@ ISoundApi::~ISoundApi()
 LAYER::LAYER()
 {
     m_entityCount = 0;       // 0x3D2C
-    m_unk3D34 = 10;          // 0x3D34
+    m_handleCursor = 10;          // 0x3D34
 
     for (int i = 0; i < 0x200; ++i)
-        m_chains[i].m_unk0 = 0;
+        m_slots[i].m_used = 0;
 
-    m_unk183C = 0;
-    m_unk1848 = -1;
-    m_unk1840 = 0;
-    m_unk1844 = 0;
-    m_unk2050 = 0;
-    m_unk2054 = 0;
+    m_active = 0;
+    m_currentPriority = -1;
+    m_scanIndex = 0;
+    m_issued = 0;
+    m_watcherCount = 0;
+    m_unk_2054 = 0;
 
     for (i = 0; i < 0x100; ++i)
     {
-        m_hash[i].m_id = -1;
-        m_hash[i].m_unk4 = 0;
+        m_watchers[i].m_id = -1;
+        m_watchers[i].m_limit = 0;
     }
-    m_unk2058 = -1;
+    m_watcherLimit = -1;
 
-    m_slots[0xFF].m_unkC = 0; // 0x3D1C
+    m_eventCount = 0; // 0x3D1C
     for (i = 0; i < 0x100; ++i)
-        m_slots[i].m_index = -1;
+        m_events[i].m_entityHandle = -1;
 
     for (i = 0; i < 0x20; ++i)
-        m_unk2C7C[i] = 0xFFFFFFFF;
+        m_cameraIndexMap[i] = 0xFFFFFFFF;
 
-    m_unkBDAC = -1;
-    m_unkBDB0 = -1;
+    m_executingId1 = -1;
+    m_executingId2 = -1;
 
     m_unk2CFC = 0;
-    m_pDefaultData = 0;
+    m_defaultData = 0;
     for (i = 0; i < 6; ++i)
         m_unk2D04[i] = 0;
-    m_pDefaultData = g_gammaRamp;
+    m_defaultData = g_gammaRamp;
 
-    m_unk3D40 = 0;
-    m_unkBD50 = 0;
-    m_unk3D3C = 0;
-    m_pEntityFilter = 0;
-    m_unk3D38 = 0;
-    m_unkBD9C = 0;
-    m_unkBDA0 = 0;
-    m_unkBDA4 = 0;
-    m_unkBDA8 = 0;
-    m_unk3D44 = 0;
-    m_unkBD98 = 0;
+    m_cameraCount = 0;
+    m_streamLength = 0;
+    m_layerTag = 0;
+    m_exclusiveEntity = 0;
+    m_unk_3D38 = 0;
+    m_shareMode = 0;
+    m_paused = 0;
+    m_shareLimit = 0;
+    m_shareCounter = 0;
+    m_layerMode = 0;
+    m_unk_BD98 = 0;
 }
 
 LAYER::~LAYER()
 {
     Reset();
 
-    if (m_pEntityList)
-        free(m_pEntityList);
-    m_pEntityList = 0;
+    if (m_entities)
+        free(m_entities);
+    m_entities = 0;
 
-    if (m_pEntityMap)
-        free(m_pEntityMap);
-    m_pEntityMap = 0;
+    if (m_handleMap)
+        free(m_handleMap);
+    m_handleMap = 0;
 
-    if (m_pNameMap)
-        free(m_pNameMap);
-    m_pNameMap = 0;
+    if (m_streamBuffer)
+        free(m_streamBuffer);
+    m_streamBuffer = 0;
 }
 
 long LAYER::Reset()
 {
-    m_unk3D38 = 0;
+    m_unk_3D38 = 0;
 
     for (int i = 0; i < m_entityCount; ++i)
     {
-        LAYER_OBJECT * obj = m_pEntityList[i];
+        ENGINE_ENTITY * obj = m_entities[i];
         if (obj)
         {
-            dword id = obj->m_id;
+            dword id = (dword)obj->m.m_serviceId;
             m_api1.v09(obj);
             delete obj;
-            m_pEntityList[i] = 0;
+            m_entities[i] = 0;
             m_api1.v04(id);
         }
     }
     m_entityCount = 0;
 
-    if (m_pEntityFilter)
+    if (m_exclusiveEntity)
     {
-        delete m_pEntityFilter;
-        m_pEntityFilter = 0;
-        m_api1.v03(&m_unkBD54[0], &m_unkBD54[0]);
+        delete m_exclusiveEntity;
+        m_exclusiveEntity = 0;
+        m_api1.v03((void *)m_moduleName, (void *)m_moduleName);
     }
 
     for (i = 0; i < 0x200; ++i)
-        m_chains[i].m_unk0 = 0;
+        m_slots[i].m_used = 0;
 
-    m_unk1848 = -1;
-    memset(m_pEntityMap, 0xFF, 0xA000);
-    m_unk183C = 0;
-    m_unk1840 = 0;
-    m_unk1844 = 0;
-    m_unk3D34 = 10;
+    m_currentPriority = -1;
+    memset(m_handleMap, 0xFF, 0xA000);
+    m_active = 0;
+    m_scanIndex = 0;
+    m_issued = 0;
+    m_handleCursor = 10;
 
     for (i = 0; i < 0x20; ++i)
-        m_unk2C7C[i] = 0xFFFFFFFF;
+        m_cameraIndexMap[i] = 0xFFFFFFFF;
 
-    m_unk3D40 = 0;
+    m_cameraCount = 0;
     return 1;
 }
 
 int LAYER::AllocateBuffers()
 {
-    m_pEntityList = (LAYER_OBJECT **)malloc(0xA000);
-    if (!m_pEntityList)
+    m_entities = (ENGINE_ENTITY **)malloc(0xA000);
+    if (!m_entities)
         return 0;
 
-    m_pEntityMap = (int *)malloc(0xA000);
-    if (!m_pEntityMap)
+    m_handleMap = (int *)malloc(0xA000);
+    if (!m_handleMap)
     {
-        if (m_pEntityList)
-            free(m_pEntityList);
-        m_pEntityList = 0;
+        if (m_entities)
+            free(m_entities);
+        m_entities = 0;
         return 0;
     }
 
-    memset(m_pEntityMap, 0xFF, 0xA000);
+    memset(m_handleMap, 0xFF, 0xA000);
 
-    m_pNameMap = malloc(0xFFFF);
-    if (!m_pNameMap)
+    m_streamBuffer = (char *)malloc(0xFFFF);
+    if (!m_streamBuffer)
     {
-        if (m_pEntityList)
-            free(m_pEntityList);
-        m_pEntityList = 0;
-        if (m_pEntityMap)
-            free(m_pEntityMap);
-        m_pEntityMap = 0;
+        if (m_entities)
+            free(m_entities);
+        m_entities = 0;
+        if (m_handleMap)
+            free(m_handleMap);
+        m_handleMap = 0;
         return 0;
     }
     return 1;
@@ -170,15 +170,15 @@ int LAYER::AllocateBuffers()
 
 long LAYER::SetLayerRange(long a, long b)
 {
-    m_unkBD9C = a;
-    m_unkBDA0 = b;
+    m_shareMode = a;
+    m_paused = b;
     return a;
 }
 
 int LAYER::Init(ENGINE_IDF * idf, long layerId, long layerIndex)
 {
     m_pIdf = idf;
-    m_unk3D3C = layerId;
+    m_layerTag = layerId;
 
     m_api1.m_nLayerIndex = layerIndex;
     m_api1.m_nLayerId = layerId;

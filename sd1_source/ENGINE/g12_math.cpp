@@ -7,12 +7,6 @@
 
 // Overlay views of the shared engine object for the owner-class methods called
 // from G12 (G03/G01 own these implementations).
-class ENGINE_CONTEXT
-{
-public:
-    int BindTexture(int texIndex, int stage);
-    dword SendEntityCommand(dword a2, int a3, dword a4);
-};
 
 // ---------------------------------------------------------------------------
 // Reference constants (.rdata).

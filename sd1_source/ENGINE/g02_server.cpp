@@ -290,7 +290,7 @@ int ENGINE_SERVER::HardwareRestart()
                 g_apiBaseCon.m_nLayerId = -1;
                 g_apiBaseCon.m_nLayerIndex = -1;
                 m_coreModule->Init(&g_apiBaseCon);
-                m_coreModule->m_enabled = 1;
+                m_coreModule->m.m_active = 1;
             }
         }
 
@@ -465,7 +465,7 @@ int ENGINE_SERVER::Init(HWND hwnd)
                 g_apiBaseCon.m_nLayerId = -1;
                 g_apiBaseCon.m_nLayerIndex = -1;
                 m_coreModule->Init(&g_apiBaseCon);
-                m_coreModule->m_enabled = 1;
+                m_coreModule->m.m_active = 1;
             }
         }
 
@@ -968,69 +968,69 @@ void ENGINE_SERVER::Realize_Layers()
             if (!core || core->m_paused)
                 continue;
 
-            int state = core->m_state;
+            int state = core->m_layerMode;
             if (state == 1 || state == 3)
             {
-                if (core->m_controller)
-                    core->m_controller->f4(m_delta, 0);
+                if (core->m_exclusiveEntity)
+                    core->m_exclusiveEntity->f4(m_delta, 0);
                 continue;
             }
 
             if (core->m_flags & 1)
-                ViewAddress<ENGINE_LIGHT_CACHE>(g_77DD20)->RealizeLayer(core->m_id, 5, 0);
+                ViewAddress<ENGINE_LIGHT_CACHE>(g_77DD20)->RealizeLayer(core->m_layerTag, 5, 0);
 
-            m_objectCount += core->m_itemCount;
+            m_objectCount += core->m_entityCount;
 
-            for (int li = 0; li < core->m_layerCount; ++li)
+            for (int li = 0; li < core->m_cameraCount; ++li)
             {
                 ++g_renderedItemCount;
-                CORE_LAYER * layer = &core->m_layers[li];
-                if (!layer->m_active)
+                ENGINE_CAMERA_RECORD * layer = &core->m_cameras[li];
+                if (!layer->m_enabled)
                     continue;
 
-                if (layer->m_param.Get() >= g_f_zero)
-                    lpContext->m_value = layer->m_param.Get();
+                if (layer->m_param5D >= g_f_zero)
+                    lpContext->m_value = layer->m_param5D;
 
-                int left = layer->m_rect[0].GetInt();
-                int top = layer->m_rect[1].GetInt();
-                int right = layer->m_rect[2].GetInt();
-                int bottom = layer->m_rect[3].GetInt();
+                int left = (int)layer->m_rect[0];
+                int top = (int)layer->m_rect[1];
+                int right = (int)layer->m_rect[2];
+                int bottom = (int)layer->m_rect[3];
                 float width = (float)(right - left);
                 float height = (float)(bottom - top);
                 float centerX = width * g_f_half + (float)left;
                 float centerY = height * g_f_half + (float)top;
 
-                lpContext->SetProjection(layer->m_color.Get(), width, height, centerX, centerY);
+                lpContext->SetProjection(layer->m_fov, width, height, centerX, centerY);
 
                 LAYER * c = m_cores[ci];
-                g_alphaRamp = ViewAddress<byte>(c->m_field_2D00);
-                lpContext->SetRenderState(34, c->m_field_2D18);
-                SetGlobal711F70(c->m_field_2D04);
-                ViewAs<ENGINE_G12_RENDERER>(lpContext)->SetupCamera(layer->m_arg0.Get(),
-                                                       layer->m_arg1.Get(),
-                                                       layer->m_arg2.Get(),
-                                                       layer->m_arg3.Get(),
-                                                       layer->m_arg4.Get(),
-                                                       layer->m_arg5.Get());
+                g_alphaRamp = ViewAddress<byte>((dword)c->m_defaultData);
+                lpContext->SetRenderState(34, c->m_unk_2D18);
+                SetGlobal711F70(c->m_unk2D04[0]);
+                ViewAs<ENGINE_G12_RENDERER>(lpContext)->SetupCamera(layer->m_vecA[0],
+                                                       layer->m_vecA[1],
+                                                       layer->m_vecA[2],
+                                                       layer->m_vecB[0],
+                                                       layer->m_vecB[1],
+                                                       layer->m_vecB[2]);
 
-                for (int ii = 0; ii < core->m_itemCount; ++ii)
+                for (int ii = 0; ii < core->m_entityCount; ++ii)
                 {
-                    ENGINE_ENTITY * item = core->m_items[ii];
-                    if (!item->m_enabled)
+                    ENGINE_ENTITY * item = core->m_entities[ii];
+                    if (!item->m.m_active)
                         continue;
-                    if (item->m_flags & 0x1000)
+                    if (item->m.m_flags & 0x1000)
                         continue;
 
-                    if (item->m_flags & 0x10)
+                    if (item->m.m_flags & 0x10)
                     {
-                        if (item->m_subtype <= 0)
+                        if (item->m.m_ownerId <= 0)
                         {
-                            ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(item->m_pose[0], item->m_pose[1], item->m_pose[2], item->m_pose[3], item->m_pose[4], item->m_pose[5], ViewAs<ENGINE_G12_MATRIX4>(item->m_rect), 1);
+                            ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(item->m_position[0], item->m_position[1], item->m_position[2], item->m_rotation[0], item->m_rotation[1], item->m_rotation[2], ViewAs<ENGINE_G12_MATRIX4>(item->m_matrix), 1);
                         }
-                        else if (item->m_subtype < 10240 &&
-                                 core->GetEntity(item->m_subtype))
+                        else if (item->m.m_ownerId < 10240 &&
+                                 core->GetEntity(item->m.m_ownerId))
                         {
-                            ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(0.0f, 0.0f, 0.0f, item->m_x, item->m_y, item->m_z, ViewAs<ENGINE_G12_MATRIX4>(item->m_rect), 0);
+                            ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(0.0f, 0.0f, 0.0f, item->m_angle[0], item->m_angle[1], item->m_angle[2], ViewAs<ENGINE_G12_MATRIX4>(item->m_matrix), 0);
                         }
                         else
                         {
@@ -1038,27 +1038,27 @@ void ENGINE_SERVER::Realize_Layers()
                         }
                     }
 
-                    core->m_currentItem = item->m_id;
+                    core->m_executingId2 = item->m.m_id;
                     g_renderTicks = ReadTimestamp();
-                    if (item->m_flags & 1)
+                    if (item->m.m_flags & 1)
                     {
                         item->f4(m_delta, (dword)li);
                     }
                     else
                     {
-                        ViewAs<G04_CACHE>(&g_geometryCache)->DrawInstance(core->m_id, item->m_id);
+                        ViewAs<G04_CACHE>(&g_geometryCache)->DrawInstance(core->m_layerTag, item->m.m_id);
                     }
                     dword end = ReadTimestamp();
                     g_renderTicks = end - g_renderTicks;
-                    item->m_time = g_renderTicks;
-                    core->m_currentItem = -1;
+                    item->m.m_time = g_renderTicks;
+                    core->m_executingId2 = -1;
                 }
             }
 
-            if (core->m_state == 2)
+            if (core->m_layerMode == 2)
             {
-                if (core->m_controller)
-                    core->m_controller->f4(m_delta, 0);
+                if (core->m_exclusiveEntity)
+                    core->m_exclusiveEntity->f4(m_delta, 0);
             }
         }
 
@@ -1139,17 +1139,17 @@ void ENGINE_SERVER::RenderCoreItem(int handle, int itemIndex)
     if (!item)
         return;
 
-    if (item->m_subtype <= 0)
+    if (item->m.m_ownerId <= 0)
     {
-        ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(item->m_pose[0], item->m_pose[1], item->m_pose[2], item->m_pose[3], item->m_pose[4], item->m_pose[5], ViewAs<ENGINE_G12_MATRIX4>(item->m_rect), 1);
-        ViewAs<G04_CACHE>(&g_geometryCache)->DrawInstance(handle, item->m_id);
+        ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(item->m_position[0], item->m_position[1], item->m_position[2], item->m_rotation[0], item->m_rotation[1], item->m_rotation[2], ViewAs<ENGINE_G12_MATRIX4>(item->m_matrix), 1);
+        ViewAs<G04_CACHE>(&g_geometryCache)->DrawInstance(handle, item->m.m_id);
     }
-    else if (item->m_subtype < 10240)
+    else if (item->m.m_ownerId < 10240)
     {
-        if (core->GetEntity(item->m_subtype))
+        if (core->GetEntity(item->m.m_ownerId))
         {
-            ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(0.0f, 0.0f, 0.0f, item->m_x, item->m_y, item->m_z, ViewAs<ENGINE_G12_MATRIX4>(item->m_rect), 0);
-            ViewAs<G04_CACHE>(&g_geometryCache)->DrawInstance(handle, item->m_id);
+            ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(0.0f, 0.0f, 0.0f, item->m_angle[0], item->m_angle[1], item->m_angle[2], ViewAs<ENGINE_G12_MATRIX4>(item->m_matrix), 0);
+            ViewAs<G04_CACHE>(&g_geometryCache)->DrawInstance(handle, item->m.m_id);
         }
     }
 }
@@ -1176,7 +1176,7 @@ void ENGINE_SERVER::ProcessSystemMessages()
             LAYER * core = m_cores[k];
             if (!core)
                 continue;
-            if (core->m_state == 3 || core->m_state == 1)
+            if (core->m_layerMode == 3 || core->m_layerMode == 1)
                 continue;
             for (int m = 0; m < m_eventCount; ++m)
                 core->ProcessInput(m_events[m].a, m_events[m].b, m_events[m].c);
@@ -1791,7 +1791,7 @@ int ENGINE_SERVER::GetCoreId(int handle)
     LAYER * core = m_cores[handle];
     if (!core)
         return -1;
-    return core->m_id;
+    return core->m_layerTag;
 }
 
 // ---------------------------------------------------------------------------
@@ -1821,7 +1821,7 @@ int ENGINE_SERVER::DestroyCore(int handle)
         {
             LAYER * next = m_cores[index + 1];
             m_cores[index] = next;
-            m_coreIndexMap[next->m_id] = index;
+            m_coreIndexMap[next->m_layerTag] = index;
             next->SetLayerIndex(index);
             ++index;
         } while (index < m_coreCount - 1);
@@ -1867,9 +1867,9 @@ int ENGINE_SERVER::SetCoreState(int handle, int a3, int a4, int a5)
     if (!core)
         return 0;
 
-    core->m_status = a3;
+    core->m_shareMode = a3;
     core->m_paused = a4;
-    core->m_extra = a5;
+    core->m_shareLimit = a5;
     return 1;
 }
 
@@ -1891,7 +1891,7 @@ void * ENGINE_SERVER::GetCoreVisual(int handle)
     LAYER * core = m_cores[index];
     if (!core)
         return 0;
-    return &core->m_embedded[0];
+    return &core->m_api1;
 }
 
 // ---------------------------------------------------------------------------
@@ -1917,13 +1917,13 @@ int ENGINE_SERVER::MoveCoreZOrder(int handle, int direction)
         {
             LAYER * prev = m_cores[index - 1];
             m_cores[index] = prev;
-            m_coreIndexMap[prev->m_id] = index;
+            m_coreIndexMap[prev->m_layerTag] = index;
             prev->SetLayerIndex(index);
             --index;
         }
         m_cores[0] = core;
         core->SetLayerIndex(0);
-        m_coreIndexMap[core->m_id] = 0;
+        m_coreIndexMap[core->m_layerTag] = 0;
         return 1;
     }
 
@@ -1936,14 +1936,14 @@ int ENGINE_SERVER::MoveCoreZOrder(int handle, int direction)
         {
             LAYER * next = m_cores[index + 1];
             m_cores[index] = next;
-            m_coreIndexMap[next->m_id] = index;
+            m_coreIndexMap[next->m_layerTag] = index;
             next->SetLayerIndex(index);
             ++index;
         } while (index < m_coreCount - 1);
     }
     m_cores[m_coreCount - 1] = core;
     core->SetLayerIndex(m_coreCount - 1);
-    m_coreIndexMap[core->m_id] = m_coreCount - 1;
+    m_coreIndexMap[core->m_layerTag] = m_coreCount - 1;
     return 1;
 }
 

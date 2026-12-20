@@ -7,20 +7,6 @@
 //   0x4101B0 G04_CACHE::GetTrack             (G04)
 // ---------------------------------------------------------------------------
 
-class ENGINE_CONTEXT
-{
-public:
-    int BindTexture(int texIndex, int stage);
-};
-
-struct G04_TRACK;
-
-class G04_CACHE
-{
-public:
-    G04_TRACK * GetTrack(void ** outKeyBase, void ** outKeyBase2,
-                         int index, int subIndex);
-};
 
 static int G11_BindTexture(ENGINE *self, int textureIndex, int stage)
 {

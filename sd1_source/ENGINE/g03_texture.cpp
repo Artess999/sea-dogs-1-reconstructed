@@ -73,7 +73,7 @@ int ENGINE_CONTEXT::InitTextureCache()
 
     for (int i = 0; i < 2048; ++i)
     {
-        G03_TEXTURE_ENTRY *entry = &m_textures[i];
+        G03_TEXTURE_ENTRY *entry = &m_textureEntries[i];
         strcpy(entry->m_name, byte_9A3E80);
         entry->m_width = 0;
         entry->m_height = 0;
@@ -93,7 +93,7 @@ int ENGINE_CONTEXT::ReleaseTextures()
     int result = 0;
     for (int i = 0; i < 2048; ++i)
     {
-        G03_TEXTURE_ENTRY *entry = &m_textures[i];
+        G03_TEXTURE_ENTRY *entry = &m_textureEntries[i];
         strcpy(entry->m_name, byte_9A3E84);
         if (entry->m_surface)
             result = entry->m_surface->Release();
@@ -126,21 +126,21 @@ int ENGINE_CONTEXT::CreateTextureResource(const char *name, int, int width,
 
     for (int i = 0; i < 2048; ++i)
     {
-        if (_strcmpi(m_textures[i].m_name, uniqueName) == 0)
+        if (_strcmpi(m_textureEntries[i].m_name, uniqueName) == 0)
             return i;
     }
 
     int empty = 0;
     while (empty < 2048)
     {
-        if (m_textures[empty].m_name[0] == 0)
+        if (m_textureEntries[empty].m_name[0] == 0)
             break;
         ++empty;
     }
     if (empty == 2048)
         return -1;
 
-    G03_TEXTURE_ENTRY *entry = &m_textures[empty];
+    G03_TEXTURE_ENTRY *entry = &m_textureEntries[empty];
     strcpy(entry->m_name, uniqueName);
     if (entry->m_name[0] == '*')
         return -1;
@@ -170,21 +170,21 @@ int ENGINE_CONTEXT::LoadTextureResource(const char *fileName)
 
     for (int i = 0; i < 2048; ++i)
     {
-        if (_strcmpi(m_textures[i].m_name, str) == 0)
+        if (_strcmpi(m_textureEntries[i].m_name, str) == 0)
             return i;
     }
 
     int empty = 0;
     while (empty < 2048)
     {
-        if (m_textures[empty].m_name[0] == 0)
+        if (m_textureEntries[empty].m_name[0] == 0)
             break;
         ++empty;
     }
     if (empty == 2048)
         return -1;
 
-    G03_TEXTURE_ENTRY *entry = &m_textures[empty];
+    G03_TEXTURE_ENTRY *entry = &m_textureEntries[empty];
     strcpy(entry->m_name, str);
     if (entry->m_name[0] == '*')
         return -1;
@@ -238,7 +238,7 @@ int ENGINE_CONTEXT::ReleaseLostTextures()
     int result = 0;
     for (int i = 0; i < 2048; ++i)
     {
-        G03_TEXTURE_ENTRY *entry = &m_textures[i];
+        G03_TEXTURE_ENTRY *entry = &m_textureEntries[i];
         if (entry->m_surface)
         {
             result = entry->m_surface->IsLost();
@@ -262,7 +262,7 @@ int ENGINE_CONTEXT::BindTexture(int texIndex, int stage)
         return m_device->SetTexture(stage, NULL);
     }
 
-    G03_TEXTURE_ENTRY *entry = &m_textures[texIndex];
+    G03_TEXTURE_ENTRY *entry = &m_textureEntries[texIndex];
     if (entry->m_pixelFormat == 1)
     {
         m_device->SetRenderState(D3DRENDERSTATE_ALPHATESTENABLE, 1);
@@ -451,7 +451,7 @@ int ENGINE_CONTEXT::BindTexture(int texIndex, int stage)
                 int bestScore = 0;
                 for (int j = 0; j < 2048; ++j)
                 {
-                    G03_TEXTURE_ENTRY *candidate = &m_textures[j];
+                    G03_TEXTURE_ENTRY *candidate = &m_textureEntries[j];
                     if (candidate->m_surface)
                     {
                         int score = (2 - candidate->m_usage) *
@@ -466,14 +466,14 @@ int ENGINE_CONTEXT::BindTexture(int texIndex, int stage)
                 }
                 if (m_lowDetail)
                 {
-                    m_textures[bestIndex].m_texture->Release();
-                    m_textures[bestIndex].m_texture = NULL;
-                    m_textures[bestIndex].m_surface->Release();
-                    m_textures[bestIndex].m_surface = NULL;
+                    m_textureEntries[bestIndex].m_texture->Release();
+                    m_textureEntries[bestIndex].m_texture = NULL;
+                    m_textureEntries[bestIndex].m_surface->Release();
+                    m_textureEntries[bestIndex].m_surface = NULL;
                 }
                 else
                 {
-                    if (m_textures[bestIndex].m_lastUsedFrame >= m_frameCounter - 1)
+                    if (m_textureEntries[bestIndex].m_lastUsedFrame >= m_frameCounter - 1)
                     {
                         tempTexture->Release();
                         sysSurface->Release();
@@ -481,10 +481,10 @@ int ENGINE_CONTEXT::BindTexture(int texIndex, int stage)
                         needReload = 1;
                         break;
                     }
-                    m_textures[bestIndex].m_texture->Release();
-                    m_textures[bestIndex].m_texture = NULL;
-                    m_textures[bestIndex].m_surface->Release();
-                    m_textures[bestIndex].m_surface = NULL;
+                    m_textureEntries[bestIndex].m_texture->Release();
+                    m_textureEntries[bestIndex].m_texture = NULL;
+                    m_textureEntries[bestIndex].m_surface->Release();
+                    m_textureEntries[bestIndex].m_surface = NULL;
                 }
             }
             if (needReload)
@@ -524,7 +524,7 @@ int ENGINE_CONTEXT::UpdateTextureCache()
 
     for (int i = 0; i < 2048; ++i)
     {
-        G03_TEXTURE_ENTRY *entry = &m_textures[i];
+        G03_TEXTURE_ENTRY *entry = &m_textureEntries[i];
         if (entry->m_name[0] != 0)
         {
             ++dword_9A3DE8;
@@ -577,11 +577,11 @@ DDSURFACEDESC2 *ENGINE_CONTEXT::GetTextureDesc(int index)
     dword_9A3DF8.dwSize = sizeof(DDSURFACEDESC2);
     if (index == -1)
     {
-        m_primarySurface->GetSurfaceDesc(&dword_9A3DF8);
+        m_surface1->GetSurfaceDesc(&dword_9A3DF8);
         return &dword_9A3DF8;
     }
 
-    G03_TEXTURE_ENTRY *entry = &m_textures[index];
+    G03_TEXTURE_ENTRY *entry = &m_textureEntries[index];
     if (entry->m_surface)
     {
         entry->m_surface->GetSurfaceDesc(&dword_9A3DF8);

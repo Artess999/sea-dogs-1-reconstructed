@@ -5,14 +5,6 @@
 unsigned int g_gammaRamp[0x4000];
 
 // Canonical owner views (implemented by sibling groups).
-class ENGINE_CONTEXT
-{
-public:
-    int InitTextureCache();      // 0x424AF0 (G03)
-    int ReleaseTextures();       // 0x424BF0 (G03)
-    void SetProjection(float fov, float width, float height,
-                       float centerX, float centerY); // 0x40B580 (G04)
-};
 
 dword __stdcall SetGlobal711F70(dword value); // 0x418100 (G01)
 

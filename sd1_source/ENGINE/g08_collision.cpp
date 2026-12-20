@@ -2,35 +2,15 @@
 #include "g_view.h"
 #include <math.h>
 #include "g08_geometry.h"
+#include "g09_layer.h"
 
 // Canonical owners for shared core objects:
 //   0x77DD28  G01 g_server (SERVER; 0x421D90 is G02 ENGINE_SERVER::GetCoreIndex)
 //   0x7C55DC  G01 g_layerList (LAYER*[0x400]; 0x4125C0 is G09 LAYER::GetEntity)
 class ENGINE_ENTITY;
-class LAYER
-{
-public:
-    ENGINE_ENTITY * GetEntity(int handle); // 0x4125C0 (G09)
 
-    byte m_unk_00[0x3D28];        // +0x0000
-    CollisionObject ** m_objects; // +0x3D28
-    int m_objectCount;            // +0x3D2C
-    dword * m_handleMap;          // +0x3D30
-};
-
-class SERVER
-{
-public:
-    byte m_unk_0000[0x478B4];
-    LAYER * m_layerPtrs[0x400];
-};
 extern SERVER g_server;                  // 0x77DD28 (G01)
 
-class ENGINE_SERVER
-{
-public:
-    int GetCoreIndex(int handle);        // 0x421D90 (G02)
-};
 
 // Global collision query workspace (reference 0x439E20).
 CollisionQueryState g_collisionQuery;
@@ -426,9 +406,9 @@ void * CollisionWorld::Query(int layerHandle, float * origin,
     else
     {
         LAYER * layer = g_server.m_layerPtrs[layerIndex];
-        for (int objIndex = 0; objIndex < layer->m_objectCount; ++objIndex)
+        for (int objIndex = 0; objIndex < layer->m_entityCount; ++objIndex)
         {
-            CollisionObject * obj = layer->m_objects[objIndex];
+            CollisionObject * obj = (CollisionObject *)layer->m_entities[objIndex];
             if ((obj->m_flags & 8) == 0)
                 continue;
 

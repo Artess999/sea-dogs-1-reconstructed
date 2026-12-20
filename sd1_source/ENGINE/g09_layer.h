@@ -3,16 +3,11 @@
 
 #include <windows.h>
 #include "d_types.h"
+#include "ENGINE_SERVER_TYPES.h"
 
 // Canonical engine log object type from G01 (vtable slot 1 is v01).  Only the
 // virtual layout is needed here; the object lives at 0x9A2C68 and the pointer
 // global g_logPointer lives at 0x77DD24.
-class LOG_OBJECT
-{
-public:
-    virtual ~LOG_OBJECT();
-    virtual void v01(const char * text);
-};
 
 // ---------------------------------------------------------------------------
 // ENGINE LAYER (reference 0x411F40..0x4150A0 methods).
@@ -24,61 +19,11 @@ public:
 
 class LAYER;
 class ENGINE_ENTITY;
+struct G10_LAYER_NODE;
 
 // The entity-service interface.  Only the slots invoked by this translation
 // unit are named after their observed roles; the remaining slots keep the
 // reference vtable layout.
-class ENGINE_SERVICE
-{
-public:
-    virtual ~ENGINE_SERVICE();                                              // +0x00
-    virtual int Open(const char * group, const char * name);                // +0x04
-    virtual ENGINE_ENTITY * Get(int id);                                    // +0x08
-    virtual void Close(const char * group, const char * name);              // +0x0C
-    virtual void Release(int serviceId);                                    // +0x10
-    virtual int OpenFile(const char * name, int mode);                      // +0x14
-    virtual void v06();                                                     // +0x18
-    virtual int RegisterEntity(int configId, ENGINE_ENTITY * entity);        // +0x1C
-    virtual void v08();                                                     // +0x20
-    virtual void UnregisterEntity(ENGINE_ENTITY * entity);                  // +0x24
-    virtual void v10();                                                     // +0x28
-    virtual int GetInfo(int serviceId, void * outA, void * outB);           // +0x2C
-    virtual void v12();                                                     // +0x30
-    virtual void v13();                                                     // +0x34
-    virtual void v14();                                                     // +0x38
-    virtual void v15();                                                     // +0x3C
-    virtual void v16();                                                     // +0x40
-    virtual void v17();                                                     // +0x44
-    virtual void v18();                                                     // +0x48
-    virtual void v19();                                                     // +0x4C
-    virtual void v20();                                                     // +0x50
-    virtual void v21();                                                     // +0x54
-    virtual void v22();                                                     // +0x58
-    virtual void v23();                                                     // +0x5C
-    virtual void v24();                                                     // +0x60
-    virtual void v25();                                                     // +0x64
-    virtual void v26();                                                     // +0x68
-    virtual void v27();                                                     // +0x6C
-    virtual void v28();                                                     // +0x70
-    virtual void v29();                                                     // +0x74
-    virtual void v30();                                                     // +0x78
-    virtual void v31();                                                     // +0x7C
-    virtual void v32();                                                     // +0x80
-    virtual void v33();                                                     // +0x84
-    virtual void v34();                                                     // +0x88
-    virtual void v35();                                                     // +0x8C
-    virtual void v36();                                                     // +0x90
-    virtual void v37();                                                     // +0x94
-    virtual void v38();                                                     // +0x98
-    virtual void v39();                                                     // +0x9C
-    virtual void v40();                                                     // +0xA0
-    virtual void v41();                                                     // +0xA4
-    virtual void v42();                                                     // +0xA8
-    virtual void v43();                                                     // +0xAC
-    virtual void v44();                                                     // +0xB0
-    virtual void v45();                                                     // +0xB4
-    virtual void __cdecl LogEvent(int code, ...);                           // +0xB8
-};
 
 // Entity data words from +0x04 through +0x83.  The event system addresses
 // these words by index (entity + 4 + index * 4), so the same storage carries
@@ -96,7 +41,7 @@ struct ENGINE_ENTITY_FIELDS
     int   m_unk_24;         // +0x24
     int   m_type;           // +0x28
     dword m_ticks;          // +0x2C
-    int   m_unk_30;         // +0x30
+    int   m_time;           // +0x30
     int   m_unk_34;         // +0x34
     dword m_flags2;         // +0x38
     dword m_layerTag;       // +0x3C
@@ -120,7 +65,7 @@ class ENGINE_ENTITY
 {
 public:
     virtual void Destroy(dword flags);                          // +0x00
-    virtual dword Init(ENGINE_SERVICE * service);               // +0x04
+    virtual dword Init(API_BASE_CON * service);               // +0x04
     virtual dword Execute(dword delta);                         // +0x08
     virtual dword Realize(dword delta);                         // +0x0C
     virtual dword f4(dword a, dword b);                         // +0x10
@@ -240,6 +185,14 @@ extern dword g_engineTickSaved;
 class LAYER
 {
 public:
+    LAYER();
+    ~LAYER();
+    long SetLayerRange(long a, long b);
+    int  Init(ENGINE_IDF * idf, long layerId, long layerIndex);
+    void SetLayerIndex(long index);
+    int  AllocateBuffers();
+    long Reset();
+
     // Priority/slot management and entity table.
     int AllocSlot(int priority);                                    // 0x411F40
     int GetHandleSlot(int handle);                                  // 0x412590
@@ -299,9 +252,11 @@ public:
 
     int m_currentSlot;              // +0x000
     int m_currentServiceId;         // +0x004
-    byte m_unk_008[4];              // +0x008
-    ENGINE_SERVICE m_service;       // +0x00C
-    byte m_unk_010[0x2C];           // +0x010..+0x03B
+    ENGINE_IDF * m_pIdf;            // +0x008
+    API_BASE_CON m_api1;            // +0x00C..+0x017
+    ENGINE_2D_API m_api2;           // +0x018..+0x023
+    ENGINE_CORE_API m_api3;         // +0x024..+0x02F
+    ENGINE_SOUND_API m_api4;        // +0x030..+0x03B
     ENGINE_SLOT_INFO m_slots[512];  // +0x03C..+0x183B
     int m_active;                   // +0x183C
     int m_scanIndex;                // +0x1840
@@ -310,32 +265,55 @@ public:
     byte m_unk_184C[4];             // +0x184C
     ENGINE_WATCHER m_watchers[256]; // +0x1850..+0x204F
     int m_watcherCount;             // +0x2050
-    byte m_unk_2054[4];             // +0x2054
+    dword m_unk_2054;               // +0x2054
     int m_watcherLimit;             // +0x2058
     ENGINE_CAMERA_RECORD m_cameras[32]; // +0x205C..+0x2C7B
     int m_cameraIndexMap[32];       // +0x2C7C..+0x2CFB
-    byte m_unk_2CFC[0x20];          // +0x2CFC..+0x2D1B
+    dword m_unk2CFC;                // +0x2CFC
+    void * m_defaultData;           // +0x2D00
+    union {
+        dword m_unk2D04[6];         // +0x2D04..+0x2D1B
+        struct {
+            dword m_unk2D04_0;      // +0x2D04
+            float m_lightScale;     // +0x2D08
+            float m_lightR;         // +0x2D0C
+            float m_lightG;         // +0x2D10
+            float m_lightB;         // +0x2D14
+            dword m_unk_2D18;       // +0x2D18
+        };
+    };
     ENGINE_EVENT_ENTRY m_events[256]; // +0x2D1C..+0x3D1B
     int m_eventCount;               // +0x3D1C
-    byte m_unk_3D20[4];             // +0x3D20
+    union { int m_chainCount; dword m_unk_3D20; }; // +0x3D20
     ENGINE_ENTITY * m_exclusiveEntity; // +0x3D24
-    ENGINE_ENTITY ** m_entities;    // +0x3D28
+    union {
+        ENGINE_ENTITY ** m_entities;    // +0x3D28
+        G10_LAYER_NODE ** m_nodes;      // G10 view
+    };
     int m_entityCount;              // +0x3D2C
     int * m_handleMap;              // +0x3D30
     int m_handleCursor;             // +0x3D34
-    byte m_unk_3D38[4];             // +0x3D38
+    dword m_unk_3D38;               // +0x3D38
     int m_layerTag;                 // +0x3D3C
     int m_cameraCount;              // +0x3D40
     int m_layerMode;                // +0x3D44
     int m_selectedEntityId;         // +0x3D48
-    byte m_unk_3D4C[0x8000];        // +0x3D4C..+0xBD4B
+    ENGINE_MESSAGE_BUFFER m_message; // +0x3D4C..+0x7D4B
+    int m_chain[0x400];             // +0x7D4C..+0x8D4B
+    byte m_unk_8D4C[0x3000];        // +0x8D4C..+0xBD4B
     char * m_streamBuffer;          // +0xBD4C
     dword m_streamLength;           // +0xBD50
     char m_moduleName[0x40];        // +0xBD54..+0xBD93
     int m_processAbort;             // +0xBD94
-    byte m_unk_BD98[4];             // +0xBD98
+    union {
+        dword m_unk_BD98;           // +0xBD98
+        struct {
+            byte m_flags;           // +0xBD98
+            byte m_pad_BD99[3];     // +0xBD99..+0xBD9B
+        };
+    };
     int m_shareMode;                // +0xBD9C
-    byte m_unk_BDA0[4];             // +0xBDA0
+    int m_paused;                   // +0xBDA0
     int m_shareLimit;               // +0xBDA4
     int m_shareCounter;             // +0xBDA8
     int m_executingId1;             // +0xBDAC

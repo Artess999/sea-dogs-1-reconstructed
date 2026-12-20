@@ -74,6 +74,9 @@ extern dword g_traceEnabled;    // 0x7C7798 (defined in g03_util.cpp; G06 name)
 class CSOUND
 {
 public:
+    CSOUND();
+    ~CSOUND();
+
     dword InitDirectSound(HWND hwnd);                                    // 422CA0
     int LoadSound(int variant);                                          // 422E80
     unsigned int PlaySoundByName(const char *name, int position, int flags); // 423140

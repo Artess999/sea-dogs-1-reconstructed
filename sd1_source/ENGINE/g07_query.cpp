@@ -180,7 +180,7 @@ char EngineGeometry::TraceMeshTriangles(const float *start, const float *end, in
     int v4 = model;
     char result = 0;
     char hitFlag = 0;
-    GeometryModelData *modelData = (GeometryModelData *)m_entries[model].m_dataA;
+    GeometryModelData *modelData = (GeometryModelData *)m_records[model].m_parts[0];
     if (modelData->m_groupCount <= 0)
         return result;
 
@@ -419,9 +419,9 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
     if (filterMode != 1)
     {
         LAYER *modelResource = g_server.m_layerPtrs[modelSlot];
-        for (int objIndex = 0; objIndex < modelResource->m_objectCount; ++objIndex)
+        for (int objIndex = 0; objIndex < modelResource->m_entityCount; ++objIndex)
         {
-            GeometryObject *object = modelResource->m_objects[objIndex];
+            GeometryObject *object = (GeometryObject *)modelResource->m_entities[objIndex];
             dword objFlags = object->m_flags;
             if ((objFlags & 8) == 0)
                 continue;
@@ -525,7 +525,7 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
             {
                 int cacheIndex = object->m_geometry.m_cacheIndex;
                 GeometryModelData *modelData =
-                    (GeometryModelData *)m_entries[cacheIndex].m_dataA;
+                    (GeometryModelData *)m_records[cacheIndex].m_parts[0];
                 g_activeGroupTable = &modelData->m_groups[0];
                 if (modelData->m_useTriangleScan)
                 {
@@ -536,7 +536,7 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
                         *objectIdOut = object->m_id;
                     continue;
                 }
-                BspNode *root = (BspNode *)m_entries[cacheIndex].m_dataB;
+                BspNode *root = (BspNode *)m_records[cacheIndex].m_extra.m_pointer;
                 if (!root)
                     continue;
                 double startD[3] = { startLocal[0], startLocal[1], startLocal[2] };
@@ -617,7 +617,7 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
 
             int cacheIndex = object->m_geometry.m_cacheIndex;
             GeometryModelData *modelData =
-                (GeometryModelData *)m_entries[cacheIndex].m_dataA;
+                (GeometryModelData *)m_records[cacheIndex].m_parts[0];
             g_activeGroupTable = &modelData->m_groups[0];
             if (modelData->m_useTriangleScan)
             {
@@ -628,7 +628,7 @@ double EngineGeometry::TraceModel(int model, const float *start, const float *en
                 continue;
             }
 
-            BspNode *root = (BspNode *)m_entries[cacheIndex].m_dataB;
+            BspNode *root = (BspNode *)m_records[cacheIndex].m_extra.m_pointer;
             if (root)
             {
                 double startD[3] = { startLocal[0], startLocal[1], startLocal[2] };

@@ -319,7 +319,7 @@ BOOL LAYER::DeleteEntity(int handle, int freeEntity)
 
         if (m_executingId1 == handle || m_executingId2 == handle)
         {
-            m_service.LogEvent(12, 0, handle, 0);
+            m_api1.v46(12, 0, handle, 0);
             m_entities[slotIndex]->m.m_active = 0;
             return 1;
         }
@@ -441,10 +441,10 @@ BOOL LAYER::DeleteEntity(int handle, int freeEntity)
         if (freeEntity)
         {
             m_handleMap[handle] = -1;
-            m_service.UnregisterEntity(savedEntity);
+            m_api1.v09((void *)savedEntity);
             if (savedEntity != 0)
                 savedEntity->Destroy(1);
-            m_service.Release(serviceId);
+            m_api1.v04((dword)serviceId);
         }
         return m_entities[slotIndex] != 0 || slotIndex >= m_entityCount;
     }
@@ -458,7 +458,7 @@ BOOL LAYER::DeleteEntity(int handle, int freeEntity)
 
 int LAYER::OpenEntity(const char * name, int mode)
 {
-    int serviceId = m_service.OpenFile(name, mode);
+    int serviceId = (int)m_api1.v05((long)(name), (char *)(mode));
     if (serviceId == -1)
         return -1;
     m_currentServiceId = serviceId;
@@ -528,10 +528,10 @@ int LAYER::CreateEntity(const char * name, const char * category,
                 type = 2;
         }
 
-        int serviceId = m_service.Open(category, name);
+        int serviceId = (int)m_api1.v01((long)(category), (long)(name));
         if (serviceId == -1)
             return -1;
-        ENGINE_ENTITY * entity = m_service.Get(serviceId);
+        ENGINE_ENTITY * entity = (ENGINE_ENTITY *)m_api1.v02((long)serviceId);
         if (!entity)
             return -1;
 
@@ -544,7 +544,7 @@ int LAYER::CreateEntity(const char * name, const char * category,
         entity->m.m_unk_50 = 0;
         entity->m.m_state = -1;
         if (configId >= 0)
-            entity->m.m_state = m_service.RegisterEntity(configId, entity);
+            entity->m.m_state = (int)m_api1.v07((long)(configId), (long)(entity));
 
         int slot = AllocSlot(type);
         if (slot < 0 || slot >= 0x2800)
@@ -595,7 +595,7 @@ int LAYER::CreateEntity(const char * name, const char * category,
         dword ok;
         try
         {
-            ok = entity->Init(&m_service);
+            ok = entity->Init(&m_api1);
         }
         catch (...)
         {
@@ -667,7 +667,7 @@ int LAYER::TransferMessage(ENGINE_SERVER_MESSAGE * message)
         {
             int outA;
             const char * outB;
-            m_service.GetInfo(entity->m.m_serviceId, &outA, (void *)&outB);
+            (int)m_api1.v11((long)(entity->m.m_serviceId), (long)(&outA), (long)&outB);
             wsprintfA(m_errorBuffer, aLayerTransferM_0, outB);
         }
         else
@@ -914,7 +914,7 @@ int LAYER::ExecuteNormal(dword deltaTime)
                     int outA = 0;
                     const char * outB = 0;
                     m_executingId1 = -1;
-                    m_service.GetInfo(entity->m.m_serviceId, &outA, (void *)&outB);
+                    (int)m_api1.v11((long)(entity->m.m_serviceId), (long)(&outA), (long)&outB);
                     wsprintfA(byte_7C8E44, aSSIdDIllegalOp, outA, outB,
                               entity->m.m_id);
                     DeleteEntity(entity->m.m_id, 1);
@@ -1024,7 +1024,7 @@ void LAYER::SetExclusiveEntity(int mode, const char * name)
         {
             m_exclusiveEntity->Destroy(1);
             m_exclusiveEntity = 0;
-            m_service.Close(m_moduleName, m_moduleName);
+            m_api1.v03((void *)(m_moduleName), (void *)m_moduleName);
         }
     }
     if (mode == 0)
@@ -1038,14 +1038,14 @@ void LAYER::SetExclusiveEntity(int mode, const char * name)
     else if ((int)strlen(name) < 64)
     {
         strcpy(m_moduleName, name);
-        int id = m_service.Open(m_moduleName, m_moduleName);
+        int id = (int)m_api1.v01((long)(m_moduleName), (long)(m_moduleName));
         if (id == -1)
             return;
-        ENGINE_ENTITY * entity = m_service.Get(id);
+        ENGINE_ENTITY * entity = (ENGINE_ENTITY *)m_api1.v02((long)id);
         m_exclusiveEntity = entity;
         if (entity == 0)
             return;
-        entity->Init(&m_service);
+        entity->Init(&m_api1);
         entity->m.m_active = 1;
     }
     else
@@ -1244,7 +1244,7 @@ void LAYER::ProcessEvent(long eventCode, long lParam, int * data)
                 int fieldIndex = m_events[i].m_fieldIndex;
                 if (fieldIndex < 0 || fieldIndex >= 0x20)
                 {
-                    m_service.LogEvent(0x15, m_events[i].m_entityHandle,
+                    m_api1.v46(0x15, m_events[i].m_entityHandle,
                                        eventCode, aS, lParam, data);
                 }
                 else if (eventCode == 1)
@@ -1253,7 +1253,7 @@ void LAYER::ProcessEvent(long eventCode, long lParam, int * data)
                     if (entity != 0 &&
                         (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
                     {
-                        m_service.LogEvent(0x15, m_events[i].m_entityHandle, 1,
+                        m_api1.v46(0x15, m_events[i].m_entityHandle, 1,
                                            aS_0, lParam, data);
                     }
                 }
@@ -1263,7 +1263,7 @@ void LAYER::ProcessEvent(long eventCode, long lParam, int * data)
                     if (entity != 0 &&
                         (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
                     {
-                        m_service.LogEvent(0x15, m_events[i].m_entityHandle, 2,
+                        m_api1.v46(0x15, m_events[i].m_entityHandle, 2,
                                            aS_1, lParam, data);
                     }
                 }

@@ -8,6 +8,10 @@
 #include "message.h"
 #include "ENGINE_strings.h"
 #include "ENGINE_SERVER_TYPES.h"
+#include "g03_sound.h"
+#include "g09_layer.h"
+#include "g10_render3d.h"
+#include "g12_math.h"
 
 // ---------------------------------------------------------------------------
 // Reconstructed ENGINE server runtime (G02, 0x41EB30..0x422120).
@@ -18,12 +22,6 @@
 // these functions) with verified offsets and size 0x49A80; SERVER is the G01
 // server type used only to call G01-owned SERVER methods.
 // ---------------------------------------------------------------------------
-
-
-
-
-
-
 
 // Packed accessors for the reference's 0x61-byte layer/draw record.
 struct PACKED_DWORD
@@ -56,143 +54,15 @@ struct PACKED_FLOAT
     }
 };
 
-struct CORE_LAYER
-{
-    PACKED_FLOAT m_color;       // +0x00 (0x206C)
-    PACKED_DWORD unk_04;        // +0x04
-    PACKED_FLOAT m_arg0;        // +0x08 (0x2074)
-    PACKED_FLOAT m_arg1;        // +0x0C
-    PACKED_FLOAT m_arg2;        // +0x10
-    PACKED_FLOAT m_arg3;        // +0x14
-    PACKED_FLOAT m_arg4;        // +0x18
-    PACKED_FLOAT m_arg5;        // +0x1C
-    PACKED_DWORD m_rect[4];     // +0x20..+0x2F (0x208C)
-    byte  unk_30[0x1C];         // +0x30..+0x4B
-    byte  m_active;             // +0x4C (0x20B8)
-    PACKED_FLOAT m_param;       // +0x4D (0x20B9)
-    byte  unk_51[0x10];         // +0x51..+0x60
-};
-
 // Engine entity (G09 LAYER_ENTITY layout, 0x160 bytes).  The virtual slot
 // order mirrors G09's ENGINE_ENTITY: Destroy/Init/Execute/Realize/f4/f5/
 // ProcessMessage; the reference calls slots +0x10 (f4) and +0x18.
-class ENGINE_ENTITY
-{
-public:
-    virtual void Destroy(dword flags);
-    virtual dword Init(void * service);
-    virtual dword Execute(dword delta);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
-    virtual dword f5(dword a, dword b, dword c);
-    virtual dword ProcessMessage(void * message);
-
-    dword m_id;                 // +0x04
-    dword unk_08;               // +0x08
-    dword m_flags;              // +0x0C
-    dword unk_10;               // +0x10
-    dword unk_14;               // +0x14
-    dword m_enabled;            // +0x18
-    dword unk_1C;               // +0x1C
-    int   m_subtype;            // +0x20
-    dword unk_24[3];            // +0x24..+0x2F
-    dword m_time;               // +0x30
-    byte  unk_34[0x50];         // +0x34..+0x83
-    int   m_rect[4];            // +0x84..+0x93
-    byte  unk_94[0x70];         // +0x94..+0x103
-    float m_x;                  // +0x104
-    float m_y;                  // +0x108
-    float m_z;                  // +0x10C
-    byte  unk_110[0x30];        // +0x110..+0x13F
-    float m_pose[6];            // +0x140..+0x157
-    byte  unk_158[8];           // +0x158..+0x15F
-};
 
 // Canonical engine LAYER object (0xBEB8 bytes).  G06 owns the first six
 // methods (ctor/dtor/LayerRange/Init/LayerIndex/Reset); G09 owns the entity
 // methods (GetEntity/CreateEntityDefault/ProcessInput/SetControlledEntity).
-class LAYER
-{
-public:
-    LAYER();
-    ~LAYER();
-
-    long SetLayerRange(long a, long b);
-    int  Init(class ENGINE_IDF * idf, long layerId, long layerIndex);
-    void SetLayerIndex(long index);
-    long Reset();
-
-    ENGINE_ENTITY * GetEntity(int handle);
-    int CreateEntityDefault(const char * name, int type, int initArg);
-    int ProcessInput(int a, int b, int c);
-    int SetControlledEntity(int handle);
-
-    byte  unk_0000[0x0C];       // +0x0000..+0x000B
-    byte  m_embedded[0x206C - 0x0C]; // +0x000C..+0x206B
-    CORE_LAYER m_layers[32];    // +0x206C..+0x2C8B
-    byte  unk_2C8C[0x2D00 - 0x2C8C]; // +0x2C8C..+0x2CFF
-    dword m_field_2D00;         // +0x2D00
-    dword m_field_2D04;         // +0x2D04
-    byte  unk_2D08[0x2D18 - 0x2D08]; // +0x2D08..+0x2D17
-    dword m_field_2D18;         // +0x2D18
-    byte  unk_2D1C[0x3D24 - 0x2D1C]; // +0x2D1C..+0x3D23
-    ENGINE_ENTITY * m_controller; // +0x3D24
-    ENGINE_ENTITY **m_items;    // +0x3D28
-    int   m_itemCount;          // +0x3D2C
-    byte  unk_3D30[0x3D3C - 0x3D30]; // +0x3D30..+0x3D3B
-    int   m_id;                 // +0x3D3C
-    int   m_layerCount;         // +0x3D40
-    int   m_state;              // +0x3D44
-    byte  unk_3D48[0xBD98 - 0x3D48]; // +0x3D48..+0xBD97
-    byte  m_flags;              // +0xBD98
-    byte  unk_BD99[3];          // +0xBD99..+0xBD9B
-    int   m_status;             // +0xBD9C
-    int   m_paused;             // +0xBDA0
-    int   m_extra;              // +0xBDA4
-    byte  unk_BDA8[0xBDB0 - 0xBDA8]; // +0xBDA8..+0xBDAF
-    int   m_currentItem;        // +0xBDB0
-    byte  unk_BDB4[0xBEB8 - 0xBDB4]; // +0xBDB4..+0xBEB7
-};
 
 // Local views of owner classes (definitions live in the owner TUs).
-
-class ENGINE_CONTEXT
-{
-public:
-    virtual void slot0();
-    virtual const char *SetDisplayMode(int mode, int width, int height,
-                                       int depth, int flags, HWND hwnd);
-    virtual void slot2();
-    virtual void slot3();
-
-    int SetGamma(float gamma);      // G05 0x40C790
-    int EnumerateDisplayDevices(char * namesBuffer);
-    int ClearViewport();
-    char * BeginFrame();
-    int EndScene();
-    void FlipFrame();
-    void FlipFrameSimple();
-    int FillSprite(int index, dword color);
-    void SetProjection(float fov, float width, float height,
-                       float centerX, float centerY);
-    char * SetRenderState(int state, dword value);
-    int SetTextureStageState(dword stage, dword type, dword value);
-    int LoadTextureResource(const char * fileName);
-
-    byte  unk_0004[0x9000C - 4];    // +0x0004..+0x9000B
-    dword m_modeCounter;            // +0x9000C
-    byte  unk_90010[0x98178 - 0x90010]; // +0x90010..+0x98177
-    dword m_textureHandles[1024];   // +0x98178..+0x99177
-    byte  unk_99178[0x9C17C - 0x99178]; // +0x99178..+0x9C17B
-    dword m_surface;                // +0x9C17C
-    byte  unk_9C180[0x9C3F0 - 0x9C180]; // +0x9C180..+0x9C3EF
-    int   m_width;                  // +0x9C3F0
-    int   m_height;                 // +0x9C3F4
-    dword m_flags;                  // +0x9C3F8
-    HWND  m_hwnd;                   // +0x9C3FC
-    byte  unk_9C400[0x9C4AC - 0x9C400]; // +0x9C400..+0x9C4AB
-    float m_value;                  // +0x9C4AC
-};
 
 class ENGINE_ERROR_STRING
 {
@@ -205,61 +75,6 @@ public:
 };
 
 // G01 shared objects/types.
-class ENGINE_DATA_TABLE
-{
-public:
-    byte m_unk[0x428];
-};
-
-class ENGINE_RENDER_CACHE
-{
-public:
-    int Load(const void * data);
-    int ResetColors();
-};
-
-class ENGINE_CACHE
-{
-public:
-    int LoadFile(const char * fileName, long pos);
-};
-
-class ENGINE_INI_NAME
-{
-public:
-    char m_fileName[0x108];
-};
-
-class ENGINE_MCI_VIDEO
-{
-public:
-    void SetWnd(HWND hwnd);
-    MCIERROR Play(const char * fileName);
-};
-
-class CSOUND
-{
-public:
-    dword InitDirectSound(HWND hwnd);
-    dword StopAllVoices();
-    dword ReleaseStreams();
-    byte m_unk[1];
-};
-
-class LOG_BASE
-{
-public:
-    virtual ~LOG_BASE();
-    virtual void v01(const char * text) {}
-};
-
-class LOG_OBJECT : public LOG_BASE
-{
-public:
-    virtual ~LOG_OBJECT();
-    virtual void v01(const char * text);
-};
-
 
 // G03 owner views.
 void __cdecl WriteTraceLog(const char * format, ...);
@@ -269,70 +84,17 @@ void __cdecl G03_LogNoop(void * logger, const char * format, ...);
 struct G04_INI_CONFIG;
 struct G04_TEXTURE_INSTANCE;
 
-class G04_INI_FILE
-{
-public:
-    int Parse(G04_INI_CONFIG * config);
-    int Save(G04_INI_CONFIG * config);
-    char m_fileName[0x108];
-};
-
-class G04_CACHE
-{
-public:
-    void DeleteRecord(int index);
-    float GetBounds(int index, float * outA, float * outB);
-    int DrawInstance(int modelHandle, int coreItemId);
-    int DrawInstanceSimple(G04_TEXTURE_INSTANCE * instance);
-};
-
 // G05 owner free function.
 void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE * font, int x, int y,
                               const char * format, ...);
 
 // G08 owner views.
-class EngineRenderDevice
-{
-public:
-    char * ResetDirect3D(int width, int height);
-    void ShutdownDirect3D();
-    void FlipToGDISurface();
-};
-
-class FontTextureCache
-{
-public:
-    dword SetDevice(void * device);
-    void ReleaseAllPages();
-};
 
 dword __stdcall SetGlobal711F70(dword value);
 
 // G10 owner view.
-class ENGINE_LIGHT_CACHE
-{
-public:
-    ENGINE_LIGHT_CACHE(void * context, void * cache);
-    void RealizeLayer(int layerSlot, int, int);
-
-    byte m_unk[0x810C];
-};
 
 // G12 owner views.
-struct ENGINE_G12_MATRIX4
-{
-    float m[4][4];
-};
-
-class ENGINE_G12_RENDERER
-{
-public:
-    void SetupCamera(float posX, float posY, float posZ,
-                     float angleX, float angleY, float angleZ);
-    void ApplyCamera(float posX, float posY, float posZ,
-                     float angleX, float angleY, float angleZ,
-                     ENGINE_G12_MATRIX4 * matrix, int useMatrix);
-};
 
 // The reconstructed SERVER implementation view (layout matches G01 SERVER,
 // sizeof 0x49A80).

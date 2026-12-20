@@ -16,12 +16,40 @@ differences are compiler tie-breaks and implementation-detail residues.
 - Current `tools/recon/targets.json` ENGINE row:
   - `cflags`: `["/Ob2", "/GX"]`
   - `ldflags`: `["/INCLUDE:__CIsqrt"]` (pulls `LIBC.LIB sqrt.obj`)
-- Shared engine object definitions live in `ENGINE_SERVER_TYPES.h`
-  (`SERVER`, `ENGINE_SERVER`, `ENGINE_IDF`, `ENGINE_API_OBJECT`, `ENGINE_BASE`,
-  `ENGINE_CONFIG`, embedded API records, timers) and `g01_api_base.h` (the
-  canonical `IEngineApi`/`IRenderApi`/`ICoreApi`/`ISoundApi` interface classes);
-  the g01/g02/g05/g06 views include these headers instead of redefining them.
   - `libs`: `["comctl32.lib", "ddraw.lib", "dsound.lib", "winmm.lib"]`
+- Shared engine object definitions are consolidated: `ENGINE_SERVER_TYPES.h`
+  owns `SERVER`/`ENGINE_SERVER`/`ENGINE_IDF`/`ENGINE_API_OBJECT`/`ENGINE_BASE`/
+  `ENGINE_CONFIG`, `LOG_BASE`/`LOG_OBJECT`, font/sprite/cache types, geometry
+  records, `G04_*`, G12 renderer types, `EngineGeometry`, collision types,
+  `ENGINE`, `ENGINE_CONTEXT` and G03 texture descriptors; `g01_api_base.h`
+  owns the `IEngineApi`/`IRenderApi`/`ICoreApi`/`ISoundApi` interfaces;
+  `g03_sound.h` owns `CSOUND`; `g09_layer.h` owns `ENGINE_ENTITY`/`LAYER`;
+  `g10_render3d.h` defines `ENGINE_LAYER : public LAYER` for the reference
+  `ENGINE_LAYER::*` chain methods. Group headers include these definitions; a
+  duplicate-class scan over `sd1_source/ENGINE/*.h` reports zero duplicates.
+- Reference layout checks for the consolidated types:
+  - `LOG_OBJECT` is 0x1008 bytes (`g_mciVideo` follows `g_log` at
+    `0x9a2c68 + 0x1008 = 0x9a3c70`).
+  - `FontTextureCache`/`ENGINE_DATA_TABLE` is 0x424 bytes; `Initialize`
+    (`0x4084d0`) clears `+0x0c..+0x41f` and writes `+0x420` (`g_dataTable`
+    at `0x7c8900`, ending at `0x7c8d20`).
+  - `ENGINE_CONTEXT` ctor `0x41e240` calls `FontTextureCache::Initialize` at
+    `+0x9c4b0` and writes vtable `0x431c90`; fields through `m_dataTable`
+    (size 0x9c8d4) were offset-checked by a compiled probe (slots `+0x0c`,
+    context textures `+0x90178`, device `+0x9c17c`, dimensions `+0x9c3f0`,
+    gamma/value `+0x9c4ac`).
+  - `ENGINE_CACHE` ctor `0x40ec50`/`LoadFile` `0x40ecd0`: 0x1000 records of
+    0x13c, header count/total at `+0/+4`, clear/free fields at `+0x2c/+0x30/
+    +0x40`; `G04_TRACK` keeps both matrix-name and `m_matrix[16]` views
+    (translation at `+0x84..+0x8c`, light fields `+0x10..+0x20` from G10).
+  - `LAYER` offsets checked against `Init` `0x411d10` (`m_pIdf +8`, four API
+    interfaces `+0x0c..+0x3b`), `AddCamera` `0x414900` (camera records
+    `+0x205c`, stride 0x61; fov `+0x10`, rect `+0x30`, enabled `+0x4c`,
+    param `+0x5d`), `AddEvent`/`RemoveEvent` `0x414500`/`0x414600` (events
+    `+0x2d1c`, count `+0x3d1c`), and the constructor `0x411830`.
+  - `ENGINE_FONT_MANAGER` ctor `0x40d590` zeros vertices `+0x404..+0x4c3`
+    and writes vertex color fields `+0x40c/+0x410/+0x414/+0x418` stride 0x20;
+    temp/glyph/clip rects are `+0x4c4/+0x4d4/+0x4e4`.
 - `/OPT:ICF` + `/O2` default function-level COMDAT reproduces the reference's
   folded identical virtual/default stubs and yields **12/12 vtables at 100%**.
   `/Gy-` is not accepted by VC6 (`D4002 ignoring unknown option '/G-'`), and
@@ -171,12 +199,12 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **78.09%**, Progress **78.09%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| `reccmp --nolib` | Accuracy **78.11%**, Progress **78.11%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
 | function rows | 541 function rows; 271 of 553 total rows (541 functions + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **503 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2b19a bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2b18a bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
@@ -184,7 +212,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 78.09%**: every body has a recompiled counterpart and
+- **Function accuracy 78.11%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (3.70%),
@@ -232,8 +260,8 @@ differences are compiler tie-breaks and implementation-detail residues.
   The reference calls `__CIsqrt` from `EngineGeometry::LoadGeometry`
   (`0x4043a3`, `0x404aef`); our `/O2 /GX` build inlines `fsqrt`, so the member
   had been absent. Missing code-member scan is now clean; imports unchanged;
-  `reccmp --nolib` is 78.09% / 541-541 implemented, `datacmp` 503/0,
-  all 12 vtables 100%, `verexp` empty; `.text` parity is `0x2b09a`
+  `reccmp --nolib` is 78.11% / 541-541 implemented, `datacmp` 503/0,
+  all 12 vtables 100%, `verexp` empty; `.text` parity is `0x2b18a`
   accepted/analysis (reference `0x2f8ba`).
 - `sd1_source/ENGINE/ENGINE.rc` + `ENGINE_resource_102.bin` restore the
   reference resource tree `BINARY/102/1049` (63 041 data bytes). The built

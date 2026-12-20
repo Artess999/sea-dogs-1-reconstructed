@@ -73,7 +73,7 @@ void ENGINE_2D_API::DrawSprite(dword a, dword b, RECT * rc, dword d, dword e)
 
     RECT out = *rc;
     RECT drawRect;
-    memcpy(&drawRect, layer->m_draw[index].m_rect, sizeof(RECT));
+    memcpy(&drawRect, layer->m_cameras[index].m_rect, sizeof(RECT));
     OffsetRect(&out, drawRect.left, drawRect.top);
     lpContext->DrawSpriteClipped(
         (int)b, &out, (RECT *)d, (dword)e);

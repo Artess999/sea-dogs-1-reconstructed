@@ -235,7 +235,7 @@ void * API_BASE_CON::v39(dword a)
     LAYER * layer = g_server.m_layerPtrs[m_nLayerIndex];
     if (index >= layer->m_entityCount)
         return 0;
-    return layer->m_pEntityList[index];
+    return layer->m_entities[index];
 }
 
 dword API_BASE_CON::v40(dword a)
@@ -545,7 +545,7 @@ void API_BASE_CON::v54(dword, dword b)
     if (m_nLayerIndex < 0)
         return;
     LAYER * layer = g_server.m_layerPtrs[m_nLayerIndex];
-    layer->m_unkBD98 = b;
+    layer->m_unk_BD98 = b;
 }
 
 long API_BASE_CON::v55(long a)
@@ -619,7 +619,7 @@ long API_BASE_CON::v61()
     if (m_nLayerIndex < 0)
         return 0;
     LAYER * layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return layer->m_unk3D44;
+    return layer->m_layerMode;
 }
 
 long API_BASE_CON::v62(long a, long b, long c)
@@ -665,7 +665,7 @@ long API_BASE_CON::v66()
     if (m_nLayerIndex < 0)
         return -1;
     LAYER * layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return layer->m_unk3D48;
+    return layer->m_selectedEntityId;
 }
 
 long API_BASE_CON::v67()
@@ -673,7 +673,7 @@ long API_BASE_CON::v67()
     if (m_nLayerIndex < 0)
         return 0;
     LAYER * layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return layer->m_unk3D40;
+    return layer->m_cameraCount;
 }
 
 long API_BASE_CON::v68(long a)
@@ -817,8 +817,8 @@ void * API_BASE_CON::v85(dword a, dword * out)
     LAYER * layer = g_server.m_layerPtrs[m_nLayerIndex];
     ViewAs<ENGINE_LAYER>(layer)->BuildChainList(a);
     if (out)
-        *out = layer->m_unk3D20;
-    return &layer->m_unk7D4C[0];
+        *out = layer->m_chainCount;
+    return &layer->m_chain[0];
 }
 
 long API_BASE_CON::v86(long a)

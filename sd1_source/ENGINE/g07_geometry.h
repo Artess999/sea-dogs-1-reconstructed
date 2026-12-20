@@ -3,6 +3,7 @@
 
 #include <windows.h>
 #include "ENGINE.h"
+#include "g09_layer.h"
 
 // ---------------------------------------------------------------------------
 // Geometry data structures used by the ENGINE model parser, BSP builder and
@@ -148,31 +149,11 @@ struct GeometryObject
 class LAYER;
 extern SERVER g_server;                                 // 0x77dd28 (G01)
 
-
 class ENGINE_ENTITY;
-
-class LAYER
-{
-public:
-    ENGINE_ENTITY *GetEntity(int handle);               // 0x4125c0 (G09)
-
-    byte m_pad_0000[0x3d28];                            // +0x0000 .. +0x3d27
-    GeometryObject **m_objects;                         // +0x3d28 (G09 m_entities)
-    int m_objectCount;                                  // +0x3d2c (G09 m_entityCount)
-    int *m_idToObject;                                  // +0x3d30 (G09 m_handleMap)
-};
 
 extern LAYER *g_layerList[0x400];                       // 0x7c55dc (G01)
 
 struct G04_TRACK;
-
-class G04_CACHE
-{
-public:
-    int GetFrameCount(int index);                       // 0x410170 (G04)
-    G04_TRACK *GetTrack(void **outKeyBase, void **outKeyBase2,
-                        int index, int subIndex);       // 0x4101b0 (G04)
-};
 
 // G08 owns the shared collision workspace at 0x439e20.  G07 accesses its
 // result fields at the same reference offsets through this layout view.
@@ -225,22 +206,6 @@ static __inline GeometryGroup *G07FetchGroup(G04_CACHE *cache,
     *indicesOut = (GeometryTriangleIndices *)indexData;
     return (GeometryGroup *)track;
 }
-
-class EngineGeometry : public ENGINE_CACHE
-{
-public:
-    BspNode *LoadGeometry(int model, HANDLE hFile);     // 0x403db0
-    double TraceModel(int model, const float *start, const float *end,
-                      dword *objectIdOut, dword *groupOut,
-                      dword *triangleOut, float *normalOut,
-                      char flags, const dword *idList); // 0x404d00
-    char TraceMeshTriangles(const float *start, const float *end,
-                            int model);                 // 0x4055e0
-    char TraceBsp(BspNode *node, const double *start,
-                  const double *end);                   // 0x405c70
-    char IntersectMesh(GeometryMesh *mesh, const float *start,
-                       const float *end);               // 0x406130
-};
 
 struct GeometryVec3
 {
