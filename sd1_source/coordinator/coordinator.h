@@ -14,18 +14,18 @@
 // rain / l_flare / tornado / lightning child entities.
 union COORDINATOR_FLOAT
 {
-    float f;
-    dword bits;
+    float asFloat;
+    dword asDword;
 };
 
 struct COORDINATOR_STATE
 {
-    dword m_00;       // +0x00
-    void *m_04;       // +0x04 palette bytes
-    float m_08;       // +0x08
-    float m_0C;       // +0x0C
-    VEC3_UNION m_10;  // +0x10
-    dword m_1C;       // +0x1C
+    dword unk_00;       // +0x00
+    void *m_palette;    // +0x04 palette bytes
+    float unk_08;       // +0x08
+    float unk_0C;       // +0x0C
+    VEC3_UNION unk_10;  // +0x10
+    dword unk_1C;       // +0x1C
 };
 
 class COORDINATOR : public Entity
@@ -35,15 +35,15 @@ public:
 
     virtual ~COORDINATOR()
     {
-        m_service->v39(m_314);
-        m_api->v62(0, m_04, 0);
+        m_service->v39(m_nodeHandle);
+        m_api->v62(0, m_entityId, 0);
         delete[] m_texbuf;
     }
 
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword f5(dword msg, dword wparam, dword lparam);
     virtual dword ProcessMessage(MESSAGE *message);
 
@@ -59,27 +59,27 @@ public:
 
     void UpdateWeather();
 
-    dword m_04;                      // +0x004
-    dword m_08;                      // +0x008
-    dword m_0C;                      // +0x00C
-    char m_pad10[0x74];              // +0x010 .. +0x083
+    dword m_entityId;                // +0x004
+    dword unk_08;                    // +0x008
+    dword unk_0C;                    // +0x00C
+    char pad_010[0x74];              // +0x010 .. +0x083
     byte m_dirty;                    // +0x084
-    char m_pad85[3];                 // +0x085 .. +0x087
+    char pad_085[3];                 // +0x085 .. +0x087
     VAPI *m_api;                     // +0x088
     SERVICE *m_service;              // +0x08C
     dword m_ints[32];                // +0x090 .. +0x10F
     COORDINATOR_FLOAT m_floats[32];  // +0x110 .. +0x18F
     VEC3_UNION m_vecs[32];           // +0x190 .. +0x30F
     byte *m_texbuf;                  // +0x310
-    long m_314;                      // +0x314 node handle
-    long m_318;                      // +0x318 rain entity
-    long m_31C;                      // +0x31C l_flare entity
-    long m_320;                      // +0x320 tornado entity
-    long m_324;                      // +0x324 lightning entity
-    char *m_328;                     // +0x328 current cheat pointer
-    long m_32C;                      // +0x32C cheat timeout
-    long m_330;                      // +0x330 current cheat index
-    dword m_334;                     // +0x334 matched cheat length
+    long m_nodeHandle;               // +0x314 node handle
+    long m_rainHandle;               // +0x318 rain entity
+    long m_flareHandle;              // +0x31C l_flare entity
+    long m_tornadoHandle;            // +0x320 tornado entity
+    long m_lightningHandle;          // +0x324 lightning entity
+    char *m_cheatCursor;             // +0x328 current cheat pointer
+    long m_cheatTimeout;             // +0x32C cheat timeout
+    long m_cheatIndex;               // +0x330 current cheat index
+    dword m_cheatLength;             // +0x334 matched cheat length
 };
 
 #endif

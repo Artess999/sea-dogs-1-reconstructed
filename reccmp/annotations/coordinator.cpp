@@ -78,25 +78,25 @@
 // _DllMain@12
 
 // GLOBAL: coordinator 0x100080a0
-const char g_cheat0[16];
+const char g_cheatNeedInThis[16];
 // GLOBAL: coordinator 0x100080b0
-const char g_cheat1[14];
+const char g_cheatGetMeMagic[14];
 // GLOBAL: coordinator 0x100080c0
-const char g_cheat2[18];
+const char g_cheatFireFromCamera[18];
 // GLOBAL: coordinator 0x100080d4
-const char g_cheat3[11];
+const char g_cheatHaveLive[11];
 // GLOBAL: coordinator 0x100080e0
-const char g_cheat4[10];
+const char g_cheatTeleport[10];
 // GLOBAL: coordinator 0x100080ec
-const char g_cheat5[14];
+const char g_cheatNowIFlying[14];
 // GLOBAL: coordinator 0x100080fc
-const char g_cheat6[19];
+const char g_cheatMakeScreenshots[19];
 // GLOBAL: coordinator 0x10008110
-const char g_cheat7[10];
+const char g_cheatExpuMne[10];
 // GLOBAL: coordinator 0x1000811c
-const char g_cheat8[11];
+const char g_cheatDenegDay[11];
 // GLOBAL: coordinator 0x10009030
-char * g_cheats[10];
+char * g_cheatTable[10];
 
 // VTABLE: coordinator 0x1000814c
 // class COORDINATOR {};
