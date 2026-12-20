@@ -10,9 +10,6 @@
 #include "message.h"
 #include "vapi.h"
 
-#define TWN_IDF_MAX_FIELDS   32
-#define TWN_IDF_FIELD_SIZE   132
-#define TWN_IDF_CACHE_SIZE   32
 #define TWN_FONTOMS_ACTIONS  35
 
 // A three-float direction/position helper. The module uses plain CVECTOR
@@ -24,41 +21,7 @@ struct TWN_VECTOR
     float z;                // +0x08
 };
 
-// One field of an IDF record (132 bytes): a leading dword, 64-byte name,
-// 64-byte value.
-// file header, 32-field record buffer, 32-entry cache, offset/size indexes.
-class TWN_IDF
-{
-public:
-    TWN_IDF();
-    virtual ~TWN_IDF();
-    virtual BOOL Open(const char * filename);
-
-    void Close();
-    BOOL ReadHeader();
-    BOOL LoadIndex();
-    BOOL LoadRecord(int index);
-    const char * FindField(int record, const char * fieldName);
-
-    dword m_header0;        // +0x0004
-    int   m_recordCount;    // +0x0008
-    dword m_header2;        // +0x000C
-    dword m_fieldCount;     // +0x0010
-    IDF_FIELD m_fields[TWN_IDF_MAX_FIELDS];     // +0x0014 .. +0x1093
-    dword m_cacheEnabled;   // +0x1094
-    int   m_cacheCount;     // +0x1098
-    int   m_cacheNext;      // +0x109C
-    dword m_cacheIds[TWN_IDF_CACHE_SIZE];           // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[TWN_IDF_CACHE_SIZE];// +0x1120 .. +0x2219F
-    HANDLE m_hFile;         // +0x221A0
-    dword m_currentRecord;  // +0x221A4
-    dword unk_221A8;        // +0x221A8
-    char  m_filename[MAX_PATH];                     // +0x221AC .. +0x222AF
-    dword *m_offsets;       // +0x222B0
-    dword *m_sizes;         // +0x222B4
-    dword unk_222B8;        // +0x222B8
-    int   m_lastFieldIndex; // +0x222BC
-};
+#include "twn_idf.h"
 
 // One entry of the 35-row animation table at +0x22428.
 struct TWN_ACTION

@@ -2,14 +2,12 @@
 #define _WS_VMENU_H_
 
 #include "d_types.h"
+#include "ui_types.h"
 #include "face.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
-
-// One face of the six-face box a row is drawn from. Same shape as WS_VCHECK.
-typedef RECT_F WS_POS;
 
 // Typed cursor over the message payload starting at message->reserved.
 union WS_VMENU_MESSAGE_CURSOR
