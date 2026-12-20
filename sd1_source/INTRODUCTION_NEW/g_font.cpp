@@ -173,7 +173,7 @@ int INTRO_FONT::GetFontId(const char *faceName, int size)
     return GetFont((char *)faceName, size);
 }
 
-void INTRO_FONT::Measure(const char *str, int size, int, const char *sample, int *outHalf, int *outHeight)
+void INTRO_FONT::Measure(const char *str, int size, int flags, const char *sample, int *outHalf, int *outHeight)
 {
     int fontId = GetFont((char *)str, size);
     int totalWidth = 0;

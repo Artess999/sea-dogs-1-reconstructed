@@ -29,8 +29,8 @@ dword INTRODUCTION::Init(void *api)
     if (!api)
         return 0;
 
-    m_serviceA = (VAPI *)m_api->GetCoreInterface((dword)-1);
-    if (!m_serviceA)
+    m_dispatch = (VAPI *)m_api->GetCoreInterface((dword)-1);
+    if (!m_dispatch)
         return 0;
 
     m_renderApi = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
@@ -95,7 +95,7 @@ dword INTRODUCTION::Init(void *api)
         font->m_scale = m_scaleY;
     m_font = font;
     m_api->SetupCursor(2, 0);
-    m_serviceA->Send_Message(0x205, 5, 0, g_strSll, strlen(g_strMain_2) + 1, (dword)g_strMain, 2, 100);
+    m_dispatch->Send_Message(0x205, 5, 0, g_strSll, strlen(g_strMain_2) + 1, (dword)g_strMain, 2, 100);
     m_textBox = 0;
     m_wrapper = new INTRO_API2D_WRAPPER(m_api, 0);
     LoadConfig(-1);
@@ -175,7 +175,7 @@ dword INTRODUCTION::Execute(dword delta)
         {
             m_api->Send_Command(0x11, 0, 0, g_strS, (dword)strlen(g_strNone_2), (dword)g_strNone);
             m_api->SetupCursor(2, 0);
-            m_serviceA->Send_Message(0xBC3, 5, 0, 0);
+            m_dispatch->Send_Message(0xBC3, 5, 0, 0);
             if ((gi->m_aliasing & 1) != 0)
                 m_renderApi->SetRenderState(2, 2);
             m_api->Send_Message(2030, m_navId, 0, (char *)g_strLl_2, (m_surfaceId == 0) ? 1 : 0, 900);
@@ -233,7 +233,7 @@ dword INTRODUCTION::Execute(dword delta)
 
     if (m_pendingStop)
     {
-        m_serviceA->Send_Message(0xBC3, 5, 0, 0);
+        m_dispatch->Send_Message(0xBC3, 5, 0, 0);
         m_pendingStop = 0;
         m_api->Send_Command(0x0C, 0, unk_04, 0);
     }
@@ -395,7 +395,7 @@ dword INTRODUCTION::ProcessMessage(LPBYTE pData)
     }
     else if (head.type == 23)
     {
-        m_serviceA->Send_Message(0x205, 5, 0, g_strSll_2, strlen(g_strMain_4) + 1, (dword)g_strMain_3, 2, 600);
+        m_dispatch->Send_Message(0x205, 5, 0, g_strSll_2, strlen(g_strMain_4) + 1, (dword)g_strMain_3, 2, 600);
         m_api->SetupCursor(2, 0);
         return 1;
     }
