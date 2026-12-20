@@ -48,9 +48,9 @@ struct PLAYER_PROFILE
     int m_timeAccum;             // +0x058 (player+0x1D0)
     int m_items[128];            // +0x05C (player+0x1D4 .. +0x3D3)
     int m_unk_3D4;               // +0x25C (player+0x3D4)
-    int m_3D8;                   // +0x260 (player+0x3D8)
+    int m_reputation;            // +0x260 (player+0x3D8) reputation score
     int m_originalNation;        // +0x264 (player+0x3DC)
-    int m_reputation;            // +0x268 (player+0x3E0)
+    int m_freeSkillPoints;       // +0x268 (player+0x3E0) unspent skill points
     int m_flags;                 // +0x26C (player+0x3E4)
     char m_model[0x20];          // +0x270 (player+0x3E8)
     char m_shipName[0x20];       // +0x290 (player+0x408)
@@ -113,7 +113,7 @@ public:
     dword *m_pMarqueStates;    // +0x090
     int m_stateFlags;          // +0x094
     dword m_unk_098;           // +0x098
-    dword *m_pNationCount;     // +0x09C
+    dword *m_pWorldTable;      // +0x09C shared world/island table header (islands_x.idf)
     dword m_unk_0A0;           // +0x0A0
     dword m_unk_0A4;           // +0x0A4
     dword m_unk_0A8;           // +0x0A8
