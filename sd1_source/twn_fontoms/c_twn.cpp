@@ -45,11 +45,11 @@ dword TWN_FONTOMS::Init(void *api)
     m_api = (VAPI *)api;
     if (m_api)
     {
-        m_service = (TWN_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
-        if (m_service)
+        m_meshService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+        if (m_meshService)
         {
-            m_service3 = (TWN_SERVICE3 *)m_api->GetService(m_api->GetLayerId(), 3);
-            if (m_service3)
+            m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
+            if (m_soundService)
             {
                 m_flags = 0x1B;
                 LoadActions("RESOURCE\\WORLDS\\CHARACTERS\\Chicken.idf");
@@ -62,8 +62,9 @@ dword TWN_FONTOMS::Init(void *api)
                     m_animHandle = m_api->LoadResourceByName(1, "CHARACTERS\\chicken.cff");
                     m_target->m_animHandle = m_animHandle;
                     m_target->flags |= 0x802;
-                    m_target->m_boundsRadius =
-                        m_service->v19(m_target->m_animHandle, m_target->m_boundsB, m_target->m_boundsA);
+                    m_target->m_boundsRadius = m_meshService->GetBounds(
+                        reinterpret_cast<const float &>(m_target->m_animHandle),
+                        PointerBitsToFloat(m_target->m_boundsB), PointerBitsToFloat(m_target->m_boundsA));
 
                     m_timer = 0;
                     memset(m_target->unk_128, 0, sizeof(m_target->unk_128));
@@ -234,20 +235,20 @@ int TWN_FONTOMS::CheckTrace()
     int minusResult = 0;
     int forwardResult = 0;
 
-    if (m_service->v32((float *)&m_tracePoints[0], (float *)&m_tracePoints[3], &outScalar, &outScalar, &outScalar,
-                       m_traceOut, 1, context)
+    if (m_meshService->TraceModel((dword)&m_tracePoints[0], (dword)&m_tracePoints[3], (dword)&outScalar,
+                                  (dword)&outScalar, (dword)&outScalar, (dword)m_traceOut, 1, (dword)context)
         <= g_oneF)
         plusResult = 1;
 
     minusResult = 1;
-    if (m_service->v32((float *)&m_tracePoints[0], (float *)&m_tracePoints[4], &outScalar, &outScalar, &outScalar,
-                       m_traceOut, 1, context)
+    if (m_meshService->TraceModel((dword)&m_tracePoints[0], (dword)&m_tracePoints[4], (dword)&outScalar,
+                                  (dword)&outScalar, (dword)&outScalar, (dword)m_traceOut, 1, (dword)context)
         > g_oneF)
         minusResult = 0;
 
     forwardResult = 1;
-    if (m_service->v32((float *)&m_tracePoints[0], (float *)&m_tracePoints[5], &outScalar, &outScalar, &outScalar,
-                       m_traceOut, 1, context)
+    if (m_meshService->TraceModel((dword)&m_tracePoints[0], (dword)&m_tracePoints[5], (dword)&outScalar,
+                                  (dword)&outScalar, (dword)&outScalar, (dword)m_traceOut, 1, (dword)context)
         > g_oneF)
         forwardResult = 0;
 
@@ -334,23 +335,23 @@ dword TWN_FONTOMS::Execute(dword delta)
             int randomValue = rand();
             float effectPos[3] = {oldX, oldY, oldZ};
             m_timer = 8 * (25 * (randomValue % 10));
-            m_service3->v01("chicken", effectPos);
+            m_soundService->PlaySoundByName("chicken", (dword)effectPos, 0);
         }
 
         m_activeAnim = m_animHandle;
 
         if (m_actions[m_queue[(signed char)m_slot]].start_action == m_actions[m_queue[(signed char)m_slot]].end_action)
-            m_service->v23(m_animHandle, (float)m_frame);
+            m_meshService->ComputeAnimation(m_animHandle, (float)m_frame);
 
         if (m_actions[m_queue[(signed char)m_slot]].start_action < m_actions[m_queue[(signed char)m_slot]].end_action)
         {
-            m_service->v23(m_animHandle, (float)m_frame);
+            m_meshService->ComputeAnimation(m_animHandle, (float)m_frame);
             ++m_frame;
         }
         else if (m_actions[m_queue[(signed char)m_slot]].start_action
                  > m_actions[m_queue[(signed char)m_slot]].end_action)
         {
-            m_service->v23(m_animHandle, (float)m_frame);
+            m_meshService->ComputeAnimation(m_animHandle, (float)m_frame);
             --m_frame;
         }
 
