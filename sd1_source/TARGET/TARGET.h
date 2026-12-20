@@ -12,6 +12,7 @@
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
+#include "service.h"
 #include "TARGET_strings.h"
 
 // ---------------------------------------------------------------------------
@@ -25,48 +26,6 @@ struct TARGET_VIEW
     int top;            // +0x34
     int right;          // +0x38
     int bottom;         // +0x3C
-};
-
-class TARGET_SERVICE
-{
-public:
-    virtual ~TARGET_SERVICE();
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual dword v06(char *name);
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v10();
-    virtual void v11();
-    virtual dword v12(void *face, dword texture);
-    virtual void v13();
-    virtual void v14(dword handle);
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual double v19(dword handle, float *boundsA, float *boundsB);
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual double v23(dword handle, float value);
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void v27(dword stateId, dword value);
-    virtual dword v28(dword stateId, dword *outState);
-    virtual void v29();
-    virtual void v30();
-    virtual void v31();
-    virtual float v32(float *start, float *end, dword *hitId, dword *hitFlag, dword *hitParam, float *hitPoint,
-                      dword flags, dword *filterList);
-    virtual void v33();
-    virtual void v34();
-    virtual void v35(void *matrix);
 };
 
 // ---------------------------------------------------------------------------
@@ -88,11 +47,11 @@ class TARGET_PANEL
 public:
     TARGET_PANEL();
 
-    dword Setup(long texture, RECT rect, TARGET_SERVICE *owner);
-    dword SetupTextured(long texture, RECT destRect, TARGET_SERVICE *owner, RECT textureRect, RECT sourceRect);
+    dword Setup(long texture, RECT rect, SERVICE *owner);
+    dword SetupTextured(long texture, RECT destRect, SERVICE *owner, RECT textureRect, RECT sourceRect);
     void Draw();
 
-    TARGET_SERVICE *m_owner;  // +0x000
+    SERVICE *m_owner;         // +0x000
     TEXTURED_FACE m_face[6];  // +0x004 .. +0x0C3
     long m_handle;            // +0x0C4
     RECT m_destRect;          // +0x0C8
@@ -380,7 +339,7 @@ public:
     void UpdateGeometry();
 
     VAPI *m_api;                    // +0x158
-    TARGET_SERVICE *m_service;      // +0x15C
+    SERVICE *m_service;             // +0x15C
     char m_textBuffers[5][0x200];   // +0x160 .. +0xB5F
     char m_goodsNames[32][0x40];    // +0xB60 .. +0x135F
     int m_goodsCount;               // +0x1360

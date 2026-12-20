@@ -47,7 +47,7 @@
 // FUNCTION: Smoke 0x10001740 SYMBOL
 // ?SetQuad@CFireFort@@QAEXHMMMMMM@Z
 // FUNCTION: Smoke 0x100017d0 SYMBOL
-// ?Draw@CFireFort@@QAEXPAVSMOKE_SERVICE@@@Z
+// ?Draw@CFireFort@@QAEXPAVSERVICE@@@Z
 // FUNCTION: Smoke 0x100018c0 SYMBOL
 // ??0CSmoke@@QAE@XZ
 // FUNCTION: Smoke 0x10001920 SYMBOL
@@ -61,7 +61,7 @@
 // FUNCTION: Smoke 0x10001ad0 SYMBOL
 // ?Update@CSmoke@@QAEXKMM@Z
 // FUNCTION: Smoke 0x10001d10 SYMBOL
-// ?Draw@CSmoke@@QAEXPAVSMOKE_SERVICE@@@Z
+// ?Draw@CSmoke@@QAEXPAVSERVICE@@@Z
 // FUNCTION: Smoke 0x10001e90 SYMBOL
 // ?SpawnParticle@CSmoke@@QAEEHMM@Z
 // FUNCTION: Smoke 0x100020d0 SYMBOL
@@ -103,7 +103,7 @@ const float s_firePhaseSpeed[4];
 // GLOBAL: Smoke 0x10009030
 long g_fireFortTexture;
 // GLOBAL: Smoke 0x10009860
-SMOKE_SERVICE * g_service3;
+SOUND_API * g_soundService;
 // GLOBAL: Smoke 0x10009864
 LOG * g_log;
 

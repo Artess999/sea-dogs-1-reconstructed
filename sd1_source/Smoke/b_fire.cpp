@@ -7,7 +7,7 @@
 static long g_fireFortTexture = -1;
 static const float s_firePhaseSpeed[4] = {1.0f, 1.4f, 0.8f, 0.9f};
 
-SMOKE_SERVICE *g_service3 = 0;
+SOUND_API *g_soundService = 0;
 
 CFireFort::CFireFort()
 {
@@ -22,7 +22,7 @@ CFireFort::~CFireFort()
 {
     if (m_handle >= 0)
     {
-        g_service3->v08((dword)m_handle);
+        g_soundService->ReleaseSound((dword)m_handle);
         m_handle = -1;
     }
 }
@@ -48,7 +48,7 @@ void CFireFort::Init(float extentX, float extentZ, float duration, long flags)
 
     if (m_handle >= 0)
     {
-        g_service3->v08((dword)m_handle);
+        g_soundService->ReleaseSound((dword)m_handle);
         m_handle = -1;
         m_started = 0;
     }
@@ -60,7 +60,7 @@ void CFireFort::Reset()
     m_elapsed.f = 0.0f;
     if (m_handle >= 0)
     {
-        g_service3->v08((dword)m_handle);
+        g_soundService->ReleaseSound((dword)m_handle);
         m_handle = -1;
         m_started = 0;
     }
@@ -72,7 +72,7 @@ void CFireFort::Update(float x, float y, float z, int delta)
     {
         if (m_handle >= 0)
         {
-            g_service3->v08((dword)m_handle);
+            g_soundService->ReleaseSound((dword)m_handle);
             m_handle = -1;
         }
         return;
@@ -87,15 +87,15 @@ void CFireFort::Update(float x, float y, float z, int delta)
 
     if (m_handle < 0 && !m_started)
     {
-        m_handle = (long)g_service3->v01("fortfire", pos, 1);
+        m_handle = (long)g_soundService->PlaySoundByName("fortfire", (dword)pos, 1);
         m_started = 1;
     }
 
     if (m_handle >= 0)
     {
         int animationValue = (int)(m_invDuration * m_elapsed.f * -5100.0f);
-        g_service3->v02((dword)m_handle, 0, (dword)pos);
-        g_service3->v02((dword)m_handle, 2, (dword)animationValue);
+        g_soundService->SetSoundParam((dword)m_handle, 0, (dword)pos);
+        g_soundService->SetSoundParam((dword)m_handle, 2, (dword)animationValue);
     }
 
     float dt = (float)delta;
@@ -205,20 +205,20 @@ void CFireFort::SetQuad(int quadIndex, float baseX, float baseY, float baseZ, fl
     m_faces[faceBase + 3].z = topZ;
 }
 
-void CFireFort::Draw(SMOKE_SERVICE *service)
+void CFireFort::Draw(SERVICE *service)
 {
     if (m_elapsed.f < m_duration.f)
     {
         if (g_fireFortTexture < 0)
-            g_fireFortTexture = (long)service->v06("fire_fort.tf");
+            g_fireFortTexture = (long)service->LoadTextureResource((dword) "fire_fort.tf");
 
-        service->v10((dword)g_fireFortTexture, &m_faces[0], 0);
-        service->v10((dword)g_fireFortTexture, &m_faces[1], 0);
-        service->v10((dword)g_fireFortTexture, &m_faces[4], 0);
-        service->v10((dword)g_fireFortTexture, &m_faces[5], 0);
-        service->v10((dword)g_fireFortTexture, &m_faces[8], 0);
-        service->v10((dword)g_fireFortTexture, &m_faces[9], 0);
-        service->v10((dword)g_fireFortTexture, &m_faces[12], 0);
-        service->v10((dword)g_fireFortTexture, &m_faces[13], 0);
+        service->DrawClippedPolygon((dword)g_fireFortTexture, (dword)&m_faces[0], 0);
+        service->DrawClippedPolygon((dword)g_fireFortTexture, (dword)&m_faces[1], 0);
+        service->DrawClippedPolygon((dword)g_fireFortTexture, (dword)&m_faces[4], 0);
+        service->DrawClippedPolygon((dword)g_fireFortTexture, (dword)&m_faces[5], 0);
+        service->DrawClippedPolygon((dword)g_fireFortTexture, (dword)&m_faces[8], 0);
+        service->DrawClippedPolygon((dword)g_fireFortTexture, (dword)&m_faces[9], 0);
+        service->DrawClippedPolygon((dword)g_fireFortTexture, (dword)&m_faces[12], 0);
+        service->DrawClippedPolygon((dword)g_fireFortTexture, (dword)&m_faces[13], 0);
     }
 }

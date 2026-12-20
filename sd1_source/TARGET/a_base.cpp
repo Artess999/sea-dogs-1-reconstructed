@@ -80,11 +80,11 @@ void TARGET_PANEL::Draw()
     if (!m_owner)
         return;
 
-    m_owner->v12(&m_face[0], (dword)m_handle);
-    m_owner->v12(&m_face[3], (dword)m_handle);
+    m_owner->DrawProjectedTriangles((dword)&m_face[0], (dword)m_handle);
+    m_owner->DrawProjectedTriangles((dword)&m_face[3], (dword)m_handle);
 }
 
-dword TARGET_PANEL::Setup(long texture, RECT rect, TARGET_SERVICE *owner)
+dword TARGET_PANEL::Setup(long texture, RECT rect, SERVICE *owner)
 {
     m_owner = owner;
 
@@ -139,7 +139,7 @@ dword TARGET_PANEL::Setup(long texture, RECT rect, TARGET_SERVICE *owner)
     return 1;
 }
 
-dword TARGET_PANEL::SetupTextured(long texture, RECT destRect, TARGET_SERVICE *owner, RECT textureRect, RECT sourceRect)
+dword TARGET_PANEL::SetupTextured(long texture, RECT destRect, SERVICE *owner, RECT textureRect, RECT sourceRect)
 {
     if (!Setup(texture, destRect, owner))
         return 0;

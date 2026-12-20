@@ -147,8 +147,8 @@ SAIL::SAIL()
     m_wearAccum = 0.0;
     m_lastDate = 0.0;
     m_api = 0;
-    m_service2 = 0;
-    m_service3 = 0;
+    m_renderService = 0;
+    m_soundService = 0;
     m_coordinator = 0;
     m_cloth = 0;
     unk_1D8 = 0;
@@ -190,15 +190,15 @@ dword SAIL::Init(void *api)
     m_api = (VAPI *)api;
     if (!api)
         return 0;
-    m_service2 = (SAIL_SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
-    if (!m_service2)
+    m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    if (!m_renderService)
         return 0;
-    m_service3 = (SAIL_SERVICE *)m_api->GetService(m_api->GetLayerId(), 3);
-    if (!m_service3)
+    m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
+    if (!m_soundService)
         return 0;
     dword coordinatorId = m_api->FindEntityByName(g_coordinator, g_coordinatorInit);
     if ((int)coordinatorId >= 0)
-        m_coordinator = (SAIL_COORDINATOR *)m_api->GetEntity(coordinatorId);
+        m_coordinator = (COORDINATOR_API *)m_api->GetEntity(coordinatorId);
     VAPI_DISPATCH_OBJECT *dispatch = (VAPI_DISPATCH_OBJECT *)m_api->GetCoreInterface((dword)-1);
     m_timeObj = (SAIL_TIME_OBJECT *)VAPI_SEND_MESSAGE_OF(dispatch)(dispatch, 0xBC5, 0, (dword)-1, 0);
     return 1;
@@ -256,7 +256,7 @@ char SAIL::LoadResource(const char *name, int key)
                         operator delete(m_sections);
                         return 0;
                     }
-                    material = (int)m_service2->s06(secRec.m_name);
+                    material = (int)m_renderService->LoadTextureResource((dword)secRec.m_name);
                     for (int vertexIndex = 0; vertexIndex < secRec.m_vertCount; ++vertexIndex)
                     {
                         file.read((char *)&vertRec, 0x1C);
@@ -496,7 +496,7 @@ dword SAIL::ProcessMessage(LPBYTE pData)
                     break;
             }
             if (matrixIndex >= 16)
-                m_service2->s37(m_id);
+                m_renderService->UpdateEntityTransform(m_id);
             m_wearAccum = 0.0;
             return 1;
         }
@@ -540,7 +540,7 @@ dword SAIL::ProcessMessage(LPBYTE pData)
                     position[0] = m_matrix[12];
                     position[1] = m_matrix[13];
                     position[2] = m_matrix[14];
-                    m_service3->s01(g_sailInit, position, 0);
+                    m_soundService->PlaySoundByName(g_sailInit, (dword)position, 0);
                     while (true)
                     {
                         m_furlTimer += 1.0f;
@@ -597,7 +597,7 @@ dword SAIL::ProcessMessage(LPBYTE pData)
                         break;
                 }
                 m_furlTimer = m_furlTimer - scale * 4.0f;
-                m_service3->s01(g_sail, eventData, 0);
+                m_soundService->PlaySoundByName(g_sail, (dword)eventData, 0);
                 if (m_furlTimer <= 0.0f)
                 {
                     while (true)
@@ -667,10 +667,10 @@ dword SAIL::Realize(dword delta, dword viewIndex)
         m_advanceRequested = 0;
         m_context = (void *)&m_cloth->m_next;
     }
-    m_service2->s27(0x16, 1);
-    m_service2->s27(0x1C, 1);
+    m_renderService->SetRenderState(0x16, 1);
+    m_renderService->SetRenderState(0x1C, 1);
     if (m_cloth)
-        m_service2->s26(m_id);
+        m_renderService->RenderCoreItem(m_id);
     if (m_sections)
     {
         if (!m_cloth)
@@ -678,14 +678,14 @@ dword SAIL::Realize(dword delta, dword viewIndex)
         for (int sectionIndex = 0; sectionIndex < m_sectionCount; ++sectionIndex)
         {
             m_context = (void *)&m_sections[sectionIndex];
-            m_service2->s26(m_id);
+            m_renderService->RenderCoreItem(m_id);
         }
         if (!m_cloth)
             m_flags &= ~0x40;
     }
     if (m_cloth)
         m_context = (void *)&m_cloth->m_active;
-    m_service2->s27(0x16, 3);
+    m_renderService->SetRenderState(0x16, 3);
     return 1;
 }
 
@@ -866,8 +866,8 @@ dword SAIL::Execute(dword delta)
         m_lastCoordinatorState = coordinatorState;
         float colorVec[3];
         float auxColor[3];
-        m_coordinator->GetVector(2, colorVec);
-        m_coordinator->GetVector(0, auxColor);
+        m_coordinator->GetVec3(2, (VEC3 *)colorVec);
+        m_coordinator->GetVec3(0, (VEC3 *)auxColor);
         colorVec[1] *= 0.5f;
         colorVec[2] *= 0.5f;
         auxColor[0] *= 0.5f;
@@ -876,7 +876,7 @@ dword SAIL::Execute(dword delta)
         colorVec[0] = auxColor[0] + colorVec[0] * 0.5f;
         colorVec[1] = auxColor[1] + colorVec[1];
         colorVec[2] = auxColor[2] + colorVec[2];
-        m_coordinator->GetVector(1, auxColor);
+        m_coordinator->GetVec3(1, (VEC3 *)auxColor);
         float colorGain = m_coordinator->GetFloat(2);
         float colorBias = (colorVec[2] * 0.2f + colorVec[1] * 0.5f + colorVec[0] * 0.3f) * 0.1f;
         colorVec[0] = colorVec[0] * colorGain;

@@ -19,13 +19,13 @@ dword CSmokeContainer::Init(void *api)
     if (!api)
         return 0;
 
-    m_service = (SMOKE_SERVICE *)m_api->GetService(((VAPI *)api)->GetLayerId(), 2);
+    m_service = (SERVICE *)m_api->GetService(((VAPI *)api)->GetLayerId(), 2);
     if (!m_service)
         return 0;
 
-    g_service3 = (SMOKE_SERVICE *)m_api->GetService(((VAPI *)api)->GetLayerId(), 3);
+    g_soundService = (SOUND_API *)m_api->GetService(((VAPI *)api)->GetLayerId(), 3);
     dword coordinatorHandle = m_api->FindEntityByName("coordinator", "coordinator");
-    m_coord = (SMOKE_COORD *)m_api->GetEntity(coordinatorHandle);
+    m_coord = (COORDINATOR_API *)m_api->GetEntity(coordinatorHandle);
     m_flags = 0x11;
     return 1;
 }
@@ -100,8 +100,8 @@ dword CSmokeContainer::Realize(dword delta, dword viewIndex)
 
 dword CSmokeContainer::Execute(dword delta)
 {
-    float angle = m_coord->v11(1);
-    float radius = m_coord->v11(0) * 0.2f;
+    float angle = m_coord->GetFloat(1);
+    float radius = m_coord->GetFloat(0) * 0.2f;
 
     for (int smokeIndex = 0; smokeIndex < 32; ++smokeIndex)
     {

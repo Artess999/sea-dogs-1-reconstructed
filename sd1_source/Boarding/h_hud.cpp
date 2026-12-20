@@ -17,7 +17,7 @@ CBOARDING_HUD::~CBOARDING_HUD()
 {
 }
 
-byte CBOARDING_HUD::Setup(VAPI *api, BRD_SERVICE *service, PLAYER *player, float x, float y, byte isLeft)
+byte CBOARDING_HUD::Setup(VAPI *api, SERVICE *service, PLAYER *player, float x, float y, byte isLeft)
 {
     if (!api || !service || !player)
         return 0;
@@ -27,9 +27,9 @@ byte CBOARDING_HUD::Setup(VAPI *api, BRD_SERVICE *service, PLAYER *player, float
     m_service = service;
     m_player = player;
 
-    m_texBg = service->LoadTexture(isLeft ? g_strBoardingBrdLeftTf : g_strBoardingBrdRightTf);
-    m_texMask = service->LoadTexture(g_strBoardingBrdMaskTf);
-    m_texEnergy = service->LoadTexture(g_strBoardingEngybrTf);
+    m_texBg = (dword)service->LoadTextureResource((dword)(isLeft ? g_strBoardingBrdLeftTf : g_strBoardingBrdRightTf));
+    m_texMask = (dword)service->LoadTextureResource((dword)g_strBoardingBrdMaskTf);
+    m_texEnergy = (dword)service->LoadTextureResource((dword)g_strBoardingEngybrTf);
     m_font = api->LoadFont(g_strFontsFont10hTf, g_strFontsFont10hTff);
     if (m_font == (dword)-1 || m_texBg == (dword)-1)
         return 0;
@@ -136,22 +136,22 @@ void CBOARDING_HUD::Draw()
     m_service->SetRenderState(0x0E, 0);
     m_service->SetRenderState(0x1B, 0);
     m_service->SetRenderState(0x0F, 0);
-    m_service->DrawFace(&m_shadowFaces[0], (dword)-1);
-    m_service->DrawFace(&m_shadowFaces[1], (dword)-1);
-    m_service->DrawFace(&m_healthFaces[0], m_texMask);
-    m_service->DrawFace(&m_healthFaces[1], m_texMask);
-    m_service->DrawFace(&m_powerFaces[0], m_texMask);
-    m_service->DrawFace(&m_powerFaces[1], m_texMask);
-    m_service->DrawFace(&m_panelFaces[0], m_texBg);
-    m_service->DrawFace(&m_panelFaces[1], m_texBg);
+    m_service->DrawProjectedTriangles((dword)&m_shadowFaces[0], (dword)-1);
+    m_service->DrawProjectedTriangles((dword)&m_shadowFaces[1], (dword)-1);
+    m_service->DrawProjectedTriangles((dword)&m_healthFaces[0], m_texMask);
+    m_service->DrawProjectedTriangles((dword)&m_healthFaces[1], m_texMask);
+    m_service->DrawProjectedTriangles((dword)&m_powerFaces[0], m_texMask);
+    m_service->DrawProjectedTriangles((dword)&m_powerFaces[1], m_texMask);
+    m_service->DrawProjectedTriangles((dword)&m_panelFaces[0], m_texBg);
+    m_service->DrawProjectedTriangles((dword)&m_panelFaces[1], m_texBg);
 
     if (m_alpha != 0.0f)
     {
         m_service->SetRenderState(0x1B, 1);
         m_service->SetRenderState(0x13, 5);
         m_service->SetRenderState(0x14, 6);
-        m_service->DrawFace(&m_energyFaces[0], m_texEnergy);
-        m_service->DrawFace(&m_energyFaces[1], m_texEnergy);
+        m_service->DrawProjectedTriangles((dword)&m_energyFaces[0], m_texEnergy);
+        m_service->DrawProjectedTriangles((dword)&m_energyFaces[1], m_texEnergy);
         m_service->SetRenderState(0x1B, 0);
     }
 

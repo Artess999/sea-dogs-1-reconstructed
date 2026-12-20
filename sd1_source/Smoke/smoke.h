@@ -6,6 +6,9 @@
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
+#include "service.h"
+#include "sound_api.h"
+#include "engine_views.h"
 #include "log.h"
 
 union SMOKE_FIELD
@@ -13,61 +16,6 @@ union SMOKE_FIELD
     dword u;
     long s;
     float f;
-};
-
-// The context service interface (VAPI v59(v50(2/3))). Only the slots this
-// module calls carry real signatures; the rest keep the vtable spacing.
-class SMOKE_SERVICE
-{
-public:
-    virtual ~SMOKE_SERVICE();
-    virtual dword v01(char *name, float *pos, dword flag);
-    virtual dword v02(dword handle, dword property, dword value);
-    virtual void v03(dword handle, dword flags);
-    virtual void v04();
-    virtual void v05();
-    virtual dword v06(char *name);
-    virtual void v07();
-    virtual void v08(dword handle);
-    virtual void v09(float alpha);
-    virtual dword v10(dword texture, void *face, dword flag);
-    virtual dword v11(float x, float y, float z, float w, dword handle, float scale, dword columns, dword rows,
-                      dword frame);
-    virtual void v12(void *face, dword texture);
-    virtual void v13(void *data);
-    virtual void v14(dword handle);
-    virtual void v15(float value);
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual void v19();
-    virtual void v20();
-    virtual void v21();
-    virtual void v22();
-    virtual void v23();
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual dword v27(dword stateId, dword value);
-};
-
-// The coordinator object reached through VAPI v40(v42("coordinator", ...)).
-// Only slot 0x2C is called: it returns a float for an index.
-class SMOKE_COORD
-{
-public:
-    virtual ~SMOKE_COORD();
-    virtual void v01();
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual void v06();
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v10();
-    virtual float v11(dword index);
 };
 
 // One vertex of the 32-byte face record SERVICE::DrawClippedPolygon draws.
@@ -102,7 +50,7 @@ public:
 };
 
 // The 0x234 fire-fort effect embedded in every smoke cloud.
-extern SMOKE_SERVICE *g_service3;
+extern SOUND_API *g_soundService;
 extern LOG *g_log;
 
 class CFireFort
@@ -117,7 +65,7 @@ public:
     void SetUV(int quadIndex, int frameIndex);
     void Prepare(float x, float y, float z);
     void SetQuad(int quadIndex, float baseX, float baseY, float baseZ, float topX, float topY, float topZ);
-    void Draw(SMOKE_SERVICE *service);
+    void Draw(SERVICE *service);
 
     union SMOKE_TIME
     {
@@ -171,7 +119,7 @@ public:
               float fireExtentZ);
     void Transform(float *matrix);
     void Update(dword delta, float angle, float radius);
-    void Draw(SMOKE_SERVICE *service);
+    void Draw(SERVICE *service);
     byte SpawnParticle(int particleIndex, float sinOffset, float cosOffset);
 
     byte m_active;                   // +0x004
@@ -207,8 +155,8 @@ public:
 
     CSmoke m_smoke[32];        // +0x158 .. +0x16057
     VAPI *m_api;               // +0x16058
-    SMOKE_SERVICE *m_service;  // +0x1605C
-    SMOKE_COORD *m_coord;      // +0x16060
+    SERVICE *m_service;        // +0x1605C
+    COORDINATOR_API *m_coord;  // +0x16060
 };
 
 struct SMOKE_MESSAGE_BODY
