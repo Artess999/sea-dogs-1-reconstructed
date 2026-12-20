@@ -150,16 +150,16 @@ struct FLAG_VIEW
 // One cloth vertex (0x28 bytes): x/y/z, fixed basis fields, uv, colour.
 struct FLAG_VERTEX
 {
-    float x;       // +0x00
-    float y;       // +0x04
-    float z;       // +0x08
-    float unk_0C;  // +0x0C (1.0)
-    float unk_10;  // +0x10 (0.0)
-    float unk_14;  // +0x14 (0.0)
-    float u;       // +0x18
-    float v;       // +0x1C
-    dword color;   // +0x20
-    dword unk_24;  // +0x24 (0)
+    float x;         // +0x00
+    float y;         // +0x04
+    float z;         // +0x08
+    float unk_0C;    // +0x0C (1.0)
+    float unk_10;    // +0x10 (0.0)
+    float unk_14;    // +0x14 (0.0)
+    float u;         // +0x18
+    float v;         // +0x1C
+    dword color;     // +0x20
+    dword specular;  // +0x24 (0)
 };
 
 // One cloth triangle (0x10 bytes).

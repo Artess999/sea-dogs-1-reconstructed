@@ -85,8 +85,8 @@ struct MESH_VERTEX
     float z;
     float u;
     float v;
-    float diffuse;
-    float specular;
+    dword diffuse;
+    dword specular;
     float nx;
     float ny;
     float nz;

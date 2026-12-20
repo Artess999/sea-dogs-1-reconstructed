@@ -259,7 +259,7 @@ int ENGINE_CACHE::LoadFile(const char *fileName, long pos)
                 verts[ii].m_u = (float)rp.m_u / hdr.m_scale;
                 verts[ii].m_v = (float)rp.m_v / hdr.m_scale;
                 verts[ii].m_color = 0x00FFFFFF;
-                verts[ii].m_unk_18 = 0;
+                verts[ii].m_specular = 0;
                 verts[ii].m_nx = (float)rp.m_nx / 127.0f;
                 verts[ii].m_ny = (float)rp.m_ny / 127.0f;
                 verts[ii].m_nz = (float)rp.m_nz / 127.0f;

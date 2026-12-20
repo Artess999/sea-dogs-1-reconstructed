@@ -266,7 +266,7 @@ char SAIL::LoadResource(const char *name, int key)
                         ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].unk_10 = vertRec.unk_10;
                         ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].unk_14 = vertRec.unk_14;
                         ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].color = vertRec.color;
-                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].unk_24 = 0;
+                        ((SAIL_DESC_VERTEX *)m_sections[sectionIndex].m_verts)[vertexIndex].specular = 0;
                     }
                     for (int faceIndex = 0; faceIndex < secRec.m_faceCount; ++faceIndex)
                     {

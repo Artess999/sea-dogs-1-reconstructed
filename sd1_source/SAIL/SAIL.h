@@ -163,16 +163,16 @@ struct SAIL_DESC_VERTEX
     {
     }
 
-    dword x;       // +0x00
-    dword y;       // +0x04
-    dword z;       // +0x08
-    dword unk_0C;  // +0x0C
-    dword unk_10;  // +0x10
-    dword unk_14;  // +0x14
-    float u;       // +0x18
-    float v;       // +0x1C
-    dword color;   // +0x20
-    dword unk_24;  // +0x24
+    dword x;         // +0x00
+    dword y;         // +0x04
+    dword z;         // +0x08
+    dword unk_0C;    // +0x0C
+    dword unk_10;    // +0x10
+    dword unk_14;    // +0x14
+    float u;         // +0x18
+    float v;         // +0x1C
+    dword color;     // +0x20
+    dword specular;  // +0x24
 };
 
 struct SAIL_FILE_SECTION
@@ -222,16 +222,16 @@ struct SAIL_TRI
 
 struct SAIL_VERTEX
 {
-    float x;       // +0x00
-    float y;       // +0x04
-    float z;       // +0x08
-    float unk_0C;  // +0x0C
-    float unk_10;  // +0x10
-    float unk_14;  // +0x14
-    float u;       // +0x18
-    float v;       // +0x1C
-    dword color;   // +0x20
-    dword unk_24;  // +0x24
+    float x;         // +0x00
+    float y;         // +0x04
+    float z;         // +0x08
+    float unk_0C;    // +0x0C
+    float unk_10;    // +0x10
+    float unk_14;    // +0x14
+    float u;         // +0x18
+    float v;         // +0x1C
+    dword color;     // +0x20
+    dword specular;  // +0x24
 };
 
 struct SAIL_RENDER_VERTEX

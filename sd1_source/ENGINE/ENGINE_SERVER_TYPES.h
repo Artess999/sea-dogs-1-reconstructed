@@ -815,16 +815,16 @@ public:
 // LoadFile (0x40ecd0) indexes records at index*0x13c and tests +0x2c.
 struct ENGINE_GEOM_VERTEX
 {
-    float m_x;      // +0x00
-    float m_y;      // +0x04
-    float m_z;      // +0x08
-    float m_u;      // +0x0C
-    float m_v;      // +0x10
-    dword m_color;  // +0x14
-    dword m_unk_18;  // +0x18
-    float m_nx;     // +0x1C
-    float m_ny;     // +0x20
-    float m_nz;     // +0x24
+    float m_x;         // +0x00
+    float m_y;         // +0x04
+    float m_z;         // +0x08
+    float m_u;         // +0x0C
+    float m_v;         // +0x10
+    dword m_color;     // +0x14
+    dword m_specular;  // +0x18
+    float m_nx;        // +0x1C
+    float m_ny;        // +0x20
+    float m_nz;        // +0x24
 };
 
 struct ENGINE_GEOM_MATERIAL

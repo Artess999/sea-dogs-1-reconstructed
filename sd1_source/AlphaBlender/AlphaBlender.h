@@ -68,19 +68,19 @@ struct ALPHABLENDER_MATRIX
 
 // Vertex layout supplied by the engine geometry service (0x28 bytes).
 
-// Internal record vertex layout (0x28 bytes): position, normal, uv, padding.
+// Internal record vertex layout (0x28 bytes): position, normal, uv, colors.
 struct ALPHABLENDER_RECORD_VERTEX
 {
-    float x;       // +0x00
-    float y;       // +0x04
-    float z;       // +0x08
-    float nx;      // +0x0C
-    float ny;      // +0x10
-    float nz;      // +0x14
-    float u;       // +0x18
-    float v;       // +0x1C
-    float unk_20;  // +0x20
-    float unk_24;  // +0x24
+    float x;         // +0x00
+    float y;         // +0x04
+    float z;         // +0x08
+    float nx;        // +0x0C
+    float ny;        // +0x10
+    float nz;        // +0x14
+    float u;         // +0x18
+    float v;         // +0x1C
+    dword diffuse;   // +0x20
+    dword specular;  // +0x24
 };
 
 // Three consecutive record vertices (0x78 bytes), the layout accepted by

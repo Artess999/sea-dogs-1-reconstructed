@@ -157,7 +157,7 @@ void SAIL_MESH::BuildVertex(unsigned int gx, unsigned int gy, int index, SAIL_DE
     vertex->v = (float)gy * 0.248249992f;
     float normY = (float)gy * 0.25f;
     vertex->color = 0xFFFFFF;
-    vertex->unk_24 = 0;
+    vertex->specular = 0;
     float centeredY = normY - 0.5f;
     float curveX = ((float)gx * 0.25f - 0.5f) * (1.0f - (0.25f - centeredY * centeredY) * 0.4f) + 0.5f;
     float xFalloff = 0.25f - (curveX - 0.5f) * (curveX - 0.5f);
@@ -755,7 +755,7 @@ void SAIL_MESH_LOD1::BuildVertex(unsigned int gx, unsigned int gy, int renderInd
     vertex->v = (float)gy * 0.248249992f;
     float normY = (float)gy * 0.25f;
     vertex->color = 0xFFFFFF;
-    vertex->unk_24 = 0;
+    vertex->specular = 0;
     float rowRatio = 1.0f;
     if (gy != 0)
         rowRatio = 1.0f - (float)gx / (float)gy;

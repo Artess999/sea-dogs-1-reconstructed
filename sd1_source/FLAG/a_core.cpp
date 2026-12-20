@@ -119,7 +119,7 @@ dword FLAG::Init(void *api)
     {
         FLAG_VERTEX *vertex = &vertices[vertexIndex];
         vertex->color = 0x00FFFFFF;
-        vertex->unk_24 = 0;
+        vertex->specular = 0;
         vertex->z = (float)((double)rowIndex * segmentStep);
         vertex->y = (float)((double)column * m_width * 0.5f);
         vertex->x = 0.0f;
@@ -236,7 +236,7 @@ void FLAG::RebuildMesh()
     {
         FLAG_VERTEX *vertex = &vertices[vertexIndex];
         vertex->color = 0x00FFFFFF;
-        vertex->unk_24 = 0;
+        vertex->specular = 0;
         vertex->z = (float)((double)rowIndex * segmentStep);
         vertex->y = (float)((double)column * m_width);
         vertex->x = 0.0f;
