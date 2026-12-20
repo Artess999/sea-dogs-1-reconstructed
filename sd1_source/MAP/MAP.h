@@ -473,7 +473,7 @@ struct MAP_PLAYER
     byte pad_088[0x08];                // +0x088
     int *unk_90;                       // +0x090
     byte pad_094[0x08];                // +0x094
-    MAP_PLAYER_ISLAND_ENTRY *unk_9C;   // +0x09C
+    MAP_PLAYER_ISLAND_ENTRY *m_pWorldTable;  // +0x09C shared world/island table (player+0x09C)
     byte pad_0A0[0x0C];                // +0x0A0
     int unk_AC;                        // +0x0AC
     MAP_PLAYER_TIME m_time;            // +0x0B0 .. +0x127
@@ -487,7 +487,7 @@ struct MAP_PLAYER
     int unk_1D0;                       // +0x1D0
     int unk_1D4;                       // +0x1D4
     byte pad_1D8[0x200];               // +0x1D8
-    int unk_3D8;                       // +0x3D8
+    int m_reputationScore;             // +0x3D8
     byte pad_3DC[0x13C];               // +0x3DC
     int unk_518;                       // +0x518
     byte pad_51C[0x04];                // +0x51C

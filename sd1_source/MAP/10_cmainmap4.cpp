@@ -150,7 +150,7 @@ BOOL CMainMap::ProcessMessage(LPBYTE data)
                 g_cursorIndex = 0;
                 if (g_player)
                 {
-                    MAP_PLAYER_ISLAND_ENTRY *list = g_player->unk_9C;
+                    MAP_PLAYER_ISLAND_ENTRY *list = g_player->m_pWorldTable;
                     if (list && list[0].count > 0)
                     {
                         int nation = list[0].nation;

@@ -180,9 +180,9 @@ BOOL CMainMap::TryBuntInSea()
 {
     try
     {
-        if (g_player->unk_3D8 < -0x23)
-            g_player->unk_3D8 = -0x23;
-        int rep = g_player->unk_3D8;
+        if (g_player->m_reputationScore < -0x23)
+            g_player->m_reputationScore = -0x23;
+        int rep = g_player->m_reputationScore;
         if (rep < -0x1E)
         {
             int limit = (-rep - 0x1E) * 6;
@@ -219,11 +219,11 @@ void CMainMap::TryBunt()
 {
     try
     {
-        if (g_player->unk_3D8 < -0x23)
-            g_player->unk_3D8 = -0x23;
-        if (g_player->unk_3D8 < 0)
+        if (g_player->m_reputationScore < -0x23)
+            g_player->m_reputationScore = -0x23;
+        if (g_player->m_reputationScore < 0)
         {
-            int rep = -g_player->unk_3D8;
+            int rep = -g_player->m_reputationScore;
             for (int i = 1; i < rep; ++i)
             {
                 int roll = rand();
@@ -292,7 +292,7 @@ void CMainMap::ProcessButtonYes()
                 g_dispatch->table->Send_Message(g_dispatch, 0xBD3, 5, 0, g_buntEventTag, 7, g_buntEventString);
                 break;
             case 0x21:
-                g_player->unk_3D8 -= 5;
+                g_player->m_reputationScore -= 5;
                 m_pendingMessage = 0xB;
                 break;
         }
@@ -318,7 +318,7 @@ long CMainMap::SetReputationMessage()
 {
     try
     {
-        int rep = g_player->unk_3D8;
+        int rep = g_player->m_reputationScore;
         int bucket;
         if (rep < 0)
             bucket = (rep - 5) / 6;
@@ -406,14 +406,14 @@ void __fastcall MapButtonCallback(void *sender, dword user)
                     }
                     if (owner->m_messageType == 0x20)
                     {
-                        g_player->unk_3D8 -= 5;
+                        g_player->m_reputationScore -= 5;
                         owner->m_crewAngryFlag = 1;
                         owner->m_pendingMessage = 0xB;
                     }
                     owner->SetMessages(0, 0, 0);
                     if (owner->m_messageType == 6)
                     {
-                        g_player->unk_3D8 -= 5;
+                        g_player->m_reputationScore -= 5;
                         owner->m_crewAngryFlag = 1;
                         owner->m_pendingMessage = 0xB;
                     }
