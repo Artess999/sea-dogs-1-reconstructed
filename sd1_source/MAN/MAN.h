@@ -34,9 +34,9 @@ public:
     virtual void v16();
     virtual void v17();
     virtual void v18();
-    virtual double v19(dword handle, float *a, float *b);
+    virtual double v19(dword handle, float *boundsA, float *boundsB);
     virtual long v20(dword handle);
-    virtual void *v21(void *a, void *b, dword c, dword d);
+    virtual void *v21(void *points, void *other, dword handle, dword groupIndex);
     virtual void v22();
     virtual float v23(dword handle, float value);
     virtual void v24();
@@ -47,14 +47,15 @@ public:
     virtual void v29();
     virtual void v30();
     virtual void v31();
-    virtual float v32(float *a, float *b, void *c, void *d, void *e, float *f, dword g, void *h);
+    virtual float v32(float *start, float *end, void *hitId, void *hitFlag, void *hitParam, float *out, dword flag,
+                      void *filterList);
 };
 
 // The game info object returned by VAPI::v31; mouse inversion flags at +0xA8.
 struct MAN_GAME_INFO
 {
     byte pad_00[0xA8];
-    dword m_flagsA8;  // +0x0A8
+    dword m_mouseInvertFlags;  // +0x0A8
 };
 
 // A model/zombi entity resolved through VAPI::v40.
@@ -64,10 +65,10 @@ struct MAN_ENTITY_OBJ
     dword m_flags;       // +0x00C
     dword m_handle;      // +0x010
     byte pad_014[0xFC];  // +0x014 .. +0x10F
-    float m_110[3];      // +0x110 .. +0x11B
-    float m_11C[3];      // +0x11C .. +0x127
-    float m_128[3];      // +0x128 .. +0x133
-    float m_134;         // +0x134
+    float unk_110[3];    // +0x110 .. +0x11B
+    float unk_11C[3];    // +0x11C .. +0x127
+    float unk_128[3];    // +0x128 .. +0x133
+    float unk_134;       // +0x134
     byte pad_138[8];     // +0x138 .. +0x13F
     float x;             // +0x140
     float y;             // +0x144
@@ -88,10 +89,10 @@ struct MAN_SEGMENT
 // One record of the control table returned by event 0xBD4.
 struct MAN_CONTROL_ENTRY
 {
-    dword m_00;      // +0x00
-    byte pad_04[8];  // +0x04 .. +0x0B
-    dword m_0C;      // +0x0C
-    dword m_10;      // +0x10
+    dword m_type;     // +0x00 control type
+    byte pad_04[8];   // +0x04 .. +0x0B
+    dword m_code;     // +0x0C primary binding code
+    dword m_altCode;  // +0x10 alternate binding code
 };
 
 class MAN_CONTROLS
@@ -145,25 +146,25 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword delta, dword viewIndex);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(float v0, float v1, float v2, float v3, float v4, float v5);
+    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
     dword m_id;          // +0x004
-    dword m_08;          // +0x008
+    dword unk_08;        // +0x008
     dword m_flags;       // +0x00C
     long m_handle;       // +0x010
-    dword m_14;          // +0x014
-    dword m_18;          // +0x018
+    dword unk_14;        // +0x014
+    dword unk_18;        // +0x018
     byte pad_01C[0x24];  // +0x01C .. +0x03F
-    dword m_40;          // +0x040
+    dword unk_40;        // +0x040
     byte pad_044[0x38];  // +0x044 .. +0x07B
-    dword m_7C;          // +0x07C
+    dword unk_7C;        // +0x07C
     byte pad_080[4];     // +0x080 .. +0x083
     float m_matrix[16];  // +0x084 .. +0x0C3
     byte pad_0C4[0x20];  // +0x0C4 .. +0x0E3
-    float m_E4;          // +0x0E4
+    float unk_E4;        // +0x0E4
     byte pad_0E8[0x1C];  // +0x0E8 .. +0x103
     dword unk_104[3];    // +0x104 .. +0x10F
     byte pad_110[0x30];  // +0x110 .. +0x13F
@@ -175,9 +176,9 @@ public:
 class MAN_CORE : public MAN_BASE
 {
 public:
-    float m_158;                // +0x158
-    float m_15C;                // +0x15C
-    float m_160;                // +0x160
+    float m_cachedX;            // +0x158
+    float m_cachedZ;            // +0x15C
+    float m_cachedAngle;        // +0x160
     dword unk_164;              // +0x164
     MAN_GAME_INFO *m_gameInfo;  // +0x168
     dword unk_16C;              // +0x16C
@@ -227,136 +228,136 @@ public:
 
     MAN_IDF m_idf;  // +0x0170 .. +0x2242F
 
-    dword m_22430;              // +0x22430
-    dword m_22434;              // +0x22434
+    dword unk_22430;            // +0x22430
+    dword unk_22434;            // +0x22434
     byte pad_22438[0x24];       // +0x22438 .. +0x2245B
     VAPI *m_api;                // +0x2245C
-    MAN_SERVICE *m_service2;    // +0x22460
-    dword m_22464;              // +0x22464
+    MAN_SERVICE *m_meshService;  // +0x22460
+    dword m_accumulatedTime;     // +0x22464
     dword m_modelId;            // +0x22468
-    dword m_2246C;              // +0x2246C
-    dword m_22470;              // +0x22470
+    dword m_modelHandle;        // +0x2246C
+    dword unk_22470;            // +0x22470
     dword m_actionId;           // +0x22474
     dword m_actionEnd;          // +0x22478
-    dword m_2247C;              // +0x2247C
-    dword m_22480;              // +0x22480
+    dword unk_2247C;            // +0x2247C
+    dword unk_22480;            // +0x22480
     dword unk_22484;            // +0x22484
     MAN_ENTITY_OBJ *m_model;    // +0x22488
     byte pad_2248C[0x10];       // +0x2248C .. +0x2249B
-    dword m_2249C;              // +0x2249C
-    dword m_224A0;              // +0x224A0
+    dword m_segmentPoints;      // +0x2249C
+    dword m_segmentOther;       // +0x224A0
     MAN_SEGMENT *m_sab1[2];     // +0x224A4 .. +0x224AB
     MAN_SEGMENT *m_sab2[2];     // +0x224AC .. +0x224B3
-    float m_224B4;              // +0x224B4
-    float m_224B8;              // +0x224B8
-    float m_224BC;              // +0x224BC
-    float m_224C0;              // +0x224C0
-    float m_224C4;              // +0x224C4
-    float m_224C8;              // +0x224C8
-    MAN_SERVICE *m_service3;    // +0x224CC
+    float m_lookDeltaX;         // +0x224B4
+    float m_mouseX;             // +0x224B8
+    float m_cursorX;            // +0x224BC
+    float m_lookDeltaY;         // +0x224C0
+    float m_mouseY;             // +0x224C4
+    float m_cursorY;            // +0x224C8
+    MAN_SERVICE *m_soundService;  // +0x224CC
     byte pad_224D0[0x0C];       // +0x224D0 .. +0x224DB
-    dword m_224DC;              // +0x224DC
+    dword unk_224DC;            // +0x224DC
     byte pad_224E0[8];          // +0x224E0 .. +0x224E7
     MAN_ACTION m_actions[39];   // +0x224E8 .. +0x22AFF
     byte pad_22B00[0xC8];       // +0x22B00 .. +0x22BC7
-    dword m_ring[17];           // +0x22BC8 .. +0x22C0B
-    char m_currentIndex;        // +0x22C0C
+    dword m_actionRing[17];     // +0x22BC8 .. +0x22C0B
+    char m_actionRingIndex;     // +0x22C0C
     byte pad_22C0D[7];          // +0x22C0D .. +0x22C13
-    dword m_22C14;              // +0x22C14
-    dword m_22C18;              // +0x22C18
-    dword m_22C1C;              // +0x22C1C
-    dword m_22C20;              // +0x22C20
-    dword m_22C24;              // +0x22C24
-    dword m_22C28;              // +0x22C28
-    dword m_22C2C;              // +0x22C2C
-    dword m_22C30;              // +0x22C30
-    dword m_22C34;              // +0x22C34
-    dword m_22C38;              // +0x22C38
-    dword m_22C3C;              // +0x22C3C
-    dword m_22C40;              // +0x22C40
-    dword m_22C44;              // +0x22C44
+    dword unk_22C14;            // +0x22C14
+    dword unk_22C18;            // +0x22C18
+    dword unk_22C1C;            // +0x22C1C
+    dword m_turnRight;          // +0x22C20
+    dword m_turnLeft;           // +0x22C24
+    dword unk_22C28;            // +0x22C28
+    dword unk_22C2C;            // +0x22C2C
+    dword unk_22C30;            // +0x22C30
+    dword unk_22C34;            // +0x22C34
+    dword unk_22C38;            // +0x22C38
+    dword unk_22C3C;            // +0x22C3C
+    dword unk_22C40;            // +0x22C40
+    dword unk_22C44;            // +0x22C44
     byte pad_22C48[0x0C];       // +0x22C48 .. +0x22C53
-    dword m_22C54;              // +0x22C54
-    dword m_22C58;              // +0x22C58
-    dword m_22C5C;              // +0x22C5C
+    dword m_collisionTargetId;  // +0x22C54
+    dword unk_22C58;            // +0x22C58
+    dword unk_22C5C;            // +0x22C5C
     byte pad_22C60[0x10];       // +0x22C60 .. +0x22C6F
-    dword m_22C70;              // +0x22C70
-    dword m_22C74;              // +0x22C74
-    MAN_VALUE m_22C78;          // +0x22C78
-    float m_22C7C;              // +0x22C7C
-    dword m_22C80;              // +0x22C80
-    char m_22C84;               // +0x22C84
+    dword m_animationHandle;    // +0x22C70
+    dword m_visible;            // +0x22C74
+    MAN_VALUE m_payloadValue;   // +0x22C78
+    float m_moveSpeed;          // +0x22C7C
+    dword m_toolbarId;          // +0x22C80
+    char unk_22C84;             // +0x22C84
     byte pad_22C85[3];          // +0x22C85 .. +0x22C87
-    dword m_22C88;              // +0x22C88
+    dword unk_22C88;            // +0x22C88
     byte pad_22C8C[0x0C];       // +0x22C8C .. +0x22C97
-    dword m_22C98;              // +0x22C98
-    byte m_22C9C;               // +0x22C9C
-    char m_22C9D;               // +0x22C9D
-    byte m_22C9E;               // +0x22C9E
-    byte m_22C9F;               // +0x22C9F
-    byte m_22CA0;               // +0x22CA0
-    byte m_22CA1;               // +0x22CA1
-    byte m_22CA2;               // +0x22CA2
-    byte m_22CA3;               // +0x22CA3
-    byte m_22CA4;               // +0x22CA4
+    dword unk_22C98;            // +0x22C98
+    byte unk_22C9C;             // +0x22C9C
+    char unk_22C9D;             // +0x22C9D
+    byte unk_22C9E;             // +0x22C9E
+    byte m_walkForward;         // +0x22C9F
+    byte unk_22CA0;             // +0x22CA0
+    byte m_walkBack;            // +0x22CA1
+    byte unk_22CA2;             // +0x22CA2
+    byte unk_22CA3;             // +0x22CA3
+    byte unk_22CA4;             // +0x22CA4
     byte pad_22CA5[0x0B];       // +0x22CA5 .. +0x22CAF
-    dword m_22CB0;              // +0x22CB0
-    dword m_22CB4;              // +0x22CB4
-    dword m_22CB8;              // +0x22CB8
-    dword m_22CBC;              // +0x22CBC
-    dword m_22CC0;              // +0x22CC0
-    dword m_22CC4;              // +0x22CC4 (screen width)
-    dword m_22CC8;              // +0x22CC8 (screen height)
-    float m_positions[21];      // +0x22CCC .. +0x22D1C
+    dword unk_22CB0;            // +0x22CB0
+    dword unk_22CB4;            // +0x22CB4
+    dword m_runEnabled;         // +0x22CB8
+    dword m_stepRemainder;      // +0x22CBC
+    dword unk_22CC0;            // +0x22CC0
+    dword m_screenWidth;        // +0x22CC4 (screen width)
+    dword m_screenHeight;       // +0x22CC8 (screen height)
+    float m_probePositions[21];  // +0x22CCC .. +0x22D1C
     byte pad_22D20[0x30];       // +0x22D20 .. +0x22D4F
-    float m_22D50[3];           // +0x22D50 .. +0x22D5B
-    float m_22D5C;              // +0x22D5C
-    MAN_SEGMENT *m_22D60;       // +0x22D60
-    dword m_22D64;              // +0x22D64
+    float m_hitOut[3];          // +0x22D50 .. +0x22D5B
+    float m_hitScratch;         // +0x22D5C
+    MAN_SEGMENT *m_currentSegment;  // +0x22D60
+    dword m_modelReady;             // +0x22D64
     byte pad_22D68[0x18];       // +0x22D68 .. +0x22D7F
-    dword m_22D80;              // +0x22D80
-    dword m_22D84;              // +0x22D84
-    dword m_22D88;              // +0x22D88
-    dword m_22D8C;              // +0x22D8C
+    dword unk_22D80;            // +0x22D80
+    dword unk_22D84;            // +0x22D84
+    dword m_remainingActions;   // +0x22D88
+    dword m_updateTime;         // +0x22D8C
     byte pad_22D90[0x0C];       // +0x22D90 .. +0x22D9B
-    dword m_22D9C;              // +0x22D9C
-    dword m_22DA0;              // +0x22DA0
-    char m_buf_22DA4[0x50];     // +0x22DA4 .. +0x22DF3
-    char m_buf_22DF4[0x50];     // +0x22DF4 .. +0x22E43
+    dword unk_22D9C;            // +0x22D9C
+    dword unk_22DA0;            // +0x22DA0
+    char m_soundFileName[0x50];  // +0x22DA4 .. +0x22DF3
+    char m_modelFileName[0x50];  // +0x22DF4 .. +0x22E43
     dword m_sab1Count;          // +0x22E44
     dword m_sab2Count;          // +0x22E48
-    dword m_22E4C;              // +0x22E4C
-    dword m_22E50;              // +0x22E50
-    float m_22E54;              // +0x22E54
-    float m_22E58;              // +0x22E58
-    dword m_22E5C[8];           // +0x22E5C .. +0x22E7B
-    dword m_22E7C;              // +0x22E7C
-    dword m_22E80;              // +0x22E80
-    dword m_22E84;              // +0x22E84
+    dword m_forwardKeyDown;     // +0x22E4C
+    dword m_stepPeriod;         // +0x22E50
+    float unk_22E54;            // +0x22E54
+    float unk_22E58;            // +0x22E58
+    dword unk_22E5C[8];         // +0x22E5C .. +0x22E7B
+    dword m_avoidTurnLeft;      // +0x22E7C
+    dword m_avoidTurnRight;     // +0x22E80
+    dword m_blockedByZombie;    // +0x22E84
     byte pad_22E88[4];          // +0x22E88 .. +0x22E8B
-    dword m_22E8C;              // +0x22E8C
-    float m_22E90;              // +0x22E90
-    dword m_22E94;              // +0x22E94
-    dword m_22E98;              // +0x22E98
-    char m_path_22E9C[0x34];    // +0x22E9C .. +0x22ECF
-    dword m_22ED0;              // +0x22ED0
-    dword m_22ED4;              // +0x22ED4
+    dword m_zombieInFront;      // +0x22E8C
+    float m_angleOffset;        // +0x22E90
+    dword m_controlsLocked;     // +0x22E94
+    dword m_scriptedRotation;   // +0x22E98
+    char m_actionsPath[0x34];   // +0x22E9C .. +0x22ECF
+    dword m_rotateLeftKey;      // +0x22ED0
+    dword m_rotateRightKey;     // +0x22ED4
     byte pad_22ED8[8];          // +0x22ED8 .. +0x22EDF
-    dword m_22EE0;              // +0x22EE0
-    dword m_22EE4;              // +0x22EE4
-    float m_22EE8;              // +0x22EE8
-    dword m_22EEC;              // +0x22EEC
-    float m_22EF0;              // +0x22EF0
-    float m_22EF4;              // +0x22EF4
-    float m_22EF8;              // +0x22EF8
-    dword m_22EFC;              // +0x22EFC
-    dword m_22F00;              // +0x22F00
-    dword m_22F04;              // +0x22F04
+    dword m_autoTurnLeft;       // +0x22EE0
+    dword m_isFakel2;           // +0x22EE4
+    float m_rotationStartAngle;  // +0x22EE8
+    dword m_rotationTarget;      // +0x22EEC
+    float m_rotationStep;        // +0x22EF0
+    float unk_22EF4;             // +0x22EF4
+    float unk_22EF8;             // +0x22EF8
+    dword m_stepDelay;           // +0x22EFC
+    dword m_walkBackLatched;     // +0x22F00
+    dword m_idleTime;            // +0x22F04
     byte pad_22F08[0x14];       // +0x22F08 .. +0x22F1B
-    char m_buf_22F1C[0x50];     // +0x22F1C .. +0x22F6B
+    char m_soundName[0x50];     // +0x22F1C .. +0x22F6B
     char m_sndNames[12][0x50];  // +0x22F6C .. +0x2332B
-    dword m_2332C;              // +0x2332C
-    float m_23330;              // +0x23330
+    dword m_collisionBlocked;   // +0x2332C
+    float m_lastLookDelta;      // +0x23330
     MAN_CONTROLS *m_controls;   // +0x23334
     VAPI *m_extra;              // +0x23338
 };

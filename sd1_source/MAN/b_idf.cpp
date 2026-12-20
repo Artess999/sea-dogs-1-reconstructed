@@ -5,10 +5,11 @@
 
 int MAN_CONTROLS::Find(int type, int code)
 {
-    for (int i = 0; i < 0x60; ++i)
+    for (int entryIndex = 0; entryIndex < 0x60; ++entryIndex)
     {
-        if (m_entries[i].m_00 == (dword)type && (m_entries[i].m_0C == (dword)code || m_entries[i].m_10 == (dword)code))
-            return i;
+        if (m_entries[entryIndex].m_type == (dword)type
+            && (m_entries[entryIndex].m_code == (dword)code || m_entries[entryIndex].m_altCode == (dword)code))
+            return entryIndex;
     }
     return -1;
 }
@@ -93,14 +94,14 @@ BOOL MAN_IDF::LoadIndex()
         return 0;
 
     SetFilePointer(m_hFile, 12, NULL, FILE_BEGIN);
-    dword pos = 12;
-    for (int i = 0; i < m_recordCount; ++i)
+    dword filePos = 12;
+    for (int recordIndex = 0; recordIndex < m_recordCount; ++recordIndex)
     {
-        m_offsets[i] = pos;
-        LoadRecord(i);
-        m_keys[i] = m_fields[0].id;
-        pos += 132 * m_fieldCount + 4;
-        SetFilePointer(m_hFile, pos, NULL, FILE_BEGIN);
+        m_offsets[recordIndex] = filePos;
+        LoadRecord(recordIndex);
+        m_keys[recordIndex] = m_fields[0].id;
+        filePos += 132 * m_fieldCount + 4;
+        SetFilePointer(m_hFile, filePos, NULL, FILE_BEGIN);
     }
     return 1;
 }
@@ -116,12 +117,12 @@ BOOL MAN_IDF::LoadRecord(int index)
 
     if (m_cacheEnabled)
     {
-        for (int i = 0; i < m_cacheCount; ++i)
+        for (int cacheIndex = 0; cacheIndex < m_cacheCount; ++cacheIndex)
         {
-            if ((int)m_cacheIds[i] == index)
+            if ((int)m_cacheIds[cacheIndex] == index)
             {
-                m_fieldCount = m_cache[i].fieldCount;
-                memcpy(m_fields, m_cache[i].fields, 132 * m_fieldCount);
+                m_fieldCount = m_cache[cacheIndex].fieldCount;
+                memcpy(m_fields, m_cache[cacheIndex].fields, 132 * m_fieldCount);
                 return 1;
             }
         }
@@ -159,12 +160,12 @@ const char *MAN_IDF::FindField(int record, const char *fieldName)
         return 0;
 
     LoadRecord(record);
-    for (dword i = 0; i < m_fieldCount; ++i)
+    for (dword fieldIndex = 0; fieldIndex < m_fieldCount; ++fieldIndex)
     {
-        if (_strcmpi(fieldName, m_fields[i].name) == 0)
+        if (_strcmpi(fieldName, m_fields[fieldIndex].name) == 0)
         {
-            m_lastFieldIndex = (int)i;
-            return m_fields[i].value;
+            m_lastFieldIndex = (int)fieldIndex;
+            return m_fields[fieldIndex].value;
         }
     }
     return 0;

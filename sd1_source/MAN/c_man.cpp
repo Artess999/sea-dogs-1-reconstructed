@@ -20,12 +20,12 @@ dword MAN::Init(void *api)
     if (!api)
         return 0;
 
-    m_service2 = (MAN_SERVICE *)m_api->v59(m_api->v50(), 2);
-    if (!m_service2)
+    m_meshService = (MAN_SERVICE *)m_api->v59(m_api->v50(), 2);
+    if (!m_meshService)
         return 0;
 
-    m_service3 = (MAN_SERVICE *)m_api->v59(m_api->v50(), 3);
-    if (!m_service3)
+    m_soundService = (MAN_SERVICE *)m_api->v59(m_api->v50(), 3);
+    if (!m_soundService)
         return 0;
 
     m_extra = (VAPI *)m_api->v60(-1);
@@ -39,79 +39,79 @@ dword MAN::Init(void *api)
         return 0;
 
     m_flags = 27;
-    m_40 = 4;
-    m_api->v29(&m_22CC4);
+    unk_40 = 4;
+    m_api->v29(&m_screenWidth);
     m_api->v62(1, m_id, 2);
 
-    m_22E50 = 30;
-    m_22C74 = 0;
-    m_22C18 = 0;
-    m_22434 = 0;
-    m_2247C = 0;
-    m_22430 = 0;
-    m_22480 = 0;
+    m_stepPeriod = 30;
+    m_visible = 0;
+    unk_22C18 = 0;
+    unk_22434 = 0;
+    unk_2247C = 0;
+    unk_22430 = 0;
+    unk_22480 = 0;
     m_actionId = (dword)m_actions[0].start_action;
     m_actionEnd = (dword)m_actions[0].end_action;
-    m_22464 = 0;
-    m_22470 = 1;
-    m_22C1C = 0;
-    m_22C20 = 0;
-    m_22C24 = 0;
-    m_22C28 = 0;
-    m_22C2C = 0;
-    m_22C30 = 0;
-    m_22C34 = 0;
-    m_22C38 = 0;
-    m_22C3C = 0;
-    m_22C40 = 0;
-    m_22C74 = 0;
-    m_22C44 = 0;
-    m_22C14 = 0;
-    m_22CB8 = 0;
-    m_2332C = 0;
-    m_22F00 = 0;
-    m_22EFC = 0;
-    m_22E90 = 0.0f;
-    m_22E54 = 0.0f;
-    m_22E58 = 0.0f;
-    m_22CBC = 0;
-    m_22CA4 = 0;
-    m_22E4C = 0;
-    m_23330 = 0;
-    m_22C80 = m_api->v42("toolbarB", 0);
+    m_accumulatedTime = 0;
+    unk_22470 = 1;
+    unk_22C1C = 0;
+    m_turnRight = 0;
+    m_turnLeft = 0;
+    unk_22C28 = 0;
+    unk_22C2C = 0;
+    unk_22C30 = 0;
+    unk_22C34 = 0;
+    unk_22C38 = 0;
+    unk_22C3C = 0;
+    unk_22C40 = 0;
+    m_visible = 0;
+    unk_22C44 = 0;
+    unk_22C14 = 0;
+    m_runEnabled = 0;
+    m_collisionBlocked = 0;
+    m_walkBackLatched = 0;
+    m_stepDelay = 0;
+    m_angleOffset = 0.0f;
+    unk_22E54 = 0.0f;
+    unk_22E58 = 0.0f;
+    m_stepRemainder = 0;
+    unk_22CA4 = 0;
+    m_forwardKeyDown = 0;
+    m_lastLookDelta = 0;
+    m_toolbarId = m_api->v42("toolbarB", 0);
 
-    for (int i = 0; i < 17; ++i)
-        m_ring[i] = 1;
+    for (int ringIndex = 0; ringIndex < 17; ++ringIndex)
+        m_actionRing[ringIndex] = 1;
 
-    m_22C9D = 1;
-    m_currentIndex = 0;
-    m_224DC = (dword)-1;
-    m_22C84 = 0;
-    m_22C1C = 0;
-    m_22C98 = 0;
-    m_22C9E = 0;
-    m_22C9F = 0;
-    m_22CA0 = 0;
-    m_22CA1 = 0;
-    m_22CA2 = 0;
-    m_22CA3 = 0;
-    m_22D84 = 0;
-    m_22C9C = 0;
-    m_22D88 = 0;
-    m_22D64 = 0;
-    m_22CB0 = 0;
-    m_22D80 = 0;
-    m_22D8C = 0;
-    m_22D9C = (dword)-2;
-    m_22DA0 = (dword)-2;
-    m_22464 = 0;
-    m_22E94 = 0;
-    m_22E98 = 0;
-    m_22ED0 = 0;
-    m_22ED4 = 0;
-    m_22EE0 = 0;
-    m_22EE4 = 0;
-    m_22F04 = 0;
+    unk_22C9D = 1;
+    m_actionRingIndex = 0;
+    unk_224DC = (dword)-1;
+    unk_22C84 = 0;
+    unk_22C1C = 0;
+    unk_22C98 = 0;
+    unk_22C9E = 0;
+    m_walkForward = 0;
+    unk_22CA0 = 0;
+    m_walkBack = 0;
+    unk_22CA2 = 0;
+    unk_22CA3 = 0;
+    unk_22D84 = 0;
+    unk_22C9C = 0;
+    m_remainingActions = 0;
+    m_modelReady = 0;
+    unk_22CB0 = 0;
+    unk_22D80 = 0;
+    m_updateTime = 0;
+    unk_22D9C = (dword)-2;
+    unk_22DA0 = (dword)-2;
+    m_accumulatedTime = 0;
+    m_controlsLocked = 0;
+    m_scriptedRotation = 0;
+    m_rotateLeftKey = 0;
+    m_rotateRightKey = 0;
+    m_autoTurnLeft = 0;
+    m_isFakel2 = 0;
+    m_idleTime = 0;
     return 1;
 }
 
@@ -120,11 +120,11 @@ dword MAN::ProcessMessage(MESSAGE *message)
     if (!message)
         return 0;
 
-    MAN_PAYLOAD_CURSOR cur = {&message->reserved};
-    MESSAGE_HEAD head = message->head;
-    int type = (int)head.type;
+    MAN_PAYLOAD_CURSOR payloadCursor = {&message->reserved};
+    MESSAGE_HEAD messageHead = message->head;
+    int messageType = (int)messageHead.type;
 
-    switch (type)
+    switch (messageType)
     {
         case 3:
             return 1;
@@ -132,139 +132,140 @@ dword MAN::ProcessMessage(MESSAGE *message)
             m_model->angle = m_model->angle + 3.1415927f;
             return 1;
         case 1919:
-            m_22C74 = cur.words[0];
+            m_visible = payloadCursor.words[0];
             return 1;
         case 2025:
         {
-            dword len = cur.words[0];
-            cur.words += 1;
-            m_22EE4 = 0;
-            memcpy(m_buf_22DF4, cur.bytes, len);
-            cur.bytes += len;
+            dword payloadLength = payloadCursor.words[0];
+            payloadCursor.words += 1;
+            m_isFakel2 = 0;
+            memcpy(m_modelFileName, payloadCursor.bytes, payloadLength);
+            payloadCursor.bytes += payloadLength;
 
-            sprintf(m_path_22E9C, "RESOURCE\\WORLDS\\%s", m_buf_22DF4);
-            m_path_22E9C[strlen(m_path_22E9C) - 4] = 0;
-            strcat(m_path_22E9C, ".idf");
-            LoadActions(m_path_22E9C);
+            sprintf(m_actionsPath, "RESOURCE\\WORLDS\\%s", m_modelFileName);
+            m_actionsPath[strlen(m_actionsPath) - 4] = 0;
+            strcat(m_actionsPath, ".idf");
+            LoadActions(m_actionsPath);
 
-            len = cur.words[0];
-            cur.words += 1;
-            memcpy(m_buf_22F1C, cur.bytes, len);
-            cur.bytes += len;
-            strcpy(m_buf_22DA4, m_buf_22F1C);
-            LoadSnd(m_buf_22DA4);
+            payloadLength = payloadCursor.words[0];
+            payloadCursor.words += 1;
+            memcpy(m_soundName, payloadCursor.bytes, payloadLength);
+            payloadCursor.bytes += payloadLength;
+            strcpy(m_soundFileName, m_soundName);
+            LoadSnd(m_soundFileName);
 
             m_modelId = m_api->v35("model", 2, 0);
             m_model = (MAN_ENTITY_OBJ *)m_api->v40(m_modelId);
             if (m_model)
             {
                 m_api->v08(m_model->m_handle);
-                m_2246C = m_api->v06(1, m_buf_22DF4);
-                m_model->m_handle = m_2246C;
+                m_modelHandle = m_api->v06(1, m_modelFileName);
+                m_model->m_handle = m_modelHandle;
                 m_model->m_flags |= 0x802;
-                m_model->m_134 = (float)m_service2->v19(m_model->m_handle, m_model->m_11C, m_model->m_110);
-                m_model->m_128[0] = 0.0f;
-                m_model->m_128[1] = 0.0f;
-                m_model->m_128[2] = 0.0f;
+                m_model->unk_134 = (float)m_meshService->v19(m_model->m_handle, m_model->unk_11C, m_model->unk_110);
+                m_model->unk_128[0] = 0.0f;
+                m_model->unk_128[1] = 0.0f;
+                m_model->unk_128[2] = 0.0f;
                 m_model->x = 0.0f;
                 m_model->y = 0.0f;
                 m_model->z = 4.0f;
             }
 
-            if (_strcmpi(m_buf_22DF4 + strlen(m_buf_22DF4) - 7, "_fk.cff") == 0)
+            if (_strcmpi(m_modelFileName + strlen(m_modelFileName) - 7, "_fk.cff") == 0)
             {
-                m_22EE4 = 1;
-                dword id = m_api->v35("fakel2", 5, 0);
-                if ((int)id >= 0)
-                    m_api->v46(0x0E, id, (dword)-1, "l", m_modelId);
+                m_isFakel2 = 1;
+                dword fakel2Id = m_api->v35("fakel2", 5, 0);
+                if ((int)fakel2Id >= 0)
+                    m_api->v46(0x0E, fakel2Id, (dword)-1, "l", m_modelId);
             }
 
-            dword count = (dword)m_service2->v20(m_model->m_handle);
+            dword segmentCount = (dword)m_meshService->v20(m_model->m_handle);
             m_sab1Count = 0;
             m_sab2Count = 0;
-            if ((int)count > 0)
+            if ((int)segmentCount > 0)
             {
-                for (int n = 0; n < (int)count; ++n)
+                for (int segmentIndex = 0; segmentIndex < (int)segmentCount; ++segmentIndex)
                 {
-                    MAN_SEGMENT *seg = (MAN_SEGMENT *)m_service2->v21(&m_2249C, &m_224A0, m_model->m_handle, (dword)n);
-                    memcpy(m_buf_22DF4, seg->m_name, 4);
-                    m_buf_22DF4[4] = 0;
-                    m_22D60 = seg;
-                    if (strcmp(m_buf_22DF4, "sab1") == 0)
-                        m_sab1[m_sab1Count++] = seg;
-                    if (strcmp(m_buf_22DF4, "sab2") == 0)
-                        m_sab2[m_sab2Count++] = m_22D60;
+                    MAN_SEGMENT *segment = (MAN_SEGMENT *)m_meshService->v21(&m_segmentPoints, &m_segmentOther,
+                                                                             m_model->m_handle, (dword)segmentIndex);
+                    memcpy(m_modelFileName, segment->m_name, 4);
+                    m_modelFileName[4] = 0;
+                    m_currentSegment = segment;
+                    if (strcmp(m_modelFileName, "sab1") == 0)
+                        m_sab1[m_sab1Count++] = segment;
+                    if (strcmp(m_modelFileName, "sab2") == 0)
+                        m_sab2[m_sab2Count++] = m_currentSegment;
                 }
             }
 
-            m_22C70 = m_2246C;
-            m_service2->v23(m_2246C, 0.0f);
+            m_animationHandle = m_modelHandle;
+            m_meshService->v23(m_modelHandle, 0.0f);
 
-            m_22C54 = cur.words[0];
-            cur.words += 1;
-            m_22C78.w = cur.words[0];
-            cur.words += 1;
-            m_model->x = m_22C78.f;
-            m_22C78.w = cur.words[0];
-            cur.words += 1;
-            m_model->y = m_22C78.f;
-            m_22C78.w = cur.words[0];
-            cur.words += 1;
-            m_model->z = m_22C78.f;
-            m_22C78.w = cur.words[0];
-            cur.words += 1;
-            dword p5 = cur.words[0];
-            m_22CB4 = p5;
-            m_7C = p5;
-            m_model->angle = m_22C78.f;
-            m_value[4] = m_22C78.f;
+            m_collisionTargetId = payloadCursor.words[0];
+            payloadCursor.words += 1;
+            m_payloadValue.w = payloadCursor.words[0];
+            payloadCursor.words += 1;
+            m_model->x = m_payloadValue.f;
+            m_payloadValue.w = payloadCursor.words[0];
+            payloadCursor.words += 1;
+            m_model->y = m_payloadValue.f;
+            m_payloadValue.w = payloadCursor.words[0];
+            payloadCursor.words += 1;
+            m_model->z = m_payloadValue.f;
+            m_payloadValue.w = payloadCursor.words[0];
+            payloadCursor.words += 1;
+            dword payloadParam = payloadCursor.words[0];
+            unk_22CB4 = payloadParam;
+            unk_7C = payloadParam;
+            m_model->angle = m_payloadValue.f;
+            m_value[4] = m_payloadValue.f;
             m_value[0] = m_model->x;
             m_value[2] = m_model->z;
             m_value[1] = m_model->y;
 
-            m_service2->v23(m_2246C, 1.0f);
+            m_meshService->v23(m_modelHandle, 1.0f);
 
-            m_ring[(m_currentIndex + 1) % 15] = 27;
+            m_actionRing[(m_actionRingIndex + 1) % 15] = 27;
             m_actionId = 0;
             m_actionEnd = 0;
-            m_22D64 = 1;
+            m_modelReady = 1;
 
-            int repeat = 30;
+            int repeatCount = 30;
             do
             {
                 m_api->v46(5435, m_api->v42("cam_city", 0), 0, "ff", m_model->x, m_model->z);
-            } while (--repeat);
+            } while (--repeatCount);
 
-            m_api->v46(0x0E, m_api->v35("shadow", 4, 0), m_id, "ll", m_modelId, m_22C54);
+            m_api->v46(0x0E, m_api->v35("shadow", 4, 0), m_id, "ll", m_modelId, m_collisionTargetId);
 
             return 1;
         }
         case 3026:
-            m_model->x = m_158;
-            m_model->z = m_15C;
-            m_model->angle = m_160;
+            m_model->x = m_cachedX;
+            m_model->z = m_cachedZ;
+            m_model->angle = m_cachedAngle;
             return 1;
         case 9100:
-            m_22E90 = 0.0f;
-            m_22E94 = 1;
-            m_22C20 = 0;
-            m_22C24 = 0;
-            m_22E4C = 0;
+            m_angleOffset = 0.0f;
+            m_controlsLocked = 1;
+            m_turnRight = 0;
+            m_turnLeft = 0;
+            m_forwardKeyDown = 0;
             return 1;
         case 9111:
-            m_22E90 = 0.0f;
-            m_22E94 = 0;
+            m_angleOffset = 0.0f;
+            m_controlsLocked = 0;
             return 1;
         case 9191:
-            m_22CB8 = 0;
-            m_22C9F = 0;
+            m_runEnabled = 0;
+            m_walkForward = 0;
             return 1;
         case 9211:
-            m_22EEC = cur.words[0];
-            m_22EF0 = 0.0f;
-            m_22EE8 = m_model->angle;
-            m_22E94 = 1;
-            m_22E98 = 1;
+            m_rotationTarget = payloadCursor.words[0];
+            m_rotationStep = 0.0f;
+            m_rotationStartAngle = m_model->angle;
+            m_controlsLocked = 1;
+            m_scriptedRotation = 1;
             return 1;
         default:
             return 1;
@@ -282,44 +283,44 @@ dword MAN::f5(dword msg, dword wParam, dword lParam)
     {
         case 0x100:
         {
-            int idx = m_controls->Find(1, (int)wParam);
-            idx -= 24;
-            if ((unsigned int)idx > 15)
+            int controlIndex = m_controls->Find(1, (int)wParam);
+            controlIndex -= 24;
+            if ((unsigned int)controlIndex > 15)
                 return 1;
-            switch (idx)
+            switch (controlIndex)
             {
                 case 0:
-                    m_22F04 = 0;
-                    if (!m_22E94)
-                        m_22C9F = 1;
-                    m_22E4C = 1;
+                    m_idleTime = 0;
+                    if (!m_controlsLocked)
+                        m_walkForward = 1;
+                    m_forwardKeyDown = 1;
                     return 1;
                 case 1:
-                    m_22F04 = 0;
-                    if (!m_22E94)
+                    m_idleTime = 0;
+                    if (!m_controlsLocked)
                     {
-                        m_22CA1 = 1;
-                        m_22F00 = 1;
+                        m_walkBack = 1;
+                        m_walkBackLatched = 1;
                     }
                     return 1;
                 case 2:
-                    m_22EFC = 0;
-                    m_22CB8 = 1;
+                    m_stepDelay = 0;
+                    m_runEnabled = 1;
                     return 1;
                 case 3:
                     m_api->v46(0x0B80, m_api->v42("land_sector", 0), 0, 0, 0);
                     return 1;
                 case 14:
                     m_model->angle -= 0.062831856f;
-                    m_22F04 = 0;
-                    m_22ED4 = 0;
-                    m_22ED0 = 1;
+                    m_idleTime = 0;
+                    m_rotateRightKey = 0;
+                    m_rotateLeftKey = 1;
                     return 1;
                 case 15:
                     m_model->angle += 0.062831856f;
-                    m_22F04 = 0;
-                    m_22ED0 = 0;
-                    m_22ED4 = 1;
+                    m_idleTime = 0;
+                    m_rotateLeftKey = 0;
+                    m_rotateRightKey = 1;
                     return 1;
                 default:
                     return 1;
@@ -327,21 +328,21 @@ dword MAN::f5(dword msg, dword wParam, dword lParam)
         }
         case 0x101:
         {
-            int idx = m_controls->Find(1, (int)wParam);
-            idx -= 24;
-            switch (idx)
+            int controlIndex = m_controls->Find(1, (int)wParam);
+            controlIndex -= 24;
+            switch (controlIndex)
             {
                 case 0:
-                    m_22C9F = 0;
-                    m_22E4C = 0;
+                    m_walkForward = 0;
+                    m_forwardKeyDown = 0;
                     return 1;
                 case 1:
-                    m_22CA1 = 0;
-                    m_22F00 = 0;
+                    m_walkBack = 0;
+                    m_walkBackLatched = 0;
                     return 1;
                 case 2:
-                    m_22EFC = 0;
-                    m_22CB8 = 0;
+                    m_stepDelay = 0;
+                    m_runEnabled = 0;
                     return 1;
                 default:
                     return 1;
@@ -349,38 +350,38 @@ dword MAN::f5(dword msg, dword wParam, dword lParam)
         }
         case 0x200:
         {
-            if (!m_22E94)
+            if (!m_controlsLocked)
             {
-                int x = (int)(lParam & 0xFFFF);
-                int y = (int)(lParam >> 16);
-                m_224B8 = (float)x;
-                m_224C4 = (float)y;
+                int mouseX = (int)(lParam & 0xFFFF);
+                int mouseY = (int)(lParam >> 16);
+                m_mouseX = (float)mouseX;
+                m_mouseY = (float)mouseY;
 
-                int point[2];
-                m_api->v78(point);
-                m_224BC = (float)point[0];
-                m_224C8 = (float)point[1];
-                m_224B4 = (m_224B8 - m_224BC) * 0.0015f;
-                m_224C0 = (m_224C4 - m_224C8) * 0.0015f;
+                int cursorPoint[2];
+                m_api->v78(cursorPoint);
+                m_cursorX = (float)cursorPoint[0];
+                m_cursorY = (float)cursorPoint[1];
+                m_lookDeltaX = (m_mouseX - m_cursorX) * 0.0015f;
+                m_lookDeltaY = (m_mouseY - m_cursorY) * 0.0015f;
 
-                if (m_gameInfo->m_flagsA8 & 1)
-                    m_224B4 = -m_224B4;
-                if (m_gameInfo->m_flagsA8 & 2)
-                    m_224C0 = -m_224C0;
+                if (m_gameInfo->m_mouseInvertFlags & 1)
+                    m_lookDeltaX = -m_lookDeltaX;
+                if (m_gameInfo->m_mouseInvertFlags & 2)
+                    m_lookDeltaY = -m_lookDeltaY;
 
-                m_23330 = m_224B4;
-                m_model->angle += m_224B4;
+                m_lastLookDelta = m_lookDeltaX;
+                m_model->angle += m_lookDeltaX;
             }
 
-            m_22ED0 = 0;
-            m_22ED4 = 0;
-            if (m_224B4 != 0.0f && m_224C0 != 0.0f)
-                m_22F04 = 0;
-            if (m_224B4 > 0.1f)
-                m_22ED0 = 1;
-            if (m_224B4 < -0.1f)
+            m_rotateLeftKey = 0;
+            m_rotateRightKey = 0;
+            if (m_lookDeltaX != 0.0f && m_lookDeltaY != 0.0f)
+                m_idleTime = 0;
+            if (m_lookDeltaX > 0.1f)
+                m_rotateLeftKey = 1;
+            if (m_lookDeltaX < -0.1f)
             {
-                m_22ED4 = 1;
+                m_rotateRightKey = 1;
                 return 1;
             }
             return 1;
