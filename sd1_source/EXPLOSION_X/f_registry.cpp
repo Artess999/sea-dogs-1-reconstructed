@@ -7,7 +7,7 @@ extern char g_particle2[];
 extern char g_particle3[];
 extern char g_particle4[];
 
-static char *s_particle_names[5] = {g_particle0, g_particle1, g_particle2, g_particle3, g_particle4};
+static char *s_particleTextureNames[5] = {g_particle0, g_particle1, g_particle2, g_particle3, g_particle4};
 
 char g_particle0[] = "particle0.cff";
 char g_particle1[] = "particle1.cff";
@@ -39,20 +39,20 @@ char EXPLOSION_X_REGISTRY::EnsureTextures(VAPI *api)
     int count = 0;
     while (count < 5)
     {
-        dword handle = api->v06(1, s_particle_names[count]);
+        dword handle = api->v06(1, s_particleTextureNames[count]);
         m_textures[count] = (long)handle;
         if ((long)handle < 0)
         {
             --count;
             if (count >= 0)
             {
-                long *p = &m_textures[count];
-                int n = count + 1;
+                long *texturePtr = &m_textures[count];
+                int remaining = count + 1;
                 do
                 {
-                    api->v08((dword)*p);
-                    --p;
-                } while (--n);
+                    api->v08((dword)*texturePtr);
+                    --texturePtr;
+                } while (--remaining);
             }
             return 0;
         }

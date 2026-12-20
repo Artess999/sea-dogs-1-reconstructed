@@ -4,11 +4,11 @@
 #include "EXPLOSION_X.h"
 
 // The "fire.tf" texture handle shared by all sprite effects (init -1).
-static long g_texture = -1;
+static long g_fireTexture = -1;
 
 EXPLOSION_X_ITEM::EXPLOSION_X_ITEM(EXPLOSION_X_MANAGER *owner)
 {
-    m_parent = 0;
+    m_sparkState = 0;
     m_owner = owner;
 }
 
@@ -22,21 +22,21 @@ dword EXPLOSION_X_ITEM::Init(void *api, void *parent)
     if (!m_service)
         return 0;
 
-    m_timer = 5.0f;
-    m_accum = 0.0f;
+    m_spawnTimer = 5.0f;
+    m_spawnAccumulator = 0.0f;
 
     for (int i = 0; i < 64; ++i)
     {
         EXPLOSION_X_FX_PARTICLE *p = &m_particles[i];
-        p->limit = 1.0f;
-        p->counter = 2.0f;
-        p->ratio = 2.0f;
+        p->lifetime = 1.0f;
+        p->age = 2.0f;
+        p->lifeFraction = 2.0f;
     }
 
-    if (g_texture == -1)
-        g_texture = (long)m_service->v06((char *)"fire.tf");
+    if (g_fireTexture == -1)
+        g_fireTexture = (long)m_service->v06((char *)"fire.tf");
 
-    m_parent = (EXPLOSION_X_SPARK_STATE *)parent;
+    m_sparkState = (EXPLOSION_X_SPARK_STATE *)parent;
     return 1;
 }
 
@@ -45,10 +45,10 @@ dword EXPLOSION_X_ITEM::Draw()
     for (int i = 63; i >= 0; --i)
     {
         EXPLOSION_X_FX_PARTICLE *p = &m_particles[i];
-        if (p->ratio < 1.0f)
+        if (p->lifeFraction < 1.0f)
         {
-            int frame = (int)(p->ratio * 12.0f);
-            m_service->v11(p->x, p->y, p->z, 0.07f, (dword)g_texture, 1.0f, 4, 4, frame);
+            int frame = (int)(p->lifeFraction * 12.0f);
+            m_service->v11(p->x, p->y, p->z, 0.07f, (dword)g_fireTexture, 1.0f, 4, 4, frame);
         }
     }
     return 1;
@@ -56,39 +56,43 @@ dword EXPLOSION_X_ITEM::Draw()
 
 dword EXPLOSION_X_ITEM::Realize(float dt)
 {
-    m_timer -= dt;
+    m_spawnTimer -= dt;
 
-    if (m_timer > 0.0f)
+    if (m_spawnTimer > 0.0f)
     {
-        float add = (float)(rand() - 0x3FFF) * 0.000274666585f + 9.0f;
-        float acc = add * dt + m_accum;
-        long count = (long)acc;
-        m_accum = acc - (float)count;
+        float spawnRate = (float)(rand() - 0x3FFF) * 0.000274666585f + 9.0f;
+        float accumulated = spawnRate * dt + m_spawnAccumulator;
+        long spawnCount = (long)accumulated;
+        m_spawnAccumulator = accumulated - (float)spawnCount;
 
-        if (m_parent->y >= 0.0f && count > 0)
+        if (m_sparkState->y >= 0.0f && spawnCount > 0)
         {
-            float len, scale;
-            for (long n = 0; n < count; ++n)
+            float dirLength, dirScale;
+            for (long n = 0; n < spawnCount; ++n)
             {
                 for (int slot = 0; slot < 64; ++slot)
                 {
-                    if (m_particles[slot].ratio >= 1.0f)
+                    if (m_particles[slot].lifeFraction >= 1.0f)
                     {
-                        m_particles[slot].x = (float)(rand() - 0x3FFF) * 0.00000091555529f + m_parent->x;
-                        m_particles[slot].y = (float)(rand() - 0x3FFF) * 0.00000091555529f + m_parent->y;
-                        m_particles[slot].z = (float)(rand() - 0x3FFF) * 0.00000091555529f + m_parent->z;
+                        m_particles[slot].x = (float)(rand() - 0x3FFF) * 0.00000091555529f + m_sparkState->x;
+                        m_particles[slot].y = (float)(rand() - 0x3FFF) * 0.00000091555529f + m_sparkState->y;
+                        m_particles[slot].z = (float)(rand() - 0x3FFF) * 0.00000091555529f + m_sparkState->z;
 
-                        len = (float)sqrt(m_parent->m_58 * m_parent->m_58 + m_parent->m_5C * m_parent->m_5C
-                                          + m_parent->m_60 * m_parent->m_60);
-                        scale = 0.1f / len;
+                        dirLength = (float)sqrt(m_sparkState->angleX * m_sparkState->angleX
+                                                + m_sparkState->angleY * m_sparkState->angleY
+                                                + m_sparkState->angleZ * m_sparkState->angleZ);
+                        dirScale = 0.1f / dirLength;
 
-                        m_particles[slot].vx = (float)(rand() - 0x3FFF) * 0.00000091555529f + scale * m_parent->m_58;
-                        m_particles[slot].vy = (float)(rand() - 0x3FFF) * 0.00000091555529f + scale * m_parent->m_5C;
-                        m_particles[slot].vz = (float)(rand() - 0x3FFF) * 0.00000091555529f + scale * m_parent->m_60;
+                        m_particles[slot].vx =
+                            (float)(rand() - 0x3FFF) * 0.00000091555529f + dirScale * m_sparkState->angleX;
+                        m_particles[slot].vy =
+                            (float)(rand() - 0x3FFF) * 0.00000091555529f + dirScale * m_sparkState->angleY;
+                        m_particles[slot].vz =
+                            (float)(rand() - 0x3FFF) * 0.00000091555529f + dirScale * m_sparkState->angleZ;
 
-                        m_particles[slot].limit = (float)(rand() - 0x3FFF) * 0.000021362956f + 1.0f;
-                        m_particles[slot].counter = 0.0f;
-                        m_particles[slot].ratio = 0.0f;
+                        m_particles[slot].lifetime = (float)(rand() - 0x3FFF) * 0.000021362956f + 1.0f;
+                        m_particles[slot].age = 0.0f;
+                        m_particles[slot].lifeFraction = 0.0f;
                         break;
                     }
                 }
@@ -100,19 +104,19 @@ dword EXPLOSION_X_ITEM::Realize(float dt)
     for (int i = 63; i >= 0; --i)
     {
         EXPLOSION_X_FX_PARTICLE *p = &m_particles[i];
-        if (p->ratio < 1.0f)
+        if (p->lifeFraction < 1.0f)
         {
             p->x += dt * p->vx;
             p->y += dt * p->vy;
             p->z += dt * p->vz;
-            p->counter += dt;
-            p->ratio = p->counter / p->limit;
-            if (p->ratio < 1.0)
+            p->age += dt;
+            p->lifeFraction = p->age / p->lifetime;
+            if (p->lifeFraction < 1.0)
                 ++alive;
         }
     }
 
-    if (alive == 0 && m_timer < 0.0f)
+    if (alive == 0 && m_spawnTimer < 0.0f)
         delete this;
 
     return 1;
