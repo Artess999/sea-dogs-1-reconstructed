@@ -5,10 +5,10 @@
 
 FAKEL_BASE::FAKEL_BASE()
 {
-    memset(m_84, 0, 0x40);
-    memset(m_104, 0, 0x0C);
+    memset(m_matrix, 0, 0x40);
+    memset(unk_104, 0, 0x0C);
     memset(&m_pos, 0, 0x18);
-    m_18 = 1;
+    unk_18 = 1;
     m_handle = -1;
 }
 
@@ -28,14 +28,14 @@ dword FAKEL_BASE::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword FAKEL_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
+dword FAKEL_BASE::SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5)
 {
-    m_pos.bits[0] = a;
-    m_pos.bits[1] = b;
-    m_pos.bits[2] = c;
-    m_dir.bits[0] = d;
-    m_dir.bits[1] = e;
-    m_dir.bits[2] = f;
+    m_pos.bits[0] = value0;
+    m_pos.bits[1] = value1;
+    m_pos.bits[2] = value2;
+    m_dir.bits[0] = value3;
+    m_dir.bits[1] = value4;
+    m_dir.bits[2] = value5;
     return 1;
 }
 
@@ -45,7 +45,7 @@ dword FAKEL_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FAKEL_BASE::f4(dword a, dword b)
+dword FAKEL_BASE::f4(dword, dword)
 {
     return 1;
 }
@@ -57,53 +57,53 @@ __declspec(dllexport) Entity *CreateEntity()
 
 dword FAKEL::Init(void *api)
 {
-    m_170 = api;
+    m_api = api;
     if (!api)
         return 0;
 
-    m_174 = (SERVICE *)((VAPI *)m_170)->v59(((VAPI *)m_170)->v50(), 2);
-    if (!m_174)
+    m_service = (SERVICE *)((VAPI *)m_api)->v59(((VAPI *)m_api)->v50(), 2);
+    if (!m_service)
         return 0;
 
     m_flags = 0x11;
-    m_15C = m_174->v06("fire1.tf");
-    if (m_15C == -1)
+    m_texture = m_service->v06("fire1.tf");
+    if (m_texture == -1)
         return 0;
 
-    m_16C = 0.07f;
-    m_158 = 0;
-    m_160 = 0;
-    m_168 = 0;
-    m_164 = 0;
+    m_verticalOffset = 0.07f;
+    unk_158 = 0;
+    m_active = 0;
+    m_clock = 0;
+    m_frame = 0;
 
-    long frame = 16 * rand() / 0x7FFF;
+    long frameIndex = 16 * rand() / 0x7FFF;
 
-    m_164 = frame;
-    if (frame > 15)
-        m_164 = 15;
+    m_frame = frameIndex;
+    if (frameIndex > 15)
+        m_frame = 15;
     return 1;
 }
 
-dword FAKEL::f4(dword a, dword b)
+dword FAKEL::f4(dword, dword)
 {
 
-    if (!m_160)
+    if (!m_active)
         return -1;
 
     VEC3_UNION pos;
 
     pos.x = m_pos.x;
-    pos.y = m_pos.y + m_16C;
+    pos.y = m_pos.y + m_verticalOffset;
     pos.z = m_pos.z;
 
-    m_174->v27(0x0F, 0);
-    m_174->v27(0x1B, 1);
-    m_174->v27(0x13, 0x0A);
-    m_174->v27(0x14, 2);
-    m_174->v27(0x0E, 0);
-    m_174->v11(pos.x, pos.y, pos.z, 0.2f, (dword)m_15C, 1.0f, 4, 4, (dword)m_164);
-    m_174->v27(0x0E, 1);
-    m_174->v27(0x1B, 0);
+    m_service->v27(0x0F, 0);
+    m_service->v27(0x1B, 1);
+    m_service->v27(0x13, 0x0A);
+    m_service->v27(0x14, 2);
+    m_service->v27(0x0E, 0);
+    m_service->v11(pos.x, pos.y, pos.z, 0.2f, (dword)m_texture, 1.0f, 4, 4, (dword)m_frame);
+    m_service->v27(0x0E, 1);
+    m_service->v27(0x1B, 0);
     return 1;
 }
 
@@ -123,24 +123,24 @@ dword FAKEL::ProcessMessage(MESSAGE *message)
         m_pos.z = *cursor.floats;
         m_dir.y = 1.0f;
         m_dir.z = 0.0f;
-        m_16C = 0.07f;
-        m_160 = 1;
+        m_verticalOffset = 0.07f;
+        m_active = 1;
     }
     return 1;
 }
 
 dword FAKEL::Realize(dword delta)
 {
-    if (!m_160)
+    if (!m_active)
         return -1;
 
-    m_168 += delta;
-    if (m_168 >= 0x64)
+    m_clock += delta;
+    if (m_clock >= 0x64)
     {
-        m_164++;
-        m_168 = 0;
-        if (m_164 >= 0x10)
-            m_164 = 0;
+        m_frame++;
+        m_clock = 0;
+        if (m_frame >= 0x10)
+            m_frame = 0;
     }
     return 1;
 }
