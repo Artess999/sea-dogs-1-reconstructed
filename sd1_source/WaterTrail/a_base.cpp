@@ -5,9 +5,9 @@
 WATER_TRAIL_BASE::WATER_TRAIL_BASE()
 {
     memset(m_matrix, 0, sizeof(m_matrix));
-    memset(m_104, 0, sizeof(m_104));
+    memset(unk_104, 0, sizeof(unk_104));
     memset(m_value, 0, sizeof(m_value));
-    m_18 = 1;
+    unk_18 = 1;
     m_handle = -1;
 }
 
@@ -17,14 +17,14 @@ dword WATER_TRAIL_BASE::Init(void *api)
     return 1;
 }
 
-dword WATER_TRAIL_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
+dword WATER_TRAIL_BASE::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
-    m_value[0] = v0;
-    m_value[1] = v1;
-    m_value[2] = v2;
-    m_value[3] = v3;
-    m_value[4] = v4;
-    m_value[5] = v5;
+    m_value[0] = value0;
+    m_value[1] = value1;
+    m_value[2] = value2;
+    m_value[3] = value3;
+    m_value[4] = value4;
+    m_value[5] = value5;
     return 1;
 }
 
@@ -44,7 +44,7 @@ dword WATER_TRAIL_BASE::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword WATER_TRAIL_BASE::f4(dword a, dword b)
+dword WATER_TRAIL_BASE::f4(dword, dword)
 {
     return 1;
 }
@@ -65,28 +65,28 @@ char g_coordinatorClass[] = "coordinator";
 char g_seaName[] = "sea";
 
 TRAIL_SEA *g_sea;
-dword g_bb24;
+dword g_unk_bb24;
 TRAIL_LINE g_lineB;
 dword g_polyCount;
 TRAIL_TRIANGLE_RECORD g_renderTriangles[2048];
 TRAIL_LINE g_edge2Line;
-dword g_47B44;
+dword g_unk_47B44;
 TRAIL_INDEX g_indices[2048];
 TRAIL_LINE g_edge1Line;
 int g_candidates[8096];
-float g_579D4;
-float g_579D8;
-dword g_579DC;
-float g_579E0;
-dword g_579E4;
+float g_centerDistanceB;
+float g_edgeLengthScale;
+dword g_projectionMode;
+float g_centerDistanceA;
+dword g_unk_579E4;
 TRAIL_CLIP_VERTEX g_polyBufferA[16];
 TRAIL_CLIP_VERTEX g_polyBufferB[16];
 float g_centerX;
 float g_centerZ;
 TRAIL_LINE g_lineA;
-dword g_57C7C;
+dword g_unk_57C7C;
 TRAIL_RENDER_DESC g_renderDesc;
 TRAIL_SEA *g_seaObject;
 float *g_colorPtr;
-byte g_dead_57CE8[0x204];
+byte g_unk_57CE8[0x204];
 byte g_dropCandidate;

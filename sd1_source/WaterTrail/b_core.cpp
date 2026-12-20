@@ -8,8 +8,8 @@
 
 WATER_TRAIL_CORE::WATER_TRAIL_CORE()
 {
-    m_4104 = 0;
-    m_410C = 0;
+    accumTime = 0;
+    started = 0;
     for (int i = 0; i < 64; ++i)
         m_counts[i] = rand() & 3;
 }
@@ -18,23 +18,23 @@ WATER_TRAIL_CORE::~WATER_TRAIL_CORE()
 {
 }
 
-void WATER_TRAIL_CORE::SetField34(float value)
+void WATER_TRAIL_CORE::SetTrailOffset(float value)
 {
     for (int i = 0; i < 128; ++i)
-        m_points[i].m_34 = value;
+        m_points[i].trailOffset = value;
 }
 
-void WATER_TRAIL_CORE::SetField28(float value)
+void WATER_TRAIL_CORE::SetBaseSize(float value)
 {
-    float v = value * 0.8f;
-    TRAIL_POINT *p = m_points;
-    int n = 128;
+    float scaledValue = value * 0.8f;
+    TRAIL_POINT *point = m_points;
+    int remaining = 128;
     do
     {
-        p->m_3D = 0;
-        p->m_28 = v;
-        ++p;
-    } while (--n);
+        point->autoSize = 0;
+        point->baseSize = scaledValue;
+        ++point;
+    } while (--remaining);
 }
 
 int WATER_TRAIL_CORE::Spawn(int trailIndex, float px, float pz, float power, float sinv, float cosv, float size,
@@ -59,69 +59,69 @@ int WATER_TRAIL_CORE::Spawn(int trailIndex, float px, float pz, float power, flo
     return m_points[trailIndex].Reset(selected, px, pz, power, sinv, cosv, size, pAx, pAz);
 }
 
-void WATER_TRAIL_CORE::Update(dword delta, float *pA, float *pB, float sinv, float cosv, float power)
+void WATER_TRAIL_CORE::Update(dword delta, float *pointA, float *pointB, float sinv, float cosv, float power)
 {
-    float v8 = m_4108 + 0.5f;
-    if (v8 < 0.01f)
-        v8 = 0.01f;
-    m_4118 = TruncToDword(10.0f / v8);
-    m_4104 += delta;
-    float dt = (float)delta * 0.001f;
+    float adjustedSize = pointSize + 0.5f;
+    if (adjustedSize < 0.01f)
+        adjustedSize = 0.01f;
+    spawnInterval = TruncToDword(10.0f / adjustedSize);
+    accumTime += delta;
+    float deltaSeconds = (float)delta * 0.001f;
     for (int i = 0; i < 128; ++i)
-        m_points[i].Update(dt);
-    (void)g_sea->WaveHeight(pA[0], pA[2]);
+        m_points[i].Update(deltaSeconds);
+    (void)g_sea->WaveHeight(pointA[0], pointA[2]);
 
     if (power <= 0.025f)
     {
-        m_410C = 0;
+        started = 0;
         return;
     }
 
-    float ax = pA[0], ay = pA[1], az = pA[2];
-    float bx = pB[0], by = pB[1], bz = pB[2];
+    float ax = pointA[0], ay = pointA[1], az = pointA[2];
+    float bx = pointB[0], by = pointB[1], bz = pointB[2];
     for (int j = 0; j < 8; ++j)
     {
-        float mx = (bx + ax) * 0.5f;
-        float my = (by + ay) * 0.5f;
-        float mz = (bz + az) * 0.5f;
-        if (g_sea->WaveHeight(mx, mz) <= my)
+        float sampleX = (bx + ax) * 0.5f;
+        float sampleY = (by + ay) * 0.5f;
+        float sampleZ = (bz + az) * 0.5f;
+        if (g_sea->WaveHeight(sampleX, sampleZ) <= sampleY)
         {
-            bx = mx;
-            by = my;
-            bz = mz;
+            bx = sampleX;
+            by = sampleY;
+            bz = sampleZ;
         }
         else
         {
-            ax = mx;
-            ay = my;
-            az = mz;
+            ax = sampleX;
+            ay = sampleY;
+            az = sampleZ;
         }
     }
-    float midx = (bx + ax) * 0.5f;
-    float midy = (by + ay) * 0.5f;
-    float midz = (bz + az) * 0.5f;
+    float midX = (bx + ax) * 0.5f;
+    float midY = (by + ay) * 0.5f;
+    float midZ = (bz + az) * 0.5f;
 
-    if (!m_410C)
+    if (!started)
     {
-        Spawn(128, midx, midz, power, sinv, cosv, m_4108, pA[0], pA[2]);
-        m_4110 = midx;
-        m_4114 = midz;
-        m_410C = 1;
-        m_4104 = 0;
+        Spawn(128, midX, midZ, power, sinv, cosv, pointSize, pointA[0], pointA[2]);
+        lastX = midX;
+        lastZ = midZ;
+        started = 1;
+        accumTime = 0;
         return;
     }
 
-    dword frames = m_4104 / m_4118;
-    float lastX = m_4110;
-    float lastZ = m_4114;
+    dword frames = accumTime / spawnInterval;
+    float lastSpawnX = lastX;
+    float lastSpawnZ = lastZ;
     if (frames)
     {
-        float stepX = (midx - lastX) / (float)frames;
-        float stepY = (midy - ay) / (float)frames;
-        float stepZ = (midz - lastZ) / (float)frames;
-        float px = lastX + stepX;
-        float py = ay + stepY;
-        float pz = lastZ + stepZ;
+        float stepX = (midX - lastSpawnX) / (float)frames;
+        float stepY = (midY - ay) / (float)frames;
+        float stepZ = (midZ - lastSpawnZ) / (float)frames;
+        float spawnX = lastSpawnX + stepX;
+        float spawnY = ay + stepY;
+        float spawnZ = lastSpawnZ + stepZ;
         while (frames > 0)
         {
             int index = 0;
@@ -133,16 +133,16 @@ void WATER_TRAIL_CORE::Update(dword delta, float *pA, float *pB, float sinv, flo
             }
             if (index >= 128)
                 break;
-            Spawn(index, px, pz, power, sinv, cosv, m_4108, pA[0], pA[2]);
-            px += stepX;
-            m_4104 -= m_4118;
+            Spawn(index, spawnX, spawnZ, power, sinv, cosv, pointSize, pointA[0], pointA[2]);
+            spawnX += stepX;
+            accumTime -= spawnInterval;
             --frames;
-            py += stepY;
-            pz += stepZ;
+            spawnY += stepY;
+            spawnZ += stepZ;
         }
     }
-    m_4110 = midx;
-    m_4114 = midz;
+    lastX = midX;
+    lastZ = midZ;
 }
 
 void WATER_TRAIL_CORE::Render(SERVICE *renderer, float alpha, float *color)
