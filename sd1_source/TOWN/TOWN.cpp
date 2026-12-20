@@ -140,7 +140,7 @@ dword TOWN::Init(void *apiArg)
     {
         for (int col = 0; col < 8; ++col)
         {
-            sprintf(framePath, g_strFramesSDTga, aUpLine[col], row);
+            sprintf(framePath, g_strFramesSDTga, g_frameLineNames[col], row);
             g_frameImages[row][col] = (dword)TWN_LoadImage(framePath, g_emptyFramePrefix);
         }
     }

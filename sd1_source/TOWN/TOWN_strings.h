@@ -384,7 +384,7 @@ extern char g_strFormatStr_13[3];
 extern char g_strTartana[8];
 extern char g_strButtonImageSuffixes[4][20];
 extern char g_strJonhGorynuch[14];
-extern char aUpLine[8][16];
+extern char g_frameLineNames[8][16];
 extern char g_strDecorNames[7][16];
 extern char g_strResourceIniTownIni[22];
 extern char g_strErrorNotFoundIniTownIni[31];

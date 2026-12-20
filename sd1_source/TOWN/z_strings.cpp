@@ -386,8 +386,8 @@ char g_strFormatStr_13[3] = "%s";
 char g_strTartana[8] = "tartana";
 char g_strButtonImageSuffixes[4][20] = {"-nor", "-hi", "-down", "-dis"};
 char g_strJonhGorynuch[14] = "Jonh Gorynuch";
-char aUpLine[8][16] = {"up-line",      "down-line",     "left-line",      "right-line",
-                       "up-left-ugol", "up-right-ugol", "down-left-ugol", "down-right-ugol"};
+char g_frameLineNames[8][16] = {"up-line",      "down-line",     "left-line",      "right-line",
+                                "up-left-ugol", "up-right-ugol", "down-left-ugol", "down-right-ugol"};
 char g_strDecorNames[7][16] = {"left", "line", "center", "right", "up", "down", "vline"};
 char g_strResourceIniTownIni[22] = "RESOURCE\\INI\\town.ini";
 char g_strErrorNotFoundIniTownIni[31] = "ERROR: Not found INI\\town.ini\n";

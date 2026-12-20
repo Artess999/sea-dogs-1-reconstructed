@@ -145,7 +145,7 @@ int __fastcall ParseLayoutPosition(const char *layout, RECT *rect, int *xOut, in
 // 0x10006630: parse a text/image format descriptor.
 int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface, MENU_UI_SLOT *slot)
 {
-    UI_FORMAT_BLOCK *Format = (UI_FORMAT_BLOCK *)slot;
+    UI_FORMAT_BLOCK *formatBlock = (UI_FORMAT_BLOCK *)slot;
     int scaleFlag = 1;
     int hasImage = 0;
     int fontSize;
@@ -166,10 +166,10 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
     const char *found;
     const char *rest;
 
-    if (!Format)
+    if (!formatBlock)
         return 0;
-    memset(Format, 0, 0x1D0);
-    Format->surfaces[0] = (dword)-1234;
+    memset(formatBlock, 0, 0x1D0);
+    formatBlock->surfaces[0] = (dword)-1234;
     layout = g_menuPath->GetKey(app, key);
     if (!strlen(layout))
         return 0;
@@ -188,7 +188,7 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
     {
         CopyToken(found, fileName, g_strQuote);
         newSurface = LoadImageCached(fileName, g_pathPrefix);
-        Format->surfaces[0] = (dword)newSurface;
+        formatBlock->surfaces[0] = (dword)newSurface;
         g_api2d->GetSpriteRect((dword)newSurface, &imageRect);
         hasImage = 1;
     }
@@ -203,8 +203,8 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
     found = FindLayoutToken(layout, g_strTxt);
     if (found)
     {
-        CopyToken(found, Format->head.text, g_strQuote_2);
-        g_menuFont->MeasureText(fontName, fontSize, 0, Format->head.text, &textWidth, &textHeight);
+        CopyToken(found, formatBlock->head.text, g_strQuote_2);
+        g_menuFont->MeasureText(fontName, fontSize, 0, formatBlock->head.text, &textWidth, &textHeight);
         textRect.top = 0;
         textRect.left = 0;
         textRect.right = textWidth;
@@ -214,8 +214,8 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
     found = FindLayoutToken(layout, g_strRun);
     if (found)
     {
-        CopyToken(found, Format->run, g_strQuote_3);
-        _strlwr(Format->run);
+        CopyToken(found, formatBlock->run, g_strQuote_3);
+        _strlwr(formatBlock->run);
     }
 
     found = FindLayoutToken(layout, g_strRgbfont);
@@ -233,32 +233,34 @@ int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface
         if (surface >= 0)
         {
             rc = imageRect;
-            ParseLayoutPosition(layout, &rc, &Format->x, &Format->y);
-            OffsetRect(&rc, Format->x, Format->y);
-            DrawImageRect(surface, (int)Format->surfaces[0], &rc, 1);
+            ParseLayoutPosition(layout, &rc, &formatBlock->x, &formatBlock->y);
+            OffsetRect(&rc, formatBlock->x, formatBlock->y);
+            DrawImageRect(surface, (int)formatBlock->surfaces[0], &rc, 1);
         }
     }
-    else if (!strlen(Format->head.text))
+    else if (!strlen(formatBlock->head.text))
     {
         return 1;
     }
 
     rc = textRect;
-    ParseLayoutPosition(layout, &rc, &Format->x, &Format->y);
-    oldSurface = Format->surfaces[0];
-    if (strlen(Format->head.text))
+    ParseLayoutPosition(layout, &rc, &formatBlock->x, &formatBlock->y);
+    oldSurface = formatBlock->surfaces[0];
+    if (strlen(formatBlock->head.text))
     {
         newSurface = CreateTrackedSurface(&rc);
-        Format->surfaces[0] = (dword)newSurface;
+        formatBlock->surfaces[0] = (dword)newSurface;
         if (hasImage)
             DrawImageAt(newSurface, (int)oldSurface, 0, 0, 0);
     }
-    OffsetRect(&rc, Format->x, Format->y);
+    OffsetRect(&rc, formatBlock->x, formatBlock->y);
 
-    MenuDrawText(g_menuFont, fontName, fontSize, (int)Format->surfaces[0], 0, 0, 0, 0, color, Format->head.text);
+    MenuDrawText(g_menuFont, fontName, fontSize, (int)formatBlock->surfaces[0], 0, 0, 0, 0, color,
+                 formatBlock->head.text);
     if (surface >= 0)
     {
-        MenuDrawText(g_menuFont, fontName, fontSize, surface, Format->x, Format->y, 0, 0, color, Format->head.text);
+        MenuDrawText(g_menuFont, fontName, fontSize, surface, formatBlock->x, formatBlock->y, 0, 0, color,
+                     formatBlock->head.text);
     }
     g_menuFont->m_hasAvg = 0;
     return 1;
@@ -388,7 +390,7 @@ int __fastcall ParseTextFormatWithPath(MenuPath *path, const char *app, const ch
 }
 
 // 0x10006E10: parse an extended text format descriptor.
-int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int surface, UI_FORMAT *Format,
+int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int surface, UI_FORMAT *formatDesc,
                                int offsetX, int offsetY, int textFlags, int draw)
 {
     int scaleFlag = 1;
@@ -413,10 +415,10 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
     const char *rest;
     char Buffer[256];
 
-    if (!Format)
+    if (!formatDesc)
         return 0;
-    memset(Format, 0, 0x174);
-    Format->color = 6541055;
+    memset(formatDesc, 0, 0x174);
+    formatDesc->color = 6541055;
     layout = g_menuPath->GetKey(lpAppName, lpKeyName);
     if (!strlen(layout))
         return 0;
@@ -424,21 +426,22 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
     found = FindLayoutToken(layout, g_strFont_3);
     if (found)
     {
-        rest = CopyToken(found, Format->fontName, g_strComma_11);
-        sscanf(rest, g_strFormatInt2_3, &Format->fontSize, &scaleFlag);
+        rest = CopyToken(found, formatDesc->fontName, g_strComma_11);
+        sscanf(rest, g_strFormatInt2_3, &formatDesc->fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != g_zeroFloat)
-            Format->fontSize = (int)((double)Format->fontSize / (g_uiScaleX + g_fontSizeAdjust));
+            formatDesc->fontSize = (int)((double)formatDesc->fontSize / (g_uiScaleX + g_fontSizeAdjust));
     }
 
     found = FindLayoutToken(layout, g_strTxt_2);
     if (found)
     {
-        CopyToken(found, Format->text, g_strQuote_6);
-        g_menuFont->MeasureText(Format->fontName, Format->fontSize, textFlags, Format->text, &width, &height);
-        Format->rect.top = 0;
-        Format->rect.left = 0;
-        Format->rect.right = width;
-        Format->rect.bottom = height;
+        CopyToken(found, formatDesc->text, g_strQuote_6);
+        g_menuFont->MeasureText(formatDesc->fontName, formatDesc->fontSize, textFlags, formatDesc->text, &width,
+                                &height);
+        formatDesc->rect.top = 0;
+        formatDesc->rect.left = 0;
+        formatDesc->rect.right = width;
+        formatDesc->rect.bottom = height;
     }
 
     found = FindLayoutToken(layout, g_strDx_2);
@@ -446,7 +449,7 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
     {
         CopyToken(found, Buffer, g_strQuote_7);
         sscanf(Buffer, g_strFormatInt_11, &dxValue);
-        Format->rect.right = (LONG)((double)dxValue * (scaleFlag ? g_uiScaleX : g_oneFloat));
+        formatDesc->rect.right = (LONG)((double)dxValue * (scaleFlag ? g_uiScaleX : g_oneFloat));
     }
 
     found = FindLayoutToken(layout, g_strDy_2);
@@ -454,21 +457,21 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
     {
         CopyToken(found, Buffer, g_strQuote_8);
         sscanf(Buffer, g_strFormatInt_12, &dyValue);
-        Format->rect.bottom = (LONG)((double)dyValue * (scaleFlag ? g_uiScaleY : g_oneFloat));
+        formatDesc->rect.bottom = (LONG)((double)dyValue * (scaleFlag ? g_uiScaleY : g_oneFloat));
     }
 
     found = FindLayoutToken(layout, g_strXo_2);
     if (found)
     {
         xToken = found;
-        Format->flags |= 1;
+        formatDesc->flags |= 1;
     }
 
     found = FindLayoutToken(layout, g_strYo_2);
     if (found)
     {
         yToken = found;
-        Format->flags |= 4;
+        formatDesc->flags |= 4;
     }
 
     found = FindLayoutToken(layout, g_strXl_2);
@@ -483,21 +486,21 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
     if (found)
     {
         xToken = found;
-        Format->flags |= 2;
+        formatDesc->flags |= 2;
     }
 
     found = FindLayoutToken(layout, g_strYr_2);
     if (found)
     {
         yToken = found;
-        Format->flags |= 8;
+        formatDesc->flags |= 8;
     }
 
     found = FindLayoutToken(layout, g_strRgb_3);
     if (found)
     {
         sscanf(found, g_strFormatInt3_5, &red, &green, &blue);
-        Format->color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
+        formatDesc->color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
     found = FindLayoutToken(layout, g_strRgbfont_2);
@@ -511,27 +514,27 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
     sscanf(yToken, g_strFormatInt_14, &rawY);
 
     scaledX = (int)((double)(offsetX + rawX) * (scaleFlag ? g_uiScaleX : g_oneFloat));
-    Format->x = scaledX;
+    formatDesc->x = scaledX;
     scaledY = (int)((double)(offsetY + rawY) * (scaleFlag ? g_uiScaleY : g_oneFloat));
-    Format->y = scaledY;
+    formatDesc->y = scaledY;
 
     finalX = scaledX;
     finalY = scaledY;
-    flags = Format->flags;
+    flags = formatDesc->flags;
     if (flags & 1)
-        finalX = (int)((double)finalX - (double)Format->rect.right * g_half);
+        finalX = (int)((double)finalX - (double)formatDesc->rect.right * g_half);
     if (flags & 4)
-        finalY = (int)((double)finalY - (double)Format->rect.bottom * g_half);
+        finalY = (int)((double)finalY - (double)formatDesc->rect.bottom * g_half);
     if (flags & 2)
-        finalX -= Format->rect.right;
+        finalX -= formatDesc->rect.right;
     if (flags & 8)
-        finalY -= Format->rect.bottom;
-    OffsetRect(&Format->rect, finalX, finalY);
+        finalY -= formatDesc->rect.bottom;
+    OffsetRect(&formatDesc->rect, finalX, finalY);
 
     if (draw)
     {
-        MenuDrawText(g_menuFont, Format->fontName, Format->fontSize, surface, Format->x, Format->y, Format->flags,
-                     textFlags, Format->color, Format->text);
+        MenuDrawText(g_menuFont, formatDesc->fontName, formatDesc->fontSize, surface, formatDesc->x, formatDesc->y,
+                     formatDesc->flags, textFlags, formatDesc->color, formatDesc->text);
     }
     g_menuFont->m_hasAvg = 0;
     return 1;
@@ -541,7 +544,7 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
 int __fastcall CreateLayoutButton(const char *app, const char *key, int surface, int id, int style, int flags,
                                   int callback, int owner, MENU_UI_SLOT *slot, Menu2D *menu2d)
 {
-    UI_FORMAT_BLOCK *Format = (UI_FORMAT_BLOCK *)slot;
+    UI_FORMAT_BLOCK *formatBlock = (UI_FORMAT_BLOCK *)slot;
     int scaleFlag = 1;
     int fontSize;
     int copyCaption2;
@@ -575,12 +578,12 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
     MenuButton *widget;
     UI_BUTTON_STATE *state;
 
-    if (!Format)
+    if (!formatBlock)
         return 0;
     copyCaption2 = style & 0x80000;
     if (copyCaption2)
-        strcpy(savedCaption, Format->head.button.caption2);
-    memset(Format, 0, 0x1D0);
+        strcpy(savedCaption, formatBlock->head.button.caption2);
+    memset(formatBlock, 0, 0x1D0);
     fileName[0] = 0;
     colors[0] = 48639;
     colors[1] = 0xFFFFFF;
@@ -590,7 +593,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
     layout = g_menuPath->GetKey(app, key);
     if (!strlen(layout))
         return 0;
-    Format->type = -1;
+    formatBlock->type = -1;
 
     found = FindLayoutToken(layout, g_strFont_4);
     if (found)
@@ -608,7 +611,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
         if (strlen(fileName))
         {
             suffix = MenuButtonSuffixes[0];
-            surfaceSlot = &Format->surfaces[0];
+            surfaceSlot = &formatBlock->surfaces[0];
             do
             {
                 sprintf(Buffer, g_strFormatImageTga, fileName, suffix);
@@ -623,7 +626,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
                 suffix += 20;
                 ++surfaceSlot;
             } while (suffix < MenuButtonSuffixes[0] + sizeof(MenuButtonSuffixes));
-            g_api2d->GetSpriteRect(Format->surfaces[0], &imageRect);
+            g_api2d->GetSpriteRect(formatBlock->surfaces[0], &imageRect);
         }
     }
 
@@ -631,31 +634,31 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
     if (found)
     {
         CopyToken(found, Buffer, g_strComma_13);
-        sscanf(Buffer, g_strFormatInt_15, &Format->type);
+        sscanf(Buffer, g_strFormatInt_15, &formatBlock->type);
     }
 
     found = FindLayoutToken(layout, g_strTxt1);
     if (found)
-        CopyToken(found, Format->head.button.caption2, g_strQuote_10);
+        CopyToken(found, formatBlock->head.button.caption2, g_strQuote_10);
 
     found = FindLayoutToken(layout, g_strTxt_3);
     if (found)
     {
-        CopyToken(found, Format->head.button.caption, g_strQuote_11);
+        CopyToken(found, formatBlock->head.button.caption, g_strQuote_11);
         if (copyCaption2)
-            strcpy(Format->head.button.caption, savedCaption);
-        if (strlen(Format->head.button.caption) <= 1)
-            sprintf(Buffer, g_strFormatStr_5, Format->head.button.caption);
+            strcpy(formatBlock->head.button.caption, savedCaption);
+        if (strlen(formatBlock->head.button.caption) <= 1)
+            sprintf(Buffer, g_strFormatStr_5, formatBlock->head.button.caption);
         else
-            sprintf(Buffer, g_strASA, Format->head.button.caption);
+            sprintf(Buffer, g_strASA, formatBlock->head.button.caption);
         g_menuFont->MeasureText(fontName, fontSize, 0, Buffer, &width, &height);
         rc.top = 0;
         rc.left = 0;
         rc.right = width;
         rc.bottom = height;
-        if (Format->type >= 0)
+        if (formatBlock->type >= 0)
         {
-            g_api2d->GetSpriteRect(g_typeIconSurfaces[8 * Format->type], &iconRect);
+            g_api2d->GetSpriteRect(g_typeIconSurfaces[8 * formatBlock->type], &iconRect);
             rc.right += (int)((double)iconRect.right * g_iconPaddingScale);
             rc.bottom += (int)((double)iconRect.bottom * g_iconPaddingScale);
         }
@@ -679,7 +682,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
 
     found = FindLayoutToken(layout, g_strRun_2);
     if (found)
-        CopyToken(found, Format->run, g_strQuote_12);
+        CopyToken(found, formatBlock->run, g_strQuote_12);
 
     found = FindLayoutToken(layout, g_strRgbn);
     if (found)
@@ -721,16 +724,16 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
 
     if (strlen(fileName))
         rc = imageRect;
-    ParseLayoutPosition(layout, &rc, &Format->x, &Format->y);
+    ParseLayoutPosition(layout, &rc, &formatBlock->x, &formatBlock->y);
 
     localRect.left = rc.left;
     localRect.top = rc.top;
     localRect.right = rc.right;
     localRect.bottom = rc.bottom + 1;
     rc.bottom = localRect.bottom;
-    OffsetRect(&rc, Format->x, Format->y);
+    OffsetRect(&rc, formatBlock->x, formatBlock->y);
 
-    surfacePtr = &Format->surfaces[0];
+    surfacePtr = &formatBlock->surfaces[0];
     colorPtr = colors;
     count = 4;
     do
@@ -741,14 +744,14 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
             *surfacePtr = (dword)newSurface;
             BlitClipped(newSurface, surface, &localRect, &rc, 0);
         }
-        if (strlen(Format->head.text))
+        if (strlen(formatBlock->head.text))
         {
             MenuDrawText(g_menuFont, fontName, fontSize, (int)*surfacePtr, (localRect.right - localRect.left) / 2,
-                         (localRect.bottom - localRect.top) / 2 + 1, 5, 0, *colorPtr, Format->head.text);
+                         (localRect.bottom - localRect.top) / 2 + 1, 5, 0, *colorPtr, formatBlock->head.text);
         }
-        if (Format->type >= 0)
+        if (formatBlock->type >= 0)
         {
-            FillScaledRect((int)*surfacePtr, Format->type, localRect.left, localRect.top, localRect.right,
+            FillScaledRect((int)*surfacePtr, formatBlock->type, localRect.left, localRect.top, localRect.right,
                            localRect.bottom, 0);
         }
         ++colorPtr;
@@ -757,11 +760,11 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
     } while (count);
 
     widget = menu2d->CreateButton(id, &rc, styleFlags, flags, callback, owner);
-    Format->widget = widget;
+    formatBlock->widget = widget;
     state = (UI_BUTTON_STATE *)widget;
     for (int i = 0; i < 4; ++i)
     {
-        state->surfaces[i] = Format->surfaces[i];
+        state->surfaces[i] = formatBlock->surfaces[i];
         state->colors[i] = (dword)colors[i];
     }
     g_menuFont->m_hasAvg = 0;
@@ -771,7 +774,7 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
 // 0x10007AB0: parse a 0x16C-byte key-control entry.
 int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
 {
-    MENU_CONTROL_FORMAT *Format = (MENU_CONTROL_FORMAT *)out;
+    MENU_CONTROL_FORMAT *controlFormat = (MENU_CONTROL_FORMAT *)out;
     int scaleFlag = 1;
     int dxValue;
     int dyValue;
@@ -794,8 +797,8 @@ int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
     const char *rest;
     char Buffer[256];
 
-    memset(Format, 0, 0x16C);
-    Format->color = 6541055;
+    memset(controlFormat, 0, 0x16C);
+    controlFormat->color = 6541055;
     layout = g_menuPath->GetKey(app, key);
     if (!strlen(layout))
         return 0;
@@ -803,21 +806,22 @@ int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
     found = FindLayoutToken(layout, g_strFont_5);
     if (found)
     {
-        rest = CopyToken(found, Format->fontName, g_strComma_14);
-        sscanf(rest, g_strFormatInt2_5, &Format->fontSize, &scaleFlag);
+        rest = CopyToken(found, controlFormat->fontName, g_strComma_14);
+        sscanf(rest, g_strFormatInt2_5, &controlFormat->fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != g_zeroFloat)
-            Format->fontSize = (int)((double)Format->fontSize / (g_uiScaleX + g_fontSizeAdjust));
+            controlFormat->fontSize = (int)((double)controlFormat->fontSize / (g_uiScaleX + g_fontSizeAdjust));
     }
 
     found = FindLayoutToken(layout, g_strTxt_4);
     if (found)
     {
-        CopyToken(found, Format->text, g_strQuote_13);
-        g_menuFont->MeasureText(Format->fontName, Format->fontSize, 0, Format->text, &width, &height);
-        Format->rect.top = 0;
-        Format->rect.left = 0;
-        Format->rect.right = width;
-        Format->rect.bottom = height;
+        CopyToken(found, controlFormat->text, g_strQuote_13);
+        g_menuFont->MeasureText(controlFormat->fontName, controlFormat->fontSize, 0, controlFormat->text, &width,
+                                &height);
+        controlFormat->rect.top = 0;
+        controlFormat->rect.left = 0;
+        controlFormat->rect.right = width;
+        controlFormat->rect.bottom = height;
     }
 
     found = FindLayoutToken(layout, g_strDx_4);
@@ -825,7 +829,7 @@ int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
     {
         CopyToken(found, Buffer, g_strQuote_14);
         sscanf(Buffer, g_strFormatInt_18, &dxValue);
-        Format->rect.right = (LONG)((double)dxValue * (scaleFlag ? g_uiScaleX : g_oneFloat));
+        controlFormat->rect.right = (LONG)((double)dxValue * (scaleFlag ? g_uiScaleX : g_oneFloat));
     }
 
     found = FindLayoutToken(layout, g_strDy_4);
@@ -833,21 +837,21 @@ int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
     {
         CopyToken(found, Buffer, g_strQuote_15);
         sscanf(Buffer, g_strFormatInt_19, &dyValue);
-        Format->rect.bottom = (LONG)((double)dyValue * (scaleFlag ? g_uiScaleY : g_oneFloat));
+        controlFormat->rect.bottom = (LONG)((double)dyValue * (scaleFlag ? g_uiScaleY : g_oneFloat));
     }
 
     found = FindLayoutToken(layout, g_strXo_3);
     if (found)
     {
         xToken = found;
-        Format->flags |= 1;
+        controlFormat->flags |= 1;
     }
 
     found = FindLayoutToken(layout, g_strYo_3);
     if (found)
     {
         yToken = found;
-        Format->flags |= 4;
+        controlFormat->flags |= 4;
     }
 
     found = FindLayoutToken(layout, g_strXl_3);
@@ -862,51 +866,51 @@ int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
     if (found)
     {
         xToken = found;
-        Format->flags |= 2;
+        controlFormat->flags |= 2;
     }
 
     found = FindLayoutToken(layout, g_strYr_3);
     if (found)
     {
         yToken = found;
-        Format->flags |= 8;
+        controlFormat->flags |= 8;
     }
 
     found = FindLayoutToken(layout, g_strRgb_4);
     if (found)
     {
         sscanf(found, g_strFormatInt3_12, &red, &green, &blue);
-        Format->color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
+        controlFormat->color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
     found = FindLayoutToken(layout, g_strCode);
     if (found)
-        sscanf(found, g_strFormatInt_20, &Format->code);
+        sscanf(found, g_strFormatInt_20, &controlFormat->code);
 
     found = FindLayoutToken(layout, g_strKey);
     if (found)
-        sscanf(found, g_strFormatInt_21, &Format->key);
+        sscanf(found, g_strFormatInt_21, &controlFormat->key);
 
     sscanf(xToken, g_strFormatInt_22, &rawX);
     sscanf(yToken, g_strFormatInt_23, &rawY);
 
     scaledX = (int)((double)rawX * (scaleFlag ? g_uiScaleX : g_oneFloat));
-    Format->x = scaledX;
+    controlFormat->x = scaledX;
     scaledY = (int)((double)rawY * (scaleFlag ? g_uiScaleY : g_oneFloat));
-    Format->y = scaledY;
+    controlFormat->y = scaledY;
 
     finalX = scaledX;
     finalY = scaledY;
-    flags = Format->flags;
+    flags = controlFormat->flags;
     if (flags & 1)
-        finalX = (int)((double)finalX - (double)Format->rect.right * g_half);
+        finalX = (int)((double)finalX - (double)controlFormat->rect.right * g_half);
     if (flags & 4)
-        finalY = (int)((double)finalY - (double)Format->rect.bottom * g_half);
+        finalY = (int)((double)finalY - (double)controlFormat->rect.bottom * g_half);
     if (flags & 2)
-        finalX -= Format->rect.right;
+        finalX -= controlFormat->rect.right;
     if (flags & 8)
-        finalY -= Format->rect.bottom;
-    OffsetRect(&Format->rect, finalX, finalY);
+        finalY -= controlFormat->rect.bottom;
+    OffsetRect(&controlFormat->rect, finalX, finalY);
     return 1;
 }
 

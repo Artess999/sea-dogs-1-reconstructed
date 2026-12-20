@@ -807,7 +807,7 @@ char g_strButtonImageSuffixes[4][20];
 // GLOBAL: TOWN 0x1001c16c
 char g_strJonhGorynuch[14];
 // GLOBAL: TOWN 0x1001c194
-char aUpLine[8][16];
+char g_frameLineNames[8][16];
 // GLOBAL: TOWN 0x1001c214
 char g_strDecorNames[7][16];
 // GLOBAL: TOWN 0x1001c284
