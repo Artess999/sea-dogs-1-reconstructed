@@ -22,7 +22,7 @@
 // FUNCTION: Boarding 0x100010c0 SYMBOL
 // ?ProcessMessage@CBOARDING_BASE@@UAEKPAUMESSAGE@@@Z
 // FUNCTION: Boarding 0x100010d0 SYMBOL
-// ?Set6@CBOARDING_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@CBOARDING_BASE@@UAEKMMMMMM@Z
 // FUNCTION: Boarding 0x10001120 SYMBOL
 // ?SetValue@CBOARDING_BASE@@UAEKKM@Z
 // FUNCTION: Boarding 0x10001140 SYMBOL
@@ -46,7 +46,7 @@
 // FUNCTION: Boarding 0x10001480 SYMBOL
 // ?GetActionPos@CBOARDING_ACTOR@@QAEMXZ
 // FUNCTION: Boarding 0x100014a0 SYMBOL
-// ?GetActionPos2@CBOARDING_ACTOR@@QAEMXZ
+// ?GetActionTimeToEnd@CBOARDING_ACTOR@@QAEMXZ
 // FUNCTION: Boarding 0x100014d0 SYMBOL
 // ?OnEvent@CBOARDING_ACTOR@@UAEXHHD@Z
 // FUNCTION: Boarding 0x100017d0 SYMBOL
@@ -158,11 +158,11 @@
 // FUNCTION: Boarding 0x10005b10 SYMBOL
 // ??1CBOARDING_HOOK@@UAE@XZ
 // FUNCTION: Boarding 0x10005b20 SYMBOL
-// ?v0@CBOARDING_HOOK@@UAEXM@Z
+// ?SetAnimationPosition@CBOARDING_HOOK@@UAEXM@Z
 // FUNCTION: Boarding 0x10005b50 SYMBOL
-// ?v1@CBOARDING_HOOK@@UAEXMMM@Z
+// ?SetPosition@CBOARDING_HOOK@@UAEXMMM@Z
 // FUNCTION: Boarding 0x10005b80 SYMBOL
-// ?v2@CBOARDING_HOOK@@UAEXMMM@Z
+// ?SetRotation@CBOARDING_HOOK@@UAEXMMM@Z
 // FUNCTION: Boarding 0x10005bb0 SYMBOL
 // ?ToggleSwords@CBOARDING_HOOK@@QAEXH@Z
 // FUNCTION: Boarding 0x10005c50 SYMBOL
@@ -670,253 +670,253 @@
 // GLOBAL: Boarding 0x10011040
 BRD_ACTION_DEF g_actionDefs[19];
 // GLOBAL: Boarding 0x10011124
-char aToAtackPos[13];
+char g_strToAttackPos[13];
 // GLOBAL: Boarding 0x10011134
-char aHit2[6];
+char g_strHit2[6];
 // GLOBAL: Boarding 0x1001113c
-char aHit1[6];
+char g_strHit1[6];
 // GLOBAL: Boarding 0x10011144
-char aHit3[6];
+char g_strHit3[6];
 // GLOBAL: Boarding 0x1001114c
-char aHit4[6];
+char g_strHit4[6];
 // GLOBAL: Boarding 0x10011154
-char aBlock2[8];
+char g_strBlock2[8];
 // GLOBAL: Boarding 0x1001115c
-char aBlock1[8];
+char g_strBlock1[8];
 // GLOBAL: Boarding 0x10011164
-char aBlock3[8];
+char g_strBlock3[8];
 // GLOBAL: Boarding 0x1001116c
-char aBlock4[8];
+char g_strBlock4[8];
 // GLOBAL: Boarding 0x10011174
-char aTurnRightAtack[17];
+char g_strTurnRightAttack[17];
 // GLOBAL: Boarding 0x10011188
-char aTurnRightAtack_0[17];
+char g_strTurnRightAttack_2[17];
 // GLOBAL: Boarding 0x1001119c
-char aTurnRightAtack_1[17];
+char g_strTurnRightAttack_3[17];
 // GLOBAL: Boarding 0x100111b0
-char aTurnRightAtack_2[17];
+char g_strTurnRightAttack_4[17];
 // GLOBAL: Boarding 0x100111c4
-char aPause1[8];
+char g_strPause1[8];
 // GLOBAL: Boarding 0x100111cc
-char aPause2[8];
+char g_strPause2[8];
 // GLOBAL: Boarding 0x100111d4
-char aPause3[8];
+char g_strPause3[8];
 // GLOBAL: Boarding 0x100111dc
-char aDeath1[8];
+char g_strDeath1[8];
 // GLOBAL: Boarding 0x100111e4
-char aDeath2[8];
+char g_strDeath2[8];
 // GLOBAL: Boarding 0x100111f0
-char aPain[5];
+char g_strPain[5];
 // GLOBAL: Boarding 0x100111f8
-char aBlock[6];
+char g_strBlock[6];
 // GLOBAL: Boarding 0x10011200
-char aFinch[6];
+char g_strFinch[6];
 // GLOBAL: Boarding 0x10011208
-char aBfall[6];
+char g_strBfall[6];
 // GLOBAL: Boarding 0x10011210
-char aDeath[6];
+char g_strDeath[6];
 // GLOBAL: Boarding 0x10011218
-char aResourceWorlds_2[28];
+char g_strResourceWorldsCharactersDir[28];
 // GLOBAL: Boarding 0x10011234
-char aBIdf[7];
+char g_strBIdfSuffix[7];
 // GLOBAL: Boarding 0x1001123c
-char aResourceWorlds_3[40];
+char g_strResourceWorldsCharactersBrdAnimIdf[40];
 // GLOBAL: Boarding 0x10011264
-char aAt[3];
+char g_strAt[3];
 // GLOBAL: Boarding 0x10011268
-char aBoardLog[10];
+char g_strBoardLog[10];
 // GLOBAL: Boarding 0x10011274
-char aNotFoundAction[30];
+char g_strNotFoundActionFormat[30];
 // GLOBAL: Boarding 0x10011294
-char aStartAction[13];
+char g_strStartAction[13];
 // GLOBAL: Boarding 0x100112a4
-char aEndAction[11];
+char g_strEndAction[11];
 // GLOBAL: Boarding 0x100112b0
-char aSpeed[6];
+char g_strSpeed[6];
 // GLOBAL: Boarding 0x100112b8
-char aPower[6];
+char g_strPower[6];
 // GLOBAL: Boarding 0x100112c0
-char aAt_0[3];
+char g_strAt_2[3];
 // GLOBAL: Boarding 0x100112c4
-char aBoardLog_0[10];
+char g_strBoardLog_2[10];
 // GLOBAL: Boarding 0x100112d0
-char aErrorActionSFi[26];
+char g_strErrorActionFormat[26];
 // GLOBAL: Boarding 0x1001130c
-char aShadow[7];
+char g_strShadow[7];
 // GLOBAL: Boarding 0x10011314
-char aL[2];
+char g_strL[2];
 // GLOBAL: Boarding 0x10011318
-char aShadow_0[7];
+char g_strShadow_2[7];
 // GLOBAL: Boarding 0x10011320
-char aL_0[2];
+char g_strL_2[2];
 // GLOBAL: Boarding 0x10011324
-char aBlood[6];
+char g_strBlood[6];
 // GLOBAL: Boarding 0x1001132c
-char aMakeLight[11];
+char g_strMakeLight[11];
 // GLOBAL: Boarding 0x10011338
-char aL_1[2];
+char g_strL_3[2];
 // GLOBAL: Boarding 0x1001133c
-char aEngland[8];
+char g_strEngland[8];
 // GLOBAL: Boarding 0x10011344
-char aBFengl[8];
+char g_strBFEngl[8];
 // GLOBAL: Boarding 0x1001134c
-char aEFengl[8];
+char g_strEFEngl[8];
 // GLOBAL: Boarding 0x10011354
-char aPirate[7];
+char g_strPirate[7];
 // GLOBAL: Boarding 0x1001135c
-char aBFpirat[9];
+char g_strBFPirat[9];
 // GLOBAL: Boarding 0x10011368
-char aEFpirat[9];
+char g_strEFPirat[9];
 // GLOBAL: Boarding 0x10011374
-char aFrance[7];
+char g_strFrance[7];
 // GLOBAL: Boarding 0x1001137c
-char aBFfrance[10];
+char g_strBFFrance[10];
 // GLOBAL: Boarding 0x10011388
-char aEFfrance[10];
+char g_strEFFrance[10];
 // GLOBAL: Boarding 0x10011394
-char aSpain[6];
+char g_strSpain[6];
 // GLOBAL: Boarding 0x1001139c
-char aBFspain[9];
+char g_strBFSpain[9];
 // GLOBAL: Boarding 0x100113a8
-char aEFspain[9];
+char g_strEFSpain[9];
 // GLOBAL: Boarding 0x100113b4
-char aError[6];
+char g_strError[6];
 // GLOBAL: Boarding 0x100113bc
-char aResourceWorlds[28];
+char g_strResourceWorldsFortBrdIdf[28];
 // GLOBAL: Boarding 0x100113d8
-char aToAll[7];
+char g_strToAll[7];
 // GLOBAL: Boarding 0x100113e0
-char aBEngl[7];
+char g_strBEngl[7];
 // GLOBAL: Boarding 0x100113e8
-char aEEngl[7];
+char g_strEEngl[7];
 // GLOBAL: Boarding 0x100113f0
-char aBPirat[8];
+char g_strBPirat[8];
 // GLOBAL: Boarding 0x100113f8
-char aEPirat[8];
+char g_strEPirat[8];
 // GLOBAL: Boarding 0x10011400
-char aBFrance[9];
+char g_strBFrance[9];
 // GLOBAL: Boarding 0x1001140c
-char aEFrance[9];
+char g_strEFrance[9];
 // GLOBAL: Boarding 0x10011418
-char aBSpain[8];
+char g_strBSpain[8];
 // GLOBAL: Boarding 0x10011420
-char aESpain[8];
+char g_strESpain[8];
 // GLOBAL: Boarding 0x10011428
-char aKayutaCff[11];
+char g_strKayutaCff[11];
 // GLOBAL: Boarding 0x10011434
-char aModel[6];
+char g_strModel[6];
 // GLOBAL: Boarding 0x1001143c
-char aLs[3];
+char g_strLs[3];
 // GLOBAL: Boarding 0x10011440
-char aResourceWorlds_0[30];
+char g_strResourceWorldsBrdMovesIdf[30];
 // GLOBAL: Boarding 0x10011460
-char aClass[6];
+char g_strClass[6];
 // GLOBAL: Boarding 0x10011468
-char aClass_0[6];
+char g_strClass_2[6];
 // GLOBAL: Boarding 0x10011470
-char aModel_0[6];
+char g_strModelMan[6];
 // GLOBAL: Boarding 0x10011478
-char aResourceWorlds_1[40];
+char g_strResourceWorldsCharactersBrdMansIdf[40];
 // GLOBAL: Boarding 0x100114a0
-char aEngl[5];
+char g_strEngl[5];
 // GLOBAL: Boarding 0x100114a8
-char aModel_1[6];
+char g_strModelEngl[6];
 // GLOBAL: Boarding 0x100114b0
-char aFrnc[5];
+char g_strFrnc[5];
 // GLOBAL: Boarding 0x100114b8
-char aModel_2[6];
+char g_strModelFrnc[6];
 // GLOBAL: Boarding 0x100114c0
-char aSpan[5];
+char g_strSpan[5];
 // GLOBAL: Boarding 0x100114c8
-char aModel_3[6];
+char g_strModelSpan[6];
 // GLOBAL: Boarding 0x100114d0
-char aPira[5];
+char g_strPira[5];
 // GLOBAL: Boarding 0x100114d8
-char aModel_4[6];
+char g_strModelPira[6];
 // GLOBAL: Boarding 0x100114e0
-char aOthe[5];
+char g_strOthe[5];
 // GLOBAL: Boarding 0x100114e8
-char aModel_5[6];
+char g_strModelOther[6];
 // GLOBAL: Boarding 0x100114f0
-char aModel_6[6];
+char g_strModelOtherNext[6];
 // GLOBAL: Boarding 0x100114f8
-char aEngl_0[5];
+char g_strEngl_2[5];
 // GLOBAL: Boarding 0x10011500
-char aPira_0[5];
+char g_strPira_2[5];
 // GLOBAL: Boarding 0x10011508
-char aFrnc_0[5];
+char g_strFrnc_2[5];
 // GLOBAL: Boarding 0x10011510
-char aSpan_0[5];
+char g_strSpan_2[5];
 // GLOBAL: Boarding 0x10011518
-char aModel_7[6];
+char g_strModelTemplate[6];
 // GLOBAL: Boarding 0x10011520
-char aModels[7];
+char g_strModels[7];
 // GLOBAL: Boarding 0x10011528
-char aFormat[3];
+char g_strFormatInt[3];
 // GLOBAL: Boarding 0x1001152c
-char aCff[5];
+char g_strCffSuffix[5];
 // GLOBAL: Boarding 0x10011534
-char aLs_1[3];
+char g_strLsModel[3];
 // GLOBAL: Boarding 0x10011538
-char aSwout[6];
+char g_strSwout[6];
 // GLOBAL: Boarding 0x10011540
-char aSwin[5];
+char g_strSwin[5];
 // GLOBAL: Boarding 0x10011548
-char aShader[7];
+char g_strShader[7];
 // GLOBAL: Boarding 0x10011550
-char aLll[4];
+char g_strLll[4];
 // GLOBAL: Boarding 0x10011554
-char aLll_0[4];
+char g_strLll_2[4];
 // GLOBAL: Boarding 0x10011558
-char aUnderscore[2];
+char g_strUnderscore[2];
 // GLOBAL: Boarding 0x1001155c
-char aS_0[2];
+char g_strS[2];
 // GLOBAL: Boarding 0x10011560
-char aRansack[8];
+char g_strRansack[8];
 // GLOBAL: Boarding 0x10011568
-char aLl[3];
+char g_strLl[3];
 // GLOBAL: Boarding 0x1001156c
-char aSs[3];
+char g_strSs[3];
 // GLOBAL: Boarding 0x10011570
-char aLl_0[3];
+char g_strLl_2[3];
 // GLOBAL: Boarding 0x10011574
-char aUnderscore_0[2];
+char g_strUnderscore_2[2];
 // GLOBAL: Boarding 0x10011578
-char aS_1[2];
+char g_strS_2[2];
 // GLOBAL: Boarding 0x1001157c
-char aRansack_0[8];
+char g_strRansack_2[8];
 // GLOBAL: Boarding 0x10011584
-char aLl_1[3];
+char g_strLl_3[3];
 // GLOBAL: Boarding 0x10011588
-char aSs_0[3];
+char g_strSs_2[3];
 // GLOBAL: Boarding 0x1001158c
-char aLl_2[3];
+char g_strLl_4[3];
 // GLOBAL: Boarding 0x10011590
-char aS[2];
+char g_strS_3[2];
 // GLOBAL: Boarding 0x10011594
-char aBoardingBrdLef[21];
+char g_strBoardingBrdLeftTf[21];
 // GLOBAL: Boarding 0x100115ac
-char aBoardingBrdRig[22];
+char g_strBoardingBrdRightTf[22];
 // GLOBAL: Boarding 0x100115c4
-char aBoardingBrdMas[21];
+char g_strBoardingBrdMaskTf[21];
 // GLOBAL: Boarding 0x100115dc
-char aBoardingEngybr[20];
+char g_strBoardingEngybrTf[20];
 // GLOBAL: Boarding 0x100115f0
-char aFontsFont10hTf[19];
+char g_strFontsFont10hTff[19];
 // GLOBAL: Boarding 0x10011604
-char aFontsFont10hTf_0[18];
+char g_strFontsFont10hTf[18];
 // GLOBAL: Boarding 0x10011618
-char aI_0[3];
+char g_strFormatInt_2[3];
 // GLOBAL: Boarding 0x1001161c
-char aI_1[3];
+char g_strFormatInt_3[3];
 // GLOBAL: Boarding 0x100116bc
-char aStonestepl[11];
+char g_strStoneStepLeft[11];
 // GLOBAL: Boarding 0x100116c8
-char aWoodstepl[10];
+char g_strWoodStepLeft[10];
 // GLOBAL: Boarding 0x100116d4
-char aStonestepr[11];
+char g_strStoneStepRight[11];
 // GLOBAL: Boarding 0x100116e0
-char aWoodstepr[10];
+char g_strWoodStepRight[10];
 // GLOBAL: Boarding 0x100122d0
 CBoarding * g_boarding;
 // GLOBAL: Boarding 0x100122d4

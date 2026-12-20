@@ -38,31 +38,31 @@ struct BRD_POINT
 // Descriptor passed to API slot 0x110 in CBoarding::InitPlayers.
 struct BRD_VIEW_DESC
 {
-    dword m_00;     // +0x00 = 5
-    dword m_04;     // +0x04
-    dword m_08;     // +0x08 entity id
-    dword m_0C[9];  // +0x0C .. +0x2F
-    dword m_30;     // +0x30 = 0
-    dword m_34;     // +0x34 = 0
-    dword m_38;     // +0x38 screen width
-    dword m_3C;     // +0x3C screen height
+    dword unk_00;        // +0x00 = 5
+    dword unk_04;        // +0x04
+    dword entityId;      // +0x08 entity id
+    dword unk_0C[9];     // +0x0C .. +0x2F
+    dword unk_30;        // +0x30 = 0
+    dword unk_34;        // +0x34 = 0
+    dword screenWidth;   // +0x38 screen width
+    dword screenHeight;  // +0x3C screen height
 };
 
 // The model/light entity returned by API slot 0x40.
 struct BRD_ENTITY
 {
     byte unk_000[0x0C];  // +0x000 .. +0x00B
-    dword m_0C;          // +0x00C flags
-    int m_10;            // +0x010 handle
+    dword m_flags;       // +0x00C flags
+    int m_handle;        // +0x010 handle
     byte unk_014[0xD0];  // +0x014 .. +0x0E3
-    float m_E4;          // +0x0E4 set to 100.0 by the actor hook
+    float unk_E4;        // +0x0E4 set to 100.0 by the actor hook
     byte unk_E8[0x58];   // +0x0E8 .. +0x13F
-    float m_140;         // +0x140
-    float m_144;         // +0x144 decoration offset
-    float m_148;         // +0x148
-    float m_14C;         // +0x14C
-    float m_150;         // +0x150
-    float m_154;         // +0x154
+    float m_posX;        // +0x140
+    float m_posY;        // +0x144 decoration offset
+    float m_posZ;        // +0x148
+    float m_rotX;        // +0x14C
+    float m_rotY;        // +0x150
+    float m_rotZ;        // +0x154
 };
 
 // The light descriptor filled by CBoarding::CreateLight.
@@ -85,46 +85,46 @@ class BRD_SERVICE
 {
 public:
     virtual ~BRD_SERVICE();                                        // +0x00
-    virtual void s01(void *a, dword b, dword c);                   // +0x04
-    virtual void s02();                                            // +0x08
-    virtual void s03();                                            // +0x0C
-    virtual void s04();                                            // +0x10
-    virtual void s05();                                            // +0x14
-    virtual dword s06(char *name);                                 // +0x18
-    virtual void s07();                                            // +0x1C
-    virtual void s08();                                            // +0x20
-    virtual void s09();                                            // +0x24
-    virtual void s10();                                            // +0x28
-    virtual void s11();                                            // +0x2C
-    virtual void s12(void *face, dword texture);                   // +0x30
-    virtual void s13();                                            // +0x34
-    virtual void s14();                                            // +0x38
-    virtual void s15();                                            // +0x3C
-    virtual void s16();                                            // +0x40
-    virtual void s17();                                            // +0x44
-    virtual void s18();                                            // +0x48
-    virtual void s19();                                            // +0x4C
-    virtual int s20(dword handle);                                 // +0x50
-    virtual dword s21(void *a, void *b, dword handle, int index);  // +0x54
-    virtual void s22();                                            // +0x58
-    virtual float s23(dword handle, float value);                  // +0x5C
-    virtual void s24();                                            // +0x60
-    virtual void s25();                                            // +0x64
-    virtual void s26();                                            // +0x68
-    virtual void s27(dword a, dword b);                            // +0x6C
-    virtual void s28();                                            // +0x70
-    virtual void *s29();                                           // +0x74
-    virtual void s30();                                            // +0x78
-    virtual void s31();                                            // +0x7C
-    virtual void s32();                                            // +0x80
-    virtual void s33();                                            // +0x84
-    virtual void s34();                                            // +0x88
-    virtual void s35();                                            // +0x8C
-    virtual void s36();                                            // +0x90
-    virtual void s37();                                            // +0x94
-    virtual int s38();                                             // +0x98
-    virtual void s39(int id);                                      // +0x9C
-    virtual void *s40(int id);                                     // +0xA0
+    virtual void PlaySound(void *soundName, dword, dword);         // +0x04
+    virtual void unkSlot08();                                      // +0x08
+    virtual void unkSlot0C();                                      // +0x0C
+    virtual void unkSlot10();                                      // +0x10
+    virtual void unkSlot14();                                      // +0x14
+    virtual dword LoadTexture(char *textureName);                  // +0x18
+    virtual void unkSlot1C();                                      // +0x1C
+    virtual void unkSlot20();                                      // +0x20
+    virtual void unkSlot24();                                      // +0x24
+    virtual void unkSlot28();                                      // +0x28
+    virtual void unkSlot2C();                                      // +0x2C
+    virtual void DrawFace(void *face, dword texture);              // +0x30
+    virtual void unkSlot34();                                      // +0x34
+    virtual void unkSlot38();                                      // +0x38
+    virtual void unkSlot3C();                                      // +0x3C
+    virtual void unkSlot40();                                      // +0x40
+    virtual void unkSlot44();                                      // +0x44
+    virtual void unkSlot48();                                      // +0x48
+    virtual void unkSlot4C();                                      // +0x4C
+    virtual int GetAttachCount(dword handle);                      // +0x50
+    virtual dword GetAttachItem(void *outDataA, void *outDataB, dword handle, int index);  // +0x54
+    virtual void unkSlot58();                                                              // +0x58
+    virtual float SetAnimationPosition(dword handle, float position);                      // +0x5C
+    virtual void unkSlot60();                                                              // +0x60
+    virtual void unkSlot64();                                                              // +0x64
+    virtual void unkSlot68();                                                              // +0x68
+    virtual void SetRenderState(dword state, dword value);                                 // +0x6C
+    virtual void unkSlot70();                                                              // +0x70
+    virtual void *GetViewState();                                                          // +0x74
+    virtual void ApplyViewState();                                                         // +0x78
+    virtual void unkSlot7C();                                                              // +0x7C
+    virtual void unkSlot80();                                                              // +0x80
+    virtual void unkSlot84();                                                              // +0x84
+    virtual void unkSlot88();                                                              // +0x88
+    virtual void unkSlot8C();                                                              // +0x8C
+    virtual void unkSlot90();                                                              // +0x90
+    virtual void unkSlot94();                                                              // +0x94
+    virtual int CreateLight();                                                             // +0x98
+    virtual void ReleaseLight(int lightId);                                                // +0x9C
+    virtual void *GetLight(int lightId);                                                   // +0xA0
 };
 
 // ---------------------------------------------------------------------------
@@ -162,9 +162,9 @@ public:
     const char *NextField(int record, const char *fieldName);
     int FindName(const char *name);
 
-    dword m_header0;              // +0x0004
+    dword unk_0004;               // +0x0004
     int m_recordCount;            // +0x0008
-    dword m_header2;              // +0x000C
+    dword unk_000C;               // +0x000C
     dword m_fieldCount;           // +0x0010
     IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
     dword m_cacheEnabled;         // +0x1094
@@ -184,17 +184,17 @@ public:
 
 struct BRD_KEY_ENTRY
 {
-    dword type;    // +0x00
+    dword eventType;  // +0x00
     dword pad[2];  // +0x04 .. +0x0B
-    dword key1;    // +0x0C
-    dword key2;    // +0x10
+    dword primaryKey;    // +0x0C
+    dword secondaryKey;  // +0x10
 };
 
 // The key table returned by the world dispatch event 0xBD4.
 class CBOARDING_KEY_TABLE
 {
 public:
-    int Find(int type, int key);
+    int Find(int eventType, int keyCode);
 
     byte unk_000[0x104];       // +0x000 .. +0x103
     BRD_KEY_ENTRY m_keys[96];  // +0x104 .. +0x883 (20-byte entries)
@@ -209,14 +209,14 @@ struct BRD_ATTACH_ITEM
 
 struct BRD_VIEW_STATE
 {
-    dword m_00;  // +0x00
-    byte *m_04;  // +0x04
-    dword m_08;  // +0x08
-    dword m_0C;  // +0x0C
-    dword m_10;  // +0x10
-    dword m_14;  // +0x14
-    dword m_18;  // +0x18
-    dword m_1C;  // +0x1C
+    dword unk_00;  // +0x00
+    byte *unk_04;  // +0x04
+    dword unk_08;  // +0x08
+    dword unk_0C;  // +0x0C
+    dword unk_10;  // +0x10
+    dword unk_14;  // +0x14
+    dword unk_18;  // +0x18
+    dword unk_1C;  // +0x1C
 };
 
 // The 16-byte callback object used by actors (vtable 0x1000f4f0).
@@ -224,9 +224,9 @@ class CBOARDING_HOOK
 {
 public:
     CBOARDING_HOOK(BRD_ENTITY *entity, VAPI *api, BRD_SERVICE *service);
-    virtual void v0(float value);                // +0x00  (0x10005b20)
-    virtual void v1(float a, float b, float c);  // +0x04
-    virtual void v2(float a, float b, float c);  // +0x08
+    virtual void SetAnimationPosition(float position);    // +0x00  (0x10005b20)
+    virtual void SetPosition(float x, float y, float z);  // +0x04
+    virtual void SetRotation(float x, float y, float z);  // +0x08
     virtual ~CBOARDING_HOOK();                   // +0x0C
     void ToggleSwords(int side);
 
@@ -241,9 +241,9 @@ struct BRD_ORBIT
     float x;       // +0x00
     float y;       // +0x04
     float z;       // +0x08
-    float angle1;  // +0x0C
-    float angle2;  // +0x10
-    float extra;   // +0x14
+    float elevation;  // +0x0C
+    float yaw;        // +0x10
+    float unk_14;     // +0x14
 };
 
 union BRD_VALUE_BLOCK
@@ -259,16 +259,16 @@ public:
     CBOARDING_CAMERA(BRD_ORBIT *target);
     virtual ~CBOARDING_CAMERA();  // +0x00
 
-    void SetAngles(float a, float b);
+    void SetAngles(float elevation, float yaw);
     void AddDelta(float dx, float dy);
     void UpdateOrbit();
     void Update(float delta);
 
     byte m_locked;        // +0x04
     BRD_ORBIT *m_target;  // +0x08
-    float m_sens;         // +0x0C
-    float m_dy;           // +0x10
-    float m_dx;           // +0x14
+    float m_sensitivity;  // +0x0C
+    float m_elevationDelta;  // +0x10
+    float m_yawDelta;        // +0x14
 };
 
 // The HUD bar/status widget at CBoarding+0x1E4 and +0x4D4.
@@ -281,7 +281,7 @@ public:
     virtual void SetAlpha(float alpha);            // +0x08 (0x10006590)
     virtual ~CBOARDING_HUD();                      // +0x0C
 
-    byte Setup(VAPI *api, BRD_SERVICE *service, PLAYER *player, float x, float y, byte left);
+    byte Setup(VAPI *api, BRD_SERVICE *service, PLAYER *player, float x, float y, byte isLeft);
     void SetPosition(float x, float y);
     void Draw();
 
@@ -292,18 +292,18 @@ public:
     dword m_texMask;            // +0x14
     dword m_font;               // +0x18
     dword m_texEnergy;          // +0x1C
-    TEXTURED_FACE m_facesA[4];  // +0x20 .. +0x9F
-    TEXTURED_FACE m_facesB[4];  // +0xA0 .. +0x11F
-    TEXTURED_FACE m_facesC[4];  // +0x120 .. +0x19F
-    TEXTURED_FACE m_facesD[4];  // +0x1A0 .. +0x21F
-    TEXTURED_FACE m_facesE[4];  // +0x220 .. +0x29F
-    char m_textA[0x10];         // +0x2A0 .. +0x2AF
-    RECT_F m_rectA;             // +0x2B0 .. +0x2BF
-    char m_textB[0x10];         // +0x2C0 .. +0x2CF
-    RECT_F m_rectB;             // +0x2D0 .. +0x2DF
-    byte m_left;                // +0x2E0
+    TEXTURED_FACE m_panelFaces[4];   // +0x20 .. +0x9F
+    TEXTURED_FACE m_shadowFaces[4];  // +0xA0 .. +0x11F
+    TEXTURED_FACE m_healthFaces[4];  // +0x120 .. +0x19F
+    TEXTURED_FACE m_powerFaces[4];   // +0x1A0 .. +0x21F
+    TEXTURED_FACE m_energyFaces[4];  // +0x220 .. +0x29F
+    char m_crewText[0x10];           // +0x2A0 .. +0x2AF
+    RECT_F m_crewRect;               // +0x2B0 .. +0x2BF
+    char m_maxCrewText[0x10];        // +0x2C0 .. +0x2CF
+    RECT_F m_maxCrewRect;            // +0x2D0 .. +0x2DF
+    byte m_isLeft;                   // +0x2E0
     byte pad_2E1[3];            // +0x2E1 .. +0x2E3
-    int m_maxValue;             // +0x2E4
+    int m_maxCrew;              // +0x2E4
     dword unk_2E8;              // +0x2E8
     float m_alpha;              // +0x2EC
 };
@@ -325,13 +325,13 @@ public:
     virtual void OnHit(char flag);
 
     int FindAction(int id);
-    byte StartAction(int id, float a3, float a4, dword flags);
-    void SetActionPos(float t);
+    byte StartAction(int id, float delay, float hitFraction, dword flags);
+    void SetActionPos(float progress);
     void StopAction();
     int GetCurrentActionId();
     float GetActionDuration();
     float GetActionPos();
-    float GetActionPos2();
+    float GetActionTimeToEnd();
     void Advance(float delta);
     void UpdateHud();
     void PlayHook();
@@ -340,37 +340,37 @@ public:
     void ClampWeights(float *weights, float upper, float lower);
     float CalcDamage();
 
-    const char *m_04;        // +0x04
-    CBOARDING_HUD *m_08;     // +0x08
-    CBOARDING_ACTOR *m_0C;   // +0x0C
-    CBOARDING_HOOK *m_10;    // +0x10
-    BRD_ACTION_ENTRY *m_14;  // +0x14
-    int m_18;                // +0x18
-    int m_1C;                // +0x1C
-    float m_20;              // +0x20
-    float m_24;              // +0x24
-    float m_28;              // +0x28
-    float m_2C;              // +0x2C
-    float m_30;              // +0x30
-    dword m_34;              // +0x34
-    float m_38;              // +0x38
-    float m_3C;              // +0x3C
-    float m_40;              // +0x40
-    float m_44;              // +0x44
-    float m_48;              // +0x48
-    float m_4C;              // +0x4C
-    float m_50;              // +0x50
-    float m_54;              // +0x54
-    float m_58;              // +0x58
-    byte m_5C;               // +0x5C
-    byte m_5D;               // +0x5D
-    byte m_5E;               // +0x5E
+    const char *m_stepSound;      // +0x04
+    CBOARDING_HUD *m_hud;         // +0x08
+    CBOARDING_ACTOR *m_opponent;  // +0x0C
+    CBOARDING_HOOK *m_hook;       // +0x10
+    BRD_ACTION_ENTRY *m_actions;  // +0x14
+    int m_actionCount;            // +0x18
+    int m_currentAction;          // +0x1C
+    float m_actionPos;            // +0x20
+    float m_actionStart;          // +0x24
+    float m_actionEnd;            // +0x28
+    float m_startDelay;           // +0x2C
+    float m_hitPos;               // +0x30
+    dword m_actionFlags;          // +0x34
+    float m_power;                // +0x38
+    float m_powerRegen;           // +0x3C
+    float m_health;               // +0x40
+    float m_lastDamage;           // +0x44
+    float m_attackSkill;          // +0x48
+    float m_damageTakenScale;     // +0x4C
+    float m_energyLevel;          // +0x50
+    float m_invCrew;              // +0x54
+    float m_eventPos;             // +0x58
+    byte m_stopped;               // +0x5C
+    byte m_deathStarted;          // +0x5D
+    byte m_dying;                 // +0x5E
     byte pad_5F;             // +0x5F
-    float m_60;              // +0x60
-    float m_64;              // +0x64
-    float m_68;              // +0x68
-    float m_6C;              // +0x6C
-    PLAYER *m_70;            // +0x70
+    float m_minAttackPower;  // +0x60
+    float m_maxAttackPower;  // +0x64
+    float m_minBlockPower;   // +0x68
+    float m_maxBlockPower;   // +0x6C
+    PLAYER *m_player;        // +0x70
 };
 
 class CBOARDING_PLAYER : public CBOARDING_ACTOR
@@ -384,14 +384,14 @@ public:
 
     byte CheckAction(int id);
 
-    byte m_74;  // +0x74
-    byte m_75;  // +0x75
-    byte m_76;  // +0x76
-    byte m_77;  // +0x77
-    byte m_78;  // +0x78
-    byte m_79;  // +0x79
-    byte m_7A;  // +0x7A
-    byte m_7B;  // +0x7B
+    byte m_hit2Request;       // +0x74
+    byte m_hit1Request;       // +0x75
+    byte m_hit3Request;       // +0x76
+    byte m_hit4Request;       // +0x77
+    byte m_attackModifier;    // +0x78
+    byte m_blockLowRequest;   // +0x79
+    byte m_blockHighRequest;  // +0x7A
+    byte m_modifierHeld;      // +0x7B
 };
 
 class CBOARDING_FIGHTER : public CBOARDING_ACTOR
@@ -404,23 +404,23 @@ public:
     virtual void Update(float delta);
     virtual void OnHit(char flag);
 
-    float m_w1[4];  // +0x74 .. +0x83
-    float m_84;     // +0x84
-    float m_88;     // +0x88
-    float m_8C;     // +0x8C
-    float m_90;     // +0x90
-    byte m_94;      // +0x94
-    byte m_95;      // +0x95
+    float m_attackWeights[4];      // +0x74 .. +0x83
+    float m_attackCooldownFactor;  // +0x84
+    float m_attackWeightMax;       // +0x88
+    float m_attackWeightMin;       // +0x8C
+    float m_specialChance;         // +0x90
+    byte m_followUpAttack;         // +0x94
+    byte m_canAct;                 // +0x95
     word pad_96;    // +0x96
-    float m_w2[4];  // +0x98 .. +0xA7
-    float m_A8;     // +0xA8
-    float m_AC;     // +0xAC
-    float m_w3[4];  // +0xB0 .. +0xBF
-    float m_C0;     // +0xC0
-    float m_C4;     // +0xC4
-    float m_C8;     // +0xC8
-    float m_CC;     // +0xCC
-    float m_D0;     // +0xD0
+    float m_blockWeights[4];        // +0x98 .. +0xA7
+    float m_blockWeightMax;         // +0xA8
+    float m_blockWeightMin;         // +0xAC
+    float m_parryWeights[4];        // +0xB0 .. +0xBF
+    float m_parryWeightMax;         // +0xC0
+    float m_parryWeightMin;         // +0xC4
+    float m_attackPowerThreshold;   // +0xC8
+    float m_specialPowerThreshold;  // +0xCC
+    float m_attackCooldown;         // +0xD0
 
     void ChooseAttack(int index);
     void ChooseSpecial(int index);
@@ -437,33 +437,33 @@ public:
     CBOARDING_BASE();
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword delta, dword code);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(float v0, float v1, float v2, float v3, float v4, float v5);
+    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
     dword m_id;                // +0x004
-    dword m_08;                // +0x008
+    dword unk_08;              // +0x008
     dword m_flags;             // +0x00C
     long m_handle;             // +0x010
-    dword m_14;                // +0x014
-    dword m_18;                // +0x018
+    dword unk_14;              // +0x014
+    dword unk_18;              // +0x018
     char pad0[0x0C];           // +0x01C .. +0x027
-    dword m_28;                // +0x028
+    dword unk_28;              // +0x028
     char pad1[0x08];           // +0x02C .. +0x033
-    dword m_34;                // +0x034
+    dword unk_34;              // +0x034
     char pad2[0x08];           // +0x038 .. +0x03F
-    dword m_40;                // +0x040
+    dword unk_40;              // +0x040
     char pad3[0x0C];           // +0x044 .. +0x04F
-    void *m_50;                // +0x050
+    void *m_realPlayer;        // +0x050
     char pad4[0x30];           // +0x054 .. +0x083
     float m_matrix[16];        // +0x084 .. +0x0C3
     char pad5[0x40];           // +0x0C4 .. +0x103
-    dword m_104[3];            // +0x104 .. +0x10F
+    dword unk_104[3];          // +0x104 .. +0x10F
     char pad6[0x0C];           // +0x110 .. +0x11B
-    dword m_11C;               // +0x11C
-    dword m_120;               // +0x120
-    dword m_124;               // +0x124
+    dword unk_11C;             // +0x11C
+    dword unk_120;             // +0x120
+    dword unk_124;             // +0x124
     char pad7[0x18];           // +0x128 .. +0x13F
     BRD_VALUE_BLOCK m_values;  // +0x140 .. +0x157
 };
@@ -476,17 +476,17 @@ public:
     virtual void OnActorEvent(CBOARDING_ACTOR *actor) = 0;           // +0x00 (0x10004a50)
     virtual void OnActorSide(int side, CBOARDING_ACTOR *actor) = 0;  // +0x04 (0x10004ac0)
     virtual void OnActorHit(CBOARDING_ACTOR *actor) = 0;             // +0x08 (0x10004b20)
-    virtual void OnInvoke(void *arg) = 0;                            // +0x0C (0x10004fc0)
+    virtual void OnInvoke(void *soundName) = 0;                      // +0x0C (0x10004fc0)
     virtual byte IsFort() = 0;                                       // +0x10 (0x10004fe0)
 };
 
 // The player-model record used by LoadDecoration's output array.
 struct BRD_PREDEF_MANS_POSITION
 {
-    float m_left1[3];   // +0x00 .. +0x0B
-    float m_left2[3];   // +0x0C .. +0x17
-    float m_right1[3];  // +0x18 .. +0x23
-    float m_right2[3];  // +0x24 .. +0x2F
+    float m_leftPos[3];   // +0x00 .. +0x0B
+    float m_leftRot[3];   // +0x0C .. +0x17
+    float m_rightPos[3];  // +0x18 .. +0x23
+    float m_rightRot[3];  // +0x24 .. +0x2F
 };
 
 class CBoarding : public CBOARDING_IFACE, public CBOARDING_BASE
@@ -506,7 +506,7 @@ public:
     virtual void OnActorEvent(CBOARDING_ACTOR *actor);
     virtual void OnActorSide(int side, CBOARDING_ACTOR *actor);
     virtual void OnActorHit(CBOARDING_ACTOR *actor);
-    virtual void OnInvoke(void *arg);
+    virtual void OnInvoke(void *soundName);
     virtual byte IsFort();
 
     // Module methods.
@@ -515,14 +515,14 @@ public:
     int LoadMan(PLAYER *player, char *nameOut);
     void LoadActions(char *name, CBOARDING_ACTOR *actor);
     void Release();
-    int CreateLight(CVECTOR &pos, CVECTOR &spect, long flags, float intensity, float attenuation);
+    int CreateLight(CVECTOR &pos, CVECTOR &color, long flags, float intensity, float attenuation);
     void EndBoarding();
     void PlayMovie(char *actionName);
-    byte HitCheck(float a, float b, float c);
+    byte HitCheck(float health, float damage, float opponentHealth);
 
     VAPI *m_api;                      // +0x15C
-    BRD_SERVICE *m_service2;          // +0x160
-    BRD_SERVICE *m_service3;          // +0x164
+    BRD_SERVICE *m_renderService;     // +0x160
+    BRD_SERVICE *m_soundService;      // +0x164
     CBOARDING_KEY_TABLE *m_keyTable;  // +0x168
     int m_screenW;                    // +0x16C
     int m_screenH;                    // +0x170
@@ -546,19 +546,19 @@ public:
     BRD_LIGHT *m_lightObj;            // +0x1C8
     byte m_battleOn;                  // +0x1CC
     byte pad_1CD[3];                  // +0x1CD .. +0x1CF
-    int m_timeLeft;                   // +0x1D0
-    int m_time2;                      // +0x1D4
-    byte m_angleFlag;                 // +0x1D8
-    float m_angleVal;                 // +0x1DC
-    byte m_angleDir;                  // +0x1E0
+    int m_battleTimeLeft;             // +0x1D0
+    int m_endKeyDelay;                // +0x1D4
+    byte m_cameraDirection;           // +0x1D8
+    float m_orbitSpeed;               // +0x1DC
+    byte m_playerWon;                 // +0x1E0
     byte m_ended;                     // +0x1E1
     byte pad_1E2[2];                  // +0x1E2 .. +0x1E3
     CBOARDING_HUD m_hudLeft;          // +0x1E4 .. +0x4D3
     CBOARDING_HUD m_hudRight;         // +0x4D4 .. +0x7C3
     PLAYER *m_rival;                  // +0x7C4
     BRD_VIEW_STATE m_viewSave;        // +0x7C8 .. +0x7E7
-    byte m_viewChar;                  // +0x7E8
-    byte m_viewFlag;                  // +0x7E9
+    byte m_savedViewChar;             // +0x7E8
+    byte m_restoreView;               // +0x7E9
     byte pad_7EA[2];                  // +0x7EA .. +0x7EB
     int m_introTimer;                 // +0x7EC
     float m_lightScale;               // +0x7F0
@@ -593,129 +593,129 @@ extern byte g_attackKey;
 
 // Module data block.
 extern BRD_ACTION_DEF g_actionDefs[19];
-extern char aToAtackPos[];
-extern char aHit2[];
-extern char aHit1[];
-extern char aHit3[];
-extern char aHit4[];
-extern char aBlock2[];
-extern char aBlock1[];
-extern char aBlock3[];
-extern char aBlock4[];
-extern char aTurnRightAtack[];
-extern char aTurnRightAtack_0[];
-extern char aTurnRightAtack_1[];
-extern char aTurnRightAtack_2[];
-extern char aPause1[];
-extern char aPause2[];
-extern char aPause3[];
-extern char aDeath1[];
-extern char aDeath2[];
-extern char aPain[];
-extern char aBlock[];
-extern char aFinch[];
-extern char aBfall[];
-extern char aDeath[];
-extern char aResourceWorlds_2[];
-extern char aBIdf[];
-extern char aResourceWorlds_3[];
-extern char aAt[];
-extern char aBoardLog[];
-extern char aNotFoundAction[];
-extern char aStartAction[];
-extern char aEndAction[];
-extern char aSpeed[];
-extern char aPower[];
-extern char aAt_0[];
-extern char aBoardLog_0[];
-extern char aErrorActionSFi[];
-extern char aShadow[];
-extern char aL[];
-extern char aShadow_0[];
-extern char aL_0[];
-extern char aBlood[];
-extern char aMakeLight[];
-extern char aL_1[];
-extern char aEngland[];
-extern char aBFengl[];
-extern char aEFengl[];
-extern char aPirate[];
-extern char aBFpirat[];
-extern char aEFpirat[];
-extern char aFrance[];
-extern char aBFfrance[];
-extern char aEFfrance[];
-extern char aSpain[];
-extern char aBFspain[];
-extern char aEFspain[];
-extern char aError[];
-extern char aResourceWorlds[];
-extern char aToAll[];
-extern char aBEngl[];
-extern char aEEngl[];
-extern char aBPirat[];
-extern char aEPirat[];
-extern char aBFrance[];
-extern char aEFrance[];
-extern char aBSpain[];
-extern char aESpain[];
-extern char aKayutaCff[];
-extern char aModel[];
-extern char aLs[];
-extern char aResourceWorlds_0[];
-extern char aClass[];
-extern char aClass_0[];
-extern char aModel_0[];
-extern char aResourceWorlds_1[];
-extern char aEngl[];
-extern char aModel_1[];
-extern char aFrnc[];
-extern char aModel_2[];
-extern char aSpan[];
-extern char aModel_3[];
-extern char aPira[];
-extern char aModel_4[];
-extern char aOthe[];
-extern char aModel_5[];
-extern char aModel_6[];
-extern char aEngl_0[];
-extern char aPira_0[];
-extern char aFrnc_0[];
-extern char aSpan_0[];
-extern char aModel_7[];
-extern char aModels[];
-extern char aFormat[];
-extern char aCff[];
-extern char aLs_1[];
-extern char aSwout[];
-extern char aSwin[];
-extern char aShader[];
-extern char aLll[];
-extern char aLll_0[];
-extern char aUnderscore[];
-extern char aS_0[];
-extern char aUnderscore_0[];
-extern char aS_1[];
-extern char aRansack[];
-extern char aLl[];
-extern char aSs[];
-extern char aLl_0[];
-extern char aRansack_0[];
-extern char aLl_1[];
-extern char aSs_0[];
-extern char aLl_2[];
-extern char aS[];
-extern char aBoardingBrdLef[];
-extern char aBoardingBrdRig[];
-extern char aBoardingBrdMas[];
-extern char aBoardingEngybr[];
-extern char aFontsFont10hTf[];
-extern char aFontsFont10hTf_0[];
-extern char aI_0[];
-extern char aI_1[];
-extern char aStonestepl[];
-extern char aWoodstepl[];
-extern char aStonestepr[];
-extern char aWoodstepr[];
+extern char g_strToAttackPos[];
+extern char g_strHit2[];
+extern char g_strHit1[];
+extern char g_strHit3[];
+extern char g_strHit4[];
+extern char g_strBlock2[];
+extern char g_strBlock1[];
+extern char g_strBlock3[];
+extern char g_strBlock4[];
+extern char g_strTurnRightAttack[];
+extern char g_strTurnRightAttack_2[];
+extern char g_strTurnRightAttack_3[];
+extern char g_strTurnRightAttack_4[];
+extern char g_strPause1[];
+extern char g_strPause2[];
+extern char g_strPause3[];
+extern char g_strDeath1[];
+extern char g_strDeath2[];
+extern char g_strPain[];
+extern char g_strBlock[];
+extern char g_strFinch[];
+extern char g_strBfall[];
+extern char g_strDeath[];
+extern char g_strResourceWorldsCharactersDir[];
+extern char g_strBIdfSuffix[];
+extern char g_strResourceWorldsCharactersBrdAnimIdf[];
+extern char g_strAt[];
+extern char g_strBoardLog[];
+extern char g_strNotFoundActionFormat[];
+extern char g_strStartAction[];
+extern char g_strEndAction[];
+extern char g_strSpeed[];
+extern char g_strPower[];
+extern char g_strAt_2[];
+extern char g_strBoardLog_2[];
+extern char g_strErrorActionFormat[];
+extern char g_strShadow[];
+extern char g_strL[];
+extern char g_strShadow_2[];
+extern char g_strL_2[];
+extern char g_strBlood[];
+extern char g_strMakeLight[];
+extern char g_strL_3[];
+extern char g_strEngland[];
+extern char g_strBFEngl[];
+extern char g_strEFEngl[];
+extern char g_strPirate[];
+extern char g_strBFPirat[];
+extern char g_strEFPirat[];
+extern char g_strFrance[];
+extern char g_strBFFrance[];
+extern char g_strEFFrance[];
+extern char g_strSpain[];
+extern char g_strBFSpain[];
+extern char g_strEFSpain[];
+extern char g_strError[];
+extern char g_strResourceWorldsFortBrdIdf[];
+extern char g_strToAll[];
+extern char g_strBEngl[];
+extern char g_strEEngl[];
+extern char g_strBPirat[];
+extern char g_strEPirat[];
+extern char g_strBFrance[];
+extern char g_strEFrance[];
+extern char g_strBSpain[];
+extern char g_strESpain[];
+extern char g_strKayutaCff[];
+extern char g_strModel[];
+extern char g_strLs[];
+extern char g_strResourceWorldsBrdMovesIdf[];
+extern char g_strClass[];
+extern char g_strClass_2[];
+extern char g_strModelMan[];
+extern char g_strResourceWorldsCharactersBrdMansIdf[];
+extern char g_strEngl[];
+extern char g_strModelEngl[];
+extern char g_strFrnc[];
+extern char g_strModelFrnc[];
+extern char g_strSpan[];
+extern char g_strModelSpan[];
+extern char g_strPira[];
+extern char g_strModelPira[];
+extern char g_strOthe[];
+extern char g_strModelOther[];
+extern char g_strModelOtherNext[];
+extern char g_strEngl_2[];
+extern char g_strPira_2[];
+extern char g_strFrnc_2[];
+extern char g_strSpan_2[];
+extern char g_strModelTemplate[];
+extern char g_strModels[];
+extern char g_strFormatInt[];
+extern char g_strCffSuffix[];
+extern char g_strLsModel[];
+extern char g_strSwout[];
+extern char g_strSwin[];
+extern char g_strShader[];
+extern char g_strLll[];
+extern char g_strLll_2[];
+extern char g_strUnderscore[];
+extern char g_strS[];
+extern char g_strUnderscore_2[];
+extern char g_strS_2[];
+extern char g_strRansack[];
+extern char g_strLl[];
+extern char g_strSs[];
+extern char g_strLl_2[];
+extern char g_strRansack_2[];
+extern char g_strLl_3[];
+extern char g_strSs_2[];
+extern char g_strLl_4[];
+extern char g_strS_3[];
+extern char g_strBoardingBrdLeftTf[];
+extern char g_strBoardingBrdRightTf[];
+extern char g_strBoardingBrdMaskTf[];
+extern char g_strBoardingEngybrTf[];
+extern char g_strFontsFont10hTff[];
+extern char g_strFontsFont10hTf[];
+extern char g_strFormatInt_2[];
+extern char g_strFormatInt_3[];
+extern char g_strStoneStepLeft[];
+extern char g_strWoodStepLeft[];
+extern char g_strStoneStepRight[];
+extern char g_strWoodStepRight[];
 
 #endif

@@ -9,7 +9,7 @@ CBOARDING_IDF::CBOARDING_IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
-    m_header2 = 0;
+    unk_000C = 0;
     m_offsets = 0;
     m_keys = 0;
     m_currentRecord = (dword)-1;
@@ -45,7 +45,7 @@ BOOL CBOARDING_IDF::ReadHeader()
         return 0;
     DWORD bytesRead;
     SetFilePointer(m_hFile, 0, NULL, FILE_BEGIN);
-    ReadFile(m_hFile, &m_header0, 12, &bytesRead, NULL);
+    ReadFile(m_hFile, &unk_0004, 12, &bytesRead, NULL);
     return 1;
 }
 
@@ -201,34 +201,35 @@ CBOARDING_HOOK::~CBOARDING_HOOK()
 {
 }
 
-void CBOARDING_HOOK::v0(float value)
+void CBOARDING_HOOK::SetAnimationPosition(float position)
 {
-    m_service->s23((dword)m_entity->m_10, value);
-    m_entity->m_E4 = 100.0f;
+    m_service->SetAnimationPosition((dword)m_entity->m_handle, position);
+    m_entity->unk_E4 = 100.0f;
 }
 
-void CBOARDING_HOOK::v1(float a, float b, float c)
+void CBOARDING_HOOK::SetPosition(float x, float y, float z)
 {
-    m_entity->m_140 = a;
-    m_entity->m_144 = b;
-    m_entity->m_148 = c;
+    m_entity->m_posX = x;
+    m_entity->m_posY = y;
+    m_entity->m_posZ = z;
 }
 
-void CBOARDING_HOOK::v2(float a, float b, float c)
+void CBOARDING_HOOK::SetRotation(float x, float y, float z)
 {
-    m_entity->m_14C = a;
-    m_entity->m_150 = b;
-    m_entity->m_154 = c;
+    m_entity->m_rotX = x;
+    m_entity->m_rotY = y;
+    m_entity->m_rotZ = z;
 }
 
 void CBOARDING_HOOK::ToggleSwords(int side)
 {
-    int count = m_service->s20((dword)m_entity->m_10);
+    int count = m_service->GetAttachCount((dword)m_entity->m_handle);
     for (int i = 0; i < count; ++i)
     {
-        dword a = 0;
-        dword b = 0;
-        BRD_ATTACH_ITEM *item = (BRD_ATTACH_ITEM *)m_service->s21(&a, &b, (dword)m_entity->m_10, i);
+        dword outDataA = 0;
+        dword outDataB = 0;
+        BRD_ATTACH_ITEM *item =
+            (BRD_ATTACH_ITEM *)m_service->GetAttachItem(&outDataA, &outDataB, (dword)m_entity->m_handle, i);
         if (item)
         {
             dword tag = item->tag;
@@ -257,8 +258,8 @@ void CBOARDING_HOOK::ToggleSwords(int side)
 CBOARDING_CAMERA::CBOARDING_CAMERA(BRD_ORBIT *target)
 {
     m_target = target;
-    m_sens = 1.29999995f;
-    target->extra = 0.0f;
+    m_sensitivity = 1.29999995f;
+    target->unk_14 = 0.0f;
     m_locked = 0;
 }
 
@@ -266,19 +267,19 @@ CBOARDING_CAMERA::~CBOARDING_CAMERA()
 {
 }
 
-void CBOARDING_CAMERA::SetAngles(float a, float b)
+void CBOARDING_CAMERA::SetAngles(float elevation, float yaw)
 {
-    BRD_ORBIT *t = m_target;
-    t->angle1 = a;
-    t->angle2 = b;
-    t->extra = 0.0f;
-    float v = t->angle1;
-    m_dy = 0.0f;
-    m_dx = 0.0f;
-    if (v < 0.1f)
-        t->angle1 = 0.1f;
-    if (t->angle1 > 0.600000024f)
-        t->angle1 = 0.600000024f;
+    BRD_ORBIT *target = m_target;
+    target->elevation = elevation;
+    target->yaw = yaw;
+    target->unk_14 = 0.0f;
+    float elevationValue = target->elevation;
+    m_elevationDelta = 0.0f;
+    m_yawDelta = 0.0f;
+    if (elevationValue < 0.1f)
+        target->elevation = 0.1f;
+    if (target->elevation > 0.600000024f)
+        target->elevation = 0.600000024f;
     UpdateOrbit();
 }
 
@@ -286,13 +287,13 @@ void CBOARDING_CAMERA::AddDelta(float dx, float dy)
 {
     if (!m_locked)
     {
-        m_dy = m_dy + dy * 0.100000001f;
-        m_dx = m_dx + dx * 0.00999999978f;
+        m_elevationDelta = m_elevationDelta + dy * 0.100000001f;
+        m_yawDelta = m_yawDelta + dx * 0.00999999978f;
     }
     else
     {
-        m_dy = dy * 0.0599999987f;
-        m_dx = dx * 0.0599999987f;
+        m_elevationDelta = dy * 0.0599999987f;
+        m_yawDelta = dx * 0.0599999987f;
     }
 }
 
@@ -300,62 +301,62 @@ void CBOARDING_CAMERA::UpdateOrbit()
 {
     if (m_locked)
         return;
-    BRD_ORBIT *t = m_target;
-    t->x = -(float)sin(t->angle2) * (float)cos(t->angle1) * m_sens;
-    t->y = (float)sin(t->angle1) * m_sens + 0.2f;
-    t->z = (float)cos(t->angle2) * (float)cos(t->angle1) * m_sens * -0.800000012f;
+    BRD_ORBIT *target = m_target;
+    target->x = -(float)sin(target->yaw) * (float)cos(target->elevation) * m_sensitivity;
+    target->y = (float)sin(target->elevation) * m_sensitivity + 0.2f;
+    target->z = (float)cos(target->yaw) * (float)cos(target->elevation) * m_sensitivity * -0.800000012f;
 }
 
 void CBOARDING_CAMERA::Update(float delta)
 {
-    if (m_dy != 0.0f || m_dx != 0.0f)
+    if (m_elevationDelta != 0.0f || m_yawDelta != 0.0f)
     {
-        BRD_ORBIT *t = m_target;
-        t->angle1 = delta * m_dy + t->angle1;
-        t->angle2 = delta * m_dx + t->angle2;
+        BRD_ORBIT *target = m_target;
+        target->elevation = delta * m_elevationDelta + target->elevation;
+        target->yaw = delta * m_yawDelta + target->yaw;
         if (!m_locked)
         {
-            if (t->angle1 < 0.1f)
-                t->angle1 = 0.1f;
-            if (t->angle1 > 0.600000024f)
-                t->angle1 = 0.600000024f;
-            if (t->angle2 > 6.28318548f)
-                t->angle2 = t->angle2 - 6.28318548f;
-            if (t->angle2 < -6.28318548f)
-                t->angle2 = t->angle2 + 6.28318548f;
+            if (target->elevation < 0.1f)
+                target->elevation = 0.1f;
+            if (target->elevation > 0.600000024f)
+                target->elevation = 0.600000024f;
+            if (target->yaw > 6.28318548f)
+                target->yaw = target->yaw - 6.28318548f;
+            if (target->yaw < -6.28318548f)
+                target->yaw = target->yaw + 6.28318548f;
         }
         UpdateOrbit();
-        float v5 = m_dy * 0.5f;
-        m_dy = v5;
-        float v12 = m_dx * 0.800000012f;
-        m_dx = v12;
-        if (fabs(v5) < 9.99999975e-05f)
-            m_dy = 0.0f;
-        if (fabs(v12) < 9.99999975e-05f)
-            m_dx = 0.0f;
+        float elevationDelta = m_elevationDelta * 0.5f;
+        m_elevationDelta = elevationDelta;
+        float yawDelta = m_yawDelta * 0.800000012f;
+        m_yawDelta = yawDelta;
+        if (fabs(elevationDelta) < 9.99999975e-05f)
+            m_elevationDelta = 0.0f;
+        if (fabs(yawDelta) < 9.99999975e-05f)
+            m_yawDelta = 0.0f;
     }
 
     if (m_locked)
     {
-        m_dy = 0.0f;
-        m_dx = 0.0f;
+        m_elevationDelta = 0.0f;
+        m_yawDelta = 0.0f;
         if (GetAsyncKeyState(1) < 0)
         {
-            BRD_ORBIT *t = m_target;
-            float v13 = t->angle1;
-            float c2 = (float)cos(t->angle2);
-            t->x = (float)sin(t->angle2) * (float)cos(v13) * 0.1f + t->x;
-            t->y = -(float)sin(v13) * 0.1f + t->y;
-            t->z = (float)cos(v13) * c2 * 0.1f + t->z;
+            BRD_ORBIT *target = m_target;
+            float elevationAngle = target->elevation;
+            float yawCos = (float)cos(target->yaw);
+            target->x = (float)sin(target->yaw) * (float)cos(elevationAngle) * 0.1f + target->x;
+            target->y = -(float)sin(elevationAngle) * 0.1f + target->y;
+            target->z = (float)cos(elevationAngle) * yawCos * 0.1f + target->z;
         }
         if (GetAsyncKeyState(2) < 0)
         {
-            BRD_ORBIT *t = m_target;
-            float v14 = t->angle1;
-            float c2 = (float)cos(t->angle2);
-            t->x = t->x - (float)sin(t->angle2) * (float)cos(v14) * 0.1f;
-            t->y = t->y - -(float)sin(v14) * 0.1f;
-            t->z = t->z - (float)cos(v14) * c2 * 0.1f;
+            BRD_ORBIT *target = m_target;
+            float elevationAngle = target->elevation;
+            float yawCos = (float)cos(target->yaw);
+            target->x = target->x - (float)sin(target->yaw) * (float)cos(elevationAngle) * 0.1f;
+            target->y = target->y - -(float)sin(elevationAngle) * 0.1f;
+            target->z = target->z - (float)cos(elevationAngle) * yawCos * 0.1f;
         }
     }
 }

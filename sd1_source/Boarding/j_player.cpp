@@ -34,9 +34,9 @@ int PLAYER::CalcLevel(int xp)
     int level = 1;
     for (;;)
     {
-        int cur = step;
-        remaining -= cur;
-        step = (int)(cur * 1.92f);
+        int currentStep = step;
+        remaining -= currentStep;
+        step = (int)(currentStep * 1.92f);
         if (remaining <= 0)
             break;
         ++level;
@@ -46,36 +46,36 @@ int PLAYER::CalcLevel(int xp)
 
 int PLAYER::UpdateExperience(int delta)
 {
-    PLAYER *p = this;
-    int amount = delta;
+    PLAYER *player = this;
+    int xpAmount = delta;
     int result;
     for (;;)
     {
-        p->m_profile.m_timeAccum += amount;
-        int level = p->CalcLevel(p->m_profile.m_timeAccum);
-        int diff = level - p->m_profile.m_monthCount;
-        if (level > p->m_profile.m_monthCount)
+        player->m_profile.m_timeAccum += xpAmount;
+        int level = player->CalcLevel(player->m_profile.m_timeAccum);
+        int levelDiff = level - player->m_profile.m_monthCount;
+        if (level > player->m_profile.m_monthCount)
         {
-            p->m_profile.m_monthCount = level;
-            p->m_flag = 1;
-            p->m_time = p->XpForLevel(level + 1);
-            if (p->m_block.m_flags & 4)
-                p->m_profile.m_reputation += diff * 5;
-            else if (p->m_block.m_flags & 8)
-                p->m_profile.m_reputation += diff * 4;
+            player->m_profile.m_monthCount = level;
+            player->m_flag = 1;
+            player->m_time = player->XpForLevel(level + 1);
+            if (player->m_block.m_flags & 4)
+                player->m_profile.m_reputation += levelDiff * 5;
+            else if (player->m_block.m_flags & 8)
+                player->m_profile.m_reputation += levelDiff * 4;
             else
-                p->m_profile.m_reputation += diff * 3;
+                player->m_profile.m_reputation += levelDiff * 3;
         }
-        result = (p->m_profile.m_monthCount - 1) / -2 - p->m_ship.m_field_7C0 + 6;
-        p->m_block.m_level = result;
+        result = (player->m_profile.m_monthCount - 1) / -2 - player->m_ship.m_field_7C0 + 6;
+        player->m_block.m_level = result;
         if (result < 0)
-            p->m_block.m_level = 0;
-        if (p->m_profile.m_isPlayer == 1)
+            player->m_block.m_level = 0;
+        if (player->m_profile.m_isPlayer == 1)
             break;
-        p = p->m_parent;
-        if (!p)
+        player = player->m_parent;
+        if (!player)
             break;
-        amount /= 2;
+        xpAmount /= 2;
     }
     return result;
 }

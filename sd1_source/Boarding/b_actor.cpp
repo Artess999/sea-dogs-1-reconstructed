@@ -22,26 +22,27 @@ int PLAYER::GetStat(int index)
     return result;
 }
 
-int __stdcall BoardingStrHash(const char *s)
+int __stdcall BoardingStrHash(const char *text)
 {
     int result = 0;
-    int v2 = 0;
-    char i = s[0];
-    while (i)
+    int index = 0;
+    char ch = text[0];
+    while (ch)
     {
-        result += i;
-        result += result << v2;
-        i = s[v2 + 1];
-        ++v2;
+        result += ch;
+        result += result << index;
+        ch = text[index + 1];
+        ++index;
     }
     return result;
 }
 
-int CBOARDING_KEY_TABLE::Find(int type, int key)
+int CBOARDING_KEY_TABLE::Find(int eventType, int keyCode)
 {
     for (int i = 0; i < 96; ++i)
     {
-        if (m_keys[i].type == (dword)type && (m_keys[i].key1 == (dword)key || m_keys[i].key2 == (dword)key))
+        if (m_keys[i].eventType == (dword)eventType
+            && (m_keys[i].primaryKey == (dword)keyCode || m_keys[i].secondaryKey == (dword)keyCode))
             return i;
     }
     return -1;
@@ -49,206 +50,207 @@ int CBOARDING_KEY_TABLE::Find(int type, int key)
 
 CBOARDING_ACTOR::CBOARDING_ACTOR(CBOARDING_HOOK *hook, PLAYER *player, CBOARDING_HUD *hud)
 {
-    m_70 = player;
-    m_54 = (float)player->m_ship.m_crewCur;
-    if (m_54 < 1.0f)
-        m_54 = 1.0f;
-    m_54 = 1.0f / m_54;
-    m_08 = hud;
-    m_48 = (float)player->GetStat(6) * 0.111111112f;
-    m_4C = 1.0f - (float)player->GetStat(7) * 0.055555556f;
-    if (m_4C < 0.349999994f)
-        m_4C = 0.349999994f;
-    m_14 = 0;
-    m_18 = 0;
-    m_0C = 0;
-    m_5D = 0;
-    m_5E = 0;
-    m_04 = 0;
-    m_60 = 0;
-    m_64 = 0;
-    m_68 = 0;
-    m_6C = 0;
-    m_10 = hook;
-    m_1C = -1;
-    m_38 = 1.0f;
-    m_3C = 0.035f;
-    m_40 = 1.0f;
-    m_44 = 0.1f;
-    m_5C = 1;
-    m_50 = 1.0f;
+    m_player = player;
+    m_invCrew = (float)player->m_ship.m_crewCur;
+    if (m_invCrew < 1.0f)
+        m_invCrew = 1.0f;
+    m_invCrew = 1.0f / m_invCrew;
+    m_hud = hud;
+    m_attackSkill = (float)player->GetStat(6) * 0.111111112f;
+    m_damageTakenScale = 1.0f - (float)player->GetStat(7) * 0.055555556f;
+    if (m_damageTakenScale < 0.349999994f)
+        m_damageTakenScale = 0.349999994f;
+    m_actions = 0;
+    m_actionCount = 0;
+    m_opponent = 0;
+    m_deathStarted = 0;
+    m_dying = 0;
+    m_stepSound = 0;
+    m_minAttackPower = 0;
+    m_maxAttackPower = 0;
+    m_minBlockPower = 0;
+    m_maxBlockPower = 0;
+    m_hook = hook;
+    m_currentAction = -1;
+    m_power = 1.0f;
+    m_powerRegen = 0.035f;
+    m_health = 1.0f;
+    m_lastDamage = 0.1f;
+    m_stopped = 1;
+    m_energyLevel = 1.0f;
 }
 
 CBOARDING_ACTOR::~CBOARDING_ACTOR()
 {
-    if (m_14)
-        operator delete(m_14);
+    if (m_actions)
+        operator delete(m_actions);
 }
 
 void CBOARDING_ACTOR::SetOpponent(CBOARDING_ACTOR *opponent)
 {
-    m_0C = opponent;
-    float value = (m_48 - opponent->m_48) * 0.0299999993f + (m_48 * 9.0f + 1.0f) * 0.00319999992f + m_3C;
-    m_3C = value;
+    m_opponent = opponent;
+    float value = (m_attackSkill - opponent->m_attackSkill) * 0.0299999993f
+                  + (m_attackSkill * 9.0f + 1.0f) * 0.00319999992f + m_powerRegen;
+    m_powerRegen = value;
     if (value < 0.00999999978f)
-        m_3C = 0.00999999978f;
+        m_powerRegen = 0.00999999978f;
 }
 
 int CBOARDING_ACTOR::FindAction(int id)
 {
-    for (int i = 0; i < m_18; ++i)
+    for (int i = 0; i < m_actionCount; ++i)
     {
-        if (m_14[i].id == (dword)id)
+        if (m_actions[i].id == (dword)id)
             return i;
     }
     return -1;
 }
 
-byte CBOARDING_ACTOR::StartAction(int id, float a3, float a4, dword flags)
+byte CBOARDING_ACTOR::StartAction(int id, float delay, float hitFraction, dword flags)
 {
     int index = FindAction(id);
     if (index != -1)
     {
-        float duration = (float)m_14[index].end - m_14[index].start;
+        float duration = (float)m_actions[index].end - m_actions[index].start;
         if (duration < 0)
             duration = -duration;
-        if (duration * m_14[index].power > m_38)
+        if (duration * m_actions[index].power > m_power)
             return 0;
     }
 
-    if (m_1C != -1)
+    if (m_currentAction != -1)
         StopAction();
-    m_1C = index;
+    m_currentAction = index;
     if (id == 0)
     {
-        m_1C = -1;
+        m_currentAction = -1;
         return 1;
     }
 
-    if (a3 > 0.0f)
-        m_2C = a3;
+    if (delay > 0.0f)
+        m_startDelay = delay;
     else
-        m_2C = 0.0f;
+        m_startDelay = 0.0f;
 
-    BRD_ACTION_ENTRY *entry = &m_14[index];
-    m_34 = flags & 0xFFFF;
+    BRD_ACTION_ENTRY *entry = &m_actions[index];
+    m_actionFlags = flags & 0xFFFF;
     if (entry->start < entry->end)
     {
-        m_24 = entry->start;
-        m_28 = entry->end;
-        m_30 = (entry->end - entry->start) * a4 + entry->start;
+        m_actionStart = entry->start;
+        m_actionEnd = entry->end;
+        m_hitPos = (entry->end - entry->start) * hitFraction + entry->start;
     }
     else
     {
-        m_24 = entry->end;
-        m_28 = entry->start;
-        m_34 ^= 2;
-        m_30 = (entry->end - entry->start) * (1.0f - a4) + entry->start;
+        m_actionStart = entry->end;
+        m_actionEnd = entry->start;
+        m_actionFlags ^= 2;
+        m_hitPos = (entry->end - entry->start) * (1.0f - hitFraction) + entry->start;
     }
 
-    if (m_34 & 1)
-        m_28 = m_30;
+    if (m_actionFlags & 1)
+        m_actionEnd = m_hitPos;
     if (flags & 8)
-        m_20 = m_30;
-    else if (m_34 & 2)
-        m_20 = m_28;
+        m_actionPos = m_hitPos;
+    else if (m_actionFlags & 2)
+        m_actionPos = m_actionEnd;
     else
-        m_20 = m_24;
+        m_actionPos = m_actionStart;
 
     OnEvent(1, id, 1);
-    if (m_0C)
-        m_0C->OnEvent(2, id, 1);
-    m_58 = 1000000.0f;
+    if (m_opponent)
+        m_opponent->OnEvent(2, id, 1);
+    m_eventPos = 1000000.0f;
     return 1;
 }
 
-void CBOARDING_ACTOR::SetActionPos(float t)
+void CBOARDING_ACTOR::SetActionPos(float progress)
 {
-    m_58 = (m_28 - m_24) * t + m_24;
+    m_eventPos = (m_actionEnd - m_actionStart) * progress + m_actionStart;
 }
 
 void CBOARDING_ACTOR::StopAction()
 {
     dword id = 0;
-    if (m_1C != -1)
-        id = m_14[m_1C].id;
-    m_1C = -1;
-    if (m_0C)
-        m_0C->OnEvent(4, (int)id, 0);
+    if (m_currentAction != -1)
+        id = m_actions[m_currentAction].id;
+    m_currentAction = -1;
+    if (m_opponent)
+        m_opponent->OnEvent(4, (int)id, 0);
     OnEvent(3, (int)id, 0);
 }
 
 int CBOARDING_ACTOR::GetCurrentActionId()
 {
-    if (m_1C == -1)
+    if (m_currentAction == -1)
         return 0;
-    return (int)m_14[m_1C].id;
+    return (int)m_actions[m_currentAction].id;
 }
 
 float CBOARDING_ACTOR::GetActionDuration()
 {
-    if (m_1C == -1)
+    if (m_currentAction == -1)
         return 0.0f;
-    float v = m_14[m_1C].end - m_14[m_1C].start;
-    if (v < 0.0f)
-        v = -v;
-    return v;
+    float duration = m_actions[m_currentAction].end - m_actions[m_currentAction].start;
+    if (duration < 0.0f)
+        duration = -duration;
+    return duration;
 }
 
 float CBOARDING_ACTOR::GetActionPos()
 {
-    if (m_1C == -1)
+    if (m_currentAction == -1)
         return 0.0f;
-    float v = m_14[m_1C].start - m_20;
-    if (v < 0.0f)
-        v = -v;
-    return v;
+    float distance = m_actions[m_currentAction].start - m_actionPos;
+    if (distance < 0.0f)
+        distance = -distance;
+    return distance;
 }
 
-float CBOARDING_ACTOR::GetActionPos2()
+float CBOARDING_ACTOR::GetActionTimeToEnd()
 {
-    if (m_1C == -1)
+    if (m_currentAction == -1)
         return 0.0f;
-    float v = (m_14[m_1C].end - m_20) / m_14[m_1C].speed;
-    if (v < 0.0f)
-        v = -v;
-    return v;
+    float remainingTime = (m_actions[m_currentAction].end - m_actionPos) / m_actions[m_currentAction].speed;
+    if (remainingTime < 0.0f)
+        remainingTime = -remainingTime;
+    return remainingTime;
 }
 
 void CBOARDING_ACTOR::UpdateHud()
 {
-    if (m_38 >= m_64)
+    if (m_power >= m_maxAttackPower)
     {
-        m_08->SetPower(m_38, 0);
+        m_hud->SetPower(m_power, 0);
         return;
     }
-    if (m_38 >= m_60)
+    if (m_power >= m_minAttackPower)
     {
-        m_08->SetPower(m_38, 1);
+        m_hud->SetPower(m_power, 1);
         return;
     }
-    if (m_38 >= m_6C)
+    if (m_power >= m_maxBlockPower)
     {
-        m_08->SetPower(m_38, 2);
+        m_hud->SetPower(m_power, 2);
         return;
     }
-    if (m_38 < m_68)
-        m_08->SetPower(m_38, 4);
+    if (m_power < m_minBlockPower)
+        m_hud->SetPower(m_power, 4);
     else
-        m_08->SetPower(m_38, 3);
+        m_hud->SetPower(m_power, 3);
 }
 
 void CBOARDING_ACTOR::PlayHook()
 {
-    m_10->v0(m_20);
+    m_hook->SetAnimationPosition(m_actionPos);
 }
 
 void CBOARDING_ACTOR::Advance(float delta)
 {
-    m_08->SetAlpha(m_50);
+    m_hud->SetAlpha(m_energyLevel);
     Update(delta);
 
-    if (!m_5E && m_1C == -1)
+    if (!m_dying && m_currentAction == -1)
     {
         if (rand() & 1)
             StartAction(61, 0.0f, 1.0f, 0);
@@ -258,57 +260,57 @@ void CBOARDING_ACTOR::Advance(float delta)
             StartAction(63, 0.0f, 1.0f, 0);
     }
 
-    if (m_40 <= 0.0f)
-        m_38 = m_38 - delta * 0.1f;
+    if (m_health <= 0.0f)
+        m_power = m_power - delta * 0.1f;
     else
-        m_38 = m_3C * m_50 * delta + m_38;
-    if (m_38 > 1.0f)
-        m_38 = 1.0f;
-    if (m_38 < 0.0f)
-        m_38 = 0.0f;
+        m_power = m_powerRegen * m_energyLevel * delta + m_power;
+    if (m_power > 1.0f)
+        m_power = 1.0f;
+    if (m_power < 0.0f)
+        m_power = 0.0f;
 
-    int index = m_1C;
+    int index = m_currentAction;
     if (index == -1)
     {
         UpdateHud();
         return;
     }
-    if (m_2C > 0.0f)
+    if (m_startDelay > 0.0f)
     {
-        m_2C = m_2C - delta;
+        m_startDelay = m_startDelay - delta;
         return;
     }
 
-    float dt = delta - m_2C;
-    dword flags = m_34;
-    m_2C = 0.0f;
+    float stepTime = delta - m_startDelay;
+    dword flags = m_actionFlags;
+    m_startDelay = 0.0f;
 
     if ((flags & 2) == 0)
     {
         if ((flags & 1) == 0)
         {
-            if (m_20 >= m_28)
+            if (m_actionPos >= m_actionEnd)
             {
                 StopAction();
                 UpdateHud();
                 return;
             }
-            BRD_ACTION_ENTRY *e = &m_14[index];
-            m_20 = dt * e->speed + m_20;
-            m_38 = m_38 - e->power * e->speed * dt;
-            if (m_38 < 0.0f)
-                m_38 = 0.0f;
-            if (m_20 > m_28)
-                m_20 = m_28;
-            if ((flags & 4) && !(flags & 0x20000) && m_20 >= m_30)
+            BRD_ACTION_ENTRY *entry = &m_actions[index];
+            m_actionPos = stepTime * entry->speed + m_actionPos;
+            m_power = m_power - entry->power * entry->speed * stepTime;
+            if (m_power < 0.0f)
+                m_power = 0.0f;
+            if (m_actionPos > m_actionEnd)
+                m_actionPos = m_actionEnd;
+            if ((flags & 4) && !(flags & 0x20000) && m_actionPos >= m_hitPos)
             {
-                m_34 = flags | 0x20000;
-                OnEvent(6, (int)e->id, 0);
+                m_actionFlags = flags | 0x20000;
+                OnEvent(6, (int)entry->id, 0);
             }
-            if (m_20 >= m_58)
+            if (m_actionPos >= m_eventPos)
             {
-                OnEvent(7, (int)m_14[index].id, 0);
-                m_58 = 1000000.0f;
+                OnEvent(7, (int)m_actions[index].id, 0);
+                m_eventPos = 1000000.0f;
                 UpdateHud();
                 return;
             }
@@ -317,35 +319,35 @@ void CBOARDING_ACTOR::Advance(float delta)
         {
             if (flags & 0x10000)
             {
-                if (m_20 <= m_24)
+                if (m_actionPos <= m_actionStart)
                 {
                     StopAction();
                     UpdateHud();
                     return;
                 }
-                BRD_ACTION_ENTRY *e = &m_14[index];
-                m_20 = m_20 - dt * e->speed;
-                m_38 = m_38 - e->power * e->speed * dt;
-                if (m_38 < 0.0f)
-                    m_38 = 0.0f;
-                if (m_20 < m_24)
+                BRD_ACTION_ENTRY *entry = &m_actions[index];
+                m_actionPos = m_actionPos - stepTime * entry->speed;
+                m_power = m_power - entry->power * entry->speed * stepTime;
+                if (m_power < 0.0f)
+                    m_power = 0.0f;
+                if (m_actionPos < m_actionStart)
                 {
-                    m_20 = m_24;
+                    m_actionPos = m_actionStart;
                     UpdateHud();
                     return;
                 }
             }
             else
             {
-                BRD_ACTION_ENTRY *e = &m_14[index];
-                m_20 = dt * e->speed + m_20;
-                m_38 = m_38 - e->power * e->speed * dt;
-                if (m_38 < 0.0f)
-                    m_38 = 0.0f;
-                if (m_20 >= m_28)
+                BRD_ACTION_ENTRY *entry = &m_actions[index];
+                m_actionPos = stepTime * entry->speed + m_actionPos;
+                m_power = m_power - entry->power * entry->speed * stepTime;
+                if (m_power < 0.0f)
+                    m_power = 0.0f;
+                if (m_actionPos >= m_actionEnd)
                 {
-                    m_34 = flags | 0x10000;
-                    m_20 = m_28;
+                    m_actionFlags = flags | 0x10000;
+                    m_actionPos = m_actionEnd;
                     UpdateHud();
                     return;
                 }
@@ -359,52 +361,52 @@ void CBOARDING_ACTOR::Advance(float delta)
     {
         if (!(flags & 0x10000))
         {
-            BRD_ACTION_ENTRY *e = &m_14[index];
-            m_20 = m_20 - dt * e->speed;
-            m_38 = m_38 - e->power * e->speed * dt;
-            if (m_38 < 0.0f)
-                m_38 = 0.0f;
-            if (m_20 <= m_24)
+            BRD_ACTION_ENTRY *entry = &m_actions[index];
+            m_actionPos = m_actionPos - stepTime * entry->speed;
+            m_power = m_power - entry->power * entry->speed * stepTime;
+            if (m_power < 0.0f)
+                m_power = 0.0f;
+            if (m_actionPos <= m_actionStart)
             {
-                m_34 = flags | 0x10000;
-                m_20 = m_24;
+                m_actionFlags = flags | 0x10000;
+                m_actionPos = m_actionStart;
                 UpdateHud();
                 return;
             }
             UpdateHud();
             return;
         }
-        if (m_20 < m_28)
+        if (m_actionPos < m_actionEnd)
         {
-            BRD_ACTION_ENTRY *e = &m_14[index];
-            m_20 = dt * e->speed + m_20;
-            m_38 = m_38 - e->power * e->speed * dt;
-            if (m_38 < 0.0f)
-                m_38 = 0.0f;
-            if (m_20 > m_28)
-                m_20 = m_28;
+            BRD_ACTION_ENTRY *entry = &m_actions[index];
+            m_actionPos = stepTime * entry->speed + m_actionPos;
+            m_power = m_power - entry->power * entry->speed * stepTime;
+            if (m_power < 0.0f)
+                m_power = 0.0f;
+            if (m_actionPos > m_actionEnd)
+                m_actionPos = m_actionEnd;
             UpdateHud();
             return;
         }
     }
-    else if (m_20 > m_24)
+    else if (m_actionPos > m_actionStart)
     {
-        BRD_ACTION_ENTRY *e = &m_14[index];
-        m_20 = m_20 - dt * e->speed;
-        m_38 = m_38 - e->power * e->speed * dt;
-        if (m_38 < 0.0f)
-            m_38 = 0.0f;
-        if (m_20 < m_24)
-            m_20 = m_24;
-        if ((flags & 4) && !(flags & 0x20000) && m_20 <= m_30)
+        BRD_ACTION_ENTRY *entry = &m_actions[index];
+        m_actionPos = m_actionPos - stepTime * entry->speed;
+        m_power = m_power - entry->power * entry->speed * stepTime;
+        if (m_power < 0.0f)
+            m_power = 0.0f;
+        if (m_actionPos < m_actionStart)
+            m_actionPos = m_actionStart;
+        if ((flags & 4) && !(flags & 0x20000) && m_actionPos <= m_hitPos)
         {
-            m_34 = flags | 0x20000;
-            OnEvent(6, (int)e->id, 0);
+            m_actionFlags = flags | 0x20000;
+            OnEvent(6, (int)entry->id, 0);
         }
-        if (m_20 <= m_58)
+        if (m_actionPos <= m_eventPos)
         {
-            OnEvent(7, (int)m_14[index].id, 0);
-            m_58 = 1000000.0f;
+            OnEvent(7, (int)m_actions[index].id, 0);
+            m_eventPos = 1000000.0f;
             UpdateHud();
             return;
         }
@@ -417,18 +419,19 @@ void CBOARDING_ACTOR::Advance(float delta)
 
 float CBOARDING_ACTOR::CalcDamage()
 {
-    CBOARDING_ACTOR *opponent = m_0C;
-    float a = opponent->m_48 * 9.0f + 1.0f;
-    float b = m_48 * 9.0f + 1.0f;
-    if (a < 1.0f)
-        a = 1.0f;
-    if (b < 1.0f)
-        b = 1.0f;
-    int r = rand();
-    float v = (((float)r * 6.10370189e-05f - 1.0f) + (float)opponent->m_70->m_ship.m_crewCur) * a * 0.1f / b;
-    if (v < 0.5f)
-        v = 0.5f;
-    return m_54 * m_4C * v;
+    CBOARDING_ACTOR *opponent = m_opponent;
+    float opponentAttack = opponent->m_attackSkill * 9.0f + 1.0f;
+    float ownAttack = m_attackSkill * 9.0f + 1.0f;
+    if (opponentAttack < 1.0f)
+        opponentAttack = 1.0f;
+    if (ownAttack < 1.0f)
+        ownAttack = 1.0f;
+    int randomValue = rand();
+    float damage = (((float)randomValue * 6.10370189e-05f - 1.0f) + (float)opponent->m_player->m_ship.m_crewCur)
+                   * opponentAttack * 0.1f / ownAttack;
+    if (damage < 0.5f)
+        damage = 0.5f;
+    return m_invCrew * m_damageTakenScale * damage;
 }
 
 void CBOARDING_ACTOR::OnEvent(int type, int id, char flag)
@@ -441,28 +444,28 @@ void CBOARDING_ACTOR::OnEvent(int type, int id, char flag)
 
             if (id == 0x66 || id == 0x67 || id == 0x82 || (id >= 0x6D && id <= 0x70))
             {
-                g_boarding->OnInvoke((void *)m_04);
+                g_boarding->OnInvoke((void *)m_stepSound);
             }
 
-            if (m_5E)
+            if (m_dying)
             {
-                if (m_40 <= 0.0f)
+                if (m_health <= 0.0f)
                 {
-                    if (!m_5D)
+                    if (!m_deathStarted)
                     {
-                        m_5D = 1;
+                        m_deathStarted = 1;
                         int deathId = 0x2A - ((rand() & 1) != 0);
                         StartAction(deathId, 0.0f, 1.0f, 0);
-                        g_boarding->OnInvoke((void *)aDeath);
+                        g_boarding->OnInvoke((void *)g_strDeath);
                         if (deathId == 0x29)
                             SetActionPos(0.800000012f);
                         else
                             SetActionPos(0.699999988f);
                     }
-                    if (id >= 0x29 && id <= 0x2A && m_0C)
+                    if (id >= 0x29 && id <= 0x2A && m_opponent)
                     {
-                        m_0C->m_5E = 1;
-                        m_0C->StartAction(0x82, 0.0f, 0.400000006f, 6);
+                        m_opponent->m_dying = 1;
+                        m_opponent->StartAction(0x82, 0.0f, 0.400000006f, 6);
                     }
                 }
             }
@@ -487,32 +490,32 @@ void CBOARDING_ACTOR::OnEvent(int type, int id, char flag)
             switch (id)
             {
                 case 0x82:
-                    if (m_34 & 2)
+                    if (m_actionFlags & 2)
                         g_boarding->OnActorSide(0, this);
                     else
                         g_boarding->OnActorSide(1, this);
                     return;
                 case 0x66:
                 case 0x67:
-                    g_boarding->OnInvoke((void *)m_04);
+                    g_boarding->OnInvoke((void *)m_stepSound);
                     // fall through
                 case 0x65:
                 case 0x68:
                 {
-                    CBOARDING_ACTOR *opponent = m_0C;
+                    CBOARDING_ACTOR *opponent = m_opponent;
                     if (opponent)
                     {
                         float ratio = opponent->GetActionPos() / opponent->GetActionDuration();
                         if (opponent->GetCurrentActionId() == id + 8 && ratio > 0.1f && ratio < 0.5f)
                         {
-                            g_boarding->OnInvoke((void *)aBlock);
+                            g_boarding->OnInvoke((void *)g_strBlock);
                             opponent->OnHit(1);
                             return;
                         }
                         if (opponent->GetCurrentActionId() < 0x65)
                             opponent->StartAction(id + 4, 0.0f, 0.699999988f, 8);
                         opponent->OnHit(0);
-                        g_boarding->OnInvoke((void *)aPain);
+                        g_boarding->OnInvoke((void *)g_strPain);
                     }
                     return;
                 }
@@ -523,11 +526,11 @@ void CBOARDING_ACTOR::OnEvent(int type, int id, char flag)
 
         case 7:
             if (id >= 0x6D && id <= 0x70)
-                g_boarding->OnInvoke((void *)m_04);
+                g_boarding->OnInvoke((void *)m_stepSound);
             if (id >= 0x65 && id <= 0x6C)
-                g_boarding->OnInvoke((void *)aFinch);
+                g_boarding->OnInvoke((void *)g_strFinch);
             if (id >= 0x29 && id <= 0x2A)
-                g_boarding->OnInvoke((void *)aBfall);
+                g_boarding->OnInvoke((void *)g_strBfall);
             return;
     }
 }
@@ -537,32 +540,33 @@ void CBOARDING_ACTOR::OnHit(char flag)
     if (g_boarding && flag == 0)
         g_boarding->OnActorEvent(this);
 
-    CBOARDING_ACTOR *opponent = m_0C;
-    float a = opponent->m_48 * 9.0f + 1.0f;
-    float b = m_48 * 9.0f + 1.0f;
-    if (a < 1.0f)
-        a = 1.0f;
-    if (b < 1.0f)
-        b = 1.0f;
-    int r = rand();
-    float damage = (((float)r * 6.10370189e-05f - 1.0f) + (float)opponent->m_70->m_ship.m_crewCur) * a * 0.1f / b;
+    CBOARDING_ACTOR *opponent = m_opponent;
+    float opponentAttack = opponent->m_attackSkill * 9.0f + 1.0f;
+    float ownAttack = m_attackSkill * 9.0f + 1.0f;
+    if (opponentAttack < 1.0f)
+        opponentAttack = 1.0f;
+    if (ownAttack < 1.0f)
+        ownAttack = 1.0f;
+    int randomValue = rand();
+    float damage = (((float)randomValue * 6.10370189e-05f - 1.0f) + (float)opponent->m_player->m_ship.m_crewCur)
+                   * opponentAttack * 0.1f / ownAttack;
     if (damage < 0.5f)
         damage = 0.5f;
     if (flag)
         damage *= 0.1f;
-    damage = m_54 * m_4C * damage;
-    m_44 = damage;
-    m_40 = m_40 - damage;
-    if (m_40 <= 0.0f)
+    damage = m_invCrew * m_damageTakenScale * damage;
+    m_lastDamage = damage;
+    m_health = m_health - damage;
+    if (m_health <= 0.0f)
     {
-        m_40 = 0.0f;
-        m_5E = 1;
-        m_5C = 1;
+        m_health = 0.0f;
+        m_dying = 1;
+        m_stopped = 1;
         if (opponent)
-            opponent->m_5C = 1;
+            opponent->m_stopped = 1;
         g_boarding->OnActorHit(this);
     }
-    m_08->SetHealth(m_40);
+    m_hud->SetHealth(m_health);
 }
 
 void CBOARDING_ACTOR::Update(float delta)
@@ -579,11 +583,11 @@ void CBOARDING_ACTOR::OnKeyUp(int key)
 
 void CBOARDING_ACTOR::AdjustWeights(float *weights, int index, float factor)
 {
-    float inv = 0.2f / factor;
+    float scale = 0.2f / factor;
     for (int i = 0; i < 4; ++i)
     {
         if (i != index)
-            weights[i] *= inv;
+            weights[i] *= scale;
     }
     weights[index] *= factor;
 }
