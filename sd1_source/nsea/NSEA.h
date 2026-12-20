@@ -25,13 +25,13 @@ struct NSEA_VEC3
     NSEA_VEC3 *Copy(const NSEA_VEC3 *src);
 };
 
-inline NSEA_VEC3 MakeVec(float a, float b, float c)
+inline NSEA_VEC3 MakeVec(float x, float y, float z)
 {
-    NSEA_VEC3 v;
-    v.x = a;
-    v.y = b;
-    v.z = c;
-    return v;
+    NSEA_VEC3 result;
+    result.x = x;
+    result.y = y;
+    result.z = z;
+    return result;
 }
 
 struct NSEA_MAT3
@@ -42,9 +42,9 @@ struct NSEA_MAT3
 NSEA_VEC3 *__fastcall Vec3Set(NSEA_VEC3 *out, float x, float y, float z);
 NSEA_VEC3 *__fastcall Vec3Div(NSEA_VEC3 *out, const NSEA_VEC3 *src, float scale);
 
-NSEA_VEC3 *__fastcall Mat3MulVec(NSEA_VEC3 *out, const NSEA_MAT3 *m, const NSEA_VEC3 *v);
-NSEA_MAT3 *__fastcall Mat3MulMat(NSEA_MAT3 *out, const NSEA_MAT3 *a, const NSEA_MAT3 *b);
-NSEA_MAT3 *__fastcall Mat3Scale(NSEA_MAT3 *out, const NSEA_VEC3 *s);
+NSEA_VEC3 *__fastcall Mat3MulVec(NSEA_VEC3 *out, const NSEA_MAT3 *mat, const NSEA_VEC3 *vec);
+NSEA_MAT3 *__fastcall Mat3MulMat(NSEA_MAT3 *out, const NSEA_MAT3 *left, const NSEA_MAT3 *right);
+NSEA_MAT3 *__fastcall Mat3Scale(NSEA_MAT3 *out, const NSEA_VEC3 *scale);
 
 // ---------------------------------------------------------------------------
 // Wave grids.  The 8-byte element is a complex coefficient of the static
@@ -93,7 +93,7 @@ struct NSEA_LOD
     NSEA_COMPLEX *m_spectrum;    // +0x18
     NSEA_GRID_CELL *m_grids[5];  // +0x1c .. +0x2c
 
-    void GenerateSpectrum(float a2, float a3, float a4, float a5, float a6);
+    void GenerateSpectrum(float angleCount, float amplitudeScale, float windSpeed, float windDirX, float windDirZ);
     void Update(float time);
     void UpdateBounds();
 };
@@ -128,7 +128,7 @@ struct NSEA_TRI
 
 struct NSEA_MESH
 {
-    dword m_00;               // +0x00
+    dword unk_00;             // +0x00
     NSEA_VERTEX *m_vertices;  // +0x04
     NSEA_TRI *m_triangles;    // +0x08
     int m_vertexCount;        // +0x0c
@@ -146,10 +146,10 @@ struct NSEA_VIEW
     float m_ay;         // +0x28
     float m_az;         // +0x2c
     byte unk_30[0x14];  // +0x30 .. +0x43
-    float m_44;         // +0x44
+    float m_tan;        // +0x44
     byte unk_48[0x0c];  // +0x48 .. +0x53
-    int m_54;           // +0x54
-    int m_58;           // +0x58
+    int m_width;        // +0x54
+    int m_height;       // +0x58
 };
 
 // ---------------------------------------------------------------------------
@@ -165,21 +165,21 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(float v0, float v1, float v2, float v3, float v4, float v5);
+    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
-    dword m_04;          // +0x004
-    dword m_08;          // +0x008
+    dword unk_04;        // +0x004
+    dword unk_08;        // +0x008
     dword m_flags;       // +0x00c
     long m_handle;       // +0x010
-    dword m_14;          // +0x014
-    dword m_18;          // +0x018
+    dword unk_14;        // +0x014
+    dword unk_18;        // +0x018
     byte pad_1C[0x68];   // +0x01c .. +0x083
     dword m_matrix[16];  // +0x084 .. +0x0c3
     byte pad_C4[0x40];   // +0x0c4 .. +0x103
-    dword m_104[3];      // +0x104 .. +0x10f
+    dword unk_104[3];    // +0x104 .. +0x10f
     byte pad_110[0x30];  // +0x110 .. +0x13f
     float m_value[6];    // +0x140 .. +0x157
 };
@@ -195,9 +195,9 @@ public:
         NSEA_InitLods(m_lods);
     }
 
-    virtual float GetHeight(dword a, dword b);
+    virtual float GetHeight(dword x, dword z);
     virtual dword GetFlags();
-    virtual void SetData(dword a, dword b, dword c, dword d, dword e);
+    virtual void SetData(dword, dword, dword, dword, dword);
 
     int m_gridSize;          // +0x158 (4096)
     int m_minGrid;           // +0x15c (8)
@@ -214,10 +214,10 @@ public:
     float m_origin[3];       // +0x1d0 .. +0x1db
     NSEA_VEC3 m_planes[5];   // +0x1dc .. +0x217
     dword m_material;        // +0x218
-    dword m_unk21c;          // +0x21c
+    dword unk_21c;           // +0x21c
     NSEA_MESH m_mesh;        // +0x220 .. +0x233
-    dword m_unk234;          // +0x234
-    int m_unk238;            // +0x238
+    dword unk_234;           // +0x234
+    int unk_238;             // +0x238
     NSEA_LOD m_lods[4];      // +0x23c .. +0x2fb
 };
 
@@ -229,27 +229,27 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
-    virtual float GetHeight(dword a, dword b);
+    virtual float GetHeight(dword x, dword z);
 
     // Internal helpers (declared here so the reference call graph is kept).
-    void UpdateTransform(float x, float y, float z, float ax, float ay, float az, float a8, float a9, float a10,
-                         float a11);
+    void UpdateTransform(float x, float y, float z, float ax, float ay, float az, float invTan, float aspect,
+                         float viewWidth, float viewHeight);
     float CalcDistanceFactor(NSEA_VEC3 p);
     void UpdateLodLevels(float x0, float y0, float z0, float x1, float y1, float z1);
     int TestPoint(NSEA_VEC3 p);
     int TestBox(float x0, float y0, float z0, float x1, float y1, float z1);
     void BuildQuadtree(int x, int y, int level, int visible);
 
-    char NeighborA(int x, int y, int level);
-    char NeighborB(int x, int y, int level);
-    char NeighborC(int x, int y, int level);
-    char NeighborD(int x, int y, int level);
-    char NeighborE(int x, int y, int level);
-    char NeighborF(int x, int y, int level);
-    char NeighborG(int x, int y, int level);
-    char NeighborH(int x, int y, int level);
+    char NeighborBottom(int x, int y, int level);
+    char NeighborTop(int x, int y, int level);
+    char NeighborLeft(int x, int y, int level);
+    char NeighborRight(int x, int y, int level);
+    char NeighborBottomLeft(int x, int y, int level);
+    char NeighborBottomRight(int x, int y, int level);
+    char NeighborTopLeft(int x, int y, int level);
+    char NeighborTopRight(int x, int y, int level);
 
     void GeneratePatch(int x, int y, int level);
     void FillPatchVertices(NSEA_VERTEX *verts, int x0, int z0, int cells, int lod);
