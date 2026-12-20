@@ -204,7 +204,7 @@ dword RansackEntity::Execute(dword delta)
         g_goldPtr = (dword)&player->m_profile.items[0];
         strcpy(g_strJonhGorynuch, player->m_profile.title);
         g_crewCurPtr = (dword)&player->m_ship.crewCur;
-        g_monthCount = (dword)player->m_profile.monthCount;
+        g_playerRankNum = (dword)player->m_profile.rankNum;
 
         int shipIndex = -1;
         if (player)

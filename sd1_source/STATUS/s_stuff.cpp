@@ -269,7 +269,7 @@ dword CSStuff::Start()
             Init();
             m_initialized = 1;
         }
-        g_playerMonthPtr = &g_player->m_monthCount;
+        g_playerMonthPtr = &g_player->m_rankNum;
         g_playerCrewPtr = &g_player->m_crewCur;
         g_playerGoldPtr = &g_player->m_items[0];
         g_partyShipIndex = STATUS_FindShipIndex(g_player);
@@ -339,7 +339,7 @@ void CSStuff::DrawSkills()
                             (char)m_labelSkillName.m_flags, 0, m_labelSkillName.m_color, m_labelSkillName.m_text,
                             m_skillName[row]);
 
-            g_player->AdvanceTime(0);
+            g_player->UpdateExperience(0);
 
             long ownPoints = 0;
             long otherPoints = 0;

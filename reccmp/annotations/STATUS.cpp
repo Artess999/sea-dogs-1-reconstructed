@@ -2284,7 +2284,7 @@ char g_crewAmountEmptyText[4];
 // ?EditHelpCallback@CLogBook@@SIKPAVCEdit@@PAV1@@Z
 
 // FUNCTION: STATUS 0x10002970 SYMBOL
-// ?AdvanceTime@STATUS_PLAYER@@QAEHH@Z
+// ?UpdateExperience@STATUS_PLAYER@@QAEHH@Z
 
 // FUNCTION: STATUS 0x10002ad0 SYMBOL
 // ?FireSlot@STATUS_PLAYER@@QAEHPAU1@@Z

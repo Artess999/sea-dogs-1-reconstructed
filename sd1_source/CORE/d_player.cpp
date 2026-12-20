@@ -22,8 +22,8 @@ CORE_PLAYER::CORE_PLAYER()
     m_parent = 0;
     m_levelUpPending = 0;
     memset(&m_slot, 0, 0x1C);
-    m_elapsedTime = 3000;
-    m_profile.monthCount = 1;
+    m_nextRank = 3000;
+    m_profile.rankNum = 1;
     m_slot = -1;
 }
 
@@ -272,101 +272,101 @@ int CORE_PLAYER::LoadRecord(CORE_PLAYER_SAVE *saveData)
     m_slot = saveData->slot;
     memcpy(m_slots, saveData->slots, sizeof(m_slots));
 
-    int monthDurationSeed = 3000;
-    int elapsedTime = 3000;
-    int count = m_profile.monthCount;
-    for (int i = 0; i < count + 1; ++i)
+    int rankStep = 3000;
+    int nextRank = 3000;
+    int rankNum = m_profile.rankNum;
+    for (int i = 0; i < rankNum + 1; ++i)
     {
         if (i)
         {
             if (i == 1)
             {
-                elapsedTime = 3000;
+                nextRank = 3000;
             }
             else
             {
-                monthDurationSeed = (int)((float)monthDurationSeed * 1.92f);
-                elapsedTime += monthDurationSeed;
+                rankStep = (int)((float)rankStep * 1.92f);
+                nextRank += rankStep;
             }
         }
         else
         {
-            elapsedTime = 0;
+            nextRank = 0;
         }
     }
-    m_elapsedTime = elapsedTime;
+    m_nextRank = nextRank;
     return 0;
 }
 
-int CORE_PLAYER::AdvanceTime(int delta)
+int CORE_PLAYER::UpdateExperience(int delta)
 {
     CORE_PLAYER *cur = this;
     for (;;)
     {
-        int accumulatedTime = delta + cur->m_profile.timeAccum;
-        cur->m_profile.timeAccum = accumulatedTime;
-        int remainingTime = accumulatedTime;
-        int computedMonths = 1;
-        int monthDuration = 3000;
-        int currentMonthDuration = 3000;
+        int accumulatedXp = delta + cur->m_profile.experience;
+        cur->m_profile.experience = accumulatedXp;
+        int remainingXp = accumulatedXp;
+        int computedRank = 1;
+        int rankStep = 3000;
+        int currentRankStep = 3000;
         for (;;)
         {
-            remainingTime -= currentMonthDuration;
-            currentMonthDuration = (int)((float)monthDuration * 1.92f);
-            monthDuration = currentMonthDuration;
-            if (remainingTime <= 0)
+            remainingXp -= currentRankStep;
+            currentRankStep = (int)((float)rankStep * 1.92f);
+            rankStep = currentRankStep;
+            if (remainingXp <= 0)
                 break;
-            ++computedMonths;
+            ++computedRank;
         }
-        int oldMonthCount = cur->m_profile.monthCount;
-        int monthsAdvanced = computedMonths - oldMonthCount;
-        if (computedMonths > oldMonthCount)
+        int oldRankNum = cur->m_profile.rankNum;
+        int ranksGained = computedRank - oldRankNum;
+        if (computedRank > oldRankNum)
         {
-            cur->m_profile.monthCount = computedMonths;
-            int monthIndex = 0;
-            int countPlusOne = computedMonths + 1;
+            cur->m_profile.rankNum = computedRank;
+            int rankIndex = 0;
+            int rankCount = computedRank + 1;
             cur->m_levelUpPending = 1;
-            int totalDuration = 3000;
-            int elapsedTime;
-            if (countPlusOne > 0)
+            int rankStepTotal = 3000;
+            int nextRankXp;
+            if (rankCount > 0)
             {
                 do
                 {
-                    if (monthIndex)
+                    if (rankIndex)
                     {
-                        if (monthIndex == 1)
+                        if (rankIndex == 1)
                         {
-                            elapsedTime = 3000;
+                            nextRankXp = 3000;
                         }
                         else
                         {
-                            totalDuration = (int)((float)totalDuration * 1.92f);
-                            elapsedTime += totalDuration;
+                            rankStepTotal = (int)((float)rankStepTotal * 1.92f);
+                            nextRankXp += rankStepTotal;
                         }
                     }
                     else
                     {
-                        elapsedTime = 0;
+                        nextRankXp = 0;
                     }
-                    ++monthIndex;
-                } while (monthIndex < countPlusOne);
+                    ++rankIndex;
+                } while (rankIndex < rankCount);
             }
             int blockFlags = cur->m_block.flags;
-            cur->m_elapsedTime = elapsedTime;
+            cur->m_nextRank = nextRankXp;
             if (blockFlags & 4)
             {
-                cur->m_profile.freeSkillPoints = 5 * monthsAdvanced + cur->m_profile.freeSkillPoints;
+                cur->m_profile.freeSkillPoints = 5 * ranksGained + cur->m_profile.freeSkillPoints;
             }
             else if (blockFlags & 8)
             {
-                cur->m_profile.freeSkillPoints += 4 * monthsAdvanced;
+                cur->m_profile.freeSkillPoints += 4 * ranksGained;
             }
             else
             {
-                cur->m_profile.freeSkillPoints = 3 * monthsAdvanced + cur->m_profile.freeSkillPoints;
+                cur->m_profile.freeSkillPoints = 3 * ranksGained + cur->m_profile.freeSkillPoints;
             }
         }
-        int half = (cur->m_profile.monthCount - 1) / 2;
+        int half = (cur->m_profile.rankNum - 1) / 2;
         int result = 6 - half - cur->m_ship.unk_2EC;
         cur->m_block.level = result;
         if (result < 0)

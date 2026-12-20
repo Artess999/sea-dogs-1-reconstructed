@@ -830,7 +830,7 @@ int LCORE::CheckQuests()
                         CORE_Trace(this, g_traceObtainRank);
                         dword value = CoreReadDword(&cursor);
                         CORE_PLAYER *cur = m_players[m_selectedPlayer];
-                        if (cur->m_profile.monthCount >= (int)value)
+                        if (cur->m_profile.rankNum >= (int)value)
                             advance = 1;
                         break;
                     }

@@ -1251,7 +1251,7 @@ dword g_defaultFaceImage;
 // GLOBAL: MENU 0x1001b7bc
 char g_strJonhGorynuch[14];
 // GLOBAL: MENU 0x1001b7dc
-dword g_playerTimeAccum;
+dword g_playerExperience;
 // GLOBAL: MENU 0x1001b8d8
 char g_strEnglish[8];
 // GLOBAL: MENU 0x1001b8e0

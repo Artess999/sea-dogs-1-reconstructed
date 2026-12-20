@@ -15,8 +15,8 @@ struct MENU_PLAYER_PROFILE
     dword unk_048;     // +0x048 (object +0x1C0)
     int isPlayer;      // +0x04C (object +0x1C4)
     int unk_1C8;       // +0x050 (object +0x1C8)
-    int monthCount;    // +0x054 (object +0x1CC)
-    int timeAccum;     // +0x058 (object +0x1D0)
+    int rankNum;       // +0x054 (object +0x1CC) rank number
+    int experience;    // +0x058 (object +0x1D0) experience points
     int items[128];    // +0x05C (object +0x1D4)
 };
 

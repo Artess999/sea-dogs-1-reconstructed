@@ -206,7 +206,7 @@ dword SHIP::Execute(dword delta)
         {
             coordinatorStatus &= ~0x80u;
             int randomStep = rand();
-            m_mainPlayer->AdvanceTime(randomStep + 100);
+            m_mainPlayer->UpdateExperience(randomStep + 100);
         }
         if (coordinatorStatus & 0x100)
         {
@@ -707,7 +707,7 @@ int SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
 
         iam->m_ship.m_crewCur = 0;
         iam->ApplyDamage(3000, 0);
-        enemy->AdvanceTimeFor(iam->m_ship.m_hullMax / 4, iam, 2);
+        enemy->UpdateExperienceFor(iam->m_ship.m_hullMax / 4, iam, 2);
 
         int diff = enemy->m_ship.m_shipClass - iam->m_ship.m_shipClass;
         int mult = 1;
@@ -1030,7 +1030,7 @@ int SHIP::UpdateSails()
             if (entry->m_type == 202 && idfOpened)
             {
                 const char *sailBase;
-                if (entry->m_subtype == 6 && m_player && m_player->m_profile.m_monthCount > 4)
+                if (entry->m_subtype == 6 && m_player && m_player->m_profile.m_rankNum > 4)
                 {
                     sailBase = m_idf.GetField(m_player->m_profile.m_nation, g_strFieldEmbSail_0);
                 }
@@ -1303,7 +1303,7 @@ int SHIP::LoadDef()
                 if (entity)
                 {
                     const char *sailBase;
-                    if (rec->m_subtype == 6 && m_player && m_player->m_profile.m_monthCount > 4)
+                    if (rec->m_subtype == 6 && m_player && m_player->m_profile.m_rankNum > 4)
                         sailBase = m_idf.GetField(m_player->m_profile.m_nation, g_strFieldEmbSail);
                     else
                         sailBase = m_idf.GetField(m_player->m_profile.m_nation, g_strFieldSail_0);

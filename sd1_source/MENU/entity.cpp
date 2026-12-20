@@ -186,7 +186,7 @@ dword MenuEntity::Execute(dword delta)
         MENU_PLAYER *player = reinterpret_cast<MENU_PLAYER *>(g_gameObject);
         g_playerItems = reinterpret_cast<dword>(&player->m_profile.items[0]);
         strcpy(g_strJonhGorynuch, player->m_profile.title);
-        g_playerTimeAccum = (dword)player->m_profile.timeAccum;
+        g_playerExperience = (dword)player->m_profile.experience;
     }
 
     if (g_screenSwitchPending)

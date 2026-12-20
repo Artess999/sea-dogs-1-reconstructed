@@ -51,14 +51,14 @@ int PLAYER::UpdateExperience(int delta)
     int result;
     for (;;)
     {
-        player->m_profile.m_timeAccum += xpAmount;
-        int level = player->CalcLevel(player->m_profile.m_timeAccum);
-        int levelDiff = level - player->m_profile.m_monthCount;
-        if (level > player->m_profile.m_monthCount)
+        player->m_profile.m_experience += xpAmount;
+        int level = player->CalcLevel(player->m_profile.m_experience);
+        int levelDiff = level - player->m_profile.m_rankNum;
+        if (level > player->m_profile.m_rankNum)
         {
-            player->m_profile.m_monthCount = level;
+            player->m_profile.m_rankNum = level;
             player->m_levelUpPending = 1;
-            player->m_time = player->XpForLevel(level + 1);
+            player->m_nextRank = player->XpForLevel(level + 1);
             if (player->m_block.m_flags & 4)
                 player->m_profile.m_freeSkillPoints += levelDiff * 5;
             else if (player->m_block.m_flags & 8)
@@ -66,7 +66,7 @@ int PLAYER::UpdateExperience(int delta)
             else
                 player->m_profile.m_freeSkillPoints += levelDiff * 3;
         }
-        result = (player->m_profile.m_monthCount - 1) / -2 - player->m_ship.m_shipClass + 6;
+        result = (player->m_profile.m_rankNum - 1) / -2 - player->m_ship.m_shipClass + 6;
         player->m_block.m_level = result;
         if (result < 0)
             player->m_block.m_level = 0;

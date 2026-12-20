@@ -398,7 +398,7 @@ int CORE_ACTION::RunAction(char *text)
                     int amount = atol(g_scriptArgs[0].text);
                     wsprintfA(m_text, g_eventText[4], amount);
                     LogMessage(0, m_text);
-                    m_currentPlayer->AdvanceTime(amount);
+                    m_currentPlayer->UpdateExperience(amount);
                     break;
                 }
                 case 20:
@@ -522,7 +522,7 @@ int CORE_ACTION::RunAction(char *text)
                     int amount = atol(g_scriptArgs[0].text);
                     wsprintfA(m_text, g_expPointsRemovedFormat, amount);
                     LogMessage(0, m_text);
-                    m_currentPlayer->AdvanceTime(-amount);
+                    m_currentPlayer->UpdateExperience(-amount);
                     break;
                 }
                 case 20:

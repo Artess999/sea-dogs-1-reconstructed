@@ -44,8 +44,8 @@ struct PLAYER_PROFILE
     int m_unk_1C0;               // +0x048 (player+0x1C0)
     int m_isPlayer;              // +0x04C (player+0x1C4)
     int m_nation;                // +0x050 (player+0x1C8)
-    int m_monthCount;            // +0x054 (player+0x1CC)
-    int m_timeAccum;             // +0x058 (player+0x1D0)
+    int m_rankNum;               // +0x054 (player+0x1CC) rank number
+    int m_experience;            // +0x058 (player+0x1D0) experience points
     int m_items[128];            // +0x05C (player+0x1D4 .. +0x3D3)
     int m_unk_3D4;               // +0x25C (player+0x3D4)
     int m_reputation;            // +0x260 (player+0x3D8) reputation score
@@ -102,12 +102,11 @@ public:
     int CalcLevel(int xp);
     int XpForLevel(int level);
     int TakeGoods(const char *name, int count);
-    int AdvanceTime(int delta);
     int ApplyDamage(int amount, int type);
-    int AdvanceTimeFor(int delta, PLAYER *other, int extra);
+    int UpdateExperienceFor(int delta, PLAYER *other, int extra);
 
     byte m_unk_000[0x84];      // +0x000 .. +0x083
-    int m_time;                // +0x084
+    int m_nextRank;            // +0x084 experience required for next rank
     int m_levelUpPending;      // +0x088
     dword m_unk_08C;           // +0x08C
     dword *m_pMarqueStates;    // +0x090

@@ -362,74 +362,74 @@ int PLAYER::TakeGoods(const char *name, int count)
     return 0;
 }
 
-int PLAYER::AdvanceTime(int delta)
+int PLAYER::UpdateExperience(int delta)
 {
     PLAYER *cur = this;
     for (;;)
     {
-        int accumulatedTime = delta + cur->m_profile.m_timeAccum;
-        cur->m_profile.m_timeAccum = accumulatedTime;
-        int remainingTime = accumulatedTime;
-        int monthCount = 1;
-        int monthSpan = 3000;
+        int accumulatedXp = delta + cur->m_profile.m_experience;
+        cur->m_profile.m_experience = accumulatedXp;
+        int remainingXp = accumulatedXp;
+        int computedRank = 1;
+        int rankStep = 3000;
         for (;;)
         {
-            remainingTime -= monthSpan;
-            monthSpan = (int)((float)monthSpan * 1.92f);
-            if (remainingTime <= 0)
+            remainingXp -= rankStep;
+            rankStep = (int)((float)rankStep * 1.92f);
+            if (remainingXp <= 0)
                 break;
-            ++monthCount;
+            ++computedRank;
         }
-        int oldMonthCount = cur->m_profile.m_monthCount;
-        int newMonths = monthCount - oldMonthCount;
-        if (monthCount > oldMonthCount)
+        int oldRankNum = cur->m_profile.m_rankNum;
+        int ranksGained = computedRank - oldRankNum;
+        if (computedRank > oldRankNum)
         {
-            cur->m_profile.m_monthCount = monthCount;
-            int monthIndex = 0;
-            int monthLimit = monthCount + 1;
+            cur->m_profile.m_rankNum = computedRank;
+            int rankIndex = 0;
+            int rankCount = computedRank + 1;
             cur->m_levelUpPending = 1;
-            int monthDuration = 3000;
-            int timeAtMonthStart = 0;
-            if (monthLimit > 0)
+            int rankStepTotal = 3000;
+            int nextRankXp = 0;
+            if (rankCount > 0)
             {
                 do
                 {
-                    if (monthIndex)
+                    if (rankIndex)
                     {
-                        if (monthIndex == 1)
-                            timeAtMonthStart = 3000;
+                        if (rankIndex == 1)
+                            nextRankXp = 3000;
                         else
                         {
-                            monthDuration = (int)((float)monthDuration * 1.92f);
-                            timeAtMonthStart += monthDuration;
+                            rankStepTotal = (int)((float)rankStepTotal * 1.92f);
+                            nextRankXp += rankStepTotal;
                         }
                     }
                     else
                     {
-                        timeAtMonthStart = 0;
+                        nextRankXp = 0;
                     }
-                    ++monthIndex;
-                } while (monthIndex < monthLimit);
+                    ++rankIndex;
+                } while (rankIndex < rankCount);
             }
             int blockFlags = cur->m_block.m_flags;
-            cur->m_time = timeAtMonthStart;
+            cur->m_nextRank = nextRankXp;
             if (blockFlags & 4)
             {
-                cur->m_profile.m_freeSkillPoints = 5 * newMonths + cur->m_profile.m_freeSkillPoints;
+                cur->m_profile.m_freeSkillPoints = 5 * ranksGained + cur->m_profile.m_freeSkillPoints;
             }
             else
             {
                 if (blockFlags & 8)
                 {
-                    cur->m_profile.m_freeSkillPoints += 4 * newMonths;
+                    cur->m_profile.m_freeSkillPoints += 4 * ranksGained;
                 }
                 else
                 {
-                    cur->m_profile.m_freeSkillPoints = 3 * newMonths + cur->m_profile.m_freeSkillPoints;
+                    cur->m_profile.m_freeSkillPoints = 3 * ranksGained + cur->m_profile.m_freeSkillPoints;
                 }
             }
         }
-        int half = (cur->m_profile.m_monthCount - 1) / 2;
+        int half = (cur->m_profile.m_rankNum - 1) / 2;
         int result = 6 - half - cur->m_ship.m_shipClass;
         cur->m_block.m_level = result;
         if (result < 0)
@@ -470,10 +470,10 @@ int PLAYER::ApplyDamage(int amount, int type)
     return maxHull;
 }
 
-int PLAYER::AdvanceTimeFor(int delta, PLAYER *other, int extra)
+int PLAYER::UpdateExperienceFor(int delta, PLAYER *other, int extra)
 {
     if (!other)
-        return AdvanceTime(delta);
+        return UpdateExperience(delta);
     int result = 0;
     PLAYER **childSlot = m_children;
     while (*childSlot || !result)
@@ -492,7 +492,7 @@ int PLAYER::AdvanceTimeFor(int delta, PLAYER *other, int extra)
     int classDifference = other->m_ship.m_shipClass - m_ship.m_shipClass;
     if (classDifference <= 0)
         classDifference = 1;
-    return AdvanceTime(delta * classDifference);
+    return UpdateExperience(delta * classDifference);
 }
 
 int PLAYER::GetStat(int index)
