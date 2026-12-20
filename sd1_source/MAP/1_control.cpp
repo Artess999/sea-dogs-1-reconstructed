@@ -14,16 +14,16 @@ BOOL __fastcall MapGetCursor(POINT *pt)
 // ---------------------------------------------------------------------------
 CControl::CControl()
 {
-    m_48 = 0;
-    m_28 = 0;
-    m_20 = 0;
-    m_44 = 0;
-    m_1C = -1;
+    m_dragAccum = 0;
+    m_flags = 0;
+    m_state = 0;
+    m_userData = 0;
+    m_id = -1;
     m_type = -1;
     m_enabled = 1;
-    m_50 = 1;
+    m_inputActive = 1;
     memset(m_title, 0, sizeof(m_title));
-    m_70 = 80;
+    m_stepSize = 80;
     m_color = 0xCEFFFF;
 }
 
@@ -61,7 +61,7 @@ void CControl::SetEnabled(dword enabled)
 dword CControl::SetWidth(dword width)
 {
     if (width)
-        m_70 = width;
+        m_stepSize = width;
     return width;
 }
 
@@ -80,11 +80,11 @@ dword CControl::OffsetRect(int dx, int dy)
 // ---------------------------------------------------------------------------
 int CButton::Setup(dword id, RECT *rect, dword state, dword flags, dword callback, dword user)
 {
-    m_1C = (int)id;
+    m_id = (int)id;
     m_rect = *rect;
-    m_28 = (int)flags;
-    m_20 = (int)state;
-    m_44 = user;
+    m_flags = (int)flags;
+    m_state = (int)state;
+    m_userData = user;
     m_callback = (UI_NOTIFY)callback;
     return 1;
 }
@@ -93,14 +93,14 @@ void CButton::Update()
 {
     if (m_enabled)
     {
-        if (m_20 == 3)
+        if (m_state == 3)
         {
-            m_24 = 0;
+            m_result = 0;
             m_dragStep = 0;
         }
         if (m_callback)
-            m_callback(this, m_44);
-        m_24 = 0;
+            m_callback(this, m_userData);
+        m_result = 0;
     }
 }
 
@@ -108,20 +108,20 @@ void CButton::SetState(int enabled)
 {
     if (enabled)
     {
-        if (m_20 == 3)
+        if (m_state == 3)
         {
-            m_20 = 0;
-            m_24 = 0;
+            m_state = 0;
+            m_result = 0;
             m_dragStep = 0;
             Update();
         }
     }
     else
     {
-        if (m_20 != 3)
+        if (m_state != 3)
         {
-            m_20 = 3;
-            m_24 = 0;
+            m_state = 3;
+            m_result = 0;
             m_dragStep = 0;
             m_dragging = 0;
             Update();
@@ -134,10 +134,10 @@ void CButton::SetEnabled(dword enabled)
     m_enabled = enabled;
     if (!enabled)
     {
-        if (m_20 == 1 || m_20 == 2)
-            m_20 = 0;
+        if (m_state == 1 || m_state == 2)
+            m_state = 0;
     }
-    m_24 = 0;
+    m_result = 0;
     Update();
 }
 
@@ -155,11 +155,11 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
     switch (msg)
     {
         case 275:
-            if (m_20 != 3)
+            if (m_state != 3)
             {
                 BOOL inside = ::PtInRect(&m_rect, *pt);
                 int offset = m_dragOffset;
-                int stepSize = m_70;
+                int stepSize = m_stepSize;
                 int steps = offset / stepSize;
                 m_dragStep = steps;
                 if (steps <= 0)
@@ -171,7 +171,7 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
                     m_dragStep = 1;
                 if (inside)
                 {
-                    m_48 += wParam;
+                    m_dragAccum += wParam;
                     m_dragOffset = wParam + currentOffset;
                 }
                 Update();
@@ -183,30 +183,30 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
         {
             BOOL inside = ::PtInRect(&m_rect, *pt);
             int hover = m_dragging ? ((int)inside + 1) : (int)inside;
-            if (m_20 != 3 && hover != m_20)
+            if (m_state != 3 && hover != m_state)
             {
                 if (hover == 1)
-                    hover = (m_28 & 2) != 0;
-                m_20 = hover;
+                    hover = (m_flags & 2) != 0;
+                m_state = hover;
                 Update();
             }
             if (!m_dragging)
                 return 0;
-            if (m_20 != 2 && m_20 != 1)
+            if (m_state != 2 && m_state != 1)
                 return 0;
             Update();
             return 0;
         }
 
         case 513:
-            if (m_20 == 3)
+            if (m_state == 3)
                 return 0;
             if (!::PtInRect(&m_rect, *pt))
                 return 0;
             m_dragX = pt->x - m_rect.left;
             m_dragY = pt->y - m_rect.top;
             m_dragOffset = -300;
-            m_48 = -300;
+            m_dragAccum = -300;
             m_dragging = 1;
             if (g_sound)
                 g_sound->v01(m_title, 0, 0);
@@ -216,7 +216,7 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
         case 514:
             if (::PtInRect(&m_rect, *pt) && m_dragging)
             {
-                m_24 = 1;
+                m_result = 1;
                 Update();
             }
             ProcessMessage(point, 512, wParam, lParam);
@@ -233,15 +233,15 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
 // ---------------------------------------------------------------------------
 int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword surface, void *callback, void *user)
 {
-    m_17C = id;
-    m_28 = 0x10;
+    m_tag = id;
+    m_flags = 0x10;
     m_rect = *rect;
     m_maxLen = 0x1000;
     m_redraw = 0;
     m_cursor = 0;
     m_topLine = 0;
     m_callback = (UI_NOTIFY)callback;
-    m_44 = (dword)user;
+    m_userData = (dword)user;
     m_lineCount = 0;
     m_blinkState = 0;
     m_clearFlag = 0;
@@ -259,7 +259,7 @@ int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword
     m_visibleLines = (m_rect.bottom - m_rect.top) / m_lineHeight;
     memset(m_text, 0, 0x1000);
     memset(m_lines, 0, 0x1800);
-    m_50 = 0;
+    m_inputActive = 0;
     m_scrollOffset = 0;
     m_maxHeight = (m_rect.right - m_rect.left) - 6;
     m_color = 0xCEFFFF;
@@ -428,7 +428,7 @@ int CEdit::SetText(int value)
 
 int CEdit::SetInputEnabled(int value)
 {
-    m_50 = value;
+    m_inputActive = value;
     m_scrollOffset = value;
     return value;
 }
@@ -466,8 +466,8 @@ void CEdit::Update()
             } while (line < lineCount);
         }
 
-        m_activeLine = (m_50 != 0) ? line : 0;
-        if (m_50 != 0)
+        m_activeLine = (m_inputActive != 0) ? line : 0;
+        if (m_inputActive != 0)
         {
             int top = m_topLine;
             int visible = m_visibleLines;
@@ -481,12 +481,12 @@ void CEdit::Update()
         }
 
         if (m_callback)
-            m_callback(this, m_44);
+            m_callback(this, m_userData);
         m_redraw = 0;
-        m_24 = 0;
-        m_64 = (dword)-1;
-        m_68 = 0;
-        m_6C = 0;
+        m_result = 0;
+        m_lastEvent = (dword)-1;
+        m_lastWParam = 0;
+        m_lastLParam = 0;
     }
 }
 
@@ -581,7 +581,7 @@ void CEdit::HandleKey(int key)
         }
         case 13:
             m_clearFlag = 0;
-            m_24 = 1;
+            m_result = 1;
             m_redraw = 1;
             return;
         case 35:
@@ -652,9 +652,9 @@ dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
     if (!m_enabled)
         return 0;
     POINT *pt = (POINT *)point;
-    m_64 = event;
-    m_68 = wParam;
-    m_6C = lParam;
+    m_lastEvent = event;
+    m_lastWParam = wParam;
+    m_lastLParam = lParam;
 
     switch ((unsigned int)event)
     {
@@ -690,7 +690,7 @@ dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
             }
             break;
         case 0x113:
-            if (m_50)
+            if (m_inputActive)
             {
                 dword tick = GetTickCount() % 0x1F4;
                 dword blink = tick > 0xFA ? 1 : 0;
@@ -704,7 +704,7 @@ dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
         case 0x201:
             if (PointInRect(point, (int *)&m_rect))
             {
-                m_24 = 1;
+                m_result = 1;
                 Update();
                 return 1;
             }
@@ -713,7 +713,7 @@ dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
             if (PointInRect(point, (int *)&m_rect))
             {
                 m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
-                m_24 = 100;
+                m_result = 100;
                 Update();
                 return 1;
             }

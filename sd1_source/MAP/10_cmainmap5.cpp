@@ -354,14 +354,14 @@ void __fastcall MapButtonCallback(void *sender, dword user)
     CMainMap *owner = reinterpret_cast<CMainMap *>(user);
     try
     {
-        int pressed = (button->m_24 == 1) ? 1 : 0;
-        button->m_24 = 0;
-        int oldState = button->m_20;
+        int pressed = (button->m_result == 1) ? 1 : 0;
+        button->m_result = 0;
+        int oldState = button->m_state;
         int dragStep = button->m_dragStep;
         button->m_dragStep = 0;
         if (pressed || dragStep)
         {
-            switch (button->m_1C)
+            switch (button->m_id)
             {
                 case 9:
                 {
@@ -429,7 +429,7 @@ void __fastcall MapButtonCallback(void *sender, dword user)
                     break;
             }
         }
-        int action = button->m_1C;
+        int action = button->m_id;
         if (action >= 0 && action < 20)
             MapBlitImage(owner->m_canvasSurface, owner->m_buttons[action].surfaces[oldState], button->m_rect.left,
                          button->m_rect.top, 1);
@@ -565,7 +565,7 @@ void __fastcall MapEditAnchorCallback(void *sender, dword user)
     CMainMap *owner = reinterpret_cast<CMainMap *>(user);
     try
     {
-        if (edit->m_24 == 100 && owner->m_messageOpen == 0)
+        if (edit->m_result == 100 && owner->m_messageOpen == 0)
         {
             int line = edit->m_clickLine;
             if (line < 0 || line >= owner->m_anchorCount)
@@ -617,7 +617,7 @@ void __fastcall MapEditIslandCallback(void *sender, dword user)
     CMainMap *owner = reinterpret_cast<CMainMap *>(user);
     try
     {
-        if (edit->m_24 == 100 && owner->m_messageOpen == 0)
+        if (edit->m_result == 100 && owner->m_messageOpen == 0)
         {
             int line = edit->m_clickLine;
             if (line < 0 || line >= owner->m_visibleIslandCount)

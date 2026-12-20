@@ -387,7 +387,7 @@ int PLAYER::AdvanceTime(int delta)
             cur->m_profile.m_monthCount = monthCount;
             int monthIndex = 0;
             int monthLimit = monthCount + 1;
-            cur->m_flag = 1;
+            cur->m_levelUpPending = 1;
             int monthDuration = 3000;
             int timeAtMonthStart = 0;
             if (monthLimit > 0)
@@ -430,7 +430,7 @@ int PLAYER::AdvanceTime(int delta)
             }
         }
         int half = (cur->m_profile.m_monthCount - 1) / 2;
-        int result = 6 - half - cur->m_ship.m_field_7C0;
+        int result = 6 - half - cur->m_ship.m_shipClass;
         cur->m_block.m_level = result;
         if (result < 0)
             cur->m_block.m_level = 0;
@@ -489,7 +489,7 @@ int PLAYER::AdvanceTimeFor(int delta, PLAYER *other, int extra)
         if (result >= 8)
             break;
     }
-    int classDifference = other->m_ship.m_field_7C0 - m_ship.m_field_7C0;
+    int classDifference = other->m_ship.m_shipClass - m_ship.m_shipClass;
     if (classDifference <= 0)
         classDifference = 1;
     return AdvanceTime(delta * classDifference);

@@ -140,7 +140,7 @@ extern char g_strText_3[5];
 extern char g_strNoExitsText[14];
 extern char g_strFormatStr_3[3];
 extern char g_strFilename_6[9];
-extern char a0[2];
+extern char g_strDefaultValue[2];
 extern char g_strResourceWorldsItemsIdf[26];
 extern char g_strName_5[5];
 extern char g_strFilename_7[9];

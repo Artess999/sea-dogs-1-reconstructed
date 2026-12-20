@@ -381,7 +381,7 @@ int SHIP::AdvancedExecute(dword dtime)
 
             float crewFactor = 1.0f;
             int crewCur = player->m_ship.m_crewCur;
-            int crewMax = player->m_ship.m_unk_528;
+            int crewMax = player->m_ship.m_minCrew;
             if (crewCur < crewMax)
                 crewFactor = 1.0f - (float)(crewMax - crewCur) * 0.8f / (float)crewMax;
 
@@ -708,7 +708,7 @@ int SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
         iam->ApplyDamage(3000, 0);
         enemy->AdvanceTimeFor(iam->m_ship.m_hullMax / 4, iam, 2);
 
-        int diff = enemy->m_ship.m_field_7C0 - iam->m_ship.m_field_7C0;
+        int diff = enemy->m_ship.m_shipClass - iam->m_ship.m_shipClass;
         int mult = 1;
         if (diff > 0)
             mult = diff;
@@ -1009,7 +1009,7 @@ int SHIP::UpdateSails()
     idfOpened = m_idf.Open(g_strWorldsNationsIdf_0);
     PLAYER *player = m_player;
     if (player && idfOpened)
-        flagTextureName = m_idf.GetField(player->m_profile.m_nationIndex, g_strFieldFlag_1);
+        flagTextureName = m_idf.GetField(player->m_profile.m_nation, g_strFieldFlag_1);
 
     flagTexture = (word)m_service2->s06(flagTextureName);
 
@@ -1029,11 +1029,11 @@ int SHIP::UpdateSails()
                 const char *sailBase;
                 if (entry->m_subtype == 6 && m_player && m_player->m_profile.m_monthCount > 4)
                 {
-                    sailBase = m_idf.GetField(m_player->m_profile.m_nationIndex, g_strFieldEmbSail_0);
+                    sailBase = m_idf.GetField(m_player->m_profile.m_nation, g_strFieldEmbSail_0);
                 }
                 else
                 {
-                    sailBase = m_idf.GetField(m_player->m_profile.m_nationIndex, g_strFieldSail_1);
+                    sailBase = m_idf.GetField(m_player->m_profile.m_nation, g_strFieldSail_1);
                 }
                 sprintf(pathBuffer, g_strSailDirkTextureFormat_0, sailBase);
                 int textureA = (int)m_service2->s06(pathBuffer);
@@ -1296,9 +1296,9 @@ int SHIP::LoadDef()
                 {
                     const char *sailBase;
                     if (rec->m_subtype == 6 && m_player && m_player->m_profile.m_monthCount > 4)
-                        sailBase = m_idf.GetField(m_player->m_profile.m_nationIndex, g_strFieldEmbSail);
+                        sailBase = m_idf.GetField(m_player->m_profile.m_nation, g_strFieldEmbSail);
                     else
-                        sailBase = m_idf.GetField(m_player->m_profile.m_nationIndex, g_strFieldSail_0);
+                        sailBase = m_idf.GetField(m_player->m_profile.m_nation, g_strFieldSail_0);
                     if (!sailBase)
                         sailBase = g_strSailBaseFallback;
 
@@ -1318,7 +1318,7 @@ int SHIP::LoadDef()
             case 204:
                 if (entity)
                 {
-                    const char *flagField = m_idf.GetField(player->m_profile.m_nationIndex, g_strFieldFlag_0);
+                    const char *flagField = m_idf.GetField(player->m_profile.m_nation, g_strFieldFlag_0);
                     word flagTexture;
                     if (flagField)
                         flagTexture = (word)(m_service2->s06(flagField) & 0xFFFF);

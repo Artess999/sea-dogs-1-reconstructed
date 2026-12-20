@@ -18,9 +18,9 @@ INTRO_TEXTBOX::~INTRO_TEXTBOX()
 int INTRO_TEXTBOX::Setup(dword controlId, RECT *rect, const char *fontName, int fontSize, dword surface,
                          INTRO_NOTIFY callback, void *user)
 {
-    m_17C = controlId;
+    m_tag = controlId;
     m_rect = *rect;
-    m_28 = 0x10;
+    m_flags = 0x10;
     m_maxLen = 0x1000;
     m_redraw = 0;
     m_cursor = 0;
@@ -29,7 +29,7 @@ int INTRO_TEXTBOX::Setup(dword controlId, RECT *rect, const char *fontName, int 
     m_lineCount = 0;
     m_blinkState = 0;
     m_surface = surface;
-    m_44 = (dword)user;
+    m_userData = (dword)user;
     m_fontSize = fontSize;
     m_callback = callback;
     if (fontSize <= 0)
@@ -46,7 +46,7 @@ int INTRO_TEXTBOX::Setup(dword controlId, RECT *rect, const char *fontName, int 
     memset(m_text, 0, 0x1000);
     memset(m_lines, 0, 0x1800);
     m_maxHeight = (m_rect.right - m_rect.left) - 6;
-    m_50 = 0;
+    m_inputActive = 0;
     m_scrollOffset = 0;
     m_color = 0xCEFFFF;
     return 1;
@@ -220,8 +220,8 @@ void INTRO_TEXTBOX::Update()
         }
     }
 
-    m_activeLine = (m_50 != 0) ? line : 0;
-    if (m_50 != 0)
+    m_activeLine = (m_inputActive != 0) ? line : 0;
+    if (m_inputActive != 0)
     {
         int top = m_topLine;
         int visible = m_visibleLines;
@@ -235,12 +235,12 @@ void INTRO_TEXTBOX::Update()
     }
 
     if (m_callback)
-        m_callback(this, m_44);
+        m_callback(this, m_userData);
     m_redraw = 0;
-    m_24 = 0;
-    m_64 = (dword)-1;
-    m_68 = 0;
-    m_6C = 0;
+    m_result = 0;
+    m_lastEvent = (dword)-1;
+    m_lastWParam = 0;
+    m_lastLParam = 0;
 }
 
 int INTRO_TEXTBOX::InputChar(unsigned int ch)
@@ -317,7 +317,7 @@ void INTRO_TEXTBOX::HandleKey(int key)
             break;
         case 13:
             m_clearFlag = 0;
-            m_24 = 1;
+            m_result = 1;
             m_redraw = 1;
             break;
         case 35:
@@ -387,9 +387,9 @@ dword INTRO_TEXTBOX::ProcessMessage(int *point, dword event, dword x, dword y)
 {
     if (!m_enabled)
         return 0;
-    m_64 = event;
-    m_68 = x;
-    m_6C = y;
+    m_lastEvent = event;
+    m_lastWParam = x;
+    m_lastLParam = y;
     switch (event)
     {
         case 0x200:
@@ -424,7 +424,7 @@ dword INTRO_TEXTBOX::ProcessMessage(int *point, dword event, dword x, dword y)
             }
             break;
         case 0x113:
-            if (m_50)
+            if (m_inputActive)
             {
                 dword blinkOn = (GetTickCount() % 0x1F4) > 0xFA ? 1 : 0;
                 if (m_blinkState != (int)blinkOn)
@@ -437,7 +437,7 @@ dword INTRO_TEXTBOX::ProcessMessage(int *point, dword event, dword x, dword y)
         case 0x201:
             if (PointInRect(point, (int *)&m_rect))
             {
-                m_24 = 1;
+                m_result = 1;
                 Update();
                 return 1;
             }
@@ -446,7 +446,7 @@ dword INTRO_TEXTBOX::ProcessMessage(int *point, dword event, dword x, dword y)
             if (PointInRect(point, (int *)&m_rect))
             {
                 m_clickLine = (point[1] - (int)m_rect.top) / m_lineHeight + m_topLine;
-                m_24 = 100;
+                m_result = 100;
                 Update();
                 return 1;
             }

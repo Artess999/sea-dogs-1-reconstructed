@@ -16,13 +16,13 @@ int CScrollBar::Reset()
 
 int CScrollBar::Setup(int id, RECT *rc, int pageSize, UI_NOTIFY callback, dword user)
 {
-    m_1C = id;
-    m_20 = -1;
+    m_id = id;
+    m_state = -1;
     m_rect = *rc;
     m_enabled = 1;
     m_callback = (int)callback;
     m_pageSize = pageSize;
-    m_44 = user;
+    m_userData = user;
     m_scrollPos = 0;
     m_scrollMin = 0;
     m_scrollMax = 0;

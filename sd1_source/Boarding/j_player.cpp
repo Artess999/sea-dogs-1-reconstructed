@@ -57,7 +57,7 @@ int PLAYER::UpdateExperience(int delta)
         if (level > player->m_profile.m_monthCount)
         {
             player->m_profile.m_monthCount = level;
-            player->m_flag = 1;
+            player->m_levelUpPending = 1;
             player->m_time = player->XpForLevel(level + 1);
             if (player->m_block.m_flags & 4)
                 player->m_profile.m_reputation += levelDiff * 5;
@@ -66,7 +66,7 @@ int PLAYER::UpdateExperience(int delta)
             else
                 player->m_profile.m_reputation += levelDiff * 3;
         }
-        result = (player->m_profile.m_monthCount - 1) / -2 - player->m_ship.m_field_7C0 + 6;
+        result = (player->m_profile.m_monthCount - 1) / -2 - player->m_ship.m_shipClass + 6;
         player->m_block.m_level = result;
         if (result < 0)
             player->m_block.m_level = 0;

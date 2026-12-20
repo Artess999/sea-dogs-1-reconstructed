@@ -346,7 +346,7 @@ CCustomControl *STATUS_UI_WRAPPER::CreateCustomControl(dword id, RECT *rect, int
     CCustomControl *customControl = new CCustomControl();
     if (!customControl)
         return 0;
-    customControl->m_28 |= 0x10;
+    customControl->m_flags |= 0x10;
     if (!customControl->Setup(id, rect, pageSize, orientation, user))
     {
         customControl->~CCustomControl();
@@ -399,7 +399,7 @@ dword STATUS_UI_WRAPPER::UpdateAll()
     int i;
     for (i = 0; i < m_widgetCount; ++i)
     {
-        m_widgets[i]->m_24 = 0;
+        m_widgets[i]->m_result = 0;
         m_widgets[i]->Update();
     }
     m_paused = 0;
@@ -430,7 +430,7 @@ dword STATUS_UI_WRAPPER::SetModal(dword modal)
             int i;
             for (i = 0; i < m_widgetCount; ++i)
             {
-                m_widgets[i]->m_24 = 0;
+                m_widgets[i]->m_result = 0;
                 m_widgets[i]->Update();
             }
             m_paused = 0;
@@ -457,7 +457,7 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
             callback(this, 0);
         for (i = 0; i < m_widgetCount; ++i)
         {
-            m_widgets[i]->m_24 = 0;
+            m_widgets[i]->m_result = 0;
             m_widgets[i]->Update();
         }
         m_paused = 0;
@@ -524,7 +524,7 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
     {
         if (msg == 275)
         {
-            if (m_hover >= 0 && (m_widgets[m_hover]->m_28 & 0x10))
+            if (m_hover >= 0 && (m_widgets[m_hover]->m_flags & 0x10))
                 m_widgets[m_hover]->ProcessMessage(&dx, 275, wParam, lParam);
         }
         else if (m_hover >= 0)
@@ -560,7 +560,7 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
                     CControl *widget = m_widgets[idx];
                     if (widget->m_type == 2)
                     {
-                        if (widget->m_50)
+                        if (widget->m_inputActive)
                         {
                             if (m_hover >= 0)
                                 m_widgets[m_hover]->OnNotify();

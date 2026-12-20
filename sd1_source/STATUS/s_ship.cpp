@@ -497,12 +497,12 @@ void __fastcall CSShip::ButtonCallback(CButton *button, CSShip *self)
 {
     try
     {
-        int oldState = button->m_24;
-        int clicked = (int)button->m_194;
-        button->m_194 = 0;
-        button->m_24 = 0;
-        int id = button->m_1C;
-        int surface = self->m_buttons[id].m_surfaces[button->m_20];
+        int oldState = button->m_result;
+        int clicked = (int)button->m_dragStep;
+        button->m_dragStep = 0;
+        button->m_result = 0;
+        int id = button->m_id;
+        int surface = self->m_buttons[id].m_surfaces[button->m_state];
         BlitImageAuto(self->m_surface8, surface, button->m_rect.left, button->m_rect.top, 1);
 
         if (oldState == 1 || clicked)

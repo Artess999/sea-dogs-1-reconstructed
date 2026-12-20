@@ -71,8 +71,8 @@ dword CLogBook::Init()
 
         CButton *next = (CButton *)m_buttons[6].m_control;
         CButton *prev = (CButton *)m_buttons[7].m_control;
-        next->m_28 |= 0x10;
-        prev->m_28 |= 0x10;
+        next->m_flags |= 0x10;
+        prev->m_flags |= 0x10;
         strcpy(next->m_title, g_strPage1);
         strcpy(prev->m_title, g_strPage1_0);
 
@@ -483,13 +483,13 @@ dword __fastcall CLogBook::ButtonCallback(CButton *button, CLogBook *self)
 {
     try
     {
-        int oldState = button->m_24;
-        int clicked = (int)button->m_194;
-        button->m_194 = 0;
-        button->m_24 = 0;
+        int oldState = button->m_result;
+        int clicked = (int)button->m_dragStep;
+        button->m_dragStep = 0;
+        button->m_result = 0;
 
-        int id = button->m_1C;
-        int surface = self->m_buttons[id].m_surfaces[button->m_20];
+        int id = button->m_id;
+        int surface = self->m_buttons[id].m_surfaces[button->m_state];
         BlitImageAuto(self->m_surface8, surface, button->m_rect.left, button->m_rect.top, 1);
 
         if (oldState == 1 || clicked)

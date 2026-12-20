@@ -6,11 +6,11 @@
 
 CButton::CButton(API2D *api2d)
 {
-    m_api2d_04 = api2d;
+    m_api2d = api2d;
     m_dragging = 0;
     m_dragStep = 0;
     unk_17C = 0;
-    m_24 = 0;
+    m_result = 0;
     m_callback = 0;
     strcpy(m_title, g_buttonDefaultTitle);
 }

@@ -67,9 +67,9 @@ INTRO_FONT::INTRO_FONT(VAPI *api, API2D *)
         m_surface = m_api2d->v02(&r);
         m_hdc = m_api2d->v13(m_surface);
         SetMapMode(m_hdc, 1);
-        m_18 = 0x74;
-        m_1C = 0x45;
-        m_20 = 0x16;
+        unk_18 = 0x74;
+        unk_1C = 0x45;
+        unk_20 = 0x16;
         m_hasAvg = 0;
     }
     else

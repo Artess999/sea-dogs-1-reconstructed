@@ -106,7 +106,7 @@ public:
 
     const char *GetField(int index, const char *name)
     {
-        strcpy(m_scratch, a0);
+        strcpy(m_scratch, g_strDefaultValue);
         const char *value = m_idf.FindField(index, name);
         if (!value)
             return m_scratch;
@@ -118,7 +118,7 @@ public:
     int m_shipCount;                 // +0x25AC0
     int m_maxShipClass;              // +0x25AC4
     byte unk_25AC8[0x5C];            // +0x25AC8 .. +0x25B23
-    dword m_25B24;                   // +0x25B24
+    dword unk_25B24;                 // +0x25B24
     GAME_CANNON m_cannons[32];       // +0x25B28 .. +0x270A7
     int m_cannonCount;               // +0x270A8
     GAME_NATION m_nations[5];        // +0x270AC .. +0x275E7
@@ -211,9 +211,9 @@ public:
     HDC m_hdc;                      // +0x00C
     dword unk_10;                   // +0x010
     float m_scale;                  // +0x014
-    int m_18;                       // +0x018
-    int m_1C;                       // +0x01C
-    int m_20;                       // +0x020
+    int unk_18;                     // +0x018
+    int unk_1C;                     // +0x01C
+    int unk_20;                     // +0x020
     int m_avgR;                     // +0x024
     int m_avgG;                     // +0x028
     int m_avgB;                     // +0x02C
@@ -245,24 +245,24 @@ public:
     virtual dword SetWidth(dword width);                                      // slot 6
     virtual dword OffsetRect(int dx, int dy);                                 // slot 7
 
-    API2D *m_api2d_04;      // +0x004 (unused in this module)
+    API2D *m_api2d;         // +0x004 (unused in this module)
     int m_type;             // +0x008
     RECT m_rect;            // +0x00C
-    int m_1C;               // +0x01C
-    int m_20;               // +0x020
-    int m_24;               // +0x024
-    int m_28;               // +0x028
+    int m_id;               // +0x01C
+    int m_state;            // +0x020
+    int m_result;           // +0x024
+    int m_flags;            // +0x028
     dword m_color;          // +0x02C
     byte pad_030[0x14];     // +0x030 .. +0x043
-    dword m_44;             // +0x044
-    dword m_48;             // +0x048
+    dword m_userData;       // +0x044
+    dword m_dragAccum;      // +0x048
     int m_enabled;          // +0x04C
-    int m_50;               // +0x050
+    int m_inputActive;      // +0x050
     byte pad_054[0x10];     // +0x054 .. +0x063
-    dword m_64;             // +0x064
-    dword m_68;             // +0x068
-    dword m_6C;             // +0x06C
-    int m_70;               // +0x070
+    dword m_lastEvent;      // +0x064
+    dword m_lastWParam;     // +0x068
+    dword m_lastLParam;     // +0x06C
+    int m_stepSize;         // +0x070
     INTRO_FONT *m_font;     // +0x074
     int m_fontSize;         // +0x078
     char m_fontName[0x80];  // +0x07C .. +0x0FB
@@ -289,7 +289,7 @@ public:
     int InputChar(unsigned int ch);
     void HandleKey(int key);
 
-    dword m_17C;                // +0x17C
+    dword m_tag;                // +0x17C
     TEXT_LINE m_lines[512];     // +0x180 .. +0x197F
     int m_lineCount;            // +0x1980
     int m_cursor;               // +0x1984
@@ -365,7 +365,7 @@ public:
 
     dword unk_04;                    // +0x004
     dword unk_08;                    // +0x008
-    dword m_0C;                      // +0x00C
+    dword unk_0C;                    // +0x00C
     byte pad_010[0x74];              // +0x010 .. +0x083
     INTRO_FONT *m_font;              // +0x084
     dword m_surfaceA;                // +0x088
@@ -384,7 +384,7 @@ public:
     dword unk_33940;                 // +0x33940
     dword unk_33944;                 // +0x33944
     int m_pendingStop;               // +0x33948
-    int m_3394C;                     // +0x3394C
+    int unk_3394C;                   // +0x3394C
     RECT m_clientRect;               // +0x33950
     dword m_lastTime;                // +0x33960
     float m_scroll;                  // +0x33964
@@ -398,7 +398,7 @@ public:
     RECT m_rectC;                    // +0x34998
     char m_recordName[256];          // +0x349A8 .. +0x34AA7
     dword m_delta;                   // +0x34AA8
-    dword m_34AAC;                   // +0x34AAC
+    dword unk_34AAC;                 // +0x34AAC
     dword m_shade;                   // +0x34AB0
     TEXTURED_FACE m_faces[5];        // +0x34AB4 .. +0x34B53
     byte pad_34B54[0x20];            // +0x34B54 .. +0x34B73

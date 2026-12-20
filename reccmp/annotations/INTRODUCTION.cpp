@@ -784,7 +784,7 @@ char g_strFormatStr_3[3];
 // GLOBAL: INTRODUCTION 0x1000e518
 char g_strFilename_6[9];
 // GLOBAL: INTRODUCTION 0x1000e524
-char a0[2];
+char g_strDefaultValue[2];
 // GLOBAL: INTRODUCTION 0x1000e528
 char g_strResourceWorldsItemsIdf[26];
 // GLOBAL: INTRODUCTION 0x1000e544

@@ -142,7 +142,7 @@ byte CBoarding::LoadDecoration(PLAYER *real, PLAYER *rival, BRD_PREDEF_MANS_POSI
         char *eName = 0;
         if (real->m_profile.m_location.m_type == 8)
         {
-            switch (rival->m_profile.m_nationIndex)
+            switch (rival->m_profile.m_nation)
             {
                 case 0:
                     nationName = g_strEngland;
@@ -182,7 +182,7 @@ byte CBoarding::LoadDecoration(PLAYER *real, PLAYER *rival, BRD_PREDEF_MANS_POSI
         }
         else
         {
-            switch (rival->m_profile.m_nationIndex)
+            switch (rival->m_profile.m_nation)
             {
                 case 0:
                     bName = g_strBeginEnglishActionRecordKey;
@@ -344,7 +344,7 @@ int CBoarding::LoadMan(PLAYER *player, char *outName)
         else
         {
             int record;
-            switch (player->m_profile.m_nationIndex)
+            switch (player->m_profile.m_nation)
             {
                 case 0:
                     record = idf.FindName(g_strEnglishFallbackRecordKey);

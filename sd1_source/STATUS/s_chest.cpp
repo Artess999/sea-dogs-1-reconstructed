@@ -497,15 +497,15 @@ void __fastcall CSChest::ButtonCallback(CButton *button, char *userData)
     try
     {
         CSChest *self = (CSChest *)userData;
-        int count = button->m_194;
-        int clicked = (button->m_24 == 1);
-        button->m_194 = 0;
-        button->m_24 = 0;
-        BlitImageAuto(self->m_surface8, self->m_buttons[button->m_1C].m_surfaces[button->m_20], button->m_rect.left,
+        int count = button->m_dragStep;
+        int clicked = (button->m_result == 1);
+        button->m_dragStep = 0;
+        button->m_result = 0;
+        BlitImageAuto(self->m_surface8, self->m_buttons[button->m_id].m_surfaces[button->m_state], button->m_rect.left,
                       button->m_rect.top, 1);
         if (clicked || count)
         {
-            switch (button->m_1C)
+            switch (button->m_id)
             {
                 case 0:
                     STATUS_SwitchScreen(10);
@@ -640,7 +640,7 @@ void __fastcall CSChest::EditInventoryCallback(CEdit *edit, char *userData)
     try
     {
         CSChest *self = (CSChest *)userData;
-        if (edit->m_24 == 100)
+        if (edit->m_result == 100)
         {
             CCustomControl *scroll = self->m_scroll;
             int clickLine = edit->m_clickLine;

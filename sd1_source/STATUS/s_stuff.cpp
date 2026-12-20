@@ -735,8 +735,8 @@ dword CSStuff::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                     for (int i = 0; i < count; ++i)
                     {
                         CButton *button = (CButton *)m_buttons[buttonId].m_control;
-                        button->m_24 = 1;
-                        button->m_194 = 1;
+                        button->m_result = 1;
+                        button->m_dragStep = 1;
                         button->Update();
                     }
                 }
@@ -776,7 +776,7 @@ dword CSStuff::ProcessMessage(dword iMsg, dword wParam, dword lParam)
             switch (wParam)
             {
                 case 27:
-                    m_buttons[11].m_control->m_24 = 1;
+                    m_buttons[11].m_control->m_result = 1;
                     m_buttons[11].m_control->Update();
                     STATUS_SwitchScreen(10);
                     break;
@@ -887,22 +887,22 @@ void __fastcall CSStuff::ButtonCallback(CButton *button, char *userData)
     {
         CSStuff *self = (CSStuff *)userData;
         int shift = 1;
-        int clicked = (button->m_24 == 1);
-        int count = button->m_194;
+        int clicked = (button->m_result == 1);
+        int count = button->m_dragStep;
         if (GetAsyncKeyState(VK_SHIFT) < 0)
             shift = 10;
-        button->m_194 = 0;
-        button->m_24 = 0;
-        BlitImageAuto(self->m_surface8, self->m_buttons[button->m_1C].m_surfaces[button->m_20], button->m_rect.left,
+        button->m_dragStep = 0;
+        button->m_result = 0;
+        BlitImageAuto(self->m_surface8, self->m_buttons[button->m_id].m_surfaces[button->m_state], button->m_rect.left,
                       button->m_rect.top, 1);
         if (clicked || count)
         {
-            switch (button->m_1C)
+            switch (button->m_id)
             {
                 case 0:
                 {
                     CButton *cancel = (CButton *)self->m_buttons[11].m_control;
-                    cancel->m_24 = 1;
+                    cancel->m_result = 1;
                     cancel->Update();
                     STATUS_SwitchScreen(10);
                     break;

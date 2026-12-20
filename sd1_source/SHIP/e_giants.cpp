@@ -202,7 +202,7 @@ void SHIP::Move(float ftime)
                         classOffset = 0;
                         break;
                 }
-                float avoidRange = g_avoidRangeTable[4 * player->m_ship.m_554 + classOffset];
+                float avoidRange = g_avoidRangeTable[4 * player->m_ship.m_weaponIndex + classOffset];
 
                 if (enemy->m_serviceId == m_serviceId)
                 {

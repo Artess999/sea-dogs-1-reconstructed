@@ -4,16 +4,16 @@
 
 INTRO_ELEMENT::INTRO_ELEMENT()
 {
-    m_48 = 0;
-    m_28 = 0;
-    m_20 = 0;
-    m_44 = 0;
-    m_1C = -1;
+    m_dragAccum = 0;
+    m_flags = 0;
+    m_state = 0;
+    m_userData = 0;
+    m_id = -1;
     m_type = -1;
     m_enabled = 1;
-    m_50 = 1;
+    m_inputActive = 1;
     memset(m_title, 0, sizeof(m_title));
-    m_70 = 80;
+    m_stepSize = 80;
     m_color = 0xCEFFFF;
 }
 
@@ -55,7 +55,7 @@ void INTRO_ELEMENT::OnNotify()
 dword INTRO_ELEMENT::SetWidth(dword width)
 {
     if (width > 0)
-        m_70 = width;
+        m_stepSize = width;
     return width;
 }
 

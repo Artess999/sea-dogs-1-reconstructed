@@ -75,8 +75,8 @@ dword CSGoods::Init()
                             &m_buttons[BUTTON_LEFT], m_wrapper);
         STATUS_CreateButton(g_strSGoods_2, g_strLbRight, m_surface4, 8, 0, 15, (int)&CSGoods::ButtonCallback, this,
                             &m_buttons[BUTTON_RIGHT], m_wrapper);
-        m_buttons[BUTTON_LEFT].m_control->m_28 |= 0x10;
-        m_buttons[BUTTON_RIGHT].m_control->m_28 |= 0x10;
+        m_buttons[BUTTON_LEFT].m_control->m_flags |= 0x10;
+        m_buttons[BUTTON_RIGHT].m_control->m_flags |= 0x10;
 
         STATUS_CreateButton(g_strSStuff_16, g_strLbChest_1, m_surface4, 4, 0, 15, (int)&CSGoods::ButtonCallback, this,
                             &m_buttons[BUTTON_CHEST], m_wrapper);
@@ -461,7 +461,7 @@ dword CSGoods::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                 case 13:
                 {
                     CButton *okButton = (CButton *)m_buttons[BUTTON_OK].m_control;
-                    okButton->m_194 = 1;
+                    okButton->m_dragStep = 1;
                     okButton->Update();
                     break;
                 }
@@ -471,7 +471,7 @@ dword CSGoods::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                 case 37:
                 {
                     CButton *leftButton = (CButton *)m_buttons[BUTTON_LEFT].m_control;
-                    leftButton->m_194 = 1;
+                    leftButton->m_dragStep = 1;
                     leftButton->Update();
                     break;
                 }
@@ -495,7 +495,7 @@ dword CSGoods::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                 case 39:
                 {
                     CButton *rightButton = (CButton *)m_buttons[BUTTON_RIGHT].m_control;
-                    rightButton->m_194 = 1;
+                    rightButton->m_dragStep = 1;
                     rightButton->Update();
                     break;
                 }
@@ -546,12 +546,12 @@ void __fastcall CSGoods::ButtonCallback(CButton *button, char *userData)
     CSGoods *self = (CSGoods *)userData;
     try
     {
-        int oldClicked = button->m_194;
-        int wasPressed = (button->m_24 == 1) ? 1 : 0;
-        button->m_194 = 0;
-        button->m_24 = 0;
+        int oldClicked = button->m_dragStep;
+        int wasPressed = (button->m_result == 1) ? 1 : 0;
+        button->m_dragStep = 0;
+        button->m_result = 0;
 
-        BlitImageAuto(self->m_surface8, self->m_buttons[button->m_1C].m_surfaces[button->m_20], button->m_rect.left,
+        BlitImageAuto(self->m_surface8, self->m_buttons[button->m_id].m_surfaces[button->m_state], button->m_rect.left,
                       button->m_rect.top, 1);
 
         int step = 1;
@@ -560,7 +560,7 @@ void __fastcall CSGoods::ButtonCallback(CButton *button, char *userData)
 
         if (wasPressed || oldClicked != 0)
         {
-            switch (button->m_1C)
+            switch (button->m_id)
             {
                 case BUTTON_EXIT:
                     STATUS_SwitchScreen(10);
@@ -714,7 +714,7 @@ void __fastcall CSGoods::Scroll_Tovar(CCustomControl *scroll, char *userData)
                 if (control)
                 {
                     BlitRect(self->m_surface8, self->m_surface4, &control->m_rect, 0, 0, 0);
-                    int image = (&g_scrollButtonImages)[5 * control->m_1C + control->m_20];
+                    int image = (&g_scrollButtonImages)[5 * control->m_id + control->m_state];
                     BlitImageAuto(self->m_surface8, image, control->m_rect.left, control->m_rect.top, 1);
                 }
             }
@@ -804,7 +804,7 @@ void __fastcall CSGoods::EditShipTovarCallback(CEdit *edit, char *userData)
     CSGoods *self = (CSGoods *)userData;
     try
     {
-        if (edit->m_24 == 100)
+        if (edit->m_result == 100)
         {
             CCustomControl *scroll = self->m_scroll;
             int line = edit->m_clickLine;

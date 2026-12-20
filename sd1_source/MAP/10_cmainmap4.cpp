@@ -252,16 +252,16 @@ BOOL CMainMap::ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam)
                 {
                     CControl *control;
                     control = static_cast<CControl *>(m_buttons[4].widget);
-                    control->m_24 = 1;
+                    control->m_result = 1;
                     control->Update();
                     control = static_cast<CControl *>(m_buttons[5].widget);
-                    control->m_24 = 1;
+                    control->m_result = 1;
                     control->Update();
                     control = static_cast<CControl *>(m_buttons[11].widget);
-                    control->m_24 = 1;
+                    control->m_result = 1;
                     control->Update();
                     control = static_cast<CControl *>(m_buttons[8].widget);
-                    control->m_24 = 1;
+                    control->m_result = 1;
                     control->Update();
                 }
             }
@@ -281,13 +281,13 @@ BOOL CMainMap::ProcessMessage(DWORD msg, DWORD wParam, DWORD lParam)
                     }
                     CControl *control;
                     control = static_cast<CControl *>(m_buttons[6].widget);
-                    control->m_24 = 1;
+                    control->m_result = 1;
                     control->Update();
                     control = static_cast<CControl *>(m_buttons[12].widget);
-                    control->m_24 = 1;
+                    control->m_result = 1;
                     control->Update();
                     control = static_cast<CControl *>(m_buttons[7].widget);
-                    control->m_24 = 1;
+                    control->m_result = 1;
                     control->Update();
                 }
             }

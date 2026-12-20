@@ -39,9 +39,9 @@ dword INTRODUCTION::Init(void *api)
     if (!m_sound)
         return 0;
 
-    m_0C = 1;
+    unk_0C = 1;
     m_textBuffer = 0;
-    m_3394C = 0;
+    unk_3394C = 0;
     m_pendingStop = 0;
     m_surfaceA = (dword)-1;
     m_api->v29(&m_size);
@@ -119,7 +119,7 @@ dword INTRODUCTION::Realize(dword delta)
     GetCursorPoint(&pt);
     dword now = GetTickCount();
     m_delta = now - m_lastTime;
-    m_34AAC = now;
+    unk_34AAC = now;
     m_lastTime = now;
     GAME_INFO *gi = (GAME_INFO *)m_api->v31();
     INTRO_VIEW *view = (INTRO_VIEW *)m_api->v75(0);

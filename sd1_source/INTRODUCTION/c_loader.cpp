@@ -20,7 +20,7 @@ INTRO_DATA::INTRO_DATA()
 {
     m_nationCount = 0;
     m_cannonCount = 0;
-    m_25B24 = 0;
+    unk_25B24 = 0;
     m_maxShipClass = 0;
     m_shipCount = 0;
     unk_2AB34 = 0;

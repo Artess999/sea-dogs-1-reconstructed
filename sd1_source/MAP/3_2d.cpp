@@ -90,7 +90,7 @@ CScrollBar *MAP_2D::CreateEditBox(int id, RECT *rc, int pageSize, UI_NOTIFY call
     CScrollBar *scroll = new CScrollBar;
     if (!scroll)
         return 0;
-    scroll->m_28 |= 0x10;
+    scroll->m_flags |= 0x10;
     if (!scroll->Setup(id, rc, pageSize, callback, user))
     {
         scroll->Reset();
@@ -176,7 +176,7 @@ int MAP_2D::Reset()
     int count = m_widgetCount;
     for (int i = 0; i < count; ++i)
     {
-        m_widgets[i]->m_24 = 0;
+        m_widgets[i]->m_result = 0;
         m_widgets[i]->Update();
         count = m_widgetCount;
     }
@@ -205,7 +205,7 @@ int MAP_2D::SetModal(int mode)
             int count = m_widgetCount;
             for (int i = 0; i < count; ++i)
             {
-                m_widgets[i]->m_24 = 0;
+                m_widgets[i]->m_result = 0;
                 m_widgets[i]->Update();
                 count = m_widgetCount;
             }
@@ -233,7 +233,7 @@ int MAP_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
             m_callback(this, 0);
         for (int i = 0; i < m_widgetCount; ++i)
         {
-            m_widgets[i]->m_24 = 0;
+            m_widgets[i]->m_result = 0;
             m_widgets[i]->Update();
         }
         m_closeFlag = 0;
@@ -302,7 +302,7 @@ int MAP_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
     {
         if (event == 0x113)
         {
-            if (m_active >= 0 && (m_widgets[m_active]->m_28 & 0x10))
+            if (m_active >= 0 && (m_widgets[m_active]->m_flags & 0x10))
                 m_widgets[m_active]->ProcessMessage((int *)&localPt, 0x113, wParam, lParam);
         }
         else if (m_active >= 0)
@@ -335,7 +335,7 @@ int MAP_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
                     if (next >= count)
                         next -= count;
                     CControl *widget = m_widgets[next];
-                    if (widget->m_type == 2 && widget->m_50 != 0)
+                    if (widget->m_type == 2 && widget->m_inputActive != 0)
                     {
                         if (m_active >= 0)
                             m_widgets[m_active]->OnNotify();
