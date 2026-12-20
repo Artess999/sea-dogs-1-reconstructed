@@ -30,9 +30,12 @@ not here.
 - reccmp is the **patched local checkout `D:\reccmp`**. Create the venv with
   `powershell -ExecutionPolicy Bypass -File tools\reccmp\setup.ps1`; do not
   reinstall an unpatched reccmp.
-- On a fresh clone: `git config core.hooksPath .githooks`. The hook runs the
-  annotation lint and regenerates the reccmp reports + `reports/reccmp/index.html`
-  for staged target files, then refreshes `reports/toolchain.md`
+- On a fresh clone: `git config core.hooksPath .githooks`. The hook formats
+  staged C/C++ lines under `sd1_source/` with `clang-format` (`.clang-format`;
+  resolved from `SD1_CLANG_FORMAT`, `PATH`, or the Visual Studio LLVM toolset,
+  restaging changes and asking to re-run the commit), then runs the annotation
+  lint and regenerates the reccmp reports + `reports/reccmp/index.html` for
+  staged target files, then refreshes `reports/toolchain.md`
   (`toolchain_fingerprint.py --all`) and re-stages it when it changed; without
   `ref/` it leaves the report alone.
 - `reccmp-project.yml` is committed. `reccmp-build.yml` and `reccmp-user.yml`

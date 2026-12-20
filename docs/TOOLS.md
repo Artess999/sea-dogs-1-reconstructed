@@ -19,6 +19,7 @@
 | `tools/recon/regress.py` | row-ledger gate with stored baselines; no row may go down. |
 | `tools/reccmp/update_html.py` | regenerate report HTML+JSON and `reports/reccmp/index.html`. |
 | `tools/reccmp/precommit_reports.py` | pre-commit refresh of touched targets and the index. |
+| `tools/recon/format_staged_cpp.py` | pre-commit `clang-format` pass over staged C/C++ lines under `sd1_source/` using `.clang-format`; restages changed files and pauses the commit for review/rebuild. |
 | `tools/reccmp/snapshot_local_patch.ps1` | write `patches/reccmp-local-full.patch` from `D:\reccmp`; `-Check` re-applies it to upstream `HEAD` and compares hashes. |
 
 ## 2. Reference evidence

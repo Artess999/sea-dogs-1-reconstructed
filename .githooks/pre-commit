@@ -1,5 +1,6 @@
 #!/bin/sh
-# Regenerate the reccmp reports for targets touched by this commit.
+# Format staged C/C++ lines and regenerate the reccmp reports for targets
+# touched by this commit.
 # Wired in with: git config core.hooksPath .githooks
 ROOT=$(git rev-parse --show-toplevel) || exit 1
 PY="$ROOT/.venv-reccmp/Scripts/python.exe"
@@ -7,5 +8,6 @@ if [ ! -x "$PY" ]; then
     echo "pre-commit: $PY not found; run tools/reccmp/setup.ps1" >&2
     exit 1
 fi
+"$PY" "$ROOT/tools/recon/format_staged_cpp.py" --staged || exit 1
 "$PY" "$ROOT/tools/reccmp/annotations_lint.py" --staged || exit 1
 exec "$PY" "$ROOT/tools/reccmp/precommit_reports.py" --staged

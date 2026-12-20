@@ -1,0 +1,23 @@
+# House style for the VC6 reconstruction sources.
+# Used by tools/recon/format_staged_cpp.py in the pre-commit hook.
+BasedOnStyle: LLVM
+Language: Cpp
+Standard: Cpp03
+IndentWidth: 4
+TabWidth: 4
+UseTab: Never
+BreakBeforeBraces: Allman
+PointerAlignment: Middle
+DerivePointerAlignment: false
+ReferenceAlignment: Middle
+ColumnLimit: 80
+AllowShortIfStatementsOnASingleLine: Never
+AllowShortLoopsOnASingleLine: false
+AllowShortFunctionsOnASingleLine: None
+AllowShortCaseLabelsOnASingleLine: false
+AllowShortBlocksOnASingleLine: Never
+SortIncludes: false
+IndentCaseLabels: false
+SpaceAfterCStyleCast: false
+Cpp11BracedListStyle: false
+FixNamespaceComments: false
