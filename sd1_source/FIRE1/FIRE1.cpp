@@ -246,8 +246,8 @@ dword FIRE1::ProcessMessage(MESSAGE *message)
 
             node->m_kind = 1;
             node->pos = pos;
-            node->m_30 = 3.0f;
-            node->m_34 = 1.0f;
+            node->m_scale = 3.0f;
+            node->m_exponent = 1.0f;
             colour.x = 1.0f;
             colour.y = 0.46f;
             colour.z = 0.2f;
@@ -263,8 +263,8 @@ dword FIRE1::ProcessMessage(MESSAGE *message)
             m_secondNode = node;
             node->m_kind = 2;
             node->pos = pos;
-            node->m_30 = 0.8f;
-            node->m_34 = 1.0f;
+            node->m_scale = 0.8f;
+            node->m_exponent = 1.0f;
             colour.x = 1.0f;
             colour.y = 0.46f;
             colour.z = 0.2f;
@@ -291,7 +291,7 @@ dword FIRE1::Realize(dword delta)
     if (m_deltaAccumulator >= (dword)rand() * 100 / 32767 + 100)
     {
         m_deltaAccumulator = 0;
-        m_secondNode->m_30 = (float)rand() * 0.0000076296274f + 0.75f;
+        m_secondNode->m_scale = (float)rand() * 0.0000076296274f + 0.75f;
     }
     return 1;
 }

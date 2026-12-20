@@ -84,7 +84,7 @@ dword LAND_SECTOR::Init(void *api)
         if (!info)
             return 0;
 
-        m_path = new LAND_SECTOR_PATH(g_pathFile, g_pathSubdir, info->name);
+        m_path = new LAND_SECTOR_PATH(g_pathFile, g_pathSubdir, info->m_language);
         if (!m_path)
             return 0;
         return 1;

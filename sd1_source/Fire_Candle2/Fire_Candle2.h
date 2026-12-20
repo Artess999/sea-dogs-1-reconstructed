@@ -63,8 +63,8 @@ struct FIRE_CANDLE2_OBJ
     FIRE_CANDLE2_POS pos;    // +0x0C
     char pad1[0x0C];         // +0x18 .. +0x23
     FIRE_CANDLE2_POS scale;  // +0x24
-    float unk_30;            // +0x30
-    float unk_34;            // +0x34
+    float m_scale;           // +0x30
+    float m_exponent;        // +0x34
 };
 
 class FIRE_CANDLE2_BASE : public Entity

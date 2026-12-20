@@ -147,10 +147,10 @@ dword CSGoods::Init()
         while (goodIndex < 32 && idf.FindField(goodIndex, g_strName_7))
         {
             const char *filename = idf.FindField(goodIndex, g_strFilename_6);
-            sprintf(Buffer, g_strResourceTextsGoodsGoodsTxt, g_localeInfo->m_name, filename);
+            sprintf(Buffer, g_strResourceTextsGoodsGoodsTxt, g_localeInfo->m_language, filename);
             STATUS_LoadTextFromFile(Buffer, m_goods[goodIndex].m_text, 0x200);
 
-            sprintf(Buffer, g_strResourceTextsGoodsGoodsNme, g_localeInfo->m_name, filename);
+            sprintf(Buffer, g_strResourceTextsGoodsGoodsNme, g_localeInfo->m_language, filename);
             STATUS_LoadTextFromFile(Buffer, m_goods[goodIndex].m_name, 0x40);
 
             char textureName[256];

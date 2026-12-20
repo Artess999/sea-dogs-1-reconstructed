@@ -106,20 +106,20 @@ dword DRUNKARD::ProcessMessage(MESSAGE *message)
 
             if (target)
             {
-                m_api->v08(target->m_010);
+                m_api->v08(target->m_animHandle);
                 m_animObject = m_api->v06(1, m_modelName);
-                target->m_010 = m_animObject;
+                target->m_animHandle = m_animObject;
                 target->flags |= 0x802;
-                target->m_134 = m_service->v19(m_animObject, target->m_11C, target->m_110);
-                target->m_128[0] = 0.0f;
-                target->m_128[1] = 0.0f;
-                target->m_128[2] = 0.0f;
-                target->m_140 = 0.0f;
-                target->m_144 = 0.0f;
-                target->m_148 = 4.0f;
+                target->m_boundsRadius = m_service->v19(m_animObject, target->m_boundsB, target->m_boundsA);
+                target->unk_128[0] = 0.0f;
+                target->unk_128[1] = 0.0f;
+                target->unk_128[2] = 0.0f;
+                target->m_x = 0.0f;
+                target->m_y = 0.0f;
+                target->m_z = 4.0f;
             }
 
-            int frameCount = m_service->v20(m_target->m_010);
+            int frameCount = m_service->v20(m_target->m_animHandle);
             m_btl1Count = 0;
             m_btl2Count = 0;
             m_mug1Count = 0;
@@ -128,7 +128,7 @@ dword DRUNKARD::ProcessMessage(MESSAGE *message)
             for (int frameIndex = 0; frameIndex < frameCount; ++frameIndex)
             {
                 DRUNKARD_FRAME *framePtr =
-                    (DRUNKARD_FRAME *)m_service->v21(&unk_22470, &unk_22474, m_target->m_010, frameIndex);
+                    (DRUNKARD_FRAME *)m_service->v21(&unk_22470, &unk_22474, m_target->m_animHandle, frameIndex);
 
                 memcpy(m_modelName, framePtr->name, 4);
                 m_currentFrame = framePtr;
@@ -153,19 +153,19 @@ dword DRUNKARD::ProcessMessage(MESSAGE *message)
 
             unk_23150 = *cursor.words++;
             m_wordFloat.u = *cursor.words++;
-            targetPtr->m_140 = m_wordFloat.f;
+            targetPtr->m_x = m_wordFloat.f;
             m_wordFloat.u = *cursor.words++;
-            targetPtr->m_144 = m_wordFloat.f;
+            targetPtr->m_y = m_wordFloat.f;
             m_wordFloat.u = *cursor.words++;
-            targetPtr->m_148 = m_wordFloat.f;
+            targetPtr->m_z = m_wordFloat.f;
             m_wordFloat.u = *cursor.words++;
             extraWord = *cursor.words;
             unk_2317C = extraWord;
             unk_7C = extraWord;
-            m_values.f[0] = targetPtr->m_140;
-            m_values.f[1] = targetPtr->m_144;
-            m_values.f[2] = targetPtr->m_148;
-            m_values.f[4] = targetPtr->m_150 = m_wordFloat.f;
+            m_values.f[0] = targetPtr->m_x;
+            m_values.f[1] = targetPtr->m_y;
+            m_values.f[2] = targetPtr->m_z;
+            m_values.f[4] = targetPtr->m_angle = m_wordFloat.f;
 
             m_queue[(m_slot + 1) % 15] = 1;
             m_frameEnd = 0;
@@ -318,7 +318,7 @@ dword DRUNKARD::Realize(dword delta)
                 --currentFrame;
             m_frame = currentFrame;
             m_service->v23(m_animHandle, frameValue);
-            m_target->m_E4 = 100.0f;
+            m_target->unk_E4 = 100.0f;
         }
     }
 

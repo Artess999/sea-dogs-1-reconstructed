@@ -255,8 +255,8 @@ dword FIREPLACE2::ProcessMessage(MESSAGE *message)
             colour.y = 0.46f;
             colour.z = 0.2f;
             node->colour = colour;
-            node->m_30 = 0.0f;
-            node->m_34 = 3.0f;
+            node->m_scale = 0.0f;
+            node->m_exponent = 3.0f;
         }
         m_ready = 1;
         return 1;
@@ -293,8 +293,8 @@ dword FIREPLACE2::Realize(dword delta)
         m_radius += deltaX;
         m_height += deltaZ;
 
-        if (m_node->m_30 < 0.75f)
-            m_node->m_30 = (float)((0.75f - m_node->m_30) * deltaTime / frameCount + m_node->m_30);
+        if (m_node->m_scale < 0.75f)
+            m_node->m_scale = (float)((0.75f - m_node->m_scale) * deltaTime / frameCount + m_node->m_scale);
 
         m_fadeFrames = remainingFrames - (long)delta;
     }

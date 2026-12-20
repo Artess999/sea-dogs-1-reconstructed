@@ -34,8 +34,8 @@ void FORT_CANNON_GUN::Launch(float x, float y, float z, float vx, float vy, floa
         m_node = node;
         node->color = color;
         m_velocity.y = vy * 0.001f;
-        node->m_30 = 0.01f;
-        node->m_34 = 4.0f;
+        node->m_scale = 0.01f;
+        node->m_exponent = 4.0f;
         VEC3 pos;
         pos.x = x;
         pos.y = y;
@@ -69,6 +69,6 @@ void FORT_CANNON_GUN::Update(dword delta)
         node->pos.x = node->pos.x + vel.x;
         node->pos.y = node->pos.y + vel.y;
         node->pos.z = node->pos.z + vel.z;
-        node->m_30 = (float)timer * 2.0e-5f;
+        node->m_scale = (float)timer * 2.0e-5f;
     }
 }

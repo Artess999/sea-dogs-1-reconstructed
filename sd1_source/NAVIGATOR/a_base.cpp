@@ -54,7 +54,7 @@ dword KEY_TABLE::Find(dword type, dword code)
 {
     for (int i = 0; i < 96; ++i)
     {
-        if (m_entries[i].unk_00 == type && (m_entries[i].key == code || m_entries[i].desc == code))
+        if (m_entries[i].m_type == type && (m_entries[i].code1 == code || m_entries[i].code2 == code))
             return (dword)i;
     }
     return (dword)-1;

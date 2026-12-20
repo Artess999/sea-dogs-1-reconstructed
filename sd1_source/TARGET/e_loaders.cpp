@@ -260,13 +260,13 @@ int TARGET_DATA::LoadIslands()
             break;
 
         GAME_ISLAND_VIEW *island = &m_islands[islandIndex];
-        SetString(island->m_40, name);
-        SetString(island->m_00, GetField(islandIndex, g_strFieldClass_2));
+        SetString(island->m_name, name);
+        SetString(island->m_class, GetField(islandIndex, g_strFieldClass_2));
         sscanf(GetField(islandIndex, g_strFieldMapCell), g_strFormatInt_24, &island->m_mapCell);
         sscanf(GetField(islandIndex, g_strFieldType_0), g_strFormatInt3_1, &island->m_type[0], &island->m_type[1],
                &island->m_type[2]);
-        SetString(island->m_C0, GetField(islandIndex, g_strFieldTradeName));
-        SetString(island->m_80, GetField(islandIndex, g_strFieldTown));
+        SetString(island->m_tradeName, GetField(islandIndex, g_strFieldTradeName));
+        SetString(island->m_town, GetField(islandIndex, g_strFieldTown));
         sscanf(GetField(islandIndex, g_strFieldNation), g_strFormatInt_25, &island->m_nation);
 
         if (island->m_type[0] <= 0)
@@ -319,7 +319,7 @@ int TARGET_DATA::FindIsland(const char *name)
         return -1;
     for (int islandIndex = 0; islandIndex < m_islandCount; ++islandIndex)
     {
-        if (_strcmpi(m_islands[islandIndex].m_40, name) == 0)
+        if (_strcmpi(m_islands[islandIndex].m_name, name) == 0)
             return islandIndex;
     }
     return -1;

@@ -67,14 +67,14 @@ struct D3D_TLVERTEX
 // Trail/marker billboard vertex.
 struct SPRITE_TRAIL_VERTEX
 {
-    dword m_00;
+    dword unk_00;
     float x;
     float y;
     float z;
-    float u;
-    dword m_14;
+    float m_size;
+    dword m_rotation;
     dword color;
-    dword m_1C;
+    dword m_frameIndex;
 };
 
 // Position/normal/uv vertex used by AlphaBlender and DAMAGE.
@@ -85,8 +85,8 @@ struct MESH_VERTEX
     float z;
     float u;
     float v;
-    float unk_14;
-    float unk_18;
+    float diffuse;
+    float specular;
     float nx;
     float ny;
     float nz;

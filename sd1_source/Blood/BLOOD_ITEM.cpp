@@ -24,14 +24,14 @@ void BLOOD_ITEM::Spawn(float *matrix, float *scale, BLOOD_FRAME *frame)
 
     for (int vertexIndex = 0; vertexIndex < 32; ++vertexIndex)
     {
-        m_vertex[vertexIndex].m_00 = 0;
+        m_vertex[vertexIndex].unk_00 = 0;
         m_vertex[vertexIndex].x = positionX;
         m_vertex[vertexIndex].y = positionY;
         m_vertex[vertexIndex].z = positionZ;
-        m_vertex[vertexIndex].u = 0.005f;
-        m_vertex[vertexIndex].m_14 = 0;
+        m_vertex[vertexIndex].m_size = 0.005f;
+        m_vertex[vertexIndex].m_rotation = 0;
         m_vertex[vertexIndex].color = 0xFFFFFF;
-        m_vertex[vertexIndex].m_1C = 0;
+        m_vertex[vertexIndex].m_frameIndex = 0;
 
         float randomScale = (float)rand() * (1.5f / 32767.0f) + 0.5f;
 

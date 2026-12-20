@@ -145,8 +145,8 @@ dword FIRE_CANDLE2::ProcessMessage(MESSAGE *message)
                         nodeScale.y = 0.36f;
                         nodeScale.z = 0.6f;
 
-                        nodeObject->unk_34 = 2.0f;
-                        nodeObject->unk_30 = 0.3f;
+                        nodeObject->m_exponent = 2.0f;
+                        nodeObject->m_scale = 0.3f;
                         nodeObject->pos = frameRecord->pos;
                         nodeObject->scale = nodeScale;
                     }

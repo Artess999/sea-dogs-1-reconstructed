@@ -238,7 +238,7 @@ dword TARGET::f4(dword delta, dword viewIndex)
                                 if (islandIndex < 0)
                                     islandName = g_strUnknownName;
                                 else
-                                    islandName = g_targetData.m_islands[islandIndex].m_00;
+                                    islandName = g_targetData.m_islands[islandIndex].m_class;
                                 sprintf(m_textBuffers[0], m_fmtFortLocation, islandName);
                                 break;
                             }

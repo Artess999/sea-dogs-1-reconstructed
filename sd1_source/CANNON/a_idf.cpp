@@ -10,7 +10,7 @@ dword KEY_TABLE::Find(dword type, dword code)
 {
     for (int i = 0; i < 96; ++i)
     {
-        if (m_entries[i].unk_00 == type && (m_entries[i].key == code || m_entries[i].desc == code))
+        if (m_entries[i].m_type == type && (m_entries[i].code1 == code || m_entries[i].code2 == code))
             return (dword)i;
     }
     return (dword)-1;
@@ -215,8 +215,8 @@ void CANNON_LIGHT::Launch(float x, float y, float z, float vx, float vy, float v
         m_node = node;
         node->color = color;
         m_velocity.y = vy * 0.001f;
-        node->m_30 = 0.1f;
-        node->m_34 = 2.0f;
+        node->m_scale = 0.1f;
+        node->m_exponent = 2.0f;
         VEC3 position;
         position.x = x;
         position.y = y;
@@ -250,7 +250,7 @@ RENDER_NODE *CANNON_LIGHT::Update(dword delta)
         node->pos.x = node->pos.x + velocity.x;
         node->pos.y = node->pos.y + velocity.y;
         node->pos.z = node->pos.z + velocity.z;
-        node->m_30 = (float)timer * 0.00020000000949949026f;
+        node->m_scale = (float)timer * 0.00020000000949949026f;
     }
     return node;
 }

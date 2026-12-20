@@ -11,10 +11,10 @@ MARKER_ELEMENT::MARKER_ELEMENT()
     m_dead = 1;
     m_angle = 0.0f;
     m_life = 0.0f;
-    m_vertex.m_00 = 0;
-    m_vertex.m_1C = 0;
-    m_vertex.m_14 = 0;
-    m_vertex.u = 0.4f;
+    m_vertex.unk_00 = 0;
+    m_vertex.m_frameIndex = 0;
+    m_vertex.m_rotation = 0;
+    m_vertex.m_size = 0.4f;
 }
 
 MARKER_ELEMENT::~MARKER_ELEMENT()

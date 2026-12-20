@@ -57,17 +57,18 @@ dword TWN_FONTOMS::Init(void *api)
                 m_target = (GAME_TARGET *)m_api->v40(modelId);
                 if (m_target)
                 {
-                    m_api->v08(m_target->m_010);
+                    m_api->v08(m_target->m_animHandle);
                     m_animHandle = m_api->v06(1, "CHARACTERS\\chicken.cff");
-                    m_target->m_010 = m_animHandle;
+                    m_target->m_animHandle = m_animHandle;
                     m_target->flags |= 0x802;
-                    m_target->m_134 = m_service->v19(m_target->m_010, m_target->m_11C, m_target->m_110);
+                    m_target->m_boundsRadius =
+                        m_service->v19(m_target->m_animHandle, m_target->m_boundsB, m_target->m_boundsA);
 
                     m_timer = 0;
-                    memset(m_target->m_128, 0, sizeof(m_target->m_128));
-                    m_target->m_140 = 0.0f;
-                    m_target->m_144 = 0.0f;
-                    m_target->m_148 = 0.0f;
+                    memset(m_target->unk_128, 0, sizeof(m_target->unk_128));
+                    m_target->m_x = 0.0f;
+                    m_target->m_y = 0.0f;
+                    m_target->m_z = 0.0f;
 
                     srand(GetTickCount());
                     m_timer = 8 * (25 * (rand() % 10));
@@ -103,9 +104,9 @@ dword TWN_FONTOMS::ProcessMessage(MESSAGE *message)
         xValue.word = *cursor.words++;
         GAME_TARGET *target = m_target;
         m_active = 1;
-        target->m_140 = xValue.value;
-        target->m_144 = *cursor.floats++;
-        target->m_148 = *cursor.floats;
+        target->m_x = xValue.value;
+        target->m_y = *cursor.floats++;
+        target->m_z = *cursor.floats;
     }
     return 1;
 }
@@ -128,12 +129,12 @@ int TWN_FONTOMS::CheckZombi()
         if (id != (int)m_id)
         {
             GAME_TARGET *target = (GAME_TARGET *)m_api->v40((dword)id);
-            if (TwnDist(pos.x, pos.z, target->m_140, target->m_148) < g_farDist)
+            if (TwnDist(pos.x, pos.z, target->m_x, target->m_z) < g_farDist)
                 nearby = 1;
-            if (TwnDist(pos.x, pos.z, target->m_140, target->m_148) < g_nearDist)
+            if (TwnDist(pos.x, pos.z, target->m_x, target->m_z) < g_nearDist)
             {
-                float dx = target->m_140 - pos.x;
-                float dz = target->m_148 - pos.z;
+                float dx = target->m_x - pos.x;
+                float dz = target->m_z - pos.z;
                 float fwd = (float)(dx * sin(pos.angle) + dz * cos(pos.angle));
                 float side = (float)(dx * cos(pos.angle) - dz * sin(pos.angle));
                 if (fwd > g_zeroF)
@@ -171,12 +172,12 @@ int TWN_FONTOMS::CheckMan()
         if (id != (int)m_id)
         {
             GAME_TARGET *target = (GAME_TARGET *)m_api->v40((dword)id);
-            if (TwnDist(pos.x, pos.z, target->m_140, target->m_148) < g_farDist)
+            if (TwnDist(pos.x, pos.z, target->m_x, target->m_z) < g_farDist)
                 nearby = 1;
-            if (TwnDist(pos.x, pos.z, target->m_140, target->m_148) < g_nearDist)
+            if (TwnDist(pos.x, pos.z, target->m_x, target->m_z) < g_nearDist)
             {
-                float dx = target->m_140 - pos.x;
-                float dz = target->m_148 - pos.z;
+                float dx = target->m_x - pos.x;
+                float dz = target->m_z - pos.z;
                 float fwd = (float)(dx * sin(pos.angle) + dz * cos(pos.angle));
                 float side = (float)(dx * cos(pos.angle) - dz * sin(pos.angle));
                 if (fwd > g_zeroF)
@@ -209,23 +210,23 @@ int TWN_FONTOMS::CheckTrace()
 
     GAME_TARGET *target = m_target;
 
-    m_tracePoints[0].x = target->m_140;
+    m_tracePoints[0].x = target->m_x;
     m_tracePoints[0].y = 0.5f;
-    m_tracePoints[0].z = target->m_148;
+    m_tracePoints[0].z = target->m_z;
 
-    float plusAngle = target->m_150 + g_pi6F;
-    m_tracePoints[3].x = (float)(sin(plusAngle) * g_halfD + target->m_140);
+    float plusAngle = target->m_angle + g_pi6F;
+    m_tracePoints[3].x = (float)(sin(plusAngle) * g_halfD + target->m_x);
     m_tracePoints[3].y = 0.5f;
-    m_tracePoints[3].z = (float)(cos(plusAngle) * g_halfD + target->m_148);
+    m_tracePoints[3].z = (float)(cos(plusAngle) * g_halfD + target->m_z);
 
-    float minusAngle = target->m_150 - g_pi6F;
-    m_tracePoints[4].x = (float)(sin(minusAngle) * g_halfD + target->m_140);
+    float minusAngle = target->m_angle - g_pi6F;
+    m_tracePoints[4].x = (float)(sin(minusAngle) * g_halfD + target->m_x);
     m_tracePoints[4].y = 0.5f;
-    m_tracePoints[4].z = (float)(cos(minusAngle) * g_halfD + target->m_148);
+    m_tracePoints[4].z = (float)(cos(minusAngle) * g_halfD + target->m_z);
 
-    m_tracePoints[5].x = (float)(sin(target->m_150) * g_traceRadius + target->m_140);
+    m_tracePoints[5].x = (float)(sin(target->m_angle) * g_traceRadius + target->m_x);
     m_tracePoints[5].y = 0.5f;
-    m_tracePoints[5].z = (float)(cos(target->m_150) * g_traceRadius + target->m_148);
+    m_tracePoints[5].z = (float)(cos(target->m_angle) * g_traceRadius + target->m_z);
 
     float outScalar;
     int plusResult = 0;
@@ -265,16 +266,16 @@ void TWN_FONTOMS::UpdateDirection(dword)
     m_flag = 1;
     if ((mask & 1) > 0)
     {
-        m_target->m_150 = (float)((float)m_direction * g_turnMul + m_target->m_150);
+        m_target->m_angle = (float)((float)m_direction * g_turnMul + m_target->m_angle);
         m_flag = 0;
         m_speed = 0.0f;
     }
     else
     {
         if (((mask & 2) > 0) && m_speed > g_zeroF)
-            m_target->m_150 += g_turnStep;
+            m_target->m_angle += g_turnStep;
         if (((mask & 4) > 0) && m_speed > g_zeroF)
-            m_target->m_150 -= g_turnStep;
+            m_target->m_angle -= g_turnStep;
     }
 }
 
@@ -352,13 +353,13 @@ dword TWN_FONTOMS::Realize(dword delta)
             --m_frame;
         }
 
-        m_target->m_148 = (float)(cos(m_target->m_150) * m_speed + m_target->m_148);
-        m_target->m_140 = (float)(sin(m_target->m_150) * m_speed + m_target->m_140);
+        m_target->m_z = (float)(cos(m_target->m_angle) * m_speed + m_target->m_z);
+        m_target->m_x = (float)(sin(m_target->m_angle) * m_speed + m_target->m_x);
 
-        pos.x = m_target->m_140;
-        pos.y = m_target->m_144;
-        pos.z = m_target->m_148;
-        pos.angle = m_target->m_150;
+        pos.x = m_target->m_x;
+        pos.y = m_target->m_y;
+        pos.z = m_target->m_z;
+        pos.angle = m_target->m_angle;
     }
 
     if (m_accum / 33)

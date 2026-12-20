@@ -177,8 +177,8 @@ dword FAKELS_GROUP::ProcessMessage(MESSAGE *message)
                 FGROUP_NODE *node = (FGROUP_NODE *)m_renderer->v40(m_handles[m_pointCount]);
 
                 node->pos = m_points[m_pointCount];
-                node->unk_34 = unkA;
-                node->unk_30 = unkB;
+                node->m_exponent = unkA;
+                node->m_scale = unkB;
                 node->m_colourR = colourR;
                 node->m_colourG = colourG;
                 node->m_colourB = colourB;

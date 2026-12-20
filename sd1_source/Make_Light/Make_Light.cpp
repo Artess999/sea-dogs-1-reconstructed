@@ -75,8 +75,8 @@ dword MAKE_LIGHT::ProcessMessage(MESSAGE *message)
                     {
                         MAKE_LIGHT_NODE *node = (MAKE_LIGHT_NODE *)m_renderService->v40(m_entries[m_entryIndex].light);
 
-                        node->unk_34 = 1.8f;
-                        node->unk_30 = 0.3f;
+                        node->m_exponent = 1.8f;
+                        node->m_scale = 0.3f;
                         node->pos = frame->pos;
 
                         VEC3_UNION colour;

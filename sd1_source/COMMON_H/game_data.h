@@ -135,7 +135,7 @@ struct GAME_CANNON
     int m_reloadtime;       // +0x048
     int m_weight;           // +0x04C
     int m_price;            // +0x050
-    int m_54;               // +0x054
+    int unk_54;             // +0x054
     int m_params[5];        // +0x058 .. +0x06B
     char m_filename[0x40];  // +0x06C .. +0x0AB
 };
@@ -168,7 +168,7 @@ struct GAME_OFFICER
 struct GAME_ITEM
 {
     char m_name[0x40];         // +0x000
-    dword m_40;                // +0x040
+    dword unk_40;              // +0x040
     char m_filename[0x40];     // +0x044
     char m_description[0x40];  // +0x084
 };
@@ -194,8 +194,8 @@ struct GAME_ISLAND_DATA
     int m_nation;            // +0x100
     int m_mapCell;           // +0x104
     int m_type[3];           // +0x108
-    int m_114;               // +0x114
-    int m_118;               // +0x118
+    int unk_114;             // +0x114
+    int unk_118;             // +0x118
 };
 
 // GAME_EDITOR_SHIP
@@ -285,39 +285,33 @@ struct GAME_EDITOR_ISLAND
     byte unk_114[0x08];      // +0x114 .. +0x11B
 };
 
-// Shared game-info prefix (VAPI::v31()). The flags/name aliases match the
-// module-local spellings used before consolidation.
+// Shared game-info prefix (VAPI::v31()).
 struct GAME_INFO
 {
     byte unk_00[0x14];
-
     union
     {
-        dword flags;
-        dword m_flags14;
+        dword m_aliasing;  // +0x14
     };
-
     byte unk_18[0x5C];
-
     union
     {
-        char name[1];
-        char m_name[1];
+        char m_language[1];  // +0x74
     };
 };
 
 // Island record view used by INTRODUCTION/TARGET.
 struct GAME_ISLAND_VIEW
 {
-    char m_00[0x40];
-    char m_40[0x40];
-    char m_80[0x40];
-    char m_C0[0x40];
+    char m_class[0x40];
+    char m_name[0x40];
+    char m_town[0x40];
+    char m_tradeName[0x40];
     int m_nation;
     int m_mapCell;
     int m_type[3];
-    int m_114;
-    int m_118;
+    int unk_114;
+    int unk_118;
 };
 
 // Target entity data block embedded by drunkard/twn_fontoms.
@@ -325,20 +319,20 @@ struct GAME_TARGET
 {
     byte unk_000[0x0C];
     dword flags;
-    dword m_010;
+    dword m_animHandle;
     byte unk_014[0xD0];
-    float m_E4;
+    float unk_E4;
     byte unk_0E8[0x28];
-    float m_110[3];
-    float m_11C[3];
-    float m_128[3];
-    float m_134;
+    float m_boundsA[3];
+    float m_boundsB[3];
+    float unk_128[3];
+    float m_boundsRadius;
     byte unk_138[8];
-    float m_140;
-    float m_144;
-    float m_148;
+    float m_x;
+    float m_y;
+    float m_z;
     float m_14C;
-    float m_150;
+    float m_angle;
 };
 
 #endif

@@ -45,8 +45,8 @@ struct FGROUP_NODE
     dword m_colourR;    // +0x24
     dword m_colourG;    // +0x28
     dword m_colourB;    // +0x2C
-    dword unk_30;       // +0x30
-    dword unk_34;       // +0x34
+    dword m_scale;      // +0x30
+    dword m_exponent;   // +0x34
 };
 
 #pragma pack(push, 1)

@@ -342,7 +342,7 @@ dword DIALOG_TERMINAL::Init(void *api_)
     if (!info)
         return 0;
 
-    g_path = new DT_PATH(&g_emptyStrings[4], &g_emptyStrings[0], info->name);
+    g_path = new DT_PATH(&g_emptyStrings[4], &g_emptyStrings[0], info->m_language);
     m_scale = (float)m_screenH * 0.0016666667f;
 
     if (!idf.Open(g_idfFileName))

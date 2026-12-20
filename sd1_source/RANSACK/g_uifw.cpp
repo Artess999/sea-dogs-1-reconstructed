@@ -896,13 +896,13 @@ int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surf
     bottom = (int)(bottomCoord * g_uiScaleY - 0.6f - rectB.bottom);
     top = yPos + rectA.bottom + 1;
 
-    layout->unk_04 = xPos;
-    layout->unk_0C = xPos;
-    layout->unk_08 = yPos;
-    layout->unk_10 = bottom;
-    layout->unk_14 = xPos;
-    layout->unk_18 = top;
-    layout->unk_4C = bottom - top;
+    layout->xPos = xPos;
+    layout->xPos2 = xPos;
+    layout->yPos = yPos;
+    layout->bottom = bottom;
+    layout->xPos3 = xPos;
+    layout->top = top;
+    layout->height = bottom - top;
 
     box.left = xPos;
     box.top = top;
@@ -912,9 +912,9 @@ int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surf
     edit = r2d->CreateEditBox(id, &box, 10, callback, owner);
 
     rc1 = rectA;
-    OffsetRect(&rc1, layout->unk_04, layout->unk_08);
+    OffsetRect(&rc1, layout->xPos, layout->yPos);
     rc2 = rectB;
-    OffsetRect(&rc2, layout->unk_0C, layout->unk_10);
+    OffsetRect(&rc2, layout->xPos2, layout->bottom);
     r2d->AttachEditBoxButtons(edit, &rc1, &rc2, 0, 7);
 
     if (selector == -1)

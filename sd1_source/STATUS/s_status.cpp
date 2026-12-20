@@ -131,7 +131,7 @@ dword STATUS::Init(void *apiPtr)
         SetCurrentSurface((dword)g_mainSurface);
 
         g_localeInfo = (GAME_INFO *)api->v31();
-        const char *lang = g_localeInfo ? g_localeInfo->m_name : g_strEnglish;
+        const char *lang = g_localeInfo ? g_localeInfo->m_language : g_strEnglish;
         strcpy(g_languageName, lang);
 
         char buffer[256];
@@ -142,7 +142,7 @@ dword STATUS::Init(void *apiPtr)
             return 0;
         }
 
-        g_path = new STATUS_PATH(buffer, g_emptyPathDir, g_localeInfo ? g_localeInfo->m_name : g_strEnglish_0);
+        g_path = new STATUS_PATH(buffer, g_emptyPathDir, g_localeInfo ? g_localeInfo->m_language : g_strEnglish_0);
         g_path->GetValue(g_strCommon_0, g_strIniPathKey, g_scratchBuffer);
         const char *cursor = g_path->GetString(g_strCommon_1, g_strCursor);
         m_cursorImage = LoadCachedImage(cursor, g_scratchBuffer);

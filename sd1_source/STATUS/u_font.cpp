@@ -343,7 +343,7 @@ int STATUS_FONT::GetFont(char *faceName, int size)
     GAME_INFO *info = (GAME_INFO *)m_api->v31();
     if (info)
     {
-        sscanf(m_path->GetString(info->m_name, faceName), g_strFormatFontConfig, &configScale, &cWeight, &charSet,
+        sscanf(m_path->GetString(info->m_language, faceName), g_strFormatFontConfig, &configScale, &cWeight, &charSet,
                pszFaceName);
     }
 

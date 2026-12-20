@@ -72,14 +72,14 @@ struct UI_BUTTON_STATE
 struct UI_EDITBOX_LAYOUT
 {
     int unk_00;
-    int unk_04;
-    int unk_08;
-    int unk_0C;
-    int unk_10;
-    int unk_14;
-    int unk_18;
+    int xPos;
+    int yPos;
+    int xPos2;
+    int bottom;
+    int xPos3;
+    int top;
     int unk_1C[12];
-    int unk_4C;
+    int height;
 };
 
 #endif

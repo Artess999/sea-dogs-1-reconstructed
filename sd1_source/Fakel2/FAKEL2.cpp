@@ -99,7 +99,7 @@ dword FAKEL2::f4(dword, dword)
         const float wz = m_matrix[10] * m_scale[2] + m_matrix[6] * m_scale[1] + m_matrix[2] * m_scale[0] + m_matrix[14];
         FAKEL2_TARGET *target = m_target;
 
-        node->unk_30 = 0.2f;
+        node->m_scale = 0.2f;
 
         m_pos.x = node->m_pos.x =
             target->m_view[8] * wz + target->m_view[4] * wy + target->m_view[0] * wx + target->m_view[12];
@@ -179,8 +179,8 @@ dword FAKEL2::ProcessMessage(MESSAGE *message)
                 m_node = (FAKEL2_NODE *)m_renderService->v40(m_spawnHandle);
                 m_node->m_kind = 2;
                 m_node->m_pos = pos;
-                m_node->unk_34 = 2.0f;
-                m_node->unk_30 = 0.0f;
+                m_node->m_exponent = 2.0f;
+                m_node->m_scale = 0.0f;
                 colour.x = 1.0f;
                 colour.y = 0.46f;
                 colour.z = 0.3f;

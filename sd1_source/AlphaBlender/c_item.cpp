@@ -9,8 +9,8 @@ ALPHABLENDER_SERVICE *g_service = 0;
 
 static __inline void CopyRecordVertex(ALPHABLENDER_RECORD_VERTEX *dst, const MESH_VERTEX *src)
 {
-    dst->unk_20 = src->unk_14;
-    dst->unk_24 = src->unk_18;
+    dst->unk_20 = src->diffuse;
+    dst->unk_24 = src->specular;
     dst->u = src->u;
     dst->v = src->v;
     dst->x = src->x;

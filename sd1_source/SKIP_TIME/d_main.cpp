@@ -456,7 +456,7 @@ dword SKIP_TIME::Realize(dword)
         m_world.api->v77(2, 0);
 
         GAME_INFO *gameInfo = (GAME_INFO *)m_world.api->v31();
-        if ((gameInfo->flags & 1) != 0)
+        if ((gameInfo->m_aliasing & 1) != 0)
             m_world.service2->v27(2, 2);
 
         m_world.api->v46(2030, m_world.navigatorId, 0, g_navigationResetLl, m_world.navigatorEvent == 0, 900);

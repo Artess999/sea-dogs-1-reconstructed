@@ -73,8 +73,8 @@ struct LIGHTNING_QUAD
     VEC3 pos;           // +0x0C .. +0x14
     char pad_18[0x0C];  // +0x18 .. +0x23
     VEC3 scale;         // +0x24 .. +0x2C (1.0, 0.8, 0.8)
-    float unk_30;       // +0x30 (3.0f)
-    int unk_34;         // +0x34 (0)
+    float m_scale;      // +0x30 (3.0f)
+    int m_exponent;     // +0x34 (0)
 };
 
 class LIGHTNING_BASE : public Entity

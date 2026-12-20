@@ -145,8 +145,8 @@ dword LIGHTNING::f4(dword delta, dword)
     {
         LIGHTNING_QUAD *quad = (LIGHTNING_QUAD *)m_service->v40((dword)m_handle);
         quad->unk_08 = 2;
-        quad->unk_34 = 0;
-        quad->unk_30 = 3.0f;
+        quad->m_exponent = 0;
+        quad->m_scale = 3.0f;
         quad->pos = m_points[m_progress + 2];
         VEC3 scale;
         scale.x = 1.0f;

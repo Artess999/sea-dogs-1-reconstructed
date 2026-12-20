@@ -585,7 +585,7 @@ void CSChest::NewInventorySelect(long index)
                 sprintf(buffer, g_strGoodsItemsTga, item->m_filename);
                 m_inventoryImage = LoadCachedImage(buffer, g_chestTexturePrefix);
             }
-            sprintf(fileName, g_strResourceTextsGoodsItemsTxt, g_localeInfo->m_name, item->m_description);
+            sprintf(fileName, g_strResourceTextsGoodsItemsTxt, g_localeInfo->m_language, item->m_description);
             try
             {
                 STATUS_LoadTextFromFile(fileName, source, 0x1000);
@@ -697,7 +697,7 @@ void CSChest::DrawInventory()
             }
             int itemIndex = m_inventoryItems[i];
             GAME_ITEM *item = &g_data->m_items[itemIndex];
-            sprintf(buffer, g_strResourceTextsGoodsItemsNme, g_localeInfo->m_name, item->m_description);
+            sprintf(buffer, g_strResourceTextsGoodsItemsNme, g_localeInfo->m_language, item->m_description);
             STATUS_LoadTextFromFile(buffer, source, 0x100);
             STATUS_DrawText(g_uiFont, m_editInventory->m_fontName, m_editInventory->m_fontSize, m_surface8, x, y, 0, 1,
                             m_editInventory->m_color, g_strFormatStr_6, source);

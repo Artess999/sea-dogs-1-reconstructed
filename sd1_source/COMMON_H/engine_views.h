@@ -72,8 +72,8 @@ struct RENDER_NODE
     VEC3 pos;
     byte unk_18[0x0C];
     VEC3 color;
-    float m_30;
-    float m_34;
+    float m_scale;
+    float m_exponent;
 };
 
 // Render node variant using the union VEC3 layout.
@@ -84,8 +84,8 @@ struct RENDER_NODE_UNION
     VEC3_UNION pos;
     char pad1[0x0C];
     VEC3_UNION colour;
-    float m_30;
-    float m_34;
+    float m_scale;
+    float m_exponent;
 };
 
 // View/camera state descriptor shared by MODULE_LOADER and SEA_SECTOR.
@@ -114,11 +114,11 @@ public:
 
     struct KEY_ENTRY
     {
-        dword unk_00;
+        dword m_type;
         dword unk_04;
         dword unk_08;
-        dword key;
-        dword desc;
+        dword code1;
+        dword code2;
     } m_entries[96];
 };
 

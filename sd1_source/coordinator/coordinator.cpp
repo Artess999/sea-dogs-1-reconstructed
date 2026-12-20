@@ -128,12 +128,12 @@ dword COORDINATOR::Realize(dword delta)
             VEC3_UNION nodePos;
 
             node->m_kind = 1;
-            node->m_34 = 0;
+            node->m_exponent = 0;
             nodePos.x = m_vecs[1].x * 300.0f;
             nodePos.y = m_vecs[1].y * 300.0f;
             nodePos.z = m_vecs[1].z * 300.0f;
             node->pos = nodePos;
-            node->m_30 = m_floats[4].asFloat;
+            node->m_scale = m_floats[4].asFloat;
             node->colour = m_vecs[0];
         }
 

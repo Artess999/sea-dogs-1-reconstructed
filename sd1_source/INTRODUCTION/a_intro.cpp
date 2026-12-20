@@ -171,12 +171,12 @@ dword INTRODUCTION::Realize(dword delta)
             m_api->v45(0x11, 0, 0, g_strS, (dword)strlen(g_strNone_2), (dword)g_strNone);
             m_api->v77(2, 0);
             m_serviceA->v45(0xBBE, 5, 0, 0);
-            if ((gi->m_flags14 & 1) != 0)
+            if ((gi->m_aliasing & 1) != 0)
                 m_renderApi->v27(2, 2);
         }
         if (m_state == 1)
         {
-            if ((gi->m_flags14 & 1) != 0)
+            if ((gi->m_aliasing & 1) != 0)
                 m_renderApi->v27(2, 0);
             m_api->v77(2, 0);
             HDC hdc = m_api2d->v13(m_surfaceB);
@@ -433,7 +433,7 @@ char *INTRODUCTION::LoadTextResource(const char *name)
         return 0;
 
     char Buffer[512];
-    sprintf(Buffer, g_strResourceTextsLangFile, gi->m_name, name);
+    sprintf(Buffer, g_strResourceTextsLangFile, gi->m_language, name);
     HANDLE h = CreateFileA(Buffer, GENERIC_READ, 0, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (h == INVALID_HANDLE_VALUE)
         return 0;

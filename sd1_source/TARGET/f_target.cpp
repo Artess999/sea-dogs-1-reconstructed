@@ -70,7 +70,7 @@ dword TARGET::Init(void *api)
             TARGET_SHIP *ship = g_targetData.m_ships;
             while (entryIndex < g_targetData.m_shipCount)
             {
-                sprintf(pathBuffer, g_strPathShipsNme, info->name, ship->m_filename);
+                sprintf(pathBuffer, g_strPathShipsNme, info->m_language, ship->m_filename);
                 memset(ship->m_name, 0, 0x40);
                 FILE *file = fopen(pathBuffer, g_strFileModeReadBinary);
                 if (file)
@@ -88,12 +88,12 @@ dword TARGET::Init(void *api)
             GAME_ISLAND_VIEW *island = g_targetData.m_islands;
             while (entryIndex < g_targetData.m_islandCount)
             {
-                sprintf(pathBuffer, g_strPathIslandsNme, info->name, island->m_40);
-                memset(island->m_00, 0, 0x40);
+                sprintf(pathBuffer, g_strPathIslandsNme, info->m_language, island->m_name);
+                memset(island->m_class, 0, 0x40);
                 FILE *file = fopen(pathBuffer, g_strFileModeReadBinary);
                 if (file)
                 {
-                    fread(island->m_00, 0x40, 1, file);
+                    fread(island->m_class, 0x40, 1, file);
                     fclose(file);
                 }
                 ++entryIndex;
@@ -167,7 +167,7 @@ dword TARGET::Init(void *api)
 
     m_panelTimer = 0;
 
-    m_path = new TARGET_PATH(g_emptySub, g_emptyLogic, info->name);
+    m_path = new TARGET_PATH(g_emptySub, g_emptyLogic, info->m_language);
 
     strcpy(m_fmtFortGarrison, g_strKeyFortGarrison);
     m_path->ResolveIni(m_fmtFortGarrison);
@@ -201,7 +201,7 @@ dword TARGET::Init(void *api)
             const char *fileName = goodsFile.FindField(m_goodsCount, g_strFieldFilename_6);
             if (fileName)
             {
-                sprintf(pathBuffer, g_strPathGoodsNme, info->name, fileName);
+                sprintf(pathBuffer, g_strPathGoodsNme, info->m_language, fileName);
                 memset(m_goodsNames[m_goodsCount], 0, 0x40);
                 FILE *file = fopen(pathBuffer, g_strFileModeReadBinary);
                 if (file)

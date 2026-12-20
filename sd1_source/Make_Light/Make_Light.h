@@ -29,8 +29,8 @@ struct MAKE_LIGHT_NODE
     VEC3_UNION pos;      // +0x0C .. +0x17
     char pad_018[0x0C];  // +0x18 .. +0x23
     VEC3_UNION colour;   // +0x24 .. +0x2F
-    float unk_30;        // +0x30
-    float unk_34;        // +0x34
+    float m_scale;       // +0x30
+    float m_exponent;    // +0x34
 };
 
 // One of the 64 slots: the spawned effect handle at +0 and, when the frame

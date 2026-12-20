@@ -155,10 +155,10 @@ dword CSStuff::Init()
             sprintf(buffer, g_strGoodsOfficersS2Tga, g_data->m_officers[officerIndex].m_name);
             m_officerImages[officerIndex][0] = LoadCachedImage(buffer, g_officerSelectedPrefix);
             m_officerText[officerIndex][0] = 0;
-            sprintf(buffer, g_strResourceTextsGoodsOfficersTxt, g_localeInfo->m_name,
+            sprintf(buffer, g_strResourceTextsGoodsOfficersTxt, g_localeInfo->m_language,
                     g_data->m_officers[officerIndex].m_name);
             STATUS_LoadTextFromFile(buffer, m_officerText[officerIndex], 0x200);
-            sprintf(buffer, g_strResourceTextsGoodsOfficersNme, g_localeInfo->m_name,
+            sprintf(buffer, g_strResourceTextsGoodsOfficersNme, g_localeInfo->m_language,
                     g_data->m_officers[officerIndex].m_name);
             STATUS_LoadTextFromFile(buffer, m_officerName[officerIndex], 0x80);
         }
@@ -207,10 +207,10 @@ dword CSStuff::Init()
             sprintf(buffer, g_strGoodsSkillsS2Tga, g_data->m_skills[skillIndex].m_name);
             m_skillImages[skillIndex][1] = LoadCachedImage(buffer, g_skillNormalPrefix);
             m_skillText[skillIndex][0] = 0;
-            sprintf(buffer, g_strResourceTextsGoodsSkillsTxt, g_localeInfo->m_name,
+            sprintf(buffer, g_strResourceTextsGoodsSkillsTxt, g_localeInfo->m_language,
                     g_data->m_skills[skillIndex].m_name);
             STATUS_LoadTextFromFile(buffer, m_skillText[skillIndex], 0x200);
-            sprintf(buffer, g_strResourceTextsGoodsSkillsNme, g_localeInfo->m_name,
+            sprintf(buffer, g_strResourceTextsGoodsSkillsNme, g_localeInfo->m_language,
                     g_data->m_skills[skillIndex].m_name);
             STATUS_LoadTextFromFile(buffer, m_skillName[skillIndex], 0x200);
         }

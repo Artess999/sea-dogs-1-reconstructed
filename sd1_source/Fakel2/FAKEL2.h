@@ -62,8 +62,8 @@ struct FAKEL2_NODE
     FAKEL2_VEC3 m_pos;     // +0x0C
     char pad_18[0x0C];     // +0x18 .. +0x23
     FAKEL2_VEC3 m_colour;  // +0x24 r/g/b
-    float unk_30;          // +0x30
-    float unk_34;          // +0x34
+    float m_scale;         // +0x30
+    float m_exponent;      // +0x34
 };
 
 // The target node: the texture handle at +0x10 and the 3x4 view matrix at

@@ -260,12 +260,12 @@ int INTRO_DATA::LoadIslands()
             break;
 
         GAME_ISLAND_VIEW *island = &m_islands[i];
-        SetString(island->m_40, name);
-        SetString(island->m_00, GetField(i, g_strClass_6));
+        SetString(island->m_name, name);
+        SetString(island->m_class, GetField(i, g_strClass_6));
         sscanf(GetField(i, g_strMapCell), g_strFormatInt_38, &island->m_mapCell);
         sscanf(GetField(i, g_strType_2), g_strFormatInt3_4, &island->m_type[0], &island->m_type[1], &island->m_type[2]);
-        SetString(island->m_C0, GetField(i, g_strTradeName));
-        SetString(island->m_80, GetField(i, g_strTown));
+        SetString(island->m_tradeName, GetField(i, g_strTradeName));
+        SetString(island->m_town, GetField(i, g_strTown));
         sscanf(GetField(i, g_strNation), g_strFormatInt_39, &island->m_nation);
 
         if (island->m_type[0] <= 0)
