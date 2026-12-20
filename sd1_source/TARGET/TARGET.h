@@ -95,9 +95,9 @@ public:
     TARGET_SERVICE *m_owner;  // +0x000
     TEXTURED_FACE m_face[6];  // +0x004 .. +0x0C3
     long m_handle;            // +0x0C4
-    RECT m_rectA;             // +0x0C8
-    RECT m_rectB;             // +0x0D8
-    RECT m_rectC;             // +0x0E8
+    RECT m_destRect;          // +0x0C8
+    RECT m_textureRect;       // +0x0D8
+    RECT m_sourceRect;        // +0x0E8
 };
 
 struct TARGET_MATRIX
@@ -197,11 +197,11 @@ public:
     dword unk_18;                     // +0x018 set to 1 by the constructor
     dword unk_1C;                     // +0x01C
     dword m_cameraFollowId;           // +0x020 "camera_follow" entity id
-    byte pad0[0x2C];                  // +0x024 .. +0x04F
+    byte unk_024[0x2C];               // +0x024 .. +0x04F
     TARGET_SYSTEMDATA *m_systemData;  // +0x050
-    byte pad1[0x30];                  // +0x054 .. +0x083
+    byte unk_054[0x30];               // +0x054 .. +0x083
     TARGET_MATRIX m_matrix;           // +0x084 .. +0x0C3
-    byte pad2[0x40];                  // +0x0C4 .. +0x103
+    byte unk_0C4[0x40];               // +0x0C4 .. +0x103
     dword unk_104[3];                 // +0x104 .. +0x10F zeroed by the constructor
     float m_boundsA[3];               // +0x110 .. +0x11B mesh bounds filled by v19
     float m_boundsB[3];               // +0x11C .. +0x127 mesh bounds filled by v19
@@ -209,7 +209,7 @@ public:
     dword unk_12C;                    // +0x12C
     dword unk_130;                    // +0x130
     dword unk_134;                    // +0x134
-    byte pad3[0x08];                  // +0x138 .. +0x13F
+    byte unk_138[0x08];               // +0x138 .. +0x13F
     float m_value[6];                 // +0x140 .. +0x157
 };
 
@@ -241,9 +241,9 @@ public:
     BOOL LoadRecord(int recordIndex);
     const char *FindField(int recordIndex, const char *fieldName);
 
-    dword m_header0;              // +0x0004
+    dword unk_04;                 // +0x0004
     int m_recordCount;            // +0x0008
-    dword m_header2;              // +0x000C
+    dword unk_0C;                 // +0x000C
     dword m_fieldCount;           // +0x0010
     IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
     dword m_cacheEnabled;         // +0x1094
@@ -309,7 +309,7 @@ public:
 
     const char *GetField(int recordIndex, const char *fieldName)
     {
-        strcpy(m_scratch, a0);
+        strcpy(m_scratch, g_strDefaultFieldValue);
         const char *value = m_idf.FindField(recordIndex, fieldName);
         if (!value)
             return m_scratch;
@@ -354,9 +354,9 @@ extern dword g_textureFill;  // 0x100430F8
 extern float g_scaleX;       // 0x100430FC
 extern dword g_textureTube;  // 0x10043100
 extern float g_scaleY;       // 0x10043104
-extern char g_emptyA[4];     // 0x1004310C
-extern char g_emptyB[4];     // 0x10043110
-extern char g_emptyC[8];     // 0x10043114
+extern char g_emptyLogic[4];   // 0x1004310C
+extern char g_emptySub[4];     // 0x10043110
+extern char g_emptySuffix[8];  // 0x10043114
 
 // ---------------------------------------------------------------------------
 // The target panel entity (0x1F9C bytes).
@@ -381,7 +381,7 @@ public:
 
     VAPI *m_api;                    // +0x158
     TARGET_SERVICE *m_service;      // +0x15C
-    char m_bufs[5][0x200];          // +0x160 .. +0xB5F
+    char m_textBuffers[5][0x200];   // +0x160 .. +0xB5F
     char m_goodsNames[32][0x40];    // +0xB60 .. +0x135F
     int m_goodsCount;               // +0x1360
     long m_cameraEntityId;          // +0x1364
@@ -407,10 +407,10 @@ public:
     dword m_stateA;                 // +0x1C90
     dword m_stateB;                 // +0x1C94
     dword unk_1C98;                 // +0x1C98
-    byte pad1C9C[0x10];             // +0x1C9C .. +0x1CAB
-    TARGET_PANEL m_panel1;          // +0x1CAC .. +0x1DA3
-    TARGET_PANEL m_panel2;          // +0x1DA4 .. +0x1E9B
-    TARGET_PANEL m_panel3;          // +0x1E9C .. +0x1F93
+    byte unk_1C9C[0x10];            // +0x1C9C .. +0x1CAB
+    TARGET_PANEL m_leftPanel;       // +0x1CAC .. +0x1DA3
+    TARGET_PANEL m_rightPanel;      // +0x1DA4 .. +0x1E9B
+    TARGET_PANEL m_centerPanel;     // +0x1E9C .. +0x1F93
     int m_panelTimer;               // +0x1F94
     long m_font;                    // +0x1F98
 };

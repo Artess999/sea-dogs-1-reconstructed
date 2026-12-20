@@ -72,7 +72,7 @@ TARGET_PANEL::TARGET_PANEL()
 {
     m_owner = 0;
     m_handle = 0;
-    memset(&m_rectA, 0, sizeof(m_rectA));
+    memset(&m_destRect, 0, sizeof(m_destRect));
 }
 
 void TARGET_PANEL::Draw()
@@ -96,7 +96,7 @@ dword TARGET_PANEL::Setup(long texture, RECT rect, TARGET_SERVICE *owner)
     if (texture < 0)
         return 0;
 
-    m_rectA = rect;
+    m_destRect = rect;
 
     memset(&m_face[0], 0, sizeof(m_face));
 
@@ -108,20 +108,20 @@ dword TARGET_PANEL::Setup(long texture, RECT rect, TARGET_SERVICE *owner)
         m_face[faceIndex].u = 0.99999f;
     }
 
-    m_face[0].x = (float)m_rectA.left;
-    m_face[0].y = (float)m_rectA.top;
-    m_face[1].x = (float)m_rectA.left;
-    m_face[1].y = (float)m_rectA.bottom;
-    m_face[2].x = (float)m_rectA.right;
-    m_face[2].y = (float)m_rectA.top;
-    m_face[3].x = (float)m_rectA.right;
-    m_face[3].y = (float)m_rectA.top;
-    m_face[4].x = (float)m_rectA.left;
-    m_face[4].y = (float)m_rectA.bottom;
-    m_face[5].x = (float)m_rectA.right;
-    m_face[5].y = (float)m_rectA.bottom;
+    m_face[0].x = (float)m_destRect.left;
+    m_face[0].y = (float)m_destRect.top;
+    m_face[1].x = (float)m_destRect.left;
+    m_face[1].y = (float)m_destRect.bottom;
+    m_face[2].x = (float)m_destRect.right;
+    m_face[2].y = (float)m_destRect.top;
+    m_face[3].x = (float)m_destRect.right;
+    m_face[3].y = (float)m_destRect.top;
+    m_face[4].x = (float)m_destRect.left;
+    m_face[4].y = (float)m_destRect.bottom;
+    m_face[5].x = (float)m_destRect.right;
+    m_face[5].y = (float)m_destRect.bottom;
 
-    float uvBias = 0.4f / (float)(m_rectA.right - m_rectA.left);
+    float uvBias = 0.4f / (float)(m_destRect.right - m_destRect.left);
 
     m_face[0].a = uvBias;
     m_face[0].b = uvBias;
@@ -144,14 +144,14 @@ dword TARGET_PANEL::SetupTextured(long texture, RECT destRect, TARGET_SERVICE *o
     if (!Setup(texture, destRect, owner))
         return 0;
 
-    float uvBias = 0.4f / (float)(m_rectA.right - m_rectA.left);
+    float uvBias = 0.4f / (float)(m_destRect.right - m_destRect.left);
 
-    m_rectB = textureRect;
-    m_rectC = sourceRect;
-    float uLeft = (float)m_rectC.left / (float)m_rectB.right;
-    float uRight = (float)m_rectC.right / (float)m_rectB.right;
-    float vTop = (float)m_rectC.top / (float)m_rectB.bottom;
-    float vBottom = (float)m_rectC.bottom / (float)m_rectB.bottom;
+    m_textureRect = textureRect;
+    m_sourceRect = sourceRect;
+    float uLeft = (float)m_sourceRect.left / (float)m_textureRect.right;
+    float uRight = (float)m_sourceRect.right / (float)m_textureRect.right;
+    float vTop = (float)m_sourceRect.top / (float)m_textureRect.bottom;
+    float vBottom = (float)m_sourceRect.bottom / (float)m_textureRect.bottom;
 
     m_face[0].a = uvBias + uLeft;
     m_face[0].b = uvBias + vTop;

@@ -466,19 +466,19 @@
 // STRING: TARGET 0x1000e040
 // "\\"
 // GLOBAL: TARGET 0x1000e044
-char g_interfaceFormat[36];
+char g_strInterfaceIniPath[36];
 // GLOBAL: TARGET 0x1000e068
-char g_hashA[4];
+char g_iniTagOpenMarker[4];
 // GLOBAL: TARGET 0x1000e06c
-char g_hashB[4];
+char g_iniTagDelimiter[4];
 // GLOBAL: TARGET 0x1000e070
-char g_appName[8];
+char g_iniSectionName[8];
 // GLOBAL: TARGET 0x1000e078
-char g_hashC[4];
+char g_iniTagCloseMarker[4];
 // GLOBAL: TARGET 0x1000e07c
-char g_keyFormat[5];
+char g_strIniKeyFormat[5];
 // GLOBAL: TARGET 0x1000e084
-char g_keyFormatDead[5];
+char g_strIniKeyFormatUnused[5];
 // GLOBAL: TARGET 0x1000e08c
 int g_dead40a;
 // GLOBAL: TARGET 0x1000e090
@@ -499,367 +499,367 @@ char g_deadFormat5[6];
 // Data: module string block.
 
 // GLOBAL: TARGET 0x1000e188
-char aResourceWorlds[26];
+char g_strWorldsShipsIdf[26];
 // GLOBAL: TARGET 0x1000e1a4
-char String1[6];
+char g_strFieldClass[6];
 // GLOBAL: TARGET 0x1000e1ac
-char aD[3];
+char g_strFormatInt[3];
 // GLOBAL: TARGET 0x1000e1b0
-char aClass_0[6];
+char g_strFieldClass_0[6];
 // GLOBAL: TARGET 0x1000e1b8
-char aD_0[3];
+char g_strFormatInt_0[3];
 // GLOBAL: TARGET 0x1000e1bc
-char aName[5];
+char g_strFieldName[5];
 // GLOBAL: TARGET 0x1000e1c4
-char aType[5];
+char g_strFieldType[5];
 // GLOBAL: TARGET 0x1000e1cc
-char aD_1[3];
+char g_strFormatInt_1[3];
 // GLOBAL: TARGET 0x1000e1d0
-char aCapacity[9];
+char g_strFieldCapacity[9];
 // GLOBAL: TARGET 0x1000e1dc
-char aD_2[3];
+char g_strFormatInt_2[3];
 // GLOBAL: TARGET 0x1000e1e0
-char aMaxcrew[8];
+char g_strFieldMaxcrew[8];
 // GLOBAL: TARGET 0x1000e1e8
-char aD_3[3];
+char g_strFormatInt_3[3];
 // GLOBAL: TARGET 0x1000e1ec
-char aMincrew[8];
+char g_strFieldMincrew[8];
 // GLOBAL: TARGET 0x1000e1f4
-char aD_4[3];
+char g_strFormatInt_4[3];
 // GLOBAL: TARGET 0x1000e1f8
-char aLength[7];
+char g_strFieldLength[7];
 // GLOBAL: TARGET 0x1000e200
-char g_fmtF1[3];
+char g_strFormatFloat[3];
 // GLOBAL: TARGET 0x1000e204
-char aSpeedrate[10];
+char g_strFieldSpeedrate[10];
 // GLOBAL: TARGET 0x1000e210
-char g_fmtF2[3];
+char g_strFormatFloat_0[3];
 // GLOBAL: TARGET 0x1000e214
-char aTurnrate[9];
+char g_strFieldTurnrate[9];
 // GLOBAL: TARGET 0x1000e220
-char aD_5[3];
+char g_strFormatInt_5[3];
 // GLOBAL: TARGET 0x1000e224
-char aHitpoint[9];
+char g_strFieldHitpoint[9];
 // GLOBAL: TARGET 0x1000e230
-char aDD[6];
+char g_strFormatInt2[6];
 // GLOBAL: TARGET 0x1000e238
-char aDraft[6];
+char g_strFieldDraft[6];
 // GLOBAL: TARGET 0x1000e240
-char aD_6[3];
+char g_strFormatInt_6[3];
 // GLOBAL: TARGET 0x1000e244
-char aDamagemin[10];
+char g_strFieldDamagemin[10];
 // GLOBAL: TARGET 0x1000e250
-char aDDD[9];
+char g_strFormatInt3[9];
 // GLOBAL: TARGET 0x1000e25c
-char aCannonback[11];
+char g_strFieldCannonback[11];
 // GLOBAL: TARGET 0x1000e268
-char aD_7[3];
+char g_strFormatInt_7[3];
 // GLOBAL: TARGET 0x1000e26c
-char aCannonforward[14];
+char g_strFieldCannonforward[14];
 // GLOBAL: TARGET 0x1000e27c
-char aD_8[3];
+char g_strFormatInt_8[3];
 // GLOBAL: TARGET 0x1000e280
-char aCannonstotal[13];
+char g_strFieldCannonstotal[13];
 // GLOBAL: TARGET 0x1000e290
-char aD_9[3];
+char g_strFormatInt_9[3];
 // GLOBAL: TARGET 0x1000e294
-char aBuyprice[9];
+char g_strFieldBuyprice[9];
 // GLOBAL: TARGET 0x1000e2a0
-char aD_10[3];
+char g_strFormatInt_10[3];
 // GLOBAL: TARGET 0x1000e2a4
-char aSellprice[10];
+char g_strFieldSellprice[10];
 // GLOBAL: TARGET 0x1000e2b0
-char aD_11[3];
+char g_strFormatInt_11[3];
 // GLOBAL: TARGET 0x1000e2b4
-char aWeaponType[12];
+char g_strFieldWeaponType[12];
 // GLOBAL: TARGET 0x1000e2c0
-char aDDD_0[9];
+char g_strFormatInt3_0[9];
 // GLOBAL: TARGET 0x1000e2cc
-char aDeckcannons[12];
+char g_strFieldDeckcannons[12];
 // GLOBAL: TARGET 0x1000e2d8
-char aFilename[9];
+char g_strFieldFilename[9];
 // GLOBAL: TARGET 0x1000e2e4
-char aResourceWorlds_0[28];
+char g_strWorldsCannonsIdf[28];
 // GLOBAL: TARGET 0x1000e300
-char aName_0[5];
+char g_strFieldName_0[5];
 // GLOBAL: TARGET 0x1000e308
-char aFilename_0[9];
+char g_strFieldFilename_0[9];
 // GLOBAL: TARGET 0x1000e314
-char aD_12[3];
+char g_strFormatInt_12[3];
 // GLOBAL: TARGET 0x1000e318
-char aFirerange[10];
+char g_strFieldFirerange[10];
 // GLOBAL: TARGET 0x1000e324
-char g_fmtF3[3];
+char g_strFormatFloat_1[3];
 // GLOBAL: TARGET 0x1000e328
-char aDamage[7];
+char g_strFieldDamage[7];
 // GLOBAL: TARGET 0x1000e330
-char aD_13[3];
+char g_strFormatInt_13[3];
 // GLOBAL: TARGET 0x1000e334
-char aReloadtime[11];
+char g_strFieldReloadtime[11];
 // GLOBAL: TARGET 0x1000e340
-char aD_14[3];
+char g_strFormatInt_14[3];
 // GLOBAL: TARGET 0x1000e344
-char aWeight[7];
+char g_strFieldWeight[7];
 // GLOBAL: TARGET 0x1000e34c
-char aD_15[3];
+char g_strFormatInt_15[3];
 // GLOBAL: TARGET 0x1000e350
-char aPrice[6];
+char g_strFieldPrice[6];
 // GLOBAL: TARGET 0x1000e358
-char aDDDDD[15];
+char g_strFormatInt5[15];
 // GLOBAL: TARGET 0x1000e368
-char aParams[7];
+char g_strFieldParams[7];
 // GLOBAL: TARGET 0x1000e370
-char aFilename_1[9];
+char g_strFieldFilename_1[9];
 // GLOBAL: TARGET 0x1000e37c
-char aResourceWorlds_7[27];
+char g_strWorldsShellsIdf[27];
 // GLOBAL: TARGET 0x1000e398
-char aShelltypes[11];
+char g_strFieldShelltypes[11];
 // GLOBAL: TARGET 0x1000e3a4
-char aD_27[3];
+char g_strFormatInt_27[3];
 // GLOBAL: TARGET 0x1000e3a8
-char aClass_3[6];
+char g_strFieldClass_3[6];
 // GLOBAL: TARGET 0x1000e3b0
-char aShellD[8];
+char g_strFormatShellIndex[8];
 // GLOBAL: TARGET 0x1000e3b8
-char aD_28[3];
+char g_strFormatInt_28[3];
 // GLOBAL: TARGET 0x1000e3bc
-char aHull[5];
+char g_strFieldHull[5];
 // GLOBAL: TARGET 0x1000e3c4
-char aD_29[3];
+char g_strFormatInt_29[3];
 // GLOBAL: TARGET 0x1000e3c8
-char aRigging[8];
+char g_strFieldRigging[8];
 // GLOBAL: TARGET 0x1000e3d0
-char aD_30[3];
+char g_strFormatInt_30[3];
 // GLOBAL: TARGET 0x1000e3d4
-char aCrew[5];
+char g_strFieldCrew[5];
 // GLOBAL: TARGET 0x1000e3dc
-char aD_31[3];
+char g_strFormatInt_31[3];
 // GLOBAL: TARGET 0x1000e3e0
-char aWeight_0[7];
+char g_strFieldWeight_0[7];
 // GLOBAL: TARGET 0x1000e3e8
-char aD_32[3];
+char g_strFormatInt_32[3];
 // GLOBAL: TARGET 0x1000e3ec
-char aBuy[4];
+char g_strFieldBuy[4];
 // GLOBAL: TARGET 0x1000e3f0
-char aD_33[3];
+char g_strFormatInt_33[3];
 // GLOBAL: TARGET 0x1000e3f4
-char aSell[5];
+char g_strFieldSell[5];
 // GLOBAL: TARGET 0x1000e3fc
-char aD_34[3];
+char g_strFormatInt_34[3];
 // GLOBAL: TARGET 0x1000e400
-char aRangeadjust[12];
+char g_strFieldRangeadjust[12];
 // GLOBAL: TARGET 0x1000e40c
-char aFilename_7[9];
+char g_strFieldFilename_7[9];
 // GLOBAL: TARGET 0x1000e418
-char aResourceWorlds_1[28];
+char g_strWorldsNationsIdf[28];
 // GLOBAL: TARGET 0x1000e434
-char aName_1[5];
+char g_strFieldName_1[5];
 // GLOBAL: TARGET 0x1000e43c
-char aFilename_2[9];
+char g_strFieldFilename_2[9];
 // GLOBAL: TARGET 0x1000e448
-char aText[5];
+char g_strFieldText[5];
 // GLOBAL: TARGET 0x1000e450
-char aMusic[6];
+char g_strFieldMusic[6];
 // GLOBAL: TARGET 0x1000e458
-char aResourceWorlds_8[25];
+char g_strWorldsCrewIdf[25];
 // GLOBAL: TARGET 0x1000e474
-char aCrewtypes[10];
+char g_strFieldCrewtypes[10];
 // GLOBAL: TARGET 0x1000e480
-char aD_35[3];
+char g_strFormatInt_35[3];
 // GLOBAL: TARGET 0x1000e484
-char aClass_4[6];
+char g_strFieldClass_4[6];
 // GLOBAL: TARGET 0x1000e48c
-char aCrewD[7];
+char g_strFormatCrewIndex[7];
 // GLOBAL: TARGET 0x1000e494
-char aD_36[3];
+char g_strFormatInt_36[3];
 // GLOBAL: TARGET 0x1000e498
-char aBuy_0[4];
+char g_strFieldBuy_0[4];
 // GLOBAL: TARGET 0x1000e49c
-char aResourceWorlds_2[28];
+char g_strWorldsOfficerIdf[28];
 // GLOBAL: TARGET 0x1000e4b8
-char aName_2[5];
+char g_strFieldName_2[5];
 // GLOBAL: TARGET 0x1000e4c0
-char aD_16[3];
+char g_strFormatInt_16[3];
 // GLOBAL: TARGET 0x1000e4c4
-char aClass_1[6];
+char g_strFieldClass_1[6];
 // GLOBAL: TARGET 0x1000e4cc
-char aD_17[3];
+char g_strFormatInt_17[3];
 // GLOBAL: TARGET 0x1000e4d0
-char aShipclass[10];
+char g_strFieldShipclass[10];
 // GLOBAL: TARGET 0x1000e4dc
-char aD_18[3];
+char g_strFormatInt_18[3];
 // GLOBAL: TARGET 0x1000e4e0
-char aGradation[10];
+char g_strFieldGradation[10];
 // GLOBAL: TARGET 0x1000e4ec
-char aD_19[3];
+char g_strFormatInt_19[3];
 // GLOBAL: TARGET 0x1000e4f0
-char aMin[4];
+char g_strFieldMin[4];
 // GLOBAL: TARGET 0x1000e4f4
-char aD_20[3];
+char g_strFormatInt_20[3];
 // GLOBAL: TARGET 0x1000e4f8
-char aMax[4];
+char g_strFieldMax[4];
 // GLOBAL: TARGET 0x1000e4fc
-char aD_26[3];
+char g_strFormatInt_26[3];
 // GLOBAL: TARGET 0x1000e500
-char aSalary[7];
+char g_strFieldSalary[7];
 // GLOBAL: TARGET 0x1000e508
-char aText_0[5];
+char g_strFieldText_0[5];
 // GLOBAL: TARGET 0x1000e510
-char aNoExitsText[14];
+char g_strFieldNoExitsText[14];
 // GLOBAL: TARGET 0x1000e520
-char aS[3];
+char g_strFormatString[3];
 // GLOBAL: TARGET 0x1000e524
-char aFilename_3[9];
+char g_strFieldFilename_3[9];
 // GLOBAL: TARGET 0x1000e530
-char a0[2];
+char g_strDefaultFieldValue[2];
 // GLOBAL: TARGET 0x1000e534
-char aResourceWorlds_3[26];
+char g_strWorldsItemsIdf[26];
 // GLOBAL: TARGET 0x1000e550
-char aName_3[5];
+char g_strFieldName_3[5];
 // GLOBAL: TARGET 0x1000e558
-char aFilename_4[9];
+char g_strFieldFilename_4[9];
 // GLOBAL: TARGET 0x1000e564
-char aS_0[3];
+char g_strFormatString_0[3];
 // GLOBAL: TARGET 0x1000e568
-char aDescription[12];
+char g_strFieldDescription[12];
 // GLOBAL: TARGET 0x1000e574
-char aS_1[3];
+char g_strFormatString_1[3];
 // GLOBAL: TARGET 0x1000e578
-char aResourceWorlds_4[27];
+char g_strWorldsSkillsIdf[27];
 // GLOBAL: TARGET 0x1000e594
-char aName_4[5];
+char g_strFieldName_4[5];
 // GLOBAL: TARGET 0x1000e59c
-char aS_2[3];
+char g_strFormatString_2[3];
 // GLOBAL: TARGET 0x1000e5a0
-char aFilename_5[9];
+char g_strFieldFilename_5[9];
 // GLOBAL: TARGET 0x1000e5ac
-char aD_21[3];
+char g_strFormatInt_21[3];
 // GLOBAL: TARGET 0x1000e5b0
-char aUpgradePerPoin[18];
+char g_strFieldUpgradePerPoint[18];
 // GLOBAL: TARGET 0x1000e5c4
-char aD_22[3];
+char g_strFormatInt_22[3];
 // GLOBAL: TARGET 0x1000e5c8
-char aMinValue[10];
+char g_strFieldMinValue[10];
 // GLOBAL: TARGET 0x1000e5d4
-char aD_23[3];
+char g_strFormatInt_23[3];
 // GLOBAL: TARGET 0x1000e5d8
-char aMaxValue[10];
+char g_strFieldMaxValue[10];
 // GLOBAL: TARGET 0x1000e5e4
-char aS_3[3];
+char g_strFormatString_3[3];
 // GLOBAL: TARGET 0x1000e5e8
-char aText_1[5];
+char g_strFieldText_1[5];
 // GLOBAL: TARGET 0x1000e5f0
-char aResourceWorlds_5[30];
+char g_strWorldsIslandsIdf[30];
 // GLOBAL: TARGET 0x1000e610
-char aName_5[5];
+char g_strFieldName_5[5];
 // GLOBAL: TARGET 0x1000e618
-char aClass_2[6];
+char g_strFieldClass_2[6];
 // GLOBAL: TARGET 0x1000e620
-char aD_24[3];
+char g_strFormatInt_24[3];
 // GLOBAL: TARGET 0x1000e624
-char aMapCell[9];
+char g_strFieldMapCell[9];
 // GLOBAL: TARGET 0x1000e630
-char aDDD_1[9];
+char g_strFormatInt3_1[9];
 // GLOBAL: TARGET 0x1000e63c
-char aType_0[5];
+char g_strFieldType_0[5];
 // GLOBAL: TARGET 0x1000e644
-char aTradeName[11];
+char g_strFieldTradeName[11];
 // GLOBAL: TARGET 0x1000e650
-char aTown[5];
+char g_strFieldTown[5];
 // GLOBAL: TARGET 0x1000e658
-char aD_25[3];
+char g_strFormatInt_25[3];
 // GLOBAL: TARGET 0x1000e65c
-char aNation[7];
+char g_strFieldNation[7];
 // GLOBAL: TARGET 0x1000e664
-char OutputString[24];
+char g_strErrorShipsIdf[24];
 // GLOBAL: TARGET 0x1000e67c
-char aErrorCheckCann[26];
+char g_strErrorCannonsIdf[26];
 // GLOBAL: TARGET 0x1000e698
-char aErrorCheckNati[26];
+char g_strErrorNationsIdf[26];
 // GLOBAL: TARGET 0x1000e6b4
-char aErrorCheckOffi[27];
+char g_strErrorOfficersIdf[27];
 // GLOBAL: TARGET 0x1000e6d0
-char aErrorCheckItem[24];
+char g_strErrorItemsIdf[24];
 // GLOBAL: TARGET 0x1000e6e8
-char aErrorCheckSkil[25];
+char g_strErrorSkillsIdf[25];
 // GLOBAL: TARGET 0x1000e704
-char aErrorCheckIsla[28];
+char g_strErrorIslandsIdf[28];
 // GLOBAL: TARGET 0x1000e720
-char aRb[3];
+char g_strFileModeReadBinary[3];
 // GLOBAL: TARGET 0x1000e724
-char aArial[6];
+char g_strFontNameArial[6];
 // GLOBAL: TARGET 0x1000e72c
-char aResourceTextsS[37];
+char g_strPathShipsNme[37];
 // GLOBAL: TARGET 0x1000e754
-char aResourceTextsS_0[39];
+char g_strPathIslandsNme[39];
 // GLOBAL: TARGET 0x1000e77c
-char aCameraFollow[14];
+char g_strCameraFollowEntity[14];
 // GLOBAL: TARGET 0x1000e78c
-char aPricelAniCff[15];
+char g_strPriceListAnimationFile[15];
 // GLOBAL: TARGET 0x1000e79c
-char aTrubaTf[9];
+char g_strTrubaTextureFile[9];
 // GLOBAL: TARGET 0x1000e7a8
-char aToolbarWhiteZa[28];
+char g_strToolbarWhiteFillTextureFile[28];
 // GLOBAL: TARGET 0x1000e7c4
-char aIconsMessageTe[26];
+char g_strMessageTerminalTexture[26];
 // GLOBAL: TARGET 0x1000e7e0
-char aIconsMessageTe_0[26];
+char g_strMessageTerminalTexture_0[26];
 // GLOBAL: TARGET 0x1000e7fc
-char aIconsMtSegment[20];
+char g_strMessageTerminalSegmentTexture[20];
 // GLOBAL: TARGET 0x1000e810
-char aFortGarrison[17];
+char g_strKeyFortGarrison[17];
 // GLOBAL: TARGET 0x1000e824
-char aFortCannons[16];
+char g_strKeyFortCannons[16];
 // GLOBAL: TARGET 0x1000e834
-char aFortDestruct[17];
+char g_strKeyFortDestruct[17];
 // GLOBAL: TARGET 0x1000e848
-char aFortLocation[17];
+char g_strKeyFortLocation[17];
 // GLOBAL: TARGET 0x1000e85c
-char aShipSkills[15];
+char g_strKeyShipSkills[15];
 // GLOBAL: TARGET 0x1000e86c
-char aShipDamage[15];
+char g_strKeyShipDamage[15];
 // GLOBAL: TARGET 0x1000e87c
-char aShipCrew[13];
+char g_strKeyShipCrew[13];
 // GLOBAL: TARGET 0x1000e88c
-char aShipRealShip[18];
+char g_strKeyShipRealShip[18];
 // GLOBAL: TARGET 0x1000e8a0
-char aShipBoat[13];
+char g_strKeyShipBoat[13];
 // GLOBAL: TARGET 0x1000e8b0
-char FileName[26];
+char g_strWorldsGoodsIdf[26];
 // GLOBAL: TARGET 0x1000e8cc
-char aName_6[5];
+char g_strFieldName_6[5];
 // GLOBAL: TARGET 0x1000e8d4
-char aFilename_6[9];
+char g_strFieldFilename_6[9];
 // GLOBAL: TARGET 0x1000e8e0
-char aResourceTextsS_1[37];
+char g_strPathGoodsNme[37];
 // GLOBAL: TARGET 0x1000e908
-char aSuperiorGlass[15];
+char g_strGoodsSuperiorGlass[15];
 // GLOBAL: TARGET 0x1000e918
-char aFineCraftedGla[19];
+char g_strGoodsFineCraftedGlass[19];
 // GLOBAL: TARGET 0x1000e92c
-char aGoodGlass[11];
+char g_strGoodsGoodGlass[11];
 // GLOBAL: TARGET 0x1000e938
-char aOrdinaryGlass[15];
+char g_strGoodsOrdinaryGlass[15];
 // GLOBAL: TARGET 0x1000e948
-char aCameraFollow_0[14];
+char g_strCameraFollowEntity_0[14];
 // GLOBAL: TARGET 0x1000e958
-char aModel[6];
+char g_strEntityTypeModel[6];
 // GLOBAL: TARGET 0x1000e960
-char aFort[5];
+char g_strEntityTypeFort[5];
 // GLOBAL: TARGET 0x1000e968
-char aBoat[5];
+char g_strShipTypeBoat[5];
 // GLOBAL: TARGET 0x1000e970
-char aTargetSS[13];
+char g_strTargetLabelFormat[13];
 // GLOBAL: TARGET 0x1000e980
-char String2[5];
+char g_strModelNameFort[5];
 // GLOBAL: TARGET 0x1000e988
-char g_unknown[4];
+char g_strUnknownName[4];
 // GLOBAL: TARGET 0x1000e98c
-char aCannonballs[12];
+char g_strGoodsCannonballs[12];
 // GLOBAL: TARGET 0x1000e998
-char g_space1[2];
+char g_strSeparatorSpace0[2];
 // GLOBAL: TARGET 0x1000e99c
-char g_space2[2];
+char g_strSeparatorSpace1[2];
 
 // Data: BSS globals.
 
@@ -876,11 +876,11 @@ dword g_textureTube;
 // GLOBAL: TARGET 0x10043104
 float g_scaleY;
 // GLOBAL: TARGET 0x1004310c
-char g_emptyA[4];
+char g_emptyLogic[4];
 // GLOBAL: TARGET 0x10043110
-char g_emptyB[4];
+char g_emptySub[4];
 // GLOBAL: TARGET 0x10043114
-char g_emptyC[8];
+char g_emptySuffix[8];
 
 // Vtables.
 

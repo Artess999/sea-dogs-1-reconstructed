@@ -68,7 +68,7 @@ dword TARGET::f4(dword delta, dword viewIndex)
     m_api->v90(0xFF, 0xFF, 0xC8);
 
     if (m_cameraEntityId < 0)
-        m_cameraEntityId = m_api->v42(aCameraFollow_0, 0);
+        m_cameraEntityId = m_api->v42(g_strCameraFollowEntity_0, 0);
 
     if (m_items)
     {
@@ -94,9 +94,9 @@ dword TARGET::f4(dword delta, dword viewIndex)
         dword previousState;
         int stateWasSet = (int)m_service->v28(0x11, &previousState);
         m_service->v27(0x11, 1);
-        m_panel1.Draw();
-        m_panel2.Draw();
-        m_panel3.Draw();
+        m_leftPanel.Draw();
+        m_rightPanel.Draw();
+        m_centerPanel.Draw();
         if (!stateWasSet)
             m_service->v27(0x11, previousState);
 
@@ -110,12 +110,12 @@ dword TARGET::f4(dword delta, dword viewIndex)
         m_api->v23(clip, 0);
 
         float lineY = 17.0f;
-        if (!strlen(m_bufs[2]))
+        if (!strlen(m_textBuffers[2]))
             lineY = 24.0f;
 
         for (int lineIndex = 0; lineIndex < 2; ++lineIndex)
         {
-            char *lineText = m_bufs[lineIndex * 2];
+            char *lineText = m_textBuffers[lineIndex * 2];
             m_api->v88((dword)m_font);
             int textWidth = (int)m_api->v93(lineText);
             int textX = (int)((float)(size[0] - textWidth) * 0.5f);
@@ -186,10 +186,10 @@ dword TARGET::f4(dword delta, dword viewIndex)
 
             dword filterIds[8];
             int filterCount = 0;
-            dword entityId = m_api->v05(aModel, 0);
+            dword entityId = m_api->v05(g_strEntityTypeModel, 0);
             if (entityId != (dword)-1)
                 filterIds[filterCount++] = entityId;
-            entityId = m_api->v05(aFort, 0);
+            entityId = m_api->v05(g_strEntityTypeFort, 0);
             if (entityId != (dword)-1)
                 filterIds[filterCount++] = entityId;
             filterIds[filterCount++] = (dword)-1;
@@ -211,34 +211,35 @@ dword TARGET::f4(dword delta, dword viewIndex)
                 {
                     m_panelTimer = 1500;
 
-                    const char *suffix = (systemData->m_shipClass == 7) ? aBoat : g_emptyC;
+                    const char *suffix = (systemData->m_shipClass == 7) ? g_strShipTypeBoat : g_emptySuffix;
                     char targetLabel[256];
-                    sprintf(targetLabel, aTargetSS, g_targetData.m_nations[systemData->m_nation].m_text, suffix);
+                    sprintf(targetLabel, g_strTargetLabelFormat, g_targetData.m_nations[systemData->m_nation].m_text,
+                            suffix);
                     m_path->ResolveIni(targetLabel);
 
-                    memset(m_bufs[0], 0, 0x800);
+                    memset(m_textBuffers[0], 0, 0x800);
 
-                    if (_strcmpi(systemData->m_modelName, String2) == 0)
+                    if (_strcmpi(systemData->m_modelName, g_strModelNameFort) == 0)
                     {
                         switch (glassLevel)
                         {
                             case 3:
                             case 4:
-                                sprintf(m_bufs[2], m_fmtFortGarrison, (int)systemData->m_crewCur);
+                                sprintf(m_textBuffers[2], m_fmtFortGarrison, (int)systemData->m_crewCur);
                             case 2:
-                                sprintf(m_bufs[1], m_fmtFortCannons, systemData->m_fortCannonCount);
+                                sprintf(m_textBuffers[1], m_fmtFortCannons, systemData->m_fortCannonCount);
                             case 1:
-                                sprintf(m_bufs[4], m_fmtFortDestruct,
+                                sprintf(m_textBuffers[4], m_fmtFortDestruct,
                                         TruncToDword((1.0f - systemData->m_hullRatio) * 100.0f));
                             case 0:
                             {
                                 int islandIndex = g_targetData.FindIsland(systemData->m_islandName);
                                 const char *islandName;
                                 if (islandIndex < 0)
-                                    islandName = g_unknown;
+                                    islandName = g_strUnknownName;
                                 else
                                     islandName = g_targetData.m_islands[islandIndex].m_00;
-                                sprintf(m_bufs[0], m_fmtFortLocation, islandName);
+                                sprintf(m_textBuffers[0], m_fmtFortLocation, islandName);
                                 break;
                             }
                         }
@@ -249,7 +250,7 @@ dword TARGET::f4(dword delta, dword viewIndex)
 
                         int goodsIndex = m_items->FindGoodsType(systemData->m_weaponType);
                         if (goodsIndex <= 0 || goodsIndex >= 0x20)
-                            goodsIndex = m_items->FindGoodsType(aCannonballs);
+                            goodsIndex = m_items->FindGoodsType(g_strGoodsCannonballs);
 
                         float ownerCrewValue = 0.0f;
                         if (ownerEntity)
@@ -261,37 +262,37 @@ dword TARGET::f4(dword delta, dword viewIndex)
                         {
                             case 3:
                             case 4:
-                                sprintf(m_bufs[3], m_fmtShipSkills, systemData->unk_83C, systemData->unk_848,
+                                sprintf(m_textBuffers[3], m_fmtShipSkills, systemData->unk_83C, systemData->unk_848,
                                         systemData->unk_84C);
                             case 2:
                             {
                                 int rigDamagePercent = (int)((1.0f - systemData->m_rigRatio) * 100.0f);
                                 int hullDamagePercent = (int)((1.0f - systemData->m_hullRatio) * 100.0f);
-                                sprintf(m_bufs[2], m_fmtShipDamage, m_goodsNames[goodsIndex], hullDamagePercent,
+                                sprintf(m_textBuffers[2], m_fmtShipDamage, m_goodsNames[goodsIndex], hullDamagePercent,
                                         rigDamagePercent);
                             }
                             case 1:
-                                sprintf(m_bufs[1], m_fmtShipCrew, (int)systemData->m_crewCur,
+                                sprintf(m_textBuffers[1], m_fmtShipCrew, (int)systemData->m_crewCur,
                                         (double)(ownerCrewValue * 33.0f));
                             case 0:
                                 if (systemData->m_shipClass == 7)
-                                    sprintf(m_bufs[0], m_fmtShipBoat, targetLabel,
+                                    sprintf(m_textBuffers[0], m_fmtShipBoat, targetLabel,
                                             g_targetData.m_ships[shipIndex].m_name);
                                 else
-                                    sprintf(m_bufs[0], m_fmtShipRealShip, targetLabel,
+                                    sprintf(m_textBuffers[0], m_fmtShipRealShip, targetLabel,
                                             g_targetData.m_ships[shipIndex].m_name, systemData->m_shipName,
                                             systemData->m_shipClass, g_targetData.m_ships[shipIndex].m_cannonstotal);
                                 break;
                         }
                     }
 
-                    if (strlen(m_bufs[1]))
-                        strcat(m_bufs[0], g_space1);
-                    strcat(m_bufs[0], m_bufs[1]);
+                    if (strlen(m_textBuffers[1]))
+                        strcat(m_textBuffers[0], g_strSeparatorSpace0);
+                    strcat(m_textBuffers[0], m_textBuffers[1]);
 
-                    if (strlen(m_bufs[3]))
-                        strcat(m_bufs[2], g_space2);
-                    strcat(m_bufs[2], m_bufs[3]);
+                    if (strlen(m_textBuffers[3]))
+                        strcat(m_textBuffers[2], g_strSeparatorSpace1);
+                    strcat(m_textBuffers[2], m_textBuffers[3]);
                 }
             }
         }
