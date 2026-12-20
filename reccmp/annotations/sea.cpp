@@ -21,7 +21,7 @@
 // FUNCTION: sea 0x100010c0 SYMBOL
 // ?ProcessMessage@SEA_BASE@@UAEKPAUMESSAGE@@@Z
 // FUNCTION: sea 0x100010d0 SYMBOL
-// ?Set6@SEA_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@SEA_BASE@@UAEKMMMMMM@Z
 // FUNCTION: sea 0x10001120 SYMBOL
 // ?SetValue@SEA_BASE@@UAEKKM@Z
 // FUNCTION: sea 0x10001140 SYMBOL
@@ -79,11 +79,11 @@
 // _memset
 
 // GLOBAL: sea 0x1000b030
-char g_coordinatorInit[12];
+char g_strCoordinatorInit[12];
 // GLOBAL: sea 0x1000b03c
-char g_coordinator[12];
+char g_strCoordinator[12];
 // GLOBAL: sea 0x1000b048
-char g_island[7];
+char g_strIsland[7];
 // GLOBAL: sea 0x1000bb14
 float g_waveCoef[14];
 // GLOBAL: sea 0x1000bb50
