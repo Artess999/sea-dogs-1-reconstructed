@@ -44,7 +44,7 @@ dword FORT_CANNON_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword FORT_CANNON_BASE::Realize(dword, dword)
+long FORT_CANNON_BASE::Realize(dword, long)
 {
     return 1;
 }

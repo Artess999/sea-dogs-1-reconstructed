@@ -49,7 +49,7 @@ dword L_FLARE_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword L_FLARE_BASE::Realize(dword, dword)
+long L_FLARE_BASE::Realize(dword, long)
 {
     return 1;
 }

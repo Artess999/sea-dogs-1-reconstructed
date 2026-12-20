@@ -14,7 +14,7 @@
 // FUNCTION: Make_Light 0x10001070 SYMBOL
 // ?ProcessMessage@Entity@@UAEKPAE@Z
 // FUNCTION: Make_Light 0x10001080 SYMBOL
-// ?Realize@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: Make_Light 0x10001090 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: Make_Light 0x100010b0 SYMBOL
@@ -26,7 +26,7 @@
 // FUNCTION: Make_Light 0x10001130 SYMBOL
 // ?Execute@MAKE_LIGHT_BASE@@UAEKK@Z
 // FUNCTION: Make_Light 0x10001140 SYMBOL
-// ?Realize@MAKE_LIGHT_BASE@@UAEKKK@Z
+// ?Realize@MAKE_LIGHT_BASE@@UAEJKJ@Z
 // FUNCTION: Make_Light 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@XZ
 // FUNCTION: Make_Light 0x10001180 SYMBOL

@@ -197,7 +197,7 @@ void TACTIC::DrawShips()
     }
 }
 
-dword TACTIC::Realize(dword, dword)
+long TACTIC::Realize(dword, long)
 {
     dword savedState17;
     dword savedState1B;

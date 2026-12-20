@@ -76,7 +76,7 @@ SKY::SKY()
         (faceVertex).shade = ((dword)alpha << 24) | ((dword)red << 16) | ((dword)green << 8) | (dword)blue;            \
     }
 
-dword SKY::Realize(dword, dword)
+long SKY::Realize(dword, long)
 {
 
     if (m_randomEnabled)

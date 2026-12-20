@@ -25,7 +25,7 @@ public:
     SMOKE_BASE();
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword delta, dword viewIndex);
+    virtual long Realize(dword delta, long viewIndex);
     virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
@@ -150,7 +150,7 @@ class CSmokeContainer : public SMOKE_BASE
 public:
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword delta, dword viewIndex);
+    virtual long Realize(dword delta, long viewIndex);
     virtual dword ProcessMessage(LPBYTE data);
 
     CSmoke m_smoke[32];        // +0x158 .. +0x16057

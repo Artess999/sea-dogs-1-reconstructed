@@ -110,7 +110,7 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword, dword viewIndex);
+    virtual long Realize(dword, long viewIndex);
     virtual dword ProcessMessage(LPBYTE pData);
 
     void LoadWeatherIni();

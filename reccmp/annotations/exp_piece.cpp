@@ -26,7 +26,7 @@
 // FUNCTION: exp_piece 0x10001130 SYMBOL
 // ?ProcessMessage@EXP_PIECE_BASE@@UAEKPAE@Z
 // FUNCTION: exp_piece 0x10001140 SYMBOL
-// ?Realize@EXP_PIECE_BASE@@UAEKKK@Z
+// ?Realize@EXP_PIECE_BASE@@UAEJKJ@Z
 // FUNCTION: exp_piece 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: exp_piece 0x10001180 SYMBOL

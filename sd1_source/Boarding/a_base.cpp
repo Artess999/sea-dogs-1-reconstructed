@@ -48,7 +48,7 @@ dword CBOARDING_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword CBOARDING_BASE::Realize(dword delta, dword code)
+long CBOARDING_BASE::Realize(dword delta, long code)
 {
     return 1;
 }

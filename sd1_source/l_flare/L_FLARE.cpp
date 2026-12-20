@@ -55,7 +55,7 @@ dword L_FLARE::Init(void *api)
     return 1;
 }
 
-dword L_FLARE::Realize(dword, dword)
+long L_FLARE::Realize(dword, long)
 {
 
     LFLARE_VIEW *view = m_view;

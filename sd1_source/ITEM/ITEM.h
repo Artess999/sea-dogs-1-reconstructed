@@ -38,7 +38,7 @@ public:
     ITEM_BASE();
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword, dword);
+    virtual long Realize(dword, long);
     virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float posX, float posY, float posZ, float dirX, float dirY, float dirZ);

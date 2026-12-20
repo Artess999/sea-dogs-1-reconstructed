@@ -40,7 +40,7 @@ dword MAN_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword MAN_BASE::Realize(dword delta, dword viewIndex)
+long MAN_BASE::Realize(dword delta, long viewIndex)
 {
     return 1;
 }

@@ -829,7 +829,7 @@ dword DIALOG_TERMINAL::Execute(dword delta)
     return 0;
 }
 
-dword DIALOG_TERMINAL::Realize(dword, dword)
+long DIALOG_TERMINAL::Realize(dword, long)
 {
     PushStates();
     Render((long)&m_header, -1);

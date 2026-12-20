@@ -54,7 +54,7 @@ dword SHADOW::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword SHADOW::Realize(dword, dword viewContext)
+long SHADOW::Realize(dword, long viewContext)
 {
 
     m_palette = ((SHADOW_PALETTE *)m_service->GetLayerData())->m_table;

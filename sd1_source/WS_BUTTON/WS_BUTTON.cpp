@@ -190,7 +190,7 @@ dword WS_BUTTON::Execute(dword delta)
 }
 
 // Slot 4: the visible pass, border plus the centred one-line text.
-dword WS_BUTTON::Realize(dword a, dword b)
+long WS_BUTTON::Realize(dword a, long b)
 {
 
     if (!m_10C4)

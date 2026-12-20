@@ -25,7 +25,7 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword, dword);
+    virtual long Realize(dword, long);
     virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);  // slot 9
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4,
@@ -62,7 +62,7 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword frameDelta, dword);
+    virtual long Realize(dword frameDelta, long);
     virtual dword ProcessMessage(LPBYTE pData);
 
     dword m_target;       // +0x158 fade target direction

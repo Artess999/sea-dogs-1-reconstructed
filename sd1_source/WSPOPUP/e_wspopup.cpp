@@ -244,7 +244,7 @@ dword WSPOPUP::Execute(dword delta)
     return 0;
 }
 
-dword WSPOPUP::Realize(dword delta, dword)
+long WSPOPUP::Realize(dword delta, long)
 {
 
     if (m_count > 0)

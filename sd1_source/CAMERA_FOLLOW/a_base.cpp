@@ -45,7 +45,7 @@ dword CAMERA_FOLLOW_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword CAMERA_FOLLOW_BASE::Realize(dword, dword)
+long CAMERA_FOLLOW_BASE::Realize(dword, long)
 {
     return 1;
 }

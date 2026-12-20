@@ -199,7 +199,7 @@ dword WS_SLIDER::Execute(dword delta)
     return 0;
 }
 
-dword WS_SLIDER::Realize(dword, dword)
+long WS_SLIDER::Realize(dword, long)
 {
 
     if (m_ready)

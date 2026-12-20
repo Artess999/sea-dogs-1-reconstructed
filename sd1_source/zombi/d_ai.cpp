@@ -840,7 +840,7 @@ dword ZOMBI::Execute(dword delta)
     return 1;
 }
 
-dword ZOMBI::Realize(dword delta, dword viewIndex)
+long ZOMBI::Realize(dword delta, long viewIndex)
 {
     float hitScratch;
     float rightHit, leftHit, baseHighHit, baseLowHit, lowHit;

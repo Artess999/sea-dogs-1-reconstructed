@@ -344,7 +344,7 @@ dword ACTION_EDITOR::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword ACTION_EDITOR::Realize(dword, dword)
+long ACTION_EDITOR::Realize(dword, long)
 {
     return 0;
 }

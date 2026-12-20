@@ -40,7 +40,7 @@ public:
     FIREPLACE2_BASE();
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword, dword);
+    virtual long Realize(dword, long);
     virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(dword posX, dword posY, dword posZ, dword dirX, dword dirY, dword dirZ);
@@ -77,7 +77,7 @@ public:
     virtual ~FIREPLACE2();
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword delta, dword);
+    virtual long Realize(dword delta, long);
     virtual dword ProcessMessage(LPBYTE pData);
 
     char pad_158[4];           // +0x158 .. +0x15B

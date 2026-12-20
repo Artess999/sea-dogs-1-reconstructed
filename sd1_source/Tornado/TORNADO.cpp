@@ -142,7 +142,7 @@ dword TORNADO::Execute(dword delta)
     return 0;
 }
 
-dword TORNADO::Realize(dword, dword)
+long TORNADO::Realize(dword, long)
 {
 
     m_renderer->ApplyTransform((dword)m_matrix);

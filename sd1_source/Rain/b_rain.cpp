@@ -88,7 +88,7 @@ dword RAIN::Init(void *api)
     return 1;
 }
 
-dword RAIN::Realize(dword, dword)
+long RAIN::Realize(dword, long)
 {
 
     DrawDrops();

@@ -90,7 +90,7 @@ public:
         return 0;
     }
 
-    virtual dword Realize(dword DeltaTime, dword viewportCode)
+    virtual long Realize(dword DeltaTime, long viewportCode)
     {
         return 0;
     }
@@ -127,7 +127,7 @@ public:
 
     virtual dword InitBase(void *api);
     virtual dword Execute(dword DeltaTime);
-    virtual dword Realize(dword DeltaTime, dword viewportCode);
+    virtual long Realize(dword DeltaTime, long viewportCode);
     virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);

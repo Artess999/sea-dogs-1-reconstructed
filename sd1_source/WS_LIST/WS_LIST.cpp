@@ -320,7 +320,7 @@ void WS_LIST::DrawArrows()
         m_service->SetRenderState(0x17, old);
 }
 
-dword WS_LIST::Realize(dword delta, dword b)
+long WS_LIST::Realize(dword delta, long b)
 {
 
     if (!m_enabled)

@@ -27,7 +27,7 @@ dword FALL_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword FALL_BASE::Realize(dword, dword)
+long FALL_BASE::Realize(dword, long)
 {
     return 1;
 }

@@ -144,7 +144,7 @@ void WS_VCHECK::DrawList()
 }
 
 // Slot 4.
-dword WS_VCHECK::Realize(dword a, dword b)
+long WS_VCHECK::Realize(dword a, long b)
 {
 
     DrawList();

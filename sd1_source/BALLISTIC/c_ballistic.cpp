@@ -330,7 +330,7 @@ dword BALLISTIC::Execute(dword delta)
     return 1;
 }
 
-dword BALLISTIC::Realize(dword, dword)
+long BALLISTIC::Realize(dword, long)
 {
 
     if (m_drawSprite)

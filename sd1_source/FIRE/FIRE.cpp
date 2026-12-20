@@ -47,7 +47,7 @@ dword FIRE_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FIRE_BASE::Realize(dword, dword)
+long FIRE_BASE::Realize(dword, long)
 {
     return 1;
 }
@@ -129,7 +129,7 @@ dword FIRE::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-dword FIRE::Realize(dword, dword)
+long FIRE::Realize(dword, long)
 {
 
     float px = m_pos.x;

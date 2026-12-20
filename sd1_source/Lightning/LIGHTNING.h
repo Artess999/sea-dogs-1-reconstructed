@@ -85,7 +85,7 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword, dword);
+    virtual long Realize(dword, long);
     virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
@@ -119,7 +119,7 @@ public:
     virtual ~LIGHTNING();
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword delta, dword);
+    virtual long Realize(dword delta, long);
 
     void GenerateStrike();
     void AddSegment(VEC3 start, VEC3 end);

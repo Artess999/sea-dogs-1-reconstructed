@@ -11,7 +11,7 @@
 // FUNCTION: Smoke 0x10001050 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: Smoke 0x10001060 SYMBOL
-// ?Realize@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: Smoke 0x10001070 SYMBOL
 // ?ProcessMessage@Entity@@UAEKPAE@Z
 // FUNCTION: Smoke 0x10001080 SYMBOL
@@ -27,7 +27,7 @@
 // FUNCTION: Smoke 0x10001120 SYMBOL
 // ?SetValue@SMOKE_BASE@@UAEKKM@Z
 // FUNCTION: Smoke 0x10001140 SYMBOL
-// ?Realize@SMOKE_BASE@@UAEKKK@Z
+// ?Realize@SMOKE_BASE@@UAEJKJ@Z
 // FUNCTION: Smoke 0x10001150 SYMBOL
 // ??0CFireFort@@QAE@XZ
 // FUNCTION: Smoke 0x10001180 SYMBOL
@@ -73,7 +73,7 @@
 // FUNCTION: Smoke 0x10002220 SYMBOL
 // ?ProcessMessage@CSmokeContainer@@UAEKPAE@Z
 // FUNCTION: Smoke 0x100023c0 SYMBOL
-// ?Realize@CSmokeContainer@@UAEKKK@Z
+// ?Realize@CSmokeContainer@@UAEJKJ@Z
 // FUNCTION: Smoke 0x10002400 SYMBOL
 // ?Execute@CSmokeContainer@@UAEKK@Z
 

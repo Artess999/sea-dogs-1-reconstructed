@@ -71,7 +71,7 @@ BOOL APIENTRY DllMain(HANDLE hinst, DWORD reason, LPVOID reserved)
     return TRUE;
 }
 
-dword DEMOLOGIC::Realize(dword, dword)
+long DEMOLOGIC::Realize(dword, long)
 {
     return 1;
 }

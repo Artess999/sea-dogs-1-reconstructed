@@ -87,7 +87,7 @@ dword WS_EDITSTRING::Execute(dword delta)
 }
 
 // Draw: the frame rectangle, then the visible caption, then the caret line.
-dword WS_EDITSTRING::Realize(dword, dword)
+long WS_EDITSTRING::Realize(dword, long)
 {
 
     if (!m_ready)

@@ -45,7 +45,7 @@ dword TARGET_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword TARGET_BASE::Realize(dword delta, dword viewIndex)
+long TARGET_BASE::Realize(dword delta, long viewIndex)
 {
     return 1;
 }

@@ -58,7 +58,7 @@
 // FUNCTION: land_sector 0x10002830 SYMBOL
 // ?ProcessMessage@LAND_SECTOR@@UAEKPAE@Z
 // FUNCTION: land_sector 0x100033e0 SYMBOL
-// ?Realize@LAND_SECTOR@@UAEKKK@Z
+// ?Realize@LAND_SECTOR@@UAEJKJ@Z
 // FUNCTION: land_sector 0x100033f0 SYMBOL
 // ?Check_dlg@LAND_SECTOR@@QAEHMMM@Z
 // FUNCTION: land_sector 0x100035c0 SYMBOL

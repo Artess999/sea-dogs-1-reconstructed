@@ -22,7 +22,7 @@ dword DAMAGE_BASE::Execute(dword delta)
     return 0;
 }
 
-dword DAMAGE_BASE::Realize(dword, dword)
+long DAMAGE_BASE::Realize(dword, long)
 {
     return 1;
 }

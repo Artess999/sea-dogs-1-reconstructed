@@ -45,7 +45,7 @@ dword ALPHABLENDER_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword ALPHABLENDER_BASE::Realize(dword, dword)
+long ALPHABLENDER_BASE::Realize(dword, long)
 {
     return 1;
 }

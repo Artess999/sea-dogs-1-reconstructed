@@ -233,7 +233,7 @@ dword MenuEntity::Execute(dword delta)
 }
 
 // 0x10006280
-dword MenuEntity::Realize(dword delta, dword viewIndex)
+long MenuEntity::Realize(dword delta, long viewIndex)
 {
     POINT point;
     GetMenuCursorPos(&point);

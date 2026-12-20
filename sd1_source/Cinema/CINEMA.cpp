@@ -188,7 +188,7 @@ dword CINEMA::Init(void *api)
     return 1;
 }
 
-dword CINEMA::Realize(dword wParam, dword lParam)
+long CINEMA::Realize(dword wParam, long lParam)
 {
     return 1;
 }

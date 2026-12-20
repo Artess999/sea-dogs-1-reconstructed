@@ -12,7 +12,7 @@
 // FUNCTION: Linker 0x10001060 SYMBOL
 // ?ProcessMessage@Entity@@UAEKPAE@Z
 // FUNCTION: Linker 0x10001070 SYMBOL
-// ?Realize@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: Linker 0x10001080 SYMBOL
 // ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: Linker 0x10001090 SYMBOL
@@ -24,7 +24,7 @@
 // FUNCTION: Linker 0x10001100 SYMBOL
 // ?SetValue@LINKER_BASE@@UAEKKM@Z
 // FUNCTION: Linker 0x10001120 SYMBOL
-// ?Realize@LINKER_BASE@@UAEKKK@Z
+// ?Realize@LINKER_BASE@@UAEJKJ@Z
 // FUNCTION: Linker 0x10001130 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: Linker 0x10001160 SYMBOL

@@ -46,7 +46,7 @@ dword ANIMAL_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword ANIMAL_BASE::Realize(dword, dword)
+long ANIMAL_BASE::Realize(dword, long)
 {
     return 1;
 }

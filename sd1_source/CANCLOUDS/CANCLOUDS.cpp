@@ -49,7 +49,7 @@ dword CANCLOUDS::Init(void *api)
     return 1;
 }
 
-dword CANCLOUDS::Realize(dword, dword)
+long CANCLOUDS::Realize(dword, long)
 {
 
     m_renderer->SetRenderState(0x1B, 1);

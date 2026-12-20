@@ -215,7 +215,7 @@ dword CHARACTER_EDITOR::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword CHARACTER_EDITOR::Realize(dword, dword)
+long CHARACTER_EDITOR::Realize(dword, long)
 {
     return 0;
 }

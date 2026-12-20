@@ -10,7 +10,7 @@
 // FUNCTION: cam_twn 0x10001050 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: cam_twn 0x10001060 SYMBOL
-// ?Realize@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: cam_twn 0x10001070 SYMBOL
 // ?LoadState@Entity@@UAEKK@Z
 // FUNCTION: cam_twn 0x10001080 SYMBOL
@@ -26,7 +26,7 @@
 // FUNCTION: cam_twn 0x10001120 SYMBOL
 // ?SetValue@CAM_TWN_BASE@@UAEKKM@Z
 // FUNCTION: cam_twn 0x10001140 SYMBOL
-// ?Realize@CAM_TWN_BASE@@UAEKKK@Z
+// ?Realize@CAM_TWN_BASE@@UAEJKJ@Z
 // FUNCTION: cam_twn 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: cam_twn 0x10001180 SYMBOL

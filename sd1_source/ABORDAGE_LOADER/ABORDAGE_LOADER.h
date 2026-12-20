@@ -295,7 +295,7 @@ public:
     virtual ~ABORDAGE_LOADER();
     virtual dword Init(void *api);
     virtual dword Execute(dword);
-    virtual dword Realize(dword, dword eventId);
+    virtual long Realize(dword, long eventId);
     virtual dword ProcessMessage(dword, dword, dword);
     virtual dword ProcessMessage(LPBYTE pData);
 

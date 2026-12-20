@@ -140,7 +140,7 @@ class QUEST_EDITOR : public Entity
 public:
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword a, dword b);
+    virtual long Realize(dword a, long b);
     virtual dword ProcessMessage(dword msg, dword wparam, dword lparam);
     virtual dword ProcessMessage(LPBYTE pData);
 

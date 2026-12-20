@@ -547,7 +547,7 @@ public:
     virtual ~LCORE();
     virtual dword Init(void *_API);
     virtual dword Execute(dword DeltaTime);
-    virtual dword Realize(dword delta, dword viewIndex);
+    virtual long Realize(dword delta, long viewIndex);
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
     virtual dword ProcessMessage(LPBYTE pMData);
 

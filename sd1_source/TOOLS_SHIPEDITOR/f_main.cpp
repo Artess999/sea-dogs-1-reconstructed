@@ -190,7 +190,7 @@ int SHIP_EDITOR::BuildUI()
     return 1;
 }
 
-dword SHIP_EDITOR::Realize(dword, dword)
+long SHIP_EDITOR::Realize(dword, long)
 {
     return 0;
 }

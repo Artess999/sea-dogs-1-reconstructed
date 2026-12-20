@@ -44,7 +44,7 @@ dword LINKER_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword LINKER_BASE::Realize(dword, dword)
+long LINKER_BASE::Realize(dword, long)
 {
     return 1;
 }

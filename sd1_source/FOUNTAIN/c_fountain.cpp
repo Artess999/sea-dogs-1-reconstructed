@@ -87,7 +87,7 @@ dword FOUNTAIN::Execute(dword delta)
     return 0;
 }
 
-dword FOUNTAIN::Realize(dword delta, dword viewIndex)
+long FOUNTAIN::Realize(dword delta, long viewIndex)
 {
     m_renderer->SetRenderState(0x16, 1);
     m_renderer->SetRenderState(0x2D, 4);

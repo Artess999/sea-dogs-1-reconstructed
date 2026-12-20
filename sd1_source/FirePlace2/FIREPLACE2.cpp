@@ -49,7 +49,7 @@ dword FIREPLACE2_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FIREPLACE2_BASE::Realize(dword, dword)
+long FIREPLACE2_BASE::Realize(dword, long)
 {
     return 1;
 }
@@ -101,7 +101,7 @@ dword FIREPLACE2::Init(void *api)
     return 1;
 }
 
-dword FIREPLACE2::Realize(dword delta, dword)
+long FIREPLACE2::Realize(dword delta, long)
 {
 
     if (!m_ready)

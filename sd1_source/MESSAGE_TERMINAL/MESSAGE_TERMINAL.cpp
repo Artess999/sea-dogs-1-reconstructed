@@ -150,7 +150,7 @@ dword MESSAGE_TERMINAL::Execute(dword delta)
     return 0;
 }
 
-dword MESSAGE_TERMINAL::Realize(dword DeltaTime, dword viewport_code)
+long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
 {
 
     try

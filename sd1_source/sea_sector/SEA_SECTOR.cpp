@@ -261,7 +261,7 @@ dword SEA_SECTOR::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword SEA_SECTOR::Realize(dword, dword)
+long SEA_SECTOR::Realize(dword, long)
 {
     return 1;
 }

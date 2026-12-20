@@ -33,7 +33,7 @@ dword SHIP_BASE::ProcessMessage(LPBYTE pData)
 }
 
 // 0x10001120: f4
-dword SHIP_BASE::Realize(dword delta, dword viewIndex)
+long SHIP_BASE::Realize(dword delta, long viewIndex)
 {
     return 1;
 }
@@ -82,7 +82,7 @@ dword SHIP::f2(dword delta)
 }
 
 // 0x100093f0: SHIP f4 (slot 4)
-dword SHIP::Realize(dword delta, dword viewIndex)
+long SHIP::Realize(dword delta, long viewIndex)
 {
     Sleep(1u);
     return 0;

@@ -44,7 +44,7 @@ dword FORT_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword FORT_BASE::Realize(dword delta, dword viewIndex)
+long FORT_BASE::Realize(dword delta, long viewIndex)
 {
     return 1;
 }

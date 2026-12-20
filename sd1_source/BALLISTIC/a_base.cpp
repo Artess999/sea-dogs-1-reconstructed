@@ -44,7 +44,7 @@ dword BALLISTIC_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword BALLISTIC_BASE::Realize(dword, dword)
+long BALLISTIC_BASE::Realize(dword, long)
 {
     return 1;
 }

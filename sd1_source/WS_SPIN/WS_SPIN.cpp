@@ -68,7 +68,7 @@ dword WS_SPIN::Execute(dword delta)
     return 0;
 }
 
-dword WS_SPIN::Realize(dword, dword)
+long WS_SPIN::Realize(dword, long)
 {
 
     return 0;

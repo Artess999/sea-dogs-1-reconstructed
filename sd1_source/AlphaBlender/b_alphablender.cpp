@@ -140,7 +140,7 @@ dword AlphaBlender::ProcessMessage(LPBYTE pData)
     return (dword)item;
 }
 
-dword AlphaBlender::Realize(dword, dword viewportIndex)
+long AlphaBlender::Realize(dword, long viewportIndex)
 {
     float *plane = m_render.m_plane;
     ALPHABLENDER_VIEW *view = (ALPHABLENDER_VIEW *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewportIndex));

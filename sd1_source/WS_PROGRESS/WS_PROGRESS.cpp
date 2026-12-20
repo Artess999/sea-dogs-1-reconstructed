@@ -180,7 +180,7 @@ void WS_PROGRESS::Draw()
     m_service->SetRenderState(0x17, 7);
 }
 
-dword WS_PROGRESS::Realize(dword, dword)
+long WS_PROGRESS::Realize(dword, long)
 {
 
     if (m_ready)

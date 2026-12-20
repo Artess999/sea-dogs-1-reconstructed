@@ -409,7 +409,7 @@ public:
     virtual ~MAP();
     virtual dword Init(void *__API);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword delta, dword viewIndex);
+    virtual long Realize(dword delta, long viewIndex);
     virtual dword ProcessMessage(dword msg, dword wParam, dword lParam);
     virtual dword ProcessMessage(LPBYTE pData);
 

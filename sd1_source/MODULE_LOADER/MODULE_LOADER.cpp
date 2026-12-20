@@ -129,7 +129,7 @@ dword MODULE_LOADER::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword MODULE_LOADER::Realize(dword, dword)
+long MODULE_LOADER::Realize(dword, long)
 {
     return 0;
 }

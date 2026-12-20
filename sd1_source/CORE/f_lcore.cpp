@@ -487,7 +487,7 @@ dword LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 // 0x10006750 . 0x10006F30.
 // ---------------------------------------------------------------------------
 
-dword LCORE::Realize(dword delta, dword viewIndex)
+long LCORE::Realize(dword delta, long viewIndex)
 {
     if (m_cdPresent)
         return 0;

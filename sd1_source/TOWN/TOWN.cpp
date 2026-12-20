@@ -21,7 +21,7 @@ public:
     virtual ~TOWN();
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword delta, dword key);
+    virtual long Realize(dword delta, long key);
     virtual dword ProcessMessage(dword event, dword wParam, dword lParam);
     virtual dword ProcessMessage(LPBYTE pData);
 
@@ -310,7 +310,7 @@ dword TOWN::Execute(dword delta)
     return 1;
 }
 
-dword TOWN::Realize(dword, dword key)
+long TOWN::Realize(dword, long key)
 {
     POINT Point;
     TWN_GetCursor(&Point);

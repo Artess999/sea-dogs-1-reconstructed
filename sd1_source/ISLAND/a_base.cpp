@@ -44,7 +44,7 @@ dword ISLAND_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword ISLAND_BASE::Realize(dword, dword)
+long ISLAND_BASE::Realize(dword, long)
 {
     return 1;
 }

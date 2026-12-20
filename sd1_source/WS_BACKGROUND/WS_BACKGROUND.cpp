@@ -210,7 +210,7 @@ dword WS_BACKGROUND::ProcessMessage(dword a, dword b, dword c)
 }
 
 // Slot 4: draw by flag.
-dword WS_BACKGROUND::Realize(dword a, dword b)
+long WS_BACKGROUND::Realize(dword a, long b)
 {
 
     if (m_enabled)

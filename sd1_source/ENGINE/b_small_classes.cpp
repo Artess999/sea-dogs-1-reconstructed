@@ -38,7 +38,7 @@ dword ENGINE_API_OBJECT::Execute(dword DeltaTime)
     return 0;
 }
 
-dword ENGINE_API_OBJECT::Realize(dword DeltaTime, dword viewportCode)
+long ENGINE_API_OBJECT::Realize(dword DeltaTime, long viewportCode)
 {
     return 1;
 }

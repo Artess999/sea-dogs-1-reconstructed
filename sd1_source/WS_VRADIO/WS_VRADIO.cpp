@@ -142,7 +142,7 @@ void WS_VRADIO::DrawList()
 }
 
 // Slot 4.
-dword WS_VRADIO::Realize(dword a, dword b)
+long WS_VRADIO::Realize(dword a, long b)
 {
 
     DrawList();

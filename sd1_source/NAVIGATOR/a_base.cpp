@@ -23,7 +23,7 @@ dword NAVIGATOR_BASE::Execute(dword)
     return 0;
 }
 
-dword NAVIGATOR_BASE::Realize(dword, dword)
+long NAVIGATOR_BASE::Realize(dword, long)
 {
     return 1;
 }

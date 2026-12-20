@@ -44,7 +44,7 @@ dword RAIN_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword RAIN_BASE::Realize(dword, dword)
+long RAIN_BASE::Realize(dword, long)
 {
     return 1;
 }

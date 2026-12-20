@@ -44,7 +44,7 @@ dword WATER_TRAIL_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword WATER_TRAIL_BASE::Realize(dword, dword)
+long WATER_TRAIL_BASE::Realize(dword, long)
 {
     return 1;
 }

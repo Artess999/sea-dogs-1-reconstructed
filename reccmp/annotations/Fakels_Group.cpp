@@ -12,7 +12,7 @@
 // FUNCTION: Fakels_Group 0x10001060 SYMBOL
 // ?f2@Entity@@UAEKK@Z
 // FUNCTION: Fakels_Group 0x10001070 SYMBOL
-// ?Realize@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: Fakels_Group 0x10001080 SYMBOL
 // ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: Fakels_Group 0x10001090 SYMBOL
@@ -26,7 +26,7 @@
 // FUNCTION: Fakels_Group 0x10001120 SYMBOL
 // ?SetValue@FAKELS_GROUP_BASE@@UAEKKM@Z
 // FUNCTION: Fakels_Group 0x10001140 SYMBOL
-// ?Realize@FAKELS_GROUP_BASE@@UAEKKK@Z
+// ?Realize@FAKELS_GROUP_BASE@@UAEJKJ@Z
 // FUNCTION: Fakels_Group 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@XZ
 // FUNCTION: Fakels_Group 0x10001180 SYMBOL
@@ -40,7 +40,7 @@
 // FUNCTION: Fakels_Group 0x100015a0 SYMBOL
 // ?Execute@FAKELS_GROUP@@UAEKK@Z
 // FUNCTION: Fakels_Group 0x10001730 SYMBOL
-// ?Realize@FAKELS_GROUP@@UAEKKK@Z
+// ?Realize@FAKELS_GROUP@@UAEJKJ@Z
 
 // LIBRARY: Fakels_Group 0x10001820 SYMBOL
 // ??3@YAXPAX@Z

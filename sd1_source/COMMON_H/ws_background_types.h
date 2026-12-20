@@ -44,7 +44,7 @@ public:
     WS_BACKGROUND();
 #endif
     virtual dword Init(void *api);
-    virtual dword Realize(dword a, dword b);
+    virtual long Realize(dword a, long b);
     virtual dword ProcessMessage(dword a, dword b, dword c);
     virtual dword ProcessMessage(LPBYTE pData);
 

@@ -973,7 +973,7 @@ dword NAVIGATOR::Execute(dword delta)
     return 0;
 }
 
-dword NAVIGATOR::Realize(dword, dword viewIndex)
+long NAVIGATOR::Realize(dword, long viewIndex)
 {
     int i;
     int k;

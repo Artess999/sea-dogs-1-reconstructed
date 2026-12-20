@@ -26,7 +26,7 @@
 // FUNCTION: AlphaBlender 0x10001120 SYMBOL
 // ?SetValue@ALPHABLENDER_BASE@@UAEKKM@Z
 // FUNCTION: AlphaBlender 0x10001140 SYMBOL
-// ?Realize@ALPHABLENDER_BASE@@UAEKKK@Z
+// ?Realize@ALPHABLENDER_BASE@@UAEJKJ@Z
 // FUNCTION: AlphaBlender 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: AlphaBlender 0x100011f0 SYMBOL
@@ -36,7 +36,7 @@
 // FUNCTION: AlphaBlender 0x100012d0 SYMBOL
 // ?ProcessMessage@AlphaBlender@@UAEKPAE@Z
 // FUNCTION: AlphaBlender 0x10001720 SYMBOL
-// ?Realize@AlphaBlender@@UAEKKK@Z
+// ?Realize@AlphaBlender@@UAEJKJ@Z
 // FUNCTION: AlphaBlender 0x10001970 SYMBOL
 // ??0ALPHABLENDER_ITEM@@QAE@K@Z
 // FUNCTION: AlphaBlender 0x100019a0 SYMBOL

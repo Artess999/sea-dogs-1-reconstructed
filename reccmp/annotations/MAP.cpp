@@ -1613,7 +1613,7 @@ class CScrollBar {};
 // ?Execute@MAP@@UAEKK@Z
 
 // FUNCTION: MAP 0x1000A3A0 SYMBOL
-// ?Realize@MAP@@UAEKKK@Z
+// ?Realize@MAP@@UAEJKJ@Z
 
 // FUNCTION: MAP 0x1000A420 SYMBOL
 // ?ProcessMessage@MAP@@UAEKPAE@Z

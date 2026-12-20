@@ -190,7 +190,7 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword delta, dword);
+    virtual long Realize(dword delta, long);
     virtual dword ProcessMessage(LPBYTE pData);
 
     void Draw();

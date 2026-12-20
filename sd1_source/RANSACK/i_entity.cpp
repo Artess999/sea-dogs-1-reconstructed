@@ -296,7 +296,7 @@ dword RansackEntity::Execute(dword delta)
 }
 
 // 0x10002DD0
-dword RansackEntity::Realize(dword delta, dword viewIndex)
+long RansackEntity::Realize(dword delta, long viewIndex)
 {
     POINT Point;
     RansackGetCursor(&Point);

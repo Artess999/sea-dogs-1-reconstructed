@@ -88,7 +88,7 @@ dword QUEST_EDITOR::Execute(dword)
     return 0;
 }
 
-dword QUEST_EDITOR::Realize(dword, dword)
+long QUEST_EDITOR::Realize(dword, long)
 {
     return 0;
 }

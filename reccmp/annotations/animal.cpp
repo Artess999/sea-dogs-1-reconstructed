@@ -15,7 +15,7 @@
 // FUNCTION: animal 0x10001050 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: animal 0x10001060 SYMBOL
-// ?Realize@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: animal 0x10001070 SYMBOL
 // ?Execute@Entity@@UAEKK@Z
 // FUNCTION: animal 0x10001080 SYMBOL
@@ -31,7 +31,7 @@
 // FUNCTION: animal 0x10001130 SYMBOL
 // ?Execute@ANIMAL_BASE@@UAEKK@Z
 // FUNCTION: animal 0x10001140 SYMBOL
-// ?Realize@ANIMAL_BASE@@UAEKKK@Z
+// ?Realize@ANIMAL_BASE@@UAEJKJ@Z
 // FUNCTION: animal 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: animal 0x10001180 SYMBOL

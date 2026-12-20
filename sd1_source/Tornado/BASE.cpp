@@ -47,7 +47,7 @@ dword TORNADO_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword TORNADO_BASE::Realize(dword, dword)
+long TORNADO_BASE::Realize(dword, long)
 {
     return 1;
 }

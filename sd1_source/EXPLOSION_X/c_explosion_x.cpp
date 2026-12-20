@@ -83,7 +83,7 @@ dword EXPLOSION_X::Execute(dword delta)
     return 0;
 }
 
-dword EXPLOSION_X::Realize(dword, dword)
+long EXPLOSION_X::Realize(dword, long)
 {
 
     for (dword i = 0; i < m_groupCount; ++i)

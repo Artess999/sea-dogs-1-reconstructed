@@ -292,7 +292,7 @@ public:
     }
 
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword wParam, dword lParam);
+    virtual long Realize(dword wParam, long lParam);
     virtual dword ProcessMessage(dword message, dword wParam, dword lParam);
     virtual dword ProcessMessage(LPBYTE pData);
 

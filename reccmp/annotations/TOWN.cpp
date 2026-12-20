@@ -1769,7 +1769,7 @@ word g_pathPrefixWordB;
 // ?Init@Entity@@UAEKPAX@Z
 
 // FUNCTION: TOWN 0x10001010 SYMBOL
-// ?Realize@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEJKJ@Z
 
 // FUNCTION: TOWN 0x10001020 SYMBOL
 // ?LoadState@Entity@@UAEKK@Z
@@ -2003,7 +2003,7 @@ word g_pathPrefixWordB;
 // ?Execute@TOWN@@UAEKK@Z
 
 // FUNCTION: TOWN 0x100087d0 SYMBOL
-// ?Realize@TOWN@@UAEKKK@Z
+// ?Realize@TOWN@@UAEJKJ@Z
 
 // FUNCTION: TOWN 0x10008850 SYMBOL
 // ?ProcessMessage@TOWN@@UAEKPAE@Z

@@ -369,7 +369,7 @@ dword STATUS::Execute(dword DeltaTime)
 }
 
 // 0x10005000 (slot 4: Realize in the reference source)
-dword STATUS::Realize(dword DeltaTime, dword viewport_index)
+long STATUS::Realize(dword DeltaTime, long viewport_index)
 {
     try
     {

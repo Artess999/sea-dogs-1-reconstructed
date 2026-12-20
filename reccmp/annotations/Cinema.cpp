@@ -20,7 +20,7 @@
 // ?ProcessMessage@Entity@@UAEKPAE@Z
 
 // FUNCTION: Cinema 0x100012a0 SYMBOL
-// ?Realize@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEJKJ@Z
 
 // FUNCTION: Cinema 0x100012b0 SYMBOL
 // ?ProcessMessage@Entity@@UAEKKKK@Z
@@ -32,7 +32,7 @@
 // ?Execute@CINEMA@@UAEKK@Z
 
 // FUNCTION: Cinema 0x10001580 SYMBOL
-// ?Realize@CINEMA@@UAEKKK@Z
+// ?Realize@CINEMA@@UAEJKJ@Z
 
 // FUNCTION: Cinema 0x10001590 SYMBOL
 // ?ProcessMessage@CINEMA@@UAEKPAE@Z
