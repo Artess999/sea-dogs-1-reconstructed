@@ -106,7 +106,7 @@ long LAYER::Reset()
         {
             dword id = (dword)obj->m.m_serviceId;
             m_api1.v09(obj);
-            delete obj;
+            obj->Destroy(1);
             m_entities[i] = 0;
             m_api1.v04(id);
         }
@@ -115,7 +115,7 @@ long LAYER::Reset()
 
     if (m_exclusiveEntity)
     {
-        delete m_exclusiveEntity;
+        m_exclusiveEntity->Destroy(1);
         m_exclusiveEntity = 0;
         m_api1.v03((void *)m_moduleName, (void *)m_moduleName);
     }

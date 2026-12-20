@@ -174,6 +174,13 @@ differences are compiler tie-breaks and implementation-detail residues.
     entity into the deleted slot and compacting ranges; this removes the
     holes that caused `invalid entity pointer` exceptions in
     `LAYER::ExecuteNormal` during new-game loading.
+  - `LAYER::Reset` destroys entities through the virtual slot 0
+    (`obj->Destroy(1)` / `m_exclusiveEntity->Destroy(1)`) as the reference
+    does, instead of `delete` on the engine-side `ENGINE_ENTITY` view. The
+    old `delete` skipped the module's scalar deleting destructor and called
+    ENGINE's CRT `free` on a module-allocated object, which raised an
+    exception in every `LCORE::LoadMain` frame while destroying the menu
+    core; the loading strip then stayed frozen at the top-left over the scene.
   - `g06_interfaces.h` `SERVER` layout now includes the missing
     `m_cursorTexture` dword before `m_cursorMode`, matching `g01_types.h`.
     The reference stores the active cursor texture handle at
@@ -199,7 +206,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **78.11%**, Progress **78.11%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| `reccmp --nolib` | Accuracy **78.10%**, Progress **78.10%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
 | function rows | 541 function rows; 271 of 553 total rows (541 functions + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **503 variables, 0 issues** |
@@ -212,12 +219,12 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 78.11%**: every body has a recompiled counterpart and
+- **Function accuracy 78.10%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (3.70%),
   `0x403db0` `EngineGeometry::LoadGeometry` (4.47%), `0x40ecd0`
-  `ENGINE_CACHE::LoadFile` (4.76%), `0x4168a0` `ENGINE_LIGHT_ITEM` ctor
+  `ENGINE_CACHE::LoadFile` (4.85%), `0x4168a0` `ENGINE_LIGHT_ITEM` ctor
   (6.00%), `0x4251f0` `ENGINE_CONTEXT::BindTexture` (6.31%), `0x41d5a0`
   `ENGINE_G12_RENDERER::DrawMesh` (10.93%), `0x405c30`
   `GeometryScaleVector` (12.90%), `0x414500` `LAYER::AddEvent` (14.46%),
@@ -260,7 +267,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   The reference calls `__CIsqrt` from `EngineGeometry::LoadGeometry`
   (`0x4043a3`, `0x404aef`); our `/O2 /GX` build inlines `fsqrt`, so the member
   had been absent. Missing code-member scan is now clean; imports unchanged;
-  `reccmp --nolib` is 78.11% / 541-541 implemented, `datacmp` 503/0,
+  `reccmp --nolib` is 78.10% / 541-541 implemented, `datacmp` 503/0,
   all 12 vtables 100%, `verexp` empty; `.text` parity is `0x2b18a`
   accepted/analysis (reference `0x2f8ba`).
 - `sd1_source/ENGINE/ENGINE.rc` + `ENGINE_resource_102.bin` restore the
