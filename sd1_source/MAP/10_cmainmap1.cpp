@@ -24,7 +24,7 @@ CMainMap::CMainMap()
 {
     try
     {
-        m_2d = 0;
+        m_map2d = 0;
     }
     catch (int e)
     {
@@ -48,11 +48,11 @@ CMainMap::~CMainMap()
     try
     {
         SaveAllFiles();
-        if (m_2d)
+        if (m_map2d)
         {
-            m_2d->~MAP_2D();
-            operator delete(m_2d);
-            m_2d = 0;
+            m_map2d->~MAP_2D();
+            operator delete(m_map2d);
+            m_map2d = 0;
         }
     }
     catch (int e)

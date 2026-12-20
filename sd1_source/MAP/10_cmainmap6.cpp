@@ -63,8 +63,8 @@ void CMainMap::Start()
         m_currentAnchor = -1;
         m_currentIsland = -1;
         SetMessages(0, 0, 0);
-        m_2d->SetModal(0);
-        m_2d->Reset();
+        m_map2d->SetModal(0);
+        m_map2d->Reset();
         memset(buffer, 0, sizeof(buffer));
         int planks = g_player->FindItem(g_itemPlanks);
         int sailcloth = g_player->FindItem(g_itemSailcloth);
@@ -292,11 +292,11 @@ void CMainMap::MapSailAndEvent(DWORD deltaTime, float x, float z)
                 if (warStatus != 0)
                 {
                     eventType = 9;
-                    g_api3->PlaySoundByName(g_soundMapAttackHostile1, 0, 0);
+                    g_soundApi->PlaySoundByName(g_soundMapAttackHostile1, 0, 0);
                 }
                 else
                 {
-                    g_api3->PlaySoundByName(
+                    g_soundApi->PlaySoundByName(
                         (strong && roll) ? g_soundMapAttackStrongNation : g_soundMapEnemyStrongNation, 0, 0);
                 }
             }
@@ -304,7 +304,7 @@ void CMainMap::MapSailAndEvent(DWORD deltaTime, float x, float z)
             {
                 eventType = 1;
                 shipCount = (int)ProcessPattern(0, nation, patternId);
-                g_api3->PlaySoundByName(g_soundMapShipMerchant, 0, 0);
+                g_soundApi->PlaySoundByName(g_soundMapShipMerchant, 0, 0);
             }
             else
             {
@@ -331,14 +331,15 @@ void CMainMap::MapSailAndEvent(DWORD deltaTime, float x, float z)
                 {
                     roll = false;
                     eventType = 9;
-                    g_api3->PlaySoundByName(g_soundMapAttackHostile2, 0, 0);
+                    g_soundApi->PlaySoundByName(g_soundMapAttackHostile2, 0, 0);
                 }
                 else
                 {
                     if (relations && relations[nation] != 2)
-                        g_api3->PlaySoundByName(g_soundMapShipNoRelation, 0, 0);
+                        g_soundApi->PlaySoundByName(g_soundMapShipNoRelation, 0, 0);
                     else
-                        g_api3->PlaySoundByName(roll ? g_soundMapAttackStrongOther : g_soundMapEnemyStrongOther, 0, 0);
+                        g_soundApi->PlaySoundByName(roll ? g_soundMapAttackStrongOther : g_soundMapEnemyStrongOther, 0,
+                                                    0);
                 }
             }
             m_lastEventType = eventType;

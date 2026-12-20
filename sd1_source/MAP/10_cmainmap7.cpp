@@ -299,7 +299,7 @@ BOOL CMainMap::Execute(DWORD deltaTime)
                 if (m_suppressIslandMessage == 0)
                 {
                     SetMessages(1, 8, buffer);
-                    g_api3->PlaySoundByName(g_soundMapIsland, 0, 0);
+                    g_soundApi->PlaySoundByName(g_soundMapIsland, 0, 0);
                 }
             }
             m_nearIsland = nearIsland;
@@ -365,7 +365,7 @@ BOOL CMainMap::Execute(DWORD deltaTime)
                 {
                     int week = g_player->m_time.dateParts[3] / 7;
                     m_lastWeek = week;
-                    g_api3->PlaySoundByName(g_soundMapWeek, 0, 0);
+                    g_soundApi->PlaySoundByName(g_soundMapWeek, 0, 0);
                     if (m_crewAngryFlag != 0 && week != 0)
                     {
                         TryBunt();
@@ -393,7 +393,7 @@ BOOL CMainMap::Execute(DWORD deltaTime)
             g_player->PlayerUpdate((int)deltaTime);
         }
         g_timeRate = 0.0f;
-        m_2d->ProcessEvent(&pt, 0x113, (int)deltaTime, 0);
+        m_map2d->ProcessEvent(&pt, 0x113, (int)deltaTime, 0);
     }
     catch (int e)
     {
