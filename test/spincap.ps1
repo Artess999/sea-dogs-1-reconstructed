@@ -1,6 +1,15 @@
-param([string]$Dir="C:\Program Files (x86)\1C\Sea Dogs",[string]$Out="$env:TEMP\opencode\townspin",[int]$Wait=2500,[int]$Frames=6,[int]$IntervalMs=500)
+param([string]$Dir="C:\Program Files (x86)\1C\Sea Dogs",[string]$Out="$env:TEMP\opencode\townspin",[int]$Wait=2500,[int]$Frames=6,[int]$IntervalMs=500,[bool]$Copy=$true)
 Get-Process ENGINE -ErrorAction SilentlyContinue | Stop-Process -Force
 Start-Sleep -Milliseconds 200
+if($Copy){
+  $stage=Join-Path (Split-Path -Parent $PSScriptRoot) 'sd1_source\BUILD\game'
+  if(-not (Test-Path $stage)){ throw "missing staged build: $stage" }
+  $modules=Join-Path $Dir 'MODULES'
+  New-Item -ItemType Directory -Force -Path $modules | Out-Null
+  Copy-Item -LiteralPath (Join-Path $stage 'ENGINE.exe') -Destination (Join-Path $Dir 'ENGINE.exe') -Force
+  Copy-Item -Path (Join-Path $stage 'MODULES\*') -Destination $modules -Force
+  Write-Host "copied staged build to $Dir"
+}
 Add-Type -AssemblyName System.Drawing
 New-Item -ItemType Directory -Force -Path $Out | Out-Null
 Remove-Item (Join-Path $Out '*.png') -ErrorAction SilentlyContinue
