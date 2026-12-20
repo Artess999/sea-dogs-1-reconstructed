@@ -91,15 +91,14 @@ public:
         ((VAPI *)m_api)->SetWatcher(0, m_id, 0);
     }
 
-    virtual dword Init(void *api);
+    virtual dword Init(void *_API);
     virtual dword Execute(dword time);
     virtual dword ProcessMessage(dword Msg, dword wParam, dword lParam);
     virtual dword ProcessMessage(BYTE *pData);
 
     int CheckZombi();
-    void xyztoaxay(float posX, float posY, float posZ, float targetX, float targetY, float targetZ, float *outPitch,
-                   float *outYaw);
-    float chaek_free_pos(int entityId1, int entityId2);
+    void xyztoaxay(float x, float y, float z, float x1, float y1, float z1, float *ax, float *ay);
+    float chaek_free_pos(int id1, int id2);
 
     byte pad_158[0x1F4 - 0x158];  // +0x158 .. +0x1F3
     VAPI *m_api;                  // +0x1F4

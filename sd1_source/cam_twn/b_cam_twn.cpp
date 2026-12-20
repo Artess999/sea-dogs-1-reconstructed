@@ -48,13 +48,13 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new CAM_TWN;
 }
 
-dword CAM_TWN::Init(void *api)
+dword CAM_TWN::Init(void *_API)
 {
-    g_log = (void *)((VAPI *)api)->GetLog();
+    g_log = (void *)((VAPI *)_API)->GetLog();
 
     try
     {
-        m_api = (VAPI *)api;
+        m_api = (VAPI *)_API;
         if (!m_api)
             return 0;
 
@@ -359,19 +359,17 @@ dword CAM_TWN::Execute(dword time)
     }
 }
 
-void CAM_TWN::xyztoaxay(float posX, float posY, float posZ, float targetX, float targetY, float targetZ,
-                        float *outPitch, float *outYaw)
+void CAM_TWN::xyztoaxay(float x, float y, float z, float x1, float y1, float z1, float *ax, float *ay)
 {
     try
     {
-        CVECTOR direction(posX - targetX, 0.0f, posZ - targetZ);
+        CVECTOR direction(x - x1, 0.0f, z - z1);
         direction = !direction;
-        *outYaw = (float)(atan2(direction.x, direction.z) + 3.141592653589793);
+        *ay = (float)(atan2(direction.x, direction.z) + 3.141592653589793);
 
-        direction = CVECTOR(posY - targetY, 0.0f,
-                            (float)sqrt((targetZ - posZ) * (targetZ - posZ) + (targetX - posX) * (targetX - posX)));
+        direction = CVECTOR(y - y1, 0.0f, (float)sqrt((z1 - z) * (z1 - z) + (x1 - x) * (x1 - x)));
         direction = !direction;
-        *outPitch = (float)atan2(direction.x, direction.z);
+        *ax = (float)atan2(direction.x, direction.z);
     }
     catch (char *errorText)
     {
@@ -463,7 +461,7 @@ dword CAM_TWN::ProcessMessage(dword Msg, dword wParam, dword lParam)
     }
 }
 
-float CAM_TWN::chaek_free_pos(int entityId1, int entityId2)
+float CAM_TWN::chaek_free_pos(int id1, int id2)
 {
     try
     {
@@ -473,8 +471,8 @@ float CAM_TWN::chaek_free_pos(int entityId1, int entityId2)
 
         float probeAngles[6] = {-1.5707964f, 1.5707964f, -0.7853982f, 0.7853982f, -2.3561945f, 2.3561945f};
 
-        CAM_TWN_ENTITY *entity1 = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)entityId1);
-        CAM_TWN_ENTITY *entity2 = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)entityId2);
+        CAM_TWN_ENTITY *entity1 = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)id1);
+        CAM_TWN_ENTITY *entity2 = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)id2);
 
         CVECTOR direction(entity2->x - entity1->x, 0.0f, entity2->z - entity1->z);
         direction = !direction;
