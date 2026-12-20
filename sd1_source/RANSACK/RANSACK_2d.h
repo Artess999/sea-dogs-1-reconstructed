@@ -10,7 +10,7 @@
 
 // Global used by 0x1000E160 (background surface Y offset); the other
 // 0x10019C08..0x10019C1C globals live in RANSACK.h / 0_globals.cpp.
-extern dword dword_10019C10;
+extern dword g_backgroundOffsetY;
 
 // ---------------------------------------------------------------------------
 // Engine game info passed by VAPI::v31() (0x1000D5E0).
@@ -78,10 +78,10 @@ public:
     int GetFont(char *faceName, int size);                                         // 0x1000D5E0
     int GetFontId(const char *faceName, int size);                                 // 0x1000DD00
     int *MeasureFont(int fontId, const char *str, int *outWidth, int *outHeight);  // 0x1000DD20
-    int *MeasureText(char *faceName, int size, int a4, const char *chars, int *outWidth,
-                     int *outHeight);                // 0x1000DC40
-    void BlendSurfaces(int a2, int a3);              // 0x1000D090
-    void ClipBlit(int surface, RECT *a3, RECT *a4);  // 0x1000D330
+    int *MeasureText(char *faceName, int size, int flags, const char *chars, int *outWidth,
+                     int *outHeight);                          // 0x1000DC40
+    void BlendSurfaces(int destSurface, int sourceSurface);    // 0x1000D090
+    void ClipBlit(int surface, RECT *srcRect, RECT *dstRect);  // 0x1000D330
 
     union
     {
@@ -93,9 +93,9 @@ public:
             HDC m_hdc;            // +0x00C
             dword unk_10;         // +0x010
             float m_scale;        // +0x014
-            int m_18;             // +0x018
-            int m_1C;             // +0x01C
-            int m_20;             // +0x020
+            int unk_18;           // +0x018
+            int unk_1C;           // +0x01C
+            int unk_20;           // +0x020
             int m_avgR;           // +0x024
             int m_avgG;           // +0x028
             int m_avgB;           // +0x02C
@@ -116,10 +116,10 @@ inline int RansackGetFontId(RansackFont *font, char *face, int size)
     return font->GetFontId(face, size);
 }
 
-inline void RansackMeasureText(RansackFont *font, char *face, int size, int a4, const char *chars, int *outWidth,
+inline void RansackMeasureText(RansackFont *font, char *face, int size, int flags, const char *chars, int *outWidth,
                                int *outHeight)
 {
-    font->MeasureText(face, size, a4, chars, outWidth, outHeight);
+    font->MeasureText(face, size, flags, chars, outWidth, outHeight);
 }
 
 long __cdecl RansackDrawText(RansackFont *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
@@ -132,17 +132,17 @@ long __cdecl RansackDrawText(RansackFont *font, char *face, int size, int surfac
 class RansackEditBox : public RansackControl
 {
 public:
-    RansackEditBox();                                     // 0x1000DDF0
-    int Setup(int a2, RECT *rc, int a4, int a5, int a6);  // 0x1000DE10
-    int Reset();                                          // 0x1000DDD0
-    void UpdateScrollBar();                               // 0x1000DEB0
-    void SetPageSize(int a2);                             // 0x1000DFD0
-    void SetScrollPos(int a2);                            // 0x1000DFF0
-    void SetScrollRange(int a2, int a3, int a4);          // 0x1000E070
+    RansackEditBox();                                                       // 0x1000DDF0
+    int Setup(int id, RECT *rc, int pageSize, int callback, int userData);  // 0x1000DE10
+    int Reset();                                                            // 0x1000DDD0
+    void UpdateScrollBar();                                                 // 0x1000DEB0
+    void SetPageSize(int pageSize);                                         // 0x1000DFD0
+    void SetScrollPos(int position);                                        // 0x1000DFF0
+    void SetScrollRange(int position, int minPos, int maxPos);              // 0x1000E070
 
-    virtual void GetCallback();                              // slot 1 0x1000A7A0
-    virtual int Process(POINT *pt, int a3, int a4, int a5);  // slot 2 0x1000E0D0
-    virtual void SetActive(int v);                           // slot 4 0x1000DEA0
+    virtual void GetCallback();                                         // slot 1 0x1000A7A0
+    virtual int Process(POINT *pt, int event, int wParam, int lParam);  // slot 2 0x1000E0D0
+    virtual void SetActive(int active);                                 // slot 4 0x1000DEA0
 
     int unk_17C;                  // +0x17C
     int unk_180;                  // +0x180
@@ -158,7 +158,7 @@ public:
     int m_visible;                // +0x1A8
     int unk_1AC;                  // +0x1AC
     int unk_1B0;                  // +0x1B0
-    int m_1B4;                    // +0x1B4
+    int m_callback;               // +0x1B4
     int m_dirty;                  // +0x1B8
 };
 
@@ -171,16 +171,16 @@ public:
     Ransack2D(VAPI *api, void *cookie);  // 0x1000C6B0
     ~Ransack2D();                        // 0x1000C750
 
-    void SetViewport(int x, int y);                                                 // 0x1000C7B0
-    RansackButton *CreateButton(int a2, RECT *rc, int a4, int a5, int a6, int a7);  // 0x1000C7D0
-    RansackTextPanel *CreateTextPanel(int a2, RECT *rc, RansackFont *font, const char *fontName, int fontSize,
+    void SetViewport(int x, int y);                                                                   // 0x1000C7B0
+    RansackButton *CreateButton(int id, RECT *rc, int state, int flags, int callback, int userData);  // 0x1000C7D0
+    RansackTextPanel *CreateTextPanel(int tag, RECT *rc, RansackFont *font, const char *fontName, int fontSize,
                                       int surface, int callback,
-                                      int user);                                            // 0x1000C870
-    RansackEditBox *CreateEditBox(int a2, RECT *rc, int a4, int a5, int a6);                // 0x1000C910
-    void AttachEditBoxButtons(RansackEditBox *edit, RECT *rc1, RECT *rc2, int a5, int a6);  // 0x1000C9B0
-    int Reset();                                                                            // 0x1000CB30
-    int SetModal(int mode);                                                                 // 0x1000CB90
-    int ProcessEvent(POINT *pt, int event, int a4, int a5);                                 // 0x1000CC50
+                                      int user);                                                       // 0x1000C870
+    RansackEditBox *CreateEditBox(int id, RECT *rc, int pageSize, int callback, int userData);         // 0x1000C910
+    void AttachEditBoxButtons(RansackEditBox *edit, RECT *rc1, RECT *rc2, int state, int extraFlags);  // 0x1000C9B0
+    int Reset();                                                                                       // 0x1000CB30
+    int SetModal(int mode);                                                                            // 0x1000CB90
+    int ProcessEvent(POINT *pt, int event, int wParam, int lParam);                                    // 0x1000CC50
 
     VAPI *m_api;                     // +0x000
     void *m_owner;                   // +0x004 (passed to controls; not set by ctor)
@@ -207,7 +207,7 @@ public:
 // ---------------------------------------------------------------------------
 // 2D / file helpers.
 // ---------------------------------------------------------------------------
-void __fastcall RansackNullSub1(void *);                  // 0x1000A7A0
+void __fastcall RansackNoopCallback(void *);              // 0x1000A7A0
 int __fastcall RansackRegisterApi2D(API2D *api2d);        // 0x1000E0E0
 void __fastcall RansackSetCurrentSurface(dword surface);  // 0x1000E100
 void __stdcall RansackSetScale(float sx, float sy);       // 0x1000E110
@@ -236,7 +236,7 @@ void __fastcall RansackBlitImage(int surface, int image, int x, int y,
 void __fastcall RansackBlitRect(int surface, int image, RECT *rect,
                                 int flag);                                                            // 0x1000EA20
 void __fastcall RansackBlitRectOffset(int surface, int image, RECT *rect, int dx, int dy, int flag);  // 0x1000EA80
-void __fastcall RansackBlitScaled(int surface, int image, RECT *rect, int a4, int a5, int flag);      // 0x1000EAF0
+void __fastcall RansackBlitScaled(int surface, int image, RECT *rect, int, int, int flag);            // 0x1000EAF0
 void __fastcall RansackBlitRects(int surface, int image, RECT *dst, RECT *src,
                                  int flag);  // 0x1000EB90
 

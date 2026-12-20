@@ -62,7 +62,7 @@ struct RANSACK_UI_FORMAT
 // ---------------------------------------------------------------------------
 
 // "-nor", "-hi", "-down", "-dis" (20-byte rows as in the reference .data
-// block at 0x100181C0; only aNor is exported by RANSACK_strings.h).
+// block at 0x100181C0; only g_strButtonSuffixNormal is exported by RANSACK_strings.h).
 extern char RansackButtonSuffixes[4][20];
 
 // 0x10002FB0
@@ -72,22 +72,22 @@ int __fastcall RansackLayoutPositions(const char *layout, RECT *rect, int *xOut,
 int __fastcall RansackParseFormat(const char *app, const char *key, int surface, void *out);
 
 // 0x100035F0
-int __fastcall RansackCreateText(const char *app, const char *key, int surface, int a4, int callback, int owner,
+int __fastcall RansackCreateText(const char *app, const char *key, int surface, int tag, int callback, int owner,
                                  Ransack2D *r2d);
 
 // 0x10003970
-int __fastcall RansackParseFormatEx(const char *app, const char *key, int a3, void *out, int a5, int a6, int a7,
-                                    int a8);
+int __fastcall RansackParseFormatEx(const char *app, const char *key, int surface, void *out, int offsetX, int offsetY,
+                                    int flags, int draw);
 
 // 0x10003E40
-int __fastcall RansackCreateButton(const char *app, const char *key, int surface, int a4, int a5, int a6, int callback,
-                                   int owner, void *slot, Ransack2D *r2d);
+int __fastcall RansackCreateButton(const char *app, const char *key, int surface, int id, int style, int widgetFlags,
+                                   int callback, int owner, void *slot, Ransack2D *r2d);
 
 // 0x10004610
 int __fastcall RansackDrawTextBlock(RansackTextPanel *panel, RansackWindow *window);
 
 // 0x100049E0
-int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surface, Ransack2D *r2d, int a5, void *desc,
+int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surface, Ransack2D *r2d, int id, void *desc,
                                     int callback, int owner);
 
 #endif

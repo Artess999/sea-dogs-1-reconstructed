@@ -10,19 +10,19 @@ int RansackEditBox::Reset()
 {
     m_enabled = 1;
     m_pageSize = 0;
-    m_1B4 = 0;
+    m_callback = 0;
     return 0;
 }
 
-int RansackEditBox::Setup(int a2, RECT *rc, int a4, int a5, int a6)
+int RansackEditBox::Setup(int id, RECT *rc, int pageSize, int callback, int userData)
 {
-    m_1C = a2;
-    m_20 = -1;
+    m_id = id;
+    m_state = -1;
     m_rect = *rc;
     m_enabled = 1;
-    m_1B4 = a5;
-    m_pageSize = a4;
-    m_44 = a6;
+    m_callback = callback;
+    m_pageSize = pageSize;
+    m_userData = userData;
     m_scrollPos = 0;
     m_scrollMin = 0;
     m_scrollMax = 0;
@@ -61,21 +61,21 @@ void RansackEditBox::UpdateScrollBar()
     SetActive(range >= page);
 }
 
-void RansackEditBox::SetPageSize(int a2)
+void RansackEditBox::SetPageSize(int pageSize)
 {
-    m_pageSize = a2;
+    m_pageSize = pageSize;
     UpdateScrollBar();
 }
 
-void RansackEditBox::SetScrollPos(int a2)
+void RansackEditBox::SetScrollPos(int position)
 {
     int old = m_scrollPos;
     int min = m_scrollMin;
-    m_scrollPos = a2;
-    if (a2 < min)
+    m_scrollPos = position;
+    if (position < min)
         m_scrollPos = min;
     int max = m_scrollMax;
-    if (a2 > max)
+    if (position > max)
         m_scrollPos = max;
     int range = max - min;
     int page = m_pageSize;
@@ -92,18 +92,18 @@ void RansackEditBox::SetScrollPos(int a2)
     UpdateScrollBar();
 }
 
-void RansackEditBox::SetScrollRange(int a2, int a3, int a4)
+void RansackEditBox::SetScrollRange(int position, int minPos, int maxPos)
 {
-    m_scrollPos = a2;
-    m_scrollMin = a3;
-    m_scrollMax = a4;
-    if (a2 < a3)
-        m_scrollPos = a3;
-    if (a2 > a4)
-        m_scrollPos = a4;
+    m_scrollPos = position;
+    m_scrollMin = minPos;
+    m_scrollMax = maxPos;
+    if (position < minPos)
+        m_scrollPos = minPos;
+    if (position > maxPos)
+        m_scrollPos = maxPos;
     int page = m_pageSize;
-    if (a4 - a3 >= page && m_scrollPos >= a4 - page)
-        m_scrollPos = a4 - page;
+    if (maxPos - minPos >= page && m_scrollPos >= maxPos - page)
+        m_scrollPos = maxPos - page;
     UpdateScrollBar();
 }
 

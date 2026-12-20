@@ -6,7 +6,7 @@
 #include "RANSACK_win.h"
 #include "RANSACK_uifw.h"
 
-// Typed view of the locale/environment object in dword_1001BE74; only the
+// Typed view of the locale/environment object in g_gameInfo; only the
 // language/theme folder name at +0x74 is read by RansackTransfer.
 struct RANSACK_TRANSFER_LOCALE_OVERLAY
 {
@@ -14,14 +14,14 @@ struct RANSACK_TRANSFER_LOCALE_OVERLAY
     char m_language[0x40];  // +0x074 language/theme folder name
 };
 
-// Typed view of the game ship/player object reached through dword_1001C064
-// (own ship) and dword_1001C068 (shop/other ship).
+// Typed view of the game ship/player object reached through g_ownShip
+// (own ship) and g_targetShip (shop/other ship).
 struct RANSACK_TRANSFER_SHIP_OVERLAY
 {
     byte pad_000[0x14C];       // +0x000 .. +0x14B
     char m_islandName[0x40];   // +0x14C home island name ("name" lookup)
     byte pad_18C[0x48];        // +0x18C .. +0x1D3
-    int m_money;               // +0x1D4 gold (object +0x1D4 via dword_1001C06C)
+    int m_money;               // +0x1D4 gold (object +0x1D4 via g_goldPtr)
     int m_itemFlags[127];      // +0x1D8 .. +0x3D3 per-item flags (world items 1..127)
     byte pad_3D4[0x104];       // +0x3D4 .. +0x4D7
     char m_displayName[0x20];  // +0x4D8 .. +0x4F7 ship display name
@@ -29,7 +29,7 @@ struct RANSACK_TRANSFER_SHIP_OVERLAY
     int m_goods[128];          // +0x560 .. +0x75F cargo quantities
 };
 
-// Typed view of the int pointed to by dword_1001C06C (own ship gold).
+// Typed view of the int pointed to by g_goldPtr (own ship gold).
 struct RANSACK_TRANSFER_INT_OVERLAY
 {
     int m_value;  // +0x00
@@ -61,9 +61,9 @@ public:
     virtual void Show();
     virtual int Activate();
     virtual int Update();
-    virtual int MouseMove(int a2);
-    virtual int Input(int a2, int a3, int a4);
-    virtual BOOL OnNotify(void *p);
+    virtual int MouseMove(int delta);
+    virtual int Input(int event, int wParam, int lParam);
+    virtual BOOL OnNotify(void *message);
 
     // Helper bodies in the reference address order.
     RansackFont *Render();                      // 0x100093E0
@@ -108,28 +108,28 @@ public:
     int m_selectedIndex;                    // +0x9674 selected goods index
     int m_xShipTovarName1;                  // +0x9678 p_ShipTovarName1
     int m_titleSurface;                     // +0x967C render surface handle (-1)
-    int m_surface9680;                      // +0x9680 1x1 temp surface handle
-    int m_unk9684;                          // +0x9684 unused padding
+    int m_pixelSurface;                     // +0x9680 1x1 temp surface handle
+    int unk_9684;                           // +0x9684 unused padding
     int m_itemPrices[63];                   // +0x9688 .. +0x9783 stride-2 price slots
     RANSACK_TRANSFER_ITEM m_items[32];      // +0x9784 .. +0xE883
     int m_itemCount;                        // +0xE884 goods count
     int m_weightItemCount;                  // +0xE888 goods count for weight loops
     int m_selectionLocked;                  // +0xE88C <0 allows SelectItem (-1)
     int m_showFoundFlag;                    // +0xE890 show found-items message (1)
-    int m_unkE894;                          // +0xE894
-    int m_unkE898;                          // +0xE898
-    int m_unkE89C;                          // +0xE89C
+    int unk_E894;                           // +0xE894
+    int unk_E898;                           // +0xE898
+    int unk_E89C;                           // +0xE89C
     int m_prevHover;                        // +0xE8A0 previous hover button id
     int m_hover;                            // +0xE8A4 current hover button id (-1)
     char m_moneyFormat[0x200];              // +0xE8A8 "#RansackMoneyFound#" template
     char m_itemFormat[0x200];               // +0xEAA8 "#RansackItemFound#" template
     char m_moreItemFormat[0x200];           // +0xECA8 "#RansackMoreItemFound#" template
-    byte m_unkEEA8[0x100];                  // +0xEEA8 .. +0xEFA7 unused padding
+    byte unk_EEA8[0x100];                   // +0xEEA8 .. +0xEFA7 unused padding
     char m_typeFormats[10][0x100];          // +0xEFA8 .. +0xF9A7 t_%d templates
     UI_EDITBOX_LAYOUT m_scrollLayout;       // +0xF9A8 .. +0xF9F7
-    int m_unkF9F8;                          // +0xF9F8
+    int unk_F9F8;                           // +0xF9F8
     RansackEditBox *m_scrollBox;            // +0xF9FC scrollbar/edit widget
-    int m_unkFA00;                          // +0xFA00
+    int unk_FA00;                           // +0xFA00
     RansackTextPanel *m_editShipTovars;     // +0xFA04
     RansackTextPanel *m_editShopTovars;     // +0xFA08
     RansackTextPanel *m_editDesc;           // +0xFA0C
@@ -144,7 +144,7 @@ public:
     RansackTextPanel *m_editEnemyCapacity;  // +0xFA3C
     RansackTextPanel *m_editShipDesc;       // +0xFA40
     RansackTextPanel *m_editShopDesc;       // +0xFA44
-    Ransack2D *m_2d;                        // +0xFA48
+    Ransack2D *m_ui2d;                      // +0xFA48
 };
 
 int __fastcall RansackTransferButtonNotify(RansackButton *button,
@@ -155,7 +155,7 @@ int __fastcall RansackTransferShipDescNotify(RansackTextPanel *panel,
                                              RansackTransfer *transfer);  // 0x1000A520
 int __fastcall RansackTransferShopDescNotify(RansackTextPanel *panel,
                                              RansackTransfer *transfer);  // 0x1000A660
-void __fastcall RansackNullSub1(void *);                                  // 0x1000A7A0
+void __fastcall RansackNoopCallback(void *);                              // 0x1000A7A0
 int __fastcall RansackTransferListNotify(RansackTextPanel *panel,
                                          RansackTransfer *transfer);  // 0x1000A870
 

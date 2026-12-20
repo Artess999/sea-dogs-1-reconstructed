@@ -55,126 +55,126 @@ struct RANSACK_UI_MANAGER
     void UiAdd(void *widget);                   // 0x1000EBF0
     int UiRemove(void *widget);                 // 0x1000EC70
     int UiUpdate();                             // 0x1000ECF0
-    int UiMouseMove(int a2);                    // 0x1000EDD0
-    int UiNotify(int a2);                       // 0x1000EEA0
+    int UiMouseMove(int delta);                 // 0x1000EDD0
+    int UiNotify(int message);                  // 0x1000EEA0
     void UiBringToFront(int index);             // 0x1000EEE0
-    int UiDispatch(int event, int a3, int a4);  // 0x1000EF50
+    int UiDispatch(int event, int wParam, int lParam);  // 0x1000EF50
 
     void *widgets[16];  // +0x00 .. +0x3F
-    dword field_40;     // +0x40
+    dword redrawAll;    // +0x40
     int count;          // +0x44
     int active;         // +0x48
     int pressed;        // +0x4C
 };
 
-extern RANSACK_UI_MANAGER unk_1001A840;
+extern RANSACK_UI_MANAGER g_uiManager;
 
 // ---------------------------------------------------------------------------
 // Module globals (definitions in 0_globals.cpp).
 // ---------------------------------------------------------------------------
-extern RansackPath *lpFileName;
-extern RansackFont *ArgList;
-extern VAPI *dword_1001C038;
-extern VAPI_DISPATCH_OBJECT *dword_1001C03C;
-extern API2D *dword_1001C040;
-extern SOUND_API *dword_1001C044;
-extern API2D *dword_1003E814;
+extern RansackPath *g_ransackPath;
+extern RansackFont *g_ransackFont;
+extern VAPI *g_api;
+extern VAPI_DISPATCH_OBJECT *g_dispatch;
+extern API2D *g_api2d;
+extern SOUND_API *g_soundApi;
+extern API2D *g_renderer;
 
-extern dword dword_10018210;
-extern dword dword_10018218;
-extern dword dword_1001821C;
-extern dword dword_10018240;
-extern dword dword_10018CCC;
-extern dword dword_10019C08;
-extern dword dword_10019C0C;
-extern float flt_10019C14;
-extern float flt_10019C18;
-extern dword dword_10019C1C;
+extern dword g_requestedScreen;
+extern dword g_ownShipIndex;
+extern dword g_targetShipIndex;
+extern dword g_monthCount;
+extern dword g_clearTargetHullOnExit;
+extern dword g_backgroundImage;
+extern dword g_backgroundOffsetX;
+extern float g_scaleX;
+extern float g_scaleY;
+extern dword g_currentSurface;
 
-extern dword dword_1001A828;
-extern dword dword_1001A82C;
-extern dword dword_1001A830;
-extern dword dword_1001A834;
-extern dword dword_1001A838;
-extern dword dword_1001A890;
-extern RansackWorld *dword_1001A894;
+extern dword g_screenLeft;
+extern dword g_screenTop;
+extern dword g_screenRight;
+extern dword g_screenBottom;
+extern dword g_shadowImage;
+extern dword g_whiteImage;
+extern RansackWorld *g_worldData;
 
-extern dword dword_1001B8A8;
-extern dword dword_1001B8BC[0x800];
-extern dword dword_1001BD24;
-extern dword dword_1001BD28;
-extern dword dword_1001BD2C;
-extern dword dword_1001BD44;
-extern dword dword_1001BD48;
-extern dword dword_1001BD4C;
-extern dword dword_1001BE34;
-extern dword dword_1001BE44;
-extern dword dword_1001BE4C;
-extern dword dword_1001BE50;
-extern dword dword_1001BE54;
-extern dword dword_1001BE60;
-extern dword dword_1001BE64;
-extern dword dword_1001BE68;
-extern dword dword_1001BE74;
-extern void *dword_1001BE8C[32];
-extern float flt_1001BCAC;
-extern float flt_1001BCF0;
+extern dword g_activeScreen;
+extern dword g_typeImages[0x800];
+extern dword g_decorImageUp;
+extern dword g_decorImageDown;
+extern dword g_decorImageVLine;
+extern dword g_decorImageUp2;
+extern dword g_decorImageDown2;
+extern dword g_decorImageVLine2;
+extern dword g_mainSurface;
+extern dword g_unk_1BE44;
+extern dword g_scrollUpNormal;
+extern dword g_scrollUpHot;
+extern dword g_scrollUpDown;
+extern dword g_scrollDownNormal;
+extern dword g_scrollDownHot;
+extern dword g_scrollDownDown;
+extern dword g_gameInfo;
+extern void *g_screenWindows[32];
+extern float g_uiScaleX;
+extern float g_uiScaleY;
 
-extern dword dword_1001C048;
-extern dword dword_1001C050;
-extern void *dword_1001C058;
-extern void *dword_1001C05C;
-extern void *dword_1001C060;
-extern void *dword_1001C064;
-extern void *dword_1001C068;
-extern dword dword_1001C06C;
-extern dword dword_1001C070;
-extern dword dword_1001C074;
-extern dword dword_1001C078;
-extern dword dword_1001C07C;
-extern dword dword_1001C0A0;
-extern dword dword_1001C0A4;
-extern dword dword_1001C0A8;
-extern dword dword_1001C0AC;
-extern dword dword_1001C0C0;
-extern dword dword_1001C0C4;
-extern dword dword_1001C0C8;
-extern dword dword_1001C0CC;
-extern dword dword_1001C0D0;
-extern dword dword_1001C0E8;
-extern dword dword_1001C0F0;
-extern dword dword_1001C0F4;
-extern dword dword_1001C0FC;
-extern dword dword_1001C100;
-extern dword dword_1003C108[0x400];
-extern dword dword_1003D108;
+extern dword g_screenSwitchPending;
+extern dword g_lastFrameDelta;
+extern void *g_transferWindow;
+extern void *g_shipExchangeWindow;
+extern void *g_dialogWindow;
+extern void *g_ownShip;
+extern void *g_targetShip;
+extern dword g_goldPtr;
+extern dword g_crewCurPtr;
+extern dword g_framesPerSecond;
+extern dword g_secondAccumulator;
+extern dword g_frameCounter;
+extern dword g_ransack2dDispatch;
+extern dword g_ransack2dApi;
+extern dword g_ransack2dApi2d;
+extern dword g_ransack2dSound;
+extern dword g_blendPixel0;
+extern dword g_srcPitch;
+extern dword g_blendGreenMask;
+extern dword g_dstPitch;
+extern dword g_blendWidth;
+extern dword g_blendPixel1;
+extern dword g_blendHeight;
+extern dword g_blendCol;
+extern dword g_blendRow;
+extern dword g_blendFillColor;
+extern dword g_trackedSurfaces[0x400];
+extern dword g_trackedSurfaceCount;
 
-extern char ReturnedString[4112];
-extern word word_10019A8C;
-extern word word_10019A90;
-extern word word_10019B10;
-extern char byte_10019B3C;
-extern char byte_10019B60;
-extern char byte_10019C38;
-extern char byte_1001C098[4];
-extern char byte_1001C09C[4];
-extern char byte_1001C0B8[4];
-extern char byte_1001C0BC[4];
-extern char byte_1001C0F8[4];
-extern char byte_1001C104[4];
-extern char unk_1001C080[4];
-extern char unk_1001C084[4];
-extern char unk_1001C088[4];
-extern char unk_1001C08C[4];
-extern char unk_1001C090[4];
-extern char unk_1001C094[4];
+extern char g_pathPrefix[4112];
+extern word g_itemSeparator;
+extern word g_itemTerminator;
+extern word g_pathSeparator;
+extern char g_templateDelimiter;
+extern char g_appDelimiter;
+extern char g_assetDelimiter;
+extern char g_emptyShipName[4];
+extern char g_emptyShopName[4];
+extern char g_readKeyDefault[4];
+extern char g_getKeyDefault[4];
+extern char g_blendShift[4];
+extern char g_fontLanguage[4];
+extern char g_emptyPathDir[4];
+extern char g_emptyFramePrefix[4];
+extern char g_emptyDecorPrefix[4];
+extern char g_emptyShipImagePrefix[4];
+extern char g_emptyShipTypeName[4];
+extern char g_emptyGoodsPrefix[4];
 
-extern dword unk_1001B8AC[32][8];
-extern dword dword_1001BCF4[10][8];
-extern dword unk_1001BE38[3];
-extern char unk_1001C108[0x400][128];
-extern word word_1003E818;
-extern word word_1003E81C;
+extern dword g_frameImages[32][8];
+extern dword g_decorImages[10][8];
+extern dword g_sliderImages[3];
+extern char g_surfacePathCache[0x400][128];
+extern word g_pathPrefixWordA;
+extern word g_pathPrefixWordB;
 
 #include "RANSACK_strings.h"
 

@@ -14,7 +14,7 @@ int RansackTransfer::SelectItem(int index)
         sprintf(Buffer, m_typeFormats[item->m_type], item->m_params[0], item->m_params[1], item->m_params[2],
                 item->m_params[3], item->m_params[4]);
         result = m_editChars->SetText(Buffer);
-        m_038 = 1;
+        m_redraw = 1;
     }
     return result;
 }

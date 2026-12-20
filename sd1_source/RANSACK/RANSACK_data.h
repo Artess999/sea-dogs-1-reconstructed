@@ -23,7 +23,7 @@ public:
 
     const char *GetField(int index, const char *name)
     {
-        strcpy(m_default, a0);
+        strcpy(m_default, g_strZero);
         const char *value = m_idf.GetField(index, name);
         if (!value)
             return m_default;
@@ -64,7 +64,7 @@ public:
 };
 
 // Reference 0x10004C80: find the world ship record whose filename matches
-// the game ship object's filename string at +0x4F8.  Uses dword_1001A894.
+// the game ship object's filename string at +0x4F8.  Uses g_worldData.
 int __fastcall RansackFindShipIndex(const void *shipObject);
 
 #endif

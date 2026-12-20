@@ -12,10 +12,10 @@
 // command word at +0x04 is inspected by ShipExchange::OnNotify (0x10007760).
 struct RANSACK_NOTIFY_EVENT
 {
-    dword m_00;       // +0x00
+    dword unk_00;     // +0x00
     dword m_command;  // +0x04
-    dword m_08;       // +0x08
-    dword m_0C;       // +0x0C
+    dword unk_08;     // +0x08
+    dword unk_0C;     // +0x0C
 };
 
 // One ship sub-component object returned by the engine host's GetObject().
@@ -36,13 +36,13 @@ struct RANSACK_SHIP_BLOCK_4D4
     int m_hitPoints;        // +0x518 hull hit points
     int unk_51C;            // +0x51C
     float m_hullRatio;      // +0x520 hull condition fraction
-    int m_524;              // +0x524
-    int m_528;              // +0x528
-    int m_52C;              // +0x52C
+    int m_crewMax;          // +0x524
+    int unk_528;            // +0x528
+    int m_crewCur;          // +0x52C
     int unk_530;            // +0x530
     char m_name[0x100];     // +0x534 ship name string
     byte unk_634[0x18C];    // +0x634 .. +0x7BF
-    int m_7C0;              // +0x7C0 prize-ship limit / fleet value
+    int m_shipClass;        // +0x7C0 prize-ship limit / fleet value
 };
 
 // The 0x28-byte ship data block at +0x7C4 (swapped wholesale).
@@ -61,8 +61,8 @@ struct RANSACK_SHIP_BLOCK_7EC
     byte unk_10[0x40];  // +0x7FC .. +0x83B
 };
 
-// View of the game ship objects held in dword_1001C064 / dword_1001C068 and
-// dword_1001C064+0xA40 (the prize ship).  Fields not touched by this screen
+// View of the game ship objects held in g_ownShip / g_targetShip and
+// g_ownShip+0xA40 (the prize ship).  Fields not touched by this screen
 // are kept as typed padding with their reference offsets.
 struct RANSACK_GAME_SHIP
 {
@@ -72,15 +72,15 @@ struct RANSACK_GAME_SHIP
     int m_shipId;                       // +0x1BC engine object id
     int unk_1C0;                        // +0x1C0
     int unk_1C4;                        // +0x1C4
-    int m_1C8;                          // +0x1C8 copied to the prize ship
+    int unk_1C8;                        // +0x1C8 copied to the prize ship
     byte unk_1CC[0x4D4 - 0x1CC];        // +0x1CC .. +0x4D3
     RANSACK_SHIP_BLOCK_4D4 m_stats;     // +0x4D4 .. +0x7C3
-    RANSACK_SHIP_BLOCK_7C4 m_block7C4;  // +0x7C4 .. +0x7EB
-    RANSACK_SHIP_BLOCK_7EC m_block7EC;  // +0x7EC .. +0x83B
+    RANSACK_SHIP_BLOCK_7C4 unk_7C4;     // +0x7C4 .. +0x7EB
+    RANSACK_SHIP_BLOCK_7EC m_rigData;   // +0x7EC .. +0x83B
     byte unk_83C[0x860 - 0x83C];        // +0x83C .. +0x85F
-    int m_860;                          // +0x860 updated ship slot offset
+    int m_level;                        // +0x860 updated ship slot offset
     byte unk_864[0xA3C - 0x864];        // +0x864 .. +0xA3B
-    int m_A3C;                          // +0xA3C cleared on the prize ship
+    int m_slot;                         // +0xA3C cleared on the prize ship
     void *m_prizeShip;                  // +0xA40 captured prize ship object
     byte unk_A44[0x4ADC - 0xA44];       // +0xA44 .. +0x4ADB
     int m_navHandle;                    // +0x4ADC engine navigator/event field
@@ -90,95 +90,96 @@ struct RANSACK_GAME_SHIP
 
 // Host interface returned by dispatch event (3018, 5, 0, 0) and kept at
 // ShipExchange+0x60.  Only the used virtual slots are named; the other
-// slots are required to keep the reference vtable offsets 0xA0/0xA8/0xB8/0x154.
+// slots are unknown engine methods kept to preserve the reference vtable
+// offsets 0xA0/0xA8/0xB8/0x154.
 class RANSACK_SHIP_HOST
 {
 public:
-    virtual void slot_00();                                                  // +0x00
-    virtual void slot_04();                                                  // +0x04
-    virtual void slot_08();                                                  // +0x08
-    virtual void slot_0C();                                                  // +0x0C
-    virtual void slot_10();                                                  // +0x10
-    virtual void slot_14();                                                  // +0x14
-    virtual void slot_18();                                                  // +0x18
-    virtual void slot_1C();                                                  // +0x1C
-    virtual void slot_20();                                                  // +0x20
-    virtual void slot_24();                                                  // +0x24
-    virtual void slot_28();                                                  // +0x28
-    virtual void slot_2C();                                                  // +0x2C
-    virtual void slot_30();                                                  // +0x30
-    virtual void slot_34();                                                  // +0x34
-    virtual void slot_38();                                                  // +0x38
-    virtual void slot_3C();                                                  // +0x3C
-    virtual void slot_40();                                                  // +0x40
-    virtual void slot_44();                                                  // +0x44
-    virtual void slot_48();                                                  // +0x48
-    virtual void slot_4C();                                                  // +0x4C
-    virtual void slot_50();                                                  // +0x50
-    virtual void slot_54();                                                  // +0x54
-    virtual void slot_58();                                                  // +0x58
-    virtual void slot_5C();                                                  // +0x5C
-    virtual void slot_60();                                                  // +0x60
-    virtual void slot_64();                                                  // +0x64
-    virtual void slot_68();                                                  // +0x68
-    virtual void slot_6C();                                                  // +0x6C
-    virtual void slot_70();                                                  // +0x70
-    virtual void slot_74();                                                  // +0x74
-    virtual void slot_78();                                                  // +0x78
-    virtual void slot_7C();                                                  // +0x7C
-    virtual void slot_80();                                                  // +0x80
-    virtual void slot_84();                                                  // +0x84
-    virtual void slot_88();                                                  // +0x88
-    virtual void slot_8C();                                                  // +0x8C
-    virtual void slot_90();                                                  // +0x90
-    virtual void slot_94();                                                  // +0x94
-    virtual void slot_98();                                                  // +0x98
-    virtual void slot_9C();                                                  // +0x9C
+    virtual void unkSlot00();                                                // +0x00
+    virtual void unkSlot04();                                                // +0x04
+    virtual void unkSlot08();                                                // +0x08
+    virtual void unkSlot0C();                                                // +0x0C
+    virtual void unkSlot10();                                                // +0x10
+    virtual void unkSlot14();                                                // +0x14
+    virtual void unkSlot18();                                                // +0x18
+    virtual void unkSlot1C();                                                // +0x1C
+    virtual void unkSlot20();                                                // +0x20
+    virtual void unkSlot24();                                                // +0x24
+    virtual void unkSlot28();                                                // +0x28
+    virtual void unkSlot2C();                                                // +0x2C
+    virtual void unkSlot30();                                                // +0x30
+    virtual void unkSlot34();                                                // +0x34
+    virtual void unkSlot38();                                                // +0x38
+    virtual void unkSlot3C();                                                // +0x3C
+    virtual void unkSlot40();                                                // +0x40
+    virtual void unkSlot44();                                                // +0x44
+    virtual void unkSlot48();                                                // +0x48
+    virtual void unkSlot4C();                                                // +0x4C
+    virtual void unkSlot50();                                                // +0x50
+    virtual void unkSlot54();                                                // +0x54
+    virtual void unkSlot58();                                                // +0x58
+    virtual void unkSlot5C();                                                // +0x5C
+    virtual void unkSlot60();                                                // +0x60
+    virtual void unkSlot64();                                                // +0x64
+    virtual void unkSlot68();                                                // +0x68
+    virtual void unkSlot6C();                                                // +0x6C
+    virtual void unkSlot70();                                                // +0x70
+    virtual void unkSlot74();                                                // +0x74
+    virtual void unkSlot78();                                                // +0x78
+    virtual void unkSlot7C();                                                // +0x7C
+    virtual void unkSlot80();                                                // +0x80
+    virtual void unkSlot84();                                                // +0x84
+    virtual void unkSlot88();                                                // +0x88
+    virtual void unkSlot8C();                                                // +0x8C
+    virtual void unkSlot90();                                                // +0x90
+    virtual void unkSlot94();                                                // +0x94
+    virtual void unkSlot98();                                                // +0x98
+    virtual void unkSlot9C();                                                // +0x9C
     virtual void *GetObject(int id);                                         // +0xA0
-    virtual void slot_A4();                                                  // +0xA4
-    virtual int Invoke(const char *name, int a);                             // +0xA8
-    virtual void slot_AC();                                                  // +0xAC
-    virtual void slot_B0();                                                  // +0xB0
-    virtual void slot_B4();                                                  // +0xB4
-    virtual dword Event(dword cmd, dword a, dword b, const char *fmt, ...);  // +0xB8
-    virtual void slot_BC();                                                  // +0xBC
-    virtual void slot_C0();                                                  // +0xC0
-    virtual void slot_C4();                                                  // +0xC4
-    virtual void slot_C8();                                                  // +0xC8
-    virtual void slot_CC();                                                  // +0xCC
-    virtual void slot_D0();                                                  // +0xD0
-    virtual void slot_D4();                                                  // +0xD4
-    virtual void slot_D8();                                                  // +0xD8
-    virtual void slot_DC();                                                  // +0xDC
-    virtual void slot_E0();                                                  // +0xE0
-    virtual void slot_E4();                                                  // +0xE4
-    virtual void slot_E8();                                                  // +0xE8
-    virtual void slot_EC();                                                  // +0xEC
-    virtual void slot_F0();                                                  // +0xF0
-    virtual void slot_F4();                                                  // +0xF4
-    virtual void slot_F8();                                                  // +0xF8
-    virtual void slot_FC();                                                  // +0xFC
-    virtual void slot_100();                                                 // +0x100
-    virtual void slot_104();                                                 // +0x104
-    virtual void slot_108();                                                 // +0x108
-    virtual void slot_10C();                                                 // +0x10C
-    virtual void slot_110();                                                 // +0x110
-    virtual void slot_114();                                                 // +0x114
-    virtual void slot_118();                                                 // +0x118
-    virtual void slot_11C();                                                 // +0x11C
-    virtual void slot_120();                                                 // +0x120
-    virtual void slot_124();                                                 // +0x124
-    virtual void slot_128();                                                 // +0x128
-    virtual void slot_12C();                                                 // +0x12C
-    virtual void slot_130();                                                 // +0x130
-    virtual void slot_134();                                                 // +0x134
-    virtual void slot_138();                                                 // +0x138
-    virtual void slot_13C();                                                 // +0x13C
-    virtual void slot_140();                                                 // +0x140
-    virtual void slot_144();                                                 // +0x144
-    virtual void slot_148();                                                 // +0x148
-    virtual void slot_14C();                                                 // +0x14C
-    virtual void slot_150();                                                 // +0x150
+    virtual void unkSlotA4();                                                // +0xA4
+    virtual int Invoke(const char *name, int arg);                           // +0xA8
+    virtual void unkSlotAC();                                                // +0xAC
+    virtual void unkSlotB0();                                                // +0xB0
+    virtual void unkSlotB4();                                                // +0xB4
+    virtual dword Event(dword cmd, dword argA, dword argB, const char *fmt, ...);  // +0xB8
+    virtual void unkSlotBC();                                                      // +0xBC
+    virtual void unkSlotC0();                                                      // +0xC0
+    virtual void unkSlotC4();                                                      // +0xC4
+    virtual void unkSlotC8();                                                      // +0xC8
+    virtual void unkSlotCC();                                                      // +0xCC
+    virtual void unkSlotD0();                                                      // +0xD0
+    virtual void unkSlotD4();                                                      // +0xD4
+    virtual void unkSlotD8();                                                      // +0xD8
+    virtual void unkSlotDC();                                                      // +0xDC
+    virtual void unkSlotE0();                                                      // +0xE0
+    virtual void unkSlotE4();                                                      // +0xE4
+    virtual void unkSlotE8();                                                      // +0xE8
+    virtual void unkSlotEC();                                                      // +0xEC
+    virtual void unkSlotF0();                                                      // +0xF0
+    virtual void unkSlotF4();                                                      // +0xF4
+    virtual void unkSlotF8();                                                      // +0xF8
+    virtual void unkSlotFC();                                                      // +0xFC
+    virtual void unkSlot100();                                                     // +0x100
+    virtual void unkSlot104();                                                     // +0x104
+    virtual void unkSlot108();                                                     // +0x108
+    virtual void unkSlot10C();                                                     // +0x10C
+    virtual void unkSlot110();                                                     // +0x110
+    virtual void unkSlot114();                                                     // +0x114
+    virtual void unkSlot118();                                                     // +0x118
+    virtual void unkSlot11C();                                                     // +0x11C
+    virtual void unkSlot120();                                                     // +0x120
+    virtual void unkSlot124();                                                     // +0x124
+    virtual void unkSlot128();                                                     // +0x128
+    virtual void unkSlot12C();                                                     // +0x12C
+    virtual void unkSlot130();                                                     // +0x130
+    virtual void unkSlot134();                                                     // +0x134
+    virtual void unkSlot138();                                                     // +0x138
+    virtual void unkSlot13C();                                                     // +0x13C
+    virtual void unkSlot140();                                                     // +0x140
+    virtual void unkSlot144();                                                     // +0x144
+    virtual void unkSlot148();                                                     // +0x148
+    virtual void unkSlot14C();                                                     // +0x14C
+    virtual void unkSlot150();                                                     // +0x150
     virtual int *GetCompartments(int shipId, int *count);                    // +0x154
 };
 
@@ -228,9 +229,9 @@ public:
     virtual void Show();                        // slot 1  0x10006FE0
     virtual int Activate();                     // slot 2  0x10006FD0
     virtual int Update();                       // slot 4  0x10007640
-    virtual int MouseMove(int a2);              // slot 5  0x100076D0
-    virtual int Input(int a2, int a3, int a4);  // slot 6  0x100077A0
-    virtual BOOL OnNotify(void *p);             // slot 7  0x10007760
+    virtual int MouseMove(int delta);           // slot 5  0x100076D0
+    virtual int Input(int event, int wParam, int lParam);  // slot 6  0x100077A0
+    virtual BOOL OnNotify(void *message);                  // slot 7  0x10007760
 
     void UpdateShipDisplay(void *shipPtr);        // 0x10006EF0
     int UpdateShipInfo(void *shipPtr, int side);  // 0x10007100
@@ -273,7 +274,7 @@ public:
     RECT m_shipRect;                         // +0x13D2C s_rect
     byte unk_13D3C[0x10];                    // +0x13D3C .. +0x13D4B
     RECT m_shipSpriteRect;                   // +0x13D4C shipsprite_rect
-    Ransack2D *m_2d;                         // +0x13D5C
+    Ransack2D *m_ui2d;                       // +0x13D5C
     char m_actionFormat[0x300];              // +0x13D60 #RanShip_BuyButClass#
     POINT m_prevPos;                         // +0x14060 .. +0x14067
     POINT m_curPos;                          // +0x14068 .. +0x1406F

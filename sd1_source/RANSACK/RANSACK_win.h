@@ -16,16 +16,16 @@ class RansackWindowBase
 public:
     RansackWindowBase()
     {
-        m_014 = 1;
-        m_010 = 0;
-        m_004 = (dword)-1;
-        m_008 = (dword)-1;
-        m_038 = 1;
-        m_040 = 0;
-        m_054 = 0;
-        m_058 = 0;
-        m_05C = 0;
-        m_03C = 1;
+        m_active = 1;
+        m_created = 0;
+        m_backgroundSurface = (dword)-1;
+        m_screenSurface = (dword)-1;
+        m_redraw = 1;
+        unk_040 = 0;
+        m_canBringToFront = 0;
+        m_modal = 0;
+        unk_05C = 0;
+        m_refresh = 1;
     }
 
     virtual int Create() = 0;                       // slot 0
@@ -33,56 +33,32 @@ public:
     virtual int Activate() = 0;                     // slot 2
     virtual int AlwaysOne();                        // slot 3  0x10001660
     virtual int Update() = 0;                       // slot 4
-    virtual int MouseMove(int a2) = 0;              // slot 5
-    virtual int Input(int a2, int a3, int a4) = 0;  // slot 6
-    virtual BOOL OnNotify(void *p) = 0;             // slot 7
-    virtual void NoopArg(int a2);                   // slot 8  0x10001670
+    virtual int MouseMove(int delta) = 0;           // slot 5
+    virtual int Input(int event, int wParam, int lParam) = 0;  // slot 6
+    virtual BOOL OnNotify(void *message) = 0;                  // slot 7
+    virtual void NoopArg(int value);                           // slot 8  0x10001670
 
     virtual void Noop()
     {
     }  // slot 9  0x10001680
 
-    union
-    {
-        dword m_004;  // +0x004 surface handle (-1)
-        dword m_flags;
-    };
+    dword m_backgroundSurface;  // +0x004 surface handle (-1)
+    dword m_screenSurface;      // +0x008 surface handle (-1)
+    dword unk_00C;              // +0x00C
+    dword m_created;            // +0x010 created flag
+    dword m_active;             // +0x014 active flag
 
-    union
-    {
-        dword m_008;  // +0x008 surface handle (-1)
-        dword m_surfaceB;
-    };
-
-    union
-    {
-        dword m_00C;  // +0x00C
-        dword m_visible;
-    };
-
-    union
-    {
-        dword m_010;  // +0x010 created flag
-        dword m_created;
-    };
-
-    union
-    {
-        dword m_014;  // +0x014 active flag
-        dword m_active;
-    };
-
-    dword m_018;  // +0x018 window x
-    dword m_01C;  // +0x01C window y
-    dword m_020;  // +0x020
-    dword m_024;  // +0x024
-    dword m_028;  // +0x028
-    dword m_02C;  // +0x02C
-    dword m_030;  // +0x030
-    dword m_034;  // +0x034
-    dword m_038;  // +0x038 needs-redraw flag
-    dword m_03C;  // +0x03C needs-reset/visible flag
-    dword m_040;  // +0x040
+    dword m_offsetX;  // +0x018 window x
+    dword m_offsetY;  // +0x01C window y
+    dword unk_020;    // +0x020
+    dword unk_024;    // +0x024
+    dword unk_028;    // +0x028
+    dword unk_02C;    // +0x02C
+    dword unk_030;    // +0x030
+    dword unk_034;    // +0x034
+    dword m_redraw;   // +0x038 needs-redraw flag
+    dword m_refresh;  // +0x03C needs-reset/visible flag
+    dword unk_040;    // +0x040
 
     union
     {
@@ -90,16 +66,16 @@ public:
 
         struct
         {
-            LONG m_044;  // +0x044 left
-            LONG m_048;  // +0x048 top
-            LONG m_04C;  // +0x04C right
-            LONG m_050;  // +0x050 bottom
+            LONG m_rectLeft;    // +0x044 left
+            LONG m_rectTop;     // +0x048 top
+            LONG m_rectRight;   // +0x04C right
+            LONG m_rectBottom;  // +0x050 bottom
         };
     };
 
-    dword m_054;  // +0x054
-    dword m_058;  // +0x058
-    dword m_05C;  // +0x05C
+    dword m_canBringToFront;  // +0x054
+    dword m_modal;            // +0x058
+    dword unk_05C;            // +0x05C
 };
 
 // One message-box button descriptor (0x1D0 bytes).  RansackCreateButton
@@ -129,11 +105,11 @@ public:
     virtual void Show();                        // slot 1  0x100018C0
     virtual int Activate();                     // slot 2  0x10001920
     virtual int Update();                       // slot 4  0x10001930
-    virtual int MouseMove(int a2);              // slot 5  0x100019C0
-    virtual int Input(int a2, int a3, int a4);  // slot 6  0x10001A10
-    virtual BOOL OnNotify(void *p);             // slot 7  0x10001A00
+    virtual int MouseMove(int delta);           // slot 5  0x100019C0
+    virtual int Input(int event, int wParam, int lParam);  // slot 6  0x10001A10
+    virtual BOOL OnNotify(void *message);                  // slot 7  0x10001A00
 
-    int OpenDialog(int a2, char *source, int a4, int a5, int a6);  // 0x10001BE0
+    int OpenDialog(int image, char *source, int callbackData, int flags, int callback);  // 0x10001BE0
     void CloseDialog();
     void ResetDialog();
 
@@ -141,9 +117,9 @@ public:
     int m_buttonOrder[5];             // +0x970 .. +0x983 active button ids
     int m_currentButton;              // +0x984 index into m_buttonOrder
     int m_buttonCount;                // +0x988 active button count
-    Ransack2D *m_2d;                  // +0x98C
+    Ransack2D *m_ui2d;                // +0x98C
     RansackTextPanel *m_editControl;  // +0x990 dialog text control
-    dword m_994;                      // +0x994 created image handle (-1)
+    dword m_frameImage;               // +0x994 created image handle (-1)
 
     union
     {

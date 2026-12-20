@@ -22,35 +22,35 @@ public:
     {
     }  // slot 1  0x10001680
 
-    virtual int Process(POINT *pt, int a3, int a4, int a5);  // slot 2 0x1000A950
-    virtual BOOL PointInRect(RECT *a, RECT *b);              // slot 3  0x1000A970
-    virtual void SetActive(int v);                           // slot 4  0x1000A960
+    virtual int Process(POINT *pt, int event, int wParam, int lParam);  // slot 2 0x1000A950
+    virtual BOOL PointInRect(RECT *pointRect, RECT *boundsRect);        // slot 3  0x1000A970
+    virtual void SetActive(int active);                                 // slot 4  0x1000A960
 
     virtual void OnEvent()
     {
     }  // slot 5  0x10001680
 
-    virtual int SetSize(int v);                   // slot 6  0x1000A9B0
+    virtual int SetSize(int size);                // slot 6  0x1000A9B0
     virtual BOOL OffsetPosition(int dx, int dy);  // slot 7  0x1000A9C0
 
     void *m_owner;          // +0x004 (derived uses it as owner pointer)
     int m_type;             // +0x008 initialized to -1
     RECT m_rect;            // +0x00C .. +0x01B left/top/right/bottom
-    int m_1C;               // +0x01C initialized to -1
-    int m_20;               // +0x020 state (button hover/drag state)
-    int m_24;               // +0x024 pressed/highlight flag
-    int m_28;               // +0x028 style flags
+    int m_id;               // +0x01C initialized to -1
+    int m_state;            // +0x020 state (button hover/drag state)
+    int m_result;           // +0x024 pressed/highlight flag
+    int m_flags;            // +0x028 style flags
     dword m_color;          // +0x02C 0x00CEFFFF
     byte pad_030[0x14];     // +0x030 .. +0x043
-    dword m_44;             // +0x044 callback user data
-    dword m_48;             // +0x048 drag/scroll accumulator
+    dword m_userData;       // +0x044 callback user data
+    dword m_dragAccum;      // +0x048 drag/scroll accumulator
     int m_enabled;          // +0x04C
-    int m_50;               // +0x050 follow-cursor flag
+    int m_inputActive;      // +0x050 follow-cursor flag
     byte pad_054[0x10];     // +0x054 .. +0x063
-    dword m_64;             // +0x064 last message
-    dword m_68;             // +0x068 last wParam
-    dword m_6C;             // +0x06C last lParam
-    int m_70;               // +0x070 size/step (initialized to 80)
+    dword m_lastEvent;      // +0x064 last message
+    dword m_lastWParam;     // +0x068 last wParam
+    dword m_lastLParam;     // +0x06C last lParam
+    int m_repeatPeriod;     // +0x070 size/step (initialized to 80)
     RansackFont *m_font;    // +0x074 font manager
     int m_fontSize;         // +0x078 font size
     char m_fontName[0x80];  // +0x07C .. +0x0FB font face name
@@ -62,12 +62,12 @@ class RansackButton : public RansackControl
 {
 public:
     RansackButton(void *owner);
-    int Setup(int a2, RECT *rect, int a4, int a5, int a6, int a7);
+    int Setup(int id, RECT *rect, int state, int flags, int callback, int userData);
 
-    virtual void GetCallback();                              // slot 1  0x1000AAC0
-    virtual int Process(POINT *pt, int a3, int a4, int a5);  // slot 2 0x1000ABB0
-    virtual BOOL PointInRect(RECT *a, RECT *b);              // slot 3  0x1000ABA0
-    virtual void SetActive(int v);                           // slot 4  0x1000AB70
+    virtual void GetCallback();                                       // slot 1  0x1000AAC0
+    virtual int Process(POINT *pt, int msg, int wParam, int lParam);  // slot 2 0x1000ABB0
+    virtual BOOL PointInRect(RECT *pointRect, RECT *boundsRect);      // slot 3  0x1000ABA0
+    virtual void SetActive(int active);                               // slot 4  0x1000AB70
 
     void SetState(int state);           // 0x1000AB00
     void SetEnabledState(int enabled);  // 0x1000AB20
@@ -86,7 +86,7 @@ class RansackTextPanel : public RansackControl
 {
 public:
     RansackTextPanel();
-    int Setup(int a2, RECT *rect, const char *fontName, int fontSize, int a6, int a7, int a8);
+    int Setup(int tag, RECT *rect, const char *fontName, int fontSize, int surface, int callback, int userData);
     int Layout(int mode, const char *text, int maxWidth);
 
     using RansackControl::SetText;
@@ -96,12 +96,12 @@ public:
     int HandleKey(int key);          // 0x1000B640
     int SetInputEnabled(int value);  // 0x1000B3C0
 
-    virtual void GetCallback();                              // slot 1  0x1000B3D0
-    virtual int Process(POINT *pt, int a3, int a4, int a5);  // slot 2 0x1000B890
-    virtual void SetActive(int v);                           // slot 4  0x1000B520
-    virtual void OnEvent();                                  // slot 5  0x1000B860
+    virtual void GetCallback();                                         // slot 1  0x1000B3D0
+    virtual int Process(POINT *pt, int event, int wParam, int lParam);  // slot 2 0x1000B890
+    virtual void SetActive(int active);                                 // slot 4  0x1000B520
+    virtual void OnEvent();                                             // slot 5  0x1000B860
 
-    dword m_17C;                // +0x17C
+    dword m_tag;                // +0x17C
     TEXT_LINE m_lines[512];     // +0x180 .. +0x197F
     int m_lineCount;            // +0x1980
     int m_cursor;               // +0x1984

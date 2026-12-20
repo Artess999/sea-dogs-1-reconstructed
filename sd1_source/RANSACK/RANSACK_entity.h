@@ -20,7 +20,7 @@ struct RANSACK_PLAYER_PROFILE
     int nodeHandle;               // +0x044 (object +0x1BC)
     dword unk_048;                // +0x048 (object +0x1C0)
     int isPlayer;                 // +0x04C (object +0x1C4)
-    int field_1C8;                // +0x050 (object +0x1C8)
+    int unk_050;                  // +0x050 (object +0x1C8)
     int monthCount;               // +0x054 (object +0x1CC)
     int timeAccum;                // +0x058 (object +0x1D0)
     int items[128];               // +0x05C .. +0x25B (object +0x1D4 .. +0x3D3)
@@ -57,7 +57,7 @@ struct RANSACK_PLAYER
 struct RANSACK_TRANSFER_OVERLAY
 {
     byte pad_0000[0xE890];  // +0x0000 .. +0xE88F
-    dword m_flagE890;       // +0xE890
+    dword m_showFoundFlag;  // +0xE890
 };
 
 // ---------------------------------------------------------------------------
@@ -69,18 +69,18 @@ public:
     virtual ~RansackEntity();
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
-    virtual dword f5(dword a, dword b, dword c);
+    virtual dword f4(dword delta, dword viewIndex);
+    virtual dword f5(dword event, dword wParam, dword lParam);
     virtual dword ProcessMessage(MESSAGE *message);
 
     dword m_id;              // +0x04
-    dword m_08;              // +0x08
+    dword unk_08;            // +0x08
     dword m_flags;           // +0x0C
     byte pad_010[0x40];      // +0x10 .. +0x4F
     RANSACK_PLAYER *m_ship;  // +0x50 game player/ship object
     byte pad_054[0x30];      // +0x54 .. +0x83
     dword m_cursorImage;     // +0x84
-    dword m_88;              // +0x88 passed to API v69 on destruction
+    dword unk_88;            // +0x88 passed to API v69 on destruction
 };
 
 // 0x10002B70: switch the active UI screen.

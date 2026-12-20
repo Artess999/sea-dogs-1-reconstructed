@@ -14,9 +14,9 @@
 #include "RANSACK_trans.h"
 #include "RANSACK_entity.h"
 
-inline void *operator new(unsigned int, void *p)
+inline void *operator new(unsigned int, void *placement)
 {
-    return p;
+    return placement;
 }
 
 // 0x100022D0
@@ -29,114 +29,114 @@ __declspec(dllexport) Entity *CreateEntity(char *)
 RansackEntity::~RansackEntity()
 {
     RansackReleaseSurfaces();
-    if (lpFileName)
-        delete lpFileName;
-    if (ArgList)
-        delete ArgList;
-    if (dword_1001C058)
-        delete static_cast<RansackTransfer *>(dword_1001C058);
-    if (dword_1001C05C)
-        delete static_cast<RansackShipExchange *>(dword_1001C05C);
-    if (dword_1001C060)
-        delete static_cast<RansackWindow *>(dword_1001C060);
-    if (dword_1001A894)
-        delete dword_1001A894;
-    dword_1001C038->v69(m_88);
+    if (g_ransackPath)
+        delete g_ransackPath;
+    if (g_ransackFont)
+        delete g_ransackFont;
+    if (g_transferWindow)
+        delete static_cast<RansackTransfer *>(g_transferWindow);
+    if (g_shipExchangeWindow)
+        delete static_cast<RansackShipExchange *>(g_shipExchangeWindow);
+    if (g_dialogWindow)
+        delete static_cast<RansackWindow *>(g_dialogWindow);
+    if (g_worldData)
+        delete g_worldData;
+    g_api->v69(unk_88);
 }
 
 // 0x10002410
 dword RansackEntity::Init(void *api)
 {
-    dword_1001C038 = reinterpret_cast<VAPI *>(api);
+    g_api = reinterpret_cast<VAPI *>(api);
     if (!api)
         return 0;
 
-    dword_1001C03C = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(dword_1001C038->v60((dword)-1));
-    if (!dword_1001C03C)
+    g_dispatch = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(g_api->v60((dword)-1));
+    if (!g_dispatch)
         return 0;
 
-    API2D *api2d = reinterpret_cast<API2D *>(dword_1001C038->v59(dword_1001C038->v50(), 1));
-    dword_1001C040 = api2d;
+    API2D *api2d = reinterpret_cast<API2D *>(g_api->v59(g_api->v50(), 1));
+    g_api2d = api2d;
     if (!api2d)
         return 0;
     RansackRegisterApi2D(api2d);
-    dword_1001C038->v62(1, m_id, 0);
+    g_api->v62(1, m_id, 0);
 
-    SOUND_API *sound = reinterpret_cast<SOUND_API *>(dword_1001C038->v59(dword_1001C038->v50(), 3));
-    dword_1001C044 = sound;
+    SOUND_API *sound = reinterpret_cast<SOUND_API *>(g_api->v59(g_api->v50(), 3));
+    g_soundApi = sound;
     if (!sound)
         return 0;
     sound->v09(1.0f);
-    sound->v04(aMain, 1);
+    sound->v04(g_strMain, 1);
 
     m_flags = 1;
-    dword_1001BE34 = (dword)-1;
+    g_mainSurface = (dword)-1;
     m_cursorImage = (dword)-1;
 
     dword screenSize[2];
-    dword_1001C038->v29(screenSize);
-    dword_1001A828 = 0;
-    dword_1001A82C = 0;
-    dword_1001A830 = screenSize[0];
-    dword_1001A834 = screenSize[1];
-    dword_1001BE34 = (dword)RansackCreateSurface((RECT *)&dword_1001A828);
-    if ((int)dword_1001BE34 < 0)
+    g_api->v29(screenSize);
+    g_screenLeft = 0;
+    g_screenTop = 0;
+    g_screenRight = screenSize[0];
+    g_screenBottom = screenSize[1];
+    g_mainSurface = (dword)RansackCreateSurface((RECT *)&g_screenLeft);
+    if ((int)g_mainSurface < 0)
         return 0;
 
-    flt_1001BCAC = (float)screenSize[0] * 0.00125f;
-    flt_1001BCF0 = (float)screenSize[1] * 0.0016666667f;
-    RansackSetCurrentSurface(dword_1001BE34);
-    RansackSetScale(flt_1001BCAC, flt_1001BCF0);
-    RansackSetCurrentSurface(dword_1001BE34);
-    dword_1001BE74 = (dword)dword_1001C038->v31();
+    g_uiScaleX = (float)screenSize[0] * 0.00125f;
+    g_uiScaleY = (float)screenSize[1] * 0.0016666667f;
+    RansackSetCurrentSurface(g_mainSurface);
+    RansackSetScale(g_uiScaleX, g_uiScaleY);
+    RansackSetCurrentSurface(g_mainSurface);
+    g_gameInfo = (dword)g_api->v31();
 
     char Buffer[256];
     char frameBuffer[256];
-    sprintf(Buffer, aResourceIniRan);
+    sprintf(Buffer, g_strResourceIniRansackIni);
     if (!RansackFileExists(Buffer))
     {
-        OutputDebugStringA(OutputString);
+        OutputDebugStringA(g_strErrorNotFoundIniRansackIni);
         return 0;
     }
 
-    RANSACK_GAME_INFO *gameInfo = reinterpret_cast<RANSACK_GAME_INFO *>(dword_1001BE74);
-    lpFileName = new RansackPath(Buffer, unk_1001C080, gameInfo->m_name);
-    lpFileName->ReadKey(aCommon_2, KeyName, ReturnedString);
-    const char *cursorPath = lpFileName->GetKey(aCommon_3, aCursor);
-    m_cursorImage = (dword)RansackLoadImage(cursorPath, ReturnedString);
+    RANSACK_GAME_INFO *gameInfo = reinterpret_cast<RANSACK_GAME_INFO *>(g_gameInfo);
+    g_ransackPath = new RansackPath(Buffer, g_emptyPathDir, gameInfo->m_name);
+    g_ransackPath->ReadKey(g_strCommon, g_strPath, g_pathPrefix);
+    const char *cursorPath = g_ransackPath->GetKey(g_strCommon_2, g_strCursor);
+    m_cursorImage = (dword)RansackLoadImage(cursorPath, g_pathPrefix);
 
-    dword_1001A894 = new RansackWorld;
-    dword_1001A894->CheckAll();
+    g_worldData = new RansackWorld;
+    g_worldData->CheckAll();
 
-    ArgList = new RansackFont(dword_1001C038, dword_1001C040);
-    ArgList->m_scale = flt_1001BCF0;
+    g_ransackFont = new RansackFont(g_api, g_api2d);
+    g_ransackFont->m_scale = g_uiScaleY;
 
     void *transferMem = ::operator new(0xFA4C);
     if (transferMem)
-        dword_1001C058 = new (transferMem) RansackTransfer();
+        g_transferWindow = new (transferMem) RansackTransfer();
     else
-        dword_1001C058 = 0;
+        g_transferWindow = 0;
 
     void *exchangeMem = ::operator new(0x14084);
     if (exchangeMem)
-        dword_1001C05C = new (exchangeMem) RansackShipExchange();
+        g_shipExchangeWindow = new (exchangeMem) RansackShipExchange();
     else
-        dword_1001C05C = 0;
+        g_shipExchangeWindow = 0;
 
-    dword_1001C060 = new RansackWindow;
+    g_dialogWindow = new RansackWindow;
 
-    dword_1001C048 = 1;
-    dword_1001BE8C[0] = dword_1001C058;
-    dword_1001BE8C[1] = dword_1001C05C;
-    dword_1001B8A8 = (dword)-1;
-    dword_10018210 = 0;
+    g_screenSwitchPending = 1;
+    g_screenWindows[0] = g_transferWindow;
+    g_screenWindows[1] = g_shipExchangeWindow;
+    g_activeScreen = (dword)-1;
+    g_requestedScreen = 0;
 
     for (int row = 0; row < 32; ++row)
     {
-        for (int c = 0; c < 8; ++c)
+        for (int col = 0; col < 8; ++col)
         {
-            sprintf(frameBuffer, aFramesSDTga, aUpLine[c], row);
-            unk_1001B8AC[row][c] = (dword)RansackLoadImage(frameBuffer, unk_1001C084);
+            sprintf(frameBuffer, g_strFramesSTga, g_strUpLine[col], row);
+            g_frameImages[row][col] = (dword)RansackLoadImage(frameBuffer, g_emptyFramePrefix);
         }
     }
 
@@ -144,31 +144,31 @@ dword RansackEntity::Init(void *api)
     {
         for (int decorCol = 0; decorCol < 7; ++decorCol)
         {
-            sprintf(frameBuffer, aFramesDecorSDT, aLeft[decorCol], decorRow);
-            dword_1001BCF4[decorRow][decorCol] = (dword)RansackLoadImage(frameBuffer, unk_1001C088);
+            sprintf(frameBuffer, g_strFramesDecorSTga, g_strLeft[decorCol], decorRow);
+            g_decorImages[decorRow][decorCol] = (dword)RansackLoadImage(frameBuffer, g_emptyDecorPrefix);
         }
     }
 
-    dword_1001A838 = (dword)RansackLoadImage(aTrans137Tga, ReturnedString);
-    dword_1001A890 = (dword)RansackLoadImage(aWhite137Tga, ReturnedString);
+    g_shadowImage = (dword)RansackLoadImage(g_strTrans137Tga, g_pathPrefix);
+    g_whiteImage = (dword)RansackLoadImage(g_strWhite137Tga, g_pathPrefix);
 
-    lpFileName->ReadKey(aCommon_4, aScrollUp, Buffer);
-    dword_1001BE4C = (dword)RansackLoadImageVariant(Buffer, aNorTga, ReturnedString);
-    dword_1001BE50 = (dword)RansackLoadImageVariant(Buffer, aHiTga, ReturnedString);
-    dword_1001BE54 = (dword)RansackLoadImageVariant(Buffer, aDownTga, ReturnedString);
-    lpFileName->ReadKey(aCommon_5, aScrollDown, Buffer);
-    dword_1001BE60 = (dword)RansackLoadImageVariant(Buffer, aNorTga_0, ReturnedString);
-    dword_1001BE64 = (dword)RansackLoadImageVariant(Buffer, aHiTga_0, ReturnedString);
-    dword_1001BE68 = (dword)RansackLoadImageVariant(Buffer, aDownTga_0, ReturnedString);
+    g_ransackPath->ReadKey(g_strCommon_3, g_strScrollUp, Buffer);
+    g_scrollUpNormal = (dword)RansackLoadImageVariant(Buffer, g_strNorTga, g_pathPrefix);
+    g_scrollUpHot = (dword)RansackLoadImageVariant(Buffer, g_strHiTga, g_pathPrefix);
+    g_scrollUpDown = (dword)RansackLoadImageVariant(Buffer, g_strDownTga, g_pathPrefix);
+    g_ransackPath->ReadKey(g_strCommon_4, g_strScrollDown, Buffer);
+    g_scrollDownNormal = (dword)RansackLoadImageVariant(Buffer, g_strNorTga_2, g_pathPrefix);
+    g_scrollDownHot = (dword)RansackLoadImageVariant(Buffer, g_strHiTga_2, g_pathPrefix);
+    g_scrollDownDown = (dword)RansackLoadImageVariant(Buffer, g_strDownTga_2, g_pathPrefix);
 
     for (int slider = 0; slider < 3; ++slider)
     {
-        sprintf(Buffer, aScrollPolzunD, slider);
-        const char *sliderImage = lpFileName->GetKey(aCommon_6, Buffer);
-        unk_1001BE38[slider] = (dword)RansackLoadImage(sliderImage, ReturnedString);
+        sprintf(Buffer, g_strScrollPolzunD, slider);
+        const char *sliderImage = g_ransackPath->GetKey(g_strCommon_5, Buffer);
+        g_sliderImages[slider] = (dword)RansackLoadImage(sliderImage, g_pathPrefix);
     }
 
-    dword_1001C038->v77(1, 0);
+    g_api->v77(1, 0);
     srand(GetTickCount());
     return 1;
 }
@@ -178,11 +178,11 @@ int __fastcall RansackSwitchScreen(int index)
 {
     if (index >= 0)
     {
-        int active = (int)dword_1001B8A8;
-        dword_1001C048 = 1;
-        dword_10018210 = (dword)index;
+        int active = (int)g_activeScreen;
+        g_screenSwitchPending = 1;
+        g_requestedScreen = (dword)index;
         if (active >= 0)
-            return static_cast<RansackWindowBase *>(dword_1001BE8C[active])->Activate();
+            return static_cast<RansackWindowBase *>(g_screenWindows[active])->Activate();
     }
     return 0;
 }
@@ -190,35 +190,35 @@ int __fastcall RansackSwitchScreen(int index)
 // 0x10002BA0
 dword RansackEntity::Realize(dword delta)
 {
-    if (!dword_1001C068)
+    if (!g_targetShip)
         return 0;
 
-    if (!dword_1001C064)
+    if (!g_ownShip)
     {
-        dword_1001C064 = (void *)m_ship;
-        if (!dword_1001C064)
+        g_ownShip = (void *)m_ship;
+        if (!g_ownShip)
             return 0;
 
-        RANSACK_PLAYER *player = reinterpret_cast<RANSACK_PLAYER *>(dword_1001C064);
-        dword_1001C06C = (dword)&player->m_profile.items[0];
-        strcpy(aJonhGorynuch, player->m_profile.title);
-        dword_1001C070 = (dword)&player->m_ship.crewCur;
-        dword_10018240 = (dword)player->m_profile.monthCount;
+        RANSACK_PLAYER *player = reinterpret_cast<RANSACK_PLAYER *>(g_ownShip);
+        g_goldPtr = (dword)&player->m_profile.items[0];
+        strcpy(g_strJonhGorynuch, player->m_profile.title);
+        g_crewCurPtr = (dword)&player->m_ship.crewCur;
+        g_monthCount = (dword)player->m_profile.monthCount;
 
         int shipIndex = -1;
         if (player)
         {
             shipIndex = 0;
-            if (dword_1001A894->m_shipCount <= 0)
+            if (g_worldData->m_shipCount <= 0)
             {
                 shipIndex = -1;
             }
             else
             {
-                while (_strcmpi(dword_1001A894->m_ships[shipIndex].filename, player->m_ship.filename))
+                while (_strcmpi(g_worldData->m_ships[shipIndex].filename, player->m_ship.filename))
                 {
                     ++shipIndex;
-                    if (shipIndex >= dword_1001A894->m_shipCount)
+                    if (shipIndex >= g_worldData->m_shipCount)
                     {
                         shipIndex = -1;
                         break;
@@ -226,51 +226,51 @@ dword RansackEntity::Realize(dword delta)
                 }
             }
         }
-        dword_10018218 = (dword)shipIndex;
+        g_ownShipIndex = (dword)shipIndex;
 
         int targetShipIndex = -1;
-        if (dword_1001C068 && dword_1001A894->m_shipCount > 0)
+        if (g_targetShip && g_worldData->m_shipCount > 0)
         {
-            RANSACK_PLAYER *target = reinterpret_cast<RANSACK_PLAYER *>(dword_1001C068);
+            RANSACK_PLAYER *target = reinterpret_cast<RANSACK_PLAYER *>(g_targetShip);
             targetShipIndex = 0;
-            while (_strcmpi(dword_1001A894->m_ships[targetShipIndex].filename, target->m_ship.filename))
+            while (_strcmpi(g_worldData->m_ships[targetShipIndex].filename, target->m_ship.filename))
             {
                 ++targetShipIndex;
-                if (targetShipIndex >= dword_1001A894->m_shipCount)
+                if (targetShipIndex >= g_worldData->m_shipCount)
                 {
                     targetShipIndex = -1;
                     break;
                 }
             }
         }
-        dword_1001821C = (dword)targetShipIndex;
+        g_targetShipIndex = (dword)targetShipIndex;
     }
 
-    if (dword_10018210 == 15)
+    if (g_requestedScreen == 15)
     {
-        if (dword_1001C068 && dword_10018CCC)
-            (reinterpret_cast<RANSACK_PLAYER *>(dword_1001C068))->m_ship.hullCur = 0;
-        VAPI_EVENT_OF(dword_1001C03C)(dword_1001C03C, 3002, 5, 0, 0);
+        if (g_targetShip && g_clearTargetHullOnExit)
+            (reinterpret_cast<RANSACK_PLAYER *>(g_targetShip))->m_ship.hullCur = 0;
+        VAPI_EVENT_OF(g_dispatch)(g_dispatch, 3002, 5, 0, 0);
         return 1;
     }
 
-    if (dword_1001C048)
+    if (g_screenSwitchPending)
     {
-        if ((int)dword_1001B8A8 < 0)
+        if ((int)g_activeScreen < 0)
         {
-            unk_1001A840.UiAdd(dword_1001BE8C[dword_10018210]);
-            dword_1001C048 = 0;
-            dword_1001B8A8 = dword_10018210;
+            g_uiManager.UiAdd(g_screenWindows[g_requestedScreen]);
+            g_screenSwitchPending = 0;
+            g_activeScreen = g_requestedScreen;
         }
         else
         {
-            RansackWindowBase *oldWindow = static_cast<RansackWindowBase *>(dword_1001BE8C[dword_1001B8A8]);
+            RansackWindowBase *oldWindow = static_cast<RansackWindowBase *>(g_screenWindows[g_activeScreen]);
             if (oldWindow->m_active)
             {
-                unk_1001A840.UiRemove(dword_1001BE8C[dword_1001B8A8]);
-                unk_1001A840.UiAdd(dword_1001BE8C[dword_10018210]);
-                dword_1001C048 = 0;
-                dword_1001B8A8 = dword_10018210;
+                g_uiManager.UiRemove(g_screenWindows[g_activeScreen]);
+                g_uiManager.UiAdd(g_screenWindows[g_requestedScreen]);
+                g_screenSwitchPending = 0;
+                g_activeScreen = g_requestedScreen;
             }
         }
     }
@@ -278,33 +278,33 @@ dword RansackEntity::Realize(dword delta)
     POINT Point;
     RansackGetCursor(&Point);
     RansackBlitBackground();
-    unk_1001A840.UiMouseMove((int)delta);
+    g_uiManager.UiMouseMove((int)delta);
 
-    dword frames = dword_1001C07C + 1;
-    bool underLimit = (int)(delta + dword_1001C078) < 1000;
-    dword_1001C050 = delta;
-    dword_1001C078 += delta;
-    dword_1001C07C = frames;
+    dword frames = g_frameCounter + 1;
+    bool underLimit = (int)(delta + g_secondAccumulator) < 1000;
+    g_lastFrameDelta = delta;
+    g_secondAccumulator += delta;
+    g_frameCounter = frames;
     if (!underLimit)
     {
-        dword_1001C074 = frames;
-        dword_1001C078 = 0;
-        dword_1001C07C = 0;
+        g_framesPerSecond = frames;
+        g_secondAccumulator = 0;
+        g_frameCounter = 0;
     }
     return 1;
 }
 
 // 0x10002DD0
-dword RansackEntity::f4(dword, dword b)
+dword RansackEntity::f4(dword delta, dword viewIndex)
 {
     POINT Point;
     RansackGetCursor(&Point);
-    if (!dword_1001C068)
+    if (!g_targetShip)
         return 0;
-    if (dword_1001C038->v73(b))
+    if (g_api->v73(viewIndex))
         return 0;
-    unk_1001A840.UiUpdate();
-    dword_1001C040->v05(0, (dword)-2, dword_1001BE34, (RECT *)&dword_1001A828, (RECT *)&dword_1001A828, 0);
+    g_uiManager.UiUpdate();
+    g_api2d->v05(0, (dword)-2, g_mainSurface, (RECT *)&g_screenLeft, (RECT *)&g_screenLeft, 0);
     return 1;
 }
 
@@ -315,31 +315,31 @@ dword RansackEntity::ProcessMessage(MESSAGE *message)
         return 0;
 
     MESSAGE_HEAD head = message->head;
-    unk_1001A840.UiNotify((int)message);
+    g_uiManager.UiNotify((int)message);
     if (head.type == 23)
     {
-        dword_1001C044->v09(1.0f);
-        dword_1001C038->v77(1, 0);
-        dword_1001C048 = 1;
-        dword_10018210 = 0;
-        if ((int)dword_1001B8A8 >= 0)
-            static_cast<RansackWindowBase *>(dword_1001BE8C[dword_1001B8A8])->Activate();
-        (reinterpret_cast<RANSACK_TRANSFER_OVERLAY *>(dword_1001C058))->m_flagE890 = 1;
+        g_soundApi->v09(1.0f);
+        g_api->v77(1, 0);
+        g_screenSwitchPending = 1;
+        g_requestedScreen = 0;
+        if ((int)g_activeScreen >= 0)
+            static_cast<RansackWindowBase *>(g_screenWindows[g_activeScreen])->Activate();
+        (reinterpret_cast<RANSACK_TRANSFER_OVERLAY *>(g_transferWindow))->m_showFoundFlag = 1;
         return 1;
     }
     if (head.type != 2001)
         return 1;
 
-    dword_1001C068 = (void *)message->reserved;
-    if (!dword_1001C068)
+    g_targetShip = (void *)message->reserved;
+    if (!g_targetShip)
         return 1;
 
-    RANSACK_PLAYER *target = reinterpret_cast<RANSACK_PLAYER *>(dword_1001C068);
+    RANSACK_PLAYER *target = reinterpret_cast<RANSACK_PLAYER *>(g_targetShip);
     target->m_state &= ~2u;
-    if (dword_1001C03C && target->m_profile.isPlayer != 2)
+    if (g_dispatch && target->m_profile.isPlayer != 2)
     {
-        VAPI_EVENT_OF(dword_1001C03C)(dword_1001C03C, 21, 5, 0, aLl_1, 2011, target);
-        target = reinterpret_cast<RANSACK_PLAYER *>(dword_1001C068);
+        VAPI_EVENT_OF(g_dispatch)(g_dispatch, 21, 5, 0, g_strLl, 2011, target);
+        target = reinterpret_cast<RANSACK_PLAYER *>(g_targetShip);
     }
     target->m_ship.goods[0] = 0;
     target->m_ship.goods[1] = 0;
@@ -348,9 +348,9 @@ dword RansackEntity::ProcessMessage(MESSAGE *message)
 }
 
 // 0x10002F80 (its shared return-1 epilogue is 0x10002FA2)
-dword RansackEntity::f5(dword a, dword b, dword c)
+dword RansackEntity::f5(dword event, dword wParam, dword lParam)
 {
-    if (dword_1001C068)
-        unk_1001A840.UiDispatch((int)a, (int)b, (int)c);
+    if (g_targetShip)
+        g_uiManager.UiDispatch((int)event, (int)wParam, (int)lParam);
     return 1;
 }
