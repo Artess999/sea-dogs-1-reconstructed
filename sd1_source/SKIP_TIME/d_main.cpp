@@ -63,7 +63,7 @@ dword SKIP_TIME::Init(void *api)
     if (!m_world.service3)
         return 0;
 
-    m_world.nodeApi = (SKIP_NODE_SERVICE *)m_world.api->v59(m_world.api->v50(), 1);
+    m_world.nodeApi = (API2D *)m_world.api->v59(m_world.api->v50(), 1);
 
     m_world.api->v62(1, m_04, 0);
 
@@ -462,9 +462,9 @@ dword SKIP_TIME::Realize(dword delta)
         m_world.state = 0;
         m_world.api->v31();
 
-        long handle = m_world.nodeApi->CreateNode(&m_world.nodeDesc);
+        long handle = m_world.nodeApi->v02((RECT *)&m_world.nodeDesc);
         m_handle = handle;
-        m_world.nodeApi->n05(0, handle, -1, &m_world.nodeDesc, &m_world.nodeDesc, 0);
+        m_world.nodeApi->v05(0, handle, (dword)-1, (RECT *)&m_world.nodeDesc, (RECT *)&m_world.nodeDesc, 0);
 
         m_world.api->v46(34, 0, 3, 0);
         m_world.api->v77(2, 0);
@@ -519,7 +519,7 @@ dword SKIP_TIME::f4(dword a, dword b)
         return 1;
     }
 
-    m_world.nodeApi->n05(0, -2, m_handle, &m_world.nodeDesc, &m_world.nodeDesc, 0);
+    m_world.nodeApi->v05(0, (dword)-2, m_handle, (RECT *)&m_world.nodeDesc, (RECT *)&m_world.nodeDesc, 0);
     return 1;
 }
 

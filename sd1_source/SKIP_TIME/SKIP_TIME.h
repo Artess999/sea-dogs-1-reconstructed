@@ -11,6 +11,7 @@
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
+#include "api2d.h"
 #include "service.h"
 
 // ---------------------------------------------------------------------------
@@ -227,20 +228,6 @@ extern char g_ls3[3];
 extern char g_f4[2];
 extern char g_ls4[3];
 
-struct SKIP_NODE_SERVICE
-{
-    virtual ~SKIP_NODE_SERVICE();  // +0x00
-    virtual void n01();
-    virtual long CreateNode(void *desc);  // +0x08
-    virtual void n03();
-    virtual void n04();
-    virtual void n05(dword a, long b, long c, void *d, void *e,
-                     dword f);  // +0x14
-    virtual void n06();
-    virtual void n07();
-    virtual void ReleaseNode(long handle);  // +0x20
-};
-
 // ---------------------------------------------------------------------------
 // Data blocks.
 // ---------------------------------------------------------------------------
@@ -409,7 +396,7 @@ public:
     int screenHeight;                  // +0x34090
     VAPI *api;                         // +0x34094
     void *extra;                       // +0x34098
-    SKIP_NODE_SERVICE *nodeApi;        // +0x3409C
+    API2D *nodeApi;                    // +0x3409C
     SERVICE *service2;                 // +0x340A0
     SERVICE *service3;                 // +0x340A4
     byte unk_340A8[0x14];              // +0x340A8 .. +0x340BB
@@ -456,7 +443,7 @@ public:
     virtual ~SKIP_TIME()
     {
         if (m_handle >= 0)
-            m_world.nodeApi->ReleaseNode(m_handle);
+            m_world.nodeApi->v08((dword)m_handle);
         m_handle = -1;
         m_world.api->v33(1.0f, 0);
     }
