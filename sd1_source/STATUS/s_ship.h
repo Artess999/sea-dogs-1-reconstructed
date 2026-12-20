@@ -73,13 +73,13 @@ public:
     }
 
     virtual dword Realize();
-    virtual dword Execute(dword delta);
+    virtual dword Execute(dword DeltaTime);
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
 
     void DrawInfo();
-    static void __fastcall ButtonCallback(CButton *button, CSShip *self);
-    static void __fastcall EditHelpCallback(CEdit *edit, CSShip *self);
-    static void __fastcall EditShipNameCallback(CEdit *edit, CSShip *self);
+    static void __fastcall ButtonCallback(CButton *b, CSShip *Temp);
+    static void __fastcall EditHelpCallback(CEdit *e, CSShip *Temp);
+    static void __fastcall EditShipNameCallback(CEdit *e, CSShip *Temp);
 
     char m_textGold[0x100];                      // +0x060 .. +0x15F
     char m_textLeaking[0x100];                   // +0x160 .. +0x25F

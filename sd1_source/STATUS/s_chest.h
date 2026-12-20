@@ -40,13 +40,13 @@ public:
     virtual dword Start();
     virtual dword Stop();
     virtual dword Realize();
-    virtual dword Execute(dword delta);
+    virtual dword Execute(dword DeltaTime);
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
 
     void DrawInventory();
-    void NewInventorySelect(long index);
-    static void __fastcall ButtonCallback(CButton *button, char *userData);
-    static void __fastcall EditInventoryCallback(CEdit *edit, char *userData);
+    void NewInventorySelect(long clikstr);
+    static void __fastcall ButtonCallback(CButton *b, char *Temp);
+    static void __fastcall EditInventoryCallback(CEdit *e, char *Temp);
     static void __fastcall Scroll_Tovar(void *scroll, char *userData);
 
     CHEST_ITEM_DESC m_buttons[64];  // +0x0060 .. +0x745F

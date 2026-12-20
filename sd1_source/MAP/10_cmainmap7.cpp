@@ -5,7 +5,7 @@
 #include <string.h>
 #include "MAP.h"
 
-BOOL CMainMap::Execute(DWORD deltaTime)
+BOOL CMainMap::Execute(DWORD DeltaTime)
 {
     POINT pt;
     char buffer[512];
@@ -88,8 +88,8 @@ BOOL CMainMap::Execute(DWORD deltaTime)
                 }
             }
             g_api->SetCursorTexture((dword)g_cursorTex[cursorIndex]);
-            int speed = (int)(g_moveSpeedRemainder + (int)deltaTime) / 10;
-            g_moveSpeedRemainder = (int)(g_moveSpeedRemainder + (int)deltaTime) % 10;
+            int speed = (int)(g_moveSpeedRemainder + (int)DeltaTime) / 10;
+            g_moveSpeedRemainder = (int)(g_moveSpeedRemainder + (int)DeltaTime) % 10;
             cellRect = m_mapRect;
             OffsetRect(&cellRect, (int)m_mapShiftX, (int)m_mapShiftY);
             if (PtInRect(&cellRect, pt))
@@ -167,7 +167,7 @@ BOOL CMainMap::Execute(DWORD deltaTime)
                 m_mapShiftY = (float)(m_mapCloseRect.bottom - m_mapRect.bottom);
         }
 
-        float stepTime = (float)deltaTime * g_deltaTimeFactor;
+        float stepTime = (float)DeltaTime * g_deltaTimeFactor;
         if (m_moving != 0 && m_messageOpen == 0)
         {
             m_redraw = 1;
@@ -198,7 +198,7 @@ BOOL CMainMap::Execute(DWORD deltaTime)
             float sailX = (m_shipX - (float)(gridX * 60)) * g_cellGridScale + (float)gridX;
             float sailY = (m_shipY - (float)(gridY * 60)) * g_cellGridScale + (float)gridY;
             if (sailX != m_lastSailX || sailY != m_lastSailZ)
-                MapSailAndEvent(deltaTime, sailX, sailY);
+                MapSailAndEvent(DeltaTime, sailX, sailY);
 
             rc = m_mapRect;
             rc.left = g_mapCellWidth * cellX - (g_mapWidth - g_mapCellWidth) / 2;
@@ -323,7 +323,7 @@ BOOL CMainMap::Execute(DWORD deltaTime)
         }
 
         for (int fi = 0; fi < 4; ++fi)
-            g_flagCounts[fi] += (int)deltaTime;
+            g_flagCounts[fi] += (int)DeltaTime;
 
         if (m_moving == 0
             && (m_cachedYears != g_player->m_time.dateParts[5] || m_cachedDays != g_player->m_time.dateParts[3]
@@ -386,14 +386,14 @@ BOOL CMainMap::Execute(DWORD deltaTime)
                 SetMessages(1, 6, work);
             }
             if (m_currentAnchor >= 0)
-                WaitForTime(deltaTime);
+                WaitForTime(DeltaTime);
             if (m_messageOpen != 0 && m_messageType != 7)
                 g_timeRate = 0.0f;
             g_player->m_time.TimeSet(g_timeRate);
-            g_player->PlayerUpdate((int)deltaTime);
+            g_player->PlayerUpdate((int)DeltaTime);
         }
         g_timeRate = 0.0f;
-        m_map2d->ProcessEvent(&pt, 0x113, (int)deltaTime, 0);
+        m_map2d->ProcessEvent(&pt, 0x113, (int)DeltaTime, 0);
     }
     catch (int e)
     {

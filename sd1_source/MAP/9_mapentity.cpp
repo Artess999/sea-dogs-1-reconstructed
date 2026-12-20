@@ -177,9 +177,9 @@ MAP::~MAP()
     }
 }
 
-dword MAP::Init(void *api)
+dword MAP::Init(void *__API)
 {
-    VAPI *mapApi = (VAPI *)api;
+    VAPI *mapApi = (VAPI *)__API;
     char buffer[256];
     int screen[2];
 

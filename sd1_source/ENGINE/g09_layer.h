@@ -202,7 +202,7 @@ public:
     int AllocSlot(int priority);                    // 0x411F40
     int GetHandleSlot(int handle);                  // 0x412590
     ENGINE_ENTITY *GetEntity(int handle);           // 0x4125C0
-    BOOL DeleteEntity(int handle, int freeEntity);  // 0x412610
+    BOOL _DeleteEntity(int Id, int free_entity_memory);                  // 0x412610
     int FindEntityByName(const char *moduleName, const char *dataName);  // 0x412CC0
     int FindEntityByServiceId(int serviceId);       // 0x412D30
     int SelectNextEntity();                         // 0x412D90
@@ -213,14 +213,14 @@ public:
 
     // Stream and message handling.
     int AppendStream(const ENGINE_STREAM_PACKET *packet);      // 0x413150
-    int TransferMessage(ENGINE_SERVER_MESSAGE *message);       // 0x4131C0
-    int ExecuteServerMessage(ENGINE_SERVER_MESSAGE *message);  // 0x4133D0
+    int Transfer_Message(ENGINE_SERVER_MESSAGE *pTemp);        // 0x4131C0
+    int ExecuteServerMessage(ENGINE_SERVER_MESSAGE *pMData);   // 0x4133D0
     signed int ProcessMessages();                              // 0x4135D0
 
     // Execution.
-    dword Execute(dword deltaTime);          // 0x413700
-    int ExecuteExclusive(dword deltaTime);   // 0x413870
-    int ExecuteNormal(dword deltaTime);      // 0x413930
+    dword Execute(dword DeltaTime);          // 0x413700
+    int ExecuteExclusive(dword DeltaTime);   // 0x413870
+    int ExecuteNormal(dword DeltaTime);      // 0x413930
     void UpdateEntityTransform(int handle);  // 0x413CF0
     int UpdateCameras();                     // 0x413F80
 
@@ -233,7 +233,7 @@ public:
     int AddEvent(int handle, int eventCode, int fieldIndex,
                  int mask);                                     // 0x414500
     int RemoveEvent(int handle);                                // 0x414600
-    void ProcessEvent(long eventCode, long lParam, int *data);  // 0x414690
+    void ProcessEvent(long event_code, long event_data_size, int *event_data_PTR);  // 0x414690
     int SetControlledEntity(int handle);                        // 0x4148A0
 
     // Camera records.

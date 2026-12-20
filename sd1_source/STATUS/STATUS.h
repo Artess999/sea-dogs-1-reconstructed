@@ -495,12 +495,12 @@ public:
     virtual dword Execute(dword delta);
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
 
-    dword SetCurrentQuest(long quest);
+    dword SetCurrentQuest(long q);
     char *LoadQuestText(const char *name);
-    void ListPages(char *text);
+    void ListPages(char *t);
     dword NewPage(long delta);
-    static dword __fastcall ButtonCallback(CButton *button, CLogBook *self);
-    static dword __fastcall EditHelpCallback(CEdit *edit, CLogBook *self);
+    static dword __fastcall ButtonCallback(CButton *b, CLogBook *Temp);
+    static dword __fastcall EditHelpCallback(CEdit *e, CLogBook *Temp);
 
     char m_textNeutral[0x100];       // +0x060 .. +0x15F
     char m_textKeyName[0x100];       // +0x160 .. +0x25F
@@ -530,7 +530,7 @@ class STATUS : public Entity
 {
 public:
     virtual ~STATUS();
-    virtual dword Init(void *api);
+    virtual dword Init(void *__api);
     virtual dword Execute(dword DeltaTime);
     virtual dword Realize(dword DeltaTime, dword viewport_index);
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);

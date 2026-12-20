@@ -42,7 +42,7 @@ public:
     }
 
     virtual dword Realize();
-    virtual dword Execute(dword delta);
+    virtual dword Execute(dword DeltaTime);
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
 
     static void __stdcall GetSkills(unsigned code, long *own, long *other);
@@ -55,8 +55,8 @@ public:
     void DrawCrew();
     int CalculateVirtualMoney();
 
-    static void __fastcall ButtonCallback(CButton *button, char *userData);
-    static void __fastcall EditHelpCallback(CEdit *edit, char *userData);
+    static void __fastcall ButtonCallback(CButton *b, char *Temp);
+    static void __fastcall EditHelpCallback(CEdit *e, char *Temp);
     static void __fastcall CrewEditCallback(CEdit *edit, char *userData);
     static void __fastcall OfficerEditCallback(CEdit *edit, char *userData);
 

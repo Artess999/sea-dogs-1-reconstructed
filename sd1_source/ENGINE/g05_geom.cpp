@@ -87,7 +87,7 @@ static int ENGINE_GeomSubmeshSize(const ENGINE_GEOM_SUBMESH *mesh)
 }
 
 // 0x40ECD0: load a geometry resource into the cache.
-int ENGINE_CACHE::LoadFile(const char *fileName, long pos)
+int ENGINE_CACHE::LoadFile(const char *fname, long pos)
 {
     int index = (int)pos;
 
@@ -106,11 +106,11 @@ int ENGINE_CACHE::LoadFile(const char *fileName, long pos)
     ENGINE_GEOM_RECORD *record = &m_records[index];
     record->m_unk_0C = 0;
     record->m_unk_08 = 0;
-    strcpy(record->m_fileName, fileName);
+    strcpy(record->m_fileName, fname);
 
     char path[260];
     strcpy(path, g_strResourceModelsDir);
-    strcat(path, fileName);
+    strcat(path, fname);
     path[strlen(path) - 2] = 'f';
 
     HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);

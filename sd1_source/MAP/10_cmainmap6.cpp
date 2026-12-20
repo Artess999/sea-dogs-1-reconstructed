@@ -134,7 +134,7 @@ static int MapPatternAt(CMainMap *map, int layer, int x, int z)
     return map->m_layer[x * 15 + z];
 }
 
-void CMainMap::MapSailAndEvent(DWORD deltaTime, float x, float z)
+void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
 {
     char buffer[256];
     char format[256];
@@ -188,7 +188,7 @@ void CMainMap::MapSailAndEvent(DWORD deltaTime, float x, float z)
                 ++patternCount;
         }
         int eventType = -1;
-        m_eventTimer += (int)deltaTime;
+        m_eventTimer += (int)DeltaTime;
         if (previousHourCopy != currentHourVal && TryBuntInSea())
         {
             m_lastSailX = x;

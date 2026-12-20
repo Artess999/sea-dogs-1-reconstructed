@@ -172,7 +172,7 @@ BOOL CMainMap::Realize()
     return 1;
 }
 
-void CMainMap::CheckCell(long cell)
+void CMainMap::CheckCell(long CELL)
 {
     try
     {
@@ -182,7 +182,7 @@ void CMainMap::CheckCell(long cell)
                 continue;
             for (int j = 0; j < m_sprites[i].count; ++j)
             {
-                if ((long)m_sprites[i].cells[j] == cell)
+                if ((long)m_sprites[i].cells[j] == CELL)
                 {
                     m_sprites[i].active = 1;
                     break;
@@ -207,14 +207,14 @@ void CMainMap::CheckCell(long cell)
     }
 }
 
-void CMainMap::WaitForTime(DWORD deltaTime)
+void CMainMap::WaitForTime(DWORD DeltaTime)
 {
     try
     {
         if (!g_player || (m_messageVisible != 0 && m_messageType != 7))
             return;
-        float deltaRate = (float)deltaTime * g_deltaTimeFactor;
-        float scaledTime = (float)deltaTime * g_anchorTimeStep + m_timeFactor;
+        float deltaRate = (float)DeltaTime * g_deltaTimeFactor;
+        float scaledTime = (float)DeltaTime * g_anchorTimeStep + m_timeFactor;
         m_timeFactor = scaledTime;
         if (g_designHalfHeight < scaledTime)
             m_timeFactor = 300.0f;
@@ -247,7 +247,7 @@ void CMainMap::WaitForTime(DWORD deltaTime)
         int iy = (int)(m_shipY * g_cellGridScale);
         float x = (m_shipX - (float)(ix * 60)) * g_cellGridScale + (float)ix;
         float y = (m_shipY - (float)(iy * 60)) * g_cellGridScale + (float)iy;
-        MapSailAndEvent(deltaTime, x, y);
+        MapSailAndEvent(DeltaTime, x, y);
     }
     catch (int e)
     {
@@ -369,7 +369,7 @@ void CMainMap::StartNewSector(long island)
     }
 }
 
-long CMainMap::GetNationFromLayer(long layer, long x, long z, long nearIsland, long *pattern)
+long CMainMap::GetNationFromLayer(long layer, long x, long z, long near_island, long *pattern)
 {
     try
     {
@@ -381,10 +381,10 @@ long CMainMap::GetNationFromLayer(long layer, long x, long z, long nearIsland, l
         long nation = layer;
         if (layer == 4)
         {
-            if (nearIsland < 0)
+            if (near_island < 0)
                 nation = -1;
             else
-                nation = m_islands[nearIsland].nation;
+                nation = m_islands[near_island].nation;
             if (nation == 1 && pattern && *pattern < 0x15)
                 *pattern = rand() % m_patternCount2 + 0x15;
         }
@@ -407,7 +407,7 @@ long CMainMap::GetNationFromLayer(long layer, long x, long z, long nearIsland, l
     }
 }
 
-long CMainMap::GetShipType(BOOL merchant, long classCode)
+long CMainMap::GetShipType(BOOL merchant, long class_code)
 {
     int matches[128];
     int count = 0;
@@ -418,7 +418,7 @@ long CMainMap::GetShipType(BOOL merchant, long classCode)
             for (int i = 0; i < g_worldData.m_shipCount; ++i)
             {
                 GAME_SHIP_RECORD *ship = &g_worldData.m_ships[i];
-                if (ship->shipClass == classCode && (ship->name & 2) != 0)
+                if (ship->shipClass == class_code && (ship->name & 2) != 0)
                     matches[count++] = i;
             }
         }
@@ -427,7 +427,7 @@ long CMainMap::GetShipType(BOOL merchant, long classCode)
             for (int i = 0; i < g_worldData.m_shipCount; ++i)
             {
                 GAME_SHIP_RECORD *ship = &g_worldData.m_ships[i];
-                if (ship->shipClass == classCode && (ship->name & 1) != 0)
+                if (ship->shipClass == class_code && (ship->name & 1) != 0)
                     matches[count++] = i;
             }
         }
@@ -452,11 +452,11 @@ long CMainMap::GetShipType(BOOL merchant, long classCode)
     }
 }
 
-long CMainMap::GetShipType(BOOL merchant, long minClass, long maxClass)
+long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)
 {
     try
     {
-        long cur = maxClass + rand() % (minClass - maxClass + 1);
+        long cur = max_class + rand() % (min_class - max_class + 1);
         long result = -1;
         int tries = 0;
         while (result < 0)
@@ -472,14 +472,14 @@ long CMainMap::GetShipType(BOOL merchant, long minClass, long maxClass)
             }
             result = GetShipType(merchant, cur);
             ++cur;
-            if (cur > minClass)
+            if (cur > min_class)
             {
-                cur = maxClass;
+                cur = max_class;
                 ++tries;
                 continue;
             }
-            if (cur < maxClass)
-                cur = minClass;
+            if (cur < max_class)
+                cur = min_class;
             ++tries;
         }
         return result;
@@ -501,11 +501,11 @@ long CMainMap::GetShipType(BOOL merchant, long minClass, long maxClass)
     }
 }
 
-long CMainMap::ProcessPattern(long idx, long nation, long pattern)
+long CMainMap::ProcessPattern(long idx, long _nation, long _pattern)
 {
     try
     {
-        m_patternNations[idx] = (int)nation;
+        m_patternNations[idx] = (int)_nation;
         int *row = &m_enemyPatterns[idx][0];
         for (int i = 0; i < 24; ++i)
             row[i] = -1;
@@ -514,7 +514,7 @@ long CMainMap::ProcessPattern(long idx, long nation, long pattern)
             for (int i = 0; i < 24; ++i)
                 m_enemyPatterns[1][i] = -1;
         }
-        MAP_PATTERN_INFO *info = &m_patternInfo[pattern];
+        MAP_PATTERN_INFO *info = &m_patternInfo[_pattern];
         int shipIdx = 0;
         for (; shipIdx < info->merchantCount; ++shipIdx)
             row[shipIdx] = (int)GetShipType(1, info->merchantMinClass, info->merchantMaxClass);
@@ -540,7 +540,7 @@ long CMainMap::ProcessPattern(long idx, long nation, long pattern)
     }
 }
 
-void CMainMap::CalculateOurEnemyHP(long *ourHp, long *enemyHp)
+void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)
 {
     try
     {
@@ -564,10 +564,10 @@ void CMainMap::CalculateOurEnemyHP(long *ourHp, long *enemyHp)
             if (sub)
                 our += sub->unk_518;
         }
-        if (ourHp)
-            *ourHp = our;
-        if (enemyHp)
-            *enemyHp = enemy;
+        if (our_hp)
+            *our_hp = our;
+        if (enemy_hp)
+            *enemy_hp = enemy;
     }
     catch (int e)
     {
@@ -623,7 +623,7 @@ BOOL CMainMap::isEnemy(long nation1, long nation2)
     }
 }
 
-BOOL CMainMap::GetWar(long existLayer, long x, long y, long firstNation, long nearIsland, long *nation)
+BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long near_island, long *nation)
 {
     int nations[5];
     int patterns[5];
@@ -644,11 +644,11 @@ BOOL CMainMap::GetWar(long existLayer, long x, long y, long firstNation, long ne
         for (layerIndex = 0; layerIndex < 5; ++layerIndex)
         {
             long patternValue = (layerIndex < 4) ? m_patterns[layerIndex][x][y] : m_layer[x * 15 + y];
-            if (patternValue != 0 && patternValue != existLayer)
+            if (patternValue != 0 && patternValue != exist_layer)
             {
-                long existNation = GetNationFromLayer(existLayer, x, y, nearIsland, 0);
+                long existNation = GetNationFromLayer(exist_layer, x, y, near_island, 0);
                 long localPattern = 0;
-                long otherNation = GetNationFromLayer(layerIndex, x, y, nearIsland, &localPattern);
+                long otherNation = GetNationFromLayer(layerIndex, x, y, near_island, &localPattern);
                 if (isEnemy(existNation, otherNation))
                 {
                     nations[matchCount] = (int)otherNation;

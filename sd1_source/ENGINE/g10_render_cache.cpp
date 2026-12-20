@@ -321,21 +321,21 @@ int ENGINE_LIGHT_CACHE::AddLight(int layerSlot, int)
 }
 
 // 0x416530: remove the light registered in slot of layerSlot.
-int ENGINE_LIGHT_CACHE::RemoveLight(int layerSlot, int slot)
+int ENGINE_LIGHT_CACHE::RemoveLight(int Layer_code, int id)
 {
     try
     {
-        if (slot < 0)
-            return slot;
+        if (id < 0)
+            return id;
 
-        G10_RENDER_CLUSTER *cluster = &clusters[layerSlot];
+        G10_RENDER_CLUSTER *cluster = &clusters[Layer_code];
         int count = cluster->count;
         if (count <= 0)
             throw g_strTraceRemoveLightNegativeId;
 
         int last = count - 1;
         cluster->count = last;
-        int removeIndex = cluster->ids[slot];
+        int removeIndex = cluster->ids[id];
         int i = last;
         while (i >= removeIndex)
         {
@@ -343,8 +343,8 @@ int ENGINE_LIGHT_CACHE::RemoveLight(int layerSlot, int slot)
             --i;
         }
 
-        int id = cluster->ids[slot];
-        int target = id;
+        int lightId = cluster->ids[id];
+        int target = lightId;
         ENGINE_LIGHT_ITEM *removed = cluster->items[target];
         if (removed)
             delete removed;
@@ -355,7 +355,7 @@ int ENGINE_LIGHT_CACHE::RemoveLight(int layerSlot, int slot)
 
         cluster->items[target] = cluster->items[cluster->count];
         cluster->ids[freeSlot] = target;
-        cluster->ids[slot] = -1;
+        cluster->ids[id] = -1;
         return target;
     }
     catch (char *errorText)

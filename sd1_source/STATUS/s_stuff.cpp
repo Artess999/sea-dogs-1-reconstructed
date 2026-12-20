@@ -659,7 +659,7 @@ dword CSStuff::Realize()
 }
 
 // 0x1000DCA0 (slot 5)
-dword CSStuff::Execute(dword delta)
+dword CSStuff::Execute(dword DeltaTime)
 {
     try
     {
@@ -667,7 +667,7 @@ dword CSStuff::Execute(dword delta)
         GetCursorPoint(&pt);
         BOOL enabled = PlayerView(g_player)->m_freeSkillPoints > 0;
         ((CButton *)m_buttons[6].m_control)->SetState(enabled);
-        m_wrapper->ProcessMessage(&pt, 0x113, delta, 0);
+        m_wrapper->ProcessMessage(&pt, 0x113, DeltaTime, 0);
         return 1;
     }
     catch (int errorCode)
@@ -884,23 +884,23 @@ int CSStuff::CalculateVirtualMoney()
 }
 
 // 0x1000E3E0
-void __fastcall CSStuff::ButtonCallback(CButton *button, char *userData)
+void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
 {
     try
     {
-        CSStuff *self = (CSStuff *)userData;
+        CSStuff *self = (CSStuff *)Temp;
         int shift = 1;
-        int clicked = (button->m_result == 1);
-        int count = button->m_dragStep;
+        int clicked = (b->m_result == 1);
+        int count = b->m_dragStep;
         if (GetAsyncKeyState(VK_SHIFT) < 0)
             shift = 10;
-        button->m_dragStep = 0;
-        button->m_result = 0;
-        BlitImageAuto(self->m_canvasSurface, self->m_buttons[button->m_id].m_surfaces[button->m_state],
-                      button->m_rect.left, button->m_rect.top, 1);
+        b->m_dragStep = 0;
+        b->m_result = 0;
+        BlitImageAuto(self->m_canvasSurface, self->m_buttons[b->m_id].m_surfaces[b->m_state], b->m_rect.left,
+                      b->m_rect.top, 1);
         if (clicked || count)
         {
-            switch (button->m_id)
+            switch (b->m_id)
             {
                 case 0:
                 {
@@ -1069,32 +1069,32 @@ void __fastcall CSStuff::ButtonCallback(CButton *button, char *userData)
 }
 
 // 0x1000E8E0
-void __fastcall CSStuff::EditHelpCallback(CEdit *edit, char *userData)
+void __fastcall CSStuff::EditHelpCallback(CEdit *e, char *Temp)
 {
     try
     {
-        CSStuff *self = (CSStuff *)userData;
+        CSStuff *self = (CSStuff *)Temp;
         char destination[1024];
         self->m_redraw = 1;
-        BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &edit->m_rect, 0, 0, 0);
-        int top = edit->m_rect.top;
-        int lines = edit->m_lineCount;
-        if (lines > edit->m_visibleLines)
-            lines = edit->m_visibleLines;
-        int offset = (edit->m_rect.bottom - top - lines * edit->m_lineHeight) >> 1;
-        int lineIndex = edit->m_topLine;
-        int lineEnd = edit->m_topLine + edit->m_visibleLines;
+        BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &e->m_rect, 0, 0, 0);
+        int top = e->m_rect.top;
+        int lines = e->m_lineCount;
+        if (lines > e->m_visibleLines)
+            lines = e->m_visibleLines;
+        int offset = (e->m_rect.bottom - top - lines * e->m_lineHeight) >> 1;
+        int lineIndex = e->m_topLine;
+        int lineEnd = e->m_topLine + e->m_visibleLines;
         while (lineIndex < lineEnd)
         {
-            if (lineIndex < edit->m_lineCount)
+            if (lineIndex < e->m_lineCount)
             {
-                TEXT_LINE *line = &edit->m_lines[lineIndex];
+                TEXT_LINE *line = &e->m_lines[lineIndex];
                 strncpy(destination, line->start, line->count);
                 destination[line->count] = 0;
-                int y = top + offset + edit->m_lineHeight * (lineIndex - edit->m_topLine);
-                int x = (edit->m_rect.left + edit->m_rect.right) >> 1;
-                STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, self->m_canvasSurface, x, y, 1, 1,
-                                edit->m_color, g_strFormatStr_12, destination);
+                int y = top + offset + e->m_lineHeight * (lineIndex - e->m_topLine);
+                int x = (e->m_rect.left + e->m_rect.right) >> 1;
+                STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, self->m_canvasSurface, x, y, 1, 1, e->m_color,
+                                g_strFormatStr_12, destination);
             }
             ++lineIndex;
         }

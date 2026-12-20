@@ -208,23 +208,23 @@ char *CLogBook::LoadQuestText(const char *name)
 }
 
 // 0x10001F20
-void CLogBook::ListPages(char *text)
+void CLogBook::ListPages(char *t)
 {
     try
     {
-        if (!text)
+        if (!t)
             return;
         int fontId = g_uiFont->GetFontId(m_editPage1->m_fontName, m_editPage1->m_fontSize);
         if (fontId < 0)
             return;
 
         m_lineCount = 0;
-        m_lines[0] = text;
+        m_lines[0] = t;
         int linesPerPage = m_editPage1->m_visibleLines;
         int widthMax = 2 * (m_editPage1->m_rect.right - m_editPage1->m_rect.left) - 0x14;
         STATUS_GLYPH *glyphs = g_uiFont->m_fonts[fontId].glyphs;
         int linesLeft = linesPerPage;
-        char *cursor = text;
+        char *cursor = t;
 
         while (m_lineCount < 0x3FFF)
         {
@@ -479,18 +479,18 @@ dword CLogBook::NewPage(long delta)
 }
 
 // 0x10002650
-dword __fastcall CLogBook::ButtonCallback(CButton *button, CLogBook *self)
+dword __fastcall CLogBook::ButtonCallback(CButton *b, CLogBook *Temp)
 {
     try
     {
-        int oldState = button->m_result;
-        int clicked = (int)button->m_dragStep;
-        button->m_dragStep = 0;
-        button->m_result = 0;
+        int oldState = b->m_result;
+        int clicked = (int)b->m_dragStep;
+        b->m_dragStep = 0;
+        b->m_result = 0;
 
-        int id = button->m_id;
-        int surface = self->m_buttons[id].m_surfaces[button->m_state];
-        BlitImageAuto(self->m_canvasSurface, surface, button->m_rect.left, button->m_rect.top, 1);
+        int id = b->m_id;
+        int surface = Temp->m_buttons[id].m_surfaces[b->m_state];
+        BlitImageAuto(Temp->m_canvasSurface, surface, b->m_rect.left, b->m_rect.top, 1);
 
         if (oldState == 1 || clicked)
         {
@@ -513,17 +513,17 @@ dword __fastcall CLogBook::ButtonCallback(CButton *button, CLogBook *self)
                     break;
                 case 6:
                     if (clicked)
-                        self->NewPage(2 * clicked);
+                        Temp->NewPage(2 * clicked);
                     break;
                 case 7:
                     if (clicked)
-                        self->NewPage(-2 * clicked);
+                        Temp->NewPage(-2 * clicked);
                     break;
                 default:
                     break;
             }
         }
-        self->m_redraw = 1;
+        Temp->m_redraw = 1;
         return 0;
     }
     catch (int errorCode)
@@ -540,17 +540,17 @@ dword __fastcall CLogBook::ButtonCallback(CButton *button, CLogBook *self)
 }
 
 // 0x100027B0
-dword __fastcall CLogBook::EditHelpCallback(CEdit *edit, CLogBook *self)
+dword __fastcall CLogBook::EditHelpCallback(CEdit *e, CLogBook *Temp)
 {
     try
     {
         RECT rc;
-        rc.left = edit->m_rect.left;
-        rc.top = edit->m_rect.top;
-        rc.right = (int)((double)g_scaleXBase * 20.0 + (double)edit->m_rect.right);
-        rc.bottom = edit->m_rect.bottom;
-        self->m_redraw = 1;
-        BlitRect(self->m_canvasSurface, self->m_backgroundSurface, &rc, 0, 0, 0);
+        rc.left = e->m_rect.left;
+        rc.top = e->m_rect.top;
+        rc.right = (int)((double)g_scaleXBase * 20.0 + (double)e->m_rect.right);
+        rc.bottom = e->m_rect.bottom;
+        Temp->m_redraw = 1;
+        BlitRect(Temp->m_canvasSurface, Temp->m_backgroundSurface, &rc, 0, 0, 0);
 
         g_uiFont->m_hasAvg = 1;
         g_uiFont->m_avgR = 0xEF;
@@ -558,20 +558,20 @@ dword __fastcall CLogBook::EditHelpCallback(CEdit *edit, CLogBook *self)
         g_uiFont->m_avgB = 0xB5;
 
         char buffer[1024];
-        int startLine = edit->m_topLine;
-        int endLine = edit->m_visibleLines + edit->m_topLine;
+        int startLine = e->m_topLine;
+        int endLine = e->m_visibleLines + e->m_topLine;
         for (int i = startLine; i < endLine; ++i)
         {
-            if (i >= edit->m_lineCount)
+            if (i >= e->m_lineCount)
                 continue;
-            int len = edit->m_lines[i].count;
+            int len = e->m_lines[i].count;
             if (len > 0x3FF)
                 len = 0x3FF;
-            strncpy(buffer, edit->m_lines[i].start, len);
+            strncpy(buffer, e->m_lines[i].start, len);
             buffer[len] = 0;
-            STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, self->m_canvasSurface, edit->m_rect.left,
-                            edit->m_rect.top + (i - edit->m_topLine) * edit->m_lineHeight, 0, 1, edit->m_color,
-                            g_strFormatStr, buffer);
+            STATUS_DrawText(g_uiFont, e->m_fontName, e->m_fontSize, Temp->m_canvasSurface, e->m_rect.left,
+                            e->m_rect.top + (i - e->m_topLine) * e->m_lineHeight, 0, 1, e->m_color, g_strFormatStr,
+                            buffer);
         }
         g_uiFont->m_hasAvg = 0;
         return 0;

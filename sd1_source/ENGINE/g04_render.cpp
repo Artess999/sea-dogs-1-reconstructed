@@ -717,16 +717,16 @@ int ENGINE_CONTEXT::FillSprite(int index, dword color)
     return 0;
 }
 
-void *ENGINE_CONTEXT::LockSprite(int index)
+void *ENGINE_CONTEXT::LockSprite(int id)
 {
     try
     {
-        if (index < -1 || index >= 0x400)
+        if (id < -1 || id >= 0x400)
             return 0;
-        if (index >= 0 && m_sprites[index] == 0)
+        if (id >= 0 && m_sprites[id] == 0)
             return 0;
 
-        if (index == -1)
+        if (id == -1)
         {
             if (m_lockedScreen != 0)
                 return m_lockedScreen;
@@ -739,16 +739,16 @@ void *ENGINE_CONTEXT::LockSprite(int index)
             return m_lockedScreen;
         }
 
-        if ((lpContext->m_spriteFlags[index] & 2) != 0)
+        if ((lpContext->m_spriteFlags[id] & 2) != 0)
             throw (char *)g_strAttemptLockSystemLockedSprite;
 
-        if ((m_spriteFlags[index] & 1) != 0)
-            return m_sprites[index];
+        if ((m_spriteFlags[id] & 1) != 0)
+            return m_sprites[id];
 
         DDSURFACEDESC2 desc;
         memset(&desc, 0, sizeof(desc));
         desc.dwSize = sizeof(DDSURFACEDESC2);
-        IDirectDrawSurface7 *surface = (IDirectDrawSurface7 *)m_sprites[index];
+        IDirectDrawSurface7 *surface = (IDirectDrawSurface7 *)m_sprites[id];
         if (surface->Lock(0, &desc, 1, 0) != 0)
             return 0;
         return desc.lpSurface;
