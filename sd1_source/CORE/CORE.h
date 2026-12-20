@@ -26,20 +26,6 @@ struct CORE_ENV
     dword flags;         // +0x0A8
 };
 
-typedef dword(__cdecl *CORE_DISPATCH_FN)(void *, ...);
-
-struct CORE_API_VTABLE
-{
-    void *slots_00[0xA8 / 4];            // +0x000 .. +0x0A7
-    void *s42;                           // +0x0A8 (VAPI::v42 thiscall)
-    void *slots_AC[(0xB4 - 0xAC) / 4];   // +0x0AC .. +0x0B3
-    CORE_DISPATCH_FN cmd;                // +0x0B4
-    CORE_DISPATCH_FN event;              // +0x0B8
-    CORE_DISPATCH_FN eventRet;           // +0x0BC
-    void *slots_C0[(0x108 - 0xC0) / 4];  // +0x0C0 .. +0x107
-    void *s66;                           // +0x108 (VAPI::v66 thiscall)
-};
-
 struct CORE_ARG_DESC
 {
     char *name;
@@ -452,16 +438,6 @@ struct CORE_NATION_TABLE
 
 extern CORE_NATION_TABLE g_nationTable;
 #define g_nations g_nationTable.nations
-
-struct CORE_API_OBJECT
-{
-    CORE_API_VTABLE *vtable;  // +0x000
-};
-
-inline CORE_API_VTABLE *CORE_ApiTable(VAPI *api)
-{
-    return reinterpret_cast<CORE_API_OBJECT *>(api)->vtable;
-}
 
 // ---------------------------------------------------------------------------
 // LCORE: main game logic entity (vtable 0x100172F8, size 0x998).

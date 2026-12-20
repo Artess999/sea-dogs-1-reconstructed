@@ -55,7 +55,7 @@ int LCORE::LoadInterface(char *logic, char *sub)
 {
     try
     {
-        CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, g_argTypeLoadInterfaceStart, 1);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadInterfaceStart, 1);
         if (m_paused)
             SetPause(0);
         CORE_VIEW view;
@@ -92,17 +92,17 @@ int LCORE::LoadInterface(char *logic, char *sub)
         if (!m_forceInterfaceReload && !strcmp(m_slots[m_mode].name, logic))
         {
             m_service->SetRenderState(2, 0);
-            CORE_ApiTable(iface)->event(iface, 2001, iface->GetSelectedEntityId(), 0, g_argTypeReuseInterface,
+            VAPI_SEND_MESSAGE_OF(iface)(iface, 2001, iface->GetSelectedEntityId(), 0, g_argTypeReuseInterface,
                                         m_sublevel);
-            CORE_ApiTable(iface)->event(iface, 23, iface->GetSelectedEntityId(), 0, g_argTypeReuseInterfaceReady, 1);
+            VAPI_SEND_MESSAGE_OF(iface)(iface, 23, iface->GetSelectedEntityId(), 0, g_argTypeReuseInterfaceReady, 1);
             if (sub)
             {
-                CORE_ApiTable(iface)->event(iface, 14, iface->GetSelectedEntityId(), 0, g_interfaceSubArgTypeReuse,
+                VAPI_SEND_MESSAGE_OF(iface)(iface, 14, iface->GetSelectedEntityId(), 0, g_interfaceSubArgTypeReuse,
                                             CoreStrLen(sub) + 1, sub);
             }
             m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
             m_api->SetFrameFlags(4);
-            CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, g_argTypeLoadInterfaceEnd, 0);
+            VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadInterfaceEnd, 0);
             m_audio->SetMasterVolume(1.0f);
             return 1;
         }
@@ -148,17 +148,17 @@ int LCORE::LoadInterface(char *logic, char *sub)
         desc.node = node;
         if (node && m_selectedPlayer >= 0)
             node->player = m_players[m_selectedPlayer];
-        CORE_ApiTable(newIface)->event(newIface, 19, m_slots[m_mode].window, 0, g_argTypeCreateInterfaceLayout,
+        VAPI_SEND_MESSAGE_OF(newIface)(newIface, 19, m_slots[m_mode].window, 0, g_argTypeCreateInterfaceLayout,
                                        windowId);
-        CORE_ApiTable(newIface)->event(newIface, 2001, newIface->GetSelectedEntityId(), 0, g_argTypeInterfaceData,
+        VAPI_SEND_MESSAGE_OF(newIface)(newIface, 2001, newIface->GetSelectedEntityId(), 0, g_argTypeInterfaceData,
                                        m_sublevel);
         if (sub)
-            CORE_ApiTable(newIface)->event(newIface, 14, m_slots[m_mode].window, 0, g_interfaceSubArgType,
+            VAPI_SEND_MESSAGE_OF(newIface)(newIface, 14, m_slots[m_mode].window, 0, g_interfaceSubArgType,
                                            CoreStrLen(sub) + 1, sub);
-        CORE_ApiTable(newIface)->event(newIface, 23, newIface->GetSelectedEntityId(), 0, g_argTypeNewInterfaceReady, 1);
+        VAPI_SEND_MESSAGE_OF(newIface)(newIface, 23, newIface->GetSelectedEntityId(), 0, g_argTypeNewInterfaceReady, 1);
         m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
         m_api->SetFrameFlags(4);
-        CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, g_argTypeLoadInterfaceDone, 0);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadInterfaceDone, 0);
         m_audio->SetMasterVolume(1.0f);
         return 1;
     }
@@ -183,7 +183,7 @@ int LCORE::LoadMain(char *logic, char *sub)
 {
     try
     {
-        CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, g_argTypeLoadMainStart, 1);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadMainStart, 1);
         if (m_selectedPlayer >= 0)
         {
             CORE_PLAYER *p = m_players[m_selectedPlayer];
@@ -235,7 +235,7 @@ int LCORE::LoadMain(char *logic, char *sub)
             return 0;
         iface = m_slots[0].iface;
         int shader = iface->CreateEntityDefault(g_shaderWidgetType, 512, 0);
-        CORE_ApiTable(iface)->event(iface, 13, shader, 0, g_shaderEventArgTypes, 1, 1, 2000);
+        VAPI_SEND_MESSAGE_OF(iface)(iface, 13, shader, 0, g_shaderEventArgTypes, 1, 1, 2000);
         if (m_selectedPlayer >= 0)
             m_location = m_players[m_selectedPlayer]->m_profile.location;
         strcpy(m_slots[0].name, logic);
@@ -244,11 +244,11 @@ int LCORE::LoadMain(char *logic, char *sub)
         CORE_UI_NODE *node = (CORE_UI_NODE *)iface->GetEntity(m_slots[0].window);
         if (node && m_selectedPlayer >= 0)
             node->player = m_players[m_selectedPlayer];
-        CORE_ApiTable(iface)->event(iface, 14, iface->GetSelectedEntityId(), 0, 0);
-        CORE_ApiTable(iface)->event(iface, 2009, m_slots[0].window, 0, g_prevLocationArgType, 72, &m_prevLocation);
-        CORE_ApiTable(iface)->event(iface, 3000, m_slots[0].window, 0, g_locationArgType, 72, &m_location);
+        VAPI_SEND_MESSAGE_OF(iface)(iface, 14, iface->GetSelectedEntityId(), 0, 0);
+        VAPI_SEND_MESSAGE_OF(iface)(iface, 2009, m_slots[0].window, 0, g_prevLocationArgType, 72, &m_prevLocation);
+        VAPI_SEND_MESSAGE_OF(iface)(iface, 3000, m_slots[0].window, 0, g_locationArgType, 72, &m_location);
         if (m_interfaceDataSize > 0)
-            CORE_ApiTable(iface)->event(iface, 516, m_slots[0].window, 0, g_interfaceDataArgType, m_interfaceDataSize,
+            VAPI_SEND_MESSAGE_OF(iface)(iface, 516, m_slots[0].window, 0, g_interfaceDataArgType, m_interfaceDataSize,
                                         m_interfaceData);
         m_interfaceDataSize = 0;
         if (m_interfaceData)
@@ -265,7 +265,7 @@ int LCORE::LoadMain(char *logic, char *sub)
             m_questCheckPending = 0;
         }
         LoadCharacters();
-        CORE_ApiTable(iface)->event(iface, 23, iface->GetSelectedEntityId(), 0, g_argTypeMainReady, 1);
+        VAPI_SEND_MESSAGE_OF(iface)(iface, 23, iface->GetSelectedEntityId(), 0, g_argTypeMainReady, 1);
         m_api->SetWorldState(2, m_slots[0].handle, 0);
         m_api->SetFrameFlags(4);
         g_action.SetInterface(m_slots[0].iface, 5000);
@@ -273,7 +273,7 @@ int LCORE::LoadMain(char *logic, char *sub)
         GetLocationText(&m_location, locationText);
         wsprintfA(NewFileName, g_locationTextFormat, locationText);
         g_action.LogMessage((int)m_slots[0].iface, NewFileName);
-        CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, g_argTypeLoadMainEnd, 0);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadMainEnd, 0);
         return 1;
     }
     catch (int e)
@@ -297,7 +297,7 @@ int LCORE::LoadSublevel(char *logic, int sub)
 {
     try
     {
-        CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, g_argTypeLoadSublevelStart, 1);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadSublevelStart, 1);
         CORE_VIEW view;
         view.flags = 16;
         view.unk_A0 = 0;
@@ -338,21 +338,21 @@ int LCORE::LoadSublevel(char *logic, int sub)
         iface = m_slots[2].iface;
         strcpy(m_slots[2].name, logic);
         int shader = iface->CreateEntityDefault(g_sublevelShaderWidgetType, 512, 0);
-        CORE_ApiTable(iface)->event(iface, 13, shader, 0, g_sublevelShaderEventArgTypes, 1, 1, 5000);
+        VAPI_SEND_MESSAGE_OF(iface)(iface, 13, shader, 0, g_sublevelShaderEventArgTypes, 1, 1, 5000);
         m_slots[2].window = iface->CreateEntityDefault(m_slots[2].name, 0, 0);
         iface->SetControlledEntity(m_slots[2].window);
         CORE_UI_NODE *node = (CORE_UI_NODE *)iface->GetEntity(m_slots[2].window);
         if (node && m_selectedPlayer >= 0)
             node->player = m_players[m_selectedPlayer];
-        CORE_ApiTable(iface)->event(iface, 14, iface->GetSelectedEntityId(), 0, 0);
+        VAPI_SEND_MESSAGE_OF(iface)(iface, 14, iface->GetSelectedEntityId(), 0, 0);
         int nodeHandle =
-            (int)CORE_ApiTable(iface)->event(iface, 2001, iface->GetSelectedEntityId(), 0, g_argTypeSublevelNode, sub);
+            (int)VAPI_SEND_MESSAGE_OF(iface)(iface, 2001, iface->GetSelectedEntityId(), 0, g_argTypeSublevelNode, sub);
         CORE_UI_NODE *itemNode = (CORE_UI_NODE *)iface->GetEntity(nodeHandle);
         if (itemNode && m_selectedPlayer >= 0)
             itemNode->player = m_players[m_selectedPlayer];
         m_api->SetWorldState(2, m_slots[2].handle, 0);
         m_api->SetFrameFlags(4);
-        CORE_ApiTable(m_api)->event(m_api, 42, 2, 0, g_argTypeLoadSublevelEnd, 0);
+        VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadSublevelEnd, 0);
         return 1;
     }
     catch (int e)
@@ -433,7 +433,7 @@ int LCORE::LoadCharacters()
                         ++playerIndex;
                         continue;
                     }
-                    int ev = (int)CORE_ApiTable(iface)->event(iface, 2001, iface->GetSelectedEntityId(), 0,
+                    int ev = (int)VAPI_SEND_MESSAGE_OF(iface)(iface, 2001, iface->GetSelectedEntityId(), 0,
                                                               g_argTypeAddCharacter, m_players[playerIndex]);
                     cur->m_profile.nodeHandle = ev;
                     CORE_UI_NODE *node = (CORE_UI_NODE *)iface->GetEntity(ev);
@@ -443,11 +443,11 @@ int LCORE::LoadCharacters()
                         continue;
                     }
                     node->player = m_players[playerIndex];
-                    CORE_ApiTable(iface)->event(iface, 704, iface->GetSelectedEntityId(), 0, g_characterDataArgTypes,
+                    VAPI_SEND_MESSAGE_OF(iface)(iface, 704, iface->GetSelectedEntityId(), 0, g_characterDataArgTypes,
                                                 cur->m_profile.nodeHandle, 12, zeroArgBlock, 12, zeroArgBlock);
                     ++playerIndex;
                 }
-                CORE_ApiTable(iface)->event(iface, 2004, iface->GetSelectedEntityId(), m_id, g_seaWorldDataArgType, 12,
+                VAPI_SEND_MESSAGE_OF(iface)(iface, 2004, iface->GetSelectedEntityId(), m_id, g_seaWorldDataArgType, 12,
                                             zeroArgBlock);
                 return 1;
             }
@@ -464,20 +464,20 @@ int LCORE::LoadCharacters()
                 if (!p)
                     continue;
                 int ev =
-                    (int)CORE_ApiTable(iface)->event(iface, 2001, iface->GetSelectedEntityId(), 0, g_argTypeAddTown, p);
+                    (int)VAPI_SEND_MESSAGE_OF(iface)(iface, 2001, iface->GetSelectedEntityId(), 0, g_argTypeAddTown, p);
                 p->m_profile.nodeHandle = ev;
                 CORE_UI_NODE *node = (CORE_UI_NODE *)iface->GetEntity(ev);
                 if (!node)
                     continue;
                 node->player = p;
-                CORE_ApiTable(iface)->event(iface, 704, iface->GetSelectedEntityId(), 0, g_townDataArgTypes,
+                VAPI_SEND_MESSAGE_OF(iface)(iface, 704, iface->GetSelectedEntityId(), 0, g_townDataArgTypes,
                                             p->m_profile.nodeHandle, 12, zeroArgBlock, 12, zeroArgBlock);
-                CORE_ApiTable(iface)->event(iface, 14, ev, 0, g_argTypeTownData, 0);
+                VAPI_SEND_MESSAGE_OF(iface)(iface, 14, ev, 0, g_argTypeTownData, 0);
                 for (int tk = 0; tk < 4; ++tk)
                     node->data[tk] = rec->data[tk];
-                CORE_ApiTable(iface)->event(iface, 3026, ev, 0, 0);
+                VAPI_SEND_MESSAGE_OF(iface)(iface, 3026, ev, 0, 0);
             }
-            CORE_ApiTable(iface)->event(iface, 2004, iface->GetSelectedEntityId(), m_id, g_landWorldFinalizeArgType, 12,
+            VAPI_SEND_MESSAGE_OF(iface)(iface, 2004, iface->GetSelectedEntityId(), m_id, g_landWorldFinalizeArgType, 12,
                                         zeroArgBlock);
             iface->SetCameraVectors(0, &g_townWorldBlock.fieldValues[0], &g_townWorldBlock.fieldValues[3]);
             CORE_WORLD_STATE *ws = (CORE_WORLD_STATE *)iface->GetCamera(0);
@@ -493,7 +493,7 @@ int LCORE::LoadCharacters()
             return 1;
         }
         int nav = iface->FindEntityByName(g_navigatorWindowName, 0);
-        CORE_ApiTable(iface)->event(iface, 3020, nav);
+        VAPI_SEND_MESSAGE_OF(iface)(iface, 3020, nav, 0, 0);
         m_loadedSeaWorld = 0;
         for (int ci = 0; ci < g_coreTable.count; ++ci)
         {
@@ -501,7 +501,7 @@ int LCORE::LoadCharacters()
             if (!rec->player)
                 continue;
             CORE_PLAYER *p = rec->player;
-            int ev = (int)CORE_ApiTable(iface)->event(iface, 2001, iface->GetSelectedEntityId(), 0,
+            int ev = (int)VAPI_SEND_MESSAGE_OF(iface)(iface, 2001, iface->GetSelectedEntityId(), 0,
                                                       g_argTypeAddCoreCharacter, p);
             p->m_profile.nodeHandle = ev;
             CORE_UI_NODE *node = (CORE_UI_NODE *)iface->GetEntity(ev);
@@ -511,9 +511,9 @@ int LCORE::LoadCharacters()
             p->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
             p->m_pMarqueStates = &g_marqueStates[0];
             p->m_pNationCount = &g_nationTable.count;
-            CORE_ApiTable(iface)->event(iface, 704, iface->GetSelectedEntityId(), 0, g_coreCharacterDataArgTypes,
+            VAPI_SEND_MESSAGE_OF(iface)(iface, 704, iface->GetSelectedEntityId(), 0, g_coreCharacterDataArgTypes,
                                         p->m_profile.nodeHandle, 12, zeroArgBlock, 12, zeroArgBlock);
-            CORE_ApiTable(iface)->event(iface, 14, ev, 0, g_argTypeCoreCharacterData, 0);
+            VAPI_SEND_MESSAGE_OF(iface)(iface, 14, ev, 0, g_argTypeCoreCharacterData, 0);
             memcpy(node->data, rec->data, sizeof(rec->data));
             for (int k = 0; k < 6; ++k)
                 node->fieldValues[k] = node->data[9 + k];
@@ -522,9 +522,9 @@ int LCORE::LoadCharacters()
         {
             CORE_PLAYER *p = g_coreTable.chars[j].player;
             if (p)
-                CORE_ApiTable(iface)->event(iface, 3026, p->m_profile.nodeHandle, 0, 0);
+                VAPI_SEND_MESSAGE_OF(iface)(iface, 3026, p->m_profile.nodeHandle, 0, 0);
         }
-        CORE_ApiTable(iface)->event(iface, 2004, iface->GetSelectedEntityId(), m_id, g_seaWorldFinalizeArgType, 12,
+        VAPI_SEND_MESSAGE_OF(iface)(iface, 2004, iface->GetSelectedEntityId(), m_id, g_seaWorldFinalizeArgType, 12,
                                     zeroArgBlock);
         iface->SetCameraVectors(0, &g_coreTable.world.fieldValues[0], &g_coreTable.world.fieldValues[3]);
         CORE_WORLD_STATE *ws = (CORE_WORLD_STATE *)iface->GetCamera(0);
@@ -545,11 +545,11 @@ int LCORE::LoadCharacters()
             {
                 void *data = node->vtable->getData(node);
                 memcpy(data, g_coreTable.coordData, sizeof(g_coreTable.coordData));
-                CORE_ApiTable(iface)->event(iface, 3026, node->id, 0, 0);
+                VAPI_SEND_MESSAGE_OF(iface)(iface, 3026, node->id, 0, 0);
             }
         }
         int plane = iface->FindEntityByName(g_planeWindowName, 0);
-        CORE_ApiTable(iface)->event(iface, 3026, plane, 0, 0);
+        VAPI_SEND_MESSAGE_OF(iface)(iface, 3026, plane, 0, 0);
         return 1;
     }
     catch (int e)
@@ -589,19 +589,19 @@ int LCORE::OpenDialogTerminal(CORE_PLAYER *player)
     if (iface->FindEntityByName(g_dialogTerminalOpenCheckName, 0) > 0)
         return 0;
     m_dialogWindow = iface->CreateEntityDefault(g_dialogTerminalWindowTitle, 512, 0);
-    CORE_ApiTable(iface)->event(iface, 32, 0, 0, 0);
+    VAPI_SEND_MESSAGE_OF(iface)(iface, 32, 0, 0, 0);
     CORE_PLAYER *p = m_players[idx];
     wsprintfA(NewFileName, g_dialogCharacterPathFormat, p->m_profile.name, p->m_profile.dialog);
     NewFileName[strlen(NewFileName) - 2] = 0;
-    if (CORE_ApiTable(iface)->event(iface, 8, m_dialogWindow, m_id, g_dialogDataArgType, CoreStrLen(NewFileName) + 1,
+    if (VAPI_SEND_MESSAGE_OF(iface)(iface, 8, m_dialogWindow, m_id, g_dialogDataArgType, CoreStrLen(NewFileName) + 1,
                                     NewFileName))
     {
         if (m_dialogWindow > 0)
-            CORE_ApiTable(iface)->cmd(iface, 12, 0, m_dialogWindow, 0);
+            VAPI_SEND_COMMAND_OF(iface)(iface, 12, 0, m_dialogWindow, 0);
         m_dialogWindow = -1;
         return 0;
     }
-    CORE_ApiTable(iface)->event(iface, 6, m_dialogWindow, m_id, g_argTypeDialogTerminal, 0);
+    VAPI_SEND_MESSAGE_OF(iface)(iface, 6, m_dialogWindow, m_id, g_argTypeDialogTerminal, 0);
     m_api->SetupCursor(1, 0);
     m_audio->PlaySoundByName(p->m_profile.name, 0, 0);
     return 1;
@@ -1025,7 +1025,7 @@ int LCORE::HandlePlayerDeath(CORE_PACKET *packet)
             if (m_slots[0].iface)
             {
                 int h = m_slots[0].iface->FindEntityByName(g_cameraFollowWindowNameAlt, 0);
-                CORE_ApiTable(m_slots[0].iface)->event(m_slots[0].iface, 19, h);
+                VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(m_slots[0].iface, 19, h, 0, 0);
             }
             m_sequenceTimer = 10000;
         }
@@ -1093,7 +1093,7 @@ int LCORE::HandlePlayerDeath(CORE_PACKET *packet)
             if (m_slots[0].iface)
             {
                 int h = m_slots[0].iface->FindEntityByName(g_cameraFollowWindowName, 0);
-                CORE_ApiTable(m_slots[0].iface)->event(m_slots[0].iface, 19, h);
+                VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(m_slots[0].iface, 19, h, 0, 0);
             }
             m_sequenceTimer = 0;
         }

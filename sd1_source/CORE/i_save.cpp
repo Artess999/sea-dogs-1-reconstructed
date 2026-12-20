@@ -662,7 +662,7 @@ int LCORE::SaveGame(const char *file)
     VAPI *msgIface = m_slots[0].iface;
     if (msgIface)
     {
-        CORE_ApiTable(msgIface)->event(msgIface, 14, msgIface->FindEntityByName(g_saveGameMessageTerminal, 0), 0,
+        VAPI_SEND_MESSAGE_OF(msgIface)(msgIface, 14, msgIface->FindEntityByName(g_saveGameMessageTerminal, 0), 0,
                                        g_saveGameMessageArgType, (dword)strlen(NewFileName) + 1, NewFileName);
     }
     return 1;
@@ -1099,7 +1099,7 @@ int LCORE::SetPause(int pause)
         VAPI *iface = m_slots[0].iface;
         if (iface)
         {
-            CORE_ApiTable(iface)->event(iface, 14, iface->FindEntityByName(g_pauseTerminal, 0), 0, g_pauseArgType,
+            VAPI_SEND_MESSAGE_OF(iface)(iface, 14, iface->FindEntityByName(g_pauseTerminal, 0), 0, g_pauseArgType,
                                         (dword)strlen(NewFileName) + 1, NewFileName);
         }
         m_api->GetSetTimeScale(m_fadeLevel, 0);
@@ -1112,7 +1112,7 @@ int LCORE::SetPause(int pause)
         VAPI *iface = m_slots[0].iface;
         if (iface)
         {
-            CORE_ApiTable(iface)->event(iface, 14, iface->FindEntityByName(g_unpauseTerminal, 0), 0, g_unpauseArgType,
+            VAPI_SEND_MESSAGE_OF(iface)(iface, 14, iface->FindEntityByName(g_unpauseTerminal, 0), 0, g_unpauseArgType,
                                         (dword)strlen(NewFileName) + 1, NewFileName);
         }
         m_fadeLevel = 1.0f;

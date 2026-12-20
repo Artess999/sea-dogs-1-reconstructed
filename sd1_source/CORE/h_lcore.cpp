@@ -204,7 +204,7 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
                 m_api->SetWorldState(2, m_slots[0].handle, 0);
                 {
                     VAPI *iface = m_slots[0].iface;
-                    CORE_ApiTable(iface)->event(iface, 23, iface->GetSelectedEntityId(), 0,
+                    VAPI_SEND_MESSAGE_OF(iface)(iface, 23, iface->GetSelectedEntityId(), 0,
                                                 g_argTypeRefreshSubInterface, 1);
                     CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
                     if (env && (env->unk_000[20] & 1))
@@ -445,7 +445,7 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
                         m_mode = m_previousMode;
                     m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
                     VAPI *iface = m_slots[m_mode].iface;
-                    CORE_ApiTable(iface)->event(iface, 23, iface->GetSelectedEntityId(), 0,
+                    VAPI_SEND_MESSAGE_OF(iface)(iface, 23, iface->GetSelectedEntityId(), 0,
                                                 g_argTypeRefreshMainInterface, 1);
                     CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
                     if (env && (env->unk_000[20] & 1))
