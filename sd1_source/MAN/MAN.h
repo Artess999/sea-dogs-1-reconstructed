@@ -11,45 +11,8 @@
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
-
-class MAN_SERVICE
-{
-public:
-    virtual ~MAN_SERVICE();
-    virtual dword v01(char *name, float *pos, dword flag);
-    virtual void v02();
-    virtual void v03();
-    virtual void v04();
-    virtual void v05();
-    virtual void v06();
-    virtual void v07();
-    virtual void v08();
-    virtual void v09();
-    virtual void v10();
-    virtual void v11();
-    virtual void v12();
-    virtual void v13();
-    virtual void v14();
-    virtual void v15();
-    virtual void v16();
-    virtual void v17();
-    virtual void v18();
-    virtual double v19(dword handle, float *boundsA, float *boundsB);
-    virtual long v20(dword handle);
-    virtual void *v21(void *points, void *other, dword handle, dword groupIndex);
-    virtual void v22();
-    virtual float v23(dword handle, float value);
-    virtual void v24();
-    virtual void v25();
-    virtual void v26();
-    virtual void v27();
-    virtual void v28();
-    virtual void v29();
-    virtual void v30();
-    virtual void v31();
-    virtual float v32(float *start, float *end, void *hitId, void *hitFlag, void *hitParam, float *out, dword flag,
-                      void *filterList);
-};
+#include "service.h"
+#include "sound_api.h"
 
 // The game info object returned by VAPI::v31; mouse inversion flags at +0xA8.
 struct MAN_GAME_INFO
@@ -78,7 +41,7 @@ struct MAN_ENTITY_OBJ
     float unk_154;       // +0x154
 };
 
-// Segment descriptor returned by MAN_SERVICE::v21.
+// Segment descriptor returned by SERVICE::GetTrack.
 struct MAN_SEGMENT
 {
     byte pad_00[0x20];  // +0x00 .. +0x1F
@@ -232,7 +195,7 @@ public:
     dword unk_22434;            // +0x22434
     byte pad_22438[0x24];       // +0x22438 .. +0x2245B
     VAPI *m_api;                // +0x2245C
-    MAN_SERVICE *m_meshService;  // +0x22460
+    SERVICE *m_meshService;     // +0x22460
     dword m_accumulatedTime;     // +0x22464
     dword m_modelId;            // +0x22468
     dword m_modelHandle;        // +0x2246C
@@ -254,7 +217,7 @@ public:
     float m_lookDeltaY;         // +0x224C0
     float m_mouseY;             // +0x224C4
     float m_cursorY;            // +0x224C8
-    MAN_SERVICE *m_soundService;  // +0x224CC
+    SOUND_API *m_soundService;  // +0x224CC
     byte pad_224D0[0x0C];       // +0x224D0 .. +0x224DB
     dword unk_224DC;            // +0x224DC
     byte pad_224E0[8];          // +0x224E0 .. +0x224E7

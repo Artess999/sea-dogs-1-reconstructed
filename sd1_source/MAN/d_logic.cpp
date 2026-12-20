@@ -184,15 +184,19 @@ void MAN::CheckCollision()
     frontLeftProbe[2] = cos(m_model->angle - 0.78539819f) * 0.39499999955296516 + centerPos[2];
 
     rightHit =
-        m_meshService->v32(centerPos, rightProbe, &m_hitScratch, &m_hitScratch, &m_hitScratch, m_hitOut, 1, targetPair);
-    frontRightHit = m_meshService->v32(centerPos, frontRightProbe, &m_hitScratch, &m_hitScratch, &m_hitScratch,
-                                       m_hitOut, 1, targetPair);
-    centerHit = m_meshService->v32(backProbe, forwardProbe, &m_hitScratch, &m_hitScratch, &m_hitScratch, m_hitOut, 1,
-                                   targetPair);
-    leftHit =
-        m_meshService->v32(centerPos, leftProbe, &m_hitScratch, &m_hitScratch, &m_hitScratch, m_hitOut, 1, targetPair);
-    frontLeftHit = m_meshService->v32(centerPos, frontLeftProbe, &m_hitScratch, &m_hitScratch, &m_hitScratch, m_hitOut,
-                                      1, targetPair);
+        m_meshService->TraceModel((dword)centerPos, (dword)rightProbe, (dword)&m_hitScratch, (dword)&m_hitScratch,
+                                  (dword)&m_hitScratch, (dword)m_hitOut, 1, (dword)targetPair);
+    frontRightHit =
+        m_meshService->TraceModel((dword)centerPos, (dword)frontRightProbe, (dword)&m_hitScratch, (dword)&m_hitScratch,
+                                  (dword)&m_hitScratch, (dword)m_hitOut, 1, (dword)targetPair);
+    centerHit =
+        m_meshService->TraceModel((dword)backProbe, (dword)forwardProbe, (dword)&m_hitScratch, (dword)&m_hitScratch,
+                                  (dword)&m_hitScratch, (dword)m_hitOut, 1, (dword)targetPair);
+    leftHit = m_meshService->TraceModel((dword)centerPos, (dword)leftProbe, (dword)&m_hitScratch, (dword)&m_hitScratch,
+                                        (dword)&m_hitScratch, (dword)m_hitOut, 1, (dword)targetPair);
+    frontLeftHit =
+        m_meshService->TraceModel((dword)centerPos, (dword)frontLeftProbe, (dword)&m_hitScratch, (dword)&m_hitScratch,
+                                  (dword)&m_hitScratch, (dword)m_hitOut, 1, (dword)targetPair);
 
     m_collisionBlocked = 0;
 
@@ -613,14 +617,14 @@ dword MAN::Execute(dword delta)
                     case 66:
                     case 128:
                     case 134:
-                        m_soundService->v01(m_sndNames[1], soundPos, 0);
+                        m_soundService->PlaySoundByName(m_sndNames[1], (dword)soundPos, 0);
                         break;
                     case 22:
                     case 41:
                     case 57:
                     case 73:
                     case 117:
-                        m_soundService->v01(m_sndNames[0], soundPos, 0);
+                        m_soundService->PlaySoundByName(m_sndNames[0], (dword)soundPos, 0);
                         break;
                     default:
                         break;
@@ -634,14 +638,14 @@ dword MAN::Execute(dword delta)
 
                 if (m_actions[m_actionRing[(int)m_actionRingIndex]].start_action
                     == m_actions[m_actionRing[(int)m_actionRingIndex]].end_action)
-                    m_meshService->v23(m_animationHandle, (float)m_actionId);
+                    m_meshService->ComputeAnimation(m_animationHandle, (float)m_actionId);
 
                 dword currentAction = m_actionId;
                 if ((currentAction == 220 || currentAction == 235 || currentAction == 250 || currentAction == 265)
                     && m_actionRing[(int)m_actionRingIndex] == m_actionRing[(int)m_actionRingIndex + 1]
                     && GetAsyncKeyState(16) != 0)
                 {
-                    m_meshService->v23(m_animationHandle, (float)m_actionId);
+                    m_meshService->ComputeAnimation(m_animationHandle, (float)m_actionId);
                 }
                 else
                 {
@@ -651,13 +655,13 @@ dword MAN::Execute(dword delta)
                         dword currentActionId = m_actionId;
                         if (currentActionId == 334)
                         {
-                            m_meshService->v23(m_animationHandle, 334.0f);
+                            m_meshService->ComputeAnimation(m_animationHandle, 334.0f);
                             m_api->Send_Message(0x1539, unk_22C5C, 0, "lb", unk_22C88, (int)unk_22C9D);
                         }
                         else
                         {
                             m_actionId = currentActionId + 1;
-                            m_meshService->v23(m_animationHandle, (float)currentActionId);
+                            m_meshService->ComputeAnimation(m_animationHandle, (float)currentActionId);
                         }
                     }
                     dword reverseActionIndex = m_actionRing[(int)m_actionRingIndex];
@@ -665,7 +669,7 @@ dword MAN::Execute(dword delta)
                     {
                         dword oldActionId = m_actionId;
                         m_actionId = oldActionId - 1;
-                        m_meshService->v23(m_animationHandle, (float)oldActionId);
+                        m_meshService->ComputeAnimation(m_animationHandle, (float)oldActionId);
                     }
                 }
 
