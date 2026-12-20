@@ -7,32 +7,9 @@
 #include "vapi.h"
 #include "service.h"
 #include "log.h"
+#include "engine_views.h"
 
 // ---- engine interfaces used by the module -------------------------------
-
-// The coordinator entity returned by v40("coordinator","coordinator"): the
-// three methods called here are at slots 11, 13 and 15.  The other slots are
-// unknown placeholders that keep the reference vtable offsets.
-class WATER_TRAIL_COORDINATOR
-{
-public:
-    virtual ~WATER_TRAIL_COORDINATOR();
-    virtual void unkSlot04();
-    virtual void unkSlot08();
-    virtual void unkSlot0C();
-    virtual void unkSlot10();
-    virtual void unkSlot14();
-    virtual void unkSlot18();
-    virtual void unkSlot1C();
-    virtual void unkSlot20();
-    virtual void unkSlot24();
-    virtual void unkSlot28();
-    virtual float GetValue(dword id);
-    virtual void unkSlot30();
-    virtual void SetValue(dword id);
-    virtual void unkSlot38();
-    virtual void GetColor(dword id, float *color);
-};
 
 // The sea entity returned by v40("sea",0): WaveHeight is at slot 11
 // (vtable offset 0x2C). Its mesh description pointer is at +0x10.  The other
@@ -339,7 +316,7 @@ public:
 
     VAPI *m_api;                          // +0x158
     SERVICE *m_service2;                  // +0x15C
-    WATER_TRAIL_COORDINATOR *m_service3;  // +0x160
+    COORDINATOR_API *m_service3;          // +0x160
     WATER_TRAIL_CORE m_core;              // +0x164 .. +0x427F
     TRAIL_PARTICLE m_particles[32];       // +0x4280 .. +0x4C7F
     TRAIL_WORLD_ENTITY *shipEntity;       // +0x4C80

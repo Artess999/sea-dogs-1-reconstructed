@@ -34,7 +34,7 @@ dword WATER_TRAIL::Init(void *api)
 
     dword coordId = m_api->v42(g_coordinatorClass, g_coordinatorType);
     if ((int)coordId >= 0)
-        m_service3 = (WATER_TRAIL_COORDINATOR *)m_api->v40(coordId);
+        m_service3 = (COORDINATOR_API *)m_api->v40(coordId);
 
     m_flags = 1;
     dword seaId = m_api->v42(g_seaName, 0);
@@ -118,10 +118,10 @@ dword WATER_TRAIL::f4(dword delta, dword viewIndex)
     color[2] = 255.0f;
     if (m_service3)
     {
-        (void)m_service3->GetValue(3);
-        m_service3->SetValue(0);
-        m_service3->GetColor(2, color);
-        float colorScale = m_service3->GetValue(2) * 255.0f;
+        (void)m_service3->GetFloat(3);
+        m_service3->GetInt(0);
+        m_service3->GetVec3(2, (VEC3 *)color);
+        float colorScale = m_service3->GetFloat(2) * 255.0f;
         color[0] = colorScale * color[0];
         color[1] = colorScale * color[1];
         color[2] = colorScale * color[2];
