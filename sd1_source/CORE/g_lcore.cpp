@@ -62,7 +62,7 @@ int LCORE::LoadInterface(char *logic, char *sub)
         view.flags = 16;
         view.unk_A0 = 1;
         m_api->ChangeMode(&view, 0);
-        m_audio->ControlSound(-1, 0);
+        m_audio->ControlSound((dword)-1, 0);
         m_previousMode = m_mode;
         m_previousViewMode = m_api->GetCursorState(0);
         m_mode = 1;
@@ -91,7 +91,7 @@ int LCORE::LoadInterface(char *logic, char *sub)
             m_renderer->DrawSpriteBlend(0, m_screenTexture, -2, (RECT *)fullRect, (RECT *)fullRect, 0);
         if (!m_forceInterfaceReload && !strcmp(m_slots[m_mode].name, logic))
         {
-            m_service1->SetRenderState(2, 0);
+            m_service->SetRenderState(2, 0);
             CORE_ApiTable(iface)->event(iface, 2001, iface->GetSelectedEntityId(), 0, g_argTypeReuseInterface,
                                         m_sublevel);
             CORE_ApiTable(iface)->event(iface, 23, iface->GetSelectedEntityId(), 0, g_argTypeReuseInterfaceReady, 1);
@@ -130,7 +130,7 @@ int LCORE::LoadInterface(char *logic, char *sub)
         strcpy(m_slots[m_mode].name, logic);
         int newScreen[2];
         m_api->GetScreenSize(newScreen);
-        m_service1->SetRenderState(2, 0);
+        m_service->SetRenderState(2, 0);
         CORE_INTERFACE_DESC desc;
         memset(&desc, 0, sizeof(desc));
         desc.screen[0] = newScreen[0];
@@ -197,10 +197,10 @@ int LCORE::LoadMain(char *logic, char *sub)
         view.flags = 16;
         view.unk_A0 = 0;
         m_api->ChangeMode(&view, 0);
-        m_audio->ControlSound(-1, 0);
+        m_audio->ControlSound((dword)-1, 0);
         if (m_musicPending)
         {
-            m_audio->PlaySound(m_musicName, 0, 0);
+            m_audio->PlaySoundByName(m_musicName, 0, 0);
             m_musicPending = 0;
         }
         if (m_screenTexture >= 0)
@@ -213,7 +213,7 @@ int LCORE::LoadMain(char *logic, char *sub)
         VAPI *iface = m_slots[0].iface;
         CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
         if (env && (env->unk_000[20] & 1))
-            m_service1->SetRenderState(2, 2);
+            m_service->SetRenderState(2, 2);
         g_loadingFrame = 0;
         int tex = m_renderer->LoadSprite(g_loadingScreenPathMain);
         if (tex >= 0)
@@ -303,11 +303,11 @@ int LCORE::LoadSublevel(char *logic, int sub)
         view.unk_A0 = 0;
         m_api->ChangeMode(&view, 0);
         m_previousMode = m_mode;
-        m_audio->ControlSound(-1, 0);
+        m_audio->ControlSound((dword)-1, 0);
         m_audio->ControlMusic(0);
         if (m_musicPending)
         {
-            m_audio->PlaySound(m_musicName, 0, 0);
+            m_audio->PlaySoundByName(m_musicName, 0, 0);
             m_musicPending = 0;
         }
         m_mode = 2;
@@ -315,7 +315,7 @@ int LCORE::LoadSublevel(char *logic, int sub)
         VAPI *iface = m_slots[2].iface;
         CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
         if (env && (env->unk_000[20] & 1))
-            m_service1->SetRenderState(2, 2);
+            m_service->SetRenderState(2, 2);
         g_loadingFrame = 0;
         int tex = m_renderer->LoadSprite(g_loadingScreenPathSublevel);
         if (tex >= 0)
@@ -603,7 +603,7 @@ int LCORE::OpenDialogTerminal(CORE_PLAYER *player)
     }
     CORE_ApiTable(iface)->event(iface, 6, m_dialogWindow, m_id, g_argTypeDialogTerminal, 0);
     m_api->SetupCursor(1, 0);
-    m_audio->PlaySound(p->m_profile.name, 0, 0);
+    m_audio->PlaySoundByName(p->m_profile.name, 0, 0);
     return 1;
 }
 

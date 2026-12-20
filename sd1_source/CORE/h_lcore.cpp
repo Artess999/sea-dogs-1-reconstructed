@@ -208,7 +208,7 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
                                                 g_argTypeRefreshSubInterface, 1);
                     CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
                     if (env && (env->unk_000[20] & 1))
-                        m_service1->SetRenderState(2, 2);
+                        m_service->SetRenderState(2, 2);
                 }
                 m_api->SetupCursor(m_previousViewMode, 0);
                 {
@@ -449,7 +449,7 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
                                                 g_argTypeRefreshMainInterface, 1);
                     CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
                     if (env && (env->unk_000[20] & 1))
-                        m_service1->SetRenderState(2, 2);
+                        m_service->SetRenderState(2, 2);
                     m_api->SetFrameFlags(4);
                     {
                         CORE_VIEW view;

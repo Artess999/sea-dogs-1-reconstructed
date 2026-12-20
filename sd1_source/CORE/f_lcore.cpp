@@ -92,13 +92,13 @@ dword LCORE::Init(void *api)
     g_log = (LOG *)m_api->GetLog();
     try
     {
-        m_service1 = (CORE_SERVICE1 *)m_api->GetService(-1, 2);
-        if (!m_service1)
+        m_service = (SERVICE *)m_api->GetService(-1, 2);
+        if (!m_service)
             return 0;
-        m_renderer = (CORE_RENDER *)m_api->GetService(-1, 1);
+        m_renderer = (API2D *)m_api->GetService(-1, 1);
         if (!m_renderer)
             return 0;
-        m_audio = (CORE_AUDIO *)m_api->GetService(-1, 3);
+        m_audio = (SOUND_API *)m_api->GetService(-1, 3);
         if (!m_audio)
             return 0;
         m_service4 = m_api->GetService(-1, 4);
@@ -203,7 +203,7 @@ void LCORE::Tick(int delta)
         if (m_messageTimer <= 0)
         {
             m_audio->ControlMusic(0);
-            m_audio->LoadMusic(m_message, m_messageFlags & 8);
+            m_audio->PlayMusic(m_message, m_messageFlags & 8);
             m_messageFlags = 0;
             m_message[0] = 0;
         }
@@ -213,7 +213,7 @@ void LCORE::Tick(int delta)
 void LCORE::SetStatusMessage(char *text, int flags, int time)
 {
     char current[256];
-    float progress = m_audio->GetMusicProgress(current);
+    float progress = m_audio->GetMusicProgress((dword)current);
     if (_strcmpi(current, text) || progress < 0.0)
     {
         if (flags & 1)
@@ -248,7 +248,7 @@ void LCORE::SetStatusMessage(char *text, int flags, int time)
             else
             {
                 m_audio->ControlMusic(0);
-                m_audio->LoadMusic(text, 0);
+                m_audio->PlayMusic(text, 0);
                 m_message[0] = 0;
                 m_messageFlags = 0;
                 m_messageTimer = 0;
