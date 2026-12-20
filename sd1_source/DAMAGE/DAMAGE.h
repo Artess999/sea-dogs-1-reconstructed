@@ -228,20 +228,20 @@ public:
 class DAMAGE : public DAMAGE_BASE
 {
 public:
-    virtual dword Init(void *api);
+    virtual dword Init(void *_API);
     virtual dword Execute(dword DeltaTime);
     virtual dword Realize(dword DeltaTime, dword vp_ind);
     virtual dword ProcessMessage(BYTE *pData);
 
-    void SetStain(long geoID, long subObjectIndex, long targetIndex, float x, float y, float z);
+    void SetStain(long geoID, long sobj, long trg, float x, float y, float z);
     void FreeStain(UINT i);
     int FindFreeStain();
     void RestoreStain(long geoID, dword state);
-    void MoveByNormal(UINT groupIndex);
-    void CopyVertex(TSET_VERTEX &destination, MESH_VERTEX &source);
+    void MoveByNormal(UINT iTrg);
+    void CopyVertex(TSET_VERTEX &vd, MESH_VERTEX &vs);
 
-    static dword __fastcall CodeDamageState(int targetIndex, float tx, float ty);
-    static bool __fastcall DecodeDamageState(dword data, int &targetIndex, float &tx, float &ty);
+    static dword __fastcall CodeDamageState(int trg, float tx, float ty);
+    static bool __fastcall DecodeDamageState(dword data, int &trg, float &tx, float &ty);
 
     VAPI *m_api;                  // +0x158
     SERVICE *m_service;           // +0x15C

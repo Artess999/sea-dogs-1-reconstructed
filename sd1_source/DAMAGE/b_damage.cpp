@@ -52,12 +52,12 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return damage;
 }
 
-dword DAMAGE::Init(void *api)
+dword DAMAGE::Init(void *_API)
 {
     try
     {
-        m_api = (VAPI *)api;
-        if (!api)
+        m_api = (VAPI *)_API;
+        if (!_API)
             return 0;
 
         g_log = m_api->GetLog();
@@ -273,11 +273,11 @@ dword DAMAGE::Realize(dword DeltaTime, dword vp_ind)
     }
 }
 
-dword DAMAGE::CodeDamageState(int targetIndex, float tx, float ty)
+dword DAMAGE::CodeDamageState(int trg, float tx, float ty)
 {
     try
     {
-        if (targetIndex >= 0x8000)
+        if (trg >= 0x8000)
             return 0;
         if (tx < -1.0f)
             tx = -1.0f;
@@ -290,7 +290,7 @@ dword DAMAGE::CodeDamageState(int targetIndex, float tx, float ty)
 
         int xByte = (int)(tx * 127.0f) & 0xFF;
         int yByte = (int)(ty * 127.0f) & 0xFF;
-        return xByte | ((yByte | ((targetIndex | 0xFFFF8000) << 8)) << 8);
+        return xByte | ((yByte | ((trg | 0xFFFF8000) << 8)) << 8);
     }
     catch (int e)
     {
@@ -305,7 +305,7 @@ dword DAMAGE::CodeDamageState(int targetIndex, float tx, float ty)
     }
 }
 
-bool DAMAGE::DecodeDamageState(dword data, int &targetIndex, float &tx, float &ty)
+bool DAMAGE::DecodeDamageState(dword data, int &trg, float &tx, float &ty)
 {
     try
     {
@@ -314,7 +314,7 @@ bool DAMAGE::DecodeDamageState(dword data, int &targetIndex, float &tx, float &t
 
         tx = SignedCharToFloat(data & 0xFF) * 0.0078740157f;
         ty = SignedCharToFloat((data >> 8) & 0xFF) * 0.0078740157f;
-        targetIndex = (int)((data >> 16) & 0x7FFF);
+        trg = (int)((data >> 16) & 0x7FFF);
         return true;
     }
     catch (int e)
@@ -669,18 +669,18 @@ static __inline void AddNormal(TSET_VERTEX *v, DAMAGE_VEC3 &n)
     v->z += n.z;
 }
 
-void DAMAGE::MoveByNormal(UINT groupIndex)
+void DAMAGE::MoveByNormal(UINT iTrg)
 {
     try
     {
-        DAMAGE_VEC3 a = MakeEdge(&m_vertices[3 * groupIndex + 1], &m_vertices[3 * groupIndex + 0]);
-        DAMAGE_VEC3 b = MakeEdge(&m_vertices[3 * groupIndex + 2], &m_vertices[3 * groupIndex + 0]);
+        DAMAGE_VEC3 a = MakeEdge(&m_vertices[3 * iTrg + 1], &m_vertices[3 * iTrg + 0]);
+        DAMAGE_VEC3 b = MakeEdge(&m_vertices[3 * iTrg + 2], &m_vertices[3 * iTrg + 0]);
         a = MakeCross(a, b);
         Normalize(a);
         a *= 0.0001f;
-        AddNormal(&m_vertices[3 * groupIndex + 0], a);
-        AddNormal(&m_vertices[3 * groupIndex + 1], a);
-        AddNormal(&m_vertices[3 * groupIndex + 2], a);
+        AddNormal(&m_vertices[3 * iTrg + 0], a);
+        AddNormal(&m_vertices[3 * iTrg + 1], a);
+        AddNormal(&m_vertices[3 * iTrg + 2], a);
     }
     catch (int e)
     {
@@ -695,20 +695,20 @@ void DAMAGE::MoveByNormal(UINT groupIndex)
     }
 }
 
-void DAMAGE::CopyVertex(TSET_VERTEX &destination, MESH_VERTEX &source)
+void DAMAGE::CopyVertex(TSET_VERTEX &vd, MESH_VERTEX &vs)
 {
     try
     {
-        destination.color = 0xFFFFFF;
-        destination.color2 = 0x8F000000;
-        destination.u = source.u;
-        destination.v = source.v;
-        destination.x = source.x;
-        destination.y = source.y;
-        destination.z = source.z;
-        destination.nx = source.nx;
-        destination.ny = source.ny;
-        destination.nz = source.nz;
+        vd.color = 0xFFFFFF;
+        vd.color2 = 0x8F000000;
+        vd.u = vs.u;
+        vd.v = vs.v;
+        vd.x = vs.x;
+        vd.y = vs.y;
+        vd.z = vs.z;
+        vd.nx = vs.nx;
+        vd.ny = vs.ny;
+        vd.nz = vs.nz;
     }
     catch (int e)
     {
