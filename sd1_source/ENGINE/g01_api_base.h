@@ -235,6 +235,8 @@ public:
         return 0;
     }
 
+    // Deliberately void here while module-facing VAPI::Send_Command keeps a
+    // dword result (see COMMON_H/vapi.h); the reference base stub is a bare ret.
     virtual void __cdecl Send_Command(long message, long destination, long source, char *fmt, ...)
     {
     }
