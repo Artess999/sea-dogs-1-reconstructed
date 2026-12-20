@@ -5,6 +5,7 @@
 #include <string.h>
 #include <math.h>
 #include "TOOLS_SHIPEDITOR.h"
+#include "message_cursor.h"
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -188,12 +189,12 @@ int SHIP_EDITOR::BuildUI()
     return 1;
 }
 
-dword SHIP_EDITOR::f4(dword, dword)
+dword SHIP_EDITOR::Realize(dword, dword)
 {
     return 0;
 }
 
-dword SHIP_EDITOR::f5(dword eventType, dword eventCode, dword)
+dword SHIP_EDITOR::ProcessMessage(dword eventType, dword eventCode, dword)
 {
     if (eventType == 0x100 && eventCode == 0x1B)
     {
@@ -203,7 +204,7 @@ dword SHIP_EDITOR::f5(dword eventType, dword eventCode, dword)
     return 0;
 }
 
-dword SHIP_EDITOR::Realize(dword delta)
+dword SHIP_EDITOR::Execute(dword delta)
 {
     UpdateFromControls();
 
@@ -479,13 +480,13 @@ void SHIP_EDITOR::LoadShip(const char *name)
     m_dirty = 0;
 }
 
-dword SHIP_EDITOR::ProcessMessage(MESSAGE *message)
+dword SHIP_EDITOR::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
-    SHIP_EDITOR_MESSAGE_CURSOR cursor = {&message->reserved};
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    SHIP_EDITOR_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
     switch (head.type)
     {
         case 0x38D:

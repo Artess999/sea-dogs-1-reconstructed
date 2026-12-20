@@ -74,7 +74,7 @@ dword MODULE_LOADER::Init(void *api)
     return 1;
 }
 
-dword MODULE_LOADER::Realize(dword delta)
+dword MODULE_LOADER::Execute(dword delta)
 {
 
     if (g_pending)
@@ -88,12 +88,12 @@ dword MODULE_LOADER::Realize(dword delta)
         Entity *entity = (Entity *)m_world->v40(sunId);
 
         if (entity)
-            entity->f4(1, 0);
+            entity->Realize(1, 0);
 
         entity = (Entity *)m_world->v40(m_world->v42("coordinator", 0));
 
         if (entity)
-            entity->Realize(1);
+            entity->Execute(1);
 
         (VAPI_EVENT_OF(m_world))(m_world, 0x0E, sunId, 0, "ffl", 0, 0x40160000, 0, 0, -1);
 
@@ -110,7 +110,7 @@ dword MODULE_LOADER::Realize(dword delta)
         if (entity)
         {
             dword viewportId = (((viewportRect[1] + 1) & 0xFFFF) << 16) ^ ((viewportRect[0] + 1) & 0xFFFF);
-            entity->f5(0x200, 0, viewportId);
+            entity->ProcessMessage(0x200, 0, viewportId);
         }
 
         g_pending = 0;
@@ -119,17 +119,17 @@ dword MODULE_LOADER::Realize(dword delta)
     return 0;
 }
 
-dword MODULE_LOADER::f5(dword, dword, dword)
+dword MODULE_LOADER::ProcessMessage(dword, dword, dword)
 {
     return 0;
 }
 
-dword MODULE_LOADER::ProcessMessage(MESSAGE *message)
+dword MODULE_LOADER::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword MODULE_LOADER::f4(dword, dword)
+dword MODULE_LOADER::Realize(dword, dword)
 {
     return 0;
 }

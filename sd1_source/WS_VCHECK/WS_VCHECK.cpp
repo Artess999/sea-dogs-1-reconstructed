@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string.h>
 #include "WS_VCHECK.h"
+#include "message_cursor.h"
 
 // The engine object the module registers itself with: api slot 0x34 in Init.
 // DrawList refuses to run until it is set.
@@ -143,7 +144,7 @@ void WS_VCHECK::DrawList()
 }
 
 // Slot 4.
-dword WS_VCHECK::f4(dword a, dword b)
+dword WS_VCHECK::Realize(dword a, dword b)
 {
 
     DrawList();
@@ -152,7 +153,7 @@ dword WS_VCHECK::f4(dword a, dword b)
 
 // Slot 5: the window messages forwarded to the widget. Only the button-up
 // message is used, and its two words are the cursor.
-dword WS_VCHECK::f5(dword msg, dword wparam, dword lparam)
+dword WS_VCHECK::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
     if (msg != 0x202)
@@ -184,18 +185,18 @@ dword WS_VCHECK::f5(dword msg, dword wparam, dword lparam)
 // The eleven command handlers (0x385..0x38F) the widget answers. The bodies are
 // written in the reference's emission order (0x38E, 0x38F, 0x38A, 0x385, 0x387,
 // 0x388, 0x38B); only 0x38B falls through to the shared tail and the Layout call.
-dword WS_VCHECK::ProcessMessage(MESSAGE *message)
+dword WS_VCHECK::ProcessMessage(LPBYTE pData)
 {
     long size[2];
     MESSAGE_HEAD head;
     char text[0x104];
     dword list[64];
 
-    if (!message)
+    if (!pData)
         return (dword)-1;
 
-    head = message->head;
-    WS_VCHECK_MESSAGE_CURSOR cursor = {&message->reserved};
+    head = ((MESSAGE_CURSOR *)pData)->head;
+    WS_VCHECK_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch (head.type)
     {

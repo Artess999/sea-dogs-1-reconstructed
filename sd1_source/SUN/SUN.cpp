@@ -7,6 +7,7 @@
 #include <string.h>
 #include <math.h>
 #include "SUN.h"
+#include "message_cursor.h"
 
 // BSS data.
 static dword g_funderTime;
@@ -70,7 +71,7 @@ dword SUN::Init(void *api)
     return 1;
 }
 
-dword SUN::f4(dword, dword viewIndex)
+dword SUN::Realize(dword, dword viewIndex)
 {
 
     int presetIndex = m_presetIndex;
@@ -355,7 +356,7 @@ dword SUN::f4(dword, dword viewIndex)
     return 1;
 }
 
-dword SUN::Realize(dword delta)
+dword SUN::Execute(dword delta)
 {
     dword randomDelay;
     float timeStep;
@@ -648,18 +649,18 @@ void SUN::UpdateWeather()
     }
 }
 
-dword SUN::ProcessMessage(MESSAGE *message)
+dword SUN::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD messageHead = message->head;
+    MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
 
     switch (messageHead.type)
     {
         case 14:
         {
-            SUN_MESSAGE_FIELD *messageFields = (SUN_MESSAGE_FIELD *)&message->reserved;
+            SUN_MESSAGE_FIELD *messageFields = (SUN_MESSAGE_FIELD *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
             m_fade = 10.0f;
             m_time = -messageFields[0].m_float;
             ++messageFields;
@@ -671,7 +672,7 @@ dword SUN::ProcessMessage(MESSAGE *message)
             if (source)
                 source = (SUN_TIME_SOURCE *)(VAPI_EVENT_OF(source))(source, 0xBC5, 5, 0, 0);
             else
-                source = (SUN_TIME_SOURCE *)message;
+                source = (SUN_TIME_SOURCE *)pData;
 
             if (source != 0)
                 m_time = -(source->m_minute * 0.016666668f + source->m_hour);
@@ -725,7 +726,7 @@ dword SUN::ProcessMessage(MESSAGE *message)
 
         case 13:
         {
-            SUN_MESSAGE_FIELD *messageFields = (SUN_MESSAGE_FIELD *)&message->reserved;
+            SUN_MESSAGE_FIELD *messageFields = (SUN_MESSAGE_FIELD *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
             m_fade = 10.0f;
             m_time = -messageFields[0].m_float;
             ++messageFields;

@@ -202,9 +202,9 @@ public:
     SEA_BASE();
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
@@ -241,9 +241,9 @@ public:
     }
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword viewIndex);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword viewIndex);
+    virtual dword ProcessMessage(LPBYTE pData);
     virtual float WaveHeight(float x, float z);
     virtual dword SetSaved(dword value);
     virtual void f9(dword, dword, dword, dword, dword);

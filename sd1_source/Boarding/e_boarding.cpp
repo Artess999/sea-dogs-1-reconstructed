@@ -5,6 +5,7 @@
 #include <string.h>
 #include <math.h>
 #include "Boarding.h"
+#include "message_cursor.h"
 
 // ---------------------------------------------------------------------------
 // CBoarding construction / destruction
@@ -90,15 +91,15 @@ dword CBoarding::Init(void *api)
     }
 }
 
-dword CBoarding::ProcessMessage(MESSAGE *message)
+dword CBoarding::ProcessMessage(LPBYTE data)
 {
     try
     {
-        if (message->head.type != 0x7D1)
+        if (((MESSAGE_CURSOR *)data)->head.type != 0x7D1)
             return 0;
-        if (message->reserved == (dword)m_realPlayer)
+        if (((MESSAGE_CURSOR *)data)->payload.word.word0 == (dword)m_realPlayer)
             return 0;
-        dword result = InitPlayers((PLAYER *)m_realPlayer, (PLAYER *)message->reserved);
+        dword result = InitPlayers((PLAYER *)m_realPlayer, (PLAYER *)((MESSAGE_CURSOR *)data)->payload.word.word0);
         if (!result)
             Release();
         return result;
@@ -116,11 +117,11 @@ dword CBoarding::ProcessMessage(MESSAGE *message)
     }
 }
 
-dword CBoarding::f5(dword msg, dword wParam, dword lParam)
+dword CBoarding::ProcessMessage(dword Msg, dword wParam, dword lParam)
 {
     try
     {
-        switch (msg)
+        switch (Msg)
         {
             case 0x100:
                 if (!m_battleOn)
@@ -171,7 +172,7 @@ dword CBoarding::f5(dword msg, dword wParam, dword lParam)
     }
 }
 
-dword CBoarding::f4(dword delta, dword code)
+dword CBoarding::Realize(dword DeltaTime, dword viewport_code)
 {
     try
     {
@@ -195,17 +196,17 @@ dword CBoarding::f4(dword delta, dword code)
     }
 }
 
-dword CBoarding::Realize(dword delta)
+dword CBoarding::Execute(dword DeltaTime)
 {
     try
     {
-        float rawDelta = (float)delta;
-        float seconds = (float)delta * 0.001f;
+        float rawDelta = (float)DeltaTime;
+        float seconds = (float)DeltaTime * 0.001f;
         m_totalTime = seconds + m_totalTime;
 
         if (m_introTimer >= 0)
         {
-            int timer = m_introTimer + (int)delta;
+            int timer = m_introTimer + (int)DeltaTime;
             m_introTimer = timer;
             if (timer > 2000)
             {
@@ -227,7 +228,7 @@ dword CBoarding::Realize(dword delta)
                 if (m_battleOn)
                 {
                     if (m_endKeyDelay > 0)
-                        m_endKeyDelay -= (int)delta;
+                        m_endKeyDelay -= (int)DeltaTime;
                     if (m_orbitSpeed >= 1.0f)
                     {
                         m_orbitSpeed = 1.0f;
@@ -245,13 +246,13 @@ dword CBoarding::Realize(dword delta)
                     float dx = m_cameraDirection ? orbitStep * -0.2f : orbitStep * 0.2f;
                     float dy = orbitStep * 0.0099999998f;
                     m_camera.AddDelta(dx, dy);
-                    m_battleTimeLeft -= (int)delta;
+                    m_battleTimeLeft -= (int)DeltaTime;
                     if (m_battleTimeLeft < 0)
                         EndBoarding();
 
                     if (m_lightObj)
                     {
-                        m_lightTimer += (int)delta;
+                        m_lightTimer += (int)DeltaTime;
                         if (m_lightTimer > 50)
                         {
                             m_lightObj->unk_18 = 0x3F800000;
@@ -271,7 +272,7 @@ dword CBoarding::Realize(dword delta)
 
                     if (m_startTimer >= 0)
                     {
-                        m_startTimer -= (int)delta;
+                        m_startTimer -= (int)DeltaTime;
                     }
                     else if (!m_started)
                     {
@@ -303,7 +304,7 @@ dword CBoarding::Realize(dword delta)
                         {
                             if (m_hitTimer > 0)
                             {
-                                m_hitTimer -= (int)delta;
+                                m_hitTimer -= (int)DeltaTime;
                             }
                             else
                             {

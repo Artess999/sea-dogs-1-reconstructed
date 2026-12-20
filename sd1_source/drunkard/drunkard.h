@@ -127,9 +127,9 @@ public:
     DRUNKARD_BASE();
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
 
@@ -172,10 +172,10 @@ public:
     }
 
     virtual dword Init(void *api);
+    virtual dword f2(dword delta);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword delta);
-    virtual dword f5(dword, dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword ProcessMessage(dword, dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     void LoadAnimSet(const char *filename);
 

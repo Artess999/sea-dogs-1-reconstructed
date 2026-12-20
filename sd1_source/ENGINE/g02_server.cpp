@@ -795,7 +795,7 @@ void ENGINE_SERVER::Realize()
             {
                 if (m_config.unk_A0)
                     lpContext->FillSprite(-1, 0);
-                m_coreModule->f4(m_delta, 0);
+                m_coreModule->Realize(m_delta, 0);
                 lpContext->FlipFrameSimple();
             }
         }
@@ -957,7 +957,7 @@ void ENGINE_SERVER::Realize_Layers()
             if (state == 1 || state == 3)
             {
                 if (core->m_exclusiveEntity)
-                    core->m_exclusiveEntity->f4(m_delta, 0);
+                    core->m_exclusiveEntity->Realize(m_delta, 0);
                 continue;
             }
 
@@ -1028,7 +1028,7 @@ void ENGINE_SERVER::Realize_Layers()
                     g_renderTicks = ReadTimestamp();
                     if (item->m.m_flags & 1)
                     {
-                        item->f4(m_delta, (dword)li);
+                        item->Realize(m_delta, (dword)li);
                     }
                     else
                     {
@@ -1044,7 +1044,7 @@ void ENGINE_SERVER::Realize_Layers()
             if (core->m_layerMode == 2)
             {
                 if (core->m_exclusiveEntity)
-                    core->m_exclusiveEntity->f4(m_delta, 0);
+                    core->m_exclusiveEntity->Realize(m_delta, 0);
             }
         }
 
@@ -1160,7 +1160,7 @@ void ENGINE_SERVER::ProcessSystemMessages()
         if (m_coreModule)
         {
             for (int j = 0; j < m_eventCount; ++j)
-                m_coreModule->f5(m_events[j].message, m_events[j].wParam, m_events[j].lParam);
+                m_coreModule->ProcessMessage(m_events[j].message, m_events[j].wParam, m_events[j].lParam);
         }
 
         for (int k = 0; k < m_coreCount; ++k)
@@ -1565,7 +1565,7 @@ void *ENGINE_SERVER::TransferMessage(MESSAGE *message)
             return ProcessSystemMessage(message);
 
         if (m_coreModule)
-            return (void *)m_coreModule->ProcessMessage(message);
+            return (void *)m_coreModule->ProcessMessage((LPBYTE)message);
         return 0;
     }
     catch (...)

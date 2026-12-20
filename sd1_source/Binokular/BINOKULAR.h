@@ -28,7 +28,7 @@ class BINOKULAR : public Entity
 {
 public:
     virtual dword Init(void *api);
-    virtual dword f4(dword a, dword b);
+    virtual dword Realize(dword a, dword b);
 
     void SetQuad(TEXTURED_SPRITE_FACE *q, float x, float y, float u, float v, float w, float h, dword color,
                  dword back);

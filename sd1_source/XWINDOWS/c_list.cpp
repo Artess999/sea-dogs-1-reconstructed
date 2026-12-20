@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <string.h>
 #include "XWINDOWS.h"
+#include "message_cursor.h"
 
 static char g_slineTf[] = "sline.tf";
 static char g_slineGrayTf[] = "sline_gray.tf";
@@ -205,13 +206,13 @@ void WS_LIST::Draw()
     }
 }
 
-dword WS_LIST::f4(dword delta, dword b)
+dword WS_LIST::Realize(dword delta, dword b)
 {
 
     if (!m_enabled)
         return 0;
 
-    m_bgChild->f4(delta, b);
+    m_bgChild->Realize(delta, b);
 
     if (m_scrollUpPressed)
     {
@@ -261,13 +262,13 @@ dword WS_LIST::f4(dword delta, dword b)
     return 0;
 }
 
-dword WS_LIST::ProcessMessage(MESSAGE *message)
+dword WS_LIST::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return (dword)-1;
 
-    MESSAGE_HEAD msg = message->head;
-    XWINDOWS_MESSAGE_CURSOR cursor = {&message->reserved};
+    MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
+    XWINDOWS_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch ((long)msg.type)
     {
@@ -276,7 +277,7 @@ dword WS_LIST::ProcessMessage(MESSAGE *message)
             dword value = *cursor.words;
             m_enabled = value;
             dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x398, 0, m_id, g_l398, value);
-            m_bgChild->ProcessMessage((MESSAGE *)ev);
+            m_bgChild->ProcessMessage((LPBYTE)ev);
             return 0;
         }
 
@@ -290,7 +291,7 @@ dword WS_LIST::ProcessMessage(MESSAGE *message)
             dword value = *cursor.words;
             m_flags = value;
             dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x385, 0, m_id, g_l385, value);
-            m_bgChild->ProcessMessage((MESSAGE *)ev);
+            m_bgChild->ProcessMessage((LPBYTE)ev);
             return 0;
         }
 
@@ -318,7 +319,7 @@ dword WS_LIST::ProcessMessage(MESSAGE *message)
             ++cursor.words;
             m_normRect = *cursor.rect;
             dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x387, 0, m_id, g_s387, 0x10, &m_normRect);
-            m_bgChild->ProcessMessage((MESSAGE *)ev);
+            m_bgChild->ProcessMessage((LPBYTE)ev);
 
             long size[2];
             m_api->v29(size);
@@ -377,7 +378,7 @@ dword WS_LIST::ProcessMessage(MESSAGE *message)
             memcpy(text, cursor.text, len);
 
             dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x388, 0, m_id, g_s388, strlen(text) + 1, text);
-            m_bgChild->ProcessMessage((MESSAGE *)ev);
+            m_bgChild->ProcessMessage((LPBYTE)ev);
             return 0;
         }
 
@@ -400,7 +401,7 @@ dword WS_LIST::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword WS_LIST::f5(dword msg, dword wparam, dword lparam)
+dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     if (!m_enabled)
         return 0;
@@ -433,7 +434,7 @@ dword WS_LIST::f5(dword msg, dword wparam, dword lparam)
                 m_inside = 0;
 
             dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x397, 0, m_id, g_l397, (dword)m_inside);
-            m_bgChild->ProcessMessage((MESSAGE *)ev);
+            m_bgChild->ProcessMessage((LPBYTE)ev);
 
             if ((float)x > m_upRect.left && (float)x < m_upRect.right && (float)y > m_upRect.top
                 && (float)y < m_upRect.bottom)
@@ -469,7 +470,7 @@ dword WS_LIST::f5(dword msg, dword wparam, dword lparam)
                 m_inside = 0;
 
             dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x397, 0, m_id, g_l397, (dword)m_inside);
-            m_bgChild->ProcessMessage((MESSAGE *)ev);
+            m_bgChild->ProcessMessage((LPBYTE)ev);
 
             m_scrollDnPressed = 0;
             m_scrollUpPressed = 0;
@@ -531,7 +532,7 @@ dword WS_LIST::f5(dword msg, dword wparam, dword lparam)
             }
 
             dword ev = (VAPI_EVENT_RET_OF(m_api))(m_api, 0x397, 0, m_id, g_l397, (dword)m_inside);
-            m_bgChild->ProcessMessage((MESSAGE *)ev);
+            m_bgChild->ProcessMessage((LPBYTE)ev);
             return 0;
         }
 

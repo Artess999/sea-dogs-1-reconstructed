@@ -45,8 +45,8 @@ public:
     }
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword ProcessMessage(LPBYTE pData);
 
 private:
     dword m_field4;      // +0x004

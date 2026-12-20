@@ -6,6 +6,7 @@
 #include <fstream.h>
 #include "SAIL.h"
 #include "vapi.h"
+#include "message_cursor.h"
 
 void InitNoise()
 {
@@ -102,17 +103,17 @@ dword SAIL_BASE::Init(void *api)
     return 1;
 }
 
-dword SAIL_BASE::Realize(dword delta)
+dword SAIL_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword SAIL_BASE::f4(dword delta, dword viewIndex)
+dword SAIL_BASE::Realize(dword delta, dword viewIndex)
 {
     return 1;
 }
 
-dword SAIL_BASE::ProcessMessage(MESSAGE *message)
+dword SAIL_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -408,10 +409,10 @@ float SAIL::BlockRandom(int index)
 // SAIL::ProcessMessage
 // ---------------------------------------------------------------------------
 
-dword SAIL::ProcessMessage(MESSAGE *message)
+dword SAIL::ProcessMessage(LPBYTE pData)
 {
-    MESSAGE_HEAD head = message->head;
-    SAIL_PAYLOAD *payload = (SAIL_PAYLOAD *)&message->reserved;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    SAIL_PAYLOAD *payload = (SAIL_PAYLOAD *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
     switch (head.type)
     {
         case 14:
@@ -624,7 +625,7 @@ dword SAIL::ProcessMessage(MESSAGE *message)
 // SAIL::f4
 // ---------------------------------------------------------------------------
 
-dword SAIL::f4(dword delta, dword viewIndex)
+dword SAIL::Realize(dword delta, dword viewIndex)
 {
     int viewportId = (int)m_api->v73(viewIndex);
     if (m_cloth)
@@ -692,7 +693,7 @@ dword SAIL::f4(dword delta, dword viewIndex)
 // SAIL::Realize
 // ---------------------------------------------------------------------------
 
-dword SAIL::Realize(dword delta)
+dword SAIL::Execute(dword delta)
 {
     m_lodTimer += delta;
     m_windTimer += delta;

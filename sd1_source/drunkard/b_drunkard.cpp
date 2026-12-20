@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "drunkard.h"
+#include "message_cursor.h"
 
 static char g_worldFormat[] = "RESOURCE\\WORLDS\\%s";
 static char g_model[] = "model";
@@ -71,23 +72,23 @@ dword DRUNKARD::Init(void *api)
     return 1;
 }
 
-dword DRUNKARD::Execute(dword delta)
+dword DRUNKARD::f2(dword delta)
 {
     return 1;
 }
 
-dword DRUNKARD::f5(dword, dword, dword)
+dword DRUNKARD::ProcessMessage(dword, dword, dword)
 {
     return 0;
 }
 
-dword DRUNKARD::ProcessMessage(MESSAGE *message)
+dword DRUNKARD::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
-    DRUNKARD_MESSAGE_CURSOR cursor = {&message->reserved};
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    DRUNKARD_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch (head.type)
     {
@@ -188,7 +189,7 @@ dword DRUNKARD::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword DRUNKARD::Realize(dword delta)
+dword DRUNKARD::Execute(dword delta)
 {
     if (!m_active)
         return 1;

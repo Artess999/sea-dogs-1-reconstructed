@@ -1535,13 +1535,13 @@ char g_strWriteBinaryMode[4];
 // ?Init@Entity@@UAEKPAX@Z
 
 // FUNCTION: RANSACK 0x10002170 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@Entity@@UAEKPAE@Z
 
 // FUNCTION: RANSACK 0x10002180 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z
 
 // FUNCTION: RANSACK 0x10002190 SYMBOL
-// ?f5@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEKKKK@Z
 
 // FUNCTION: RANSACK 0x100021a0 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
@@ -1583,16 +1583,16 @@ char g_strWriteBinaryMode[4];
 // ?RansackSwitchScreen@@YIHH@Z
 
 // FUNCTION: RANSACK 0x10002ba0 SYMBOL
-// ?Realize@RansackEntity@@UAEKK@Z
+// ?Execute@RansackEntity@@UAEKK@Z
 
 // FUNCTION: RANSACK 0x10002dd0 SYMBOL
-// ?f4@RansackEntity@@UAEKKK@Z
+// ?Realize@RansackEntity@@UAEKKK@Z
 
 // FUNCTION: RANSACK 0x10002e50 SYMBOL
-// ?ProcessMessage@RansackEntity@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@RansackEntity@@UAEKPAE@Z
 
 // FUNCTION: RANSACK 0x10002f80 SYMBOL
-// ?f5@RansackEntity@@UAEKKKK@Z
+// ?ProcessMessage@RansackEntity@@UAEKKKK@Z
 
 // FUNCTION: RANSACK 0x10002fb0 SYMBOL
 // ?RansackLayoutPositions@@YIHPBDPAUtagRECT@@PAH2@Z

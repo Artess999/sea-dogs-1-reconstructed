@@ -17,17 +17,17 @@ dword PLANE_BASE::Init(void *api)
     return 1;
 }
 
-dword PLANE_BASE::Realize(dword delta)
+dword PLANE_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword PLANE_BASE::f4(dword, dword)
+dword PLANE_BASE::Realize(dword, dword)
 {
     return 1;
 }
 
-dword PLANE_BASE::ProcessMessage(MESSAGE *message)
+dword PLANE_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

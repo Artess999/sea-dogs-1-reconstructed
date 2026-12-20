@@ -54,9 +54,9 @@ class ANIMAL_BASE : public Entity
 public:
     ANIMAL_BASE();
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(dword posX, dword posY, dword posZ, dword angleX, dword angleY, dword angleZ);
 
@@ -90,8 +90,8 @@ class ANIMAL : public ANIMAL_BASE
 {
 public:
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     dword m_frameCount;     // +0x158 texture frame count
     dword m_frameClock;     // +0x15C 100 ms clock

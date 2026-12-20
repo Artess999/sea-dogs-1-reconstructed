@@ -4,6 +4,7 @@
 #include <math.h>
 #include <string.h>
 #include "coordinator.h"
+#include "message_cursor.h"
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format; it is reached through the interface's own table.
@@ -71,12 +72,12 @@ dword COORDINATOR::Init(void *api)
     return 1;
 }
 
-dword COORDINATOR::Execute(dword delta)
+dword COORDINATOR::f2(dword delta)
 {
     return 1;
 }
 
-dword COORDINATOR::Realize(dword delta)
+dword COORDINATOR::Execute(dword delta)
 {
 
     if (m_cheatCursor)
@@ -143,12 +144,12 @@ dword COORDINATOR::Realize(dword delta)
     return 1;
 }
 
-dword COORDINATOR::ProcessMessage(MESSAGE *message)
+dword COORDINATOR::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == 0xBD2)
     {
@@ -161,7 +162,7 @@ dword COORDINATOR::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword COORDINATOR::f5(dword msg, dword wparam, dword lparam)
+dword COORDINATOR::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
     if (msg == 0x100)
@@ -245,7 +246,7 @@ fail:
     return 0;
 }
 
-dword COORDINATOR::f4(dword, dword)
+dword COORDINATOR::Realize(dword, dword)
 {
     return 0;
 }

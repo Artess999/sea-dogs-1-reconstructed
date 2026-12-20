@@ -38,9 +38,9 @@ class FIREPLACE2_BASE : public Entity
 public:
     FIREPLACE2_BASE();
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(dword posX, dword posY, dword posZ, dword dirX, dword dirY, dword dirZ);
 
@@ -75,9 +75,9 @@ class FIREPLACE2 : public FIREPLACE2_BASE
 public:
     virtual ~FIREPLACE2();
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword delta, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword delta, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     char pad_158[4];           // +0x158 .. +0x15B
     long m_textureHandle;      // +0x15C "fire2.tf" texture handle

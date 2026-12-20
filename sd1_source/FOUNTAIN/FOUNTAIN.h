@@ -1,6 +1,7 @@
 #ifndef _FOUNTAIN_H_
 #define _FOUNTAIN_H_
 
+#include <windows.h>
 #include <string.h>
 #include "d_types.h"
 #include "vec3.h"
@@ -168,9 +169,9 @@ public:
     }
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword delta, dword viewIndex);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword delta, dword viewIndex);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     void Spawn(float x, float y);
 

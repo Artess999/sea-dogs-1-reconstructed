@@ -34,17 +34,17 @@ dword WATER_TRAIL_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword WATER_TRAIL_BASE::Realize(dword delta)
+dword WATER_TRAIL_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword WATER_TRAIL_BASE::ProcessMessage(MESSAGE *message)
+dword WATER_TRAIL_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword WATER_TRAIL_BASE::f4(dword, dword)
+dword WATER_TRAIL_BASE::Realize(dword, dword)
 {
     return 1;
 }

@@ -6,6 +6,7 @@
 #include <math.h>
 #include <fstream.h>
 #include "CINEMA.h"
+#include "message_cursor.h"
 
 static int g_previousFrameIndex = -1;
 static int g_transitionTimer = 1000;
@@ -187,12 +188,12 @@ dword CINEMA::Init(void *api)
     return 1;
 }
 
-dword CINEMA::f4(dword wParam, dword lParam)
+dword CINEMA::Realize(dword wParam, dword lParam)
 {
     return 1;
 }
 
-dword CINEMA::f5(dword message, dword wParam, dword lParam)
+dword CINEMA::ProcessMessage(dword message, dword wParam, dword lParam)
 {
     if (message != 0x100)
     {
@@ -206,16 +207,16 @@ dword CINEMA::f5(dword message, dword wParam, dword lParam)
     return 1;
 }
 
-dword CINEMA::ProcessMessage(MESSAGE *message)
+dword CINEMA::ProcessMessage(LPBYTE pData)
 {
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     if (head.type == 0x0E)
     {
-        int count = (int)message->reserved;
+        int count = (int)((MESSAGE_CURSOR *)pData)->payload.word.word0;
         if (count > 0 && count < 0x80)
         {
             char buffer[0x80];
-            memcpy(buffer, &message->argument, count);
+            memcpy(buffer, &((MESSAGE_CURSOR *)pData)->payload.word.word1, count);
             Load(buffer);
             m_service2->v15(0.1f);
         }
@@ -266,7 +267,7 @@ void CINEMA::Load(const char *name)
 }
 
 // 0x100012e0
-dword CINEMA::Realize(dword delta)
+dword CINEMA::Execute(dword delta)
 {
     if (m_state == 0)
         return 1;
@@ -330,14 +331,14 @@ dword CINEMA::Realize(dword delta)
         CINEMA_FRAME *frame = m_frames[m_currentFrame];
         int frameResult = 0;
         if (frame)
-            frameResult = frame->Realize(delta);
+            frameResult = frame->Execute(delta);
         int previousFrame = m_currentFrame;
         if (frameResult)
         {
             if (frameResult > 0)
                 Dispatch(frameResult, 0);
             if (m_currentFrame != previousFrame)
-                m_frames[m_currentFrame]->Realize(delta);
+                m_frames[m_currentFrame]->Execute(delta);
             if (frameResult < 0)
             {
                 m_seekTime = -frameResult;
@@ -1087,7 +1088,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             m_api->v46(0x0E, (dword)cinemaSunId, 0, (char *)&g_emptyFormat);
             CINEMA_MODEL_OBJ *sunModel = (CINEMA_MODEL_OBJ *)m_api->v40((dword)cinemaSunId);
             if (sunModel)
-                sunModel->f4(50, (dword)m_view);
+                sunModel->Realize(50, (dword)m_view);
             return 0;
         }
         case 4:
@@ -1530,7 +1531,7 @@ float CINEMA_FRAME::LerpAngle(float blend, float startAngle, float endAngle)
 }
 
 // 0x10004110
-dword CINEMA_FRAME::Realize(dword delta)
+dword CINEMA_FRAME::Execute(dword delta)
 {
     if (!m_state || m_done)
         return 0;

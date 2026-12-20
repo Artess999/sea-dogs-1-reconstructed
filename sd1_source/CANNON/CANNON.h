@@ -9,6 +9,7 @@
 #include "idf.h"
 #include "entity.h"
 #include "message.h"
+#include "message_cursor.h"
 #include "vapi.h"
 #include "service.h"
 #include "log.h"
@@ -219,11 +220,11 @@ class CANNON_ENTITY
 public:
     virtual ~CANNON_ENTITY();
     virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
-    virtual dword f5(dword, dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword f2(dword delta);
+    virtual dword Execute(dword DeltaTime);
+    virtual dword Realize(dword DeltaTime, dword viewportCode);
+    virtual dword ProcessMessage(LPBYTE pMData);
+    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
     virtual dword LoadState(dword state);
     virtual dword CreateState(dword state, dword mode);
 
@@ -326,7 +327,7 @@ struct CANNON_MESSAGE_0E
 // Typed cursor over the message payload.
 union CANNON_MESSAGE_CURSOR
 {
-    MESSAGE *message;
+    MESSAGE_CURSOR *cursor;
     dword *words;
     float *floats;
     char *chars;
@@ -404,9 +405,9 @@ public:
     }
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
@@ -437,9 +438,9 @@ public:
     }
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f5(dword iMsg, dword wParam, dword lParam);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword dtime);
+    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
+    virtual dword ProcessMessage(LPBYTE pMData);
 
     float CalculateAngleForCannon(int bort, float angle);
     float CalculateAngle(int bort, float angle);

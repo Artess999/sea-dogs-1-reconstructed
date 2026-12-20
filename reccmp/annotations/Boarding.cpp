@@ -8,25 +8,25 @@
 // FUNCTION: Boarding 0x10001000 SYMBOL
 // ??0CBOARDING_BASE@@QAE@XZ
 // FUNCTION: Boarding 0x10001050 SYMBOL
-// ?f4@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEKKK@Z
 // FUNCTION: Boarding 0x10001060 SYMBOL
-// ?f5@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: Boarding 0x10001070 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: Boarding 0x10001090 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: Boarding 0x100010a0 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@Entity@@UAEKPAE@Z
 // FUNCTION: Boarding 0x100010b0 SYMBOL
 // ?Init@CBOARDING_BASE@@UAEKPAX@Z
 // FUNCTION: Boarding 0x100010c0 SYMBOL
-// ?ProcessMessage@CBOARDING_BASE@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@CBOARDING_BASE@@UAEKPAE@Z
 // FUNCTION: Boarding 0x100010d0 SYMBOL
 // ?SetAllValues@CBOARDING_BASE@@UAEKMMMMMM@Z
 // FUNCTION: Boarding 0x10001120 SYMBOL
 // ?SetValue@CBOARDING_BASE@@UAEKKM@Z
 // FUNCTION: Boarding 0x10001140 SYMBOL
-// ?f4@CBOARDING_BASE@@UAEKKK@Z
+// ?Realize@CBOARDING_BASE@@UAEKKK@Z
 // FUNCTION: Boarding 0x10001150 SYMBOL
 // ??0CBOARDING_ACTOR@@QAE@PAVCBOARDING_HOOK@@PAVPLAYER@@PAVCBOARDING_HUD@@@Z
 // FUNCTION: Boarding 0x10001240 SYMBOL
@@ -78,13 +78,13 @@
 // FUNCTION: Boarding 0x10002570 SYMBOL
 // ?Init@CBoarding@@UAEKPAX@Z
 // FUNCTION: Boarding 0x100026f0 SYMBOL
-// ?ProcessMessage@CBoarding@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@CBoarding@@UAEKPAE@Z
 // FUNCTION: Boarding 0x100027d0 SYMBOL
-// ?f5@CBoarding@@UAEKKKK@Z
+// ?ProcessMessage@CBoarding@@UAEKKKK@Z
 // FUNCTION: Boarding 0x10002970 SYMBOL
-// ?f4@CBoarding@@UAEKKK@Z
+// ?Realize@CBoarding@@UAEKKK@Z
 // FUNCTION: Boarding 0x10002a40 SYMBOL
-// ?Realize@CBoarding@@UAEKK@Z
+// ?Execute@CBoarding@@UAEKK@Z
 // FUNCTION: Boarding 0x10003000 SYMBOL
 // ?InitPlayers@CBoarding@@QAEEPAVPLAYER@@0@Z
 // FUNCTION: Boarding 0x10003c80 SYMBOL

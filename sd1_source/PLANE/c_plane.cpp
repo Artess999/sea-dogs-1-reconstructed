@@ -4,6 +4,7 @@
 #include <string.h>
 #include <math.h>
 #include "PLANE.h"
+#include "message_cursor.h"
 
 union PLANE_ORDER_DATA
 {
@@ -627,7 +628,7 @@ int PLANE::UpdateShipEffects()
     return m_count;
 }
 
-dword PLANE::Realize(dword delta)
+dword PLANE::Execute(dword delta)
 {
     int i;
     if (m_currentShip)
@@ -918,29 +919,31 @@ int PLANE::UpdateTactics()
     return ProcessEngagements();
 }
 
-dword PLANE::ProcessMessage(MESSAGE *message)
+dword PLANE::ProcessMessage(LPBYTE pData)
 {
     int i;
-    if (!message)
+    if (!pData)
         return 0;
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     int messageType = (int)head.type;
     switch (messageType)
     {
         case 2007:
-            SetShipOrder((int)head.source, (int)message->reserved, &message->argument);
+            SetShipOrder((int)head.source, (int)((MESSAGE_CURSOR *)pData)->payload.word.word0,
+                         &((MESSAGE_CURSOR *)pData)->payload.word.word1);
             ProcessEngagements();
             return 1;
         case 2000:
-            HandleCommand2000((int)head.source, (int)message->reserved, &message->argument);
+            HandleCommand2000((int)head.source, (int)((MESSAGE_CURSOR *)pData)->payload.word.word0,
+                              &((MESSAGE_CURSOR *)pData)->payload.word.word1);
             return 1;
         case 2004:
             m_active = 1;
             return 1;
         case 2026:
-            m_currentId = (int)message->reserved;
+            m_currentId = (int)((MESSAGE_CURSOR *)pData)->payload.word.word0;
             {
-                PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->v40(message->reserved);
+                PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->v40(((MESSAGE_CURSOR *)pData)->payload.word.word0);
                 if (entity)
                 {
                     m_currentShip = entity->m_ship;
@@ -952,7 +955,7 @@ dword PLANE::ProcessMessage(MESSAGE *message)
         case 2300:
             for (i = 0; i < m_count; ++i)
             {
-                if (m_records[i].m_id == (int)message->reserved)
+                if (m_records[i].m_id == (int)((MESSAGE_CURSOR *)pData)->payload.word.word0)
                     return (dword)&m_records[i];
             }
             return 0;
@@ -960,19 +963,19 @@ dword PLANE::ProcessMessage(MESSAGE *message)
             m_mode = 1;
             return 1;
         case 516:
-            memcpy(&m_command, &message->argument, sizeof(m_command));
+            memcpy(&m_command, &((MESSAGE_CURSOR *)pData)->payload.word.word1, sizeof(m_command));
             return 1;
         case 21:
             switch (head.command)
             {
                 case 1:
-                    AddShip((int)message->argument);
+                    AddShip((int)((MESSAGE_CURSOR *)pData)->payload.word.word1);
                     return 1;
                 case 2:
                 {
                     for (i = 0; i < m_count; ++i)
                     {
-                        if ((int)message->argument == m_records[i].m_id)
+                        if ((int)((MESSAGE_CURSOR *)pData)->payload.word.word1 == m_records[i].m_id)
                         {
                             int lastIndex = m_count - 1;
                             m_records[i] = m_records[lastIndex];
@@ -1088,7 +1091,7 @@ int PLANE::IsHostile(int idA, int idB)
     return 0;
 }
 
-dword PLANE::f5(dword, dword, dword)
+dword PLANE::ProcessMessage(dword, dword, dword)
 {
     return 0;
 }

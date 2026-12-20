@@ -2191,7 +2191,7 @@ char g_crewAmountEmptyText[4];
 
 // Module functions.
 // FUNCTION: STATUS 0x10001000 SYMBOL
-// ?Execute@Entity@@UAEKK@Z
+// ?f2@Entity@@UAEKK@Z
 
 // FUNCTION: STATUS 0x10001010 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z
@@ -2200,7 +2200,7 @@ char g_crewAmountEmptyText[4];
 // ?Init@Entity@@UAEKPAX@Z
 
 // FUNCTION: STATUS 0x10001030 SYMBOL
-// ?f5@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEKKKK@Z
 
 // FUNCTION: STATUS 0x10001040 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
@@ -2347,16 +2347,16 @@ char g_crewAmountEmptyText[4];
 // ?STATUS_SwitchScreen@@YIXH@Z
 
 // FUNCTION: STATUS 0x10004ae0 SYMBOL
-// ?Realize@STATUS@@UAEKK@Z
+// ?Execute@STATUS@@UAEKK@Z
 
 // FUNCTION: STATUS 0x10005000 SYMBOL
-// ?f4@STATUS@@UAEKKK@Z
+// ?Realize@STATUS@@UAEKKK@Z
 
 // FUNCTION: STATUS 0x100050f0 SYMBOL
-// ?ProcessMessage@STATUS@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@STATUS@@UAEKPAE@Z
 
 // FUNCTION: STATUS 0x10005200 SYMBOL
-// ?f5@STATUS@@UAEKKKK@Z
+// ?ProcessMessage@STATUS@@UAEKKKK@Z
 
 // FUNCTION: STATUS 0x100052b0 SYMBOL
 // ?STATUS_ParseRect@@YIXPBDPAUtagRECT@@PAH2@Z

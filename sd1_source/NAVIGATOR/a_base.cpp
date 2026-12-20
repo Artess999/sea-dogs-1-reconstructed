@@ -18,17 +18,17 @@ dword NAVIGATOR_BASE::Init(void *)
     return 1;
 }
 
-dword NAVIGATOR_BASE::Realize(dword)
+dword NAVIGATOR_BASE::Execute(dword)
 {
     return 0;
 }
 
-dword NAVIGATOR_BASE::f4(dword, dword)
+dword NAVIGATOR_BASE::Realize(dword, dword)
 {
     return 1;
 }
 
-dword NAVIGATOR_BASE::ProcessMessage(MESSAGE *)
+dword NAVIGATOR_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

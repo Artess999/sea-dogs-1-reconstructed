@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "FIRE2.h"
+#include "message_cursor.h"
 
 FIRE2_BASE::FIRE2_BASE()
 {
@@ -19,12 +20,12 @@ dword FIRE2_BASE::Init(void *api)
     return 1;
 }
 
-dword FIRE2_BASE::Realize(dword delta)
+dword FIRE2_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FIRE2_BASE::ProcessMessage(MESSAGE *message)
+dword FIRE2_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -46,7 +47,7 @@ dword FIRE2_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FIRE2_BASE::f4(dword, dword)
+dword FIRE2_BASE::Realize(dword, dword)
 {
     return 1;
 }
@@ -101,7 +102,7 @@ dword FIRE2::Init(void *api)
     return 1;
 }
 
-dword FIRE2::f4(dword, dword)
+dword FIRE2::Realize(dword, dword)
 {
 
     VEC3_UNION pos;
@@ -128,13 +129,13 @@ dword FIRE2::f4(dword, dword)
     return 1;
 }
 
-dword FIRE2::ProcessMessage(MESSAGE *message)
+dword FIRE2::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return -1;
 
-    MESSAGE_HEAD head = message->head;
-    FIRE2_MESSAGE_CURSOR cursor = {&message->reserved};
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    FIRE2_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     if (head.type == 0x0E)
     {
@@ -165,7 +166,7 @@ dword FIRE2::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword FIRE2::Realize(dword delta)
+dword FIRE2::Execute(dword delta)
 {
     if (!m_ready)
         return -1;

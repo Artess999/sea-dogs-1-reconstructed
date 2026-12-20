@@ -281,7 +281,7 @@ void CANNON::Fire()
                             dword msg = m_api->v47(2007, m_ship->m_entityId, 0, g_strFormatLl_2, 5, record->id);
                             CANNON_ENTITY *plane = (CANNON_ENTITY *)m_api->v40((dword)m_planeId);
                             if (plane)
-                                plane->ProcessMessage((MESSAGE *)msg);
+                                plane->ProcessMessage((LPBYTE)msg);
                         }
                     }
                 }
@@ -336,7 +336,7 @@ void CANNON::Fire()
                         dword msg = m_api->v47(2007, m_ship->m_entityId, 0, g_strFormatLl_3, 5, m_fortCannonId);
                         CANNON_ENTITY *plane = (CANNON_ENTITY *)m_api->v40((dword)m_planeId);
                         if (plane)
-                            plane->ProcessMessage((MESSAGE *)msg);
+                            plane->ProcessMessage((LPBYTE)msg);
                     }
                 }
             }
@@ -430,7 +430,7 @@ void CANNON::Fire()
                 dword msg = m_api->v47(2007, m_ship->m_entityId, 0, g_strFormatLl_4, 5, m_aimTargetId);
                 CANNON_ENTITY *plane = (CANNON_ENTITY *)m_api->v40((dword)m_planeId);
                 if (plane)
-                    plane->ProcessMessage((MESSAGE *)msg);
+                    plane->ProcessMessage((LPBYTE)msg);
             }
         }
 

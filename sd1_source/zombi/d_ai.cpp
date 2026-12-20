@@ -6,7 +6,7 @@
 #include <math.h>
 #include "ZOMBI.h"
 
-dword ZOMBI::Execute(dword delta)
+dword ZOMBI::f2(dword delta)
 {
     return 1;
 }
@@ -530,7 +530,7 @@ void ZOMBI::AddTrajectoryPoint(float x, float z)
 // Main per-frame update (slot 3) and keyboard/collision hook (slot 4).
 // ---------------------------------------------------------------------------
 
-dword ZOMBI::Realize(dword delta)
+dword ZOMBI::Execute(dword delta)
 {
     if (!m_modelReady)
         return 1;
@@ -835,7 +835,7 @@ dword ZOMBI::Realize(dword delta)
     return 1;
 }
 
-dword ZOMBI::f4(dword delta, dword viewIndex)
+dword ZOMBI::Realize(dword delta, dword viewIndex)
 {
     float hitScratch;
     float rightHit, leftHit, baseHighHit, baseLowHit, lowHit;

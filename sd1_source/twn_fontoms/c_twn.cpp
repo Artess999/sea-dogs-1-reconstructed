@@ -5,6 +5,7 @@
 #include <string.h>
 #include <math.h>
 #include "TWN_FONTOMS.h"
+#include "message_cursor.h"
 
 extern const double g_dist2;
 extern const float g_zeroF;
@@ -88,14 +89,14 @@ dword TWN_FONTOMS::Init(void *api)
     return 0;
 }
 
-dword TWN_FONTOMS::ProcessMessage(MESSAGE *message)
+dword TWN_FONTOMS::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
-        return (dword)message;
+    if (!pData)
+        return (dword)pData;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     TWN_FONTOMS_MESSAGE_CURSOR cursor;
-    cursor.words = &message->reserved;
+    cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
     if (head.type == 0x7E9)
     {
         m_contextId = *cursor.words++;
@@ -111,7 +112,7 @@ dword TWN_FONTOMS::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword TWN_FONTOMS::f5(dword, dword, dword)
+dword TWN_FONTOMS::ProcessMessage(dword, dword, dword)
 {
     return 1;
 }
@@ -279,7 +280,7 @@ void TWN_FONTOMS::UpdateDirection(dword)
     }
 }
 
-dword TWN_FONTOMS::Realize(dword delta)
+dword TWN_FONTOMS::Execute(dword delta)
 {
     if (!m_active)
         return 1;
@@ -380,7 +381,7 @@ void TWN_FONTOMS::SetQueue(int action1, int action2, int action3, int action4)
         m_queue[((signed char)m_slot + 4) % 15] = action4;
 }
 
-dword TWN_FONTOMS::Execute(dword delta)
+dword TWN_FONTOMS::f2(dword delta)
 {
     return 1;
 }

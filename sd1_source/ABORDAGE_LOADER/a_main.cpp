@@ -5,6 +5,7 @@
 #include <string.h>
 #include <math.h>
 #include "ABORDAGE_LOADER.h"
+#include "message_cursor.h"
 
 // Module strings in reference .data order.
 static char g_toolbarWhiteTexture[28] = "toolbar\\white-zapolnenie.tf";
@@ -186,7 +187,7 @@ dword ABORDAGE_LOADER::Init(void *api)
     return 1;
 }
 
-dword ABORDAGE_LOADER::Realize(dword)
+dword ABORDAGE_LOADER::Execute(dword)
 {
 
     POINT cursorPoint;
@@ -316,7 +317,7 @@ dword ABORDAGE_LOADER::Realize(dword)
     return 1;
 }
 
-dword ABORDAGE_LOADER::f4(dword, dword eventId)
+dword ABORDAGE_LOADER::Realize(dword, dword eventId)
 {
 
     if (m_world.api->v73(eventId) != 0)
@@ -393,24 +394,24 @@ dword ABORDAGE_LOADER::f4(dword, dword eventId)
     return 1;
 }
 
-dword ABORDAGE_LOADER::f5(dword, dword, dword)
+dword ABORDAGE_LOADER::ProcessMessage(dword, dword, dword)
 {
     return 1;
 }
 
-dword ABORDAGE_LOADER::ProcessMessage(MESSAGE *message)
+dword ABORDAGE_LOADER::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     switch (head.type)
     {
         case 0x0E:
         {
-            m_world.entity1Id = message->reserved;
-            m_world.entity2Id = message->argument;
+            m_world.entity1Id = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            m_world.entity2Id = ((MESSAGE_CURSOR *)pData)->payload.word.word1;
 
             m_world.entity1 = (ABORDAGE_ENTITY *)m_world.api->v40(m_world.entity1Id);
             m_world.entity2 = (ABORDAGE_ENTITY *)m_world.api->v40(m_world.entity2Id);

@@ -37,9 +37,9 @@ class ITEM_BASE : public Entity
 public:
     ITEM_BASE();
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float posX, float posY, float posZ, float dirX, float dirY, float dirZ);
 
@@ -73,8 +73,8 @@ class ITEM : public ITEM_BASE
 {
 public:
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     virtual ~ITEM()
     {

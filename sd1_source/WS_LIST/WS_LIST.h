@@ -28,9 +28,9 @@ public:
     }
 
     virtual dword Init(void *api);
-    virtual dword f4(dword delta, dword b);
-    virtual dword f5(dword msg, dword wparam, dword lparam);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Realize(dword delta, dword b);
+    virtual dword ProcessMessage(dword msg, dword wparam, dword lparam);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     void Draw();
     void UpdateHoverFace(long index);

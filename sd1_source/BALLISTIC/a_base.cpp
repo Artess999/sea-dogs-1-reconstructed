@@ -34,17 +34,17 @@ dword BALLISTIC_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword BALLISTIC_BASE::Realize(dword delta)
+dword BALLISTIC_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword BALLISTIC_BASE::ProcessMessage(MESSAGE *message)
+dword BALLISTIC_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword BALLISTIC_BASE::f4(dword, dword)
+dword BALLISTIC_BASE::Realize(dword, dword)
 {
     return 1;
 }

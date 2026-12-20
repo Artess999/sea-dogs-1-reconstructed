@@ -5,6 +5,7 @@
 #include <string.h>
 #include <math.h>
 #include "CINEMASUN.h"
+#include "message_cursor.h"
 
 // Module string data (placed in .data like the reference literals).
 static char g_coordinatorClass[] = "coordinator";
@@ -62,17 +63,17 @@ dword CINEMASUN::Init(void *api)
     return 1;
 }
 
-dword CINEMASUN::Realize(dword delta)
+dword CINEMASUN::Execute(dword delta)
 {
     return 1;
 }
 
-dword CINEMASUN::f5(dword, dword, dword)
+dword CINEMASUN::ProcessMessage(dword, dword, dword)
 {
     return 1;
 }
 
-dword CINEMASUN::f4(dword, dword)
+dword CINEMASUN::Realize(dword, dword)
 {
 
     if (!m_active)
@@ -91,18 +92,18 @@ dword CINEMASUN::f4(dword, dword)
     return 1;
 }
 
-dword CINEMASUN::ProcessMessage(MESSAGE *message)
+dword CINEMASUN::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return -1;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     switch (head.type)
     {
         case 0x4020:
         {
-            MESSAGE_PAYLOAD_WORD *payload = (MESSAGE_PAYLOAD_WORD *)&message->reserved;
+            MESSAGE_PAYLOAD_WORD *payload = (MESSAGE_PAYLOAD_WORD *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
             int index = (int)payload->word0;
             if (index > 0 && index < m_count)
             {
@@ -117,7 +118,7 @@ dword CINEMASUN::ProcessMessage(MESSAGE *message)
         case 0x0E:
             if (head.id == 0x13C)
             {
-                CINEMASUN_MESSAGE_STATE *payload = (CINEMASUN_MESSAGE_STATE *)message;
+                CINEMASUN_MESSAGE_STATE *payload = (CINEMASUN_MESSAGE_STATE *)pData;
                 CINEMASUN_COMPACT_STATE *state = &payload->state;
 
                 memset(&m_current, 0, sizeof(m_current));
@@ -146,7 +147,8 @@ dword CINEMASUN::ProcessMessage(MESSAGE *message)
             }
             else if (head.id == 0x58)
             {
-                CINEMASUN_MESSAGE_SEA *payload = (CINEMASUN_MESSAGE_SEA *)&message->argument;
+                CINEMASUN_MESSAGE_SEA *payload =
+                    (CINEMASUN_MESSAGE_SEA *)&((MESSAGE_CURSOR *)pData)->payload.word.word1;
                 m_current.m_seaAmplitude = payload->m_seaAmplitude;
                 m_current.m_seaFrequency = payload->m_seaFrequency;
                 m_current.m_waterTransparency = payload->m_waterTransparency;
@@ -161,7 +163,7 @@ dword CINEMASUN::ProcessMessage(MESSAGE *message)
 
         case 0x0D:
         {
-            MESSAGE_PAYLOAD_FLOAT *payload = (MESSAGE_PAYLOAD_FLOAT *)&message->reserved;
+            MESSAGE_PAYLOAD_FLOAT *payload = (MESSAGE_PAYLOAD_FLOAT *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
             float value = payload->value;
             for (int presetSlot = 0; presetSlot < m_count - 1; ++presetSlot)
             {

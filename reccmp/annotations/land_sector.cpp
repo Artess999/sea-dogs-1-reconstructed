@@ -8,7 +8,7 @@
 // FUNCTION: land_sector 0x10001020 SYMBOL
 // ?LoadState@Entity@@UAEKK@Z
 // FUNCTION: land_sector 0x10001030 SYMBOL
-// ?f5@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: land_sector 0x10001040 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: land_sector 0x10001060
@@ -50,15 +50,15 @@
 // FUNCTION: land_sector 0x10001b20 SYMBOL
 // ?Init@LAND_SECTOR@@UAEKPAX@Z
 // FUNCTION: land_sector 0x10001df0 SYMBOL
-// ?Execute@LAND_SECTOR@@UAEKK@Z
+// ?f2@LAND_SECTOR@@UAEKK@Z
 // FUNCTION: land_sector 0x10001e10 SYMBOL
-// ?Realize@LAND_SECTOR@@UAEKK@Z
+// ?Execute@LAND_SECTOR@@UAEKK@Z
 // FUNCTION: land_sector 0x10002770 SYMBOL
-// ?f5@LAND_SECTOR@@UAEKKKK@Z
+// ?ProcessMessage@LAND_SECTOR@@UAEKKKK@Z
 // FUNCTION: land_sector 0x10002830 SYMBOL
-// ?ProcessMessage@LAND_SECTOR@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@LAND_SECTOR@@UAEKPAE@Z
 // FUNCTION: land_sector 0x100033e0 SYMBOL
-// ?f4@LAND_SECTOR@@UAEKKK@Z
+// ?Realize@LAND_SECTOR@@UAEKKK@Z
 // FUNCTION: land_sector 0x100033f0 SYMBOL
 // ?Check_dlg@LAND_SECTOR@@QAEHMMM@Z
 // FUNCTION: land_sector 0x100035c0 SYMBOL

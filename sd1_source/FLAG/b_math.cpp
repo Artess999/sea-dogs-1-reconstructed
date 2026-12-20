@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "FLAG.h"
+#include "message_cursor.h"
 
 // Vector helper: out = left + right with w = 1.
 FLAG_VEC4 &__fastcall FLAG_AddVectors(FLAG_VEC4 &out, const FLAG_VEC4 &left, const FLAG_VEC4 &right)
@@ -93,16 +94,16 @@ void FLAG::UpdateWave(dword delta)
 }
 
 // Message processing (0x10003530): types 13 and single-character commands.
-dword FLAG::ProcessMessage(MESSAGE *message)
+dword FLAG::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD messageHead = message->head;
+    MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
     if (messageHead.type != 13)
         return 0;
 
-    byte command = ((FLAG_PACKED_MESSAGE *)message)->command;
+    byte command = ((FLAG_PACKED_MESSAGE *)pData)->command;
     dword result = 0;
     switch (command)
     {
@@ -121,7 +122,7 @@ dword FLAG::ProcessMessage(MESSAGE *message)
         break;
         case 'K':
         {
-            FLAG_PACKED_WORD *payload = (FLAG_PACKED_WORD *)message;
+            FLAG_PACKED_WORD *payload = (FLAG_PACKED_WORD *)pData;
             FLAG_MESH *mesh = m_mesh;
             word colorValue = payload->value;
             FLAG_FACE *face = mesh->faces;
@@ -139,7 +140,7 @@ dword FLAG::ProcessMessage(MESSAGE *message)
         break;
         case 'L':
         {
-            FLAG_PACKED_DWORD *payload = (FLAG_PACKED_DWORD *)message;
+            FLAG_PACKED_DWORD *payload = (FLAG_PACKED_DWORD *)pData;
             m_angleOffset = payload->value;
             result = 1;
         }

@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "EXPLOSION_X.h"
+#include "message_cursor.h"
 
 // EXPLOSION_X.dll: the exported entity and the two module-global singletons.
 // The derived entity allocates group objects on demand and delegates update
@@ -35,19 +36,19 @@ dword EXPLOSION_X::Init(void *api)
     return 1;
 }
 
-dword EXPLOSION_X::ProcessMessage(MESSAGE *message)
+dword EXPLOSION_X::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == 0x0E)
     {
-        EXPLOSION_X_MSG *msg = (EXPLOSION_X_MSG *)message;
+        EXPLOSION_X_MSG *msg = (EXPLOSION_X_MSG *)pData;
         VEC3 origin = msg->pos;
 
-        if (message->reserved != 0x0C)
+        if (((MESSAGE_CURSOR *)pData)->payload.word.word0 != 0x0C)
             return 0;
 
         dword index = 0;
@@ -74,7 +75,7 @@ dword EXPLOSION_X::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword EXPLOSION_X::Realize(dword delta)
+dword EXPLOSION_X::Execute(dword delta)
 {
     for (dword i = 0; i < m_groupCount; ++i)
         m_groups[i]->Update((float)delta * 0.001f);
@@ -82,7 +83,7 @@ dword EXPLOSION_X::Realize(dword delta)
     return 0;
 }
 
-dword EXPLOSION_X::f4(dword, dword)
+dword EXPLOSION_X::Realize(dword, dword)
 {
 
     for (dword i = 0; i < m_groupCount; ++i)

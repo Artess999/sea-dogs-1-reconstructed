@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "ACTION_EDITOR.h"
+#include "message_cursor.h"
 
 WIDGET_OBJECT *g_widget = 0;
 char g_fileName[260] = "";
@@ -76,27 +77,27 @@ dword ACTION_EDITOR::Init(void *api)
     return 1;
 }
 
-dword ACTION_EDITOR::Realize(dword delta)
+dword ACTION_EDITOR::Execute(dword delta)
 {
     m_building = 0;
     return 0;
 }
 
-dword ACTION_EDITOR::f5(dword msg, dword wparam, dword lparam)
+dword ACTION_EDITOR::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     if (msg == 0x100 && wparam == 0x1B)
         (VAPI_EVENT_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
     return 0;
 }
 
-dword ACTION_EDITOR::ProcessMessage(MESSAGE *message)
+dword ACTION_EDITOR::ProcessMessage(LPBYTE pData)
 {
-    if (m_building || !message)
+    if (m_building || !pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     ACTION_EDITOR_MESSAGE_CURSOR cursor;
-    cursor.words = &message->reserved;
+    cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
     switch ((int)head.type)
     {
@@ -342,7 +343,7 @@ dword ACTION_EDITOR::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword ACTION_EDITOR::f4(dword, dword)
+dword ACTION_EDITOR::Realize(dword, dword)
 {
     return 0;
 }

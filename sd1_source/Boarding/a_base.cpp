@@ -21,12 +21,12 @@ dword CBOARDING_BASE::Init(void *api)
     return 1;
 }
 
-dword CBOARDING_BASE::Realize(dword delta)
+dword CBOARDING_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword CBOARDING_BASE::ProcessMessage(MESSAGE *message)
+dword CBOARDING_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -48,7 +48,7 @@ dword CBOARDING_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword CBOARDING_BASE::f4(dword delta, dword code)
+dword CBOARDING_BASE::Realize(dword delta, dword code)
 {
     return 1;
 }

@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <string.h>
 #include "WS_HMENU.h"
+#include "message_cursor.h"
 
 // The row height the module caches from the screen width in Init.
 static float g_rowHeight = 0;
@@ -119,7 +120,7 @@ dword WS_HMENU::Init(void *api)
 }
 
 // Realize only refreshes the cursor position the engine keeps.
-dword WS_HMENU::Realize(dword delta)
+dword WS_HMENU::Execute(dword delta)
 {
 
     POINT point;
@@ -130,7 +131,7 @@ dword WS_HMENU::Realize(dword delta)
 
 // Draw the bar: the background quad for the whole rectangle, then every row,
 // the selected one with its own highlight box.
-dword WS_HMENU::f4(dword a, dword b)
+dword WS_HMENU::Realize(dword a, dword b)
 {
 
     if (!m_ready)
@@ -216,13 +217,13 @@ void WS_HMENU::Layout()
 }
 
 // The six handlers (0x385, 0x387, 0x388, 0x38A, 0x38B) the bar answers.
-dword WS_HMENU::ProcessMessage(MESSAGE *message)
+dword WS_HMENU::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return (dword)-1;
 
-    MESSAGE_HEAD msg = message->head;
-    WS_HMENU_MESSAGE_CURSOR cursor = {&message->reserved};
+    MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
+    WS_HMENU_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
     char text[0x104];
 
     switch (msg.type)
@@ -293,7 +294,7 @@ dword WS_HMENU::ProcessMessage(MESSAGE *message)
 // The pointer drives the selection: a movement tracks the row under the
 // cursor, a press inside it arms the bar and a release inside the selected
 // row tells the owner (0x38D).
-dword WS_HMENU::f5(dword msg, dword wparam, dword lparam)
+dword WS_HMENU::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
     POINT point;

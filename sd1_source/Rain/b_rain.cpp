@@ -88,7 +88,7 @@ dword RAIN::Init(void *api)
     return 1;
 }
 
-dword RAIN::f4(dword, dword)
+dword RAIN::Realize(dword, dword)
 {
 
     DrawDrops();
@@ -225,7 +225,7 @@ void RAIN::DrawDrops()
     m_service->v27(0x0E, 1);
 }
 
-dword RAIN::Realize(dword delta)
+dword RAIN::Execute(dword delta)
 {
     VEC3 viewPos = m_view->pos;
     float deltaSeconds = (float)delta * 0.001f;

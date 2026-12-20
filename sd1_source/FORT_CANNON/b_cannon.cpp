@@ -5,6 +5,7 @@
 #include <math.h>
 #include <string.h>
 #include "FORT_CANNON.h"
+#include "message_cursor.h"
 
 extern char g_defaultStrings[28];
 
@@ -126,7 +127,7 @@ dword FORT_CANNON::Init(void *api)
     return m_path != 0;
 }
 
-dword FORT_CANNON::Realize(dword delta)
+dword FORT_CANNON::Execute(dword delta)
 {
     if (m_destroyed)
         return 0;
@@ -160,14 +161,14 @@ dword FORT_CANNON::Realize(dword delta)
     return 0;
 }
 
-dword FORT_CANNON::ProcessMessage(MESSAGE *message)
+dword FORT_CANNON::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     dword messageType = head.type;
-    FORT_CANNON_PAYLOAD *payload = (FORT_CANNON_PAYLOAD *)&message->reserved;
+    FORT_CANNON_PAYLOAD *payload = (FORT_CANNON_PAYLOAD *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
     switch (messageType)
     {
         case 0x0E:

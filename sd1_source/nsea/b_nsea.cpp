@@ -141,7 +141,7 @@ dword NSEA::Init(void *api)
     return 1;
 }
 
-dword NSEA::Realize(dword delta)
+dword NSEA::Execute(dword delta)
 {
     for (int i = 0; i < 4; ++i)
         m_lods[i].Update(g_nseaTime);
@@ -150,9 +150,9 @@ dword NSEA::Realize(dword delta)
     return 1;
 }
 
-dword NSEA::ProcessMessage(MESSAGE *message)
+dword NSEA::ProcessMessage(LPBYTE pData)
 {
-    return message != 0;
+    return pData != 0;
 }
 
 __declspec(dllexport) Entity *CreateEntity()
@@ -160,7 +160,7 @@ __declspec(dllexport) Entity *CreateEntity()
     return new NSEA;
 }
 
-dword NSEA::f4(dword, dword)
+dword NSEA::Realize(dword, dword)
 {
     NSEA_VIEW *view = (NSEA_VIEW *)m_api->v75(0);
     float height = (float)view->m_height;

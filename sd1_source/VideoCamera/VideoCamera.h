@@ -214,9 +214,9 @@ public:
     VIDEO_BASE();
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
 
@@ -256,9 +256,9 @@ class VideoCamera : public VIDEO_BASE
 public:
     virtual ~VideoCamera();
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f5(dword msg, dword wparam, dword lparam);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword ProcessMessage(dword msg, dword wparam, dword lparam);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     VIDEO_VEC3 MoveTo(VIDEO_VEC3 from, VIDEO_VEC3 to);
     float Collide(dword handle, float **outVerts, dword **outIdx, float *point);

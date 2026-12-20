@@ -17,12 +17,12 @@ dword RAIN_BASE::Init(void *api)
     return 1;
 }
 
-dword RAIN_BASE::Realize(dword delta)
+dword RAIN_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword RAIN_BASE::ProcessMessage(MESSAGE *message)
+dword RAIN_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -44,7 +44,7 @@ dword RAIN_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword RAIN_BASE::f4(dword, dword)
+dword RAIN_BASE::Realize(dword, dword)
 {
     return 1;
 }

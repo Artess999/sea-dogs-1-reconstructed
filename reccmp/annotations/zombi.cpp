@@ -18,13 +18,13 @@
 // ?Init@Entity@@UAEKPAX@Z
 
 // FUNCTION: zombi 0x10001060 SYMBOL
-// ?Execute@Entity@@UAEKK@Z
+// ?f2@Entity@@UAEKK@Z
 
 // FUNCTION: zombi 0x10001070 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z
 
 // FUNCTION: zombi 0x10001080 SYMBOL
-// ?f5@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEKKKK@Z
 
 // FUNCTION: zombi 0x10001090 SYMBOL
 // ??_GZOMBI_CORE@@UAEPAXI@Z
@@ -33,7 +33,7 @@
 // ?Init@ZOMBI_BASE@@UAEKPAX@Z
 
 // FUNCTION: zombi 0x100010c0 SYMBOL
-// ?ProcessMessage@ZOMBI_BASE@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@ZOMBI_BASE@@UAEKPAE@Z
 
 // FUNCTION: zombi 0x100010d0 SYMBOL
 // ?SetAllValues@ZOMBI_BASE@@UAEKMMMMMM@Z
@@ -42,7 +42,7 @@
 // ?SetValue@ZOMBI_BASE@@UAEKKM@Z
 
 // FUNCTION: zombi 0x10001140 SYMBOL
-// ?f4@ZOMBI_BASE@@UAEKKK@Z
+// ?Realize@ZOMBI_BASE@@UAEKKK@Z
 
 // FUNCTION: zombi 0x10001150 SYMBOL
 // ??0ZOMBI_IDF@@QAE@XZ
@@ -90,10 +90,10 @@
 // ?Init@ZOMBI@@UAEKPAX@Z
 
 // FUNCTION: zombi 0x10001930 SYMBOL
-// ?ProcessMessage@ZOMBI@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@ZOMBI@@UAEKPAE@Z
 
 // FUNCTION: zombi 0x10002130 SYMBOL
-// ?f5@ZOMBI@@UAEKKKK@Z
+// ?ProcessMessage@ZOMBI@@UAEKKKK@Z
 
 // FUNCTION: zombi 0x10002140 SYMBOL
 // ?CheckPathPoint@ZOMBI@@QAEHXZ
@@ -117,16 +117,16 @@
 // ?UpdateAI@ZOMBI@@QAEXK@Z
 
 // FUNCTION: zombi 0x100032e0 SYMBOL
-// ?Realize@ZOMBI@@UAEKK@Z
+// ?Execute@ZOMBI@@UAEKK@Z
 
 // FUNCTION: zombi 0x10003e80 SYMBOL
 // ?SetRingActions@ZOMBI@@QAEXHHHH@Z
 
 // FUNCTION: zombi 0x10003f10 SYMBOL
-// ?f4@ZOMBI@@UAEKKK@Z
+// ?Realize@ZOMBI@@UAEKKK@Z
 
 // FUNCTION: zombi 0x100042f0 SYMBOL
-// ?Execute@ZOMBI@@UAEKK@Z
+// ?f2@ZOMBI@@UAEKK@Z
 
 // FUNCTION: zombi 0x10004300 SYMBOL
 // ?LoadActions@ZOMBI@@QAEXPBD@Z

@@ -293,10 +293,10 @@ class ABORDAGE_LOADER : public Entity
 public:
     virtual ~ABORDAGE_LOADER();
     virtual dword Init(void *api);
-    virtual dword Realize(dword);
-    virtual dword f4(dword, dword eventId);
-    virtual dword f5(dword, dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword);
+    virtual dword Realize(dword, dword eventId);
+    virtual dword ProcessMessage(dword, dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     dword m_ownShipId;              // +0x004
     dword unk_08;                   // +0x008

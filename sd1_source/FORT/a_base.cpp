@@ -34,17 +34,17 @@ dword FORT_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FORT_BASE::Realize(dword delta)
+dword FORT_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FORT_BASE::ProcessMessage(MESSAGE *message)
+dword FORT_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword FORT_BASE::f4(dword delta, dword viewIndex)
+dword FORT_BASE::Realize(dword delta, dword viewIndex)
 {
     return 1;
 }

@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string.h>
 #include "XWINDOWS.h"
+#include "message_cursor.h"
 
 static char g_sleTan105Tf[] = "sle\\tan105.tf";
 static char g_cloud843Tf[] = "cloud843.tf";
@@ -191,7 +192,7 @@ void WS_BACKGROUND::DrawFrame()
     }
 }
 
-dword WS_BACKGROUND::f4(dword a, dword b)
+dword WS_BACKGROUND::Realize(dword a, dword b)
 {
 
     if (m_enabled)
@@ -209,13 +210,13 @@ dword WS_BACKGROUND::f4(dword a, dword b)
     return 0;
 }
 
-dword WS_BACKGROUND::ProcessMessage(MESSAGE *message)
+dword WS_BACKGROUND::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return (dword)-1;
 
-    XWINDOWS_MESSAGE_CURSOR cursor = {&message->reserved};
-    MESSAGE_HEAD msg = message->head;
+    XWINDOWS_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
 
     switch (msg.type)
     {
@@ -548,7 +549,7 @@ void WS_BACKGROUND::DrawQuads()
         m_service->v27(0x11, out11);
 }
 
-dword WS_BACKGROUND::f5(dword a, dword b, dword c)
+dword WS_BACKGROUND::ProcessMessage(dword a, dword b, dword c)
 {
 
     return 0;

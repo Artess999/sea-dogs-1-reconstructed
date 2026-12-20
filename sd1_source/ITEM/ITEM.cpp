@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <string.h>
 #include "ITEM.h"
+#include "message_cursor.h"
 
 dword ITEM::Init(void *api)
 {
@@ -17,18 +18,18 @@ dword ITEM::Init(void *api)
     return 1;
 }
 
-dword ITEM::Realize(dword delta)
+dword ITEM::Execute(dword delta)
 {
     m_elapsedTime += (float)delta * 0.001f;
     return 1;
 }
 
-dword ITEM::ProcessMessage(MESSAGE *message)
+dword ITEM::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    ITEM_MESSAGE_CURSOR cursor = {&message->reserved};
+    ITEM_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
     const char *names[19] = {"inv_gold.cff",
                              0,
                              0,
@@ -49,7 +50,7 @@ dword ITEM::ProcessMessage(MESSAGE *message)
                              "inv_linen.cff",
                              "inv_box.cff"};
 
-    switch (message->head.type)
+    switch (((MESSAGE_CURSOR *)pData)->head.type)
     {
         case 0x0E:
         {

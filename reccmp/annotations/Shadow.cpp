@@ -7,23 +7,23 @@
 // FUNCTION: Shadow 0x10001000 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: Shadow 0x10001030 SYMBOL
-// ?f5@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: Shadow 0x10001040 SYMBOL
-// ?f4@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEKKK@Z
 // FUNCTION: Shadow 0x10001050 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: Shadow 0x10001060 SYMBOL
-// ?Execute@Entity@@UAEKK@Z
+// ?f2@Entity@@UAEKK@Z
 // FUNCTION: Shadow 0x10001070 SYMBOL
 // ??_ESHADOW@@UAEPAXI@Z
 // FUNCTION: Shadow 0x10001090 SYMBOL
 // ?Init@SHADOW@@UAEKPAX@Z
 // FUNCTION: Shadow 0x10001160 SYMBOL
-// ?ProcessMessage@SHADOW@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@SHADOW@@UAEKPAE@Z
 // FUNCTION: Shadow 0x100011c0 SYMBOL
-// ?f4@SHADOW@@UAEKKK@Z
+// ?Realize@SHADOW@@UAEKKK@Z
 // FUNCTION: Shadow 0x100014b0 SYMBOL
-// ?Realize@SHADOW@@UAEKK@Z
+// ?Execute@SHADOW@@UAEKK@Z
 
 // LIBRARY: Shadow 0x100014c0 SYMBOL
 // ??2@YAPAXI@Z

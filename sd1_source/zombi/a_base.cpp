@@ -47,17 +47,17 @@ dword ZOMBI_BASE::Init(void *api)
     return 1;
 }
 
-dword ZOMBI_BASE::Realize(dword delta)
+dword ZOMBI_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword ZOMBI_BASE::ProcessMessage(MESSAGE *message)
+dword ZOMBI_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword ZOMBI_BASE::f4(dword delta, dword viewIndex)
+dword ZOMBI_BASE::Realize(dword delta, dword viewIndex)
 {
     return 1;
 }

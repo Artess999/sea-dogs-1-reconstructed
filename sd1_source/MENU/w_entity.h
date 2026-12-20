@@ -41,10 +41,10 @@ public:
 
     virtual ~MenuEntity();
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword delta, dword viewIndex);
-    virtual dword f5(dword msg, dword wParam, dword lParam);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword delta, dword viewIndex);
+    virtual dword ProcessMessage(dword msg, dword wParam, dword lParam);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     dword m_id;           // +0x04
     byte unk_08[4];       // +0x08 .. +0x0B

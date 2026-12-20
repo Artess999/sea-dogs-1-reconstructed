@@ -17,12 +17,12 @@ dword CAMERA_FOLLOW_BASE::Init(void *api)
     return 1;
 }
 
-dword CAMERA_FOLLOW_BASE::Realize(dword delta)
+dword CAMERA_FOLLOW_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword CAMERA_FOLLOW_BASE::ProcessMessage(MESSAGE *message)
+dword CAMERA_FOLLOW_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -45,7 +45,7 @@ dword CAMERA_FOLLOW_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword CAMERA_FOLLOW_BASE::f4(dword, dword)
+dword CAMERA_FOLLOW_BASE::Realize(dword, dword)
 {
     return 1;
 }

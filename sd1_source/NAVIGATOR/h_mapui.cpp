@@ -986,7 +986,7 @@ int NAVIGATOR::SendTargetEvent(NAV_EVENT_PACKET *data, int, int)
                     NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->v40((dword)id);
                     packet.m_message.head.source = (dword)t->id;
                     if (e)
-                        e->ProcessMessage(&packet.m_message);
+                        e->ProcessMessage((LPBYTE)&packet.m_message);
                 }
             }
         }
@@ -995,7 +995,7 @@ int NAVIGATOR::SendTargetEvent(NAV_EVENT_PACKET *data, int, int)
             NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->v40((dword)id);
             packet.m_message.head.source = (dword)m_map.m_selectedTargetId;
             if (e)
-                return (int)e->ProcessMessage(&packet.m_message);
+                return (int)e->ProcessMessage((LPBYTE)&packet.m_message);
         }
     }
 }

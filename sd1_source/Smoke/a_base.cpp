@@ -17,12 +17,12 @@ dword SMOKE_BASE::Init(void *api)
     return 1;
 }
 
-dword SMOKE_BASE::Realize(dword delta)
+dword SMOKE_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword SMOKE_BASE::ProcessMessage(MESSAGE *message)
+dword SMOKE_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -44,7 +44,7 @@ dword SMOKE_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword SMOKE_BASE::f4(dword delta, dword viewIndex)
+dword SMOKE_BASE::Realize(dword delta, dword viewIndex)
 {
     return 1;
 }

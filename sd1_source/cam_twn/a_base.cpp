@@ -34,17 +34,17 @@ dword CAM_TWN_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword CAM_TWN_BASE::Realize(dword delta)
+dword CAM_TWN_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword CAM_TWN_BASE::ProcessMessage(MESSAGE *message)
+dword CAM_TWN_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword CAM_TWN_BASE::f4(dword, dword)
+dword CAM_TWN_BASE::Realize(dword, dword)
 {
     return 1;
 }

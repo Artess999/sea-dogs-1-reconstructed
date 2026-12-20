@@ -2,6 +2,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "CANCLOUDS.h"
+#include "message_cursor.h"
 
 // The texture index the module keeps for its lifetime (0xFFFFFFFF until the
 // first load).
@@ -48,7 +49,7 @@ dword CANCLOUDS::Init(void *api)
     return 1;
 }
 
-dword CANCLOUDS::f4(dword, dword)
+dword CANCLOUDS::Realize(dword, dword)
 {
 
     m_renderer->v27(0x1B, 1);
@@ -79,17 +80,17 @@ dword CANCLOUDS::f4(dword, dword)
     return 1;
 }
 
-dword CANCLOUDS::ProcessMessage(MESSAGE *message)
+dword CANCLOUDS::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
     CANCLOUDS_MESSAGE_CURSOR cursor;
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == 0x0E)
     {
-        cursor.words = &message->reserved;
+        cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
         m_offsetX = *cursor.floats++;
         m_offsetY = *cursor.floats++;
@@ -114,7 +115,7 @@ dword CANCLOUDS::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword CANCLOUDS::Realize(dword delta)
+dword CANCLOUDS::Execute(dword delta)
 {
     if (!delta)
         return 0;

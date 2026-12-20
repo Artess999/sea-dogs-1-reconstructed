@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "INTRODUCTION.h"
+#include "message_cursor.h"
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -113,7 +114,7 @@ dword INTRODUCTION::Init(void *api)
     return 1;
 }
 
-dword INTRODUCTION::Realize(dword delta)
+dword INTRODUCTION::Execute(dword delta)
 {
     POINT pt;
     GetCursorPoint(&pt);
@@ -230,7 +231,7 @@ dword INTRODUCTION::Realize(dword delta)
     return 1;
 }
 
-dword INTRODUCTION::f4(dword delta, dword viewIndex)
+dword INTRODUCTION::Realize(dword delta, dword viewIndex)
 {
     if (m_api->v73(viewIndex))
         return 0;
@@ -380,14 +381,14 @@ void INTRODUCTION::LoadRecord(const char *name)
     }
 }
 
-dword INTRODUCTION::ProcessMessage(MESSAGE *message)
+dword INTRODUCTION::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     if (head.type == 14)
     {
-        MESSAGE_EDIT *editMessage = (MESSAGE_EDIT *)message;
+        MESSAGE_EDIT *editMessage = (MESSAGE_EDIT *)pData;
         memcpy(m_recordName, editMessage->text, editMessage->length);
     }
     else if (head.type == 23)
@@ -399,7 +400,7 @@ dword INTRODUCTION::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword INTRODUCTION::f5(dword msg, dword wParam, dword lParam)
+dword INTRODUCTION::ProcessMessage(dword msg, dword wParam, dword lParam)
 {
     switch (msg)
     {

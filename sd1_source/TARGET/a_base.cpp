@@ -18,12 +18,12 @@ dword TARGET_BASE::Init(void *api)
     return 1;
 }
 
-dword TARGET_BASE::Realize(dword delta)
+dword TARGET_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword TARGET_BASE::ProcessMessage(MESSAGE *message)
+dword TARGET_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -45,7 +45,7 @@ dword TARGET_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword TARGET_BASE::f4(dword delta, dword viewIndex)
+dword TARGET_BASE::Realize(dword delta, dword viewIndex)
 {
     return 1;
 }

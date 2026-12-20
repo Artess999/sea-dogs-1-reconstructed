@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string.h>
 #include "WS_VMENU.h"
+#include "message_cursor.h"
 
 // The engine object the module registers itself with: api slot 0x34 in Init.
 // DrawList refuses to run until it is set.
@@ -136,7 +137,7 @@ void WS_VMENU::DrawList()
 }
 
 // Slot 4.
-dword WS_VMENU::f4(dword a, dword b)
+dword WS_VMENU::Realize(dword a, dword b)
 {
 
     DrawList();
@@ -146,7 +147,7 @@ dword WS_VMENU::f4(dword a, dword b)
 // Slot 5: the pointer drives the selection. A button up inside a row selects it
 // and tells the owner (0x38D for the left button, 0x38F for the right); a move
 // only tracks the row under the pointer, clearing the selection outside.
-dword WS_VMENU::f5(dword msg, dword wparam, dword lparam)
+dword WS_VMENU::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
     switch (msg)
@@ -219,17 +220,17 @@ dword WS_VMENU::f5(dword msg, dword wparam, dword lparam)
 // The six handlers (0x385, 0x387, 0x388, 0x38A, 0x38B, 0x392) the widget
 // answers, in the reference's emission order: 0x38A, 0x385, 0x387, 0x388,
 // 0x392, 0x38B.
-dword WS_VMENU::ProcessMessage(MESSAGE *message)
+dword WS_VMENU::ProcessMessage(LPBYTE pData)
 {
     long size[2];
     MESSAGE_HEAD msg;
     char text[0x104];
 
-    if (!message)
+    if (!pData)
         return (dword)-1;
 
-    msg = message->head;
-    WS_VMENU_MESSAGE_CURSOR cursor = {&message->reserved};
+    msg = ((MESSAGE_CURSOR *)pData)->head;
+    WS_VMENU_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch (msg.type)
     {

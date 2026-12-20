@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "WSPOPUP.h"
+#include "message_cursor.h"
 
 static char g_wspopupType[] = "wspopup";
 static char g_arial[] = "arial";
@@ -237,13 +238,13 @@ void WSPOPUP::UpdateScroll(dword delta)
     }
 }
 
-dword WSPOPUP::Realize(dword delta)
+dword WSPOPUP::Execute(dword delta)
 {
     UpdateScroll(delta);
     return 0;
 }
 
-dword WSPOPUP::f4(dword delta, dword)
+dword WSPOPUP::Realize(dword delta, dword)
 {
 
     if (m_count > 0)
@@ -305,7 +306,7 @@ void WSPOPUP::SetScroll(int dir)
     m_scrollState = dir;
 }
 
-dword WSPOPUP::ProcessMessage(MESSAGE *message)
+dword WSPOPUP::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD messageHead;
     WSPOPUP_MESSAGE_CURSOR messageCursor;
@@ -315,13 +316,13 @@ dword WSPOPUP::ProcessMessage(MESSAGE *message)
     int blue;
     WSPOPUP_IDF idfFile;
 
-    if (!message)
+    if (!pData)
     {
         return (dword)-1;
     }
 
-    messageHead = message->head;
-    messageCursor.words = &message->reserved;
+    messageHead = ((MESSAGE_CURSOR *)pData)->head;
+    messageCursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
     switch ((int)messageHead.type)
     {

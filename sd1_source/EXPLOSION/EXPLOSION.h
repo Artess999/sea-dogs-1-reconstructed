@@ -50,9 +50,9 @@ class EXPLOSION : public Entity
 {
 public:
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     dword m_id;                         // +0x004
     char pad0[0x04];                    // +0x008

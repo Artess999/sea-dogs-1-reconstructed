@@ -3,6 +3,7 @@
 #include <string.h>
 #include <math.h>
 #include "AlphaBlender.h"
+#include "message_cursor.h"
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -24,12 +25,12 @@ dword AlphaBlender::Init(void *api)
     return 1;
 }
 
-dword AlphaBlender::ProcessMessage(MESSAGE *message)
+dword AlphaBlender::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     ALPHABLENDER_ITEM *item;
     switch (head.type)
     {
@@ -41,7 +42,7 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
         {
             dword newCount = m_itemCount + 1;
             EnsureItemCapacity(newCount);
-            dword id = message->reserved;
+            dword id = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
             if (!id)
                 id = AllocateId();
             item = new ALPHABLENDER_ITEM(id);
@@ -52,13 +53,13 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
             for (dword i = 0; i < m_itemCount; ++i)
             {
                 ALPHABLENDER_ITEM *found = m_items[i];
-                if (message->reserved == found->m_id && found->m_count == 0)
+                if (((MESSAGE_CURSOR *)pData)->payload.word.word0 == found->m_id && found->m_count == 0)
                     return (dword)m_items[i];
             }
 
             dword newCount = m_itemCount + 1;
             EnsureItemCapacity(newCount);
-            dword key = message->reserved;
+            dword key = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
             if (!key)
                 key = AllocateId();
             item = new ALPHABLENDER_ITEM(key);
@@ -68,7 +69,7 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
         {
             for (dword i = 0; i < m_itemCount; ++i)
             {
-                if ((dword)m_items[i] == message->reserved)
+                if ((dword)m_items[i] == ((MESSAGE_CURSOR *)pData)->payload.word.word0)
                 {
                     if (m_items[i])
                         delete m_items[i];
@@ -84,7 +85,7 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
             for (dword i = 0; i < m_itemCount;)
             {
                 ALPHABLENDER_ITEM *found = m_items[i];
-                if (message->reserved == found->m_id)
+                if (((MESSAGE_CURSOR *)pData)->payload.word.word0 == found->m_id)
                 {
                     if (found)
                         delete found;
@@ -101,7 +102,7 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
             for (dword i = 0; i < m_itemCount;)
             {
                 ALPHABLENDER_ITEM *found = m_items[i];
-                if (message->reserved == found->m_geoId)
+                if (((MESSAGE_CURSOR *)pData)->payload.word.word0 == found->m_geoId)
                 {
                     if (found)
                         delete found;
@@ -118,7 +119,7 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
             for (dword i = 0; i < m_itemCount;)
             {
                 ALPHABLENDER_ITEM *found = m_items[i];
-                if (message->reserved == found->m_id && found->m_count == 0)
+                if (((MESSAGE_CURSOR *)pData)->payload.word.word0 == found->m_id && found->m_count == 0)
                 {
                     if (found)
                         delete found;
@@ -139,7 +140,7 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
     return (dword)item;
 }
 
-dword AlphaBlender::f4(dword, dword viewportIndex)
+dword AlphaBlender::Realize(dword, dword viewportIndex)
 {
     float *plane = m_render.m_plane;
     ALPHABLENDER_VIEW *view = (ALPHABLENDER_VIEW *)m_api->v75(m_api->v73(viewportIndex));

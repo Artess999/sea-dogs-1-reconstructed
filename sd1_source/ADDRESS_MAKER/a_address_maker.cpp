@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <string.h>
 #include "ADDRESS_MAKER.h"
+#include "message_cursor.h"
 
 // The nine rows of the first list, in the order Init adds them.
 static char *g_addrTypes[] = {"void",     "On board", "Outdoor",    "Tavern", "Store",
@@ -81,27 +82,27 @@ dword ADDRESS_MAKER::Init(void *api)
     return 1;
 }
 
-dword ADDRESS_MAKER::Realize(dword delta)
+dword ADDRESS_MAKER::Execute(dword delta)
 {
     return 0;
 }
 
-dword ADDRESS_MAKER::f5(dword msg, dword wparam, dword lparam)
+dword ADDRESS_MAKER::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     return 0;
 }
 
-dword ADDRESS_MAKER::ProcessMessage(MESSAGE *message)
+dword ADDRESS_MAKER::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     switch (head.type)
     {
         case 0x0E:
-            m_addressType = message->reserved;
+            m_addressType = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
             return 0;
 
         case 0xBC2:
@@ -110,7 +111,7 @@ dword ADDRESS_MAKER::ProcessMessage(MESSAGE *message)
 
         case 0x38D:
         {
-            dword index = message->reserved;
+            dword index = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
             switch (m_listState)
             {
@@ -132,7 +133,7 @@ dword ADDRESS_MAKER::ProcessMessage(MESSAGE *message)
                     break;
 
                 case 1:
-                    strcpy(m_data.text, ((MESSAGE_STRING_1C *)message)->text);
+                    strcpy(m_data.text, ((MESSAGE_STRING_1C *)pData)->text);
                     UpdateAddress();
                     return 0;
             }
@@ -165,7 +166,7 @@ void ADDRESS_MAKER::UpdateAddress()
     (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, m_id, 0);
 }
 
-dword ADDRESS_MAKER::f4(dword, dword)
+dword ADDRESS_MAKER::Realize(dword, dword)
 {
     return 0;
 }

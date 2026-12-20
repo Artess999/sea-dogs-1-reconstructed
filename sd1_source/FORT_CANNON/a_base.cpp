@@ -34,17 +34,17 @@ dword FORT_CANNON_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FORT_CANNON_BASE::Realize(dword delta)
+dword FORT_CANNON_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FORT_CANNON_BASE::ProcessMessage(MESSAGE *message)
+dword FORT_CANNON_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword FORT_CANNON_BASE::f4(dword, dword)
+dword FORT_CANNON_BASE::Realize(dword, dword)
 {
     return 1;
 }

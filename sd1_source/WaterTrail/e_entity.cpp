@@ -3,6 +3,7 @@
 #include <math.h>
 #include <string.h>
 #include "WATER_TRAIL.h"
+#include "message_cursor.h"
 
 struct TRAIL_ADJUST_MESSAGE
 {
@@ -49,16 +50,16 @@ dword WATER_TRAIL::Init(void *api)
     return 1;
 }
 
-dword WATER_TRAIL::ProcessMessage(MESSAGE *message)
+dword WATER_TRAIL::ProcessMessage(LPBYTE pData)
 {
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     switch (head.type)
     {
         case 0x0D:
         {
             if (!enabled || head.id != 0x18)
                 break;
-            TRAIL_ADJUST_MESSAGE *msg = (TRAIL_ADJUST_MESSAGE *)message;
+            TRAIL_ADJUST_MESSAGE *msg = (TRAIL_ADJUST_MESSAGE *)pData;
             if (msg->selector == 0)
             {
                 configuredTrailOffset = msg->value;
@@ -73,7 +74,7 @@ dword WATER_TRAIL::ProcessMessage(MESSAGE *message)
         {
             if (enabled || head.id != 0x28)
                 break;
-            TRAIL_CONFIGURE_MESSAGE *msg = (TRAIL_CONFIGURE_MESSAGE *)message;
+            TRAIL_CONFIGURE_MESSAGE *msg = (TRAIL_CONFIGURE_MESSAGE *)pData;
             localAy = msg->pointAY;
             localAx = 0.0f;
             localAz = msg->pointAZ;
@@ -97,7 +98,7 @@ dword WATER_TRAIL::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword WATER_TRAIL::f4(dword delta, dword viewIndex)
+dword WATER_TRAIL::Realize(dword delta, dword viewIndex)
 {
     if (!emitterEntity)
         return 0;
@@ -154,7 +155,7 @@ dword WATER_TRAIL::f4(dword delta, dword viewIndex)
     return 0;
 }
 
-dword WATER_TRAIL::Realize(dword delta)
+dword WATER_TRAIL::Execute(dword delta)
 {
     if (!shipEntity)
     {

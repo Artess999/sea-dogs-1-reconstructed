@@ -2,6 +2,7 @@
 #include "vec3.h"
 #include <string.h>
 #include "Make_Light.h"
+#include "message_cursor.h"
 
 dword g_eventData;
 
@@ -29,7 +30,7 @@ dword MAKE_LIGHT::Init(void *api)
     return 1;
 }
 
-dword MAKE_LIGHT::ProcessMessage(MESSAGE *message)
+dword MAKE_LIGHT::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head;
     long count;
@@ -40,14 +41,14 @@ dword MAKE_LIGHT::ProcessMessage(MESSAGE *message)
     MAKE_LIGHT_FRAME *frame;
     char frameName[MAX_PATH];
 
-    if (!message)
+    if (!pData)
         return -1;
 
-    head = message->head;
+    head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == 0x0E)
     {
-        target = message->reserved;
+        target = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
         m_active = 1;
         count = m_renderService->v20(target);

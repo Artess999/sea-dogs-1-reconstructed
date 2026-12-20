@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "SQUAD_CONTROL.h"
+#include "message_cursor.h"
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -138,13 +139,13 @@ dword SQUAD_CONTROL::Init(void *apiPtr)
     }
 }
 
-dword SQUAD_CONTROL::ProcessMessage(MESSAGE *message)
+dword SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)
 {
     try
     {
-        if (message)
+        if (pMData)
         {
-            MESSAGE_HEAD head = message->head;
+            MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pMData)->head;
             if (head.type == 0x0E)
             {
                 DelAllShips();
@@ -155,12 +156,12 @@ dword SQUAD_CONTROL::ProcessMessage(MESSAGE *message)
             {
                 if (head.command == 1)
                 {
-                    long shipId = (long)message->argument;
+                    long shipId = (long)((MESSAGE_CURSOR *)pMData)->payload.word.word1;
                     AddShip(shipId);
                 }
                 else if (head.command == 2)
                 {
-                    long shipId = (long)message->argument;
+                    long shipId = (long)((MESSAGE_CURSOR *)pMData)->payload.word.word1;
                     DelShip(shipId);
                 }
             }
@@ -180,7 +181,7 @@ dword SQUAD_CONTROL::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword SQUAD_CONTROL::Realize(dword delta)
+dword SQUAD_CONTROL::Execute(dword DeltaTime)
 {
     try
     {
@@ -265,7 +266,7 @@ dword SQUAD_CONTROL::Realize(dword delta)
     return 0;
 }
 
-dword SQUAD_CONTROL::f5(dword iMsg, dword wParam, dword lParam)
+dword SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     try
     {
@@ -591,7 +592,7 @@ dword SQUAD_CONTROL::f5(dword iMsg, dword wParam, dword lParam)
     return 0;
 }
 
-dword SQUAD_CONTROL::f4(dword delta, dword code)
+dword SQUAD_CONTROL::Realize(dword DeltaTime, dword viewport_code)
 {
     int inactiveShipsTotal;
     SQC_SHIP_OBJECT *player;

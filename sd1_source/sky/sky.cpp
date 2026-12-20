@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "sky.h"
+#include "message_cursor.h"
 
 // sky.dll: procedural sky dome (one translation unit).
 
@@ -75,7 +76,7 @@ SKY::SKY()
         (faceVertex).shade = ((dword)alpha << 24) | ((dword)red << 16) | ((dword)green << 8) | (dword)blue;            \
     }
 
-dword SKY::f4(dword, dword)
+dword SKY::Realize(dword, dword)
 {
 
     if (m_randomEnabled)
@@ -197,7 +198,7 @@ dword SKY::f4(dword, dword)
     return 1;
 }
 
-dword SKY::Realize(dword delta)
+dword SKY::Execute(dword delta)
 {
     double phase = (double)delta * m_phaseSpeed + m_phase;
     long wholePhase = (long)phase;
@@ -207,16 +208,16 @@ dword SKY::Realize(dword delta)
     return 1;
 }
 
-dword SKY::ProcessMessage(MESSAGE *message)
+dword SKY::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == 0x0E)
     {
-        SKY_MESSAGE_PAYLOAD *payload = (SKY_MESSAGE_PAYLOAD *)&message->reserved;
+        SKY_MESSAGE_PAYLOAD *payload = (SKY_MESSAGE_PAYLOAD *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
         m_texelScale = payload->texelScale;
         m_phaseSpeed = payload->phaseSpeed;
 

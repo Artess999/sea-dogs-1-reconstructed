@@ -13,6 +13,7 @@
 #include "RANSACK_ship.h"
 #include "RANSACK_trans.h"
 #include "RANSACK_entity.h"
+#include "message_cursor.h"
 
 inline void *operator new(unsigned int, void *placement)
 {
@@ -188,7 +189,7 @@ int __fastcall RansackSwitchScreen(int index)
 }
 
 // 0x10002BA0
-dword RansackEntity::Realize(dword delta)
+dword RansackEntity::Execute(dword delta)
 {
     if (!g_targetShip)
         return 0;
@@ -295,7 +296,7 @@ dword RansackEntity::Realize(dword delta)
 }
 
 // 0x10002DD0
-dword RansackEntity::f4(dword delta, dword viewIndex)
+dword RansackEntity::Realize(dword delta, dword viewIndex)
 {
     POINT Point;
     RansackGetCursor(&Point);
@@ -309,13 +310,13 @@ dword RansackEntity::f4(dword delta, dword viewIndex)
 }
 
 // 0x10002E50
-dword RansackEntity::ProcessMessage(MESSAGE *message)
+dword RansackEntity::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
-    g_uiManager.UiNotify((int)message);
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    g_uiManager.UiNotify((int)pData);
     if (head.type == 23)
     {
         g_soundApi->SetMasterVolume(1.0f);
@@ -330,7 +331,7 @@ dword RansackEntity::ProcessMessage(MESSAGE *message)
     if (head.type != 2001)
         return 1;
 
-    g_targetShip = (void *)message->reserved;
+    g_targetShip = (void *)((MESSAGE_CURSOR *)pData)->payload.word.word0;
     if (!g_targetShip)
         return 1;
 
@@ -348,7 +349,7 @@ dword RansackEntity::ProcessMessage(MESSAGE *message)
 }
 
 // 0x10002F80 (its shared return-1 epilogue is 0x10002FA2)
-dword RansackEntity::f5(dword event, dword wParam, dword lParam)
+dword RansackEntity::ProcessMessage(dword event, dword wParam, dword lParam)
 {
     if (g_targetShip)
         g_uiManager.UiDispatch((int)event, (int)wParam, (int)lParam);

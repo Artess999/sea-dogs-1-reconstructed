@@ -85,8 +85,8 @@ public:
     FISH();
     virtual ~FISH();
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword);
 
     bool Spawn();
 

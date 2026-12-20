@@ -6,16 +6,16 @@
 #include "log.h"
 
 // ---------------------------------------------------------------------------
-// 0x10004D40: ProcessMessage(MESSAGE * message) - packet dispatcher.
+// 0x10004D40: ProcessMessage(LPBYTE pMData) - packet dispatcher.
 // ---------------------------------------------------------------------------
 
-dword LCORE::ProcessMessage(MESSAGE *message)
+dword LCORE::ProcessMessage(LPBYTE pMData)
 {
     try
     {
-        if (m_sequenceTimer > 0 || !message)
+        if (m_sequenceTimer > 0 || !pMData)
             return 0;
-        CORE_PACKET *packet = reinterpret_cast<CORE_PACKET *>(message);
+        CORE_PACKET *packet = reinterpret_cast<CORE_PACKET *>(pMData);
         dword cmd = packet->command;
         dword arg = packet->argument;
         char *data = packet->data;

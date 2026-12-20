@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "Marker.h"
+#include "message_cursor.h"
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -34,15 +35,15 @@ dword MARKER::Init(void *api)
     return 1;
 }
 
-dword MARKER::ProcessMessage(MESSAGE *message)
+dword MARKER::ProcessMessage(LPBYTE pData)
 {
     int entryIndex;
 
-    if (message->head.type == 0x0E)
+    if (((MESSAGE_CURSOR *)pData)->head.type == 0x0E)
     {
-        message = (MESSAGE *)&message->reserved;
-        dword targetId = ((MESSAGE_PAYLOAD_WORD *)message)->word0;
-        char spawnFlag = (char)((MESSAGE_PAYLOAD_WORD *)message)->word1;
+        pData = (LPBYTE) & ((MESSAGE_CURSOR *)pData)->payload;
+        dword targetId = ((MESSAGE_PAYLOAD_WORD *)pData)->word0;
+        char spawnFlag = (char)((MESSAGE_PAYLOAD_WORD *)pData)->word1;
 
         if (spawnFlag)
         {
@@ -78,7 +79,7 @@ dword MARKER::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword MARKER::f4(dword deltaMs, dword mode)
+dword MARKER::Realize(dword deltaMs, dword mode)
 {
     if (mode != 0)
         return 0;
@@ -101,7 +102,7 @@ dword MARKER::f4(dword deltaMs, dword mode)
     return 0;
 }
 
-dword MARKER::Realize(dword delta)
+dword MARKER::Execute(dword delta)
 {
     return 0;
 }

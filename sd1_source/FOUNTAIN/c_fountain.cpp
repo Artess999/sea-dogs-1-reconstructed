@@ -4,6 +4,7 @@
 #include <string.h>
 #include <math.h>
 #include "FOUNTAIN.h"
+#include "message_cursor.h"
 
 // FOUNTAIN.dll: entity implementation (one translation unit).
 
@@ -45,11 +46,11 @@ dword FOUNTAIN::Init(void *api)
     return 1;
 }
 
-dword FOUNTAIN::ProcessMessage(MESSAGE *message)
+dword FOUNTAIN::ProcessMessage(LPBYTE pData)
 {
-    FOUNTAIN_MESSAGE_CURSOR cursor = {&message->reserved};
+    FOUNTAIN_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
-    if (message->head.type == 0x0E)
+    if (((MESSAGE_CURSOR *)pData)->head.type == 0x0E)
     {
         VEC3_UNION position;
         position.x = cursor.floats[0];
@@ -81,12 +82,12 @@ void FOUNTAIN::Spawn(float x, float y)
     m_particles[particleIndex].Setup(x, y, g_mesh.RandType(), m_coord);
 }
 
-dword FOUNTAIN::Realize(dword delta)
+dword FOUNTAIN::Execute(dword delta)
 {
     return 0;
 }
 
-dword FOUNTAIN::f4(dword delta, dword viewIndex)
+dword FOUNTAIN::Realize(dword delta, dword viewIndex)
 {
     m_renderer->v27(0x16, 1);
     m_renderer->v27(0x2D, 4);

@@ -25,9 +25,9 @@ class WS_VMENU : public Entity
 {
 public:
     virtual dword Init(void *api);
-    virtual dword f4(dword a, dword b);
-    virtual dword f5(dword msg, dword wparam, dword lparam);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Realize(dword a, dword b);
+    virtual dword ProcessMessage(dword msg, dword wparam, dword lparam);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     void DrawList();
     void Layout(long index);

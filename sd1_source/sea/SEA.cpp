@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string.h>
 #include "SEA.h"
+#include "message_cursor.h"
 
 // Module .data strings (the reference keeps two separate "coordinator"
 // copies, one for Init and one for Realize).
@@ -47,17 +48,17 @@ dword SEA_BASE::Init(void *api)
     return 1;
 }
 
-dword SEA_BASE::Realize(dword delta)
+dword SEA_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword SEA_BASE::f4(dword, dword)
+dword SEA_BASE::Realize(dword, dword)
 {
     return 1;
 }
 
-dword SEA_BASE::ProcessMessage(MESSAGE *message)
+dword SEA_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -329,7 +330,7 @@ dword SEA::Init(void *api)
 
     GenerateCosTable();
     BuildWaveTables();
-    Realize(1);
+    Execute(1);
 
     unk_381A0 = 0;
     SEA_COORDINATOR *coordinator = (SEA_COORDINATOR *)m_api->v40(m_api->v42(g_strCoordinatorInit, 0));
@@ -339,7 +340,7 @@ dword SEA::Init(void *api)
     return 1;
 }
 
-dword SEA::Realize(dword delta)
+dword SEA::Execute(dword delta)
 {
     SEA_COORDINATOR *coordinator = (SEA_COORDINATOR *)m_api->v40(m_api->v42(g_strCoordinator, 0));
     if (coordinator)
@@ -382,7 +383,7 @@ dword SEA::Realize(dword delta)
             m_angles[6] = 0.0f;
             GenerateCosTable();
             BuildWaveTables();
-            Realize(1);
+            Execute(1);
         }
 
         dword islandHandle = m_api->v42(g_strIsland, 0);
@@ -474,13 +475,13 @@ float SEA::WaveHeight(float x, float z)
     return CalcWaveHeight(x, z);
 }
 
-dword SEA::ProcessMessage(MESSAGE *message)
+dword SEA::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
-    SEA_MESSAGE_VALUE *cursor = (SEA_MESSAGE_VALUE *)&message->reserved;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    SEA_MESSAGE_VALUE *cursor = (SEA_MESSAGE_VALUE *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
     if (head.type != 0x0E)
     {
         if (head.type != 0x9F)
@@ -528,7 +529,7 @@ dword SEA::ProcessMessage(MESSAGE *message)
         m_angles[6] = 0.0f;
         GenerateCosTable();
         BuildWaveTables();
-        Realize(1);
+        Execute(1);
     }
 
     dword islandHandle = cursor[0].dwordValue;
@@ -566,7 +567,7 @@ dword SEA::ProcessMessage(MESSAGE *message)
 // used inline rdtsc, which is omitted; see notes/sea.md).
 #pragma optimize("y", off)
 
-dword SEA::f4(dword, dword viewIndex)
+dword SEA::Realize(dword, dword viewIndex)
 {
     dword viewportId = m_api->v73(viewIndex);
     memset(m_value, 0, sizeof(m_value));

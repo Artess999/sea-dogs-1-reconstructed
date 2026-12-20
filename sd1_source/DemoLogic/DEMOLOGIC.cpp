@@ -3,6 +3,7 @@
 #include <string.h>
 #include <fstream.h>
 #include "DEMOLOGIC.h"
+#include "message_cursor.h"
 
 union DEMO_SHIP_POS
 {
@@ -70,7 +71,7 @@ BOOL APIENTRY DllMain(HANDLE hinst, DWORD reason, LPVOID reserved)
     return TRUE;
 }
 
-dword DEMOLOGIC::f4(dword, dword)
+dword DEMOLOGIC::Realize(dword, dword)
 {
     return 1;
 }
@@ -149,7 +150,7 @@ dword DEMOLOGIC::Init(void *api)
     return 1;
 }
 
-dword DEMOLOGIC::f5(dword msg, dword wparam, dword lparam)
+dword DEMOLOGIC::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
     if (msg == 0x100 && wparam == 0x1B)
@@ -164,15 +165,15 @@ dword DEMOLOGIC::f5(dword msg, dword wparam, dword lparam)
     return 1;
 }
 
-dword DEMOLOGIC::ProcessMessage(MESSAGE *message)
+dword DEMOLOGIC::ProcessMessage(LPBYTE pData)
 {
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == 0x0E)
     {
         char loadName[0x40];
 
-        memcpy(loadName, &message->argument, message->reserved);
+        memcpy(loadName, &((MESSAGE_CURSOR *)pData)->payload.word.word1, ((MESSAGE_CURSOR *)pData)->payload.word.word0);
         Load(loadName);
     }
     return 1;
@@ -252,11 +253,11 @@ dword DEMOLOGIC::Load(const char *name)
 
         Entity *sunEntity = (Entity *)m_api->v40(sunId);
         if (sunEntity)
-            sunEntity->f4(1, 0);
+            sunEntity->Realize(1, 0);
 
         Entity *coordinatorEntity = (Entity *)m_api->v40(coordinatorId);
         if (coordinatorEntity)
-            coordinatorEntity->Realize(1);
+            coordinatorEntity->Execute(1);
 
         dword marker2;
         file.read((char *)&marker2, 4);
@@ -386,7 +387,7 @@ dword DEMOLOGIC::Load(const char *name)
             {
                 DEMO_SHIP_DATA *ship = (DEMO_SHIP_DATA *)m_api->v40(m_shipIds[shipIndex]);
                 if (ship)
-                    ship->Realize(50);
+                    ship->Execute(50);
                 ship->pos.dwordView.unk_144 = ship->unk_180;
             }
         }
@@ -449,7 +450,7 @@ void DEMOLOGIC::Cleanup()
     unk_90 = 0;
 }
 
-dword DEMOLOGIC::Realize(dword delta)
+dword DEMOLOGIC::Execute(dword delta)
 {
     m_elapsed += delta;
 

@@ -437,9 +437,9 @@ public:
     SAIL_BASE();
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword delta, dword viewIndex);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword delta, dword viewIndex);
+    virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
@@ -535,9 +535,9 @@ public:
     virtual ~SAIL();
 
     virtual dword Init(void *api);                   // 0x10001430
-    virtual dword Realize(dword delta);              // 0x10001CE0
-    virtual dword f4(dword delta, dword viewIndex);  // 0x10001AC0
-    virtual dword ProcessMessage(MESSAGE *message);  // 0x10001510
+    virtual dword Execute(dword delta);              // 0x10001CE0
+    virtual dword Realize(dword delta, dword viewIndex);  // 0x10001AC0
+    virtual dword ProcessMessage(LPBYTE pData);           // 0x10001510
 
     char LoadResource(const char *name, int key);              // 0x10002520
     SAIL_CLOTH *CreateCloth(char create, char startExpanded);  // 0x100029C0

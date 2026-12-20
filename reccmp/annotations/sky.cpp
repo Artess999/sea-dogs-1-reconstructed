@@ -10,21 +10,21 @@
 // FUNCTION: sky 0x10001070 SYMBOL
 // ??0SKY@@QAE@XZ
 // FUNCTION: sky 0x10001130 SYMBOL
-// ?f5@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: sky 0x10001140 SYMBOL
 // ??_GSKY@@UAEPAXI@Z
 // FUNCTION: sky 0x10001160 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: sky 0x10001170 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@Entity@@UAEKPAE@Z
 // FUNCTION: sky 0x10001180 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z
 // FUNCTION: sky 0x10001190 SYMBOL
-// ?f4@SKY@@UAEKKK@Z
+// ?Realize@SKY@@UAEKKK@Z
 // FUNCTION: sky 0x100019d0 SYMBOL
-// ?Realize@SKY@@UAEKK@Z
+// ?Execute@SKY@@UAEKK@Z
 // FUNCTION: sky 0x10001a20 SYMBOL
-// ?ProcessMessage@SKY@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@SKY@@UAEKPAE@Z
 
 // LIBRARY: sky 0x10001b70 SYMBOL
 // ??2@YAPAXI@Z

@@ -10,6 +10,7 @@
 #include "s_goods.h"
 #include "s_ship.h"
 #include "s_stuff.h"
+#include "message_cursor.h"
 
 // 0x100128E0 (empty helper folded with CCustomControl::SetEnabled)
 void __fastcall STATUS_DrawFrame(const char *app, const char *key, int surface)
@@ -191,7 +192,7 @@ dword STATUS::Init(void *apiPtr)
 }
 
 // 0x10004AE0 (slot 3: Execute/Realize in the reference source)
-dword STATUS::Realize(dword delta)
+dword STATUS::Execute(dword DeltaTime)
 {
     try
     {
@@ -350,8 +351,8 @@ dword STATUS::Realize(dword delta)
 
         POINT pt;
         GetCursorPoint(&pt);
-        g_ui.Execute(delta);
-        g_screenFlag = (int)delta;
+        g_ui.Execute(DeltaTime);
+        g_screenFlag = (int)DeltaTime;
         return 1;
     }
     catch (int errorCode)
@@ -368,13 +369,13 @@ dword STATUS::Realize(dword delta)
 }
 
 // 0x10005000 (slot 4: Realize in the reference source)
-dword STATUS::f4(dword delta, dword viewport)
+dword STATUS::Realize(dword DeltaTime, dword viewport_index)
 {
     try
     {
         POINT pt;
         GetCursorPoint(&pt);
-        if (g_api->v73(viewport))
+        if (g_api->v73(viewport_index))
             return 0;
         g_ui.Realize();
         g_api2d->DrawSpriteBlend(0, 0xFFFFFFFE, (dword)g_mainSurface, &g_screenRect, &g_screenRect, 0);
@@ -394,14 +395,14 @@ dword STATUS::f4(dword delta, dword viewport)
 }
 
 // 0x100050F0 (slot 6: ProcessMessage(LPBYTE pMData))
-dword STATUS::ProcessMessage(MESSAGE *message)
+dword STATUS::ProcessMessage(LPBYTE pMData)
 {
     try
     {
-        if (!message)
+        if (!pMData)
             return 0;
-        dword type = message->head.type;
-        g_ui.Broadcast((dword)message);
+        dword type = ((MESSAGE_CURSOR *)pMData)->head.type;
+        g_ui.Broadcast((dword)pMData);
         if (type == 0x17)
         {
             int prev = g_prevScreen;
@@ -431,7 +432,7 @@ dword STATUS::ProcessMessage(MESSAGE *message)
 }
 
 // 0x10005200 (slot 5: ProcessMessage(DWORD,DWORD,DWORD))
-dword STATUS::f5(dword iMsg, dword wParam, dword lParam)
+dword STATUS::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     try
     {

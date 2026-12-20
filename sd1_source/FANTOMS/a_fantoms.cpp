@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "FANTOMS.h"
+#include "message_cursor.h"
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -22,7 +23,7 @@ dword FANTOMS::Init(void *api)
     return 1;
 }
 
-dword FANTOMS::Realize(dword delta)
+dword FANTOMS::Execute(dword delta)
 {
     return 1;
 }
@@ -131,12 +132,12 @@ int FANTOMS::CalcWeight(FantomShip *ship)
     return totalWeight;
 }
 
-dword FANTOMS::ProcessMessage(MESSAGE *message)
+dword FANTOMS::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
-    FANTOMS_EVENT_MESSAGE *eventMessage = (FANTOMS_EVENT_MESSAGE *)&message->reserved;
-    if (message->head.type != 0x0E)
+    FANTOMS_EVENT_MESSAGE *eventMessage = (FANTOMS_EVENT_MESSAGE *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    if (((MESSAGE_CURSOR *)pData)->head.type != 0x0E)
         return 1;
 
     int fantomNumber = 0;

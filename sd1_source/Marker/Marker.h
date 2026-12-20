@@ -19,9 +19,9 @@ public:
     virtual ~MARKER();
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword deltaMs, dword mode);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword deltaMs, dword mode);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     dword unk_04;                  // +0x004
     dword unk_08;                  // +0x008

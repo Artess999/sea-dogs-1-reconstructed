@@ -18,6 +18,7 @@
 #include "w_options.h"
 #include "w_savegame.h"
 #include "w_entity.h"
+#include "message_cursor.h"
 
 // 0x10005740
 __declspec(dllexport) Entity *CreateEntity(char *)
@@ -172,7 +173,7 @@ dword MenuEntity::Init(void *api)
 }
 
 // 0x10006120
-dword MenuEntity::Realize(dword delta)
+dword MenuEntity::Execute(dword delta)
 {
     if (!g_gameObject)
     {
@@ -232,7 +233,7 @@ dword MenuEntity::Realize(dword delta)
 }
 
 // 0x10006280
-dword MenuEntity::f4(dword delta, dword viewIndex)
+dword MenuEntity::Realize(dword delta, dword viewIndex)
 {
     POINT point;
     GetMenuCursorPos(&point);
@@ -245,13 +246,13 @@ dword MenuEntity::f4(dword delta, dword viewIndex)
 }
 
 // 0x100062F0
-dword MenuEntity::ProcessMessage(MESSAGE *message)
+dword MenuEntity::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
-    g_uiManager.Notify((int)message);
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    g_uiManager.Notify((int)pData);
 
     if (head.type == 23)
     {
@@ -270,7 +271,7 @@ dword MenuEntity::ProcessMessage(MESSAGE *message)
 }
 
 // 0x100063D0
-dword MenuEntity::f5(dword msg, dword wParam, dword lParam)
+dword MenuEntity::ProcessMessage(dword msg, dword wParam, dword lParam)
 {
     g_uiManager.Dispatch((int)msg, (int)wParam, (int)lParam);
     return 1;

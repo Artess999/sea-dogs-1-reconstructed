@@ -17,9 +17,9 @@
 // FUNCTION: Binokular 0x10001000 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: Binokular 0x10001020 SYMBOL
-// ?f5@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: Binokular 0x10001030 SYMBOL
-// ?Execute@Entity@@UAEKK@Z
+// ?f2@Entity@@UAEKK@Z
 // FUNCTION: Binokular 0x10001040 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z
 // FUNCTION: Binokular 0x10001050 SYMBOL
@@ -29,7 +29,7 @@
 // FUNCTION: Binokular 0x10001080 SYMBOL
 // ?Init@BINOKULAR@@UAEKPAX@Z
 // FUNCTION: Binokular 0x100010e0 SYMBOL
-// ?f4@BINOKULAR@@UAEKKK@Z
+// ?Realize@BINOKULAR@@UAEKKK@Z
 // FUNCTION: Binokular 0x100012f0 SYMBOL
 // ?SetQuad@BINOKULAR@@QAEXPAUTEXTURED_SPRITE_FACE@@MMMMMMKK@Z
 

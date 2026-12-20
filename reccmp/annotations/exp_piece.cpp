@@ -14,7 +14,7 @@
 // FUNCTION: exp_piece 0x10001070 SYMBOL
 // ?LoadState@Entity@@UAEKK@Z
 // FUNCTION: exp_piece 0x10001080 SYMBOL
-// ?f5@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: exp_piece 0x10001090 SYMBOL
 // ??_GEXP_PIECE_BASE@@UAEPAXI@Z
 // FUNCTION: exp_piece 0x100010b0 SYMBOL
@@ -24,17 +24,17 @@
 // FUNCTION: exp_piece 0x10001110 SYMBOL
 // ?SetValue@EXP_PIECE_BASE@@UAEKKM@Z
 // FUNCTION: exp_piece 0x10001130 SYMBOL
-// ?ProcessMessage@EXP_PIECE_BASE@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@EXP_PIECE_BASE@@UAEKPAE@Z
 // FUNCTION: exp_piece 0x10001140 SYMBOL
-// ?f4@EXP_PIECE_BASE@@UAEKKK@Z
+// ?Realize@EXP_PIECE_BASE@@UAEKKK@Z
 // FUNCTION: exp_piece 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: exp_piece 0x10001180 SYMBOL
 // ?Init@EXP_PIECE@@UAEKPAX@Z
 // FUNCTION: exp_piece 0x10001430 SYMBOL
-// ?ProcessMessage@EXP_PIECE@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@EXP_PIECE@@UAEKPAE@Z
 // FUNCTION: exp_piece 0x10001600 SYMBOL
-// ?Realize@EXP_PIECE@@UAEKK@Z
+// ?Execute@EXP_PIECE@@UAEKK@Z
 
 // LIBRARY: exp_piece 0x10001b00 SYMBOL
 // ??3@YAXPAX@Z

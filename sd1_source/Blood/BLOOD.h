@@ -18,9 +18,9 @@ public:
     virtual ~BLOOD();
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword delta, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword delta, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     dword unk_04;          // +0x004
     dword unk_08;          // +0x008

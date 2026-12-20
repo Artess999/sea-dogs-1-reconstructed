@@ -2,6 +2,7 @@
 #include "face.h"
 #include <string.h>
 #include "SHADER.h"
+#include "message_cursor.h"
 
 // vapi slot 0xB4 takes the interface pointer as its first stack argument and a
 // printf-style format; it is reached through the interface's own table.
@@ -91,7 +92,7 @@ dword SHADER::Init(void *api)
     return 1;
 }
 
-dword SHADER::Realize(dword delta)
+dword SHADER::Execute(dword delta)
 {
     return 1;
 }
@@ -100,7 +101,7 @@ dword SHADER::Realize(dword delta)
 // level, written into every face's colour, the alpha is pushed to the material
 // and the same texture is drawn over the two halves of the screen. When the
 // fade has run its course the engine gets event 12 and the veil stops drawing.
-dword SHADER::f4(dword frameDelta, dword)
+dword SHADER::Realize(dword frameDelta, dword)
 {
 
     if (m_currentFrame < m_endFrame)
@@ -158,13 +159,13 @@ dword SHADER::f4(dword frameDelta, dword)
 // Type 0x4046 seeks the fade to the value in the first word; type 0x0D starts a
 // fade: target sign picks the direction, the second word is the "apply alpha"
 // flag and the third the frame count.
-dword SHADER::ProcessMessage(MESSAGE *message)
+dword SHADER::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return (dword)-1;
 
-    MESSAGE_HEAD messageHead = message->head;
-    SHADER_MESSAGE_CURSOR cursor = {&message->reserved};
+    MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
+    SHADER_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch ((long)messageHead.type)
     {

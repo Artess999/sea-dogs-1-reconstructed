@@ -329,7 +329,7 @@ void TARGET::UpdateGeometry()
     SetupFace(&Default.m_faces[14], 0x00FFFFFF, left, bottom, 0.0f, 0.5f, 1.0f, 0.0f, 0xFF000000);
 }
 
-dword TARGET::Realize(dword delta)
+dword TARGET::Execute(dword delta)
 {
     if (!m_items)
     {

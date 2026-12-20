@@ -3,6 +3,7 @@
 #include <string.h>
 #include <math.h>
 #include "TARGET.h"
+#include "message_cursor.h"
 
 void TARGET_MATRIX::Build(float posX, float posY, float posZ, float rotX, float rotY, float rotZ, float scale)
 {
@@ -34,20 +35,20 @@ void TARGET_MATRIX::Build(float posX, float posY, float posZ, float rotX, float 
     m[10] = cosRotX * cosRotY;
 }
 
-dword TARGET::ProcessMessage(MESSAGE *message)
+dword TARGET::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD messageHead = message->head;
+    MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
     switch (messageHead.type)
     {
         case 13:
-            m_stateA = message->reserved;
-            m_stateB = message->argument;
+            m_stateA = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            m_stateB = ((MESSAGE_CURSOR *)pData)->payload.word.word1;
             break;
         case 14:
-            m_showFlag = message->reserved;
+            m_showFlag = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
             break;
         default:
             break;
@@ -55,12 +56,12 @@ dword TARGET::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword TARGET::f5(dword msg, dword wParam, dword lParam)
+dword TARGET::ProcessMessage(dword msg, dword wParam, dword lParam)
 {
     return 1;
 }
 
-dword TARGET::f4(dword delta, dword viewIndex)
+dword TARGET::Realize(dword delta, dword viewIndex)
 {
     int glassLevel = 0;
 

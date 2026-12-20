@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string.h>
 #include "WS_BACKGROUND.h"
+#include "message_cursor.h"
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("l", "ll", "s"); it is reached through the interface's
@@ -202,14 +203,14 @@ void WS_BACKGROUND::DrawFrame()
 }
 
 // Slot 5 is a stub in this module.
-dword WS_BACKGROUND::f5(dword a, dword b, dword c)
+dword WS_BACKGROUND::ProcessMessage(dword a, dword b, dword c)
 {
 
     return 0;
 }
 
 // Slot 4: draw by flag.
-dword WS_BACKGROUND::f4(dword a, dword b)
+dword WS_BACKGROUND::Realize(dword a, dword b)
 {
 
     if (m_enabled)
@@ -230,13 +231,13 @@ dword WS_BACKGROUND::f4(dword a, dword b)
 // The ten handlers the widget answers, in the reference's emission order:
 // 0x398, 0x397, 0x385, 0x386, 0x399, 0x387, 0x388, 0x389, 0x39A, 0x38A,
 // 0x38C.
-dword WS_BACKGROUND::ProcessMessage(MESSAGE *message)
+dword WS_BACKGROUND::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return (dword)-1;
 
-    WS_BACKGROUND_MESSAGE_CURSOR cursor = {&message->reserved};
-    MESSAGE_HEAD msg = message->head;
+    WS_BACKGROUND_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
 
     switch (msg.type)
     {

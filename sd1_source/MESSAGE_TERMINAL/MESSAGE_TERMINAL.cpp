@@ -6,6 +6,7 @@
 #include "log.h"
 #include <string.h>
 #include "MESSAGE_TERMINAL.h"
+#include "message_cursor.h"
 
 static void *g_log = 0;
 static MT_KEYTABLE *g_keytable = 0;
@@ -144,12 +145,12 @@ dword MESSAGE_TERMINAL::Init(void *api)
 
 // Realize: switch the panel textures on, draw the visible panels, and pump the
 // three text lines through the frame.
-dword MESSAGE_TERMINAL::Realize(dword delta)
+dword MESSAGE_TERMINAL::Execute(dword delta)
 {
     return 0;
 }
 
-dword MESSAGE_TERMINAL::f4(dword delta, dword code)
+dword MESSAGE_TERMINAL::Realize(dword DeltaTime, dword viewport_code)
 {
 
     try
@@ -288,27 +289,27 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
     }
 }
 
-dword MESSAGE_TERMINAL::f5(dword msg, dword wparam, dword lparam)
+dword MESSAGE_TERMINAL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
 
     try
     {
-        switch (msg)
+        switch (iMsg)
         {
             case 0x100:
-                if (wparam == 0x1B)
+                if (wParam == 0x1B)
                     return 0;
 
-                if (wparam == 0xBD)
+                if (wParam == 0xBD)
                     m_visible = (m_visible == 0) ? 1 : 0;
 
-                if (g_keytable->Find(0, wparam) == 0x15)
+                if (g_keytable->Find(0, wParam) == 0x15)
                     m_keyDown = 1;
 
                 break;
 
             case 0x101:
-                if (g_keytable->Find(0, wparam) == 0x15)
+                if (g_keytable->Find(0, wParam) == 0x15)
                     m_keyDown = 0;
 
                 break;
@@ -330,17 +331,17 @@ dword MESSAGE_TERMINAL::f5(dword msg, dword wparam, dword lparam)
 }
 
 // Add one line to the terminal and measure the block height.
-dword MESSAGE_TERMINAL::ProcessMessage(MESSAGE *message)
+dword MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)
 {
-    if (!message)
+    if (!pMData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pMData)->head;
 
     if (head.type != 0x0E)
         return 0;
 
-    MESSAGE_PAYLOAD_STRING *payload = (MESSAGE_PAYLOAD_STRING *)&message->reserved;
+    MESSAGE_PAYLOAD_STRING *payload = (MESSAGE_PAYLOAD_STRING *)&((MESSAGE_CURSOR *)pMData)->payload.word.word0;
     char *text = payload->text;
 
     try

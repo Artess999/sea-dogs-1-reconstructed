@@ -2,6 +2,7 @@
 #include "face.h"
 #include <string.h>
 #include "WS_BUTTON.h"
+#include "message_cursor.h"
 
 // The engine object the module registers itself with: api slot 0x34 in Init.
 // The caption height is a module-level float (0x10007908) and the widget
@@ -156,7 +157,7 @@ void WS_BUTTON::SetText()
 }
 
 // Slot 3 (Realize): hold-to-repeat while the cursor sits inside the button.
-dword WS_BUTTON::Realize(dword delta)
+dword WS_BUTTON::Execute(dword delta)
 {
     POINT pt;
     GetCursorPos(&pt);
@@ -189,7 +190,7 @@ dword WS_BUTTON::Realize(dword delta)
 }
 
 // Slot 4: the visible pass, border plus the centred one-line text.
-dword WS_BUTTON::f4(dword a, dword b)
+dword WS_BUTTON::Realize(dword a, dword b)
 {
 
     if (!m_10C4)
@@ -246,7 +247,7 @@ dword WS_BUTTON::f4(dword a, dword b)
 }
 
 // Slot 5: the mouse state machine (0x200..0x205).
-dword WS_BUTTON::f5(dword msg, dword a, dword b)
+dword WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
 {
 
     POINT pt;
@@ -313,13 +314,13 @@ dword WS_BUTTON::f5(dword msg, dword a, dword b)
 }
 
 // Slot 6: the default (0x386/0x389/other) returns 0 without SetText.
-dword WS_BUTTON::ProcessMessage(MESSAGE *message)
+dword WS_BUTTON::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return (dword)-1;
 
-    MESSAGE_HEAD msg = message->head;
-    WS_BUTTON_MESSAGE_CURSOR cursor = {&message->reserved};
+    MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
+    WS_BUTTON_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
     char text[0x104];
 
     switch (msg.type)

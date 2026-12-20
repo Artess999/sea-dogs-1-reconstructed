@@ -2,6 +2,7 @@
 #include "vec3.h"
 #include <stdlib.h>
 #include "Fakel.h"
+#include "message_cursor.h"
 
 FAKEL_BASE::FAKEL_BASE()
 {
@@ -18,12 +19,12 @@ dword FAKEL_BASE::Init(void *api)
     return 1;
 }
 
-dword FAKEL_BASE::Realize(dword delta)
+dword FAKEL_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FAKEL_BASE::ProcessMessage(MESSAGE *message)
+dword FAKEL_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -45,7 +46,7 @@ dword FAKEL_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FAKEL_BASE::f4(dword, dword)
+dword FAKEL_BASE::Realize(dword, dword)
 {
     return 1;
 }
@@ -84,7 +85,7 @@ dword FAKEL::Init(void *api)
     return 1;
 }
 
-dword FAKEL::f4(dword, dword)
+dword FAKEL::Realize(dword, dword)
 {
 
     if (!m_active)
@@ -107,13 +108,13 @@ dword FAKEL::f4(dword, dword)
     return 1;
 }
 
-dword FAKEL::ProcessMessage(MESSAGE *message)
+dword FAKEL::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return -1;
 
-    MESSAGE_HEAD head = message->head;
-    FAKEL_MESSAGE_CURSOR cursor = {&message->reserved};
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    FAKEL_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     if (head.type == 0x0E)
     {
@@ -129,7 +130,7 @@ dword FAKEL::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword FAKEL::Realize(dword delta)
+dword FAKEL::Execute(dword delta)
 {
     if (!m_active)
         return -1;

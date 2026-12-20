@@ -59,9 +59,9 @@ class CANCLOUDS : public Entity
 {
 public:
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     dword m_id;                         // +0x004 word id used by the release event
     dword unk_08;                       // +0x008

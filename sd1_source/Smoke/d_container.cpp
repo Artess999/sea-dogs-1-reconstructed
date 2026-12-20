@@ -30,14 +30,14 @@ dword CSmokeContainer::Init(void *api)
     return 1;
 }
 
-dword CSmokeContainer::ProcessMessage(MESSAGE *message)
+dword CSmokeContainer::ProcessMessage(LPBYTE data)
 {
     try
     {
-        if (!message)
+        if (!data)
             return 0;
 
-        SMOKE_MESSAGE_0E *smokeMessage = (SMOKE_MESSAGE_0E *)message;
+        SMOKE_MESSAGE_0E *smokeMessage = (SMOKE_MESSAGE_0E *)data;
         MESSAGE_HEAD head = smokeMessage->head;
         if (head.type == 0x0E)
         {
@@ -87,7 +87,7 @@ dword CSmokeContainer::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword CSmokeContainer::f4(dword delta, dword viewIndex)
+dword CSmokeContainer::Realize(dword delta, dword viewIndex)
 {
 
     for (int smokeIndex = 0; smokeIndex < 32; ++smokeIndex)
@@ -98,7 +98,7 @@ dword CSmokeContainer::f4(dword delta, dword viewIndex)
     return 0;
 }
 
-dword CSmokeContainer::Realize(dword delta)
+dword CSmokeContainer::Execute(dword delta)
 {
     float angle = m_coord->v11(1);
     float radius = m_coord->v11(0) * 0.2f;

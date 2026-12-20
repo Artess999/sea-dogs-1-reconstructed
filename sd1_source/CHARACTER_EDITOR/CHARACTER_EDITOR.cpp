@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "CHARACTER_EDITOR.h"
+#include "message_cursor.h"
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -72,7 +73,7 @@ dword CHARACTER_EDITOR::Init(void *api)
     return 1;
 }
 
-dword CHARACTER_EDITOR::Realize(dword delta)
+dword CHARACTER_EDITOR::Execute(dword delta)
 {
     if (m_timer > 0)
         m_timer -= delta;
@@ -98,20 +99,20 @@ dword CHARACTER_EDITOR::Realize(dword delta)
     return 0;
 }
 
-dword CHARACTER_EDITOR::f5(dword msg, dword wparam, dword lparam)
+dword CHARACTER_EDITOR::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     if (msg == 0x100 && wparam == 0x1B)
         (VAPI_EVENT_OF(m_extra))(m_extra, 913, 3, m_id, 0);
     return 0;
 }
 
-dword CHARACTER_EDITOR::ProcessMessage(MESSAGE *message)
+dword CHARACTER_EDITOR::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
-    CHARACTER_MESSAGE_CURSOR cursor = {&message->reserved};
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    CHARACTER_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch (head.type)
     {
@@ -214,7 +215,7 @@ dword CHARACTER_EDITOR::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword CHARACTER_EDITOR::f4(dword, dword)
+dword CHARACTER_EDITOR::Realize(dword, dword)
 {
     return 0;
 }

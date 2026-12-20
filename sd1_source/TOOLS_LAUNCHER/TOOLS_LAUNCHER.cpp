@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <string.h>
 #include "TOOLS_LAUNCHER.h"
+#include "message_cursor.h"
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("l", "s", "ll", ...); it is reached through the
@@ -46,7 +47,7 @@ dword TOOLS_LAUNCHER::Init(void *api)
 
 // The row picked in the menu is loaded on the next frame; Load clears m_page,
 // so each selection runs once. Row 0xFF means "rebuild the menu".
-dword TOOLS_LAUNCHER::Realize(dword delta)
+dword TOOLS_LAUNCHER::Execute(dword delta)
 {
 
     switch (m_page)
@@ -77,17 +78,17 @@ dword TOOLS_LAUNCHER::Realize(dword delta)
     return 0;
 }
 
-dword TOOLS_LAUNCHER::ProcessMessage(MESSAGE *message)
+dword TOOLS_LAUNCHER::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD msg = message->head;
+    MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
 
     switch (msg.type)
     {
         case 0x38D:
-            switch (message->reserved)
+            switch (((MESSAGE_CURSOR *)pData)->payload.word.word0)
             {
                 case 0:
                 case 1:
@@ -96,7 +97,7 @@ dword TOOLS_LAUNCHER::ProcessMessage(MESSAGE *message)
                 case 4:
                 case 5:
                 case 6:
-                    m_page = message->reserved;
+                    m_page = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
                     return 0;
 
                 case 7:
@@ -127,12 +128,12 @@ dword TOOLS_LAUNCHER::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword TOOLS_LAUNCHER::f4(dword, dword)
+dword TOOLS_LAUNCHER::Realize(dword, dword)
 {
     return 0;
 }
 
-dword TOOLS_LAUNCHER::f5(dword, dword, dword)
+dword TOOLS_LAUNCHER::ProcessMessage(dword, dword, dword)
 {
     return 0;
 }

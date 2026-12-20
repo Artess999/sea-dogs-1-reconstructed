@@ -449,10 +449,10 @@ public:
     }
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword);
-    virtual dword f4(dword, dword eventId);
-    virtual dword f5(dword, dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword);
+    virtual dword Realize(dword, dword eventId);
+    virtual dword ProcessMessage(dword, dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     int AddShip(int shipId);
     int IsOwnShip(int shipId);

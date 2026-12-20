@@ -221,11 +221,11 @@ class NAV_ENTITY_OBJ
 public:
     virtual ~NAV_ENTITY_OBJ();
     virtual dword Init(void *api);
-    virtual dword Execute(dword delta);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword delta, dword viewIndex);
-    virtual dword f5(dword iMsg, dword wParam, dword lParam);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword f2(dword value);
+    virtual dword Execute(dword DeltaTime);
+    virtual dword Realize(dword DeltaTime, dword viewportCode);
+    virtual dword ProcessMessage(LPBYTE pData);
+    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
     virtual dword LoadState(dword state);
     virtual dword CreateState(dword state, dword mode);
     virtual dword SetValue(dword index, float value);
@@ -723,9 +723,9 @@ public:
     }
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword delta, dword viewIndex);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword delta, dword viewIndex);
+    virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
@@ -854,10 +854,10 @@ public:
     virtual ~NAVIGATOR();
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword delta, dword viewIndex);
-    virtual dword f5(dword iMsg, dword wParam, dword lParam);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword delta, dword viewIndex);
+    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     int UpdateModeText(int mode, int musicIndex);
     void UpdateCompass();

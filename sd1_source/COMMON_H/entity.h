@@ -5,6 +5,10 @@
 #include "message.h"
 
 // The v1 entity base: nine virtual slots, in this order (offsets 0x00..0x20).
+// Slot 5 is ProcessMessage(DWORD,DWORD,DWORD) and slot 6 is ProcessMessage(LPBYTE).
+// The two overloads are declared pointer-first because VC6 assigns overloaded
+// virtuals in reverse declaration order; the resulting vtable order matches the
+// reference (slot 5 +0x14 = three DWORDs, slot 6 +0x18 = LPBYTE).
 // Slot 0 is the scalar deleting destructor: a virtual destructor puts exactly one
 // entry there in VC6 (the vector deleting destructor folds into it), which is the
 // reference's `mov [esi], <table>; test al, 1; call ??3; ret 4` body. The
@@ -26,27 +30,27 @@ public:
         return 1;
     }
 
-    virtual dword Execute(dword delta)
+    virtual dword f2(dword value)
     {
         return 0;
     }
 
-    virtual dword Realize(dword delta)
+    virtual dword Execute(dword DeltaTime)
     {
         return 0;
     }
 
-    virtual dword f4(dword a, dword b)
+    virtual dword Realize(dword DeltaTime, dword viewportCode)
     {
         return 0;
     }
 
-    virtual dword f5(dword a, dword b, dword c)
+    virtual dword ProcessMessage(LPBYTE pData)
     {
         return 0;
     }
 
-    virtual dword ProcessMessage(MESSAGE *message)
+    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam)
     {
         return 0;
     }

@@ -371,17 +371,17 @@ dword CANNON_BASE::Init(void *api)
     return 1;
 }
 
-dword CANNON_BASE::Realize(dword delta)
+dword CANNON_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword CANNON_BASE::f4(dword, dword)
+dword CANNON_BASE::Realize(dword, dword)
 {
     return 1;
 }
 
-dword CANNON_BASE::ProcessMessage(MESSAGE *message)
+dword CANNON_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

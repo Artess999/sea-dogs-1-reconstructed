@@ -4,12 +4,13 @@
 #include <string.h>
 #include <math.h>
 #include "MAN.h"
+#include "message_cursor.h"
 
 MAN::MAN()
 {
 }
 
-dword MAN::Execute(dword delta)
+dword MAN::f2(dword delta)
 {
     return 1;
 }
@@ -115,13 +116,13 @@ dword MAN::Init(void *api)
     return 1;
 }
 
-dword MAN::ProcessMessage(MESSAGE *message)
+dword MAN::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MAN_PAYLOAD_CURSOR payloadCursor = {&message->reserved};
-    MESSAGE_HEAD messageHead = message->head;
+    MAN_PAYLOAD_CURSOR payloadCursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
     int messageType = (int)messageHead.type;
 
     switch (messageType)
@@ -272,7 +273,7 @@ dword MAN::ProcessMessage(MESSAGE *message)
     }
 }
 
-dword MAN::f5(dword msg, dword wParam, dword lParam)
+dword MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
 {
     float fade;
     m_api->v33(-1.0f, &fade);

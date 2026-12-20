@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <string.h>
 #include "Fakels_Group.h"
+#include "message_cursor.h"
 
 FAKELS_GROUP_BASE::FAKELS_GROUP_BASE()
 {
@@ -17,12 +18,12 @@ dword FAKELS_GROUP_BASE::Init(void *api)
     return 1;
 }
 
-dword FAKELS_GROUP_BASE::Realize(dword delta)
+dword FAKELS_GROUP_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FAKELS_GROUP_BASE::ProcessMessage(MESSAGE *message)
+dword FAKELS_GROUP_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -45,7 +46,7 @@ dword FAKELS_GROUP_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FAKELS_GROUP_BASE::f4(dword, dword)
+dword FAKELS_GROUP_BASE::Realize(dword, dword)
 {
     return 1;
 }
@@ -83,7 +84,7 @@ FAKELS_GROUP::~FAKELS_GROUP()
     }
 }
 
-dword FAKELS_GROUP::ProcessMessage(MESSAGE *message)
+dword FAKELS_GROUP::ProcessMessage(LPBYTE pData)
 {
     char tag[4];
     MESSAGE_HEAD head;
@@ -99,16 +100,16 @@ dword FAKELS_GROUP::ProcessMessage(MESSAGE *message)
     dword frameAux;
     char textureName[64];
 
-    if (!message)
+    if (!pData)
         return -1;
 
-    head = message->head;
+    head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == 0x0E)
     {
         memset(textureName, 0, 64);
 
-        FGROUP_MESSAGE_0E *payload = (FGROUP_MESSAGE_0E *)&message->argument;
+        FGROUP_MESSAGE_0E *payload = (FGROUP_MESSAGE_0E *)&((MESSAGE_CURSOR *)pData)->payload.word.word1;
         memcpy(tag, payload->tag, 3);
         tag[3] = 0;
 
@@ -192,7 +193,7 @@ dword FAKELS_GROUP::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword FAKELS_GROUP::Realize(dword delta)
+dword FAKELS_GROUP::Execute(dword delta)
 {
     if (!m_alive)
         return 0;
@@ -246,7 +247,7 @@ dword FAKELS_GROUP::Realize(dword delta)
     return 1;
 }
 
-dword FAKELS_GROUP::f4(dword, dword)
+dword FAKELS_GROUP::Realize(dword, dword)
 {
 
     if (!m_alive)

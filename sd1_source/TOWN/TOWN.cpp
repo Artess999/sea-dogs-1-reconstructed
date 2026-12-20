@@ -6,6 +6,7 @@
 #include "TOWN.h"
 #include "trade.h"
 #include "shipyard.h"
+#include "message_cursor.h"
 
 struct TOWN_EVENT_TEXT
 {
@@ -19,10 +20,10 @@ class TOWN : public Entity
 public:
     virtual ~TOWN();
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword delta, dword key);
-    virtual dword f5(dword event, dword wParam, dword lParam);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword delta, dword key);
+    virtual dword ProcessMessage(dword event, dword wParam, dword lParam);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     dword m_id;           // +0x04
     dword unk_08;         // +0x08
@@ -179,7 +180,7 @@ dword TOWN::Init(void *apiArg)
     return 1;
 }
 
-dword TOWN::Realize(dword delta)
+dword TOWN::Execute(dword delta)
 {
     if (!g_playerShip)
     {
@@ -309,7 +310,7 @@ dword TOWN::Realize(dword delta)
     return 1;
 }
 
-dword TOWN::f4(dword, dword key)
+dword TOWN::Realize(dword, dword key)
 {
     POINT Point;
     TWN_GetCursor(&Point);
@@ -323,13 +324,13 @@ dword TOWN::f4(dword, dword key)
     return 1;
 }
 
-dword TOWN::ProcessMessage(MESSAGE *message)
+dword TOWN::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
-    TOWN_EVENT_TEXT *ev = reinterpret_cast<TOWN_EVENT_TEXT *>(message);
-    MESSAGE_HEAD head = message->head;
-    g_uiManager.UiNotify((int)message);
+    TOWN_EVENT_TEXT *ev = reinterpret_cast<TOWN_EVENT_TEXT *>(pData);
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    g_uiManager.UiNotify((int)pData);
     if (head.type == 14)
     {
         g_unk_1F550 = 0;
@@ -374,7 +375,7 @@ dword TOWN::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword TOWN::f5(dword event, dword wParam, dword lParam)
+dword TOWN::ProcessMessage(dword event, dword wParam, dword lParam)
 {
     g_uiManager.UiDispatch((int)event, (int)wParam, (int)lParam);
     return 1;

@@ -5,6 +5,7 @@
 #include <string.h>
 #include <math.h>
 #include "FALL.h"
+#include "message_cursor.h"
 
 static char g_sea[] = "sea";
 static char g_island[] = "island";
@@ -140,14 +141,14 @@ dword FALL::Init(void *api)
     return 1;
 }
 
-dword FALL::ProcessMessage(MESSAGE *message)
+dword FALL::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
     FALL_MESSAGE_CURSOR cursor;
-    cursor.words = &message->reserved;
-    if (message->head.type == 0x0E)
+    cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    if (((MESSAGE_CURSOR *)pData)->head.type == 0x0E)
     {
         m_state = *cursor.words++;
         m_velocity.x = *cursor.floats++;
@@ -161,7 +162,7 @@ dword FALL::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword FALL::Realize(dword delta)
+dword FALL::Execute(dword delta)
 {
     float dt = (float)delta * 0.001f;
 

@@ -4,6 +4,7 @@
 #include <math.h>
 #include <string.h>
 #include "BALLISTIC.h"
+#include "message_cursor.h"
 
 static long g_textures[6] = {-1, -1, -1, -1, -1, -1};
 
@@ -68,17 +69,17 @@ dword BALLISTIC::Init(void *api)
     return 1;
 }
 
-dword BALLISTIC::ProcessMessage(MESSAGE *message)
+dword BALLISTIC::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == 0x0E)
     {
         BALLISTIC_MESSAGE_CURSOR cursor;
-        cursor.words = &message->reserved;
+        cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
         m_traceFilter = *cursor.words++;
         memcpy(m_value, cursor.words, 5 * sizeof(float));
         cursor.words += 5;
@@ -228,14 +229,14 @@ dword BALLISTIC::ProcessMessage(MESSAGE *message)
 
     if (head.type == 0xBABA)
     {
-        m_projectileKind = message->reserved;
+        m_projectileKind = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
         return 1;
     }
 
     return 1;
 }
 
-dword BALLISTIC::Realize(dword delta)
+dword BALLISTIC::Execute(dword delta)
 {
     float dt = (float)delta * 0.0005f;
     m_flightTime += dt;
@@ -327,7 +328,7 @@ dword BALLISTIC::Realize(dword delta)
     return 1;
 }
 
-dword BALLISTIC::f4(dword, dword)
+dword BALLISTIC::Realize(dword, dword)
 {
 
     if (m_drawSprite)

@@ -8,25 +8,25 @@
 // FUNCTION: twn_fontoms 0x10001000 SYMBOL
 // ??0TWN_FONTOMS_BASE@@QAE@XZ
 // FUNCTION: twn_fontoms 0x10001050 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@Entity@@UAEKPAE@Z
 // FUNCTION: twn_fontoms 0x10001060 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: twn_fontoms 0x10001080 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: twn_fontoms 0x10001090 SYMBOL
-// ?f4@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEKKK@Z
 // FUNCTION: twn_fontoms 0x100010a0 SYMBOL
-// ?f5@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: twn_fontoms 0x100010b0 SYMBOL
 // ?Init@TWN_FONTOMS_BASE@@UAEKPAX@Z
 // FUNCTION: twn_fontoms 0x100010c0 SYMBOL
-// ?ProcessMessage@TWN_FONTOMS_BASE@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@TWN_FONTOMS_BASE@@UAEKPAE@Z
 // FUNCTION: twn_fontoms 0x100010d0 SYMBOL
 // ?SetAllValues@TWN_FONTOMS_BASE@@UAEKMMMMMM@Z
 // FUNCTION: twn_fontoms 0x10001120 SYMBOL
 // ?SetValue@TWN_FONTOMS_BASE@@UAEKKM@Z
 // FUNCTION: twn_fontoms 0x10001140 SYMBOL
-// ?f4@TWN_FONTOMS_BASE@@UAEKKK@Z
+// ?Realize@TWN_FONTOMS_BASE@@UAEKKK@Z
 // FUNCTION: twn_fontoms 0x10001150 SYMBOL
 // ??0TWN_IDF@@QAE@XZ
 // FUNCTION: twn_fontoms 0x100011a0 SYMBOL
@@ -58,9 +58,9 @@
 // FUNCTION: twn_fontoms 0x100016e0 SYMBOL
 // ?Init@TWN_FONTOMS@@UAEKPAX@Z
 // FUNCTION: twn_fontoms 0x10001890 SYMBOL
-// ?ProcessMessage@TWN_FONTOMS@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@TWN_FONTOMS@@UAEKPAE@Z
 // FUNCTION: twn_fontoms 0x10001920 SYMBOL
-// ?f5@TWN_FONTOMS@@UAEKKKK@Z
+// ?ProcessMessage@TWN_FONTOMS@@UAEKKKK@Z
 // FUNCTION: twn_fontoms 0x10001930 SYMBOL
 // ?CheckZombi@TWN_FONTOMS@@QAEHXZ
 // FUNCTION: twn_fontoms 0x10001ad0 SYMBOL
@@ -70,11 +70,11 @@
 // FUNCTION: twn_fontoms 0x10001e60 SYMBOL
 // ?UpdateDirection@TWN_FONTOMS@@QAEXK@Z
 // FUNCTION: twn_fontoms 0x10001f40 SYMBOL
-// ?Realize@TWN_FONTOMS@@UAEKK@Z
+// ?Execute@TWN_FONTOMS@@UAEKK@Z
 // FUNCTION: twn_fontoms 0x10002330 SYMBOL
 // ?SetQueue@TWN_FONTOMS@@QAEXHHHH@Z
 // FUNCTION: twn_fontoms 0x100023c0 SYMBOL
-// ?Execute@TWN_FONTOMS@@UAEKK@Z
+// ?f2@TWN_FONTOMS@@UAEKK@Z
 // FUNCTION: twn_fontoms 0x100023d0 SYMBOL
 // ?LoadActions@TWN_FONTOMS@@QAEXPBD@Z
 

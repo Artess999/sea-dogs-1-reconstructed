@@ -2,6 +2,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "ANIMAL.h"
+#include "message_cursor.h"
 
 ANIMAL_BASE::ANIMAL_BASE()
 {
@@ -35,17 +36,17 @@ dword ANIMAL_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword ANIMAL_BASE::Realize(dword delta)
+dword ANIMAL_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword ANIMAL_BASE::ProcessMessage(MESSAGE *message)
+dword ANIMAL_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword ANIMAL_BASE::f4(dword, dword)
+dword ANIMAL_BASE::Realize(dword, dword)
 {
     return 1;
 }
@@ -110,7 +111,7 @@ dword ANIMAL::Init(void *api)
     return 1;
 }
 
-dword ANIMAL::Realize(dword delta)
+dword ANIMAL::Execute(dword delta)
 {
     m_frameClock += delta;
     if (m_frameClock >= 100)
@@ -158,16 +159,16 @@ dword ANIMAL::Realize(dword delta)
     return 1;
 }
 
-dword ANIMAL::ProcessMessage(MESSAGE *message)
+dword ANIMAL::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return -1;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == 0x0E)
     {
-        ANIMAL_MESSAGE_0E *payload = (ANIMAL_MESSAGE_0E *)&message->reserved;
+        ANIMAL_MESSAGE_0E *payload = (ANIMAL_MESSAGE_0E *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
         m_pos.x = m_homeX = payload->x;
         m_pos.z = m_homeZ = payload->z;
     }

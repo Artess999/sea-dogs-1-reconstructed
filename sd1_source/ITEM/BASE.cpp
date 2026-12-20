@@ -37,17 +37,17 @@ dword ITEM_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword ITEM_BASE::Realize(dword delta)
+dword ITEM_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword ITEM_BASE::ProcessMessage(MESSAGE *message)
+dword ITEM_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword ITEM_BASE::f4(dword, dword)
+dword ITEM_BASE::Realize(dword, dword)
 {
     return 1;
 }

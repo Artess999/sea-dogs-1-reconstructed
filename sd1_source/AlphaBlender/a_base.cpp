@@ -17,12 +17,12 @@ dword ALPHABLENDER_BASE::Init(void *api)
     return 1;
 }
 
-dword ALPHABLENDER_BASE::Realize(dword delta)
+dword ALPHABLENDER_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword ALPHABLENDER_BASE::ProcessMessage(MESSAGE *message)
+dword ALPHABLENDER_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -45,7 +45,7 @@ dword ALPHABLENDER_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword ALPHABLENDER_BASE::f4(dword, dword)
+dword ALPHABLENDER_BASE::Realize(dword, dword)
 {
     return 1;
 }

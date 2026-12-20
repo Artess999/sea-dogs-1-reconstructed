@@ -38,17 +38,17 @@ dword SPYGLASS_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword SPYGLASS_BASE::Realize(dword delta)
+dword SPYGLASS_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword SPYGLASS_BASE::ProcessMessage(MESSAGE *message)
+dword SPYGLASS_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword SPYGLASS_BASE::f4(dword, dword)
+dword SPYGLASS_BASE::Realize(dword, dword)
 {
     return 1;
 }

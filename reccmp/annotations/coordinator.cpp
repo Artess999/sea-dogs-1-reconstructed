@@ -12,9 +12,9 @@
 // FUNCTION: coordinator 0x10001030 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z
 // FUNCTION: coordinator 0x10001040 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@Entity@@UAEKPAE@Z
 // FUNCTION: coordinator 0x10001050 SYMBOL
-// ?f5@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: coordinator 0x10001060 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: coordinator 0x10001080 SYMBOL
@@ -24,15 +24,15 @@
 // FUNCTION: coordinator 0x10001180 SYMBOL
 // ?Init@COORDINATOR@@UAEKPAX@Z
 // FUNCTION: coordinator 0x10001200 SYMBOL
-// ?Execute@COORDINATOR@@UAEKK@Z
+// ?f2@COORDINATOR@@UAEKK@Z
 // FUNCTION: coordinator 0x10001210 SYMBOL
-// ?Realize@COORDINATOR@@UAEKK@Z
+// ?Execute@COORDINATOR@@UAEKK@Z
 // FUNCTION: coordinator 0x100013c0 SYMBOL
-// ?ProcessMessage@COORDINATOR@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@COORDINATOR@@UAEKPAE@Z
 // FUNCTION: coordinator 0x10001430 SYMBOL
-// ?f5@COORDINATOR@@UAEKKKK@Z
+// ?ProcessMessage@COORDINATOR@@UAEKKKK@Z
 // FUNCTION: coordinator 0x100015c0 SYMBOL
-// ?f4@COORDINATOR@@UAEKKK@Z
+// ?Realize@COORDINATOR@@UAEKKK@Z
 // FUNCTION: coordinator 0x100015d0 SYMBOL
 // ?GetValue@COORDINATOR@@UAEKKHPAK@Z
 // FUNCTION: coordinator 0x10001640 SYMBOL

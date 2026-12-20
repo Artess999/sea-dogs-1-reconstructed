@@ -1082,15 +1082,15 @@ struct SHIP_DATE_PAYLOAD
     dword m_year;    // +0x14
 };
 
-dword SHIP::ProcessMessage(MESSAGE *message)
+dword SHIP::ProcessMessage(BYTE *pData)
 {
     try
     {
 
-        if (!message)
+        if (!pData)
             return 0;
 
-        SHIP_MESSAGE_EXT *msg = (SHIP_MESSAGE_EXT *)message;
+        SHIP_MESSAGE_EXT *msg = (SHIP_MESSAGE_EXT *)pData;
         dword msgType = msg->head.type;
         dword sender = msg->head.command;
 

@@ -105,7 +105,7 @@ dword CAMERA_FOLLOW::Init(void *apiPtr)
     return 1;
 }
 
-dword CAMERA_FOLLOW::Realize(dword delta)
+dword CAMERA_FOLLOW::Execute(dword delta)
 {
     try
     {
@@ -554,7 +554,7 @@ dword CAMERA_FOLLOW::Realize(dword delta)
     }
 }
 
-dword CAMERA_FOLLOW::f5(dword msg, dword wParam, dword lParam)
+dword CAMERA_FOLLOW::ProcessMessage(dword msg, dword wParam, dword lParam)
 {
     try
     {
@@ -834,13 +834,13 @@ dword CAMERA_FOLLOW::f5(dword msg, dword wParam, dword lParam)
     }
 }
 
-dword CAMERA_FOLLOW::ProcessMessage(MESSAGE *message)
+dword CAMERA_FOLLOW::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
     try
     {
-        CAMERA_FOLLOW_MESSAGE *msg = (CAMERA_FOLLOW_MESSAGE *)message;
+        CAMERA_FOLLOW_MESSAGE *msg = (CAMERA_FOLLOW_MESSAGE *)pData;
         MESSAGE_HEAD head = msg->head;
         switch (head.type)
         {

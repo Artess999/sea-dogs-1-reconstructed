@@ -529,10 +529,10 @@ class STATUS : public Entity
 public:
     virtual ~STATUS();
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword delta, dword viewport);
-    virtual dword f5(dword iMsg, dword wParam, dword lParam);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword DeltaTime);
+    virtual dword Realize(dword DeltaTime, dword viewport_index);
+    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
+    virtual dword ProcessMessage(LPBYTE pMData);
 
     dword m_id;          // +0x04
     dword unk_08;        // +0x08

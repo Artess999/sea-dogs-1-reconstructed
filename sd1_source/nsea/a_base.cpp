@@ -28,12 +28,12 @@ dword NSEA_BASE::Init(void *api)
     return 1;
 }
 
-dword NSEA_BASE::Realize(dword delta)
+dword NSEA_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword NSEA_BASE::ProcessMessage(MESSAGE *message)
+dword NSEA_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -55,7 +55,7 @@ dword NSEA_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword NSEA_BASE::f4(dword, dword)
+dword NSEA_BASE::Realize(dword, dword)
 {
     return 1;
 }

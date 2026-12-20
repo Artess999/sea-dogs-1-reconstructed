@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "Linker.h"
+#include "message_cursor.h"
 
 LINKER_BASE::LINKER_BASE()
 {
@@ -16,12 +17,12 @@ dword LINKER_BASE::Init(void *api)
     return 1;
 }
 
-dword LINKER_BASE::Realize(dword delta)
+dword LINKER_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword LINKER_BASE::ProcessMessage(MESSAGE *message)
+dword LINKER_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -43,7 +44,7 @@ dword LINKER_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword LINKER_BASE::f4(dword, dword)
+dword LINKER_BASE::Realize(dword, dword)
 {
     return 1;
 }
@@ -68,10 +69,10 @@ dword LINKER::Init(void *api)
     return 1;
 }
 
-dword LINKER::ProcessMessage(MESSAGE *message)
+dword LINKER::ProcessMessage(LPBYTE pData)
 {
-    MESSAGE_HEAD head = message->head;
-    LINKER_MESSAGE_CURSOR cursor = {&message->reserved};
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    LINKER_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     if (head.type == 0x0E)
     {
@@ -112,7 +113,7 @@ void LINKER::Update()
     m_offset.z = x * matrix->m20 + y * matrix->m21 + z * matrix->m22;
 }
 
-dword LINKER::Realize(dword delta)
+dword LINKER::Execute(dword delta)
 {
 
     if (m_texture < 0)

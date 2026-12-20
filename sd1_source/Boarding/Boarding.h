@@ -436,9 +436,9 @@ class CBOARDING_BASE : public Entity
 public:
     CBOARDING_BASE();
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword delta, dword code);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword delta, dword code);
+    virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
@@ -497,10 +497,10 @@ public:
 
     // Entity / CBOARDING_BASE overrides.
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword delta, dword code);
-    virtual dword f5(dword msg, dword wparam, dword lparam);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword DeltaTime);
+    virtual dword Realize(dword DeltaTime, dword viewport_code);
+    virtual dword ProcessMessage(dword Msg, dword wParam, dword lParam);
+    virtual dword ProcessMessage(LPBYTE data);
 
     // CBOARDING_IFACE overrides.
     virtual void OnActorEvent(CBOARDING_ACTOR *actor);

@@ -5,6 +5,7 @@
 #include <string.h>
 #include <math.h>
 #include "SKIP_TIME.h"
+#include "message_cursor.h"
 
 static __inline double CalcAngle(float sourceX, float sourceY, float targetX, float targetY)
 {
@@ -384,7 +385,7 @@ void SKIP_TIME::SelectBehavior7()
     }
 }
 
-dword SKIP_TIME::Realize(dword)
+dword SKIP_TIME::Execute(dword)
 {
 
     DWORD now = GetTickCount();
@@ -491,7 +492,7 @@ dword SKIP_TIME::Realize(dword)
     return 1;
 }
 
-dword SKIP_TIME::f4(dword, dword eventId)
+dword SKIP_TIME::Realize(dword, dword eventId)
 {
 
     if (m_world.api->v73(eventId) != 0)
@@ -532,17 +533,17 @@ dword SKIP_TIME::f4(dword, dword eventId)
     return 1;
 }
 
-dword SKIP_TIME::f5(dword, dword, dword)
+dword SKIP_TIME::ProcessMessage(dword, dword, dword)
 {
     return 1;
 }
 
-dword SKIP_TIME::ProcessMessage(MESSAGE *message)
+dword SKIP_TIME::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     switch (head.type)
     {
@@ -550,12 +551,12 @@ dword SKIP_TIME::ProcessMessage(MESSAGE *message)
             m_world.api->v77(2, 0);
             break;
         case 0x7D7:
-            m_world.selection = message->reserved;
-            m_world.selectionArg = message->argument;
+            m_world.selection = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            m_world.selectionArg = ((MESSAGE_CURSOR *)pData)->payload.word.word1;
             break;
         case 0x7EA:
         {
-            m_world.targetId = message->reserved;
+            m_world.targetId = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
             SKIP_ENTITY *entity = (SKIP_ENTITY *)m_world.api->v40(m_world.targetId);
             if (entity)
                 m_world.targetShip = (dword)entity->m_ship;

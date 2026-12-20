@@ -17,12 +17,12 @@ dword ISLAND_BASE::Init(void *api)
     return 1;
 }
 
-dword ISLAND_BASE::Realize(dword delta)
+dword ISLAND_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword ISLAND_BASE::ProcessMessage(MESSAGE *message)
+dword ISLAND_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -44,7 +44,7 @@ dword ISLAND_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword ISLAND_BASE::f4(dword, dword)
+dword ISLAND_BASE::Realize(dword, dword)
 {
     return 1;
 }

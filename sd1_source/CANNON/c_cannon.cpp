@@ -7,6 +7,7 @@
 #include <math.h>
 #include "CANNON.h"
 #include "CANNON_data.h"
+#include "message_cursor.h"
 
 LOG *g_log = 0;
 KEY_TABLE *g_keyTable = 0;
@@ -121,15 +122,15 @@ dword CANNON::Init(void *api)
     }
 }
 
-dword CANNON::ProcessMessage(MESSAGE *message)
+dword CANNON::ProcessMessage(LPBYTE pMData)
 {
-    if (!message)
+    if (!pMData)
         return 0;
 
     try
     {
         CANNON_MESSAGE_CURSOR cursor;
-        cursor.words = &message->head.id;
+        cursor.words = &((MESSAGE_CURSOR *)pMData)->head.id;
         int messageType = (int)cursor.words[1];
         dword command = cursor.words[3];
         cursor.words += 4;
@@ -233,11 +234,11 @@ dword CANNON::ProcessMessage(MESSAGE *message)
     }
 }
 
-dword CANNON::Realize(dword delta)
+dword CANNON::Execute(dword dtime)
 {
     try
     {
-        m_gunReadyTimer -= (int)delta;
+        m_gunReadyTimer -= (int)dtime;
         if (m_gunReadyTimer <= 0)
             m_gunReadyTimer = 0;
         if (m_ready && m_ship)
@@ -285,7 +286,7 @@ dword CANNON::Realize(dword delta)
             }
         }
 
-        m_messageTimer -= (int)delta;
+        m_messageTimer -= (int)dtime;
         if (strlen(m_message) && m_messageTimer <= 0)
         {
             m_messageTimer = 1400;
@@ -311,7 +312,7 @@ dword CANNON::Realize(dword delta)
         }
         m_aimTargetId = -1;
         for (int lampId = 0; lampId < 4; ++lampId)
-            m_lights[lampId].Update(delta);
+            m_lights[lampId].Update(dtime);
 
         if (m_manualAim && m_ship)
         {
@@ -426,7 +427,7 @@ dword CANNON::Realize(dword delta)
                 1.0f - (float)previousReloadTimer / ((float)gunportPtr->m_reloadTime - m_reloadReduction);
             if (ammo > 0)
             {
-                gunportPtr->m_reloadTimer = previousReloadTimer - (int)delta;
+                gunportPtr->m_reloadTimer = previousReloadTimer - (int)dtime;
                 if (gunportPtr->m_reloadTimer <= 0)
                 {
                     finished = 1;
@@ -460,7 +461,7 @@ dword CANNON::Realize(dword delta)
                 ++inactive;
             if (gun->m_firing > 0)
             {
-                gun->m_timer -= (int)delta;
+                gun->m_timer -= (int)dtime;
                 if (gun->m_timer <= 0)
                 {
                     gun->m_firing = 0;
@@ -499,7 +500,7 @@ dword CANNON::Realize(dword delta)
         int type = m_ship->m_isPlayer;
         if ((type == 0 || type == 2) && (m_ship->m_flags & 2))
         {
-            m_autoFireTimer -= (int)delta;
+            m_autoFireTimer -= (int)dtime;
             if (m_autoFireTimer < 0)
             {
                 m_autoFireTimer = rand() % 1000 + 700;

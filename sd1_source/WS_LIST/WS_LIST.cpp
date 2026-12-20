@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <string.h>
 #include "WS_LIST.h"
+#include "message_cursor.h"
 
 static char g_wsBackground[] = "ws_background";
 static char g_ll[] = "ll";
@@ -319,7 +320,7 @@ void WS_LIST::DrawArrows()
         m_service->v27(0x17, old);
 }
 
-dword WS_LIST::f4(dword delta, dword b)
+dword WS_LIST::Realize(dword delta, dword b)
 {
 
     if (!m_enabled)
@@ -400,7 +401,7 @@ dword WS_LIST::f4(dword delta, dword b)
     return 0;
 }
 
-dword WS_LIST::f5(dword msg, dword wparam, dword lparam)
+dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     long x, y;
     long count, i;
@@ -596,13 +597,13 @@ done:
     return 0;
 }
 
-dword WS_LIST::ProcessMessage(MESSAGE *message)
+dword WS_LIST::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return (dword)-1;
 
-    MESSAGE_HEAD msg = message->head;
-    WS_LIST_MESSAGE_CURSOR cursor = {&message->reserved};
+    MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
+    WS_LIST_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch ((long)msg.type)
     {

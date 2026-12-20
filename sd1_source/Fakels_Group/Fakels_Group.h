@@ -79,9 +79,9 @@ class FAKELS_GROUP_BASE : public Entity
 public:
     FAKELS_GROUP_BASE();
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
 
@@ -115,9 +115,9 @@ class FAKELS_GROUP : public FAKELS_GROUP_BASE
 public:
     virtual ~FAKELS_GROUP();
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     VAPI *m_api;                // +0x158
     SERVICE *m_renderer;        // +0x15C

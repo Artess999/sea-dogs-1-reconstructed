@@ -18,17 +18,17 @@ dword TWN_FONTOMS_BASE::Init(void *api)
     return 1;
 }
 
-dword TWN_FONTOMS_BASE::Realize(dword delta)
+dword TWN_FONTOMS_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword TWN_FONTOMS_BASE::f4(dword, dword)
+dword TWN_FONTOMS_BASE::Realize(dword, dword)
 {
     return 1;
 }
 
-dword TWN_FONTOMS_BASE::ProcessMessage(MESSAGE *message)
+dword TWN_FONTOMS_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

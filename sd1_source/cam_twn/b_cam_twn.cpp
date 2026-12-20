@@ -191,7 +191,7 @@ int CAM_TWN::CheckZombi()
     }
 }
 
-dword CAM_TWN::Realize(dword time)
+dword CAM_TWN::Execute(dword time)
 {
 
     try
@@ -382,7 +382,7 @@ void CAM_TWN::xyztoaxay(float posX, float posY, float posZ, float targetX, float
     }
 }
 
-dword CAM_TWN::f5(dword Msg, dword wParam, dword lParam)
+dword CAM_TWN::ProcessMessage(dword Msg, dword wParam, dword lParam)
 {
     try
     {
@@ -540,14 +540,14 @@ float CAM_TWN::chaek_free_pos(int entityId1, int entityId2)
     }
 }
 
-dword CAM_TWN::ProcessMessage(MESSAGE *message)
+dword CAM_TWN::ProcessMessage(BYTE *pData)
 {
     try
     {
-        if (!message)
+        if (!pData)
             return 0;
 
-        CAM_TWN_DATA *messageData = (CAM_TWN_DATA *)message;
+        CAM_TWN_DATA *messageData = (CAM_TWN_DATA *)pData;
         MESSAGE_HEAD messageHead = messageData->head;
         CAM_TWN_WORD *param = &messageData->params[0];
         int messageType = (int)messageHead.type;

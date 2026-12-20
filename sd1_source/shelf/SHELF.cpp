@@ -5,6 +5,7 @@
 #include <string.h>
 #include <math.h>
 #include "SHELF.h"
+#include "message_cursor.h"
 
 static void __fastcall GenerateHeights(int xMin, int yMin, int xMax, int yMax);
 
@@ -125,7 +126,7 @@ static inline void MakeEdgeVertex(SHELF_VERTEX *dstVertex, SHELF_VERTEX *srcVert
     dstVertex->v = dstVertex->z * shelf->m_uvScale;
 }
 
-dword SHELF::f4(dword, dword)
+dword SHELF::Realize(dword, dword)
 {
 
     SHELF_VIEW *cameraView = (SHELF_VIEW *)m_api->v75(0);
@@ -392,15 +393,15 @@ dword SHELF::f4(dword, dword)
     return 1;
 }
 
-dword SHELF::ProcessMessage(MESSAGE *message)
+dword SHELF::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD messageHead = message->head;
+    MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
     if (messageHead.type == 0x0D)
     {
-        SHELF_MESSAGE_0D *payload = (SHELF_MESSAGE_0D *)&message->reserved;
+        SHELF_MESSAGE_0D *payload = (SHELF_MESSAGE_0D *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
         m_texture = (long)m_service->v06(payload->name);
     }
 

@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "WS_SPIN.h"
+#include "message_cursor.h"
 
 // The screen-scaled row height computed in Init (reference 0x10007958).
 static float g_height = 0.0f;
@@ -58,7 +59,7 @@ dword WS_SPIN::Init(void *api)
     return 1;
 }
 
-dword WS_SPIN::Realize(dword delta)
+dword WS_SPIN::Execute(dword delta)
 {
 
     POINT point;
@@ -67,7 +68,7 @@ dword WS_SPIN::Realize(dword delta)
     return 0;
 }
 
-dword WS_SPIN::f4(dword, dword)
+dword WS_SPIN::Realize(dword, dword)
 {
 
     return 0;
@@ -118,13 +119,13 @@ void WS_SPIN::Layout()
         (VAPI_EVENT_OF(m_api))(m_api, 0x387, (dword)m_edit, (dword)-1, "s", 0x10, &editRect);
 }
 
-dword WS_SPIN::ProcessMessage(MESSAGE *message)
+dword WS_SPIN::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return (dword)-1;
 
-    MESSAGE_HEAD msg = message->head;
-    WS_SPIN_MESSAGE_CURSOR cursor = {&message->reserved};
+    MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
+    WS_SPIN_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
     dword idOffset = (dword)(msg.id - 16);
 
     switch ((long)msg.type)
@@ -227,7 +228,7 @@ dword WS_SPIN::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword WS_SPIN::f5(dword, dword, dword)
+dword WS_SPIN::ProcessMessage(dword, dword, dword)
 {
 
     return 0;

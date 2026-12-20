@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "DIALOG_TERMINAL.h"
+#include "message_cursor.h"
 
 static char g_noTextData[] = "no text data";
 dword g_colorNpcName = 0x005A6464;
@@ -496,14 +497,14 @@ dword DIALOG_TERMINAL::Init(void *api_)
     return 1;
 }
 
-dword DIALOG_TERMINAL::ProcessMessage(MESSAGE *message)
+dword DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
 {
     char fileName[260];
     char recordName[256];
-    if (!message)
+    if (!pData)
         return 0;
-    MESSAGE_HEAD head = message->head;
-    DT_MESSAGE_CURSOR cursor = {&message->reserved};
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    DT_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
     int *length = cursor.ints;
     char *payload = cursor.payload->payload;
     switch ((int)head.type)
@@ -780,7 +781,7 @@ void DIALOG_TERMINAL::UpdateSlide(int delta)
     Layout(m_slide);
 }
 
-dword DIALOG_TERMINAL::Realize(dword delta)
+dword DIALOG_TERMINAL::Execute(dword delta)
 {
     if (m_scrollUpHeld)
         m_scroll = m_scroll - delta * 0.1f;
@@ -826,7 +827,7 @@ dword DIALOG_TERMINAL::Realize(dword delta)
     return 0;
 }
 
-dword DIALOG_TERMINAL::f4(dword, dword)
+dword DIALOG_TERMINAL::Realize(dword, dword)
 {
     PushStates();
     Render((long)&m_header, -1);
@@ -838,7 +839,7 @@ dword DIALOG_TERMINAL::f4(dword, dword)
     return 0;
 }
 
-dword DIALOG_TERMINAL::f5(dword msg, dword wparam, dword lparam)
+dword DIALOG_TERMINAL::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     switch (msg)
     {

@@ -636,10 +636,10 @@ public:
     LCORE();
     virtual ~LCORE();
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword delta, dword viewIndex);
-    virtual dword f5(dword msg, dword wParam, dword lParam);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword DeltaTime);
+    virtual dword Realize(dword delta, dword viewIndex);
+    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
+    virtual dword ProcessMessage(LPBYTE pMData);
 
     dword StepMessage(int delta);                            // 0x10004440 helper? actually virtual slot3
     void Tick(int delta);                                    // 0x10004170

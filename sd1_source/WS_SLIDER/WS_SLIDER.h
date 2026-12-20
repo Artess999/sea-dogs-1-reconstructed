@@ -34,10 +34,10 @@ public:
     }
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
-    virtual dword f5(dword msg, dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword);
+    virtual dword ProcessMessage(dword msg, dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     void BuildBox(RECT_F rect, RECT_F uv, WS_BOX *out);
     void Draw();

@@ -60,7 +60,7 @@ bool FISH::Spawn()
     return true;
 }
 
-dword FISH::Realize(dword delta)
+dword FISH::Execute(dword delta)
 {
     if (m_spawnTimer != 0)
     {
@@ -107,7 +107,7 @@ dword FISH::Realize(dword delta)
     return 0;
 }
 
-dword FISH::f4(dword, dword)
+dword FISH::Realize(dword, dword)
 {
 
     if (!m_schoolActive || m_handle == -1)

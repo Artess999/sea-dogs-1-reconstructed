@@ -60,7 +60,7 @@ dword LIGHTNING::Init(void *api)
     return 1;
 }
 
-dword LIGHTNING::Realize(dword delta)
+dword LIGHTNING::Execute(dword delta)
 {
     if (!m_active)
     {
@@ -88,7 +88,7 @@ dword LIGHTNING::Realize(dword delta)
     return 0;
 }
 
-dword LIGHTNING::f4(dword delta, dword)
+dword LIGHTNING::Realize(dword delta, dword)
 {
 
     if (!m_active)

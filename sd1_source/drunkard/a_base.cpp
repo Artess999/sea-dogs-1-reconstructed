@@ -17,12 +17,12 @@ dword DRUNKARD_BASE::Init(void *api)
     return 1;
 }
 
-dword DRUNKARD_BASE::Realize(dword delta)
+dword DRUNKARD_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword DRUNKARD_BASE::ProcessMessage(MESSAGE *message)
+dword DRUNKARD_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -44,7 +44,7 @@ dword DRUNKARD_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword DRUNKARD_BASE::f4(dword, dword)
+dword DRUNKARD_BASE::Realize(dword, dword)
 {
     return 1;
 }

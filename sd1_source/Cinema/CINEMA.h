@@ -296,7 +296,7 @@ class CINEMA_FRAME : public Entity
 public:
     virtual ~CINEMA_FRAME();
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
+    virtual dword Execute(dword delta);
 
     void OpenFile(const char *filename);
     void ParseRecords(void *data, int count);
@@ -346,15 +346,15 @@ public:
     virtual ~CINEMA();
     virtual dword Init(void *api);
 
-    virtual dword Execute(dword delta)
+    virtual dword f2(dword delta)
     {
         return 1;
     }
 
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword wParam, dword lParam);
-    virtual dword f5(dword message, dword wParam, dword lParam);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword wParam, dword lParam);
+    virtual dword ProcessMessage(dword message, dword wParam, dword lParam);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     void Load(const char *name);
     void StartEffect(int state);

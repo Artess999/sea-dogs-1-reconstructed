@@ -4,6 +4,7 @@
 #include <string.h>
 #include <math.h>
 #include "L_FLARE.h"
+#include "message_cursor.h"
 
 // l_flare.dll: derived lens-flare entity and its 17-entry layout table
 // (second translation unit).
@@ -54,7 +55,7 @@ dword L_FLARE::Init(void *api)
     return 1;
 }
 
-dword L_FLARE::f4(dword, dword)
+dword L_FLARE::Realize(dword, dword)
 {
 
     LFLARE_VIEW *view = m_view;
@@ -267,13 +268,13 @@ void L_FLARE::DrawQuad(long x, long y, long size, dword color, dword texture)
     m_renderer->v12(triangle, texture);
 }
 
-dword L_FLARE::ProcessMessage(MESSAGE *message)
+dword L_FLARE::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return (dword)-1;
 
-    LFLARE_MESSAGE_CURSOR cursor = {&message->reserved};
-    MESSAGE_HEAD head = message->head;
+    LFLARE_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == 0x0E)
     {
@@ -287,7 +288,7 @@ dword L_FLARE::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword L_FLARE::Realize(dword delta)
+dword L_FLARE::Execute(dword delta)
 {
     m_deltaSeconds = (float)delta * 0.001f;
     return 1;

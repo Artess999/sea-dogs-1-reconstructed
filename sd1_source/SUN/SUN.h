@@ -113,9 +113,9 @@ public:
     }
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword viewIndex);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword viewIndex);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     void LoadWeatherIni();
     void UpdateWeather();

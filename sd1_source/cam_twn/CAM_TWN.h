@@ -65,9 +65,9 @@ public:
     CAM_TWN_BASE();
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
@@ -103,9 +103,9 @@ public:
     }
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword time);
-    virtual dword f5(dword Msg, dword wParam, dword lParam);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword time);
+    virtual dword ProcessMessage(dword Msg, dword wParam, dword lParam);
+    virtual dword ProcessMessage(BYTE *pData);
 
     int CheckZombi();
     void xyztoaxay(float posX, float posY, float posZ, float targetX, float targetY, float targetZ, float *outPitch,

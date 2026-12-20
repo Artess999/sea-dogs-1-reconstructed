@@ -39,17 +39,17 @@ dword L_FLARE_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword L_FLARE_BASE::Realize(dword delta)
+dword L_FLARE_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword L_FLARE_BASE::ProcessMessage(MESSAGE *message)
+dword L_FLARE_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword L_FLARE_BASE::f4(dword, dword)
+dword L_FLARE_BASE::Realize(dword, dword)
 {
     return 1;
 }

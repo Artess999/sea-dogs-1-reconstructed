@@ -2,6 +2,7 @@
 #include <math.h>
 #include <string.h>
 #include "SPYGLASS.h"
+#include "message_cursor.h"
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("f"); it is reached through the interface's own table.
@@ -102,7 +103,7 @@ dword SPYGLASS::Init(void *api)
     return 1;
 }
 
-dword SPYGLASS::f4(dword, dword viewIndex)
+dword SPYGLASS::Realize(dword, dword viewIndex)
 {
 
     if (!m_active)
@@ -145,12 +146,12 @@ dword SPYGLASS::f4(dword, dword viewIndex)
     return 0;
 }
 
-dword SPYGLASS::ProcessMessage(MESSAGE *message)
+dword SPYGLASS::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == 0x0E)
         m_viewId = head.command;
@@ -158,7 +159,7 @@ dword SPYGLASS::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword SPYGLASS::f5(dword msg, dword wparam, dword lparam)
+dword SPYGLASS::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
     if (msg != 0x100)

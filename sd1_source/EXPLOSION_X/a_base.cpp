@@ -34,17 +34,17 @@ dword EXPLOSION_X_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword EXPLOSION_X_BASE::Realize(dword delta)
+dword EXPLOSION_X_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword EXPLOSION_X_BASE::ProcessMessage(MESSAGE *message)
+dword EXPLOSION_X_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword EXPLOSION_X_BASE::f4(dword, dword)
+dword EXPLOSION_X_BASE::Realize(dword, dword)
 {
     return 1;
 }

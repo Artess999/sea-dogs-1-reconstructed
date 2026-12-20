@@ -4,6 +4,7 @@
 #include <string.h>
 #include <math.h>
 #include "ZOMBI.h"
+#include "message_cursor.h"
 
 ZOMBI::ZOMBI()
 {
@@ -105,14 +106,14 @@ union ZOMBI_PAYLOAD_CURSOR
     char *bytes;
 };
 
-dword ZOMBI::ProcessMessage(MESSAGE *message)
+dword ZOMBI::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
     ZOMBI_PAYLOAD_CURSOR payloadCursor;
-    payloadCursor.words = &message->reserved;
-    MESSAGE_HEAD messageHead = message->head;
+    payloadCursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
 
     switch (messageHead.type)
     {
@@ -288,8 +289,8 @@ dword ZOMBI::ProcessMessage(MESSAGE *message)
         {
             ZOMBI_VALUE pointXValue;
             ZOMBI_VALUE pointZValue;
-            pointXValue.w = message->reserved;
-            pointZValue.w = message->argument;
+            pointXValue.w = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            pointZValue.w = ((MESSAGE_CURSOR *)pData)->payload.word.word1;
             AddTrajectoryPoint(pointXValue.f, pointZValue.f);
             return 1;
         }
@@ -318,7 +319,7 @@ dword ZOMBI::ProcessMessage(MESSAGE *message)
     }
 }
 
-dword ZOMBI::f5(dword msg, dword wParam, dword lParam)
+dword ZOMBI::ProcessMessage(dword msg, dword wParam, dword lParam)
 {
     return 1;
 }

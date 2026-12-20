@@ -383,10 +383,10 @@ class SQUAD_CONTROL : public Entity
 {
 public:
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword delta, dword code);
-    virtual dword f5(dword msg, dword wparam, dword lparam);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword DeltaTime);
+    virtual dword Realize(dword DeltaTime, dword viewport_code);
+    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
+    virtual dword ProcessMessage(LPBYTE pMData);
 
     // helpers
     int AddShip(long engineId);

@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <string.h>
 #include "DIALOG_EDITOR.h"
+#include "message_cursor.h"
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format; it is reached through the interface's own table.
@@ -97,7 +98,7 @@ dword DIALOG_EDITOR::Init(void *api)
     return 1;
 }
 
-dword DIALOG_EDITOR::Realize(dword delta)
+dword DIALOG_EDITOR::Execute(dword delta)
 {
 
     if (m_rebuild)
@@ -109,7 +110,7 @@ dword DIALOG_EDITOR::Realize(dword delta)
     return 0;
 }
 
-dword DIALOG_EDITOR::f5(dword msg, dword wparam, dword lparam)
+dword DIALOG_EDITOR::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
     if (msg == 0x100 && wparam == 0x1B)
@@ -118,25 +119,25 @@ dword DIALOG_EDITOR::f5(dword msg, dword wparam, dword lparam)
     return 0;
 }
 
-dword DIALOG_EDITOR::ProcessMessage(MESSAGE *message)
+dword DIALOG_EDITOR::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     switch (head.type)
     {
         case 0x38D:
         {
             long list = m_list;
-            dword reserved = message->reserved;
+            dword reserved = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
             if (head.command == (dword)list)
             {
                 char path[260];
 
-                wsprintfA(m_file, "%s.d", ((MESSAGE_STRING_1C *)message)->text);
+                wsprintfA(m_file, "%s.d", ((MESSAGE_STRING_1C *)pData)->text);
 
                 if (!m_api->v40(m_terminal))
                     m_terminal = m_api->v35("dialog_terminal", 0x80, 0);
@@ -169,7 +170,7 @@ dword DIALOG_EDITOR::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword DIALOG_EDITOR::f4(dword, dword)
+dword DIALOG_EDITOR::Realize(dword, dword)
 {
     return 0;
 }

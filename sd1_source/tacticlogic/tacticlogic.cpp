@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "tacticlogic.h"
+#include "message_cursor.h"
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -52,7 +53,7 @@ dword TACTICLOGIC::Init(void *api)
     return 1;
 }
 
-dword TACTICLOGIC::Execute(dword delta)
+dword TACTICLOGIC::f2(dword delta)
 {
     return 1;
 }
@@ -184,7 +185,7 @@ int TACTICLOGIC::ShowResult(int index)
     return (int)m_resultButton;
 }
 
-dword TACTICLOGIC::Realize(dword delta)
+dword TACTICLOGIC::Execute(dword delta)
 {
     g_battleTime += delta;
     if (g_battleStarted)
@@ -278,12 +279,12 @@ dword TACTICLOGIC::Realize(dword delta)
     return 1;
 }
 
-dword TACTICLOGIC::f4(dword, dword)
+dword TACTICLOGIC::Realize(dword, dword)
 {
     return 0;
 }
 
-dword TACTICLOGIC::f5(dword msg, dword wparam, dword lparam)
+dword TACTICLOGIC::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     if (msg == 0x100 && wparam == 0x1B)
     {
@@ -293,12 +294,12 @@ dword TACTICLOGIC::f5(dword msg, dword wparam, dword lparam)
     return 0;
 }
 
-dword TACTICLOGIC::ProcessMessage(MESSAGE *message)
+dword TACTICLOGIC::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     switch (head.type)
     {
         case 0x38D:
@@ -309,13 +310,13 @@ dword TACTICLOGIC::ProcessMessage(MESSAGE *message)
             }
             break;
         case 0x391:
-            if (m_result.m_winCondition == message->reserved)
-                ShowResult((int)message->reserved);
+            if (m_result.m_winCondition == ((MESSAGE_CURSOR *)pData)->payload.word.word0)
+                ShowResult((int)((MESSAGE_CURSOR *)pData)->payload.word.word0);
             break;
         case 0xBB8:
-            g_toolsApi = (VAPI *)message->reserved;
+            g_toolsApi = (VAPI *)((MESSAGE_CURSOR *)pData)->payload.word.word0;
             m_showResult = 1;
-            memcpy(&m_result, &((TACTIC_MESSAGE_BB8 *)message)->data, sizeof(m_result));
+            memcpy(&m_result, &((TACTIC_MESSAGE_BB8 *)pData)->data, sizeof(m_result));
             break;
     }
     return 1;

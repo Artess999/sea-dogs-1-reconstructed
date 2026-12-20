@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "FIRE.h"
+#include "message_cursor.h"
 
 FIRE_BASE::FIRE_BASE()
 {
@@ -19,12 +20,12 @@ dword FIRE_BASE::Init(void *api)
     return 1;
 }
 
-dword FIRE_BASE::Realize(dword delta)
+dword FIRE_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FIRE_BASE::ProcessMessage(MESSAGE *message)
+dword FIRE_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -46,7 +47,7 @@ dword FIRE_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FIRE_BASE::f4(dword, dword)
+dword FIRE_BASE::Realize(dword, dword)
 {
     return 1;
 }
@@ -82,17 +83,17 @@ dword FIRE::Init(void *api)
     return 1;
 }
 
-dword FIRE::ProcessMessage(MESSAGE *message)
+dword FIRE::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == 0x0E)
     {
         FIRE_MESSAGE_CURSOR cursor;
-        cursor.words = &message->reserved;
+        cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
         m_ownerId = *cursor.words++;
         if (m_ownerId == (dword)-1)
@@ -128,7 +129,7 @@ dword FIRE::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword FIRE::f4(dword, dword)
+dword FIRE::Realize(dword, dword)
 {
 
     float px = m_pos.x;
@@ -165,7 +166,7 @@ dword FIRE::f4(dword, dword)
     return 1;
 }
 
-dword FIRE::Realize(dword delta)
+dword FIRE::Execute(dword delta)
 {
     float step = (float)delta * 0.001f;
     float px = m_pos.x;

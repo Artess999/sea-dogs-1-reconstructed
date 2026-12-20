@@ -30,17 +30,17 @@ dword MAN_BASE::Init(void *api)
     return 1;
 }
 
-dword MAN_BASE::Realize(dword delta)
+dword MAN_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword MAN_BASE::ProcessMessage(MESSAGE *message)
+dword MAN_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword MAN_BASE::f4(dword delta, dword viewIndex)
+dword MAN_BASE::Realize(dword delta, dword viewIndex)
 {
     return 1;
 }

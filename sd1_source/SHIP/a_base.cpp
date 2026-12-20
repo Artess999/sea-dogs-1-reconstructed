@@ -22,18 +22,18 @@ dword SHIP_BASE::Init(void *api)
 }
 
 // 0x100010a0: SHIP_BASE Realize / ProcessMessage stubs
-dword SHIP_BASE::Realize(dword delta)
+dword SHIP_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword SHIP_BASE::ProcessMessage(MESSAGE *message)
+dword SHIP_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
 // 0x10001120: f4
-dword SHIP_BASE::f4(dword delta, dword viewIndex)
+dword SHIP_BASE::Realize(dword delta, dword viewIndex)
 {
     return 1;
 }
@@ -75,14 +75,14 @@ int SHIP_CONTROLS::FindControl(dword key, dword code)
 }
 
 // 0x100040b0: SHIP execute (slot 2 tiny setter)
-dword SHIP::Execute(dword delta)
+dword SHIP::f2(dword delta)
 {
     m_state.m_flags = delta;
     return 1;
 }
 
 // 0x100093f0: SHIP f4 (slot 4)
-dword SHIP::f4(dword delta, dword viewIndex)
+dword SHIP::Realize(dword delta, dword viewIndex)
 {
     Sleep(1u);
     return 0;

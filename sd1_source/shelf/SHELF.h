@@ -99,8 +99,8 @@ public:
     }
 
     virtual dword Init(void *api);
-    virtual dword f4(dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Realize(dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     dword m_id;          // +0x004
     dword unk_08;        // +0x008

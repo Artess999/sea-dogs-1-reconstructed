@@ -2,6 +2,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "Fire_Candle2.h"
+#include "message_cursor.h"
 
 FIRE_CANDLE2_BASE::FIRE_CANDLE2_BASE()
 {
@@ -18,12 +19,12 @@ dword FIRE_CANDLE2_BASE::Init(void *api)
     return 1;
 }
 
-dword FIRE_CANDLE2_BASE::Realize(dword delta)
+dword FIRE_CANDLE2_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FIRE_CANDLE2_BASE::ProcessMessage(MESSAGE *message)
+dword FIRE_CANDLE2_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -45,7 +46,7 @@ dword FIRE_CANDLE2_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FIRE_CANDLE2_BASE::f4(dword, dword)
+dword FIRE_CANDLE2_BASE::Realize(dword, dword)
 {
     return 1;
 }
@@ -87,18 +88,18 @@ FIRE_CANDLE2::~FIRE_CANDLE2()
     }
 }
 
-dword FIRE_CANDLE2::ProcessMessage(MESSAGE *message)
+dword FIRE_CANDLE2::ProcessMessage(LPBYTE pData)
 {
     FIRE_CANDLE2_POS spawnOffset;
     long frameSetId;
     long frameCount;
     long frameIndex;
 
-    if (!message)
+    if (!pData)
         return -1;
 
-    MESSAGE_HEAD head = message->head;
-    FIRE_CANDLE2_MESSAGE_CURSOR cursor = {&message->reserved};
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    FIRE_CANDLE2_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     if (head.type == 0x0E)
     {
@@ -162,7 +163,7 @@ dword FIRE_CANDLE2::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword FIRE_CANDLE2::Realize(dword delta)
+dword FIRE_CANDLE2::Execute(dword delta)
 {
     byte timeStep;
     long particleIndex;
@@ -197,7 +198,7 @@ dword FIRE_CANDLE2::Realize(dword delta)
     return 1;
 }
 
-dword FIRE_CANDLE2::f4(dword delta, dword)
+dword FIRE_CANDLE2::Realize(dword delta, dword)
 {
     long particleIndex;
 

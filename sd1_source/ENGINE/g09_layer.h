@@ -66,11 +66,13 @@ class ENGINE_ENTITY
 public:
     virtual ~ENGINE_ENTITY();                     // +0x00
     virtual dword Init(API_BASE_CON *service);    // +0x04
-    virtual dword Execute(dword delta);           // +0x08
-    virtual dword Realize(dword delta);           // +0x0C
-    virtual dword f4(dword delta, dword flags);   // +0x10
-    virtual dword f5(dword message, dword wParam, dword lParam);  // +0x14
-    virtual dword ProcessMessage(void *message);  // +0x18
+    virtual dword f2(dword value);                // +0x08
+    virtual dword Execute(dword DeltaTime);       // +0x0C
+    virtual dword Realize(dword DeltaTime, dword viewportCode);  // +0x10
+    // VC6 emits overloaded virtuals in reverse declaration order: slot 5
+    // (+0x14) is ProcessMessage(DWORD,DWORD,DWORD), slot 6 (+0x18) is LPBYTE.
+    virtual dword ProcessMessage(LPBYTE pData);                            // +0x18
+    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);  // +0x14
 
     union
     {

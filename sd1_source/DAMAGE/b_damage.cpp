@@ -5,6 +5,7 @@
 #include <math.h>
 #include <string.h>
 #include "DAMAGE.h"
+#include "message_cursor.h"
 
 // Module initialized data in reference address order.
 
@@ -95,16 +96,16 @@ dword DAMAGE::Init(void *api)
     }
 }
 
-dword DAMAGE::ProcessMessage(MESSAGE *message)
+dword DAMAGE::ProcessMessage(BYTE *pData)
 {
     try
     {
         DAMAGE_ENTITY *entity = 0;
-        if (!message)
+        if (!pData)
             return 0;
 
-        MESSAGE_HEAD head = message->head;
-        DAMAGE_MESSAGE_CURSOR cursor = {&message->reserved};
+        MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+        DAMAGE_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
         if (head.type != 14)
         {
@@ -163,7 +164,7 @@ dword DAMAGE::ProcessMessage(MESSAGE *message)
     }
 }
 
-dword DAMAGE::Realize(dword delta)
+dword DAMAGE::Execute(dword DeltaTime)
 {
     try
     {
@@ -171,7 +172,7 @@ dword DAMAGE::Realize(dword delta)
         {
             if (m_stains[i].m_state & 0x80000000)
             {
-                m_stains[i].m_elapsed += delta * 0.001f;
+                m_stains[i].m_elapsed += DeltaTime * 0.001f;
                 if (m_stains[i].m_elapsed >= m_stains[i].m_duration)
                     FreeStain(i);
             }
@@ -191,7 +192,7 @@ dword DAMAGE::Realize(dword delta)
     }
 }
 
-dword DAMAGE::f4(dword delta, dword viewportIndex)
+dword DAMAGE::Realize(dword DeltaTime, dword vp_ind)
 {
     try
     {
@@ -209,7 +210,7 @@ dword DAMAGE::f4(dword delta, dword viewportIndex)
         m_service->s27(20, 4);
         m_service->s35(m_matrix);
 
-        DAMAGE_VIEW *viewInfo = (DAMAGE_VIEW *)m_api->v75((dword)m_api->v73(viewportIndex));
+        DAMAGE_VIEW *viewInfo = (DAMAGE_VIEW *)m_api->v75((dword)m_api->v73(vp_ind));
         int i;
         if (!m_entity)
             m_entity = (DAMAGE_ENTITY *)m_api->v40(m_api->v86(m_id));

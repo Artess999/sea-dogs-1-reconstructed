@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include "TORNADO.h"
+#include "message_cursor.h"
 
 // Tornado.dll: derived entity, export and subsystem orchestration.
 
@@ -72,9 +73,9 @@ void TORNADO::ResetWind()
     m_windTimer = (float)(rand() & 0xFF) + 100.0f;
 }
 
-dword TORNADO::ProcessMessage(MESSAGE *message)
+dword TORNADO::ProcessMessage(LPBYTE pData)
 {
-    if (message->head.type == 0x0E)
+    if (((MESSAGE_CURSOR *)pData)->head.type == 0x0E)
     {
         float pos[3];
         m_coord->GetVec3(4, (VEC3 *)pos);
@@ -86,7 +87,7 @@ dword TORNADO::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword TORNADO::Realize(dword delta)
+dword TORNADO::Execute(dword delta)
 {
     float dt = (float)delta * 0.001f;
 
@@ -141,7 +142,7 @@ dword TORNADO::Realize(dword delta)
     return 0;
 }
 
-dword TORNADO::f4(dword, dword)
+dword TORNADO::Realize(dword, dword)
 {
 
     m_renderer->v35(m_matrix);

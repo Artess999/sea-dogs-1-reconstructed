@@ -200,9 +200,9 @@ public:
     FORT_CANNON_BASE();
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
@@ -235,8 +235,8 @@ public:
     virtual ~FORT_CANNON();
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     dword SpawnShot(VEC3 pos, VEC3 angles, dword extra);
     void FireShot(int shotIndex, float *targetPos);

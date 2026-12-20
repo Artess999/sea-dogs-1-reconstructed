@@ -1,6 +1,7 @@
 #include <windows.h>
 #include <string.h>
 #include "XWINDOWS.h"
+#include "message_cursor.h"
 
 extern char g_wsBackground[];
 extern char g_wsList[];
@@ -44,26 +45,26 @@ dword XWINDOWS::Init(void *api)
     return 1;
 }
 
-dword XWINDOWS::Realize(dword delta)
+dword XWINDOWS::Execute(dword delta)
 {
     return 0;
 }
 
-dword XWINDOWS::f5(dword a, dword b, dword c)
+dword XWINDOWS::ProcessMessage(dword a, dword b, dword c)
 {
     for (int i = 0; i < m_count; ++i)
-        m_items[i]->f5(a, b, c);
+        m_items[i]->ProcessMessage(a, b, c);
 
     return 0;
 }
 
-dword XWINDOWS::ProcessMessage(MESSAGE *message)
+dword XWINDOWS::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
-    XWINDOWS_MESSAGE_CURSOR cursor = {&message->reserved};
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    XWINDOWS_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch (head.type)
     {
@@ -118,17 +119,17 @@ dword XWINDOWS::ProcessMessage(MESSAGE *message)
                     XW_WIDGET *item = m_items[index];
 
                     if (item)
-                        return item->ProcessMessage(message);
+                        return item->ProcessMessage(pData);
                 }
             }
             return 0;
     }
 }
 
-dword XWINDOWS::f4(dword a, dword b)
+dword XWINDOWS::Realize(dword a, dword b)
 {
     for (int i = 0; i < m_count; ++i)
-        m_items[i]->f4(a, b);
+        m_items[i]->Realize(a, b);
 
     return 0;
 }

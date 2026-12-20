@@ -3,6 +3,7 @@
 #include <math.h>
 #include <string.h>
 #include "exp_piece.h"
+#include "message_cursor.h"
 
 // exp_piece.dll: explosion piece entity. The derived translation unit holds
 // Init, ProcessMessage and Realize; the base class and export live in
@@ -42,17 +43,17 @@ dword EXP_PIECE::Init(void *api)
     return 1;
 }
 
-dword EXP_PIECE::ProcessMessage(MESSAGE *message)
+dword EXP_PIECE::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == 0x0E)
     {
         EXP_PIECE_MESSAGE_CURSOR cursor;
-        cursor.words = &message->reserved;
+        cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
         m_traceFilter = *cursor.words++;
         memcpy(m_value, cursor.words, 6 * sizeof(float));
         cursor.words += 6;
@@ -138,7 +139,7 @@ static inline EXP_VEC operator*(const EXP_VEC &vec, float scale)
     return EXP_VEC(vec.x * scale, vec.y * scale, vec.z * scale);
 }
 
-dword EXP_PIECE::Realize(dword delta)
+dword EXP_PIECE::Execute(dword delta)
 {
     float dt = (float)delta * 0.001f;
 

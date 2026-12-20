@@ -37,17 +37,17 @@ dword TORNADO_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword TORNADO_BASE::Realize(dword delta)
+dword TORNADO_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword TORNADO_BASE::ProcessMessage(MESSAGE *message)
+dword TORNADO_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword TORNADO_BASE::f4(dword, dword)
+dword TORNADO_BASE::Realize(dword, dword)
 {
     return 1;
 }

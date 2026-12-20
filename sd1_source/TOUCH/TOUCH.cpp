@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "TOUCH.h"
+#include "message_cursor.h"
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -22,7 +23,7 @@ dword TOUCH::Init(void *api)
     return 1;
 }
 
-dword TOUCH::Realize(dword delta)
+dword TOUCH::Execute(dword delta)
 {
     float step = (float)delta * 0.001f;
 
@@ -48,12 +49,12 @@ dword TOUCH::Realize(dword delta)
     return 1;
 }
 
-dword TOUCH::ProcessMessage(MESSAGE *message)
+dword TOUCH::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD msg = message->head;
+    MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
 
     dword type = msg.type;
     dword command = msg.command;
@@ -64,14 +65,14 @@ dword TOUCH::ProcessMessage(MESSAGE *message)
         {
             case 1:
             {
-                dword scene_id = m_api->v40(message->argument);
+                dword scene_id = m_api->v40(((MESSAGE_CURSOR *)pData)->payload.word.word1);
                 m_items[m_count] = scene_id;
                 ++m_count;
                 break;
             }
             case 2:
             {
-                dword scene_id = m_api->v40(message->argument);
+                dword scene_id = m_api->v40(((MESSAGE_CURSOR *)pData)->payload.word.word1);
                 for (long i = 0; i < m_count; ++i)
                 {
                     if (m_items[i] == scene_id)

@@ -7,6 +7,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "MAP.h"
+#include "message_cursor.h"
 
 WorldData::WorldData()
 {
@@ -297,7 +298,7 @@ dword MAP::Init(void *api)
     return 0;
 }
 
-dword MAP::Realize(dword delta)
+dword MAP::Execute(dword delta)
 {
     if (!g_player)
     {
@@ -339,7 +340,7 @@ dword MAP::Realize(dword delta)
     return 1;
 }
 
-dword MAP::f4(dword, dword)
+dword MAP::Realize(dword, dword)
 {
     POINT pt;
     MapGetCursor(&pt);
@@ -354,7 +355,7 @@ dword MAP::f4(dword, dword)
     return 1;
 }
 
-dword MAP::f5(dword msg, dword wParam, dword lParam)
+dword MAP::ProcessMessage(dword msg, dword wParam, dword lParam)
 {
     if ((msg == 0x100 || msg == 0x201 || msg == 0x204) && g_pendingIslandOpen)
     {
@@ -366,15 +367,15 @@ dword MAP::f5(dword msg, dword wParam, dword lParam)
     return 1;
 }
 
-dword MAP::ProcessMessage(MESSAGE *message)
+dword MAP::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
-    dword type = message->head.type;
-    g_uiManager.UiNotify(message);
+    dword type = ((MESSAGE_CURSOR *)pData)->head.type;
+    g_uiManager.UiNotify(pData);
     if (type == 0x0E)
     {
-        char *name = (char *)&message->argument;
+        char *name = (char *)&((MESSAGE_CURSOR *)pData)->payload.word.word1;
         if (_strcmpi(name, g_mapMessageName) != 0)
         {
             g_pendingIslandOpen = 1;

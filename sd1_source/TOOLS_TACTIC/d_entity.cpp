@@ -5,6 +5,7 @@
 #include <string.h>
 #include <math.h>
 #include "TOOLS_TACTIC.h"
+#include "message_cursor.h"
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -85,7 +86,7 @@ dword TACTIC::Init(void *api)
     return 1;
 }
 
-dword TACTIC::Realize(dword)
+dword TACTIC::Execute(dword)
 {
     if (g_started && (int)m_taskId >= 0)
     {
@@ -201,7 +202,7 @@ void TACTIC::OnMouseMove(float x, float y)
     }
 }
 
-dword TACTIC::f5(dword msg, dword wparam, dword lparam)
+dword TACTIC::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     switch (msg)
     {
@@ -464,15 +465,15 @@ int TACTIC::LoadMap(const char *name)
     return 1;
 }
 
-dword TACTIC::ProcessMessage(MESSAGE *message)
+dword TACTIC::ProcessMessage(LPBYTE pData)
 {
     char textBuffer[256];
 
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
-    TACTIC_MESSAGE_CURSOR cursor = {&message->reserved};
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    TACTIC_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch (head.type)
     {

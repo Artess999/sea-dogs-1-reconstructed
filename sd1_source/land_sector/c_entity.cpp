@@ -102,7 +102,7 @@ dword LAND_SECTOR::Init(void *api)
     }
 }
 
-dword LAND_SECTOR::Execute(dword apiValue)
+dword LAND_SECTOR::f2(dword apiValue)
 {
     m_api = (VAPI *)apiValue;
     if (!apiValue)
@@ -129,7 +129,7 @@ static void SetVector(LAND_VECTOR3 &dst, float x, float y, float z)
     dst = value;
 }
 
-dword LAND_SECTOR::Realize(dword DeltaTime)
+dword LAND_SECTOR::Execute(dword DeltaTime)
 {
     try
     {
@@ -323,12 +323,12 @@ dword LAND_SECTOR::Realize(dword DeltaTime)
     }
 }
 
-dword LAND_SECTOR::f4(dword, dword)
+dword LAND_SECTOR::Realize(dword, dword)
 {
     return 0;
 }
 
-dword LAND_SECTOR::f5(dword, dword, dword)
+dword LAND_SECTOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     try
     {
@@ -354,7 +354,7 @@ struct LAND_MESSAGE_FULL
     LAND_LOCMSG body;   // +0x14 .. +0x5B
 };
 
-dword LAND_SECTOR::ProcessMessage(MESSAGE *message)
+dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
 {
     try
     {
@@ -374,10 +374,10 @@ dword LAND_SECTOR::ProcessMessage(MESSAGE *message)
         char *keyRef;
         LAND_MODEL *fieldModel;
 
-        if (!message)
+        if (!pData)
             return 0;
 
-        payloadInfo = (LAND_MESSAGE_FULL *)message;
+        payloadInfo = (LAND_MESSAGE_FULL *)pData;
         msgHeader = payloadInfo->head;
 
         switch ((int)msgHeader.type)

@@ -2,6 +2,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "Fly.h"
+#include "message_cursor.h"
 
 FLY_BASE::FLY_BASE()
 {
@@ -18,12 +19,12 @@ dword FLY_BASE::Init(void *api)
     return 1;
 }
 
-dword FLY_BASE::Realize(dword delta)
+dword FLY_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FLY_BASE::ProcessMessage(MESSAGE *message)
+dword FLY_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -45,7 +46,7 @@ dword FLY_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FLY_BASE::f4(dword, dword)
+dword FLY_BASE::Realize(dword, dword)
 {
     return 1;
 }
@@ -84,7 +85,7 @@ dword FLY::Init(void *api)
     return 1;
 }
 
-dword FLY::f4(dword, dword)
+dword FLY::Realize(dword, dword)
 {
 
     if (!m_count || !m_drawAllowed)
@@ -105,14 +106,14 @@ dword FLY::f4(dword, dword)
     return 1;
 }
 
-dword FLY::ProcessMessage(MESSAGE *message)
+dword FLY::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return -1;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     FLY_MESSAGE_CURSOR cursor;
-    cursor.words = &message->reserved;
+    cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
     if (head.type == 0x0E)
     {
@@ -147,7 +148,7 @@ dword FLY::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword FLY::Realize(dword delta)
+dword FLY::Execute(dword delta)
 {
     FLY_VEC3 nodePosition = m_node->pos;
 

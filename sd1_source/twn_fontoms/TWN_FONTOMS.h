@@ -54,9 +54,9 @@ public:
     TWN_FONTOMS_BASE();
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
@@ -153,10 +153,10 @@ public:
     virtual ~TWN_FONTOMS();
 
     virtual dword Init(void *api);
+    virtual dword f2(dword delta);
     virtual dword Execute(dword delta);
-    virtual dword Realize(dword delta);
-    virtual dword f5(dword, dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword ProcessMessage(dword, dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     int CheckZombi();
     int CheckMan();

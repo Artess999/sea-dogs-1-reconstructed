@@ -15,11 +15,11 @@
 // FUNCTION: animal 0x10001050 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: animal 0x10001060 SYMBOL
-// ?f4@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEKKK@Z
 // FUNCTION: animal 0x10001070 SYMBOL
-// ?Realize@Entity@@UAEKK@Z
+// ?Execute@Entity@@UAEKK@Z
 // FUNCTION: animal 0x10001080 SYMBOL
-// ?f5@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: animal 0x10001090 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: animal 0x100010b0 SYMBOL
@@ -29,17 +29,17 @@
 // FUNCTION: animal 0x10001110 SYMBOL
 // ?SetValue@ANIMAL_BASE@@UAEKKM@Z
 // FUNCTION: animal 0x10001130 SYMBOL
-// ?Realize@ANIMAL_BASE@@UAEKK@Z
+// ?Execute@ANIMAL_BASE@@UAEKK@Z
 // FUNCTION: animal 0x10001140 SYMBOL
-// ?f4@ANIMAL_BASE@@UAEKKK@Z
+// ?Realize@ANIMAL_BASE@@UAEKKK@Z
 // FUNCTION: animal 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: animal 0x10001180 SYMBOL
 // ?Init@ANIMAL@@UAEKPAX@Z
 // FUNCTION: animal 0x10001360 SYMBOL
-// ?Realize@ANIMAL@@UAEKK@Z
+// ?Execute@ANIMAL@@UAEKK@Z
 // FUNCTION: animal 0x100015b0 SYMBOL
-// ?ProcessMessage@ANIMAL@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@ANIMAL@@UAEKPAE@Z
 
 // LIBRARY: animal 0x10001610 SYMBOL
 // ??3@YAXPAX@Z

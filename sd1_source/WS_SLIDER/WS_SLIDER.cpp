@@ -3,6 +3,7 @@
 #include <math.h>
 #include <string.h>
 #include "WS_SLIDER.h"
+#include "message_cursor.h"
 
 // The two module-level slots the reference keeps in .data: the widget pointer
 // the layout code reads and the height Init computes from the screen width.
@@ -162,7 +163,7 @@ void WS_SLIDER::Draw()
     m_service->v12(&box.face[3], m_texture);
 }
 
-dword WS_SLIDER::Realize(dword delta)
+dword WS_SLIDER::Execute(dword delta)
 {
     POINT point;
     GetCursorPos(&point);
@@ -198,7 +199,7 @@ dword WS_SLIDER::Realize(dword delta)
     return 0;
 }
 
-dword WS_SLIDER::f4(dword, dword)
+dword WS_SLIDER::Realize(dword, dword)
 {
 
     if (m_ready)
@@ -292,15 +293,15 @@ void WS_SLIDER::SetText()
     (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_child, m_id, "s", 16, &m_fillRect);
 }
 
-dword WS_SLIDER::ProcessMessage(MESSAGE *message)
+dword WS_SLIDER::ProcessMessage(LPBYTE pData)
 {
     char text[0x100];
 
-    if (!message)
+    if (!pData)
         return (dword)-1;
 
-    MESSAGE_HEAD msg = message->head;
-    WS_SLIDER_MESSAGE_CURSOR cursor = {&message->reserved};
+    MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
+    WS_SLIDER_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch ((long)msg.type)
     {
@@ -364,7 +365,7 @@ dword WS_SLIDER::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword WS_SLIDER::f5(dword msg, dword, dword)
+dword WS_SLIDER::ProcessMessage(dword msg, dword, dword)
 {
 
     POINT point;

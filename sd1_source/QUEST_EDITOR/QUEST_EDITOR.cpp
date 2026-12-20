@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "QUEST_EDITOR.h"
+#include "message_cursor.h"
 
 __declspec(dllexport) Entity *CreateEntity(char *)
 {
@@ -81,31 +82,31 @@ dword QUEST_EDITOR::Init(void *api)
     return 1;
 }
 
-dword QUEST_EDITOR::Realize(dword)
+dword QUEST_EDITOR::Execute(dword)
 {
     m_building = 0;
     return 0;
 }
 
-dword QUEST_EDITOR::f4(dword, dword)
+dword QUEST_EDITOR::Realize(dword, dword)
 {
     return 0;
 }
 
-dword QUEST_EDITOR::f5(dword msg, dword wparam, dword)
+dword QUEST_EDITOR::ProcessMessage(dword msg, dword wparam, dword)
 {
     if (msg == 0x100 && wparam == 0x1B)
         (VAPI_EVENT_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
     return 0;
 }
 
-dword QUEST_EDITOR::ProcessMessage(MESSAGE *message)
+dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
 {
-    if (m_building || !message)
+    if (m_building || !pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
-    QUEST_MESSAGE_CURSOR cursor = {&message->reserved};
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    QUEST_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch ((int)head.type)
     {

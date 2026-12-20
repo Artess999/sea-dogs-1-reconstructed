@@ -2,6 +2,7 @@
 #include "face.h"
 #include <string.h>
 #include "WS_PROGRESS.h"
+#include "message_cursor.h"
 
 // The two module-level slots the reference keeps in .data: the widget pointer
 // the layout code reads (only ever read in this module) and the caption height
@@ -119,7 +120,7 @@ dword WS_PROGRESS::Init(void *api)
     return 1;
 }
 
-dword WS_PROGRESS::Realize(dword delta)
+dword WS_PROGRESS::Execute(dword delta)
 {
     return 0;
 }
@@ -179,7 +180,7 @@ void WS_PROGRESS::Draw()
     m_service->v27(0x17, 7);
 }
 
-dword WS_PROGRESS::f4(dword, dword)
+dword WS_PROGRESS::Realize(dword, dword)
 {
 
     if (m_ready)
@@ -216,15 +217,15 @@ void WS_PROGRESS::SetText()
     (VAPI_EVENT_OF(m_api))(m_api, 0x387, m_child, m_id, "s", 0x10, &m_fillRect);
 }
 
-dword WS_PROGRESS::ProcessMessage(MESSAGE *message)
+dword WS_PROGRESS::ProcessMessage(LPBYTE pData)
 {
     char text[0x100];
 
-    if (!message)
+    if (!pData)
         return (dword)-1;
 
-    MESSAGE_HEAD msg = message->head;
-    WS_PROGRESS_MESSAGE_CURSOR cursor = {&message->reserved};
+    MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
+    WS_PROGRESS_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch ((long)msg.type)
     {
@@ -287,7 +288,7 @@ dword WS_PROGRESS::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword WS_PROGRESS::f5(dword, dword, dword)
+dword WS_PROGRESS::ProcessMessage(dword, dword, dword)
 {
     return 0;
 }

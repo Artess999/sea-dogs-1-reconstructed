@@ -2,6 +2,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "FAKEL2.h"
+#include "message_cursor.h"
 
 FAKEL2_BASE::FAKEL2_BASE()
 {
@@ -18,12 +19,12 @@ dword FAKEL2_BASE::Init(void *api)
     return 1;
 }
 
-dword FAKEL2_BASE::Realize(dword delta)
+dword FAKEL2_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FAKEL2_BASE::ProcessMessage(MESSAGE *message)
+dword FAKEL2_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
@@ -45,7 +46,7 @@ dword FAKEL2_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FAKEL2_BASE::f4(dword, dword)
+dword FAKEL2_BASE::Realize(dword, dword)
 {
     return 1;
 }
@@ -84,7 +85,7 @@ dword FAKEL2::Init(void *api)
     return 1;
 }
 
-dword FAKEL2::f4(dword, dword)
+dword FAKEL2::Realize(dword, dword)
 {
 
     if (!m_alive)
@@ -128,7 +129,7 @@ dword FAKEL2::f4(dword, dword)
     return 1;
 }
 
-dword FAKEL2::ProcessMessage(MESSAGE *message)
+dword FAKEL2::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head;
     FAKEL2_VEC3 pos;
@@ -136,10 +137,10 @@ dword FAKEL2::ProcessMessage(MESSAGE *message)
     long frameCount;
     long i;
 
-    if (!message)
+    if (!pData)
         return -1;
 
-    head = message->head;
+    head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == 0x0E)
     {
@@ -148,7 +149,7 @@ dword FAKEL2::ProcessMessage(MESSAGE *message)
 
         unk_170 = 0.25f;
         unk_174 = 0.25f;
-        m_target = (FAKEL2_TARGET *)((VAPI *)m_api)->v40(message->reserved);
+        m_target = (FAKEL2_TARGET *)((VAPI *)m_api)->v40(((MESSAGE_CURSOR *)pData)->payload.word.word0);
         frameCount = m_renderService->v20(m_target->m_texture);
 
         bool found = false;
@@ -197,7 +198,7 @@ dword FAKEL2::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword FAKEL2::Realize(dword delta)
+dword FAKEL2::Execute(dword delta)
 {
     m_clock += delta;
     if (m_clock >= 100)

@@ -38,17 +38,17 @@ dword MAKE_LIGHT_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword MAKE_LIGHT_BASE::Realize(dword delta)
+dword MAKE_LIGHT_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword MAKE_LIGHT_BASE::ProcessMessage(MESSAGE *message)
+dword MAKE_LIGHT_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword MAKE_LIGHT_BASE::f4(dword, dword)
+dword MAKE_LIGHT_BASE::Realize(dword, dword)
 {
     return 1;
 }

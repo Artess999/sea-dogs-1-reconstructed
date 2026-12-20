@@ -1403,7 +1403,7 @@ class CScrollBar {};
 // ?LoadState@Entity@@UAEKK@Z
 
 // FUNCTION: MAP 0x10001020 SYMBOL
-// ?f5@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEKKKK@Z
 
 // FUNCTION: MAP 0x10001030 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
@@ -1610,16 +1610,16 @@ class CScrollBar {};
 // ?MapLoadLayoutRect@@YIXPBD0HHHHPAUtagRECT@@@Z
 
 // FUNCTION: MAP 0x1000A290 SYMBOL
-// ?Realize@MAP@@UAEKK@Z
+// ?Execute@MAP@@UAEKK@Z
 
 // FUNCTION: MAP 0x1000A3A0 SYMBOL
-// ?f4@MAP@@UAEKKK@Z
+// ?Realize@MAP@@UAEKKK@Z
 
 // FUNCTION: MAP 0x1000A420 SYMBOL
-// ?ProcessMessage@MAP@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@MAP@@UAEKPAE@Z
 
 // FUNCTION: MAP 0x1000A4F0 SYMBOL
-// ?f5@MAP@@UAEKKKK@Z
+// ?ProcessMessage@MAP@@UAEKKKK@Z
 
 // FUNCTION: MAP 0x1000A570 SYMBOL
 // ?MapLayoutPositions@@YIHPBDPAUtagRECT@@PAH2@Z

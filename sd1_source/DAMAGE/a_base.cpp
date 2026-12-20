@@ -17,17 +17,17 @@ dword DAMAGE_BASE::Init(void *api)
     return 1;
 }
 
-dword DAMAGE_BASE::Realize(dword delta)
+dword DAMAGE_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword DAMAGE_BASE::f4(dword, dword)
+dword DAMAGE_BASE::Realize(dword, dword)
 {
     return 1;
 }
 
-dword DAMAGE_BASE::ProcessMessage(MESSAGE *message)
+dword DAMAGE_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }

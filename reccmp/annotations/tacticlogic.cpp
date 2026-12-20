@@ -3,13 +3,13 @@
 // Addresses are the reference image's.
 
 // FUNCTION: tacticlogic 0x10001000 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@Entity@@UAEKPAE@Z
 // FUNCTION: tacticlogic 0x10001010 SYMBOL
-// ?f4@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEKKK@Z
 // FUNCTION: tacticlogic 0x10001020 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: tacticlogic 0x10001030 SYMBOL
-// ?f5@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: tacticlogic 0x10001040 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: tacticlogic 0x10001060 SYMBOL
@@ -61,17 +61,17 @@
 // FUNCTION: tacticlogic 0x10001d00 SYMBOL
 // ?Init@TACTICLOGIC@@UAEKPAX@Z
 // FUNCTION: tacticlogic 0x10001e00 SYMBOL
-// ?Execute@TACTICLOGIC@@UAEKK@Z
+// ?f2@TACTICLOGIC@@UAEKK@Z
 // FUNCTION: tacticlogic 0x10001e10 SYMBOL
 // ?ShowResult@TACTICLOGIC@@QAEHH@Z
 // FUNCTION: tacticlogic 0x10002530 SYMBOL
-// ?Realize@TACTICLOGIC@@UAEKK@Z
+// ?Execute@TACTICLOGIC@@UAEKK@Z
 // FUNCTION: tacticlogic 0x10002740 SYMBOL
-// ?f5@TACTICLOGIC@@UAEKKKK@Z
+// ?ProcessMessage@TACTICLOGIC@@UAEKKKK@Z
 // FUNCTION: tacticlogic 0x10002790 SYMBOL
-// ?ProcessMessage@TACTICLOGIC@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@TACTICLOGIC@@UAEKPAE@Z
 // FUNCTION: tacticlogic 0x10002870 SYMBOL
-// ?f4@TACTICLOGIC@@UAEKKK@Z
+// ?Realize@TACTICLOGIC@@UAEKKK@Z
 // FUNCTION: tacticlogic 0x10002880 SYMBOL
 // ?StartBattle@TACTICLOGIC@@QAEHPBDPAD@Z
 // FUNCTION: tacticlogic 0x10002c30 SYMBOL

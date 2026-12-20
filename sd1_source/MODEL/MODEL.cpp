@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "MODEL.h"
+#include "message_cursor.h"
 
 MODEL_BASE::MODEL_BASE()
 {
@@ -33,17 +34,17 @@ dword MODEL_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword MODEL_BASE::Realize(dword delta)
+dword MODEL_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword MODEL_BASE::ProcessMessage(MESSAGE *message)
+dword MODEL_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword MODEL_BASE::f4(dword, dword)
+dword MODEL_BASE::Realize(dword, dword)
 {
     return 1;
 }
@@ -66,13 +67,13 @@ dword MODEL::Init(void *api)
     return 1;
 }
 
-dword MODEL::ProcessMessage(MESSAGE *message)
+dword MODEL::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MODEL_MESSAGE_CURSOR cursor = {&message->reserved};
-    MESSAGE_HEAD head = message->head;
+    MODEL_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     switch (head.type)
     {
@@ -119,9 +120,9 @@ dword MODEL::ProcessMessage(MESSAGE *message)
                 return 0;
 
             dword entityId = m_id;
-            message->head.source = entityId;
-            message->head.command = entityId;
-            targetEntity->ProcessMessage(message);
+            ((MESSAGE_CURSOR *)pData)->head.source = entityId;
+            ((MESSAGE_CURSOR *)pData)->head.command = entityId;
+            targetEntity->ProcessMessage(pData);
             return 0;
         }
     }

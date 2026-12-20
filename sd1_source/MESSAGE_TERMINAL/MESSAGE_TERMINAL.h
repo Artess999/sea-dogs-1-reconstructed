@@ -70,10 +70,10 @@ public:
     virtual ~MESSAGE_TERMINAL();
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword delta, dword code);
-    virtual dword f5(dword msg, dword wparam, dword lparam);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword DeltaTime, dword viewport_code);
+    virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
+    virtual dword ProcessMessage(LPBYTE pMData);
 
     dword m_id;                // +0x004
     dword unk_08;              // +0x008

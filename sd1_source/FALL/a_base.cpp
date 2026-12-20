@@ -17,17 +17,17 @@ dword FALL_BASE::Init(void *api)
     return 1;
 }
 
-dword FALL_BASE::Realize(dword delta)
+dword FALL_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword FALL_BASE::ProcessMessage(MESSAGE *message)
+dword FALL_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword FALL_BASE::f4(dword, dword)
+dword FALL_BASE::Realize(dword, dword)
 {
     return 1;
 }

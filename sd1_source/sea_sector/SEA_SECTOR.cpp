@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "SEA_SECTOR.h"
+#include "message_cursor.h"
 
 // vapi slot 0xB8 takes the interface pointer as its first stack argument and a
 // printf-style format ("l", "s", "ll", ...); it is reached through the
@@ -120,7 +121,7 @@ dword SEA_SECTOR::Init(void *api)
     return 1;
 }
 
-dword SEA_SECTOR::Execute(dword delta)
+dword SEA_SECTOR::f2(dword delta)
 {
     m_api = (VAPI *)delta;
 
@@ -131,7 +132,7 @@ dword SEA_SECTOR::Execute(dword delta)
     return 1;
 }
 
-dword SEA_SECTOR::Realize(dword delta)
+dword SEA_SECTOR::Execute(dword delta)
 {
     if (m_seaReleasePending)
     {
@@ -147,17 +148,17 @@ dword SEA_SECTOR::Realize(dword delta)
     return 1;
 }
 
-dword SEA_SECTOR::f5(dword msg, dword wparam, dword lparam)
+dword SEA_SECTOR::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     return 1;
 }
 
-dword SEA_SECTOR::ProcessMessage(MESSAGE *message)
+dword SEA_SECTOR::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     long messageType = (long)head.type;
 
     switch (messageType)
@@ -166,7 +167,7 @@ dword SEA_SECTOR::ProcessMessage(MESSAGE *message)
         {
             m_renderService->v15(0.05f);
 
-            dword reserved = message->reserved;
+            dword reserved = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
             if (reserved == 1)
             {
@@ -187,12 +188,14 @@ dword SEA_SECTOR::ProcessMessage(MESSAGE *message)
             return (dword) "ship";
 
         case 0x204:
-            (VAPI_EVENT_OF(m_api))(m_api, 0x204, m_navigatorHandle, m_id, "s", message->reserved, &message->argument);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x204, m_navigatorHandle, m_id, "s",
+                                   ((MESSAGE_CURSOR *)pData)->payload.word.word0,
+                                   &((MESSAGE_CURSOR *)pData)->payload.word.word1);
             return 0;
 
         case 0x7D1:
         {
-            dword shipDataRaw = message->reserved;
+            dword shipDataRaw = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
             SEA_SECTOR_SHIP *shipData = (SEA_SECTOR_SHIP *)shipDataRaw;
 
             if (!shipDataRaw)
@@ -226,7 +229,7 @@ dword SEA_SECTOR::ProcessMessage(MESSAGE *message)
         case 0x7D4:
         {
             dword eventData[3];
-            memcpy(eventData, &message->argument, 12);
+            memcpy(eventData, &((MESSAGE_CURSOR *)pData)->payload.word.word1, 12);
             (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_navigatorHandle, m_id, "s", 0x0C, eventData);
             (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_planeHandle, m_id, 0);
             return 0;
@@ -235,18 +238,22 @@ dword SEA_SECTOR::ProcessMessage(MESSAGE *message)
         case 0x7D8:
         {
             byte eventBuffer[0x550];
-            memcpy(eventBuffer, &message->argument, 0x550);
+            memcpy(eventBuffer, &((MESSAGE_CURSOR *)pData)->payload.word.word1, 0x550);
             (VAPI_EVENT_OF(m_api))(m_api, 0x7D8, m_navigatorHandle, m_id, "s", 0x550, eventBuffer);
             (VAPI_EVENT_OF(m_api))(m_api, 0x7D4, m_planeHandle, m_id, 0);
             return 0;
         }
 
         case 0x7D9:
-            (VAPI_EVENT_OF(m_api))(m_api, 0x7D9, m_navigatorHandle, m_id, "s", message->reserved, &message->argument);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x7D9, m_navigatorHandle, m_id, "s",
+                                   ((MESSAGE_CURSOR *)pData)->payload.word.word0,
+                                   &((MESSAGE_CURSOR *)pData)->payload.word.word1);
             return 0;
 
         case 0xBB8:
-            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_navigatorHandle, m_id, "s", message->reserved, &message->argument);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x0E, m_navigatorHandle, m_id, "s",
+                                   ((MESSAGE_CURSOR *)pData)->payload.word.word0,
+                                   &((MESSAGE_CURSOR *)pData)->payload.word.word1);
             (VAPI_EVENT_OF(m_api))(m_api, 0x13, m_navigatorHandle, m_id, "l", m_viewHandle);
             return 0;
     }
@@ -254,7 +261,7 @@ dword SEA_SECTOR::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword SEA_SECTOR::f4(dword, dword)
+dword SEA_SECTOR::Realize(dword, dword)
 {
     return 1;
 }

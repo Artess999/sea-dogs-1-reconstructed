@@ -17,17 +17,17 @@ dword VIDEO_BASE::Init(void *api)
     return 1;
 }
 
-dword VIDEO_BASE::Realize(dword delta)
+dword VIDEO_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword VIDEO_BASE::ProcessMessage(MESSAGE *message)
+dword VIDEO_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword VIDEO_BASE::f4(dword, dword)
+dword VIDEO_BASE::Realize(dword, dword)
 {
     return 1;
 }

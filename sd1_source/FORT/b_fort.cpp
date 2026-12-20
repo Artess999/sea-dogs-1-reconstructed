@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "FORT.h"
+#include "message_cursor.h"
 
 static const char g_funcInitName[] = "FORT::Init(void * _API)";
 static const char g_funcProcessName[] = "FORT::ProcessMessage(LPBYTE pData)";
@@ -72,17 +73,17 @@ dword FORT::Init(void *_API)
     }
 }
 
-static FORT_MESSAGE_19 *FortMessage19(MESSAGE *message)
+static FORT_MESSAGE_19 *FortMessage19(LPBYTE pData)
 {
-    return (FORT_MESSAGE_19 *)message;
+    return (FORT_MESSAGE_19 *)pData;
 }
 
-static FORT_MESSAGE_AA *FortMessageAA(MESSAGE *message)
+static FORT_MESSAGE_AA *FortMessageAA(LPBYTE pData)
 {
-    return (FORT_MESSAGE_AA *)message;
+    return (FORT_MESSAGE_AA *)pData;
 }
 
-dword FORT::ProcessMessage(MESSAGE *message)
+dword FORT::ProcessMessage(LPBYTE pData)
 {
     try
     {
@@ -99,10 +100,10 @@ dword FORT::ProcessMessage(MESSAGE *message)
             }
         }
 
-        if (!message)
+        if (!pData)
             return 0;
 
-        MESSAGE_HEAD head = message->head;
+        MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
         switch (head.type)
         {
@@ -139,18 +140,18 @@ dword FORT::ProcessMessage(MESSAGE *message)
             }
             case 0x19:
             {
-                dword firstHitValue = FortMessage19(message)->hitParam0;
+                dword firstHitValue = FortMessage19(pData)->hitParam0;
                 float pos[3];
-                pos[0] = FortMessage19(message)->hitX;
-                pos[1] = FortMessage19(message)->hitY;
-                pos[2] = FortMessage19(message)->hitZ;
-                dword secondHitData = FortMessage19(message)->hitParam4;
-                dword directionComponentX = FortMessage19(message)->dirX;
-                dword yDirComponent = FortMessage19(message)->dirY;
-                dword directionZValue = FortMessage19(message)->dirZ;
-                dword damageCategory = FortMessage19(message)->hitKind;
-                dword ownerHandle = FortMessage19(message)->ownerEntityId;
-                float damageScale = FortMessage19(message)->damageScale;
+                pos[0] = FortMessage19(pData)->hitX;
+                pos[1] = FortMessage19(pData)->hitY;
+                pos[2] = FortMessage19(pData)->hitZ;
+                dword secondHitData = FortMessage19(pData)->hitParam4;
+                dword directionComponentX = FortMessage19(pData)->dirX;
+                dword yDirComponent = FortMessage19(pData)->dirY;
+                dword directionZValue = FortMessage19(pData)->dirZ;
+                dword damageCategory = FortMessage19(pData)->hitKind;
+                dword ownerHandle = FortMessage19(pData)->ownerEntityId;
+                float damageScale = FortMessage19(pData)->damageScale;
 
                 hitDamage = damageScale * hitDamage;
                 switch (damageCategory)
@@ -195,11 +196,11 @@ dword FORT::ProcessMessage(MESSAGE *message)
             }
             case 0xF0AA:
             {
-                float shellPosX = FortMessageAA(message)->x;
-                float shellPosY = FortMessageAA(message)->y;
-                float shellPosZ = FortMessageAA(message)->z;
-                float dirYawSin = FortMessageAA(message)->sinYaw;
-                float dirYawCosine = FortMessageAA(message)->cosYaw;
+                float shellPosX = FortMessageAA(pData)->x;
+                float shellPosY = FortMessageAA(pData)->y;
+                float shellPosZ = FortMessageAA(pData)->z;
+                float dirYawSin = FortMessageAA(pData)->sinYaw;
+                float dirYawCosine = FortMessageAA(pData)->cosYaw;
                 FindTarget(shellPosX, shellPosY, shellPosZ, dirYawSin, dirYawCosine);
                 break;
             }
@@ -220,7 +221,7 @@ dword FORT::ProcessMessage(MESSAGE *message)
     }
 }
 
-dword FORT::f4(dword delta, dword viewIndex)
+dword FORT::Realize(dword delta, dword viewIndex)
 {
 
     for (int itemIndex = 0; itemIndex < 16; ++itemIndex)
@@ -233,7 +234,7 @@ dword FORT::f4(dword delta, dword viewIndex)
     return 0;
 }
 
-dword FORT::Realize(dword delta)
+dword FORT::Execute(dword Time)
 {
 
     try

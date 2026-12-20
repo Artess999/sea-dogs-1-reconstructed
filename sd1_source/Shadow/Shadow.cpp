@@ -2,6 +2,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "Shadow.h"
+#include "message_cursor.h"
 
 // The texture index the module keeps for its lifetime (0xFFFFFFFF until the
 // first successful load).
@@ -38,22 +39,22 @@ dword SHADOW::Init(void *api)
     return 1;
 }
 
-dword SHADOW::ProcessMessage(MESSAGE *message)
+dword SHADOW::ProcessMessage(LPBYTE pData)
 {
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == 0x0E)
     {
         VAPI *api = (VAPI *)m_api;
 
-        m_target = message->reserved;
+        m_target = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
         if (!api->v40(m_target))
             m_target = -1;
     }
     return 0;
 }
 
-dword SHADOW::f4(dword, dword viewContext)
+dword SHADOW::Realize(dword, dword viewContext)
 {
 
     m_palette = ((SHADOW_PALETTE *)m_service->v29())->m_table;
@@ -132,7 +133,7 @@ dword SHADOW::f4(dword, dword viewContext)
     return 1;
 }
 
-dword SHADOW::Realize(dword delta)
+dword SHADOW::Execute(dword delta)
 {
     return 0;
 }

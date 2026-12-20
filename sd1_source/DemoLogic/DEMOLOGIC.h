@@ -117,15 +117,15 @@ public:
 
     virtual dword Init(void *api);
 
-    virtual dword Execute(dword delta)
+    virtual dword f2(dword delta)
     {
         return 1;
     }
 
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
-    virtual dword f5(dword msg, dword wparam, dword lparam);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword);
+    virtual dword ProcessMessage(dword msg, dword wparam, dword lparam);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     dword Load(const char *name);
     void Cleanup();

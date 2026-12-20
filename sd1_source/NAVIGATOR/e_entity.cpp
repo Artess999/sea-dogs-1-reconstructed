@@ -551,7 +551,7 @@ dword NAVIGATOR::Init(void *api)
     return 1;
 }
 
-dword NAVIGATOR::Realize(dword delta)
+dword NAVIGATOR::Execute(dword delta)
 {
     int i, k;
 
@@ -970,7 +970,7 @@ dword NAVIGATOR::Realize(dword delta)
     return 0;
 }
 
-dword NAVIGATOR::f4(dword, dword viewIndex)
+dword NAVIGATOR::Realize(dword, dword viewIndex)
 {
     int i;
     int k;
@@ -1234,7 +1234,7 @@ dword NAVIGATOR::f4(dword, dword viewIndex)
     return 0;
 }
 
-dword NAVIGATOR::f5(dword iMsg, dword wParam, dword lParam)
+dword NAVIGATOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     if (!m_ui.m_interfaceActive)
         return 0;

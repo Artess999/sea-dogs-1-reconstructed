@@ -340,8 +340,8 @@ public:
     virtual ~FANTOMS();
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     void LoadShipNames();
     dword GetShipName(int nation, char *result);

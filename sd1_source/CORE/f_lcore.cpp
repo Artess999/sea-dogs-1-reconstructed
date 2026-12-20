@@ -266,7 +266,7 @@ void LCORE::SetStatusMessage(char *text, int flags, int time)
     }
 }
 
-dword LCORE::Realize(dword delta)
+dword LCORE::Execute(dword DeltaTime)
 {
     try
     {
@@ -278,7 +278,7 @@ dword LCORE::Realize(dword delta)
         int sequenceTimer = m_sequenceTimer;
         if (sequenceTimer > 0)
         {
-            int remainingTime = sequenceTimer - (int)delta;
+            int remainingTime = sequenceTimer - (int)DeltaTime;
             m_sequenceTimer = remainingTime;
             if (remainingTime < 0)
                 m_sequenceTimer = 0;
@@ -316,7 +316,7 @@ dword LCORE::Realize(dword delta)
             }
             LoadMain(m_menuName, m_subName);
         }
-        Tick(delta);
+        Tick(DeltaTime);
         m_state = -1;
         if (!m_paused && m_mode)
             m_api->v33(1.0f, 0);
@@ -339,13 +339,13 @@ dword LCORE::Realize(dword delta)
 // 0x10004680: ProcessMessage(iMsg, wParam, lParam).
 // ---------------------------------------------------------------------------
 
-dword LCORE::f5(dword msg, dword wParam, dword lParam)
+dword LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     try
     {
-        if (msg != 256)
+        if (iMsg != 256)
         {
-            if (msg == 257 && g_controls.Find(0, wParam) == 15 && !m_paused)
+            if (iMsg == 257 && g_controls.Find(0, wParam) == 15 && !m_paused)
                 m_api->v33(1.0f, 0);
             return 0;
         }
@@ -486,7 +486,7 @@ dword LCORE::f5(dword msg, dword wParam, dword lParam)
 // 0x10006750 . 0x10006F30.
 // ---------------------------------------------------------------------------
 
-dword LCORE::f4(dword delta, dword viewIndex)
+dword LCORE::Realize(dword delta, dword viewIndex)
 {
     if (m_cdPresent)
         return 0;

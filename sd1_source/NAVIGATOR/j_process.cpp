@@ -6,8 +6,9 @@
 #include <math.h>
 #include "NAVIGATOR.h"
 #include "NAVIGATOR_data.h"
+#include "message_cursor.h"
 
-dword NAVIGATOR::ProcessMessage(MESSAGE *message)
+dword NAVIGATOR::ProcessMessage(LPBYTE pData)
 {
     NAV_SCREEN_COORD screen;
     float viewX0;
@@ -20,11 +21,11 @@ dword NAVIGATOR::ProcessMessage(MESSAGE *message)
     int combatArg0;
     int combatArg1;
     NAVIGATOR_IDF idf;
-    if (!message)
+    if (!pData)
         return (dword)-1;
 
-    int type = (int)message->head.type;
-    int command = (int)message->head.command;
+    int type = (int)((MESSAGE_CURSOR *)pData)->head.type;
+    int command = (int)((MESSAGE_CURSOR *)pData)->head.command;
 
     if (type <= 2020)
     {
@@ -33,7 +34,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE *message)
             int index = m_map.m_waypointCount;
             if (index >= 32)
                 return 2;
-            NAV_MSG_WAYPOINT *msg = reinterpret_cast<NAV_MSG_WAYPOINT *>(message);
+            NAV_MSG_WAYPOINT *msg = reinterpret_cast<NAV_MSG_WAYPOINT *>(pData);
             NAV_WAYPOINT *waypoint = &m_map.m_waypoints[index];
             waypoint->id = msg->m_id;
             waypoint->x1 = msg->m_from.x;
@@ -51,7 +52,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE *message)
         {
             if (type == 514)
             {
-                NAV_MSG_CAMERA *msg = reinterpret_cast<NAV_MSG_CAMERA *>(message);
+                NAV_MSG_CAMERA *msg = reinterpret_cast<NAV_MSG_CAMERA *>(pData);
                 m_ui.m_cameraActive = 0;
                 m_ui.m_camX = msg->m_x;
                 m_ui.m_camY = msg->m_y;
@@ -63,7 +64,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE *message)
                 {
                     case 14:
                     {
-                        NAV_MSG_MAP_DESC *msg = reinterpret_cast<NAV_MSG_MAP_DESC *>(message);
+                        NAV_MSG_MAP_DESC *msg = reinterpret_cast<NAV_MSG_MAP_DESC *>(pData);
                         m_ui.m_currentShip = (NAVIGATOR_SHIP_DATA *)m_shipData;
                         m_map.m_mapActive = 1;
                         m_ui.m_interfaceActive = 1;
@@ -113,7 +114,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE *message)
                     }
                     case 19:
                     {
-                        NAV_MSG_ID *msg = reinterpret_cast<NAV_MSG_ID *>(message);
+                        NAV_MSG_ID *msg = reinterpret_cast<NAV_MSG_ID *>(pData);
                         viewportId = msg->m_id;
                         m_map.m_viewportId = viewportId;
                         int hasViewport = (int)m_api->v75((dword)viewportId);
@@ -149,7 +150,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE *message)
                     }
                     case 21:
                     {
-                        NAV_MSG_COMMAND *msg = reinterpret_cast<NAV_MSG_COMMAND *>(message);
+                        NAV_MSG_COMMAND *msg = reinterpret_cast<NAV_MSG_COMMAND *>(pData);
                         if (command == 1)
                             AddTarget(msg->m_id);
                         else if (command == 2)
@@ -172,7 +173,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE *message)
             int typeOffset = type - 516;
             if (typeOffset == 0)
             {
-                NAV_MSG_SKY_EVENT *msg = reinterpret_cast<NAV_MSG_SKY_EVENT *>(message);
+                NAV_MSG_SKY_EVENT *msg = reinterpret_cast<NAV_MSG_SKY_EVENT *>(pData);
                 dword length = msg->m_reserved;
                 memcpy(&m_map.m_skyEvent, &msg->m_event, sizeof(m_map.m_skyEvent));
                 int planeId = (int)m_api->v42(g_planeEntityName, 0);
@@ -185,7 +186,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE *message)
             {
                 if (subOffset == 5)
                 {
-                    NAV_MSG_MAP_DESC *msg = reinterpret_cast<NAV_MSG_MAP_DESC *>(message);
+                    NAV_MSG_MAP_DESC *msg = reinterpret_cast<NAV_MSG_MAP_DESC *>(pData);
                     memcpy(&m_ui.m_viewMap, &msg->m_desc, sizeof(m_ui.m_viewMap));
                 }
                 return 0;
@@ -200,7 +201,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE *message)
                 }
                 return 0;
             }
-            NAV_MSG_COMBAT *msg = reinterpret_cast<NAV_MSG_COMBAT *>(message);
+            NAV_MSG_COMBAT *msg = reinterpret_cast<NAV_MSG_COMBAT *>(pData);
             float angle = msg->m_angle;
             m_map.m_combatState = 2004;
             m_ui.m_fantomCount = 0;
@@ -293,7 +294,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE *message)
         {
             case 2026:
             {
-                NAV_MSG_ID *msg = reinterpret_cast<NAV_MSG_ID *>(message);
+                NAV_MSG_ID *msg = reinterpret_cast<NAV_MSG_ID *>(pData);
                 int count = m_map.m_targetCount;
                 int id = msg->m_id;
                 int found = -1;
@@ -371,7 +372,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE *message)
             }
             case 2027:
             {
-                NAV_MSG_ID *msg = reinterpret_cast<NAV_MSG_ID *>(message);
+                NAV_MSG_ID *msg = reinterpret_cast<NAV_MSG_ID *>(pData);
                 m_ui.m_selectedAmmoType = msg->m_id;
                 if (m_ui.m_currentShip)
                     SelectAmmo(m_ui.m_currentShip->m_name);
@@ -379,7 +380,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE *message)
             }
             case 2028:
             {
-                NAV_MSG_AMMO *msg = reinterpret_cast<NAV_MSG_AMMO *>(message);
+                NAV_MSG_AMMO *msg = reinterpret_cast<NAV_MSG_AMMO *>(pData);
                 SelectAmmo(msg->m_name);
                 break;
             }
@@ -389,7 +390,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE *message)
                 return (dword)&m_ui.m_camX;
             case 2032:
             {
-                NAV_MSG_TARGET_POS *msg = reinterpret_cast<NAV_MSG_TARGET_POS *>(message);
+                NAV_MSG_TARGET_POS *msg = reinterpret_cast<NAV_MSG_TARGET_POS *>(pData);
                 int id = msg->m_id;
                 locate = msg->m_pos;
                 NAV_ENTITY_OBJ *e = (NAV_ENTITY_OBJ *)m_api->v40((dword)id);
@@ -412,7 +413,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE *message)
             }
             case 2034:
             {
-                NAV_MSG_FLOAT *msg = reinterpret_cast<NAV_MSG_FLOAT *>(message);
+                NAV_MSG_FLOAT *msg = reinterpret_cast<NAV_MSG_FLOAT *>(pData);
                 m_map.m_mapScaleFactor = msg->m_value;
                 if (m_map.m_mapScaleFactor < 0.0f)
                     m_map.m_mapScaleFactor = 0.0f;

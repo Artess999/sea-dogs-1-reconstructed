@@ -5,6 +5,7 @@
 #include <math.h>
 #include <io.h>
 #include "VideoCamera.h"
+#include "message_cursor.h"
 
 static char g_ll[] = "ll";
 static char g_target[] = "target";
@@ -195,7 +196,7 @@ dword VideoCamera::Init(void *api)
 
 #pragma optimize("y", off)
 
-dword VideoCamera::Realize(dword delta)
+dword VideoCamera::Execute(dword delta)
 {
     if (m_recording)
     {
@@ -616,7 +617,7 @@ dword VideoCamera::Realize(dword delta)
 
 #pragma optimize("y", on)
 
-dword VideoCamera::f5(dword msg, dword wparam, dword lparam)
+dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     switch (msg)
     {
@@ -909,14 +910,14 @@ dword VideoCamera::f5(dword msg, dword wparam, dword lparam)
     }
 }
 
-dword VideoCamera::ProcessMessage(MESSAGE *message)
+dword VideoCamera::ProcessMessage(LPBYTE pData)
 {
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD messageHead = message->head;
+    MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
     VIDEO_MESSAGE_CURSOR cursor;
-    cursor.words = &message->reserved;
+    cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
     switch (messageHead.type)
     {

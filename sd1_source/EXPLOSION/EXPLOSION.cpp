@@ -3,6 +3,7 @@
 #include <math.h>
 #include <stdlib.h>
 #include "EXPLOSION.h"
+#include "message_cursor.h"
 
 // The module's own globals, in the reference .data order: the random scale the
 // spawn uses, the "fire.tf" handle it caches (the reference starts it at -1).
@@ -94,7 +95,7 @@ dword EXPLOSION::Init(void *api)
     return 1;
 }
 
-dword EXPLOSION::f4(dword, dword)
+dword EXPLOSION::Realize(dword, dword)
 {
     long particleIndex;
 
@@ -147,19 +148,19 @@ dword EXPLOSION::f4(dword, dword)
     return 1;
 }
 
-dword EXPLOSION::ProcessMessage(MESSAGE *message)
+dword EXPLOSION::ProcessMessage(LPBYTE pData)
 {
     EXPLOSION_MSG *payload;
     VEC3_UNION direction;
 
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
     if (head.type == 0x0E)
     {
-        payload = (EXPLOSION_MSG *)message;
+        payload = (EXPLOSION_MSG *)pData;
 
         m_origin = payload->pos;
         direction = payload->dir;
@@ -173,7 +174,7 @@ dword EXPLOSION::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword EXPLOSION::Realize(dword delta)
+dword EXPLOSION::Execute(dword delta)
 {
     long aliveCount = 0;
     long particleIndex;

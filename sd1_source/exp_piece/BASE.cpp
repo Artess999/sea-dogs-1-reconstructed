@@ -34,17 +34,17 @@ dword EXP_PIECE_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword EXP_PIECE_BASE::Realize(dword delta)
+dword EXP_PIECE_BASE::Execute(dword delta)
 {
     return 0;
 }
 
-dword EXP_PIECE_BASE::ProcessMessage(MESSAGE *message)
+dword EXP_PIECE_BASE::ProcessMessage(LPBYTE pData)
 {
     return 0;
 }
 
-dword EXP_PIECE_BASE::f4(dword, dword)
+dword EXP_PIECE_BASE::Realize(dword, dword)
 {
     return 1;
 }

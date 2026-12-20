@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 #include "ISLAND.h"
+#include "message_cursor.h"
 
 extern char g_defaultStrings[28];
 
@@ -90,7 +91,7 @@ dword ISLAND::Init(void *api)
     return m_path != 0;
 }
 
-dword ISLAND::Realize(dword delta)
+dword ISLAND::Execute(dword delta)
 {
 
     ISLAND_FORT_DATA *worldFort = m_worldFort;
@@ -113,12 +114,12 @@ dword ISLAND::Realize(dword delta)
     return 0;
 }
 
-dword ISLAND::f5(dword, dword, dword)
+dword ISLAND::ProcessMessage(dword, dword, dword)
 {
     return 0;
 }
 
-dword ISLAND::ProcessMessage(MESSAGE *message)
+dword ISLAND::ProcessMessage(LPBYTE pData)
 {
     int msgType;
     int intValue;
@@ -130,10 +131,10 @@ dword ISLAND::ProcessMessage(MESSAGE *message)
     int msgCommand;
     float floatValue;
 
-    if (!message)
+    if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
+    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     payloadBlock[0] = (dword)head.id;
     msgType = (int)head.type;
     msgCommand = (int)head.command;
@@ -142,7 +143,7 @@ dword ISLAND::ProcessMessage(MESSAGE *message)
     {
         case 25:
         {
-            ISLAND_MESSAGE_19 *msg = (ISLAND_MESSAGE_19 *)message;
+            ISLAND_MESSAGE_19 *msg = (ISLAND_MESSAGE_19 *)pData;
             payloadA[0] = msg->m_blockA0;
             payloadA[1] = msg->m_blockA1;
             payloadA[2] = msg->m_blockA2;
@@ -156,7 +157,7 @@ dword ISLAND::ProcessMessage(MESSAGE *message)
         }
         case 14:
         {
-            MESSAGE_EDIT *msg = (MESSAGE_EDIT *)message;
+            MESSAGE_EDIT *msg = (MESSAGE_EDIT *)pData;
             memset(m_modelsID, 0, 0x104);
             memcpy(m_modelsID, msg->text, msg->length);
             m_notifyDataA = 0;
@@ -179,7 +180,7 @@ dword ISLAND::ProcessMessage(MESSAGE *message)
         }
         case 512:
         {
-            ISLAND_MESSAGE_200 *msg = (ISLAND_MESSAGE_200 *)message;
+            ISLAND_MESSAGE_200 *msg = (ISLAND_MESSAGE_200 *)pData;
             int shortValue = (int)msg->m_intValue;
             floatValue = msg->m_floatValue;
             dword *blockPtr = &msg->m_block[0];

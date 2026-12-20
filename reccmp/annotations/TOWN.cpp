@@ -1769,13 +1769,13 @@ word g_pathPrefixWordB;
 // ?Init@Entity@@UAEKPAX@Z
 
 // FUNCTION: TOWN 0x10001010 SYMBOL
-// ?f4@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEKKK@Z
 
 // FUNCTION: TOWN 0x10001020 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z
+// ?LoadState@Entity@@UAEKK@Z
 
 // FUNCTION: TOWN 0x10001030 SYMBOL
-// ?f5@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEKKKK@Z
 
 // FUNCTION: TOWN 0x10001040 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
@@ -2000,16 +2000,16 @@ word g_pathPrefixWordB;
 // ?TWN_SwitchScreen@@YIHH@Z
 
 // FUNCTION: TOWN 0x10008460 SYMBOL
-// ?Realize@TOWN@@UAEKK@Z
+// ?Execute@TOWN@@UAEKK@Z
 
 // FUNCTION: TOWN 0x100087d0 SYMBOL
-// ?f4@TOWN@@UAEKKK@Z
+// ?Realize@TOWN@@UAEKKK@Z
 
 // FUNCTION: TOWN 0x10008850 SYMBOL
-// ?ProcessMessage@TOWN@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@TOWN@@UAEKPAE@Z
 
 // FUNCTION: TOWN 0x100089c0 SYMBOL
-// ?f5@TOWN@@UAEKKKK@Z
+// ?ProcessMessage@TOWN@@UAEKKKK@Z
 
 // FUNCTION: TOWN 0x100089f0 SYMBOL
 // ?TWN_LayoutPositions@@YIHPBDPAUtagRECT@@PAH2@Z

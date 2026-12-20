@@ -72,9 +72,9 @@ class FIRE_CANDLE2_BASE : public Entity
 public:
     FIRE_CANDLE2_BASE();
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
     virtual dword SetAllValues(dword posX, dword posY, dword posZ, dword dirX, dword dirY, dword dirZ);
 
@@ -109,9 +109,9 @@ class FIRE_CANDLE2 : public FIRE_CANDLE2_BASE
 public:
     virtual ~FIRE_CANDLE2();
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword delta, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword delta, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     VAPI *m_api;                     // +0x158
     SERVICE *m_renderer;             // +0x15C

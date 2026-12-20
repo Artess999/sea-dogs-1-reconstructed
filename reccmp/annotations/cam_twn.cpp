@@ -10,23 +10,23 @@
 // FUNCTION: cam_twn 0x10001050 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: cam_twn 0x10001060 SYMBOL
-// ?f4@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEKKK@Z
 // FUNCTION: cam_twn 0x10001070 SYMBOL
 // ?LoadState@Entity@@UAEKK@Z
 // FUNCTION: cam_twn 0x10001080 SYMBOL
-// ?f5@Entity@@UAEKKKK@Z
+// ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: cam_twn 0x10001090 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: cam_twn 0x100010b0 SYMBOL
 // ?Init@CAM_TWN_BASE@@UAEKPAX@Z
 // FUNCTION: cam_twn 0x100010c0 SYMBOL
-// ?Realize@CAM_TWN_BASE@@UAEKK@Z
+// ?Execute@CAM_TWN_BASE@@UAEKK@Z
 // FUNCTION: cam_twn 0x100010d0 SYMBOL
 // ?SetAllValues@CAM_TWN_BASE@@UAEKMMMMMM@Z
 // FUNCTION: cam_twn 0x10001120 SYMBOL
 // ?SetValue@CAM_TWN_BASE@@UAEKKM@Z
 // FUNCTION: cam_twn 0x10001140 SYMBOL
-// ?f4@CAM_TWN_BASE@@UAEKKK@Z
+// ?Realize@CAM_TWN_BASE@@UAEKKK@Z
 // FUNCTION: cam_twn 0x10001150 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
 // FUNCTION: cam_twn 0x10001180 SYMBOL
@@ -36,15 +36,15 @@
 // FUNCTION: cam_twn 0x100014e0 SYMBOL
 // ?CheckZombi@CAM_TWN@@QAEHXZ
 // FUNCTION: cam_twn 0x10001670 SYMBOL
-// ?Realize@CAM_TWN@@UAEKK@Z
+// ?Execute@CAM_TWN@@UAEKK@Z
 // FUNCTION: cam_twn 0x10001d70 SYMBOL
 // ?xyztoaxay@CAM_TWN@@QAEXMMMMMMPAM0@Z
 // FUNCTION: cam_twn 0x10001f50 SYMBOL
-// ?f5@CAM_TWN@@UAEKKKK@Z
+// ?ProcessMessage@CAM_TWN@@UAEKKKK@Z
 // FUNCTION: cam_twn 0x100021b0 SYMBOL
 // ?chaek_free_pos@CAM_TWN@@QAEMHH@Z
 // FUNCTION: cam_twn 0x100025a0 SYMBOL
-// ?ProcessMessage@CAM_TWN@@UAEKPAUMESSAGE@@@Z
+// ?ProcessMessage@CAM_TWN@@UAEKPAE@Z
 // FUNCTION: cam_twn 0x100028f0 SYMBOL
 // ?Find@CAM_TWN_CONTROLS@@QAEHHH@Z
 

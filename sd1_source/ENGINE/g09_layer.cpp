@@ -620,7 +620,7 @@ int LAYER::CreateEntity(const char *name, const char *category, int configId, in
         }
         int handleVar = entity->m.m_id;
         if (initArg != 0)
-            entity->ProcessMessage((void *)initArg);
+            entity->ProcessMessage((LPBYTE)initArg);
         ProcessEvent(1, 4, &handleVar);
         return m_entities[slotIndex]->m.m_id;
     }
@@ -676,19 +676,19 @@ int LAYER::TransferMessage(ENGINE_SERVER_MESSAGE *message)
         if (type == 3)
         {
             if (m_exclusiveEntity != 0)
-                return m_exclusiveEntity->ProcessMessage(message);
+                return m_exclusiveEntity->ProcessMessage((LPBYTE)message);
             return 0;
         }
         if (type == 4)
         {
             ENGINE_ENTITY *target = FindEntityInline(m_selectedEntityId);
             if (target != 0)
-                return target->ProcessMessage(message);
+                return target->ProcessMessage((LPBYTE)message);
             return 0;
         }
         ENGINE_ENTITY *target = FindEntityInline(type);
         if (target != 0)
-            return target->ProcessMessage(message);
+            return target->ProcessMessage((LPBYTE)message);
         return 0;
     }
     catch (char *errorText)
@@ -724,7 +724,7 @@ int LAYER::ExecuteServerMessage(ENGINE_SERVER_MESSAGE *message)
                 {
                     ENGINE_ENTITY *entity = m_entities[i];
                     if (entity != 0 && entity->m.m_serviceId == serviceId)
-                        entity->ProcessMessage(message);
+                        entity->ProcessMessage((LPBYTE)message);
                 }
                 return 0;
             }
@@ -732,7 +732,7 @@ int LAYER::ExecuteServerMessage(ENGINE_SERVER_MESSAGE *message)
             {
                 int count = m_entityCount;
                 for (int i = 0; i < count; ++i)
-                    m_entities[i]->ProcessMessage(message);
+                    m_entities[i]->ProcessMessage((LPBYTE)message);
                 return 0;
             }
             case 17:
@@ -867,7 +867,7 @@ int LAYER::ExecuteExclusive(dword deltaTime)
     {
         if (m_exclusiveEntity == 0)
             return -1;
-        m_exclusiveEntity->Realize(deltaTime);
+        m_exclusiveEntity->Execute(deltaTime);
         return 0;
     }
     catch (char *errorText)
@@ -902,7 +902,7 @@ int LAYER::ExecuteNormal(dword deltaTime)
                 m_executingId1 = entity->m.m_id;
                 try
                 {
-                    entity->Realize(deltaTime);
+                    entity->Execute(deltaTime);
                 }
                 catch (...)
                 {
@@ -1062,7 +1062,7 @@ int LAYER::ProcessInput(int message, int wParam, int lParam)
     if (mode != 0)
     {
         if (mode > 0 && mode <= 3 && m_exclusiveEntity != 0)
-            m_exclusiveEntity->f5(message, wParam, lParam);
+            m_exclusiveEntity->ProcessMessage(message, wParam, lParam);
         return 1;
     }
 
@@ -1082,7 +1082,7 @@ int LAYER::ProcessInput(int message, int wParam, int lParam)
                 if (entity != 0)
                 {
                     if (watcher->m_limit < m_watcherLimit)
-                        entity->f5(message, wParam, lParam);
+                        entity->ProcessMessage(message, wParam, lParam);
                 }
                 else
                 {
@@ -1107,7 +1107,7 @@ int LAYER::ProcessInput(int message, int wParam, int lParam)
                 ENGINE_ENTITY *entity = FindEntityInline(id);
                 if (entity != 0)
                 {
-                    entity->f5(message, wParam, lParam);
+                    entity->ProcessMessage(message, wParam, lParam);
                 }
                 else
                 {

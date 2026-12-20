@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "BLOOD.h"
+#include "message_cursor.h"
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
@@ -46,12 +47,12 @@ BLOOD::~BLOOD()
     }
 }
 
-dword BLOOD::Realize(dword delta)
+dword BLOOD::Execute(dword delta)
 {
     return 0;
 }
 
-dword BLOOD::f4(dword delta, dword)
+dword BLOOD::Realize(dword delta, dword)
 {
 
     for (dword itemIndex = 0; itemIndex < m_count; ++itemIndex)
@@ -60,9 +61,9 @@ dword BLOOD::f4(dword delta, dword)
     return 0;
 }
 
-dword BLOOD::ProcessMessage(MESSAGE *message)
+dword BLOOD::ProcessMessage(LPBYTE pData)
 {
-    if (message->head.type != 0x1000)
+    if (((MESSAGE_CURSOR *)pData)->head.type != 0x1000)
         return 1;
 
     dword itemCount = m_count;
@@ -72,7 +73,7 @@ dword BLOOD::ProcessMessage(MESSAGE *message)
     {
         if (m_items[itemIndex]->m_free)
         {
-            Spawn(itemIndex, message->head.command);
+            Spawn(itemIndex, ((MESSAGE_CURSOR *)pData)->head.command);
             return 1;
         }
     }
@@ -80,7 +81,7 @@ dword BLOOD::ProcessMessage(MESSAGE *message)
     m_items = (BLOOD_ITEM **)realloc(m_items, 4 * itemCount + 4);
     BLOOD_ITEM *item = new BLOOD_ITEM;
     m_items[m_count] = item;
-    Spawn(m_count++, message->head.command);
+    Spawn(m_count++, ((MESSAGE_CURSOR *)pData)->head.command);
     return 1;
 }
 

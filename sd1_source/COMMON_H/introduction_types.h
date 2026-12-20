@@ -354,10 +354,10 @@ public:
     virtual ~INTRODUCTION();
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
-    virtual dword f5(dword a, dword b, dword c);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword a, dword b);
+    virtual dword ProcessMessage(dword a, dword b, dword c);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     int LoadConfig(int a2);
     void LoadRecord(const char *name);

@@ -46,9 +46,9 @@ public:
     SPYGLASS_BASE();
 
     virtual dword Init(void *api);
-    virtual dword Realize(dword delta);
-    virtual dword f4(dword, dword);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Execute(dword delta);
+    virtual dword Realize(dword, dword);
+    virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);  // slot 9
     virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4,
                                float value5);  // slot 10
@@ -85,9 +85,9 @@ public:
     }
 
     virtual dword Init(void *api);
-    virtual dword f4(dword, dword viewIndex);
-    virtual dword f5(dword msg, dword wparam, dword lparam);
-    virtual dword ProcessMessage(MESSAGE *message);
+    virtual dword Realize(dword, dword viewIndex);
+    virtual dword ProcessMessage(dword msg, dword wparam, dword lparam);
+    virtual dword ProcessMessage(LPBYTE pData);
 
     void BuildOcean(float centerX, float centerY, float radius);
 
