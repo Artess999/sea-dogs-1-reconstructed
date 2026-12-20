@@ -7,10 +7,10 @@
 
 ITEM_BASE::ITEM_BASE()
 {
-    memset(m_84, 0, 0x40);
-    memset(m_104, 0, 0x0C);
+    memset(unk_084, 0, 0x40);
+    memset(unk_104, 0, 0x0C);
     memset(&m_pos, 0, 0x18);
-    m_18 = 1;
+    m_active = 1;
     m_handle = -1;
 }
 
@@ -20,14 +20,14 @@ dword ITEM_BASE::Init(void *api)
     return 1;
 }
 
-dword ITEM_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
+dword ITEM_BASE::SetAllValues(float posX, float posY, float posZ, float dirX, float dirY, float dirZ)
 {
-    m_pos.x = v0;
-    m_pos.y = v1;
-    m_pos.z = v2;
-    m_dir.x = v3;
-    m_dir.y = v4;
-    m_dir.z = v5;
+    m_pos.x = posX;
+    m_pos.y = posY;
+    m_pos.z = posZ;
+    m_dir.x = dirX;
+    m_dir.y = dirY;
+    m_dir.z = dirZ;
     return 1;
 }
 
@@ -47,7 +47,7 @@ dword ITEM_BASE::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword ITEM_BASE::f4(dword a, dword b)
+dword ITEM_BASE::f4(dword, dword)
 {
     return 1;
 }
