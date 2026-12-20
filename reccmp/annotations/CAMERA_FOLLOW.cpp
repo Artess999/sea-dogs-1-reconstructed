@@ -20,7 +20,7 @@
 // FUNCTION: CAMERA_FOLLOW 0x100010c0 SYMBOL
 // ?Realize@CAMERA_FOLLOW_BASE@@UAEKK@Z
 // FUNCTION: CAMERA_FOLLOW 0x100010d0 SYMBOL
-// ?Set6@CAMERA_FOLLOW_BASE@@UAEKMMMMMM@Z
+// ?SetAllValues@CAMERA_FOLLOW_BASE@@UAEKMMMMMM@Z
 // FUNCTION: CAMERA_FOLLOW 0x10001120 SYMBOL
 // ?SetValue@CAMERA_FOLLOW_BASE@@UAEKKM@Z
 // FUNCTION: CAMERA_FOLLOW 0x10001140 SYMBOL
@@ -85,45 +85,45 @@ const char g_funcMoveName[44];
 const char g_funcTraceName[78];
 
 // GLOBAL: CAMERA_FOLLOW 0x1000e040
-char g_ll[4];
+char g_strLl[4];
 // GLOBAL: CAMERA_FOLLOW 0x1000e044
-char g_target[8];
+char g_strTarget[8];
 // GLOBAL: CAMERA_FOLLOW 0x1000e04c
-char g_island[8];
+char g_strIsland[8];
 // GLOBAL: CAMERA_FOLLOW 0x1000e054
-char g_model[8];
+char g_strModel[8];
 // GLOBAL: CAMERA_FOLLOW 0x1000e05c
-char g_fort[8];
+char g_strFort[8];
 // GLOBAL: CAMERA_FOLLOW 0x1000e064
-char g_sea[4];
+char g_strSea[4];
 // GLOBAL: CAMERA_FOLLOW 0x1000e068
-char g_coordinator[12];
+char g_strCoordinator[12];
 // GLOBAL: CAMERA_FOLLOW 0x1000e074
-char g_ship[8];
+char g_strShip[8];
 // GLOBAL: CAMERA_FOLLOW 0x1000e07c
-char g_ballistic[12];
+char g_strBallistic[12];
 // GLOBAL: CAMERA_FOLLOW 0x1000e088
-char g_fireFmt[12];
+char g_strFireFormat[12];
 // GLOBAL: CAMERA_FOLLOW 0x1000e094
-char g_llA[4];
+char g_strLl_2[4];
 // GLOBAL: CAMERA_FOLLOW 0x1000e098
-char g_llB[4];
+char g_strLl_3[4];
 // GLOBAL: CAMERA_FOLLOW 0x1000e09c
-char g_lA[4];
+char g_strL[4];
 // GLOBAL: CAMERA_FOLLOW 0x1000e0a0
-char g_lB[4];
+char g_strL_2[4];
 // GLOBAL: CAMERA_FOLLOW 0x1000e0a4
-char g_llC[4];
+char g_strLl_4[4];
 // GLOBAL: CAMERA_FOLLOW 0x1000e0a8
-char g_targetMsg[8];
+char g_strTarget_2[8];
 // GLOBAL: CAMERA_FOLLOW 0x1000e0b0
-char g_llD[4];
+char g_strLl_5[4];
 // GLOBAL: CAMERA_FOLLOW 0x1000e0b4
-char g_seaMsg[4];
+char g_strSea_2[4];
 // GLOBAL: CAMERA_FOLLOW 0x1000e0b8
-char g_geometryError[36];
+char g_strGeometryError[36];
 // GLOBAL: CAMERA_FOLLOW 0x1000e0dc
-char g_llE[4];
+char g_strLl_6[4];
 // GLOBAL: CAMERA_FOLLOW 0x1000ef20
 void * g_log;
 // GLOBAL: CAMERA_FOLLOW 0x1000ef24
