@@ -64,7 +64,7 @@ void WATER_TRAIL_CORE::Update(dword delta, float *pA, float *pB, float sinv, flo
     float v8 = m_4108 + 0.5f;
     if (v8 < 0.01f)
         v8 = 0.01f;
-    m_4118 = (dword)(int)(10.0f / v8);
+    m_4118 = TruncToDword(10.0f / v8);
     m_4104 += delta;
     float dt = (float)delta * 0.001f;
     for (int i = 0; i < 128; ++i)

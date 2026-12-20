@@ -45,7 +45,6 @@ struct CAM_TWN_DATA
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new CAM_TWN;
 }
 
@@ -194,7 +193,6 @@ int CAM_TWN::CheckZombi()
 
 dword CAM_TWN::Realize(dword time)
 {
-    (void)time;
 
     try
     {

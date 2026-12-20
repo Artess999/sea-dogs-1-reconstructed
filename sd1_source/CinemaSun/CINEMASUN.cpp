@@ -31,7 +31,6 @@ static HINSTANCE g_hInstance = 0;
 
 BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpReserved)
 {
-    (void)lpReserved;
     if (fdwReason == DLL_PROCESS_ATTACH)
         g_hInstance = hinstDLL;
     return TRUE;
@@ -65,22 +64,16 @@ dword CINEMASUN::Init(void *api)
 
 dword CINEMASUN::Realize(dword delta)
 {
-    (void)delta;
     return 1;
 }
 
 dword CINEMASUN::f5(dword a, dword b, dword c)
 {
-    (void)a;
-    (void)b;
-    (void)c;
     return 1;
 }
 
 dword CINEMASUN::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     if (!m_active)
         return 0;

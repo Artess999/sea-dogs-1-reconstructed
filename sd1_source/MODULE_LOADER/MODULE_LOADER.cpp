@@ -43,7 +43,6 @@ float MODULE_LOADER_TextValue(char *text)
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new MODULE_LOADER;
 }
 
@@ -77,7 +76,6 @@ dword MODULE_LOADER::Init(void *api)
 
 dword MODULE_LOADER::Realize(dword delta)
 {
-    (void)delta;
 
     if (g_pending)
     {
@@ -123,21 +121,15 @@ dword MODULE_LOADER::Realize(dword delta)
 
 dword MODULE_LOADER::f5(dword a, dword b, dword c)
 {
-    (void)a;
-    (void)b;
-    (void)c;
     return 0;
 }
 
 dword MODULE_LOADER::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
 dword MODULE_LOADER::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 0;
 }

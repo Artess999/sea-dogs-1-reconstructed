@@ -11,7 +11,7 @@ struct G03_Matrix4
     float m[16];  // row-major 4x4
 
     void SetFromAngles(float x, float y, float z, float a5, float a6, float a7,
-                       float unused);  // 4266F0
+                       float);  // 4266F0
 };
 
 void __fastcall G03_MatrixMultiply(float *lhs, float *rhs, float *out);  // 426680

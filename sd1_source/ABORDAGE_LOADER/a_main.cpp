@@ -68,7 +68,6 @@ static void __fastcall InitFace(TEXTURED_SPRITE_FACE *face, dword color, float x
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new ABORDAGE_LOADER;
 }
 
@@ -189,7 +188,6 @@ dword ABORDAGE_LOADER::Init(void *api)
 
 dword ABORDAGE_LOADER::Realize(dword delta)
 {
-    (void)delta;
 
     POINT point;
     GetCursorPoint(&point);
@@ -320,7 +318,6 @@ dword ABORDAGE_LOADER::Realize(dword delta)
 
 dword ABORDAGE_LOADER::f4(dword a, dword b)
 {
-    (void)a;
 
     if (m_world.api->v73(b) != 0)
         return 0;
@@ -396,9 +393,6 @@ dword ABORDAGE_LOADER::f4(dword a, dword b)
 
 dword ABORDAGE_LOADER::f5(dword a, dword b, dword c)
 {
-    (void)a;
-    (void)b;
-    (void)c;
     return 1;
 }
 

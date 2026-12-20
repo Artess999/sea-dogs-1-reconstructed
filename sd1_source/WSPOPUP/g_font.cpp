@@ -21,7 +21,6 @@ static int g_fontTable[0x400];
 
 WSPOPUP_FONT::WSPOPUP_FONT(VAPI *api, void *api2d)
 {
-    (void)api2d;
     RECT rc = {0, 0, 5, 5};
 
     m_api = api;

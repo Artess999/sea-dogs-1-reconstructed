@@ -348,7 +348,6 @@ public:
 
     virtual dword Execute(dword delta)
     {
-        (void)delta;
         return 1;
     }
 

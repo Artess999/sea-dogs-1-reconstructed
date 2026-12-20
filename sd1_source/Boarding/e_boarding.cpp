@@ -150,7 +150,7 @@ dword CBoarding::f5(dword msg, dword wParam, dword lParam)
                     m_api->v78(&pt);
                     int v10 = (int)(lParam >> 16) - pt.y;
                     float v7 = (float)v10;
-                    int v9 = (int)(unsigned short)lParam - pt.x;
+                    int v9 = WordToInt(lParam) - pt.x;
                     float v6 = (float)v9;
                     m_camera.AddDelta(v6, v7);
                 }

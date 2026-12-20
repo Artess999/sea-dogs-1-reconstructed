@@ -13,7 +13,6 @@ static __inline bool ObjectSegmentRangeTest(const GeometryObject *object, const 
     float v91 = v56 * v53 - v54 * v55;
     float px = object->m_pos[0] - start[0];
     float py = object->m_pos[1] - start[1];
-    float pz = object->m_pos[2] - start[2];
     float dx = end[0] - start[0];
     float dy = end[1] - start[1];
     float dz = end[2] - start[2];

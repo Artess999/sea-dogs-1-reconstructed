@@ -16,7 +16,6 @@ ITEM_BASE::ITEM_BASE()
 
 dword ITEM_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
@@ -40,25 +39,20 @@ dword ITEM_BASE::SetValue(dword index, float value)
 
 dword ITEM_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword ITEM_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
 dword ITEM_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new ITEM;
 }

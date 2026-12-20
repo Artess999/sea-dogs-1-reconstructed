@@ -25,7 +25,6 @@ static float g_tableScale = 0;        // 0x1000CBF4
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     SEA *sea = new SEA;
     if (sea == 0)
         return 0;
@@ -44,27 +43,22 @@ SEA_BASE::SEA_BASE()
 
 dword SEA_BASE::Init(void *api)
 {
-    (void)api;
     m_0C = 0x10;
     return 1;
 }
 
 dword SEA_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword SEA_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 
 dword SEA_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
@@ -85,9 +79,8 @@ dword SEA_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
     return 1;
 }
 
-void SEA_MATRIX::Build(float tx, float ty, float tz, float ax, float ay, float az, float unused)
+void SEA_MATRIX::Build(float tx, float ty, float tz, float ax, float ay, float az, float)
 {
-    (void)unused;
     float ca = (float)cos(ay);
     float sa = (float)sin(ay);
     float cx = (float)cos(ax);
@@ -128,7 +121,7 @@ void SEA::GenerateCosTable()
     } while ((int)p < (int)(g_cosTable + 1024));
 
     m_38210 = m_382A8;
-    m_38208 = (float)(int)m_382A4;
+    m_38208 = TruncToFloat(m_382A4);
     m_38240 = (float)m_382B0;
     m_381E4 = 10.0f;
     m_381E8 = 2;
@@ -437,11 +430,6 @@ dword SEA::Realize(dword delta)
 
 void SEA::f9(dword a, dword b, dword c, dword d, dword e)
 {
-    (void)a;
-    (void)b;
-    (void)c;
-    (void)d;
-    (void)e;
 }
 
 dword SEA::SetSaved(dword value)
@@ -571,7 +559,6 @@ dword SEA::ProcessMessage(MESSAGE *message)
 
 dword SEA::f4(dword a2, dword a3)
 {
-    (void)a2;
     dword vp = m_api->v73(a3);
     memset(m_value, 0, sizeof(m_value));
     SEA_VIEW *view = (SEA_VIEW *)m_api->v75(vp);
@@ -709,7 +696,7 @@ dword SEA::f4(dword a2, dword a3)
                 ++idx;
             } while (idx <= maxSeg);
         }
-        double deltaR = steps[r] * (double)(dword)maxSeg;
+        double deltaR = steps[r] * DwordToDouble(maxSeg);
         m_pRingCounts[r] = (dword)(maxSeg - first);
         offsetAcc = offsetAcc + deltaR;
     }
@@ -880,9 +867,9 @@ dword SEA::f4(dword a2, dword a3)
                     glint = 0.0f;
                 else if (glint > 1.0f)
                     glint = 1.0f;
-                dword ar = (dword)(int)(glint * m_color1.x);
-                dword ag = (dword)(int)(glint * m_color1.y);
-                dword ab = (dword)(int)(glint * m_color1.z);
+                dword ar = TruncToDword(glint * m_color1.x);
+                dword ag = TruncToDword(glint * m_color1.y);
+                dword ab = TruncToDword(glint * m_color1.z);
                 pv->diffuse = ((dword)bright << 24) | (ar << 16) | (ag << 8) | ab;
 
                 float ddx = wx - pos.x;
@@ -894,9 +881,9 @@ dword SEA::f4(dword a2, dword a3)
                     spec = 0.0f;
                 else if (spec > 1.0f)
                     spec = 1.0f;
-                dword sr = (dword)(int)(spec * m_color2.x);
-                dword sg = (dword)(int)(spec * m_color2.y);
-                dword sb = (dword)(int)(spec * m_color2.z);
+                dword sr = TruncToDword(spec * m_color2.x);
+                dword sg = TruncToDword(spec * m_color2.y);
+                dword sb = TruncToDword(spec * m_color2.z);
                 pv->specular = (sr << 16) | (sg << 8) | sb;
                 ++pv;
             }
@@ -913,9 +900,9 @@ dword SEA::f4(dword a2, dword a3)
             float cb = (float)(dc & 0xFF);
             float cg = (float)(dc & 0xFF00);
             dword out = (dc & 0xFF000000)
-                        | (((dword)(int)(cr - (cr - (float)((dn & 0xFF0000) + (dp & 0xFF0000)) * 0.5f) * w)) & 0xFF0000)
-                        | (((dword)(int)(cg - (cg - (float)((dn & 0xFF00) + (dp & 0xFF00)) * 0.5f) * w)) & 0xFF00)
-                        | (((dword)(int)(cb - (cb - (float)((dn & 0xFF) + (dp & 0xFF)) * 0.5f) * w)) & 0xFF);
+                        | ((TruncToDword(cr - (cr - (float)((dn & 0xFF0000) + (dp & 0xFF0000)) * 0.5f) * w)) & 0xFF0000)
+                        | ((TruncToDword(cg - (cg - (float)((dn & 0xFF00) + (dp & 0xFF00)) * 0.5f) * w)) & 0xFF00)
+                        | ((TruncToDword(cb - (cb - (float)((dn & 0xFF) + (dp & 0xFF)) * 0.5f) * w)) & 0xFF);
             va[count - 2].diffuse = out;
         }
     }

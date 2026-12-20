@@ -13,20 +13,17 @@ ISLAND_BASE::ISLAND_BASE()
 
 dword ISLAND_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
 
 dword ISLAND_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword ISLAND_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
@@ -49,7 +46,5 @@ dword ISLAND_BASE::SetValue(dword index, float value)
 
 dword ISLAND_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }

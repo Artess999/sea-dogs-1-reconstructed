@@ -420,7 +420,7 @@ extern byte g_dropCandidate;
 void __fastcall IntersectClipVertices(const TRAIL_CLIP_VERTEX *a, const TRAIL_CLIP_VERTEX *b, TRAIL_CLIP_VERTEX *out);
 void __fastcall ProjectVertexD10(const TRAIL_MESH_VERTEX *vertex, float *outAx, float *outAz, float *outBx,
                                  float *outBz, const TRAIL_LINE *lineA, const TRAIL_LINE *lineB);
-void __fastcall ProjectVertexE00(TRAIL_MESH_VERTEX *vertex, TRAIL_PARTICLE *ref, TRAIL_PARTICLE *unused);
+void __fastcall ProjectVertexE00(TRAIL_MESH_VERTEX *vertex, TRAIL_PARTICLE *ref, TRAIL_PARTICLE *);
 void __fastcall FinishVertexFA0(TRAIL_MESH_VERTEX *vertex, TRAIL_PARTICLE *a, TRAIL_PARTICLE *b);
 byte __fastcall ClipPolygon(TRAIL_LINE *line);
 int __fastcall BuildStrip(TRAIL_PARTICLE *a1, TRAIL_PARTICLE *a2, TRAIL_MESH_VERTEX *vertices, TRAIL_FACE *faces,

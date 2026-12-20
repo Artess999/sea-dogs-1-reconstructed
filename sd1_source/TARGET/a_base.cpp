@@ -14,20 +14,17 @@ TARGET_BASE::TARGET_BASE()
 
 dword TARGET_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
 
 dword TARGET_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword TARGET_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
@@ -50,8 +47,6 @@ dword TARGET_BASE::SetValue(dword index, float value)
 
 dword TARGET_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 

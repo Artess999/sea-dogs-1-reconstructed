@@ -26,7 +26,6 @@ static char *g_cheats[] = {(char *)g_cheat0, (char *)g_cheat1, (char *)g_cheat2,
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new COORDINATOR;
 }
 
@@ -71,13 +70,11 @@ dword COORDINATOR::Init(void *api)
 
 dword COORDINATOR::Execute(dword delta)
 {
-    (void)delta;
     return 1;
 }
 
 dword COORDINATOR::Realize(dword delta)
 {
-    (void)delta;
 
     if (m_328)
     {
@@ -163,7 +160,6 @@ dword COORDINATOR::ProcessMessage(MESSAGE *message)
 
 dword COORDINATOR::f5(dword msg, dword wparam, dword lparam)
 {
-    (void)lparam;
 
     if (msg == 0x100)
     {
@@ -248,8 +244,6 @@ fail:
 
 dword COORDINATOR::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 0;
 }
 

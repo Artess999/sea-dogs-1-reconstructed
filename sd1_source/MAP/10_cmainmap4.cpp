@@ -321,7 +321,6 @@ void CMainMap::DrawIslands()
         CEdit *edit = m_editIsland;
         if (edit->m_enabled)
         {
-            RECT saved = edit->m_rect;
             MapBlitScaled(m_008, m_004, &edit->m_rect, 0, 0, 0);
             int outWidth = 0;
             int outHeight = 0;
@@ -376,7 +375,6 @@ void CMainMap::DrawAnchors()
         CEdit *edit = m_editAnchor;
         if (edit->m_enabled)
         {
-            RECT saved = edit->m_rect;
             MapBlitScaled(m_008, m_004, &edit->m_rect, 0, 0, 0);
             int outWidth = 0;
             int outHeight = 0;

@@ -45,7 +45,6 @@ static char g_s6[2] = "s";
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new ISLAND;
 }
 
@@ -93,7 +92,6 @@ dword ISLAND::Init(void *api)
 
 dword ISLAND::Realize(dword delta)
 {
-    (void)delta;
 
     ISLAND_FORT_DATA *a = m_394;
     if (!a)
@@ -115,9 +113,6 @@ dword ISLAND::Realize(dword delta)
 
 dword ISLAND::f5(dword a, dword b, dword c)
 {
-    (void)a;
-    (void)b;
-    (void)c;
     return 0;
 }
 
@@ -259,10 +254,10 @@ void ISLAND::LoadContext(char *name)
     m_50 = v6;
     v11->m_ptrs.m_94 &= ~2u;
 
-    if ((double)(unsigned int)v11->m_time.m_34[3] * 0.03333333333333333
-            + (double)(unsigned int)v11->m_time.m_34[5] * 12.0 + (double)(unsigned int)v11->m_time.m_34[4]
-            - ((double)(unsigned int)v6->m_time.m_34[3] * 0.03333333333333333
-               + (double)(unsigned int)v6->m_time.m_34[5] * 12.0 + (double)(unsigned int)v6->m_time.m_34[4])
+    if (UIntToDouble(v11->m_time.m_34[3]) * 0.03333333333333333 + UIntToDouble(v11->m_time.m_34[5]) * 12.0
+            + UIntToDouble(v11->m_time.m_34[4])
+            - (UIntToDouble(v6->m_time.m_34[3]) * 0.03333333333333333 + UIntToDouble(v6->m_time.m_34[5]) * 12.0
+               + UIntToDouble(v6->m_time.m_34[4]))
         > 0.3)
     {
         v4->v46(803, 0, 0, g_s4, strlen(v6->m_r1.m_198) + 1, v6->m_r1.m_198);

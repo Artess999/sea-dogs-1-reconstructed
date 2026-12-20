@@ -13,7 +13,6 @@ FORT_CANNON_BASE::FORT_CANNON_BASE()
 
 dword FORT_CANNON_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
@@ -37,19 +36,15 @@ dword FORT_CANNON_BASE::SetValue(dword index, float value)
 
 dword FORT_CANNON_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword FORT_CANNON_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
 dword FORT_CANNON_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }

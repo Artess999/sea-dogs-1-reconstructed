@@ -105,5 +105,5 @@ void SQC_COMMAND::Draw(RECT *rc)
     m_api->v88((dword)m_font);
     m_api->v90(0, 0, 0);
     m_api->v22(0);
-    m_api->v94((dword)(int)x, (dword)(int)y, m_text);
+    m_api->v94(TruncToDword(x), TruncToDword(y), m_text);
 }

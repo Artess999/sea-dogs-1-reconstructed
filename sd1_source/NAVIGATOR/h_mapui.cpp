@@ -16,9 +16,9 @@ static const double NAV_PI = 3.141592653589793;
 static double NavNormalizeAngle(double a)
 {
     if (a >= NAV_TWO_PI)
-        a -= (double)(int)(2 * (__int64)(a * 0.15915494309189535)) * NAV_PI;
+        a -= TruncToDouble(2 * (__int64)(a * 0.15915494309189535)) * NAV_PI;
     if (a < 0.0)
-        a = (double)(int)(-2 * (__int64)(a * 0.15915494309189535)) * NAV_PI + a + NAV_TWO_PI;
+        a = TruncToDouble(-2 * (__int64)(a * 0.15915494309189535)) * NAV_PI + a + NAV_TWO_PI;
     return a;
 }
 
@@ -73,9 +73,9 @@ void NAVIGATOR::UpdateCompass()
 
     float v9 = m_ui.m_compassAngle + 0.10471976f;
     if (v9 >= 6.283185307179586)
-        v9 -= (double)(int)(2 * (__int64)(v9 * 0.15915494309189535)) * 3.141592653589793;
+        v9 -= TruncToDouble(2 * (__int64)(v9 * 0.15915494309189535)) * 3.141592653589793;
     if (v9 < 0.0f)
-        v9 = v9 + (double)(int)(-2 * (__int64)(v9 * 0.15915494309189535)) * 3.141592653589793 + 6.283185307179586;
+        v9 = v9 + TruncToDouble(-2 * (__int64)(v9 * 0.15915494309189535)) * 3.141592653589793 + 6.283185307179586;
     int currentId = m_map.m_currentId;
     m_ui.m_compassAngle = (float)v9;
     NAV_ENTITY_OBJ *ent = (NAV_ENTITY_OBJ *)m_api->v40(currentId);
@@ -109,15 +109,15 @@ void NAVIGATOR::UpdateCompass()
                     }
                     float v22 = v17 - 3.141592653589793;
                     if (v22 >= 6.283185307179586)
-                        v22 -= (double)(int)(2 * (__int64)(v22 * 0.15915494309189535)) * 3.141592653589793;
+                        v22 -= TruncToDouble(2 * (__int64)(v22 * 0.15915494309189535)) * 3.141592653589793;
                     if (v22 < 0.0f)
-                        v22 = v22 + (double)(int)(-2 * (__int64)(v22 * 0.15915494309189535)) * 3.141592653589793
+                        v22 = v22 + TruncToDouble(-2 * (__int64)(v22 * 0.15915494309189535)) * 3.141592653589793
                               + 6.283185307179586;
                     float v23 = v22 - v29 + 1.5707963267948966;
                     if (v23 >= 6.283185307179586)
-                        v23 -= (double)(int)(2 * (__int64)(v23 * 0.15915494309189535)) * 3.141592653589793;
+                        v23 -= TruncToDouble(2 * (__int64)(v23 * 0.15915494309189535)) * 3.141592653589793;
                     if (v23 < 0.0f)
-                        v23 = v23 + (double)(int)(-2 * (__int64)(v23 * 0.15915494309189535)) * 3.141592653589793
+                        v23 = v23 + TruncToDouble(-2 * (__int64)(v23 * 0.15915494309189535)) * 3.141592653589793
                               + 6.283185307179586;
                     if (fabs(v23 - (double)m_ui.m_compassAngle) < 0.05000000074505806
                         && m_map.m_targets[v13].m_70 < 0.2f)
@@ -730,9 +730,6 @@ int NAVIGATOR::DrawMap()
     m_service2->s27(20, 2);
 
     D3D_TLVERTEX quad[6];
-    float cx = 0.0f;
-    float cy = 0.0f;
-    double angle = 0.0;
     double v69 = 0.0;
     double v74 = 0.0;
     float v64 = 0.0f;
@@ -1109,7 +1106,6 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
     if (!ship)
         return 0;
 
-    float shipAngle0 = ship->m_speed;
     VEC3 pos;
     pos.x = 0.0f;
     pos.y = 0.0f;
@@ -1136,8 +1132,8 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
     {
         v12 = pos.z;
     }
-    pos.x = (float)(int)(pos.x / flt_10015088) * flt_10015088;
-    pos.z = (float)(int)(v12 / flt_10015088) * flt_10015088;
+    pos.x = TruncToFloat(pos.x / flt_10015088) * flt_10015088;
+    pos.z = TruncToFloat(v12 / flt_10015088) * flt_10015088;
 
     NAV_ENTITY_OBJ *cur = (NAV_ENTITY_OBJ *)m_api->v40((dword)m_map.m_currentId);
     if (!cur)

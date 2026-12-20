@@ -675,7 +675,7 @@ extern void *dword_1001F538;
 extern void *dword_1001F53C;
 extern void *dword_1001F540;
 extern dword dword_1001F544;
-extern void *dword_1001F548;
+extern int *dword_1001F548;
 extern void *dword_1001F54C;
 extern dword dword_1001F550;
 extern dword dword_1001F554;

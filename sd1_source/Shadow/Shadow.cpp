@@ -9,7 +9,6 @@ static long g_texture = -1;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new SHADOW;
 }
 
@@ -56,7 +55,6 @@ dword SHADOW::ProcessMessage(MESSAGE *message)
 
 dword SHADOW::f4(dword a, dword b)
 {
-    (void)a;
 
     m_palette = ((SHADOW_PALETTE *)m_service->v29())->m_table;
 
@@ -136,6 +134,5 @@ dword SHADOW::f4(dword a, dword b)
 
 dword SHADOW::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }

@@ -10,9 +10,9 @@ void __fastcall RansackFillRect(int image, int id, int left, int top, int right,
     dword_1001C040->v07(image, &rc);
     if (out)
     {
-        out->left = (int)(float)left;
-        out->right = (int)(float)right;
-        out->top = (int)(float)top;
-        out->bottom = (int)(float)bottom;
+        out->left = FloatToInt(left);
+        out->right = FloatToInt(right);
+        out->top = FloatToInt(top);
+        out->bottom = FloatToInt(bottom);
     }
 }

@@ -12,7 +12,6 @@ MODEL_BASE::MODEL_BASE()
 
 dword MODEL_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
@@ -36,26 +35,21 @@ dword MODEL_BASE::SetValue(dword index, float value)
 
 dword MODEL_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword MODEL_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
 dword MODEL_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new MODEL;
 }
 
@@ -135,7 +129,6 @@ dword MODEL::ProcessMessage(MESSAGE *message)
 
 dword MODEL::CreateState(dword state, dword mode)
 {
-    (void)mode;
     m_158 = (void *)state;
     return 0;
 }

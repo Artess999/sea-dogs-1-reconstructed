@@ -56,8 +56,6 @@ dword L_FLARE::Init(void *api)
 
 dword L_FLARE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     LFLARE_VIEW *view = m_view;
     long width = view->right - view->left;

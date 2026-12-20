@@ -563,7 +563,7 @@ dword NAVIGATOR::Realize(dword delta)
         dword v4 = ship->m_viewMode;
         dword v5 = ship->m_entityId;
         int v6 = m_map.m_currentId;
-        m_map.m_mapMode = (int)(unsigned char)v4;
+        m_map.m_mapMode = ByteToInt(v4);
         if (v5 != (dword)v6)
             m_map.m_currentId = (int)v5;
 
@@ -1305,7 +1305,7 @@ dword NAVIGATOR::f5(dword iMsg, dword wParam, dword lParam)
         {
             POINT point;
             GetCursorPos(&point);
-            float v14 = (float)(short)((wParam >> 16) & 0xFFFF) * 0.0083333338f;
+            float v14 = ShortToFloat((wParam >> 16) & 0xFFFF) * 0.0083333338f;
             v14 = v14 * 0.039999999f + m_ui.m_zoom;
             m_ui.m_zoom = v14;
             float v6 = 1.0f;

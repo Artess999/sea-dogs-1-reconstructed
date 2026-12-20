@@ -6,7 +6,6 @@
 
 void TARGET_MATRIX::Build(float a2, float a3, float a4, float a5, float a6, float a7, float a8)
 {
-    (void)a8;
 
     float c6 = (float)cos(a6);
     float s6 = (float)sin(a6);
@@ -58,9 +57,6 @@ dword TARGET::ProcessMessage(MESSAGE *message)
 
 dword TARGET::f5(dword a, dword b, dword c)
 {
-    (void)a;
-    (void)b;
-    (void)c;
     return 1;
 }
 
@@ -123,7 +119,7 @@ dword TARGET::f4(dword delta, dword arg)
             m_api->v88((dword)m_font);
             int textW = (int)m_api->v93(text);
             int x = (int)((float)(size[0] - textW) * 0.5f);
-            m_api->v94((dword)x, (dword)(int)lineY, text);
+            m_api->v94((dword)x, TruncToDword(lineY), text);
             lineY = (float)(lineY + (float)m_api->v92());
         }
     }
@@ -230,7 +226,7 @@ dword TARGET::f4(dword delta, dword arg)
                             case 2:
                                 sprintf(m_bufs[1], m_fmtFortCannons, sys->m_7C4);
                             case 1:
-                                sprintf(m_bufs[4], m_fmtFortDestruct, (dword)(int)((1.0f - sys->m_520) * 100.0f));
+                                sprintf(m_bufs[4], m_fmtFortDestruct, TruncToDword((1.0f - sys->m_520) * 100.0f));
                             case 0:
                             {
                                 int idx = g_targetData.FindIsland(sys->m_islandName);

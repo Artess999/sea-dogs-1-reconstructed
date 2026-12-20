@@ -149,7 +149,7 @@ public:
     int SaveAction();
     int DeleteActionRecord(int index);
     long CreateEdit(long old, RECT_F rect);
-    int FindFieldOffset(byte *buffer, int len, byte target);
+    int FindFieldOffset(char *buffer, int len, byte target);
 
     dword m_04;                 // +0x004
     dword m_08;                 // +0x008
@@ -176,7 +176,7 @@ public:
     long m_mode;                // +0x62C
     long m_630;                 // +0x630
     long m_634;                 // +0x634
-    byte m_buffer[0x4097];      // +0x638 .. +0x46CE (dword-aligned to +0x46D0)
+    char m_buffer[0x4097];      // +0x638 .. +0x46CE (dword-aligned to +0x46D0)
     dword m_used;               // +0x46D0
     dword m_building;           // +0x46D4
     dword m_selectedType;       // +0x46D8

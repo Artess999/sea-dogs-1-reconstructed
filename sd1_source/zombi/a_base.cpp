@@ -43,27 +43,22 @@ ZOMBI_BASE::ZOMBI_BASE()
 
 dword ZOMBI_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
 
 dword ZOMBI_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword ZOMBI_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
 dword ZOMBI_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 

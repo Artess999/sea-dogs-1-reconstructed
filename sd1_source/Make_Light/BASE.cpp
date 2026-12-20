@@ -17,7 +17,6 @@ MAKE_LIGHT_BASE::MAKE_LIGHT_BASE()
 
 dword MAKE_LIGHT_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
@@ -41,20 +40,16 @@ dword MAKE_LIGHT_BASE::SetValue(dword index, float value)
 
 dword MAKE_LIGHT_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword MAKE_LIGHT_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
 dword MAKE_LIGHT_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 

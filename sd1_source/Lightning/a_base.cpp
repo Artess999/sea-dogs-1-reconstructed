@@ -13,7 +13,6 @@ LIGHTNING_BASE::LIGHTNING_BASE()
 
 dword LIGHTNING_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
@@ -37,19 +36,15 @@ dword LIGHTNING_BASE::SetValue(dword index, float value)
 
 dword LIGHTNING_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword LIGHTNING_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
 dword LIGHTNING_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }

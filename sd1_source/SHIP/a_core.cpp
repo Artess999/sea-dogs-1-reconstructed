@@ -471,7 +471,6 @@ int PLAYER::ApplyDamage(int amount, int type)
 
 int PLAYER::AdvanceTimeFor(int delta, PLAYER *other, int extra)
 {
-    (void)extra;
     if (!other)
         return AdvanceTime(delta);
     int result = 0;
@@ -532,7 +531,6 @@ int PLAYER::GetStat(int index)
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new SHIP();
 }
 

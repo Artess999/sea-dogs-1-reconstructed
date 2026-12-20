@@ -583,8 +583,6 @@ CScrollBar *__fastcall MapCreateTextBox(const char *app, const char *key, int su
     left = (int)(values[5] * g_uiScaleX - 22.0f);
     top = (int)(values[6] * g_uiScaleY);
     bottom = (int)(values[6] * g_uiScaleY) + (int)(values[7] * g_uiScaleY);
-    (void)xPos2;
-    (void)yPos2;
 
     MAP_EDITBOX_LAYOUT *layout = (MAP_EDITBOX_LAYOUT *)desc;
     layout->x1 = xPos;

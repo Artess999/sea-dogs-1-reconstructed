@@ -10,7 +10,6 @@ int SQUAD_CONTROL::AddShip(long engineId)
     try
     {
         SQC_ENTITY *ent = (SQC_ENTITY *)m_api->v40(engineId);
-        (void)ent;
         int result = m_shipCount;
         if (result < 256)
         {

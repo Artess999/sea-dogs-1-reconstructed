@@ -44,7 +44,7 @@ FantomShip::FantomShip()
     m_blockA3C.m_A3C = -1;
 }
 
-void *FantomShip::SetTables(void *tableA, void *tableB)
+char *FantomShip::SetTables(char *tableA, char *tableB)
 {
     m_tableA = tableA;
     m_tableB = tableB;
@@ -71,9 +71,9 @@ int FantomShip::AddGood(const char *name, int count)
         int offset = 0;
         while (offset < 0x1000)
         {
-            if (!((char *)m_tableA + offset))
+            if (!(m_tableA + offset))
                 return 0;
-            if (_strcmpi(name, (char *)m_tableA + offset) == 0)
+            if (_strcmpi(name, m_tableA + offset) == 0)
             {
                 if (i < 0 || i >= 0x80)
                     return 0;
@@ -97,9 +97,9 @@ int FantomShip::RemoveGood(const char *name, int count)
     int offset = 0;
     while (offset < 0x1000)
     {
-        if (!((char *)m_tableA + offset))
+        if (!(m_tableA + offset))
             return 0;
-        if (_strcmpi(name, (char *)m_tableA + offset) == 0)
+        if (_strcmpi(name, m_tableA + offset) == 0)
         {
             if (i < 0 || i >= 0x80)
                 return 0;
@@ -126,9 +126,9 @@ int FantomShip::AddSpecial(const char *name, int count)
     int offset = 0;
     while (offset < 0x1000)
     {
-        if (!((char *)m_tableB + offset))
+        if (!(m_tableB + offset))
             return 0;
-        if (_strcmpi(name, (char *)m_tableB + offset) == 0)
+        if (_strcmpi(name, m_tableB + offset) == 0)
         {
             if (i < 0 || i >= 0x80)
                 return 0;

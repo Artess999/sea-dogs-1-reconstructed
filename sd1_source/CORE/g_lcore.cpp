@@ -615,7 +615,6 @@ int LCORE::LoadQuest(const char *name, int a3)
         m_scriptCount = v8;
         if (a3)
         {
-            int v9 = 0;
             if (v8 > 0)
             {
                 for (int i = 0; i < m_scriptCount; ++i)

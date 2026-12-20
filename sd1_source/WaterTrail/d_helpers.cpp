@@ -70,9 +70,8 @@ void __fastcall ProjectVertexD10(const TRAIL_MESH_VERTEX *vertex, float *outAx, 
     }
 }
 
-void __fastcall ProjectVertexE00(TRAIL_MESH_VERTEX *vertex, TRAIL_PARTICLE *ref, TRAIL_PARTICLE *unused)
+void __fastcall ProjectVertexE00(TRAIL_MESH_VERTEX *vertex, TRAIL_PARTICLE *ref, TRAIL_PARTICLE *)
 {
-    (void)unused;
     float val1 = g_edge1Line.nx * vertex->x + g_edge1Line.nz * vertex->z - g_edge1Line.d;
     float outAx;
     float outAz;
@@ -139,8 +138,6 @@ void __fastcall ProjectVertexE00(TRAIL_MESH_VERTEX *vertex, TRAIL_PARTICLE *ref,
 
 void __fastcall FinishVertexFA0(TRAIL_MESH_VERTEX *vertex, TRAIL_PARTICLE *a, TRAIL_PARTICLE *b)
 {
-    (void)a;
-    (void)b;
     vertex->u = g_edge1Line.nx * vertex->x + g_edge1Line.nz * vertex->z - g_edge1Line.d;
     vertex->v = g_lineA.nx * vertex->x + g_lineA.nz * vertex->z - g_lineA.d;
 }

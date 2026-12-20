@@ -190,8 +190,9 @@ int __fastcall MapCreateSurface(RECT *rc)
 int __fastcall MapLoadImage(const char *name, const char *prefix)
 {
     char path[256];
-    word prefixWord = *(word *)g_imagePrefix;
-    *(word *)path = prefixWord;
+    word prefixWord;
+    memcpy(&prefixWord, g_imagePrefix, sizeof(prefixWord));
+    memcpy(path, &prefixWord, sizeof(prefixWord));
     memset(path + 2, 0, 0xFE);
     strcat(path, prefix);
     strcat(path, name);

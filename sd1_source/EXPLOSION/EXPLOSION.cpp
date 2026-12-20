@@ -98,8 +98,6 @@ dword EXPLOSION::f4(dword a, dword b)
 {
     long i;
 
-    (void)a;
-    (void)b;
 
     m_service->v27(0x1B, 1);
     m_service->v27(0x13, 5);

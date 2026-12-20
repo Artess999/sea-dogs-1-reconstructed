@@ -315,7 +315,5 @@ void NSEA_LOD::UpdateBounds()
 
 float NSEA::GetHeight(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return m_origin[1];
 }

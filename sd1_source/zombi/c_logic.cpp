@@ -317,8 +317,5 @@ dword ZOMBI::ProcessMessage(MESSAGE *message)
 
 dword ZOMBI::f5(dword msg, dword wParam, dword lParam)
 {
-    (void)msg;
-    (void)wParam;
-    (void)lParam;
     return 1;
 }

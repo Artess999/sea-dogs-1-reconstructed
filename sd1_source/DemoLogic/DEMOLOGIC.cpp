@@ -62,22 +62,16 @@ struct DEMO_TOUCH_DATA
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new DEMOLOGIC;
 }
 
 BOOL APIENTRY DllMain(HANDLE hinst, DWORD reason, LPVOID reserved)
 {
-    (void)hinst;
-    (void)reason;
-    (void)reserved;
     return TRUE;
 }
 
 dword DEMOLOGIC::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 
@@ -157,7 +151,6 @@ dword DEMOLOGIC::Init(void *api)
 
 dword DEMOLOGIC::f5(dword a, dword b, dword c)
 {
-    (void)c;
 
     if (a == 0x100 && b == 0x1B)
     {
@@ -277,8 +270,8 @@ dword DEMOLOGIC::Load(const char *name)
             f.seekg(marker2, ios::cur);
         }
 
-        char unused[4];
-        f.read(unused, 4);
+        char padding[4];
+        f.read(padding, 4);
 
         int count;
         f.read((char *)&count, 4);

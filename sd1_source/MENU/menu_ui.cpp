@@ -772,8 +772,6 @@ int __fastcall sub_10007AB0(const char *app, const char *key, void *out)
 {
     MENU_CONTROL_FORMAT *Format = (MENU_CONTROL_FORMAT *)out;
     int scaleFlag = 1;
-    int valueX;
-    int valueY;
     int dxValue;
     int dyValue;
     int rawX;

@@ -14,27 +14,22 @@ TWN_FONTOMS_BASE::TWN_FONTOMS_BASE()
 
 dword TWN_FONTOMS_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
 
 dword TWN_FONTOMS_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword TWN_FONTOMS_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 
 dword TWN_FONTOMS_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 

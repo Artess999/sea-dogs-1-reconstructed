@@ -14,7 +14,6 @@ static float g_height = 0.0f;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
 
     WS_SLIDER *item = new WS_SLIDER;
 
@@ -201,8 +200,6 @@ dword WS_SLIDER::Realize(dword delta)
 
 dword WS_SLIDER::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     if (m_ready)
         Draw();
@@ -369,8 +366,6 @@ dword WS_SLIDER::ProcessMessage(MESSAGE *message)
 
 dword WS_SLIDER::f5(dword a, dword b, dword c)
 {
-    (void)b;
-    (void)c;
 
     POINT point;
     GetCursorPos(&point);

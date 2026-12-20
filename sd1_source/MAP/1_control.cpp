@@ -549,7 +549,6 @@ int CEdit::InputChar(unsigned int ch)
 
 void CEdit::HandleKey(int key)
 {
-    int result = key - 8;
     switch (key)
     {
         case 8:

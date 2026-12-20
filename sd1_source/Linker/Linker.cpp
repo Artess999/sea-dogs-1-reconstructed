@@ -12,20 +12,17 @@ LINKER_BASE::LINKER_BASE()
 
 dword LINKER_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
 
 dword LINKER_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword LINKER_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
@@ -48,14 +45,11 @@ dword LINKER_BASE::SetValue(dword index, float value)
 
 dword LINKER_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new LINKER;
 }
 
@@ -120,7 +114,6 @@ void LINKER::Update()
 
 dword LINKER::Realize(dword delta)
 {
-    (void)delta;
 
     if (m_15C < 0)
         return 0;

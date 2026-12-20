@@ -13,7 +13,6 @@ BALLISTIC_BASE::BALLISTIC_BASE()
 
 dword BALLISTIC_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
@@ -37,19 +36,15 @@ dword BALLISTIC_BASE::SetValue(dword index, float value)
 
 dword BALLISTIC_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword BALLISTIC_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
 dword BALLISTIC_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }

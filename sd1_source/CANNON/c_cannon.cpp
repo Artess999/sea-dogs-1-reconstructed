@@ -13,7 +13,6 @@ KEY_TABLE *g_keyTable = 0;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new CANNON;
 }
 
@@ -131,9 +130,7 @@ dword CANNON::ProcessMessage(MESSAGE *message)
     {
         CANNON_MESSAGE_CURSOR cursor;
         cursor.words = &message->head.id;
-        dword messageId = cursor.words[0];
         int messageType = (int)cursor.words[1];
-        dword messageSource = cursor.words[2];
         dword command = cursor.words[3];
         cursor.words += 4;
         dword msgWord;

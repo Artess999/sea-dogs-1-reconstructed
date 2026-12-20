@@ -50,8 +50,6 @@ dword CANCLOUDS::Init(void *api)
 
 dword CANCLOUDS::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     m_renderer->v27(0x1B, 1);
     m_renderer->v27(0x13, 5);

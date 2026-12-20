@@ -122,9 +122,9 @@ void TACTIC::OnMouseMove(float x, float y)
             }
             a = (float)(a - 3.141592653589793);
             if (a >= 6.283185307179586)
-                a = (float)(a - (double)(int)(2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793);
+                a = (float)(a - TruncToDouble(2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793);
             if (a < 0.0f)
-                a = (float)((double)(int)(-2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793 + a
+                a = (float)(TruncToDouble(-2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793 + a
                             + 6.283185307179586);
             m_compassAngle = a;
         }
@@ -150,9 +150,9 @@ void TACTIC::OnMouseMove(float x, float y)
                 }
                 a = (float)(a - 3.141592653589793);
                 if (a >= 6.283185307179586)
-                    a = (float)(a - (double)(int)(2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793);
+                    a = (float)(a - TruncToDouble(2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793);
                 if (a < 0.0f)
-                    a = (float)((double)(int)(-2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793 + a
+                    a = (float)(TruncToDouble(-2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793 + a
                                 + 6.283185307179586);
                 m_ourAngle = a;
             }
@@ -184,9 +184,9 @@ void TACTIC::OnMouseMove(float x, float y)
                 }
                 a = (float)(a - 3.141592653589793);
                 if (a >= 6.283185307179586)
-                    a = (float)(a - (double)(int)(2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793);
+                    a = (float)(a - TruncToDouble(2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793);
                 if (a < 0.0f)
-                    a = (float)((double)(int)(-2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793 + a
+                    a = (float)(TruncToDouble(-2 * (__int64)(a * 0.15915494309189535)) * 3.141592653589793 + a
                                 + 6.283185307179586);
                 m_enemyAngle = a;
             }
@@ -224,7 +224,7 @@ dword TACTIC::f5(dword msg, dword wparam, dword lparam)
         case 0x200:
             if (m_mouseState >= 0)
             {
-                float x = (float)(unsigned short)lparam;
+                float x = WordToFloat(lparam);
                 float y = (float)HIWORD(lparam);
                 OnMouseMove(x, y);
                 return 0;
@@ -234,7 +234,7 @@ dword TACTIC::f5(dword msg, dword wparam, dword lparam)
         case 0x201:
             m_mouseState = 0x201;
             {
-                float x = (float)(unsigned short)lparam;
+                float x = WordToFloat(lparam);
                 float y = (float)HIWORD(lparam);
                 OnMouseMove(x, y);
             }
@@ -247,7 +247,7 @@ dword TACTIC::f5(dword msg, dword wparam, dword lparam)
         case 0x204:
             m_mouseState = 0x204;
             {
-                float x = (float)(unsigned short)lparam;
+                float x = WordToFloat(lparam);
                 float y = (float)HIWORD(lparam);
                 OnMouseMove(x, y);
             }

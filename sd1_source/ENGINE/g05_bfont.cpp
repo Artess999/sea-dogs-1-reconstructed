@@ -264,7 +264,7 @@ int ENGINE_RENDER_CACHE::ResetColors()
 // ---------------------------------------------------------------------------
 static void ENGINE_DrawFontGlyph(ENGINE_RENDER_CACHE *font, int *x, int y, unsigned char ch)
 {
-    int index = (int)(signed char)ch;
+    int index = SignedCharToInt(ch);
     RECT *glyphRect = &font->m_glyphRects[index];
     RECT rc = *glyphRect;
     int width = rc.right - rc.left;

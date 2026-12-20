@@ -121,8 +121,7 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
 // Shared scrollbar creation helper (0x10006C90).
 // ---------------------------------------------------------------------------
 CCustomControl *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface,
-                                               STATUS_UI_WRAPPER *wrapper, int id, void *unusedRect, int callback,
-                                               void *user)
+                                               STATUS_UI_WRAPPER *wrapper, int id, void *, int callback, void *user)
 {
     int v10 = -1;
     int v11;

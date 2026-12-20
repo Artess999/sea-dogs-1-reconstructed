@@ -178,7 +178,7 @@ public:
     ~ENGINE_LIGHT_ITEM();                                              // empty dtor
     void ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *node);  // 0x416990
     void ApplySpecular(int layerSlot, G10_LAYER_NODE *node);           // 0x417040
-    void ApplyMesh(int unused, int layerSlot, G10_LAYER_NODE *node);   // 0x417800
+    void ApplyMesh(int, int layerSlot, G10_LAYER_NODE *node);          // 0x417800
     void RemoveMesh(int meshId);                                       // 0x417540
     void FreeData();                                                   // 0x4176D0
 
@@ -225,9 +225,9 @@ class ENGINE_LIGHT_CACHE
 public:
     ENGINE_LIGHT_CACHE(void *context, void *cache);                     // 0x415D00
     void ResetLayer(int layerSlot);                                     // 0x415D40
-    void RealizeNode(G10_LAYER_NODE *node, int unused, int layerSlot);  // 0x415E10
+    void RealizeNode(G10_LAYER_NODE *node, int, int layerSlot);         // 0x415E10
     void RealizeLayer(int layerSlot, int, int);                         // 0x415FC0
-    int AddLight(int layerSlot, int unused);                            // 0x416480
+    int AddLight(int layerSlot, int);                                   // 0x416480
     int RemoveLight(int layerSlot, int slot);                           // 0x416530
     ENGINE_LIGHT_ITEM *GetLight(int layerSlot, int slot);               // 0x4166B0
     void RemoveMeshLights(int meshId);                                  // 0x4166E0

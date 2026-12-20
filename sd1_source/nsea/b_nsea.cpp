@@ -15,8 +15,6 @@ static char g_skyEnv[] = "\\sky\\sky_env.tf";
 
 float NSEA_MID::GetHeight(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 0.0f;
 }
 
@@ -27,11 +25,6 @@ dword NSEA_MID::GetFlags()
 
 void NSEA_MID::SetData(dword a, dword b, dword c, dword d, dword e)
 {
-    (void)a;
-    (void)b;
-    (void)c;
-    (void)d;
-    (void)e;
 }
 
 #pragma inline_depth(1)
@@ -169,8 +162,6 @@ __declspec(dllexport) Entity *CreateEntity()
 
 dword NSEA::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     NSEA_VIEW *view = (NSEA_VIEW *)m_api->v75(0);
     float w = (float)view->m_58;
     float h = (float)view->m_54;
@@ -348,8 +339,6 @@ float NSEA::CalcDistanceFactor(NSEA_VEC3 point)
 
 void NSEA::UpdateLodLevels(float x0, float y0, float z0, float x1, float y1, float z1)
 {
-    (void)y0;
-    (void)y1;
     float mn = CalcDistanceFactor(MakeVec(x0, m_origin[1], z0));
     float mx = mn;
     float d = CalcDistanceFactor(MakeVec(x1, m_origin[1], z0));

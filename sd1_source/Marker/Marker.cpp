@@ -3,7 +3,6 @@
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new MARKER;
 }
 
@@ -104,6 +103,5 @@ dword MARKER::f4(dword a, dword b)
 
 dword MARKER::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }

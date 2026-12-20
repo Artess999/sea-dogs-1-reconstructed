@@ -99,7 +99,6 @@ dword WATER_TRAIL::ProcessMessage(MESSAGE *message)
 
 dword WATER_TRAIL::f4(dword a, dword b)
 {
-    (void)a;
     if (!m_4C84)
         return 0;
     if (m_4C84->flags & 0x1000)
@@ -265,7 +264,7 @@ void WATER_TRAIL::UpdateTrail(dword delta)
             else if (v37 > 1.0f)
                 v37 = 1.0f;
             float v18 = (float)pow((double)v37, 0.2f) * m_particles[0].m_2C * 20000.0f + 100.0f;
-            dword thresholdInt = (dword)(int)v18;
+            dword thresholdInt = TruncToDword(v18);
             m_4C8C = thresholdInt;
             float v20 = v18 * 1.2f;
             float v41 = v20;
@@ -348,7 +347,6 @@ inline void *operator new(unsigned int, void *p)
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     WATER_TRAIL *p = (WATER_TRAIL *)::operator new(sizeof(WATER_TRAIL));
     if (!p)
         return 0;

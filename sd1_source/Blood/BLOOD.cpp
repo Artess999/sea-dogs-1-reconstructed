@@ -5,7 +5,6 @@
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new BLOOD;
 }
 
@@ -49,13 +48,11 @@ BLOOD::~BLOOD()
 
 dword BLOOD::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword BLOOD::f4(dword delta, dword b)
 {
-    (void)b;
 
     for (dword i = 0; i < m_count; ++i)
         m_items[i]->Update(m_service, delta);
@@ -91,7 +88,7 @@ dword BLOOD::Spawn(dword index, dword target)
 {
     dword result;
     float *scale;
-    float unused;
+    float frameParam;
     float matrix[16];
     BLOOD_FRAME *frame;
     BLOOD_NODE *node;
@@ -108,7 +105,7 @@ dword BLOOD::Spawn(dword index, dword target)
         if (id >= 0)
         {
             scale = 0;
-            unused = 0.0f;
+            frameParam = 0.0f;
             result = m_service->v20(id);
 
             if ((long)result > 0)
@@ -118,7 +115,7 @@ dword BLOOD::Spawn(dword index, dword target)
 
                 for (;;)
                 {
-                    frame = (BLOOD_FRAME *)m_service->v21(&scale, &unused, id, i);
+                    frame = (BLOOD_FRAME *)m_service->v21(&scale, &frameParam, id, i);
                     if (frame)
                     {
                         if (_strcmpi(frame->name, "sab2") == 0)

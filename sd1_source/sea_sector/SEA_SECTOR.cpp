@@ -10,7 +10,6 @@
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new SEA_SECTOR;
 }
 
@@ -150,9 +149,6 @@ dword SEA_SECTOR::Realize(dword delta)
 
 dword SEA_SECTOR::f5(dword msg, dword wparam, dword lparam)
 {
-    (void)msg;
-    (void)wparam;
-    (void)lparam;
     return 1;
 }
 
@@ -260,7 +256,5 @@ dword SEA_SECTOR::ProcessMessage(MESSAGE *message)
 
 dword SEA_SECTOR::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }

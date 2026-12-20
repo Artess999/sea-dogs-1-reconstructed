@@ -5,7 +5,6 @@
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new CHARACTER_EDITOR;
 }
 
@@ -101,7 +100,6 @@ dword CHARACTER_EDITOR::Realize(dword delta)
 
 dword CHARACTER_EDITOR::f5(dword msg, dword wparam, dword lparam)
 {
-    (void)lparam;
     if (msg == 0x100 && wparam == 0x1B)
         (VAPI_EVENT_OF(m_extra))(m_extra, 913, 3, m_04, 0);
     return 0;
@@ -218,8 +216,6 @@ dword CHARACTER_EDITOR::ProcessMessage(MESSAGE *message)
 
 dword CHARACTER_EDITOR::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 0;
 }
 
@@ -289,7 +285,6 @@ int CHARACTER_EDITOR::BuildCharacterList()
 
 int CHARACTER_EDITOR::BuildFields(int update)
 {
-    (void)update;
 
     m_timer = 5000;
     m_angle = 0.0f;

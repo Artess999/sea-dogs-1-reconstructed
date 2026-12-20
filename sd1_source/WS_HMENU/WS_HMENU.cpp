@@ -10,7 +10,6 @@ static float g_rowHeight = 0;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
 
     WS_HMENU *item = new WS_HMENU;
 
@@ -122,7 +121,6 @@ dword WS_HMENU::Init(void *api)
 // Realize only refreshes the cursor position the engine keeps.
 dword WS_HMENU::Realize(dword delta)
 {
-    (void)delta;
 
     POINT point;
     GetCursorPos(&point);
@@ -134,8 +132,6 @@ dword WS_HMENU::Realize(dword delta)
 // the selected one with its own highlight box.
 dword WS_HMENU::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     if (!m_ready)
         return 0;
@@ -299,8 +295,6 @@ dword WS_HMENU::ProcessMessage(MESSAGE *message)
 // row tells the owner (0x38D).
 dword WS_HMENU::f5(dword msg, dword wparam, dword lparam)
 {
-    (void)wparam;
-    (void)lparam;
 
     POINT point;
     GetCursorPos(&point);

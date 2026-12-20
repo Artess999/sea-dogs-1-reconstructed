@@ -13,27 +13,22 @@ FALL_BASE::FALL_BASE()
 
 dword FALL_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
 
 dword FALL_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword FALL_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
 dword FALL_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 

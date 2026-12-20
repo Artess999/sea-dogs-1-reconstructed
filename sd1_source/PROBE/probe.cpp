@@ -65,7 +65,6 @@ int PROBE::Execute(int n)
 
 extern "C" __declspec(dllexport) Entity *__cdecl CreateEntity(char *name)
 {
-    (void)name;
     return new PROBE;
 }
 

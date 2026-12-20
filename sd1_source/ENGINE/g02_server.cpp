@@ -1361,7 +1361,7 @@ int ENGINE_SERVER::InvokeModuleCreate(dword handle)
 {
     unsigned short moduleIndex = (unsigned short)handle;
     unsigned short dataIndex = (unsigned short)(handle >> 16);
-    return (int)(dword)m_modules[moduleIndex].createProc((int)&m_data[dataIndex].name);
+    return PointerToInt(m_modules[moduleIndex].createProc((int)&m_data[dataIndex].name));
 }
 
 // ---------------------------------------------------------------------------

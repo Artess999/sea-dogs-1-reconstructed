@@ -876,8 +876,8 @@ public:
     int ReduceMip(unsigned short *pixels);
     VEC3 *FindNearbyPoint(VEC3 *out, int id, VEC3 *pos);
     int UpdateGame(float a3, int a4, int a5);
-    int UpdateCompassUV(int id, void *unused, float scale);
-    int RotateCompassUV(int id, void *unused);
+    int UpdateCompassUV(int id, void *, float scale);
+    int RotateCompassUV(int id, void *);
 
     VAPI *m_api;               // +0x158
     VAPI *m_dispatch;          // +0x15C

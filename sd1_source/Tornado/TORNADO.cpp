@@ -143,8 +143,6 @@ dword TORNADO::Realize(dword delta)
 
 dword TORNADO::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     m_renderer->v35(m_quad);
     m_renderer->v27(0x16, 1);

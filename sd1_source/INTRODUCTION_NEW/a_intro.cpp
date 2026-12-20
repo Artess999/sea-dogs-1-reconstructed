@@ -10,7 +10,6 @@
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new INTRODUCTION;
 }
 
@@ -120,7 +119,6 @@ dword INTRODUCTION::Init(void *api)
 
 dword INTRODUCTION::Realize(dword delta)
 {
-    (void)delta;
     POINT pt;
     GetCursorPoint(&pt);
     dword now = GetTickCount();
@@ -145,13 +143,13 @@ dword INTRODUCTION::Realize(dword delta)
         float v15 = v14 * 105.0f;
         if ((int)m_state > 0)
         {
-            m_shade = (dword)(int)(255.0f - v15);
+            m_shade = TruncToDword(255.0f - v15);
             m_colB = v14 * 0.15000001f;
             m_colA = 1.0f - v14 * 0.15000001f;
         }
         else
         {
-            m_shade = (dword)(int)(v15 + 150.0f);
+            m_shade = TruncToDword(v15 + 150.0f);
             m_colB = 0.15000001f - v14 * 0.15000001f;
             m_colA = v14 * 0.15000001f + 0.85000002f;
         }
@@ -161,8 +159,8 @@ dword INTRODUCTION::Realize(dword delta)
         m_colB = hdca;
         float v18 = (float)m_size.height * m_colA;
         m_colA = v18;
-        view->unk_34 = (dword)(long)hdca;
-        view->unk_3C = (dword)(long)v18;
+        view->unk_34 = LongToDword(hdca);
+        view->unk_3C = LongToDword(v18);
         view->unk_00 = 1;
         float v21 = v14 * 0.2f * (float)m_state + m_baseAlpha;
         m_alpha = v21;
@@ -243,7 +241,6 @@ dword INTRODUCTION::Realize(dword delta)
 
 dword INTRODUCTION::f4(dword a, dword b)
 {
-    (void)a;
     if (m_api->v73(b))
         return 0;
     if (m_state)
@@ -405,7 +402,6 @@ dword INTRODUCTION::ProcessMessage(MESSAGE *message)
 
 dword INTRODUCTION::f5(dword a, dword b, dword c)
 {
-    (void)c;
     switch (a)
     {
         case 0x100:
@@ -419,7 +415,7 @@ dword INTRODUCTION::f5(dword a, dword b, dword c)
             return 1;
         case 0x20A:
         {
-            int delta = (int)(short)((b >> 16) & 0xFFFF);
+            int delta = ShortToInt((b >> 16) & 0xFFFF);
             m_scrollDelay = 3000.0f;
             float step = (float)delta * 0.0083333338f;
             step = step * m_textBox->m_lineHeight;

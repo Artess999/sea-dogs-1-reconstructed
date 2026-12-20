@@ -15,7 +15,6 @@ static float g_height = 0.0f;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
 
     WS_PROGRESS *item = new WS_PROGRESS;
 
@@ -122,7 +121,6 @@ dword WS_PROGRESS::Init(void *api)
 
 dword WS_PROGRESS::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
@@ -183,8 +181,6 @@ void WS_PROGRESS::Draw()
 
 dword WS_PROGRESS::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     if (m_ready)
         Draw();
@@ -293,8 +289,5 @@ dword WS_PROGRESS::ProcessMessage(MESSAGE *message)
 
 dword WS_PROGRESS::f5(dword a, dword b, dword c)
 {
-    (void)a;
-    (void)b;
-    (void)c;
     return 0;
 }

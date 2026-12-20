@@ -72,8 +72,6 @@ SKY::SKY()
 
 dword SKY::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     if (m_BC)
     {

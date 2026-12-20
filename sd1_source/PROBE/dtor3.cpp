@@ -72,13 +72,11 @@ B::~B()
 
 __declspec(dllexport) Base *MakeA(char *n)
 {
-    (void)n;
     return new A;
 }
 
 __declspec(dllexport) Base *MakeB(char *n)
 {
-    (void)n;
     return new B;
 }
 

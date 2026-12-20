@@ -84,8 +84,8 @@ public:
 
     byte unk_0004[0x80];     // +0x004 .. +0x083
     char m_filename[0x104];  // +0x084 .. +0x187
-    void *m_rawData;         // +0x188
-    void *m_textData;        // +0x18C
+    char *m_rawData;         // +0x188
+    char *m_textData;        // +0x18C
     dword m_fileSize;        // +0x190
     int m_recordIndex;       // +0x194
     char *m_recordName;      // +0x198

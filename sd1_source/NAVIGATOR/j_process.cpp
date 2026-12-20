@@ -192,7 +192,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE *message)
             {
                 if (m_ui.m_currentShip)
                 {
-                    float v78 = (float)(dword)m_ui.m_currentShip->m_shipState;
+                    float v78 = DwordToFloat(m_ui.m_currentShip->m_shipState);
                     dword sunId = m_api->v42(aSun, 0);
                     m_api->v46(14, sunId, (dword)-1, aFfl, (double)v78, 1.0, -1);
                 }
@@ -250,7 +250,7 @@ dword NAVIGATOR::ProcessMessage(MESSAGE *message)
             UpdateGame(angle, combatArg0, combatArg1);
             if (m_ui.m_currentShip)
             {
-                float v80 = (float)(dword)m_ui.m_currentShip->m_shipState;
+                float v80 = DwordToFloat(m_ui.m_currentShip->m_shipState);
                 dword sunId = m_api->v42(aSun, 0);
                 m_api->v46(14, sunId, (dword)-1, aFfl, (double)v80, 1.0, -1);
             }

@@ -196,7 +196,7 @@ public:
     BITMAPINFOHEADER m_bih;   // +0x44 .. +0x6B
     dword m_frame;            // +0x6C
     HGLOBAL m_hMem;           // +0x70
-    void *m_buffer;           // +0x74
+    unsigned char *m_buffer;  // +0x74
     int m_stride;             // +0x78
 };
 

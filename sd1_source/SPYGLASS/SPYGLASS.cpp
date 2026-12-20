@@ -104,7 +104,6 @@ dword SPYGLASS::Init(void *api)
 
 dword SPYGLASS::f4(dword a, dword b)
 {
-    (void)a;
 
     if (!m_active)
         return 0;
@@ -161,7 +160,6 @@ dword SPYGLASS::ProcessMessage(MESSAGE *message)
 
 dword SPYGLASS::f5(dword msg, dword wparam, dword lparam)
 {
-    (void)lparam;
 
     if (msg != 0x100)
         return 1;

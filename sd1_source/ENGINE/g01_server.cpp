@@ -344,8 +344,8 @@ int SERVER::Execute()
         if (m_unk_49A58)
             m_deltaTime = m_unk_49A5C;
 
-        double scaled = (double)(int)m_deltaTime * (double)m_timeScale;
-        m_deltaTime = (dword)(int)scaled;
+        double scaled = TruncToDouble(m_deltaTime) * (double)m_timeScale;
+        m_deltaTime = TruncToDword(scaled);
 
         if (m_exclusiveEntity)
         {

@@ -14,20 +14,17 @@ FIRE_CANDLE2_BASE::FIRE_CANDLE2_BASE()
 
 dword FIRE_CANDLE2_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
 
 dword FIRE_CANDLE2_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword FIRE_CANDLE2_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
@@ -50,8 +47,6 @@ dword FIRE_CANDLE2_BASE::SetValue(dword index, float value)
 
 dword FIRE_CANDLE2_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 
@@ -206,8 +201,6 @@ dword FIRE_CANDLE2::f4(dword a, dword b)
 {
     long i;
 
-    (void)a;
-    (void)b;
 
     if (!m_660)
         return 0;

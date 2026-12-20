@@ -215,14 +215,14 @@ void MAP_FONT::BlendSurfaces(int a2, int a3)
             {
                 dword v20 = p0;
                 if ((v20 & 0xFFFF0000) == 0)
-                    v20 |= ((dword)(unsigned short)g_blendAverage) << 16;
+                    v20 |= (WordToDword(g_blendAverage)) << 16;
                 if ((v20 & 0xFFFF) == 0)
-                    v20 |= (dword)(unsigned short)g_blendAverage;
+                    v20 |= WordToDword(g_blendAverage);
                 dword v21 = p1;
                 if ((v21 & 0xFFFF0000) == 0)
-                    v21 |= ((dword)(unsigned short)g_blendAverage) << 16;
+                    v21 |= (WordToDword(g_blendAverage)) << 16;
                 if ((v21 & 0xFFFF) == 0)
-                    v21 |= (dword)(unsigned short)g_blendAverage;
+                    v21 |= WordToDword(g_blendAverage);
                 g_blendP0 = v20;
                 g_blendP1 = v21;
 
@@ -322,7 +322,7 @@ long __cdecl MapDrawText(MAP_FONT *font, char *face, int size, int surface, int 
     int v29;
     RECT v30;
     RECT v31;
-    RECT unusedRect;
+    RECT surfaceRect;
     char chText[2048];
     va_list va;
 
@@ -392,7 +392,7 @@ long __cdecl MapDrawText(MAP_FONT *font, char *face, int size, int surface, int 
                     font->m_api2d->v12(v12, hdc);
                     v14 = v24;
                     font->BlendSurfaces(v24, v12);
-                    font->m_api2d->v07(v14, &unusedRect);
+                    font->m_api2d->v07(v14, &surfaceRect);
                     v15 = y;
                     v17 = x;
                     if (v25)

@@ -90,8 +90,6 @@ dword RAIN::Init(void *api)
 
 dword RAIN::f4(dword delta, dword b)
 {
-    (void)delta;
-    (void)b;
 
     DrawDrops();
 

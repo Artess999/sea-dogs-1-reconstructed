@@ -12,7 +12,6 @@ char g_s_deadModel[6] = "model";
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new MAN;
 }
 
@@ -27,27 +26,22 @@ MAN_BASE::MAN_BASE()
 
 dword MAN_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
 
 dword MAN_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword MAN_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
 dword MAN_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 

@@ -100,7 +100,7 @@ public:
 // Names/signatures match the shared declarations in s_chest.h / s_ship.h.
 void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel);  // 0x100068C0
 CCustomControl *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface,
-                                               STATUS_UI_WRAPPER *wrapper, int id, void *unusedRect, int callback,
+                                               STATUS_UI_WRAPPER *wrapper, int id, void *, int callback,
                                                void *user);  // 0x10006C90
 void __fastcall STATUS_LoadTextFromFile(char *fileName, void *buffer,
                                         unsigned int size);  // 0x10012E90

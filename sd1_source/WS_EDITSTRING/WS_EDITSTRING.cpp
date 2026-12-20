@@ -12,7 +12,6 @@ static float g_rowHeight = 0;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
 
     WS_EDITSTRING *item = new WS_EDITSTRING;
 
@@ -79,7 +78,6 @@ dword WS_EDITSTRING::Init(void *api)
 // Realize only refreshes the cursor position the engine keeps.
 dword WS_EDITSTRING::Realize(dword delta)
 {
-    (void)delta;
 
     POINT point;
     GetCursorPos(&point);
@@ -90,8 +88,6 @@ dword WS_EDITSTRING::Realize(dword delta)
 // Draw: the frame rectangle, then the visible caption, then the caret line.
 dword WS_EDITSTRING::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     if (!m_ready)
         return 0;
@@ -477,7 +473,6 @@ void WS_EDITSTRING::KeyPress(dword key)
 // Slot 5: the mouse press arms the control, then the keyboard events feed it.
 dword WS_EDITSTRING::f5(dword msg, dword wparam, dword lparam)
 {
-    (void)lparam;
 
     POINT point;
     GetCursorPos(&point);

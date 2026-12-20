@@ -178,25 +178,25 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
             float pb = cb * atten;
 
             dword old1 = v->color1;
-            dword rr = (old1 & 0x00FF0000) + ((dword)(int)pr << 16);
+            dword rr = (old1 & 0x00FF0000) + (TruncToDword(pr) << 16);
             if (rr > 0x00FF0000)
                 rr = 0x00FF0000;
-            dword gg = (old1 & 0x0000FF00) + ((dword)(int)pg << 8);
+            dword gg = (old1 & 0x0000FF00) + (TruncToDword(pg) << 8);
             if (gg > 0x0000FF00)
                 gg = 0x0000FF00;
-            dword bb = (old1 & 0x000000FF) + (dword)(int)pb;
+            dword bb = (old1 & 0x000000FF) + TruncToDword(pb);
             if (bb > 0xFF)
                 bb = 0xFF;
             v->color1 = rr | gg | bb;
 
             dword old2 = v->color2;
-            dword r2 = (old2 & 0x00FF0000) + ((dword)(int)(pr * 0.1f) << 16);
+            dword r2 = (old2 & 0x00FF0000) + (TruncToDword(pr * 0.1f) << 16);
             if (r2 > 0x00FF0000)
                 r2 = 0x00FF0000;
-            dword g2 = (old2 & 0x0000FF00) + ((dword)(int)(pg * 0.1f) << 8);
+            dword g2 = (old2 & 0x0000FF00) + (TruncToDword(pg * 0.1f) << 8);
             if (g2 > 0x0000FF00)
                 g2 = 0x0000FF00;
-            dword b2 = (old2 & 0x000000FF) + (dword)(int)(pb * 0.1f);
+            dword b2 = (old2 & 0x000000FF) + TruncToDword(pb * 0.1f);
             if (b2 > 0xFF)
                 b2 = 0xFF;
             v->color2 = r2 | g2 | b2 | 0x2000000;
@@ -300,26 +300,26 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
             rec->color2 = v->color2;
 
             dword old1 = v->color1;
-            dword rr = (old1 & 0x00FF0000) + ((dword)(int)(cr * atten) << 16);
+            dword rr = (old1 & 0x00FF0000) + (TruncToDword(cr * atten) << 16);
             if (rr > 0x00FF0000)
                 rr = 0x00FF0000;
-            dword gg = (old1 & 0x0000FF00) + ((dword)(int)(cg * atten) << 8);
+            dword gg = (old1 & 0x0000FF00) + (TruncToDword(cg * atten) << 8);
             if (gg > 0x0000FF00)
                 gg = 0x0000FF00;
-            dword bb = (old1 & 0x000000FF) + (dword)(int)(cb * atten);
+            dword bb = (old1 & 0x000000FF) + TruncToDword(cb * atten);
             if (bb > 0xFF)
                 bb = 0xFF;
             v->color1 = rr | gg | bb;
 
             float atten2 = atten * 0.1f;
             dword old2 = v->color2;
-            dword r2 = (old2 & 0x00FF0000) + ((dword)(int)(cr * atten2) << 16);
+            dword r2 = (old2 & 0x00FF0000) + (TruncToDword(cr * atten2) << 16);
             if (r2 > 0x00FF0000)
                 r2 = 0x00FF0000;
-            dword g2 = (old2 & 0x0000FF00) + ((dword)(int)(cg * atten2) << 8);
+            dword g2 = (old2 & 0x0000FF00) + (TruncToDword(cg * atten2) << 8);
             if (g2 > 0x0000FF00)
                 g2 = 0x0000FF00;
-            dword b2 = (old2 & 0x000000FF) + (dword)(int)(cb * atten2);
+            dword b2 = (old2 & 0x000000FF) + TruncToDword(cb * atten2);
             if (b2 > 0xFF)
                 b2 = 0xFF;
             v->color2 = r2 | g2 | b2 | 0x2000000;
@@ -330,7 +330,7 @@ void ENGINE_LIGHT_ITEM::ApplySpecular(int layerSlot, G10_LAYER_NODE *node)
 }
 
 // 0x417800: light pass over a pre-rendered mesh vertex buffer.
-void ENGINE_LIGHT_ITEM::ApplyMesh(int unused, int layerSlot, G10_LAYER_NODE *node)
+void ENGINE_LIGHT_ITEM::ApplyMesh(int, int layerSlot, G10_LAYER_NODE *node)
 {
     float dx = x - node->matrix[3][0];
     float dy = y - node->matrix[3][1];
@@ -383,25 +383,25 @@ void ENGINE_LIGHT_ITEM::ApplyMesh(int unused, int layerSlot, G10_LAYER_NODE *nod
         float pb = cb * atten;
 
         dword old1 = v->color1;
-        dword rr = (old1 & 0x00FF0000) + ((dword)(int)pr << 16);
+        dword rr = (old1 & 0x00FF0000) + (TruncToDword(pr) << 16);
         if (rr > 0x00FF0000)
             rr = 0x00FF0000;
-        dword gg = (old1 & 0x0000FF00) + ((dword)(int)pg << 8);
+        dword gg = (old1 & 0x0000FF00) + (TruncToDword(pg) << 8);
         if (gg > 0x0000FF00)
             gg = 0x0000FF00;
-        dword bb = (old1 & 0x000000FF) + (dword)(int)pb;
+        dword bb = (old1 & 0x000000FF) + TruncToDword(pb);
         if (bb > 0xFF)
             bb = 0xFF;
         v->color1 = rr | gg | bb;
 
         dword old2 = v->color2;
-        dword r2 = (old2 & 0x00FF0000) + ((dword)(int)(pr * 0.1f) << 16);
+        dword r2 = (old2 & 0x00FF0000) + (TruncToDword(pr * 0.1f) << 16);
         if (r2 > 0x00FF0000)
             r2 = 0x00FF0000;
-        dword g2 = (old2 & 0x0000FF00) + ((dword)(int)(pg * 0.1f) << 8);
+        dword g2 = (old2 & 0x0000FF00) + (TruncToDword(pg * 0.1f) << 8);
         if (g2 > 0x0000FF00)
             g2 = 0x0000FF00;
-        dword b2 = (old2 & 0x000000FF) + (dword)(int)(pb * 0.1f);
+        dword b2 = (old2 & 0x000000FF) + TruncToDword(pb * 0.1f);
         if (b2 > 0xFF)
             b2 = 0xFF;
         v->color2 = r2 | g2 | b2;

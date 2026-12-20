@@ -93,7 +93,7 @@ void SQC_SHIP_INFO::Draw(RECT *rc)
     wsprintfA(g_sqzTextBuffer, m_format, (int)(m_system->m_7F4 * 100.0f), m_system->m_52C, m_system->m_51C);
     m_api->v22(0);
     m_api->v90(255, 255, 255);
-    m_api->v94((dword)(int)x, (dword)(int)y, g_sqzTextBuffer);
+    m_api->v94(TruncToDword(x), TruncToDword(y), g_sqzTextBuffer);
 
     dword count = m_system->GetByNameA(aCannonballs);
     wsprintfA(g_sqzTextBuffer, aD, count);
@@ -103,7 +103,7 @@ void SQC_SHIP_INFO::Draw(RECT *rc)
         m_api->v90(0, 0, 0);
     else
         m_api->v90(255, 255, 255);
-    m_api->v94((dword)(int)x, (dword)(int)y, g_sqzTextBuffer);
+    m_api->v94(TruncToDword(x), TruncToDword(y), g_sqzTextBuffer);
 
     count = m_system->GetByNameA(aGrapes);
     wsprintfA(g_sqzTextBuffer, aD_0, count);
@@ -113,7 +113,7 @@ void SQC_SHIP_INFO::Draw(RECT *rc)
         m_api->v90(0, 0, 0);
     else
         m_api->v90(255, 255, 255);
-    m_api->v94((dword)(int)x, (dword)(int)y, g_sqzTextBuffer);
+    m_api->v94(TruncToDword(x), TruncToDword(y), g_sqzTextBuffer);
 
     count = m_system->GetByNameA(aKnippels);
     wsprintfA(g_sqzTextBuffer, aD_1, count);
@@ -123,7 +123,7 @@ void SQC_SHIP_INFO::Draw(RECT *rc)
         m_api->v90(0, 0, 0);
     else
         m_api->v90(255, 255, 255);
-    m_api->v94((dword)(int)x, (dword)(int)y, g_sqzTextBuffer);
+    m_api->v94(TruncToDword(x), TruncToDword(y), g_sqzTextBuffer);
 
     count = m_system->GetByNameA(aBombs);
     wsprintfA(g_sqzTextBuffer, aD_2, count);
@@ -133,7 +133,7 @@ void SQC_SHIP_INFO::Draw(RECT *rc)
         m_api->v90(0, 0, 0);
     else
         m_api->v90(255, 255, 255);
-    m_api->v94((dword)(int)x, (dword)(int)y, g_sqzTextBuffer);
+    m_api->v94(TruncToDword(x), TruncToDword(y), g_sqzTextBuffer);
 }
 
 void SQC_SHIP_INFO::SetFormat(const char *text)

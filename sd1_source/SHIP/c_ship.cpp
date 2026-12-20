@@ -577,7 +577,6 @@ int SHIP::AdvancedExecute(dword dtime)
 
 dword SHIP::f5(dword msg, dword key, dword flags)
 {
-    (void)flags;
     switch (msg)
     {
         case 257:

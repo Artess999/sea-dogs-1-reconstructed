@@ -125,8 +125,6 @@ static inline void MakeEdgeVertex(SHELF_VERTEX *dst, SHELF_VERTEX *src, VEC3 cam
 
 dword SHELF::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     SHELF_VIEW *view = (SHELF_VIEW *)m_api->v75(0);
     VEC3 cam = view->pos;

@@ -310,7 +310,7 @@ long __cdecl TWN_DrawText(TWN_FONT *font, char *face, int size, int surface, int
     int v29;
     RECT v30;
     RECT v31;
-    RECT unusedRect;
+    RECT surfaceRect;
     char chText[2048];
     va_list va;
 
@@ -380,7 +380,7 @@ long __cdecl TWN_DrawText(TWN_FONT *font, char *face, int size, int surface, int
                     font->m_api2d->v12(v12, hdc);
                     v14 = v24;
                     font->BlendSurfaces(v24, v12);
-                    font->m_api2d->v07(v14, &unusedRect);
+                    font->m_api2d->v07(v14, &surfaceRect);
                     v15 = y;
                     v17 = x;
                     if (v25)

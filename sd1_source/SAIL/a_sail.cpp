@@ -98,27 +98,22 @@ SAIL_BASE::SAIL_BASE()
 
 dword SAIL_BASE::Init(void *api)
 {
-    (void)api;
     m_0C = 0x10;
     return 1;
 }
 
 dword SAIL_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword SAIL_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 
 dword SAIL_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
@@ -842,7 +837,7 @@ dword SAIL::Realize(dword delta)
             if (m_cloth->GetFlagA())
             {
                 float a = (v68 + m_1B0) * 0.159154937f;
-                float b = (a - (float)(int)a) * 6.28318548f;
+                float b = (a - TruncToFloat(a)) * 6.28318548f;
                 if (b < -3.14159274f)
                     b += 6.28318548f;
                 if (b > 3.14159274f)
@@ -891,7 +886,7 @@ dword SAIL::Realize(dword delta)
         if (vb[2] > 1.0f)
             vb[2] = 1.0f;
         dword color =
-            ((dword)(int)(vb[0] * 255.0f) << 16) | ((dword)(int)(vb[1] * 255.0f) << 8) | (dword)(int)(vb[2] * 255.0f);
+            (TruncToDword(vb[0] * 255.0f) << 16) | (TruncToDword(vb[1] * 255.0f) << 8) | TruncToDword(vb[2] * 255.0f);
         if (m_sections)
         {
             for (int s = 0; s < m_sectionCount; ++s)

@@ -93,7 +93,6 @@ dword SHADER::Init(void *api)
 
 dword SHADER::Realize(dword delta)
 {
-    (void)delta;
     return 1;
 }
 
@@ -103,7 +102,6 @@ dword SHADER::Realize(dword delta)
 // fade has run its course the engine gets event 12 and the veil stops drawing.
 dword SHADER::f4(dword a, dword b)
 {
-    (void)b;
 
     if (m_current < m_end)
     {

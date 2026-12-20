@@ -1541,7 +1541,7 @@ public:
     void DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect, dword flags);
     int FillSprite(int index, dword color);
     void *LockSprite(int index);
-    int UnlockSprite(int index, int unused);
+    int UnlockSprite(int index, int);
     void SetProjection(float fov, float width, float height, float centerX, float centerY);
     char *LoadTexture(const char *fileName, int *outIndex);
     void FreeTexture(int index);
@@ -1558,12 +1558,11 @@ public:
     float *ProjectToScreen(const float *world, float *screen);
     float *UnprojectFromScreen(const float *screen, float *world);
     int SetGamma(float gamma);
-    void DrawSpriteQuads(int unused, int textureId, int gridWidth, int gridHeight, int count,
-                         ENGINE_SPRITE_INSTANCE *sprites);
+    void DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, int count, ENGINE_SPRITE_INSTANCE *sprites);
     int GetFreeVideoMemory();
     int InitTextureCache();
     int ReleaseTextures();
-    int CreateTextureResource(const char *name, int unused, int width, int height, int format, int *outDataIndex);
+    int CreateTextureResource(const char *name, int, int width, int height, int format, int *outDataIndex);
     int LoadTextureResource(const char *fileName);
     struct _DDSURFACEDESC2 *GetTextureDesc(int index);
 

@@ -101,7 +101,7 @@ byte VIDEO_AVI::Open(char *filename, unsigned int width, unsigned int height, by
     }
 
     m_hMem = GlobalAlloc(GMEM_MOVEABLE, m_bih.biSizeImage + sizeof(m_bih));
-    m_buffer = GlobalLock(m_hMem);
+    m_buffer = (unsigned char *)GlobalLock(m_hMem);
     if (m_buffer == 0)
     {
         AVIStreamRelease(m_stream);
@@ -131,7 +131,7 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
             int y = (int)m_bih.biHeight;
             unsigned int bmpPtch = (unsigned int)m_stride;
             unsigned char *src = (unsigned char *)pixels;
-            unsigned char *dst = (unsigned char *)m_buffer + (y - 1) * (int)bmpPtch;
+            unsigned char *dst = m_buffer + (y - 1) * (int)bmpPtch;
             do
             {
                 unsigned char *s = src;
@@ -164,7 +164,7 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
             int y = (int)m_bih.biHeight;
             unsigned int bmpPtch = (unsigned int)m_stride;
             unsigned char *src = (unsigned char *)pixels;
-            unsigned char *dst = (unsigned char *)m_buffer + (y - 1) * (int)bmpPtch;
+            unsigned char *dst = m_buffer + (y - 1) * (int)bmpPtch;
             do
             {
                 unsigned char *s = src;
@@ -197,7 +197,7 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
             int y = (int)m_bih.biHeight;
             unsigned int bmpPtch = (unsigned int)m_stride;
             unsigned char *src = (unsigned char *)pixels;
-            unsigned char *dst = (unsigned char *)m_buffer + (y - 1) * (int)bmpPtch;
+            unsigned char *dst = m_buffer + (y - 1) * (int)bmpPtch;
             do
             {
                 unsigned char *s = src;
@@ -206,7 +206,8 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
                 do
                 {
                     unsigned int v = *(const unsigned int *)s;
-                    *(short *)d = (short)v;
+                    short wordValue = (short)v;
+                    memcpy(d, &wordValue, sizeof(wordValue));
                     d[2] = (unsigned char)(v >> 16);
                     s += 3;
                     d += 3;
@@ -223,7 +224,7 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
             int y = (int)m_bih.biHeight;
             unsigned int bmpPtch = (unsigned int)m_stride;
             unsigned char *src = (unsigned char *)pixels;
-            unsigned char *dst = (unsigned char *)m_buffer + (y - 1) * (int)bmpPtch;
+            unsigned char *dst = m_buffer + (y - 1) * (int)bmpPtch;
             do
             {
                 unsigned char *s = src;
@@ -232,7 +233,8 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
                 do
                 {
                     unsigned int v = *(const unsigned int *)s;
-                    *(short *)d = (short)v;
+                    short wordValue = (short)v;
+                    memcpy(d, &wordValue, sizeof(wordValue));
                     d[2] = (unsigned char)(v >> 16);
                     s += 3;
                     d += 4;

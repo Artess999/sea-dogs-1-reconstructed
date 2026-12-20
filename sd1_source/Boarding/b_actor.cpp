@@ -567,17 +567,14 @@ void CBOARDING_ACTOR::OnHit(char flag)
 
 void CBOARDING_ACTOR::Update(float delta)
 {
-    (void)delta;
 }
 
 void CBOARDING_ACTOR::OnKeyDown(int key)
 {
-    (void)key;
 }
 
 void CBOARDING_ACTOR::OnKeyUp(int key)
 {
-    (void)key;
 }
 
 void CBOARDING_ACTOR::AdjustWeights(float *weights, int index, float factor)

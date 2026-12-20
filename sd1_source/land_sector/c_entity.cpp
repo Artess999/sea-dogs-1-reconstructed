@@ -331,7 +331,6 @@ dword LAND_SECTOR::f5(dword, dword, dword)
 {
     try
     {
-        LAND_SECTOR_IDF idf;
         return 1;
     }
     catch (int e)

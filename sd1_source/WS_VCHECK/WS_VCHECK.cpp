@@ -145,8 +145,6 @@ void WS_VCHECK::DrawList()
 // Slot 4.
 dword WS_VCHECK::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     DrawList();
     return 0;
@@ -156,7 +154,6 @@ dword WS_VCHECK::f4(dword a, dword b)
 // message is used, and its two words are the cursor.
 dword WS_VCHECK::f5(dword msg, dword wparam, dword lparam)
 {
-    (void)wparam;
 
     if (msg != 0x202)
         return 0;
@@ -349,7 +346,6 @@ dword WS_VCHECK::ProcessMessage(MESSAGE *message)
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
 
     WS_VCHECK *item = new WS_VCHECK;
 

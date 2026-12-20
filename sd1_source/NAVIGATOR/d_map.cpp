@@ -217,8 +217,9 @@ int NAVIGATOR_MAP::BuildPath(int a2, int a3, int a4, int a5)
     m_temp[0] = cur;
     int count = 1;
     NAV_POINT *dst = &m_temp[1];
-    // The reference reuses the incoming a4/a5 stack slots for the target.
-    NAV_POINT &target = *(NAV_POINT *)&a4;
+    NAV_POINT target;
+    target.x = a4;
+    target.y = a5;
     while (1)
     {
         NAV_POINT step;

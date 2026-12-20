@@ -208,8 +208,8 @@ void WSPOPUP::UpdateScroll(dword delta)
 
     if (m_scrollState > 0)
     {
-        float d = (float)(unsigned int)delta;
-        float t = (float)(unsigned int)m_timePos;
+        float d = UIntToFloat(delta);
+        float t = UIntToFloat(m_timePos);
         m_scrollX = m_scrollX - d * m_velX / t;
         m_scrollY = m_scrollY - d * m_velY / t;
         if (CheckScroll())
@@ -221,8 +221,8 @@ void WSPOPUP::UpdateScroll(dword delta)
     }
     else if (m_scrollState < 0)
     {
-        float d = (float)(unsigned int)delta;
-        float t = (float)(unsigned int)m_timeNeg;
+        float d = UIntToFloat(delta);
+        float t = UIntToFloat(m_timeNeg);
         m_scrollX = m_scrollX + d * m_velX / t;
         m_scrollY = m_scrollY + d * m_velY / t;
         if (CheckScroll())
@@ -244,7 +244,6 @@ dword WSPOPUP::Realize(dword delta)
 
 dword WSPOPUP::f4(dword a, dword b)
 {
-    (void)b;
 
     if (m_count > 0)
     {

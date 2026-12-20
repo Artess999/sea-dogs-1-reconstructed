@@ -40,7 +40,6 @@ int Derived::Run()
 
 __declspec(dllexport) Base *Make(char *name)
 {
-    (void)name;
     return new Derived;
 }
 

@@ -17,7 +17,6 @@ SHIP_BASE::SHIP_BASE()
 // 0x10001090: Init
 dword SHIP_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
@@ -25,21 +24,17 @@ dword SHIP_BASE::Init(void *api)
 // 0x100010a0: SHIP_BASE Realize / ProcessMessage stubs
 dword SHIP_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword SHIP_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
 // 0x10001120: f4
 dword SHIP_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 
@@ -65,7 +60,6 @@ dword SHIP_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5
 // 0x10003a50: slot 11 base no-op (nullsub_2)
 void SHIP_MID::OnWave(float value)
 {
-    (void)value;
 }
 
 // 0x10001130: control lookup
@@ -89,8 +83,6 @@ dword SHIP::Execute(dword delta)
 // 0x100093f0: SHIP f4 (slot 4)
 dword SHIP::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     Sleep(1u);
     return 0;
 }

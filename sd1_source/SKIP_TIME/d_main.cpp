@@ -45,7 +45,6 @@ static __inline void InitFace(TEXTURED_SPRITE_FACE *face, dword color, float x, 
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new SKIP_TIME;
 }
 
@@ -379,7 +378,6 @@ void SKIP_TIME::SelectBehavior7()
 
 dword SKIP_TIME::Realize(dword delta)
 {
-    (void)delta;
 
     DWORD now = GetTickCount();
     m_world.tickDelta = now - m_world.lastTick;
@@ -449,7 +447,8 @@ dword SKIP_TIME::Realize(dword delta)
         m_world.api->v45(17, 0, 0, g_s_4, strlen(g_none) + 1, g_none_0);
         m_world.api->v77(2, 0);
 
-        if ((*(byte *)((char *)m_world.api->v31() + 0x14) & 1) != 0)
+        GAME_INFO *gameInfo = (GAME_INFO *)m_world.api->v31();
+        if ((gameInfo->flags & 1) != 0)
             m_world.service2->v27(2, 2);
 
         m_world.api->v46(2030, m_world.navigatorId, 0, g_ll_0, m_world.navigatorEvent == 0, 900);
@@ -485,7 +484,6 @@ dword SKIP_TIME::Realize(dword delta)
 
 dword SKIP_TIME::f4(dword a, dword b)
 {
-    (void)a;
 
     if (m_world.api->v73(b) != 0)
         return 0;
@@ -527,9 +525,6 @@ dword SKIP_TIME::f4(dword a, dword b)
 
 dword SKIP_TIME::f5(dword a, dword b, dword c)
 {
-    (void)a;
-    (void)b;
-    (void)c;
     return 1;
 }
 

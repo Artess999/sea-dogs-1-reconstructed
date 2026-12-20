@@ -16,7 +16,6 @@ TORNADO_BASE::TORNADO_BASE()
 
 dword TORNADO_BASE::Init(void *api)
 {
-    (void)api;
     m_0C = 0x10;
     return 1;
 }
@@ -40,19 +39,15 @@ dword TORNADO_BASE::SetValue(dword index, float value)
 
 dword TORNADO_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword TORNADO_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
 dword TORNADO_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }

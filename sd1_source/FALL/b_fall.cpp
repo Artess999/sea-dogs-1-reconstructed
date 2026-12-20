@@ -77,7 +77,6 @@ struct FALL_MESSAGE_0E
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new FALL;
 }
 

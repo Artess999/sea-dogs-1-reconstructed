@@ -13,7 +13,7 @@ signed char g_group8[8] = {0, 1, 2, 4, 3, 5, 6, 7};
 signed char g_map16[16] = {0, 0, 0, 0, 1, 1, 1, 2, 3, 1, 2, 2, 2, 3, 3, 3};
 signed char g_group16[16] = {0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 7, 8, 13, 14, 15};
 
-static __forceinline float NoiseSum4()
+static __inline float NoiseSum4()
 {
     dword idx = g_noiseIndex & 0x3FFF;
     float a = (float)g_noise[idx];
@@ -27,7 +27,7 @@ static __forceinline float NoiseSum4()
     return a + b + c + d;
 }
 
-static __forceinline void SetTri(SAIL_TRI &tri, dword a, dword b, dword c, dword color)
+static __inline void SetTri(SAIL_TRI &tri, dword a, dword b, dword c, dword color)
 {
     tri.a = a;
     tri.b = b;
@@ -85,15 +85,12 @@ void SAIL_CLOTH::Reset()
 {
 }
 
-void SAIL_CLOTH::ApplyColors(float *color, float *unused)
+void SAIL_CLOTH::ApplyColors(float *color, float *)
 {
-    (void)color;
-    (void)unused;
 }
 
 void SAIL_CLOTH::SetFlagA(byte value)
 {
-    (void)value;
 }
 
 void SAIL_CLOTH::UpdateLevel(unsigned int level)
@@ -121,10 +118,8 @@ void SAIL_CLOTH::RandomWind()
     Reset();
 }
 
-void SAIL_CLOTH::UpdateWind(float unused1, float unused2)
+void SAIL_CLOTH::UpdateWind(float, float)
 {
-    (void)unused1;
-    (void)unused2;
     if (fabs(m_windScale - 0.9f) >= 0.01f)
     {
         m_windScale = 0.9f;
@@ -331,16 +326,15 @@ void SAIL_MESH::UpdateLod()
     }
 }
 
-void SAIL_MESH::ApplyColors(float *color, float *unused)
+void SAIL_MESH::ApplyColors(float *color, float *)
 {
-    (void)unused;
     for (unsigned int i = 0; i < 25; ++i)
     {
         float s = g_colorScale[i];
         float r = s * color[0];
         float g = s * color[1];
         float b = s * color[2];
-        dword c = ((dword)(int)(r * 255.0f) << 16) | ((dword)(int)(g * 255.0f) << 8) | (dword)(int)(b * 255.0f);
+        dword c = (TruncToDword(r * 255.0f) << 16) | (TruncToDword(g * 255.0f) << 8) | TruncToDword(b * 255.0f);
         m_verts[i].color = c;
     }
 }
@@ -936,16 +930,15 @@ void SAIL_MESH_LOD1::UpdateLod()
     }
 }
 
-void SAIL_MESH_LOD1::ApplyColors(float *color, float *unused)
+void SAIL_MESH_LOD1::ApplyColors(float *color, float *)
 {
-    (void)unused;
     for (unsigned int i = 0; i < 15; ++i)
     {
         float s = g_colorScaleLod1[i];
         float r = s * color[0];
         float g = s * color[1];
         float b = s * color[2];
-        dword c = ((dword)(int)(r * 255.0f) << 16) | ((dword)(int)(g * 255.0f) << 8) | (dword)(int)(b * 255.0f);
+        dword c = (TruncToDword(r * 255.0f) << 16) | (TruncToDword(g * 255.0f) << 8) | TruncToDword(b * 255.0f);
         m_verts[i].color = c;
     }
 }
@@ -1275,53 +1268,53 @@ void SAIL_MESH_LOD0::Advance(int delta)
         if (level == 1)
         {
             dword idx = g_noiseIndex & 0x3FFF;
-            m_render[10].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[10].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[12].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[12].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[14].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[14].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[22].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[22].force = (float)g_noise[idx] * m_turb;
             g_noiseIndex = idx + 1;
         }
         else if (level == 0)
         {
             dword idx = g_noiseIndex & 0x3FFF;
-            m_render[5].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[5].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[6].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[6].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[7].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[7].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[8].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[8].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[9].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[9].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[10].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[10].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[11].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[11].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[12].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[12].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[13].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[13].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[14].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[14].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[15].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[15].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[16].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[16].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[17].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[17].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[18].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[18].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[19].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[19].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[21].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[21].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[22].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[22].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[23].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[23].force = (float)g_noise[idx] * m_turb;
             g_noiseIndex = idx + 1;
         }
     }
@@ -1780,31 +1773,31 @@ void SAIL_MESH_LOD1_LOW::Advance(int delta)
         if (level == 1)
         {
             dword idx = g_noiseIndex & 0x3FFF;
-            m_render[3].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[3].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[12].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[12].force = (float)g_noise[idx] * m_turb;
             g_noiseIndex = idx + 1;
         }
         else if (level == 0)
         {
             dword idx = g_noiseIndex & 0x3FFF;
-            m_render[1].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[1].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[3].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[3].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[4].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[4].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[6].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[6].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[7].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[7].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[8].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[8].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[11].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[11].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[12].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[12].force = (float)g_noise[idx] * m_turb;
             idx = (idx + 1) & 0x3FFF;
-            m_render[13].force = (float)(signed char)g_noise[idx] * m_turb;
+            m_render[13].force = (float)g_noise[idx] * m_turb;
             g_noiseIndex = idx + 1;
         }
     }

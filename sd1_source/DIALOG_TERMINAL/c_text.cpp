@@ -46,7 +46,7 @@ int DT_TEXT::LoadFile(char *name)
     if (m_rawData)
         free(m_rawData);
     m_rawData = 0;
-    m_rawData = malloc(m_fileSize);
+    m_rawData = (char *)malloc(m_fileSize);
     if (!m_rawData)
     {
         CloseHandle(h);
@@ -65,7 +65,7 @@ int DT_TEXT::LoadFile(char *name)
     if (m_textData)
         free(m_textData);
     m_textData = 0;
-    m_textData = malloc(m_fileSize);
+    m_textData = (char *)malloc(m_fileSize);
     if (!m_textData)
     {
         CloseHandle(h);
@@ -80,8 +80,8 @@ int DT_TEXT::LoadFile(char *name)
     {
         for (int i = 0; i < (int)m_fileSize; ++i)
         {
-            if (((char *)m_textData)[i] == '>')
-                ((char *)m_textData)[i] = 0;
+            if (m_textData[i] == '>')
+                m_textData[i] = 0;
         }
     }
     int count = 0;
@@ -155,7 +155,7 @@ int DT_TEXT::SelectRecord(char *name)
             pos = FindTag(pos, '*', &name);
             if (pos < 0)
                 break;
-            char c = ((char *)m_rawData)[pos + 1];
+            char c = m_rawData[pos + 1];
             if (c == 'L')
             {
                 if (pos < 0)
@@ -183,7 +183,7 @@ int DT_TEXT::SelectRecord(char *name)
 
 int DT_TEXT::IsLinkOne(int pos)
 {
-    char *data = (char *)m_rawData;
+    char *data = m_rawData;
     char c = data[pos];
     if (c == '<' && data[pos + 1] == 'L')
     {
@@ -218,7 +218,7 @@ int DT_TEXT::FindTag(int start, char tag, char **out)
     int size = (int)m_fileSize;
     if (start >= size)
         return -1;
-    char *raw = (char *)m_rawData;
+    char *raw = m_rawData;
     if (!raw)
         return -1;
     int wildcard = 0;
@@ -252,7 +252,7 @@ int DT_TEXT::FindTag(int start, char tag, char **out)
                     ++count;
                 }
                 pos += count + 2;
-                *out = (char *)m_textData + pos;
+                *out = m_textData + pos;
             }
             else if (raw[pos + 1] == tag)
             {
@@ -274,20 +274,20 @@ int DT_TEXT::FindTag(int start, char tag, char **out)
                     ++count;
                 }
                 pos += count + 2;
-                *out = (char *)m_textData + pos;
+                *out = m_textData + pos;
             }
         }
         if (++pos >= size)
             return -1;
     }
-    ((char *)m_textData)[pos] = 0;
+    m_textData[pos] = 0;
     return result;
 }
 
 int DT_TEXT::GetLink(int index, const char **out)
 {
     *out = 0;
-    char *raw = (char *)m_rawData;
+    char *raw = m_rawData;
     if (!raw)
         return 0;
     if (index < 0 || index >= m_linkCount)
@@ -313,7 +313,7 @@ int DT_TEXT::GetLink(int index, const char **out)
         return 0;
     }
     char name[256];
-    strcpy(name, (char *)m_textData + pos + 1);
+    strcpy(name, m_textData + pos + 1);
     char *field;
     if (FindActionTag(tag + 1, &field) >= 0)
     {

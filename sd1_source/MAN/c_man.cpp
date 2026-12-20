@@ -11,7 +11,6 @@ MAN::MAN()
 
 dword MAN::Execute(dword delta)
 {
-    (void)delta;
     return 1;
 }
 

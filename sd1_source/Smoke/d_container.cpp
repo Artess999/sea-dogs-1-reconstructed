@@ -9,7 +9,6 @@ LOG *g_log = 0;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new CSmokeContainer;
 }
 
@@ -90,8 +89,6 @@ dword CSmokeContainer::ProcessMessage(MESSAGE *message)
 
 dword CSmokeContainer::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     for (int i = 0; i < 32; ++i)
     {

@@ -18,7 +18,6 @@ L_FLARE_BASE::L_FLARE_BASE()
 
 dword L_FLARE_BASE::Init(void *api)
 {
-    (void)api;
     m_0C = 0x10;
     return 1;
 }
@@ -42,25 +41,20 @@ dword L_FLARE_BASE::SetValue(dword index, float value)
 
 dword L_FLARE_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword L_FLARE_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
 dword L_FLARE_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new L_FLARE;
 }

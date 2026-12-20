@@ -655,7 +655,7 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *
                     int srcX = (int)((float)x * scaleX);
                     DWORD src = srcRow[srcX];
                     WORD dst = dstRow[x];
-                    float af = (float)(int)(src >> 24) * 0.0039215689f;
+                    float af = TruncToFloat(src >> 24) * 0.0039215689f;
                     float inv = 1.0f - af;
                     int r = (int)((float)(((int)dst >> 11) & 0x1F) * inv + (float)(((int)src >> 19) & 0x1F) * af);
                     int g = (int)((float)(((int)dst >> 6) & 0x1F) * inv + (float)(((int)src >> 11) & 0x1F) * af);
@@ -676,7 +676,7 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *
                     int srcX = (int)((float)x * scaleX);
                     DWORD src = srcRow[srcX];
                     WORD dst = dstRow[x];
-                    float af = (float)(int)(src >> 24) * 0.0039215689f;
+                    float af = TruncToFloat(src >> 24) * 0.0039215689f;
                     float inv = 1.0f - af;
                     int r = (int)((float)(((int)dst >> 10) & 0x1F) * inv + (float)(((int)src >> 19) & 0x1F) * af);
                     int g = (int)((float)(((int)dst >> 5) & 0x1F) * inv + (float)(((int)src >> 11) & 0x1F) * af);
@@ -756,7 +756,7 @@ void *ENGINE_CONTEXT::LockSprite(int index)
     }
 }
 
-int ENGINE_CONTEXT::UnlockSprite(int index, int unused)
+int ENGINE_CONTEXT::UnlockSprite(int index, int)
 {
     int result = index;
     if (index < -1 || index >= 0x400)

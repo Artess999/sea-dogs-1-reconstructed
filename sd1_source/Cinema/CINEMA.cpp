@@ -117,7 +117,6 @@ static dword g_bss_E004;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new CINEMA;
 }
 
@@ -190,14 +189,11 @@ dword CINEMA::Init(void *api)
 
 dword CINEMA::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 
 dword CINEMA::f5(dword a, dword b, dword c)
 {
-    (void)c;
     if (a != 0x100)
     {
         if (a == 0x201)

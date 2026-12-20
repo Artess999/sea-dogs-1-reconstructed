@@ -727,7 +727,6 @@ void CANNON::CalculateAllSkills()
 
 dword CANNON::f5(dword iMsg, dword wParam, dword lParam)
 {
-    (void)lParam;
     try
     {
         int i;

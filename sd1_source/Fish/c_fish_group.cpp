@@ -25,8 +25,6 @@ void FISH_GROUP::Add(FISH_UNIT *unit)
 
 void FISH_GROUP::Init(float x, float z)
 {
-    (void)x;
-    (void)z;
 
     float dist = (float)rand() * 0.00045777764f + 5.0f;
     float angle = (float)rand() * 0.00019174779f;

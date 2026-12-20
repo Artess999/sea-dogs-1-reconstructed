@@ -34,7 +34,7 @@ int CORE_ACTION::SetData(CORE_PLAYER *current, CORE_PLAYER **players, int count,
     return 1;
 }
 
-void CORE_ACTION::LogMessage(int unused, const char *text)
+void CORE_ACTION::LogMessage(int, const char *text)
 {
     int handle = m_api->v42(aMessageTermina_1, 0);
     m_msgTerminal = handle;

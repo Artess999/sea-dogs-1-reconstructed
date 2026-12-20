@@ -8,7 +8,6 @@
 
 dword ZOMBI::Execute(dword delta)
 {
-    (void)delta;
     return 1;
 }
 

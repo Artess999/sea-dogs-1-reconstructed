@@ -72,13 +72,12 @@ dword SUN::Init(void *api)
 
 dword SUN::f4(dword a, dword b)
 {
-    (void)a;
 
     int index = m_presetIndex;
     SUN_PRESET *cur = &m_presets[index];
 
     long fogColor = cur->m_fogColor & 0xFFFFFF;
-    int fogMax = (int)(float)cur->m_fogMax;
+    int fogMax = FloatToInt(cur->m_fogMax);
     float contrast = cur->m_contrast;
     float ambient = cur->m_ambient;
     float fogDensity = cur->m_fogDensity;
@@ -151,7 +150,7 @@ dword SUN::f4(dword a, dword b)
 
             m_coordinator->SetInt(4, (dword)cur->m_skyColor);
             m_coordinator->SetInt(5, (dword)cur->m_skySpecular);
-            m_coordinator->SetInt(6, (dword)(int)cur->m_skyBrightArea);
+            m_coordinator->SetInt(6, TruncToDword(cur->m_skyBrightArea));
 
             float wind = ((float)rand() * 0.0000061037022f + 0.9f) * cur->m_windSpeed;
             m_coordinator->SetFloat(0, wind);
@@ -467,8 +466,10 @@ void SUN::LoadWeatherIni()
         {
             ++v33;
             if (v33 >= 31)
-                goto next_key;
+                break;
         }
+        if (v33 >= 31)
+            continue;
 
         while (1)
         {
@@ -601,7 +602,6 @@ void SUN::LoadWeatherIni()
                 break;
             }
         }
-next_key:;
     }
 done:
     m_count = period + 1;

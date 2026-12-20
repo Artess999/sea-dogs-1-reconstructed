@@ -108,9 +108,6 @@ void SHIP::Move(float ftime)
             targetIds[2] = (dword)-1;
 
             float scanRange = (m_state.m_speed.z + m_boxZ) * 10.0f;
-            // The reference computes the base yaw trig before the fan loops.
-            float yawCos = (float)cos((double)m_value[4]);
-            float yawSin = (float)sin((double)m_value[4]);
 
             m_26DF4 = 0.0f;
             m_26DF8 = 0.0f;
@@ -1154,7 +1151,7 @@ dword SHIP::ProcessMessage(MESSAGE *message)
                 float limit = 40000.0f;
                 if (m_player)
                     limit = m_player->m_ship.m_hullRatio * 28000.0f + 12000.0f;
-                if ((double)(int)m_48BC >= (double)limit)
+                if (TruncToDouble(m_48BC) >= (double)limit)
                 {
                     m_48BC = 0;
                     if (rand() % 40 == 20)
@@ -1344,8 +1341,6 @@ dword SHIP::ProcessMessage(MESSAGE *message)
                 float nx = dx / len;
                 float ny = -1.0f / len;
                 float nz = dz / len;
-                float cx = dirVec.z * ny - dirVec.y * nz;
-                float cy = dirVec.x * nz - dirVec.z * nx;
                 float cz = dirVec.y * nx - dirVec.x * ny;
 
                 float velX = m_matrix.m20 * m_state.m_speed.z;
@@ -2258,7 +2253,7 @@ void SHIP::OnWave(float value)
             CVECTOR *triEdge01 = new CVECTOR[n];      // V1 - V0
             CVECTOR *triEdge02 = new CVECTOR[n];      // V2 - V0
             CVECTOR *triEdge12 = new CVECTOR[n];      // V2 - V1
-            CVECTOR *unusedScratch = new CVECTOR[n];  // allocation 6 (unused)
+            CVECTOR *scratchAllocation = new CVECTOR[n];  // allocation 6 (unused)
             CVECTOR *triNormals = new CVECTOR[n];
             float *triPlaneD = new float[n];
             CVECTOR *scratchVec = new CVECTOR[n];
@@ -2469,7 +2464,7 @@ void SHIP::OnWave(float value)
             delete[] triEdge01;
             delete[] triEdge02;
             delete[] triEdge12;
-            delete[] unusedScratch;
+            delete[] scratchAllocation;
             delete[] triNormals;
             delete[] triPlaneD;
             delete[] scratchVec;

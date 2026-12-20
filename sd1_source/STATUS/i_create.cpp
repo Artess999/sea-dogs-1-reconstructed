@@ -415,7 +415,6 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
 {
     int v46 = 0;
     int v47 = 1;
-    int v44 = 0;
     int v55 = 48639;
     int v56 = 0xFFFFFF;
     int v57 = 33510;

@@ -152,9 +152,9 @@ dword CSStuff::Init()
             sprintf(buffer, aGoodsOfficersS_0, g_data->m_officers[j].m_name);
             m_officerImages[j][0] = LoadCachedImage(buffer, g_field25F2C);
             m_officerText[j][0] = 0;
-            sprintf(buffer, aResourceTextsS_5, (const char *)(g_localeInfo + 0x74), g_data->m_officers[j].m_name);
+            sprintf(buffer, aResourceTextsS_5, g_localeInfo->m_name, g_data->m_officers[j].m_name);
             STATUS_LoadTextFromFile(buffer, m_officerText[j], 0x200);
-            sprintf(buffer, aResourceTextsS_6, (const char *)(g_localeInfo + 0x74), g_data->m_officers[j].m_name);
+            sprintf(buffer, aResourceTextsS_6, g_localeInfo->m_name, g_data->m_officers[j].m_name);
             STATUS_LoadTextFromFile(buffer, m_officerName[j], 0x80);
         }
 
@@ -201,9 +201,9 @@ dword CSStuff::Init()
             sprintf(buffer, aGoodsSkillsS2T, g_data->m_skills[k].m_name);
             m_skillImages[k][1] = LoadCachedImage(buffer, g_field25F34);
             m_skillText[k][0] = 0;
-            sprintf(buffer, aResourceTextsS_7, (const char *)(g_localeInfo + 0x74), g_data->m_skills[k].m_name);
+            sprintf(buffer, aResourceTextsS_7, g_localeInfo->m_name, g_data->m_skills[k].m_name);
             STATUS_LoadTextFromFile(buffer, m_skillText[k], 0x200);
-            sprintf(buffer, aResourceTextsS_8, (const char *)(g_localeInfo + 0x74), g_data->m_skills[k].m_name);
+            sprintf(buffer, aResourceTextsS_8, g_localeInfo->m_name, g_data->m_skills[k].m_name);
             STATUS_LoadTextFromFile(buffer, m_skillName[k], 0x200);
         }
 
@@ -714,7 +714,7 @@ dword CSStuff::ProcessMessage(dword iMsg, dword wParam, dword lParam)
         {
             if (iMsg == 0x20A)
             {
-                int delta = (int)((double)(short)(wParam >> 16) * g_flt000833);
+                int delta = (int)(ShortToDouble(wParam >> 16) * g_flt000833);
                 int buttonId = -1;
                 if (PtInRect(&m_officerRect, pt))
                     buttonId = (delta < 0) + 15;

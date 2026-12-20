@@ -268,7 +268,7 @@ public:
 
     virtual void UpdateLod() = 0;                           // slot 0
     virtual void Reset();                                   // slot 1
-    virtual void ApplyColors(float *color, float *unused);  // slot 2
+    virtual void ApplyColors(float *color, float *);        // slot 2
     virtual void Advance(int delta) = 0;                    // slot 3
     virtual void TransitionForward() = 0;                   // slot 4
     virtual void TransitionBackward() = 0;                  // slot 5
@@ -281,7 +281,7 @@ public:
 
     void UpdateLevel(unsigned int level);
     void RandomWind();
-    void UpdateWind(float unused1, float unused2);
+    void UpdateWind(float, float);
     double GetAngle();
 
     SAIL_ACTIVE m_active;          // +0x04
@@ -312,7 +312,7 @@ public:
     SAIL_MESH(SAIL_DESC *desc, int a3, int a4);
 
     virtual void UpdateLod();                               // 0x10003AA0
-    virtual void ApplyColors(float *color, float *unused);  // 0x10003C80
+    virtual void ApplyColors(float *color, float *);        // 0x10003C80
     virtual void Block(unsigned int index);                 // 0x10003AF0
     virtual void ChangeColors(int a, int b);                // 0x10003D10
     virtual byte GetFlagA();                                // 0x10003860
@@ -376,7 +376,7 @@ public:
     SAIL_MESH_LOD1(SAIL_DESC *desc, int a3, int a4);
 
     virtual void UpdateLod();                               // 0x10006D80
-    virtual void ApplyColors(float *color, float *unused);  // 0x10006F20
+    virtual void ApplyColors(float *color, float *);        // 0x10006F20
     virtual void Block(unsigned int index);                 // 0x10006DD0
     virtual void ChangeColors(int a, int b);                // 0x10006FA0
     virtual byte GetFlagA();                                // 0x10006A00

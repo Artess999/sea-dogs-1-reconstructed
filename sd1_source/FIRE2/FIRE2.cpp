@@ -15,20 +15,17 @@ FIRE2_BASE::FIRE2_BASE()
 
 dword FIRE2_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
 
 dword FIRE2_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword FIRE2_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
@@ -51,8 +48,6 @@ dword FIRE2_BASE::SetValue(dword index, float value)
 
 dword FIRE2_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 
@@ -108,8 +103,6 @@ dword FIRE2::Init(void *api)
 
 dword FIRE2::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     VEC3_UNION pos;
 

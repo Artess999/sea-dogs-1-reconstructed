@@ -16,7 +16,6 @@ inline FISH::FISH()
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new FISH;
 }
 
@@ -110,8 +109,6 @@ dword FISH::Realize(dword delta)
 
 dword FISH::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     if (!m_98 || m_handle == -1)
         return 0;

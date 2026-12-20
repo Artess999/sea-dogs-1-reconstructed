@@ -13,7 +13,7 @@ int DT_TEXT::FindTextTag(int start, char **out)
         r = FindTag(r, '*', out);
         if (r < 0)
             return -1;
-        char c = ((char *)m_rawData)[r + 1];
+        char c = m_rawData[r + 1];
         if (c == 'T')
             return r;
         if (c == 'N' || c == 'L')
@@ -38,7 +38,7 @@ int DT_TEXT::FindActionTag(int start, char **out)
         r = FindTag(r, '*', out);
         if (r < 0)
             return -1;
-        char c = ((char *)m_rawData)[r + 1];
+        char c = m_rawData[r + 1];
         if (c == 'A')
             return r;
         if (c == 'L' || c == 'N')

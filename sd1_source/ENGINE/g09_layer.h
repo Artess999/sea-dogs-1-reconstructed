@@ -204,7 +204,7 @@ public:
     int OpenEntity(const char *name, int mode);     // 0x412CC0
     int FindEntityByServiceId(int serviceId);       // 0x412D30
     int SelectNextEntity();                         // 0x412D90
-    int CreateEntity(const char *name, const char *category, int configId, int unusedArg, int type,
+    int CreateEntity(const char *name, const char *category, int configId, int, int type,
                      int initArg);  // 0x412DE0
     int CreateEntityDefault(const char *name, int type,
                             int initArg);  // 0x414170

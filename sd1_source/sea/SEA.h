@@ -190,7 +190,7 @@ struct SEA_MATRIX
 {
     float m[16];
 
-    void Build(float tx, float ty, float tz, float ax, float ay, float az, float unused);
+    void Build(float tx, float ty, float tz, float ax, float ay, float az, float);
 };
 
 class SEA;

@@ -462,7 +462,7 @@ public:
     }
 
     int SetData(CORE_PLAYER *current, CORE_PLAYER **players, int count, int fieldC);
-    void LogMessage(int unused, const char *text);
+    void LogMessage(int, const char *text);
     void SetInterface(VAPI *api, int value);
     int LoadAction(VAPI *api, const char *name);
     int RunAction(char *text);
@@ -525,9 +525,14 @@ extern CORE_NATION_TABLE g_nationTable;
 #define dword_10022FA8 g_nationTable.count
 #define g_nations g_nationTable.nations
 
+struct CORE_API_OBJECT
+{
+    CORE_API_VTABLE *vtable;  // +0x000
+};
+
 inline CORE_API_VTABLE *CORE_ApiTable(VAPI *api)
 {
-    return *reinterpret_cast<CORE_API_VTABLE **>(api);
+    return reinterpret_cast<CORE_API_OBJECT *>(api)->vtable;
 }
 
 // ---------------------------------------------------------------------------
@@ -543,7 +548,7 @@ struct CORE_PACKET
 
     union
     {
-        byte data[1];  // +0x14
+        char data[1];  // +0x14
         CORE_PLAYER *player;
         CORE_LOCATION location;
     };

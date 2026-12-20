@@ -207,7 +207,6 @@ void WS_LIST::Draw()
 
 dword WS_LIST::f4(dword delta, dword b)
 {
-    (void)b;
 
     if (!m_enabled)
         return 0;

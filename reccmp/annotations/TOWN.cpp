@@ -1685,7 +1685,7 @@ void * dword_1001F540;
 // GLOBAL: TOWN 0x1001f544
 dword dword_1001F544;
 // GLOBAL: TOWN 0x1001f548
-void * dword_1001F548;
+int * dword_1001F548;
 // GLOBAL: TOWN 0x1001f54c
 void * dword_1001F54C;
 // GLOBAL: TOWN 0x1001f550

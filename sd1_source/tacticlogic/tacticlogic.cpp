@@ -6,7 +6,6 @@
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new TACTICLOGIC;
 }
 
@@ -55,7 +54,6 @@ dword TACTICLOGIC::Init(void *api)
 
 dword TACTICLOGIC::Execute(dword delta)
 {
-    (void)delta;
     return 1;
 }
 
@@ -281,14 +279,11 @@ dword TACTICLOGIC::Realize(dword delta)
 
 dword TACTICLOGIC::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 0;
 }
 
 dword TACTICLOGIC::f5(dword a, dword b, dword c)
 {
-    (void)c;
     if (a == 0x100 && b == 0x1B)
     {
         dword id = g_toolsApi->v42(g_toolsTactic, 0);
@@ -327,7 +322,6 @@ dword TACTICLOGIC::ProcessMessage(MESSAGE *message)
 
 int TACTICLOGIC::StartBattle(const char *missingName, char *oceanName)
 {
-    TACTIC_IDF temp;
     if (!g_api)
         return 0;
 

@@ -10,7 +10,6 @@
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new EXPLOSION_X;
 }
 
@@ -85,8 +84,6 @@ dword EXPLOSION_X::Realize(dword delta)
 
 dword EXPLOSION_X::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     for (dword i = 0; i < m_groupCount; ++i)
         m_groups[i]->Draw();

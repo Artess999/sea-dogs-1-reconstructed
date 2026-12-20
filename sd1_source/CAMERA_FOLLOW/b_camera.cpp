@@ -37,7 +37,6 @@ static char g_eventData[4];
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new CAMERA_FOLLOW;
 }
 

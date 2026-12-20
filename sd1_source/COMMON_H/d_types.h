@@ -5,6 +5,193 @@ typedef unsigned long dword;
 typedef unsigned short word;
 typedef unsigned char byte;
 
+// Explicit scalar conversions used where a value changes representation.
+// Keeping each conversion in one place avoids stacked casts in function bodies.
+__inline dword TruncToDword(int value)
+{
+    return (dword)value;
+}
+
+__inline dword TruncToDword(long value)
+{
+    return (dword)value;
+}
+
+__inline dword TruncToDword(dword value)
+{
+    return value;
+}
+
+__inline dword LongToDword(long value)
+{
+    return (dword)value;
+}
+
+__inline dword ShortToDword(short value)
+{
+    return (dword)value;
+}
+
+__inline dword WordToDword(word value)
+{
+    return (dword)value;
+}
+
+__inline dword ByteToDword(byte value)
+{
+    return (dword)value;
+}
+
+__inline int DwordToInt(dword value)
+{
+    return (int)value;
+}
+
+__inline int FloatToInt(float value)
+{
+    return (int)value;
+}
+
+__inline int DoubleToInt(double value)
+{
+    return (int)value;
+}
+
+__inline int LongLongToInt(__int64 value)
+{
+    return (int)value;
+}
+
+__inline dword TruncToDword(float value)
+{
+    return TruncToDword(FloatToInt(value));
+}
+
+__inline dword TruncToDword(double value)
+{
+    return TruncToDword(DoubleToInt(value));
+}
+
+__inline int ShortToInt(short value)
+{
+    return value;
+}
+
+__inline int WordToInt(word value)
+{
+    return value;
+}
+
+__inline int SignedCharToInt(signed char value)
+{
+    return value;
+}
+
+__inline int ByteToInt(byte value)
+{
+    return value;
+}
+
+__inline float TruncToFloat(int value)
+{
+    return (float)value;
+}
+
+__inline float TruncToFloat(long value)
+{
+    return (float)value;
+}
+
+__inline float TruncToFloat(dword value)
+{
+    return TruncToFloat(DwordToInt(value));
+}
+
+__inline float TruncToFloat(float value)
+{
+    return TruncToFloat(FloatToInt(value));
+}
+
+__inline float TruncToFloat(double value)
+{
+    return TruncToFloat(DoubleToInt(value));
+}
+
+__inline float DwordToFloat(dword value)
+{
+    return (float)value;
+}
+
+__inline float UIntToFloat(unsigned int value)
+{
+    return (float)value;
+}
+
+__inline float ShortToFloat(short value)
+{
+    return value;
+}
+
+__inline float WordToFloat(word value)
+{
+    return value;
+}
+
+__inline float SignedCharToFloat(signed char value)
+{
+    return value;
+}
+
+__inline double TruncToDouble(int value)
+{
+    return (double)value;
+}
+
+__inline double TruncToDouble(long value)
+{
+    return (double)value;
+}
+
+__inline double TruncToDouble(dword value)
+{
+    return TruncToDouble(DwordToInt(value));
+}
+
+__inline double TruncToDouble(__int64 value)
+{
+    return TruncToDouble(LongLongToInt(value));
+}
+
+__inline double TruncToDouble(float value)
+{
+    return TruncToDouble(FloatToInt(value));
+}
+
+__inline double TruncToDouble(double value)
+{
+    return TruncToDouble(DoubleToInt(value));
+}
+
+__inline double DwordToDouble(dword value)
+{
+    return (double)value;
+}
+
+__inline double UIntToDouble(unsigned int value)
+{
+    return (double)value;
+}
+
+__inline double ShortToDouble(short value)
+{
+    return value;
+}
+
+__inline int PointerToInt(void *pointer)
+{
+    return DwordToInt((dword)pointer);
+}
+
 // A screen rectangle as the v1 engine passes it: two x bounds, then the lower
 // and the upper y bound. The reference floors [0], [4], [C], [8] in that order,
 // scales [0]/[4] by the screen width and [8]/[C] by its height.

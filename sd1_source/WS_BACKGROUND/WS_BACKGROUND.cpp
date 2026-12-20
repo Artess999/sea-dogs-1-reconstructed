@@ -9,7 +9,6 @@
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
 
     WS_BACKGROUND *item = new WS_BACKGROUND;
 
@@ -205,9 +204,6 @@ void WS_BACKGROUND::DrawFrame()
 // Slot 5 is a stub in this module.
 dword WS_BACKGROUND::f5(dword a, dword b, dword c)
 {
-    (void)a;
-    (void)b;
-    (void)c;
 
     return 0;
 }
@@ -215,8 +211,6 @@ dword WS_BACKGROUND::f5(dword a, dword b, dword c)
 // Slot 4: draw by flag.
 dword WS_BACKGROUND::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     if (m_enabled)
     {
@@ -326,8 +320,6 @@ dword WS_BACKGROUND::ProcessMessage(MESSAGE *message)
 // 0x10001960: the six faces of the first box, expanded by the screen scale.
 void WS_BACKGROUND::Faces(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     float w = (m_area.right - m_area.left) * 0.00390625f;
     float h = (m_area.bottom - m_area.top) * 0.00390625f;

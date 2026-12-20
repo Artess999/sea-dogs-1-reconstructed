@@ -76,7 +76,6 @@ char g_linkText[0x104];
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new DIALOG_TERMINAL;
 }
 
@@ -356,25 +355,25 @@ dword DIALOG_TERMINAL::Init(void *api_)
         if (v)
         {
             sscanf(v, g_fmtDDD1, &c0, &c1, &c2);
-            g_colorNpcName = (byte)c0 | ((dword)(byte)c1 << 8) | ((dword)(byte)c2 << 16);
+            g_colorNpcName = (byte)c0 | (ByteToDword(c1) << 8) | (ByteToDword(c2) << 16);
         }
         v = idf.FindField(rec, g_npcSpeech);
         if (v)
         {
             sscanf(v, g_fmtDDD2, &c0, &c1, &c2);
-            g_colorNpcSpeech = (byte)c0 | ((dword)(byte)c1 << 8) | ((dword)(byte)c2 << 16);
+            g_colorNpcSpeech = (byte)c0 | (ByteToDword(c1) << 8) | (ByteToDword(c2) << 16);
         }
         v = idf.FindField(rec, g_ourSpeechNormal);
         if (v)
         {
             sscanf(v, g_fmtDDD3, &c0, &c1, &c2);
-            g_colorOurSpeechNormal = (byte)c0 | ((dword)(byte)c1 << 8) | ((dword)(byte)c2 << 16);
+            g_colorOurSpeechNormal = (byte)c0 | (ByteToDword(c1) << 8) | (ByteToDword(c2) << 16);
         }
         v = idf.FindField(rec, g_ourSpeechActive);
         if (v)
         {
             sscanf(v, g_fmtDDD4, &c0, &c1, &c2);
-            g_colorOurSpeechActive = (byte)c0 | ((dword)(byte)c1 << 8) | ((dword)(byte)c2 << 16);
+            g_colorOurSpeechActive = (byte)c0 | (ByteToDword(c1) << 8) | (ByteToDword(c2) << 16);
         }
     }
 
@@ -410,13 +409,13 @@ dword DIALOG_TERMINAL::Init(void *api_)
     if (str && strlen(str))
     {
         sscanf(str, g_fmtDDD5, &c0, &c1, &c2);
-        g_colorNpcSpeech = (byte)c0 | ((dword)(byte)c1 << 8) | ((dword)(byte)c2 << 16);
+        g_colorNpcSpeech = (byte)c0 | (ByteToDword(c1) << 8) | (ByteToDword(c2) << 16);
     }
     str = fonts->GetString(g_dialogTerminal2, g_rgbOurSpeech);
     if (str && strlen(str))
     {
         sscanf(str, g_fmtDDD6, &c0, &c1, &c2);
-        g_colorOurSpeechNormal = (byte)c0 | ((dword)(byte)c1 << 8) | ((dword)(byte)c2 << 16);
+        g_colorOurSpeechNormal = (byte)c0 | (ByteToDword(c1) << 8) | (ByteToDword(c2) << 16);
     }
     str = fonts->GetString(g_dialogTerminal3, g_font2);
     sscanf(str, g_fmtDDS, &m_fontSize, &fontSizeDefault, m_fontName);
@@ -427,8 +426,8 @@ dword DIALOG_TERMINAL::Init(void *api_)
 
     delete fonts;
 
-    m_font = (long)m_api->v87(m_fontName, (dword)(int)(m_fontSize * m_scale * 0.71428573f), 0);
-    m_fontShadow = (long)m_api->v87(m_fontName, (dword)(int)(m_fontSize * m_scale * 0.71428573f), 4);
+    m_font = (long)m_api->v87(m_fontName, TruncToDword(m_fontSize * m_scale * 0.71428573f), 0);
+    m_fontShadow = (long)m_api->v87(m_fontName, TruncToDword(m_fontSize * m_scale * 0.71428573f), 4);
     m_api->v88((dword)m_font);
     lh = (int)m_api->v92();
     m_lineHeight = (int)((float)lh - (float)fontSizeDefault * m_scale);
@@ -588,8 +587,6 @@ void DIALOG_TERMINAL::PushStates()
 
 dword DIALOG_TERMINAL::Render(long a, long b)
 {
-    (void)a;
-    (void)b;
     int more = 0;
     int scrolled = 0;
     m_showNext = 0;
@@ -616,7 +613,7 @@ dword DIALOG_TERMINAL::Render(long a, long b)
     if (m_scroll < 0.0f)
         m_scroll = 0.0f;
     int lh = m_lineHeight;
-    if ((double)(int)(lh * (int)((int)over / lh + 1.0f)) <= m_scroll)
+    if (TruncToDouble(lh * (int)((int)over / lh + 1.0f)) <= m_scroll)
     {
         more = 0;
         m_scrollAmount = 0;
@@ -652,11 +649,11 @@ dword DIALOG_TERMINAL::Render(long a, long b)
             if (m_fontShadowFlag)
             {
                 m_api->v90(0, 0, 0);
-                m_api->v94((dword)(int)(leftF + 1.0f), (dword)(int)(topF + 1.0f - m_scroll + titleYOff), text);
+                m_api->v94(TruncToDword(leftF + 1.0f), TruncToDword(topF + 1.0f - m_scroll + titleYOff), text);
             }
             dword col = g_colorNpcSpeech;
             m_api->v90(col, col >> 8, col >> 16);
-            m_api->v94((dword)titleX, (dword)(int)(topF - m_scroll + titleYOff), text);
+            m_api->v94((dword)titleX, TruncToDword(topF - m_scroll + titleYOff), text);
             titleYOff += lineHeight;
             text += 0x180;
         }
@@ -672,7 +669,7 @@ dword DIALOG_TERMINAL::Render(long a, long b)
             m_api->v88((dword)m_font);
             m_api->v22(0);
             m_api->v90(col, col >> 8, col >> 16);
-            m_api->v94((dword)m_btnNext.left, (dword)(int)((double)m_btnNext.top + (double)m_slide), m_dtNextText);
+            m_api->v94((dword)m_btnNext.left, TruncToDword((double)m_btnNext.top + (double)m_slide), m_dtNextText);
         }
     }
     else
@@ -699,7 +696,7 @@ dword DIALOG_TERMINAL::Render(long a, long b)
                             if (m_fontShadowFlag)
                             {
                                 m_api->v90(0, 0, 0);
-                                m_api->v94((dword)(int)(leftF + 1.0f), (dword)(int)(yBase + 1.0f - m_scroll + lineOff),
+                                m_api->v94(TruncToDword(leftF + 1.0f), TruncToDword(yBase + 1.0f - m_scroll + lineOff),
                                            text);
                             }
                             dword col = g_colorOurSpeechNormal;
@@ -709,7 +706,7 @@ dword DIALOG_TERMINAL::Render(long a, long b)
                         {
                             m_api->v90(0, 0, 0);
                         }
-                        m_api->v94((dword)(int)leftF, (dword)(int)(yBase - m_scroll + lineOff), text);
+                        m_api->v94(TruncToDword(leftF), TruncToDword(yBase - m_scroll + lineOff), text);
                         lineOff += lineHeight;
                         text += 0x180;
                     }
@@ -728,7 +725,7 @@ dword DIALOG_TERMINAL::Render(long a, long b)
         m_api->v88((dword)m_font);
         m_api->v22(0);
         m_api->v90(col, col >> 8, col >> 16);
-        m_api->v94((dword)m_btnPrev.left, (dword)(int)((double)m_btnPrev.top + (double)m_slide), m_dtPrevText);
+        m_api->v94((dword)m_btnPrev.left, TruncToDword((double)m_btnPrev.top + (double)m_slide), m_dtPrevText);
     }
     return 1;
 }
@@ -750,7 +747,7 @@ void DIALOG_TERMINAL::UpdateSlide(int delta)
     }
     else
     {
-        m_slide += (double)(unsigned int)delta * maxSlide / m_slideDuration;
+        m_slide += UIntToDouble(delta) * maxSlide / m_slideDuration;
         if (m_slide > maxSlide)
         {
             m_slide = (float)maxSlide;
@@ -766,7 +763,7 @@ void DIALOG_TERMINAL::UpdateSlide(int delta)
     memcpy(desc, src, 0x61);
     double y = h - h * 0.24 + m_slide;
     desc[0] = 1;
-    desc[15] = (dword)(int)(y + 1.0);
+    desc[15] = TruncToDword(y + 1.0);
     if (notify)
     {
         int size[2];
@@ -1124,7 +1121,6 @@ int DIALOG_TERMINAL::LoadDialog(int index, char *name)
 
 int DIALOG_TERMINAL::SelectLink(int a, int linkIndex)
 {
-    (void)a;
     const char *out;
     char text[256];
     int res = m_text.GetLink(linkIndex, &out);

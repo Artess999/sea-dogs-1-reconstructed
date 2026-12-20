@@ -29,7 +29,6 @@ static char g_seaMsg[] = "sea";
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new VideoCamera;
 }
 
@@ -909,7 +908,7 @@ dword VideoCamera::ProcessMessage(MESSAGE *message)
     {
         case 0x0E:
         {
-            m_1C0 = *(VIDEO_VEC3 *)&message->reserved;
+            memcpy(&m_1C0, &message->reserved, sizeof(m_1C0));
             m_values.pos[0] = m_1C0.x;
             m_values.pos[1] = m_1C0.y;
             m_values.pos[2] = m_1C0.z;

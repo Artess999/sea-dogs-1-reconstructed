@@ -207,14 +207,14 @@ void MenuFont::BlendSurfaces(int a2, int a3)
             {
                 dword v20 = p0;
                 if ((v20 & 0xFFFF0000) == 0)
-                    v20 |= ((dword)(unsigned short)dword_1001F844) << 16;
+                    v20 |= (WordToDword(dword_1001F844)) << 16;
                 if ((v20 & 0xFFFF) == 0)
-                    v20 |= (dword)(unsigned short)dword_1001F844;
+                    v20 |= WordToDword(dword_1001F844);
                 dword v21 = p1;
                 if ((v21 & 0xFFFF0000) == 0)
-                    v21 |= ((dword)(unsigned short)dword_1001F844) << 16;
+                    v21 |= (WordToDword(dword_1001F844)) << 16;
                 if ((v21 & 0xFFFF) == 0)
-                    v21 |= (dword)(unsigned short)dword_1001F844;
+                    v21 |= WordToDword(dword_1001F844);
                 dword_1001F804 = v20;
                 dword_1001F82C = v21;
 
@@ -316,7 +316,7 @@ LONG __cdecl MenuDrawText(MenuFont *font, char *face, int size, int surface, int
     int v29;
     RECT v30;
     RECT v31;
-    RECT unusedRect;
+    RECT surfaceRect;
     char chText[2048];
     va_list va;
 
@@ -386,7 +386,7 @@ LONG __cdecl MenuDrawText(MenuFont *font, char *face, int size, int surface, int
                     font->m_api2d->v12(v12, hdc);
                     v14 = v24;
                     font->BlendSurfaces(v24, v12);
-                    font->m_api2d->v07(v14, &unusedRect);
+                    font->m_api2d->v07(v14, &surfaceRect);
                     v15 = y;
                     v17 = x;
                     if (v25)

@@ -90,7 +90,6 @@ dword LIGHTNING::Realize(dword delta)
 
 dword LIGHTNING::f4(dword delta, dword b)
 {
-    (void)b;
 
     if (!m_active)
         return (dword)-1;
@@ -337,7 +336,6 @@ void LIGHTNING::AddSegment(VEC3 a, VEC3 b)
 
 dword LIGHTNING::DrawThunder(dword mode)
 {
-    (void)mode;
 
     m_service->v27(0x0F, 0);
     m_service->v27(0x1B, 1);

@@ -541,7 +541,7 @@ void TWN_SHIPYARD::Show()
         m_buttonSlots[10].widget->SetActive(0);
     m_buttonSlots[9].widget->SetActive(static_cast<dword>(m_fleetIndex) < dword_1001EC7C - 1);
 
-    int v2 = (*reinterpret_cast<int *>(dword_1001F548) - 1) / 2;
+    int v2 = (*dword_1001F548 - 1) / 2;
     m_minClass = 6 - v2;
     if (m_minClass < 1)
         m_minClass = 1;

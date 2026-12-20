@@ -27,7 +27,6 @@ public:
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new BALLISTIC;
 }
 
@@ -328,8 +327,6 @@ dword BALLISTIC::Realize(dword delta)
 
 dword BALLISTIC::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     if (m_168)
     {

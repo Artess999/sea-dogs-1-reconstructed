@@ -18,7 +18,7 @@ dword LCORE::ProcessMessage(MESSAGE *message)
         CORE_PACKET *packet = reinterpret_cast<CORE_PACKET *>(message);
         dword cmd = packet->command;
         dword arg = packet->argument;
-        byte *data = packet->data;
+        char *data = packet->data;
         switch (cmd)
         {
             case 42:
@@ -184,8 +184,8 @@ dword LCORE::ProcessMessage(MESSAGE *message)
             case 3001:
             {
                 dword len1 = arg;
-                const char *menu = (const char *)data;
-                const char *subName = (const char *)(data + len1 + 4);
+                const char *menu = data;
+                const char *subName = data + len1 + 4;
                 m_startup748 = 1;
                 m_state = 1;
                 strcpy(m_menuName, menu);
@@ -220,8 +220,8 @@ dword LCORE::ProcessMessage(MESSAGE *message)
             case 3003:
             {
                 dword len1 = arg;
-                const char *menu = (const char *)data;
-                const char *subName = (const char *)(data + len1 + 4);
+                const char *menu = data;
+                const char *subName = data + len1 + 4;
                 m_startup748 = 1;
                 m_state = 0;
                 strcpy(m_menuName, menu);
@@ -509,15 +509,15 @@ dword LCORE::ProcessMessage(MESSAGE *message)
             case 9002:
             {
                 dword len = arg;
-                const char *story = (const char *)data;
+                const char *story = data;
                 strcpy(ExistingFileName, story);
-                const char *quest = (const char *)(data + len + 4);
+                const char *quest = data + len + 4;
                 SetStoryLineQuest(ExistingFileName, (char *)quest);
                 return 1;
             }
             case 9003:
             {
-                const char *name = (const char *)data;
+                const char *name = data;
                 strcpy(NewFileName, name);
                 strcat(NewFileName, aQl);
                 LoadQuest(NewFileName, 1);

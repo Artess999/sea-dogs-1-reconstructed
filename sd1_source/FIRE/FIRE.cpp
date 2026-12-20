@@ -15,20 +15,17 @@ FIRE_BASE::FIRE_BASE()
 
 dword FIRE_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
 
 dword FIRE_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword FIRE_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
@@ -51,8 +48,6 @@ dword FIRE_BASE::SetValue(dword index, float value)
 
 dword FIRE_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 
@@ -135,8 +130,6 @@ dword FIRE::ProcessMessage(MESSAGE *message)
 
 dword FIRE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     float px = m_pos.x;
     float py = m_pos.y;

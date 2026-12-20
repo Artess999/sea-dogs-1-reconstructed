@@ -2,15 +2,14 @@
 #include <string.h>
 #include "ACTION_EDITOR.h"
 
-int ACTION_EDITOR::FindFieldOffset(byte *buffer, int len, byte target)
+int ACTION_EDITOR::FindFieldOffset(char *buffer, int len, byte target)
 {
-    (void)buffer;
     int result = 1;
     if (len <= 1)
         return -1;
     while (result < len)
     {
-        int type = m_buffer[result];
+        int type = (byte)m_buffer[result];
         if (type == target)
             return result;
         char *fmt = g_types[type].format;
@@ -26,8 +25,12 @@ int ACTION_EDITOR::FindFieldOffset(byte *buffer, int len, byte target)
                     result += 4;
                     break;
                 case 's':
-                    result += *(dword *)(m_buffer + result) + 4;
+                {
+                    dword length;
+                    memcpy(&length, m_buffer + result, sizeof(length));
+                    result += (int)length + 4;
                     break;
+                }
             }
             ++fmt;
         }

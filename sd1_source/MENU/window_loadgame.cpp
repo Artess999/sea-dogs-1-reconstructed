@@ -365,7 +365,7 @@ int LoadGameWindow::Input(int a2, int a3, int a4)
         }
         case 522:
         {
-            int steps = (int)((float)(short)HIWORD(a3) * flt_1001A14C);
+            int steps = (int)(ShortToFloat(HIWORD(a3)) * flt_1001A14C);
             int count = abs(steps);
             if (count > 0)
             {

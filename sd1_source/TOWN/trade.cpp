@@ -200,7 +200,6 @@ int TWN_TRADE::Create()
 void TWN_TRADE::GenerateGoods(int a2, int a3, int a4, int a5)
 {
     TWN_IDF goodsIdf;
-    TWN_IDF auxIdf;
     char Buffer[512];
     char String1[512];
     char ImageName[512];

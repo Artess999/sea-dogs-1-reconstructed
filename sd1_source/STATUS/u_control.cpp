@@ -161,7 +161,10 @@ dword CButton::ProcessMessage(int *point, dword event, dword x, dword y)
         {
             if (m_20 != 3)
             {
-                BOOL inside = PtInRect(&m_rect, *(POINT *)point);
+                POINT pt;
+                pt.x = point[0];
+                pt.y = point[1];
+                BOOL inside = PtInRect(&m_rect, pt);
                 int amount = m_190;
                 int step = m_70;
                 m_194 = amount / step;
@@ -184,7 +187,10 @@ dword CButton::ProcessMessage(int *point, dword event, dword x, dword y)
         }
         case 512:
         {
-            BOOL inside = PtInRect(&m_rect, *(POINT *)point);
+            POINT pt;
+            pt.x = point[0];
+            pt.y = point[1];
+            BOOL inside = PtInRect(&m_rect, pt);
             int state = m_18C ? (int)inside + 1 : (int)inside;
             int old = m_20;
             if (old != 3 && state != old)
@@ -205,7 +211,10 @@ dword CButton::ProcessMessage(int *point, dword event, dword x, dword y)
         {
             if (m_20 == 3)
                 return 0;
-            if (!PtInRect(&m_rect, *(POINT *)point))
+            POINT pt;
+            pt.x = point[0];
+            pt.y = point[1];
+            if (!PtInRect(&m_rect, pt))
                 return 0;
             m_184 = point[0] - m_rect.left;
             m_188 = point[1] - m_rect.top;
@@ -219,7 +228,10 @@ dword CButton::ProcessMessage(int *point, dword event, dword x, dword y)
         }
         case 514:
         {
-            if (PtInRect(&m_rect, *(POINT *)point) && m_18C)
+            POINT pt;
+            pt.x = point[0];
+            pt.y = point[1];
+            if (PtInRect(&m_rect, pt) && m_18C)
             {
                 m_24 = 1;
                 Update();
@@ -297,7 +309,6 @@ BOOL __fastcall IsEditCharAllowed(unsigned char ch)
 int CEdit::Layout(int, const char *a3, int)
 {
     const char *v4 = a3;
-    int v21 = 0;
     char line[1024];
     line[0] = 0;
     if (!strlen(a3))

@@ -28,7 +28,6 @@ float __stdcall TwnDist(float x1, float y1, float x2, float y2)
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new TWN_FONTOMS;
 }
 
@@ -111,9 +110,6 @@ dword TWN_FONTOMS::ProcessMessage(MESSAGE *message)
 
 dword TWN_FONTOMS::f5(dword a, dword b, dword c)
 {
-    (void)a;
-    (void)b;
-    (void)c;
     return 1;
 }
 
@@ -256,7 +252,6 @@ int TWN_FONTOMS::CheckTrace()
 
 void TWN_FONTOMS::UpdateDirection(dword value)
 {
-    (void)value;
 
     int a = CheckZombi();
     int b = CheckMan();
@@ -384,7 +379,6 @@ void TWN_FONTOMS::SetQueue(int a0, int a1, int a2, int a3)
 
 dword TWN_FONTOMS::Execute(dword delta)
 {
-    (void)delta;
     return 1;
 }
 

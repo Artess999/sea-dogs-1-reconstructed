@@ -6,7 +6,6 @@ static float g_height = 0.0f;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
 
     WS_SPIN *item = new WS_SPIN;
 
@@ -61,7 +60,6 @@ dword WS_SPIN::Init(void *api)
 
 dword WS_SPIN::Realize(dword delta)
 {
-    (void)delta;
 
     POINT point;
     GetCursorPos(&point);
@@ -71,8 +69,6 @@ dword WS_SPIN::Realize(dword delta)
 
 dword WS_SPIN::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     return 0;
 }
@@ -232,9 +228,6 @@ dword WS_SPIN::ProcessMessage(MESSAGE *message)
 
 dword WS_SPIN::f5(dword a, dword b, dword c)
 {
-    (void)a;
-    (void)b;
-    (void)c;
 
     return 0;
 }

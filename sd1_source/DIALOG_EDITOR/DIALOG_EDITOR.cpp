@@ -11,7 +11,6 @@ static char g_status[0x104];
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new DIALOG_EDITOR;
 }
 
@@ -100,7 +99,6 @@ dword DIALOG_EDITOR::Init(void *api)
 
 dword DIALOG_EDITOR::Realize(dword delta)
 {
-    (void)delta;
 
     if (m_rebuild)
     {
@@ -113,7 +111,6 @@ dword DIALOG_EDITOR::Realize(dword delta)
 
 dword DIALOG_EDITOR::f5(dword msg, dword wparam, dword lparam)
 {
-    (void)lparam;
 
     if (msg == 0x100 && wparam == 0x1B)
         (VAPI_EVENT_OF(m_extra))(m_extra, 0x391, 3, m_04, 0);
@@ -174,8 +171,6 @@ dword DIALOG_EDITOR::ProcessMessage(MESSAGE *message)
 
 dword DIALOG_EDITOR::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 0;
 }
 

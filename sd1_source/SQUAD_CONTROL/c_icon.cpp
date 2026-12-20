@@ -15,7 +15,6 @@ ICON_HP::ICON_HP()
 
 int ICON_HP::Setup(int a2, RECT rcA, RECT rcB, SERVICE *service)
 {
-    (void)a2;
     m_service = service;
     if (!service)
         return 0;

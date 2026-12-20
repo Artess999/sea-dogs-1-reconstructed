@@ -429,7 +429,7 @@ int SaveGameWindow::Input(int a2, int a3, int a4)
         break;
         case 0x20A:
         {
-            int steps = (int)((float)(short)HIWORD(a3) * flt_1001A14C);
+            int steps = (int)(ShortToFloat(HIWORD(a3)) * flt_1001A14C);
             int count = abs(steps);
             for (int done = 0; done < count; ++done)
             {

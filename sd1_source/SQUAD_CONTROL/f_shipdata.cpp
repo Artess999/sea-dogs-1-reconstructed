@@ -152,7 +152,7 @@ int SQC_SHIP_DATA::Draw(RECT *rc)
     float x = (float)rc->left;
     float y = (float)rc->top;
     m_api->v22(0);
-    m_api->v94((dword)(int)(x + 6.0f), (dword)(int)(y + 27.0f), m_class);
+    m_api->v94(TruncToDword(x + 6.0f), TruncToDword(y + 27.0f), m_class);
     return 0;
 }
 

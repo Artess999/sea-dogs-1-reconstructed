@@ -8,8 +8,6 @@
 
 static void __fastcall MapScrollNullCallback(void *sender, dword user)
 {
-    (void)sender;
-    (void)user;
 }
 
 MAP_2D::MAP_2D(VAPI *api, void *cookie)

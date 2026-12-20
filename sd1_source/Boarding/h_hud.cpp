@@ -296,7 +296,7 @@ void CBOARDING_HUD::SetAlpha(float alpha)
         m_alpha = v3;
         if (v3 > 1.0f)
             m_alpha = 1.0f;
-        dword v4 = ((dword)(int)(m_alpha * 255.0f)) << 24;
+        dword v4 = (TruncToDword(m_alpha * 255.0f)) << 24;
         m_facesE[0].color = v4 | (m_facesE[0].color & 0xFFFFFF);
         m_facesE[1].color = v4 | (m_facesE[1].color & 0xFFFFFF);
         m_facesE[2].color = v4 | (m_facesE[2].color & 0xFFFFFF);

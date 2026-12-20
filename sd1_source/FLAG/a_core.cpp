@@ -19,7 +19,6 @@ FLAG_BASE::FLAG_BASE()
 
 dword FLAG_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
@@ -43,20 +42,16 @@ dword FLAG_BASE::SetValue(dword index, float value)
 
 dword FLAG_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword FLAG_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 
 dword FLAG_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
@@ -429,8 +424,8 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
                 color.z = 1.0f;
             VEC3 secondColor;
             m_coordinator->GetVec3(1, &secondColor);
-            dword packed = ((dword)(int)(color.x * 255.0f) << 16) | ((dword)(int)(color.y * 255.0f) << 8)
-                           | (dword)(int)(color.z * 255.0f);
+            dword packed = (TruncToDword(color.x * 255.0f) << 16) | (TruncToDword(color.y * 255.0f) << 8)
+                           | TruncToDword(color.z * 255.0f);
             for (int i = 0; i < mesh->vertexCount; ++i)
                 mesh->vertices[i].color = packed;
         }

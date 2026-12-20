@@ -267,7 +267,7 @@ class FantomShip : public Entity
 public:
     FantomShip();
 
-    void *SetTables(void *tableA, void *tableB);
+    char *SetTables(char *tableA, char *tableB);
     BOOL SetName(const char *name);
     int AddGood(const char *name, int count);
     int RemoveGood(const char *name, int count);
@@ -289,8 +289,8 @@ public:
     byte unk_7EC[0x50];                 // +0x7EC .. +0x83B
     FANTOMS_SHIP_BLOCK_83C m_block83C;  // +0x83C .. +0xA3B
     FANTOMS_SHIP_BLOCK_A3C m_blockA3C;  // +0xA3C .. +0xA57
-    void *m_tableA;                     // +0xA58
-    void *m_tableB;                     // +0xA5C
+    char *m_tableA;                     // +0xA58
+    char *m_tableB;                     // +0xA5C
 };
 
 struct FANTOMS_MAP_EVENT
@@ -310,8 +310,8 @@ struct FANTOMS_SHIP_SOURCE
     byte unk_094[0x138];  // +0x094 .. +0x1CB
     int m_1CC;            // +0x1CC
     byte unk_1D0[0x888];  // +0x1D0 .. +0xA57
-    void *m_tableA;       // +0xA58
-    void *m_tableB;       // +0xA5C
+    char *m_tableA;       // +0xA58
+    char *m_tableB;       // +0xA5C
 };
 
 struct FANTOMS_EVENT_MESSAGE

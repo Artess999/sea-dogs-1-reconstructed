@@ -13,20 +13,17 @@ FAKELS_GROUP_BASE::FAKELS_GROUP_BASE()
 
 dword FAKELS_GROUP_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
 
 dword FAKELS_GROUP_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword FAKELS_GROUP_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
@@ -49,8 +46,6 @@ dword FAKELS_GROUP_BASE::SetValue(dword index, float value)
 
 dword FAKELS_GROUP_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 
@@ -251,8 +246,6 @@ dword FAKELS_GROUP::Realize(dword delta)
 
 dword FAKELS_GROUP::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     if (!m_5E8)
         return 0;

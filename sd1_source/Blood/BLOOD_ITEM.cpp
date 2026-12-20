@@ -17,7 +17,6 @@ BLOOD_ITEM::~BLOOD_ITEM()
 
 void BLOOD_ITEM::Spawn(float *mat, float *scale, BLOOD_FRAME *frame)
 {
-    (void)frame;
 
     float px = mat[4] * scale[1] + scale[2] * mat[8] + mat[0] * scale[0] + mat[12];
     float py = mat[1] * scale[0] + mat[5] * scale[1] + scale[2] * mat[9] + mat[13];

@@ -20,7 +20,6 @@ static char g_l397[] = "l";
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
 
     WS_LIST *item = new WS_LIST;
 
@@ -322,7 +321,6 @@ void WS_LIST::DrawArrows()
 
 dword WS_LIST::f4(dword delta, dword b)
 {
-    (void)b;
 
     if (!m_enabled)
         return 0;

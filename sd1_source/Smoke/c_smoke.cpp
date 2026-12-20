@@ -171,7 +171,7 @@ void CSmoke::Draw(SMOKE_SERVICE *service)
                 }
             }
             service->v11(m_particles[i].x, m_particles[i].y, m_particles[i].z, m_particles[i].size, (dword)m_texture,
-                         1.0f, 4, 4, (dword)(int)(m_particles[i].frame * 15.0f));
+                         1.0f, 4, 4, TruncToDword(m_particles[i].frame * 15.0f));
         }
     }
 

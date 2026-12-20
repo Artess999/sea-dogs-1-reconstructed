@@ -206,7 +206,7 @@ int CreditsWindow::Input(int a2, int a3, int a4)
         }
         else if (event == 0x20A)
         {
-            int steps = (int)((float)(short)(a3 >> 16) * flt_1001A14C);
+            int steps = (int)(ShortToFloat(a3 >> 16) * flt_1001A14C);
             m_scrollPause = 3000;
             m_scrollPos += (float)(25 * steps);
         }

@@ -386,12 +386,12 @@ void ENGINE_G12_RENDERER::ApplyCamera(float posX, float posY, float posZ, float 
 // 0x41CAE0: clip a convex polygon against one plane.  Returns the resulting
 // vertex count (stdcall, 4 arguments).
 // ---------------------------------------------------------------------------
-static dword LerpColor(dword prev, dword cur, double t)
+static __inline dword LerpColor(dword prev, dword cur, double t)
 {
-    int a = (int)((double)((int)(prev >> 24) - (int)(cur >> 24)) * t + (double)(int)(cur >> 24));
-    int g = (int)((double)((int)(prev & 0xFF00) - (int)(cur & 0xFF00)) * t + (double)(int)(cur & 0xFF00));
-    int b = (int)((double)((int)(prev & 0xFF) - (int)(cur & 0xFF)) * t + (double)(int)(cur & 0xFF));
-    int r = (int)((double)((int)(prev & 0xFF0000) - (int)(cur & 0xFF0000)) * t + (double)(int)(cur & 0xFF0000));
+    int a = (int)((double)((int)(prev >> 24) - (int)(cur >> 24)) * t + TruncToDouble(cur >> 24));
+    int g = (int)((double)((int)(prev & 0xFF00) - (int)(cur & 0xFF00)) * t + TruncToDouble(cur & 0xFF00));
+    int b = (int)((double)((int)(prev & 0xFF) - (int)(cur & 0xFF)) * t + TruncToDouble(cur & 0xFF));
+    int r = (int)((double)((int)(prev & 0xFF0000) - (int)(cur & 0xFF0000)) * t + TruncToDouble(cur & 0xFF0000));
     return ((dword)a << 24) | ((dword)r & 0xFF0000) | ((dword)g & 0xFF00) | ((dword)b & 0xFF);
 }
 
@@ -684,7 +684,7 @@ void ENGINE_G12_RENDERER::DrawGridSprite(float x, float y, float z, float size, 
         g_screenVertices[0].y = cy - halfWidth;
         g_screenVertices[0].z = flt_437404 / tz;
         g_screenVertices[0].rhw = g_f_one_1 / tz;
-        g_screenVertices[0].color0 = (dword)0xFFFFFF - ((dword)(int)(alpha * g_f_neg255) << 24);
+        g_screenVertices[0].color0 = (dword)0xFFFFFF - (TruncToDword(alpha * g_f_neg255) << 24);
         g_screenVertices[0].color1 = 0xFF000000;
 
         g_screenVertices[2] = g_screenVertices[0];

@@ -14,20 +14,17 @@ FLY_BASE::FLY_BASE()
 
 dword FLY_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
 
 dword FLY_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword FLY_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
@@ -50,8 +47,6 @@ dword FLY_BASE::SetValue(dword index, float value)
 
 dword FLY_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 
@@ -91,8 +86,6 @@ dword FLY::Init(void *api)
 
 dword FLY::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     if (!m_count || !m_158)
         return -1;

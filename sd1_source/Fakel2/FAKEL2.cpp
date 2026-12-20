@@ -14,20 +14,17 @@ FAKEL2_BASE::FAKEL2_BASE()
 
 dword FAKEL2_BASE::Init(void *api)
 {
-    (void)api;
     m_flags = 0x10;
     return 1;
 }
 
 dword FAKEL2_BASE::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword FAKEL2_BASE::ProcessMessage(MESSAGE *message)
 {
-    (void)message;
     return 0;
 }
 
@@ -50,8 +47,6 @@ dword FAKEL2_BASE::SetValue(dword index, float value)
 
 dword FAKEL2_BASE::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 1;
 }
 
@@ -91,8 +86,6 @@ dword FAKEL2::Init(void *api)
 
 dword FAKEL2::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     if (!m_alive)
         return 0;

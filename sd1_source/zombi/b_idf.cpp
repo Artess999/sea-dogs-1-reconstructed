@@ -163,6 +163,5 @@ float __stdcall CalcDistance(float x1, float y1, float x2, float y2)
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new ZOMBI;
 }

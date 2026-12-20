@@ -6,7 +6,6 @@
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new AlphaBlender;
 }
 
@@ -142,7 +141,6 @@ dword AlphaBlender::ProcessMessage(MESSAGE *message)
 
 dword AlphaBlender::f4(dword delta, dword vp_ind)
 {
-    (void)delta;
     float *plane = m_render.m_plane;
     ALPHABLENDER_VIEW *view = (ALPHABLENDER_VIEW *)m_api->v75(m_api->v73(vp_ind));
 

@@ -14,7 +14,6 @@ static char *g_items[] = {"Character editor",    "Dialog viewer", "Quest editor"
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new TOOLS_LAUNCHER;
 }
 
@@ -49,7 +48,6 @@ dword TOOLS_LAUNCHER::Init(void *api)
 // so each selection runs once. Row 0xFF means "rebuild the menu".
 dword TOOLS_LAUNCHER::Realize(dword delta)
 {
-    (void)delta;
 
     switch (m_page)
     {
@@ -131,16 +129,11 @@ dword TOOLS_LAUNCHER::ProcessMessage(MESSAGE *message)
 
 dword TOOLS_LAUNCHER::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 0;
 }
 
 dword TOOLS_LAUNCHER::f5(dword a, dword b, dword c)
 {
-    (void)a;
-    (void)b;
-    (void)c;
     return 0;
 }
 

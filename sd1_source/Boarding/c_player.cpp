@@ -24,7 +24,6 @@ CBOARDING_PLAYER::~CBOARDING_PLAYER()
 
 void CBOARDING_PLAYER::Update(float delta)
 {
-    (void)delta;
     if (m_5C)
         return;
     if (GetCurrentActionId() >= 0x65)

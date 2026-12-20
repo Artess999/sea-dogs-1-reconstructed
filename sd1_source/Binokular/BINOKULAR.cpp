@@ -5,7 +5,6 @@
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new BINOKULAR;
 }
 
@@ -22,8 +21,6 @@ dword BINOKULAR::Init(void *api)
 
 dword BINOKULAR::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     if (!m_ready)
     {

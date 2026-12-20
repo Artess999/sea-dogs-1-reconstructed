@@ -193,8 +193,6 @@ void WS_BACKGROUND::DrawFrame()
 
 dword WS_BACKGROUND::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     if (m_enabled)
     {
@@ -288,8 +286,6 @@ dword WS_BACKGROUND::ProcessMessage(MESSAGE *message)
 
 void WS_BACKGROUND::Faces(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     float w = (m_area.right - m_area.left) * 0.00390625f;
     float h = (m_area.bottom - m_area.top) * 0.00390625f;
@@ -554,9 +550,6 @@ void WS_BACKGROUND::DrawQuads()
 
 dword WS_BACKGROUND::f5(dword a, dword b, dword c)
 {
-    (void)a;
-    (void)b;
-    (void)c;
 
     return 0;
 }

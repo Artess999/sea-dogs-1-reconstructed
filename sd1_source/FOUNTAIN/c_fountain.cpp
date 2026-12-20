@@ -83,7 +83,6 @@ void FOUNTAIN::Spawn(float x, float y)
 
 dword FOUNTAIN::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 

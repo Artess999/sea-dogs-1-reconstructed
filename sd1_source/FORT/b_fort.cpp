@@ -25,7 +25,6 @@ static void *g_log = 0;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new FORT;
 }
 
@@ -222,8 +221,6 @@ dword FORT::ProcessMessage(MESSAGE *message)
 
 dword FORT::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     for (int i = 0; i < 16; ++i)
     {
@@ -237,7 +234,6 @@ dword FORT::f4(dword a, dword b)
 
 dword FORT::Realize(dword delta)
 {
-    (void)delta;
 
     try
     {

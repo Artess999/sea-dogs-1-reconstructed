@@ -7,7 +7,6 @@
 
 void MAN::Update(int delta)
 {
-    (void)delta;
     float v20 = 0.185f;
     if (m_22EE4)
         v20 = 0.32f;
@@ -740,20 +739,26 @@ void MAN::LoadActions(const char *filename)
                 break;
             int index = 0;
             char *p = names[0];
+            bool matched = false;
             while (1)
             {
                 if (strcmp(m_idf.FindField(record, "name"), p) == 0)
+                {
+                    matched = true;
                     break;
+                }
                 if (strcmp(p, "0") == 0)
-                    goto next_record;
+                    break;
                 ++index;
                 p += 40;
             }
-            sscanf(m_idf.FindField(record, "name"), "%s", m_actions[index].name);
-            sscanf(m_idf.FindField(record, "start_action"), "%d", &m_actions[index].start_action);
-            sscanf(m_idf.FindField(record, "end_action"), "%d", &m_actions[index].end_action);
-            sscanf(m_idf.FindField(record, "speed"), "%d", &m_actions[index].speed);
-next_record:
+            if (matched)
+            {
+                sscanf(m_idf.FindField(record, "name"), "%s", m_actions[index].name);
+                sscanf(m_idf.FindField(record, "start_action"), "%d", &m_actions[index].start_action);
+                sscanf(m_idf.FindField(record, "end_action"), "%d", &m_actions[index].end_action);
+                sscanf(m_idf.FindField(record, "speed"), "%d", &m_actions[index].speed);
+            }
             ++record;
         }
         m_idf.Close();

@@ -40,7 +40,6 @@ float g_aimCos = (float)cos(0.6f);
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new FORT_CANNON;
 }
 
@@ -362,7 +361,6 @@ void FORT_CANNON::DistributeShots()
 
 dword FORT_CANNON::SpawnShot(VEC3 pos, VEC3 angles, dword extra)
 {
-    (void)extra;
     if (m_shotCount >= 128)
         return 0;
 

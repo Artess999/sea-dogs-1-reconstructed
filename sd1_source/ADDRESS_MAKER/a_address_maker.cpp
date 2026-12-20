@@ -11,7 +11,6 @@ static WIDGET_OBJECT *g_widget = 0;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
 
     ADDRESS_MAKER *item = new ADDRESS_MAKER;
 
@@ -83,15 +82,11 @@ dword ADDRESS_MAKER::Init(void *api)
 
 dword ADDRESS_MAKER::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword ADDRESS_MAKER::f5(dword msg, dword wparam, dword lparam)
 {
-    (void)msg;
-    (void)wparam;
-    (void)lparam;
     return 0;
 }
 
@@ -170,8 +165,6 @@ void ADDRESS_MAKER::UpdateAddress()
 
 dword ADDRESS_MAKER::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
     return 0;
 }
 

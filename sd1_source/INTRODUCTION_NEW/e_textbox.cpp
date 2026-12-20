@@ -55,7 +55,6 @@ int INTRO_TEXTBOX::Setup(dword a2, RECT *rect, const char *fontName, int fontSiz
 int INTRO_TEXTBOX::Layout(int, const char *a3, int)
 {
     const char *v4 = a3;
-    int v21 = 0;
     char line[1024];
     line[0] = 0;
     if (!strlen(a3))

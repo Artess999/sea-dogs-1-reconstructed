@@ -374,7 +374,7 @@ dword MAP::ProcessMessage(MESSAGE *message)
     g_uiManager.UiNotify(message);
     if (type == 0x0E)
     {
-        char *name = (char *)((byte *)message + 0x14);
+        char *name = (char *)&message->argument;
         if (_strcmpi(name, aMap_1) != 0)
         {
             g_mapFlag100559F4 = 1;

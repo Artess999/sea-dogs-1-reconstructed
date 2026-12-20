@@ -3,7 +3,6 @@
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new TOUCH;
 }
 

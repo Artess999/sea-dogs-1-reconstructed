@@ -13,10 +13,10 @@ int __fastcall sub_10005FA0(int surface, int type, int x1, int y1, int x2, int y
     result = (int)dword_1001F770->v07((dword)surface, &rc);
     if (out)
     {
-        out->left = (int)(float)x1;
-        out->right = (int)(float)x2;
-        out->top = (int)(float)y1;
-        out->bottom = (int)(float)y2;
+        out->left = FloatToInt(x1);
+        out->right = FloatToInt(x2);
+        out->top = FloatToInt(y1);
+        out->bottom = FloatToInt(y2);
         return out->bottom;
     }
     return result;

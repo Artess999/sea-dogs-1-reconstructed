@@ -15,7 +15,6 @@ static MT_KEYTABLE *g_keytable = 0;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
 
     return new MESSAGE_TERMINAL;
 }
@@ -147,14 +146,11 @@ dword MESSAGE_TERMINAL::Init(void *api)
 // three text lines through the frame.
 dword MESSAGE_TERMINAL::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 
 dword MESSAGE_TERMINAL::f4(dword delta, dword code)
 {
-    (void)delta;
-    (void)code;
 
     try
     {
@@ -294,7 +290,6 @@ dword MESSAGE_TERMINAL::f4(dword delta, dword code)
 
 dword MESSAGE_TERMINAL::f5(dword msg, dword wparam, dword lparam)
 {
-    (void)lparam;
 
     try
     {

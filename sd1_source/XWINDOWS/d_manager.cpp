@@ -12,7 +12,6 @@ char g_windowName[260];
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
 
     XWINDOWS *item = new XWINDOWS;
 
@@ -47,7 +46,6 @@ dword XWINDOWS::Init(void *api)
 
 dword XWINDOWS::Realize(dword delta)
 {
-    (void)delta;
     return 0;
 }
 

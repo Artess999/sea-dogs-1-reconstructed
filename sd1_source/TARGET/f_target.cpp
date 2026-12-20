@@ -44,7 +44,6 @@ void TARGET_QUAD::Setup(float left, float right, float bottom, float top)
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new TARGET;
 }
 

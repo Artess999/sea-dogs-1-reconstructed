@@ -60,7 +60,7 @@ void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
 }
 
 // 0x415E10: realize one render node into the light cluster of layerSlot.
-void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE *node, int unused, int layerSlot)
+void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE *node, int, int layerSlot)
 {
     int layerIndex = G10_Server()->GetCoreIndex(layerSlot);
     if (layerIndex < 0)
@@ -302,7 +302,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
 
 // 0x416480: allocate a light item and register it in a free slot of the
 // layerSlot cluster; returns the slot index.
-int ENGINE_LIGHT_CACHE::AddLight(int layerSlot, int unused)
+int ENGINE_LIGHT_CACHE::AddLight(int layerSlot, int)
 {
     G10_RENDER_CLUSTER *cluster = &clusters[layerSlot];
     if (cluster->count == 64)

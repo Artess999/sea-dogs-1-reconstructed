@@ -34,7 +34,6 @@ extern char g_errorLoad[];
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new DRUNKARD;
 }
 
@@ -74,15 +73,11 @@ dword DRUNKARD::Init(void *api)
 
 dword DRUNKARD::Execute(dword delta)
 {
-    (void)delta;
     return 1;
 }
 
 dword DRUNKARD::f5(dword a, dword b, dword c)
 {
-    (void)a;
-    (void)b;
-    (void)c;
     return 0;
 }
 

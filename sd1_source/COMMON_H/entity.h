@@ -23,53 +23,41 @@ public:
 
     virtual dword Init(void *api)
     {
-        (void)api;
         return 1;
     }
 
     virtual dword Execute(dword delta)
     {
-        (void)delta;
         return 0;
     }
 
     virtual dword Realize(dword delta)
     {
-        (void)delta;
         return 0;
     }
 
     virtual dword f4(dword a, dword b)
     {
-        (void)a;
-        (void)b;
         return 0;
     }
 
     virtual dword f5(dword a, dword b, dword c)
     {
-        (void)a;
-        (void)b;
-        (void)c;
         return 0;
     }
 
     virtual dword ProcessMessage(MESSAGE *message)
     {
-        (void)message;
         return 0;
     }
 
     virtual dword LoadState(dword state)
     {
-        (void)state;
         return 0;
     }
 
     virtual dword CreateState(dword state, dword mode)
     {
-        (void)state;
-        (void)mode;
         return 0;
     }
 };

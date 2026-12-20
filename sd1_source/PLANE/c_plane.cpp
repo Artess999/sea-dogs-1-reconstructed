@@ -28,7 +28,6 @@ union PLANE_ORDER_DATA
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new PLANE;
 }
 
@@ -1088,8 +1087,5 @@ int PLANE::IsHostile(int idA, int idB)
 
 dword PLANE::f5(dword a, dword b, dword c)
 {
-    (void)a;
-    (void)b;
-    (void)c;
     return 0;
 }

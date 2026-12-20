@@ -11,7 +11,6 @@ static float g_height = 0.0f;
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
 
     WS_BUTTON *item = new WS_BUTTON;
 
@@ -192,8 +191,6 @@ dword WS_BUTTON::Realize(dword delta)
 // Slot 4: the visible pass, border plus the centred one-line text.
 dword WS_BUTTON::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     if (!m_10C4)
         return 0;
@@ -251,8 +248,6 @@ dword WS_BUTTON::f4(dword a, dword b)
 // Slot 5: the mouse state machine (0x200..0x205).
 dword WS_BUTTON::f5(dword msg, dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     POINT pt;
     GetCursorPos(&pt);

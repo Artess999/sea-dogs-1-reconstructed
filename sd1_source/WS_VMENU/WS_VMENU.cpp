@@ -138,8 +138,6 @@ void WS_VMENU::DrawList()
 // Slot 4.
 dword WS_VMENU::f4(dword a, dword b)
 {
-    (void)a;
-    (void)b;
 
     DrawList();
     return 0;
@@ -150,7 +148,6 @@ dword WS_VMENU::f4(dword a, dword b)
 // only tracks the row under the pointer, clearing the selection outside.
 dword WS_VMENU::f5(dword msg, dword wparam, dword lparam)
 {
-    (void)wparam;
 
     switch (msg)
     {
@@ -349,7 +346,6 @@ dword WS_VMENU::ProcessMessage(MESSAGE *message)
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
 
     WS_VMENU *item = new WS_VMENU;
 

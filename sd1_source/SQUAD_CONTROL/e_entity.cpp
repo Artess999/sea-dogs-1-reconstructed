@@ -7,7 +7,6 @@
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     return new SQUAD_CONTROL;
 }
 
@@ -183,7 +182,6 @@ dword SQUAD_CONTROL::ProcessMessage(MESSAGE *message)
 
 dword SQUAD_CONTROL::Realize(dword delta)
 {
-    (void)delta;
     try
     {
         if (!m_rebuildList)
@@ -268,7 +266,6 @@ dword SQUAD_CONTROL::Realize(dword delta)
 
 dword SQUAD_CONTROL::f5(dword iMsg, dword wParam, dword lParam)
 {
-    (void)lParam;
     try
     {
         UpdateCommandState();
@@ -582,8 +579,6 @@ dword SQUAD_CONTROL::f5(dword iMsg, dword wParam, dword lParam)
 
 dword SQUAD_CONTROL::f4(dword delta, dword code)
 {
-    (void)delta;
-    (void)code;
     int v30;
     SQC_SHIP_OBJECT *player;
     RECT v32;

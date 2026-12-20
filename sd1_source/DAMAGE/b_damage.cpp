@@ -28,15 +28,14 @@ void *g_log = 0;
 
 static __inline dword ScaleColor(dword color, float factor)
 {
-    dword r = (dword)(int)((double)((color >> 16) & 0xFF) * factor) & 0xFF;
-    dword g = (dword)(int)((double)((color >> 8) & 0xFF) * factor) & 0xFF;
-    dword b = (dword)(int)((double)(color & 0xFF) * factor) & 0xFF;
+    dword r = TruncToDword((double)((color >> 16) & 0xFF) * factor) & 0xFF;
+    dword g = TruncToDword((double)((color >> 8) & 0xFF) * factor) & 0xFF;
+    dword b = TruncToDword((double)(color & 0xFF) * factor) & 0xFF;
     return (r << 16) | (g << 8) | b;
 }
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    (void)name;
     srand(GetTickCount());
     DAMAGE *p = new DAMAGE;
     if (!p)
@@ -194,7 +193,6 @@ dword DAMAGE::Realize(dword delta)
 
 dword DAMAGE::f4(dword delta, dword vp_ind)
 {
-    (void)delta;
     try
     {
         if (m_render.m_stainCount == 0)
@@ -220,7 +218,7 @@ dword DAMAGE::f4(dword delta, dword vp_ind)
         {
             float dist = sqrtf((viewInfo->m_20 - m_164->m_148) * (viewInfo->m_20 - m_164->m_148)
                                + (viewInfo->m_18 - m_164->m_140) * (viewInfo->m_18 - m_164->m_140));
-            dword vertexColor = (dword)(int)(dist * 255.0f);
+            dword vertexColor = TruncToDword(dist * 255.0f);
             if (vertexColor > 0xFFFF)
                 vertexColor = 0xFFFF;
             vertexColor = m_colorRamp[vertexColor];
@@ -312,8 +310,8 @@ bool DAMAGE::DecodeDamageState(dword data, int &trg, float &tx, float &ty)
         if ((data & 0x80000000) == 0)
             return false;
 
-        tx = (float)(signed char)(data & 0xFF) * 0.0078740157f;
-        ty = (float)(signed char)((data >> 8) & 0xFF) * 0.0078740157f;
+        tx = SignedCharToFloat(data & 0xFF) * 0.0078740157f;
+        ty = SignedCharToFloat((data >> 8) & 0xFF) * 0.0078740157f;
         trg = (int)((data >> 16) & 0x7FFF);
         return true;
     }
