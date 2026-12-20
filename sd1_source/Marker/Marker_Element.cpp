@@ -21,12 +21,12 @@ MARKER_ELEMENT::~MARKER_ELEMENT()
 {
 }
 
-void MARKER_ELEMENT::Spawn(dword id)
+void MARKER_ELEMENT::Spawn(dword targetId)
 {
     if (g_texture == -1)
         g_texture = m_service->v06("pointer.tf");
 
-    m_target = id;
+    m_target = targetId;
     m_offset = GetOffset();
     m_speed = 3.3333333f;
     m_dead = 0;
@@ -97,12 +97,12 @@ float MARKER_ELEMENT::GetOffset()
     if (!node)
         return 1.0f;
 
-    float value = node->m_134;
+    float radius = node->m_radius;
 
-    if (value < 0.5f)
-        value = 0.5f;
-    value *= 2.2f;
-    if (value > 3.0f)
-        value = 3.0f;
-    return value;
+    if (radius < 0.5f)
+        radius = 0.5f;
+    radius *= 2.2f;
+    if (radius > 3.0f)
+        radius = 3.0f;
+    return radius;
 }

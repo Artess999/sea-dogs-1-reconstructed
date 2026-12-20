@@ -21,18 +21,18 @@ static dword g_pending = 0;
 // (__isctype/_tolower -> __setmbcp). The reference .text is 0x4372 bytes and
 // .rdata 0x856 because of it; without it ours is 0x2a6e / 0x7c6. The same
 // closure shape is what notes/player.md records for the empty PLAYER module.
-float MODULE_LOADER_TextValue(char *text)
+float MODULE_LOADER_TextValue(char *inputText)
 {
-    char scratch[64];
-    double value = atof(text);
+    char normalizedText[64];
+    double value = atof(inputText);
 
-    strncpy(scratch, _ecvt(value, 6, 0, 0), 6);
+    strncpy(normalizedText, _ecvt(value, 6, 0, 0), 6);
 
-    for (int i = 0; scratch[i]; ++i)
-        scratch[i] = (char)tolower(scratch[i]);
+    for (int charIndex = 0; normalizedText[charIndex]; ++charIndex)
+        normalizedText[charIndex] = (char)tolower(normalizedText[charIndex]);
 
-    if (isalpha(scratch[0]))
-        scratch[0] = 'a';
+    if (isalpha(normalizedText[0]))
+        normalizedText[0] = 'a';
 
     return (float)value;
 }
@@ -53,20 +53,20 @@ dword MODULE_LOADER::Init(void *api)
     if (!api)
         return 0;
 
-    m_world = (VAPI *)m_api->v60((m_8C = (dword)m_api->v51(0)));
+    m_world = (VAPI *)m_api->v60((m_contextIndex = (dword)m_api->v51(0)));
 
     if (!m_world)
         return 0;
 
-    long size[2];
-    m_world->v29(size);
+    long screenSize[2];
+    m_world->v29(screenSize);
 
-    VIEW_STATE view;
-    view.mode = 1;
-    memset(&view.left, 0, 0x10);
-    view.right = size[0];
-    view.bottom = size[1];
-    m_world->v68(&view);
+    VIEW_STATE viewState;
+    viewState.mode = 1;
+    memset(&viewState.left, 0, 0x10);
+    viewState.right = screenSize[0];
+    viewState.bottom = screenSize[1];
+    m_world->v68(&viewState);
 
     m_api->v30(4);
 
@@ -84,8 +84,8 @@ dword MODULE_LOADER::Realize(dword delta)
         m_world->v35("shelf", 0, 0);
         m_world->v35("sea", 0x40, 0);
 
-        dword sun = m_world->v35("sun", 0, 0);
-        Entity *entity = (Entity *)m_world->v40(sun);
+        dword sunId = m_world->v35("sun", 0, 0);
+        Entity *entity = (Entity *)m_world->v40(sunId);
 
         if (entity)
             entity->f4(1, 0);
@@ -95,7 +95,7 @@ dword MODULE_LOADER::Realize(dword delta)
         if (entity)
             entity->Realize(1);
 
-        (VAPI_EVENT_OF(m_world))(m_world, 0x0E, sun, 0, "ffl", 0, 0x40160000, 0, 0, -1);
+        (VAPI_EVENT_OF(m_world))(m_world, 0x0E, sunId, 0, "ffl", 0, 0x40160000, 0, 0, -1);
 
         VIEW_STATE *camera = (VIEW_STATE *)m_world->v75(0);
 
@@ -104,13 +104,13 @@ dword MODULE_LOADER::Realize(dword delta)
 
         entity = (Entity *)m_world->v40(m_world->v42("camera_follow", 0));
 
-        long rect[2];
-        m_api->v78(rect);
+        long viewportRect[2];
+        m_api->v78(viewportRect);
 
         if (entity)
         {
-            dword id = (((rect[1] + 1) & 0xFFFF) << 16) ^ ((rect[0] + 1) & 0xFFFF);
-            entity->f5(0x200, 0, id);
+            dword viewportId = (((viewportRect[1] + 1) & 0xFFFF) << 16) ^ ((viewportRect[0] + 1) & 0xFFFF);
+            entity->f5(0x200, 0, viewportId);
         }
 
         g_pending = 0;
@@ -119,7 +119,7 @@ dword MODULE_LOADER::Realize(dword delta)
     return 0;
 }
 
-dword MODULE_LOADER::f5(dword a, dword b, dword c)
+dword MODULE_LOADER::f5(dword, dword, dword)
 {
     return 0;
 }
@@ -129,7 +129,7 @@ dword MODULE_LOADER::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword MODULE_LOADER::f4(dword a, dword b)
+dword MODULE_LOADER::f4(dword, dword)
 {
     return 0;
 }

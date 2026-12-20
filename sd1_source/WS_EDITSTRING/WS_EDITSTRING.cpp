@@ -13,15 +13,15 @@ static float g_rowHeight = 0;
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
 
-    WS_EDITSTRING *item = new WS_EDITSTRING;
+    WS_EDITSTRING *control = new WS_EDITSTRING;
 
-    if (!item)
+    if (!control)
         return 0;
 
-    item->m_10DC = -1;
-    item->m_target = -1;
+    control->unk_10DC = -1;
+    control->m_target = -1;
 
-    return item;
+    return control;
 }
 
 dword WS_EDITSTRING::Init(void *api)
@@ -39,11 +39,11 @@ dword WS_EDITSTRING::Init(void *api)
     m_api->v29(m_size);
 
     m_visible = 1;
-    m_10F0 = 1;
-    m_10CC = 0;
+    unk_10F0 = 1;
+    unk_10CC = 0;
     m_ready = 0;
-    m_10C8 = 1;
-    m_10DC = -1;
+    m_enabled = 1;
+    unk_10DC = -1;
     m_handle = 0;
     m_font = 1;
 
@@ -62,7 +62,7 @@ dword WS_EDITSTRING::Init(void *api)
 
     g_widget = (WIDGET_OBJECT *)m_api->v13(0);
 
-    m_bg = (long)m_api->v35("ws_background", m_28 - 1, 0);
+    m_bg = (long)m_api->v35("ws_background", unk_28 - 1, 0);
 
     m_scale = 0.0027f;
 
@@ -79,51 +79,51 @@ dword WS_EDITSTRING::Init(void *api)
 dword WS_EDITSTRING::Realize(dword delta)
 {
 
-    POINT point;
-    GetCursorPos(&point);
+    POINT cursorPos;
+    GetCursorPos(&cursorPos);
 
     return 0;
 }
 
 // Draw: the frame rectangle, then the visible caption, then the caret line.
-dword WS_EDITSTRING::f4(dword a, dword b)
+dword WS_EDITSTRING::f4(dword, dword)
 {
 
     if (!m_ready)
         return 0;
 
-    if (!m_10C8)
+    if (!m_enabled)
         return 0;
 
     if (m_flags & 0x100)
         Layout();
 
-    RECT_F rect = m_rect;
+    RECT_F drawRect = m_rect;
 
-    rect.left = rect.left + (float)m_size[0] * m_scale + 4.0f;
+    drawRect.left = drawRect.left + (float)m_size[0] * m_scale + 4.0f;
 
     if (m_flags & 2)
-        rect.top = rect.top + (float)m_size[1] * m_scale + 4.0f;
+        drawRect.top = drawRect.top + (float)m_size[1] * m_scale + 4.0f;
 
     if ((m_flags & 4) && g_widget)
-        rect.top = (float)(g_widget->fontHeight * 2) + rect.top;
+        drawRect.top = (float)(g_widget->fontHeight * 2) + drawRect.top;
 
-    rect.right = rect.right - 4.0f;
+    drawRect.right = drawRect.right - 4.0f;
 
-    rect.Floor();
-    m_api->v23(rect, 0);
+    drawRect.Floor();
+    m_api->v23(drawRect, 0);
 
     if (!m_active && (m_flags & 0x2000))
     {
         long textWidth = (long)m_api->v17(0, m_text);
-        rect.left = rect.left + ((rect.right - rect.left) - (float)textWidth) * 0.5f;
+        drawRect.left = drawRect.left + ((drawRect.right - drawRect.left) - (float)textWidth) * 0.5f;
     }
 
-    rect.Floor();
-    m_api->v21(m_font, &rect, m_text + m_scroll, 0);
+    drawRect.Floor();
+    m_api->v21(m_font, &drawRect, m_text + m_scroll, 0);
 
-    rect.top = rect.top + 2.0f;
-    m_api->v23(rect, 0);
+    drawRect.top = drawRect.top + 2.0f;
+    m_api->v23(drawRect, 0);
 
     if (m_active)
     {
@@ -131,16 +131,16 @@ dword WS_EDITSTRING::f4(dword a, dword b)
 
         if (m_caretOn && m_active && m_inside)
         {
-            char text[0x200];
+            char visibleText[0x200];
 
-            strncpy(text, m_text + m_scroll, m_cursor - m_scroll);
-            text[m_cursor - m_scroll] = 0;
+            strncpy(visibleText, m_text + m_scroll, m_cursor - m_scroll);
+            visibleText[m_cursor - m_scroll] = 0;
 
-            long textWidth = (long)m_api->v17(m_font, text);
-            rect.left = (float)textWidth + rect.left;
-            rect.Floor();
+            long textWidth = (long)m_api->v17(m_font, visibleText);
+            drawRect.left = (float)textWidth + drawRect.left;
+            drawRect.Floor();
 
-            m_api->v21(m_font, &rect, "|", 0);
+            m_api->v21(m_font, &drawRect, "|", 0);
         }
     }
 
@@ -179,7 +179,7 @@ void WS_EDITSTRING::Layout()
 
 dword WS_EDITSTRING::ProcessMessage(MESSAGE *message)
 {
-    char text[0x104];
+    char eventText[0x104];
 
     if (!message)
         return (dword)-1;
@@ -225,10 +225,10 @@ dword WS_EDITSTRING::ProcessMessage(MESSAGE *message)
             if (len >= 0x104)
                 len = 0x103;
 
-            memset(text, 0, sizeof(text));
-            memcpy(text, cursor.text, len);
+            memset(eventText, 0, sizeof(eventText));
+            memcpy(eventText, cursor.text, len);
 
-            (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(text) + 1, text);
+            (VAPI_EVENT_OF(m_api))(m_api, 0x388, (dword)m_bg, m_id, "s", strlen(eventText) + 1, eventText);
 
             m_flags |= 4;
             Layout();
@@ -266,8 +266,8 @@ dword WS_EDITSTRING::ProcessMessage(MESSAGE *message)
             return (dword)m_text;
 
         case 0x398:
-            m_10C8 = (long)*cursor.words;
-            (VAPI_EVENT_OF(m_api))(m_api, 0x398, (dword)m_bg, m_id, "l", m_10C8);
+            m_enabled = (long)*cursor.words;
+            (VAPI_EVENT_OF(m_api))(m_api, 0x398, (dword)m_bg, m_id, "l", m_enabled);
             return 0;
 
         case 0x399:
@@ -287,7 +287,7 @@ dword WS_EDITSTRING::ProcessMessage(MESSAGE *message)
 // Slide the visible window right until the caret fits inside the frame.
 void WS_EDITSTRING::AdjustScroll()
 {
-    char text[0x200];
+    char visibleText[0x200];
 
     float maxWidth = m_rect.right - m_rect.left - ((float)m_size[0] * m_scale + 8.0f);
 
@@ -299,10 +299,10 @@ void WS_EDITSTRING::AdjustScroll()
             return;
         }
 
-        strncpy(text, m_text + m_scroll, m_cursor - m_scroll);
-        text[m_cursor - m_scroll] = 0;
+        strncpy(visibleText, m_text + m_scroll, m_cursor - m_scroll);
+        visibleText[m_cursor - m_scroll] = 0;
 
-        long textWidth = (long)m_api->v17(m_font, text);
+        long textWidth = (long)m_api->v17(m_font, visibleText);
         if ((float)textWidth < maxWidth)
             return;
 
@@ -349,8 +349,8 @@ void WS_EDITSTRING::InsertChar(dword ch)
     {
         if (m_cursor < 0xFFF)
         {
-            for (long i = 0xFFF; i > m_cursor; --i)
-                m_text[i] = m_text[i - 1];
+            for (long textIndex = 0xFFF; textIndex > m_cursor; --textIndex)
+                m_text[textIndex] = m_text[textIndex - 1];
         }
 
         m_text[m_cursor] = (char)ch;
@@ -474,13 +474,13 @@ void WS_EDITSTRING::KeyPress(dword key)
 dword WS_EDITSTRING::f5(dword msg, dword wparam, dword lparam)
 {
 
-    POINT point;
-    GetCursorPos(&point);
+    POINT cursorPos;
+    GetCursorPos(&cursorPos);
 
     if (!m_ready)
         return 0;
 
-    if (!m_10C8)
+    if (!m_enabled)
         return 0;
 
     switch (msg)
@@ -502,7 +502,7 @@ dword WS_EDITSTRING::f5(dword msg, dword wparam, dword lparam)
             break;
 
         case 0x201:
-            m_inside = m_rect.IsInside(point.x, point.y);
+            m_inside = m_rect.IsInside(cursorPos.x, cursorPos.y);
             break;
     }
 

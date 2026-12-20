@@ -24,12 +24,12 @@ dword TOOLS_LAUNCHER::Init(void *api)
     if (!api)
         return 0;
 
-    m_0C = 1;
+    m_flags = 1;
     m_api->v30(2);
-    m_98 = -1;
+    unk_98 = -1;
 
-    for (int i = 0; i < 2; ++i)
-        m_screen[i].index = -2;
+    for (int screenIndex = 0; screenIndex < 2; ++screenIndex)
+        m_screen[screenIndex].index = -2;
 
     LAUNCHER_DESC desc;
     desc.mode = 0x10;
@@ -101,15 +101,15 @@ dword TOOLS_LAUNCHER::ProcessMessage(MESSAGE *message)
 
                 case 7:
                 {
-                    LAUNCHER_DESC *current = (LAUNCHER_DESC *)m_api->v31();
+                    LAUNCHER_DESC *currentDesc = (LAUNCHER_DESC *)m_api->v31();
 
-                    if (!current)
+                    if (!currentDesc)
                         return 0;
 
-                    LAUNCHER_DESC desc;
-                    memcpy(&desc, current, sizeof(desc));
-                    strcpy(desc.name, "core");
-                    m_api->v32(&desc, 1);
+                    LAUNCHER_DESC updatedDesc;
+                    memcpy(&updatedDesc, currentDesc, sizeof(updatedDesc));
+                    strcpy(updatedDesc.name, "core");
+                    m_api->v32(&updatedDesc, 1);
                     return 0;
                 }
 
@@ -127,12 +127,12 @@ dword TOOLS_LAUNCHER::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword TOOLS_LAUNCHER::f4(dword a, dword b)
+dword TOOLS_LAUNCHER::f4(dword, dword)
 {
     return 0;
 }
 
-dword TOOLS_LAUNCHER::f5(dword a, dword b, dword c)
+dword TOOLS_LAUNCHER::f5(dword, dword, dword)
 {
     return 0;
 }
@@ -163,50 +163,50 @@ dword TOOLS_LAUNCHER::BuildMenu()
     if (!view)
         return 0;
 
-    long size[2];
-    RECT_F rect;
-    memset(&rect, 0, sizeof(rect));
+    long screenSize[2];
+    RECT_F controlRect;
+    memset(&controlRect, 0, sizeof(controlRect));
 
-    view->v29(size);
+    view->v29(screenSize);
 
-    LAUNCHER_VIEW box;
-    box.mode = 1;
-    memset(&box.left, 0, sizeof(long) * 2);
-    box.right = size[0];
-    box.bottom = size[1];
-    view->v68(&box);
+    LAUNCHER_VIEW viewBox;
+    viewBox.mode = 1;
+    memset(&viewBox.left, 0, sizeof(long) * 2);
+    viewBox.right = screenSize[0];
+    viewBox.bottom = screenSize[1];
+    view->v68(&viewBox);
 
-    rect.left = 0.4f;
-    rect.right = 0.6f;
-    rect.top = 0.35f;
-    rect.bottom = 0.65f;
+    controlRect.left = 0.4f;
+    controlRect.right = 0.6f;
+    controlRect.top = 0.35f;
+    controlRect.bottom = 0.65f;
 
     m_menu = (void *)view->v35("ws_vmenu", 0x200, 0);
 
     (VAPI_EVENT_OF(view))(view, 0x385, (dword)m_menu, -1, "l", 0x87);
 
-    (VAPI_EVENT_OF(view))(view, 0x387, (dword)m_menu, -1, "s", 0x10, &rect);
+    (VAPI_EVENT_OF(view))(view, 0x387, (dword)m_menu, -1, "s", 0x10, &controlRect);
 
     (VAPI_EVENT_OF(view))(view, 0x388, (dword)m_menu, -1, "s", strlen("Tools Launcher") + 1, "Tools Launcher");
 
     (VAPI_EVENT_OF(view))(view, 0x38A, (dword)m_menu, -1, "ll", 3, m_api);
 
-    char **p = g_items;
+    char **item = g_items;
 
-    while ((long)p < (long)(g_items + 9))
+    while ((long)item < (long)(g_items + 9))
     {
-        (VAPI_EVENT_OF(view))(view, 0x38B, (dword)m_menu, -1, "s", strlen(*p) + 1, *p);
-        ++p;
+        (VAPI_EVENT_OF(view))(view, 0x38B, (dword)m_menu, -1, "s", strlen(*item) + 1, *item);
+        ++item;
     }
 
     view->v30(4);
 
-    SetCursorPos((long)(size[0] * rect.right), (long)(size[1] * rect.top));
+    SetCursorPos((long)(screenSize[0] * controlRect.right), (long)(screenSize[1] * controlRect.top));
 
-    size[0] /= 2;
-    size[1] /= 2;
-    m_api->v77(4, size);
-    m_api->v77(1, size);
+    screenSize[0] /= 2;
+    screenSize[1] /= 2;
+    m_api->v77(4, screenSize);
+    m_api->v77(1, screenSize);
 
     m_page = -1;
     return 1;
@@ -231,16 +231,16 @@ void *TOOLS_LAUNCHER::Load(char *name)
     if (!view)
         return (void *)-1;
 
-    long size[2];
+    long screenSize[2];
 
-    view->v29(size);
+    view->v29(screenSize);
 
-    LAUNCHER_VIEW box;
-    box.mode = 1;
-    memset(&box.left, 0, sizeof(long) * 2);
-    box.right = size[0];
-    box.bottom = size[1];
-    view->v68(&box);
+    LAUNCHER_VIEW viewBox;
+    viewBox.mode = 1;
+    memset(&viewBox.left, 0, sizeof(long) * 2);
+    viewBox.right = screenSize[0];
+    viewBox.bottom = screenSize[1];
+    view->v68(&viewBox);
 
     void *handle = (void *)view->v35(name, 0x200, 0);
     m_handle[0] = handle;
