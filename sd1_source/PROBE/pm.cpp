@@ -22,13 +22,13 @@ struct LAYOUT
     char m_pad[0x74];
     VAPI *m_api;
     SERVICE *m_service;
-    dword m_8C;
+    dword unk_8C;
     char m_text[0x100];
     dword m_child;
     dword m_color;
     long m_direction;
     float m_value;
-    dword m_1A0;
+    dword unk_1A0;
     dword m_ready;
     dword m_flags;
     long m_width;
@@ -36,12 +36,12 @@ struct LAYOUT
     dword m_texture;
     RECT_F m_rect;
     RECT_F m_fillRect;
-    dword m_1D8;
-    dword m_1DC;
-    dword m_1E0;
+    dword unk_1D8;
+    dword unk_1DC;
+    dword unk_1E0;
     long m_owner;
-    dword m_1E8;
-    dword m_1EC;
+    dword unk_1E8;
+    dword unk_1EC;
     dword m_user;
 
     void SetText();
