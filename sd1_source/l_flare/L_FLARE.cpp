@@ -42,7 +42,7 @@ dword L_FLARE::Init(void *api)
     for (int i = 0; i < 4; i++)
     {
         wsprintfA(textureName, "lensflare%d.tf", i);
-        m_tex[i] = (long)m_renderer->LoadTextureResource((dword)textureName);
+        m_tex[i] = m_renderer->LoadTextureResource((dword)textureName);
         if (m_tex[i] < 0)
             return 0;
     }

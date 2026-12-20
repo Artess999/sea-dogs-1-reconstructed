@@ -71,11 +71,11 @@ dword RAIN::Init(void *api)
 
     m_sea = (SEA_HEIGHT_API *)m_api->v40(seaId);
 
-    m_splashTexture = (long)m_service->LoadTextureResource((dword) "spl_rain.tf");
+    m_splashTexture = m_service->LoadTextureResource((dword) "spl_rain.tf");
     if (m_splashTexture < 0)
         return 0;
 
-    m_dropTexture = (long)m_service->LoadTextureResource((dword) "cloud.tf");
+    m_dropTexture = m_service->LoadTextureResource((dword) "cloud.tf");
     if (m_dropTexture < 0)
         return 0;
 
@@ -84,7 +84,7 @@ dword RAIN::Init(void *api)
     for (int dropIndex = 0; dropIndex < m_dropCount; ++dropIndex)
         m_drops[dropIndex] = originDrop;
 
-    m_handle = (long)m_sound->PlaySoundByName("rain", 0, 1);
+    m_handle = m_sound->PlaySoundByName("rain", 0, 1);
     return 1;
 }
 

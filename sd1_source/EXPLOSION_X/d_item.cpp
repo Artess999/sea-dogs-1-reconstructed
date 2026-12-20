@@ -34,7 +34,7 @@ dword EXPLOSION_X_ITEM::Init(void *api, void *parent)
     }
 
     if (g_fireTexture == -1)
-        g_fireTexture = (long)m_service->LoadTextureResource((dword) "fire.tf");
+        g_fireTexture = m_service->LoadTextureResource((dword) "fire.tf");
 
     m_sparkState = (EXPLOSION_X_SPARK_STATE *)parent;
     return 1;

@@ -24,7 +24,7 @@ dword SHELF::Init(void *api)
     if (!m_service)
         return 0;
 
-    m_texture = (long)m_service->LoadTextureResource((dword) "shelf.tf");
+    m_texture = m_service->LoadTextureResource((dword) "shelf.tf");
     m_flags = 0x41;
     return 1;
 }
@@ -402,7 +402,7 @@ dword SHELF::ProcessMessage(LPBYTE pData)
     if (messageHead.type == 0x0D)
     {
         SHELF_MESSAGE_0D *payload = (SHELF_MESSAGE_0D *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
-        m_texture = (long)m_service->LoadTextureResource((dword)payload->name);
+        m_texture = m_service->LoadTextureResource((dword)payload->name);
     }
 
     return 0;

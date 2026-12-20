@@ -441,7 +441,7 @@ dword DIALOG_TERMINAL::Init(void *api_)
         m_charWidths[i] = m_api->v93(glyphText);
     }
 
-    m_buttonTexture = (long)m_service->LoadTextureResource((dword)g_buttonTexture);
+    m_buttonTexture = m_service->LoadTextureResource((dword)g_buttonTexture);
     unk_25CE8 = 0;
     unk_25D70 = -1;
     Layout(0.0f);
@@ -454,7 +454,7 @@ dword DIALOG_TERMINAL::Init(void *api_)
     for (int textureIndex = 0; textureIndex < 4; ++textureIndex)
     {
         sprintf(texturePath, g_fmtDialogTexture, textureIndex);
-        m_textures[textureIndex] = (long)m_service->LoadTextureResource((dword)texturePath);
+        m_textures[textureIndex] = m_service->LoadTextureResource((dword)texturePath);
     }
 
     m_api->v62(1, m_id, 0);

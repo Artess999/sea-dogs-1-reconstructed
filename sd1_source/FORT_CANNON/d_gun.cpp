@@ -21,7 +21,7 @@ void FORT_CANNON_GUN::Launch(float x, float y, float z, float vx, float vy, floa
 {
     if (m_handle == -1)
     {
-        m_handle = (long)m_service->AddLight();
+        m_handle = m_service->AddLight();
         if (m_handle < 0)
             return;
         RENDER_NODE *node = (RENDER_NODE *)m_service->GetLight((dword)m_handle);

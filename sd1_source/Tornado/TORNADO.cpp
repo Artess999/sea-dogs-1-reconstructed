@@ -43,10 +43,10 @@ dword TORNADO::Init(void *api)
         return 0;
 
     if (g_tornadoTex == -1)
-        g_tornadoTex = (long)m_renderer->LoadTextureResource((dword) "tornado.tf");
+        g_tornadoTex = m_renderer->LoadTextureResource((dword) "tornado.tf");
 
     if (g_smokeTex == -1)
-        g_smokeTex = (long)m_renderer->LoadTextureResource((dword) "smoke.tf");
+        g_smokeTex = m_renderer->LoadTextureResource((dword) "smoke.tf");
 
     m_smoke = new TORNADO_SMOKE(g_tornadoTex);
     ResetWind();

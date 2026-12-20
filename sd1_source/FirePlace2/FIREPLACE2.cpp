@@ -84,7 +84,7 @@ dword FIREPLACE2::Init(void *api)
         return 0;
 
     m_flags = 0x19;
-    m_textureHandle = (long)m_renderer->LoadTextureResource((dword) "fire2.tf");
+    m_textureHandle = m_renderer->LoadTextureResource((dword) "fire2.tf");
     if (m_textureHandle <= 0)
         return 0;
 
@@ -241,7 +241,7 @@ dword FIREPLACE2::ProcessMessage(LPBYTE pData)
         state->colour = colour;
         m_renderer->ResetLayerLights();
 
-        m_secondNodeHandle = (long)m_renderer->AddLight();
+        m_secondNodeHandle = m_renderer->AddLight();
         if (m_secondNodeHandle >= 0)
         {
             float farNodeZ = nodeZ + 0.7f;

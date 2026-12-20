@@ -98,7 +98,7 @@ dword WSPOPUP::Init(void *api)
     long screenSize[2];
     m_api->v29(screenSize);
 
-    m_panelTexture = (long)m_service->LoadTextureResource((dword)g_panelTexture);
+    m_panelTexture = m_service->LoadTextureResource((dword)g_panelTexture);
 
     m_panelRect.left = 0;
     m_panelRect.top = 0;

@@ -36,7 +36,7 @@ dword LIGHTNING::Init(void *api)
         return 0;
 
     m_flags = 9;
-    m_texture = (long)m_service->LoadTextureResource((dword) "lightning.tf");
+    m_texture = m_service->LoadTextureResource((dword) "lightning.tf");
     if (m_texture <= 0)
         return 0;
 

@@ -51,20 +51,20 @@ dword BALLISTIC::Init(void *api)
     m_projectileKind = 0;
 
     if (g_textures[0] == -1)
-        g_textures[0] = (long)m_service->LoadTextureResource((dword) "cannonball.tf");
+        g_textures[0] = m_service->LoadTextureResource((dword) "cannonball.tf");
     if (g_textures[1] == -1)
-        g_textures[1] = (long)m_service->LoadTextureResource((dword) "bl_plsm.tf");
+        g_textures[1] = m_service->LoadTextureResource((dword) "bl_plsm.tf");
     if (g_textures[2] == -1)
-        g_textures[2] = (long)m_service->LoadTextureResource((dword) "shrapnel.tf");
+        g_textures[2] = m_service->LoadTextureResource((dword) "shrapnel.tf");
     if (g_textures[3] == -1)
-        g_textures[3] = (long)m_service->LoadTextureResource((dword) "bl_shrp.tf");
+        g_textures[3] = m_service->LoadTextureResource((dword) "bl_shrp.tf");
     if (g_textures[4] == -1)
     {
         g_textures[4] = (long)m_api->v06(1, (char *)"gantel.cff");
         g_resource.m_api = m_api;
     }
     if (g_textures[5] == -1)
-        g_textures[5] = (long)m_service->LoadTextureResource((dword) "fire.tf");
+        g_textures[5] = m_service->LoadTextureResource((dword) "fire.tf");
 
     return 1;
 }
@@ -198,7 +198,7 @@ dword BALLISTIC::ProcessMessage(LPBYTE pData)
                 if (m_specialShot)
                 {
                     m_damage *= 100.0f;
-                    m_spriteTexture = (long)m_service->LoadTextureResource((dword) "bl_plsm.tf");
+                    m_spriteTexture = m_service->LoadTextureResource((dword) "bl_plsm.tf");
                     m_specialShot = 1;
                 }
                 else
@@ -213,8 +213,8 @@ dword BALLISTIC::ProcessMessage(LPBYTE pData)
         }
 
         if (m_handle != -1)
-            m_radius = (float)m_service->GetBounds(reinterpret_cast<const float &>(m_handle),
-                                                   PointerBitsToFloat(m_boundsB), PointerBitsToFloat(m_boundsA));
+            m_radius = m_service->GetBounds(reinterpret_cast<const float &>(m_handle), PointerBitsToFloat(m_boundsB),
+                                            PointerBitsToFloat(m_boundsA));
         else
             m_radius = 0.4f;
 

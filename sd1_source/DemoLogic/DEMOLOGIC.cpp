@@ -353,9 +353,9 @@ dword DEMOLOGIC::Load(const char *name)
 
                         model->flags |= 0x402;
                         model->texture = handle;
-                        model->meshRadius = (float)m_renderService->GetBounds(reinterpret_cast<const float &>(handle),
-                                                                              PointerBitsToFloat(model->boundsB),
-                                                                              PointerBitsToFloat(model->boundsA));
+                        model->meshRadius = m_renderService->GetBounds(reinterpret_cast<const float &>(handle),
+                                                                       PointerBitsToFloat(model->boundsB),
+                                                                       PointerBitsToFloat(model->boundsA));
                         model->unk_128[0] = 0;
                         model->unk_128[1] = 0;
                         model->unk_128[2] = 0;

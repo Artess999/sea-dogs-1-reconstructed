@@ -72,7 +72,7 @@ dword FAKEL2::Init(void *api)
 
     m_flags = 0x19;
 
-    m_texture = (long)m_renderService->LoadTextureResource((dword) "fire1.tf");
+    m_texture = m_renderService->LoadTextureResource((dword) "fire1.tf");
     if (m_texture <= 0)
         return 0;
 

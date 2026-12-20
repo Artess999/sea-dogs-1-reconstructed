@@ -192,8 +192,11 @@ __inline int PointerToInt(void *pointer)
     return DwordToInt((dword)pointer);
 }
 
-// Bit-preserving conversions for interface slots whose ABI carries pointers
-// or FP scalars in a generic 32-bit slot.
+// Bit-preserving conversions for SERVICE slots whose reference ABI carries a
+// pointer or FP scalar in a generic 32-bit/float slot: DrawGridSprite's dword y
+// receives float bits, and GetBounds' float index/out slots receive dword and
+// pointer bits (see ENGINE_CORE_API::GetBounds). The parameter types stay in
+// correspondence with ICoreApi, so call sites need these unavoidable ABI casts.
 __inline dword FloatBitsToDword(float value)
 {
     union

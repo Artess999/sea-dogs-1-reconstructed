@@ -497,9 +497,9 @@ int ISLAND::LoadModels()
                         if (i < 2 && (int)tex < 0 && rec->name[0])
                             resultFlag = 0;
                         setupEntity->m_flags |= 0x402;
-                        setupEntity->m_radius = (float)m_service2->GetBounds(
-                            reinterpret_cast<const float &>(tex), PointerBitsToFloat(setupEntity->m_boundsB),
-                            PointerBitsToFloat(setupEntity->m_boundsA));
+                        setupEntity->m_radius = m_service2->GetBounds(reinterpret_cast<const float &>(tex),
+                                                                      PointerBitsToFloat(setupEntity->m_boundsB),
+                                                                      PointerBitsToFloat(setupEntity->m_boundsA));
                         setupEntity->unk_128 = 0;
                         setupEntity->unk_12C = 0;
                         setupEntity->unk_130 = 0;
@@ -515,9 +515,9 @@ int ISLAND::LoadModels()
                     {
                         setupEntity->m_flags |= 1;
                         setupEntity->m_texHandle = (dword)-1;
-                        setupEntity->m_radius = (float)m_service2->GetBounds(
-                            DwordBitsToFloat((dword)-1), PointerBitsToFloat(setupEntity->m_boundsB),
-                            PointerBitsToFloat(setupEntity->m_boundsA));
+                        setupEntity->m_radius = m_service2->GetBounds(DwordBitsToFloat((dword)-1),
+                                                                      PointerBitsToFloat(setupEntity->m_boundsB),
+                                                                      PointerBitsToFloat(setupEntity->m_boundsA));
                         setupEntity->unk_128 = 0;
                         setupEntity->unk_12C = 0;
                         setupEntity->unk_130 = 0;

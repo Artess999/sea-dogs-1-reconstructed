@@ -74,7 +74,7 @@ dword FIRE1::Init(void *api)
         return 0;
 
     m_flags = 0x19;
-    m_textureHandle = (long)m_renderer->LoadTextureResource((dword) "fire2.tf");
+    m_textureHandle = m_renderer->LoadTextureResource((dword) "fire2.tf");
     if (m_textureHandle <= 0)
         return 0;
 
@@ -240,7 +240,7 @@ dword FIRE1::ProcessMessage(LPBYTE pData)
         state->m_colourZ = colour.z;
         m_renderer->ResetLayerLights();
 
-        m_firstNodeHandle = (long)m_renderer->AddLight();
+        m_firstNodeHandle = m_renderer->AddLight();
         if (m_firstNodeHandle >= 0)
         {
             RENDER_NODE_UNION *node = (RENDER_NODE_UNION *)m_renderer->GetLight((dword)m_firstNodeHandle);
@@ -255,7 +255,7 @@ dword FIRE1::ProcessMessage(LPBYTE pData)
             node->colour = colour;
         }
 
-        m_secondNodeHandle = (long)m_renderer->AddLight();
+        m_secondNodeHandle = m_renderer->AddLight();
         if (m_secondNodeHandle >= 0)
         {
             pos.z += 0.7f;
@@ -277,7 +277,7 @@ dword FIRE1::ProcessMessage(LPBYTE pData)
     m_dir.y = 1.0f;
     m_dir.z = 0.0f;
 
-    m_soundHandle = (long)m_service2->PlaySoundByName("fire_tn", (dword)pos.f, 1);
+    m_soundHandle = m_service2->PlaySoundByName("fire_tn", (dword)pos.f, 1);
     m_ready = 1;
     return 1;
 }

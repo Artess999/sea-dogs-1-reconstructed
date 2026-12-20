@@ -239,14 +239,14 @@ void CINEMASUN::Apply()
                                sunDirection.y, sunDirection.z, m_current.m_skyBrightArea);
     }
 
-    m_textureSun = (long)m_renderer->LoadTextureResource((dword)m_current.m_textureSun);
-    m_textureMoon = (long)m_renderer->LoadTextureResource((dword)m_current.m_textureMoon);
+    m_textureSun = m_renderer->LoadTextureResource((dword)m_current.m_textureSun);
+    m_textureMoon = m_renderer->LoadTextureResource((dword)m_current.m_textureMoon);
 
     long skyHandle = (long)m_api->v42(g_skyAgain, 0);
     CINEMASUN_SKY *sky = (CINEMASUN_SKY *)m_api->v40(skyHandle);
     if (sky)
     {
-        long skyTexture = (long)m_renderer->LoadTextureResource((dword)m_current.m_textureSky);
+        long skyTexture = m_renderer->LoadTextureResource((dword)m_current.m_textureSky);
         if (skyTexture >= 0)
             sky->m_texture = skyTexture;
     }
@@ -255,7 +255,7 @@ void CINEMASUN::Apply()
     SEA_SURFACE_API *sea = (SEA_SURFACE_API *)m_api->v40(seaHandle);
     if (sea)
     {
-        long seaTexture = (long)m_renderer->LoadTextureResource((dword)m_current.m_textureSea);
+        long seaTexture = m_renderer->LoadTextureResource((dword)m_current.m_textureSea);
         if (seaTexture >= 0)
             sea->s12((dword)seaTexture);
     }
