@@ -6,7 +6,7 @@
 #include <math.h>
 #include "SHELF.h"
 
-static void __fastcall GenerateHeights(int x1, int y1, int x2, int y2);
+static void __fastcall GenerateHeights(int xMin, int yMin, int xMax, int yMax);
 
 __declspec(dllexport) Entity *CreateEntity()
 {
@@ -30,16 +30,16 @@ dword SHELF::Init(void *api)
 
 SHELF::SHELF()
 {
-    m_10 = -1;
-    m_94 = 0.5f;
-    m_98 = 0.5f;
-    m_9C = 1.0f;
-    m_A0 = 0;
-    m_B0 = 0x10;
-    m_AC = 0.5f;
+    unk_10 = -1;
+    unk_94 = 0.5f;
+    unk_98 = 0.5f;
+    m_uvScale = 1.0f;
+    unk_A0 = 0;
+    m_gridCells = 0x10;
+    m_cellSize = 0.5f;
     m_mesh.mode = 0;
-    m_mesh.m_14 = 0;
-    m_mesh.m_18 = 0;
+    m_mesh.unk_14 = 0;
+    m_mesh.unk_18 = 0;
     m_mesh.vertexCount = 357;
     m_mesh.triangleCount = 640;
     m_mesh.vertices = new SHELF_VERTEX[m_mesh.vertexCount];
@@ -51,14 +51,16 @@ SHELF::SHELF()
     g_height[0] = 0;
     GenerateHeights(0, 0, 256, 256);
 
-    byte *p = g_height;
+    byte *heightData = g_height;
     for (int y = 0; y < 256; ++y)
     {
         for (int x = 0; x < 256; ++x)
         {
-            p[(((y) & 0xFF) << 8) + ((x) & 0xFF)] =
-                (byte)((p[(((y + 1) & 0xFF) << 8) + ((x) & 0xFF)] + p[(((y - 1) & 0xFF) << 8) + ((x) & 0xFF)]
-                        + p[(((y) & 0xFF) << 8) + ((x + 1) & 0xFF)] + p[(((y) & 0xFF) << 8) + ((x - 1) & 0xFF)])
+            heightData[(((y) & 0xFF) << 8) + ((x) & 0xFF)] =
+                (byte)((heightData[(((y + 1) & 0xFF) << 8) + ((x) & 0xFF)]
+                        + heightData[(((y - 1) & 0xFF) << 8) + ((x) & 0xFF)]
+                        + heightData[(((y) & 0xFF) << 8) + ((x + 1) & 0xFF)]
+                        + heightData[(((y) & 0xFF) << 8) + ((x - 1) & 0xFF)])
                        >> 2);
         }
     }
@@ -68,319 +70,321 @@ SHELF::SHELF()
 // compiler emits its dynamic initializer beside the module functions.
 inline VEC3 MakeZeroVec()
 {
-    VEC3 v;
-    v.x = 0.0f;
-    v.y = 0.0f;
-    v.z = 0.0f;
-    return v;
+    VEC3 zeroVec;
+    zeroVec.x = 0.0f;
+    zeroVec.y = 0.0f;
+    zeroVec.z = 0.0f;
+    return zeroVec;
 }
 
 static VEC3 g_zero = MakeZeroVec();
 
 byte *g_height;
 
-static inline VEC3 operator+(const VEC3 &a, const VEC3 &b)
+static inline VEC3 operator+(const VEC3 &left, const VEC3 &right)
 {
-    VEC3 r;
-    r.x = a.x + b.x;
-    r.y = a.y + b.y;
-    r.z = a.z + b.z;
-    return r;
+    VEC3 sum;
+    sum.x = left.x + right.x;
+    sum.y = left.y + right.y;
+    sum.z = left.z + right.z;
+    return sum;
 }
 
-static inline VEC3 operator*(const VEC3 &a, float f)
+static inline VEC3 operator*(const VEC3 &vec, float scale)
 {
-    VEC3 r;
-    r.x = a.x * f;
-    r.y = a.y * f;
-    r.z = a.z * f;
-    return r;
+    VEC3 product;
+    product.x = vec.x * scale;
+    product.y = vec.y * scale;
+    product.z = vec.z * scale;
+    return product;
 }
 
-static inline void MakeEdgeVertex(SHELF_VERTEX *dst, SHELF_VERTEX *src, VEC3 cam, SHELF *self)
+static inline void MakeEdgeVertex(SHELF_VERTEX *dstVertex, SHELF_VERTEX *srcVertex, VEC3 cameraPos, SHELF *shelf)
 {
-    VEC3 pos = src->pos;
-    dst->color = 0;
-    dst->color2 = 0xFF000000;
-    float dx = pos.x - cam.x;
-    float dy = 0.0f;
-    float dz = pos.z - cam.z;
-    float len = (float)sqrt(dx * dx + dy * dy + dz * dz);
+    VEC3 sourcePos = srcVertex->pos;
+    dstVertex->color = 0;
+    dstVertex->color2 = 0xFF000000;
+    float deltaX = sourcePos.x - cameraPos.x;
+    float deltaY = 0.0f;
+    float deltaZ = sourcePos.z - cameraPos.z;
+    float distance = (float)sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
 
-    VEC3 norm;
-    norm.x = dx / len;
-    norm.y = dy / len;
-    norm.z = dz / len;
+    VEC3 normal;
+    normal.x = deltaX / distance;
+    normal.y = deltaY / distance;
+    normal.z = deltaZ / distance;
 
-    VEC3 off;
-    off.x = cam.x;
-    off.y = pos.y;
-    off.z = cam.z;
-    VEC3 out = norm * 1000.0f + off;
-    dst->pos = out;
+    VEC3 offset;
+    offset.x = cameraPos.x;
+    offset.y = sourcePos.y;
+    offset.z = cameraPos.z;
+    VEC3 projectedPos = normal * 1000.0f + offset;
+    dstVertex->pos = projectedPos;
 
-    dst->u = self->m_9C * dst->x;
-    dst->v = dst->z * self->m_9C;
+    dstVertex->u = shelf->m_uvScale * dstVertex->x;
+    dstVertex->v = dstVertex->z * shelf->m_uvScale;
 }
 
-dword SHELF::f4(dword a, dword b)
+dword SHELF::f4(dword, dword)
 {
 
-    SHELF_VIEW *view = (SHELF_VIEW *)m_api->v75(0);
-    VEC3 cam = view->pos;
+    SHELF_VIEW *cameraView = (SHELF_VIEW *)m_api->v75(0);
+    VEC3 cameraPos = cameraView->pos;
 
-    float matrix[16];
-    memset(matrix, 0, sizeof(matrix));
-    matrix[0] = matrix[5] = matrix[10] = 1.0f;
-    m_service->v35(matrix);
+    float viewMatrix[16];
+    memset(viewMatrix, 0, sizeof(viewMatrix));
+    viewMatrix[0] = viewMatrix[5] = viewMatrix[10] = 1.0f;
+    m_service->v35(viewMatrix);
 
     SHELF_ISLAND *island = (SHELF_ISLAND *)m_api->v40(m_api->v42((char *)"ISLAND", 0));
 
-    float radius2;
-    int quads = (island == 0);
+    float islandRadiusSq;
+    int useBillboard = (island == 0);
     if (island)
     {
-        radius2 = island->rx * island->rx + island->rz * island->rz;
-        float dx = cam.z - island->z;
-        float dz = cam.x - island->x;
-        if (dx * dx + dz * dz - radius2 > 250.0f)
-            quads = true;
+        islandRadiusSq = island->rx * island->rx + island->rz * island->rz;
+        float islandDeltaZ = cameraPos.z - island->z;
+        float islandDeltaX = cameraPos.x - island->x;
+        if (islandDeltaZ * islandDeltaZ + islandDeltaX * islandDeltaX - islandRadiusSq > 250.0f)
+            useBillboard = true;
     }
 
-    if (quads)
+    if (useBillboard)
     {
-        TEXTURED_VERTEX3 faces[3];
-        faces[0].y = -5.5f;
-        faces[0].color = 0;
-        faces[0].back = 0xFF000000;
-        faces[1].y = -5.5f;
-        faces[1].color = 0;
-        faces[1].back = 0xFF000000;
-        faces[2].y = -5.5f;
-        faces[2].color = 0;
-        faces[2].back = 0xFF000000;
+        TEXTURED_VERTEX3 billboardFaces[3];
+        billboardFaces[0].y = -5.5f;
+        billboardFaces[0].color = 0;
+        billboardFaces[0].back = 0xFF000000;
+        billboardFaces[1].y = -5.5f;
+        billboardFaces[1].color = 0;
+        billboardFaces[1].back = 0xFF000000;
+        billboardFaces[2].y = -5.5f;
+        billboardFaces[2].color = 0;
+        billboardFaces[2].back = 0xFF000000;
 
-        float angle = -view->angle;
-        float ca = (float)cos(angle);
-        float sa = (float)sin(angle);
-        float f0 = ca * -1000.0f;
-        float f1 = sa * -1000.0f;
+        float billboardAngle = -cameraView->yaw;
+        float cosAngle = (float)cos(billboardAngle);
+        float sinAngle = (float)sin(billboardAngle);
+        float negCosOffset = cosAngle * -1000.0f;
+        float negSinOffset = sinAngle * -1000.0f;
 
-        faces[0].x = f0 - f1 + cam.x;
-        faces[0].z = f1 + f0 + cam.z;
-        faces[0].tw = faces[0].x;
-        faces[0].th = faces[0].z;
+        billboardFaces[0].x = negCosOffset - negSinOffset + cameraPos.x;
+        billboardFaces[0].z = negSinOffset + negCosOffset + cameraPos.z;
+        billboardFaces[0].tw = billboardFaces[0].x;
+        billboardFaces[0].th = billboardFaces[0].z;
 
-        float g0 = ca * 1000.0f;
-        faces[1].x = g0 - f1 + cam.x;
-        faces[1].tw = faces[1].x;
-        float g1 = sa * 1000.0f;
-        faces[1].z = f0 + g1 + cam.z;
-        faces[1].th = faces[1].z;
-        faces[2].x = g0 - g1 + cam.x;
-        faces[2].z = g1 + cam.z + g0;
-        faces[2].tw = faces[2].x;
-        faces[2].th = faces[2].z;
+        float posCosOffset = cosAngle * 1000.0f;
+        billboardFaces[1].x = posCosOffset - negSinOffset + cameraPos.x;
+        billboardFaces[1].tw = billboardFaces[1].x;
+        float posSinOffset = sinAngle * 1000.0f;
+        billboardFaces[1].z = negCosOffset + posSinOffset + cameraPos.z;
+        billboardFaces[1].th = billboardFaces[1].z;
+        billboardFaces[2].x = posCosOffset - posSinOffset + cameraPos.x;
+        billboardFaces[2].z = posSinOffset + cameraPos.z + posCosOffset;
+        billboardFaces[2].tw = billboardFaces[2].x;
+        billboardFaces[2].th = billboardFaces[2].z;
 
-        m_service->v10((dword)m_texture, &faces[0], 1);
+        m_service->v10((dword)m_texture, &billboardFaces[0], 1);
 
-        faces[1] = faces[2];
-        faces[2].x = f0 - g1 + cam.x;
-        faces[2].z = f1 + cam.z + g0;
-        faces[2].y = -5.5f;
-        faces[2].tw = faces[2].x;
-        faces[2].th = faces[2].z;
-        faces[2].color = 0;
-        faces[2].back = 0xFF000000;
+        billboardFaces[1] = billboardFaces[2];
+        billboardFaces[2].x = negCosOffset - posSinOffset + cameraPos.x;
+        billboardFaces[2].z = negSinOffset + cameraPos.z + posCosOffset;
+        billboardFaces[2].y = -5.5f;
+        billboardFaces[2].tw = billboardFaces[2].x;
+        billboardFaces[2].th = billboardFaces[2].z;
+        billboardFaces[2].color = 0;
+        billboardFaces[2].back = 0xFF000000;
 
-        m_service->v10((dword)m_texture, &faces[0], 1);
+        m_service->v10((dword)m_texture, &billboardFaces[0], 1);
         return 1;
     }
 
-    int stride = m_B0 + 1;
-    int half = m_B0 >> 1;
-    SHELF_VERTEX *v = m_mesh.vertices;
-    int startX = (int)(cam.x / m_AC) - half;
-    int startZ = (int)(cam.z / m_AC) - half;
-    for (int z = startZ; z < startZ + stride; ++z)
+    int vertexStride = m_gridCells + 1;
+    int halfCells = m_gridCells >> 1;
+    SHELF_VERTEX *vertex = m_mesh.vertices;
+    int startX = (int)(cameraPos.x / m_cellSize) - halfCells;
+    int startZ = (int)(cameraPos.z / m_cellSize) - halfCells;
+    for (int gridZ = startZ; gridZ < startZ + vertexStride; ++gridZ)
     {
-        float fz = (float)z * m_AC;
-        for (int x = startX; x < startX + stride; ++x)
+        float worldZ = (float)gridZ * m_cellSize;
+        for (int gridX = startX; gridX < startX + vertexStride; ++gridX)
         {
-            int rowBase = (z & 0xFF) << 8;
-            float fx = (float)x * m_AC;
-            int h = g_height[rowBase + (x & 0xFF)];
+            int rowOffset = (gridZ & 0xFF) << 8;
+            float worldX = (float)gridX * m_cellSize;
+            int height = g_height[rowOffset + (gridX & 0xFF)];
 
-            VEC3 pos;
-            pos.x = fx;
-            pos.y = (float)(-(h * 0.005 + 0.2));
-            pos.z = fz;
-            v->pos = pos;
-            v->u = v->x * m_9C;
-            v->v = v->z * m_9C;
+            VEC3 worldPos;
+            worldPos.x = worldX;
+            worldPos.y = (float)(-(height * 0.005 + 0.2));
+            worldPos.z = worldZ;
+            vertex->pos = worldPos;
+            vertex->u = vertex->x * m_uvScale;
+            vertex->v = vertex->z * m_uvScale;
 
-            float dx = v->x - island->x;
-            float dz = v->z - island->z;
-            float dist2 = dx * dx + dz * dz;
-            if (dist2 >= radius2)
+            float islandDeltaX = vertex->x - island->x;
+            float islandDeltaZ = vertex->z - island->z;
+            float distanceSq = islandDeltaX * islandDeltaX + islandDeltaZ * islandDeltaZ;
+            if (distanceSq >= islandRadiusSq)
             {
-                float heightFactor = (float)((dist2 - radius2) * -0.001f);
-                v->y = (float)(v->y - (1.0 - exp(heightFactor)) * 10.0);
+                float heightExpArg = (float)((distanceSq - islandRadiusSq) * -0.001f);
+                vertex->y = (float)(vertex->y - (1.0 - exp(heightExpArg)) * 10.0);
             }
 
-            float dx2 = v->x - cam.x;
-            float dy2 = v->y - cam.y;
-            float dz2 = v->z - cam.z;
-            float fog = (float)sqrt(dx2 * dx2 + dy2 * dy2 + dz2 * dz2) * v->y * -0.8f / dy2;
-            float fogScale = (float)exp(fog);
-            int c = (int)(fogScale * 255.0f);
-            v->color = c | (c << 8) | (c << 16);
-            v->color2 = 0xFF000000;
-            ++v;
+            float cameraDeltaX = vertex->x - cameraPos.x;
+            float cameraDeltaY = vertex->y - cameraPos.y;
+            float cameraDeltaZ = vertex->z - cameraPos.z;
+            float fogExponent =
+                (float)sqrt(cameraDeltaX * cameraDeltaX + cameraDeltaY * cameraDeltaY + cameraDeltaZ * cameraDeltaZ)
+                * vertex->y * -0.8f / cameraDeltaY;
+            float fogFactor = (float)exp(fogExponent);
+            int shade = (int)(fogFactor * 255.0f);
+            vertex->color = shade | (shade << 8) | (shade << 16);
+            vertex->color2 = 0xFF000000;
+            ++vertex;
         }
     }
 
-    SHELF_TRIANGLE *tri = m_mesh.triangles;
-    for (int i = 0; i < m_B0; ++i)
+    SHELF_TRIANGLE *triangle = m_mesh.triangles;
+    for (int rowIndex = 0; rowIndex < m_gridCells; ++rowIndex)
     {
-        int z = startZ + i;
-        int rowBase = i * stride;
-        for (int j = 0; j < m_B0; ++j)
+        int cellZ = startZ + rowIndex;
+        int rowBase = rowIndex * vertexStride;
+        for (int columnIndex = 0; columnIndex < m_gridCells; ++columnIndex)
         {
-            int flip = ((startX + j) ^ z) & 1;
-            int v0 = rowBase + j + flip;
-            int other = rowBase + j - flip;
+            int diagonalFlip = ((startX + columnIndex) ^ cellZ) & 1;
+            int vertexIndex = rowBase + columnIndex + diagonalFlip;
+            int otherIndex = rowBase + columnIndex - diagonalFlip;
 
-            tri->v[0] = v0;
-            tri->v[1 + flip] = stride + v0;
-            tri->v[2 - flip] = stride + other + 1;
-            tri->texture = m_texture;
-            tri++;
-            tri->v[0] = stride + other + 1;
-            tri->v[1 + flip] = other + 1;
-            tri->v[2 - flip] = v0;
-            tri->texture = m_texture;
-            tri++;
+            triangle->v[0] = vertexIndex;
+            triangle->v[1 + diagonalFlip] = vertexStride + vertexIndex;
+            triangle->v[2 - diagonalFlip] = vertexStride + otherIndex + 1;
+            triangle->texture = m_texture;
+            triangle++;
+            triangle->v[0] = vertexStride + otherIndex + 1;
+            triangle->v[1 + diagonalFlip] = otherIndex + 1;
+            triangle->v[2 - diagonalFlip] = vertexIndex;
+            triangle->texture = m_texture;
+            triangle++;
         }
     }
 
-    int edgeBase = stride * stride;
-    SHELF_VERTEX *srcPtr;
-    SHELF_VERTEX *dstPtr = m_mesh.vertices + edgeBase;
+    int skirtBase = vertexStride * vertexStride;
+    SHELF_VERTEX *srcVertexPtr;
+    SHELF_VERTEX *dstVertexPtr = m_mesh.vertices + skirtBase;
 
-    srcPtr = m_mesh.vertices;
-    for (int e1 = 0; e1 < stride; ++e1)
+    srcVertexPtr = m_mesh.vertices;
+    for (int topEdgeIndex = 0; topEdgeIndex < vertexStride; ++topEdgeIndex)
     {
-        MakeEdgeVertex(dstPtr, srcPtr, cam, this);
-        dstPtr++;
-        srcPtr++;
+        MakeEdgeVertex(dstVertexPtr, srcVertexPtr, cameraPos, this);
+        dstVertexPtr++;
+        srcVertexPtr++;
     }
 
     {
-        int k = 1;
-        for (int t1 = 0; t1 < m_B0; ++t1)
+        int skirtIndex = 1;
+        for (int topStripIndex = 0; topStripIndex < m_gridCells; ++topStripIndex)
         {
-            int v56 = edgeBase + k - 1;
-            int v55 = edgeBase + k;
-            tri->v[0] = v56;
-            tri->v[1] = k;
-            tri->v[2] = v55;
-            tri->texture = m_texture;
-            tri++;
-            tri->v[0] = k;
-            tri->v[1] = v56;
-            tri->v[2] = k - 1;
-            tri->texture = m_texture;
-            tri++;
-            ++k;
+            int prevSkirtIndex = skirtBase + skirtIndex - 1;
+            int currSkirtIndex = skirtBase + skirtIndex;
+            triangle->v[0] = prevSkirtIndex;
+            triangle->v[1] = skirtIndex;
+            triangle->v[2] = currSkirtIndex;
+            triangle->texture = m_texture;
+            triangle++;
+            triangle->v[0] = skirtIndex;
+            triangle->v[1] = prevSkirtIndex;
+            triangle->v[2] = skirtIndex - 1;
+            triangle->texture = m_texture;
+            triangle++;
+            ++skirtIndex;
         }
     }
 
-    srcPtr = m_mesh.vertices + edgeBase - 1;
-    for (int e2 = 0; e2 < stride; ++e2)
+    srcVertexPtr = m_mesh.vertices + skirtBase - 1;
+    for (int bottomEdgeIndex = 0; bottomEdgeIndex < vertexStride; ++bottomEdgeIndex)
     {
-        MakeEdgeVertex(dstPtr, srcPtr, cam, this);
-        dstPtr++;
-        srcPtr--;
+        MakeEdgeVertex(dstVertexPtr, srcVertexPtr, cameraPos, this);
+        dstVertexPtr++;
+        srcVertexPtr--;
     }
 
     {
-        int v68 = edgeBase + stride;
-        int v67 = edgeBase - 2;
-        int v120 = edgeBase - 1;
-        for (int t2 = 0; t2 < m_B0; ++t2)
+        int outerIndex = skirtBase + vertexStride;
+        int innerIndex = skirtBase - 2;
+        int trailingIndex = skirtBase - 1;
+        for (int bottomStripIndex = 0; bottomStripIndex < m_gridCells; ++bottomStripIndex)
         {
-            tri->v[0] = v68;
-            tri->v[1] = v67;
-            tri->v[2] = v68 + 1;
-            tri->texture = m_texture;
-            tri++;
-            tri->v[0] = v67;
-            tri->v[1] = v68;
-            tri->v[2] = v120;
-            tri->texture = m_texture;
-            tri++;
-            --v120;
-            --v67;
-            ++v68;
+            triangle->v[0] = outerIndex;
+            triangle->v[1] = innerIndex;
+            triangle->v[2] = outerIndex + 1;
+            triangle->texture = m_texture;
+            triangle++;
+            triangle->v[0] = innerIndex;
+            triangle->v[1] = outerIndex;
+            triangle->v[2] = trailingIndex;
+            triangle->texture = m_texture;
+            triangle++;
+            --trailingIndex;
+            --innerIndex;
+            ++outerIndex;
         }
     }
 
-    srcPtr = m_mesh.vertices + stride - 1;
-    for (int e3 = 0; e3 < stride; ++e3)
+    srcVertexPtr = m_mesh.vertices + vertexStride - 1;
+    for (int rightEdgeIndex = 0; rightEdgeIndex < vertexStride; ++rightEdgeIndex)
     {
-        MakeEdgeVertex(dstPtr, srcPtr, cam, this);
-        dstPtr++;
-        srcPtr += stride;
+        MakeEdgeVertex(dstVertexPtr, srcVertexPtr, cameraPos, this);
+        dstVertexPtr++;
+        srcVertexPtr += vertexStride;
     }
 
     {
-        int skirt = edgeBase + stride * 2;
-        int src = stride - 1;
-        int srcNext = stride + stride - 1;
-        for (int t3 = 0; t3 < m_B0; ++t3)
+        int skirtVertex = skirtBase + vertexStride * 2;
+        int srcIndex = vertexStride - 1;
+        int nextRowIndex = vertexStride + vertexStride - 1;
+        for (int rightStripIndex = 0; rightStripIndex < m_gridCells; ++rightStripIndex)
         {
-            tri->v[0] = skirt;
-            tri->v[1] = srcNext;
-            tri->v[2] = skirt + 1;
-            tri->texture = m_texture;
-            tri++;
-            tri->v[0] = srcNext;
-            tri->v[1] = skirt;
-            tri->v[2] = src;
-            tri->texture = m_texture;
-            tri++;
-            ++skirt;
-            src += stride;
-            srcNext += stride;
+            triangle->v[0] = skirtVertex;
+            triangle->v[1] = nextRowIndex;
+            triangle->v[2] = skirtVertex + 1;
+            triangle->texture = m_texture;
+            triangle++;
+            triangle->v[0] = nextRowIndex;
+            triangle->v[1] = skirtVertex;
+            triangle->v[2] = srcIndex;
+            triangle->texture = m_texture;
+            triangle++;
+            ++skirtVertex;
+            srcIndex += vertexStride;
+            nextRowIndex += vertexStride;
         }
     }
 
-    srcPtr = m_mesh.vertices + (stride - 1) * stride;
-    for (int e4 = 0; e4 < stride; ++e4)
+    srcVertexPtr = m_mesh.vertices + (vertexStride - 1) * vertexStride;
+    for (int leftEdgeIndex = 0; leftEdgeIndex < vertexStride; ++leftEdgeIndex)
     {
-        MakeEdgeVertex(dstPtr, srcPtr, cam, this);
-        dstPtr++;
-        srcPtr -= stride;
+        MakeEdgeVertex(dstVertexPtr, srcVertexPtr, cameraPos, this);
+        dstVertexPtr++;
+        srcVertexPtr -= vertexStride;
     }
 
     {
-        int skirt = edgeBase + stride * 3;
-        int src = stride * (stride - 1);
-        for (int t4 = 0; t4 < m_B0; ++t4)
+        int skirtVertex = skirtBase + vertexStride * 3;
+        int srcIndex = vertexStride * (vertexStride - 1);
+        for (int leftStripIndex = 0; leftStripIndex < m_gridCells; ++leftStripIndex)
         {
-            tri->v[0] = skirt;
-            tri->v[1] = src - stride;
-            tri->v[2] = skirt + 1;
-            tri->texture = m_texture;
-            tri++;
-            tri->v[0] = src - stride;
-            tri->v[1] = skirt;
-            tri->v[2] = src;
-            tri->texture = m_texture;
-            tri++;
-            skirt++;
-            src -= stride;
+            triangle->v[0] = skirtVertex;
+            triangle->v[1] = srcIndex - vertexStride;
+            triangle->v[2] = skirtVertex + 1;
+            triangle->texture = m_texture;
+            triangle++;
+            triangle->v[0] = srcIndex - vertexStride;
+            triangle->v[1] = skirtVertex;
+            triangle->v[2] = srcIndex;
+            triangle->texture = m_texture;
+            triangle++;
+            skirtVertex++;
+            srcIndex -= vertexStride;
         }
     }
 
@@ -393,8 +397,8 @@ dword SHELF::ProcessMessage(MESSAGE *message)
     if (!message)
         return 0;
 
-    MESSAGE_HEAD head = message->head;
-    if (head.type == 0x0D)
+    MESSAGE_HEAD messageHead = message->head;
+    if (messageHead.type == 0x0D)
     {
         SHELF_MESSAGE_0D *payload = (SHELF_MESSAGE_0D *)&message->reserved;
         m_texture = (long)m_service->v06(payload->name);
@@ -403,74 +407,74 @@ dword SHELF::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-static void __fastcall GenerateHeights(int x1, int y1, int x2, int y2)
+static void __fastcall GenerateHeights(int xMin, int yMin, int xMax, int yMax)
 {
-    if (x2 - x1 < 2)
+    if (xMax - xMin < 2)
         return;
 
-    int mx = (x1 + x2) >> 1;
-    int my = (y1 + y2) >> 1;
+    int midX = (xMin + xMax) >> 1;
+    int midY = (yMin + yMax) >> 1;
 
-    if (!g_height[(unsigned char)mx + (((unsigned char)y1) << 8)])
+    if (!g_height[(unsigned char)midX + (((unsigned char)yMin) << 8)])
     {
-        unsigned char a = g_height[(((unsigned char)y1) << 8) + (unsigned char)x1];
-        unsigned char b = g_height[(((unsigned char)y1) << 8) + (unsigned char)x2];
-        int v = ((a + b) >> 1) + ((((x2 - x1) * (rand() - 0x4000)) << 6) >> 15);
-        if (v < 1)
-            v = 1;
-        else if (v > 255)
-            v = 255;
-        g_height[(unsigned char)mx + (((unsigned char)y1) << 8)] = v;
+        unsigned char leftHeight = g_height[(((unsigned char)yMin) << 8) + (unsigned char)xMin];
+        unsigned char rightHeight = g_height[(((unsigned char)yMin) << 8) + (unsigned char)xMax];
+        int midpointHeight = ((leftHeight + rightHeight) >> 1) + ((((xMax - xMin) * (rand() - 0x4000)) << 6) >> 15);
+        if (midpointHeight < 1)
+            midpointHeight = 1;
+        else if (midpointHeight > 255)
+            midpointHeight = 255;
+        g_height[(unsigned char)midX + (((unsigned char)yMin) << 8)] = midpointHeight;
     }
 
-    if (!g_height[(unsigned char)x2 + (((unsigned char)my) << 8)])
+    if (!g_height[(unsigned char)xMax + (((unsigned char)midY) << 8)])
     {
-        unsigned char a = g_height[(unsigned char)x2 + (((unsigned char)y1) << 8)];
-        unsigned char b = g_height[(unsigned char)x2 + (((unsigned char)y2) << 8)];
-        int v = ((a + b) >> 1) + ((((x2 - x1) * (rand() - 0x4000)) << 6) >> 15);
-        if (v < 1)
-            v = 1;
-        else if (v > 255)
-            v = 255;
-        g_height[(unsigned char)x2 + (((unsigned char)my) << 8)] = v;
+        unsigned char topHeight = g_height[(unsigned char)xMax + (((unsigned char)yMin) << 8)];
+        unsigned char bottomHeight = g_height[(unsigned char)xMax + (((unsigned char)yMax) << 8)];
+        int midpointHeight = ((topHeight + bottomHeight) >> 1) + ((((xMax - xMin) * (rand() - 0x4000)) << 6) >> 15);
+        if (midpointHeight < 1)
+            midpointHeight = 1;
+        else if (midpointHeight > 255)
+            midpointHeight = 255;
+        g_height[(unsigned char)xMax + (((unsigned char)midY) << 8)] = midpointHeight;
     }
 
-    if (!g_height[(((unsigned char)y2) << 8) + (unsigned char)mx])
+    if (!g_height[(((unsigned char)yMax) << 8) + (unsigned char)midX])
     {
-        unsigned char a = g_height[(((unsigned char)y2) << 8) + (unsigned char)x1];
-        unsigned char b = g_height[(((unsigned char)y2) << 8) + (unsigned char)x2];
-        int v = ((a + b) >> 1) + ((((x2 - x1) * (rand() - 0x4000)) << 6) >> 15);
-        if (v < 1)
-            v = 1;
-        else if (v > 255)
-            v = 255;
-        g_height[(((unsigned char)y2) << 8) + (unsigned char)mx] = v;
+        unsigned char leftHeight = g_height[(((unsigned char)yMax) << 8) + (unsigned char)xMin];
+        unsigned char rightHeight = g_height[(((unsigned char)yMax) << 8) + (unsigned char)xMax];
+        int midpointHeight = ((leftHeight + rightHeight) >> 1) + ((((xMax - xMin) * (rand() - 0x4000)) << 6) >> 15);
+        if (midpointHeight < 1)
+            midpointHeight = 1;
+        else if (midpointHeight > 255)
+            midpointHeight = 255;
+        g_height[(((unsigned char)yMax) << 8) + (unsigned char)midX] = midpointHeight;
     }
 
-    if (!g_height[(((unsigned char)my) << 8) + (unsigned char)x1])
+    if (!g_height[(((unsigned char)midY) << 8) + (unsigned char)xMin])
     {
-        unsigned char a = g_height[(((unsigned char)y1) << 8) + (unsigned char)x1];
-        unsigned char b = g_height[(((unsigned char)y2) << 8) + (unsigned char)x1];
-        int v = ((a + b) >> 1) + ((((x2 - x1) * (rand() - 0x4000)) << 6) >> 15);
-        if (v < 1)
-            v = 1;
-        else if (v > 255)
-            v = 255;
-        g_height[(((unsigned char)my) << 8) + (unsigned char)x1] = v;
+        unsigned char topHeight = g_height[(((unsigned char)yMin) << 8) + (unsigned char)xMin];
+        unsigned char bottomHeight = g_height[(((unsigned char)yMax) << 8) + (unsigned char)xMin];
+        int midpointHeight = ((topHeight + bottomHeight) >> 1) + ((((xMax - xMin) * (rand() - 0x4000)) << 6) >> 15);
+        if (midpointHeight < 1)
+            midpointHeight = 1;
+        else if (midpointHeight > 255)
+            midpointHeight = 255;
+        g_height[(((unsigned char)midY) << 8) + (unsigned char)xMin] = midpointHeight;
     }
 
-    unsigned char *p = &g_height[(((unsigned char)my) << 8) + (unsigned char)mx];
-    if (!*p)
+    unsigned char *centerCellPtr = &g_height[(((unsigned char)midY) << 8) + (unsigned char)midX];
+    if (!*centerCellPtr)
     {
-        *p = (unsigned char)(((unsigned char)g_height[(((unsigned char)y1) << 8) + (unsigned char)x1]
-                              + (unsigned char)g_height[(((unsigned char)y1) << 8) + (unsigned char)x2]
-                              + (unsigned char)g_height[(((unsigned char)y2) << 8) + (unsigned char)x1]
-                              + (unsigned char)g_height[(((unsigned char)y2) << 8) + (unsigned char)x2])
-                             >> 2);
+        *centerCellPtr = (unsigned char)(((unsigned char)g_height[(((unsigned char)yMin) << 8) + (unsigned char)xMin]
+                                          + (unsigned char)g_height[(((unsigned char)yMin) << 8) + (unsigned char)xMax]
+                                          + (unsigned char)g_height[(((unsigned char)yMax) << 8) + (unsigned char)xMin]
+                                          + (unsigned char)g_height[(((unsigned char)yMax) << 8) + (unsigned char)xMax])
+                                         >> 2);
     }
 
-    GenerateHeights(x1, y1, mx, my);
-    GenerateHeights(mx, y1, x2, my);
-    GenerateHeights(mx, my, x2, y2);
-    GenerateHeights(x1, my, mx, y2);
+    GenerateHeights(xMin, yMin, midX, midY);
+    GenerateHeights(midX, yMin, xMax, midY);
+    GenerateHeights(midX, midY, xMax, yMax);
+    GenerateHeights(xMin, midY, midX, yMax);
 }

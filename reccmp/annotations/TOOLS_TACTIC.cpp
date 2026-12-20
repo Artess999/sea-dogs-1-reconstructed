@@ -418,395 +418,395 @@
 // __strcmpi
 
 // GLOBAL: TOOLS_TACTIC 0x1000e030
-int g_eventOwner;
+int g_widgetOwner;
 // GLOBAL: TOOLS_TACTIC 0x1000e034
-char aWsVradio[10];
+char g_strWidgetRadioClass[10];
 // GLOBAL: TOOLS_TACTIC 0x1000e040
-char aLl[3];
+char g_strRadioContextProp[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e044
-char asc_1000E044[2];
+char g_strRadioStyleProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e048
-char aS[2];
+char g_strRadioRectProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e04c
-char aWsButton[10];
+char g_strWidgetButtonClass[10];
 // GLOBAL: TOOLS_TACTIC 0x1000e058
-char aLl_0[3];
+char g_strButtonContextProp[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e05c
-char asc_1000E05C[2];
+char g_strButtonStyleProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e060
-char aS_0[2];
+char g_strButtonRectProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e064
-char aS_1[2];
+char g_strButtonTextProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e068
-char aWsVcheck[10];
+char g_strWidgetCheckClass[10];
 // GLOBAL: TOOLS_TACTIC 0x1000e074
-char aLl_1[3];
+char g_strCheckContextProp[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e078
-char asc_1000E078[2];
+char g_strCheckStyleProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e07c
-char aS_2[2];
+char g_strCheckRectProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e080
-char aWsEditstring[14];
+char g_strWidgetEditClass[14];
 // GLOBAL: TOOLS_TACTIC 0x1000e090
-char aLl_2[3];
+char g_strEditContextProp[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e094
-char asc_1000E094[2];
+char g_strEditStyleProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e098
-char aS_3[2];
+char g_strEditRectProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e09c
-char aS_4[2];
+char g_strEditTextProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e0a0
-char aWsProgress[12];
+char g_strWidgetProgressClass[12];
 // GLOBAL: TOOLS_TACTIC 0x1000e0ac
-char aLl_9[3];
+char g_strProgressContextProp[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e0b0
-char asc_1000E0B0[2];
+char g_strProgressStyleProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e0b4
-char aS_39[2];
+char g_strProgressRectProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e0b8
-char aLl_10[3];
+char g_strProgressExtraContextProp[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e0bc
-char aWsBackground[14];
+char g_strWidgetBackgroundClass[14];
 // GLOBAL: TOOLS_TACTIC 0x1000e0cc
-char aLl_3[3];
+char g_strBackgroundContextProp[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e0d0
-char asc_1000E0D0[2];
+char g_strBackgroundStyleProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e0d4
-char aS_5[2];
+char g_strBackgroundRectProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e0d8
-char aWsSpin[8];
+char g_strWidgetSpinClass[8];
 // GLOBAL: TOOLS_TACTIC 0x1000e0e0
-char aLl_4[3];
+char g_strSpinContextProp[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e0e4
-char asc_1000E0E4[2];
+char g_strSpinStyleProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e0e8
-char aS_6[2];
+char g_strSpinRectProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e0ec
-char aLll[4];
+char g_strSpinRangeProp[4];
 // GLOBAL: TOOLS_TACTIC 0x1000e0f0
-char aWsVmenu[9];
+char g_strWidgetVMenuClass[9];
 // GLOBAL: TOOLS_TACTIC 0x1000e0fc
-char aLl_5[3];
+char g_strVMenuContextProp[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e100
-char asc_1000E100[2];
+char g_strVMenuStyleProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e104
-char aS_7[2];
+char g_strVMenuRectProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e108
-char aWsHmenu[9];
+char g_strWidgetHMenuClass[9];
 // GLOBAL: TOOLS_TACTIC 0x1000e114
-char aLl_6[3];
+char g_strHMenuContextProp[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e118
-char asc_1000E118[2];
+char g_strHMenuStyleProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e11c
-char aS_8[2];
+char g_strHMenuRectProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e120
-char aWsSlider[10];
+char g_strWidgetSliderClass[10];
 // GLOBAL: TOOLS_TACTIC 0x1000e12c
-char aLl_7[3];
+char g_strSliderContextProp[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e130
-char aS_9[2];
+char g_strSliderRectProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e134
-char aLll_0[4];
+char g_strSliderRangeProp[4];
 // GLOBAL: TOOLS_TACTIC 0x1000e138
-char asc_1000E138[2];
+char g_strSliderStyleProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e13c
-char aWsList[8];
+char g_strWidgetListClass[8];
 // GLOBAL: TOOLS_TACTIC 0x1000e144
-char asc_1000E144[2];
+char g_strListRowsProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e148
-char aS_10[2];
+char g_strListRectProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e14c
-char aS_11[2];
+char g_strListTextProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e150
-char aLl_8[3];
+char g_strListContextProp[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e154
-char aResourceWorlds_1[26];
+char g_strShipsIdfPath[26];
 // GLOBAL: TOOLS_TACTIC 0x1000e170
-char aClass_0[6];
+char g_strShipsClassField1[6];
 // GLOBAL: TOOLS_TACTIC 0x1000e178
-char aD_0[3];
+char g_strShipsClassFormat1[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e17c
-char aClass_1[6];
+char g_strShipsClassField2[6];
 // GLOBAL: TOOLS_TACTIC 0x1000e184
-char aD_1[3];
+char g_strShipsClassFormat2[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e188
-char aName_1[5];
+char g_strShipsNameField[5];
 // GLOBAL: TOOLS_TACTIC 0x1000e190
-char aType[5];
+char g_strShipsTypeField[5];
 // GLOBAL: TOOLS_TACTIC 0x1000e198
-char aD_2[3];
+char g_strShipsTypeFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e19c
-char aCapacity[9];
+char g_strShipsCapacityField[9];
 // GLOBAL: TOOLS_TACTIC 0x1000e1a8
-char aD_3[3];
+char g_strShipsCapacityFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e1ac
-char aMaxcrew[8];
+char g_strShipsMaxCrewField[8];
 // GLOBAL: TOOLS_TACTIC 0x1000e1b4
-char aD_4[3];
+char g_strShipsMaxCrewFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e1b8
-char aMincrew[8];
+char g_strShipsMinCrewField[8];
 // GLOBAL: TOOLS_TACTIC 0x1000e1c0
-char aD_5[3];
+char g_strShipsMinCrewFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e1c4
-char aLength[7];
+char g_strShipsLengthField[7];
 // GLOBAL: TOOLS_TACTIC 0x1000e1cc
-char asc_1000E1CC[3];
+char g_strShipsLengthFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e1d0
-char aSpeedrate[10];
+char g_strShipsSpeedRateField[10];
 // GLOBAL: TOOLS_TACTIC 0x1000e1dc
-char asc_1000E1DC[3];
+char g_strShipsSpeedRateFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e1e0
-char aTurnrate[9];
+char g_strShipsTurnRateField[9];
 // GLOBAL: TOOLS_TACTIC 0x1000e1ec
-char aD_6[3];
+char g_strShipsTurnRateFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e1f0
-char aHitpoint[9];
+char g_strShipsHitPointField[9];
 // GLOBAL: TOOLS_TACTIC 0x1000e1fc
-char aDD[6];
+char g_strShipsHitPointFormat[6];
 // GLOBAL: TOOLS_TACTIC 0x1000e204
-char aDraft[6];
+char g_strShipsDraftField[6];
 // GLOBAL: TOOLS_TACTIC 0x1000e20c
-char aD_7[3];
+char g_strShipsDraftFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e210
-char aDamagemin[10];
+char g_strShipsDamageMinField[10];
 // GLOBAL: TOOLS_TACTIC 0x1000e21c
-char aDDD[9];
+char g_strShipsDamageMinFormat[9];
 // GLOBAL: TOOLS_TACTIC 0x1000e228
-char aCannonback[11];
+char g_strShipsCannonBackField[11];
 // GLOBAL: TOOLS_TACTIC 0x1000e234
-char aD_8[3];
+char g_strShipsCannonBackFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e238
-char aCannonforward[14];
+char g_strShipsCannonForwardField[14];
 // GLOBAL: TOOLS_TACTIC 0x1000e248
-char aD_9[3];
+char g_strShipsCannonForwardFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e24c
-char aCannonstotal[13];
+char g_strShipsCannonsTotalField[13];
 // GLOBAL: TOOLS_TACTIC 0x1000e25c
-char aD_10[3];
+char g_strShipsCannonsTotalFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e260
-char aBuyprice[9];
+char g_strShipsBuyPriceField[9];
 // GLOBAL: TOOLS_TACTIC 0x1000e26c
-char aD_11[3];
+char g_strShipsBuyPriceFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e270
-char aSellprice[10];
+char g_strShipsSellPriceField[10];
 // GLOBAL: TOOLS_TACTIC 0x1000e27c
-char aD_12[3];
+char g_strShipsSellPriceFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e280
-char aWeaponType[12];
+char g_strShipsWeaponTypeField[12];
 // GLOBAL: TOOLS_TACTIC 0x1000e28c
-char aDDD_0[9];
+char g_strShipsWeaponTypeFormat[9];
 // GLOBAL: TOOLS_TACTIC 0x1000e298
-char aDeckcannons[12];
+char g_strShipsDeckCannonsField[12];
 // GLOBAL: TOOLS_TACTIC 0x1000e2a4
-char aFilename[9];
+char g_strShipsFilenameField[9];
 // GLOBAL: TOOLS_TACTIC 0x1000e2b0
-char aResourceWorlds_2[28];
+char g_strCannonsIdfPath[28];
 // GLOBAL: TOOLS_TACTIC 0x1000e2cc
-char aName_2[5];
+char g_strCannonsNameField[5];
 // GLOBAL: TOOLS_TACTIC 0x1000e2d4
-char aFilename_0[9];
+char g_strCannonsFilenameField[9];
 // GLOBAL: TOOLS_TACTIC 0x1000e2e0
-char aD_13[3];
+char g_strCannonsFilenameFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e2e4
-char aFirerange[10];
+char g_strCannonsFireRangeField[10];
 // GLOBAL: TOOLS_TACTIC 0x1000e2f0
-char asc_1000E2F0[3];
+char g_strCannonsFireRangeFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e2f4
-char aDamage[7];
+char g_strCannonsDamageField[7];
 // GLOBAL: TOOLS_TACTIC 0x1000e2fc
-char aD_14[3];
+char g_strCannonsDamageFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e300
-char aReloadtime[11];
+char g_strCannonsReloadTimeField[11];
 // GLOBAL: TOOLS_TACTIC 0x1000e30c
-char aD_15[3];
+char g_strCannonsReloadTimeFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e310
-char aWeight[7];
+char g_strCannonsWeightField[7];
 // GLOBAL: TOOLS_TACTIC 0x1000e318
-char aD_16[3];
+char g_strCannonsWeightFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e31c
-char aPrice[6];
+char g_strCannonsPriceField[6];
 // GLOBAL: TOOLS_TACTIC 0x1000e324
-char aDDDDD[15];
+char g_strCannonsParamsFormat[15];
 // GLOBAL: TOOLS_TACTIC 0x1000e334
-char aParams[7];
+char g_strCannonsParamsField[7];
 // GLOBAL: TOOLS_TACTIC 0x1000e33c
-char aFilename_1[9];
+char g_strShellsFilenameField[9];
 // GLOBAL: TOOLS_TACTIC 0x1000e348
-char aResourceWorlds_3[27];
+char g_strShellsIdfPath[27];
 // GLOBAL: TOOLS_TACTIC 0x1000e364
-char aShelltypes[11];
+char g_strShellsTypesField[11];
 // GLOBAL: TOOLS_TACTIC 0x1000e370
-char aD_17[3];
+char g_strShellsTypesFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e374
-char aClass_2[6];
+char g_strShellsClassField[6];
 // GLOBAL: TOOLS_TACTIC 0x1000e37c
-char aShellD[8];
+char g_strShellsClassFormat[8];
 // GLOBAL: TOOLS_TACTIC 0x1000e384
-char aD_18[3];
+char g_strShellsHullFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e388
-char aHull[5];
+char g_strShellsHullField[5];
 // GLOBAL: TOOLS_TACTIC 0x1000e390
-char aD_19[3];
+char g_strShellsRiggingFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e394
-char aRigging[8];
+char g_strShellsRiggingField[8];
 // GLOBAL: TOOLS_TACTIC 0x1000e39c
-char aD_20[3];
+char g_strShellsCrewFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e3a0
-char aCrew[5];
+char g_strShellsCrewField[5];
 // GLOBAL: TOOLS_TACTIC 0x1000e3a8
-char aD_21[3];
+char g_strShellsWeightFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e3ac
-char aWeight_0[7];
+char g_strShellsWeightField[7];
 // GLOBAL: TOOLS_TACTIC 0x1000e3b4
-char aD_22[3];
+char g_strShellsBuyFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e3b8
-char aBuy[4];
+char g_strShellsBuyField[4];
 // GLOBAL: TOOLS_TACTIC 0x1000e3bc
-char aD_23[3];
+char g_strShellsSellFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e3c0
-char aSell[5];
+char g_strShellsSellField[5];
 // GLOBAL: TOOLS_TACTIC 0x1000e3c8
-char aD_24[3];
+char g_strShellsRangeAdjustFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e3cc
-char aRangeadjust[12];
+char g_strShellsRangeAdjustField[12];
 // GLOBAL: TOOLS_TACTIC 0x1000e3d8
-char aFilename_2[9];
+char g_strShellsFilenameField2[9];
 // GLOBAL: TOOLS_TACTIC 0x1000e3e4
-char aResourceWorlds_4[28];
+char g_strNationsIdfPath[28];
 // GLOBAL: TOOLS_TACTIC 0x1000e400
-char aName_3[5];
+char g_strNationsNameField[5];
 // GLOBAL: TOOLS_TACTIC 0x1000e408
-char aFilename_3[9];
+char g_strNationsFilenameField[9];
 // GLOBAL: TOOLS_TACTIC 0x1000e414
-char aText[5];
+char g_strNationsTextField[5];
 // GLOBAL: TOOLS_TACTIC 0x1000e41c
-char aMusic[6];
+char g_strNationsMusicField[6];
 // GLOBAL: TOOLS_TACTIC 0x1000e424
-char aResourceWorlds_5[25];
+char g_strCrewIdfPath[25];
 // GLOBAL: TOOLS_TACTIC 0x1000e440
-char aCrewtypes[10];
+char g_strCrewTypesField[10];
 // GLOBAL: TOOLS_TACTIC 0x1000e44c
-char aD_25[3];
+char g_strCrewTypesFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e450
-char aClass_3[6];
+char g_strCrewClassField[6];
 // GLOBAL: TOOLS_TACTIC 0x1000e458
-char aCrewD[7];
+char g_strCrewClassFormat[7];
 // GLOBAL: TOOLS_TACTIC 0x1000e460
-char aD_26[3];
+char g_strCrewBuyFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e464
-char aBuy_0[4];
+char g_strCrewBuyField[4];
 // GLOBAL: TOOLS_TACTIC 0x1000e468
-char aResourceWorlds_6[28];
+char g_strOfficersIdfPath[28];
 // GLOBAL: TOOLS_TACTIC 0x1000e484
-char aName_4[5];
+char g_strOfficersNameField[5];
 // GLOBAL: TOOLS_TACTIC 0x1000e48c
-char aD_27[3];
+char g_strOfficersNameFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e490
-char aClass_4[6];
+char g_strOfficersClassField[6];
 // GLOBAL: TOOLS_TACTIC 0x1000e498
-char aD_28[3];
+char g_strOfficersClassFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e49c
-char aShipclass[10];
+char g_strOfficersShipClassField[10];
 // GLOBAL: TOOLS_TACTIC 0x1000e4a8
-char aD_29[3];
+char g_strOfficersShipClassFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e4ac
-char aGradation[10];
+char g_strOfficersGradationField[10];
 // GLOBAL: TOOLS_TACTIC 0x1000e4b8
-char aD_30[3];
+char g_strOfficersGradationFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e4bc
-char aMin[4];
+char g_strOfficersMinField[4];
 // GLOBAL: TOOLS_TACTIC 0x1000e4c0
-char aD_31[3];
+char g_strOfficersMinFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e4c4
-char aMax[4];
+char g_strOfficersMaxField[4];
 // GLOBAL: TOOLS_TACTIC 0x1000e4c8
-char aD_32[3];
+char g_strOfficersMaxFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e4cc
-char aSalary[7];
+char g_strOfficersSalaryField[7];
 // GLOBAL: TOOLS_TACTIC 0x1000e4d4
-char aText_0[5];
+char g_strOfficersTextField[5];
 // GLOBAL: TOOLS_TACTIC 0x1000e4dc
-char aNoExitsText[14];
+char g_strOfficersNoExitsTextField[14];
 // GLOBAL: TOOLS_TACTIC 0x1000e4ec
-char aS_40[3];
+char g_strOfficersNoExitsTextFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e4f0
-char aFilename_4[9];
+char g_strOfficersFilenameField[9];
 // GLOBAL: TOOLS_TACTIC 0x1000e4fc
-char a0[2];
+char g_strZeroValue[2];
 // GLOBAL: TOOLS_TACTIC 0x1000e500
-char aResourceWorlds_7[26];
+char g_strItemsIdfPath[26];
 // GLOBAL: TOOLS_TACTIC 0x1000e51c
-char aName_5[5];
+char g_strItemsNameField[5];
 // GLOBAL: TOOLS_TACTIC 0x1000e524
-char aFilename_5[9];
+char g_strItemsFilenameField[9];
 // GLOBAL: TOOLS_TACTIC 0x1000e530
-char aS_41[3];
+char g_strItemsFilenameFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e534
-char aDescription[12];
+char g_strItemsDescriptionField[12];
 // GLOBAL: TOOLS_TACTIC 0x1000e540
-char aS_42[3];
+char g_strItemsDescriptionFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e544
-char aResourceWorlds_8[27];
+char g_strSkillsIdfPath[27];
 // GLOBAL: TOOLS_TACTIC 0x1000e560
-char aName_6[5];
+char g_strSkillsNameField[5];
 // GLOBAL: TOOLS_TACTIC 0x1000e568
-char aS_43[3];
+char g_strSkillsNameFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e56c
-char aFilename_6[9];
+char g_strSkillsFilenameField[9];
 // GLOBAL: TOOLS_TACTIC 0x1000e578
-char aD_33[3];
+char g_strSkillsFilenameFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e57c
-char aUpgradePerPoin[18];
+char g_strSkillsUpgradePerPointField[18];
 // GLOBAL: TOOLS_TACTIC 0x1000e590
-char aD_34[3];
+char g_strSkillsUpgradePerPointFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e594
-char aMinValue[10];
+char g_strSkillsMinValueField[10];
 // GLOBAL: TOOLS_TACTIC 0x1000e5a0
-char aD_35[3];
+char g_strSkillsMinValueFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e5a4
-char aMaxValue[10];
+char g_strSkillsMaxValueField[10];
 // GLOBAL: TOOLS_TACTIC 0x1000e5b0
-char aS_44[3];
+char g_strSkillsMaxValueFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e5b4
-char aText_1[5];
+char g_strSkillsTextField[5];
 // GLOBAL: TOOLS_TACTIC 0x1000e5bc
-char aResourceWorlds_9[30];
+char g_strIslandsIdfPath[30];
 // GLOBAL: TOOLS_TACTIC 0x1000e5dc
-char aName_7[5];
+char g_strIslandsNameField[5];
 // GLOBAL: TOOLS_TACTIC 0x1000e5e4
-char aClass_5[6];
+char g_strIslandsClassField[6];
 // GLOBAL: TOOLS_TACTIC 0x1000e5ec
-char aD_36[3];
+char g_strIslandsClassFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e5f0
-char aMapCell[9];
+char g_strIslandsMapCellField[9];
 // GLOBAL: TOOLS_TACTIC 0x1000e5fc
-char aDDD_1[9];
+char g_strIslandsMapCellFormat[9];
 // GLOBAL: TOOLS_TACTIC 0x1000e608
-char aType_0[5];
+char g_strIslandsTypeField[5];
 // GLOBAL: TOOLS_TACTIC 0x1000e610
-char aTradeName[11];
+char g_strIslandsTradeNameField[11];
 // GLOBAL: TOOLS_TACTIC 0x1000e61c
-char aTown[5];
+char g_strIslandsTownField[5];
 // GLOBAL: TOOLS_TACTIC 0x1000e624
-char aD_37[3];
+char g_strIslandsTownFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000e628
-char aNation_0[7];
+char g_strIslandsNationField[7];
 // GLOBAL: TOOLS_TACTIC 0x1000e630
-char aErrorCheckShip[24];
+char g_strErrorCheckShips[24];
 // GLOBAL: TOOLS_TACTIC 0x1000e648
-char aErrorCheckCann[26];
+char g_strErrorCheckCannons[26];
 // GLOBAL: TOOLS_TACTIC 0x1000e664
-char aErrorCheckNati[26];
+char g_strErrorCheckNations[26];
 // GLOBAL: TOOLS_TACTIC 0x1000e680
-char aErrorCheckOffi[27];
+char g_strErrorCheckOfficers[27];
 // GLOBAL: TOOLS_TACTIC 0x1000e69c
-char aErrorCheckItem[24];
+char g_strErrorCheckItems[24];
 // GLOBAL: TOOLS_TACTIC 0x1000e6b4
-char aErrorCheckSkil[25];
+char g_strErrorCheckSkills[25];
 // GLOBAL: TOOLS_TACTIC 0x1000e6d0
-char aErrorCheckIsla[28];
+char g_strErrorCheckIslands[28];
 // GLOBAL: TOOLS_TACTIC 0x1000e6ec
-char aFair[4][32];
+char g_strWeatherNames[4][32];
 // GLOBAL: TOOLS_TACTIC 0x1000e76c
 int g_compassTexture;
 // GLOBAL: TOOLS_TACTIC 0x1000e770
@@ -826,253 +826,253 @@ int g_formation7;
 // GLOBAL: TOOLS_TACTIC 0x1000e9fc
 int g_formation8;
 // GLOBAL: TOOLS_TACTIC 0x1000eabc
-char aResourceTactic_0[24];
+char g_strTacticSavePathFormat[24];
 // GLOBAL: TOOLS_TACTIC 0x1000ead4
-char aWB[4];
+char g_strWriteBinaryMode[4];
 // GLOBAL: TOOLS_TACTIC 0x1000ead8
-char aSTct[7];
+char g_strTacticFileFilter[7];
 // GLOBAL: TOOLS_TACTIC 0x1000eae0
-char aS_28[2];
+char g_strFileListTextProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eae4
-char aResourceTactic_1[20];
+char g_strTacticLoadPathFormat[20];
 // GLOBAL: TOOLS_TACTIC 0x1000eaf8
-char aRB[4];
+char g_strReadBinaryMode[4];
 // GLOBAL: TOOLS_TACTIC 0x1000eafc
-char asc_1000EAFC[2];
+char g_strWeatherSliderValueProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eb00
-char asc_1000EB00[2];
+char g_strFogSliderValueProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eb04
-char asc_1000EB04[2];
+char g_strWindSliderValueProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eb08
-char asc_1000EB08[2];
+char g_strTimeSliderValueProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eb0c
-char asc_1000EB0C[2];
+char g_strMapRadioCheckProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eb10
-char asc_1000EB10[2];
+char g_strFortSpinValueProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eb14
-char asc_1000EB14[2];
+char g_strFortNationSpinProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eb18
-char asc_1000EB18[2];
+char g_strOurFlagsSpinProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eb1c
-char asc_1000EB1C[2];
+char g_strEnemyFlagsSpinProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eb20
-char asc_1000EB20[2];
+char g_strOurCountSpinProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eb24
-char asc_1000EB24[2];
+char g_strEnemyCountSpinProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eb28
-char asc_1000EB28[2];
+char g_strTaskRadioProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eb2c
-char aS_29[2];
+char g_strProfileEditTextProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eb30
-char aTacticlogic[12];
+char g_strTacticLogicScript[12];
 // GLOBAL: TOOLS_TACTIC 0x1000eb3c
-char aLs[3];
+char g_strEventLS[3];
 // GLOBAL: TOOLS_TACTIC 0x1000eb40
-char aResourceWorlds_0[28];
+char g_strIslandsWorldsIdfPath[28];
 // GLOBAL: TOOLS_TACTIC 0x1000eb5c
-char String1[5];
+char g_strIslandClassNameField[5];
 // GLOBAL: TOOLS_TACTIC 0x1000eb64
-char aClass[6];
+char g_strIslandDisplayNameField[6];
 // GLOBAL: TOOLS_TACTIC 0x1000eb6c
-char Format[3];
+char g_strIntegerScanFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000eb70
-char aNation[7];
+char g_strIslandNationField[7];
 // GLOBAL: TOOLS_TACTIC 0x1000eb78
-char aResourceWorlds[28];
+char g_strNationsWorldsIdfPath[28];
 // GLOBAL: TOOLS_TACTIC 0x1000eb94
-char aName[5];
+char g_strNationNameField[5];
 // GLOBAL: TOOLS_TACTIC 0x1000eb9c
-char FileName[21];
+char g_strShipFilesFilter[21];
 // GLOBAL: TOOLS_TACTIC 0x1000ebb4
-char aS_12[2];
+char g_strShipListTextProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ebb8
-char aResourceTactic[23];
+char g_strTacticFilesFilter[23];
 // GLOBAL: TOOLS_TACTIC 0x1000ebd0
-char aS_13[2];
+char g_strTacticListTextProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ebd4
-char aToolbarCompasB[23];
+char g_strCompassTexturePath[23];
 // GLOBAL: TOOLS_TACTIC 0x1000ebec
-char aToolbarWindTf[16];
+char g_strWindTexturePath[16];
 // GLOBAL: TOOLS_TACTIC 0x1000ebfc
-char aT256x256Tf[12];
+char g_strMapTexturePath[12];
 // GLOBAL: TOOLS_TACTIC 0x1000ec08
-char aTacticOurTf[14];
+char g_strOurTexturePath[14];
 // GLOBAL: TOOLS_TACTIC 0x1000ec18
-char aTacticEnemyTf[16];
+char g_strEnemyTexturePath[16];
 // GLOBAL: TOOLS_TACTIC 0x1000ec28
-char aShipList[10];
+char g_strShipListTitle[10];
 // GLOBAL: TOOLS_TACTIC 0x1000ec34
-char aFilesList[11];
+char g_strFileListTitle[11];
 // GLOBAL: TOOLS_TACTIC 0x1000ec40
-char asc_1000EC40[2];
+char g_strFileListSelectionProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ec44
-char aTACTICSCREEN[25];
+char g_strTacticScreenTitle[25];
 // GLOBAL: TOOLS_TACTIC 0x1000ec60
-char aProfileName[14];
+char g_strProfileNameLabel[14];
 // GLOBAL: TOOLS_TACTIC 0x1000ec70
-char aSaveTactic[12];
+char g_strSaveTacticLabel[12];
 // GLOBAL: TOOLS_TACTIC 0x1000ec7c
-char aSfx[7];
+char g_strSfxLabel[7];
 // GLOBAL: TOOLS_TACTIC 0x1000ec84
-char aRain_0[5];
+char g_strRainDisplayLabel[5];
 // GLOBAL: TOOLS_TACTIC 0x1000ec8c
-char aRain[5];
+char g_strRainLabel[5];
 // GLOBAL: TOOLS_TACTIC 0x1000ec94
-char aS_14[2];
+char g_strRainLabelProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ec98
-char aTornado_0[8];
+char g_strTornadoDisplayLabel[8];
 // GLOBAL: TOOLS_TACTIC 0x1000eca0
-char aTornado[8];
+char g_strTornadoLabel[8];
 // GLOBAL: TOOLS_TACTIC 0x1000eca8
-char aS_15[2];
+char g_strTornadoLabelProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ecac
-char aLensflare_0[10];
+char g_strLensflareDisplayLabel[10];
 // GLOBAL: TOOLS_TACTIC 0x1000ecb8
-char aLensflare[10];
+char g_strLensflareLabel[10];
 // GLOBAL: TOOLS_TACTIC 0x1000ecc4
-char aS_16[2];
+char g_strLensflareLabelProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ecc8
-char aOcean_0[6];
+char g_strOceanDisplayLabel[6];
 // GLOBAL: TOOLS_TACTIC 0x1000ecd0
-char aOcean[6];
+char g_strOceanLabel[6];
 // GLOBAL: TOOLS_TACTIC 0x1000ecd8
-char aS_17[2];
+char g_strOceanLabelProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ecdc
-char aIsland_0[7];
+char g_strIslandDisplayLabel[7];
 // GLOBAL: TOOLS_TACTIC 0x1000ece4
-char aIsland[7];
+char g_strIslandLabel[7];
 // GLOBAL: TOOLS_TACTIC 0x1000ecec
-char aS_18[2];
+char g_strIslandLabelProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ecf0
-char aFortNation[13];
+char g_strFortNationLabel[13];
 // GLOBAL: TOOLS_TACTIC 0x1000ed00
-char aOurShips[10];
+char g_strOurShipsLabel[10];
 // GLOBAL: TOOLS_TACTIC 0x1000ed0c
-char aEnemyShips[12];
+char g_strEnemyShipsLabel[12];
 // GLOBAL: TOOLS_TACTIC 0x1000ed18
-char aWind[5];
+char g_strWindButtonLabel[5];
 // GLOBAL: TOOLS_TACTIC 0x1000ed20
-char aOur[4];
+char g_strOurButtonLabel[4];
 // GLOBAL: TOOLS_TACTIC 0x1000ed24
-char aEnemy[6];
+char g_strEnemyButtonLabel[6];
 // GLOBAL: TOOLS_TACTIC 0x1000ed2c
-char asc_1000ED2C[2];
+char g_strOurMenuItemBlank[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ed30
-char aS_19[2];
+char g_strOurMenuTextProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ed34
-char asc_1000ED34[2];
+char g_strEnemyMenuItemBlank[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ed38
-char aS_20[2];
+char g_strEnemyMenuTextProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ed3c
-char aFilesList_1[11];
+char g_strFilesMenuItemText[11];
 // GLOBAL: TOOLS_TACTIC 0x1000ed48
-char aFilesList_0[11];
+char g_strFilesMenuTitle[11];
 // GLOBAL: TOOLS_TACTIC 0x1000ed54
-char aS_21[2];
+char g_strMenuTextProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ed58
-char aShipsList_0[11];
+char g_strShipsMenuItemText[11];
 // GLOBAL: TOOLS_TACTIC 0x1000ed64
-char aShipsList[11];
+char g_strShipsMenuTitle[11];
 // GLOBAL: TOOLS_TACTIC 0x1000ed70
-char aS_22[2];
+char g_strShipsMenuTextProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ed74
-char aExit_0[6];
+char g_strExitMenuItemText[6];
 // GLOBAL: TOOLS_TACTIC 0x1000ed7c
-char aExit[5];
+char g_strExitMenuTitle[5];
 // GLOBAL: TOOLS_TACTIC 0x1000ed84
-char aS_23[2];
+char g_strExitMenuTextProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ed88
-char aYourTask[11];
+char g_strYourTaskLabel[11];
 // GLOBAL: TOOLS_TACTIC 0x1000ed94
-char aKillEmAll[12];
+char g_strKillEmAllTaskItemText[12];
 // GLOBAL: TOOLS_TACTIC 0x1000eda0
-char aKillEmAll_0[12];
+char g_strKillEmAllTaskTitle[12];
 // GLOBAL: TOOLS_TACTIC 0x1000edac
-char aS_24[2];
+char g_strKillEmAllTaskProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000edb0
-char aKillFort_0[10];
+char g_strKillFortTaskItemText[10];
 // GLOBAL: TOOLS_TACTIC 0x1000edbc
-char aKillFort[10];
+char g_strKillFortTaskTitle[10];
 // GLOBAL: TOOLS_TACTIC 0x1000edc8
-char aS_25[2];
+char g_strKillFortTaskProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000edcc
-char aKillEnemyShips_0[17];
+char g_strKillEnemyShipsTaskItemText[17];
 // GLOBAL: TOOLS_TACTIC 0x1000ede0
-char aKillEnemyShips[17];
+char g_strKillEnemyShipsTaskTitle[17];
 // GLOBAL: TOOLS_TACTIC 0x1000edf4
-char aS_26[2];
+char g_strKillEnemyShipsTaskProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000edf8
-char aAbordage_0[9];
+char g_strAbordageTaskItemText[9];
 // GLOBAL: TOOLS_TACTIC 0x1000ee04
-char aAbordage[9];
+char g_strAbordageTaskTitle[9];
 // GLOBAL: TOOLS_TACTIC 0x1000ee10
-char aS_27[2];
+char g_strAbordageTaskProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ee14
-char aStartEngine[13];
+char g_strStartEngineLabel[13];
 // GLOBAL: TOOLS_TACTIC 0x1000ee24
-char asc_1000EE24[2];
+char g_strBlankOurMenuItemText[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ee28
-char aS_30[2];
+char g_strOurMenuShipNameProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ee2c
-char asc_1000EE2C[2];
+char g_strBlankEnemyMenuItemText[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ee30
-char aS_31[2];
+char g_strEnemyMenuShipNameProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ee34
-char aResourceDglmap[18];
+char g_strDglMapsPath[18];
 // STRING: TOOLS_TACTIC 0x1000ee48
 // ".dlt"
 // GLOBAL: TOOLS_TACTIC 0x1000ee50
-char aT256x256Tf_0[12];
+char g_strMapLoadTexturePath[12];
 // GLOBAL: TOOLS_TACTIC 0x1000ee5c
-char aFogD[11];
+char g_strFogFormat[11];
 // GLOBAL: TOOLS_TACTIC 0x1000ee68
-char aS_32[2];
+char g_strFogLabelTextProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ee6c
-char aWindPowerD[16];
+char g_strWindPowerFormat[16];
 // GLOBAL: TOOLS_TACTIC 0x1000ee7c
-char aS_33[2];
+char g_strWindLabelTextProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ee80
-char aWeatherS[13];
+char g_strWeatherFormat[13];
 // GLOBAL: TOOLS_TACTIC 0x1000ee90
-char aS_34[2];
+char g_strWeatherLabelTextProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000ee94
-char aTimeD00[13];
+char g_strTimeFormat[13];
 // GLOBAL: TOOLS_TACTIC 0x1000eea4
-char aS_35[2];
+char g_strTimeLabelTextProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eea8
-char aD[3];
+char g_strCountFormat[3];
 // GLOBAL: TOOLS_TACTIC 0x1000eeac
-char aS_36[2];
+char g_strCountLabelTextProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eeb0
-char aS_37[2];
+char g_strFortNameTextProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eeb4
-char aS_38[2];
+char g_strNationNameTextProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eeb8
-char asc_1000EEB8[2];
+char g_strWindButtonActiveStyleProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eebc
-char asc_1000EEBC[2];
+char g_strOurButtonInactiveStyleProp1[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eec0
-char asc_1000EEC0[2];
+char g_strEnemyButtonInactiveStyleProp1[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eec4
-char asc_1000EEC4[2];
+char g_strWindButtonInactiveStyleProp1[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eec8
-char asc_1000EEC8[2];
+char g_strOurButtonActiveStyleProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eecc
-char asc_1000EECC[2];
+char g_strEnemyButtonInactiveStyleProp2[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eed0
-char asc_1000EED0[2];
+char g_strWindButtonInactiveStyleProp2[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eed4
-char asc_1000EED4[2];
+char g_strOurButtonInactiveStyleProp2[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eed8
-char asc_1000EED8[2];
+char g_strEnemyButtonActiveStyleProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eedc
-char asc_1000EEDC[2];
+char g_strFileListVisibleProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000eee0
-char asc_1000EEE0[2];
+char g_strShipListVisibleProp[2];
 // GLOBAL: TOOLS_TACTIC 0x1000fbb0
 TACTIC_API * g_widgetApi;
 // GLOBAL: TOOLS_TACTIC 0x1000fbb4
-dword g_unused_fbb4;
+dword unk_fbb4;
 // GLOBAL: TOOLS_TACTIC 0x1000fbb8
 TACTIC_API * g_api;
 // GLOBAL: TOOLS_TACTIC 0x1000fbbc
@@ -1080,7 +1080,7 @@ TACTIC_API * g_extraApi;
 // GLOBAL: TOOLS_TACTIC 0x1000fbc0
 int g_started;
 // GLOBAL: TOOLS_TACTIC 0x1000fbc4
-dword g_unused_fbc4;
+dword unk_fbc4;
 // GLOBAL: TOOLS_TACTIC 0x1000fbc8
 RECT_F g_mapRect;
 // GLOBAL: TOOLS_TACTIC 0x1000fbd8
@@ -1088,13 +1088,13 @@ int g_screenWidth;
 // GLOBAL: TOOLS_TACTIC 0x1000fbdc
 int g_screenHeight;
 // GLOBAL: TOOLS_TACTIC 0x1000fbe0
-dword g_state_fbe0;
+dword g_mapPixelDataSize;
 // GLOBAL: TOOLS_TACTIC 0x1000fbe4
-dword g_state_fbe4;
+dword unk_fbe4;
 // GLOBAL: TOOLS_TACTIC 0x1000fbe8
-dword g_state_fbe8;
+dword unk_fbe8;
 // GLOBAL: TOOLS_TACTIC 0x1000fbec
-dword g_state_fbec;
+dword unk_fbec;
 // GLOBAL: TOOLS_TACTIC 0x1000fbf0
 float g_drawScale;
 // GLOBAL: TOOLS_TACTIC 0x1000fbf4

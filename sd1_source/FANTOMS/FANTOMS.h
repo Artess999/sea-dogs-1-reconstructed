@@ -112,7 +112,7 @@ struct FANTOMS_NAME_ROW
     dword used;     // +0x60
 };
 
-extern char g_zero[];
+extern char g_defaultFieldValue[];
 
 // The global data object embedded at +0x84 of FANTOMS. Its first member is
 // the IDF reader; the game tables loaded in Init follow it.
@@ -124,7 +124,7 @@ public:
 
     const char *Field(int record, const char *name)
     {
-        strcpy(m_scratch, g_zero);
+        strcpy(m_scratch, g_defaultFieldValue);
         const char *value = m_idf.FindField(record, name);
         return value ? value : m_scratch;
     }
@@ -165,27 +165,27 @@ public:
 
 struct FANTOMS_CARGO_BLOCK_04
 {
-    int m_04;  // +0x04
-    int m_08;  // +0x08
-    int m_0C;  // +0x0C
-    int m_10;  // +0x10
-    int m_14;  // +0x14
-    int m_18;  // +0x18
+    int unk_04;  // +0x04
+    int unk_08;  // +0x08
+    int unk_0C;  // +0x0C
+    int unk_10;  // +0x10
+    int unk_14;  // +0x14
+    int unk_18;  // +0x18
 };
 
 struct FANTOMS_CARGO_BLOCK_1C
 {
-    int m_1C;  // +0x1C
-    int m_20;  // +0x20
-    int m_24;  // +0x24
-    int m_28;  // +0x28
-    int m_2C;  // +0x2C
-    int m_30;  // +0x30
+    int unk_1C;  // +0x1C
+    int unk_20;  // +0x20
+    int unk_24;  // +0x24
+    int unk_28;  // +0x28
+    int unk_2C;  // +0x2C
+    int unk_30;  // +0x30
 };
 
 struct FANTOMS_CARGO_BLOCK_34
 {
-    int m_34[6];  // +0x34
+    int unk_34[6];  // +0x34
 };
 
 // The cargo/statistics member embedded at +0xB0 of FantomShip.
@@ -198,13 +198,13 @@ public:
     {
     }
 
-    FANTOMS_CARGO_BLOCK_04 m_block04;  // +0x04
-    FANTOMS_CARGO_BLOCK_1C m_block1C;  // +0x1C
-    FANTOMS_CARGO_BLOCK_34 m_block34;  // +0x34
-    float m_4C;                        // +0x4C
-    int m_50;                          // +0x50
-    int m_54;                          // +0x54
-    int m_58;                          // +0x58
+    FANTOMS_CARGO_BLOCK_04 unk_block04;  // +0x04
+    FANTOMS_CARGO_BLOCK_1C unk_block1C;  // +0x1C
+    FANTOMS_CARGO_BLOCK_34 unk_block34;  // +0x34
+    float unk_4C;                        // +0x4C
+    int unk_50;                          // +0x50
+    int unk_54;                          // +0x54
+    int unk_58;                          // +0x58
     byte unk_5C[0x1C];                 // +0x5C .. +0x77
 };
 
@@ -213,7 +213,7 @@ class FantomShip;
 struct FANTOMS_SHIP_BLOCK_08C
 {
     byte unk_08C[4];     // +0x08C
-    dword m_090;         // +0x090
+    dword unk_090;       // +0x090
     byte unk_094[0x18];  // +0x094
 };
 
@@ -222,11 +222,11 @@ struct FANTOMS_SHIP_BLOCK_178
     byte unk_178[0x20];  // +0x178
     char name[0x20];     // +0x198
     byte unk_1B8[0x0C];  // +0x1B8
-    int m_1C4;           // +0x1C4
-    int m_1C8;           // +0x1C8
-    int m_1CC;           // +0x1CC
+    int unk_1C4;         // +0x1C4
+    int m_nation;        // +0x1C8
+    int unk_1CC;         // +0x1CC
     int unk_1D0;         // +0x1D0
-    int special[128];    // +0x1D4
+    int specialItems[128];  // +0x1D4
     byte unk_3D4[0xDC];  // +0x3D4
 };
 
@@ -256,7 +256,7 @@ struct FANTOMS_SHIP_BLOCK_83C
 
 struct FANTOMS_SHIP_BLOCK_A3C
 {
-    int m_A3C;           // +0xA3C
+    int unk_A3C;         // +0xA3C
     byte unk_A40[0x18];  // +0xA40
 };
 
@@ -267,38 +267,38 @@ class FantomShip : public Entity
 public:
     FantomShip();
 
-    char *SetTables(char *tableA, char *tableB);
+    char *SetTables(char *goodsTable, char *specialTable);
     BOOL SetName(const char *name);
     int AddGood(const char *name, int count);
     int RemoveGood(const char *name, int count);
     int AddSpecial(const char *name, int count);
 
     byte unk_004[0x80];                 // +0x004 .. +0x083
-    int m_084;                          // +0x084
-    int m_088;                          // +0x088
-    FANTOMS_SHIP_BLOCK_08C m_block08C;  // +0x08C .. +0x0AB
-    int m_0AC;                          // +0x0AC
+    int unk_084;                        // +0x084
+    int unk_088;                        // +0x088
+    FANTOMS_SHIP_BLOCK_08C unk_block08C;  // +0x08C .. +0x0AB
+    int unk_0AC;                          // +0x0AC
     FantomCargo m_cargo;                // +0x0B0 .. +0x127
-    int m_128;                          // +0x128
+    int unk_128;                        // +0x128
     byte unk_12C[0x20];                 // +0x12C .. +0x14B
     byte unk_14C[0x2C];                 // +0x14C .. +0x177
-    FANTOMS_SHIP_BLOCK_178 m_block178;  // +0x178 .. +0x4AF
+    FANTOMS_SHIP_BLOCK_178 m_shipInfo;  // +0x178 .. +0x4AF
     byte unk_4B0[0x24];                 // +0x4B0 .. +0x4D3
-    FANTOMS_SHIP_BLOCK_4D4 m_block4D4;  // +0x4D4 .. +0x7C3
+    FANTOMS_SHIP_BLOCK_4D4 m_stats;     // +0x4D4 .. +0x7C3
     byte unk_7C4[0x28];                 // +0x7C4 .. +0x7EB
     byte unk_7EC[0x50];                 // +0x7EC .. +0x83B
-    FANTOMS_SHIP_BLOCK_83C m_block83C;  // +0x83C .. +0xA3B
-    FANTOMS_SHIP_BLOCK_A3C m_blockA3C;  // +0xA3C .. +0xA57
-    char *m_tableA;                     // +0xA58
-    char *m_tableB;                     // +0xA5C
+    FANTOMS_SHIP_BLOCK_83C m_traits;    // +0x83C .. +0xA3B
+    FANTOMS_SHIP_BLOCK_A3C unk_blockA3C;  // +0xA3C .. +0xA57
+    char *m_goodsTable;                   // +0xA58
+    char *m_specialTable;                 // +0xA5C
 };
 
 struct FANTOMS_MAP_EVENT
 {
-    int m_00;         // +0x00
+    int unk_00;       // +0x00
     int m_nation[2];  // +0x04
     int m_ships[48];  // +0x0C (2 groups of 24)
-    int m_unk_CC[6];  // +0xCC
+    int unk_CC[6];    // +0xCC
     int m_flag;       // +0xE4
 };
 
@@ -306,12 +306,12 @@ struct FANTOMS_MAP_EVENT
 struct FANTOMS_SHIP_SOURCE
 {
     byte unk_000[0x90];   // +0x000
-    dword m_090;          // +0x090
+    dword unk_090;        // +0x090
     byte unk_094[0x138];  // +0x094 .. +0x1CB
-    int m_1CC;            // +0x1CC
+    int unk_1CC;          // +0x1CC
     byte unk_1D0[0x888];  // +0x1D0 .. +0xA57
-    char *m_tableA;       // +0xA58
-    char *m_tableB;       // +0xA5C
+    char *m_goodsTable;   // +0xA58
+    char *m_specialTable;  // +0xA5C
 };
 
 struct FANTOMS_EVENT_MESSAGE
@@ -328,10 +328,10 @@ struct FANTOMS_WORLD
 };
 
 // Shared floating constants (0x1000c110..0x1000c11f).
-extern const float g_fantoms_005;
-extern const float g_fantoms_9;
-extern const float g_fantoms_12;
-extern const float g_fantoms_1p5;
+extern const float g_lightGoodsWeightFactor;
+extern const float g_maxTraitValue;
+extern const float g_baseTraitValue;
+extern const float g_traitClassFactor;
 
 class FANTOMS : public Entity
 {
@@ -366,7 +366,7 @@ public:
         }
     }
 
-    dword m_04;                 // +0x004
+    dword m_id;                 // +0x004
     byte unk_008[0x7C];         // +0x008 .. +0x083
     FantomsData m_data;         // +0x084 .. +0x81B1B
     IDF m_idf;                  // +0x81B1C .. +0xA3DDB

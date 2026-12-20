@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include "FANTOMS.h"
 
-char g_zero[] = "0";
+char g_defaultFieldValue[] = "0";
 
 static void __fastcall SetString(char *dst, const char *src)
 {
@@ -20,7 +20,7 @@ static void __fastcall SetString(char *dst, const char *src)
 
 int FantomsData::CheckItems()
 {
-    int i = 0;
+    int itemIndex = 0;
     memset(m_items, 0, 0x6200);
 
     if (!m_idf.Open("RESOURCE\\WORLDS\\items.idf"))
@@ -30,33 +30,33 @@ int FantomsData::CheckItems()
 
     while (1)
     {
-        const char *name = m_idf.FindField(i, "name");
+        const char *name = m_idf.FindField(itemIndex, "name");
         if (!name)
             break;
 
-        FANTOMS_ITEM_RECORD *item = &m_items[i];
+        FANTOMS_ITEM_RECORD *item = &m_items[itemIndex];
         SetString(item->name, name);
 
-        const char *filename = Field(i, "filename");
+        const char *filename = Field(itemIndex, "filename");
         if (filename)
             sscanf(filename, "%s", item->filename);
 
-        const char *description = Field(i, "description");
+        const char *description = Field(itemIndex, "description");
         if (description)
             sscanf(description, "%s", item->description);
 
-        ++i;
+        ++itemIndex;
         ++m_itemCount;
     }
 
-    m_itemCount = i;
+    m_itemCount = itemIndex;
     m_idf.Close();
-    return i;
+    return itemIndex;
 }
 
 int FantomsData::CheckSkills()
 {
-    int i = 0;
+    int skillIndex = 0;
 
     if (!m_idf.Open("RESOURCE\\WORLDS\\skills.idf"))
         return 0;
@@ -65,29 +65,29 @@ int FantomsData::CheckSkills()
 
     while (1)
     {
-        const char *name = m_idf.FindField(i, "name");
+        const char *name = m_idf.FindField(skillIndex, "name");
         if (!name)
             break;
 
-        GAME_SKILL_RECORD *skill = &m_skills[i];
+        GAME_SKILL_RECORD *skill = &m_skills[skillIndex];
         SetString(skill->name, name);
-        sscanf(Field(i, "filename"), "%s", skill->filename);
-        sscanf(Field(i, "upgrade_per_point"), "%d", &skill->upgradePerPoint);
-        sscanf(Field(i, "min_value"), "%d", &skill->minValue);
-        sscanf(Field(i, "max_value"), "%d", &skill->maxValue);
-        sscanf(Field(i, "text"), "%s", skill->text);
-        ++i;
+        sscanf(Field(skillIndex, "filename"), "%s", skill->filename);
+        sscanf(Field(skillIndex, "upgrade_per_point"), "%d", &skill->upgradePerPoint);
+        sscanf(Field(skillIndex, "min_value"), "%d", &skill->minValue);
+        sscanf(Field(skillIndex, "max_value"), "%d", &skill->maxValue);
+        sscanf(Field(skillIndex, "text"), "%s", skill->text);
+        ++skillIndex;
         ++m_skillCount;
     }
 
-    m_skillCount = i;
+    m_skillCount = skillIndex;
     m_idf.Close();
-    return i;
+    return skillIndex;
 }
 
 int FantomsData::CheckIslands()
 {
-    int i = 0;
+    int islandIndex = 0;
 
     if (!m_idf.Open("RESOURCE\\WORLDS\\islands_x.idf"))
         return 0;
@@ -96,29 +96,29 @@ int FantomsData::CheckIslands()
 
     while (1)
     {
-        FANTOMS_ISLAND_RECORD *island = &m_islands[i];
-        const char *name = m_idf.FindField(i, "name");
+        FANTOMS_ISLAND_RECORD *island = &m_islands[islandIndex];
+        const char *name = m_idf.FindField(islandIndex, "name");
         if (!name)
             break;
 
         SetString(island->name, name);
-        SetString(island->className, Field(i, "class"));
-        sscanf(Field(i, "map_cell"), "%d", &island->mapCell);
-        sscanf(Field(i, "type"), "%d,%d,%d", &island->type[0], &island->type[1], &island->type[2]);
-        SetString(island->tradeName, Field(i, "trade_name"));
-        SetString(island->town, Field(i, "town"));
-        sscanf(Field(i, "nation"), "%d", &island->nation);
+        SetString(island->className, Field(islandIndex, "class"));
+        sscanf(Field(islandIndex, "map_cell"), "%d", &island->mapCell);
+        sscanf(Field(islandIndex, "type"), "%d,%d,%d", &island->type[0], &island->type[1], &island->type[2]);
+        SetString(island->tradeName, Field(islandIndex, "trade_name"));
+        SetString(island->town, Field(islandIndex, "town"));
+        sscanf(Field(islandIndex, "nation"), "%d", &island->nation);
         if (island->type[0] <= 0)
             island->type[0] = 5;
         if (island->type[1] <= 0)
             island->type[1] = 5;
-        ++i;
+        ++islandIndex;
         ++m_islandCount;
     }
 
-    m_islandCount = i;
+    m_islandCount = islandIndex;
     m_idf.Close();
-    return i;
+    return islandIndex;
 }
 
 void FantomsData::LoadAll()

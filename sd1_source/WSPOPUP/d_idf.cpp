@@ -103,14 +103,14 @@ BOOL WSPOPUP_IDF::LoadIndex()
         return 0;
 
     SetFilePointer(m_hFile, 12, NULL, FILE_BEGIN);
-    dword pos = 12;
-    for (int i = 0; i < m_recordCount; ++i)
+    dword recordOffset = 12;
+    for (int recordIndex = 0; recordIndex < m_recordCount; ++recordIndex)
     {
-        m_offsets[i] = pos;
-        LoadRecord(i);
-        m_keys[i] = m_fields[0].unk_00;
-        pos += 132 * m_fieldCount + 4;
-        SetFilePointer(m_hFile, pos, NULL, FILE_BEGIN);
+        m_offsets[recordIndex] = recordOffset;
+        LoadRecord(recordIndex);
+        m_keys[recordIndex] = m_fields[0].unk_00;
+        recordOffset += 132 * m_fieldCount + 4;
+        SetFilePointer(m_hFile, recordOffset, NULL, FILE_BEGIN);
     }
     return 1;
 }
@@ -126,12 +126,12 @@ BOOL WSPOPUP_IDF::LoadRecord(int index)
 
     if (m_cacheEnabled)
     {
-        for (int i = 0; i < m_cacheCount; ++i)
+        for (int cacheIndex = 0; cacheIndex < m_cacheCount; ++cacheIndex)
         {
-            if ((int)m_cacheIds[i] == index)
+            if ((int)m_cacheIds[cacheIndex] == index)
             {
-                m_fieldCount = m_cache[i].fieldCount;
-                memcpy(m_fields, m_cache[i].fields, 132 * m_fieldCount);
+                m_fieldCount = m_cache[cacheIndex].fieldCount;
+                memcpy(m_fields, m_cache[cacheIndex].fields, 132 * m_fieldCount);
                 return 1;
             }
         }
@@ -166,19 +166,19 @@ int WSPOPUP_IDF::FindRecord(const char *name)
     if (!m_keys)
         return -1;
 
-    int hash = 0;
-    int i = 0;
-    while (name[i])
+    int hashValue = 0;
+    int charIndex = 0;
+    while (name[charIndex])
     {
-        hash += name[i];
-        hash += hash << i;
-        ++i;
+        hashValue += name[charIndex];
+        hashValue += hashValue << charIndex;
+        ++charIndex;
     }
 
-    for (int j = 0; j < m_recordCount; ++j)
+    for (int recordIndex = 0; recordIndex < m_recordCount; ++recordIndex)
     {
-        if (hash == (int)m_keys[j])
-            return j;
+        if (hashValue == (int)m_keys[recordIndex])
+            return recordIndex;
     }
     return -1;
 }
@@ -191,12 +191,12 @@ const char *WSPOPUP_IDF::FindField(int record, const char *fieldName)
         return 0;
 
     LoadRecord(record);
-    for (dword i = 0; i < m_fieldCount; ++i)
+    for (dword fieldIndex = 0; fieldIndex < m_fieldCount; ++fieldIndex)
     {
-        if (_strcmpi(fieldName, m_fields[i].name) == 0)
+        if (_strcmpi(fieldName, m_fields[fieldIndex].name) == 0)
         {
-            m_lastFieldIndex = (int)i;
-            return m_fields[i].value;
+            m_lastFieldIndex = (int)fieldIndex;
+            return m_fields[fieldIndex].value;
         }
     }
     return 0;

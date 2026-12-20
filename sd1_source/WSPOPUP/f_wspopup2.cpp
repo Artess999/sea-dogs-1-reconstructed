@@ -21,19 +21,19 @@ dword WSPOPUP2::Init(void *api)
 
     InitResources();
 
-    long v9 = (long)m_api->v42(g_wspopup2Class, g_wspopup2Name);
-    if (v9 != (long)m_id)
-        (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, v9, 0);
+    long existingId = (long)m_api->v42(g_wspopup2Class, g_wspopup2Name);
+    if (existingId != (long)m_id)
+        (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, existingId, 0);
 
-    if (v9 > 0)
+    if (existingId > 0)
     {
         while (1)
         {
-            long v10 = (long)m_api->v43();
-            if (v10 <= 0)
+            long nextId = (long)m_api->v43();
+            if (nextId <= 0)
                 break;
-            if (v10 != (long)m_id)
-                (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, v10, 0);
+            if (nextId != (long)m_id)
+                (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, nextId, 0);
         }
     }
 

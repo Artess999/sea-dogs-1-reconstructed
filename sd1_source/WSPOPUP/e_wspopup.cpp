@@ -34,13 +34,13 @@ WSPOPUP::WSPOPUP()
     memset(m_items, 0, sizeof(m_items));
 
     m_scrollNotify = 0;
-    m_4190 = 0;
-    m_418C = 0;
+    m_countdown = 0;
+    m_countdownEnabled = 0;
     m_count = 0;
     m_scrollY = 0.0f;
     m_scrollX = 0.0f;
     m_scrollState = 0;
-    m_4194 = 1;
+    m_enabled = 1;
     m_scrollMode = -1;
     m_fontHeight = 17;
     strcpy(m_fontName, g_arial);
@@ -51,8 +51,8 @@ dword WSPOPUP::InitResources()
 {
     m_api->v29(&m_screenW);
 
-    WSPOPUP_FONT *font = new WSPOPUP_FONT(m_api, m_api2d);
-    m_fontObj = font;
+    WSPOPUP_FONT *fontHelper = new WSPOPUP_FONT(m_api, m_api2d);
+    m_fontObj = fontHelper;
     if (!m_fontObj)
         return 0;
 
@@ -61,7 +61,7 @@ dword WSPOPUP::InitResources()
         m_fontHeight = (long)((800.0f / (float)(8 * m_screenW) + 1.0f) * (float)m_fontHeight);
     }
 
-    font->m_scale = (float)m_screenH * 0.0016666667f;
+    fontHelper->m_scale = (float)m_screenH * 0.0016666667f;
 
     WSPopupFontInit(m_api2d);
     WSPopupFontSetMode(-2);
@@ -94,8 +94,8 @@ dword WSPOPUP::Init(void *api)
     if (!m_api2d)
         return 0;
 
-    long size[2];
-    m_api->v29(size);
+    long screenSize[2];
+    m_api->v29(screenSize);
 
     m_panelTexture = (long)m_service->v06(g_panelTexture);
 
@@ -103,29 +103,29 @@ dword WSPOPUP::Init(void *api)
     m_panelRect.top = 0;
     m_panelRect.right = 256;
     m_panelRect.bottom = 50;
-    OffsetRect(&m_panelRect, size[0] - 261, 0);
+    OffsetRect(&m_panelRect, screenSize[0] - 261, 0);
 
-    RECT rcA = {0, 0, 256, 50};
-    RECT rcB = {0, 0, 256, 64};
-    RECT rcC = {0, 0, 256, 52};
-    m_panel.SetupTextured(m_panelTexture, rcA, m_service, rcB, rcC);
+    RECT panelRectA = {0, 0, 256, 50};
+    RECT panelRectB = {0, 0, 256, 64};
+    RECT panelRectC = {0, 0, 256, 52};
+    m_panel.SetupTextured(m_panelTexture, panelRectA, m_service, panelRectB, panelRectC);
 
     if (!InitResources())
         return 0;
 
-    long v9 = (long)m_api->v42(g_wspopupClass, 0);
-    if (v9 != (long)m_id)
-        (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, v9, 0);
+    long existingId = (long)m_api->v42(g_wspopupClass, 0);
+    if (existingId != (long)m_id)
+        (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, existingId, 0);
 
-    if (v9 > 0)
+    if (existingId > 0)
     {
         while (1)
         {
-            long v10 = (long)m_api->v43();
-            if (v10 <= 0)
+            long nextId = (long)m_api->v43();
+            if (nextId <= 0)
                 break;
-            if (v10 != (long)m_id)
-                (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, v10, 0);
+            if (nextId != (long)m_id)
+                (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, nextId, 0);
         }
     }
 
@@ -134,64 +134,65 @@ dword WSPOPUP::Init(void *api)
 
 void WSPOPUP::Draw()
 {
-    WSPOPUP_VIEW *view = (WSPOPUP_VIEW *)m_api->v75(0);
+    WSPOPUP_VIEW *cameraView = (WSPOPUP_VIEW *)m_api->v75(0);
 
-    RECT_F r = m_rect;
-    r.top += m_scrollY;
-    r.bottom += m_scrollY;
+    RECT_F textRect = m_rect;
+    textRect.top += m_scrollY;
+    textRect.bottom += m_scrollY;
 
-    RECT rc = m_panelRect;
-    OffsetRect(&rc, 0, (long)m_scrollY);
+    RECT panelRect = m_panelRect;
+    OffsetRect(&panelRect, 0, (long)m_scrollY);
 
     m_service->v27(0x17, 8);
-    m_panel.SetRect(&rc);
+    m_panel.SetRect(&panelRect);
     m_service->v27(0x17, 7);
 
     m_api->v88((dword)m_font);
-    m_api->v22(&view->left);
+    m_api->v22(&cameraView->left);
 
-    long half = m_count * m_lineHeight / 2;
-    float y = (r.bottom + r.top) * 0.5f - (float)half - 5.0f;
-    long i = 0;
+    long halfTextHeight = m_count * m_lineHeight / 2;
+    float textY = (textRect.bottom + textRect.top) * 0.5f - (float)halfTextHeight - 5.0f;
+    long itemIndex = 0;
 
     if (m_count <= 0)
         return;
 
-    for (; i < m_count; ++i)
+    for (; itemIndex < m_count; ++itemIndex)
     {
-        long width = (long)m_api->v93(m_items[i]);
+        long textWidth = (long)m_api->v93(m_items[itemIndex]);
         m_api->v90(0, 0, 0);
 
-        long x = (long)((m_rect.left + m_rect.right - (float)width) * 0.5f + 1.0f);
-        long y1 = (long)(y + 1.0f);
-        m_api->v94((dword)x, (dword)y1, m_items[i]);
+        long shadowX = (long)((m_rect.left + m_rect.right - (float)textWidth) * 0.5f + 1.0f);
+        long shadowY = (long)(textY + 1.0f);
+        m_api->v94((dword)shadowX, (dword)shadowY, m_items[itemIndex]);
 
         m_api->v90(255, 255, 200);
-        long x2 = (long)((m_rect.left + m_rect.right - (float)width) * 0.5f);
-        long y2 = (long)y;
-        m_api->v94((dword)x2, (dword)y2, m_items[i]);
+        long glyphX = (long)((m_rect.left + m_rect.right - (float)textWidth) * 0.5f);
+        long glyphY = (long)textY;
+        m_api->v94((dword)glyphX, (dword)glyphY, m_items[itemIndex]);
 
-        y += (float)m_lineHeight;
+        textY += (float)m_lineHeight;
     }
 }
 
 int WSPOPUP::CheckScroll()
 {
-    float topPlus = m_rect.top + m_scrollY;
-    long mode = m_scrollMode;
-    float bottomPlus = m_rect.bottom + m_scrollY;
+    float topWithScroll = m_rect.top + m_scrollY;
+    long scrollMode = m_scrollMode;
+    float bottomWithScroll = m_rect.bottom + m_scrollY;
 
-    switch (mode)
+    switch (scrollMode)
     {
         case 0:
         {
-            if ((m_scrollState > 0 && topPlus >= m_rect.top) || (m_scrollState < 0 && bottomPlus <= 0.0f))
+            if ((m_scrollState > 0 && topWithScroll >= m_rect.top) || (m_scrollState < 0 && bottomWithScroll <= 0.0f))
                 return 1;
         }
         break;
         case 2:
         {
-            if ((m_scrollState > 0 && topPlus <= m_rect.top) || (m_scrollState < 0 && (float)m_screenH <= topPlus))
+            if ((m_scrollState > 0 && topWithScroll <= m_rect.top)
+                || (m_scrollState < 0 && (float)m_screenH <= topWithScroll))
                 return 1;
         }
         break;
@@ -208,10 +209,10 @@ void WSPOPUP::UpdateScroll(dword delta)
 
     if (m_scrollState > 0)
     {
-        float d = UIntToFloat(delta);
-        float t = UIntToFloat(m_timePos);
-        m_scrollX = m_scrollX - d * m_velX / t;
-        m_scrollY = m_scrollY - d * m_velY / t;
+        float deltaFloat = UIntToFloat(delta);
+        float timeFloat = UIntToFloat(m_timePos);
+        m_scrollX = m_scrollX - deltaFloat * m_velX / timeFloat;
+        m_scrollY = m_scrollY - deltaFloat * m_velY / timeFloat;
         if (CheckScroll())
         {
             m_scrollX = 0.0f;
@@ -221,10 +222,10 @@ void WSPOPUP::UpdateScroll(dword delta)
     }
     else if (m_scrollState < 0)
     {
-        float d = UIntToFloat(delta);
-        float t = UIntToFloat(m_timeNeg);
-        m_scrollX = m_scrollX + d * m_velX / t;
-        m_scrollY = m_scrollY + d * m_velY / t;
+        float deltaFloat = UIntToFloat(delta);
+        float timeFloat = UIntToFloat(m_timeNeg);
+        m_scrollX = m_scrollX + deltaFloat * m_velX / timeFloat;
+        m_scrollY = m_scrollY + deltaFloat * m_velY / timeFloat;
         if (CheckScroll())
         {
             m_scrollX = m_velX;
@@ -242,19 +243,19 @@ dword WSPOPUP::Realize(dword delta)
     return 0;
 }
 
-dword WSPOPUP::f4(dword a, dword b)
+dword WSPOPUP::f4(dword delta, dword)
 {
 
     if (m_count > 0)
     {
-        if (m_4194)
+        if (m_enabled)
         {
-            if (m_418C)
+            if (m_countdownEnabled)
             {
-                if (m_4190 >= 0)
+                if (m_countdown >= 0)
                 {
-                    m_4190 -= a;
-                    if (m_4190 < 0)
+                    m_countdown -= delta;
+                    if (m_countdown < 0)
                     {
                         SetScroll(-1);
                         if (m_scrollMode < 0)
@@ -265,7 +266,7 @@ dword WSPOPUP::f4(dword a, dword b)
             }
         }
 
-        if (m_ready && (m_4194 || m_scrollMode >= 0))
+        if (m_ready && (m_enabled || m_scrollMode >= 0))
             Draw();
     }
 
@@ -274,30 +275,30 @@ dword WSPOPUP::f4(dword a, dword b)
 
 void WSPOPUP::SetScroll(int dir)
 {
-    long mode = m_scrollMode;
-    if (mode < 0 || dir == 0)
+    long scrollMode = m_scrollMode;
+    if (scrollMode < 0 || dir == 0)
         return;
 
-    float diff = m_rect.bottom - m_rect.top;
+    float rectHeight = m_rect.bottom - m_rect.top;
     m_scrollY = 0.0f;
     m_scrollX = 0.0f;
     m_velX = 0.0f;
     m_velY = 0.0f;
 
-    switch (mode)
+    switch (scrollMode)
     {
         case 0:
         {
-            float v = -(diff + m_rect.top) - 5.0f;
-            m_velY = v;
-            m_scrollY = (dir > 0) ? v : 0.0f;
+            float scrollDelta = -(rectHeight + m_rect.top) - 5.0f;
+            m_velY = scrollDelta;
+            m_scrollY = (dir > 0) ? scrollDelta : 0.0f;
         }
         break;
         case 2:
         {
-            float v = (float)m_screenH - m_rect.top;
-            m_velY = v;
-            m_scrollY = (dir > 0) ? v : 0.0f;
+            float scrollDelta = (float)m_screenH - m_rect.top;
+            m_velY = scrollDelta;
+            m_scrollY = (dir > 0) ? scrollDelta : 0.0f;
         }
         break;
     }
@@ -306,71 +307,71 @@ void WSPOPUP::SetScroll(int dir)
 
 dword WSPOPUP::ProcessMessage(MESSAGE *message)
 {
-    MESSAGE_HEAD head;
-    WSPOPUP_MESSAGE_CURSOR cursor;
-    int record;
-    int r;
-    int g;
-    int b;
-    WSPOPUP_IDF file;
+    MESSAGE_HEAD messageHead;
+    WSPOPUP_MESSAGE_CURSOR messageCursor;
+    int recordIndex;
+    int red;
+    int green;
+    int blue;
+    WSPOPUP_IDF idfFile;
 
     if (!message)
     {
         return (dword)-1;
     }
 
-    head = message->head;
-    cursor.words = &message->reserved;
+    messageHead = message->head;
+    messageCursor.words = &message->reserved;
 
-    switch ((int)head.type)
+    switch ((int)messageHead.type)
     {
         case 19:
         {
-            long value = (long)*cursor.words;
-            m_4194 = value;
-            SetScroll(value != 0 ? 1 : -1);
+            long enabledValue = (long)*messageCursor.words;
+            m_enabled = enabledValue;
+            SetScroll(enabledValue != 0 ? 1 : -1);
         }
         break;
 
         case 14:
         {
-            cursor.words++;
-            m_rect = *cursor.rect;
+            messageCursor.words++;
+            m_rect = *messageCursor.rect;
             m_rect.top = 5.0f;
             m_rect.bottom = 50.0f;
             m_rect.left = (float)(m_screenW - 261);
             m_rect.right = (float)(m_screenW - 5);
             m_rect.Floor();
 
-            if (head.id > 0x14 && file.Open(g_idfFilename))
+            if (messageHead.id > 0x14 && idfFile.Open(g_idfFilename))
             {
-                cursor.bytes += 0x14;
-                record = file.FindRecord(cursor.bytes);
-                if (record >= 0)
+                messageCursor.bytes += 0x14;
+                recordIndex = idfFile.FindRecord(messageCursor.bytes);
+                if (recordIndex >= 0)
                 {
-                    const char *value = file.FindField(record, g_fontField);
-                    if (value)
+                    const char *fieldValue = idfFile.FindField(recordIndex, g_fontField);
+                    if (fieldValue)
                     {
-                        sscanf(value, g_fontFormat, &m_fontHeight, m_fontName);
+                        sscanf(fieldValue, g_fontFormat, &m_fontHeight, m_fontName);
                         m_fontHeight = (long)((float)m_fontHeight * 800.0f / (float)m_screenW);
                         strcpy(m_fontName, g_timesNewRoman);
                     }
 
-                    value = file.FindField(record, g_fontRgb);
-                    if (value)
+                    fieldValue = idfFile.FindField(recordIndex, g_fontRgb);
+                    if (fieldValue)
                     {
-                        sscanf(value, g_rgbFormat1, &r, &g, &b);
-                        m_color = (r & 0xFF) | ((g & 0xFF) << 8) | ((b & 0xFF) << 16);
+                        sscanf(fieldValue, g_rgbFormat1, &red, &green, &blue);
+                        m_color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
                     }
 
-                    value = file.FindField(record, g_fontAntialias);
-                    if (value)
+                    fieldValue = idfFile.FindField(recordIndex, g_fontAntialias);
+                    if (fieldValue)
                     {
-                        sscanf(value, g_rgbFormat2, &m_fontObj->unk_24, &m_fontObj->unk_28, &m_fontObj->unk_2C);
+                        sscanf(fieldValue, g_rgbFormat2, &m_fontObj->unk_24, &m_fontObj->unk_28, &m_fontObj->unk_2C);
                         m_fontObj->unk_30 = 1;
                     }
                 }
-                file.Close();
+                idfFile.Close();
             }
             m_ready = 1;
         }
@@ -379,12 +380,12 @@ dword WSPOPUP::ProcessMessage(MESSAGE *message)
         case 13:
             if (m_count < 16)
             {
-                long len = (long)*cursor.words;
-                cursor.words++;
+                long textLength = (long)*messageCursor.words;
+                messageCursor.words++;
                 memset(m_items[m_count], 0, 0x400);
-                if (len >= 0x400)
-                    len = 0x3FF;
-                memcpy(m_items[m_count], cursor.bytes, (size_t)len);
+                if (textLength >= 0x400)
+                    textLength = 0x3FF;
+                memcpy(m_items[m_count], messageCursor.bytes, (size_t)textLength);
                 ++m_count;
             }
             break;
@@ -398,19 +399,19 @@ dword WSPOPUP::ProcessMessage(MESSAGE *message)
 
         case 28:
         {
-            long value = (long)*cursor.words;
-            m_4190 = value;
-            if (value < 0)
-                m_418C = 0;
+            long timeoutValue = (long)*messageCursor.words;
+            m_countdown = timeoutValue;
+            if (timeoutValue < 0)
+                m_countdownEnabled = 0;
             else
-                m_418C = 1;
+                m_countdownEnabled = 1;
         }
         break;
 
         case 36:
-            m_scrollMode = (long)*cursor.words++;
-            m_timePos = (long)cursor.words[0];
-            m_timeNeg = (long)cursor.words[1];
+            m_scrollMode = (long)*messageCursor.words++;
+            m_timePos = (long)messageCursor.words[0];
+            m_timeNeg = (long)messageCursor.words[1];
             SetScroll(1);
             break;
 
@@ -419,7 +420,7 @@ dword WSPOPUP::ProcessMessage(MESSAGE *message)
             break;
 
         case 0x399:
-            m_4198 = (long)*cursor.words;
+            unk_4198 = (long)*messageCursor.words;
             break;
 
         default:

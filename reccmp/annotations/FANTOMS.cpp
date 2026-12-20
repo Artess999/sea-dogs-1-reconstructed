@@ -448,7 +448,7 @@
 // STRING: FANTOMS 0x1000d674
 // "filename"
 // GLOBAL: FANTOMS 0x1000d680
-char g_zero[2];
+char g_defaultFieldValue[2];
 // STRING: FANTOMS 0x1000d684
 // "RESOURCE\\WORLDS\\items.idf"
 // STRING: FANTOMS 0x1000d6a0
@@ -514,13 +514,13 @@ int __adjust_fdiv;
 void * __pRawDllMain;
 
 // GLOBAL: FANTOMS 0x1000c110
-const float g_fantoms_005;
+const float g_lightGoodsWeightFactor;
 // GLOBAL: FANTOMS 0x1000c114
-const float g_fantoms_9;
+const float g_maxTraitValue;
 // GLOBAL: FANTOMS 0x1000c118
-const float g_fantoms_12;
+const float g_baseTraitValue;
 // GLOBAL: FANTOMS 0x1000c11c
-const float g_fantoms_1p5;
+const float g_traitClassFactor;
 
 // VTABLE: FANTOMS 0x1000c0c8
 // class Entity {};

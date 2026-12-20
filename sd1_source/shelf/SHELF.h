@@ -25,7 +25,7 @@ struct SHELF_VIEW
     char pad0[0x18];  // +0x00 .. +0x17
     VEC3 pos;         // +0x18
     char pad1[0x04];  // +0x24 .. +0x27
-    float angle;      // +0x28
+    float yaw;        // +0x28 distant billboard plane yaw
 };
 
 // The island descriptor returned by VAPI::v40(v42("ISLAND", 0)).
@@ -78,8 +78,8 @@ struct SHELF_MESH
     SHELF_TRIANGLE *triangles;  // +0x08
     int vertexCount;            // +0x0C
     int triangleCount;          // +0x10
-    int m_14;                   // +0x14
-    int m_18;                   // +0x18
+    int unk_14;                 // +0x14
+    int unk_18;                 // +0x18
 };
 
 // One vertex of the 32-byte face record SERVICE::v10 draws. The u field at
@@ -99,26 +99,26 @@ public:
     }
 
     virtual dword Init(void *api);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
 
-    dword m_04;          // +0x004
-    dword m_08;          // +0x008
+    dword m_id;          // +0x004
+    dword unk_08;        // +0x008
     dword m_flags;       // +0x00C
-    long m_10;           // +0x010
+    long unk_10;         // +0x010
     char pad0[0x70];     // +0x014 .. +0x083
     VAPI *m_api;         // +0x084
     SERVICE *m_service;  // +0x088
-    dword m_8C;          // +0x08C
-    dword m_90;          // +0x090
-    float m_94;          // +0x094
-    float m_98;          // +0x098
-    float m_9C;          // +0x09C
-    dword m_A0;          // +0x0A0
-    dword m_A4;          // +0x0A4
+    dword unk_8C;        // +0x08C
+    dword unk_90;        // +0x090
+    float unk_94;        // +0x094
+    float unk_98;        // +0x098
+    float m_uvScale;     // +0x09C
+    dword unk_A0;        // +0x0A0
+    dword unk_A4;        // +0x0A4
     long m_texture;      // +0x0A8
-    float m_AC;          // +0x0AC grid cell size
-    int m_B0;            // +0x0B0 grid cell count per side
+    float m_cellSize;    // +0x0AC grid cell size
+    int m_gridCells;     // +0x0B0 grid cell count per side
     SHELF_MESH m_mesh;   // +0x0B4 .. +0x0CF
 };
 

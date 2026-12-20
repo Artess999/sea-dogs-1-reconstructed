@@ -55,9 +55,9 @@ int FantomsData::CheckShips()
                &ship->deckcannons[2]);
         SetString(ship->filename, m_idf.FindField(m_shipCount, "filename"));
 
-        for (int i = 0; i < 3; ++i)
+        for (int deckIndex = 0; deckIndex < 3; ++deckIndex)
         {
-            if (ship->deckcannons[i])
+            if (ship->deckcannons[deckIndex])
                 ++ship->deckcannonsCount;
         }
 
@@ -109,20 +109,20 @@ int CheckShells(FantomsData *data)
     int value;
     if (!data->m_idf.Open("RESOURCE\\WORLDS\\shells.idf"))
         return 0;
-    for (int i = 0;; ++i)
+    for (int recordIndex = 0;; ++recordIndex)
     {
-        if (!data->m_idf.FindField(i, "shelltypes"))
+        if (!data->m_idf.FindField(recordIndex, "shelltypes"))
             break;
-        sscanf(data->Field(i, "class"), "%d", &value);
+        sscanf(data->Field(recordIndex, "class"), "%d", &value);
         sprintf(name, "shell%d", value);
-        sscanf(data->Field(i, "hull"), "%d", &value);
-        sscanf(data->Field(i, "rigging"), "%d", &value);
-        sscanf(data->Field(i, "crew"), "%d", &value);
-        sscanf(data->Field(i, "weight"), "%d", &value);
-        sscanf(data->Field(i, "buy"), "%d", &value);
-        sscanf(data->Field(i, "sell"), "%d", &value);
-        sscanf(data->Field(i, "rangeadjust"), "%d", &value);
-        data->m_idf.FindField(i, "filename");
+        sscanf(data->Field(recordIndex, "hull"), "%d", &value);
+        sscanf(data->Field(recordIndex, "rigging"), "%d", &value);
+        sscanf(data->Field(recordIndex, "crew"), "%d", &value);
+        sscanf(data->Field(recordIndex, "weight"), "%d", &value);
+        sscanf(data->Field(recordIndex, "buy"), "%d", &value);
+        sscanf(data->Field(recordIndex, "sell"), "%d", &value);
+        sscanf(data->Field(recordIndex, "rangeadjust"), "%d", &value);
+        data->m_idf.FindField(recordIndex, "filename");
     }
     data->m_idf.Close();
     return 0;
@@ -159,13 +159,13 @@ int CheckCrew(FantomsData *data)
     int value;
     if (!data->m_idf.Open("RESOURCE\\WORLDS\\crew.idf"))
         return 0;
-    for (int i = 0;; ++i)
+    for (int recordIndex = 0;; ++recordIndex)
     {
-        if (!data->m_idf.FindField(i, "crewtypes"))
+        if (!data->m_idf.FindField(recordIndex, "crewtypes"))
             break;
-        sscanf(data->Field(i, "class"), "%d", &value);
+        sscanf(data->Field(recordIndex, "class"), "%d", &value);
         sprintf(name, "crew%d", value);
-        sscanf(data->Field(i, "buy"), "%d", &value);
+        sscanf(data->Field(recordIndex, "buy"), "%d", &value);
     }
     data->m_idf.Close();
     return 0;
