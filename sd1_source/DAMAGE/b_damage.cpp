@@ -37,18 +37,18 @@ static __inline dword ScaleColor(dword color, float factor)
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
     srand(GetTickCount());
-    DAMAGE *p = new DAMAGE;
-    if (!p)
+    DAMAGE *damage = new DAMAGE;
+    if (!damage)
         return 0;
-    p->m_164 = 0;
-    memset(p->m_stains, 0, sizeof(p->m_stains));
-    memset(p->m_value, 0, sizeof(p->m_value));
-    p->m_render.m_stainCount = 0;
-    p->m_render.m_vertexCount = 0;
-    p->m_render.m_sets = p->m_sets;
-    p->m_render.m_type = 2;
-    p->m_render.m_vertices = p->m_vertices;
-    return p;
+    damage->m_entity = 0;
+    memset(damage->m_stains, 0, sizeof(damage->m_stains));
+    memset(damage->m_value, 0, sizeof(damage->m_value));
+    damage->m_render.m_stainCount = 0;
+    damage->m_render.m_vertexCount = 0;
+    damage->m_render.m_sets = damage->m_sets;
+    damage->m_render.m_type = 2;
+    damage->m_render.m_vertices = damage->m_vertices;
+    return damage;
 }
 
 dword DAMAGE::Init(void *api)
@@ -73,9 +73,9 @@ dword DAMAGE::Init(void *api)
         for (UINT i = 0; i < 16; ++i)
         {
             m_sets[i].m_texture = texture;
-            m_sets[i].m_v0 = 3 * i;
-            m_sets[i].m_v1 = 3 * i + 1;
-            m_sets[i].m_v2 = 3 * i + 2;
+            m_sets[i].m_vertex0 = 3 * i;
+            m_sets[i].m_vertex1 = 3 * i + 1;
+            m_sets[i].m_vertex2 = 3 * i + 2;
         }
 
         m_handle = (long)&m_render;
@@ -110,21 +110,21 @@ dword DAMAGE::ProcessMessage(MESSAGE *message)
         {
             if (head.type == 25 && rand() <= 2000)
             {
-                if (m_20 == head.command)
+                if (m_ownerId == head.command)
                 {
-                    long sobj = (long)*cursor.words++;
-                    long trg = (long)*cursor.words++;
-                    if (sobj >= 0 && trg >= 0)
+                    long subObjectIndex = (long)*cursor.words++;
+                    long targetIndex = (long)*cursor.words++;
+                    if (subObjectIndex >= 0 && targetIndex >= 0)
                     {
                         float x = *cursor.floats++;
                         float y = *cursor.floats++;
                         float z = *cursor.floats++;
-                        entity = (DAMAGE_ENTITY *)m_api->v40(m_20);
+                        entity = (DAMAGE_ENTITY *)m_api->v40(m_ownerId);
                         if (entity)
                         {
-                            long geoID = entity->m_10;
+                            long geoID = entity->m_geometryId;
                             if (geoID != -1)
-                                SetStain(geoID, sobj, trg, x, y, z);
+                                SetStain(geoID, subObjectIndex, targetIndex, x, y, z);
                         }
                     }
                 }
@@ -132,18 +132,18 @@ dword DAMAGE::ProcessMessage(MESSAGE *message)
             return 1;
         }
 
-        entity = (DAMAGE_ENTITY *)m_api->v40(m_20);
+        entity = (DAMAGE_ENTITY *)m_api->v40(m_ownerId);
         if (entity)
         {
-            m_134 = entity->m_134;
-            entity = (DAMAGE_ENTITY *)m_api->v40(m_20);
+            m_syncState = entity->m_syncState;
+            entity = (DAMAGE_ENTITY *)m_api->v40(m_ownerId);
             if (entity)
             {
-                long geoID = entity->m_10;
-                if (geoID != -1 && m_50)
+                long geoID = entity->m_geometryId;
+                if (geoID != -1 && m_owner)
                 {
                     for (int i = 0; i < 16; ++i)
-                        RestoreStain(geoID, m_50->m_states[i]);
+                        RestoreStain(geoID, m_owner->m_states[i]);
                 }
             }
             return 1;
@@ -191,7 +191,7 @@ dword DAMAGE::Realize(dword delta)
     }
 }
 
-dword DAMAGE::f4(dword delta, dword vp_ind)
+dword DAMAGE::f4(dword delta, dword viewportIndex)
 {
     try
     {
@@ -209,15 +209,16 @@ dword DAMAGE::f4(dword delta, dword vp_ind)
         m_service->s27(20, 4);
         m_service->s35(m_matrix);
 
-        DAMAGE_VIEW *viewInfo = (DAMAGE_VIEW *)m_api->v75((dword)m_api->v73(vp_ind));
+        DAMAGE_VIEW *viewInfo = (DAMAGE_VIEW *)m_api->v75((dword)m_api->v73(viewportIndex));
         int i;
-        if (!m_164)
-            m_164 = (DAMAGE_ENTITY *)m_api->v40(m_api->v86(m_id));
+        if (!m_entity)
+            m_entity = (DAMAGE_ENTITY *)m_api->v40(m_api->v86(m_id));
 
-        if (m_164)
+        if (m_entity)
         {
-            float dist = sqrtf((viewInfo->m_20 - m_164->m_148) * (viewInfo->m_20 - m_164->m_148)
-                               + (viewInfo->m_18 - m_164->m_140) * (viewInfo->m_18 - m_164->m_140));
+            float dist =
+                sqrtf((viewInfo->m_screenY - m_entity->m_screenY) * (viewInfo->m_screenY - m_entity->m_screenY)
+                      + (viewInfo->m_screenX - m_entity->m_screenX) * (viewInfo->m_screenX - m_entity->m_screenX));
             dword vertexColor = TruncToDword(dist * 255.0f);
             if (vertexColor > 0xFFFF)
                 vertexColor = 0xFFFF;
@@ -271,11 +272,11 @@ dword DAMAGE::f4(dword delta, dword vp_ind)
     }
 }
 
-dword DAMAGE::CodeDamageState(int trg, float tx, float ty)
+dword DAMAGE::CodeDamageState(int targetIndex, float tx, float ty)
 {
     try
     {
-        if (trg >= 0x8000)
+        if (targetIndex >= 0x8000)
             return 0;
         if (tx < -1.0f)
             tx = -1.0f;
@@ -286,9 +287,9 @@ dword DAMAGE::CodeDamageState(int trg, float tx, float ty)
         else if (ty > 1.0f)
             ty = 1.0f;
 
-        int ix = (int)(tx * 127.0f) & 0xFF;
-        int iy = (int)(ty * 127.0f) & 0xFF;
-        return ix | ((iy | ((trg | 0xFFFF8000) << 8)) << 8);
+        int xByte = (int)(tx * 127.0f) & 0xFF;
+        int yByte = (int)(ty * 127.0f) & 0xFF;
+        return xByte | ((yByte | ((targetIndex | 0xFFFF8000) << 8)) << 8);
     }
     catch (int e)
     {
@@ -303,7 +304,7 @@ dword DAMAGE::CodeDamageState(int trg, float tx, float ty)
     }
 }
 
-bool DAMAGE::DecodeDamageState(dword data, int &trg, float &tx, float &ty)
+bool DAMAGE::DecodeDamageState(dword data, int &targetIndex, float &tx, float &ty)
 {
     try
     {
@@ -312,7 +313,7 @@ bool DAMAGE::DecodeDamageState(dword data, int &trg, float &tx, float &ty)
 
         tx = SignedCharToFloat(data & 0xFF) * 0.0078740157f;
         ty = SignedCharToFloat((data >> 8) & 0xFF) * 0.0078740157f;
-        trg = (int)((data >> 16) & 0x7FFF);
+        targetIndex = (int)((data >> 16) & 0x7FFF);
         return true;
     }
     catch (int e)
@@ -347,23 +348,23 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
             seg = m_service->s21(&verts, &indices, geoID, i);
             if (!seg || !verts || !indices)
                 return;
-            total += seg->m_0C;
+            total += seg->m_vertexCount;
         }
 
         seg = m_service->s21(&verts, &indices, geoID, sobj);
         if (!seg || !verts || !indices)
             return;
-        if (trg >= seg->m_0C)
+        if (trg >= seg->m_vertexCount)
             return;
 
-        DAMAGE_MODEL_OBJECT *model = m_service->s07(seg->m_04);
+        DAMAGE_MODEL_OBJECT *model = m_service->s07(seg->m_modelId);
         if (!model)
             return;
 
         DAMAGE_QUERY query;
         memset(&query, 0, sizeof(query));
         query.m_size = 0x7C;
-        model->m_geometry->m_vtable->m_58(model->m_geometry, &query);
+        model->m_geometry->m_vtable->m_query(model->m_geometry, &query);
         if (query.m_result)
             return;
 
@@ -371,7 +372,7 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
         if (!(CodeDamageState(total, 0.0f, 0.0f) & 0x80000000))
             return;
 
-        dword base = m_sets[m_stains[stain].m_group].m_v0;
+        dword base = m_sets[m_stains[stain].m_group].m_vertex0;
 
         CopyVertex(m_vertices[base + 0], verts[indices[3 * trg + 0]]);
         CopyVertex(m_vertices[base + 1], verts[indices[3 * trg + 1]]);
@@ -441,8 +442,8 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
             m_render.m_vertexCount += 3;
             m_render.m_stainCount++;
         }
-        if (m_50)
-            m_50->m_states[stain] = m_stains[stain].m_state;
+        if (m_owner)
+            m_owner->m_states[stain] = m_stains[stain].m_state;
     }
     catch (int e)
     {
@@ -479,8 +480,8 @@ void DAMAGE::FreeStain(UINT i)
             }
 
             m_stains[i].m_state = 0;
-            if (m_50)
-                m_50->m_states[i] = 0;
+            if (m_owner)
+                m_owner->m_states[i] = 0;
             m_render.m_stainCount--;
             m_render.m_vertexCount -= 3;
         }
@@ -563,15 +564,15 @@ void DAMAGE::RestoreStain(long geoID, dword state)
             seg = m_service->s21(&verts, &indices, geoID, i);
             if (!seg || !verts || !indices)
                 return;
-            total += seg->m_0C;
+            total += seg->m_vertexCount;
         }
 
-        int indexInSegment = seg->m_0C - total + trg;
+        int indexInSegment = seg->m_vertexCount - total + trg;
         int stain = FindFreeStain();
         if (stain < 0)
             return;
 
-        dword base = m_sets[m_stains[stain].m_group].m_v0;
+        dword base = m_sets[m_stains[stain].m_group].m_vertex0;
 
         CopyVertex(m_vertices[base + 0], verts[indices[3 * indexInSegment + 0]]);
         CopyVertex(m_vertices[base + 1], verts[indices[3 * indexInSegment + 1]]);
@@ -667,18 +668,18 @@ static __inline void AddNormal(TSET_VERTEX *v, DAMAGE_VEC3 &n)
     v->z += n.z;
 }
 
-void DAMAGE::MoveByNormal(UINT iTrg)
+void DAMAGE::MoveByNormal(UINT groupIndex)
 {
     try
     {
-        DAMAGE_VEC3 a = MakeEdge(&m_vertices[3 * iTrg + 1], &m_vertices[3 * iTrg + 0]);
-        DAMAGE_VEC3 b = MakeEdge(&m_vertices[3 * iTrg + 2], &m_vertices[3 * iTrg + 0]);
+        DAMAGE_VEC3 a = MakeEdge(&m_vertices[3 * groupIndex + 1], &m_vertices[3 * groupIndex + 0]);
+        DAMAGE_VEC3 b = MakeEdge(&m_vertices[3 * groupIndex + 2], &m_vertices[3 * groupIndex + 0]);
         a = MakeCross(a, b);
         Normalize(a);
         a *= 0.0001f;
-        AddNormal(&m_vertices[3 * iTrg + 0], a);
-        AddNormal(&m_vertices[3 * iTrg + 1], a);
-        AddNormal(&m_vertices[3 * iTrg + 2], a);
+        AddNormal(&m_vertices[3 * groupIndex + 0], a);
+        AddNormal(&m_vertices[3 * groupIndex + 1], a);
+        AddNormal(&m_vertices[3 * groupIndex + 2], a);
     }
     catch (int e)
     {
@@ -693,20 +694,20 @@ void DAMAGE::MoveByNormal(UINT iTrg)
     }
 }
 
-void DAMAGE::CopyVertex(TSET_VERTEX &vd, MESH_VERTEX &vs)
+void DAMAGE::CopyVertex(TSET_VERTEX &destination, MESH_VERTEX &source)
 {
     try
     {
-        vd.color = 0xFFFFFF;
-        vd.color2 = 0x8F000000;
-        vd.u = vs.u;
-        vd.v = vs.v;
-        vd.x = vs.x;
-        vd.y = vs.y;
-        vd.z = vs.z;
-        vd.nx = vs.nx;
-        vd.ny = vs.ny;
-        vd.nz = vs.nz;
+        destination.color = 0xFFFFFF;
+        destination.color2 = 0x8F000000;
+        destination.u = source.u;
+        destination.v = source.v;
+        destination.x = source.x;
+        destination.y = source.y;
+        destination.z = source.z;
+        destination.nx = source.nx;
+        destination.ny = source.ny;
+        destination.nz = source.nz;
     }
     catch (int e)
     {

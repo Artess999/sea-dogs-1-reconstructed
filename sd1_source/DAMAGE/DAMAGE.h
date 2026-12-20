@@ -45,25 +45,25 @@ struct DAMAGE_VEC3
     {
     }
 
-    DAMAGE_VEC3(float a)
+    DAMAGE_VEC3(float value)
     {
-        x = a;
-        y = a;
-        z = a;
+        x = value;
+        y = value;
+        z = value;
     }
 
-    DAMAGE_VEC3(float _x, float _y, float _z)
+    DAMAGE_VEC3(float xValue, float yValue, float zValue)
     {
-        x = _x;
-        y = _y;
-        z = _z;
+        x = xValue;
+        y = yValue;
+        z = zValue;
     }
 
-    inline DAMAGE_VEC3 &operator*=(float f)
+    inline DAMAGE_VEC3 &operator*=(float factor)
     {
-        x *= f;
-        y *= f;
-        z *= f;
+        x *= factor;
+        y *= factor;
+        z *= factor;
         return *this;
     }
 };
@@ -77,9 +77,9 @@ static inline DAMAGE_VEC3 MakeVec3(float x, float y, float z)
 // texture handle used for that group.
 struct DAMAGE_SET
 {
-    dword m_v0;       // +0x00
-    dword m_v1;       // +0x04
-    dword m_v2;       // +0x08
+    dword m_vertex0;  // +0x00
+    dword m_vertex1;  // +0x04
+    dword m_vertex2;  // +0x08
     dword m_texture;  // +0x0C
 };
 
@@ -109,10 +109,10 @@ struct DAMAGE_RENDER_INFO
 // model lookup and +0x0C is the number of vertices in the segment.
 struct DAMAGE_SEGMENT
 {
-    dword unk_00;  // +0x00
-    dword m_04;    // +0x04
-    dword unk_08;  // +0x08
-    int m_0C;      // +0x0C
+    dword unk_00;       // +0x00
+    dword m_modelId;    // +0x04
+    dword unk_08;       // +0x08
+    int m_vertexCount;  // +0x0C
 };
 
 // Object returned by service slot 0x74; its +0x04 field is the ramp table.
@@ -135,8 +135,8 @@ struct DAMAGE_GEOMETRY;
 
 struct DAMAGE_GEOMETRY_VTABLE
 {
-    void *m_00[22];  // +0x00 .. +0x57
-    void(__stdcall *m_58)(DAMAGE_GEOMETRY *self, DAMAGE_QUERY *query);
+    void *unk_00[22];  // +0x00 .. +0x57
+    void(__stdcall *m_query)(DAMAGE_GEOMETRY *self, DAMAGE_QUERY *query);
 };
 
 struct DAMAGE_GEOMETRY
@@ -146,7 +146,7 @@ struct DAMAGE_GEOMETRY
 
 struct DAMAGE_MODEL_OBJECT
 {
-    byte pad0[0x118];             // +0x000 .. +0x117
+    byte pad_000[0x118];          // +0x000 .. +0x117
     DAMAGE_GEOMETRY *m_geometry;  // +0x118
 };
 
@@ -154,29 +154,29 @@ struct DAMAGE_MODEL_OBJECT
 // screen position at +0x140/+0x148.
 struct DAMAGE_ENTITY
 {
-    byte pad0[0x10];   // +0x000 .. +0x00F
-    long m_10;         // +0x010 geometry id
-    byte pad1[0x120];  // +0x014 .. +0x133
-    dword m_134;       // +0x134
-    byte pad2[0x08];   // +0x138 .. +0x13F
-    float m_140;       // +0x140
-    byte pad3[0x04];   // +0x144 .. +0x147
-    float m_148;       // +0x148
+    byte pad_000[0x10];   // +0x000 .. +0x00F
+    long m_geometryId;    // +0x010 geometry id
+    byte pad_014[0x120];  // +0x014 .. +0x133
+    dword m_syncState;    // +0x134
+    byte pad_138[0x08];   // +0x138 .. +0x13F
+    float m_screenX;      // +0x140
+    byte pad_144[0x04];   // +0x144 .. +0x147
+    float m_screenY;      // +0x148
 };
 
 // The viewport object returned by v75: screen position at +0x18/+0x20.
 struct DAMAGE_VIEW
 {
-    byte pad0[0x18];  // +0x00 .. +0x17
-    float m_18;       // +0x18
-    byte pad1[0x04];  // +0x1C .. +0x1F
-    float m_20;       // +0x20
+    byte pad_000[0x18];  // +0x00 .. +0x17
+    float m_screenX;     // +0x18
+    byte pad_01C[0x04];  // +0x1C .. +0x1F
+    float m_screenY;     // +0x20
 };
 
 // The owner entity at +0x50 carries the 16 synced stain states at +0x780.
 struct DAMAGE_OWNER
 {
-    byte pad0[0x780];    // +0x000 .. +0x77F
+    byte pad_000[0x780];  // +0x000 .. +0x77F
     dword m_states[16];  // +0x780 .. +0x7BF
 };
 
@@ -219,7 +219,7 @@ public:
     virtual void s24();                                                                            // +0x60
     virtual void s25();                                                                            // +0x64
     virtual void s26();                                                                            // +0x68
-    virtual dword s27(dword a, dword b);                                                           // +0x6C
+    virtual dword s27(dword mode, dword value);                                                    // +0x6C
     virtual void s28();                                                                            // +0x70
     virtual DAMAGE_RAMP *s29();                                                                    // +0x74
     virtual void s30();                                                                            // +0x78
@@ -238,29 +238,29 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);
-    virtual dword Set6(float v0, float v1, float v2, float v3, float v4, float v5);
+    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
     dword m_id;          // +0x004
-    dword m_08;          // +0x008
+    dword unk_08;        // +0x008
     dword m_flags;       // +0x00C
     long m_handle;       // +0x010
-    dword m_14;          // +0x014
-    dword m_18;          // +0x018
-    dword m_1C;          // +0x01C
-    dword m_20;          // +0x020
-    dword m_24;          // +0x024
-    char pad0[0x28];     // +0x028 .. +0x04F
-    DAMAGE_OWNER *m_50;  // +0x050
-    char pad1[0x30];     // +0x054 .. +0x083
+    dword unk_14;        // +0x014
+    dword m_active;      // +0x018
+    dword unk_1C;        // +0x01C
+    dword m_ownerId;     // +0x020
+    dword unk_24;        // +0x024
+    char pad_028[0x28];  // +0x028 .. +0x04F
+    DAMAGE_OWNER *m_owner;  // +0x050
+    char pad_054[0x30];     // +0x054 .. +0x083
     float m_matrix[16];  // +0x084 .. +0x0C3
-    char pad2[0x40];     // +0x0C4 .. +0x103
-    dword m_104[3];      // +0x104 .. +0x10F
-    char pad3[0x24];     // +0x110 .. +0x133
-    dword m_134;         // +0x134
-    char pad4[0x08];     // +0x138 .. +0x13F
+    char pad_0C4[0x40];  // +0x0C4 .. +0x103
+    dword unk_104[3];    // +0x104 .. +0x10F
+    char pad_110[0x24];  // +0x110 .. +0x133
+    dword m_syncState;   // +0x134
+    char pad_138[0x08];  // +0x138 .. +0x13F
     float m_value[6];    // +0x140 .. +0x157
 };
 
@@ -270,23 +270,23 @@ class DAMAGE : public DAMAGE_BASE
 public:
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword delta, dword vp_ind);
+    virtual dword f4(dword, dword viewportIndex);
     virtual dword ProcessMessage(MESSAGE *message);
 
-    void SetStain(long geoID, long sobj, long trg, float x, float y, float z);
+    void SetStain(long geoID, long subObjectIndex, long targetIndex, float x, float y, float z);
     void FreeStain(UINT i);
     int FindFreeStain();
     void RestoreStain(long geoID, dword state);
-    void MoveByNormal(UINT iTrg);
-    void CopyVertex(TSET_VERTEX &vd, MESH_VERTEX &vs);
+    void MoveByNormal(UINT groupIndex);
+    void CopyVertex(TSET_VERTEX &destination, MESH_VERTEX &source);
 
-    static dword __fastcall CodeDamageState(int trg, float tx, float ty);
-    static bool __fastcall DecodeDamageState(dword data, int &trg, float &tx, float &ty);
+    static dword __fastcall CodeDamageState(int targetIndex, float tx, float ty);
+    static bool __fastcall DecodeDamageState(dword data, int &targetIndex, float &tx, float &ty);
 
     VAPI *m_api;                  // +0x158
     DAMAGE_SERVICE *m_service;    // +0x15C
     DAMAGE_SERVICE *m_service2;   // +0x160
-    DAMAGE_ENTITY *m_164;         // +0x164
+    DAMAGE_ENTITY *m_entity;      // +0x164
     DAMAGE_RENDER_INFO m_render;  // +0x168 .. +0x183
     TSET_VERTEX m_vertices[48];   // +0x184 .. +0x903
     DAMAGE_SET m_sets[16];        // +0x904 .. +0xA03
