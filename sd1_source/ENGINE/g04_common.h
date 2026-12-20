@@ -159,20 +159,7 @@ public:
     virtual void v01(const char * text);
 };
 
-class SERVER
-{
-public:
-    void NotifyExclusiveLayer(); // G01 0x422B90
 
-    byte m_unk_0000[0x478B4];
-    LAYER *m_layerPtrs[0x400];
-};
-
-class ENGINE_SERVER
-{
-public:
-    int GetCoreIndex(int handle); // G02 0x421D90
-};
 
 class LAYER
 {

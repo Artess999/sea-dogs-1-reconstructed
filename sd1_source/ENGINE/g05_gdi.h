@@ -7,6 +7,7 @@
 #include <string.h>
 #include "d_types.h"
 #include "ENGINE_strings.h"
+#include "ENGINE_SERVER_TYPES.h"
 
 // ---------------------------------------------------------------------------
 // Engine 2D renderer interface.
@@ -482,11 +483,6 @@ public:
     BspNode * LoadGeometry(int index, HANDLE hFile);
 };
 
-class SERVER
-{
-public:
-    void NotifyExclusiveLayer();
-};
 
 extern SERVER g_server;
 

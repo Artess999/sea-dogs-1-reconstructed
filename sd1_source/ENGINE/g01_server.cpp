@@ -57,13 +57,6 @@ void LOG_OBJECT::v01(const char * text)
     g_server.AppendTrace(text);
 }
 
-// ---------------------------------------------------------------------------
-// API_BASE_CON constructor (global 0x713478).
-// ---------------------------------------------------------------------------
-API_BASE_CON::API_BASE_CON()                          // 0x41e470
-{
-}
-
 // 0x41e710/0x41e740: complete destructor body and scalar deleting destructor
 // of the PlayMovie interface object.
 SERVER_API_4::~SERVER_API_4()
@@ -136,15 +129,15 @@ SERVER::SERVER()                                      // 0x41e530
     m_cursorSaved.y = 0;
 
     memset(m_unk_0410, 0, sizeof(m_unk_0410));
-    m_unk_49A4C = 0;
+    m_api.m_49A4C = 0;
     m_unk_49A54 = 0;
 
-    strcpy(m_language, aEnglish_0);
-    m_unk_477F0 = 1;
-    m_unk_4786C = 0;
-    m_unk_4787C = 0;
+    strcpy(m_config.language, aEnglish_0);
+    m_config.unk_20 = 1;
+    m_config.errorFlag = 0;
+    m_config.unk_AC = 0;
     g_logPointer = &g_log;
-    m_unk_47864 = 0;
+    m_config.m_unk_94 = 0;
     m_unk_49A64 = 0;
     m_unk_49A60 = 0;
     m_unk_49A68 = 0;
@@ -209,13 +202,13 @@ dword SERVER::ProcessSystemMessageDirect(dword msg, dword wParam,
                 if (g_9A3DD8)
                 {
                     m_unk_49A74 = 1;
-                    if (m_unk_49A50)
+                    if (m_api.m_49A50)
                     {
                         g_7C5564 |= 3;
                         if (!g_sound.InitDirectSound(m_hwnd))
                         {
-                            m_unk_477F0 = 1;
-                            m_unk_477EC = 1;
+                            m_config.unk_20 = 1;
+                            m_config.unk_1C = 1;
                         }
                     }
                     GetAsyncKeyState(VK_CONTROL);
@@ -275,13 +268,13 @@ dword SERVER::ProcessSystemMessageDirect(dword msg, dword wParam,
         if (g_9A3DD8)
         {
             m_unk_49A74 = 1;
-            if (m_unk_49A50)
+            if (m_api.m_49A50)
             {
                 g_7C5564 |= 3;
                 if (!g_sound.InitDirectSound(m_hwnd))
                 {
-                    m_unk_477F0 = 1;
-                    m_unk_477EC = 1;
+                    m_config.unk_20 = 1;
+                    m_config.unk_1C = 1;
                 }
             }
             GetAsyncKeyState(VK_CONTROL);
@@ -309,8 +302,8 @@ int SERVER::Execute()
 {
     try
     {
-        if ((int)m_unk_4787C > 0)
-            Sleep(m_unk_4787C);
+        if ((int)m_config.unk_AC > 0)
+            Sleep(m_config.unk_AC);
 
         if (m_unk_49A54)
         {
@@ -442,7 +435,7 @@ int SERVER::Execute()
     {
         AppendTrace(text);
         WriteTraceLog(g_traceBuffer);
-        if (m_unk_4786C)
+        if (m_config.errorFlag)
         {
             m_unk_477BC = m_frameFlags;
             m_api4.m_unk_08 = 0;
@@ -456,7 +449,7 @@ int SERVER::Execute()
     {
         AppendTrace(aServerExecute);
         WriteTraceLog(g_traceBuffer);
-        if (m_unk_4786C)
+        if (m_config.errorFlag)
         {
             m_unk_477BC = m_frameFlags;
             m_api4.m_unk_08 = 0;

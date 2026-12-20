@@ -16,6 +16,11 @@ differences are compiler tie-breaks and implementation-detail residues.
 - Current `tools/recon/targets.json` ENGINE row:
   - `cflags`: `["/Ob2", "/GX"]`
   - `ldflags`: `["/INCLUDE:__CIsqrt"]` (pulls `LIBC.LIB sqrt.obj`)
+- Shared engine object definitions live in `ENGINE_SERVER_TYPES.h`
+  (`SERVER`, `ENGINE_SERVER`, `ENGINE_IDF`, `ENGINE_API_OBJECT`, `ENGINE_BASE`,
+  `ENGINE_CONFIG`, embedded API records, timers) and `g01_api_base.h` (the
+  canonical `IEngineApi`/`IRenderApi`/`ICoreApi`/`ISoundApi` interface classes);
+  the g01/g02/g05/g06 views include these headers instead of redefining them.
   - `libs`: `["comctl32.lib", "ddraw.lib", "dsound.lib", "winmm.lib"]`
 - `/OPT:ICF` + `/O2` default function-level COMDAT reproduces the reference's
   folded identical virtual/default stubs and yields **12/12 vtables at 100%**.
@@ -30,23 +35,21 @@ differences are compiler tie-breaks and implementation-detail residues.
   - Derived out-of-line `ENGINE_API_OBJECT::Notify0b/Notify3` fold with
     `API_BASE_CON::v15`.
 - Shared folded-stub annotation markers name the actual PDB-selected symbols
-  from the current build: `0x401090` (`?v11@IEngineApi@@UAEJJJJ@Z`),
-  `0x401d80` (`?v15@API_BASE_CON@@UAEKK@Z`), `0x410b70` (`_ENGINE_TraceLog`),
-  `0x411980` (`?v02@IEngineApi@@UAEJJ@Z`), `0x4119a0`
-  (`?DrawSprite@IRenderApi@@UAEXKKPAUtagRECT@@KK@Z`), `0x4119b0`
-  (`?IsSoundFlag11@ISoundApi@@UAEKXZ`), `0x4119c0`
-  (`?Call40C050@ICoreApi@@UAEJKK@Z`), `0x4119d0` (`?v03@IEngineApi@@UAEXPAX0@Z`),
-  `0x4119e0` (`?v05@IEngineApi@@UAEJJPAD@Z`), `0x4119f0`
-  (`?v01@LOG_BASE@@UAEXPBD@Z`), `0x411a00` (`?PlaySoundA@ISoundApi@@UAEJPADKK@Z`),
-  `0x411a10` (`?v36@IEngineApi@@UAEJJJJJJJ@Z`), `0x411a20`
-  (`?ModelCall38@ICoreApi@@UAEJXZ`), `0x411a30`
-  (`?PlayMovie@SERVER_API_BASE_4@@UAEKPBD@Z`), `0x411a40`
-  (`?ReleaseModels30@ICoreApi@@UAEXXZ`), `0x411a50`
-  (`?Call40C2C0@ICoreApi@@UAEXKKK@Z`), `0x411a60`
-  (`?Call40B850@ICoreApi@@UAEJKKKK@Z`), `0x411a70`
-  (`?v64@IEngineApi@@UAEJJJJJJ@Z`), `0x411c00`
+  from the current build: `0x401090` (`?v19@IEngineApi@@UAEJJJJ@Z`),
+  `0x401d80` (`?Notify3@ENGINE_API_OBJECT@@UAEKPAX@Z`), `0x410b70`
+  (`??1ENGINE_INI_NAME@@QAE@XZ`), `0x411980` (`?v15@IEngineApi@@UAEKK@Z`),
+  `0x4119a0` (`?v23@IEngineApi@@UAEXKKKKK@Z`), `0x4119b0`
+  (`?v24@IEngineApi@@UAEKXZ`), `0x4119c0` (`?v18@IEngineApi@@UAEJJJ@Z`),
+  `0x4119d0` (`?v03@IEngineApi@@UAEXPAX0@Z`), `0x4119e0`
+  (`?v16@IEngineApi@@UAEJJJ@Z`), `0x4119f0` (`?v01@LOG_BASE@@UAEXPBD@Z`),
+  `0x411a00` (`?v20@IEngineApi@@UAEJJJJ@Z`), `0x411a10`
+  (`?v36@IEngineApi@@UAEJJJJJJJ@Z`), `0x411a20` (`?v50@IEngineApi@@UAEJXZ`),
+  `0x411a30` (`?v25@IEngineApi@@UAEJJ@Z`), `0x411a40`
+  (`?BeginFrame@IRenderApi@@UAEXXZ`), `0x411a50`
+  (`?v90@IEngineApi@@UAEXJJJ@Z`), `0x411a60` (`?v53@IEngineApi@@UAEJJJJJ@Z`),
+  `0x411a70` (`?v64@IEngineApi@@UAEJJJJJJ@Z`), `0x411c00`
   (`?SetSoundParams@ISoundApi@@UAEXKKKKKK@Z`), `0x411c10`
-  (`?CacheCall22@ICoreApi@@UAEMM@Z`). If build flags or object/COMDAT order
+  (`?GetSoundFloat7@ISoundApi@@UAEMK@Z`). If build flags or object/COMDAT order
   change, remap to the new PDB `decorated_name` before measuring vtables.
 - Source layout: existing `ENGINE.h`, `a_idf.cpp`, `b_small_classes.cpp`,
   `d_strings.cpp`, `ENGINE_strings.h`, plus reconstructed groups
@@ -173,7 +176,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **503 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2b09a bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2b19a bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |

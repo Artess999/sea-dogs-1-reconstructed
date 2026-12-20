@@ -7,7 +7,7 @@
 
 struct ENGINE_FLOAT3 { float x; float y; float z; };
 struct ENGINE_CONTEXT_SLOT { byte m_unk[0x120]; };
-extern float flt_4312A0;
+extern const float g_f_zero;
 extern float flt_4312A4;
 
 class IEngineApi
@@ -117,7 +117,7 @@ public:
 class API_BASE_CON : public IEngineApi
 {
 public:
-    API_BASE_CON();
+    API_BASE_CON() {}
     virtual ~API_BASE_CON() {}
 
     long v01(long a, long b);
@@ -286,9 +286,9 @@ public:
     virtual void RemoveLayerObjects(dword a) {}
     virtual void SetGamma(float value) {}
     virtual dword CacheCall16(dword a) { return 0; }
-    virtual float CacheCall17(dword a, float b) { return flt_4312A0; }
+    virtual float CacheCall17(dword a, float b) { return g_f_zero; }
     virtual long Check18(dword a, dword b, dword c) { return 0; }
-    virtual float CacheCall19(float a, float b, float c) { return flt_4312A0; }
+    virtual float CacheCall19(float a, float b, float c) { return g_f_zero; }
     virtual long CacheCall20(dword a) { return -1; }
     virtual long CacheCall21(dword a, dword b, dword c, dword d) { return 0; }
     virtual float CacheCall22(float a) { return flt_4312A4; }
@@ -302,7 +302,7 @@ public:
     virtual void ReleaseModels30() {}
     virtual long CacheCall31(dword a, dword b, dword c, dword d, dword e, dword f) { return 0; }
     virtual float CacheCall32(dword a, dword b, dword c, dword d,
-                              dword e, dword f, dword g, dword h) { return flt_4312A0; }
+                              dword e, dword f, dword g, dword h) { return g_f_zero; }
     virtual void Call40C070(dword a, dword b, dword c) {}
     virtual void Call40C110(dword a, dword b, dword c) {}
     virtual void Call41DF50(dword a) {}

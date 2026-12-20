@@ -336,18 +336,7 @@ public:
 // ---------------------------------------------------------------------------
 
 // G01 SERVER object at 0x77DD28 and G02 ENGINE_SERVER method 0x421D90.
-class SERVER
-{
-public:
-    byte m_unk_0000[0x478B4];
-    LAYER *m_layerPtrs[0x400];
-};
 
-class ENGINE_SERVER
-{
-public:
-    int GetCoreIndex(int handle);   // 0x421D90 (G02)
-};
 
 // G09 LAYER methods at 0x412590 / 0x412610.
 class LAYER

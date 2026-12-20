@@ -52,20 +52,9 @@ struct G03_MUSIC_ENTRY
 // ---------------------------------------------------------------------------
 class CSOUND;
 
-class SERVER
-{
-public:
-    void NotifyExclusiveLayer();        // 0x422B90 (G01)
-    void AppendTrace(const char *text); // 0x422A30 (G01)
-};
 
 extern SERVER g_server;                 // 0x77DD28 (G01)
 
-class ENGINE_SERVER
-{
-public:
-    int SetErrorText(const char *text); // 0x420020 (G02)
-};
 
 // Empty varargs logging stub (reference 0x410B70 is a bare ret).
 void __cdecl G03_LogNoop(void *logger, const char *format, ...);

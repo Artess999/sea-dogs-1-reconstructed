@@ -7,6 +7,7 @@
 #include "d_types.h"
 #include "message.h"
 #include "ENGINE_strings.h"
+#include "ENGINE_SERVER_TYPES.h"
 
 // ---------------------------------------------------------------------------
 // Reconstructed ENGINE server runtime (G02, 0x41EB30..0x422120).
@@ -18,91 +19,11 @@
 // server type used only to call G01-owned SERVER methods.
 // ---------------------------------------------------------------------------
 
-struct ENGINE_CONFIG
-{
-    dword unk_00;               // +0x00 (0x477D0)
-    dword width;                // +0x04
-    dword height;               // +0x08
-    dword unk_0C;               // +0x0C
-    dword mode;                 // +0x10 (display mode index)
-    dword unk_14;               // +0x14
-    dword fullscreen;           // +0x18
-    dword unk_1C;               // +0x1C
-    dword unk_20;               // +0x20
-    byte  unk_24[0x2C - 0x24];  // +0x24..+0x2B
-    char  coreName[0x6C - 0x2C];// +0x2C..+0x6B
-    dword flags;                // +0x6C
-    float gamma;                // +0x70
-    byte  unk_74[0x9C - 0x74];  // +0x74..+0x9B
-    dword errorFlag;            // +0x9C
-    dword unk_A0;               // +0xA0
-    dword unk_A4;               // +0xA4
-    dword unk_A8;               // +0xA8
-    dword unk_AC;               // +0xAC (0x4787C preserved across copy)
-    byte  unk_B0[0xE4 - 0xB0];  // +0xB0..+0xE3
-};
 
-struct SERVER_LAYER
-{
-    dword unk_00;               // +0x00 (printed as layer value)
-    byte  unk_04[0x10];         // +0x04..+0x13
-    char  name[0x20];           // +0x14..+0x33
-};
 
-struct SERVER_EVENT
-{
-    dword a;                    // +0x00
-    dword b;                    // +0x04
-    dword c;                    // +0x08
-};
 
-struct SERVER_MODULE
-{
-    HMODULE hModule;            // +0x00
-    void *(*createProc)(int);   // +0x04 (__cdecl, arg 0)
-    char name[0x20];            // +0x08..+0x27
-    int refCount;               // +0x28
-};
 
-struct SERVER_DATA
-{
-    char name[0x20];            // +0x00..+0x1F
-    int refCount;               // +0x20
-};
 
-struct SERVER_EMBEDDED_API
-{
-    void *vtable;               // +0x00 (0x498F4)
-    dword unk_04[2];            // +0x04..+0x0B
-    dword field_0C;             // +0x0C (0x49900)
-    dword texture;              // +0x10 (0x49904)
-    dword unk_14;               // +0x14
-    dword unk_18;               // +0x18
-    byte  unk_1C[0x68];         // +0x1C..+0x83
-    int   rect[16];             // +0x84..+0xC3 (0x49978)
-    byte  unk_C4[0x40];         // +0xC4..+0x103
-    dword unk_104[3];           // +0x104..+0x10F
-    float m_49A04;              // +0x110 (0x49A04)
-    float m_49A08;              // +0x114
-    dword unk_118;              // +0x118
-    float m_49A10;              // +0x11C
-    int   m_49A14;              // +0x120
-    dword unk_124;              // +0x124
-    int   m_49A1C;              // +0x128
-    int   m_49A20;              // +0x12C
-    int   m_49A24;              // +0x130
-    float m_49A28;              // +0x134
-    dword unk_138;              // +0x138
-    dword unk_13C;              // +0x13C
-    float m_49A34;              // +0x140
-    float m_49A38;              // +0x144
-    float m_49A3C;              // +0x148
-    float m_49A40;              // +0x14C
-    float m_49A44;              // +0x150
-    float m_49A48;              // +0x154
-    dword m_49A4C;              // +0x158
-    dword m_49A50;              // +0x15C
-};
 
 // Packed accessors for the reference's 0x61-byte layer/draw record.
 struct PACKED_DWORD
@@ -234,11 +155,6 @@ public:
 };
 
 // Local views of owner classes (definitions live in the owner TUs).
-class ENGINE_IDF
-{
-public:
-    byte m_unk[0x222C0];
-};
 
 class ENGINE_CONTEXT
 {
@@ -344,14 +260,6 @@ public:
     virtual void v01(const char * text);
 };
 
-class API_BASE_CON
-{
-public:
-    void *vtable;               // +0x00
-    dword m_destination;        // +0x04 (dword_71347C)
-    dword m_unk_08;             // +0x08 (dword_713480)
-    dword m_unk_0C;             // +0x0C
-};
 
 // G03 owner views.
 void __cdecl WriteTraceLog(const char * format, ...);
@@ -428,127 +336,8 @@ public:
 
 // The reconstructed SERVER implementation view (layout matches G01 SERVER,
 // sizeof 0x49A80).
-class ENGINE_SERVER
-{
-public:
-    // runtime / init
-    void ChangeMode(const ENGINE_CONFIG * config, int directCopy);
-    int  HardwareRestart();
-    int  Init(HWND hwnd);
-    int  Shutdown();
-    int  OpenResourceStub(int a, dword b);
-    int  LoadResourceByName(int type, const char * name);
-    void ReleaseLoadedResource(void * resource);
-    int  SetErrorText(const char * text);
-
-    // frame
-    void Realize();
-    void Realize_Core();
-    void Realize_Layers();
-    int  SetWorldState(int mode, int handle, int value);
-
-    // messages / cores
-    int  QueueMessage(const void * message);
-    int  PushEvent(dword a, dword b, dword c);
-    void ProcessSystemMessages();
-    void * ProcessSystemMessage(MESSAGE * message);
-    int  ProcessMessages();
-    void * TransferMessage(MESSAGE * message);
-    int  CreateCore(const char * fileName);
-    int  GetCoreIndex(int handle);
-    int  GetCoreId(int handle);
-    int  DestroyCore(int handle);
-    int  IsCoreValid(int handle);
-    int  SetCoreState(int handle, int a3, int a4, int a5);
-    void * GetCoreVisual(int handle);
-    int  MoveCoreZOrder(int handle, int direction);
-    void RenderCoreItem(int handle, int itemIndex);
-
-    // modules / resource names
-    int  LoadModule(const char * name);
-    int  RegisterData(const char * name);
-    int  OpenResourceByName(const char * moduleName, const char * dataName);
-    int  InvokeModuleCreate(dword handle);
-    void ReleaseResource(dword handle);
-    int  GetResourceNames(dword handle, char ** moduleName, char ** dataName);
-    void ReleaseModule(int index);
-    void ReleaseModuleByName(const char * name);
-    void UnloadByName(const char * a, const char * b);
-    int  FindModule(const char * name);
-    int  FindResourceHandle(const char * a, const char * b);
-
-    // layout: layers A (20 x 52) and B (20 x 52)
-    SERVER_LAYER m_layersA[20];         // +0x0000..+0x040F
-    SERVER_LAYER m_layersB[20];         // +0x0410..+0x081F
-    int   m_layerCount;                 // +0x0820
-    ENGINE_IDF m_idf;                   // +0x0824..+0x22AE3 (0x222C0)
-    SERVER_MODULE m_modules[1024];      // +0x22AE4..+0x2DAE3
-    SERVER_DATA m_data[1024];           // +0x2DAE4..+0x36AE3
-    HANDLE m_mutex;                     // +0x36AE4
-    dword m_field_36AE8;                // +0x36AE8
-    int   m_moduleCount;                // +0x36AEC
-    int   m_dataCount;                  // +0x36AF0
-    char  m_coreName[0x20];             // +0x36AF4..+0x36B13
-    ENGINE_ENTITY *m_coreModule;        // +0x36B14
-    HWND  m_hwnd;                       // +0x36B18
-    byte  m_unk_36B1C[0x28];            // +0x36B1C..+0x36B43
-    byte  m_unk_36B44[0x28];            // +0x36B44..+0x36B6B
-    dword m_delta;                      // +0x36B6C
-    dword m_unk_36B70;                  // +0x36B70
-    float m_unk_36B74;                  // +0x36B74
-    dword m_unk_36B78;                  // +0x36B78
-    dword m_quitFlag;                   // +0x36B7C
-    SERVER_EVENT m_events[256];         // +0x36B80..+0x3777F
-    int   m_eventCount;                 // +0x37780
-    byte  m_unk_37784[0x10000];         // +0x37784..+0x47783
-    char *m_messageBuffer;              // +0x47784
-    int   m_messageSize;                // +0x47788
-    byte  m_unk_4778C[0x477B0 - 0x4778C]; // +0x4778C..+0x477AF
-    void *m_vtable_477B0;               // +0x477B0
-    dword m_unk_477B4;                  // +0x477B4
-    int   m_errorActive;                // +0x477B8
-    int   m_savedState;                 // +0x477BC
-    int   m_objectCount;                // +0x477C0
-    dword m_unk_477C4;                  // +0x477C4
-    dword m_unk_477C8;                  // +0x477C8
-    int   m_messageAbort;               // +0x477CC
-    ENGINE_CONFIG m_config;             // +0x477D0..+0x478B3
-    LAYER *m_cores[1024];               // +0x478B4..+0x488B3
-    int   m_coreIndexMap[1024];         // +0x488B4..+0x498B3
-    int   m_coreCount;                  // +0x498B4
-    HANDLE m_handle_498B8;              // +0x498B8
-    dword m_unk_498BC;                  // +0x498BC
-    dword m_state;                      // +0x498C0
-    dword m_cursorTexture;              // +0x498C4 active cursor texture handle
-    int   m_showIntroFlag;              // +0x498C8
-    int   m_centerX;                    // +0x498CC
-    int   m_centerY;                    // +0x498D0
-    int   m_screenCenterX;              // +0x498D4
-    int   m_screenCenterY;              // +0x498D8
-    int   m_cursorX;                    // +0x498DC
-    int   m_cursorY;                    // +0x498E0
-    dword m_timing[4];                  // +0x498E4..+0x498F3
-    SERVER_EMBEDDED_API m_api;          // +0x498F4..+0x49A53
-    dword m_flag_49A54;                 // +0x49A54
-    int   m_flag_49A58;                 // +0x49A58
-    int   m_value_49A5C;                // +0x49A5C
-    dword m_unk_49A60;                  // +0x49A60
-    dword m_unk_49A64;                  // +0x49A64
-    dword m_unk_49A68;                  // +0x49A68
-    int   m_loadedModules;              // +0x49A6C
-    int   m_logLoading;                 // +0x49A70
-    int   m_flag_49A74;                 // +0x49A74
-    int   m_flag_49A78;                 // +0x49A78
-    dword m_unk_49A7C;                  // +0x49A7C (G01 SERVER tail)
-};
 
 // G01 SERVER view: methods called by G02 that are implemented by G01.
-class SERVER : public ENGINE_SERVER
-{
-public:
-    dword ProcessSystemMessageDirect(dword msg, dword wParam, dword lParam);
-    void SetupCursor(dword mode, POINT * pos);
-};
 
 // ---------------------------------------------------------------------------
 // Canonical shared globals (owned by G01/G03/G06/G09/G12; extern only here).

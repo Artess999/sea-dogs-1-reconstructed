@@ -20,11 +20,11 @@ dword ENGINE_BASE::InitBase(void * api)
 
 ENGINE_API_OBJECT::ENGINE_API_OBJECT()
 {
-    memset(m_84, 0, sizeof(m_84));
+    memset(m_matrix, 0, sizeof(m_matrix));
     memset(m_104, 0, sizeof(m_104));
-    memset(m_140, 0, sizeof(m_140));
+    memset(m_cameraParams, 0, sizeof(m_cameraParams));
     m_18 = 1;
-    m_10 = -1;
+    m_texture = -1;
 }
 
 dword ENGINE_API_OBJECT::InitBase(void * api)
@@ -50,18 +50,18 @@ dword ENGINE_API_OBJECT::Notify3(void * a)
 
 dword ENGINE_API_OBJECT::SetValue(dword index, float value)
 {
-    m_140[index] = value;
+    m_cameraParams[index] = value;
     return 1;
 }
 
 dword ENGINE_API_OBJECT::SetParams(float a, float b, float c, float d, float e, float f)
 {
-    m_140[0] = a;
-    m_140[1] = b;
-    m_140[2] = c;
-    m_140[3] = d;
-    m_140[4] = e;
-    m_140[5] = f;
+    m_cameraParams[0] = a;
+    m_cameraParams[1] = b;
+    m_cameraParams[2] = c;
+    m_cameraParams[3] = d;
+    m_cameraParams[4] = e;
+    m_cameraParams[5] = f;
     return 1;
 }
 

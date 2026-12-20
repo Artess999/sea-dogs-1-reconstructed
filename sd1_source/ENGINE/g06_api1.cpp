@@ -167,7 +167,7 @@ void API_BASE_CON::v30(dword a)
 
 void * API_BASE_CON::v31()
 {
-    return &g_server.m_env[0];
+    return &g_server.m_config;
 }
 
 long API_BASE_CON::v32(long a, long b)
@@ -578,7 +578,7 @@ void * API_BASE_CON::v59(long a, long b)
         case 1: return &g_server.m_api2;
         case 2: return &g_server.m_api1;
         case 3: return &g_server.m_api3;
-        case 4: return &g_server.m_api4[0];
+        case 4: return &g_server.m_api4;
         default: return 0;
         }
     }
@@ -603,7 +603,7 @@ void * API_BASE_CON::v59(long a, long b)
         return &layer->m_api4;
     }
     case 4:
-        return &g_server.m_api4[0];
+        return &g_server.m_api4;
     default:
         return 0;
     }

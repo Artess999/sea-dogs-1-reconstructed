@@ -139,7 +139,7 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG * config, int directCopy)
                     dword state = m_state;
                     if (state != 1)
                         m_savedState = state;
-                    m_errorActive = 0;
+                    m_api4.m_unk_08 = 0;
                     m_state = 1;
                     m_flag_49A74 = 1;
                     m_quitFlag = 1;
@@ -197,7 +197,7 @@ int ENGINE_SERVER::HardwareRestart()
         m_messageSize = 0;
 
         ViewAs<FontTextureCache>(&g_dataTable)->ReleaseAllPages();
-        ViewAs<G04_CACHE>(&g_geometryCache)->DeleteRecord(m_api.texture);
+        ViewAs<G04_CACHE>(&g_geometryCache)->DeleteRecord(m_api.m_texture);
         ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
 
         if (m_coreModule)
@@ -265,13 +265,13 @@ int ENGINE_SERVER::HardwareRestart()
         ViewAs<SERVER>(this)->SetupCursor(2, 0);
 
         lpContext = &g_engineContext;
-        m_screenCenterX = lpContext->m_width / 2;
-        m_screenCenterY = lpContext->m_height / 2;
-        m_cursorX = m_screenCenterX;
-        m_centerX = m_screenCenterX;
-        m_centerY = m_screenCenterY;
-        m_cursorY = m_screenCenterY;
-        SetCursorPos(m_centerX, m_cursorY);
+        m_cursorCenter.x = lpContext->m_width / 2;
+        m_cursorCenter.y = lpContext->m_height / 2;
+        m_cursorSaved.x = m_cursorCenter.x;
+        m_cursorPos.x = m_cursorCenter.x;
+        m_cursorPos.y = m_cursorCenter.y;
+        m_cursorSaved.y = m_cursorCenter.y;
+        SetCursorPos(m_cursorPos.x, m_cursorSaved.y);
 
         m_flag_49A58 = 0;
         m_field_36AE8 = 0;
@@ -287,17 +287,17 @@ int ENGINE_SERVER::HardwareRestart()
             m_coreModule = ViewAs<ENGINE_ENTITY>(m_modules[module].createProc(0));
             if (m_coreModule)
             {
-                g_apiBaseCon.m_unk_08 = -1;
-                g_apiBaseCon.m_destination = -1;
+                g_apiBaseCon.m_nLayerId = -1;
+                g_apiBaseCon.m_nLayerIndex = -1;
                 m_coreModule->Init(&g_apiBaseCon);
                 m_coreModule->m_enabled = 1;
             }
         }
 
         SetGlobal711F70(0x43800000u);
-        m_api.texture = g_geometryCache.LoadFile(aCursorClf, -1);
-        m_api.field_0C = 18;
-        m_api.m_49A28 = ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds((int)m_api.texture, &m_api.m_49A10, &m_api.m_49A04);
+        m_api.m_texture = g_geometryCache.LoadFile(aCursorClf, -1);
+        m_api.m_0C = 18;
+        m_api.m_49A28 = ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds((int)m_api.m_texture, &m_api.m_49A10, &m_api.m_49A04);
         m_api.m_49A1C = 0;
         m_api.m_49A20 = 0;
         m_api.m_49A24 = 0;
@@ -451,7 +451,7 @@ int ENGINE_SERVER::Init(HWND hwnd)
             {
                 if (m_state != 1)
                     m_savedState = m_state;
-                m_errorActive = 0;
+                m_api4.m_unk_08 = 0;
                 m_state = 1;
                 m_flag_49A74 = 1;
                 m_quitFlag = 1;
@@ -462,25 +462,25 @@ int ENGINE_SERVER::Init(HWND hwnd)
             m_coreModule = ViewAs<ENGINE_ENTITY>(m_modules[module].createProc(0));
             if (m_coreModule)
             {
-                g_apiBaseCon.m_unk_08 = -1;
-                g_apiBaseCon.m_destination = -1;
+                g_apiBaseCon.m_nLayerId = -1;
+                g_apiBaseCon.m_nLayerIndex = -1;
                 m_coreModule->Init(&g_apiBaseCon);
                 m_coreModule->m_enabled = 1;
             }
         }
 
-        m_screenCenterX = lpContext->m_width / 2;
-        m_screenCenterY = lpContext->m_height / 2;
-        m_cursorX = m_screenCenterX;
-        m_centerX = m_screenCenterX;
-        m_centerY = m_screenCenterY;
-        m_cursorY = m_screenCenterY;
-        SetCursorPos(m_centerX, m_cursorY);
+        m_cursorCenter.x = lpContext->m_width / 2;
+        m_cursorCenter.y = lpContext->m_height / 2;
+        m_cursorSaved.x = m_cursorCenter.x;
+        m_cursorPos.x = m_cursorCenter.x;
+        m_cursorPos.y = m_cursorCenter.y;
+        m_cursorSaved.y = m_cursorCenter.y;
+        SetCursorPos(m_cursorPos.x, m_cursorSaved.y);
 
         ViewAs<FontTextureCache>(&g_dataTable)->SetDevice(reinterpret_cast<void *>(lpContext->m_surface));
-        m_api.texture = g_geometryCache.LoadFile(aCursorClf_0, -1);
-        m_api.field_0C = 18;
-        m_api.m_49A28 = ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds((int)m_api.texture, &m_api.m_49A10, &m_api.m_49A04);
+        m_api.m_texture = g_geometryCache.LoadFile(aCursorClf_0, -1);
+        m_api.m_0C = 18;
+        m_api.m_49A28 = ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds((int)m_api.m_texture, &m_api.m_49A10, &m_api.m_49A04);
         m_api.m_49A1C = 0;
         m_api.m_49A20 = 0;
         m_api.m_49A24 = 0;
@@ -529,7 +529,7 @@ int ENGINE_SERVER::Init(HWND hwnd)
         {
             if (m_state != 1)
                 m_savedState = m_state;
-            m_errorActive = 0;
+            m_api4.m_unk_08 = 0;
             m_state = 1;
             m_flag_49A74 = 1;
             m_quitFlag = 1;
@@ -560,7 +560,7 @@ int ENGINE_SERVER::Init(HWND hwnd)
         {
             if (m_state != 1)
                 m_savedState = m_state;
-            m_errorActive = 0;
+            m_api4.m_unk_08 = 0;
             m_state = 1;
             m_flag_49A74 = 1;
             m_quitFlag = 1;
@@ -607,7 +607,7 @@ int ENGINE_SERVER::Shutdown()
     m_messageSize = 0;
 
     ViewAs<FontTextureCache>(&g_dataTable)->ReleaseAllPages();
-    ViewAs<G04_CACHE>(&g_geometryCache)->DeleteRecord(m_api.texture);
+    ViewAs<G04_CACHE>(&g_geometryCache)->DeleteRecord(m_api.m_texture);
 
     if (g_77DD20)
     {
@@ -704,7 +704,7 @@ int ENGINE_SERVER::LoadResourceByName(int type, const char * name)
             dword state = m_state;
             if (state != 1)
                 m_savedState = state;
-            m_errorActive = 0;
+            m_api4.m_unk_08 = 0;
             m_state = 1;
             m_flag_49A74 = 1;
             m_quitFlag = 1;
@@ -782,7 +782,7 @@ int ENGINE_SERVER::SetErrorText(const char * text)
         result = m_state;
         if (result != 1)
             m_savedState = result;
-        m_errorActive = 0;
+        m_api4.m_unk_08 = 0;
         m_state = 1;
         m_flag_49A74 = 1;
         m_quitFlag = 1;
@@ -843,7 +843,7 @@ void ENGINE_SERVER::Realize_Core()
         }
         lpContext->ClearViewport();
 
-        int mode = m_errorActive;
+        int mode = m_api4.m_unk_08;
         if (mode == 0)
         {
             if (!g_traceBuffer)
@@ -910,7 +910,7 @@ void ENGINE_SERVER::Realize_Core()
             ENGINE_DrawFormattedText(&g_renderCache, 0x140, g_global7C87F4, aRealize, 0x14);
 
             int line = 2;
-            for (int i = 0; i < m_layerCount; ++i)
+            for (int i = 0; i < m_tableLayerCount; ++i)
             {
                 ENGINE_DrawFormattedText(&g_renderCache, 0, line * g_global7C87F4, aSCD,
                            m_layersB[i].name, 1, m_layersB[i].unk_00);
@@ -1070,11 +1070,11 @@ void ENGINE_SERVER::Realize_Layers()
                 int size = 5 * lpContext->m_width / 100;
                 int half = size / 2;
                 float fsize = (float)size;
-                float cx = (float)(m_centerX + half);
-                float cy = (float)(m_centerY + half);
+                float cx = (float)(m_cursorPos.x + half);
+                float cy = (float)(m_cursorPos.y + half);
                 lpContext->SetProjection(0.5f, fsize, fsize, cx, cy);
                 ViewAs<ENGINE_G12_RENDERER>(lpContext)->SetupCamera(0.0f, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
-                ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(m_api.m_49A34, m_api.m_49A38, m_api.m_49A3C, m_api.m_49A40, m_api.m_49A44, m_api.m_49A48, ViewAs<ENGINE_G12_MATRIX4>(m_api.rect), 1);
+                ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(m_api.m_49A34, m_api.m_49A38, m_api.m_49A3C, m_api.m_49A40, m_api.m_49A44, m_api.m_49A48, ViewAs<ENGINE_G12_MATRIX4>(m_api.m_matrix), 1);
                 lpContext->SetRenderState(7, 0);
                 ViewAs<G04_CACHE>(&g_geometryCache)->DrawInstanceSimple(ViewAs<G04_TEXTURE_INSTANCE>(&m_api));
                 lpContext->SetRenderState(7, 1);
@@ -1609,7 +1609,7 @@ void * ENGINE_SERVER::TransferMessage(MESSAGE * message)
             dword state = m_state;
             if (state != 1)
                 m_savedState = state;
-            m_errorActive = 0;
+            m_api4.m_unk_08 = 0;
             m_state = 1;
             m_flag_49A74 = 1;
             m_quitFlag = 1;
