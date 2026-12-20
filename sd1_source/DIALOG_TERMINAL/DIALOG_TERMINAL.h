@@ -200,7 +200,7 @@ public:
     VAPI *m_api;                // +0x25CD0
     VAPI *m_event;              // +0x25CD4
     SERVICE *m_service;         // +0x25CD8
-    API2D *m_service2;          // +0x25CDC
+    API2D *m_api2d;             // +0x25CDC
     dword unk_25CE0;            // +0x25CE0
     long unk_25CE4;             // +0x25CE4
     long unk_25CE8;             // +0x25CE8
