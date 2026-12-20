@@ -57,7 +57,7 @@ dword TORNADO::Init(void *api)
     m_value[0] = pos[0];
     m_value[1] = pos[1];
     m_value[2] = pos[2];
-    m_0C = 0x11;
+    m_flags = 0x11;
 
     return 1;
 }
@@ -79,9 +79,9 @@ dword TORNADO::ProcessMessage(MESSAGE *message)
         float pos[3];
         m_coord->GetVec3(4, pos);
         TORNADO_SMOKE *smoke = m_smoke;
-        smoke->m_8394 = pos[0];
-        smoke->m_8398 = pos[1];
-        smoke->m_83A4 = pos[2];
+        smoke->m_ringPhase = pos[0];
+        smoke->m_radialPhase = pos[1];
+        smoke->m_brightnessPhase = pos[2];
     }
     return 0;
 }
@@ -99,9 +99,9 @@ dword TORNADO::Realize(dword delta)
 
     m_smoke->Update(dt);
 
-    float px = m_smoke->m_83A8 + m_value[0];
-    float pz = m_smoke->m_83AC + m_value[2];
-    m_particles.Update(dt, px, pz);
+    float emitterX = m_smoke->m_offsetX + m_value[0];
+    float emitterZ = m_smoke->m_offsetZ + m_value[2];
+    m_particles.Update(dt, emitterX, emitterZ);
 
     m_accumMs += delta;
     if (m_accumMs > 500)
@@ -113,45 +113,45 @@ dword TORNADO::Realize(dword delta)
             if (!ship)
                 continue;
 
-            float sz = m_smoke->m_83AC;
-            float dz = ship->z - sz - m_value[2];
-            float sx = m_smoke->m_83A8;
-            float dx = ship->x - sx - m_value[0];
-            float d2 = dz * dz + dx * dx;
-            float radius = (ship->f124 + ship->f11C) * 0.5f;
+            float smokeZ = m_smoke->m_offsetZ;
+            float deltaZ = ship->z - smokeZ - m_value[2];
+            float smokeX = m_smoke->m_offsetX;
+            float deltaX = ship->x - smokeX - m_value[0];
+            float distanceSquared = deltaZ * deltaZ + deltaX * deltaX;
+            float radius = (ship->m_boundsAX + ship->m_boundsAZ) * 0.5f;
 
-            if (d2 < (radius + 40.0f) * (radius + 40.0f))
+            if (distanceSquared < (radius + 40.0f) * (radius + 40.0f))
             {
                 float factor = 1.0f;
-                if (d2 > (radius + 1.0f) * (radius + 1.0f))
-                    factor = 1.0f - ((float)sqrt(d2) - 1.0f - radius) * 0.025641026f;
-                double p = pow(factor, 2.0);
-                (VAPI_EVENT_OF(m_api))(m_api, 0x100, id, 0, "f", p);
+                if (distanceSquared > (radius + 1.0f) * (radius + 1.0f))
+                    factor = 1.0f - ((float)sqrt(distanceSquared) - 1.0f - radius) * 0.025641026f;
+                double attenuation = pow(factor, 2.0);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x100, id, 0, "f", attenuation);
             }
         }
     }
 
-    float tx = m_value[0];
-    float ty = m_value[1];
-    float tz = m_value[2];
-    float pos[3] = {tx, ty, tz};
+    float coordX = m_value[0];
+    float coordY = m_value[1];
+    float coordZ = m_value[2];
+    float pos[3] = {coordX, coordY, coordZ};
     m_coord->GetVec3B(3, pos);
     m_coord->GetVec3B(4, pos);
 
     return 0;
 }
 
-dword TORNADO::f4(dword a, dword b)
+dword TORNADO::f4(dword, dword)
 {
 
-    m_renderer->v35(m_quad);
+    m_renderer->v35(m_matrix);
     m_renderer->v27(0x16, 1);
     m_renderer->v27(0x0E, 0);
     m_renderer->v27(0x1B, 1);
     m_renderer->v27(0x13, 2);
     m_renderer->v27(0x14, 2);
     m_renderer->v13(&m_smoke->m_mesh);
-    m_renderer->v44(0, (dword)g_smokeTex, 4, 4, m_particles.m_count, m_particles.m_vertices);
+    m_renderer->v44(0, (dword)g_smokeTex, 4, 4, m_particles.m_vertexCount, m_particles.m_vertices);
     m_renderer->v27(0x1B, 0);
     m_renderer->v27(0x16, 3);
     m_renderer->v27(0x0E, 1);

@@ -11,130 +11,130 @@ TORNADO_SMOKE::TORNADO_SMOKE(int texture)
 
     for (i = 0; i < 17; i++)
     {
-        float a = (float)i * 0.39269909f;
-        float s = (float)sin(a);
-        m_rings[i].a = s;
-        m_rings[i].b = (float)cos(a);
-        m_rings[i].c = (float)i * 0.0625f;
-        m_rings[i].d = s * 0.1f + 1.0f;
+        float angle = (float)i * 0.39269909f;
+        float sinAngle = (float)sin(angle);
+        m_rings[i].sinAngle = sinAngle;
+        m_rings[i].cosAngle = (float)cos(angle);
+        m_rings[i].u = (float)i * 0.0625f;
+        m_rings[i].scale = sinAngle * 0.1f + 1.0f;
     }
-    m_rings[16].d = m_rings[0].d;
+    m_rings[16].scale = m_rings[0].scale;
 
     for (i = 0; i < 24; i++)
     {
-        float t = (float)i * 0.043478262f;
-        float p6 = (float)pow(t, 6.0);
-        m_radial[i].radius = p6 * 31.200001f + t * 0.19999999f + 1.0f;
-        m_radial[i].c = (0.25f - (t - 0.3f) * (t - 0.3f)) * 4.0f;
-        m_radial[i].t = t;
-        m_radial[i].p6 = p6;
-        m_radial[i].zero = 0;
-        m_radial[i].x100 = t * 100.0f;
-        m_radial[i].y = (1.0f - (float)pow(t, 0.5)) * 76.5f;
+        float param = (float)i * 0.043478262f;
+        float power6 = (float)pow(param, 6.0);
+        m_radial[i].radius = power6 * 31.200001f + param * 0.19999999f + 1.0f;
+        m_radial[i].wobble = (0.25f - (param - 0.3f) * (param - 0.3f)) * 4.0f;
+        m_radial[i].param = param;
+        m_radial[i].power6 = power6;
+        m_radial[i].unk_10 = 0;
+        m_radial[i].height = param * 100.0f;
+        m_radial[i].brightness = (1.0f - (float)pow(param, 0.5)) * 76.5f;
     }
 
-    TORNADO_SMOKE_CELL *p = m_cells;
-    int k = 0;
-    int row = 1;
-    while (row < 0x188)
+    TORNADO_SMOKE_CELL *cell = m_cells;
+    int cellIndex = 0;
+    int rowStart = 1;
+    while (rowStart < 0x188)
     {
-        for (int j = 0; j < 16; j++, k++)
+        for (int column = 0; column < 16; column++, cellIndex++)
         {
-            m_cells[k].f00 = (dword)(row + j - 1);
-            m_cells[k].f04 = (dword)(row + j);
-            m_cells[k].f08 = (dword)(row + j + 16);
-            m_cells[k].tex0 = (dword)texture;
-            m_cells[k].f10 = (dword)(row + j + 16);
-            m_cells[k].f14 = (dword)(row + j);
-            m_cells[k].f18 = (dword)(row + j + 17);
-            m_cells[k].tex1 = (dword)texture;
+            m_cells[cellIndex].index0 = (dword)(rowStart + column - 1);
+            m_cells[cellIndex].index1 = (dword)(rowStart + column);
+            m_cells[cellIndex].index2 = (dword)(rowStart + column + 16);
+            m_cells[cellIndex].texture0 = (dword)texture;
+            m_cells[cellIndex].index3 = (dword)(rowStart + column + 16);
+            m_cells[cellIndex].index4 = (dword)(rowStart + column);
+            m_cells[cellIndex].index5 = (dword)(rowStart + column + 17);
+            m_cells[cellIndex].texture1 = (dword)texture;
         }
-        row += 17;
+        rowStart += 17;
     }
 
     m_mesh.cellCount = 0x2E0;
-    m_mesh.f14 = 0;
-    m_mesh.f18 = 0;
-    m_mesh.f00 = 0;
-    m_mesh.cells = p;
+    m_mesh.unk_14 = 0;
+    m_mesh.unk_18 = 0;
+    m_mesh.unk_00 = 0;
+    m_mesh.cells = cell;
     m_mesh.vertices = m_vertices;
     m_mesh.vertexCount = 0x198;
 
-    m_838C = (float)rand() * 0.00019175345f;
-    m_8390 = (float)rand() * 0.00019175345f;
-    m_8394 = (float)rand() * 0.00019175345f;
-    m_8398 = (float)rand() * 0.00019175345f;
-    m_839C = (float)rand() * 0.00019175345f;
-    m_83A0 = (float)rand() * 0.00019175345f;
-    m_83A4 = (float)rand() * 0.00019175345f;
+    m_texScrollU = (float)rand() * 0.00019175345f;
+    m_texScrollV = (float)rand() * 0.00019175345f;
+    m_ringPhase = (float)rand() * 0.00019175345f;
+    m_radialPhase = (float)rand() * 0.00019175345f;
+    m_ringDriftAngle = (float)rand() * 0.00019175345f;
+    m_radialDriftAngle = (float)rand() * 0.00019175345f;
+    m_brightnessPhase = (float)rand() * 0.00019175345f;
 }
 
 void TORNADO_SMOKE::Update(float delta)
 {
     int i, j;
 
-    m_838C -= delta * 1.9f;
-    while (m_838C < 0.0f)
-        m_838C += 1.0f;
+    m_texScrollU -= delta * 1.9f;
+    while (m_texScrollU < 0.0f)
+        m_texScrollU += 1.0f;
 
-    m_8390 -= delta * 0.4f;
-    while (m_8390 < 0.0f)
-        m_8390 += 20.0f;
+    m_texScrollV -= delta * 0.4f;
+    while (m_texScrollV < 0.0f)
+        m_texScrollV += 20.0f;
 
-    m_839C += delta * 0.005f;
-    while (m_839C > 6.2831855f)
-        m_839C -= 6.2831855f;
+    m_ringDriftAngle += delta * 0.005f;
+    while (m_ringDriftAngle > 6.2831855f)
+        m_ringDriftAngle -= 6.2831855f;
 
-    m_83A0 += delta * 0.0023f;
-    while (m_83A0 > 6.2831855f)
-        m_83A0 -= 6.2831855f;
+    m_radialDriftAngle += delta * 0.0023f;
+    while (m_radialDriftAngle > 6.2831855f)
+        m_radialDriftAngle -= 6.2831855f;
 
-    m_8394 += (float)cos(m_839C) * delta * 0.09f;
-    while (m_8394 > 6.2831855f)
-        m_8394 -= 6.2831855f;
+    m_ringPhase += (float)cos(m_ringDriftAngle) * delta * 0.09f;
+    while (m_ringPhase > 6.2831855f)
+        m_ringPhase -= 6.2831855f;
 
-    m_8398 += (float)cos(m_83A0) * delta * 0.073f;
-    while (m_8398 > 6.2831855f)
-        m_8398 -= 6.2831855f;
+    m_radialPhase += (float)cos(m_radialDriftAngle) * delta * 0.073f;
+    while (m_radialPhase > 6.2831855f)
+        m_radialPhase -= 6.2831855f;
 
-    m_83A4 += (0.4f - (float)rand() * 0.000021362956f) * delta * 2.1f;
-    while (m_83A4 < 0.0f)
-        m_83A4 += 6.2831855f;
+    m_brightnessPhase += (0.4f - (float)rand() * 0.000021362956f) * delta * 2.1f;
+    while (m_brightnessPhase < 0.0f)
+        m_brightnessPhase += 6.2831855f;
 
     for (i = 0; i < 17; i++)
     {
-        m_rings[i].d = (float)sin((float)i * 0.39269909f + m_8394 * 4.0500002f) * 0.1f + 1.0f;
+        m_rings[i].scale = (float)sin((float)i * 0.39269909f + m_ringPhase * 4.0500002f) * 0.1f + 1.0f;
     }
 
-    int k = 0;
+    int vertexIndex = 0;
     for (i = 0; i < 24; i++)
     {
-        float offX = (float)sin(m_radial[i].t * 3.6000001f + m_8394) * m_radial[i].c * 8.0f;
-        float offZ = (float)sin(m_radial[i].t * 2.9200001f + m_8398) * m_radial[i].c * 8.0f;
+        float offX = (float)sin(m_radial[i].param * 3.6000001f + m_ringPhase) * m_radial[i].wobble * 8.0f;
+        float offZ = (float)sin(m_radial[i].param * 2.9200001f + m_radialPhase) * m_radial[i].wobble * 8.0f;
 
         if (i == 0)
         {
-            m_83A8 = offX;
-            m_83AC = offZ;
+            m_offsetX = offX;
+            m_offsetZ = offZ;
         }
 
-        for (j = 0; j < 17; j++, k++)
+        for (j = 0; j < 17; j++, vertexIndex++)
         {
-            float brightness = (float)sin((m_radial[i].t * 4.3000002f + m_83A4) * m_rings[j].d);
+            float brightness = (float)sin((m_radial[i].param * 4.3000002f + m_brightnessPhase) * m_rings[j].scale);
             brightness = (brightness + 1.0f) * 0.5f;
-            double square = (double)brightness * brightness;
-            float sq = (float)square;
-            int brightnessByte = (int)(sq * m_radial[i].y);
-            dword c = (dword)brightnessByte;
+            double brightnessSquared = (double)brightness * brightness;
+            float brightnessSq = (float)brightnessSquared;
+            int brightnessByte = (int)(brightnessSq * m_radial[i].brightness);
+            dword channel = (dword)brightnessByte;
 
-            m_vertices[k].color = (c << 16) | (c << 8) | c;
-            m_vertices[k].back = 0xFF000000;
-            m_vertices[k].x = m_rings[j].a * m_radial[i].radius + offX;
-            m_vertices[k].f04 = m_radial[i].x100;
-            float radius = m_radial[i].radius;
-            m_vertices[k].z = radius * m_rings[j].b + offZ;
-            m_vertices[k].tw = m_rings[j].c + m_838C;
-            m_vertices[k].th = m_radial[i].t * 20.0f + m_8390;
+            m_vertices[vertexIndex].color = (channel << 16) | (channel << 8) | channel;
+            m_vertices[vertexIndex].back = 0xFF000000;
+            m_vertices[vertexIndex].x = m_rings[j].sinAngle * m_radial[i].radius + offX;
+            m_vertices[vertexIndex].y = m_radial[i].height;
+            float radialRadius = m_radial[i].radius;
+            m_vertices[vertexIndex].z = radialRadius * m_rings[j].cosAngle + offZ;
+            m_vertices[vertexIndex].tw = m_rings[j].u + m_texScrollU;
+            m_vertices[vertexIndex].th = m_radial[i].param * 20.0f + m_texScrollV;
         }
     }
 }

@@ -4,10 +4,10 @@
 
 EXP_PIECE_BASE::EXP_PIECE_BASE()
 {
-    memset(m_quad, 0, sizeof(m_quad));
-    memset(m_104, 0, sizeof(m_104));
+    memset(m_matrix, 0, sizeof(m_matrix));
+    memset(unk_104, 0, sizeof(unk_104));
     memset(m_value, 0, sizeof(m_value));
-    m_18 = 1;
+    unk_18 = 1;
     m_handle = -1;
 }
 
@@ -17,14 +17,14 @@ dword EXP_PIECE_BASE::Init(void *api)
     return 1;
 }
 
-dword EXP_PIECE_BASE::Set6(float v0, float v1, float v2, float v3, float v4, float v5)
+dword EXP_PIECE_BASE::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
-    m_value[0] = v0;
-    m_value[1] = v1;
-    m_value[2] = v2;
-    m_value[3] = v3;
-    m_value[4] = v4;
-    m_value[5] = v5;
+    m_value[0] = value0;
+    m_value[1] = value1;
+    m_value[2] = value2;
+    m_value[3] = value3;
+    m_value[4] = value4;
+    m_value[5] = value5;
     return 1;
 }
 
@@ -44,7 +44,7 @@ dword EXP_PIECE_BASE::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword EXP_PIECE_BASE::f4(dword a, dword b)
+dword EXP_PIECE_BASE::f4(dword, dword)
 {
     return 1;
 }

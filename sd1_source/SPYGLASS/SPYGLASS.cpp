@@ -18,128 +18,128 @@ dword SPYGLASS::Init(void *api)
     if (!m_service)
         return 0;
 
-    m_0C = 1;
+    m_flags = 1;
     m_value[2] = 0.005f;
 
-    m_camera = m_api->v42("camera_follow", 0);
-    m_20 = m_camera;
+    m_cameraId = m_api->v42("camera_follow", 0);
+    m_attachedEntityId = m_cameraId;
 
-    m_view = -1;
+    m_viewId = -1;
     m_active = 0;
-    m_api->v62(1, m_04, 2);
+    m_api->v62(1, m_id, 2);
 
     SPYGLASS_CAMERA *camera = (SPYGLASS_CAMERA *)m_api->v75(0);
-    RECT rc;
-    long size[2];
-    SPYGLASS_DESC view;
+    RECT rect;
+    long screenSize[2];
+    SPYGLASS_DESC desc;
 
     if (camera)
     {
-        memset(&rc, 0, sizeof(rc));
-        rc.right = 30 * camera->size / 100;
-        rc.bottom = rc.right;
-        OffsetRect(&rc, camera->x - rc.right / 2, camera->y - rc.right / 2);
+        memset(&rect, 0, sizeof(rect));
+        rect.right = 30 * camera->size / 100;
+        rect.bottom = rect.right;
+        OffsetRect(&rect, camera->x - rect.right / 2, camera->y - rect.right / 2);
     }
     else
     {
-        m_api->v29(size);
-        memset(&rc, 0, sizeof(rc));
-        rc.right = 30 * size[0] / 100;
-        rc.bottom = rc.right;
-        OffsetRect(&rc, (size[0] - rc.right) / 2, (size[1] - rc.right) / 2);
+        m_api->v29(screenSize);
+        memset(&rect, 0, sizeof(rect));
+        rect.right = 30 * screenSize[0] / 100;
+        rect.bottom = rect.right;
+        OffsetRect(&rect, (screenSize[0] - rect.right) / 2, (screenSize[1] - rect.right) / 2);
     }
 
-    view.mode = 0x2D;
-    m_max = 0.2f;
+    desc.mode = 0x2D;
+    m_maxZoom = 0.2f;
     m_zoom = 0.2f;
-    m_min = 0.01f;
+    m_minZoom = 0.01f;
 
-    view.left = rc.left;
-    view.top = rc.top;
-    view.right = rc.right;
-    view.bottom = rc.bottom;
-    view.handle = m_camera;
-    view.scale = 0.2f;
-    view.flag5C = 0;
-    view.flag = 0xFFFFFFFF;
+    desc.left = rect.left;
+    desc.top = rect.top;
+    desc.right = rect.right;
+    desc.bottom = rect.bottom;
+    desc.handle = m_cameraId;
+    desc.scale = 0.2f;
+    desc.enabled = 0;
+    desc.flag = 0xFFFFFFFF;
 
-    memset(m_face, 0, sizeof(m_face));
+    memset(m_screenFaces, 0, sizeof(m_screenFaces));
 
     for (int i = 0; i < 6; i++)
     {
-        m_face[i].color = 0;
-        m_face[i].back = 0;
-        m_face[i].u = 0.99999f;
-        m_face[i].tw = 0.0f;
-        m_face[i].th = 0.0f;
+        m_screenFaces[i].color = 0;
+        m_screenFaces[i].back = 0;
+        m_screenFaces[i].u = 0.99999f;
+        m_screenFaces[i].tw = 0.0f;
+        m_screenFaces[i].th = 0.0f;
     }
 
-    m_face[0].x = (float)rc.left;
-    m_face[0].y = (float)rc.top;
-    m_face[1].x = (float)rc.left;
-    m_face[1].y = (float)rc.bottom;
-    m_face[2].x = (float)rc.right;
-    m_face[2].y = (float)rc.top;
-    m_face[3].x = (float)rc.right;
-    m_face[3].y = (float)rc.top;
-    m_face[4].x = (float)rc.left;
-    m_face[4].y = (float)rc.bottom;
-    m_face[5].x = (float)rc.right;
-    m_face[5].y = (float)rc.bottom;
+    m_screenFaces[0].x = (float)rect.left;
+    m_screenFaces[0].y = (float)rect.top;
+    m_screenFaces[1].x = (float)rect.left;
+    m_screenFaces[1].y = (float)rect.bottom;
+    m_screenFaces[2].x = (float)rect.right;
+    m_screenFaces[2].y = (float)rect.top;
+    m_screenFaces[3].x = (float)rect.right;
+    m_screenFaces[3].y = (float)rect.top;
+    m_screenFaces[4].x = (float)rect.left;
+    m_screenFaces[4].y = (float)rect.bottom;
+    m_screenFaces[5].x = (float)rect.right;
+    m_screenFaces[5].y = (float)rect.bottom;
 
-    float halfW = (float)(rc.right - rc.left) * 0.5f;
-    float halfH = (float)(rc.bottom - rc.top) * 0.5f;
-    float radius = halfW < halfH ? halfW : halfH;
-    float cx = (float)(rc.right + rc.left) * 0.5f;
-    float cy = (float)(rc.bottom + rc.top) * 0.5f;
+    float halfWidth = (float)(rect.right - rect.left) * 0.5f;
+    float halfHeight = (float)(rect.bottom - rect.top) * 0.5f;
+    float radius = halfWidth < halfHeight ? halfWidth : halfHeight;
+    float centerX = (float)(rect.right + rect.left) * 0.5f;
+    float centerY = (float)(rect.bottom + rect.top) * 0.5f;
 
-    BuildOcean(cx, cy, radius);
+    BuildOcean(centerX, centerY, radius);
 
-    m_texture = m_service->v06("opocean2.tf");
+    m_oceanTexture = m_service->v06("opocean2.tf");
 
-    m_view = m_api->v68(&view);
-    m_api->v72(m_view, 0);
+    m_viewId = m_api->v68(&desc);
+    m_api->v72(m_viewId, 0);
     return 1;
 }
 
-dword SPYGLASS::f4(dword a, dword b)
+dword SPYGLASS::f4(dword, dword viewIndex)
 {
 
     if (!m_active)
         return 0;
 
-    if (m_skip)
+    if (m_skipFrame)
     {
-        m_skip = 0;
+        m_skipFrame = 0;
         return 0;
     }
 
-    dword view = m_api->v73(b);
+    dword viewId = m_api->v73(viewIndex);
 
-    if (view == (dword)m_view)
+    if (viewId == (dword)m_viewId)
     {
-        m_api->v75(view);
-        m_0C |= 0x10;
-        m_service->v37(m_04);
+        m_api->v75(viewId);
+        m_flags |= 0x10;
+        m_service->v37(m_id);
         return 0;
     }
 
-    m_0C &= ~0x10;
+    m_flags &= ~0x10;
 
     m_service->v27(0x1B, 1);
     m_service->v27(0x13, 1);
     m_service->v27(0x14, 2);
     m_service->v27(0x0E, 1);
     m_service->v27(0x17, 8);
-    m_service->v12(&m_face[0], 1);
-    m_service->v12(&m_face[3], 2);
+    m_service->v12(&m_screenFaces[0], 1);
+    m_service->v12(&m_screenFaces[3], 2);
     m_service->v27(0x17, 7);
     m_service->v27(0x1B, 1);
     m_service->v27(0x13, 2);
     m_service->v27(0x14, 2);
 
     for (int i = 0; i < 32; i++)
-        m_service->v12(&m_ocean[i][0], m_texture);
+        m_service->v12(&m_ocean[i][0], m_oceanTexture);
 
     m_service->v27(0x1B, 0);
     return 0;
@@ -153,7 +153,7 @@ dword SPYGLASS::ProcessMessage(MESSAGE *message)
     MESSAGE_HEAD head = message->head;
 
     if (head.type == 0x0E)
-        m_view = head.command;
+        m_viewId = head.command;
 
     return 1;
 }
@@ -172,13 +172,13 @@ dword SPYGLASS::f5(dword msg, dword wparam, dword lparam)
             if (m_active)
             {
                 m_zoom += 0.005f;
-                if (m_zoom >= m_max)
-                    m_zoom = m_max;
+                if (m_zoom >= m_maxZoom)
+                    m_zoom = m_maxZoom;
 
                 desc.mode = 8;
                 desc.scale = m_zoom;
-                m_api->v71(m_view, &desc);
-                (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f", m_zoom * 0.002f);
+                m_api->v71(m_viewId, &desc);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", m_zoom * 0.002f);
             }
             break;
 
@@ -186,13 +186,13 @@ dword SPYGLASS::f5(dword msg, dword wparam, dword lparam)
             if (m_active)
             {
                 m_zoom -= 0.005;
-                if (m_zoom <= m_min)
-                    m_zoom = m_min;
+                if (m_zoom <= m_minZoom)
+                    m_zoom = m_minZoom;
 
                 desc.mode = 8;
                 desc.scale = m_zoom;
-                m_api->v71(m_view, &desc);
-                (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f", m_zoom * 0.002f);
+                m_api->v71(m_viewId, &desc);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", m_zoom * 0.002f);
             }
             break;
 
@@ -201,21 +201,21 @@ dword SPYGLASS::f5(dword msg, dword wparam, dword lparam)
 
             if (m_active)
             {
-                m_service->v37(m_04);
-                m_skip = 1;
-                m_zoom = m_max;
-                (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f", m_zoom * 0.002f);
+                m_service->v37(m_id);
+                m_skipFrame = 1;
+                m_zoom = m_maxZoom;
+                (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", m_zoom * 0.002f);
                 desc.mode = 0x28;
                 desc.scale = m_zoom;
-                desc.flag5C = 1;
-                m_api->v71(m_view, &desc);
+                desc.enabled = 1;
+                m_api->v71(m_viewId, &desc);
             }
             else
             {
-                (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_camera, m_04, "f", 0.002f);
+                (VAPI_EVENT_OF(m_api))(m_api, 0x14, m_cameraId, m_id, "f", 0.002f);
                 desc.mode = 0x20;
-                desc.flag5C = 0;
-                m_api->v71(m_view, &desc);
+                desc.enabled = 0;
+                m_api->v71(m_viewId, &desc);
             }
             break;
     }
@@ -223,7 +223,7 @@ dword SPYGLASS::f5(dword msg, dword wparam, dword lparam)
     return 1;
 }
 
-void SPYGLASS::BuildOcean(float cx, float cy, float radius)
+void SPYGLASS::BuildOcean(float centerX, float centerY, float radius)
 {
     for (dword i = 0; i < 32; i++)
     {
@@ -246,15 +246,15 @@ void SPYGLASS::BuildOcean(float cx, float cy, float radius)
         m_ocean[i][2].tw = 1.0f;
         m_ocean[i][2].th = 0.0f;
 
-        m_ocean[i][0].x = cx;
-        m_ocean[i][0].y = cy;
+        m_ocean[i][0].x = centerX;
+        m_ocean[i][0].y = centerY;
 
-        float a = (float)i * 0.1963495463f;
-        float b = (float)(i + 1) * 0.1963495463f;
+        float startAngle = (float)i * 0.1963495463f;
+        float endAngle = (float)(i + 1) * 0.1963495463f;
 
-        m_ocean[i][1].x = cx + (float)cos(a) * radius;
-        m_ocean[i][1].y = cy + (float)sin(a) * radius;
-        m_ocean[i][2].x = cx + (float)cos(b) * radius;
-        m_ocean[i][2].y = cy + (float)sin(b) * radius;
+        m_ocean[i][1].x = centerX + (float)cos(startAngle) * radius;
+        m_ocean[i][1].y = centerY + (float)sin(startAngle) * radius;
+        m_ocean[i][2].x = centerX + (float)cos(endAngle) * radius;
+        m_ocean[i][2].y = centerY + (float)sin(endAngle) * radius;
     }
 }

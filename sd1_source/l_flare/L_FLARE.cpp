@@ -26,7 +26,7 @@ dword L_FLARE::Init(void *api)
     if (!api)
         return 0;
 
-    m_0C = 0x11;
+    m_flags = 0x11;
     m_renderer = (SERVICE *)m_api->v59(m_api->v50(), 2);
 
     if (!m_renderer)
@@ -37,109 +37,116 @@ dword L_FLARE::Init(void *api)
     if (!m_view)
         return 0;
 
-    char name[256];
+    char textureName[256];
     for (int i = 0; i < 4; i++)
     {
-        wsprintfA(name, "lensflare%d.tf", i);
-        m_tex[i] = (long)m_renderer->v06(name);
+        wsprintfA(textureName, "lensflare%d.tf", i);
+        m_tex[i] = (long)m_renderer->v06(textureName);
         if (m_tex[i] < 0)
             return 0;
     }
 
-    m_base = 0.5f;
+    m_baseAlpha = 0.5f;
     memcpy(m_records, g_records, sizeof(m_records));
-    m_step = 0.0f;
+    m_deltaSeconds = 0.0f;
     m_alpha = 0.0f;
     m_fade = 0.0f;
     return 1;
 }
 
-dword L_FLARE::f4(dword a, dword b)
+dword L_FLARE::f4(dword, dword)
 {
 
     LFLARE_VIEW *view = m_view;
     long width = view->right - view->left;
     long height = view->bottom - view->top;
-    LFLARE_VEC3 pos = view->pos;
-    LFLARE_VEC3 angle = view->angle;
+    LFLARE_VEC3 viewPos = view->pos;
+    LFLARE_VEC3 viewAngles = view->angle;
 
-    float cy = (float)cos(angle.y);
-    float sy = (float)sin(angle.y);
-    float cx = (float)cos(angle.x);
-    float sx = (float)sin(angle.x);
-    float cz = (float)cos(angle.z);
-    float sz = (float)sin(angle.z);
+    float cosYaw = (float)cos(viewAngles.y);
+    float sinYaw = (float)sin(viewAngles.y);
+    float cosPitch = (float)cos(viewAngles.x);
+    float sinPitch = (float)sin(viewAngles.x);
+    float cosRoll = (float)cos(viewAngles.z);
+    float sinRoll = (float)sin(viewAngles.z);
 
-    float widthf = (float)width;
-    float scale = view->project * widthf * 0.5f;
+    float widthFloat = (float)width;
+    float projectionScale = view->project * widthFloat * 0.5f;
 
-    float dx = m_sun.x - pos.x;
-    float dy = m_sun.y - pos.y;
-    float dz = m_sun.z - pos.z;
+    float sunDx = m_sun.x - viewPos.x;
+    float sunDy = m_sun.y - viewPos.y;
+    float sunDz = m_sun.z - viewPos.z;
 
-    float zdir = cx * cy * dz;
-    zdir = zdir + cx * sy * dx;
-    zdir = zdir + (-sx) * dy;
-    float invZ = 1.0f / zdir;
+    float viewDepth = cosPitch * cosYaw * sunDz;
+    viewDepth = viewDepth + cosPitch * sinYaw * sunDx;
+    viewDepth = viewDepth + (-sinPitch) * sunDy;
+    float invDepth = 1.0f / viewDepth;
 
-    float halfW = width / 2;
-    float halfH = height / 2;
+    float halfWidth = width / 2;
+    float halfHeight = height / 2;
 
-    LFLARE_VEC3 proj;
-    proj.z = 0.0f;
-    proj.x = ((sz * sx * cy - cz * sy) * dz + (sz * sx * sy + cz * cy) * dx + sz * cx * dy) * invZ * scale + halfW;
-    proj.y = halfH - ((sx * cz * cy + sz * sy) * dz + (sx * cz * sy - sz * cy) * dx + cz * cx * dy) * invZ * scale;
+    LFLARE_VEC3 projected;
+    projected.z = 0.0f;
+    projected.x = ((sinRoll * sinPitch * cosYaw - cosRoll * sinYaw) * sunDz
+                   + (sinRoll * sinPitch * sinYaw + cosRoll * cosYaw) * sunDx + sinRoll * cosPitch * sunDy)
+                      * invDepth * projectionScale
+                  + halfWidth;
+    projected.y = halfHeight
+                  - ((sinPitch * cosRoll * cosYaw + sinRoll * sinYaw) * sunDz
+                     + (sinPitch * cosRoll * sinYaw - sinRoll * cosYaw) * sunDx + cosRoll * cosPitch * sunDy)
+                        * invDepth * projectionScale;
 
-    LFLARE_VEC3 center = proj;
+    LFLARE_VEC3 flareCenter = projected;
 
-    LFLARE_VEC3 start = pos;
-    LFLARE_VEC3 sun = m_sun;
-    LFLARE_VEC3 delta = sun - pos;
+    LFLARE_VEC3 start = viewPos;
+    LFLARE_VEC3 sunPos = m_sun;
+    LFLARE_VEC3 sunDelta = sunPos - viewPos;
 
-    float len = (float)sqrt(delta.z * delta.z + delta.y * delta.y + delta.x * delta.x);
-    LFLARE_VEC3 end = pos + delta * (1000.0f / len);
+    float distance = (float)sqrt(sunDelta.z * sunDelta.z + sunDelta.y * sunDelta.y + sunDelta.x * sunDelta.x);
+    LFLARE_VEC3 rayEnd = viewPos + sunDelta * (1000.0f / distance);
 
-    float probe;
-    float out[6];
+    float hitParam;
+    float traceResult[6];
 
-    if (m_sun.y < 0.0f || zdir < 0.0f || proj.x < 0.0f || proj.x > widthf || proj.y < 0.0f || height < proj.y
-        || m_renderer->v32(start.f, end.f, &probe, &probe, &probe, out, 3, 0) <= 1.0f)
+    if (m_sun.y < 0.0f || viewDepth < 0.0f || projected.x < 0.0f || projected.x > widthFloat || projected.y < 0.0f
+        || height < projected.y
+        || m_renderer->v32(start.f, rayEnd.f, &hitParam, &hitParam, &hitParam, traceResult, 3, 0) <= 1.0f)
     {
-        m_fade = m_fade - m_step * 3.0f;
+        m_fade = m_fade - m_deltaSeconds * 3.0f;
         if (m_fade < 0.0f)
             m_fade = 0.0f;
         m_visible = 0;
-        center = m_center;
+        flareCenter = m_lastCenter;
     }
     else
     {
-        m_fade = m_fade + m_step * 3.0f;
+        m_fade = m_fade + m_deltaSeconds * 3.0f;
         if (m_fade > 1.0f)
             m_fade = 1.0f;
         m_visible = 1;
-        m_center = proj;
+        m_lastCenter = projected;
     }
 
-    m_alpha = m_base * m_fade;
+    m_alpha = m_baseAlpha * m_fade;
     if (m_alpha != 0.0f)
     {
-        m_screenCenter = LFLARE_VEC3(halfW, halfH, 0.0f);
-        m_sunOffset.x = center.x - m_screenCenter.x;
-        m_sunOffset.y = center.y - m_screenCenter.y;
+        m_screenCenter = LFLARE_VEC3(halfWidth, halfHeight, 0.0f);
+        m_sunOffset.x = flareCenter.x - m_screenCenter.x;
+        m_sunOffset.y = flareCenter.y - m_screenCenter.y;
         m_sunOffset.z = -m_screenCenter.z;
 
         for (int i = 0; i < 17; ++i)
         {
-            LFLARE_RECORD *rec = &m_records[i];
-            float px = rec->pos;
-            float x = px * m_sunOffset.x + m_screenCenter.x;
-            float y = px * m_sunOffset.y + m_screenCenter.y;
-            float size = widthf * rec->size;
+            LFLARE_RECORD *record = &m_records[i];
+            float recordPos = record->pos;
+            float screenX = recordPos * m_sunOffset.x + m_screenCenter.x;
+            float screenY = recordPos * m_sunOffset.y + m_screenCenter.y;
+            float quadSize = widthFloat * record->size;
 
             LFLARE_VEC3 color;
-            color.x = rec->r * m_alpha;
-            color.y = rec->g * m_alpha;
-            color.z = rec->b * m_alpha;
+            color.x = record->r * m_alpha;
+            color.y = record->g * m_alpha;
+            color.z = record->b * m_alpha;
 
             m_renderer->v27(0x1B, 1);
             m_renderer->v27(0x13, 2);
@@ -149,10 +156,10 @@ dword L_FLARE::f4(dword a, dword b)
             long colorR = (long)color.x;
             long colorG = (long)color.y;
             long colorB = (long)color.z;
-            dword packed = ((dword)colorR << 16) | ((dword)colorG << 8) | (dword)colorB;
+            dword packedColor = ((dword)colorR << 16) | ((dword)colorG << 8) | (dword)colorB;
 
-            dword tex = (dword)rec->texture;
-            DrawQuad((long)x, (long)y, (long)size, packed, m_tex[tex]);
+            dword textureIndex = (dword)record->texture;
+            DrawQuad((long)screenX, (long)screenY, (long)quadSize, packedColor, m_tex[textureIndex]);
 
             m_renderer->v27(0x1B, 0);
             m_renderer->v27(0x0E, 1);
@@ -165,97 +172,99 @@ dword L_FLARE::f4(dword a, dword b)
 void L_FLARE::DrawQuad(long x, long y, long size, dword color, dword texture)
 {
     LFLARE_VIEW *view = m_view;
-    float w = (float)(view->right - view->left);
-    float h = (float)(view->bottom - view->top);
+    float viewWidth = (float)(view->right - view->left);
+    float viewHeight = (float)(view->bottom - view->top);
 
-    float half = (float)size * 0.5f;
-    float cx = (float)x;
-    float cy = (float)y;
+    float halfSize = (float)size * 0.5f;
+    float centerX = (float)x;
+    float centerY = (float)y;
 
-    TEXTURED_SPRITE_FACE q[4];
+    TEXTURED_SPRITE_FACE corners[4];
 
-    q[0].u = 0.5f;
-    q[0].v = 0.5f;
-    q[1].u = 0.5f;
-    q[1].v = 0.5f;
-    q[2].u = 0.5f;
-    q[2].v = 0.5f;
-    q[3].u = 0.5f;
-    q[3].v = 0.5f;
+    corners[0].u = 0.5f;
+    corners[0].v = 0.5f;
+    corners[1].u = 0.5f;
+    corners[1].v = 0.5f;
+    corners[2].u = 0.5f;
+    corners[2].v = 0.5f;
+    corners[3].u = 0.5f;
+    corners[3].v = 0.5f;
 
-    q[0].x = cx - half;
-    q[0].y = cy - half;
-    q[0].color = color;
-    q[0].back = 0xFF000000;
-    q[0].tw = 0.0f;
-    q[0].th = 0.0f;
+    corners[0].x = centerX - halfSize;
+    corners[0].y = centerY - halfSize;
+    corners[0].color = color;
+    corners[0].back = 0xFF000000;
+    corners[0].tw = 0.0f;
+    corners[0].th = 0.0f;
 
-    q[1].x = cx + half;
-    q[1].y = cy - half;
-    q[1].color = color;
-    q[1].back = 0xFF000000;
-    q[1].tw = 1.0f;
-    q[1].th = 0.0f;
+    corners[1].x = centerX + halfSize;
+    corners[1].y = centerY - halfSize;
+    corners[1].color = color;
+    corners[1].back = 0xFF000000;
+    corners[1].tw = 1.0f;
+    corners[1].th = 0.0f;
 
-    q[2].x = cx + half;
-    q[2].y = cy + half;
-    q[2].color = color;
-    q[2].back = 0xFF000000;
-    q[2].tw = 1.0f;
-    q[2].th = 1.0f;
+    corners[2].x = centerX + halfSize;
+    corners[2].y = centerY + halfSize;
+    corners[2].color = color;
+    corners[2].back = 0xFF000000;
+    corners[2].tw = 1.0f;
+    corners[2].th = 1.0f;
 
-    q[3].x = cx - half;
-    q[3].y = cy + half;
-    q[3].color = color;
-    q[3].back = 0xFF000000;
-    q[3].tw = 0.0f;
-    q[3].th = 1.0f;
+    corners[3].x = centerX - halfSize;
+    corners[3].y = centerY + halfSize;
+    corners[3].color = color;
+    corners[3].back = 0xFF000000;
+    corners[3].tw = 0.0f;
+    corners[3].th = 1.0f;
 
-    if (q[0].y < 0.0f)
+    if (corners[0].y < 0.0f)
     {
-        float f = -q[0].y / (q[3].y - q[0].y);
-        q[0].y = 0.0f;
-        q[1].y = 0.0f;
-        q[0].th = f;
-        q[1].th = f;
+        float yFactor = -corners[0].y / (corners[3].y - corners[0].y);
+        corners[0].y = 0.0f;
+        corners[1].y = 0.0f;
+        corners[0].th = yFactor;
+        corners[1].th = yFactor;
     }
 
-    if (q[3].y > h)
+    if (corners[3].y > viewHeight)
     {
-        q[2].y = h;
-        q[2].th = (h - q[0].y) * (1.0f - q[0].th) / (q[3].y - q[0].y) + q[0].th;
-        q[3].y = h;
-        q[3].th = q[2].th;
+        corners[2].y = viewHeight;
+        corners[2].th =
+            (viewHeight - corners[0].y) * (1.0f - corners[0].th) / (corners[3].y - corners[0].y) + corners[0].th;
+        corners[3].y = viewHeight;
+        corners[3].th = corners[2].th;
     }
 
-    if (q[0].x < 0.0f)
+    if (corners[0].x < 0.0f)
     {
-        float f = -q[0].x / (q[1].x - q[0].x);
-        q[0].x = 0.0f;
-        q[3].x = 0.0f;
-        q[0].tw = f;
-        q[3].tw = f;
+        float xFactor = -corners[0].x / (corners[1].x - corners[0].x);
+        corners[0].x = 0.0f;
+        corners[3].x = 0.0f;
+        corners[0].tw = xFactor;
+        corners[3].tw = xFactor;
     }
 
-    if (q[1].x > w)
+    if (corners[1].x > viewWidth)
     {
-        q[1].tw = (w - q[0].x) * (1.0f - q[0].tw) / (q[1].x - q[0].x) + q[0].tw;
-        q[1].x = w;
-        q[2].x = w;
-        q[2].tw = q[1].tw;
+        corners[1].tw =
+            (viewWidth - corners[0].x) * (1.0f - corners[0].tw) / (corners[1].x - corners[0].x) + corners[0].tw;
+        corners[1].x = viewWidth;
+        corners[2].x = viewWidth;
+        corners[2].tw = corners[1].tw;
     }
 
-    TEXTURED_SPRITE_FACE tri[3];
+    TEXTURED_SPRITE_FACE triangle[3];
 
-    tri[0] = q[0];
-    tri[1] = q[2];
-    tri[2] = q[3];
-    m_renderer->v12(tri, texture);
+    triangle[0] = corners[0];
+    triangle[1] = corners[2];
+    triangle[2] = corners[3];
+    m_renderer->v12(triangle, texture);
 
-    tri[0] = q[0];
-    tri[1] = q[1];
-    tri[2] = q[2];
-    m_renderer->v12(tri, texture);
+    triangle[0] = corners[0];
+    triangle[1] = corners[1];
+    triangle[2] = corners[2];
+    m_renderer->v12(triangle, texture);
 }
 
 dword L_FLARE::ProcessMessage(MESSAGE *message)
@@ -280,6 +289,6 @@ dword L_FLARE::ProcessMessage(MESSAGE *message)
 
 dword L_FLARE::Realize(dword delta)
 {
-    m_step = (float)delta * 0.001f;
+    m_deltaSeconds = (float)delta * 0.001f;
     return 1;
 }

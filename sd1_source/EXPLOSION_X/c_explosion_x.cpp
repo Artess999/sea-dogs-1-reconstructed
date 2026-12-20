@@ -57,8 +57,8 @@ dword EXPLOSION_X::ProcessMessage(MESSAGE *message)
             if (index >= m_groupCount)
             {
                 ++m_groupCount;
-                dword size = m_groupCount * sizeof(EXPLOSION_X_GROUP *);
-                m_groups = (EXPLOSION_X_GROUP **)realloc(m_groups, size);
+                dword arrayBytes = m_groupCount * sizeof(EXPLOSION_X_GROUP *);
+                m_groups = (EXPLOSION_X_GROUP **)realloc(m_groups, arrayBytes);
                 m_groups[index] = new EXPLOSION_X_GROUP;
                 break;
             }
@@ -82,7 +82,7 @@ dword EXPLOSION_X::Realize(dword delta)
     return 0;
 }
 
-dword EXPLOSION_X::f4(dword a, dword b)
+dword EXPLOSION_X::f4(dword, dword)
 {
 
     for (dword i = 0; i < m_groupCount; ++i)

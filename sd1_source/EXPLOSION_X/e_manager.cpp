@@ -5,9 +5,9 @@
 
 EXPLOSION_X_MANAGER::EXPLOSION_X_MANAGER()
 {
-    m_count = 0x10;
-    m_slots = (EXPLOSION_X_ITEM **)operator new(m_count * sizeof(EXPLOSION_X_ITEM *));
-    memset(m_slots, 0, m_count * sizeof(EXPLOSION_X_ITEM *));
+    m_capacity = 0x10;
+    m_slots = (EXPLOSION_X_ITEM **)operator new(m_capacity * sizeof(EXPLOSION_X_ITEM *));
+    memset(m_slots, 0, m_capacity * sizeof(EXPLOSION_X_ITEM *));
     memset(m_matrix, 0, sizeof(m_matrix));
     m_matrix[15] = 1.0f;
     m_matrix[10] = 1.0f;
@@ -17,7 +17,7 @@ EXPLOSION_X_MANAGER::EXPLOSION_X_MANAGER()
 
 EXPLOSION_X_MANAGER::~EXPLOSION_X_MANAGER()
 {
-    for (int i = 0; i < m_count; ++i)
+    for (int i = 0; i < m_capacity; ++i)
     {
         if (m_slots[i])
             delete m_slots[i];
@@ -25,29 +25,29 @@ EXPLOSION_X_MANAGER::~EXPLOSION_X_MANAGER()
     operator delete(m_slots);
 }
 
-void EXPLOSION_X_MANAGER::Add(VAPI *api, void *parent)
+void EXPLOSION_X_MANAGER::Add(VAPI *api, void *sparkState)
 {
     int index = 0;
-    for (; index < m_count; ++index)
+    for (; index < m_capacity; ++index)
     {
         if (m_slots[index] == 0)
             break;
     }
-    if (index >= m_count)
+    if (index >= m_capacity)
     {
-        m_count += 0x10;
-        m_slots = (EXPLOSION_X_ITEM **)realloc(m_slots, m_count * sizeof(EXPLOSION_X_ITEM *));
+        m_capacity += 0x10;
+        m_slots = (EXPLOSION_X_ITEM **)realloc(m_slots, m_capacity * sizeof(EXPLOSION_X_ITEM *));
         memset(&m_slots[index], 0, 0x10 * sizeof(EXPLOSION_X_ITEM *));
     }
 
     EXPLOSION_X_ITEM *item = new EXPLOSION_X_ITEM(this);
     m_slots[index] = item;
-    item->Init(api, parent);
+    item->Init(api, sparkState);
 }
 
 void EXPLOSION_X_MANAGER::Remove(EXPLOSION_X_ITEM *item)
 {
-    for (int i = 0; i < m_count; ++i)
+    for (int i = 0; i < m_capacity; ++i)
     {
         if (m_slots[i] == item)
         {
@@ -59,7 +59,7 @@ void EXPLOSION_X_MANAGER::Remove(EXPLOSION_X_ITEM *item)
 
 void EXPLOSION_X_MANAGER::Update(float dt)
 {
-    for (int i = 0; i < m_count; ++i)
+    for (int i = 0; i < m_capacity; ++i)
     {
         if (m_slots[i])
             m_slots[i]->Realize(dt);
@@ -73,7 +73,7 @@ void EXPLOSION_X_MANAGER::Render(SERVICE *service)
     service->v27(0x13, 0x0A);
     service->v27(0x14, 2);
     service->v27(0x0E, 0);
-    for (int i = 0; i < m_count; ++i)
+    for (int i = 0; i < m_capacity; ++i)
     {
         if (m_slots[i])
             m_slots[i]->Draw();
@@ -82,11 +82,11 @@ void EXPLOSION_X_MANAGER::Render(SERVICE *service)
     service->v27(0x1B, 0);
 }
 
-void EXPLOSION_X_MANAGER::RemoveByParent(void *parent)
+void EXPLOSION_X_MANAGER::RemoveByParent(void *sparkState)
 {
-    for (int i = 0; i < m_count; ++i)
+    for (int i = 0; i < m_capacity; ++i)
     {
-        if (m_slots[i] && (void *)m_slots[i]->m_parent == parent)
+        if (m_slots[i] && (void *)m_slots[i]->m_sparkState == sparkState)
             delete m_slots[i];
     }
 }
