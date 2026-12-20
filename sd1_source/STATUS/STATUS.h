@@ -311,7 +311,7 @@ struct STATUS_TAVERN_LIST
 struct STATUS_PLAYER
 {
     byte unk_000[0x84];                // +0x000 .. +0x083
-    int m_time;                        // +0x084
+    int m_nextRank;                    // +0x084 experience required for next rank
     int m_timeUpdated;                 // +0x088
     dword unk_08C;                     // +0x08C
     dword *m_pFlags;                   // +0x090
@@ -332,8 +332,8 @@ struct STATUS_PLAYER
     int unk_1C0;                       // +0x1C0
     int m_isPlayer;                    // +0x1C4
     int m_shipIndex;                   // +0x1C8
-    int m_monthCount;                  // +0x1CC
-    int m_timeAccum;                   // +0x1D0
+    int m_rankNum;                     // +0x1CC rank number
+    int m_experience;                  // +0x1D0 experience points
     int m_items[128];                  // +0x1D4 .. +0x3D3
     int unk_3D4;                       // +0x3D4
     int m_reputationScore;             // +0x3D8
@@ -373,7 +373,7 @@ struct STATUS_PLAYER
     char *m_goodsNames;                // +0xA58
     char *m_itemNames;                 // +0xA5C
 
-    int AdvanceTime(int delta);
+    int UpdateExperience(int delta);
     int FireSlot(STATUS_PLAYER *officer);
     int GetStat(int index);
 };

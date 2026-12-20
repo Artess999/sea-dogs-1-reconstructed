@@ -8,13 +8,13 @@
 struct STUFF_PLAYER_VIEW
 {
     byte unk_000[0x84];     // +0x000 .. +0x083
-    int m_nextRank;         // +0x084 (next rank display)
+    int m_nextRank;         // +0x084 experience required for next rank (next rank display)
     byte unk_088[0xF0];     // +0x088 .. +0x177
     char m_officerName[0x20];  // +0x178 .. +0x197 (officer name text)
     char m_fireMessage[0x20];  // +0x198 .. +0x1B7 (fire message text)
     byte unk_1B8[0x14];     // +0x1B8 .. +0x1CB
-    int m_rankNum;          // +0x1CC
-    int m_experience;       // +0x1D0 (experience display)
+    int m_rankNum;          // +0x1CC rank number
+    int m_experience;       // +0x1D0 experience points (experience display)
     int m_gold;             // +0x1D4
     byte unk_1D8[0x200];    // +0x1D8 .. +0x3D7
     int m_reputationScore;  // +0x3D8

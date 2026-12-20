@@ -213,7 +213,7 @@ dword STATUS::Execute(dword DeltaTime)
                 g_playerGoldPtr = &player->m_items[0];
                 strcpy(g_playerTitle, player->m_title);
                 g_playerCrewPtr = &player->m_crewCur;
-                g_playerMonthPtr = &player->m_monthCount;
+                g_playerMonthPtr = &player->m_rankNum;
 
                 int shipIndex = -1;
                 if (g_data)
