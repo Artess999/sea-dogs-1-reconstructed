@@ -36,325 +36,325 @@ char g_month_dec[9] = "December";
 
 char g_dateFormat[17] = "%s %d, %d, %d.%d";
 
-char g_resourceWorlds[26] = "RESOURCE\\WORLDS\\ships.idf";
+char g_shipsIdfPath[26] = "RESOURCE\\WORLDS\\ships.idf";
 
-char g_classKey1[6] = "class";
+char g_classKey[6] = "class";
 
-char g_format1[3] = "%d";
+char g_shipClassFormat[3] = "%d";
 
-char g_class_0[6] = "class";
+char g_shipClassKey[6] = "class";
 
-char g_d_0[3] = "%d";
+char g_shipNameFormat[3] = "%d";
 
-char g_name[5] = "name";
+char g_shipNameKey[5] = "name";
 
-char g_type[5] = "type";
+char g_shipTypeKey[5] = "type";
 
-char g_d_1[3] = "%d";
+char g_shipCapacityFormat[3] = "%d";
 
-char g_capacity[9] = "capacity";
+char g_shipCapacityKey[9] = "capacity";
 
-char g_d_2[3] = "%d";
+char g_shipMaxCrewFormat[3] = "%d";
 
-char g_maxcrew[8] = "maxcrew";
+char g_shipMaxCrewKey[8] = "maxcrew";
 
-char g_d_3[3] = "%d";
+char g_shipMinCrewFormat[3] = "%d";
 
-char g_mincrew[8] = "mincrew";
+char g_shipMinCrewKey[8] = "mincrew";
 
-char g_d_4[3] = "%d";
+char g_shipLengthFormat[3] = "%d";
 
-char g_length[7] = "length";
+char g_shipLengthKey[7] = "length";
 
-char g_formatF1[3] = "%f";
+char g_shipSpeedRateFormat[3] = "%f";
 
-char g_speedrate[10] = "speedrate";
+char g_shipSpeedRateKey[10] = "speedrate";
 
-char g_formatF2[3] = "%f";
+char g_shipTurnRateFormat[3] = "%f";
 
-char g_turnrate[9] = "turnrate";
+char g_shipTurnRateKey[9] = "turnrate";
 
-char g_d_5[3] = "%d";
+char g_shipHitPointFormat[3] = "%d";
 
-char g_hitpoint[9] = "hitpoint";
+char g_shipHitPointKey[9] = "hitpoint";
 
-char g_dD[6] = "%d,%d";
+char g_shipDraftFormat[6] = "%d,%d";
 
-char g_draft[6] = "draft";
+char g_shipDraftKey[6] = "draft";
 
-char g_d_6[3] = "%d";
+char g_shipDamageMinFormat[3] = "%d";
 
-char g_damagemin[10] = "damagemin";
+char g_shipDamageMinKey[10] = "damagemin";
 
-char g_dDD[9] = "%d,%d,%d";
+char g_shipCannonBackFormat[9] = "%d,%d,%d";
 
-char g_cannonback[11] = "cannonback";
+char g_shipCannonBackKey[11] = "cannonback";
 
-char g_d_7[3] = "%d";
+char g_shipCannonForwardFormat[3] = "%d";
 
-char g_cannonforward[14] = "cannonforward";
+char g_shipCannonForwardKey[14] = "cannonforward";
 
-char g_d_8[3] = "%d";
+char g_shipCannonTotalFormat[3] = "%d";
 
-char g_cannonstotal[13] = "cannonstotal";
+char g_shipCannonTotalKey[13] = "cannonstotal";
 
-char g_d_9[3] = "%d";
+char g_shipBuyPriceFormat[3] = "%d";
 
-char g_buyprice[9] = "buyprice";
+char g_shipBuyPriceKey[9] = "buyprice";
 
-char g_d_10[3] = "%d";
+char g_shipSellPriceFormat[3] = "%d";
 
-char g_sellprice[10] = "sellprice";
+char g_shipSellPriceKey[10] = "sellprice";
 
-char g_d_11[3] = "%d";
+char g_shipWeaponTypeFormat[3] = "%d";
 
-char g_weaponType[12] = "weapon_type";
+char g_shipWeaponTypeKey[12] = "weapon_type";
 
-char g_dDD_0[9] = "%d,%d,%d";
+char g_shipDeckCannonsFormat[9] = "%d,%d,%d";
 
-char g_deckcannons[12] = "deckcannons";
+char g_shipDeckCannonsKey[12] = "deckcannons";
 
-char g_filename[9] = "filename";
+char g_shipFilenameKey[9] = "filename";
 
-char g_resourceWorlds_0[28] = "RESOURCE\\WORLDS\\cannons.idf";
+char g_cannonsIdfPath[28] = "RESOURCE\\WORLDS\\cannons.idf";
 
-char g_name_0[5] = "name";
+char g_cannonNameKey[5] = "name";
 
-char g_filename_0[9] = "filename";
+char g_cannonFilenameLookupKey[9] = "filename";
 
-char g_d_12[3] = "%d";
+char g_cannonFireRangeFormat[3] = "%d";
 
-char g_firerange[10] = "firerange";
+char g_cannonFireRangeKey[10] = "firerange";
 
-char g_formatF3[3] = "%f";
+char g_cannonDamageFormat[3] = "%f";
 
-char g_damage[7] = "damage";
+char g_cannonDamageKey[7] = "damage";
 
-char g_d_13[3] = "%d";
+char g_cannonReloadTimeFormat[3] = "%d";
 
-char g_reloadtime[11] = "reloadtime";
+char g_cannonReloadTimeKey[11] = "reloadtime";
 
-char g_d_14[3] = "%d";
+char g_cannonWeightFormat[3] = "%d";
 
-char g_weight[7] = "weight";
+char g_cannonWeightKey[7] = "weight";
 
-char g_d_15[3] = "%d";
+char g_cannonPriceFormat[3] = "%d";
 
-char g_price[6] = "price";
+char g_cannonPriceKey[6] = "price";
 
-char g_dDDDD[15] = "%d,%d,%d,%d,%d";
+char g_cannonParamsFormat[15] = "%d,%d,%d,%d,%d";
 
-char g_params[7] = "params";
+char g_cannonParamsKey[7] = "params";
 
-char g_filename_1[9] = "filename";
+char g_cannonFilenameKey[9] = "filename";
 
-char g_resourceWorlds_6[27] = "RESOURCE\\WORLDS\\shells.idf";
+char g_shellsIdfPath[27] = "RESOURCE\\WORLDS\\shells.idf";
 
-char g_shelltypes[11] = "shelltypes";
+char g_shellTypesKey[11] = "shelltypes";
 
-char g_d_26[3] = "%d";
+char g_shellTypesFormat[3] = "%d";
 
-char g_class_3[6] = "class";
+char g_shellClassKey[6] = "class";
 
-char g_shellD[8] = "shell%d";
+char g_shellNameFormat[8] = "shell%d";
 
-char g_d_27[3] = "%d";
+char g_shellClassFormat[3] = "%d";
 
-char g_hull[5] = "hull";
+char g_shellHullKey[5] = "hull";
 
-char g_d_28[3] = "%d";
+char g_shellHullFormat[3] = "%d";
 
-char g_rigging[8] = "rigging";
+char g_shellRiggingKey[8] = "rigging";
 
-char g_d_29[3] = "%d";
+char g_shellRiggingFormat[3] = "%d";
 
-char g_crew[5] = "crew";
+char g_shellCrewKey[5] = "crew";
 
-char g_d_30[3] = "%d";
+char g_shellCrewFormat[3] = "%d";
 
-char g_weight_0[7] = "weight";
+char g_shellWeightKey[7] = "weight";
 
-char g_d_31[3] = "%d";
+char g_shellWeightFormat[3] = "%d";
 
-char g_buy[4] = "buy";
+char g_shellBuyKey[4] = "buy";
 
-char g_d_32[3] = "%d";
+char g_shellBuyFormat[3] = "%d";
 
-char g_sell[5] = "sell";
+char g_shellSellKey[5] = "sell";
 
-char g_d_33[3] = "%d";
+char g_shellSellFormat[3] = "%d";
 
-char g_rangeadjust[12] = "rangeadjust";
+char g_shellRangeAdjustKey[12] = "rangeadjust";
 
-char g_filename_6[9] = "filename";
+char g_shellFilenameKey[9] = "filename";
 
-char g_resourceWorlds_1[28] = "RESOURCE\\WORLDS\\nations.idf";
+char g_nationsIdfPath[28] = "RESOURCE\\WORLDS\\nations.idf";
 
-char g_name_1[5] = "name";
+char g_nationNameKey[5] = "name";
 
-char g_filename_2[9] = "filename";
+char g_nationFilenameKey[9] = "filename";
 
-char g_text[5] = "text";
+char g_nationTextKey[5] = "text";
 
-char g_music[6] = "music";
+char g_nationMusicKey[6] = "music";
 
-char g_resourceWorlds_7[25] = "RESOURCE\\WORLDS\\crew.idf";
+char g_crewIdfPath[25] = "RESOURCE\\WORLDS\\crew.idf";
 
-char g_crewtypes[10] = "crewtypes";
+char g_crewTypesKey[10] = "crewtypes";
 
-char g_d_34[3] = "%d";
+char g_crewTypesFormat[3] = "%d";
 
-char g_class_4[6] = "class";
+char g_crewClassKey[6] = "class";
 
-char g_crewD[7] = "crew%d";
+char g_crewNameFormat[7] = "crew%d";
 
-char g_d_35[3] = "%d";
+char g_crewClassFormat[3] = "%d";
 
-char g_buy_0[4] = "buy";
+char g_crewBuyKey[4] = "buy";
 
-char g_resourceWorlds_2[28] = "RESOURCE\\WORLDS\\officer.idf";
+char g_officersIdfPath[28] = "RESOURCE\\WORLDS\\officer.idf";
 
-char g_name_2[5] = "name";
+char g_officerNameKey[5] = "name";
 
-char g_d_16[3] = "%d";
+char g_officerClassFormat[3] = "%d";
 
-char g_class_1[6] = "class";
+char g_officerClassKey[6] = "class";
 
-char g_d_17[3] = "%d";
+char g_officerShipClassFormat[3] = "%d";
 
-char g_shipclass[10] = "shipclass";
+char g_officerShipClassKey[10] = "shipclass";
 
-char g_d_18[3] = "%d";
+char g_officerGradationFormat[3] = "%d";
 
-char g_gradation[10] = "gradation";
+char g_officerGradationKey[10] = "gradation";
 
-char g_d_19[3] = "%d";
+char g_officerMinFormat[3] = "%d";
 
-char g_min[4] = "min";
+char g_officerMinKey[4] = "min";
 
-char g_d_20[3] = "%d";
+char g_officerMaxFormat[3] = "%d";
 
-char g_max[4] = "max";
+char g_officerMaxKey[4] = "max";
 
-char g_d_21[3] = "%d";
+char g_officerSalaryFormat[3] = "%d";
 
-char g_salary[7] = "Salary";
+char g_officerSalaryKey[7] = "Salary";
 
-char g_text_0[5] = "text";
+char g_officerTextKey[5] = "text";
 
-char g_noExitsText[14] = "no_exits_text";
+char g_officerNoExitsTextKey[14] = "no_exits_text";
 
-char g_s[3] = "%s";
+char g_officerFilenameFormat[3] = "%s";
 
-char g_filename_3[9] = "filename";
+char g_officerFilenameKey[9] = "filename";
 
-char g_0[2] = "0";
+char g_defaultFieldValue[2] = "0";
 
-char g_resourceWorlds_3[26] = "RESOURCE\\WORLDS\\items.idf";
+char g_itemsIdfPath[26] = "RESOURCE\\WORLDS\\items.idf";
 
-char g_name_3[5] = "name";
+char g_itemNameKey[5] = "name";
 
-char g_filename_4[9] = "filename";
+char g_itemFilenameKey[9] = "filename";
 
-char g_s_0[3] = "%s";
+char g_itemFilenameFormat[3] = "%s";
 
-char g_description[12] = "description";
+char g_itemDescriptionKey[12] = "description";
 
-char g_s_1[3] = "%s";
+char g_itemDescriptionFormat[3] = "%s";
 
-char g_resourceWorlds_4[27] = "RESOURCE\\WORLDS\\skills.idf";
+char g_skillsIdfPath[27] = "RESOURCE\\WORLDS\\skills.idf";
 
-char g_name_4[5] = "name";
+char g_skillNameKey[5] = "name";
 
-char g_s_2[3] = "%s";
+char g_skillFilenameFormat[3] = "%s";
 
-char g_filename_5[9] = "filename";
+char g_skillFilenameKey[9] = "filename";
 
-char g_d_22[3] = "%d";
+char g_skillUpgradePerPointFormat[3] = "%d";
 
-char g_upgradePerPoin[18] = "upgrade_per_point";
+char g_skillUpgradePerPointKey[18] = "upgrade_per_point";
 
-char g_d_23[3] = "%d";
+char g_skillMinValueFormat[3] = "%d";
 
-char g_minValue[10] = "min_value";
+char g_skillMinValueKey[10] = "min_value";
 
-char g_d_24[3] = "%d";
+char g_skillMaxValueFormat[3] = "%d";
 
-char g_maxValue[10] = "max_value";
+char g_skillMaxValueKey[10] = "max_value";
 
-char g_s_3[3] = "%s";
+char g_skillTextFormat[3] = "%s";
 
-char g_text_1[5] = "text";
+char g_skillTextKey[5] = "text";
 
-char g_resourceWorlds_5[30] = "RESOURCE\\WORLDS\\islands_x.idf";
+char g_islandsIdfPath[30] = "RESOURCE\\WORLDS\\islands_x.idf";
 
-char g_name_5[5] = "name";
+char g_islandNameKey[5] = "name";
 
-char g_class_2[6] = "class";
+char g_islandClassKey[6] = "class";
 
-char g_d_25[3] = "%d";
+char g_islandMapCellFormat[3] = "%d";
 
-char g_mapCell[9] = "map_cell";
+char g_islandMapCellKey[9] = "map_cell";
 
-char g_dDD_1[9] = "%d,%d,%d";
+char g_islandTypeFormat[9] = "%d,%d,%d";
 
-char g_type_0[5] = "type";
+char g_islandTypeKey[5] = "type";
 
-char g_tradeName[11] = "trade_name";
+char g_islandTradeNameKey[11] = "trade_name";
 
-char g_town[5] = "town";
+char g_islandTownKey[5] = "town";
 
-char g_d_26b[3] = "%d";
+char g_islandNationFormat[3] = "%d";
 
-char g_nation[7] = "nation";
+char g_islandNationKey[7] = "nation";
 
-char g_errorShips[24] = "ERROR: Check ships.idf\n";
+char g_errorShipsIdf[24] = "ERROR: Check ships.idf\n";
 
-char g_errorCheckCann[26] = "ERROR: Check cannons.idf\n";
+char g_errorCannonsIdf[26] = "ERROR: Check cannons.idf\n";
 
-char g_errorCheckNati[26] = "ERROR: Check Nations.idf\n";
+char g_errorNationsIdf[26] = "ERROR: Check Nations.idf\n";
 
-char g_errorCheckOffi[27] = "ERROR: Check officers.idf\n";
+char g_errorOfficersIdf[27] = "ERROR: Check officers.idf\n";
 
-char g_errorCheckItem[24] = "ERROR: Check items.idf\n";
+char g_errorItemsIdf[24] = "ERROR: Check items.idf\n";
 
-char g_errorCheckSkil[25] = "ERROR: Check skills.idf\n";
+char g_errorSkillsIdf[25] = "ERROR: Check skills.idf\n";
 
-char g_errorCheckIsla[28] = "ERROR: Check islands_x.idf\n";
+char g_errorIslandsIdf[28] = "ERROR: Check islands_x.idf\n";
 
 char g_monthTable[13][32] = {"",     "January", "February",  "March",   "April",    "May",     "July",
                              "June", "August",  "September", "October", "November", "December"};
 
-char g_toolbarWhiteZa[28] = "toolbar\\white-zapolnenie.tf";
+char g_toolbarWhiteTexture[28] = "toolbar\\white-zapolnenie.tf";
 
-char g_navigator[10] = "navigator";
+char g_navigatorKey[10] = "navigator";
 
-char g_ll[3] = "ll";
+char g_navigationEventLl[3] = "ll";
 
-char g_none_0[5] = "none";
+char g_noneStringArg[5] = "none";
 
-char g_none[5] = "none";
+char g_noneString[5] = "none";
 
-char g_s_4[2] = "s";
+char g_eventTypeString[2] = "s";
 
-char g_ll_0[3] = "ll";
+char g_navigationResetLl[3] = "ll";
 
-char g_f0[2] = "f";
+char g_formationFlag0[2] = "f";
 
-char g_ls0[3] = "ls";
+char g_navigatorLink0[3] = "ls";
 
-char g_f1[2] = "f";
+char g_formationFlag1[2] = "f";
 
-char g_ls1[3] = "ls";
+char g_navigatorLink1[3] = "ls";
 
-char g_f2[2] = "f";
+char g_formationFlag2[2] = "f";
 
-char g_ls2[3] = "ls";
+char g_navigatorLink2[3] = "ls";
 
-char g_f3[2] = "f";
+char g_formationFlag3[2] = "f";
 
-char g_ls3[3] = "ls";
+char g_navigatorLink3[3] = "ls";
 
-char g_f4[2] = "f";
+char g_formationFlag4[2] = "f";
 
-char g_ls4[3] = "ls";
+char g_navigatorLink4[3] = "ls";
