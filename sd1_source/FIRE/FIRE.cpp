@@ -6,10 +6,10 @@
 
 FIRE_BASE::FIRE_BASE()
 {
-    memset(m_84, 0, 0x40);
-    memset(m_104, 0, 0x0C);
+    memset(m_matrix, 0, 0x40);
+    memset(unk_104, 0, 0x0C);
     memset(&m_pos, 0, 0x18);
-    m_18 = 1;
+    unk_18 = 1;
     m_handle = -1;
 }
 
@@ -29,14 +29,14 @@ dword FIRE_BASE::ProcessMessage(MESSAGE *message)
     return 0;
 }
 
-dword FIRE_BASE::Set6(dword a, dword b, dword c, dword d, dword e, dword f)
+dword FIRE_BASE::SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5)
 {
-    m_pos.bits[0] = a;
-    m_pos.bits[1] = b;
-    m_pos.bits[2] = c;
-    m_dir.bits[0] = d;
-    m_dir.bits[1] = e;
-    m_dir.bits[2] = f;
+    m_pos.bits[0] = value0;
+    m_pos.bits[1] = value1;
+    m_pos.bits[2] = value2;
+    m_dir.bits[0] = value3;
+    m_dir.bits[1] = value4;
+    m_dir.bits[2] = value5;
     return 1;
 }
 
@@ -46,7 +46,7 @@ dword FIRE_BASE::SetValue(dword index, float value)
     return 1;
 }
 
-dword FIRE_BASE::f4(dword a, dword b)
+dword FIRE_BASE::f4(dword, dword)
 {
     return 1;
 }
@@ -71,13 +71,13 @@ dword FIRE::Init(void *api)
         return 0;
 
     m_timer = 0x2710;
-    m_16C = 0.0f;
+    m_spawnFraction = 0.0f;
 
     for (dword i = 0; i < 50; ++i)
     {
-        m_particles[i].limit = 1;
-        m_particles[i].counter = 2;
-        m_particles[i].ratio = 2.0f;
+        m_particles[i].lifetime = 1;
+        m_particles[i].age = 2;
+        m_particles[i].lifeRatio = 2.0f;
     }
     return 1;
 }
@@ -94,27 +94,27 @@ dword FIRE::ProcessMessage(MESSAGE *message)
         FIRE_MESSAGE_CURSOR cursor;
         cursor.words = &message->reserved;
 
-        m_20 = *cursor.words++;
-        if (m_20 == (dword)-1)
+        m_ownerId = *cursor.words++;
+        if (m_ownerId == (dword)-1)
             m_timer = -1;
 
         m_pos.x = *cursor.floats++;
         m_pos.y = *cursor.floats++;
         m_pos.z = *cursor.floats;
 
-        FIRE_NODE *node = (FIRE_NODE *)((VAPI *)m_api)->v40(m_20);
+        FIRE_NODE *node = (FIRE_NODE *)((VAPI *)m_api)->v40(m_ownerId);
         if (node)
         {
-            float cy = (float)cos(node->ay);
-            float sy = (float)sin(node->ay);
-            float cx = (float)cos(node->ax);
-            float sx = (float)sin(node->ax);
-            float cz = (float)cos(node->az);
-            float sz = (float)sin(node->az);
+            float cy = (float)cos(node->angleY);
+            float sy = (float)sin(node->angleY);
+            float cx = (float)cos(node->angleX);
+            float sx = (float)sin(node->angleX);
+            float cz = (float)cos(node->angleZ);
+            float sz = (float)sin(node->angleZ);
 
-            float dx = m_pos.x - node->x;
-            float dy = m_pos.y - node->y;
-            float dz = m_pos.z - node->z;
+            float dx = m_pos.x - node->posX;
+            float dy = m_pos.y - node->posY;
+            float dz = m_pos.z - node->posZ;
 
             m_pos.x = (sz * sx * cy - cz * sy) * dz + (sz * sx * sy + cz * cy) * dx + sz * cx * dy;
             m_pos.y = (cz * sx * cy + sz * sy) * dz + (cz * sx * sy - sz * cy) * dx + cz * cx * dy;
@@ -128,20 +128,20 @@ dword FIRE::ProcessMessage(MESSAGE *message)
     return 1;
 }
 
-dword FIRE::f4(dword a, dword b)
+dword FIRE::f4(dword, dword)
 {
 
     float px = m_pos.x;
     float py = m_pos.y;
     float pz = m_pos.z;
-    dword out[3] = {0, 0, 0};
+    dword transformOut[3] = {0, 0, 0};
     VEC3_UNION pos;
 
     pos.x = px;
     pos.y = py;
     pos.z = pz;
 
-    m_service->v36(&pos, out);
+    m_service->v36(&pos, transformOut);
 
     m_service->v27(0x1B, 1);
     m_service->v27(0x13, 0x0A);
@@ -152,11 +152,11 @@ dword FIRE::f4(dword a, dword b)
     {
         FIRE_PARTICLE *p = &m_particles[i];
 
-        if (p->ratio < 1.0f)
+        if (p->lifeRatio < 1.0f)
         {
-            int n = (int)(p->ratio * 12.0f);
+            int frameIndex = (int)(p->lifeRatio * 12.0f);
 
-            m_service->v11(p->pos.x, p->pos.y, p->pos.z, 0.07f, m_handle, 1.0f, 4, 4, n);
+            m_service->v11(p->pos.x, p->pos.y, p->pos.z, 0.07f, m_handle, 1.0f, 4, 4, frameIndex);
         }
     }
 
@@ -171,73 +171,73 @@ dword FIRE::Realize(dword delta)
     float px = m_pos.x;
     float py = m_pos.y;
     float pz = m_pos.z;
-    dword out[3] = {0, 0, 0};
+    dword transformOut[3] = {0, 0, 0};
     VEC3_UNION pos;
 
     pos.x = px;
     pos.y = py;
     pos.z = pz;
 
-    m_service->v36(&pos, out);
+    m_service->v36(&pos, transformOut);
 
     m_timer -= (long)delta;
     if (m_timer > 0)
     {
-        float acc = (float)(rand() - 0x3FFF) * 0.000153f + step * 8.0f + m_16C;
-        long count = (long)acc;
+        float spawnAcc = (float)(rand() - 0x3FFF) * 0.000153f + step * 8.0f + m_spawnFraction;
+        long spawnCount = (long)spawnAcc;
 
-        m_16C = acc - (float)count;
+        m_spawnFraction = spawnAcc - (float)spawnCount;
 
-        for (long i = 0; i < count; ++i)
+        for (long i = 0; i < spawnCount; ++i)
         {
             long slot;
 
             for (slot = 0; slot < 50; ++slot)
             {
-                if (m_particles[slot].ratio >= 1.0f)
+                if (m_particles[slot].lifeRatio >= 1.0f)
                     break;
             }
 
             if (slot < 50)
             {
-                m_particles[slot].pos.x = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_B4[0];
-                m_particles[slot].pos.y = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_B4[1];
-                m_particles[slot].pos.z = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_B4[2];
+                m_particles[slot].pos.x = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_origin[0];
+                m_particles[slot].pos.y = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_origin[1];
+                m_particles[slot].pos.z = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_origin[2];
 
                 float scale = 0.1f / (float)sqrt(m_dir.x * m_dir.x + m_dir.y * m_dir.y + m_dir.z * m_dir.z);
 
-                m_particles[slot].vel.x = scale * m_dir.x + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
-                m_particles[slot].vel.y = scale * m_dir.y + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
-                m_particles[slot].vel.z = scale * m_dir.z + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
+                m_particles[slot].velocity.x = scale * m_dir.x + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
+                m_particles[slot].velocity.y = scale * m_dir.y + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
+                m_particles[slot].velocity.z = scale * m_dir.z + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
 
                 float spread = (float)((rand() - 0x3FFF) * 700) * -3.0517582e-05f;
-                long limit = 0x9C4 - (long)spread;
-                m_particles[slot].limit = (dword)limit;
-                m_particles[slot].counter = 0;
-                m_particles[slot].ratio = 0.0f;
+                long lifetime = 0x9C4 - (long)spread;
+                m_particles[slot].lifetime = (dword)lifetime;
+                m_particles[slot].age = 0;
+                m_particles[slot].lifeRatio = 0.0f;
             }
         }
     }
 
-    long alive = 0;
+    long aliveCount = 0;
     for (long i = 49; i >= 0; --i)
     {
         FIRE_PARTICLE *p = &m_particles[i];
 
-        if (p->ratio >= 1.0)
+        if (p->lifeRatio >= 1.0)
             continue;
 
-        p->pos.x += p->vel.x * step;
-        p->pos.y += p->vel.y * step;
-        p->pos.z += p->vel.z * step;
-        p->counter += delta;
-        p->ratio = (float)p->counter / p->limit;
+        p->pos.x += p->velocity.x * step;
+        p->pos.y += p->velocity.y * step;
+        p->pos.z += p->velocity.z * step;
+        p->age += delta;
+        p->lifeRatio = (float)p->age / p->lifetime;
 
-        if (p->ratio < 1.0)
-            ++alive;
+        if (p->lifeRatio < 1.0)
+            ++aliveCount;
     }
 
-    if (alive == 0 && m_timer < 0)
+    if (aliveCount == 0 && m_timer < 0)
         (VAPI_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
 
     return 1;
