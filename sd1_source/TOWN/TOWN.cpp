@@ -242,7 +242,7 @@ dword TOWN::Execute(dword delta)
         g_goldPtr = reinterpret_cast<dword>(&ship->items[0]);
         strcpy(g_strJonhGorynuch, ship->title);
         g_crewCurPtr = &ship->crewCur;
-        g_monthCountPtr = &ship->monthCount;
+        g_monthCountPtr = &ship->m_rankNum;
 
         int shipIndex = -1;
         TWN_DATA *world = g_worldData;

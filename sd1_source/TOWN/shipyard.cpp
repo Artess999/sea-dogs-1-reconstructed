@@ -46,39 +46,39 @@ int TWN_GAME_SHIP::FleetRemove(TWN_GAME_SHIP *other)
 }
 
 // 0x10002220
-int TWN_GAME_SHIP::UpdateCrew(int amount)
+int TWN_GAME_SHIP::UpdateExperience(int amount)
 {
     TWN_GAME_SHIP *ship = this;
     int result = 0;
     for (;;)
     {
-        int accumulated = ship->timeAccum + amount;
-        ship->timeAccum = accumulated;
+        int accumulatedXp = ship->m_experience + amount;
+        ship->m_experience = accumulatedXp;
 
-        int remaining = accumulated;
-        int level = 1;
+        int remainingXp = accumulatedXp;
+        int rankNum = 1;
         int threshold = 3000;
         int nextThreshold = 3000;
         for (;;)
         {
-            remaining -= threshold;
+            remainingXp -= threshold;
             nextThreshold = static_cast<int>(nextThreshold * 1.92f);
             threshold = nextThreshold;
-            if (remaining <= 0)
+            if (remainingXp <= 0)
                 break;
-            ++level;
+            ++rankNum;
         }
 
-        int previousLevel = ship->monthCount;
-        int diff = level - previousLevel;
-        if (level > previousLevel)
+        int previousRankNum = ship->m_rankNum;
+        int rankGain = rankNum - previousRankNum;
+        if (rankNum > previousRankNum)
         {
-            ship->monthCount = level;
+            ship->m_rankNum = rankNum;
             int i = 0;
-            int count = level + 1;
+            int count = rankNum + 1;
             ship->m_timeUpdated = 1;
             int stepThreshold = 3000;
-            int accumulatedThreshold = 0;
+            int nextRankXp = 0;
             if (count > 0)
             {
                 do
@@ -87,39 +87,39 @@ int TWN_GAME_SHIP::UpdateCrew(int amount)
                     {
                         if (i == 1)
                         {
-                            accumulatedThreshold = 3000;
+                            nextRankXp = 3000;
                         }
                         else
                         {
                             stepThreshold = static_cast<int>(stepThreshold * 1.92f);
-                            accumulatedThreshold += stepThreshold;
+                            nextRankXp += stepThreshold;
                         }
                     }
                     else
                     {
-                        accumulatedThreshold = 0;
+                        nextRankXp = 0;
                     }
                     ++i;
                 } while (i < count);
             }
-            ship->m_levelThreshold = accumulatedThreshold;
+            ship->m_nextRank = nextRankXp;
 
             int flags = ship->m_blockFlags;
             if (flags & 4)
             {
-                ship->m_freeSkillPoints += 5 * diff;
+                ship->m_freeSkillPoints += 5 * rankGain;
             }
             else if (flags & 8)
             {
-                ship->m_freeSkillPoints += 4 * diff;
+                ship->m_freeSkillPoints += 4 * rankGain;
             }
             else
             {
-                ship->m_freeSkillPoints += 3 * diff;
+                ship->m_freeSkillPoints += 3 * rankGain;
             }
         }
 
-        result = 6 - (ship->monthCount - 1) / 2 - ship->m_shipClass;
+        result = 6 - (ship->m_rankNum - 1) / 2 - ship->m_shipClass;
         ship->m_level = result;
         if (result < 0)
             ship->m_level = 0;
@@ -1444,7 +1444,7 @@ int TWN_SHIPYARD::SelectShip(int index)
     memset(ship->m_hullDamage, 0, 0x40);
 
     ApplyRepair();
-    int result = ship->UpdateCrew(0);
+    int result = ship->UpdateExperience(0);
     m_refresh = 1;
     return result;
 }

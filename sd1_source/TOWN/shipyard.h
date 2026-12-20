@@ -30,7 +30,7 @@ struct TWN_GAME_SHIP
     byte pad_000[0x50];           // +0x000 .. +0x04F
     dword unk_050;                // +0x050
     byte pad_054[0x30];           // +0x054 .. +0x083
-    int m_levelThreshold;         // +0x084
+    int m_nextRank;               // +0x084 experience required for next rank
     int m_timeUpdated;            // +0x088
     byte pad_08C[0x10];           // +0x08C .. +0x09B
     TWN_REGION_TABLE *regions;    // +0x09C shared world/island table (player+0x09C)
@@ -47,8 +47,8 @@ struct TWN_GAME_SHIP
     byte pad_198[0x2C];           // +0x198 .. +0x1C3
     int m_isPlayer;               // +0x1C4
     byte pad_1C8[4];              // +0x1C8 .. +0x1CB
-    int monthCount;               // +0x1CC
-    int timeAccum;                // +0x1D0
+    int m_rankNum;                // +0x1CC rank number
+    int m_experience;             // +0x1D0 experience points
     int items[128];               // +0x1D4 .. +0x3D3
     int pad_3D4;                  // +0x3D4
     int m_reputationScore;        // +0x3D8
@@ -87,8 +87,8 @@ struct TWN_GAME_SHIP
 
     // 0x100021C0: remove a ship from the fleet array.
     int FleetRemove(TWN_GAME_SHIP *other);
-    // 0x10002220: update crew/time progression for this ship and leaders.
-    int UpdateCrew(int amount);
+    // 0x10002220: update experience/rank progression for this ship and leaders.
+    int UpdateExperience(int amount);
     // 0x10002380: assign a ship to one of the player's ship slots.
     int FleetAssign(TWN_GAME_SHIP *other);
     // 0x10002400: ship stat calculation used by TOWN::Realize.
