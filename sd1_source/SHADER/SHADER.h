@@ -7,8 +7,7 @@
 #include "vapi.h"
 #include "service.h"
 
-// One vertex of the full-screen overlay the module draws: the WS_FACE shape,
-// four texture coordinates then the colour pair and two spare floats.
+// Cursor over the MESSAGE reserved payload words.
 union SHADER_MESSAGE_CURSOR
 {
     dword *words;
@@ -25,24 +24,24 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);  // slot 9
-    virtual dword Set6(float v0, float v1, float v2, float v3, float v4,
-                       float v5);  // slot 10
+    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4,
+                               float value5);  // slot 10
 
-    dword m_04;         // +0x004, this entity's id (the "shader" tag skips it)
-    dword m_08;         // +0x008
-    dword m_0C;         // +0x00C
-    dword m_10;         // +0x010
-    dword m_14;         // +0x014
-    dword m_18;         // +0x018
-    char m_pad0[0x68];  // +0x01C .. +0x083
-    dword m_quad[16];   // +0x084 .. +0x0C3
-    char m_pad1[0x40];  // +0x0C4 .. +0x103
-    dword m_104[3];     // +0x104 .. +0x10F
-    char m_pad2[0x30];  // +0x110 .. +0x13F
-    float m_value[6];   // +0x140 .. +0x157, the six SetValue slots
+    dword m_id;          // +0x004, this entity's id (the "shader" tag skips it)
+    dword unk_08;        // +0x008
+    dword m_flags;       // +0x00C
+    dword unk_10;        // +0x010
+    dword unk_14;        // +0x014
+    dword m_active;      // +0x018
+    char pad_01C[0x68];  // +0x01C .. +0x083
+    dword m_quad[16];    // +0x084 .. +0x0C3
+    char pad_0C4[0x40];  // +0x0C4 .. +0x103
+    dword unk_104[3];    // +0x104 .. +0x10F
+    char pad_110[0x30];  // +0x110 .. +0x13F
+    float m_value[6];    // +0x140 .. +0x157, the six SetValue slots
 };
 
 // SHADER.dll: the screen overlay/veil. Init takes the engine interface, grabs
@@ -62,20 +61,20 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword frameDelta, dword);
     virtual dword ProcessMessage(MESSAGE *message);
 
-    dword m_target;       // +0x158
-    dword m_flag;         // +0x15C
-    long m_end;           // +0x160
-    long m_current;       // +0x164
-    float m_ratio;        // +0x168
-    float m_base;         // +0x16C
-    float m_scale;        // +0x170
-    float m_alpha;        // +0x174
-    float m_base2;        // +0x178
-    float m_scale2;       // +0x17C
-    char m_pad3[0x0C];    // +0x180 .. +0x18B
+    dword m_target;       // +0x158 fade target direction
+    dword m_applyAlpha;   // +0x15C apply the alpha ramp to the material
+    long m_endFrame;      // +0x160 fade length in frames
+    long m_currentFrame;  // +0x164 current fade frame
+    float m_levelRatio;   // +0x168 current grey level ratio
+    float m_levelBase;    // +0x16C grey level ramp base
+    float m_levelScale;   // +0x170 grey level ramp scale
+    float m_alpha;        // +0x174 current alpha
+    float m_alphaBase;    // +0x178 alpha ramp base
+    float m_alphaScale;   // +0x17C alpha ramp scale
+    char pad_180[0x0C];   // +0x180 .. +0x18B
     VAPI *m_api;          // +0x18C
     SERVICE *m_render;    // +0x190, context 2
     SERVICE *m_material;  // +0x194, context 3

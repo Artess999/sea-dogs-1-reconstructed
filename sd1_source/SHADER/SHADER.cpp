@@ -29,9 +29,9 @@ dword SHADER::Init(void *api)
     if (!m_render)
         return 0;
 
-    long size[2];
-    m_0C = 1;
-    m_api->v29(size);
+    long screenSize[2];
+    m_flags = 1;
+    m_api->v29(screenSize);
 
     g_face[0].color = 0xFFFFFF;
     g_face[0].back = 0xFF000000;
@@ -42,10 +42,10 @@ dword SHADER::Init(void *api)
     g_face[3].color = 0xFFFFFF;
     g_face[3].back = 0xFF000000;
 
-    g_face[1].x = (float)size[0];
-    g_face[2].x = (float)size[0];
-    g_face[2].y = (float)size[1];
-    g_face[3].y = (float)size[1];
+    g_face[1].x = (float)screenSize[0];
+    g_face[2].x = (float)screenSize[0];
+    g_face[2].y = (float)screenSize[1];
+    g_face[3].y = (float)screenSize[1];
 
     g_face[0].x = 0.0f;
     g_face[0].y = 0.0f;
@@ -73,19 +73,19 @@ dword SHADER::Init(void *api)
 
     g_face[4] = g_face[0];
 
-    m_ratio = 1.0f;
-    m_base = 1.0f;
+    m_levelRatio = 1.0f;
+    m_levelBase = 1.0f;
     m_alpha = 1.0f;
-    m_base2 = 1.0f;
+    m_alphaBase = 1.0f;
 
     g_texture = m_render->v06("toolbar\\white-zapolnenie.tf");
 
     memcpy(g_interface, m_api->v31(), sizeof(g_interface));
 
-    for (long shader = (long)m_api->v42("shader", 0); shader > 0; shader = (long)m_api->v43())
+    for (long shaderEntity = (long)m_api->v42("shader", 0); shaderEntity > 0; shaderEntity = (long)m_api->v43())
     {
-        if ((dword)shader != m_04)
-            (VAPI_CMD_OF(m_api))(m_api, 12, 0, shader, 0);
+        if ((dword)shaderEntity != m_id)
+            (VAPI_CMD_OF(m_api))(m_api, 12, 0, shaderEntity, 0);
     }
 
     return 1;
@@ -100,25 +100,25 @@ dword SHADER::Realize(dword delta)
 // level, written into every face's colour, the alpha is pushed to the material
 // and the same texture is drawn over the two halves of the screen. When the
 // fade has run its course the engine gets event 12 and the veil stops drawing.
-dword SHADER::f4(dword a, dword b)
+dword SHADER::f4(dword frameDelta, dword)
 {
 
-    if (m_current < m_end)
+    if (m_currentFrame < m_endFrame)
     {
         m_render->v27(15, 0);
         m_render->v27(0x1B, 1);
         m_render->v27(0x13, 1);
         m_render->v27(0x14, 3);
 
-        long current = (long)m_current;
-        float span = (float)m_end;
+        long currentFrame = (long)m_currentFrame;
+        float endFrame = (float)m_endFrame;
 
-        float ratio = (float)current * m_scale / span + m_base;
+        float levelRatio = (float)currentFrame * m_levelScale / endFrame + m_levelBase;
 
-        long levelValue = (long)(ratio * 255.0f);
-        dword level = (dword)levelValue;
+        long levelInt = (long)(levelRatio * 255.0f);
+        dword level = (dword)levelInt;
 
-        m_ratio = ratio;
+        m_levelRatio = levelRatio;
 
         dword color = (level << 8) | level;
         color = (color << 8) | level;
@@ -126,13 +126,13 @@ dword SHADER::f4(dword a, dword b)
         for (int i = 0; i < 5; ++i)
             g_face[i].color = color;
 
-        long next = current + (long)a;
+        long nextFrame = currentFrame + (long)frameDelta;
 
-        m_current = next;
+        m_currentFrame = nextFrame;
 
-        if (m_flag)
+        if (m_applyAlpha)
         {
-            m_alpha = (float)next * m_scale2 / span + m_base2;
+            m_alpha = (float)nextFrame * m_alphaScale / endFrame + m_alphaBase;
 
             if (m_alpha < 0.0f)
                 m_alpha = 0.0f;
@@ -148,10 +148,10 @@ dword SHADER::f4(dword a, dword b)
         return 0;
     }
 
-    if (m_flag)
+    if (m_applyAlpha)
         m_material->v09(1.0f);
 
-    (VAPI_CMD_OF(m_api))(m_api, 12, 0, m_04, 0);
+    (VAPI_CMD_OF(m_api))(m_api, 12, 0, m_id, 0);
     return 0;
 }
 
@@ -163,49 +163,49 @@ dword SHADER::ProcessMessage(MESSAGE *message)
     if (!message)
         return (dword)-1;
 
-    MESSAGE_HEAD msg = message->head;
+    MESSAGE_HEAD messageHead = message->head;
     SHADER_MESSAGE_CURSOR cursor = {&message->reserved};
 
-    switch ((long)msg.type)
+    switch ((long)messageHead.type)
     {
         case 0x0D:
         {
-            m_base = m_ratio;
-            m_base2 = m_alpha;
+            m_levelBase = m_levelRatio;
+            m_alphaBase = m_alpha;
             m_target = *cursor.words++;
-            m_current = 0;
-            m_flag = cursor.words[0];
-            m_end = (long)cursor.words[1];
+            m_currentFrame = 0;
+            m_applyAlpha = cursor.words[0];
+            m_endFrame = (long)cursor.words[1];
 
             if ((long)m_target > 0)
             {
-                m_base = 0.0f;
-                m_base2 = 0.0f;
+                m_levelBase = 0.0f;
+                m_alphaBase = 0.0f;
 
-                if (m_flag)
+                if (m_applyAlpha)
                     m_material->v09(0.0f);
 
-                m_scale = 1.0f - m_base;
-                m_scale2 = 1.0f - m_base2;
+                m_levelScale = 1.0f - m_levelBase;
+                m_alphaScale = 1.0f - m_alphaBase;
             }
 
             if ((long)m_target < 0)
             {
-                m_base = 1.0f;
-                m_base2 = 1.0f;
+                m_levelBase = 1.0f;
+                m_alphaBase = 1.0f;
 
-                if (m_flag)
+                if (m_applyAlpha)
                     m_material->v09(1.0f);
 
-                m_scale = -m_base;
-                m_scale2 = -m_base2;
+                m_levelScale = -m_levelBase;
+                m_alphaScale = -m_alphaBase;
             }
 
             break;
         }
 
         case 0x4046:
-            m_current = (long)*cursor.words;
+            m_currentFrame = (long)*cursor.words;
             return 1;
     }
 
