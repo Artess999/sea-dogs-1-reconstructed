@@ -11,9 +11,9 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new SQUAD_CONTROL;
 }
 
-dword SQUAD_CONTROL::Init(void *apiPtr)
+dword SQUAD_CONTROL::Init(void *_API)
 {
-    m_api = (VAPI *)apiPtr;
+    m_api = (VAPI *)_API;
     if (!m_api)
         return 0;
     g_logObject = m_api->GetLog();
@@ -148,8 +148,8 @@ dword SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)
             MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pMData)->head;
             if (head.type == 0x0E)
             {
-                DelAllShips();
-                AddAllShips();
+                DELALL_sco();
+                ADDALL_sco();
                 m_selectedIndex = FindPlayerIndex();
             }
             else if (head.type == 0x15)
@@ -157,12 +157,12 @@ dword SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)
                 if (head.command == 1)
                 {
                     long shipId = (long)((MESSAGE_CURSOR *)pMData)->payload.word.word1;
-                    AddShip(shipId);
+                    ADD_sco(shipId);
                 }
                 else if (head.command == 2)
                 {
                     long shipId = (long)((MESSAGE_CURSOR *)pMData)->payload.word.word1;
-                    DelShip(shipId);
+                    DEL_sco(shipId);
                 }
             }
         }
@@ -195,7 +195,7 @@ dword SQUAD_CONTROL::Execute(dword DeltaTime)
             SQC_ENTITY *entityInfo = (SQC_ENTITY *)m_api->GetEntity(m_entries[idx].m_shipId);
             if (!entityInfo)
             {
-                DelShip(m_entries[idx].m_shipId);
+                DEL_sco(m_entries[idx].m_shipId);
                 continue;
             }
             m_entries[idx].m_ship = entityInfo->m_ship;

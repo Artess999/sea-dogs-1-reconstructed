@@ -353,7 +353,7 @@ public:
 
     void ExecutePhysics(float ftime);
     int AdvancedExecute(dword dtime);
-    int UpdateState(SHIP_STATE *state, CVECTOR *wind, float dtime);
+    int Update(SHIP_STATE *state, CVECTOR *wind, float dtime);
     int LoadDef();
     void Ship2Ship(PLAYER *player);
     int CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt);

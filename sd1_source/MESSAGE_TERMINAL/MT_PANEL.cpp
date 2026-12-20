@@ -91,23 +91,23 @@ dword MT_PANEL::SetupTextured(long texture, RECT screenRect, SERVICE *owner, REC
 
     m_textureRect = textureRect;
     m_uvRect = uvRect;
-    float u1 = (float)m_uvRect.left / (float)m_textureRect.right;
-    float u2 = (float)m_uvRect.right / (float)m_textureRect.right;
-    float v1 = (float)m_uvRect.top / (float)m_textureRect.bottom;
-    float v2 = (float)m_uvRect.bottom / (float)m_textureRect.bottom;
+    float uvLeft = (float)m_uvRect.left / (float)m_textureRect.right;
+    float uvRight = (float)m_uvRect.right / (float)m_textureRect.right;
+    float uvTop = (float)m_uvRect.top / (float)m_textureRect.bottom;
+    float uvBottom = (float)m_uvRect.bottom / (float)m_textureRect.bottom;
 
-    m_face[0].a = gradientStep + u1;
-    m_face[0].b = gradientStep + v1;
-    m_face[1].a = gradientStep + u1;
-    m_face[1].b = gradientStep + v2;
-    m_face[2].a = gradientStep + u2;
-    m_face[2].b = gradientStep + v1;
-    m_face[3].a = gradientStep + u2;
-    m_face[3].b = gradientStep + v1;
-    m_face[4].a = gradientStep + u1;
-    m_face[4].b = gradientStep + v2;
-    m_face[5].a = gradientStep + u2;
-    m_face[5].b = gradientStep + v2;
+    m_face[0].a = gradientStep + uvLeft;
+    m_face[0].b = gradientStep + uvTop;
+    m_face[1].a = gradientStep + uvLeft;
+    m_face[1].b = gradientStep + uvBottom;
+    m_face[2].a = gradientStep + uvRight;
+    m_face[2].b = gradientStep + uvTop;
+    m_face[3].a = gradientStep + uvRight;
+    m_face[3].b = gradientStep + uvTop;
+    m_face[4].a = gradientStep + uvLeft;
+    m_face[4].b = gradientStep + uvBottom;
+    m_face[5].a = gradientStep + uvRight;
+    m_face[5].b = gradientStep + uvBottom;
 
     return 1;
 }

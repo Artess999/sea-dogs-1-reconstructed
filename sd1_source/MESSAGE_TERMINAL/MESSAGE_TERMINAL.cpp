@@ -26,11 +26,11 @@ MESSAGE_TERMINAL::~MESSAGE_TERMINAL()
         m_api->ReleaseFontPage((dword)m_font);
 }
 
-dword MESSAGE_TERMINAL::Init(void *api)
+dword MESSAGE_TERMINAL::Init(void *_API)
 {
-    m_api = (VAPI *)api;
+    m_api = (VAPI *)_API;
 
-    if (!api)
+    if (!_API)
         return 0;
 
     try
@@ -95,14 +95,14 @@ dword MESSAGE_TERMINAL::Init(void *api)
             m_panel1.SetupTextured((long)texture, rc, m_renderService, uvA, uvB);
         }
 
-        m_font = (long)((VAPI *)api)->LoadFontPage("arial", 0x0A, 2);
+        m_font = (long)((VAPI *)_API)->LoadFontPage("arial", 0x0A, 2);
 
         memset(m_textLines, 0, 0x300);
 
         m_visible = 1;
         m_lineCount = 0;
 
-        ((VAPI *)api)->SetWatcher(1, m_id, 0);
+        ((VAPI *)_API)->SetWatcher(1, m_id, 0);
 
         rc.left = 0;
         rc.top = 0;

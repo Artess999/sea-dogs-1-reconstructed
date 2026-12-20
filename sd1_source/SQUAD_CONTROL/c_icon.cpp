@@ -257,12 +257,12 @@ void ICON_HP::Update()
     }
 }
 
-void ICON_HP::SetState(BOOL state)
+void ICON_HP::SetState(BOOL _state)
 {
     try
     {
-        m_state = state;
-        if (state)
+        m_state = _state;
+        if (_state)
             ApplyFaceColor(0x00FFFFFF);
         else
             ApplyFaceColor(0x008F8F8F);
@@ -280,12 +280,12 @@ void ICON_HP::SetState(BOOL state)
     }
 }
 
-void ICON_HP::Flash(BOOL startFlash)
+void ICON_HP::Flash(BOOL set_new)
 {
     try
     {
         dword color;
-        if (startFlash)
+        if (set_new)
         {
             color = 0x00FF1F1F;
             m_flashOn = 1;

@@ -111,8 +111,8 @@ public:
     void SetRect(const RECT *rc);
     void Realize();
     void Update();
-    void SetState(BOOL state);
-    void Flash(BOOL startFlash);
+    void SetState(BOOL _state);
+    void Flash(BOOL set_new);
 
     void ApplyFaceColor(dword color)
     {
@@ -372,17 +372,17 @@ public:
 class SQUAD_CONTROL : public Entity
 {
 public:
-    virtual dword Init(void *api);
+    virtual dword Init(void *_API);
     virtual dword Execute(dword DeltaTime);
     virtual dword Realize(dword DeltaTime, dword viewport_code);
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
     virtual dword ProcessMessage(LPBYTE pMData);
 
     // helpers
-    int AddShip(long engineId);
-    void AddAllShips();
-    void DelAllShips();
-    int DelShip(long engineId);
+    int ADD_sco(long engine_id);
+    void ADDALL_sco();
+    void DELALL_sco();
+    int DEL_sco(long engine_id);
     int ActivateSelection();
     int CountInactive();
     int CycleActionNext();
