@@ -69,7 +69,7 @@ dword RAIN::Init(void *api)
     if (seaId == -1)
         return -1;
 
-    m_sea = (SEA_HEIGHT_API *)m_api->GetEntity(seaId);
+    m_sea = (SEA_API *)m_api->GetEntity(seaId);
 
     m_splashTexture = m_service->LoadTextureResource((dword) "spl_rain.tf");
     if (m_splashTexture < 0)
@@ -259,7 +259,7 @@ dword RAIN::Execute(dword delta)
             m_splashes[m_splashCount].x = viewPos.x + dx;
             m_splashes[m_splashCount].y = viewPos.y + 2.0f;
             m_splashes[m_splashCount].z = viewPos.z + dz;
-            m_splashes[m_splashCount].y = m_sea->GetHeight(m_splashes[m_splashCount].x, m_splashes[m_splashCount].z);
+            m_splashes[m_splashCount].y = m_sea->WaveHeight(m_splashes[m_splashCount].x, m_splashes[m_splashCount].z);
             m_splashes[m_splashCount].timer = 0;
             ++m_splashCount;
         }
