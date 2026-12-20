@@ -39,27 +39,27 @@ struct LFLARE_VEC3
     {
     }
 
-    LFLARE_VEC3(float _x, float _y, float _z)
+    LFLARE_VEC3(float xValue, float yValue, float zValue)
     {
-        x = _x;
-        y = _y;
-        z = _z;
+        x = xValue;
+        y = yValue;
+        z = zValue;
     }
 };
 
-static inline LFLARE_VEC3 operator+(const LFLARE_VEC3 &a, const LFLARE_VEC3 &b)
+static inline LFLARE_VEC3 operator+(const LFLARE_VEC3 &left, const LFLARE_VEC3 &right)
 {
-    return LFLARE_VEC3(a.x + b.x, a.y + b.y, a.z + b.z);
+    return LFLARE_VEC3(left.x + right.x, left.y + right.y, left.z + right.z);
 }
 
-static inline LFLARE_VEC3 operator-(const LFLARE_VEC3 &a, const LFLARE_VEC3 &b)
+static inline LFLARE_VEC3 operator-(const LFLARE_VEC3 &left, const LFLARE_VEC3 &right)
 {
-    return LFLARE_VEC3(a.x - b.x, a.y - b.y, a.z - b.z);
+    return LFLARE_VEC3(left.x - right.x, left.y - right.y, left.z - right.z);
 }
 
-static inline LFLARE_VEC3 operator*(const LFLARE_VEC3 &a, float f)
+static inline LFLARE_VEC3 operator*(const LFLARE_VEC3 &vec, float scale)
 {
-    return LFLARE_VEC3(a.x * f, a.y * f, a.z * f);
+    return LFLARE_VEC3(vec.x * scale, vec.y * scale, vec.z * scale);
 }
 
 // The engine face record SERVICE::v12 draws (three vertices per triangle).
@@ -67,15 +67,15 @@ static inline LFLARE_VEC3 operator*(const LFLARE_VEC3 &a, float f)
 // at +0x44.
 struct LFLARE_VIEW
 {
-    char pad00[0x18];   // +0x00 .. +0x17
-    LFLARE_VEC3 pos;    // +0x18
-    LFLARE_VEC3 angle;  // +0x24
-    long left;          // +0x30
-    long top;           // +0x34
-    long right;         // +0x38
-    long bottom;        // +0x3C
-    char pad40[4];      // +0x40 .. +0x43
-    float project;      // +0x44
+    char pad_000[0x18];  // +0x00 .. +0x17
+    LFLARE_VEC3 pos;     // +0x18
+    LFLARE_VEC3 angle;   // +0x24
+    long left;           // +0x30
+    long top;            // +0x34
+    long right;          // +0x38
+    long bottom;         // +0x3C
+    char pad_040[4];     // +0x40 .. +0x43
+    float project;       // +0x44
 };
 
 // One entry of the built-in lens-flare layout table (28 bytes).
@@ -99,26 +99,26 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
     virtual dword SetValue(dword index, float value);  // slot 9
-    virtual dword Set6(float v0, float v1, float v2, float v3, float v4,
-                       float v5);  // slot 10
+    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4,
+                               float value5);  // slot 10
 
-    dword m_04;         // +0x004
-    dword m_08;         // +0x008
-    dword m_0C;         // +0x00C
-    dword m_10;         // +0x010
-    dword m_14;         // +0x014
-    dword m_18;         // +0x018
-    dword m_1C;         // +0x01C
-    dword m_20;         // +0x020
-    char m_pad0[0x60];  // +0x024 .. +0x083
-    dword m_quad[16];   // +0x084 .. +0x0C3
-    char m_pad1[0x40];  // +0x0C4 .. +0x103
-    dword m_104[3];     // +0x104 .. +0x10F
-    char m_pad2[0x30];  // +0x110 .. +0x13F
-    float m_value[6];   // +0x140 .. +0x157, the six SetValue slots
+    dword m_id;          // +0x004 entity id
+    dword unk_08;        // +0x008 unused
+    dword m_flags;       // +0x00C object flags
+    long m_handle;       // +0x010 default model handle (-1)
+    dword unk_14;        // +0x014 unused
+    dword unk_18;        // +0x018 set to 1 by the constructor
+    dword unk_1C;        // +0x01C unused
+    dword unk_20;        // +0x020 unused
+    char pad_024[0x60];  // +0x024 .. +0x083
+    dword m_matrix[16];  // +0x084 .. +0x0C3
+    char pad_0C4[0x40];  // +0x0C4 .. +0x103
+    dword unk_104[3];    // +0x104 .. +0x10F zeroed by the constructor
+    char pad_110[0x30];  // +0x110 .. +0x13F
+    float m_value[6];    // +0x140 .. +0x157, the six SetValue slots
 };
 
 class L_FLARE : public L_FLARE_BASE
@@ -131,21 +131,21 @@ public:
 
     virtual dword Init(void *api);
     virtual dword Realize(dword delta);
-    virtual dword f4(dword a, dword b);
+    virtual dword f4(dword, dword);
     virtual dword ProcessMessage(MESSAGE *message);
     void DrawQuad(long x, long y, long size, dword color, dword texture);
 
     long m_tex[4];                // +0x158 .. +0x167 texture handles
     LFLARE_VEC3 m_sun;            // +0x168
     dword m_sunValid;             // +0x174
-    float m_base;                 // +0x178 0.5
+    float m_baseAlpha;            // +0x178 0.5
     float m_fade;                 // +0x17C 0..1
-    float m_step;                 // +0x180 delta in seconds
-    LFLARE_VEC3 m_center;         // +0x184 last projected sun
+    float m_deltaSeconds;         // +0x180 delta in seconds
+    LFLARE_VEC3 m_lastCenter;     // +0x184 last projected sun
     float m_alpha;                // +0x190
     LFLARE_VEC3 m_screenCenter;   // +0x194
     LFLARE_VEC3 m_sunOffset;      // +0x1A0
-    float m_1AC;                  // +0x1AC
+    float unk_1AC;                // +0x1AC unused
     dword m_visible;              // +0x1B0
     LFLARE_VIEW *m_view;          // +0x1B4
     LFLARE_RECORD m_records[17];  // +0x1B8 .. +0x393
