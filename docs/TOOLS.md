@@ -28,10 +28,10 @@
 |---|---|
 | `tools/rea-dump/dump.py` | offline IDA + Ghidra dump into `ref/rea/` (procedures, asm, pseudocode, vtables, xrefs, coverage). |
 | `tools/rea-dump/show.py` | print one reference function from the dump. |
-| `tools/recon/ref_inventory.py` | merged inventory, CRT/module split, call-target scan, catalogue coverage check. |
+| `tools/recon/ref_inventory.py` | merged inventory, CRT/module split (export-reachability walk over xrefs), catalogue coverage check. |
 | `tools/recon/toolchain_fingerprint.py` | per-module compiler/library fingerprints (Rich header). |
 | `tools/recon/ref_weight.py` | module-code volume per target (the `.text` prefix before the first CRT body), Rich-header unit count, and the ordered queue for `plan.md`. |
-| `tools/recon/blindspots.py`, `marker_audit.py` | coverage audits adapted from DMC. |
+| `tools/recon/blindspots.py`, `marker_audit.py` | coverage audits adapted from DMC; `blindspots.py` consumes the PE structural sweep (entry, exports, relocations, `.rdata`/`.data` pointers, code immediates, and recursive capstone call/jmp flow from `structure_audit.py`). |
 | `tools/recon/crt_check.py` | which static CRT defines a `LIBRARY` symbol. |
 
 ## 3. Build and catalogue support

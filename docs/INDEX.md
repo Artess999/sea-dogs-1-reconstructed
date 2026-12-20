@@ -26,8 +26,9 @@ Current summary (from that command, 2026-12-19):
 | project Accuracy / Progress | 89.59% / 89.59% |
 | pilot | `TOUCH` |
 
-Per-target facts and residue evidence live in `notes/<target>.md`. The queue of
-modules without a first pass is the generated table in [`plan.md`](../plan.md).
+Per-target facts and residue evidence live in `notes/<target>.md`. Initial
+coverage is complete (all targets have had their first pass); [`plan.md`](../plan.md)
+records the current phase and rules.
 No round logs or per-target pass histories live in this document or in
 `plan.md`; they live in git history and the notes.
 

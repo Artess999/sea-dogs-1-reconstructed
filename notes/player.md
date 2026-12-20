@@ -136,7 +136,7 @@ members.
 
 ## How it is closed
 
-Decision 10 (2026-12-13): a target with no module body is closed when
+Decision 11 (2026-12-13): a target with no module body is closed when
 `ref_inventory` reports **0 module and 0 unknown** bodies, `datacmp` is 0,
 `verexp` is empty, `vtable` is 100%, and the structural audit shows no missed
 module body. For `PLAYER`: 108 bodies / 0 module / 0 unknown, `datacmp` 0

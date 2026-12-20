@@ -1,6 +1,6 @@
 # Sea Dogs 1 reconstruction plan
 
-> **Status: ACTIVE (2026-12-19).** Goal of record. It never overrides the
+> **Status: ACTIVE (2026-12-20).** Goal of record. It never overrides the
 > reports: the reccmp JSON in `reports/reccmp/` is always newer than any prose
 > here.
 
@@ -22,7 +22,7 @@ function by function, measured by reccmp. A target is closed when:
 
 A target with **no module body at all** (`PLAYER`) cannot satisfy the first
 bullet: `--nolib` removes the whole reference `.text` and the report reads
-`0 / 0`. It is closed by decision 10 instead, on structural evidence.
+`0 / 0`. It is closed by decision 11 instead, on structural evidence.
 
 Byte identity, function order and `.rdata` layout are not goals. They remain
 diagnostics (`binequiv`, `order`, `funcover`).
@@ -71,55 +71,22 @@ Where to look for each residue class:
 
 ## Work queue
 
-**First pass: no manual routing, one checkpoint per module.** Until every target
-has had its first pass, the next module is the first row of this table -
-top-down, nobody picks inside a pass. The end of a pass is not a pick either:
-it is a checkpoint - the work stops, the numbers are reported, and the user
-says what happens next (rule 12). After the table is empty the initial coverage
-is done and rule 1 takes over: the user names the module.
+**Initial coverage complete (2026-12-19).** All 105 targets have had their first
+pass, so there is no open queue row. Work now proceeds on the module the user
+names (rule 1); closure and open residues live in `reports/reccmp/index.html`
+and `notes/<target>.md`.
 
-The table lists the modules that have **not had their first pass**.
-`reports/reccmp/` only shows what has already been built, so the order comes
-from the reference: **increasing module-code volume**, the smallest UI control
-first and `ENGINE.exe` last, so every round starts on the cheapest remaining
-target. It is generated, never hand-sorted:
-
-```powershell
-python tools\recon\ref_weight.py --md --open
-```
-
-A module's own translation units are linked first and the VC6 CRT members after
-them, so its own code is the prefix of `.text` up to the first CRT body. At
-roughly 150-250 bytes per module function the order is also the order of
-function count. `units` is the module object count from the Rich header (`*` =
-the RTM back end, `0x0b/8168` minus three C++ CRT objects). `.data` is listed
-because a few modules carry large static tables or embedded assets (`MAP`
-375 KB, `WaterTrail` 309 KB, `TOOLS_SHIPEDITOR` 229 KB, `TARGET` 218 KB): that
-is `datacmp`/`GLOBAL` work without code.
-
-`state` is `open` before the first pass and `partial` while one is under way
-(a report exists and `Implemented < function_count`). A module that has had its
-first pass is not in this table: its residue and closure live in
-`reports/reccmp/index.html` and `notes/<target>.md`.
-
-Priority inside a module: the largest effective deficits first, then markers and
-data needed by the diff, then everything else. An unmatched marker is debt.
-
-Generated 2026-12-19 by `python tools\recon\ref_weight.py --md --open`. The
-generator is the order, not a stored copy of it.
-
-| # | target | own code B | .text B | .data B | units | state |
-|---:|---|---:|---:|---:|---:|---|
+`python tools\recon\ref_weight.py` remains a diagnostic for reference weight
+(module own code, `.text`/`.data` bytes, Rich-header unit count); its `--open`
+queue is empty.
 
 ## Rules
 
-1. **The user names the module - after initial coverage.** No fixed roles, no
-   orchestrator/executor split; one writer per module. While the work-queue
-   table above is not empty, the order is fixed: it is worked top-down, and the
-   end of each module is a checkpoint (rule 12), not a pick. A `partial` module
-   stays at its place, so it remains the next module until its first pass is
-   done. Once the table is empty the user names the module and the priority
-   order inside it applies.
+1. **The user names the module.** No fixed roles, no orchestrator/executor
+   split; one writer per module. Initial coverage is complete (see "Work
+   queue"), so the user picks the next module and the priority order inside it
+   applies: the largest effective deficits first, then markers and data needed
+   by the diff, then everything else. An unmatched marker is debt.
 2. **`ref/` is the only oracle.** PotC 1.03, K3, CoAS and Drive V3 sources are
    hints; a form from them is accepted only when `ref` reproduces.
 3. **No invented file/line witnesses.** The reference has no `__FILE__` or
@@ -138,21 +105,17 @@ generator is the order, not a stored copy of it.
 7. **No byte patches.** Only source, `.dsp`/`.dsw` and build config.
 8. **Data is annotated when the diff needs it**: `GLOBAL`, `STRING`, `VTABLE`.
    Target: `datacmp` 0 issues.
-9. **Every real reference function is marked.** IDA may miss functions; the
-   inventory's call-target scan is the guard.
+9. **Every real reference function is marked.** IDA may miss functions; the PE
+   structural witness (`blindspots.py`, `structure_audit.py`) is the guard.
 10. **Reports are generated, never hand-edited.** The pre-commit hook
     regenerates the JSON+HTML for touched targets and refreshes `index.html`.
 11. **Commit conventions:** `recon(<Target>): Accuracy A -> B, Progress A -> B`
     (or `+N matched`), `tools(...)`, `docs: ...`, `build(...)`.
-12. **An implemented module leaves the queue, and the pass pauses.** As soon as
-    a target has had its first pass (every module body implemented and matched,
-    `Implemented == function_count`, `datacmp` 0, `verexp` empty, both vtables
-    100), delete its row from the queue table (`--open` in the generator
-    already omits it) and **stop**: report the measured numbers and the open
-    rows, then ask the user how to continue - the next queue row, the residue
-    of this module, or something else. The queue lists modules without a first
-    pass, not open residue: closure is tracked by `reports/reccmp/index.html`,
-    the per-row evidence by `notes/<target>.md`.
+12. **Checkpoint at a finished module.** Report the measured numbers and the
+    open rows, then ask the user how to continue. A target is closed only at
+    reccmp closure (acceptance); until then it stays IN PROGRESS, and its
+    residue evidence lives in `notes/<target>.md` while
+    `reports/reccmp/index.html` tracks the live status.
 
 ## Decisions
 
@@ -160,7 +123,7 @@ generator is the order, not a stored copy of it.
 2. **Approach A — fresh SD1 tree; PotC is a hint library** (2026-12-12). The
    v1 module frame (`CreateEntity` + `Init(api)`) differs from PotC's VMA
    registry, so PotC modules are not a base.
-3. **`ENGINE.exe` is a target** in the same queue (2026-12-12).
+3. **`ENGINE.exe` is a target** in the same target set (2026-12-12).
 4. **cp1251 is dropped** after checking the binaries for Cyrillic
    (2026-12-12).
 5. **Offline IDA/Ghidra base is the default; REA only on demand**
@@ -181,12 +144,12 @@ generator is the order, not a stored copy of it.
 9. **Slot 0 of the v1 frame is a virtual destructor** (2026-12-13): `entity.h`
    declares `virtual ~Entity()`, so VC6 puts the scalar deleting destructor in
    slot 0 (one entry, `??_E` folds).
-9. **SD1 uses VS6 SP3 (back end 12.00.8447) + RTM `VC98\LIB` + `/ML`**
+10. **SD1 uses VS6 SP3 (back end 12.00.8447) + RTM `VC98\LIB` + `/ML`**
    (2026-12-13). Build 8168 in the Rich table is the **CRT**; the **module
    objects** carry `0x0b/8447`, one per translation unit. `ENGINE`, `NAVIGATOR`
    and `RANSACK` are the RTM-back-end exceptions. SP5/PP is not an SD1
    baseline.
-10. **An empty target is closed structurally** (2026-12-13, user directive).
+11. **An empty target is closed structurally** (2026-12-13, user directive).
     `PLAYER.dll` ships with no export directory and no module body: its own
     objects were COMDATs that the original `/OPT:REF` link dropped, so the whole
     reference `.text` is static CRT and `reccmp --nolib` has nothing to compare
