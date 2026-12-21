@@ -645,30 +645,34 @@ int ENGINE_SERVER::OpenResourceStub(int, dword)
 
 int ENGINE_SERVER::LoadResourceByName(int type, const char *name)
 {
+    if (!name)
+        return -1;
+
     try
     {
-        if (!name)
-            return -1;
-
-        if (type == 2)
+        switch (type)
         {
-            if (m_logLoading)
-                G03_LogNoop(this, g_strLoadingTexture, name);
-            return lpContext->CreateTexture(name);
+            case 1:
+                if (m_logLoading)
+                    G03_LogNoop(this, g_strLoadingGeometry, name);
+                return g_geometryCache.LoadFile(name, -1);
+            case 2:
+                if (m_logLoading)
+                    G03_LogNoop(this, g_strLoadingTexture, name);
+                return lpContext->CreateTexture(name);
+            default:
+                return -1;
         }
-        if (type == 1)
-        {
-            if (m_logLoading)
-                G03_LogNoop(this, g_strLoadingGeometry, name);
-            return g_geometryCache.LoadFile(name, -1);
-        }
-        return -1;
     }
     catch (...)
     {
         wsprintfA(g_traceMessageBuffer, g_strBadResourceNotLoaded, name);
 
-        if (g_traceBuffer)
+        if (!g_traceBuffer)
+        {
+            AppendErrorMessage(ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer), g_traceMessageBuffer);
+        }
+        else
         {
             if (g_traceLength > (int)strlen(g_traceMessageBuffer))
             {
@@ -681,10 +685,6 @@ int ENGINE_SERVER::LoadResourceByName(int type, const char *name)
                 g_traceLength = 0;
                 AppendTraceText(g_traceMessageBuffer);
             }
-        }
-        else
-        {
-            AppendTraceText(g_traceMessageBuffer);
         }
         WriteTraceLog(g_traceBuffer);
 

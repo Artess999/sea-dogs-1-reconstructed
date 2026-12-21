@@ -3130,7 +3130,7 @@ ENGINE_INI_NAME g_iniName;
 char * g_traceBuffer;
 
 // GLOBAL: ENGINE 0x007C8E3C
-dword g_traceLength;
+int g_traceLength;
 
 // GLOBAL: ENGINE 0x007C8E44
 char g_sharedMessageBuffer[256];

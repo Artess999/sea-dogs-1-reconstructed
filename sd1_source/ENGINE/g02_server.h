@@ -3,6 +3,7 @@
 
 #include <windows.h>
 #include <mmsystem.h>
+#include <stdlib.h>
 #include <string.h>
 #include "d_types.h"
 #include "message.h"
@@ -76,6 +77,27 @@ public:
     int capacity;  // +0x04
 };
 
+inline void AppendErrorMessage(ENGINE_ERROR_STRING *str, const char *text)
+{
+    if (!text)
+        return;
+
+    if (str->data)
+    {
+        str->capacity += (int)strlen(text);
+        str->data = (char *)realloc(str->data, str->capacity);
+        if (str->data)
+            strcat(str->data, text);
+    }
+    else
+    {
+        str->capacity = (int)strlen(text) + 1;
+        str->data = (char *)malloc(str->capacity);
+        if (str->data)
+            strcpy(str->data, text);
+    }
+}
+
 // G01 shared objects/types.
 
 // G03 owner views.
@@ -111,7 +133,7 @@ extern ENGINE *lpContext;
 extern dword g_lightCache;
 extern LOG_OBJECT *g_logPointer;
 extern char *g_traceBuffer;
-extern dword g_traceLength;
+extern int g_traceLength;
 extern ENGINE_DATA_TABLE g_dataTable;
 extern ENGINE_RENDER_CACHE g_renderCache;
 extern GEOMETRY g_geometryCache;

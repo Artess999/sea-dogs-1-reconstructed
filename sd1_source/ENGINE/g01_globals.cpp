@@ -42,7 +42,7 @@ dword g_intermediateMoviePlayed;  // 0x9a3dd8
 dword g_moviePlaying;             // 0x9a3ddc
 char g_typedBuffer[0x40];  // 0x7c9344
 char *g_traceBuffer;       // 0x7c8e38 (Block)
-dword g_traceLength;       // 0x7c8e3c
+int g_traceLength;         // 0x7c8e3c
 
 // ---------------------------------------------------------------------------
 // Trace buffer lifetime helper (0x41e4f0 initializer, 0x41e510 cleanup).

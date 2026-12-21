@@ -18,21 +18,5 @@ void ENGINE_ERROR_STRING::Clear()
 
 void ENGINE_ERROR_STRING::Append(const char *text)
 {
-    if (!text)
-        return;
-
-    if (data)
-    {
-        capacity += (int)strlen(text);
-        data = (char *)realloc(data, capacity);
-        if (data)
-            strcat(data, text);
-    }
-    else
-    {
-        capacity = (int)strlen(text) + 1;
-        data = (char *)malloc(capacity);
-        if (data)
-            strcpy(data, text);
-    }
+    AppendErrorMessage(this, text);
 }

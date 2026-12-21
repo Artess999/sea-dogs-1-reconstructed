@@ -149,7 +149,7 @@ extern dword g_intermediateMoviePlayed;  // 0x9a3dd8
 extern dword g_moviePlaying;             // 0x9a3ddc
 extern char g_typedBuffer[0x40];  // 0x7c9344
 extern char *g_traceBuffer;       // 0x7c8e38 (Block)
-extern dword g_traceLength;       // 0x7c8e3c
+extern int g_traceLength;         // 0x7c8e3c
 
 // Functions implemented by G01.
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow);
