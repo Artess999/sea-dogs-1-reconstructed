@@ -178,7 +178,7 @@ void API_BASE_CON::GetSetTimeScale(float value, float *oldValue)
 {
     if (oldValue)
         *oldValue = g_server.m_timeScale;
-    if (value >= 0.0f)
+    if (value >= g_f_zero)
         g_server.m_timeScale = value;
 }
 
