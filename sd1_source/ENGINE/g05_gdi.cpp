@@ -183,8 +183,6 @@ FontTexturePage::FontTexturePage()
     m_color = 0x00FFFFFF;
     m_clipEnabled = 0;
     m_refCount = 0;
-    m_unk_24 = 0;
-    m_unk_3C = 0;
 
     for (int i = 0; i < 4; ++i)
     {
@@ -192,8 +190,9 @@ FontTexturePage::FontTexturePage()
         m_textureBuffer[i] = -1;
     }
 
-    m_unk_2A58 = 0;
     m_unk_2A5C = 0;
+    m_unk_2A58 = 0;
+    m_unk_24 = 0;
     m_surfaceWidth = -1;
     m_surfaceHeight = -1;
     m_maxTextureSize = -1;

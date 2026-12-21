@@ -344,6 +344,15 @@ differences are compiler tie-breaks and implementation-detail residues.
     filter reads `g_server.m_layerPtrs[i]->m_shareMode` directly, matching the
     reference register setup. The name matches the reference trace string
     `SERVER::Execute()`.
+  - `FontTexturePage::FontTexturePage` (`0x40C850`) now matches the reference
+    at 100%: the constructor no longer clears the uninitialized `+0x3C` slot
+    and initializes `+0x2A5C`, `+0x2A58`, `+0x24` only after the texture
+    handle/buffer loop, in the reference order. Field roles were rechecked
+    against the other FontTexturePage methods; `+0x24`/`+0x2A58`/`+0x2A5C`
+    are constructor-only placeholders in this module while `m_surfaceWidth`/
+    `m_surfaceHeight`/`m_maxTextureSize` are confirmed by `AttachDevice` and
+    `Load`. The class/method names are not present in reference strings;
+    semantic names remain.
   - `DirectDrawErrorMessage` (`0x407D20`) now matches the reference at 100%:
     all 107 switch labels use the canonical `DDERR_*` names from `ddraw.h` in
     the reference's alphabetical case-body order (`DD_OK` last). The previous
@@ -381,12 +390,12 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **79.19%**, Progress **79.19%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 309 of 553 total rows (297 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **79.21%**, Progress **79.21%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 310 of 553 total rows (298 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2afaa bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2af9a bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
@@ -394,7 +403,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 79.19%**: every body has a recompiled counterpart and
+- **Function accuracy 79.21%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
