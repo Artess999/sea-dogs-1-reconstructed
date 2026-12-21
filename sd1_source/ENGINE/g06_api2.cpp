@@ -99,7 +99,7 @@ void ENGINE_2D_API::FillSprite(dword spriteId, dword color)
 
 byte *ENGINE_2D_API::LockSprite(dword spriteId)
 {
-    return (byte *)lpContext->LockSprite((int)spriteId);
+    return (byte *)lpContext->SpriteLock((int)spriteId);
 }
 
 void ENGINE_2D_API::ReleaseSpriteDC(dword spriteId, HDC hdc)
@@ -161,7 +161,7 @@ long ENGINE_2D_API::SaveScreenTga(long id, const char *fileName)
     DWORD written;
     WriteFile(hFile, &header, sizeof(header), &written, 0);
 
-    byte *surface = (byte *)lpContext->LockSprite((int)id);
+    byte *surface = (byte *)lpContext->SpriteLock((int)id);
     if (!surface)
         return -1;
 

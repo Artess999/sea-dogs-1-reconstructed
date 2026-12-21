@@ -323,8 +323,6 @@ class ENGINE_SERVER
 public:
     // runtime / init
     void ChangeMode(const ENGINE_CONFIG *config, int directCopy);
-    int HardwareRestart();
-    int Init(HWND hwnd);
     int Shutdown();
     int OpenResourceStub(int type, dword name);
     int LoadResourceByName(int type, const char *name);
@@ -332,18 +330,12 @@ public:
     int SetErrorText(const char *text);
 
     // frame
-    void Realize();
-    void Realize_Core();
-    void Realize_Layers();
     int SetWorldState(int mode, int handle, int value);
 
     // messages / cores
     int QueueMessage(const void *message);
     int PushEvent(dword message, dword wParam, dword lParam);
-    void ProcessSystemMessages();
     void *ProcessSystemMessage(MESSAGE *message);
-    int ProcessMessages();
-    void *Transfer_Message(MESSAGE *message);
     int CreateCore(const char *fileName);
     int GetCoreIndex(int handle);
     int GetCoreId(int handle);
@@ -576,10 +568,18 @@ public:
     SERVER();   // 0x41e530
     ~SERVER();  // 0x41e760
 
-    MCIERROR PlayMovie(const char *fileName);                                 // 0x41e7a0
-    dword ProcessSystemMessageDirect(dword msg, dword wParam, dword lParam);  // 0x41e820
-    int Execute();                                                            // 0x422240
-    dword SetFrameFlags(dword flags);                                         // 0x422910
+    MCIERROR PlayMovie(const char *fileName);                                   // 0x41e7a0
+    dword ProcessSystemMessages_Direct(dword msg, dword wParam, dword lParam);  // 0x41e820
+    int HardwareRestart();                                                      // 0x41ef10
+    int Init(HWND hwnd);                                                        // 0x41f390
+    void Realize();                                                             // 0x420120
+    void Realize_Core();                                                        // 0x420220
+    void Realize_Layers();                                                      // 0x4205c0
+    void ProcessSystemMessages();                                               // 0x420d80
+    void *Transfer_Message(MESSAGE *message);                                   // 0x421770
+    int ProcessMessages();                                                      // 0x421940
+    int Execute();                                                              // 0x422240
+    dword SetFrameFlags(dword flags);                                           // 0x422910
     dword SetCursorValue(dword value);                                        // 0x422930
     void SetupCursor(dword mode, POINT *pos);                                 // 0x422950
     dword GetCursorValue();                                                   // 0x422a10
@@ -822,7 +822,7 @@ public:
 };
 
 // Model/geometry cache (global g_geometryCache at 0x7c9388).  Reference
-// ENGINE_CACHE::ENGINE_CACHE (0x40ec50) clears +0 (count), +4 (total), and
+// GEOMETRY::GEOMETRY (0x40ec50) clears +0 (count), +4 (total), and
 // for each of 0x1000 records clears +0x2c (partCount) and +0x40 (extra);
 // LoadFile (0x40ecd0) indexes records at index*0x13c and tests +0x2c.
 struct ENGINE_GEOM_VERTEX
@@ -920,11 +920,11 @@ struct ENGINE_GEOM_RECORD
     char m_fileName[0xF8];         // +0x0044 .. +0x013B
 };
 
-class ENGINE_CACHE
+class GEOMETRY
 {
 public:
-    ENGINE_CACHE();
-    ~ENGINE_CACHE();
+    GEOMETRY();
+    ~GEOMETRY();
     int LoadFile(const char *fname, long pos);
 
     ENGINE_GEOM_RECORD m_records[0x1000];  // +0x0000
@@ -1290,11 +1290,11 @@ public:
     float m_cameraPosition[3];            // +0x9C4A0 .. +0x9C4AB
 };
 
-// Geometry queries (G07) operate on the shared ENGINE_CACHE.
+// Geometry queries (G07) operate on the shared GEOMETRY.
 struct BspNode;
 struct GeometryMesh;
 
-class EngineGeometry : public ENGINE_CACHE
+class EngineGeometry : public GEOMETRY
 {
 public:
     BspNode *LoadGeometry(int model, HANDLE hFile);
@@ -1428,46 +1428,7 @@ struct ENGINE_VECTOR3F
 
 class ENGINE_RENDER_DEVICE;
 
-class ENGINE
-{
-public:
-    void RenderGeometry(int geometryIndex, int meshIndex, dword flags);
-    void RenderClippedGeometry(int geometryIndex, int meshIndex, dword flags);
-    int ClipPolygon();
-
-    byte m_unknown_0000[0x9C17C];       // +0x000000 .. +0x09C17B
-    ENGINE_RENDER_DEVICE *m_device;     // +0x09C17C
-    byte m_unknown_0180[0x58];          // +0x09C180 .. +0x09C1D7
-    double m_clipA[10];                 // +0x09C1D8
-    double m_clipB[10];                 // +0x09C228
-    double m_clipC[10];                 // +0x09C278
-    float m_clipU[10];                  // +0x09C2C8
-    float m_clipV[10];                  // +0x09C2F0
-    dword m_clipColor0[10];             // +0x09C318
-    dword m_clipColor1[10];             // +0x09C340
-    int m_clipCount;                    // +0x09C368
-    dword m_unknown_036C[2];            // +0x09C36C
-    float m_screenOffsetX;              // +0x09C374
-    float m_screenOffsetY;              // +0x09C378
-    float m_clipLeft;                   // +0x09C37C
-    float m_clipRight;                  // +0x09C380
-    float m_clipTop;                    // +0x09C384
-    float m_clipBottom;                 // +0x09C388
-    float m_projScale;                  // +0x09C38C
-    byte m_unknown_0390[0x2C];          // +0x09C390 .. +0x09C3BB
-    dword m_processedTriangles;         // +0x09C3BC
-    ENGINE_VECTOR3F m_frustumPlane[4];  // +0x09C3C0 .. +0x09C3EF
-    byte m_unknown_03F0[0x58];          // +0x09C3F0 .. +0x09C447
-    float m_planeScaleA;                // +0x09C448
-    float m_planeScaleB;                // +0x09C44C
-    float m_planeInvA;                  // +0x09C450
-    float m_planeInvB;                  // +0x09C454
-    byte m_unknown_0458[0x24];          // +0x09C458 .. +0x09C47B
-    float m_cameraRotation[3][3];       // +0x09C47C .. +0x09C49B
-    float m_cameraPosition[3];          // +0x09C4A0 .. +0x09C4AB
-};
-
-// G03 texture-cache descriptors (view over ENGINE_CONTEXT texture slots).
+// G03 texture-cache descriptors (view over ENGINE texture slots).
 struct G03_TEXTURE_DATA
 {
     byte *m_pixels;  // +0x00
@@ -1494,12 +1455,20 @@ struct G03_TEXTURE_ENTRY
 // +0x9c4b0 and writes vtable 0x431c90; g02 SetDisplayMode uses slot +4;
 // g03 texture cache uses +0x9000c/+0x90010..+0x90164 and +0x9c3f0/+0x9c3f4;
 // g04 renderer uses +0x9c164..+0x9c4ac; g05/G12 view uses +0x9c374..+0x9c4ab.
-class ENGINE_CONTEXT
+// The 8-byte clip-plane doubles sit at +4-aligned reference offsets inside a
+// polymorphic class; pack(4) keeps VC6 from padding the vfptr/data area to 8.
+#pragma pack(push, 4)
+
+class ENGINE
 {
 public:
-    ENGINE_CONTEXT();
-    virtual ~ENGINE_CONTEXT();
+    ENGINE();
+    virtual ~ENGINE();
     virtual const char *SetDisplayMode(int mode, int width, int height, int depth, int flags, HWND hwnd);
+
+    void RenderGeometry(int geometryIndex, int meshIndex, dword flags);
+    void RenderClippedGeometry(int geometryIndex, int meshIndex, dword flags);
+    int ClipPolygon();
 
     dword SendEntityCommand(dword vertices, int vertexCount, dword textureId);
     int BindTexture(int texIndex, int stage);
@@ -1525,7 +1494,7 @@ public:
     void DrawSpriteBlend(int destId, int srcId, RECT *destRect, RECT *srcRect, int flags);
     void DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect, dword flags);
     int FillSprite(int index, dword color);
-    void *LockSprite(int id);
+    void *SpriteLock(int id);
     int UnlockSprite(int index, int);
     void SetProjection(float fov, float width, float height, float centerX, float centerY);
     char *LoadTexture(const char *fileName, int *outIndex);
@@ -1547,8 +1516,8 @@ public:
     int GetFreeVideoMemory();
     int InitTextureCache();
     int ReleaseTextures();
-    int CreateTextureResource(const char *name, int, int width, int height, int format, int *outDataIndex);
-    int LoadTextureResource(const char *fname);
+    int CreateTexture(const char *name, int, int width, int height, int format, int *outDataIndex);
+    int CreateTexture(const char *fname);
     struct _DDSURFACEDESC2 *GetTextureDesc(int index);
 
     byte m_unk_0004[0x0008];  // +0x000004 .. +0x00000B (vptr at +0)
@@ -1622,6 +1591,7 @@ public:
     {
         IDirect3DDevice3 *m_device;  // +0x09C17C
         RENDER_DEVICE *m_renderDevice;
+        ENGINE_RENDER_DEVICE *m_renderDeviceInterface;
         ENGINE_RENDERER *m_renderer;
         dword m_surface;
     };
@@ -1633,8 +1603,16 @@ public:
     dword m_unk_9C190;                    // +0x09C190
     GUID m_deviceGuids[4];                // +0x09C194 .. +0x09C1D3
     char *m_deviceNames;                  // +0x09C1D4
-    byte m_pad_9C1D8[0x9C36C - 0x9C1D8];  // +0x09C1D8 .. +0x09C36B
-    void *m_lockedScreen;                 // +0x09C36C
+    double m_clipA[10];                   // +0x09C1D8
+    double m_clipB[10];                   // +0x09C228
+    double m_clipC[10];                   // +0x09C278
+    float m_clipU[10];                    // +0x09C2C8
+    float m_clipV[10];                    // +0x09C2F0
+    dword m_clipColor0[10];               // +0x09C318
+    dword m_clipColor1[10];               // +0x09C340
+    int m_clipCount;                      // +0x09C368
+
+    void *m_lockedScreen;  // +0x09C36C
 
     union
     {
@@ -1646,12 +1624,14 @@ public:
     {
         float m_centerX;  // +0x09C374
         float m_screenCenterX;
+        float m_screenOffsetX;
     };
 
     union
     {
         float m_centerY;  // +0x09C378
         float m_screenCenterY;
+        float m_screenOffsetY;
     };
 
     union
@@ -1685,8 +1665,18 @@ public:
     };
 
     byte m_pad_9C390[0x9C3BC - 0x9C390];  // +0x09C390 .. +0x09C3BB
-    dword m_renderCounter;                // +0x09C3BC
-    float m_corners[4][3];                // +0x09C3C0 .. +0x09C3EF
+
+    union
+    {
+        dword m_renderCounter;  // +0x09C3BC
+        dword m_processedTriangles;
+    };
+
+    union
+    {
+        float m_corners[4][3];              // +0x09C3C0 .. +0x09C3EF
+        ENGINE_VECTOR3F m_frustumPlane[4];  // +0x09C3C0 .. +0x09C3EF
+    };
 
     union
     {
@@ -1732,10 +1722,30 @@ public:
 
     float m_invProj[6];                   // +0x09C418 .. +0x09C42F
     byte m_pad_9C430[0x9C448 - 0x9C430];  // +0x09C430 .. +0x09C447
-    float m_tanHalfFov;                   // +0x09C448
-    float m_unk_9C44C;                    // +0x09C44C
-    float m_unk_9C450;                    // +0x09C450
-    float m_unk_9C454;                    // +0x09C454
+
+    union
+    {
+        float m_tanHalfFov;  // +0x09C448
+        float m_planeScaleA;
+    };
+
+    union
+    {
+        float m_unk_9C44C;  // +0x09C44C
+        float m_planeScaleB;
+    };
+
+    union
+    {
+        float m_unk_9C450;  // +0x09C450
+        float m_planeInvA;
+    };
+
+    union
+    {
+        float m_unk_9C454;  // +0x09C454
+        float m_planeInvB;
+    };
 
     union
     {
@@ -1756,8 +1766,17 @@ public:
         };
     };
 
-    byte m_pad_9C47C[0x9C4A0 - 0x9C47C];  // +0x09C47C .. +0x09C49F
-    float m_lightDir[3];                  // +0x09C4A0 .. +0x09C4AB
+    union
+    {
+        byte m_pad_9C47C[0x9C4A0 - 0x9C47C];  // +0x09C47C .. +0x09C49F
+        float m_cameraRotation[3][3];         // +0x09C47C .. +0x09C49B
+    };
+
+    union
+    {
+        float m_lightDir[3];  // +0x09C4A0 .. +0x09C4AB
+        float m_cameraPosition[3];
+    };
 
     union
     {
@@ -1768,6 +1787,8 @@ public:
 
     ENGINE_DATA_TABLE m_dataTable;  // +0x09C4B0 .. +0x09C8D7
 };
+
+#pragma pack(pop)
 
 extern SERVER g_server;
 

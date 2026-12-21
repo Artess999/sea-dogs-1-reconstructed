@@ -36,7 +36,7 @@ ENGINE_RENDER_CACHE::ENGINE_RENDER_CACHE()
 ENGINE_RENDER_CACHE::~ENGINE_RENDER_CACHE()
 {
     int count = m_colorCount;
-    ENGINE_CONTEXT *g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
+    ENGINE *g04 = ViewAs<ENGINE>(lpContext);
     for (int i = 0; i < count; ++i)
         g04->ReleaseSprite(m_entries[i].GetHandle());
 }
@@ -103,8 +103,8 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
     size[2] = m_header[2];
     size[3] = m_header[3];
 
-    ENGINE_CONTEXT *g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
-    ENGINE_CONTEXT *g03 = ViewAs<ENGINE_CONTEXT>(lpContext);
+    ENGINE *g04 = ViewAs<ENGINE>(lpContext);
+    ENGINE *g03 = ViewAs<ENGINE>(lpContext);
     char *error = g04->CreateSprite(&m_currentHandle, (const RECT *)size);
     if (error)
         return -1;
@@ -112,7 +112,7 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
         return -1;
 
     DDSURFACEDESC2 *caps = g03->GetTextureDesc(-1);
-    void *bits = g04->LockSprite(m_currentHandle);
+    void *bits = g04->SpriteLock(m_currentHandle);
     if (!bits)
         return -1;
 
@@ -237,7 +237,7 @@ int ENGINE_RENDER_CACHE::ResetColors()
     int count = m_colorCount;
     m_targetLayer = -2;
 
-    ENGINE_CONTEXT *g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
+    ENGINE *g04 = ViewAs<ENGINE>(lpContext);
     int i;
     for (i = 0; i < count; ++i)
     {

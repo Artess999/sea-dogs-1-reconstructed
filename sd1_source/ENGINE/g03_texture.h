@@ -26,7 +26,7 @@ struct G03_TEX_FILE_HEADER
 
 // Canonical owner class name (G01 lpContext type).
 
-extern ENGINE_CONTEXT *lpContext;  // 0x77DD1C (G01 definition)
+extern ENGINE *lpContext;  // 0x77DD1C (G01 definition)
 
 // Texture statistics globals (reported by 420220 in G02).
 extern int g_textureNameCount;

@@ -139,9 +139,9 @@ public:
 // ---------------------------------------------------------------------------
 // Globals.  Core/shared objects are extern (defined by their owning groups).
 // ---------------------------------------------------------------------------
-extern ENGINE_CONTEXT *lpContext;
+extern ENGINE *lpContext;
 extern SERVER g_server;
-extern ENGINE_CACHE g_geometryCache;
+extern GEOMETRY g_geometryCache;
 extern ENGINE_FONT_MANAGER g_fontManager;
 extern ENGINE_DATA_TABLE g_dataTable;
 extern CSOUND g_sound;

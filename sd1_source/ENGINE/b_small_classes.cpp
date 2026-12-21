@@ -103,7 +103,7 @@ ENGINE_FONT_MANAGER::~ENGINE_FONT_MANAGER()
 // Reference: constructor 0x40EC50, destructor 0x40EC80.
 // ---------------------------------------------------------------------------
 
-ENGINE_CACHE::ENGINE_CACHE()
+GEOMETRY::GEOMETRY()
 {
     m_records[0].m_unk_00 = 0;
     m_records[0].m_unk_04 = 0;
@@ -114,7 +114,7 @@ ENGINE_CACHE::ENGINE_CACHE()
     }
 }
 
-ENGINE_CACHE::~ENGINE_CACHE()
+GEOMETRY::~GEOMETRY()
 {
     for (int i = 0; i < m_records[0].m_unk_00; ++i)
     {

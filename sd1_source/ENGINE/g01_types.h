@@ -16,7 +16,7 @@
 
 // ---------------------------------------------------------------------------
 // G01 local view of the ENGINE types.  The integrator merges the additions
-// (named MCI parameter fields, SERVER / ENGINE_CONTEXT / CSOUND layouts) into
+// (named MCI parameter fields, SERVER / ENGINE / CSOUND layouts) into
 // ENGINE.h.  The layout of every structure below matches ref/ENGINE.exe.
 // ---------------------------------------------------------------------------
 
@@ -113,20 +113,20 @@ void __cdecl TakeScreenshot();                        // 0x4264e0 (G03)
 // Globals.
 // ---------------------------------------------------------------------------
 extern SERVER g_server;                    // 0x77dd28
-extern ENGINE_CONTEXT g_engineContext;     // 0x906390
+extern ENGINE g_engineContext;             // 0x906390
 extern CSOUND g_sound;                     // 0x713488
 extern LOG_OBJECT g_log;                   // 0x9a2c68
 extern API_BASE_CON g_apiBaseCon;          // 0x713478
 extern ENGINE_DATA_TABLE g_dataTable;      // 0x7c8900
 extern ENGINE_RENDER_CACHE g_renderCache;  // 0x7c77a8
 
-extern ENGINE_CONTEXT *lpContext;  // 0x77dd1c
+extern ENGINE *lpContext;          // 0x77dd1c
 extern dword g_lightCache;         // 0x77dd20
 extern LOG_OBJECT *g_logPointer;   // 0x77dd24
 extern LAYER *g_layerList[0x400];  // 0x7c55dc
 
 // Objects already defined by z_entry.cpp.
-extern ENGINE_CACHE g_geometryCache;       // 0x7c9388
+extern GEOMETRY g_geometryCache;           // 0x7c9388
 extern ENGINE_INI_NAME g_iniName;          // 0x7c8d30
 extern ENGINE_FONT_MANAGER g_fontManager;  // 0x711f78
 extern ENGINE_MCI_VIDEO g_mciVideo;        // 0x9a3c70

@@ -75,8 +75,8 @@ struct ENGINE_SPRITE_INSTANCE
 // offsets used by the 2D core are named; the rest is padding.
 struct _DDSURFACEDESC2;
 typedef struct _DDSURFACEDESC2 DDSURFACEDESC2;
-class ENGINE_CONTEXT;
-extern ENGINE_CONTEXT *lpContext;
+class ENGINE;
+extern ENGINE *lpContext;
 
 // Shared scratch vertices (0x44FF58, G12) and area accumulator (0x44D5CC, G04)
 // are declared extern inside g05_gdi.cpp.
@@ -182,7 +182,7 @@ void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE *font, int x, int y, const cha
 
 // 0x13C bytes
 
-extern ENGINE_CACHE g_geometryCache;
+extern GEOMETRY g_geometryCache;
 
 // ---------------------------------------------------------------------------
 // Minimal views of the other groups' canonical classes (only the methods

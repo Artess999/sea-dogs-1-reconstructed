@@ -17,7 +17,7 @@
 // Reconstructed ENGINE server runtime (G02, 0x41EB30..0x422120).
 //
 // Canonical shared object names/types follow G01 (SERVER g_server at 0x77DD28,
-// ENGINE_CONTEXT g_engineContext at 0x906390, etc).  ENGINE_SERVER is the
+// ENGINE g_engineContext at 0x906390, etc).  ENGINE_SERVER is the
 // canonical G02 implementation view (matching the G01 ENGINE_SERVER view of
 // these functions) with verified offsets and size 0x49A80; SERVER is the G01
 // server type used only to call G01-owned SERVER methods.
@@ -106,15 +106,15 @@ dword __stdcall SetClipScaleB(dword value);
 // Canonical shared globals (owned by G01/G03/G06/G09/G12; extern only here).
 // ---------------------------------------------------------------------------
 extern SERVER g_server;
-extern ENGINE_CONTEXT g_engineContext;
-extern ENGINE_CONTEXT *lpContext;
+extern ENGINE g_engineContext;
+extern ENGINE *lpContext;
 extern dword g_lightCache;
 extern LOG_OBJECT *g_logPointer;
 extern char *g_traceBuffer;
 extern dword g_traceLength;
 extern ENGINE_DATA_TABLE g_dataTable;
 extern ENGINE_RENDER_CACHE g_renderCache;
-extern ENGINE_CACHE g_geometryCache;
+extern GEOMETRY g_geometryCache;
 extern ENGINE_INI_NAME g_iniName;
 extern ENGINE_MCI_VIDEO g_mciVideo;
 extern CSOUND g_sound;

@@ -217,6 +217,13 @@ public:
     int ExecuteServerMessage(ENGINE_SERVER_MESSAGE *pMData);   // 0x4133D0
     signed int ProcessMessages();                              // 0x4135D0
 
+    // Entity tree / chain list (G10).
+    int Link(long child_id, long parent_id);  // 0x415120
+    int Unlink(long child_id);                // 0x415390
+    int Build_ChainList(long root_id);        // 0x4155A0
+    int FindRoot(long child_id);              // 0x415640
+    int Add_ChainNode(long root_id);          // 0x415820
+
     // Execution.
     dword Execute(dword DeltaTime);          // 0x413700
     int ExecuteExclusive(dword DeltaTime);   // 0x413870

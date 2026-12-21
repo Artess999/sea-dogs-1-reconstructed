@@ -3,7 +3,7 @@
 #include "g03_texture.h"
 
 // 0x424AB0
-int ENGINE_CONTEXT::GetFreeVideoMemory()
+int ENGINE::GetFreeVideoMemory()
 {
     DDSCAPS2 caps;
     memset(&caps, 0, sizeof(caps));

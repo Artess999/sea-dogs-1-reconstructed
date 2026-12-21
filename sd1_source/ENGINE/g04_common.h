@@ -34,7 +34,7 @@ class LAYER;
 // ---------------------------------------------------------------------------
 // Shared globals owned by G01 (canonical names/types from g01_types.h).
 // ---------------------------------------------------------------------------
-extern ENGINE_CONTEXT *lpContext;  // 0x77DD1C
+extern ENGINE *lpContext;          // 0x77DD1C
 extern SERVER g_server;            // 0x77DD28
 extern dword g_lightCache;         // 0x77DD20 (pointer to G10 ENGINE_LIGHT_CACHE)
 extern LOG_OBJECT *g_logPointer;   // 0x77DD24

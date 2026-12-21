@@ -5,8 +5,8 @@
 // image are listed in manifest_G01.txt).  They live in one translation unit
 // in the reference initializer order.
 // ---------------------------------------------------------------------------
-ENGINE_CONTEXT g_engineContext;           // 0x906390
-ENGINE_CACHE g_geometryCache;             // 0x7c9388
+ENGINE g_engineContext;                   // 0x906390
+GEOMETRY g_geometryCache;                 // 0x7c9388
 ENGINE_RENDER_CACHE g_renderCache;        // 0x7c77a8
 SERVER g_server;                          // 0x77dd28
 CSOUND g_sound;                           // 0x713488
@@ -19,7 +19,7 @@ ENGINE_DATA_TABLE g_dataTable;            // 0x7c8900
 
 // Shared pointer/array globals.  lpContext and g_layerList are set by the
 // server initialisation code in G02/G06.
-ENGINE_CONTEXT *lpContext;  // 0x77dd1c
+ENGINE *lpContext;          // 0x77dd1c
 dword g_lightCache;         // 0x77dd20
 LOG_OBJECT *g_logPointer;   // 0x77dd24
 LAYER *g_layerList[0x400];  // 0x7c55dc

@@ -182,6 +182,6 @@ extern float g_clipTz;   // 0x44D728
 
 extern ENGINE_TRANSFORMED_VERTEX g_transformedVertices[32768];  // 0x591F58
 extern ENGINE_CLIP_COUNTS g_clipCounts;                         // 0x711F6C
-extern ENGINE_CACHE g_geometryCache;                            // 0x7C9388
+extern GEOMETRY g_geometryCache;                                // 0x7C9388
 
 #endif

@@ -174,7 +174,7 @@ int __stdcall G04_IsInstanceVisible(int modelHandle, int coreItemId)
     if (inst == 0)
         return 0;
 
-    ENGINE_CONTEXT *ctx = lpContext;
+    ENGINE *ctx = lpContext;
     float lx = ctx->m_lightDir[0];
     float ly = ctx->m_lightDir[1];
     float lz = ctx->m_lightDir[2];
@@ -204,7 +204,7 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
     if (!G04_IsInstanceVisible(modelHandle, coreItemId))
         return 0;
 
-    ENGINE_CONTEXT *ctx = lpContext;
+    ENGINE *ctx = lpContext;
     dword flags = inst->m_flags;
     float dx = inst->m_posX - ctx->m_camX;
     float dy = inst->m_posY - ctx->m_camY;

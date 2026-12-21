@@ -45,7 +45,7 @@ static void FillSurfaceDesc(DDSURFACEDESC2 *desc, int width, int height, int mip
 }
 
 // 0x424AF0
-int ENGINE_CONTEXT::InitTextureCache()
+int ENGINE::InitTextureCache()
 {
     DDSCAPS2 caps;
     memset(&caps, 0, sizeof(caps));
@@ -77,7 +77,7 @@ int ENGINE_CONTEXT::InitTextureCache()
 }
 
 // 0x424BF0
-int ENGINE_CONTEXT::ReleaseTextures()
+int ENGINE::ReleaseTextures()
 {
     int result = 0;
     for (int i = 0; i < 2048; ++i)
@@ -93,7 +93,7 @@ int ENGINE_CONTEXT::ReleaseTextures()
 }
 
 // 0x424C50
-int ENGINE_CONTEXT::CreateTextureResource(const char *name, int, int width, int height, int format, int *outDataIndex)
+int ENGINE::CreateTexture(const char *name, int, int width, int height, int format, int *outDataIndex)
 {
     char uniqueName[256];
     wsprintfA(uniqueName, g_strTextureFileFormat, name);
@@ -147,7 +147,7 @@ int ENGINE_CONTEXT::CreateTextureResource(const char *name, int, int width, int 
 }
 
 // 0x424E90
-int ENGINE_CONTEXT::LoadTextureResource(const char *fname)
+int ENGINE::CreateTexture(const char *fname)
 {
     char str[256];
     strcpy(str, g_strResourceTexturesDirAlt2);
@@ -220,7 +220,7 @@ int ENGINE_CONTEXT::LoadTextureResource(const char *fname)
 }
 
 // 0x425190
-int ENGINE_CONTEXT::ReleaseLostTextures()
+int ENGINE::ReleaseLostTextures()
 {
     memset(m_textureStages, 0xFF, sizeof(m_textureStages));
     int result = 0;
@@ -243,7 +243,7 @@ int ENGINE_CONTEXT::ReleaseLostTextures()
 }
 
 // 0x4251F0
-int ENGINE_CONTEXT::BindTexture(int texIndex, int stage)
+int ENGINE::BindTexture(int texIndex, int stage)
 {
     if (texIndex == -1)
     {
@@ -490,7 +490,7 @@ int ENGINE_CONTEXT::BindTexture(int texIndex, int stage)
 }
 
 // 0x426050
-int ENGINE_CONTEXT::UpdateTextureCache()
+int ENGINE::UpdateTextureCache()
 {
     DDSCAPS2 caps;
     memset(&caps, 0, sizeof(caps));
@@ -555,7 +555,7 @@ int ENGINE_CONTEXT::UpdateTextureCache()
 }
 
 // 0x426220
-DDSURFACEDESC2 *ENGINE_CONTEXT::GetTextureDesc(int index)
+DDSURFACEDESC2 *ENGINE::GetTextureDesc(int index)
 {
     memset(&g_surfaceDescScratch, 0, sizeof(g_surfaceDescScratch));
     g_surfaceDescScratch.dwSize = sizeof(DDSURFACEDESC2);
@@ -610,7 +610,7 @@ void TakeScreenshot()
     fwrite(header, 0x14, 1, stream);
 
     int pitch = 0;
-    ENGINE_CONTEXT *g04Context = reinterpret_cast<ENGINE_CONTEXT *>(lpContext);
+    ENGINE *g04Context = reinterpret_cast<ENGINE *>(lpContext);
     byte *surface = (byte *)g04Context->LockScreen(&pitch);
     if (!surface)
         return;
