@@ -13,9 +13,9 @@
   with no missing module bodies; `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 78.62% / Progress 78.62%**
-  - **37 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14d7a` bytes on
+  - **Accuracy 78.64% / Progress 78.64%**
+  - **38 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14d8a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **463 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -77,7 +77,13 @@
 - `sd1_source/CORE/i_save.cpp` — `SaveGame` now clears and writes
   **`m_prevLocation` in-place** (no local copy), matching `this + 0xF4`;
   the temp save-file name copy uses `memcpy(..., sizeof(aResourceSavesT))` to
-  match the reference fixed 24-byte copy.  `LoadGame` uses typed player header
+  match the reference fixed 24-byte copy. The land-character save loop keeps
+  the reference's separate `if` selection chains: the `j == zombieEnd` branch
+  runs after the `j == 1` zombie lookup, so with no zombies (`zombieEnd == 1`)
+  the second entry resolves to the `drunkard` window instead of writing an
+  inactive record (saving in the Highrock shipmaster room previously dropped
+  Alexander Bishop, who then vanished after loading that save; SaveGame
+  39.35 -> 41.68, project CORE Accuracy 78.62 -> 78.64). `LoadGame` uses typed player header
   records and typed save buffers. `SetPause`/`SaveGame` message events call
   `FindEntityByName` for the message terminal handle and pass `"s"`, length
   and text to `VAPI_SEND_MESSAGE_OF`. `UpdateLoadingScreen` uses the reference loop/append shape

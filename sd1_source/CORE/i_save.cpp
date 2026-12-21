@@ -616,9 +616,10 @@ int LCORE::SaveGame(const char *file)
                     windowHandle = iface->FindEntityByName(g_zombieWindowDataName, 0);
                 else if (j < zombieEnd)
                     windowHandle = iface->SelectNextEntity();
-                else if (j == zombieEnd)
+
+                if (j == zombieEnd)
                     windowHandle = iface->FindEntityByName(g_drunkardWindowDataName, 0);
-                else
+                else if (j > zombieEnd)
                     windowHandle = iface->SelectNextEntity();
                 int valid = 0;
                 CORE_UI_NODE *node = (CORE_UI_NODE *)iface->GetEntity(windowHandle);
