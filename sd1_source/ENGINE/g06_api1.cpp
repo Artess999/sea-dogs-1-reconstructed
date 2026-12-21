@@ -203,8 +203,8 @@ long API_BASE_CON::CreateEntity(const char *name, const char *category, long unu
 {
     if (m_nLayerIndex < 0)
         return -1;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)layer->CreateEntity(name, category, (int)configId, (int)unused, (int)type, (int)initArg);
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->CreateEntity(name, category, (int)configId, (int)unused,
+                                                                   (int)type, (int)initArg);
 }
 
 dword API_BASE_CON::DeleteEntity(dword handle)
