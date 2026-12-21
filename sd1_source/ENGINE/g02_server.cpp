@@ -1879,7 +1879,7 @@ void *ENGINE_SERVER::GetCoreVisual(int handle)
     LAYER *core = m_cores[index];
     if (!core)
         return 0;
-    return &core->m_coreApi;
+    return &core->m_baseApi;
 }
 
 // ---------------------------------------------------------------------------

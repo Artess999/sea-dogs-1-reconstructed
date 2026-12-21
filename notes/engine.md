@@ -241,6 +241,13 @@ differences are compiler tie-breaks and implementation-detail residues.
   `ENGINE_SERVER::MoveCoreZOrder` (14.58%), `0x40df20`
   `ENGINE_FONT_MANAGER::DrawText` (15.18%), `0x40b940`
   `ENGINE_CONTEXT::BlendRawSprite` (16.56%), and factored helper layout.
+- **`0x421f90` `ENGINE_SERVER::GetCoreVisual` (57.14%)**: the return value
+  is now behaviourally exact (`&core->m_baseApi`, the 95-slot `VAPI` at
+  `LAYER+0x0C`; it previously returned `&core->m_coreApi`, a 45-slot
+  interface, so `CORE::LoadInterface`'s `AddCamera` virtual call read past
+  the vtable and faulted). The row residue is block layout only: the
+  reference places `jne +3; ret 4; add eax, 0xc; ret 4` at the tail, while
+  our build emits the zero-return block at the tail.
 - **Folded VTABLE symbols are build-order sensitive**: the annotation
   markers above must use the exact PDB-selected names. A rebuild after source
   or link-order changes should re-dump the PDB and re-check the six folded
