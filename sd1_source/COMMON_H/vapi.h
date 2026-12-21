@@ -71,7 +71,7 @@ public:
     virtual void *GetGameConfig();
     virtual long ChangeMode(const void *config, long directCopy);
     virtual void GetSetTimeScale(float value, float *oldValue);
-    virtual long CreateEntityObsolete(const char *name, long category, long type);
+    virtual long CreateEntity_By_LogicName(const char *name, long category, long type);
     virtual long CreateEntityDefault(const char *name, long type, long initArg);
     virtual long CreateEntity(const char *name, const char *category, long unused, long configId, long type,
                               long initArg);

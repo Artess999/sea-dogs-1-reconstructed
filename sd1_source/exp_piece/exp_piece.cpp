@@ -194,7 +194,7 @@ dword EXP_PIECE::Execute(dword delta)
             dword fireHandle = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(
                 m_api, 0x0E, 0, 0, "lfff", (long)out[3], (double)(oldPos.x + (pos.x - oldPos.x) * fraction),
                 (double)(oldPos.y + (pos.y - oldPos.y) * fraction), (double)(oldPos.z + (pos.z - oldPos.z) * fraction));
-            m_api->CreateEntityObsolete("fire", 40, fireHandle);
+            m_api->CreateEntity_By_LogicName("fire", 40, fireHandle);
         }
 
         EXP_VEC normal;
@@ -219,7 +219,7 @@ dword EXP_PIECE::Execute(dword delta)
         (VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0);
         dword fountainHandle = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x0E, 0, 0, "ff", (double)m_value[0],
                                                                             (double)m_value[2]);
-        m_api->CreateEntityObsolete("fountain", 40, fountainHandle);
+        m_api->CreateEntity_By_LogicName("fountain", 40, fountainHandle);
     }
 
     if (pos.y < 0.0f || m_lifetimeMs < 0)
