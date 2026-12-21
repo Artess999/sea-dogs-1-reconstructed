@@ -74,13 +74,6 @@ ENGINE::~ENGINE()  // 0x41e280
 {
 }
 
-// Virtual slot 1 of ENGINE (reference 0x4088d0).
-const char *ENGINE::SetDisplayMode(int mode, int width, int height, int depth, int flags, HWND hwnd)
-{
-    EngineRenderDevice *dev = reinterpret_cast<EngineRenderDevice *>(this);
-    return dev->InitializeDirect3D(mode, width, height, depth, (dword)flags, hwnd);
-}
-
 // 0x4180a0: queue a rectangle/entity command through the render subsystem.
 dword ENGINE::SendEntityCommand(dword vertices, int vertexCount, dword textureId)
 {

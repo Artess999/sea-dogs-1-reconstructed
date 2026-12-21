@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (functional first pass + review fixes complete; accuracy
 closure pending). All callable reference module bodies have a recompiled
-counterpart, all 12 reference vtables match at 100%, and remaining row
+counterpart, all 13 reference vtables match at 100%, and remaining row
 differences are compiler tie-breaks and implementation-detail residues.
 
 ## Toolchain and build configuration
@@ -55,7 +55,7 @@ differences are compiler tie-breaks and implementation-detail residues.
     and writes vertex color fields `+0x40c/+0x410/+0x414/+0x418` stride 0x20;
     temp/glyph/clip rects are `+0x4c4/+0x4d4/+0x4e4`.
 - `/OPT:ICF` + `/O2` default function-level COMDAT reproduces the reference's
-  folded identical virtual/default stubs and yields **12/12 vtables at 100%**.
+  folded identical virtual/default stubs and yields **13/13 vtables at 100%**.
   `/Gy-` is not accepted by VC6 (`D4002 ignoring unknown option '/G-'`), and
   `/Od /Ox` without `/Gy` leaves the vtables partial; do not use those.
 - Folded-stub matching in source:
@@ -71,8 +71,8 @@ differences are compiler tie-breaks and implementation-detail residues.
   `ICoreApi::AddLight`/`ICoreApi::ResetLayerLights` (the `/Ow` build folds
   `IEngineApi::GetLayerId` and `IRenderApi::BeginFrame` onto those same
   addresses), and the symbol markers are `0x401090` (`?WrapText@IEngineApi@@UAEJJPAPAXPBD@Z`),
-  `0x401d80` (`?ProcessMessage@ENGINE_API_OBJECT@@UAEKPAE@Z`), `0x410b70`
-  (`??1ENGINE_INI_NAME@@QAE@XZ`), `0x411980` (`?UnknownStub15@IEngineApi@@UAEKK@Z`),
+  `0x401d80` (`?Execute@ENGINE_API_OBJECT@@UAEKK@Z`), `0x410b70`
+  (`?Engine_Trace@@YAXPAXPBDZZ`), `0x411980` (`?UnknownStub15@IEngineApi@@UAEKK@Z`),
   `0x4119a0` (`?SetFontClipRect@IEngineApi@@UAEXURECT_F@@K@Z`), `0x4119b0`
   (`?GetWindowHandle@IEngineApi@@UAEKXZ`), `0x4119c0` (`?MeasureWord@IEngineApi@@UAEJJPBD@Z`),
   `0x4119d0` (`?UnloadByName@IEngineApi@@UAEXPBD0@Z`), `0x4119e0`
@@ -84,7 +84,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   (`?SetFontColor@IEngineApi@@UAEXJJJ@Z`), `0x411a60` (`?SetCoreState@IEngineApi@@UAEJJJJJ@Z`),
   `0x411a70` (`?SetEvent@IEngineApi@@UAEJJJJJJ@Z`), `0x411c00`
   (`?SetSoundParams@ISoundApi@@UAEXKKKKKK@Z`), `0x411c10`
-  (`?GetMusicProgress@ISoundApi@@UAEMK@Z`). If build flags or object/COMDAT order
+  (`?GetAnimTime@ICoreApi@@UAEMM@Z`). If build flags or object/COMDAT order
   change, remap to the new PDB `decorated_name` before measuring vtables.
 - Source layout: existing `ENGINE.h`, `a_idf.cpp`, `b_small_classes.cpp`,
   `d_strings.cpp`, `ENGINE_strings.h`, plus reconstructed groups
@@ -107,10 +107,10 @@ differences are compiler tie-breaks and implementation-detail residues.
   resolve as `g_server+offset`, matching the reconstructed field accesses.
   `g_clipScaleB` at `0x711f70` is the single storage written by
   `SetGlobal711F70`; `g_alphaRamp` owns `0x44d710` and points at `g_gammaRamp`.
-- **12 VTABLE markers**: `ENGINE_API_OBJECT`, `ENGINE_BASE`,
+- **13 VTABLE markers**: `ENGINE_API_OBJECT`, `ENGINE_BASE`,
   `ENGINE_FONT_MANAGER`, `ENGINE_IDF`, `ENGINE_SOUND_API`, `ENGINE_CORE_API`,
   `ENGINE_2D_API`, `API_BASE_CON`, `IEngineApi`, `IRenderApi`, `ICoreApi`,
-  `ISoundApi`.
+  `ISoundApi`, `ENGINE` (0x431C90).
 - Coverage-gap evidence from `ref/rea/ida/ENGINE/coverage.json`: 17 gap rows
   start in padding, body-split tails, or switch/pointer tables; all 17 start
   addresses are documented in the catalogue. No unannotated game body remains.
@@ -479,17 +479,32 @@ differences are compiler tie-breaks and implementation-detail residues.
   it) were checked for missing branches/calls/fields/arguments; no remaining
   behavioral omission found beyond the fixes above. Remaining low scores are
   compiler scheduling/register/factored-layout residues, not missing bodies.
+- `ENGINE::ENGINE` (`0x41E240`) and `ENGINE::~ENGINE` (`0x41E280`) now match
+  100%. The constructor was already behaviourally complete: the implicit
+  `ENGINE_DATA_TABLE` member construction calls `FontTextureCache::Initialize`
+  at `+0x9C4B0`. The missing piece was cataloguing the `ENGINE` vtable at
+  `0x431C90`; its slot `+4` pointed directly at the reference body `0x4088D0`.
+  Removed the extra `ENGINE::SetDisplayMode` wrapper and moved the body to
+  `ENGINE::SetDisplayMode` (`?SetDisplayMode@ENGINE@@UAEPBDHHHHHPAUHWND__@@@Z`).
+  The move exposed naming/type drift: `ENGINE` now uses the reference semantic
+  fields `m_vidMemCaps10002000Free`/`m_vidMemCaps1000Free` and `m_is565` at
+  `+0x9C370`; its primary/render/zbuffer surfaces are `IDirectDrawSurface4 *`
+  (matching `IDirectDraw4::CreateSurface` and `IDirect3D3::CreateDevice`).
+  The three folded-stub markers whose PDB-selected names changed with the
+  rebuild were remapped (`0x401d80`, `0x410b70`, `0x411c10`). Accuracy/Progress
+  is **80.92%**, Implemented **541/541**, 13/13 vtables 100%, `.text` parity
+  `0x2af3a`.
 
 ## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX /Ow`, default ICF)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **80.80%**, Progress **80.80%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 342 of 553 total rows (330 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
-| vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
+| `reccmp --nolib` | Accuracy **80.92%**, Progress **80.92%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 345 of 554 total rows (332 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2af6a bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2af3a bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
@@ -497,7 +512,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 80.80%**: every body has a recompiled counterpart and
+- **Function accuracy 80.92%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),

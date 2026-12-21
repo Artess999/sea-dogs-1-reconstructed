@@ -214,7 +214,7 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
         if (hr != 0)
             return DirectDrawErrorMessage(hr);
 
-        IDirectDrawSurface7 *surface = (IDirectDrawSurface7 *)m_sprites[index];
+        IDirectDrawSurface4 *surface = (IDirectDrawSurface4 *)m_sprites[index];
         hr = surface->Lock(0, &desc, 1, 0);
         if (hr != 0)
             return DirectDrawErrorMessage(hr);
@@ -324,7 +324,7 @@ char *ENGINE::CreateSprite(int *outIndex, const RECT *rect)
     if (hr != 0)
         return DirectDrawErrorMessage(hr);
 
-    IDirectDrawSurface7 *surface = (IDirectDrawSurface7 *)m_sprites[index];
+    IDirectDrawSurface4 *surface = (IDirectDrawSurface4 *)m_sprites[index];
     DDCOLORKEY colorKey;
     // The reference initializes only the low color-space value (0x40AC4C).
     colorKey.dwColorSpaceLowValue = 0;
@@ -359,7 +359,7 @@ void ENGINE::ReleaseSprite(int index)
         throw (char *)g_strAttemptReleaseSystemLockedSprite;
     if (m_spriteFlags[index] == 0)
     {
-        IDirectDrawSurface7 *surface = (IDirectDrawSurface7 *)m_sprites[index];
+        IDirectDrawSurface4 *surface = (IDirectDrawSurface4 *)m_sprites[index];
         surface->Release();
     }
     else
@@ -384,7 +384,7 @@ RECT *ENGINE::GetSpriteRect(RECT *outRect, int index)
         DDSURFACEDESC2 desc;
         memset(&desc, 0, sizeof(desc));
         desc.dwSize = sizeof(DDSURFACEDESC2);
-        IDirectDrawSurface7 *surface = (IDirectDrawSurface7 *)m_sprites[index];
+        IDirectDrawSurface4 *surface = (IDirectDrawSurface4 *)m_sprites[index];
         surface->GetSurfaceDesc(&desc);
         outRect->left = 0;
         outRect->top = 0;
@@ -410,7 +410,7 @@ int ENGINE::GetSpriteLineSize(int index)
     DDSURFACEDESC2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(DDSURFACEDESC2);
-    IDirectDrawSurface7 *surface = (IDirectDrawSurface7 *)m_sprites[index];
+    IDirectDrawSurface4 *surface = (IDirectDrawSurface4 *)m_sprites[index];
     surface->GetSurfaceDesc(&desc);
     return desc.lPitch;
 }
@@ -433,7 +433,7 @@ void ENGINE::DrawSpriteProjected(int index, float leftFrac, float topFrac, float
     DDSURFACEDESC2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(DDSURFACEDESC2);
-    IDirectDrawSurface7 *sourceSurface = (IDirectDrawSurface7 *)m_sprites[index];
+    IDirectDrawSurface4 *sourceSurface = (IDirectDrawSurface4 *)m_sprites[index];
     sourceSurface->GetSurfaceDesc(&desc);
 
     int left = (int)((float)m_width * leftFrac);
@@ -471,25 +471,25 @@ void ENGINE::DrawSpriteBlend(int destId, int srcId, RECT *destRect, RECT *srcRec
     if (srcId >= 0 && m_sprites[srcId] == 0)
         return;
 
-    IDirectDrawSurface7 *srcSurface;
+    IDirectDrawSurface4 *srcSurface;
     if (srcId >= 0)
-        srcSurface = (IDirectDrawSurface7 *)m_sprites[srcId];
+        srcSurface = (IDirectDrawSurface4 *)m_sprites[srcId];
     else if (srcId == -1)
         srcSurface = m_primarySurface;
     else if (srcId == -2)
         srcSurface = m_renderSurface;
     else
-        srcSurface = (IDirectDrawSurface7 *)srcRect;
+        srcSurface = (IDirectDrawSurface4 *)srcRect;
 
-    IDirectDrawSurface7 *destSurface;
+    IDirectDrawSurface4 *destSurface;
     if (destId >= 0)
-        destSurface = (IDirectDrawSurface7 *)m_sprites[destId];
+        destSurface = (IDirectDrawSurface4 *)m_sprites[destId];
     else if (destId == -1)
         destSurface = m_primarySurface;
     else if (destId == -2)
         destSurface = m_renderSurface;
     else
-        destSurface = (IDirectDrawSurface7 *)srcRect;
+        destSurface = (IDirectDrawSurface4 *)srcRect;
 
     dword bltFlags = 0;
     if ((flags & 1) != 0)
@@ -518,7 +518,7 @@ void ENGINE::DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect, dword f
     DDSURFACEDESC2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(DDSURFACEDESC2);
-    IDirectDrawSurface7 *sourceSurface = (IDirectDrawSurface7 *)m_sprites[srcId];
+    IDirectDrawSurface4 *sourceSurface = (IDirectDrawSurface4 *)m_sprites[srcId];
     sourceSurface->GetSurfaceDesc(&desc);
 
     RECT srcCopy = *srcRect;
@@ -579,13 +579,13 @@ void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(DDSURFACEDESC2);
 
-    IDirectDrawSurface7 *target;
+    IDirectDrawSurface4 *target;
     if (destId == -1)
         target = m_renderSurface;
     else if (destId == -2)
         target = m_primarySurface;
     else
-        target = (IDirectDrawSurface7 *)m_sprites[destId];
+        target = (IDirectDrawSurface4 *)m_sprites[destId];
 
     if (target->Lock(0, &desc, 1, 0) != 0)
         return;
@@ -704,11 +704,11 @@ int ENGINE::FillSprite(int index, dword color)
 {
     if (index < 0x400)
     {
-        IDirectDrawSurface7 *surface;
+        IDirectDrawSurface4 *surface;
         if (index < 0)
             surface = m_renderSurface;
         else
-            surface = (IDirectDrawSurface7 *)m_sprites[index];
+            surface = (IDirectDrawSurface4 *)m_sprites[index];
         DDBLTFX fx;
         fx.dwSize = sizeof(DDBLTFX);
         fx.dwFillColor = color;
@@ -748,7 +748,7 @@ void *ENGINE::SpriteLock(int id)
         DDSURFACEDESC2 desc;
         memset(&desc, 0, sizeof(desc));
         desc.dwSize = sizeof(DDSURFACEDESC2);
-        IDirectDrawSurface7 *surface = (IDirectDrawSurface7 *)m_sprites[id];
+        IDirectDrawSurface4 *surface = (IDirectDrawSurface4 *)m_sprites[id];
         if (surface->Lock(0, &desc, 1, 0) != 0)
             return 0;
         return desc.lpSurface;
@@ -786,7 +786,7 @@ int ENGINE::UnlockSprite(int index, int)
 
     if ((m_spriteFlags[index] & 1) == 0)
     {
-        IDirectDrawSurface7 *surface = (IDirectDrawSurface7 *)m_sprites[index];
+        IDirectDrawSurface4 *surface = (IDirectDrawSurface4 *)m_sprites[index];
         result = surface->Unlock(0);
     }
     return result;
@@ -942,9 +942,9 @@ int ENGINE::ReleaseSpriteDC(int index, HDC hdc)
     if (index < -1 || index >= 0x400)
         return index;
 
-    IDirectDrawSurface7 *surface = 0;
+    IDirectDrawSurface4 *surface = 0;
     if (index >= 0)
-        surface = (IDirectDrawSurface7 *)m_sprites[index];
+        surface = (IDirectDrawSurface4 *)m_sprites[index];
     if (surface != 0)
         return surface->ReleaseDC(hdc);
     return m_renderSurface->ReleaseDC(hdc);
@@ -955,9 +955,9 @@ void *ENGINE::GetSpriteDC(int index)
     if (index < -1 || index >= 0x400)
         return 0;
 
-    IDirectDrawSurface7 *surface = 0;
+    IDirectDrawSurface4 *surface = 0;
     if (index >= 0)
-        surface = (IDirectDrawSurface7 *)m_sprites[index];
+        surface = (IDirectDrawSurface4 *)m_sprites[index];
     if (surface == 0)
         surface = m_renderSurface;
 

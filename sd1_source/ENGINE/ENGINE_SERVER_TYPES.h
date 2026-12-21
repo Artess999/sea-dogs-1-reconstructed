@@ -782,7 +782,6 @@ struct EngineTexSlot
 class EngineRenderDevice
 {
 public:
-    char *InitializeDirect3D(int adapterIndex, int width, int height, int colorDepth, dword flags, HWND hwnd);
     char *ResetDirect3D(int width, int height);
     void ShutdownDirect3D();
     void FlipToGDISurface();
@@ -1557,9 +1556,9 @@ public:
     };
 
     IDirectDraw4 *m_ddraw;                  // +0x090164
-    IDirectDrawSurface7 *m_primarySurface;  // +0x090168
-    IDirectDrawSurface7 *m_renderSurface;   // +0x09016C
-    IDirectDrawSurface7 *m_zbufferSurface;  // +0x090170
+    IDirectDrawSurface4 *m_primarySurface;  // +0x090168
+    IDirectDrawSurface4 *m_renderSurface;   // +0x09016C
+    IDirectDrawSurface4 *m_zbufferSurface;  // +0x090170
 
     union
     {
@@ -1602,8 +1601,8 @@ public:
 
     IDirect3DViewport3 *m_viewport;       // +0x09C180
     IDirectDrawClipper *m_clipper;        // +0x09C184
-    dword m_vidmemTotal;                  // +0x09C188
-    dword m_vidmemFree;                   // +0x09C18C
+    dword m_vidMemCaps10002000Free;       // +0x09C188
+    dword m_vidMemCaps1000Free;           // +0x09C18C
     dword m_unk_9C190;                    // +0x09C190
     GUID m_deviceGuids[4];                // +0x09C194 .. +0x09C1D3
     char *m_deviceNames;                  // +0x09C1D4
@@ -1621,6 +1620,7 @@ public:
     union
     {
         dword m_unk_9C370;
+        dword m_is565;
         int m_flipScreen;
     };
 

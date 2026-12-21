@@ -30,36 +30,35 @@ void EngineRenderDevice::FlipToGDISurface()
 // Reference 0x4088D0: create DirectDraw/Direct3D objects and the initial
 // render targets.
 // ---------------------------------------------------------------------------
-char *EngineRenderDevice::InitializeDirect3D(int adapterIndex, int width, int height, int colorDepth, dword flags,
-                                             HWND hwnd)
+const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int colorDepth, int flags, HWND hwnd)
 {
     m_flags = flags;
     m_width = width;
     m_hwnd = hwnd;
-    m_halfWidth = (float)(width / 2);
+    m_centerX = (float)(width / 2);
     m_height = height;
-    m_halfHeight = (float)(height / 2);
-    m_unk_9C38C = 1.0f;
-    m_unk_9C4AC = 0.05f;
+    m_centerY = (float)(height / 2);
+    m_projScale = 1.0f;
+    m_gamma = 0.05f;
     g_alphaRamp = (byte *)g_gammaRamp;
 
     float wf = (float)width;
     float hf = (float)height;
     ViewAs<ENGINE>(this)->SetProjection(1.2272952f, wf - 1.0f, hf - 51.0f, wf * 0.5f - 0.5f, hf * 0.5f - 25.5f);
 
-    m_gamma = 0;
+    m_gammaControl = 0;
     m_device = 0;
     m_viewport = 0;
     m_renderSurface = 0;
     m_primarySurface = 0;
     m_d3d = 0;
     m_ddraw = 0;
-    m_unk_9C36C = 0;
+    m_lockedScreen = 0;
 
     memset(m_modelPtrs, 0, sizeof(m_modelPtrs));
     for (int i = 0; i < 0x800; ++i)
-        m_texSlots[i].m_ptr = 0;
-    memset(m_texSlots, 0, sizeof(m_texSlots));
+        m_textures[i].m_data = 0;
+    memset(m_textures, 0, sizeof(m_textures));
 
     HRESULT hr = CoInitialize(0);
     if (hr)
@@ -69,7 +68,7 @@ char *EngineRenderDevice::InitializeDirect3D(int adapterIndex, int width, int he
     if (hr)
         return DirectDrawErrorMessage(hr);
 
-    hr = m_ddraw->lpVtbl->Initialize(m_ddraw, &m_adapterGuids[adapterIndex]);
+    hr = m_ddraw->lpVtbl->Initialize(m_ddraw, &m_deviceGuids[adapterIndex]);
     if (hr)
         return DirectDrawErrorMessage(hr);
 
@@ -325,7 +324,8 @@ char *EngineRenderDevice::InitializeDirect3D(int adapterIndex, int width, int he
     memset(g_alphaRamp, 0xFF, 0x10000);
     SetClipScaleB(0x43800000u);
 
-    hr = m_primarySurface->lpVtbl->QueryInterface(m_primarySurface, g_guidDirectDrawGammaControl, (void **)&m_gamma);
+    hr = m_primarySurface->lpVtbl->QueryInterface(m_primarySurface, g_guidDirectDrawGammaControl,
+                                                  (void **)&m_gammaControl);
     if (hr)
         return DirectDrawErrorMessage(hr);
     return 0;
