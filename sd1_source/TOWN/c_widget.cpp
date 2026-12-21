@@ -106,7 +106,7 @@ int TWN_BUTTON::Setup(int id, RECT *rect, int state, int flags, int callback, in
 }
 
 // 0x1000AAC0 (slot 1)
-void TWN_BUTTON::GetCallback()
+void TWN_BUTTON::Update()
 {
     if (m_enabled)
     {
@@ -127,7 +127,7 @@ void TWN_BUTTON::SetState(int state)
     m_state = state;
     m_result = 0;
     m_dragStep = 0;
-    GetCallback();
+    Update();
 }
 
 // 0x1000AB20
@@ -140,7 +140,7 @@ void TWN_BUTTON::SetEnabledState(int enabled)
             m_state = 0;
             m_result = 0;
             m_dragStep = 0;
-            GetCallback();
+            Update();
         }
     }
     else
@@ -151,7 +151,7 @@ void TWN_BUTTON::SetEnabledState(int enabled)
             m_result = 0;
             m_dragStep = 0;
             m_dragging = 0;
-            GetCallback();
+            Update();
         }
     }
 }
@@ -166,7 +166,7 @@ void TWN_BUTTON::SetActive(int active)
             m_state = 0;
     }
     m_result = 0;
-    GetCallback();
+    Update();
 }
 
 // 0x1000ABA0 (slot 3)
@@ -203,7 +203,7 @@ int TWN_BUTTON::Process(POINT *pt, int msg, int wParam, int lParam)
                     m_dragAccum += wParam;
                     m_dragOffset = wParam + dragRemainder;
                 }
-                GetCallback();
+                Update();
                 m_dragStep = 0;
             }
             return 0;
@@ -217,13 +217,13 @@ int TWN_BUTTON::Process(POINT *pt, int msg, int wParam, int lParam)
                 if (hover == 1)
                     hover = (m_flags & 2) != 0;
                 m_state = hover;
-                GetCallback();
+                Update();
             }
             if (!m_dragging)
                 return 0;
             if (m_state != 2 && m_state != 1)
                 return 0;
-            GetCallback();
+            Update();
             return 0;
         }
 
@@ -249,7 +249,7 @@ int TWN_BUTTON::Process(POINT *pt, int msg, int wParam, int lParam)
             if (::PtInRect(&m_rect, *pt) && m_dragging)
             {
                 m_result = 1;
-                GetCallback();
+                Update();
             }
             Process(pt, 512, wParam, lParam);
             m_dragging = 0;
@@ -303,8 +303,8 @@ int TWN_TEXTPANEL::Setup(int tag, RECT *rect, const char *fontName, int fontSize
     memset(m_text, 0, 0x1000);
     memset(m_lines, 0, 0x1800);
     m_inputActive = 0;
-    m_scrollOffset = 0;
-    m_maxHeight = (m_rect.right - m_rect.left) - 6;
+    m_inputEnabled = 0;
+    m_maxWidth = (m_rect.right - m_rect.left) - 6;
     m_color = 0xCEFFFF;
     return 1;
 }
@@ -444,7 +444,7 @@ int TWN_TEXTPANEL::SetText(char *text)
     m_topLine = 0;
     m_cursor = 0;
     if (m_enabled)
-        GetCallback();
+        Update();
     return 0;
 }
 
@@ -455,7 +455,7 @@ void TWN_TEXTPANEL::SetActive(int active)
     {
         m_enabled = active;
         if (active)
-            GetCallback();
+            Update();
     }
 }
 
@@ -612,11 +612,11 @@ void TWN_TEXTPANEL::OnEvent()
         m_blinkState = 0;
         m_redraw = 1;
     }
-    GetCallback();
+    Update();
 }
 
 // 0x1000B3D0 (slot 1)
-void TWN_TEXTPANEL::GetCallback()
+void TWN_TEXTPANEL::Update()
 {
     if (m_enabled)
     {
@@ -625,13 +625,13 @@ void TWN_TEXTPANEL::GetCallback()
             int computedLineCount;
             if (m_mode == 0)
             {
-                computedLineCount = Layout(21, m_text, m_maxHeight);
+                computedLineCount = Layout(21, m_text, m_maxWidth);
             }
             else
             {
                 memset(m_maskedText, 0x2A, strlen(m_text));
                 m_maskedText[strlen(m_text)] = 0;
-                computedLineCount = Layout(21, m_maskedText, m_maxHeight);
+                computedLineCount = Layout(21, m_maskedText, m_maxWidth);
             }
             m_lineCount = computedLineCount;
             m_relayout = 0;
@@ -693,7 +693,7 @@ int TWN_TEXTPANEL::Process(POINT *pt, int event, int wParam, int lParam)
             }
             break;
         case 0x100:
-            if (m_scrollOffset)
+            if (m_inputEnabled)
             {
                 m_relayout = 1;
                 HandleKey(wParam);
@@ -702,11 +702,11 @@ int TWN_TEXTPANEL::Process(POINT *pt, int event, int wParam, int lParam)
                     m_blinkState = 1;
                     m_redraw = 1;
                 }
-                GetCallback();
+                Update();
             }
             break;
         case 0x102:
-            if (m_scrollOffset)
+            if (m_inputEnabled)
             {
                 m_relayout = 1;
                 InputChar((unsigned int)wParam);
@@ -733,7 +733,7 @@ int TWN_TEXTPANEL::Process(POINT *pt, int event, int wParam, int lParam)
             if (PointInRect((RECT *)pt, &m_rect))
             {
                 m_result = 1;
-                GetCallback();
+                Update();
                 return 1;
             }
             break;
@@ -742,7 +742,7 @@ int TWN_TEXTPANEL::Process(POINT *pt, int event, int wParam, int lParam)
             {
                 m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
                 m_result = 100;
-                GetCallback();
+                Update();
                 return 1;
             }
             break;
@@ -750,6 +750,6 @@ int TWN_TEXTPANEL::Process(POINT *pt, int event, int wParam, int lParam)
             break;
     }
     if (m_redraw)
-        GetCallback();
+        Update();
     return 0;
 }

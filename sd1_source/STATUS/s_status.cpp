@@ -12,7 +12,7 @@
 #include "s_stuff.h"
 #include "message_cursor.h"
 
-// 0x100128E0 (empty helper folded with CCustomControl::SetEnabled)
+// 0x100128E0 (empty helper folded with CScroll::SetEnabled)
 void __fastcall STATUS_DrawFrame(const char *app, const char *key, int surface)
 {
 }
@@ -213,7 +213,7 @@ dword STATUS::Execute(dword DeltaTime)
                 g_playerGoldPtr = &player->m_items[0];
                 strcpy(g_playerTitle, player->m_title);
                 g_playerCrewPtr = &player->m_crewCur;
-                g_playerMonthPtr = &player->m_rankNum;
+                g_playerRankNumPtr = &player->m_rankNum;
 
                 int shipIndex = -1;
                 if (g_data)
@@ -229,7 +229,7 @@ dword STATUS::Execute(dword DeltaTime)
                 }
                 g_partyShipIndex = shipIndex;
 
-                list = player->m_tavernList;
+                list = player->m_pWorldTable;
             }
             catch (int errorCode)
             {

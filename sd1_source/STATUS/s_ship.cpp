@@ -64,7 +64,7 @@ dword CSShip::Init()
         m_backgroundSurface = LoadTextureName(g_path->GetString(g_strSShip, g_strBackground_2), g_scratchBuffer);
         m_offsetX = 0;
         m_offsetY = 0;
-        m_wrapper->SetCallback(0, 0);
+        m_wrapper->SetMousePosition(0, 0);
         m_screenRect = g_screenRect;
         m_canvasSurface = (int)CreateSurface(&m_screenRect);
         dword copySurface = CreateSurface(&m_screenRect);
@@ -107,7 +107,7 @@ dword CSShip::Init()
         STATUS_GetIniRect(g_strSShip_8, g_strRamka_1, -1, 0, 0, m_backgroundSurface, 0);
 
         m_editChar = STATUS_CreateEdit(g_strSShip_9, g_strEditChar, m_backgroundSurface, 0, 0, this, m_wrapper);
-        m_editChar->SetScrollOffset(0);
+        m_editChar->SetInputEnabled(0);
         m_editHullPercent = STATUS_CreateEdit(g_strSShip_10, g_strEditHullPercent, m_backgroundSurface, 0,
                                               (int)EditHelpCallback, this, m_wrapper);
         m_editRigPercent = STATUS_CreateEdit(g_strSShip_11, g_strEditRigPercent, m_backgroundSurface, 0,
@@ -162,7 +162,7 @@ dword CSShip::Init()
                                                (int)EditHelpCallback, this, m_wrapper);
         m_editShipName = STATUS_CreateEdit(g_strSShip_41, g_strEditShipName, m_backgroundSurface, 0,
                                            (int)EditShipNameCallback, this, m_wrapper);
-        m_editShipName->SetScrollOffset(1);
+        m_editShipName->SetInputEnabled(1);
         m_editShipName->SetMaxLen(32);
         m_editCannon = STATUS_CreateEdit(g_strSShip_42, g_strEditCannon, m_backgroundSurface, 0, (int)EditHelpCallback,
                                          this, m_wrapper);
@@ -254,15 +254,15 @@ dword CSShip::Start()
         player->m_hullRatio = hullRatio;
         m_hullPercent = (int)(hullRatio * g_percentScale + g_half);
 
-        if (player->m_weaponCount <= 0)
-            player->m_weaponCount = 16;
+        if (player->m_maxRig <= 0)
+            player->m_maxRig = 16;
         float total = g_zeroFloat;
-        for (int iWeapon = 0; iWeapon < player->m_weaponCount; ++iWeapon)
+        for (int iWeapon = 0; iWeapon < player->m_maxRig; ++iWeapon)
         {
             float value = g_zeroFloat;
             for (int iBit = 0; iBit < 32; ++iBit)
             {
-                if (((player->m_weaponMasks[iWeapon] >> iBit) & 1) == 0)
+                if (((player->m_rigDamage[iWeapon] >> iBit) & 1) == 0)
                     value = value + g_oneFloat;
             }
             value = (value * g_riggingBitScale - weaponFraction) * rigScale;
@@ -270,11 +270,11 @@ dword CSShip::Start()
                 value = g_zeroFloat;
             total = total + value;
         }
-        m_rigPercent = (int)(total / (float)player->m_weaponCount * g_percentScale + g_half);
+        m_rigPercent = (int)(total / (float)player->m_maxRig * g_percentScale + g_half);
 
         BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
         m_editShipName->SetText(player->m_shipName);
-        m_editShipName->SetScrollOffset(g_partyIndex == 0);
+        m_editShipName->SetInputEnabled(g_partyIndex == 0);
         m_wrapper->RemoveWidget(m_editShipName);
         m_editShipName->m_activeLine = 0;
         m_editShipName->m_cursor = (int)strlen(m_editShipName->m_text);
@@ -337,14 +337,14 @@ void CSShip::DrawInfo()
         sprintf(buffer, g_strFormatParenFraction, player->m_hullCur, ship->m_hitpoint, m_textHP);
         m_editHullHP->SetText(buffer);
 
-        if (player->unk_7F4 <= g_zeroFloat || player->m_weaponCount <= 0)
+        if (player->m_curRig <= g_zeroFloat || player->m_maxRig <= 0)
         {
             sprintf(buffer, g_strFormatParenFraction_1, 650 * m_rigPercent / 100, 650, m_textHP);
         }
         else
         {
-            int maxRig = (int)((double)player->m_weaponCount * player->unk_7F8 * g_percentScale);
-            int curRig = (int)((double)player->m_weaponCount * g_percentScale);
+            int maxRig = (int)((double)player->m_maxRig * player->m_rigRatio * g_percentScale);
+            int curRig = (int)((double)player->m_maxRig * g_percentScale);
             sprintf(buffer, g_strFormatParenFraction_0, maxRig, curRig, m_textHP);
         }
         m_editRigHP->SetText(buffer);

@@ -68,7 +68,7 @@ left slots 3 and 5 at the base bodies and the table at 77.78%; with
 | +0x10EC | `ws_background` handle (`v35("ws_background", 0x40, 0)`) |
 | +0x10F0 | zeroed in `Init` |
 
-`Init` also computes `*(float *)0x10007908 = (float)m_10C8[0] * 0.0027f` (the
+`Init` also computes `*(float *)0x10007908 = (float)m_screenWidth[0] * 0.0027f` (the
 caption height is a **module-level** float, not a member) and keeps
 `*(void **)0x10007900 = m_api->v13(0)` (another module-level pointer).
 
@@ -116,12 +116,12 @@ and both the rows and the table line up. `SetBox` (0x10001070) is a free `__fast
   5 right/bottom) and `a/b` = the corner being painted (0/0, 0/1, 1/0, 1/0, 0/1,
   1/1).
 - **`SetText()`** (0x100015f0, no arguments) recomputes `m_rect.bottom`
-  (flags 0x80/2/4: font height, `m_10CC * 0.0054 + 8`, `fontHeight*2 + 4`), then
-  with flag 0x100 `m_rect.right = m_rect.left + (m_10C8 * 0.0054 + 4 or 0) +
-  (v17(0, text) + 12)`, and finally divides both into `m_textRect` by `m_10C8`
-  and `m_10CC` before handing it out as the 0x387 `"s"` payload.
+  (flags 0x80/2/4: font height, `m_screenHeight * 0.0054 + 8`, `fontHeight*2 + 4`), then
+  with flag 0x100 `m_rect.right = m_rect.left + (m_screenWidth * 0.0054 + 4 or 0) +
+  (v17(0, text) + 12)`, and finally divides both into `m_textRect` by `m_screenWidth`
+  and `m_screenHeight` before handing it out as the 0x387 `"s"` payload.
 - **`f4`** (0x100013f0) is the visible pass: `v23(rect, 0)`, the 0x2/0x4 top
-  adjustments (`m_10CC * 0.0027 + 4`, `fontHeight*2`), then for state 1/2 a
+  adjustments (`m_screenHeight * 0.0027 + 4`, `fontHeight*2`), then for state 1/2 a
   border box inset by 3 and 1 pixels drawn as two `v12` calls of three faces, and
   the centred text through `v17`/`v21` (font 0 when `m_108C == 1`, else 1).
 - **`f5`** (0x10001940) is a six-case mouse state machine on `msg - 0x200`:
@@ -129,11 +129,11 @@ and both the rows and the table line up. `SetBox` (0x10001070) is a free `__fast
   (`m_10A0 = -300`, `m_10BC = 10` on the right button, state 2), 0x202/0x205
   release (0x38D event with the repeat counter, state 0/1), 0x203 is the default.
 - **`ProcessMessage`** answers 0x385 (flags + event), 0x387 (rect, scaled by
-  `m_10C8`/`m_10CC`, then `SetText`, `m_10C4 = 1`), 0x388 (text + event, sets
-  flag 4), 0x38A (`m_10E8`/`m_10F0`, the owner), 0x38B (`strncpy` into
+  `m_screenWidth`/`m_screenHeight`, then `SetText`, `m_ready = 1`), 0x388 (text + event, sets
+  flag 4), 0x38A (`m_target`/`m_handle`, the owner), 0x38B (`strncpy` into
   `m_data`); 0x386 and 0x389 are the default, and the default returns 0
   without calling `SetText`. Only 0x38B, 0x385 and 0x388 share the `SetText`
-  tail; 0x387 calls `SetText` itself before setting `m_10C4 = 1`.
+  tail; 0x387 calls `SetText` itself before setting `m_ready = 1`.
 
 ## `Realize` acceleration condition (closed)
 
@@ -460,7 +460,7 @@ taken while the body was still a 30-byte wrapper.
 `ProcessMessage` is raw 100: 503 bytes, 149 instructions and the 7-entry
 relative jump table exact. The reference's default arm (0x386, 0x389 and
 out-of-range types) skips `SetText` and returns 0, while 0x38B/0x385/0x388
-share the `SetText` tail and 0x387 calls `SetText` itself before `m_10C4 = 1`.
+share the `SetText` tail and 0x387 calls `SetText` itself before `m_ready = 1`.
 Routing the skip arms through a shared `done:` exit (`default: goto done;`
 plus `goto done` in 0x38A/0x387) while keeping `break` in the three shared-tail
 cases restores VC6's shrink-wrapped `push esi`/`push edi` after the null check

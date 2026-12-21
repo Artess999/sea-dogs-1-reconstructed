@@ -17,7 +17,7 @@ public:
 
     virtual void SetText(const char *text);  // slot 0 0xDDA0
 
-    virtual void GetCallback()
+    virtual void Update()
     {
     }  // slot 1 0x1080
 
@@ -64,7 +64,7 @@ public:
     void SetState(int state);
     void SetEnabledState(int enabled);
 
-    virtual void GetCallback();                              // slot 1 0xDF60
+    virtual void Update();                                              // slot 1 0xDF60
     virtual int Process(POINT *pt, int event, int wParam, int lParam);  // slot 2 0xE050
     virtual BOOL PointInRect(RECT *pointRect, RECT *boundsRect);        // slot 3 0xE040
     virtual void SetActive(int value);                                  // slot 4 0xE010
@@ -92,7 +92,7 @@ public:
     int HandleKey(int key);          // 0xEA10
     int SetScroll(int value);        // 0xE790
 
-    virtual void GetCallback();                              // slot 1 0xE7A0
+    virtual void Update();                                              // slot 1 0xE7A0
     virtual int Process(POINT *pt, int event, int wParam, int lParam);  // slot 2 0xEC60
     virtual void SetActive(int value);                                  // slot 4 0xE8F0
     virtual void OnEvent();                                  // slot 5 0xEC30
@@ -113,8 +113,8 @@ public:
     int m_mode;                 // +0x39A4
     int m_clickLine;            // +0x39A8
     int m_lineHeight;           // +0x39AC
-    int m_maxHeight;            // +0x39B0 max line width
-    int m_scrollOffset;         // +0x39B4 input/scroll enabled
+    int m_maxWidth;             // +0x39B0 max line width
+    int m_inputEnabled;         // +0x39B4 input/scroll enabled
     int m_measuredHeight;       // +0x39B8
     int pad_39BC;               // +0x39BC
     int m_redraw;               // +0x39C0
@@ -135,7 +135,7 @@ public:
     void SetScrollRange(int scrollPos, int scrollMin, int scrollMax);  // 0x117E0
     int Reset();                                            // 0x11540
 
-    virtual void GetCallback();                              // slot 1 0xEEF0
+    virtual void Update();                                              // slot 1 0xEEF0
     virtual int Process(POINT *pt, int event, int wParam, int lParam);  // slot 2 0x11840
     virtual void SetActive(int value);                                  // slot 4 0x11610
 

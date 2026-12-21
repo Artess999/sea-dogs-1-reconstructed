@@ -395,8 +395,8 @@ int RansackTransfer::RenderList()
     }
     if (m_selectedIndex >= 0)
         RansackBlitRectOffset((int)m_screenSurface, m_items[m_selectedIndex].m_image, &m_rectTovar, 0, 0, 0);
-    m_slots[1].widget->GetCallback();
-    m_slots[2].widget->GetCallback();
+    m_slots[1].widget->Update();
+    m_slots[2].widget->Update();
     m_redraw = 1;
     return 0;
 }

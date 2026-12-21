@@ -18,7 +18,7 @@ public:
 
     virtual void SetText(const char *text);  // slot 0  0x1000A910
 
-    virtual void GetCallback()
+    virtual void Update()
     {
     }  // slot 1  0x10001680
 
@@ -64,7 +64,7 @@ public:
     RansackButton(void *owner);
     int Setup(int id, RECT *rect, int state, int flags, int callback, int userData);
 
-    virtual void GetCallback();                                       // slot 1  0x1000AAC0
+    virtual void Update();                                            // slot 1  0x1000AAC0
     virtual int Process(POINT *pt, int msg, int wParam, int lParam);  // slot 2 0x1000ABB0
     virtual BOOL PointInRect(RECT *pointRect, RECT *boundsRect);      // slot 3  0x1000ABA0
     virtual void SetActive(int active);                               // slot 4  0x1000AB70
@@ -73,7 +73,7 @@ public:
     void SetEnabledState(int enabled);  // 0x1000AB20
 
     int unk_17C;                // +0x17C zeroed by ctor
-    RANSACK_NOTIFY m_callback;  // +0x180 callback invoked by GetCallback
+    RANSACK_NOTIFY m_callback;  // +0x180 callback invoked by Update
     int m_dragX;                // +0x184 drag offset X
     int m_dragY;                // +0x188 drag offset Y
     int m_dragging;             // +0x18C button held down
@@ -96,7 +96,7 @@ public:
     int HandleKey(int key);          // 0x1000B640
     int SetInputEnabled(int value);  // 0x1000B3C0
 
-    virtual void GetCallback();                                         // slot 1  0x1000B3D0
+    virtual void Update();                                              // slot 1  0x1000B3D0
     virtual int Process(POINT *pt, int event, int wParam, int lParam);  // slot 2 0x1000B890
     virtual void SetActive(int active);                                 // slot 4  0x1000B520
     virtual void OnEvent();                                             // slot 5  0x1000B860
@@ -117,8 +117,8 @@ public:
     int m_mode;                 // +0x39A4 0 normal, 1/2 masked/numeric
     int m_clickLine;            // +0x39A8
     int m_lineHeight;           // +0x39AC
-    int m_maxHeight;            // +0x39B0 max line width
-    int m_scrollOffset;         // +0x39B4 input/scroll flag
+    int m_maxWidth;             // +0x39B0 max line width
+    int m_inputEnabled;         // +0x39B4 input/scroll flag
     int m_measuredHeight;       // +0x39B8
     int pad_39BC;               // +0x39BC
     int m_redraw;               // +0x39C0

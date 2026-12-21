@@ -61,7 +61,7 @@ public:
     int LoadSkills();
     int LoadIslands();
     int FindShip(const char *filename);
-    int FindNation(const char *name);
+    int FindIsland(const char *name);
     void CheckAll();
 
     TWN_IDF m_idf;                       // +0x000 .. +0x222BF
@@ -230,7 +230,7 @@ public:
 
     virtual void SetText(const char *text);
 
-    virtual void GetCallback()
+    virtual void Update()
     {
     }
 
@@ -275,7 +275,7 @@ public:
     TWN_BUTTON(void *owner);
     int Setup(int id, RECT *rect, int state, int flags, int callback, int userData);
 
-    virtual void GetCallback();
+    virtual void Update();
     virtual int Process(POINT *pt, int msg, int wParam, int lParam);
     virtual BOOL PointInRect(RECT *pointRect, RECT *boundsRect);
     virtual void SetActive(int active);
@@ -307,7 +307,7 @@ public:
     int HandleKey(int key);
     int SetInputEnabled(int value);
 
-    virtual void GetCallback();
+    virtual void Update();
     virtual int Process(POINT *pt, int event, int wParam, int lParam);
     virtual void SetActive(int active);
     virtual void OnEvent();
@@ -328,8 +328,8 @@ public:
     int m_mode;
     int m_clickLine;
     int m_lineHeight;
-    int m_maxHeight;
-    int m_scrollOffset;
+    int m_maxWidth;
+    int m_inputEnabled;
     int m_measuredHeight;
     int pad_39BC;
     int m_redraw;
@@ -350,7 +350,7 @@ public:
     void SetScrollPos(int position);
     void SetScrollRange(int position, int minPos, int maxPos);
 
-    virtual void GetCallback();
+    virtual void Update();
     virtual int Process(POINT *pt, int event, int wParam, int lParam);
     virtual void SetActive(int active);
 
@@ -668,7 +668,7 @@ extern void *g_dialogWindow;
 extern void *g_playerShip;
 extern void *g_selectedShip;
 extern dword g_goldPtr;
-extern int *g_monthCountPtr;
+extern int *g_shipRankNumPtr;
 extern void *g_crewCurPtr;
 extern dword g_unk_1F550;
 extern dword g_framesPerSecond;

@@ -738,7 +738,7 @@ int Menu2D::Reset()
     {
         MenuControl *w = m_widgets[i];
         w->m_clickCode = 0;
-        w->GetCallback();
+        w->Update();
         result = m_widgetCount;
     }
     m_closeFlag = 0;
@@ -769,7 +769,7 @@ int Menu2D::SetModal(int mode)
             for (int i = 0; i < count; ++i)
             {
                 m_widgets[i]->m_clickCode = 0;
-                m_widgets[i]->GetCallback();
+                m_widgets[i]->Update();
                 count = m_widgetCount;
             }
             m_closeFlag = 0;
@@ -799,7 +799,7 @@ int Menu2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         for (int i = 0; i < count; ++i)
         {
             m_widgets[i]->m_clickCode = 0;
-            m_widgets[i]->GetCallback();
+            m_widgets[i]->Update();
             count = m_widgetCount;
         }
         m_closeFlag = 0;

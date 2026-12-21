@@ -61,7 +61,7 @@ dword CSGoods::Init()
         m_backgroundSurface = LoadTextureName(g_path->GetString(g_strSGoods, g_strBackground_1), g_scratchBuffer);
         m_offsetX = 0;
         m_offsetY = 0;
-        m_wrapper->SetCallback(0, 0);
+        m_wrapper->SetMousePosition(0, 0);
         m_screenRect = g_screenRect;
         m_canvasSurface = CreateSurface(&m_screenRect);
         dword backSurface = CreateSurface(&m_screenRect);
@@ -122,7 +122,7 @@ dword CSGoods::Init()
                                             (int)&CSGoods::EditHelpCallback, this, m_wrapper);
         m_editThrow = STATUS_CreateEdit(g_strSGoods_12, g_strEditThrow, m_backgroundSurface, 3,
                                         (int)&CSGoods::EditHelpCallback, this, m_wrapper);
-        m_editThrow->SetScrollOffset(0);
+        m_editThrow->SetInputEnabled(0);
         m_editThrow->SetIntText(0);
 
         STATUS_GetIniRect(g_strSGoods_13, g_strRamka_0, -1, 0, 0, m_backgroundSurface, 0);
@@ -131,7 +131,7 @@ dword CSGoods::Init()
 
         m_editShipTovars = STATUS_CreateEdit(g_strSGoods_16, g_strEditShipTovars, m_backgroundSurface, 2,
                                              (int)&CSGoods::EditShipTovarCallback, this, m_wrapper);
-        m_editShipTovars->SetScrollOffset(0);
+        m_editShipTovars->SetInputEnabled(0);
 
         sscanf(g_path->GetString(g_strSGoods_17, g_strPositionShipTovarName), g_strFormatInt_44, &m_xTovarName);
         m_xTovarName = (int)((double)m_xTovarName * g_scaleXBase);
@@ -681,7 +681,7 @@ void __fastcall CSGoods::EditHelpCallback(CEdit *e, char *Temp)
 }
 
 // 0x10009840
-void __fastcall CSGoods::Scroll_Tovar(CCustomControl *s, char *Temp)
+void __fastcall CSGoods::Scroll_Tovar(CScroll *s, char *Temp)
 {
     CSGoods *self = (CSGoods *)Temp;
     try
@@ -808,7 +808,7 @@ void __fastcall CSGoods::EditShipTovarCallback(CEdit *e, char *Temp)
     {
         if (e->m_result == 100)
         {
-            CCustomControl *scroll = self->m_scroll;
+            CScroll *scroll = self->m_scroll;
             int line = e->m_clickLine;
             int idx = line + scroll->m_pos;
             if (idx < self->m_goodVisibleCount && idx >= 0 && line < scroll->m_pageSize && self->m_selectedIndex != idx)

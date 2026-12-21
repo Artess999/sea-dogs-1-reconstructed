@@ -50,7 +50,7 @@ dword CSStuff::Init()
         m_backgroundSurface = LoadTextureName(background, g_scratchBuffer);
         m_offsetX = 0;
         m_offsetY = 0;
-        m_wrapper->SetCallback(0, 0);
+        m_wrapper->SetMousePosition(0, 0);
         m_screenRect = g_screenRect;
         m_canvasSurface = (int)CreateSurface(&m_screenRect);
         int workSurface = (int)CreateSurface(&m_screenRect);
@@ -269,7 +269,7 @@ dword CSStuff::Start()
             Init();
             m_initialized = 1;
         }
-        g_playerMonthPtr = &g_player->m_rankNum;
+        g_playerRankNumPtr = &g_player->m_rankNum;
         g_playerCrewPtr = &g_player->m_crewCur;
         g_playerGoldPtr = &g_player->m_items[0];
         g_partyShipIndex = STATUS_FindShipIndex(g_player);
@@ -278,7 +278,7 @@ dword CSStuff::Start()
         m_selectedOfficer = 0;
         ProcessOfficersOrder();
 
-        BOOL enabled = (PlayerView(g_player)->m_mode == 3);
+        BOOL enabled = (PlayerView(g_player)->m_locationType == 3);
         m_buttons[8].m_control->SetEnabled(enabled);
         m_buttons[9].m_control->SetEnabled(enabled);
         BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
@@ -343,7 +343,7 @@ void CSStuff::DrawSkills()
 
             long ownPoints = 0;
             long otherPoints = 0;
-            GetSkills((unsigned)row, &ownPoints, &otherPoints);
+            GetSkills(row, &ownPoints, &otherPoints);
             otherPoints -= g_player->m_level;
             if (otherPoints != 0)
             {
@@ -546,7 +546,7 @@ void CSStuff::DrawOfficers()
     }
 
     m_editOfficer->SetText(g_officerEmptyText);
-    int mode = PlayerView(g_player)->m_mode;
+    int mode = PlayerView(g_player)->m_locationType;
     BOOL enable = FALSE;
     if (mode == 3 || mode == 2 || mode == 4 || mode == 5 || mode == 6)
     {
@@ -582,7 +582,7 @@ dword CSStuff::Realize()
                             (char)label.m_flags, 1, label.m_color, label.m_text, g_playerTitle);
 
             STATUS_CreateLabel(g_strSStuff_89, g_strKeyRank, m_canvasSurface, &label, 0, 0, 1, 0);
-            int rank = 13 - *g_playerMonthPtr;
+            int rank = 13 - *g_playerRankNumPtr;
             if (rank < 1)
                 rank = 1;
             STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_canvasSurface, label.m_x, label.m_y,

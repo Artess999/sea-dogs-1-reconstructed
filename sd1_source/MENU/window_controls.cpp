@@ -481,7 +481,7 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
             int buttonIndex = steps < 0 ? 3 : 2;
             MenuButton *button = (MenuButton *)m_buttonSlots[buttonIndex].m_widget;
             button->m_dragStep = steps < 0 ? -steps : steps;
-            button->GetCallback();
+            button->Update();
         }
     }
     else if (msg == 0x200)

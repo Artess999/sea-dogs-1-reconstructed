@@ -31,10 +31,10 @@ struct STATUS_PLAYER_SHIP_VIEW
     byte unk_524[0x30];     // +0x524 .. +0x553
     int m_weaponIndex;      // +0x554
     byte unk_558[0x298];    // +0x558 .. +0x7EF
-    int m_weaponCount;      // +0x7F0
-    float unk_7F4;          // +0x7F4
-    float unk_7F8;          // +0x7F8
-    int m_weaponMasks[16];  // +0x7FC .. +0x83B
+    int m_maxRig;           // +0x7F0
+    float m_curRig;         // +0x7F4
+    float m_rigRatio;       // +0x7F8
+    int m_rigDamage[16];    // +0x7FC .. +0x83B
 };
 
 // One ShipYard weapon row (0x194 bytes).

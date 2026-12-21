@@ -279,7 +279,7 @@ STATUS_UI_WRAPPER::STATUS_UI_WRAPPER(VAPI *api, dword cookie)
 }
 
 // 0x100111F0
-void STATUS_UI_WRAPPER::SetCallback(dword x, dword y)
+void STATUS_UI_WRAPPER::SetMousePosition(dword x, dword y)
 {
     m_mouseX = (int)x;
     m_mouseY = (int)y;
@@ -341,15 +341,15 @@ CEdit *STATUS_UI_WRAPPER::CreateEdit(dword id, RECT *rect, STATUS_FONT *font, co
 }
 
 // 0x10011400
-CCustomControl *STATUS_UI_WRAPPER::CreateCustomControl(dword id, RECT *rect, int pageSize, int orientation, int user)
+CScroll *STATUS_UI_WRAPPER::CreateCustomControl(dword id, RECT *rect, int pageSize, int orientation, int user)
 {
-    CCustomControl *customControl = new CCustomControl();
+    CScroll *customControl = new CScroll();
     if (!customControl)
         return 0;
     customControl->m_flags |= 0x10;
     if (!customControl->Setup(id, rect, pageSize, orientation, user))
     {
-        customControl->~CCustomControl();
+        customControl->~CScroll();
         delete customControl;
         return 0;
     }

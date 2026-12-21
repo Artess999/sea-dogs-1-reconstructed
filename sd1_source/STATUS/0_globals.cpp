@@ -63,7 +63,7 @@ float g_scaleXBase = 0.0f;               // 0x10025A48
 float g_scaleYBase = 0.0f;               // 0x10025A90
 float g_fontScale = 0.0f;                // 0x10025A4C
 int *g_playerCrewPtr = 0;                // 0x1002563C
-int *g_playerMonthPtr = 0;               // 0x10025644
+int *g_playerRankNumPtr = 0;             // 0x10025644
 int g_typeImages[64];                    // 0x10025658
 int g_mainSurface = 0;                   // 0x10025BD4
 int g_scrollThumbTopImage = 0;           // 0x10025BD8

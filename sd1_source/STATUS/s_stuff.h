@@ -21,7 +21,7 @@ struct STUFF_PLAYER_VIEW
     int unk_3DC;            // +0x3DC
     int m_freeSkillPoints;  // +0x3E0
     byte unk_3E4[0xC4];     // +0x3E4 .. +0x4A7
-    int m_mode;             // +0x4A8
+    int m_locationType;     // +0x4A8
 };
 
 // The current tavern/port record referenced at 0x10025ED0.
@@ -45,7 +45,7 @@ public:
     virtual dword Execute(dword DeltaTime);
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
 
-    static void __stdcall GetSkills(unsigned code, long *own, long *other);
+    static void __stdcall GetSkills(long code, long *our_points, long *officer_points);
     void DrawSkills();
     void AddOneSkillPoint();
     void DelOneSkillPoint();

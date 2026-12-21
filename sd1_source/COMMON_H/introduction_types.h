@@ -273,8 +273,8 @@ public:
     int m_mode;                 // +0x39A4
     int m_clickLine;            // +0x39A8
     int m_lineHeight;           // +0x39AC
-    int m_maxHeight;            // +0x39B0
-    int m_scrollOffset;         // +0x39B4
+    int m_maxWidth;             // +0x39B0
+    int m_inputEnabled;         // +0x39B4
     int m_measuredHeight;       // +0x39B8
     int pad_39BC;               // +0x39BC
     int m_redraw;               // +0x39C0

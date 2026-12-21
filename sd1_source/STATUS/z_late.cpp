@@ -41,19 +41,19 @@ dword CLogBook::SetCurrentQuest(long q)
 }
 
 // 0x1000CC70
-void __stdcall CSStuff::GetSkills(unsigned code, long *own, long *other)
+void __stdcall CSStuff::GetSkills(long code, long *our_points, long *officer_points)
 {
     if ((int)code < 0 || code >= 9)
         return;
-    if (own)
-        *own = g_player->m_stats[code];
-    if (other)
+    if (our_points)
+        *our_points = g_player->m_stats[code];
+    if (officer_points)
     {
-        *other = 0;
+        *officer_points = 0;
         for (int i = 0; i < 6; ++i)
         {
             if (g_player->m_slots[i])
-                *other += g_player->m_slots[i]->m_stats[code];
+                *officer_points += g_player->m_slots[i]->m_stats[code];
         }
     }
 }

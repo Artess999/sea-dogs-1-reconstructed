@@ -248,7 +248,7 @@ int TWN_DATA::FindShip(const char *filename)
     return -1;
 }
 
-int TWN_DATA::FindNation(const char *name)
+int TWN_DATA::FindIsland(const char *name)
 {
     if (!name)
         return -1;

@@ -27,7 +27,7 @@ class STATUS_PATH;
 class CControl;
 class CButton;
 class CEdit;
-class CCustomControl;
+class CScroll;
 class STATUS_UI_MANAGER;
 class UI_PANEL;
 class CLogBook;
@@ -208,11 +208,11 @@ public:
 #include "ui_controls.h"
 #undef UI_FONT_TYPE
 
-class CCustomControl : public CControl
+class CScroll : public CControl
 {
 public:
-    CCustomControl();
-    ~CCustomControl();
+    CScroll();
+    ~CScroll();
     int Setup(dword id, RECT *rect, dword pageSize, dword orientation, dword user);
     void UpdateThumb();
     void SetPageSize(int pageSize);
@@ -248,12 +248,12 @@ public:
     STATUS_UI_WRAPPER(VAPI *api, dword cookie);
     ~STATUS_UI_WRAPPER();
 
-    void SetCallback(dword x, dword y);
+    void SetMousePosition(dword x, dword y);
     void ReleaseWidgets();
     CButton *CreateButton(dword id, RECT *rect, int state, int flags, dword callback, dword user);
     CEdit *CreateEdit(dword id, RECT *rect, STATUS_FONT *font, const char *fontName, int fontSize, dword surface,
                       int callback, int user);
-    CCustomControl *CreateCustomControl(dword id, RECT *rect, int pageSize, int orientation, int user);
+    CScroll *CreateCustomControl(dword id, RECT *rect, int pageSize, int orientation, int user);
     int RemoveWidget(CControl *widget);
     dword UpdateAll();
     dword SetModal(dword modal);
@@ -312,12 +312,12 @@ struct STATUS_PLAYER
 {
     byte unk_000[0x84];                // +0x000 .. +0x083
     int m_nextRank;                    // +0x084 experience required for next rank
-    int m_timeUpdated;                 // +0x088
+    int m_levelUpPending;              // +0x088
     dword unk_08C;                     // +0x08C
-    dword *m_pFlags;                   // +0x090
+    dword *m_pMarqueStates;            // +0x090
     int m_stateFlags;                  // +0x094
     dword unk_098;                     // +0x098
-    STATUS_TAVERN_LIST *m_tavernList;  // +0x09C shared world/island table (player+0x09C)
+    STATUS_TAVERN_LIST *m_pWorldTable;  // +0x09C shared world/island table (player+0x09C)
     dword unk_0A0[3];                  // +0x0A0 .. +0x0AB
     dword m_state;                     // +0x0AC
     STATUS_DATE m_date;                // +0x0B0 .. +0x10B
@@ -331,7 +331,7 @@ struct STATUS_PLAYER
     int m_nodeHandle;                  // +0x1BC
     int unk_1C0;                       // +0x1C0
     int m_isPlayer;                    // +0x1C4
-    int m_shipIndex;                   // +0x1C8
+    int m_nation;                      // +0x1C8
     int m_rankNum;                     // +0x1CC rank number
     int m_experience;                  // +0x1D0 experience points
     int m_items[128];                  // +0x1D4 .. +0x3D3
@@ -347,7 +347,8 @@ struct STATUS_PLAYER
     int m_locationType;                // +0x4A8
     int m_locationExtra;               // +0x4AC
     int unk_4B0[9];                    // +0x4B0 .. +0x4D3
-    byte unk_4D4[0x24];                // +0x4D4 .. +0x4F7
+    byte unk_4D4[4];                   // +0x4D4 .. +0x4D7
+    char m_shipName[0x20];             // +0x4D8 .. +0x4F7
     char m_model[0x20];                // +0x4F8 .. +0x517
     int m_hullMax;                     // +0x518
     int m_hullCur;                     // +0x51C
@@ -356,7 +357,7 @@ struct STATUS_PLAYER
     int unk_528;                       // +0x528
     int m_crewCur;                     // +0x52C
     float m_crewRatio;                 // +0x530
-    char m_shipName[0x20];             // +0x534 .. +0x553
+    char m_ammoName[0x20];             // +0x534 .. +0x553
     int m_weaponIndex;                 // +0x554
     byte unk_558[8];                   // +0x558 .. +0x55F
     int m_goods[128];                  // +0x560 .. +0x75F
@@ -496,7 +497,7 @@ public:
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
 
     dword SetCurrentQuest(long q);
-    char *LoadQuestText(const char *name);
+    char *LoadFile(char *filename);
     void ListPages(char *t);
     dword NewPage(long delta);
     static dword __fastcall ButtonCallback(CButton *b, CLogBook *Temp);
@@ -586,7 +587,7 @@ extern float g_scaleXBase;                  // 0x10025A48
 extern float g_scaleYBase;                  // 0x10025A90
 extern float g_fontScale;                   // 0x10025A4C
 extern int *g_playerCrewPtr;                // 0x1002563C
-extern int *g_playerMonthPtr;               // 0x10025644
+extern int *g_playerRankNumPtr;             // 0x10025644
 extern int g_typeImages[64];                // 0x10025658
 extern int g_mainSurface;                   // 0x10025BD4
 extern int g_scrollThumbTopImage;           // 0x10025BD8

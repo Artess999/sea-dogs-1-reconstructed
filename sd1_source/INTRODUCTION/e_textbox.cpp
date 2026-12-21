@@ -45,9 +45,9 @@ int INTRO_TEXTBOX::Setup(dword controlId, RECT *rect, const char *fontName, int 
     m_visibleLines = (m_rect.bottom - m_rect.top) / m_lineHeight;
     memset(m_text, 0, 0x1000);
     memset(m_lines, 0, 0x1800);
-    m_maxHeight = (m_rect.right - m_rect.left) - 6;
+    m_maxWidth = (m_rect.right - m_rect.left) - 6;
     m_inputActive = 0;
-    m_scrollOffset = 0;
+    m_inputEnabled = 0;
     m_color = 0xCEFFFF;
     return 1;
 }
@@ -192,13 +192,13 @@ void INTRO_TEXTBOX::Update()
         int newLineCount;
         if (m_mode == 0)
         {
-            newLineCount = Layout(21, m_text, m_maxHeight);
+            newLineCount = Layout(21, m_text, m_maxWidth);
         }
         else
         {
             memset(m_maskedText, '*', strlen(m_text));
             m_maskedText[strlen(m_text)] = 0;
-            newLineCount = Layout(21, m_maskedText, m_maxHeight);
+            newLineCount = Layout(21, m_maskedText, m_maxWidth);
         }
         m_lineCount = newLineCount;
         m_relayout = 0;
@@ -399,7 +399,7 @@ dword INTRO_TEXTBOX::ProcessMessage(int *point, dword event, dword x, dword y)
             }
             break;
         case 0x100:
-            if (m_scrollOffset)
+            if (m_inputEnabled)
             {
                 m_relayout = 1;
                 HandleKey((int)x);
@@ -412,7 +412,7 @@ dword INTRO_TEXTBOX::ProcessMessage(int *point, dword event, dword x, dword y)
             }
             break;
         case 0x102:
-            if (m_scrollOffset)
+            if (m_inputEnabled)
             {
                 m_relayout = 1;
                 InputChar(x);

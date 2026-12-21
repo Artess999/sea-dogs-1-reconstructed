@@ -62,15 +62,15 @@ public:
     RECT_F m_textRect;    // +0x10AC .. +0x10BB
     long m_10BC;          // +0x10BC
     dword m_10C0;         // +0x10C0
-    dword m_10C4;         // +0x10C4
-    long m_10C8;          // +0x10C8
-    long m_10CC;          // +0x10CC
+    dword m_ready;        // +0x10C4
+    long m_screenWidth;   // +0x10C8
+    long m_screenHeight;  // +0x10CC
     dword m_texture;      // +0x10D0
     RECT_F m_rect;        // +0x10D4 .. +0x10E3
     dword m_10E4;         // +0x10E4
-    long m_10E8;          // +0x10E8
+    long m_target;        // +0x10E8
     dword m_bg;           // +0x10EC
-    void *m_10F0;         // +0x10F0
+    void *m_handle;       // +0x10F0
 };
 
 #endif

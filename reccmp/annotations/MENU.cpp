@@ -301,7 +301,7 @@
 // FUNCTION: MENU 0x1000df10 SYMBOL
 // ?Setup@MenuButton@@QAEHHPAUtagRECT@@HHHH@Z
 // FUNCTION: MENU 0x1000df60 SYMBOL
-// ?GetCallback@MenuButton@@UAEXXZ
+// ?Update@MenuButton@@UAEXXZ
 // FUNCTION: MENU 0x1000dfa0 SYMBOL
 // ?SetState@MenuButton@@QAEXH@Z
 // FUNCTION: MENU 0x1000dfc0 SYMBOL
@@ -323,7 +323,7 @@
 // FUNCTION: MENU 0x1000e790 SYMBOL
 // ?SetScroll@MenuTextPanel@@QAEHH@Z
 // FUNCTION: MENU 0x1000e7a0 SYMBOL
-// ?GetCallback@MenuTextPanel@@UAEXXZ
+// ?Update@MenuTextPanel@@UAEXXZ
 // FUNCTION: MENU 0x1000e8f0 SYMBOL
 // ?SetActive@MenuTextPanel@@UAEXH@Z
 // FUNCTION: MENU 0x1000e910 SYMBOL
@@ -337,7 +337,7 @@
 // FUNCTION: MENU 0x1000ee30 SYMBOL
 // ?FindLayoutToken@@YIPBDPBD0@Z
 // FUNCTION: MENU 0x1000eef0 SYMBOL
-// ?GetCallback@MenuEditBox@@UAEXXZ
+// ?Update@MenuEditBox@@UAEXXZ
 // FUNCTION: MENU 0x1000ef00 SYMBOL
 // ??0MenuPath@@QAE@PBD00@Z
 // FUNCTION: MENU 0x1000efe0 SYMBOL

@@ -128,7 +128,7 @@ int MessageBoxWindow::Input(int msg, int wParam, int lParam)
                 {
                     MenuButton *button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
                     button->m_clickCode = 1;
-                    button->GetCallback();
+                    button->Update();
                 }
                 break;
             case 27:
@@ -136,13 +136,13 @@ int MessageBoxWindow::Input(int msg, int wParam, int lParam)
                 {
                     MenuButton *button = (MenuButton *)m_slots[3].m_widget;
                     button->m_clickCode = 1;
-                    button->GetCallback();
+                    button->Update();
                 }
                 if (m_dialogFlags & 2)
                 {
                     MenuButton *button = (MenuButton *)m_slots[1].m_widget;
                     button->m_clickCode = 1;
-                    button->GetCallback();
+                    button->Update();
                 }
                 break;
             case 37:

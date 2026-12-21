@@ -102,7 +102,6 @@ public:
     int SetLineHeight(int lineHeight);
     int SetMaxLen(int maxLen);
     int SetIntText(int value);
-    int SetScrollOffset(int offset);
 
     dword m_tag;
     TEXT_LINE m_lines[512];  // +0x180 .. +0x197F
@@ -120,8 +119,8 @@ public:
     int m_mode;
     int m_clickLine;
     int m_lineHeight;
-    int m_maxHeight;
-    int m_scrollOffset;
+    int m_maxWidth;
+    int m_inputEnabled;
     int m_measuredHeight;
     int pad_39BC;
     int m_redraw;
