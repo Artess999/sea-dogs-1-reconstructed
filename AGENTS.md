@@ -3,66 +3,74 @@
 Function-by-function reconstruction of the shipped Sea Dogs 1 binaries as VC6 C++.
 Acceptance is **reccmp closure** per target (`Accuracy 100.00%`, `Progress 100.00%`,
 `Implemented == function_count` with `--nolib`), not byte identity. 105 targets:
-104 DLLs in `ref/MODULES/` plus `ref/ENGINE.exe`.
+104 DLLs in `ref/MODULES/` plus `ref/ENGINE.exe`; `PLAYER` is the empty-target
+exception closed structurally (see `plan.md` decision 11).
 
-**Read `plan.md` before doing anything in this repository** — it is the plan of
-record (goal, rules, decisions, queue, residues) and it changes between
-sessions. `docs/INDEX.md` is the map. Live numbers live in `reports/reccmp/`
-and `docs/INDEX.md`; per-target residue evidence lives in `notes/<target>.md`,
-not here.
+**Read `plan.md` before doing anything** — it is the plan of record and changes
+between sessions. `docs/INDEX.md` is the map; live numbers are in
+`reports/reccmp/` and `docs/INDEX.md`; per-target evidence is in `notes/<T>.md`.
+Initial coverage is complete, so the **user names the module**; there are no
+fixed roles and one writer owns a module. Checkpoint after a finished module,
+report measured numbers/open rows, and ask how to continue.
+
+Layout: `sd1_source/<T>/` (game C++; `COMMON_H/` is the v1 contract),
+`reccmp/annotations/<T>.cpp` (not compiled), `notes/<T>.md`, `tools/`, `ref/`.
 
 ## Setup (local, git-ignored)
 
-- `ref/` and `sd1_source/TOOLCHAIN/` are not committed. The reference was built
-  with the **VS6 SP3 command line** and the RTM `VC98\LIB`, with `/ML`:
-  `C2.DLL` 12.00.**8447** (the back end that writes `@comp.id`), `C1`/`C1XX`
-  12.00.8472, `CL.EXE` 12.00.8168 (SP3 ships no CL), `LINK` 6.00.8447. The Rich
-  entries at build **8168** are the **CRT objects** (no service pack rebuilt
-  `VC98\LIB`); the **module objects carry `0x0b/8447`**, one per translation
-  unit. Proven by `toolchain_fingerprint --target TOUCH`/`WS_VCHECK`:
-  `COMPILER-MATCH`, `ref-only` empty.
-  Setup: `sd1_source/TOOLCHAIN/VC98/BIN` holds the SP3 `c1`/`c1xx`/`c2`
-  (`zach2good/vc6-sp3-toolchain` in `VC98/../vc6-sp3`), `VC98/BIN_RTM` the RTM
-  triplet. `set SD1_TC=rtm` before `build.ps1` selects RTM. Three targets need
-  RTM, because their module objects are `0x0b/8168`: **ENGINE, NAVIGATOR,
-  RANSACK**. The PotC SP5/PP copy is the wrong baseline for SD1; the per-module
-  fingerprint decides.
+- `ref/` and `sd1_source/TOOLCHAIN/` are not committed. The baseline is VS6 SP3
+  command line + RTM `VC98\LIB` + `/ML`: `C2.DLL` 12.00.**8447**, `C1`/`C1XX`
+  12.00.8472, `CL.EXE` 12.00.8168, `LINK` 6.00.8447. `set SD1_TC=rtm` before
+  `build.ps1` selects RTM for **ENGINE, NAVIGATOR, RANSACK**, whose module objects
+  are `0x0b/8168`; all other modules carry `0x0b/8447`. Build **8168** Rich
+  entries are the CRT objects (no SP rebuilt `VC98\LIB`).
+- Installed layout: `sd1_source/TOOLCHAIN/vc6-sp3/VC98/BIN` holds the SP3
+  `c1`/`c1xx`/`c2` (`zach2good/vc6-sp3-toolchain`), `VC98/BIN_RTM` the RTM
+  triplet, and `VC98/BIN` the base tools. `setenv.cmd` sets `INCLUDE`/`LIB`.
+  Rich products: `0x0a`/`0x0b` compiler, `0x0e` MASM, `0x13` linker library,
+  `0x04` link.exe, `0x01` unmarked. The PotC SP5/PP build is the wrong baseline;
+  the per-module `toolchain_fingerprint.py` decides (`COMPILER-MATCH` or
+  `LIB-DIFF` is fine; `MISMATCH` means the wrong compiler).
 - reccmp is the **patched local checkout `D:\reccmp`**. Create the venv with
   `powershell -ExecutionPolicy Bypass -File tools\reccmp\setup.ps1`; do not
   reinstall an unpatched reccmp.
-- On a fresh clone: `git config core.hooksPath .githooks`. The hook formats
-  staged C/C++ lines under `sd1_source/` with `clang-format` (`.clang-format`;
-  resolved from `SD1_CLANG_FORMAT`, `PATH`, or the Visual Studio LLVM toolset,
-  restaging changes and asking to re-run the commit), then runs the annotation
-  lint and regenerates the reccmp reports + `reports/reccmp/index.html` for
-  staged target files, then refreshes `reports/toolchain.md`
-  (`toolchain_fingerprint.py --all`) and re-stages it when it changed; without
-  `ref/` it leaves the report alone.
+- On a fresh clone: `git config core.hooksPath .githooks`. The hook runs
+  `format_staged_cpp.py` (formats staged C/C++ under `sd1_source/` with
+  `clang-format`; resolves `SD1_CLANG_FORMAT`, `PATH`, or Visual Studio LLVM;
+  restages changes and exits 1 so the commit pauses for rebuild/re-run), then
+  `annotations_lint.py`, then `precommit_reports.py` (regenerates touched
+  targets' canonical `--nolib` + `_full` JSON/HTML, `reports/reccmp/index.html`,
+  and `reports/toolchain.md`; without `ref/` it leaves the toolchain report
+  alone).
 - `reccmp-project.yml` is committed. `reccmp-build.yml` and `reccmp-user.yml`
   are local machine paths and must not be committed.
 
 ## Build and measure
 
-Run from the repository root. `<T>` is the exact DLL stem (`TOUCH`, `sea`,
-`SHIP`, `animals`) or `ENGINE` for the EXE.
+Run from the repository root. `<T>` is the exact DLL stem (`TOUCH`, `sea`, `SHIP`,
+`animals`) or `ENGINE` for the EXE.
 
 ```powershell
 .\tools\recon\build.ps1 -Target <T>                 # accepted + analysis
 .\tools\recon\build.ps1 -Target <T> -Phase analysis # analysis only
-python tools\reccmp\build_debug_vc6.py --target <T> # recompile analysis, check .text parity
+python tools\reccmp\build_debug_vc6.py --target <T> # analysis build + .text parity check
 .\.venv-reccmp\Scripts\reccmp-reccmp.exe --target <T> --nolib `
     --json reports\reccmp\<T>.json --html reports\reccmp\<T>.html
 .\.venv-reccmp\Scripts\reccmp-datacmp.exe --target <T> --all --verbose
 .\.venv-reccmp\Scripts\python.exe tools\reccmp\update_html.py <T>
 ```
 
-- `build.ps1` compiles every `.cpp` in `sd1_source/<T>/` with the includes
-  `sd1_source/COMMON_H` and `sd1_source`, and the default CRT mode `/ML`.
-  Target flags/libs live in `tools/recon/targets.json` (105 rows).
-- **The analysis compile must use `/Zi`** (the script does). Without it the VC6
-  PDB carries only publics, reccmp falls back to decorated names
+- `build.ps1` compiles every `.cpp` in `sd1_source/<T>/` with includes
+  `sd1_source/COMMON_H` and `sd1_source`, default `/ML /W3 /O2 /GX- /FD`, plus
+  per-target flags/libs from `tools/recon/targets.json` (105 rows).
+  `MESSAGE_TERMINAL` is the `/GX` (EH/RTTI) exception. Accepted output is staged
+  into the game-ready overlay `sd1_source/BUILD/game/`; `build_all.ps1` builds
+  all accepted targets.
+- **The analysis compile must use `/Zi`** (scripts do). Without it the VC6 PDB
+  has only publics, reccmp falls back to decorated names
   (`?ProcessMessage@TOUCH@@...`) and the report is unreadable. Do not "fix" that
-  by renaming markers.
+  by renaming markers. `build_debug_vc6.py` re-runs the analysis phase and checks
+  accepted/analysis `.text` parity (`--skip-build` only checks).
 - `reccmp` does not create `reports/reccmp/`; `update_html.py` and the hook do.
   Run `update_html.py` with the venv Python — system Python has no `reccmp`.
 - The pre-commit hook measures the **existing analysis build**. Rebuild `<T>`
@@ -74,74 +82,71 @@ python tools\reccmp\build_debug_vc6.py --target <T> # recompile analysis, check 
 
 1. **Fingerprint the toolchain** before writing source:
    `python tools\recon\toolchain_fingerprint.py --target <T>` (add
-   `--ours <dll>` for an existing build). `COMPILER-MATCH` or `LIB-DIFF` is fine;
-   `MISMATCH` means the installed compiler is wrong.
+   `--ours <dll>` for an existing build).
 2. **Dump once, read offline**: `python tools\rea-dump\dump.py --provider both --only <T> --force`
    writes `ref/rea/<provider>/<T>/`. Use the dump; open REA only for a specific
    hard function.
 3. **Inventory**: `python tools\recon\ref_inventory.py --target <T>`; classify
    every `unknown` body. After the catalogue exists,
-   `--check-catalogue reccmp/annotations/<T>.cpp` must report no missing module body.
+   `--check-catalogue reccmp/annotations/<T>.cpp` must report no missing module
+   body.
 4. **Catalogue** `reccmp/annotations/<T>.cpp`: UTF-8, not compiled, `FUNCTION`
    for module code, `LIBRARY` for CRT/third-party, `VTABLE` for tables, and
    `SYMBOL` + the decorated name for functions. Take every address from
-   `reports/inventory/<T>.json` and the module's own `.rdata`/startup - a
-   catalogue copied from a sibling module carries the wrong CRT and global
-   addresses and costs the `__DllMainCRTStartup@12` row ~8 points. Name the original side with
+   `reports/inventory/<T>.json` and the module's own `.rdata`/startup — a
+   catalogue copied from a sibling carries wrong CRT/global addresses and costs
+   the `__DllMainCRTStartup@12` row ~8 points. Name the original side with
    **our PDB's name** (see folded-name gotcha below).
-5. **Iterate to functional identity, not to byte identity.** build → reccmp →
-   one difference at a time. The first pass over a module is finished only when
-   every module body is implemented and matched (`Implemented ==
-   function_count`, every reference body in the catalogue has a recompiled
-   counterpart) and the remaining difference is a compiler tie-break only:
-   instruction order or register choice. Check the `reccmp --verbose` diff for
-   that: a reference instruction with no counterpart anywhere in our body, a
-   missing handler or a missing body is unfinished work, not a residue. Byte
-   identity is not the bar — VC6's scheduler and register allocator are not
-   always reachable from the source without a long search.
+5. **Iterate to functional identity, not byte identity**: build → reccmp → one
+   difference at a time. The first pass is finished only when every module body
+   is implemented and matched (`Implemented == function_count`, every reference
+   body in the catalogue has a recompiled counterpart) and the remaining
+   difference is a compiler tie-break only: instruction order or register
+   choice. Check the `reccmp --verbose` diff: a reference instruction with no
+   counterpart anywhere in our body, a missing handler or a missing body is
+   unfinished work, not a residue. Byte identity is not the bar — VC6's
+   scheduler and register allocator are not always reachable without a long
+   search.
 6. **Audit for missed methods before calling the module done.** reccmp only
-   compares what the catalogue names, and IDA, Ghidra and reccmp all miss
-   functions, so the check is the PE structural witness:
+   compares what the catalogue names, and IDA/Ghidra/reccmp all miss functions,
+   so check the PE structural witness:
    `python tools\recon\blindspots.py --module <T>` for the verdict
    (`gap-unexplained: 0`, `0 strong` in the outside-IDA count) and
    `python tools\recon\structure_audit.py --module <T>` for the span list
-   (JSON: `span_classes`, `structure_only_*`). Both use system Python — the
-   reccmp venv has no pefile/capstone. The sweep derives function starts from
-   the file alone (entry, exports, relocations, `.rdata`/`.data` pointers,
-   code immediates/displacements, recursive capstone flow). Pass:
-   - in the module's own code range (first module `FUNCTION` marker to the
-     first `LIBRARY` marker above it, or the first `library` body in
-     `reports/inventory/<T>.json`) no span of class `code` or `unclassified`
-     and no `strong` structure-only start;
-   - every span in that range is `padding` or `data`.
-   A candidate is either a method to implement or is written into
-   `notes/<target>.md` with the evidence that it is not game code.
+   (JSON: `span_classes`, `structure_only_*`). Use system Python (it has
+   pefile/capstone; `.venv-reccmp` does not). The sweep derives function starts
+   from the file alone (entry, exports, relocations, `.rdata`/`.data` pointers,
+   code immediates/displacements, recursive capstone flow). In the module's own
+   code range (first module `FUNCTION` marker to the first `LIBRARY` marker
+   above it, or the first `library` body in `reports/inventory/<T>.json`) pass
+   requires no span of class `code` or `unclassified`, no `strong`
+   structure-only start, and every span `padding` or `data`. A candidate is
+   either a method to implement or is written into `notes/<T>.md` with evidence
+   that it is not game code.
 7. **Commit** `recon(<T>): Accuracy A -> B, Progress A -> B` (or `+N matched`),
    then update only the current state in `plan.md`/`docs/INDEX.md` (replace
-   stale values; never append a pass log - see Hard rules). The hook refreshes
-   the reports. A module may be committed at functional identity; the target
-   still counts as IN PROGRESS until reccmp closure (100.00 / 100.00).
+   stale values; never append a pass log — see Hard rules). The hook refreshes
+   the reports. A module may be committed at functional identity, but the target
+   stays IN PROGRESS until reccmp closure; `PLAYER` closes structurally.
 
 ## Hard rules
 
 - `ref/` is the only oracle. Sibling trees (PotC 1.03 at
   `D:\sea-dogs-sources\potc_103_reconstruction`, K3/CoAS) are read-only hints;
   a form is accepted only when `ref` reproduces it.
-- **MSVC6 internals** are a hint too: local non-committed clones
+- **MSVC6 internals** are hints too: local non-committed clones
   `D:\msvc6-research\MSVC6-decomp` (Ghidra decompile of `cl`/`c1`/`c1xx`/`c2`)
   and `D:\msvc6-research\MSVC6-tooling` (models + `probes/*.c`/`.expect`).
   Ghidra names/types are guesses and the licenses (GPL/LGPL) mean read-only,
   never vendored; residue-to-source map in `plan.md`. Verify any hypothesis
   with the real compiler against `ref/`.
-- **Done means logically identical and audited.** A module's first pass runs
-  until functional identity: every reference body implemented and matched
-  (`Implemented == function_count`), `datacmp` 0, `verexp` empty, both vtables
-  100, and the missed-method audit clean. Accuracy 100.00% is not the bar for
-  that first pass — VC6 tie-breaks (scheduling, register allocation) can cost
-  points without changing behaviour, and those rows are residues recorded in
-  `notes/<target>.md`. A row missing a statement, a handler or a body is not a
-  residue: it is unfinished work. The target stays IN PROGRESS until reccmp
-  closure.
+- **Done means logically identical and audited.** First pass = functional
+  identity (`Implemented == function_count`), `datacmp` 0, `verexp` empty, both
+  vtables 100, missed-method audit clean. Accuracy 100.00% is closure — VC6
+  tie-breaks (scheduling, register allocation) can cost points without changing
+  behaviour and are residues in `notes/<T>.md`. A row missing a statement, a
+  handler or a body is unfinished work, not a residue. Reports/current headers
+  win over stale prose or tool docstrings.
 - No byte patches. Source, project and build config only.
 - Do not add `__FILE__`/`__LINE__` literals to our code: the reference has none.
   Log/string literals must match the reference bytes.
@@ -154,9 +159,8 @@ python tools\reccmp\build_debug_vc6.py --target <T> # recompile analysis, check 
   closed-target retrospectives into them. Keep only current state: goal,
   acceptance, rules, decisions, the generated work queue, the current ledger
   and pointers to open residue evidence. Round history lives in git history;
-  per-target facts and residue evidence live in `notes/<target>.md`. When
-  something changes, replace the stale current value/row - do not append a
-  new account of what happened.
+  per-target facts and residue evidence live in `notes/<T>.md`. When something
+  changes, replace the stale current value/row.
 - Never run `python tools\recon\bootstrap_targets.py --force` casually: it
   rewrites `reccmp-project.yml` and both local YAMLs.
 
@@ -186,68 +190,53 @@ Strictly forbidden (do not use to force a match):
    `switch`. Only use `goto` for standard C cleanup/error-exit patterns.
 6. **Semantic names.** Entity names (variables, parameters, classes, structs,
    functions, methods, fields, enum values, constants) must be semantic and
-   readable, describing what the entity represents or does. The only
-   exceptions are `unk_*` placeholders for not-yet-understood data (as above)
-   and real names recovered from the reference DLL/EXE (exports, symbols,
-   RTTI, debug names).
+   readable. Exceptions: `unk_*` placeholders for not-yet-understood data and
+   real names recovered from the reference DLL/EXE (exports, symbols, RTTI,
+   debug names).
 
 Required workflow:
 
-1. **Types first.** Before matching function logic, inspect all memory offsets
-   accessed by the function and map them to existing structs in `include/`.
-   Add unknown fields as `/* 0x14 */ s32 unk_14;` if their purpose is unclear.
-2. **Check existing inlines/macros.** Search the codebase for existing helper
-   functions, math macros (`MIN`, `MAX`, `CLAMP`, `ARRAY_COUNT`), or inline
-   methods before writing raw equivalents.
-3. **Permute cleanly.** When iterating to fix register allocation or
-   instruction scheduling:
-   - first, try reordering local variable declarations;
-   - second, try splitting or combining intermediate expressions into
-     semantically named variables;
-   - third, check if an `if` condition was inverted or written as a ternary
-     operator (`? :`).
-4. **Stop and flag.** If a function cannot be matched without violating the
-   rules above after 10 attempts, stop, leave the cleanest possible version
-   (even at 95–99% match), and explain the exact compiler quirk blocking the
-   100% match.
+1. **Types first.** Inspect all memory offsets accessed by the function and
+   map them to existing structs/classes in `sd1_source/COMMON_H/` and local
+   headers. Add unknown fields as `/* 0x14 */ s32 unk_14;` if unclear.
+2. **Check existing inlines/macros.** Search for existing helpers, math macros
+   (`MIN`, `MAX`, `CLAMP`, `ARRAY_COUNT`), or inline methods before writing raw
+   equivalents.
+3. **Permute cleanly.** To fix register allocation/scheduling: first reorder
+   local declarations; second split/combine intermediate expressions into
+   semantically named variables; third check inverted `if` or `? :`.
+4. **Stop and flag.** If a function cannot be matched without violating these
+   rules after 10 attempts, stop, leave the cleanest version (even at 95–99%
+   match), and explain the exact compiler quirk blocking 100%.
 
 ## Gotchas
 
 - The v1 module frame is not PotC's. Modules export
   `?CreateEntity@@YAPAVEntity@@PAD@Z`; `ENGINE.exe` calls it, then
-  `pE->Init(api)`. `Entity` has **9 virtual slots** and slot 0 is a regular
-  virtual `Entity::Delete(dword)` with a **non-virtual destructor**; both the
-  derived and base vtables share it (see `sd1_source/COMMON_H/entity.h`).
+  `pE->Init(api)`. `Entity` has **9 virtual slots** in `COMMON_H/entity.h`:
+  slot 0 is a **virtual destructor** (`virtual ~Entity()`, VC6 scalar deleting
+  destructor `??_GEntity...`), then `Init`, `f2`, `Execute`, `Realize`, the two
+  `ProcessMessage` overloads (pointer-first declaration gives slot 5 = three
+  dwords, slot 6 = `LPBYTE`), `LoadState`, `CreateState`. Do not model slot 0 as
+  `Delete`/non-virtual destructor, and do not reorder `entity.h`: derived
+  overrides bind by name and vtables shift (e.g. `WS_VCHECK::f4`).
 - Empty base bodies fold under `/OPT:ICF`. A reference address can render as
   `Entity::LoadState` (ret 4) or `Entity::CreateState` (ret 8) while serving
-  several slots; the catalogue must use the folded name our PDB actually has.
-  ICF keeps **one** public name on a folded body, and the `.obj` order decides
-  which; after `TOUCH` put `CreateEntity` first the ret-8 stub kept `f4`, not
-  `CreateState`. The catalogue must use that name (see `TOUCH`), not the one a
-  previous build happened to keep. Do not reorder `entity.h` to force a name:
-  derived overrides bind by name, so swapping the identical f4/CreateState
-  slots moves `WS_VCHECK::f4` to another vtable slot.
+  several slots; ICF keeps one public name and `.obj`/definition order decides
+  which. The catalogue must use the folded name **our PDB actually has** (many
+  catalogues legitimately use `?LoadState@Entity@@UAEKK@Z` or
+  `?CreateState@Entity@@UAEKKK@Z`), not a name from another build/module.
 - **The module `.cpp` definition order sets `.text` size.** The linker pulls
-  CRT library members in the order the object resolves its externals, and the
-  order decides inter-body `0xCC` alignment padding. Put the exported factory
-  where the reference has it (`CreateEntity` first in `TOUCH`) to reproduce the
-  reference `.text`; the `.text` size is not part of acceptance, but it is a
-  cheap confirmation that the pull order matches.
+  CRT library members in the order the object resolves its externals, and that
+  decides inter-body `0xCC` padding. Put the exported factory where the
+  reference has it (`CreateEntity` first in `TOUCH`) to reproduce the reference
+  `.text` (not acceptance, but a cheap confirmation the pull order matches).
 - **Do not define a custom `DllMain`.** The reference links the CRT's default
   `DllMain` C object, which imports `DisableThreadLibraryCalls`. A custom
   `DllMain` replaces that object and loses one C Rich entry even when it makes
-  the same import. `TOUCH` needed exactly this removal to match.
+  the same import.
 - The analysis build is instruction-identical but `.rdata` shifts by the debug
-  directory; data markers keep the original addresses and `datacmp` pairs by
-  name.
-- Rich IDs: products `0x0a`/`0x0b` are the C/C++ compiler, `0x0e` is MASM 6.13,
-  `0x13` is LNK 5.12 library objects, `0x04` link.exe, `0x01` unmarked. Build
-  **8168** entries come from the **CRT objects** (RTM `VC98\LIB`, which no
-  service pack rebuilt); build **8447** from the **module objects** (SP3 back
-  end). A module with `0x0b/8447` objects of its own links the SP3 toolchain;
-  `0x0b/8168` module objects mean RTM (`ENGINE`, `NAVIGATOR`, `RANSACK`). The
-  PotC SP5/PP build 8047/9044 is the wrong baseline. `COMPILER-MATCH` now means
-  the whole Rich set is identical, `LIB-DIFF` a leftover library object.
-- `tools/recon/tests`: 694 pass, 13 skip, two `test_regress` cases need stored
-  row baselines and fail until those exist. The suite is not the acceptance
-  gate; reccmp is.
+  directory; data markers keep original addresses and `datacmp` pairs by name.
+- `python -m pytest tools\recon\tests -q` is not the acceptance gate. Currently
+  two `test_regress` cases fail because fixtures reference K3 `WorldMap`, which
+  is not in the SD1 target table; reccmp is the gate.
