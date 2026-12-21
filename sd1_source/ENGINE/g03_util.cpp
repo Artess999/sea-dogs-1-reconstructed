@@ -101,7 +101,7 @@ void __fastcall G03_MatrixMultiply(float *lhs, float *rhs, float *out)
     {
         for (int col = 0; col < 4; ++col)
         {
-            float sum = 0.0f;
+            float sum = g_f_zero;
             for (int k = 0; k < 4; ++k)
                 sum += lhs[row * 4 + k] * rhs[k * 4 + col];
             out[row * 4 + col] = sum;

@@ -20,5 +20,6 @@ void __fastcall G03_MatrixMultiply(float *lhs, float *rhs, float *out);  // 4266
 void __cdecl WriteTraceLog(const char *format, ...);
 
 extern int g_traceLogFirstWrite;
+extern const float g_f_zero;  // 0x4312A0
 
 #endif

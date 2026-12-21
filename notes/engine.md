@@ -228,6 +228,9 @@ differences are compiler tie-breaks and implementation-detail residues.
     keeps the store/load alias edge without `/Ow`; enabling `/Ow` on the
     ENGINE target removes it and produces the exact instruction order. The
     target flags and measured state below were refreshed for this build.
+  - `G03_MatrixMultiply` (`0x426680`) now initializes its accumulator from
+    the reference `g_f_zero` constant (`0x4312A0`) instead of a `0.0f`
+    literal, matching the reference operand and reaching 100%.
   - `CSOUND` now reads the sound/music enable flags and volumes from
     `g_server.m_config` (`soundOff`, `musicOff`, `soundVolume`, `musicVolume`,
     reference `0x7C5514..0x7C5520`), matching the config block written by the
@@ -256,8 +259,8 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **78.79%**, Progress **78.79%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 282 of 553 total rows (270 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **78.80%**, Progress **78.80%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 283 of 553 total rows (271 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **503 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -269,7 +272,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 78.79%**: every body has a recompiled counterpart and
+- **Function accuracy 78.80%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
