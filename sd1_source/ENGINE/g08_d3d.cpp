@@ -637,14 +637,14 @@ void EngineRenderDevice::ShutdownDirect3D()
     {
         if (m_modelPtrs[i])
         {
-            if ((m_modelFlags[i] & 1) != 0)
-            {
-                operator delete(m_modelPtrs[i]);
-            }
-            else
+            if ((m_modelFlags[i] & 1) == 0)
             {
                 IUnknown *com = (IUnknown *)m_modelPtrs[i];
                 com->lpVtbl->Release(com);
+            }
+            else
+            {
+                operator delete(m_modelPtrs[i]);
             }
             m_modelPtrs[i] = 0;
         }

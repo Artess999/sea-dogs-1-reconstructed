@@ -278,6 +278,13 @@ differences are compiler tie-breaks and implementation-detail residues.
     two zero initializers drops the extra stores at `0x40843f/0x408443`.
     `GetFreeVideoMemory` is not present in reference strings; the semantic
     name and `m_ddraw` (`IDirectDraw4 *` at `+0x90164`) usage are consistent.
+  - `EngineRenderDevice::ShutdownDirect3D` (`0x409EF0`) now matches the
+    reference at 100%: the cleanup loop tests `m_modelFlags[i] & 1` with
+    `jnz` taken to the `operator delete` block and the COM `Release` path as
+    fallthrough, so the source condition is inverted (`& 1 == 0` for
+    `Release`, else `operator delete`). The function name is not present in
+    reference strings; the semantic name/signature and the `m_texSlots`,
+    `m_modelPtrs`/`m_modelFlags`, and COM field offsets remain consistent.
   - `CSOUND` now reads the sound/music enable flags and volumes from
     `g_server.m_config` (`soundOff`, `musicOff`, `soundVolume`, `musicVolume`,
     reference `0x7C5514..0x7C5520`), matching the config block written by the
@@ -306,8 +313,8 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **78.89%**, Progress **78.89%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 291 of 553 total rows (279 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **78.90%**, Progress **78.90%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 292 of 553 total rows (280 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -319,7 +326,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 78.89%**: every body has a recompiled counterpart and
+- **Function accuracy 78.90%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
