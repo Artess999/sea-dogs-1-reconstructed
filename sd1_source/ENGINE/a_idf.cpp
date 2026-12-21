@@ -37,11 +37,11 @@ int ENGINE_IDF::Open(const char *fileName)
     if (m_file == (HANDLE)-1)
         return 0;
     if (!m_file)
-        return 0;
+        goto failure;
     SetFilePointer(m_file, 0, 0, 0);
     DWORD read;
     if (!ReadFile(m_file, &m_unk_04, 0x0Cu, &read, 0))
-        return 0;
+        goto failure;
     if (!LoadIndex())
         return 0;
     strcpy(m_fileName, fileName);
@@ -49,6 +49,8 @@ int ENGINE_IDF::Open(const char *fileName)
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;
+failure:
+    return 0;
 }
 
 int ENGINE_IDF::LoadIndex()
