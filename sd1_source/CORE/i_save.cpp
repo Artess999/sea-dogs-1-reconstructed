@@ -576,7 +576,7 @@ int LCORE::SaveGame(const char *file)
                 CORE_UI_NODE *coordinatorNode = (CORE_UI_NODE *)iface->GetEntity(coordinatorHandle);
                 if (coordinatorNode)
                 {
-                    void *data = coordinatorNode->vtable->getData(coordinatorNode);
+                    dword *data = ((COORDINATOR_API *)coordinatorNode)->GetData();
                     WriteFile(h, data, 0x280, &written, 0);
                 }
             }

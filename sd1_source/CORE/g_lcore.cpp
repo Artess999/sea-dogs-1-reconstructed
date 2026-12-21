@@ -543,7 +543,7 @@ int LCORE::LoadCharacters()
             CORE_UI_NODE *node = (CORE_UI_NODE *)iface->GetEntity(h);
             if (node)
             {
-                void *data = node->vtable->getData(node);
+                dword *data = ((COORDINATOR_API *)node)->GetData();
                 memcpy(data, g_coreTable.coordData, sizeof(g_coreTable.coordData));
                 VAPI_SEND_MESSAGE_OF(iface)(iface, 3026, node->id, 0, 0);
             }

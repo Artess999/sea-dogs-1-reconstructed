@@ -14,6 +14,7 @@
 #include "service.h"
 #include "api2d.h"
 #include "sound_api.h"
+#include "engine_views.h"
 
 class LOG;
 class CORE_PLAYER;
@@ -461,15 +462,9 @@ struct CORE_PACKET
 
 struct CORE_UI_NODE;
 
-struct CORE_NODE_VTABLE
-{
-    void *slots[17];                       // +0x00 .. +0x40
-    void *(*getData)(CORE_UI_NODE *node);  // +0x44
-};
-
 struct CORE_UI_NODE
 {
-    CORE_NODE_VTABLE *vtable;  // +0x000
+    void *vtable;              // +0x000
     int id;                    // +0x004
     byte unk_008[0x24];        // +0x008 .. +0x02B
     int unk_2C;                // +0x02C

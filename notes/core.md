@@ -230,3 +230,16 @@ CRT region outside the CORE module range (`0x10014a98` tail and
 not a missing CORE body.  The remaining unexplained spans are in the
 CRT/library tail (`0x1000f12f` onward, including the 2214-byte `0x1001675a`
 padding region); no CORE game body is unexplained.
+
+
+## Live save-load fix: coordinator GetData call model (2026-12-21)
+
+`CORE_NODE_VTABLE::getData` was declared as a cdecl function pointer, but the
+reference calls the coordinator node's vtable slot `+0x44` with `this` in ECX
+(`GetData` is `__thiscall`). VC6 rejects `__thiscall` on a function pointer, so
+the declaration was replaced with the shared `COORDINATOR_API` view from
+`COMMON_H/engine_views.h`; `LCORE::LoadCharacters` and `LCORE::SaveGame` now
+call `((COORDINATOR_API *)node)->GetData()`. With a cdecl pointer the restored
+coordinator camera vector (`world.fieldValues`) got the wrong stack argument,
+breaking the sea-save view; with the thiscall call the sea save matches the
+original `backup/MODULES/CORE.dll` live (ship, camera, HUD and ammo counts).
