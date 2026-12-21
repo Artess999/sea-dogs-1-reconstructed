@@ -165,7 +165,7 @@ float G04_CACHE::GetBounds(int index, float *outA, float *outB)
     return record->m_unk_28;
 }
 
-int __stdcall G04_IsInstanceVisible(int modelHandle, int coreItemId)
+int G04_CACHE::IsInstanceVisible(int modelHandle, int coreItemId)
 {
     int idx = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(modelHandle);
     if (idx < 0)
@@ -201,7 +201,7 @@ int G04_CACHE::DrawInstance(int modelHandle, int coreItemId)
     int recordIndex = inst->m_recordIndex;
     if (recordIndex == -1)
         return 0;
-    if (!G04_IsInstanceVisible(modelHandle, coreItemId))
+    if (!IsInstanceVisible(modelHandle, coreItemId))
         return 0;
 
     ENGINE *ctx = lpContext;

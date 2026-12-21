@@ -1085,6 +1085,7 @@ public:
     float GetBounds(int index, float *outA, float *outB);
     int DrawInstance(int modelHandle, int coreItemId);
     int DrawInstanceSimple(G04_TEXTURE_INSTANCE *instance);
+    int IsInstanceVisible(int modelHandle, int coreItemId);
     float GetInstanceDistance(int modelHandle, int coreItemId);
     int AnimateInstance(int modelHandle, int index);
 

@@ -90,7 +90,7 @@ void ENGINE_CORE_API::SetGamma(float value)
 
 dword ENGINE_CORE_API::IsInstanceVisible(dword coreItemId)
 {
-    return (dword)G04_IsInstanceVisible((int)m_nLayerIndex, (int)coreItemId);
+    return (dword)ViewAs<G04_CACHE>(&g_geometryCache)->IsInstanceVisible((int)m_nLayerIndex, (int)coreItemId);
 }
 
 float ENGINE_CORE_API::GetInstanceDistance(dword coreItemId, float)

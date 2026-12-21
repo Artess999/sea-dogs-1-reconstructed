@@ -56,9 +56,6 @@ struct G04_TRACK;
 // G03 render-context view of lpContext (G04 implements the methods).
 // G04 geometry/animation cache (global g_geometryCache, 0x7C9388).
 
-// Free G04 helper (0x410920).
-extern int __stdcall G04_IsInstanceVisible(int modelHandle, int coreItemId);
-
 // G07 geometry trace view of g_geometryCache.
 
 // G08 collision query view of g_geometryCache.

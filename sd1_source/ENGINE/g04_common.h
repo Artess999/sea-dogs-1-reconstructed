@@ -54,6 +54,5 @@ extern char *g04_iniKeys[17];
 // External helpers implemented by other groups.
 extern char *__fastcall D3DErrorMessage(int errorCode);         // G08 0x407A70
 extern char *__fastcall DirectDrawErrorMessage(int errorCode);  // G08 0x407D20
-extern int __stdcall G04_IsInstanceVisible(int modelHandle, int coreItemId);
 
 #endif
