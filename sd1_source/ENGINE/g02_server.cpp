@@ -390,7 +390,7 @@ int SERVER::Init(HWND hwnd)
 
         if (m_api.m_soundEnabled)
         {
-            g_soundStateFlags |= 3;
+            g_server.m_config.changeFlags |= 3;
             if (!g_sound.InitDirectSound(hwnd))
             {
                 m_config.soundOff = 1;
@@ -481,7 +481,7 @@ int SERVER::Init(HWND hwnd)
 
         if (GetAsyncKeyState(16) >= 0)
         {
-            g_soundStateFlags |= 3;
+            g_server.m_config.changeFlags |= 3;
             g_sound.StopAllVoices();
             g_sound.ReleaseStreams();
             g_mciVideo.Play(g_strResourceWorldsLogo1Avi);

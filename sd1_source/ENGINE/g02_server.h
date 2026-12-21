@@ -119,7 +119,6 @@ extern ENGINE_INI_NAME g_iniName;
 extern ENGINE_MCI_VIDEO g_mciVideo;
 extern CSOUND g_sound;
 extern API_BASE_CON g_apiBaseCon;
-extern dword g_soundStateFlags;
 extern dword g_cheatFlag;
 extern dword g_moviePlaying;
 extern int g_textureNameCount;

@@ -153,7 +153,7 @@ MCIERROR SERVER::PlayMovie(const char *fileName)
     if (GetAsyncKeyState(VK_SHIFT) < 0)
         return 0;
 
-    g_soundStateFlags |= 3;
+    g_server.m_config.changeFlags |= 3;
     g_sound.StopAllVoices();
     g_sound.ReleaseStreams();
     MCIERROR err = g_mciVideo.Play(fileName);
@@ -200,7 +200,7 @@ dword SERVER::ProcessSystemMessages_Direct(dword msg, dword wParam, dword lParam
                         m_frameActive = 1;
                         if (m_api.m_soundEnabled)
                         {
-                            g_soundStateFlags |= 3;
+                            g_server.m_config.changeFlags |= 3;
                             if (!g_sound.InitDirectSound(m_hwnd))
                             {
                                 m_config.musicOff = 1;
@@ -213,7 +213,7 @@ dword SERVER::ProcessSystemMessages_Direct(dword msg, dword wParam, dword lParam
                     g_intermediateMoviePlayed = 1;
                     if (GetAsyncKeyState(VK_SHIFT) < 0)
                         return 1;
-                    g_soundStateFlags |= 3;
+                    g_server.m_config.changeFlags |= 3;
                     g_sound.StopAllVoices();
                     g_sound.ReleaseStreams();
                     g_mciVideo.Play(g_strResourceWorldsLogo2AviAlt);
@@ -266,7 +266,7 @@ dword SERVER::ProcessSystemMessages_Direct(dword msg, dword wParam, dword lParam
             m_frameActive = 1;
             if (m_api.m_soundEnabled)
             {
-                g_soundStateFlags |= 3;
+                g_server.m_config.changeFlags |= 3;
                 if (!g_sound.InitDirectSound(m_hwnd))
                 {
                     m_config.musicOff = 1;
@@ -279,7 +279,7 @@ dword SERVER::ProcessSystemMessages_Direct(dword msg, dword wParam, dword lParam
         g_intermediateMoviePlayed = 1;
         if (GetAsyncKeyState(VK_SHIFT) < 0)
             return 1;
-        g_soundStateFlags |= 3;
+        g_server.m_config.changeFlags |= 3;
         g_sound.StopAllVoices();
         g_sound.ReleaseStreams();
         g_mciVideo.Play(g_strResourceWorldsLogo2Avi);

@@ -569,7 +569,7 @@ dword CSOUND::Execute(dword deltaTime)
         }
     }
 
-    if (g_soundStateFlags & 1)
+    if (g_server.m_config.changeFlags & 1)
     {
         int vol = (int)((1.0f - g_server.m_config.soundVolume) * -5000.0f);
         if (g_server.m_config.soundOff)
@@ -611,10 +611,10 @@ dword CSOUND::Execute(dword deltaTime)
             m_soundVolume = vol;
             m_defaultSub.m_volume = vol;
         }
-        g_soundStateFlags &= ~1;
+        g_server.m_config.changeFlags &= ~1;
     }
 
-    if (g_soundStateFlags & 2)
+    if (g_server.m_config.changeFlags & 2)
     {
         int vol = (int)((1.0f - g_server.m_config.musicVolume) * -5000.0f);
         if (g_server.m_config.musicOff)
@@ -635,7 +635,7 @@ dword CSOUND::Execute(dword deltaTime)
                 m_musicVolume = vol;
             }
         }
-        g_soundStateFlags &= ~2;
+        g_server.m_config.changeFlags &= ~2;
     }
 
     if (m_listenerPos[0] != m_prevListenerPos[0] || m_listenerPos[1] != m_prevListenerPos[1]
