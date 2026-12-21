@@ -375,20 +375,20 @@ void SHIP_EDITOR::UpdateFromControls()
     g_shipEditorState.m_state.m_hullRatio =
         (float)g_shipEditorState.m_state.m_hullValue / (float)g_shipEditorState.m_state.m_hitPoints;
 
-    g_shipEditorState.AddItemCount(g_strCannonballs_0,
-                                   (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_ammoSpin1, (dword)-1, 0));
-    g_shipEditorState.AddItemCount(g_strKnippels_0,
-                                   (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_ammoSpin2, (dword)-1, 0));
-    g_shipEditorState.AddItemCount(g_strGrapes_0,
-                                   (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_ammoSpin3, (dword)-1, 0));
-    g_shipEditorState.AddItemCount(g_strBombs_0,
-                                   (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_ammoSpin4, (dword)-1, 0));
-    g_shipEditorState.AddItemCount(g_strDemiCulverins,
-                                   (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_cannon12Spin, (dword)-1, 0));
-    g_shipEditorState.AddItemCount(g_strCulverins,
-                                   (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_cannon16Spin, (dword)-1, 0));
-    g_shipEditorState.AddItemCount(g_strDemiCannons,
-                                   (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_cannon24Spin, (dword)-1, 0));
+    g_shipEditorState.AddGoodsCount(g_strCannonballs_0,
+                                    (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_ammoSpin1, (dword)-1, 0));
+    g_shipEditorState.AddGoodsCount(g_strKnippels_0,
+                                    (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_ammoSpin2, (dword)-1, 0));
+    g_shipEditorState.AddGoodsCount(g_strGrapes_0,
+                                    (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_ammoSpin3, (dword)-1, 0));
+    g_shipEditorState.AddGoodsCount(g_strBombs_0,
+                                    (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_ammoSpin4, (dword)-1, 0));
+    g_shipEditorState.AddGoodsCount(g_strDemiCulverins,
+                                    (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_cannon12Spin, (dword)-1, 0));
+    g_shipEditorState.AddGoodsCount(g_strCulverins,
+                                    (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_cannon16Spin, (dword)-1, 0));
+    g_shipEditorState.AddGoodsCount(g_strDemiCannons,
+                                    (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_cannon24Spin, (dword)-1, 0));
 }
 
 void SHIP_EDITOR::SaveShip()
@@ -471,19 +471,19 @@ void SHIP_EDITOR::LoadShip(const char *name)
                                   g_shipEditorState.m_skills.m_sailorSkill);
 
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_ammoSpin1, (dword)-1, g_strFormatL_16,
-                                  g_shipEditorState.GetItemCount(g_strCannonballs_1));
+                                  g_shipEditorState.GetGoodsCount(g_strCannonballs_1));
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_ammoSpin2, (dword)-1, g_strFormatL_17,
-                                  g_shipEditorState.GetItemCount(g_strKnippels_1));
+                                  g_shipEditorState.GetGoodsCount(g_strKnippels_1));
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_ammoSpin3, (dword)-1, g_strFormatL_18,
-                                  g_shipEditorState.GetItemCount(g_strGrapes_1));
+                                  g_shipEditorState.GetGoodsCount(g_strGrapes_1));
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_ammoSpin4, (dword)-1, g_strFormatL_19,
-                                  g_shipEditorState.GetItemCount(g_strBombs_1));
+                                  g_shipEditorState.GetGoodsCount(g_strBombs_1));
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_cannon12Spin, (dword)-1, g_strFormatL_20,
-                                  g_shipEditorState.GetItemCount(g_strDemiCulverins_0));
+                                  g_shipEditorState.GetGoodsCount(g_strDemiCulverins_0));
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_cannon16Spin, (dword)-1, g_strFormatL_21,
-                                  g_shipEditorState.GetItemCount(g_strCulverins_0));
+                                  g_shipEditorState.GetGoodsCount(g_strCulverins_0));
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_cannon24Spin, (dword)-1, g_strFormatL_22,
-                                  g_shipEditorState.GetItemCount(g_strDemiCannons_0));
+                                  g_shipEditorState.GetGoodsCount(g_strDemiCannons_0));
 
     (VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x0D, m_hullSpin, (dword)-1, g_strFormatL_23,
                                   g_shipEditorState.m_state.m_hullValue);

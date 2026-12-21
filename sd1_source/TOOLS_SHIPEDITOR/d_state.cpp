@@ -64,7 +64,7 @@ void SHIP_EDITOR_STATE::SetTables(void *goods, void *items)
     m_itemsTable = (char *)items;
 }
 
-int SHIP_EDITOR_STATE::GetItemCount(const char *name)
+int SHIP_EDITOR_STATE::GetGoodsCount(const char *name)
 {
     if (!m_goodsTable)
         return 0;
@@ -87,7 +87,7 @@ int SHIP_EDITOR_STATE::GetItemCount(const char *name)
     return 0;
 }
 
-int SHIP_EDITOR_STATE::AddItemCount(const char *name, int delta)
+int SHIP_EDITOR_STATE::AddGoodsCount(const char *name, int delta)
 {
     if (!m_goodsTable)
         return 0;
