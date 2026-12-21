@@ -9,12 +9,12 @@
 // 0x1000AEB0: CORE_WriteChunk - write a named file chunk to a save file.
 // ---------------------------------------------------------------------------
 
-int __stdcall CORE_WriteChunk(HANDLE hFile, const char *lpFileName)
+int __stdcall CORE_WriteChunk(HANDLE hSaveFile, const char *fileName)
 {
-    if (!lpFileName)
+    if (!fileName)
         return 0;
-    dword nameLen = (dword)strlen(lpFileName) + 1;
-    HANDLE h = CreateFileA(lpFileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+    dword nameLen = (dword)strlen(fileName) + 1;
+    HANDLE h = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (h == (HANDLE)-1)
         return 0;
     dword fileSize = GetFileSize(h, 0);
@@ -26,13 +26,13 @@ int __stdcall CORE_WriteChunk(HANDLE hFile, const char *lpFileName)
         CloseHandle(h);
         return 0;
     }
-    dword read = 0;
+    dword read;
     ReadFile(h, buf, fileSize, &read, 0);
     CloseHandle(h);
-    WriteFile(hFile, &nameLen, 4, &read, 0);
-    WriteFile(hFile, lpFileName, nameLen, &read, 0);
-    WriteFile(hFile, &fileSize, 4, &read, 0);
-    WriteFile(hFile, buf, fileSize, &read, 0);
+    WriteFile(hSaveFile, &nameLen, 4, &read, 0);
+    WriteFile(hSaveFile, fileName, nameLen, &read, 0);
+    WriteFile(hSaveFile, &fileSize, 4, &read, 0);
+    WriteFile(hSaveFile, buf, fileSize, &read, 0);
     free(buf);
     return 1;
 }

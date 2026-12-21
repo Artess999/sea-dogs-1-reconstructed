@@ -242,7 +242,7 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
             {
                 dword len = arg;
                 strcpy(m_menuName, (const char *)data);
-                memcpy(&m_sublevel, data + len, sizeof(m_sublevel));
+                memcpy(&m_subPlayer, data + len, sizeof(m_subPlayer));
                 m_state = 2;
                 return 1;
             }

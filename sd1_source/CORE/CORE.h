@@ -17,6 +17,7 @@
 #include "engine_views.h"
 
 class LOG;
+class PLAYER;
 class CORE_PLAYER;
 struct CORE_PLAYER_SAVE;
 
@@ -557,12 +558,12 @@ public:
     int LoadWorldTables();                                   // 0x10006F30
     int LoadInterface(char *logic_name, char *sub_name);     // 0x10007150
     int LoadMain(char *logic_name, char *sub_name);          // 0x100078B0
-    int LoadSublevel(char *logic_name, int sub);             // 0x10007F00
+    int LoadSublevel(char *logic_name, PLAYER *sub_PTR);     // 0x10007F00
     int LoadCharacters();                                    // 0x100083C0
     int OpenDialogTerminal(CORE_PLAYER *player);             // 0x10008C00
     int LoadQuest(const char *name, int loadAction);         // 0x10008DC0
     int AdvanceStoryLine(long sl_index);                     // 0x10008F00
-    int SetStoryLineQuest(const char *story_name, char *quest_name);  // 0x100090F0
+    int SetStoryLineQuest(char *story_name, char *quest_name);  // 0x100090F0
     int CheckQuests();                                       // 0x100092D0
     void HandlePlayerDeath(CORE_PACKET *packet);             // 0x10009A30
     int RestoreGameState();                                  // 0x10009FF0
@@ -589,7 +590,7 @@ public:
     SOUND_API *m_audio;            // +0x090
     void *m_movieApi;              // +0x094 GetService(-1, 4): engine SERVER_API_4 movie interface (m_api4)
     CORE_PLAYER **m_players;       // +0x098
-    int m_sublevel;                // +0x09C
+    PLAYER *m_subPlayer;           // +0x09C sublevel PLAYER pointer (trace: sub_PTR)
     int m_playerCount;             // +0x0A0
     int unk_A4;                    // +0x0A4
     int m_selectedPlayer;          // +0x0A8
@@ -636,7 +637,7 @@ public:
     int unk_994;                   // +0x994
 };
 
-int __stdcall CORE_WriteChunk(HANDLE hFile, const char *lpFileName);  // 0x1000AEB0
+int __stdcall CORE_WriteChunk(HANDLE hSaveFile, const char *fileName);  // 0x1000AEB0
 int __stdcall CORE_ReadChunk(HANDLE hFile);                           // 0x1000AFD0
 int __stdcall CORE_CompressFile(const char *src, const char *dst);    // 0x1000C000
 int __stdcall CORE_DecompressFile(const char *src, const char *dst);  // 0x1000C210

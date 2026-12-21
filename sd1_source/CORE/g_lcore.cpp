@@ -93,7 +93,7 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         {
             m_service->SetRenderState(2, 0);
             VAPI_SEND_MESSAGE_OF(iface)(iface, 2001, iface->GetSelectedEntityId(), 0, g_argTypeReuseInterface,
-                                        m_sublevel);
+                                        m_subPlayer);
             VAPI_SEND_MESSAGE_OF(iface)(iface, 23, iface->GetSelectedEntityId(), 0, g_argTypeReuseInterfaceReady, 1);
             if (sub_name)
             {
@@ -151,7 +151,7 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         VAPI_SEND_MESSAGE_OF(newIface)(newIface, 19, m_slots[m_mode].window, 0, g_argTypeCreateInterfaceLayout,
                                        windowId);
         VAPI_SEND_MESSAGE_OF(newIface)(newIface, 2001, newIface->GetSelectedEntityId(), 0, g_argTypeInterfaceData,
-                                       m_sublevel);
+                                       m_subPlayer);
         if (sub_name)
             VAPI_SEND_MESSAGE_OF(newIface)(newIface, 14, m_slots[m_mode].window, 0, g_interfaceSubArgType,
                                            CoreStrLen(sub_name) + 1, sub_name);
@@ -293,7 +293,7 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
 // 0x10007F00: LoadSublevel.
 // ---------------------------------------------------------------------------
 
-int LCORE::LoadSublevel(char *logic_name, int sub)
+int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
 {
     try
     {
@@ -345,8 +345,8 @@ int LCORE::LoadSublevel(char *logic_name, int sub)
         if (node && m_selectedPlayer >= 0)
             node->player = m_players[m_selectedPlayer];
         VAPI_SEND_MESSAGE_OF(iface)(iface, 14, iface->GetSelectedEntityId(), 0, 0);
-        int nodeHandle =
-            (int)VAPI_SEND_MESSAGE_OF(iface)(iface, 2001, iface->GetSelectedEntityId(), 0, g_argTypeSublevelNode, sub);
+        int nodeHandle = (int)VAPI_SEND_MESSAGE_OF(iface)(iface, 2001, iface->GetSelectedEntityId(), 0,
+                                                          g_argTypeSublevelNode, sub_PTR);
         CORE_UI_NODE *itemNode = (CORE_UI_NODE *)iface->GetEntity(nodeHandle);
         if (itemNode && m_selectedPlayer >= 0)
             itemNode->player = m_players[m_selectedPlayer];
@@ -705,7 +705,7 @@ int LCORE::AdvanceStoryLine(long sl_index)
 // 0x100090F0: SetStoryLineQuest.
 // ---------------------------------------------------------------------------
 
-int LCORE::SetStoryLineQuest(const char *story_name, char *quest_name)
+int LCORE::SetStoryLineQuest(char *story_name, char *quest_name)
 {
     try
     {

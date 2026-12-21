@@ -13,7 +13,7 @@
   with no missing module bodies; `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 78.64% / Progress 78.64%**
+  - **Accuracy 78.65% / Progress 78.65%**
   - **38 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14d8a` bytes on
   both sides.
@@ -177,25 +177,25 @@ or handlers.
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 64.17 | Local file/name-buffer scoping differs |
 | 0x1000afd0 | `CORE_ReadChunk` | 66.39 | Local buffer/file loop layout differs |
 | 0x10003b50 | `LCORE::~LCORE` | 67.48 | Deallocation loop/register scheduling differs |
-| 0x100090f0 | `LCORE::SetStoryLineQuest` | 67.89 | Inline `m_scripts[]` and local `fileName` frame/register roles differ |
+| 0x100090f0 | `LCORE::SetStoryLineQuest` | 68.81 | Inline `m_scripts[]` and local `fileName` frame/register roles differ |
 | 0x10008c00 | `LCORE::OpenDialogTerminal` | 68.34 | Local/call-order register shape differs |
-| 0x10007f00 | `LCORE::LoadSublevel` | 68.67 | Event call arguments corrected; local frame/register layout and guard removal remain |
 | 0x100078b0 | `LCORE::LoadMain` | 68.74 | Event call arguments corrected; local frame/register layout and guard removal remain |
 | 0x100037b0 | `CORE_ACTION::GetGoodsText` | 68.82 | Local buffer/format/loop register shape differs |
 
 Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
-72.92, `CORE_ACTION::CORE_ACTION` 75.00, `AddChild` 75.00, `Init` 76.23,
-`FindChildSlot` 76.92, `LoadInterface` 77.51, `FindRecord` 77.88,
-`FindPlayerByLocation` 79.01, `CORE_DATE::CORE_DATE` 79.01, `UpdateExperience`
-79.61, `SaveDialogFiles` 80.50, `TakeItem` 81.13, `ResolveText` 81.82,
-`SetChildSlot` 82.93, `CORE_DIALOG::Load` 84.80, `ParseLocation` 85.13,
-`Tick` 87.57, `SetStatusMessage` 88.81, `LoadRecord` 90.60, `SaveAuto`
-91.21, `AddItem` 91.30, `RemoveChild` 91.53, `SyncLocationToPlayers` 92.59,
-`RemoveChildSlot` 92.59, `GetGoods` 92.68, `GetItem` 92.68,
-`LoadWorldTables` 92.84, `ClearGameData` 93.94, `IDF::Open` 94.44,
-`LCORE::Realize` 94.86, `CORE_PATH::CORE_PATH` 96.63, `CORE_WriteChunk` 97.12,
-`__DllMainCRTStartup@12` 97.26) remain short of exact due isolated
-register/scheduling tie-breaks or the corrected event/guard call shape.
+72.92, `LCORE::LoadSublevel` 73.22, `CORE_ACTION::CORE_ACTION` 75.00,
+`AddChild` 75.00, `Init` 76.23, `FindChildSlot` 76.92, `LoadInterface` 77.51,
+`FindRecord` 77.88, `FindPlayerByLocation` 79.01, `CORE_DATE::CORE_DATE` 79.01,
+`UpdateExperience` 79.61, `SaveDialogFiles` 80.50, `TakeItem` 81.13,
+`ResolveText` 81.82, `SetChildSlot` 82.93, `CORE_DIALOG::Load` 84.80,
+`ParseLocation` 85.13, `Tick` 87.57, `SetStatusMessage` 88.81,
+`LoadRecord` 90.60, `SaveAuto` 91.21, `AddItem` 91.30, `RemoveChild` 91.53,
+`SyncLocationToPlayers` 92.59, `RemoveChildSlot` 92.59, `GetGoods` 92.68,
+`GetItem` 92.68, `LoadWorldTables` 92.84, `ClearGameData` 93.94,
+`IDF::Open` 94.44, `LCORE::Realize` 94.86, `CORE_PATH::CORE_PATH` 96.63,
+`CORE_WriteChunk` 97.52, `__DllMainCRTStartup@12` 97.26) remain short of
+exact due isolated register/scheduling tie-breaks or the corrected
+event/guard call shape.
 
 ## Audit evidence
 
@@ -249,3 +249,39 @@ Naming recheck in `LCORE::LoadCharacters`/`LCORE::SaveGame` (2026-12-21):
 `g_worldTable` is the `islands_x.idf` island table loaded in `LoadWorldTables`,
 so its array field `nations[64]` is now `islands[64]` (struct
 `CORE_ISLAND_RECORD`); the coordinator data locals are named `coordData`.
+
+Naming recheck (2026-12-22): the reference trace strings are canonical for
+the LCORE methods.  `LCORE::LoadSublevel` is
+`LCORE::LoadSublevel(char * logic_name,PLAYER * sub_PTR)`, not `int sub`: the
+second argument is a `PLAYER *` stored at `LCORE+0x9C` (field `m_subPlayer`) and
+forwarded as the 32-bit vararg to interface message 2001.  `LoadSublevel`
+73.22 (was 68.67); `LCORE::SetStoryLineQuest` has
+`char * story_name, char * quest_name` (non-const first parameter; 68.81, was
+67.89).  `CORE_WriteChunk` arguments are named `hSaveFile` / `fileName`.
+The 2026-12-21 save/load renames were rechecked against the same evidence and
+kept: `m_crewSalary`/`salary` (`STATUS` `s_CrewSalary` and crew-payment
+messages), `m_hideInterface` (control 21 hides the HUD), `windSpeed` /
+`m_windSpeedText` / `g_formatWindSpeedFloat` (coordinator `GetFloat(0)` is wind
+speed in SHIP/SAIL/CANCLOUDS), `cannonType` / `alphaBlender` / `ownerIndex`
+(CANNON `AddCannon` `wtype`, `alphablender` string), and CORE
+`g_worldTable.islands` (`islands_x.idf`) / `coordData`.
+
+## CORE_WriteChunk functional identity and residue (2026-12-22)
+
+REA IDA/Ghidra at `0x1000AEB0` confirms the full control flow and failure
+paths: null name -> 0; `strlen+1`, read-only `CreateFileA`, `GetFileSize`,
+`malloc`, unchecked `ReadFile`, `CloseHandle`, four `WriteFile` calls
+(nameLen, name, fileSize, data), `free`, return 1; `read` is intentionally
+uninitialized (removing our `= 0` took the row 97.12 -> 97.52).  The remaining
+row diff is 9 pure instruction-order slots at `0x1000AF5F`, `0x1000AF7A` and
+`0x1000AF9B`: the reference loads the stack values `hFile`, `nameLen` and
+`fileSize` before `lea &read` / `push 0`; ours emits them after.  Compiler
+source (`c2/lower/lower_call_site.c`, `convert_arg_copies_to_push.c`,
+`sched/sched_add_source_deps_case_mem.c`, `sched_memory_deps_on_stores.c`,
+`sched_break_dep_by_displacement.c`) shows argument setup is lowered
+right-to-left, stack push stores create type-0x20 memory edges that the
+displacement-breaking pass does not break, so the tuple order fixes those load
+placements.  Source/flag permutations (`/G3`..`/G5`, `/Ow`, `/Ob*`, `/GX-`,
+`/Oy` and declarations/aliases) reproduce the same 9 placements; `/Oy-` and
+`/G6` change the schedule only by also changing frame/other code.  No missing
+instruction, call or handler remains.

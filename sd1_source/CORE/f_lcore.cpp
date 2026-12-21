@@ -298,7 +298,7 @@ dword LCORE::Execute(dword DeltaTime)
             if (stateOffset)
             {
                 if (stateOffset == 1)
-                    LoadSublevel(m_menuName, m_sublevel);
+                    LoadSublevel(m_menuName, m_subPlayer);
             }
             else
             {
