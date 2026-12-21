@@ -81,7 +81,7 @@ destructor, `XWINDOWS::Init`, `Realize`, `f5`, `f4`, `RemoveItem`,
   and has no font v16 load/font strings, while standalone WS_BACKGROUND handles
   11 cases through 0x39A and loads `fonts\_font12*`.
 - `WS_BACKGROUND` 0xA18 bytes (vtable 0x10009098): same field layout as the
-  standalone WS_BACKGROUND widget (area +0xA0, three `XW_FACE[6]` boxes
+  standalone WS_BACKGROUND widget (area +0xA0, three `TEXTURED_FACE[6]` boxes
   +0xB0/+0x170/+0x230, text +0x2F4, border +0x3F8, 48 `WS_BACKGROUND_QUAD` +0x3FC,
   m_k +0x9FC, m_textOn +0xA00, m_flags +0xA04, m_altTexture +0xA08,
   m_current +0xA0C, m_enabled +0xA10, widget +0xA14).
@@ -100,7 +100,7 @@ destructor, `XWINDOWS::Init`, `Realize`, `f5`, `f4`, `RemoveItem`,
   final `v21(m_font, ...)` call, and the hover test is a separate `if` after
   the selected block (so selected rows fall through to `if (i == m_hover)
   ... else v21(m_fontDim, ...)`). This also made `Draw` 100%.
-- `WS_LIST::PostMessage`/f5 forward `VAPI_EVENT_RET_OF(...)` results directly
+- `WS_LIST::PostMessage`/f5 forward `VAPI_SEND_EVENT_FOR_REPLY_OF(...)` results directly
   to `m_bgChild->ProcessMessage((MESSAGE *)...)`; local `dword ev` form scores
   best for `ProcessMessage`; nested form raised f5 lower (83.20).
 - Manager `ProcessMessage` message types: 0x0C remove by payload word 0,

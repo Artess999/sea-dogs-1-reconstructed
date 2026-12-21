@@ -7,14 +7,14 @@ catalogued module bodies implemented and matched
 module range. 23 function rows are exact 100.00%; five rows are compiler
 register/scheduling/stack-colour residues with every reference operation,
 call, branch and store present: `DRUNKARD::Init` **98.75**,
-`DRUNKARD::ProcessMessage` **68.55**, `DRUNKARD::Realize` **66.76**,
+`DRUNKARD::ProcessMessage` **66.92**, `DRUNKARD::Execute` **66.76**,
 `DRUNKARD::LoadAnimSet` **83.99**, `DRUNKARD_FILE::Open` **94.44**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.87%**, Progress **96.87%**, Implemented **28 / 28** (`function_count` 28) |
+| `reccmp --nolib` | Accuracy **96.82%**, Progress **96.82%**, Implemented **28 / 28** (`function_count` 28) |
 | exact function rows | **23 / 28** at 100.00%; five open rows listed below |
 | `reccmp-datacmp --all --verbose` | **25 variables, 0 issues**, all 25 module string-array GLOBAL markers MATCH |
 | `reccmp-verexp` | empty (exit 0) |

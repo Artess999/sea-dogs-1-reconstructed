@@ -82,17 +82,17 @@ stubs as COMDAT) and `b_fall.cpp` (`CreateEntity`, derived `Init`/`Realize`/
 `+0x00C m_flags`, `+0x010 m_10` (ctor -1), `+0x014 m_14`, `+0x018 m_18`
 (ctor 1), `+0x084 float m_matrix[16]` (zeroed), `+0x104 dword m_104[3]`
 (zeroed), `+0x11C/+0x120/+0x124` extent fields, `+0x140 union m_values`
-(`FALL_VEC3 pos` at `+0x140`, `FALL_VEC3 vel` at `+0x14C`; `f[6]`/`u[6]` for
+(`VEC3_UNION pos` at `+0x140`, `VEC3_UNION vel` at `+0x14C`; `f[6]`/`u[6]` for
 `SetValue`/`Set6`).
 
 `FALL : FALL_BASE` (0x18C bytes): `+0x158 dword m_state`, `+0x15C float m_15C`,
-`+0x160 m_vec1`, `+0x16C m_vec2`, `+0x178 m_vec3`, `+0x184 FALL_API *m_api`,
-`+0x188 FALL_SERVICE *m_service`.
+`+0x160 m_velocity`, `+0x16C m_angularVelocity`, `+0x178 unk_vec3`, `+0x184 VAPI *m_api`,
+`+0x188 SERVICE *m_service`.
 
-The module-local `FALL_API` interface keeps the VAPI vtable spacing (slots
+The shared `VAPI` interface keeps the VAPI vtable spacing (slots
 `+0x14`, `+0x37`, `+0x40`, `+0x42`, `+0x50`, `+0x59`, `+0x85` have real
-signatures; `+0xB4/+0xB8` are consumed through the standard `VAPI_CMD_OF` /
-`VAPI_EVENT_OF` cdecl dispatch macros). `FALL_SERVICE` keeps the context
+signatures; `+0xB4/+0xB8` are consumed through the standard `VAPI_SEND_COMMAND_OF` /
+`VAPI_SEND_MESSAGE_OF` cdecl dispatch macros). The `SERVICE` interface keeps the context
 service spacing (slots `+0x50`, `+0x54`, `+0x7C`, `+0x80`, `+0x94`). The sea
 object reached through `v40(v42("sea",0))` exposes `GetHeight` at vtable
 `+0x2C`; the target object reached through `v40(targetId)` has flags at `+0x0C`,
@@ -141,14 +141,14 @@ a handle at `+0x10` and its 4x4 matrix at `+0x84`.
 
 1. **`FALL::Realize` 38.73 (4841-byte reference body, 1141 instructions).**
    The source was reconstructed with the reference's own vector-operator style
-   (`FALL_VEC3` with inline `+`, `-`, unary `-`, `*`, `/`, `Dot`, `Cross`),
+   (`VEC3_UNION` with inline `+`, `-`, unary `-`, `*`, `/`, `Dot`, `Cross`),
    which raised the row from 18.99 (scalar source, `.text` 0x40 short) to
    38.73 and brought `.text` to 0x7502 against 0x7522 (-0x20). All 21 call
    sites match in order and target offsets: `s85/+0x154`, two `__CIpow` calls,
    `s37/+0x94` twice, `v40/+0xA0` twice, `v42/+0xA8`, `sea +0x2C`, `s05/+0x14`
    three times, `s31/+0x7C`, `s20/+0x50`, `s21/+0x54`, `s32/+0x80`,
-   `v42/+0xA8`, `v40/+0xA0`, `VAPI_EVENT_OF +0xB8`, `s37/+0x94`,
-   `VAPI_CMD_OF +0xB4`. The opcode multiset difference is:
+   `v42/+0xA8`, `v40/+0xA0`, `VAPI_SEND_MESSAGE_OF +0xB8`, `s37/+0x94`,
+   `VAPI_SEND_COMMAND_OF +0xB4`. The opcode multiset difference is:
 
    | opcode | ref | ours | delta |
    |---|---:|---:|---:|

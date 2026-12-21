@@ -71,7 +71,7 @@ missing module body; the review list is exactly the 11 library markers.
 | 0x10001180 | `FORT` scalar deleting dtor: release `m_164`/`m_168` via `m_api->v37`, derived/base vptr, delete | `??_EFORT@@UAEPAXI@Z` | 100 |
 | 0x100011e0 | `FORT::Init`: log, context-2/3 services, flags/40/164, smoke handle `v35("smoke",0x21,0)`, `v40` owner, init 16 records | `?Init@FORT@@UAEKPAX@Z` | 100 |
 | 0x10001370 | `FORT::ProcessMessage`: lazy damage handle, message 0x0E/0x19/0xF0AA, target update/release, fsll/ss/ll_fff/fhit events, FindTarget | `?ProcessMessage@FORT@@UAEKPAUMESSAGE@@@Z` | 62.15 |
-| 0x100017e0 | `FORT::f4`: release valid records, `m_service2->v26(m_id)` | `?f4@FORT@@UAEKKK@Z` | 100 |
+| 0x100017e0 | `FORT::f4`: release valid records, `m_meshService->v26(m_id)` | `?f4@FORT@@UAEKKK@Z` | 100 |
 | 0x10001820 | `FORT::Realize`: throw `g_fortExecuteSys` if `!m_50`, release valid records | `?Realize@FORT@@UAEKK@Z` | 100 |
 | 0x10001900 | `FORT::FindTarget`: slot search, matrix transform, nearest point search, key/collect/event/verify | `?FindTarget@FORT@@QAEXMMMMM@Z` | 59.96 |
 | 0x10001c90 | `FORT::UpdateTarget`: key tolerance, group/point search, collect/release | `?UpdateTarget@FORT@@QAEDKH@Z` | 99.28 |
@@ -84,9 +84,9 @@ missing module body; the review list is exactly the 11 library markers.
   +0x010 handle, +0x014, +0x018=1, +0x028, +0x034, +0x040=8,
   +0x050 FORT_SYSTEMDATA*, +0x084 matrix[16] (4x4 floats),
   +0x104[3], +0x140 value[6]`.
-- `FORT : FORT_BASE` (0x422C bytes): `+0x158 FORT_API* (VAPI),
-  +0x15C SERVICE* context2, +0x160 SERVICE* context3, +0x164 damage handle
-  (-1), +0x168 smoke handle, +0x16C FORT_RECORD[16]` (stride `0x40C`:
+- `FORT : FORT_BASE` (0x422C bytes): `+0x158 VAPI *m_api,
+  +0x15C SERVICE *m_meshService (context 2), +0x160 SOUND_API *m_soundService (context 3),
+  +0x164 long m_damageHandle (-1), +0x168 long m_smokeHandle, +0x16C FORT_RECORD[16]` (stride `0x40C`:
   `id, key, count, hits[128]{group,point}`).
 - `FORT_SYSTEMDATA` (`m_50`): name at `+0x4F8`, `+0x518=20000`,
   `+0x51C=20000`, `+0x520=1.0f`, `+0x7C0=0`, `targets[16]` at `+0x7FC`.

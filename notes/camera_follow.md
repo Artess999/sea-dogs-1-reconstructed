@@ -4,10 +4,10 @@ Shared `CVECTOR` definition lives in `COMMON_H/cvector.h` (layout and inline ope
 
 Status: **IN PROGRESS** (2026-12-19). First pass committed as `bc610e5`
 (21/21 implemented, Accuracy/Progress 80.14/80.14); second pass `d8b81d2`
-(81.82/81.82). This third pass removes the per-TU `CAMERA_FOLLOW_VEC_OUTOFLINE`
+(81.82/81.82). This third pass removes the per-TU vector out-of-line
 macro/ODR workaround, restores a single `CVECTOR` definition, closes `Init`,
-`Find` and nearly closes `trace`, and raises the target to **87.69%**. The
-four large source-shape residues (`Realize`, `f5`, `ProcessMessage`, `Move`)
+`Find` and nearly closes `trace`, and raises the target to **87.66%**. The
+four large source-shape residues (`Execute`, `ProcessMessage(DWORD,DWORD,DWORD)`, `ProcessMessage(MESSAGE*)`, `Move`)
 were intentionally not chased further in this pass.
 
 `datacmp` **27 variables / 0 issues**; `verexp` empty; all three module tables
@@ -20,8 +20,8 @@ compiler/source-shape residues, none with missing logic or a missing call.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **87.70%**, Progress **87.70%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 16/21 functions at 1.0 + `CVECTOR::CVECTOR` + 3 vtables at 100%; open rows: `CAMERA_FOLLOW::Realize` 22.74, `f5` 49.44, `ProcessMessage(MESSAGE*)` 39.14, `Move` 33.52, `trace` 96.69 |
+| `reccmp --nolib` | Accuracy **87.66%**, Progress **87.66%**, Implemented **100.00% (21 / 21)** |
+| exact rows | 16/21 functions at 1.0 + `CVECTOR::CVECTOR` + 3 vtables at 100%; open rows: `CAMERA_FOLLOW::Execute` 21.99, `ProcessMessage(DWORD,DWORD,DWORD)` 49.44, `ProcessMessage(MESSAGE*)` 39.14, `Move` 33.68, `trace` 96.69 |
 | `datacmp --all --verbose` | **28 variables, 0 issues**, all MATCH: 5 function-name strings, 20 `.data` strings (including dead `g_llE`), `g_log`, `g_eventData`; module `.data` block bytes and zero BSS pair match |
 | `verexp` | empty (0 lines, exit 0) |
 | `vtable` | **3 tables, 100%**: `CAMERA_FOLLOW_BASE` `0x1000c0d0`, `Entity` `0x1000c0fc`, `CAMERA_FOLLOW` `0x1000c218` |
@@ -34,7 +34,7 @@ compiler/source-shape residues, none with missing logic or a missing call.
 ## What changed in the third pass
 
 - **One legal `CVECTOR` definition.** `CAMERA_FOLLOW.h` no longer contains the
-  `CAMERA_FOLLOW_VEC_OUTOFLINE` guard or any per-TU class/constructor split.
+  per-TU vector guard or any per-TU class/constructor split.
   `CVECTOR` has one class definition in the header with inline scalar/double/
   three-float constructors and value-returning operators (including direct
   `sqrt` normalization and `operator^` building a local result field by field).
@@ -145,4 +145,4 @@ No reference call, handler or field write is missing.
 
 ## Missing LIBC closure closed (2026-12-19)
 
-`tools/recon/targets.json` adds `/INCLUDE:` roots for the missing `LIBC.LIB` chain: `__iob`, `__freebuf`, `_calloc`, `__close`, `__fcloseall`, `__commit`, `__dosmaperr`, `_fclose`, `_fflush`, `__ftol`, `__allmul`, `__allshl`, `__lseek`, `__stricmp`, `__aulldiv`, `__aullrem`, `__write`. The restored members are `_file.obj`, `_freebuf.obj`, `calloc.obj`, `close.obj`, `closeall.obj`, `commit.obj`, `dosmap.obj`, `fclose.obj`, `fflush.obj`, `ftol.obj`, `llmul.obj`, `llshl.obj`, `lseek.obj`, `osfinfo.obj` (its referenced COMDATs pulled transitively), `stricmp.obj`, `ulldiv.obj`, `ullrem.obj`, `write.obj`. `KERNEL32` imports now match the reference (`CloseHandle`, `FlushFileBuffers`, `GetLastError`, `SetFilePointer`, `SetStdHandle` restored); the missing-code scan is clean. ICF survivor selection changed with the CRT members, so markers `0x10001070` (`Entity::ProcessMessage`) now use `?LoadState@Entity@@UAEKK@Z` and `0x10001090` (`Entity::`scalar deleting destructor'`) uses `??_GCAMERA_FOLLOW_BASE@@UAEPAXI@Z`; all 21 rows and all 3 vtables are restored. Final `.text` is `0xa35a` accepted/analysis vs reference `0xae4a`; `reccmp --nolib` 87.70% / 87.70% with 21/21 Implemented, `datacmp` 28 variables / 0 issues, vtables 3/3 100%, `verexp` empty. Remaining Rich differences are `0xc1c7b` AliasObj and closure counts (`0x10000 52/49`, `0xa1fe8 71/58`); no missing library code or imports remain.
+`tools/recon/targets.json` adds `/INCLUDE:` roots for the missing `LIBC.LIB` chain: `__iob`, `__freebuf`, `_calloc`, `__close`, `__fcloseall`, `__commit`, `__dosmaperr`, `_fclose`, `_fflush`, `__ftol`, `__allmul`, `__allshl`, `__lseek`, `__stricmp`, `__aulldiv`, `__aullrem`, `__write`. The restored members are `_file.obj`, `_freebuf.obj`, `calloc.obj`, `close.obj`, `closeall.obj`, `commit.obj`, `dosmap.obj`, `fclose.obj`, `fflush.obj`, `ftol.obj`, `llmul.obj`, `llshl.obj`, `lseek.obj`, `osfinfo.obj` (its referenced COMDATs pulled transitively), `stricmp.obj`, `ulldiv.obj`, `ullrem.obj`, `write.obj`. `KERNEL32` imports now match the reference (`CloseHandle`, `FlushFileBuffers`, `GetLastError`, `SetFilePointer`, `SetStdHandle` restored); the missing-code scan is clean. ICF survivor selection changed with the CRT members, so markers `0x10001070` (`Entity::ProcessMessage`) now use `?LoadState@Entity@@UAEKK@Z` and `0x10001090` (`Entity::`scalar deleting destructor'`) uses `??_GCAMERA_FOLLOW_BASE@@UAEPAXI@Z`; all 21 rows and all 3 vtables are restored. Final `.text` is `0xa35a` accepted/analysis vs reference `0xae4a`; `reccmp --nolib` 87.66% / 87.66% with 21/21 Implemented, `datacmp` 28 variables / 0 issues, vtables 3/3 100%, `verexp` empty. Remaining Rich differences are `0xc1c7b` AliasObj and closure counts (`0x10000 52/49`, `0xa1fe8 71/58`); no missing library code or imports remain.

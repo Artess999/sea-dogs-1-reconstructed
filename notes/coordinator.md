@@ -60,8 +60,8 @@ disassembly. The module's own code is `0x10001000..0x10001962`; `0x10001970` is
 | 0x100016d0 | `SetFloat(index, value)` | `?SetFloat@COORDINATOR@@UAEKHM@Z` | 100 |
 | 0x10001710 | `GetInt(index)` | `?GetInt@COORDINATOR@@UAEKH@Z` | 100 |
 | 0x10001730 | `SetInt(index, value)` | `?SetInt@COORDINATOR@@UAEKHK@Z` | 100 |
-| 0x10001770 | `GetVec3(index, out)` | `?GetVec3@COORDINATOR@@UAEKHPAUCOORDINATOR_VEC3@@@Z` | 100 |
-| 0x100017b0 | `SetVec3(index, in)` | `?SetVec3@COORDINATOR@@UAEKHPBUCOORDINATOR_VEC3@@@Z` | 100 |
+| 0x10001770 | `GetVec3(index, out)` | `?GetVec3@COORDINATOR@@UAEKHPAUVEC3_UNION@@@Z` | 100 |
+| 0x100017b0 | `SetVec3(index, in)` | `?SetVec3@COORDINATOR@@UAEKHPBUVEC3_UNION@@@Z` | 100 |
 | 0x10001810 | `GetData()` — returns `&m_ints` | `?GetData@COORDINATOR@@UAEPAKXZ` | 100 |
 | 0x10001820 | `UpdateWeather()` — rain/l_flare/tornado/lightning (323 B) | `?UpdateWeather@COORDINATOR@@QAEXXZ` | 100 |
 

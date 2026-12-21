@@ -86,7 +86,7 @@ Four tables, all 100%:
 +0x010  pad to +0x084
 +0x084  VAPI *m_api
 +0x088  SERVICE *m_renderer          v59(v50(2))
-+0x08C  FISH_SEA *m_sea              v40(v42("sea", 0))
++0x08C  SEA_API *m_sea              v40(v42("sea", 0))
 +0x090  long m_handle               v06(1, "shark.cff")
 +0x094  dword m_94                   spawn delay, ctor 20
 +0x098  byte m_98                    active flag, ctor 0
@@ -118,8 +118,8 @@ accumulators `m_forceX/m_forceZ` at +2C/+30.
 | VAPI 0x12C | v75 | `v75(0)` -> view/camera descriptor |
 | SERVICE 0x38 | v14 | `v14(m_handle)` model submit (signature gained the handle param in `service.h`) |
 | SERVICE 0x8C | v35 | `v35(matrix)` transform before model submit |
-| FISH_SEA 0x2C | `GetHeight(x, z)` | water height; added to matrix y |
-| FISH_COORD 0x2C | `GetFloat(index)` | indices 7 and 8 (<= 0.00006, <= 800.0) |
+| SEA_API 0x2C | `GetHeight(x, z)` | water height; added to matrix y |
+| COORDINATOR_API 0x2C | `GetFloat(index)` | indices 7 and 8 (<= 0.00006, <= 800.0) |
 
 ## Behaviour
 

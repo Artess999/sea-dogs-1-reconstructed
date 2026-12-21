@@ -7,14 +7,14 @@
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 84 GLOBAL data markers).
-- reccmp (nolib): **Accuracy 90.14% / Progress 90.14%**, Implemented **100.00% (50/50)**.
+- reccmp (nolib): **Accuracy 90.24% / Progress 90.24%**, Implemented **100.00% (50/50)**.
 - 30 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
 - `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa3a2 bytes on both sides`.
 - datacmp: **84 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
 - vtable: 4 vtables found, 100% match.
 - Commit history: first pass `98148e7` (82.00%), second pass `721783b` (86.45%),
-  this pass raises it to 90.14%.
+  this pass raises it to 90.24%.
 - Target still IN PROGRESS until reccmp closure; all remaining rows are VC6
   register-allocation / FP conversion / scheduling tie-breaks (all calls, slots,
   branches, constants and offsets are implemented).
@@ -23,7 +23,7 @@
 
 - `sd1_source/DIALOG_TERMINAL/DIALOG_TERMINAL.h`
 - `sd1_source/DIALOG_TERMINAL/a_main.cpp` - main entity, globals, Layout/Init/ProcessMessage/
-  Render/UpdateSlide/Realize/LoadDialog/SelectLink/f5/WrapText, DT_QUAD::Setup.
+  Render/UpdateSlide/Execute/Realize/LoadDialog/SelectLink/ProcessMessage/WrapText, DT_QUAD::Setup.
 - `sd1_source/DIALOG_TERMINAL/b_path.cpp` - FindMarker, DT_PATH helpers.
 - `sd1_source/DIALOG_TERMINAL/c_text.cpp` - RECT_F::Offset, DT_TEXT helpers.
 - `sd1_source/DIALOG_TERMINAL/d_idf.cpp` - DT_IDF (all rows 100.00%).
@@ -45,18 +45,21 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
 - `LoadDialog`: assign `m_header.m_text = m_text.m_recordTitle` first and then patch
   the NULL case to `g_noTextData`, matching the reference store/branch layout;
   73.12 -> 75.86.
-- `DT_DISPATCH_TABLE`: modelled the missing dispatch table slot at +0x108 as a
-  `__cdecl` `v66(dword, char *, dword)` entry (with the unknown +0xC0..+0x107 slots
-  as padding). The reference caller cleans v66's three stack arguments, unlike the
-  thiscall `DT_API` virtuals.
-- `SelectLink`: cache the dispatch-table pointer, call `table->v66` (caller-clean), use
-  `table->cmd`, and keep the dialog id in a named local so the first argument loads
-  land in the reference registers; 84.21 -> 99.19.
-- `ProcessMessage`: use the cached table for `table->v66`/`table->cmd` in cases 8 and 2.
-  This matches v66's caller-clean stack cleanup and the cmd call through the cached
-  table; 66.87 -> 77.83.
-- `f5`: keep LOWORD/HIWORD in named `x`/`y` locals used by `POINT pt` and the
-  `float fy` conversion, and restore the shared case-13/32 block shape; 77.34 -> 85.20.
+- Dispatch calls use the shared `COMMON_H` `VAPI` / `VAPI_DISPATCH_TABLE`:
+  `Send_Command` at +0xB4, `Send_Message` at +0xB8 and
+  `Send_Event_For_Reply` at +0xBC are reached through the
+  `VAPI_SEND_COMMAND_OF` / `VAPI_SEND_MESSAGE_OF` macros, and
+  `VAPI::GetSelectedEntityId()` at +0x108 supplies the selected target id.
+- `SelectLink`: cache the dispatch object
+  (`VAPI_DISPATCH_OBJECT *dispatch = (VAPI_DISPATCH_OBJECT *)m_api`), call
+  `VAPI_SEND_COMMAND_OF(dispatch)` / `VAPI_SEND_MESSAGE_OF`, and keep the dialog
+  id in a named local so the first argument loads land in the reference
+  registers; 84.21 -> 96.39.
+- `ProcessMessage(LPBYTE)`: use `VAPI_SEND_MESSAGE_OF(m_event)` /
+  `VAPI_SEND_COMMAND_OF` in cases 8 and 2; 66.87 -> 85.58.
+- `ProcessMessage(DWORD,DWORD,DWORD)`: keep LOWORD/HIWORD in named `x`/`y`
+  locals used by `POINT pt` and the `float fy` conversion, and restore the
+  shared case-13/32 block shape; 77.34 -> 85.20.
 - Earlier third-pass work retained in this commit:
   - `FindMarker`: copied the accepted ABORDAGE/ISLAND `goto fail`/`goto found`
     source idiom; 52.76 -> 100.00.
@@ -82,8 +85,8 @@ Tried and reverted (did not improve instruction match):
 - `ResolveIni`: ISLAND-style inline token extraction 62.94, ABORDAGE early-return shape
   63.19 vs 64.31 helper form.
 - `ProcessMessage`: `DT_MESSAGE_PAYLOAD *` view 73.37 vs 77.83 with `length`/`payload`.
-- `SelectLink`: local `DT_API *api` 89.96, `DT_CMD_OF(api)(api, ...)` 79.84,
-  table variable before id 92.74, table variable only 97.17 vs id-first 99.19.
+- `SelectLink`: local `VAPI *api` 89.96, `VAPI_SEND_COMMAND_OF(api)(api, ...)` 79.84,
+  table variable before id 92.74, table variable only 97.17 vs id-first 96.39.
 - `WrapText`: pointer-based rec/dest/term form 62.28, no-dest/no-term 57.08,
   line-index with dest 60.96; direct indexing reached 82.48 and the tail-ordering
   variant reached 88.69.
@@ -96,9 +99,9 @@ Tried and reverted (did not improve instruction match):
 
 - `DT_QUAD::Setup` is `void Setup(float,float,float,float)` because reference
   0x10001020 does not return `this`; symbol `?Setup@DT_QUAD@@QAEXMMMM@Z`.
-- `DT_DISPATCH_TABLE` now includes the unknown +0xC0..+0x107 table area and the
-  +0x108 `v66` `__cdecl` entry; the per-module `cmd`/`event`/`eventRet` offsets
-  (+0xB4/+0xB8/+0xBC) are unchanged.
+- `VAPI_DISPATCH_TABLE` is the shared table with `Send_Command`/`Send_Message`/
+  `Send_Event_For_Reply` at +0xB4/+0xB8/+0xBC; `VAPI::GetSelectedEntityId()`
+  sits at +0x108.
 - Reference `LoadDialog` reads an otherwise unreferenced stack slot at `[esp+0x118]`
   when storing `m_nodeCount`; that local is never written in the reference function.
   Our clean source writes the field directly, which is the source-level residue noted
@@ -134,15 +137,15 @@ Tried and reverted (did not improve instruction match):
 | Address | Function | Match | Remaining difference |
 |---|---|---:|---|
 | 0x100012e0 | DIALOG_TERMINAL::Layout | 61.06% | extra FP spill slot (0x14 vs 0x10 frame), face store scheduling/FP order |
-| 0x100017c0 | DIALOG_TERMINAL::Init | 93.27% | call-result register choices in v88/v92/button block; chkstk call name |
-| 0x10002130 | DIALOG_TERMINAL::ProcessMessage | 77.83% | prologue/payload local layout/register folding, case2/1/0 operand order (v66/cmd stack cleanup now matches) |
+| 0x100017c0 | DIALOG_TERMINAL::Init | 93.41% | call-result register choices in v88/v92/button block; chkstk call name |
+| 0x10002130 | DIALOG_TERMINAL::ProcessMessage(LPBYTE) | 85.58% | prologue/payload local layout/register folding, case2/1/0 operand order |
 | 0x10002580 | DIALOG_TERMINAL::Render | 48.69% | stack-local layout/scheduling across large draw block |
 | 0x10002c50 | DIALOG_TERMINAL::UpdateSlide | 82.79% | `fimul/fidiv` vs `fild/fmul` instruction selection and FPU scheduling |
-| 0x10002de0 | DIALOG_TERMINAL::Realize | 76.92% | register allocation/order in scroll step branches |
+| 0x10002de0 | DIALOG_TERMINAL::Execute | 76.92% | register allocation/order in scroll step branches |
 | 0x10002f70 | DIALOG_TERMINAL::LoadDialog | 75.86% | reference 0x99c frame vs 0x108 (unused 0x894 local area in reference, uninitialized m_nodeCount read), stack offsets |
-| 0x10003190 | DIALOG_TERMINAL::SelectLink | 99.19% | one first-argument load order swap (`dialogId` vs `m_api`) |
-| 0x10003300 | DIALOG_TERMINAL::f5 | 85.20% | block offsets from differing case block lengths; point register swap |
-| 0x10003700 | DIALOG_TERMINAL::WrapText | 88.69% | loop-header count/used register init, char-range branch sequence, shared branch offsets |
+| 0x10003190 | DIALOG_TERMINAL::SelectLink | 96.39% | one first-argument load order swap (`dialogId` vs `m_api`) |
+| 0x10003300 | DIALOG_TERMINAL::ProcessMessage(DWORD,DWORD,DWORD) | 85.20% | block offsets from differing case block lengths; point register swap |
+| 0x10003700 | DIALOG_TERMINAL::WrapText | 89.14% | loop-header count/used register init, char-range branch sequence, shared branch offsets |
 | 0x10003a70 | DT_TEXT::LoadFile | 95.22% | tail loop branch layout / shared return epilogues |
 | 0x10003ca0 | DT_TEXT::SelectIndex | 66.67% | ESI/EDI swap between `this` and loop count |
 | 0x10003d00 | DT_TEXT::SelectRecord | 47.34% | ESI/EDI swap and return0 epilogue placement |
@@ -151,7 +154,7 @@ Tried and reverted (did not improve instruction match):
 | 0x100040b0 | DT_TEXT::GetLink | 97.20% | `[edx+esi]` vs `[esi+edx]` operand order on tag/loop char |
 | 0x100042f0 | DT_PATH::DT_PATH | 96.63% | minor register/store tie-break |
 | 0x100043d0 | DT_PATH::ResolveIni | 64.31% | prologue/register layout and inlined ExtractToken block order |
-| 0x10004580 | DT_PATH::ResolveAt | 61.12% | register layout and `$` expansion loop ordering |
+| 0x10004580 | DT_PATH::ResolveAt | 61.57% | register layout and `$` expansion loop ordering |
 | 0x100047f0 | DT_PATH::GetString | 86.83% | ESI/EDI push placement and `$` expansion loop |
 
 ## Missing CRT code closure restored (2026-12-18)

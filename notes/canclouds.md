@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-14). First pass done: 10/10 module bodies
 implemented and matched, `datacmp` 0 issues, `verexp` empty, both vtables 100,
-PE audit clean. Two rows are open (`ProcessMessage` 84.72 and `Realize` 73.93);
+PE audit clean. Two rows are open (`ProcessMessage` 84.72 and `Execute` 73.93);
 both are compiler codegen tie-breaks (register allocation, stack-slot reuse and
 instruction order), and no statement is missing.
 
@@ -10,7 +10,7 @@ instruction order), and no statement is missing.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.87%** (95.87 rounded), Progress **95.87%**, Implemented 10/10 |
+| `reccmp --nolib` | Accuracy **93.66%** (93.66 rounded), Progress **93.66%**, Implemented 10/10 |
 | `datacmp --all` | 3 variables, 0 issues (`s_rand_scale`, `g_texture`, `g_eventData`) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -80,7 +80,7 @@ Each particle (`0x30` bytes): `pos x,y,z` `+0x00..+0x0B`, `long limit`
 | 0xEC | v59 | context object |
 | 0xB4 | v45 | event `(12, 0, word id, &g_eventData)` — 5 cdecl arguments incl. api |
 
-The event is **5 arguments** here: `API_CMD(api, 0x0C, 0, (word)m_04,
+The event is **5 arguments** here: `VAPI_SEND_COMMAND_OF(m_api)(m_api, 0x0C, 0, (word)m_id,
 &g_eventData)`, where `g_eventData` is the zero dword at `0x100077E4`.
 
 ## Data

@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-19, fourth pass). First pass `0dd3fc6`:
 **91.90%**, 56/56 implemented, 39 exact rows. Second pass: **98.33%**, 50/56
 function rows exact, 4/4 vtables exact, 6 open rows. Third pass: **98.43%**,
 52/56 function rows exact, 4/4 vtables exact (closed `TARGET_MATRIX::Build`
-and `TARGET_PATH::TARGET_PATH`), 4 open rows. Fourth pass: **98.75%**, the
+and `TARGET_PATH::TARGET_PATH`), 4 open rows. Fourth pass: **98.74%**, the
 same 52/56 function rows exact and 4/4 vtables exact, with the four open
 rows raised (`ResolveIni` 0.7826, `f4` 0.6846, `Init` 0.8800,
 `UpdateGeometry` 0.9518). `datacmp` **205 variables / 0 issues**; `verexp`
@@ -15,7 +15,7 @@ embedded `TARGET::f4` jump table byte.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.75%**, Progress **98.75%**, Implemented **100.00% (56 / 56)** |
+| `reccmp --nolib` | Accuracy **98.74%**, Progress **98.74%**, Implemented **100.00% (56 / 56)** |
 | exact rows | **52 / 56** function rows raw 1.0 + **4 / 4** vtables 100.00%; 4 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **205 variables, 0 issues** (all 16 path/format globals, 181 module strings, `Default`, `g_targetData` and 7 BSS globals MATCH; the former `g_slash` is now a `STRING` marker at `0x1000e040`) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -43,7 +43,7 @@ All 181 module strings and the 16 path/dead-format globals are defined in
 `d_strings.cpp` / `b_path.cpp` in reference address order. All 206 compared
 globals (16 path/dead-format globals, 181 module strings, `Default`,
 `g_targetData` and the 7 BSS texture/alignment globals) compare MATCH.
-`TARGET_FACE` uses the reference layout x/y/u/v, color(+0x10), back(+0x14),
+`TEXTURED_FACE` uses the reference layout x/y/u/v, color(+0x10), back(+0x14),
 a(+0x18), b(+0x1c); `TARGET_PANEL` is 0xF8 bytes and copies the
 `MESSAGE_TERMINAL` `MT_PANEL` layout; `TARGET_IDF` is 0x222C0 bytes;
 `TARGET_DATA` is 0x33888 bytes with `TARGET_IDF m_idf` as its first member at

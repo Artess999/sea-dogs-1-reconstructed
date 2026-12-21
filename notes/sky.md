@@ -10,7 +10,7 @@ field update is present. The target flag `/Ow` raised Accuracy 84.05 -> 85.16
 (`ProcessMessage` 68.45 -> 80.65); forcing the `m_C8` field store/read order
 in `ProcessMessage` raised it to 85.37 (`ProcessMessage` 80.65 -> 82.98);
 inlining `f4`'s shade expression and matching the `0xE0` frame raised `f4`
-40.00 -> 52.57 (86.52); grouping the light vector into `SKY_VEC3 m_light` and
+40.00 -> 52.57 (86.52); grouping the light vector into `VEC3 m_light` and
 ordering the constructor raised `SKY::SKY` 38.10 -> 91.67 raw / 100
 effective (92.15); a REA functional comparison found the missing P3 colour
 write in `f4`, restoring it raised `f4` to 55.08 and Accuracy to 92.37;
@@ -23,7 +23,7 @@ Accuracy to 94.43.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.43%**, Progress **94.43%**, Implemented 11/11 (raw sum 10.304384, effective sum 10.387717; 5 aligned functions) |
+| `reccmp --nolib` | Accuracy **90.88%**, Progress **90.88%**, Implemented 11/11 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -95,7 +95,7 @@ slot 2 of SKY); the two real 9-slot tables are annotated at `0x100080a8` and
 +0x0B4  dword m_B4 colour (ctor 0xFFFFFF)
 +0x0B8  long m_B8  timer (ctor 0)
 +0x0BC  long m_BC  randomize enable (ctor 0)
-+0x0C0  SKY_VEC3 m_light  light x/y/z (ctor {0,0,1})
++0x0C0  VEC3 m_light  light x/y/z (ctor {0,0,1})
 +0x0CC  long m_CC  channel R scale (ctor 0)
 +0x0D0  long m_D0  channel G scale (ctor 0)
 +0x0D4  long m_D4  channel B scale (ctor 0)
@@ -137,7 +137,7 @@ types.
 ## Behaviour
 
 - **Construct**: sets the ctor fields from the table above, `m_handle = -1`,
-  assigns a local `SKY_VEC3 light = {0,0,1}` to `m_light` (reproducing the
+  assigns a local `VEC3 light = {0,0,1}` to `m_light` (reproducing the
   reference 0x0C stack frame and `lea` to `+0xC0`), vptr to the SKY table.
 - **Init**: stores `api`, takes the context-2 service through `v50(2)`/`v59`,
   sets `m_flags = 1`, returns 1; returns 0 on null api/service.
@@ -166,7 +166,7 @@ nine float literals `0.5, 1.0, 120, 125, 0.1, 200, 1100, 0.2, 60` at
 `0x100080F0..0x10008113`; accepted `.rdata` (`0x9a9`) and `.data` (`0x1040`)
 match the reference sizes. Target flags are `/O2` plus `/Ow` (`/Ow` raised
 `ProcessMessage` 68.45 -> 80.65 and Accuracy 84.05 -> 85.16). The volatile
-casts in our source are codegen-control devices: `SKY_FACE_Y` stops VC6 from
+casts in our source are codegen-control devices: the face-Y store stops VC6 from
 hoisting the elevation `atan`/`fabs` out of the inner loop and sharing it
 between the two vertices of a ring, and the volatile `m_C8` store/read in
 `ProcessMessage` keeps the early `fst dword [ecx+C8]` and the reference
@@ -176,7 +176,7 @@ changes any value.
 ## Residues
 
 1. **`SKY::SKY` raw 0.9167 (33/36 instructions), effective 100 aligned.**
-   Grouping `+0xC0..+0xC8` into `SKY_VEC3 m_light` and assigning the local
+   Grouping `+0xC0..+0xC8` into `VEC3 m_light` and assigning the local
    `{0,0,1}` vector reproduced the reference 0x0C stack frame, `lea` to
    `+0xC0`, the `edx`/`ecx` constant registers and 33 of 36 instruction slots
    (38.10 -> 91.67 raw). The only remaining ordering differences are the

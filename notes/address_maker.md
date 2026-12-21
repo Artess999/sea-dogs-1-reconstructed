@@ -132,7 +132,7 @@ index `+0x222BC`.
 - **UpdateAddress**: if `m_A4 == 5`, sends event 0x1F40 `(5, m_04, "s", 0x48,
   m_data.text)` through `m_extra`, else through `m_api` with target `m_A4`;
   when `m_B0` is set sends event 0xBC2 `(m_A4, m_04, 0)` through the same
-  interface; finally sends `API_CMD 0x0C (0, m_04, 0)` through `m_api`.
+  interface; finally sends `VAPI_SEND_COMMAND_OF(m_api)` command 0x0C (0, m_id, 0).
 - **CreateList**: resolves/creates `"xwindows"`, sends event 0x21 `"ws_list"`
   `(m_AC, m_04, "s", strlen+1, "ws_list")` returning the list id, then events
   0x385 (`"l"`, 7), 0x387 (`"s"`, 16, `&m_rect`), 0x388 (`"s"`, strlen+1,

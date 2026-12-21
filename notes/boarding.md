@@ -243,12 +243,11 @@ a dword flags argument (symbol `?StartAction@...QAEEHMMK@Z` is annotated).
    probe and by matching reference displacements). If the class declaration
    order in `Boarding.h` is changed, the `CBOARDING_BASE` dispatches will
    shift; keep `CBOARDING_IFACE` first and `CBOARDING_BASE` second.
-2. **API declaration duplication**: `BRD_API` in `Boarding.h` mirrors the
-   common `VAPI` slot layout, while event dispatch uses `VAPI_EVENT_OF` from
-   `COMMON_H/vapi.h`; this works with the reference ABI, but a future cleanup
-   should unify the two headers. The `a46` slot is only a placeholder and is
-   never called as a thiscall; all event calls go through the cdecl dispatch
-   table.
+2. **Shared interfaces**: `Boarding.h` uses the shared `COMMON_H` `VAPI`,
+   `SERVICE` and `SOUND_API` interfaces, and event dispatch uses the shared
+   `VAPI_SEND_MESSAGE_OF` / `VAPI_SEND_COMMAND_OF` macros from
+   `COMMON_H/vapi.h`. The `a46` slot placeholder is never called as a thiscall;
+   all event calls go through the cdecl dispatch table.
 3. **11 vs 10 module objects**: the reference Rich set has 11 module objects
    (`0xb20ff x11`) while our split has 10; the missing TU is the main Rich
    count difference (`LIB-DIFF`). Source grouping also explains why methods

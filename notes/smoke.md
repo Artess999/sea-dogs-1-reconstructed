@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-16). First pass done: **35/35** module bodies
 implemented and matched (`Implemented == function_count`); `datacmp` **4
 variables / 0 issues**; `verexp` empty; all five vtables 100%; PE structural
-audit clean in the module range. Twenty-seven rows are raw-exact, two more are
-effective 100* (`CFireFort::Update` and `CSmoke::SpawnParticle`); the six open
+audit clean in the module range. Twenty-six rows are raw-exact, two more are
+effective 100* (`CFireFort::Update` and `CSmoke::SpawnParticle`); the seven open
 rows are source-order / stack-slot / register-allocation tie-breaks with every
 statement, call, branch and handler present.
 
@@ -12,8 +12,8 @@ statement, call, branch and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.74%**, Progress **96.74%**, Implemented **35 / 35** (`function_count` 35) |
-| `reccmp-datacmp --all --verbose` | **4 variables, 0 issues**: `s_firePhaseSpeed`, `g_fireFortTexture`, `g_service3`, `g_log` - all MATCH |
+| `reccmp --nolib` | Accuracy **96.23%**, Progress **96.23%**, Implemented **35 / 35** (`function_count` 35) |
+| `reccmp-datacmp --all --verbose` | **4 variables, 0 issues**: `s_firePhaseSpeed`, `g_fireFortTexture`, `g_soundService`, `g_log` - all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%** (`0x100080a8`, `0x100080d4`, `0x10008108`, `0x10008138`, `0x100081a8`) |
 | `.text` | ref **0x643a**, accepted/analysis **0x644a** (+16 B) |
@@ -84,14 +84,14 @@ through a local typed `SMOKE_FIELD * data` cursor over the named union in
 | 0x10001440 | `CFireFort::SetUV` | `?SetUV@CFireFort@@QAEXHH@Z` | 100 |
 | 0x100014d0 | `CFireFort::Prepare` | `?Prepare@CFireFort@@QAEXMMM@Z` | **88.53** |
 | 0x10001740 | `CFireFort::SetQuad` | `?SetQuad@CFireFort@@QAEXHMMMMMM@Z` | 100 |
-| 0x100017d0 | `CFireFort::Draw` | `?Draw@CFireFort@@QAEXPAVSMOKE_SERVICE@@@Z` | 100 |
+| 0x100017d0 | `CFireFort::Draw` | `?Draw@CFireFort@@QAEXPAVSERVICE@@@Z` | 100 |
 | 0x100018c0 | `CSmoke` ctor | `??0CSmoke@@QAE@XZ` | 100 |
 | 0x10001920 | `CSmoke` scalar deleting destructor | `??_GCSmoke@@UAEPAXI@Z` | 100 |
 | 0x10001950 | `CSmoke` plain destructor | `??1CSmoke@@UAE@XZ` | 100 |
 | 0x10001970 | `CSmoke::Init` | `?Init@CSmoke@@QAEXMMMHPAMJKMM@Z` | **88.75** |
 | 0x10001a70 | `CSmoke::Transform` | `?Transform@CSmoke@@QAEXPAM@Z` | 100 |
 | 0x10001ad0 | `CSmoke::Update` | `?Update@CSmoke@@QAEXKMM@Z` | **92.27** |
-| 0x10001d10 | `CSmoke::Draw` | `?Draw@CSmoke@@QAEXPAVSMOKE_SERVICE@@@Z` | 100 |
+| 0x10001d10 | `CSmoke::Draw` | `?Draw@CSmoke@@QAEXPAVSERVICE@@@Z` | **82.07** |
 | 0x10001e90 | `CSmoke::SpawnParticle` | `?SpawnParticle@CSmoke@@QAEEHMM@Z` | **98.54** (100.00*) |
 | 0x100020d0 | `CreateEntity` - `new CSmokeContainer` (0x16064) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10002120 | `CSmokeContainer` scalar deleting destructor (32 clouds) | `??_GCSmokeContainer@@UAEPAXI@Z` | 100 |
@@ -170,7 +170,7 @@ following codegen ties:
    is scheduled after the `g_log`/`m_api` stores in ours (before in the
    reference); the second context-3 lookup uses different callee-saved
    register roles/reload ordering around the `v50(3)`/`v59` pair and
-   `g_service3` store vs `v42`; all vtable slots/strings/values are equal.
+   `g_soundService` store vs `v42`; all vtable slots/strings/values are equal.
 8. **`CSmokeContainer::ProcessMessage` 47.62.** The head copy, typed
    `SMOKE_FIELD * data = msg->fields` cursor, payload field loads,
    `flags & 0x80` split, 32-cloud search/clear loops, `CSmoke::Init` argument
@@ -181,9 +181,13 @@ following codegen ties:
    instead, and the remaining differences are frame stack-slot coloring for
    the cached head/payload locals (different `[ebp-xx]` offsets), null compare
    `cmp` vs `test`, and register roles/layout of the two loop bodies. All
-   branches, calls and handlers are present; no extra
-   `ENTITY_PROCESS_PARAM` type trick is used and `COMMON_H/entity.h` is
+   branches, calls and handlers are present; no payload-specialized
+   `Entity` signature trick is used and `COMMON_H/entity.h` is
    unchanged from the common reconstruction.
+9. **`CSmoke::Draw` 82.07.** Current report score for the particle draw loop
+   using the shared `SERVICE *` parameter; the body still emits the
+   `DrawGridSprite`/state calls and the inner fire-fort draw. No statement,
+   call or branch is missing.
 
 "effective 100*" rows are reported with `*` by reccmp because only relative
 branch/segment offsets differ; the console prints 100.00% for them.
@@ -220,5 +224,5 @@ branch/segment offsets differ; the console prints 100.00% for them.
   destructors, `CreateEntity`, the base/derived vtable bodies and the two
   large `CSmoke` geometry/draw/particle functions; 22 functions are counted
   aligned by reccmp. The eight residue rows above account for the remaining
-  ~3.3% accuracy loss; none contains a missing statement, call, handler or
+  ~3.8% accuracy loss; none contains a missing statement, call, handler or
   branch.

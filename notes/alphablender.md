@@ -110,8 +110,8 @@ Key layouts:
 - `Entity` / `ALPHABLENDER_BASE` base is 0x158 bytes; `ALPHABLENDER_BASE`
   adds `+0x004 id, +0x008, +0x00c flags, +0x010 handle, +0x014, +0x018,
   +0x084 matrix[16], +0x104[3], +0x134 scale, +0x140 value[6]`.
-- `AlphaBlender : ALPHABLENDER_BASE` is 0x208 bytes: `+0x158 VAPI*m_api,
-  +0x15c ALPHABLENDER_SERVICE*, +0x160 item array, +0x164 item count,
+- `AlphaBlender : ALPHABLENDER_BASE` is 0x208 bytes: `+0x158 VAPI *m_api,
+  +0x15c SERVICE *m_service, +0x160 m_items item array, +0x164 item count,
   +0x168 item capacity, +0x16c ALPHABLENDER_RENDER_MANAGER (0x98 bytes),
   +0x204 next id`.
 - `ALPHABLENDER_ITEM` is 0x2C bytes: `+0x04 matrix, +0x08 count, +0x0c

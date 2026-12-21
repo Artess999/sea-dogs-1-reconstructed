@@ -5,16 +5,16 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **85.43%**, Progress **85.43%**:
-**113 of 241** function rows are exact (100.00%); the remaining 128 rows
-are open codegen/source-form residues (50 rows below 70%), listed below.
+`reccmp --nolib` reports Accuracy **85.66%**, Progress **85.66%**:
+**115 of 241** function rows are exact (100.00%); the remaining 126 rows
+are open codegen/source-form residues (49 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **85.43%**, Progress **85.43%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **113 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **85.66%**, Progress **85.66%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **115 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
@@ -63,7 +63,7 @@ Other non-padding/module-range spans are `padding` (8 spans listed by JSON: 0x10
 
 ## Open residues / review notes
 
-All 241 module bodies are implemented from their pseudocode+asm, including every branch, string, call and field found in the reference; no body is a stub or placeholder. Accuracy is 85.43% because 50 rows below 70% still differ in source form/codegen (local ordering, switch/loop shape, x87/float expression ordering, inline vs call, frame-pointer choice). These are open residues for review, not claimed irreducible.
+All 241 module bodies are implemented from their pseudocode+asm, including every branch, string, call and field found in the reference; no body is a stub or placeholder. Accuracy is 85.66% because 49 rows below 70% still differ in source form/codegen (local ordering, switch/loop shape, x87/float expression ordering, inline vs call, frame-pointer choice). These are open residues for review, not claimed irreducible.
 
 Pass 2 source-form fixes that raised rows without changing behavior: split `MenuUiManager` into `ui_manager.cpp` and mirrored `RANSACK_UI_MANAGER` (Remove 46.6 -> 81.19, Update 83 -> 96.47, MouseMove 53.75 -> 85.00, Dispatch 30.88 -> 61.99, BringToFront 82.61, ctor 100); `MenuIdf::GetField` single-exit loop 41.82 -> 100; `sub_10011970` calling `sub_10011CA0` 51.43 -> 100; `KeyControlsWindow::RestoreDefaults` direct table global 55.32 -> 100; LoadGame/SaveGame `Input` converted to `switch (event)` with one shared buffer (LoadGame 26.23 -> 58.08, SaveGame 44.02 -> 60.30); LoadGameButtonNotify (26.20 -> 66.67) and LoadGameEditFilesNotify (35.07 -> 46.31) use two top-level buffers and `memcpy(Buffer + strlen(Buffer), aSavExt, 5)` to reproduce the reference inline `.sav` append; swapped float multiplication operand order throughout sources to match x87 load order (RestoreDefaults to 100, RenderItem 48.70 -> 51.95, BuildControls 63.50 -> 65.23, sub_10011D00 66.03 -> 69.86, etc.); `sub_1000EE30` nested single-exit form 42.21 -> 62.58; `sub_10011CA0` `while (count--)` form 45.36 -> 56.57. Pass 1 already fixed all screen destructors + `Menu2D::~Menu2D` to 100.
 
@@ -136,4 +136,4 @@ Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` f
 
 ## LIBC `_srand` closure restored (2026-12-20)
 
-`0x10012f2d` is now the linked CRT `_srand` body (marker `LIBRARY ... SYMBOL _srand`); the custom `sub_10012F2D` helper and module `dword_1001CFD0` seed duplicate were removed from `entity.cpp`/`data_entity.cpp`. Folded markers refreshed (`0x10001080` -> `?Noop@MenuWindowBase@@UAEXXZ`, `0x10005760` -> `?Execute@Entity@@UAEKK@Z`). Verified: `reccmp` 241/241 Implemented, Accuracy/Progress 85.43%, 14/14 vtables 100%, `datacmp` 819/0, `verexp` empty, `.text` parity `0x18fb2`. Remaining Rich diff is `0xc1c7b`/closure counts (`0x10000 72/70`, `0xa1fe8 84/80`, `0xb20ff 23/30`).
+`0x10012f2d` is now the linked CRT `_srand` body (marker `LIBRARY ... SYMBOL _srand`); the custom `sub_10012F2D` helper and module `dword_1001CFD0` seed duplicate were removed from `entity.cpp`/`data_entity.cpp`. Folded markers refreshed (`0x10001080` -> `?Noop@MenuWindowBase@@UAEXXZ`, `0x10005760` -> `?Execute@Entity@@UAEKK@Z`). Verified: `reccmp` 241/241 Implemented, Accuracy/Progress 85.66%, 14/14 vtables 100%, `datacmp` 819/0, `verexp` empty, `.text` parity `0x18fb2`. Remaining Rich diff is `0xc1c7b`/closure counts (`0x10000 72/70`, `0xa1fe8 84/80`, `0xb20ff 23/30`).

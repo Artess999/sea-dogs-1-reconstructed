@@ -1,8 +1,8 @@
 # animal - first round record
 
-Status: **CLOSED** (2026-12-13). 15 module functions, all implemented,
-`reccmp --nolib` reads Accuracy **100.00%**, Progress **100.00%**, Implemented
-**15/15** (raw sum 14.9915; `Init` is effective-only at 0.9915). `datacmp` 0
+Status: **IN PROGRESS** (2026-12-13). 15 module functions, all implemented,
+`reccmp --nolib` reads Accuracy **99.52%**, Progress **99.52%**, Implemented
+**15/15**. `datacmp` 0
 variables / 0 issues, `verexp` empty, three vtables 100, Rich set identical
 including counts (`COMPILER-MATCH`). `.text` `0x4672`, `.rdata` `0x8bf` and
 `.data` `0xd20` equal the reference (`.text` size, not bytes); `.reloc` is
@@ -11,14 +11,14 @@ structure-only starts, and no `code` / `unclassified` span inside the module
 range `0x10001000 .. 0x10001610` (every span in the range is `padding`; the 32
 unexplained spans all start at `0x100035c7` or later, in the CRT region).
 
-The one open raw row is a single store slot (`ANIMAL::Init` 0.9915, effective).
+The one open raw row is `ANIMAL::Init` (current report 92.77%).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 15/15 (raw sum 14.9915) |
-| rows below 100 | `ANIMAL::Init` 0.9915 (effective - one store slot) |
+| `reccmp --nolib` | Accuracy **99.52%**, Progress **99.52%**, Implemented 15/15 |
+| rows below 100 | `ANIMAL::Init` 0.9277 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -82,7 +82,7 @@ which VC6's ICF ignores).
   `+0x1B4`/`+0x1B8`/`+0x1BC`.
 - **`Init`** stores the api, sets `m_flags = 0x12`, takes two services
   (`v59(v50(2))` into `+0x1B8`, `v59(v50(3))` into `+0x1BC`; the second guard
-  re-tests `m_service1`, a copy-paste duplicate the reference keeps), loads
+  re-tests `m_renderService`, a copy-paste duplicate the reference keeps), loads
   `albatros.cff` through `VAPI::v06(1, name)`, and on a valid handle takes
   `SERVICE::v19(handle, m_11C, m_110)` into `+0x134` and clears `m_128`.
   Then the fixed block, then four `rand()` draws: forward speed
@@ -92,7 +92,7 @@ which VC6's ICF ignores).
 - **`Realize`** steps the 100 ms clock; each tick increments the frame
   unconditionally and wraps it to 1 when `m_handle >= 0 && frame >= m_158`.
   A 1-in-4096 `rand() & 0xFFF == 0xFFF` spawns the `"seal"` decal through
-  `m_service2->v01("seal", &vec, 0)` from `+0xB4` (a **copy** of the vector is
+  `m_secondaryService->v01("seal", &vec, 0)` from `+0xB4` (a **copy** of the vector is
   passed; see Residues). The drift timer re-randomises the interval
   `rand()*10000/32767+10000`, the heading drift
   `rand*(0.02/32767)-0.01` and the height target `rand*(1.5/32767)+0.5`.
@@ -123,7 +123,7 @@ which VC6's ICF ignores).
 
 ## Residues
 
-1. **`ANIMAL::Init` 0.9915 (effective).** Every instruction has a counterpart;
+1. **`ANIMAL::Init` 0.9277 (current report).** Every instruction has a counterpart;
    the only difference is the `m_flags = 0x12` store. The reference places it
    between `push 2` and the `v50` call (inside the argument setup), ours emits
    it before the vtable load. Neither statement order nor a split service

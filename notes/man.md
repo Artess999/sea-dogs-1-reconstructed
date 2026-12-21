@@ -110,9 +110,9 @@ value directly.
   `m_E4`, `unk_104[3]` and `m_value[6]` `+0x140..+0x157`; `MAN_CORE` adds
   cached `m_158/m_15C/m_160`, `unk_164`, `m_gameInfo` `+0x168`, `unk_16C`;
   `MAN` embeds `MAN_IDF m_idf` at `+0x170` (`0x222c0` bytes).
-- `MAN` live fields after the IDF: `m_api` `+0x2245C`, `m_service2`
+- `MAN` live fields after the IDF: `m_api` `+0x2245C`, `m_meshService`
   `+0x22460`, `m_actionId` `+0x22474`, `m_actionEnd` `+0x22478`,
-  `m_model` `+0x22488`, `m_sab1/m_sab2` `+0x224A4/+0x224AC`, `m_service3`
+  `m_model` `+0x22488`, `m_sab1/m_sab2` `+0x224A4/+0x224AC`, `m_soundService`
   `+0x224CC`, `m_actions[39]` at `+0x224E8` (40-byte stride: name[24],
   start/end at `+0x18/+0x1C`, speed at `+0x24`; `LoadActions` memsets only
   `0x578` = 35 records), `m_ring[17]` `+0x22BC8` with `m_currentIndex` byte
@@ -124,8 +124,8 @@ value directly.
   32 cached blocks `+0x1120`, handle `+0x221A0`, current record `+0x221A4`,
   filename `+0x221AC`, offset/key tables `+0x222B0/+0x222B4`, last field
   index `+0x222BC`.
-- `MAN_API` (79 slots through `v78`), `MAN_SERVICE` (33 slots through `v32`),
-  `MAN_ENTITY_OBJ` (`m_flags` `+0xC`, `m_handle` `+0x10`, `m_110/m_11C/
+- Shared `COMMON_H` `VAPI` (79 slots through `v78`) and `SERVICE` (33 slots
+  through `v32`) interfaces, `MAN_ENTITY_OBJ` (`m_flags` `+0xC`, `m_handle` `+0x10`, `m_110/m_11C/
   m_128/m_134`, `x/y/z` `+0x140/+0x144/+0x148`, `angle` `+0x150`),
   `MAN_SEGMENT` (`m_flags` `+0x20`, `m_name[4]` `+0x24`) and
   `MAN_CONTROL_ENTRY` (`m_00`, `m_0C`, `m_10`) are typed in `MAN.h`; no raw

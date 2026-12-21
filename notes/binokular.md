@@ -42,7 +42,7 @@ module**, 108 library, **0 unknown**; export `0x10001000`. IDA 117, Ghidra 101
 | 0x10001070 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x10001080 | `Init` (90 B) | `?Init@BINOKULAR@@UAEKPAX@Z` | 100 |
 | 0x100010e0 | the 0xE0 per-frame slot (528 B) | `?f4@BINOKULAR@@UAEKKK@Z` | 100 |
-| 0x100012f0 | `SetQuad` (62 B; non-static member) | `?SetQuad@BINOKULAR@@QAEXPAUBINOKULAR_FACE@@MMMMMMKK@Z` | 100 |
+| 0x100012f0 | `SetQuad` (62 B; non-static member) | `?SetQuad@BINOKULAR@@QAEXPAUTEXTURED_SPRITE_FACE@@MMMMMMKK@Z` | 100 |
 
 Vtables: **0x10006098** `BINOKULAR` (9 slots), **0x100060bc** `Entity`
 (9 slots). The class overrides `Init` and `f4` only; slot 4 is the per-frame
@@ -51,7 +51,7 @@ call (`ret 8`), slot 1 `Init`, the rest are the shared `Entity` bodies.
 ## Contract facts
 
 - **Object 0x134.** `+0x04` id, `+0x0C` flags (`|= 1` in Init), `+0x84` api,
-  `+0x88` service, `+0x8C` built flag, `+0x90` four `BINOKULAR_FACE` quads
+  `+0x88` service, `+0x8C` built flag, `+0x90` four `TEXTURED_SPRITE_FACE` quads
   (0x20 each), `+0x110` a 0x20-byte copy of the first quad, `+0x130` the
   texture returned by `SERVICE::v06("Binokular2.tf")`.
 - **`Init`** is `m_api->v59(m_api->v50(2))` for the service, `m_flags |= 1`,
@@ -103,7 +103,7 @@ None. Both earlier rows are resolved:
   `g_thiscall_arg_regs` (`ecx`). Declaring `SetQuad` as a member of `BINOKULAR`
   reproduces all four instructions and makes both `f4` and `SetQuad` exact.
   Catalogue symbol updated to
-  `?SetQuad@BINOKULAR@@QAEXPAUBINOKULAR_FACE@@MMMMMMKK@Z`.
+  `?SetQuad@BINOKULAR@@QAEXPAUTEXTURED_SPRITE_FACE@@MMMMMMKK@Z`.
 
 ## No discarded helper
 

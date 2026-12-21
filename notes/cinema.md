@@ -5,14 +5,14 @@ Status: **IN PROGRESS** (2026-12-20). **39/39** implemented,
 vtables **100%**, `.text` parity between accepted and analysis builds, and the
 PE audit clean in the module range (`gap-unexplained 0`, `0 strong` structural
 starts). Thirty-five of the 39 function rows and all four vtable rows are exact
-100.00%; Accuracy is **99.31%**.
+100.00%; Accuracy is **98.64%**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.31%**, Progress **99.31%**, Implemented **39 / 39** (`function_count` 39) |
-| exact rows | **35 / 39** functions + **4 / 4** vtables at 100.00%; open rows: `ParseRecords` 92.86, `ApplyEvent` 90.24, `LoadModel` 94.43, `Realize` 95.40 |
+| `reccmp --nolib` | Accuracy **98.64%**, Progress **98.64%**, Implemented **39 / 39** (`function_count` 39) |
+| exact rows | **35 / 39** functions + **4 / 4** vtables at 100.00%; open rows: `ParseRecords` 92.86, `ApplyEvent` 90.24, `LoadModel` 94.43, `Execute` 95.40 |
 | `reccmp-datacmp --all --verbose` | **100 variables, 0 issues** (all module `.data`/`.bss` globals and strings + `filebuf::openprot` MATCH; `g_bss_DFFC` zero and `g_bss_E000/E004` uninitialized MATCH) |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **4 tables, 100%** (`0x1000c0c8` CINEMA, `0x1000c0ec` Entity, `0x1000c11c` CINEMA_FRAME, `0x1000c188` ifstream) |
@@ -52,7 +52,7 @@ the accepted/analysis parity.
   and uses the reference `if (rec->size == 0)` branch layout. `LoadModel`
   clears the three-dword block with `memset(&model->m_128, 0,
   sizeof(model->m_128))` (typed `CINE_DWORD3`, named fields) and keeps a
-  local `CINEMA_SERVICE *service` alias for the reference register schedule.
+  local `SERVICE *service` alias for the reference register schedule.
 - Removed all raw pointer arithmetic and `*(type *)((char *)x + off)` casts
   from `sd1_source/Cinema/CINEMA.cpp`. Record-stream traversal is now done
   through typed `CINEMA_RECORD` accessors (`AfterHeader`, `Next`,
@@ -63,7 +63,7 @@ the accepted/analysis parity.
   typed payload layout access).
 - Replaced unnamed arrays with typed/named fields: `CINEMA_TRACK_FRAME`
   (`x/y/z/rotX/rotY/rotZ/unk_18`), `CINEMA_MODEL_RECORD`
-  (`x/y/z/rotX/rotY/rotZ`), `CINEMA_MODEL_OBJ::m_110/m_11C` (`CINE_VEC3`),
+  (`x/y/z/rotX/rotY/rotZ`), `CINEMA_MODEL_OBJ::m_110/m_11C` (`VEC3`),
   and named/offset-commented `unk_XX` fields and padding arrays.
 - Added typed timeline/event payload structures: `CINEMA_HEADER`,
   `CINEMA_INT_PAYLOAD`, `CINEMA_FLOAT_PAYLOAD`, `CINEMA_ID_PAYLOAD`,

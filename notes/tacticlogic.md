@@ -13,7 +13,7 @@ and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.37%**, Progress **97.37%**, Implemented **100.00% (38 / 38)** |
+| `reccmp --nolib` | Accuracy **97.17%**, Progress **97.17%**, Implemented **100.00% (38 / 38)** |
 | exact rows | **31 / 38** rows at 1.0 (incl. **5 / 5** vtables at 100.00%); 7 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **160 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
@@ -122,9 +122,9 @@ Key layouts:
   `+0x228a0`, the 0x550-byte result block at `+0x22350`, flags and counters
   through `+0xce040`; `g_result` and the global `g_allShips[16]` pointer table
   are the remaining module state.
-- Engine API view names (`TACTIC_WORLD`, `TACTIC_WORLD3`,
-  `TACTIC_WORLD_INFO`) are local interface declarations; `TACTIC_WORLD3` is
-  used only to name the 3-argument `slot 0xC4` call in `StartBattle`.
+- The shared `COMMON_H` `VAPI` interface is used for engine calls;
+  `TACTIC_WORLD_INFO` is the local view of the config block returned by
+  `VAPI::GetGameConfig()` in `StartBattle`.
 
 ## Residues (compiler codegen, all statements present)
 

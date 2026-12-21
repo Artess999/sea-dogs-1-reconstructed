@@ -1,7 +1,7 @@
 # Fire2 - closed record
 
-Status: **CLOSED** (2026-12-17). 16 module functions, all implemented,
-Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16. `datacmp` 0
+Status: **IN PROGRESS** (2026-12-17). 16 module functions, all implemented,
+Accuracy **99.58%**, Progress **99.58%**, Implemented 16/16. `datacmp` 0
 issues; `verexp` empty; all three vtables 100; Rich set identical including
 counts (`COMPILER-MATCH`). `.text` `0x45f2` on both sides, `.rdata` `0x8cb`
 and `.data` `0xd40` equal the reference; `.reloc` `0x570` against `0x572` (552
@@ -14,7 +14,7 @@ Structure audit: `gap-unexplained` 0, 0 strong structure-only starts, and no
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (15 rows raw exact; `ProcessMessage` raw 0.98684 / effective 100) |
+| `reccmp --nolib` | Accuracy **99.58%**, Progress **99.58%**, Implemented 16/16 (14 rows raw exact; `Init` 93.27, `ProcessMessage` raw 98.68 / effective 100) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -26,8 +26,8 @@ Structure audit: `gap-unexplained` 0, 0 strong structure-only starts, and no
 
 Rows at 100: the constructor, every Entity stub, `FIRE2_BASE::Init/Set6/
 SetValue/f4`, the base `Realize`/`ProcessMessage` pair (one body), the factory,
-`FIRE2::Init`, `FIRE2::f4`, `FIRE2::Realize`, the three tables and
-`FIRE2::ProcessMessage` (effective 100, raw 0.98684).
+`FIRE2::f4`, `FIRE2::Realize`, and the three tables. Current open rows are
+`FIRE2::Init` 93.27 and `FIRE2::ProcessMessage` (raw 98.68, effective 100).
 
 ## Inventory
 

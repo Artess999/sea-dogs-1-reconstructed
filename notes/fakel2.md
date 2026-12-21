@@ -75,7 +75,7 @@ Vtables: **0x10006098** `FAKEL2_BASE` (11 slots), **0x100060c4** `Entity`
   vtable is restored. The scalar deleting destructor carries the body; there is
   no separate `??1FAKEL2`.
 - **`Init`** stores the api, takes `v59(v50(2))` into `+0x18C` and
-  `v59(v50(3))` into `+0x190` (this time the second guard tests `m_service2`),
+  `v59(v50(3))` into `+0x190` (`m_effectService`, guarded by its own null check),
   sets `m_flags = 0x19`, loads `fire1.tf` through `SERVICE::v06(name)` on the
   **first** service (one argument, unlike the v1 api slot) and requires
   `> 0`; then clears the frame/clock/0x170, the byte and the node, and sets
@@ -99,7 +99,7 @@ Vtables: **0x10006098** `FAKEL2_BASE` (11 slots), **0x100060c4** `Entity`
   including the terminating NUL). A `found` flag breaks the loop; the found
   frame gives `m_pos` (`+0x14`), the frame matrix pointer (`+0x54`) and the
   spawn position, with `pos = FAKEL2_VEC3(m_pos.x, m_pos.y, m_pos.z)`.
-  `SERVICE::v38()` then yields the spawn handle; `SERVICE::v40` on `m_service1`
+  `SERVICE::v38()` then yields the spawn handle; `SERVICE::v40` on `m_renderService`
   resolves the node, which gets kind 2, `m_pos = pos`, `+0x34 = 2.0f`,
   `+0x30 = 0` and the colour `(1.0f, 0.46f, 0.3f)` at `+0x24` (`+0x34` is
   stored before `+0x30` in the source). The tail runs for every message: the

@@ -142,7 +142,7 @@ markers.
 - `ABORDAGE_LOADER_PATH` is `0x700` bytes: `m_dir[0x100]`, `m_key[0x400]`,
   `m_ini[0x100]`, `m_language[0x100]`.
 - `ABORDAGE_LOADER_IDF` vtable has virtual destructor + `Open`; `WORLD` and
-  `PATH` have no vtable. `ABORDAGE_FACE` is 8 dwords (x,y,u,v,color,back,
+  `PATH` have no vtable. `TEXTURED_SPRITE_FACE` is 8 dwords (x,y,u,v,color,back,
   tw,th at +0x00..+0x1c); `ABORDAGE_NODE` is the `VAPI::v75(0)` render node
   with fields at +0x00 kind, +0x08 id, +0x10 x, +0x18 y, +0x1c, +0x20 z,
   +0x24, +0x28 angle, +0x2c, +0x34, +0x3c.

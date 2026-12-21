@@ -78,8 +78,8 @@ folded `ret 8`, as in LINKER/FIRE.
   through `SERVICE::v11(x, y + 0.07f, z, 0.2f, texture, 1.0f, 4, 4, frame)`
   between five state calls (`0x0F,0`, `0x1B,1`, `0x13,0x0A`, `0x14,2`, `0x0E,0`)
   and two closing ones (`0x0E,1`, `0x1B,0`). The three coordinates live in a
-  `FAKEL_VEC3` local: with three separate scalars the allocator puts x and z in
-  the opposite stack slots and the row stops at 0.9452. The `FAKEL_VEC3`
+  `VEC3_UNION` local: with three separate scalars the allocator puts x and z in
+  the opposite stack slots and the row stops at 0.9452. The `VEC3_UNION`
   spelling reproduces the reference frame exactly.
 - **`ProcessMessage`** returns -1 on a null message, and for `head.type == 0x0E`
   reads the three floats at message +0x10 through the typed

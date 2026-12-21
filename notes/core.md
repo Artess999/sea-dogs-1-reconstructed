@@ -13,8 +13,8 @@
   with no missing module bodies; `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 78.52% / Progress 78.52%**
-  - **38 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 78.62% / Progress 78.62%**
+  - **37 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14e9a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **463 variables MATCH,
@@ -38,29 +38,29 @@
 
 ## Source layout and corrections
 
-- `sd1_source/CORE/CORE.h` — one typed overlay table `CORE_API_VTABLE`
-  covering `+0x000..+0x108` (`s42` at `+0x0A8`, `cmd` at `+0x0B4`, `event` at
-  `+0x0B8`, `eventRet` at `+0x0BC`, `s66` at `+0x108`) and one inline accessor
-  `CORE_ApiTable(CORE_API *)`; `CORE_DISPATCH_OBJECT/TABLE` and the extra cast
-  were removed.  `s42(const char *, int)` and `s66()` are ordinary thiscall
-  virtual methods on `CORE_API`; the overlay is used only for the cdecl
-  dispatch entries (`cmd`/`event`/`eventRet`).  Also: typed
-  `CORE_API_VTABLE`/`CORE_API` model, fixed `s42` 2-arg declaration, typed
+- `sd1_source/CORE/CORE.h` - uses the shared `COMMON_H` `vapi.h` interface
+  (`VAPI`, `VAPI_DISPATCH_TABLE`); cdecl dispatch calls go through the shared
+  `VAPI_SEND_COMMAND_OF` / `VAPI_SEND_MESSAGE_OF` /
+  `VAPI_SEND_EVENT_FOR_REPLY_OF` macros (`Send_Command` at `+0xB4`,
+  `Send_Message` at `+0xB8`, `Send_Event_For_Reply` at `+0xBC`). `VAPI`
+  provides `FindEntityByName` as an ordinary thiscall method and
+  `GetSelectedEntityId()` at `+0x108`. Also: typed
   `LOG *dword_1002050C`, named `CORE_SCRIPT` record fields
   (`m_recName[0x40]`, `m_recCommand[0x40]`, `m_recNext[0x80]`), typed
   `CORE_PLAYER_HEADER`/`CORE_PLAYER_SAVE` APIs and typed `CORE_PACKET` union.
   No fake API classes, no `#pragma optimize`, no `(void *)this` cast chains
-  and no `__try/__except` ABI frame remain.  `CORE_AUDIO::a1C` now returns
-  `float` as in the reference (`fstp dword` in `Tick`/`SetStatusMessage`).
-- `sd1_source/CORE/z_globals.cpp` — only globals and the empty cdecl
-  `CORE_Trace` stub; the former `CORE_ApiS66_*`/`CORE_ApiS42_6` helpers were
-  removed after correcting the underlying call model.
+  and no `__try/__except` ABI frame remain. `SOUND_API::GetMusicProgress`
+  returns `float` as in the reference (`fstp dword` in `Tick`/`SetStatusMessage`).
+- `sd1_source/CORE/z_globals.cpp` - only globals and the empty cdecl
+  `CORE_Trace` stub; the former ad-hoc API dispatch helpers were removed
+  after correcting the underlying call model.
 - `sd1_source/CORE/h_lcore.cpp` — `ProcessMessage` is one flat `switch(cmd)`.
   The command list now matches the reference exactly, including **`case 2010`**
-  (previously the erroneous `case 1205`, which dropped `m_api->s77(2, 0)`).
-  Event calls now pass the format arguments to the interface `event` slot
-  (the `s66()` result is the event's target argument) instead of folding them
-  into a helper call; packet payloads use the typed union/scalar `memcpy`.
+  (previously the erroneous `case 1205`, which dropped `m_api->SetupCursor(2, 0)`).
+  Event calls now pass the format arguments to the interface `Send_Message`
+  slot (the `GetSelectedEntityId()` result is the event's target argument)
+  instead of folding them into a helper call; packet payloads use the typed
+  union/scalar `memcpy`.
 - `sd1_source/CORE/g_lcore.cpp` — `CheckQuests` was restructured into the
   reference dispatcher shape (`type == 1/2/3/4`, one shared `advance` tail),
   with the reference bug `while (strcmp(nationName, nationName))` corrected to
@@ -72,14 +72,15 @@
   unrelated `m_unk_9C` (`+0x9C`), so the player character node is created and
   town controls attach to it.  `LoadInterface`, `LoadMain`, `LoadSublevel`,
   `LoadQuest`, `AdvanceStoryLine`, `SetStoryLineQuest` and `SomeEventA` use
-  the direct `s42`/`s66`/`event` call shapes with full event arguments.
+  the direct `FindEntityByName`/`GetSelectedEntityId`/`Send_Message` call
+  shapes with full event arguments.
 - `sd1_source/CORE/i_save.cpp` — `SaveGame` now clears and writes
   **`m_prevLocation` in-place** (no local copy), matching `this + 0xF4`;
   the temp save-file name copy uses `memcpy(..., sizeof(aResourceSavesT))` to
   match the reference fixed 24-byte copy.  `LoadGame` uses typed player header
-  records and typed save buffers.  `SetPause`/`SaveGame` message events call
-  `s42("message_terminal", 0)` directly and pass `"s"`, length and text to
-  `event`.  `UpdateLoadingScreen` uses the reference loop/append shape
+  records and typed save buffers. `SetPause`/`SaveGame` message events call
+  `FindEntityByName` for the message terminal handle and pass `"s"`, length
+  and text to `VAPI_SEND_MESSAGE_OF`. `UpdateLoadingScreen` uses the reference loop/append shape
   (including the 12-byte `seadogs.dat` append).  `CORE_CompressFile` and
   `CORE_DecompressFile` use `memcpy`/`memset` only as VC6 intrinsics; the
   disassembly contains no `_memcpy`/`_memset` call and reproduces the
@@ -105,14 +106,17 @@
 
 ## Call-model note (no ABI helper)
 
-The engine interface uses ordinary thiscall calls for `s42(const char*, int)`
-(callee pops its two stack arguments) and `s66()` (no stack arguments).  The
-extra values that appear around those calls in the reference assembly belong
-to the following cdecl `event(iface, command, target, id, fmt, ...)` call;
-VC6 schedules those trailing event arguments before the nested `s42`/`s66`
-call.  Calling `iface->s42(...)`/`iface->s66()` directly and passing all format
-arguments to `CORE_ApiTable(iface)->event(...)` fixes the former pass-2
-mis-split without any SEH frame, duplicated register argument or ABI helper.
+The engine interface uses ordinary thiscall calls for
+`FindEntityByName(const char*, const char*)` (callee pops its stack arguments)
+and `GetSelectedEntityId()` (no stack arguments). The extra values that appear
+around those calls in the reference assembly belong to the following cdecl
+`Send_Message(iface, command, target, id, fmt, ...)` dispatch call; VC6
+schedules those trailing event arguments before the nested
+`FindEntityByName`/`GetSelectedEntityId` call. Calling
+`iface->FindEntityByName(...)`/`iface->GetSelectedEntityId()` directly and
+passing all format arguments to `VAPI_SEND_MESSAGE_OF(iface)(...)` fixes the
+former pass-2 mis-split without any SEH frame, duplicated register argument or
+ABI helper.
 
 ## Per-row residues below 70% (all implemented and matched 1:1)
 
@@ -147,7 +151,7 @@ or handlers.
 | 0x1000e900 | `CORE_SCRIPT::CORE_SCRIPT` | 55.32 | Zero-fill/rep-stos register roles and field initialization schedule differ |
 | 0x10008f00 | `LCORE::AdvanceStoryLine` | 55.46 | Inline `m_scripts[]` and local `name` frame/register roles differ; behavior matches |
 | 0x10001150 | `CORE_ACTION::LoadAction` | 55.50 | Inline parse loop/local layout and duplicated reference log sites differ |
-| 0x10004680 | `LCORE::f5` | 55.99 | SEH frame and switch/branch scheduling differ; logic matches |
+| 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 55.99 | SEH frame and switch/branch scheduling differ; logic matches |
 | 0x1000e570 | `CORE_PLAYER::SaveRecord` | 56.10 | Field copy schedule/register roles differ |
 | 0x100092d0 | `LCORE::CheckQuests` | 57.65 | Dispatcher/shared AdvanceStoryLine tail restored and nation bug fixed; cursor helper inlining/local frame scheduling still differs |
 | 0x10009a30 | `LCORE::SomeEventA` | 59.20 | Packet union access and removed array-address guards; call/register scheduling differs |
@@ -168,14 +172,14 @@ or handlers.
 Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 72.92, `CORE_ACTION::CORE_ACTION` 75.00, `AddChild` 75.00, `Init` 76.23,
 `FindChildSlot` 76.92, `LoadInterface` 77.51, `FindRecord` 77.88,
-`FindPlayerByLocation` 79.01, `CORE_DATE::CORE_DATE` 79.01, `AdvanceTime`
+`FindPlayerByLocation` 79.01, `CORE_DATE::CORE_DATE` 79.01, `UpdateExperience`
 79.61, `SaveDialogFiles` 80.50, `TakeItem` 81.13, `ResolveText` 81.82,
 `SetChildSlot` 82.93, `CORE_DIALOG::Load` 84.80, `ParseLocation` 85.13,
 `Tick` 87.57, `SetStatusMessage` 88.81, `LoadRecord` 90.60, `SaveAuto`
 91.21, `AddItem` 91.30, `RemoveChild` 91.53, `SyncLocationToPlayers` 92.59,
 `RemoveChildSlot` 92.59, `GetGoods` 92.68, `GetItem` 92.68,
-`LoadWorldTables` 92.84, `ClearGameData` 93.94, `IDF::Open` 94.44, `f4`
-94.86, `CORE_PATH::CORE_PATH` 96.63, `CORE_WriteChunk` 97.12,
+`LoadWorldTables` 92.84, `ClearGameData` 93.94, `IDF::Open` 94.44,
+`LCORE::Realize` 94.86, `CORE_PATH::CORE_PATH` 96.63, `CORE_WriteChunk` 97.12,
 `__DllMainCRTStartup@12` 97.26) remain short of exact due isolated
 register/scheduling tie-breaks or the corrected event/guard call shape.
 
@@ -200,7 +204,7 @@ range `0x10001000..0x1000edc0` the spans and JSON classes are:
 | 0x10003491 | 3 | padding | `8d 49 00` alignment before RunAction switch table at 0x10003494 |
 | 0x100034b3 | 1 | unclassified | high byte of 4-byte RunAction jump-table entry `0x10002ec2` at 0x100034b0 (bytes `c2 2e 00 10`; low bytes decode as `ret 2Eh`); table data |
 | 0x10004d33 | 1 | unclassified | high byte of 4-byte ProcessMessage jump-table entry `0x10004ac2` at 0x10004d30 (bytes `c2 4a 00 10`; low bytes decode as `ret 4Ah`); table data |
-| 0x10006781 | 8 | unclassified | first 8 bytes of the real 11-byte instruction `mov dword ptr [esp+0xd0],1` (`c7 84 24 d0 00 00 00 01`) at 0x10006781 inside `LCORE::f4`; walker false split inside its immediate, IDA function 0x10006750..0x10006870 |
+| 0x10006781 | 8 | unclassified | first 8 bytes of the real 11-byte instruction `mov dword ptr [esp+0xd0],1` (`c7 84 24 d0 00 00 00 01`) at 0x10006781 inside `LCORE::Realize`; walker false split inside its immediate, IDA function 0x10006750..0x10006870 |
 | 0x1000be0a | 2 | padding | `8b ff` (`mov edi,edi`) alignment before SaveDialogFiles switch-table data at 0x1000be0c |
 | 0x1000c671 | 3 | padding | high three bytes of 4-byte GetLocationText/SetPause jump-table entry `0x1000c5c3` at 0x1000c670 (bytes `c3 c5 00 10`; low byte `c3` decodes as `ret`); switch-table data `0x1000c66c..0x1000c68f` |
 | 0x1000c859 | 17 | padding | cold/dead byte run inside the real UpdateLoadingScreen loop (IDA 0x1000c810..0x1000c94d); walker mis-seeds inside loop; not a body |

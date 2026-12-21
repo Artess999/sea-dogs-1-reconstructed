@@ -5,13 +5,14 @@ implemented and matched, `.text` and the Rich set identical to the reference,
 `datacmp` 0 issues, `verexp` empty, both vtables 100, PE audit clean. Two rows
 are open, both in the two out-of-line helpers: `BuildMenu` 88.04 and `Load`
 73.49 (register choice and instruction order only, no missing statement). The
-target row carries `/Ow`; it raised Accuracy 96.77 -> 97.04.
+target row carries `/Ow`; it raised Accuracy 96.77 -> 97.04 (current final
+report reads 96.39%).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.04%**, Progress **97.04%**, Implemented 13/13 |
+| `reccmp --nolib` | Accuracy **96.39%**, Progress **96.39%**, Implemented 13/13 |
 | `datacmp --all` | 1 variable, 0 issues (`g_items`, pointer array matches element by element) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -78,7 +79,7 @@ size 0xBC
 | 0x7C | v31 | returns the current interface descriptor (0xE4 bytes) |
 | 0x80 | v32 | `v32(desc, flag)` — Init pushes a fresh one with 0 |
 | 0x8C | v35 | `v35(name, 0x200, 0)` — creates the child control, returns the handle |
-| 0xB8 | v46 | printf-style event, reached through the table (`API_EVENT_OF`) |
+| 0xB8 | v46 | printf-style event, reached through the table (`VAPI_SEND_MESSAGE_OF`) |
 | 0xCC | v51 | `v51(0)` — acquire a view context, returns its index (or -1) |
 | 0xD0 | v52 | `v52(index)` — release the previous context |
 | 0xF0 | v60 | `v60(index)` — the view object (a second interface) |

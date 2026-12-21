@@ -89,8 +89,8 @@ Tornado position x/y/z).
 +0x004  TORNADO_BASE fields, including m_value[6] at +0x140 (position x,y,z)
 +0x158  VAPI *m_api
 +0x15C  SERVICE *m_renderer          context 2: v59(v50(2))
-+0x160  SERVICE *m_service3          context 3: v59(v50(3))
-+0x164  TORNADO_COORD *m_coord       v40(v42("coordinator", "coordinator"))
++0x160  SOUND_API *m_soundService          context 3: v59(v50(3))
++0x164  COORDINATOR_API *m_coordinator       v40(v42("coordinator", "coordinator"))
 +0x168  TORNADO_SMOKE *m_smoke       new 0x83B0
 +0x16C  TORNADO_PARTICLES m_particles 0x3C0C bytes
 +0x3D78 float m_windX
@@ -126,8 +126,8 @@ wind offset x/z read by Tornado::Realize).
 | SERVICE 0x6C | v27 | render state pair |
 | SERVICE 0x8C | v35 | set matrix `m_quad` at Tornado+0x84 |
 | SERVICE 0xB0 | v44 | draw particles `(0, smokeTex, 4, 4, count, m_vertices)` |
-| COORD 0x3C | GetVec3 | `(index, float[3])`; Init uses index 3, ProcessMessage index 4 |
-| COORD 0x40 | GetVec3B | same call shape; Realize ends with indices 3 and 4 |
+| COORDINATOR_API 0x3C | GetVec3 | `(index, float[3])`; Init uses index 3, ProcessMessage index 4 |
+| COORDINATOR_API 0x40 | SetVec3 | same call shape; Realize ends with indices 3 and 4 |
 
 The event interface at VAPI offset 0xB8 is a cdecl function pointer taking the
 api pointer as its first stack argument (same shape as ADDRESS_MAKER/SHADER);

@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-19, third pass). First pass was committed at
 `501e0ad` (94.94%), second pass at **97.61%**; the third pass is at
-**Accuracy 98.88% / Progress 98.88%**, **42 / 47** rows raw exact, 47 / 47
+**Accuracy 98.82% / Progress 98.82%**, **41 / 47** rows raw exact, 47 / 47
 implemented, all 3 vtables 100%, `datacmp` 285/0, `verexp` empty,
 missed-method audit clean in the module code range.
 
@@ -10,8 +10,8 @@ missed-method audit clean in the module code range.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.88%**, Progress **98.88%**, Implemented **100.00% (47 / 47)** |
-| exact rows | **42 / 47** rows at 1.0; **3 / 3** vtables at 100.00%; 5 open rows below |
+| `reccmp --nolib` | Accuracy **98.82%**, Progress **98.82%**, Implemented **100.00% (47 / 47)** |
+| exact rows | **41 / 47** rows at 1.0; **3 / 3** vtables at 100.00%; 6 open rows below |
 | `reccmp-datacmp --all --verbose` | **285 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ACTION_EDITOR` `0x100090c0`, `Entity` `0x100090e4`, `ACTION_IDF` `0x10009110` |
@@ -71,14 +71,14 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
 | 0x100023b0 | 74.29 | `ACTION_EDITOR::LoadActionRecord` |
 | 0x100024c0 | 100.00 | `ACTION_EDITOR::BuildCommands` |
 | 0x10002640 | 100.00 | `ACTION_EDITOR::BuildObjects` |
-| 0x10002810 | 98.31 | `ACTION_EDITOR::FormatAction` |
+| 0x10002810 | 100.00 | `ACTION_EDITOR::FormatAction` |
 | 0x10002b00 | 100.00 | `ACTION_EDITOR::BuildWizard` |
 | 0x10002c70 | 100.00 | `ACTION_EDITOR::BuildStates` |
 | 0x10002e10 | 100.00 | `ACTION_EDITOR::BuildItems` |
 | 0x10002fd0 | 100.00 | `ACTION_EDITOR::BuildDialogs` |
-| 0x100032d0 | 100.00 | `ACTION_EDITOR::BuildQuests` |
+| 0x100032d0 | 99.40 | `ACTION_EDITOR::BuildQuests` |
 | 0x100034f0 | 100.00 | `ACTION_EDITOR::BuildDialogNodes` |
-| 0x100037c0 | 100.00 | `ACTION_EDITOR::BuildDialogLinks` |
+| 0x100037c0 | 95.65 | `ACTION_EDITOR::BuildDialogLinks` |
 | 0x10003b40 | 100.00 | `ACTION_EDITOR::BuildGoods` |
 | 0x10003d00 | 100.00 | `ACTION_EDITOR::SaveAction` |
 | 0x10003e50 | 100.00 | `ACTION_EDITOR::DeleteActionRecord` |

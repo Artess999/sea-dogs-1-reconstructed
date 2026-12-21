@@ -1,7 +1,7 @@
 # WS_EDITSTRING — first round record
 
 Status: **IN PROGRESS** (2026-12-13). 17 module functions plus the two
-`RECT_F` helpers, all implemented, Accuracy **97.58%**, Progress **97.58%**;
+`RECT_F` helpers, all implemented, Accuracy **97.26%**, Progress **97.26%**;
 `datacmp` 0 issues (2 variables, matched); both vtables 100; `verexp` empty;
 Rich set identical including counts (`COMPILER-MATCH`). The target row carries
 `/Ow`, which closed `Layout` (85.91 -> 100). Residues: `Init` 0.9479,
@@ -11,7 +11,7 @@ Rich set identical including counts (`COMPILER-MATCH`). The target row carries
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.58%**, Progress **97.58%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **97.26%**, Progress **97.26%**, Implemented 18/18 |
 | `datacmp --all` | 0 issues, 2 variables (`g_widget`, `g_rowHeight`, matched) |
 | `verexp` | empty |
 | `vtable` | 2 tables, both 100 |

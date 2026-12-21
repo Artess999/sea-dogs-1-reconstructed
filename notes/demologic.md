@@ -5,15 +5,15 @@ module bodies implemented and matched, `datacmp` 2 variables / 0 issues
 (`filebuf::openprot`, `__pRawDllMain` both MATCH), `verexp` empty, all four vtables 100%, Rich
 `LIB-DIFF` (module objects match), PE audit clean in the module range. Sixteen
 rows are exact; the four open rows are compiler scheduling/register/slot
-tie-breaks (`DEMOLOGIC::Init` 82.83, `DEMOLOGIC::Load` 79.00,
-`DEMOLOGIC::Realize` 98.68, `DEMOLOGIC_INNER::DEMOLOGIC_INNER` 80.00), with
+tie-breaks (`DEMOLOGIC::Init` 82.83, `DEMOLOGIC::Load` 78.51,
+`DEMOLOGIC::Execute` 98.68, `DEMOLOGIC_INNER::DEMOLOGIC_INNER` 80.00), with
 every reference call, field store, constant and branch present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.09%**, Progress **97.09%**, Implemented 20/20 (raw sum 19.405166, effective sum 19.418324; 4 raw / 3 effective below 100) |
+| `reccmp --nolib` | Accuracy **97.07%**, Progress **97.07%**, Implemented 20/20 (raw sum 19.405166, effective sum 19.418324; 4 raw / 3 effective below 100) |
 | `datacmp --all` | 2 variables, 0 issues (`filebuf::openprot`, `__pRawDllMain` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% (`0x100090c0`, `0x100090e4`, `0x10009110`, `0x10009114`) |
@@ -83,7 +83,7 @@ Entity defaults.
 +0x004 dword m_04             passed to v62 in Init
 +0x00C dword m_0C             set to 1 by Init
 +0x084 VAPI *m_api
-+0x088 SERVICE *m_service2    v59(v50(2)); v15(0.05f)
++0x088 SERVICE *m_renderService    v59(v50(2)); v15(0.05f)
 +0x08C dword m_camera         v35("camera_follow", 0x200, 0)
 +0x090 dword m_90             zeroed in Init/Cleanup
 +0x094 void *m_94             operator delete'd in Cleanup if set
@@ -249,7 +249,7 @@ matches; `__pRawDllMain` is annotated at reference `0x1000c3f4` and matches.
       v40 and if found copies 6 floats to `+0x140..+0x154`, increments count.
     - type 0 (model): `v35("model",3,0)`; stores in `m_modelIds[m_modelCount]`;
       resolves via v40; if found `handle = v06(1, name)`, sets model `+0x0C |=
-      0x402`, `+0x10=handle`, calls `m_service2->v19(handle, (float*)(+0x11C),
+      0x402`, `+0x10=handle`, calls `m_renderService->v19(handle, (float*)(+0x11C),
       (float*)(+0x110))` and stores double as float at `+0x134`; zeroes
       `+0x128..+0x130`; copies 6 floats to `+0x140..+0x154`; increments count.
     - type 2 (camera): sends `(m_api, 0x0E, m_camera, 0, "ffffff",` six doubles
@@ -287,7 +287,7 @@ product 12 build 7291 x1, product 19 `0x131f62` 5/3, product 14 `0xe1c83`
 ## Residues
 
 1. **`DEMOLOGIC::Init` 82.83.** Every call, value, field offset and store is
-   present. The row is scheduling/register placement: the `m_service2` store
+   present. The row is scheduling/register placement: the `m_renderService` store
    lands before the vtable load/push in ours (reference stores after the
    `0x3d4ccccd` push/ecx setup); the `"camera_follow"` string push and the
    `m_1E4/m_1A0/m_9C/m_274/m_26C/m_270/m_8C/m_90/m_94` / `v29` field stores

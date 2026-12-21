@@ -94,7 +94,7 @@ Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
   0. The update loop walks the array backwards (`pos += vel * step`,
   `counter += delta`, `ratio = counter / limit`) and, when nothing is alive and
   the timer is negative, calls the vapi command table
-  `((API_CMD_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0))` - the same slot
+  `((VAPI_SEND_COMMAND_OF(m_api))(m_api, 0x0C, 0, (word)m_id, 0))` - the same slot
   `0xB4` shape the WS modules use.
 - **Two module objects, one source.** `.rdata`/`.data`/`.reloc` match with
   `FIRE.cpp` alone, so `FIRE_TU2.cpp` reproduces the empty second object; the

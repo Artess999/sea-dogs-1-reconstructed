@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-14). First pass done: 17/17 module bodies
 implemented and matched, `datacmp` 0 issues (0 variables), `verexp` empty, all
 three vtables 100, PE audit clean. Three raw rows are open (`Init` 98.53
-effective-only, `f4` 93.43, `ProcessMessage` 59.78); the effective open rows are
-`f4` and `ProcessMessage`. All differences are compiler codegen tie-breaks
+effective-only, `Realize` 93.43, `ProcessMessage` 59.78); the effective open rows are
+`Realize` and `ProcessMessage`. All differences are compiler codegen tie-breaks
 (store scheduling, stack-slot coloring and register choices), and no statement
 is missing.
 
@@ -82,13 +82,13 @@ Derived fields:
 +0x184  float m_184           height from message payload
 +0x188  float m_188           x offset = cos(angle) * radius
 +0x18C  float m_18C           z offset = sin(angle) * radius
-+0x190  FIRE1_NODE * m_190    second node pointer (animated in Realize)
++0x190  RENDER_NODE_UNION * m_secondNode    second node pointer (animated in Realize)
 +0x194  VAPI * m_api
 +0x198  SERVICE * m_renderer  context 2 (via v50/v59)
-+0x19C  SERVICE * m_service2  context 3 (via v50/v59)
++0x19C  SOUND_API * m_soundService  context 3 (via v50/v59)
 ```
 
-The vertex `FIRE1_FACE` (0x20 bytes) is the same shape the other billboard
+The vertex `TEXTURED_VERTEX3` (0x20 bytes) is the same shape the other billboard
 modules use: `x,y,z, u, color, back, tw, th`. Three of them form the triangle
 passed to `SERVICE::v10`.
 
@@ -106,22 +106,22 @@ passed to `SERVICE::v10`.
 | SERVICE 0x98 | v38 | renderer: allocate a mesh-node handle |
 | SERVICE 0x9C | v39 | renderer: release a mesh-node handle |
 | SERVICE 0xA0 | v40 | renderer: resolve a mesh-node handle to the node pointer |
-| SERVICE2 0x04 | v01 | service2: `v01("fire_tn", &pos, 1)` — start a sound/effect |
-| SERVICE2 0x0C | v03 | service2: `v03(handle, 0)` — release it in the destructor |
+| SOUND_API 0x04 | v01 | m_soundService: `v01("fire_tn", &pos, 1)` - start a sound/effect |
+| SOUND_API 0x0C | v03 | m_soundService: `v03(handle, 0)` - release it in the destructor |
 
-The mesh node layout is the same `FIRE1_NODE` / `FAKEL2_NODE` shape: kind at
+The mesh node layout is the same `RENDER_NODE_UNION` / `FAKEL2_NODE` shape: kind at
 `+0x08`, position at `+0x0C..+0x14`, colour at `+0x24..+0x2C` (`1.0, 0.46,
 0.2`), then two floats at `+0x30` and `+0x34`.
 
 ## Behaviour
 
 - `Init`: stores `m_api`, takes `m_renderer = v59(v50(2))` and
-  `m_service2 = v59(v50(3))` (null checks all three), sets `m_flags = 0x19`,
+  `m_soundService = v59(v50(3))` (null checks all three), sets `m_flags = 0x19`,
   loads `"fire2.tf"` through `m_renderer->v06` (returns 0 unless `> 0`), then
   clears `m_160`, `m_174`, `m_170`, `m_180`, `m_17C`, `m_184` and the ready
   byte `m_178`.
 - Destructor (inline in the class, so only the scalar deleting destructor is
-  emitted): if `m_16C >= 0`, calls `m_service2->v03(m_16C, 0)`; if `m_164 >= 0`
+  emitted): if `m_16C >= 0`, calls `m_soundService->v03(m_16C, 0)`; if `m_164 >= 0`
   or `m_168 >= 0`, releases the two handles through `m_renderer->v39`.
 - `f4`: returns 0 until `m_178`; advances the 50 ms clock `m_170`, wraps the
   16-frame selector `m_160`, and advances `m_17C`/`m_180` by 0.25 in the unit
@@ -146,7 +146,7 @@ The mesh node layout is the same `FIRE1_NODE` / `FAKEL2_NODE` shape: kind at
   `+0x34 = 1.0f`. Second handle: `v38`, `pos.z += 0.7f`, `v40`, save the node in
   `m_190`, kind 2, same colour, `+0x30 = 0.8f`, `+0x34 = 1.0f`. Every path
   (including non-`0x0E` types) then sets `m_dir = (0, 1, 0)`, starts the sound
-  with `m_service2->v01("fire_tn", &pos, 1)`, sets `m_178 = 1` and returns 1.
+  with `m_soundService->v01("fire_tn", &pos, 1)`, sets `m_178 = 1` and returns 1.
 - `Realize`: returns -1 until `m_178`; accumulates `m_174 += delta`; when it
   reaches `(dword)rand() * 100 / 32767 + 100`, resets it and writes
   `m_190->m_30 = (float)rand() * 0.0000076296274f + 0.75f`; returns 1.

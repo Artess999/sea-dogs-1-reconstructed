@@ -210,7 +210,7 @@ reference `.data` literal placement and `Init`'s exact constant/order. Baseline
    - reference reserves a larger stack frame (`sub esp,0x38` vs ours `0x20`)
      because it keeps three separate vector temporaries (two color vectors at
      `+0x30/+0x3c` and direction at `+0x24`) plus per-channel float temporaries
-     `+0x18/+0x1c/+0x20`; ours reuses one `CINEMASUN_VEC3 vec` and spills less,
+     `+0x18/+0x1c/+0x20`; ours reuses one `VEC3 vec` and spills less,
      so all color-conversion stack stores differ in slot number (same signed
      `sar/and/fild/fmul 0.0039215689f` sequence, same `SetVec3` calls);
    - reference stores `cos(m_A0)` to the stack and multiplies it from memory

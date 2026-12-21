@@ -13,7 +13,7 @@ every reference call, branch, field offset, string and store present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.52%**, Progress **96.52%**, Implemented **36 / 36** (`function_count` 36) |
+| `reccmp --nolib` | Accuracy **96.18%**, Progress **96.18%**, Implemented **36 / 36** (`function_count` 36) |
 | exact rows | **28 / 36** function rows at raw 100% + `UpdateDirection` 96.61 raw / effective 100%; 4 / 4 vtables 100%; seven open rows listed below |
 | `reccmp-datacmp --all --verbose` | **12 variables, 0 issues**, all MATCH: `g_dist2`, `g_zeroF`, `g_nearDist`, `g_farDist`, `g_oneF`, `g_traceRadius`, `g_halfD`, `g_pi6F`, `g_turnStep`, `g_turnMul`, `g_slowScale`, `g_speedScale` |
 | `reccmp-verexp` | empty (exit 0) |
@@ -89,14 +89,14 @@ C++ export name `?CreateEntity@@YAPAVEntity@@PAD@Z`.
 | 0x10001680 | 28 | `TWN_FONTOMS::~TWN_FONTOMS` (destroy member +158, base vptr) | `??1TWN_FONTOMS@@UAE@XZ` | 100 |
 | 0x100016a0 | 30 | `TWN_FONTOMS` scalar deleting destructor | `??_GTWN_FONTOMS@@UAEPAXI@Z` | 100 |
 | 0x100016c0 | 29 | `TWN_FONTOMS` ctor (base, IDF member +158, final vptr) | `??0TWN_FONTOMS@@QAE@XZ` | 100 |
-| 0x100016e0 | 429 | `TWN_FONTOMS::Init` (services 2/3, LoadActions, model target, anim, timer, queue) | `?Init@TWN_FONTOMS@@UAEKPAX@Z` | 99.13 |
+| 0x100016e0 | 429 | `TWN_FONTOMS::Init` (services 2/3, LoadActions, model target, anim, timer, queue) | `?Init@TWN_FONTOMS@@UAEKPAX@Z` | 85.34 |
 | 0x10001890 | 141 | `TWN_FONTOMS::ProcessMessage` (type 0x7E9 payload: context id + x/y/z) | `?ProcessMessage@TWN_FONTOMS@@UAEKPAUMESSAGE@@@Z` | 80.00 |
 | 0x10001920 | 8 | `TWN_FONTOMS::f5` (`mov eax,1; ret 0C`) | `?f5@TWN_FONTOMS@@UAEKKKK@Z` | 100 |
 | 0x10001930 | 404 | `TWN_FONTOMS::CheckZombi` (zombi scan, distance/side/front bitmask) | `?CheckZombi@TWN_FONTOMS@@QAEHXZ` | 77.31 |
 | 0x10001ad0 | 404 | `TWN_FONTOMS::CheckMan` (same for `"man"`) | `?CheckMan@TWN_FONTOMS@@QAEHXZ` | 77.31 |
 | 0x10001c70 | 489 | `TWN_FONTOMS::CheckTrace` (3-point v32 traces, bitmask) | `?CheckTrace@TWN_FONTOMS@@QAEHXZ` | 80.45 |
 | 0x10001e60 | 217 | `TWN_FONTOMS::UpdateDirection` (combine masks, angle step/speed) | `?UpdateDirection@TWN_FONTOMS@@QAEXK@Z` | 96.61 raw / 100 eff |
-| 0x10001f40 | 996 | `TWN_FONTOMS::Realize` (33 ms loop, action queue, speed, event, v23, movement) | `?Realize@TWN_FONTOMS@@UAEKK@Z` | 73.17 |
+| 0x10001f40 | 996 | `TWN_FONTOMS::Execute` (33 ms loop, action queue, speed, event, v23, movement) | `?Execute@TWN_FONTOMS@@UAEKK@Z` | 74.65 |
 | 0x10002330 | 137 | `TWN_FONTOMS::SetQueue` (write up to 4 future queue slots) | `?SetQueue@TWN_FONTOMS@@QAEXHHHH@Z` | 100 |
 | 0x100023c0 | 8 | `TWN_FONTOMS::Execute` (`mov eax,1; ret 4`) | `?Execute@TWN_FONTOMS@@UAEKK@Z` | 100 |
 | 0x100023d0 | 2605 | `TWN_FONTOMS::LoadActions` (35x35 name table + IDF fields -> actions) | `?LoadActions@TWN_FONTOMS@@QAEXPBD@Z` | 87.38 |
@@ -115,8 +115,8 @@ CreateState, SetValue, Set6), `Entity` at `0x100090e4` (9 slots),
 - `TWN_FONTOMS` 0x22AA8 bytes: embedded `TWN_IDF m_file` at `+0x158`
   (0x222C0 bytes; 12-byte header, 32x132 field buffer, 32-entry cache,
   `m_hFile` +0x221A0, filename MAX_PATH +0x221AC, offsets/sizes
-  +0x222B0/+0x222B4), `m_api` +0x22418, service2 +0x2241C, target
-  +0x22420 (`TWN_TARGET`), service3 +0x22424, 35 `TWN_ACTION` rows
+  +0x222B0/+0x222B4), `m_api` +0x22418, `m_meshService` +0x2241C, `m_target`
+  +0x22420 (`GAME_TARGET`), `m_soundService` +0x22424, 35 `TWN_ACTION` rows
   (40 bytes each: name[24], start +0x18, end +0x1C, unk +0x20, speed
   +0x24) at +0x22428, accumulator +0x229A0, anim handle +0x229A4,
   frame/end +0x229A8/+0x229AC, queue[15] +0x229B0, slot byte +0x229F0,
@@ -137,8 +137,9 @@ CreateState, SetValue, Set6), `Entity` at `0x100090e4` (9 slots),
   0.0f, 0.7f, 1.5f, 1.0f, 0.4900000002235174 double, 0.5 double,
   pi/6f, duplicate 0.057119869f pair, 0.0005f, 0.001f.
 - `TWN_FONTOMS_BASE` is the reconstruction-side base name; `TWN_IDF`,
-  `TWN_SERVICE`, `TWN_SERVICE3`, `TWN_TARGET`, `TWN_ACTION`,
-  `TWN_VECTOR` are reconstruction-side layout names. Reference-visible
+  `TWN_ACTION` and `TWN_VECTOR` are reconstruction-side layout names; the
+  interface fields use the shared `COMMON_H` `SERVICE`, `SOUND_API` and
+  `GAME_TARGET` types. Reference-visible
   strings are byte-identical.
 
 ## Residues (functional identity, compiler codegen differences)
@@ -146,7 +147,7 @@ CreateState, SetValue, Set6), `Entity` at `0x100090e4` (9 slots),
 Every open row has the same reference call/branch/field-offset/store set;
 none is missing a body, handler, annotation or call.
 
-1. **`TWN_FONTOMS::Init` 99.13.** Only one instruction differs:
+1. **`TWN_FONTOMS::Init` 85.34 (current report).** Only one instruction differs:
    `mov ecx,0x11` before `rep stosd` in reference vs `mov ecx,0xf` in
    ours. Reference fills 17 dwords (15 queue entries plus two adjacent
    unused/padding dwords, then rewrites the slot byte to 0); ours fills
@@ -189,7 +190,7 @@ none is missing a body, handler, annotation or call.
    reccmp's effective match treats this as equal. All three
    `CheckZombi/Man/Trace` calls, mask tests, angle step/direction/speed
    stores are exact.
-6. **`TWN_FONTOMS::Realize` 73.17.** Reference keeps zero in `edi` and
+6. **`TWN_FONTOMS::Execute` 74.65 (current report).** Reference keeps zero in `edi` and
    the 33 ms loop counter in `ebx`; ours has `ebx` as zero and the loop
    counter in a stack slot (frame 0x34 vs 0x30), so snapshot/event stack
    offsets are shifted by 0x0c and several helper calls have swapped
@@ -200,7 +201,7 @@ none is missing a body, handler, annotation or call.
    calls are scheduled with slightly different argument/temp order. All
    action cases (10/11/0 speed scales), UpdateDirection, both SetQueue
    choice blocks, 15-slot wrap/frame advance, `timer>6000`/`rand`/
-   service3 `"chicken"` event, all three v23 frame branches, target
+   `m_soundService` `"chicken"` event, all three v23 frame branches, target
    movement and base copy are present and exact in values/offsets.
 7. **`TWN_FONTOMS::LoadActions` 87.38.** Reference keeps the IDF member
    pointer in `ebx` and record index in `ebp`; ours swaps those two

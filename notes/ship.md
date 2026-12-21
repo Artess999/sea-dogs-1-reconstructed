@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-19, third pass: source-shape refinements
 on top of the pass-2 full branch/field/call reconstruction; reccmp closure
 not reached yet). All **58/58** reccmp function rows are implemented/matched
 at row level (`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is
-**81.67%**; `datacmp` **170 variables / 0 issues**; empty `verexp`; all
+**81.60%**; `datacmp` **170 variables / 0 issues**; empty `verexp`; all
 **5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
 The target remains IN PROGRESS until reccmp closure. The rows below 100% are
 compiler shape/scheduling residues, not unfinished branches: every module
@@ -15,8 +15,8 @@ placeholder comments, no simplified paths).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.67%**, Progress **81.67%**, Implemented **100.00% (58 / 58)** |
-| exact/inspected rows | 32 function rows raw 100% + all 5 vtable rows raw 100% (37 rows total); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record, VecDivide, SHIP Execute/f4, `SHIP::IsMode`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
+| `reccmp --nolib` | Accuracy **81.60%**, Progress **81.60%**, Implemented **100.00% (58 / 58)** |
+| exact/inspected rows | 33 function rows raw 100% + all 5 vtable rows raw 100% (38 rows total); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record, VecDivide, SHIP Execute/f4, `SHIP::IsMode`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
 | `reccmp-datacmp --all --verbose` | **170 variables, 0 issues** (all module strings, mutable globals, BSS buffers and `flt_1001E844[16]`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `SHIP_BASE` `0x1001b0e0`, `Entity` `0x1001b10c`, `SHIP_IDF` `0x1001b21c`, `SHIP` `0x1001b338`, `SHIP_MID` `0x1001b378` |
@@ -93,10 +93,12 @@ Reverse-engineered layout:
   `+0xB4/+0xB8/+0xBC`, orientation/axis `+0x104..+0x10C`, dimensions
   `+0x110..+0x124`, radius `+0x134`, fall/destination block
   `+0x140..+0x154`.
-- Engine interfaces are local typed virtual classes in `SHIP.h` using the
-  exact vtable offsets (API slots `0x14/0x8C/0xA0/0xA4/0xA8/0xAC/0xB4/0xB8/0xBC/0xF0/0xF8/0x144/0x148/0x154`,
-  service2 `0x18/0x4C/0x50/0x54/0x64/0x7C/0x80/0x94`, service3
-  `0x04/0x0C/0x34`, coordinator `0x2C/0x34/0x38`). `SHIP_MESH_RESULT`
+- Engine interfaces are the shared `COMMON_H` interfaces (`VAPI`, `SERVICE`,
+  `SOUND_API`, `COORDINATOR_API`, `SEA_API`) using the exact vtable offsets
+  (`m_api` slots `0x14/0x8C/0xA0/0xA4/0xA8/0xAC/0xB4/0xB8/0xBC/0xF0/0xF8/0x144/0x148/0x154`,
+  `m_renderService` slots `0x18/0x4C/0x50/0x54/0x64/0x7C/0x80/0x94`,
+  `m_soundService` slots `0x04/0x0C/0x34`, coordinator `0x2C/0x34/0x38`).
+  `SHIP_MESH_RESULT`
   models `m_vertexCount` at `+0x08` and `m_count` at `+0x0C`.
 - Local typed containers used by the restored routines: `SHIP_DATE_PAYLOAD`
   (`e_giants.cpp`, message 0x668 date payload), `SHIP_COLLISION_RECORD`,
@@ -110,7 +112,7 @@ Reverse-engineered layout:
 - **SHIP::Move (0x100051A0)**: restored the full normal sailing path:
   default wind (0,0,0.7) + coordinator wind lookup, saved-state copy and
   `UpdateState`, flag/steering update, 20-sample wake fan + 5-sample
-  transverse raycast grid (`m_service2->s32`, `m_waveSamples`,
+  transverse raycast grid (`m_renderService->TraceModel`, `m_waveSamples`,
   `m_26DF4/8/C`), ship-class avoidance range table (`m_ship.m_554`),
   same-team/different-team avoidance branches (`flags & 8`, `& 0x20`,
   neither), raycasts/two-point avoidance/lateral steering/navigator
@@ -166,7 +168,7 @@ Reverse-engineered layout:
   texture/entry events), CreateEntity/~SHIP (factory/dtor order).
 - **a_core/a_base/z_vec**: ResolveText exact 100%; GetField/FindRecord
   rewritten as direct loops to 100%; SHIP_BASE ctor to 100%; IsMode switch
-  to 100%; TakeGoods/AdvanceTime/ApplyDamage/AdvanceTimeFor retained with
+  to 100%; TakeGoods/UpdateExperience/ApplyDamage/UpdateExperienceFor retained with
   their implemented logic; FindDelimiter structured without goto/LABEL_*.
 
 ## Pass 3 source-shape refinements (current)
@@ -187,7 +189,7 @@ Reverse-engineered layout:
   (`SHIP::~SHIP` `87.80% -> 98.80%`); `SHIP_PATH::SHIP_PATH` manual
   backslash append `88.77% -> 94.92%`; `SHIP_IDF::LoadRecord`
   `97.48% -> 100%`; `PLAYER::TakeGoods` `81.13% -> 94.34%`;
-  `PLAYER::AdvanceTimeFor` `90.67% -> 94.87%`; `ResolveIni` pseudocode
+  `PLAYER::UpdateExperienceFor` `90.67% -> 94.87%`; `ResolveIni` pseudocode
   shape `52.14% -> 53.38%`; `UpdateState` wind-clamp branch order
   `34.98% -> 35.67%`.
 - **c_ship / e_giants loops and calls**: `f5` switch/active-expression shape
@@ -217,15 +219,15 @@ as an excuse to omit logic.
 | 0x10002fd0 | SHIP_IDF::`scalar deleting destructor' | 37.50% | body matches destructor semantics, but VC6 emits a call to out-of-line `~SHIP_IDF` (100%) instead of duplicating it; inline header destructor made this row 100% but eliminated the standalone destructor row and altered `SHIP::~SHIP`, so out-of-line is kept |
 | 0x100030c0 | SHIP_IDF::Open | 94.44% | full handle/read/index/name/cache logic; compiler branch layout around the null-handle return differs |
 | 0x10003590 | PLAYER::TakeGoods | 94.34% | loop/null/range/goods branches present; register/loop shape differs |
-| 0x10003620 | PLAYER::AdvanceTime | 53.40% | calendar/rank/reputation logic present; VC6 peeled/constant-folded the first step and reordered the reputation branch layout |
+| 0x10003620 | PLAYER::UpdateExperience | 53.40% | calendar/rank/reputation logic present; VC6 peeled/constant-folded the first step and reordered the reputation branch layout |
 | 0x10003780 | PLAYER::ApplyDamage | 62.34% | all hull/crew/type-2/clamp/ratio/return branches present; source-shape/register order differs |
-| 0x10003810 | PLAYER::AdvanceTimeFor | 94.87% | child-search loop/branch layout differs; logic complete |
+| 0x10003810 | PLAYER::UpdateExperienceFor | 94.87% | child-search loop/branch layout differs; logic complete |
 | 0x100038e0 | CreateEntity | 39.15% | `new SHIP()` expands all constructor fields; inlined constructor register/stack setup differs from the reference's `operator new`/ctor sequence |
 | 0x10003aa0 | SHIP::~SHIP | 98.80% | full free/s37/event/s03/delete/member/base order; remaining minor zero-register (`ebx` vs immediate/test) and branch layout differences |
 | 0x10003bc0 | SHIP::Init | 93.29% | service/path/goods/field/event logic present; remaining inlined API-call stack/local ordering differs |
 | 0x100040d0 | SHIP::Realize | 65.60% | all coordinator/repair/loop/SEH logic present; x87/local temp/register layout differs |
 | 0x10004810 | SHIP::AdvancedExecute | 38.58% | all player/item/IDF/Move/storm logic + SEH present; reference manual ctor/dtor and stack/register shape differ |
-| 0x100051a0 | SHIP::Move | 28.85% | full normal path + sinking branch + nested SEH present; inlined geometry/raycast locals and stack/register scheduling differ |
+| 0x100051a0 | SHIP::Move | 27.14% | full normal path + sinking branch + nested SEH present; inlined geometry/raycast locals and stack/register scheduling differ |
 | 0x10009400 | SHIP::ProcessMessage | 42.68% | complete dispatch/event/combat/load tree + SEH present; reference uses sequential payload pointer and a `0x44a3c` frame, ours uses typed payload indexing and a `0x447c4` frame (diff `0x278`) |
 | 0x1000b6f0 | SHIP::f5 | 54.80% | full control/sail/break/entry loops and event arguments present; loop/local stack and jump-table layout still differ |
 | 0x1000b990 | SHIP::PointMove | 32.60% | full repeated vector/dot/heading/cleanup branches + SEH present; local arithmetic/scheduling differs |

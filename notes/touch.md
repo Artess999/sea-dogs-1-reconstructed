@@ -1,8 +1,8 @@
 # TOUCH — pilot record
 
-Status: **CLOSED** (2026-12-17). 9/9 module functions are implemented and
-matched, `reccmp --nolib` reads Accuracy **100.00%**, Progress **100.00%**,
-Implemented **9/9** (raw sum 9.0000). Both vtables are 100%, `.text`
+Status: **IN PROGRESS** (2026-12-17). 9/9 module functions are implemented and
+matched, `reccmp --nolib` reads Accuracy **98.72%**, Progress **98.72%**,
+Implemented **9/9**. Both vtables are 100%, `.text`
 (`0x4322`), `.rdata` (`0x85e`) and `.data` (`0xd00`) equal the reference,
 `.reloc` is `0x53c` against `0x540`, the Rich set including counts is identical
 (`COMPILER-MATCH`), and the PE structural audit is clean (`gap-unexplained` 0,
@@ -12,7 +12,7 @@ Implemented **9/9** (raw sum 9.0000). Both vtables are 100%, `.text`
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 9/9 |
+| `reccmp --nolib` | Accuracy **98.72%**, Progress **98.72%**, Implemented 9/9 (8 rows raw exact; `TOUCH::Execute` 88.52) |
 | `datacmp --all` | 0 issues |
 | analysis vs accepted `.text` | 0x4322 both, and equal to the reference |
 | toolchain | VS6 SP3 (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472) + RTM `VC98\LIB`, `/ML`; **Rich identical including counts** (38 / 1 / 39 / 3 / 1 / 9 / 3), `COMPILER-MATCH`, no ref-only/ours-only |
@@ -34,7 +34,7 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
 | 0x100010f0 | `Entity::Init` | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x10001100 | `ret 4`, returns 0 (shared by `Execute`/`Realize`/`ProcessMessage`/`LoadState`) | `?LoadState@Entity@@UAEKK@Z` | 100 |
 | 0x10001110 | `TOUCH::ProcessMessage` | `?ProcessMessage@TOUCH@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100011f0 | `TOUCH::Realize` | `?Realize@TOUCH@@UAEKK@Z` | 100 effective |
+| 0x100011f0 | `TOUCH::Execute` | `?Execute@TOUCH@@UAEKK@Z` | 88.52 |
 
 ## Contract facts proved by TOUCH
 
@@ -58,8 +58,9 @@ the shared `Entity` base bodies in the two adjacent tables at `0x10006098`
   After the definition-order fix the surviving public there is
   `?f4@Entity@@UAEKKK@Z`, so the catalogue names it `f4` (the report still
   renders the folded `CreateState` GPROC name).
-- `TOUCH` overrides only Init, Realize and ProcessMessage; the other slots are
-  the base bodies (shared addresses in the reference).
+- `TOUCH` overrides only Init, Execute and ProcessMessage; the other slots are
+  the base bodies (shared addresses in the reference). Current report residue:
+  `TOUCH::Execute` 88.52%.
 - The v1 message is a `MESSAGE_HEAD` (id/type/source/command) followed by the
   reserved dword and the per-message `argument` at +0x14 (`COMMON_H/message.h`).
   The local `MESSAGE_HEAD msg = message->head;` copy is what produces the

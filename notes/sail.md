@@ -1,8 +1,8 @@
 # SAIL - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-19, second pass). All **85/85** reccmp
+Status: **IN PROGRESS** (2026-12-19, second pass). All **86/86** reccmp
 function rows are implemented (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **93.76%**, with `datacmp` **21 variables / 0 issues**,
+Accuracy/Progress is **94.81%**, with `datacmp` **21 variables / 0 issues**,
 empty `verexp`, all **8 vtables 100%**, and a clean PE missed-method audit
 (0 blind, 0 unexplained gaps, 0 strong structure-only starts). 56 functions
 are raw 100%; the remaining rows are compiler/source-shape residues
@@ -14,8 +14,8 @@ byte present. The target remains IN PROGRESS until reccmp closure.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.76%**, Progress **93.76%**, Implemented **100.00% (85 / 85)** |
-| exact rows | **56 / 85** functions raw 100%; 8 / 8 vtables 100.00%; 29 open rows listed below |
+| `reccmp --nolib` | Accuracy **94.81%**, Progress **94.81%**, Implemented **100.00% (86 / 86)** |
+| exact rows | **61 / 86** functions raw 100%; 8 / 8 vtables 100.00%; 25 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **21 variables, 0 issues** (month table/names, date format, module strings) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **8 tables, 100%**: `SAIL_BASE` `0x100100d0`, `Entity` `0x100100fc`, `SAIL` `0x10010124`, `SAIL_CLOTH` `0x1001023c`, `SAIL_MESH` `0x100102c0`, `SAIL_MESH_LOD0` `0x10010308`, `SAIL_MESH_LOD1` `0x10010370`, `SAIL_MESH_LOD1_LOW` `0x100103a4` |
@@ -96,7 +96,7 @@ Reverse-engineered layout:
   updates section vertex colors and calls `ApplyColors`.
 - `SAIL::LoadResource`: reads `RESOURCE\DESC\<name>`, walks 64-byte headers
   and 40/28/32/16-byte records, matches `m_desc.m_key`, allocates 28-byte
-  section records, maps material through `m_service2->s06`, copies vertex
+  section records, maps material through `m_renderService->LoadTextureResource`, copies vertex
   dwords and face indices/texture; the reference overwrites vertex `+0x18`
   with the two per-face UV floats in order (`m_uv[1]`, `m_uv[3]`, `m_uv[5]`
   survive), reproduced faithfully. Second pass matches the stack frame

@@ -17,8 +17,8 @@ descriptors).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **88.12%**, Progress **88.12%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 14/21 functions at 1.0 + 3 vtables at 100%; open rows: `CAM_TWN::CheckZombi` 67.33, `CAM_TWN::Realize` 60.29, `CAM_TWN::xyztoaxay` 52.00, `CAM_TWN::f5` 66.44, `CAM_TWN::chaek_free_pos` 35.32, `CAM_TWN::ProcessMessage(MESSAGE*)` 91.44, `CAM_TWN_CONTROLS::Find` 77.78 |
+| `reccmp --nolib` | Accuracy **87.91%**, Progress **87.91%**, Implemented **100.00% (21 / 21)** |
+| exact rows | 14/21 functions at 1.0 + 3 vtables at 100%; open rows: `CAM_TWN::CheckZombi` 67.33, `CAM_TWN::Execute` 55.87, `CAM_TWN::xyztoaxay` 52.00, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 66.44, `CAM_TWN::chaek_free_pos` 35.32, `CAM_TWN::ProcessMessage(MESSAGE*)` 91.44, `CAM_TWN_CONTROLS::Find` 77.78 |
 | `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcCheckName`, `g_funcExecuteName`, `g_funcXyzName`, `g_funcSetVertName`, `g_funcProcessName`, `g_funcCheckPosName`, `g_funcFreePosName`, `g_funcProcessDataName`, `g_model`, `g_ballCff`, `g_zombi`, `g_drunkard`, `g_manExec`, `g_lOn`, `g_manOn`, `g_lOff`, `g_manOff`, `g_manDead`, `g_manProcA`, `g_manProcB`, `g_controlsIni`, `g_controlFormat`, `g_controlsSection`, `g_controlsValuesFormat`, `g_log`, `g_controls` |
 | `verexp` | empty (exit 0) |
 | `vtable` | **3 tables, 100%**: `CAM_TWN_BASE` `0x100090c0`, `Entity` `0x100090ec`, `CAM_TWN` `0x10009300` |
@@ -103,21 +103,22 @@ virtual override (`Realize` in our `entity.h` slot naming) and
   `+0x004 id, +0x00C flags, +0x010 handle=-1, +0x018=1, +0x040,
   +0x050, +0x084 matrix[16], +0x104 dword[3], +0x140 value[6]
   (camera x/y/z, ax/ay/az)`.
-- `CAM_TWN : CAM_TWN_BASE`, size **0x510**: `+0x1F4 CAM_TWN_API* api`,
+- `CAM_TWN : CAM_TWN_BASE`, size **0x510**: `+0x1F4 VAPI* m_api`,
   `+0x330 sensitivity 0.002, +0x364 context id, +0x368/+0x36C mouse deltas,
-  +0x380 SERVICE* service2, +0x388 follow flag, +0x3B8 man entity pointer,
+  +0x380 SERVICE* m_renderService, +0x388 follow flag, +0x3B8 man entity pointer,
   +0x3C0/+0x3C4/+0x3C8 follow target, +0x3D0 last man angle,
   +0x3E4 active byte, +0x3E8 free position, +0x3EC follow height,
-  +0x3F4 CAM_TWN_VIEW* view, +0x400 initialized, +0x40C free-pos flag,
+  +0x3F4 SOUND_API* m_soundService, +0x400 initialized, +0x40C free-pos flag,
   +0x410/+0x414 free xz, +0x418/+0x41C/+0x420 look xyz, +0x424 fixed
   man id, +0x4F0 use fixed man id flag, +0x4F8 yaw offset`. Note the 4-byte
   pad at `+0x4F4` (object is 0x510, not 0x50c).
 - `CVECTOR` (local helper in `CAM_TWN.h`): 3 floats, inline `operator/`
   component division and `operator!` = length normalize; reproduces the
   reference's repeated CVECTOR return/copy temporaries.
-- `CAM_TWN_API` (local VAPI copy): 79 slots through v78; slot 0x84 `v33(float,
-  void*)` has the real signature, `v46` is the variadic cdecl event entry.
-- `CAM_TWN_VIEW::v05(CVECTOR pos, CVECTOR angles)` at slot 0x14 is the
+- `VAPI` (shared `COMMON_H` interface): 79 slots through v78; slot 0x84
+  `v33(float, void*)` has the real signature, `v46` is the variadic cdecl
+  event entry.
+- `SOUND_API::SetSoundParams(...)` at slot 0x14 is the
   context-3 service reached through `v59(v50(3))`; `SERVICE::v32` at 0x80 is
   the context-2 trace service (`a,b` endpoints, three `void*` outputs,
   `float*` normal output, flag 1, two-dword context `[m_364,-1]`).
@@ -178,7 +179,7 @@ differences are compiler code-generation choices, not missing statements.
    fall-through), which accounts for the match loss; same 11 calls.
 2. **`CAM_TWN::Realize` 60.29 (308-instruction reference body / 399 including
    catch funclets).** All 13 calls match and are in reference order; both
-   branches share one `view->v05(pos,angles)` call at the common tail like the
+   branches share one `m_soundService->SetSoundParams(...)` call at the common tail like the
    reference; all object field offsets match. The reference materialises
    intermediate camera values into `var_E0/E4/E8` and extra 12-byte CVECTOR
    argument temporaries (frame `0xe0`); ours keeps the same values in x87
@@ -246,7 +247,7 @@ unclassified or padding span); all 38 spans are CRT/library at or above
 - `tools/recon/targets.json` gains one row: `cam_twn` cflags
   `["/Od","/Og","/Oi","/Ot","/Oy","/Ob1","/Gs","/Gy","/Ow"]` (documented
   above; `/Ob2` rejected because of folded-symbol/vtable changes).
-- `CAM_TWN_BASE`, `CAM_TWN_CONTROLS`, `CVECTOR` and `CAM_TWN_API` are
+- `CAM_TWN_BASE` and `CAM_TWN_CONTROLS` are
   reconstruction-side names; reference-visible method names occur only in
   the matched exception strings.
 - `ProcessMessage(BYTE*)` is entered through the Entity slot-6 override with
@@ -264,5 +265,5 @@ unclassified or padding span); all 38 spans are CRT/library at or above
 
 ## Missing CRT code closure restored (2026-12-18)
 
-`tools/recon/targets.json` passes `/INCLUDE:` for the 15 LIBC.LIB members missing from our `.text` (dosmap, calloc, llmul, llshl, ulldiv, ullrem, close, commit, lseek, write, _file, _freebuf, closeall, fclose, fflush). Module code is unchanged; `.text` is now `0x71ca` vs ref `0x71ba`; no reference code member is absent; imports are identical to ref. ICF folded `?CreateState@Entity` at marker `0x10001060` to the PDB survivor `?f4@Entity`; row count/accuracy and vtables are restored (`reccmp` 88.12 / 21/21). Remaining Rich difference is COUNT-DIFF data-only closure counts (`0x10000` 50/48, `0xa1fe8` 66/53).
+`tools/recon/targets.json` passes `/INCLUDE:` for the 15 LIBC.LIB members missing from our `.text` (dosmap, calloc, llmul, llshl, ulldiv, ullrem, close, commit, lseek, write, _file, _freebuf, closeall, fclose, fflush). Module code is unchanged; `.text` is now `0x71ca` vs ref `0x71ba`; no reference code member is absent; imports are identical to ref. ICF folded `?CreateState@Entity` at marker `0x10001060` to the PDB survivor `?f4@Entity`; row count/accuracy and vtables are restored (`reccmp` 87.91 / 21/21). Remaining Rich difference is COUNT-DIFF data-only closure counts (`0x10000` 50/48, `0xa1fe8` 66/53).
 

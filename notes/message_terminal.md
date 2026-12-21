@@ -1,10 +1,12 @@
-# MESSAGE_TERMINAL — first pass (recon + skeleton)
+# MESSAGE_TERMINAL - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-13). First pass started: the toolchain
-fingerprint says SP3 (`0x0b/8447` x3 module objects, 76 CRT entries) but the
-reference **links the C++ exception runtime**, so this target is the one
-exception to plan decision 8 (`/GX-`): it needs `/GX`. The source directory
-currently holds only a build probe, so no reccmp row is measured yet.
+Status: **IN PROGRESS** (2026-12-13). Current final `reccmp --nolib`:
+Accuracy **96.33%**, Progress **96.33%**, Implemented **100.00% (20 / 20)**;
+`datacmp` 0 issues; both vtables 100%. The toolchain fingerprint says SP3
+(`0x0b/8447` x3 module objects, 76 CRT entries) and the reference **links the
+C++ exception runtime**, so this target is the one exception to plan
+decision 8 (`/GX-`): it needs `/GX`. The pass history below is retained as
+residue evidence.
 
 ## Toolchain discovery
 
@@ -94,9 +96,9 @@ Textures loaded in Init: `icons\message_terminal.tf`,
 
 ## Panel layer
 
-The panel layout is resolved: `MT_PANEL` is `{ SERVICE *m_owner; MT_FACE
+The panel layout is resolved: `MT_PANEL` is `{ SERVICE *m_owner; TEXTURED_FACE
 m_face[6]; long m_handle; RECT m_rectA, m_rectB, m_rectC; }` = 0xF8, with
-`MT_FACE` exactly the `WS_FACE` shape (`x,y,u,v,color,back,a,b`). The six faces
+`TEXTURED_FACE` exactly the `WS_FACE` shape (`x,y,u,v,color,back,a,b`). The six faces
 are two triangles at +0x04 and +0x64 — the two `service v12` calls in `Draw`
 pass `&m_face[0]` and `&m_face[3]`, and the geometry writes at +0x1C/+0x20
 (face0 a/b), +0x24/+0x28 (face1 x/y), … fit that structure with no overlap.
@@ -276,7 +278,7 @@ one slot. The reference proves the Win32 order and the axis each field feeds:
 
 Effects: `Setup` 0.5856 -> 1.0000, `SetRect` 0.8642 -> 1.0000. `Setup` also
 needs the `0.4` as a **literal**: a named `static const float` renders the
-operand as `[MT_GRADIENT (DATA)]` where the reference has
+operand as a data symbol where the reference has
 `fdivr dword ptr [0.4000000059604645 (FLOAT)]`.
 
 ## Panel and text geometry that only the asm shows (2026-12-13)

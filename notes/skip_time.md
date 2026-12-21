@@ -14,7 +14,7 @@ call, branch, field offset and event present.
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **96.90%**, Progress **96.90%**, Implemented **100.00% (37 / 37)** |
-| exact rows | **29 / 37** function rows effective 1.0 (two `100.00%*` for store scheduling; raw JSON 0.9643 scalar dtor and 0.9732 `f4`) + **3 / 3** vtables at 100.00%; 8 open rows listed below |
+| exact rows | **29 / 37** function rows effective 1.0 (two `100.00%*` for store scheduling; raw JSON 0.9643 scalar dtor and 0.9732 `Realize`) + **3 / 3** vtables at 100.00%; 8 open rows listed below |
 | `reccmp-datacmp --all` | **191 variables, 0 issues** (174 initialized `.data` globals/strings + 17 `.rdata` constants, all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `SKIP_TIME_IDF` `0x1000a0b8`, `Entity` `0x1000a0c4`, `SKIP_TIME` `0x1000a0e8` (catalogue ref addresses) |
@@ -96,7 +96,7 @@ module body and only `_srand` in the non-module review list.
   `E+0x35540..35618`, width3/height3 `E+0x35684/88`, navigator id/event
   `E+0x3568C/90`, target id/ship `E+0x35694/98`, timerInt `E+0x3569C`,
   selection arg/selection `E+0x356A4/A0`).
-- `SKIP_SHIP_DATA`, `SKIP_SHIP_LINK`, `SKIP_FACE`, `SKIP_NODE` and engine API
+- `SKIP_SHIP_DATA`, `SKIP_SHIP_LINK`, `TEXTURED_SPRITE_FACE`, `SKIP_NODE` and engine API
   slot wrappers are typed in `sd1_source/SKIP_TIME/SKIP_TIME.h`; no raw pointer
   arithmetic. `CalcAngle` is a single inline helper in `d_main.cpp` with the
   reference normalization order and `g_zeroF` comparison.

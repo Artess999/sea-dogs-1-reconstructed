@@ -1,6 +1,6 @@
 # Sea Dogs 1 reconstruction plan
 
-> **Status: ACTIVE (2026-12-20).** Goal of record. It never overrides the
+> **Status: ACTIVE (2026-12-21).** Goal of record. It never overrides the
 > reports: the reccmp JSON in `reports/reccmp/` is always newer than any prose
 > here.
 
@@ -158,6 +158,17 @@ queue is empty.
     `blindspots`/`structure_audit` show no missed module body; its canonical
     report is recorded as `0 / 0`, not as an unfinished row. `PLAYER` is closed
     this way. Evidence and the byte-identity negative result: `notes/player.md`.
+12. **Reference names and signatures** (2026-12-21). Reference DLL signature
+    strings are authoritative for function, method and parameter names; string
+    literal bytes are never changed. `Entity` slot 4 is
+    `long Realize(dword, long)`. `VAPI::SetWatcherLimit` is `void`, while the
+    module-side `VAPI::Send_Command` keeps `dword` per reference call sites
+    (`ENGINE` base stubs stay `void`). `Entity::f2`, `SEA::f9`,
+    `EXCLUSIVE_ENTITY::v01`/`v02` and the `MAP`/`STATUS` `UI_PANEL::v8`/`v9`
+    remain documented placeholders. Synthetic cast-view classes are replaced
+    by shared `COMMON_H` interfaces. Contested player fields are renamed from
+    reference assembly evidence: `reputation`, `freeSkillPoints`, the world
+    table, and `UpdateExperience` for the XP/rank update.
 
 ## Residues
 

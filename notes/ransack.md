@@ -43,8 +43,8 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1565a bytes on both sides` |
-| reccmp Accuracy | **87.81%** (pass 2: 82.88%) |
-| reccmp Progress | **87.81%** (pass 2: 82.88%) |
+| reccmp Accuracy | **87.79%** (pass 2: 82.88%) |
+| reccmp Progress | **87.79%** (pass 2: 82.88%) |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
 | perfect function rows | 108 of 196 (pass 2: 66) |
@@ -117,12 +117,11 @@ or a functional divergence.
 - `RansackTextPanel::SetText(char *)` / `SetText(int)` remain `int` because
   callers use the returned result; the extra `xor eax, eax` remains a known
   residue.
-- Removed the unnecessary `RANSACK_SOUND_API_VIEW` / `RANSACK_API_V73_VIEW`
-  overlays; typed the base interfaces (`RANSACK_SOUND_API::v04/v09`,
-  `RANSACK_API::v73`) instead. Vtable rows stayed 100%.
-- Replaced the `RANSACK_EVENT_OF` cast macro with the typed inline
-  `RansackEventOf(RANSACK_DISPATCH *)` helper and converted touched C-style
-  pointer casts to `reinterpret_cast` where appropriate.
+- Uses the shared `COMMON_H` `SOUND_API` / `VAPI` / `SERVICE` interfaces and
+  the `VAPI_SEND_MESSAGE_OF` / `VAPI_SEND_COMMAND_OF` dispatch macros; the
+  former module-local interface views and event cast helper are gone. Vtable
+  rows stayed 100%. Touched C-style pointer casts were converted to
+  `reinterpret_cast` where appropriate.
 - Fixed annotation global array declarations (removed whitespace before `[]`)
   so reccmp resolves the reference global offsets correctly; datacmp now sees
   711 variables with 0 issues.

@@ -10,7 +10,7 @@ tie-breaks, with no statement, call or handler missing.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.11%**, Progress **97.11%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **97.02%**, Progress **97.02%**, Implemented 19/19 |
 | `datacmp --all` | 1 variable, 0 issues (`s_texture = -1`) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -58,8 +58,8 @@ inventory's 18 module bodies. Two translation units: `BLOOD.cpp` links first
 | 0x100015c0 | `BLOOD_ITEM::BLOOD_ITEM` (13 B) | `??0BLOOD_ITEM@@QAE@XZ` | 100 |
 | 0x100015d0 | BLOOD_ITEM scalar deleting destructor (30 B) | `??_GBLOOD_ITEM@@UAEPAXI@Z` | 100 |
 | 0x100015f0 | `BLOOD_ITEM::~BLOOD_ITEM` (7 B, vptr only) | `??1BLOOD_ITEM@@UAE@XZ` | 100 |
-| 0x10001600 | `BLOOD_ITEM::Spawn` (338 B), fills 32 vertices/velocities | `?Spawn@BLOOD_ITEM@@QAEXPAM0PAUBLOOD_FRAME@@@Z` | 73.85 |
-| 0x10001760 | `BLOOD_ITEM::Update` (378 B), fall/blend/draw | `?Update@BLOOD_ITEM@@QAEDPAVSERVICE@@K@Z` | 83.08 |
+| 0x10001600 | `BLOOD_ITEM::Spawn` (338 B), fills 32 vertices/velocities | `?Spawn@BLOOD_ITEM@@QAEXPAM0PAUBLOOD_FRAME@@@Z` | 74.87 |
+| 0x10001760 | `BLOOD_ITEM::Update` (378 B), fall/blend/draw | `?Update@BLOOD_ITEM@@QAEDPAVSERVICE@@K@Z` | 80.46 |
 
 Vtables: **0x10006098** `BLOOD` (9 slots), **0x100060bc** `Entity` (9 slots),
 **0x100060e0** `BLOOD_ITEM` (1 slot, scalar deleting destructor). All three
@@ -87,7 +87,7 @@ reccmp logs a failed match for the latter).
 ```
 +0x000  vptr (BLOOD_ITEM one-slot vtable)
 +0x004  byte m_04        1 = free/unspawned, 0 = live
-+0x005  BLOOD_VERTEX m_vertex[32]   stride 0x20 (packed, alignment 1)
++0x005  SPRITE_TRAIL_VERTEX m_vertex[32]   stride 0x20 (packed, alignment 1)
 +0x408  float m_vel[32][3]          stride 0x0C
 ```
 The vertex record is 0x20 bytes: `m_00` (0), `x,y,z`, `u` (0.005f), `m_14`
@@ -189,13 +189,13 @@ the rest of the module's rows are unchanged. `~BLOOD` went 31.88 -> 100 and
    bytes (absolute addresses are identical); our local slots for `id`, `count`,
    `scale` and `unused` are also permuted by 4 bytes and the early
    `result` null/id checks have a different branch layout.
-2. **`BLOOD_ITEM::Spawn` 73.85.** All constants, four `rand()` calls, record
+2. **`BLOOD_ITEM::Spawn` 74.87 (current report).** All constants, four `rand()` calls, record
    stores, velocity formulas, loop count and final `m_04 = 0` are present. The
    local stack-slot order differs (reference `rand` temp, spilled `this`,
    `px`, `py`, `pz` from low to high; ours `px`, `py`, `pz`, temp, spill), and
    the compiler commutes two of the `py`/`pz` products (`mat9*scale2` and
    `mat10*scale2`). Instruction-selection/frame-layout tie-break only.
-3. **`BLOOD_ITEM::Update` 83.08.** All velocity, fall, flag, shade clamp,
+3. **`BLOOD_ITEM::Update` 80.46 (current report).** All velocity, fall, flag, shade clamp,
    colour and service calls are present. The reference allocates a 0x0C frame
    and spills `dy`/`dz` to stack slots; our compiler keeps the 0x08 frame and
    leaves the products in x87, changing the FPU schedule/stack operands. The

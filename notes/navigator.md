@@ -4,9 +4,9 @@ Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 84.75%`, `Progress: 84.75%` (third pass was 77.61%)
-- exact rows: 66 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
-- 22 module rows remain below 70% (listed individually below)
+- `Accuracy: 84.43%`, `Progress: 84.43%` (third pass was 77.61%)
+- exact rows: 65 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
+- 23 module rows remain below 70% (listed individually below)
 - `.text` accepted/analysis parity: `0x122c0` bytes on both sides
   (reference `.text` `0x1260c`)
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
@@ -44,7 +44,7 @@ source/layout mismatches fixed without byte patching:
 Residue: remaining differences are stack-slot ordering, register allocation/
 pointer-base choices in the zoom/main-button/final sections, and loop/charge
 store ordering; no missing reference logic is known. `NAVIGATOR::Init` is
-**83.76%**; module measured **84.75% / 84.75%**, `.text` parity `0x122c0`,
+**83.76%**; module measured **84.43% / 84.43%**, `.text` parity `0x122c0`,
 `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%,
 annotation lint and `ref_inventory --check-catalogue` clean.
 
@@ -104,7 +104,7 @@ The pass also aligned the remaining reference constants/forms: exact
 `v16 = e->m_screenX` with `if (v16 - v26 == 0.0f)`/`if (v16 > v26)` to match
 the `FSUB`/`FCOM` and `FPATAN` compare branch, ordered `ent` field loads and
 the indexed `m_map.m_targets[v13]` form (reference base is `m_70`, offset
-`-0x70`). `NAV_VERTEX tri[16]` matches the reference 0x200-byte array block.
+`-0x70`). `D3D_TLVERTEX tri[16]` matches the reference 0x200-byte array block.
 
 Residue: reference frame is `0x220` (8 scalar stack slots) vs ours `0x214`
 (5 scalar slots). IDA shows the reference's `v24..v31` slots (`v28/v29`
@@ -422,10 +422,10 @@ Functional identity was checked against the REA dumps (`ref/rea/ida/asm/10004790
 `0x10004790` also reports 113 instructions). Three real source differences were
 fixed:
 
-1. `NAV_SERVICE3::s07(char *)` returns `float` (ST0), not `void`; the discarded
-   call result is `fstp st(0)` before `_strcmpi`. `CORE_AUDIO::a1C(char *)`
-   (`sd1_source/CORE/CORE.h`, same vtable slot) already carries the same
-   signature.
+1. `SOUND_API::GetMusicProgress(dword)` returns `float` (ST0), not `void`; the discarded
+   call result is `fstp st(0)` before `_strcmpi`. `SOUND_API`
+   (`sd1_source/COMMON_H/sound_api.h`, the same vtable slot used by
+   `CORE::m_audio`) already carries the same signature.
 2. Both `m_dispatch->a46(517, 5, 0, "sll", ...)` calls have eight arguments
    after `this`: the missing trailing `0` was restored for both
    (`..., String2, 0, 0` and `..., m_statusText, 9, 0`).
@@ -813,7 +813,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x1000ba10 | `MarkPath` | 30.77 | Present: width/count/height-half, temp pointer walk and exact `grid[x + width*y + width/2]` store. Still register allocation/stack slot difference. |
 | 0x1000bfe0 | `ScanBlock` | 31.97 | Present: 2048 clamp, boundary zero load, x/y Bresenham accumulators, block outputs and `a6/a7/a8`. Source-form residue. |
 | 0x10003500 | `BuildRotatedQuad` | 33.54 | Actual transform `x'=a5+a7*x+a8*y`, `y'=a6+a7*y-a8*x`, U `{0,1,1,0}`, V `{0,0,1,1}` fixed in pass 2. Remaining is register allocation/local array stack layout (no missing math). |
-| 0x100089d0 | `FindNearbyPoint` | 34.29 | Present: island/fort ids, s37, NaN/grid-step throws, radial s31 loops, CheckTargets, 0xFFFF cap, both radius passes, allowed goto found. Source-form/stack layout residue; clean `NAV_VEC3` stays (raw `&v26` cast rejected). |
+| 0x100089d0 | `FindNearbyPoint` | 34.29 | Present: island/fort ids, s37, NaN/grid-step throws, radial s31 loops, CheckTargets, 0xFFFF cap, both radius passes, allowed goto found. Source-form/stack layout residue; clean `VEC3` stays (raw `&v26` cast rejected). |
 | 0x1000b5f0 | `StepToClear` | 36.44 | Present: initial StepDir probe, 8-dir init, 128-pass clear search, validation and output. Reference goto loop differs. |
 | 0x1000c180 | `FindPath2` | 36.75 | Present: start/end checks, ScanBlock, FindPath3 retry (255), PrunePath loop (16), path bounds. Source-form residue. |
 | 0x10005700 | `NAVIGATOR::f4` | 37.71 | All calls/fields/quad panels/overlays/coordinator present; v76 zeroing, locals and x87 temporary/stack layout still differ from reference. Unresolved source form. |
