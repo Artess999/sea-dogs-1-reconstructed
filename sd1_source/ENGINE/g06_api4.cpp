@@ -35,7 +35,7 @@ void ENGINE_SOUND_API::PlayMusic(char *name, void *fromStart)
     if (!g_server.m_api.m_soundEnabled)
         return;
 
-    if (g_traceEnabled)
+    if (g_server.m_logLoading)
     {
         if (name)
             Engine_Trace(&g_server, g_strLoadingMusic, name);

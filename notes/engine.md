@@ -245,6 +245,11 @@ differences are compiler tie-breaks and implementation-detail residues.
     `+0x090168/+0x09016C/+0x090170` fields in `ENGINE` were renamed from
     `m_surface0/1/2` to the semantic `m_primarySurface`/`m_renderSurface`/
     `m_zbufferSurface` matching `EngineRenderDevice`. The row is 100%.
+  - `ENGINE_SOUND_API::PlayMusic` (`0x402F30`) now reads the loading-trace
+    flag from the reference `SERVER::m_logLoading` field (`g_server+0x49A70`,
+    `0x7C7798`) instead of the separate reconstructed `g_traceEnabled` global.
+    The row is 100%; `?PlayMusic@ENGINE_SOUND_API@@UAEXPADPAX@Z` keeps the
+    reference `char *name, void *fromStart` signature.
   - `CSOUND` now reads the sound/music enable flags and volumes from
     `g_server.m_config` (`soundOff`, `musicOff`, `soundVolume`, `musicVolume`,
     reference `0x7C5514..0x7C5520`), matching the config block written by the
@@ -274,7 +279,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 | Check | Result |
 |---|---|
 | `reccmp --nolib` | Accuracy **78.84%**, Progress **78.84%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 285 of 553 total rows (273 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| function rows | 541 function rows; 286 of 553 total rows (274 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
