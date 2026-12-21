@@ -275,11 +275,11 @@ void CMainMap::ProcessButtonYes()
             case 0x20:
             {
                 int cost = m_repairCost;
-                int hp = g_player->m_gold;
-                if (cost <= hp)
+                int gold = g_player->m_gold;
+                if (cost <= gold)
                 {
                     m_crewAngryFlag = 0;
-                    g_player->m_gold = hp - cost;
+                    g_player->m_gold = gold - cost;
                 }
                 else
                 {
