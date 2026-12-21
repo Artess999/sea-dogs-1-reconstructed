@@ -255,8 +255,7 @@ long API_BASE_CON::FindEntityByName(const char *moduleName, const char *dataName
 {
     if (m_nLayerIndex < 0)
         return -1;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)layer->FindEntityByName(moduleName, dataName);
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->FindEntityByName(moduleName, dataName);
 }
 
 long API_BASE_CON::SelectNextEntity()

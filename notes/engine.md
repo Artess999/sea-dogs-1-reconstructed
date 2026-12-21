@@ -372,6 +372,12 @@ differences are compiler tie-breaks and implementation-detail residues.
     build over 1030 error codes (0 differences). The function/parameter names
     are not present in reference strings; semantic `DirectDrawErrorMessage` /
     `errorCode` remain.
+  - `API_BASE_CON::FindEntityByName` (`0x402160`) now matches the reference at
+    100%: the direct `g_server.m_layerPtrs[m_nLayerIndex]->FindEntityByName(...)`
+    call keeps the layer lookup in `ecx` between the `dataName` and
+    `moduleName` pushes. The function/argument names are not in reference
+    strings; the mangled symbol confirms the `const char *` parameters and the
+    semantic `moduleName`/`dataName` names remain.
   - `API_BASE_CON::SetCameraVectors` (`0x402B10`) now matches the reference
     at 100%: the direct `g_server.m_layerPtrs[m_nLayerIndex]->SetCameraVectors(...)`
     call keeps the layer lookup in `ecx` after pushing `vecB`, `vecA`, `slot`.
@@ -425,8 +431,8 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **79.33%**, Progress **79.33%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 314 of 553 total rows (302 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **79.35%**, Progress **79.35%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 315 of 553 total rows (303 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -438,7 +444,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 79.33%**: every body has a recompiled counterpart and
+- **Function accuracy 79.35%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
