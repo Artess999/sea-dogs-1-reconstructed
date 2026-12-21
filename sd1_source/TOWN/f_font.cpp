@@ -159,9 +159,9 @@ int *TWN_FONT::MeasureText(char *faceName, int size, int, const char *chars, int
 
 void TWN_FONT::BlendSurfaces(int destSurface, int sourceSurface)
 {
-    dword *src = (dword *)m_api2d->LockSprite(sourceSurface);
+    byte *src = m_api2d->LockSprite(sourceSurface);
     g_srcPitch = m_api2d->GetSpriteRect(sourceSurface, 0);
-    WORD *dst = (WORD *)m_api2d->LockSprite(destSurface);
+    byte *dst = m_api2d->LockSprite(destSurface);
     g_dstPitch = m_api2d->GetSpriteRect(destSurface, 0);
     g_blendFillColor = 0;
     if (m_api2d->IsScreenFlipped())
@@ -191,17 +191,17 @@ void TWN_FONT::BlendSurfaces(int destSurface, int sourceSurface)
     g_blendHeight = info.bottom;
     g_blendRow = 0;
 
-    dword *srcRow = src;
-    WORD *dstRow = dst;
+    byte *srcRow = src;
+    byte *dstRow = dst;
     do
     {
-        dword *row = srcRow;
-        WORD *drow = dstRow;
+        byte *srcCur = srcRow;
+        WORD *drow = (WORD *)dstRow;
         g_blendCol = 0;
         do
         {
-            dword p0 = row[0];
-            dword p1 = row[g_srcPitch];
+            dword p0 = *(dword *)srcCur;
+            dword p1 = *(dword *)(srcCur + g_srcPitch);
             dword value = p1 | p0;
             if (value)
             {
@@ -225,7 +225,7 @@ void TWN_FONT::BlendSurfaces(int destSurface, int sourceSurface)
                 unsigned int gs = ((g_blendPixel0 >> 5) & g_blendGreenMask) + ((g_blendPixel1 >> 5) & g_blendGreenMask);
                 value |= (((gs + (gs >> 16)) >> 2) & g_blendGreenMask) << 5;
             }
-            ++row;
+            srcCur += sizeof(dword);
             *drow++ = (WORD)value;
             ++g_blendCol;
         } while (g_blendWidth > g_blendCol);
