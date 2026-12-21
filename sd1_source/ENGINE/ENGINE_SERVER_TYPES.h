@@ -1497,7 +1497,7 @@ public:
     void DrawSpriteBlend(int destId, int srcId, RECT *destRect, RECT *srcRect, int flags);
     void DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect, dword flags);
     int FillSprite(int index, dword color);
-    void *SpriteLock(int id);
+    void *SpriteLock(long id);
     int UnlockSprite(int index, int);
     void SetProjection(float fov, float width, float height, float centerX, float centerY);
     char *LoadTexture(const char *fileName, int *outIndex);

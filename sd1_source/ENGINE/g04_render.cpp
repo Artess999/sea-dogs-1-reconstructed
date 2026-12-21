@@ -717,7 +717,7 @@ int ENGINE::FillSprite(int index, dword color)
     return 0;
 }
 
-void *ENGINE::SpriteLock(int id)
+void *ENGINE::SpriteLock(long id)
 {
     try
     {
@@ -731,7 +731,6 @@ void *ENGINE::SpriteLock(int id)
             if (m_lockedScreen != 0)
                 return m_lockedScreen;
             DDSURFACEDESC2 desc;
-            memset(&desc, 0, sizeof(desc));
             desc.dwSize = sizeof(DDSURFACEDESC2);
             if (m_renderSurface->Lock(0, &desc, 1, 0) != 0)
                 return 0;
