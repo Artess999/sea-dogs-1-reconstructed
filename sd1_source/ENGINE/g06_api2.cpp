@@ -40,7 +40,7 @@ long ENGINE_2D_API::LoadSprite(const char *name)
             Engine_Trace(&g_server, g_strLoadingSpriteNullName);
     }
 
-    int id = 0;
+    int id;
     if (lpContext->LoadSprite(&id, name) == 0)
         return (long)id;
     return -1;
