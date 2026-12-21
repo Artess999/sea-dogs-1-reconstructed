@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-14). First pass done: 18/18 module bodies
 implemented and matched, `datacmp` 0 issues (0 variables), `verexp` empty, all
 three vtables 100, PE audit clean. Four raw rows are open (`Init` 98.61
-effective-only, `f4` 70.35, `ProcessMessage` 43.19, `Realize` 97.06); the
-effective open rows are `f4`, `ProcessMessage` and `Realize`. All are compiler
+effective-only, `Realize` 70.35, `ProcessMessage` 43.19, `Execute` 97.06); the
+effective open rows are `Realize`, `ProcessMessage` and `Execute`. All are compiler
 codegen tie-breaks (FPU scheduling, register roles and stack-slot
 materialization), and no statement is missing.
 
@@ -77,7 +77,7 @@ Derived fields:
 +0x160  long m_160            texture frame 0..15
 +0x164  long m_164            first handle, init -1 (never allocated here)
 +0x168  long m_168            v38 node handle allocated by ProcessMessage
-+0x16C  long m_16C            service2 handle; Init does NOT initialise it,
++0x16C  long m_16C            sound service handle; Init does NOT initialise it,
                               destructor releases it with v03 if >= 0
 +0x170  long m_170            50 ms animation clock
 +0x174  long m_174            fade frame count from message type 0x0D
@@ -89,13 +89,13 @@ Derived fields:
 +0x188  float m_188           vertical texture offset, steps 0.25
 +0x18C  float m_18C           radius
 +0x190  float m_190           height
-+0x194  FIREPLACE2_NODE * m_194  node pointer (from v40, animated in Realize)
++0x194  RENDER_NODE_UNION * m_node  node pointer (from v40, animated in Realize)
 +0x198  VAPI * m_api
 +0x19C  SERVICE * m_renderer  context 2 (via v50/v59)
-+0x1A0  SERVICE * m_service2  context 3 (via v50/v59)
++0x1A0  SOUND_API * m_soundService  context 3 (via v50/v59)
 ```
 
-`FIREPLACE2_NODE` is the same node shape as FIRE1/FAKEL2: kind at `+0x08`,
+`RENDER_NODE_UNION` is the same node shape as FIRE1/FAKEL2: kind at `+0x08`,
 position at `+0x0C`, colour at `+0x24`, and the two floats at `+0x30`/`+0x34`.
 
 ## Interface slots this module proves
@@ -112,16 +112,16 @@ position at `+0x0C`, colour at `+0x24`, and the two floats at `+0x30`/`+0x34`.
 | SERVICE 0x98 | v38 | renderer: allocate a mesh-node handle |
 | SERVICE 0x9C | v39 | renderer: release a mesh-node handle |
 | SERVICE 0xA0 | v40 | renderer: resolve a mesh-node handle |
-| SERVICE2 0x0C | v03 | service2: `v03(handle, 0)` in the destructor |
+| SOUND_API 0x0C | v03 | m_soundService: `v03(handle, 0)` in the destructor |
 
 ## Behaviour
 
-- `Init`: stores `m_api`, takes renderer (context 2) and service2 (context 3),
+- `Init`: stores `m_api`, takes `m_renderer` (context 2) and `m_soundService` (context 3),
   bails on a null api/service, sets `m_flags = 0x19`, loads `"fire2.tf"`
   through renderer `v06` (must be `> 0`), clears `m_160`, `m_170`, `m_188`,
   `m_184`, `m_18C`, `m_181`, `m_180`, `m_174`, and sets `m_168 = m_164 = -1`.
   `m_16C` is left untouched.
-- `~FIREPLACE2` (out-of-line): if `m_16C >= 0`, calls `m_service2->v03(m_16C, 0)`;
+- `~FIREPLACE2` (out-of-line): if `m_16C >= 0`, calls `m_soundService->v03(m_16C, 0)`;
   releases `m_164` and `m_168` through `m_renderer->v39` when non-negative.
   The scalar deleting destructor calls it and deletes when the low flag bit is
   set.

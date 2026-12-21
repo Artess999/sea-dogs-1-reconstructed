@@ -103,8 +103,8 @@ Key layouts:
 - `DAMAGE_BASE : Entity` (0x158 bytes): `+0x004 id, +0x00c flags, +0x010 handle,
   +0x018=1, +0x020 owner/command id, +0x050 DAMAGE_OWNER*, +0x084 matrix[16],
   +0x104[3], +0x134 synced state, +0x140 value[6]`.
-- `DAMAGE : DAMAGE_BASE` (0xB48 bytes): `+0x158 DAMAGE_API*, +0x15c/+0x160
-  DAMAGE_SERVICE* (context 2/3), +0x164 target entity, +0x168 render info
+- `DAMAGE : DAMAGE_BASE` (0xB48 bytes): `+0x158 VAPI *m_api, +0x15c
+  SERVICE *m_service, +0x160 SOUND_API *m_soundService` (context 2/3), `+0x164 target entity, +0x168 render info
   (type 2, vertex/set pointers, counts), +0x184 TSET_VERTEX[48] (0x28 stride),
   +0x904 DAMAGE_SET[16] (v0=3i, v1=3i+1, v2=3i+2, texture),
   +0xA04 ramp byte*, +0xA08 DAMAGE_STAIN[16] (0x14 stride: elapsed, duration,
@@ -114,17 +114,17 @@ Key layouts:
   `DAMAGE_OWNER` states[16] at +0x780; `DAMAGE_ENTITY` fields at +0x10/+0x134/
   +0x140/+0x148; `DAMAGE_VIEW` +0x18/+0x20; `DAMAGE_QUERY` 0x7C with result at
   +0x64; `DAMAGE_GEOMETRY_VTABLE` query at +0x58 (`__stdcall`).
-- `DAMAGE_API` local vtable layout: slots +0x30 (`v12` log), +0xA0 (`v40`
+- Shared `VAPI` interface slots: +0x30 (`v12` log), +0xA0 (`v40`
   entity), +0xC8 (`v50` context id), +0xEC (`v59` service), +0x124 (`v73`),
   +0x12C (`v75`), +0x158 (`v86`).
-- `DAMAGE_SERVICE`: +0x18 texture load, +0x1C model object, +0x34 submit
+- Shared `SERVICE` interface: +0x18 texture load, +0x1C model object, +0x34 submit
   render info, +0x54 segment lookup, +0x6C render state, +0x74 ramp owner,
   +0x8C matrix.
 - `DAMAGE_VEC3` (local helper in `DAMAGE.h`) is a 12-byte union of
   `{float x,y,z}` and `float v[3]` with constructors and inline `operator *=`;
   `MakeVec3(x,y,z)` returns it by value. It is used only by `MoveByNormal`.
-- `DAMAGE_MESSAGE_CURSOR` replaces the old `DAMAGE_PAYLOAD`/`DAMAGE_MESSAGE`
-  structs: a union of `dword *words`, `float *floats` and `byte *bytes` over the
+- `DAMAGE_MESSAGE_CURSOR` replaces the old untyped payload/message structs:
+  a union of `dword *words`, `float *floats` and `byte *bytes` over the
   type-25 payload starting at `message->reserved` (+0x10).
 
 Module data:
@@ -155,8 +155,8 @@ Module data:
    reference emits `push edi` before the `DAMAGE_BASE` ctor call, ours after it;
    same allocation, ctor call, field initialization (`m_164`, stains, value,
    render info) and return paths.
-2. **`DAMAGE::ProcessMessage` 79.73 (was 64.19, 49.65).** Replaced the static
-   `DAMAGE_PAYLOAD` struct with the typed `DAMAGE_MESSAGE_CURSOR` union
+2. **`DAMAGE::ProcessMessage` 79.73 (was 64.19, 49.65).** Replaced the old
+   static payload struct with the typed `DAMAGE_MESSAGE_CURSOR` union
    (`words`/`floats`/`bytes`) and sequential `*cursor.words++` /
    `*cursor.floats++` reads. This now emits the reference cursor increment and
    spill sequence (`add esi,4` / `mov [ebp-...,esi]` after every 4-byte read),

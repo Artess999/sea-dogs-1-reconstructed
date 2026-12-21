@@ -79,8 +79,8 @@ bases:
 +0x168  pad 0x0C
 +0x174  MAKE_LIGHT_ENTRY m_entries[64]  { long effect; long light; } (0x200)
 +0x374  VAPI *m_api
-+0x378  SERVICE *m_service   context 2 (v59(v50(2)))
-+0x37C  SERVICE *m_service2  context 3 (v59(v50(3)))
++0x378  SERVICE *m_renderService   context 2 (v59(v50(2)))
++0x37C  SERVICE *m_secondaryService  context 3 (v59(v50(3)))
 ```
 
 ## Interface slots
@@ -106,12 +106,12 @@ bases:
   `Set6`/`SetValue` write the six-float block; `Realize`/`ProcessMessage`
   return 0; `f4` returns 1.
 - **Destructor** (`0x10001180`, inline in the class): stores the derived vtable,
-  then for each of the 64 entries releases `light` through `m_service->v39`
+  then for each of the 64 entries releases `light` through `m_renderService->v39`
   when `>= 0` and sends the `0x0C` event for `effect` through
   `m_api`/`&g_eventData` when `>= 0`; then restores the Entity vtable and
   deletes `this` when bit 0 is set.
 - **`Init`** (`0x10001200`): stores `m_api`, rejects null; gets
-  `m_service = v59(v50(2))`, rejects null; gets `m_service2 = v59(v50(3))`,
+  `m_renderService = v59(v50(2))`, rejects null; gets `m_secondaryService = v59(v50(3))`,
   rejects null; sets `m_160 = 0`, `m_164 = 0` and fills all 64 entries with
   `light = effect = -1`; returns 1.
 - **`ProcessMessage`** (`0x100012b0`): returns -1 on a null message; copies the
@@ -123,8 +123,8 @@ bases:
   via `strcmp`. On a match it creates `"fakel"` through `api->v35("fakel", 39, 0)`,
   stores the handle in `m_entries[m_164].effect`, and emits the `0x0E` `"fff"`
   event at `frame->pos`. When `frame->name[2] == 'l'` it creates
-  `m_entries[m_164].light = m_service->v38()` and, if `>= 0`, resolves it with
-  `m_service->v40` and writes `node->pos = frame->pos`, `node->m_34 = 1.8f`,
+  `m_entries[m_164].light = m_renderService->v38()` and, if `>= 0`, resolves it with
+  `m_renderService->v40` and writes `node->pos = frame->pos`, `node->m_34 = 1.8f`,
   `node->m_30 = 0.3f` and `node->colour = (0.9f, 0.36f, 0.1f)`. When
   `frame->name[3] == 'x'` it increments `m_164` (returns 0 at `>= 64`), creates
   `"fly"` through `v35`, stores its handle in the same entry layout and emits

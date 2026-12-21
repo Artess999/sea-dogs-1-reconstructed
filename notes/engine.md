@@ -60,24 +60,24 @@ differences are compiler tie-breaks and implementation-detail residues.
     `b_small_classes.cpp`.
   - `LOG_BASE::v01` is inline in `g01_types.h` / `g02_server.h`; the
     out-of-line definition was removed from `g01_server.cpp`.
-  - Derived out-of-line `ENGINE_API_OBJECT::Notify0b/Notify3` fold with
-    `API_BASE_CON::v15`.
+  - Derived out-of-line `ENGINE_API_OBJECT::ProcessMessage(LPBYTE)` folds with
+    `API_BASE_CON::UnknownStub15`.
 - Shared folded-stub annotation markers name the actual PDB-selected symbols
-  from the current build: `0x401090` (`?v19@IEngineApi@@UAEJJJJ@Z`),
-  `0x401d80` (`?Notify3@ENGINE_API_OBJECT@@UAEKPAX@Z`), `0x410b70`
-  (`??1ENGINE_INI_NAME@@QAE@XZ`), `0x411980` (`?v15@IEngineApi@@UAEKK@Z`),
-  `0x4119a0` (`?v23@IEngineApi@@UAEXKKKKK@Z`), `0x4119b0`
-  (`?v24@IEngineApi@@UAEKXZ`), `0x4119c0` (`?v18@IEngineApi@@UAEJJJ@Z`),
-  `0x4119d0` (`?v03@IEngineApi@@UAEXPAX0@Z`), `0x4119e0`
-  (`?v16@IEngineApi@@UAEJJJ@Z`), `0x4119f0` (`?v01@LOG_BASE@@UAEXPBD@Z`),
-  `0x411a00` (`?v20@IEngineApi@@UAEJJJJ@Z`), `0x411a10`
-  (`?v36@IEngineApi@@UAEJJJJJJJ@Z`), `0x411a20` (`?v50@IEngineApi@@UAEJXZ`),
-  `0x411a30` (`?v25@IEngineApi@@UAEJJ@Z`), `0x411a40`
+  from the current build: `0x401090` (`?WrapText@IEngineApi@@UAEJJPAPAXPBD@Z`),
+  `0x401d80` (`?ProcessMessage@ENGINE_API_OBJECT@@UAEKPAE@Z`), `0x410b70`
+  (`??1ENGINE_INI_NAME@@QAE@XZ`), `0x411980` (`?UnknownStub15@IEngineApi@@UAEKK@Z`),
+  `0x4119a0` (`?SetFontClipRect@IEngineApi@@UAEXURECT_F@@K@Z`), `0x4119b0`
+  (`?GetWindowHandle@IEngineApi@@UAEKXZ`), `0x4119c0` (`?MeasureWord@IEngineApi@@UAEJJPBD@Z`),
+  `0x4119d0` (`?UnloadByName@IEngineApi@@UAEXPBD0@Z`), `0x4119e0`
+  (`?LoadFont@IEngineApi@@UAEJPBD0@Z`), `0x4119f0` (`?AppendTrace@LOG_BASE@@UAEXPBD@Z`),
+  `0x411a00` (`?DrawGlyphQuad@IEngineApi@@UAEJJPAME@Z`), `0x411a10`
+  (`?CreateEntity@IEngineApi@@UAEJPBD0JJJJ@Z`), `0x411a20` (`?GetLayerId@IEngineApi@@UAEJXZ`),
+  `0x411a30` (`?LoadModule@IEngineApi@@UAEJPBD@Z`), `0x411a40`
   (`?BeginFrame@IRenderApi@@UAEXXZ`), `0x411a50`
-  (`?v90@IEngineApi@@UAEXJJJ@Z`), `0x411a60` (`?v53@IEngineApi@@UAEJJJJJ@Z`),
-  `0x411a70` (`?v64@IEngineApi@@UAEJJJJJJ@Z`), `0x411c00`
+  (`?SetFontColor@IEngineApi@@UAEXJJJ@Z`), `0x411a60` (`?SetCoreState@IEngineApi@@UAEJJJJJ@Z`),
+  `0x411a70` (`?SetEvent@IEngineApi@@UAEJJJJJJ@Z`), `0x411c00`
   (`?SetSoundParams@ISoundApi@@UAEXKKKKKK@Z`), `0x411c10`
-  (`?GetSoundFloat7@ISoundApi@@UAEMK@Z`). If build flags or object/COMDAT order
+  (`?GetMusicProgress@ISoundApi@@UAEMK@Z`). If build flags or object/COMDAT order
   change, remap to the new PDB `decorated_name` before measuring vtables.
 - Source layout: existing `ENGINE.h`, `a_idf.cpp`, `b_small_classes.cpp`,
   `d_strings.cpp`, `ENGINE_strings.h`, plus reconstructed groups
@@ -138,8 +138,8 @@ differences are compiler tie-breaks and implementation-detail residues.
     variables and raw typed punning casts: none remain; only the documented
     pack pragma and the standard cleanup `goto` in `g09_layer.cpp` remain.
 - Functional review fixes against reference asm:
-  - `ENGINE_CORE_API::Is40B8B0` now calls `ENGINE_CONTEXT::BindTextureSlot`
-    (`0x40B8B0`) instead of `BindTexture` (`0x4251F0`).
+  - `ENGINE_CORE_API::BindTextureSlot` now calls `ENGINE_CONTEXT::BindTextureSlot`
+    (`0x40B8B0`) instead of `ENGINE_CONTEXT::BindTexture` (`0x4251F0`).
   - `ENGINE_SERVER::ProcessMessages` dispatches through `TransferMessage`
     (and thus the core module) instead of calling `ProcessSystemMessage`
     directly.
@@ -162,7 +162,7 @@ differences are compiler tie-breaks and implementation-detail residues.
     pointer/source pixels as in the reference.
   - `ENGINE_SERVER::SetWorldState` preserves the reference's invalid-handle
     return-value behavior.
-  - `API_BASE_CON::v59` returns the interface of the layer at
+  - `API_BASE_CON::GetService` returns the interface of the layer at
     `m_nLayerIndex` (reference `[ecx+4]`), not `m_layerPtrs[a]`; the wrong
     layer's core interface caused the new-game crash in
     `ENGINE_LIGHT_CACHE::RealizeNode`.
@@ -191,7 +191,7 @@ differences are compiler tie-breaks and implementation-detail residues.
     `SetCursorValue`/`GetCursorValue` and VAPI slots v76/v79; MAP passes
     `g_cursorTex[cursorIndex]`). Without this field, the G06 API TU placed
     `m_cursorMode`/`m_cursorPos`/`m_cursorCenter` four bytes early, so
-    `API_BASE_CON::v78` returned the wrong cursor center and `CAM_TWN`
+    `API_BASE_CON::GetCursorState` returned the wrong cursor center and `CAM_TWN`
     accumulated a constant mouse delta, spinning the town camera; the same
     shift broke G06's `m_unk_49A50` sound-enabled offset.
   - `EngineGeometry::TraceBsp` was missing the second edge test of the

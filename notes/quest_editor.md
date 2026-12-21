@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (review follow-up on `a94fac6`). All 49 module bodies
 are implemented and matched; remaining rows are compiler tie-breaks only
-(listed below). Accuracy/Progress **97.48%**, 36 / 49 function rows raw exact,
+(listed below). Accuracy/Progress **97.51%**, 36 / 49 function rows raw exact,
 3 / 3 vtables 100%, `datacmp` 314/0, `verexp` empty, missed-method audit clean
 in the module code range.
 
@@ -10,7 +10,7 @@ in the module code range.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.48%**, Progress **97.48%**, Implemented **100.00% (49 / 49)** |
+| `reccmp --nolib` | Accuracy **97.51%**, Progress **97.51%**, Implemented **100.00% (49 / 49)** |
 | exact rows | **36 / 49** rows at 1.0; **3 / 3** vtables at 100.00%; 13 open rows below |
 | `reccmp-datacmp --all --verbose` | **314 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |

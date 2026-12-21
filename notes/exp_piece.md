@@ -81,7 +81,7 @@ f4, ProcessMessage, SetValue/Set6). All three tables are 100%.
 +0x198  long m_timer                  lifetime counter, decremented by delta
 ```
 
-`EXP_PIECE_NODE` is the object `VAPI::v40` resolves to: id at `+0x20`, six
+`EXP_NODE` is the object `VAPI::v40` resolves to: id at `+0x20`, six
 floats at `+0x140..+0x154`. `EXP_PIECE` is 0x19C bytes.
 
 ## Interface slots
@@ -91,7 +91,7 @@ floats at `+0x140..+0x154`. `EXP_PIECE` is 0x19C bytes.
 | API 0x18 | v06 | `v06(1, "particleN.clf")` model load, returns handle |
 | API 0x88 | v34 | thiscall `v34(name, 40, parent)` - creates the child effect, returns handle |
 | API 0x8C | v35 | thiscall `v35("fire", 40, 0)` - ProcessMessage child creation |
-| API 0xA0 | v40 | resolve handle to `EXP_PIECE_NODE *` |
+| API 0xA0 | v40 | resolve handle to `EXP_NODE *` |
 | API 0xB4 | event (cdecl) | `(api, 0x0C, 0, (word)m_id, 0)` - remove/unregister notification |
 | API 0xB8 | event (cdecl) | `(api, 0x0E, target, 0, "lfff", long, double, double, double)` |
 | API 0xBC | event (cdecl) | same cdecl event shape: `"lfff"` or `"ff"` with double args |
@@ -128,8 +128,9 @@ dword)` (thiscall returning a handle).
   `m_vz = (rand()*spread*C + c2*c1) * scale` with `C = 0.000030518509f`. On
   `rand() & 1`, creates `m_fire = v35("fire", 40, 0)`, emits `0xB8`
   `(api,0x0E,m_fire,0,"lfff",m_id, double(m_value[0]) x3)` and, if the handle
-  is valid and `v40` resolves, writes `node->m_140 = 0.05f`, `node->m_20 =
-  m_id`, `m_144..m_14C = 0`, `m_150 = 1.0f`, `m_154 = 0`. Returns 1.
+  is valid and `v40` resolves, writes `node->x = 0.05f`, `node->m_ownerId =
+  m_id`, `node->y = node->z = node->rotX = 0.0f`, `node->rotY = 1.0f`,
+  `node->rotZ = 0.0f`. Returns 1.
 - **`Realize`** (`0x10001600`): `dt = (float)delta * 0.001f`; decrements
   `m_timer` by delta; `m_vy -= dt * 0.5f`; reads `vx/vy/vz`; computes
   `speed = sqrt(vx*vx + vy*vy + vz*vz)` (evaluated vz/vy/vx order) and

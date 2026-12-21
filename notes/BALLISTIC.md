@@ -6,14 +6,14 @@ module bodies implemented and matched, `datacmp` 2 variables / 0 issues
 100%, Rich `LIB-DIFF` (five module objects match), PE audit clean in the module
 range. Twenty-one rows are exact (plus the four vtables); the three open rows
 are compiler stack/scheduling/register tie-breaks (`BALLISTIC::ProcessMessage`
-65.94, `BALLISTIC::Realize` 71.78, `BALLISTIC_CLOUD::BALLISTIC_CLOUD` 86.14),
+62.66, `BALLISTIC::Execute` 71.78, `BALLISTIC_CLOUD::BALLISTIC_CLOUD` 86.14),
 with every reference call, field store, constant and branch present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.83%**, Progress **96.83%**, Implemented 24/24 (raw sum 23.238524, effective sum 23.238524; 3 rows below 100) |
+| `reccmp --nolib` | Accuracy **96.53%**, Progress **96.53%**, Implemented 24/24 (raw sum 23.238524, effective sum 23.238524; 3 rows below 100) |
 | `datacmp --all` | 2 variables, 0 issues (`g_textures` MATCH, `g_resource` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% (`0x10007098`, `0x100070c4`, `0x100070e8`, `0x100070fc`) |
@@ -117,7 +117,7 @@ three into a 21-slot super-table:
 
 `BALLISTIC_TRAIL` (0x58): `+0 vptr`, `+0x04 int m_accum`, `+0x08 int m_total`,
 `+0x0C/10/14 prev x/y/z`, `+0x18/1C/20 normalized delta`, `+0x24..0x50` four
-`BALLISTIC_VEC3` points (`m_points[4]`), `+0x54 int m_frameParity`.
+`VEC3_UNION` points (`m_points[4]`), `+0x54 int m_frameParity`.
 
 `BALLISTIC_CLOUD` (0xC0): four `BALLISTIC_CLOUD_RECORD` (0x30 each):
 `pos[3]` at `+0x00` and `matrix[9]` at `+0x0C` (the module draws only `pos`;

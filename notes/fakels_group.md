@@ -11,7 +11,7 @@ statement is missing.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.57%**, Progress **97.57%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **97.08%**, Progress **97.08%**, Implemented 18/18 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |

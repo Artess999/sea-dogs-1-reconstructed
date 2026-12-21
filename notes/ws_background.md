@@ -1,7 +1,7 @@
 # WS_BACKGROUND — first round record
 
 Status: **IN PROGRESS** (2026-12-13). 19 rows (18 module functions + the CRT
-startup), all implemented, Accuracy **90.75%**, Progress **90.75%**; `datacmp`
+startup), all implemented, Accuracy **91.38%**, Progress **91.38%**; `datacmp`
 0 issues (5 globals, raw compare); both vtables 100; `.text` `0x56b2` on both
 sides; Rich set identical including counts (`COMPILER-MATCH`, two module objects
 like `WS_VMENU`).
@@ -10,7 +10,7 @@ like `WS_VMENU`).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.75%**, Progress **90.75%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **91.38%**, Progress **91.38%**, Implemented 19/19 |
 | `datacmp --all` | 0 issues, 5 variables |
 | analysis vs accepted `.text` | `0x5b22` both |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |

@@ -75,7 +75,7 @@ Fixed fields:
 (each 0x46C), `+0x11B98 m_angle` (pi/4 default), `+0x11B9C m_time` (hours,
 negative), `+0x11BA0 m_speed`, `+0x11BA4 m_flags` (default `0xFFFFFFFF`),
 `+0x11BA8 m_textureSun`, `+0x11BAC m_textureMoon`, `+0x11BB0 m_api`,
-`+0x11BB4 m_renderer` (context 2), `+0x11BB8 m_service3` (context 3),
+`+0x11BB4 m_renderer` (context 2), `+0x11BB8 m_soundService` (context 3),
 `+0x11BBC m_coordinator`, `+0x11BC0 m_counter`, `+0x11BC4/0x11BC8` padding,
 `+0x11BCC unk_11BCC` (`-5e-7`), `+0x11BD0 m_sunSize`, `+0x11BD4 m_moonSize`,
 `+0x11BD8 m_fade` (10.0 after a time message, cleared by f4).
@@ -98,7 +98,7 @@ The constructor inlined into `CreateEntity` initialises `m_presetIndex=11`,
 ## Behaviour
 
 - **Init** (`0x100010c0`, exact): stores api; returns 0 if null; resolves
-  `m_renderer = v59(v50(2))` and `m_service3 = v59(v50(3))` returning 0 if
+  `m_renderer = v59(v50(2))` and `m_soundService = v59(v50(3))` returning 0 if
   either is null; clears `m_coordinator`; `v42("coordinator","coordinator")`
   then `v40` if the signed handle is >=0; sets `m_0C=1`, `m_angle=0.78539819`,
   `m_time=0`, `unk_11BCC=-5e-7`, `m_fade=10.0`; calls `LoadWeatherIni`; sets
@@ -127,7 +127,7 @@ The constructor inlined into `CreateEntity` initialises `m_presetIndex=11`,
   odd and `GetTickCount() > g_funderTime`, computes
   `delay = (dword)(15000*rand())/0x7FFF`, stores
   `g_funderTime = delay + GetTickCount() + 10000` and calls
-  `m_service3->v01("funder",0,0)`. Always advances
+  `m_soundService->v01("funder",0,0)`. Always advances
   `m_time -= delta * m_speed * 0.001f * 0.00027777778f` and returns 1.
 - **LoadWeatherIni** (`0x10001fc0`, open): fills all 64x4 texture buffers from
   the empty default; builds the 31x36 local key table; opens
@@ -200,7 +200,7 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
    4x+0x18, 2x+0xa0, 1x+0x124, 1x+0x12c, 6x+0x6c, 4x+0x28). The frame is now
    `0x1b4` like the reference and the aggregate slots match: `dir` at `0x38`,
    `face` at `0x48`, `colorAmbient` at `0xa8`, `colorDirect` at `0xb4`
-   (`ColorToVec` returns `SUN_VEC3` by value so the reference's temp-copy
+   (`ColorToVec` returns `VEC3` by value so the reference's temp-copy
    sequence is reproduced; direct `dir` component assignments and their order
    give the reference density packing). Missing reference instructions are:
    - three no-op `(int)(float)` round-trips used by the reference to rebuild

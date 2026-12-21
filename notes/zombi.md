@@ -125,9 +125,9 @@ IDA left `sub_` names, so call operands align.
   `+14`, cache ids/blocks, `MAX_PATH` filename at `+221AC`, handle at `+221A0`).
 - `ZOMBI : ZOMBI_CORE`, total size **`0x23D14`** (`new` size in `CreateEntity`),
   embeds `ZOMBI_IDF` at `+16C` (`0x222C0` bytes); `m_api +22450`,
-  `m_service2 +22454`, `m_modelId +2245C`, `m_22460 +22460`, `m_actionEnd
+  `m_meshService +22454`, `m_modelId +2245C`, `m_22460 +22460`, `m_actionEnd
   +22468`, `m_frame +22474`, `m_model +2247C`, `m_sab1[2] +22494`, `m_sab2[2]
-  +2249C`, counts `+224A4/+224A8`, `m_service3 +224AC`, 39 action records
+  +2249C`, counts `+224A4/+224A8`, `m_soundService +224AC`, 39 action records
   (40-byte stride: name[24], start +18, end +1C, speed +24) at `+224C8`,
   ring[17] `+22C98`, `m_currentIndex +22CDC`, direction factor `m_22D4C
   +22D4C`, control flags `+22D6C..+22D74`, screen output `+22D8C`, name buffer

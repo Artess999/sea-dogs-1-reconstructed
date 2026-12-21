@@ -5,16 +5,16 @@ module bodies implemented and matched, `datacmp` 0 variables / 0 issues,
 `verexp` empty, all three vtables 100%, Rich `COMPILER-MATCH` (identical
 entries and counts), PE audit clean in the module range. Sixteen functions and
 all three tables are exact; the four open rows are compiler scheduling /
-stack-slot / register tie-breaks (`LIGHTNING::f4` 91.72,
+stack-slot / register tie-breaks (`LIGHTNING::Realize` 91.72,
 `LIGHTNING::GenerateStrike` 43.32, `LIGHTNING::AddSegment` 44.48,
-`LIGHTNING::DrawThunder` 84.75), with every reference call, field store,
+`LIGHTNING::DrawThunder` 84.39), with every reference call, field store,
 constant, loop and branch present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.21%**, Progress **93.21%**, Implemented 20/20 (effective sum 18.642578; 4 rows below 100) |
+| `reccmp --nolib` | Accuracy **93.20%**, Progress **93.20%**, Implemented 20/20 |
 | `datacmp --all` | 0 variables, 0 issues (no module globals; the two `.data` literals match bytes and offsets) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% (`0x10007098`, `0x100070c4`, `0x100070e8`) |
@@ -68,7 +68,7 @@ because it is in the module class).
 | 0x10001320 | 220 | `LIGHTNING::Realize`: 5-10 s timer, `srand(GetTickCount())`, reset, `GenerateStrike`, activate | `?Realize@LIGHTNING@@UAEKK@Z` | 100 |
 | 0x10001400 | 598 | `LIGHTNING::f4`: boss/thunder timer, progress/life, quad handle/position/scale, mesh/state draws | `?f4@LIGHTNING@@UAEKKK@Z` | 91.72 |
 | 0x10001660 | 896 | `LIGHTNING::GenerateStrike`: main bolt chain + 2-5 x 2-5 branch chains through `AddSegment` | `?GenerateStrike@LIGHTNING@@QAEXXZ` | 43.32 |
-| 0x100019e0 | 1575 | `LIGHTNING::AddSegment`: clamp, 8 vertices / 4 texture triangles, cursors, path point | `?AddSegment@LIGHTNING@@QAEXULIGHTNING_VEC3@@0@Z` | 44.48 |
+| 0x100019e0 | 1575 | `LIGHTNING::AddSegment`: clamp, 8 vertices / 4 texture triangles, cursors, path point | `?AddSegment@LIGHTNING@@QAEXUVEC3@@0@Z` | 44.48 |
 | 0x10002010 | 562 | `LIGHTNING::DrawThunder`: four render states, two 3-vertex flash triangles via v12, restore states | `?DrawThunder@LIGHTNING@@QAEKK@Z` | 84.75 |
 
 Two translation units: `a_base.cpp` (LIGHTNING_BASE ctor/base methods; Entity
@@ -107,7 +107,7 @@ Derived fields:
 +0x17D byte  m_quadVisible      sprite quad position copied once per bolt
 +0x17E byte  m_thunder          1 after bolt ends; thunder sound path in f4
 +0x17F byte  pad
-+0x180 LIGHTNING_VEC3 m_points[128]         12 B each (0x600)
++0x180 VEC3 m_points[128]         12 B each (0x600)
 +0x780 LIGHTNING_VERTEX m_vertices[1024]    40 B each (0xA000)
 +0xA780 LIGHTNING_TRIANGLE m_triangles[512] 16 B each (0x2000)
 +0xC780 LIGHTNING_MESH m_mesh              7 dwords: mode, vertices, triangles,

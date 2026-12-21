@@ -106,11 +106,11 @@ four `"f"` literals now sit at the reference addresses
 +0x174  float m_zoom                   0.2 initially, step +/-0.005
 +0x178  float m_min                    0.01
 +0x17C  float m_max                    0.2
-+0x180  SPYGLASS_FACE m_face[6]        two screen triangles (0xC0)
-+0x240  SPYGLASS_FACE m_ocean[32][3]   32 fan triangles (0xC00)
++0x180  TEXTURED_SPRITE_FACE m_screenFaces[6]        two screen triangles (0xC0)
++0x240  TEXTURED_SPRITE_FACE m_ocean[32][3]   32 fan triangles (0xC00)
 ```
 
-`SPYGLASS_FACE` (0x20): `x`, `y`, `u`, `v`, `color`, `back`, `tw`, `th`.
+`TEXTURED_SPRITE_FACE` (0x20): `x`, `y`, `u`, `v`, `color`, `back`, `tw`, `th`.
 `SPYGLASS_DESC` is the 0x64-byte view/event descriptor passed to `v68` and
 `v71`: mode at `+0x00`, handle at `+0x08`, flag at `+0x0C`, scale at `+0x10`,
 integer rect at `+0x30..+0x3F`, byte flag at `+0x5C`. `SPYGLASS_CAMERA` is the
@@ -214,7 +214,7 @@ store schedule.
 
 Closed by direct member indexing (2026-12-17): `SPYGLASS::BuildOcean` reaches
 74/74 instructions. Writing each field through `m_ocean[i][j].field` instead of
-a local `SPYGLASS_FACE * face = &m_ocean[i][0]` makes VC6 keep the reference's
+a local `TEXTURED_SPRITE_FACE * face = &m_ocean[i][0]` makes VC6 keep the reference's
 store schedule (the `back = 0xFF000000` stores spread per face, `cx`/`cy`
 loaded into `ebp` only after the last constants, and the angle store before
 `fcos`), matching all 74 reference instructions.

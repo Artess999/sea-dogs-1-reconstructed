@@ -16,7 +16,7 @@ all five open rows.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.39%**, Progress **91.39%**, Implemented **100.00% (32 / 32)** |
+| `reccmp --nolib` | Accuracy **91.40%**, Progress **91.40%**, Implemented **100.00% (32 / 32)** |
 | exact rows | 27/32 function rows at 1.0 + 5 vtables at 100%; open rows: `Realize` 32.86, `f5` 66.11, `ProcessMessage` 59.28, `Collide` 34.62, `Frame` 31.52 |
 | `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: 25 module strings + `_errno` + `__doserrno`; module `.data` block `0x1000b030..0x1000b0f4` (196 bytes) and `_errno`/`__doserrno` (`0x1000bdfc`/`0x1000be00`) byte-identical |
 | `verexp` | empty (exit 0) |

@@ -115,13 +115,13 @@ entries (`g_records`, at `0x10007030`) are copied into the object by `Init`.
 | API 0xEC | v59 | context object -> renderer `SERVICE *` |
 | API 0x12C | v75 | `v75(0)` -> view descriptor (`LFLARE_VIEW`) |
 | SERVICE 0x18 | v06 | load texture by name; `-1` fails Init |
-| SERVICE 0x30 | v12 | draw one triangle of three `LFLARE_FACE` vertices |
+| SERVICE 0x30 | v12 | draw one triangle of three `TEXTURED_SPRITE_FACE` vertices |
 | SERVICE 0x6C | v27 | render state pair, used around every quad |
 | SERVICE 0x80 | v32 | trace `(start, end, &probe x3, out[6], 3, 0)`; `<= 1.0` occludes |
 
 `LFLARE_VIEW`: camera position `+0x18`, camera angles `+0x24` (x/y/z), screen
 rect `+0x30/+0x34/+0x38/+0x3C` (left/top/right/bottom), projection factor
-`+0x44`. `LFLARE_FACE` is the 32-byte face record (`x, y, u, v, color, back,
+`+0x44`. `TEXTURED_SPRITE_FACE` is the 32-byte face record (`x, y, u, v, color, back,
 tw, th`); `back` is `0xFF000000` and the texture coordinates are `tw/th`
 (`v12` uses two triangles `(0,2,3)` and `(0,1,2)`).
 

@@ -12,7 +12,7 @@ with every reference call, field store, constant and branch present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.08%**, Progress **93.08%**, Implemented 43/43 (raw sum 92.8576%; 14 rows effective below 100) |
+| `reccmp --nolib` | Accuracy **93.09%**, Progress **93.09%**, Implemented 43/43 (raw sum 92.8576%; 14 rows effective below 100) |
 | `datacmp --all` | 26 variables, 0 issues (real module data and dead reference data all MATCH) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | 4 tables, 100%: `0x1000a0b0` `PLANE_BASE`, `0x1000a0dc` `Entity`, `0x1000a100` `PLANE_IDF`, `0x1000a108` `PLANE` |

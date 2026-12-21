@@ -2,17 +2,17 @@
 
 Status: **IN PROGRESS / needs-decision** (2026-12-15). First pass complete over
 the working-tree rework on top of `bdffee9`; the exact rows that are closed are
-committed, while `SHELF::f4` remains below the 93-99% module bar. Current
-committed form is the best measured variant: **Accuracy 92.56% / Progress
-92.56%**, `SHELF::f4` **41.72**, `GenerateHeights` **70.31**, destructor
+committed, while `SHELF::Realize` remains below the 93-99% module bar. Current
+committed form is the best measured variant: **Accuracy 92.50% / Progress
+92.50%**, `SHELF::Realize` **40.93**, `GenerateHeights` **70.31**, destructor
 **91.30**; the constructor is exact at 100.00.
 
 ## Current numbers (base build `/O2` + target `/Ob2`)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.56%**, Progress **92.56%**, Implemented **13/13** |
-| exact rows | 10/13 exact; open rows: `SHELF::f4` **41.72**, `GenerateHeights` **70.31**, `SHELF` scalar deleting destructor **91.30** |
+| `reccmp --nolib` | Accuracy **92.50%**, Progress **92.50%**, Implemented **13/13** |
+| exact rows | 10/13 exact; open rows: `SHELF::Realize` **40.93**, `GenerateHeights` **70.31**, `SHELF` scalar deleting destructor **91.30** |
 | `datacmp --all --verbose` | **2 variables, 0 issues**: `g_zero` MATCH, `g_height` MATCH |
 | `verexp` | empty (exit 0) |
 | `vtable` | **2 tables, 100%**: SHELF 9 slots at `0x10007098`, Entity 9 slots at `0x100070bc` |
@@ -31,15 +31,15 @@ committed form is the best measured variant: **Accuracy 92.56% / Progress
   (reference uses a local base pointer and masked indices). Exact
   instructions/frame match; `.data`/`.rdata` unaffected.
 - **`SHELF::f4` 21.69 -> 41.72.** Semantic fixes/reshapes:
-  * `SHELF_VIEW` has `SHELF_VEC3 pos` at +0x18; f4 copies the 12-byte struct
+  * `SHELF_VIEW` has `VEC3 pos` at +0x18; f4 copies the 12-byte struct
     `cam = view->pos` and uses `cam.x/y/z` (field-width/order fixed).
-  * Nested `SHELF_VEC3` operators `+`/`*` added for inline vector math.
+  * Nested `VEC3` operators `+`/`*` added for inline vector math.
   * `MakeEdgeVertex` reconstructed as original vector style: `pos` struct copy,
     `dx/dy/dz` (`dy`, `dz` `volatile`), `len`, explicit `norm` vector, `off`
     vector, `out = norm * 1000.0f + off`, struct copy back to dst, then u/v.
   * One shared `stride = m_B0 + 1` spans terrain, triangle and skirt code.
-  * Terrain builds `SHELF_VEC3 pos` (x, y, z) and copies it into the vertex
-    via `*(SHELF_VEC3 *)v = pos;`; `rowBase`/`fz` computed in outer loop.
+  * Terrain builds `VEC3 pos` (x, y, z) and copies it into the vertex
+    via `*(VEC3 *)v = pos;`; `rowBase`/`fz` computed in outer loop.
   * Triangle split loop uses `v0`/`other` locals and repeats
     `stride + other + 1`; loop bounds use `m_B0` directly; skirt loops no
     longer have redundant `if (m_B0 > 0)` guards.
@@ -125,7 +125,7 @@ working tree:
 
 | variant | Accuracy | SHELF::f4 | GenerateHeights |
 |---|---:|---:|---:|
-| **current baseline** | **92.56** | **41.72** | **70.31** |
+| **current baseline** | **92.50** | **40.93** | **70.31** |
 | triangle `rowBase` accumulator + direct repeated expressions | 92.16 | 36.43 | 70.31 |
 | t3 `src = srcNext; srcNext += stride;` | 92.02 | 34.69 | 70.31 |
 | triangle + t3 | 92.09 | 35.51 | 70.31 |

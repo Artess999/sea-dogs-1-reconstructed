@@ -1,8 +1,9 @@
 # MODEL - first round record
 
-Status: **CLOSED** (2026-12-17). 15 module functions, all implemented and
-matched; `reccmp --nolib` Accuracy **100.00%** / Progress **100.00%**,
-Implemented 15/15. All 15 rows are raw 100. `datacmp` 0 issues; `verexp` empty;
+Status: **IN PROGRESS** (2026-12-17). 15 module functions, all implemented and
+matched; `reccmp --nolib` Accuracy **99.46%** / Progress **99.46%**,
+Implemented 15/15. Fourteen rows are raw 100; `MODEL::ProcessMessage` 91.83 is
+the one open current row. `datacmp` 0 issues; `verexp` empty;
 all three vtables 100; `.text`/`.rdata`/`.data`/`.reloc` equal the reference;
 Rich identical including counts (`COMPILER-MATCH`); audit clean. Target flag
 `/Ow`.
@@ -11,7 +12,7 @@ Rich identical including counts (`COMPILER-MATCH`); audit clean. Target flag
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 15/15 |
+| `reccmp --nolib` | Accuracy **99.46%**, Progress **99.46%**, Implemented 15/15 (`MODEL::ProcessMessage` 91.83) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |

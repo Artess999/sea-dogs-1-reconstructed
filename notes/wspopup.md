@@ -87,7 +87,7 @@ and the shared `Entity` folded bodies
 | 0x100024d0 | 140 | `WSPOPUP::SetScroll` | `?SetScroll@WSPOPUP@@QAEXH@Z` | 100 |
 | 0x10002560 | 851 | `WSPOPUP::ProcessMessage` (types 12, 13, 14, 19, 28, 36, 0x392, 0x399) | `?ProcessMessage@WSPOPUP@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x100028e0 | 236 | `WSPOPUP2::Init` (same Init + second class register) | `?Init@WSPOPUP2@@UAEKPAX@Z` | 100 |
-| 0x100029d0 | 230 | `WSPOPUP_FONT` ctor | `??0WSPOPUP_FONT@@QAE@PAVWSPOPUP_API@@PAX@Z` | 100 |
+| 0x100029d0 | 230 | `WSPOPUP_FONT` ctor | `??0WSPOPUP_FONT@@QAE@PAVVAPI@@PAX@Z` | 100 |
 | 0x10002ac0 | 116 | `WSPOPUP_FONT::~WSPOPUP_FONT` | `??1WSPOPUP_FONT@@QAE@XZ` | 100 |
 | 0x10002b40 | 26 | `WSPopupFontInit` | `?WSPopupFontInit@@YIHPAX@Z` | 100 |
 | 0x10002b60 | 7 | `WSPopupFontSetMode` | `?WSPopupFontSetMode@@YIXH@Z` | 100 |
@@ -112,7 +112,7 @@ member layout.
   +0x88, `m_api2d` +0x8C, `m_rect` RECT_F at +0xA8, `m_fontObj` +0x42E8,
   scroll state +0x4304..+0x4324, `WSPOPUP_PANEL m_panel` at +0x432C (0xF8),
   `m_panelRect` at +0x4424. `WSPOPUP2 : public WSPOPUP` overrides only `Init`.
-- `WSPOPUP_PANEL` (`0xF8`) is `{ SERVICE *owner; WSPOPUP_FACE face[6];
+- `WSPOPUP_PANEL` (`0xF8`) is `{ SERVICE *owner; TEXTURED_FACE face[6];
   long handle; RECT rectA, rectB, rectC; }`; six faces are two triangles at
   +0x04..+0x64; same layout/shape as `MESSAGE_TERMINAL`'s `MT_PANEL`.
 - `WSPOPUP_IDF` (`0x222C0`) is the binary IDF reader: 12-byte header, field

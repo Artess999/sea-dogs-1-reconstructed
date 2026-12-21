@@ -3,7 +3,7 @@
 Status: **IN PROGRESS** (2026-12-19, first pass: functional identity; reccmp
 closure not reached yet). All **229/229** reccmp function rows are
 implemented/matched at row level (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **81.04%**; `datacmp` **1077 variables / 0 issues**;
+Accuracy/Progress is **81.16%**; `datacmp` **1077 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
 The target remains IN PROGRESS until reccmp closure. Rows below 100% are
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.04%**, Progress **81.04%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 228 `FUNCTION` markers + 12 vtables + CRT entry row; 76 rows raw 100%, 165 rows below 100% |
+| `reccmp --nolib` | Accuracy **81.16%**, Progress **81.16%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 79 rows raw 100%, 162 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1077 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CCustomControl` `0x1001df48` |
@@ -137,7 +137,7 @@ library closure. Because the CRT member changes ICF survivor selection, the
 folded stub markers were remapped to the current PDB names (`0x10001000`
 `?Execute@Entity`, `0x10001010` `?CreateState@Entity`, `0x10001670`
 `?v9@UI_PANEL`, `0x1000a8f0` `?Stop@CSShip`). Missing code-member scan is
-clean; imports and `.rsrc` are unchanged. `reccmp --nolib` is 81.04% with
+clean; imports and `.rsrc` are unchanged. `reccmp --nolib` is 81.16% with
 Implemented 229/229, all 12 vtables 100%, `verexp` empty; `.text` parity is
 `0x1b22a` accepted/analysis. `datacmp` reports 1077 variables / 0 issues
 (the CRT static `_holdrand` has no PDB public symbol, so its annotation

@@ -66,12 +66,12 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
   `m_elapsed=1500`, `m_fade=1`, `m_baseAlpha=1.2`, then
   `srand(GetTickCount())`, `m_lastTime=GetTickCount()`,
   `m_scroll=0`, `m_scrollDelay=0`.
-- `Realize`: state `-1` uses `m_serviceA->v45(0xBBE,5,0,0)` (not v46/0xBC3)
-  and has no `v46(2030,...)`; state `1` has no `g_api2dGlobal->v05` clearing
-  calls and no `v46(34,0,1,0)`, calls `m_api->v77(2,0)` then uses
+- `Realize`: state `-1` uses `m_dispatch->Send_Command(0xBBE,5,0,0)` (not `Send_Message`/0xBC3)
+  and has no `Send_Message(2030,...)`; state `1` has no `g_api2dGlobal->v05` clearing
+  calls and no `Send_Message(34,0,1,0)`, calls `m_api->v77(2,0)` then uses
   `m_api2d->v13(m_surfaceB)` / `m_api2d->v12(m_surfaceB,hdc)` directly;
   scroll end sets `m_state=-1`, `m_elapsed=1500.0f`, `m_api->v77(2,0)` (no
-  `v46(34,0,2,0)`); pending stop uses `m_serviceA->v46(3002,5,0,0)`.
+  `Send_Message(34,0,2,0)`); pending stop uses `m_dispatch->Send_Message(3002,5,0,0)`.
 - `LoadRecord`: after music lookup looks up `aImage`, calls
   `LoadCachedImage(field, g_imageCachePrefix)` and blits the image into
   `m_surfaceA` and `m_surfaceB` via `BlitImage(..., &m_clientRect, 0,0,0)`

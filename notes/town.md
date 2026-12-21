@@ -59,11 +59,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1868a bytes on both sides` |
-| reccmp Accuracy | **85.93%** |
-| reccmp Progress | **85.99%** |
-| reccmp Implemented | **100.00% (211 / 211)** |
-| `function_count` | 211 (210 `FUNCTION` markers + automatically paired DLL entry point) |
-| perfect function rows | 107 of 211 (104 rows below 100%) |
+| reccmp Accuracy | **85.95%** |
+| reccmp Progress | **85.95%** |
+| reccmp Implemented | **100.00% (210 / 210)** |
+| `function_count` | 210 (210 `FUNCTION` markers) |
+| perfect function rows | 106 of 210 (104 rows below 100%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **859 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -90,12 +90,12 @@ Build warnings (expected, matching reference shapes):
 - `TWN_GAME_SHIP` needs `pad_3D4` between `items[128]` and `field_3D8` so
   `field_3D8` is at +0x3D8, `islandName` +0x468, `filename` +0x4F8,
   `field_83C` +0x83C, `field_860` +0x860 and `field_A40` +0xA40.
-  The four methods `FleetRemove`, `UpdateCrew`, `FleetAssign`, `TWN_ShipCalc`
+  The four methods `FleetRemove`, `UpdateExperience`, `FleetAssign`, `TWN_ShipCalc`
   are plain thiscall members (`ecx=ship`, stack arg, `retn 4`); a `__fastcall`
   member would move the argument to `edx` and is wrong.
 - `TWN_TRADE` has 21 `TWN_UI_FORMAT` slots at +0x60.. and 64 title slots
-  at +0x22D0; `m_goods[32]` starts +0xA570 (stride 0x288); `m_2d` +0x10214;
-  `m_goodsSurface` +0xA168. `TWN_SHIPYARD` has `m_2d` +0x17498; its
+  at +0x22D0; `m_goods[32]` starts +0xA570 (stride 0x288); `m_ui2d` +0x10214;
+  `m_goodsSurface` +0xA168. `TWN_SHIPYARD` has `m_ui2d` +0x17498; its
   17 button slots start +0x9B6C, 64 title descriptions +0xBA3C, stat
   descriptors +0x14018.
 - `TWN_PATH` constructors/keys use `m_value[0x400]` buffers (0x700 object);
@@ -158,7 +158,7 @@ the four switch-table blocks and the `0x1000e716` interior split above.
 ## Remaining residues
 
 All 211 reference functions are implemented and paired (`Implemented 211/211`);
-the remaining accuracy gap is instruction-level codegen (107 rows exact, 47
+the remaining accuracy gap is instruction-level codegen (106 rows exact, 47
 rows below 70%, 57 between 70% and 100%). No row is missing a body, handler or
 statement: every low row was checked against its reference diff. The residue
 classes are:
@@ -185,7 +185,7 @@ classes are:
    `TWN_TRADE::BuildGoodsOverlay` 90.75%, `DrawTradeInfo` 100%,
    `ResetTradeMode` 95.30%, `SelectGoodsRow` 96.63%. Remaining float/scheduling
    residues are in `ApplyRepair`, `SelectShip`, `UpdateCost`, `UpdateInfo`,
-   `TWN_GAME_SHIP::UpdateCrew`, `CalcShipWeight`, `GenerateGoods`, `Input`,
+   `TWN_GAME_SHIP::UpdateExperience`, `CalcShipWeight`, `GenerateGoods`, `Input`,
    `ChangeQuantity`, `DrawGoodsRows`, `DrawRowAdjust` and `MouseMove`; their
    diffs are x87 register/constant selection and local-slot/register-role
    swaps, with all statements and branches present.
@@ -223,7 +223,7 @@ Rows below 70% (all verified as above):
 | 0x100111a0 | `TWN_LoadImageVariant` | 50.47% |
 | 0x10006830 | `TWN_SHIPYARD::MouseMove` | 51.49% |
 | 0x1000c9b0 | `TWN_TRADE::Input` | 52.93% |
-| 0x10002220 | `TWN_GAME_SHIP::UpdateCrew` | 53.40% |
+| 0x10002220 | `TWN_GAME_SHIP::UpdateExperience` | 53.40% |
 | 0x10002400 | `TWN_GAME_SHIP::TWN_ShipCalc` | 55.88% |
 | 0x1000cdb0 | `TWN_TRADE::ChangeQuantity` | 55.94% |
 | 0x10008410 | `TWN_SwitchScreen` | 56.60% |
@@ -257,4 +257,4 @@ reccmp closure (Accuracy/Progress 100.00%).
 
 ## LIBC `_srand` closure restored (2026-12-20)
 
-The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TWN_SetTime` helper and module `dword_1001D030` duplicate were removed, and marker `0x10012414` is `LIBRARY _srand`. `reccmp` remains 210/210 Implemented, Accuracy/Progress 85.93%, 10/10 vtables 100%, `datacmp` 859/0, `verexp` empty; `.text` parity 0x1867a. Missing-member scan and imports are clean; Rich residue is `0xc1c7b`/closure counts (`0x10000 66/63`, `0xa1fe8 85/80`).
+The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TWN_SetTime` helper and module `dword_1001D030` duplicate were removed, and marker `0x10012414` is `LIBRARY _srand`. `reccmp` remains 210/210 Implemented, Accuracy/Progress 85.95%, 10/10 vtables 100%, `datacmp` 859/0, `verexp` empty; `.text` parity 0x1867a. Missing-member scan and imports are clean; Rich residue is `0xc1c7b`/closure counts (`0x10000 66/63`, `0xa1fe8 85/80`).

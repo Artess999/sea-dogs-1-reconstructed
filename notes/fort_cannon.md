@@ -70,11 +70,11 @@ markers.
 | 0x100014d0 | `FORT_CANNON::Realize` (shot timers, target/fire) | `?Realize@FORT_CANNON@@UAEKK@Z` | 100 |
 | 0x100015d0 | `FORT_CANNON::ProcessMessage` (0e/15/200/7d3/3000/3001/ca00/cacc/ecec) | `?ProcessMessage@FORT_CANNON@@UAEKPAUMESSAGE@@@Z` | 75.32 |
 | 0x10001970 | `FORT_CANNON::DistributeShots` | `?DistributeShots@FORT_CANNON@@QAEXXZ` | 54.55 |
-| 0x10001a60 | `FORT_CANNON::SpawnShot` (pos/angles + height ray fan) | `?SpawnShot@FORT_CANNON@@QAEKUFORT_CANNON_VEC3@@0K@Z` | 90.82 |
+| 0x10001a60 | `FORT_CANNON::SpawnShot` (pos/angles + height ray fan) | `?SpawnShot@FORT_CANNON@@QAEKUVEC3@@0K@Z` | 90.82 |
 | 0x10001d90 | `FORT_CANNON::FireShot` (ballistic/cloud/gun/fgun events) | `?FireShot@FORT_CANNON@@QAEXHPAM@Z` | 61.24 |
 | 0x10002280 | `FORT_CANNON::AddTarget` | `?AddTarget@FORT_CANNON@@QAEKK@Z` | 84.40 |
 | 0x10002320 | `FORT_CANNON::SelectTarget` (angle/height/score select) | `?SelectTarget@FORT_CANNON@@QAEHHPAM@Z` | 47.25 |
-| 0x10002870 | `FORT_CANNON::ApplyDamage` (falloff, kill events, fort shot map) | `?ApplyDamage@FORT_CANNON@@QAEXMUFORT_CANNON_VEC3@@KK@Z` | 84.18 |
+| 0x10002870 | `FORT_CANNON::ApplyDamage` (falloff, kill events, fort shot map) | `?ApplyDamage@FORT_CANNON@@QAEXMUVEC3@@KK@Z` | 84.18 |
 | 0x10002e50 | `FindMarker` (`#`/space scanner) | `FindMarker` | 52.76 |
 | 0x10002f10 | empty `FORT_CANNON_PATH` dtor | `??1FORT_CANNON_PATH@@QAE@XZ` | 100 |
 | 0x10002f20 | `FORT_CANNON_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0FORT_CANNON_PATH@@QAE@PBD00@Z` | 96.63 |
@@ -92,11 +92,11 @@ markers.
 
 - `FORT_CANNON_BASE : Entity` (0x158 bytes) follows the standard v1 entity
   shape: `+0x04 m_id, +0x0c m_flags, +0x10 m_handle, +0x18, +0x28, +0x34,
-  +0x40, +0x50 m_50 (FORT_CANNON_DATA*), +0x84 matrix[16], +0x104[3],
+  +0x40, +0x50 m_fort (FORT_CANNON_DATA*), +0x84 matrix[16], +0x104[3],
   +0x140 value[6]`.
 - `FORT_CANNON : FORT_CANNON_BASE` extends to `0x4A64`: `+0x158 gravity
-  half, +0x15c m_15C flag, +0x160 VAPI*, +0x164/+0x168 SERVICE* (context 2/
-  3), +0x16c explosion_x id, +0x170 FORT_CANNON_DATA*, +0x174 guns[4]
+  half, +0x15c m_startEventSent flag, +0x160 m_api (VAPI*), +0x164 m_renderService (SERVICE*),
+  +0x168 m_soundService (SOUND_API*), +0x16c explosion_x id, +0x170 m_worldFort (FORT_CANNON_DATA*), +0x174 guns[4]
   (0x2c each), +0x224 FORT_CANNON_PATH*, +0x228 started, +0x22c shots[128]
   (0x68 each, 104-byte stride), +0x362c shotCount, +0x3630 name[0x20],
   +0x3650 targets[256] (0x10 each), +0x4650 targetCount, +0x4654
@@ -106,7 +106,7 @@ markers.
   +0x18 sin(m_10), +0x1c cos(m_10), +0x20 timer, +0x24 health,
   +0x28 heights[16]`.
 - `FORT_CANNON_GUN` (0x2c bytes): vptr + `+0x10 velocity (VEC3), +0x1c handle,
-  +0x20 timer, +0x24 node, +0x28 SERVICE*`.
+  +0x20 timer, +0x24 node, +0x28 m_service (SERVICE*)`.
 - `FORT_CANNON_DATA` (`FORT_CANNON_DATA : Entity`, 0xa60 bytes) matches the
   ISLAND fort data shape at the same field offsets: `+0x84 level-sum,
   +0x90 *m_90 type array, +0xac flags, +0x128 link, +0x14c 2-bit health
@@ -116,11 +116,11 @@ markers.
   displayed value, +0x864 flags, +0xa40 links[6]`.
 - `FORT_CANNON_PATH` (0x700 bytes): `+0 m_dir[0x100], +0x100 m_key[0x400],
   +0x500 m_ini[0x100], +0x600 m_language[0x100]`.
-- `FORT_CANNON_API` uses the same 65-slot vtable as the other fort modules;
-  variadic `a46`/events are emitted as cdecl this-pushed calls. Used engine
-  slots include v31 `+0x7c` game info, v32/v37 context-2 service, v35
-  `+0x8c` create entity, v38/v39/v40 context-2 node service, v42 `+0xa8`
-  entity id lookup, v46 `+0xb8` event and service3 v01 `+0x04`.
+- The shared `VAPI` interface is used for engine calls; variadic events are
+  emitted as cdecl this-pushed calls. Used engine slots include v31 `+0x7c`
+  game info, v32/v37 context-2 service, v35 `+0x8c` create entity,
+  v38/v39/v40 context-2 node service, v42 `+0xa8` entity id lookup, v46
+  `+0xb8` event and `m_soundService` `PlaySoundByName` at `+0x04`.
 - Module `.data` globals are all annotated `GLOBAL`: event/entity name strings
   `0x1000b030..0x1000b14b`, path/INI parser block and dead format tables
   `0x1000b14c..0x1000b1dd`, `g_aimCos` at `0x1000bf90` (computed by `$E2`)
@@ -134,7 +134,7 @@ markers.
   cos(m_10)*cos(m_0C)}` with no `*0.1`/`y+0.1`, while `ApplyDamage`'s
   gun Launch uses `*0.1` on x/z and `y+0.1`. `m_4A60` is `13.5f`
   (`0x41580000`). The SpawnShot/ApplyDamage health bitfield encoding is
-  `(~((signed char)cell >> shift)) & 3` (`cell` at `m_50->m_14C[shot>>2]`).
+  `(~((signed char)cell >> shift)) & 3` (`cell` at `m_fort->m_shotHealthBits[shot>>2]`).
   `SelectTarget` keeps higher score (`<` comparison updates best) and sorts
   candidates by the reference's own-index/type predicate; score comparisons
   were corrected against the reference during this pass.
@@ -202,7 +202,7 @@ markers.
     keeps more temporaries/shot-pointer spills), FPU/pointer scheduling in
     the falloff and destroy blocks differs; all event IDs (`14`, `61610`,
     `513`, `a46` message strings), falloff math, gun launch variants,
-    health-total/shot-count ratio, 2-bit health map, `m_50->m_520`/`m_14C`
+    health-total/shot-count ratio, 2-bit health map, `m_fort->m_strength`/`m_shotHealthBits`
     and `AddValue` thresholds are present.
 13. **`FORT_CANNON_GUN::Launch` 85.45**: assignment/store scheduling and local
     VEC3 `pos` stack-temp copy differ; color/nodes/velocity/timer offsets,
@@ -213,7 +213,7 @@ markers.
     `m_timer=0` and loads vtable into `edx`; ours uses `edx`/`eax` ordering
     and stores `m_timer=0` earlier), plus the timer local/m_timer store order
     is reversed; the `fild qword` unsigned-delta conversion, local
-    `FORT_CANNON_VEC3 velocity` copy, segment add and `timer*2e-5f` all match.
+    `VEC3 velocity` copy, segment add and `timer*2e-5f` all match.
 15. **`FORT_CANNON_DATA::AddValue` 56.73**: register/stack colouring: the
     reference keeps `gained` in `ebp` and spills `sum`/`step` to
     `[esp+0x10]/[esp+0x14]`; ours spills `gained` and keeps `sum` in `ebp`

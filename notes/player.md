@@ -1,6 +1,6 @@
 # PLAYER - first round record
 
-Status: **CLOSED** (2026-12-13, decision 10 - empty targets are closed
+Status: **CLOSED** (2026-12-13, decision 11 - empty targets are closed
 structurally). `PLAYER.dll` is the one shipped module with **no export directory
 and no module code**: the reference `.text` is 100% static VC6 CRT (`LIBC`,
 `/ML`). `ref_inventory` reports **108 bodies, 0 module, 108 library, 0

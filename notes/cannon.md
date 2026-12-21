@@ -19,14 +19,14 @@ Second pass (2026-12-19) focused on the low source-shape rows:
   `CalculateAngle*`/`GetMaximumDistance`/`isEnemy`/`isCanFire`/`AddLight`/
   `f5`/`CalculateAllSkills` source shapes; exact fixes in `a_idf.cpp`
   (`FindRecord`, `GetField`, `LoadRecord` now 100%; `Open`/`Update` improved).
-- Overall `reccmp --nolib` rose from **85.36%** to **91.82%** with all
+- Overall `reccmp --nolib` rose from **85.36%** to **91.85%** with all
   first-pass exact rows, 5/5 vtables, `datacmp` and audit preserved.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.82%**, Progress **91.82%**, Implemented **100.00% (70 / 70)** |
+| `reccmp --nolib` | Accuracy **91.85%**, Progress **91.85%**, Implemented **100.00% (70 / 70)** |
 | exact rows | **41 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 29 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **212 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -53,7 +53,7 @@ library/EH non-module markers in its review list.
 Exact rows (41): the first-pass 29 plus `CANNON_IDF::FindRecord`/`GetField`/
 `LoadRecord`, all seven `CANNON_WORLD::Load*` loaders and `LoadAll`, and
 `CANNON_WORLD::FindSkill` (with the existing `CANNON_BASE`, Entity folded,
-`CANNON_KEYTABLE`, `CANNON_IDF`, `CANNON_LIGHT`, `CANNON_SHIP` and world
+`KEY_TABLE`, `CANNON_IDF`, `CANNON_LIGHT`, `CANNON_SHIP` and world
 ctor/dtor rows). The five vtables are exact.
 
 ## Object, interface and data layout
@@ -72,12 +72,12 @@ ctor/dtor rows). The five vtables are exact.
   `0xC4`), skills `+0x31EC0` (32 x `0xCC`), default string `+0x33844`;
   `sizeof(CANNON)` is `0x45D64`.
 - `CANNON_LIGHT` is `0x30` bytes: `m_04/m_08/m_0C` at `+0x04/+0x08/+0x0C`,
-  `CANNON_VEC3 m_velocity` (`+0x10`..`+0x1B`), `m_handle` `+0x1C`, `m_timer`
+  `VEC3 m_velocity` (`+0x10`..`+0x1B`), `m_handle` `+0x1C`, `m_timer`
   `+0x20`, `m_node` `+0x24`, `SERVICE *m_service` `+0x28`, `m_angle` `+0x2C`.
-  `Launch` uses local `CANNON_VEC3 color`/`pos` copies and `Update` copies
+  `Launch` uses local `VEC3 color`/`pos` copies and `Update` copies
   `m_velocity` into a local vector before scaling, matching the reference
   `FORT_CANNON_GUN` family shapes.
-- `CANNON_KEYTABLE` entries are `0x14` bytes at `+0x104`: `key` at `+0x0C`,
+- `KEY_TABLE` entries are `0x14` bytes at `+0x104`: `key` at `+0x0C`,
   `desc` at `+0x10`; `Find` matches `unk_00 == a && (key == b || desc == b)`
   over 96 entries.
 - `CANNON_HIT_RECORD` is the event-2300 plane record used by `Fire`: the
@@ -167,7 +167,7 @@ Current open rows (29), `Accuracy` per row:
 4. `CANNON::FireSingleCannon` **45.13** - local slot permutation/frame
    (`0x9c` vs ref `0xbc`) and x87 schedule; formulas, events, spread and
    light calls match.
-5. `CANNON::isCanFire` **59.50** - `CANNON_VEC3` copies/`BearingRaw` inline
+5. `CANNON::isCanFire` **59.50** - `VEC3` copies/`BearingRaw` inline
    temps/stack colouring (frame `0x8c` vs ref `0xc4`); all checks/formulas
    match.
 6. `CANNON::GetMaximumDistance(void)` **62.89** / `(long)` **65.14** -
@@ -234,7 +234,7 @@ contains only library `0x1000d815`, and `rtti_unmarked` is empty.
 ## Source files
 
 `sd1_source/CANNON/CANNON.h` (types/layouts/interfaces), `0_data.cpp` and
-`CANNON_data.h` (module strings/months), `a_idf.cpp` (`CANNON_KEYTABLE`,
+`CANNON_data.h` (module strings/months), `a_idf.cpp` (`KEY_TABLE`,
 `CANNON_IDF`, `CANNON_LIGHT`, `CANNON_SHIP`, `CANNON_BASE`), `b_world.cpp`
 (`CANNON_WORLD` + loaders), `c_cannon.cpp` (`CreateEntity`, `CANNON::Init`,
 `ProcessMessage`, `Realize`), `d_actions.cpp` (angle/bort/cannon/target/

@@ -74,12 +74,12 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1903a bytes on both sides` (reference `.text` VSIZE `0x1912a`) |
-| reccmp Accuracy | **77.83%** |
-| reccmp Progress | **77.83%** |
+| reccmp Accuracy | **77.89%** |
+| reccmp Progress | **77.89%** |
 | reccmp Implemented | **100.00% (199 / 199)** |
 | `function_count` | 199 (198 FUNCTION markers + automatically paired DLL entry point `0x100128dc`) |
 | catalogue markers | 198 FUNCTION, 216 LIBRARY, 8 VTABLE, 668 GLOBAL |
-| perfect function rows | 76 of 199; 123 rows below 100%, 72 below 70% |
+| perfect function rows | 69 of 199; 130 rows below 100%, 72 below 70% |
 | vtables | 8/8, **100% match** (`Entity`, `IDF`, `CMainMap`, `MAP`, `CControl`, `CButton`, `CEdit`, `CScrollBar`) |
 | datacmp | **668 variables, 0 issues** (includes BSS markers `g_uiManager` at `0x10020778`, `g_worldData` at `0x10020810`) |
 | verexp | empty (no export mismatches) |
@@ -169,7 +169,7 @@ folded empty-body symbol naming. Key groups:
   observable calls and null-failure behavior.
 - `MapSailAndEvent` (51.09%): inline `(int)x`/`(int)z` casts now produce the
   reference repeated `__ftol` sites; remaining diff is branch/register layout
-  and tail-merged `g_api3->v01` call blocks.
+  and tail-merged `g_soundApi->PlaySoundByName` call blocks.
 - `WaitForTime` (57.78%), `LoadMessages` (73.96%), `LoadSprites` (92.77%),
   `LoadAnchors` (82.18%): destructor-call naming and compiler branch/tail
   merging; all calls present.

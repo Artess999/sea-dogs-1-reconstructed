@@ -6,14 +6,14 @@ module bodies implemented and matched (`Implemented == function_count`);
 PE structural audit clean in the module range. Fourteen function rows and all
 three tables are exact, one (`RAIN::Init`) is raw 99.21% / effective 100.00%*;
 the remaining three rows are register/scheduling/stack-layout residues with
-every reference operation present (`RAIN::f4` 82.76, `RAIN::DrawDrops` 34.22,
-`RAIN::Realize` 79.68).
+every reference operation present (`RAIN::Realize` 75.71, `RAIN::Execute` 79.68,
+`RAIN::DrawDrops` 34.54).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.26%**, Progress **94.26%**, Implemented **18 / 18** (`function_count` 18) |
+| `reccmp --nolib` | Accuracy **93.88%**, Progress **93.88%**, Implemented **18 / 18** (`function_count` 18) |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues** (`?$S1@?1??DrawDrops@RAIN@@QAEXXZ@4EA` at `0x1004a1e8` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%** (`0x10007098`, `0x100070c4`, `0x100070e8`) |
@@ -116,11 +116,11 @@ Derived fields:
 +0x60B8 RAIN_VIEW *m_view           view+0x18 {x,y,z} (VAPI v75(0))
 +0x60BC long m_handle               sound handle, ctor -1, Init v01("rain",0,1)
 +0x60C0 float m_60C0                ctor 1.0f
-+0x60C4 RAIN_SEA *m_sea             VAPI v40(v42("sea",0)); vtable +0x2C GetHeight(x,z)
++0x60C4 SEA_API *m_sea             VAPI v40(v42("sea",0)); vtable +0x2C GetHeight(x,z)
 +0x60C8 VAPI *m_api  +0x60CC SERVICE *m_service (ctx 2)  +0x60D0 SERVICE *m_sound (ctx 3)
 ```
 
-`RAIN_VERTEX` is the 40-byte face record: `RAIN_VEC3 pos` at `+0x00`, three
+`RAIN_VERTEX` is the 40-byte face record: `VEC3 pos` at `+0x00`, three
 untouched pad words at `+0x0C/+0x10/+0x14`, `u,v` at `+0x18/+0x1C`,
 `color=0x00555555`, `color2=0xFF000000`; `RAIN_TRI` is
 `{v0,v1,v2,texture}`; `RAIN_MESH` is the 5-dword descriptor `{0, verts, tris,
@@ -156,7 +156,7 @@ count*8, count*4}` passed to SERVICE::v13.
   `RAIN_DROP drop`, builds each corner by chained vector addition
   `drop + view + MakeVec3(dx,dy,dz)` (local inline `operator+` returning
   `MakeVec3(a.x+b.x, ...)`, with `MakeVec3` an inline three-scalar builder
-  stored field-by-field), assigns the 12-byte `RAIN_VEC3` result to
+  stored field-by-field), assigns the 12-byte `VEC3` result to
   `verts[k].pos`, fills u/v/color pair, builds 4 triangles (0,1,2 / 0,2,3 /
   4,5,6 / 4,6,7, texture `cloud.tf`), copies with inlined `rep movsd`, then
   submits the 5-dword mesh descriptor with states 0x0F/1, 0x1B/1, 0x13/2,
@@ -189,7 +189,7 @@ count*8, count*4}` passed to SERVICE::v13.
    reference's source form: a local `RAIN_DROP drop = m_drops[i]` copy
    (12-byte stack copy, 3 `mov`s) and per-corner chained vector expressions
    `drop + view + MakeVec3(dx,dy,dz)` through inline non-mutating
-   `operator+` returning a `RAIN_VEC3` temporary, assigned as the full
+   `operator+` returning a `VEC3` temporary, assigned as the full
    `verts[k].pos` sub-object (12-byte struct copy). This reproduces the
    reference instruction multiset: **fld 26 = 26, fstp 26 = 26, fst 2 = 2,
    fadd 11 = 11, fsub 8 = 8, rep movsd 2 = 2, dec 1 = 1, call 8 = 8,
@@ -204,12 +204,12 @@ count*8, count*4}` passed to SERVICE::v13.
    no statement/handler/body is missing. Many source shapes were tried and
    rejected (all kept the statements but gave different temporary
    materialisation): direct scalar `wx/wy/wz` expressions (217 instr, 11
-   fld, CSE collapses all repeated offsets); local `RAIN_VEC3`/`CVECTOR`
+   fld, CSE collapses all repeated offsets); local `VEC3`/`CVECTOR`
    union+constructors+operator+ with a shared base (CSE fadd 6 / fsub 3);
-   eight named `RAIN_VEC3` locals with constructor or reference variants;
+   eight named `VEC3` locals with constructor or reference variants;
    `RAIN_VERTEX` fieldwise assignments (`verts[k].x/y/z` instead of `.pos`,
    only 159 movs — compiler scalar-replaces the result triangle); local
-   `RAIN_VEC3[8]`/`RAIN_VERTEX[8]` arrays; `.pos` assignment with member
+   `VEC3[8]`/`RAIN_VERTEX[8]` arrays; `.pos` assignment with member
    constructors (external COMDAT sections in `b_rain.obj` change `/OPT:ICF`
    survivor order and break the three folded Entity stub rows/vtables, so
    constructors stay out of the shared header and `makeVec`/`operator+` are
@@ -235,7 +235,7 @@ count*8, count*4}` passed to SERVICE::v13.
    x/y/z stores and recomputes the count for the sea call/timer, while ours
    reloads/shifts `m_splashCount` for each field store. Tested alternatives:
    `RAIN_SPLASH &splash = m_splashes[m_splashCount]` (69.57), a local
-   `RAIN_VEC3 pos` holding x/y/z then field copies (80.84, but hoists
+   `VEC3 pos` holding x/y/z then field copies (80.84, but hoists
    `view.x+dx` before the second `_rand`, so rejected), and keeping a local
    `RAIN_SPLASH` copy (75.52 with the two extra timer instructions). Same
    rand expression decomposition (`fmul 1/32767`, `fmul 8/0.8`, `fsub
@@ -248,7 +248,7 @@ count*8, count*4}` passed to SERVICE::v13.
   (warning C4700). This is reference behaviour, not a dummy variable.
 - `RAIN::Init` bug: context 3 lookup is followed by a second null check on
   `m_service` (not `m_sound`); reproduced verbatim.
-- `RAIN_VERTEX` is modelled as `RAIN_VEC3 pos` + pads/uv/color; the
+- `RAIN_VERTEX` is modelled as `VEC3 pos` + pads/uv/color; the
   reference's per-corner 12-byte struct copy (`verts[k].pos = p`) is what
   produces the 3 field copies into the vertex array, while pads
   (+0x0C..+0x14) are never written by either side.
@@ -256,10 +256,10 @@ count*8, count*4}` passed to SERVICE::v13.
   emitted as DATA symbols. The annotation carries `GLOBAL` for `buffer` at
   `0x100087e0` and for the PDB-visible guard `?$S1@?1??DrawDrops@RAIN@@QAEXXZ@4EA`
   at `0x1004a1e8`; `datacmp` matches the guard, 1 variable / 0 issues.
-- Adding `RAIN_VEC3` constructors to the shared `RAIN.h` changes COMDAT
+- Adding `VEC3` constructors to the shared `RAIN.h` changes COMDAT
   section order and the `/OPT:ICF` survivor names for the folded Entity
   stubs (vtable rows drop below 100 and three function rows disappear).
-  Keep `RAIN_VEC3`/`RAIN_VERTEX` POD in the header and use the static inline
+  Keep `VEC3`/`RAIN_VERTEX` POD in the header and use the static inline
   `MakeVec3`/`operator+` helpers in `b_rain.cpp`.
 - Target flags: default `[]` is best; `/Op` breaks `RAIN_BASE::SetValue`
   (FIld/FSTP order) and was reverted. `/Ow`, `/Od/Og/.../Ob2` produced the

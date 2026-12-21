@@ -79,8 +79,8 @@ and returns 1.
 +0x084  VAPI * m_api
 +0x088  void * m_extra   api->v60(-1)
 +0x08C  m_pad8C[4]
-+0x090  SERVICE * m_service2  api->v59(api->v50(2)), renderer
-+0x094  SERVICE * m_service3  api->v59(api->v50(3))
++0x090  SERVICE * m_renderService  api->v59(api->v50(2)), renderer
++0x094  SOUND_API * m_secondaryService  api->v59(api->v50(3))
 +0x098  m_pad98[4]
 +0x09C  dword m_9C       "sea" release pending
 +0x0A0  dword m_A0       timer active
@@ -136,8 +136,8 @@ screen size.
   the Entity vtable. The scalar deleting destructor (`0x10001160`) runs the
   body and calls `operator delete` when bit 0 of the flag is set.
 - **Init** (`0x10001180`): stores `m_api`, returns 0 on null; takes
-  `m_extra = v60(-1)`, returns 0 on null; `m_service2 = v59(v50(2))`, returns
-  0 on null, calls `m_service2->v15(0.05f)`; `m_service3 = v59(v50(3))`,
+  `m_extra = v60(-1)`, returns 0 on null; `m_renderService = v59(v50(2))`, returns
+  0 on null, calls `m_renderService->v15(0.05f)`; `m_secondaryService = v59(v50(3))`,
   returns 0 on null; `v62(1, m_04, 0)`; `m_0C = 1`; `v29(size)`; creates
   `alphablender` (0x2D); if `v42("explosion_x", 0) == -1` creates
   `explosion_x` (0x2D); stores `m_B8 = v35("camera_follow", 0x200, 0)`;
@@ -154,12 +154,12 @@ screen size.
 - **Execute** (`0x10001510`): stores the dword argument into `m_api`, returns
   0 if it is null, otherwise sets `m_0C = 1` and returns 1.
 - **Realize** (`0x10001530`): if `m_9C` is set, calls
-  `m_service3->v01("sea", 0, 1)` and clears `m_9C`; adds the delta to the
+  `m_secondaryService->v01("sea", 0, 1)` and clears `m_9C`; adds the delta to the
   signed `m_A8`; if `m_A0` is set and `m_A8 >= 5000` clears `m_A0`; returns 1.
 - **f5** (`0x100015a0`): returns 1 (ignores all three arguments).
 - **ProcessMessage** (`0x100015b0`): null → 0; copies the four-dword
   `MESSAGE_HEAD` and switches on the signed message type:
-  - `0x17` (23): `m_service2->v15(0.05f)`; if `message->reserved == 1`, sends
+  - `0x17` (23): `m_renderService->v15(0.05f)`; if `message->reserved == 1`, sends
     event `0x17` with format `"l"` and argument 1 to `m_B8` and to `m_B4` (id
     `m_04`); sets `m_9C = 1`; resolves `sun` with `v40(v42("sun", 0))` and if
     found writes `m_50` to child `+0x50`; returns 0.

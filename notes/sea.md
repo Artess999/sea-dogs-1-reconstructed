@@ -9,13 +9,13 @@ source-form/scheduling/register-allocation residues. No raw pointer
 arithmetic, dummy variables, volatility, inline assembly, cast chains or
 `COMMON_H` edits were added. `SEA::f4` now uses the reference `float probe;
 float out[6]` trace outputs (as in the other trace callers) instead of the
-earlier `SEA_TRACE_HIT` model.
+earlier separate trace-hit model.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.33%**, Progress **96.33%**, Implemented **100.00% (24 / 24)** |
+| `reccmp --nolib` | Accuracy **95.73%**, Progress **95.73%**, Implemented **100.00% (24 / 24)** |
 | exact rows | **17 / 24** function rows at 100% + **3 / 3** vtables at 100% (20 / 27 JSON rows); 7 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **15 variables, 0 issues** (all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -51,8 +51,8 @@ The class hierarchy matches the reference vtables and slots:
   +0x180, 4096 `SEA_BLOCK` of 0x10; vertex array at +0x10180, 4096
   `SEA_VERTEX` of 0x28; service/api state and wave state after +0x38180).
 - `SEA_MATRIX::Build` takes 7 float args and returns `void` (PDB
-  `?Build@SEA_MATRIX@@QAEXMMMMMMM@Z`); `SEA_COORDINATOR::GetInt` returns
-  signed `int` so the reference uses signed shifts/`fild dword`.
+  `?Build@SEA_MATRIX@@QAEXMMMMMMM@Z`); the shared `COORDINATOR_API::GetInt`
+  returns `dword` and the reference uses signed shifts/`fild dword` on it.
 
 | ref address | body | catalogue symbol | row |
 |---|---|---:|---:|

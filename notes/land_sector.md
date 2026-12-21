@@ -2,7 +2,7 @@
 
 ## Result (refined pass)
 
-- reccmp (`--nolib`): **Accuracy 97.48%**, **Progress 97.48%**,
+- reccmp (`--nolib`): **Accuracy 96.96%**, **Progress 96.96%**,
   **Implemented 100.00% (41 / 41)**, vtables 3 / 3 **100%**
   (`Entity`, `LAND_SECTOR_IDF`, `LAND_SECTOR`).
 - `datacmp --all --verbose`: **199 variables, 0 issues**.

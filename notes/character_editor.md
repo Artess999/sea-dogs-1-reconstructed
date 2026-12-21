@@ -3,17 +3,17 @@
 Status: **IN PROGRESS** (2026-12-17). First pass done: **44/44** module
 bodies implemented and matched (`Implemented == function_count`); `datacmp`
 **183 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**; PE
-missed-method audit clean in the module code range. Forty-three function rows
-are exact; one row is an open compiler codegen tie-break/source-shape residue
-(register allocation), with every reference call, branch, field offset, event
-and handler present.
+missed-method audit clean in the module code range. Forty-two function rows
+are exact; two rows are open compiler codegen tie-break/source-shape residues
+(`CHARACTER_EDITOR::BuildFields` 96.16, `CHARACTER_DATA::CalcExperience` 91.89),
+with every reference call, branch, field offset, event and handler present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.82%**, Progress **99.82%**, Implemented **100.00% (44 / 44)** |
-| exact rows | **43 / 44** function rows at 1.0; **5 / 5** vtables at 100.00%; 1 open row listed below |
+| `reccmp --nolib` | Accuracy **99.73%**, Progress **99.73%**, Implemented **100.00% (44 / 44)** |
+| exact rows | **42 / 44** function rows at 1.0; **5 / 5** vtables at 100.00%; 2 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **183 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x100090c0`, `CHARACTER_TIME` `0x100090e4`, `CHARACTER_EDITOR` `0x100090e8`, `CHARACTER_IDF` `0x10009134`, `CHARACTER_DATA` `0x1000913c` |
@@ -142,7 +142,7 @@ reference address order). Headers are `CHARACTER_EDITOR.h` and the generated
   - `CHARACTER_TIME` (0x5C bytes): three 6-dword blocks at `+0x04/+0x1C/
     +0x34`, float 1.0 at `+0x4C`, `-1` at `+0x50`, zero at `+0x54/+0x58`.
   - `CHARACTER_MODEL` (0x158 bytes), `CHARACTER_ISLAND_INFO` (0x48 bytes),
-    `CHARACTER_DATA_*` sub-blocks, `CHARACTER_IDF_FIELD`/`CACHE`, and the
+    `CHARACTER_DATA_*` sub-blocks, `IDF_FIELD`/`CACHE`, and the
     `CHARACTER_MESSAGE_CURSOR` union used for the 0x38D message payload.
 - `CHARACTER_IDF::Open` uses a standard error-exit `goto fail` so the null
   handle and failed `ReadFile` share the reference's tail-merged return block.

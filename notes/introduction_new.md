@@ -71,7 +71,7 @@ Key layout facts verified against `ref`:
 - `INTRODUCTION` entity ends at `0x34CCC`; `INTRO_DATA` member is `0x33884`
   bytes (`scratch[0x40]`); `INTRO_FONT` header is `0x38` bytes followed by 196
   `INTRO_FONT_ENTRY` records of `0xD0C` bytes and `m_fontCount` at `0x9FD68`.
-- `INTRO_TEXTBOX::m_lines` is a `512`-element `INTRO_LINE { const char *start;
+- `INTRO_TEXTBOX::m_lines` is a `512`-element `TEXT_LINE { const char *start;
   int count; int width; }` array at `+0x180`; line `i+1.start` points at the
   next line's first character (not `line i.next`), and `m_sourceBase` was
   replaced by `m_lines[0].start`. `Setup` zeroes `0x1000` text bytes and
