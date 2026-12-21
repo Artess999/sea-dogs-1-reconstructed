@@ -5,16 +5,16 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **85.66%**, Progress **85.66%**:
-**115 of 241** function rows are exact (100.00%); the remaining 126 rows
+`reccmp --nolib` reports Accuracy **85.68%**, Progress **85.68%**:
+**116 of 241** function rows are exact (100.00%); the remaining 125 rows
 are open codegen/source-form residues (49 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **85.66%**, Progress **85.66%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **115 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **85.68%**, Progress **85.68%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **116 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
@@ -67,7 +67,7 @@ All 241 module bodies are implemented from their pseudocode+asm, including every
 
 Pass 2 source-form fixes that raised rows without changing behavior: split `MenuUiManager` into `ui_manager.cpp` and mirrored `RANSACK_UI_MANAGER` (Remove 46.6 -> 81.19, Update 83 -> 96.47, MouseMove 53.75 -> 85.00, Dispatch 30.88 -> 61.99, BringToFront 82.61, ctor 100); `MenuIdf::GetField` single-exit loop 41.82 -> 100; `sub_10011970` calling `sub_10011CA0` 51.43 -> 100; `KeyControlsWindow::RestoreDefaults` direct table global 55.32 -> 100; LoadGame/SaveGame `Input` converted to `switch (event)` with one shared buffer (LoadGame 26.23 -> 58.08, SaveGame 44.02 -> 60.30); LoadGameButtonNotify (26.20 -> 66.67) and LoadGameEditFilesNotify (35.07 -> 46.31) use two top-level buffers and `memcpy(Buffer + strlen(Buffer), aSavExt, 5)` to reproduce the reference inline `.sav` append; swapped float multiplication operand order throughout sources to match x87 load order (RestoreDefaults to 100, RenderItem 48.70 -> 51.95, BuildControls 63.50 -> 65.23, sub_10011D00 66.03 -> 69.86, etc.); `sub_1000EE30` nested single-exit form 42.21 -> 62.58; `sub_10011CA0` `while (count--)` form 45.36 -> 56.57. Pass 1 already fixed all screen destructors + `Menu2D::~Menu2D` to 100.
 
-Pass 3 form fixes: `switch(event)`/direct-member form in `MainMenuWindow::Input` 44.03 -> 76.13; `switch` forms for `SaveGameMessageNotify` 43.24 -> 87.18 and `LoadGameDeleteConfirm` 42.11 -> 58.82; clicked-before-state declaration order in `LoadGameButtonNotify` 66.67 -> 75.84 and `OptionsButtonNotify` 46.53 -> 50.51; `HIWORD` sign-extension in LoadGame/SaveGame Input (58.08 -> 58.32, 60.30 -> 60.52).
+Pass 3 form fixes: `switch(event)`/direct-member form in `MainMenuWindow::Input` 44.03 -> 76.13; `switch` forms for `SaveGameMessageNotify` 43.24 -> 87.18 and `LoadGameDeleteConfirm` 42.11 -> 58.82; clicked-before-state declaration order in `LoadGameButtonNotify` 66.67 -> 75.84 and `OptionsButtonNotify` 46.53 -> 50.51; `HIWORD` sign-extension in LoadGame/SaveGame Input (58.08 -> 58.32, 60.30 -> 60.52). Save screen fix (2026-12-21): `SaveGameWindow::Show` calls `RefreshFileList()` at reference 0x1000b0ee before setting `m_refresh`; the missing call left the save list empty and blocked saving (95.65 -> 100.00).
 
 50 rows below 70% as reported by `reports/reccmp/MENU.json`:
 

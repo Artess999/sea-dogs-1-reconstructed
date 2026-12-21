@@ -216,6 +216,7 @@ void SaveGameWindow::Show()
     DrawImageAt(m_screenSurface, m_backgroundSurface, 0, 0, 0);
     m_ui2d->SetModal(0);
     m_ui2d->Reset();
+    RefreshFileList();
     m_refresh = 1;
 }
 
