@@ -1,3 +1,4 @@
+#define SD1_INLINE_BASE_DESTRUCTORS
 #include "g01_types.h"
 #include "log.h"
 #include "g_view.h"

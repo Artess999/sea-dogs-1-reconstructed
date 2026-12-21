@@ -22,10 +22,19 @@ struct ENGINE_CONTEXT_SLOT
 extern const float g_f_zero;
 extern float g_f_negOne;
 
+// TUs that instantiate the API objects inline these empty base destructors so
+// their implicit derived destructors emit the reference base-vtable body;
+// g06_layer.cpp keeps the out-of-line base destructor bodies.
 class IEngineApi
 {
 public:
+#ifdef SD1_INLINE_BASE_DESTRUCTORS
+    virtual ~IEngineApi()
+    {
+    }
+#else
     virtual ~IEngineApi();
+#endif
 
     virtual long OpenResourceByName(const char *moduleName, const char *dataName)
     {
@@ -490,10 +499,6 @@ public:
     {
     }
 
-    virtual ~API_BASE_CON()
-    {
-    }
-
     long OpenResourceByName(const char *moduleName, const char *dataName);
     long InvokeModuleCreate(long handle);
     void UnloadByName(const char *moduleName, const char *dataName);
@@ -593,7 +598,13 @@ public:
 class IRenderApi
 {
 public:
+#ifdef SD1_INLINE_BASE_DESTRUCTORS
+    virtual ~IRenderApi()
+    {
+    }
+#else
     virtual ~IRenderApi();
+#endif
 
     virtual void BeginFrame()
     {
@@ -670,10 +681,6 @@ public:
 class ENGINE_2D_API : public IRenderApi
 {
 public:
-    virtual ~ENGINE_2D_API()
-    {
-    }
-
     void BeginFrame();
     long CreateSprite(RECT *rect);
     long LoadSprite(const char *name);
@@ -695,7 +702,13 @@ public:
 class ICoreApi
 {
 public:
+#ifdef SD1_INLINE_BASE_DESTRUCTORS
+    virtual ~ICoreApi()
+    {
+    }
+#else
     virtual ~ICoreApi();
+#endif
 
     virtual long LoadTexture(dword fileName, dword outIndex)
     {
@@ -906,10 +919,6 @@ public:
 class ENGINE_CORE_API : public ICoreApi
 {
 public:
-    virtual ~ENGINE_CORE_API()
-    {
-    }
-
     long LoadTexture(dword fileName, dword outIndex);
     void FreeTexture(dword index);
     long GetTextureInfo(dword index, dword outA, dword outB, dword outC);
@@ -962,7 +971,13 @@ public:
 class ISoundApi
 {
 public:
+#ifdef SD1_INLINE_BASE_DESTRUCTORS
+    virtual ~ISoundApi()
+    {
+    }
+#else
     virtual ~ISoundApi();
+#endif
 
     virtual long PlaySoundByName(const char *name, dword position, dword flags)
     {
@@ -1031,10 +1046,6 @@ public:
 class ENGINE_SOUND_API : public ISoundApi
 {
 public:
-    virtual ~ENGINE_SOUND_API()
-    {
-    }
-
     long PlaySoundByName(const char *name, dword position, dword flags);
     long SetSoundParam(dword id, dword type, dword value);
     void ControlSound(dword id, void *active);
