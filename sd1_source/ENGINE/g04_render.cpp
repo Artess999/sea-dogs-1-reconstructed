@@ -293,8 +293,6 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
 
 char *ENGINE::CreateSprite(int *outIndex, const RECT *rect)
 {
-    g_server.NotifyExclusiveLayer();
-
     int index = 0;
     while (index < 0x400 && m_sprites[index] != 0)
         ++index;
@@ -304,6 +302,8 @@ char *ENGINE::CreateSprite(int *outIndex, const RECT *rect)
             *outIndex = -1234;
         return g_strEngineErrorMaxSpritesAlt;
     }
+
+    g_server.NotifyExclusiveLayer();
 
     DDPIXELFORMAT ddpf;
     ddpf.dwSize = sizeof(DDPIXELFORMAT);
@@ -316,18 +316,18 @@ char *ENGINE::CreateSprite(int *outIndex, const RECT *rect)
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(DDSURFACEDESC2);
     desc.dwFlags = 0x1007;
-    desc.dwHeight = rect->bottom;
     desc.dwWidth = rect->right;
-    desc.ddpfPixelFormat = ddpf;
     desc.ddsCaps.dwCaps = 0x840;
+    desc.dwHeight = rect->bottom;
+    desc.ddpfPixelFormat = ddpf;
     hr = m_ddraw->CreateSurface(&desc, (LPDIRECTDRAWSURFACE4 *)&m_sprites[index], 0);
     if (hr != 0)
         return DirectDrawErrorMessage(hr);
 
     IDirectDrawSurface7 *surface = (IDirectDrawSurface7 *)m_sprites[index];
     DDCOLORKEY colorKey;
+    // The reference initializes only the low color-space value (0x40AC4C).
     colorKey.dwColorSpaceLowValue = 0;
-    colorKey.dwColorSpaceHighValue = 0;
     hr = surface->SetColorKey(8, &colorKey);
     if (hr != 0)
         return DirectDrawErrorMessage(hr);

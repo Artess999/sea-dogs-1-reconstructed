@@ -324,6 +324,16 @@ differences are compiler tie-breaks and implementation-detail residues.
     reference (`mov ecx,[eax*4+g_layerList]` before the final push). The
     function/argument names are not present in reference strings; the semantic
     forwarding order matches the reference call setup.
+  - `ENGINE::CreateSprite` (`0x40AB30`) now matches the reference at 100%:
+    `g_server.NotifyExclusiveLayer()` is called after the free-slot scan and
+    max-sprites check (the reference skips the notification when no slot is
+    available), the `DDSURFACEDESC2` field stores follow the reference order
+    (width, caps, height, pixel format), and the local `DDCOLORKEY` initializes
+    only `dwColorSpaceLowValue` as in the reference at `0x40AC4C` (the high
+    dword is left untouched by the original). The trace strings
+    `Creating sprite: [%d x %d]` / `Creating sprite: error -> zero rect pointer`
+    support the `CreateSprite`/`rect` naming; `outIndex` stays the semantic
+    output-index name.
   - `CSOUND` now reads the sound/music enable flags and volumes from
     `g_server.m_config` (`soundOff`, `musicOff`, `soundVolume`, `musicVolume`,
     reference `0x7C5514..0x7C5520`), matching the config block written by the
@@ -352,12 +362,12 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **79.14%**, Progress **79.14%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 306 of 553 total rows (294 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **79.16%**, Progress **79.16%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 307 of 553 total rows (295 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2af9a bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2af8a bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
@@ -365,7 +375,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 79.14%**: every body has a recompiled counterpart and
+- **Function accuracy 79.16%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
