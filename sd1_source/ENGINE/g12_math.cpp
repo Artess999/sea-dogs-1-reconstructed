@@ -544,15 +544,17 @@ void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_G12_VER
         float dz = p->z - m_posZ;
         m_clipX[i] = dx * m_view[0] + dz * m_view[2] + dy * m_view[1];
         m_clipY[i] = dx * m_view[3] + dz * m_view[5] + dy * m_view[4];
-        float clipZ = dx * m_view[6] + dz * m_view[8] + dy * m_view[7];
+        double clipZ = dx * m_view[6];
+        clipZ += dz * m_view[8];
+        clipZ += dy * m_view[7];
         m_clipZ[i] = clipZ;
 
         double clipXLimit = m_projTan * m_clipX[i];
-        if (clipZ < clipXLimit)
+        if (m_clipZ[i] < clipXLimit)
             ++g_clipCounts.plane0;
-        if (clipZ < -clipXLimit)
+        if (m_clipZ[i] < -clipXLimit)
             ++g_clipCounts.plane1;
-        double aspectClipZ = clipZ * m_projAspect;
+        double aspectClipZ = m_clipZ[i] * m_projAspect;
         if (aspectClipZ < m_clipY[i])
             ++g_clipCounts.plane2;
         if (-aspectClipZ > m_clipY[i])
@@ -566,18 +568,12 @@ void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_G12_VER
 
         if (mode == 1)
         {
-            __int64 idx = (__int64)(m_clipZ[i] * g_d_256);
-            int alphaIndex;
-            if ((int)idx >= 0)
-            {
-                alphaIndex = (int)idx;
-                if (alphaIndex > 0xFFFF)
-                    alphaIndex = 0xFFFF;
-            }
-            else
-            {
+            double scaledZ = m_clipZ[i];
+            int alphaIndex = (int)(scaledZ * g_d_256);
+            if (alphaIndex < 0)
                 alphaIndex = 0;
-            }
+            else if (alphaIndex > 0xFFFF)
+                alphaIndex = 0xFFFF;
             m_polyColor1[i] = color1 | ((dword)g_alphaRamp[alphaIndex] << 24);
         }
     }
@@ -594,57 +590,52 @@ void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_G12_VER
                 return;
         }
 
-        result = m_polyCount;
         int inserted = 0;
         int rejectCount = 0;
-        if (result > 0)
+        for (int i = 0; i < m_polyCount; ++i)
         {
-            for (int i = 0; i < result; ++i)
+            if (m_polyCount > 3 && i >= 3)
             {
-                if (result <= 3 || i < 3)
+                int base = i + inserted;
+                g_screenVertices[base] = g_screenVertices[0];
+                g_screenVertices[base + 1] = g_screenVertices[base - 1];
+                float invZ = (float)(g_d_one / m_clipZ[i]);
+                g_screenVertices[base + 2].x = (float)(m_projScale * m_clipX[i] * invZ + m_centerX);
+                g_screenVertices[base + 2].y = (float)(m_centerY - m_projScale * m_clipY[i] * invZ);
+                g_screenVertices[base + 2].z = (float)(g_depthFogScale / m_clipZ[i]);
+                g_screenVertices[base + 2].rhw = (float)invZ;
+                g_screenVertices[base + 2].u = m_polyU[i];
+                g_screenVertices[base + 2].v = m_polyV[i];
+                g_screenVertices[base + 2].color0 = m_polyColor0[i];
+                g_screenVertices[base + 2].color1 = m_polyColor1[i];
+                if (g_screenVertices[base + 2].x >= m_clipRight || g_screenVertices[base + 2].x < m_clipLeft
+                    || g_screenVertices[base + 2].y >= m_clipBottom || g_screenVertices[base + 2].y < m_clipTop)
                 {
-                    double invZ = g_d_one / m_clipZ[i];
-                    ENGINE_G12_VERTEX *out = &g_screenVertices[i];
-                    out->x = (float)(m_projScale * m_clipX[i] * invZ + m_centerX);
-                    out->y = (float)(m_centerY - m_projScale * invZ * m_clipY[i]);
-                    out->z = (float)(g_depthFogScale / m_clipZ[i]);
-                    out->rhw = (float)invZ;
-                    out->u = m_polyU[i];
-                    out->v = m_polyV[i];
-                    out->color0 = m_polyColor0[i];
-                    out->color1 = m_polyColor1[i];
-                    if (out->x >= m_clipRight || out->x < m_clipLeft || out->y >= m_clipBottom || out->y < m_clipTop)
-                    {
-                        ++rejectCount;
-                    }
+                    ++rejectCount;
                 }
-                else
-                {
-                    int base = i + inserted;
-                    g_screenVertices[base] = g_screenVertices[0];
-                    g_screenVertices[base + 1] = g_screenVertices[base - 1];
-                    double invZ = g_d_one / m_clipZ[i];
-                    ENGINE_G12_VERTEX *out = &g_screenVertices[base + 2];
-                    out->x = (float)(m_projScale * m_clipX[i] * invZ + m_centerX);
-                    out->y = (float)(m_centerY - m_projScale * invZ * m_clipY[i]);
-                    out->z = (float)(g_depthFogScale / m_clipZ[i]);
-                    out->rhw = (float)invZ;
-                    out->u = m_polyU[i];
-                    out->v = m_polyV[i];
-                    out->color0 = m_polyColor0[i];
-                    out->color1 = m_polyColor1[i];
-                    if (out->x >= m_clipRight || out->x < m_clipLeft || out->y >= m_clipBottom || out->y < m_clipTop)
-                    {
-                        ++rejectCount;
-                    }
-                    inserted += 2;
-                }
-                result = m_polyCount;
+                inserted += 2;
             }
-            if (rejectCount != 0)
-                return;
+            else
+            {
+                float invZ = (float)(g_d_one / m_clipZ[i]);
+                g_screenVertices[i].x = (float)(m_projScale * m_clipX[i] * invZ + m_centerX);
+                g_screenVertices[i].y = (float)(m_centerY - m_projScale * m_clipY[i] * invZ);
+                g_screenVertices[i].z = (float)(g_depthFogScale / m_clipZ[i]);
+                g_screenVertices[i].rhw = (float)invZ;
+                g_screenVertices[i].u = m_polyU[i];
+                g_screenVertices[i].v = m_polyV[i];
+                g_screenVertices[i].color0 = m_polyColor0[i];
+                g_screenVertices[i].color1 = m_polyColor1[i];
+                if (g_screenVertices[i].x >= m_clipRight || g_screenVertices[i].x < m_clipLeft
+                    || g_screenVertices[i].y >= m_clipBottom || g_screenVertices[i].y < m_clipTop)
+                {
+                    ++rejectCount;
+                }
+            }
         }
-        int drawCount = 3 * result - 6;
+        if (rejectCount != 0)
+            return;
+        int drawCount = 3 * m_polyCount - 6;
         m_statVertices += drawCount / 3;
         ViewAs<ENGINE>(this)->BindTexture(textureId, 0);
         m_device->DrawPrimitive(4, 452, g_screenVertices, drawCount, 28);
