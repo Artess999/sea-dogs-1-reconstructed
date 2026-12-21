@@ -85,8 +85,8 @@ markers.
 | 0x10003220 | `FORT_CANNON_GUN` dtor body | `??1FORT_CANNON_GUN@@UAE@XZ` | 100 |
 | 0x10003240 | `FORT_CANNON_GUN::Launch` (node allocate/color/pos) | `?Launch@FORT_CANNON_GUN@@QAEXMMMMMM@Z` | 85.45 |
 | 0x10003320 | `FORT_CANNON_GUN::Update` (timer/segment move) | `?Update@FORT_CANNON_GUN@@QAEXK@Z` | 90.74 |
-| 0x100033e0 | `FORT_CANNON_DATA::AddValue` (levels/links/bonus) | `?AddValue@FORT_CANNON_DATA@@QAEHH@Z` | 56.73 |
-| 0x10003540 | `FORT_CANNON_DATA::GetValue` | `?GetValue@FORT_CANNON_DATA@@QAEHH@Z` | 80.00 |
+| 0x100033e0 | `FORT_CANNON_DATA::UpdateExperience` (levels/links/bonus) | `?UpdateExperience@FORT_CANNON_DATA@@QAEHH@Z` | 56.73 |
+| 0x10003540 | `FORT_CANNON_DATA::GetSkill` | `?GetSkill@FORT_CANNON_DATA@@QAEHH@Z` | 80.00 |
 
 ## Object and data layout
 
@@ -153,7 +153,7 @@ markers.
    `0xc04` on both sides, but `esi` push/copy-loop scheduling and
    `GetPrivateProfileStringA`/`strncat` argument/register roles differ; every
    `#` split, key extraction, INI lookup and append is present.
-4. **`FORT_CANNON_DATA::GetValue` 80.00**: same ISLAND residue; signed clamp
+4. **`FORT_CANNON_DATA::GetSkill` 80.00**: same ISLAND residue; signed clamp
    compiled as `sets cl; dec ecx; and eax,ecx` instead of ref
    `sub; jns; xor eax,eax`; same 6-link sum and `0x83c/+0x860` offsets.
 5. **`FORT_CANNON::Init` 96.67**: pure store scheduling: reference places
@@ -203,7 +203,7 @@ markers.
     the falloff and destroy blocks differs; all event IDs (`14`, `61610`,
     `513`, `a46` message strings), falloff math, gun launch variants,
     health-total/shot-count ratio, 2-bit health map, `m_fort->m_strength`/`m_shotHealthBits`
-    and `AddValue` thresholds are present.
+    and `UpdateExperience` thresholds are present.
 13. **`FORT_CANNON_GUN::Launch` 85.45**: assignment/store scheduling and local
     VEC3 `pos` stack-temp copy differ; color/nodes/velocity/timer offsets,
     color constants (`1.0`, `0.7`, `0.5`), node kind 2, `0.01/4.0` fields,
@@ -214,7 +214,7 @@ markers.
     and stores `m_timer=0` earlier), plus the timer local/m_timer store order
     is reversed; the `fild qword` unsigned-delta conversion, local
     `VEC3 velocity` copy, segment add and `timer*2e-5f` all match.
-15. **`FORT_CANNON_DATA::AddValue` 56.73**: register/stack colouring: the
+15. **`FORT_CANNON_DATA::UpdateExperience` 56.73**: register/stack colouring: the
     reference keeps `gained` in `ebp` and spills `sum`/`step` to
     `[esp+0x10]/[esp+0x14]`; ours spills `gained` and keeps `sum` in `ebp`
     (swapping `ebx/ebp` roles and stack slots). The level loop, gained check,
@@ -241,7 +241,7 @@ strong structure-only starts; all listed spans start at `>= 0x10003674`
 Entity stubs), `b_cannon.cpp` (FORT_CANNON entity, messages, shot logic,
 target selection, damage, path defs), `c_path.cpp` (path/INI helper +
 `FindMarker`), `d_gun.cpp` (`FORT_CANNON_GUN`), `e_fort.cpp`
-(`FORT_CANNON_DATA::GetValue`/`AddValue`). `tools/recon/targets.json`
+(`FORT_CANNON_DATA::GetSkill`/`UpdateExperience`). `tools/recon/targets.json`
 FORT_CANNON row carries the SP3 release-equivalent flags above (no `/Ow`,
 same as ISLAND).
 

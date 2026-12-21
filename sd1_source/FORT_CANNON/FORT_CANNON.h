@@ -81,8 +81,8 @@ struct FORT_CANNON_GAMEINFO
 class FORT_CANNON_DATA
 {
 public:
-    int GetValue(int index);
-    int AddValue(int amount);
+    int GetSkill(int index);
+    int UpdateExperience(int amount);
 
     byte unk_000[0x84];          // +0x000 .. +0x083
     dword m_levelThreshold;      // +0x084
