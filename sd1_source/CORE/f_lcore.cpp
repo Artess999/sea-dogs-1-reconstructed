@@ -603,7 +603,7 @@ int LCORE::LoadCharacterFiles()
         if (len > 32)
             len = 32;
         memcpy(p->m_profile.name, findData.cFileName, len);
-        p->m_profile.name[len - 1] = 0;
+        p->m_profile.name[len - 5] = 0;
         wsprintfA(fileName, g_shipModelPathFormat, p->m_profile.shipName);
         HANDLE ship = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
         if (ship != (HANDLE)-1)

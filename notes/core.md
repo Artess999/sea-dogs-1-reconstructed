@@ -15,7 +15,7 @@
   - **Implemented 100.00% (114 / 114)**
   - **Accuracy 78.62% / Progress 78.62%**
   - **37 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14e9a` bytes on
+- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14d7a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **463 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -103,6 +103,14 @@
   `LoadGame` at `0x1000bc37` `test eax,eax; jz`), so removing the source
   guards is a deliberate review requirement and its codegen cost is recorded
   in the residue rows below.
+
+- `sd1_source/CORE/f_lcore.cpp` - `LCORE::LoadCharacterFiles` strips the
+  four-character `.mtx` extension when copying `findData.cFileName` into
+  `m_profile.name` (`name[len - 5] = 0`, matching the reference
+  `mov byte ptr [eax+ecx-0x275], 0`). Keeping `.mtx` broke new-game action
+  lookups by character name and made `OpenDialogTerminal` build a nonexistent
+  `resource\dialogs\<name>.mtx_<dialog>.d` path, leaving dialog text empty;
+  saved games already contain the stripped names.
 
 ## Call-model note (no ABI helper)
 
