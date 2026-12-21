@@ -345,26 +345,24 @@ int SERVER::Execute()
         if (m_overrideDelta)
             m_deltaTime = m_overrideDeltaValue;
 
-        double scaled = TruncToDouble(m_deltaTime) * (double)m_timeScale;
-        m_deltaTime = TruncToDword(scaled);
+        dword scaledDelta = TruncToDword(m_deltaTime * m_timeScale);
+        m_deltaTime = scaledDelta;
 
-        if (m_exclusiveEntity)
+        try
         {
-            try
-            {
-                m_exclusiveEntity->Execute(m_deltaTime);
-            }
-            catch (char *text)
-            {
-                g_logPointer->AppendTrace(text);
-                g_logPointer->AppendTrace(g_strTraceExclusiveEntityExecute);
-                throw;
-            }
-            catch (...)
-            {
-                g_logPointer->AppendTrace(g_strTraceExclusiveEntityExecute);
-                throw;
-            }
+            if (m_exclusiveEntity)
+                m_exclusiveEntity->Execute(scaledDelta);
+        }
+        catch (char *text)
+        {
+            g_logPointer->AppendTrace(text);
+            g_logPointer->AppendTrace(g_strTraceExclusiveEntityExecute);
+            throw 0;
+        }
+        catch (...)
+        {
+            g_logPointer->AppendTrace(g_strTraceExclusiveEntityExecute);
+            throw;
         }
 
         try
@@ -375,9 +373,7 @@ int SERVER::Execute()
                 LAYER *layer = m_layerPtrs[i];
                 if (layer)
                 {
-                    LAYER *globalLayer = g_server.m_layerPtrs[i];
-                    dword kind = globalLayer->m_shareMode;
-                    if (kind != 1 && kind != 3)
+                    if (g_server.m_layerPtrs[i]->m_shareMode != 1 && g_server.m_layerPtrs[i]->m_shareMode != 3)
                         layer->Execute(m_deltaTime);
                 }
             }
@@ -386,7 +382,7 @@ int SERVER::Execute()
         {
             g_logPointer->AppendTrace(text);
             g_logPointer->AppendTrace(g_strTraceServerExecuteLayers);
-            throw;
+            throw 0;
         }
         catch (...)
         {
@@ -408,7 +404,7 @@ int SERVER::Execute()
         {
             g_logPointer->AppendTrace(text);
             g_logPointer->AppendTrace(g_strTraceSoundExecute);
-            throw;
+            throw 0;
         }
         catch (...)
         {
