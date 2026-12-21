@@ -1577,22 +1577,22 @@ class CScrollBar {};
 // ?PressExit@CMainMap@@QAEXXZ
 
 // FUNCTION: MAP 0x10008FE0 SYMBOL
-// ?MapButtonCallback@@YIXPAXK@Z
+// ?ButtonCallback@CMainMap@@SIXPAVCButton@@PAD@Z
 
 // FUNCTION: MAP 0x10009270 SYMBOL
-// ?MapEditCallback@@YIXPAXK@Z
+// ?EditCallback@CMainMap@@SIXPAVCEdit@@PAD@Z
 
 // FUNCTION: MAP 0x10009480 SYMBOL
-// ?MapEditMessagesCallback@@YIXPAXK@Z
+// ?EditMessagesCallback@CMainMap@@SIXPAVCEdit@@PAD@Z
 
 // FUNCTION: MAP 0x10009710 SYMBOL
-// ?MapEditAnchorCallback@@YIXPAXK@Z
+// ?EditAnchorCallback@CMainMap@@SIXPAVCEdit@@PAD@Z
 
 // FUNCTION: MAP 0x100098B0 SYMBOL
 // ?Sail2Island@CMainMap@@QAEHJ@Z
 
 // FUNCTION: MAP 0x100099F0 SYMBOL
-// ?MapEditIslandCallback@@YIXPAXK@Z
+// ?EditIslandCallback@CMainMap@@SIXPAVCEdit@@PAD@Z
 
 // FUNCTION: MAP 0x10009AC0 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
@@ -1643,13 +1643,13 @@ class CScrollBar {};
 // ?TimeUpdate@MAP_PLAYER_TIME@@QAEXH@Z
 
 // FUNCTION: MAP 0x1000BA20 SYMBOL
-// ?FindItem@MAP_PLAYER@@QAEHPBD@Z
+// ?GetGoods@MAP_PLAYER@@QAEHPBD@Z
 
 // FUNCTION: MAP 0x1000BA90 SYMBOL
 // ?PlayerUpdate@MAP_PLAYER@@QAEXH@Z
 
 // FUNCTION: MAP 0x1000BB20 SYMBOL
-// ?GetCount@MAP_PLAYER@@QAEHH@Z
+// ?GetSkill@MAP_PLAYER@@QAEHH@Z
 
 // FUNCTION: MAP 0x1000BB80 SYMBOL
 // ??0WorldData@@QAE@XZ

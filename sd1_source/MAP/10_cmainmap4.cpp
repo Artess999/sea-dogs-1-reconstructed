@@ -107,7 +107,7 @@ int CMainMap::UpdatePlayerHP()
     int total = g_player->unk_52C * 5;
     for (int i = 0; i < 6; ++i)
     {
-        MAP_PLAYER_FLEET_SUB *sub = g_player->unk_A40[i];
+        MAP_PLAYER_FLEET_SUB *sub = g_player->m_officerStats[i];
         if (sub)
             total += sub->unk_1D4;
     }
@@ -117,8 +117,8 @@ int CMainMap::UpdatePlayerHP()
         if (sub && sub->unk_A3C == 0)
             total += sub->unk_52C * 5 + sub->unk_1D4;
     }
-    if (g_player->unk_1D4 < 0)
-        g_player->unk_1D4 = 0;
+    if (g_player->m_gold < 0)
+        g_player->m_gold = 0;
     return total;
 }
 

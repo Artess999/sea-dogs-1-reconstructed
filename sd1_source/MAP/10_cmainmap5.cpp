@@ -275,11 +275,11 @@ void CMainMap::ProcessButtonYes()
             case 0x20:
             {
                 int cost = m_repairCost;
-                int hp = g_player->unk_1D4;
+                int hp = g_player->m_gold;
                 if (cost <= hp)
                 {
                     m_crewAngryFlag = 0;
-                    g_player->unk_1D4 = hp - cost;
+                    g_player->m_gold = hp - cost;
                 }
                 else
                 {
@@ -348,7 +348,7 @@ long CMainMap::SetReputationMessage()
     }
 }
 
-void __fastcall MapButtonCallback(void *b, dword Temp)
+void __fastcall CMainMap::ButtonCallback(CButton *b, char *Temp)
 {
     CButton *button = static_cast<CButton *>(static_cast<CControl *>(b));
     CMainMap *owner = reinterpret_cast<CMainMap *>(Temp);
@@ -452,7 +452,7 @@ void __fastcall MapButtonCallback(void *b, dword Temp)
     }
 }
 
-void __fastcall MapEditCallback(void *e, dword Temp)
+void __fastcall CMainMap::EditCallback(CEdit *e, char *Temp)
 {
     CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(e));
     CMainMap *owner = reinterpret_cast<CMainMap *>(Temp);
@@ -501,7 +501,7 @@ void __fastcall MapEditCallback(void *e, dword Temp)
     }
 }
 
-void __fastcall MapEditMessagesCallback(void *e, dword Temp)
+void __fastcall CMainMap::EditMessagesCallback(CEdit *e, char *Temp)
 {
     CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(e));
     CMainMap *owner = reinterpret_cast<CMainMap *>(Temp);
@@ -559,7 +559,7 @@ void __fastcall MapEditMessagesCallback(void *e, dword Temp)
     }
 }
 
-void __fastcall MapEditAnchorCallback(void *e, dword Temp)
+void __fastcall CMainMap::EditAnchorCallback(CEdit *e, char *Temp)
 {
     CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(e));
     CMainMap *owner = reinterpret_cast<CMainMap *>(Temp);
@@ -611,7 +611,7 @@ void __fastcall MapEditAnchorCallback(void *e, dword Temp)
     }
 }
 
-void __fastcall MapEditIslandCallback(void *e, dword Temp)
+void __fastcall CMainMap::EditIslandCallback(CEdit *e, char *Temp)
 {
     CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(e));
     CMainMap *owner = reinterpret_cast<CMainMap *>(Temp);

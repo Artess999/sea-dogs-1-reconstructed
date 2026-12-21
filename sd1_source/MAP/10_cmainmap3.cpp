@@ -595,12 +595,12 @@ BOOL CMainMap::isEnemy(long nation1, long nation2)
         BOOL withPlayer = (nation1 == 1 || nation2 == 1);
         if (!withPlayer)
         {
-            int ourNation = g_player->unk_1C8;
-            if ((ourNation == nation1 || ourNation == nation2) && g_player->unk_90 != 0)
+            int ourNation = g_player->m_nation;
+            if ((ourNation == nation1 || ourNation == nation2) && g_player->m_pMarqueStates != 0)
             {
                 if (ourNation != nation1)
                     nation2 = nation1;
-                if (g_player->unk_90[nation2] != 2)
+                if (g_player->m_pMarqueStates[nation2] != 2)
                     return 0;
             }
         }

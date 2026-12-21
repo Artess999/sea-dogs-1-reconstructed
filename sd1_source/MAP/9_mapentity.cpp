@@ -84,17 +84,17 @@ void MAP_PLAYER_TIME::TimeUpdate(int deltaTime)
     } while (i < 5);
 }
 
-int MAP_PLAYER::FindItem(const char *name)
+int MAP_PLAYER::GetGoods(const char *name)
 {
-    if (!unk_A58)
+    if (!m_goodsNames)
         return 0;
     for (int i = 0; i < 128; ++i)
     {
-        const char *entry = unk_A58[i];
+        const char *entry = m_goodsNames[i];
         if (!entry)
             return 0;
         if (!_strcmpi(name, entry))
-            return itemValues[i];
+            return m_goods[i];
     }
     return 0;
 }
@@ -102,11 +102,11 @@ int MAP_PLAYER::FindItem(const char *name)
 void MAP_PLAYER::PlayerUpdate(int timeValue)
 {
     m_time.TimeUpdate(timeValue);
-    unk_AC &= ~4;
-    if (unk_84 <= unk_1D0)
+    m_state &= ~4;
+    if (m_nextRank <= m_experience)
     {
-        int count = unk_1CC + 1;
-        unk_1CC = count;
+        int count = m_rankNum + 1;
+        m_rankNum = count;
         int i = 0;
         if (count > 0)
         {
@@ -119,25 +119,25 @@ void MAP_PLAYER::PlayerUpdate(int timeValue)
                 ++i;
             } while (i < count);
         }
-        unk_84 = timeValue;
-        unk_AC |= 4;
+        m_nextRank = timeValue;
+        m_state |= 4;
     }
 }
 
-int MAP_PLAYER::GetCount(int index)
+int MAP_PLAYER::GetSkill(int index)
 {
     if (index == 9)
-        return unk_860;
+        return m_level;
     if (index < 0 || index >= 9)
         return 1;
-    int result = unk_83C[index];
+    int result = m_stats[index];
     for (int i = 0; i < 6; ++i)
     {
-        MAP_PLAYER_FLEET_SUB *sub = unk_A40[i];
+        MAP_PLAYER_FLEET_SUB *sub = m_officerStats[i];
         if (sub)
             result += sub->unk_83C[index];
     }
-    result -= unk_860;
+    result -= m_level;
     if (result < 0)
         return 0;
     return result;
