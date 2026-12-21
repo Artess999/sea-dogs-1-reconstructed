@@ -173,9 +173,9 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
                 memcpy(&nation, data + sizeof(name), sizeof(nation));
                 for (int i = 0; i < (int)g_worldTable.count; ++i)
                 {
-                    if (!_strcmpi(g_worldTable.nations[i].name, name))
+                    if (!_strcmpi(g_worldTable.islands[i].name, name))
                     {
-                        g_worldTable.nations[i].nation = nation;
+                        g_worldTable.islands[i].nation = nation;
                         return 0;
                     }
                 }

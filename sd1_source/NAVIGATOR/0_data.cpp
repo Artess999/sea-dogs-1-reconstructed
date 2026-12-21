@@ -292,7 +292,7 @@ char g_formatDecimalInt[3] = "%d";
 // ref 0x100159ec
 char g_formatSpeedFloat[5] = "%.1f";
 // ref 0x100159f4
-char g_formatHeadingFloat[5] = "%.1f";
+char g_formatWindSpeedFloat[5] = "%.1f";
 // ref 0x100159fc
 char g_target2SoundName[8] = "target2";
 // ref 0x10015a04

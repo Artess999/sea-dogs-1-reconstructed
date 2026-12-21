@@ -853,7 +853,7 @@ char g_formatDecimalInt[3];
 // GLOBAL: NAVIGATOR 0x100159EC
 char g_formatSpeedFloat[5];
 // GLOBAL: NAVIGATOR 0x100159F4
-char g_formatHeadingFloat[5];
+char g_formatWindSpeedFloat[5];
 // GLOBAL: NAVIGATOR 0x100159FC
 char g_target2SoundName[8];
 // GLOBAL: NAVIGATOR 0x10015A04

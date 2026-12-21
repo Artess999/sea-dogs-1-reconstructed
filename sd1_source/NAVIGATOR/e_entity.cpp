@@ -51,7 +51,7 @@ dword NAVIGATOR::Init(void *api)
     m_ui.m_dragX = 0;
     m_ui.m_cameraDistance = 1000.0f;
     m_ui.m_dragY = 0;
-    m_ui.m_showLabels = 0;
+    m_ui.m_hideInterface = 0;
     m_ui.m_fantomCount = 0;
     m_map.m_skyEventActive = 1;
     m_map.m_targetInfoFlag = 1;
@@ -1016,7 +1016,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
         m_renderService->SetRenderState(19, 1);
         m_renderService->SetRenderState(20, 3);
 
-        if (!m_ui.m_showLabels)
+        if (!m_ui.m_hideInterface)
         {
             if (m_ui.m_currentShip)
             {
@@ -1083,7 +1083,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                     }
                 }
             }
-            if (!m_ui.m_showLabels)
+            if (!m_ui.m_hideInterface)
             {
                 if (m_ui.m_currentShip)
                 {
@@ -1137,7 +1137,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
             m_ui.m_ammoCounts[NAV_AMMO_BOMBS] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameBombs);
         }
         float buttonX = 5.0f;
-        if (!m_ui.m_showLabels)
+        if (!m_ui.m_hideInterface)
         {
             if (m_ui.m_currentShip)
             {
@@ -1153,7 +1153,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                 }
             }
         }
-        if (!m_ui.m_showLabels)
+        if (!m_ui.m_hideInterface)
         {
             if (m_ui.m_currentShip && (m_ui.m_currentShip->m_statusFlags & 4))
             {
@@ -1164,7 +1164,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                 m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3], (dword)tex);
                 buttonX += 69.0f;
             }
-            if (!m_ui.m_showLabels)
+            if (!m_ui.m_hideInterface)
             {
                 if (m_ui.m_currentShip)
                 {
@@ -1182,7 +1182,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
         }
         m_renderService->SetRenderState(27, 0);
         m_renderService->SetRenderState(23, 8);
-        if (!m_ui.m_showLabels && (m_map.m_mapMode & 1))
+        if (!m_ui.m_hideInterface && (m_map.m_mapMode & 1))
         {
             if (m_map.m_showCompass)
             {
@@ -1218,18 +1218,18 @@ long NAVIGATOR::Realize(dword, long viewIndex)
             if (m_map.m_coordinator)
             {
                 m_api->SetCurrentFontPage((dword)m_map.m_font);
-                double heading = m_map.m_coordinator->GetFloat(0);
+                double windSpeed = m_map.m_coordinator->GetFloat(0);
                 double speed = current ? (double)current->m_speed.z * 33.0 : -1.0;
                 sprintf(m_map.m_speedText, g_formatSpeedFloat, speed);
-                sprintf(m_map.m_headingText, g_formatHeadingFloat, heading * 12.0);
+                sprintf(m_map.m_windSpeedText, g_formatWindSpeedFloat, windSpeed * 12.0);
                 int speedWidth = (int)m_api->MeasureCurrentText(m_map.m_speedText);
                 int speedX = (int)((double)(m_map.m_compassCenterX - 46) - (double)speedWidth * 0.5);
                 int speedY = (int)((double)(m_map.m_compassCenterY + 49));
                 m_api->DrawCurrentPageText((dword)speedX, (dword)speedY, m_map.m_speedText);
-                int headingWidth = (int)m_api->MeasureCurrentText(m_map.m_headingText);
-                int headingX = (int)((double)(m_map.m_compassCenterX + 47) - (double)headingWidth * 0.5);
-                int headingY = (int)((double)(m_map.m_compassCenterY + 49));
-                m_api->DrawCurrentPageText((dword)headingX, (dword)headingY, m_map.m_headingText);
+                int windWidth = (int)m_api->MeasureCurrentText(m_map.m_windSpeedText);
+                int windX = (int)((double)(m_map.m_compassCenterX + 47) - (double)windWidth * 0.5);
+                int windY = (int)((double)(m_map.m_compassCenterY + 49));
+                m_api->DrawCurrentPageText((dword)windX, (dword)windY, m_map.m_windSpeedText);
             }
         }
         m_renderService->SetRenderState(27, 0);
@@ -1286,7 +1286,7 @@ dword NAVIGATOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                     break;
                 }
                 case 21:
-                    m_ui.m_showLabels = 1;
+                    m_ui.m_hideInterface = 1;
                     break;
                 case 88:
                     m_ui.m_filterEnemies ^= 1;
@@ -1311,7 +1311,7 @@ dword NAVIGATOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
             }
             if (keyOffsetMinusOne == 4)
             {
-                m_ui.m_showLabels = 0;
+                m_ui.m_hideInterface = 0;
                 return result;
             }
             break;

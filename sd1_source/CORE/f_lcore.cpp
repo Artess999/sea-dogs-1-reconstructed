@@ -703,12 +703,12 @@ int LCORE::LoadWorldTables()
     for (int k = 0; k < count; ++k)
     {
         const char *value = idf.GetField(k, g_idfNationField);
-        g_worldTable.nations[k].nation = value ? atoi(value) : 0;
+        g_worldTable.islands[k].nation = value ? atoi(value) : 0;
         const char *name = idf.GetField(k, g_idfNameFieldIslands);
         if (name)
-            strcpy(g_worldTable.nations[k].name, name);
+            strcpy(g_worldTable.islands[k].name, name);
         else
-            strcpy(g_worldTable.nations[k].name, g_unknownNationName);
+            strcpy(g_worldTable.islands[k].name, g_unknownNationName);
     }
     idf.Close();
     return 1;

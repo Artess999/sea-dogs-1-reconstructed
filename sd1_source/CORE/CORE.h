@@ -436,7 +436,7 @@ struct CORE_ISLAND_RECORD
 struct CORE_WORLD_TABLE
 {
     dword count;                     // +0x000
-    CORE_ISLAND_RECORD nations[64];  // +0x004
+    CORE_ISLAND_RECORD islands[64];  // +0x004
 };
 
 extern CORE_WORLD_TABLE g_worldTable;

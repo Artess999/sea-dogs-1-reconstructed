@@ -347,3 +347,12 @@ folded empty-body symbol naming. Key groups:
 - The `WorldData` BSS global markers `g_uiManager`/`g_worldData` were added at
   reference addresses `0x10020778`/`0x10020810` to resolve CRT initializer
   references; datacmp matches both (668 variables, 0 issues). 
+
+
+Naming recheck in `CMainMap::ProcessButtonYes` (2026-12-21): `m_repairCost`
+was a naming-audit error. `mapparam.ini` messages 6 and 32 (`Mapparammessage6`
+and `MapMessageWeekMoney`) are the monthly/weekly crew payment ("time to pay
+the crew ... %d gold") and `UpdatePlayerHP()` supplies that payment sum, so
+the field is now `m_crewSalary` and the local is `salary`. The `gold` local
+matches `g_player->m_gold` (STATUS/TOWN `t_gold`/`s_gold*` strings confirm
+the currency is gold).

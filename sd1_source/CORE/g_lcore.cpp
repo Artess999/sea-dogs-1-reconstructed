@@ -543,8 +543,8 @@ int LCORE::LoadCharacters()
             CORE_UI_NODE *node = (CORE_UI_NODE *)iface->GetEntity(h);
             if (node)
             {
-                dword *data = ((COORDINATOR_API *)node)->GetData();
-                memcpy(data, g_coreTable.coordData, sizeof(g_coreTable.coordData));
+                dword *coordData = ((COORDINATOR_API *)node)->GetData();
+                memcpy(coordData, g_coreTable.coordData, sizeof(g_coreTable.coordData));
                 VAPI_SEND_MESSAGE_OF(iface)(iface, 3026, node->id, 0, 0);
             }
         }
@@ -929,12 +929,12 @@ int LCORE::CheckQuests()
                         if (g_worldTable.count > 0)
                         {
                             int nationIdx = 0;
-                            while (strcmp(locals.dataBuffer, g_worldTable.nations[nationIdx].name))
+                            while (strcmp(locals.dataBuffer, g_worldTable.islands[nationIdx].name))
                             {
                                 if (++nationIdx >= (int)g_worldTable.count)
                                     break;
                             }
-                            if (nationIdx < (int)g_worldTable.count && g_worldTable.nations[nationIdx].nation == found)
+                            if (nationIdx < (int)g_worldTable.count && g_worldTable.islands[nationIdx].nation == found)
                                 advance = 1;
                         }
                     }

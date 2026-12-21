@@ -15,8 +15,8 @@ target). Current RTM measurement:
 
 The six HUD/compass gate checks in `NAVIGATOR::Realize` used
 `m_ui.m_interfaceActive` (`this+0x7F3BC`) instead of the reference field at
-`this+0x7F3B8` (`m_ui.m_showLabels` in the current header; set by key 21
-keydown/keyup and zeroed in `Init`). After the map-description message 14 set
+`this+0x7F3B8` (`m_ui.m_hideInterface`; set while the hide-interface key
+is held and zeroed in `Init`). After the map-description message 14 set
 `m_interfaceActive = 1`, `Realize` skipped the compass, gauges and the city/
 board/assault buttons. Pointing the six checks at the reference field restores
 the top-left city icon, top-right compass and HUD on sea load; verified against
@@ -912,3 +912,11 @@ slots). Attempts that did not reach closure:
   optimization while keeping the reference frame layout, and causes the
   backedge `j` temp to use `ecx` (or a valid compiler configuration
   reproducing both without the global `/d2Loop` regression).
+
+
+Naming recheck in the touched methods (2026-12-21): `m_ui.m_showLabels`
+became `m_ui.m_hideInterface` (it hides the HUD while control 21 is held), and
+the compass right-hand value is the coordinator wind speed (`GetFloat(0)`,
+as in SHIP/SAIL/CANCLOUDS), so `heading`/`m_headingText`/
+`g_formatHeadingFloat` became `windSpeed`/`m_windSpeedText`/
+`g_formatWindSpeedFloat`.

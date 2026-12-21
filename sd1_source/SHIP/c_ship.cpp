@@ -1217,15 +1217,15 @@ int SHIP::LoadDef()
             if (entity)
                 entity->m_player = (dword)player;
 
-            int ammoType = 0;
+            int cannonType = 0;
             if (player->m_ship.m_goods[0] < 0)
-                ammoType = 1;
+                cannonType = 1;
             if (player->m_ship.m_goods[0] + player->m_ship.m_goods[1] < 0)
-                ammoType = 2;
+                cannonType = 2;
             player->GetStat(1);
 
             m_api->Send_Message(0x0E, (dword)m_cannonId, m_id, g_strCannonLinkEventFormat, rec->m_subtype, 12,
-                                &linkValues[0].f, 12, &linkValues[3].f, ammoType, 0.3f, 1.0f);
+                                &linkValues[0].f, 12, &linkValues[3].f, cannonType, 0.3f, 1.0f);
             linkValues[0].d = 0;
             linkValues[1].d = 0;
             linkValues[2].d = 0;
@@ -1306,15 +1306,15 @@ int SHIP::LoadDef()
                     entity->m_flags = (rec->m_subtype == 0xDC || rec->m_subtype == 0xE0) ? 0x812u : 0x81Au;
                     if (m_alphablenderHandle >= 0)
                     {
-                        ALPHABLENDER_ITEM_API *alpha = (ALPHABLENDER_ITEM_API *)m_api->Send_Message(
+                        ALPHABLENDER_ITEM_API *alphaBlender = (ALPHABLENDER_ITEM_API *)m_api->Send_Message(
                             0x10002, (dword)m_alphablenderHandle, m_id, (char *)"l", (dword)m_alphablenderData);
-                        if (alpha)
+                        if (alphaBlender)
                         {
-                            alpha->Load(entity->m_meshHandle);
-                            if (alpha->GetCount())
+                            alphaBlender->Load(entity->m_meshHandle);
+                            if (alphaBlender->GetCount())
                             {
-                                alpha->SetMatrix((ALPHABLENDER_MATRIX *)&entity->m_matrix);
-                                alpha->ComputeBounds();
+                                alphaBlender->SetMatrix((ALPHABLENDER_MATRIX *)&entity->m_matrix);
+                                alphaBlender->ComputeBounds();
                             }
                         }
                     }
@@ -1419,11 +1419,11 @@ int SHIP::LoadDef()
         {
             entity->m_player = (dword)m_player;
             entity->m_ownerShipId = m_id;
-            int owner = entry->m_ownerIndex;
-            if (owner == 0)
+            int ownerIndex = entry->m_ownerIndex;
+            if (ownerIndex == 0)
                 m_api->LinkEntity(entity->m_entityId, m_id);
             else
-                m_api->LinkEntity(entity->m_entityId, (dword)m_entries[owner].m_entityId);
+                m_api->LinkEntity(entity->m_entityId, (dword)m_entries[ownerIndex].m_entityId);
         }
     }
 

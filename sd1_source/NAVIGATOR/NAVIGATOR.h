@@ -531,7 +531,7 @@ public:
     int m_previousTargetId;            // outer 0x07BB40 rel +0x15438
     int m_selectedTargetId;            // outer 0x07BB44 rel +0x1543C
     char m_speedText[0x100];           // outer 0x07BB48 rel +0x15440
-    char m_headingText[0x100];         // outer 0x07BC48 rel +0x15540
+    char m_windSpeedText[0x100];       // outer 0x07BC48 rel +0x15540
     char m_ammoText[0x100];            // outer 0x07BD48 rel +0x15640
     char m_chargeText[0x100];          // outer 0x07BE48 rel +0x15740
     NAV_PANEL_BAR m_panelBars[4];      // outer 0x07BF48 .. 0x07C067
@@ -637,7 +637,7 @@ public:
     float m_camZ;                               // outer 0x07F3AC rel +0x01214
     int m_targetMode;                           // outer 0x07F3B0 rel +0x01218
     int m_fantomCount;                          // outer 0x07F3B4 rel +0x0121C
-    int m_showLabels;                           // outer 0x07F3B8 rel +0x01220
+    int m_hideInterface;                        // outer 0x07F3B8 rel +0x01220; hide HUD while control 21 is held
     int m_interfaceActive;                      // outer 0x07F3BC rel +0x01224
     float m_zoom;                               // outer 0x07F3C0 rel +0x01228
     NAV_ZOOM_RECT m_zoomIn;                     // outer 0x07F3C4 rel +0x0122C

@@ -284,7 +284,7 @@ extern char g_formatDecimalInt[3];
 // ref 0x100159ec
 extern char g_formatSpeedFloat[5];
 // ref 0x100159f4
-extern char g_formatHeadingFloat[5];
+extern char g_formatWindSpeedFloat[5];
 // ref 0x100159fc
 extern char g_target2SoundName[8];
 // ref 0x10015a04

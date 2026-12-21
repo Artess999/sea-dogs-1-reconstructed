@@ -369,19 +369,19 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
                     if (m_crewAngryFlag != 0 && week != 0)
                     {
                         TryBunt();
-                        m_repairCost = UpdatePlayerHP();
+                        m_crewSalary = UpdatePlayerHP();
                         int msgIndex = (int)SetReputationMessage();
-                        sprintf(buffer, m_messages[msgIndex].text, m_repairCost);
+                        sprintf(buffer, m_messages[msgIndex].text, m_crewSalary);
                         SetMessages(1, 0x20, buffer);
                     }
                 }
             }
             else
             {
-                m_repairCost = UpdatePlayerHP();
+                m_crewSalary = UpdatePlayerHP();
                 g_playerMonth = g_player->m_time.dateParts[4];
                 int msgIndex = (int)SetReputationMessage();
-                sprintf(work, m_messages[6].text, m_repairCost);
+                sprintf(work, m_messages[6].text, m_crewSalary);
                 SetMessages(0, 0, 0);
                 SetMessages(1, 6, work);
             }

@@ -265,3 +265,12 @@ the original `backup/MODULES/SHIP.dll` with the live game:
    `CANNON::m_preserveReload` so reload progress restored from the save is kept
    instead of reloading all guns and consuming 9/28/28 cannonballs on load
    (`291 -> 282`, `251 -> 223`, `262 -> 234`).
+
+
+Naming recheck in `SHIP::LoadDef` (2026-12-21): the local passed as the last
+long of the `lsslff` cannon link event and read as `cannonType` by CANNON was
+`ammoType`; renamed to `cannonType` (matches CANNON's receiver name and the
+`CANNON::AddCannon(..., long wtype, ...)` canonical trace string). The
+alphablender pointer local is now `alphaBlender`, and the def-tree owner index
+local is `ownerIndex`. `SHIP::ProcessMessage(BYTE *pData)` already uses the
+canonical parameter name from its reference trace string.

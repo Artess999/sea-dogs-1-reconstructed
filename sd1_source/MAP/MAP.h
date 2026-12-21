@@ -706,7 +706,7 @@ public:
     int m_selectedNation;
     int m_anchorExpireDay;
     int m_pendingMessage;
-    int m_repairCost;
+    int m_crewSalary;  // monthly crew payment due (gold)
     int m_crewAngryFlag;
     char m_armadaLabel[0x100];
     char m_fleetLabel[0x100];
