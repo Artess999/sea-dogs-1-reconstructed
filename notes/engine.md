@@ -344,6 +344,15 @@ differences are compiler tie-breaks and implementation-detail residues.
     filter reads `g_server.m_layerPtrs[i]->m_shareMode` directly, matching the
     reference register setup. The name matches the reference trace string
     `SERVER::Execute()`.
+  - `DirectDrawErrorMessage` (`0x407D20`) now matches the reference at 100%:
+    all 107 switch labels use the canonical `DDERR_*` names from `ddraw.h` in
+    the reference's alphabetical case-body order (`DD_OK` last). The previous
+    numeric-value order returned identical strings for all tested codes, but
+    VC6 lays out the case blocks and jump-table targets in source order, so the
+    layout differed. Mapping was verified by tracing the reference and our
+    build over 1030 error codes (0 differences). The function/parameter names
+    are not present in reference strings; semantic `DirectDrawErrorMessage` /
+    `errorCode` remain.
   - `CSOUND` now reads the sound/music enable flags and volumes from
     `g_server.m_config` (`soundOff`, `musicOff`, `soundVolume`, `musicVolume`,
     reference `0x7C5514..0x7C5520`), matching the config block written by the
@@ -372,8 +381,8 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **79.18%**, Progress **79.18%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 308 of 553 total rows (296 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **79.19%**, Progress **79.19%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 309 of 553 total rows (297 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -385,7 +394,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 79.18%**: every body has a recompiled counterpart and
+- **Function accuracy 79.19%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
