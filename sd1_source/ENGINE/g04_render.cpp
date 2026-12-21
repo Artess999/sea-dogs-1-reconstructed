@@ -941,9 +941,7 @@ int ENGINE::ReleaseSpriteDC(int index, HDC hdc)
     if (index < -1 || index >= 0x400)
         return index;
 
-    IDirectDrawSurface4 *surface = 0;
-    if (index >= 0)
-        surface = (IDirectDrawSurface4 *)m_sprites[index];
+    IDirectDrawSurface4 *surface = (IDirectDrawSurface4 *)m_sprites[index];
     if (surface != 0)
         return surface->ReleaseDC(hdc);
     return m_renderSurface->ReleaseDC(hdc);
