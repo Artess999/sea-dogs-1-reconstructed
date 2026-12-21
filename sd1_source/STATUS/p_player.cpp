@@ -29,7 +29,7 @@ int STATUS_PLAYER::UpdateExperience(int delta)
             cur->m_rankNum = newRankNum;
             int step = 0;
             int stepLimit = newRankNum + 1;
-            cur->m_timeUpdated = 1;
+            cur->m_levelUpPending = 1;
             int stepThreshold = 3000;
             int newNextRank = 0;
             if (stepLimit > 0)

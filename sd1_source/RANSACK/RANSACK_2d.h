@@ -140,7 +140,7 @@ public:
     void SetScrollPos(int position);                                        // 0x1000DFF0
     void SetScrollRange(int position, int minPos, int maxPos);              // 0x1000E070
 
-    virtual void GetCallback();                                         // slot 1 0x1000A7A0
+    virtual void Update();                                              // slot 1 0x1000A7A0
     virtual int Process(POINT *pt, int event, int wParam, int lParam);  // slot 2 0x1000E0D0
     virtual void SetActive(int active);                                 // slot 4 0x1000DEA0
 

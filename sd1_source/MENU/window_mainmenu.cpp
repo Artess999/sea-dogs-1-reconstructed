@@ -27,13 +27,13 @@ struct MENU_GAME_SHIP_RIG_BLOCK
 struct MENU_GAME_SHIP_STATE
 {
     byte pad_000[0x518];                  // +0x000 .. +0x517
-    int m_hitPoints;                      // +0x518 hull hit points
-    int m_hullPoints;                     // +0x51C copied from +0x518
+    int m_hullMax;                        // +0x518 hull hit points
+    int m_hullCur;                        // +0x51C copied from +0x518
     float m_hullRatio;                    // +0x520 set to 1.0f
-    int unk_524;                          // +0x524
-    int unk_528;                          // +0x528
-    int unk_52C;                          // +0x52C copied from +0x524
-    int unk_530;                          // +0x530 set to 1.0f (float bits)
+    int m_crewMax;                        // +0x524
+    int m_minCrew;                        // +0x528
+    int m_crewCur;                        // +0x52C copied from +0x524
+    int m_crewRatio;                      // +0x530 set to 1.0f (float bits)
     byte pad_534[0x7EC - 0x534];          // +0x534 .. +0x7EB
     MENU_GAME_SHIP_RIG_BLOCK m_rigBlock;  // +0x7EC .. +0x83B
 };
@@ -172,7 +172,7 @@ int MainMenuWindow::Input(int msg, int wParam, int lParam)
                 {
                     MenuButton *button = (MenuButton *)m_buttonSlots[m_currentButton].m_widget;
                     button->m_clickCode = 1;
-                    button->GetCallback();
+                    button->Update();
                 }
                 break;
 
@@ -241,7 +241,7 @@ int __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
                 MenuButton *oldButton = (MenuButton *)window->m_buttonSlots[previous].m_widget;
                 if (oldButton->m_state == 1)
                     oldButton->m_state = 0;
-                oldButton->GetCallback();
+                oldButton->Update();
             }
         }
     }
@@ -273,10 +273,10 @@ int __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
                     if (g_gameObject)
                     {
                         MENU_GAME_SHIP_STATE *ship = reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject);
-                        ship->m_hullPoints = ship->m_hitPoints;
+                        ship->m_hullCur = ship->m_hullMax;
                         ship->m_hullRatio = 1.0f;
-                        ship->unk_52C = ship->unk_524;
-                        ship->unk_530 = 0x3F800000;
+                        ship->m_crewCur = ship->m_crewMax;
+                        ship->m_crewRatio = 0x3F800000;
                         memset(&ship->m_rigBlock, 0, 0x50);
                     }
                     result = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3014, 5, 0, 0);
@@ -338,10 +338,10 @@ void __fastcall MainMenuConfirmNotify(int data, int button)
             if (g_gameObject)
             {
                 MENU_GAME_SHIP_STATE *ship = reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject);
-                ship->m_hullPoints = ship->m_hitPoints;
+                ship->m_hullCur = ship->m_hullMax;
                 ship->m_hullRatio = 1.0f;
-                ship->unk_52C = ship->unk_524;
-                ship->unk_530 = 0x3F800000;
+                ship->m_crewCur = ship->m_crewMax;
+                ship->m_crewRatio = 0x3F800000;
                 memset(&ship->m_rigBlock, 0, 0x50);
             }
             VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3014, 5, 0, 0);

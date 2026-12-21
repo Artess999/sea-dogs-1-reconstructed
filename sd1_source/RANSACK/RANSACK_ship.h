@@ -31,17 +31,20 @@ struct RANSACK_SHIP_COMPONENT
 struct RANSACK_SHIP_BLOCK_4D4
 {
     dword unk_000;          // +0x4D4
-    char m_typeName[0x20];  // +0x4D8 localized type/name shown on screen
+    char m_shipName[0x20];  // +0x4D8 localized type/name shown on screen
     char m_filename[0x20];  // +0x4F8 ship model filename
     int m_hitPoints;        // +0x518 hull hit points
-    int unk_51C;            // +0x51C
+    int m_hullCur;          // +0x51C
     float m_hullRatio;      // +0x520 hull condition fraction
     int m_crewMax;          // +0x524
-    int unk_528;            // +0x528
+    int m_minCrew;          // +0x528
     int m_crewCur;          // +0x52C
-    int unk_530;            // +0x530
-    char m_name[0x100];     // +0x534 ship name string
-    byte unk_634[0x18C];    // +0x634 .. +0x7BF
+    float m_crewRatio;      // +0x530
+    char m_ammoName[0x20];  // +0x534 .. +0x553 ammo string (Cannonballs/Grapes/...)
+    int m_weaponIndex;      // +0x554
+    byte unk_558[8];        // +0x558 .. +0x55F
+    int m_goods[128];       // +0x560 .. +0x75F
+    byte unk_760[0x60];     // +0x760 .. +0x7BF
     int m_shipClass;        // +0x7C0 prize-ship limit / fleet value
 };
 

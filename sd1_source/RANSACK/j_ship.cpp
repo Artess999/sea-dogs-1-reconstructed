@@ -254,7 +254,7 @@ void RansackShipExchange::UpdateShipDisplay(void *shipPtr)
     RansackBlitRect((int)m_screenSurface, image, &m_shipSpriteRect, 0);
     g_api2d->ReleaseSprite((dword)image);
 
-    m_editCenterSName->SetText(ship->m_stats.m_typeName);
+    m_editCenterSName->SetText(ship->m_stats.m_shipName);
 
     int index = g_worldData->FindShip(ship->m_stats.m_filename);
     char *name = (index >= 0) ? m_shipNames[index] : g_emptyShipTypeName;
@@ -288,7 +288,7 @@ void RansackShipExchange::Show()
     BOOL enablePrize = 1;
     if (!current->m_prizeShip)
         enablePrize = 0;
-    if (current->m_stats.unk_528 + static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_stats.unk_528
+    if (current->m_stats.m_minCrew + static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_stats.m_minCrew
         > current->m_stats.m_crewCur + static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_stats.m_crewCur)
     {
         m_takePrizeFlag = 1;
@@ -359,7 +359,7 @@ int RansackShipExchange::UpdateShipInfo(void *shipPtr, int side)
     RansackDrawText(g_ransackFont, m_statTexts[14].m_fontName, m_statTexts[14].m_fontSize, (int)m_screenSurface,
                     xOffset + m_statTexts[14].m_x, m_statTexts[14].m_y, (int)m_statTexts[14].m_flags, 1,
                     m_statTexts[14].m_color, g_strFormatStr_11,
-                    static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_stats.m_typeName);
+                    static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_stats.m_shipName);
 
     strcpy(source, g_strRanShipHp);
     g_ransackPath->ResolveTemplate(source);
@@ -439,7 +439,7 @@ int RansackShipExchange::Input(int event, int wParam, int lParam)
     if (event == 256 && wParam == 27)
     {
         m_buttonSlots[0].m_widget->m_dragStep = 1;
-        m_buttonSlots[0].m_widget->GetCallback();
+        m_buttonSlots[0].m_widget->Update();
     }
     m_ui2d->ProcessEvent(&pt, event, wParam, lParam);
     return 1;
@@ -506,8 +506,8 @@ int RansackShipExchange::SwapShips()
 
     m_host->Send_Message(0x7EB, m_host->FindEntityByName(g_strNavigator, 0), 0, g_strL, targetObject->m_navHandle);
     m_host->Send_Message(0x7EC, targetObject->m_navHandle, 0, g_strS,
-                         (dword)(strlen(static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_stats.m_name) + 1),
-                         static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_stats.m_name);
+                         (dword)(strlen(static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_stats.m_ammoName) + 1),
+                         static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_stats.m_ammoName);
 
     m_host->Send_Message(0x7EA, m_host->FindEntityByName(g_strCameraFollow, 0), 0, g_strLl_2, 0,
                          static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_shipId);
@@ -609,7 +609,7 @@ void __fastcall RansackShipExchangeButtonNotify(RansackButton *button, RansackSh
                 if (dragStep)
                 {
                     self->m_editDesc->m_topLine--;
-                    self->m_editDesc->GetCallback();
+                    self->m_editDesc->Update();
                     self->m_redraw = 1;
                     return;
                 }
@@ -619,7 +619,7 @@ void __fastcall RansackShipExchangeButtonNotify(RansackButton *button, RansackSh
                 if (dragStep)
                 {
                     self->m_editDesc->m_topLine++;
-                    self->m_editDesc->GetCallback();
+                    self->m_editDesc->Update();
                     self->m_redraw = 1;
                     return;
                 }
@@ -710,11 +710,11 @@ void __fastcall RansackShipExchangeButtonNotify(RansackButton *button, RansackSh
                     fleet->RemoveSlot(prize);
                     fleet->AddShip(g_targetShip);
 
-                    if (prize->m_stats.m_crewCur < prize->m_stats.unk_528)
+                    if (prize->m_stats.m_crewCur < prize->m_stats.m_minCrew)
                     {
-                        int adjusted = prize->m_stats.m_crewCur - prize->m_stats.unk_528
+                        int adjusted = prize->m_stats.m_crewCur - prize->m_stats.m_minCrew
                                        + static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_stats.m_crewCur;
-                        prize->m_stats.m_crewCur = prize->m_stats.unk_528;
+                        prize->m_stats.m_crewCur = prize->m_stats.m_minCrew;
                         static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_stats.m_crewCur = adjusted;
                     }
 

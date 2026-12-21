@@ -42,7 +42,7 @@ dword CLogBook::Init()
         m_backgroundSurface = LoadTextureName(g_path->GetString(g_strLogBook, g_strBackground), g_scratchBuffer);
         m_offsetX = 0;
         m_offsetY = 0;
-        m_wrapper->SetCallback(0, 0);
+        m_wrapper->SetMousePosition(0, 0);
         m_screenRect = g_screenRect;
         m_canvasSurface = CreateSurface(&m_screenRect);
         dword copySurface = CreateSurface(&m_screenRect);
@@ -91,10 +91,10 @@ dword CLogBook::Init()
 
         m_editPage1 = STATUS_CreateEdit(g_strLogBook_3, g_strEditPage1, m_backgroundSurface, 0,
                                         (int)CLogBook::EditHelpCallback, this, m_wrapper);
-        m_editPage1->SetScrollOffset(0);
+        m_editPage1->SetInputEnabled(0);
         m_editPage2 = STATUS_CreateEdit(g_strLogBook_4, g_strEditPage2, m_backgroundSurface, 0,
                                         (int)CLogBook::EditHelpCallback, this, m_wrapper);
-        m_editPage2->SetScrollOffset(0);
+        m_editPage2->SetInputEnabled(0);
 
         STATUS_CreateText(g_strLogBook_5, g_strTitle0, m_backgroundSurface, &m_titles[0]);
         for (int j = 1; j < 0x40; ++j)
@@ -137,7 +137,7 @@ dword CLogBook::Start()
         }
         if (m_questText)
             free(m_questText);
-        m_questText = LoadQuestText(g_strResourceQuestsEnglishQst);
+        m_questText = LoadFile(g_strResourceQuestsEnglishQst);
         ListPages(m_questText);
         m_firstLine = (m_lineCount > 0) ? m_lineCount + 0x14 : 0;
         SetCurrentQuest(0);
@@ -162,9 +162,9 @@ dword CLogBook::Start()
 }
 
 // 0x10001E50
-char *CLogBook::LoadQuestText(const char *name)
+char *CLogBook::LoadFile(char *filename)
 {
-    HANDLE h = CreateFileA(name, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    HANDLE h = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (h == INVALID_HANDLE_VALUE)
         return 0;
     DWORD size = GetFileSize(h, 0);
@@ -328,7 +328,7 @@ dword CLogBook::Realize()
         {
             BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
             m_wrapper->UpdateAll();
-            dword *flags = g_player->m_pFlags;
+            dword *flags = g_player->m_pMarqueStates;
             if (flags)
             {
                 char *texts[5] = {m_textNeutral, m_textKeyName, m_textHostile, m_textAccepted, m_textNotAccepted};

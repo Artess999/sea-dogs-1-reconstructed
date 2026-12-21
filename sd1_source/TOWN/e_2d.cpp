@@ -163,7 +163,7 @@ int TWN_2D::Reset()
     for (int i = 0; i < count; ++i)
     {
         m_widgets[i]->m_result = 0;
-        m_widgets[i]->GetCallback();
+        m_widgets[i]->Update();
         count = m_widgetCount;
     }
     m_closeFlag = 0;
@@ -192,7 +192,7 @@ int TWN_2D::SetModal(int mode)
             for (int i = 0; i < count; ++i)
             {
                 m_widgets[i]->m_result = 0;
-                m_widgets[i]->GetCallback();
+                m_widgets[i]->Update();
                 count = m_widgetCount;
             }
             m_closeFlag = 0;
@@ -220,7 +220,7 @@ int TWN_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         for (int i = 0; i < m_widgetCount; ++i)
         {
             m_widgets[i]->m_result = 0;
-            m_widgets[i]->GetCallback();
+            m_widgets[i]->Update();
         }
         m_closeFlag = 0;
     }

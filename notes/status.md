@@ -21,7 +21,7 @@ present).
 | rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 79 rows raw 100%, 162 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1077 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CCustomControl` `0x1001df48` |
+| `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
 | `.text` | accepted/analysis parity `.text 0x1b22a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
 | target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, `ldflags` = `[]`; `libs` unchanged (empty) |
@@ -78,19 +78,19 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `?v9@UI_PANEL@@UAEXXZ`; `0x1000a8f0` is the folded `{ return 1; }` stub
   `?Stop@CSShip@@UAEKXZ`; `CControl::SetEnabled`/`PointInRect` etc. resolve
   by actual PDB public name. `0x100128e0`/`0x10013500` are the folded
-  `ret 4`/`ret` helpers (`CCustomControl::SetEnabled`,
-  `CCustomControl::Update`); the empty `STATUS_DrawFrame`,
+  `ret 4`/`ret` helpers (`CScroll::SetEnabled`,
+  `CScroll::Update`); the empty `STATUS_DrawFrame`,
   `STATUS_PATH`/`STATUS_UI_MANAGER` dtor stubs and `CSChest::Scroll_Tovar`
   are extra our-side stubs not referenced by reference bodies.
 - **Shared headers:** `CControl`/`CButton`/`CEdit` come from `COMMON_H/ui_controls.h`
   (shared with `MAP`; `UI_FONT_TYPE` selects `STATUS_FONT`); `STATUS_FONT`
   remains module-local.
 - **Layout:** `STATUS_PLAYER` exact flat offsets (date/profile/ship/goods/
-  block/slots), `STATUS_TAVERN_INFO` + `STATUS_TAVERN_LIST` (`m_tavernList` at
+  block/slots), `STATUS_TAVERN_INFO` + `STATUS_TAVERN_LIST` (`m_pWorldTable` at
   `+0x9C`), `STATUS_IDF` (`0x222C0` bytes), per-panel objects
   (`CLogBook` `0x19EB0`, `CSChest`, `CSGoods`, `CSShip` `0x1AB44`,
   `CSStuff`), control classes (`CControl`/`CButton`/`CEdit`/
-  `CCustomControl`), `STATUS_UI_WRAPPER` (`0x838`), `STATUS_UI_MANAGER`
+  `CScroll`), `STATUS_UI_WRAPPER` (`0x838`), `STATUS_UI_MANAGER`
   (`0x50`), engine API slot tables. `g_field24088`/`g_field2563C`/
   `g_field25644` are typed `int *` pointers into the player record;
   `g_field25F28..4C` are 4-byte string buffers.
@@ -102,7 +102,7 @@ Catalogue/name decisions checked against the reference PE and PDB:
   inlining; `CLogBook::Init/Start/SetCurrentQuest/ListPages/Realize/Execute/
   ProcessMessage/NewPage/ButtonCallback/EditHelpCallback` have the reference
   `try`/`catch (int e)` (`g_log->v01(&e)` + string) / `catch (...)` rethrow
-  handlers. `CCustomControl::UpdateThumb` calls the virtual `SetEnabled`
+  handlers. `CScroll::UpdateThumb` calls the virtual `SetEnabled`
   normally (no raw vtable cast); all raw pointer-in-int/cast hacks were
   removed (`(void)` casts, `*(int *)` global hacks, `const_cast` only for
   CutToken's const source return).

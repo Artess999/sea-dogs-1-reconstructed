@@ -2063,7 +2063,7 @@ float g_fontScale;
 // GLOBAL: STATUS 0x1002563c
 int *g_playerCrewPtr;
 // GLOBAL: STATUS 0x10025644
-int *g_playerMonthPtr;
+int *g_playerRankNumPtr;
 // GLOBAL: STATUS 0x10025658
 int g_typeImages[64];
 // GLOBAL: STATUS 0x10025bd4
@@ -2257,7 +2257,7 @@ char g_crewAmountEmptyText[4];
 // ?SetCurrentQuest@CLogBook@@QAEKJ@Z
 
 // FUNCTION: STATUS 0x10001e50 SYMBOL
-// ?LoadQuestText@CLogBook@@QAEPADPBD@Z
+// ?LoadFile@CLogBook@@QAEPADPAD@Z
 
 // FUNCTION: STATUS 0x10001f20 SYMBOL
 // ?ListPages@CLogBook@@QAEXPAD@Z
@@ -2377,7 +2377,7 @@ char g_crewAmountEmptyText[4];
 // ?STATUS_EditTextCallback@@YIXPAVCEdit@@PAVUI_PANEL@@@Z
 
 // FUNCTION: STATUS 0x10006c90 SYMBOL
-// ?STATUS_CreateScroll@@YIPAVCCustomControl@@PBD0HPAVSTATUS_UI_WRAPPER@@HPAXH2@Z
+// ?STATUS_CreateScroll@@YIPAVCScroll@@PBD0HPAVSTATUS_UI_WRAPPER@@HPAXH2@Z
 
 // FUNCTION: STATUS 0x10006cf0 SYMBOL
 // ?STATUS_FindShipIndex@@YIHPAUSTATUS_PLAYER@@@Z
@@ -2461,7 +2461,7 @@ char g_crewAmountEmptyText[4];
 // ?EditHelpCallback@CSGoods@@SIXPAVCEdit@@PAD@Z
 
 // FUNCTION: STATUS 0x10009840 SYMBOL
-// ?Scroll_Tovar@CSGoods@@SIXPAVCCustomControl@@PAD@Z
+// ?Scroll_Tovar@CSGoods@@SIXPAVCScroll@@PAD@Z
 
 // FUNCTION: STATUS 0x10009a10 SYMBOL
 // ?NewTovarSelect@CSGoods@@QAEXJ@Z
@@ -2521,7 +2521,7 @@ char g_crewAmountEmptyText[4];
 // ?Start@CSStuff@@UAEKXZ
 
 // FUNCTION: STATUS 0x1000cc70 SYMBOL
-// ?GetSkills@CSStuff@@SGXIPAJ0@Z
+// ?GetSkills@CSStuff@@SGXJPAJ0@Z
 
 // FUNCTION: STATUS 0x1000ccd0 SYMBOL
 // ?DrawSkills@CSStuff@@QAEXXZ
@@ -2638,7 +2638,7 @@ char g_crewAmountEmptyText[4];
 // ?SetIntText@CEdit@@QAEHH@Z
 
 // FUNCTION: STATUS 0x1000f850 SYMBOL
-// ?SetScrollOffset@CEdit@@QAEHH@Z
+// ?SetInputEnabled@CEdit@@QAEHH@Z
 
 // FUNCTION: STATUS 0x1000f860 SYMBOL
 // ?Update@CEdit@@UAEXXZ
@@ -2710,7 +2710,7 @@ char g_crewAmountEmptyText[4];
 // ?ReleaseWidgets@STATUS_UI_WRAPPER@@QAEXXZ
 
 // FUNCTION: STATUS 0x100111f0 SYMBOL
-// ?SetCallback@STATUS_UI_WRAPPER@@QAEXKK@Z
+// ?SetMousePosition@STATUS_UI_WRAPPER@@QAEXKK@Z
 
 // FUNCTION: STATUS 0x10011210 SYMBOL
 // ?CreateButton@STATUS_UI_WRAPPER@@QAEPAVCButton@@KPAUtagRECT@@HHKK@Z
@@ -2719,7 +2719,7 @@ char g_crewAmountEmptyText[4];
 // ?CreateEdit@STATUS_UI_WRAPPER@@QAEPAVCEdit@@KPAUtagRECT@@PAVSTATUS_FONT@@PBDHKHH@Z
 
 // FUNCTION: STATUS 0x10011400 SYMBOL
-// ?CreateCustomControl@STATUS_UI_WRAPPER@@QAEPAVCCustomControl@@KPAUtagRECT@@HHH@Z
+// ?CreateCustomControl@STATUS_UI_WRAPPER@@QAEPAVCScroll@@KPAUtagRECT@@HHH@Z
 
 // FUNCTION: STATUS 0x100114f0 SYMBOL
 // ?RemoveWidget@STATUS_UI_WRAPPER@@QAEHPAVCControl@@@Z
@@ -2761,31 +2761,31 @@ char g_crewAmountEmptyText[4];
 // ?MeasureFont@STATUS_FONT@@QAEXHPBDPAH1@Z
 
 // FUNCTION: STATUS 0x10012810 SYMBOL
-// ??1CCustomControl@@QAE@XZ
+// ??1CScroll@@QAE@XZ
 
 // FUNCTION: STATUS 0x10012830 SYMBOL
-// ??0CCustomControl@@QAE@XZ
+// ??0CScroll@@QAE@XZ
 
 // FUNCTION: STATUS 0x10012850 SYMBOL
-// ?Setup@CCustomControl@@QAEHKPAUtagRECT@@KKK@Z
+// ?Setup@CScroll@@QAEHKPAUtagRECT@@KKK@Z
 
 // FUNCTION: STATUS 0x100128e0 SYMBOL
-// ?SetEnabled@CCustomControl@@UAEXK@Z
+// ?SetEnabled@CScroll@@UAEXK@Z
 
 // FUNCTION: STATUS 0x100128f0 SYMBOL
-// ?UpdateThumb@CCustomControl@@QAEXXZ
+// ?UpdateThumb@CScroll@@QAEXXZ
 
 // FUNCTION: STATUS 0x10012a10 SYMBOL
-// ?SetPageSize@CCustomControl@@QAEXH@Z
+// ?SetPageSize@CScroll@@QAEXH@Z
 
 // FUNCTION: STATUS 0x10012a30 SYMBOL
-// ?SetPos@CCustomControl@@QAEXH@Z
+// ?SetPos@CScroll@@QAEXH@Z
 
 // FUNCTION: STATUS 0x10012ab0 SYMBOL
-// ?SetRange@CCustomControl@@QAEXHHH@Z
+// ?SetRange@CScroll@@QAEXHHH@Z
 
 // FUNCTION: STATUS 0x10012b10 SYMBOL
-// ?ProcessMessage@CCustomControl@@UAEKPAHKKK@Z
+// ?ProcessMessage@CScroll@@UAEKPAHKKK@Z
 
 // FUNCTION: STATUS 0x10012b20 SYMBOL
 // ?RegisterApi2D@@YIXPAVAPI2D@@@Z
@@ -2851,7 +2851,7 @@ char g_crewAmountEmptyText[4];
 // ??0STATUS_UI_MANAGER@@QAE@XZ
 
 // FUNCTION: STATUS 0x10013500 SYMBOL
-// ?Update@CCustomControl@@UAEXXZ
+// ?Update@CScroll@@UAEXXZ
 
 // FUNCTION: STATUS 0x10013510 SYMBOL
 // ?Add@STATUS_UI_MANAGER@@QAEXPAVUI_PANEL@@@Z
@@ -2915,7 +2915,7 @@ class CButton {};
 class CEdit {};
 
 // VTABLE: STATUS 0x1001df48
-class CCustomControl {};
+class CScroll {};
 
 // Library (CRT) functions after the module code range.
 // LIBRARY: STATUS 0x10013aa0 SYMBOL

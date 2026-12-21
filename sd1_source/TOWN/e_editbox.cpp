@@ -107,7 +107,7 @@ void TWN_EDITBOX::SetScrollRange(int position, int minPos, int maxPos)
     UpdateScrollBar();
 }
 
-void TWN_EDITBOX::GetCallback()
+void TWN_EDITBOX::Update()
 {
 }
 

@@ -19,7 +19,7 @@
     `TWN_NullSub1`.
   - `a_idf.cpp` - `TWN_IDF`.
   - `b_data.cpp` - `TWN_DATA` constructors/destructor, all IDF loaders,
-    `FindShip`/`FindNation`, `TWN_FindShipIndex`.
+    `FindShip`/`FindIsland`, `TWN_FindShipIndex`.
   - `b_fill.cpp`, `b_layout.cpp` - `TWN_FillRect`, layout rect helpers.
   - `c_control.cpp`, `c_widget.cpp`, `c_win.cpp`, `e_editbox.cpp` - controls,
     buttons, text panels, window/messagebox, edit box.
@@ -90,7 +90,7 @@ Build warnings (expected, matching reference shapes):
 - `TWN_GAME_SHIP` needs `pad_3D4` between `items[128]` and `field_3D8` so
   `field_3D8` is at +0x3D8, `islandName` +0x468, `filename` +0x4F8,
   `field_83C` +0x83C, `field_860` +0x860 and `field_A40` +0xA40.
-  The four methods `FleetRemove`, `UpdateExperience`, `FleetAssign`, `TWN_ShipCalc`
+  The four methods `FleetRemove`, `UpdateExperience`, `FleetAssign`, `GetSkill`
   are plain thiscall members (`ecx=ship`, stack arg, `retn 4`); a `__fastcall`
   member would move the argument to `edx` and is wrong.
 - `TWN_TRADE` has 21 `TWN_UI_FORMAT` slots at +0x60.. and 64 title slots
@@ -105,7 +105,7 @@ Build warnings (expected, matching reference shapes):
 - `TWN_TEXTPANEL::OnEvent` starts at 0x1000E710 (35 bytes); IDA's split at
   0x1000E716 is the interior after the leading `mov eax,[ecx+0x1990]`.
 - `0x1000E9D0` (`nullsub_1`) and `0x10010DF0` (`nullsub_4`) are folded empty
-  bodies in the reference; they are catalogued as `TWN_EDITBOX::GetCallback`
+  bodies in the reference; they are catalogued as `TWN_EDITBOX::Update`
   and `TWN_EDITBOX::SetActive` respectively (as in the RANSACK catalogue).
 - `0x10007BD0` and `0x10007BF0` are the compiler-generated `$E4` / `$E2`
   initializer/atexit thunks for the global `unk_1001DC20` UI manager.
@@ -224,7 +224,7 @@ Rows below 70% (all verified as above):
 | 0x10006830 | `TWN_SHIPYARD::MouseMove` | 51.49% |
 | 0x1000c9b0 | `TWN_TRADE::Input` | 52.93% |
 | 0x10002220 | `TWN_GAME_SHIP::UpdateExperience` | 53.40% |
-| 0x10002400 | `TWN_GAME_SHIP::TWN_ShipCalc` | 55.88% |
+| 0x10002400 | `TWN_GAME_SHIP::GetSkill` | 55.88% |
 | 0x1000cdb0 | `TWN_TRADE::ChangeQuantity` | 55.94% |
 | 0x10008410 | `TWN_SwitchScreen` | 56.60% |
 | 0x10006940 | `TWN_SHIPYARD::Input` | 56.92% |

@@ -1685,7 +1685,7 @@ void * g_selectedShip;
 // GLOBAL: TOWN 0x1001f544
 dword g_goldPtr;
 // GLOBAL: TOWN 0x1001f548
-int * g_monthCountPtr;
+int * g_shipRankNumPtr;
 // GLOBAL: TOWN 0x1001f54c
 void * g_crewCurPtr;
 // GLOBAL: TOWN 0x1001f550
@@ -1862,7 +1862,7 @@ word g_pathPrefixWordB;
 // ?FleetAssign@TWN_GAME_SHIP@@QAEHPAU1@@Z
 
 // FUNCTION: TOWN 0x10002400 SYMBOL
-// ?TWN_ShipCalc@TWN_GAME_SHIP@@QAEHI@Z
+// ?GetSkill@TWN_GAME_SHIP@@QAEHI@Z
 
 // FUNCTION: TOWN 0x10002460 SYMBOL
 // ??0TWN_DATA@@QAE@XZ
@@ -1889,7 +1889,7 @@ word g_pathPrefixWordB;
 // ?FindShip@TWN_DATA@@QAEHPBD@Z
 
 // FUNCTION: TOWN 0x10003640 SYMBOL
-// ?FindNation@TWN_DATA@@QAEHPBD@Z
+// ?FindIsland@TWN_DATA@@QAEHPBD@Z
 
 // FUNCTION: TOWN 0x100036a0 SYMBOL
 // ?LoadSkills@TWN_DATA@@QAEHXZ
@@ -2126,7 +2126,7 @@ word g_pathPrefixWordB;
 // ?Setup@TWN_BUTTON@@QAEHHPAUtagRECT@@HHHH@Z
 
 // FUNCTION: TOWN 0x1000da20 SYMBOL
-// ?GetCallback@TWN_BUTTON@@UAEXXZ
+// ?Update@TWN_BUTTON@@UAEXXZ
 
 // FUNCTION: TOWN 0x1000da60 SYMBOL
 // ?SetState@TWN_BUTTON@@QAEXH@Z
@@ -2162,7 +2162,7 @@ word g_pathPrefixWordB;
 // ?SetText@TWN_TEXTPANEL@@QAEHPAD@Z
 
 // FUNCTION: TOWN 0x1000e280 SYMBOL
-// ?GetCallback@TWN_TEXTPANEL@@UAEXXZ
+// ?Update@TWN_TEXTPANEL@@UAEXXZ
 
 // FUNCTION: TOWN 0x1000e3d0 SYMBOL
 // ?SetActive@TWN_TEXTPANEL@@UAEXH@Z
@@ -2183,7 +2183,7 @@ word g_pathPrefixWordB;
 // ?TWN_FindToken@@YIPBDPBD0@Z
 
 // FUNCTION: TOWN 0x1000e9d0 SYMBOL
-// ?GetCallback@TWN_EDITBOX@@UAEXXZ
+// ?Update@TWN_EDITBOX@@UAEXXZ
 
 // FUNCTION: TOWN 0x1000e9e0 SYMBOL
 // ??0TWN_PATH@@QAE@PBD00@Z

@@ -41,7 +41,7 @@ static void PlayTradeSound(const char *name)
 static void TriggerTradeButton(TWN_BUTTON *button)
 {
     button->m_result = 1;
-    button->GetCallback();
+    button->Update();
 }
 
 static void ClearTradeButtonSurfaces(TWN_BUTTON *button)

@@ -58,7 +58,7 @@ public:
     byte pad_EC44[0x94];            // +0xEC44 .. +0xECD7
     int m_scrollData;               // +0xECD8 (address passed to scroll helper)
     byte pad_ECDC[0x54];            // +0xECDC .. +0xED2F
-    CCustomControl *m_scroll;       // +0xED30
+    CScroll *m_scroll;              // +0xED30
     int m_selectedItem;             // +0xED34
     int m_inventoryCount;           // +0xED38
     byte pad_ED3C[0x14];            // +0xED3C .. +0xED4F
@@ -70,9 +70,9 @@ public:
 // Shared helpers reconstructed from the reference bodies (defined in
 // s_chest.cpp). Other translation units declare these extern themselves.
 void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel);  // 0x100068C0
-CCustomControl *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface,
-                                               STATUS_UI_WRAPPER *wrapper, int id, void *, int callback,
-                                               void *user);    // 0x10006C90
+CScroll *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface, STATUS_UI_WRAPPER *wrapper,
+                                        int id, void *, int callback,
+                                        void *user);           // 0x10006C90
 int __fastcall STATUS_FindShipIndex(STATUS_PLAYER *player);    // 0x10006CF0
 int __fastcall STATUS_CalcCargoWeight(STATUS_PLAYER *player);  // 0x10006E80
 

@@ -260,8 +260,8 @@ int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword
     memset(m_text, 0, 0x1000);
     memset(m_lines, 0, 0x1800);
     m_inputActive = 0;
-    m_scrollOffset = 0;
-    m_maxHeight = (m_rect.right - m_rect.left) - 6;
+    m_inputEnabled = 0;
+    m_maxWidth = (m_rect.right - m_rect.left) - 6;
     m_color = 0xCEFFFF;
     return 1;
 }
@@ -429,7 +429,7 @@ int CEdit::SetText(int value)
 int CEdit::SetInputEnabled(int value)
 {
     m_inputActive = value;
-    m_scrollOffset = value;
+    m_inputEnabled = value;
     return value;
 }
 
@@ -441,12 +441,12 @@ void CEdit::Update()
         {
             int layoutCount;
             if (m_mode == 0)
-                layoutCount = Layout(21, m_text, m_maxHeight);
+                layoutCount = Layout(21, m_text, m_maxWidth);
             else
             {
                 memset(m_maskedText, 0x2A, strlen(m_text));
                 m_maskedText[strlen(m_text)] = 0;
-                layoutCount = Layout(21, m_maskedText, m_maxHeight);
+                layoutCount = Layout(21, m_maskedText, m_maxWidth);
             }
             m_lineCount = layoutCount;
             m_relayout = 0;
@@ -665,7 +665,7 @@ dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
             }
             break;
         case 0x100:
-            if (m_scrollOffset)
+            if (m_inputEnabled)
             {
                 m_relayout = 1;
                 HandleKey(wParam);
@@ -678,7 +678,7 @@ dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
             }
             break;
         case 0x102:
-            if (m_scrollOffset)
+            if (m_inputEnabled)
             {
                 m_relayout = 1;
                 InputChar((unsigned int)wParam);

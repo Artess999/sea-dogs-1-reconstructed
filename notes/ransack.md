@@ -139,7 +139,7 @@ or a functional divergence.
   `RansackWindow/RansackShipExchange/RansackTransfer` constructors,
   `RansackTextPanel::Setup`, `RansackTransfer::MouseMove`.
   Near-100 rows improved but still below 100 include
-  `RansackTextPanel::GetCallback` (97.25), `RansackEditBox::Setup` (94.29),
+  `RansackTextPanel::Update` (97.25), `RansackEditBox::Setup` (94.29),
   `RansackTransfer::Show` (97.40).
 - Style: no `goto` or `LABEL_*` remains in module source; legacy callback
   slots still take `int` function addresses as in surrounding module code.
@@ -209,7 +209,7 @@ slots. Largest remaining causes:
   reference pseudocode; local/stack/register allocation around `line[]` differs.
 - `Ransack2D::AttachEditBoxButtons` 42.74%: reference keeps `this` in ESI and
   the new button in EDI; our compiler swaps them. The callback pointer is the
-  folded empty `GetCallback` address; no missing handler/body.
+  folded empty `Update` address; no missing handler/body.
 - `RansackTransferButtonNotify` 44.62%: button/transfer parameter register
   roles are swapped by the allocator; case 0/5 return-value, float weight loop,
   and both scroll loops match reference behavior. Remaining diff is
@@ -369,7 +369,7 @@ slots. Largest remaining causes:
 | 94.44% | 0x10001140 | RansackIdf::Open |
 | 94.64% | 0x1000c870 | Ransack2D::CreateTextPanel |
 | 96.47% | 0x1000ecf0 | RANSACK_UI_MANAGER::UiUpdate |
-| 97.25% | 0x1000b3d0 | RansackTextPanel::GetCallback |
+| 97.25% | 0x1000b3d0 | RansackTextPanel::Update |
 | 97.26% | 0x1000f9bd | __DllMainCRTStartup@12 |
 | 97.40% | 0x10008df0 | RansackTransfer::Show |
 | 98.88% | 0x1000b280 | RansackTextPanel::SetText(char *) |

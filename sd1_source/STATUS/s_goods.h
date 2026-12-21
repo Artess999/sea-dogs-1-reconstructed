@@ -40,7 +40,7 @@ public:
 
     static void __fastcall ButtonCallback(CButton *b, char *Temp);
     static void __fastcall EditHelpCallback(CEdit *e, char *Temp);
-    static void __fastcall Scroll_Tovar(CCustomControl *s, char *Temp);
+    static void __fastcall Scroll_Tovar(CScroll *s, char *Temp);
     static void __fastcall EditShipTovarCallback(CEdit *e, char *Temp);
 
     enum
@@ -85,7 +85,7 @@ public:
     char m_templates[10][0x100];           // +0x149C4 .. +0x153C3
     int m_redrawGoods;                     // +0x153C4
     byte unk_153C8[0x54];                  // +0x153C8 .. +0x1541B
-    CCustomControl *m_scroll;              // +0x1541C
+    CScroll *m_scroll;                     // +0x1541C
     int unk_15420;                         // +0x15420
     CEdit *m_editShipTovars;               // +0x15424
     byte unk_15428[0x1C];                  // +0x15428 .. +0x15443
@@ -99,9 +99,9 @@ public:
 // Module helpers implemented outside this translation unit (reference addresses).
 // Names/signatures match the shared declarations in s_chest.h / s_ship.h.
 void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel);  // 0x100068C0
-CCustomControl *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface,
-                                               STATUS_UI_WRAPPER *wrapper, int id, void *, int callback,
-                                               void *user);  // 0x10006C90
+CScroll *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface, STATUS_UI_WRAPPER *wrapper,
+                                        int id, void *, int callback,
+                                        void *user);  // 0x10006C90
 void __fastcall STATUS_LoadTextFromFile(char *fileName, void *buffer,
                                         unsigned int size);  // 0x10012E90
 void __fastcall STATUS_ScaleRect(RECT *rect);                // 0x10012BA0

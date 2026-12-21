@@ -148,12 +148,12 @@ int RansackWindow::Input(int event, int wParam, int lParam)
                 if (m_dialogFlags & 8)
                 {
                     m_slots[3].m_widget->m_result = 1;
-                    m_slots[3].m_widget->GetCallback();
+                    m_slots[3].m_widget->Update();
                 }
                 if (m_dialogFlags & 2)
                 {
                     m_slots[1].m_widget->m_result = 1;
-                    m_slots[1].m_widget->GetCallback();
+                    m_slots[1].m_widget->Update();
                 }
                 break;
             case 37:
@@ -176,7 +176,7 @@ int RansackWindow::Input(int event, int wParam, int lParam)
                 if (m_currentButton >= 0)
                 {
                     m_slots[m_buttonOrder[m_currentButton]].m_widget->m_result = 1;
-                    m_slots[m_buttonOrder[m_currentButton]].m_widget->GetCallback();
+                    m_slots[m_buttonOrder[m_currentButton]].m_widget->Update();
                 }
                 break;
         }

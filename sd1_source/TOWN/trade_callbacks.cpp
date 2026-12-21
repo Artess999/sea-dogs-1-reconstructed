@@ -54,14 +54,14 @@ void __fastcall TwnTradeButtonNotify(TWN_BUTTON *button, TWN_TRADE *trade)
             if (dragStep)
             {
                 --trade->m_editDesc->m_topLine;
-                trade->m_editDesc->GetCallback();
+                trade->m_editDesc->Update();
             }
             break;
         case 17:
             if (dragStep)
             {
                 ++trade->m_editDesc->m_topLine;
-                trade->m_editDesc->GetCallback();
+                trade->m_editDesc->Update();
             }
             break;
         case 11:
@@ -200,8 +200,8 @@ void __fastcall TwnTradeTextDraw(TWN_TEXTPANEL *panel, TWN_TRADE *trade)
                    &panel->m_rect, 0, 0, 0);
     if (panel->m_tag == 1234)
     {
-        trade->m_slotPrevShip.widget->GetCallback();
-        trade->m_slotNextShip.widget->GetCallback();
+        trade->m_slotPrevShip.widget->Update();
+        trade->m_slotNextShip.widget->Update();
     }
 
     int lineCount = panel->m_lineCount;

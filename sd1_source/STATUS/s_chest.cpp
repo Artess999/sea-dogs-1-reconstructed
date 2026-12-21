@@ -120,8 +120,8 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
 // ---------------------------------------------------------------------------
 // Shared scrollbar creation helper (0x10006C90).
 // ---------------------------------------------------------------------------
-CCustomControl *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface,
-                                               STATUS_UI_WRAPPER *wrapper, int id, void *, int callback, void *user)
+CScroll *__fastcall STATUS_CreateScroll(const char *app, const char *key, int surface, STATUS_UI_WRAPPER *wrapper,
+                                        int id, void *, int callback, void *user)
 {
     int value0 = -1;
     int value3;
@@ -244,7 +244,7 @@ dword CSChest::Init()
         m_backgroundSurface = LoadTextureName(background, g_scratchBuffer);
         m_offsetX = 0;
         m_offsetY = 0;
-        m_wrapper->SetCallback(0, 0);
+        m_wrapper->SetMousePosition(0, 0);
         m_screenRect = g_screenRect;
         m_canvasSurface = (int)CreateSurface(&m_screenRect);
         int workSurface = (int)CreateSurface(&m_screenRect);
@@ -286,7 +286,7 @@ dword CSChest::Init()
 
         m_editInventory = STATUS_CreateEdit(g_strSChest_6, g_strEditInventory, m_backgroundSurface, 2,
                                             (int)EditInventoryCallback, this, m_wrapper);
-        m_editInventory->SetScrollOffset(0);
+        m_editInventory->SetInputEnabled(0);
 
         m_scroll = STATUS_CreateScroll(g_strSChest_7, g_strScrollInventory, m_backgroundSurface, m_wrapper, 0,
                                        &m_scrollData, (int)Scroll_Tovar, this);
@@ -297,7 +297,7 @@ dword CSChest::Init()
         m_selectedItem = 0;
         m_editInvText = STATUS_CreateEdit(g_strSChest_8, g_strEditInvText, m_backgroundSurface, 0,
                                           (int)STATUS_EditTextCallback, this, m_wrapper);
-        m_editInvText->SetScrollOffset(0);
+        m_editInvText->SetInputEnabled(0);
         m_editInvText->SetLineHeight(m_editInvText->m_lineHeight - 1);
         m_scroll->SetPageSize(m_editInventory->m_visibleLines);
         m_scroll->SetRange(0, 0, m_inventoryCount);
@@ -642,7 +642,7 @@ void __fastcall CSChest::EditInventoryCallback(CEdit *e, char *Temp)
         CSChest *self = (CSChest *)Temp;
         if (e->m_result == 100)
         {
-            CCustomControl *scroll = self->m_scroll;
+            CScroll *scroll = self->m_scroll;
             int clickLine = e->m_clickLine;
             int index = scroll->m_pos + clickLine;
             if (index < self->m_inventoryCount && index >= 0 && clickLine < scroll->m_pageSize

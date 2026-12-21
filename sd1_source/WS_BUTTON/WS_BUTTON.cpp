@@ -19,7 +19,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
         return 0;
 
     item->m_texture = (dword)-1;
-    item->m_10E8 = -1;
+    item->m_target = -1;
 
     return item;
 }
@@ -81,16 +81,16 @@ dword WS_BUTTON::Init(void *api)
     if (!m_service)
         return 0;
 
-    m_api->GetScreenSize(&m_10C8);
+    m_api->GetScreenSize(&m_screenWidth);
 
     m_visible = 1;
-    g_height = (float)m_10C8 * 0.00125f;
+    g_height = (float)m_screenWidth * 0.00125f;
 
     m_10E4 = 1;
     m_10C0 = 0;
-    m_10C4 = 0;
+    m_ready = 0;
     m_texture = (dword)-1;
-    m_10F0 = 0;
+    m_handle = 0;
     m_108C = 0;
 
     memset(m_data, 0, sizeof(m_data));
@@ -127,7 +127,7 @@ void WS_BUTTON::SetText()
 
         if (flags & 2)
         {
-            double bottom = (double)m_10CC * 0.0054 + (double)m_rect.bottom + 8.0;
+            double bottom = (double)m_screenHeight * 0.0054 + (double)m_rect.bottom + 8.0;
             m_rect.bottom = (float)bottom;
         }
 
@@ -140,7 +140,7 @@ void WS_BUTTON::SetText()
 
     if (flags & 0x100)
     {
-        double h = (flags & 2) ? ((double)m_10C8 * 0.0054 + 4.0) : 0.0;
+        double h = (flags & 2) ? ((double)m_screenWidth * 0.0054 + 4.0) : 0.0;
 
         double right = (double)m_rect.left + h;
         m_rect.right = (float)right;
@@ -150,8 +150,8 @@ void WS_BUTTON::SetText()
         m_rect.right = (float)(width + 12) + m_rect.right;
     }
 
-    m_textRect.right = m_rect.right / (float)m_10C8;
-    m_textRect.bottom = m_rect.bottom / (float)m_10CC;
+    m_textRect.right = m_rect.right / (float)m_screenWidth;
+    m_textRect.bottom = m_rect.bottom / (float)m_screenHeight;
 
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_bg, m_id, "s", 0x10, &m_textRect);
 }
@@ -165,7 +165,7 @@ dword WS_BUTTON::Execute(dword delta)
     if (!m_rect.IsInside(pt.x, pt.y))
         return 0;
 
-    if (!m_10F0)
+    if (!m_handle)
         return 0;
 
     if (!m_10BC)
@@ -184,7 +184,7 @@ dword WS_BUTTON::Execute(dword delta)
 
     long step = (m_10A4 > 3000) ? 10 : 1;
 
-    (VAPI_SEND_MESSAGE_OF(m_10F0))(m_10F0, 0x38D, m_10E8, m_id, "ll", step * m_10BC, (dword)m_10F0);
+    (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "ll", step * m_10BC, (dword)m_handle);
 
     return 0;
 }
@@ -193,7 +193,7 @@ dword WS_BUTTON::Execute(dword delta)
 long WS_BUTTON::Realize(dword a, long b)
 {
 
-    if (!m_10C4)
+    if (!m_ready)
         return 0;
 
     dword old;
@@ -203,7 +203,7 @@ long WS_BUTTON::Realize(dword a, long b)
 
     if (m_10A8 & 2)
     {
-        double top = (double)m_10CC * 0.0027 + (double)r.top + 4.0;
+        double top = (double)m_screenHeight * 0.0027 + (double)r.top + 4.0;
         r.top = (float)top;
     }
 
@@ -253,7 +253,7 @@ dword WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
     POINT pt;
     GetCursorPos(&pt);
 
-    if (!m_10C4)
+    if (!m_ready)
         return 0;
 
     switch (msg)
@@ -266,8 +266,8 @@ dword WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
 
             dword inside = m_rect.IsInside(pt.x, pt.y);
 
-            if (inside && m_10F0)
-                (VAPI_SEND_MESSAGE_OF(m_10F0))(m_10F0, 0x38D, m_10E8, m_id, "ll", m_10BC, (dword)m_10F0);
+            if (inside && m_handle)
+                (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, 0x38D, m_target, m_id, "ll", m_10BC, (dword)m_handle);
 
             m_10BC = 0;
             m_108C = inside ? 1 : 0;
@@ -326,8 +326,8 @@ dword WS_BUTTON::ProcessMessage(LPBYTE pData)
     switch (msg.type)
     {
         case 0x38A:
-            m_10E8 = cursor.words[0];
-            m_10F0 = cursor.pointers[1];
+            m_target = cursor.words[0];
+            m_handle = cursor.pointers[1];
             goto done;
 
         case 0x38B:
@@ -349,13 +349,13 @@ dword WS_BUTTON::ProcessMessage(LPBYTE pData)
             m_textRect = cursor.rectPayload->rect;
             m_rect = cursor.rectPayload->rect;
 
-            m_rect.left = m_rect.left * (float)m_10C8;
-            m_rect.right = m_rect.right * (float)m_10C8;
-            m_rect.top = m_rect.top * (float)m_10CC;
-            m_rect.bottom = m_rect.bottom * (float)m_10CC;
+            m_rect.left = m_rect.left * (float)m_screenWidth;
+            m_rect.right = m_rect.right * (float)m_screenWidth;
+            m_rect.top = m_rect.top * (float)m_screenHeight;
+            m_rect.bottom = m_rect.bottom * (float)m_screenHeight;
 
             SetText();
-            m_10C4 = 1;
+            m_ready = 1;
             goto done;
 
         case 0x388:

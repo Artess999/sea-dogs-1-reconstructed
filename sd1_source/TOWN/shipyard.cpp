@@ -76,7 +76,7 @@ int TWN_GAME_SHIP::UpdateExperience(int amount)
             ship->m_rankNum = rankNum;
             int i = 0;
             int count = rankNum + 1;
-            ship->m_timeUpdated = 1;
+            ship->m_levelUpPending = 1;
             int stepThreshold = 3000;
             int nextRankXp = 0;
             if (count > 0)
@@ -162,7 +162,7 @@ int TWN_GAME_SHIP::FleetAssign(TWN_GAME_SHIP *other)
 }
 
 // 0x10002400
-int TWN_GAME_SHIP::TWN_ShipCalc(unsigned int index)
+int TWN_GAME_SHIP::GetSkill(unsigned int index)
 {
     if (index == 9)
         return m_level;
@@ -508,7 +508,7 @@ int TWN_SHIPYARD::Create()
     m_editRig->SetActive(0);
     m_editHullSum->SetActive(0);
     m_editRigSum->SetActive(0);
-    m_editRigSum->GetCallback();
+    m_editRigSum->Update();
 
     g_townPath->ReadKey(g_strShipYard_73, g_strEBuyButClass, m_buyButClassText);
     g_townPath->ReadKey(g_strShipYard_74, g_strEBuyButSell, m_buyButSellText);
@@ -573,7 +573,7 @@ void TWN_SHIPYARD::Show()
         m_buttonSlots[10].widget->SetActive(0);
     m_buttonSlots[9].widget->SetActive(static_cast<dword>(m_fleetIndex) < g_fleetCount - 1);
 
-    int levelReduction = (*g_monthCountPtr - 1) / 2;
+    int levelReduction = (*g_shipRankNumPtr - 1) / 2;
     m_minClass = 6 - levelReduction;
     if (m_minClass < 1)
         m_minClass = 1;
@@ -1177,10 +1177,10 @@ int TWN_SHIPYARD::UpdateInfo()
     if (static_cast<int>(g_shipIndex) >= 0)
         m_editShipType->SetText(g_worldData->m_ships[m_selectedShip].type);
     TWN_GAME_SHIP *target = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip);
-    m_editShipName->SetText(target->typeName);
+    m_editShipName->SetText(target->m_shipName);
     g_townFont->MeasureText(m_statDescs[14].fontName, m_statDescs[14].fontSize, 1, space, &width, 0);
-    m_buttonSlots[10].widget->GetCallback();
-    m_buttonSlots[9].widget->GetCallback();
+    m_buttonSlots[10].widget->Update();
+    m_buttonSlots[9].widget->Update();
     m_redraw = 1;
     return 1;
 }
@@ -1236,7 +1236,7 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
                 {
                     TWN_BUTTON *button = m_buttonSlots[0].widget;
                     button->m_dragStep = 1;
-                    button->GetCallback();
+                    button->Update();
                 }
                 break;
                 case 38:
@@ -1436,7 +1436,7 @@ int TWN_SHIPYARD::SelectShip(int index)
     ship->hullMax = record->hitPoint;
     ship->hullRatio = 1.0f;
     ship->crewMax = record->maxCrew;
-    ship->unk_528 = record->minCrew;
+    ship->m_minCrew = record->minCrew;
     ship->m_weaponIndex = 0;
     ship->crewRatio = static_cast<float>(ship->crewCur) / ship->crewMax;
     ship->m_rigRatio = 1.0f;
@@ -1576,7 +1576,7 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
 
                     TWN_BUTTON *prev = self->m_buttonSlots[10].widget;
                     prev->m_result = 1;
-                    prev->GetCallback();
+                    prev->Update();
 
                     g_fleetCount = 1;
                     g_fleetShips[0] = g_playerShip;
@@ -1644,7 +1644,7 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
                 if (dragStep)
                 {
                     --self->m_editDesc->m_topLine;
-                    self->m_editDesc->GetCallback();
+                    self->m_editDesc->Update();
                 }
                 self->m_redraw = 1;
                 return;
@@ -1652,7 +1652,7 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
                 if (dragStep)
                 {
                     ++self->m_editDesc->m_topLine;
-                    self->m_editDesc->GetCallback();
+                    self->m_editDesc->Update();
                 }
                 self->m_redraw = 1;
                 return;

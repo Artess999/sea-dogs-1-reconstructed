@@ -222,7 +222,7 @@ void TWN_TRADE::GenerateGoods(int elapsedDays, int lastYear, int lastMonth, int 
     char minusList[64][64];
     char bangList[64][64];
 
-    int islandIndex = g_worldData->FindNation(TradeShip53C()->islandName);
+    int islandIndex = g_worldData->FindIsland(TradeShip53C()->islandName);
     g_regionFlags = 0;
     int plusCount = 0;
     int minusCount = 0;
@@ -716,8 +716,8 @@ void TWN_TRADE::DrawTradeInfo()
 
     if (m_tradeMode >= 0)
     {
-        m_slotLeft.widget->GetCallback();
-        m_slotRight.widget->GetCallback();
+        m_slotLeft.widget->Update();
+        m_slotRight.widget->Update();
     }
 }
 

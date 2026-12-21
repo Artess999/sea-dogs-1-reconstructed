@@ -107,7 +107,7 @@ void RansackEditBox::SetScrollRange(int position, int minPos, int maxPos)
     UpdateScrollBar();
 }
 
-void RansackEditBox::GetCallback()
+void RansackEditBox::Update()
 {
 }
 

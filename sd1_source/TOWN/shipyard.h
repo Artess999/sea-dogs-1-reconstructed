@@ -31,7 +31,7 @@ struct TWN_GAME_SHIP
     dword unk_050;                // +0x050
     byte pad_054[0x30];           // +0x054 .. +0x083
     int m_nextRank;               // +0x084 experience required for next rank
-    int m_timeUpdated;            // +0x088
+    int m_levelUpPending;         // +0x088
     byte pad_08C[0x10];           // +0x08C .. +0x09B
     TWN_REGION_TABLE *regions;    // +0x09C shared world/island table (player+0x09C)
     byte pad_0A0[0x50];           // +0x0A0 .. +0x0EF
@@ -58,13 +58,13 @@ struct TWN_GAME_SHIP
     char islandName[0x40];        // +0x468 .. +0x4A7
     int m_locationType;           // +0x4A8
     byte pad_4AC[0x2C];           // +0x4AC .. +0x4D7
-    char typeName[0x20];          // +0x4D8 .. +0x4F7
+    char m_shipName[0x20];        // +0x4D8 .. +0x4F7
     char filename[0x20];          // +0x4F8 .. +0x517
     int hullMax;                  // +0x518
     int hullCur;                  // +0x51C
     float hullRatio;              // +0x520
     int crewMax;                  // +0x524
-    int unk_528;                  // +0x528
+    int m_minCrew;                // +0x528
     int crewCur;                  // +0x52C
     float crewRatio;              // +0x530
     byte pad_534[0x20];           // +0x534 .. +0x553
@@ -92,7 +92,7 @@ struct TWN_GAME_SHIP
     // 0x10002380: assign a ship to one of the player's ship slots.
     int FleetAssign(TWN_GAME_SHIP *other);
     // 0x10002400: ship stat calculation used by TOWN::Realize.
-    int TWN_ShipCalc(unsigned int index);
+    int GetSkill(unsigned int index);
 };
 
 // ---------------------------------------------------------------------------

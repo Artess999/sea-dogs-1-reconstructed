@@ -201,7 +201,7 @@ dword TOWN::Execute(dword delta)
         else if (roundedModifier > 30)
             g_priceModifier = 30;
 
-        g_tradeSkillBonus = (dword)(5 * ship->TWN_ShipCalc(2u));
+        g_tradeSkillBonus = (dword)(5 * ship->GetSkill(2u));
         if ((int)g_tradeSkillBonus > 95)
             g_tradeSkillBonus = 95;
 
@@ -242,7 +242,7 @@ dword TOWN::Execute(dword delta)
         g_goldPtr = reinterpret_cast<dword>(&ship->items[0]);
         strcpy(g_strJonhGorynuch, ship->title);
         g_crewCurPtr = &ship->crewCur;
-        g_monthCountPtr = &ship->m_rankNum;
+        g_shipRankNumPtr = &ship->m_rankNum;
 
         int shipIndex = -1;
         TWN_DATA *world = g_worldData;
