@@ -37,8 +37,6 @@ extern char g_emptyTextureName[4];
 extern char g_emptySlotName[4];
 extern byte g_scanlineConvertBuffer[0x2000];
 
-extern int g_disableTextureScaling;
-
 // TGA header template (0x437978) and screenshot writer (0x4264E0 / G01 name).
 struct G03_TGA_HEADER
 {

@@ -1519,7 +1519,7 @@ public:
     int GetFreeVideoMemory();
     int InitTextureCache();
     int ReleaseTextures();
-    int CreateTexture(const char *name, int, int width, int height, int format, int *outDataIndex);
+    int CreateTexture(const char *uni_name, int, int width, int height, int format, int *outDataIndex);
     int CreateTexture(const char *fname);
     struct _DDSURFACEDESC2 *GetTextureDesc(int index);
 

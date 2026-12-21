@@ -598,17 +598,29 @@ differences are compiler tie-breaks and implementation-detail residues.
   so semantic `argModule`/`argData` and `moduleName`/`dataName` names remain.
   Accuracy/Progress is **81.23%**, Implemented **541/541**, 13/13 vtables
   100%, `.text` parity `0x2af2a`.
+- `ENGINE::CreateTexture(char const *)` (`0x424E90`) now matches 100% (was
+  82.69%). REA confirms no header zeroing, uninitialized `bytesRead`, and the
+  texture-detail flag stored in `g_server.m_config.textureDetail` (`+0x47868`,
+  reference `0x7C5590`), not in the removed standalone
+  `g_disableTextureScaling`; `UpdateTextureCache` uses the same config field
+  and rises 59.12% -> 60.58%. Direct `m_textureEntries[empty]` indexing
+  reproduces VC6's spilled base pointer at `[ebp-0x2C]` and the `0x228` frame.
+  The canonical names `CreateTexture`, `uni_name` and `fname` are confirmed by
+  reference strings `ENGINE::CreateTexture(char * uni_name)` and
+  `ENGINE::CreateTexture(char *fname)`; the header declaration now also uses
+  `uni_name`. Accuracy/Progress is **81.26%**, Implemented **541/541**,
+  13/13 vtables 100%, `.text` parity `0x2af1a`.
 
 ## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX /Ow`, default ICF)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.23%**, Progress **81.23%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 355 of 554 total rows (342 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **81.26%**, Progress **81.26%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 356 of 554 total rows (343 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2af2a bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2af1a bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
@@ -620,7 +632,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   order of three independent stack reloads in the insert branch differs
   (`edx,ecx,esi` vs reference `esi,edx,ecx`); all instructions and registers
   are present and the branch behaviour is identical.
-- **Function accuracy 81.23%**: every body has a recompiled counterpart and
+- **Function accuracy 81.26%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),

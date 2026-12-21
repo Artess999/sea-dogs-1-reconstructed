@@ -15,8 +15,6 @@ char g_emptyTextureName[4];            // empty texture name
 char g_emptySlotName[4];               // empty slot name
 byte g_scanlineConvertBuffer[0x2000];  // scanline conversion buffer
 
-int g_disableTextureScaling;  // disable texture downscaling when non-zero
-
 G03_TGA_HEADER g_tgaHeader = {0, 0, 2, {0, 0, 0, 0, 0}, 0, 0, 0, 0, 0x10, 0, {0, 0}};
 
 char g_strFileModeWriteBinary[4] = "w+b";
@@ -187,27 +185,25 @@ int ENGINE::CreateTexture(const char *fname)
         if (empty == 2048)
             return -1;
 
-        G03_TEXTURE_ENTRY *entry = &m_textureEntries[empty];
-        strcpy(entry->m_name, str);
-        if (entry->m_name[0] == '*')
+        strcpy(m_textureEntries[empty].m_name, str);
+        if (m_textureEntries[empty].m_name[0] == '*')
             return -1;
 
-        HANDLE hFile =
-            CreateFileA(entry->m_name, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+        HANDLE hFile = CreateFileA(m_textureEntries[empty].m_name, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING,
+                                   FILE_ATTRIBUTE_NORMAL, NULL);
         if (hFile == INVALID_HANDLE_VALUE)
         {
             char message[256];
-            sprintf(message, g_strCannotOpenTextureFile, entry->m_name);
+            sprintf(message, g_strCannotOpenTextureFile, m_textureEntries[empty].m_name);
             ViewAs<ENGINE_SERVER>(&g_server)->SetErrorText(message);
-            strcpy(entry->m_name, g_strAsterisk);
+            strcpy(m_textureEntries[empty].m_name, g_strAsterisk);
             return -1;
         }
 
         G03_TEX_FILE_HEADER header;
-        memset(&header, 0, sizeof(header));
-        DWORD bytesRead = 0;
+        DWORD bytesRead;
         ReadFile(hFile, &header, sizeof(header), &bytesRead, NULL);
-        if (g_disableTextureScaling == 1)
+        if (g_server.m_config.textureDetail == 1)
             m_lowDetail = 1;
         if (m_lowDetail == 1 && header.m_mipCount > 1)
         {
@@ -215,20 +211,20 @@ int ENGINE::CreateTexture(const char *fname)
             header.m_width >>= 1;
             header.m_height >>= 1;
         }
-        entry->m_width = (int)header.m_width;
-        entry->m_height = (int)header.m_height;
+        m_textureEntries[empty].m_width = (int)header.m_width;
+        m_textureEntries[empty].m_height = (int)header.m_height;
         if (header.m_format == 0)
         {
-            entry->m_pixelFormat = 0;
+            m_textureEntries[empty].m_pixelFormat = 0;
         }
         else if (header.m_format == 1)
         {
-            entry->m_pixelFormat = 1;
+            m_textureEntries[empty].m_pixelFormat = 1;
             header.m_mipCount = 1;
         }
         else
         {
-            entry->m_pixelFormat = 2;
+            m_textureEntries[empty].m_pixelFormat = 2;
         }
         CloseHandle(hFile);
         return empty;
@@ -561,10 +557,10 @@ int ENGINE::UpdateTextureCache()
                 DWORD free2 = 0;
                 m_ddraw->GetAvailableVidMem(&availCaps, &total2, &free2);
                 m_availableVidMem = (int)free2;
-                if (!g_disableTextureScaling)
+                if (!g_server.m_config.textureDetail)
                     m_lowDetail = 0;
             }
-            else if (!g_disableTextureScaling && entry->m_usage > m_lowDetail
+            else if (!g_server.m_config.textureDetail && entry->m_usage > m_lowDetail
                      && (m_availableVidMem - freed) >= 8 * entry->m_width * entry->m_height)
             {
                 entry->m_texture->Release();
