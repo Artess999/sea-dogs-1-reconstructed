@@ -700,8 +700,8 @@ long API_BASE_CON::SetCameraVectors(long slot, const void *vecA, const void *vec
 {
     if (m_nLayerIndex < 0)
         return 0;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)layer->SetCameraVectors((int)slot, (const float *)vecA, (const float *)vecB);
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->SetCameraVectors((int)slot, (const float *)vecA,
+                                                                       (const float *)vecB);
 }
 
 long API_BASE_CON::UpdateCamera(long slot, const void *desc)
