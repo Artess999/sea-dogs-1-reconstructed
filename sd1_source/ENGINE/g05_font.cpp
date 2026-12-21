@@ -212,7 +212,7 @@ int ENGINE_FONT_MANAGER::MeasureWord(int fontIndex, const char *text)
     if (!font)
         return 0;
 
-    double total = 0.0;
+    double total = g_f_zero;
     const unsigned char *p = (const unsigned char *)text;
     while (*p)
     {
@@ -250,7 +250,7 @@ int ENGINE_FONT_MANAGER::MeasureText(int fontIndex, const char *text)
     if (!font)
         return 0;
 
-    double total = 0.0;
+    double total = g_f_zero;
     const unsigned char *p = (const unsigned char *)text;
     while (*p)
     {

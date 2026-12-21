@@ -79,7 +79,7 @@ double G04_CACHE::ComputeAnimation(int index, float time)
     G04_CACHE_RECORD *record = &m_records[index];
     G04_ANIM_SET *set = record->m_frames[record->m_animIndex];
     if (set->m_length < 2)
-        return 0.0;
+        return g_f_zero;
 
     if (time >= 0.0f && (double)set->m_length > (double)time)
         record->m_animTime = time;
@@ -153,7 +153,7 @@ double G04_CACHE::ComputeAnimation(int index, float time)
 float G04_CACHE::GetBounds(int index, float *outA, float *outB)
 {
     if (index < 0 || index >= m_records[0].m_headerMax)
-        return 0.0f;
+        return g_f_zero;
 
     G04_CACHE_RECORD *record = &m_records[index];
     outA[0] = record->m_unk_10;
@@ -292,7 +292,7 @@ float G04_CACHE::GetInstanceDistance(int modelHandle, int coreItemId)
 {
     int idx = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex(modelHandle);
     if (idx < 0)
-        return 0.0f;
+        return g_f_zero;
     G04_TEXTURE_INSTANCE *inst = ViewAs<G04_TEXTURE_INSTANCE>(g_server.m_layerPtrs[idx]->GetEntity(coreItemId));
     float radius = inst->m_radius;
     if (radius < 15.0f)

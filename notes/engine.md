@@ -231,6 +231,12 @@ differences are compiler tie-breaks and implementation-detail residues.
   - `G03_MatrixMultiply` (`0x426680`) now initializes its accumulator from
     the reference `g_f_zero` constant (`0x4312A0`) instead of a `0.0f`
     literal, matching the reference operand and reaching 100%.
+  - `ENGINE_FONT_MANAGER::MeasureWord`/`MeasureText` (`0x40DD30`/`0x40DE30`)
+    seed `total` from `g_f_zero`, and `G04_CACHE::ComputeAnimation`/`GetBounds`/
+    `GetInstanceDistance` (`0x4102C0`/`0x410650`/`0x410A50`) return `g_f_zero`
+    for their zero paths, matching the reference `fld dword ptr [g_f_zero]`.
+    `GetInstanceDistance` is 100%; the other rows keep only scheduling/
+    register residues.
   - `ENGINE::ReleaseSprite` (`0x40ACE0`) now matches the reference at
     100.00%: the code already matched the REA assembly (`0x40ACE0`), and the
     remaining diff was the reference compiler throw descriptor `__TI2PAD` at
@@ -278,8 +284,8 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **78.84%**, Progress **78.84%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 286 of 553 total rows (274 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **78.86%**, Progress **78.86%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 287 of 553 total rows (275 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -291,7 +297,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 78.84%**: every body has a recompiled counterpart and
+- **Function accuracy 78.86%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
