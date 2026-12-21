@@ -719,7 +719,7 @@ void ENGINE_SERVER::ReleaseLoadedResource(void *resource)
 
     if (res->flags & 2)
         ViewAs<G04_CACHE>(&g_geometryCache)->DeleteRecord(res->firstHandle);
-    if ((signed char)res->flags < 0)
+    if (res->flags & 0x80)
     {
         int second = res->secondHandle;
         if (second >= 0)

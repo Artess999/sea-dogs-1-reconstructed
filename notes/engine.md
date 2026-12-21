@@ -578,13 +578,21 @@ differences are compiler tie-breaks and implementation-detail residues.
   shared one-constants declared locally. Function name/parameters are not in
   reference strings; semantic names remain. Accuracy/Progress is **81.16%**,
   Implemented **541/541**, 13/13 vtables 100%, `.text` parity `0x2af2a`.
+- `ENGINE_SERVER::ReleaseLoadedResource` (`0x41FFE0`) now matches 100% (was
+  82.93%). The reference tests the flag bit directly with
+  `test byte ptr [esi+0xC], 0x80`; replacing the `(signed char)flags < 0`
+  cast with `flags & 0x80` removes the extra `mov al`/`test al` pair and
+  restores the branch offset. Function name/parameters are not in reference
+  strings; semantic names and `?ReleaseLoadedResource@ENGINE_SERVER@@QAEXPAX@Z`
+  remain. Accuracy/Progress is **81.20%**, Implemented **541/541**, 13/13
+  vtables 100%, `.text` parity `0x2af2a`.
 
 ## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX /Ow`, default ICF)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.16%**, Progress **81.16%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 353 of 554 total rows (340 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **81.20%**, Progress **81.20%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 354 of 554 total rows (341 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -600,7 +608,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   order of three independent stack reloads in the insert branch differs
   (`edx,ecx,esi` vs reference `esi,edx,ecx`); all instructions and registers
   are present and the branch behaviour is identical.
-- **Function accuracy 81.16%**: every body has a recompiled counterpart and
+- **Function accuracy 81.20%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
