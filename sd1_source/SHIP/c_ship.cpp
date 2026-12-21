@@ -5,6 +5,7 @@
 #include <string.h>
 #include <math.h>
 #include "SHIP.h"
+#include "game_views.h"
 
 // ---------------------------------------------------------------------------
 // 0x10003bc0: SHIP::Init(void *api)
@@ -1298,6 +1299,34 @@ int SHIP::LoadDef()
                 break;
 
             case 200:
+            case 201:
+                if (entity)
+                {
+                    entity->m_meshHandle = m_api->LoadResourceByName(1, rec->m_name);
+                    entity->m_flags = (rec->m_subtype == 0xDC || rec->m_subtype == 0xE0) ? 0x812u : 0x81Au;
+                    if (m_alphablenderHandle >= 0)
+                    {
+                        ALPHABLENDER_ITEM_API *alpha = (ALPHABLENDER_ITEM_API *)m_api->Send_Message(
+                            0x10002, (dword)m_alphablenderHandle, m_id, (char *)"l", (dword)m_alphablenderData);
+                        if (alpha)
+                        {
+                            alpha->Load(entity->m_meshHandle);
+                            if (alpha->GetCount())
+                            {
+                                alpha->SetMatrix((ALPHABLENDER_MATRIX *)&entity->m_matrix);
+                                alpha->ComputeBounds();
+                            }
+                        }
+                    }
+                    entity->m_radius = m_renderService->GetBounds(DwordBitsToFloat(entity->m_meshHandle),
+                                                                  PointerBitsToFloat(&entity->m_maxX),
+                                                                  PointerBitsToFloat(&entity->m_minX));
+                    entity->unk_128 = 0;
+                    entity->unk_12C = 0;
+                    entity->unk_130 = 0;
+                }
+                break;
+
             case 202:
                 player->m_rig.m_maxRig++;
                 if (entity)

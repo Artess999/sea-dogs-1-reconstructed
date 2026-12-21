@@ -1592,7 +1592,6 @@ dword SHIP::ProcessMessage(BYTE *pData)
                 }
                 return 1;
             }
-            return 1;
         }
 
         // 0x669: refresh sails.

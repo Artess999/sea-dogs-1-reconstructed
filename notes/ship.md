@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-19, third pass: source-shape refinements
 on top of the pass-2 full branch/field/call reconstruction; reccmp closure
 not reached yet). All **58/58** reccmp function rows are implemented/matched
 at row level (`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is
-**81.60%**; `datacmp` **170 variables / 0 issues**; empty `verexp`; all
+**81.63%**; `datacmp` **170 variables / 0 issues**; empty `verexp`; all
 **5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
 The target remains IN PROGRESS until reccmp closure. The rows below 100% are
 compiler shape/scheduling residues, not unfinished branches: every module
@@ -15,12 +15,12 @@ placeholder comments, no simplified paths).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.60%**, Progress **81.60%**, Implemented **100.00% (58 / 58)** |
+| `reccmp --nolib` | Accuracy **81.63%**, Progress **81.63%**, Implemented **100.00% (58 / 58)** |
 | exact/inspected rows | 33 function rows raw 100% + all 5 vtable rows raw 100% (38 rows total); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record, VecDivide, SHIP Execute/f4, `SHIP::IsMode`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
-| `reccmp-datacmp --all --verbose` | **170 variables, 0 issues** (all module strings, mutable globals, BSS buffers and `flt_1001E844[16]`) |
+| `reccmp-datacmp --all --verbose` | **171 variables, 0 issues** (all module strings, mutable globals, BSS buffers and `flt_1001E844[16]`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `SHIP_BASE` `0x1001b0e0`, `Entity` `0x1001b10c`, `SHIP_IDF` `0x1001b21c`, `SHIP` `0x1001b338`, `SHIP_MID` `0x1001b378` |
-| `.text` | accepted/analysis parity `.text 0x164ba bytes on both sides` (`build_debug_vc6.py --target SHIP`) |
+| `.text` | accepted/analysis parity `.text 0x1651a bytes on both sides` (`build_debug_vc6.py --target SHIP`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x9), ours 7 entries (`0x0b/8447` x7); verdict **LIB-DIFF** (ref-only `0xc1c7b`, count diffs `0x10000` 57/56, `0xa1fe8` 92/90, `0xb20ff` 9/7, `0xc1c7b` 2/0) |
 | target row | `tools/recon/targets.json` SHIP unchanged (`kind:dll`, standard `SHIP_EXPORTS`, empty cflags/libs/ldflags) |
 | source layout | `sd1_source/SHIP/`: `SHIP.h` (types/interfaces/layouts), `SHIP_data.h` + `0_data.cpp` (157 module strings + BSS/mutable globals and `flt_1001E844[16]`), `a_core.cpp` (path/IDF, PLAYER helpers, factory/destructor), `a_base.cpp` (SHIP_BASE/controls/f5 helpers), `b_physics.cpp` (UpdateState/WaveMotion), `c_ship.cpp` (Init, Realize, AdvancedExecute, f5, CriticalHit, Sink, HitEffect, UpdateSails, LoadDef), `e_giants.cpp` (Move, PointMove, ProcessMessage, OnWave), `z_vec.cpp` (CVECTOR, VecDivide) |
@@ -212,7 +212,7 @@ as an excuse to omit logic.
 |---|---:|---:|---|
 | 0x10001160 | SHIP::UpdateState | 35.67% | all formulas/calls/fields present; reference expands vector temporaries into a 0x1F0-byte frame and evaluates in a different x87/local order |
 | 0x10001990 | SHIP::WaveMotion | 52.77% | full 11x11 grid/physics; local temp/stack layout and x87 spill order still differ |
-| 0x10001e60 | SHIP::LoadDef | 49.77% | all record types/branches/events/fields present; inlined IDF/entity locals and register layout differ |
+| 0x10001e60 | SHIP::LoadDef | 48.95% | all record types/branches/events/fields present; inlined IDF/entity locals and register layout differ |
 | 0x10002c20 | SHIP_FindDelimiter | 45.45% | semantics complete; reference uses a pointer-mutating single-exit match loop, our clean structured loops differ in branch/local shape |
 | 0x10002cf0 | SHIP_PATH::SHIP_PATH | 94.92% | full path append/strcpy/sprintf logic; reference writes the literal backslash with a 16-bit store while our manual append emits two byte stores |
 | 0x10002dd0 | SHIP_PATH::ResolveIni | 53.38% | full substitution/INI loop/copy logic present; reference spills `this` and uses a different key-copy register/branch layout |
@@ -228,7 +228,7 @@ as an excuse to omit logic.
 | 0x100040d0 | SHIP::Realize | 65.60% | all coordinator/repair/loop/SEH logic present; x87/local temp/register layout differs |
 | 0x10004810 | SHIP::AdvancedExecute | 38.58% | all player/item/IDF/Move/storm logic + SEH present; reference manual ctor/dtor and stack/register shape differ |
 | 0x100051a0 | SHIP::Move | 27.14% | full normal path + sinking branch + nested SEH present; inlined geometry/raycast locals and stack/register scheduling differ |
-| 0x10009400 | SHIP::ProcessMessage | 42.68% | complete dispatch/event/combat/load tree + SEH present; reference uses sequential payload pointer and a `0x44a3c` frame, ours uses typed payload indexing and a `0x447c4` frame (diff `0x278`) |
+| 0x10009400 | SHIP::ProcessMessage | 42.75% | complete dispatch/event/combat/load tree + SEH present; reference uses sequential payload pointer and a `0x44a3c` frame, ours uses typed payload indexing and a `0x447c4` frame (diff `0x278`) |
 | 0x1000b6f0 | SHIP::f5 | 54.80% | full control/sail/break/entry loops and event arguments present; loop/local stack and jump-table layout still differ |
 | 0x1000b990 | SHIP::PointMove | 32.60% | full repeated vector/dot/heading/cleanup branches + SEH present; local arithmetic/scheduling differs |
 | 0x1000cb70 | SHIP::HitEffect | 51.43% | full mesh search/triangle nearest/event payload present; x87 matrix-transform scheduling/stack layout differs |
@@ -240,9 +240,28 @@ as an excuse to omit logic.
 No byte patches, dummy variables, artificial volatility, inline assembly,
 pragmas or raw pointer arithmetic were used. All source files compile with
 the SP3 toolchain and the accepted/analysis `.text` sizes are identical
-(`0x164ba`).
+(`0x1651a`).
 
 ## Duplicate CRT seed global removed (2026-12-20)
 
 The source already called the real CRT `srand`/`rand`, but also defined an unused module `dword_1001D854 = 1` at the reference's CRT `_holdrand` address. The declaration/definition were removed (`SHIP.h`, `0_data.cpp`), and the stale `GLOBAL: SHIP 0x1001d854` marker was removed because `0x1001d854` is CRT `_holdrand`, not a module symbol; with both sides resolving the operand as `<OFFSET1>`, `_srand` is now 100%. `datacmp` is 170 variables / 0 issues and `verexp` empty. `reccmp` is 58/58 Implemented, Accuracy/Progress **81.67%**, 5/5 vtables 100%, `.text` parity `0x164ba`. Rich residue is `0xc1c7b`/closure counts (`0x10000 57/56`, `0xa1fe8 92/90`, `0xb20ff 9/7`).
 
+
+
+## Live save-load fixes (2026-12-21)
+
+Two logic mismatches in the sea-save load path were fixed and verified against
+the original `backup/MODULES/SHIP.dll` with the live game:
+
+1. `SHIP::LoadDef` `case 200` now handles `200` and `201` with the reference
+   hull/model block (`LoadResourceByName`, flags `0x812` for subtype `0xDC`/
+   `0xE0` else `0x81A`, alphablender `Load`/`SetMatrix`/`ComputeBounds`,
+   `GetBounds`); `case 202` remains sails only. Without this the hull mesh had
+   zero bounds and the camera/frustum culled it.
+2. `SHIP::ProcessMessage(BYTE *)` had an early `return 1` inside the
+   `msgType > 0x666` block that swallowed `0x669`, `0x7D0`/`0x7D7`, `0x7E0`,
+   `0x7E5` and `0xBD2`. Removing it lets CORE's post-load `0xBD2` reach the
+   cannon; the `0xBD2` handler forwards `0xBD2` to `m_cannonId`, setting
+   `CANNON::m_preserveReload` so reload progress restored from the save is kept
+   instead of reloading all guns and consuming 9/28/28 cannonballs on load
+   (`291 -> 282`, `251 -> 223`, `262 -> 234`).
