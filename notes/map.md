@@ -319,7 +319,7 @@ folded empty-body symbol naming. Key groups:
 | 96.67% | 0x10011460 | MapBlitRects |
 | 97.25% | 0x1000dd60 | CEdit::Update |
 | 97.26% | 0x100128dc | __DllMainCRTStartup@12 |
-| 97.56% | 0x10006770 | CMainMap::UpdatePlayerHP |
+| 97.56% | 0x10006770 | CMainMap::CalculateCrewSalary |
 | 97.92% | 0x10004550 | CMainMap::CheckCell |
 | 98.88% | 0x1000dcd0 | CEdit::SetText(char *) |
 | 98.99% | 0x1000d970 | CEdit::Setup |
@@ -352,7 +352,8 @@ folded empty-body symbol naming. Key groups:
 Naming recheck in `CMainMap::ProcessButtonYes` (2026-12-21): `m_repairCost`
 was a naming-audit error. `mapparam.ini` messages 6 and 32 (`Mapparammessage6`
 and `MapMessageWeekMoney`) are the monthly/weekly crew payment ("time to pay
-the crew ... %d gold") and `UpdatePlayerHP()` supplies that payment sum, so
-the field is now `m_crewSalary` and the local is `salary`. The `gold` local
+the crew ... %d gold") and `CalculateCrewSalary()` (formerly `UpdatePlayerHP()`)
+supplies that payment sum, so the field is now `m_crewSalary` and the local is
+`salary`. The `gold` local
 matches `g_player->m_gold` (STATUS/TOWN `t_gold`/`s_gold*` strings confirm
 the currency is gold).

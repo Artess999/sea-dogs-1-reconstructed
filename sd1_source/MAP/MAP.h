@@ -588,7 +588,7 @@ public:
     void MapSailAndEvent(DWORD DeltaTime, float x, float z);
     void OpenIsland(char *_NewIslandName, BOOL set_ship);
     void OpenIsland(long i, long cell);
-    int UpdatePlayerHP();
+    int CalculateCrewSalary();
     virtual BOOL Execute(DWORD DeltaTime);
     virtual BOOL ProcessMessage(LPBYTE pMData);
     virtual BOOL ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam);

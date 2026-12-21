@@ -102,7 +102,7 @@ void CMainMap::OpenIsland(long i, long cell)
     }
 }
 
-int CMainMap::UpdatePlayerHP()
+int CMainMap::CalculateCrewSalary()
 {
     int total = g_player->unk_52C * 5;
     for (int i = 0; i < 6; ++i)

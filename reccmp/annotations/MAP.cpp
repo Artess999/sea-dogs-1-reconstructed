@@ -1535,7 +1535,7 @@ class CScrollBar {};
 // ?OpenIsland@CMainMap@@QAEXJJ@Z
 
 // FUNCTION: MAP 0x10006770 SYMBOL
-// ?UpdatePlayerHP@CMainMap@@QAEHXZ
+// ?CalculateCrewSalary@CMainMap@@QAEHXZ
 
 // FUNCTION: MAP 0x100067F0 SYMBOL
 // ?Execute@CMainMap@@UAEHK@Z
