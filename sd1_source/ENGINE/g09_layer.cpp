@@ -857,6 +857,11 @@ dword LAYER::Execute(dword DeltaTime)
     {
         g_logPointer->AppendTrace(errorText);
         g_logPointer->AppendTrace(g_strTraceLayerExecute);
+        throw 0;
+    }
+    catch (...)
+    {
+        g_logPointer->AppendTrace(g_strTraceLayerExecute);
         throw;
     }
 }

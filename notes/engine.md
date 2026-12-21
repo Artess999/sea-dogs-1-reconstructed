@@ -204,6 +204,11 @@ differences are compiler tie-breaks and implementation-detail residues.
     registered false hits, producing an invisible collision wall in the
     open HighRock courtyard; the reference assembly has all three edge
     tests. Restoring the test matches the reference collision behaviour.
+  - `LAYER::Execute` exception handlers now match the reference (0x4137f7/
+    0x41382b): `catch (char *errorText)` logs both strings and throws `0`,
+    followed by a separate `catch (...)` that logs `g_strTraceLayerExecute`
+    and rethrows. The row is 100% and the function name/parameter match the
+    reference trace string `LAYER::Execute(DWORD DeltaTime)`.
   - `CSOUND` now reads the sound/music enable flags and volumes from
     `g_server.m_config` (`soundOff`, `musicOff`, `soundVolume`, `musicVolume`,
     reference `0x7C5514..0x7C5520`), matching the config block written by the
@@ -232,8 +237,8 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **78.29%**, Progress **78.29%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 273 of 553 total rows (541 functions + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **78.30%**, Progress **78.30%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 274 of 553 total rows (541 functions + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **503 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -245,7 +250,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 78.29%**: every body has a recompiled counterpart and
+- **Function accuracy 78.30%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (3.70%),
