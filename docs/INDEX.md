@@ -24,7 +24,7 @@ reports, 2026-12-21):
 | in progress (first pass done, open residues) | 79 |
 | open (no first pass) | 0 |
 | canonical `--nolib` reports | 105 |
-| project Accuracy / Progress | 89.80% / 89.80% |
+| project Accuracy / Progress | 89.81% / 89.81% |
 | pilot | `TOUCH` |
 
 Per-target facts and residue evidence live in `notes/<target>.md`. Initial

@@ -1,9 +1,11 @@
+#pragma optimize("w", off)
 #include <windows.h>
 #include "g_view.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
 #include "g05_gdi.h"
+#pragma optimize("w", on)
 
 // ---------------------------------------------------------------------------
 // Shared render scratch vertex (same layout as G12's ENGINE_G12_VERTEX) and
@@ -13,6 +15,28 @@ extern ENGINE_G12_VERTEX g_screenVertices[256];  // 0x44FF58 (g12_math.cpp)
 extern float g_accumulatedArea;                  // 0x44D5CC (g04_data.cpp)
 
 static int g_lastGamma = 1;  // 0x436EA8
+
+// 0x40D4D0: set the text colour for the six vertices.  The reference code
+// keeps the m_color load aliased across the vertex loop (/Ow does not apply).
+#pragma optimize("w", off)
+
+dword FontTexturePage::SetColor(byte red, byte green, byte blue)
+{
+    dword color = 0xFF000000u;
+    color |= ((dword)(red & 0xFF)) << 16;
+    color |= ((dword)(green & 0xFF)) << 8;
+    color |= ((dword)(blue & 0xFF));
+    m_color = color;
+    dword *vertexColor = &m_vertices[0].m_rgb;
+    for (int i = 0; i < 6; ++i)
+    {
+        *vertexColor = m_color;
+        vertexColor += sizeof(ENGINE_GDRAW_VERTEX) / sizeof(dword);
+    }
+    return (dword)vertexColor;
+}
+
+#pragma optimize("w", on)
 
 // ---------------------------------------------------------------------------
 // RECT_F::Offset (0x40EC20): add (dx, dy) to the rectangle.
@@ -691,19 +715,6 @@ int FontTexturePage::DrawGlyph(unsigned char ch, int x, int y)
     renderer->m_vtable->m_drawPrimitive(renderer, 4, 0x1C4, m_vertices, 6, 28);
 
     return m_glyphRectTemp.right - m_glyphRectTemp.left;
-}
-
-// 0x40D4D0: set the text colour for the six vertices.
-dword FontTexturePage::SetColor(byte red, byte green, byte blue)
-{
-    dword color = 0xFF000000u;
-    color |= ((dword)(red & 0xFF)) << 16;
-    color |= ((dword)(green & 0xFF)) << 8;
-    color |= ((dword)(blue & 0xFF));
-    m_color = color;
-    for (int i = 0; i < 6; ++i)
-        m_vertices[i].m_rgb = color;
-    return (dword)(&m_unk_2928[0]);
 }
 
 // 0x40D520: width of text with the GDI atlas font.

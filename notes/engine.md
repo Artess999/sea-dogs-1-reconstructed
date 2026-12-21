@@ -353,6 +353,16 @@ differences are compiler tie-breaks and implementation-detail residues.
     `m_surfaceHeight`/`m_maxTextureSize` are confirmed by `AttachDevice` and
     `Load`. The class/method names are not present in reference strings;
     semantic names remain.
+  - `FontTexturePage::SetColor` (`0x40D4D0`) now matches the reference at 100%:
+    the six vertex colour slots are written through a `dword *` cursor and
+    the cursor is returned (`this+0x2928`). The reference reloads `m_color`
+    each loop iteration, i.e. VC6 does not apply `/Ow` aliasing to this body;
+    `g05_gdi.cpp` now brackets the includes and the first function definition
+    with `#pragma optimize("w", off/on)` so VC6 honors the function pragma
+    (it ignores optimize pragmas once a prior function has been emitted),
+    leaving all other functions under `/Ow`. Mapping/return semantics were
+    verified against REA `0x40D4D0`; class/method/parameter names have no
+    reference string, so semantic names remain.
   - `DirectDrawErrorMessage` (`0x407D20`) now matches the reference at 100%:
     all 107 switch labels use the canonical `DDERR_*` names from `ddraw.h` in
     the reference's alphabetical case-body order (`DD_OK` last). The previous
@@ -390,8 +400,8 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **79.21%**, Progress **79.21%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 310 of 553 total rows (298 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **79.27%**, Progress **79.27%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 311 of 553 total rows (299 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -403,7 +413,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 79.21%**: every body has a recompiled counterpart and
+- **Function accuracy 79.27%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
