@@ -8,8 +8,8 @@ int ENGINE::GetFreeVideoMemory()
     DDSCAPS2 caps;
     memset(&caps, 0, sizeof(caps));
     caps.dwCaps = DDSCAPS_TEXTURE;
-    DWORD total = 0;
-    DWORD freeMem = 0;
+    DWORD total;
+    DWORD freeMem;
     m_ddraw->GetAvailableVidMem(&caps, &total, &freeMem);
     return (int)freeMem;
 }

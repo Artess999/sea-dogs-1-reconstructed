@@ -271,6 +271,13 @@ differences are compiler tie-breaks and implementation-detail residues.
     explicit `if (count >= 256) break`, reproducing the reference branch layout
     (`cmp edi,100h; jl loop; jmp exit`). The function name/arguments are not
     present in reference strings; the semantic names `stream`/`buffer` remain.
+  - `ENGINE::GetFreeVideoMemory` (`0x424AB0`) now matches the reference at
+    100%: REA shows only the `DDSCAPS2 caps` local is zeroed (`memset` plus
+    `caps.dwCaps = DDSCAPS_TEXTURE`); the output parameters `total` and
+    `freeMem` are left uninitialized before `GetAvailableVidMem`. Removing the
+    two zero initializers drops the extra stores at `0x40843f/0x408443`.
+    `GetFreeVideoMemory` is not present in reference strings; the semantic
+    name and `m_ddraw` (`IDirectDraw4 *` at `+0x90164`) usage are consistent.
   - `CSOUND` now reads the sound/music enable flags and volumes from
     `g_server.m_config` (`soundOff`, `musicOff`, `soundVolume`, `musicVolume`,
     reference `0x7C5514..0x7C5520`), matching the config block written by the
@@ -300,11 +307,11 @@ differences are compiler tie-breaks and implementation-detail residues.
 | Check | Result |
 |---|---|
 | `reccmp --nolib` | Accuracy **78.89%**, Progress **78.89%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 290 of 553 total rows (278 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| function rows | 541 function rows; 291 of 553 total rows (279 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2afaa bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2af9a bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
