@@ -1061,30 +1061,31 @@ void LAYER::SetExclusiveEntity(int mode, const char *name)
             m_baseApi.UnloadByName(m_moduleName, m_moduleName);
         }
     }
-    if (mode == 0)
+    if (mode != 0)
     {
-        strcpy(m_moduleName, g_strNoneAlt);
-    }
-    else if (mode < 0 || mode > 2)
-    {
-        strcpy(m_moduleName, g_strNone);
-    }
-    else if ((int)strlen(name) < 64)
-    {
-        strcpy(m_moduleName, name);
-        int id = (int)m_baseApi.OpenResourceByName(m_moduleName, m_moduleName);
-        if (id == -1)
-            return;
-        ENGINE_ENTITY *entity = (ENGINE_ENTITY *)m_baseApi.InvokeModuleCreate(id);
-        m_exclusiveEntity = entity;
-        if (entity == 0)
-            return;
-        entity->Init(&m_baseApi);
-        entity->m.m_active = 1;
+        if (mode > 0 && mode <= 2)
+        {
+            if ((int)strlen(name) >= 64)
+                return;
+            strcpy(m_moduleName, name);
+            int id = (int)m_baseApi.OpenResourceByName(m_moduleName, m_moduleName);
+            if (id == -1)
+                return;
+            ENGINE_ENTITY *entity = (ENGINE_ENTITY *)m_baseApi.InvokeModuleCreate(id);
+            m_exclusiveEntity = entity;
+            if (entity == 0)
+                return;
+            m_exclusiveEntity->Init(&m_baseApi);
+            m_exclusiveEntity->m.m_active = 1;
+        }
+        else
+        {
+            strcpy(m_moduleName, g_strNone);
+        }
     }
     else
     {
-        return;
+        strcpy(m_moduleName, g_strNoneAlt);
     }
     int eventMode = mode;
     ProcessEvent(4, 4, &eventMode);
