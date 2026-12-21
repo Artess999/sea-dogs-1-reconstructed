@@ -776,14 +776,14 @@ int ENGINE::UnlockSprite(int index, int)
     if (index == -1)
     {
         result = (int)m_lockedScreen;
-        if (result == 0)
+        if (result != 0)
+        {
+            result = m_renderSurface->Unlock(0);
+            m_lockedScreen = 0;
             return result;
-        result = m_renderSurface->Unlock(0);
-        m_lockedScreen = 0;
-        return result;
+        }
     }
-
-    if ((m_spriteFlags[index] & 1) == 0)
+    else if ((m_spriteFlags[index] & 1) == 0)
     {
         IDirectDrawSurface4 *surface = (IDirectDrawSurface4 *)m_sprites[index];
         result = surface->Unlock(0);

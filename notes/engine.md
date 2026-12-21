@@ -646,17 +646,39 @@ differences are compiler tie-breaks and implementation-detail residues.
   the canonical `Send_Message` names are untouched. Accuracy/Progress is
   **81.33%**, Implemented **541/541**, 13/13 vtables 100%, `.text` parity
   `0x2af1a`.
+- `ENGINE::UnlockSprite` (`0x40B470`) now matches 100% (was 81.69%). REA
+  (`0x40B470`..`0x40B4DD`) confirms the existing implementation was already
+  functionally identical: range/null checks return `index`; `index == -1`
+  reads `m_lockedScreen`, unlocks `m_renderSurface` only when non-null, clears
+  `m_lockedScreen`, and returns the unlock result; otherwise a sprite with
+  `(m_spriteFlags[index] & 1) == 0` unlocks its surface, while a flagged
+  sprite returns `index` unchanged. The residue was control-flow layout only
+  (`if (result == 0) return result;` emitted an inline `xor eax,eax; ret 8`
+  block instead of jumping to the shared epilogue). Changing the branch to
+  the reference's positive `if (result != 0) { ...; return result; }` with the
+  sprite path as `else if` restores the shared epilogue (`je`) exactly.
+  Naming recheck: the only sprite lock/unlock trace string in the reference
+  is `0x4312E8` `ENGINE::SpriteLock(long id)` (for `0x40B2C0`); no string
+  names `UnlockSprite`. The canonical `API2D` name is `UnlockSprite` and the
+  wrapper `ENGINE_2D_API::UnlockSprite(dword surface, void *data)` matches
+  100%; the internal `?UnlockSprite@ENGINE@@QAEHHH@Z` keeps the canonical
+  name, `int index`, and an unnamed unused second `int` (all reference call
+  sites pass the locked pixel pointer, but the reference body never reads it).
+  The folded markers remapped after this rebuild are `0x410B70`
+  (`?G03_LogNoop@@YAXPAXPBDZZ`) and `0x411C10`
+  (`?GetMusicProgress@ISoundApi@@UAEMK@Z`). Accuracy/Progress is **81.36%**,
+  Implemented **541/541**, 13/13 vtables 100%, `.text` parity `0x2af0a`.
 
 ## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX /Ow`, default ICF)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.33%**, Progress **81.33%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 358 of 554 total rows (345 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **81.36%**, Progress **81.36%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 359 of 554 total rows (346 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2af1a bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2af0a bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
@@ -668,7 +690,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   order of three independent stack reloads in the insert branch differs
   (`edx,ecx,esi` vs reference `esi,edx,ecx`); all instructions and registers
   are present and the branch behaviour is identical.
-- **Function accuracy 81.33%**: every body has a recompiled counterpart and
+- **Function accuracy 81.36%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
@@ -692,8 +714,8 @@ differences are compiler tie-breaks and implementation-detail residues.
   markers above must use the exact PDB-selected names. A rebuild after source
   or link-order changes should re-dump the PDB and re-check the folded
   markers (`0x410b70`, `0x411980`, `0x4119a0`, `0x4119b0`, `0x4119c0`,
-  `0x4119e0`, `0x411a60`, `0x411c00`) plus the `0x401090` group before
-  committing.
+  `0x4119e0`, `0x411a60`, `0x411c00`, `0x411c10`) plus the `0x401090` group
+  before committing.
 - **Structure audit documentation**: within the module range
   `0x401000..0x4267e0` the code/unclassified spans are all accounted for and
   none is a missing game body:
