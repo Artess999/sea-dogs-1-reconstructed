@@ -15,7 +15,7 @@ int CAMERA_FOLLOW_CONTROLS::Find(int type, int code)
     return -1;
 }
 
-float CAMERA_FOLLOW::trace(long geoid, Vertex3DF **_vrt, Triangle3DF **_trg, CVECTOR *pos)
+float Camera::trace(long geoid, Vertex3DF **_vrt, Triangle3DF **_trg, CVECTOR *pos)
 {
     try
     {

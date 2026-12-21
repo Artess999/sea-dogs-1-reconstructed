@@ -188,10 +188,10 @@ extern char g_strGeometryError[];
 extern const char g_funcMoveName[];
 extern const char g_funcTraceName[];
 
-class CAMERA_FOLLOW : public CAMERA_FOLLOW_BASE
+class Camera : public CAMERA_FOLLOW_BASE
 {
 public:
-    virtual ~CAMERA_FOLLOW()
+    virtual ~Camera()
     {
         m_api->SetWatcher(0, m_id, 0);
     }

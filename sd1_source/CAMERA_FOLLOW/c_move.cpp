@@ -3,7 +3,7 @@
 #include <math.h>
 #include "CAMERA_FOLLOW.h"
 
-CVECTOR CAMERA_FOLLOW::Move(CVECTOR prev_pos, CVECTOR pos)
+CVECTOR Camera::Move(CVECTOR prev_pos, CVECTOR pos)
 {
     try
     {
