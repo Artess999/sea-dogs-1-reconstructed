@@ -48,7 +48,7 @@ class SAIL_PLAYER
 {
 public:
     int GetStat(int index);
-    int FindItem(char *name);
+    int GetGoods(char *name);
     int ConsumeItem(char *name, int count);
 
     byte pad_000[0x530];          // +0x000 .. +0x52F

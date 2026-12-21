@@ -90,7 +90,7 @@ Reverse-engineered layout:
   player stat 0, computes the calendar date from the five time fields as a
   double in two separate branches (zero/non-zero previous date), accumulates
   wear `m_1C8`, and repairs masked cloth segments by `Release()` /
-  `FindItem("Sailcloth")` / `ConsumeItem("Sailcloth")`; then updates the
+  `GetGoods("Sailcloth")` / `ConsumeItem("Sailcloth")`; then updates the
   target-relative wind angle (`+0x150` value clamped +0.5), calls
   `UpdateWind`, blends vectors from coordinator `GetVector`/`GetFloat`,
   updates section vertex colors and calls `ApplyColors`.

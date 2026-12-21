@@ -41,7 +41,7 @@ int SAIL_PLAYER::GetStat(int index)
     return result;
 }
 
-int SAIL_PLAYER::FindItem(char *name)
+int SAIL_PLAYER::GetGoods(char *name)
 {
     if (m_goodsNames)
     {
@@ -779,7 +779,7 @@ dword SAIL::Execute(dword delta)
                             m_wearAccum = 0.0;
                             break;
                         }
-                        if (m_player->FindItem(g_sailclothInit))
+                        if (m_player->GetGoods(g_sailclothInit))
                         {
                             float before = 0.0f;
                             if (m_cloth && !m_clothReleased)
