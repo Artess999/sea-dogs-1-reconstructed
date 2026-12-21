@@ -24,7 +24,7 @@ long ENGINE_2D_API::CreateSprite(RECT *rect)
             Engine_Trace(&g_server, g_strCreatingSpriteNullRect);
     }
 
-    int id = 0;
+    int id;
     if (lpContext->CreateSprite(&id, rect) == 0)
         return (long)id;
     return -1;

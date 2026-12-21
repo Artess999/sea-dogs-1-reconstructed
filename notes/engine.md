@@ -259,6 +259,12 @@ differences are compiler tie-breaks and implementation-detail residues.
     same field and the non-reference `g_traceEnabled` global was removed.
     PlayMusic is 100%; `?PlayMusic@ENGINE_SOUND_API@@UAEXPADPAX@Z` keeps the
     reference `char *name, void *fromStart` signature.
+  - `ENGINE_2D_API::CreateSprite` (`0x4011C0`) now matches the reference at
+    100%: the reference passes the address of the argument slot reuse as
+    `int id` (`lea edx,[esp+8]`) without zeroing it. Removing the `int id = 0`
+    initializer removes the extra `mov [esp+0x10],0`; the symbol
+    `?CreateSprite@ENGINE_2D_API@@UAEJPAUtagRECT@@@Z` and the trace strings
+    confirm `CreateSprite`/`rect` naming.
   - `CSOUND` now reads the sound/music enable flags and volumes from
     `g_server.m_config` (`soundOff`, `musicOff`, `soundVolume`, `musicVolume`,
     reference `0x7C5514..0x7C5520`), matching the config block written by the
@@ -287,12 +293,12 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **78.86%**, Progress **78.86%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 287 of 553 total rows (275 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **78.87%**, Progress **78.87%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 288 of 553 total rows (276 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2afca bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2afba bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
@@ -300,7 +306,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 78.86%**: every body has a recompiled counterpart and
+- **Function accuracy 78.87%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
