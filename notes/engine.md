@@ -35,7 +35,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   - `FontTextureCache`/`ENGINE_DATA_TABLE` is 0x424 bytes; `Initialize`
     (`0x4084d0`) clears `+0x0c..+0x41f` and writes `+0x420` (`g_dataTable`
     at `0x7c8900`, ending at `0x7c8d20`).
-  - `ENGINE` (single class for the former `ENGINE_CONTEXT` and G11 renderer
+  - `ENGINE` (single class covering the engine context and G11 renderer
     views) ctor `0x41e240` calls `FontTextureCache::Initialize` at
     `+0x9c4b0` and writes vtable `0x431c90`; fields through `m_dataTable`
     (size 0x9c8d4) were offset-checked by a compiled probe (slots `+0x0c`,
