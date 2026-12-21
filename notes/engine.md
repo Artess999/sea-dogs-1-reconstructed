@@ -586,13 +586,25 @@ differences are compiler tie-breaks and implementation-detail residues.
   strings; semantic names and `?ReleaseLoadedResource@ENGINE_SERVER@@QAEXPAX@Z`
   remain. Accuracy/Progress is **81.20%**, Implemented **541/541**, 13/13
   vtables 100%, `.text` parity `0x2af2a`.
+- `ENGINE_SERVER::FindResourceHandle` (`0x421690`) now matches 100% (was
+  82.72%). REA at `0x421690` shows the normalization order
+  (`!argModule` fallthrough, `if (!argData) dataName = argModule; else ...`,
+  then `moduleName`), a single loop-index variable reused for both searches,
+  and the spill slot overlapping the second incoming argument (`[esp+0x18]`).
+  Restructuring the source with one `i` for both loops and the `else`-branch
+  `if (!argData)` order reproduces the reference register allocation and
+  stack slot. The symbol `?FindResourceHandle@ENGINE_SERVER@@QAEHPBD0@Z`
+  matches; neither function nor parameter names appear in reference strings,
+  so semantic `argModule`/`argData` and `moduleName`/`dataName` names remain.
+  Accuracy/Progress is **81.23%**, Implemented **541/541**, 13/13 vtables
+  100%, `.text` parity `0x2af2a`.
 
 ## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX /Ow`, default ICF)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.20%**, Progress **81.20%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 354 of 554 total rows (341 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **81.23%**, Progress **81.23%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 355 of 554 total rows (342 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -608,7 +620,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   order of three independent stack reloads in the insert branch differs
   (`edx,ecx,esi` vs reference `esi,edx,ecx`); all instructions and registers
   are present and the branch behaviour is identical.
-- **Function accuracy 81.20%**: every body has a recompiled counterpart and
+- **Function accuracy 81.23%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),

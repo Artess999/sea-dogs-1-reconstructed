@@ -1507,21 +1507,25 @@ int ENGINE_SERVER::FindResourceHandle(const char *argModule, const char *argData
     const char *moduleName;
     const char *dataName;
 
-    if (argModule)
+    if (!argModule)
     {
-        moduleName = argModule;
-        dataName = argData ? argData : argModule;
+        if (!argData)
+            return -1;
+        dataName = argData;
+        moduleName = dataName;
     }
     else
     {
         if (!argData)
-            return -1;
-        moduleName = argData;
-        dataName = argData;
+            dataName = argModule;
+        else
+            dataName = argData;
+        moduleName = argModule;
     }
 
+    int i;
     int moduleIndex = -1;
-    for (int i = 0; i < m_moduleCount; ++i)
+    for (i = 0; i < m_moduleCount; ++i)
     {
         if (_strcmpi(moduleName, m_modules[i].name) == 0)
         {
@@ -1533,11 +1537,11 @@ int ENGINE_SERVER::FindResourceHandle(const char *argModule, const char *argData
         return -1;
 
     int dataIndex = -1;
-    for (int j = 0; j < m_dataCount; ++j)
+    for (i = 0; i < m_dataCount; ++i)
     {
-        if (_strcmpi(dataName, m_data[j].name) == 0)
+        if (_strcmpi(dataName, m_data[i].name) == 0)
         {
-            dataIndex = j;
+            dataIndex = i;
             break;
         }
     }
