@@ -624,13 +624,35 @@ differences are compiler tie-breaks and implementation-detail residues.
   were renamed to `loop` / `m_musicLoop` across `CSOUND` and `ISoundApi`
   (`?PlayMusic@CSOUND@@QAEHPBDD@Z`). Accuracy/Progress is **81.30%**,
   Implemented **541/541**, 13/13 vtables 100%, `.text` parity `0x2af1a`.
+- `API_BASE_CON::Send_Command` (`0x402210`, 312 B) now matches 100% (was
+  81.90%). REA (`0x402210`..`0x402347`) confirms the complete behaviour: pick
+  the layer message buffer at `LAYER+0x3D4C` when `m_nLayerIndex >= 0`, else
+  the server default message at `0x7B54AC`; store message/destination/source at
+  `+4/+8/+0xC`; parse `fmt` (`B`/`b`, `W`/`w`, `L`/`l`, `S`/`s`, `F`/`f`) into
+  `msg+0x10`, including the `S` length dword, source pointer and `memcpy`; write
+  the total size at `+0`; then call `LAYER::AppendStream` or
+  `ENGINE_SERVER::QueueMessage`. No branch/statement was missing. The residue
+  was block layout: use the positive `m_nLayerIndex >= 0` guard for both
+  dispatch branches, test `fmt && *fmt` and loop with `char *p = fmt; do {...}
+  while (*p);`, emit `B, W, L, S, F` cases in reference source order, and in
+  `S` store the length/advance `out` before reading `src` so VC6 keeps the
+  reference block and instruction schedule. Naming recheck: the reference trace
+  string `0x431240` names `API_BASE_CON::Send_Message(long _Message,long
+  _Destination,long _Source,char *_Data_Format,...)` for `0x4023A0`; neither
+  `Send_Command` nor its parameter names appear in reference strings. Its
+  semantic names/order `message, destination, source, fmt` match the `+4/+8/
+  +0xC` field stores, module slot `+0xB4` call sites and the
+  `?Send_Command@API_BASE_CON@@UAAXJJJPADZZ` symbol, so they remain unchanged;
+  the canonical `Send_Message` names are untouched. Accuracy/Progress is
+  **81.33%**, Implemented **541/541**, 13/13 vtables 100%, `.text` parity
+  `0x2af1a`.
 
 ## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX /Ow`, default ICF)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.30%**, Progress **81.30%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 357 of 554 total rows (344 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **81.33%**, Progress **81.33%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 358 of 554 total rows (345 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -646,7 +668,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   order of three independent stack reloads in the insert branch differs
   (`edx,ecx,esi` vs reference `esi,edx,ecx`); all instructions and registers
   are present and the branch behaviour is identical.
-- **Function accuracy 81.26%**: every body has a recompiled counterpart and
+- **Function accuracy 81.33%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
