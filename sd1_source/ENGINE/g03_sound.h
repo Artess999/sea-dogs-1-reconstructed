@@ -82,7 +82,7 @@ public:
     dword Execute(dword deltaTime);                                           // 423BF0
     dword LoadConfig();                                                       // 424110
     float GetMusicProgress(char *name);                                       // 4244A0
-    int PlayMusic(const char *name, char fromStart);                          // 424550
+    int PlayMusic(const char *name, char loop);                               // 424550
     int ControlMusic(int value);                                              // 4246B0
     int InitMusic();                                                          // 424790
     dword ReleaseStreams();                                                   // 424830
@@ -101,7 +101,7 @@ public:
     __int64 m_musicLength;          // +0x018
     char m_musicName[40];           // +0x020
     byte m_musicActive;             // +0x048
-    byte m_musicPaused;             // +0x049
+    byte m_musicLoop;               // +0x049 restart from the beginning at track end
     byte m_pad_04A[6];              // +0x04A
 
     G03_MUSIC_ENTRY m_musicEntries[32];  // +0x050 .. +0x4690

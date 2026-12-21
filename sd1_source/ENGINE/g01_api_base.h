@@ -993,7 +993,7 @@ public:
     {
     }
 
-    virtual void PlayMusic(char *name, void *fromStart)
+    virtual void PlayMusic(char *name, void *loop)
     {
     }
 
@@ -1049,7 +1049,7 @@ public:
     long PlaySoundByName(const char *name, dword position, dword flags);
     long SetSoundParam(dword id, dword type, dword value);
     void ControlSound(dword id, void *active);
-    void PlayMusic(char *name, void *fromStart);
+    void PlayMusic(char *name, void *loop);
     void SetSoundParams(dword soundParam0, dword soundParam1, dword soundParam2, dword soundParam3, dword soundParam4,
                         dword soundParam5);
     void ControlMusic(dword value);

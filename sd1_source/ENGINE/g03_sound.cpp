@@ -671,7 +671,7 @@ dword CSOUND::Execute(dword deltaTime)
 
     if (m_musicActive)
     {
-        if (m_musicPaused)
+        if (m_musicLoop)
         {
             __int64 pos = 0;
             m_mediaSeeking->GetPositions(&pos, NULL);
@@ -826,41 +826,37 @@ float CSOUND::GetMusicProgress(char *name)
 }
 
 // 0x424550
-int CSOUND::PlayMusic(const char *name, char fromStart)
+int CSOUND::PlayMusic(const char *name, char loop)
 {
+    int idx = 0;
+    __int64 currentPos = 0;
+    __int64 stopPos = 0;
     if (m_musicDisabled)
         return 0;
-    int count = m_musicCount;
     m_musicFading = 0;
-    if (count > 0)
+    for (;;)
     {
-        int idx = 0;
-        for (;;)
-        {
-            if (idx >= count)
-                return 1;
-            if (_strcmpi(m_musicEntries[idx].m_name, name) == 0)
-                break;
-            ++idx;
-        }
-        if (_strcmpi(name, m_musicName) != 0)
-        {
-            if (!InitMusic())
-                return 0;
-            if (m_graph->RenderFile(m_musicEntries[idx].m_wzFileName, NULL) < 0)
-                return 0;
-            m_mediaSeeking->GetDuration(&m_musicLength);
-            strcpy(m_musicName, name);
-        }
-        m_mediaControl->Stop();
-        __int64 currentPos = 0;
-        __int64 stopPos = 0;
-        m_mediaSeeking->SetPositions(&currentPos, 1, &stopPos, 0);
-        m_basicAudio->put_Volume(m_musicVolume);
-        m_mediaControl->Run();
-        m_musicActive = 1;
-        m_musicPaused = fromStart;
+        if (idx >= m_musicCount)
+            return 1;
+        if (_strcmpi(m_musicEntries[idx].m_name, name) == 0)
+            break;
+        ++idx;
     }
+    if (_strcmpi(name, m_musicName) != 0)
+    {
+        if (!InitMusic())
+            return 0;
+        if (m_graph->RenderFile(m_musicEntries[idx].m_wzFileName, NULL) < 0)
+            return 0;
+        m_mediaSeeking->GetDuration(&m_musicLength);
+        strcpy(m_musicName, name);
+    }
+    m_mediaControl->Stop();
+    m_mediaSeeking->SetPositions(&currentPos, 1, &stopPos, 0);
+    m_basicAudio->put_Volume(m_musicVolume);
+    m_mediaControl->Run();
+    m_musicActive = 1;
+    m_musicLoop = loop;
     return 1;
 }
 
@@ -873,7 +869,7 @@ int CSOUND::ControlMusic(int value)
         return 0;
     if (value == -1)
     {
-        m_musicPaused = 0;
+        m_musicLoop = 0;
         return 1;
     }
     if (value != 0)
@@ -898,7 +894,7 @@ int CSOUND::ControlMusic(int value)
     m_mediaControl->Stop();
     m_musicFading = 0;
     m_musicActive = 0;
-    m_musicPaused = 0;
+    m_musicLoop = 0;
     return 1;
 }
 

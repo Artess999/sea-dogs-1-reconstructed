@@ -30,7 +30,7 @@ void ENGINE_SOUND_API::ControlSound(dword id, void *active)
     g_sound.ControlSound((unsigned int)id, (char)(active != 0));
 }
 
-void ENGINE_SOUND_API::PlayMusic(char *name, void *fromStart)
+void ENGINE_SOUND_API::PlayMusic(char *name, void *loop)
 {
     if (!g_server.m_api.m_soundEnabled)
         return;
@@ -43,7 +43,7 @@ void ENGINE_SOUND_API::PlayMusic(char *name, void *fromStart)
             Engine_Trace(&g_server, g_strLoadingMusicNullName);
     }
 
-    g_sound.PlayMusic((const char *)name, (char)(fromStart != 0));
+    g_sound.PlayMusic((const char *)name, (char)(loop != 0));
 }
 
 void ENGINE_SOUND_API::SetSoundParams(dword soundParam0, dword soundParam1, dword soundParam2, dword soundParam3,

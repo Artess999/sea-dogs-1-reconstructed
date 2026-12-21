@@ -258,7 +258,7 @@ differences are compiler tie-breaks and implementation-detail residues.
     `LoadSprite` (`0x401160`) and `CSOUND::LoadSound` (`0x422E80`), use the
     same field and the non-reference `g_traceEnabled` global was removed.
     PlayMusic is 100%; `?PlayMusic@ENGINE_SOUND_API@@UAEXPADPAX@Z` keeps the
-    reference `char *name, void *fromStart` signature.
+    reference `char *name, void *loop` signature.
   - `ENGINE_2D_API::CreateSprite` (`0x4011C0`) and `LoadSprite` (`0x401160`)
     now match the reference at 100%: both reuse the incoming argument slot as
     `int id` (`lea edx/eax,[esp+8]`) without zeroing it. Removing the `int id = 0`
@@ -610,13 +610,27 @@ differences are compiler tie-breaks and implementation-detail residues.
   `ENGINE::CreateTexture(char *fname)`; the header declaration now also uses
   `uni_name`. Accuracy/Progress is **81.26%**, Implemented **541/541**,
   13/13 vtables 100%, `.text` parity `0x2af1a`.
+- `CSOUND::PlayMusic` (`0x424550`) now matches 100% (was 82.61%). REA confirms
+  the reference prologue zero-initializes the two `__int64` locals at entry and
+  the music-entry scan reloads `m_musicCount` through a `for (;;)` loop that
+  returns `1` on exhaustion; matching that source shape removed the duplicate
+  count checks and register-allocation residue. Naming recheck: reference
+  strings do not mention `PlayMusic` or its parameters (only
+  `CSound.Execute(DeltaTime)` exists for `CSOUND::Execute`). The second
+  argument is stored at `+0x49`, whose only other reader (`Execute` at
+  `0x424071`) restarts the track from position 0 when playback reaches
+  `m_musicLength`, and `ControlMusic(-1)` clears it; therefore the previous
+  `fromStart` parameter and `m_musicPaused` field names were incorrect and
+  were renamed to `loop` / `m_musicLoop` across `CSOUND` and `ISoundApi`
+  (`?PlayMusic@CSOUND@@QAEHPBDD@Z`). Accuracy/Progress is **81.30%**,
+  Implemented **541/541**, 13/13 vtables 100%, `.text` parity `0x2af1a`.
 
 ## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX /Ow`, default ICF)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.26%**, Progress **81.26%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 356 of 554 total rows (343 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **81.30%**, Progress **81.30%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 357 of 554 total rows (344 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |

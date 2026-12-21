@@ -12,7 +12,7 @@ public:
     virtual long PlaySoundByName(const char *name, dword position, dword flags);  // +0x04 play sound
     virtual long SetSoundParam(dword id, dword type, dword value);                // +0x08
     virtual void ControlSound(dword id, void *active);                            // +0x0C stop sound
-    virtual void PlayMusic(char *name, dword fromStart);                          // +0x10 load music
+    virtual void PlayMusic(char *name, dword loop);                               // +0x10 play music
     virtual void SetSoundParams(dword soundParam0, dword soundParam1, dword soundParam2, dword soundParam3,
                                 dword soundParam4, dword soundParam5);  // +0x14
     virtual void ControlMusic(dword value);                             // +0x18
