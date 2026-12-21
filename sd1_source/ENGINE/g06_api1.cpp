@@ -194,8 +194,7 @@ long API_BASE_CON::CreateEntityDefault(const char *name, long type, long initArg
 {
     if (m_nLayerIndex < 0)
         return -1;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)layer->CreateEntityDefault(name, (int)type, (int)initArg);
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->CreateEntityDefault(name, (int)type, (int)initArg);
 }
 
 long API_BASE_CON::CreateEntity(const char *name, const char *category, long unused, long configId, long type,

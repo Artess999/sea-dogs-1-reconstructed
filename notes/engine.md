@@ -372,6 +372,13 @@ differences are compiler tie-breaks and implementation-detail residues.
     build over 1030 error codes (0 differences). The function/parameter names
     are not present in reference strings; semantic `DirectDrawErrorMessage` /
     `errorCode` remain.
+  - `API_BASE_CON::CreateEntityDefault` (`0x402050`) now matches the reference
+    at 100%: the direct `g_server.m_layerPtrs[m_nLayerIndex]->CreateEntityDefault(...)`
+    call keeps the layer lookup in `ecx` after the three argument pushes, as
+    in the reference (the local `LAYER *layer` load hoisted it earlier). The
+    function/argument names do not appear in reference strings (only
+    `LAYER::CreateEntity(%s)` exists); semantic `name`/`type`/`initArg` names
+    and the `m_nLayerIndex` `+4` guard remain.
   - `ENGINE_SERVER::Shutdown` (`0x41FC80`) now matches the reference at 100%:
     `m_coreIndexMap` is cleared by the explicit 1024-entry loop (reference
     `lea edi; mov ecx,0x400; or eax,-1; rep stosd` order), `m_messageSize`
@@ -412,8 +419,8 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **79.29%**, Progress **79.29%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 312 of 553 total rows (300 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **79.31%**, Progress **79.31%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 313 of 553 total rows (301 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -425,7 +432,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 79.29%**: every body has a recompiled counterpart and
+- **Function accuracy 79.31%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
