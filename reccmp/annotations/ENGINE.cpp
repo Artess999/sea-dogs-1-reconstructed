@@ -1836,6 +1836,9 @@ char g_strKernel32ModuleName[9];
 // GLOBAL: ENGINE 0x00431E40
 char g_strPositiveExponentZero[6];
 
+// GLOBAL: ENGINE 0x00432510
+void * _TI2PAD;
+
 // GLOBAL: ENGINE 0x00434080
 char g_strLoadingSprite[19];
 

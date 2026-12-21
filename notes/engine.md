@@ -231,6 +231,13 @@ differences are compiler tie-breaks and implementation-detail residues.
   - `G03_MatrixMultiply` (`0x426680`) now initializes its accumulator from
     the reference `g_f_zero` constant (`0x4312A0`) instead of a `0.0f`
     literal, matching the reference operand and reaching 100%.
+  - `ENGINE::ReleaseSprite` (`0x40ACE0`) now matches the reference at
+    100.00%: the code already matched the REA assembly (`0x40ACE0`), and the
+    remaining diff was the reference compiler throw descriptor `__TI2PAD` at
+    `0x432510`, now catalogued as `GLOBAL: ENGINE 0x00432510 void * _TI2PAD`.
+    The shared descriptor also normalized the other `__TI2PAD` throw sites.
+    The function name/signature `?ReleaseSprite@ENGINE@@QAEXH@Z` matches the
+    reference symbol.
   - `ENGINE::BeginFrame` (`0x40A180`) now matches the reference: the
     render-state blit condition is `state != 3 || (m_flags & 2) != 0`
     (the previous `== 0` inverted the flag test), and `state` is left
@@ -266,10 +273,10 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **78.80%**, Progress **78.80%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 284 of 553 total rows (272 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **78.84%**, Progress **78.84%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 285 of 553 total rows (273 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
-| datacmp | **503 variables, 0 issues** |
+| datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
 | `.text` parity | `.text 0x2afca bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
@@ -279,7 +286,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 78.80%**: every body has a recompiled counterpart and
+- **Function accuracy 78.84%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
