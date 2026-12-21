@@ -33,10 +33,11 @@ CSStuff::CSStuff()
 // 0x1000BC80
 CSStuff::~CSStuff()
 {
-    if (m_wrapper)
+    STATUS_UI_WRAPPER *wrapper = m_wrapper;
+    if (wrapper)
     {
-        m_wrapper->ReleaseWidgets();
-        operator delete(m_wrapper);
+        wrapper->ReleaseWidgets();
+        operator delete(wrapper);
     }
 }
 

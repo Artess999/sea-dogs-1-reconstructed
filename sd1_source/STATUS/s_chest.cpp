@@ -215,10 +215,11 @@ CSChest::~CSChest()
 {
     try
     {
-        if (m_wrapper)
+        STATUS_UI_WRAPPER *wrapper = m_wrapper;
+        if (wrapper)
         {
-            m_wrapper->ReleaseWidgets();
-            operator delete(m_wrapper);
+            wrapper->ReleaseWidgets();
+            operator delete(wrapper);
         }
     }
     catch (int errorCode)
@@ -718,6 +719,6 @@ void CSChest::DrawInventory()
 }
 
 // 0x10013500 (folded empty scroll callback used by Init).
-void __fastcall CSChest::Scroll_Tovar(void *scroll, char *userData)
+void __fastcall CSChest::Scroll_Tovar(CScroll *s, char *Temp)
 {
 }

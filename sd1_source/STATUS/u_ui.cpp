@@ -60,24 +60,43 @@ void STATUS_UI_MANAGER::Remove(UI_PANEL *panel)
     if (panel && panel->Stop())
     {
         int count = m_count;
-        int i;
-        for (i = 0; i < count; ++i)
+        int index = 0;
+        if (count > 0)
         {
-            if (m_widgets[i] == panel)
+            while (m_widgets[index] != panel)
+            {
+                ++index;
+                if (index >= count)
+                    break;
+            }
+            if (index < count)
             {
                 m_hover = 0;
                 m_prevHover = 0;
-                int j;
-                for (j = i; j < count - 1; ++j)
-                    m_widgets[j] = m_widgets[j + 1];
+                int j = index;
+                if (j < m_count)
+                {
+                    do
+                    {
+                        ++j;
+                        m_widgets[j - 1] = m_widgets[j];
+                    } while (j < m_count);
+                }
                 --m_count;
-                break;
             }
         }
     }
-    int i;
-    for (i = 0; i < m_count; ++i)
-        m_widgets[i]->m_rebuild = 1;
+    int remaining = m_count;
+    if (remaining > 0)
+    {
+        UI_PANEL **widget = m_widgets;
+        do
+        {
+            (*widget)->m_rebuild = 1;
+            ++widget;
+            --remaining;
+        } while (remaining);
+    }
 }
 
 // 0x10013610
@@ -119,19 +138,17 @@ dword STATUS_UI_MANAGER::Execute(dword delta)
         return 1;
     POINT pt;
     GetCursorPoint(&pt);
-    int hit = -1;
-    int i;
-    for (i = 0; i < m_count; ++i)
+    int hit = 0;
+    for (; hit < m_count; ++hit)
     {
-        UI_PANEL *widget = m_widgets[i];
+        UI_PANEL *widget = m_widgets[hit];
         RECT rc = widget->m_screenRect;
         OffsetRect(&rc, widget->m_offsetX, widget->m_offsetY);
         if (PtInRect(&rc, pt) || widget->m_modal)
-        {
-            hit = i;
             break;
-        }
     }
+    if (hit >= m_count)
+        hit = -1;
     if (m_hover < 0)
     {
         if (m_prevHover >= 0)
@@ -195,19 +212,17 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
         m_prevHover = -1;
     POINT pt;
     GetCursorPoint(&pt);
-    int hit = -1;
-    int i;
-    for (i = 0; i < m_count; ++i)
+    int hit = 0;
+    for (; hit < m_count; ++hit)
     {
-        UI_PANEL *widget = m_widgets[i];
+        UI_PANEL *widget = m_widgets[hit];
         RECT rc = widget->m_screenRect;
         OffsetRect(&rc, widget->m_offsetX, widget->m_offsetY);
         if (PtInRect(&rc, pt) || widget->m_modal)
-        {
-            hit = i;
             break;
-        }
     }
+    if (hit >= m_count)
+        hit = -1;
     int target = hit;
     if (m_hover >= 0)
         target = m_hover;
@@ -230,20 +245,31 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
     if (iMsg == 0x201)
     {
         GetCursorPoint(&pt);
-        hit = -1;
-        for (i = 0; i < m_count; ++i)
+        int frontHit = 0;
+        for (; frontHit < m_count; ++frontHit)
         {
-            UI_PANEL *widget = m_widgets[i];
+            UI_PANEL *widget = m_widgets[frontHit];
             RECT rc = widget->m_screenRect;
             OffsetRect(&rc, widget->m_offsetX, widget->m_offsetY);
             if (PtInRect(&rc, pt) || widget->m_modal)
-            {
-                hit = i;
                 break;
-            }
         }
-        BringToFront(hit);
-        m_hover = hit;
+        if (frontHit >= m_count)
+            frontHit = -1;
+        BringToFront(frontHit);
+        GetCursorPoint(&pt);
+        int hoverHit = 0;
+        for (; hoverHit < m_count; ++hoverHit)
+        {
+            UI_PANEL *widget = m_widgets[hoverHit];
+            RECT rc = widget->m_screenRect;
+            OffsetRect(&rc, widget->m_offsetX, widget->m_offsetY);
+            if (PtInRect(&rc, pt) || widget->m_modal)
+                break;
+        }
+        if (hoverHit >= m_count)
+            hoverHit = -1;
+        m_hover = hoverHit;
         return 1;
     }
     if (iMsg == 0x202)
@@ -363,26 +389,34 @@ CScroll *STATUS_UI_WRAPPER::CreateCustomControl(dword id, RECT *rect, int pageSi
 // 0x100114F0
 int STATUS_UI_WRAPPER::RemoveWidget(CControl *widget)
 {
-    if (m_hover >= 0)
+    int hover = m_hover;
+    if (hover >= 0)
     {
-        CControl *oldWidget = m_widgets[m_hover];
+        CControl *oldWidget = m_widgets[hover];
         if (oldWidget != widget)
         {
             oldWidget->OnNotify();
             m_hover = -1;
         }
     }
-    int i;
-    for (i = 0; i < m_widgetCount; ++i)
+    int count = m_widgetCount;
+    int result = 0;
+    if (count > 0)
     {
-        if (m_widgets[i] == widget)
+        CControl **cursor = m_widgets;
+        do
         {
-            if (m_hover != i)
-                m_hover = i;
-            break;
-        }
+            if (*cursor == widget)
+            {
+                if (m_hover == result)
+                    return result;
+                m_hover = result;
+            }
+            ++result;
+            ++cursor;
+        } while (result < count);
     }
-    return m_widgetCount;
+    return result;
 }
 
 // 0x10011550
@@ -463,10 +497,9 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
         m_paused = 0;
     }
 
-    if (msg > 0x200)
+    switch (msg)
     {
-        if (msg == 0x201)
-        {
+        case 0x201:
             m_pressed = 1;
             for (i = 0; i < m_widgetCount; ++i)
             {
@@ -479,9 +512,8 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
                         break;
                 }
             }
-        }
-        else if (msg == 0x202)
-        {
+            break;
+        case 0x202:
             m_pressed = 0;
             if (m_hover >= 0)
             {
@@ -494,73 +526,57 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
                 for (i = 0; i < m_widgetCount; ++i)
                     m_widgets[i]->ProcessMessage(&dx, 514, wParam, lParam);
             }
-        }
-        else if (msg == 0x204)
-        {
+            break;
+        case 0x204:
             for (i = 0; i < m_widgetCount; ++i)
                 m_widgets[i]->ProcessMessage(&dx, 516, wParam, lParam);
-        }
-    }
-    else if (msg == 512)
-    {
-        if (m_mouseX != dx || m_mouseY != dy)
-        {
-            if (m_hover < 0 || m_widgets[m_hover]->m_type == 2)
+            break;
+        case 512:
+            if (m_mouseX != dx || m_mouseY != dy)
             {
-                for (i = 0; i < m_widgetCount; ++i)
-                    m_widgets[i]->ProcessMessage(&dx, 512, wParam, lParam);
-                m_mouseX = dx;
-                m_mouseY = dy;
+                if (m_hover < 0 || m_widgets[m_hover]->m_type == 2)
+                {
+                    for (i = 0; i < m_widgetCount; ++i)
+                        m_widgets[i]->ProcessMessage(&dx, 512, wParam, lParam);
+                    m_mouseX = dx;
+                    m_mouseY = dy;
+                }
+                else
+                {
+                    m_widgets[m_hover]->ProcessMessage(&dx, 512, wParam, lParam);
+                    m_mouseX = dx;
+                    m_mouseY = dy;
+                }
             }
-            else
-            {
-                m_widgets[m_hover]->ProcessMessage(&dx, 512, wParam, lParam);
-                m_mouseX = dx;
-                m_mouseY = dy;
-            }
-        }
-    }
-    else if (msg > 0x102)
-    {
-        if (msg == 275)
-        {
+            break;
+        case 275:
             if (m_hover >= 0 && (m_widgets[m_hover]->m_flags & 0x10))
                 m_widgets[m_hover]->ProcessMessage(&dx, 275, wParam, lParam);
-        }
-        else if (m_hover >= 0)
-        {
-            m_widgets[m_hover]->ProcessMessage(&dx, msg, wParam, lParam);
-        }
-    }
-    else if (msg == 0x102)
-    {
-        if (m_hover >= 0)
-            m_widgets[m_hover]->ProcessMessage(&dx, 258, wParam, lParam);
-    }
-    else if (msg == 0x0F)
-    {
-        for (i = 0; i < m_widgetCount; ++i)
-            m_widgets[i]->ProcessMessage(&dx, 15, wParam, lParam);
-    }
-    else if (msg == 0x100)
-    {
-        if (m_hover >= 0)
-            m_widgets[m_hover]->ProcessMessage(&dx, 256, wParam, lParam);
-        if (wParam == 9)
-        {
-            int count = m_widgetCount;
-            if (count >= 0)
+            break;
+        case 0x102:
+            if (m_hover >= 0)
+                m_widgets[m_hover]->ProcessMessage(&dx, 258, wParam, lParam);
+            break;
+        case 0x0F:
+            for (i = 0; i < m_widgetCount; ++i)
+                m_widgets[i]->ProcessMessage(&dx, 15, wParam, lParam);
+            break;
+        case 0x100:
+            if (m_hover >= 0)
+                m_widgets[m_hover]->ProcessMessage(&dx, 256, wParam, lParam);
+            if (wParam == 9)
             {
-                int searchOffset;
-                for (searchOffset = 0; searchOffset <= count; ++searchOffset)
+                int count = m_widgetCount;
+                if (count >= 0)
                 {
-                    int idx = m_hover + searchOffset + 1;
-                    if (idx >= count)
-                        idx -= count;
-                    CControl *widget = m_widgets[idx];
-                    if (widget->m_type == 2)
+                    int searchOffset;
+                    for (searchOffset = 0; searchOffset <= count; ++searchOffset)
                     {
-                        if (widget->m_inputActive)
+                        int idx = m_hover + searchOffset + 1;
+                        if (idx >= count)
+                            idx -= count;
+                        CControl *widget = m_widgets[idx];
+                        if (widget->m_type == 2 && widget->m_inputActive)
                         {
                             if (m_hover >= 0)
                                 m_widgets[m_hover]->OnNotify();
@@ -568,15 +584,13 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
                             break;
                         }
                     }
-                    if (searchOffset > count)
-                        break;
                 }
             }
-        }
-    }
-    else if (m_hover >= 0)
-    {
-        m_widgets[m_hover]->ProcessMessage(&dx, msg, wParam, lParam);
+            break;
+        default:
+            if (m_hover >= 0)
+                m_widgets[m_hover]->ProcessMessage(&dx, msg, wParam, lParam);
+            break;
     }
     m_mouseX = dx;
     m_mouseY = dy;

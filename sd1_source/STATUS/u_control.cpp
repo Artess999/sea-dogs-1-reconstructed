@@ -778,6 +778,9 @@ CScroll::CScroll()
 // 0x10012810
 CScroll::~CScroll()
 {
+    m_enabled = 1;
+    m_pageSize = 0;
+    m_orientation = 0;
 }
 
 // 0x10012850
@@ -812,20 +815,20 @@ void CScroll::UpdateThumb()
     int top = m_rect.top;
     double height = (double)(m_rect.bottom - top);
     float rangeF = (float)range;
-    double divisor = (rangeF == 0.0f) ? 1.0 : rangeF;
+    double divisor = (rangeF == g_zeroFloat) ? g_oneFloat : rangeF;
     int pageSize = m_pageSize;
     float pageF = (float)pageSize;
-    float usable = (float)(height - 40.0);
+    float usable = (float)(height - g_unk_1df68);
     int thumbSize = (int)(usable * pageF / divisor);
     m_thumbSize = thumbSize;
     if (thumbSize < 0)
         m_thumbSize = 1;
     if ((double)m_thumbSize > usable)
         m_thumbSize = (int)usable;
-    double remaining = (double)(height - (double)m_thumbSize - 40.0);
-    double denom = (double)rangeF - pageF;
-    if (denom == 0.0)
-        denom = 1.0;
+    double remaining = height - (double)m_thumbSize - g_unk_1df68;
+    float denom = rangeF - pageF;
+    if (denom == g_zeroFloat)
+        denom = g_oneFloat;
     int thumbPos = (int)((double)(m_pos - minPos) * remaining / denom + (double)top);
     m_thumbPos = thumbPos;
     SetEnabled((dword)(range >= pageSize));

@@ -1958,6 +1958,8 @@ char g_atKeyDelim[2];
 char g_atNextMarker[2];
 // GLOBAL: STATUS 0x1001d320
 float g_unk_1d320;
+// GLOBAL: STATUS 0x1001d324
+const float g_zeroFloat;
 // GLOBAL: STATUS 0x1001d328
 float g_unk_1d328;
 // GLOBAL: STATUS 0x1001d480
@@ -2254,7 +2256,7 @@ char g_crewAmountEmptyText[4];
 // ?Start@CLogBook@@UAEXXZ
 
 // FUNCTION: STATUS 0x10001db0 SYMBOL
-// ?SetCurrentQuest@CLogBook@@QAEKJ@Z
+// ?SetCurrentQuest@CLogBook@@QAEXJ@Z
 
 // FUNCTION: STATUS 0x10001e50 SYMBOL
 // ?LoadFile@CLogBook@@QAEPADPAD@Z
@@ -2275,13 +2277,13 @@ char g_crewAmountEmptyText[4];
 // ?ProcessMessage@CLogBook@@UAEKKKK@Z
 
 // FUNCTION: STATUS 0x10002440 SYMBOL
-// ?NewPage@CLogBook@@QAEKJ@Z
+// ?NewPage@CLogBook@@QAEXJ@Z
 
 // FUNCTION: STATUS 0x10002650 SYMBOL
-// ?ButtonCallback@CLogBook@@SIKPAVCButton@@PAV1@@Z
+// ?ButtonCallback@CLogBook@@SIXPAVCButton@@PAV1@@Z
 
 // FUNCTION: STATUS 0x100027b0 SYMBOL
-// ?EditHelpCallback@CLogBook@@SIKPAVCEdit@@PAV1@@Z
+// ?EditHelpCallback@CLogBook@@SIXPAVCEdit@@PAV1@@Z
 
 // FUNCTION: STATUS 0x10002970 SYMBOL
 // ?UpdateExperience@STATUS_PLAYER@@QAEHH@Z

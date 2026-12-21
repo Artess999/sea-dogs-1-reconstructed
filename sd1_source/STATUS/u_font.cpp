@@ -103,19 +103,19 @@ int __fastcall LoadCachedImage(const char *name, const char *prefix)
 // 0x10012F40
 void __fastcall ClipScreenRects(RECT *src, RECT *dst)
 {
-    int screenWidth = (int)(g_scaleX * 800.0f + 0.3f);
-    int screenHeight = (int)(g_scaleY * 600.0f + 0.3f);
+    int screenWidth = (int)(g_unk_1df74 * g_scaleX + g_unk_1df70);
+    int screenHeight = (int)(g_unk_1df6c * g_scaleY + g_unk_1df70);
     int top = dst->top;
     int left = dst->left;
     int width = dst->right - left;
     int height = dst->bottom - top;
     int srcRight = src->right;
-    double scaleX = (double)width / (double)(srcRight - src->left);
+    double scaleX = (double)width / (srcRight - src->left);
     int srcLeft = src->left;
     int srcBottom = src->bottom;
     int origLeft = dst->left;
     int srcTop = src->top;
-    float scaleY = (float)((double)height / (double)(srcBottom - srcTop));
+    float scaleY = (float)((double)height / (srcBottom - srcTop));
 
     if (dst->left < 0)
     {
@@ -160,12 +160,12 @@ void __fastcall ClipRects(RECT *src, RECT *dst, RECT *bounds)
     srcBottom = src->bottom;
     savedDstLeft = dst->left;
     srcTop = src->top;
-    xScale = (float)dstWidth / (float)(srcRight - src->left);
-    yScale = (float)dstHeight / (float)(srcBottom - srcTop);
-    if (xScale != 0.0f)
-        xScale = 1.0f / xScale;
-    if (yScale != 0.0f)
-        yScale = 1.0f / yScale;
+    xScale = (float)dstWidth / (srcRight - src->left);
+    yScale = (float)dstHeight / (srcBottom - srcTop);
+    if (xScale != g_zeroFloat)
+        xScale = g_oneFloat / xScale;
+    if (yScale != g_zeroFloat)
+        yScale = g_oneFloat / yScale;
     if (dstLeft < boundsLeft)
     {
         dst->left = boundsLeft;
@@ -614,13 +614,13 @@ long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surfac
                     centerX = flags & 1;
                     if (centerX != 0)
                     {
-                        OffsetRect(&positionedRect, (long)((double)x - (double)measureRect.right * 0.5), 0);
+                        OffsetRect(&positionedRect, (long)((double)x - measureRect.right * g_half), 0);
                         xAligned = 1;
                     }
                     centerY = flags & 4;
                     if (centerY != 0)
                     {
-                        OffsetRect(&positionedRect, 0, (long)((double)y - (double)measureRect.bottom * 0.5));
+                        OffsetRect(&positionedRect, 0, (long)((double)y - measureRect.bottom * g_half));
                         yAligned = 1;
                     }
                     rightAligned = flags & 2;
@@ -639,7 +639,7 @@ long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surfac
                         OffsetRect(&positionedRect, x, 0);
                     if (!yAligned)
                         OffsetRect(&positionedRect, 0, y);
-                    font->m_api2d->DrawSpriteBlend(0, textSurface, surface, &canvasRect, &positionedRect, 0);
+                    font->m_api2d->DrawSpriteBlend(0, tempSurface, surface, &canvasRect, &positionedRect, 0);
                     tempHdc = font->m_api2d->GetSpriteDC(tempSurface);
                     SetBkMode(tempHdc, 1);
                     SetTextColor(tempHdc, color);
@@ -653,9 +653,9 @@ long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surfac
                     drawY = y;
                     drawX = x;
                     if (centerX)
-                        drawX = (long)((double)x - (double)measureRect.right * 0.5);
+                        drawX = (long)((double)x - measureRect.right * g_half);
                     if (centerY)
-                        drawY = (long)((double)y - (double)measureRect.bottom * 0.5);
+                        drawY = (long)((double)y - measureRect.bottom * g_half);
                     if (rightAligned)
                         drawX -= measureRect.right;
                     if (bottomAligned)

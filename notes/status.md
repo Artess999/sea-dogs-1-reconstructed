@@ -2,8 +2,8 @@
 
 Status: **IN PROGRESS** (2026-12-22; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **82.33%**;
-`datacmp` **1077 variables / 0 issues**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **83.91%**;
+`datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
 The target remains IN PROGRESS until reccmp closure. Rows below 100% are
@@ -17,16 +17,16 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **82.33%**, Progress **82.33%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 97 rows raw 100%, 144 rows below 100% |
-| `reccmp-datacmp --all --verbose` | **1077 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
+| `reccmp --nolib` | Accuracy **83.91%**, Progress **83.91%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 103 rows raw 100%, 138 rows below 100% |
+| `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
-| `.text` | accepted/analysis parity `.text 0x1b4fa bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
+| `.text` | accepted/analysis parity `.text 0x1b53a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
 | target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, `ldflags` = `[]`; `libs` unchanged (empty) |
 | source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (module strings/data), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
-| catalogue | `reccmp/annotations/STATUS.cpp`: 228 FUNCTION, 217 LIBRARY, 1078 GLOBAL, 12 VTABLE markers; `ref_inventory --check-catalogue`: 191 module bodies, all marked (445 markers total including non-module implemented bodies); lint clean (`annotations_lint.py --strict`) |
+| catalogue | `reccmp/annotations/STATUS.cpp`: 228 FUNCTION, 217 LIBRARY, 1079 GLOBAL, 12 VTABLE markers; `ref_inventory --check-catalogue`: 191 module bodies, all marked (445 markers total including non-module implemented bodies); lint clean (`annotations_lint.py --strict`) |
 | `blindspots` | 533 IDA procedures; 441 annotated at start / 2 interior-only / 6 documented-unannotated, **84 blind** (CRT/library/SEH residue), **`gap-unexplained: 0` (0 with non-padding bytes)**; Ghidra 540 procedures / 412 same-start / 121 IDA-only / 0 Ghidra-only; structure 1696 starts / 531 IDA reached / 507 confirmed / 6 outside-IDA (**0 strong**) |
 | structure audit | module range `0x10001000..0x1000e11c` (first module FUNCTION to first LIBRARY marker `0x1000e11c`): only span `0x1000e11b` (1 B, last byte of the switch pointer table `0x1000e10c..0x1000e11c`, documented); no `code` or `unclassified` game body span in range; `structure_only_strong` empty |
 | `update_html.py STATUS` | wrote `reports/reccmp/STATUS.html`, `STATUS_full.html`, refreshed `reports/reccmp/index.html` |
@@ -116,15 +116,36 @@ Catalogue/name decisions checked against the reference PE and PDB:
   vtable cast); all raw pointer-in-int/cast hacks were removed (`(void)`
   casts, `*(int *)` global hacks, `const_cast` only for CutToken's const
   source return).
+- **REA functional-identity recheck (2026-12-22):**
+  `STATUS_UI_WRAPPER::ProcessMessage` now dispatches unmatched messages to the
+  hovered widget (the reference `default` path) and uses the reference switch
+  decision tree; `STATUS_DrawText` first `DrawSpriteBlend` now uses the
+  second (2x canvas) sprite `tempSurface`, not `textSurface`;
+  `STATUS_UI_WRAPPER::RemoveWidget` scans all widgets and returns the matched
+  index when `m_hover` already equals it; `CScroll::~CScroll` resets
+  `m_enabled = 1`, `m_pageSize = 0`, `m_orientation = 0`; panel destructors
+  cache `m_wrapper` in a local pointer before releasing/deleting it. Float
+  expressions now load the reference read-only globals (`g_zeroFloat`,
+  `g_unk_1d320/328/488`, `g_oneFloat`, `g_half`, `g_unk_1d498`,
+  `g_unk_1df68/6c/70/74`) instead of duplicated literals; `g_zeroFloat` is
+  `extern const float` in `.rdata` (datacmp clean; `g_unk_1d328` and
+  `while(1)` loop shape in `UpdateExperience`).
+- **Canonical naming audit:** reference signature strings kept as anchors
+  (`CLogBook::SetCurrentQuest`/`EditHelpCallback`/`NewPage`/`ButtonCallback`
+  and `CSChest::Scroll_Tovar` now use the canonical `void` returns and
+  `CScroll *s, char *Temp` names, with the catalogue symbols updated;
+  `BlitRect` keeps its two unnamed trailing `dword` parameters).
+  UI manager `Execute`/`Dispatch`, `Remove`, and `RemoveWidget` loop shapes
+  now follow the reference pseudo-code; remaining low rows are register /
+  frame / branch-layout residues.
 - **Low-row residue evidence:** top low rows are
-  `STATUS_UI_WRAPPER::ProcessMessage` 21.5%, `CSStuff::ProcessMessage` 23.7%,
-  `STATUS_FONT::BlendSurfaces` 24.7%, `STATUS_UI_MANAGER::Execute` 25.6%,
-  `STATUS_UI_MANAGER::Dispatch` 25.9%, `STATUS_DrawText` 30.6%,
+  `CSStuff::ProcessMessage` 23.7%, `STATUS_FONT::BlendSurfaces` 24.7%,
   `CSGoods::Scroll_Tovar` 33.1%, `STATUS_UI_WRAPPER::ReleaseWidgets` 40.0%,
-  `ClipScreenRects` 41.0%, `STATUS::~STATUS` 42.2%, `STATUS_CutToken` 44.7%,
-  `CLogBook::EditHelpCallback` 45.0%.
+  `STATUS::~STATUS` 42.2%, `STATUS_DrawText` 42.9%,
+  `STATUS_UI_WRAPPER::ProcessMessage` 44.2%, `STATUS_CutToken` 44.7%,
+  `ClipScreenRects` 44.8%, `CSGoods::EditHelpCallback` 45.3%.
   These retain the full branch/call/field set; their differences are
-  register allocation, branch layout and jump-table ordering. In particular
+  register allocation, branch layout and frame-slot ordering. In particular
   `CSStuff::ProcessMessage` reference switch table has only cases
   27, 46, 61/107 (all four handled; 77 in-range default entries); its diff
   is branch-shape only.

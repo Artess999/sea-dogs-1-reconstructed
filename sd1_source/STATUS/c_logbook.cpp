@@ -24,10 +24,11 @@ CLogBook::CLogBook()
 // 0x10001680
 CLogBook::~CLogBook()
 {
-    if (m_wrapper)
+    STATUS_UI_WRAPPER *wrapper = m_wrapper;
+    if (wrapper)
     {
-        m_wrapper->ReleaseWidgets();
-        ::operator delete(m_wrapper);
+        wrapper->ReleaseWidgets();
+        ::operator delete(wrapper);
     }
     if (m_questText)
         free(m_questText);
@@ -420,12 +421,12 @@ dword CLogBook::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 }
 
 // 0x10002440
-dword CLogBook::NewPage(long delta)
+void CLogBook::NewPage(long delta)
 {
     try
     {
         if (!m_questText)
-            return 0;
+            return;
 
         int cur = m_firstLine + (int)delta;
         m_firstLine = cur;
@@ -434,7 +435,7 @@ dword CLogBook::NewPage(long delta)
             ((CButton *)m_buttons[7].m_control)->SetState(0);
             ((CButton *)m_buttons[6].m_control)->SetState(0);
             m_editPage2->SetText(g_logbookEmptyText);
-            return 0;
+            return;
         }
 
         if (m_firstLine < 0)
@@ -465,7 +466,6 @@ dword CLogBook::NewPage(long delta)
         ((CButton *)m_buttons[7].m_control)->SetState(prevEnabled);
         int nextEnabled = (m_firstLine < m_lineCount - 2) ? 1 : 0;
         ((CButton *)m_buttons[6].m_control)->SetState(nextEnabled);
-        return 1;
     }
     catch (int errorCode)
     {
@@ -481,7 +481,7 @@ dword CLogBook::NewPage(long delta)
 }
 
 // 0x10002650
-dword __fastcall CLogBook::ButtonCallback(CButton *b, CLogBook *Temp)
+void __fastcall CLogBook::ButtonCallback(CButton *b, CLogBook *Temp)
 {
     try
     {
@@ -526,7 +526,6 @@ dword __fastcall CLogBook::ButtonCallback(CButton *b, CLogBook *Temp)
             }
         }
         Temp->m_redraw = 1;
-        return 0;
     }
     catch (int errorCode)
     {
@@ -542,14 +541,14 @@ dword __fastcall CLogBook::ButtonCallback(CButton *b, CLogBook *Temp)
 }
 
 // 0x100027B0
-dword __fastcall CLogBook::EditHelpCallback(CEdit *e, CLogBook *Temp)
+void __fastcall CLogBook::EditHelpCallback(CEdit *e, CLogBook *Temp)
 {
     try
     {
         RECT rc;
         rc.left = e->m_rect.left;
         rc.top = e->m_rect.top;
-        rc.right = (int)((double)g_scaleXBase * 20.0 + (double)e->m_rect.right);
+        rc.right = (int)(g_unk_1d320 * g_scaleXBase + e->m_rect.right);
         rc.bottom = e->m_rect.bottom;
         Temp->m_redraw = 1;
         BlitRect(Temp->m_canvasSurface, Temp->m_backgroundSurface, &rc, 0, 0, 0);
@@ -576,7 +575,6 @@ dword __fastcall CLogBook::EditHelpCallback(CEdit *e, CLogBook *Temp)
                             buffer);
         }
         g_uiFont->m_hasAvg = 0;
-        return 0;
     }
     catch (int errorCode)
     {

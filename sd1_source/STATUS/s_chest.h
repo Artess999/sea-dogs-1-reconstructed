@@ -47,7 +47,7 @@ public:
     void NewInventorySelect(long clikstr);
     static void __fastcall ButtonCallback(CButton *b, char *Temp);
     static void __fastcall EditInventoryCallback(CEdit *e, char *Temp);
-    static void __fastcall Scroll_Tovar(void *scroll, char *userData);
+    static void __fastcall Scroll_Tovar(CScroll *s, char *Temp);
 
     CHEST_ITEM_DESC m_buttons[64];  // +0x0060 .. +0x745F
     CHEST_ITEM_DESC m_titles[64];   // +0x7460 .. +0xE85F

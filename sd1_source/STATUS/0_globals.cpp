@@ -8,7 +8,7 @@
 // Mutable module state and read-only constants (reference .rdata/.data/.bss).
 
 float g_unk_1d320 = 20.0f;                  // 0x1001d320
-float g_zeroFloat = 0.0f;                   // 0x1001d324
+extern const float g_zeroFloat = 0.0f;      // 0x1001d324
 float g_unk_1d328 = 1.91999996f;            // 0x1001d328
 float g_scaleYBaseFactor = 0.00166666671f;  // 0x1001d480
 float g_scaleXBaseFactor = 0.00124999997f;  // 0x1001d484

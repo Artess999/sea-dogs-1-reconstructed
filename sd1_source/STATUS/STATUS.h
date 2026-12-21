@@ -496,12 +496,12 @@ public:
     virtual dword Execute(dword delta);
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
 
-    dword SetCurrentQuest(long q);
+    void SetCurrentQuest(long q);
     char *LoadFile(char *filename);
     void ListPages(char *t);
-    dword NewPage(long delta);
-    static dword __fastcall ButtonCallback(CButton *b, CLogBook *Temp);
-    static dword __fastcall EditHelpCallback(CEdit *e, CLogBook *Temp);
+    void NewPage(long delta);
+    static void __fastcall ButtonCallback(CButton *b, CLogBook *Temp);
+    static void __fastcall EditHelpCallback(CEdit *e, CLogBook *Temp);
 
     char m_textNeutral[0x100];       // +0x060 .. +0x15F
     char m_textKeyName[0x100];       // +0x160 .. +0x25F
@@ -629,7 +629,7 @@ extern SOUND_API *g_sound;                  // 0x10025F5C
 
 // Read-only module constants (reference .rdata).
 extern float g_unk_1d320;          // 0x1001d320
-extern float g_zeroFloat;          // 0x1001d324
+extern const float g_zeroFloat;    // 0x1001d324
 extern float g_unk_1d328;          // 0x1001d328
 extern float g_scaleYBaseFactor;   // 0x1001d480
 extern float g_scaleXBaseFactor;   // 0x1001d484
