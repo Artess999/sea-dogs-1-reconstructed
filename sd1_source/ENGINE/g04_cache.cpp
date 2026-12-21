@@ -67,7 +67,7 @@ int G04_CACHE::SetAnimIndex(int index, int newIndex)
 float G04_CACHE::GetAnimTime(int index)
 {
     if (index < 0 || index >= m_records[0].m_headerMax)
-        return -1.0f;
+        return g_f_negOne;
     return m_records[index].m_animTime;
 }
 
