@@ -706,8 +706,7 @@ long API_BASE_CON::UpdateCamera(long slot, const void *desc)
 {
     if (m_nLayerIndex < 0)
         return 0;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)layer->UpdateCamera((int)slot, (const ENGINE_CAMERA_RECORD *)desc);
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->UpdateCamera((int)slot, (const ENGINE_CAMERA_RECORD *)desc);
 }
 
 long API_BASE_CON::MoveCamera(long slot, long direction)
