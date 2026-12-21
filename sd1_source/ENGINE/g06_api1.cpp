@@ -270,8 +270,7 @@ long API_BASE_CON::MoveEntityToEdge(long id, long down)
 {
     if (m_nLayerIndex < 0)
         return 0;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)ViewAs<ENGINE_LAYER>(layer)->MoveToEdge((long)id, (int)down);
+    return (long)static_cast<ENGINE_LAYER *>(g_server.m_layerPtrs[m_nLayerIndex])->MoveToEdge((long)id, (int)down);
 }
 
 void __cdecl API_BASE_CON::Send_Command(long message, long destination, long source, char *fmt, ...)
