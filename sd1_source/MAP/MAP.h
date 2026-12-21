@@ -471,46 +471,46 @@ struct MAP_PLAYER
     byte pad_000[0x4C];                // +0x000
     float unk_4C;                      // +0x04C
     byte pad_050[0x34];                // +0x050
-    int unk_84;                        // +0x084
+    int m_nextRank;                    // +0x084 experience required for next rank
     byte pad_088[0x08];                // +0x088
-    int *unk_90;                       // +0x090
+    int *m_pMarqueStates;              // +0x090
     byte pad_094[0x08];                // +0x094
     MAP_PLAYER_ISLAND_ENTRY *m_pWorldTable;  // +0x09C shared world/island table (player+0x09C)
     byte pad_0A0[0x0C];                // +0x0A0
-    int unk_AC;                        // +0x0AC
+    int m_state;                       // +0x0AC state flags (bit 4 = rank changed)
     MAP_PLAYER_TIME m_time;            // +0x0B0 .. +0x127
     byte pad_128[0x04];                // +0x128
     MAP_PLAYER_FLEET_SUB *unk_12C[8];  // +0x12C .. +0x14B
     byte pad_14C[0x24];                // +0x14C
     float unk_170;                     // +0x170
     byte pad_174[0x54];                // +0x174
-    int unk_1C8;                       // +0x1C8
-    int unk_1CC;                       // +0x1CC
-    int unk_1D0;                       // +0x1D0
-    int unk_1D4;                       // +0x1D4
+    int m_nation;                      // +0x1C8
+    int m_rankNum;                     // +0x1CC
+    int m_experience;                  // +0x1D0
+    int m_gold;                        // +0x1D4
     byte pad_1D8[0x200];               // +0x1D8
     int m_reputationScore;             // +0x3D8
     byte pad_3DC[0x13C];               // +0x3DC
     int unk_518;                       // +0x518
     byte pad_51C[0x04];                // +0x51C
-    float unk_520;                     // +0x520
+    float m_hullRatio;                 // +0x520
     byte pad_524[0x08];                // +0x524
     int unk_52C;                       // +0x52C
     byte pad_530[0x30];                // +0x530
-    int itemValues[128];               // +0x560 .. +0x75F
+    int m_goods[128];                  // +0x560 .. +0x75F
     byte pad_760[0x98];                // +0x760
-    float unk_7F8;                     // +0x7F8
+    float m_rigRatio;                  // +0x7F8
     byte pad_7FC[0x40];                // +0x7FC
-    int unk_83C[9];                    // +0x83C .. +0x85F
-    int unk_860;                       // +0x860
+    int m_stats[9];                    // +0x83C .. +0x85F
+    int m_level;                       // +0x860
     byte pad_864[0x1DC];               // +0x864 .. +0xA3F
-    MAP_PLAYER_FLEET_SUB *unk_A40[6];  // +0xA40 .. +0xA57
-    char (*unk_A58)[0x20];             // +0xA58 (128 names)
+    MAP_PLAYER_FLEET_SUB *m_officerStats[6];  // +0xA40 .. +0xA57
+    char (*m_goodsNames)[0x20];               // +0xA58 (128 names)
     byte pad_A5C[0x04];                // +0xA5C
 
-    int FindItem(const char *name);
+    int GetGoods(const char *name);
     void PlayerUpdate(int timeValue);
-    int GetCount(int index);
+    int GetSkill(int index);
 };
 
 // ---------------------------------------------------------------------------
@@ -603,12 +603,12 @@ public:
     void TryBunt();
     void ProcessButtonYes();
     void PressExit();
-    void ButtonCallback(CButton *button, char *temp);
-    void EditCallback(CEdit *edit, char *temp);
-    void EditMessagesCallback(CEdit *edit, char *temp);
-    void EditAnchorCallback(CEdit *edit, char *temp);
+    static void __fastcall ButtonCallback(CButton *b, char *Temp);
+    static void __fastcall EditCallback(CEdit *e, char *Temp);
+    static void __fastcall EditMessagesCallback(CEdit *e, char *Temp);
+    static void __fastcall EditAnchorCallback(CEdit *e, char *Temp);
     BOOL Sail2Island(long island);
-    void EditIslandCallback(CEdit *edit, char *temp);
+    static void __fastcall EditIslandCallback(CEdit *e, char *Temp);
 
     int m_suppressIslandMessage;
     int m_messageOpen;
@@ -845,12 +845,6 @@ CScrollBar *__fastcall MapCreateTextBox(const char *app, const char *key, int su
                                         UI_NOTIFY callback, dword owner);
 void __fastcall MapFillRect(int image, int id, int left, int top, int right, int bottom, RECT *out);
 void __fastcall MapLoadLayoutRect(const char *app, const char *key, int id, int dx, int dy, int image, RECT *out);
-
-void __fastcall MapButtonCallback(void *b, dword Temp);
-void __fastcall MapEditCallback(void *e, dword Temp);
-void __fastcall MapEditMessagesCallback(void *e, dword Temp);
-void __fastcall MapEditAnchorCallback(void *e, dword Temp);
-void __fastcall MapEditIslandCallback(void *e, dword Temp);
 
 long __cdecl MapDrawText(MAP_FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
                          COLORREF color, const char *fmt, ...);

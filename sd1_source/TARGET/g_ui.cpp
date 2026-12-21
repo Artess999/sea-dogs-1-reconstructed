@@ -249,7 +249,7 @@ long TARGET::Realize(dword delta, long viewIndex)
                     {
                         TARGET_ENTITY *ownerEntity = (TARGET_ENTITY *)m_api->GetEntity(systemData->m_entityId);
 
-                        int goodsIndex = m_items->FindGoodsType(systemData->m_weaponType);
+                        int goodsIndex = m_items->FindGoodsType(systemData->m_ammoName);
                         if (goodsIndex <= 0 || goodsIndex >= 0x20)
                             goodsIndex = m_items->FindGoodsType(g_strGoodsCannonballs);
 
@@ -257,7 +257,7 @@ long TARGET::Realize(dword delta, long viewIndex)
                         if (ownerEntity)
                             ownerCrewValue = ownerEntity->unk_19C;
 
-                        int shipIndex = g_targetData.FindShipClass(systemData->m_modelName);
+                        int shipIndex = g_targetData.FindShip(systemData->m_modelName);
 
                         switch (glassLevel)
                         {

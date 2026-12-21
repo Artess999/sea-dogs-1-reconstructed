@@ -44,14 +44,16 @@ struct TACTIC_SHIP_BODY
     byte pad_1D4[0x338 - 0x5C];  // +0x1D4 .. +0x4AF
 };
 
-// The 0x2F0-byte ship state block at object +0x4D4.
+// The state prefix at object +0x4D4. m_ammoName spans the first 0x20 bytes of
+// the 0x290-byte ammunition slot; TACTIC_SHIP::pad_554 covers the remaining
+// bytes through +0x7C3 plus the +0x7C4..+0x7EB gap.
 struct TACTIC_SHIP_STATE
 {
     byte pad_4D4[0x44];         // +0x4D4 .. +0x517
     dword m_hullMax;            // +0x518
     dword m_hullCurrent;        // +0x51C
     byte pad_520[0x14];         // +0x520 .. +0x533
-    char m_cannonballs[0x290];  // +0x534 .. +0x7C3
+    char m_ammoName[0x20];      // +0x534 .. +0x553 selected ammo goods name
 };
 
 // The 0x1C-byte link-state block at object +0xA3C.
@@ -84,8 +86,8 @@ public:
     byte pad_14C[0x2C];         // +0x14C .. +0x177
     TACTIC_SHIP_BODY m_body;    // +0x178 .. +0x4AF
     byte unk_4B0[0x24];         // +0x4B0 .. +0x4D3
-    TACTIC_SHIP_STATE m_state;  // +0x4D4 .. +0x7C3
-    byte pad_7C4[0x28];         // +0x7C4 .. +0x7EB
+    TACTIC_SHIP_STATE m_state;  // +0x4D4 .. +0x553
+    byte pad_554[0x298];        // +0x554 .. +0x7EB rest of state block and pad_7C4
     byte unk_7EC[0x50];         // +0x7EC .. +0x83B
     byte unk_83C[0x200];        // +0x83C .. +0xA3B
     TACTIC_SHIP_TAIL m_tail;    // +0xA3C .. +0xA57

@@ -47,7 +47,7 @@
     at the reference call sites (repeated `__ftol`), and
     `AttachEditBoxButtons` calls `SetSize(60)` unconditionally as the reference
     does (including on allocation/Setup-failure paths).
-  - `MapEditCallback` / `MapEditMessagesCallback` contain the reference-shaped
+  - `CMainMap::EditCallback` / `CMainMap::EditMessagesCallback` contain the reference-shaped
     inlined edit-panel drawing loop rather than a shared out-of-line helper.
 
 ## Measured state (final analysis build)
@@ -136,7 +136,7 @@ folded empty-body symbol naming. Key groups:
   out-of-line cleanup calls vs reference's single body with inlined stores and
   folded nullsub; all cleanup calls are present.
 - `MAP_PLAYER_TIME::TimeUpdate` (22.54%), `MAP_PLAYER::PlayerUpdate` (26.32%),
-  `MAP_PLAYER::GetCount` (68.57%): loop/register/struct-offset shape; logic and
+  `MAP_PLAYER::GetSkill` (68.57%): loop/register/struct-offset shape; logic and
   counts match. `TimeUpdate` uses structured `updateState` flag + `break` (no
   `goto`/labels); the compiled bytes still match the previous 22.54% row.
 - `MAP_2D::~MAP_2D` (23.33%): our compiler emits `call CControl::~CControl`;
@@ -221,8 +221,8 @@ folded empty-body symbol naming. Key groups:
 | 43.82% | 0x10008d30 | CMainMap::ProcessButtonYes |
 | 44.78% | 0x100048b0 | CMainMap::StartNewSector |
 | 47.06% | 0x10007b80 | CMainMap::GoGoGo |
-| 47.30% | 0x10009480 | MapEditMessagesCallback |
-| 47.54% | 0x10009270 | MapEditCallback |
+| 47.30% | 0x10009480 | CMainMap::EditMessagesCallback |
+| 47.54% | 0x10009270 | CMainMap::EditCallback |
 | 47.76% | 0x10005360 | CMainMap::isEnemy |
 | 47.83% | 0x1000e8f0 | MAP_PATH::GetKey(char const *, char const *, char *) |
 | 49.61% | 0x1000a290 | MAP::Realize |
@@ -234,7 +234,7 @@ folded empty-body symbol naming. Key groups:
 | 50.60% | 0x1000ee90 | MAP_2D::MAP_2D |
 | 51.09% | 0x10005640 | CMainMap::MapSailAndEvent |
 | 51.74% | 0x1000b700 | MapCreateTextBox |
-| 52.50% | 0x10008fe0 | MapButtonCallback |
+| 52.50% | 0x10008fe0 | CMainMap::ButtonCallback |
 | 55.52% | 0x10005480 | CMainMap::GetWar |
 | 56.54% | 0x1000ea00 | MAP_PATH::GetKey(char const *, char const *) |
 | 57.41% | 0x10008a50 | CMainMap::SetReputationMessage |
@@ -258,7 +258,7 @@ folded empty-body symbol naming. Key groups:
 | 66.67% | 0x1000d4d0 | CButton::Setup |
 | 66.67% | 0x10010af0 | MapCreateSurface |
 | 67.35% | 0x10008c40 | CMainMap::TryBunt |
-| 68.57% | 0x1000bb20 | MAP_PLAYER::GetCount |
+| 68.57% | 0x1000bb20 | MAP_PLAYER::GetSkill |
 | 68.92% | 0x1000fc50 | MAP_FONT::MAP_FONT |
 | 69.33% | 0x10001b60 | CMainMap::~CMainMap |
 | 69.57% | 0x1000d300 | CControl::CControl |
@@ -269,7 +269,7 @@ folded empty-body symbol naming. Key groups:
 | 72.00% | 0x1000a4f0 | MAP::f5 |
 | 72.66% | 0x10001700 | CMainMap::SaveAllFiles |
 | 73.96% | 0x10002f90 | CMainMap::LoadMessages |
-| 74.32% | 0x10009710 | MapEditAnchorCallback |
+| 74.32% | 0x10009710 | CMainMap::EditAnchorCallback |
 | 74.70% | 0x100015e0 | CMainMap::CMainMap |
 | 75.00% | 0x100108d0 | MapRegisterApi2D |
 | 75.48% | 0x1000af30 | MapCreateButton |
@@ -293,7 +293,7 @@ folded empty-body symbol naming. Key groups:
 | 84.21% | 0x100107e0 | CScrollBar::SetScrollPos |
 | 85.00% | 0x100116a0 | MAP_UI_MANAGER::UiMouseMove |
 | 85.22% | 0x1000eb20 | MAP_PATH::GetText |
-| 87.18% | 0x1000ba20 | MAP_PLAYER::FindItem |
+| 87.18% | 0x1000ba20 | MAP_PLAYER::GetGoods |
 | 87.50% | 0x10010b20 | MapLoadImage |
 | 88.77% | 0x1000e3f0 | MAP_PATH::MAP_PATH |
 | 89.13% | 0x1000fd40 | MAP_FONT::~MAP_FONT |
@@ -314,7 +314,7 @@ folded empty-body symbol naming. Key groups:
 | 95.92% | 0x10011140 | MapBlitImage |
 | 96.08% | 0x10011250 | MapBlitClipped |
 | 96.30% | 0x100113c0 | MapBlitScaled |
-| 96.47% | 0x100099f0 | MapEditIslandCallback |
+| 96.47% | 0x100099f0 | CMainMap::EditIslandCallback |
 | 96.47% | 0x100115c0 | MAP_UI_MANAGER::UiUpdate |
 | 96.67% | 0x10011460 | MapBlitRects |
 | 97.25% | 0x1000dd60 | CEdit::GetCallback |

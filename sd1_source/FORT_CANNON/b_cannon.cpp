@@ -108,7 +108,7 @@ dword FORT_CANNON::Init(void *api)
     m_shotInterval = 16000;
     if (m_fort)
     {
-        m_shotInterval = (int)((1.0 - (double)m_fort->GetValue(4) * 0.05555555555555555) * (double)m_shotInterval);
+        m_shotInterval = (int)((1.0 - (double)m_fort->GetSkill(4) * 0.05555555555555555) * (double)m_shotInterval);
     }
     if (m_shotInterval < 5000)
         m_shotInterval = 5000;
@@ -433,7 +433,7 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
             speed = (speed * spread + 1.0f) * 15.0f;
             if (m_fort)
             {
-                float valueFactor = (float)m_fort->GetValue(3) * 0.11111111f;
+                float valueFactor = (float)m_fort->GetSkill(3) * 0.11111111f;
                 valueFactor = valueFactor * 0.2f + 0.8f;
                 speed = valueFactor * speed;
                 spread = valueFactor * 0.1f;
@@ -754,7 +754,7 @@ void FORT_CANNON::ApplyDamage(float damage, VEC3 pos, dword sourceId, dword targ
                                         (dword)destroyedKey);
                 }
                 if (targetLogic)
-                    targetLogic->AddValue(1000);
+                    targetLogic->UpdateExperience(1000);
                 expMessage = m_path->GetKey(g_fortExp1000);
                 m_api->Send_Message(14, messageTerminalId, 0, g_strFormatS_3, (dword)strlen(expMessage) + 1,
                                     (dword)expMessage);
@@ -764,13 +764,13 @@ void FORT_CANNON::ApplyDamage(float damage, VEC3 pos, dword sourceId, dword targ
     }
 
     if (targetLogic)
-        targetLogic->AddValue((int)(damageTotal * 1000.0f));
+        targetLogic->UpdateExperience((int)(damageTotal * 1000.0f));
 
     if ((float)m_shotCount * 0.3f > healthTotal)
     {
         m_destroyed = 1;
         if (targetLogic)
-            targetLogic->AddValue(20000);
+            targetLogic->UpdateExperience(20000);
         for (int shotIndex = 0; shotIndex < m_shotCount; ++shotIndex)
             m_shots[shotIndex].m_health = 0.0f;
         m_api->Send_Message(513, m_ownerId, m_id, 0);

@@ -66,16 +66,16 @@ void CMainMap::Start()
         m_map2d->SetModal(0);
         m_map2d->Reset();
         memset(buffer, 0, sizeof(buffer));
-        int planks = g_player->FindItem(g_itemPlanks);
-        int sailcloth = g_player->FindItem(g_itemSailcloth);
-        int skill = g_player->GetCount(1);
+        int planks = g_player->GetGoods(g_itemPlanks);
+        int sailcloth = g_player->GetGoods(g_itemSailcloth);
+        int skill = g_player->GetSkill(1);
         float threshold = g_repairTimeFactor / ((float)abs(skill) + g_oneFloat);
-        if (g_player->unk_520 < g_oneFloat)
+        if (g_player->m_hullRatio < g_oneFloat)
         {
-            if (g_player->unk_520 < threshold || planks == 0)
+            if (g_player->m_hullRatio < threshold || planks == 0)
             {
                 const char *text;
-                if (g_player->unk_520 < threshold)
+                if (g_player->m_hullRatio < threshold)
                     text = m_repairText[4];
                 else
                     text = m_repairText[2];
@@ -86,16 +86,16 @@ void CMainMap::Start()
                 sprintf(buffer, g_repairLineFormat, m_repairText[0]);
             }
         }
-        if (g_player->unk_7F8 < g_oneFloat)
+        if (g_player->m_rigRatio < g_oneFloat)
         {
-            if (g_player->GetCount(1) > 0 && sailcloth != 0)
+            if (g_player->GetSkill(1) > 0 && sailcloth != 0)
             {
                 sprintf(extra, g_sailRepairLineFormat, m_repairText[1]);
             }
             else
             {
                 const char *text;
-                if (g_player->GetCount(1) > 0)
+                if (g_player->GetSkill(1) > 0)
                     text = m_repairText[3];
                 else
                     text = m_repairText[5];
@@ -278,7 +278,7 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                     threshold = 200;
                 if ((g_gameInfo->flags & 8) != 0)
                     threshold = 110;
-                if (g_player->unk_1C8 == 1)
+                if (g_player->m_nation == 1)
                     threshold += 40;
                 bool roll = ((int)rand() % 300 > threshold + 30);
                 shipCount = (int)ProcessPattern(0, 1, patternId);
@@ -314,8 +314,8 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
                 if ((g_gameInfo->flags & 8) != 0)
                     threshold = 50;
                 bool roll = ((int)rand() % 300 > threshold + 30);
-                int *relations = g_player->unk_90;
-                if (g_player->unk_1C8 == nation)
+                int *relations = g_player->m_pMarqueStates;
+                if (g_player->m_nation == nation)
                     roll = false;
                 if (relations && relations[nation] != 2)
                     roll = false;

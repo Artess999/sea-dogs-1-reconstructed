@@ -2,7 +2,7 @@
 #include <string.h>
 #include "FORT_CANNON.h"
 
-int FORT_CANNON_DATA::GetValue(int index)
+int FORT_CANNON_DATA::GetSkill(int index)
 {
     if (index == 9)
         return m_penalty;
@@ -22,7 +22,7 @@ int FORT_CANNON_DATA::GetValue(int index)
     return result;
 }
 
-int FORT_CANNON_DATA::AddValue(int amount)
+int FORT_CANNON_DATA::UpdateExperience(int amount)
 {
     int result = 0;
     FORT_CANNON_DATA *current = this;

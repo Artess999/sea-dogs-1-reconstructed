@@ -45,7 +45,7 @@ ISLAND_FORT_DATA::ISLAND_FORT_DATA()
     m_links.unk_A3C = (dword)-1;
 }
 
-dword ISLAND_FORT_DATA::GetValue(int index)
+dword ISLAND_FORT_DATA::GetSkill(int index)
 {
     if (index == 9)
         return m_stats.m_penalty;

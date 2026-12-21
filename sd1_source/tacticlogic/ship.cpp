@@ -29,7 +29,7 @@ TACTIC_SHIP_TIME::TACTIC_SHIP_TIME()
 TACTIC_SHIP::TACTIC_SHIP()
 {
     memset(&m_body, 0, sizeof(m_body));
-    memset(&m_state, 0, sizeof(m_state));
+    memset(&m_state, 0, 0x2F0);
     memset(unk_4B0, 0, sizeof(unk_4B0));
     memset(unk_7EC, 0, sizeof(unk_7EC));
     memset(unk_83C, 0, sizeof(unk_83C));

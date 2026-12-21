@@ -94,11 +94,14 @@ public:
     dword m_hullCur;                 // +0x51C
     float m_hullRatio;               // +0x520
     dword m_crewMax;                 // +0x524
-    dword unk_528;                   // +0x528
+    dword m_minCrew;                 // +0x528
     dword m_crewCur;                 // +0x52C crew count (garrison for a fort)
     dword m_crewRatio;               // +0x530
-    char m_weaponType[0x40];         // +0x534 .. +0x573
-    byte unk_574[0x24C];             // +0x574 .. +0x7BF
+    char m_ammoName[0x20];           // +0x534 .. +0x553 selected ammo goods name
+    int m_weaponIndex;               // +0x554
+    byte m_pad_558[8];               // +0x558 .. +0x55F
+    int m_goods[128];                // +0x560 .. +0x75F
+    byte unk_760[0x60];              // +0x760 .. +0x7BF
     int m_shipClass;                 // +0x7C0 ship class (7 = boat)
     int m_fortCannonCount;           // +0x7C4 cannon count shown for a fort
     byte unk_7C8[0x30];              // +0x7C8 .. +0x7F7
@@ -263,7 +266,7 @@ public:
     int LoadSkills();
     int LoadIslands();
     void CheckAll();
-    int FindShipClass(const char *name);
+    int FindShip(const char *name);
     int FindIsland(const char *name);
 
     const char *GetField(int recordIndex, const char *fieldName)

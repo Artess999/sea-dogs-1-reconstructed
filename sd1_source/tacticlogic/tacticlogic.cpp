@@ -469,7 +469,7 @@ int TACTICLOGIC::LoadShips()
             fread(&(*shipSlot)->m_state, 0x2F0, 1, file);
             fread((*shipSlot)->unk_4B0, 0x24, 1, file);
             fclose(file);
-            cannonballs = (*shipSlot)->m_state.m_cannonballs;
+            cannonballs = (*shipSlot)->m_state.m_ammoName;
             strcpy(cannonballs, g_cannonballs1);
             (*shipSlot)->m_body.m_teamId = m_result.m_playerTeam;
             if (shipSlot > g_allShips)
@@ -513,7 +513,7 @@ int TACTICLOGIC::LoadShips()
             fread(&(*shipSlot)->m_state, 0x2F0, 1, file);
             fread((*shipSlot)->unk_4B0, 0x24, 1, file);
             fclose(file);
-            cannonballs = (*shipSlot)->m_state.m_cannonballs;
+            cannonballs = (*shipSlot)->m_state.m_ammoName;
             strcpy(cannonballs, g_cannonballs2);
             (*shipSlot)->m_body.m_isLeader = 0;
             (*shipSlot)->m_body.m_teamId = m_result.m_enemyTeam;

@@ -177,8 +177,8 @@ public:
     SHIP_EDITOR_STATE();
 
     void SetTables(void *goods, void *items);
-    int GetItemCount(const char *name);
-    int AddItemCount(const char *name, int delta);
+    int GetGoodsCount(const char *name);
+    int AddGoodsCount(const char *name, int delta);
 
     byte m_pad04[0x80];              // +0x004 .. +0x083
     dword unk_84;                    // +0x084 (3000)

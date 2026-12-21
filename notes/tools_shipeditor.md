@@ -67,8 +67,8 @@ catalogued without `SYMBOL` using the PDB names `$E4/$E2/$E9/$E7`.
 | 0x10001be0 | `SHIP_EDITOR_STATE` ctor | `??0SHIP_EDITOR_STATE@@QAE@XZ` | 100 |
 | 0x10001ca0 | `SHIP_EDITOR_STATE` scalar deleting dtor | `??_ESHIP_EDITOR_STATE@@UAEPAXI@Z` | 100 |
 | 0x10001cd0 | `SHIP_EDITOR_STATE::SetTables` | `?SetTables@SHIP_EDITOR_STATE@@QAEXPAX0@Z` | 100 |
-| 0x10001cf0 | `SHIP_EDITOR_STATE::GetItemCount` | `?GetItemCount@SHIP_EDITOR_STATE@@QAEHPBD@Z` | 100 |
-| 0x10001d60 | `SHIP_EDITOR_STATE::AddItemCount` | `?AddItemCount@SHIP_EDITOR_STATE@@QAEHPBDH@Z` | 100 |
+| 0x10001cf0 | `SHIP_EDITOR_STATE::GetGoodsCount` | `?GetGoodsCount@SHIP_EDITOR_STATE@@QAEHPBD@Z` | 100 |
+| 0x10001d60 | `SHIP_EDITOR_STATE::AddGoodsCount` | `?AddGoodsCount@SHIP_EDITOR_STATE@@QAEHPBDH@Z` | 100 |
 | 0x10001df0 | `SHIP_EDITOR_WORLD` ctor | `??0SHIP_EDITOR_WORLD@@QAE@XZ` | 100 |
 | 0x10001e30 | `SHIP_EDITOR_WORLD` dtor | `??1SHIP_EDITOR_WORLD@@QAE@XZ` | 100 |
 | 0x10001e40 | `SHIP_EDITOR_WORLD::LoadShips` | `?LoadShips@SHIP_EDITOR_WORLD@@QAEHXZ` | 100 |
@@ -163,7 +163,7 @@ BSS globals), `e_widgets.cpp` (widget-control helpers), and `f_main.cpp`
     payload cursor used for the 0x38D/0x396 `MESSAGE` payload.
 - `SHIP_EDITOR_IDF::Open` uses a standard error-exit `goto fail` so the null
   handle and failed `ReadFile` share the reference's tail-merged return block.
-  `GetItemCount`/`AddItemCount` match 100 with the reference `index`/`offset`
+  `GetGoodsCount`/`AddGoodsCount` match 100 with the reference `index`/`offset`
   loop split, direct `m_A58 + offset` expression, signed count fields and
   signed-range clamps. `UpdateFromControls` matches 100 with the reference
   x87 order `pow(1.5, skill + 21.7154) - 10000.0` (base/exponent order is

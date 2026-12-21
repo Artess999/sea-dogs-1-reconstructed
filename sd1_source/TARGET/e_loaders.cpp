@@ -301,7 +301,7 @@ void TARGET_DATA::CheckAll()
         OutputDebugStringA(g_strErrorIslandsIdf);
 }
 
-int TARGET_DATA::FindShipClass(const char *name)
+int TARGET_DATA::FindShip(const char *name)
 {
     if (!name)
         return -1;
