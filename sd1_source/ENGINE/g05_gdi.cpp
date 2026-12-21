@@ -13,6 +13,8 @@
 // ---------------------------------------------------------------------------
 extern ENGINE_G12_VERTEX g_screenVertices[256];  // 0x44FF58 (g12_math.cpp)
 extern float g_accumulatedArea;                  // 0x44D5CC (g04_data.cpp)
+extern const double g_d_one;                     // 0x4312D0 (g12_math.cpp)
+extern const float g_f_one_1;                    // 0x4312DC (g12_math.cpp)
 
 static int g_lastGamma = 1;  // 0x436EA8
 
@@ -174,13 +176,13 @@ void ENGINE::DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, 
 // ---------------------------------------------------------------------------
 // 0x40C790: rebuild and upload the gamma ramp when the gamma value changes.
 // ---------------------------------------------------------------------------
-int ENGINE::SetGamma(float gamma)
+void ENGINE::SetGamma(float gamma)
 {
-    if (gamma == 1.0f && g_lastGamma == 1)
-        return 0;
+    if (gamma == g_f_one_1 && g_lastGamma == g_f_one_1)
+        return;
 
     g_lastGamma = (int)gamma;
-    double inv = 1.0 / (double)gamma;
+    double inv = g_d_one / (double)gamma;
 
     word ramp[3 * 256];
     for (int i = 0; i < 256; ++i)
@@ -193,7 +195,7 @@ int ENGINE::SetGamma(float gamma)
     }
 
     ENGINE_RENDERER *device = m_gammaDevice;
-    return device->m_vtable->m_setGammaRamp(device, 0, ramp);
+    device->m_vtable->m_setGammaRamp(device, 0, ramp);
 }
 
 // ---------------------------------------------------------------------------

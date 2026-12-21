@@ -1514,7 +1514,7 @@ public:
     int SetTextureStageState(dword stage, dword type, dword value);
     float *ProjectToScreen(const float *world, float *screen);
     float *UnprojectFromScreen(const float *screen, float *world);
-    int SetGamma(float gamma);
+    void SetGamma(float gamma);
     void DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, int count, ENGINE_SPRITE_INSTANCE *sprites);
     int GetFreeVideoMemory();
     int InitTextureCache();

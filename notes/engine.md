@@ -568,13 +568,23 @@ differences are compiler tie-breaks and implementation-detail residues.
   the semantic name and `?WriteTraceLog@@YAXPBDZZ` symbol remain.
   Accuracy/Progress is **81.13%**, Implemented **541/541**, 13/13 vtables 100%,
   `.text` parity `0x2af2a`.
+- `ENGINE::SetGamma` (`0x40C790`) now matches 100% (was 83.17%). REA at
+  `0x40C790`..`0x40C84D` uses `g_f_one_1` (`0x4312DC`) for both the `gamma`
+  and `g_lastGamma` comparisons (the int is converted with `fild`/`fcomp`) and
+  `g_d_one` (`0x4312D0`) for the reciprocal. The reference epilogue leaves EAX
+  untouched on the unchanged-gamma path and after the ramp call, confirming
+  `void SetGamma(float gamma)` rather than `int`; the header, definition and
+  annotation symbol (`?SetGamma@ENGINE@@QAEXM@Z`) were corrected and the
+  shared one-constants declared locally. Function name/parameters are not in
+  reference strings; semantic names remain. Accuracy/Progress is **81.16%**,
+  Implemented **541/541**, 13/13 vtables 100%, `.text` parity `0x2af2a`.
 
 ## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX /Ow`, default ICF)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.13%**, Progress **81.13%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 352 of 554 total rows (339 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **81.16%**, Progress **81.16%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 353 of 554 total rows (340 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -590,7 +600,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   order of three independent stack reloads in the insert branch differs
   (`edx,ecx,esi` vs reference `esi,edx,ecx`); all instructions and registers
   are present and the branch behaviour is identical.
-- **Function accuracy 81.13%**: every body has a recompiled counterpart and
+- **Function accuracy 81.16%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
