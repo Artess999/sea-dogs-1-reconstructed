@@ -167,8 +167,9 @@ queue is empty.
     `EXCLUSIVE_ENTITY::v01`/`v02` and the `MAP`/`STATUS` `UI_PANEL::v8`/`v9`
     remain documented placeholders. Synthetic cast-view classes are replaced
     by shared `COMMON_H` interfaces. Contested player fields are renamed from
-    reference assembly evidence: `reputation`, `freeSkillPoints`, the world
-    table, and `UpdateExperience` for the XP/rank update.
+    reference assembly evidence: `m_reputation`, `m_freeSkillPoints`,
+    `m_pWorldTable` with the `g_worldTable` world table, and
+    `UpdateExperience` for the XP/rank update.
 
 ## Residues
 

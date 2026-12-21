@@ -145,7 +145,7 @@ folded empty-body symbol naming. Key groups:
   placement.
 - `LoadPatterns` (28.69%), `LoadIslands` (43.65%): loop and branch shape plus
   the explicit `MAP_PATH::~MAP_PATH` call whose PDB name differs from the
-  reference's ICF-folded `CScrollBar::GetCallback` stub (call count matches).
+  reference's ICF-folded `CScrollBar::Update` stub (call count matches).
 - `ShowIslandCell` (31.01%): `MessageBoxA` reaches through a loaded pointer in
   both builds; branch/register layout differs. `ShowCell` (34.76%) and
   `GetShipType` (35.76%) are same-shape branch/loop residues.
@@ -175,7 +175,7 @@ folded empty-body symbol naming. Key groups:
   merging; all calls present.
 - `MAP_2D::~MAP_2D` / `$CRT_CPP_Initializer(2)` (50.00%): the CRT initializer
   jumps to our `MAP_UI_MANAGER::~MAP_UI_MANAGER` symbol while the reference's
-  folded one-byte `ret` survivor is annotated `CScrollBar::GetCallback`; both
+  folded one-byte `ret` survivor is annotated `CScrollBar::Update`; both
   bodies are empty.
 - `__DllMainCRTStartup@12` (97.26%): automatic entry point row; two
   `__pRawDllMain` operand-name mismatches only.
@@ -317,7 +317,7 @@ folded empty-body symbol naming. Key groups:
 | 96.47% | 0x100099f0 | CMainMap::EditIslandCallback |
 | 96.47% | 0x100115c0 | MAP_UI_MANAGER::UiUpdate |
 | 96.67% | 0x10011460 | MapBlitRects |
-| 97.25% | 0x1000dd60 | CEdit::GetCallback |
+| 97.25% | 0x1000dd60 | CEdit::Update |
 | 97.26% | 0x100128dc | __DllMainCRTStartup@12 |
 | 97.56% | 0x10006770 | CMainMap::UpdatePlayerHP |
 | 97.92% | 0x10004550 | CMainMap::CheckCell |
