@@ -14,7 +14,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   `SD1_TC=rtm`. Our build is RTM; remaining Rich differences are AliasObj,
   Cvtres/import/tool ids and closure counts (`LIB-DIFF`).
 - Current `tools/recon/targets.json` ENGINE row:
-  - `cflags`: `["/Ob2", "/GX"]`
+  - `cflags`: `["/Ob2", "/GX", "/Ow"]`
   - `ldflags`: `["/INCLUDE:__CIsqrt"]` (pulls `LIBC.LIB sqrt.obj`)
   - `libs`: `["comctl32.lib", "ddraw.lib", "dsound.lib", "winmm.lib"]`
 - Shared engine object definitions are consolidated: `ENGINE_SERVER_TYPES.h`
@@ -67,7 +67,10 @@ differences are compiler tie-breaks and implementation-detail residues.
   - Derived out-of-line `ENGINE_API_OBJECT::ProcessMessage(LPBYTE)` folds with
     `API_BASE_CON::UnknownStub15`.
 - Shared folded-stub annotation markers name the actual PDB-selected symbols
-  from the current build: `0x401090` (`?WrapText@IEngineApi@@UAEJJPAPAXPBD@Z`),
+  from the current build: `0x411a20`/`0x411a40` use the demangled PDB names
+  `ICoreApi::AddLight`/`ICoreApi::ResetLayerLights` (the `/Ow` build folds
+  `IEngineApi::GetLayerId` and `IRenderApi::BeginFrame` onto those same
+  addresses), and the symbol markers are `0x401090` (`?WrapText@IEngineApi@@UAEJJPAPAXPBD@Z`),
   `0x401d80` (`?ProcessMessage@ENGINE_API_OBJECT@@UAEKPAE@Z`), `0x410b70`
   (`??1ENGINE_INI_NAME@@QAE@XZ`), `0x411980` (`?UnknownStub15@IEngineApi@@UAEKK@Z`),
   `0x4119a0` (`?SetFontClipRect@IEngineApi@@UAEXURECT_F@@K@Z`), `0x4119b0`
@@ -209,6 +212,12 @@ differences are compiler tie-breaks and implementation-detail residues.
     followed by a separate `catch (...)` that logs `g_strTraceLayerExecute`
     and rethrows. The row is 100% and the function name/parameter match the
     reference trace string `LAYER::Execute(DWORD DeltaTime)`.
+  - `LAYER::Reset` (`0x411e40`) now matches the reference exactly (100%):
+    the reference loads the `m_baseApi` vtable before clearing the entity
+    slot (`mov edx,[edi]` ahead of `mov [eax+ebx*4],0`). The VC6 scheduler
+    keeps the store/load alias edge without `/Ow`; enabling `/Ow` on the
+    ENGINE target removes it and produces the exact instruction order. The
+    target flags and measured state below were refreshed for this build.
   - `CSOUND` now reads the sound/music enable flags and volumes from
     `g_server.m_config` (`soundOff`, `musicOff`, `soundVolume`, `musicVolume`,
     reference `0x7C5514..0x7C5520`), matching the config block written by the
@@ -233,16 +242,16 @@ differences are compiler tie-breaks and implementation-detail residues.
   behavioral omission found beyond the fixes above. Remaining low scores are
   compiler scheduling/register/factored-layout residues, not missing bodies.
 
-## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX`, default ICF)
+## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX /Ow`, default ICF)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **78.30%**, Progress **78.30%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 274 of 553 total rows (541 functions + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **78.79%**, Progress **78.79%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 281 of 553 total rows (269 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **503 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2b18a bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2aeba bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
@@ -250,19 +259,19 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 78.30%**: every body has a recompiled counterpart and
+- **Function accuracy 78.79%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
-  (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (3.70%),
-  `0x403db0` `EngineGeometry::LoadGeometry` (4.47%), `0x40ecd0`
-  `GEOMETRY::LoadFile` (4.85%), `0x4168a0` `ENGINE_LIGHT_ITEM` ctor
-  (6.00%), `0x4251f0` `ENGINE::BindTexture` (6.31%), `0x41d5a0`
-  `ENGINE_G12_RENDERER::DrawMesh` (10.93%), `0x405c30`
-  `GeometryScaleVector` (12.90%), `0x414500` `LAYER::AddEvent` (14.46%),
-  `0x414cc0` `LAYER::UpdateCamera` (14.48%), `0x421ff0`
+  (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
+  `0x40ecd0` `GEOMETRY::LoadFile` (5.18%), `0x4168a0` `ENGINE_LIGHT_ITEM` ctor
+  (6.00%), `0x4251f0` `ENGINE::BindTexture` (6.31%), `0x403db0`
+  `EngineGeometry::LoadGeometry` (8.25%), `0x41d5a0`
+  `ENGINE_G12_RENDERER::DrawMesh` (10.65%), `0x413f80` `LAYER::UpdateCameras`
+  (12.37%), `0x414500` `LAYER::AddEvent` (14.46%), `0x421ff0`
   `ENGINE_SERVER::MoveCoreZOrder` (14.58%), `0x40df20`
-  `ENGINE_FONT_MANAGER::DrawText` (15.18%), `0x40b940`
-  `ENGINE::BlendRawSprite` (16.56%), and factored helper layout.
+  `ENGINE_FONT_MANAGER::DrawText` (15.18%), `0x414cc0` `LAYER::UpdateCamera`
+  (16.81%), `0x4066c0` `CollisionWorld::TestObject` (16.88%), `0x40b940`
+  `ENGINE::BlendRawSprite` (17.96%), and factored helper layout.
 - **`0x421f90` `ENGINE_SERVER::GetCoreVisual` (57.14%)**: the return value
   is now behaviourally exact (`&core->m_baseApi`, the 95-slot `VAPI` at
   `LAYER+0x0C`; it previously returned `&core->m_coreApi`, a 45-slot

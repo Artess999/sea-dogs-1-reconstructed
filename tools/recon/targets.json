@@ -2291,7 +2291,8 @@
     ],
     "cflags": [
       "/Ob2",
-      "/GX"
+      "/GX",
+      "/Ow"
     ],
     "ldflags": ["/INCLUDE:__CIsqrt"]
   }
