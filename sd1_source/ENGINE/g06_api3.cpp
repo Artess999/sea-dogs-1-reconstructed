@@ -41,7 +41,7 @@ long ENGINE_CORE_API::LoadTextureResource(dword fileName)
 
 ENGINE_CONTEXT_SLOT *ENGINE_CORE_API::GetContextSlot(dword index)
 {
-    if ((long)index < 0 || index >= 0x800)
+    if ((long)index < 0 || (long)index >= 0x800)
         return 0;
     return (ENGINE_CONTEXT_SLOT *)&lpContext->m_slots[index];
 }
