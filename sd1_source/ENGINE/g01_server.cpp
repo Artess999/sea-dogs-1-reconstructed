@@ -130,7 +130,7 @@ SERVER::SERVER()  // 0x41e530
     m_restartRequested = 0;
 
     strcpy(m_config.language, g_strEnglishLocale);
-    m_config.unk_20 = 1;
+    m_config.musicOff = 1;
     m_config.errorFlag = 0;
     m_config.unk_AC = 0;
     g_logPointer = &g_log;
@@ -203,8 +203,8 @@ dword SERVER::ProcessSystemMessageDirect(dword msg, dword wParam, dword lParam)
                             g_soundStateFlags |= 3;
                             if (!g_sound.InitDirectSound(m_hwnd))
                             {
-                                m_config.unk_20 = 1;
-                                m_config.unk_1C = 1;
+                                m_config.musicOff = 1;
+                                m_config.soundOff = 1;
                             }
                         }
                         GetAsyncKeyState(VK_CONTROL);
@@ -269,8 +269,8 @@ dword SERVER::ProcessSystemMessageDirect(dword msg, dword wParam, dword lParam)
                 g_soundStateFlags |= 3;
                 if (!g_sound.InitDirectSound(m_hwnd))
                 {
-                    m_config.unk_20 = 1;
-                    m_config.unk_1C = 1;
+                    m_config.musicOff = 1;
+                    m_config.soundOff = 1;
                 }
             }
             GetAsyncKeyState(VK_CONTROL);

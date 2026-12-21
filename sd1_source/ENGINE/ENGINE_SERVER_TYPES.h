@@ -210,10 +210,11 @@ struct ENGINE_CONFIG
     dword unk_0C;                // +0x0C
     dword mode;                  // +0x10 (display mode index)
     dword unk_14;                // +0x14
-    dword fullscreen;            // +0x18
-    dword unk_1C;                // +0x1C
-    dword unk_20;                // +0x20
-    byte unk_24[0x2C - 0x24];    // +0x24..+0x2B
+    dword soundOnRaw;            // +0x18 (engine.ini SOUND_ON)
+    dword soundOff;              // +0x1C (inverse of SOUND_ON)
+    dword musicOff;              // +0x20 (inverse of MUSIC_ON)
+    float soundVolume;           // +0x24 (0..1)
+    float musicVolume;           // +0x28 (0..1)
     char coreName[0x6C - 0x2C];  // +0x2C..+0x6B
     dword flags;                 // +0x6C
     float gamma;                 // +0x70

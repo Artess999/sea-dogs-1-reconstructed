@@ -3,11 +3,6 @@
 // ---------------------------------------------------------------------------
 // Globals owned by the sound translation unit.
 // ---------------------------------------------------------------------------
-float g_soundVolume;  // sound volume, 0..1
-float g_musicVolume;  // music volume, 0..1
-dword g_soundLockA;  // 0x7C5514: sound disabled flag
-dword g_soundLockB;  // 0x7C5518: music disabled flag
-
 // DirectShow CLSIDs/IIDs used for the music player (reference .rdata 0x431db0).
 static const GUID g03_clsidFilterGraph = {0xe436ebb3, 0x524f, 0x11ce, {0x9f, 0x53, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
 static const GUID g03_iidGraphBuilder = {0x56a868a9, 0x0ad4, 0x11ce, {0xb0, 0x3a, 0x00, 0x20, 0xaf, 0x0b, 0xa7, 0x70}};
@@ -52,10 +47,10 @@ dword CSOUND::InitDirectSound(HWND hwnd)
     if (m_dsound->SetCooperativeLevel(hwnd, DSSCL_NORMAL) < 0)
         return 0;
 
-    m_musicDisabled = (g_soundLockB != 0);
-    m_soundDisabled = (g_soundLockA != 0);
-    m_musicVolume = (int)((1.0f - g_musicVolume) * -5000.0f);
-    m_soundVolume = (int)((1.0f - g_soundVolume) * -5000.0f);
+    m_musicDisabled = (g_server.m_config.musicOff != 0);
+    m_soundDisabled = (g_server.m_config.soundOff != 0);
+    m_musicVolume = (int)((1.0f - g_server.m_config.musicVolume) * -5000.0f);
+    m_soundVolume = (int)((1.0f - g_server.m_config.soundVolume) * -5000.0f);
     m_defaultSub.m_pan = 0;
     m_defaultSub.m_volume = m_soundVolume;
     m_defaultSub.m_mode = 1;
@@ -576,8 +571,8 @@ dword CSOUND::Execute(dword deltaTime)
 
     if (g_soundStateFlags & 1)
     {
-        int vol = (int)((1.0f - g_soundVolume) * -5000.0f);
-        if (g_soundLockA)
+        int vol = (int)((1.0f - g_server.m_config.soundVolume) * -5000.0f);
+        if (g_server.m_config.soundOff)
         {
             for (int i = 0; i < m_soundCount; ++i)
             {
@@ -621,8 +616,8 @@ dword CSOUND::Execute(dword deltaTime)
 
     if (g_soundStateFlags & 2)
     {
-        int vol = (int)((1.0f - g_musicVolume) * -5000.0f);
-        if (g_soundLockB)
+        int vol = (int)((1.0f - g_server.m_config.musicVolume) * -5000.0f);
+        if (g_server.m_config.musicOff)
         {
             ControlMusic(0);
             m_musicDisabled = 1;

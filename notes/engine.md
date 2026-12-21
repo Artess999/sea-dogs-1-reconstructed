@@ -200,6 +200,15 @@ differences are compiler tie-breaks and implementation-detail residues.
     registered false hits, producing an invisible collision wall in the
     open HighRock courtyard; the reference assembly has all three edge
     tests. Restoring the test matches the reference collision behaviour.
+  - `CSOUND` now reads the sound/music enable flags and volumes from
+    `g_server.m_config` (`soundOff`, `musicOff`, `soundVolume`, `musicVolume`,
+    reference `0x7C5514..0x7C5520`), matching the config block written by the
+    options module through `GetGameConfig()`. The separate zero-initialized
+    globals made DirectSound use `-5000` instead of the configured level
+    (`-999` for `SOUND_VOL 0.8`, `-1800` for `MUSIC_VOL 0.64`).
+    `ENGINE_CONFIG` fields at `+0x18..+0x28` are named accordingly;
+    `ENGINE_SOUND_API::IsSoundEnabled`/`IsMusicEnabled` read the config flags
+    (both rows now 100%).
 - Low-row audit: `ENGINE::ClipPolygon` (helper factorization vs inlined
   plane clipping), `EngineGeometry::LoadGeometry`, `ENGINE_LIGHT_ITEM` ctor
   (all 0x74 bytes initialized with reference values), `DrawMesh`,
@@ -215,12 +224,12 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **78.22%**, Progress **78.22%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 271 of 553 total rows (541 functions + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **78.29%**, Progress **78.29%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 273 of 553 total rows (541 functions + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **503 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2b1da bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2b18a bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
@@ -228,7 +237,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 78.22%**: every body has a recompiled counterpart and
+- **Function accuracy 78.29%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (3.70%),

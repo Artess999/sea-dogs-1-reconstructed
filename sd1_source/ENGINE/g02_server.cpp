@@ -382,7 +382,7 @@ int ENGINE_SERVER::Init(HWND hwnd)
 
         g_mciVideo.SetWnd(hwnd);
 
-        if (m_config.fullscreen)
+        if (m_config.soundOnRaw)
             m_api.m_soundEnabled = 1;
         else
             m_api.m_soundEnabled = 0;
@@ -392,8 +392,8 @@ int ENGINE_SERVER::Init(HWND hwnd)
             g_soundStateFlags |= 3;
             if (!g_sound.InitDirectSound(hwnd))
             {
-                m_config.unk_1C = 1;
-                m_config.unk_20 = 1;
+                m_config.soundOff = 1;
+                m_config.musicOff = 1;
             }
         }
 

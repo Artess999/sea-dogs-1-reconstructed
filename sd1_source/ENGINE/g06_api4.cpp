@@ -89,12 +89,12 @@ void ENGINE_SOUND_API::SetMasterVolume(float volume)
 
 dword ENGINE_SOUND_API::IsMusicEnabled()
 {
-    return g_soundLockB == 0;
+    return g_server.m_config.musicOff == 0;
 }
 
 dword ENGINE_SOUND_API::IsSoundEnabled()
 {
-    return g_soundLockA == 0;
+    return g_server.m_config.soundOff == 0;
 }
 
 dword ENGINE_SOUND_API::IsSoundPlayingById(dword id)
