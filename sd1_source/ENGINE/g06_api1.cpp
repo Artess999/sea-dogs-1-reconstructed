@@ -182,12 +182,11 @@ void API_BASE_CON::GetSetTimeScale(float value, float *oldValue)
         g_server.m_timeScale = value;
 }
 
-long API_BASE_CON::CreateEntityObsolete(const char *name, long category, long type)
+long API_BASE_CON::CreateEntity_By_LogicName(const char *name, long category, long type)
 {
     if (m_nLayerIndex < 0)
         return -1;
-    ThrowObsoleteCreateEntity();
-    return -1;
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->CreateEntity_By_LogicName(name, category, type);
 }
 
 long API_BASE_CON::CreateEntityDefault(const char *name, long type, long initArg)
@@ -210,8 +209,7 @@ dword API_BASE_CON::DeleteEntity(dword handle)
 {
     if (m_nLayerIndex < 0)
         return 0;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (dword)layer->_DeleteEntity((int)handle, 1);
+    return (dword)g_server.m_layerPtrs[m_nLayerIndex]->_DeleteEntity((int)handle, 1);
 }
 
 long API_BASE_CON::GetEntityCount()
@@ -225,30 +223,27 @@ long API_BASE_CON::GetEntityCount()
 void *API_BASE_CON::GetEntityByIndex(dword entityIndex)
 {
     long index = (long)entityIndex;
-    if (index < 0)
-        return 0;
-    if (m_nLayerIndex < 0)
-        return 0;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    if (index >= layer->m_entityCount)
-        return 0;
-    return layer->m_entities[index];
+    if (index >= 0)
+    {
+        LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
+        if (index < layer->m_entityCount)
+            return layer->m_entities[index];
+    }
+    return 0;
 }
 
 dword API_BASE_CON::GetEntity(dword handle)
 {
     if (m_nLayerIndex < 0)
         return 0;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (dword)layer->GetEntity((int)handle);
+    return (dword)g_server.m_layerPtrs[m_nLayerIndex]->GetEntity((int)handle);
 }
 
 long API_BASE_CON::FindEntityByServiceId(long serviceId)
 {
     if (m_nLayerIndex < 0)
         return -1;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)layer->FindEntityByServiceId((int)serviceId);
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->FindEntityByServiceId((int)serviceId);
 }
 
 long API_BASE_CON::FindEntityByName(const char *moduleName, const char *dataName)
@@ -286,7 +281,7 @@ void __cdecl API_BASE_CON::Send_Command(long message, long destination, long sou
     msg->m_source = (dword)source;
 
     byte *out = msg->m_data;
-    if (fmt && *fmt)
+    if (fmt)
     {
         va_list ap;
         va_start(ap, fmt);
@@ -301,34 +296,25 @@ void __cdecl API_BASE_CON::Send_Command(long message, long destination, long sou
                     break;
                 case 'W':
                 case 'w':
-                {
-                    word v = (word)va_arg(ap, int);
-                    memcpy(out, &v, 2);
+                    *(word *)out = (word)va_arg(ap, int);
                     out += 2;
                     break;
-                }
                 case 'L':
                 case 'l':
-                {
-                    dword v = va_arg(ap, dword);
-                    memcpy(out, &v, 4);
+                    *(dword *)out = va_arg(ap, dword);
                     out += 4;
                     break;
-                }
                 case 'F':
                 case 'f':
-                {
-                    float v = (float)va_arg(ap, double);
-                    memcpy(out, &v, 4);
+                    *(float *)out = (float)va_arg(ap, double);
                     out += 4;
                     break;
-                }
                 case 'S':
                 case 's':
                 {
                     dword len = va_arg(ap, dword);
                     void *src = va_arg(ap, void *);
-                    memcpy(out, &len, 4);
+                    *(dword *)out = len;
                     out += 4;
                     memcpy(out, src, len);
                     out += len;
@@ -361,13 +347,13 @@ long __cdecl API_BASE_CON::Send_Message(long _Message, long _Destination, long _
     msg->m_source = (dword)_Source;
 
     byte *out = msg->m_data;
-    if (_Data_Format && *_Data_Format)
+    if (_Data_Format)
     {
         va_list ap;
         va_start(ap, _Data_Format);
-        for (char *p = _Data_Format; *p; ++p)
+        for (int i = 0; _Data_Format[i]; ++i)
         {
-            switch (*p)
+            switch (_Data_Format[i])
             {
                 case 'B':
                 case 'b':
@@ -376,34 +362,25 @@ long __cdecl API_BASE_CON::Send_Message(long _Message, long _Destination, long _
                     break;
                 case 'W':
                 case 'w':
-                {
-                    word v = (word)va_arg(ap, int);
-                    memcpy(out, &v, 2);
+                    *(word *)out = (word)va_arg(ap, int);
                     out += 2;
                     break;
-                }
                 case 'L':
                 case 'l':
-                {
-                    dword v = va_arg(ap, dword);
-                    memcpy(out, &v, 4);
+                    *(dword *)out = va_arg(ap, dword);
                     out += 4;
                     break;
-                }
                 case 'F':
                 case 'f':
-                {
-                    float v = (float)va_arg(ap, double);
-                    memcpy(out, &v, 4);
+                    *(float *)out = (float)va_arg(ap, double);
                     out += 4;
                     break;
-                }
                 case 'S':
                 case 's':
                 {
                     dword len = va_arg(ap, dword);
                     void *src = va_arg(ap, void *);
-                    memcpy(out, &len, 4);
+                    *(dword *)out = len;
                     out += 4;
                     memcpy(out, src, len);
                     out += len;
@@ -417,21 +394,23 @@ long __cdecl API_BASE_CON::Send_Message(long _Message, long _Destination, long _
     }
     msg->m_size = (dword)(out - (byte *)msg);
 
-    long result;
     try
     {
         if (m_nLayerIndex < 0)
-            result = (long)ViewAs<SERVER>(&g_server)->Transfer_Message((MESSAGE *)msg);
-        else
-            result = (long)g_server.m_layerPtrs[m_nLayerIndex]->Transfer_Message((ENGINE_SERVER_MESSAGE *)msg);
+            return (long)ViewAs<SERVER>(&g_server)->Transfer_Message((MESSAGE *)msg);
+        return (long)g_server.m_layerPtrs[m_nLayerIndex]->Transfer_Message((ENGINE_SERVER_MESSAGE *)msg);
+    }
+    catch (char *errorText)
+    {
+        g_logPointer->AppendTrace(errorText);
+        g_logPointer->AppendTrace(g_strTraceApiBaseConSend);
+        throw 0;
     }
     catch (...)
     {
-        g_logPointer->AppendTrace(_Data_Format);
         g_logPointer->AppendTrace(g_strTraceApiBaseConSend);
         throw;
     }
-    return result;
 }
 
 void *__cdecl API_BASE_CON::Send_Event_For_Reply(long message, long destination, long source, char *fmt, ...)
@@ -447,7 +426,7 @@ void *__cdecl API_BASE_CON::Send_Event_For_Reply(long message, long destination,
     msg->m_source = (dword)source;
 
     byte *out = msg->m_data;
-    if (fmt && *fmt)
+    if (fmt)
     {
         va_list ap;
         va_start(ap, fmt);
@@ -462,34 +441,25 @@ void *__cdecl API_BASE_CON::Send_Event_For_Reply(long message, long destination,
                     break;
                 case 'W':
                 case 'w':
-                {
-                    word v = (word)va_arg(ap, int);
-                    memcpy(out, &v, 2);
+                    *(word *)out = (word)va_arg(ap, int);
                     out += 2;
                     break;
-                }
                 case 'L':
                 case 'l':
-                {
-                    dword v = va_arg(ap, dword);
-                    memcpy(out, &v, 4);
+                    *(dword *)out = va_arg(ap, dword);
                     out += 4;
                     break;
-                }
                 case 'F':
                 case 'f':
-                {
-                    float v = (float)va_arg(ap, double);
-                    memcpy(out, &v, 4);
+                    *(float *)out = (float)va_arg(ap, double);
                     out += 4;
                     break;
-                }
                 case 'S':
                 case 's':
                 {
                     dword len = va_arg(ap, dword);
                     void *src = va_arg(ap, void *);
-                    memcpy(out, &len, 4);
+                    *(dword *)out = len;
                     out += 4;
                     memcpy(out, src, len);
                     out += len;
@@ -570,14 +540,14 @@ void *API_BASE_CON::GetService(long coreHandle, long interfaceType)
     {
         switch (interfaceType)
         {
-            case 0:
-                return ViewAs<ENGINE_SERVER>(&g_server)->GetCoreVisual((int)coreHandle);
             case 1:
                 return &g_server.m_render2dApi;
             case 2:
                 return &g_server.m_coreApi;
             case 3:
                 return &g_server.m_soundApi;
+            case 0:
+                return ViewAs<ENGINE_SERVER>(&g_server)->GetCoreVisual((int)coreHandle);
             case 4:
                 return &g_server.m_movieApi;
             default:
@@ -590,20 +560,11 @@ void *API_BASE_CON::GetService(long coreHandle, long interfaceType)
         case 0:
             return ViewAs<ENGINE_SERVER>(&g_server)->GetCoreVisual((int)coreHandle);
         case 1:
-        {
-            LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-            return &layer->m_render2dApi;
-        }
+            return &g_server.m_layerPtrs[m_nLayerIndex]->m_render2dApi;
         case 2:
-        {
-            LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-            return &layer->m_coreApi;
-        }
+            return &g_server.m_layerPtrs[m_nLayerIndex]->m_coreApi;
         case 3:
-        {
-            LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-            return &layer->m_soundApi;
-        }
+            return &g_server.m_layerPtrs[m_nLayerIndex]->m_soundApi;
         case 4:
             return &g_server.m_movieApi;
         default:
@@ -628,10 +589,9 @@ long API_BASE_CON::SetWatcher(long add, long handle, long limit)
 {
     if (m_nLayerIndex < 0)
         return 0;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
     if (add)
-        return (long)layer->AddWatcher((int)handle, (int)limit);
-    return (long)layer->RemoveWatcher((int)handle);
+        return (long)g_server.m_layerPtrs[m_nLayerIndex]->AddWatcher((int)handle, (int)limit);
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->RemoveWatcher((int)handle);
 }
 
 void API_BASE_CON::SetWatcherLimit(dword limit)
@@ -648,18 +608,17 @@ long API_BASE_CON::SetEvent(long add, long handle, long eventCode, long fieldInd
 {
     if (m_nLayerIndex < 0)
         return 0;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
     if (add)
-        return (long)layer->AddEvent((int)handle, (int)eventCode, (int)fieldIndex, (int)mask);
-    return (long)layer->RemoveEvent((int)handle);
+        return (long)g_server.m_layerPtrs[m_nLayerIndex]->AddEvent((int)handle, (int)eventCode, (int)fieldIndex,
+                                                                   (int)mask);
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->RemoveEvent((int)handle);
 }
 
 long API_BASE_CON::SetControlledEntity(long handle)
 {
     if (m_nLayerIndex < 0)
         return -1;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)layer->SetControlledEntity((int)handle);
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->SetControlledEntity((int)handle);
 }
 
 long API_BASE_CON::GetSelectedEntityId()
@@ -682,16 +641,14 @@ long API_BASE_CON::AddCamera(const void *desc)
 {
     if (m_nLayerIndex < 0)
         return -1;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)layer->AddCamera((const ENGINE_CAMERA_RECORD *)desc);
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->AddCamera((const ENGINE_CAMERA_RECORD *)desc);
 }
 
 long API_BASE_CON::RemoveCamera(dword slot)
 {
     if (m_nLayerIndex < 0)
         return 0;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)layer->RemoveCamera((int)slot);
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->RemoveCamera((int)slot);
 }
 
 long API_BASE_CON::SetCameraVectors(long slot, const void *vecA, const void *vecB)
@@ -713,32 +670,28 @@ long API_BASE_CON::MoveCamera(long slot, long direction)
 {
     if (m_nLayerIndex < 0)
         return 0;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)layer->MoveCamera((int)slot, (int)direction);
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->MoveCamera((int)slot, (int)direction);
 }
 
 long API_BASE_CON::GetCameraSlotByIndex(long index)
 {
     if (m_nLayerIndex < 0)
-        return -1;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)layer->GetCameraSlotByIndex((int)index);
+        return 0;
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->GetCameraSlotByIndex((int)index);
 }
 
 long API_BASE_CON::GetCameraIndexBySlot(long slot)
 {
     if (m_nLayerIndex < 0)
-        return -1;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)layer->GetCameraIndexBySlot((int)slot);
+        return 0;
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->GetCameraIndexBySlot((int)slot);
 }
 
 void *API_BASE_CON::GetCamera(dword slot)
 {
     if (m_nLayerIndex < 0)
         return 0;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return layer->GetCamera((int)slot);
+    return g_server.m_layerPtrs[m_nLayerIndex]->GetCamera((int)slot);
 }
 
 long API_BASE_CON::SetCursorTexture(long value)
@@ -784,24 +737,21 @@ long API_BASE_CON::LinkEntity(long childId, long parentId)
 {
     if (m_nLayerIndex < 0)
         return 0;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)layer->Link(childId, parentId);
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->Link(childId, parentId);
 }
 
 long API_BASE_CON::UnlinkEntity(long childId)
 {
     if (m_nLayerIndex < 0)
         return 0;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)layer->Unlink(childId);
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->Unlink(childId);
 }
 
 long API_BASE_CON::ExecuteChain(long rootId)
 {
     if (m_nLayerIndex < 0)
         return 0;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)ViewAs<ENGINE_LAYER>(layer)->ExecuteChain(rootId);
+    return (long)static_cast<ENGINE_LAYER *>(g_server.m_layerPtrs[m_nLayerIndex])->ExecuteChain(rootId);
 }
 
 long API_BASE_CON::SetChainField(long rootId, long field, long value, long mode)
@@ -815,19 +765,17 @@ void *API_BASE_CON::BuildChainList(dword rootId, void *outCount)
 {
     if (m_nLayerIndex < 0)
         return 0;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    layer->Build_ChainList(rootId);
+    g_server.m_layerPtrs[m_nLayerIndex]->Build_ChainList(rootId);
     if (outCount)
-        *(dword *)outCount = layer->m_chainCount;
-    return &layer->m_chain[0];
+        *(dword *)outCount = g_server.m_layerPtrs[m_nLayerIndex]->m_chainCount;
+    return &g_server.m_layerPtrs[m_nLayerIndex]->m_chain[0];
 }
 
 long API_BASE_CON::FindRoot(long childId)
 {
     if (m_nLayerIndex < 0)
         return -1;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)layer->FindRoot(childId);
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->FindRoot(childId);
 }
 
 long API_BASE_CON::LoadFontPage(const char *faceName, long height, long style)

@@ -217,6 +217,7 @@ public:
     int GetHandleSlot(int handle);                  // 0x412590
     ENGINE_ENTITY *GetEntity(int handle);           // 0x4125C0
     BOOL _DeleteEntity(int Id, int free_entity_memory);                  // 0x412610
+    long CreateEntity_By_LogicName(const char *name, long category, long type);  // 0x414150
     int FindEntityByName(const char *moduleName, const char *dataName);  // 0x412CC0
     int FindEntityByServiceId(int serviceId);       // 0x412D30
     int SelectNextEntity();                         // 0x412D90
@@ -348,8 +349,5 @@ public:
     int m_stopFlag;             // +0xBDB4
     char m_errorBuffer[0x100];  // +0xBDB8..+0xBEB7
 };
-
-// Free throw helper (reference 0x414150).
-void ThrowObsoleteCreateEntity();
 
 #endif

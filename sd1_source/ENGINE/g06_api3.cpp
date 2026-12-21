@@ -93,7 +93,7 @@ dword ENGINE_CORE_API::IsInstanceVisible(dword coreItemId)
     return (dword)ViewAs<G04_CACHE>(&g_geometryCache)->IsInstanceVisible((int)m_nLayerIndex, (int)coreItemId);
 }
 
-float ENGINE_CORE_API::GetInstanceDistance(dword coreItemId, float)
+float ENGINE_CORE_API::GetInstanceDistance(dword coreItemId)
 {
     return ViewAs<G04_CACHE>(&g_geometryCache)->GetInstanceDistance((int)m_nLayerIndex, (int)coreItemId);
 }
@@ -234,8 +234,7 @@ void ENGINE_CORE_API::RealizeLightNode(dword entityHandle, dword, dword)
     int result = ViewAs<ENGINE_SERVER>(&g_server)->GetCoreIndex((int)m_nLayerId);
     if (result < 0)
         return;
-    LAYER *layer = g_server.m_layerPtrs[result];
-    ENGINE_ENTITY *entity = layer->GetEntity((int)entityHandle);
+    ENGINE_ENTITY *entity = g_server.m_layerPtrs[result]->GetEntity((int)entityHandle);
     ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache)->RealizeNode(ViewAs<G10_LAYER_NODE>(entity), 0, (int)m_nLayerId);
 }
 

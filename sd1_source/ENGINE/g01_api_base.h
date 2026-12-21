@@ -188,7 +188,7 @@ public:
     {
     }
 
-    virtual long CreateEntityObsolete(const char *name, long category, long type)
+    virtual long CreateEntity_By_LogicName(const char *name, long category, long type)
     {
         return -1;
     }
@@ -532,7 +532,7 @@ public:
     void *GetGameConfig();
     long ChangeMode(const void *config, long directCopy);
     void GetSetTimeScale(float value, float *oldValue);
-    long CreateEntityObsolete(const char *name, long category, long type);
+    long CreateEntity_By_LogicName(const char *name, long category, long type);
     long CreateEntityDefault(const char *name, long type, long initArg);
     long CreateEntity(const char *name, const char *category, long unused, long configId, long type, long initArg);
     dword DeleteEntity(dword handle);
@@ -782,7 +782,7 @@ public:
         return 0;
     }
 
-    virtual float GetInstanceDistance(dword coreItemId, float)
+    virtual float GetInstanceDistance(dword coreItemId)
     {
         return g_f_zero;
     }
@@ -936,7 +936,7 @@ public:
     void AnimateInstance(dword index);
     void SetGamma(float value);
     dword IsInstanceVisible(dword coreItemId);
-    float GetInstanceDistance(dword coreItemId, float);
+    float GetInstanceDistance(dword coreItemId);
     long CheckObjectState(dword, dword, dword);
     float GetBounds(float indexArg, float outAArg, float outBArg);
     long GetFrameCount(dword index);

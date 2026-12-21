@@ -203,13 +203,12 @@ int SERVER::HardwareRestart()
 
         for (int k = 0; k < m_moduleCount; ++k)
         {
-            SERVER_MODULE *module = &m_modules[k];
-            if (module->refCount)
+            if (m_modules[k].refCount > 0)
             {
-                FreeLibrary(module->hModule);
+                FreeLibrary(m_modules[k].hModule);
                 --m_loadedModules;
             }
-            module->refCount = 0;
+            m_modules[k].refCount = 0;
         }
 
         lpContext->EnumerateDisplayDevices(&g_consoleLines[0][0]);
@@ -306,7 +305,7 @@ int SERVER::HardwareRestart()
     {
         g_logPointer->AppendTrace(text);
         g_logPointer->AppendTrace(g_strTraceServerHardwareRestart);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -908,7 +907,7 @@ void SERVER::Realize_Core()
     {
         g_logPointer->AppendTrace(text);
         g_logPointer->AppendTrace(g_strTraceServerRealizeCore);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -1092,7 +1091,7 @@ void SERVER::Realize_Layers()
     {
         g_logPointer->AppendTrace(text);
         g_logPointer->AppendTrace(g_strTraceServerRealizeLayers);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -1177,7 +1176,7 @@ void SERVER::ProcessSystemMessages()
     {
         g_logPointer->AppendTrace(text);
         g_logPointer->AppendTrace(g_strTraceServerProcessSystemMessages);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -1637,7 +1636,7 @@ int SERVER::ProcessMessages()
     {
         g_logPointer->AppendTrace(text);
         g_logPointer->AppendTrace(g_strTraceServerProcessMessages);
-        throw;
+        throw 0;
     }
     catch (...)
     {

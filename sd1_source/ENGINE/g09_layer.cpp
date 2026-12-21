@@ -1091,7 +1091,7 @@ void LAYER::SetExclusiveEntity(int mode, const char *name)
     m_layerMode = mode;
 }
 
-void ThrowObsoleteCreateEntity()
+long LAYER::CreateEntity_By_LogicName(const char *name, long category, long type)
 {
     throw g_strObsoleteCreateEntityCall;
 }

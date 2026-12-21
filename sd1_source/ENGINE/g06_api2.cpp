@@ -61,24 +61,24 @@ void ENGINE_2D_API::DrawSpriteBlend(dword layer, dword destId, dword srcId, dwor
 
 void ENGINE_2D_API::DrawSpriteClipped(dword cameraSlot, dword srcId, RECT *rect, dword srcRect, dword flags)
 {
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    int index = layer->GetCameraIndexBySlot((int)cameraSlot);
+    int index = g_server.m_layerPtrs[m_nLayerIndex]->GetCameraIndexBySlot((int)cameraSlot);
     if (index < 0)
         return;
 
     RECT out = *rect;
     RECT drawRect;
-    memcpy(&drawRect, layer->m_cameras[index].m_rect, sizeof(RECT));
+    memcpy(&drawRect, g_server.m_layerPtrs[m_nLayerIndex]->m_cameras[index].m_rect, sizeof(RECT));
     OffsetRect(&out, drawRect.left, drawRect.top);
     lpContext->DrawSpriteClipped((int)srcId, &out, (RECT *)srcRect, (dword)flags);
 }
 
 long ENGINE_2D_API::GetSpriteRect(long id, RECT *out)
 {
-    RECT rc;
-    lpContext->GetSpriteRect((int)id, &rc);
     if (out)
-        *out = rc;
+    {
+        RECT rc;
+        *out = *lpContext->GetSpriteRect(&rc, (int)id);
+    }
     return (long)lpContext->GetSpriteLineSize((int)id);
 }
 
@@ -146,7 +146,7 @@ long ENGINE_2D_API::SaveScreenTga(long id, const char *fileName)
     header.m_bitsPerPixel = 16;
 
     RECT rect;
-    lpContext->GetSpriteRect((int)id, &rect);
+    lpContext->GetSpriteRect(&rect, (int)id);
     dword width = (dword)rect.right;
     dword height = (dword)rect.bottom;
     header.m_width[0] = (byte)(width & 0xFF);

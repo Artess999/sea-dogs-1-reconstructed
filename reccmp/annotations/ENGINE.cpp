@@ -157,7 +157,7 @@
 // ?IsInstanceVisible@ENGINE_CORE_API@@UAEKK@Z
 
 // FUNCTION: ENGINE 0x00401850 SYMBOL
-// ?GetInstanceDistance@ENGINE_CORE_API@@UAEMKM@Z
+// ?GetInstanceDistance@ENGINE_CORE_API@@UAEMK@Z
 
 // FUNCTION: ENGINE 0x00401870 SYMBOL
 // ?CheckObjectState@ENGINE_CORE_API@@UAEJKKK@Z
@@ -337,7 +337,7 @@
 // ?ReleaseGeometryRecord@API_BASE_CON@@UAEXK@Z
 
 // FUNCTION: ENGINE 0x00402020 SYMBOL
-// ?CreateEntityObsolete@API_BASE_CON@@UAEJPBDJJ@Z
+// ?CreateEntity_By_LogicName@API_BASE_CON@@UAEJPBDJJ@Z
 
 // FUNCTION: ENGINE 0x00402050 SYMBOL
 // ?CreateEntityDefault@API_BASE_CON@@UAEJPBDJJ@Z
@@ -721,7 +721,7 @@
 // ?ReleaseSprite@ENGINE@@QAEXH@Z
 
 // FUNCTION: ENGINE 0x0040AD60 SYMBOL
-// ?GetSpriteRect@ENGINE@@QAEPAUtagRECT@@HPAU2@@Z
+// ?GetSpriteRect@ENGINE@@QAEPAUtagRECT@@PAU2@H@Z
 
 // FUNCTION: ENGINE 0x0040AE40 SYMBOL
 // ?GetSpriteLineSize@ENGINE@@QAEHH@Z
@@ -946,7 +946,7 @@
 // ??0ENGINE_INI_NAME@@QAE@PBD@Z
 
 // FUNCTION: ENGINE 0x00410B70 SYMBOL
-// ??1ENGINE_LIGHT_ITEM@@QAE@XZ
+// _ENGINE_TraceLog
 
 // FUNCTION: ENGINE 0x00410B80 SYMBOL
 // ?Parse@G04_INI_FILE@@QAEHPAUG04_INI_CONFIG@@@Z
@@ -1003,7 +1003,7 @@
 // ?LoadFont@IEngineApi@@UAEJPBD0@Z
 
 // FUNCTION: ENGINE 0x004119F0 SYMBOL
-// ?ReleaseGeometryRecord@IEngineApi@@UAEXK@Z
+// ?SetFontCacheClipRect@IEngineApi@@UAEXPBX@Z
 
 // FUNCTION: ENGINE 0x00411A00 SYMBOL
 // ?DrawGlyphQuad@IEngineApi@@UAEJJPAME@Z
@@ -1057,7 +1057,7 @@
 // ?DrawGridSprite@ICoreApi@@UAEXMKMMKMKKK@Z
 
 // FUNCTION: ENGINE 0x00411B50 SYMBOL
-// ?GetInstanceDistance@ICoreApi@@UAEMKM@Z
+// ?GetInstanceDistance@ICoreApi@@UAEMK@Z
 
 // FUNCTION: ENGINE 0x00411B60 SYMBOL
 // ?GetBounds@ICoreApi@@UAEMMMM@Z
@@ -1084,7 +1084,7 @@
 // ??1ENGINE_SOUND_API@@UAE@XZ
 
 // FUNCTION: ENGINE 0x00411C00 SYMBOL
-// ?DrawSpriteBlend@IRenderApi@@UAEXKKKKKK@Z
+// ?DrawSpriteProjected@IRenderApi@@UAEXKKKKKM@Z
 
 // FUNCTION: ENGINE 0x00411C10 SYMBOL
 // ?GetMusicProgress@ISoundApi@@UAEMK@Z
@@ -1165,7 +1165,7 @@
 // ?SetExclusiveEntity@LAYER@@QAEXHPBD@Z
 
 // FUNCTION: ENGINE 0x00414150 SYMBOL
-// ?ThrowObsoleteCreateEntity@@YAXXZ
+// ?CreateEntity_By_LogicName@LAYER@@QAEJPBDJJ@Z
 
 // FUNCTION: ENGINE 0x00414170 SYMBOL
 // ?CreateEntityDefault@LAYER@@QAEHPBDHH@Z
@@ -1660,7 +1660,7 @@
 // callable function bodies; implemented inside the enclosing function):
 //   0x401808  8 alignment NOPs before ENGINE_CORE_API::SetGamma (0x401810)
 //   0x401814  IDA split overlap inside ENGINE_CORE_API::SetGamma
-//   0x402048  shared epilogue artifact inside API_BASE_CON::CreateEntityObsolete
+//   0x402048  shared epilogue artifact inside API_BASE_CON::CreateEntity_By_LogicName
 //   0x402360  switch-index table for API_BASE_CON::Send_Command
 //   0x402570  switch-index table for API_BASE_CON::Send_Message
 //   0x4026D8  switch-index table for API_BASE_CON::Send_Event_For_Reply

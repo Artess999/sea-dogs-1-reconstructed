@@ -170,9 +170,6 @@ extern word g_screenSaveBuffer[0x800];  // 0x4388B0 screen-save scratch line
 // External varargs logger (folded empty body at 0x410B70).
 extern void __cdecl Engine_Trace(void *server, const char *fmt, ...);
 
-// Free entity-service thunk (G09 owner).
-void ThrowObsoleteCreateEntity();
-
 // Non-class helpers in the G06 slice.
 typedef void *(__fastcall *ENGINE_CTOR_FN)(void *);
 void __stdcall VectorConstruct(void *base, dword stride, int count, ENGINE_CTOR_FN ctor);

@@ -1,5 +1,6 @@
 #include "g03_texture.h"
 #include "g_view.h"
+#include "g09_layer.h"
 
 void *__cdecl operator new(unsigned int size);
 
@@ -93,130 +94,156 @@ int ENGINE::ReleaseTextures()
 }
 
 // 0x424C50
-int ENGINE::CreateTexture(const char *name, int, int width, int height, int format, int *outDataIndex)
+int ENGINE::CreateTexture(const char *uni_name, int, int width, int height, int format, int *outDataIndex)
 {
-    char uniqueName[256];
-    wsprintfA(uniqueName, g_strTextureFileFormat, name);
-
-    int dataIndex = 0;
-    while (dataIndex < 2048)
+    try
     {
-        if (!m_textureData[dataIndex].m_pixels)
-            break;
-        ++dataIndex;
-    }
-    G03_TEXTURE_DATA *data = &m_textureData[dataIndex];
-    data->m_width = width;
-    data->m_height = height;
-    data->m_flags = 1;
-    data->m_pixels = (byte *)::operator new(2 * height * width);
-    *outDataIndex = dataIndex;
+        char uniqueName[256];
+        wsprintfA(uniqueName, g_strTextureFileFormat, uni_name);
 
-    for (int i = 0; i < 2048; ++i)
+        int dataIndex = 0;
+        while (dataIndex < 2048)
+        {
+            if (!m_textureData[dataIndex].m_pixels)
+                break;
+            ++dataIndex;
+        }
+        G03_TEXTURE_DATA *data = &m_textureData[dataIndex];
+        data->m_width = width;
+        data->m_height = height;
+        data->m_flags = 1;
+        data->m_pixels = (byte *)::operator new(2 * height * width);
+        *outDataIndex = dataIndex;
+
+        for (int i = 0; i < 2048; ++i)
+        {
+            if (_strcmpi(m_textureEntries[i].m_name, uniqueName) == 0)
+                return i;
+        }
+
+        int empty = 0;
+        while (empty < 2048)
+        {
+            if (m_textureEntries[empty].m_name[0] == 0)
+                break;
+            ++empty;
+        }
+        if (empty == 2048)
+            return -1;
+
+        G03_TEXTURE_ENTRY *entry = &m_textureEntries[empty];
+        strcpy(entry->m_name, uniqueName);
+        if (entry->m_name[0] == '*')
+            return -1;
+
+        entry->m_surface = NULL;
+        entry->m_lastUsedFrame = 0;
+        entry->m_usage = 0;
+        entry->m_width = width;
+        entry->m_height = height;
+        entry->m_pixelFormat = format;
+        entry->m_data = data;
+        entry->m_width = data->m_width;
+        entry->m_height = data->m_height;
+        BindTexture(empty, 0);
+        return empty;
+    }
+    catch (char *errorText)
     {
-        if (_strcmpi(m_textureEntries[i].m_name, uniqueName) == 0)
-            return i;
+        g_logPointer->AppendTrace(errorText);
+        g_logPointer->AppendTrace(g_strTraceEngineCreateTextureName);
+        throw 0;
     }
-
-    int empty = 0;
-    while (empty < 2048)
+    catch (...)
     {
-        if (m_textureEntries[empty].m_name[0] == 0)
-            break;
-        ++empty;
+        g_logPointer->AppendTrace(g_strTraceEngineCreateTextureName);
+        throw;
     }
-    if (empty == 2048)
-        return -1;
-
-    G03_TEXTURE_ENTRY *entry = &m_textureEntries[empty];
-    strcpy(entry->m_name, uniqueName);
-    if (entry->m_name[0] == '*')
-        return -1;
-
-    entry->m_surface = NULL;
-    entry->m_lastUsedFrame = 0;
-    entry->m_usage = 0;
-    entry->m_width = width;
-    entry->m_height = height;
-    entry->m_pixelFormat = format;
-    entry->m_data = data;
-    entry->m_width = data->m_width;
-    entry->m_height = data->m_height;
-    BindTexture(empty, 0);
-    return empty;
 }
 
 // 0x424E90
 int ENGINE::CreateTexture(const char *fname)
 {
-    char str[256];
-    strcpy(str, g_strResourceTexturesDirAlt2);
-    strcat(str, fname);
-    char *dot = strrchr(str, '.');
-    if (dot)
-        strcpy(dot, g_strExtensionTf);
+    try
+    {
+        char str[256];
+        strcpy(str, g_strResourceTexturesDirAlt2);
+        strcat(str, fname);
+        strcpy(strrchr(str, '.'), g_strExtensionTf);
 
-    for (int i = 0; i < 2048; ++i)
-    {
-        if (_strcmpi(m_textureEntries[i].m_name, str) == 0)
-            return i;
-    }
+        for (int i = 0; i < 2048; ++i)
+        {
+            if (_strcmpi(m_textureEntries[i].m_name, str) == 0)
+                return i;
+        }
 
-    int empty = 0;
-    while (empty < 2048)
-    {
-        if (m_textureEntries[empty].m_name[0] == 0)
-            break;
-        ++empty;
-    }
-    if (empty == 2048)
-        return -1;
+        int empty = 0;
+        while (empty < 2048)
+        {
+            if (m_textureEntries[empty].m_name[0] == 0)
+                break;
+            ++empty;
+        }
+        if (empty == 2048)
+            return -1;
 
-    G03_TEXTURE_ENTRY *entry = &m_textureEntries[empty];
-    strcpy(entry->m_name, str);
-    if (entry->m_name[0] == '*')
-        return -1;
+        G03_TEXTURE_ENTRY *entry = &m_textureEntries[empty];
+        strcpy(entry->m_name, str);
+        if (entry->m_name[0] == '*')
+            return -1;
 
-    HANDLE hFile =
-        CreateFileA(entry->m_name, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
-    if (hFile == INVALID_HANDLE_VALUE)
-    {
-        char message[256];
-        sprintf(message, g_strCannotOpenTextureFile, entry->m_name);
-        ViewAs<ENGINE_SERVER>(&g_server)->SetErrorText(message);
-        strcpy(entry->m_name, g_strAsterisk);
-        return -1;
-    }
+        HANDLE hFile =
+            CreateFileA(entry->m_name, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+        if (hFile == INVALID_HANDLE_VALUE)
+        {
+            char message[256];
+            sprintf(message, g_strCannotOpenTextureFile, entry->m_name);
+            ViewAs<ENGINE_SERVER>(&g_server)->SetErrorText(message);
+            strcpy(entry->m_name, g_strAsterisk);
+            return -1;
+        }
 
-    G03_TEX_FILE_HEADER header;
-    memset(&header, 0, sizeof(header));
-    DWORD bytesRead = 0;
-    ReadFile(hFile, &header, sizeof(header), &bytesRead, NULL);
-    if (g_disableTextureScaling == 1)
-        m_lowDetail = 1;
-    if (m_lowDetail == 1 && header.m_mipCount > 1)
-    {
-        --header.m_mipCount;
-        header.m_width >>= 1;
-        header.m_height >>= 1;
+        G03_TEX_FILE_HEADER header;
+        memset(&header, 0, sizeof(header));
+        DWORD bytesRead = 0;
+        ReadFile(hFile, &header, sizeof(header), &bytesRead, NULL);
+        if (g_disableTextureScaling == 1)
+            m_lowDetail = 1;
+        if (m_lowDetail == 1 && header.m_mipCount > 1)
+        {
+            --header.m_mipCount;
+            header.m_width >>= 1;
+            header.m_height >>= 1;
+        }
+        entry->m_width = (int)header.m_width;
+        entry->m_height = (int)header.m_height;
+        if (header.m_format == 0)
+        {
+            entry->m_pixelFormat = 0;
+        }
+        else if (header.m_format == 1)
+        {
+            entry->m_pixelFormat = 1;
+            header.m_mipCount = 1;
+        }
+        else
+        {
+            entry->m_pixelFormat = 2;
+        }
+        CloseHandle(hFile);
+        return empty;
     }
-    entry->m_width = (int)header.m_width;
-    entry->m_height = (int)header.m_height;
-    if (header.m_format == 0)
+    catch (char *errorText)
     {
-        entry->m_pixelFormat = 0;
+        g_logPointer->AppendTrace(errorText);
+        g_logPointer->AppendTrace(g_strTraceEngineCreateTextureFile);
+        throw 0;
     }
-    else if (header.m_format == 1)
+    catch (...)
     {
-        entry->m_pixelFormat = 1;
-        header.m_mipCount = 1;
+        g_logPointer->AppendTrace(g_strTraceEngineCreateTextureFile);
+        throw;
     }
-    else
-    {
-        entry->m_pixelFormat = 2;
-    }
-    CloseHandle(hFile);
-    return empty;
 }
 
 // 0x425190

@@ -416,6 +416,46 @@ differences are compiler tie-breaks and implementation-detail residues.
     annotations `0x410B70` and `0x411C00` were remapped to the current
     PDB-selected names (`??1ENGINE_LIGHT_ITEM@@QAE@XZ`,
     `?DrawSpriteBlend@IRenderApi@@UAEXKKKKKK@Z`).
+  - Error-class review batch (layer-call shape, exception handlers, cleanup
+    and API signatures):
+    - `API_BASE_CON::CreateEntity_By_LogicName` (`0x402020`) renamed from
+      the obsolete-helper model to the canonical reference-string name
+      `CreateEntity_By_LogicName` (`obsolete function call :
+      CreateEntity_By_LogicName()`); it now forwards to
+      `LAYER::CreateEntity_By_LogicName` (`0x414150`) with the three
+      arguments. `LAYER::CreateEntity_By_LogicName` is the reference
+      throw helper. Both forwarding rows are now 100%/60% with the
+      `LAYER` body being a scheduling-only residue.
+    - `ENGINE_CORE_API::GetInstanceDistance`/`ICoreApi::GetInstanceDistance`
+      lost the nonexistent `float` second parameter (`ret 4`, not `ret 8`),
+      both now 100%.
+    - `ENGINE::GetSpriteRect` now takes `RECT *outRect` before `int index`
+      (`?GetSpriteRect@ENGINE@@QAEPAUtagRECT@@PAU2@H@Z`); the
+      `ENGINE_2D_API::GetSpriteRect` wrapper (`0x401330`) matches 100% and
+      only calls `GetSpriteRect` when `out` is non-null.
+    - API/server wrappers were changed from local `LAYER *layer` loads to
+      direct `g_server.m_layerPtrs[m_nLayerIndex]->...` calls where the
+      reference keeps the layer lookup in `ecx` after argument pushes
+      (`DeleteEntity`, `GetEntity`, `FindEntityByServiceId`, `SetWatcher`,
+      `SetEvent`, `SetControlledEntity`, camera methods, `LinkEntity`,
+      `UnlinkEntity`, `ExecuteChain`/`BuildChainList`/`FindRoot`,
+      `GetCameraSlotByIndex`/`GetCameraIndexBySlot` return `0` on invalid
+      layer, `GetEntityByIndex` no longer checks `m_nLayerIndex`).
+    - Exception-handler gaps closed: `SERVER::HardwareRestart`,
+      `Realize_Core`, `Realize_Layers`, `ProcessSystemMessages`,
+      `ProcessMessages`, `LAYER` message helpers and `Send_Message` now use
+      `catch (char *errorText) { ...; throw 0; }` with a separate
+      `catch (...) { log; throw; }`; `ENGINE::CreateTexture` (both
+      overloads) and `GEOMETRY::LoadFile` are wrapped with the existing
+      trace strings; the first `CreateTexture` parameter is the canonical
+      `uni_name`.
+    - Formatting/operation bodies were aligned (`Send_Command`,
+      `Send_Message`, `Send_Event_For_Reply`, `DrawSpriteClipped`,
+      `RealizeLightNode`); folded markers were remapped to the current PDB
+      names (`0x401D80` `?UnknownStub15@API_BASE_CON@@UAEKK@Z`, `0x410B70`
+      `??1ENGINE_LIGHT_ITEM@@QAE@XZ`, `0x4119F0`
+      `?SetFontCacheClipRect@IEngineApi@@UAEXPBX@Z`, `0x411C00`
+      `?DrawSpriteProjected@@YAXKKKKKM@Z`).
   - `CSOUND` now reads the sound/music enable flags and volumes from
     `g_server.m_config` (`soundOff`, `musicOff`, `soundVolume`, `musicVolume`,
     reference `0x7C5514..0x7C5520`), matching the config block written by the
@@ -444,12 +484,12 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **79.39%**, Progress **79.39%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 317 of 553 total rows (305 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **80.80%**, Progress **80.80%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 342 of 553 total rows (330 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2af8a bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2af6a bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
@@ -457,11 +497,11 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 79.39%**: every body has a recompiled counterpart and
+- **Function accuracy 80.80%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
-  `0x40ecd0` `GEOMETRY::LoadFile` (5.18%), `0x4168a0` `ENGINE_LIGHT_ITEM` ctor
+  `0x40ecd0` `GEOMETRY::LoadFile` (4.06%), `0x4168a0` `ENGINE_LIGHT_ITEM` ctor
   (6.00%), `0x4251f0` `ENGINE::BindTexture` (6.31%), `0x403db0`
   `EngineGeometry::LoadGeometry` (8.25%), `0x41d5a0`
   `ENGINE_G12_RENDERER::DrawMesh` (10.65%), `0x413f80` `LAYER::UpdateCameras`

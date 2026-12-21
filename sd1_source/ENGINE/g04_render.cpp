@@ -369,7 +369,7 @@ void ENGINE::ReleaseSprite(int index)
     m_sprites[index] = 0;
 }
 
-RECT *ENGINE::GetSpriteRect(int index, RECT *outRect)
+RECT *ENGINE::GetSpriteRect(RECT *outRect, int index)
 {
     if (index >= 0 && index < 0x400 && m_sprites[index] != 0)
     {
