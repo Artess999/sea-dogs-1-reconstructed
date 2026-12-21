@@ -812,8 +812,7 @@ long API_BASE_CON::SetChainField(long rootId, long field, long value, long mode)
 {
     if (m_nLayerIndex < 0)
         return 0;
-    LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)ViewAs<ENGINE_LAYER>(layer)->SetChainField(rootId, (int)field, (dword)value, (int)mode);
+    return static_cast<ENGINE_LAYER *>(g_server.m_layerPtrs[m_nLayerIndex])->SetChainField(rootId, field, value, mode);
 }
 
 void *API_BASE_CON::BuildChainList(dword rootId, void *outCount)
