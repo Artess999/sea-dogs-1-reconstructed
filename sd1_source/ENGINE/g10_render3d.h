@@ -219,6 +219,7 @@ class ENGINE_LIGHT_CACHE
 {
 public:
     ENGINE_LIGHT_CACHE(void *context, void *cache);                     // 0x415D00
+    ~ENGINE_LIGHT_CACHE();
     void ResetLayer(int layerSlot);                                     // 0x415D40
     void RealizeNode(G10_LAYER_NODE *node, int, int layerSlot);         // 0x415E10
     void RealizeLayer(int layerSlot, int, int);                         // 0x415FC0

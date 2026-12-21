@@ -26,6 +26,10 @@ ENGINE_LIGHT_CACHE::ENGINE_LIGHT_CACHE(void *contextPtr, void *cachePtr)
     }
 }
 
+ENGINE_LIGHT_CACHE::~ENGINE_LIGHT_CACHE()
+{
+}
+
 // 0x415D40: drop all cached geometry bindings of one layer slot and refresh
 // the lights attached to the layer's renderable nodes.
 void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)

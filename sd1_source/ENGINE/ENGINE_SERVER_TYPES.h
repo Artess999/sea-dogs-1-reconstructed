@@ -248,7 +248,7 @@ struct SERVER_MODULE
     HMODULE hModule;           // +0x00
     void *(*createProc)(int);  // +0x04 (__cdecl, arg 0)
     char name[0x20];           // +0x08..+0x27
-    int refCount;              // +0x28
+    dword refCount;            // +0x28
 };
 
 struct SERVER_DATA

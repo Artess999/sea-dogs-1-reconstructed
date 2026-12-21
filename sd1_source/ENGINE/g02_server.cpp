@@ -586,23 +586,21 @@ int ENGINE_SERVER::Shutdown()
         }
     }
 
-    memset(m_coreIndexMap, 0xFF, 0x1000);
+    for (int j = 0; j < 1024; ++j)
+        m_coreIndexMap[j] = -1;
     m_coreCount = 0;
+    m_messageSize = 0;
     if (m_messageBuffer)
     {
         free(m_messageBuffer);
         m_messageBuffer = 0;
     }
-    m_messageSize = 0;
 
     ViewAs<FontTextureCache>(&g_dataTable)->ReleaseAllPages();
     ViewAs<G04_CACHE>(&g_geometryCache)->DeleteRecord(m_api.m_texture);
 
     if (g_lightCache)
-    {
-        G03_LogNoop((void *)g_lightCache, 0);
-        operator delete((void *)g_lightCache);
-    }
+        delete ViewAddress<ENGINE_LIGHT_CACHE>(g_lightCache);
 
     ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
 
@@ -614,13 +612,12 @@ int ENGINE_SERVER::Shutdown()
 
     for (int k = 0; k < m_moduleCount; ++k)
     {
-        SERVER_MODULE *module = &m_modules[k];
-        if (module->refCount)
+        if (m_modules[k].refCount > 0)
         {
-            FreeLibrary(module->hModule);
+            FreeLibrary(m_modules[k].hModule);
             --m_loadedModules;
         }
-        module->refCount = 0;
+        m_modules[k].refCount = 0;
     }
 
     if (m_auxHandle)

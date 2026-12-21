@@ -372,6 +372,18 @@ differences are compiler tie-breaks and implementation-detail residues.
     build over 1030 error codes (0 differences). The function/parameter names
     are not present in reference strings; semantic `DirectDrawErrorMessage` /
     `errorCode` remain.
+  - `ENGINE_SERVER::Shutdown` (`0x41FC80`) now matches the reference at 100%:
+    `m_coreIndexMap` is cleared by the explicit 1024-entry loop (reference
+    `lea edi; mov ecx,0x400; or eax,-1; rep stosd` order), `m_messageSize`
+    is cleared before the message-buffer free, `g_lightCache` is deleted
+    through an empty `ENGINE_LIGHT_CACHE` destructor instead of the
+    `G03_LogNoop` workaround, and module cleanup uses unsigned
+    `SERVER_MODULE::refCount > 0` with direct indexed accesses. The function
+    name is semantic (no reference string mentions `Shutdown`); the reference
+    `cmp [edi],0; jbe` branch establishes the unsigned refcount type. Folded
+    annotations `0x410B70` and `0x411C00` were remapped to the current
+    PDB-selected names (`??1ENGINE_LIGHT_ITEM@@QAE@XZ`,
+    `?DrawSpriteBlend@IRenderApi@@UAEXKKKKKK@Z`).
   - `CSOUND` now reads the sound/music enable flags and volumes from
     `g_server.m_config` (`soundOff`, `musicOff`, `soundVolume`, `musicVolume`,
     reference `0x7C5514..0x7C5520`), matching the config block written by the
@@ -400,12 +412,12 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **79.27%**, Progress **79.27%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 311 of 553 total rows (299 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **79.29%**, Progress **79.29%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 312 of 553 total rows (300 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2af9a bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2af8a bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
@@ -413,7 +425,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 79.27%**: every body has a recompiled counterpart and
+- **Function accuracy 79.29%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
@@ -435,9 +447,10 @@ differences are compiler tie-breaks and implementation-detail residues.
   our build emits the zero-return block at the tail.
 - **Folded VTABLE symbols are build-order sensitive**: the annotation
   markers above must use the exact PDB-selected names. A rebuild after source
-  or link-order changes should re-dump the PDB and re-check the six folded
-  markers (`0x411980`, `0x4119a0`, `0x4119b0`, `0x4119c0`, `0x4119e0`,
-  `0x411a60`) plus the `0x401090` group before committing.
+  or link-order changes should re-dump the PDB and re-check the folded
+  markers (`0x410b70`, `0x411980`, `0x4119a0`, `0x4119b0`, `0x4119c0`,
+  `0x4119e0`, `0x411a60`, `0x411c00`) plus the `0x401090` group before
+  committing.
 - **Structure audit documentation**: within the module range
   `0x401000..0x4267e0` the code/unclassified spans are all accounted for and
   none is a missing game body:
