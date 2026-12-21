@@ -36,7 +36,7 @@ int CORE_DIALOG::FindNextAttribute(int start, char **out)
 CORE_PATH::CORE_PATH(const char *sub, const char *logic, const char *lang)
 {
     GetCurrentDirectoryA(0xFFu, m_path);
-    memcpy(m_path + strlen(m_path), g_pathSeparator, 2);
+    strcat(m_path, "\\");
     if (logic)
         strcat(m_path, logic);
     if (sub)

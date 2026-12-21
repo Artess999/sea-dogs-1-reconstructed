@@ -3,24 +3,28 @@
 ## Current state
 
 - Target: `CORE.dll` (reference `ref/MODULES/CORE.dll`; 105-target suite).
-- Build: VC6 SP3 toolchain, `/ML /W3 /O2 /GX-`, target flag `/Ob2`
-  (`tools/recon/targets.json` CORE entry).  Rich fingerprint: `LIB-DIFF`
+- Build: VC6 SP3 toolchain, default `/ML /W3 /O2 /GX-` overridden by target
+  cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy` (`tools/recon/targets.json` CORE
+  entry).  `/Od` clears `/O2`'s `/Gf` string pooling, so string literals stay
+  unnamed role-`'%'` data symbols as in the reference (`strcat(..., "\\")`
+  takes C2's known-length `lower_strcat` path).  Rich fingerprint: `LIB-DIFF`
   (no compiler-product mismatch; counts `0xa1fe8` 72/70, `0xb20ff` 9/10,
   `0xc1c7b` 1/0; ref-only `0xc1c7b` is a library/linker object).
-- Catalogue: `reccmp/annotations/CORE.cpp` — 112 `FUNCTION` markers,
-  148 CRT `LIBRARY` markers, 7 `VTABLE` markers, 461 `GLOBAL` markers and
-  13 `UNCOVERED` audit notes.  `ref_inventory.py --check-catalogue` exits 0
-  with no missing module bodies; `annotations_lint.py --strict` exits 0.
+- Catalogue: `reccmp/annotations/CORE.cpp` - 113 `FUNCTION` markers,
+  148 CRT `LIBRARY` markers, 7 `VTABLE` markers, 462 `GLOBAL` markers,
+  1 `STRING` marker and 13 `UNCOVERED` audit notes.
+  `ref_inventory.py --check-catalogue` exits 0 with no missing module bodies;
+  `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 78.65% / Progress 78.65%**
-  - **38 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 78.68% / Progress 78.68%**
+  - **39 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14d8a` bytes on
   both sides.
-- `reccmp-datacmp --target CORE --all --verbose`: **463 variables MATCH,
+- `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
-- `blindspots --module CORE`: `blind: 67 procedures, 5533 bytes`,
+- `blindspots --module CORE`: `blind: 66 procedures, 5532 bytes`,
   **`gap-unexplained: 0` (0 non-padding)**, `ghidra: 313 / 287 same_start /
   32 IDA-only / 0 Ghidra-only`, `structure: 1449 starts / 315 IDA starts
   reached / 305 confirmed / 12 outside-IDA (0 strong) / 2479 unexplained
@@ -93,13 +97,19 @@
   reference `rep movsd`/`rep movsb` and `rep stosd`/`rep stosb` dword-plus-tail
   expansion.  A hand-written scalar dword loop was tested and compiled to
   scalar instructions, so the intrinsic source form is retained.
-- `sd1_source/CORE/e_dialog.cpp`, `c_idf.cpp` — `FindTag` shares one
+- `sd1_source/CORE/e_dialog.cpp`, `c_idf.cpp` - `FindTag` shares one
   `CoreScanDelimiter` loop between the `*` and tag branches; `FindLinkAt`,
   `FindTag`, `FindNextAttribute`, `SetState`, `FindKey`, `GetField` and
   `FindRecord`/`Parse` follow the reference branches.  `FindNextAttribute`
   uses the reference `do/while` break structure (50.00 -> 91.18).
   `CORE_DIALOG`/`CORE_IDF` destructors remain out-of-line and are inlined by
-  `/Ob2` where required.
+  `/Ob2` where required.  `CORE_PATH::CORE_PATH` uses the reference
+  `strcat(m_path, "\\")` form; address `0x1001a4d8` is that string literal
+  (`STRING` marker, not a global), and the non-pooling flags lower it through
+  C2 `lower_strcat` known-length branch (`repne scasb; mov ax,[literal];
+  mov [edi-1],ax`) to match the reference at 100%.  Parameter names
+  `sub`/`logic`/`lang` were rechecked against the call site and body order
+  and retained; no reference string anchors them.
 - `sd1_source/CORE/d_player.cpp`, `f_lcore.cpp`, `a_action.cpp`,
   `b_run_internal.h`, `0_data.cpp` — typed save-buffer APIs, `SetChildSlot`
   goto removal, pointer comparisons without pointer-to-dword casts, typed
@@ -192,16 +202,16 @@ Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 `LoadRecord` 90.60, `SaveAuto` 91.21, `AddItem` 91.30, `RemoveChild` 91.53,
 `SyncLocationToPlayers` 92.59, `RemoveChildSlot` 92.59, `GetGoods` 92.68,
 `GetItem` 92.68, `LoadWorldTables` 92.84, `ClearGameData` 93.94,
-`IDF::Open` 94.44, `LCORE::Realize` 94.86, `CORE_PATH::CORE_PATH` 96.63,
-`CORE_WriteChunk` 97.52, `__DllMainCRTStartup@12` 97.26) remain short of
+`IDF::Open` 94.44, `LCORE::Realize` 94.86, `CORE_WriteChunk` 97.52,
+`__DllMainCRTStartup@12` 97.26) remain short of
 exact due isolated register/scheduling tie-breaks or the corrected
 event/guard call shape.
 
 ## Audit evidence
 
-`blindspots --module CORE` reports `blind: 67 procedures, 5533 bytes`,
+`blindspots --module CORE` reports `blind: 66 procedures, 5532 bytes`,
 `gap-unexplained: 0 (0 with non-padding bytes)`, `ghidra 313 / 287 same_start /
-32 IDA-only / 0 Ghidra-only`.  The 67 blind procedures are CRT/SEH runtime
+32 IDA-only / 0 Ghidra-only`.  The 66 blind procedures are CRT/SEH runtime
 helpers in the library region (`0x1000f2f6` onward); the six IDA coverage-gap
 starts are documented in `reccmp/annotations/CORE.cpp` (`0x10001035`,
 `0x10003491`, `0x100099ef`, `0x1000cc6b`, `0x1000d7b3`, `0x100166bc`).

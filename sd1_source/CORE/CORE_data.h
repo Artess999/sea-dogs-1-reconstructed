@@ -387,7 +387,6 @@ extern char g_pathJoinFormatAlt8[6];
 extern char g_pathJoinFormatAlt2[6];
 extern char g_idfDelims[4];
 extern char g_exitMenuName[5];
-extern char g_pathSeparator[2];
 extern char g_iniHashDelimiter1[4];
 extern char g_iniHashDelimiter2[4];
 extern char g_iniHashDelimiter3[4];

@@ -1310,8 +1310,8 @@ char g_frenchLetterOfMarqueTake[24] = "French Letter of Marque";
 char g_idfDelims[4] = {10, 13, 32, 9};
 // GLOBAL: CORE 0x1001a4d0
 char g_exitMenuName[5] = "exit";
-// GLOBAL: CORE 0x1001a4d8
-char g_pathSeparator[2] = "\\";
+// STRING: CORE 0x1001a4d8
+// "\\"
 // GLOBAL: CORE 0x1001a4dc
 char g_interfaceIniPathFormat[36] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
 // GLOBAL: CORE 0x1001a500

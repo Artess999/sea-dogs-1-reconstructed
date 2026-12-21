@@ -777,8 +777,7 @@ char g_pathJoinFormatAlt2[6] = "%s\\%s";
 char g_idfDelims[4] = {10, 13, 32, 9};
 // ref 0x1001a4d0
 char g_exitMenuName[5] = "exit";
-// ref 0x1001a4d8
-char g_pathSeparator[2] = "\\";
+// ref 0x1001a4d8 is the string literal "\\" used by CORE_PATH::CORE_PATH.
 // ref 0x1001a500
 char g_iniHashDelimiter1[4] = "#";
 // ref 0x1001a504
