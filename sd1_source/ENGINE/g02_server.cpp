@@ -808,7 +808,7 @@ void SERVER::Realize()
     {
         g_logPointer->AppendTrace(text);
         g_logPointer->AppendTrace(g_strTraceServerRealize);
-        throw;
+        throw 0;
     }
     catch (...)
     {

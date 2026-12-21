@@ -217,6 +217,11 @@ differences are compiler tie-breaks and implementation-detail residues.
     `0x41365c`, `0x4137f7`, `0x4138d6`, `0x413ca0`, `0x414835`).
     `LAYER::Execute` stays 100%; the function name/parameter match the
     reference trace string `LAYER::Execute(DWORD DeltaTime)`.
+  - `SERVER::Realize` (`0x420120`) exception handlers now match the reference
+    (`0x4201c4`/`0x4201f8`): `catch (char *text)` logs both strings and throws
+    `0`, followed by the existing `catch (...)` catch-all that logs
+    `SERVER::Realize()` and rethrows. The row is 100%; the name matches the
+    reference trace string `SERVER::Realize()`.
   - `LAYER::Reset` (`0x411e40`) now matches the reference exactly (100%):
     the reference loads the `m_baseApi` vtable before clearing the entity
     slot (`mov edx,[edi]` ahead of `mov [eax+ebx*4],0`). The VC6 scheduler
@@ -252,11 +257,11 @@ differences are compiler tie-breaks and implementation-detail residues.
 | Check | Result |
 |---|---|
 | `reccmp --nolib` | Accuracy **78.79%**, Progress **78.79%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 281 of 553 total rows (269 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| function rows | 541 function rows; 282 of 553 total rows (270 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **503 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2afba bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2afca bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
