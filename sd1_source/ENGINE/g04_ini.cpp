@@ -136,10 +136,10 @@ int G04_INI_FILE::Parse(G04_INI_CONFIG *config)
                 config->m_gamma = (float)atof(text);
                 break;
             case 10:
-                config->m_soundVol = (float)atof(text);
+                config->m_soundVolume = (float)atof(text);
                 break;
             case 11:
-                config->m_musicVol = (float)atof(text);
+                config->m_musicVolume = (float)atof(text);
                 break;
             case 12:
                 config->m_textureDetail = atol(text);
@@ -237,10 +237,10 @@ int G04_INI_FILE::Save(G04_INI_CONFIG *config)
                 _gcvt(config->m_gamma, 2, buffer);
                 break;
             case 10:
-                _gcvt(config->m_soundVol, 2, buffer);
+                _gcvt(config->m_soundVolume, 2, buffer);
                 break;
             case 11:
-                _gcvt(config->m_musicVol, 2, buffer);
+                _gcvt(config->m_musicVolume, 2, buffer);
                 break;
             case 12:
                 _ltoa(config->m_textureDetail, buffer, 10);

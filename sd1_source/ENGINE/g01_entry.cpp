@@ -90,8 +90,8 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
                 g_server.SetSoundEnabled(1);
                 Rect.left = 0;
                 Rect.top = 0;
-                Rect.right = g_server.m_config.width;
-                Rect.bottom = g_server.m_config.height;
+                Rect.right = g_server.m_config.windowWidth;
+                Rect.bottom = g_server.m_config.windowHeight;
                 ClipCursor(&Rect);
             }
             if (g_windowActivateState == 0)

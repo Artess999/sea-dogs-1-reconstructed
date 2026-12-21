@@ -78,15 +78,15 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
 
     if (directCopy)
     {
-        dword saved = m_config.unk_AC;
+        dword saved = m_config.sleepTime;
         m_config = *config;
         m_restartRequested = 1;
-        m_config.unk_AC = saved;
+        m_config.sleepTime = saved;
     }
     else
     {
         ENGINE_CONFIG tmp = *config;
-        dword flags = tmp.flags;
+        dword flags = tmp.changeFlags;
 
         if (flags & 4)
         {
@@ -95,12 +95,13 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
         }
         if (flags & 8)
         {
-            m_config.unk_00 = tmp.unk_00;
-            m_config.width = tmp.width;
-            m_config.height = tmp.height;
-            m_config.unk_0C = 16;
+            m_config.windowMode = tmp.windowMode;
+            m_config.windowWidth = tmp.windowWidth;
+            m_config.windowHeight = tmp.windowHeight;
+            m_config.bpp = 16;
 
-            const char *error = ViewAs<EngineRenderDevice>(lpContext)->ResetDirect3D((int)tmp.width, (int)tmp.height);
+            const char *error =
+                ViewAs<EngineRenderDevice>(lpContext)->ResetDirect3D((int)tmp.windowWidth, (int)tmp.windowHeight);
             if (error)
             {
                 ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
@@ -128,7 +129,7 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
                 }
                 WriteTraceLog(g_traceBuffer);
 
-                if (m_config.errorFlag)
+                if (m_config.systemMonitor)
                 {
                     dword state = m_state;
                     if (state != 1)
@@ -212,25 +213,25 @@ int SERVER::HardwareRestart()
         }
 
         lpContext->EnumerateDisplayDevices(&g_consoleLines[0][0]);
-        MoveWindow(m_hwnd, 0, 0, m_config.width, m_config.height, 1);
+        MoveWindow(m_hwnd, 0, 0, m_config.windowWidth, m_config.windowHeight, 1);
 
-        int flags = (int)m_config.unk_00 | (4 * (int)m_config.unk_14);
-        const char *error =
-            lpContext->SetDisplayMode((int)m_config.mode, (int)m_config.width, (int)m_config.height, 16, flags, m_hwnd);
+        int flags = (int)m_config.windowMode | (4 * (int)m_config.antialiasMode);
+        const char *error = lpContext->SetDisplayMode((int)m_config.ddrawDevice, (int)m_config.windowWidth,
+                                                      (int)m_config.windowHeight, 16, flags, m_hwnd);
         if (error)
         {
             lpContext = &g_engineContext;
             if (lpContext->m_modeCounter > 1)
             {
-                m_config.mode = 0;
+                m_config.ddrawDevice = 0;
                 for (;;)
                 {
-                    if (m_config.mode >= lpContext->m_modeCounter)
+                    if (m_config.ddrawDevice >= lpContext->m_modeCounter)
                         break;
-                    flags = (int)m_config.unk_00 | (4 * (int)m_config.unk_14);
-                    m_config.unk_0C = 16;
-                    error = lpContext->SetDisplayMode((int)m_config.mode, (int)m_config.width, (int)m_config.height, 16,
-                                                      flags, m_hwnd);
+                    flags = (int)m_config.windowMode | (4 * (int)m_config.antialiasMode);
+                    m_config.bpp = 16;
+                    error = lpContext->SetDisplayMode((int)m_config.ddrawDevice, (int)m_config.windowWidth,
+                                                      (int)m_config.windowHeight, 16, flags, m_hwnd);
                     if (!error)
                         break;
                     lpContext = &g_engineContext;
@@ -265,7 +266,7 @@ int SERVER::HardwareRestart()
 
         m_overrideDelta = 0;
         m_exitCode = 0;
-        strcpy(m_coreName, m_config.coreName);
+        strcpy(m_coreName, m_config.moduleName);
         int module = LoadModule(m_coreName);
         if (module < 0)
         {
@@ -333,26 +334,26 @@ int SERVER::Init(HWND hwnd)
             return 0;
 
         ViewAs<G04_INI_FILE>(&g_iniName)->Parse(ViewAs<G04_INI_CONFIG>(&m_config));
-        m_config.unk_0C = 16;
+        m_config.bpp = 16;
         lpContext->EnumerateDisplayDevices(&g_consoleLines[0][0]);
-        MoveWindow(hwnd, 0, 0, m_config.width, m_config.height, 1);
+        MoveWindow(hwnd, 0, 0, m_config.windowWidth, m_config.windowHeight, 1);
 
-        int flags = (int)m_config.unk_00 | (4 * (int)m_config.unk_14);
-        const char *error =
-            lpContext->SetDisplayMode((int)m_config.mode, (int)m_config.width, (int)m_config.height, 16, flags, hwnd);
+        int flags = (int)m_config.windowMode | (4 * (int)m_config.antialiasMode);
+        const char *error = lpContext->SetDisplayMode((int)m_config.ddrawDevice, (int)m_config.windowWidth,
+                                                      (int)m_config.windowHeight, 16, flags, hwnd);
         if (error)
         {
             if (lpContext->m_modeCounter > 1)
             {
-                m_config.mode = 0;
+                m_config.ddrawDevice = 0;
                 for (;;)
                 {
-                    if (m_config.mode >= lpContext->m_modeCounter)
+                    if (m_config.ddrawDevice >= lpContext->m_modeCounter)
                         break;
-                    flags = (int)m_config.unk_00 | (4 * (int)m_config.unk_14);
-                    m_config.unk_0C = 16;
-                    error = lpContext->SetDisplayMode((int)m_config.mode, (int)m_config.width, (int)m_config.height, 16,
-                                                      flags, m_hwnd);
+                    flags = (int)m_config.windowMode | (4 * (int)m_config.antialiasMode);
+                    m_config.bpp = 16;
+                    error = lpContext->SetDisplayMode((int)m_config.ddrawDevice, (int)m_config.windowWidth,
+                                                      (int)m_config.windowHeight, 16, flags, m_hwnd);
                     if (!error)
                         break;
                     lpContext = &g_engineContext;
@@ -408,7 +409,7 @@ int SERVER::Init(HWND hwnd)
         ViewAs<SERVER>(this)->SetupCursor(2, 0);
         m_exitCode = 0;
 
-        strcpy(m_coreName, m_config.coreName);
+        strcpy(m_coreName, m_config.moduleName);
         int module = LoadModule(m_coreName);
         if (module < 0)
         {
@@ -434,7 +435,7 @@ int SERVER::Init(HWND hwnd)
             }
             WriteTraceLog(g_traceBuffer);
 
-            if (m_config.errorFlag)
+            if (m_config.systemMonitor)
             {
                 if (m_state != 1)
                     m_savedState = m_state;
@@ -513,7 +514,7 @@ int SERVER::Init(HWND hwnd)
             AppendTraceText(ViewAs<const char>(&g_newlineString));
 
         WriteTraceLog(g_traceBuffer);
-        if (m_config.errorFlag)
+        if (m_config.systemMonitor)
         {
             if (m_state != 1)
                 m_savedState = m_state;
@@ -544,7 +545,7 @@ int SERVER::Init(HWND hwnd)
             AppendTraceText(ViewAs<const char>(&g_newlineString));
 
         WriteTraceLog(g_traceBuffer);
-        if (m_config.errorFlag)
+        if (m_config.systemMonitor)
         {
             if (m_state != 1)
                 m_savedState = m_state;
@@ -687,7 +688,7 @@ int ENGINE_SERVER::LoadResourceByName(int type, const char *name)
         }
         WriteTraceLog(g_traceBuffer);
 
-        if (m_config.errorFlag)
+        if (m_config.systemMonitor)
         {
             dword state = m_state;
             if (state != 1)
@@ -764,7 +765,7 @@ int ENGINE_SERVER::SetErrorText(const char *text)
 
     WriteTraceLog(buffer);
 
-    int result = m_config.errorFlag;
+    int result = m_config.systemMonitor;
     if (result)
     {
         result = m_state;
@@ -875,14 +876,14 @@ void SERVER::Realize_Core()
                     ENGINE_DrawFormattedText(&g_renderCache, x, y, g_strFormatNameCharInt, m_modules[i].name, 1,
                                              m_modules[i].refCount);
                     int next = line + 1;
-                    if (next * lineHeight <= (int)m_config.height - lineHeight)
+                    if (next * lineHeight <= (int)m_config.windowHeight - lineHeight)
                     {
                         line = next;
                     }
                     else
                     {
                         line = 2;
-                        x = (int)m_config.width / 2;
+                        x = (int)m_config.windowWidth / 2;
                     }
                     y = line * lineHeight;
                 }
@@ -1591,7 +1592,7 @@ void *SERVER::Transfer_Message(MESSAGE *message)
         }
         WriteTraceLog(g_traceBuffer);
 
-        if (m_config.errorFlag)
+        if (m_config.systemMonitor)
         {
             dword state = m_state;
             if (state != 1)

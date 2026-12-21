@@ -131,10 +131,10 @@ SERVER::SERVER()  // 0x41e530
 
     strcpy(m_config.language, g_strEnglishLocale);
     m_config.musicOff = 1;
-    m_config.errorFlag = 0;
-    m_config.unk_AC = 0;
+    m_config.systemMonitor = 0;
+    m_config.sleepTime = 0;
     g_logPointer = &g_log;
-    m_config.m_unk_94 = 0;
+    m_config.unk_94 = 0;
     m_unk_49A64 = 0;
     m_unk_49A60 = 0;
     m_unk_49A68 = 0;
@@ -298,8 +298,8 @@ int SERVER::Execute()
 {
     try
     {
-        if ((int)m_config.unk_AC > 0)
-            Sleep(m_config.unk_AC);
+        if ((int)m_config.sleepTime > 0)
+            Sleep(m_config.sleepTime);
 
         if (m_restartRequested)
         {
@@ -425,7 +425,7 @@ int SERVER::Execute()
     {
         AppendTrace(text);
         WriteTraceLog(g_traceBuffer);
-        if (m_config.errorFlag)
+        if (m_config.systemMonitor)
         {
             m_unk_477BC = m_frameFlags;
             m_movieApi.m_unk_08 = 0;
@@ -439,7 +439,7 @@ int SERVER::Execute()
     {
         AppendTrace(g_strTraceServerExecute);
         WriteTraceLog(g_traceBuffer);
-        if (m_config.errorFlag)
+        if (m_config.systemMonitor)
         {
             m_unk_477BC = m_frameFlags;
             m_movieApi.m_unk_08 = 0;

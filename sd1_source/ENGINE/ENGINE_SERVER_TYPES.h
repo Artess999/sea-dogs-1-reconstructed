@@ -204,28 +204,28 @@ struct SYSTEM_MESSAGE
 // ---------------------------------------------------------------------------
 struct ENGINE_CONFIG
 {
-    dword unk_00;                // +0x00 (0x477D0)
-    dword width;                 // +0x04
-    dword height;                // +0x08
-    dword unk_0C;                // +0x0C
-    dword mode;                  // +0x10 (display mode index)
-    dword unk_14;                // +0x14
-    dword soundOnRaw;            // +0x18 (engine.ini SOUND_ON)
+    dword windowMode;            // +0x00 (WINDOW_MODE; bit0 = windowed)
+    dword windowWidth;           // +0x04 (WINDOW_WIDTH)
+    dword windowHeight;          // +0x08 (WINDOW_HEIGHT)
+    dword bpp;                   // +0x0C (BPP)
+    dword ddrawDevice;           // +0x10 (DDRAW_DEVICE / adapter index)
+    dword antialiasMode;         // +0x14 (ANTIALIAS_MODE)
+    dword soundOnRaw;            // +0x18 (SOUND_ON)
     dword soundOff;              // +0x1C (inverse of SOUND_ON)
     dword musicOff;              // +0x20 (inverse of MUSIC_ON)
-    float soundVolume;           // +0x24 (0..1)
-    float musicVolume;           // +0x28 (0..1)
-    char coreName[0x6C - 0x2C];  // +0x2C..+0x6B
-    dword flags;                 // +0x6C
-    float gamma;                 // +0x70
-    char language[0x20];         // +0x74..+0x93
-    dword m_unk_94;              // +0x94..+0x97
-    byte unk_98[4];              // +0x98..+0x9B
-    dword errorFlag;             // +0x9C
-    dword unk_A0;                // +0xA0
-    dword unk_A4;                // +0xA4
-    dword unk_A8;                // +0xA8
-    dword unk_AC;                // +0xAC (0x4787C preserved across copy)
+    float soundVolume;           // +0x24 (SOUND_VOL, 0..1)
+    float musicVolume;           // +0x28 (MUSIC_VOL, 0..1)
+    char moduleName[0x40];       // +0x2C..+0x6B (CORE_MODULE)
+    dword changeFlags;           // +0x6C (ChangeMode flags)
+    float gamma;                 // +0x70 (GAMMA)
+    char language[0x20];         // +0x74..+0x93 (LANGUAGE)
+    dword unk_94;                // +0x94..+0x97 (zeroed by SERVER ctor)
+    dword textureDetail;         // +0x98..+0x9B (TEXTURE_DETAIL)
+    dword systemMonitor;         // +0x9C..+0x9F (SYSTEM_MONITOR; abort on error)
+    dword unk_A0;                // +0xA0..+0xA3 (screen-clear toggle)
+    dword eaxSetting;            // +0xA4..+0xA7 (EAX)
+    dword languageMask;          // +0xA8..+0xAB (language mask)
+    dword sleepTime;             // +0xAC..+0xAF (SLEEP_TIME)
     byte unk_B0[0xE4 - 0xB0];    // +0xB0..+0xE3
 };
 
@@ -1117,17 +1117,20 @@ struct G04_INI_CONFIG
     int m_soundOnRaw;         // +0x18
     int m_soundOff;           // +0x1C
     int m_musicOff;           // +0x20
-    float m_soundVol;         // +0x24
-    float m_musicVol;         // +0x28
-    char m_moduleName[0x44];  // +0x2C
+    float m_soundVolume;      // +0x24
+    float m_musicVolume;      // +0x28
+    char m_moduleName[0x40];  // +0x2C..+0x6B
+    int m_changeFlags;        // +0x6C
     float m_gamma;            // +0x70
-    char m_language[0x24];    // +0x74
+    char m_language[0x20];    // +0x74..+0x93
+    int m_unk_94;             // +0x94..+0x97
     int m_textureDetail;      // +0x98
     int m_systemMonitor;      // +0x9C
     int m_unk_A0;             // +0xA0
     int m_eaxSetting;         // +0xA4
-    int m_unk_A8;             // +0xA8
+    int m_languageMask;       // +0xA8
     int m_sleepTime;          // +0xAC
+    int m_unk_B0[0xD];        // +0xB0..+0xE3
 };
 
 class G04_INI_FILE
