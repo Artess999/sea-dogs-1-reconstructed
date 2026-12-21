@@ -5,15 +5,15 @@ matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **227 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
 `.text` accepted == analysis (`0xc010`). `reccmp --nolib` reports Accuracy
-**89.43%**, Progress **89.43%**; **48 of 81** function rows are exact
-(100.00%), the remaining 33 rows are compiler register/scheduling/FP
+**89.44%**, Progress **89.44%**; **49 of 81** function rows are exact
+(100.00%), the remaining 32 rows are compiler register/scheduling/FP
 tie-breaks (no missing statements, handlers or bodies).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **89.43%**, Progress **89.43%**, Implemented **81/81** (48 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **89.44%**, Progress **89.44%**, Implemented **81/81** (49 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 227 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -103,7 +103,7 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 82 module bodies are implemented and matched. The 33 non-exact rows:
+All 81 module bodies are implemented and matched. The 32 non-exact rows:
 
 - `BlendSurfaces` 25.64% - short 16-bit mask/branchless arithmetic and typed
   row-pointer/pitch register allocation differ; formula/masks/behavior match.
@@ -130,10 +130,17 @@ All 82 module bodies are implemented and matched. The 33 non-exact rows:
   `Setup` 83.84%, `~INTRO_FONT` 86.32%, `GetString` 86.83%,
   `INTRO_PATH::INTRO_PATH` 88.77%, `LoadTextResource` 90.99%,
   `CreateText` 91.07%, `LoadCachedImage` 93.75%, `SetText` 94.38%,
-  `INTRO_IDF::Open` 94.44%, `BlitImage` 98.82%, `BlitSurface` 99.03%,
-  `BlitRect` 99.08% - minor instruction scheduling / register allocation /
-  stack-slot differences; all calls, branches, field offsets and data
-  references match the reference.
+  `INTRO_IDF::Open` 94.44%, `BlitImage` 98.82%, `BlitSurface` 99.03% -
+  minor instruction scheduling / register allocation / stack-slot
+  differences; all calls, branches, field offsets and data references
+  match the reference.
+- `BlitRect` `0x100068e0` is exact (100%): the accepted branch returns
+  `DrawSpriteBlend` directly and the rejected-handle path has no explicit
+  return value (C4715 expected; the reference leaves EAX untouched rather
+  than zeroing a result local). The fourth/fifth `dword` parameters are
+  unused (no `OffsetRect`); the earlier `dx`/`dy` names were a naming-audit
+  error and are now unnamed in the definition and
+  `COMMON_H/introduction_types.h`.
 - No missing statements/handlers/bodies were found in `reccmp --verbose`.
   The target remains **IN PROGRESS** until reccmp closure.
 

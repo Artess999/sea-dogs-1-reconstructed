@@ -412,7 +412,7 @@ void ReleaseSurfaces();
 dword __fastcall CreateManagedSurface(RECT *rect);
 void __fastcall ClipRects(RECT *srcRect, RECT *dstRect, RECT *clipRect);
 int __fastcall BlitSurface(int destSurface, int srcImage, RECT *clipRect, int dx, int dy, int flags);
-int __fastcall BlitRect(int destSurface, int srcSurface, RECT *rect, dword dx, dword dy, dword flags);
+int __fastcall BlitRect(int destSurface, int srcSurface, RECT *rect, dword, dword, dword flags);
 long __cdecl IntroDrawText(INTRO_FONT *font, char *face, int size, int surface, int x, int y, char flags, char flags2,
                            COLORREF color, char *fmt, ...);
 void __fastcall NullPathDtor(INTRO_PATH *path);

@@ -696,7 +696,7 @@ void __fastcall ReleaseSurfaces();
 dword __fastcall CreateSurface(RECT *rect);
 void __fastcall ClipRects(RECT *src, RECT *dst, RECT *bounds);
 int __fastcall BlitSurface(int targetSurface, int sourceSurface, RECT *rect, int dx, int dy, int flag);
-int __fastcall BlitRect(int surface, int image, RECT *rect, dword dx, dword dy, dword flag);
+int __fastcall BlitRect(int surface, int image, RECT *rect, dword, dword, dword flag);
 int __fastcall LoadCachedImage(const char *name, const char *prefix);
 void __fastcall ClipScreenRects(RECT *src, RECT *dst);
 int __fastcall BlitImage(dword surface, int image, RECT *rect, int dx, int dy, int flag);

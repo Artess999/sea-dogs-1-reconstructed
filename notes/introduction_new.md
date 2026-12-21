@@ -4,8 +4,8 @@ Status: **IN PROGRESS** (2026-12-19). Second pass cleanup complete: **78/78**
 function rows implemented and matched (`Implemented == function_count`), all
 module bodies present in the catalogue, `datacmp` 224 variables / 0 issues,
 `verexp` empty, all **5/5 vtables 100%**, missed-method audit clean/documented,
-`.text` accepted == analysis (`0xbdc0`). **49 of 78** function rows are exact
-(100.00%); 29 rows remain compiler register/scheduling/FP tie-breaks. Raw
+`.text` accepted == analysis (`0xbdc0`). **50 of 78** function rows are exact
+(100.00%); 28 rows remain compiler register/scheduling/FP tie-breaks. Raw
 pointer arithmetic in game code and goto flow in `Layout`/`InputChar` were
 removed in the second pass; `FindMarker` keeps its standard search
 `goto fail/found` return labels.
@@ -14,7 +14,7 @@ removed in the second pass; `FindMarker` keeps its standard search
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.07%**, Progress **90.07%**, Implemented **78/78** (49 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **90.08%**, Progress **90.08%**, Implemented **78/78** (50 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 224 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -190,8 +190,8 @@ Key layout facts verified against `ref`:
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
 All module bodies are implemented and all functional controls/calls/field
-accesses are present; `Implemented 79/79`. The remaining rows mismatch on VC6
-instruction/register/stack placement. The 29 non-exact rows:
+accesses are present; `Implemented 78/78`. The remaining rows mismatch on VC6
+instruction/register/stack placement. The 28 non-exact rows:
 
 - `BlendSurfaces` 25.64% - the reference's short 16-bit `setz/neg/and` masks
   compile to a longer branchless mask sequence from the typed source; register
@@ -227,8 +227,15 @@ instruction/register/stack placement. The 29 non-exact rows:
   `Setup` 83.84%, `~INTRO_FONT` 86.32%, `GetString` 86.83%,
   `INTRO_PATH::INTRO_PATH` 88.77%, `LoadTextResource` 90.99%,
   `CreateText` 91.07%, `SetText` 94.38%, `INTRO_IDF::Open` 94.44%,
-  `BlitSurface` 99.03%, `BlitRect` 99.08% - minor instruction scheduling /
-  register assignment differences.
+  `BlitSurface` 99.03% - minor instruction scheduling / register assignment
+  differences.
+- `BlitRect` `0x10006650` is exact (100%): the accepted branch returns
+  `DrawSpriteBlend` directly and the rejected-handle path has no explicit
+  return value (C4715 expected; the reference leaves EAX untouched rather
+  than zeroing a result local). The fourth/fifth `dword` parameters are
+  unused (no `OffsetRect`); the earlier `dx`/`dy` names were a naming-audit
+  error and are now unnamed in the definition and
+  `COMMON_H/introduction_types.h`.
 
 No missing statements, handlers or bodies were detected in `reccmp --verbose`;
 the target remains **IN PROGRESS** until reccmp closure.
