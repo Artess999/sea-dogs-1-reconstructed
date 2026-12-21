@@ -628,24 +628,24 @@ extern API2D *g_uiApi2d;                    // 0x10025F58
 extern SOUND_API *g_sound;                  // 0x10025F5C
 
 // Read-only module constants (reference .rdata).
-extern float g_unk_1d320;          // 0x1001d320
+extern float g_editHelpExtraWidth;  // 0x1001d320
 extern const float g_zeroFloat;    // 0x1001d324
-extern float g_unk_1d328;          // 0x1001d328
+extern float g_rankThresholdScale;  // 0x1001d328
 extern float g_scaleYBaseFactor;   // 0x1001d480
 extern float g_scaleXBaseFactor;   // 0x1001d484
-extern float g_unk_1d488;          // 0x1001d488
+extern float g_fontScaleBias;      // 0x1001d488
 extern float g_oneFloat;           // 0x1001d48c
 extern float g_half;               // 0x1001d490
-extern double g_unk_1d498;         // 0x1001d498
+extern double g_typeIconScale;     // 0x1001d498
 extern float g_cargoWeightScale;   // 0x1001d4a0
 extern float g_wheelDeltaScale;    // 0x1001d7c0
 extern float g_riggingBitScale;    // 0x1001dc5c
 extern float g_percentScale;       // 0x1001dc60
 extern float g_cursorOffsetScale;  // 0x1001dc64
-extern float g_unk_1df68;          // 0x1001df68
-extern float g_unk_1df6c;          // 0x1001df6c
-extern float g_unk_1df70;          // 0x1001df70
-extern float g_unk_1df74;          // 0x1001df74
+extern float g_scrollThumbPadding;  // 0x1001df68
+extern float g_screenBaseHeight;    // 0x1001df6c
+extern float g_screenRoundingBias;  // 0x1001df70
+extern float g_screenBaseWidth;     // 0x1001df74
 
 // Blend state (0x10025F6C..0x10025FB0) and texture prefixes.
 extern char g_stateSuffixes[4][20];  // 0x100218e0

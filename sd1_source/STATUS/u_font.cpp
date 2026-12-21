@@ -103,8 +103,8 @@ int __fastcall LoadCachedImage(const char *name, const char *prefix)
 // 0x10012F40
 void __fastcall ClipScreenRects(RECT *src, RECT *dst)
 {
-    int screenWidth = (int)(g_unk_1df74 * g_scaleX + g_unk_1df70);
-    int screenHeight = (int)(g_unk_1df6c * g_scaleY + g_unk_1df70);
+    int screenWidth = (int)(g_screenBaseWidth * g_scaleX + g_screenRoundingBias);
+    int screenHeight = (int)(g_screenBaseHeight * g_scaleY + g_screenRoundingBias);
     int top = dst->top;
     int left = dst->left;
     int width = dst->right - left;

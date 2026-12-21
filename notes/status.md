@@ -126,10 +126,13 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `m_enabled = 1`, `m_pageSize = 0`, `m_orientation = 0`; panel destructors
   cache `m_wrapper` in a local pointer before releasing/deleting it. Float
   expressions now load the reference read-only globals (`g_zeroFloat`,
-  `g_unk_1d320/328/488`, `g_oneFloat`, `g_half`, `g_unk_1d498`,
-  `g_unk_1df68/6c/70/74`) instead of duplicated literals; `g_zeroFloat` is
-  `extern const float` in `.rdata` (datacmp clean; `g_unk_1d328` and
-  `while(1)` loop shape in `UpdateExperience`).
+  `g_editHelpExtraWidth`, `g_rankThresholdScale`, `g_fontScaleBias`,
+  `g_oneFloat`, `g_half`, `g_typeIconScale`, `g_scrollThumbPadding`,
+  `g_screenBaseHeight`, `g_screenRoundingBias`, `g_screenBaseWidth`) instead
+  of duplicated literals; `g_zeroFloat` is `extern const float` in `.rdata`
+  (datacmp clean; `g_rankThresholdScale` and `while(1)` loop shape in
+  `UpdateExperience`). `g_unk_25D68[0x154]` stays unnamed: the only reference
+  use is the `rep stosd` zeroing at the end of `STATUS::Init`, with no readers.
 - **Canonical naming audit:** reference signature strings kept as anchors
   (`CLogBook::SetCurrentQuest`/`EditHelpCallback`/`NewPage`/`ButtonCallback`
   and `CSChest::Scroll_Tovar` now use the canonical `void` returns and

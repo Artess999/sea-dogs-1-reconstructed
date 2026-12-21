@@ -1957,23 +1957,23 @@ char g_atKeyDelim[2];
 // GLOBAL: STATUS 0x100233c4
 char g_atNextMarker[2];
 // GLOBAL: STATUS 0x1001d320
-float g_unk_1d320;
+float g_editHelpExtraWidth;
 // GLOBAL: STATUS 0x1001d324
 const float g_zeroFloat;
 // GLOBAL: STATUS 0x1001d328
-float g_unk_1d328;
+float g_rankThresholdScale;
 // GLOBAL: STATUS 0x1001d480
 float g_scaleYBaseFactor;
 // GLOBAL: STATUS 0x1001d484
 float g_scaleXBaseFactor;
 // GLOBAL: STATUS 0x1001d488
-float g_unk_1d488;
+float g_fontScaleBias;
 // GLOBAL: STATUS 0x1001d48c
 float g_oneFloat;
 // GLOBAL: STATUS 0x1001d490
 float g_half;
 // GLOBAL: STATUS 0x1001d498
-double g_unk_1d498;
+double g_typeIconScale;
 // GLOBAL: STATUS 0x1001d4a0
 float g_cargoWeightScale;
 // GLOBAL: STATUS 0x1001d7c0
@@ -1985,13 +1985,13 @@ float g_percentScale;
 // GLOBAL: STATUS 0x1001dc64
 float g_cursorOffsetScale;
 // GLOBAL: STATUS 0x1001df68
-float g_unk_1df68;
+float g_scrollThumbPadding;
 // GLOBAL: STATUS 0x1001df6c
-float g_unk_1df6c;
+float g_screenBaseHeight;
 // GLOBAL: STATUS 0x1001df70
-float g_unk_1df70;
+float g_screenRoundingBias;
 // GLOBAL: STATUS 0x1001df74
-float g_unk_1df74;
+float g_screenBaseWidth;
 // GLOBAL: STATUS 0x10025ec0
 STATUS_API * g_api;
 // GLOBAL: STATUS 0x10025ec4

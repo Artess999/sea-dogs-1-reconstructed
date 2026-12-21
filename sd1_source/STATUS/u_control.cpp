@@ -818,14 +818,14 @@ void CScroll::UpdateThumb()
     double divisor = (rangeF == g_zeroFloat) ? g_oneFloat : rangeF;
     int pageSize = m_pageSize;
     float pageF = (float)pageSize;
-    float usable = (float)(height - g_unk_1df68);
+    float usable = (float)(height - g_scrollThumbPadding);
     int thumbSize = (int)(usable * pageF / divisor);
     m_thumbSize = thumbSize;
     if (thumbSize < 0)
         m_thumbSize = 1;
     if ((double)m_thumbSize > usable)
         m_thumbSize = (int)usable;
-    double remaining = height - (double)m_thumbSize - g_unk_1df68;
+    double remaining = height - (double)m_thumbSize - g_scrollThumbPadding;
     float denom = rangeF - pageF;
     if (denom == g_zeroFloat)
         denom = g_oneFloat;

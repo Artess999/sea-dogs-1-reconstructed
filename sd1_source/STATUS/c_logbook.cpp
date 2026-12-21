@@ -548,7 +548,7 @@ void __fastcall CLogBook::EditHelpCallback(CEdit *e, CLogBook *Temp)
         RECT rc;
         rc.left = e->m_rect.left;
         rc.top = e->m_rect.top;
-        rc.right = (int)(g_unk_1d320 * g_scaleXBase + e->m_rect.right);
+        rc.right = (int)(g_editHelpExtraWidth * g_scaleXBase + e->m_rect.right);
         rc.bottom = e->m_rect.bottom;
         Temp->m_redraw = 1;
         BlitRect(Temp->m_canvasSurface, Temp->m_backgroundSurface, &rc, 0, 0, 0);

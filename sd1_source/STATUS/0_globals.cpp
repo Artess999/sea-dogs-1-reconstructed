@@ -7,24 +7,24 @@
 
 // Mutable module state and read-only constants (reference .rdata/.data/.bss).
 
-float g_unk_1d320 = 20.0f;                  // 0x1001d320
+float g_editHelpExtraWidth = 20.0f;         // 0x1001d320
 extern const float g_zeroFloat = 0.0f;      // 0x1001d324
-float g_unk_1d328 = 1.91999996f;            // 0x1001d328
+float g_rankThresholdScale = 1.91999996f;   // 0x1001d328
 float g_scaleYBaseFactor = 0.00166666671f;  // 0x1001d480
 float g_scaleXBaseFactor = 0.00124999997f;  // 0x1001d484
-float g_unk_1d488 = 0.100000001f;           // 0x1001d488
+float g_fontScaleBias = 0.100000001f;       // 0x1001d488
 float g_oneFloat = 1.0f;                    // 0x1001d48c
 float g_half = 0.5f;                        // 0x1001d490
-double g_unk_1d498 = 1.2;                   // 0x1001d498
+double g_typeIconScale = 1.2;               // 0x1001d498
 float g_cargoWeightScale = 0.0500000007f;   // 0x1001d4a0
 float g_wheelDeltaScale = 0.00833333377f;   // 0x1001d7c0
 float g_riggingBitScale = 0.03125f;         // 0x1001dc5c
 float g_percentScale = 100.0f;              // 0x1001dc60
 float g_cursorOffsetScale = 3.0f;           // 0x1001dc64
-float g_unk_1df68 = 40.0f;                  // 0x1001df68
-float g_unk_1df6c = 600.0f;                 // 0x1001df6c
-float g_unk_1df70 = 0.300000012f;           // 0x1001df70
-float g_unk_1df74 = 800.0f;                 // 0x1001df74
+float g_scrollThumbPadding = 40.0f;         // 0x1001df68
+float g_screenBaseHeight = 600.0f;          // 0x1001df6c
+float g_screenRoundingBias = 0.300000012f;  // 0x1001df70
+float g_screenBaseWidth = 800.0f;           // 0x1001df74
 
 VAPI *g_api = 0;                       // 0x10025EC0
 VAPI_DISPATCH_OBJECT *g_dispatch = 0;  // 0x10025EC4

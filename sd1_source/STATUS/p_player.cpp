@@ -17,7 +17,7 @@ int STATUS_PLAYER::UpdateExperience(int delta)
         while (1)
         {
             remainingXp -= threshold;
-            threshold = (int)((float)threshold * g_unk_1d328);
+            threshold = (int)((float)threshold * g_rankThresholdScale);
             if (remainingXp <= 0)
                 break;
             ++newRankNum;
@@ -42,7 +42,7 @@ int STATUS_PLAYER::UpdateExperience(int delta)
                             newNextRank = 3000;
                         else
                         {
-                            stepThreshold = (int)((float)stepThreshold * g_unk_1d328);
+                            stepThreshold = (int)((float)stepThreshold * g_rankThresholdScale);
                             newNextRank += stepThreshold;
                         }
                     }

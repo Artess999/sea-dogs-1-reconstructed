@@ -126,7 +126,7 @@ int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, 
         const char *rest = STATUS_CutToken(mark, fontName, g_textFontDelim);
         sscanf(rest, g_strFormatInt2_0, &fontSize, &alreadyScaled);
         if (!alreadyScaled && g_scaleXBase != g_zeroFloat)
-            fontSize = (int)((double)fontSize / (g_unk_1d488 + g_scaleXBase));
+            fontSize = (int)((double)fontSize / (g_fontScaleBias + g_scaleXBase));
     }
     mark = FindMarker(value, g_strTextFileTag);
     if (mark)
@@ -234,7 +234,7 @@ CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surfac
         const char *rest = STATUS_CutToken(mark, fontName, g_editFontDelim);
         sscanf(rest, g_strFormatInt2_1, &fontSize, &alreadyScaled);
         if (!alreadyScaled && g_scaleXBase != g_zeroFloat)
-            fontSize = (int)((double)fontSize / (g_unk_1d488 + g_scaleXBase));
+            fontSize = (int)((double)fontSize / (g_fontScaleBias + g_scaleXBase));
     }
     mark = FindMarker(value, g_strEditTypeTag);
     if (mark)
@@ -316,7 +316,7 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
         const char *rest = STATUS_CutToken(mark, desc->m_fontName, g_labelFontDelim);
         sscanf(rest, g_strFormatInt2_2, &desc->m_fontSize, &alreadyScaled);
         if (!alreadyScaled && g_scaleXBase != g_zeroFloat)
-            desc->m_fontSize = (int)((double)desc->m_fontSize / (g_unk_1d488 + g_scaleXBase));
+            desc->m_fontSize = (int)((double)desc->m_fontSize / (g_fontScaleBias + g_scaleXBase));
     }
     mark = FindMarker(value, g_strLabelTextTag);
     if (mark)
@@ -454,7 +454,7 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
         const char *rest = STATUS_CutToken(mark, fontName, g_buttonFontDelim);
         sscanf(rest, g_strFormatInt2_3, &fontSize, &alreadyScaled);
         if (!alreadyScaled && g_scaleXBase != g_zeroFloat)
-            fontSize = (int)((double)fontSize / (g_unk_1d488 + g_scaleXBase));
+            fontSize = (int)((double)fontSize / (g_fontScaleBias + g_scaleXBase));
     }
     mark = FindMarker(value, g_strButtonFileTag);
     if (mark)
@@ -508,8 +508,8 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
         {
             RECT typeRect;
             g_api2d->GetSpriteRect(g_typeImages[desc->m_type * 8], &typeRect);
-            rect.right += (int)((double)typeRect.right * g_unk_1d498);
-            rect.bottom += (int)((double)typeRect.bottom * g_unk_1d498);
+            rect.right += (int)((double)typeRect.right * g_typeIconScale);
+            rect.bottom += (int)((double)typeRect.bottom * g_typeIconScale);
         }
         dyValue = 0;
     }
