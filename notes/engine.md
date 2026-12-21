@@ -498,15 +498,22 @@ differences are compiler tie-breaks and implementation-detail residues.
   descriptor at `[ebp-0x114]` and the sprite descriptor at `[ebp-0x98]` as in
   the reference. The trace string `ENGINE::SpriteLock(long id)` confirms the
   canonical parameter type; the signature and annotation symbol now use
-  `long id` (`?SpriteLock@ENGINE@@QAEPAXJ@Z`). Accuracy/Progress is **80.94%**,
-  Implemented **541/541**, 13/13 vtables 100%, `.text` parity `0x2af2a`.
+  `long id` (`?SpriteLock@ENGINE@@QAEPAXJ@Z`).
+- `FontTextureCache::ReleaseAllPages` (`0x408540`) now matches 100%. The source
+  called `page->~FontTexturePage()` before `delete page`, invoking the
+  destructor twice; the reference emits only the destructor call from `delete`
+  followed by `operator delete`. Removed the explicit call. The function name
+  and `m_pages` are not present in reference strings; the semantic name and
+  `?ReleaseAllPages@FontTextureCache@@QAEXXZ` symbol remain. Accuracy/Progress
+  is **80.97%**, Implemented **541/541**, 13/13 vtables 100%, `.text` parity
+  `0x2af2a`.
 
 ## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX /Ow`, default ICF)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **80.94%**, Progress **80.94%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 346 of 554 total rows (333 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **80.97%**, Progress **80.97%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 347 of 554 total rows (334 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -518,7 +525,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 80.94%**: every body has a recompiled counterpart and
+- **Function accuracy 80.97%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),

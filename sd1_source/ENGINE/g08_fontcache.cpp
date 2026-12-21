@@ -69,10 +69,7 @@ void FontTextureCache::ReleaseAllPages()
     {
         FontTexturePage *page = m_pages[i];
         if (page)
-        {
-            page->~FontTexturePage();
             delete page;
-        }
         m_pages[i] = 0;
     }
 }
