@@ -207,10 +207,15 @@ differences are compiler tie-breaks and implementation-detail residues.
     registered false hits, producing an invisible collision wall in the
     open HighRock courtyard; the reference assembly has all three edge
     tests. Restoring the test matches the reference collision behaviour.
-  - `LAYER::Execute` exception handlers now match the reference (0x4137f7/
-    0x41382b): `catch (char *errorText)` logs both strings and throws `0`,
-    followed by a separate `catch (...)` that logs `g_strTraceLayerExecute`
-    and rethrows. The row is 100% and the function name/parameter match the
+  - `LAYER` `g09_layer.cpp` exception handlers now match the reference: every
+    `catch (char *errorText)` logs both strings and throws `0`, followed by a
+    separate `catch (...)` that logs the trace string and rethrows. This fixes
+    `_DeleteEntity`, `CreateEntity`, `Transfer_Message`, `ExecuteServerMessage`,
+    `ProcessMessages` (also `throw` -> `throw 0`), `Execute`,
+    `ExecuteExclusive`, `ExecuteNormal`, and `ProcessEvent` against the
+    reference handler blocks (`0x412c60`, `0x4130f2`, `0x41337a`, `0x41351b`,
+    `0x41365c`, `0x4137f7`, `0x4138d6`, `0x413ca0`, `0x414835`).
+    `LAYER::Execute` stays 100%; the function name/parameter match the
     reference trace string `LAYER::Execute(DWORD DeltaTime)`.
   - `LAYER::Reset` (`0x411e40`) now matches the reference exactly (100%):
     the reference loads the `m_baseApi` vtable before clearing the entity
@@ -251,7 +256,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **503 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2aeba bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2afba bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |

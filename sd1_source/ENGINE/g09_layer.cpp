@@ -451,6 +451,11 @@ BOOL LAYER::_DeleteEntity(int Id, int free_entity_memory)
         g_logPointer->AppendTrace(g_strTraceDeleteEntity);
         throw 0;
     }
+    catch (...)
+    {
+        g_logPointer->AppendTrace(g_strTraceDeleteEntity);
+        throw;
+    }
 }
 
 int LAYER::FindEntityByName(const char *moduleName, const char *dataName)
@@ -630,6 +635,11 @@ int LAYER::CreateEntity(const char *name, const char *category, int configId, in
         g_logPointer->AppendTrace(m_errorBuffer);
         throw 0;
     }
+    catch (...)
+    {
+        g_logPointer->AppendTrace(m_errorBuffer);
+        throw;
+    }
 }
 
 int LAYER::CreateEntityDefault(const char *name, int type, int initArg)
@@ -696,6 +706,11 @@ int LAYER::Transfer_Message(ENGINE_SERVER_MESSAGE *pTemp)
         g_logPointer->AppendTrace(errorText);
         g_logPointer->AppendTrace(m_errorBuffer);
         throw 0;
+    }
+    catch (...)
+    {
+        g_logPointer->AppendTrace(m_errorBuffer);
+        throw;
     }
 }
 
@@ -764,6 +779,11 @@ int LAYER::ExecuteServerMessage(ENGINE_SERVER_MESSAGE *pMData)
         g_logPointer->AppendTrace(g_strTraceLayerExecuteServerMessage);
         throw 0;
     }
+    catch (...)
+    {
+        g_logPointer->AppendTrace(g_strTraceLayerExecuteServerMessage);
+        throw;
+    }
 }
 
 signed int LAYER::ProcessMessages()
@@ -806,6 +826,11 @@ cleanup:
     catch (char *errorText)
     {
         g_logPointer->AppendTrace(errorText);
+        g_logPointer->AppendTrace(g_strTraceLayerProcessMessages);
+        throw 0;
+    }
+    catch (...)
+    {
         g_logPointer->AppendTrace(g_strTraceLayerProcessMessages);
         throw;
     }
@@ -881,6 +906,11 @@ int LAYER::ExecuteExclusive(dword DeltaTime)
         g_logPointer->AppendTrace(g_strTraceLayerExecuteExclusive);
         throw 0;
     }
+    catch (...)
+    {
+        g_logPointer->AppendTrace(g_strTraceLayerExecuteExclusive);
+        throw;
+    }
 }
 
 inline dword ENGINE_ReadTimestamp()
@@ -951,6 +981,11 @@ int LAYER::ExecuteNormal(dword DeltaTime)
         g_logPointer->AppendTrace(errorText);
         g_logPointer->AppendTrace(g_strTraceLayerExecuteNormal);
         throw 0;
+    }
+    catch (...)
+    {
+        g_logPointer->AppendTrace(g_strTraceLayerExecuteNormal);
+        throw;
     }
 }
 
@@ -1272,6 +1307,11 @@ void LAYER::ProcessEvent(long event_code, long event_data_size, int *event_data_
         g_logPointer->AppendTrace(errorText);
         g_logPointer->AppendTrace(g_strTraceLayerProcessEvent);
         throw 0;
+    }
+    catch (...)
+    {
+        g_logPointer->AppendTrace(g_strTraceLayerProcessEvent);
+        throw;
     }
 }
 
