@@ -168,7 +168,7 @@ void CANNON::Fire()
         }
 
         int fired = 0;
-        int ammo = (int)m_ship->GetItemCount(m_ship->m_name);
+        int ammo = (int)m_ship->GetItemCount(m_ship->m_ammoName);
         CANNON_ENTITY *camera = (CANNON_ENTITY *)m_api->GetEntity(m_cameraId);
         if (!camera)
             return;

@@ -171,11 +171,11 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
                 memcpy(name, data, sizeof(name));
                 int nation;
                 memcpy(&nation, data + sizeof(name), sizeof(nation));
-                for (int i = 0; i < (int)g_nationTable.count; ++i)
+                for (int i = 0; i < (int)g_worldTable.count; ++i)
                 {
-                    if (!_strcmpi(g_nations[i].name, name))
+                    if (!_strcmpi(g_worldTable.nations[i].name, name))
                     {
-                        g_nations[i].nation = nation;
+                        g_worldTable.nations[i].nation = nation;
                         return 0;
                     }
                 }

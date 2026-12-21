@@ -87,7 +87,7 @@ int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT *ship, SERVICE *service, VAPI *api)
         }
 
         idf.Close();
-        int flagIcon = ship->m_iconIndex;
+        int flagIcon = ship->m_nation;
         if (flagIcon < 0)
             flagIcon = 0;
         wsprintfA(buf, g_strIconsFlagTfFormat, flagIcon);

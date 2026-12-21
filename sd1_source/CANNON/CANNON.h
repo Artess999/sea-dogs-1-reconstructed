@@ -174,7 +174,7 @@ public:
     int m_minCrew;              // +0x528
     int m_crewCount;            // +0x52C
     dword unk_530;              // +0x530
-    char m_name[0x20];          // +0x534 .. +0x553
+    char m_ammoName[0x20];      // +0x534 .. +0x553
     int m_weaponIndex;          // +0x554
     byte pad_558[0x08];         // +0x558 .. +0x55F
     int m_itemCounts[128];      // +0x560 .. +0x75F
@@ -470,7 +470,7 @@ public:
     CANNON_FORT_SHOT *m_fortShots;         // +0x35474
     int m_fortShotCount;                   // +0x35478
     int m_cannonCount;                     // +0x3547C
-    char m_lastShipName[0x20];             // +0x35480 .. +0x3549F
+    char m_lastAmmoName[0x20];             // +0x35480 .. +0x3549F
     int m_manualAim;                       // +0x354A0
     float m_aimPointX;                     // +0x354A4
     float m_aimPointZ;                     // +0x354A8

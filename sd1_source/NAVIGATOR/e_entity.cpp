@@ -782,7 +782,7 @@ dword NAVIGATOR::Execute(dword delta)
                         if (e && (e->unk_40 & 0xC))
                         {
                             NAVIGATOR_SHIP_DATA *ts = ((NAVIGATOR_SHIP_DATA *)e->m_player);
-                            if (ts && ts->m_behaviorType != 7)
+                            if (ts && ts->m_shipClass != 7)
                             {
                                 float dz = e->m_value[2] - cur->m_value[2];
                                 float dx = e->m_value[0] - cur->m_value[0];

@@ -60,7 +60,8 @@ struct PLAYER_PROFILE
 
 struct PLAYER_SHIP
 {
-    byte m_unk_4D4[0x24];  // +0x000 (player+0x4D4 .. +0x4F7)
+    byte m_unk_4D4[4];      // +0x000 (player+0x4D4 .. +0x4D7)
+    char m_shipName[0x20];  // +0x004 (player+0x4D8 .. +0x4F7)
     char m_model[0x20];    // +0x024 (player+0x4F8 .. +0x517)
     int m_hullMax;         // +0x044 (player+0x518)
     int m_hullCur;         // +0x048 (player+0x51C)
@@ -69,7 +70,7 @@ struct PLAYER_SHIP
     int m_minCrew;         // +0x054 (player+0x528)
     int m_crewCur;         // +0x058 (player+0x52C)
     float m_crewRatio;     // +0x05C (player+0x530)
-    char m_name[0x20];     // +0x060 (player+0x534 .. +0x553)
+    char m_ammoName[0x20];  // +0x060 (player+0x534 .. +0x553)
     int m_weaponIndex;     // +0x080 (player+0x554)
     byte m_pad_558[8];     // +0x084 .. +0x08B (player+0x558 .. +0x55F)
     int m_goods[128];      // +0x08C (player+0x560 .. +0x75F)

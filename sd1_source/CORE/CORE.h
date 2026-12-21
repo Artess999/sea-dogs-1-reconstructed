@@ -173,8 +173,10 @@ struct CORE_PLAYER_PROFILE
 
 struct CORE_SHIP_DATA
 {
-    byte unk_000[0x44];  // +0x000
-    int hullMax;         // +0x044 (player+0x518)
+    byte unk_000[4];        // +0x000 (player+0x4D4 .. +0x4D7)
+    char m_shipName[0x20];  // +0x004 (player+0x4D8 .. +0x4F7)
+    byte unk_024[0x20];     // +0x024 .. +0x043
+    int hullMax;            // +0x044 (player+0x518)
     int hullCur;         // +0x048 (player+0x51C)
     float hullRatio;     // +0x04C (player+0x520)
     int crewMax;         // +0x050 (player+0x524)
@@ -423,21 +425,20 @@ extern LOG *g_log;
 extern char ExistingFileName[256];
 extern char NewFileName[260];
 
-struct CORE_NATION_RECORD
+struct CORE_ISLAND_RECORD
 {
     char name[64];  // +0x000
     int nation;     // +0x040
     byte unk[720];  // +0x044
 };
 
-struct CORE_NATION_TABLE
+struct CORE_WORLD_TABLE
 {
     dword count;                     // +0x000
-    CORE_NATION_RECORD nations[64];  // +0x004
+    CORE_ISLAND_RECORD nations[64];  // +0x004
 };
 
-extern CORE_NATION_TABLE g_nationTable;
-#define g_nations g_nationTable.nations
+extern CORE_WORLD_TABLE g_worldTable;
 
 // ---------------------------------------------------------------------------
 // LCORE: main game logic entity (vtable 0x100172F8, size 0x998).

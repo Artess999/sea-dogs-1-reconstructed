@@ -497,7 +497,7 @@ int LCORE::SaveGame(const char *file)
         WriteFile(h, &script->m_currentRecord, 4, &written, 0);
     }
     WriteFile(h, g_marqueStates, 0x14, &written, 0);
-    WriteFile(h, &g_nationTable, 0xC504, &written, 0);
+    WriteFile(h, &g_worldTable, 0xC504, &written, 0);
     SaveDialogFiles(h);
     VAPI *iface = m_slots[0].iface;
     byte marker = (byte)m_slots[0].name[0];
@@ -760,7 +760,7 @@ int LCORE::LoadGame(const char *file)
         }
         p->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
         p->m_pMarqueStates = &g_marqueStates[0];
-        p->m_pWorldTable = &g_nationTable.count;
+        p->m_pWorldTable = &g_worldTable.count;
     }
     if (saveBuffer)
         free(saveBuffer);
@@ -861,7 +861,7 @@ int LCORE::LoadGame(const char *file)
         }
     }
     ReadFile(h, g_marqueStates, 0x14, &read, 0);
-    ReadFile(h, &g_nationTable, 0xC504, &read, 0);
+    ReadFile(h, &g_worldTable, 0xC504, &read, 0);
     dword chunkCount = 0;
     ReadFile(h, &chunkCount, 4, &read, 0);
     for (dword k = 0; k < chunkCount; ++k)

@@ -163,7 +163,7 @@ public:
     byte unk_A0[0x0C];                        // +0x0A0 .. +0x0AB
     byte m_boardingFlags;                     // +0x0AC
     byte unk_AD[0x3F];                        // +0x0AD .. +0x0EB
-    dword m_shipState;                        // +0x0EC
+    dword m_hour;                             // +0x0EC hour of day
     byte unk_F0[0x3C];                        // +0x0F0 .. +0x12B
     NAVIGATOR_SHIP_DATA *m_abordageShips[8];  // +0x12C .. +0x14B
     byte unk_14C[0x04];                       // +0x14C .. +0x14F
@@ -174,19 +174,19 @@ public:
     byte unk_1C0[0x04];                       // +0x1C0 .. +0x1C3
     dword m_shipCategory;                     // +0x1C4
     dword m_nation;                           // +0x1C8
-    int m_shipType;                           // +0x1CC
+    int m_rankNum;                            // +0x1CC rank number
     byte unk_1D0[0x2E8];                      // +0x1D0 .. +0x4B7
     dword m_viewMode;                         // +0x4B8
     byte unk_4BC[0x6C];                       // +0x4BC .. +0x527
     int unk_528;                              // +0x528
     int m_crewCount;                          // +0x52C
     byte unk_530[0x4];                        // +0x530
-    char m_name[0x20];                        // +0x534
+    char m_ammoName[0x20];                    // +0x534
     int unk_554;                              // +0x554
     byte unk_558[0x8];                        // +0x558
     int m_itemCounts[128];                    // +0x560
     byte unk_760[0x60];                       // +0x760 .. +0x7BF
-    dword m_behaviorType;                     // +0x7C0
+    dword m_shipClass;                        // +0x7C0
 
     struct NAV_SHIP_GAUGE
     {
@@ -205,9 +205,9 @@ public:
 // View of the island-town table returned by NAVIGATOR_SHIP_DATA::m_islandTowns.
 struct NAV_ISLAND_TOWN_ENTRY
 {
-    char m_name[68];   // +0x000
-    int m_nation;      // +0x044
-    byte m_rest[716];  // +0x048 .. +0x313
+    char m_name[0x40];   // +0x000
+    int m_nation;        // +0x040
+    byte m_rest[0x2D0];  // +0x044 .. +0x313
 };
 
 struct NAV_ISLAND_TOWN_LIST

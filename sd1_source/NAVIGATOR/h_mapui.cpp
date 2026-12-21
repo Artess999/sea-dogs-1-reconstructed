@@ -452,7 +452,7 @@ void NAVIGATOR::SelectAmmo(char *name)
         m_map.m_selectedAmmo = index;
         m_api->Send_Message(2028, (dword)m_ui.m_selectedAmmoType, 0, g_selectedAmmoEventFormat, (dword)strlen(name) + 1,
                             name);
-        strcpy(m_ui.m_currentShip->m_name, g_ammoItemNames[m_map.m_selectedAmmo]);
+        strcpy(m_ui.m_currentShip->m_ammoName, g_ammoItemNames[m_map.m_selectedAmmo]);
         NAVIGATOR_IDF idf;
         idf.Open(g_goodsIdfPath);
         int rec = idf.FindRecord(g_fieldName, name);
@@ -1215,9 +1215,9 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
     float defaultAngleOffset = (float)((double)(baseRandom - 10) - 18.0);
     if (m_map.m_skyEvent.m_state == 3 || m_map.m_skyEvent.m_state == 4)
     {
-        int shipType = ship->m_shipType;
+        int rankNum = ship->m_rankNum;
         float enemyDistanceOffset = -g_minDistanceToEnemy - (float)(rand() % 6);
-        defaultAngleOffset = enemyDistanceOffset - (float)ship->GetSkill(0) * 0.25f - (float)((13 - shipType) / 4)
+        defaultAngleOffset = enemyDistanceOffset - (float)ship->GetSkill(0) * 0.25f - (float)((13 - rankNum) / 4)
                              - (float)remaining * 0.33333334f;
     }
     float angleJitter = (((float)(rand() % 10) - 5.0f) * 0.1f + 0.1f) * 3.141592653589793f;
@@ -1276,7 +1276,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
                 angleOffset = -(float)(rand() % 15) - g_minDistanceToEnemy;
             else
                 angleOffset = 0.0f;
-            bool isType7 = (ts->m_behaviorType == 7);
+            bool isType7 = (ts->m_shipClass == 7);
             double angleDelta = (double)cosBase - ((double)shipHeading + 1.5707963267948966);
             float offsetX = (float)(cos(angleDelta) * angleOffset);
             float offsetZ = (float)(sin(angleDelta) * angleOffset);
@@ -1332,7 +1332,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
                 evArg = 0.0f;
                 --m_ui.m_fantomCount;
             }
-            if (ts->m_behaviorType != 7)
+            if (ts->m_shipClass != 7)
                 --spawnOffsetCount;
         }
 

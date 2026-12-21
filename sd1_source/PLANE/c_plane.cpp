@@ -265,11 +265,11 @@ void PLANE::UpdateAmmoSelection(int index, float distance)
                     && ship->GetSlot(m_ammo[i].m_id) >= shipValue)
                 {
                     int ammoAllowed = 1;
-                    if (!_strcmpi(m_ammo[i].m_name, "Grapes") && targetShip->m_grapeStock < 0.2f)
+                    if (!_strcmpi(m_ammo[i].m_name, "Grapes") && targetShip->m_crewRatio < 0.2f)
                     {
                         ammoAllowed = 0;
                     }
-                    else if (!_strcmpi(m_ammo[i].m_name, "Knippels") && targetShip->m_knippelStock < 0.2f)
+                    else if (!_strcmpi(m_ammo[i].m_name, "Knippels") && targetShip->m_rigRatio < 0.2f)
                     {
                         ammoAllowed = 0;
                     }
@@ -829,7 +829,7 @@ int PLANE::UpdateTactics()
                 PLANE_SHIP *ship = entity->m_ship;
                 if (!ship)
                     continue;
-                if (ship->m_orderState == 2 && (!IsHostile(m_currentId, m_records[i].m_id) || m_command.m_mode == 1))
+                if (ship->m_shipCategory == 2 && (!IsHostile(m_currentId, m_records[i].m_id) || m_command.m_mode == 1))
                 {
                     m_records[i].m_flags |= 2;
                 }
@@ -845,7 +845,7 @@ int PLANE::UpdateTactics()
                 PLANE_SHIP *ship = entity->m_ship;
                 if (!ship)
                     continue;
-                if (ship->m_side == m_command.m_target && ship->m_speed > m_currentShip->m_speed)
+                if (ship->m_side == m_command.m_target && ship->m_crewCur > m_currentShip->m_crewCur)
                 {
                     for (j = 0; j < m_count; ++j)
                     {
@@ -884,7 +884,7 @@ int PLANE::UpdateTactics()
     }
     else
     {
-        int limit = (int)m_currentShip->m_orderScore;
+        int limit = (int)m_currentShip->m_reputationScore;
         for (i = 0; i < m_count; ++i)
         {
             if (m_records[i].m_id != m_currentId && !IsOwnShip(m_records[i].m_id))

@@ -46,9 +46,9 @@
 // FUNCTION: FANTOMS 0x100034c0 SYMBOL
 // ?FindField@IDF@@QAEPBDHPBD@Z
 // FUNCTION: FANTOMS 0x10003530 SYMBOL
-// ??0FantomCargo@@QAE@XZ
+// ??0FantomTime@@QAE@XZ
 // FUNCTION: FANTOMS 0x100035c0 SYMBOL
-// ??_EFantomCargo@@UAEPAXI@Z
+// ??_EFantomTime@@UAEPAXI@Z
 // FUNCTION: FANTOMS 0x100035e0 SYMBOL
 // ??0FantomShip@@QAE@XZ
 // FUNCTION: FANTOMS 0x100036a0 SYMBOL
@@ -529,6 +529,6 @@ const float g_traitClassFactor;
 // VTABLE: FANTOMS 0x1000c120
 // class IDF {};
 // VTABLE: FANTOMS 0x1000c128
-// class FantomCargo {};
+// class FantomTime {};
 // VTABLE: FANTOMS 0x1000c12c
 // class FantomShip {};

@@ -598,7 +598,7 @@ int LCORE::LoadCharacterFiles()
         }
         p->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
         p->m_pMarqueStates = &g_marqueStates[0];
-        p->m_pWorldTable = &g_nationTable.count;
+        p->m_pWorldTable = &g_worldTable.count;
         int len = (int)strlen(findData.cFileName) + 1;
         if (len > 32)
             len = 32;
@@ -694,21 +694,21 @@ int LCORE::LoadWorldTables()
     if (!idf.Open(g_islandsIdfPath))
         return 0;
     count = (int)idf.m_recordCount;
-    g_nationTable.count = count;
+    g_worldTable.count = count;
     if (count >= 64)
     {
         count = 64;
-        g_nationTable.count = 64;
+        g_worldTable.count = 64;
     }
     for (int k = 0; k < count; ++k)
     {
         const char *value = idf.GetField(k, g_idfNationField);
-        g_nations[k].nation = value ? atoi(value) : 0;
+        g_worldTable.nations[k].nation = value ? atoi(value) : 0;
         const char *name = idf.GetField(k, g_idfNameFieldIslands);
         if (name)
-            strcpy(g_nations[k].name, name);
+            strcpy(g_worldTable.nations[k].name, name);
         else
-            strcpy(g_nations[k].name, g_unknownNationName);
+            strcpy(g_worldTable.nations[k].name, g_unknownNationName);
     }
     idf.Close();
     return 1;

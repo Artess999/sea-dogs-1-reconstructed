@@ -2,7 +2,7 @@
 #include <string.h>
 #include "FANTOMS.h"
 
-FantomCargo::FantomCargo()
+FantomTime::FantomTime()
 {
     memset(&unk_block34, 0, sizeof(unk_block34));
     memset(&unk_block04, 0, sizeof(unk_block04));
@@ -37,10 +37,10 @@ FantomShip::FantomShip()
     memset(unk_12C, 0, sizeof(unk_12C));
     memset(&unk_block08C, 0, sizeof(unk_block08C));
     unk_128 = 0;
-    unk_088 = 0;
+    m_levelUpPending = 0;
     memset(&unk_blockA3C, 0, sizeof(unk_blockA3C));
-    unk_084 = 3000;
-    m_shipInfo.unk_1CC = 1;
+    m_nextRank = 3000;
+    m_shipInfo.m_rankNum = 1;
     unk_blockA3C.unk_A3C = -1;
 }
 

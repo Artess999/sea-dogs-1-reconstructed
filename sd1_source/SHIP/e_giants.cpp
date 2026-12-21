@@ -186,7 +186,7 @@ void SHIP::Move(float ftime)
             if (enemy && (m_state.m_flags & 0x10u) == 0)
             {
                 int classOffset = 0;
-                switch (player->m_ship.m_name[0])
+                switch (player->m_ship.m_ammoName[0])
                 {
                     case 'G':
                     case 'g':

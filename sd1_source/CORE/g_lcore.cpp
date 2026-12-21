@@ -510,7 +510,7 @@ int LCORE::LoadCharacters()
             node->player = p;
             p->SetNameTables(&g_goodsNames[0][0], &g_itemNames[0][0]);
             p->m_pMarqueStates = &g_marqueStates[0];
-            p->m_pWorldTable = &g_nationTable.count;
+            p->m_pWorldTable = &g_worldTable.count;
             VAPI_SEND_MESSAGE_OF(iface)(iface, 704, iface->GetSelectedEntityId(), 0, g_coreCharacterDataArgTypes,
                                         p->m_profile.nodeHandle, 12, zeroArgBlock, 12, zeroArgBlock);
             VAPI_SEND_MESSAGE_OF(iface)(iface, 14, ev, 0, g_argTypeCoreCharacterData, 0);
@@ -926,15 +926,15 @@ int LCORE::CheckQuests()
                     if (tag == 7)
                     {
                         memcpy(locals.dataBuffer, cursor, sizeof(locals.dataBuffer));
-                        if (g_nationTable.count > 0)
+                        if (g_worldTable.count > 0)
                         {
                             int nationIdx = 0;
-                            while (strcmp(locals.dataBuffer, g_nations[nationIdx].name))
+                            while (strcmp(locals.dataBuffer, g_worldTable.nations[nationIdx].name))
                             {
-                                if (++nationIdx >= (int)g_nationTable.count)
+                                if (++nationIdx >= (int)g_worldTable.count)
                                     break;
                             }
-                            if (nationIdx < (int)g_nationTable.count && g_nations[nationIdx].nation == found)
+                            if (nationIdx < (int)g_worldTable.count && g_worldTable.nations[nationIdx].nation == found)
                                 advance = 1;
                         }
                     }

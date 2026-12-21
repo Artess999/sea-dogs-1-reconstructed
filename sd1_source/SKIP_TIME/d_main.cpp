@@ -232,7 +232,7 @@ void SKIP_TIME::SelectBehavior8()
             if (linkedEntity)
             {
                 SKIP_SHIP_DATA *shipData = linkedEntity->m_ship;
-                if ((!shipData || (float)shipData->unk_51C > g_zeroF))
+                if ((!shipData || (float)shipData->m_hullCur > g_zeroF))
                 {
                     if (!IsOwnShip((int)shipLink->id) || shipLink->id == m_world.selectionArg)
                     {
@@ -286,7 +286,7 @@ void SKIP_TIME::SelectBehavior8()
         if (linkedEntity)
         {
             SKIP_SHIP_DATA *shipData = linkedEntity->m_ship;
-            if (!shipData || (float)shipData->unk_51C > g_zeroF)
+            if (!shipData || (float)shipData->m_hullCur > g_zeroF)
             {
                 float radius = (float)(spread * 5);
                 float eventPosition[3];
@@ -327,7 +327,7 @@ void SKIP_TIME::SelectBehaviorDefault()
             if (linkedEntity)
             {
                 SKIP_SHIP_DATA *shipData = linkedEntity->m_ship;
-                if ((!shipData || (float)shipData->unk_51C > g_zeroF) && linkedEntity->unk_19C != g_zeroF)
+                if ((!shipData || (float)shipData->m_hullCur > g_zeroF) && linkedEntity->unk_19C != g_zeroF)
                 {
                     float eventPosition[3];
                     eventPosition[1] = 0.5f;
@@ -373,7 +373,7 @@ void SKIP_TIME::SelectBehavior7()
         if (!linkedEntity)
             continue;
         SKIP_SHIP_DATA *shipData = linkedEntity->m_ship;
-        if (shipData && (float)shipData->unk_51C <= g_zeroF)
+        if (shipData && (float)shipData->m_hullCur <= g_zeroF)
             continue;
 
         m_world.api->Send_Message(2016, shipId, 0, g_formationFlag4, 0.0);
