@@ -117,7 +117,8 @@ Key layouts:
 - `TACTIC_SHIP : Entity` (0xa60 bytes) holds flags `+0xac`, time `+0xb0`,
   previous-link pointer `+0x128`, link array `+0x12c`, body `+0x178`
   (handle `+0x1bc`, fields `+0x1c4/+0x1c8/+0x1cc`), state at `+0x4d4`
-  (cannonballs string at `+0x534`), tables `+0xa58/+0xa5c`.
+  (`m_ammoName[0x20]` at `+0x534`, remainder of the 0x2F0 state block and the
+  `+0x7C4` gap covered by `pad_554[0x298]` at `+0x554`), tables `+0xa58/+0xa5c`.
 - `TACTICLOGIC : Entity` embeds one `TACTIC_IDF` at `+0x90`, five more at
   `+0x228a0`, the 0x550-byte result block at `+0x22350`, flags and counters
   through `+0xce040`; `g_result` and the global `g_allShips[16]` pointer table
