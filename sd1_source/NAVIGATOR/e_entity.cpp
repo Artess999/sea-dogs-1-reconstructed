@@ -1016,7 +1016,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
         m_renderService->SetRenderState(19, 1);
         m_renderService->SetRenderState(20, 3);
 
-        if (!m_ui.m_interfaceActive)
+        if (!m_ui.m_showLabels)
         {
             if (m_ui.m_currentShip)
             {
@@ -1083,7 +1083,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                     }
                 }
             }
-            if (!m_ui.m_interfaceActive)
+            if (!m_ui.m_showLabels)
             {
                 if (m_ui.m_currentShip)
                 {
@@ -1137,7 +1137,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
             m_ui.m_ammoCounts[NAV_AMMO_BOMBS] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameBombs);
         }
         float buttonX = 5.0f;
-        if (!m_ui.m_interfaceActive)
+        if (!m_ui.m_showLabels)
         {
             if (m_ui.m_currentShip)
             {
@@ -1153,7 +1153,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                 }
             }
         }
-        if (!m_ui.m_interfaceActive)
+        if (!m_ui.m_showLabels)
         {
             if (m_ui.m_currentShip && (m_ui.m_currentShip->m_statusFlags & 4))
             {
@@ -1164,7 +1164,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                 m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3], (dword)tex);
                 buttonX += 69.0f;
             }
-            if (!m_ui.m_interfaceActive)
+            if (!m_ui.m_showLabels)
             {
                 if (m_ui.m_currentShip)
                 {
@@ -1182,7 +1182,7 @@ long NAVIGATOR::Realize(dword, long viewIndex)
         }
         m_renderService->SetRenderState(27, 0);
         m_renderService->SetRenderState(23, 8);
-        if (!m_ui.m_interfaceActive && (m_map.m_mapMode & 1))
+        if (!m_ui.m_showLabels && (m_map.m_mapMode & 1))
         {
             if (m_map.m_showCompass)
             {

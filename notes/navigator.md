@@ -7,9 +7,24 @@ target). Current RTM measurement:
 - `Accuracy: 84.43%`, `Progress: 84.43%` (third pass was 77.61%)
 - exact rows: 65 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
 - 23 module rows remain below 70% (listed individually below)
-- `.text` accepted/analysis parity: `0x122c0` bytes on both sides
+- `.text` accepted/analysis parity: `0x122e0` bytes on both sides
   (reference `.text` `0x1260c`)
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## Live sea-save HUD fix: `NAVIGATOR::Realize` gate (2026-12-21)
+
+The six HUD/compass gate checks in `NAVIGATOR::Realize` used
+`m_ui.m_interfaceActive` (`this+0x7F3BC`) instead of the reference field at
+`this+0x7F3B8` (`m_ui.m_showLabels` in the current header; set by key 21
+keydown/keyup and zeroed in `Init`). After the map-description message 14 set
+`m_interfaceActive = 1`, `Realize` skipped the compass, gauges and the city/
+board/assault buttons. Pointing the six checks at the reference field restores
+the top-left city icon, top-right compass and HUD on sea load; verified against
+the original `backup/MODULES/NAVIGATOR.dll` live. `ProcessMessage(dword iMsg)`
+keeps the `m_interfaceActive` guard (reference checks `0x7F3BC` there).
+`reccmp --nolib` remains Implemented 100.00% (97/97), Accuracy 84.43%,
+Progress 84.43%; datacmp 363 variables / 0 issues; 6/6 vtables 100%;
+`.text` parity `0x122e0`.
 
 ## Twenty-ninth pass: `NAVIGATOR::Init` 55.84 -> 83.76%
 
