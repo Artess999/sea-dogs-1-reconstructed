@@ -87,7 +87,7 @@ markers.
 | 0x10002f00 | `ISLAND_FORT_TIME` scalar deleting dtor | `??_EISLAND_FORT_TIME@@UAEPAXI@Z` | 100 |
 | 0x10002f20 | `ISLAND_FORT_DATA` ctor (regions/values/links) | `??0ISLAND_FORT_DATA@@QAE@XZ` | 100 |
 | 0x10002fe0 | `ISLAND_FORT_DATA` scalar deleting dtor | `??_GISLAND_FORT_DATA@@UAEPAXI@Z` | 100 |
-| 0x10003010 | `ISLAND_FORT_DATA::GetValue` | `?GetValue@ISLAND_FORT_DATA@@QAEKH@Z` | 80.00 |
+| 0x10003010 | `ISLAND_FORT_DATA::GetSkill` | `?GetSkill@ISLAND_FORT_DATA@@QAEKH@Z` | 80.00 |
 | 0x100032b5 | CRT `_srand` body called from `ISLAND::Init` | `_srand` | 100 |
 
 ## Object and data layout
@@ -188,7 +188,7 @@ markers.
     and register selection (`ecx/eax` for constant 1/-1 vs zero) around the
     three `rep stosd` blocks and days constants; every byte layout field
     matches.
-13. **`ISLAND_FORT_DATA::GetValue` 80.00**: signed clamp compiled as
+13. **`ISLAND_FORT_DATA::GetSkill` 80.00**: signed clamp compiled as
     `sets cl; dec ecx; and eax,ecx` instead of ref `sub; jns; xor eax,eax`;
     same loop over six links and same 0x83c/+0x860 offsets.
 

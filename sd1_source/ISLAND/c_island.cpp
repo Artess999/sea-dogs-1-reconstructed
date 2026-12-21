@@ -648,7 +648,7 @@ void ISLAND::FortAssault()
             m_fort->unk_10C = globalFort->unk_10C;
             memcpy(m_fort->unk_110, globalFort->unk_110, 24);
 
-            float skillFactor = (float)m_fort->GetValue(7) * 0.06666667f;
+            float skillFactor = (float)m_fort->GetSkill(7) * 0.06666667f;
             if (skillFactor > 0.6f)
                 skillFactor = 0.6f;
             float minScale = skillFactor + 0.2f;

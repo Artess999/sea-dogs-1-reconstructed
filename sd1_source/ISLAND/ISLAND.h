@@ -185,7 +185,7 @@ class ISLAND_FORT_DATA : public Entity
 public:
     ISLAND_FORT_DATA();
 
-    dword GetValue(int index);
+    dword GetSkill(int index);
 
     byte unk_04[0x80];            // +0x004 .. +0x083
     dword unk_84;                 // +0x084
