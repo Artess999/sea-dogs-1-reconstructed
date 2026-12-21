@@ -510,16 +510,25 @@ differences are compiler tie-breaks and implementation-detail residues.
   to `m_renderSurface` only when that pointer is null; the source's extra
   `index >= 0` guard changed that behavior and is removed. The function name
   and parameters are not present in reference strings; the semantic names and
-  `?ReleaseSpriteDC@ENGINE@@QAEHHPAUHDC__@@@Z` symbol remain. Accuracy/Progress
-  is **80.99%**, Implemented **541/541**, 13/13 vtables 100%, `.text` parity
-  `0x2af1a`.
+  `?ReleaseSpriteDC@ENGINE@@QAEHHPAUHDC__@@@Z` symbol remain.
+- `CSOUND::InitDirectSound` (`0x422CA0`) now matches 100%. REA at `0x422D18`..
+  `0x422E70` shows no zeroing of `DSCAPS` before `GetCaps`, explicit zero
+  writes to `DSBUFFERDESC::dwBufferBytes`/`lpwfxFormat`, an uninitialized local
+  `IDirectSoundBuffer *primary` written by `CreateSoundBuffer`, and volume
+  conversion against the shared `g_f_one_1` (`0x4312DC`) global rather than a
+  fresh literal. Matching the reference source shape/order (including the
+  `WAVEFORMATEX` field write order) removes the frame-slot/density and
+  scheduling residue. Function name/parameters are not present in reference
+  strings; the semantic name and `?InitDirectSound@CSOUND@@QAEKPAUHWND__@@@Z`
+  symbol remain. Accuracy/Progress is **81.02%**, Implemented **541/541**,
+  13/13 vtables 100%, `.text` parity `0x2af1a`.
 
 ## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX /Ow`, default ICF)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **80.99%**, Progress **80.99%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 348 of 554 total rows (335 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **81.02%**, Progress **81.02%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 349 of 554 total rows (336 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -531,7 +540,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 80.99%**: every body has a recompiled counterpart and
+- **Function accuracy 81.02%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),

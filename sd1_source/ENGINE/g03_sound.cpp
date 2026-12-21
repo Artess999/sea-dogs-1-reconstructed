@@ -1,4 +1,5 @@
 #include "g03_texture.h"
+#include "g12_math.h"
 
 // ---------------------------------------------------------------------------
 // Globals owned by the sound translation unit.
@@ -19,7 +20,6 @@ dword CSOUND::InitDirectSound(HWND hwnd)
         return 0;
 
     DSCAPS caps;
-    memset(&caps, 0, sizeof(caps));
     caps.dwSize = sizeof(DSCAPS);
     if (m_dsound->GetCaps(&caps) < 0)
         return 0;
@@ -28,18 +28,20 @@ dword CSOUND::InitDirectSound(HWND hwnd)
     memset(&format, 0, sizeof(format));
     format.wFormatTag = WAVE_FORMAT_PCM;
     format.nChannels = 2;
-    format.nSamplesPerSec = 44100;
-    format.nAvgBytesPerSec = 176400;
-    format.nBlockAlign = 4;
-    format.wBitsPerSample = 16;
     format.cbSize = sizeof(WAVEFORMATEX);
+    format.nSamplesPerSec = 44100;
+    format.nBlockAlign = 4;
+    format.nAvgBytesPerSec = 176400;
+    format.wBitsPerSample = 16;
 
     DSBUFFERDESC desc;
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(DSBUFFERDESC);
     desc.dwFlags = DSBCAPS_PRIMARYBUFFER;
+    desc.dwBufferBytes = 0;
+    desc.lpwfxFormat = NULL;
 
-    IDirectSoundBuffer *primary = NULL;
+    IDirectSoundBuffer *primary;
     if (m_dsound->CreateSoundBuffer(&desc, &primary, NULL) != DS_OK)
         return 0;
     if (primary->SetFormat(&format) != DS_OK)
@@ -49,8 +51,8 @@ dword CSOUND::InitDirectSound(HWND hwnd)
 
     m_musicDisabled = (g_server.m_config.musicOff != 0);
     m_soundDisabled = (g_server.m_config.soundOff != 0);
-    m_musicVolume = (int)((1.0f - g_server.m_config.musicVolume) * -5000.0f);
-    m_soundVolume = (int)((1.0f - g_server.m_config.soundVolume) * -5000.0f);
+    m_musicVolume = (int)((g_f_one_1 - g_server.m_config.musicVolume) * -5000.0f);
+    m_soundVolume = (int)((g_f_one_1 - g_server.m_config.soundVolume) * -5000.0f);
     m_defaultSub.m_pan = 0;
     m_defaultSub.m_volume = m_soundVolume;
     m_defaultSub.m_mode = 1;
