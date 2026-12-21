@@ -198,9 +198,9 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
             {
                 if (m_ui.m_currentShip)
                 {
-                    float shipStateValue = DwordToFloat(m_ui.m_currentShip->m_shipState);
+                    float hourValue = DwordToFloat(m_ui.m_currentShip->m_hour);
                     dword sunId = m_api->FindEntityByName(g_sunEntityName, 0);
-                    m_api->Send_Message(14, sunId, (dword)-1, g_eventFormatFfl, (double)shipStateValue, 1.0, -1);
+                    m_api->Send_Message(14, sunId, (dword)-1, g_eventFormatFfl, (double)hourValue, 1.0, -1);
                 }
                 return 0;
             }
@@ -258,9 +258,9 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
             UpdateGame(angle, combatArg0, combatArg1);
             if (m_ui.m_currentShip)
             {
-                float shipStateValue = DwordToFloat(m_ui.m_currentShip->m_shipState);
+                float hourValue = DwordToFloat(m_ui.m_currentShip->m_hour);
                 dword sunId = m_api->FindEntityByName(g_sunEntityName, 0);
-                m_api->Send_Message(14, sunId, (dword)-1, g_eventFormatFfl, (double)shipStateValue, 1.0, -1);
+                m_api->Send_Message(14, sunId, (dword)-1, g_eventFormatFfl, (double)hourValue, 1.0, -1);
             }
             int coordinatorValue0 = (int)m_map.m_coordinator->GetInt(0);
             double coordinatorValue3 = m_map.m_coordinator->GetFloat(3);
@@ -273,8 +273,8 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
             }
             if (m_ui.m_currentShip)
             {
-                dword state = m_ui.m_currentShip->m_shipState;
-                if (state >= 5 && state <= 9)
+                dword hour = m_ui.m_currentShip->m_hour;
+                if (hour >= 5 && hour <= 9)
                     strcpy(m_world.m_statusText, g_statusSr);
             }
             if (coordinatorValue3 > 0.0005)
@@ -368,7 +368,7 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
                         m_ui.m_ammoCounts[NAV_AMMO_GRAPES] = ship->GetItemCount(g_ammoItemNameGrapes);
                         m_ui.m_ammoCounts[NAV_AMMO_KNIPPELS] = ship->GetItemCount(g_ammoItemNameKnippels);
                         m_ui.m_ammoCounts[NAV_AMMO_BOMBS] = ship->GetItemCount(g_ammoItemNameBombs);
-                        SelectAmmo(ship->m_name);
+                        SelectAmmo(ship->m_ammoName);
                     }
                 }
                 break;
@@ -378,7 +378,7 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
                 NAV_MSG_ID *msg = reinterpret_cast<NAV_MSG_ID *>(pData);
                 m_ui.m_selectedAmmoType = msg->m_id;
                 if (m_ui.m_currentShip)
-                    SelectAmmo(m_ui.m_currentShip->m_name);
+                    SelectAmmo(m_ui.m_currentShip->m_ammoName);
                 break;
             }
             case 2028:

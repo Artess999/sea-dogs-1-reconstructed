@@ -187,5 +187,5 @@ int PLANE_SHIP::GetSlot(int index)
 {
     if (index < 0 || index >= 0x80)
         return 0;
-    return m_slots[index];
+    return m_goods[index];
 }

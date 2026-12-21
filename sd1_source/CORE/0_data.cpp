@@ -950,4 +950,4 @@ char g_itemNames[128][32];
 LOG *g_log;
 char ExistingFileName[256];
 char NewFileName[260];
-CORE_NATION_TABLE g_nationTable;
+CORE_WORLD_TABLE g_worldTable;

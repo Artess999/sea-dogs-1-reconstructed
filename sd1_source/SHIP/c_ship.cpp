@@ -1233,7 +1233,7 @@ int SHIP::LoadDef()
             linkValues[5].d = 0;
 
             m_api->Send_Message(0x7EC, (dword)entry->m_entityId, 0, g_strFormatSlice,
-                                (dword)(strlen(player->m_ship.m_name) + 1), player->m_ship.m_name);
+                                (dword)(strlen(player->m_ship.m_ammoName) + 1), player->m_ship.m_ammoName);
         }
         else
         {

@@ -188,13 +188,13 @@ struct FANTOMS_CARGO_BLOCK_34
     int unk_34[6];  // +0x34
 };
 
-// The cargo/statistics member embedded at +0xB0 of FantomShip.
-class FantomCargo
+// The calendar/time member embedded at +0xB0 of FantomShip.
+class FantomTime
 {
 public:
-    FantomCargo();
+    FantomTime();
 
-    virtual ~FantomCargo()
+    virtual ~FantomTime()
     {
     }
 
@@ -212,9 +212,9 @@ class FantomShip;
 
 struct FANTOMS_SHIP_BLOCK_08C
 {
-    byte unk_08C[4];     // +0x08C
-    dword unk_090;       // +0x090
-    byte unk_094[0x18];  // +0x094
+    byte unk_08C[4];         // +0x08C
+    dword *m_pMarqueStates;  // +0x090
+    byte unk_094[0x18];      // +0x094
 };
 
 struct FANTOMS_SHIP_BLOCK_178
@@ -224,7 +224,7 @@ struct FANTOMS_SHIP_BLOCK_178
     byte unk_1B8[0x0C];  // +0x1B8
     int unk_1C4;         // +0x1C4
     int m_nation;        // +0x1C8
-    int unk_1CC;         // +0x1CC
+    int m_rankNum;       // +0x1CC
     int unk_1D0;         // +0x1D0
     int specialItems[128];  // +0x1D4
     byte unk_3D4[0xDC];  // +0x3D4
@@ -274,11 +274,11 @@ public:
     int AddSpecial(const char *name, int count);
 
     byte unk_004[0x80];                 // +0x004 .. +0x083
-    int unk_084;                        // +0x084
-    int unk_088;                        // +0x088
+    int m_nextRank;                     // +0x084
+    int m_levelUpPending;               // +0x088
     FANTOMS_SHIP_BLOCK_08C unk_block08C;  // +0x08C .. +0x0AB
     int unk_0AC;                          // +0x0AC
-    FantomCargo m_cargo;                // +0x0B0 .. +0x127
+    FantomTime m_time;                    // +0x0B0 .. +0x127
     int unk_128;                        // +0x128
     byte unk_12C[0x20];                 // +0x12C .. +0x14B
     byte unk_14C[0x2C];                 // +0x14C .. +0x177
@@ -305,11 +305,11 @@ struct FANTOMS_MAP_EVENT
 // Layout of the object referenced by message->reserved for map events.
 struct FANTOMS_SHIP_SOURCE
 {
-    byte unk_000[0x90];   // +0x000
-    dword unk_090;        // +0x090
-    byte unk_094[0x138];  // +0x094 .. +0x1CB
-    int unk_1CC;          // +0x1CC
-    byte unk_1D0[0x888];  // +0x1D0 .. +0xA57
+    byte unk_000[0x90];      // +0x000
+    dword *m_pMarqueStates;  // +0x090
+    byte unk_094[0x138];     // +0x094 .. +0x1CB
+    int m_rankNum;           // +0x1CC
+    byte unk_1D0[0x888];     // +0x1D0 .. +0xA57
     char *m_goodsTable;   // +0xA58
     char *m_specialTable;  // +0xA5C
 };

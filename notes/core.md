@@ -64,7 +64,7 @@
 - `sd1_source/CORE/g_lcore.cpp` — `CheckQuests` was restructured into the
   reference dispatcher shape (`type == 1/2/3/4`, one shared `advance` tail),
   with the reference bug `while (strcmp(nationName, nationName))` corrected to
-  compare against `g_nations[nationIdx].name`; script reads use typed cursor
+  compare against `g_worldTable.nations[nationIdx].name`; script reads use typed cursor
   helpers.  `LoadCharacters` now uses the reference nesting
   `if (!m_flag964) { if (!m_flag960) {...} } else if (!m_flag960) {...}` with
   the common `m_flag960` tail; its location match and

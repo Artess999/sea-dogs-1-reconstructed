@@ -1433,7 +1433,7 @@ char NewFileName[260];
 // GLOBAL: CORE 0x10022720
 CORE_CONTROLS g_controls;
 // GLOBAL: CORE 0x10022fa8
-CORE_NATION_TABLE g_nationTable;
+CORE_WORLD_TABLE g_worldTable;
 // GLOBAL: CORE 0x1002f4b0
 int g_townRecordCount;
 // GLOBAL: CORE 0x1002f4b4

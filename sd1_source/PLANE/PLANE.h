@@ -56,17 +56,17 @@ struct PLANE_SHIP
     byte pad_14C[0x70];      // +0x14C .. +0x1BB
     dword m_shipId;          // +0x1BC current ship id
     byte pad_1C0[4];         // +0x1C0 .. +0x1C3
-    dword m_orderState;      // +0x1C4 ship order state (2 = ready)
+    dword m_shipCategory;    // +0x1C4 ship category
     dword m_side;            // +0x1C8 faction id
     byte pad_1CC[0x20C];     // +0x1CC .. +0x3D7
-    dword m_orderScore;      // +0x3D8 ship order/target score
+    dword m_reputationScore;  // +0x3D8 reputation score
     byte pad_3DC[0x140];     // +0x3DC .. +0x51B
     int m_strength;          // +0x51C ship strength / crew value
     byte pad_520[0x0C];      // +0x520 .. +0x52B
-    int m_speed;             // +0x52C ship speed/weight value
-    float m_grapeStock;      // +0x530 projectile stock (Grapes)
+    int m_crewCur;           // +0x52C current crew
+    float m_crewRatio;       // +0x530 crew ratio (Grapes ammo gate)
     char m_ammoName[0x2C];   // +0x534 .. +0x55F loaded ammo name
-    int m_slots[0x80];       // +0x560 .. +0x75F per-ammo cooldown values
+    int m_goods[128];        // +0x560 .. +0x75F goods counts
     byte pad_760[0x60];      // +0x760 .. +0x7BF
     dword m_shipClass;       // +0x7C0 ship class (7 = special)
     byte pad_7C4[8];         // +0x7C4 .. +0x7CB
@@ -77,7 +77,7 @@ struct PLANE_SHIP
     int unk_7DC;             // +0x7DC
     float unk_7E0;           // +0x7E0
     byte pad_7E4[0x14];      // +0x7E4 .. +0x7F7
-    float m_knippelStock;    // +0x7F8
+    float m_rigRatio;        // +0x7F8 (Knippels ammo gate)
 
     int GetSlot(int index);  // +0x10003930
 };

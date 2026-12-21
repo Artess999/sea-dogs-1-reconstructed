@@ -16,7 +16,7 @@ call, branch, field offset, string and store present.
 | exact rows | **40 / 42** function rows at 100%; 5 / 5 vtables 100%; 2 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **7 variables, 0 issues**, all MATCH: `g_fantoms_005` (`0.05f`), `g_fantoms_9` (`9.0f`), `g_fantoms_12` (`12.0f`), `g_fantoms_1p5` (`1.5f`), `g_zero` (`"0"`), `__adjust_fdiv`, `__pRawDllMain` |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **5 tables, 100%**: `Entity`, `FANTOMS`, `IDF`, `FantomCargo`, `FantomShip` |
+| `reccmp-vtable` | **5 tables, 100%**: `Entity`, `FANTOMS`, `IDF`, `FantomTime`, `FantomShip` |
 | `build_debug_vc6.py` | `.text 0xaba0 bytes on both sides` (accepted vs analysis) |
 | `.text` | ref **0xabcc**, accepted **0xaba0** (-0x2c); module code range ref `0x10001000..0x10005070`; ProcessMessage is -0x10 (see residues), GetShipName -0x1c from the removed second scan |
 | `.rdata` | ref **0xa30**, accepted **0xa30** (exact size), analysis **0xa50** (debug directory +0x20) |
@@ -41,14 +41,14 @@ module-object count `0x0b/8447 x5`:
 - Shared `IDF` reader definition lives in `COMMON_H/idf_reader.h` (shared
   with `MAP`); `b_idf.cpp` keeps the FANTOMS-specific implementation.
 - `FANTOMS.h` - complete `FANTOMS`, `FantomsData` (contains `IDF m_idf` at
-  offset 0, no `FantomsData` vtable), `IDF`, `FantomShip`, `FantomCargo`
+  offset 0, no `FantomsData` vtable), `IDF`, `FantomShip`, `FantomTime`
   and record layouts.
 - `a_fantoms.cpp` - `FANTOMS` methods (`Init`, `Realize`, `ProcessMessage`,
   `LoadShipNames`, `GetShipName`, `LoadGoods`, `CalcWeight`, inline
   `AddCargo`, destructor).
 - `b_idf.cpp` - `IDF` implementation, dead month pointer table/strings,
   `FormatFantomsDate`, float constant definitions.
-- `c_ship.cpp` - `FantomCargo`, `FantomShip`, `FantomsData` ctor/dtor and
+- `c_ship.cpp` - `FantomTime`, `FantomShip`, `FantomsData` ctor/dtor and
   goods/special/name methods.
 - `d_data.cpp` - `SetString`, `CheckShips`, `CheckCannons`, `CheckNations`,
   `CheckOfficers` and dead data helpers.
@@ -65,7 +65,7 @@ their literals remain in source order, preserving the byte-identical
 module data block).
 
 Folded/ICF catalogue names use our PDB survivors: `??_E...` for
-`FANTOMS`/`FantomCargo`/`FantomShip` deleting destructors and `??_G...`
+`FANTOMS`/`FantomTime`/`FantomShip` deleting destructors and `??_G...`
 for `Entity`/`IDF`; ref `0x10001000` uses `?CreateState@Entity@@UAEKKK@Z`;
 `GetShipName` uses `?GetShipName@FANTOMS@@QAEKHPAD@Z` (dword return);
 `__chkstk` is catalogued for `__alloca_probe`; all called CRT functions
@@ -125,7 +125,7 @@ GLOBAL markers), plus `LIBRARY` markers for `__CRT_INIT@12` and
 - **CreateEntity**: `memset(m_event.m_ships, 0xFF, sizeof(m_event.m_ships))`
   reproduces the reference `0x30`-dword `rep stosd` schedule exactly;
   **97.44 -> 100.00%**.
-- **FantomCargo ctor**: block-permutation search of constant assignment
+- **FantomTime ctor**: block-permutation search of constant assignment
   order (`BECD` best) improved to **81.48%**; remaining difference is
   `eax`/`ecx` constant-register choice and store scheduling, all values
   and memsets match.
@@ -148,7 +148,7 @@ GLOBAL markers), plus `LIBRARY` markers for `__CRT_INIT@12` and
   and keeps `esi`=offset / `edi`=index; every instruction now matches the
   reference. **AddGood 75.00 -> 100.00%**, **RemoveGood 94.34 -> 100.00%**,
   **AddSpecial 93.48 -> 100.00%**.
-- **FantomCargo ctor**: restored the reference assignment order:
+- **FantomTime ctor**: restored the reference assignment order:
   `m_block04.m_04 = 60000`, `m_4C = 1.0f`, `m_block04` 60/24/31/12, then
   `m_block1C` in field order (0,1,0,1,1,0), then `m_block04.m_18 = -1`,
   `m_50 = -1`, `m_54 = 0`, `m_58 = 0`. That interleaving makes VC6 keep
@@ -218,8 +218,8 @@ GLOBAL markers), plus `LIBRARY` markers for `__CRT_INIT@12` and
 | 0x10003210 | `IDF::LoadIndex` | 100 | |
 | 0x100032e0 | `IDF::LoadRecord` | 100 | |
 | 0x100034c0 | `IDF::FindField` | 100 | |
-| 0x10003530 | `FantomCargo::FantomCargo` | 100 | |
-| 0x100035c0 | `FantomCargo::\`scalar deleting destructor'` | 100 | |
+| 0x10003530 | `FantomTime::FantomTime` | 100 | |
+| 0x100035c0 | `FantomTime::\`scalar deleting destructor'` | 100 | |
 | 0x100035e0 | `FantomShip::FantomShip` | 100 | |
 | 0x100036a0 | `FantomShip::\`scalar deleting destructor'` | 100 | |
 | 0x100036d0 | `FantomShip::SetTables` | 100 | |

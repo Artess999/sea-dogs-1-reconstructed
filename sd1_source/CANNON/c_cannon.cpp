@@ -49,7 +49,7 @@ dword CANNON::Init(void *api)
         m_fortShotCount = 0;
         m_fortShots = 0;
         m_preserveReload = 0;
-        strcpy(m_lastShipName, g_strDefaultShipName);
+        strcpy(m_lastAmmoName, g_strDefaultShipName);
         memset(m_borts, 0, sizeof(m_borts));
         m_fortId = -1;
         m_fortCannonId = -1;
@@ -151,7 +151,7 @@ dword CANNON::ProcessMessage(LPBYTE pMData)
                 m_ship = m_shipData;
                 msgWord = *cursor.words++;
                 nameString = cursor.chars;
-                if (m_ship && strlen(nameString) && _strcmpi(nameString, m_ship->m_name))
+                if (m_ship && strlen(nameString) && _strcmpi(nameString, m_ship->m_ammoName))
                     UnloadCannons();
                 if (strlen(nameString))
                 {
@@ -273,15 +273,15 @@ dword CANNON::Execute(dword dtime)
 
         if (m_ship)
         {
-            if (_strcmpi(m_lastShipName, m_ship->m_name))
+            if (_strcmpi(m_lastAmmoName, m_ship->m_ammoName))
             {
                 UnloadCannons();
-                strcpy(m_lastShipName, m_ship->m_name);
+                strcpy(m_lastAmmoName, m_ship->m_ammoName);
                 if (m_ship->m_isPlayer == 1)
                 {
                     if (m_soundHandle >= 0 && m_soundService->IsSoundPlayingById(m_soundHandle))
                         m_soundService->ControlSound(m_soundHandle, 0);
-                    m_soundHandle = m_soundService->PlaySoundByName(m_lastShipName, 0, 0);
+                    m_soundHandle = m_soundService->PlaySoundByName(m_lastAmmoName, 0, 0);
                 }
             }
         }
@@ -417,7 +417,7 @@ dword CANNON::Execute(dword dtime)
             return 0;
         }
 
-        int ammo = m_ship->GetItemCount(m_ship->m_name);
+        int ammo = m_ship->GetItemCount(m_ship->m_ammoName);
         int finished = 0;
         for (int gunportIndex = 0; gunportIndex < 5; ++gunportIndex)
         {
@@ -481,16 +481,16 @@ dword CANNON::Execute(dword dtime)
                 {
                     if (m_ship->m_isPlayer == 1)
                     {
-                        if (!strlen(m_ship->m_name))
+                        if (!strlen(m_ship->m_ammoName))
                             m_bortsLoaded = 1;
                         m_api->Send_Message(2028, m_navigatorId, 0, g_strFormatS_2, strlen(ammoName) + 1, ammoName);
                     }
                     else
                     {
                         m_api->Send_Message(2028, m_id, 0, g_strFormatS, strlen(ammoName) + 1, ammoName);
-                        if (!strlen(m_ship->m_name))
+                        if (!strlen(m_ship->m_ammoName))
                             m_bortsLoaded = 1;
-                        strcpy(m_ship->m_name, ammoName);
+                        strcpy(m_ship->m_ammoName, ammoName);
                     }
                     break;
                 }

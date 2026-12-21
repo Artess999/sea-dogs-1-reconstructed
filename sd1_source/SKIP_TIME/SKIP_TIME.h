@@ -328,7 +328,7 @@ struct SKIP_SHIP_DATA
     dword m_isPrimary;       // +0x1C4
     byte unk_1C8[0x330];     // +0x1C8 .. +0x4F7
     char m_className[0x24];  // +0x4F8 .. +0x51B
-    int unk_51C;             // +0x51C
+    int m_hullCur;           // +0x51C
 };
 
 struct SKIP_ENTITY

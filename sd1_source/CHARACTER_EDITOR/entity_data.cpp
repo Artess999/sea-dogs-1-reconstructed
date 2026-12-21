@@ -41,7 +41,7 @@ CHARACTER_DATA::CHARACTER_DATA()
     unk_128 = 0;
     unk_88 = 0;
     memset(&m_tail, 0, sizeof(m_tail));
-    m_experience = 3000;
+    m_nextRank = 3000;
     m_body.m_class = 1;
     m_tail.m_rank = (dword)-1;
 }
@@ -173,6 +173,6 @@ int CHARACTER_DATA::DeserializeData(void *data)
             experience += nextExperience;
         }
     }
-    m_experience = experience;
+    m_nextRank = experience;
     return 0;
 }

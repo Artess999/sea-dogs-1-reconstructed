@@ -347,7 +347,7 @@ void CANNON::UnloadCannons()
         if (m_ship)
         {
             CalculateAllSkills();
-            int item = m_ship->FindItemIndex(m_lastShipName);
+            int item = m_ship->FindItemIndex(m_lastAmmoName);
             int i;
             if (m_bortsLoaded)
             {
@@ -408,9 +408,9 @@ int CANNON::LoadCannon(long idx)
             return 0;
         if (m_guns[idx].m_active > 0)
             return 1;
-        m_ship->FindItemIndex(m_ship->m_name);
-        m_guns[idx].m_active = m_ship->ConsumeItem(m_ship->m_name, 1);
-        m_usingKnippels = !_strcmpi(m_ship->m_name, g_strKnippels);
+        m_ship->FindItemIndex(m_ship->m_ammoName);
+        m_guns[idx].m_active = m_ship->ConsumeItem(m_ship->m_ammoName, 1);
+        m_usingKnippels = !_strcmpi(m_ship->m_ammoName, g_strKnippels);
         return m_guns[idx].m_active;
     }
     catch (int exceptionCode)

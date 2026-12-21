@@ -168,7 +168,7 @@ dword FANTOMS::ProcessMessage(LPBYTE pData)
                     if (m_ships[m_shipIndex])
                     {
                         m_ships[m_shipIndex]->SetTables(owner->m_goodsTable, owner->m_specialTable);
-                        m_ships[m_shipIndex]->unk_block08C.unk_090 = owner->unk_090;
+                        m_ships[m_shipIndex]->unk_block08C.m_pMarqueStates = owner->m_pMarqueStates;
                         m_ships[m_shipIndex]->m_shipInfo.m_nation = m_event.m_nation[group];
                         m_ships[m_shipIndex]->m_shipInfo.unk_1C4 = 2;
                         char nameBuffer[256];
@@ -213,7 +213,7 @@ dword FANTOMS::ProcessMessage(LPBYTE pData)
                             int rumBase = isLarge ? (256 / shipClass) : (32 / shipClass);
                             float classTraitScale = shipClass * g_traitClassFactor;
                             float traitBase = g_baseTraitValue - classTraitScale;
-                            int traitFactor = 13 - owner->unk_1CC;
+                            int traitFactor = 13 - owner->m_rankNum;
                             if (traitFactor < 1)
                                 traitFactor = 1;
                             for (int traitIndex = 0; traitIndex < 9; ++traitIndex)
@@ -340,9 +340,9 @@ dword FANTOMS::ProcessMessage(LPBYTE pData)
                             }
 
                             int statValue = 2 * classBonus;
-                            m_ships[m_shipIndex]->m_shipInfo.unk_1CC = statValue;
+                            m_ships[m_shipIndex]->m_shipInfo.m_rankNum = statValue;
                             if (statValue < 1)
-                                m_ships[m_shipIndex]->m_shipInfo.unk_1CC = 1;
+                                m_ships[m_shipIndex]->m_shipInfo.m_rankNum = 1;
                             m_ships[m_shipIndex]->m_traits.traits[6] =
                                 (int)((float)(rand() % 3 - 1) + (g_maxTraitValue - classTraitScale));
                             for (int clampIndex = 0; clampIndex < 9; ++clampIndex)

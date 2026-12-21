@@ -124,7 +124,7 @@ public:
     int CalcExperience(int level);
 
     byte pad_004[0x80];                  // +0x004 .. +0x083
-    dword m_experience;                  // +0x084
+    dword m_nextRank;                    // +0x084
     dword unk_88;                        // +0x088
     byte unk_8C[0x20];                   // +0x08C .. +0x0AB
     dword unk_AC;                        // +0x0AC

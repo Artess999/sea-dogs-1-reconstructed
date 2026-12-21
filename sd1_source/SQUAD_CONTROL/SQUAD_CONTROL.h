@@ -160,7 +160,7 @@ struct SQC_SHIP_OBJECT
     long m_id;                      // +0x1BC
     int m_hp;                       // +0x1C0
     int unk_1C4;                    // +0x1C4
-    int m_iconIndex;                // +0x1C8 flag icon index
+    int m_nation;                   // +0x1C8 nation
     byte pad_1CC[0x08];             // +0x1CC .. +0x1D3
     dword m_items[0x80];            // +0x1D4 .. +0x3D3
     byte pad_3D4[0x94];             // +0x3D4 .. +0x467
