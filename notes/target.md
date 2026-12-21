@@ -135,7 +135,7 @@ at +0xD0, tail 0x60).
 | 0x10002900 | `TARGET_DATA::LoadNations` | 100 | exact |
 | 0x10002a80 | `TARGET_DATA::LoadOfficers` | 100 | exact |
 | 0x10002e00 | `TARGET_DATA::LoadItems` | 100 | exact |
-| 0x10002f70..0x10002fd0 | FindShipClass/FindIsland | 100 | exact |
+| 0x10002f70..0x10002fd0 | FindShip/FindIsland | 100 | exact |
 | 0x10003030 | `TARGET_DATA::LoadSkills` | 100 | exact |
 | 0x10003270 | `TARGET_DATA::LoadIslands` | 100 | exact |
 | 0x100035a0..0x10003690 | CheckAll/CreateEntity/scalar dtor | 100 | exact |
