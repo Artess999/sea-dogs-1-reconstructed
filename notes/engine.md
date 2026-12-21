@@ -285,6 +285,12 @@ differences are compiler tie-breaks and implementation-detail residues.
     `Release`, else `operator delete`). The function name is not present in
     reference strings; the semantic name/signature and the `m_texSlots`,
     `m_modelPtrs`/`m_modelFlags`, and COM field offsets remain consistent.
+  - `LAYER::LAYER` (`0x411830`) now matches the reference at 100%: the
+    constructor clears the contiguous `0x2CFC..0x2D1B` block (8 dwords:
+    `m_unk_2CFC`, `m_defaultData`, and `m_unk_2D04[6]`) with one `memset`
+    placed after the scalar zero stores, reproducing the reference
+    `rep stosd` scheduled after those stores. The class/constructor name
+    matches the reference `LAYER::...` trace strings; field offsets verified.
   - `CSOUND` now reads the sound/music enable flags and volumes from
     `g_server.m_config` (`soundOff`, `musicOff`, `soundVolume`, `musicVolume`,
     reference `0x7C5514..0x7C5520`), matching the config block written by the
@@ -313,8 +319,8 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **78.90%**, Progress **78.90%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 292 of 553 total rows (280 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **78.91%**, Progress **78.91%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 293 of 553 total rows (281 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -326,7 +332,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 78.90%**: every body has a recompiled counterpart and
+- **Function accuracy 78.91%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),

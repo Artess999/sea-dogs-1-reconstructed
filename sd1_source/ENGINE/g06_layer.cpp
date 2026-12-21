@@ -59,12 +59,6 @@ LAYER::LAYER()
     m_executingId1 = -1;
     m_executingId2 = -1;
 
-    m_unk_2CFC = 0;
-    m_defaultData = 0;
-    for (i = 0; i < 6; ++i)
-        m_unk_2D04[i] = 0;
-    m_defaultData = g_gammaRamp;
-
     m_cameraCount = 0;
     m_streamLength = 0;
     m_layerTag = 0;
@@ -76,6 +70,9 @@ LAYER::LAYER()
     m_shareCounter = 0;
     m_layerMode = 0;
     m_unk_BD98 = 0;
+
+    memset(&m_unk_2CFC, 0, sizeof(m_unk_2CFC) + sizeof(m_defaultData) + sizeof(m_unk_2D04));
+    m_defaultData = g_gammaRamp;
 }
 
 LAYER::~LAYER()
