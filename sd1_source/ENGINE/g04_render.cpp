@@ -43,12 +43,12 @@ int ENGINE::EnumerateDisplayDevices(char *namesBuffer)
 
 int ENGINE::ClearViewport()
 {
-    if (m_surface0->IsLost() == DDERR_SURFACELOST || m_surface2->IsLost() == DDERR_SURFACELOST
-        || m_surface1->IsLost() == DDERR_SURFACELOST)
+    if (m_primarySurface->IsLost() == DDERR_SURFACELOST || m_zbufferSurface->IsLost() == DDERR_SURFACELOST
+        || m_renderSurface->IsLost() == DDERR_SURFACELOST)
     {
-        m_surface0->Restore();
-        m_surface1->Restore();
-        m_surface2->Restore();
+        m_primarySurface->Restore();
+        m_renderSurface->Restore();
+        m_zbufferSurface->Restore();
     }
     D3DRECT rect;
     rect.x1 = 0;
@@ -60,10 +60,10 @@ int ENGINE::ClearViewport()
 
 char *ENGINE::BeginFrame()
 {
-    if (m_surface0->IsLost() == DDERR_SURFACELOST || m_surface2->IsLost() == DDERR_SURFACELOST)
+    if (m_primarySurface->IsLost() == DDERR_SURFACELOST || m_zbufferSurface->IsLost() == DDERR_SURFACELOST)
     {
-        m_surface0->Restore();
-        m_surface2->Restore();
+        m_primarySurface->Restore();
+        m_zbufferSurface->Restore();
     }
 
     D3DRECT rect;
@@ -75,14 +75,14 @@ char *ENGINE::BeginFrame()
     if (hr != 0)
         return D3DErrorMessage(hr);
 
-    DWORD state = 0;
+    DWORD state;
     m_device->GetRenderState((D3DRENDERSTATETYPE)8, &state);
-    if (state != 3 || (m_flags & 2) == 0)
+    if (state != 3 || (m_flags & 2) != 0)
     {
         DDBLTFX fx;
         fx.dwSize = sizeof(DDBLTFX);
         fx.dwFillColor = 0;
-        m_surface1->Blt(0, 0, 0, 0x1000400, &fx);
+        m_renderSurface->Blt(0, 0, 0, 0x1000400, &fx);
     }
 
     if (m_device->BeginScene() == 0)
@@ -108,7 +108,7 @@ void ENGINE::FlipFrame()
     g_depthFogScale = m_unk_9C4AC;
     if ((m_flags & 1) == 0)
     {
-        m_surface0->Flip(0, 1);
+        m_primarySurface->Flip(0, 1);
     }
     else
     {
@@ -117,7 +117,7 @@ void ENGINE::FlipFrame()
         rect.top = 0;
         rect.right = m_width;
         rect.bottom = m_height;
-        m_surface0->Blt(&rect, m_surface1, &rect, 0x1000000, 0);
+        m_primarySurface->Blt(&rect, m_renderSurface, &rect, 0x1000000, 0);
     }
 }
 
@@ -125,7 +125,7 @@ void ENGINE::FlipFrameSimple()
 {
     if ((m_flags & 1) == 0)
     {
-        m_surface0->Flip(0, 1);
+        m_primarySurface->Flip(0, 1);
     }
     else
     {
@@ -134,7 +134,7 @@ void ENGINE::FlipFrameSimple()
         rect.top = 0;
         rect.right = m_width;
         rect.bottom = m_height;
-        m_surface0->Blt(&rect, m_surface1, &rect, 0x1000000, 0);
+        m_primarySurface->Blt(&rect, m_renderSurface, &rect, 0x1000000, 0);
     }
 }
 
@@ -156,7 +156,7 @@ char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
     DDPIXELFORMAT ddpf;
     ddpf.dwSize = sizeof(DDPIXELFORMAT);
     ddpf.dwFlags = 0x40;
-    HRESULT hr = m_surface0->GetPixelFormat(&ddpf);
+    HRESULT hr = m_primarySurface->GetPixelFormat(&ddpf);
     if (hr != 0)
         return DirectDrawErrorMessage(hr);
 
@@ -308,7 +308,7 @@ char *ENGINE::CreateSprite(int *outIndex, const RECT *rect)
     DDPIXELFORMAT ddpf;
     ddpf.dwSize = sizeof(DDPIXELFORMAT);
     ddpf.dwFlags = 0x40;
-    HRESULT hr = m_surface0->GetPixelFormat(&ddpf);
+    HRESULT hr = m_primarySurface->GetPixelFormat(&ddpf);
     if (hr != 0)
         return DirectDrawErrorMessage(hr);
 
@@ -457,7 +457,7 @@ void ENGINE::DrawSpriteProjected(int index, float leftFrac, float topFrac, float
     if ((flags & 1) != 0)
         bltFlags = 0x8000;
     bltFlags |= 0x1000000;
-    m_surface1->Blt(&destRect, sourceSurface, &srcRect, bltFlags, 0);
+    m_renderSurface->Blt(&destRect, sourceSurface, &srcRect, bltFlags, 0);
 }
 
 void ENGINE::DrawSpriteBlend(int destId, int srcId, RECT *destRect, RECT *srcRect, int flags)
@@ -475,9 +475,9 @@ void ENGINE::DrawSpriteBlend(int destId, int srcId, RECT *destRect, RECT *srcRec
     if (srcId >= 0)
         srcSurface = (IDirectDrawSurface7 *)m_sprites[srcId];
     else if (srcId == -1)
-        srcSurface = m_surface0;
+        srcSurface = m_primarySurface;
     else if (srcId == -2)
-        srcSurface = m_surface1;
+        srcSurface = m_renderSurface;
     else
         srcSurface = (IDirectDrawSurface7 *)srcRect;
 
@@ -485,9 +485,9 @@ void ENGINE::DrawSpriteBlend(int destId, int srcId, RECT *destRect, RECT *srcRec
     if (destId >= 0)
         destSurface = (IDirectDrawSurface7 *)m_sprites[destId];
     else if (destId == -1)
-        destSurface = m_surface0;
+        destSurface = m_primarySurface;
     else if (destId == -2)
-        destSurface = m_surface1;
+        destSurface = m_renderSurface;
     else
         destSurface = (IDirectDrawSurface7 *)srcRect;
 
@@ -556,7 +556,7 @@ void ENGINE::DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect, dword f
         bltFlags = flags;
     bltFlags |= 0x1000000;
 
-    m_surface1->Blt(&dstCopy, sourceSurface, &srcCopy, bltFlags, 0);
+    m_renderSurface->Blt(&dstCopy, sourceSurface, &srcCopy, bltFlags, 0);
 }
 
 void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect)
@@ -581,9 +581,9 @@ void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect
 
     IDirectDrawSurface7 *target;
     if (destId == -1)
-        target = m_surface1;
+        target = m_renderSurface;
     else if (destId == -2)
-        target = m_surface0;
+        target = m_primarySurface;
     else
         target = (IDirectDrawSurface7 *)m_sprites[destId];
 
@@ -706,7 +706,7 @@ int ENGINE::FillSprite(int index, dword color)
     {
         IDirectDrawSurface7 *surface;
         if (index < 0)
-            surface = m_surface1;
+            surface = m_renderSurface;
         else
             surface = (IDirectDrawSurface7 *)m_sprites[index];
         DDBLTFX fx;
@@ -733,7 +733,7 @@ void *ENGINE::SpriteLock(int id)
             DDSURFACEDESC2 desc;
             memset(&desc, 0, sizeof(desc));
             desc.dwSize = sizeof(DDSURFACEDESC2);
-            if (m_surface1->Lock(0, &desc, 1, 0) != 0)
+            if (m_renderSurface->Lock(0, &desc, 1, 0) != 0)
                 return 0;
             m_lockedScreen = desc.lpSurface;
             return m_lockedScreen;
@@ -779,7 +779,7 @@ int ENGINE::UnlockSprite(int index, int)
         result = (int)m_lockedScreen;
         if (result == 0)
             return result;
-        result = m_surface1->Unlock(0);
+        result = m_renderSurface->Unlock(0);
         m_lockedScreen = 0;
         return result;
     }
@@ -800,7 +800,7 @@ void *ENGINE::LockScreen(int *outPitch)
     DDSURFACEDESC2 desc;
     memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(DDSURFACEDESC2);
-    if (m_surface1->Lock(0, &desc, 1, 0) != 0)
+    if (m_renderSurface->Lock(0, &desc, 1, 0) != 0)
         return 0;
     m_lockedScreen = desc.lpSurface;
     *outPitch = desc.lPitch;
@@ -812,7 +812,7 @@ void ENGINE::UnlockScreen()
     int result = (int)m_lockedScreen;
     if (result != 0)
     {
-        result = m_surface1->Unlock(0);
+        result = m_renderSurface->Unlock(0);
         m_lockedScreen = 0;
     }
 }
@@ -947,7 +947,7 @@ int ENGINE::ReleaseSpriteDC(int index, HDC hdc)
         surface = (IDirectDrawSurface7 *)m_sprites[index];
     if (surface != 0)
         return surface->ReleaseDC(hdc);
-    return m_surface1->ReleaseDC(hdc);
+    return m_renderSurface->ReleaseDC(hdc);
 }
 
 void *ENGINE::GetSpriteDC(int index)
@@ -959,7 +959,7 @@ void *ENGINE::GetSpriteDC(int index)
     if (index >= 0)
         surface = (IDirectDrawSurface7 *)m_sprites[index];
     if (surface == 0)
-        surface = m_surface1;
+        surface = m_renderSurface;
 
     HDC hdc = (HDC)index;
     surface->GetDC(&hdc);

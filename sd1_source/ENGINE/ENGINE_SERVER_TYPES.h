@@ -1555,10 +1555,10 @@ public:
         };
     };
 
-    IDirectDraw4 *m_ddraw;            // +0x090164
-    IDirectDrawSurface7 *m_surface0;  // +0x090168
-    IDirectDrawSurface7 *m_surface1;  // +0x09016C
-    IDirectDrawSurface7 *m_surface2;  // +0x090170
+    IDirectDraw4 *m_ddraw;                  // +0x090164
+    IDirectDrawSurface7 *m_primarySurface;  // +0x090168
+    IDirectDrawSurface7 *m_renderSurface;   // +0x09016C
+    IDirectDrawSurface7 *m_zbufferSurface;  // +0x090170
 
     union
     {

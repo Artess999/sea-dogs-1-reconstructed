@@ -561,7 +561,7 @@ DDSURFACEDESC2 *ENGINE::GetTextureDesc(int index)
     g_surfaceDescScratch.dwSize = sizeof(DDSURFACEDESC2);
     if (index == -1)
     {
-        m_surface1->GetSurfaceDesc(&g_surfaceDescScratch);
+        m_renderSurface->GetSurfaceDesc(&g_surfaceDescScratch);
         return &g_surfaceDescScratch;
     }
 

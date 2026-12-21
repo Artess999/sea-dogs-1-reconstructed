@@ -231,6 +231,13 @@ differences are compiler tie-breaks and implementation-detail residues.
   - `G03_MatrixMultiply` (`0x426680`) now initializes its accumulator from
     the reference `g_f_zero` constant (`0x4312A0`) instead of a `0.0f`
     literal, matching the reference operand and reaching 100%.
+  - `ENGINE::BeginFrame` (`0x40A180`) now matches the reference: the
+    render-state blit condition is `state != 3 || (m_flags & 2) != 0`
+    (the previous `== 0` inverted the flag test), and `state` is left
+    uninitialized before `GetRenderState` as in the reference. The
+    `+0x090168/+0x09016C/+0x090170` fields in `ENGINE` were renamed from
+    `m_surface0/1/2` to the semantic `m_primarySurface`/`m_renderSurface`/
+    `m_zbufferSurface` matching `EngineRenderDevice`. The row is 100%.
   - `CSOUND` now reads the sound/music enable flags and volumes from
     `g_server.m_config` (`soundOff`, `musicOff`, `soundVolume`, `musicVolume`,
     reference `0x7C5514..0x7C5520`), matching the config block written by the
@@ -260,7 +267,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 | Check | Result |
 |---|---|
 | `reccmp --nolib` | Accuracy **78.80%**, Progress **78.80%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 283 of 553 total rows (271 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| function rows | 541 function rows; 284 of 553 total rows (272 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **503 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
