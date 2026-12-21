@@ -266,6 +266,11 @@ differences are compiler tie-breaks and implementation-detail residues.
     `?CreateSprite@ENGINE_2D_API@@UAEJPAUtagRECT@@@Z` /
     `?LoadSprite@ENGINE_2D_API@@UAEJPBD@Z` and the trace strings confirm
     `CreateSprite`/`rect` and `LoadSprite`/`name` naming.
+  - `G03_ReadIniLine` (`0x424430`) now matches the reference at 100%: the
+    inner scan is a `while (count < 256)` loop rather than `for (;;)` with an
+    explicit `if (count >= 256) break`, reproducing the reference branch layout
+    (`cmp edi,100h; jl loop; jmp exit`). The function name/arguments are not
+    present in reference strings; the semantic names `stream`/`buffer` remain.
   - `CSOUND` now reads the sound/music enable flags and volumes from
     `g_server.m_config` (`soundOff`, `musicOff`, `soundVolume`, `musicVolume`,
     reference `0x7C5514..0x7C5520`), matching the config block written by the
@@ -294,8 +299,8 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **78.88%**, Progress **78.88%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 289 of 553 total rows (277 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **78.89%**, Progress **78.89%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 290 of 553 total rows (278 function rows + 12 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **12 found, 12 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 12. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -307,7 +312,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **Function accuracy 78.88%**: every body has a recompiled counterpart and
+- **Function accuracy 78.89%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),

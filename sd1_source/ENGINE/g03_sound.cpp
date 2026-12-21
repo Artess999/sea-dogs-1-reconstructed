@@ -701,7 +701,7 @@ int __stdcall G03_ReadIniLine(FILE *stream, char *buffer)
         int count = 0;
         int endOfLine = 0;
         char *p = buffer;
-        for (;;)
+        while (count < 256)
         {
             if (fread(p, 1, 1, stream))
             {
@@ -715,8 +715,6 @@ int __stdcall G03_ReadIniLine(FILE *stream, char *buffer)
             }
             ++count;
             ++p;
-            if (count >= 256)
-                break;
         }
         if (endOfLine && *buffer != ';' && count >= 6)
         {
