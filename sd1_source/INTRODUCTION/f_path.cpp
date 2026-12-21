@@ -66,7 +66,7 @@ extern "C" void __fastcall IgnoreTextNotify(void *widget, dword user)
 INTRO_PATH::INTRO_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
-    strcat(m_dir, g_strPathBackslash);
+    strcat(m_dir, "\\");
 
     if (dir)
         strcat(m_dir, dir);

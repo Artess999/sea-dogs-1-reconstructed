@@ -87,9 +87,7 @@ SHIP_PATH::~SHIP_PATH()
 SHIP_PATH::SHIP_PATH(const char *sub, const char *logic, const char *lang)
 {
     GetCurrentDirectoryA(0xFFu, m_path);
-    int pathLen = (int)strlen(m_path);
-    m_path[pathLen] = '\\';
-    m_path[pathLen + 1] = '\0';
+    strcat(m_path, "\\");
     if (logic)
         strcat(m_path, logic);
     if (sub)

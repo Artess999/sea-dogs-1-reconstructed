@@ -2,12 +2,12 @@
 
 Status: **IN PROGRESS** (2026-12-17). First pass done: **50/50** catalogued
 body rows implemented and matched (`Implemented == function_count`);
-`datacmp` **167 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
-PE structural audit clean in the module range. Forty-two function rows are
+`datacmp` **166 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
+PE structural audit clean in the module range. Forty-three function rows are
 exact (`CalcAngle` closed by computing `ratio = (y1 - y2) / dx` and calling
 `atan(ratio)`; `ResolveIni` closed as `void` with no trailing result/strlen,
 the inlined `strcpy` leaves `eax` and callers ignore it; `FindMarker` is
-byte-exact with the documented C4700 dead-path local `n`); eight rows are
+byte-exact with the documented C4700 dead-path local `n`); seven rows are
 open compiler codegen tie-breaks (x87 operand/stack order, register
 allocation, lazy callee-save placement, branch scheduling and inline-expansion
 choices), with every reference call, branch, field offset, string, event and
@@ -17,14 +17,14 @@ handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.62%**, Progress **96.62%**, Implemented **100.00% (50 / 50)** |
-| exact rows | **42 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 8 open rows listed below |
-| `reccmp-datacmp --all --verbose` | **167 variables, 0 issues** (all module globals/strings MATCH, including the dead globals and strings) |
+| `reccmp --nolib` | Accuracy **96.69%**, Progress **96.69%**, Implemented **100.00% (50 / 50)** |
+| exact rows | **43 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 7 open rows listed below |
+| `reccmp-datacmp --all --verbose` | **166 variables, 0 issues** (all module globals/strings MATCH, including the dead globals and strings) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ABORDAGE_LOADER` `0x1000a0c8`, `Entity` `0x1000a0ec`, `ABORDAGE_LOADER_IDF` `0x1000a17c` |
 | `.text` | ref **`0x8b3c`**, accepted/analysis **`0x8a52`** (-`0xea`; analysis parity equal) |
 | `.rdata` | ref **`0xa98`**, accepted **`0xaa8`** (+`0x10`; constants/vtables block matches, analysis shifts by debug-directory entry) |
-| `.data` | ref virtual **`0x24ed8`**, accepted/analysis **`0x3738`**; module initialized strings/constants/globals block matches the reference byte-for-byte (`datacmp` 167/167), remaining size difference is CRT/library closure |
+| `.data` | ref virtual **`0x24ed8`**, accepted/analysis **`0x3738`**; module initialized strings/constants/globals block matches the reference byte-for-byte (`datacmp` 166/166), remaining size difference is CRT/library closure |
 | `.reloc` | ref **`0xd16`**, ours **`0x8e0`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x6 vs ref x14) + RTM `VC98\LIB`, `/ML`; Rich **`LIB-DIFF`** (verified benign discarded-TU/library closure: ref-only `0x0c1c7b` product 12 build 7291 = `AliasObj60` weak-alias objects x3; count diffs `0x10000` 63/50, `0xa1fe8` 81/65, `0xb20ff` 14/6, `0xe1c83` 17/16, `0x131f62` 7/5; see "Rich LIB-DIFF" below) |
 | target row | `tools/recon/targets.json`: `libs` `[]`; cflags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (without `/Ow` accuracy drops to 86.78; default `/O2` drops to 87.70) |
@@ -102,7 +102,7 @@ markers.
 | 0x10003190 | `FindMarker` (`#` marker / space scanner) | `FindMarker` | 100 |
 | 0x10003250 | `ExtractToken` (`#key#` tokenizer) | `ExtractToken` | 55.10 |
 | 0x100032b0 | empty `ABORDAGE_LOADER_PATH` destructor (`ret`) | `??1ABORDAGE_LOADER_PATH@@QAE@XZ` | 100 |
-| 0x100032c0 | `ABORDAGE_LOADER_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0ABORDAGE_LOADER_PATH@@QAE@PBD00@Z` | 96.63 |
+| 0x100032c0 | `ABORDAGE_LOADER_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0ABORDAGE_LOADER_PATH@@QAE@PBD00@Z` | 100 |
 | 0x100033a0 | `ABORDAGE_LOADER_PATH::GetIniString` | `?GetIniString@ABORDAGE_LOADER_PATH@@QAEKPBD0PAD@Z` | 100 |
 | 0x100033d0 | `ABORDAGE_LOADER_PATH::ResolveIni` (`#key#` -> INI lookup) | `?ResolveIni@ABORDAGE_LOADER_PATH@@QAEXPAD@Z` | 100 |
 | 0x10003500 | `InitNodes` (stores node API pointer) | `InitNodes` | 100 |
@@ -264,10 +264,6 @@ module debt.
    compare placement, and `ebx/ebp/edx` vs `ebp/edx` local roles; all three
    null guards, delimiter scan, NUL terminator and positive-remaining
    advance are present.
-8. **`ABORDAGE_LOADER_PATH::ABORDAGE_LOADER_PATH` 96.63**: same ISLAND
-    ctor residue: slash copy uses `mov word ptr [ecx+ebx], ax` instead of
-    reference `mov word ptr [edi-1], ax`, and the two following `strcat`
-    register roles differ; every field and INI path fill identical.
 ## Audit
 
 `blindspots --module ABORDAGE_LOADER`: 206 reference procedures, 169

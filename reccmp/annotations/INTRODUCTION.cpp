@@ -865,8 +865,8 @@ char g_strSampleText[5];
 char g_strPunctuationChars[17];
 // GLOBAL: INTRODUCTION 0x1000e738
 char g_strFormatInt_40[3];
-// GLOBAL: INTRODUCTION 0x1000e73c
-char g_strPathBackslash[4];
+// STRING: INTRODUCTION 0x1000e73c
+// "\\"
 // GLOBAL: INTRODUCTION 0x1000e740
 char g_strResourceTextsIniInterfaceIni[36];
 // GLOBAL: INTRODUCTION 0x1000e764

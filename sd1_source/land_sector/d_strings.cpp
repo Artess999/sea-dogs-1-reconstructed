@@ -1,7 +1,6 @@
 // Module string data, declaration order matches the reference .data block.
 #include "LAND_SECTOR.h"
 
-char g_strPathBackslash[2] = "\\";
 char g_strResourceTextsIniInterfaceIni[36] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
 char g_iniHashMarker[4] = "#";
 char g_iniKeyDelim[4] = "#";

@@ -1299,6 +1299,8 @@ char g_strCommandB_1[2];
 // GLOBAL: SHIP 0x1001d1e0
 char g_strPaxFileExtension[5];
 
+// STRING: SHIP 0x1001d1e8
+// "\\"
 // GLOBAL: SHIP 0x1001d1ec
 char g_strInterfaceIniPathFormat[36];
 

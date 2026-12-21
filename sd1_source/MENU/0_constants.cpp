@@ -30,5 +30,3 @@ float g_helperScaleY = 1.0f;                // 0x3f800000
 
 char g_strSaveExtension[5] = ".sav";  // 0x1001b564
 char g_strSaveRequestTag[4] = "s";    // 0x1001b56c
-
-word g_pathSeparator = 0x005c;  // 0x1001ce7c

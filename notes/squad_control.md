@@ -8,8 +8,8 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 85 markers incl. `DllEntryPoint` library review row; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 84.78%**, **Progress 84.78%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 34 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 84.86%**, **Progress 84.86%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 35 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
@@ -17,7 +17,7 @@ reccmp closure not reached).
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The final report records `Accuracy 84.78%` with **84 / 84 implemented** and
+The final report records `Accuracy 84.86%` with **84 / 84 implemented** and
 **3 / 3 vtables at 100%**. An earlier PS 5.1 object-order run measured
 `84.63%` because one folded `SQC_IDF::scalar deleting destructor` row
 (`90.91` vs `78.26`) received a different ICF partner.
@@ -32,7 +32,8 @@ conventions; the PDB therefore exposes `?Execute@Entity@@UAEKK@Z` and
 ## Source layout
 
 18 TUs under `sd1_source/SQUAD_CONTROL/` plus `SQUAD_CONTROL.h` and
-`reccmp/annotations/SQUAD_CONTROL.cpp` (84 FUNCTION, 1 LIBRARY, 137 GLOBAL,
+`reccmp/annotations/SQUAD_CONTROL.cpp` (84 FUNCTION, 3 LIBRARY [including
+`_sprintf` at `0x10006f00` and `_strncat` at `0x10007440`], 137 GLOBAL,
 3 VTABLE markers, plus audit notes). The main entity TU is `e_entity.cpp`
 (formerly `j_entity.cpp`); the other split pairs are unchanged. Small functions
 are split into separate TUs (`b_quad`/`b2_quad_draw`, `g_path`/`g2_path2`,
@@ -147,4 +148,4 @@ other modules; `--nolib` excludes it, so `function_count` is the reference 84.
 
 ## Missing LIBC members closed (2026-12-19)
 
-`tools/recon/targets.json` adds `/INCLUDE:__allmul` and `/INCLUDE:__allshl`, restoring the reference `LIBC.LIB` members `llmul.obj` and `llshl.obj`. The missing-code scan is clean (no ref-only or ours-only code members), imports are identical to the reference, and `.text` parity is `0xc06a` accepted/analysis (reference `.text` `0xc43a`). Metrics: `reccmp --nolib` 84.78% (final report; an earlier PS5.1-order run gave 84.63%) with 84/84 Implemented, `datacmp` 137 variables / 0 issues, all 3 vtables 100%, `verexp` empty. Remaining Rich differences are `0xc1c7b` AliasObj and closure counts (`0x10000 55/54`, `0xa1fe8 69/59`, `0xb20ff 11/18`); no missing library code remains.
+`tools/recon/targets.json` adds `/INCLUDE:__allmul` and `/INCLUDE:__allshl`, restoring the reference `LIBC.LIB` members `llmul.obj` and `llshl.obj`. The missing-code scan is clean (no ref-only or ours-only code members), imports are identical to the reference, and `.text` parity is `0xc06a` accepted/analysis (reference `.text` `0xc43a`). Metrics: `reccmp --nolib` 84.86% (final report; an earlier PS5.1-order run gave 84.63%) with 84/84 Implemented, `datacmp` 137 variables / 0 issues, all 3 vtables 100%, `verexp` empty. Remaining Rich differences are `0xc1c7b` AliasObj and closure counts (`0x10000 55/54`, `0xa1fe8 69/59`, `0xb20ff 11/18`); no missing library code remains.

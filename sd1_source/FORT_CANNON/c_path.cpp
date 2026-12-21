@@ -3,7 +3,6 @@
 #include <string.h>
 #include "FORT_CANNON.h"
 
-static char g_strPathBackslash[2] = "\\";
 static char g_strResourceTextsIniInterfaceIni[] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
 static char g_iniHashMarker[4] = "#";
 static char g_iniKeyDelim[4] = "#";
@@ -88,7 +87,7 @@ FORT_CANNON_PATH::~FORT_CANNON_PATH()
 FORT_CANNON_PATH::FORT_CANNON_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
-    memcpy(&m_dir[strlen(m_dir)], g_strPathBackslash, 2);
+    strcat(m_dir, "\\");
 
     if (dir)
         strcat(m_dir, dir);

@@ -2,9 +2,9 @@
 
 Status: **IN PROGRESS** (2026-12-16). First pass done: **40/40** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
-`datacmp` **51 variables / 0 issues**; `verexp` empty; all **6 vtables 100%**;
-PE structural audit clean in the module range. Twenty-seven rows are exact;
-thirteen rows are open compiler codegen tie-breaks (register allocation,
+`datacmp` **50 variables / 0 issues**; `verexp` empty; all **6 vtables 100%**;
+PE structural audit clean in the module range. Twenty-eight rows are exact;
+twelve rows are open compiler codegen tie-breaks (register allocation,
 stack-slot colouring, branch scheduling and inline expansion), with every
 reference call, branch, field offset, event and handler present.
 
@@ -12,9 +12,9 @@ reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.56%**, Progress **90.56%**, Implemented **100.00% (40 / 40)** |
-| exact rows | **27 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 13 open rows listed below |
-| `reccmp-datacmp --all --verbose` | **51 variables, 0 issues** (all module globals/strings MATCH, including the dead shared parser format constants and `g_default`) |
+| `reccmp --nolib` | Accuracy **90.65%**, Progress **90.65%**, Implemented **100.00% (40 / 40)** |
+| exact rows | **28 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 12 open rows listed below |
+| `reccmp-datacmp --all --verbose` | **50 variables, 0 issues** (all module globals/strings MATCH, including the dead shared parser format constants and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **6 tables, 100%**: `ISLAND_BASE` `0x100090c0`, `Entity` `0x100090ec`, `ISLAND` `0x10009110`, `ISLAND_IDF` `0x1000916c`, `ISLAND_FORT_TIME` `0x10009174`, `ISLAND_FORT_DATA` `0x10009178` |
 | `.text` | ref **`0x75ec`**, accepted/analysis **`0x763a`** (+`0x4e`; analysis parity equal) |
@@ -62,7 +62,7 @@ markers.
 | 0x10001140 | base `f4` (`mov eax,1; ret 8`) | `?f4@ISLAND_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | `FindMarker` (`#`/space scanner) | `FindMarker` | 52.76 |
 | 0x10001210 | empty `ISLAND_PATH` dtor | `??1ISLAND_PATH@@QAE@XZ` | 100 |
-| 0x10001220 | `ISLAND_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0ISLAND_PATH@@QAE@PBD00@Z` | 96.63 |
+| 0x10001220 | `ISLAND_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0ISLAND_PATH@@QAE@PBD00@Z` | 100 |
 | 0x10001300 | `ISLAND_PATH::ResolveIni` (`#key#` -> INI lookup) | `?ResolveIni@ISLAND_PATH@@QAEHPAD@Z` | 62.94 |
 | 0x10001480 | `ISLAND_PATH::GetKey` (`#%s#` + resolve) | `?GetKey@ISLAND_PATH@@QAEPADPBD@Z` | 100 |
 | 0x100014c0 | export `CreateEntity` (`new ISLAND`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
@@ -137,11 +137,7 @@ markers.
    register/stack-slot allocation (frame `0x0c` vs `0x10`, one extra spill),
    early-exit block coalescing and pointer-role permutation in the nested
    scan; every `strlen`/marker compare/reset/space-skip path is present.
-2. **`ISLAND_PATH::ISLAND_PATH` 96.63**: slash copy uses
-   `mov word ptr [ecx+ebx], ax` instead of ref `mov word ptr [edi-1], ax`
-   (address form instead of end-pointer form) and the two following
-   `strcat` register roles differ; all fields/INI path fill identical.
-3. **`ISLAND_PATH::ResolveIni` 62.94**: frame `0xc04` on both sides, but
+2. **`ISLAND_PATH::ResolveIni` 62.94**: frame `0xc04` on both sides, but
    the compiler pushes `esi` at entry instead of inside the marker branch;
    key-copy and `GetPrivateProfileStringA` argument/register roles and
    `strncat`/copy loop scheduling differ. Every `#` split, key extraction,

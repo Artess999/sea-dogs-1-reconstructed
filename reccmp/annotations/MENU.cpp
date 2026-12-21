@@ -2318,8 +2318,8 @@ char g_strAbcd_7[5];
 char g_strPunctuationChars[1];
 // GLOBAL: MENU 0x1001ce78
 char g_strFormatInt_62[3];
-// GLOBAL: MENU 0x1001ce7c
-word g_pathSeparator;
+// STRING: MENU 0x1001ce7c
+// "\\"
 // GLOBAL: MENU 0x1001ce80
 char g_strResourceTextsSIniInterfaceIni[36];
 // GLOBAL: MENU 0x1001cea4

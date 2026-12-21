@@ -630,7 +630,6 @@ extern char g_buttonDefaultTitle[6];
 extern char g_lineHeightSampleText[5];
 extern char g_wordBreakChars[17];
 extern char g_integerTextFormat[3];
-extern char g_pathSeparator[2];
 extern char g_interfaceIniPathFormat[36];
 extern char g_templateStartToken[2];
 extern char g_templateDelimiter[2];

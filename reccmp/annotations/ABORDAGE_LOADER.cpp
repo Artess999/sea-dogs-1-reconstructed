@@ -605,8 +605,8 @@ char g_errorItemsIdf[24];
 char g_errorSkillsIdf[25];
 // GLOBAL: ABORDAGE_LOADER 0x1000b570
 char g_errorIslandsIdf[28];
-// GLOBAL: ABORDAGE_LOADER 0x1000b58c
-char g_pathSlash[2];
+// STRING: ABORDAGE_LOADER 0x1000b58c
+// "\\"
 // GLOBAL: ABORDAGE_LOADER 0x1000b590
 char g_interfaceIniFormat[36];
 // GLOBAL: ABORDAGE_LOADER 0x1000b5b4

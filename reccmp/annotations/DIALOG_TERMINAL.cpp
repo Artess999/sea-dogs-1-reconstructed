@@ -269,8 +269,8 @@ char g_punctuation[17];
 char g_tagSeparators[4];
 // GLOBAL: DIALOG_TERMINAL 0x1000d338
 char g_exit[5];
-// GLOBAL: DIALOG_TERMINAL 0x1000d340
-char g_strPathBackslash[2];
+// STRING: DIALOG_TERMINAL 0x1000d340
+// "\\"
 // GLOBAL: DIALOG_TERMINAL 0x1000d344
 char g_strInterfaceIniFormat[36];
 // GLOBAL: DIALOG_TERMINAL 0x1000d368

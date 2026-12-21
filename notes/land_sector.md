@@ -2,10 +2,10 @@
 
 ## Result (refined pass)
 
-- reccmp (`--nolib`): **Accuracy 96.96%**, **Progress 96.96%**,
+- reccmp (`--nolib`): **Accuracy 97.04%**, **Progress 97.04%**,
   **Implemented 100.00% (41 / 41)**, vtables 3 / 3 **100%**
   (`Entity`, `LAND_SECTOR_IDF`, `LAND_SECTOR`).
-- `datacmp --all --verbose`: **199 variables, 0 issues**.
+- `datacmp --all --verbose`: **198 variables, 0 issues**.
 - `verexp`: empty. `annotations_lint.py`: clean (exit 0).
 - `ref_inventory.py --target land_sector --check-catalogue
   reccmp/annotations/land_sector.cpp`: pass (exit 0); all 40 module bodies
@@ -102,8 +102,8 @@ Refinements made during matching:
 - `LoadLocatinFile` / `LoadLocSound` / `loadpoint` / `CheckModelType` /
   `CalculateVirtualWeight` are 100%; `LoadGoodsWeight` is 98.84% (only frame
   size / IDF return-branch shape); `Init` is 97.60% (frame temp slot count).
-- `LAND_SECTOR_PATH::LAND_SECTOR_PATH` 96.63% (same constructor slot/slash
-  scheduling residue as first pass).
+- `LAND_SECTOR_PATH::LAND_SECTOR_PATH` is 100% (reference literal backslash
+  `strcat(m_dir, "\\")` form).
 - `ResolveIni` 69.44%: all logic/buffers/lookup/append code is present. The
   condition `if (marker && keyName && g_hashB)` matches the reference asm:
   it tests the `marker` pointer, the `keyName` array address and the
@@ -138,10 +138,10 @@ Exact per-function reccmp percentages from the final analysis build:
 
 - 100.00: all functions except those listed below (including `FindMarker`,
   all `LAND_SECTOR_IDF` methods, all `LAND_SECTOR_PATH` helpers except
-  `ResolveIni`/constructor, `CreateEntity`, destructor, `Execute`, `f4`,
+  `ResolveIni`, `CreateEntity`, destructor, `Execute`, `f4`,
   `loadpoint`, `LoadLocatinFile`, `LoadLocSound`, `CheckModelType`,
   `CalculateVirtualWeight`, `_srand`, vtables).
-- 98.84 `LoadGoodsWeight`; 97.60 `Init`; 96.63 path ctor; 94.81
+- 98.84 `LoadGoodsWeight`; 97.60 `Init`; 94.81
   `LoadLocation`; 91.15 `setzombie`; 89.47 `Check_dlg`; 86.52
   `ProcessMessage`; 86.21 `f5`; 85.83 `Realize`; 69.44 `ResolveIni`.
 - `Check_exit` raw 96.95, reported `100.00%*` (effective match) because the

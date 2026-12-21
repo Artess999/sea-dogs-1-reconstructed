@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-16). First pass done: **35/35** catalogued
 function rows implemented and matched (`Implemented == function_count`);
-`datacmp` **45 variables / 0 issues**; `verexp` empty; all **4 vtables 100%**;
+`datacmp` **44 variables / 0 issues**; `verexp` empty; all **4 vtables 100%**;
 PE structural audit clean in the module range. Twenty function rows are exact;
 fifteen rows are open compiler codegen tie-breaks (register allocation,
 stack-slot colouring, address-form/scheduling and constant reassociation), with
@@ -12,16 +12,16 @@ every reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **89.13%**, Progress **89.13%**, Implemented **100.00% (35 / 35)**; 20 rows aligned (57.14% incl. vtables) |
+| `reccmp --nolib` | Accuracy **89.23%**, Progress **89.23%**, Implemented **100.00% (35 / 35)**; 20 rows aligned (57.14% incl. vtables) |
 | exact rows | **20 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; 15 open rows listed below |
-| `reccmp-datacmp --all --verbose` | **45 variables, 0 issues** (all module globals/strings MATCH, including dead parser format tables and `g_default`) |
+| `reccmp-datacmp --all --verbose` | **44 variables, 0 issues** (all module globals/strings MATCH, including dead parser format tables and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `FORT_CANNON_BASE` `0x1000a0c0`, `Entity` `0x1000a0ec`, `FORT_CANNON` `0x1000a118`, `FORT_CANNON_GUN` `0x1000a1d4` |
 | `.text` | accepted/analysis **`0x86f6`**; analysis parity `.text 0x86f6 bytes on both sides` (`build_debug_vc6.py --target FORT_CANNON --skip-build`) |
 | `.rdata` / `.data` | ref virtual `0xb84` / `0x2538`, accepted `0xb74` / `0x2480`, analysis `0xb94` / `0x2480` (debug-directory shift in `.rdata`; module initialized data block byte-identical in `datacmp`, remaining size delta is CRT/library closure) |
 | `.reloc` | ref **`0x98a`**, ours **`0x852`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; fingerprint `LIB-DIFF`: ref-only Rich entry `0x0c1c7b` (product 12 build 7291 x1); count diffs `0x10000` 49/46, `0xa1fe8` 70/63, `0xe1c83` 21/18, `0x131f62` 5/3 |
-| target row | `tools/recon/targets.json`: `libs` `[]`; cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy`. Omitting `/Ow` keeps the path helper at the same ISLAND-family residues; `/Ob2` keeps the inline scalar deleting destructors |
+| target row | `tools/recon/targets.json`: `libs` `[]`; cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy`. Omitting `/Ow` keeps the path helper at the reference shape; `/Ob2` keeps the inline scalar deleting destructors |
 | structure audit | module range `0x10001000..0x100035a0` (first module marker to first `LIBRARY` marker): no `code`/`unclassified` span and no strong structure-only start; all `span_classes` entries start at `>= 0x10003674` (CRT/library range); `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)`, 2 outside-IDA starts (**0 strong**), Ghidra 173 procedures / 173 same-start / 52 IDA-only / 0 Ghidra-only |
 
 ## Inventory and catalogue
@@ -77,7 +77,7 @@ markers.
 | 0x10002870 | `FORT_CANNON::ApplyDamage` (falloff, kill events, fort shot map) | `?ApplyDamage@FORT_CANNON@@QAEXMUVEC3@@KK@Z` | 84.18 |
 | 0x10002e50 | `FindMarker` (`#`/space scanner) | `FindMarker` | 52.76 |
 | 0x10002f10 | empty `FORT_CANNON_PATH` dtor | `??1FORT_CANNON_PATH@@QAE@XZ` | 100 |
-| 0x10002f20 | `FORT_CANNON_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0FORT_CANNON_PATH@@QAE@PBD00@Z` | 96.63 |
+| 0x10002f20 | `FORT_CANNON_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0FORT_CANNON_PATH@@QAE@PBD00@Z` | 100 |
 | 0x10003000 | `FORT_CANNON_PATH::ResolveIni` (`#key#` -> INI lookup) | `?ResolveIni@FORT_CANNON_PATH@@QAEHPAD@Z` | 62.94 |
 | 0x10003180 | `FORT_CANNON_PATH::GetKey` (`#%s#` + resolve) | `?GetKey@FORT_CANNON_PATH@@QAEPADPBD@Z` | 100 |
 | 0x100031c0 | `FORT_CANNON_GUN` ctor | `??0FORT_CANNON_GUN@@QAE@XZ` | 100 |
@@ -145,11 +145,7 @@ markers.
    register/stack-slot allocation (frame `0x0c` vs `0x10`), early-exit block
    coalescing and pointer-role permutation in the nested scan; every
    `strlen`/marker compare/reset/space-skip path is present.
-2. **`FORT_CANNON_PATH::FORT_CANNON_PATH` 96.63**: same ISLAND ctor residue;
-   slash copy uses `mov word ptr [ecx+ebx], ax` instead of ref
-   `mov word ptr [edi-1], ax` and the following `strcat` register roles
-   differ; all fields/INI path fill identical.
-3. **`FORT_CANNON_PATH::ResolveIni` 62.94**: same ISLAND residue; frame
+2. **`FORT_CANNON_PATH::ResolveIni` 62.94**: same ISLAND residue; frame
    `0xc04` on both sides, but `esi` push/copy-loop scheduling and
    `GetPrivateProfileStringA`/`strncat` argument/register roles differ; every
    `#` split, key extraction, INI lookup and append is present.

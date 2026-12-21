@@ -74,14 +74,14 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1903a bytes on both sides` (reference `.text` VSIZE `0x1912a`) |
-| reccmp Accuracy | **77.89%** |
-| reccmp Progress | **77.89%** |
+| reccmp Accuracy | **77.95%** |
+| reccmp Progress | **77.95%** |
 | reccmp Implemented | **100.00% (199 / 199)** |
 | `function_count` | 199 (198 FUNCTION markers + automatically paired DLL entry point `0x100128dc`) |
-| catalogue markers | 198 FUNCTION, 216 LIBRARY, 8 VTABLE, 668 GLOBAL |
+| catalogue markers | 198 FUNCTION, 216 LIBRARY, 8 VTABLE, 667 GLOBAL + 1 STRING |
 | perfect function rows | 69 of 199; 130 rows below 100%, 72 below 70% |
 | vtables | 8/8, **100% match** (`Entity`, `IDF`, `CMainMap`, `MAP`, `CControl`, `CButton`, `CEdit`, `CScrollBar`) |
-| datacmp | **668 variables, 0 issues** (includes BSS markers `g_uiManager` at `0x10020778`, `g_worldData` at `0x10020810`) |
+| datacmp | **667 variables, 0 issues** (includes BSS markers `g_uiManager` at `0x10020778`, `g_worldData` at `0x10020810`) |
 | verexp | empty (no export mismatches) |
 | annotation lint `--strict` | clean |
 | ref_inventory | 567 bodies: 180 module, 220 library, 167 unknown; all 180 module bodies marked; expected non-module review list only |
@@ -295,7 +295,6 @@ folded empty-body symbol naming. Key groups:
 | 85.22% | 0x1000eb20 | MAP_PATH::GetText |
 | 87.18% | 0x1000ba20 | MAP_PLAYER::GetGoods |
 | 87.50% | 0x10010b20 | MapLoadImage |
-| 88.77% | 0x1000e3f0 | MAP_PATH::MAP_PATH |
 | 89.13% | 0x1000fd40 | MAP_FONT::~MAP_FONT |
 | 89.36% | 0x10008f00 | CMainMap::PressExit |
 | 90.91% | 0x100105b0 | CScrollBar::Reset |
@@ -334,7 +333,7 @@ folded empty-body symbol naming. Key groups:
   cflags row is applied by the integration owner.
 - First-pass functional identity is complete per the acceptance rules
   (`Implemented` 199/199, datacmp 0, vtables 100%, verexp empty, blindspots and
-  structure audit documented). Accuracy is 77.83%, not 100%; MAP remains
+  structure audit documented). Accuracy is 77.95%, not 100%; MAP remains
   IN PROGRESS until reccmp closure. No `plan.md` / `docs/INDEX.md` edits were
   made by this target pass.
 - `AttachEditBoxButtons` intentionally reproduces the reference's unconditional
@@ -346,7 +345,7 @@ folded empty-body symbol naming. Key groups:
   name row is residual.
 - The `WorldData` BSS global markers `g_uiManager`/`g_worldData` were added at
   reference addresses `0x10020778`/`0x10020810` to resolve CRT initializer
-  references; datacmp matches both (668 variables, 0 issues). 
+  references; datacmp matches both (667 variables, 0 issues). 
 
 
 Naming recheck in `CMainMap::ProcessButtonYes` (2026-12-21): `m_repairCost`

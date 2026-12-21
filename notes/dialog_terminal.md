@@ -6,11 +6,11 @@
   Fingerprint verdict remains `LIB-DIFF` (ref-only Rich entry `0xc1c7b`), as in the
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
-  CRT LIBRARY markers, 84 GLOBAL data markers).
-- reccmp (nolib): **Accuracy 90.24% / Progress 90.24%**, Implemented **100.00% (50/50)**.
-- 30 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
+  CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
+- reccmp (nolib): **Accuracy 90.31% / Progress 90.31%**, Implemented **100.00% (50/50)**.
+- 31 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
 - `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa3a2 bytes on both sides`.
-- datacmp: **84 variables MATCH, 0 issues**.
+- datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
 - vtable: 4 vtables found, 100% match.
 - Commit history: first pass `98148e7` (82.00%), second pass `721783b` (86.45%),
@@ -91,7 +91,8 @@ Tried and reverted (did not improve instruction match):
   line-index with dest 60.96; direct indexing reached 82.48 and the tail-ordering
   variant reached 88.69.
 - `f5`: POINT-only assignments 84.23 / 79.46 vs named x/y locals 85.20.
-- `DT_PATH` ctor `strcat` 88.77 vs 96.63; `IsLinkOne` extra local 38.96 vs 55.26.
+- `DT_PATH` ctor uses reference `strcat(m_dir, "\\")` literal form (100%);
+  `IsLinkOne` extra local 38.96 vs 55.26.
 - Earlier: GetString do-while 77.36, Realize generated locals 73.63,
   SelectLink local api 79.84.
 
@@ -152,7 +153,7 @@ Tried and reverted (did not improve instruction match):
 | 0x10003e50 | DT_TEXT::IsLinkOne | 55.26% | register choice (no EBX) and epilogue order |
 | 0x10003f70 | DT_TEXT::FindTag | 43.35% | register spill choice (`found` ECX vs stack); separator loop layout |
 | 0x100040b0 | DT_TEXT::GetLink | 97.20% | `[edx+esi]` vs `[esi+edx]` operand order on tag/loop char |
-| 0x100042f0 | DT_PATH::DT_PATH | 96.63% | minor register/store tie-break |
+| 0x100042f0 | DT_PATH::DT_PATH | 100.00% | exact with literal backslash `strcat` |
 | 0x100043d0 | DT_PATH::ResolveIni | 64.31% | prologue/register layout and inlined ExtractToken block order |
 | 0x10004580 | DT_PATH::ResolveAt | 61.57% | register layout and `$` expansion loop ordering |
 | 0x100047f0 | DT_PATH::GetString | 86.83% | ESI/EDI push placement and `$` expansion loop |

@@ -284,7 +284,6 @@ extern float g_virtualScreenWidth;
 
 extern char g_strSaveExtension[5];
 extern char g_strSaveRequestTag[4];
-extern word g_pathSeparator;
 
 #include "MENU_strings.h"
 

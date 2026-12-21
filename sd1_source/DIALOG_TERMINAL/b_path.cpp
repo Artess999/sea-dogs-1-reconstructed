@@ -3,7 +3,6 @@
 #include <string.h>
 #include "DIALOG_TERMINAL.h"
 
-static char g_strPathBackslash[2] = "\\";
 static char g_strInterfaceIniFormat[] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
 static char g_iniHashMarker[4] = "#";
 static char g_iniKeyDelim[4] = "#";
@@ -106,7 +105,7 @@ DT_PATH::~DT_PATH()
 DT_PATH::DT_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
-    memcpy(&m_dir[strlen(m_dir)], g_strPathBackslash, 2);
+    strcat(m_dir, "\\");
 
     if (dir)
         strcat(m_dir, dir);

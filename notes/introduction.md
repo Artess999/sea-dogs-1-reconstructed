@@ -2,19 +2,19 @@
 
 Status: **IN PROGRESS** (2026-12-19). All module bodies are implemented and
 matched (`Implemented == function_count`, **81/81**), module data is annotated
-and `datacmp` reports **227 variables / 0 issues**, `verexp` is empty, all
+and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
 `.text` accepted == analysis (`0xc010`). `reccmp --nolib` reports Accuracy
-**89.44%**, Progress **89.44%**; **49 of 81** function rows are exact
-(100.00%), the remaining 32 rows are compiler register/scheduling/FP
+**89.58%**, Progress **89.58%**; **50 of 81** function rows are exact
+(100.00%), the remaining 31 rows are compiler register/scheduling/FP
 tie-breaks (no missing statements, handlers or bodies).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **89.44%**, Progress **89.44%**, Implemented **81/81** (49 exact function rows + 5/5 vtables 100%) |
-| `datacmp --all` | 227 variables, 0 issues, all MATCH |
+| `reccmp --nolib` | Accuracy **89.58%**, Progress **89.58%**, Implemented **81/81** (50 exact function rows + 5/5 vtables 100%) |
+| `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
 | `.text` | accepted == analysis `0xc010` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
@@ -128,7 +128,7 @@ All 81 module bodies are implemented and matched. The 32 non-exact rows:
   `ClipBlit` 70.53%, `LoadRecord` 72.02%, `Realize` 72.28%, `f5` 74.07%,
   `HandleKey` 74.57%, `InputChar` 76.19%, `Update` 80.18%,
   `Setup` 83.84%, `~INTRO_FONT` 86.32%, `GetString` 86.83%,
-  `INTRO_PATH::INTRO_PATH` 88.77%, `LoadTextResource` 90.99%,
+  `LoadTextResource` 90.99%,
   `CreateText` 91.07%, `LoadCachedImage` 93.75%, `SetText` 94.38%,
   `INTRO_IDF::Open` 94.44%, `BlitImage` 98.82%, `BlitSurface` 99.03% -
   minor instruction scheduling / register allocation / stack-slot

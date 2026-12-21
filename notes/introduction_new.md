@@ -2,10 +2,10 @@
 
 Status: **IN PROGRESS** (2026-12-19). Second pass cleanup complete: **78/78**
 function rows implemented and matched (`Implemented == function_count`), all
-module bodies present in the catalogue, `datacmp` 224 variables / 0 issues,
+module bodies present in the catalogue, `datacmp` 223 variables / 0 issues,
 `verexp` empty, all **5/5 vtables 100%**, missed-method audit clean/documented,
-`.text` accepted == analysis (`0xbdc0`). **50 of 78** function rows are exact
-(100.00%); 28 rows remain compiler register/scheduling/FP tie-breaks. Raw
+`.text` accepted == analysis (`0xbdc0`). **51 of 78** function rows are exact
+(100.00%); 27 rows remain compiler register/scheduling/FP tie-breaks. Raw
 pointer arithmetic in game code and goto flow in `Layout`/`InputChar` were
 removed in the second pass; `FindMarker` keeps its standard search
 `goto fail/found` return labels.
@@ -14,8 +14,8 @@ removed in the second pass; `FindMarker` keeps its standard search
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.08%**, Progress **90.08%**, Implemented **78/78** (50 exact function rows + 5/5 vtables 100%) |
-| `datacmp --all` | 224 variables, 0 issues, all MATCH |
+| `reccmp --nolib` | Accuracy **90.23%**, Progress **90.23%**, Implemented **78/78** (51 exact function rows + 5/5 vtables 100%) |
+| `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
 | `.text` | accepted == analysis `0xbdc0` (`build_debug_vc6.py --skip-build`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
@@ -225,7 +225,7 @@ instruction/register/stack placement. The 28 non-exact rows:
   selection/local FP spill order.
 - `HandleKey` 74.57%, `InputChar` 76.19%, `Realize` 78.74%, `Update` 80.18%,
   `Setup` 83.84%, `~INTRO_FONT` 86.32%, `GetString` 86.83%,
-  `INTRO_PATH::INTRO_PATH` 88.77%, `LoadTextResource` 90.99%,
+  `LoadTextResource` 90.99%,
   `CreateText` 91.07%, `SetText` 94.38%, `INTRO_IDF::Open` 94.44%,
   `BlitSurface` 99.03% - minor instruction scheduling / register assignment
   differences.

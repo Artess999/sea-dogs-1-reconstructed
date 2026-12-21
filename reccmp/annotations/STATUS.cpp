@@ -1942,8 +1942,8 @@ char g_skillPointsPlus[2];
 char g_skillPointsMinus[2];
 // GLOBAL: STATUS 0x10023250
 char g_officerSkillPlus[2];
-// GLOBAL: STATUS 0x10023370
-char g_pathBackslash[2];
+// STRING: STATUS 0x10023370
+// "\\"
 // GLOBAL: STATUS 0x10023398
 char g_iniHashMarker[2];
 // GLOBAL: STATUS 0x1002339c

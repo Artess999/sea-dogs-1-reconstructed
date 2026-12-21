@@ -53,9 +53,7 @@ STATUS_PATH::~STATUS_PATH()
 STATUS_PATH::STATUS_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
-    size_t len = strlen(m_dir);
-    m_dir[len] = g_pathBackslash[0];
-    m_dir[len + 1] = 0;
+    strcat(m_dir, "\\");
     if (dir)
         strcat(m_dir, dir);
     if (file)

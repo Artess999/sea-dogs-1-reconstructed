@@ -1264,8 +1264,7 @@ char g_lineHeightSampleText[5] = "ABCD";
 char g_wordBreakChars[17] = ".,;:\"'()^%$!?<>&";
 // ref 0x1001f91c
 char g_integerTextFormat[3] = "%d";
-// ref 0x1001f920
-char g_pathSeparator[2] = "\\";
+// ref 0x1001f920 is the string literal "\\" used by MAP_PATH::MAP_PATH.
 // ref 0x1001f924
 char g_interfaceIniPathFormat[36] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
 // ref 0x1001f948

@@ -152,7 +152,6 @@ extern dword g_trackedSurfaceCount;
 extern char g_pathPrefix[4112];
 extern word g_itemSeparator;
 extern word g_itemTerminator;
-extern word g_pathSeparator;
 extern char g_templateDelimiter;
 extern char g_appDelimiter;
 extern char g_assetDelimiter;

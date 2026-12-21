@@ -1290,8 +1290,8 @@ char g_lineHeightSampleText[5] = "ABCD";
 char g_wordBreakChars[17] = ".,;
 // GLOBAL: MAP 0x1001F91C
 char g_integerTextFormat[3] = "%d";
-// GLOBAL: MAP 0x1001F920
-char g_pathSeparator[2] = "\\";
+// STRING: MAP 0x1001F920
+// "\\"
 // GLOBAL: MAP 0x1001F924
 char g_interfaceIniPathFormat[36] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
 // GLOBAL: MAP 0x1001F948

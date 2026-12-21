@@ -397,8 +397,8 @@
 // LIBRARY: land_sector 0x1000d140 SYMBOL
 // __strcmpi
 
-// GLOBAL: land_sector 0x10010040
-char g_strPathBackslash[2];
+// STRING: land_sector 0x10010040
+// "\\"
 // GLOBAL: land_sector 0x10010044
 char g_strResourceTextsIniInterfaceIni[36];
 // GLOBAL: land_sector 0x10010068

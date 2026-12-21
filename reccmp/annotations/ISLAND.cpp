@@ -112,8 +112,8 @@
 // LIBRARY: ISLAND 0x10008560 SYMBOL
 // __strcmpi
 
-// GLOBAL: ISLAND 0x1000a030
-char g_strPathBackslash[2];
+// STRING: ISLAND 0x1000a030
+// "\\"
 // GLOBAL: ISLAND 0x1000a034
 char g_strResourceTextsIniInterfaceIni[36];
 // GLOBAL: ISLAND 0x1000a058

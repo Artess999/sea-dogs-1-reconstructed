@@ -970,7 +970,6 @@ char g_reputationDelim[2] = ",";   // 0x1002316c
 char g_skillPointsPlus[2] = "+";   // 0x100231e8
 char g_skillPointsMinus[2] = "-";  // 0x100231ec
 char g_officerSkillPlus[2] = "+";  // 0x10023250
-char g_pathBackslash[2] = "\\";    // 0x10023370
 char g_iniHashMarker[2] = "#";     // 0x10023398
 char g_iniKeyDelim[2] = "#";       // 0x1002339c
 char g_iniNextMarker[2] = "#";     // 0x100233a8

@@ -3,7 +3,6 @@
 #include <string.h>
 #include "ABORDAGE_LOADER.h"
 
-static char g_pathSlash[2] = "\\";
 static char g_interfaceIniFormat[] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
 static char g_markerOpen[4] = "#";
 static char g_markerToken[4] = "#";
@@ -106,7 +105,7 @@ ABORDAGE_LOADER_PATH::~ABORDAGE_LOADER_PATH()
 ABORDAGE_LOADER_PATH::ABORDAGE_LOADER_PATH(const char *pathSuffix, const char *pathPrefix, const char *languageName)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
-    memcpy(&m_dir[strlen(m_dir)], g_pathSlash, 2);
+    strcat(m_dir, "\\");
 
     if (pathPrefix)
         strcat(m_dir, pathPrefix);

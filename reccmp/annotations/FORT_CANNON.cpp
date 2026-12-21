@@ -161,8 +161,8 @@ char g_strFormatS_5[2];
 char g_fortExp20000[15];
 // GLOBAL: FORT_CANNON 0x1000b144
 char g_strFormatS_6[2];
-// GLOBAL: FORT_CANNON 0x1000b148
-char g_strPathBackslash[2];
+// STRING: FORT_CANNON 0x1000b148
+// "\\"
 // GLOBAL: FORT_CANNON 0x1000b14c
 char g_strResourceTextsIniInterfaceIni[36];
 // GLOBAL: FORT_CANNON 0x1000b170

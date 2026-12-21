@@ -11,7 +11,7 @@ MAP_PATH::~MAP_PATH()
 MAP_PATH::MAP_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_path);
-    strcat(m_path, g_pathSeparator);
+    strcat(m_path, "\\");
     if (dir)
         strcat(m_path, dir);
     if (file)

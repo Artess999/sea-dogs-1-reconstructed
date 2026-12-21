@@ -62,7 +62,7 @@ LAND_SECTOR_PATH::~LAND_SECTOR_PATH()
 LAND_SECTOR_PATH::LAND_SECTOR_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_dir);
-    memcpy(&m_dir[strlen(m_dir)], g_strPathBackslash, 2);
+    strcat(m_dir, "\\");
 
     if (dir)
         strcat(m_dir, dir);

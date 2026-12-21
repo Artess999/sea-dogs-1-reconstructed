@@ -1,7 +1,6 @@
 #ifndef _LAND_SECTOR_STRINGS_H_
 #define _LAND_SECTOR_STRINGS_H_
 
-extern char g_strPathBackslash[2];
 extern char g_strResourceTextsIniInterfaceIni[36];
 extern char g_iniHashMarker[4];
 extern char g_iniKeyDelim[4];

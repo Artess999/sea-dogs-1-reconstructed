@@ -182,7 +182,6 @@ char g_strClick[6] = "click";
 char g_strSampleText[5] = "ABCD";
 char g_strPunctuationChars[17] = ".,;:\"'()^%$!?<>&";
 char g_strFormatInt_40[3] = "%d";
-char g_strPathBackslash[4] = "\\";
 char g_strResourceTextsIniInterfaceIni[36] = "RESOURCE\\TEXTS\\%s\\INI\\interface.ini";
 char g_iniHashMarker[4] = "#";
 char g_iniKeyDelim[4] = "#";

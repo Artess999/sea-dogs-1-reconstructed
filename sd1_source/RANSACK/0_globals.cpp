@@ -86,7 +86,6 @@ dword g_trackedSurfaceCount = 0;
 char g_pathPrefix[4112];
 word g_itemSeparator = 0x0020;
 word g_itemTerminator = 0x002E;
-word g_pathSeparator = 0x005C;
 char g_templateDelimiter = '#';
 char g_appDelimiter = '@';
 char g_assetDelimiter = ',';

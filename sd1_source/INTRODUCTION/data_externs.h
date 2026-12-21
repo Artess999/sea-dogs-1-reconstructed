@@ -179,7 +179,6 @@ extern char g_strClick[6];
 extern char g_strSampleText[5];
 extern char g_strPunctuationChars[17];
 extern char g_strFormatInt_40[3];
-extern char g_strPathBackslash[4];
 extern char g_strResourceTextsIniInterfaceIni[36];
 extern char g_iniHashMarker[4];
 extern char g_iniKeyDelim[4];

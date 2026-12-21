@@ -961,7 +961,6 @@ extern char g_reputationDelim[2];   // 0x1002316c
 extern char g_skillPointsPlus[2];   // 0x100231e8
 extern char g_skillPointsMinus[2];  // 0x100231ec
 extern char g_officerSkillPlus[2];  // 0x10023250
-extern char g_pathBackslash[2];     // 0x10023370
 extern char g_iniHashMarker[2];     // 0x10023398
 extern char g_iniKeyDelim[2];       // 0x1002339c
 extern char g_iniNextMarker[2];     // 0x100233a8

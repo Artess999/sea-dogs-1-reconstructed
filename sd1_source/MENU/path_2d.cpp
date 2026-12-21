@@ -21,7 +21,7 @@ void __fastcall MenuEmptyCallback(void *)
 MenuPath::MenuPath(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_file);
-    strcat(m_file, (const char *)&g_pathSeparator);
+    strcat(m_file, "\\");
     if (dir)
         strcat(m_file, dir);
     if (file)
