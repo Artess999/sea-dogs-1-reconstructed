@@ -162,7 +162,9 @@ MCIERROR ENGINE_MCI_VIDEO::Play(const char *fileName)
     err = mciSendCommandA(m_device, MCI_WINDOW, MCI_ANIM_WINDOW_HWND, (DWORD_PTR)&m_window);
     mciGetErrorStringA(err, m_errorText, 0x100);
 
-    GetWindowRect(m_hwnd, &m_rect.rc);
+    RECT rect;
+    GetWindowRect(m_hwnd, &rect);
+    m_rect.rc = rect;
     err = mciSendCommandA(m_device, MCI_PUT, MCI_ANIM_RECT | MCI_ANIM_PUT_DESTINATION | MCI_WAIT, (DWORD_PTR)&m_rect);
     mciGetErrorStringA(err, m_errorText, 0x100);
 
