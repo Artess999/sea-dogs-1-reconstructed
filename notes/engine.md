@@ -535,13 +535,26 @@ differences are compiler tie-breaks and implementation-detail residues.
   `?DrawClippedPolygon@ENGINE_G12_RENDERER@@QAEXHPBUENGINE_G12_VERTEX@@H@Z`
   symbol remain. Accuracy/Progress is **81.04%**, Implemented **541/541**,
   13/13 vtables 100%, `.text` parity `0x2af1a`.
+- `ENGINE::SetProjection` (`0x40B580`) now matches 100% (was 84.44%). The
+  reference computes in `float` with the shared `g_f_half` (`0x43130C`) and
+  `g_f_one_1` (`0x4312DC`) globals plus the `1.5700001f` float literal
+  (`0x431314`); the old source used `double` literals `0.5`/`1.5700001`,
+  changing precision and x87 operand order. Splitting `halfFov`, `halfWidth`
+  and `halfHeight` into compound multiplies and writing
+  `(width * tanHalfFov) * g_f_half` reproduces the reference `fld arg;
+  fmul g_f_half` schedule. The three projection fields use their existing
+  semantic aliases (`m_tanHalfFov`, `m_planeScaleB`, `m_planeInvA`,
+  `m_planeInvB`). Function name/parameters are not present in reference
+  strings; the semantic name and `?SetProjection@ENGINE@@QAEXMMMMM@Z` symbol
+  remain. Accuracy/Progress is **81.07%**, Implemented **541/541**, 13/13
+  vtables 100%, `.text` parity `0x2af1a`.
 
 ## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX /Ow`, default ICF)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.04%**, Progress **81.04%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 349 of 554 total rows (336 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **81.07%**, Progress **81.07%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 350 of 554 total rows (337 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -557,7 +570,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   order of three independent stack reloads in the insert branch differs
   (`edx,ecx,esi` vs reference `esi,edx,ecx`); all instructions and registers
   are present and the branch behaviour is identical.
-- **Function accuracy 81.04%**: every body has a recompiled counterpart and
+- **Function accuracy 81.07%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),

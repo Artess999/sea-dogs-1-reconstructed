@@ -825,18 +825,22 @@ void ENGINE::SetProjection(float fov, float width, float height, float centerX, 
 {
     m_centerX = centerX;
     m_centerY = centerY;
-    float tanHalfFov = (float)tan(1.5700001 - fov * 0.5);
-    m_projScale = tanHalfFov * width * 0.5f;
+    float halfFov = fov;
+    halfFov *= g_f_half;
+    float tanHalfFov = (float)tan(1.5700001f - halfFov);
+    m_projScale = (width * tanHalfFov) * g_f_half;
     m_tanHalfFov = tanHalfFov;
     float aspectRatio = height / width / tanHalfFov;
-    m_unk_9C44C = aspectRatio;
-    m_unk_9C450 = 1.0f / tanHalfFov;
-    m_unk_9C454 = 1.0f / aspectRatio;
+    m_planeScaleB = aspectRatio;
+    m_planeInvA = g_f_one_1 / tanHalfFov;
+    m_planeInvB = g_f_one_1 / aspectRatio;
 
-    float halfWidth = width * 0.5f;
+    float halfWidth = width;
+    halfWidth *= g_f_half;
     m_boundLeft = centerX - halfWidth - 0.05f;
     m_boundRight = halfWidth + centerX + 0.05f;
-    float halfHeight = height * 0.5f;
+    float halfHeight = height;
+    halfHeight *= g_f_half;
     m_boundTop = centerY - halfHeight - 0.05f;
     m_boundBottom = halfHeight + centerY + 0.05f;
 }

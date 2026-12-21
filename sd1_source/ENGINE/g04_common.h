@@ -39,6 +39,8 @@ extern SERVER g_server;            // 0x77DD28
 extern dword g_lightCache;         // 0x77DD20 (pointer to G10 ENGINE_LIGHT_CACHE)
 extern LOG_OBJECT *g_logPointer;   // 0x77DD24
 extern LAYER *g_layerList[0x400];  // 0x7C55DC
+extern const float g_f_one_1;      // 0x4312DC
+extern const float g_f_half;       // 0x43130C
 
 // Globals defined by this group (g04_data.cpp).
 extern char g_localErrorText[256];
