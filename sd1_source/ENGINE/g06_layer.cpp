@@ -71,8 +71,8 @@ LAYER::LAYER()
     m_layerMode = 0;
     m_unk_BD98 = 0;
 
-    memset(&m_unk_2CFC, 0, sizeof(m_unk_2CFC) + sizeof(m_defaultData) + sizeof(m_unk_2D04));
-    m_defaultData = g_gammaRamp;
+    memset(&m_layerData, 0, sizeof(m_layerData));
+    m_layerData.m_alphaRamp = (byte *)g_gammaRamp;
 }
 
 LAYER::~LAYER()

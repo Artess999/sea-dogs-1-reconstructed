@@ -68,9 +68,9 @@ void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE *node, int, int layerSlot)
 
     int i;
     LAYER *layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
-    int red = (int)(layer->m_lightR * layer->m_lightScale * 255.0f);
-    int green = (int)(layer->m_lightG * layer->m_lightScale * 255.0f);
-    int blue = (int)(layer->m_lightB * layer->m_lightScale * 255.0f);
+    int red = (int)(layer->m_layerData.m_lightR * layer->m_layerData.m_lightScale * 255.0f);
+    int green = (int)(layer->m_layerData.m_lightG * layer->m_layerData.m_lightScale * 255.0f);
+    int blue = (int)(layer->m_layerData.m_lightB * layer->m_layerData.m_lightScale * 255.0f);
     dword layerColor = (dword)(((red << 8) | green) << 8 | blue);
     color = layerColor;
 
@@ -399,9 +399,9 @@ void ENGINE_LIGHT_CACHE::InitLight(G10_LAYER_NODE *node, int layerSlot)
         return;
 
     LAYER *layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
-    int red = (int)(layer->m_lightR * layer->m_lightScale * 255.0f);
-    int green = (int)(layer->m_lightG * layer->m_lightScale * 255.0f);
-    int blue = (int)(layer->m_lightB * layer->m_lightScale * 255.0f);
+    int red = (int)(layer->m_layerData.m_lightR * layer->m_layerData.m_lightScale * 255.0f);
+    int green = (int)(layer->m_layerData.m_lightG * layer->m_layerData.m_lightScale * 255.0f);
+    int blue = (int)(layer->m_layerData.m_lightB * layer->m_layerData.m_lightScale * 255.0f);
     color = (dword)(((red << 8) | green) << 8 | blue);
 
     dword flags = node->u.f.flags;

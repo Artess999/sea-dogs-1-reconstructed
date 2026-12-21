@@ -285,11 +285,13 @@ differences are compiler tie-breaks and implementation-detail residues.
     `Release`, else `operator delete`). The function name is not present in
     reference strings; the semantic name/signature and the `m_texSlots`,
     `m_modelPtrs`/`m_modelFlags`, and COM field offsets remain consistent.
-  - `LAYER::LAYER` (`0x411830`) now matches the reference at 100%: the
-    constructor clears the contiguous `0x2CFC..0x2D1B` block (8 dwords:
-    `m_unk_2CFC`, `m_defaultData`, and `m_unk_2D04[6]`) with one `memset`
-    placed after the scalar zero stores, reproducing the reference
-    `rep stosd` scheduled after those stores. The class/constructor name
+  - `LAYER::LAYER` (`0x411830`) matches the reference at 100%: the
+    `0x2CFC..0x2D1B` render/light state returned by `GetLayerData()` is
+    modeled as `LAYER_DATA` (`m_alphaRamp`, `m_depthAlphaScale`,
+    `m_lightScale`, `m_lightR/G/B`, `m_fogColor`), cleared with one
+    `memset(&m_layerData, 0, sizeof(m_layerData))` after the scalar zero
+    stores and initialized with `m_alphaRamp = (byte *)g_gammaRamp`, matching
+    the reference `rep stosd` and pointer store. The class/constructor name
     matches the reference `LAYER::...` trace strings; field offsets verified.
   - `ENGINE_IDF::Open` (`0x4114B0`) now matches the reference at 100%: the
     `m_file == 0` and `ReadFile` failure paths use a shared cleanup label

@@ -989,9 +989,9 @@ void SERVER::Realize_Layers()
                 lpContext->SetProjection(layer->m_fov, width, height, centerX, centerY);
 
                 LAYER *c = m_cores[ci];
-                g_alphaRamp = ViewAddress<byte>((dword)c->m_defaultData);
-                lpContext->SetRenderState(34, c->m_unk_2D18);
-                SetClipScaleB(c->m_unk_2D04[0]);
+                g_alphaRamp = c->m_layerData.m_alphaRamp;
+                lpContext->SetRenderState(34, c->m_layerData.m_fogColor);
+                SetClipScaleB(reinterpret_cast<dword &>(c->m_layerData.m_depthAlphaScale));
                 ViewAs<ENGINE_G12_RENDERER>(lpContext)->SetupCamera(layer->m_vecA[0], layer->m_vecA[1],
                                                                     layer->m_vecA[2], layer->m_vecB[0],
                                                                     layer->m_vecB[1], layer->m_vecB[2]);

@@ -163,7 +163,7 @@ void *ENGINE_CORE_API::GetLayerData()
     if (idx < 0)
         return 0;
     LAYER *layer = g_server.m_layerPtrs[idx];
-    return &layer->m_unk_2CFC;
+    return &layer->m_layerData;
 }
 
 void ENGINE_CORE_API::ResetLayerLights()

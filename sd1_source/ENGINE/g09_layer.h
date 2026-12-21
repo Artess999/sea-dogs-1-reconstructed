@@ -113,6 +113,20 @@ struct ENGINE_EVENT_ENTRY
     int m_mask;          // +0x0C
 };
 
+// Layer render/light state returned by ENGINE_CORE_API::GetLayerData().
+// The pointer at +0x04 defaults to the gamma ramp and becomes g_alphaRamp.
+struct LAYER_DATA
+{
+    dword m_unk_00;           // +0x00 module-owned slot, cleared by the constructor
+    byte *m_alphaRamp;        // +0x04 default alpha/gamma ramp
+    float m_depthAlphaScale;  // +0x08 depth-alpha scale passed to SetClipScaleB
+    float m_lightScale;       // +0x0C
+    float m_lightR;           // +0x10
+    float m_lightG;           // +0x14
+    float m_lightB;           // +0x18
+    dword m_fogColor;         // +0x1C passed to D3DRS_FOGCOLOR (render state 34)
+};
+
 // The reference camera descriptor is 0x61 bytes: byte m_enabled at +0x5C is
 // followed by the unaligned float m_renderValue at +0x5D, so packing is required.
 #pragma pack(push, 1)
@@ -279,23 +293,7 @@ public:
     int m_watcherLimit;                  // +0x2058
     ENGINE_CAMERA_RECORD m_cameras[32];  // +0x205C..+0x2C7B
     int m_cameraIndexMap[32];            // +0x2C7C..+0x2CFB
-    dword m_unk_2CFC;                    // +0x2CFC
-    void *m_defaultData;                 // +0x2D00
-
-    union
-    {
-        dword m_unk_2D04[6];  // +0x2D04..+0x2D1B
-
-        struct
-        {
-            dword m_unk2D04_0;   // +0x2D04
-            float m_lightScale;  // +0x2D08
-            float m_lightR;      // +0x2D0C
-            float m_lightG;      // +0x2D10
-            float m_lightB;      // +0x2D14
-            dword m_unk_2D18;    // +0x2D18
-        };
-    };
+    LAYER_DATA m_layerData;              // +0x2CFC..+0x2D1B
 
     ENGINE_EVENT_ENTRY m_events[256];  // +0x2D1C..+0x3D1B
     int m_eventCount;                  // +0x3D1C
