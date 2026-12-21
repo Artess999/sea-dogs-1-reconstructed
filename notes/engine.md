@@ -254,7 +254,10 @@ differences are compiler tie-breaks and implementation-detail residues.
   - `ENGINE_SOUND_API::PlayMusic` (`0x402F30`) now reads the loading-trace
     flag from the reference `SERVER::m_logLoading` field (`g_server+0x49A70`,
     `0x7C7798`) instead of the separate reconstructed `g_traceEnabled` global.
-    The row is 100%; `?PlayMusic@ENGINE_SOUND_API@@UAEXPADPAX@Z` keeps the
+    The remaining users, `ENGINE_2D_API::CreateSprite` (`0x4011C0`) /
+    `LoadSprite` (`0x401160`) and `CSOUND::LoadSound` (`0x422E80`), use the
+    same field and the non-reference `g_traceEnabled` global was removed.
+    PlayMusic is 100%; `?PlayMusic@ENGINE_SOUND_API@@UAEXPADPAX@Z` keeps the
     reference `char *name, void *fromStart` signature.
   - `CSOUND` now reads the sound/music enable flags and volumes from
     `g_server.m_config` (`soundOff`, `musicOff`, `soundVolume`, `musicVolume`,
