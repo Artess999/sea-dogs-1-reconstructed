@@ -18,7 +18,7 @@ static dword G04_ReadU32(const byte *data)
 
 BOOL CALLBACK G04_DDrawEnumCallback(GUID *lpGUID, LPSTR lpDescription, LPSTR lpDriverName, LPVOID lpContext)
 {
-    ENGINE_CONTEXT *ctx = ViewAs<ENGINE_CONTEXT>(lpContext);
+    ENGINE *ctx = ViewAs<ENGINE>(lpContext);
     if (ctx->m_deviceCount != 0)
     {
         GUID *dst = &ctx->m_deviceGuids[ctx->m_deviceCount];
@@ -32,7 +32,7 @@ BOOL CALLBACK G04_DDrawEnumCallback(GUID *lpGUID, LPSTR lpDescription, LPSTR lpD
     return 1;
 }
 
-int ENGINE_CONTEXT::EnumerateDisplayDevices(char *namesBuffer)
+int ENGINE::EnumerateDisplayDevices(char *namesBuffer)
 {
     m_deviceCount = 0;
     m_deviceNames = namesBuffer;
@@ -41,7 +41,7 @@ int ENGINE_CONTEXT::EnumerateDisplayDevices(char *namesBuffer)
     return m_deviceCount;
 }
 
-int ENGINE_CONTEXT::ClearViewport()
+int ENGINE::ClearViewport()
 {
     if (m_surface0->IsLost() == DDERR_SURFACELOST || m_surface2->IsLost() == DDERR_SURFACELOST
         || m_surface1->IsLost() == DDERR_SURFACELOST)
@@ -58,7 +58,7 @@ int ENGINE_CONTEXT::ClearViewport()
     return m_viewport->Clear2(1, &rect, 3, 0, 0, 0);
 }
 
-char *ENGINE_CONTEXT::BeginFrame()
+char *ENGINE::BeginFrame()
 {
     if (m_surface0->IsLost() == DDERR_SURFACELOST || m_surface2->IsLost() == DDERR_SURFACELOST)
     {
@@ -87,24 +87,24 @@ char *ENGINE_CONTEXT::BeginFrame()
 
     if (m_device->BeginScene() == 0)
     {
-        ViewAs<ENGINE_CONTEXT>(this)->ReleaseLostTextures();
+        ViewAs<ENGINE>(this)->ReleaseLostTextures();
         m_renderCounter = 0;
         g_accumulatedArea = 0.0f;
     }
     return 0;
 }
 
-int ENGINE_CONTEXT::EndScene()
+int ENGINE::EndScene()
 {
     return m_device->EndScene();
 }
 
-void ENGINE_CONTEXT::FlipFrame()
+void ENGINE::FlipFrame()
 {
     if (m_device->EndScene() != 0)
         return;
 
-    ViewAs<ENGINE_CONTEXT>(this)->UpdateTextureCache();
+    ViewAs<ENGINE>(this)->UpdateTextureCache();
     g_depthFogScale = m_unk_9C4AC;
     if ((m_flags & 1) == 0)
     {
@@ -121,7 +121,7 @@ void ENGINE_CONTEXT::FlipFrame()
     }
 }
 
-void ENGINE_CONTEXT::FlipFrameSimple()
+void ENGINE::FlipFrameSimple()
 {
     if ((m_flags & 1) == 0)
     {
@@ -138,7 +138,7 @@ void ENGINE_CONTEXT::FlipFrameSimple()
     }
 }
 
-char *ENGINE_CONTEXT::LoadSprite(int *outIndex, const char *fileName)
+char *ENGINE::LoadSprite(int *outIndex, const char *fileName)
 {
     g_server.NotifyExclusiveLayer();
 
@@ -291,7 +291,7 @@ char *ENGINE_CONTEXT::LoadSprite(int *outIndex, const char *fileName)
     return g_localErrorText;
 }
 
-char *ENGINE_CONTEXT::CreateSprite(int *outIndex, const RECT *rect)
+char *ENGINE::CreateSprite(int *outIndex, const RECT *rect)
 {
     g_server.NotifyExclusiveLayer();
 
@@ -337,7 +337,7 @@ char *ENGINE_CONTEXT::CreateSprite(int *outIndex, const RECT *rect)
     return 0;
 }
 
-void ENGINE_CONTEXT::SetSpriteSystemLocked(int index, int locked)
+void ENGINE::SetSpriteSystemLocked(int index, int locked)
 {
     if (index < 0 || index >= 0x400)
         return;
@@ -349,7 +349,7 @@ void ENGINE_CONTEXT::SetSpriteSystemLocked(int index, int locked)
         m_spriteFlags[index] &= ~2u;
 }
 
-void ENGINE_CONTEXT::ReleaseSprite(int index)
+void ENGINE::ReleaseSprite(int index)
 {
     if (index < 0 || index >= 0x400)
         return;
@@ -369,7 +369,7 @@ void ENGINE_CONTEXT::ReleaseSprite(int index)
     m_sprites[index] = 0;
 }
 
-RECT *ENGINE_CONTEXT::GetSpriteRect(int index, RECT *outRect)
+RECT *ENGINE::GetSpriteRect(int index, RECT *outRect)
 {
     if (index >= 0 && index < 0x400 && m_sprites[index] != 0)
     {
@@ -399,7 +399,7 @@ RECT *ENGINE_CONTEXT::GetSpriteRect(int index, RECT *outRect)
     return outRect;
 }
 
-int ENGINE_CONTEXT::GetSpriteLineSize(int index)
+int ENGINE::GetSpriteLineSize(int index)
 {
     if (index < 0 || index >= 0x400)
         return 0;
@@ -415,7 +415,7 @@ int ENGINE_CONTEXT::GetSpriteLineSize(int index)
     return desc.lPitch;
 }
 
-void ENGINE_CONTEXT::DrawSpriteProjected(int index, float leftFrac, float topFrac, float rightFrac, int flags)
+void ENGINE::DrawSpriteProjected(int index, float leftFrac, float topFrac, float rightFrac, int flags)
 {
     if (index < 0 || index >= 0x400)
         return;
@@ -460,7 +460,7 @@ void ENGINE_CONTEXT::DrawSpriteProjected(int index, float leftFrac, float topFra
     m_surface1->Blt(&destRect, sourceSurface, &srcRect, bltFlags, 0);
 }
 
-void ENGINE_CONTEXT::DrawSpriteBlend(int destId, int srcId, RECT *destRect, RECT *srcRect, int flags)
+void ENGINE::DrawSpriteBlend(int destId, int srcId, RECT *destRect, RECT *srcRect, int flags)
 {
     if (destId >= 0x400)
         return;
@@ -504,7 +504,7 @@ void ENGINE_CONTEXT::DrawSpriteBlend(int destId, int srcId, RECT *destRect, RECT
     destSurface->Blt(destRect, srcSurface, srcRect, bltFlags | 0x1000000, 0);
 }
 
-void ENGINE_CONTEXT::DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect, dword flags)
+void ENGINE::DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect, dword flags)
 {
     if (srcId < 0 || srcId >= 0x400 || m_sprites[srcId] == 0)
         return;
@@ -559,7 +559,7 @@ void ENGINE_CONTEXT::DrawSpriteClipped(int srcId, RECT *destRect, RECT *srcRect,
     m_surface1->Blt(&dstCopy, sourceSurface, &srcCopy, bltFlags, 0);
 }
 
-void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect)
+void ENGINE::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *destRect)
 {
     if (destId >= 0 && (m_spriteFlags[destId] & 1) != 0)
         return;
@@ -700,7 +700,7 @@ void ENGINE_CONTEXT::BlendRawSprite(int destId, int srcId, RECT *srcRect, RECT *
     target->Unlock(0);
 }
 
-int ENGINE_CONTEXT::FillSprite(int index, dword color)
+int ENGINE::FillSprite(int index, dword color)
 {
     if (index < 0x400)
     {
@@ -717,7 +717,7 @@ int ENGINE_CONTEXT::FillSprite(int index, dword color)
     return 0;
 }
 
-void *ENGINE_CONTEXT::LockSprite(int id)
+void *ENGINE::SpriteLock(int id)
 {
     try
     {
@@ -766,7 +766,7 @@ void *ENGINE_CONTEXT::LockSprite(int id)
     }
 }
 
-int ENGINE_CONTEXT::UnlockSprite(int index, int)
+int ENGINE::UnlockSprite(int index, int)
 {
     int result = index;
     if (index < -1 || index >= 0x400)
@@ -792,7 +792,7 @@ int ENGINE_CONTEXT::UnlockSprite(int index, int)
     return result;
 }
 
-void *ENGINE_CONTEXT::LockScreen(int *outPitch)
+void *ENGINE::LockScreen(int *outPitch)
 {
     if (m_lockedScreen != 0)
         return m_lockedScreen;
@@ -807,7 +807,7 @@ void *ENGINE_CONTEXT::LockScreen(int *outPitch)
     return m_lockedScreen;
 }
 
-void ENGINE_CONTEXT::UnlockScreen()
+void ENGINE::UnlockScreen()
 {
     int result = (int)m_lockedScreen;
     if (result != 0)
@@ -817,12 +817,12 @@ void ENGINE_CONTEXT::UnlockScreen()
     }
 }
 
-int ENGINE_CONTEXT::IsScreenFlipped()
+int ENGINE::IsScreenFlipped()
 {
     return m_unk_9C370;
 }
 
-void ENGINE_CONTEXT::SetProjection(float fov, float width, float height, float centerX, float centerY)
+void ENGINE::SetProjection(float fov, float width, float height, float centerX, float centerY)
 {
     m_centerX = centerX;
     m_centerY = centerY;
@@ -842,7 +842,7 @@ void ENGINE_CONTEXT::SetProjection(float fov, float width, float height, float c
     m_boundBottom = halfHeight + centerY + 0.05f;
 }
 
-char *ENGINE_CONTEXT::LoadTexture(const char *fileName, int *outIndex)
+char *ENGINE::LoadTexture(const char *fileName, int *outIndex)
 {
     int index = 0;
     while (index < 0x800 && m_textures[index].m_data != 0)
@@ -890,14 +890,14 @@ char *ENGINE_CONTEXT::LoadTexture(const char *fileName, int *outIndex)
     return 0;
 }
 
-void ENGINE_CONTEXT::FreeTexture(int index)
+void ENGINE::FreeTexture(int index)
 {
     G04_TEXTURE_ENTRY *entry = &m_textures[index];
     operator delete(entry->m_data);
     entry->m_data = 0;
 }
 
-void *ENGINE_CONTEXT::GetTextureInfo(int index, dword *outA, dword *outB, dword *outC)
+void *ENGINE::GetTextureInfo(int index, dword *outA, dword *outB, dword *outC)
 {
     G04_TEXTURE_ENTRY *entry = &m_textures[index];
     *outA = entry->m_width;
@@ -906,11 +906,11 @@ void *ENGINE_CONTEXT::GetTextureInfo(int index, dword *outA, dword *outB, dword 
     return entry->m_data;
 }
 
-void ENGINE_CONTEXT::TextureSlotUnused(int index)
+void ENGINE::TextureSlotUnused(int index)
 {
 }
 
-int ENGINE_CONTEXT::BindTextureSlot(int slot, int textureIndex)
+int ENGINE::BindTextureSlot(int slot, int textureIndex)
 {
     G04_TEXTURE_ENTRY *entry = &m_textures[textureIndex];
     m_slots[slot].m_width = entry->m_width;
@@ -926,18 +926,18 @@ int ENGINE_CONTEXT::BindTextureSlot(int slot, int textureIndex)
     return 0;
 }
 
-char *ENGINE_CONTEXT::SetRenderState(int state, dword value)
+char *ENGINE::SetRenderState(int state, dword value)
 {
     HRESULT hr = m_device->SetRenderState((D3DRENDERSTATETYPE)state, value);
     return D3DErrorMessage(hr);
 }
 
-int ENGINE_CONTEXT::GetRenderState(int state, dword *out)
+int ENGINE::GetRenderState(int state, dword *out)
 {
     return m_device->GetRenderState((D3DRENDERSTATETYPE)state, out);
 }
 
-int ENGINE_CONTEXT::ReleaseSpriteDC(int index, HDC hdc)
+int ENGINE::ReleaseSpriteDC(int index, HDC hdc)
 {
     if (index < -1 || index >= 0x400)
         return index;
@@ -950,7 +950,7 @@ int ENGINE_CONTEXT::ReleaseSpriteDC(int index, HDC hdc)
     return m_surface1->ReleaseDC(hdc);
 }
 
-void *ENGINE_CONTEXT::GetSpriteDC(int index)
+void *ENGINE::GetSpriteDC(int index)
 {
     if (index < -1 || index >= 0x400)
         return 0;
@@ -966,19 +966,19 @@ void *ENGINE_CONTEXT::GetSpriteDC(int index)
     return (void *)hdc;
 }
 
-bool ENGINE_CONTEXT::SetGlobalParam(int index, dword value, float param)
+bool ENGINE::SetGlobalParam(int index, dword value, float param)
 {
     g_secondTextureScale = param;
     m_unk_90034[index] = value;
     return true;
 }
 
-int ENGINE_CONTEXT::SetTextureStageState(dword stage, dword type, dword value)
+int ENGINE::SetTextureStageState(dword stage, dword type, dword value)
 {
     return m_device->SetTextureStageState(stage, (D3DTEXTURESTAGESTATETYPE)type, value);
 }
 
-float *ENGINE_CONTEXT::ProjectToScreen(const float *world, float *screen)
+float *ENGINE::ProjectToScreen(const float *world, float *screen)
 {
     float dx = world[0] - m_camX;
     float dy = world[1] - m_camY;
@@ -991,7 +991,7 @@ float *ENGINE_CONTEXT::ProjectToScreen(const float *world, float *screen)
     return screen;
 }
 
-float *ENGINE_CONTEXT::UnprojectFromScreen(const float *screen, float *world)
+float *ENGINE::UnprojectFromScreen(const float *screen, float *world)
 {
     float invScale = 1.0f / m_projScale;
     float vx = (screen[0] - m_centerX) * invScale;

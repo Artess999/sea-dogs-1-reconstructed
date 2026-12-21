@@ -29,8 +29,8 @@ void RECT_F::Offset(float dx, float dy)
 // ---------------------------------------------------------------------------
 // 0x40C2F0: project and submit a batch of textured sprite quads.
 // ---------------------------------------------------------------------------
-void ENGINE_CONTEXT::DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, int count,
-                                     ENGINE_SPRITE_INSTANCE *sprites)
+void ENGINE::DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, int count,
+                             ENGINE_SPRITE_INSTANCE *sprites)
 {
     float invW = 1.0f / (float)gridWidth;
     float invH = 1.0f / (float)gridHeight;
@@ -150,7 +150,7 @@ void ENGINE_CONTEXT::DrawSpriteQuads(int, int textureId, int gridWidth, int grid
 // ---------------------------------------------------------------------------
 // 0x40C790: rebuild and upload the gamma ramp when the gamma value changes.
 // ---------------------------------------------------------------------------
-int ENGINE_CONTEXT::SetGamma(float gamma)
+int ENGINE::SetGamma(float gamma)
 {
     if (gamma == 1.0f && g_lastGamma == 1)
         return 0;
@@ -255,9 +255,9 @@ int FontTexturePage::CreatePageTexture(int slot, int width, int height, void *bi
     char name[256];
     wsprintfA(name, g_strFormatStringInt, m_faceKey, slot);
 
-    ENGINE_CONTEXT *g03 = ViewAs<ENGINE_CONTEXT>(lpContext);
-    ENGINE_CONTEXT *g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
-    int result = g03->CreateTextureResource(name, 1, width, height, 2, &m_textureBuffer[slot]);
+    ENGINE *g03 = ViewAs<ENGINE>(lpContext);
+    ENGINE *g04 = ViewAs<ENGINE>(lpContext);
+    int result = g03->CreateTexture(name, 1, width, height, 2, &m_textureBuffer[slot]);
     m_textureHandle[slot] = (dword)result;
     if (result < 0)
     {
@@ -540,7 +540,7 @@ int FontTexturePage::Load(const char *faceName, int pointSize, int flags)
 // 0x40D0B0: draw a text string with the GDI atlas font.
 int FontTexturePage::Draw(int x, int y, byte *text)
 {
-    ENGINE_CONTEXT *g03 = ViewAs<ENGINE_CONTEXT>(lpContext);
+    ENGINE *g03 = ViewAs<ENGINE>(lpContext);
     g03->BindTexture((int)m_textureHandle[0], 0);
     m_currentTextureHandle = m_textureHandle[0];
 

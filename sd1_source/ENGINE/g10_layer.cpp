@@ -8,7 +8,7 @@
 // ---------------------------------------------------------------------------
 
 // 0x415120: link childId below parentId at the end of the parent's child list.
-int ENGINE_LAYER::Link(long child_id, long parent_id)
+int LAYER::Link(long child_id, long parent_id)
 {
     try
     {
@@ -109,7 +109,7 @@ int ENGINE_LAYER::Link(long child_id, long parent_id)
 }
 
 // 0x415390: unlink childId from its parent and sibling chain.
-int ENGINE_LAYER::Unlink(long child_id)
+int LAYER::Unlink(long child_id)
 {
     try
     {
@@ -172,7 +172,7 @@ int ENGINE_LAYER::Unlink(long child_id)
 
         int next = child->u.f.nextSibling;
         prevNode->u.f.nextSibling = next;
-        int nextIndex = G10_Layer(this)->GetHandleSlot(next);
+        int nextIndex = GetHandleSlot(next);
         if (nextIndex >= 0 && nextIndex < m_entityCount && m_nodes[nextIndex])
         {
             int mapIndex = m_handleMap[next];
@@ -201,7 +201,7 @@ int ENGINE_LAYER::Unlink(long child_id)
 }
 
 // 0x4155A0: clear the chain list and fill it depth-first from rootId.
-int ENGINE_LAYER::Build_ChainList(long root_id)
+int LAYER::Build_ChainList(long root_id)
 {
     try
     {
@@ -223,7 +223,7 @@ int ENGINE_LAYER::Build_ChainList(long root_id)
 }
 
 // 0x415640: walk parent links from childId and return the root node id.
-int ENGINE_LAYER::FindRoot(long child_id)
+int LAYER::FindRoot(long child_id)
 {
     try
     {
@@ -300,7 +300,7 @@ int ENGINE_LAYER::FindRoot(long child_id)
 
 // 0x415820: recursively append rootId, its first child and the child's
 // following siblings to the chain list.
-int ENGINE_LAYER::Add_ChainNode(long root_id)
+int LAYER::Add_ChainNode(long root_id)
 {
     try
     {

@@ -424,7 +424,7 @@ long __cdecl API_BASE_CON::Send_Message(long _Message, long _Destination, long _
     try
     {
         if (m_nLayerIndex < 0)
-            result = (long)ViewAs<ENGINE_SERVER>(&g_server)->Transfer_Message((MESSAGE *)msg);
+            result = (long)ViewAs<SERVER>(&g_server)->Transfer_Message((MESSAGE *)msg);
         else
             result = (long)g_server.m_layerPtrs[m_nLayerIndex]->Transfer_Message((ENGINE_SERVER_MESSAGE *)msg);
     }
@@ -789,7 +789,7 @@ long API_BASE_CON::LinkEntity(long childId, long parentId)
     if (m_nLayerIndex < 0)
         return 0;
     LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)ViewAs<ENGINE_LAYER>(layer)->Link(childId, parentId);
+    return (long)layer->Link(childId, parentId);
 }
 
 long API_BASE_CON::UnlinkEntity(long childId)
@@ -797,7 +797,7 @@ long API_BASE_CON::UnlinkEntity(long childId)
     if (m_nLayerIndex < 0)
         return 0;
     LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)ViewAs<ENGINE_LAYER>(layer)->Unlink(childId);
+    return (long)layer->Unlink(childId);
 }
 
 long API_BASE_CON::ExecuteChain(long rootId)
@@ -821,7 +821,7 @@ void *API_BASE_CON::BuildChainList(dword rootId, void *outCount)
     if (m_nLayerIndex < 0)
         return 0;
     LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    ViewAs<ENGINE_LAYER>(layer)->Build_ChainList(rootId);
+    layer->Build_ChainList(rootId);
     if (outCount)
         *(dword *)outCount = layer->m_chainCount;
     return &layer->m_chain[0];
@@ -832,7 +832,7 @@ long API_BASE_CON::FindRoot(long childId)
     if (m_nLayerIndex < 0)
         return -1;
     LAYER *layer = g_server.m_layerPtrs[m_nLayerIndex];
-    return (long)ViewAs<ENGINE_LAYER>(layer)->FindRoot(childId);
+    return (long)layer->FindRoot(childId);
 }
 
 long API_BASE_CON::LoadFontPage(const char *faceName, long height, long style)

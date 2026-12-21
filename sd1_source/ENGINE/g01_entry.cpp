@@ -1,9 +1,9 @@
 #include "g01_types.h"
 #include "g_view.h"
 
-static ENGINE_SERVER *EngineServer()
+static SERVER *EngineServer()
 {
-    return ViewAs<ENGINE_SERVER>(&g_server);
+    return ViewAs<SERVER>(&g_server);
 }
 
 // ---------------------------------------------------------------------------

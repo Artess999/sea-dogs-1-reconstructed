@@ -164,7 +164,7 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
 // 0x41EF10 : SERVER::HardwareRestart
 // ---------------------------------------------------------------------------
 
-int ENGINE_SERVER::HardwareRestart()
+int SERVER::HardwareRestart()
 {
     try
     {
@@ -318,7 +318,7 @@ int ENGINE_SERVER::HardwareRestart()
 // 0x41F390 : SERVER::Init
 // ---------------------------------------------------------------------------
 
-int ENGINE_SERVER::Init(HWND hwnd)
+int SERVER::Init(HWND hwnd)
 {
     try
     {
@@ -653,7 +653,7 @@ int ENGINE_SERVER::LoadResourceByName(int type, const char *name)
         {
             if (m_logLoading)
                 G03_LogNoop(this, g_strLoadingTexture, name);
-            return lpContext->LoadTextureResource(name);
+            return lpContext->CreateTexture(name);
         }
         if (type == 1)
         {
@@ -782,7 +782,7 @@ int ENGINE_SERVER::SetErrorText(const char *text)
 // 0x420120
 // ---------------------------------------------------------------------------
 
-void ENGINE_SERVER::Realize()
+void SERVER::Realize()
 {
     try
     {
@@ -820,7 +820,7 @@ void ENGINE_SERVER::Realize()
 // 0x420220
 // ---------------------------------------------------------------------------
 
-void ENGINE_SERVER::Realize_Core()
+void SERVER::Realize_Core()
 {
     try
     {
@@ -928,7 +928,7 @@ static dword ReadTimestamp()
     return (dword)GetTickCount();
 }
 
-void ENGINE_SERVER::Realize_Layers()
+void SERVER::Realize_Layers()
 {
     try
     {
@@ -1149,13 +1149,12 @@ void ENGINE_SERVER::RenderCoreItem(int handle, int itemIndex)
 // 0x420D80
 // ---------------------------------------------------------------------------
 
-void ENGINE_SERVER::ProcessSystemMessages()
+void SERVER::ProcessSystemMessages()
 {
     try
     {
         for (int i = 0; i < m_eventCount; ++i)
-            ViewAs<SERVER>(this)->ProcessSystemMessageDirect(m_events[i].message, m_events[i].wParam,
-                                                             m_events[i].lParam);
+            ProcessSystemMessages_Direct(m_events[i].message, m_events[i].wParam, m_events[i].lParam);
 
         if (m_coreModule)
         {
@@ -1555,7 +1554,7 @@ int ENGINE_SERVER::FindResourceHandle(const char *argModule, const char *argData
 // 0x421770
 // ---------------------------------------------------------------------------
 
-void *ENGINE_SERVER::Transfer_Message(MESSAGE *message)
+void *SERVER::Transfer_Message(MESSAGE *message)
 {
     try
     {
@@ -1610,7 +1609,7 @@ void *ENGINE_SERVER::Transfer_Message(MESSAGE *message)
 // 0x421940
 // ---------------------------------------------------------------------------
 
-int ENGINE_SERVER::ProcessMessages()
+int SERVER::ProcessMessages()
 {
     try
     {

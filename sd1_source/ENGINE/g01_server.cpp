@@ -63,28 +63,28 @@ SERVER_API_4::~SERVER_API_4()
 }
 
 // ---------------------------------------------------------------------------
-// ENGINE_CONTEXT (global 0x906390).
+// ENGINE (global 0x906390).
 // ---------------------------------------------------------------------------
-ENGINE_CONTEXT::ENGINE_CONTEXT()  // 0x41e240
+ENGINE::ENGINE()  // 0x41e240
 {
 }
 
-ENGINE_CONTEXT::~ENGINE_CONTEXT()  // 0x41e280
+ENGINE::~ENGINE()  // 0x41e280
 {
 }
 
-// Virtual slot 1 of ENGINE_CONTEXT (reference 0x4088d0).
-const char *ENGINE_CONTEXT::SetDisplayMode(int mode, int width, int height, int depth, int flags, HWND hwnd)
+// Virtual slot 1 of ENGINE (reference 0x4088d0).
+const char *ENGINE::SetDisplayMode(int mode, int width, int height, int depth, int flags, HWND hwnd)
 {
     EngineRenderDevice *dev = reinterpret_cast<EngineRenderDevice *>(this);
     return dev->InitializeDirect3D(mode, width, height, depth, (dword)flags, hwnd);
 }
 
 // 0x4180a0: queue a rectangle/entity command through the render subsystem.
-dword ENGINE_CONTEXT::SendEntityCommand(dword vertices, int vertexCount, dword textureId)
+dword ENGINE::SendEntityCommand(dword vertices, int vertexCount, dword textureId)
 {
     m_renderCounter += (dword)(vertexCount / 3);
-    ViewAs<ENGINE_CONTEXT>(this)->BindTexture((int)textureId, 0);
+    ViewAs<ENGINE>(this)->BindTexture((int)textureId, 0);
 
     RENDER_DEVICE *dev = m_renderDevice;
     return dev->m_vtable->m_drawPrimitive(dev, 4, 0x1C4, vertices, (dword)vertexCount, 0x1C);
@@ -165,7 +165,7 @@ MCIERROR SERVER::PlayMovie(const char *fileName)
 
 // 0x41e820: process one system message directly (keyboard / mouse / MCI
 // notification).
-dword SERVER::ProcessSystemMessageDirect(dword msg, dword wParam, dword lParam)
+dword SERVER::ProcessSystemMessages_Direct(dword msg, dword wParam, dword lParam)
 {
     if (msg == WM_KEYDOWN)
     {
@@ -303,7 +303,7 @@ int SERVER::Execute()
 
         if (m_restartRequested)
         {
-            ViewAs<ENGINE_SERVER>(this)->HardwareRestart();
+            ViewAs<SERVER>(this)->HardwareRestart();
             return 0;
         }
 
@@ -313,16 +313,16 @@ int SERVER::Execute()
         if (m_unk_36B7C)
         {
             for (int i = 0; i < (int)m_messageCount; ++i)
-                ProcessSystemMessageDirect(m_messages[i].message, m_messages[i].wParam, m_messages[i].lParam);
+                ProcessSystemMessages_Direct(m_messages[i].message, m_messages[i].wParam, m_messages[i].lParam);
             m_messageCount = 0;
-            ViewAs<ENGINE_SERVER>(this)->Realize_Core();
+            ViewAs<SERVER>(this)->Realize_Core();
             return 0;
         }
 
         if (!m_frameActive)
         {
             for (int i = 0; i < (int)m_messageCount; ++i)
-                ProcessSystemMessageDirect(m_messages[i].message, m_messages[i].wParam, m_messages[i].lParam);
+                ProcessSystemMessages_Direct(m_messages[i].message, m_messages[i].wParam, m_messages[i].lParam);
             m_messageCount = 0;
             return 0;
         }
@@ -330,7 +330,7 @@ int SERVER::Execute()
         if (g_moviePlaying)
         {
             for (int i = 0; i < (int)m_messageCount; ++i)
-                ProcessSystemMessageDirect(m_messages[i].message, m_messages[i].wParam, m_messages[i].lParam);
+                ProcessSystemMessages_Direct(m_messages[i].message, m_messages[i].wParam, m_messages[i].lParam);
             m_messageCount = 0;
             return 0;
         }
@@ -415,7 +415,7 @@ int SERVER::Execute()
             throw;
         }
 
-        ENGINE_SERVER *owner = reinterpret_cast<ENGINE_SERVER *>(this);
+        SERVER *owner = reinterpret_cast<SERVER *>(this);
         owner->Realize();
         owner->ProcessSystemMessages();
         owner->ProcessMessages();

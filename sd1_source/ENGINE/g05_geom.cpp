@@ -87,7 +87,7 @@ static int ENGINE_GeomSubmeshSize(const ENGINE_GEOM_SUBMESH *mesh)
 }
 
 // 0x40ECD0: load a geometry resource into the cache.
-int ENGINE_CACHE::LoadFile(const char *fname, long pos)
+int GEOMETRY::LoadFile(const char *fname, long pos)
 {
     int index = (int)pos;
 
@@ -146,8 +146,8 @@ int ENGINE_CACHE::LoadFile(const char *fname, long pos)
         texName[cut] = 'f';
         texName[cut + 1] = 0;
 
-        ENGINE_CONTEXT *g03 = ViewAs<ENGINE_CONTEXT>(lpContext);
-        textureHandles[t] = g03->LoadTextureResource(texName);
+        ENGINE *g03 = ViewAs<ENGINE>(lpContext);
+        textureHandles[t] = g03->CreateTexture(texName);
         g03->BindTexture(textureHandles[t], 0);
         g_server.NotifyExclusiveLayer();
     }

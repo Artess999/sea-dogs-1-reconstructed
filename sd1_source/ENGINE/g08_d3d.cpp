@@ -45,7 +45,7 @@ char *EngineRenderDevice::InitializeDirect3D(int adapterIndex, int width, int he
 
     float wf = (float)width;
     float hf = (float)height;
-    ViewAs<ENGINE_CONTEXT>(this)->SetProjection(1.2272952f, wf - 1.0f, hf - 51.0f, wf * 0.5f - 0.5f, hf * 0.5f - 25.5f);
+    ViewAs<ENGINE>(this)->SetProjection(1.2272952f, wf - 1.0f, hf - 51.0f, wf * 0.5f - 0.5f, hf * 0.5f - 25.5f);
 
     m_gamma = 0;
     m_device = 0;
@@ -275,7 +275,7 @@ char *EngineRenderDevice::InitializeDirect3D(int adapterIndex, int width, int he
     caps2.dwCaps = 0x20001000;
     m_ddraw->lpVtbl->GetAvailableVidMem(m_ddraw, &caps2, &total, &m_vidMemCaps1000Free);
 
-    ViewAs<ENGINE_CONTEXT>(this)->InitTextureCache();
+    ViewAs<ENGINE>(this)->InitTextureCache();
 
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ZENABLE, 1);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ZWRITEENABLE, 1);
@@ -375,7 +375,7 @@ char *EngineRenderDevice::ResetDirect3D(int width, int height)
 
     float wf = (float)width;
     float hf = (float)height;
-    ViewAs<ENGINE_CONTEXT>(this)->SetProjection(1.2272952f, wf - 1.0f, hf - 51.0f, wf * 0.5f - 0.5f, hf * 0.5f - 25.5f);
+    ViewAs<ENGINE>(this)->SetProjection(1.2272952f, wf - 1.0f, hf - 51.0f, wf * 0.5f - 0.5f, hf * 0.5f - 25.5f);
 
     HRESULT hr;
     if ((m_flags & 1) == 0)
@@ -625,7 +625,7 @@ char *EngineRenderDevice::ResetDirect3D(int width, int height)
 // ---------------------------------------------------------------------------
 void EngineRenderDevice::ShutdownDirect3D()
 {
-    ViewAs<ENGINE_CONTEXT>(this)->ReleaseTextures();
+    ViewAs<ENGINE>(this)->ReleaseTextures();
 
     int i;
     for (i = 0; i < 0x800; ++i)

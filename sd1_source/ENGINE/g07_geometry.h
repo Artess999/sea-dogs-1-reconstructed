@@ -233,7 +233,7 @@ void GeometryNullStub4();  // 0x4066b0
 // Shared and scratch globals (reference addresses in comments).
 // ---------------------------------------------------------------------------
 
-extern ENGINE_CACHE g_geometryCache;  // 0x7c9388 (z_entry/G01)
+extern GEOMETRY g_geometryCache;  // 0x7c9388 (z_entry/G01)
 
 extern byte *g_geometryBitBuffer;  // 0x439e10
 extern int g_geometryBitPosition;  // 0x439e14

@@ -20,25 +20,29 @@ differences are compiler tie-breaks and implementation-detail residues.
 - Shared engine object definitions are consolidated: `ENGINE_SERVER_TYPES.h`
   owns `SERVER`/`ENGINE_SERVER`/`ENGINE_IDF`/`ENGINE_API_OBJECT`/`ENGINE_BASE`/
   `ENGINE_CONFIG`, `LOG_BASE`/`LOG_OBJECT`, font/sprite/cache types, geometry
-  records, `G04_*`, G12 renderer types, `EngineGeometry`, collision types,
-  `ENGINE`, `ENGINE_CONTEXT` and G03 texture descriptors; `g01_api_base.h`
+  records, `G04_*`, G12 renderer types, `GEOMETRY`/`EngineGeometry`, collision
+  types, `ENGINE` and G03 texture descriptors; `g01_api_base.h`
   owns the `IEngineApi`/`IRenderApi`/`ICoreApi`/`ISoundApi` interfaces;
-  `g03_sound.h` owns `CSOUND`; `g09_layer.h` owns `ENGINE_ENTITY`/`LAYER`;
-  `g10_render3d.h` defines `ENGINE_LAYER : public LAYER` for the reference
-  `ENGINE_LAYER::*` chain methods. Group headers include these definitions; a
-  duplicate-class scan over `sd1_source/ENGINE/*.h` reports zero duplicates.
+  `g03_sound.h` owns `CSOUND`; `g09_layer.h` owns `ENGINE_ENTITY`/`LAYER`
+  (including the reference `LAYER::Link`/`Unlink`/`Build_ChainList`/`FindRoot`/
+  `Add_ChainNode` chain methods); `g10_render3d.h` defines
+  `ENGINE_LAYER : public LAYER` for the remaining G10 chain helpers. Group
+  headers include these definitions; a duplicate-class scan over
+  `sd1_source/ENGINE/*.h` reports zero duplicates.
 - Reference layout checks for the consolidated types:
   - `LOG_OBJECT` is 0x1008 bytes (`g_mciVideo` follows `g_log` at
     `0x9a2c68 + 0x1008 = 0x9a3c70`).
   - `FontTextureCache`/`ENGINE_DATA_TABLE` is 0x424 bytes; `Initialize`
     (`0x4084d0`) clears `+0x0c..+0x41f` and writes `+0x420` (`g_dataTable`
     at `0x7c8900`, ending at `0x7c8d20`).
-  - `ENGINE_CONTEXT` ctor `0x41e240` calls `FontTextureCache::Initialize` at
+  - `ENGINE` (single class for the former `ENGINE_CONTEXT` and G11 renderer
+    views) ctor `0x41e240` calls `FontTextureCache::Initialize` at
     `+0x9c4b0` and writes vtable `0x431c90`; fields through `m_dataTable`
     (size 0x9c8d4) were offset-checked by a compiled probe (slots `+0x0c`,
     context textures `+0x90178`, device `+0x9c17c`, dimensions `+0x9c3f0`,
-    gamma/value `+0x9c4ac`).
-  - `ENGINE_CACHE` ctor `0x40ec50`/`LoadFile` `0x40ecd0`: 0x1000 records of
+    gamma/value `+0x9c4ac`); `#pragma pack(push, 4)` keeps the 4-byte vfptr
+    and clip-plane offsets despite the 8-byte clip doubles.
+  - `GEOMETRY` ctor `0x40ec50`/`LoadFile` `0x40ecd0`: 0x1000 records of
     0x13c, header count/total at `+0/+4`, clear/free fields at `+0x2c/+0x30/
     +0x40`; `G04_TRACK` keeps both matrix-name and `m_matrix[16]` views
     (translation at `+0x84..+0x8c`, light fields `+0x10..+0x20` from G10).
@@ -113,8 +117,8 @@ differences are compiler tie-breaks and implementation-detail residues.
 - Style fixes applied:
   - Added `sd1_source/ENGINE/g_view.h` (`ViewAs<T>(void*)` and
     `ViewAddress<T>(unsigned long)`) and replaced shared-global C-style cast
-    chains (`ENGINE_CONTEXT`, `ENGINE_SERVER`, `ENGINE_G12_RENDERER`,
-    `ENGINE_LIGHT_CACHE`, `ENGINE_CACHE`, `G04_CACHE`, `G04_INI_FILE`,
+    chains (`ENGINE`, `ENGINE_SERVER`, `ENGINE_G12_RENDERER`,
+    `ENGINE_LIGHT_CACHE`, `GEOMETRY`, `G04_CACHE`, `G04_INI_FILE`,
     `FontTextureCache`, `G10_*`, `LAYER` list views) with typed views.
   - `g02_server.cpp` `ProcessMessages` reads a typed `MESSAGE *`
     (`message->head.id`) instead of a raw `dword *` cursor.
@@ -138,12 +142,12 @@ differences are compiler tie-breaks and implementation-detail residues.
     variables and raw typed punning casts: none remain; only the documented
     pack pragma and the standard cleanup `goto` in `g09_layer.cpp` remain.
 - Functional review fixes against reference asm:
-  - `ENGINE_CORE_API::BindTextureSlot` now calls `ENGINE_CONTEXT::BindTextureSlot`
-    (`0x40B8B0`) instead of `ENGINE_CONTEXT::BindTexture` (`0x4251F0`).
-  - `ENGINE_SERVER::ProcessMessages` dispatches through `TransferMessage`
+  - `ENGINE_CORE_API::BindTextureSlot` now calls `ENGINE::BindTextureSlot`
+    (`0x40B8B0`) instead of `ENGINE::BindTexture` (`0x4251F0`).
+  - `SERVER::ProcessMessages` dispatches through `TransferMessage`
     (and thus the core module) instead of calling `ProcessSystemMessage`
     directly.
-  - `ENGINE_CACHE::LoadFile` now accounts the `+4` per-submesh pointer slot
+  - `GEOMETRY::LoadFile` now accounts the `+4` per-submesh pointer slot
     in `totalSize` (and `part->m_totalSize` / output allocation).
   - `ENGINE_RENDER_CACHE::AddColor` fixed the 16-bit packing shifts:
     green mask `0x3E0` main path packs 555 (`<<5` then `<<5`), green mask
@@ -157,7 +161,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   - `ENGINE_ERROR_STRING::Append` is now called through a typed
     `ENGINE_ERROR_STRING` view in Init/LoadResourceByName/SetErrorText/
     TransferMessage instead of duplicating the append logic.
-  - `ENGINE_CONTEXT::BindTexture` returns early on a cached stage match
+  - `ENGINE::BindTexture` returns early on a cached stage match
     without reissuing `SetTexture`, and the low-detail path advances the file
     pointer/source pixels as in the reference.
   - `ENGINE_SERVER::SetWorldState` preserves the reference's invalid-handle
@@ -242,14 +246,14 @@ differences are compiler tie-breaks and implementation-detail residues.
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (3.70%),
   `0x403db0` `EngineGeometry::LoadGeometry` (4.47%), `0x40ecd0`
-  `ENGINE_CACHE::LoadFile` (4.85%), `0x4168a0` `ENGINE_LIGHT_ITEM` ctor
-  (6.00%), `0x4251f0` `ENGINE_CONTEXT::BindTexture` (6.31%), `0x41d5a0`
+  `GEOMETRY::LoadFile` (4.85%), `0x4168a0` `ENGINE_LIGHT_ITEM` ctor
+  (6.00%), `0x4251f0` `ENGINE::BindTexture` (6.31%), `0x41d5a0`
   `ENGINE_G12_RENDERER::DrawMesh` (10.93%), `0x405c30`
   `GeometryScaleVector` (12.90%), `0x414500` `LAYER::AddEvent` (14.46%),
   `0x414cc0` `LAYER::UpdateCamera` (14.48%), `0x421ff0`
   `ENGINE_SERVER::MoveCoreZOrder` (14.58%), `0x40df20`
   `ENGINE_FONT_MANAGER::DrawText` (15.18%), `0x40b940`
-  `ENGINE_CONTEXT::BlendRawSprite` (16.56%), and factored helper layout.
+  `ENGINE::BlendRawSprite` (16.56%), and factored helper layout.
 - **`0x421f90` `ENGINE_SERVER::GetCoreVisual` (57.14%)**: the return value
   is now behaviourally exact (`&core->m_baseApi`, the 95-slot `VAPI` at
   `LAYER+0x0C`; it previously returned `&core->m_coreApi`, a 45-slot
@@ -267,7 +271,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   none is a missing game body:
   - `0x40d650` (40 B, code) = annotated `ENGINE_FONT_MANAGER::~ENGINE_FONT_MANAGER`;
   - `0x40e230` (46 B) = annotated `ENGINE_RENDER_CACHE::~ENGINE_RENDER_CACHE`;
-  - `0x40ec80` (66 B) = annotated `ENGINE_CACHE::~ENGINE_CACHE`;
+  - `0x40ec80` (66 B) = annotated `GEOMETRY::~GEOMETRY`;
   - `0x417f00` (21 B) = annotated `ENGINE_MCI_VIDEO::~ENGINE_MCI_VIDEO`;
   - `0x422c80` (17 B) = annotated `CSOUND::~CSOUND`;
   - `0x41656a` (2 B), `0x416e63` (2 B), `0x416e6e` (1 B), `0x41726a` (5 B),

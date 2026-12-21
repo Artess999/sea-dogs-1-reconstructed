@@ -37,10 +37,10 @@ static char g_eventData[4];
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
-    return new CAMERA_FOLLOW;
+    return new Camera;
 }
 
-dword CAMERA_FOLLOW::Init(void *apiPtr)
+dword Camera::Init(void *apiPtr)
 {
     VAPI *api = (VAPI *)apiPtr;
     g_log = api->GetLog();
@@ -105,7 +105,7 @@ dword CAMERA_FOLLOW::Init(void *apiPtr)
     return 1;
 }
 
-dword CAMERA_FOLLOW::Execute(dword time)
+dword Camera::Execute(dword time)
 {
     try
     {
@@ -558,7 +558,7 @@ dword CAMERA_FOLLOW::Execute(dword time)
     }
 }
 
-dword CAMERA_FOLLOW::ProcessMessage(dword Msg, dword wParam, dword lParam)
+dword Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
 {
     try
     {
@@ -840,7 +840,7 @@ dword CAMERA_FOLLOW::ProcessMessage(dword Msg, dword wParam, dword lParam)
     }
 }
 
-dword CAMERA_FOLLOW::ProcessMessage(LPBYTE pData)
+dword Camera::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;

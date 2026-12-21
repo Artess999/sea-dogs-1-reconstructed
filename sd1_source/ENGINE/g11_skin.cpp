@@ -3,16 +3,16 @@
 
 // ---------------------------------------------------------------------------
 // Canonical owners of the two reference calls used by this unit:
-//   0x4251F0 ENGINE_CONTEXT::BindTexture  (G03)
+//   0x4251F0 ENGINE::BindTexture  (G03)
 //   0x4101B0 G04_CACHE::GetTrack             (G04)
 // ---------------------------------------------------------------------------
 
 static int G11_BindTexture(ENGINE *self, int textureIndex, int stage)
 {
-    return reinterpret_cast<ENGINE_CONTEXT *>(self)->BindTexture(textureIndex, stage);
+    return self->BindTexture(textureIndex, stage);
 }
 
-static ENGINE_GEOMETRY_DATA *G11_FindGeometry(ENGINE_CACHE *cache, ENGINE_MESH_VERTEX **vertexStart,
+static ENGINE_GEOMETRY_DATA *G11_FindGeometry(GEOMETRY *cache, ENGINE_MESH_VERTEX **vertexStart,
                                               const word **indexStart, int geometryIndex, int meshIndex)
 {
     void *base = 0;
@@ -329,23 +329,23 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
 
     g_geometryCullFlag = header.flags & 1;
     if (g_geometryCullFlag)
-        m_device->SetRenderState(22, 1);
+        m_renderDeviceInterface->SetRenderState(22, 1);
     else
-        m_device->SetRenderState(22, 3);
+        m_renderDeviceInterface->SetRenderState(22, 3);
 
     for (int subIndex = 0; subIndex < header.submeshCount; ++subIndex)
     {
         ENGINE_SUBMESH &sub = header.submeshes[subIndex];
         G11_BindTexture(this, sub.textureIndex, subIndex);
-        m_device->SetTextureStageState((dword)subIndex, 2, sub.stageValue2);
-        m_device->SetTextureStageState((dword)subIndex, 3, sub.stageValue3);
-        m_device->SetTextureStageState((dword)subIndex, 1, sub.stageValue1);
+        m_renderDeviceInterface->SetTextureStageState((dword)subIndex, 2, sub.stageValue2);
+        m_renderDeviceInterface->SetTextureStageState((dword)subIndex, 3, sub.stageValue3);
+        m_renderDeviceInterface->SetTextureStageState((dword)subIndex, 1, sub.stageValue1);
     }
 
     m_processedTriangles += (dword)header.triangleCount;
-    m_device->DrawIndexedPrimitive(4, 0x2C4, g_geometryVertexBuffer, (dword)header.vertexCount, indexStart,
-                                   (dword)(3 * header.triangleCount), 28);
-    m_device->SetTextureStageState(1, 1, 1);
+    m_renderDeviceInterface->DrawIndexedPrimitive(4, 0x2C4, g_geometryVertexBuffer, (dword)header.vertexCount,
+                                                  indexStart, (dword)(3 * header.triangleCount), 28);
+    m_renderDeviceInterface->SetTextureStageState(1, 1, 1);
 }
 
 // ---------------------------------------------------------------------------
@@ -408,7 +408,7 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
         }
     }
 
-    m_device->SetRenderState(22, 1);
+    m_renderDeviceInterface->SetRenderState(22, 1);
 
     int outputVertexCount = 0;
     for (int triIndex = 0; triIndex < header.triangleCount; ++triIndex)
@@ -419,12 +419,12 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
             {
                 ENGINE_SUBMESH &sub = header.submeshes[s];
                 G11_BindTexture(this, sub.textureIndex, s);
-                m_device->SetTextureStageState((dword)s, 2, sub.stageValue2);
-                m_device->SetTextureStageState((dword)s, 3, sub.stageValue3);
-                m_device->SetTextureStageState((dword)s, 1, sub.stageValue1);
+                m_renderDeviceInterface->SetTextureStageState((dword)s, 2, sub.stageValue2);
+                m_renderDeviceInterface->SetTextureStageState((dword)s, 3, sub.stageValue3);
+                m_renderDeviceInterface->SetTextureStageState((dword)s, 1, sub.stageValue1);
             }
             m_processedTriangles += (dword)(outputVertexCount / 3);
-            m_device->DrawPrimitive(4, 0x2C4, g_clippedVertexBuffer, (dword)outputVertexCount, 28);
+            m_renderDeviceInterface->DrawPrimitive(4, 0x2C4, g_clippedVertexBuffer, (dword)outputVertexCount, 28);
             outputVertexCount = 0;
         }
 
@@ -608,15 +608,15 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
         {
             ENGINE_SUBMESH &sub = header.submeshes[s];
             G11_BindTexture(this, sub.textureIndex, s);
-            m_device->SetTextureStageState((dword)s, 2, sub.stageValue2);
-            m_device->SetTextureStageState((dword)s, 3, sub.stageValue3);
-            m_device->SetTextureStageState((dword)s, 1, sub.stageValue1);
+            m_renderDeviceInterface->SetTextureStageState((dword)s, 2, sub.stageValue2);
+            m_renderDeviceInterface->SetTextureStageState((dword)s, 3, sub.stageValue3);
+            m_renderDeviceInterface->SetTextureStageState((dword)s, 1, sub.stageValue1);
         }
         m_processedTriangles += (dword)(outputVertexCount / 3);
-        m_device->DrawPrimitive(4, 0x2C4, g_clippedVertexBuffer, (dword)outputVertexCount, 28);
+        m_renderDeviceInterface->DrawPrimitive(4, 0x2C4, g_clippedVertexBuffer, (dword)outputVertexCount, 28);
     }
 
-    m_device->SetTextureStageState(1, 1, 1);
+    m_renderDeviceInterface->SetTextureStageState(1, 1, 1);
 }
 
 // ---------------------------------------------------------------------------

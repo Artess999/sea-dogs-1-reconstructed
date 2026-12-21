@@ -50,7 +50,7 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
     strcpy(font->m_fontName, name);
     strcpy(font->m_fileName, fileName);
 
-    int handle = lpContext->LoadTextureResource(font->m_fontName);
+    int handle = lpContext->CreateTexture(font->m_fontName);
     font->m_textureHandle = handle;
     if (handle < 0)
     {
@@ -300,7 +300,7 @@ void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float *rect, const char *text,
     static const int s_states[3] = {23, 18, 17};
     static const int s_values[3] = {8, 1, 1};
 
-    ENGINE_CONTEXT *g04 = ViewAs<ENGINE_CONTEXT>(lpContext);
+    ENGINE *g04 = ViewAs<ENGINE>(lpContext);
     int results[3];
     dword oldValues[3];
     int i;

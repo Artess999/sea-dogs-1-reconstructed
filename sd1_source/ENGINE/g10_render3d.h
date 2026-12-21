@@ -26,7 +26,7 @@ class EngineGeometry;
 
 // ---------------------------------------------------------------------------
 // Geometry cache records (global object at 0x7C9388, viewed with its real
-// layout; the reconstructed ENGINE_CACHE declaration predates this layout).
+// layout; the reconstructed GEOMETRY declaration predates this layout).
 // ---------------------------------------------------------------------------
 
 // One cached geometry vertex (0x28 bytes).  Light passes at 0x416990 and
@@ -139,12 +139,7 @@ struct G10_LAYER_GROUP_STATE
 class ENGINE_LAYER : public LAYER
 {
 public:
-    // LAYER methods reconstructed in g10_layer.cpp.
-    int Link(long child_id, long parent_id);                           // 0x415120
-    int Unlink(long child_id);                                         // 0x415390
-    int Build_ChainList(long root_id);                                 // 0x4155A0
-    int FindRoot(long child_id);                                       // 0x415640
-    int Add_ChainNode(long root_id);                                   // 0x415820
+    // Remaining chain dependency/ordering methods reconstructed in g10_layer.cpp.
     int ExecuteChain(long rootId);                                     // 0x415A30
     int SetChainField(long rootId, int field, dword value, int mode);  // 0x415AB0
     int MoveInOrder(long id, int down);                                // 0x415B60
@@ -252,7 +247,7 @@ public:
 extern SERVER g_server;               // 0x77DD28 (defined by G01)
 extern LAYER *g_layerList[0x400];     // 0x7C55DC (defined by G01)
 extern LOG_OBJECT *g_logPointer;      // 0x77DD24 (defined by G01)
-extern ENGINE_CACHE g_geometryCache;  // 0x7C9388 (defined by z_entry.cpp)
+extern GEOMETRY g_geometryCache;      // 0x7C9388 (defined by z_entry.cpp)
 
 // Unique light-pass work counters (0x44D6EC, 0x44D6F0).
 extern int g_lightPassCounterA;
