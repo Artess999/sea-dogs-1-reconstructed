@@ -159,9 +159,9 @@ int *TWN_FONT::MeasureText(char *faceName, int size, int, const char *chars, int
 
 void TWN_FONT::BlendSurfaces(int destSurface, int sourceSurface)
 {
-    byte *src = m_api2d->LockSprite(sourceSurface);
+    dword *src = (dword *)m_api2d->LockSprite(sourceSurface);
     g_srcPitch = m_api2d->GetSpriteRect(sourceSurface, 0);
-    byte *dst = m_api2d->LockSprite(destSurface);
+    WORD *dst = (WORD *)m_api2d->LockSprite(destSurface);
     g_dstPitch = m_api2d->GetSpriteRect(destSurface, 0);
     g_blendFillColor = 0;
     if (m_api2d->IsScreenFlipped())
@@ -191,41 +191,35 @@ void TWN_FONT::BlendSurfaces(int destSurface, int sourceSurface)
     g_blendHeight = info.bottom;
     g_blendRow = 0;
 
-    byte *srcRow = src;
-    byte *dstRow = dst;
+    byte *srcRow = (byte *)src;
+    byte *dstRow = (byte *)dst;
     do
     {
-        byte *srcCur = srcRow;
+        dword *row = (dword *)srcRow;
         WORD *drow = (WORD *)dstRow;
         g_blendCol = 0;
         do
         {
-            dword p0 = *(dword *)srcCur;
-            dword p1 = *(dword *)(srcCur + g_srcPitch);
+            dword p0 = row[0];
+            dword p1 = *(dword *)((byte *)row + g_srcPitch);
             dword value = p1 | p0;
             if (value)
             {
-                if ((p0 & 0xFFFF0000) == 0)
-                    p0 |= g_blendFillColor << 16;
-                if ((p0 & 0xFFFF) == 0)
-                    p0 |= g_blendFillColor;
-                if ((p1 & 0xFFFF0000) == 0)
-                    p1 |= g_blendFillColor << 16;
-                if ((p1 & 0xFFFF) == 0)
-                    p1 |= g_blendFillColor;
+                // Fill zero 16-bit lanes with g_blendFillColor.
+                p0 |= (dword)((WORD) - (int)(bool)((p0 & 0xFFFF0000) == 0) & g_blendFillColor) << 16;
+                p0 |= (dword)((WORD) - (int)(bool)((p0 & 0xFFFF) == 0) & g_blendFillColor);
+                p1 |= (dword)((WORD) - (int)(bool)((p1 & 0xFFFF0000) == 0) & g_blendFillColor) << 16;
+                p1 |= (dword)((WORD) - (int)(bool)((p1 & 0xFFFF) == 0) & g_blendFillColor);
                 g_blendPixel0 = p0;
                 g_blendPixel1 = p1;
-                unsigned int ch = ((((g_blendPixel0 & 0x1F001F) + (g_blendPixel1 & 0x1F001F)) & 0xFF)
-                                   + ((((g_blendPixel0 & 0x1F001F) + (g_blendPixel1 & 0x1F001F)) >> 16) & 0xFF))
-                                  >> 2;
-                unsigned int sh =
-                    ((g_blendPixel0 >> g_blendShift[0]) & 0x1F001F) + ((g_blendPixel1 >> g_blendShift[0]) & 0x1F001F);
-                unsigned int bl = ((sh & 0xFF) + ((sh >> 16) & 0xFF)) >> 2;
-                value = (bl << g_blendShift[0]) | ch;
-                unsigned int gs = ((g_blendPixel0 >> 5) & g_blendGreenMask) + ((g_blendPixel1 >> 5) & g_blendGreenMask);
-                value |= (((gs + (gs >> 16)) >> 2) & g_blendGreenMask) << 5;
+                dword t = (g_blendPixel0 & 0x1F001F) + (g_blendPixel1 & 0x1F001F);
+                value = ((t & 0xFF) + ((t >> 16) & 0xFF)) >> 2;
+                t = ((g_blendPixel0 >> g_blendShift[0]) & 0x1F001F) + ((g_blendPixel1 >> g_blendShift[0]) & 0x1F001F);
+                value |= (((t & 0xFF) + ((t >> 16) & 0xFF)) >> 2) << g_blendShift[0];
+                t = ((g_blendPixel0 >> 5) & g_blendGreenMask) + ((g_blendPixel1 >> 5) & g_blendGreenMask);
+                value |= (((t + (t >> 16)) >> 2) & g_blendGreenMask) << 5;
             }
-            srcCur += sizeof(dword);
+            ++row;
             *drow++ = (WORD)value;
             ++g_blendCol;
         } while (g_blendWidth > g_blendCol);

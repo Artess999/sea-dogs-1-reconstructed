@@ -58,9 +58,9 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1865a bytes on both sides` |
-| reccmp Accuracy | **85.94%** |
-| reccmp Progress | **85.94%** |
+| `build_debug_vc6.py` `.text` parity | `0x1868a bytes on both sides` |
+| reccmp Accuracy | **85.98%** |
+| reccmp Progress | **85.98%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (210 `FUNCTION` markers) |
 | perfect function rows | 106 of 210 (104 rows below 100%) |
@@ -203,7 +203,7 @@ Rows below 70% (all verified as above):
 
 | Address | Function | Match |
 |---|---:|---:|
-| 0x1000ffe0 | `TWN_FONT::BlendSurfaces` | 26.83% |
+| 0x1000ffe0 | `TWN_FONT::BlendSurfaces` | 36.58% |
 | 0x1000fba0 | `TWN_2D::ProcessEvent` | 31.42% |
 | 0x10011a40 | `TWN_BlitImageRect` | 36.73% |
 | 0x10008850 | `TOWN::ProcessMessage` | 37.44% |
@@ -257,4 +257,4 @@ reccmp closure (Accuracy/Progress 100.00%).
 
 ## LIBC `_srand` closure restored (2026-12-20)
 
-The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TWN_SetTime` helper and module `dword_1001D030` duplicate were removed, and marker `0x10012414` is `LIBRARY _srand`. `reccmp` remains 210/210 Implemented, Accuracy/Progress 85.94%, 10/10 vtables 100%, `datacmp` 859/0, `verexp` empty; `.text` parity 0x1865a. `TWN_FONT::BlendSurfaces` uses byte-stride source/destination rows (`GetSpriteRect` returns the line pitch in bytes), matching the reference pixel loop. Missing-member scan and imports are clean; Rich residue is `0xc1c7b`/closure counts (`0x10000 66/63`, `0xa1fe8 85/80`).
+The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TWN_SetTime` helper and module `dword_1001D030` duplicate were removed, and marker `0x10012414` is `LIBRARY _srand`. `reccmp` remains 210/210 Implemented, Accuracy/Progress 85.98%, 10/10 vtables 100%, `datacmp` 859/0, `verexp` empty; `.text` parity 0x1868a. `TWN_FONT::BlendSurfaces` uses byte-stride source/destination rows (`GetSpriteRect` returns the line pitch in bytes); its zero-lane fill mask and shared temporary lane sums follow the reference branches, with the remaining gap being compiler register allocation/frame-pointer choice. Missing-member scan and imports are clean; Rich residue is `0xc1c7b`/closure counts (`0x10000 66/63`, `0xa1fe8 85/80`).
