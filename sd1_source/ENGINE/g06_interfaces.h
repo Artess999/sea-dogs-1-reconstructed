@@ -150,9 +150,6 @@ extern LOG_OBJECT *g_logPointer;
 extern dword g_lightCache;
 extern dword g_unk_7C75F0;
 
-// Shared owner globals (G03 owns the trace flag).
-extern dword g_traceEnabled;  // 0x7C7798 (G03)
-
 // G06-owned shared globals (defined in g06_layer.cpp).
 extern dword g_controlFlags;    // 0x7B4840
 extern dword g_activeEntityId;  // 0x7B54A8

@@ -2,7 +2,6 @@
 #include "g03_util.h"
 
 int g_traceLogFirstWrite = 1;
-dword g_traceEnabled;  // 0x7C7798 (G06 canonical name)
 
 // Empty varargs logging stub (reference 0x410B70 is a bare ret).
 void __cdecl G03_LogNoop(void *, const char *, ...)

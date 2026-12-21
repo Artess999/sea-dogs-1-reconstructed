@@ -61,7 +61,7 @@ dword CSOUND::InitDirectSound(HWND hwnd)
 int CSOUND::LoadSound(int variant)
 {
     g_server.NotifyExclusiveLayer();
-    if (g_traceEnabled)
+    if (g_server.m_logLoading)
     {
         const char *name = m_sounds[m_currentSound].m_fileName;
         if (name)

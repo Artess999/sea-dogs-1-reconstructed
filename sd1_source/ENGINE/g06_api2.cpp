@@ -16,7 +16,7 @@ void ENGINE_2D_API::BeginFrame()
 
 long ENGINE_2D_API::CreateSprite(RECT *rect)
 {
-    if (g_traceEnabled)
+    if (g_server.m_logLoading)
     {
         if (rect)
             Engine_Trace(&g_server, g_strCreatingSprite, rect->right - rect->left, rect->bottom - rect->top);
@@ -32,7 +32,7 @@ long ENGINE_2D_API::CreateSprite(RECT *rect)
 
 long ENGINE_2D_API::LoadSprite(const char *name)
 {
-    if (g_traceEnabled)
+    if (g_server.m_logLoading)
     {
         if (name)
             Engine_Trace(&g_server, g_strLoadingSprite, name);
