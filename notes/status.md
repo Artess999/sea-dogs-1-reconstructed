@@ -1,9 +1,9 @@
 # STATUS - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-19, first pass: functional identity; reccmp
-closure not reached yet). All **229/229** reccmp function rows are
-implemented/matched at row level (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **81.18%**; `datacmp` **1077 variables / 0 issues**;
+Status: **IN PROGRESS** (2026-12-22; reccmp closure not reached yet). All
+**229/229** reccmp function rows are implemented/matched at row level
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **82.33%**;
+`datacmp` **1077 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
 The target remains IN PROGRESS until reccmp closure. Rows below 100% are
@@ -17,12 +17,12 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.18%**, Progress **81.18%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 81 rows raw 100%, 160 rows below 100% |
+| `reccmp --nolib` | Accuracy **82.33%**, Progress **82.33%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 97 rows raw 100%, 144 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1077 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
-| `.text` | accepted/analysis parity `.text 0x1b2da bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
+| `.text` | accepted/analysis parity `.text 0x1b4fa bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
 | target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, `ldflags` = `[]`; `libs` unchanged (empty) |
 | source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (module strings/data), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
@@ -94,24 +94,35 @@ Catalogue/name decisions checked against the reference PE and PDB:
   (`0x50`), engine API slot tables. `g_field24088`/`g_field2563C`/
   `g_field25644` are typed `int *` pointers into the player record;
   `g_field25F28..4C` are 4-byte string buffers.
+- **Signatures and handlers:** panel `Init()`/`Start()` are `void` (matching
+  the canonical reference strings and their epilogues); `STATUS_DrawFrame`
+  and `CScroll::SetEnabled` are inline empty COMDAT helpers so the linker
+  folds them as in the reference, while `UI_PANEL::v8` is out-of-line
+  (non-COMDAT) and `v9` stays inline (folds with `CControl::OnNotify`).
+  Every `catch (int errorCode)` passes the caught value as
+  `AppendTrace((void *)errorCode)` and rethrows `throw 0;` (the reference
+  `__TI1H` int-0 throw); `catch (...)` keeps `throw;` (`(0, 0)` rethrow).
+  Folded PDB survivor names in the catalogue follow the current build:
+  `0x10001000` `?LoadState@Entity`, `0x10001010` `?Realize@Entity`,
+  `0x10001670` `?OnNotify@CControl`.
 - **Source-shape refinements in this pass:** `STATUS_IDF` ctor initializes
   only the reference-initialized fields; `STATUS_DATA::~STATUS_DATA` is a
   tail jump to `STATUS_IDF::~STATUS_IDF` (moved to `z_late.cpp`);
   `STATUS_IDF::FindField`, `STATUS_IDF::STATUS_IDF`, `STATUS_CutToken` are
   out-of-line in a different TU so callers emit the reference calls instead of
-  inlining; `CLogBook::Init/Start/SetCurrentQuest/ListPages/Realize/Execute/
-  ProcessMessage/NewPage/ButtonCallback/EditHelpCallback` have the reference
-  `try`/`catch (int e)` (`g_log->v01(&e)` + string) / `catch (...)` rethrow
-  handlers. `CScroll::UpdateThumb` calls the virtual `SetEnabled`
-  normally (no raw vtable cast); all raw pointer-in-int/cast hacks were
-  removed (`(void)` casts, `*(int *)` global hacks, `const_cast` only for
-  CutToken's const source return).
+  inlining; the panel methods have the reference `try`/`catch (int e)`
+  (`g_log->v01((void *)e)` + string) / `catch (...)` rethrow handlers.
+  `CScroll::UpdateThumb` calls the virtual `SetEnabled` normally (no raw
+  vtable cast); all raw pointer-in-int/cast hacks were removed (`(void)`
+  casts, `*(int *)` global hacks, `const_cast` only for CutToken's const
+  source return).
 - **Low-row residue evidence:** top low rows are
-  `STATUS_UI_WRAPPER::ProcessMessage` 21.5%, `CSStuff::ProcessMessage` 22.7%,
+  `STATUS_UI_WRAPPER::ProcessMessage` 21.5%, `CSStuff::ProcessMessage` 23.7%,
   `STATUS_FONT::BlendSurfaces` 24.7%, `STATUS_UI_MANAGER::Execute` 25.6%,
   `STATUS_UI_MANAGER::Dispatch` 25.9%, `STATUS_DrawText` 30.6%,
-  `CSGoods::Scroll_Tovar` 33.9%, `STATUS_UI_WRAPPER::ReleaseWidgets` 40.0%,
-  `ClipScreenRects` 41.0%, `STATUS::~STATUS` 42.2%, `STATUS::Realize` 43.1%.
+  `CSGoods::Scroll_Tovar` 33.1%, `STATUS_UI_WRAPPER::ReleaseWidgets` 40.0%,
+  `ClipScreenRects` 41.0%, `STATUS::~STATUS` 42.2%, `STATUS_CutToken` 44.7%,
+  `CLogBook::EditHelpCallback` 45.0%.
   These retain the full branch/call/field set; their differences are
   register allocation, branch layout and jump-table ordering. In particular
   `CSStuff::ProcessMessage` reference switch table has only cases

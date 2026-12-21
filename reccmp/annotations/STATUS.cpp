@@ -2191,10 +2191,10 @@ char g_crewAmountEmptyText[4];
 
 // Module functions.
 // FUNCTION: STATUS 0x10001000 SYMBOL
-// ?f2@Entity@@UAEKK@Z
+// ?LoadState@Entity@@UAEKK@Z
 
 // FUNCTION: STATUS 0x10001010 SYMBOL
-// ?CreateState@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEJKJ@Z
 
 // FUNCTION: STATUS 0x10001020 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
@@ -2242,16 +2242,16 @@ char g_crewAmountEmptyText[4];
 // ?v8@UI_PANEL@@UAEXK@Z
 
 // FUNCTION: STATUS 0x10001670 SYMBOL
-// ?v9@UI_PANEL@@UAEXXZ
+// ?OnNotify@CControl@@UAEXXZ
 
 // FUNCTION: STATUS 0x10001680 SYMBOL
 // ??1CLogBook@@QAE@XZ
 
 // FUNCTION: STATUS 0x100016c0 SYMBOL
-// ?Init@CLogBook@@UAEKXZ
+// ?Init@CLogBook@@UAEXXZ
 
 // FUNCTION: STATUS 0x10001c90 SYMBOL
-// ?Start@CLogBook@@UAEKXZ
+// ?Start@CLogBook@@UAEXXZ
 
 // FUNCTION: STATUS 0x10001db0 SYMBOL
 // ?SetCurrentQuest@CLogBook@@QAEKJ@Z
@@ -2395,10 +2395,10 @@ char g_crewAmountEmptyText[4];
 // ??1CSChest@@QAE@XZ
 
 // FUNCTION: STATUS 0x10006fd0 SYMBOL
-// ?Init@CSChest@@UAEKXZ
+// ?Init@CSChest@@UAEXXZ
 
 // FUNCTION: STATUS 0x10007470 SYMBOL
-// ?Start@CSChest@@UAEKXZ
+// ?Start@CSChest@@UAEXXZ
 
 // FUNCTION: STATUS 0x100075a0 SYMBOL
 // ?Stop@CSChest@@UAEKXZ
@@ -2431,10 +2431,10 @@ char g_crewAmountEmptyText[4];
 // ??1CSGoods@@QAE@XZ
 
 // FUNCTION: STATUS 0x10008130 SYMBOL
-// ?Init@CSGoods@@UAEKXZ
+// ?Init@CSGoods@@UAEXXZ
 
 // FUNCTION: STATUS 0x10008a80 SYMBOL
-// ?Start@CSGoods@@UAEKXZ
+// ?Start@CSGoods@@UAEXXZ
 
 // FUNCTION: STATUS 0x10008ba0 SYMBOL
 // ?Realize@CSGoods@@UAEKXZ
@@ -2479,13 +2479,13 @@ char g_crewAmountEmptyText[4];
 // ??1CSShip@@QAE@XZ
 
 // FUNCTION: STATUS 0x10009e20 SYMBOL
-// ?Init@CSShip@@UAEKXZ
+// ?Init@CSShip@@UAEXXZ
 
 // FUNCTION: STATUS 0x1000a8f0 SYMBOL
 // ?Stop@CSShip@@UAEKXZ
 
 // FUNCTION: STATUS 0x1000a900 SYMBOL
-// ?Start@CSShip@@UAEKXZ
+// ?Start@CSShip@@UAEXXZ
 
 // FUNCTION: STATUS 0x1000abb0 SYMBOL
 // ?DrawInfo@CSShip@@QAEXXZ
@@ -2515,10 +2515,10 @@ char g_crewAmountEmptyText[4];
 // ??1CSStuff@@QAE@XZ
 
 // FUNCTION: STATUS 0x1000bcb0 SYMBOL
-// ?Init@CSStuff@@UAEKXZ
+// ?Init@CSStuff@@UAEXXZ
 
 // FUNCTION: STATUS 0x1000cab0 SYMBOL
-// ?Start@CSStuff@@UAEKXZ
+// ?Start@CSStuff@@UAEXXZ
 
 // FUNCTION: STATUS 0x1000cc70 SYMBOL
 // ?GetSkills@CSStuff@@SGXJPAJ0@Z

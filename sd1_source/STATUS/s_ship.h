@@ -64,8 +64,8 @@ public:
     CSShip();
     ~CSShip();
 
-    virtual dword Init();
-    virtual dword Start();
+    virtual void Init();
+    virtual void Start();
 
     virtual dword Stop()
     {

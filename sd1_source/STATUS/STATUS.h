@@ -220,7 +220,10 @@ public:
     void SetRange(int pos, int minPos, int maxPos);
     virtual void Update();
     virtual dword ProcessMessage(int *point, dword event, dword x, dword y);
-    virtual void SetEnabled(dword enabled);
+
+    virtual void SetEnabled(dword)
+    {
+    }
 
     byte pad_17C[8];    // +0x17C .. +0x183
     int m_pos;          // +0x184
@@ -439,8 +442,8 @@ public:
 class UI_PANEL
 {
 public:
-    virtual dword Init() = 0;                     // slot 0
-    virtual dword Start() = 0;                    // slot 1
+    virtual void Init() = 0;                      // slot 0
+    virtual void Start() = 0;                     // slot 1
     virtual dword Stop();                         // slot 2
     virtual dword Ready();                        // slot 3
     virtual dword Realize() = 0;                  // slot 4
@@ -451,10 +454,7 @@ public:
 
     // Slots 8/9 are empty default stubs: no override, caller, or reference
     // name evidence, so the numbered placeholders stay.
-    virtual void v8(dword)
-    {
-    }  // slot 8
-
+    virtual void v8(dword);  // slot 8
     virtual void v9()
     {
     }  // slot 9
@@ -490,8 +490,8 @@ public:
     CLogBook();
     ~CLogBook();
 
-    virtual dword Init();
-    virtual dword Start();
+    virtual void Init();
+    virtual void Start();
     virtual dword Realize();
     virtual dword Execute(dword delta);
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
@@ -677,7 +677,10 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
 int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface, int id, int stateFlags,
                                    int buttonFlags, int callback, void *thisArg, STATUS_ITEM_DESC *desc,
                                    STATUS_UI_WRAPPER *wrapper);
-void __fastcall STATUS_DrawFrame(const char *app, const char *key, int surface);
+
+inline void __fastcall STATUS_DrawFrame(const char *app, const char *key, int surface)
+{
+}
 void __fastcall STATUS_SwitchScreen(int screen);
 int __fastcall STATUS_FileExists(const char *name);
 void __fastcall STATUS_LoadGoods(void);

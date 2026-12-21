@@ -881,8 +881,3 @@ dword CScroll::ProcessMessage(int *, dword, dword, dword)
 void CScroll::Update()
 {
 }
-
-// 0x100128E0
-void CScroll::SetEnabled(dword)
-{
-}

@@ -12,11 +12,6 @@
 #include "s_stuff.h"
 #include "message_cursor.h"
 
-// 0x100128E0 (empty helper folded with CScroll::SetEnabled)
-void __fastcall STATUS_DrawFrame(const char *app, const char *key, int surface)
-{
-}
-
 // 0x10004AB0
 void __fastcall STATUS_SwitchScreen(int screen)
 {
@@ -180,9 +175,9 @@ dword STATUS::Init(void *__api)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogStatusInit);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -233,9 +228,9 @@ dword STATUS::Execute(dword DeltaTime)
             }
             catch (int errorCode)
             {
-                g_log->AppendTrace(&errorCode);
+                g_log->AppendTrace((void *)errorCode);
                 g_log->AppendTrace(g_strLogStatusGetPlayer);
-                throw;
+                throw 0;
             }
             catch (...)
             {
@@ -297,9 +292,9 @@ dword STATUS::Execute(dword DeltaTime)
             }
             catch (int errorCode)
             {
-                g_log->AppendTrace(&errorCode);
+                g_log->AppendTrace((void *)errorCode);
                 g_log->AppendTrace(g_strLogStatusGetIslandInfo);
-                throw;
+                throw 0;
             }
             catch (...)
             {
@@ -357,9 +352,9 @@ dword STATUS::Execute(dword DeltaTime)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogStatusExecute);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -383,9 +378,9 @@ long STATUS::Realize(dword DeltaTime, long viewport_index)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogStatusRealize);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -420,9 +415,9 @@ dword STATUS::ProcessMessage(LPBYTE pMData)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogStatusProcessMessage);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -441,9 +436,9 @@ dword STATUS::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogStatusProcessMessage_0);
-        throw;
+        throw 0;
     }
     catch (...)
     {

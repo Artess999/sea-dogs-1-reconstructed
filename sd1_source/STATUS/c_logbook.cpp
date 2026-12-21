@@ -34,7 +34,9 @@ CLogBook::~CLogBook()
 }
 
 // 0x100016C0
-dword CLogBook::Init()
+#pragma inline_depth(0)
+
+void CLogBook::Init()
 {
     try
     {
@@ -110,13 +112,12 @@ dword CLogBook::Init()
         g_path->GetRectEx(g_strLogBook_10, g_strRectPirate, (int *)&m_nationRects[3], g_scaleXBase, g_scaleYBase);
         g_path->GetRectEx(g_strLogBook_11, g_strRectCivil, (int *)&m_nationRects[4], g_scaleXBase, g_scaleYBase);
         STATUS_GetIniRect(g_strLogBook_12, g_strRamka, -1, 0, 0, m_backgroundSurface, 0);
-        return 0;
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCLogBookInit);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -125,8 +126,10 @@ dword CLogBook::Init()
     }
 }
 
+#pragma inline_depth()
+
 // 0x10001C90
-dword CLogBook::Start()
+void CLogBook::Start()
 {
     try
     {
@@ -146,13 +149,12 @@ dword CLogBook::Start()
         m_wrapper->SetModal(0);
         m_wrapper->UpdateAll();
         m_rebuild = 1;
-        return 1;
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCLogBookStart);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -308,9 +310,9 @@ void CLogBook::ListPages(char *t)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCLogBookListPages);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -353,9 +355,9 @@ dword CLogBook::Realize()
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCLogBookRealize);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -381,9 +383,9 @@ dword CLogBook::Execute(dword delta)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCLogBookExecute);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -406,9 +408,9 @@ dword CLogBook::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCLogBookProcessMessage);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -467,9 +469,9 @@ dword CLogBook::NewPage(long delta)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCLogBookNewPage);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -528,9 +530,9 @@ dword __fastcall CLogBook::ButtonCallback(CButton *b, CLogBook *Temp)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCLogBookButtonCallback);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -578,9 +580,9 @@ dword __fastcall CLogBook::EditHelpCallback(CEdit *e, CLogBook *Temp)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCLogBookEditHelpCallback);
-        throw;
+        throw 0;
     }
     catch (...)
     {

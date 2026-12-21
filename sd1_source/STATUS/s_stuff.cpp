@@ -41,7 +41,7 @@ CSStuff::~CSStuff()
 }
 
 // 0x1000BCB0 (slot 0)
-dword CSStuff::Init()
+void CSStuff::Init()
 {
     try
     {
@@ -244,13 +244,12 @@ dword CSStuff::Init()
                 child->m_crewRatio = 1.0f;
             }
         }
-        return 1;
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSStuffInit);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -260,7 +259,7 @@ dword CSStuff::Init()
 }
 
 // 0x1000CAB0 (slot 1)
-dword CSStuff::Start()
+void CSStuff::Start()
 {
     try
     {
@@ -295,13 +294,12 @@ dword CSStuff::Start()
         m_editCrewHireOnTavern->SetText(buffer);
         m_wrapper->SetModal(0);
         m_rebuild = 1;
-        return 1;
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSStuffStart);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -400,9 +398,9 @@ void CSStuff::DrawSkills()
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSStuffDrawSkills);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -647,9 +645,9 @@ dword CSStuff::Realize()
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSStuffRealize);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -672,9 +670,9 @@ dword CSStuff::Execute(dword DeltaTime)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSStuffExecute);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -703,9 +701,9 @@ void CSStuff::FireCurrentOfficer()
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSStuffFireCurrentOfficer);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -798,9 +796,9 @@ dword CSStuff::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSStuffProcessMessage);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -844,9 +842,9 @@ void CSStuff::DrawCrew()
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSStuffDrawCrew);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -1057,9 +1055,9 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSStuffButtonCallback);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -1101,9 +1099,9 @@ void __fastcall CSStuff::EditHelpCallback(CEdit *e, char *Temp)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSStuffEditHelpCallback);
-        throw;
+        throw 0;
     }
     catch (...)
     {

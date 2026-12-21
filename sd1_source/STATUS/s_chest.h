@@ -36,8 +36,8 @@ public:
     CSChest();
     ~CSChest();
 
-    virtual dword Init();
-    virtual dword Start();
+    virtual void Init();
+    virtual void Start();
     virtual dword Stop();
     virtual dword Realize();
     virtual dword Execute(dword DeltaTime);

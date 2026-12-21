@@ -223,9 +223,9 @@ CSChest::~CSChest()
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSChestDestructor);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -235,7 +235,7 @@ CSChest::~CSChest()
 }
 
 // 0x10006FD0 (slot 0)
-dword CSChest::Init()
+void CSChest::Init()
 {
     try
     {
@@ -302,13 +302,12 @@ dword CSChest::Init()
         m_scroll->SetPageSize(m_editInventory->m_visibleLines);
         m_scroll->SetRange(0, 0, m_inventoryCount);
         g_path->GetRectEx(g_strSChest_9, g_strInvPictRect, (int *)&m_inventoryPictRect, g_scaleXBase, g_scaleYBase);
-        return 1;
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSChestInit);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -318,7 +317,7 @@ dword CSChest::Init()
 }
 
 // 0x10007470 (slot 1)
-dword CSChest::Start()
+void CSChest::Start()
 {
     try
     {
@@ -344,13 +343,12 @@ dword CSChest::Start()
         m_wrapper->UpdateAll();
         NewInventorySelect(m_selectedItem);
         m_rebuild = 1;
-        return 1;
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSChestStart);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -386,9 +384,9 @@ dword CSChest::Realize()
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSChestRealize);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -412,9 +410,9 @@ dword CSChest::Execute(dword DeltaTime)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSChestExecute);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -480,9 +478,9 @@ dword CSChest::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSChestProcessMessage);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -554,9 +552,9 @@ void __fastcall CSChest::ButtonCallback(CButton *b, char *Temp)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSChestButtonCallback);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -592,9 +590,9 @@ void CSChest::NewInventorySelect(long clikstr)
             }
             catch (int errorCode)
             {
-                g_log->AppendTrace(&errorCode);
+                g_log->AppendTrace((void *)errorCode);
                 g_log->AppendTrace(g_strLogLoadTextFromFile);
-                throw;
+                throw 0;
             }
             catch (...)
             {
@@ -607,9 +605,9 @@ void CSChest::NewInventorySelect(long clikstr)
             }
             catch (int errorCode)
             {
-                g_log->AppendTrace(&errorCode);
+                g_log->AppendTrace((void *)errorCode);
                 g_log->AppendTrace(g_strLogEditInvTextSetText);
-                throw;
+                throw 0;
             }
             catch (...)
             {
@@ -623,9 +621,9 @@ void CSChest::NewInventorySelect(long clikstr)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSChestNewInventorySelect);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -652,9 +650,9 @@ void __fastcall CSChest::EditInventoryCallback(CEdit *e, char *Temp)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSChestEditInventoryCallback);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -708,9 +706,9 @@ void CSChest::DrawInventory()
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCSChestDrawInventory);
-        throw;
+        throw 0;
     }
     catch (...)
     {

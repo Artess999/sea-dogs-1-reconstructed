@@ -26,8 +26,8 @@ public:
     CSGoods();
     ~CSGoods();
 
-    virtual dword Init();
-    virtual dword Start();
+    virtual void Init();
+    virtual void Start();
     virtual dword Realize();
     virtual dword Execute(dword DeltaTime);
     virtual dword ProcessMessage(LPBYTE pMData);

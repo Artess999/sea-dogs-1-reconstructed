@@ -29,9 +29,9 @@ dword CLogBook::SetCurrentQuest(long q)
     }
     catch (int errorCode)
     {
-        g_log->AppendTrace(&errorCode);
+        g_log->AppendTrace((void *)errorCode);
         g_log->AppendTrace(g_strLogCLogBookSetCurrentQuest);
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -119,6 +119,11 @@ dword UI_PANEL::Stop()
 {
     m_stopRequested = 1;
     return 1;
+}
+
+// 0x10001660
+void UI_PANEL::v8(dword)
+{
 }
 
 // 0x10001650
