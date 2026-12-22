@@ -175,9 +175,8 @@ void INTRO_TEXTBOX::SetText(const char *text)
     memset(m_text, 0, 0x1000);
     strncpy(m_text, text, len);
     m_text[len] = 0;
-    m_redraw = 0;
-    m_cursor = 0;
     m_topLine = 0;
+    m_cursor = 0;
     if (m_enabled)
         Update();
 }

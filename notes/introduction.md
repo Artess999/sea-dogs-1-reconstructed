@@ -5,15 +5,15 @@ matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
 `.text` accepted == analysis (`0xbff0`). `reccmp --nolib` reports Accuracy
-**89.67%**, Progress **89.67%**; **53 of 81** function rows are exact
-(100.00%), the remaining 28 rows are compiler register/scheduling/FP
+**89.74%**, Progress **89.74%**; **54 of 81** function rows are exact
+(100.00%), the remaining 27 rows are compiler register/scheduling/FP
 tie-breaks (no missing statements, handlers or bodies).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **89.67%**, Progress **89.67%**, Implemented **81/81** (53 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **89.74%**, Progress **89.74%**, Implemented **81/81** (54 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -103,7 +103,7 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 81 module bodies are implemented and matched. The 28 non-exact rows:
+All 81 module bodies are implemented and matched. The 27 non-exact rows:
 
 - `BlendSurfaces` 25.64% - short 16-bit mask/branchless arithmetic and typed
   row-pointer/pitch register allocation differ; formula/masks/behavior match.
@@ -129,7 +129,7 @@ All 81 module bodies are implemented and matched. The 28 non-exact rows:
   `HandleKey` 74.57%, `InputChar` 76.19%, `Update` 80.18%,
   `Setup` 83.84%, `~INTRO_FONT` 86.32%, `GetString` 86.83%,
   `LoadTextResource` 90.99%,
-  `CreateText` 91.07%, `LoadCachedImage` 93.75%, `SetText` 94.38% -
+  `CreateText` 91.07%, `LoadCachedImage` 93.75% -
   minor instruction scheduling / register allocation / stack-slot
   differences; all calls, branches, field offsets and data references
   match the reference.
