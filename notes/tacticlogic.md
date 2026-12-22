@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-16). First pass done: **38/38** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **160 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**;
-PE missed-method audit clean in the module code range. Thirty-one function
-rows are exact; seven rows are open compiler codegen tie-breaks (register
+PE missed-method audit clean in the module code range. Thirty function
+rows are exact; eight rows are open compiler codegen tie-breaks (register
 allocation, stack-slot colouring, branch scheduling and expression
 strength-reduction), with every reference call, branch, field offset, event
 and handler present.
@@ -14,7 +14,7 @@ and handler present.
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **97.17%**, Progress **97.17%**, Implemented **100.00% (38 / 38)** |
-| exact rows | **31 / 38** rows at 1.0 (incl. **5 / 5** vtables at 100.00%); 7 open rows listed below |
+| exact rows | **30 / 38** function rows at 1.0 + **5 / 5** vtables at 100.00%; 8 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **160 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x1000a0c0`, `TACTIC_IDF` `0x1000a0ec`, `TACTIC_SHIP_TIME` `0x1000a0f4`, `TACTIC_SHIP` `0x1000a0f8`, `TACTICLOGIC` `0x1000a11c` |
@@ -81,7 +81,7 @@ and handler present.
 | 0x10002740 | `TACTICLOGIC::f5` | `?f5@TACTICLOGIC@@UAEKKKK@Z` | 100 |
 | 0x10002790 | `TACTICLOGIC::ProcessMessage` | `?ProcessMessage@TACTICLOGIC@@UAEKPAUMESSAGE@@@Z` | 71.64 |
 | 0x10002870 | `TACTICLOGIC::f4` | `?f4@TACTICLOGIC@@UAEKKK@Z` | 100 |
-| 0x10002880 | `TACTICLOGIC::StartBattle` | `?StartBattle@TACTICLOGIC@@QAEHPBDPAD@Z` | 100 |
+| 0x10002880 | `TACTICLOGIC::StartBattle` | `?StartBattle@TACTICLOGIC@@QAEHPBDPAD@Z` | 92.52 |
 | 0x10002c30 | `TACTICLOGIC::LoadNames` | `?LoadNames@TACTICLOGIC@@QAEHXZ` | 98.23 (effective 100) |
 | 0x10002d70 | `TACTICLOGIC::LoadShips` | `?LoadShips@TACTICLOGIC@@QAEHXZ` | 83.59 |
 
@@ -115,17 +115,19 @@ Key layouts:
   `+0x04/+0x1c/+0x34`, float 1.0 at `+0x4c`, `-1` at `+0x50`, zero at
   `+0x54/+0x58`.
 - `TACTIC_SHIP : Entity` (0xa60 bytes) holds flags `+0xac`, time `+0xb0`,
-  previous-link pointer `+0x128`, link array `+0x12c`, body `+0x178`
-  (handle `+0x1bc`, fields `+0x1c4/+0x1c8/+0x1cc`), state at `+0x4d4`
-  (`m_ammoName[0x20]` at `+0x534`, remainder of the 0x2F0 state block and the
-  `+0x7C4` gap covered by `pad_554[0x298]` at `+0x554`), tables `+0xa58/+0xa5c`.
+  previous-link pointer `+0x128`, link array `+0x12c`, the shared
+  `PLAYER_PROFILE` body at `+0x178` (`m_nodeHandle` at `+0x1bc`,
+  `m_isPlayer`/`m_nation`/`m_rankNum` at `+0x1c4/+0x1c8/+0x1cc`), shared
+  `PLAYER_SHIP` state at `+0x4d4` (`m_ammoName[0x20]` at `+0x534`), shared
+  `PLAYER_SHIP_BLOCK_7C4` at `+0x7c4`, then tables `+0xa58/+0xa5c`.
 - `TACTICLOGIC : Entity` embeds one `TACTIC_IDF` at `+0x90`, five more at
   `+0x228a0`, the 0x550-byte result block at `+0x22350`, flags and counters
   through `+0xce040`; `g_result` and the global `g_allShips[16]` pointer table
   are the remaining module state.
-- The shared `COMMON_H` `VAPI` interface is used for engine calls;
-  `TACTIC_WORLD_INFO` is the local view of the config block returned by
-  `VAPI::GetGameConfig()` in `StartBattle`.
+- The shared `COMMON_H` `VAPI` interface is used for engine calls; the
+  `StartBattle` config block is the shared `ENGINE_CONFIG` returned by
+  `VAPI::GetGameConfig()`, and entity +0x50 link slots use the shared
+  `GAME_ENTITY_VIEW::m_owner` view.
 
 ## Residues (compiler codegen, all statements present)
 

@@ -11,6 +11,9 @@
 #include "api2d.h"
 
 #include "tactic_idf.h"
+#include "engine_config.h"
+#include "game_views.h"
+#include "player_types.h"
 
 // Time/calendar block embedded at +0xB0 of TACTIC_SHIP. 0x5C bytes.
 class TACTIC_SHIP_TIME
@@ -29,38 +32,6 @@ public:
     dword unk_50;              // +0x50
     dword unk_54;              // +0x54
     dword unk_58;              // +0x58
-};
-
-// The 0x338-byte body block at object +0x178.
-struct TACTIC_SHIP_BODY
-{
-    byte pad_178[0x44];          // +0x178 .. +0x1BB
-    long m_handle;               // +0x1BC
-    dword unk_1C0;               // +0x1C0
-    dword m_isLeader;            // +0x1C4
-    dword m_teamId;              // +0x1C8 team/side from the result message
-    dword m_classRating;         // +0x1CC scoreboard class value
-    dword m_experience;          // +0x1D0 scoreboard experience value
-    byte pad_1D4[0x338 - 0x5C];  // +0x1D4 .. +0x4AF
-};
-
-// The state prefix at object +0x4D4. m_ammoName spans the first 0x20 bytes of
-// the 0x290-byte ammunition slot; TACTIC_SHIP::pad_554 covers the remaining
-// bytes through +0x7C3 plus the +0x7C4..+0x7EB gap.
-struct TACTIC_SHIP_STATE
-{
-    byte pad_4D4[0x44];         // +0x4D4 .. +0x517
-    dword m_hullMax;            // +0x518
-    dword m_hullCurrent;        // +0x51C
-    byte pad_520[0x14];         // +0x520 .. +0x533
-    char m_ammoName[0x20];      // +0x534 .. +0x553 selected ammo goods name
-};
-
-// The 0x1C-byte link-state block at object +0xA3C.
-struct TACTIC_SHIP_TAIL
-{
-    dword unk_A3C;       // +0xA3C
-    byte pad_A40[0x18];  // +0xA40 .. +0xA57
 };
 
 // The 0xA60-byte ship logic object attached to a ship entity at +0x50 and
@@ -84,13 +55,14 @@ public:
     dword m_previousOwner;      // +0x128 previous link owner
     TACTIC_SHIP *m_links[8];    // +0x12C .. +0x14B
     byte pad_14C[0x2C];         // +0x14C .. +0x177
-    TACTIC_SHIP_BODY m_body;    // +0x178 .. +0x4AF
+    PLAYER_PROFILE m_body;      // +0x178 .. +0x4AF
     byte unk_4B0[0x24];         // +0x4B0 .. +0x4D3
-    TACTIC_SHIP_STATE m_state;  // +0x4D4 .. +0x553
-    byte pad_554[0x298];        // +0x554 .. +0x7EB rest of state block and pad_7C4
-    byte unk_7EC[0x50];         // +0x7EC .. +0x83B
-    byte unk_83C[0x200];        // +0x83C .. +0xA3B
-    TACTIC_SHIP_TAIL m_tail;    // +0xA3C .. +0xA57
+    PLAYER_SHIP m_state;        // +0x4D4 .. +0x7C3
+    PLAYER_SHIP_BLOCK_7C4 m_unk_7C4;  // +0x7C4 .. +0x7EB
+    byte unk_7EC[0x50];               // +0x7EC .. +0x83B
+    byte unk_83C[0x200];              // +0x83C .. +0xA3B
+    int m_slot;                       // +0xA3C
+    PLAYER *m_slots[6];               // +0xA40 .. +0xA57
     void *m_goods;              // +0xA58 goods table pointer
     void *m_items;              // +0xA5C items table pointer
 };
@@ -117,21 +89,6 @@ struct TACTIC_MESSAGE_BB8
     dword reserved;              // +0x10
     dword argument;              // +0x14
     TACTIC_RESULT_MESSAGE data;  // +0x18 .. +0x567
-};
-
-// Entity view with the +0x50 link slot.
-struct TACTIC_ENTITY
-{
-    byte pad_000[0x50];   // +0x00 .. +0x4F
-    TACTIC_SHIP *m_ship;  // +0x50
-};
-
-// Object returned by the world interface's v31 slot; only the flag byte at
-// +0x14 is consulted.
-struct TACTIC_WORLD_INFO
-{
-    byte unk_00[0x14];  // +0x00 .. +0x13
-    byte flags;         // +0x14
 };
 
 // The exported tactic-logic entity. 0xCE054 bytes.

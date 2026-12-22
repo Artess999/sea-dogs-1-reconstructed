@@ -12,7 +12,12 @@ struct ENGINE_CONFIG
     dword windowHeight;        // +0x08 (WINDOW_HEIGHT)
     dword bpp;                 // +0x0C (BPP)
     dword ddrawDevice;         // +0x10 (DDRAW_DEVICE / adapter index)
-    dword antialiasMode;       // +0x14 (ANTIALIAS_MODE)
+
+    union
+    {
+        dword antialiasMode;         // +0x14 (ANTIALIAS_MODE)
+        byte antialiasModeBytes[4];  // +0x14 byte view
+    };
     dword soundOnRaw;          // +0x18 (SOUND_ON)
     dword soundOff;            // +0x1C (inverse of SOUND_ON)
     dword musicOff;            // +0x20 (inverse of MUSIC_ON)

@@ -39,10 +39,10 @@ TACTIC_SHIP::TACTIC_SHIP()
     memset(unk_08C, 0, sizeof(unk_08C));
     m_previousOwner = 0;
     unk_088 = 0;
-    memset(&m_tail, 0, sizeof(m_tail));
+    memset(&m_slot, 0, sizeof(m_slot) + sizeof(m_slots));
     unk_084 = 3000;
-    m_body.m_classRating = 1;
-    m_tail.unk_A3C = (dword)-1;
+    m_body.m_rankNum = 1;
+    m_slot = -1;
 }
 
 void TACTIC_SHIP::SetTables(void *goods, void *items)
