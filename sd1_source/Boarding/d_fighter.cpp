@@ -229,7 +229,7 @@ void CBOARDING_FIGHTER::ChooseSpecial(int index)
     if (specialThresholdRaw > 0.699999988f)
         m_specialPowerThreshold = 0.699999988f;
     if (m_specialPowerThreshold <= 0.699999988f)
-        m_specialPowerThreshold = 0.710000038f;
+        m_specialPowerThreshold = 0.71f;
     AdjustWeights(m_attackWeights, index, 0.5f);
     ClampWeights(m_attackWeights, m_attackWeightMax, m_attackWeightMin);
     StartAction(index + 0x65, 0.0f, 0.200000003f, 1);
