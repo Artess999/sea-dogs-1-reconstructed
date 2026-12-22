@@ -37,9 +37,13 @@ Exit codes: 0 success, 1 no next item or operational error, 2 usage error.
 from __future__ import annotations
 
 import argparse
+import contextlib
+import hashlib
 import json
 import os
 import sys
+import tempfile
+import time
 from pathlib import Path
 from typing import Iterable
 
@@ -288,37 +292,81 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+@contextlib.contextmanager
+def queue_lock(queue_path: Path, timeout: float = 60.0):
+    """Serialize queue read-modify-write operations across parallel sessions."""
+    digest = hashlib.sha1(str(queue_path.resolve()).encode("utf-8")).hexdigest()[:16]
+    lock_path = Path(tempfile.gettempdir()) / f"sd1-method-queue-{digest}.lock"
+    handle = open(lock_path, "a+b")
+    try:
+        if handle.tell() == 0:
+            handle.write(b"\0")
+            handle.flush()
+        if os.name == "nt":
+            import msvcrt
+
+            deadline = time.monotonic() + timeout
+            while True:
+                try:
+                    handle.seek(0)
+                    msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError:
+                    if time.monotonic() >= deadline:
+                        raise QueueError(f"timed out waiting for queue lock {lock_path}")
+                    time.sleep(0.05)
+        else:
+            import fcntl
+
+            fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        yield
+    finally:
+        try:
+            if os.name == "nt":
+                import msvcrt
+
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+
+                fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+        finally:
+            handle.close()
+
+
 def main(argv: list[str] | None = None, root: Path | None = None) -> int:
     args = build_parser().parse_args(argv)
     base = Path(root) if root is not None else ROOT
     queue_path = args.queue or (base / "reports" / "method-queue.json")
     try:
-        if args.command == "refresh":
-            reports_dir = args.reports or (base / "reports" / "reccmp")
-            queue = refresh(
-                reports_dir,
-                queue_path,
-                canonical_modules(base),
-                matching=args.matching,
-            )
-            print(
-                f"{len(queue['items'])} methods below 100 "
-                f"({queue['metric']}) -> {queue_path}"
-            )
-        elif args.command == "next":
-            item = next_item(load_queue(queue_path))
-            if item is None:
-                print("no untaken method in the queue")
-                return 1
-            print(format_item(item))
-        elif args.command == "take-next":
-            print(format_item(take_next(queue_path)))
-        elif args.command == "mark":
-            item = mark(queue_path, args.item_id, taken=not args.untaken)
-            print(f"{item['id']} taken={str(item['taken']).lower()}")
-        elif args.command == "done":
-            item = mark_done(queue_path, args.item_id)
-            print(f"{item['id']} done={str(item['done']).lower()}")
+        with queue_lock(queue_path):
+            if args.command == "refresh":
+                reports_dir = args.reports or (base / "reports" / "reccmp")
+                queue = refresh(
+                    reports_dir,
+                    queue_path,
+                    canonical_modules(base),
+                    matching=args.matching,
+                )
+                print(
+                    f"{len(queue['items'])} methods below 100 "
+                    f"({queue['metric']}) -> {queue_path}"
+                )
+            elif args.command == "next":
+                item = next_item(load_queue(queue_path))
+                if item is None:
+                    print("no untaken method in the queue")
+                    return 1
+                print(format_item(item))
+            elif args.command == "take-next":
+                print(format_item(take_next(queue_path)))
+            elif args.command == "mark":
+                item = mark(queue_path, args.item_id, taken=not args.untaken)
+                print(f"{item['id']} taken={str(item['taken']).lower()}")
+            elif args.command == "done":
+                item = mark_done(queue_path, args.item_id)
+                print(f"{item['id']} done={str(item['done']).lower()}")
     except QueueError as error:
         print(f"method_queue: {error}", file=sys.stderr)
         return 1
