@@ -219,25 +219,30 @@ const char *DT_PATH::ResolveAt(const char *app, char *source)
 char *DT_PATH::GetString(const char *app, const char *key)
 {
     char expandedValue[1024];
-    GetPrivateProfileStringA(app, key, &g_iniDefaultValues[8], m_key, 0x400, m_dir);
-    ResolveIni(m_key);
-    ResolveAt(app, m_key);
+    char *value = m_key;
+    GetPrivateProfileStringA(app, key, &g_iniDefaultValues[8], value, 0x400, m_dir);
+    ResolveIni(value);
+    ResolveAt(app, value);
     expandedValue[0] = 0;
     unsigned int expandedLength = 0;
-    for (unsigned int i = 0; i < strlen(m_key) + 1; ++i)
+    if (value)
     {
-        char ch = m_key[i];
-        if (ch == '$')
+        for (unsigned int i = 0; i < strlen(value) + 1; ++i)
         {
-            strcat(expandedValue, m_language);
-            expandedLength = (unsigned int)strlen(expandedValue);
+            char ch = value[i];
+            if (ch == '$')
+            {
+                strcat(expandedValue, m_language);
+                expandedLength = (unsigned int)strlen(expandedValue);
+                expandedValue[expandedLength] = 0;
+            }
+            else
+            {
+                expandedValue[expandedLength++] = ch;
+                expandedValue[expandedLength] = 0;
+            }
         }
-        else
-        {
-            expandedValue[expandedLength++] = ch;
-        }
-        expandedValue[expandedLength] = 0;
+        strcpy(value, expandedValue);
     }
-    strcpy(m_key, expandedValue);
-    return m_key;
+    return value;
 }

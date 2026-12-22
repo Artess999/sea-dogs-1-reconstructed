@@ -7,9 +7,9 @@
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 90.83% / Progress 90.83%**, Implemented **100.00% (50/50)**.
-- 35 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
-- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa402 bytes on both sides`.
+- reccmp (nolib): **Accuracy 91.09% / Progress 91.09%**, Implemented **100.00% (50/50)**.
+- 36 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
+- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa422 bytes on both sides`.
 - datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
 - vtable: 4 vtables found, 100% match.
@@ -36,6 +36,10 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
 
 ## What changed in this pass
 
+- `GetString`: use the local `value = m_key` pointer, guard the expansion
+  with `if (value)`, and write the terminator inside each branch of the
+  `$`/literal split. This reproduces the reference's null-check block,
+  stack spill choice and `[edx+ebx]` index form; 86.83 -> 100.00.
 - `Init`: pass the `fonts.ini` font value straight into `sscanf` via
   `fontsPath->GetString(...)` so the reference push order matches, and assign the
   next/prev button `RECT` fields in `left, right, top, bottom` order; 93.41 -> 100.00.
@@ -164,7 +168,6 @@ Tried and reverted (did not improve instruction match):
 | 0x100042f0 | DT_PATH::DT_PATH | 100.00% | exact with literal backslash `strcat` |
 | 0x100043d0 | DT_PATH::ResolveIni | 64.31% | prologue/register layout and inlined ExtractToken block order |
 | 0x10004580 | DT_PATH::ResolveAt | 61.57% | register layout and `$` expansion loop ordering |
-| 0x100047f0 | DT_PATH::GetString | 86.83% | ESI/EDI push placement and `$` expansion loop |
 
 ## Missing CRT code closure restored (2026-12-18)
 
