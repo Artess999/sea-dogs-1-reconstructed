@@ -44,35 +44,32 @@ static void FillSurfaceDesc(DDSURFACEDESC2 *desc, int width, int height, int mip
 }
 
 // 0x424AF0
-int ENGINE::InitTextureCache()
+void ENGINE::InitTextureCache()
 {
     DDSCAPS2 caps;
     memset(&caps, 0, sizeof(caps));
     caps.dwCaps = DDSCAPS_TEXTURE;
-    DWORD total = 0;
-    DWORD freeMem = 0;
-    m_frameCounter = 0;
+    DWORD total;
+    DWORD freeMem;
     m_lowDetail = 0;
+    m_frameCounter = 0;
     m_ddraw->GetAvailableVidMem(&caps, &total, &freeMem);
-    int timeout = (int)((freeMem >> 10) / 10);
-    if (timeout < 300)
-        timeout = 300;
-    m_textureTimeout = timeout;
+    m_textureTimeout = (int)((freeMem >> 10) / 10);
+    if (m_textureTimeout < 300)
+        m_textureTimeout = 300;
 
     for (int i = 0; i < 2048; ++i)
     {
-        G03_TEXTURE_ENTRY *entry = &m_textureEntries[i];
-        strcpy(entry->m_name, g_emptyTextureName);
-        entry->m_width = 0;
-        entry->m_height = 0;
-        entry->m_usage = 0;
-        entry->m_pixelFormat = 0;
-        entry->m_lastUsedFrame = -1;
-        entry->m_data = NULL;
-        entry->m_surface = NULL;
-        entry->m_texture = NULL;
+        strcpy(m_textureEntries[i].m_name, g_emptyTextureName);
+        m_textureEntries[i].m_width = 0;
+        m_textureEntries[i].m_height = 0;
+        m_textureEntries[i].m_usage = 0;
+        m_textureEntries[i].m_pixelFormat = 0;
+        m_textureEntries[i].m_lastUsedFrame = -1;
+        m_textureEntries[i].m_data = NULL;
+        m_textureEntries[i].m_surface = NULL;
+        m_textureEntries[i].m_texture = NULL;
     }
-    return (int)strlen(g_emptyTextureName) + 1;
 }
 
 // 0x424BF0

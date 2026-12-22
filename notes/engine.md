@@ -740,17 +740,32 @@ differences are compiler tie-breaks and implementation-detail residues.
   output parameter (written from `desc.lPitch`) remain with signature
   `?LockScreen@ENGINE@@QAEPAXPAH@Z`. Accuracy/Progress is **81.49%**,
   Implemented **541/541**, 13/13 vtables 100%.
+- `ENGINE::InitTextureCache` (`0x424AF0`) now matches 100% (was 78.38%).
+  REA (`0x424AF0`..`0x424BE2`) confirms the complete behaviour and exposed
+  source-shape differences rather than a compiler tie-break: the `DWORD`
+  outputs `total`/`freeMem` are left uninitialized before
+  `GetAvailableVidMem`, `m_lowDetail` is cleared before `m_frameCounter`,
+  `m_textureTimeout` is assigned and then clamped in memory, and the reset
+  loop uses direct `m_textureEntries[i]` indexing (the local `entry` pointer
+  shifted VC6's induction base by 4 bytes). The reference returns no value
+  (the only caller at `0x409229` ignores EAX and the reference epilogue emits
+  no `strlen` recomputation; EAX merely retains the inlined `strcpy` length),
+  so the declaration/definition return type is `void` and the annotation
+  symbol is `?InitTextureCache@ENGINE@@QAEXXZ`. Naming recheck: no reference
+  string names `InitTextureCache` (it has no parameters); the canonical name
+  is retained. Accuracy/Progress is **81.57%**, Implemented **541/541**,
+  13/13 vtables 100%.
 
 ## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX /Ow`, default ICF)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.53%**, Progress **81.53%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 364 of 554 total rows (351 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **81.57%**, Progress **81.57%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 365 of 554 total rows (352 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2aeea bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2aeda bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |

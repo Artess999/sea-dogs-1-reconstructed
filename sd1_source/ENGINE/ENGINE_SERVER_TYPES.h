@@ -1465,7 +1465,7 @@ public:
     void SetGamma(float gamma);
     void DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, int count, ENGINE_SPRITE_INSTANCE *sprites);
     int GetFreeVideoMemory();
-    int InitTextureCache();
+    void InitTextureCache();
     int ReleaseTextures();
     int CreateTexture(const char *uni_name, int, int width, int height, int format, int *outDataIndex);
     int CreateTexture(const char *fname);
