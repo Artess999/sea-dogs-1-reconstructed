@@ -77,11 +77,9 @@ CEdit *MAP_2D::CreateTextPanel(int id, RECT *rc, MAP_FONT *font, const char *fon
         operator delete(panel);
         return 0;
     }
-    int index = m_widgetCount;
-    m_widgets[index] = panel;
-    CControl *slot = m_widgets[index];
-    m_widgetCount = index + 1;
-    slot->m_type = 2;
+    m_widgets[m_widgetCount] = panel;
+    m_widgets[m_widgetCount]->m_type = 2;
+    ++m_widgetCount;
     return panel;
 }
 
