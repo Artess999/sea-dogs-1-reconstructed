@@ -21,9 +21,9 @@ int RansackEditBox::Setup(int id, RECT *rc, int pageSize, int callback, int user
     m_rect = *rc;
     m_enabled = 1;
     m_callback = callback;
+    m_scrollPos = 0;
     m_pageSize = pageSize;
     m_userData = userData;
-    m_scrollPos = 0;
     m_scrollMin = 0;
     m_scrollMax = 0;
     m_scrollDown = 0;
