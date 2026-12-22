@@ -6,7 +6,7 @@ IDA-misnamed scalar deleting destructors (`TRAIL_POINT` `0x100017a0` and
 `TRAIL_PARTICLE` `0x10001c40`) = **47/47** catalogued module `FUNCTION`
 rows (`Implemented == function_count`); `datacmp` **35 variables / 0
 issues**; `verexp` empty; all **6 vtables 100%**; PE structural audit clean
-in the module code range. Thirty-one function rows are exact; sixteen
+in the module code range. Thirty-two function rows are exact; fifteen
 rows are open source-form/scheduling/register-allocation residues or the
 documented `BuildStrip` `int3` caveat. No raw pointer arithmetic, dummy
 variables, artificial volatility, inline assembly, cast chains or
@@ -33,8 +33,8 @@ uses those folded names.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.51%**, Progress **92.51%**, Implemented **100.00% (47 / 47)** |
-| exact rows | **31 / 47** function rows at 100% + **6 / 6** vtables at 100% (37 / 53 JSON function+vtable rows); 16 open function rows listed below |
+| `reccmp --nolib` | Accuracy **92.66%**, Progress **92.66%**, Implemented **100.00% (47 / 47)** |
+| exact rows | **32 / 47** function rows at 100% + **6 / 6** vtables at 100% (38 / 53 JSON function+vtable rows); 15 open function rows listed below |
 | `reccmp-datacmp --all --verbose` | **35 variables, 0 issues** (all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **6 tables, 100%**: `WATER_TRAIL_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `WATER_TRAIL_CORE` `0x1000a0f0`, `TRAIL_POINT` `0x1000a10c`, `TRAIL_PARTICLE` `0x1000a168`, `WATER_TRAIL` `0x1000a180` |
@@ -83,7 +83,7 @@ Module layout recovered from the reference:
 
 ## Non-exact function rows
 
-All 31 other function rows are exact 100% (base/Entity folded stubs, core
+All 32 other function rows are exact 100% (base/Entity folded stubs, core
 ctor/destructor/render/field setters, point/particle ctor/destructor/update,
 clip/line/projection helpers, `CopyXYZ`, `Eval` overloads,
 `IntersectClipVertices`, `ProjectVertexD10`, `FinishVertexFA0`,
@@ -107,7 +107,6 @@ deleting destructors and all six vtables). Remaining rows:
 | 0x100034d0 | `WATER_TRAIL::f4` | 99.42 | One scheduling line: alpha `fsubr` moved across the service method setup; same sequence/colors/rendering. |
 | 0x10003740 | `WATER_TRAIL::Realize` | 89.47 | Field-load/store order and register choice remain; fixed to load `m_core.m_4108` from **`m_4C84->f11C`** (previous wrong `m_4C80->f118`) and to use the reference if/else layout. |
 | 0x100038a0 | `WATER_TRAIL::UpdateTrail` | 61.20 | Register allocation/stack layout (`delta`/zero/p0/chosen) and matrix-term scheduling remain; fixed particle life init to reference **`1000000.0f`** (not 15000), matched matrix output term order, and moved `m_particles[0]` accesses to the reference direct form. Logic and all fields match. |
-| 0x10003d10 | `WATER_TRAIL::ResetTrail` | 93.10 | Local `v` stack-slot spill shifts four loop instructions; arithmetic and iteration count (301 steps, `speed` 30000..100) match. |
 
 ## Verification notes
 

@@ -205,9 +205,8 @@ void WATER_TRAIL::ResetTrail()
     int count = 301;
     do
     {
-        ship = shipEntity;
-        ship->x = shipX - backDistance * ship->speed * sinHeading * 0.001f;
-        ship->z = shipZ - backDistance * ship->speed * cosHeading * 0.001f;
+        shipEntity->x = shipX - (backDistance * shipEntity->speed) * sinHeading * 0.001f;
+        shipEntity->z = shipZ - (backDistance * shipEntity->speed) * cosHeading * 0.001f;
         UpdateTrail(100);
         backDistance -= 100.0f;
         --count;
