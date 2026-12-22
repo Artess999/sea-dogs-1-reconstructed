@@ -3,30 +3,30 @@
 Status: **IN PROGRESS** (2026-12-18). First pass done: **42 / 42** module
 bodies implemented and matched (`Implemented == function_count`), `datacmp`
 **14 variables / 0 issues**, `verexp` empty, all **5 vtables 100%**, and the PE
-missed-method audit is clean in the module code range. **32 / 42** function rows
+missed-method audit is clean in the module code range. **33 / 42** function rows
 are raw exact (100.00%) including all Entity/base/IDF/ctor/dtor/export bodies;
-10 rows remain compiler codegen/layout residues (source-shape/FPU/register and
+9 rows remain compiler codegen/layout residues (source-shape/FPU/register and
 stack-slot tie-breaks, listed below). All reference calls, switch arms, fields,
 strings, event formats and data bytes are present. Overall reccmp accuracy is
-now **96.23%**.
+now **96.44%**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.23%**, Progress **96.23%**, Implemented **100.00% (42 / 42)** |
-| exact rows | **32 / 42** raw 100%; **5 / 5** vtables at 100.00%; 10 open rows listed below |
+| `reccmp --nolib` | Accuracy **96.44%**, Progress **96.44%**, Implemented **100.00% (42 / 42)** |
+| exact rows | **33 / 42** raw 100%; **5 / 5** vtables at 100.00%; 9 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **14 variables, 0 issues**: `g_months[12]`, `g_month_jan..dec`, `g_deadOne`; 96 `STRING` markers cover the module literal block |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `ZOMBI_BASE` `0x1000c0c0`, `Entity` `0x1000c0ec`, `ZOMBI_IDF` `0x1000c110`, `ZOMBI` `0x1000c120`, `ZOMBI_CORE` `0x1000c14c` |
-| `.text` | ref virtual **`0xaadc`**, accepted/analysis **`0xaa88`**; analysis parity `.text 0xaa88` on both sides |
+| `.text` | ref virtual **`0xaadc`**, accepted/analysis **`0xaaa8`**; analysis parity `.text 0xaaa8` on both sides |
 | `.rdata` | ref **`0xb0e`**, accepted **`0xb0e`** (analysis **`0xb1e`** with debug directory); module vtables at the reference addresses/order and 100% by symbol; the compiler literal constant pool at `0x1000c178..0x1000c240` differs in emission order/placement (see Residues / open review items) |
 | `.data` | ref **`0x25b8`**, accepted/analysis **`0x2598`**; module initialized block **`0x1000d030..0x1000d477` (`0x448` bytes) is byte-identical to ref**, including month pointer table/names, dead `int = 1` at `0x1000d0cc`, all 96 code literals in reference order and the 12 `"%s"` fscanf literals; remaining `0x20` delta is CRT closure |
 | `.reloc` | ref **`0xac6`**, accepted/analysis **`0xa6c`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447) + RTM `VC98\LIB`, `/ML`; 4 module objects `0x0b/8447` match ref; RTM CRT `0xa1fe8` 8168; Rich **LIB-DIFF** (ref 8 entries / ours 7; ref-only `0x0c1c7b` product 12 build 7291 x1; count diffs `0x10000` 49/48, `0xa1fe8` 77/74; module objects 4/4 match) |
 | target row | `tools/recon/targets.json`: `cflags` `["/Od","/Og","/Oi","/Ot","/Oy","/Ob1","/Gs","/Gy","/Ow"]`; `/Ob2` was tested and rejected: it inlined `ZOMBI_IDF::ReadHeader`, `ZOMBI::IsFacing` and `ZOMBI::~ZOMBI` and dropped the corresponding rows/vtable slots (Implemented < 42/42); `/Ob1` keeps all 42 bodies and matches the reference dtor/ReadHeader/IsFacing boundaries |
 | source layout | four TUs matching the four module objects: `a_base.cpp` (month `.data` globals + `g_deadOne`, `ZOMBI_BASE`), `b_idf.cpp` (`ZOMBI_IDF`, `CalcDistance` `__stdcall`, `CreateEntity`), `c_logic.cpp` (`ZOMBI` ctor/dtor, `Init`, `ProcessMessage`, `f5`), `d_ai.cpp` (`Execute`, `CheckPathPoint`, `ScanZombies`, `ScanMen`, `IsFacing`, `AvoidCollisions`, `SelectPathPoint`, `UpdateAI`, `Realize`, `SetRingActions`, `AddTrajectoryPoint`, `f4`, `LoadActions`, `LoadSounds`) |
-| analysis parity | `.text 0xaa88 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target zombi`) |
+| analysis parity | `.text 0xaaa8 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target zombi`) |
 | structure audit | module range `0x10001000..0x10004fc0`: **no `code`/`unclassified`/`strong` spans**; `structure_only_strong: []`; `structure_only_outside` has only 3 weak starts: `0x10003e10` (Realize switch-table base), `0x10006b01` and `0x10009558` (CRT); every span in the module range is absent/padding/data; all 35 unexplained spans are CRT at `>= 0x10008947` |
 | `blindspots` | 204 inventory procedures: 203 annotated at start, 1 documented-unannotated (`0x10003e1c`, the Realize case-index data table documented in the catalogue header); **blind: 0**, `gap-unexplained: 2 (0 with non-padding bytes)` (CRT padding), Ghidra 180 / 176 same-start / 28 IDA-only / 0 Ghidra-only; 3 outside-IDA starts, **0 strong** |
 | annotations lint | `annotations_lint.py reccmp\annotations\zombi.cpp --strict` clean (exit 0) |
@@ -104,7 +104,7 @@ IDA left `sub_` names, so call operands align.
 | 0x10002620 | `IsFacing` | `?IsFacing@ZOMBI@@QAEHH@Z` | 100 |
 | 0x100026b0 | `AvoidCollisions` | `?AvoidCollisions@ZOMBI@@QAEHXZ` | 66.73 |
 | 0x10002e60 | `SelectPathPoint` | `?SelectPathPoint@ZOMBI@@QAEHXZ` | 100 |
-| 0x10002fa0 | `UpdateAI` | `?UpdateAI@ZOMBI@@QAEXK@Z` | 91.18 |
+| 0x10002fa0 | `UpdateAI` | `?UpdateAI@ZOMBI@@QAEXK@Z` | 100 |
 | 0x100032e0 | `Realize` (slot 3) | `?Realize@ZOMBI@@UAEKK@Z` | 86.86 |
 | 0x10003e80 | `SetRingActions` | `?SetRingActions@ZOMBI@@QAEXHHHH@Z` | 100 |
 | 0x10003f10 | `f4` (slot 4, collision/key hook) | `?f4@ZOMBI@@UAEKKK@Z` | 72.28 |
@@ -200,22 +200,14 @@ tie-breaks under `/Od /Og /O1-style /Ob1`:
    non-overlapping scalar slots and keeps some branch values in registers, plus
    x87 scheduling/argument spawn order. Declaration scope/order and float vs
    double variants were tested; all-float function-scope locals are best.
-6. **`ZOMBI::UpdateAI` 91.18**: all 4 helper calls (`CheckPathPoint`,
-   `ScanZombies`, `ScanMen`, `AvoidCollisions`), ring fallback, speech,
-   `IsFacing`, turn-state flags, angle increments and final velocity
-   application present; frame/stack slots and early locals now match the
-   reference. Residual is global register allocation of the literal `1`
-   (reference keeps it in `edi` from the top; ours starts at the `v10` store
-   and uses `edi` for `rand()`), plus tail-merged x87 stores on the angle
-   turn branches and the corresponding jump offsets.
-7. **`ZOMBI::Realize` 86.86**: top-time locals, direct action-speed/ring
+6. **`ZOMBI::Realize` 86.86**: top-time locals, direct action-speed/ring
    expressions, signed/unsigned branch tests, `char` increment-before-modulo
    cast, `m_22E40` branch order, final action comparisons and sab-flag loop
    order now match the reference much more closely; residual is the top
    register assignment order, pursuit x87 fwd/side spill order and scheduling,
    and a few constant-register role assignments (`edi`/`ebp` for 1/2/21.0).
    Additional top-statement/type reorders did not improve beyond this.
-8. **`ZOMBI::f4` 72.28**: all 5 `v32` trace calls (`start,probe1`,
+7. **`ZOMBI::f4` 72.28**: all 5 `v32` trace calls (`start,probe1`,
    `start,probe2`, `start,baseHigh`, `start,baseLow`, `low,baseLow`; same
    `{land_sector+5228,-1}` trace), `GetAsyncKeyState(0xDD)` guard,
    `v73`/`v75`/`v42`/`v40` lookup, six probes and timer `900`/decrement/`v26`
@@ -227,12 +219,12 @@ tie-breaks under `/Od /Og /O1-style /Ob1`:
    staging slots), while `tmp[3]` reproduces the reference frame `0x80`.
    Residual is local-slot order (`tmp` after `baseLow`, `low` at the end vs
    reference order) and call-argument spawn/scheduling.
-9. **`ZOMBI::LoadActions` 90.12**: all IDF opens/FindField lookups (same
+8. **`ZOMBI::LoadActions` 90.12**: all IDF opens/FindField lookups (same
    literal order and duplicate `"anim_file"`), `traktir_man.idf`/`null` flag,
    action-name table and 4 `sscanf` per record present; residual is local
    register roles (`this`/IDF base) and loop layout. The emitted `.data`
    literal block is byte-identical to the reference.
-10. **Open review item - `.rdata` compiler literal pool**: compiler probes show
+9. **Open review item - `.rdata` compiler literal pool**: compiler probes show
     the reference really uses double constants (`fmul ds:dbl_...`), not
     promoted `float` literals: VC6 emits `00 00 00 c0 cc cc d4 3f` for
     `0.325f` promoted to double, while ref has `00 00 00 cc cc cc d4 3f`

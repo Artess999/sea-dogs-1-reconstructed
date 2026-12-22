@@ -394,16 +394,14 @@ void ZOMBI::UpdateAI(dword delta)
 
     if (m_stepTrigger)
     {
+        m_model->angle += 0.052359879f;
         m_needPathPoint = 1;
         m_stepTrigger = 0;
-        m_model->angle += 0.052359879f;
     }
 
     if (m_needPathPoint)
     {
-        dword randomValue = (dword)rand();
-        dword tickCount = GetTickCount();
-        srand(randomValue * tickCount % m_id);
+        srand((dword)rand() * GetTickCount() % m_id);
         int selectedPoint = SelectPathPoint();
         m_pathPointIndex = (dword)selectedPoint;
         if (selectedPoint == m_lastPathPointIndex)
@@ -480,16 +478,16 @@ void ZOMBI::UpdateAI(dword delta)
                 {
                     if (avoidDirection == 1 || avoidDirection < 0)
                     {
-                        m_avoidDirection = 1;
                         m_model->angle = m_model->angle + (int)(((unsigned int)~steerFlags >> 1) & 1) * 0.057119869f;
+                        m_avoidDirection = 1;
                     }
                 }
                 else
                 {
                     if (avoidDirection == 2 || avoidDirection < 0)
                     {
-                        m_avoidDirection = 2;
                         m_model->angle = m_model->angle - (int)(((unsigned int)~steerFlags >> 2) & 1) * 0.057119869f;
+                        m_avoidDirection = 2;
                     }
                 }
             }
