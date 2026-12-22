@@ -486,7 +486,7 @@ dword SAIL::ProcessMessage(LPBYTE pData)
             m_maxX = boxSize;
             m_maxY = boxSize;
             m_maxZ = boxSize;
-            m_sailAngle = (float)m_cloth->GetAngle();
+            m_sailAngle = m_cloth->GetAngle();
             m_flags = 0x59;
             m_context = (void *)&m_cloth->m_active;
             unsigned int matrixIndex;

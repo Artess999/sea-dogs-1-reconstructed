@@ -137,12 +137,12 @@ void SAIL_CLOTH::UpdateWind(float, float)
     }
 }
 
-double SAIL_CLOTH::GetAngle()
+float SAIL_CLOTH::GetAngle()
 {
     float length = sqrt(m_normalX * m_normalX + m_normalZ * m_normalZ);
     if (length == 0.0f)
         return 0.0f;
-    double angle = acos(m_normalZ / length);
+    float angle = (float)acos(m_normalZ / length);
     return angle;
 }
 

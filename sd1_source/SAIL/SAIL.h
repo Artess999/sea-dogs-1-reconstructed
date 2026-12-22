@@ -221,7 +221,7 @@ public:
     void UpdateLevel(unsigned int level);
     void RandomWind();
     void UpdateWind(float, float);
-    double GetAngle();
+    float GetAngle();
 
     SAIL_ACTIVE m_active;          // +0x04
     SAIL_ACTIVE m_next;            // +0x20
