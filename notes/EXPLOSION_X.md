@@ -1,21 +1,16 @@
 # EXPLOSION_X - first round record
 
-Status: **IN PROGRESS** (2026-12-17). First pass done: **46/46** module bodies
-implemented and matched; `datacmp` **9 variables / 0 issues**; `verexp` empty;
-all seven vtables 100%; Rich set identical (`COMPILER-MATCH`, 7 module
-objects); PE structural audit clean in the module range. Forty-five rows are
-exact / effective 100; the one open row is a compiler register/schedule
-tie-break (`EXPLOSION_X::ProcessMessage` 0.8537), with every reference
-statement, call, constant, branch and handler present. `EnsureTextures`,
-`EXPLOSION_X_ITEM::Realize`, `EXPLOSION_X_SPARK::Init` and
-`EXPLOSION_X_MANAGER::Add` are closed to raw 100; `ProcessMessage` improved from
-0.7904 to 0.8537 with a clean `for (;;)` search form.
+Status: **DONE** (2026-12-22): `reccmp --nolib` Accuracy **100.00%**,
+Progress **100.00%**, Implemented **46 / 46**. All 46 module bodies are exact
+or effective 100; `datacmp` **9 variables / 0 issues**; `verexp` empty; all
+seven vtables 100%; Rich set identical (`COMPILER-MATCH`, 7 module objects);
+PE structural audit clean in the module range.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.68%**, Progress **99.68%**, Implemented **46 / 46** (45 exact/effective; 1 non-effective row below 1.0) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **46 / 46** (all rows exact/effective 100) |
 | `datacmp --all --verbose` | **9 variables, 0 issues**: `g_texture`, `s_particle_names`, `g_particle0`, `g_particle1`, `g_particle2`, `g_particle3`, `g_particle4`, `g_manager`, `g_registry` — all MATCH |
 | `verexp` | empty (exit 0) |
 | `vtable` | **7 tables, 100%** (`0x10007098`, `0x100070c4`, `0x100070e8`, `0x100070ec`, `0x1000711c`, `0x10007158`, `0x10007160`) |
@@ -78,7 +73,7 @@ CRT `LIBRARY` markers.
 | 0x100012f0 | `g_manager` atexit thunk (`jmp ??1MANAGER`) | `$CRT_CPP_Initializer(4)` (`$E2`) | 100 |
 | 0x10001300 | `EXPLOSION_X` scalar deleting dtor (deletes groups + array) | `??_EEXPLOSION_X@@UAEPAXI@Z` | 100 |
 | 0x10001370 | `EXPLOSION_X::Init` (api, service context 2, registry, flags `0x11`) | `?Init@EXPLOSION_X@@UAEKPAX@Z` | 100 |
-| 0x100013e0 | `EXPLOSION_X::ProcessMessage` (msg 0x0E / reserved 0x0C -> find/add group, Activate) | `?ProcessMessage@EXPLOSION_X@@UAEKPAUMESSAGE@@@Z` | **0.8537** |
+| 0x100013e0 | `EXPLOSION_X::ProcessMessage` (msg 0x0E / reserved 0x0C -> find/add group, Activate) | `?ProcessMessage@EXPLOSION_X@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x100014e0 | `EXPLOSION_X::Realize(delta)` (group updates + `g_manager.Update(delta*0.001)`) | `?Realize@EXPLOSION_X@@UAEKK@Z` | 100 |
 | 0x10001560 | `EXPLOSION_X::f4` (group draws + `g_manager.Render(service)`) | `?f4@EXPLOSION_X@@UAEKKK@Z` | 100 |
 | 0x100015b0 | `EXPLOSION_X_ITEM` ctor (owner + parent=0) | `??0EXPLOSION_X_ITEM@@QAE@PAVEXPLOSION_X_MANAGER@@@Z` | 100 |
@@ -181,20 +176,15 @@ markers and MATCH in `datacmp`.
 
 ## Residues (compiler tie-breaks only; no missing statements/calls/handlers)
 
-- `EXPLOSION_X::ProcessMessage` **0.8537**: same message head/origin copy,
-  group search, grow/realloc/new path and `Activate` call. The clean
-  `for (;;)` search with a local `groups` base alias and `size` removes the old
-  extra `cmp edi,eax` guard, but VC6 still hoists the `groups = m_groups` load
-  before the `test/jbe` guard (reference loads `edx` after it), keeps the
-  grow-path `size` in `eax` (`shl`/`push edx`) instead of reference
-  `lea edx,[eax*4]` + reload `eax=[esi+0x160]`, and orders the shared
-  `Activate` tail with `m_api` in `ecx` and `m_groups` reloaded into `edx`
-  instead of reference `edx` base / `eax` api / `ecx` origin. All branches,
-  stores, calls and return values are present; 82 instructions on both sides.
 `EXPLOSION_X_GROUP::Activate` (raw 0.9730) and `EXPLOSION_X_MANAGER::Remove`
 (raw 0.9545) are **effective 100*** in reccmp (only relative branch offsets
-due layout); 45 of the 46 functions are exact/effective (the ProcessMessage
-residue above remains) and all seven vtables are exact.
+due layout); all 46 functions are exact/effective 100 and all seven vtables
+are exact. `EXPLOSION_X::ProcessMessage` reaches raw 100 with the local
+`groupCount` snapshot and conditional `groups` alias: loading the alias only
+for a non-empty array places the `m_groups` load after the `test/jbe` guard
+and lets VC6 emit the reference `lea edx,[eax*4]`, reload
+`eax=[esi+0x160]`, and shared `Activate` tail with the reference register
+roles.
 
 Closed by count-loop source (2026-12-17): `EXPLOSION_X_REGISTRY::EnsureTextures`
 reaches 57/57 instructions. Replacing the pointer-bound `while (name <

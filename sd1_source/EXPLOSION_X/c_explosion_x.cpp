@@ -52,15 +52,19 @@ dword EXPLOSION_X::ProcessMessage(LPBYTE pData)
             return 0;
 
         dword index = 0;
-        EXPLOSION_X_GROUP **groups = m_groups;
+        dword groupCount = m_groupCount;
+        EXPLOSION_X_GROUP **groups = 0;
+        if (groupCount > 0)
+            groups = m_groups;
         for (;;)
         {
-            if (index >= m_groupCount)
+            if (index >= groupCount)
             {
                 ++m_groupCount;
-                dword arrayBytes = m_groupCount * sizeof(EXPLOSION_X_GROUP *);
-                m_groups = (EXPLOSION_X_GROUP **)realloc(m_groups, arrayBytes);
-                m_groups[index] = new EXPLOSION_X_GROUP;
+                m_groups = (EXPLOSION_X_GROUP **)realloc(m_groups, m_groupCount * sizeof(EXPLOSION_X_GROUP *));
+                EXPLOSION_X_GROUP *created = new EXPLOSION_X_GROUP;
+                groups = m_groups;
+                groups[index] = created;
                 break;
             }
 
@@ -70,7 +74,7 @@ dword EXPLOSION_X::ProcessMessage(LPBYTE pData)
             ++index;
         }
 
-        m_groups[index]->Activate(m_api, &g_registry, &origin);
+        groups[index]->Activate(m_api, &g_registry, &origin);
     }
     return 1;
 }
