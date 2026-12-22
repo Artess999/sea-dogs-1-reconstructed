@@ -191,7 +191,7 @@ classes are:
    match the reference switch-case order and cached-rect loop shape
    (`TwnShipyardEditNotify` 93.95%, `TwnShipyardEditBuyNotify` 100.00%,
    `TwnShipyardSumNotify` 100%, `TwnShipyardButtonNotify` 68.26%).
-   `TWN_TRADE::BuildGoodsOverlay` 93.64%, `DrawTradeInfo` 100%. Remaining float/scheduling
+   `TWN_TRADE::DrawTradeInfo` 100%. Remaining float/scheduling
    residues are in `ApplyRepair`, `SelectShip`, `UpdateCost`, `UpdateInfo`,
    `TWN_GAME_SHIP::UpdateExperience`, `CalcShipWeight`, `GenerateGoods`, `Input`,
    `ChangeQuantity`, `DrawGoodsRows`, `DrawRowAdjust` and `MouseMove`; their
@@ -397,3 +397,20 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   **100.00%**; re-measured TOWN Accuracy/Progress **86.76% / 86.76%**,
   Implemented 210/210, perfect function rows 126/210, `.text` parity `0x1865a`,
   `datacmp` 860/0, 10/10 vtables 100%.
+
+## `TWN_TRADE::BuildGoodsOverlay` exact match (2026-12-22)
+
+- REA IDA disassembly `0x1000be20` allocates `ebp=fontSize`, `ebx=faceName`,
+  keeps the `rect` zero-init stores before the loads, and schedules
+  `add ebp,2` in the guarded loop preheader after the `jle` guard and
+  `lea eax,[esi+0xa5b4]`. Our form with `rect.left = 0; rect.top = 0;` re-emitted
+  two redundant zero stores, and the separate `fontSize += 2;` statement made
+  VC6 color the two callee-saved locals in the opposite order (size `ebx`,
+  name `ebp`) and place the add before the guard.
+- Removing the redundant `rect.left`/`rect.top` stores and passing
+  `fontSize + 2` directly to the `TWN_DrawText` calls lets VC6 hoist the
+  common `+ 2` expression once into the guarded loop preheader, restoring the
+  reference `add ebp,2` placement and the `ebp`/`ebx` assignment.
+  `TWN_TRADE::BuildGoodsOverlay` is now **100.00%**; re-measured TOWN
+  Accuracy/Progress **86.79% / 86.79%**, Implemented 210/210, perfect function
+  rows 127/210, `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%.

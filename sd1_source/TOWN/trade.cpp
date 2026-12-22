@@ -533,8 +533,6 @@ void TWN_TRADE::BuildGoodsOverlay()
     g_townFont->m_avgB = 95;
 
     g_townFont->MeasureText(faceName, fontSize, 1, g_strWicked_2, &width, &height);
-    rect.left = 0;
-    rect.top = 0;
     rect.right = static_cast<int>(g_uiScaleX * 800.0f);
     rect.bottom = height * (m_goodsCount + 1);
 
@@ -542,17 +540,16 @@ void TWN_TRADE::BuildGoodsOverlay()
         g_api2d->ReleaseSprite(static_cast<dword>(m_goodsSurface));
     m_goodsSurface = static_cast<int>(g_api2d->CreateSprite(&rect));
 
-    fontSize += 2;
     for (int i = 0; i < m_goodsCount; ++i)
     {
         int y = height * i;
-        TWN_DrawText(g_townFont, faceName, fontSize, m_goodsSurface, m_pShipPrice, y, 2, 1, m_editShipTovars->m_color,
-                     g_strFormatInt_75, m_goods[i].sellPrice);
-        TWN_DrawText(g_townFont, faceName, fontSize, m_goodsSurface, m_pShipOnBoard, y, 2, 1, m_editShipTovars->m_color,
-                     g_strFormatInt_76, TradeShip540()->cargo[i]);
-        TWN_DrawText(g_townFont, faceName, fontSize, m_goodsSurface, m_pShopStore, y, 2, 1, m_editShipTovars->m_color,
-                     g_strFormatInt_77, static_cast<int>(TradeRegion528()->stock[i]));
-        TWN_DrawText(g_townFont, faceName, fontSize, m_goodsSurface, m_pShopBuyPrice, y, 2, 1,
+        TWN_DrawText(g_townFont, faceName, fontSize + 2, m_goodsSurface, m_pShipPrice, y, 2, 1,
+                     m_editShipTovars->m_color, g_strFormatInt_75, m_goods[i].sellPrice);
+        TWN_DrawText(g_townFont, faceName, fontSize + 2, m_goodsSurface, m_pShipOnBoard, y, 2, 1,
+                     m_editShipTovars->m_color, g_strFormatInt_76, TradeShip540()->cargo[i]);
+        TWN_DrawText(g_townFont, faceName, fontSize + 2, m_goodsSurface, m_pShopStore, y, 2, 1,
+                     m_editShipTovars->m_color, g_strFormatInt_77, static_cast<int>(TradeRegion528()->stock[i]));
+        TWN_DrawText(g_townFont, faceName, fontSize + 2, m_goodsSurface, m_pShopBuyPrice, y, 2, 1,
                      m_editShipTovars->m_color, g_strFormatInt_78, m_goods[i].buyPrice);
     }
 
