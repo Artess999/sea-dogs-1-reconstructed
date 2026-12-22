@@ -85,10 +85,9 @@ int CORE_PLAYER::GetItem(const char *name)
         int index = 0;
         for (int offset = 0; offset < 4096; offset += 32, ++index)
         {
-            const char *entry = m_itemNames + offset;
-            if (!entry)
+            if (!(m_itemNames + offset))
                 return 0;
-            if (!_strcmpi(name, entry))
+            if (!_strcmpi(name, m_itemNames + offset))
             {
                 if (index < 0 || index >= 0x80)
                     return 0;

@@ -17,8 +17,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 78.89% / Progress 78.89%**
-  - **43 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 78.95% / Progress 78.95%**
+  - **44 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14daa` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
@@ -201,7 +201,7 @@ Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 `ParseLocation` 85.13, `Tick` 87.57, `SetStatusMessage` 88.81,
 `LoadRecord` 90.60, `SaveAuto` 91.21, `AddItem` 91.30, `RemoveChild` 91.53,
 `SyncLocationToPlayers` 92.59, `RemoveChildSlot` 92.59,
-`GetItem` 92.68, `ClearGameData` 93.94,
+`ClearGameData` 93.94,
 `CORE_WriteChunk` 97.52,
 `__DllMainCRTStartup@12` 97.26) remain short of
 exact due isolated register/scheduling tie-breaks or the corrected
@@ -376,3 +376,17 @@ row is now 100.00%. Naming recheck: the canonical decorated symbol
 CORE_PLAYER::GetGoods(const char *)`; no reference DLL/trace string mentions
 `GetGoods`, so the semantic parameter name `name` and exact signature are
 kept.
+
+## CORE_PLAYER::GetItem functional identity (2026-12-22)
+
+REA IDA at `0x1000E120` (`0x1000E120..0x1000E17E`) confirms the body matches
+the sibling `GetGoods` walk: if `m_itemNames` (`+0xA5C`) is non-null, walk the
+128 entries as `esi = offset` (`+0x20` per entry, up to `0x1000`) and
+`edi = index`, check the computed entry pointer for null, compare with
+`__strcmpi(name, entry)`, bounds-check `index`, and return
+`m_profile.items[index]`; all failure paths return 0. The local `const char
+*entry` form lowered to `mov ecx,[ebx+0xA5C]; mov eax,esi; add eax,ecx`, so the
+reference `mov eax,[ebx+0xA5C]; add eax,esi; test eax,eax; jz` block did not
+match. Using the direct `m_itemNames + offset` expression in both places (the
+same fix as `GetGoods`) lets C2 CSE the address into EAX and the row is now
+100.00%.
