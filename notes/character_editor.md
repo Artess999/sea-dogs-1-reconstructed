@@ -1,19 +1,21 @@
 # CHARACTER_EDITOR - first pass record
 
-Status: **IN PROGRESS** (2026-12-17). First pass done: **44/44** module
+Status: **IN PROGRESS** (2026-12-22). First pass done: **44/44** module
 bodies implemented and matched (`Implemented == function_count`); `datacmp`
 **183 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**; PE
-missed-method audit clean in the module code range. Forty-two function rows
-are exact; two rows are open compiler codegen tie-break/source-shape residues
-(`CHARACTER_EDITOR::BuildFields` 96.16, `CHARACTER_DATA::CalcExperience` 91.89),
-with every reference call, branch, field offset, event and handler present.
+missed-method audit clean in the module code range. Forty-three function rows
+are exact; one row is an open compiler codegen tie-break residue
+(`CHARACTER_DATA::CalcExperience` 91.89), with every reference call, branch,
+field offset, event and handler present. `CHARACTER_EDITOR::BuildFields`
+closed to 100.00% on 2026-12-22 (REA functional-identity and naming recheck
+below).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.73%**, Progress **99.73%**, Implemented **100.00% (44 / 44)** |
-| exact rows | **42 / 44** function rows at 1.0; **5 / 5** vtables at 100.00%; 2 open rows listed below |
+| `reccmp --nolib` | Accuracy **99.82%**, Progress **99.82%**, Implemented **100.00% (44 / 44)** |
+| exact rows | **43 / 44** function rows at 1.0; **5 / 5** vtables at 100.00%; 1 open row listed below |
 | `reccmp-datacmp --all --verbose` | **183 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x100090c0`, `CHARACTER_TIME` `0x100090e4`, `CHARACTER_EDITOR` `0x100090e8`, `CHARACTER_IDF` `0x10009134`, `CHARACTER_DATA` `0x1000913c` |
@@ -149,6 +151,36 @@ reference address order). Headers are `CHARACTER_EDITOR.h` and the generated
   `FindRecord`/`GetField` use the reference's loop shape (`for` over
   `m_fieldCount` with `m_fields[i]` indexing) and match 100; `ProcessMessage`
   specialises the `m_page == 5` branch to `m_values[5]`, matching 100.
+
+## CHARACTER_EDITOR::BuildFields closure and naming recheck (2026-12-22)
+
+REA IDA (`0x10001B00`, asm + pseudocode) confirms the full body: the 5000
+timer and zero angle, optional background delete and `ws_background` creation
+with the `l`/`s` messages, the `m_values[5]` model block (`ws_editstring` /
+`model`, `LoadResourceByName(1, buf)`, `flags |= 0x212`, animation, position,
+rotation, `GetBounds` radius and `unk_128` zeroing), then the 21-row loop
+deleting/creating `ws_editstring` label and value controls, the `i == 9`
+`"A:%d on island: %s"` address text, and the `ws_button` `"Set"` control when
+`g_fieldFlags[i] == 1`; every call, branch, field offset, event and handler
+is present and returns 1.
+
+The last 96.16 -> 100.00 gap was the model `GetBounds` call expression:
+after `SERVICE::GetBounds` was aligned to its canonical reference signature
+`float GetBounds(dword handle, float *outA, float *outB)`, passing the
+animation handle and the two model bound arrays directly
+(`GetBounds(anim, model->m_max, model->m_min)`) replaces the old
+`reinterpret_cast<const float &>` / `PointerBitsToFloat` ABI-cast form.
+That removes the register-allocation tie-break (`edi` zero constant / `ecx`
+flags temp) and matches the reference instruction sequence at every
+address. The function is now 100.00% (`0x10001b00`).
+
+Naming recheck: the canonical decorated symbol
+`?BuildFields@CHARACTER_EDITOR@@QAEHH@Z` confirms
+`int __thiscall CHARACTER_EDITOR::BuildFields(int)`. No reference DLL string
+anchors `BuildFields` or its parameter (the only module-name literal is
+`CHARACTER_EDITOR.dll`); the reference body never reads the stack parameter
+and all four call sites pass 0, so the existing semantic name `update` and
+the signature are kept. No other identifier used by the body was renamed.
 
 ## Residues (compiler tie-breaks / source shape)
 
