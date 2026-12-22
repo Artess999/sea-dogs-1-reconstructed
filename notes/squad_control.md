@@ -8,8 +8,8 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 92 markers incl. 8 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 85.76%**, **Progress 85.76%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 47 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 85.85%**, **Progress 85.85%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 48 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
@@ -17,7 +17,7 @@ reccmp closure not reached).
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 85.76%`, `Progress 85.76%`, with
+The current report records `Accuracy 85.85%`, `Progress 85.85%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 The ICF representative for the folded Entity stubs is `Execute` / `f4` as in
@@ -74,6 +74,9 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
   (`0x10007563`) and `??2@YAPAXI@Z` (`0x10007611`) as `LIBRARY`, so the
   operator-new/delete call targets resolve on both sides across the module;
   `SQUAD_CONTROL::Init` **70.46 -> 70.70**, Accuracy **84.83 -> 85.10**.
+- `SQC_SHIP_OBJECT::FindItemIndex` **91.89 -> 100.00**: eliminated the local
+  `entry` pointer and used `m_itemNames[i]` directly, so VC6 emits the
+  reference `mov eax, [ebx+0xa5c]; add eax, esi` sequence.
 - Pass2 kept: `ICON_HP::SetState 96.15`, `ICON_HP::Flash 96.88`,
   `DelAllShips 97.44`, `SQC_QUAD::SetupEx 91.80`,
   `ICON_HP::SetupEx 73.39`, `SQC_FindChar 61.08`, `SQUAD_CONTROL::Init 70.46`,
@@ -109,7 +112,7 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 37
+handlers on all 13 EH functions. All 84 module rows are matched; the 36
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot / RECT-call-shape tie-breaks, not missing statements or handlers.
 The lowest rows are `f5` 34.20%, `f4` 37.31%, `SQC_SHIP_DATA::Init` 38.22%,
@@ -158,4 +161,4 @@ other modules; `--nolib` excludes it, so `function_count` is the reference 84.
 
 ## Missing LIBC members closed (2026-12-19)
 
-`tools/recon/targets.json` adds `/INCLUDE:__allmul` and `/INCLUDE:__allshl`, restoring the reference `LIBC.LIB` members `llmul.obj` and `llshl.obj`. The missing-code scan is clean (no ref-only or ours-only code members), imports are identical to the reference, and `.text` parity is `0xc0ea` accepted/analysis (reference `.text` `0xc43a`). Metrics: `reccmp --nolib` 85.76% with 84/84 Implemented, `datacmp` 137 variables / 0 issues, all 3 vtables 100%, `verexp` empty. Remaining Rich differences are `0xc1c7b` AliasObj and closure counts (`0x10000 55/54`, `0xa1fe8 69/59`, `0xb20ff 11/18`); no missing library code remains.
+`tools/recon/targets.json` adds `/INCLUDE:__allmul` and `/INCLUDE:__allshl`, restoring the reference `LIBC.LIB` members `llmul.obj` and `llshl.obj`. The missing-code scan is clean (no ref-only or ours-only code members), imports are identical to the reference, and `.text` parity is `0xc0ea` accepted/analysis (reference `.text` `0xc43a`). Metrics: `reccmp --nolib` 85.85% with 84/84 Implemented, `datacmp` 137 variables / 0 issues, all 3 vtables 100%, `verexp` empty. Remaining Rich differences are `0xc1c7b` AliasObj and closure counts (`0x10000 55/54`, `0xa1fe8 69/59`, `0xb20ff 11/18`); no missing library code remains.

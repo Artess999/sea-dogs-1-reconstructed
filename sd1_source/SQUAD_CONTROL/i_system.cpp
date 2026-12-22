@@ -49,10 +49,9 @@ int SQC_SHIP_OBJECT::FindItemIndex(const char *name)
     {
         for (int i = 0; i < 0x80; ++i)
         {
-            char *entry = m_itemNames[i];
-            if (!entry)
+            if (!m_itemNames[i])
                 break;
-            if (_stricmp(name, entry) == 0)
+            if (_stricmp(name, m_itemNames[i]) == 0)
                 return i;
         }
     }
