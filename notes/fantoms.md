@@ -1,6 +1,6 @@
 # FANTOMS - world/cargo entity reconstruction
 
-Status: **IN PROGRESS** (2026-12-19, third pass). First pass complete:
+Status: **IN PROGRESS** (2026-12-22, fourth pass). First pass complete:
 **42/42** catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **7 variables / 0 issues**;
 `verexp` empty; all five vtables **100%**; PE structural missed-method audit
@@ -12,13 +12,13 @@ call, branch, field offset, string and store present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.41%**, Progress **99.41%**, Implemented **42 / 42** (`function_count` 42) |
+| `reccmp --nolib` | Accuracy **99.44%**, Progress **99.44%**, Implemented **42 / 42** (`function_count` 42) |
 | exact rows | **40 / 42** function rows at 100%; 5 / 5 vtables 100%; 2 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **7 variables, 0 issues**, all MATCH: `g_fantoms_005` (`0.05f`), `g_fantoms_9` (`9.0f`), `g_fantoms_12` (`12.0f`), `g_fantoms_1p5` (`1.5f`), `g_zero` (`"0"`), `__adjust_fdiv`, `__pRawDllMain` |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity`, `FANTOMS`, `IDF`, `FantomTime`, `FantomShip` |
 | `build_debug_vc6.py` | `.text 0xaba0 bytes on both sides` (accepted vs analysis) |
-| `.text` | ref **0xabcc**, accepted **0xaba0** (-0x2c); module code range ref `0x10001000..0x10005070`; ProcessMessage is -0x10 (see residues), GetShipName -0x1c from the removed second scan |
+| `.text` | ref **0xabcc**, accepted **0xabb0** (-0x1c); module code range ref `0x10001000..0x10005070`; ProcessMessage PDB extent 0x1a66 vs ref IDA 0x1a6b (-5 bytes, see residues) |
 | `.rdata` | ref **0xa30**, accepted **0xa30** (exact size), analysis **0xa50** (debug directory +0x20) |
 | `.data` | ref **0x29b8**, accepted/analysis **0x29b8**; module data block `0x1000d030..0x1000d86f` byte-identical; first data diff is CRT at `0x1000d870` |
 | `.reloc` | ref **0xaac**, ours **0xa50** (-0x5c) |
@@ -249,6 +249,46 @@ and inverted-`if` loop shapes, `strcpy` return-value/intrinsic forms,
 clean source form reached the reference colouring; the row stays **89.66%**
 with functional identity complete.
 
+## ProcessMessage REA identity and source-shape pass (2026-12-22)
+
+REA IDA `0x10001530` (`ref/rea/ida/FANTOMS/asm/10001530.asm` and
+`pseudocode/functions/10001530.c`) was rechecked against our source: the
+`0x0E` message type check, `GetTickCount`/`srand`, `LoadShipNames`,
+`LoadGoods`, owner/payload-size checks, `memcpy` into `m_event`, the two
+`group`/24-`slot` loops, `GetShipName`/`new FantomShip`/`SetName` setup,
+record lookup and class fields, hp/crew rolls, `AddCargo`/`CalcWeight` 21
+inline + 23 call occurrences, all cargo/money/glass/trait stores and the
+final `sea_sector` message 2001 are present in order with the same field
+offsets and literals. No reference string mentions `ProcessMessage` or its
+parameter name; the canonical symbol `ProcessMessage(unsigned char *)`
+(`PAE`) and semantic parameter `pData` are kept.
+
+The reference prologue's `lea esi,[pData+0x10]` followed by `add esi,4`
+twice and the two sequential loads is the compiler's post-increment word
+cursor walk, not a folded struct offset: the source now uses a local typed
+word cursor (`dword *cursor = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
+owner = (FANTOMS_SHIP_SOURCE *)*cursor++; eventSize = *cursor++; ...
+memcpy(&m_event, cursor, eventSize);`). This reproduces the reference
+prologue/field-access sequence exactly and is the same cursor idiom used by
+the other message handlers. Other restored source shapes matching the
+reference AST/IL are: a local `recordIndex` for the `m_data.m_ships[]`
+base (`lea ebp,[this+index*0xE0]` with `+0x22344` field displacements),
+one `scale` float reused for hp/crew with `if (event->unk_00 == 9)`
+overrides (frame `0x284`), `rumBase = bombsBase` with the `!isLarge`
+32/class overwrite, and direct money expressions with `classBonus = 7 -
+shipClass` assigned in each branch. ProcessMessage moved **85.63 -> 86.92**;
+module accuracy **99.41 -> 99.44**.
+
+Remaining 86.92% residue: the PDB local layout still puts `isLarge` in
+the `maxHp`/`maxCrew` high-density slot (`-0x284`) where the reference has
+`isLarge` at `-0x27c` and `maxHp`/`maxCrew` at `-0x284`; the resulting
+global register allocation changes `shipClass`/`isLarge` register choices
+and the register/instruction order inside the large-branch inlined
+`CalcWeight` copies (and money's `imul` vs `lea` decomposition). All
+instructions/calls/branches/fields are present; function extent is
+`0x1a66` vs reference `0x1a6b` (-5 bytes). This is a stack-slot
+coloring/register-allocation tie-break, not missing logic.
+
 ## Row table
 
 | ref address | row name | score | note |
@@ -266,7 +306,7 @@ with functional identity complete.
 | 0x100012f0 | `FANTOMS::GetShipName` | 89.66 | single-scan fallthrough `strcpy`; register-allocation/epilogue tie-breaks |
 | 0x100013e0 | `FANTOMS::LoadGoods` | 100 | |
 | 0x100014d0 | `FANTOMS::CalcWeight` | 100 | |
-| 0x10001530 | `FANTOMS::ProcessMessage` | 85.63 | 21 inlined CalcWeight + 23 calls (ref 21/23); function 0x1a60 vs ref 0x1a70 (-0x10), frame 0x288 vs ref 0x284, pointer-setup folding residue; rest is stack/register layout |
+| 0x10001530 | `FANTOMS::ProcessMessage` | 86.92 | cursor word-walk prologue matches ref; frame 0x284; 21 inlined CalcWeight + 23 calls (ref 21/23); residual stack-slot grouping/register allocation (see section below) |
 | 0x10002fa0 | `IDF::IDF` | 100 | |
 | 0x10002ff0 | `IDF::\`scalar deleting destructor'` | 100 | |
 | 0x10003070 | `IDF::~IDF` | 100 | |

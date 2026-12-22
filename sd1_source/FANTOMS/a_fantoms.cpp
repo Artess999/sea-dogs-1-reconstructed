@@ -136,7 +136,7 @@ dword FANTOMS::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
-    FANTOMS_EVENT_MESSAGE *eventMessage = (FANTOMS_EVENT_MESSAGE *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    dword *cursor = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
     if (((MESSAGE_CURSOR *)pData)->head.type != 0x0E)
         return 1;
 
@@ -145,11 +145,11 @@ dword FANTOMS::ProcessMessage(LPBYTE pData)
     LoadShipNames();
     LoadGoods();
 
-    FANTOMS_SHIP_SOURCE *owner = eventMessage->owner;
-    dword eventSize = eventMessage->payloadSize;
+    FANTOMS_SHIP_SOURCE *owner = (FANTOMS_SHIP_SOURCE *)*cursor++;
+    dword eventSize = *cursor++;
     if (eventSize != 232)
         MessageBoxA(NULL, "MapEvent size dismatch in fantoms", "ERROR", 0);
-    memcpy(&m_event, eventMessage->payload, eventSize);
+    memcpy(&m_event, cursor, eventSize);
     if (!owner)
         return 0;
 
@@ -174,9 +174,9 @@ dword FANTOMS::ProcessMessage(LPBYTE pData)
                         char nameBuffer[256];
                         sprintf(nameBuffer, "fantom %d", fantomNumber++);
                         m_ships[m_shipIndex]->SetName(nameBuffer);
-                        FANTOMS_SHIP_RECORD *shipRecord = &m_data.m_ships[m_event.m_ships[group * 24 + slot]];
-                        strcpy(m_ships[m_shipIndex]->m_stats.filename, shipRecord->filename);
-                        int shipClass = shipRecord->classId;
+                        int recordIndex = m_event.m_ships[group * 24 + slot];
+                        strcpy(m_ships[m_shipIndex]->m_stats.filename, m_data.m_ships[recordIndex].filename);
+                        int shipClass = m_data.m_ships[recordIndex].classId;
                         if (shipClass)
                         {
                             if (m_event.m_nation[group] == 0 && !isLarge && shipClass <= 3)
@@ -187,22 +187,26 @@ dword FANTOMS::ProcessMessage(LPBYTE pData)
                             }
                             if (shipClass != 7)
                                 strcpy(m_ships[m_shipIndex]->m_stats.shipName, shipName);
-                            m_maxWeight = shipRecord->capacity;
+                            m_maxWeight = m_data.m_ships[recordIndex].capacity;
                             m_ships[m_shipIndex]->m_stats.shipClass = shipClass;
-                            int maxHp = shipRecord->hitpoint;
+                            int maxHp = m_data.m_ships[recordIndex].hitpoint;
                             m_ships[m_shipIndex]->m_stats.maxHp = maxHp;
-                            float hpScale = (m_event.unk_00 == 9) ? 1.5f : 5.0f;
-                            int hp = maxHp - rand() % (int)((float)maxHp / hpScale);
+                            float scale = 5.0f;
+                            if (m_event.unk_00 == 9)
+                                scale = 1.5f;
+                            int hp = maxHp - rand() % (int)((float)maxHp / scale);
                             m_ships[m_shipIndex]->m_stats.hp = hp;
                             m_ships[m_shipIndex]->m_stats.hpRatio =
                                 (float)hp / (float)m_ships[m_shipIndex]->m_stats.maxHp;
 
-                            int maxCrew = shipRecord->maxcrew;
-                            int minCrew = shipRecord->mincrew;
+                            int maxCrew = m_data.m_ships[recordIndex].maxcrew;
+                            int minCrew = m_data.m_ships[recordIndex].mincrew;
                             m_ships[m_shipIndex]->m_stats.maxCrew = maxCrew;
                             m_ships[m_shipIndex]->m_stats.minCrew = minCrew;
-                            float crewScale = (m_event.unk_00 == 9) ? 1.5f : 4.0f;
-                            int crew = maxCrew - rand() % (int)((float)maxCrew / crewScale);
+                            scale = 4.0f;
+                            if (m_event.unk_00 == 9)
+                                scale = 1.5f;
+                            int crew = maxCrew - rand() % (int)((float)maxCrew / scale);
                             m_ships[m_shipIndex]->m_stats.crew = crew;
                             m_ships[m_shipIndex]->m_stats.crewRatio =
                                 (float)crew / (float)m_ships[m_shipIndex]->m_stats.maxCrew;
@@ -210,7 +214,9 @@ dword FANTOMS::ProcessMessage(LPBYTE pData)
                             strcpy(m_ships[m_shipIndex]->m_stats.cannonType, "Cannonballs");
 
                             int bombsBase = 256 / shipClass;
-                            int rumBase = isLarge ? (256 / shipClass) : (32 / shipClass);
+                            int rumBase = bombsBase;
+                            if (!isLarge)
+                                rumBase = 32 / shipClass;
                             float classTraitScale = shipClass * g_traitClassFactor;
                             float traitBase = g_baseTraitValue - classTraitScale;
                             int traitFactor = 13 - owner->m_rankNum;
@@ -238,20 +244,17 @@ dword FANTOMS::ProcessMessage(LPBYTE pData)
                                 AddCargo(m_ships[m_shipIndex], "Knippels", count);
                                 count = bombsBase + rand() % (bombsBase + 1);
                                 AddCargo(m_ships[m_shipIndex], "Bombs", count);
-                                classBonus = 7 - shipClass;
                                 if (m_event.m_flag)
                                 {
-                                    int baseMoney = 100 * classBonus;
-                                    int bonusMoney = rand() % (2101 - 300 * shipClass);
-                                    int money = baseMoney + bonusMoney;
-                                    m_ships[m_shipIndex]->AddSpecial("money", money);
+                                    classBonus = 7 - shipClass;
+                                    m_ships[m_shipIndex]->AddSpecial("money", 100 * classBonus
+                                                                                  + rand() % (2101 - 300 * shipClass));
                                 }
                                 else
                                 {
-                                    int baseMoney = 200 * classBonus;
-                                    int bonusMoney = rand() % (3501 - 500 * shipClass);
-                                    int money = baseMoney + bonusMoney;
-                                    m_ships[m_shipIndex]->AddSpecial("money", money);
+                                    classBonus = 7 - shipClass;
+                                    m_ships[m_shipIndex]->AddSpecial("money", 200 * classBonus
+                                                                                  + rand() % (3501 - 500 * shipClass));
                                 }
                             }
                             else
@@ -290,20 +293,17 @@ dword FANTOMS::ProcessMessage(LPBYTE pData)
                                 AddCargo(m_ships[m_shipIndex], "Coffee", count);
                                 count = rand() % (luxuryCargoBase + 1);
                                 AddCargo(m_ships[m_shipIndex], "Wheat", count);
-                                classBonus = 7 - shipClass;
                                 if (m_event.m_flag)
                                 {
-                                    int baseMoney = 400 * classBonus;
-                                    int bonusMoney = rand() % (1401 - 200 * shipClass);
-                                    int money = baseMoney + bonusMoney;
-                                    m_ships[m_shipIndex]->AddSpecial("money", money);
+                                    classBonus = 7 - shipClass;
+                                    m_ships[m_shipIndex]->AddSpecial("money", 400 * classBonus
+                                                                                  + rand() % (1401 - 200 * shipClass));
                                 }
                                 else
                                 {
-                                    int baseMoney = 2000 * classBonus;
-                                    int bonusMoney = rand() % (14001 - 2000 * shipClass);
-                                    int money = baseMoney + bonusMoney;
-                                    m_ships[m_shipIndex]->AddSpecial("money", money);
+                                    classBonus = 7 - shipClass;
+                                    m_ships[m_shipIndex]->AddSpecial(
+                                        "money", 2000 * classBonus + rand() % (14001 - 2000 * shipClass));
                                 }
                             }
 
