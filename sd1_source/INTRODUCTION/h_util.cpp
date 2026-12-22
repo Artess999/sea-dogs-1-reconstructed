@@ -142,13 +142,12 @@ int __fastcall LoadCachedImage(const char *name, const char *prefix)
             return (int)g_surfaces[i];
     }
 
-    int handle = g_api2dGlobal->LoadSprite(key);
+    int handle = (int)g_api2dGlobal->LoadSprite(key);
     if (handle < 0)
         return -1234;
-    int index = (int)g_surfaceCount;
-    g_surfaces[index] = (dword)handle;
-    strcpy(g_cacheNames[index], key);
-    g_surfaceCount = (dword)(index + 1);
+    g_surfaces[g_surfaceCount] = (dword)handle;
+    strcpy(g_cacheNames[g_surfaceCount], key);
+    g_surfaceCount++;
     return handle;
 }
 
