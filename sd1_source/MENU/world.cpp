@@ -215,10 +215,10 @@ int MenuWorld::LoadSkills()
 
 int MenuWorld::LoadIslands()
 {
+    int index = 0;
     if (!m_idf.Open(g_strResourceWorldsIslandsXIdf))
         return 0;
     m_islandCount = 0;
-    int index = 0;
     while (1)
     {
         const char *name = m_idf.GetField(index, g_strName_7);
