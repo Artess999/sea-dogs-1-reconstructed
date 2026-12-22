@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-16). First pass done: **35/35** module bodies
 implemented and matched (`Implemented == function_count`); `datacmp` **4
 variables / 0 issues**; `verexp` empty; all five vtables 100%; PE structural
-audit clean in the module range. Twenty-six rows are raw-exact, two more are
-effective 100* (`CFireFort::Update` and `CSmoke::SpawnParticle`); the seven open
+audit clean in the module range. Twenty-eight rows are raw-exact, two more are
+effective 100* (`CFireFort::Update` and `CSmoke::SpawnParticle`); the five open
 rows are source-order / stack-slot / register-allocation tie-breaks with every
 statement, call, branch and handler present.
 
@@ -12,7 +12,7 @@ statement, call, branch and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.81%**, Progress **96.81%**, Implemented **35 / 35** (`function_count` 35) |
+| `reccmp --nolib` | Accuracy **97.14%**, Progress **97.14%**, Implemented **35 / 35** (`function_count` 35) |
 | `reccmp-datacmp --all --verbose` | **4 variables, 0 issues**: `s_firePhaseSpeed`, `g_fireFortTexture`, `g_soundService`, `g_log` - all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%** (`0x100080a8`, `0x100080d4`, `0x10008108`, `0x10008138`, `0x100081a8`) |
@@ -82,7 +82,7 @@ through a local typed `SMOKE_FIELD * data` cursor over the named union in
 | 0x10001290 | `CFireFort::Reset` | `?Reset@CFireFort@@QAEXXZ` | 100 |
 | 0x100012d0 | `CFireFort::Update` | `?Update@CFireFort@@QAEXMMMH@Z` | **99.11** (100.00*) |
 | 0x10001440 | `CFireFort::SetUV` | `?SetUV@CFireFort@@QAEXHH@Z` | 100 |
-| 0x100014d0 | `CFireFort::Prepare` | `?Prepare@CFireFort@@QAEXMMM@Z` | **88.47** |
+| 0x100014d0 | `CFireFort::Prepare` | `?Prepare@CFireFort@@QAEXMMM@Z` | 100 |
 | 0x10001740 | `CFireFort::SetQuad` | `?SetQuad@CFireFort@@QAEXHMMMMMM@Z` | 100 |
 | 0x100017d0 | `CFireFort::Draw` | `?Draw@CFireFort@@QAEXPAVSERVICE@@@Z` | 100 |
 | 0x100018c0 | `CSmoke` ctor | `??0CSmoke@@QAE@XZ` | 100 |
@@ -146,12 +146,7 @@ following codegen ties:
    `m_started = 1` sits after the `v01` call in our build (and before it in
    the reference); all other instructions match (`s_firePhaseSpeed` global
    matches 4 floats). Relative branch offsets differ by that one-store slot.
-3. **`CFireFort::Prepare` 88.47.** Same arithmetic and four `SetQuad` calls:
-   the flags&2 branch stores `a` with `fst`/keeps it in ST0 in the reference
-   vs `fstp` + reload in ours; the SetQuad argument-building FPU/stack schedule
-   and the final 16-face colour loop register roles (`ecx` count/`eax` data vs
-   `edx` count/`ecx` data) differ; switch jump-table offsets shift by 4 bytes.
-4. **`CSmoke::Init` 91.25.** Computing `localX` before the scalar initialization
+3. **`CSmoke::Init` 91.25.** Computing `localX` before the scalar initialization
    block (`m_active`/`m_size`/`m_parity`/`m_countdown`) moves the stores into the
    first row's FPU latency window and raises the row from 88.75 to 91.25. The
    remainder is scheduler tie-break only: the reference starts the `m_active`/
@@ -164,7 +159,7 @@ following codegen ties:
    `fadd st(1)` + cleanup `fstp st(0)` instead of the reference `faddp`, so the
    clean contiguous transform form is kept. `/Ow`/`/Oa` do not close the row and
    lower the module total.
-5. **`CSmoke::Update` 92.27.** The entire particle update loop matches; the
+4. **`CSmoke::Update` 92.27.** The entire particle update loop matches; the
    spawn block differs only in stack/register allocation for the local
    `sinR`/`cosR` (reference materialises both in stack slots before pushing
    `SpawnParticle` args; ours folds them into the push slots and computes
@@ -183,16 +178,16 @@ following codegen ties:
    `mov ecx,[esp+0x10]` / `mov eax,[esp+0x1c]` interleave), but such
    artificial aliases exist only to force codegen and violate the repository
    clean-source rule; the plain local form is kept.
-6. **`CSmoke::SpawnParticle` 98.54 (effective 100*).** One operand order in
+5. **`CSmoke::SpawnParticle` 98.54 (effective 100*).** One operand order in
    the `ctrlZ` expression: reference emits `fld targetZ; fadd worldZ`; ours
    `fld worldZ; fadd targetZ`. X/Y control points and every other instruction
    match exactly.
-7. **`CSmokeContainer::Init` 82.46.** Same calls and globals: `test edi,edi`
+6. **`CSmokeContainer::Init` 82.46.** Same calls and globals: `test edi,edi`
    is scheduled after the `g_log`/`m_api` stores in ours (before in the
    reference); the second context-3 lookup uses different callee-saved
    register roles/reload ordering around the `v50(3)`/`v59` pair and
    `g_soundService` store vs `v42`; all vtable slots/strings/values are equal.
-8. **`CSmokeContainer::ProcessMessage` 47.62.** The head copy, typed
+7. **`CSmokeContainer::ProcessMessage` 47.62.** The head copy, typed
    `SMOKE_FIELD * data = msg->fields` cursor, payload field loads,
    `flags & 0x80` split, 32-cloud search/clear loops, `CSmoke::Init` argument
    order, `CFireFort::Reset` calls and both catch handlers (`char *` log +
@@ -205,7 +200,7 @@ following codegen ties:
    branches, calls and handlers are present; no payload-specialized
    `Entity` signature trick is used and `COMMON_H/entity.h` is
    unchanged from the common reconstruction.
-9. **`CSmoke::Draw` 100.00.** Exact after the shared `SERVICE::DrawGridSprite`
+8. **`CSmoke::Draw` 100.00.** Exact after the shared `SERVICE::DrawGridSprite`
    signature was corrected to `float y`; the particle loop no longer needs a
    bit-cast temporary for the y coordinate.
 
@@ -240,9 +235,9 @@ branch/segment offsets differ; the console prints 100.00% for them.
   the reference cursor updates its parameter slot in place; that loss is
   recorded as the honest row residue above instead of changing the shared base
   class.
-- The 27 raw-exact rows include all scalar deleting destructors, both plain
+- The 28 raw-exact rows include all scalar deleting destructors, both plain
   destructors, `CreateEntity`, the base/derived vtable bodies and the two
   large `CSmoke` geometry/draw/particle functions; 22 functions are counted
-  aligned by reccmp. The eight residue rows above account for the remaining
-  ~3.2% accuracy loss; none contains a missing statement, call, handler or
+  aligned by reccmp. The seven residue rows above account for the remaining
+  ~2.9% accuracy loss; none contains a missing statement, call, handler or
   branch.

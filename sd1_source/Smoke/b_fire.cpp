@@ -138,9 +138,9 @@ void CFireFort::Prepare(float x, float y, float z)
     if (m_flags & 2)
     {
         quadOffsetX = m_extentX * 0.04f;
+        positionOffsetX = quadOffsetX;
         quadOffsetZ = m_extentZ * 0.04f;
         positionOffsetZ = quadOffsetZ;
-        positionOffsetX = quadOffsetX;
     }
     else
     {
@@ -170,22 +170,19 @@ void CFireFort::Prepare(float x, float y, float z)
             break;
     }
 
-    float topY = y + flameSize;
-    SetQuad(0, x + quadOffsetX, y, z + quadOffsetZ, x + quadOffsetZ, topY, z - quadOffsetX);
-    SetQuad(1, x + quadOffsetZ, y, z - quadOffsetX, x - quadOffsetX, topY, z - quadOffsetZ);
-    SetQuad(2, x - quadOffsetX, y, z - quadOffsetZ, x - quadOffsetZ, topY, z + quadOffsetX);
-    SetQuad(3, x - quadOffsetZ, y, z + quadOffsetX, x + quadOffsetX, topY, z + quadOffsetZ);
+    SetQuad(0, x + quadOffsetX, y, z + quadOffsetZ, x + quadOffsetZ, y + flameSize, z - quadOffsetX);
+    SetQuad(1, x + quadOffsetZ, y, z - quadOffsetX, x - quadOffsetX, y + flameSize, z - quadOffsetZ);
+    SetQuad(2, x - quadOffsetX, y, z - quadOffsetZ, x - quadOffsetZ, y + flameSize, z + quadOffsetX);
+    SetQuad(3, x - quadOffsetZ, y, z + quadOffsetX, x + quadOffsetX, y + flameSize, z + quadOffsetZ);
 
     if (alpha > 255)
         alpha = 255;
     else if (alpha < 0)
         alpha = 0;
 
-    dword color = (dword)alpha;
-    color = (color << 8) | (dword)alpha;
-    color = (color << 8) | (dword)alpha;
+    alpha = (alpha << 16) | (alpha << 8) | alpha;
     for (int faceIndex = 0; faceIndex < 16; ++faceIndex)
-        m_faces[faceIndex].color = color;
+        m_faces[faceIndex].color = (dword)alpha;
 }
 
 void CFireFort::SetQuad(int quadIndex, float baseX, float baseY, float baseZ, float topX, float topY, float topZ)
