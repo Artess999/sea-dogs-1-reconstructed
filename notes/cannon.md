@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-22). Second pass complete: **70/70**
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **212 variables / 0 issues**; `verexp` empty; all **5 vtables
-100%**; PE structural audit clean in the module range. **51 / 70** function
-rows are raw 100%; the remaining 19 rows are compiler/source-shape residues
+100%**; PE structural audit clean in the module range. **52 / 70** function
+rows are raw 100%; the remaining 18 rows are compiler/source-shape residues
 (register allocation, stack-slot colouring, branch scheduling, x87 spill
 order, and cursor/reader local layout). The target remains IN PROGRESS until
 reccmp closure.
@@ -26,8 +26,8 @@ Second pass (2026-12-19) focused on the low source-shape rows:
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.08%**, Progress **92.08%**, Implemented **100.00% (70 / 70)** |
-| exact rows | **51 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 19 open rows listed below |
+| `reccmp --nolib` | Accuracy **92.15%**, Progress **92.15%**, Implemented **100.00% (70 / 70)** |
+| exact rows | **52 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 18 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **212 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `CANNON_BASE` `0x100110c8` (11 slots), `Entity` `0x100110f4` (9), `CANNON` `0x10011514` (11), `CANNON_IDF` `0x10011624` (2), `CANNON_LIGHT` `0x1001162c` (1); no `CANNON_WORLD` vtable |
@@ -50,7 +50,8 @@ The 145 LIBRARY markers are the inventory library bodies plus the explicit
 `0x1000931c __DllMainCRTStartup@12` marker; `--check-catalogue` lists only
 library/EH non-module markers in its review list.
 
-Exact rows (51): the first-pass 29 plus `CANNON_IDF::FindRecord`/`GetField`/
+Exact rows (52): the first-pass 29 plus `CANNON_LIGHT::Update`,
+`CANNON_IDF::FindRecord`/`GetField`/
 `LoadRecord`, all seven `CANNON_WORLD::Load*` loaders and `LoadAll`,
 `CANNON_WORLD::FindSkill`, `CANNON::GetBortFromAngle`,
 `CANNON::GetBortFromAngleForShip`, `CANNON::CheckAngleX`,
@@ -164,8 +165,10 @@ recompiled PDB) (with the existing
   the reference float constants and expression order (no extra double casts)
   raised the row from 87.30 to 92.06.
 - `CANNON_LIGHT::Launch`/`Update` use the recovered aggregate-copy source
-  shape (`color`/`pos`, local `vel`); `Launch` rose from 48.94 to 90.91 and
-  `Update` from 59.05 to 93.81. Callers ignore `Update`'s return value.
+  shape (`color`/`pos`, local `vel`). `Update` is `void`: the reference leaves
+  `eax` stale on the expiry path, branches directly on the subtraction flags
+  for `m_timer < 0`, and uses `m_timer` itself in the condition/scale (no
+  local `timer` copy), which closes it to 100%. `Launch` remains at 90.91.
 
 ## Residues (compiler codegen; all statements present)
 
@@ -209,10 +212,7 @@ Current open rows (19), `Accuracy` per row:
     returns/min compare; formulas/clamps match.
 15. `CANNON::Init` **92.50** - register/scheduling around lookups/events/
     loops; initializations and calls match.
-16. `CANNON_LIGHT::Update` **94.74** - timer store ordering/flag test and
-    expiry return value (reference leaves stale eax; ours returns 0,
-    ignored by callers); motion math matches.
-17. `CANNON::LoadCannon` **98.57** - the reference stores the `FindItemIndex`
+16. `CANNON::LoadCannon` **98.57** - the reference stores the `FindItemIndex`
     result into a local (`ammoIndex` at `-0x14`), which is now restored; the
     only remaining diff is the frame size (`sub esp, 0x18` vs `0x14`): one
     unaccessed 4-byte dead-local slot at `-0x18` before the catch

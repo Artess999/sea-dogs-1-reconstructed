@@ -230,17 +230,16 @@ void CANNON_LIGHT::Launch(float x, float y, float z, float vx, float vy, float v
     m_timer = 500;
 }
 
-RENDER_NODE *CANNON_LIGHT::Update(dword delta)
+void CANNON_LIGHT::Update(dword delta)
 {
-    m_timer -= (int)delta;
-    int timer = m_timer;
-    if (timer < 0 && m_handle >= 0)
+    m_timer -= delta;
+    if (m_timer < 0 && m_handle >= 0)
     {
         m_timer = 0;
         m_service->RemoveLight((dword)m_handle);
         m_handle = -1;
         m_node = 0;
-        return 0;
+        return;
     }
     RENDER_NODE *node = m_node;
     if (node)
@@ -253,9 +252,8 @@ RENDER_NODE *CANNON_LIGHT::Update(dword delta)
         node->pos.x = node->pos.x + velocity.x;
         node->pos.y = node->pos.y + velocity.y;
         node->pos.z = node->pos.z + velocity.z;
-        node->m_scale = (float)timer * 0.00020000000949949026f;
+        node->m_scale = (float)m_timer * 0.00020000000949949026f;
     }
-    return node;
 }
 
 int CANNON_SHIP::AddItem(int index, int amount)

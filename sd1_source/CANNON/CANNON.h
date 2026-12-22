@@ -122,7 +122,7 @@ public:
     virtual ~CANNON_LIGHT();
 
     void Launch(float x, float y, float z, float vx, float vy, float vz);
-    RENDER_NODE *Update(dword delta);
+    void Update(dword delta);
 
     float m_posX;         // +0x04
     float m_posY;         // +0x08
