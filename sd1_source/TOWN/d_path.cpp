@@ -146,8 +146,8 @@ void TWN_PATH::ResolveText(char *source)
     ResolveTemplate(source);
     strcpy(m_value, source);
     int out = 0;
-    unsigned int i = 0;
     source[0] = 0;
+    unsigned int i = 0;
     do
     {
         char c = m_value[i];
