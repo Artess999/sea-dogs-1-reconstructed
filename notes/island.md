@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-16). First pass done: **40/40** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **50 variables / 0 issues**; `verexp` empty; all **6 vtables 100%**;
-PE structural audit clean in the module range. Twenty-eight rows are exact;
-twelve rows are open compiler codegen tie-breaks (register allocation,
+PE structural audit clean in the module range. Thirty rows are exact;
+ten rows are open compiler codegen tie-breaks (register allocation,
 stack-slot colouring, branch scheduling and inline expansion), with every
 reference call, branch, field offset, event and handler present.
 
@@ -12,18 +12,18 @@ reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.65%**, Progress **90.65%**, Implemented **100.00% (40 / 40)** |
-| exact rows | **28 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 12 open rows listed below |
+| `reccmp --nolib` | Accuracy **91.97%**, Progress **91.97%**, Implemented **100.00% (40 / 40)** |
+| exact rows | **30 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 10 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **50 variables, 0 issues** (all module globals/strings MATCH, including the dead shared parser format constants and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **6 tables, 100%**: `ISLAND_BASE` `0x100090c0`, `Entity` `0x100090ec`, `ISLAND` `0x10009110`, `ISLAND_IDF` `0x1000916c`, `ISLAND_FORT_TIME` `0x10009174`, `ISLAND_FORT_DATA` `0x10009178` |
-| `.text` | ref **`0x75ec`**, accepted/analysis **`0x763a`** (+`0x4e`; analysis parity equal) |
+| `.text` | ref **`0x75ec`**, accepted/analysis **`0x75fa`** (+`0xe`; analysis parity equal) |
 | `.rdata` | ref **`0xa7f`**, accepted **`0xa7f`** equal size (constants/vtable block at `0x100090c0..0x1000919b`; exact tables 100), analysis **`0xa8f`** (debug-directory shift) |
 | `.data` | ref virtual **`0x2418`**, accepted/analysis **`0x2338`**; module initialized block `0x1000a030..0x1000a20b` is byte-identical to the reference, including forward string order and dead format data; remaining size difference is CRT/library closure |
 | `.reloc` | ref **`0x90a`**, ours **`0x776`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`LIB-DIFF`** (ref-only `0x0c1c7b` product 12 build 7291 x1; count diffs `0x10000` 50/48, `0xa1fe8` 68/58, `0xe1c83` 16/14, `0x131f62` 7/5) |
-| target row | `tools/recon/targets.json`: `libs` `winmm.lib` (`timeGetTime`); cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy`. `/Ob2` is reference-required: without it the `ISLAND_IDF`/`ISLAND_FORT_DATA` scalar deleting destructors are calls instead of inlined bodies (IDF scalar dtor 37.50 -> 100, vtable rows drop otherwise) |
-| analysis parity | `.text 0x763a bytes on both sides` (`build_debug_vc6.py --target ISLAND --skip-build`) |
+| target row | `tools/recon/targets.json`: `libs` `winmm.lib` (`timeGetTime`); cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`. `/Ob2` is reference-required: without it the `ISLAND_IDF`/`ISLAND_FORT_DATA` scalar deleting destructors are calls instead of inlined bodies (IDF scalar dtor 37.50 -> 100, vtable rows drop otherwise). `/Ow` is reference-required for scheduling (`ISLAND_IDF::LoadIndex` 97.44 -> 100, and it also improves `ISLAND::Init`, `LoadModels`, `FortYouCanEnter`, `FortAssault` without regressing any row) |
+| analysis parity | `.text 0x75fa bytes on both sides` (`build_debug_vc6.py --target ISLAND --skip-build`) |
 | structure audit | module range `0x10001000..0x10003070`: only span `0x10002239` size 3 **padding** (gap after walked body); no `code`/`unclassified`, no strong structure-only start; all other spans are CRT/library at or above `0x10003070`; `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)`, 3 outside-IDA starts (0 strong), Ghidra 155 procedures / 155 same-start / 30 IDA-only / 0 Ghidra-only |
 
 ## Inventory and catalogue
@@ -66,21 +66,21 @@ markers.
 | 0x10001300 | `ISLAND_PATH::ResolveIni` (`#key#` -> INI lookup) | `?ResolveIni@ISLAND_PATH@@QAEHPAD@Z` | 62.94 |
 | 0x10001480 | `ISLAND_PATH::GetKey` (`#%s#` + resolve) | `?GetKey@ISLAND_PATH@@QAEPADPBD@Z` | 100 |
 | 0x100014c0 | export `CreateEntity` (`new ISLAND`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001520 | `ISLAND::Init` (services, seed, event 3013, path info) | `?Init@ISLAND@@UAEKPAX@Z` | 55.61 |
+| 0x10001520 | `ISLAND::Init` (services, seed, event 3013, path info) | `?Init@ISLAND@@UAEKPAX@Z` | 56.59 |
 | 0x10001670 | `ISLAND` scalar deleting dtor (free models, fort data, path) | `??_EISLAND@@UAEPAXI@Z` | 100 |
 | 0x100016e0 | `ISLAND::Realize` (clip flag update from fort indices) | `?Realize@ISLAND@@UAEKK@Z` | 100 |
 | 0x10001740 | `ISLAND::f5` stub | `?f5@ISLAND@@UAEKKKK@Z` | 100 |
 | 0x10001750 | `ISLAND::ProcessMessage` (25/14/512/513/0x2000) | `?ProcessMessage@ISLAND@@UAEKPAUMESSAGE@@@Z` | 58.45 |
-| 0x100019e0 | `ISLAND::LoadModels` (.def load, model/ship entities, forts, flags) | `?LoadModels@ISLAND@@QAEHXZ` | 53.93 |
+| 0x100019e0 | `ISLAND::LoadModels` (.def load, model/ship entities, forts, flags) | `?LoadModels@ISLAND@@QAEHXZ` | 63.59 |
 | 0x10002270 | `ISLAND::LoadContext` (event 3023, state compare, script list) | `?LoadContext@ISLAND@@QAEXPAD@Z` | 51.83 |
-| 0x10002500 | `ISLAND::FortYouCanEnter` (message, white flags, state sync) | `?FortYouCanEnter@ISLAND@@QAEXXZ` | 68.24 |
-| 0x100026c0 | `ISLAND::FortAssault` (message, flag entities, state sync, strength) | `?FortAssault@ISLAND@@QAEXXZ` | 71.29 |
+| 0x10002500 | `ISLAND::FortYouCanEnter` (message, white flags, state sync) | `?FortYouCanEnter@ISLAND@@QAEXXZ` | 100 |
+| 0x100026c0 | `ISLAND::FortAssault` (message, flag entities, state sync, strength) | `?FortAssault@ISLAND@@QAEXXZ` | 79.32 |
 | 0x100028e0 | `ISLAND_IDF` ctor | `??0ISLAND_IDF@@QAE@XZ` | 100 |
 | 0x10002930 | `ISLAND_IDF` scalar deleting dtor | `??_EISLAND_IDF@@UAEPAXI@Z` | 100 |
 | 0x100029b0 | `ISLAND_IDF` destructor body | `??1ISLAND_IDF@@UAE@XZ` | 100 |
 | 0x10002a20 | `ISLAND_IDF::Open` | `?Open@ISLAND_IDF@@UAEHPBD@Z` | 94.44 |
 | 0x10002af0 | `ISLAND_IDF::Close` | `?Close@ISLAND_IDF@@QAEXXZ` | 100 |
-| 0x10002b50 | `ISLAND_IDF::LoadIndex` | `?LoadIndex@ISLAND_IDF@@QAEHXZ` | 97.44 |
+| 0x10002b50 | `ISLAND_IDF::LoadIndex` | `?LoadIndex@ISLAND_IDF@@QAEHXZ` | 100 |
 | 0x10002c20 | `ISLAND_IDF::LoadRecord` (32-entry cache) | `?LoadRecord@ISLAND_IDF@@QAEHH@Z` | 100 |
 | 0x10002e00 | `ISLAND_IDF::FindField` | `?FindField@ISLAND_IDF@@QAEPBDHPBD@Z` | 100 |
 | 0x10002e70 | `ISLAND_FORT_TIME` ctor | `??0ISLAND_FORT_TIME@@QAE@XZ` | 79.01 |
@@ -142,49 +142,41 @@ markers.
    key-copy and `GetPrivateProfileStringA` argument/register roles and
    `strncat`/copy loop scheduling differ. Every `#` split, key extraction,
    INI lookup, append and final copy is present.
-4. **`ISLAND::Init` 55.61**: callee-saved role swap (reference keeps vtable
+3. **`ISLAND::Init` 56.59**: callee-saved role swap (reference keeps vtable
    in `edi` and zero in `eax`; ours keeps vtable in `ebx` and zero in `edi`),
    branch epilogue layout and the `new ISLAND_PATH` allocation block;
    every call (`v50/v59`, `timeGetTime/srand`, event 3013, `v31`, path
    creation) and every field store matches.
-5. **`ISLAND::ProcessMessage` 58.45**: the prologue/frame (`0x28`) and switch
+4. **`ISLAND::ProcessMessage` 58.45**: the prologue/frame (`0x28`) and switch
    header match; typed payload fields vs the reference payload-pointer
    cursor (`mov eax,[edx+..]; add edx,..`) produce different local
    stack-slot assignment and load scheduling; all five switch arms, all
    events (`512`, `514`, `ss`, `explosion`, `islandhit`), field offsets and
    return values are present.
-6. **`ISLAND::LoadModels` 53.93 (current report)**: reference uses pointer-walking loops
+5. **`ISLAND::LoadModels` 63.59**: reference uses pointer-walking loops
    (`add edi,0x128` / `add eax,0x14`) and keeps count/this in different
    callee-saved registers; our indexed loops and compiler `strcat(g_defExt)`
-   expansion (runtime scan vs ref constant word copy) add ~28 instructions.
+   expansion (runtime scan vs ref constant word copy) add instructions.
    Every type case, parent/depth loop, entity creation, event (`14`,
    `514`, `13` `bw/b/bf`), field copy and final link loop matches.
-7. **`ISLAND::LoadContext` 51.83** (ref and ours both 132 instructions):
+6. **`ISLAND::LoadContext` 51.83** (ref and ours both 132 instructions):
    purely register/stack-slot colouring; our compiler spills `this` into a
    stack slot at entry (`sub esp,0x54` vs `0x50`) and swaps `ebp/esi` roles
    in the FPU distance block and list loop. All event 3023/803 calls, state
    compares, memsets and return points are present.
-8. **`ISLAND::FortYouCanEnter` 68.24**: callee-saved role swap (`this`
-   `esi`/`ebx`, `v2` `ebx`/`esi`, texture `edi`/`esi`) and loop induction
-   register/stack colouring; the state sync copies use the same `rep movsd`
-   chunk sizes and field stores (with one extra destination reload), and
-   all events/calls/offsets match.
-9. **`ISLAND::FortAssault` 71.29**: same register-role swap plus a `sub
+7. **`ISLAND::FortAssault` 79.32**: register-role swap plus a `sub
    esp,0xc` vs `0x8` frame from a local temporary and `rand/__ftol`
    scheduling; all calls, state copies, strength math and clamp constants
    (`0.06666667f`, `0.6f`, `0.2f`, `0.000030518509f`, `1.0f`, min 100) are
    present in order.
-10. **`ISLAND_IDF::Open` 94.44**: branch inversion on the second `if
-    (!m_hFile)` early-return block (same residue as `WSPOPUP_IDF::Open` in
-    the analogous IDF class); all file/read/index fields and calls match.
-11. **`ISLAND_IDF::LoadIndex` 97.44**: one `SetFilePointer` argument push
-    is scheduled before the key store (`mov eax,[esi+0x10]` order), no
-    missing call/store.
-12. **`ISLAND_FORT_TIME::ISLAND_FORT_TIME` 79.01**: assignment scheduling
-    and register selection (`ecx/eax` for constant 1/-1 vs zero) around the
-    three `rep stosd` blocks and days constants; every byte layout field
-    matches.
-13. **`ISLAND_FORT_DATA::GetSkill` 80.00**: signed clamp compiled as
+8. **`ISLAND_IDF::Open` 94.44**: branch inversion on the second `if
+   (!m_hFile)` early-return block (same residue as `WSPOPUP_IDF::Open` in
+   the analogous IDF class); all file/read/index fields and calls match.
+9. **`ISLAND_FORT_TIME::ISLAND_FORT_TIME` 79.01**: assignment scheduling
+   and register selection (`ecx/eax` for constant 1/-1 vs zero) around the
+   three `rep stosd` blocks and days constants; every byte layout field
+   matches.
+10. **`ISLAND_FORT_DATA::GetSkill` 80.00**: signed clamp compiled as
     `sets cl; dec ecx; and eax,ecx` instead of ref `sub; jns; xor eax,eax`;
     same loop over six links and same 0x83c/+0x860 offsets.
 
@@ -216,7 +208,7 @@ ISLAND row adds `winmm.lib` and the SP3 release-equivalent cflags above.
 The reference's discarded closure member(s) `__allmul` (`llmul.obj`), `__allshl` (`llshl.obj`) were missing from our
 `.text`. `tools/recon/targets.json` now passes the corresponding
 `/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
-changing module code. `.text` is now `0x769a` accepted/analysis vs ref
+changing module code. `.text` is now `0x75fa` accepted/analysis vs ref
 `0x75ec`; the missing-member scan reports no reference code member absent from
 ours; imports are unchanged.
 
