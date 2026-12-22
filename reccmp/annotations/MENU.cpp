@@ -2406,6 +2406,8 @@ char g_uiManager[0x50];
 dword g_whiteOverlayImage;
 // GLOBAL: MENU 0x1001dbfc
 dword g_menuWorld;
+// GLOBAL: MENU 0x1001dc00
+char g_pathPrefix[0x1000];
 // GLOBAL: MENU 0x1001ec00
 char g_optionBackupSettings[1];
 // GLOBAL: MENU 0x1001edf4

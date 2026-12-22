@@ -2,27 +2,27 @@
 
 Status: **IN PROGRESS** (2026-12-19, first pass). All module bodies are
 implemented and matched (`Implemented == function_count`, **241/241**),
-module data is annotated (`datacmp`: **818 variables, 0 issues**),
+module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **85.72%**, Progress **85.72%**:
-**117 of 241** function rows are exact (100.00%); the remaining 124 rows
+`reccmp --nolib` reports Accuracy **85.74%**, Progress **85.74%**:
+**118 of 241** function rows are exact (100.00%); the remaining 123 rows
 are open codegen/source-form residues (49 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **85.72%**, Progress **85.72%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **117 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
-| `reccmp-datacmp --all --verbose` | **818 variables, 0 issues**, all MATCH |
+| `reccmp --nolib` | Accuracy **85.74%**, Progress **85.74%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **118 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
 | `build_debug_vc6.py --target MENU` | `.text` **0x18fb2** bytes on both sides (accepted == analysis); ref `.text` virtual size 0x18eea / raw 0x19000 |
 | sections | ref `.text` 0x18eea/0x19000, `.rdata` 0xe2d/0x1000, `.data` 0x28518/0x3000, `.reloc` 0x1be8/0x2000; ours accepted `.text` 0x18fb2/0x19000, `.rdata` 0xdcd/0x1000, `.data` 0x281f8/0x3000, `.reloc` 0x1868/0x2000 |
 | toolchain | VS6 **SP3** per fingerprint: ref module objects `0x0b/8447` x23 (C2 12.00.8447); RTM `VC98\LIB` CRT `0x0a/8168`; verdict **LIB-DIFF** (ref-only `0xc1c7b` product 12 build 7291 x3; count diffs `0x10000` 72/70, `0xa1fe8` 84/79, `0xb20ff` 23/29; our 29 TUs including data TUs) |
 | target row needed | `targets.json` MENU cflags must be `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow"]` (NO `/Gy`); libs/ldflags empty. This edit was made locally in `tools/recon/targets.json` only and NOT committed (lead to centralize). `/Gy` was tried and rejected: ICF collapsed distinct reference stubs/empty virtuals and broke vtables. |
-| catalogue | **241 FUNCTION**, **178 LIBRARY**, **14 VTABLE**, **819 GLOBAL** + **1 STRING** markers; `annotations_lint.py --strict` exit 0; `ref_inventory.py --check-catalogue` exit 0 (see inventory quirk below) |
+| catalogue | **241 FUNCTION**, **178 LIBRARY**, **14 VTABLE**, **820 GLOBAL** + **1 STRING** markers; `annotations_lint.py --strict` exit 0; `ref_inventory.py --check-catalogue` exit 0 (see inventory quirk below) |
 | audit | `blindspots`: blind **0** procedures / 0 bytes, gap-unexplained **0 (0 non-padding)**, documented-unannotated 6, Ghidra 327 same_start / 98 IDA-only / 0 Ghidra-only, structure 1503 starts / 422 IDA reached / 415 confirmed / 11 outside-IDA (**0 strong**) |
 | structure_audit | unexplained 535 B / 44 spans; class totals padding 434 B/31, data 31 B/1, code 27 B/1, unclassified 43 B/11; module code range 0x10001000..0x10012a49 has only padding plus four 1-3 byte switch-table tail spans (documented below); code 27 B is CRT `0x10019939` (`__seh_longjmp_unwind@4`), data 31 B is CRT `0x10016131`; no code span inside module range |
 
