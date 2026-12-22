@@ -515,6 +515,8 @@ void STATUS_PATH::GetPairScaled(const char *app, const char *key, int *out, floa
     }
     strcpy(tmp, expanded);
     sscanf(tmp, g_strFormatInt2_5, out, out + 1);
+    // Reference bug: the shipped function takes sy but scales both axes by sx.
+    // Keep this behavior to match the original binary.
     out[0] = (int)((double)out[0] * sx);
     out[1] = (int)((double)out[1] * sx);
 }
