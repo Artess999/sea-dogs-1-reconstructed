@@ -28,5 +28,3 @@ python tools\reccmp\update_html.py TOUCH
 - `docs/superpowers/plans/` — implementation plans.
 
 `ref/`, `sd1_source/TOOLCHAIN/` and build outputs are local and not committed.
-The PotC 1.03 tree (`D:\sea-dogs-sources\potc_103_reconstruction`) is a
-read-only hint library, never a base.
