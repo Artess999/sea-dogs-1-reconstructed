@@ -305,14 +305,12 @@ int CORE_IDF::LoadRecord(int index)
     m_cachedRecord = index;
     if (m_cacheEnabled)
     {
-        int slot = m_cacheNext;
-        m_cache[slot].fieldCount = m_fieldCount;
-        memcpy(m_cache[slot].fields, m_fields, 132 * m_fieldCount);
-        m_cacheIndices[slot] = (dword)index;
+        m_cache[m_cacheNext].fieldCount = m_fieldCount;
+        memcpy(m_cache[m_cacheNext].fields, m_fields, 132 * m_fieldCount);
+        m_cacheIndices[m_cacheNext] = (dword)index;
         if (m_cacheCount < 32)
             ++m_cacheCount;
-        int next = m_cacheNext + 1;
-        m_cacheNext = next;
+        int next = ++m_cacheNext;
         if (next >= 32)
             m_cacheNext = 0;
     }

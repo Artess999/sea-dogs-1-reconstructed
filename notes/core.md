@@ -17,9 +17,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 79.57% / Progress 79.57%**
-  - **50 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14d7a` bytes on
+  - **Accuracy 79.66% / Progress 79.66%**
+  - **51 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14d9a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -200,7 +200,7 @@ Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 `UpdateExperience` 79.61, `SaveDialogFiles` 80.50, `TakeItem` 81.13,
 `ResolveText` 81.82, `SetChildSlot` 82.93, `CORE_DIALOG::Load` 84.80,
 `ParseLocation` 85.13, `Tick` 87.57, `SetStatusMessage` 88.81,
-`LoadRecord` 90.60, `SaveAuto` 98.00,
+`SaveAuto` 98.00,
 `ClearGameData` 93.94,
 `CORE_WriteChunk` 97.52,
 `__DllMainCRTStartup@12` 97.26) remain short of
@@ -465,6 +465,27 @@ decorated symbol `?RemoveChild@CORE_PLAYER@@QAEHPAV1@@Z` confirms `int
 __thiscall CORE_PLAYER::RemoveChild(CORE_PLAYER *)`; no reference DLL/trace
 string mentions `RemoveChild`, so the semantic parameter name `child` is kept.
 `datacmp` stays 462 variables MATCH / 0 issues and `verexp` stays empty.
+
+## CORE_IDF::LoadRecord functional identity and naming recheck (2026-12-22)
+
+REA IDA at `0x1000DAB0` (466 bytes) confirms the full body: null `m_file`,
+`index >= m_recordCount` and null `m_recordOffsets` early-outs; a cache hit
+scan over `m_cacheCount` entries comparing `m_cacheIndices[i] == index` and
+copying the cached field block; otherwise `SetFilePointer` to
+`m_recordOffsets[index]`, a 4-byte `ReadFile` of `m_fieldCount`, clamp to 32,
+the 132-byte-per-field `ReadFile`, then `m_cachedRecord = index` and the cache
+write. The reference indexes `m_cache[m_cacheNext]` / `m_cacheIndices[m_cacheNext]`
+directly (reloading `m_cacheNext` between the field copy and the index store)
+and uses `int next = ++m_cacheNext; if (next >= 32) m_cacheNext = 0;`, matching
+the sibling IDF readers. Using the same shape replaces our local `slot` copy
+and separate `next = m_cacheNext + 1` store (which put `index` in EBP and
+folded the cache-base LEA); the row is now 100.00% (`CORE_IDF::LoadRecord`,
+0x1000DAB0; CORE Accuracy 79.57 -> 79.66). Naming recheck: the canonical
+decorated symbol `?LoadRecord@CORE_IDF@@QAEHH@Z` confirms `int __thiscall
+CORE_IDF::LoadRecord(int)`; no reference DLL/trace string mentions
+`LoadRecord` (only the `LCORE::...` trace strings carry signatures), so the
+semantic parameter name `index` and field names are kept. `datacmp` stays
+462 variables MATCH / 0 issues and `verexp` stays empty.
 
 ## LCORE::SaveAuto functional identity, naming and residue (2026-12-22)
 
