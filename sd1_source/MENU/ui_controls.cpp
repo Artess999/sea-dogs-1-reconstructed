@@ -834,9 +834,9 @@ int MenuEditBox::Setup(int id, RECT *rect, int pageSize, int callback, int user)
     m_rect = *rect;
     m_enabled = 1;
     m_callback = callback;
+    m_scrollPos = 0;
     m_pageSize = pageSize;
     m_userData = user;
-    m_scrollPos = 0;
     m_scrollMin = 0;
     m_scrollMax = 0;
     m_scrollDown = 0;
