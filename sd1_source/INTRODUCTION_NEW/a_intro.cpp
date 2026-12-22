@@ -451,44 +451,35 @@ char *INTRODUCTION::LoadTextResource(const char *name)
 
     char *src = raw;
     char *dst = out;
-    DWORD remaining = size;
-    while (remaining)
+    while (size > 0)
     {
-        char ch = *src;
-        if (ch == 10 && src[1] == 13)
+        if ((*src == 10 && src[1] == 13) || (*src == 13 && src[1] == 10))
         {
             src += 2;
-            remaining -= 2;
+            size -= 2;
             *dst++ = 13;
             continue;
         }
-        if (ch == 13 && src[1] == 10)
-        {
-            src += 2;
-            remaining -= 2;
-            *dst++ = 13;
-            continue;
-        }
-        if (ch == 9)
+        if (*src == 9)
         {
             *dst++ = ' ';
             *dst++ = ' ';
             *dst++ = ' ';
             *dst++ = ' ';
             ++src;
-            --remaining;
+            --size;
             continue;
         }
-        if (ch == 10 || ch == 13)
+        if (*src == 10 || *src == 13)
         {
             ++src;
-            --remaining;
+            --size;
             *dst++ = 13;
             continue;
         }
-        *dst++ = ch;
+        *dst++ = *src;
         ++src;
-        --remaining;
+        --size;
     }
     *dst = 0;
     free(raw);
