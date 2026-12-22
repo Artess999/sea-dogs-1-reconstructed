@@ -3,16 +3,9 @@
 
 #include "RANSACK.h"
 #include "game_data.h"
-#include "RANSACK_idf.h"
+#include "idf_reader.h"
 
 // Record layouts shared by RansackWorld (same layout as NAVIGATOR_WORLD).
-
-// View of the game ship object used by RansackFindShipIndex.
-struct RANSACK_SHIP_MODEL_REF
-{
-    byte pad_000[0x4F8];   // +0x000 .. +0x4F7
-    char filename[0x104];  // +0x4F8
-};
 
 // World data: 0x33884 bytes.  The IDF reader sits in place at offset 0.
 class RansackWorld
@@ -40,7 +33,7 @@ public:
     int FindShip(const char *filename);
     void CheckAll();
 
-    RansackIdf m_idf;                    // +0x000 .. +0x222BF
+    IDF m_idf;                           // +0x000 .. +0x222BF
     GAME_SHIP_RECORD m_ships[64];        // +0x222C0 .. +0x25ABF
     int m_shipCount;                     // +0x25AC0
     int m_maxShipClass;                  // +0x25AC4

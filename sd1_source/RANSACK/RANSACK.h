@@ -9,6 +9,9 @@
 #include <stdarg.h>
 #include "d_types.h"
 #include "game_data.h"
+#include "engine_config.h"
+#include "game_views.h"
+#include "player_types.h"
 #include "sound_api.h"
 #include "api2d.h"
 #include "entity.h"
@@ -36,7 +39,6 @@ struct RANSACK_VECTOR
 // Forward declarations of module classes.
 // ---------------------------------------------------------------------------
 class RansackPath;
-class RansackIdf;
 class RansackWorld;
 class Ransack2D;
 class RansackFont;

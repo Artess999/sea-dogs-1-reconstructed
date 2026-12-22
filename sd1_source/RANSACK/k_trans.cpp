@@ -5,7 +5,7 @@
 #include "RANSACK_2d.h"
 #include "RANSACK_widget.h"
 #include "RANSACK_path.h"
-#include "RANSACK_idf.h"
+#include "idf_reader.h"
 #include "RANSACK_data.h"
 #include "RANSACK_trans.h"
 
@@ -178,8 +178,8 @@ int RansackTransfer::Create()
     strcpy(m_moreItemFormat, g_strRansackMoreItemFound);
     g_ransackPath->ResolveTemplate(m_moreItemFormat);
 
-    RansackIdf goodsIdf;
-    RansackIdf islandsIdf;
+    IDF goodsIdf;
+    IDF islandsIdf;
     if (goodsIdf.Open(g_strResourceWorldsGoodsIdf) && islandsIdf.Open(g_strResourceWorldsIslandsXIdf_2))
     {
         RANSACK_TRANSFER_LOCALE_OVERLAY *locale = TransferLocaleOverlay(g_gameInfo);

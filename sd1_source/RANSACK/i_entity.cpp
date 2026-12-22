@@ -100,8 +100,8 @@ dword RansackEntity::Init(void *api)
         return 0;
     }
 
-    RANSACK_GAME_INFO *gameInfo = reinterpret_cast<RANSACK_GAME_INFO *>(g_gameInfo);
-    g_ransackPath = new RansackPath(Buffer, g_emptyPathDir, gameInfo->m_name);
+    ENGINE_CONFIG *gameInfo = reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo);
+    g_ransackPath = new RansackPath(Buffer, g_emptyPathDir, gameInfo->language);
     g_ransackPath->ReadKey(g_strCommon, g_strPath, g_pathPrefix);
     const char *cursorPath = g_ransackPath->GetKey(g_strCommon_2, g_strCursor);
     m_cursorImage = (dword)RansackLoadImage(cursorPath, g_pathPrefix);
@@ -200,11 +200,11 @@ dword RansackEntity::Execute(dword delta)
         if (!g_ownShip)
             return 0;
 
-        RANSACK_PLAYER *player = reinterpret_cast<RANSACK_PLAYER *>(g_ownShip);
-        g_goldPtr = (dword)&player->m_profile.items[0];
-        strcpy(g_strJonhGorynuch, player->m_profile.title);
-        g_crewCurPtr = (dword)&player->m_ship.crewCur;
-        g_playerRankNum = (dword)player->m_profile.rankNum;
+        PLAYER *player = reinterpret_cast<PLAYER *>(g_ownShip);
+        g_goldPtr = (dword)&player->m_profile.m_items[0];
+        strcpy(g_strJonhGorynuch, player->m_profile.m_title);
+        g_crewCurPtr = (dword)&player->m_ship.m_crewCur;
+        g_playerRankNum = (dword)player->m_profile.m_rankNum;
 
         int shipIndex = -1;
         if (player)
@@ -216,7 +216,7 @@ dword RansackEntity::Execute(dword delta)
             }
             else
             {
-                while (_strcmpi(g_worldData->m_ships[shipIndex].filename, player->m_ship.filename))
+                while (_strcmpi(g_worldData->m_ships[shipIndex].filename, player->m_ship.m_model))
                 {
                     ++shipIndex;
                     if (shipIndex >= g_worldData->m_shipCount)
@@ -232,9 +232,9 @@ dword RansackEntity::Execute(dword delta)
         int targetShipIndex = -1;
         if (g_targetShip && g_worldData->m_shipCount > 0)
         {
-            RANSACK_PLAYER *target = reinterpret_cast<RANSACK_PLAYER *>(g_targetShip);
+            PLAYER *target = reinterpret_cast<PLAYER *>(g_targetShip);
             targetShipIndex = 0;
-            while (_strcmpi(g_worldData->m_ships[targetShipIndex].filename, target->m_ship.filename))
+            while (_strcmpi(g_worldData->m_ships[targetShipIndex].filename, target->m_ship.m_model))
             {
                 ++targetShipIndex;
                 if (targetShipIndex >= g_worldData->m_shipCount)
@@ -250,7 +250,7 @@ dword RansackEntity::Execute(dword delta)
     if (g_requestedScreen == 15)
     {
         if (g_targetShip && g_clearTargetHullOnExit)
-            (reinterpret_cast<RANSACK_PLAYER *>(g_targetShip))->m_ship.hullCur = 0;
+            (reinterpret_cast<PLAYER *>(g_targetShip))->m_ship.m_hullCur = 0;
         VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 3002, 5, 0, 0);
         return 1;
     }
@@ -335,16 +335,16 @@ dword RansackEntity::ProcessMessage(LPBYTE pData)
     if (!g_targetShip)
         return 1;
 
-    RANSACK_PLAYER *target = reinterpret_cast<RANSACK_PLAYER *>(g_targetShip);
+    PLAYER *target = reinterpret_cast<PLAYER *>(g_targetShip);
     target->m_state &= ~2u;
-    if (g_dispatch && target->m_profile.isPlayer != 2)
+    if (g_dispatch && target->m_profile.m_isPlayer != 2)
     {
         VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 21, 5, 0, g_strLl, 2011, target);
-        target = reinterpret_cast<RANSACK_PLAYER *>(g_targetShip);
+        target = reinterpret_cast<PLAYER *>(g_targetShip);
     }
-    target->m_ship.goods[0] = 0;
-    target->m_ship.goods[1] = 0;
-    target->m_ship.goods[2] = 0;
+    target->m_ship.m_goods[0] = 0;
+    target->m_ship.m_goods[1] = 0;
+    target->m_ship.m_goods[2] = 0;
     return 1;
 }
 

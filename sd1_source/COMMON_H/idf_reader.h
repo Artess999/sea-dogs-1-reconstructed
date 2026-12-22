@@ -17,6 +17,8 @@ public:
     BOOL ReadHeader();
     BOOL LoadIndex();
     BOOL LoadRecord(int index);
+    int FindRecord(const char *field, const char *value);
+    const char *GetField(int index, const char *field);
     const char *FindField(int record, const char *fieldName);
 
     dword m_header0;         // +0x0004

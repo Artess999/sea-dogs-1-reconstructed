@@ -13,15 +13,6 @@
 extern dword g_backgroundOffsetY;
 
 // ---------------------------------------------------------------------------
-// Engine game info passed by VAPI::v31() (0x1000D5E0).
-// ---------------------------------------------------------------------------
-struct RANSACK_GAME_INFO
-{
-    byte unk_00[0x74];  // +0x000 .. +0x073
-    char m_name[1];     // +0x074 (localization section name)
-};
-
-// ---------------------------------------------------------------------------
 // Font manager (0x9FD6C bytes).
 //
 // The manager header and the first font entry share the first 0x38 bytes:

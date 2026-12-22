@@ -62,10 +62,10 @@ int RansackFont::GetFont(char *faceName, int size)
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
 
-    RANSACK_GAME_INFO *info = reinterpret_cast<RANSACK_GAME_INFO *>(m_api->GetGameConfig());
+    ENGINE_CONFIG *info = reinterpret_cast<ENGINE_CONFIG *>(m_api->GetGameConfig());
     if (info)
     {
-        sscanf(m_path->GetKey(info->m_name, faceName), g_strFormatFontSpec, &configScale, &cWeight, &charsetFlag,
+        sscanf(m_path->GetKey(info->language, faceName), g_strFormatFontSpec, &configScale, &cWeight, &charsetFlag,
                pszFaceName);
     }
 

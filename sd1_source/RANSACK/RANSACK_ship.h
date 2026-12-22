@@ -18,74 +18,12 @@ struct RANSACK_NOTIFY_EVENT
     dword unk_0C;     // +0x0C
 };
 
-// One ship sub-component object returned by the engine interface's v40().
-// The fleet code only updates its owning-ship pointer at +0x50.
-struct RANSACK_SHIP_COMPONENT
+// Game ship object held in g_ownShip / g_targetShip and g_ownShip+0xA40 (the
+// prize ship).  The shared PLAYER layout covers +0x000..+0xA5F; this screen
+// adds the engine handles beyond it.
+struct RANSACK_GAME_SHIP : public PLAYER
 {
-    byte unk_000[0x50];  // +0x000 .. +0x04F
-    void *m_owner;       // +0x050 owning game ship object
-};
-
-// The 0x2F0-byte ship data block at game-ship +0x4D4 (swapped wholesale by
-// ShipExchange::SwapShips, and copied from the target ship to the prize ship).
-struct RANSACK_SHIP_BLOCK_4D4
-{
-    dword unk_000;          // +0x4D4
-    char m_shipName[0x20];  // +0x4D8 localized type/name shown on screen
-    char m_filename[0x20];  // +0x4F8 ship model filename
-    int m_hitPoints;        // +0x518 hull hit points
-    int m_hullCur;          // +0x51C
-    float m_hullRatio;      // +0x520 hull condition fraction
-    int m_crewMax;          // +0x524
-    int m_minCrew;          // +0x528
-    int m_crewCur;          // +0x52C
-    float m_crewRatio;      // +0x530
-    char m_ammoName[0x20];  // +0x534 .. +0x553 ammo string (Cannonballs/Grapes/...)
-    int m_weaponIndex;      // +0x554
-    byte unk_558[8];        // +0x558 .. +0x55F
-    int m_goods[128];       // +0x560 .. +0x75F
-    byte unk_760[0x60];     // +0x760 .. +0x7BF
-    int m_shipClass;        // +0x7C0 prize-ship limit / fleet value
-};
-
-// The 0x28-byte ship data block at +0x7C4 (swapped wholesale).
-struct RANSACK_SHIP_BLOCK_7C4
-{
-    dword unk_00[10];  // +0x7C4 .. +0x7EB
-};
-
-// The 0x50-byte ship data block at +0x7EC (swapped wholesale).
-struct RANSACK_SHIP_BLOCK_7EC
-{
-    dword unk_00;       // +0x7EC
-    int m_maxRig;       // +0x7F0 rig hit points / scale
-    float m_curRig;     // +0x7F4 current rig value
-    float m_rigRatio;   // +0x7F8 current rig fraction
-    byte unk_10[0x40];  // +0x7FC .. +0x83B
-};
-
-// View of the game ship objects held in g_ownShip / g_targetShip and
-// g_ownShip+0xA40 (the prize ship).  Fields not touched by this screen
-// are kept as typed padding with their reference offsets.
-struct RANSACK_GAME_SHIP
-{
-    byte unk_000[0xAC];                 // +0x000 .. +0x0AB
-    int m_actionType;                   // +0x0AC type/task flag set to 3 for a prize
-    byte unk_0B0[0x1BC - 0x0B0];        // +0x0B0 .. +0x1BB
-    int m_shipId;                       // +0x1BC engine object id
-    int unk_1C0;                        // +0x1C0
-    int unk_1C4;                        // +0x1C4
-    int unk_1C8;                        // +0x1C8 copied to the prize ship
-    byte unk_1CC[0x4D4 - 0x1CC];        // +0x1CC .. +0x4D3
-    RANSACK_SHIP_BLOCK_4D4 m_stats;     // +0x4D4 .. +0x7C3
-    RANSACK_SHIP_BLOCK_7C4 unk_7C4;     // +0x7C4 .. +0x7EB
-    RANSACK_SHIP_BLOCK_7EC m_rigData;   // +0x7EC .. +0x83B
-    byte unk_83C[0x860 - 0x83C];        // +0x83C .. +0x85F
-    int m_level;                        // +0x860 updated ship slot offset
-    byte unk_864[0xA3C - 0x864];        // +0x864 .. +0xA3B
-    int m_slot;                         // +0xA3C cleared on the prize ship
-    void *m_prizeShip;                  // +0xA40 captured prize ship object
-    byte unk_A44[0x4ADC - 0xA44];       // +0xA44 .. +0x4ADB
+    byte unk_A60[0x4ADC - 0xA60];       // +0xA60 .. +0x4ADB
     int m_navHandle;                    // +0x4ADC engine navigator/event field
     byte unk_4AE0[0x26E1C - 0x4AE0];    // +0x4AE0 .. +0x26E1B
     int m_cameraHandle;                 // +0x26E1C engine camera field

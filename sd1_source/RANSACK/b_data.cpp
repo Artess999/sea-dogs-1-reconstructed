@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "RANSACK.h"
-#include "RANSACK_idf.h"
+#include "idf_reader.h"
 #include "RANSACK_data.h"
 
 // Unnamed "%f" format strings in the reference .data segment.
@@ -277,10 +277,10 @@ int __fastcall RansackFindShipIndex(const void *shipObject)
 {
     if (!shipObject)
         return -1;
-    const RANSACK_SHIP_MODEL_REF *ship = reinterpret_cast<const RANSACK_SHIP_MODEL_REF *>(shipObject);
+    const PLAYER *ship = reinterpret_cast<const PLAYER *>(shipObject);
     for (int i = 0; i < g_worldData->m_shipCount; ++i)
     {
-        if (!_strcmpi(g_worldData->m_ships[i].filename, ship->filename))
+        if (!_strcmpi(g_worldData->m_ships[i].filename, ship->m_ship.m_model))
             return i;
     }
     return -1;

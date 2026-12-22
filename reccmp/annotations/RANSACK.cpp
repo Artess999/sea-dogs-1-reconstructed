@@ -1462,31 +1462,31 @@ void * __pRawDllMain;
 // Module functions and vtables.
 
 // FUNCTION: RANSACK 0x10001000 SYMBOL
-// ??0RansackIdf@@QAE@XZ
+// ??0IDF@@QAE@XZ
 
 // FUNCTION: RANSACK 0x10001050 SYMBOL
-// ??_ERansackIdf@@UAEPAXI@Z
+// ??_GIDF@@UAEPAXI@Z
 
 // FUNCTION: RANSACK 0x100010d0 SYMBOL
-// ??1RansackIdf@@UAE@XZ
+// ??1IDF@@UAE@XZ
 
 // FUNCTION: RANSACK 0x10001140 SYMBOL
-// ?Open@RansackIdf@@UAEHPBD@Z
+// ?Open@IDF@@UAEHPBD@Z
 
 // FUNCTION: RANSACK 0x10001210 SYMBOL
-// ?Close@RansackIdf@@QAEXXZ
+// ?Close@IDF@@QAEXXZ
 
 // FUNCTION: RANSACK 0x10001270 SYMBOL
-// ?LoadIndex@RansackIdf@@QAEHXZ
+// ?LoadIndex@IDF@@QAEHXZ
 
 // FUNCTION: RANSACK 0x10001340 SYMBOL
-// ?LoadRecord@RansackIdf@@QAEHH@Z
+// ?LoadRecord@IDF@@QAEHH@Z
 
 // FUNCTION: RANSACK 0x10001520 SYMBOL
-// ?FindRecord@RansackIdf@@QAEHPBD0@Z
+// ?FindRecord@IDF@@QAEHPBD0@Z
 
 // FUNCTION: RANSACK 0x100015a0 SYMBOL
-// ?GetField@RansackIdf@@QAEPBDHPBD@Z
+// ?GetField@IDF@@QAEPBDHPBD@Z
 
 // FUNCTION: RANSACK 0x10001610 SYMBOL
 // ??0RansackWindow@@QAE@XZ
@@ -2047,7 +2047,7 @@ void * __pRawDllMain;
 // ?UiDispatch@RANSACK_UI_MANAGER@@QAEHHHH@Z
 
 // VTABLE: RANSACK 0x10017100
-class RansackIdf {};
+class IDF {};
 // VTABLE: RANSACK 0x10017108
 class RansackWindow {};
 // VTABLE: RANSACK 0x10017140

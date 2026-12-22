@@ -1,6 +1,6 @@
-#include "RANSACK_idf.h"
+#include "idf_reader.h"
 
-RansackIdf::RansackIdf()
+IDF::IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
@@ -13,7 +13,7 @@ RansackIdf::RansackIdf()
     m_cacheEnabled = 1;
 }
 
-RansackIdf::~RansackIdf()
+IDF::~IDF()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -28,7 +28,7 @@ RansackIdf::~RansackIdf()
     m_cacheNext = 0;
 }
 
-int RansackIdf::Open(const char *filename)
+int IDF::Open(const char *filename)
 {
     HANDLE fileHandle =
         CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
@@ -50,7 +50,7 @@ int RansackIdf::Open(const char *filename)
     return 1;
 }
 
-void RansackIdf::Close()
+void IDF::Close()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -65,7 +65,7 @@ void RansackIdf::Close()
     m_cacheNext = 0;
 }
 
-int RansackIdf::LoadIndex()
+int IDF::LoadIndex()
 {
     if (m_offsets)
         free(m_offsets);
@@ -91,7 +91,7 @@ int RansackIdf::LoadIndex()
     return 1;
 }
 
-int RansackIdf::LoadRecord(int index)
+int IDF::LoadRecord(int index)
 {
     if (!m_hFile)
         return 0;
@@ -133,7 +133,7 @@ int RansackIdf::LoadRecord(int index)
     return 1;
 }
 
-int RansackIdf::FindRecord(const char *field, const char *value)
+int IDF::FindRecord(const char *field, const char *value)
 {
     m_lastFindRecord = 0;
     for (dword i = 0; i < (dword)m_recordCount; ++i)
@@ -151,7 +151,7 @@ int RansackIdf::FindRecord(const char *field, const char *value)
     return -1;
 }
 
-const char *RansackIdf::GetField(int index, const char *field)
+const char *IDF::GetField(int index, const char *field)
 {
     if (index >= m_recordCount)
         return 0;

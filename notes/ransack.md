@@ -43,13 +43,13 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1562a bytes on both sides` |
-| reccmp Accuracy | **87.83%** |
-| reccmp Progress | **87.83%** |
+| reccmp Accuracy | **87.84%** |
+| reccmp Progress | **87.84%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
 | perfect function rows | 111 of 196 |
-| vtables | 10/10, **100% match** (`RansackIdf`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
-| datacmp | **711 variables, 0 issues** |
+| vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
+| datacmp | **712 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
 | annotation lint `--strict` | clean |
 | blindspots | inventory 378, annotated 371 at start + 1 interior, documented-unannotated 6, **blind 0 procedures / 0 bytes**, **gap-unexplained 0**, Ghidra 300 same_start / 0 Ghidra-only |
@@ -131,7 +131,7 @@ reference's single epilogue). None is an error or a functional divergence.
   `reinterpret_cast` where appropriate.
 - Fixed annotation global array declarations (removed whitespace before `[]`)
   so reccmp resolves the reference global offsets correctly; datacmp now sees
-  711 variables with 0 issues.
+  712 variables with 0 issues.
 - Additional rows brought to **100.00%** in pass 3:
   `RansackWindow::OpenDialog`, `RansackCreateImage`, `RansackFileExists`,
   `RansackLoadLayoutRect`, `RansackSyncLayoutRect`,
@@ -370,7 +370,7 @@ slots. Largest remaining causes:
 | 93.75% | 0x1000e430 | RansackLoadImage |
 | 94.29% | 0x1000de10 | RansackEditBox::Setup |
 | 94.34% | 0x1000c910 | Ransack2D::CreateEditBox |
-| 94.44% | 0x10001140 | RansackIdf::Open |
+| 94.44% | 0x10001140 | IDF::Open |
 | 94.64% | 0x1000c870 | Ransack2D::CreateTextPanel |
 | 94.71% | 0x10008df0 | RansackTransfer::Show |
 | 96.47% | 0x1000ecf0 | RANSACK_UI_MANAGER::UiUpdate |
