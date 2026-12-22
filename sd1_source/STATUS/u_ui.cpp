@@ -354,7 +354,6 @@ CEdit *STATUS_UI_WRAPPER::CreateEdit(dword id, RECT *rect, STATUS_FONT *font, co
     edit->m_font = font;
     if (!edit->Setup(id, rect, fontName, fontSize, surface, (void *)callback, (void *)user))
     {
-        edit->~CEdit();
         delete edit;
         return 0;
     }

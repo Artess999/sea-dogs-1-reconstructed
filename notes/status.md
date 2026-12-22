@@ -221,6 +221,12 @@ Catalogue/name decisions checked against the reference PE and PDB:
   than a zero-initialized result. The fourth/fifth `dword` parameters are
   unused (the body never calls `OffsetRect`); the earlier `dx`/`dy` header
   names were naming-audit errors and are now unnamed.
+- **STATUS_UI_WRAPPER::CreateEdit (0x10011300) exact and REA recheck:** the
+  reference failure path calls `CControl::~CControl` once before
+  `operator delete`; the explicit `edit->~CEdit()` was a duplicate destructor
+  call on top of `delete edit`. Removing the explicit destructor makes the row
+  `100%`, with successful path, `m_font` store, engine SEH frame and field
+  writes verified against the reference body.
 - **Accepted first-pass bar:** functional identity + audit passed; reccmp
   accuracy closure (100.00%) is still open. Worktree note: `sd1_source/STATUS/`
   and `reccmp/annotations/STATUS.cpp` are new files; `tools/recon/targets.json`
