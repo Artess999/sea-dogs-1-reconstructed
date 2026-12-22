@@ -41,13 +41,33 @@ struct CORE_LOCATION
     int extra;
 };
 
+// 0xE4-byte engine settings block passed to VAPI::ChangeMode; same layout as
+// ENGINE_CONFIG / G04_INI_CONFIG / MENU_GAME_SETTINGS.
 struct CORE_VIEW
 {
-    byte unk_00[0x6C];  // +0x00 .. +0x6B
-    int flags;          // +0x6C
-    byte unk_70[0x30];  // +0x70 .. +0x9F
-    int unk_A0;         // +0xA0
-    byte unk_A4[0x40];  // +0xA4 .. +0xE3
+    dword windowMode;       // +0x00
+    dword windowWidth;      // +0x04
+    dword windowHeight;     // +0x08
+    dword bpp;              // +0x0C
+    dword ddrawDevice;      // +0x10
+    dword antialiasMode;    // +0x14
+    dword soundOnRaw;       // +0x18
+    dword soundOff;         // +0x1C
+    dword musicOff;         // +0x20
+    float soundVolume;      // +0x24
+    float musicVolume;      // +0x28
+    char moduleName[0x40];  // +0x2C .. +0x6B
+    dword changeFlags;      // +0x6C
+    float gamma;            // +0x70
+    char language[0x20];    // +0x74 .. +0x93
+    dword unk_94;           // +0x94
+    dword textureDetail;    // +0x98
+    dword systemMonitor;    // +0x9C
+    dword unk_A0;           // +0xA0
+    dword eaxSetting;       // +0xA4
+    dword languageMask;     // +0xA8
+    dword sleepTime;        // +0xAC
+    byte unk_B0[0x34];      // +0xB0 .. +0xE3
 };
 
 #include "CORE_data.h"

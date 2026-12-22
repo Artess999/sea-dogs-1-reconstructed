@@ -213,7 +213,7 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
                 m_api->SetupCursor(m_previousViewMode, 0);
                 {
                     CORE_VIEW view;
-                    view.flags = 16;
+                    view.changeFlags = 16;
                     view.unk_A0 = 0;
                     m_api->ChangeMode(&view, 0);
                 }
@@ -453,7 +453,7 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
                     m_api->SetFrameFlags(4);
                     {
                         CORE_VIEW view;
-                        view.flags = 16;
+                        view.changeFlags = 16;
                         view.unk_A0 = 0;
                         m_api->ChangeMode(&view, 0);
                     }
