@@ -353,3 +353,19 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   restored the reference sequence. `TWN_2D::CreateEditBox` is now **100.00%**;
   re-measured TOWN Accuracy/Progress **86.55% / 86.55%**, Implemented 210/210,
   perfect function rows 122/210, `.text` parity `0x1864a`, `datacmp` 860/0.
+
+## `TWN_EDITBOX::Setup` exact match (2026-12-22)
+
+- REA IDA/Ghidra disassembly `0x10010d60` shows the callback, page-size and
+  user-data loads/stores in sequence (`mov edx,[esp+0x14]; mov [ecx+0x1b4],edx;
+  mov edx,[esp+0x10]; mov [ecx+0x198],edx; mov edx,[esp+0x18]; xor eax,eax;
+  mov [ecx+0x44],edx`). Our adjacent `m_callback`/`m_pageSize`/`m_userData`
+  statements made VC6 hoist the page-size load into `eax` ahead of the callback
+  store, costing four instruction matches.
+- Placing `m_scrollPos = 0;` between `m_callback = callback;` and
+  `m_pageSize = pageSize;` (the shared edit-box order used in RANSACK and
+  MAP) makes VC6 emit the reference sequential register-reuse sequence and
+  still store `m_scrollPos` with the other zero fields in the reference order.
+  `TWN_EDITBOX::Setup` is now **100.00%**; re-measured TOWN Accuracy/Progress
+  **86.70% / 86.70%**, Implemented 210/210, perfect function rows 124/210,
+  `.text` parity `0x1865a`, `datacmp` 860/0.
