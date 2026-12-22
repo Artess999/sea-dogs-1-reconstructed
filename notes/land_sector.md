@@ -2,7 +2,7 @@
 
 ## Result (refined pass)
 
-- reccmp (`--nolib`): **Accuracy 97.29%**, **Progress 97.29%**,
+- reccmp (`--nolib`): **Accuracy 97.35%**, **Progress 97.35%**,
   **Implemented 100.00% (41 / 41)**, vtables 3 / 3 **100%**
   (`Entity`, `LAND_SECTOR_IDF`, `LAND_SECTOR`).
 - `datacmp --all --verbose`: **198 variables, 0 issues**.
@@ -103,8 +103,14 @@ Refinements made during matching:
   slots). All switch cases, events and field stores match.
 - `LoadLocatinFile` / `LoadLocSound` / `loadpoint` / `CheckModelType` /
   `CalculateVirtualWeight` are 100%; `LoadGoodsWeight` is 98.84% (only the
-  `mov eax, 0x222dc` frame-size immediate; see the frame evidence below);
-  `Init` is 97.60% (frame temp slot count).
+  `mov eax, 0x222dc` frame-size immediate; see the frame evidence below).
+- `Init` is 100%: the `catch (int e)` handler copies the exception value into
+  the named local `err` before tracing it. VC6 allocates /Od frame slots per
+  block in name-hash order (`hash(err) = 2` precedes `hash(e) = 5`), so the
+  reference frame is `0x20` with `err` at `-0x18`, `e` at `-0x1c`, the new
+  temporary at `-0x20`, the throw temporary at `-0x24`, and the vtable
+  temporary at `-0x2c`; the copy propagates to the `e` home, matching the
+  reference instruction-for-instruction.
 - `LAND_SECTOR_PATH::LAND_SECTOR_PATH` is 100% (reference literal backslash
   `strcat(m_dir, "\\")` form).
 - `ResolveIni` 69.44%: all logic/buffers/lookup/append code is present. The
@@ -144,7 +150,7 @@ Exact per-function reccmp percentages from the final analysis build:
   `ResolveIni`, `CreateEntity`, destructor, `f2`, `Realize`, `setfantom`,
   `loadpoint`, `LoadLocatinFile`, `LoadLocSound`, `CheckModelType`,
   `CalculateVirtualWeight`, `_srand`, vtables).
-- 98.84 `LoadGoodsWeight`; 97.60 `Init`; 94.48 `LoadLocation`; 91.22
+- 98.84 `LoadGoodsWeight`; 94.48 `LoadLocation`; 91.22
   `setzombie`; 89.47 `Check_dlg`; 86.50 `ProcessMessage(LPBYTE)`; 82.35
   `ProcessMessage(dword,dword,dword)`; 79.05 `Execute`; 69.44 `ResolveIni`.
 - `Check_exit` raw 96.95, reported `100.00%*` (effective match) because the

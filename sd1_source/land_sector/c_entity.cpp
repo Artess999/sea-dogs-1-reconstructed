@@ -91,7 +91,8 @@ dword LAND_SECTOR::Init(void *_API)
     }
     catch (int e)
     {
-        ((LOG *)g_logger)->AppendTrace((void *)e);
+        int err = e;
+        ((LOG *)g_logger)->AppendTrace((void *)err);
         ((LOG *)g_logger)->AppendTrace((void *)g_funcInit);
         throw 0;
     }
