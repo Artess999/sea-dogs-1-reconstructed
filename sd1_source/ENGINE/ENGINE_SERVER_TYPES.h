@@ -620,14 +620,14 @@ struct ENGINE_FONT_DATA
 
 struct ENGINE_GDRAW_VERTEX
 {
-    float m_x;      // +0x00
-    float m_y;      // +0x04
-    float m_a;      // +0x08
-    float m_b;      // +0x0C
-    dword m_rgb;    // +0x10
-    dword m_alpha;  // +0x14
-    float m_u;      // +0x18
-    float m_v;      // +0x1C
+    float m_x;         // +0x00
+    float m_y;         // +0x04
+    float m_z;         // +0x08
+    float m_rhw;       // +0x0C
+    dword m_diffuse;   // +0x10
+    dword m_specular;  // +0x14
+    float m_u;         // +0x18
+    float m_v;         // +0x1C
 };
 
 struct ENGINE_FONT_COLOR
@@ -669,7 +669,7 @@ class FontTextureCache
 {
 public:
     FontTextureCache *Initialize();
-    dword SetDevice(void *device);
+    dword SetDevice(IDirect3DDevice3 *device);
     void ReleaseAllPages();
     int LoadPage(const char *faceName, int number, int style);
     int SetCurrentPage(int index);
@@ -683,7 +683,7 @@ public:
 
     int m_initialized;                // +0x000
     int m_current;                    // +0x004
-    void *m_device;                   // +0x008
+    IDirect3DDevice3 *m_device;       // +0x008
     FontTexturePage *m_pages[0x100];  // +0x00C .. +0x40B
     dword m_state[4];                 // +0x40C .. +0x41B
     dword m_hasPose;                  // +0x41C
@@ -1544,7 +1544,6 @@ public:
         RENDER_DEVICE *m_renderDevice;
         ENGINE_RENDER_DEVICE *m_renderDeviceInterface;
         ENGINE_RENDERER *m_renderer;
-        dword m_surface;
     };
 
     IDirect3DViewport3 *m_viewport;       // +0x09C180

@@ -1,3 +1,6 @@
+#ifndef CINTERFACE
+#define CINTERFACE
+#endif
 #include <windows.h>
 #include "g_view.h"
 #include <stdlib.h>
@@ -144,9 +147,9 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
     const byte *srcPixel = (const byte *)m_pixelData;
     byte *destRow = (byte *)bits;
 
-    if (caps->m_bitCount == 16)
+    if (caps->ddpfPixelFormat.dwRGBBitCount == 16)
     {
-        if (caps->m_greenMask == 0x3E0)
+        if (caps->ddpfPixelFormat.dwGBitMask == 0x3E0)
         {
             if (height > 0)
             {
@@ -179,7 +182,7 @@ int ENGINE_RENDER_CACHE::AddColor(unsigned char red, unsigned char green, unsign
                 }
             }
         }
-        else if (caps->m_greenMask == 0x7E0)
+        else if (caps->ddpfPixelFormat.dwGBitMask == 0x7E0)
         {
             if (height > 0)
             {

@@ -348,10 +348,29 @@ differences are compiler tie-breaks and implementation-detail residues.
     and initializes `+0x2A5C`, `+0x2A58`, `+0x24` only after the texture
     handle/buffer loop, in the reference order. Field roles were rechecked
     against the other FontTexturePage methods; `+0x24`/`+0x2A58`/`+0x2A5C`
-    are constructor-only placeholders in this module while `m_surfaceWidth`/
-    `m_surfaceHeight`/`m_maxTextureSize` are confirmed by `AttachDevice` and
+    are constructor-only placeholders in this module while `m_maxTextureWidth`/
+    `m_maxTextureHeight`/`m_maxTextureSize` are confirmed by `AttachDevice` and
     `Load`. The class/method names are not present in reference strings;
     semantic names remain.
+  - `FontTexturePage::AttachDevice` (`0x40C8D0`) now matches the reference at
+    100% (was 78.79%). REA (`0x40C8D0`..`0x40C9AE`, IDA/Ghidra pseudocode and
+    assembly) confirms: store the device pointer in `m_device`, zero the glyph
+    table (`0x2800`) and six vertices (`0xC0`), initialize the six
+    `D3DFVF_XYZRHW | DIFFUSE | SPECULAR | TEX1` vertices (`z=0.999989986`,
+    `rhw=0.5`, diffuse color, specular `0xFF000000`, `u=v=0`), then query
+    `IDirect3DDevice3::GetCaps` with two zeroed `D3DDEVICEDESC` (size `0xFC`);
+    on success copy `dwMaxTextureWidth`/`dwMaxTextureHeight` and store their
+    minimum in `m_maxTextureSize`. The residue was a naming/type-model error,
+    not a compiler scheduling tie-break: the source had a synthetic
+    `ENGINE_RENDERER` vtable, `dword[0x3F]` descriptors and misnamed
+    `m_surfaceWidth`/`m_surfaceHeight`/`m_a`/`m_b`/`m_rgb`/`m_alpha` fields.
+    Restoring canonical `IDirect3DDevice3`, `IDirect3DDevice3::lpVtbl->GetCaps`,
+    `D3DDEVICEDESC`, `DDSURFACEDESC2` and vertex field names, and ordering the
+    six vertex stores as `rhw, z, u, v, specular, diffuse`, reproduces the
+    reference exactly. Naming recheck: neither `FontTexturePage`/`AttachDevice`
+    nor its `device` argument appears in reference strings; `SetDevice` and the
+    callers now take/forward `IDirect3DDevice3 *` and the annotation symbols
+    use `PAUIDirect3DDevice3`. No compiler-source residue remains.
   - `FontTexturePage::SetColor` (`0x40D4D0`) now matches the reference at 100%:
     the six vertex colour slots are written through a `dword *` cursor and
     the cursor is returned (`this+0x2928`). The reference reloads `m_color`
@@ -726,12 +745,12 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.49%**, Progress **81.49%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 363 of 554 total rows (350 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **81.53%**, Progress **81.53%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 364 of 554 total rows (351 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2aefa bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2aeea bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
@@ -743,7 +762,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   order of three independent stack reloads in the insert branch differs
   (`edx,ecx,esi` vs reference `esi,edx,ecx`); all instructions and registers
   are present and the branch behaviour is identical.
-- **Function accuracy 81.49%**: every body has a recompiled counterpart and
+- **Function accuracy 81.53%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),

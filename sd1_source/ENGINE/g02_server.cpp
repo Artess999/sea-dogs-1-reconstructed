@@ -250,7 +250,7 @@ int SERVER::HardwareRestart()
             return 0;
         }
 
-        ViewAs<FontTextureCache>(&g_dataTable)->SetDevice(reinterpret_cast<void *>(lpContext->m_surface));
+        ViewAs<FontTextureCache>(&g_dataTable)->SetDevice(lpContext->m_device);
         g_renderCache.ResetColors();
         ViewAs<SERVER>(this)->SetupCursor(2, 0);
 
@@ -464,7 +464,7 @@ int SERVER::Init(HWND hwnd)
         m_cursorSaved.y = m_cursorCenter.y;
         SetCursorPos(m_cursorPos.x, m_cursorSaved.y);
 
-        ViewAs<FontTextureCache>(&g_dataTable)->SetDevice(reinterpret_cast<void *>(lpContext->m_surface));
+        ViewAs<FontTextureCache>(&g_dataTable)->SetDevice(lpContext->m_device);
         m_api.m_texture = g_geometryCache.LoadFile(g_strCursorClfAlt, -1);
         m_api.m_flags = 18;
         m_api.m_boundsRadius =

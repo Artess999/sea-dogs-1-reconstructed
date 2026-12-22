@@ -79,10 +79,10 @@ ENGINE_FONT_MANAGER::ENGINE_FONT_MANAGER()
     memset(m_vertices, 0, sizeof(m_vertices));
     for (int i = 0; i < 6; ++i)
     {
-        m_vertices[i].m_rgb = 0x00FFFFFF;
-        m_vertices[i].m_alpha = 0xFF000000;
-        m_vertices[i].m_b = 0.5f;
-        m_vertices[i].m_a = 0.99999f;
+        m_vertices[i].m_diffuse = 0x00FFFFFF;
+        m_vertices[i].m_specular = 0xFF000000;
+        m_vertices[i].m_rhw = 0.5f;
+        m_vertices[i].m_z = 0.99999f;
     }
     m_scaleX = 1.0f;
     m_scaleY = 1.0f;

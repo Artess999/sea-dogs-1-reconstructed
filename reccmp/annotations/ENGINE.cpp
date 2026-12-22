@@ -643,7 +643,7 @@
 // ?Initialize@FontTextureCache@@QAEPAV1@XZ
 
 // FUNCTION: ENGINE 0x00408520 SYMBOL
-// ?SetDevice@FontTextureCache@@QAEKPAX@Z
+// ?SetDevice@FontTextureCache@@QAEKPAUIDirect3DDevice3@@@Z
 
 // FUNCTION: ENGINE 0x00408540 SYMBOL
 // ?ReleaseAllPages@FontTextureCache@@QAEXXZ
@@ -811,7 +811,7 @@
 // ??1FontTexturePage@@QAE@XZ
 
 // FUNCTION: ENGINE 0x0040C8D0 SYMBOL
-// ?AttachDevice@FontTexturePage@@QAEXPAX@Z
+// ?AttachDevice@FontTexturePage@@QAEXPAUIDirect3DDevice3@@@Z
 
 // FUNCTION: ENGINE 0x0040C9B0 SYMBOL
 // ?CreatePageTexture@FontTexturePage@@QAEHHHHPAX@Z

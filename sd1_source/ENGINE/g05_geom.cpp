@@ -1,3 +1,6 @@
+#ifndef CINTERFACE
+#define CINTERFACE
+#endif
 #include <windows.h>
 #include "g_view.h"
 #include <stdlib.h>

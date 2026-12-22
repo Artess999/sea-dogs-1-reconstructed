@@ -1,3 +1,6 @@
+#ifndef CINTERFACE
+#define CINTERFACE
+#endif
 #pragma optimize("w", off)
 #include <windows.h>
 #include "g_view.h"
@@ -29,7 +32,7 @@ dword FontTexturePage::SetColor(byte red, byte green, byte blue)
     color |= ((dword)(green & 0xFF)) << 8;
     color |= ((dword)(blue & 0xFF));
     m_color = color;
-    dword *vertexColor = &m_vertices[0].m_rgb;
+    dword *vertexColor = &m_vertices[0].m_diffuse;
     for (int i = 0; i < 6; ++i)
     {
         *vertexColor = m_color;
@@ -219,8 +222,8 @@ FontTexturePage::FontTexturePage()
     m_unk_2A5C = 0;
     m_unk_2A58 = 0;
     m_unk_24 = 0;
-    m_surfaceWidth = -1;
-    m_surfaceHeight = -1;
+    m_maxTextureWidth = -1;
+    m_maxTextureHeight = -1;
     m_maxTextureSize = -1;
 }
 
@@ -235,41 +238,39 @@ FontTexturePage::~FontTexturePage()
 }
 
 // 0x40C8D0
-void FontTexturePage::AttachDevice(void *device)
+void FontTexturePage::AttachDevice(IDirect3DDevice3 *device)
 {
-    ENGINE_RENDERER *renderer = ViewAs<ENGINE_RENDERER>(device);
-    m_device = renderer;
+    m_device = device;
 
     memset(m_glyphs, 0, 0x2800);
     memset(m_vertices, 0, 0xC0);
 
     for (int i = 0; i < 6; ++i)
     {
-        m_vertices[i].m_a = 0.9999899864196777f;
-        m_vertices[i].m_b = 0.5f;
-        m_vertices[i].m_rgb = m_color;
-        m_vertices[i].m_alpha = 0xFF000000;
+        m_vertices[i].m_rhw = 0.5f;
+        m_vertices[i].m_z = 0.9999899864196777f;
         m_vertices[i].m_u = 0.0f;
         m_vertices[i].m_v = 0.0f;
+        m_vertices[i].m_specular = 0xFF000000;
+        m_vertices[i].m_diffuse = m_color;
     }
 
-    if (renderer)
+    if (m_device)
     {
-        dword desc1[0x3F];
-        dword desc2[0x3F];
-        memset(desc1, 0, sizeof(desc1));
-        memset(desc2, 0, sizeof(desc2));
-        desc1[0] = 0xFC;
-        desc2[0] = 0xFC;
+        D3DDEVICEDESC desc1;
+        D3DDEVICEDESC desc2;
+        memset(&desc1, 0, sizeof(desc1));
+        memset(&desc2, 0, sizeof(desc2));
+        desc1.dwSize = sizeof(desc1);
+        desc2.dwSize = sizeof(desc2);
 
-        int result = renderer->m_vtable->m_getMode(renderer, desc1, desc2);
-        if (result == 0)
+        if (m_device->lpVtbl->GetCaps(m_device, &desc1, &desc2) == 0)
         {
-            m_surfaceWidth = (int)desc1[45];
-            m_surfaceHeight = (int)desc1[46];
-            m_maxTextureSize = m_surfaceWidth;
-            if (m_surfaceWidth > m_surfaceHeight)
-                m_maxTextureSize = m_surfaceHeight;
+            m_maxTextureWidth = (int)desc1.dwMaxTextureWidth;
+            m_maxTextureHeight = (int)desc1.dwMaxTextureHeight;
+            m_maxTextureSize = m_maxTextureWidth;
+            if (m_maxTextureWidth > m_maxTextureHeight)
+                m_maxTextureSize = m_maxTextureHeight;
         }
     }
 }
@@ -575,7 +576,7 @@ int FontTexturePage::Draw(int x, int y, byte *text)
     int oldRenderStates[6];
     int oldStageStates[7];
 
-    ENGINE_RENDERER *renderer = m_device;
+    ENGINE_RENDERER *renderer = ViewAs<ENGINE_RENDERER>(m_device);
     int i;
     for (i = 0; i < 6; ++i)
     {
@@ -713,7 +714,7 @@ int FontTexturePage::DrawGlyph(unsigned char ch, int x, int y)
     m_vertices[5].m_u = texU1;
     m_vertices[5].m_v = texV1;
 
-    ENGINE_RENDERER *renderer = m_device;
+    ENGINE_RENDERER *renderer = ViewAs<ENGINE_RENDERER>(m_device);
     renderer->m_vtable->m_drawPrimitive(renderer, 4, 0x1C4, m_vertices, 6, 28);
 
     return m_glyphRectTemp.right - m_glyphRectTemp.left;

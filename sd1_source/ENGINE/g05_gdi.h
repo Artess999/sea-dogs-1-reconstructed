@@ -1,7 +1,13 @@
 #ifndef _G05_GDI_H_
 #define _G05_GDI_H_
 
+#ifndef CINTERFACE
+#define CINTERFACE
+#endif
 #include <windows.h>
+#include <ddraw.h>
+#include <d3d.h>
+#include <d3dcaps.h>
 #undef DrawText
 #include <stdlib.h>
 #include <string.h>
@@ -73,8 +79,6 @@ struct ENGINE_SPRITE_INSTANCE
 
 // Engine 2D context (the object referenced by the lpContext global).  Only the
 // offsets used by the 2D core are named; the rest is padding.
-struct _DDSURFACEDESC2;
-typedef struct _DDSURFACEDESC2 DDSURFACEDESC2;
 class ENGINE;
 extern ENGINE *lpContext;
 
@@ -95,8 +99,8 @@ struct ENGINE_GDIFONT_GLYPH
     dword m_page;           // +0x24
 };
 
-// Vertex used by the GDI atlas (0x20 bytes).  a/b are the per-vertex scalar
-// values initialized by the constructor; rgb/alpha are the vertex colour.
+// Vertex used by the GDI atlas (0x20 bytes, D3DFVF_XYZRHW | DIFFUSE |
+// SPECULAR | TEX1); m_z/m_rhw/m_diffuse/m_specular are set by the constructor.
 
 struct ENGINE_GDIFONT_UV
 {
@@ -112,7 +116,7 @@ public:
     FontTexturePage();
     ~FontTexturePage();
 
-    void AttachDevice(void *device);
+    void AttachDevice(IDirect3DDevice3 *device);
     int CreatePageTexture(int slot, int width, int height, void *bits);
     int BuildAtlasPage(HDC hdc, int slot, int firstChar, int lastChar, int width, int height);
     int Load(const char *faceName, int pointSize, int flags);
@@ -124,7 +128,7 @@ public:
     void AddRef();
     void ReleaseRef();
 
-    ENGINE_RENDERER *m_device;           // +0x0000
+    IDirect3DDevice3 *m_device;          // +0x0000
     dword m_textureHandle[4];            // +0x0004
     int m_textureBuffer[4];              // +0x0014
     dword m_unk_24;                      // +0x0024
@@ -145,8 +149,8 @@ public:
     ENGINE_GDIFONT_UV m_uv;              // +0x2A48
     dword m_unk_2A58;                    // +0x2A58
     dword m_unk_2A5C;                    // +0x2A5C
-    int m_surfaceWidth;                  // +0x2A60
-    int m_surfaceHeight;                 // +0x2A64
+    int m_maxTextureWidth;               // +0x2A60
+    int m_maxTextureHeight;              // +0x2A64
     int m_maxTextureSize;                // +0x2A68
     byte m_unk_2A6C[0x20];               // +0x2A6C
     dword m_currentTextureHandle;        // +0x2A8C
@@ -188,14 +192,6 @@ extern GEOMETRY g_geometryCache;
 // Minimal views of the other groups' canonical classes (only the methods
 // called by G05; the definitions live in the owner translation units).
 // ---------------------------------------------------------------------------
-struct _DDSURFACEDESC2
-{
-    byte m_pad_000[0x54];
-    dword m_bitCount;   // +0x54
-    dword m_redMask;    // +0x58
-    dword m_greenMask;  // +0x5C
-};
-
 struct BspNode;
 
 extern SERVER g_server;

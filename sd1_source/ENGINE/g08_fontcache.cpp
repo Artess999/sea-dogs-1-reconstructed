@@ -17,7 +17,7 @@ class FontTexturePage
 public:
     FontTexturePage();
     ~FontTexturePage();
-    void AttachDevice(void *device);
+    void AttachDevice(IDirect3DDevice3 *device);
     int Load(const char *faceName, int pointSize, int flags);
     int Draw(int x, int y, byte *text);
     dword SetColor(byte red, byte green, byte blue);
@@ -54,7 +54,7 @@ FontTextureCache *FontTextureCache::Initialize()
     return self;
 }
 
-dword FontTextureCache::SetDevice(void *device)
+dword FontTextureCache::SetDevice(IDirect3DDevice3 *device)
 {
     if (!device)
         return 0;
@@ -98,7 +98,7 @@ int FontTextureCache::LoadPage(const char *faceName, int number, int style)
             m_pages[i] = page;
             if (page)
             {
-                page->AttachDevice((void *)m_device);
+                page->AttachDevice(m_device);
                 if (page->Load(faceName, number, style))
                 {
                     page->AddRef();
