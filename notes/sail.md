@@ -1,24 +1,25 @@
 # SAIL - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-19, second pass). All **86/86** reccmp
+Status: **IN PROGRESS** (2026-12-22). All **86/86** reccmp
 function rows are implemented (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **94.81%**, with `datacmp` **21 variables / 0 issues**,
-empty `verexp`, all **8 vtables 100%**, and a clean PE missed-method audit
-(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 56 functions
-are raw 100%; the remaining rows are compiler/source-shape residues
-(scheduling, x87 spill, register choice, block layout, typed-overlay vs
-pointer-walk offsets) with every branch, field offset, call, string and data
-byte present. The target remains IN PROGRESS until reccmp closure.
+Accuracy/Progress is **94.90%**, with `datacmp` **34 variables / 0 issues**,
+empty `verexp`, all **9 vtables 100%**, and a clean PE missed-method audit
+(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 63 functions
+are raw 100% (66 effective including 3 relocation-effective rows); the
+remaining 20 rows are compiler/source-shape residues (scheduling, x87 spill,
+register choice, block layout, typed-overlay vs pointer-walk offsets) with
+every branch, field offset, call, string and data byte present. The target
+remains IN PROGRESS until reccmp closure.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.81%**, Progress **94.81%**, Implemented **100.00% (86 / 86)** |
-| exact rows | **61 / 86** functions raw 100%; 8 / 8 vtables 100.00%; 25 open rows listed below |
-| `reccmp-datacmp --all --verbose` | **21 variables, 0 issues** (month table/names, date format, module strings) |
+| `reccmp --nolib` | Accuracy **94.90%**, Progress **94.90%**, Implemented **100.00% (86 / 86)** |
+| exact rows | **63 / 86** functions raw 100%; 3 relocation-effective (`SAIL::SAIL`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **66 / 86** effective 100%; 9 / 9 vtables 100.00%; 20 open rows listed below |
+| `reccmp-datacmp --all --verbose` | **34 variables, 0 issues** (tables, month names/date format, module strings, globals) |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **8 tables, 100%**: `SAIL_BASE` `0x100100d0`, `Entity` `0x100100fc`, `SAIL` `0x10010124`, `SAIL_CLOTH` `0x1001023c`, `SAIL_MESH` `0x100102c0`, `SAIL_MESH_LOD0` `0x10010308`, `SAIL_MESH_LOD1` `0x10010370`, `SAIL_MESH_LOD1_LOW` `0x100103a4` |
+| `reccmp-vtable` | **9 tables, 100%**: `SAIL_BASE` `0x100100d0`, `Entity` `0x100100fc`, `SAIL` `0x10010124`, `SAIL_CLOTH` `0x1001023c`, `SAIL_MESH` `0x100102c0`, `SAIL_MESH_LOD0` `0x10010308`, `SAIL_MESH_LOD1` `0x10010370`, `SAIL_MESH_LOD1_LOW` `0x100103a4`, `ifstream` `0x100108ac` |
 | `.text` | analysis parity `.text 0xe30e bytes on both sides` (`build_debug_vc6.py --target SAIL --skip-build`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; Rich **LIB-DIFF** (ref 8 entries / ours 7; ref-only `0xc1c7b`; count diffs `0x10000` 52/51, `0xb20ff` 8/3, `0xc1c7b` 1/0, `0x131f62` 5/3; module objects `0x0b/8447` 8 / 3) |
 | target row | `tools/recon/targets.json` SAIL: `cflags` `["/Ow"]` (reference-required aliasing flag) |
@@ -51,12 +52,12 @@ Reverse-engineered layout:
   `SAIL_MESH_LOD1_LOW` vtable `0x100103a4` size `0x6EC`.
 - The mesh classes use packed layouts with odd vertex/face offsets. The
   reference constructor aligns `m_render` up to 16 bytes inside the render
-  storage (`(this + 0x93) & ~0xF`); the reconstruction points `m_render`
-  directly at `m_renderStorage` and keeps the 15-byte `m_renderStoragePad`
-  trailing gap purely for reference-identical member offsets. This leaves a
-  small constructor residue (`SAIL_MESH::SAIL_MESH` 97.00 -> 96.18,
-  `SAIL_MESH_LOD1::SAIL_MESH_LOD1` 94.28 -> 93.40), with all render access
-  still going through `m_render`.
+  storage (`(this + 0x93) & ~0xF`) and clears the aligned render array
+  through that pointer. The reconstruction declares the storage as a byte
+  buffer of `count * sizeof(SAIL_RENDER_VERTEX) + 15` bytes, aligns it with
+  `AlignRenderStorage`, and keeps all render access through `m_render`.
+  `SAIL_MESH::SAIL_MESH` now matches 100.00%;
+  `SAIL_MESH_LOD1::SAIL_MESH_LOD1` remains a scheduling residue at 94.28%.
 - Group/tuple/vector tables are signed-byte lookup tables at
   `0x10010270` (`g_map32`), `0x10010290` (`g_group32`), `0x100102b0`
   (`g_group8Map`), `0x100102b8` (`g_group8`), `0x10010350` (`g_map16`),
@@ -111,7 +112,9 @@ Reverse-engineered layout:
   boundary and brings `CreateEntity` to 100%; `SAIL::SAIL` differs only in
   high-dword store scheduling (93.33%).
 - `SAIL_MESH`/`SAIL_MESH_LOD1` constructors build vertices, face catalogs and
-  initial `m_active = m_next` at the current LOD; `SAIL_MESH_LOD0::Advance`
+  initial `m_active = m_next` at the current LOD. `SAIL_MESH::SAIL_MESH`
+  computes the two edge lengths through the `EdgeLengthSquared` inline
+  expression and matches the reference schedule exactly; `SAIL_MESH_LOD0::Advance`
   and `SAIL_MESH_LOD1_LOW::Advance` implement the staged V-ramp transitions
   (reference uses `0.05f` stage floor for LOD0 and `0.0004/0.001` ramp rates;
   LOD1_LOW uses `0.0002/0.0005`, `0.99` damping and `0.6` wind factor),
@@ -135,60 +138,45 @@ documented (not marked) in `reccmp/annotations/SAIL.cpp`; `blindspots` reports
 
 ## Residual rows (no missing statement / handler / body)
 
-`reccmp --nolib` reports 85 function rows, 56 at 100%; remaining
-compiler/source-shape differences:
+`reccmp --nolib` reports 86 function rows, 63 raw 100% (66 effective
+including 3 relocation-effective rows); remaining compiler/source-shape
+differences:
 
 | reference | row | match |
 |---|---|---|
 | `0x10001000` | `SAIL_BASE::SAIL_BASE` | 75.68% |
-| `0x100012d0` | `SAIL::SAIL` | 93.33% |
-| `0x10001510` | `SAIL::ProcessMessage` | 79.25% |
-| `0x10001ac0` | `SAIL::f4` | 87.65% |
-| `0x10001ce0` | `SAIL::Realize` | 71.31% |
-| `0x10002520` | `SAIL::LoadResource` | 99.69% |
+| `0x10001510` | `SAIL::ProcessMessage` | 79.15% |
+| `0x10001ac0` | `SAIL::Realize` | 87.65% |
+| `0x10001ce0` | `SAIL::Execute` | 71.31% |
 | `0x10002a70` | `SAIL::ReleaseCloth` | 81.97% |
 | `0x10002b40` | `SAIL::BlockRandom` | 93.92% |
-| `0x10002c90` | `SAIL_CLOTH::SAIL_CLOTH` | 84.32% |
-| `0x10002ed0` | `InitNoise` | 93.75% |
-| `0x10002f00` | `SAIL_CLOTH::RandomWind` | 84.38% |
-| `0x10003000` | `SAIL_CLOTH::UpdateWind` | 75.81% |
+| `0x10002c90` | `SAIL_CLOTH::SAIL_CLOTH` | 87.11% |
+| `0x10002f00` | `SAIL_CLOTH::RandomWind` | 90.62% |
+| `0x10003000` | `SAIL_CLOTH::UpdateWind` | 82.26% |
 | `0x10003100` | `SAIL_CLOTH::GetAngle` | 95.83% |
-| `0x10003140` | `SAIL_MESH::SAIL_MESH` | 96.18% |
-| `0x10003870` | `SAIL_MESH::BuildVertex` | 59.33% |
-| `0x10003b30` | `SAIL_MESH::UpdateNeighbors` | 83.78% |
-| `0x10003c80` | `SAIL_MESH::ApplyColors` | 65.79% |
-| `0x10003eb0` | `SAIL_MESH_LOD0::Advance` | 72.68% |
+| `0x10003870` | `SAIL_MESH::BuildVertex` | 59.94% |
+| `0x10003c80` | `SAIL_MESH::ApplyColors` | 68.42% |
+| `0x10003eb0` | `SAIL_MESH_LOD0::Advance` | 76.64% |
 | `0x10006380` | `SAIL_MESH_LOD0::MoveVertexToward` | 74.07% |
 | `0x10006430` | `SAIL_MESH_LOD0::CommitVertex` | 72.00% |
-| `0x100064f0` | `SAIL_MESH_LOD1::SAIL_MESH_LOD1` | 93.40% |
-| `0x10006a10` | `SAIL_MESH_LOD1::BuildVertex` | 55.01% |
-| `0x10006e10` | `SAIL_MESH_LOD1::UpdateNeighbors` | 92.19% |
-| `0x10006ed0` | `SAIL_MESH_LOD1::Release` | 96.97% |
-| `0x10006f20` | `SAIL_MESH_LOD1::ApplyColors` | 65.79% |
+| `0x100064f0` | `SAIL_MESH_LOD1::SAIL_MESH_LOD1` | 94.28% |
+| `0x10006a10` | `SAIL_MESH_LOD1::BuildVertex` | 57.31% |
+| `0x10006f20` | `SAIL_MESH_LOD1::ApplyColors` | 68.42% |
 | `0x10006fa0` | `SAIL_MESH_LOD1::ChangeColors` | 78.85% |
-| `0x100070f0` | `SAIL_MESH_LOD1_LOW::Advance` | 63.69% |
-| `0x10007e00` | `SAIL_MESH_LOD1_LOW::CommitVertex` | 87.50% |
-| `0x1000cca8` | `??1ifstream@@UAE@XZ` | 75.00% |
+| `0x100070f0` | `SAIL_MESH_LOD1_LOW::Advance` | 65.69% |
 
 Representative causes (all resolved to the same logic as `ref/`):
 
 - ICF/folded stub names (`?Execute@Entity`, `?CreateState@Entity`,
   `??_GEntity`, `?ProcessMessage@SAIL_BASE`, `??_GSAIL`) depend on link
-  survivor order; the second pass refreshed the catalogue to the names in
-  the final analysis PDB (`??_GEntity` for `0x10001070` and
-  `?ProcessMessage@SAIL_BASE` for `0x100010c0`), which also restored all 8
-  vtables to 100% and brought Implemented to 85/85.
+  survivor order; the catalogue uses the names in the final analysis PDB,
+  which keeps all 9 vtables at 100% and Implemented at 86/86.
 - `CreateEntity`/`SAIL_BASE::SAIL_BASE`: the split constructor makes
   `CreateEntity` exact; `SAIL_BASE::SAIL_BASE` still differs only in
   register allocation (`ebx` zero register, vtable-store scheduling, stack
   slot layout) and inlined constructor ordering; the reference emits the
   same field values and order.
-- `SAIL::LoadResource`: 99.69%; the single differing instruction operand is
-  the CRT static `filebuf::openprot` load, where the reference relocation has
-  no mapped symbol (`<OFFSET6>`) against our PDB's `filebuf::openprot (DATA)`.
-  Frame layout, loop structure, allocation, field order, UV overwrite quirk
-  and cleanup paths all match.
-- `SAIL::ProcessMessage`: 79.25%; the reference walks the message payload
+- `SAIL::ProcessMessage`: 79.15%; the reference walks the message payload
   with an advancing `eax` pointer (`add eax, 4` between field loads), while
   our typed `SAIL_PAYLOAD` overlay uses fixed member offsets (no raw pointer
   arithmetic). That accounts for most remaining mismatches, plus x87/block
@@ -203,9 +191,9 @@ Representative causes (all resolved to the same logic as `ref/`):
 - `SAIL::Realize`/`BuildVertex`/`Advance`: local x87 stack slots,
   strength-reduction and register-choice residues; constants (including
   `0.05f` ramp floor and `0.6/0.99` LOD1_LOW constants) and formulas match.
-- `??1ifstream@@UAE@XZ` matches the body but its ICF/offset label differs
-  because the reference's stream library sits at a different address; it is
-  kept as a module FUNCTION row at `0x1000cca8`.
+- `SAIL_MESH::SAIL_MESH` is closed at 100.00%; `SAIL_MESH_LOD1::SAIL_MESH_LOD1`
+  keeps the same aligned render storage layout and differs only in the
+  remaining instruction schedule.
 - `LIB-DIFF` in the toolchain fingerprint is the missing compiler-generated
   `0xc1c7b` (build 7291) module/CRT Rich entry and count differences from
   combining the original eight module TUs into four; all emitted object

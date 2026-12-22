@@ -195,6 +195,11 @@ struct SAIL_ACTIVE
 // Sailcloth simulation meshes.
 // ---------------------------------------------------------------------------
 
+static __inline SAIL_RENDER_VERTEX *AlignRenderStorage(byte *storage)
+{
+    return (SAIL_RENDER_VERTEX *)(((dword)storage + 15) & ~(dword)15);
+}
+
 class SAIL_CLOTH
 {
 public:
@@ -256,9 +261,8 @@ public:
     void BuildVertex(unsigned int gx, unsigned int gy, int index, SAIL_DESC *desc);  // 0x10003870
     void UpdateNeighbors(int index);                                                 // 0x10003B30
 
-    SAIL_RENDER_VERTEX m_renderStorage[25];  // +0x84 .. +0x3A3
-    byte m_renderStoragePad[15];             // +0x3A4 .. +0x3B2 layout gap matching reference object
-    SAIL_VERTEX m_vertices[25];              // +0x3B3 .. +0x79A
+    byte m_renderStorage[25 * sizeof(SAIL_RENDER_VERTEX) + 15];  // +0x84 .. +0x3B2, aligned storage
+    SAIL_VERTEX m_vertices[25];                                  // +0x3B3 .. +0x79A
     SAIL_TRI m_faces32Data[32];              // +0x79B .. +0x99A
     SAIL_TRI m_faces8Data[8];                // +0x99B .. +0xA1A
     SAIL_TRI m_faces2Data[2];                // +0xA1B .. +0xA3A
@@ -320,9 +324,8 @@ public:
     void CalcTargetPos(unsigned int gx, unsigned int gy, int index, SAIL_DESC *desc);                      // 0x10006C90
     void UpdateNeighbors(int index);                                                                       // 0x10006E10
 
-    SAIL_RENDER_VERTEX m_renderStorage[15];  // +0x84 .. +0x263
-    byte m_renderStoragePad[15];             // +0x264 .. +0x272 layout gap matching reference object
-    SAIL_VERTEX m_vertices[15];              // +0x273 .. +0x4CA
+    byte m_renderStorage[15 * sizeof(SAIL_RENDER_VERTEX) + 15];  // +0x84 .. +0x272, aligned storage
+    SAIL_VERTEX m_vertices[15];                                  // +0x273 .. +0x4CA
     SAIL_TRI m_faces16Data[16];              // +0x4CB .. +0x5CA
     SAIL_TRI m_faces4Data[4];                // +0x5CB .. +0x60A
     SAIL_TRI m_faces1Data[1];                // +0x60B .. +0x61A

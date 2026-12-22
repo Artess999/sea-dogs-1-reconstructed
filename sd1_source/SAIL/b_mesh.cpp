@@ -190,22 +190,22 @@ void SAIL_MESH::BuildVertex(unsigned int gx, unsigned int gy, int index, SAIL_DE
     }
 }
 
+static __inline float EdgeLengthSquared(const float *from, const float *to)
+{
+    return (from[2] - to[2]) * (from[2] - to[2]) + (from[1] - to[1]) * (from[1] - to[1])
+           + (from[0] - to[0]) * (from[0] - to[0]);
+}
+
 SAIL_MESH::SAIL_MESH(SAIL_DESC *desc, int normalColor, int blockedColor) : SAIL_CLOTH(desc, normalColor, blockedColor)
 {
-    m_render = m_renderStorage;
-    memset(m_render, 0, sizeof(m_renderStorage));
-    float deltaZ = desc->m_cornerA[2] - desc->m_cornerB[2];
-    float deltaY = desc->m_cornerA[1] - desc->m_cornerB[1];
-    float deltaX = desc->m_cornerA[0] - desc->m_cornerB[0];
-    m_invLengthAB = 1.0f / (float)sqrt(deltaZ * deltaZ + deltaY * deltaY + deltaX * deltaX);
+    m_render = AlignRenderStorage(m_renderStorage);
+    memset(m_render, 0, 25 * sizeof(SAIL_RENDER_VERTEX));
+    m_invLengthAB = 1.0f / (float)sqrt(EdgeLengthSquared(desc->m_cornerA, desc->m_cornerB));
     m_verts = m_vertices;
     m_faces32 = m_faces32Data;
     m_faces8 = m_faces8Data;
     m_faces2 = m_faces2Data;
-    deltaZ = desc->m_cornerA[2] - desc->m_cornerC[2];
-    deltaY = desc->m_cornerA[1] - desc->m_cornerC[1];
-    deltaX = desc->m_cornerA[0] - desc->m_cornerC[0];
-    m_invLengthAC = 1.0f / (float)sqrt(deltaZ * deltaZ + deltaY * deltaY + deltaX * deltaX);
+    m_invLengthAC = 1.0f / (float)sqrt(EdgeLengthSquared(desc->m_cornerA, desc->m_cornerC));
 
     BuildVertex(0, 0, 0, desc);
     BuildVertex(4, 0, 1, desc);
@@ -281,8 +281,8 @@ SAIL_MESH::SAIL_MESH(SAIL_DESC *desc, int normalColor, int blockedColor) : SAIL_
 
     m_next.unk_00 = 0;
     m_next.verts = m_verts;
-    m_next.unk_14 = 0;
     m_next.unk_18 = -1;
+    m_next.unk_14 = 0;
     if (m_level == 2)
     {
         m_next.faces = m_faces2;
@@ -821,8 +821,8 @@ void SAIL_MESH_LOD1::CalcTargetPos(unsigned int gx, unsigned int gy, int index, 
 SAIL_MESH_LOD1::SAIL_MESH_LOD1(SAIL_DESC *desc, int normalColor, int blockedColor)
     : SAIL_CLOTH(desc, normalColor, blockedColor)
 {
-    m_render = m_renderStorage;
-    memset(m_render, 0, sizeof(m_renderStorage));
+    m_render = AlignRenderStorage(m_renderStorage);
+    memset(m_render, 0, 15 * sizeof(SAIL_RENDER_VERTEX));
     m_normalX = -m_normalX;
     m_normalY = -m_normalY;
     m_normalZ = -m_normalZ;
