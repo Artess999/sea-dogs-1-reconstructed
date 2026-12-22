@@ -1015,7 +1015,7 @@ char g_idfNationField[7] = "nation";
 // GLOBAL: CORE 0x10019cd8
 char g_idfNameFieldIslands[5] = "name";
 // GLOBAL: CORE 0x10019ce0
-char g_unknownNationName[8] = "unknown";
+char g_unknownIslandName[8] = "unknown";
 // GLOBAL: CORE 0x10019ce8
 char g_argTypeLoadInterfaceStart[2] = "l";
 // GLOBAL: CORE 0x10019cec

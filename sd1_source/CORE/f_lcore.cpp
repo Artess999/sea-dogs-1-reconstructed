@@ -696,22 +696,21 @@ int LCORE::LoadWorldTables()
     idf.Close();
     if (!idf.Open(g_islandsIdfPath))
         return 0;
-    count = (int)idf.m_recordCount;
-    g_worldTable.count = count;
-    if (count >= 64)
-    {
-        count = 64;
+    g_worldTable.count = idf.m_recordCount;
+    if ((int)g_worldTable.count >= 64)
         g_worldTable.count = 64;
-    }
-    for (int k = 0; k < count; ++k)
+    for (int k = 0; k < (int)g_worldTable.count; ++k)
     {
         const char *value = idf.GetField(k, g_idfNationField);
-        g_worldTable.islands[k].nation = value ? atoi(value) : 0;
+        if (value)
+            g_worldTable.islands[k].nation = atoi(value);
+        else
+            g_worldTable.islands[k].nation = 0;
         const char *name = idf.GetField(k, g_idfNameFieldIslands);
         if (name)
             strcpy(g_worldTable.islands[k].name, name);
         else
-            strcpy(g_worldTable.islands[k].name, g_unknownNationName);
+            strcpy(g_worldTable.islands[k].name, g_unknownIslandName);
     }
     idf.Close();
     return 1;

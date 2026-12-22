@@ -17,8 +17,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 78.77% / Progress 78.77%**
-  - **41 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 78.82% / Progress 78.82%**
+  - **42 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14daa` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
@@ -201,7 +201,7 @@ Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 `ParseLocation` 85.13, `Tick` 87.57, `SetStatusMessage` 88.81,
 `LoadRecord` 90.60, `SaveAuto` 91.21, `AddItem` 91.30, `RemoveChild` 91.53,
 `SyncLocationToPlayers` 92.59, `RemoveChildSlot` 92.59, `GetGoods` 92.68,
-`GetItem` 92.68, `LoadWorldTables` 92.84, `ClearGameData` 93.94,
+`GetItem` 92.68, `ClearGameData` 93.94,
 `CORE_WriteChunk` 97.52,
 `__DllMainCRTStartup@12` 97.26) remain short of
 exact due isolated register/scheduling tie-breaks or the corrected
@@ -335,3 +335,23 @@ ENGINE, CORE, MENU, ABORDAGE_LOADER and SKIP_TIME (`+0x6C changeFlags`,
 `+0x9C systemMonitor`, `+0xA0 clearScreen`, `+0xA4 eaxSetting`,
 `+0xA8 languageMask`, `+0xAC sleepTime`, `+0xB0..+0xE3 unk_B0`).  Row is now
 100.00% (`LCORE::Realize`, 0x10006750).
+
+## LCORE::LoadWorldTables functional identity and naming recheck (2026-12-22)
+
+REA IDA/Ghidra at `0x10006F30` confirms the complete body: `goods.idf` and
+`items.idf` `name` tables copied into `g_goodsNames`/`g_itemNames`, then
+`islands_x.idf` stored in `g_worldTable.count` (clamped to 64) and
+`g_worldTable.islands[k]` (`nation` via `atoi` with 0 fallback, `name` with
+`"unknown"` fallback); missing-file paths return 0 after the IDF destructor,
+success returns 1. The row was 93.37% because the islands section used a local
+count copy and merged the `nation` assignment / fallback name branches; using
+`g_worldTable.count` directly with signed compare, separate `value` and
+`name` assignment branches (the two `strcpy` expansions share the reference
+tail), and the reloaded global loop bound makes `LCORE::LoadWorldTables`
+100.00% (`0x10006F30`). Naming recheck: the canonical decorated symbol
+`?LoadWorldTables@LCORE@@QAEHXZ` confirms `int LCORE::LoadWorldTables()`
+(no arguments); no reference string anchors this method. The island-name
+fallback global renamed `g_unknownNationName` -> `g_unknownIslandName`
+(leftover from the old `nations[]` field name, since corrected to
+`islands[]`); source, header and catalogue updated, datacmp 462 MATCH / 0
+issues.

@@ -440,7 +440,7 @@ char g_idfNationField[7] = "nation";
 // ref 0x10019cd8
 char g_idfNameFieldIslands[5] = "name";
 // ref 0x10019ce0
-char g_unknownNationName[8] = "unknown";
+char g_unknownIslandName[8] = "unknown";
 // ref 0x10019cec
 char g_logicCinema[7] = "cinema";
 // ref 0x10019cfc

@@ -218,7 +218,7 @@ extern char g_idfNameFieldItems[5];
 extern char g_islandsIdfPath[30];
 extern char g_idfNationField[7];
 extern char g_idfNameFieldIslands[5];
-extern char g_unknownNationName[8];
+extern char g_unknownIslandName[8];
 extern char g_logicCinema[7];
 extern char g_interfaceSubArgTypeReuse[2];
 extern char g_loadingScreenPath[13];
