@@ -120,7 +120,7 @@ public:
     byte pad_010[0x74];              // +0x010 .. +0x083
     VAPI *m_uiApi;                   // +0x084
     API2D *m_service;                // +0x088
-    VAPI *m_overlayApi;              // +0x08C
+    SERVICE *m_overlayService;       // +0x08C
     IDF m_idf;                       // +0x090 .. +0x2234F
     TACTIC_RESULT_MESSAGE m_result;  // +0x22350 .. +0x2289F
     IDF m_extraIdf[5];               // +0x228A0 .. +0xCD65F

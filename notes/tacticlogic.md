@@ -1,30 +1,30 @@
 # TACTICLOGIC - first pass record
 
-Status: **IN PROGRESS** (2026-12-16). First pass done: **38/38** catalogued
+Status: **IN PROGRESS** (2026-12-22). First pass done: **38/38** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **160 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**;
-PE missed-method audit clean in the module code range. Thirty-one function
-rows are exact; seven rows remain open compiler codegen tie-breaks (register
-allocation, stack-slot colouring, branch scheduling and expression
-strength-reduction), with every reference call, branch, field offset, event
-and handler present.
+PE missed-method audit clean in the module code range. Thirty-two function
+rows are exact at 1.0 (plus `LoadNames` effective 100); five effective rows
+remain open compiler codegen tie-breaks (register allocation, stack-slot
+colouring, branch scheduling and expression strength-reduction), with every
+reference call, branch, field offset, event and handler present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.32%**, Progress **97.32%**, Implemented **100.00% (38 / 38)** |
-| exact rows | **31 / 38** function rows at 1.0 + **5 / 5** vtables at 100.00%; 7 open rows listed below |
+| `reccmp --nolib` | Accuracy **97.51%**, Progress **97.51%**, Implemented **100.00% (38 / 38)** |
+| exact rows | **32 / 38** function rows at 1.0 (plus `LoadNames` effective 100) + **5 / 5** vtables at 100.00%; 5 effective open rows listed below |
 | `reccmp-datacmp --all --verbose` | **160 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x1000a0c0`, `IDF` `0x1000a0ec`, `TACTIC_SHIP_TIME` `0x1000a0f4`, `TACTIC_SHIP` `0x1000a0f8`, `TACTICLOGIC` `0x1000a11c` |
-| `.text` | ref **`0x858c`**, accepted/analysis **`0x8512`** (analysis parity `.text 0x8512 bytes on both sides`) |
+| `.text` | ref **`0x858c`**, accepted/analysis **`0x8572`** (analysis parity `.text 0x8572 bytes on both sides`) |
 | `.rdata` | ref **`0xa04`**, accepted **`0xa04`** equal size (vtables and float constants at `0x1000a0c0..`; analysis **`0xa24`** from the debug-directory shift) |
 | `.data` | ref virtual **`0x5438`**, accepted/analysis **`0x5418`**; module initialized block `0x1000b040..0x1000b69f` (**`0x660` bytes**) is byte-identical to the reference, including every string literal and pointer table; remaining size difference is CRT/library BSS closure |
 | `.reloc` | ref **`0xa98`**, ours **`0x916`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`LIB-DIFF`** (ref-only `0x0c1c7b` product 12 build 7291 x1; count diffs `0xa1fe8` 75/71, `0xe1c83` 14/12; module objects `0x0b/8447` x5 match) |
 | target row | `tools/recon/targets.json`: cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; `/Ob2` is required to reproduce the two compiler static-init bodies and the inlined scalar-deleting destructors; `/Ow` aligns register allocation on several rows |
-| analysis parity | `.text 0x8512 bytes on both sides` (`build_debug_vc6.py --target tacticlogic`) |
+| analysis parity | `.text 0x8572 bytes on both sides` (`build_debug_vc6.py --target tacticlogic`) |
 | structure audit | module range `0x10001000..0x10003140` (first module `FUNCTION` to first `LIBRARY`): no `code`/`unclassified` span, no strong structure-only start, no unexplained span; the first unexplained span in the PE sweep is `0x10003240` (CRT `__ftol` helper, above the module range) and all other spans are CRT/library at or above `0x10003240`; `blindspots`: `gap-unexplained: 3 (0 with non-padding bytes)`, 2 outside-IDA starts (**0 strong**), Ghidra 167 procedures / 167 same-start / 32 IDA-only / 0 Ghidra-only |
 | catalogue | `ref_inventory --check-catalogue`: **36 module bodies, no missing module body**; annotation has **38 FUNCTION**, **24 LIBRARY**, **160 GLOBAL**, **5 VTABLE** markers |
 
@@ -81,7 +81,7 @@ and handler present.
 | 0x10002740 | `TACTICLOGIC::f5` | `?f5@TACTICLOGIC@@UAEKKKK@Z` | 100 |
 | 0x10002790 | `TACTICLOGIC::ProcessMessage` | `?ProcessMessage@TACTICLOGIC@@UAEKPAUMESSAGE@@@Z` | 71.64 |
 | 0x10002870 | `TACTICLOGIC::f4` | `?f4@TACTICLOGIC@@UAEKKK@Z` | 100 |
-| 0x10002880 | `TACTICLOGIC::StartBattle` | `?StartBattle@TACTICLOGIC@@QAEHPBDPAD@Z` | 92.52 |
+| 0x10002880 | `TACTICLOGIC::StartBattle` | `?StartBattle@TACTICLOGIC@@QAEHPBDPAD@Z` | 100 |
 | 0x10002c30 | `TACTICLOGIC::LoadNames` | `?LoadNames@TACTICLOGIC@@QAEHXZ` | 98.23 (effective 100) |
 | 0x10002d70 | `TACTICLOGIC::LoadShips` | `?LoadShips@TACTICLOGIC@@QAEHXZ` | 83.59 |
 
@@ -128,6 +128,10 @@ Key layouts:
   `StartBattle` config block is the shared `ENGINE_CONFIG` returned by
   `VAPI::GetGameConfig()`, and entity +0x50 link slots use the shared
   `GAME_ENTITY_VIEW::m_owner` view.
+- `StartBattle` constructs an otherwise unused local `IDF` at entry
+  (`0x222c0`-byte stack frame, constructed before the `g_api` null check and
+  destroyed on all three exit paths); the member test at `+0x8c` is a
+  `SERVICE *` whose slot `+0x6c` call is `SetRenderState(2, 2)`.
 
 ## Residues (compiler codegen, all statements present)
 

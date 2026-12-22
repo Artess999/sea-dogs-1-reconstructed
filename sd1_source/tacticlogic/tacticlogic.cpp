@@ -324,6 +324,8 @@ dword TACTICLOGIC::ProcessMessage(LPBYTE pData)
 
 int TACTICLOGIC::StartBattle(const char *missingName, char *oceanName)
 {
+    IDF idf;
+
     if (!g_api)
         return 0;
 
@@ -339,8 +341,8 @@ int TACTICLOGIC::StartBattle(const char *missingName, char *oceanName)
 
     wsprintfA(g_buffer, g_loading);
     (VAPI_SEND_MESSAGE_OF(m_uiApi))(m_uiApi, 24, 2, 0, g_loadingFormatS, strlen(g_buffer), g_buffer);
-    if (m_overlayApi && (worldInfo->antialiasModeBytes[0] & 1))
-        m_overlayApi->ReleaseModule(2);
+    if (m_overlayService && (worldInfo->antialiasModeBytes[0] & 1))
+        m_overlayService->SetRenderState(2, 2);
 
     long sectorId = (long)g_api->CreateEntityDefault(g_seaSector, 0, 0);
     m_seaSectorId = sectorId;
