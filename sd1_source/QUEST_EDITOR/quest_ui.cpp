@@ -247,9 +247,9 @@ char *QUEST_EDITOR::FormatContent()
         }
     }
 
+    typeIndex = (byte)m_buffer[1];
     if (remainingSize > 0)
     {
-        typeIndex = (byte)m_buffer[1];
         do
         {
             formatIndex = 0;
@@ -268,8 +268,8 @@ char *QUEST_EDITOR::FormatContent()
                     case 'l':
                         wsprintfA(formatBuffer, g_integerFormat, ReadDword(offset));
                         strcat(g_textBuffer, formatBuffer);
-                        offset += 4;
                         remainingSize -= 4;
+                        offset += 4;
                         break;
                     case 's':
                         if ((int)m_used > 7)
@@ -278,8 +278,8 @@ char *QUEST_EDITOR::FormatContent()
                             offset += 4;
                             wsprintfA(formatBuffer, g_quotedStringFormat, m_buffer + offset);
                             strcat(g_textBuffer, formatBuffer);
-                            offset += textLength;
                             remainingSize += -4 - (int)textLength;
+                            offset += textLength;
                         }
                         break;
                 }
@@ -290,8 +290,8 @@ char *QUEST_EDITOR::FormatContent()
             typeIndex = (byte)m_buffer[offset];
             wsprintfA(formatBuffer, g_nextTypeFormat, g_types[typeIndex].name);
             strcat(g_textBuffer, formatBuffer);
-            ++offset;
             --remainingSize;
+            ++offset;
         } while (remainingSize > 0);
     }
     return g_textBuffer;

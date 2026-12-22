@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS**. All 49 module bodies are implemented and matched;
 remaining rows are compiler tie-breaks only (listed below). Accuracy/Progress
-**97.84%**, 41 / 49 function rows raw exact, `QUEST_EDITOR::Init` effective
+**97.98%**, 42 / 49 function rows raw exact, `QUEST_EDITOR::Init` effective
 100.00% (raw 98.95), 3 / 3 vtables 100%, `datacmp` 314/0, `verexp` empty,
 missed-method audit clean in the module code range.
 
@@ -10,12 +10,12 @@ missed-method audit clean in the module code range.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.84%**, Progress **97.84%**, Implemented **100.00% (49 / 49)** |
-| exact rows | **41 / 49** rows at 1.0; `QUEST_EDITOR::Init` raw 98.95 / effective 100.00; **3 / 3** vtables at 100.00%; 7 open rows below |
+| `reccmp --nolib` | Accuracy **97.98%**, Progress **97.98%**, Implemented **100.00% (49 / 49)** |
+| exact rows | **42 / 49** rows at 1.0; `QUEST_EDITOR::Init` raw 98.95 / effective 100.00; **3 / 3** vtables at 100.00%; 6 open rows below |
 | `reccmp-datacmp --all --verbose` | **314 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `QUEST_EDITOR`, `Entity`, `QUEST_IDF` |
-| `.text` | ref **`0x895c`**, accepted/analysis **`0x89e6`** (+0x8a); `build_debug_vc6.py`: `.text 0x89e6 bytes on both sides` |
+| `.text` | ref **`0x895c`**, accepted/analysis **`0x89f6`** (+0x9a); `build_debug_vc6.py`: `.text 0x89f6 bytes on both sides` |
 | `.rdata` | ref **`0xa25`**, accepted **`0x975`** (analysis **`0x9a5`** from debug-directory shift) |
 | `.data` | ref virtual **`0x2078`** / raw `0x2000`, ours virtual **`0x1f18`** / raw `0x2000`; 314 module globals/strings/tables annotated and match by name; remainder is CRT/library data and literal-pool placement |
 | `.reloc` | ref **`0xb00`**, ours **`0xa42`** |
@@ -84,7 +84,7 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 | 0x10002d20 | 100.00 | `QUEST_EDITOR::LoadContent` |
 | 0x10003070 | 100.00 | `QUEST_EDITOR::BuildQuestTypes` |
 | 0x100031f0 | 100.00 | `QUEST_EDITOR::BuildObjects` |
-| 0x100033c0 | 93.16 | `QUEST_EDITOR::FormatContent` |
+| 0x100033c0 | 100.00 | `QUEST_EDITOR::FormatContent` |
 | 0x100036b0 | 100.00 | `QUEST_EDITOR::BuildWizard` |
 | 0x10003820 | 100.00 | `QUEST_EDITOR::BuildItems` |
 | 0x100039e0 | 100.00 | `QUEST_EDITOR::BuildDialogs` |
@@ -116,10 +116,12 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
    `m_used`) and `ReadDword(dword offset)` (`memcpy` into a `dword`). All
    `ProcessMessage` appends and every `FormatContent` dword/string read now
    use them; no `*(type *)(m_buffer + off)` or `(char *)(m_buffer + off)`
-   casts remain. `FormatContent` improved 91.45 -> **93.16** because the
+   casts remain. `FormatContent` improved 91.45 -> 93.16 because the
    `memcpy`-based 4-byte read produced the reference's `mov reg,[m_buffer+pos]`
-   sequence. `quest_file.cpp` data buffers are typed `byte *` instead of
-   `void *` with byte-cast arithmetic.
+   sequence; it is now **100.00** after initializing `typeIndex` before the
+   second guard and ordering the `remainingSize`/`offset` updates in `case 'l'`,
+   `case 's'` and the loop tail as in the reference. `quest_file.cpp` data
+   buffers are typed `byte *` instead of `void *` with byte-cast arithmetic.
 2. **`strcpy(m_name, m_name)` is in the reference binary.** Verified in
    `ref/rea/ida/QUEST_EDITOR/asm/10001950.asm` 0x10001a3d..0x10001a9d and
    pseudocode line 132: both arguments resolve to `this+140` (`m_name`); the
@@ -172,11 +174,6 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
   right-mode case), register/statement order in a few case bodies
   (`g_record.size/data/m_editMode` stores, `m_fieldIndex` increment scheduling),
   and the `m_hmenu` switch epilogue layout. No missing statements.
-- **`QUEST_EDITOR::FormatContent` 93.16**: same control flow, same output
-  strings and same `used`/`pos` arithmetic. Residue: the reference keeps dead
-  `pos=0`/`pos=1` stores (`xor ebx,ebx`, `mov ebx,1`) which our optimizer
-  eliminates, and `pos`/`used` stack/register move order inside `case 'l'` /
-  `case 's'` and the loop tail. Register/scheduling tie-break only.
 - **`QUEST_FILE::SaveRecord` 90.63**: full read/increment/append/write-header
   path present; residue is duplicated failure epilogues vs the reference's
   shared `CloseHandle+return 0` block, register roles and the dead-argument
