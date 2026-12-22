@@ -14,7 +14,7 @@ def test_parse_source_refs_from_asm_comments():
     asm = """
 0x10001015: push offset aBlastCpp; ".\\blast.cpp"
 0x10001020: push 49h ; 'I'
-0x10001030: push offset aLocatorCpp; "d:\\work\\k3\\drive_v2\\locator\\Locator.cpp"
+0x10001030: push offset aLocatorCpp; "sd1_source\\LOCATOR\\Locator.cpp"
 0x10001040: mov eax, ds:0x10030000
 """
     assert order.parse_source_refs(asm) == {"blast", "locator"}

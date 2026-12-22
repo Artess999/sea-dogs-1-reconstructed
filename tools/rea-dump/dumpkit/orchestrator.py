@@ -52,11 +52,10 @@ def _sha256(path: Path) -> str:
 def discover_targets(ref_root: Path, side: str = "ref") -> list[Path]:
     """Return the binaries for one side: DLLs first, then ``ENGINE.exe``.
 
-    ``side="ref"`` reads ``<root>/Modules/*.dll`` and ``<root>/ENGINE.exe``.
-    ``side="ours"`` reads the build layout ``<root>/ENGINE/modules/*.dll``
-    (falling back to ``<root>/Modules``) and the first existing engine
-    candidate ``ENGINE/Release/ENGINE.exe``, ``ENGINE/ENGINE.exe``,
-    ``<root>/ENGINE.exe``. DLLs are sorted; the engine is appended last.
+    ``side="ref"`` reads ``<root>/MODULES/*.dll`` and ``<root>/ENGINE.exe``.
+    ``side="ours"`` reads the staged overlay ``<root>/MODULES/*.dll`` and
+    ``<root>/ENGINE.exe`` (also accepting legacy per-project layout names for
+    explicit --ref-root callers). DLLs are sorted; the engine is appended last.
     """
     ref_root = Path(ref_root)
     if side not in ("ref", "ours"):
@@ -65,9 +64,9 @@ def discover_targets(ref_root: Path, side: str = "ref") -> list[Path]:
     targets: list[Path] = []
     seen: set[str] = set()
     module_dirs = (
-        [ref_root / "Modules"]
+        [ref_root / "MODULES"]
         if side == "ref"
-        else [ref_root / "ENGINE" / "modules", ref_root / "Modules"]
+        else [ref_root / "MODULES", ref_root / "ENGINE" / "modules", ref_root / "Modules"]
     )
     for modules in module_dirs:
         if not modules.is_dir():
@@ -83,9 +82,10 @@ def discover_targets(ref_root: Path, side: str = "ref") -> list[Path]:
         ("ENGINE.exe", "ENGINE.EXE")
         if side == "ref"
         else (
+            "ENGINE.exe",
+            "ENGINE.EXE",
             "ENGINE/Release/ENGINE.exe",
             "ENGINE/ENGINE.exe",
-            "ENGINE.exe",
         )
     )
     for name in engine_names:

@@ -13,9 +13,9 @@ The tool reports:
   * unmatched functions, which are reported as unknown, never as absent.
 
 usage:
-  python tools/recon/order.py --module locator
-  python tools/recon/order.py --module GEOMETRY --ours D:\\work\\k3\\drive_v2
-  python tools/recon/order.py --module locator --map path/to/LOCATOR.map
+  python tools/recon/order.py --module TOUCH
+  python tools/recon/order.py --module TOUCH --ours .
+  python tools/recon/order.py --module TOUCH --map path/to/TOUCH.map
 """
 
 from __future__ import annotations
@@ -34,7 +34,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OURS = Path(r"D:\work\k3\drive_v2")
+DEFAULT_OURS = ROOT
+
+import sd1_paths  # noqa: E402
 
 _SOURCE_RE = re.compile(r'"([^"\r\n]*\.(?:cpp|cc|cxx|c|hpp|h|inl))"', re.IGNORECASE)
 _MAP_BASE_RE = re.compile(r"Preferred load address is ([0-9a-fA-F]+)")
@@ -750,14 +752,42 @@ def lcs_pairs(left: list[str], right: list[str]) -> list[tuple[int, int]]:
 
 
 def _load_map_for(module: str, ours: Path) -> Path:
-    matches = [p for p in ours.glob("*/Release/*.map") if p.stem.lower() == module.lower()]
+    try:
+        target = sd1_paths.target_name(module)
+    except KeyError:
+        target = module
+    if (ours / "sd1_source").is_dir():
+        stem = Path(sd1_paths.target_filename(target)).stem
+        for directory in (sd1_paths.analysis_dir(target), sd1_paths.accepted_dir(target)):
+            candidate = directory / f"{stem}.map"
+            if candidate.is_file():
+                return candidate
+    matches = [
+        p
+        for pattern in ("*/analysis/*.map", "*/accepted/*.map", "sd1_source/BUILD/*/*/*.map")
+        for p in ours.glob(pattern)
+        if p.stem.lower() == module.lower()
+    ]
     if not matches:
         raise FileNotFoundError(f"no .map for {module} under {ours}")
     return sorted(matches, key=lambda p: len(p.parts))[0]
 
 
 def _dll_for(module: str, ours: Path) -> Path:
-    matches = [p for p in ours.glob("ENGINE/modules/*.dll") if p.stem.lower() == module.lower()]
+    try:
+        target = sd1_paths.target_name(module)
+    except KeyError:
+        target = module
+    if (ours / "sd1_source").is_dir():
+        for candidate in (sd1_paths.analysis_image(target), sd1_paths.accepted_image(target)):
+            if candidate.is_file():
+                return candidate
+    matches = [
+        p
+        for pattern in ("*/analysis/*.dll", "*/accepted/*.dll", "sd1_source/BUILD/*/*/*.dll")
+        for p in ours.glob(pattern)
+        if p.stem.lower() == module.lower()
+    ]
     if not matches:
         raise FileNotFoundError(f"no dll for {module} under {ours}")
     return matches[0]

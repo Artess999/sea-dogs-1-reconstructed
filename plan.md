@@ -25,7 +25,7 @@ bullet: `--nolib` removes the whole reference `.text` and the report reads
 `0 / 0`. It is closed by decision 11 instead, on structural evidence.
 
 Byte identity, function order and `.rdata` layout are not goals. They remain
-diagnostics (`binequiv`, `order`, `funcover`).
+diagnostics (`binequiv`, `order`).
 
 ## Where things live
 

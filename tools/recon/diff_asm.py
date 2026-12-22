@@ -1,23 +1,29 @@
-"""Дизассемблирование окна из ref и нашей DLL рядом.
+"""Disassemble the same window from the reference and our build side by side.
 
-    python tools/recon/diff_asm.py --module SOUND --start 0x15bc --end 0x1665
-    python tools/recon/diff_asm.py --module SOUND --start 0x15bc --count 40
+    python tools/recon/diff_asm.py --module TOUCH --start 0x10001000 --end 0x10001060
+    python tools/recon/diff_asm.py --module TOUCH --start 0x10001000 --count 40
 """
 
 from __future__ import annotations
 
 import argparse
+import sys
 from pathlib import Path
 
 from capstone import CS_ARCH_X86, CS_MODE_32, Cs
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import sd1_paths  # noqa: E402
+
 
 def load(module: str, ref: bool) -> bytes:
-    if module.upper() == "ENGINE":
-        path = Path("ref/ENGINE.exe") if ref else Path("k3_source/ENGINE/ENGINE.exe")
+    if ref:
+        path = sd1_paths.reference_image(module)
     else:
-        base = Path("ref/Modules") if ref else Path("k3_source/ENGINE/modules")
-        path = base / f"{module}.dll"
+        path = sd1_paths.accepted_image(module)
+        if not path.exists():
+            path = sd1_paths.analysis_image(module)
     return path.read_bytes()
 
 
@@ -34,7 +40,7 @@ def main() -> int:
     parser.add_argument("--module", required=True)
     parser.add_argument("--start", type=lambda s: int(s, 0), required=True)
     parser.add_argument("--end", type=lambda s: int(s, 0))
-    parser.add_argument("--count", type=int, default=60, help="инструкций, если нет --end")
+    parser.add_argument("--count", type=int, default=60, help="instruction count without --end")
     args = parser.parse_args()
 
     if args.end is not None:

@@ -34,7 +34,7 @@ Usage::
     python tools/reccmp/annotations_lint.py                 # all files
     python tools/reccmp/annotations_lint.py --staged        # staged files only
     python tools/reccmp/annotations_lint.py --strict        # warnings fail too
-    python tools/reccmp/annotations_lint.py --refs ref/Modules
+    python tools/reccmp/annotations_lint.py --refs ref/MODULES
 
 Exit code is 1 on errors (and on warnings with ``--strict``).  The checks that
 need a reference binary are skipped when ``--refs`` does not exist.
@@ -151,8 +151,7 @@ def lint_file(path: str, sections: SectionIndex) -> list[Issue]:
                 path,
                 line,
                 "annotation file is not valid UTF-8; reccmp rejects it and "
-                "reports a single row. Re-encode the file as UTF-8 (engine "
-                "sources stay cp1251).",
+                "reports a single row. Re-encode the file as UTF-8.",
             )
         )
     lines = read_lines(path)
@@ -258,7 +257,7 @@ def main() -> int:
     parser.add_argument(
         "--refs",
         default=None,
-        help="reference modules directory (default: <root>/ref/Modules)",
+        help="reference modules directory (default: <root>/ref/MODULES)",
     )
     args = parser.parse_args()
 
@@ -272,7 +271,7 @@ def main() -> int:
     else:
         files = sorted(glob.glob(os.path.join(root, "reccmp", "annotations", "*.cpp")))
 
-    refs = args.refs if args.refs is not None else os.path.join(root, "ref", "Modules")
+    refs = args.refs if args.refs is not None else os.path.join(root, "ref", "MODULES")
     sections = SectionIndex(refs)
 
     issues: list[Issue] = []

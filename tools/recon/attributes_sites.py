@@ -10,8 +10,8 @@ instead of guessed.
 Usage::
 
     python tools/recon/attributes_sites.py
-    python tools/recon/attributes_sites.py --module Blot,Teleport --json
-    python tools/recon/attributes_sites.py --ours-root D:\\work\\k3\\drive_v2\\ENGINE\\modules
+    python tools/recon/attributes_sites.py --module TOUCH,SHIP --json
+    python tools/recon/attributes_sites.py --ours-root sd1_source/BUILD/game/MODULES
 """
 
 from __future__ import annotations
@@ -19,15 +19,20 @@ from __future__ import annotations
 import argparse
 import json
 import struct
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 import pefile
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_REF = ROOT / "ref" / "Modules"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import sd1_paths  # noqa: E402
+
+DEFAULT_REF = sd1_paths.MODULES_DIR
 DEFAULT_DUMP = ROOT / "ref" / "rea" / "ida"
-DEFAULT_OURS = Path(r"D:\work\k3\drive_v2\ENGINE\modules")
+DEFAULT_OURS = sd1_paths.BUILD_ROOT / "game" / "MODULES"
 
 
 @dataclass(frozen=True)
@@ -220,7 +225,7 @@ def main(argv: list[str] | None = None) -> int:
         "--ours-root",
         type=Path,
         default=DEFAULT_OURS if DEFAULT_OURS.is_dir() else None,
-        help="our build modules directory (default: D:\\work\\k3\\drive_v2\\ENGINE\\modules if it exists)",
+        help="our build modules directory (default: sd1_source/BUILD/game/MODULES if it exists)",
     )
     parser.add_argument("--file", default="attributes.h")
     parser.add_argument("--json", action="store_true")

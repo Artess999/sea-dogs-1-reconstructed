@@ -25,9 +25,8 @@ Usage::
     python tools/reccmp/vtable_coverage.py --json reports/reccmp/vtable-coverage.json
     python tools/reccmp/vtable_coverage.py --fail-on-unmatched
 
-The four fan-patch modules (LOCATION, SOUNDSERVICE, XINTERFACE, ENGINE) are
-measured through their repaired reference under
-``k3_source/BUILD/reccmp/<Target>/ref``; the others use ``ref/Modules``.
+Reference images come from ``reccmp-user.yml`` (``ref/MODULES`` and
+``ref/ENGINE.exe``).
 """
 
 from __future__ import annotations
@@ -134,9 +133,7 @@ def main() -> int:
     print(f"{'target':<20} {'matched':>8} {'orig-unm':>9} {'recomp-unm':>11}")
     for target in targets:
         build = builds[target]
-        ref = update_html.repaired_ref(root, target, build["path"])
-        if ref is None:
-            ref = user_paths.get(target)
+        ref = user_paths.get(target)
         if not ref or not os.path.isfile(ref):
             print(f"{target:<20} {'-':>8} {'-':>9} {'-':>11}  (no reference)")
             continue

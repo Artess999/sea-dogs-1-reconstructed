@@ -184,7 +184,7 @@ def map_symbols(
 ) -> list[tuple[str, int, str]]:
     """``(decorated name, address, object)`` for function symbols.
 
-    The flag token after the address is ``f`` for functions; VC7.1 also emits
+    The flag token after the address is ``f`` for functions; VC6 also emits
     ``f i`` (function, incremental) on some objects, so the token is checked by
     its first letter rather than by equality. The object is the last token.
     ``code_ranges``, when given, keeps only addresses inside executable

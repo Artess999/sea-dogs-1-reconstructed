@@ -151,7 +151,7 @@ python tools\reccmp\build_debug_vc6.py --target <T> # analysis build + .text par
 - Do not add `__FILE__`/`__LINE__` literals to our code: the reference has none.
   Log/string literals must match the reference bytes.
 - **No cp1251 constraint.** Verified: no Cyrillic in reference code/`.rdata`;
-  sources are ASCII/UTF-8. Do not reintroduce the DMC encoding guard.
+  sources are ASCII/UTF-8. Do not reintroduce a cp1251 encoding guard.
 - Reports are generated, never hand-edited. `reports/reccmp/` and
   `reports/inventory/` are git-ignored.
 - **`plan.md` and `docs/INDEX.md` are not history logs.** Never write round
@@ -237,6 +237,5 @@ Required workflow:
   the same import.
 - The analysis build is instruction-identical but `.rdata` shifts by the debug
   directory; data markers keep original addresses and `datacmp` pairs by name.
-- `python -m pytest tools\recon\tests -q` is not the acceptance gate. Currently
-  two `test_regress` cases fail because fixtures reference K3 `WorldMap`, which
-  is not in the SD1 target table; reccmp is the gate.
+- `python -m pytest tools\recon\tests -q` is not the acceptance gate; it runs
+  the tooling unit tests. reccmp is the gate.

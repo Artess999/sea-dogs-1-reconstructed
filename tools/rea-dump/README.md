@@ -46,9 +46,9 @@ python tools/rea-dump/dump.py --provider both --exact --force      # all exact m
 | `--force-functions <file>` | - | explicit `start end` hex pairs for a proven IDA body; use with `--only` |
 | `--extents {auto,off,FILE}` | off | our side only: function ends from the compiler's `S_GPROC32` records (shrink only, padding-only tails); `auto` derives them from the module's objects |
 | `--strict` | off | make decompiler failures and crosscheck gaps fatal (default: recorded + warned) |
-| `--ref-root`, `--out-root` | `ref/`, `ref/rea` (ref); `D:\work\k3\drive_v2`, `ref/rea-ours` (ours) | override paths |
+| `--ref-root`, `--out-root` | `ref/`, `ref/rea` (ref); `sd1_source/BUILD/game`, `ref/rea-ours` (ours) | override paths |
 
-Targets are discovered as `ref/Modules/*.dll` plus `ref/ENGINE.exe`. The
+Targets are discovered as `ref/MODULES/*.dll` plus `ref/ENGINE.exe`. The
 `dump-all.ps1` / `dump-pseudo.ps1` wrappers forward onto `dump.py`;
 `dump-pseudo.ps1` is a deprecated alias that runs a full dump.
 
@@ -134,7 +134,7 @@ Hex-Rays cannot decompile the x87 CRT math helpers statically linked into the
 Debug build); every procedure has asm + pseudocode (or error file); coverage
 (IDA: no unexplained gaps); crosscheck (`ok`); `order.py` ref side loads; a
 `SCRIPT_LIBRIARY` baseline. `--all` checks every provider/module directory;
-`--require-targets` also fails when a `ref/Modules/*.dll` or `ref/ENGINE.exe`
+`--require-targets` also fails when a `ref/MODULES/*.dll` or `ref/ENGINE.exe`
 has no IDA dump. Documented gap exceptions live in
 `tools/rea-dump/dump-accepted.json`; the allow-list matches exact addresses, so
 a new gap still fails.
@@ -189,10 +189,9 @@ python tools/rea-dump/dump.py --side ours --provider ida --only touch --force
 python tools/recon/compare_pseudo.py --module touch --ref-addr 0x10001620
 ```
 
-`--side ours` reads `<build-root>/ENGINE/modules/*.dll` and the first existing
-`ENGINE/Release/ENGINE.exe`/`ENGINE/ENGINE.exe`; the default build root is
-`D:\work\k3\drive_v2` (override with `--ref-root`). Output goes to
-`ref/rea-ours/ida/<Module>`.
+`--side ours` reads the staged overlay `<build-root>/MODULES/*.dll` and
+`<build-root>/ENGINE.exe`; the default build root is `sd1_source/BUILD/game`
+(override with `--ref-root`). Output goes to `ref/rea-ours/ida/<Module>`.
 
 `compare_pseudo.py` reads the ref function from `ref/rea/ida`, the our-side
 function from `ref/rea-ours/ida`, and prints a unified diff. If `--our-addr` is

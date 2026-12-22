@@ -1,6 +1,6 @@
 """Compare catalogue LIBRARY functions with the toolchain CRT that actually matches.
 
-MSVC 7.1 ships four static CRTs: `libc` (/ML), `libcmt` (/MT), `libcd` (/MLd)
+VC6 ships four static CRTs: `libc` (/ML), `libcmt` (/MT), `libcd` (/MLd)
 and `libcmtd` (/MTd).  The reference modules do not all use the same one - a
 single-threaded function such as `_rand` reads a global (`a1 ...`), the
 multi-threaded one calls `__getptd` (`e8 ...`), and the debug CRT adds frame
@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import argparse
 import json
-import re
 import struct
 import sys
 from collections import Counter
@@ -35,42 +34,13 @@ sys.path.insert(0, str(ROOT / "tools" / "recon"))
 import binequiv as be  # noqa: E402
 import byte_attribution as ba  # noqa: E402
 
-TOOLCHAIN_LIB = ROOT / "k3_source" / "TOOLCHAIN" / "VC7" / "lib"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import sd1_paths  # noqa: E402
+
+TOOLCHAIN_LIB = sd1_paths.SOURCE_ROOT / "TOOLCHAIN" / "VC98" / "LIB"
 CRTS = ("libc.lib", "libcmt.lib", "libcd.lib", "libcmtd.lib")
 REPORT = ROOT / "reports" / "reccmp" / "binequiv.json"
-
-RUNTIME_ENUM = {
-    "0": "libcmt.lib",   # /MT
-    "1": "libcmtd.lib",  # /MTd
-    "2": "md",           # /MD  (DLL CRT, never used by these modules)
-    "3": "mdd",          # /MDd
-    "4": "libc.lib",     # /ML
-    "5": "libcd.lib",    # /MLd
-}
-
-
-def project_runtime(vcproj: Path, debug_only: bool = False) -> str | None:
-    """Return the CRT library a .vcproj asks for (Debug for Debug-only modules)."""
-    text = vcproj.read_text(encoding="latin-1", errors="replace")
-    found: dict[str, str] = {}
-    for match in re.finditer(
-        r'Name="(Debug|Release)\|Win32"(.*?)RuntimeLibrary="(\d+)"', text, re.S
-    ):
-        found.setdefault(match.group(1), match.group(3))
-    order = ("Debug", "Release") if debug_only else ("Release", "Debug")
-    for config in order:
-        code = found.get(config)
-        if code is not None:
-            return RUNTIME_ENUM.get(code)
-    return None
-
-
-def find_project(module: str) -> Path | None:
-    for vcproj in (ROOT / "k3_source").rglob("*.vcproj"):
-        if vcproj.stem.lower() == module.lower():
-            return vcproj
-    return None
-
 
 FRESH = ROOT / "reports" / "reccmp" / "_tmp_loc2.json"
 
@@ -218,7 +188,6 @@ def main() -> int:
     parser.add_argument("--auto", action="store_true", default=None)
     parser.add_argument("--lib-dir", default=str(TOOLCHAIN_LIB))
     parser.add_argument("--verbose", action="store_true")
-    parser.add_argument("--check-projects", action="store_true")
     args = parser.parse_args()
 
     auto = args.auto if args.auto is not None else args.lib is None
@@ -314,24 +283,6 @@ def main() -> int:
     for diff, name, symbol, size, member in sorted(residual, reverse=True)[:15]:
         print("   %-16s %-28s %-16s size=%5d differing=%d" % (name, symbol[:28], member[:16], size, diff))
 
-    if args.check_projects:
-        print()
-        mismatches = 0
-        for module, lib_name in sorted(measured.items()):
-            project = find_project(module)
-            if project is None:
-                print("%-20s %-12s project: (none on disk)" % (module, lib_name))
-                continue
-            wanted = project_runtime(project, debug_only=(module == "SEA_OPERATOR"))
-            ok = wanted == lib_name
-            if not ok:
-                mismatches += 1
-            print("%-20s %-12s project: %-12s %s" % (
-                module, lib_name, wanted or "?", "ok" if ok else "MISMATCH"))
-        if mismatches:
-            print("runtime mismatches:", mismatches)
-            return 1
-        print("runtime declarations match the measured CRT in every project")
     return 0
 
 

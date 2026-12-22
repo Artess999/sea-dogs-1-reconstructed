@@ -4,7 +4,7 @@
 The hook passes ``--staged``; a developer can also name targets explicitly:
 
     python tools/reccmp/precommit_reports.py --staged
-    python tools/reccmp/precommit_reports.py LOCATION
+    python tools/reccmp/precommit_reports.py TOUCH
 """
 
 from __future__ import annotations

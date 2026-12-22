@@ -23,7 +23,7 @@ for _path in (_RECON_DIR, _DUMP_DIR):
 
 DEFAULT_REF_ROOT = _REPO_ROOT / "ref" / "rea" / "ida"
 DEFAULT_OURS_ROOT = _REPO_ROOT / "ref" / "rea-ours" / "ida"
-DEFAULT_OURS_BUILD = Path(r"D:\work\k3\drive_v2")
+DEFAULT_OURS_BUILD = _REPO_ROOT
 
 
 def _read_json(path: Path):

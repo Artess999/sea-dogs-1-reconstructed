@@ -14,7 +14,7 @@ Method (per module)
    loader-patched slots and address-like dwords are wildcards; the alignment
    absorbs insertions/removals instead of reporting the whole tail as a diff.
 3. Mask every byte the loader patches: ``.reloc`` HIGHLOW/HIGH/LOW slots and
-   IAT slots (the 2019 fan-patch images use the IAT as lookup table, so those
+   IAT slots (some reference images use the IAT as lookup table, so those
    bytes are loader-owned even when ``.reloc`` is absent).  The ``RSDS``
    debug record in ``.rdata`` (signature, 16-byte GUID, age, build path) is
    masked too: decision 22 excludes the debug record and build-path strings,
@@ -101,9 +101,13 @@ from capstone import (
 from capstone.x86 import X86_OP_IMM, X86_OP_MEM, X86_OP_REG
 
 ROOT = Path(__file__).resolve().parents[2]
-REF_ROOT = ROOT / "ref"
-MODULES_DIR = ROOT / "k3_source" / "ENGINE" / "modules"
-BUILD_ROOT = ROOT / "k3_source" / "BUILD" / "reccmp"
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import sd1_paths  # noqa: E402
+
+REF_ROOT = sd1_paths.REF_ROOT
+MODULES_DIR = sd1_paths.MODULES_DIR
+BUILD_ROOT = sd1_paths.BUILD_ROOT
 ANNOTATIONS = ROOT / "reccmp" / "annotations"
 REPORTS = ROOT / "reports" / "reccmp"
 CSV_PATH = REPORTS / "binequiv.csv"
@@ -643,7 +647,7 @@ def _named_artifact(directory: Path, module: str, suffix: str) -> Path | None:
         if path.is_file()
         and path.suffix.lower() == suffix.lower()
         and path.stem.lower() == module.lower()
-        and path.name.lower() != "vc70.pdb"
+        and path.name.lower() != "vc60.pdb"
     ]
     matches.sort(key=lambda path: path.name.lower())
     return matches[0] if matches else None
@@ -657,17 +661,17 @@ def _enumerate_symbol_sources(module: str) -> list[SymbolSource]:
     the same link; they are kept together so a name index cannot be paired with
     another build's addresses.
     """
+    try:
+        canonical = sd1_paths.target_name(module)
+    except KeyError:
+        canonical = module
     directories: list[tuple[str, Path]] = []
-    for directory in ROOT.glob("k3_source/*"):
-        if not directory.is_dir() or directory.name.lower() == "build":
-            continue
-        for config in ("Release", "Debug"):
-            candidate = directory / config
-            if candidate.is_dir():
-                directories.append(("accepted", candidate))
-    analysis = BUILD_ROOT / module
-    if analysis.is_dir():
-        directories.append(("analysis", analysis))
+    for label, candidate in (
+        ("accepted", sd1_paths.accepted_dir(canonical)),
+        ("analysis", sd1_paths.analysis_dir(canonical)),
+    ):
+        if candidate.is_dir():
+            directories.append((label, candidate))
 
     sources: list[SymbolSource] = []
     seen: set[tuple[str | None, str | None]] = set()
@@ -1204,19 +1208,14 @@ def load_reference_inventory(
         text = ref.section(TEXT)
         if text is None:
             return [], len(rows), 0
-        # The 2019 LOCATION inventory keeps the fan-patch image base (0x440000)
-        # while the repaired PE is based at 0x10000000.  Pick the base that maps
-        # the most rows into .text instead of assuming one.
+        # A dump may keep a different preferred image base from the PE.
+        # Pick the base that maps the most rows into .text instead of assuming one.
         inferred = min(va for va, _size, _name in rows) - text.va
         candidates = {
             inferred,
             ref.image_base,
-            0x4400000,
-            0x440000,
             0x400000,
             0x10000000,
-            0x4D90000,
-            0x4A30000,
         }
         base = max(
             candidates,
@@ -2381,40 +2380,46 @@ class ModuleResult:
 
 
 def resolve_ref(module: str) -> Path | None:
+    try:
+        return sd1_paths.reference_image(module)
+    except KeyError:
+        pass
     if module.lower() == "engine":
         for path in (REF_ROOT / "ENGINE.EXE", REF_ROOT / "ENGINE.exe"):
             if path.exists():
                 return path
-    for path in (REF_ROOT / "Modules").iterdir():
-        if path.is_file() and path.stem.lower() == module.lower():
-            return path
+    if MODULES_DIR.is_dir():
+        for path in MODULES_DIR.iterdir():
+            if path.is_file() and path.stem.lower() == module.lower():
+                return path
     return None
 
 
 def resolve_ours(module: str) -> Path | None:
+    try:
+        for path in (sd1_paths.analysis_image(module), sd1_paths.accepted_image(module)):
+            if path.exists():
+                return path
+    except KeyError:
+        pass
     if module.lower() == "engine":
-        path = ROOT / "k3_source" / "ENGINE" / "ENGINE.exe"
+        path = REF_ROOT / "ENGINE.exe"
         if path.exists():
             return path
     for path in MODULES_DIR.glob("*.dll"):
         if path.stem.lower() == module.lower():
             return path
-    # Accepted output can also live in the project Release directory.
-    for directory in ROOT.glob("k3_source/*"):
-        for config in ("Release", "Debug"):
-            for path in (directory / config).glob("*"):
-                if path.suffix.lower() in (".dll", ".exe") and path.stem.lower() == module.lower():
-                    return path
     return None
 
 
 def all_modules() -> list[str]:
     modules: list[str] = []
-    if (REF_ROOT / "ENGINE.EXE").exists():
+    if (REF_ROOT / "ENGINE.EXE").exists() or (REF_ROOT / "ENGINE.exe").exists():
         modules.append("ENGINE")
-    for path in sorted((REF_ROOT / "Modules").glob("*")):
-        if path.is_file() and path.suffix.lower() == ".dll":
-            modules.append(path.stem)
+    if MODULES_DIR.is_dir():
+        for path in sorted(MODULES_DIR.glob("*")):
+            if path.is_file() and path.suffix.lower() == ".dll":
+                modules.append(path.stem)
     return modules
 
 
@@ -3305,7 +3310,7 @@ def write_json(results: list[ModuleResult], path: Path) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--module", action="append", default=[], help="module name (repeatable)")
-    parser.add_argument("--all", action="store_true", help="audit all 46 targets")
+    parser.add_argument("--all", action="store_true", help="audit all targets")
     parser.add_argument("--json", nargs="?", const=str(REPORTS / "binequiv.json"), help="write JSON detail")
     parser.add_argument(
         "--md", nargs="?", const=str(MD_PATH), default=str(MD_PATH),

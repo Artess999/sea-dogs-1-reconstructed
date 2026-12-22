@@ -1,4 +1,4 @@
-"""Independent vtable slot-count verifier for the Sea Dogs 3 reconstruction.
+"""Independent vtable slot-count verifier for the SD1 reconstruction.
 
 Why this exists
 ---------------
@@ -10,10 +10,9 @@ and still prints "100%".  This tool does not use reccmp's vtable comparison or
 its entity DB at all.  It reads:
 
 * the IDA dump of the original image
-  (``ref/rea/ida/<module>/vtables.json``, or ``ref/rea-dmc/ida`` for the four
-  DMC modules when explicitly requested), and
+  (``ref/rea/ida/<module>/vtables.json``), and
 * our rebuilt image and linker map
-  (``k3_source/BUILD/reccmp/<module>/<module>.(dll|exe|map)``).
+  (``sd1_source/BUILD/<module>/analysis/<filename>`` and its ``.map``).
 
 The reference table length is measured from the image bytes, not taken from
 IDA's list: starting at the catalogue marker address (or at IDA's table start
@@ -50,24 +49,16 @@ How to run
 ----------
     python tools/recon/vtables_full.py --all
     python tools/recon/vtables_full.py --module ENGINE
-    python tools/recon/vtables_full.py --module ENGINE --module LOCATION --json -
+    python tools/recon/vtables_full.py --module TOUCH --json -
     python tools/recon/vtables_full.py --all --json reports/reccmp/vtables-full.json
-    python tools/recon/vtables_full.py --all --ref-dump rea-dmc
 
 ``--all`` writes ``reports/reccmp/vtables-full.csv`` and
 ``reports/reccmp/vtables-full.md``.  ``--module`` may be repeated and prints a
 short summary.  ``--json PATH`` writes the full per-table/per-slot evidence
 (``-`` writes it to stdout).  ``--csv`` and ``--md`` override the output paths.
-``--ref-dump rea`` (default) uses the 2019 fan image dump; ``rea-dmc`` uses the
-decrypted-original dump for the four DMC modules.
 
-All 46 modules resolve a reference image whose SHA-256 equals the IDA
-manifest: ``ref/Modules/<module>`` for the 45 DLL modules and
-``ref/ENGINE.exe`` for ENGINE.  The four DMC targets (ENGINE, LOCATION,
-SOUNDSERVICE, XINTERFACE) use
-the fan 2019 dump, which is the layout the compared repaired copy under
-``k3_source/BUILD/reccmp/<M>/ref/`` was built from; that repaired copy differs
-only by byte patches and keeps the same addresses.
+Reference images come from the IDA manifest and match ``ref/MODULES/<file>``
+for DLL targets and ``ref/ENGINE.exe`` for ENGINE.
 
 Slot identities
 ---------------
@@ -120,9 +111,12 @@ except ImportError as exc:  # pragma: no cover - dependency is present in this r
 
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import sd1_paths  # noqa: E402
+
 REF_ROOT = ROOT / "ref" / "rea" / "ida"
-REF_DMC_ROOT = ROOT / "ref" / "rea-dmc" / "ida"
-BUILD_ROOT = ROOT / "sd1_source" / "BUILD"
+BUILD_ROOT = sd1_paths.BUILD_ROOT
 ANNOTATION_ROOT = ROOT / "reccmp" / "annotations"
 DEFAULT_CSV = ROOT / "reports" / "reccmp" / "vtables-full.csv"
 DEFAULT_MD = ROOT / "reports" / "reccmp" / "vtables-full.md"
@@ -461,16 +455,10 @@ def load_ida_tables(module: str, dump_root: Path = REF_ROOT) -> tuple[list[dict]
 
 
 def resolve_ref_image(module: str, binary: str, manifest_sha: str) -> tuple[Path | None, str, bool, list[str]]:
-    """Pick the image the IDA dump was made from.
-
-    Preference: ``ref/Modules`` (fan 2019 modules), ``ref/<binary>`` (the 2019
-    ENGINE), then the repaired reccmp copy.  Returns (path, note, sha_match,
-    candidate notes).
-    """
+    """Pick the image the IDA dump was made from (``ref/MODULES`` or ref root)."""
     candidates = [
-        ROOT / "ref" / "Modules" / binary,
-        ROOT / "ref" / binary,
-        BUILD_ROOT / module / "ref" / binary,
+        sd1_paths.MODULES_DIR / binary,
+        sd1_paths.REF_ROOT / binary,
     ]
     notes: list[str] = []
     import hashlib
@@ -486,7 +474,7 @@ def resolve_ref_image(module: str, binary: str, manifest_sha: str) -> tuple[Path
         if path.exists():
             return (
                 path,
-                f"no sha256 match; using {path.relative_to(ROOT)} (repaired/compared copy)",
+                f"no sha256 match; using {path.relative_to(ROOT)} (compared copy)",
                 False,
                 notes,
             )
@@ -1594,17 +1582,11 @@ def write_markdown(results: list[dict], path: Path) -> None:
         "|---|---|---|---|",
     ]
     for result in results:
-        match = "yes" if result["ref_sha_match"] else "no (repaired/compared copy)"
+        match = "yes" if result["ref_sha_match"] else "no"
         dump = result["ref_dump"].replace("\\", "/")
         image = (result["ref_image"] or "-").replace("\\", "/")
         lines.append(f"| {result['module']} | {dump} | {image} | {match} |")
     lines += [
-        "",
-        "The four DMC targets (ENGINE, LOCATION, SOUNDSERVICE, XINTERFACE) use the",
-        "`ref/rea` fan-2019 dump, which matches `ref/Modules`/`ref/ENGINE.exe` by",
-        "SHA-256. The repaired comparison copy under",
-        "`k3_source/BUILD/reccmp/<M>/ref/` is byte-patched, so its SHA differs, but",
-        "the vtable addresses and surrounding bytes used here are the same layout.",
         "",
         "## Length heuristic",
         "",
@@ -1672,7 +1654,7 @@ def main(argv: list[str] | None = None) -> int:
         description="Independent vtable slot-count verifier (see module docstring)."
     )
     parser.add_argument("--module", action="append", default=None, help="module name; repeatable")
-    parser.add_argument("--all", action="store_true", help="verify all 46 modules")
+    parser.add_argument("--all", action="store_true", help="verify all targets")
     parser.add_argument(
         "--json",
         nargs="?",
@@ -1683,20 +1665,13 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--csv", type=Path, default=None, help=f"CSV output (default: {DEFAULT_CSV})")
     parser.add_argument("--md", type=Path, default=None, help=f"Markdown output (default: {DEFAULT_MD})")
-    parser.add_argument(
-        "--ref-dump",
-        choices=("rea", "rea-dmc"),
-        default="rea",
-        help="IDA dump to use; ref/rea is the 2019 fan image (default)",
-    )
     args = parser.parse_args(argv)
 
     modules = module_list(args.module, args.all)
-    dump_root = REF_DMC_ROOT if args.ref_dump == "rea-dmc" else REF_ROOT
     results = []
     for module in modules:
         try:
-            results.append(analyse_module(module, dump_root))
+            results.append(analyse_module(module, REF_ROOT))
         except Exception as exc:  # keep going; report the module failure
             results.append(
                 {

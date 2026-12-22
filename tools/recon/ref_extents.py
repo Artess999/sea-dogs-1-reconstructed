@@ -25,7 +25,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from funcmatch import cli, inventory  # noqa: E402
+import binequiv as be  # noqa: E402
+import sd1_paths  # noqa: E402
 
 PADDING = (0xCC, 0x90)
 
@@ -83,9 +84,10 @@ def _mapped(image, value: int) -> bool:
 
 
 def extents(module: str) -> tuple[list[Extent], Counter]:
-    target = [t for t in cli.all_targets() if t.name.casefold() == module.casefold()][0]
-    dump = json.loads((target.ref_dump / 'procedures.json').read_text(encoding='utf-8'))
-    image = inventory.load_ref_image(target)
+    target = sd1_paths.target_name(module)
+    dump_dir = sd1_paths.REF_ROOT / "rea" / "ida" / target
+    dump = json.loads((dump_dir / "procedures.json").read_text(encoding="utf-8"))
+    image = be.Image.load(sd1_paths.reference_image(target))
     starts = sorted(int(item['addr'], 16) for item in dump)
     sizes = {int(item['addr'], 16): int(item['size']) for item in dump}
     kinds: Counter = Counter()

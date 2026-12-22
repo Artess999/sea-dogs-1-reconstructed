@@ -245,8 +245,8 @@ def test_header_matches_the_round_note_shape():
         parsed(("0x1000", "A", 0.5, True)),
         parsed(("0x1000", "A", 1.0, True)),
     )
-    assert regress.format_header(result, "WorldMap") == (
-        "WorldMap: 1 rows, 50.000000 -> 100.000000 (+50.000000), "
+    assert regress.format_header(result, "TOUCH") == (
+        "TOUCH: 1 rows, 50.000000 -> 100.000000 (+50.000000), "
         "1 up, 0 down, 0 new, 0 lost"
     )
 
@@ -429,18 +429,13 @@ def test_baseline_dir_refuses_reports_reccmp(tmp_path):
 
 
 def test_missing_baseline_is_a_config_error(tmp_path, capsys):
-    assert main(["--module", "WorldMap", "--baseline-dir", str(tmp_path)]) == 2
+    assert main(["--module", "TOUCH", "--baseline-dir", str(tmp_path)]) == 2
     assert "missing baseline" in capsys.readouterr().err
 
 
 def test_build_refuses_multiple_modules_without_jobs(capsys):
-    assert main(["--module", "WorldMap", "--module", "touch", "--build"]) == 2
+    assert main(["--module", "TOUCH", "--module", "SHIP", "--build"]) == 2
     assert "--jobs 1" in capsys.readouterr().err
-
-
-def test_junction_missing_is_a_config_error(tmp_path):
-    with pytest.raises(ConfigError):
-        regress.assert_canonical_junction(tmp_path, junction=tmp_path / "nope")
 
 
 def test_unknown_module_is_a_config_error(capsys):
@@ -705,31 +700,6 @@ def test_read_builds_handles_quotes_hyphens_and_comments(tmp_path):
     assert mini["targets"]["ball-splash"]["path"] == "D:/build/a-b.dll"
 
 
-def test_junction_failure_does_not_mask_a_build_error(tmp_path, monkeypatch, capsys):
-    calls = {"junction": 0}
-
-    def fake_build(_root, _module):
-        raise regress.MeasureError("original build error")
-
-    def fake_junction(_root, junction=None):
-        calls["junction"] += 1
-        if calls["junction"] == 1:
-            return "fake expected k3_source"
-        raise ConfigError("junction moved during the build")
-
-    monkeypatch.setattr(regress, "build_module", fake_build)
-    monkeypatch.setattr(regress, "assert_canonical_junction", fake_junction)
-    code = main(
-        ["--module", "touch", "--build", "--set-baseline",
-         "--baseline-dir", str(tmp_path / "baselines"),
-         "--out", str(tmp_path / "out")]
-    )
-    captured = capsys.readouterr()
-    assert code == 1
-    assert "original build error" in captured.err
-    assert "junction check after a failed build" in captured.err
-
-
 def test_preflight_rejects_a_corrupt_baseline_before_building(tmp_path, capsys):
     directory = tmp_path / "baselines"
     directory.mkdir()
@@ -738,6 +708,28 @@ def test_preflight_rejects_a_corrupt_baseline_before_building(tmp_path, capsys):
         regress.preflight_baselines(directory, ["touch"], ["nolib"], force=False)
     regress.preflight_baselines(directory, ["touch"], ["nolib"], force=True)
     assert "will replace unusable baseline" in capsys.readouterr().err
+
+
+def test_build_module_uses_the_vc6_build_script(tmp_path, monkeypatch):
+    calls = []
+
+    class FakeProcess:
+        returncode = 0
+        stdout = ""
+        stderr = ""
+
+    def fake_run(command, **kwargs):
+        calls.append((command, kwargs.get("cwd")))
+        return FakeProcess()
+
+    monkeypatch.setattr(regress.subprocess, "run", fake_run)
+    regress.build_module(tmp_path, "TOUCH")
+    assert calls
+    command, cwd = calls[0]
+    assert command[0] == sys.executable
+    assert command[1] == "tools/reccmp/build_debug_vc6.py"
+    assert command[2:] == ["--target", "TOUCH"]
+    assert cwd == str(tmp_path)
 
 
 def test_write_baseline_cleans_the_tmp_file_on_failure(tmp_path, monkeypatch):
@@ -761,12 +753,3 @@ def test_write_baseline_cleans_the_tmp_file_on_failure(tmp_path, monkeypatch):
         write_baseline_file(path, payload)
     assert not path.exists()
     assert not (tmp_path / "M.nolib.json.tmp").exists()
-
-
-def test_wrong_farm_junction_is_rejected(tmp_path):
-    root = tmp_path / "repo"
-    (root / "k3_source").mkdir(parents=True)
-    farm = tmp_path / "farm"
-    farm.mkdir()
-    with pytest.raises(ConfigError):
-        regress.assert_canonical_junction(root, junction=farm)

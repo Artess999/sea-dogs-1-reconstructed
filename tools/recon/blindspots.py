@@ -1,5 +1,4 @@
-#!/usr/bin/env python3
-"""Blind-spot audit for the Sea Dogs 3 DMC reference inventories.
+"""Blind-spot audit for the reference inventories.
 
 A reference procedure is a *blind spot* when it is
 
@@ -14,45 +13,15 @@ is not mentioned in the catalogue is emitted as ``gap-unexplained``.  The
 evidence field records whether the gap is really only padding before a known
 start or contains bytes that no inventory row covers.
 
-The four 2019 targets (SOUNDSERVICE, LOCATION, XINTERFACE, ENGINE) are audited
-against the dump in ``ref/rea/ida`` only when that dump is the shipped base
-image.  The script verifies this by comparing the coverage SHA-256 with the
-shipped fan-patch binary and marks the audit ``QUALIFIED`` if it cannot.  For
-the 2019 targets the shipped fan-patch image is the foundation; the recovered
-dump is secondary.  LOCATION's catalogue takes its address list from the
-recovered inventory (``ref/rea-dmc``, rebased by +0x0BBF0000), so its blank
-rows are reported as base-image procedures we never marked, not as missing
-recovered functions.
-
 Run with the analysis virtualenv (capstone + pefile are installed there):
 
-    .venv-reccmp/Scripts/python.exe tools/recon/blindspots.py --module battle_interface
-    .venv-reccmp/Scripts/python.exe tools/recon/blindspots.py --module ENGINE --top 40
+    .venv-reccmp/Scripts/python.exe tools/recon/blindspots.py --module TOUCH
     .venv-reccmp/Scripts/python.exe tools/recon/blindspots.py --all
 
-``--all`` writes:
-
-    reports/reccmp/blind-spots.csv
-    reports/reccmp/blind-spots.md
-    reports/reccmp/structure-spans.csv
-    reports/reccmp/structure-audit.json
-    docs/blind-spots.csv        (copy of the report CSV)
-    docs/blind-spots.md         (fixed decision prefix + the report)
-    docs/structure-spans.csv    (copy of the span CSV)
-
-``--module`` only prints its result; it never writes a report.
-
-The audit is read-only: it does not edit catalogues, ``plan.md``, ``docs/**``
-or any binary.
-
-Three independent witnesses are combined: the IDA inventory, the Ghidra
-provider crosscheck, and a neutral PE structural sweep (entry/exports/
-relocations/.rdata pointers, code-like `.data` function pointers, code
-immediates/displacements into `.text`, plus recursive capstone flow).
-RTTI/type_info class names are an optional fourth class-level witness. Use
-``tools/recon/structure_audit.py`` directly to inspect the structural sweep;
-``--witness`` prints its per-module lines during ``--all``.
+``--all`` writes the reports under ``reports/reccmp/`` and ``docs/``; ``--module``
+only prints its result and never writes a report.
 """
+
 
 from __future__ import annotations
 
@@ -66,6 +35,10 @@ import sys
 from collections import Counter
 from dataclasses import dataclass, field
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import sd1_paths  # noqa: E402
 
 try:
     import pefile
@@ -85,9 +58,8 @@ except ImportError:  # pragma: no cover - script directory is normally sys.path[
 ROOT = Path(__file__).resolve().parents[2]
 IDA_DIR = ROOT / "ref" / "rea" / "ida"
 GHIDRA_DIR = ROOT / "ref" / "rea" / "ghidra"
-DMC_DIR = ROOT / "ref" / "rea-dmc" / "ida"
 ANN_DIR = ROOT / "reccmp" / "annotations"
-MODULES_DIR = ROOT / "ref" / "Modules"
+MODULES_DIR = sd1_paths.MODULES_DIR
 
 # Catalogue marker types.  UNCOVERED is deliberately *not* a marker: it is a
 # documentation line ("no counterpart / no our-side symbol"), so the procedure
@@ -113,39 +85,18 @@ PAD_PATTERNS = (
     b"\x8d\xb6\x00\x00\x00\x00",
 )
 
-SPECIAL_MODULES = {"SOUNDSERVICE", "LOCATION", "XINTERFACE", "ENGINE"}
-
-STRONG_START_NOTES = {
-    ("ENGINE", 0x413530): (
-        "extent 0x413530..0x41372e (510 B, 145 insns); export seed; no IDA "
-        "procedure is exact or contains it; no catalogue marker inside; real "
-        "game function (file/directory scan loop, calls 0x40c6a0 and 0x40b420, "
-        "returns at 0x41372d)."
-    ),
-    ("ENGINE", 0x42EC40): (
-        "extent 0x42ec40..0x42ed11 (209 B); the early `ret 4` at +0x23 is an "
-        "early-return arm, and the reachable `jne 0x42ec66` continues into the "
-        "main operator loop; IDA splits that loop at 0x42ec66, so no IDA "
-        "procedure is exact or contains the 0x42ec40 entry; no catalogue marker "
-        "inside; real game method (COMPILER::CompileExpression_L1, per review), "
-        "not a thunk."
-    ),
-}
-
 # Fixed preamble for docs/blind-spots.md.  It is written by the tool so that
 # ``--all`` reproduces the document byte-for-byte instead of relying on a hand
 # edit.
-DOC_PREFIX = r"""# Reference blind-spot audit (decision 21)
+DOC_PREFIX = r"""# Reference blind-spot audit
 
-**Decision (2026-11-20): document the addresses, do not annotate them.** Every
-reference procedure that is neither annotated nor already documented is listed
-here and in `blind-spots.csv` (same directory). No marker was added for these
-rows, so no module score moved; the point is that nothing stays invisible.
+Every reference procedure that is neither annotated nor already documented is
+listed here and in `blind-spots.csv` (same directory).  A **blind spot** is an
+IDA procedure start that no catalogue marker covers and no catalogue text
+mentions; most are CRT/library residues or IDA fragments, but it is the
+population that could hide a real function.
 
-How to read it: a **blind spot** is an IDA procedure start that no catalogue
-marker covers and no catalogue text mentions. It is not proof of missing code -
-most are CRT/library residues or IDA fragments - but it is the only population
-that could hide a real function, and it is now enumerated. Re-run the audit with
+Re-run the audit with
 
 ```powershell
 .venv-reccmp\Scripts\python.exe tools\recon\blindspots.py --all
@@ -201,9 +152,6 @@ class ModuleAnalysis:
     gap_real: int = 0
     rows: list[Row] = field(default_factory=list)
     lib_min: int | None = None
-    inventory_note: str = ""
-    recovered_count: int | None = None
-    inventory_verified: bool = True
     annotated_start_addrs: set[int] = field(default_factory=set)
     ghidra_starts: set[int] = field(default_factory=set)
     ghidra_procs: int = 0
@@ -233,7 +181,7 @@ def decode_catalogue(path: Path) -> str:
     try:
         return data.decode("utf-8")
     except UnicodeDecodeError:
-        return data.decode("cp1251", errors="replace")
+        return data.decode("utf-8", errors="replace")
 
 
 def load_procs(module: str) -> list[Proc]:
@@ -269,70 +217,6 @@ def sha256(path: Path) -> str:
         for chunk in iter(lambda: fh.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
-
-
-def recovered_dump_notes() -> list[str]:
-    notes = []
-    for module in ("ENGINE", "LOCATION", "SOUNDSERVICE", "XINTERFACE"):
-        path = DMC_DIR / module / "procedures.json"
-        if not path.exists():
-            notes.append(f"{module} missing")
-            continue
-        procs = load_json(path)
-        if not procs:
-            notes.append(f"{module} empty")
-            continue
-        notes.append(
-            f"{module} {len(procs)} at 0x{int(procs[0]['addr'], 16):08x}"
-        )
-    return notes
-
-
-def inventory_note(module: str, coverage: dict) -> tuple[str, int | None, bool]:
-    """Return (provenance note, recovered count, SHA-verified) for a module."""
-    recovered = None
-    dmc = DMC_DIR / module / "procedures.json"
-    if dmc.exists():
-        recovered = len(load_json(dmc))
-
-    if module not in SPECIAL_MODULES:
-        return "reference dump", recovered, True
-
-    binary = coverage.get("binary", "")
-    shipped = ROOT / "ref" / binary
-    if not shipped.exists():
-        shipped = MODULES_DIR / binary
-    verified = False
-    if shipped.exists():
-        coverage_sha = str(coverage.get("sha256", "")).lower()
-        file_sha = sha256(shipped).lower()
-        rel = str(shipped.relative_to(ROOT)).replace("\\", "/")
-        if coverage_sha and coverage_sha == file_sha:
-            verified = True
-            match = f"sha256 matches {rel}"
-        else:
-            match = (
-                f"sha256 MISMATCH against {rel} "
-                f"(coverage {coverage_sha[:12]}, file {file_sha[:12]})"
-            )
-    else:
-        match = "shipped binary not found"
-
-    if module == "LOCATION":
-        note = (
-            "base image is the fan-patch dump (base 0x10000000, " + match + "); "
-            "the catalogue's address list is the recovered inventory rebased "
-            "by +0x0BBF0000"
-        )
-    elif module == "SOUNDSERVICE":
-        note = "base image is the fan-patch dump (base 0x10000000, " + match + ")"
-    elif module == "XINTERFACE":
-        note = "base image is the fan-patch dump (base 0x10000000, " + match + ")"
-    else:  # ENGINE
-        note = "base image is the fan-patch dump (base 0x00401000, " + match + ")"
-    if not verified:
-        note = "QUALIFIED: " + note
-    return note, recovered, verified
 
 
 # --------------------------------------------------------------------------
@@ -489,7 +373,6 @@ def analyse(module: str, disassembler: Disassembler) -> ModuleAnalysis:
     libs = [m.addr for m in markers if m.kind == "LIBRARY"]
     lib_min = min(libs) if libs else None
 
-    note, recovered, verified = inventory_note(module, coverage)
     analysis = ModuleAnalysis(
         module=module,
         procs=procs,
@@ -497,9 +380,6 @@ def analyse(module: str, disassembler: Disassembler) -> ModuleAnalysis:
         doc_addrs=docs,
         text=text,
         lib_min=lib_min,
-        inventory_note=note,
-        recovered_count=recovered,
-        inventory_verified=verified,
     )
 
     # Annotated: marker inside [start, end).  Start wins over interior.
@@ -738,36 +618,12 @@ def category_hint(
     text: str,
     mis_split_ends: dict[int, int],
 ) -> str:
-    lower = text.lower()
-    if module == "net" and proc.addr >= 0x1006A320:
-        return "header documents 1040 unmarked library rows >=0x1006a320"
-    if module == "XINTERFACE":
-        if proc.addr >= 0x1005D66C:
-            return "header documents 466 unmarked LIBCMT/CRT rows >=0x1005d66c"
-        if proc.addr == 0x10020834:
-            return "prose documents CXI_EDITBOX::Init at 0x10020830 (moved 4 bytes)"
-        # Second half of a documented IDA mis-split: the first half is a
-        # documented address and this row starts at/just after its end.
-        for end, addr in mis_split_ends.items():
-            if abs(proc.addr - end) <= 8:
-                return f"second half of documented mis-split listed at 0x{addr:x}"
-    if module == "ENGINE":
-        if proc.name.startswith(("__", "_")) or proc.name.startswith(
-            "unknown_libname"
-        ):
-            return "CRT/library helper"
-        if proc.size <= 8:
-            return "tiny fragment"
-        if "12 fan procedures with a normal prologue" in lower:
-            return "not one of the 12 normal-prologue rows listed"
-    if module == "battle_interface":
-        return "header counts 61 unannotated rows but does not list addresses"
-    if module == "LOCATION":
-        return "base-image row absent from the recovered inventory the header uses"
-    if module in ("Lighter", "WorldMap", "sea_ai"):
-        return "CRT/FP row not listed in the catalogue"
-    if module == "SOUNDSERVICE":
-        return "fragment/thunk not listed in the catalogue"
+    if proc.name.startswith(
+        ("__", "_", "unknown_libname", "SEH_", "dwords_", "retnull_", "start_")
+    ):
+        return "CRT/library helper"
+    if proc.size <= 8:
+        return "tiny fragment"
     if in_lib:
         return "in LIBRARY-marker region"
     return ""
@@ -790,44 +646,13 @@ def display_path(path: Path) -> str:
 
 def judge(row: Row, analysis: ModuleAnalysis) -> str:
     """One-line judgement for the largest blind spots."""
-    overrides = {
-        ("ENGINE", 0x4247F0): "Real game function: 8 callers (incl. COMPILER::Run 0x4277B0), 29 callees, 45 strings; normal entry. Largest unmarked body.",
-        ("ENGINE", 0x442D89): "Real game function: 8 callers, 18 calls, normal prologue; absent from the catalogue.",
-        ("ENGINE", 0x42B3B0): "Real 1.8 KB code region (3 callers, 35 returns) IDA lists as one proc; no marker inside.",
-        ("ENGINE", 0x41DCA0): "Real game method: 2 callers, 20 calls, 4 strings; unmarked.",
-        ("ENGINE", 0x42D100): "Real game function: 2 callers, 4 callees; unmarked.",
-        ("ENGINE", 0x42AAB0): "Real 1.1 KB body, 1 callee; unmarked.",
-        ("ENGINE", 0x40C340): "Real code region with a caller and a normal `add esp` frame allocation; no marker.",
-        ("ENGINE", 0x446BC9): "CRT library helper (__pow_pentium4); not game code.",
-        ("ENGINE", 0x44B957): "CRT/library helper (unknown_libname_8); not game code.",
-        ("battle_interface", 0x10020C50): "Real game function: 29 calls, caller 0x1001FE30, 1.9 KB body; unmarked.",
-        ("battle_interface", 0x10004130): "Real game function: SEH frame, 9 calls, 4 callees; unmarked.",
-        ("battle_interface", 0x10025410): "Real game function: 4 calls, 2 callees; unmarked.",
-        ("LOCATION", 0x10050547): "CRT/FP jump-table dispatcher (48 returns, 42 calls); not one game function.",
-        ("XINTERFACE", 0x10031496): "Second half of the documented 0x10031464 jump-table mis-split; not a missing body.",
-        ("XINTERFACE", 0x10020834): "Prose documents CXI_EDITBOX::Init at 0x10020830; this is the 4-byte-shifted row.",
-    }
-    key = (row.module, row.ref_addr)
-    if key in overrides:
-        return overrides[key]
     if row.kind == "gap-unexplained":
-        text = row.evidence
-        if "padding then" in text:
+        if "padding then" in row.evidence:
             return "Coverage gap is padding before a known start; not a missing function."
         return "Unexplained bytes not covered by any inventory row; inspect the range."
-    if row.module == "net":
-        return "CRT/wsock32 library row in the header's documented >=0x1006a320 unmarked region."
-    if row.module == "XINTERFACE" and row.ref_addr >= 0x1005D66C:
-        return "LIBCMT/CRT row in the header's documented 466-row library region."
-    if row.module == "battle_interface" and not (
-        analysis.lib_min is not None and row.ref_addr >= analysis.lib_min
+    if row.ref_name.startswith(
+        ("__", "_", "unknown_libname", "SEH_", "dwords_", "retnull_", "start_")
     ):
-        return "Real game function: normal entry and call/callee edges; the header counts it only in the unlisted residue."
-    if row.module == "ENGINE" and not row.ref_name.startswith(
-        ("__", "_", "unknown_libname", "start_", "?")
-    ):
-        return "Real game code region with a normal entry; absent from the catalogue."
-    if row.ref_name.startswith(("__", "_", "unknown_libname", "SEH_", "dwords_", "retnull_", "start_")):
         return "CRT/library or startup helper; not game code."
     if row.size <= 4:
         return "Tiny fragment (pop/ret or jump tail); not a function body."
@@ -835,7 +660,7 @@ def judge(row: Row, analysis: ModuleAnalysis) -> str:
         return "Interior label of another inventory row; IDA mis-split."
     if row.ref_addr >= (analysis.lib_min or 0):
         return "Library-region function; no catalogue entry."
-    return "Small unmarked procedure; no normal prologue or no callers."
+    return "Unmarked procedure; inspect the reference dump before assuming a function."
 
 
 def summary_table(analyses: list[ModuleAnalysis]) -> str:
@@ -1282,62 +1107,6 @@ def write_md(
             "`ghidra-only` blind rows.**"
         )
     out.append("")
-    out.append("## Inventory used for the four 2019 targets")
-    out.append("")
-    out.append(
-        "| module | dump used | inventory | recovered dump | note |"
-    )
-    out.append("|---|---|---:|---:|---|")
-    for a in analyses:
-        if a.module not in SPECIAL_MODULES:
-            continue
-        out.append(
-            f"| {a.module} | `ref/rea/ida/{a.module}` | {len(a.procs)} | "
-            f"{a.recovered_count if a.recovered_count is not None else '-'} | "
-            f"{a.inventory_note} |"
-        )
-    out.append("")
-    special = [a for a in analyses if a.module in SPECIAL_MODULES]
-    unverified = [a.module for a in special if not a.inventory_verified]
-    loc = by_module.get("LOCATION")
-    loc_count = len(loc.procs) if loc else 0
-    loc_blind = len(loc.blind) if loc else 0
-    loc_game_n = (
-        sum(1 for p in loc.blind if p.addr < (loc.lib_min or 0)) if loc else 0
-    )
-    if unverified:
-        out.append(
-            "**QUALIFIED AUDIT.** The coverage SHA-256 does not match the "
-            "shipped base image for: " + ", ".join(unverified) + ". The "
-            "comparison still uses `ref/rea/ida`, but those modules' counts are "
-            "qualified and must not be treated as a verified base-image audit."
-        )
-        out.append("")
-    else:
-        out.append(
-            "`ref/rea/ida` holds the shipped base image (fan-patch) for all "
-            "four; the coverage SHA-256 matches the shipped binary, **and that "
-            "is the right base: for the 2019 targets the shipped fan-patch "
-            "image is the foundation, not a secondary source.** The tool "
-            "therefore compares against fan-patch procedures, and the "
-            "recovered-base dumps in `ref/rea-dmc/ida` are: "
-            + ", ".join(recovered_dump_notes())
-            + ". They are used only where a symbol name is needed. LOCATION is "
-            "where the two differ in practice: its catalogue text is built from "
-            "the recovered inventory (rebased by +0x0BBF0000), but the base "
-            f"image has {loc_count} procedures, and the {loc_blind} blind rows "
-            "are **base-image procedures we never marked**, not a dump "
-            f"artefact - {loc_blind - loc_game_n} are CRT/FP rows and "
-            + (
-                f"{loc_game_n} are small real methods."
-                if loc_game_n
-                else "none is a game method."
-            )
-            + " For ENGINE the header "
-            "already says the recovered StarForce inventory is not an address "
-            "source."
-        )
-    out.append("")
     out.append("## Per-module summary")
     out.append("")
     out.append(summary_table(analyses))
@@ -1444,131 +1213,6 @@ def write_md(
         for module, name in unmarked_rtti[:50]:
             out.append(f"| {module} | `{name}` |")
         out.append("")
-    out.append("## Modules with the largest blind zones")
-    out.append("")
-
-    def count_below(module: str, boundary: int) -> tuple[int, int]:
-        a = by_module.get(module)
-        if a is None:
-            return 0, 0
-        rows = [p for p in a.blind if p.addr < boundary]
-        return len(rows), sum(p.size for p in rows)
-
-    def count_at_or_above(module: str, boundary: int) -> tuple[int, int]:
-        a = by_module.get(module)
-        if a is None:
-            return 0, 0
-        rows = [p for p in a.blind if p.addr >= boundary]
-        return len(rows), sum(p.size for p in rows)
-
-    net_all = by_module.get("net")
-    net_lib_n, net_lib_b = count_at_or_above("net", 0x1006A320)
-    out.append(
-        f"- **net**: {len(net_all.blind):,} blind rows / {net_all.blind_bytes:,} "
-        f"bytes, and {net_lib_n:,} of them ({net_lib_b:,} bytes) are at or above "
-        "0x1006a320. The header documents 1,040 unmarked rows in that library "
-        "region, so this is a category-level residue, not a new game blind zone."
-    )
-
-    eng = by_module.get("ENGINE")
-    out.append(
-        f"- **ENGINE**: {len(eng.blind):,} blind rows / {eng.blind_bytes:,} "
-        "bytes. 12 normal-prologue rows are listed, and 212 thunks + 727 "
-        "fragments are counted as a category; however, several large game "
-        "functions are neither listed nor thunks/fragments (see below). This "
-        "is the main genuine blind zone."
-    )
-
-    xi = by_module.get("XINTERFACE")
-    xi_lib_n, xi_lib_b = count_at_or_above("XINTERFACE", 0x1005D66C)
-    xi_game_n = len(xi.blind) - xi_lib_n
-    out.append(
-        f"- **XINTERFACE**: {len(xi.blind):,} blind rows / {xi.blind_bytes:,} "
-        f"bytes. {xi_lib_n:,} ({xi_lib_b:,} bytes) are in the header's "
-        "documented LIBCMT/CRT region (466 rows); the "
-        f"{xi_game_n} game-region rows are documented IDA mis-split second "
-        "halves (six listed by their first-half address, plus 0x10020834, the "
-        "4-byte-shifted CXI_EDITBOX::Init that the prose names at 0x10020830). "
-        "No missing game body."
-    )
-
-    bi = by_module.get("battle_interface")
-    bi_game_n, bi_game_b = count_below(
-        "battle_interface", bi.lib_min or 0
-    )
-    bi_thunk_n = sum(
-        1
-        for row in bi.rows
-        if row.kind in ("proc-unknown", "interior-start")
-        and row.ref_addr < (bi.lib_min or 0)
-        and "first=jmp" in row.evidence
-    )
-    bi_body_n = bi_game_n - bi_thunk_n
-    out.append(
-        f"- **battle_interface**: {len(bi.blind):,} blind rows / "
-        f"{bi.blind_bytes:,} bytes, of which {bi_game_n:,} ({bi_game_b:,} "
-        f"bytes) are below the first LIBRARY marker: {bi_body_n} bodies + "
-        f"{bi_thunk_n} jmp thunks (0x10022B00, 0x10026150). The header admits "
-        "61 unannotated rows but does not list their addresses."
-    )
-
-    loc = by_module.get("LOCATION")
-    loc_game_n, loc_game_b = count_below("LOCATION", loc.lib_min or 0)
-    out.append(
-        f"- **LOCATION**: {len(loc.blind):,} blind rows / {loc.blind_bytes:,} "
-        f"bytes. {len(loc.blind) - loc_game_n:,} are CRT/FP rows and fragments "
-        f"in the base image's tail; the {loc_game_n:,} below the first LIBRARY "
-        "marker (0x10002630 and 0x10002840) look like small real methods. They "
-        "are base-image procedures - the recovered inventory is secondary and "
-        "simply does not list them."
-    )
-
-    small = [
-        m
-        for m in ("Lighter", "WorldMap", "sea_ai", "SOUNDSERVICE")
-        if m in by_module and by_module[m].blind
-    ]
-    if small:
-        parts = ", ".join(
-            f"{m} ({len(by_module[m].blind)} / {by_module[m].blind_bytes:,} B)"
-            for m in small
-        )
-        out.append(
-            f"- **{parts}**: small unlisted CRT/FP or fragment rows; no "
-            "module-level list covers them."
-        )
-    out.append("")
-    out.append("### Do the catalogues' own unannotated counts add up?")
-    out.append("")
-    out.append(
-        f"- **battle_interface**: {len(bi.blind)} blind + {bi.documented} "
-        f"documented = {len(bi.blind) + bi.documented}, exactly the header's "
-        "'61 remain' after the R6 sweep. The arithmetic is honest, but the 50 "
-        "addresses themselves are not listed anywhere."
-    )
-    out.append(
-        f"- **ENGINE**: the audit population is the fan dump ({len(eng.procs):,} "
-        f"rows) with the current markers: {len(eng.blind)} blind + "
-        f"{eng.documented} documented = {len(eng.blind) + eng.documented}. "
-        "The header's 951 is a different population: `ENGINE.cpp` derives it "
-        "from the recovered inventory (2,429 `.text` rows, 970 unannotated - "
-        "19 inside annotated intervals), not from the fan dump. The two numbers "
-        "coincide within one row but are not a reconciliation; the "
-        "classification problem stands: several 0.6-8.5 KB game bodies are "
-        "called 'fragments/interiors' without being named."
-    )
-    out.append(
-        f"- **net**: {net_lib_n} blind rows, all at or above 0x1006a320, "
-        "against the header's 1,040-row library-region statement. Consistent "
-        "at the category level; the 1,038 addresses are not enumerated."
-    )
-    out.append(
-        f"- **XINTERFACE**: {len(xi.blind)} blind = {xi_lib_n} library + "
-        f"{xi_game_n} mis-split second halves, against the header's 502 "
-        "unmarked = 36 game + 466 CRT. The game rows are all explained in the "
-        "mis-split paragraph; no game body is missing."
-    )
-    out.append("")
     out.append(f"## {top} largest blind procedures")
     out.append("")
     out.append("| rank | module | ref addr | size | IDA name | judgement |")
@@ -1641,28 +1285,12 @@ def write_md(
         out.append("### Strong structure-only starts: evidence")
         out.append("")
         for module, address, size, source in strong_rows:
-            note = STRONG_START_NOTES.get((module, address))
-            if note is None:
-                note = (
-                    f"extent {size} bytes; source {source}; outside every IDA "
-                    "interval; no catalogue mention."
-                )
-            out.append(f"- **{module} `{fmt_addr(address)}`** — {note}")
+            note = (
+                f"extent {size} bytes; source {source}; outside every IDA "
+                "interval; no catalogue mention."
+            )
+            out.append(f"- **{module} `{fmt_addr(address)}`** - {note}")
         out.append("")
-    out.append("### Extent walk correction")
-    out.append("")
-    out.append(
-        "The reachable-extent walk now follows branch targets after an early "
-        "`ret`/`jmp` arm instead of stopping at the first `ret`. This changed "
-        "**81 of the 216 outside-IDA extents**. The two strong findings: "
-        "`ENGINE 0x413530` stayed at 510 bytes; `ENGINE 0x42EC40` grew from "
-        "38 to **209 bytes** because its early `ret 4` arm has a reachable "
-        "`jne 0x42ec66` into the main loop. Largest other increases: "
-        "SEA_OPERATOR `0x10017C9A` 34->2,503; battle_interface `0x100138FC` "
-        "26->2,370; DX8RENDER `0x10024816` 55->1,415; rigging `0x10004350` "
-        "61->1,085; battle_interface `0x10005144` 17->778."
-    )
-    out.append("")
     out.append("## Unexplained structural spans by class")
     out.append("")
     out.append(
@@ -1827,7 +1455,7 @@ def load_all(disassembler: Disassembler) -> list[ModuleAnalysis]:
 
 def print_module(analysis: ModuleAnalysis, top: int, sample: bool, disassembler: Disassembler) -> None:
     print(f"module: {analysis.module}")
-    print(f"inventory: {len(analysis.procs)} procedures ({analysis.inventory_note})")
+    print(f"inventory: {len(analysis.procs)} procedures")
     print(
         f"annotated: {analysis.annotated_start} at start, "
         f"{analysis.annotated_interior} interior only"
@@ -1911,7 +1539,7 @@ def main(argv: list[str] | None = None) -> int:
     group = parser.add_mutually_exclusive_group(required=True)
     group.add_argument("--module", help="audit one module (e.g. battle_interface)")
     group.add_argument(
-        "--all", action="store_true", help="audit all 46 modules and write reports"
+        "--all", action="store_true", help="audit all targets and write reports"
     )
     parser.add_argument(
         "--top", type=int, default=30, help="number of largest rows to print (default 30)"

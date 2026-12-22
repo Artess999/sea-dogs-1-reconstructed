@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Build the VC6 analysis output (DLL/EXE + PDB) for one target.
 
-VC6 needs ``/Zi`` at compile time and ``/DEBUG`` at link time, so unlike the
-DMC reccmp ``build_debug.py`` this recompiles.  The accepted output is linked
-from its own objects without ``/DEBUG``; the analysis output uses the same
-sources with ``/Zi`` and ``/DEBUG``.
+VC6 needs ``/Zi`` at compile time and ``/DEBUG`` at link time, so this script
+recompiles the target.  The accepted output is linked from its own objects
+without ``/DEBUG``; the analysis output uses the same sources with ``/Zi`` and
+``/DEBUG``.
 
     python tools/reccmp/build_debug_vc6.py --target TOUCH
 

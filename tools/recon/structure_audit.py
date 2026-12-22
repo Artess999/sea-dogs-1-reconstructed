@@ -58,10 +58,14 @@ except ImportError:  # pragma: no cover
     X86_OP_IMM = 1
     X86_OP_MEM = 3
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import sd1_paths  # noqa: E402
+
 ROOT = Path(__file__).resolve().parents[2]
 IDA_DIR = ROOT / "ref" / "rea" / "ida"
 GHIDRA_DIR = ROOT / "ref" / "rea" / "ghidra"
-MODULES_DIR = ROOT / "ref" / "Modules"
+MODULES_DIR = sd1_paths.MODULES_DIR
 
 IMAGE_SCN_MEM_EXECUTE = 0x20000000
 RELOC_HIGHLOW = 3
@@ -93,44 +97,36 @@ GPROC_RE = re.compile(
 
 
 def find_our_pdb(module: str) -> Path | None:
-    candidates: list[Path] = []
-    for directory in ROOT.glob("k3_source/*"):
-        if not directory.is_dir():
-            continue
-        for config in ("Release", "Debug"):
-            candidates.extend((directory / config).glob("*.pdb"))
-    matched = [
-        path
-        for path in candidates
-        if path.stem.lower() == module.lower() and path.name.lower() != "vc70.pdb"
-    ]
-    if matched:
-        matched.sort(key=lambda p: (0 if "Release" in p.parts else 1, str(p)))
-        return matched[0]
-    analysis = ROOT / "k3_source" / "BUILD" / "reccmp" / module
+    try:
+        canonical = sd1_paths.target_name(module)
+    except KeyError:
+        canonical = module
+    pdb = sd1_paths.analysis_pdb(canonical)
+    if pdb.is_file():
+        return pdb
+    analysis = sd1_paths.analysis_dir(canonical)
     if analysis.is_dir():
-        for pdb in analysis.glob("*.pdb"):
-            return pdb
+        for candidate in analysis.glob("*.pdb"):
+            if candidate.name.lower() != "vc60.pdb":
+                return candidate
     return None
 
 
 def find_our_base(module: str) -> int | None:
-    candidates: list[Path] = []
-    for directory in ROOT.glob("k3_source/*"):
-        if not directory.is_dir():
-            continue
-        for config in ("Release", "Debug"):
-            candidates.extend((directory / config).glob("*.map"))
-    matched = [path for path in candidates if path.stem.lower() == module.lower()]
-    if not matched:
-        analysis = ROOT / "k3_source" / "BUILD" / "reccmp" / module
-        if analysis.is_dir():
-            matched = list(analysis.glob("*.map"))
-    for path in matched:
-        text = path.read_text(encoding="latin-1", errors="replace")
-        match = re.search(r"Preferred load address is\s+([0-9A-Fa-f]+)", text)
-        if match:
-            return int(match.group(1), 16)
+    try:
+        canonical = sd1_paths.target_name(module)
+        stem = Path(sd1_paths.target_filename(canonical)).stem
+    except KeyError:
+        canonical = module
+        stem = module
+    for directory in (sd1_paths.analysis_dir(canonical), sd1_paths.accepted_dir(canonical)):
+        for path in directory.glob("*.map") if directory.is_dir() else []:
+            if path.stem.lower() != stem.lower():
+                continue
+            text = path.read_text(encoding="latin-1", errors="replace")
+            match = re.search(r"Preferred load address is\s+([0-9A-Fa-f]+)", text)
+            if match:
+                return int(match.group(1), 16)
     return None
 
 
@@ -1090,7 +1086,7 @@ class StructureAuditor:
 
     def scan_rtti(self) -> tuple[list[tuple[str, int]], list[str]]:
         catalogue = (ROOT / "reccmp" / "annotations" / f"{self.module}.cpp").read_text(
-            encoding="cp1251", errors="replace"
+            encoding="utf-8", errors="replace"
         )
         catalogue_lower = catalogue.lower()
         found: dict[str, int] = {}

@@ -38,6 +38,9 @@ from dumpkit.status import (
     write_status,
 )
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools" / "recon"))
+import sd1_paths  # noqa: E402
+
 #: Version recorded in every manifest; a change forces a re-dump via should_skip.
 #:
 #: Policy note: the executable-body filter (and its crosscheck rule) changed
@@ -51,7 +54,7 @@ from dumpkit.status import (
 TOOL_VERSION = "1.1"
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OURS = Path(r"D:\work\k3\drive_v2")
+DEFAULT_OURS = sd1_paths.BUILD_ROOT / "game"
 IDA_SCRIPT = Path(__file__).resolve().parent / "analysers" / "ida_dump.py"
 GHIDRA_HOME = Path(
     os.environ.get("GHIDRA_HOME", r"C:\Users\Artem\ghidra_12.2_PUBLIC")
@@ -83,18 +86,22 @@ def _extents_file(binary: Path, raw_dir: Path) -> Path | None:
         return Path(_EXTENTS_MODE)
     if not str(binary).casefold().startswith(str(_OURS_ROOT).casefold()):
         return None
-    sys.path.insert(0, str(REPO_ROOT / "tools" / "recon"))
     try:
         import our_extents  # noqa: PLC0415
-        from funcmatch import inventory  # noqa: PLC0415
     except ImportError:
         return None
-    map_path = inventory._map_path(binary.stem, _OURS_ROOT)
-    if map_path is None or not map_path.is_file():
+    try:
+        target = sd1_paths.target_name(binary.stem)
+        stem = Path(sd1_paths.target_filename(target)).stem
+        analysis = sd1_paths.analysis_dir(target)
+    except KeyError:
+        return None
+    map_path = analysis / f"{stem}.map"
+    if not map_path.is_file():
         return None
     try:
         extents, _counters = our_extents.extents(
-            map_path, map_path.parent, binary
+            map_path, analysis.parent / "obj_debug", binary
         )
     except (OSError, ValueError):
         return None
@@ -286,7 +293,7 @@ def main(argv: list[str] | None = None) -> int:
         "--side",
         choices=["ref", "ours"],
         default="ref",
-        help="ref: ref/Modules + ref/ENGINE.exe; ours: build-root layout (default: ref)",
+        help="ref: ref/MODULES + ref/ENGINE.exe; ours: staged overlay (default: ref)",
     )
     parser.add_argument(
         "--provider",

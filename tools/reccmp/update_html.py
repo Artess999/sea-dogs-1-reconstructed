@@ -88,44 +88,15 @@ def read_builds(root: str) -> dict[str, dict[str, str]]:
     return builds
 
 
-def repaired_ref(root: str, target: str, build_path: str) -> str | None:
-    """The repaired fan-patch copy of the reference, if one exists for this target."""
-    refdir = os.path.join(root, "sd1_source", "BUILD", "reccmp", target, "ref")
-    if not os.path.isdir(refdir):
-        return None
-    ext = os.path.splitext(build_path)[1].lower()
-    preferred = os.path.splitext(os.path.basename(build_path))[0].lower()
-    candidates = [f for f in os.listdir(refdir) if f.lower().endswith(ext)]
-    for f in candidates:
-        if os.path.splitext(f)[0].lower() == preferred:
-            return os.path.join(refdir, f)
-    return os.path.join(refdir, candidates[0]) if candidates else None
-
-
 def run(reccmp: str, root: str, target: str, build: dict[str, str], nolib: bool,
         out: str) -> tuple[bool, str]:
     json_out = out[:-5] + ".json"
-
-    def invoke(extra: list[str]) -> tuple[bool, str]:
-        cmd = [reccmp] + extra + ["--html", out, "--json", json_out, "--silent"]
-        if nolib:
-            cmd.append("--nolib")
-        proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
-        ok = os.path.exists(out) and os.path.getsize(out) > 10_000
-        detail = "" if ok else (proc.stderr or proc.stdout or "").strip()[-400:]
-        return ok, detail
-
-    ok, detail = invoke(["--target", target])
-    if ok:
-        return ok, detail
-
-    # Some reference images (the fan-patch 2019 modules) have a degenerate import
-    # table and cannot be opened through --target.  Fall back to --paths with the
-    # repaired copy under BUILD/reccmp/<Target>/ref.
-    ref = repaired_ref(root, target, build["path"])
-    if ref and "InvalidVirtualAddressError" in detail:
-        annotations = os.path.join(root, "reccmp", "annotations")
-        return invoke(["--paths", ref, build["path"], build["pdb"], annotations])
+    cmd = [reccmp, "--target", target, "--html", out, "--json", json_out, "--silent"]
+    if nolib:
+        cmd.append("--nolib")
+    proc = subprocess.run(cmd, cwd=root, capture_output=True, text=True)
+    ok = os.path.exists(out) and os.path.getsize(out) > 10_000
+    detail = "" if ok else (proc.stderr or proc.stdout or "").strip()[-400:]
     return ok, detail
 
 

@@ -35,7 +35,7 @@ def explain(
     address: int,
     *,
     ref_root: Path = DEFAULT_REF_ROOT,
-    ours: Path = Path(r"D:\work\k3\drive_v2"),
+    ours: Path = order.DEFAULT_OURS,
     map_path: Path | None = None,
     dll: Path | None = None,
 ) -> str:
@@ -99,7 +99,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--addr", required=True)
     parser.add_argument("--ref-root", type=Path, default=DEFAULT_REF_ROOT)
     parser.add_argument(
-        "--ours", type=Path, default=Path(r"D:\work\k3\drive_v2")
+        "--ours", type=Path, default=order.DEFAULT_OURS
     )
     parser.add_argument("--map", type=Path, default=None)
     parser.add_argument("--dll", type=Path, default=None)

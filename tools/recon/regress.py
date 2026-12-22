@@ -32,18 +32,18 @@ never widened.  Baselines must come from the canonical analysis build.
 
 Usage (from the repository root, with ``.venv-reccmp`` installed)::
 
-    python tools/recon/regress.py --module WorldMap
-    python tools/recon/regress.py --module WorldMap --set-baseline
-    python tools/recon/regress.py --module WorldMap --build
+    python tools/recon/regress.py --module TOUCH
+    python tools/recon/regress.py --module TOUCH --set-baseline
+    python tools/recon/regress.py --module TOUCH --build
     python tools/recon/regress.py --module A --module B --nolib
     python tools/recon/regress.py --all
     python tools/recon/regress.py --check-json BASE.json CUR.json [--scope nolib]
-    python tools/recon/regress.py --module WorldMap --json
-    python tools/recon/regress.py --module WorldMap --allow-relink
+    python tools/recon/regress.py --module TOUCH --json
+    python tools/recon/regress.py --module TOUCH --allow-relink
 
 Exit codes: 0 every gate passed, 1 a gate failed, 2 usage or configuration
-error (missing baseline, unknown module, wrong junction for ``--build``, ...).
-Measurements go to ``k3_source/BUILD/reccmp/regress/<module>/`` and this tool
+error (missing baseline, unknown module, ...).
+Measurements go to ``sd1_source/BUILD/reccmp/regress/<module>/`` and this tool
 never writes into ``reports/reccmp/``.
 """
 
@@ -68,10 +68,9 @@ SCORE_FORMULA = (
 )
 DEFAULT_EPSILON = 1e-9
 DEFAULT_BASELINE_DIR = Path("tools") / "recon" / "regress"
-DEFAULT_MEASURE_ROOT = Path("k3_source") / "BUILD" / "reccmp" / "regress"
+DEFAULT_MEASURE_ROOT = Path("sd1_source") / "BUILD" / "reccmp" / "regress"
 BUILD_YML = Path("reccmp-build.yml")
 REPORTS = Path("reports") / "reccmp"
-CANONICAL_JUNCTION = Path(r"d:\work\k3\drive_v2")
 
 FUNCTION_TYPES = (1, 10)  # 1 FUNCTION, 10 VTORDISP; reccmp's is_function()
 ENTITY_VTABLE = 5
@@ -891,19 +890,6 @@ def find_reccmp(root: Path, override: str | None) -> str:
     )
 
 
-def repaired_ref(root: Path, target: str, build_path: str) -> Path | None:
-    refdir = root / "k3_source" / "BUILD" / "reccmp" / target / "ref"
-    if not refdir.is_dir():
-        return None
-    extension = Path(build_path).suffix.lower()
-    preferred = Path(build_path).stem.lower()
-    candidates = [entry for entry in refdir.iterdir() if entry.suffix.lower() == extension]
-    for candidate in candidates:
-        if candidate.stem.lower() == preferred:
-            return candidate
-    return candidates[0] if candidates else None
-
-
 def _resolve_build_path(root: Path, value: str) -> Path:
     path = Path(value)
     return path if path.is_absolute() else root / path
@@ -1141,8 +1127,6 @@ def measure(
     nolib = scope == "nolib"
     json_path = directory / f"{module}.{scope}.json"
     html_path = directory / f"{module}.{scope}.html"
-    build_path = str(_resolve_build_path(root, build["path"]))
-    pdb_path = str(_resolve_build_path(root, build["pdb"]))
 
     def command(extra: list[str]) -> list[str]:
         result = [reccmp] + extra
@@ -1155,15 +1139,6 @@ def measure(
     if ok:
         return _finish_measurement(json_path, module, target, scope)
 
-    ref = repaired_ref(root, target, build_path)
-    if ref is not None and "InvalidVirtualAddressError" in detail:
-        annotations = root / "reccmp" / "annotations"
-        fallback = command(["--paths", str(ref), build_path, pdb_path, str(annotations)])
-        ok, fallback_detail = _invoke(fallback, root, json_path, html_path)
-        if ok:
-            return _finish_measurement(json_path, module, target, scope)
-        detail = f"{detail}\n--paths fallback: {fallback_detail}"
-
     raise MeasureError(f"{module} [{scope}] measurement failed: {detail}")
 
 
@@ -1175,51 +1150,12 @@ def _finish_measurement(path: Path, module: str, target: str, scope: str) -> dic
     return measurement
 
 
-def junction_state(junction: Path = CANONICAL_JUNCTION) -> tuple[bool, str]:
-    if not junction.exists():
-        return False, str(junction)
-    return True, os.path.realpath(str(junction))
-
-
-def assert_canonical_junction(
-    root: Path, junction: Path = CANONICAL_JUNCTION
-) -> str:
-    exists, resolved = junction_state(junction)
-    expected = os.path.realpath(str(root / "k3_source"))
-    if not exists:
-        raise ConfigError(
-            f"canonical junction {junction} is missing; expected it to resolve to "
-            f"{expected} (another farm may hold it). Refusing to build."
-        )
-    if os.path.normcase(resolved) != os.path.normcase(expected):
-        raise ConfigError(
-            f"canonical junction {junction} resolves to {resolved}, expected "
-            f"{expected}; another farm holds it. Refusing to build."
-        )
-    return resolved
-
-
-def print_junction(prefix: str, resolved: str) -> None:
-    print(f"{prefix} {CANONICAL_JUNCTION} -> {resolved}", file=sys.stderr)
-
-
 def build_module(root: Path, module: str) -> None:
     command = [
-        "powershell",
-        "-File",
-        "k3_source/tools/build_all.ps1",
-        "-BuildRoot",
-        r"d:\work\k3\drive_v2",
-        "-Project",
+        sys.executable,
+        "tools/reccmp/build_debug_vc6.py",
+        "--target",
         module,
-        "-Rebuild",
-        "-Map",
-        "-PdbPathMap",
-        r"tools\recon\ref_pdb_paths.json",
-        "-HeaderVariantDir",
-        r"tools\recon\header_variants",
-        "-HeaderVariantMap",
-        r"tools\recon\header_variants\variants.json",
     ]
     print("[build] " + subprocess.list2cmdline(command), file=sys.stderr)
     try:
@@ -1232,32 +1168,12 @@ def build_module(root: Path, module: str) -> None:
             errors="replace",
         )
     except OSError as error:
-        raise MeasureError(f"{module}: cannot run build_all.ps1: {error}") from error
+        raise MeasureError(f"{module}: cannot run build_debug_vc6.py: {error}") from error
     if process.returncode != 0:
         detail = (process.stderr or process.stdout or "").strip()[-2000:]
-        raise MeasureError(f"{module}: build_all.ps1 failed ({process.returncode}):\n{detail}")
-
-    debug_command = [
-        sys.executable,
-        "tools/reccmp/build_debug.py",
-        "--module",
-        module,
-    ]
-    print("[build] " + subprocess.list2cmdline(debug_command), file=sys.stderr)
-    try:
-        process = subprocess.run(
-            debug_command,
-            cwd=str(root),
-            capture_output=True,
-            text=True,
-            encoding="utf-8",
-            errors="replace",
+        raise MeasureError(
+            f"{module}: build_debug_vc6.py failed ({process.returncode}):\n{detail}"
         )
-    except OSError as error:
-        raise MeasureError(f"{module}: cannot run build_debug.py: {error}") from error
-    if process.returncode != 0:
-        detail = (process.stderr or process.stdout or "").strip()[-2000:]
-        raise MeasureError(f"{module}: build_debug.py failed ({process.returncode}):\n{detail}")
     print(f"[build] {module}: ok", file=sys.stderr)
 
 
@@ -1531,10 +1447,6 @@ def run_modules(args: argparse.Namespace) -> int:
     if args.build and args.set_baseline:
         preflight_baselines(directory, modules, scopes, force=args.force)
 
-    if args.build:
-        resolved = assert_canonical_junction(root)
-        print_junction("junction before:", resolved)
-
     if not args.set_baseline:
         missing = [
             str(display_path(baseline_path(directory, module, scope), root))
@@ -1551,15 +1463,11 @@ def run_modules(args: argparse.Namespace) -> int:
 
     reccmp = None
     if not args.build:
-        # Resolve only when the measurement is about to happen; --build also
-        # needs it, but the junction check comes first so a wrong farm aborts
-        # before anything else.
         reccmp = find_reccmp(root, args.reccmp)
 
     summary_modules: list[dict] = []
     errors: list[str] = []
     any_failure = False
-    build_failed = False
 
     for module in modules:
         target = module
@@ -1568,27 +1476,13 @@ def run_modules(args: argparse.Namespace) -> int:
         summary_modules.append(module_entry)
 
         if args.build:
-            build_error: MeasureError | None = None
             try:
                 build_module(root, module)
             except MeasureError as error:
-                build_error = error
-            try:
-                resolved = assert_canonical_junction(root)
-                print_junction("junction after: ", resolved)
-            except ConfigError as error:
-                if build_error is None:
-                    raise
-                print(
-                    f"[build] {module}: junction check after a failed build: {error}",
-                    file=sys.stderr,
-                )
-            if build_error is not None:
-                build_failed = True
                 module_entry["ok"] = False
-                module_entry["error"] = str(build_error)
-                errors.append(str(build_error))
-                print(f"[build] {module}: FAILED: {build_error}", file=sys.stderr)
+                module_entry["error"] = str(error)
+                errors.append(str(error))
+                print(f"[build] {module}: FAILED: {error}", file=sys.stderr)
                 any_failure = True
                 continue
 
@@ -1705,18 +1599,6 @@ def run_modules(args: argparse.Namespace) -> int:
         ):
             module_entry["ok"] = False
 
-    if args.build:
-        try:
-            resolved = assert_canonical_junction(root)
-            print_junction("junction final: ", resolved)
-        except ConfigError as error:
-            if not build_failed:
-                raise
-            print(
-                f"[build] junction check after a failed build: {error}",
-                file=sys.stderr,
-            )
-
     if args.json:
         print(
             json.dumps(
@@ -1782,7 +1664,7 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--out",
         metavar="DIR",
-        help="measurement directory (default k3_source/BUILD/reccmp/regress/<module>)",
+        help="measurement directory (default sd1_source/BUILD/reccmp/regress/<module>)",
     )
     parser.add_argument(
         "--baseline-dir",

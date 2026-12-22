@@ -1,11 +1,19 @@
-"""Сравнить номера строк Assert по файлам (имя файла резолвится из .rdata)."""
+"""Compare Assert line numbers between reference and our build (file from .rdata)."""
+
 import sys
-from pathlib import Path
 from collections import defaultdict
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+import sd1_paths  # noqa: E402
 
 mod = sys.argv[1]
-ref = (Path("ref/Modules") / f"{mod}.dll").read_bytes()
-our = (Path("k3_source/ENGINE/modules") / f"{mod}.dll").read_bytes()
+ref = sd1_paths.reference_image(mod).read_bytes()
+our_path = sd1_paths.accepted_image(mod)
+if not our_path.exists():
+    our_path = sd1_paths.analysis_image(mod)
+our = our_path.read_bytes()
 
 
 def img(v):
@@ -18,7 +26,7 @@ def name_of(data, ptr):
     if end < 0:
         return None
     try:
-        return data[off:end].decode("cp1251")
+        return data[off:end].decode("utf-8")
     except Exception:
         return None
 

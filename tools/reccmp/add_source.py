@@ -3,7 +3,7 @@
 
 The HTML report already carries the source reference for each annotated
 instruction ("(DIALOG.cpp:1445)") but not the source text.  This tool collects
-those references from a report JSON, resolves the file under ``k3_source``,
+those references from a report JSON, resolves the file under ``sd1_source``,
 extracts the function body and stores it on the entity as ``source``.  The
 normal report writer then serialises it into the HTML, and the Copy button can
 paste the diff plus the current C++ implementation.
@@ -43,8 +43,6 @@ except ImportError:  # the tool normally runs with .venv-reccmp
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE_ROOT = ROOT / "sd1_source"
-VARIANTS_DIR = ROOT / "tools" / "recon" / "header_variants"
-VARIANTS_JSON = VARIANTS_DIR / "variants.json"
 DEFAULT_REPORTS = ROOT / "reports" / "reccmp"
 
 SOURCE_SUFFIXES = {
@@ -80,31 +78,7 @@ def build_source_index() -> dict[str, list[Path]]:
         if "TOOLCHAIN" in path.parts or "BUILD" in path.parts:
             continue
         index[path.name.lower()].append(path)
-
-    # Header variants are kept outside k3_source and swapped in by the build.
-    for path in VARIANTS_DIR.rglob("*"):
-        if path.is_file() and path.suffix.lower() in SOURCE_SUFFIXES:
-            index[path.name.lower()].append(path)
     return index
-
-
-def load_header_variants() -> dict[str, dict[str, Path]]:
-    """module -> canonical header basename -> the variant actually compiled."""
-    if not VARIANTS_JSON.exists():
-        return {}
-
-    data = json.loads(VARIANTS_JSON.read_text(encoding="utf-8"))
-    variants: dict[str, dict[str, Path]] = {}
-    for header in data.get("headers", []):
-        canonical = Path(header.get("canonical", "")).name.lower()
-        for module, variant_key in header.get("modules", {}).items():
-            variant_name = header.get("variants", {}).get(variant_key)
-            if not variant_name:
-                continue
-            path = VARIANTS_DIR / variant_name
-            if path.exists():
-                variants.setdefault(module.lower(), {})[canonical] = path
-    return variants
 
 
 def choose_source_path(candidates: list[Path], module: str) -> Path | None:
@@ -112,10 +86,7 @@ def choose_source_path(candidates: list[Path], module: str) -> Path | None:
     wanted = normalize(module)
 
     def score(path: Path) -> tuple[int, int, int]:
-        try:
-            rel = path.relative_to(SOURCE_ROOT)
-        except ValueError:
-            rel = Path("header_variants") / path.relative_to(VARIANTS_DIR)
+        rel = path.relative_to(SOURCE_ROOT)
         parts = [normalize(part) for part in rel.parts]
         own_dir = 1 if parts and parts[0] == wanted else 0
         contains = sum(1 for part in parts if wanted and wanted in part)
@@ -129,19 +100,12 @@ def resolve_source_path(
     filename: str,
     module: str,
     index: dict[str, list[Path]],
-    variants: dict[str, dict[str, Path]],
     path_cache: dict[tuple[str, str], Path | None],
 ) -> Path | None:
-    """The compiled variant of a canonical header wins over the canonical file."""
+    """Resolve a source reference from the project source index."""
     key = (filename.lower(), module.lower())
     if key in path_cache:
         return path_cache[key]
-
-    variant = variants.get(module.lower(), {}).get(filename.lower())
-    if variant is not None:
-        path_cache[key] = variant
-        return variant
-
     path_cache[key] = choose_source_path(index.get(filename.lower(), []), module)
     return path_cache[key]
 
@@ -156,10 +120,7 @@ def read_source(path: Path) -> str | None:
         return raw.decode("utf-16", errors="replace")
     if raw.startswith(b"\xef\xbb\xbf"):
         return raw.decode("utf-8-sig", errors="replace")
-    try:
-        return raw.decode("utf-8")
-    except UnicodeDecodeError:
-        return raw.decode("cp1251", errors="replace")
+    return raw.decode("utf-8", errors="replace")
 
 
 def parse_source_refs(line: str) -> list[tuple[str, int]]:
@@ -393,14 +354,13 @@ def definition_signature(lines: list[str], start: int) -> tuple[str, ...] | None
 def module_source_files(
     module: str,
     cache: dict[str, list[Path]],
-    variants: dict[str, dict[str, Path]],
 ) -> list[Path]:
-    """Files under ``k3_source/<Module>``, with the module's header variants first."""
+    """Files under ``sd1_source/<Module>`` and the shared ``COMMON_H`` headers."""
     key = normalize(module)
     if key in cache:
         return cache[key]
 
-    files: list[Path] = list(variants.get(module.lower(), {}).values())
+    files: list[Path] = []
 
     for directory in SOURCE_ROOT.iterdir():
         if not directory.is_dir() or normalize(directory.name) != key:
@@ -412,25 +372,18 @@ def module_source_files(
                 continue
             files.append(path)
 
-    # Shared headers are the last resort for inline definitions.  Keep the
-    # variant files above ahead of their canonical originals.
-    common_h = SOURCE_ROOT / "Common_h"
+    # Shared headers are the last resort for inline definitions.
+    common_h = SOURCE_ROOT / "COMMON_H"
     if common_h.is_dir():
         for path in common_h.rglob("*"):
             if path.is_file() and path.suffix.lower() in SOURCE_SUFFIXES:
                 files.append(path)
 
     cpp = {".c", ".cc", ".cpp", ".cxx"}
-    variant_paths = set(variants.get(module.lower(), {}).values())
 
-    def rank(path: Path) -> tuple[int, int, int, str]:
-        try:
-            rel = path.relative_to(SOURCE_ROOT)
-        except ValueError:
-            rel = Path("header_variants") / path.relative_to(VARIANTS_DIR)
-        variant = 0 if path in variant_paths else 1
+    def rank(path: Path) -> tuple[int, int, str]:
+        rel = path.relative_to(SOURCE_ROOT)
         return (
-            variant,
             len(rel.parts),
             path.suffix.lower() not in cpp,
             str(path).lower(),
@@ -696,7 +649,6 @@ def find_source_by_name(
     path_cache: dict[tuple[str, str], Path | None],
     module_cache: dict[str, list[Path]],
     definition_cache: dict[tuple[Path, str], int | None],
-    variants: dict[str, dict[str, Path]],
 ) -> str | None:
     paths: list[Path] = []
     seen: set[Path] = set()
@@ -707,7 +659,7 @@ def find_source_by_name(
             paths.append(path)
 
     for filename in source_names_from_diff(diff):
-        add(resolve_source_path(filename, module, index, variants, path_cache))
+        add(resolve_source_path(filename, module, index, path_cache))
 
     # An inline definition can live in another module's header (e.g.
     # GAMEUTILS calls AIFlowGraph::Load, defined in Sea_ai/AIFlowGraph.h).
@@ -717,7 +669,7 @@ def find_source_by_name(
             for path in index.get(f"{owner.lower()}{suffix}", []):
                 add(path)
 
-    for path in module_source_files(module, module_cache, variants):
+    for path in module_source_files(module, module_cache):
         add(path)
 
     for path in paths:
@@ -859,7 +811,6 @@ def add_sources_to_report(
     path_cache: dict[tuple[str, str], Path | None],
     module_cache: dict[str, list[Path]],
     definition_cache: dict[tuple[Path, str], int | None],
-    variants: dict[str, dict[str, Path]],
 ) -> int:
     """Set entity.source for functions whose diff names a project source file."""
     module = Path(report.filename).stem
@@ -899,7 +850,7 @@ def add_sources_to_report(
 
             for filename in candidates:
                 path = resolve_source_path(
-                    filename, module, index, variants, path_cache
+                    filename, module, index, path_cache
                 )
                 if path is None:
                     continue
@@ -919,7 +870,6 @@ def add_sources_to_report(
                 path_cache,
                 module_cache,
                 definition_cache,
-                variants,
             )
 
         if source:
@@ -937,7 +887,6 @@ def process_report(
     path_cache: dict[tuple[str, str], Path | None],
     module_cache: dict[str, list[Path]],
     definition_cache: dict[tuple[Path, str], int | None],
-    variants: dict[str, dict[str, Path]],
     *,
     write_json: bool,
 ) -> tuple[int, int]:
@@ -949,7 +898,6 @@ def process_report(
         path_cache,
         module_cache,
         definition_cache,
-        variants,
     )
 
     if write_json:
@@ -964,7 +912,7 @@ def process_report(
 
 def make_source_context() -> tuple:
     """Caches shared by many reports in one run."""
-    return (build_source_index(), {}, {}, {}, {}, load_header_variants())
+    return (build_source_index(), {}, {}, {}, {})
 
 
 def add_source_to_files(
@@ -980,7 +928,6 @@ def add_source_to_files(
         path_cache,
         module_cache,
         definition_cache,
-        variants,
     ) = context
     return process_report(
         json_path,
@@ -990,7 +937,6 @@ def add_source_to_files(
         path_cache,
         module_cache,
         definition_cache,
-        variants,
         write_json=write_json,
     )
 
@@ -1014,7 +960,6 @@ def main(argv: list[str] | None = None) -> int:
     path_cache: dict[tuple[str, str], Path | None] = {}
     module_cache: dict[str, list[Path]] = {}
     definition_cache: dict[tuple[Path, str], int | None] = {}
-    variants = load_header_variants()
     wanted = [target.lower() for target in args.targets]
 
     json_files = sorted(args.reports.glob("*.json"))
@@ -1047,7 +992,6 @@ def main(argv: list[str] | None = None) -> int:
                 path_cache,
                 module_cache,
                 definition_cache,
-                variants,
             )
             total = len(report.entities)
             print(f"would add {added:4d}/{total:4d}  {json_path.name}")
@@ -1063,7 +1007,6 @@ def main(argv: list[str] | None = None) -> int:
                 path_cache,
                 module_cache,
                 definition_cache,
-                variants,
                 write_json=True,
             )
         except ReccmpReportDeserializeError:

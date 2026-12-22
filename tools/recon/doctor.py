@@ -1,26 +1,14 @@
-"""Read-only health check for the Sea Dogs 3 reconstruction workspace.
+"""Read-only health check for the Sea Dogs 1 reconstruction workspace.
 
-One command answers "what is broken on this machine right now?" for the things
-that silently distort a reccmp round:
+One command answers "what is broken on this machine right now?" without
+building or modifying anything:
 
-  * the ``d:\\work\\k3\\drive_v2`` junction, which concurrent farms re-point at
-    their own worktree mid-round (the most expensive recurring failure);
-  * the pinned VC7/PSDK/DX8 toolchain;
-  * ``tools/recon/header_variants`` (per-module header variants and their
-    project targets);
-  * the generated ``ref_pdb_paths.json`` map;
+  * the VC6 toolchain under ``sd1_source/TOOLCHAIN``;
+  * ``tools/recon/targets.json`` and the three reccmp YAML files;
   * the reccmp virtualenv and its console scripts;
-  * the three reccmp YAML configs and their target agreement;
-  * the analysis (debug) builds the comparison needs;
-  * cp1251 source encoding and line-ending composition of tracked sources;
-  * working-tree contamination measured sources would carry into a round;
-  * report staleness against the analysis builds;
-  * free disk space and over-long tracked paths.
-
-The report groups checks under headings, marks each ``OK``/``WARN``/``FAIL``
-with a short evidence path, and ends with a "what to do next" list.  Nothing is
-built, fixed, cached or logged: the tool only reads files, runs ``git ls-files``
-/ ``git status --no-optional-locks`` and stats paths.
+  * the analysis builds and canonical reports;
+  * UTF-8 source hygiene and line endings under ``sd1_source``;
+  * working-tree contamination, report freshness, disk space and path lengths.
 
     python tools/recon/doctor.py                 # human report
     python tools/recon/doctor.py --json          # machine summary
@@ -29,9 +17,6 @@ built, fixed, cached or logged: the tool only reads files, runs ``git ls-files``
 
 Exit codes: 0 when no check FAILed, 1 when any FAILed (or any WARN with
 ``--strict``), 2 for a bad ``--root``.
-
-YAML is read with PyYAML when importable (the repo venv has it) and with a
-minimal indentation reader otherwise, so the tool stays stdlib-only.
 """
 
 from __future__ import annotations
@@ -39,9 +24,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import re
 import shutil
-import stat
 import subprocess
 import sys
 from dataclasses import dataclass
@@ -51,24 +34,20 @@ OK = "OK"
 WARN = "WARN"
 FAIL = "FAIL"
 
-CANONICAL_JUNCTION = r"d:\work\k3\drive_v2"
 PROJECT_YML = "reccmp-project.yml"
 BUILD_YML = "reccmp-build.yml"
 USER_YML = "reccmp-user.yml"
 CONFIG_NAMES = (PROJECT_YML, BUILD_YML, USER_YML)
-VARIANTS_DIR = "tools/recon/header_variants"
-VARIANTS_JSON = "variants.json"
-PDB_MAP = "tools/recon/ref_pdb_paths.json"
+TARGETS_JSON = "tools/recon/targets.json"
 REPORTS_DIR = "reports/reccmp"
-SOURCE_TREE = "k3_source"
-SOURCE_EXTS = {".cpp", ".h"}
+SOURCE_TREE = "sd1_source"
+TOOLCHAIN = "TOOLCHAIN"
+SOURCE_EXTS = {".c", ".cc", ".cpp", ".cxx", ".h", ".hh", ".hpp", ".hxx", ".inl"}
 SKIP_SOURCE_PARTS = {"BUILD", "TOOLCHAIN"}
 
 GROUPS = [
-    ("build-root", "Build root"),
+    ("source", "Source tree"),
     ("toolchain", "Toolchain"),
-    ("headers", "Header variants"),
-    ("pdb", "Reference PDB map"),
     ("reccmp", "reccmp toolchain"),
     ("configs", "reccmp configs"),
     ("builds", "Analysis builds"),
@@ -142,512 +121,267 @@ def _target_names(doc) -> set[str]:
 
 def _find_key(mapping: dict, name: str) -> str | None:
     for key in mapping:
-        if key.casefold() == name.casefold():
+        if str(key).lower() == name.lower():
             return key
     return None
 
 
-def _norm(path: str) -> str:
-    """Case-insensitive full-path key (Windows drives are case-insensitive)."""
-    return os.path.normcase(os.path.normpath(os.path.abspath(path))).casefold()
-
-
-def _is_reparse_point(path: str) -> bool:
-    try:
-        info = os.lstat(path)
-    except OSError:
-        return False
-    attributes = getattr(info, "st_file_attributes", 0)
-    return bool(attributes & getattr(stat, "FILE_ATTRIBUTE_REPARSE_POINT", 0x400))
-
-
-def _final_path(path: str) -> str | None:
-    """Resolve a reparse point through GetFinalPathNameByHandleW (Windows)."""
-    if os.name != "nt":
-        return None
-    try:
-        import ctypes
-        from ctypes import wintypes
-    except Exception:  # pragma: no cover - a broken ctypes install
-        return None
-    handle = None
-    try:
-        kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-        create = kernel32.CreateFileW
-        create.restype = wintypes.HANDLE
-        create.argtypes = [
-            wintypes.LPCWSTR,
-            wintypes.DWORD,
-            wintypes.DWORD,
-            wintypes.LPVOID,
-            wintypes.DWORD,
-            wintypes.DWORD,
-            wintypes.HANDLE,
-        ]
-        get_final = kernel32.GetFinalPathNameByHandleW
-        get_final.restype = wintypes.DWORD
-        get_final.argtypes = [
-            wintypes.HANDLE,
-            wintypes.LPWSTR,
-            wintypes.DWORD,
-            wintypes.DWORD,
-        ]
-        handle = create(path, 0, 0x00000007, None, 3, 0x02000000, None)
-        if not handle or int(handle) in (-1, 0xFFFFFFFFFFFFFFFF):
-            return None
-        buffer = ctypes.create_unicode_buffer(32768)
-        length = get_final(handle, buffer, len(buffer), 0)
-        if not length or length >= len(buffer):
-            return None
-        value = buffer.value
-    except Exception:  # pragma: no cover - defensive: any ctypes failure
-        return None
-    finally:
-        if handle:
-            try:
-                ctypes.windll.kernel32.CloseHandle(handle)
-            except Exception:  # pragma: no cover
-                pass
-    if value.startswith("\\\\?\\UNC\\"):
-        value = "\\\\" + value[8:]
-    elif value.startswith("\\\\?\\"):
-        value = value[4:]
-    return value or None
-
-
-def resolve_path(path: str) -> str:
-    """Best-effort final path: junctions, symlinks, subst and 8.3 names."""
-    absolute = os.path.abspath(path)
-    try:
-        resolved = os.path.realpath(absolute)
-    except OSError:
-        resolved = absolute
-    if _norm(resolved) == _norm(absolute) and _is_reparse_point(absolute):
-        final = _final_path(absolute)
-        if final:
-            resolved = final
-    return resolved
-
-
 def _git(root: Path, *args: str) -> bytes | None:
-    """Run git read-only; ``--no-optional-locks`` keeps the index untouched."""
     try:
-        proc = subprocess.run(
-            ["git", "--no-optional-locks", *args],
+        result = subprocess.run(
+            ["git", *args],
             cwd=str(root),
             capture_output=True,
+            timeout=30,
         )
-    except OSError:
+    except (OSError, subprocess.TimeoutExpired):
         return None
-    if proc.returncode != 0:
+    if result.returncode != 0:
         return None
-    return proc.stdout
+    return result.stdout
 
 
 def _git_ls_files(root: Path, *pathspec: str) -> list[str] | None:
-    output = _git(root, "ls-files", "-z", *pathspec)
-    if output is None:
+    data = _git(root, "ls-files", "-z", "--", *pathspec)
+    if data is None:
         return None
-    return [os.fsdecode(chunk) for chunk in output.split(b"\0") if chunk]
-
-
-# --------------------------------------------------------------------------
-# YAML (PyYAML when importable, minimal reader otherwise)
-# --------------------------------------------------------------------------
+    return [item.decode("utf-8", "replace") for item in data.split(b"\0") if item]
 
 
 def _strip_comment(line: str) -> str:
-    quote = ""
+    quote = None
     for index, char in enumerate(line):
-        if quote:
-            if char == quote:
-                quote = ""
-        elif char in "\"'":
-            quote = char
-        elif char == "#" and (index == 0 or line[index - 1] in " \t"):
+        if char in ("'", '"'):
+            if quote is None:
+                quote = char
+            elif quote == char:
+                quote = None
+        elif char == "#" and quote is None:
             return line[:index]
     return line
 
 
 def _scalar(value: str):
     value = value.strip()
-    if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+    if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
         return value[1:-1]
-    if value == "[]":
-        return []
-    if value == "{}":
-        return {}
     return value
 
 
 def _mini_yaml(text: str):
-    """Indentation reader for the flat mappings/lists used by reccmp YAMLs."""
     rows: list[tuple[int, str]] = []
     for raw in text.splitlines():
-        line = _strip_comment(raw).rstrip()
-        if not line.strip():
+        cleaned = _strip_comment(raw).rstrip()
+        if not cleaned.strip():
             continue
-        indent = len(line) - len(line.lstrip(" "))
-        rows.append((indent, line.strip()))
+        indent = len(cleaned) - len(cleaned.lstrip(" "))
+        rows.append((indent, cleaned.strip()))
     if not rows:
         return {}
-    value, _index = _parse_yaml_block(rows, 0, rows[0][0])
+    value, _ = _parse_yaml_block(rows, 0, rows[0][0])
     return value
 
 
 def _parse_yaml_block(rows: list[tuple[int, str]], index: int, indent: int):
-    if rows[index][1].startswith("- "):
-        items = []
-        while (
-            index < len(rows)
-            and rows[index][0] == indent
-            and rows[index][1].startswith("- ")
-        ):
-            items.append(_scalar(rows[index][1][2:]))
-            index += 1
-        return items, index
-
     mapping: dict = {}
-    while index < len(rows) and rows[index][0] == indent:
-        content = rows[index][1]
-        if content.startswith("- "):
+    while index < len(rows):
+        row_indent, content = rows[index]
+        if row_indent < indent:
             break
-        key, separator, rest = content.partition(":")
-        if not separator:
-            raise ValueError(f"not a mapping entry: {content!r}")
+        if row_indent > indent:
+            raise ValueError(f"unexpected indentation at {content!r}")
+        if content.startswith("- "):
+            items = []
+            while index < len(rows) and rows[index][0] == indent and rows[index][1].startswith("- "):
+                items.append(_scalar(rows[index][1][2:]))
+                index += 1
+            return items, index
+        if ":" not in content:
+            raise ValueError(f"expected key: value, got {content!r}")
+        key, rest = content.split(":", 1)
         key = key.strip()
+        rest = rest.strip()
         index += 1
-        if rest.strip():
+        if rest:
             mapping[key] = _scalar(rest)
-        elif index < len(rows) and rows[index][0] > indent:
-            mapping[key], index = _parse_yaml_block(rows, index, rows[index][0])
+            continue
+        if index < len(rows) and rows[index][0] > indent:
+            value, index = _parse_yaml_block(rows, index, rows[index][0])
+            mapping[key] = value
         else:
-            mapping[key] = None
+            mapping[key] = ""
     return mapping, index
 
 
 def load_yaml(text: str):
-    """Parse YAML with PyYAML if present, else with :func:`_mini_yaml`."""
     try:
         import yaml  # type: ignore
-    except ImportError:
-        return _mini_yaml(text)
-    return yaml.safe_load(text)
+
+        if yaml is not None:
+            document = yaml.safe_load(text)
+            return document if document is not None else {}
+    except Exception:
+        pass
+    return _mini_yaml(text)
 
 
-def load_configs(root: Path) -> tuple[dict[str, object], dict[str, str]]:
+def load_configs(root: Path):
     configs: dict[str, object] = {}
     errors: dict[str, str] = {}
     for name in CONFIG_NAMES:
         path = root / name
         try:
             text = path.read_text(encoding="utf-8")
-        except (OSError, UnicodeError, ValueError) as exc:
-            # A cp1251/UTF-16 config is an undecodable file, not a crash.
-            errors[name] = f"cannot read {path}: {exc}"
-            configs[name] = None
-            continue
-        try:
             configs[name] = load_yaml(text)
-        except Exception as exc:  # yaml.YAMLError or ValueError
+        except Exception as exc:
             errors[name] = str(exc).splitlines()[0] if str(exc) else type(exc).__name__
             configs[name] = None
     return configs, errors
 
 
 # --------------------------------------------------------------------------
-# 1. canonical build-root junction
-# --------------------------------------------------------------------------
+# checks
 
 
-def check_build_root(root: Path, canonical: str = CANONICAL_JUNCTION) -> Check:
-    expected = root / SOURCE_TREE
-    # root/k3_source may itself be a junction/symlink (a farm worktree is), so
-    # compare against its resolved target, not the literal path.
-    expected_target = resolve_path(str(expected))
-    if not os.path.exists(canonical):
-        if os.path.lexists(canonical):
-            return Check(
-                "build-root.junction",
-                "build-root",
-                FAIL,
-                f"{canonical} is a dangling junction; its target is gone "
-                f"(expected {expected})",
-                f"expected target: {expected}",
-                "cmd /c rmdir "
-                f'"{canonical}" && cmd /c mklink /J "{canonical}" "{expected}"',
-            )
+def check_source_tree(root: Path) -> Check:
+    source = root / SOURCE_TREE
+    if not source.is_dir():
         return Check(
-            "build-root.junction",
-            "build-root",
+            "source.tree",
+            "source",
             FAIL,
-            f"{canonical} is missing; expected a junction to {expected}",
-            f"expected target: {expected}",
-            "cmd /c mklink /J "
-            f'"{canonical}" "{expected}"',
+            f"{source}: missing",
+            "",
+            "check out the repository with sd1_source/ present",
         )
-
-    target = resolve_path(canonical)
-    if not os.path.isdir(canonical):
+    modules = sorted(
+        path.name
+        for path in source.iterdir()
+        if path.is_dir() and path.name.upper() not in ("BUILD", "TOOLCHAIN")
+    )
+    if not modules:
         return Check(
-            "build-root.junction",
-            "build-root",
-            FAIL,
-            f"{canonical} is not a directory (resolves to {target})",
-            f"expected target: {expected}",
-            "remove the file and re-create the junction to k3_source",
-        )
-    if _norm(target) != _norm(expected_target):
-        return Check(
-            "build-root.junction",
-            "build-root",
-            FAIL,
-            f"{canonical} -> {target} (expected {expected})",
-            _lines(
-                ["another worktree or farm currently owns the junction"],
-                [f"expected target: {expected}"],
-                [f"resolved target: {expected_target}"]
-                if _norm(expected_target) != _norm(str(expected))
-                else [],
-            ),
-            "re-point it: cmd /c rmdir "
-            f'"{canonical}" && cmd /c mklink /J "{canonical}" "{expected}"',
+            "source.tree",
+            "source",
+            WARN,
+            f"{source}: no module directories",
+            "",
+            "restore the sd1_source module directories",
         )
     return Check(
-        "build-root.junction",
-        "build-root",
+        "source.tree",
+        "source",
         OK,
-        f"{canonical} -> {target}",
-        f"expected target: {expected}",
+        f"{len(modules)} module directories",
+        ", ".join(modules[:8]) + (" ..." if len(modules) > 8 else ""),
     )
-
-
-# --------------------------------------------------------------------------
-# 2. toolchain
-# --------------------------------------------------------------------------
 
 
 def check_toolchain(root: Path) -> list[Check]:
-    toolchain = root / SOURCE_TREE / "TOOLCHAIN"
-    bins = ["cl.exe", "link.exe", "rc.exe"]
-    missing_bins = [name for name in bins if not (toolchain / "VC7" / "bin" / name).is_file()]
-    vc7 = Check(
-        "toolchain.vc7",
-        "toolchain",
-        FAIL if missing_bins else OK,
-        (
-            f"{toolchain / 'VC7' / 'bin'}: missing {', '.join(missing_bins)}"
-            if missing_bins
-            else f"{toolchain / 'VC7' / 'bin'}: cl.exe, link.exe, rc.exe present"
-        ),
-        _lines([f"missing: {name}" for name in missing_bins]),
-        "restore the pinned VC7 tool tree under k3_source/TOOLCHAIN "
-        "(see k3_source/BUILDING.md); a newer MSVC changes the bytes",
-    )
-
-    psdk_header = toolchain / "PSDK" / "Include" / "windows.h"
-    psdk = Check(
-        "toolchain.psdk",
-        "toolchain",
-        OK if psdk_header.is_file() else FAIL,
-        f"{psdk_header}: {'present' if psdk_header.is_file() else 'missing'}",
-        "",
-        "restore TOOLCHAIN/PSDK/Include/windows.h",
-    )
-
-    dx8_header = toolchain / "DX81SDK" / "include" / "d3d8.h"
-    dx8 = Check(
-        "toolchain.dx8",
-        "toolchain",
-        OK if dx8_header.is_file() else FAIL,
-        f"{dx8_header}: {'present' if dx8_header.is_file() else 'missing'}",
-        "",
-        "restore TOOLCHAIN/DX81SDK/include/d3d8.h",
-    )
-    return [vc7, psdk, dx8]
-
-
-# --------------------------------------------------------------------------
-# 3. header variants
-# --------------------------------------------------------------------------
-
-
-def check_variants(root: Path, project_targets: set[str]) -> list[Check]:
-    directory = root / VARIANTS_DIR
-    path = directory / VARIANTS_JSON
-    try:
-        document = json.loads(path.read_text(encoding="utf-8"))
-    except OSError as exc:
-        fail = Check(
-            "headers.variants",
-            "headers",
-            FAIL,
-            f"{path}: cannot read",
-            str(exc),
-            "restore tools/recon/header_variants/variants.json",
-        )
-        return [fail]
-    except ValueError as exc:
-        fail = Check(
-            "headers.variants",
-            "headers",
-            FAIL,
-            f"{path}: invalid JSON",
-            str(exc),
-            "fix the JSON in variants.json",
-        )
-        return [fail]
-
-    headers = document.get("headers") if isinstance(document, dict) else None
-    if not isinstance(headers, list) or not headers:
-        fail = Check(
-            "headers.variants",
-            "headers",
-            FAIL,
-            f"{path}: no 'headers' list",
-            "expected a non-empty 'headers' array",
-            "regenerate variants.json",
-        )
-        return [fail]
-
-    fails: list[str] = []
-    referenced: set[str] = set()
-    assignments = 0
-    variant_files = 0
-
-    for entry in headers:
-        if not isinstance(entry, dict):
-            fails.append("entry is not an object")
-            continue
-        label = entry.get("canonical") or "?"
-        variants = entry.get("variants")
-        modules = entry.get("modules")
-        if not isinstance(variants, dict) or not all(
-            isinstance(key, str) and isinstance(value, str)
-            for key, value in variants.items()
-        ):
-            fails.append(f"{label}: 'variants' must be a name -> filename object")
-            continue
-        if not isinstance(modules, dict) or not all(
-            isinstance(key, str) and isinstance(value, str)
-            for key, value in modules.items()
-        ):
-            fails.append(f"{label}: 'modules' must be a module -> variant object")
-            continue
-        for filename in variants.values():
-            variant_files += 1
-            header = directory / filename
-            if not header.is_file():
-                fails.append(f"{filename}: missing ({header})")
-            elif header.stat().st_size == 0:
-                fails.append(f"{filename}: empty")
-        for module, variant in modules.items():
-            assignments += 1
-            if project_targets and module not in project_targets:
-                fails.append(f"module {module}: not a target in {PROJECT_YML}")
-            if variant not in variants:
-                fails.append(f"module {module}: variant {variant!r} is not defined")
-            else:
-                referenced.add(variants[variant])
-
-    on_disk = {item.name for item in directory.glob("*.h") if item.is_file()}
-    unused = sorted(on_disk - referenced)
-    warns = [f"unused variant file: {name}" for name in unused]
-
-    status = _status(fails, warns)
-    summary = (
-        f"{len(headers)} headers, {variant_files} variant files, "
-        f"{assignments} module assignments"
-    )
-    if fails:
-        summary = f"{len(fails)} problem(s): " + summary
-    elif unused:
-        summary = (
-            f"{len(unused)} unused variant file(s) "
-            f"({', '.join(unused[:4])}): " + summary
-        )
-    return [
-        Check(
-            "headers.variants",
-            "headers",
-            status,
-            summary,
-            _lines(fails, warns),
-            "restore the missing header or fix variants.json "
-            "(module keys must be reccmp-project.yml targets)",
-        )
+    toolchain = root / SOURCE_TREE / TOOLCHAIN
+    required = [
+        toolchain / "setenv.cmd",
+        toolchain / "vc6-sp3" / "VC98" / "BIN" / "C1.DLL",
+        toolchain / "vc6-sp3" / "VC98" / "BIN" / "C1XX.DLL",
+        toolchain / "vc6-sp3" / "VC98" / "BIN" / "C2.DLL",
+        toolchain / "VC98" / "BIN" / "CL.EXE",
+        toolchain / "VC98" / "BIN" / "LINK.EXE",
+        toolchain / "VC98" / "BIN" / "CVTRES.EXE",
     ]
+    missing = [str(path.relative_to(root)) for path in required if not path.is_file()]
+    vc6 = Check(
+        "toolchain.vc6",
+        "toolchain",
+        FAIL if missing else OK,
+        (
+            f"{toolchain}: missing {', '.join(missing)}"
+            if missing
+            else f"{toolchain}: VC6 SP3 command-line toolchain present"
+        ),
+        _lines(missing),
+        "restore sd1_source/TOOLCHAIN (VC6 SP3 + RTM VC98 LIB)",
+    )
+    lib_dir = toolchain / "VC98" / "LIB"
+    libs = ["kernel32.lib", "user32.lib", "libc.lib"]
+    missing_libs = [name for name in libs if not (lib_dir / name).is_file()]
+    lib = Check(
+        "toolchain.lib",
+        "toolchain",
+        FAIL if missing_libs else OK,
+        (
+            f"{lib_dir}: missing {', '.join(missing_libs)}"
+            if missing_libs
+            else f"{lib_dir}: static CRT and Win32 libraries present"
+        ),
+        _lines(missing_libs),
+        "restore the VC98/LIB libraries under sd1_source/TOOLCHAIN",
+    )
+    return [vc6, lib]
 
 
-# --------------------------------------------------------------------------
-# 4. reference PDB path map
-# --------------------------------------------------------------------------
-
-
-def _is_absolute_source(value: str) -> bool:
-    if re.match(r"^[A-Za-z]:[\\/]", value):
-        return True
-    return value.startswith("\\\\") or value.startswith("/")
-
-
-def check_pdb_map(root: Path) -> Check:
-    path = root / PDB_MAP
+def check_targets(root: Path) -> Check:
+    path = root / TARGETS_JSON
     try:
         document = json.loads(path.read_text(encoding="utf-8"))
     except OSError as exc:
         return Check(
-            "pdb.paths",
-            "pdb",
+            "targets.table",
+            "source",
             FAIL,
             f"{path}: cannot read",
             str(exc),
-            "regenerate tools/recon/ref_pdb_paths.json",
+            f"restore {TARGETS_JSON}",
         )
     except ValueError as exc:
         return Check(
-            "pdb.paths",
-            "pdb",
+            "targets.table",
+            "source",
             FAIL,
             f"{path}: invalid JSON",
             str(exc),
-            "regenerate tools/recon/ref_pdb_paths.json",
+            f"fix the JSON in {TARGETS_JSON}",
         )
-
-    modules = document.get("modules") if isinstance(document, dict) else None
-    if not isinstance(modules, dict) or not modules:
+    if not isinstance(document, dict) or not document:
         return Check(
-            "pdb.paths",
-            "pdb",
+            "targets.table",
+            "source",
             FAIL,
-            f"{path}: no modules",
-            "the generated map must contain a non-empty 'modules' object",
-            "regenerate tools/recon/ref_pdb_paths.json",
+            f"{path}: empty target table",
+            "",
+            f"restore the target table in {TARGETS_JSON}",
         )
-
-    absolute = 0
-    relative = 0
-    for entry in modules.values():
-        sources = entry.get("sources") if isinstance(entry, dict) else None
-        for source in sources or []:
-            if _is_absolute_source(str(source)):
-                absolute += 1
-            else:
-                relative += 1
-
-    generated = document.get("generated_from") if isinstance(document, dict) else None
+    problems: list[str] = []
+    for name, entry in document.items():
+        if not isinstance(entry, dict):
+            problems.append(f"{name}: entry is not an object")
+            continue
+        if entry.get("kind") not in ("dll", "exe"):
+            problems.append(f"{name}: kind must be dll or exe")
+        if not entry.get("filename"):
+            problems.append(f"{name}: filename missing")
+        folder = root / SOURCE_TREE / name
+        if not folder.is_dir():
+            problems.append(f"{name}: source directory {folder} missing")
+    engine = _find_key(document, "ENGINE")
+    if engine is None:
+        problems.append("ENGINE target missing")
+    else:
+        entry = document[engine]
+        if isinstance(entry, dict):
+            if entry.get("kind") != "exe":
+                problems.append("ENGINE: kind must be exe")
+            if str(entry.get("filename", "")).lower() != "engine.exe":
+                problems.append("ENGINE: filename must be ENGINE.exe")
+    fails = [item for item in problems if "missing" in item or "must" in item or "not an object" in item]
+    warns = [item for item in problems if item not in fails]
     return Check(
-        "pdb.paths",
-        "pdb",
-        OK,
-        f"{path.name}: {len(modules)} modules, "
-        f"{absolute} absolute / {relative} relative source paths",
-        f"generated_from: {generated}" if generated else "",
+        "targets.table",
+        "source",
+        _status(fails, warns),
+        f"{len(document)} targets" + (f"; {len(problems)} issue(s)" if problems else ""),
+        _lines(_clip(problems)),
+        "repair tools/recon/targets.json",
     )
-
-
-# --------------------------------------------------------------------------
-# 5. reccmp toolchain
-# --------------------------------------------------------------------------
 
 
 def _find_console_script(venv: Path, name: str) -> str | None:
@@ -669,33 +403,29 @@ def check_reccmp_toolchain(root: Path) -> Check:
             "",
             "create .venv-reccmp and install reccmp (see tools/reccmp/README.md)",
         )
-
-    required = "reccmp-reccmp"
-    optional = ["reccmp-datacmp", "reccmp-vtable", "reccmp-roadmap", "reccmp-verexp"]
-    required_path = _find_console_script(venv, required)
-    missing_optional = [
-        name for name in optional if _find_console_script(venv, name) is None
-    ]
-
-    fails = [] if required_path else [f"{required}: not resolvable"]
-    warns = [f"{name}: not resolvable" for name in missing_optional]
-    status = _status(fails, warns)
-    present = len(optional) - len(missing_optional) + (1 if required_path else 0)
+    required = ["reccmp-reccmp", "reccmp-datacmp", "reccmp-verexp", "reccmp-vtable"]
+    optional = ["reccmp-roadmap", "reccmp-cvdump"]
+    missing_required = [name for name in required if not _find_console_script(venv, name)]
+    missing_optional = [name for name in optional if not _find_console_script(venv, name)]
+    found = len(required) + len(optional) - len(missing_required) - len(missing_optional)
+    if missing_required:
+        return Check(
+            "reccmp.toolchain",
+            "reccmp",
+            FAIL,
+            f"missing required: {', '.join(missing_required)}",
+            _lines(missing_required, missing_optional),
+            "recreate .venv-reccmp and reinstall the reccmp console scripts",
+        )
+    warns = [f"optional missing: {', '.join(missing_optional)}"] if missing_optional else []
     return Check(
         "reccmp.toolchain",
         "reccmp",
-        status,
-        f"{venv}: {present}/{len(optional) + 1} console scripts resolvable"
-        + (f"; missing {required}" if not required_path else "")
-        + (f"; optional missing: {', '.join(missing_optional)}" if missing_optional else ""),
-        _lines(fails, warns),
+        WARN if warns else OK,
+        f"{found}/{len(required) + len(optional)} console scripts present",
+        _lines(warns),
         "recreate .venv-reccmp and reinstall the reccmp console scripts",
     )
-
-
-# --------------------------------------------------------------------------
-# 6. configs
-# --------------------------------------------------------------------------
 
 
 def check_configs(configs: dict[str, object], errors: dict[str, str]) -> Check:
@@ -735,14 +465,8 @@ def check_configs(configs: dict[str, object], errors: dict[str, str]) -> Check:
         summary,
         _lines(fails, warns),
         "repair the YAML by hand: reccmp-project.yml is committed and the "
-        "build/user files are local, with no generator today "
-        "(see tools/reccmp/README.md, 'What reccmp needs')",
+        "build/user files are local",
     )
-
-
-# --------------------------------------------------------------------------
-# 7. analysis builds
-# --------------------------------------------------------------------------
 
 
 def _resolve_config_path(root: Path, value: object) -> Path | None:
@@ -762,7 +486,7 @@ def check_builds(root: Path, build_doc) -> list[Check]:
                 FAIL,
                 f"{BUILD_YML} has no targets mapping",
                 "",
-                "restore reccmp-build.yml (see tools/reccmp/README.md)",
+                "restore reccmp-build.yml",
             ),
             Check(
                 "builds.engine",
@@ -794,8 +518,7 @@ def check_builds(root: Path, build_doc) -> list[Check]:
         if missing
         else f"{len(targets)} targets, all binaries and PDBs present",
         _lines(_clip(missing)),
-        "build the analysis (debug) targets for this machine "
-        "(see tools/reccmp/README.md); missing builds are normal on a fresh clone",
+        "build the analysis targets for this machine (see AGENTS.md)",
     )
 
     engine_key = _find_key(targets, "ENGINE")
@@ -806,7 +529,7 @@ def check_builds(root: Path, build_doc) -> list[Check]:
             WARN,
             f"ENGINE target missing from {BUILD_YML}",
             "",
-            "add the ENGINE target (it is ENGINE.EXE, not a DLL)",
+            "add the ENGINE target (it is ENGINE.exe, not a DLL)",
         )
     else:
         entry = targets[engine_key] if isinstance(targets[engine_key], dict) else {}
@@ -814,51 +537,26 @@ def check_builds(root: Path, build_doc) -> list[Check]:
         pdb = _resolve_config_path(root, entry.get("pdb"))
         fails = []
         if binary is None or binary.name.casefold() != "engine.exe":
-            fails.append(f"ENGINE path: {binary.name if binary else 'not set'} (expected ENGINE.EXE)")
+            fails.append(
+                f"ENGINE path: {binary.name if binary else 'not set'} (expected ENGINE.exe)"
+            )
         if pdb is None or pdb.name.casefold() != "engine.pdb":
-            fails.append(f"ENGINE pdb: {pdb.name if pdb else 'not set'} (expected ENGINE.pdb)")
+            fails.append(
+                f"ENGINE pdb: {pdb.name if pdb else 'not set'} (expected ENGINE.pdb)"
+            )
         engine = Check(
             "builds.engine",
             "builds",
             FAIL if fails else OK,
-            (
-                "; ".join(fails)
-                if fails
-                else f"ENGINE -> {binary} (+ {pdb.name})"
-            ),
+            "; ".join(fails) if fails else f"ENGINE -> {binary} (+ {pdb.name})",
             _lines(fails),
-            "name the ENGINE analysis build ENGINE.EXE with ENGINE.pdb",
+            "name the ENGINE analysis build ENGINE.exe with ENGINE.pdb",
         )
-
-    build_dir = root / SOURCE_TREE / "BUILD" / "reccmp"
-    present: list[str] = []
-    empty: list[str] = []
-    for name in targets:
-        ref = build_dir / name / "ref"
-        if not ref.is_dir():
-            continue
-        if any(item.is_file() for item in ref.rglob("*")):
-            present.append(name)
-        else:
-            empty.append(name)
-    refs = Check(
-        "builds.refs",
-        "builds",
-        WARN if empty else OK,
-        (
-            f"{len(present)} repaired ref dir(s)"
-            + (f", {len(empty)} empty" if empty else "")
-            + (f": {', '.join(_clip(present, 6))}" if present else " (none present)")
-        ),
-        _lines([f"empty ref dir: {build_dir / name / 'ref'}" for name in empty]),
-        "fill or remove the empty repaired ref directory",
-    )
-    return [artifacts, engine, refs]
+    return [artifacts, engine]
 
 
 # --------------------------------------------------------------------------
-# 8. source hygiene
-# --------------------------------------------------------------------------
+# source hygiene
 
 
 def _walk_sources(tree: Path) -> list[str]:
@@ -875,7 +573,7 @@ def _walk_sources(tree: Path) -> list[str]:
 
 
 def tracked_sources(root: Path) -> list[str]:
-    """Tracked k3_source C/C++ files, excluding BUILD/ and TOOLCHAIN/."""
+    """Tracked sd1_source C/C++ files, excluding BUILD/ and TOOLCHAIN/."""
     paths = _git_ls_files(root, SOURCE_TREE)
     if paths is None:
         paths = _walk_sources(root / SOURCE_TREE)
@@ -889,10 +587,6 @@ def tracked_sources(root: Path) -> list[str]:
             continue
         selected.append(rel)
     return sorted(selected)
-
-
-def _read_bytes(root: Path, rel: str) -> bytes:
-    return (root / rel).read_bytes()
 
 
 def check_source_encoding(root: Path, project_targets: set[str] | None = None) -> Check:
@@ -910,12 +604,12 @@ def check_source_encoding(root: Path, project_targets: set[str] | None = None) -
     bom: list[str] = []
     for rel in paths:
         try:
-            data = _read_bytes(root, rel)
+            data = (root / rel).read_bytes()
         except OSError as exc:
             undecodable.append(f"{rel}: cannot read ({exc})")
             continue
         try:
-            data.decode("cp1251")
+            data.decode("utf-8")
         except UnicodeDecodeError as exc:
             window = data[max(0, exc.start - 2) : exc.start + 3]
             undecodable.append(f"{rel}: byte {exc.start} = {window!r}")
@@ -924,19 +618,14 @@ def check_source_encoding(root: Path, project_targets: set[str] | None = None) -
 
     fails = undecodable
     warns = [f"{rel}: byte-order mark" for rel in bom]
-    status = _status(fails, warns)
-    summary = (
-        f"{len(paths)} files scanned; {len(undecodable)} undecodable, "
-        f"{len(bom)} with BOM"
-    )
     return Check(
         "sources.encoding",
         "sources",
-        status,
-        summary,
+        _status(fails, warns),
+        f"{len(paths)} files scanned; {len(undecodable)} not UTF-8, "
+        f"{len(bom)} with BOM",
         _lines(_clip(undecodable), _clip(warns)),
-        "re-save the listed files as cp1251 without BOM "
-        "(tools/recon/edit1251.py); an editor wrote them as UTF-8",
+        "re-save the listed files as UTF-8 without BOM",
     )
 
 
@@ -963,9 +652,7 @@ def _majority(styles: list[str]) -> str | None:
     counts = {"crlf": styles.count("crlf"), "lf": styles.count("lf")}
     if not counts["crlf"] and not counts["lf"]:
         return None
-    if counts["crlf"] >= counts["lf"]:
-        return "crlf"
-    return "lf"
+    return "crlf" if counts["crlf"] >= counts["lf"] else "lf"
 
 
 def check_source_line_endings(
@@ -981,14 +668,12 @@ def check_source_line_endings(
             "",
         )
 
-    target_by_folder = {
-        name.casefold(): name for name in (project_targets or set())
-    }
+    target_by_folder = {name.casefold(): name for name in (project_targets or set())}
     styles: dict[str, str] = {}
     totals = {"crlf": 0, "lf": 0, "mixed": 0, "none": 0}
     for rel in paths:
         try:
-            style = _line_style(_read_bytes(root, rel))
+            style = _line_style((root / rel).read_bytes())
         except OSError:
             continue
         styles[rel] = style
@@ -1012,16 +697,13 @@ def check_source_line_endings(
                     f"{rel}: {styles[rel]} vs module {module} majority {majority}"
                 )
 
-    summary = (
-        f"{len(styles)} files: {totals['crlf']} CRLF, {totals['lf']} LF, "
-        f"{totals['mixed']} mixed, {totals['none']} without newline; "
-        f"{len(deviants)} differ from their module majority"
-    )
     return Check(
         "sources.line-endings",
         "sources",
         OK,
-        summary,
+        f"{len(styles)} files: {totals['crlf']} CRLF, {totals['lf']} LF, "
+        f"{totals['mixed']} mixed, {totals['none']} without newline; "
+        f"{len(deviants)} differ from their module majority",
         _lines(_clip(sorted(deviants))),
         "no action: informational; some modules legitimately use LF",
     )
@@ -1037,8 +719,7 @@ def check_source_hygiene(
 
 
 # --------------------------------------------------------------------------
-# 9. working-tree contamination
-# --------------------------------------------------------------------------
+# worktree, reports, disk
 
 
 def check_worktree(root: Path) -> Check:
@@ -1051,7 +732,6 @@ def check_worktree(root: Path) -> Check:
         "reccmp/annotations",
         PROJECT_YML,
         BUILD_YML,
-        VARIANTS_DIR,
     )
     if output is None:
         return Check(
@@ -1076,14 +756,8 @@ def check_worktree(root: Path) -> Check:
         WARN,
         f"{len(entries)} dirty path(s) under measured sources",
         _lines(_clip(entries)),
-        "commit or stash local edits before treating a measurement as accepted; "
-        "rounds legitimately edit sources, so this is not a failure",
+        "commit or stash local edits before treating a measurement as accepted",
     )
-
-
-# --------------------------------------------------------------------------
-# 10. report freshness
-# --------------------------------------------------------------------------
 
 
 def check_reports(root: Path, build_doc) -> Check:
@@ -1132,16 +806,9 @@ def check_reports(root: Path, build_doc) -> Check:
         "reports",
         WARN if warns else OK,
         summary,
-        _lines(_clip(stale), [
-            f"stray: {item}" for item in temp_reports[:10]
-        ]),
+        _lines(_clip(stale), [f"stray: {item}" for item in temp_reports[:10]]),
         "re-run the comparison after the build; delete stray _tmp_*.json",
     )
-
-
-# --------------------------------------------------------------------------
-# 11. disk and paths
-# --------------------------------------------------------------------------
 
 
 def check_disk_free(root: Path) -> Check:
@@ -1199,7 +866,7 @@ def check_path_lengths(root: Path, paths: list[str] | None = None) -> Check:
         status,
         f"longest tracked path: {len(longest)} chars",
         f"{longest}",
-        "shorten deep paths before enabling or relying on long-path support",
+        "shorten deep paths before relying on long-path support",
     )
 
 
@@ -1209,22 +876,15 @@ def check_disk(root: Path) -> list[Check]:
 
 # --------------------------------------------------------------------------
 # orchestration and output
-# --------------------------------------------------------------------------
 
 
-def collect(
-    root: Path,
-    quick: bool = False,
-    canonical: str = CANONICAL_JUNCTION,
-) -> list[Check]:
+def collect(root: Path, quick: bool = False) -> list[Check]:
     configs, errors = load_configs(root)
     project_targets = _target_names(configs.get(PROJECT_YML))
     build_doc = configs.get(BUILD_YML)
 
-    checks: list[Check] = [check_build_root(root, canonical)]
+    checks: list[Check] = [check_source_tree(root), check_targets(root)]
     checks.extend(check_toolchain(root))
-    checks.extend(check_variants(root, project_targets))
-    checks.append(check_pdb_map(root))
     checks.append(check_reccmp_toolchain(root))
     checks.append(check_configs(configs, errors))
     if not quick:
@@ -1256,11 +916,10 @@ def summarize(checks: list[Check]) -> dict:
     }
 
 
-def format_human(checks: list[Check], root: Path, canonical: str) -> str:
+def format_human(checks: list[Check], root: Path) -> str:
     lines = [
         "recon doctor - read-only health check (nothing here changes anything)",
         f"repo     {root}",
-        f"junction {canonical}",
         "",
     ]
     for group_id, title in GROUPS:
@@ -1302,7 +961,7 @@ def exit_code(report: dict, strict: bool = False) -> int:
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
-        description="Read-only health check for the reconstruction workspace."
+        description="Read-only health check for the SD1 reconstruction workspace."
     )
     parser.add_argument(
         "--root",
@@ -1321,11 +980,6 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--strict", action="store_true", help="exit 1 on WARN as well as FAIL"
     )
-    parser.add_argument(
-        "--junction",
-        default=CANONICAL_JUNCTION,
-        help=f"canonical build-root junction (default: {CANONICAL_JUNCTION})",
-    )
     args = parser.parse_args(argv)
 
     root = (args.root or Path(__file__).resolve().parents[2]).resolve()
@@ -1333,12 +987,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"doctor: --root is not a directory: {root}", file=sys.stderr)
         return 2
 
-    checks = collect(root, quick=args.quick, canonical=args.junction)
+    checks = collect(root, quick=args.quick)
     report = summarize(checks)
     if args.json:
         print(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=False))
     else:
-        print(format_human(checks, root, args.junction))
+        print(format_human(checks, root))
     return exit_code(report, strict=args.strict)
 
 
