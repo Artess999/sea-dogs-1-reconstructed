@@ -8,7 +8,7 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **90.04% Accuracy / 90.04% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| reccmp (`--nolib`) | **90.07% Accuracy / 90.07% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
 | `.text` | `0xd97a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **129 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
@@ -228,8 +228,12 @@ Current lowest rows after the second pass:
   `CreateEntity`, `CBoarding::Init(void *)`, `CBOARDING_FIGHTER::CBOARDING_FIGHTER`, `CBOARDING_FIGHTER::ChooseSpecial`,
   `CBOARDING_ACTOR::OnKeyUp`, `CBOARDING_PLAYER::OnKeyUp`,
   base `Init`/`ProcessMessage` stubs, `Release`, `OnInvoke`, `IsFort`, hook
-  ctor/v0, HUD ctor/dtor, `OnActorEvent`, `AdjustWeights`, `ClampWeights`,
-  `CBOARDING_FIGHTER::OnHit`, `_srand`, and all 12 vtables. Other high rows
+  ctor/v0, HUD ctor/dtor, `OnActorEvent`, `OnActorSide`, `AdjustWeights`,
+  `ClampWeights`, `CBOARDING_FIGHTER::OnHit`, `_srand`, and all 12 vtables.
+  `OnActorSide` and `CBOARDING_HOOK::ToggleSwords` take a `char side`
+  parameter: the reference reads the argument as a byte (`test bl, bl`) and
+  passes it as a dword to the same-size hook method, which matches VC6's
+  char-parameter codegen. Other high rows
   include `CreateLight` 96.00%, `LoadActions` 94.02%,
   `CBOARDING_CAMERA::AddDelta` 100%, `CBOARDING_ACTOR::CBOARDING_ACTOR` 98%+,
   `CBOARDING_ACTOR::SetActionPos`/`StopAction`/`GetCurrentActionId`/`FindAction`/

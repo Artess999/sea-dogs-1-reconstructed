@@ -391,7 +391,7 @@ void CBoarding::OnActorEvent(CBOARDING_ACTOR *actor)
     }
 }
 
-void CBoarding::OnActorSide(int side, CBOARDING_ACTOR *actor)
+void CBoarding::OnActorSide(char side, CBOARDING_ACTOR *actor)
 {
     OnInvoke(side ? (void *)g_strSwout : (void *)g_strSwin);
     if (m_actorLeft == actor)

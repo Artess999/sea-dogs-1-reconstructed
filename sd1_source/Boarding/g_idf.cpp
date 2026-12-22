@@ -220,7 +220,7 @@ void CBOARDING_HOOK::SetRotation(float x, float y, float z)
     m_entity->m_rotZ = z;
 }
 
-void CBOARDING_HOOK::ToggleSwords(int side)
+void CBOARDING_HOOK::ToggleSwords(char side)
 {
     int count = (int)m_service->GetFrameCount((dword)m_entity->m_handle);
     for (int i = 0; i < count; ++i)

@@ -183,7 +183,7 @@ public:
     virtual void SetPosition(float x, float y, float z);  // +0x04
     virtual void SetRotation(float x, float y, float z);  // +0x08
     virtual ~CBOARDING_HOOK();                   // +0x0C
-    void ToggleSwords(int side);
+    void ToggleSwords(char side);
 
     BRD_ENTITY *m_entity;    // +0x04
     VAPI *m_api;             // +0x08
@@ -429,7 +429,7 @@ class CBOARDING_IFACE
 {
 public:
     virtual void OnActorEvent(CBOARDING_ACTOR *actor) = 0;           // +0x00 (0x10004a50)
-    virtual void OnActorSide(int side, CBOARDING_ACTOR *actor) = 0;  // +0x04 (0x10004ac0)
+    virtual void OnActorSide(char side, CBOARDING_ACTOR *actor) = 0;  // +0x04 (0x10004ac0)
     virtual void OnActorHit(CBOARDING_ACTOR *actor) = 0;             // +0x08 (0x10004b20)
     virtual void OnInvoke(void *soundName) = 0;                      // +0x0C (0x10004fc0)
     virtual byte IsFort() = 0;                                       // +0x10 (0x10004fe0)
@@ -459,7 +459,7 @@ public:
 
     // CBOARDING_IFACE overrides.
     virtual void OnActorEvent(CBOARDING_ACTOR *actor);
-    virtual void OnActorSide(int side, CBOARDING_ACTOR *actor);
+    virtual void OnActorSide(char side, CBOARDING_ACTOR *actor);
     virtual void OnActorHit(CBOARDING_ACTOR *actor);
     virtual void OnInvoke(void *soundName);
     virtual byte IsFort();
