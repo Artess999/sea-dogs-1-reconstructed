@@ -66,11 +66,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1863a bytes on both sides` (reference `0x1857a`) |
-| reccmp Accuracy | **86.43%** |
-| reccmp Progress | **86.43%** |
+| reccmp Accuracy | **86.44%** |
+| reccmp Progress | **86.44%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 117 of 210 (93 rows below 100%, 46 below 70%) |
+| perfect function rows | 118 of 210 (92 rows below 100%, 46 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **860 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -189,7 +189,7 @@ classes are:
    in `trade_callbacks.cpp` (`TwnTradeEditNotify` 100%, `TwnTradeTextDraw`
    100%, `TwnTradeButtonNotify` 67.86%); shipyard callbacks were rewritten to
    match the reference switch-case order and cached-rect loop shape
-   (`TwnShipyardEditNotify` 93.95%, `TwnShipyardEditBuyNotify` 96.41%,
+   (`TwnShipyardEditNotify` 93.95%, `TwnShipyardEditBuyNotify` 100.00%,
    `TwnShipyardSumNotify` 100%, `TwnShipyardButtonNotify` 68.26%).
    `TWN_TRADE::BuildGoodsOverlay` 93.64%, `DrawTradeInfo` 100%,
    `ResetTradeMode` 95.30%. Remaining float/scheduling
@@ -316,3 +316,15 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   reference sequence. `TWN_UI_MANAGER::UiUpdate` is now **100.00%**;
   re-measured TOWN Accuracy/Progress **86.43% / 86.43%**, Implemented 210/210,
   perfect function rows 117/210, `.text` parity `0x1863a`, `datacmp` 860/0.
+
+## `TWN_ShipyardEditBuyNotify` exact match (2026-12-22)
+
+- REA IDA disassembly `0x10007860` reloads `[esi+0x10]` (`m_rect.top`) after
+  `MeasureText` for the vertical-centering subtraction, while the earlier
+  `rectTop` local is stored on the stack and reused in the draw loop. Our
+  source used `rectTop` in the centering expression, so VC6 kept the snapshot
+  in `edi` and omitted the reload (`sub ecx, edi`).
+- Using `edit->m_rect.top` directly in the `yOffset` expression restored the
+  reference load sequence. `TWN_ShipyardEditBuyNotify` is now **100.00%**;
+  re-measured TOWN Accuracy/Progress **86.44% / 86.44%**, Implemented 210/210,
+  perfect function rows 118/210, `.text` parity `0x1863a`, `datacmp` 860/0.

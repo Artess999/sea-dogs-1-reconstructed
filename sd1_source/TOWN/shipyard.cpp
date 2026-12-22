@@ -1744,7 +1744,7 @@ void __fastcall TWN_ShipyardEditBuyNotify(TWN_TEXTPANEL *edit, TWN_SHIPYARD *sel
     int rectTop = edit->m_rect.top;
     g_townFont->MeasureText(edit->m_fontName, edit->m_fontSize, 0, g_strAbcd_2, 0, &lineHeight);
 
-    int yOffset = static_cast<int>((edit->m_rect.bottom - edit->m_lineCount * lineHeight - rectTop) * 0.5f);
+    int yOffset = static_cast<int>((edit->m_rect.bottom - edit->m_lineCount * lineHeight - edit->m_rect.top) * 0.5f);
     for (int i = edit->m_topLine; i < edit->m_visibleLines + edit->m_topLine; ++i)
     {
         if (i < edit->m_lineCount)
