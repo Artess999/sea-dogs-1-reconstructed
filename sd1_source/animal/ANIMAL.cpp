@@ -77,8 +77,7 @@ dword ANIMAL::Init(void *api)
     m_handle = (long)((VAPI *)m_api)->LoadResourceByName(1, "albatros.cff");
     if (m_handle >= 0)
     {
-        m_radius = m_renderService->GetBounds(reinterpret_cast<const float &>(m_handle), PointerBitsToFloat(m_boundsB),
-                                              PointerBitsToFloat(m_boundsA));
+        m_radius = m_renderService->GetBounds(m_handle, m_boundsB, m_boundsA);
         memset(unk_128, 0, 0x0C);
     }
 

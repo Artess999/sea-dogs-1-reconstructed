@@ -31,7 +31,7 @@ public:
     virtual dword IsInstanceVisible(dword coreItemId);                                        // +0x40
     virtual float GetInstanceDistance(dword coreItemId, float);                               // +0x44
     virtual long CheckObjectState(dword, dword, dword);                                       // +0x48
-    virtual float GetBounds(float indexArg, float outAArg, float outBArg);                    // +0x4C
+    virtual float GetBounds(dword handle, float *outA, float *outB);                          // +0x4C
     virtual long GetFrameCount(dword index);                                                  // +0x50
     virtual long GetTrack(dword outKeyBase, dword outKeyBase2, dword index, dword subIndex);  // +0x54
     virtual float GetAnimTime(float indexArg);                                                // +0x58

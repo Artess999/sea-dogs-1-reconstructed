@@ -1,7 +1,7 @@
-# animal - first round record
+# animal - closed record
 
-Status: **IN PROGRESS** (2026-12-13). 15 module functions, all implemented,
-`reccmp --nolib` reads Accuracy **99.52%**, Progress **99.52%**, Implemented
+Status: **CLOSED** (2026-12-22). 15 module functions, all implemented,
+`reccmp --nolib` reads Accuracy **100.00%**, Progress **100.00%**, Implemented
 **15/15**. `datacmp` 0
 variables / 0 issues, `verexp` empty, three vtables 100, Rich set identical
 including counts (`COMPILER-MATCH`). `.text` `0x4672`, `.rdata` `0x8bf` and
@@ -11,20 +11,18 @@ structure-only starts, and no `code` / `unclassified` span inside the module
 range `0x10001000 .. 0x10001610` (every span in the range is `padding`; the 32
 unexplained spans all start at `0x100035c7` or later, in the CRT region).
 
-The one open raw row is `ANIMAL::Init` (current report 92.77%).
-
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.52%**, Progress **99.52%**, Implemented 15/15 |
-| rows below 100 | `ANIMAL::Init` 0.9277 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 15/15 (all rows raw 100) |
+| rows below 100 | none |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
 | `.text` / `.rdata` / `.data` | `0x4672` / `0x8bf` / `0xd20` - identical to the reference |
 | `.reloc` | ours `0x584`, reference `0x588` |
-| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts, `COMPILER-MATCH` |
+| toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`, target flag `/Ow`; Rich identical including counts, `COMPILER-MATCH` |
 | `build_debug_vc6.py` | `.text 0x4672 bytes on both sides` |
 | structure audit | `gap-unexplained` 0, 0 strong structure-only starts, module range all `padding`/instruction |
 
@@ -39,19 +37,19 @@ module body.
 |---|---|---|---|
 | 0x10001000 | `ANIMAL_BASE` constructor (69 B) | `??0ANIMAL_BASE@@QAE@XZ` | 100 |
 | 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001060 | `xor eax,eax; ret 8` | `?f4@Entity@@UAEKKK@Z` (ICF survivor) | 100 |
-| 0x10001070 | `xor eax,eax; ret 4` | `?Realize@Entity@@UAEKK@Z` (ICF survivor) | 100 |
-| 0x10001080 | `xor eax,eax; ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001060 | `xor eax,eax; ret 8` | `?Realize@Entity@@UAEJKJ@Z` (ICF survivor) | 100 |
+| 0x10001070 | `xor eax,eax; ret 4` | `?Execute@Entity@@UAEKK@Z` (ICF survivor) | 100 |
+| 0x10001080 | `xor eax,eax; ret 0Ch` | `?ProcessMessage@Entity@@UAEKKKK@Z` | 100 |
 | 0x10001090 | deleting destructor (all three tables) | `??_GANIMAL@@UAEPAXI@Z` / `??_GEntity` | 100 |
 | 0x100010b0 | `m_flags = 0x10`, return 1 | `?Init@ANIMAL_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | six dwords into `+0x140` | `?Set6@ANIMAL_BASE@@UAEKKKKKKK@Z` | 100 |
+| 0x100010c0 | six dwords into `+0x140` | `?SetAllValues@ANIMAL_BASE@@UAEKKKKKKK@Z` | 100 |
 | 0x10001110 | `m_pos[index] = value` | `?SetValue@ANIMAL_BASE@@UAEKKM@Z` | 100 |
-| 0x10001130 | `xor eax,eax; ret 4` | `?Realize@ANIMAL_BASE@@UAEKK@Z` | 100 |
-| 0x10001140 | `mov eax,1; ret 8` | `?f4@ANIMAL_BASE@@UAEKKK@Z` | 100 |
+| 0x10001130 | `xor eax,eax; ret 4` | `?Execute@ANIMAL_BASE@@UAEKK@Z` (ICF survivor) | 100 |
+| 0x10001140 | `mov eax,1; ret 8` | `?Realize@ANIMAL_BASE@@UAEJKJ@Z` | 100 |
 | 0x10001150 | `CreateEntity`, `new 0x1C0`, `char *` argument | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001180 | `Init` (470 B) | `?Init@ANIMAL@@UAEKPAX@Z` | 99.15 effective |
-| 0x10001360 | `Realize` (581 B) | `?Realize@ANIMAL@@UAEKK@Z` | 100 |
-| 0x100015b0 | `ProcessMessage` (95 B) | `?ProcessMessage@ANIMAL@@UAEKPAUMESSAGE@@@Z` | 100 |
+| 0x10001180 | `Init` (470 B) | `?Init@ANIMAL@@UAEKPAX@Z` | 100 |
+| 0x10001360 | `Execute` (581 B) | `?Execute@ANIMAL@@UAEKK@Z` | 100 |
+| 0x100015b0 | `ProcessMessage` (95 B) | `?ProcessMessage@ANIMAL@@UAEKPAE@Z` | 100 |
 
 Vtables: **0x10006098** `ANIMAL_BASE` (11 slots), **0x100060c4** `Entity`
 (9 slots), **0x100060e8** `ANIMAL` (11 slots), all 100.
@@ -67,7 +65,7 @@ which VC6's ICF ignores).
   shape, but the body ignores the argument.
 - **Object 0x1C0.** The base class is byte-for-byte the `FIRE2_BASE` prefix
   (0x158): `+0x0C` flags, `+0x10` the `albatros.cff` handle, `+0x84`..`+0x0C3`
-  and `+0x104`..`+0x10F` cleared by the constructor, the v19 output at
+  and `+0x104`..`+0x10F` cleared by the constructor, the `GetBounds` output at
   `+0x110`/`+0x11C`, `+0x128` cleared dwords, `+0x134` the texture scale, the
   position triple at `+0x140` and the orientation triple at `+0x14C` (the second
   vector's y is the swim heading, `+0x150`).
@@ -81,25 +79,27 @@ which VC6's ICF ignores).
   speed `+0x1AC`, the turn rate `+0x1B0` and the api/service pair
   `+0x1B4`/`+0x1B8`/`+0x1BC`.
 - **`Init`** stores the api, sets `m_flags = 0x12`, takes two services
-  (`v59(v50(2))` into `+0x1B8`, `v59(v50(3))` into `+0x1BC`; the second guard
+  (`VAPI::GetService(GetLayerId(), 2)` into `+0x1B8`,
+  `VAPI::GetService(GetLayerId(), 3)` into `+0x1BC`; the second guard
   re-tests `m_renderService`, a copy-paste duplicate the reference keeps), loads
-  `albatros.cff` through `VAPI::v06(1, name)`, and on a valid handle takes
-  `SERVICE::v19(handle, m_11C, m_110)` into `+0x134` and clears `m_128`.
+  `albatros.cff` through `VAPI::LoadResourceByName(1, name)`, and on a valid
+  handle takes `SERVICE::GetBounds(handle, m_boundsB, m_boundsA)` into
+  `+0x134` and clears `unk_128`.
   Then the fixed block, then four `rand()` draws: forward speed
   `rand*0.00025*(1/32767)+0.00015`, turn rate `rand*(0.002/32767)-0.001`,
   `y = (rand%30)*0.1+2.0`, and the turn rate is overwritten by
   `rand*0.0002*(1/32767)` after the home x/z are cleared.
-- **`Realize`** steps the 100 ms clock; each tick increments the frame
+- **`Execute`** steps the 100 ms clock; each tick increments the frame
   unconditionally and wraps it to 1 when `m_handle >= 0 && frame >= m_158`.
   A 1-in-4096 `rand() & 0xFFF == 0xFFF` spawns the `"seal"` decal through
-  `m_secondaryService->v01("seal", &vec, 0)` from `+0xB4` (a **copy** of the vector is
-  passed; see Residues). The drift timer re-randomises the interval
+  `m_secondaryService->PlaySoundByName("seal", &vec, 0)` from `+0xB4` (a
+  **copy** of the vector is passed). The drift timer re-randomises the interval
   `rand()*10000/32767+10000`, the heading drift
   `rand*(0.02/32767)-0.01` and the height target `rand*(1.5/32767)+0.5`.
-  `step = (float)delta * m_1AC`; the x/z are advanced along the heading with
+  `step = (float)delta * m_forwardSpeed`; the x/z are advanced along the heading with
   `sin`/`cos`, the height moves `0.001` per call toward the target, x/z are
   clamped to home `+-10.0`, and the heading advances by
-  `(float)delta * m_1B0 + m_188`.
+  `(float)delta * m_turnRate + m_headingDrift`.
 - **`ProcessMessage`** returns -1 on a null message; for `head.type == 0x0E` it
   stores message `+0x10` into the home x and current x, and `+0x14` into the
   home z and current z (`m_pos.x = m_18C = value`, so home is written first).
@@ -123,11 +123,13 @@ which VC6's ICF ignores).
 
 ## Residues
 
-1. **`ANIMAL::Init` 0.9277 (current report).** Every instruction has a counterpart;
-   the only difference is the `m_flags = 0x12` store. The reference places it
-   between `push 2` and the `v50` call (inside the argument setup), ours emits
-   it before the vtable load. Neither statement order nor a split service
-   expression moved it; the scheduler decides.
+None. `ANIMAL::Init` has no diff: the target row carries `/Ow`
+("assume cross-function aliasing", the VC6 alias-analysis flag used by the
+other scheduling-sensitive targets), which lets the scheduler place the
+`m_flags = 0x12` store between `push 2` and the `GetLayerId` call exactly as
+the reference does. `SERVICE::GetBounds` uses the semantic
+`(dword handle, float *outA, float *outB)` signature instead of the erroneous
+float-parameter cast view from the earlier naming pass.
 
 ## Gotchas
 
