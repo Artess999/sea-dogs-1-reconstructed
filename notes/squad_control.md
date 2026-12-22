@@ -149,6 +149,18 @@ Notable structural causes:
 - `SQC_SHIP_INFO::Init` / `SQC_ACTION_ICON::Setup` / `SQC_COMMAND::Setup`:
   reference frame sizes now match; remaining differences are argument-pack
   register choices and the order/place of the outgoing RECT temporaries.
+- `SQC_ACTION_ICON::Draw` (90.72%): both `SetupEx` branches, the merged
+  `SetColor` constant push and the trailing `SetRect` are instruction-identical;
+  only the prologue/epilogue allocation differs. The reference keeps `m_active`
+  out of `esi` until after zeroing `eax`/`edx` from `esi`, spills `0` to
+  `[esp+0x14]`/`[esp+0x18]`/`[esp+0x1c]`, compares `esi` against the zero in
+  `ebx`, and reloads the spilled `srcRect.top` in the else branch; our compile
+  loads `m_active` early into `esi`, rematerializes the zeros with `xor`, and
+  uses `test esi, esi`. Tried RECT declaration order, aggregate/partial/field
+  initializers, local aliases/caches and optimization-flag variants in a
+  scratch TU: the reference shape is a VC6 C2 register-allocation /
+  rematerialization tie-break over the same statements, not a missing
+  statement or handler.
 - `ICON_HP::Update` / `ICON_HP::Setup` / `SQC_QUAD::Setup` / `SetRect`:
   x87 spill order and FP expression scheduling; the `SetupEx` struct-RECT
   fixes from pass2 removed the semantic field-store mismatch.
