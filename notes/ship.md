@@ -1,10 +1,9 @@
 # SHIP - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-19, third pass: source-shape refinements
-on top of the pass-2 full branch/field/call reconstruction; reccmp closure
-not reached yet). All **58/58** reccmp function rows are implemented/matched
-at row level (`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is
-**82.10%**; `datacmp` **171 variables / 0 issues**; empty `verexp`; all
+Status: **IN PROGRESS** (reccmp closure not reached yet). All **58/58** reccmp
+function rows are implemented/matched at row level (`Implemented 100.00%`);
+reccmp `--nolib` Accuracy/Progress is **82.20%**; `datacmp` **171 variables /
+0 issues**; empty `verexp`; all
 **5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
 The target remains IN PROGRESS until reccmp closure. The rows below 100% are
 compiler shape/scheduling residues, not unfinished branches: every module
@@ -15,8 +14,8 @@ placeholder comments, no simplified paths).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **82.10%**, Progress **82.10%**, Implemented **100.00% (58 / 58)** |
-| exact/inspected rows | 35 function rows raw 100% + all 5 vtable rows raw 100% (40 rows total); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record, VecDivide, SHIP Execute/f4, `SHIP::IsMode`, PLAYER::UpdateExperienceFor, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
+| `reccmp --nolib` | Accuracy **82.20%**, Progress **82.20%**, Implemented **100.00% (58 / 58)** |
+| exact/inspected rows | 36 function rows raw 100% + all 5 vtable rows raw 100% (41 rows total); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record/Open, VecDivide, SHIP Execute/f4, `SHIP::IsMode`, PLAYER::UpdateExperienceFor, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
 | `reccmp-datacmp --all --verbose` | **171 variables, 0 issues** (all module strings, mutable globals, BSS buffers and `flt_1001E844[16]`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `SHIP_BASE` `0x1001b0e0`, `Entity` `0x1001b10c`, `SHIP_IDF` `0x1001b21c`, `SHIP` `0x1001b338`, `SHIP_MID` `0x1001b378` |
@@ -221,7 +220,6 @@ as an excuse to omit logic.
 | 0x10002c20 | SHIP_FindDelimiter | 45.45% | semantics complete; reference uses a pointer-mutating single-exit match loop, our clean structured loops differ in branch/local shape |
 | 0x10002dd0 | SHIP_PATH::ResolveIni | 53.38% | full substitution/INI loop/copy logic present; reference spills `this` and uses a different key-copy register/branch layout |
 | 0x10002fd0 | SHIP_IDF::`scalar deleting destructor' | 37.50% | body matches destructor semantics, but VC6 emits a call to out-of-line `~SHIP_IDF` (100%) instead of duplicating it; inline header destructor made this row 100% but eliminated the standalone destructor row and altered `SHIP::~SHIP`, so out-of-line is kept |
-| 0x100030c0 | SHIP_IDF::Open | 94.44% | full handle/read/index/name/cache logic; compiler branch layout around the null-handle return differs |
 | 0x10003590 | PLAYER::TakeGoods | 94.34% | loop/null/range/goods branches present; register/loop shape differs |
 | 0x10003620 | PLAYER::UpdateExperience | 53.40% | calendar/rank/reputation logic present; VC6 peeled/constant-folded the first step and reordered the reputation branch layout |
 | 0x10003780 | PLAYER::ApplyDamage | 62.34% | all hull/crew/type-2/clamp/ratio/return branches present; source-shape/register order differs |

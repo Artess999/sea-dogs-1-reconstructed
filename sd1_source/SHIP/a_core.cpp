@@ -188,11 +188,11 @@ int SHIP_IDF::Open(const char *fileName)
     if (fileHandle == (HANDLE)-1)
         return 0;
     if (!fileHandle)
-        return 0;
+        goto fail;
     SetFilePointer(fileHandle, 0, 0, 0);
     DWORD bytesRead;
     if (!ReadFile(m_file, &unk_header04, 0x0Cu, &bytesRead, 0))
-        return 0;
+        goto fail;
     if (!LoadIndex())
         return 0;
     strcpy(m_fileName, fileName);
@@ -200,6 +200,8 @@ int SHIP_IDF::Open(const char *fileName)
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;
+fail:
+    return 0;
 }
 
 void SHIP_IDF::Close()
