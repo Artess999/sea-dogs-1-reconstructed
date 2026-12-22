@@ -42,9 +42,9 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1565a bytes on both sides` |
-| reccmp Accuracy | **87.99%** |
-| reccmp Progress | **87.99%** |
+| `build_debug_vc6.py` `.text` parity | `0x1566a bytes on both sides` |
+| reccmp Accuracy | **88.21%** |
+| reccmp Progress | **88.21%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
 | perfect function rows | 118 of 196 |
@@ -269,6 +269,15 @@ slots. Largest remaining causes:
   `RansackShipExchange::SwapShips` 66.54%, `RansackButton::Setup` 66.67%,
   `RansackDrawText` 66.77%, `RansackTransferShopDescNotify` 67.32%: body logic
   verified; remaining diff is register/temporary scheduling.
+- `RansackTransferShipDescNotify` 98.04%: `lineHeight` is left uninitialized
+  (the measure call writes it), the `yOffset` subtraction reloads
+  `panel->m_rect.top`, and `top` is spilled before the measure call. The only
+  remaining diff is the loop-tail `m_topLine + m_visibleLines` add: the
+  reference loads `m_topLine` into EAX and `m_visibleLines` into EDX, while our
+  build swaps the two loads/registers. The cost-sort hash orders the two
+  same-base memory operands by displacement (`m_visibleLines` first), and the
+  source order does not change it; behaviour and all other instructions match.
+  Noted as a compiler cost-sort operand-order residue.
 - `RansackPath` getters `GetIntList` 69.57%, `GetKeyInto` 71.04%,
   `GetRectKey` 72.20%, `ReadKey` 79.60%, `GetKey` 82.08%: loop counter hoisting
   and call-order experiments are at their best observed shapes; remaining diff
@@ -368,7 +377,7 @@ slots. Largest remaining causes:
 | 90.91% | 0x1000ddd0 | RansackEditBox::Reset |
 | 91.53% | 0x1000ebf0 | RANSACK_UI_MANAGER::UiAdd |
 | 91.80% | 0x10002340 | RansackEntity::~RansackEntity |
-| 93.14% | 0x1000a520 | RansackTransferShipDescNotify |
+| 98.04% | 0x1000a520 | RansackTransferShipDescNotify |
 | 93.75% | 0x1000e430 | RansackLoadImage |
 | 94.29% | 0x1000de10 | RansackEditBox::Setup |
 | 99.69% | 0x100031e0 | RansackParseFormat |
