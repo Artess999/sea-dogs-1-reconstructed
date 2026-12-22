@@ -3,15 +3,15 @@
 Status: **IN PROGRESS** (second rework pass complete, reccmp closure pending).
 All 41 module bodies and the module's `.data`/`.bss` globals are reconstructed
 in clean VC6 C++; `reccmp --nolib` reports **Implemented 100.00% (41/41)**,
-Accuracy and Progress **98.52%**. Thirty-seven rows plus three vtables are
-exact; the four remaining rows are compiler tie-breaks (scheduling/register/
+Accuracy and Progress **98.74%**. Thirty-eight rows plus three vtables are
+exact; the three remaining rows are compiler tie-breaks (scheduling/register/
 stack-slot choices), not missing statements, handlers or bodies.
 
 ## Numbers
 
 | check | result |
 |---|---|
-| `reccmp --nolib` | Implemented **100.00% (41/41)**; Accuracy **98.52%**; Progress **98.52%** |
+| `reccmp --nolib` | Implemented **100.00% (41/41)**; Accuracy **98.74%**; Progress **98.74%** |
 | `reccmp-datacmp --all --verbose` | **351 variables, 0 issues** (`asc_1000EE48` is now a `STRING` marker for the `.dlt` literal at 0x1000ee48) |
 | `reccmp-verexp` | empty (no version-export mismatches) |
 | `reccmp-vtable` | **3 vtables, 100% match** (`IDF` 0x1000d0c8, `TACTIC` 0x1000d0d0, `Entity` 0x1000d120) |
@@ -53,7 +53,6 @@ Cflags added for `TOOLS_TACTIC` in `tools/recon/targets.json`:
 |---|---|---|---|
 | 0x10003210 | `TACTIC::DrawShips` | 71.27% | FPU/x87 expression scheduling and stack-slot local layout (switches/arrays); double intermediates, `qpts` array, marker array order and inline Y-first transform now match; remaining `ry`/scale/px store order and scalar slot permutation are compiler tie-breaks. |
 | 0x100037a0 | `TACTIC::f4` | 87.68% | FPU stack ordering in the marker transform and stack-argument setup for the final `InitQuad` call; local array stack-slot order (`arrA`/`arrB` vs reference) and x87 operand order remain; behavior complete. |
-| 0x100021a0 | `TACTIC::Init` | 90.71% | zero-register choice (`eax`/`ebx`) for global/field initialization and one vertex-loop store schedule; vertex-loop field order was reworked to match the reference base displacement (`ecx+0xc`); behavior complete. |
 | 0x10002400 | `TACTIC::OnMouseMove` | 89.51% | x/y `__ftol` conversion order (reference converts x first; our argument evaluation converts y first), `fcomp`/`fpatan` scheduling, and `edi` save/restore placement; angle math and NaN/zero paths match. |
 
 All other bodies are 100% in reccmp (`BuildSaveBlock` and `LoadTactic` show
@@ -98,10 +97,14 @@ as `100.00%*` in the CLI rounded display; raw JSON matching is 0.9960 /
   the reference `.data` symbol, and the annotation at that address became
   `// STRING: TOOLS_TACTIC 0x1000ee48`. `datacmp` is now 351 variables / 0
   issues.
-- `Init` raised 87.73 -> 90.71 by reordering the vertex-loop field stores to
-  `back, v, color, u`, which makes the compiler anchor the loop pointer at
-  `[ecx+0xc]` like the reference; the zero-initialization register choice and
-  one remaining store order are still residues.
+- `Init` closed to 100 by replacing the individual zero stores with
+  `memset(&g_mapPixelDataSize, 0, 20)` (the five globals are explicitly
+  zero-initialized in `a_data.cpp` so VC6 lays them out contiguously in
+  reference order), reproducing the `xor eax, eax` global-zero register, and
+  by using direct `m_sectors[sectorIndex * 3 + ...]` indexing with the
+  reference field store order (`color, back, v, u`). This reproduces the
+  vertex-loop pointer anchor at `[ecx+0xc]` and the outer `inc edi` /
+  `add ecx, 0x60` update order.
 - Tried and reverted: swapping the local array declarations/roles in `f4`
   (stack-slot permutation not resolved), local cast/alias variants for the
   `OnMouseMove` `IsInside` call (the `__ftol` evaluation order remains

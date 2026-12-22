@@ -27,13 +27,9 @@ dword TACTIC::Init(void *api)
     m_visible = 1;
     g_api->GetScreenSize(&g_screenWidth);
 
-    g_mapPixelDataSize = 0;
-    unk_fbe4 = 0;
-    unk_fbe8 = 0;
-    unk_fbec = 0;
+    memset(&g_mapPixelDataSize, 0, 20);
     m_fortCount = 0;
     m_nationCount = 0;
-    g_drawScale = 0;
     m_mapTexture = (dword)-1;
     g_started = 0;
     g_api->SetWatcher(1, m_id, 2);
@@ -42,40 +38,37 @@ dword TACTIC::Init(void *api)
     radius = radius * 13.25f;
     radius = radius * 0.01f;
 
-    TEXTURED_FACE *cell = m_sectors;
     for (int sectorIndex = 0; sectorIndex < 64; ++sectorIndex)
     {
         float angle = (float)sectorIndex * 0.098174773f;
         for (int vertexIndex = 0; vertexIndex < 3; ++vertexIndex)
         {
-            cell[vertexIndex].back = 0xFF000000;
-            cell[vertexIndex].v = 0.5f;
-            cell[vertexIndex].color = 0x00FFFFFF;
-            cell[vertexIndex].u = 0.99999f;
+            m_sectors[sectorIndex * 3 + vertexIndex].color = 0x00FFFFFF;
+            m_sectors[sectorIndex * 3 + vertexIndex].back = 0xFF000000;
+            m_sectors[sectorIndex * 3 + vertexIndex].v = 0.5f;
+            m_sectors[sectorIndex * 3 + vertexIndex].u = 0.99999f;
         }
 
         double cosStart = cos(angle);
 
-        cell[0].x = 0.0f;
-        cell[0].y = 0.0f;
-        cell[0].a = 0.0f;
-        cell[0].b = 0.0f;
+        m_sectors[sectorIndex * 3 + 0].x = 0.0f;
+        m_sectors[sectorIndex * 3 + 0].y = 0.0f;
+        m_sectors[sectorIndex * 3 + 0].a = 0.0f;
+        m_sectors[sectorIndex * 3 + 0].b = 0.0f;
 
-        cell[1].x = (float)(radius * cosStart);
+        m_sectors[sectorIndex * 3 + 1].x = (float)(radius * cosStart);
         double sinStart = sin(angle);
-        cell[1].y = (float)(radius * sinStart);
-        cell[1].a = (float)(cosStart * 0.5);
-        cell[1].b = (float)(sinStart * 0.5);
+        m_sectors[sectorIndex * 3 + 1].y = (float)(radius * sinStart);
+        m_sectors[sectorIndex * 3 + 1].a = (float)(cosStart * 0.5);
+        m_sectors[sectorIndex * 3 + 1].b = (float)(sinStart * 0.5);
 
         angle += 0.098174773f;
         double cosEnd = cos(angle);
-        cell[2].x = (float)(radius * cosEnd);
+        m_sectors[sectorIndex * 3 + 2].x = (float)(radius * cosEnd);
         double sinEnd = sin(angle);
-        cell[2].y = (float)(radius * sinEnd);
-        cell[2].a = (float)(cosEnd * 0.5);
-        cell[2].b = (float)(sinEnd * 0.5);
-
-        cell += 3;
+        m_sectors[sectorIndex * 3 + 2].y = (float)(radius * sinEnd);
+        m_sectors[sectorIndex * 3 + 2].a = (float)(cosEnd * 0.5);
+        m_sectors[sectorIndex * 3 + 2].b = (float)(sinEnd * 0.5);
     }
 
     m_selectedShipIndex = -1;
