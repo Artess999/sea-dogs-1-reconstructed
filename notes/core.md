@@ -296,6 +296,18 @@ placements.  Source/flag permutations (`/G3`..`/G5`, `/Ow`, `/Ob*`, `/GX-`,
 `/G6` change the schedule only by also changing frame/other code.  No missing
 instruction, call or handler remains.
 
+Recheck: the same three moved loads remain under declaration-order/scope
+permutations, local/parameter renames, signed/unsigned/const types, NULL/
+sizeof/operator-form rewrites, pointer aliases, inlined helpers/macros and
+separate ReadFile-vs-WriteFile result locals (the last ones change the frame).
+The full C1/C2 `/Od /Og` option grid and `/O2`/`/Ox` with `/Oa`, `/Ow`,
+`/Ob0`..`/Ob2`, `/G3`..`/G5`, `/Gx-`, `/Oy` likewise reproduce the same three
+placements; `/Oy-` and `/G6` change more of the frame/body.  The C1 `/Od`
+name-hash frame-order probe explains why local names never move slots here
+(the current two local slots already match the reference), and the C2
+push-store memory-edge rule above keeps the tuple order fixed, so the 97.52%
+row is a pure compiler scheduling tie-break with no behavioral difference.
+
 ## CORE_IDF::Open functional identity and naming recheck (2026-12-22)
 
 REA IDA at `0x1000D8B0` (asm + pseudocode) confirms the whole body: `CreateFileA`
