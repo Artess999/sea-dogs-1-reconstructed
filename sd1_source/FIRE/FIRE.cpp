@@ -157,8 +157,7 @@ long FIRE::Realize(dword, long)
         {
             int frameIndex = (int)(p->lifeRatio * 12.0f);
 
-            m_service->DrawGridSprite(p->pos.x, reinterpret_cast<dword &>(p->pos.y), p->pos.z, 0.07f, m_handle, 1.0f, 4,
-                                      4, frameIndex);
+            m_service->DrawGridSprite(p->pos.x, p->pos.y, p->pos.z, 0.07f, m_handle, 1.0f, 4, 4, frameIndex);
         }
     }
 

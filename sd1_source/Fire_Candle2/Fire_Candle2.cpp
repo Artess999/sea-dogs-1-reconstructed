@@ -217,9 +217,9 @@ long FIRE_CANDLE2::Realize(dword delta, long)
 
     for (particleIndex = 0; particleIndex < (long)m_spawnedCount; ++particleIndex)
     {
-        m_renderer->DrawGridSprite(
-            m_points[particleIndex].x, reinterpret_cast<dword &>(m_points[particleIndex].y), m_points[particleIndex].z,
-            0.15f, m_textureHandles[m_state[particleIndex].textureIndex], 1.0f, 4, 4, m_state[particleIndex].frame);
+        m_renderer->DrawGridSprite(m_points[particleIndex].x, m_points[particleIndex].y, m_points[particleIndex].z,
+                                   0.15f, m_textureHandles[m_state[particleIndex].textureIndex], 1.0f, 4, 4,
+                                   m_state[particleIndex].frame);
     }
 
     m_renderer->SetRenderState(0x0E, 1);

@@ -756,7 +756,7 @@ public:
     {
     }
 
-    virtual void DrawGridSprite(float x, dword y, float z, float size, dword layer, float alpha, dword columns,
+    virtual void DrawGridSprite(float x, float y, float z, float size, dword layer, float alpha, dword columns,
                                 dword rows, dword frame)
     {
     }
@@ -929,7 +929,7 @@ public:
     long GetTextureDesc(dword index);
     void SetRenderStateBlock(dword, dword, dword, dword, dword, dword, dword, dword);
     void DrawClippedPolygon(dword textureId, dword verts, dword mode);
-    void DrawGridSprite(float x, dword y, float z, float size, dword layer, float alpha, dword columns, dword rows,
+    void DrawGridSprite(float x, float y, float z, float size, dword layer, float alpha, dword columns, dword rows,
                         dword frame);
     void DrawProjectedTriangles(dword verts, dword textureId);
     void DrawMesh(dword mesh);

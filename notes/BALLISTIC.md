@@ -229,7 +229,7 @@ gates the coordinator bit-1 query; `+0x534` is a 4-char code compared as a dword
   sets `m_handle=-1`, emits 0xB4 cleanup and returns 1; otherwise stores
   `pos` to `m_value[0..2]`, calls `m_trail.Add(delta,pos)` when `m_16B` and
   returns 1.
-- **Realize**: exact reference states/calls (the cloud `DrawGridSprite` call uses local `BALLISTIC_SERVICE_VIEW` to keep the slot's `float` y argument; the shared `SERVICE` spells it `dword`). When `m_168`: states
+- **Realize**: exact reference states/calls. When `m_168`: states
   `(0x0F,0)/(0x1B,1)/(0x13,2)/(0x14,4)` if `m_2B4` else `(0x0F,1)/(0x1B,0)`,
   then `(0x0E,0)/(0x07,1)`, `v11(m_value[0..2],0.015f,m_164,1.0f,1,1,0)`,
   restore `(0x0F,0)/(0x1B,0)/(0x0E,1)/(0x07,1)`. If `m_169`:

@@ -6,14 +6,14 @@ module bodies implemented and matched (`Implemented == function_count`);
 PE structural audit clean in the module range. Fourteen function rows and all
 three tables are exact, one (`RAIN::Init`) is raw 99.21% / effective 100.00%*;
 the remaining three rows are register/scheduling/stack-layout residues with
-every reference operation present (`RAIN::Realize` 75.71, `RAIN::Execute` 79.68,
+every reference operation present (`RAIN::Realize` 82.76, `RAIN::Execute` 79.68,
 `RAIN::DrawDrops` 34.54).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.88%**, Progress **93.88%**, Implemented **18 / 18** (`function_count` 18) |
+| `reccmp --nolib` | Accuracy **94.28%**, Progress **94.28%**, Implemented **18 / 18** (`function_count` 18) |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues** (`?$S1@?1??DrawDrops@RAIN@@QAEXXZ@4EA` at `0x1004a1e8` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%** (`0x10007098`, `0x100070c4`, `0x100070e8`) |
@@ -76,10 +76,10 @@ reference).
 | 0x10001150 | 81 | `CreateEntity`: `new RAIN` (`0x60D4`), inlined ctor stores | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x100011b0 | 63 | `RAIN` scalar deleting destructor (handle release via service v03(handle,0)) | `??_GRAIN@@UAEPAXI@Z` (also `??_ERAIN`) | 100 |
 | 0x100011f0 | 395 | `RAIN::Init` (contexts 2/3, view, sea, `spl_rain.tf`/`cloud.tf`, 100 drops, sound `"rain"`) | `?Init@RAIN@@UAEKPAX@Z` | **99.21** (100.00*) |
-| 0x10001380 | 266 | `RAIN::f4`: draw drops, five render states, splash billboards via v11, restore states | `?f4@RAIN@@UAEKKK@Z` | **82.76** |
-| 0x10001490 | 1701 | `RAIN::DrawDrops`: guard/atexit, build 8 verts + 4 tris per drop into static buffers, submit mesh | `?DrawDrops@RAIN@@QAEXXZ` | **34.22** |
+| 0x10001380 | 266 | `RAIN::Realize`: draw drops, five render states, splash billboards via v11, restore states | `?Realize@RAIN@@UAEJKJ@Z` | **82.76** |
+| 0x10001490 | 1701 | `RAIN::DrawDrops`: guard/atexit, build 8 verts + 4 tris per drop into static buffers, submit mesh | `?DrawDrops@RAIN@@QAEXXZ` | **34.54** |
 | 0x10001b40 | 1 | `$E2` local static `RAIN_DRAW_BUFFER` destructor | `$E2` (no SYMBOL) | 100 |
-| 0x10001b50 | 728 | `RAIN::Realize`: splash timers, 50 drops, 400 splashes (rand, view, sea height), drop/splash compaction | `?Realize@RAIN@@UAEKK@Z` | **79.68** |
+| 0x10001b50 | 728 | `RAIN::Execute`: splash timers, 50 drops, 400 splashes (rand, view, sea height), drop/splash compaction | `?Execute@RAIN@@UAEKK@Z` | **79.68** |
 | 0x10007098 | - | vtable `RAIN_BASE` (11 slots) | VTABLE | 100 |
 | 0x100070c4 | - | vtable `Entity` (9 slots) | VTABLE | 100 |
 | 0x100070e8 | - | vtable `RAIN` (11 slots) | VTABLE | 100 |
@@ -172,7 +172,7 @@ count*8, count*4}` passed to SERVICE::v13.
    between `push 2` and the `v50` call; ours emits it immediately before
    `mov edi,[ecx]`. Same instruction count (126), same frame, all calls/checks
    exact; only relative branch displacements follow the moved store.
-2. **`RAIN::f4` 82.76 (raw), 82 instructions vs 92, frame 0x24 vs 0x2C.** Direct
+2. **`RAIN::Realize` 82.76 (raw), 82 instructions vs 92, frame 0x24 vs 0x2C.** Direct
    `m_splashes[i]` field access removes the `RAIN_SPLASH` copy and raises the
    row from 81.52 to 82.76. Remaining difference is register/spill scheduling:
    reference loads and caches `y/z` into two stack words and keeps `x` in
@@ -185,7 +185,7 @@ count*8, count*4}` passed to SERVICE::v13.
    locals (80.00, frame 0x8, loads sunk differently). The reference's
    `y/z` stack copies are compiler spill materialisation of the direct form;
    our direct form has the same call, states, frame clamp and arithmetic.
-3. **`RAIN::DrawDrops` 34.22 (raw), 318 instructions vs 319.** Found the
+3. **`RAIN::DrawDrops` 34.54 (raw), 318 instructions vs 319.** Found the
    reference's source form: a local `RAIN_DROP drop = m_drops[i]` copy
    (12-byte stack copy, 3 `mov`s) and per-corner chained vector expressions
    `drop + view + MakeVec3(dx,dy,dz)` through inline non-mutating
@@ -224,7 +224,7 @@ count*8, count*4}` passed to SERVICE::v13.
    stack-frame/`this`-spill tie is not reachable through a further clean
    source change without dummy locals; the reference materialises the same
    temporary objects and schedule with a different register assignment.
-4. **`RAIN::Realize` 79.68 (raw), frame 0x24 vs 0x2C, 188 vs 191
+4. **`RAIN::Execute` 79.68 (raw), frame 0x24 vs 0x2C, 188 vs 191
    instructions.** Direct field writes to `m_splashes[m_splashCount]`
    remove the local `RAIN_SPLASH` copy and its two extra instructions (timer
    copy + store 0). The `dx` value is stored before the second `_rand` and

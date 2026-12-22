@@ -12,7 +12,7 @@ statement, call, branch and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.23%**, Progress **96.23%**, Implemented **35 / 35** (`function_count` 35) |
+| `reccmp --nolib` | Accuracy **96.74%**, Progress **96.74%**, Implemented **35 / 35** (`function_count` 35) |
 | `reccmp-datacmp --all --verbose` | **4 variables, 0 issues**: `s_firePhaseSpeed`, `g_fireFortTexture`, `g_soundService`, `g_log` - all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%** (`0x100080a8`, `0x100080d4`, `0x10008108`, `0x10008138`, `0x100081a8`) |
@@ -91,7 +91,7 @@ through a local typed `SMOKE_FIELD * data` cursor over the named union in
 | 0x10001970 | `CSmoke::Init` | `?Init@CSmoke@@QAEXMMMHPAMJKMM@Z` | **88.75** |
 | 0x10001a70 | `CSmoke::Transform` | `?Transform@CSmoke@@QAEXPAM@Z` | 100 |
 | 0x10001ad0 | `CSmoke::Update` | `?Update@CSmoke@@QAEXKMM@Z` | **92.27** |
-| 0x10001d10 | `CSmoke::Draw` | `?Draw@CSmoke@@QAEXPAVSERVICE@@@Z` | **82.07** |
+| 0x10001d10 | `CSmoke::Draw` | `?Draw@CSmoke@@QAEXPAVSERVICE@@@Z` | 100 |
 | 0x10001e90 | `CSmoke::SpawnParticle` | `?SpawnParticle@CSmoke@@QAEEHMM@Z` | **98.54** (100.00*) |
 | 0x100020d0 | `CreateEntity` - `new CSmokeContainer` (0x16064) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10002120 | `CSmokeContainer` scalar deleting destructor (32 clouds) | `??_GCSmokeContainer@@UAEPAXI@Z` | 100 |
@@ -184,10 +184,9 @@ following codegen ties:
    branches, calls and handlers are present; no payload-specialized
    `Entity` signature trick is used and `COMMON_H/entity.h` is
    unchanged from the common reconstruction.
-9. **`CSmoke::Draw` 82.07.** Current report score for the particle draw loop
-   using the shared `SERVICE *` parameter; the body still emits the
-   `DrawGridSprite`/state calls and the inner fire-fort draw. No statement,
-   call or branch is missing.
+9. **`CSmoke::Draw` 100.00.** Exact after the shared `SERVICE::DrawGridSprite`
+   signature was corrected to `float y`; the particle loop no longer needs a
+   bit-cast temporary for the y coordinate.
 
 "effective 100*" rows are reported with `*` by reccmp because only relative
 branch/segment offsets differ; the console prints 100.00% for them.

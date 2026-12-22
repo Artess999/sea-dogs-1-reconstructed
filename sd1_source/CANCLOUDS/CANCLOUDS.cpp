@@ -68,8 +68,8 @@ long CANCLOUDS::Realize(dword, long)
         {
             long frame = (long)((1.0f - particle->ratio) * 15.0f);
 
-            m_renderer->DrawGridSprite(particle->x + m_offsetX, FloatBitsToDword(particle->y + m_offsetY),
-                                       particle->z + m_offsetZ, particle->scale, g_texture, 1.0f, 4, 4, frame);
+            m_renderer->DrawGridSprite(particle->x + m_offsetX, particle->y + m_offsetY, particle->z + m_offsetZ,
+                                       particle->scale, g_texture, 1.0f, 4, 4, frame);
         }
     }
 

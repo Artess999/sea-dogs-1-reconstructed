@@ -104,7 +104,7 @@ long RAIN::Realize(dword, long)
         int splashFrame = (m_splashes[splashIndex].timer * 15) / 400;
         if (splashFrame > 15)
             splashFrame = 15;
-        m_service->DrawGridSprite(m_splashes[splashIndex].x, FloatBitsToDword(m_splashes[splashIndex].y + 0.01),
+        m_service->DrawGridSprite(m_splashes[splashIndex].x, m_splashes[splashIndex].y + 0.01,
                                   m_splashes[splashIndex].z, 0.015f, (dword)m_splashTexture, 0.0f, 4, 4, splashFrame);
     }
 

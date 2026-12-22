@@ -98,7 +98,7 @@ long FLY::Realize(dword, long)
     m_service->SetRenderState(0x0E, 0);
 
     for (dword particleIndex = 0; particleIndex < 32; ++particleIndex)
-        m_service->DrawGridSprite(m_particles[particleIndex].x, reinterpret_cast<dword &>(m_particles[particleIndex].y),
+        m_service->DrawGridSprite(m_particles[particleIndex].x, m_particles[particleIndex].y,
                                   m_particles[particleIndex].z, 0.02f, (dword)m_texture, 1.0f, 1, 1, 0);
 
     m_service->SetRenderState(0x0E, 1);

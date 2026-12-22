@@ -264,8 +264,8 @@ long FAKELS_GROUP::Realize(dword, long)
 
     for (long i = 0; i < m_pointCount; ++i)
     {
-        m_renderer->DrawGridSprite(m_points[i].x, reinterpret_cast<dword &>(m_points[i].y), m_points[i].z,
-                                   m_verticalOffset, m_texture, 1.0f, 4, 4, m_frame);
+        m_renderer->DrawGridSprite(m_points[i].x, m_points[i].y, m_points[i].z, m_verticalOffset, m_texture, 1.0f, 4, 4,
+                                   m_frame);
     }
 
     m_renderer->SetRenderState(0x0E, 1);

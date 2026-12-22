@@ -48,8 +48,7 @@ dword EXPLOSION_X_ITEM::Draw()
         if (p->lifeFraction < 1.0f)
         {
             int frame = (int)(p->lifeFraction * 12.0f);
-            m_service->DrawGridSprite(p->x, reinterpret_cast<dword &>(p->y), p->z, 0.07f, (dword)g_fireTexture, 1.0f, 4,
-                                      4, frame);
+            m_service->DrawGridSprite(p->x, p->y, p->z, 0.07f, (dword)g_fireTexture, 1.0f, 4, 4, frame);
         }
     }
     return 1;

@@ -61,11 +61,11 @@ void ENGINE_CORE_API::DrawClippedPolygon(dword textureId, dword verts, dword mod
                                                                (int)mode);
 }
 
-void ENGINE_CORE_API::DrawGridSprite(float x, dword y, float z, float size, dword layer, float alpha, dword columns,
+void ENGINE_CORE_API::DrawGridSprite(float x, float y, float z, float size, dword layer, float alpha, dword columns,
                                      dword rows, dword frame)
 {
-    ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawGridSprite(x, reinterpret_cast<float &>(y), z, size, (int)layer, alpha,
-                                                           (int)columns, (int)rows, (int)frame);
+    ViewAs<ENGINE_G12_RENDERER>(lpContext)->DrawGridSprite(x, y, z, size, (int)layer, alpha, (int)columns, (int)rows,
+                                                           (int)frame);
 }
 
 void ENGINE_CORE_API::DrawProjectedTriangles(dword verts, dword textureId)

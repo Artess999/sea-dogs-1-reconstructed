@@ -10,7 +10,7 @@ instruction order), and no statement is missing.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.66%** (93.66 rounded), Progress **93.66%**, Implemented 10/10 |
+| `reccmp --nolib` | Accuracy **95.87%**, Progress **95.87%**, Implemented 10/10 |
 | `datacmp --all` | 3 variables, 0 issues (`s_rand_scale`, `g_texture`, `g_eventData`) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -38,7 +38,7 @@ code is the prefix `0x10001000..0x100017d6`; `0x100017e0` is `??2`
 | 0x10001080 | `Init(api)` (247 B) | `?Init@CANCLOUDS@@UAEKPAX@Z` | 100 |
 | 0x10001180 | `f4(a,b)` — draw pass (312 B) | `?f4@CANCLOUDS@@UAEKKK@Z` | 100 |
 | 0x100012c0 | `ProcessMessage` (235 B) | `?ProcessMessage@CANCLOUDS@@UAEKPAUMESSAGE@@@Z` | 84.72 |
-| 0x100013b0 | `Realize(delta)` — spawn/update (1063 B) | `?Realize@CANCLOUDS@@UAEKK@Z` | 73.93 |
+| 0x100013b0 | `Execute(delta)` - spawn/update (1063 B) | `?Execute@CANCLOUDS@@UAEKK@Z` | 100 |
 
 `CreateEntity` is `new CANCLOUDS` (size `0x47C`); the base vtable at
 `0x100060C0` shares the Entity destructor and the three stubs. The derived
@@ -135,18 +135,6 @@ The event is **5 arguments** here: `VAPI_SEND_COMMAND_OF(m_api)(m_api, 0x0C, 0, 
    node vtable call uses `eax` where ours uses `edx` (and vice versa for the
    second call). The trig sequence, radius/angle math, wind formula and node
    slot offset match instruction for instruction.
-2. **`Realize` 73.93.** Every statement matches. The differences are compiler
-   tie-breaks: reference keeps `ebx` as the zero constant, `ebp` as delta and
-   spills `spawned` to `[esp+0x18]`, while ours swaps the callee-saved roles
-   (`ebp` zero, `esi` delta, `ebx` spawned/loop counter); the spawn-loop
-   induction pointer is biased to `m_particle[i].y` (`+0xB4`) in the reference
-   and to `.z` (`+0xB8`) in ours, shifting every field displacement by 4; the
-   three direction locals use x87 moves in the reference and integer moves in
-   ours; the counter/limit conversion scratch slots are swapped (`0x30/0x28`
-   vs `0x28/0x30`); and the first clamp compiles to the reference's
-   `fld st(0); fcom; ...` sequence vs our `fcom; ...; fld st(0)` ordering.
-   Same values on every path.
-
 ## Missed-method audit
 
 `blindspots --module CANCLOUDS`: 120 procedures, annotated 20 at start, 0

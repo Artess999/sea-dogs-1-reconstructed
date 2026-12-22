@@ -138,7 +138,7 @@ long EXPLOSION::Realize(dword, long)
 
             scale = (1.0f - particle->ratio) * 0.15f;
 
-            m_service->DrawGridSprite(particle->pos.x + m_origin.x, FloatBitsToDword(particle->pos.y + m_origin.y),
+            m_service->DrawGridSprite(particle->pos.x + m_origin.x, particle->pos.y + m_origin.y,
                                       particle->pos.z + m_origin.z, scale, m_handle, weight, 4, 4, animationFrame);
         }
     }

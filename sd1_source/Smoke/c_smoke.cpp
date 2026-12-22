@@ -175,7 +175,7 @@ void CSmoke::Draw(SERVICE *service)
                     service->SetRenderState(0x14, 2);
                 }
             }
-            service->DrawGridSprite(m_particles[particleIndex].x, FloatBitsToDword(m_particles[particleIndex].y),
+            service->DrawGridSprite(m_particles[particleIndex].x, m_particles[particleIndex].y,
                                     m_particles[particleIndex].z, m_particles[particleIndex].size, (dword)m_texture,
                                     1.0f, 4, 4, TruncToDword(m_particles[particleIndex].frame * 15.0f));
         }

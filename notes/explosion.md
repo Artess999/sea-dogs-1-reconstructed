@@ -1,7 +1,7 @@
 # EXPLOSION - first round record
 
 Status: **IN PROGRESS** (2026-12-13). 10 module functions, all implemented,
-Accuracy **92.14%**, Progress **92.14%**, Implemented 10/10. `datacmp` 2 variables
+Accuracy **92.79%**, Progress **92.79%**, Implemented 10/10. `datacmp` 2 variables
 / 0 issues; `verexp` empty; both vtables 100; Rich set identical including counts
 (`COMPILER-MATCH`). `.rdata` `0x87f`, `.data` `0xd20` and `.reloc` `0x57c` equal
 the reference; `.text` `0x46e2` now equals the reference (the four open rows
@@ -12,7 +12,7 @@ below are scheduling/layout). Structure audit: `gap-unexplained` 0, 0 strong str
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.14%**, Progress **92.14%**, Implemented 10/10 |
+| `reccmp --nolib` | Accuracy **92.79%**, Progress **92.79%**, Implemented 10/10 |
 | `datacmp --all` | 2 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -23,8 +23,8 @@ below are scheduling/layout). Structure audit: `gap-unexplained` 0, 0 strong str
 Rows at 100: the factory, every Entity stub including the deleting destructor,
 and both tables. The target row carries `/Ow`; earlier it raised `f4`
 62.75 -> 77.50 and Accuracy 91.31 -> 92.79, and brought `.text` to the
-reference size. Current report open rows: `Init` 75.36, `Realize` 71.03,
-`ProcessMessage` 75.00, `Execute` 96.61.
+reference size. Current report open rows: `Init` 75.36, `Realize` 77.50,
+`ProcessMessage` 75.00, `Execute` 96.61 (effective 100.00*).
 
 ## Inventory
 
@@ -42,7 +42,7 @@ first body, the TOUCH shape). IDA 120 / Ghidra 103, crosscheck ok (18 IDA-only).
 | 0x10001050 | `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` | 100 |
 | 0x10001060 | deleting destructor | catalogued `??_EEXPLOSION@@UAEPAXI@Z` | 100 |
 | 0x10001080 | `Init` (620 B) | `?Init@EXPLOSION@@UAEKPAX@Z` | 0.7536 |
-| 0x100012f0 | `Realize` (472 B) | `?Realize@EXPLOSION@@UAEJKJ@Z` | 0.7103 |
+| 0x100012f0 | `Realize` (472 B) | `?Realize@EXPLOSION@@UAEJKJ@Z` | 0.7750 |
 | 0x100014d0 | `ProcessMessage` (197 B) | `?ProcessMessage@EXPLOSION@@UAEKPAUMESSAGE@@@Z` | 0.7500 |
 | 0x100015a0 | `Execute` (168 B) | `?Execute@EXPLOSION@@UAEKK@Z` | 0.9661 |
 

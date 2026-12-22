@@ -84,8 +84,7 @@ long CINEMASUN::Realize(dword, long)
     m_renderer->SetRenderState(0x1B, 1);
 
     long selectedTexture = m_dayFlag ? m_textureSun : m_textureMoon;
-    m_renderer->DrawGridSprite(m_sunX, reinterpret_cast<dword &>(m_sunY), m_sunZ, m_sunSize, (dword)selectedTexture,
-                               0.0f, 1, 1, 0);
+    m_renderer->DrawGridSprite(m_sunX, m_sunY, m_sunZ, m_sunSize, (dword)selectedTexture, 0.0f, 1, 1, 0);
 
     m_renderer->SetRenderState(0x13, 2);
     m_renderer->SetRenderState(0x14, 1);

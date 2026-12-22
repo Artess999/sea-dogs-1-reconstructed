@@ -123,8 +123,7 @@ long FAKEL2::Realize(dword, long)
     m_renderService->SetRenderState(0x13, 0x0A);
     m_renderService->SetRenderState(0x14, 2);
     m_renderService->SetRenderState(0x0E, 0);
-    m_renderService->DrawGridSprite(pos.x, reinterpret_cast<dword &>(pos.y), pos.z, 0.25f, m_texture, 1.0f, 4, 4,
-                                    m_frame);
+    m_renderService->DrawGridSprite(pos.x, pos.y, pos.z, 0.25f, m_texture, 1.0f, 4, 4, m_frame);
     m_renderService->SetRenderState(0x0E, 1);
     m_renderService->SetRenderState(0x1B, 0);
     return 1;

@@ -22,7 +22,7 @@ public:
     virtual long GetTextureDesc(dword index);                                                  // +0x20
     virtual void SetRenderStateBlock(dword, dword, dword, dword, dword, dword, dword, dword);  // +0x24
     virtual void DrawClippedPolygon(dword textureId, dword verts, dword mode);                 // +0x28
-    virtual void DrawGridSprite(float x, dword y, float z, float size, dword layer, float alpha, dword columns,
+    virtual void DrawGridSprite(float x, float y, float z, float size, dword layer, float alpha, dword columns,
                                 dword rows, dword frame);                                     // +0x2C
     virtual void DrawProjectedTriangles(dword verts, dword textureId);                        // +0x30
     virtual void DrawMesh(dword mesh);                                                        // +0x34
