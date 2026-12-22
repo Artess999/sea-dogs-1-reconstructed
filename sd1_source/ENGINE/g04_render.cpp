@@ -797,7 +797,6 @@ void *ENGINE::LockScreen(int *outPitch)
         return m_lockedScreen;
 
     DDSURFACEDESC2 desc;
-    memset(&desc, 0, sizeof(desc));
     desc.dwSize = sizeof(DDSURFACEDESC2);
     if (m_renderSurface->Lock(0, &desc, 1, 0) != 0)
         return 0;

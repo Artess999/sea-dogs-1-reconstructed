@@ -709,19 +709,29 @@ differences are compiler tie-breaks and implementation-detail residues.
   moved into `LAYER` (declarations in `g09_layer.h`, annotations updated, no
   call-site code changes). The four added member declarations shift one pair of
   independent stack reloads in `LAYER::_DeleteEntity` (`66.38% -> 66.17%`; same
-  instruction set and behaviour, compiler tie-break). Accuracy/Progress is
-  **81.46%**, Implemented **541/541**, 13/13 vtables 100%.
+  instruction set and behaviour, compiler tie-break).
+- `ENGINE::LockScreen` (`0x40B4E0`) now matches 100% (was 80.00%). REA
+  (`0x40B4E0`..`0x40B537`) confirms the reference only sets
+  `desc.dwSize = sizeof(DDSURFACEDESC2)` (`0x7C`) and leaves the remaining
+  `DDSURFACEDESC2` fields uninitialized before
+  `m_renderSurface->Lock(0, &desc, 1, 0)`; removing the extra `memset` restores
+  the exact 90-byte body. Naming recheck: reference strings mention neither
+  `LockScreen` nor its parameter (only `ENGINE::SpriteLock(long id)` for
+  `0x40B2C0`); the canonical `ENGINE::LockScreen` name and semantic `outPitch`
+  output parameter (written from `desc.lPitch`) remain with signature
+  `?LockScreen@ENGINE@@QAEPAXPAH@Z`. Accuracy/Progress is **81.49%**,
+  Implemented **541/541**, 13/13 vtables 100%.
 
 ## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX /Ow`, default ICF)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.46%**, Progress **81.46%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 362 of 554 total rows (349 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **81.49%**, Progress **81.49%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 363 of 554 total rows (350 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2af0a bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2aefa bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
@@ -733,7 +743,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   order of three independent stack reloads in the insert branch differs
   (`edx,ecx,esi` vs reference `esi,edx,ecx`); all instructions and registers
   are present and the branch behaviour is identical.
-- **Function accuracy 81.46%**: every body has a recompiled counterpart and
+- **Function accuracy 81.49%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
