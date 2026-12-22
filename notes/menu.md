@@ -5,16 +5,16 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **85.74%**, Progress **85.74%**:
-**118 of 241** function rows are exact (100.00%); the remaining 123 rows
+`reccmp --nolib` reports Accuracy **85.78%**, Progress **85.78%**:
+**120 of 241** function rows are exact (100.00%); the remaining 121 rows
 are open codegen/source-form residues (49 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **85.74%**, Progress **85.74%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **118 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **85.78%**, Progress **85.78%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **120 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |

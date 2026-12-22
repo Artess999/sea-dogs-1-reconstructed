@@ -265,8 +265,8 @@ dword MenuEntity::ProcessMessage(LPBYTE pData)
             g_screenSwitchPending = 1;
             if ((int)g_currentScreen >= 0)
                 g_screenWindows[(int)g_currentScreen]->Activate();
-            g_vapi->SetupCursor(1, 0);
         }
+        g_vapi->SetupCursor(1, 0);
     }
     return 1;
 }
