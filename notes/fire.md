@@ -1,27 +1,27 @@
 # FIRE - first round record
 
-Status: **IN PROGRESS** (2026-12-13). 16 module functions, all implemented,
-Accuracy **96.80%**, Progress **96.80%**, Implemented 16/16. `datacmp` 0 issues;
+Status: **IN PROGRESS** (2026-12-22). 16 module functions, all implemented,
+Accuracy **97.58%**, Progress **97.58%**, Implemented 16/16. `datacmp` 0 issues;
 `verexp` empty; all three vtables 100; Rich set identical including counts
 (`COMPILER-MATCH`). `.rdata`/`.data`/`.reloc` match the reference; `.text` is
-`0x4882` against `0x48e2` (96 bytes, body ordering and the three residues
+`0x48b2` against `0x48e2` (48 bytes, body ordering and the two residues
 below). Structure audit: `gap-unexplained` 0, 0 strong structure-only starts.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.80%**, Progress **96.80%**, Implemented 16/16 |
+| `reccmp --nolib` | Accuracy **97.58%**, Progress **97.58%**, Implemented 16/16 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | ours `0x4882`, reference `0x48e2` |
+| `.text` | ours `0x48b2`, reference `0x48e2` |
 | `.rdata` / `.data` / `.reloc` | identical (`0x8aa` / `0xd00` / `0x57e`) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (39 / 1 / 45 / 3 / 2 / 9 / 3) |
 
-Rows at 100: the constructor, both class tables, every Entity stub,
-`FIRE_BASE::Init/Set6/SetValue/f4`, the base `Realize` stub, the factory and
-`FIRE::Init`. Residues: `f4` 0.8757, `ProcessMessage` 0.8320, `Realize` 0.7803.
+Rows at 100: the constructor, both class tables, every Entity stub, the
+`FIRE_BASE` methods, the factory, `FIRE::Init` and `FIRE::Realize`. Residues:
+`ProcessMessage` 0.8320, `Execute` 0.7803.
 
 The reference calls `_rand` and `__ftol` directly; both are now LIBRARY rows
 (0x100018f3 / 0x100018cc), without which every call site showed as
@@ -43,15 +43,15 @@ body.
 | 0x10001090 | `ret 4`, returns 0 | `?Execute@Entity@@UAEKK@Z` | 100 |
 | 0x100010a0 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x100010b0 | `m_flags = 0x10` | `?Init@FIRE_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | six dwords into `+0x140` | `?Set6@FIRE_BASE@@UAEKKKKKKK@Z` | 100 |
+| 0x100010c0 | six dwords into `+0x140` | `?SetAllValues@FIRE_BASE@@UAEKKKKKKK@Z` | 100 |
 | 0x10001110 | `m_pos[index] = value` | `?SetValue@FIRE_BASE@@UAEKKM@Z` | 100 |
-| 0x10001130 | `ret 4`, returns 0 | `?Realize@FIRE_BASE@@UAEKK@Z` | 100 |
-| 0x10001140 | `mov eax,1; ret 8` | `?f4@FIRE_BASE@@UAEKKK@Z` | 100 |
+| 0x10001130 | `ret 4`, returns 0 | `?Execute@FIRE_BASE@@UAEKK@Z` | 100 |
+| 0x10001140 | `mov eax,1; ret 8` | `?Realize@FIRE_BASE@@UAEJKJ@Z` | 100 |
 | 0x10001150 | `CreateEntity`, `new 0x880`, **no argument** | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001180 | `Init` (146 B) | `?Init@FIRE@@UAEKPAX@Z` | 100 |
-| 0x10001220 | `f4` (294 B) | `?f4@FIRE@@UAEKKK@Z` | 87.57 |
+| 0x10001220 | `Realize` (294 B) | `?Realize@FIRE@@UAEJKJ@Z` | 100 |
 | 0x10001350 | `ProcessMessage` (427 B) | `?ProcessMessage@FIRE@@UAEKPAUMESSAGE@@@Z` | 83.20 |
-| 0x10001500 | `Realize` (850 B) | `?Realize@FIRE@@UAEKK@Z` | 78.03 |
+| 0x10001500 | `Execute` (850 B) | `?Execute@FIRE@@UAEKK@Z` | 78.03 |
 
 Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
 (9 slots), **0x100060e8** `FIRE` (11 slots), all 100.
@@ -79,12 +79,14 @@ Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
   `+0x10C`), subtracts the node translation (`+0xB4`/`+0xB8`/`+0xBC`) and
   rotates the difference into `m_pos`; every path ends with
   `m_dir = (0, 1.0f, 0)`.
-- **`f4`**: service transform through slot `0x90`, four device states through
+- **`Realize`**: service transform through slot `0x90`, four device states through
   `0x6C` (`0x1B,1`, `0x13,0x0A`, `0x14,2`, `0x0E,0`), a backwards walk over the
   array and, for every live particle, a draw through `0x2C` with
   `(x, y, z, 0.07f, m_handle, 1.0f, 4, 4, (int)(ratio * 12.0f))`, then the two
-  restoring states (`0x0E,1`, `0x1B,0`).
-- **`Realize`**: `step = delta * 0.001f`, service transform, `m_timer -= delta`.
+  restoring states (`0x0E,1`, `0x1B,0`). The position copy and zeroed output
+  vector use a dword bit copy into `VEC3_UNION pos` and a `float[3]` zeroed
+  output, which reproduces the reference prologue and register schedule.
+- **`Execute`**: `step = delta * 0.001f`, service transform, `m_timer -= delta`.
   While the timer is positive it computes
   `count = (int)((rand() - 0x3FFF) * 0.000153f + step * 8.0f + m_16C)`, keeps
   the fraction in `m_16C` and spawns that many into the first slot whose ratio
@@ -103,18 +105,13 @@ Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
 
 ## Residues
 
-- `f4` 0.8757: the transform call takes the position from three float locals
-  (`float px = m_pos.x; ...; pos.x = px;`) and a 3-dword `out`, which is what
-  makes the frame `0x1c` and the copy shape match. What is left is the copy
-  direction (the reference loads z,y,x into registers and stores them) and
-  the device-state call interleave.
 - `ProcessMessage` 0.8320: the cursor is declared inside the branch
   (`mov ecx,[eax+0x10]; add eax,0x10`) and the id is read through `m_20`
   (that reproduces the reference's `mov edx,ecx` copy before the compare).
   What is left is the FPU evaluation order and the store interleave for
   `m_pos.y/z` (branch distances differ, the bodies are identical).
-- `Realize` 0.7803: the position goes through three float locals and a struct
-  fill (the same shape that fixed `f4`); the position copy is field by field
+- `Execute` 0.7803: the position goes through three float locals and a struct
+  fill (the same shape that fixed `Realize`); the position copy is field by field
   instead of a struct assignment, which put the values on the same stack slots
   the reference uses, but the reference also goes through a temp (`fld`/`fstp`
   into +0x20, then dword moves into the call struct at +0x38) and its frame is

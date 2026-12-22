@@ -131,16 +131,11 @@ dword FIRE::ProcessMessage(LPBYTE pData)
 
 long FIRE::Realize(dword, long)
 {
-
-    float px = m_pos.x;
-    float py = m_pos.y;
-    float pz = m_pos.z;
-    dword transformOut[3] = {0, 0, 0};
     VEC3_UNION pos;
-
-    pos.x = px;
-    pos.y = py;
-    pos.z = pz;
+    pos.bits[0] = m_pos.bits[0];
+    pos.bits[1] = m_pos.bits[1];
+    pos.bits[2] = m_pos.bits[2];
+    float transformOut[3] = {0.0f, 0.0f, 0.0f};
 
     m_service->UpdateCamera((const ENGINE_FLOAT3 *)&pos, (const ENGINE_FLOAT3 *)transformOut);
 
