@@ -1,19 +1,19 @@
 # Fish - shark school entity
 
-Status: **IN PROGRESS** (2026-12-15). First pass done: 26/26 module bodies
+Status: **IN PROGRESS** (2026-12-22). First pass done: 26/26 module bodies
 implemented and matched, `datacmp` 1 variable / 0 issues (`__pRawDllMain`),
 `verexp` empty, all four vtables 100%, Rich `COMPILER-MATCH`, audit clean in
-the module range. Three effective rows are below 100: `FISH_UNIT::MakeMatrix`
-70.75, `CreateEntity` 61.36 and `FISH_GROUP::Update` 94.12; `FISH_UNIT::Update`
-is raw 96.81 / effective 100. All four differences are compiler stack-slot /
-register-allocation / operand-order tie-breaks, with every reference statement,
-call, field update and branch present.
+the module range. Two effective rows are below 100: `FISH_UNIT::MakeMatrix`
+70.75 and `CreateEntity` 61.36; `FISH_UNIT::Update` is raw 96.81 / effective
+100 and `FISH_GROUP::Update` is raw 99.61 / effective 100. All differences are
+compiler stack-slot / register-allocation / instruction-scheduling tie-breaks,
+with every reference statement, call, field update and branch present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.16%**, Progress **97.16%**, Implemented 26/26 (raw sum 25.230381, effective sum 25.262296, 4 raw / 3 effective below 100) |
+| `reccmp --nolib` | Accuracy **97.39%**, Progress **97.39%**, Implemented 26/26 (raw sum 25.285283, effective sum 25.321119, 4 raw / 2 effective below 100) |
 | `datacmp --all` | 1 variable, 0 issues (`__pRawDllMain` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% |
@@ -60,7 +60,7 @@ rows.
 | 0x10001860 | `FISH_GROUP::Init` (195 B) - random centre, distribute unit | `?Init@FISH_GROUP@@QAEXMM@Z` | 100 |
 | 0x10001930 | `FISH_GROUP::Clear` (9 B) - zero force accumulators | `?Clear@FISH_GROUP@@QAEXXZ` | 100 |
 | 0x10001940 | `FISH_GROUP::AddForce` (79 B) - inverse-square pair force | `?AddForce@FISH_GROUP@@QAEXPAV1@@Z` | 100 |
-| 0x10001990 | `FISH_GROUP::Update` (891 B) - steering, clamp, child orbit | `?Update@FISH_GROUP@@QAEXMMM@Z` | 94.12 |
+| 0x10001990 | `FISH_GROUP::Update` (891 B) - steering, clamp, child orbit | `?Update@FISH_GROUP@@QAEXMMM@Z` | 99.61 effective 100 |
 | 0x10001d79 | CRT `_srand` wrapper (10 B) | `_srand` | 100 |
 
 Three module translation units (`0x0b/8447` x3): `a_fish_unit.cpp`
@@ -188,12 +188,11 @@ accumulators `m_forceX/m_forceZ` at +2C/+30.
    `m_sea`; ours pushes `esi` before the null check, uses `ebp` for the count
    and immediate zero stores. Calls, allocation, constructor sequence and
    initial values are identical.
-4. **`FISH_GROUP::Update` 94.12.** The `fx/fz` temporary slots and the
-   `_rand` scratch arg slot are permuted (`fx` at `[esp+0x24]` vs
-   `[esp+0x18]`), the `m_04` child-flag store is scheduled after the first
-   `fsin` instead of before it, and child normalisation multiplies in the
-   `st(0)`-first form rather than loading `cdx`/`cdz` first. All branches,
-   constants, field updates and calls match.
+4. **`FISH_GROUP::Update` raw 99.61 / effective 100.** `FISH_UNIT::m_visible`
+   is a `bool` field, so the visible flag stores directly from `bl`; the only
+   remaining difference is that our build schedules that single
+   `mov byte ptr [ecx+4], bl` after the first `fsin`/`fstp` pair instead of
+   before it. All branches, constants, field updates and calls match.
 
 ## Gotchas
 

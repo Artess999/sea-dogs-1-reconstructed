@@ -91,9 +91,8 @@ void FISH_GROUP::Update(float x, float z, float delta)
         offsetZ *= inverseDistance;
     }
 
-    float combinedForceX, combinedForceZ;
-    combinedForceX = m_forceX * 0.8f + offsetX * 0.5f;
-    combinedForceZ = m_forceZ * 0.8f + offsetZ * 0.5f;
+    offsetX = m_forceX * 0.8f + offsetX * 0.5f;
+    offsetZ = m_forceZ * 0.8f + offsetZ * 0.5f;
 
     if ((rand() & 0x7F) == 0)
     {
@@ -107,8 +106,8 @@ void FISH_GROUP::Update(float x, float z, float delta)
         m_yOffset = wave * wave * -0.2f;
     }
 
-    float newVelocityX = (combinedForceX * 0.6f + m_wanderX) * delta * 0.8f + m_vx;
-    float newVelocityZ = (combinedForceZ * 0.6f + m_wanderZ) * delta * 0.8f + m_vz;
+    float newVelocityX = (offsetX * 0.6f + m_wanderX) * delta * 0.8f + m_vx;
+    float newVelocityZ = (offsetZ * 0.6f + m_wanderZ) * delta * 0.8f + m_vz;
     m_vx = newVelocityX - newVelocityX * 0.0001f;
     m_vz = newVelocityZ - newVelocityZ * 0.0001f;
 
@@ -121,6 +120,7 @@ void FISH_GROUP::Update(float x, float z, float delta)
     if (m_vz < -0.5f)
         m_vz = -0.5f;
 
+    float inverseDistance = 0.0f;
     float newX = delta * m_vx + m_x;
     float newY = m_yOffset + m_y;
     float newZ = delta * m_vz + m_z;
@@ -131,15 +131,15 @@ void FISH_GROUP::Update(float x, float z, float delta)
     for (int i = 0; i < m_count; ++i)
     {
         FISH_UNIT *unit = m_units[i];
-        unit->m_visible = visible;
         float sinYaw = (float)sin(unit->m_yaw);
         float cosYaw = (float)cos(unit->m_yaw);
+        unit->m_visible = visible;
         float unitDx = newX - unit->m_x;
         float unitDz = newZ - unit->m_z;
         float unitDistanceSq = unitDz * unitDz + unitDx * unitDx;
         if (unitDistanceSq != 0.0f)
         {
-            float inverseDistance = 1.0f / (float)sqrt(unitDistanceSq);
+            inverseDistance = 1.0f / (float)sqrt(unitDistanceSq);
             unitDx = unitDx * inverseDistance;
             unitDz = unitDz * inverseDistance;
         }

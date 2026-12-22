@@ -36,7 +36,7 @@ public:
     void Update(float delta);
     void MakeMatrix(float *matrix);
 
-    byte m_visible;    // +0x04
+    bool m_visible;    // +0x04
     char pad_005[3];   // +0x05 .. +0x07
     float m_x;         // +0x08
     float m_y;         // +0x0C
