@@ -13,9 +13,9 @@ signed char g_group8[8] = {0, 1, 2, 4, 3, 5, 6, 7};
 signed char g_map16[16] = {0, 0, 0, 0, 1, 1, 1, 2, 3, 1, 2, 2, 2, 3, 3, 3};
 signed char g_group16[16] = {0, 1, 2, 3, 4, 5, 6, 9, 10, 11, 12, 7, 8, 13, 14, 15};
 
-static __inline float NoiseSum4()
+static __inline float NoiseSum4(dword &noiseIndex)
 {
-    dword noiseIndex = g_noiseIndex & 0x3FFF;
+    noiseIndex = g_noiseIndex & 0x3FFF;
     float sample0 = (float)g_noise[noiseIndex];
     noiseIndex = (noiseIndex + 1) & 0x3FFF;
     float sample1 = (float)g_noise[noiseIndex];
@@ -23,7 +23,6 @@ static __inline float NoiseSum4()
     float sample2 = (float)g_noise[noiseIndex];
     noiseIndex = (noiseIndex + 1) & 0x3FFF;
     float sample3 = (float)g_noise[noiseIndex];
-    g_noiseIndex = noiseIndex + 1;
     return sample0 + sample1 + sample2 + sample3;
 }
 
@@ -65,8 +64,10 @@ SAIL_CLOTH::SAIL_CLOTH(SAIL_DESC *desc, int normalColor, int blockedColor)
     if (fabs(-0.5) >= 0.01)
     {
         m_windScale = 0.5f;
-        float noiseSum = NoiseSum4();
+        dword noiseIndex;
+        float noiseSum = NoiseSum4(noiseIndex);
         float wind = ((noiseSum - 9.0f) * 0.1f + 1.0f) * 0.5f;
+        g_noiseIndex = noiseIndex + 1;
         if (wind < 0.0f)
             wind = 0.0f;
         m_windMaxSpeed = wind * 10.0f;
@@ -106,8 +107,10 @@ void SAIL_CLOTH::UpdateLevel(unsigned int level)
 
 void SAIL_CLOTH::RandomWind()
 {
-    float noiseSum = NoiseSum4();
+    dword noiseIndex;
+    float noiseSum = NoiseSum4(noiseIndex);
     float wind = ((noiseSum - 9.0f) * 0.1f + 1.0f) * m_windScale;
+    g_noiseIndex = noiseIndex + 1;
     if (wind < 0.0f)
         wind = 0.0f;
     m_windMaxSpeed = wind * 10.0f;
@@ -123,8 +126,10 @@ void SAIL_CLOTH::UpdateWind(float, float)
     if (fabs(m_windScale - 0.9f) >= 0.01f)
     {
         m_windScale = 0.9f;
-        float noiseSum = NoiseSum4();
+        dword noiseIndex;
+        float noiseSum = NoiseSum4(noiseIndex);
         float wind = ((noiseSum - 9.0f) * 0.1f + 1.0f) * 0.9f;
+        g_noiseIndex = noiseIndex + 1;
         if (wind < 0.0f)
             wind = 0.0f;
         m_windMaxSpeed = wind * 10.0f;
