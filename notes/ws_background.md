@@ -1,7 +1,7 @@
 # WS_BACKGROUND — first round record
 
 Status: **IN PROGRESS** (2026-12-22). 19 rows (18 module functions + the CRT
-startup), all implemented, Accuracy **92.04%**, Progress **92.04%**; `datacmp`
+startup), all implemented, Accuracy **92.50%**, Progress **92.50%**; `datacmp`
 0 issues (5 globals, raw compare); both vtables 100; Rich set identical
 including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 
@@ -9,7 +9,7 @@ including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.04%**, Progress **92.04%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **92.50%**, Progress **92.50%**, Implemented 19/19 |
 | `datacmp --all` | 0 issues, 5 variables |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
 
@@ -30,7 +30,7 @@ including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 | 0x100014e0 | panel + text pass (436 B) | `?DrawFrame@WS_BACKGROUND@@QAEXXZ` | 100 |
 | 0x100016a0 | slot 4, flag dispatch (65 B) | `?f4@WS_BACKGROUND@@UAEKKK@Z` | 100 |
 | 0x100016f0 | `ProcessMessage` (547 B) | `?ProcessMessage@WS_BACKGROUND@@UAEKPAE@Z` | 100 |
-| 0x10001960 | face expansion (125 B) | `?Faces@WS_BACKGROUND@@QAEXKK@Z` | 91.30 |
+| 0x10001960 | face expansion (125 B) | `?Faces@WS_BACKGROUND@@QAEXKM@Z` | 100 |
 | 0x100019e0 | quad init (483 B) | `?QuadInit@WS_BACKGROUND@@QAEXXZ` | 39.66 |
 | 0x10001bf0 | band layout (1120 B) | `?QuadBand@WS_BACKGROUND@@QAEXXZ` | 32.38 |
 | 0x10002070 | quad pass (387 B) | `?DrawQuads@WS_BACKGROUND@@QAEXXZ` | 100 |
@@ -174,10 +174,19 @@ at +0x18/+0x1C.
 3. **`Init` 0.7960** — register allocation (`ebx` as the zero constant and `edi`
    as -1 in the reference, the reverse here) and the placement of the texture
    `v06` calls relative to the face stores.
-4. **`Faces` 0.9130** - the
-   remaining difference is the head copy, of the same class as the other
-   modules. `DrawFrame` is 100% after assigning `rect.top` before
-   `rect.right`/`rect.bottom` (the XWINDOWS shape).
+
+## Faces closure (2026-12-22)
+
+`WS_BACKGROUND::Faces` (0x10001960, 125 B) is raw 100.00%. The reference
+signature takes the height in the second stack slot as a `float` parameter
+(`?Faces@WS_BACKGROUND@@QAEXKM@Z`, `void Faces(dword a, float b)`): assigning
+the scaled `m_area` height to `b` makes VC6 place the temporary at the incoming
+`arg_4` slot (`fst [esp+8]`, integer reload for `m_face[5].b`) without a frame,
+exactly like the reference. The value stores are written in face order (1b, 2a,
+3a, 4b, 5a, 5b); VC6 schedules them into the reference's interleaved order.
+The shared `COMMON_H/ws_background_types.h` declaration is updated to match.
+`DrawFrame` is 100% after assigning `rect.top` before `rect.right`/`rect.bottom`
+(the XWINDOWS shape).
 
 ## ProcessMessage closure (2026-12-22)
 
@@ -197,7 +206,7 @@ The canonical signature is `?ProcessMessage@WS_BACKGROUND@@UAEKPAE@Z`
 (`unsigned char *`, queued as `WS_BACKGROUND::ProcessMessage(unsigned char *)`);
 the reference has no signature string for this module. `datacmp` remains 0
 issues, and the method left the queue after refresh (`reccmp --nolib`:
-Implemented 19/19, Accuracy 92.04%, Progress 92.04%).
+Implemented 19/19, Accuracy 92.50%, Progress 92.50%).
 
 ## Audit round (2026-12-13): residues are shape, not missing work
 

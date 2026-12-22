@@ -319,11 +319,10 @@ dword WS_BACKGROUND::ProcessMessage(LPBYTE pData)
 }
 
 // 0x10001960: the six faces of the first box, expanded by the screen scale.
-void WS_BACKGROUND::Faces(dword a, dword b)
+void WS_BACKGROUND::Faces(dword a, float b)
 {
-
     float w = (m_area.right - m_area.left) * 0.00390625f;
-    float h = (m_area.bottom - m_area.top) * 0.00390625f;
+    b = (m_area.bottom - m_area.top) * 0.00390625f;
 
     m_face[0].a = 0;
     m_face[0].b = 0;
@@ -332,12 +331,12 @@ void WS_BACKGROUND::Faces(dword a, dword b)
     m_face[3].b = 0;
     m_face[4].a = 0;
 
-    m_face[1].b = h;
+    m_face[1].b = b;
     m_face[2].a = w;
-    m_face[5].b = h;
     m_face[3].a = w;
-    m_face[4].b = h;
+    m_face[4].b = b;
     m_face[5].a = w;
+    m_face[5].b = b;
 }
 
 // 0x100019E0: the eight band quads, their texture coordinates and the initial
