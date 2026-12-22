@@ -151,7 +151,9 @@ byte __fastcall ClipPolygon(TRAIL_LINE *line)
     int flags = 0;
     for (dword i = 0; i < count; ++i)
     {
-        float value = g_polyCur[i].z * line->nz + g_polyCur[i].x * line->nx - line->d;
+        float value = g_polyCur[i].z * line->nz;
+        value += g_polyCur[i].x * line->nx;
+        value -= line->d;
         g_polyCur[i].dist = value;
         if (value <= 0.0f)
         {
@@ -178,14 +180,14 @@ byte __fastcall ClipPolygon(TRAIL_LINE *line)
     {
         if (g_polyCur[j].flag)
         {
-            g_polyOut[outCount].x = g_polyCur[j].x;
-            g_polyOut[outCount].y = g_polyCur[j].y;
-            g_polyOut[outCount].z = g_polyCur[j].z;
-            ++outCount;
+            TRAIL_CLIP_VERTEX *out = &g_polyOut[outCount++];
+            out->x = g_polyCur[j].x;
+            out->y = g_polyCur[j].y;
+            out->z = g_polyCur[j].z;
         }
-        dword nextIndex = 0;
-        if (next < count)
-            nextIndex = next;
+        dword nextIndex = next;
+        if (nextIndex >= count)
+            nextIndex = 0;
         if (g_polyCur[j].flag != g_polyCur[nextIndex].flag)
         {
             float denom = g_polyCur[j].dist - g_polyCur[nextIndex].dist;
