@@ -233,8 +233,8 @@ dword ABORDAGE_LOADER::Execute(dword)
         m_world.viewportTop = (float)m_world.screenH * m_world.viewportTop;
         m_world.viewportBottom = (float)m_world.screenH * m_world.viewportBottom;
 
-        node->m_rect[1] = (int)m_world.viewportTop;
-        node->m_rect[3] = (int)m_world.viewportBottom;
+        node->top = (int)m_world.viewportTop;
+        node->bottom = (int)m_world.viewportBottom;
 
         float fadeOffset = fadeProgress * g_0p2 * m_world.fadeState;
         node->m_flags = 5;
@@ -302,8 +302,8 @@ dword ABORDAGE_LOADER::Execute(dword)
         m_world.fadeTimer = 0.0f;
     }
 
-    node->m_rect[1] = (int)m_world.viewportTop;
-    node->m_rect[3] = (int)m_world.viewportBottom;
+    node->top = (int)m_world.viewportTop;
+    node->bottom = (int)m_world.viewportBottom;
 
     float nodeAngle = m_world.entity1->m_rotation[1] - g_piHalf + m_world.angleOffset;
     float nodeX = m_world.entity1->m_position[0] + 2.0f * (float)sin(nodeAngle);
@@ -381,8 +381,8 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
             m_world.active = 1;
 
             CAMERA_NODE *node = (CAMERA_NODE *)m_world.api->GetCamera(0);
-            node->m_rect[3] = m_world.screenH;
-            node->m_rect[1] = 0;
+            node->bottom = m_world.screenH;
+            node->top = 0;
             node->m_flags = 1;
             m_world.api->UpdateCamera(0, node);
 

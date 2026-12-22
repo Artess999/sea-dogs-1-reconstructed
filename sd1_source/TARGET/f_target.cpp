@@ -225,17 +225,17 @@ void TARGET::UpdateGeometry()
     m_api->GetScreenSize(size);
     CAMERA_NODE *view = (CAMERA_NODE *)m_api->GetCamera(0);
 
-    top = (float)view->m_rect[1];
+    top = (float)view->top;
     Default.m_faces[0].u = 0.0f;
     Default.m_faces[0].a = 1.0f;
     Default.m_faces[0].b = 0.0f;
     top = top - 0.1f;
-    bottom = (float)view->m_rect[3];
+    bottom = (float)view->bottom;
     Default.m_faces[0].v = 0.5f;
     Default.m_faces[0].color = 0x00FFFFFF;
     Default.m_faces[1].u = 0.0f;
     Default.m_faces[1].a = 0.0f;
-    left = (float)view->m_rect[0];
+    left = (float)view->left;
     Default.m_faces[1].b = 0.0f;
     Default.m_faces[1].v = 0.5f;
     Default.m_faces[1].color = 0x00FFFFFF;
@@ -247,7 +247,7 @@ void TARGET::UpdateGeometry()
     Default.m_faces[4].u = 0.0f;
     Default.m_faces[4].a = 0.0f;
     left = left - 0.1f;
-    right = (float)view->m_rect[2];
+    right = (float)view->right;
     Default.m_faces[0].x = left;
     Default.m_faces[0].back = 0xFF000000;
     Default.m_faces[1].back = 0xFF000000;

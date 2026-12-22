@@ -439,8 +439,8 @@ dword SKIP_TIME::Execute(dword)
     m_world.viewportTop = (float)m_world.screenHeight * m_world.viewportTop;
     m_world.viewportBottom = (float)m_world.screenHeight * m_world.viewportBottom;
 
-    node->m_rect[1] = (int)m_world.viewportTop;
-    node->m_rect[3] = (int)m_world.viewportBottom;
+    node->top = (int)m_world.viewportTop;
+    node->bottom = (int)m_world.viewportBottom;
     node->m_flags = 1;
 
     m_world.fov = fadeProgress * g_0p2 * m_world.fadeState + m_world.baseFov;
