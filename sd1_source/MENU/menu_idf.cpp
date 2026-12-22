@@ -39,12 +39,12 @@ int MenuIdf::Open(const char *filename)
     if (h == INVALID_HANDLE_VALUE)
         return 0;
     if (!h)
-        return 0;
+        goto fail;
 
     SetFilePointer(h, 0, 0, FILE_BEGIN);
     DWORD bytesRead;
     if (!ReadFile(m_hFile, &unk_header0, 12, &bytesRead, 0))
-        return 0;
+        goto fail;
     if (!LoadIndex())
         return 0;
 
@@ -53,6 +53,9 @@ int MenuIdf::Open(const char *filename)
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;
+
+fail:
+    return 0;
 }
 
 // ref 0x100019E0
