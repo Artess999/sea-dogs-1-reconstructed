@@ -78,6 +78,11 @@ struct PLAYER_SHIP
     int m_shipClass;       // +0x2EC (player+0x7C0)
 };
 
+struct PLAYER_SHIP_BLOCK_7C4
+{
+    dword m_data[10];  // +0x00 .. +0x27 (player+0x7C4 .. +0x7EB)
+};
+
 struct PLAYER_RIG_DATA
 {
     dword m_unk_7EC;        // +0x00 (player+0x7EC)
@@ -126,7 +131,7 @@ public:
     PLAYER_PROFILE m_profile;  // +0x178 .. +0x4AF
     int m_unk_4B0[9];          // +0x4B0 .. +0x4D3
     PLAYER_SHIP m_ship;        // +0x4D4 .. +0x7C3
-    dword m_unk_7C4[10];       // +0x7C4 .. +0x7EB
+    PLAYER_SHIP_BLOCK_7C4 m_unk_7C4;  // +0x7C4 .. +0x7EB
     PLAYER_RIG_DATA m_rig;     // +0x7EC .. +0x83B
     PLAYER_BLOCK m_block;      // +0x83C .. +0xA3B
     int m_slot;                // +0xA3C
