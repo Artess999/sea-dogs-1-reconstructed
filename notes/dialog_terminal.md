@@ -7,9 +7,9 @@
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 90.61% / Progress 90.61%**, Implemented **100.00% (50/50)**.
-- 34 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
-- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa3f2 bytes on both sides`.
+- reccmp (nolib): **Accuracy 90.83% / Progress 90.83%**, Implemented **100.00% (50/50)**.
+- 35 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
+- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa402 bytes on both sides`.
 - datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
 - vtable: 4 vtables found, 100% match.
@@ -50,6 +50,11 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
   direct `m_lines[index]` indexing plus `lineIndex`, matching the reference's compiler-
   synthesized rec/offset/destination locals. Ordered `++lines; ++lineIndex;
   m_lines[index].lineCount++;` at the line tail; 62.28 -> 88.69.
+- `WrapText` closure: separate `strcpy(sourceText, text);` from `char *cursor =
+  sourceText;` (reproduces the reference's second `lea ebp` after the early `push 0x180`),
+  scan with `while (usedWidth < width)` and advance `cursor` in the delimiter branch,
+  express the high-byte range as signed `(ch < -32 || ch > -1)`, and order `--charCount`
+  before `--cursor`; 89.14 -> 100.00.
 - `LoadDialog`: assign `m_header.m_text = m_text.m_recordTitle` first and then patch
   the NULL case to `g_noTextData`, matching the reference store/branch layout;
   73.12 -> 75.86.
@@ -151,7 +156,6 @@ Tried and reverted (did not improve instruction match):
 | 0x10002de0 | DIALOG_TERMINAL::Execute | 76.92% | register allocation/order in scroll step branches |
 | 0x10002f70 | DIALOG_TERMINAL::LoadDialog | 75.86% | reference 0x99c frame vs 0x108 (unused 0x894 local area in reference, uninitialized m_nodeCount read), stack offsets |
 | 0x10003300 | DIALOG_TERMINAL::ProcessMessage(DWORD,DWORD,DWORD) | 85.20% | block offsets from differing case block lengths; point register swap |
-| 0x10003700 | DIALOG_TERMINAL::WrapText | 89.14% | loop-header count/used register init, char-range branch sequence, shared branch offsets |
 | 0x10003ca0 | DT_TEXT::SelectIndex | 66.67% | ESI/EDI swap between `this` and loop count |
 | 0x10003d00 | DT_TEXT::SelectRecord | 47.34% | ESI/EDI swap and return0 epilogue placement |
 | 0x10003e50 | DT_TEXT::IsLinkOne | 55.26% | register choice (no EBX) and epilogue order |

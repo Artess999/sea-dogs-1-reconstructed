@@ -992,7 +992,8 @@ int DIALOG_TERMINAL::WrapText(const char *text, int index)
     if (!text || index < 0)
         return 0;
     memset(sourceText, 0, sizeof(sourceText));
-    char *cursor = strcpy(sourceText, text);
+    strcpy(sourceText, text);
+    char *cursor = sourceText;
     memset(&m_lines[index], 0, sizeof(DT_LINE_RECORD));
     strncpy(m_lines[index].lines[0], sourceText, 0x180);
     int width = m_textRect.right - m_textRect.left;
@@ -1002,19 +1003,16 @@ int DIALOG_TERMINAL::WrapText(const char *text, int index)
         int usedWidth = 0;
         line[0] = 0;
         int charCount = 0;
-        if (width > 0)
+        while (usedWidth < width)
         {
-            while (1)
+            char ch = *cursor;
+            if (ch == 13 || ch == 10 || !ch)
             {
-                char ch = *cursor;
-                if (ch == 13 || ch == 10 || !ch)
-                    break;
-                usedWidth += m_charWidths[(byte)*cursor++];
-                ++charCount;
-                if (usedWidth >= width)
-                    break;
+                ++cursor;
+                break;
             }
-            ++cursor;
+            usedWidth += m_charWidths[(byte)*cursor++];
+            ++charCount;
         }
         int remainingChars = charCount;
         char *wrapPos = cursor;
@@ -1026,7 +1024,7 @@ int DIALOG_TERMINAL::WrapText(const char *text, int index)
                 if (!ch)
                     break;
                 if ((ch < 'A' || ch > 'Z') && (ch < 'a' || ch > 'z') && (ch < '0' || ch > '9') && (ch < -64 || ch > -33)
-                    && (byte)ch < 0xE0)
+                    && (ch < -32 || ch > -1))
                 {
                     if (!strchr(g_punctuation, ch))
                         break;
@@ -1050,8 +1048,8 @@ int DIALOG_TERMINAL::WrapText(const char *text, int index)
                 usedWidth -= m_charWidths[(byte)*cursor];
                 if (usedWidth <= width && *cursor == ' ')
                     break;
-                --cursor;
                 --charCount;
+                --cursor;
             }
         }
         while (strlen(cursor) && *cursor == ' ')
