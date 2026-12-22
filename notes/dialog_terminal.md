@@ -7,9 +7,9 @@
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 91.09% / Progress 91.09%**, Implemented **100.00% (50/50)**.
+- reccmp (nolib): **Accuracy 91.22% / Progress 91.22%**, Implemented **100.00% (50/50)**.
 - 36 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
-- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa422 bytes on both sides`.
+- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa432 bytes on both sides`.
 - datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
 - vtable: 4 vtables found, 100% match.
@@ -33,6 +33,25 @@
 
 Target flags in `tools/recon/targets.json` (committed with 98148e7):
 `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`.
+
+## ProcessMessage(LPBYTE) pass (2026-12-22)
+
+- Replaced the local `DT_MESSAGE_*` overlays with the shared
+  `MESSAGE_PAYLOAD_STRING` view (`COMMON_H/message.h`) and a payload cursor whose
+  fields are read through that struct (`length` / `text`).  The cursor is advanced
+  through the variable-length strings instead of precomputing the payload pointer
+  once; case 1 reads the offset before copying the dialog name.  This reproduces
+  the reference prologue, frame (`0x218`), register roles and every case body:
+  85.54 -> 95.05.
+- The remaining diff is a pure C2 scheduler tie-break in case 7.  Reference emits
+  `mov ebx,[edx]` then `add edx,4` after the first inlined `strcpy` copy block;
+  ours lets `sched_break_dep_by_displacement` schedule `add edx,4` first and
+  adjust the load to `[edx-4]` late (also moving the `fileName` lea and xor/and
+  by one slot).  Instruction multisets, branches, calls and data are identical;
+  the 1-byte shift changes rel32 jump targets and the switch table entries by +1.
+  Tried source/expression/alias/declaration/pointer-type variants and the C2
+  `/Od /Og /Oi /Ot` flag orderings; they lower to the same post-regalloc tuple
+  order and schedule.
 
 ## What changed in this pass
 
@@ -154,7 +173,7 @@ Tried and reverted (did not improve instruction match):
 | Address | Function | Match | Remaining difference |
 |---|---|---:|---|
 | 0x100012e0 | DIALOG_TERMINAL::Layout | 61.06% | extra FP spill slot (0x14 vs 0x10 frame), face store scheduling/FP order |
-| 0x10002130 | DIALOG_TERMINAL::ProcessMessage(LPBYTE) | 85.58% | prologue/payload local layout/register folding, case2/1/0 operand order |
+| 0x10002130 | DIALOG_TERMINAL::ProcessMessage(LPBYTE) | 95.05% | case-7 C2 scheduler tie-break: reference emits `mov ebx,[edx]` then `add edx,4` late; ours emits `add edx,4` early and loads `[edx-4]` late (sched_break_dep_by_displacement), shifting one lea and xor/and slot; jump/table offsets +1 |
 | 0x10002580 | DIALOG_TERMINAL::Render | 48.69% | stack-local layout/scheduling across large draw block |
 | 0x10002c50 | DIALOG_TERMINAL::UpdateSlide | 82.79% | `fimul/fidiv` vs `fild/fmul` instruction selection and FPU scheduling |
 | 0x10002de0 | DIALOG_TERMINAL::Execute | 76.92% | register allocation/order in scroll step branches |

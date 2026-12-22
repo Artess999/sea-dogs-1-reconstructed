@@ -504,28 +504,26 @@ dword DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
     if (!pData)
         return 0;
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    DT_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
-    int *length = cursor.ints;
-    char *payload = cursor.payload->payload;
+    char *message = (char *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
     switch ((int)head.type)
     {
         case 7:
         {
-            dword textOffset = *length;
-            const char *payloadText = payload;
-            strcpy(recordName, payloadText);
-            const char *itemData = payloadText + textOffset;
-            DT_MESSAGE_ITEM *messageItem = (DT_MESSAGE_ITEM *)itemData;
-            dword textLength = messageItem->length;
-            strcpy(fileName, messageItem->text);
-            strcpy(recordName, messageItem->text + textLength + 4);
+            dword textOffset = ((MESSAGE_PAYLOAD_STRING *)message)->length;
+            message = ((MESSAGE_PAYLOAD_STRING *)message)->text;
+            strcpy(recordName, message);
+            message += textOffset;
+            dword textLength = ((MESSAGE_PAYLOAD_STRING *)message)->length;
+            message = ((MESSAGE_PAYLOAD_STRING *)message)->text;
+            strcpy(fileName, message);
+            strcpy(recordName, message + textLength + 4);
             return 0;
         }
         case 0:
-            strcpy(m_messageText, payload);
+            strcpy(m_messageText, ((MESSAGE_PAYLOAD_STRING *)message)->text);
             return 0;
         case 8:
-            if (*length <= 0)
+            if ((int)((MESSAGE_PAYLOAD_STRING *)message)->length <= 0)
             {
                 VAPI_SEND_COMMAND_OF(m_api)(m_api, 2010, m_api->GetSelectedEntityId(), m_id, g_strFormatLong_3,
                                             (dword)m_dialogId);
@@ -534,11 +532,12 @@ dword DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
                 VAPI_SEND_MESSAGE_OF(m_event)(m_event, 32, 5, m_id, 0);
                 return (dword)-1;
             }
-            m_text.LoadFile(payload);
+            message = ((MESSAGE_PAYLOAD_STRING *)message)->text;
+            m_text.LoadFile(message);
             LoadDialog(0, 0);
             return 0;
         case 2:
-            if (*length <= 0)
+            if ((int)((MESSAGE_PAYLOAD_STRING *)message)->length <= 0)
             {
                 VAPI_SEND_COMMAND_OF(m_api)(m_api, 2010, m_api->GetSelectedEntityId(), m_id, g_strFormatLong_4,
                                             (dword)m_dialogId);
@@ -548,15 +547,18 @@ dword DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
             }
             else
             {
-                wsprintfA(g_dialogPath, g_fmtDialogPath, m_dialogName, payload);
+                message = ((MESSAGE_PAYLOAD_STRING *)message)->text;
+                wsprintfA(g_dialogPath, g_fmtDialogPath, m_dialogName, message);
                 g_dialogPath[strlen(g_dialogPath) - 2] = 0;
                 m_text.LoadFile(g_dialogPath);
             }
             return 0;
         case 1:
         {
-            strcpy(m_dialogName, payload);
-            DT_MESSAGE_ITEM *messageItem = (DT_MESSAGE_ITEM *)(payload + *length);
+            dword textOffset = ((MESSAGE_PAYLOAD_STRING *)message)->length;
+            message = ((MESSAGE_PAYLOAD_STRING *)message)->text;
+            strcpy(m_dialogName, message);
+            MESSAGE_PAYLOAD_STRING *messageItem = (MESSAGE_PAYLOAD_STRING *)(message + textOffset);
             m_dialogId = messageItem->length;
             return 0;
         }

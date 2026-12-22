@@ -128,27 +128,6 @@ public:
     int m_lastFieldIndex;         // +0x222BC
 };
 
-// Message overlay used by ProcessMessage.  Points at MESSAGE::reserved
-// (+0x10); payload starts at +0x04 = message +0x14.
-struct DT_MESSAGE_PAYLOAD
-{
-    dword reserved;   // +0x00 (= message +0x10)
-    char payload[1];  // +0x04 (= message +0x14)
-};
-
-struct DT_MESSAGE_ITEM
-{
-    dword length;  // +0x00
-    char text[1];  // +0x04
-};
-
-union DT_MESSAGE_CURSOR
-{
-    dword *words;
-    int *ints;
-    DT_MESSAGE_PAYLOAD *payload;
-};
-
 // The dialog terminal entity. 0x6ADA4 bytes.
 class DIALOG_TERMINAL : public Entity
 {
