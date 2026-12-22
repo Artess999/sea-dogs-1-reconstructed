@@ -1,7 +1,7 @@
 # Fire2 - closed record
 
-Status: **IN PROGRESS** (2026-12-17). 16 module functions, all implemented,
-Accuracy **99.58%**, Progress **99.58%**, Implemented 16/16. `datacmp` 0
+Status: **CLOSED** (2026-12-22). 16 module functions, all implemented,
+Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16. `datacmp` 0
 issues; `verexp` empty; all three vtables 100; Rich set identical including
 counts (`COMPILER-MATCH`). `.text` `0x45f2` on both sides, `.rdata` `0x8cb`
 and `.data` `0xd40` equal the reference; `.reloc` `0x570` against `0x572` (552
@@ -14,7 +14,7 @@ Structure audit: `gap-unexplained` 0, 0 strong structure-only starts, and no
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.58%**, Progress **99.58%**, Implemented 16/16 (14 rows raw exact; `Init` 93.27, `ProcessMessage` raw 98.68 / effective 100) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 16/16 (15 function rows raw exact; `ProcessMessage` raw 98.68 / effective 100) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -24,10 +24,9 @@ Structure audit: `gap-unexplained` 0, 0 strong structure-only starts, and no
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`, target flag `/Ow`; Rich identical including counts (39 / 1 / 40 / 3 / 2 / 9 / 5) |
 | `build_debug_vc6.py` | `.text 0x45f2 bytes on both sides` |
 
-Rows at 100: the constructor, every Entity stub, `FIRE2_BASE::Init/Set6/
-SetValue/f4`, the base `Realize`/`ProcessMessage` pair (one body), the factory,
-`FIRE2::f4`, `FIRE2::Realize`, and the three tables. Current open rows are
-`FIRE2::Init` 93.27 and `FIRE2::ProcessMessage` (raw 98.68, effective 100).
+Rows at 100: the constructor, every Entity stub, the base class methods, the
+factory, `FIRE2::Init`, `FIRE2::Realize`, the three tables, and
+`FIRE2::ProcessMessage` (raw 98.68, effective 100; see Residues).
 
 ## Inventory
 
@@ -74,35 +73,41 @@ points at it.
   `+0x16C` the frame (0..15, the draw's last argument), `+0x170` the generation
   (0..15), `+0x174` the millisecond accumulator, `+0x178` a float height,
   `+0x17C` the api, `+0x180` the service.
-- **`Init`** stores the api, asks `v50(2)`/`v59` for the service, sets
-  `m_flags = 0x13`, picks one of two candle textures with
-  `(float)rand() * (1.0f/32767.0f) > 0.5f`, and on success loads
-  `svecha0.cff`/`svecha1.cff` through `VAPI::v06(1, name)`. With a valid handle
-  it takes the frame-scale float from `SERVICE::v19(handle, m_11C, m_110)` into
-  `+0x134` and zeroes `m_128[3]`. A `-1` from either `fire3.tf` or `fire4.tf`
-  (both through `SERVICE::v06`) fails the call. Finally `+0x178 = 0.07f` and the
-  four counters/flag are cleared.
-- **`f4`** builds `(m_pos.x, m_pos.y + m_178, m_pos.z)` **as a struct local**
-  (that is what puts `px` at the frame's lowest slot and `pz` at the highest;
-  three separate float locals come out reversed and cost 5 points), calls
-  `SERVICE::v26(m_id)`, returns -1 until the message pass has set `+0x168`,
-  then five `v27` device states (`0x0F,0`, `0x1B,1`, `0x13,0x0A`, `0x14,2`,
-  `0x0E,0`), one `v11(x, y, z, 0.05f, m_texture[m_158], 1.0f, 4, 4, m_16C)`
-  and the two restoring states (`0x0E,1`, `0x1B,0`).
+- **`Init`** stores the api, asks `VAPI::GetLayerId()`/`VAPI::GetService(...,
+  2)` for the service, sets `m_flags = 0x13`, picks one of two candle textures
+  with `(float)rand() * (1.0f/32767.0f) > 0.5f`, and on success loads
+  `svecha0.cff`/`svecha1.cff` through `VAPI::LoadResourceByName(1, name)`. With
+  a valid handle it takes the radius from
+  `SERVICE::GetBounds(m_handle, m_boundsA, m_boundsB)` into `m_radius` and
+  zeroes `unk_128[3]`. Canonical bounds names follow `ENGINE_SERVER_TYPES`:
+  `m_boundsB` is `+0x110` (`outB`) and `m_boundsA` is `+0x11C` (`outA`); the
+  shared `GetBounds(dword handle, float *outA, float *outB)` call passes the
+  pointers directly, which also reproduces the reference's register reuse in
+  the call setup. A `-1` from either `fire3.tf` or `fire4.tf` (both through
+  `SERVICE::LoadTextureResource`) fails the call. Finally `m_height = 0.07f`
+  and the four counters/flag are cleared.
+- **`Realize`** (0x10001300) builds `(m_pos.x, m_pos.y + m_height, m_pos.z)`
+  **as a struct local** (that is what puts `px` at the frame's lowest slot and
+  `pz` at the highest; three separate float locals come out reversed and cost
+  5 points), calls `SERVICE::RenderCoreItem(m_id)`, returns -1 until the message
+  pass has set `m_ready`, then five `SetRenderState` calls (`0x0F,0`,
+  `0x1B,1`, `0x13,0x0A`, `0x14,2`, `0x0E,0`), one
+  `DrawGridSprite(x, y, z, 0.05f, m_texture[m_textureSelector], 1.0f, 4, 4,
+  m_frame)` and the two restoring states (`0x0E,1`, `0x1B,0`).
 - **`ProcessMessage`** returns -1 on a null message; for `head.type == 0x0E` it
   reads the payload through the typed cursor union
   `FIRE2_MESSAGE_CURSOR { dword *words; float *floats; }` initialized from
   `&message->reserved` (`*cursor.floats++` for x/y/z, matching the reference
   `add eax,4` payload walk), copies three floats from `+0x10` into `m_pos`,
-  sets `m_dir = (0,1,0)`, asks
-  `SERVICE::v20(m_handle)` for the frame count and walks the frames with
-  `SERVICE::v21(&a, &b, m_handle, i)` until a frame named `"up"` is found, then
-  stores `frame->value + 0.025f` into `+0x178`. Every path in the branch ends
-  with `+0x168 = 1`.
-- **`Realize`** returns -1 until `+0x168`, adds the delta to `+0x174`, and every
-  100 ms steps the frame at `+0x16C` (16 frames), then the generation at
-  `+0x170` (16 generations, which sets `m_158 = 1` and returns 0 - the engine
-  drops the entity). Clearing the generation clears `m_158` again.
+  sets `m_dir = (0,1,0)`, asks `SERVICE::GetFrameCount(m_handle)` for the frame
+  count and walks the frames with
+  `SERVICE::GetTrack(&frameScale, &frameAux, m_handle, i)` until a frame named
+  `"up"` is found, then stores `frame->height + 0.025f` into `m_height`. Every
+  path in the branch ends with `m_ready = 1`.
+- **`Execute`** (0x10001500) returns -1 until `m_ready`, adds the delta to
+  `m_clock`, and every 100 ms steps `m_frame` (16 frames), then `m_generation`
+  (16 generations, which sets `m_textureSelector = 1` and returns 0 - the engine
+  drops the entity). Clearing the generation clears `m_textureSelector` again.
 - **The `"up"` compare is `memcmp(name, "up", 3)`.** `strcmp` with the same
   argument produces the VC6 *intrinsic* byte loop (`mov dl,[eax] ... sbb`),
   while the reference has the compact `mov edi, "up"; lea esi, [eax+0x24];
@@ -114,12 +119,19 @@ points at it.
   **zero branch first** gives the reference's `mov byte [slot], bl; je; mov
   byte [slot], 1`. Both forms keep the frame at `0x108` and share the slot with
   the `_rand` temporary; the `if (x) = 1; else = 0` order does not.
-- **`memset(m_128, 0, 0x0C)`**, not three `= 0.0f` stores: the `/Oi` inline
+- **`memset(unk_128, 0, 0x0C)`**, not three `= 0.0f` stores: the `/Oi` inline
   expansion is the reference's `lea ecx,[esi+0x128]; xor eax,eax;` plus three
   dword stores.
 
 ## Residues
 
+- **`Init` raw 100 (closed 2026-12-22).** Before the canonical `GetBounds`
+  signature restoration the call site used float-valued bit-cast temporaries;
+  MSVC6 evaluated both pointer casts into `eax`/`edx` before pushing and
+  reloaded `m_handle`, losing the reference's immediate `lea edi`/`push`
+  sequence and `eax` reuse. Passing the `m_boundsA`/`m_boundsB` pointers
+  through the shared `SERVICE::GetBounds(dword, float *, float *)` interface
+  reproduces the reference exactly.
 - **`ProcessMessage` raw 98.68 / effective 100 (closed 2026-12-17).** The
   typed `FIRE2_MESSAGE_CURSOR` union reproduces the reference payload walk
   (`add eax,0x10` in the prologue and `add eax,4` between x/y and z) without

@@ -56,8 +56,8 @@ public:
     char unk_C0[4];       // +0x0C0 .. +0x0C3
     char pad_0C4[0x40];   // +0x0C4 .. +0x103
     dword unk_104[3];     // +0x104 .. +0x10F
-    float m_boundsA[3];   // +0x110 .. +0x11B
-    float m_boundsB[3];   // +0x11C .. +0x127
+    float m_boundsB[3];   // +0x110 .. +0x11B
+    float m_boundsA[3];   // +0x11C .. +0x127
     float unk_128[3];     // +0x128 .. +0x133
     float m_radius;       // +0x134
     dword unk_138;        // +0x138

@@ -81,8 +81,7 @@ dword FIRE2::Init(void *api)
     m_handle = ((VAPI *)m_api)->LoadResourceByName(1, textureName);
     if (m_handle >= 0)
     {
-        m_radius = m_service->GetBounds(reinterpret_cast<const float &>(m_handle), PointerBitsToFloat(m_boundsB),
-                                        PointerBitsToFloat(m_boundsA));
+        m_radius = m_service->GetBounds(m_handle, m_boundsA, m_boundsB);
         memset(unk_128, 0, 0x0C);
     }
 
