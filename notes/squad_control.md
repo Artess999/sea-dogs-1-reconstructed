@@ -7,9 +7,9 @@ reccmp closure not reached).
 
 | item | result |
 |---|---|
-| module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 85 markers incl. `DllEntryPoint` library review row; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 84.86%**, **Progress 84.86%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 35 / 84 at 100.00% |
+| module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 89 markers incl. 5 LIBRARY rows; no missing module body) |
+| reccmp (`--nolib`) | **Accuracy 85.10%**, **Progress 85.10%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 40 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
@@ -17,7 +17,7 @@ reccmp closure not reached).
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The final report records `Accuracy 84.86%` with **84 / 84 implemented** and
+The final report records `Accuracy 85.10%` with **84 / 84 implemented** and
 **3 / 3 vtables at 100%**. An earlier PS 5.1 object-order run measured
 `84.63%` because one folded `SQC_IDF::scalar deleting destructor` row
 (`90.91` vs `78.26`) received a different ICF partner.
@@ -32,10 +32,12 @@ conventions; the PDB therefore exposes `?Execute@Entity@@UAEKK@Z` and
 ## Source layout
 
 18 TUs under `sd1_source/SQUAD_CONTROL/` plus `SQUAD_CONTROL.h` and
-`reccmp/annotations/SQUAD_CONTROL.cpp` (84 FUNCTION, 3 LIBRARY [including
-`_sprintf` at `0x10006f00` and `_strncat` at `0x10007440`], 137 GLOBAL,
-3 VTABLE markers, plus audit notes). The main entity TU is `e_entity.cpp`
-(formerly `j_entity.cpp`); the other split pairs are unchanged. Small functions
+`reccmp/annotations/SQUAD_CONTROL.cpp` (84 FUNCTION, 5 LIBRARY [including
+`_sprintf` at `0x10006f00`, `_strncat` at `0x10007440`, `??3@YAXPAX@Z` at
+`0x10007563`, `??2@YAPAXI@Z` at `0x10007611` and `__DllMainCRTStartup@12` at
+`0x100076d7`], 137 GLOBAL, 3 VTABLE markers, plus audit notes). The main
+entity TU is `e_entity.cpp` (formerly `j_entity.cpp`); the other split pairs
+are unchanged. Small functions
 are split into separate TUs (`b_quad`/`b2_quad_draw`, `g_path`/`g2_path2`,
 `h_idf`/`h0_idf_header`, `i_system`/`i2_system_names`, `k2_helpers`/
 `k4_helpers`) both to match the reference's object split and to stop `/Ob2`
@@ -64,8 +66,12 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
   `x`/`y` before `v22`); `SQC_SHIP_INFO::Draw` **53.08 -> 56.53**.
 - `SQUAD_CONTROL::SelectNextShip` **61.04 -> 83.40** (flag became a branch
   instead of `sete`).
+- `CreateEntity` **98.08 -> 100.00**: marked the CRT bodies `??3@YAXPAX@Z`
+  (`0x10007563`) and `??2@YAPAXI@Z` (`0x10007611`) as `LIBRARY`, so the
+  operator-new/delete call targets resolve on both sides across the module;
+  `SQUAD_CONTROL::Init` **70.46 -> 70.70**, Accuracy **84.83 -> 85.10**.
 - Pass2 kept: `ICON_HP::SetState 96.15`, `ICON_HP::Flash 96.88`,
-  `DelAllShips 97.44`, `CreateEntity 98.08`, `SQC_QUAD::SetupEx 91.80`,
+  `DelAllShips 97.44`, `SQC_QUAD::SetupEx 91.80`,
   `ICON_HP::SetupEx 73.39`, `SQC_FindChar 61.08`, `SQUAD_CONTROL::Init 70.46`,
   `Realize 44.71`, `ProcessMessage 46.72`, `AddShip 57.38`, `DelShip 74.29`,
   `SelectOtherPrev 82.03`, `AddAllShips 94.64`.
