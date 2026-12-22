@@ -812,15 +812,6 @@ int MenuEditBox::Process(POINT *, int, int, int)
     return 0;
 }
 
-// 0x10011540
-int MenuEditBox::Reset()
-{
-    m_enabled = 1;
-    m_pageSize = 0;
-    m_callback = 0;
-    return 0;
-}
-
 // 0x10011560
 MenuEditBox::MenuEditBox()
 {

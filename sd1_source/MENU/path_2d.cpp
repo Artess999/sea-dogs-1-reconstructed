@@ -568,23 +568,16 @@ void Menu2D::SetViewport(int x, int y)
     m_viewportY = y;
 }
 
-// 0x10010020
-MenuEditBox *Menu2D::CreateEditBox(int id, RECT *rc, int pageSize, int callback, int user)
+// 0x10011540. Same TU as MenuControl::~MenuControl so the explicit base
+// destructor call inlines to the reference base-vptr reset; CreateEditBox is
+// in path_2d_widgets.cpp so /Ob2 keeps its call out-of-line.
+int MenuEditBox::Reset()
 {
-    MenuEditBox *w = new MenuEditBox;
-    if (!w)
-        return 0;
-    w->m_flags |= 0x10;
-    if (!w->Setup(id, rc, pageSize, callback, user))
-    {
-        w->Reset();
-        operator delete(w);
-        return 0;
-    }
-    m_widgets[m_widgetCount] = w;
-    m_widgets[m_widgetCount]->m_type = 1;
-    ++m_widgetCount;
-    return w;
+    m_enabled = 1;
+    m_pageSize = 0;
+    m_callback = 0;
+    MenuControl::~MenuControl();
+    return 0;
 }
 
 // 0x10010240

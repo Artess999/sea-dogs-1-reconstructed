@@ -5,16 +5,16 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **86.39%**, Progress **86.39%**:
-**139 of 241** function rows are exact (100.00%); the remaining 102 rows
+`reccmp --nolib` reports Accuracy **86.43%**, Progress **86.43%**:
+**140 of 241** function rows are exact (100.00%); the remaining 101 rows
 are open codegen/source-form residues (49 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **86.39%**, Progress **86.39%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **139 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **86.43%**, Progress **86.43%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **140 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
@@ -132,10 +132,12 @@ Remaining evidence notes for the hard low rows:
 - `MenuButton::Setup` (66.67): only statement/store order of the four field assignments differs; all fields assigned exactly as reference args.
 - Float operand-order residues reduced by swapping constant products; remaining float-heavy rows (`sub_10011D00` 69.86, `SaveGameDescNotify` 47.91, `LoadGameEditFileNameNotify` 69.38) differ mainly in local stack-slot ordering/register allocation and remaining expression order.
 
-Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` fallback (reference has same uninitialized fallback), unreferenced `valueX/valueY` locals; `ui_helpers.cpp` C4551 for the reference non-null function-address test `if (sub_10012490)`; `font_text.cpp` C4806 mirrors the reference DrawText flag expression; `window_credits.cpp` C4244 double->float assignments match type conversions in the reference. Notes/caveats: (1) `MenuEditBox::Reset` reference writes base vptr `off_1001A2E4` before returning 0, not expressible as a clean C++ body store; fields/return implemented. (2) `0x10012f2d` is the CRT `LIBC.LIB` `_srand` body (10 B); the earlier `sub_10012F2D` source helper and module `dword_1001CFD0` duplicate were removed, and `MenuEntity::Init` now calls CRT `srand(GetTickCount())`. (3) Options settings overlays: `dword_1001EDF8` is one 0xE4-byte struct matching reference block 0x1001EDF8..0x1001EEDB; individual shared symbols from `0_globals.cpp` overlay that block in source (macros in `window_options.cpp`), datacmp uses the single struct marker for the block and still reports 0 issues/818 variables. (4) `MenuButtonSuffixes` (4x20 bytes) matches reference 0x1001B760 including `-nor/-hi/-down/-dis`; IDA string `aNor` is a subset and is not separately annotated to avoid duplicate reference address.
+Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` fallback (reference has same uninitialized fallback), unreferenced `valueX/valueY` locals; `ui_helpers.cpp` C4551 for the reference non-null function-address test `if (sub_10012490)`; `font_text.cpp` C4806 mirrors the reference DrawText flag expression; `window_credits.cpp` C4244 double->float assignments match type conversions in the reference. Notes/caveats: (1) `MenuEditBox::Reset` now inlines the explicit `MenuControl::~MenuControl()` call to write base vptr `off_1001A2E4`; `Menu2D::CreateEditBox` lives in `path_2d_widgets.cpp` so `/Ob2` keeps its call to Reset out-of-line. (2) `0x10012f2d` is the CRT `LIBC.LIB` `_srand` body (10 B); the earlier `sub_10012F2D` source helper and module `dword_1001CFD0` duplicate were removed, and `MenuEntity::Init` now calls CRT `srand(GetTickCount())`. (3) Options settings overlays: `dword_1001EDF8` is one 0xE4-byte struct matching reference block 0x1001EDF8..0x1001EEDB; individual shared symbols from `0_globals.cpp` overlay that block in source (macros in `window_options.cpp`), datacmp uses the single struct marker for the block and still reports 0 issues/818 variables. (4) `MenuButtonSuffixes` (4x20 bytes) matches reference 0x1001B760 including `-nor/-hi/-down/-dis`; IDA string `aNor` is a subset and is not separately annotated to avoid duplicate reference address.
 
 ## LIBC `_srand` closure restored (2026-12-20)
 
 `0x10012f2d` is now the linked CRT `_srand` body (marker `LIBRARY ... SYMBOL _srand`); the custom `sub_10012F2D` helper and module `dword_1001CFD0` seed duplicate were removed from `entity.cpp`/`data_entity.cpp`. Folded markers refreshed (`0x10001080` -> `?Noop@MenuWindowBase@@UAEXXZ`, `0x10005760` -> `?Execute@Entity@@UAEKK@Z`). Verified: `reccmp` 241/241 Implemented, Accuracy/Progress 85.72%, 14/14 vtables 100%, `datacmp` 818/0, `verexp` empty, `.text` parity `0x18fb2`. Remaining Rich diff is `0xc1c7b`/closure counts (`0x10000 72/70`, `0xa1fe8 84/80`, `0xb20ff 23/30`).
 
 `MenuEntity::Execute` 91.01 -> 100.00 (2026-12-22): the frame-timing tail uses direct `g_secondAccumulator += delta`, `++g_frameCounter`, and a `>= 1000` test rather than a cached `frames` local or `underLimit` boolean; VC6 then emits the reference load/cmp/store schedule (`mov eax, [acc]; mov edx, [counter]; add; inc; cmp; stores; jl`).
+
+`MenuEditBox::Reset` 90.91 -> 100.00 (2026-12-22): the reference body ends with `mov dword ptr [ecx], offset off_1001A2E4` (MenuControl vftable), i.e. an inlined explicit base-destructor call. Moving `Reset` from `ui_controls.cpp` to `path_2d.cpp` next to `MenuControl::~MenuControl()`, and moving `Menu2D::CreateEditBox` to `path_2d_widgets.cpp`, reproduces the inline vptr reset while keeping the CreateEditBox call out-of-line. Re-measured Accuracy/Progress **86.43%**, 241/241 implemented, 140/241 exact function rows, `.text` parity `0x18fc2`, datacmp 819/0, 14/14 vtables, `verexp` empty.

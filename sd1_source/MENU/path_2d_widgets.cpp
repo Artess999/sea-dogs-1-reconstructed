@@ -43,6 +43,25 @@ MenuTextPanel *Menu2D::CreateTextPanel(int id, RECT *rc, MenuFont *font, const c
     return w;
 }
 
+// 0x10010020
+MenuEditBox *Menu2D::CreateEditBox(int id, RECT *rc, int pageSize, int callback, int user)
+{
+    MenuEditBox *w = new MenuEditBox;
+    if (!w)
+        return 0;
+    w->m_flags |= 0x10;
+    if (!w->Setup(id, rc, pageSize, callback, user))
+    {
+        w->Reset();
+        operator delete(w);
+        return 0;
+    }
+    m_widgets[m_widgetCount] = w;
+    m_widgets[m_widgetCount]->m_type = 1;
+    ++m_widgetCount;
+    return w;
+}
+
 // 0x100100C0
 void Menu2D::AttachEditBoxButtons(MenuEditBox *edit, RECT *rc1, RECT *rc2, int state, int baseFlags)
 {
