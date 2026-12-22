@@ -1,8 +1,8 @@
 # XWINDOWS - first pass record
 
-Status: **IN PROGRESS** (2026-12-17). 38 module functions implemented and
-matched (`Implemented 38/38`), Accuracy **95.49%**, Progress **95.49%**
-(effective sum 36.286 / 38; `WS_LIST::Init` is raw 99.49, effective 100).
+Status: **IN PROGRESS** (2026-12-22). 38 module functions implemented and
+matched (`Implemented 38/38`), Accuracy **95.62%**, Progress **95.62%**
+(effective sum 36.337 / 38; `WS_LIST::Init` is raw 99.49, effective 100).
 `datacmp --all` 0 issues (21 variables, all MATCH); `verexp` empty; all four
 vtables 100%; Rich set identical including counts (`COMPILER-MATCH`); module
 PE-range audit shows only data/padding, no strong missed start.
@@ -11,7 +11,7 @@ PE-range audit shows only data/padding, no strong missed start.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.49%**, Progress **95.49%**, Implemented **38 / 38** |
+| `reccmp --nolib` | Accuracy **95.62%**, Progress **95.62%**, Implemented **38 / 38** |
 | `datacmp --all --verbose` | **21 variables, 0 issues** (all MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, **100%** (`WS_BACKGROUND` 0x10009098, `Entity` 0x100090bc, `WS_LIST` 0x100090ec, `XWINDOWS` 0x10009128) |
@@ -54,23 +54,23 @@ All rows not listed below are raw 100.00%:
 
 | ref address | body | raw row |
 |---|---|---:|
-| 0x100016b0 | `WS_BACKGROUND::ProcessMessage` | 94.43 |
 | 0x100018b0 | `WS_BACKGROUND::Faces` | 91.30 |
-| 0x10001930 | `WS_BACKGROUND::QuadInit` | 64.03 |
-| 0x10001b40 | `WS_BACKGROUND::QuadBand` | 51.35 |
+| 0x10001930 | `WS_BACKGROUND::QuadInit` | 63.77 |
+| 0x10001b40 | `WS_BACKGROUND::QuadBand` | 51.16 |
 | 0x100021b0 | `WS_LIST::Init` | 99.49 (effective 100.00, one scheduling op) |
-| 0x10002840 | `WS_LIST::ProcessMessage` | 92.48 |
+| 0x10002840 | `WS_LIST::ProcessMessage` | 92.44 |
 | 0x10002d60 | `WS_LIST::f5` | 85.08 |
 | 0x10003980 | `XWINDOWS::ProcessMessage` | 64.23 |
 | 0x10003c10 | `XWINDOWS::MoveItem` | 85.71 |
 
-The other 29 module/vtable rows are raw 100: `RECT_F::Offset`, `Floor`,
-`WS_BACKGROUND::WS_BACKGROUND`, the Entity folded stubs (4), `WS_BACKGROUND::Init`,
-`DrawBorders`, `DrawFrame`, `f4`, `DrawQuads`, `f5`, `WS_LIST::WS_LIST`, scalar
-deleting destructor, `Draw`, `f4`, `UpdateHoverFace`, `UpdateSelectedFace`,
-`LayoutArrows`, `DrawArrows`, `CreateEntity`, Entity/XWINDOWS scalar deleting
-destructor, `XWINDOWS::Init`, `Realize`, `f5`, `f4`, `RemoveItem`,
-`CreateWidget`, and the four vtables.
+The other 30 module rows and the four vtables are raw 100:
+`RECT_F::Offset`, `Floor`, `WS_BACKGROUND::WS_BACKGROUND`,
+`WS_BACKGROUND::ProcessMessage`, the Entity folded stubs (4),
+`WS_BACKGROUND::Init`, `DrawBorders`, `DrawFrame`, `f4`, `DrawQuads`, `f5`,
+`WS_LIST::WS_LIST`, scalar deleting destructor, `Draw`, `f4`,
+`UpdateHoverFace`, `UpdateSelectedFace`, `LayoutArrows`, `DrawArrows`,
+`CreateEntity`, Entity/XWINDOWS scalar deleting destructor, `XWINDOWS::Init`,
+`Realize`, `f5`, `f4`, `RemoveItem`, `CreateWidget`, and the four vtables.
 
 ## Object / contract facts
 
@@ -80,6 +80,10 @@ destructor, `XWINDOWS::Init`, `Realize`, `f5`, `f4`, `RemoveItem`,
   implementations differ: XWINDOWS handles only helpers 0x385..0x398 (8 cases)
   and has no font v16 load/font strings, while standalone WS_BACKGROUND handles
   11 cases through 0x39A and loads `fonts\_font12*`.
+- `WS_BACKGROUND::ProcessMessage` matches 100% with `MESSAGE_HEAD msg`
+  initialized before the cursor and `break` with a single post-switch
+  `return 0`; per-case `return 0` prevented VC6's `esi`/`edi` shrink-wrap and
+  reordered the head-copy loads.
 - `WS_BACKGROUND` 0xA18 bytes (vtable 0x10009098): same field layout as the
   standalone WS_BACKGROUND widget (area +0xA0, three `TEXTURED_FACE[6]` boxes
   +0xB0/+0x170/+0x230, text +0x2F4, border +0x3F8, 48 `WS_BACKGROUND_QUAD` +0x3FC,
@@ -141,7 +145,7 @@ All residues below have every reference branch, call, field offset and
 constant present; no reference body/case/statement is omitted. They differ
 only by VC6 scheduling/register allocation/stack-slot choices.
 
-1. **`WS_BACKGROUND::QuadBand` 51.35%** - all 8 bands, 3 face boxes, floor
+1. **`WS_BACKGROUND::QuadBand` 51.16%** - all 8 bands, 3 face boxes, floor
    calls, Offset calls and 12 quad stores present. Best source form uses local
    `h2`, local `band_w` for face3/rect fields and inline
    `(float)m_width * m_k` inside the case floor expressions (matches the
@@ -151,7 +155,7 @@ only by VC6 scheduling/register allocation/stack-slot choices.
    chooses different x87/GPR slots; ours 0x20-era frame and 12 more
    fst/fstp/add instructions, 23 fewer movs in the normalized multiset; all
    correspond to the same statements.
-2. **`WS_BACKGROUND::QuadInit` 64.03%** - all 8 cases/Offset values and 48-quad
+2. **`WS_BACKGROUND::QuadInit` 63.77%** - all 8 cases/Offset values and 48-quad
    init present. Best source form is a `RECT_F base = {0, 0.25, 0.25, 0}`
    copied into `rect = base` per case, giving the reference's per-case stores
    and shared Offset/q-store tails; all-inline initializer was 42.06, per-case
@@ -180,7 +184,7 @@ only by VC6 scheduling/register allocation/stack-slot choices.
    its return-0 block before the body; ours puts the shared return-0 block
    after the success return and omits the unreachable test. No semantic
    difference (the dead branch is unreachable for count > 1).
-6. **`WS_LIST::ProcessMessage` 92.48%** - all 8 handled types and event
+6. **`WS_LIST::ProcessMessage` 92.44%** - all 8 handled types and event
    forwarding present; remaining is the tail-merge/scheduling of the
    0x398/0x385 event-ret blocks (reference shares the `push eax; call
    eventRet; push result; child->ProcessMessage; return 0` tail) and store
@@ -190,13 +194,7 @@ only by VC6 scheduling/register allocation/stack-slot choices.
    spills `h` to the incoming `arg_4` stack slot and copies `m_face[5].b`
    with an integer `mov`, ours keeps `h` in x87 and uses `fst`. Same 6 face
    stores and two scales; pure schedule/stack-slot tie-break.
-8. **`WS_BACKGROUND::ProcessMessage` 94.43%** - all 8 cases (0x385, 0x386,
-   0x387, 0x388, 0x38A, 0x38C, 0x397, 0x398), switch table bytes and jump
-   table entries match; the only remaining difference is the prologue
-   shrink-wrap (reference pushes `esi`/`edi` after the NULL check, ours
-   before) and the four head-copy load order instructions. Same 157
-   instructions otherwise.
-9. **`WS_LIST::Init` 99.49% raw / 100 effective** - one scheduler placement
+8. **`WS_LIST::Init` 99.49% raw / 100 effective** - one scheduler placement
    (`mov [m_fontDim],1` / call ordering); `/Ow` accounted for the rest.
 
 ## Audit evidence

@@ -215,31 +215,31 @@ dword WS_BACKGROUND::ProcessMessage(LPBYTE pData)
     if (!pData)
         return (dword)-1;
 
-    XWINDOWS_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
+    XWINDOWS_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     switch (msg.type)
     {
         case 0x398:
             m_enabled = *cursor.words;
-            return 0;
+            break;
 
         case 0x397:
             if (*cursor.words == 0)
                 m_altTexture = 0;
             else
                 m_altTexture = 1;
-            return 0;
+            break;
 
         case 0x385:
             m_flags = *cursor.words;
-            return 0;
+            break;
 
         case 0x386:
             ++cursor.words;
             m_area = *cursor.rect;
             QuadBand();
-            return 0;
+            break;
 
         case 0x387:
         {
@@ -256,7 +256,7 @@ dword WS_BACKGROUND::ProcessMessage(LPBYTE pData)
             m_area.Floor();
 
             QuadBand();
-            return 0;
+            break;
         }
 
         case 0x388:
@@ -270,16 +270,16 @@ dword WS_BACKGROUND::ProcessMessage(LPBYTE pData)
             memcpy(m_text, cursor.text, len);
 
             m_textOn = 1;
-            return 0;
+            break;
         }
 
         case 0x38A:
             m_level = *cursor.words;
-            return 0;
+            break;
 
         case 0x38C:
             m_font = cursor.words[1];
-            return 0;
+            break;
     }
 
     return 0;
