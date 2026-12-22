@@ -188,11 +188,20 @@ accumulators `m_forceX/m_forceZ` at +2C/+30.
    `m_sea`; ours pushes `esi` before the null check, uses `ebp` for the count
    and immediate zero stores. Calls, allocation, constructor sequence and
    initial values are identical.
-4. **`FISH_GROUP::Update` raw 99.61 / effective 100.** `FISH_UNIT::m_visible`
-   is a `bool` field, so the visible flag stores directly from `bl`; the only
-   remaining difference is that our build schedules that single
-   `mov byte ptr [ecx+4], bl` after the first `fsin`/`fstp` pair instead of
-   before it. All branches, constants, field updates and calls match.
+4. **`FISH_GROUP::Update` raw 99.61 / effective 100.** The matching source form
+   reuses `offsetX`/`offsetZ` for the combined force (so the two temporaries
+   share the reference `[esp+0x18]` / `[esp+0x20]` slots and the `_rand` int
+   scratch takes `[esp+0x24]`) and declares the function-scope
+   `float inverseDistance = 0.0f;` with an initializer (this drives the child
+   normalisation to `fld unitDx; fmul st(1)` / `fld unitDz; fmul st(1)`; a
+   block-scope variable or an uninitialised declaration regresses it). The only
+   remaining difference is scheduler placement: our build puts the single
+   `mov byte ptr [ecx+4], bl` (the `m_visible` store, which is a `bool` field
+   storing directly from `bl`) after the first `fsin` instead of before the
+   `fld [ecx+0x18]`. Moving that statement anywhere in the loop, changing the
+   pointer expression/visible type, and `/Oa`/`/G5`/`/Ob2`/`/Ox` all leave
+   that one store placement unchanged; all other instructions, branches,
+   constants, field updates and calls match.
 
 ## Gotchas
 
