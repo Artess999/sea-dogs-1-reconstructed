@@ -114,9 +114,9 @@ BOOL CANNON::CheckAngleX(long bort, float angle_x)
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::CheckAngleX(long bort,float angle_x)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
