@@ -30,17 +30,15 @@ TWN_IDF::~TWN_IDF()
 
 int TWN_IDF::Open(const char *filename)
 {
-    HANDLE fileHandle =
-        CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
-    m_hFile = fileHandle;
-    if (fileHandle == INVALID_HANDLE_VALUE)
+    m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
+    if (m_hFile == INVALID_HANDLE_VALUE)
         return 0;
-    if (!fileHandle)
-        return 0;
-    SetFilePointer(fileHandle, 0, 0, FILE_BEGIN);
+    if (!m_hFile)
+        goto fail;
+    SetFilePointer(m_hFile, 0, 0, FILE_BEGIN);
     DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_header0, 12, &bytesRead, 0))
-        return 0;
+        goto fail;
     if (!LoadIndex())
         return 0;
     strcpy(m_filename, filename);
@@ -48,6 +46,9 @@ int TWN_IDF::Open(const char *filename)
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;
+
+fail:
+    return 0;
 }
 
 void TWN_IDF::Close()

@@ -66,11 +66,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1863a bytes on both sides` (reference `0x1857a`) |
-| reccmp Accuracy | **86.47%** |
-| reccmp Progress | **86.47%** |
+| reccmp Accuracy | **86.52%** |
+| reccmp Progress | **86.52%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 119 of 210 (91 rows below 100%, 46 below 70%) |
+| perfect function rows | 121 of 210 (89 rows below 100%, 46 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **860 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -167,8 +167,8 @@ the four switch-table blocks and the `0x1000e716` interior split above.
 ## Remaining residues
 
 All 210 reference functions are implemented and paired (`Implemented 210/210`);
-the remaining accuracy gap is instruction-level codegen (115 rows exact, 46
-rows below 70%, 49 between 70% and 100%). No row is missing a body, handler or
+the remaining accuracy gap is instruction-level codegen (121 rows exact, 46
+rows below 70%, 43 between 70% and 100%). No row is missing a body, handler or
 statement: every low row was checked against its reference diff. The residue
 classes are:
 
@@ -327,3 +327,18 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   reference load sequence. `TWN_ShipyardEditBuyNotify` is now **100.00%**;
   re-measured TOWN Accuracy/Progress **86.44% / 86.44%**, Implemented 210/210,
   perfect function rows 118/210, `.text` parity `0x1863a`, `datacmp` 860/0.
+
+## `TWN_IDF::Open` exact match (2026-12-22)
+
+- REA IDA/Ghidra disassembly `0x100011a0` shows the `!m_hFile` and `ReadFile`
+  error paths sharing one `return 0` block at `0x10001202` (`pop edi;
+  xor eax, eax; pop ebx; retn 4`), while the `INVALID_HANDLE_VALUE` and
+  `LoadIndex` failures return through their own epilogues. Our local
+  `fileHandle` plus direct `return 0;` statements made VC6 reuse the tested
+  zero `eax` and skip the shared block, shortening both branch displacements
+  and dropping the `xor eax, eax`.
+- Storing directly into `m_hFile` and routing the two `goto fail;` error paths
+  to a shared `return 0;` restores the reference control flow. `TWN_IDF::Open`
+  is now **100.00%**; re-measured TOWN Accuracy/Progress **86.52% / 86.52%**,
+  Implemented 210/210, perfect function rows 121/210, `.text` parity
+  `0x1863a`, `datacmp` 860/0.
