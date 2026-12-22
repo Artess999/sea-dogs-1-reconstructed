@@ -1,10 +1,10 @@
 # CANNON - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-19). Second pass complete: **70/70**
+Status: **IN PROGRESS** (2026-12-22). Second pass complete: **70/70**
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **212 variables / 0 issues**; `verexp` empty; all **5 vtables
-100%**; PE structural audit clean in the module range. **41 / 70** function
-rows are raw 100%; the remaining 29 rows are compiler/source-shape residues
+100%**; PE structural audit clean in the module range. **42 / 70** function
+rows are raw 100%; the remaining 28 rows are compiler/source-shape residues
 (register allocation, stack-slot colouring, branch scheduling, x87 spill
 order, and cursor/reader local layout). The target remains IN PROGRESS until
 reccmp closure.
@@ -26,8 +26,8 @@ Second pass (2026-12-19) focused on the low source-shape rows:
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.85%**, Progress **91.85%**, Implemented **100.00% (70 / 70)** |
-| exact rows | **41 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 29 open rows listed below |
+| `reccmp --nolib` | Accuracy **91.86%**, Progress **91.86%**, Implemented **100.00% (70 / 70)** |
+| exact rows | **42 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 28 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **212 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `CANNON_BASE` `0x100110c8` (11 slots), `Entity` `0x100110f4` (9), `CANNON` `0x10011514` (11), `CANNON_IDF` `0x10011624` (2), `CANNON_LIGHT` `0x1001162c` (1); no `CANNON_WORLD` vtable |
@@ -50,11 +50,11 @@ The 145 LIBRARY markers are the inventory library bodies plus the explicit
 `0x1000931c __DllMainCRTStartup@12` marker; `--check-catalogue` lists only
 library/EH non-module markers in its review list.
 
-Exact rows (41): the first-pass 29 plus `CANNON_IDF::FindRecord`/`GetField`/
-`LoadRecord`, all seven `CANNON_WORLD::Load*` loaders and `LoadAll`, and
-`CANNON_WORLD::FindSkill` (with the existing `CANNON_BASE`, Entity folded,
-`KEY_TABLE`, `CANNON_IDF`, `CANNON_LIGHT`, `CANNON_SHIP` and world
-ctor/dtor rows). The five vtables are exact.
+Exact rows (42): the first-pass 29 plus `CANNON_IDF::FindRecord`/`GetField`/
+`LoadRecord`, all seven `CANNON_WORLD::Load*` loaders and `LoadAll`,
+`CANNON_WORLD::FindSkill` and `CANNON::GetBortFromAngle` (with the existing
+`CANNON_BASE`, Entity folded, `KEY_TABLE`, `CANNON_IDF`, `CANNON_LIGHT`,
+`CANNON_SHIP` and world ctor/dtor rows). The five vtables are exact.
 
 ## Object, interface and data layout
 
@@ -96,6 +96,10 @@ ctor/dtor rows). The five vtables are exact.
 - `GetBortFromAngle` and `GetBortFromAngleForShip` are `__stdcall` (`retn 4`;
   symbols `?GetBortFromAngle@CANNON@@SGHM@Z` /
   `?GetBortFromAngleForShip@CANNON@@SGHM@Z`) and swap sector results 1/3.
+  The reference catch handler logs `(void *)exceptionCode` (the caught int
+  value, not its address) and rethrows `throw 0` (`__TI1H` temp); the throw
+  temporary is the extra 4-byte frame slot. `GetBortFromAngle` matches the
+  full body and catch funclets at 100.00%.
 
 ## Semantic notes verified against `ref/`
 
@@ -154,7 +158,7 @@ ctor/dtor rows). The five vtables are exact.
 
 ## Residues (compiler codegen; all statements present)
 
-Current open rows (29), `Accuracy` per row:
+Current open rows (28), `Accuracy` per row:
 
 1. `CANNON::Fire` **38.27** - frame/local layout and inline
    `BearingRaw`/`NormalizeAngle` spill slots; every branch, event, filter
@@ -214,9 +218,8 @@ Current open rows (29), `Accuracy` per row:
     (loops result counter to 4 as in reference); events/bort copies match.
 25. `CANNON::CheckAngleX` **98.31** - frame/compare schedule; range tests
     match.
-26. `CANNON::GetBortFromAngle` **98.81** / `GetBortFromAngleForShip`
-    **98.81** - 4-byte frame/register compare difference; `__stdcall`
-    boundaries and swapped 1/3 results match.
+26. `CANNON::GetBortFromAngleForShip` **98.81** - 4-byte frame/catch
+    difference; `__stdcall` boundaries and swapped 1/3 results match.
 
 ## Audit
 

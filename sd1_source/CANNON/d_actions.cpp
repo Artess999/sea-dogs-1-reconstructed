@@ -541,9 +541,9 @@ int CANNON::GetBortFromAngle(float angle)
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::GetBortFromAngle(float angle)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
