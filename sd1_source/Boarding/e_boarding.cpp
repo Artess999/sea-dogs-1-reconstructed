@@ -60,18 +60,18 @@ CBoarding::~CBoarding()
 
 dword CBoarding::Init(void *_api)
 {
+    m_api = (VAPI *)_api;
+    if (!_api)
+        return 0;
+    g_logObject = (LOG *)m_api->GetLog();
     try
     {
-        m_api = (VAPI *)_api;
-        if (!_api)
-            return 0;
-        g_logObject = (LOG *)m_api->GetLog();
         m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
         if (!m_renderService)
             return 0;
         m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
         m_flags = 0x11;
-        srand(timeGetTime() ^ ((dword)this - 4));
+        srand(timeGetTime() ^ (dword)this);
         for (int i = timeGetTime() % 0xE7; i > 0; --i)
             rand();
         void *dispatch = m_api->GetCoreInterface(-1);
