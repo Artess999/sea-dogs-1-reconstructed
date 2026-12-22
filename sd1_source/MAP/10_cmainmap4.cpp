@@ -50,10 +50,10 @@ void CMainMap::OpenIsland(char *_NewIslandName, BOOL set_ship)
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logOpenIslandByName);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -89,10 +89,10 @@ void CMainMap::OpenIsland(long i, long cell)
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logOpenIslandByIndex);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -179,10 +179,10 @@ BOOL CMainMap::ProcessMessage(LPBYTE pMData)
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logProcessMessageData);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -298,10 +298,10 @@ BOOL CMainMap::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logProcessMessage);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -355,10 +355,10 @@ void CMainMap::DrawIslands()
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logDrawIslands);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -404,10 +404,10 @@ void CMainMap::DrawAnchors()
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logDrawAnchors);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -447,10 +447,10 @@ void CMainMap::DrawIslandsFlags()
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logDrawIslandsFlags);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {

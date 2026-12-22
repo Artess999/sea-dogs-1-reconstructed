@@ -30,10 +30,10 @@ CMainMap::CMainMap()
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logCMainMapCtor);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -59,10 +59,10 @@ CMainMap::~CMainMap()
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logCMainMapDtor);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -138,10 +138,10 @@ void CMainMap::SaveAllFiles()
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logSaveAllFiles);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -176,10 +176,10 @@ void CMainMap::LoadFlags()
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logLoadFlags);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -219,10 +219,10 @@ void CMainMap::UpdateIslandsLayer()
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logUpdateIslandsLayer);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -308,10 +308,10 @@ void CMainMap::LoadPatterns()
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logLoadPatterns);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -365,10 +365,10 @@ void CMainMap::LoadMessages()
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logLoadMessages);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -395,10 +395,10 @@ void CMainMap::LoadSprites()
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logLoadSprites);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -486,10 +486,10 @@ void CMainMap::LoadIslands()
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logLoadIslands);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -524,10 +524,10 @@ void CMainMap::LoadAnchors()
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logLoadAnchors);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {

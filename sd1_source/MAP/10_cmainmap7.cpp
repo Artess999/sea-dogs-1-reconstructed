@@ -399,10 +399,10 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logExecute);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {

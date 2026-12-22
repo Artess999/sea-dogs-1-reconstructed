@@ -128,9 +128,9 @@ dword SQUAD_CONTROL::Init(void *_API)
     }
     catch (int errorCode)
     {
-        ((LOG *)g_logObject)->AppendTrace(&errorCode);
+        ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
         ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::Init(void * _API)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -169,9 +169,9 @@ dword SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)
     }
     catch (int errorCode)
     {
-        ((LOG *)g_logObject)->AppendTrace(&errorCode);
+        ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
         ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::ProcessMessage(LPBYTE pMData)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -254,9 +254,9 @@ dword SQUAD_CONTROL::Execute(dword DeltaTime)
     }
     catch (int errorCode)
     {
-        ((LOG *)g_logObject)->AppendTrace(&errorCode);
+        ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
         ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::Execute(DWORD DeltaTime)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -580,10 +580,10 @@ dword SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     }
     catch (int errorCode)
     {
-        ((LOG *)g_logObject)->AppendTrace(&errorCode);
+        ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
         ((LOG *)g_logObject)
             ->AppendTrace((void *)"SQUAD_CONTROL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -857,9 +857,9 @@ long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
     }
     catch (int errorCode)
     {
-        ((LOG *)g_logObject)->AppendTrace(&errorCode);
+        ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
         ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::Realize(DWORD DeltaTime,long viewport_code)");
-        throw;
+        throw 0;
     }
     catch (...)
     {

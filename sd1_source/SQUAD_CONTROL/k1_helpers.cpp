@@ -28,9 +28,9 @@ int SQUAD_CONTROL::ADD_sco(long engine_id)
     }
     catch (int errorCode)
     {
-        ((LOG *)g_logObject)->AppendTrace(&errorCode);
+        ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
         ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::ADD_sco(long engine_id)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -74,9 +74,9 @@ int SQUAD_CONTROL::DEL_sco(long engine_id)
     }
     catch (int errorCode)
     {
-        ((LOG *)g_logObject)->AppendTrace(&errorCode);
+        ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
         ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::DEL_sco(long engine_id)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -106,9 +106,9 @@ void SQUAD_CONTROL::ADDALL_sco()
     }
     catch (int errorCode)
     {
-        ((LOG *)g_logObject)->AppendTrace(&errorCode);
+        ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
         ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::ADDALL_sco()");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -130,9 +130,9 @@ void SQUAD_CONTROL::DELALL_sco()
     }
     catch (int errorCode)
     {
-        ((LOG *)g_logObject)->AppendTrace(&errorCode);
+        ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
         ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::DELALL_sco()");
-        throw;
+        throw 0;
     }
     catch (...)
     {

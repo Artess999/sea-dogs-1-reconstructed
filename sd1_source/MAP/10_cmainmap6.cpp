@@ -114,10 +114,10 @@ void CMainMap::Start()
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logStart);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -395,10 +395,10 @@ void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logMapSailAndEvent);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {

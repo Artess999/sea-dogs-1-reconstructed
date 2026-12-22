@@ -111,9 +111,9 @@ dword CANNON::Init(void *api)
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("Cannon Init");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -223,9 +223,9 @@ dword CANNON::ProcessMessage(LPBYTE pMData)
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::ProcessMessage(LPBYTE pMData)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -513,9 +513,9 @@ dword CANNON::Execute(dword dtime)
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::Execute(DWORD dtime)");
-        throw;
+        throw 0;
     }
     catch (...)
     {

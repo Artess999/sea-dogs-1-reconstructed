@@ -144,9 +144,9 @@ void CANNON::FireSingleCannon(long idx)
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::FireSingleCannon(long idx)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -444,9 +444,9 @@ void CANNON::Fire()
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::Fire()");
-        throw;
+        throw 0;
     }
     catch (...)
     {

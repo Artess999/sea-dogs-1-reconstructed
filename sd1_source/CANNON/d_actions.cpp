@@ -59,9 +59,9 @@ float CANNON::CalculateAngleForCannon(int bort, float angle)
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("Cannon CalculateAngleForCannon");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -93,9 +93,9 @@ float CANNON::CalculateAngle(int bort, float angle)
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("Cannon CalculateAngle");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -140,9 +140,9 @@ int CANNON::GetFirstCannonIdxFromBort(long bort)
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::GetFirstCannonIdxFromBort(long bort)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -202,9 +202,9 @@ void CANNON::LoadWeaponTypes()
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::LoadWeaponTypes()");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -253,10 +253,10 @@ dword CANNON::AddCannon(VEC3 v1, VEC3 v2, long direction, long wtype, float disp
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace(
             "CANNON::AddCannon(CVECTOR v1,CVECTOR v2,long direction, long wtype, float dispers, float rtime)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -293,9 +293,9 @@ int CANNON::Add_Object(long id)
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::Add_Object(long id)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -329,9 +329,9 @@ int CANNON::Del_Object(long id)
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::Del_Object(long id)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -389,9 +389,9 @@ void CANNON::UnloadCannons()
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::UnloadCannons()");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -415,9 +415,9 @@ int CANNON::LoadCannon(long idx)
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::LoadCannon(long idx)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -454,9 +454,9 @@ int CANNON::isFriend(long id)
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::isFriend(long id)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -516,9 +516,9 @@ int CANNON::isEnemy(long id)
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::isEnemy(long id)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -597,9 +597,9 @@ double CANNON::GetMaximumDistance()
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::GetMaximumDistance()");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -628,9 +628,9 @@ double CANNON::GetMaximumDistance(long bort)
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::GetMaximumDistance(long bort)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -673,9 +673,9 @@ BOOL CANNON::isCanFire(long bort, VEC3 *v_src, VEC3 *v_dst)
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::isCanFire(long bort, CVECTOR *v_src, CVECTOR *v_dst)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -726,9 +726,9 @@ void CANNON::CalculateAllSkills()
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::CalculateAllSkills()");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -764,9 +764,9 @@ dword CANNON::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -832,9 +832,9 @@ void CANNON::AddLight(float x, float y, float z, float vx, float vy, float vz, f
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::AddLight(float x, float y, float z, float vx, float vy, float vz, float angle)");
-        throw;
+        throw 0;
     }
     catch (...)
     {

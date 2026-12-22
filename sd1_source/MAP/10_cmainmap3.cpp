@@ -100,10 +100,10 @@ BOOL CMainMap::Stop()
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logStop);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -158,10 +158,10 @@ BOOL CMainMap::Realize()
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logRealize);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -194,10 +194,10 @@ void CMainMap::CheckCell(long CELL)
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logCheckCell);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -253,10 +253,10 @@ void CMainMap::WaitForTime(DWORD DeltaTime)
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logWaitForTime);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -281,10 +281,10 @@ void CMainMap::StartNewSector(long island)
             {
                 if (g_log)
                 {
-                    g_log->AppendTrace(&e);
+                    g_log->AppendTrace((void *)e);
                     g_log->AppendTrace(g_logStartNewSectorNoApi);
                 }
-                throw;
+                throw 0;
             }
             catch (...)
             {
@@ -356,10 +356,10 @@ void CMainMap::StartNewSector(long island)
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logStartNewSector);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -394,10 +394,10 @@ long CMainMap::GetNationFromLayer(long layer, long x, long z, long near_island, 
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logGetNationFromLayer);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -439,10 +439,10 @@ long CMainMap::GetShipType(BOOL merchant, long class_code)
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logGetShipTypeByClass);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -488,10 +488,10 @@ long CMainMap::GetShipType(BOOL merchant, long min_class, long max_class)
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logGetShipTypeByClassRange);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -527,10 +527,10 @@ long CMainMap::ProcessPattern(long idx, long _nation, long _pattern)
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logProcessPattern);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -573,10 +573,10 @@ void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logCalculateOurEnemyHP);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -610,10 +610,10 @@ BOOL CMainMap::isEnemy(long nation1, long nation2)
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logIsEnemy);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -677,10 +677,10 @@ BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long 
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logGetWar);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {

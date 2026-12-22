@@ -181,9 +181,9 @@ void ICON_HP::Realize()
     }
     catch (int errorCode)
     {
-        ((LOG *)g_logObject)->AppendTrace(&errorCode);
+        ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
         ((LOG *)g_logObject)->AppendTrace((void *)"ICON_HP::Realize()");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -269,9 +269,9 @@ void ICON_HP::SetState(BOOL _state)
     }
     catch (int errorCode)
     {
-        ((LOG *)g_logObject)->AppendTrace(&errorCode);
+        ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
         ((LOG *)g_logObject)->AppendTrace((void *)"ICON_HP::SetState(BOOL _state)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -310,9 +310,9 @@ void ICON_HP::Flash(BOOL set_new)
     }
     catch (int errorCode)
     {
-        ((LOG *)g_logObject)->AppendTrace(&errorCode);
+        ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
         ((LOG *)g_logObject)->AppendTrace((void *)"ICON_HP::Flash(BOOL set_new)");
-        throw;
+        throw 0;
     }
     catch (...)
     {

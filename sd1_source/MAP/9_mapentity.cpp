@@ -284,10 +284,10 @@ dword MAP::Init(void *__API)
     {
         if (g_log)
         {
-            g_log->AppendTrace(&e);
+            g_log->AppendTrace((void *)e);
             g_log->AppendTrace(g_logMapInit);
         }
-        throw;
+        throw 0;
     }
     catch (...)
     {

@@ -342,9 +342,9 @@ int SQUAD_CONTROL::SelectOtherPrev()
     }
     catch (int errorCode)
     {
-        ((LOG *)g_logObject)->AppendTrace(&errorCode);
+        ((LOG *)g_logObject)->AppendTrace((void *)errorCode);
         ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::SelectOtherPrev()");
-        throw;
+        throw 0;
     }
     catch (...)
     {

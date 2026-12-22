@@ -132,9 +132,9 @@ dword MESSAGE_TERMINAL::Init(void *_API)
     }
     catch (int e)
     {
-        ((LOG *)g_log)->AppendTrace((void *)&e);
+        ((LOG *)g_log)->AppendTrace((void *)e);
         ((LOG *)g_log)->AppendTrace((void *)">MESSAGE_TERMINAL::Init(void * _API)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -278,9 +278,9 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
     }
     catch (int e)
     {
-        ((LOG *)g_log)->AppendTrace((void *)&e);
+        ((LOG *)g_log)->AppendTrace((void *)e);
         ((LOG *)g_log)->AppendTrace((void *)"MESSAGE_TERMINAL::Realize(DWORD DeltaTime,long viewport_code)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
@@ -374,9 +374,9 @@ dword MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)
     }
     catch (int e)
     {
-        ((LOG *)g_log)->AppendTrace((void *)&e);
+        ((LOG *)g_log)->AppendTrace((void *)e);
         ((LOG *)g_log)->AppendTrace((void *)"MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
