@@ -404,6 +404,9 @@ dword WS_LIST::ProcessMessage(LPBYTE pData)
 
 dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
+    long x, y;
+    long count, i;
+
     if (!m_enabled)
         return 0;
 
@@ -426,8 +429,8 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
 
         case 0x201:
         {
-            long x = lparam & 0xFFFF;
-            long y = lparam >> 16;
+            x = lparam & 0xFFFF;
+            y = lparam >> 16;
 
             if ((float)x > m_rect.left && (float)x < m_rect.right && (float)y > m_rect.top && (float)y <= m_rect.bottom)
                 m_inside = 1;
@@ -457,13 +460,13 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
                 return 0;
             }
 
-            return 0;
+            goto done;
         }
 
         case 0x202:
         {
-            long x = lparam & 0xFFFF;
-            long y = lparam >> 16;
+            x = lparam & 0xFFFF;
+            y = lparam >> 16;
 
             if ((float)x > m_rect.left && (float)x < m_rect.right && (float)y > m_rect.top && (float)y <= m_rect.bottom)
                 m_inside = 1;
@@ -485,9 +488,9 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
                 return 0;
 
             m_hover = -1;
-            long count = m_count;
+            count = m_count;
 
-            for (long i = 0; i < count; ++i)
+            for (i = 0; i < count; ++i)
             {
                 if ((float)x > m_rowRects[i].left && (float)x < m_rowRects[i].right && (float)y > m_rowRects[i].top
                     && (float)y <= m_rowRects[i].bottom)
@@ -518,8 +521,8 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
 
         case 0x204:
         {
-            long x = lparam & 0xFFFF;
-            long y = lparam >> 16;
+            x = lparam & 0xFFFF;
+            y = lparam >> 16;
 
             if ((float)x > m_rect.left && (float)x < m_rect.right && (float)y > m_rect.top && (float)y <= m_rect.bottom)
             {
@@ -534,13 +537,13 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
 
             dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x397, 0, m_id, g_l397, (dword)m_inside);
             m_bgChild->ProcessMessage((LPBYTE)ev);
-            return 0;
+            goto done;
         }
 
         case 0x20A:
         {
-            long x = lparam & 0xFFFF;
-            long y = lparam >> 16;
+            x = lparam & 0xFFFF;
+            y = lparam >> 16;
 
             if (m_visibleRows < m_count)
             {
@@ -564,13 +567,13 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
             return 0;
     }
 
-    long x = lparam & 0xFFFF;
-    long y = lparam >> 16;
+    x = lparam & 0xFFFF;
+    y = lparam >> 16;
 
     m_hover = -1;
-    long count = m_count;
+    count = m_count;
 
-    for (long i = 0; i < count; ++i)
+    for (i = 0; i < count; ++i)
     {
         if ((float)x > m_rowRects[i].left && (float)x < m_rowRects[i].right && (float)y > m_rowRects[i].top
             && (float)y <= m_rowRects[i].bottom)
@@ -583,6 +586,8 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
     if (m_hover >= 0)
         UpdateHoverFace(m_hover - m_first);
 
+    return 0;
+done:
     return 0;
 }
 

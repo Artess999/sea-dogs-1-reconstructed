@@ -1,8 +1,9 @@
 # XWINDOWS - first pass record
 
 Status: **IN PROGRESS** (2026-12-22). 38 module functions implemented and
-matched (`Implemented 38/38`), Accuracy **96.43%**, Progress **96.43%**
-(effective sum 36.642 / 38; `WS_LIST::Init` is raw 99.49, effective 100).
+matched (`Implemented 38/38`), Accuracy **96.82%**, Progress **96.82%**
+(effective sum 36.792 / 38; `WS_LIST::Init` bare raw 99.49 and
+`WS_LIST::ProcessMessage(dword, dword, dword)` raw 91.90/effective 100).
 `datacmp --all` 0 issues (21 variables, all MATCH); `verexp` empty; all four
 vtables 100%; Rich set identical including counts (`COMPILER-MATCH`); module
 PE-range audit shows only data/padding, no strong missed start.
@@ -11,12 +12,12 @@ PE-range audit shows only data/padding, no strong missed start.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.43%**, Progress **96.43%**, Implemented **38 / 38** |
+| `reccmp --nolib` | Accuracy **96.82%**, Progress **96.82%**, Implemented **38 / 38** |
 | `datacmp --all --verbose` | **21 variables, 0 issues** (all MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, **100%** (`WS_BACKGROUND` 0x10009098, `Entity` 0x100090bc, `WS_LIST` 0x100090ec, `XWINDOWS` 0x10009128) |
-| accepted vs reference | `.text` `0x77c2` vs `0x7762`, `.rdata` `0x981` equal, `.data` `0xfe0` equal, `.reloc` `0x6a8` vs `0x6b2` |
-| analysis sections | `.text` `0x77c2` (equals accepted), `.rdata` `0x9b1` (debug directory), `.data` `0xfe0`, `.reloc` `0x6a8` |
+| accepted vs reference | `.text` `0x77d2` vs `0x7762`, `.rdata` `0x981` equal, `.data` `0xfe0` equal, `.reloc` `0x6a8` vs `0x6b2` |
+| analysis sections | `.text` `0x77d2` (equals accepted), `.rdata` `0x9b1` (debug directory), `.data` `0xfe0`, `.reloc` `0x6a8` |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (39 / 1 / 45 / 3 / **4** / 10 / 3), `COMPILER-MATCH`; 4 module TUs (`a_rect.cpp`, `b_background.cpp`, `c_list.cpp`, `d_manager.cpp`) |
 | target flags | `/O2` plus `/Ow` (`tools/recon/targets.json` row `XWINDOWS`) |
 | PE audit | `blindspots`: `gap-unexplained: 3 (1 with non-padding bytes)`, `0 strong`; `structure_audit`: module prefix 0x10001000..0x10003dd0 has only padding/data/jump-table spans; `structure_only_strong` in range none |
@@ -35,11 +36,12 @@ unknown rows are:
   of `WS_BACKGROUND::ProcessMessage` and `WS_LIST::ProcessMessage`; not
   functions. Their jump tables are at `0x10001878` (9 dwords) and
   `0x10002d24` (9 dwords).
-- `0x10002840` (`WS_LIST::ProcessMessage`), `0x10002d60` (`WS_LIST::f5`),
+- `0x10002840` (`WS_LIST::ProcessMessage(LPBYTE)`), `0x10002d60`
+  (`WS_LIST::ProcessMessage(dword, dword, dword)`),
   `0x10003480` (`WS_LIST::UpdateHoverFace`) and `0x10003640`
   (`WS_LIST::LayoutArrows`): real module bodies reached only through the
   class vtable, not through the export call graph.
-- IDA's `0x10002d48` 1834-byte body spans the table and the real `f5` body at
+- IDA's `0x10002d48` 1834-byte body spans the table and the real body at
   `0x10002d60`; the catalogue marks the real body at `0x10002d60` (same IDA
   trap as `WS_LIST`'s `0x10001db0`).
 
@@ -57,7 +59,7 @@ All rows not listed below are raw 100.00%:
 | 0x10001930 | `WS_BACKGROUND::QuadInit` | 63.77 |
 | 0x10001b40 | `WS_BACKGROUND::QuadBand` | 51.16 |
 | 0x100021b0 | `WS_LIST::Init` | 99.49 (effective 100.00, one scheduling op) |
-| 0x10002d60 | `WS_LIST::f5` | 85.08 |
+| 0x10002d60 | `WS_LIST::ProcessMessage(dword, dword, dword)` | 91.90 (effective 100.00, register coloring only) |
 | 0x10003980 | `XWINDOWS::ProcessMessage` | 64.23 |
 
 The other 33 module rows and the four vtables are raw 100:
@@ -107,9 +109,11 @@ The other 33 module rows and the four vtables are raw 100:
   final `v21(m_font, ...)` call, and the hover test is a separate `if` after
   the selected block (so selected rows fall through to `if (i == m_hover)
   ... else v21(m_fontDim, ...)`). This also made `Draw` 100%.
-- `WS_LIST::PostMessage`/f5 forward `VAPI_SEND_EVENT_FOR_REPLY_OF(...)` results directly
-  to `m_bgChild->ProcessMessage((MESSAGE *)...)`; local `dword ev` form scores
-  best for `ProcessMessage`; nested form raised f5 lower (83.20).
+- `WS_LIST::ProcessMessage(dword, dword, dword)` forwards `VAPI_SEND_EVENT_FOR_REPLY_OF(...)`
+  results through `m_bgChild->ProcessMessage((LPBYTE)ev)`; the local `dword ev`
+  form scores best; nested form was lower (83.20). The function-scope `x/y` and
+  `count/i` locals and `goto done` in cases 0x201/0x204 reproduce the reference
+  stack slots and block layout (85.08 -> 91.90).
 - Manager `ProcessMessage` message types: 0x0C remove by payload word 0,
   0x13 move-to-end, 0x21 create from string at message+0x14 (copied into
   `g_windowName`), default routes by `command` through `m_map/m_items` and
@@ -179,11 +183,19 @@ only by VC6 scheduling/register allocation/stack-slot choices.
    vs direct `m_count`, nested vs local `ev`, and three slot-loop shapes;
    none removed the register-allocation cascade cleanly. Every case and
    return value matches the reference logic.
-4. **`WS_LIST::f5` 85.08%** - exactly the same 543 instructions and mnemonic
-   multiset as the reference (no missing/extra instruction); only register
-   roles differ (reference keeps zero in `edx`, ours in `ecx`, and the entire
-   function's operand coloring follows that). Pure compiler allocation
-   tie-break.
+4. **`WS_LIST::ProcessMessage(dword, dword, dword)` 91.90% raw / 100 effective** - the 543
+   reference instructions, operands, stack slots and control-flow targets all
+   match (no missing/extra instruction); only register roles differ
+   (reference keeps the zero constant in `edx`, ours in `ecx`, and the
+   function's operand coloring follows that locally). Declaring `x/y` and
+   `count/i` at function scope reproduces the reference `[esp+0x14]` `y` slot,
+   and `goto done` in cases 0x201/0x204 reproduces the reference block layout
+   and shared epilogue. All equivalent forms tried (local `ev` scopes/types,
+   direct vs macro VAPI calls, casts, loop/condition shapes, statement order,
+   member/local types, `/O2`/`/Ow`/`/Oa`/`/Ob2`/`/Ot`/`/G3-6`/`/GX` sweeps)
+   either produce the same `ecx` coloring or change the instruction stream;
+   the remaining difference is the VC6 register-allocation tie-break for the
+   constant-zero candidate.
 5. **`WS_LIST::Init` 99.49% raw / 100 effective** - one scheduler placement
    (`mov [m_fontDim],1` / call ordering); `/Ow` accounted for the rest.
 
