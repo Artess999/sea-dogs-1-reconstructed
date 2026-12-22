@@ -268,6 +268,7 @@ dword CANNON::AddCannon(VEC3 v1, VEC3 v2, long direction, long wtype, float disp
 
 int CANNON::Add_Object(long id)
 {
+    CANNON_SHIP *ship;
     try
     {
         if (id == (long)m_id)
@@ -282,7 +283,6 @@ int CANNON::Add_Object(long id)
             if ((long)m_targets[i].id == id)
                 return 1;
         }
-        CANNON_SHIP *ship;
         ship = cannonEntity->m_ship;
         m_targets[m_targetCount].id = (dword)id;
         m_targets[m_targetCount].ship = ship;
