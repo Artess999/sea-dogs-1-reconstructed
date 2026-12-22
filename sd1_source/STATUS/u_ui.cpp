@@ -334,7 +334,6 @@ CButton *STATUS_UI_WRAPPER::CreateButton(dword id, RECT *rect, int state, int fl
         return 0;
     if (!button->Setup(id, rect, state, flags, callback, user))
     {
-        button->~CButton();
         delete button;
         return 0;
     }
