@@ -5,8 +5,8 @@ The queue is a JSON file (default ``reports/method-queue.json``) plus a
 Markdown table view beside it (``reports/method-queue.md``) listing unfinished
 items (``done: false``).  It is rebuilt from the canonical ``--nolib`` reports
 (``reports/reccmp/<Target>.json``) and sorted from the highest match to the
-lowest, so the first item that is neither ``taken`` nor ``done`` is the next
-method to work on.
+lowest; the next method is the first item that is neither ``taken`` nor
+``done`` from a module without an active ``taken: true, done: false`` method.
 
 By default a row is considered finished when reccmp marks it ``effective`` (the
 project accuracy metric), so effective rows are not listed.  ``--matching``
@@ -206,10 +206,23 @@ def refresh(
 
 
 def next_item(queue: dict) -> dict | None:
-    """Return the highest-ranked item that is neither taken nor done."""
+    """Return the highest-ranked item from a module with no active work.
+
+    A module has active work while it has an item with ``taken: true`` and
+    ``done: false``; other modules are preferred so parallel sessions do not
+    edit the same target at once.  Done items never block their module.
+    """
+    busy_modules = {
+        item["module"]
+        for item in queue["items"]
+        if item.get("taken", False) and not item.get("done", False)
+    }
     for item in queue["items"]:
-        if not item.get("taken", False) and not item.get("done", False):
-            return item
+        if item.get("taken", False) or item.get("done", False):
+            continue
+        if item["module"] in busy_modules:
+            continue
+        return item
     return None
 
 

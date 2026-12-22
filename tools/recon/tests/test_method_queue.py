@@ -220,6 +220,34 @@ def test_take_next_and_mark(tmp_path):
         method_queue.mark(queue, "A:0xffff", taken=True)
 
 
+def test_next_skips_module_with_active_taken_method(tmp_path):
+    reports = tmp_path / "reports"
+    queue = tmp_path / "method-queue.json"
+    write_report(
+        reports,
+        "A",
+        [
+            row("0x1000", "A::First", 0.95),
+            row("0x1010", "A::Second", 0.94),
+        ],
+    )
+    write_report(reports, "B", [row("0x2000", "B::First", 0.90)])
+    method_queue.refresh(reports, queue, ["A", "B"])
+
+    first = method_queue.take_next(queue)
+    assert first["id"] == "A:0x1000"
+
+    second = method_queue.take_next(queue)
+    assert second["id"] == "B:0x2000"
+
+    with pytest.raises(QueueError):
+        method_queue.take_next(queue)
+
+    method_queue.mark_done(queue, "A:0x1000")
+    third = method_queue.take_next(queue)
+    assert third["id"] == "A:0x1010"
+
+
 def test_done_hides_markdown_and_survives_refresh(tmp_path):
     reports = tmp_path / "reports"
     queue = tmp_path / "method-queue.json"
