@@ -65,12 +65,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1864a bytes on both sides` (reference `0x1857a`) |
-| reccmp Accuracy | **86.55%** |
-| reccmp Progress | **86.55%** |
+| `build_debug_vc6.py` `.text` parity | `0x1865a bytes on both sides` |
+| reccmp Accuracy | **86.91%** |
+| reccmp Progress | **86.91%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 122 of 210 (88 rows below 100%, 46 below 70%) |
+| perfect function rows | 130 of 210 (80 rows below 100%, 46 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **860 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -441,4 +441,23 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `RansackFont`) restored the reference instruction sequence.
   `TWN_FONT::~TWN_FONT` is now **100.00%**; re-measured TOWN Accuracy/Progress
   **86.87% / 86.87%**, Implemented 210/210, perfect function rows 129/210,
+  `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%.
+
+## `TWN_EDITBOX::Reset` exact match (2026-12-22)
+
+- REA IDA disassembly `0x10010d20` has the three field stores followed by
+  `mov dword ptr [ecx], TWN_CONTROL::vftable` before `retn`, i.e. the explicit
+  base destructor call inlined into the method (same form as
+  `RansackEditBox::Reset`/`CScrollBar::Reset`). Our separate-TU `Reset` had no
+  destructor call and omitted the vptr reset.
+- Moving `TWN_EDITBOX::Reset` next to `TWN_CONTROL::~TWN_CONTROL` in
+  `c_widget.cpp` and calling `TWN_CONTROL::~TWN_CONTROL()` reproduces the
+  reference inlined vptr reset. The resulting link changes which public symbol
+  the linker keeps for three folded empty-body groups, so the catalogue
+  markers at `0x10001010`, `0x10001020` and `0x1000e9d0` now use our PDB's
+  retained public names (`?CreateState@Entity@@UAEKKK@Z`,
+  `?LoadState@Entity@@UAEKK@Z`, `??1TWN_UI_MANAGER@@QAE@XZ`), restoring the
+  folded-group and vtable pairs.
+- `TWN_EDITBOX::Reset` is now **100.00%**; re-measured TOWN Accuracy/Progress
+  **86.91% / 86.91%**, Implemented 210/210, perfect function rows 130/210,
   `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%.

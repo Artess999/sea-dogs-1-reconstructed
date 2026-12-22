@@ -6,14 +6,6 @@ TWN_EDITBOX::TWN_EDITBOX() : TWN_CONTROL()
 {
 }
 
-int TWN_EDITBOX::Reset()
-{
-    m_enabled = 1;
-    m_pageSize = 0;
-    m_callback = 0;
-    return 0;
-}
-
 int TWN_EDITBOX::Setup(int id, RECT *rc, int pageSize, int callback, int userData)
 {
     m_id = id;

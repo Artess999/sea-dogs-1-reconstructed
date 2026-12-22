@@ -1771,10 +1771,10 @@ void * __pRawDllMain;
 // ?Init@Entity@@UAEKPAX@Z
 
 // FUNCTION: TOWN 0x10001010 SYMBOL
-// ?Realize@Entity@@UAEJKJ@Z
+// ?CreateState@Entity@@UAEKKK@Z
 
 // FUNCTION: TOWN 0x10001020 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAE@Z
+// ?LoadState@Entity@@UAEKK@Z
 
 // FUNCTION: TOWN 0x10001030 SYMBOL
 // ?ProcessMessage@Entity@@UAEKKKK@Z
@@ -2185,7 +2185,7 @@ void * __pRawDllMain;
 // ?TWN_FindToken@@YIPBDPBD0@Z
 
 // FUNCTION: TOWN 0x1000e9d0 SYMBOL
-// ??1TWN_PATH@@QAE@XZ
+// ??1TWN_UI_MANAGER@@QAE@XZ
 
 // FUNCTION: TOWN 0x1000e9e0 SYMBOL
 // ??0TWN_PATH@@QAE@PBD00@Z

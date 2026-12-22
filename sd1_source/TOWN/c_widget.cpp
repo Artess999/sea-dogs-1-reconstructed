@@ -65,6 +65,16 @@ TWN_CONTROL::~TWN_CONTROL()
 {
 }
 
+// 0x10010D20
+int TWN_EDITBOX::Reset()
+{
+    m_enabled = 1;
+    m_pageSize = 0;
+    m_callback = 0;
+    TWN_CONTROL::~TWN_CONTROL();
+    return 0;
+}
+
 TWN_2D::~TWN_2D()
 {
     for (int i = 0; i < m_widgetCount; ++i)
