@@ -144,8 +144,8 @@ void WS_SLIDER::Draw()
     float barBottom = g_height * 4.0f + barTop;
 
     RECT_F bar = rect;
-    bar.bottom = barBottom;
     bar.top = barTop;
+    bar.bottom = barBottom;
 
     WS_BOX box;
     BuildBox(bar, SliderUV(), &box);

@@ -1,7 +1,7 @@
 # WS_SLIDER - first round record
 
-Status: **IN PROGRESS** (2026-12-15). 19 module functions, all implemented,
-Accuracy **99.22%**, Progress **99.22%**, Implemented 19/19. `datacmp --all` 2
+Status: **IN PROGRESS** (2026-12-22). 19 module functions, all implemented,
+Accuracy **99.31%**, Progress **99.31%**, Implemented 19/19. `datacmp --all` 2
 variables (both MATCH), 0 issues; `verexp` empty; both vtables 100; `.text`
 `0x5712` on both sides and in the reference; Rich set identical including
 counts (`COMPILER-MATCH`); `.rdata` `0x992` and `.data` `0xe60` equal the
@@ -14,7 +14,7 @@ prefix (`0x10001000..0x10001d80`) outside a walked body. The target row carries
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.22%**, Progress **99.22%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **99.31%**, Progress **99.31%**, Implemented 19/19 |
 | `datacmp --all` | 0 issues, 2 variables (`g_widget` 0x100088f0, `g_height` 0x100088f8, both MATCH) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% (`0x100070a0`, `0x100070c4`) |
@@ -42,7 +42,7 @@ module**, 127 library, **0 unknown**; export `0x10001090`. IDA 146 / Ghidra
 | 0x10001120 | 73 | widget deleting destructor | `??_EWS_SLIDER@@UAEPAXI@Z` | 100 |
 | 0x10001170 | 374 | `Init` | `?Init@WS_SLIDER@@UAEKPAX@Z` | 100 |
 | 0x100012f0 | 253 | six-face box builder (two `RECT_F`, box out) | `?BuildBox@WS_SLIDER@@QAEXURECT_F@@0PAUWS_BOX@@@Z` | 100 |
-| 0x100013f0 | 549 | visible pass (track bar + knob) | `?Draw@WS_SLIDER@@QAEXXZ` | 96.64 |
+| 0x100013f0 | 549 | visible pass (track bar + knob) | `?Draw@WS_SLIDER@@QAEXXZ` | 98.33 |
 | 0x10001620 | 208 | repeat/snap logic | `?Realize@WS_SLIDER@@UAEKK@Z` | 88.57 |
 | 0x100016f0 | 20 | slot 4: `if (m_ready) Draw(); return 0` | `?f4@WS_SLIDER@@UAEKKK@Z` | 100 |
 | 0x10001710 | 165 | clamp value, recompute knob x, notify | `?SetValue@WS_SLIDER@@QAEKJ@Z` | 100 |
@@ -135,37 +135,38 @@ and `WS_SLIDER.cpp`.
 
 ## Residues
 
-1. **`Draw` 96.64 (549-byte body, same instruction count).** Every setup,
-   `BuildBox` call, face draw and `SliderUV()` temporary matches. The only
-   diff is FPU scheduling around the bar bottom: our `float barBottom =
-   g_height * 4.0f + barTop; RECT_F bar = r; bar.bottom = barBottom; bar.top =
-   barTop;` keeps `barTop` live in `st(1)` and emits `fld g_height; fmul 4.0;
-   ... fadd st(1); fstp` after the UV copies, while the reference spills
-   `barTop` to `[esp+0x60]` at `0x14e4`, loads `g_height`, multiplies by 4,
-   `fadd [esp+0x60]` and `fstp` before packing the box.
+1. **`Draw` 98.33 (549-byte body).** Every setup, `BuildBox` call, face draw
+   and `SliderUV()` temporary matches. Computing both bar temporaries first and
+   storing `bar.top` before `bar.bottom`:
 
-   Probes (all same 149-instruction count; reccmp raw row never reaches 100):
-   - `bar.top = barTop; bar.bottom = g_height * 4.0f + bar.top;` (reading
-     `bar.top` after storing it) produces the reference instruction sequence
-     exactly, including `fstp` + memory `fadd`, but VC6 permutes the local
-     struct stack slots by `0x10` (r fields move from `var_DC/D8` to
-     `var_CC/C8`, bar/knob blocks swap; 121/149 matched).
-   - `float barBottom = g_height * 4.0f + barTop; bar.top = barTop;
-     bar.bottom = barBottom;` keeps the reference stack layout but emits
-     `fst` + `fadd st(1)` + an extra `fstp st(0)` (150 instructions, 147/149).
-   - Writing `RECT_F bar = r; bar.bottom = ... + bar.top;` with named temps
-     `kx`, `kw`, `barBottom`, etc. can restore the reference stack-slot
-     permutation only by also changing the knob FPU live range
-     (`fst`/`fadd st(1)`); `knob.right = ... + knob.left` restores the knob
-     sequence but brings back the shifted slots.
-   - Rejected: every statement/declaration permutation of `barTop`,
-     `barBottom`, `RECT_F bar` and the two field stores; direct
-     `bar.top/bar.bottom` expressions; `barTop/barBottom` scope/type/const
-     variants; `RECT_F` copy/brace/helper forms; local aliases/pointers;
-     `SliderUV`/v12 expression variants; and flags (`/Oa`, `/Ob0`-`/Ob2`,
-     `/G2`-`/G6`, `/Os`, `/Ox`, `/O1`, `/Ow`, `/Gs-`, `/Gy-`, `/Zi`).
+   ```cpp
+   float barTop = ...;
+   float barBottom = g_height * 4.0f + barTop;
+   RECT_F bar = rect;
+   bar.top = barTop;
+   bar.bottom = barBottom;
+   ```
+
+   keeps the reference stack layout and leaves only FPU scheduling around the
+   bar bottom: ours emits `fst [bar.top]`, `fadd st(1)` and an extra
+   `fstp st(0)` where the reference pops to `[bar.top]` (`fstp`), later reloads
+   it with `fadd [bar.top]`, and has no extra x87 pop.
+
+   The exact reference sequence is obtained by assigning
+   `bar.top = ...` directly and then `float barBottom = g_height * 4.0f +
+   bar.top; bar.bottom = barBottom;` (reading `bar.top` from memory). However,
+   that extra shared bar/knob stack-object reference makes VC6's
+   `pack_stack_slots` density sort swap the 16-byte `rect` and `bar`/`knob`
+   slots (`rect`/`bar` symbols `-212`/`-228` instead of `-228`/`-212`), costing
+   far more instructions. Writing a knob `kx` temp removes one shared knob
+   reference and restores the slots, but changes the knob x87 live range to
+   `fst`/`fadd st(1)` plus an extra `fstp st(0)`. Redundant copies/aliases,
+   inline helpers, `memcpy`, explicit field copies and extra rect
+   temporaries were either optimized out before stack layout or emitted extra
+   instructions; no clean source shape adds the one rect reference (or removes
+   one bar/knob reference) with an unchanged instruction stream.
    The function is behaviourally complete; remaining work is a VC6 stack-slot
-   permutation + FPU spill tie-break, not missing source.
+   density + FPU live-range tie-break, not missing source.
 2. **`Realize` 88.57 (was 79.14).** Logic and all call/branch targets match.
    Reordering the preamble to
    `offset; x; zone = delta; pos; m_dragOffset = offset;` (instead of
