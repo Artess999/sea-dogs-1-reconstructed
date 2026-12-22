@@ -321,14 +321,14 @@ long CSGoods::CalculateVirtualWeight()
         for (int listIndex = 0; listIndex < count; ++listIndex)
         {
             int idx = m_goodIndexList[listIndex];
-            if (m_goods[idx].m_type == 1)
+            if (m_goods[idx].m_type != 1)
             {
-                total = (long)((double)g_player->m_goods[idx] * (double)m_goods[idx].m_weight * g_cargoWeightScale
-                               + (double)total);
+                total += m_goods[idx].m_weight * g_player->m_goods[idx];
             }
             else
             {
-                total += m_goods[idx].m_weight * g_player->m_goods[idx];
+                total = (long)((double)g_player->m_goods[idx] * (double)m_goods[idx].m_weight * g_cargoWeightScale
+                               + (double)total);
             }
         }
     }
