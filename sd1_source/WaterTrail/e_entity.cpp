@@ -168,8 +168,8 @@ dword WATER_TRAIL::Execute(dword delta)
             return 0;
 
         spawnDistanceFactor = shipEntity->boxZ * 0.4f;
-        anchorZ = shipEntity->z;
         anchorX = shipEntity->x;
+        anchorZ = shipEntity->z;
         spawnElapsed = 0;
         sternOffset = shipEntity->boxZ * 0.2f + shipEntity->meshOffsetZ;
         float width = (shipEntity->boxY * 0.1f + shipEntity->boxX) * 2.0f;
@@ -181,7 +181,8 @@ dword WATER_TRAIL::Execute(dword delta)
         if (m_particles[0].timeScale > 1.0f)
             m_particles[0].timeScale = 1.0f;
         m_particles[0].timeScale = (float)pow((double)m_particles[0].timeScale, 0.3f);
-        m_core.pointSize = emitterEntity->boxX;
+        float pointSize = emitterEntity->boxX;
+        m_core.pointSize = pointSize;
         ResetTrail();
     }
     else
