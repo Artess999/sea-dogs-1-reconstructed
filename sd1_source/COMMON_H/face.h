@@ -47,8 +47,6 @@ struct TEXTURED_VERTEX3
 struct WS_BOX
 {
     TEXTURED_FACE face[6];
-
-    void Setup(RECT_F rect);
 };
 
 // Transformed-lit vertex used by the NAVIGATOR/Lightning overlays.

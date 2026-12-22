@@ -26,47 +26,47 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 // The six-vertex box for one row. The reference zeroes the whole array and
 // then fills every vertex: same u/v/colour values for all six, and the
 // rectangle's corners in the order the two triangles need them.
-void WS_BOX::Setup(RECT_F rect)
+void __fastcall SetBox(RECT_F rect, WS_BOX *box)
 {
-    memset(this, 0, sizeof(*this));
+    memset(box, 0, sizeof(*box));
 
     for (int i = 0; i < 6; ++i)
     {
-        face[i].color = 0x0FFFFFF;
-        face[i].back = 0xFF000000;
-        face[i].v = 0.5f;
-        face[i].u = 0.99999f;
+        box->face[i].color = 0x0FFFFFF;
+        box->face[i].back = 0xFF000000;
+        box->face[i].v = 0.5f;
+        box->face[i].u = 0.99999f;
     }
 
-    face[0].x = rect.left;
-    face[0].y = rect.top;
-    face[0].a = 0;
-    face[0].b = 0;
+    box->face[0].x = rect.left;
+    box->face[0].y = rect.top;
+    box->face[0].a = 0;
+    box->face[0].b = 0;
 
-    face[1].x = rect.left;
-    face[1].y = rect.bottom;
-    face[1].a = 0;
-    face[1].b = 1;
+    box->face[1].x = rect.left;
+    box->face[1].y = rect.bottom;
+    box->face[1].a = 0;
+    box->face[1].b = 1;
 
-    face[2].x = rect.right;
-    face[2].y = rect.top;
-    face[2].a = 1;
-    face[2].b = 0;
+    box->face[2].x = rect.right;
+    box->face[2].y = rect.top;
+    box->face[2].a = 1;
+    box->face[2].b = 0;
 
-    face[3].x = rect.right;
-    face[3].y = rect.top;
-    face[3].a = 1;
-    face[3].b = 0;
+    box->face[3].x = rect.right;
+    box->face[3].y = rect.top;
+    box->face[3].a = 1;
+    box->face[3].b = 0;
 
-    face[4].x = rect.left;
-    face[4].y = rect.bottom;
-    face[4].a = 0;
-    face[4].b = 1;
+    box->face[4].x = rect.left;
+    box->face[4].y = rect.bottom;
+    box->face[4].a = 0;
+    box->face[4].b = 1;
 
-    face[5].x = rect.right;
-    face[5].y = rect.bottom;
-    face[5].a = 1;
-    face[5].b = 1;
+    box->face[5].x = rect.right;
+    box->face[5].y = rect.bottom;
+    box->face[5].a = 1;
+    box->face[5].b = 1;
 }
 
 dword WS_HMENU::Init(void *api)
@@ -160,7 +160,7 @@ long WS_HMENU::Realize(dword a, long b)
             m_service->SetRenderState(0x17, 8);
 
             WS_BOX quad;
-            quad.Setup(box);
+            SetBox(box, &quad);
 
             m_service->DrawProjectedTriangles((dword)&quad.face[0], m_texture);
             m_service->DrawProjectedTriangles((dword)&quad.face[3], m_texture);

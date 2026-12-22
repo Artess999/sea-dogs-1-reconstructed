@@ -1,21 +1,22 @@
-# WS_HMENU — first round record
+# WS_HMENU — module record
 
-Status: **IN PROGRESS** (2026-12-17). 15 module functions, all implemented,
-Accuracy **99.63%**, Progress **99.63%**; `datacmp` 0 issues (1 variable,
-matched); both vtables 100; `verexp` empty; Rich set identical including
-counts (`COMPILER-MATCH`). The target row carries `/Ow`, which closed `Init`
-(89.80 -> 100), `Layout` (99.11 -> 100), `f5` (96.30 -> 100) and
-`ProcessMessage` (93.33 -> 100). The sole residue is `f4` 0.9444.
+Status: **CLOSED** (2026-12-22). 15 module functions, all implemented,
+Accuracy **100.00%**, Progress **100.00%**, Implemented 15/15; `datacmp` 0
+issues (1 variable, matched); both vtables 100; `verexp` empty; Rich set
+identical including counts (`COMPILER-MATCH`). The target row carries `/Ow`.
+The final row `Realize` (draw, 0x10001370) closed by restoring the box builder
+as the free `__fastcall SetBox(RECT_F, WS_BOX *)` helper and calling it as
+`SetBox(box, &quad)`.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.63%**, Progress **99.63%**, Implemented 15/15 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 15/15 |
 | `datacmp --all` | 0 issues, 1 variable (`g_rowHeight`, matched) |
 | `verexp` | empty |
 | `vtable` | 2 tables, both 100 |
-| analysis `.text` | `0x5522`, equal to the reference (`ProcessMessage` and `f5` are exact; `f4` remains the sole residue) |
+| analysis `.text` | `0x5522`, equal to the reference (all rows exact) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (40 / 1 / 45 / 3 / **2** / 9 / 5) |
 
 ## Inventory and one IDA trap
@@ -29,7 +30,7 @@ handlers, the row layout and the process handler:
 |---|---|---|---|
 | 0x10001000 | `RECT_F::Floor` | `?Floor@RECT_F@@QAEXXZ` | 100 |
 | 0x10001050 | `CreateEntity` (`new 0x2204`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001080 | six-vertex box builder (207 B) | `?Setup@WS_BOX@@QAEXURECT_F@@@Z` | 100 |
+| 0x10001080 | six-vertex box builder (207 B) | `?SetBox@@YIXURECT_F@@PAUWS_BOX@@@Z` | 100 |
 | 0x10001150 | deleting destructor, releases `m_bg` | `??_EWS_HMENU@@UAEPAXI@Z` | 100 |
 | 0x100011a0 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x100011b0 | `xor eax,eax; ret 8` | `?f4@Entity@@UAEKKK@Z` | 100 |
@@ -37,8 +38,8 @@ handlers, the row layout and the process handler:
 | 0x100011d0 | `xor eax,eax; ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x100011e0 | base deleting destructor (32 B) | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x10001200 | `Init` (334 B) | `?Init@WS_HMENU@@UAEKPAX@Z` | 100 |
-| 0x10001350 | `Realize` (22 B) | `?Realize@WS_HMENU@@UAEKK@Z` | 100 |
-| 0x10001370 | draw, slot 4 (428 B) | `?f4@WS_HMENU@@UAEKKK@Z` | 94.44 |
+| 0x10001350 | `Execute` (22 B) | `?Execute@WS_HMENU@@UAEKK@Z` | 100 |
+| 0x10001370 | draw, slot 4 (428 B) | `?Realize@WS_HMENU@@UAEJKJ@Z` | 100 |
 | 0x10001520 | row layout (419 B) | `?Layout@WS_HMENU@@QAEXXZ` | 100 |
 | 0x100016d0 | `ProcessMessage` (527 B) | `?ProcessMessage@WS_HMENU@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001900 | slot 5, mouse (601 B) | `?f5@WS_HMENU@@UAEKKKK@Z` | 100 |
@@ -57,9 +58,11 @@ the module range is empty and no span of class `code`/`unclassified` lies in
 
 ## Quad type
 
-The shared `WS_BOX` in `COMMON_H/face.h` is a 0xC0-byte six-face box
-(`TEXTURED_FACE face[6]`) with `Setup(RECT_F)`; it is unrelated to the
-0x20-byte `WS_BACKGROUND_QUAD` vertex used by WS_BACKGROUND/XWINDOWS.
+The shared `WS_BOX` in `COMMON_H/face.h` is a plain 0xC0-byte six-face box
+(`TEXTURED_FACE face[6]`); each WS module builds it with its own free helper
+(WS_BUTTON and WS_HMENU `__fastcall SetBox(RECT_F, WS_BOX *)`, WS_PROGRESS and
+WS_SLIDER `BuildBox`). It is unrelated to the 0x20-byte `WS_BACKGROUND_QUAD`
+vertex used by WS_BACKGROUND/XWINDOWS.
 
 ## What WS_HMENU is
 
@@ -80,16 +83,16 @@ carrying only `Floor`.
   back out with a second `0x387` command. The two double constants in `.rdata`
   are `0.0027` and `4.0` (`dbl_10007108`, `dbl_10007100`), and `0.0`
   (`dbl_100070f8`) is the no-centering addend.
-- The **six-vertex box builder** at `0x10001080` is not a constructor: it
-  returns `void` and VC6 emits it without the `eax = this` a constructor gets.
-  It takes the row rectangle **by value** as a `RECT_F` (the caller copies the
-  four floats with `sub esp,0x10` + `mov`, not with four `push`es), zeroes the
-  0xC0 bytes, and fills six `WS_FACE` vertices with the vertical menu's u/v,
-  colour and a/b pattern. DrawList hands `face[0]` and `face[3]` to `service
-  v12` as two triangles.
-- **Slot 3 is `Realize`**, not a `DrawList` call: the reference's 22-byte body
-  only calls `GetCursorPos` and returns 0. Slot 4 (ret 8) draws, slot 5 (ret
-  0xC) is the pointer, slot 6 (ret 4) is `ProcessMessage`.
+- The **six-vertex box builder** at `0x10001080` is a free
+  `void __fastcall SetBox(RECT_F rect, WS_BOX *box)`: the `RECT_F` is passed
+  **by value** on the stack and the box pointer arrives in `ecx` (the same
+  calling shape and byte-for-byte body as WS_BUTTON's `SetBox`, `ret 0x10`).
+  It zeroes the 0xC0 bytes and fills six `FACE` vertices with the vertical
+  menu's u/v, colour and a/b pattern. DrawList hands `face[0]` and `face[3]` to
+  `service v12` as two triangles.
+- **Slot 3 is `Execute`**, not a `DrawList` call: the reference's 22-byte body
+  only calls `GetCursorPos` and returns 0. Slot 4 is `Realize` (ret 8, draws),
+  slot 5 (ret 0xC) is the pointer, slot 6 (ret 4) is `ProcessMessage`.
 - `ProcessMessage` answers five types: `0x385` (flags + event), `0x387`
   (rectangle + layout + floor + ready), `0x388` (caption text + event + flag
   bit 4), `0x38A` (target/handle), `0x38B` (add row). `0x386` and `0x389` fall
@@ -110,61 +113,27 @@ carrying only `Floor`.
   The destructor releases the background through the cdecl `0xB4` entry
   (`0x0C, 0, m_bg, 0`) when `m_bg > 0`.
 
-## Residues
+## Closure evidence
 
-1. **`ProcessMessage` exact (100, 2026-12-17).** The reference defers the
-   `push esi`/`push edi` saves until after the null check (`mov edx,eax; push
-   esi; push edi`), so its early return needs no pops and the body sits four
-   bytes lower than our old version. Writing every switch arm as
-   `return 0;` kept multiple return blocks and made VC6 save both registers in
-   the prologue; using **`break;` in all five cases with the single final
-   `return 0;` after the switch** restored the shrink-wrapped saves and makes
-   all 156 instructions (527 B) exact, including the jump table. The null
-   check, head/cursor declarations and `char text[0x104]` scoping are
-   unchanged; this is the same prologue-shrink-wrap mechanism `notes/touch.md`
-   records.
-2. **`f4` 0.9444 - compiler scheduling tie-break.** Only the `WS_BOX::Setup`
-   argument copy (7 instructions of 126) differs: the reference loads the first
-   `box` dword through `edx`, does `sub esp, 0x10`, `mov eax, esp`, then
-   `lea ecx, [esp+0x44]` (the quad `this` pointer) before storing, and copies
-   the remaining three dwords sequentially through `edx`. Ours hoists the
-   first two loads above `sub` (`ecx` and `edx`), then interleaves `ecx`/`edx`
-   and puts `lea ecx` after the stores. No other instruction differs; frame,
-   stack slots, call target, callee and all `WS_BOX::Setup` body are exact.
-   Tried without effect (all canonicalize to the same 126-instruction body):
-   declaring `box`/`quad`/`old`/`state`/`style`/`i` at function/loop/inner
-   scopes in every order, `RECT_F` copy-init/temp copy/copy-assign through a
-   local, pointer/reference aliases for `box` and `quad`, parenthesized/member
-   pointer call syntax, `const`/C++ cast forms, `RECT_F` brace init, swapping
-   equivalent `box.left`/`box.right`/`box.top`/`box.bottom` FPU expression
-   orderings (only the current ordering preserves the reference's pre-call
-   instructions), local/linear loop condition forms, and toolchain flag
-   variations (`/Oa`, `/Ob0`-`/Ob2`, `/G2`-`/G6`, `/Gs`, `/Gy`, `/Gf`, `/Ox`,
-   `/O1`, `/Os`, `/Ot-`, `/Oi-`, `/Oy-`, `/Og-`, `/GR-`, `/Zp`, `/Zi`).
-   Both `WS_HMENU::f4` and `WS_BUTTON::f4` show the same local-struct `this` +
-   by-value `RECT_F` call copy schedule, while `WS_PROGRESS::Draw` (a member
-   call on a `this` already resident in `ebx`, with an extra pointer argument)
-   matches its reference copy shape; this is VC6's register allocation across
-   the `sub esp` split, not a statement or type difference in the function.
-   Compiler-source trace (`D:\msvc6-research\MSVC6-decomp`): the aggregate
-   argument becomes an IL `0x16a` block-copy (`reader_read_argument.c`),
-   lowered by `emit_string_block_op.c`/`emit_unrolled_move_step.c` into four
-   load/store pairs with four fresh temps; the member `this` copy is `0x15a`
-   from `reader_read_call.c` and the call argument cell is merged before the
-   callee cell, so the block-copy precedes the `this` temp. `local_color_registers.c`
-   / `select_local_register.c` rotate `ecx`/`edx` (`g_local_rotation_cursor`);
-   the reference's `ecx` reservation is what forces all four temps to `edx`.
-   The schedulers (`c2/sched/schedule_instructions.c`, `sched_list_schedule.c`)
-   only reorder after that. Also checked: RTM front-end (8168) gives the same
-   `0.9444` copy schedule; renaming params/locals (name-hash local order) has no
-   effect; `/Bk` keeps the C1XX IL temp files (`ex`/`gl`/`in`/`sy`) for inspection.
-3. **`f5` exact (100, 2026-12-17).** The move (0x200) and down (0x201) cases
-   use a bounded `for (;;)` search: check `index >= m_count` at the top (set
-   `index = -1` and break), then test the row box, otherwise `++index`. That
-   emits the reference's `or ecx,-1` only on the loop-exhausted path and lets
-   the hit branch jump straight to the shared tail, removing the extra
-   `cmp ecx,edi; jl` that the post-loop `if (index >= m_count)` form produced.
-   The up (0x202) case is unchanged and still matches its in-loop event form.
+No open residues: all 15 module rows are exact (100.00%) and the module is
+CLOSED.
+
+- **`Realize` 0.9444 -> 100 (2026-12-22).** The seven-instruction difference was
+  the aggregate-argument copy around the box builder call: the reference pins
+  `ecx` to the box pointer from `lea ecx,[esp+0x44]` before the copy and uses
+  `edx` for all four `RECT_F` dwords, while the member form evaluated the
+  explicit argument copy first (alternating `ecx`/`edx` temps and placing the
+  `lea ecx` after the stores). The box builder is not a `WS_BOX` member: it is
+  the module's free `void __fastcall SetBox(RECT_F rect, WS_BOX *box)`, whose
+  ABI is identical (rectangle by value on the stack, box pointer in `ecx`,
+  `ret 0x10`) and whose body is byte-for-byte the WS_BUTTON `SetBox` body.
+  Calling `SetBox(box, &quad)` makes VC6 evaluate the register argument `&quad`
+  first and reserve `ecx` across the 16-byte copy, reproducing the entire
+  126-instruction `Realize` body exactly (the companion `ProcessMessage` and
+  `f5` rows were already exact; their old residue notes are superseded).
+- `ProcessMessage` keeps the shrink-wrapped saves via `break;` in all five
+  cases with one `return 0;` after the switch; `f5` keeps the bounded `for (;;)`
+  hit-test that sets `index = -1` only on loop exhaustion.
 
 ## Missed-method audit (2026-12-13)
 
