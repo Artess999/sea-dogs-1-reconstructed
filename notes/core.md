@@ -17,8 +17,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 79.36% / Progress 79.36%**
-  - **48 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 79.44% / Progress 79.44%**
+  - **49 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14d8a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
@@ -199,7 +199,7 @@ Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 `UpdateExperience` 79.61, `SaveDialogFiles` 80.50, `TakeItem` 81.13,
 `ResolveText` 81.82, `SetChildSlot` 82.93, `CORE_DIALOG::Load` 84.80,
 `ParseLocation` 85.13, `Tick` 87.57, `SetStatusMessage` 88.81,
-`LoadRecord` 90.60, `SaveAuto` 91.21, `AddItem` 91.30,
+`LoadRecord` 90.60, `SaveAuto` 91.21,
 `ClearGameData` 93.94,
 `CORE_WriteChunk` 97.52,
 `__DllMainCRTStartup@12` 97.26) remain short of
