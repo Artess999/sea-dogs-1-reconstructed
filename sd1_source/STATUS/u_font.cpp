@@ -227,7 +227,6 @@ int __fastcall BlitImageRect(int surface, int image, RECT *dst, int flag)
         ClipScreenRects(&src, dst);
         return (int)g_api2dGlobal->DrawSpriteBlend(0, surface, image, dst, &src, flag);
     }
-    return 0;
 }
 
 // 0x10013390

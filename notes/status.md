@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-22; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **85.95%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **86.00%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **85.95%**, Progress **85.95%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 144 rows raw 100%, 97 rows below 100% |
+| `reccmp --nolib` | Accuracy **86.00%**, Progress **86.00%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 145 rows raw 100%, 96 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -277,6 +277,15 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `CSStuff::ProcessMessage` reference switch table has only cases
   27, 46, 61/107 (all four handled; 77 in-range default entries); its diff
   is branch-shape only.
+- **BlitImageRect (0x10013330) exact and REA recheck:** like the neighboring
+  blit helpers, the rejected-handle path in the reference leaves EAX untouched
+  (no `xor eax, eax`; C4715 expected) instead of returning zero. Removing
+  `return 0;` makes the row `100%`. REA IDA body confirms the
+  `surface >= -2 && image >= 0` guard, `GetSpriteRect(image, &src)`,
+  `ClipScreenRects(&src, dst)` and
+  `DrawSpriteBlend(0, surface, image, dst, &src, flag)` with `ret 8` and all
+  calls/arguments in order. No reference string mentions the name or
+  parameters; `surface`/`image`/`dst`/`flag` match their reference roles.
 - **BlitImage (0x10013390) exact and naming recheck:** the accepted branch
   returns `DrawSpriteBlend` directly; the rejected-handle path leaves EAX
   untouched in the reference (C4715 expected) instead of zero-initializing a
