@@ -73,18 +73,17 @@ int CreditsWindow::Create()
     char Buffer[256];
     int i = 0;
     MENU_UI_SLOT *title = &m_titles[0];
-    do
+    while (i < 0x40)
     {
         sprintf(Buffer, g_strTitleD, i);
         if (!ParseTextFormatSlot(g_strCredits_2, Buffer, m_backgroundSurface, title))
             break;
         ++i;
         ++title;
-    } while (i < 0x40);
+    }
 
-    const char *language = ((ENGINE_CONFIG *)g_gameInfo)->language;
-    sprintf(Buffer, g_strResourceTextsSIniCreditsIni, language);
-    MenuPath *creditsPath = new MenuPath(Buffer, g_creditsDir, language);
+    sprintf(Buffer, g_strResourceTextsSIniCreditsIni, ((ENGINE_CONFIG *)g_gameInfo)->language);
+    MenuPath *creditsPath = new MenuPath(Buffer, g_creditsDir, ((ENGINE_CONFIG *)g_gameInfo)->language);
 
     g_menuPath->GetRect(g_strCredits_3, g_strRectCredits, &m_viewRect, g_uiScaleX, g_uiScaleY);
     sscanf(g_menuPath->GetKey(g_strCredits_4, g_strDefaultDy), g_strDefaultDyFormat, &m_defaultDy);
@@ -98,25 +97,25 @@ int CreditsWindow::Create()
     {
         sprintf(Buffer, g_strSCreditsD, i);
         if (ParseTextFormatWithPath(creditsPath, g_strCredits_6, Buffer, m_backgroundSurface, &m_lines[i], 0, 0, 1, 0))
-            totalHeight += m_defaultDy + m_lines[i].y;
+            totalHeight += m_lines[i].y + m_defaultDy;
     }
 
     RECT contentRect;
+    contentRect.right = m_viewRect.right - m_viewRect.left;
+    m_totalHeight = totalHeight;
     contentRect.left = 0;
     contentRect.top = 0;
-    contentRect.right = m_viewRect.right - m_viewRect.left;
     contentRect.bottom = totalHeight;
-    m_totalHeight = totalHeight;
     m_contentSurface = CreateTrackedSurface(&contentRect);
 
     UI_FORMAT temporaryLine;
     int lineY = 0;
-    for (i = 0; i < 0x200; ++i)
+    for (int drawIndex = 0; drawIndex < 0x200; ++drawIndex)
     {
-        sprintf(Buffer, g_strSCreditsD_2, i);
+        sprintf(Buffer, g_strSCreditsD_2, drawIndex);
         if (ParseTextFormatWithPath(creditsPath, g_strCredits_7, Buffer, m_contentSurface, &temporaryLine, 0, lineY, 1,
                                     1))
-            lineY += m_defaultDy + m_lines[i].y;
+            lineY += m_lines[drawIndex].y + m_defaultDy;
     }
 
     if (creditsPath)
