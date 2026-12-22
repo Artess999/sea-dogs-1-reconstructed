@@ -202,12 +202,13 @@ dword FAKELS_GROUP::Execute(dword delta)
     m_clock += delta;
     if (m_clock >= 100)
     {
+        ++m_frame;
         m_clock = 0;
-        if (++m_frame >= 16)
+        if (m_frame >= 16)
             m_frame = 0;
     }
 
-    if (m_animated && m_pointCount > 0)
+    if (m_animated && 0 < m_pointCount)
     {
         float *frameScale;
         dword frameAux;

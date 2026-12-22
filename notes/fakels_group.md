@@ -2,16 +2,15 @@
 
 Status: **IN PROGRESS** (2026-12-22). First pass done: 18/18 module bodies
 implemented and matched, `datacmp` 0 issues (no module data globals), `verexp`
-empty, all three vtables 100, PE audit clean. Two rows are open
-(`ProcessMessage` 55.65, `Execute` 94.74); both are compiler codegen
-tie-breaks (stack-slot coloring, register roles and instruction order), and no
-statement is missing.
+empty, all three vtables 100, PE audit clean. One row is open
+(`ProcessMessage` 55.65); it is a compiler codegen tie-break (stack-slot
+coloring, register roles and instruction order), and no statement is missing.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.24%**, Progress **97.24%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **97.54%**, Progress **97.54%**, Implemented 18/18 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -50,7 +49,7 @@ code is the prefix `0x10001000..0x1000181b`; `0x10001820` is `??3`
 | 0x100011a0 | `Init(api)` (143 B) | `?Init@FAKELS_GROUP@@UAEKPAX@Z` | 100 |
 | 0x10001230 | `~FAKELS_GROUP` (59 B) | `??1FAKELS_GROUP@@UAE@XZ` | 100 |
 | 0x10001270 | `ProcessMessage` — parse/populate (802 B) | `?ProcessMessage@FAKELS_GROUP@@UAEKPAE@Z` | 55.65 |
-| 0x100015a0 | `Execute(delta)` — clock + transform (393 B) | `?Execute@FAKELS_GROUP@@UAEKK@Z` | 94.74 |
+| 0x100015a0 | `Execute(delta)` — clock + transform (393 B) | `?Execute@FAKELS_GROUP@@UAEKK@Z` | 100 |
 | 0x10001730 | `Realize` — draw pass (235 B) | `?Realize@FAKELS_GROUP@@UAEJKJ@Z` | 100 |
 
 The second translation unit (`Fakels_Group_TU2.cpp`) is an empty object, the
@@ -165,12 +164,6 @@ Node payload written for each accepted frame:
    load order, the static-branch float copies (x87 vs integer `mov`) and the
    matrix term scheduling are also tie-breaks. The matrix accumulation itself
    matches instruction by instruction.
-2. **`Execute` 94.74.** Same statements; the remaining differences are
-   `mov ecx` vs `mov edx` for the frame increment, a reload of `m_5EC` before
-   the `cmp` (reference compares the memory operand directly), the operand
-   order of one multiply (`scale*m` vs `m*scale`) and the store position of
-   `point.x` relative to the z accumulation. All values and control flow
-   match.
 
 ## Missed-method audit
 
