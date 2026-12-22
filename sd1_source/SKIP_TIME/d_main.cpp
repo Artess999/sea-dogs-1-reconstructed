@@ -93,8 +93,8 @@ dword SKIP_TIME::Init(void *api)
     m_world.spriteRect.right = nodeSize[0];
     m_world.spriteRect.bottom = nodeSize[1];
 
-    m_world.width3 = (int)(m_world.scaleX * g_three);
-    m_world.height3 = (int)(m_world.scaleY * g_three);
+    m_world.width3 = (int)(m_world.scaleX * 3.0f);
+    m_world.height3 = (int)(m_world.scaleY * 3.0f);
 
     m_world.unk_35548 = 0.5f;
 
@@ -254,8 +254,8 @@ void SKIP_TIME::SelectBehavior8()
                     {
                         float eventPosition[3];
                         eventPosition[1] = 0.0f;
-                        eventPosition[0] = selectedEntity->m_x + g_three;
-                        eventPosition[2] = selectedEntity->m_z + g_three;
+                        eventPosition[0] = selectedEntity->m_x + 3.0f;
+                        eventPosition[2] = selectedEntity->m_z + 3.0f;
 
                         m_world.api->Send_Message(2016, shipLink->id, 0, g_formationFlag0, 1.0);
                         m_world.api->Send_Message(2032, m_world.navigatorId, 0, g_navigatorLink0, shipLink->id, 12,

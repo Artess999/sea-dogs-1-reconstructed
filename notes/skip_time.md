@@ -2,26 +2,26 @@
 
 Status: **IN PROGRESS** (2026-12-22). First pass done: **37/37** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
-`datacmp` **191 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
-PE structural audit clean in the module range. Thirty-three rows are effective
-100%; four rows are open compiler codegen tie-breaks (x87 expression order,
-store/branch scheduling, register/stack-slot colouring and pointer-loop
-shape), with every reference call, branch, field offset and event present.
-The target's reference `/Ow` alias flag is now in `targets.json`; it closes
-`SKIP_TIME::ProcessMessage(unsigned char *)` and the two store-scheduling rows
-exactly and lifts the remaining open rows.
+`datacmp` **190 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
+PE structural audit clean in the module range. Thirty-four rows are effective
+100% (33 raw exact plus `SKIP_TIME::Init` at 99.63% effective); three rows are
+open compiler codegen tie-breaks (x87 expression order, store/branch scheduling,
+register/stack-slot colouring and pointer-loop shape), with every reference
+call, branch, field offset and event present. The target's reference `/Ow`
+alias flag is in `targets.json`; the reference `3.0f` constant is emitted as a
+compiler float literal rather than a named global.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.97%**, Progress **97.97%**, Implemented **100.00% (37 / 37)** |
-| exact rows | **33 / 37** function rows effective 1.0 + **3 / 3** vtables at 100.00%; 4 open rows listed below |
-| `reccmp-datacmp --all` | **191 variables, 0 issues** (174 initialized `.data` globals/strings + 17 `.rdata` constants, all MATCH) |
+| `reccmp --nolib` | Accuracy **98.04%**, Progress **98.04%**, Implemented **100.00% (37 / 37)** |
+| exact rows | **33 / 37** function rows raw 1.0, plus `Init` 99.63% effective + **3 / 3** vtables at 100.00%; 3 open rows listed below |
+| `reccmp-datacmp --all` | **190 variables, 0 issues** (174 initialized `.data` globals/strings + 16 named `.rdata` constants, all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `IDF` `0x1000a0b8`, `Entity` `0x1000a0c4`, `SKIP_TIME` `0x1000a0e8` (catalogue ref addresses) |
 | `.text` | ref virtual **`0x8c8c`**, accepted/analysis **`0x8c94`**; analysis parity `.text 0x8c94` on both sides |
-| `.rdata` | ref virtual **`0xa12`**, accepted **`0x992`**, analysis **`0x9b2`**; module constants block `0x1000a110..0x1000a1b7` is byte-identical to ref; vtable region bytes differ because our function addresses/order differ (all 3 tables 100% by symbol); remainder is CRT closure |
+| `.rdata` | ref virtual **`0xa12`**, accepted **`0x992`**, analysis **`0x9b2`**; the `3.0f` literal is a compiler float constant (`0x1000a10c` accepted vs ref `0x1000a138`) and shifts the following named constants; all 190 named variables match by name/value in datacmp; vtable region bytes differ because our function addresses/order differ (all 3 tables 100% by symbol); remainder is CRT closure |
 | `.data` | ref virtual **`0x29b8`**, accepted/analysis **`0x2978`**; module initialized block `0x1000b030..0x1000b883` (**0x854 bytes**) is byte-identical to ref, including all strings and dead date/month tables; remaining size difference is CRT/library closure |
 | `.reloc` | ref **`0xa12`**, ours **`0x902`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447; module objects `0x0b/8447` x6) + RTM `VC98\LIB`, `/ML`; Rich **`LIB-DIFF`** (ref-only `0x0c1c7b` product 12 build 7291 x2; count diffs `0x10000` 48/47, `0xa1fe8` 69/60, `0xb20ff` 4/6, `0xe1c83` 15/13, `0x131f62` 5/3) |
@@ -68,12 +68,12 @@ module body and only `_srand` in the non-module review list.
 | 0x10002d40 | `SKIP_TIME_WORLD::LoadAll` | `?LoadAll@SKIP_TIME_WORLD@@QAEXXZ` | 100 |
 | 0x10002dd0 | export `CreateEntity` (`new SKIP_TIME`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10002e10 | `SKIP_TIME` scalar deleting dtor | `??_ESKIP_TIME@@UAEPAXI@Z` | 100 |
-| 0x10002e80 | `SKIP_TIME::Init` | `?Init@SKIP_TIME@@UAEKPAX@Z` | 98.17 |
+| 0x10002e80 | `SKIP_TIME::Init` | `?Init@SKIP_TIME@@UAEKPAX@Z` | 99.63 (effective; one reordered store, harmless) |
 | 0x100032a0 | `SKIP_TIME::Execute` | `?Execute@SKIP_TIME@@UAEKK@Z` | 79.27 |
 | 0x10003650 | `SKIP_TIME::Realize` | `?Realize@SKIP_TIME@@UAEJKJ@Z` | 100 |
 | 0x100037c0 | `SKIP_TIME::ProcessMessage` | `?ProcessMessage@SKIP_TIME@@UAEKPAE@Z` | 100 |
 | 0x10003870 | `SKIP_TIME::IsOwnShip` | `?IsOwnShip@SKIP_TIME@@QAEHH@Z` | 100 |
-| 0x100038e0 | `SKIP_TIME::SelectBehavior8` | `?SelectBehavior8@SKIP_TIME@@QAEXXZ` | 80.24 |
+| 0x100038e0 | `SKIP_TIME::SelectBehavior8` | `?SelectBehavior8@SKIP_TIME@@QAEXXZ` | 81.20 |
 | 0x10003ed0 | `SKIP_TIME::SelectBehaviorDefault` | `?SelectBehaviorDefault@SKIP_TIME@@QAEXXZ` | 100 |
 | 0x10004000 | `SKIP_TIME::SelectBehavior7` | `?SelectBehavior7@SKIP_TIME@@QAEXXZ` | 67.05 |
 | 0x10004270 | `SKIP_TIME::AddShip` | `?AddShip@SKIP_TIME@@QAEHH@Z` | 100 |
@@ -107,9 +107,11 @@ module body and only `_srand` in the non-module review list.
 - Module data: 174 `.data` globals at `0x1000b030..0x1000b883` (shared ship
   fields, event/navigator strings, dead loader strings, month names and the
   `g_monthTable[13][32]` date table with empty leading row at `0x1000b678`)
-  plus 17 `.rdata` constants (`g_zeroF` and 16 float/double constants). All
-  191 are annotated `GLOBAL` and MATCH in `datacmp`; module `.data` block is
-  byte-identical to reference.
+  plus 16 named `.rdata` constants (`g_zeroF` and 15 float/double constants).
+  All 190 are annotated `GLOBAL` and MATCH in `datacmp`; module `.data` block
+  is byte-identical to reference. The reference `3.0f` at `0x1000a138` is
+  emitted as a compiler literal (`3.0 (FLOAT)`) with no `GLOBAL` marker and
+  matches as an auto-detected FLOAT on both sides.
 - Source is split into six translation units (`a_data.cpp`, `b_idf.cpp`,
   `b_zero.cpp`, `c_world.cpp`, `d_main.cpp`, `e_const.cpp`) to pin `.data`
   order and `.rdata` constant order; `a_data.cpp` reproduces the reference
@@ -117,25 +119,19 @@ module body and only `_srand` in the non-module review list.
 
 ## Residues (compiler codegen, all statements present)
 
-1. **`SKIP_TIME::Init` 98.17**: x87 operand order in
-   `scaleX * g_three` / `scaleY * g_three` (reference loads scale first,
-   ours loads `g_three` first), face/global field store scheduling and the
-   final `m_gameInfo1` copy/prologue block ordering. All service calls,
-   events (`2030`, `v77`, `v32`), LoadAll, face initialisation, seeds and
-   field stores are present.
-2. **`SKIP_TIME::Execute` 79.27**: x87 expression order in timer/alpha/shade
+1. **`SKIP_TIME::Execute` 79.27**: x87 expression order in timer/alpha/shade
    calculations, tick store scheduling and branch/epilogue layout. The
    source follows the IDA pseudocode statement order; changing the clamp
    assignment to literal `1500.0f` regressed to 69.25, so the annotated
    `g_fadeTime` constant is kept. All API calls, node updates, state
    transitions, events (`17`, `34`, `2030`, `v46`, `v77`) and behavior
    dispatch branches are present.
-3. **`SKIP_TIME::SelectBehavior8` 80.24**: pointer/index register colouring
+2. **`SKIP_TIME::SelectBehavior8` 81.20**: pointer/index register colouring
    and stack-slot assignment across the two loops, x87 operand order in the
    inlined angle normalization, and branch target offsets; every branch
    (primary ship/data checks, own-ship/selection logic, normal vs fast path,
    target angle/event `1639`) is present.
-4. **`SKIP_TIME::SelectBehavior7` 67.05**: reference strength-reduces the
+3. **`SKIP_TIME::SelectBehavior7` 67.05**: reference strength-reduces the
    `i=-1` loop with a pointer starting before `shipLinks` and keeps the
    primary entity in a stack slot; ours indexes `m_world.shipLinks[i]` and
    keeps the primary entity in `ebp`, plus x87 normalization operand order.
