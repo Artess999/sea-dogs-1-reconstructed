@@ -333,19 +333,19 @@ dword MESSAGE_TERMINAL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 // Add one line to the terminal and measure the block height.
 dword MESSAGE_TERMINAL::ProcessMessage(LPBYTE pMData)
 {
-    if (!pMData)
-        return 0;
-
-    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pMData)->head;
-
-    if (head.type != 0x0E)
-        return 0;
-
-    MESSAGE_PAYLOAD_STRING *payload = (MESSAGE_PAYLOAD_STRING *)&((MESSAGE_CURSOR *)pMData)->payload.word.word0;
-    char *text = payload->text;
-
     try
     {
+        if (!pMData)
+            return 0;
+
+        MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pMData)->head;
+
+        if (head.type != 0x0E)
+            return 0;
+
+        MESSAGE_PAYLOAD_STRING *payload = (MESSAGE_PAYLOAD_STRING *)&((MESSAGE_CURSOR *)pMData)->payload.word.word0;
+        char *text = payload->text;
+
         if (m_lineCount < 3)
         {
             strcpy(&m_textLines[m_lineCount << 8], text);

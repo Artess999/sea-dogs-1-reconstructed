@@ -1,7 +1,7 @@
 # MESSAGE_TERMINAL - reconstruction record
 
 Status: **IN PROGRESS** (2026-12-13). Current final `reccmp --nolib`:
-Accuracy **96.42%**, Progress **96.42%**, Implemented **100.00% (20 / 20)**;
+Accuracy **96.68%**, Progress **96.68%**, Implemented **100.00% (20 / 20)**;
 `datacmp` 0 issues; both vtables 100%. The toolchain fingerprint says SP3
 (`0x0b/8447` x3 module objects, 76 CRT entries) and the reference **links the
 C++ exception runtime**, so this target is the one exception to plan
@@ -310,25 +310,29 @@ operand as a data symbol where the reference has
 
 ## Residues after those fixes (2026-12-13)
 
-Accuracy = Progress = **96.42%**, `Implemented 20/20`, `datacmp` 0 (2 vars),
+Accuracy = Progress = **96.68%**, `Implemented 20/20`, `datacmp` 0 (2 vars),
 `verexp` empty, both vtables 100, `vtables_full.py` 0 hidden / 0 mismatched,
 `blindspots` 0 strong in the module range, `structure_audit` spans outside
 `0x10001000-0x10002120` only.
 
 | row | similarity | residue |
 |---|---|---|
-| `Init` 0x100014c0 | 0.5308 | RECT-by-value argument construction: the reference materialises the uv fields in a 0x1C-byte scratch block and moves each stack argument with `mov edi, esp`; ours spills two extra fields and caches the `OffsetRect` IAT slot in `ebx`. Frame 0x44 vs 0x48. Every statement and constant now matches. |
-| `f4` 0x10001c70 | 0.8175 | local-array slot assignment (`flags` lands at -0x30 vs -0x20, and `clip`/`j`/the `__ftol` temp follow it); the bodies and the x87 stack discipline are identical. |
-| `ProcessMessage` 0x10001a90 | 0.9365 | frame `sub esp,0x1c` vs 0x20; the `MESSAGE_HEAD` copy sits 4 bytes higher. |
+| `Init` 0x100014c0 | 0.5748 | RECT-by-value argument construction: the reference materialises the uv fields in a 0x1C-byte scratch block and moves each stack argument with `mov edi, esp`; ours spills two extra fields and caches the `OffsetRect` IAT slot in `ebx`. Frame 0x44 vs 0x48. Every statement and constant now matches. |
+| `f4` 0x10001c70 | 0.7605 | local-array slot assignment (`flags` lands at -0x30 vs -0x20, and `clip`/`j`/the `__ftol` temp follow it); the bodies and the x87 stack discipline are identical. |
 
 `ProcessMessage` 0x10001990 (three-argument overload) is exact: the typed
 catch logs the caught value `(void *)e` (not `&e`) and rethrows `throw 0`; its
 4-byte exception-object temporary is the reference's extra frame slot
 (`sub esp,0xc`). Full body and both catch funclets match the reference.
 
+`ProcessMessage(LPBYTE)` 0x10001a90 is exact: its `try` block covers the
+leading null and `head.type` checks, so VC6 emits the EH try-level store
+(`[ebp-4] = 0`) in the entry block; the rest of the body and both catch
+funclets already matched.
+
 Everything else is 1.0000: `Find`, `MT_PANEL::MT_PANEL`, `Setup`,
 `SetupTextured`, `SetRect`, `Draw`, `CreateEntity`, `~MESSAGE_TERMINAL`,
-`Realize`, the folded `Entity` bodies and both tables.
+`ProcessMessage(LPBYTE)`, the folded `Entity` bodies and both tables.
 
 ## Multithreaded CRT + missing code closure (2026-12-18)
 
