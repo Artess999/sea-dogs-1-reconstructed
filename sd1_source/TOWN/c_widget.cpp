@@ -430,10 +430,10 @@ int TWN_TEXTPANEL::Layout(int, const char *text, int)
 }
 
 // 0x1000B280
-int TWN_TEXTPANEL::SetText(char *text)
+void TWN_TEXTPANEL::SetText(char *text)
 {
     if (!text)
-        return 0;
+        return;
     m_relayout = 1;
     int len = (int)strlen(text);
     if (len >= 4096)
@@ -445,7 +445,6 @@ int TWN_TEXTPANEL::SetText(char *text)
     m_cursor = 0;
     if (m_enabled)
         Update();
-    return 0;
 }
 
 // 0x1000B520 (slot 4)

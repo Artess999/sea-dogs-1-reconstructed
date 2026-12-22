@@ -165,7 +165,7 @@ int TWN_WINDOW::Input(int event, int wParam, int lParam)
     return 1;
 }
 
-int TWN_WINDOW::OpenDialog(int image, char *source, int callbackData, int flags, int callback)
+void TWN_WINDOW::OpenDialog(int image, char *source, int callbackData, int flags, int callback)
 {
     m_callbackData = (dword)callbackData;
     m_buttonCount = 0;
@@ -225,10 +225,9 @@ int TWN_WINDOW::OpenDialog(int image, char *source, int callbackData, int flags,
 
     TWN_BUTTON *current = m_slots[m_buttonOrder[m_currentButton]].m_widget;
     current->SetState(1);
-    int result = m_editControl->SetText(source);
+    m_editControl->SetText(source);
     m_refresh = 1;
     m_callback = (TOWN_WINDOW_CALLBACK)callback;
-    return result;
 }
 
 void __fastcall TWN_WindowButtonNotify(TWN_BUTTON *button, TWN_WINDOW *win)

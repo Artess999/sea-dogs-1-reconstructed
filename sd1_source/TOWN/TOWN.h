@@ -195,7 +195,7 @@ public:
     virtual int Input(int event, int wParam, int lParam);
     virtual BOOL OnNotify(void *message);
 
-    int OpenDialog(int image, char *source, int callbackData, int flags, int callback);
+    void OpenDialog(int image, char *source, int callbackData, int flags, int callback);
 
     TWN_DIALOG_SLOT m_slots[5];
     int m_buttonOrder[5];
@@ -301,7 +301,7 @@ public:
     int Layout(int mode, const char *text, int maxWidth);
 
     using TWN_CONTROL::SetText;
-    int SetText(char *text);
+    void SetText(char *text);
     int SetText(int value);
     int InputChar(unsigned int ch);
     int HandleKey(int key);

@@ -145,7 +145,7 @@ public:
     virtual int Input(int event, int wParam, int lParam);  // slot 6  0x10006940
     virtual BOOL OnNotify(void *message);                  // slot 7  0x100068F0
 
-    int UpdateCost();            // 0x10005310
+    void UpdateCost();                // 0x10005310
     int UpdateMode(int selectedRow);  // 0x100056C0
     void SelectItem(int index);  // 0x10005C00
     int UpdateWeaponDisplay();   // 0x10005F10

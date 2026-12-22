@@ -694,7 +694,7 @@ void TWN_SHIPYARD::Show()
 }
 
 // 0x10005310
-int TWN_SHIPYARD::UpdateCost()
+void TWN_SHIPYARD::UpdateCost()
 {
     char buffer[256];
     GAME_SHIP_RECORD *record = &g_worldData->m_ships[static_cast<int>(g_shipIndex)];
@@ -749,7 +749,7 @@ int TWN_SHIPYARD::UpdateCost()
     sprintf(buffer, g_strFormatIntPercent, m_hullTarget);
     m_editHull->SetText(buffer);
     sprintf(buffer, g_strFormatIntPercent2, m_rigTarget);
-    return m_editRig->SetText(buffer);
+    m_editRig->SetText(buffer);
 }
 
 // 0x10005600 (slot 4)
