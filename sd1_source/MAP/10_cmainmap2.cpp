@@ -128,20 +128,20 @@ void CMainMap::Init()
         m_editMessages->SetInputEnabled(0);
         m_editMessages->SetLineHeight(m_editMessages->m_lineHeight - 2);
 
-        MapCreateButton(g_mainMapSectionOk, g_okButtonKey, m_backgroundSurface, 4, 0, 0xF, (UI_NOTIFY)ButtonCallback,
-                        (dword)this, &m_buttons[4], m_map2d);
-        MapCreateButton(g_mainMapSectionYes, g_yesButtonKey, m_backgroundSurface, 5, 0, 0xF, (UI_NOTIFY)ButtonCallback,
-                        (dword)this, &m_buttons[5], m_map2d);
-        MapCreateButton(g_mainMapSectionNo, g_noButtonKey, m_backgroundSurface, 6, 0, 0xF, (UI_NOTIFY)ButtonCallback,
-                        (dword)this, &m_buttons[6], m_map2d);
-        MapCreateButton(g_mainMapSectionYes1, g_yes1ButtonKey, m_backgroundSurface, 0xB, 0, 0xF,
-                        (UI_NOTIFY)ButtonCallback, (dword)this, &m_buttons[11], m_map2d);
-        MapCreateButton(g_mainMapSectionNo1, g_no1ButtonKey, m_backgroundSurface, 0xC, 0, 0xF,
-                        (UI_NOTIFY)ButtonCallback, (dword)this, &m_buttons[12], m_map2d);
-        MapCreateButton(g_mainMapSectionContinue, g_continueButtonKey, m_backgroundSurface, 7, 0, 0xF,
-                        (UI_NOTIFY)ButtonCallback, (dword)this, &m_buttons[7], m_map2d);
-        MapCreateButton(g_mainMapSectionSail2Island, g_sail2IslandButtonKey, m_backgroundSurface, 8, 0, 0xF,
-                        (UI_NOTIFY)ButtonCallback, (dword)this, &m_buttons[8], m_map2d);
+        MapCreateButton(g_mainMapSectionOk, g_okButtonKey, -1, 4, 0, 0xF, (UI_NOTIFY)ButtonCallback, (dword)this,
+                        &m_buttons[4], m_map2d);
+        MapCreateButton(g_mainMapSectionYes, g_yesButtonKey, -1, 5, 0, 0xF, (UI_NOTIFY)ButtonCallback, (dword)this,
+                        &m_buttons[5], m_map2d);
+        MapCreateButton(g_mainMapSectionNo, g_noButtonKey, -1, 6, 0, 0xF, (UI_NOTIFY)ButtonCallback, (dword)this,
+                        &m_buttons[6], m_map2d);
+        MapCreateButton(g_mainMapSectionYes1, g_yes1ButtonKey, -1, 0xB, 0, 0xF, (UI_NOTIFY)ButtonCallback, (dword)this,
+                        &m_buttons[11], m_map2d);
+        MapCreateButton(g_mainMapSectionNo1, g_no1ButtonKey, -1, 0xC, 0, 0xF, (UI_NOTIFY)ButtonCallback, (dword)this,
+                        &m_buttons[12], m_map2d);
+        MapCreateButton(g_mainMapSectionContinue, g_continueButtonKey, -1, 7, 0, 0xF, (UI_NOTIFY)ButtonCallback,
+                        (dword)this, &m_buttons[7], m_map2d);
+        MapCreateButton(g_mainMapSectionSail2Island, g_sail2IslandButtonKey, -1, 8, 0, 0xF, (UI_NOTIFY)ButtonCallback,
+                        (dword)this, &m_buttons[8], m_map2d);
 
         static_cast<CControl *>(m_buttons[7].widget)->SetEnabled(0);
         static_cast<CControl *>(m_buttons[8].widget)->SetEnabled(0);
@@ -212,7 +212,7 @@ void CMainMap::Init()
         unk_5682C = 0;
         m_currentIsland = -1;
         m_currentAnchor = -1;
-        m_messageVisible = 0;
+        m_messageOpen = 0;
         unk_167C20 = 0;
         unk_167C1C = 0;
         g_path->GetLocalized(m_repairText[0], g_repairHullStartedKey);

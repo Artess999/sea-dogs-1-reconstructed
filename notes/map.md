@@ -1,5 +1,31 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## Encounter popup fix (2026-12-23)
+
+Encounter popups were triggered by `CMainMap::SetMessages` (which blitted the
+scroll/text onto `m_canvasSurface` through `EditMessagesCallback`), but were
+immediately erased every frame by `CMainMap::Realize`. The source accessed
+`m_messageVisible` (+0x40, which stays 0) where the reference accesses
+`m_messageOpen` (+0x64): `Realize` therefore kept calling `DrawIslandsFlags()`
+and redrawing the ship, covering the popup before the canvas was presented.
+Fixed the six wrong-field reads/writes in `10_cmainmap3.cpp` (`Realize`,
+`WaitForTime`) and `Init` in `10_cmainmap2.cpp`, matching reference offsets
+`0x10004350`, `0x10004630` and `0x10001d30`.
+
+Also matched reference `CMainMap::Init` for the seven popup buttons (`lb_Ok`,
+`lb_Yes`, `lb_No`, `lb_Yes1`, `lb_No1`, `lb_Continue`, `lb_Sail2Island`): they
+are created with surface `-1` (not `m_backgroundSurface`), so
+`MapCreateButton` leaves their state surfaces transparent and only captions are
+drawn over the scroll (fixes the opaque black button boxes seen once the popup
+became visible).
+
+Verified live against the original `backup/MODULES` build with the Highrock sea
+save: Enter -> Enter -> click top of map -> encounter popup appears with the
+original text and transparent buttons; clicking `Пропустить` closes it and
+sailing continues to the next encounter. `build_debug_vc6.py` `.text` parity
+`0x192da bytes on both sides`; reccmp `--nolib` Accuracy **80.83%**, Progress
+**80.02%**, Implemented **197 / 199**; `datacmp` 0 issues; `verexp` empty.
+
 ## Sea-map open fix (2026-12-22)
 
 Selecting `Карта` in the sea command bar now opens `CMainMap` without the
@@ -17,8 +43,8 @@ Selecting `Карта` in the sea command bar now opens `CMainMap` without the
 
 Verified live against `backup/MODULES` from the Highrock sea save: Enter opens
 the command bar, Enter on `Карта` loads the map screen with the same islands,
-flags, panel labels and date as the original. Current local `reccmp --nolib`
-report: Accuracy **80.47%**, Progress **79.66%**, Implemented **197 / 199**
+flags, panel labels and date as the original. Reccmp `--nolib` at that
+checkpoint: Accuracy **80.47%**, Progress **79.66%**, Implemented **197 / 199**
 (`CMainMap::LoadIslands` 45.68%, `MAP_PATH::GetKey` 80.40/81.69%).
 
 ## Target / build configuration

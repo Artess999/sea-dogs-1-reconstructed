@@ -123,7 +123,7 @@ BOOL CMainMap::Realize()
             DrawIslands();
             DrawAnchors();
             m_map2d->Reset();
-            if (m_messageVisible)
+            if (m_messageOpen)
                 MapBlitRect(m_canvasSurface, m_messageTexture, &m_messageRect, 0);
             m_refresh = 0;
             m_redraw = 1;
@@ -136,9 +136,9 @@ BOOL CMainMap::Realize()
         }
         if (m_redraw)
         {
-            if (m_messageVisible == 0)
+            if (m_messageOpen == 0)
                 DrawIslandsFlags();
-            if (g_mainMapA->m_messageVisible == 0)
+            if (g_mainMapA->m_messageOpen == 0)
             {
                 RECT rc = m_mapRect;
                 int dx = (int)m_mapPosX;
@@ -211,7 +211,7 @@ void CMainMap::WaitForTime(DWORD DeltaTime)
 {
     try
     {
-        if (!g_player || (m_messageVisible != 0 && m_messageType != 7))
+        if (!g_player || (m_messageOpen != 0 && m_messageType != 7))
             return;
         float deltaRate = (float)DeltaTime * g_deltaTimeFactor;
         float scaledTime = (float)DeltaTime * g_anchorTimeStep + m_timeFactor;
@@ -219,7 +219,7 @@ void CMainMap::WaitForTime(DWORD DeltaTime)
         if (g_designHalfHeight < scaledTime)
             m_timeFactor = 300.0f;
         g_timeRate = deltaRate * m_timeFactor * g_anchorTimeRate;
-        if (m_messageVisible == 0 && m_currentAnchor >= 0)
+        if (m_messageOpen == 0 && m_currentAnchor >= 0)
             SetMessages(1, 7, m_messages[7].text);
         int anchorVal = (m_currentAnchor >= 0) ? m_anchors[m_currentAnchor].island : m_spriteCount;
         if (anchorVal == -2)
