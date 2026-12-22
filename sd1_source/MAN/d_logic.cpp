@@ -322,11 +322,11 @@ dword MAN::Execute(dword delta)
         m_walkForward = 0;
         if (m_forwardKeyDown)
             m_walkForward = 1;
+        m_idleTime += delta;
         float soundPos[3];
         soundPos[0] = m_value[0];
         soundPos[1] = m_value[1];
         soundPos[2] = m_value[2];
-        m_idleTime += delta;
         dword modelFlags = m_model->m_flags;
         if (m_visible == 0)
             modelFlags &= ~0x1000;
@@ -376,8 +376,8 @@ dword MAN::Execute(dword delta)
                 }
                 else
                 {
-                    m_stepDelay = 8;
                     m_moveSpeed = (float)m_actions[ringAction].speed * 0.0012f;
+                    m_stepDelay = 8;
                 }
 
                 Update((int)m_updateTime);
@@ -409,17 +409,16 @@ dword MAN::Execute(dword delta)
 
                     if (m_runEnabled)
                     {
-                        int runRingIndex = (int)m_actionRingIndex;
-                        switch (m_actionRing[runRingIndex])
+                        switch (m_actionRing[(int)m_actionRingIndex])
                         {
                             case 2:
                             case 3:
-                                m_actionRing[(runRingIndex + 1) % 15] = 36;
-                                m_actionRing[(runRingIndex + 2) % 15] = 37;
+                                m_actionRing[((int)m_actionRingIndex + 1) % 15] = 36;
+                                m_actionRing[((int)m_actionRingIndex + 2) % 15] = 37;
                                 break;
                             case 0x24:
                             case 0x25:
-                                m_actionRing[(runRingIndex + 1) % 15] = 37;
+                                m_actionRing[((int)m_actionRingIndex + 1) % 15] = 37;
                                 break;
                             default:
                                 break;
@@ -431,10 +430,15 @@ dword MAN::Execute(dword delta)
                         dword ringActionValue = m_actionRing[endRunIndex];
                         if (ringActionValue >= 0x24)
                         {
-                            if (ringActionValue <= 0x25)
+                            if (ringActionValue > 0x25)
+                            {
+                                if (ringActionValue == 38)
+                                    m_actionRing[(endRunIndex + 1) % 15] = 3;
+                            }
+                            else
+                            {
                                 m_actionRing[(endRunIndex + 1) % 15] = 38;
-                            else if (ringActionValue == 38)
-                                m_actionRing[(endRunIndex + 1) % 15] = 3;
+                            }
                         }
                     }
 
@@ -449,6 +453,18 @@ dword MAN::Execute(dword delta)
                     int ringIndex = (int)m_actionRingIndex;
                     switch (m_actionRing[ringIndex])
                     {
+                        case 0x24:
+                        case 0x25:
+                            m_actionRing[(ringIndex + 1) % 15] = 38;
+                            break;
+                        case 0x26:
+                            m_actionRing[(ringIndex + 1) % 15] = 3;
+                            m_actionRing[((int)m_actionRingIndex + 2) % 15] = 4;
+                            break;
+                        case 2:
+                        case 3:
+                            m_actionRing[(ringIndex + 1) % 15] = 4;
+                            break;
                         case 1:
                         case 4:
                         case 0x19:
@@ -462,18 +478,6 @@ dword MAN::Execute(dword delta)
                                 m_actionRing[((int)m_actionRingIndex + 1) % 15] = 31;
                             else
                                 m_actionRing[((int)m_actionRingIndex + 1) % 15] = 25;
-                            break;
-                        case 2:
-                        case 3:
-                            m_actionRing[(ringIndex + 1) % 15] = 4;
-                            break;
-                        case 0x24:
-                        case 0x25:
-                            m_actionRing[(ringIndex + 1) % 15] = 38;
-                            break;
-                        case 0x26:
-                            m_actionRing[(ringIndex + 1) % 15] = 3;
-                            m_actionRing[((int)m_actionRingIndex + 2) % 15] = 4;
                             break;
                         default:
                             break;
@@ -565,15 +569,14 @@ dword MAN::Execute(dword delta)
                     m_turnLeft = 0;
                     m_turnRight = 0;
                     m_actionRing[nextRingIndex] = 27;
-                    char nextIndex = (char)(((int)m_actionRingIndex + 1) % 15);
+                    char nextIndex = (char)(m_actionRingIndex + 1) % 15;
                     m_actionRingIndex = nextIndex;
-                    dword ringAction = m_actionRing[(int)nextIndex];
-                    m_actionId = (dword)m_actions[ringAction].start_action;
-                    m_actionEnd = (dword)m_actions[ringAction].end_action;
+                    m_actionId = (dword)m_actions[m_actionRing[(int)nextIndex]].start_action;
+                    m_actionEnd = (dword)m_actions[m_actionRing[(int)nextIndex]].end_action;
                     if ((int)m_remainingActions > 0)
                         --m_remainingActions;
                     if ((int)unk_22C5C > 0)
-                        m_api->Send_Message(0x2382, unk_22C5C, 0, "l", ringAction);
+                        m_api->Send_Message(0x2382, unk_22C5C, 0, "l", m_actionRing[(int)nextIndex]);
                 }
 
                 if (m_moveSpeed * 100.0f > 2.0f)
@@ -660,8 +663,9 @@ dword MAN::Execute(dword delta)
                         }
                         else
                         {
+                            float currentActionFrame = (float)currentActionId;
                             m_actionId = currentActionId + 1;
-                            m_meshService->ComputeAnimation(m_animationHandle, (float)currentActionId);
+                            m_meshService->ComputeAnimation(m_animationHandle, currentActionFrame);
                         }
                     }
                     dword reverseActionIndex = m_actionRing[(int)m_actionRingIndex];
