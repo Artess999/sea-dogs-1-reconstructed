@@ -43,11 +43,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1563a bytes on both sides` |
-| reccmp Accuracy | **89.02%** |
-| reccmp Progress | **89.02%** |
+| reccmp Accuracy | **89.17%** |
+| reccmp Progress | **89.17%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 129 of 196 |
+| perfect function rows | 131 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **712 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -216,7 +216,7 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-128 rows are perfect; the remaining 68 are listed below (sorted worst first).
+131 rows are perfect; the remaining 65 are listed below (sorted worst first).
 No row is missing a body; checked differences are block layout, register
 allocation, stack-frame/temporary layout, local variable/struct-copy shape,
 float/double promotion choices, or symbol naming for shared empty/virtual
@@ -306,7 +306,7 @@ slots. Largest remaining causes:
   residues; none is an unimplemented body or missing call.
 
 <details>
-<summary>All 67 rows below 100% matching (current report)</summary>
+<summary>All 65 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -372,8 +372,6 @@ slots. Largest remaining causes:
 | 82.93% | 0x1000deb0 | RansackEditBox::UpdateScrollBar |
 | 83.33% | 0x100035f0 | RansackCreateText |
 | 84.21% | 0x1000dff0 | RansackEditBox::SetScrollPos |
-| 84.85% | 0x10001a10 | RansackWindow::Input |
-| 85.00% | 0x1000edd0 | RANSACK_UI_MANAGER::UiMouseMove |
 | 98.04% | 0x1000a520 | RansackTransferShipDescNotify |
 | 98.10% | 0x10002010 | RansackWindowEditNotify |
 | 99.69% | 0x100031e0 | RansackParseFormat |
@@ -542,4 +540,36 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `.text 0x1563a bytes on both sides`; reccmp reports
 `RANSACK_UI_MANAGER::UiMouseMove (0x1000edd0) is 100.00% similar to the original`,
 Accuracy **89.10%**, Progress **89.10%**, Implemented **196 / 196**, datacmp
+712 variables / 0 issues.
+
+## RansackWindow::Input functional identity and naming recheck (2026-12-22)
+
+REA IDA at `0x10001A10` (401 bytes) and the reconstructed source are
+functionally identical: read the cursor (`RansackGetCursor`); for `event ==
+0x100` switch on `wParam`: `27` sets `m_result = 1` and calls `Update` on the
+cancel/yes slots when `m_dialogFlags` has bit 8/2, `37` clears the current
+button's state, decrements `m_currentButton` with wrap to `m_buttonCount - 1`,
+and sets the new current button's state, `39` clears and sets those states
+while incrementing `m_currentButton` with wrap to `0`, and `13` sets
+`m_result = 1` and calls `Update` on the current button when its index is
+non-negative; then forward `ProcessEvent(&pt, event, wParam, lParam)` and
+return 1. The row is now **100.00%** (was 84.85%).
+
+The only remaining difference was switch block layout: an explicit
+`default: break;` added an extra jump reference to the switch join label, so
+VC6 kept the case-37 `SetState(1)` tail before case 39 and made case 39 jump
+back to it. Removing the redundant default lets the compiler keep the shared
+`SetState(1)` tail after case 39, matching the reference block layout and all
+branch offsets.
+
+Naming recheck: the canonical decorated symbol
+`?Input@RansackWindow@@UAEHHHH@Z` confirms
+`int __thiscall (int, int, int)` at the slot-6 virtual. No reference DLL
+string contains `RansackWindow` or `Input`, so the semantic `event`, `wParam`,
+`lParam` names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1563a bytes on both sides`; reccmp reports
+`RansackWindow::Input (0x10001a10) is 100.00% similar to the original`,
+Accuracy **89.17%**, Progress **89.17%**, Implemented **196 / 196**, datacmp
 712 variables / 0 issues.

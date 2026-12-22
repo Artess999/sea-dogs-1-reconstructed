@@ -142,8 +142,6 @@ int RansackWindow::Input(int event, int wParam, int lParam)
     {
         switch (wParam)
         {
-            default:
-                break;
             case 27:
                 if (m_dialogFlags & 8)
                 {
