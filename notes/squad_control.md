@@ -7,9 +7,9 @@ reccmp closure not reached).
 
 | item | result |
 |---|---|
-| module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 89 markers incl. 5 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 85.10%**, **Progress 85.10%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 40 / 84 at 100.00% |
+| module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 92 markers incl. 8 LIBRARY rows; no missing module body) |
+| reccmp (`--nolib`) | **Accuracy 85.66%**, **Progress 85.66%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 41 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
@@ -32,10 +32,11 @@ conventions; the PDB therefore exposes `?Execute@Entity@@UAEKK@Z` and
 ## Source layout
 
 18 TUs under `sd1_source/SQUAD_CONTROL/` plus `SQUAD_CONTROL.h` and
-`reccmp/annotations/SQUAD_CONTROL.cpp` (84 FUNCTION, 5 LIBRARY [including
+`reccmp/annotations/SQUAD_CONTROL.cpp` (84 FUNCTION, 8 LIBRARY [including
 `_sprintf` at `0x10006f00`, `_strncat` at `0x10007440`, `??3@YAXPAX@Z` at
-`0x10007563`, `??2@YAPAXI@Z` at `0x10007611` and `__DllMainCRTStartup@12` at
-`0x100076d7`], 137 GLOBAL, 3 VTABLE markers, plus audit notes). The main
+`0x10007563`, `_free` at `0x1000756e`, `_malloc` at `0x1000759d`,
+`??2@YAPAXI@Z` at `0x10007611`, `__DllMainCRTStartup@12` at `0x100076d7` and
+`__strcmpi` at `0x1000d2e0`], 137 GLOBAL, 3 VTABLE markers, plus audit notes). The main
 entity TU is `e_entity.cpp` (formerly `j_entity.cpp`); the other split pairs
 are unchanged. Small functions
 are split into separate TUs (`b_quad`/`b2_quad_draw`, `g_path`/`g2_path2`,
@@ -48,6 +49,11 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 
 ## Third-pass improvements
 
+- `SQC_IDF::FindField` **93.48 -> 100.00**: dropped the `(int)` cast in the
+  `m_fieldCount` loop condition so VC6 emits the reference unsigned
+  `jbe`/`jb` comparisons, and added the `__strcmpi` `LIBRARY` marker at
+  `0x1000d2e0` so the reference call resolves (also `FindRecord` **86.49 ->
+  90.09**).
 - `SQUAD_CONTROL::f4` **3.33 -> 37.31**: rewrote to the reference shape with
   one shared function-scope `v32`/`v35`/`rc`/`v40`, shared loop index `i`,
   `size[2]` output for `m_api->v29`, unconditional `player->m_94`, reference

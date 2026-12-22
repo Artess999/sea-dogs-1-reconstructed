@@ -147,7 +147,7 @@ const char *SQC_IDF::FindField(int record, const char *fieldName)
     if (record < 0)
         return 0;
     LoadRecord(record);
-    for (int i = 0; i < (int)m_fieldCount; ++i)
+    for (int i = 0; i < m_fieldCount; ++i)
     {
         if (_stricmp(fieldName, m_fields[i].name) == 0)
         {

@@ -472,6 +472,8 @@ class SQUAD_CONTROL {};
 // ??2@YAPAXI@Z
 // LIBRARY: SQUAD_CONTROL 0x100076d7 SYMBOL
 // __DllMainCRTStartup@12
+// LIBRARY: SQUAD_CONTROL 0x1000d2e0 SYMBOL
+// __strcmpi
 
 // Audit notes (documented, not code bodies).
 //
