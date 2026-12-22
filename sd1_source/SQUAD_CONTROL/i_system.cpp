@@ -34,10 +34,9 @@ int SQC_SHIP_OBJECT::FindGoodIndex(const char *name)
     {
         for (int i = 0; i < 0x80; ++i)
         {
-            char *entry = m_goodsNames[i];
-            if (!entry)
+            if (!m_goodsNames[i])
                 break;
-            if (_stricmp(name, entry) == 0)
+            if (_stricmp(name, m_goodsNames[i]) == 0)
                 return i;
         }
     }
