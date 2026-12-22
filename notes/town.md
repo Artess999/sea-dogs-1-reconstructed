@@ -384,3 +384,16 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   **100.00%**; re-measured TOWN Accuracy/Progress **86.73% / 86.73%**,
   Implemented 210/210, perfect function rows 125/210, `.text` parity `0x1865a`,
   `datacmp` 860/0.
+
+## `TWN_LoadImage` exact match (2026-12-22)
+
+- REA/reccmp diff at `0x10011454` showed the reference keeping the new sprite
+  in `edx` and the cache index/count in `ebx`; our `g_trackedSurfaceCount =
+  index + 1;` form allocated the opposite registers (`ebx` sprite, `edx`
+  index) and delayed the count store past `pop ebp`.
+- Using the post-increment form `g_trackedSurfaceCount++;` (the same form as
+  `RansackLoadImage`, which is already 100%) restored the reference register
+  assignment, the `inc ebx`, and the store position. `TWN_LoadImage` is now
+  **100.00%**; re-measured TOWN Accuracy/Progress **86.76% / 86.76%**,
+  Implemented 210/210, perfect function rows 126/210, `.text` parity `0x1865a`,
+  `datacmp` 860/0, 10/10 vtables 100%.
