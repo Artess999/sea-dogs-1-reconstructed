@@ -89,7 +89,7 @@ void CLogBook::Init()
         for (int i = 0; i < 4; ++i)
         {
             sprintf(buffer, g_strFormatNationKey, i);
-            STATUS_CreateLabel(g_strLogBook_2, buffer, m_backgroundSurface, &m_labels[i], 0, 0, 1, 0);
+            STATUS_CreateLabel(g_strLogBook_2, buffer, m_canvasSurface, &m_labels[i], 0, 0, 1, 0);
         }
 
         m_editPage1 = STATUS_CreateEdit(g_strLogBook_3, g_strEditPage1, m_backgroundSurface, 0,

@@ -2,8 +2,8 @@
 
 Status: **IN PROGRESS** (2026-12-22; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **84.17%**;
-`datacmp` **1077 variables / 0 issues**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **84.18%**;
+`datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
 The target remains IN PROGRESS until reccmp closure. Rows below 100% are
@@ -17,9 +17,9 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **84.17%**, Progress **84.17%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 113 rows raw 100%, 128 rows below 100% |
-| `reccmp-datacmp --all --verbose` | **1077 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
+| `reccmp --nolib` | Accuracy **84.18%**, Progress **84.18%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 115 rows raw 100%, 126 rows below 100% |
+| `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
 | `.text` | accepted/analysis parity `.text 0x1b52a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
@@ -129,8 +129,14 @@ Catalogue/name decisions checked against the reference PE and PDB:
   scratch buffer but the `[Common] PATH` prefix used by
   `LoadTextureName`/`LoadCachedImage`, now `g_texturePath`; the
   `STATUS_GetIniRect` locals are renamed `left/right/top/bottom` to match
-  their `RECT` roles and scaling axes. `datacmp` remains 1077 variables /
+  their `RECT` roles and scaling axes. `datacmp` remains 1078 variables /
   0 issues, `verexp` empty, 12 vtables 100%.
+- **`CLogBook::Init` (0x100016c0) exact and naming/REA recheck (2026-12-22):**
+  the four nation labels are created on `m_canvasSurface` (`+0x8`, the first
+  surface) rather than `m_backgroundSurface` (`+0x4`, the copied background);
+  the reference loads `[ebx+8]` at `0x10001a54`, and every other field, call,
+  branch and SEH handler matches. The canonical `CLogBook::Init()` string
+  anchors the name; row is now `100%`.
 - **REA functional-identity recheck (2026-12-22):**
   `STATUS_UI_WRAPPER::ProcessMessage` now dispatches unmatched messages to the
   hovered widget (the reference `default` path) and uses the reference switch
