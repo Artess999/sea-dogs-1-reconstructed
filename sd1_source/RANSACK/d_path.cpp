@@ -81,6 +81,10 @@ RansackPath::RansackPath(const char *file, const char *dir, const char *lang)
         sprintf(m_interface, g_strResourceTextsIniInterfaceIni, lang);
 }
 
+RansackPath::~RansackPath()
+{
+}
+
 // 0x1000BC00
 // Expand #key# tokens from the localized interface.ini file.
 const char *RansackPath::ResolveTemplate(char *source)

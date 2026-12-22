@@ -12,6 +12,7 @@ class RansackPath
 {
 public:
     RansackPath(const char *file, const char *dir, const char *lang);
+    ~RansackPath();
     const char *ResolveTemplate(char *source);
     void ResolveKey(char *buffer, const char *token);
     const char *ResolveApp(const char *app, char *source);

@@ -1498,7 +1498,7 @@ void * __pRawDllMain;
 // ?NoopArg@RansackWindowBase@@UAEXH@Z
 
 // FUNCTION: RANSACK 0x10001680 SYMBOL
-// ?Update@RansackControl@@UAEXXZ
+// ?Noop@RansackWindowBase@@UAEXXZ
 
 // FUNCTION: RANSACK 0x10001690 SYMBOL
 // ??1RansackWindow@@QAE@XZ
@@ -1540,7 +1540,7 @@ void * __pRawDllMain;
 // ?ProcessMessage@Entity@@UAEKPAE@Z
 
 // FUNCTION: RANSACK 0x10002180 SYMBOL
-// ?CreateState@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEJKJ@Z
 
 // FUNCTION: RANSACK 0x10002190 SYMBOL
 // ?ProcessMessage@Entity@@UAEKKKK@Z
@@ -1750,7 +1750,7 @@ void * __pRawDllMain;
 // ?RansackTransferShopDescNotify@@YIHPAVRansackTextPanel@@PAVRansackTransfer@@@Z
 
 // FUNCTION: RANSACK 0x1000a7a0 SYMBOL
-// ?Update@RansackEditBox@@UAEXXZ
+// ??1RansackPath@@QAE@XZ
 
 // FUNCTION: RANSACK 0x1000a7b0 SYMBOL
 // ?SelectItem@RansackTransfer@@QAEHH@Z
