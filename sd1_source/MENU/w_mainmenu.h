@@ -24,7 +24,7 @@ public:
 };  // size 0x8A88
 
 // 0x100053D0 button notification callback.
-int __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window);
+void __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window);
 // 0x10005640 NewGame/Exit confirmation dialog callback.
 void __fastcall MainMenuConfirmNotify(int data, int button);
 

@@ -87,7 +87,7 @@ public:
     int Layout(int mode, const char *text, int maxWidth);                                       // 0xE520
 
     using MenuControl::SetText;
-    int SetText(char *text);         // 0xE710
+    void SetText(char *text);        // 0xE710
     int InputChar(unsigned int ch);  // 0xE910
     int HandleKey(int key);          // 0xEA10
     int SetScroll(int value);        // 0xE790

@@ -223,7 +223,7 @@ int MainMenuWindow::Input(int msg, int wParam, int lParam)
 // ref 0x100053D0
 // 0x100053A8 (before this body) is the switch jump table for MainMenuWindow::
 // Input; it is compiler-emitted data, not a function.
-int __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
+void __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
 {
     BOOL clicked = button->m_clickCode == 1;
     int state = button->m_state;
@@ -253,7 +253,6 @@ int __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
     int top = button->m_rect.top;
     DrawImageAt(window->m_screenSurface, window->m_buttonSlots[button->m_id].m_surfaces[drawState], left, top, 1);
 
-    int result = 0;
     if (clicked)
     {
         switch (button->m_id)
@@ -261,8 +260,8 @@ int __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
             case 0:
                 if (VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0))
                 {
-                    result = g_messageBoxWindow->OpenDialog(window->m_screenSurface, window->m_newGameText, 0, 3,
-                                                            (int)MainMenuConfirmNotify);
+                    g_messageBoxWindow->OpenDialog(window->m_screenSurface, window->m_newGameText, 0, 3,
+                                                   (int)MainMenuConfirmNotify);
                 }
                 else
                 {
@@ -279,33 +278,33 @@ int __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
                         ship->m_crewRatio = 0x3F800000;
                         memset(&ship->m_rigBlock, 0, 0x50);
                     }
-                    result = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3014, 5, 0, 0);
+                    VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3014, 5, 0, 0);
                 }
                 break;
 
             case 1:
-                result = RequestScreenSwitch(3);
+                RequestScreenSwitch(3);
                 break;
 
             case 2:
-                result = RequestScreenSwitch(2);
+                RequestScreenSwitch(2);
                 break;
 
             case 3:
-                result = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3002, 5, 0, 0);
+                VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3002, 5, 0, 0);
                 break;
 
             case 4:
-                result = RequestScreenSwitch(1);
+                RequestScreenSwitch(1);
                 break;
 
             case 5:
-                result = RequestScreenSwitch(6);
+                RequestScreenSwitch(6);
                 break;
 
             case 6:
-                result = g_messageBoxWindow->OpenDialog(window->m_screenSurface, window->m_exitText, 6, 3,
-                                                        (int)MainMenuConfirmNotify);
+                g_messageBoxWindow->OpenDialog(window->m_screenSurface, window->m_exitText, 6, 3,
+                                               (int)MainMenuConfirmNotify);
                 break;
 
             default:
@@ -313,7 +312,6 @@ int __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
         }
     }
     window->m_redraw = 1;
-    return result;
 }
 
 // ref 0x10005640

@@ -406,9 +406,8 @@ int MenuTextPanel::Layout(int, const char *text, int)
 }
 
 // 0x1000E710
-int MenuTextPanel::SetText(char *text)
+void MenuTextPanel::SetText(char *text)
 {
-    int result = 0;
     if (text)
     {
         m_relayout = 1;
@@ -423,7 +422,6 @@ int MenuTextPanel::SetText(char *text)
         if (m_enabled)
             Update();
     }
-    return result;
 }
 
 // 0x1000E790

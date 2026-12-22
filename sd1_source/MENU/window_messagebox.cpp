@@ -178,7 +178,7 @@ int MessageBoxWindow::Input(int msg, int wParam, int lParam)
 }
 
 // ref 0x10008710
-int MessageBoxWindow::OpenDialog(int surface, char *source, int callbackData, int flags, int callback)
+void MessageBoxWindow::OpenDialog(int surface, char *source, int callbackData, int flags, int callback)
 {
     m_callbackData = callbackData;
     m_buttonCount = 0;
@@ -243,10 +243,9 @@ int MessageBoxWindow::OpenDialog(int surface, char *source, int callbackData, in
 
     MenuButton *current = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
     current->SetState(1);
-    int result = m_editControl->SetText(source);
+    m_editControl->SetText(source);
     m_refresh = 1;
     m_callback = (MENU_BOX_CALLBACK)callback;
-    return result;
 }
 
 // ref 0x10008A20

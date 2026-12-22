@@ -97,7 +97,7 @@
 // FUNCTION: MENU 0x100043d0 SYMBOL
 // ?RenderFiles@LoadGameWindow@@QAEXXZ
 // FUNCTION: MENU 0x100046c0 SYMBOL
-// ?LoadGameButtonNotify@@YIHPAVMenuButton@@PAVLoadGameWindow@@@Z
+// ?LoadGameButtonNotify@@YIXPAVMenuButton@@PAVLoadGameWindow@@@Z
 // FUNCTION: MENU 0x100048a0 SYMBOL
 // ?LoadGameEditFilesNotify@@YIHPAVMenuTextPanel@@PAVLoadGameWindow@@@Z
 // FUNCTION: MENU 0x100049e0 SYMBOL
@@ -121,7 +121,7 @@
 // FUNCTION: MENU 0x100051b0 SYMBOL
 // ?Input@MainMenuWindow@@UAEHHHH@Z
 // FUNCTION: MENU 0x100053d0 SYMBOL
-// ?MainMenuButtonNotify@@YIHPAVMenuButton@@PAVMainMenuWindow@@@Z
+// ?MainMenuButtonNotify@@YIXPAVMenuButton@@PAVMainMenuWindow@@@Z
 // FUNCTION: MENU 0x10005640 SYMBOL
 // ?MainMenuConfirmNotify@@YIXHH@Z
 // FUNCTION: MENU 0x10005740 SYMBOL
@@ -193,7 +193,7 @@
 // FUNCTION: MENU 0x10008540 SYMBOL
 // ?Input@MessageBoxWindow@@UAEHHHH@Z
 // FUNCTION: MENU 0x10008710 SYMBOL
-// ?OpenDialog@MessageBoxWindow@@QAEHHPADHHH@Z
+// ?OpenDialog@MessageBoxWindow@@QAEXHPADHHH@Z
 // FUNCTION: MENU 0x10008a20 SYMBOL
 // ?MessageBoxButtonNotify@@YIHPAVMenuButton@@PAVMessageBoxWindow@@@Z
 // FUNCTION: MENU 0x10008b40 SYMBOL
@@ -319,7 +319,7 @@
 // FUNCTION: MENU 0x1000e520 SYMBOL
 // ?Layout@MenuTextPanel@@QAEHHPBDH@Z
 // FUNCTION: MENU 0x1000e710 SYMBOL
-// ?SetText@MenuTextPanel@@QAEHPAD@Z
+// ?SetText@MenuTextPanel@@QAEXPAD@Z
 // FUNCTION: MENU 0x1000e790 SYMBOL
 // ?SetScroll@MenuTextPanel@@QAEHH@Z
 // FUNCTION: MENU 0x1000e7a0 SYMBOL

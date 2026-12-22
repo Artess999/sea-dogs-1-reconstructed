@@ -59,7 +59,7 @@ public:
 };  // size 0x29648
 
 // 0x100046C0 button notification callback.
-int __fastcall LoadGameButtonNotify(MenuButton *button, LoadGameWindow *window);
+void __fastcall LoadGameButtonNotify(MenuButton *button, LoadGameWindow *window);
 // 0x100048A0 EditFiles list notification callback.
 int __fastcall LoadGameEditFilesNotify(MenuTextPanel *panel, LoadGameWindow *window);
 // 0x100049E0 EditFileText / EditDesc render callback.

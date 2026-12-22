@@ -21,7 +21,7 @@ public:
     virtual int Update();                                                     // slot 4  0x10008470
     virtual int MouseMove(int delta);                                         // slot 5  0x10008500
     virtual int Input(int msg, int wParam, int lParam);                       // slot 6  0x10008540
-    int OpenDialog(int surface, char *source, int callbackData, int flags, int callback);  // 0x10008710
+    void OpenDialog(int surface, char *source, int callbackData, int flags, int callback);  // 0x10008710
 
     MENU_UI_SLOT m_slots[5];       // +0x060 .. +0x96F slots 0 Yes,1 No,2 Ok,3 Cancel,4 Retry
     int m_buttonOrder[5];          // +0x970 .. +0x983 active button ids

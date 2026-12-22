@@ -478,7 +478,7 @@ void LoadGameWindow::RenderFiles()
 }
 
 // ref 0x100046C0
-int __fastcall LoadGameButtonNotify(MenuButton *button, LoadGameWindow *window)
+void __fastcall LoadGameButtonNotify(MenuButton *button, LoadGameWindow *window)
 {
     char Buffer[256];
     char Source[256];
@@ -491,7 +491,6 @@ int __fastcall LoadGameButtonNotify(MenuButton *button, LoadGameWindow *window)
     DrawImageAt(window->m_screenSurface, window->m_buttonSlots[button->m_id].m_surfaces[state], button->m_rect.left,
                 button->m_rect.top, 1);
 
-    int result;
     if (clicked)
     {
         switch (button->m_id)
@@ -510,22 +509,20 @@ int __fastcall LoadGameButtonNotify(MenuButton *button, LoadGameWindow *window)
                 VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
                                                      strlen(Buffer) + 1, Buffer);
                 window->m_refresh = 1;
-                result = RequestScreenSwitch(0);
+                RequestScreenSwitch(0);
                 break;
             case 0:
-                result = RequestScreenSwitch(0);
+                RequestScreenSwitch(0);
                 break;
             case 4:
                 sprintf(Source, window->m_deleteFormat, window->m_saveFiles[window->m_selected].name);
-                result =
-                    g_messageBoxWindow->OpenDialog(window->m_screenSurface, Source, 4, 3, (int)LoadGameDeleteConfirm);
+                g_messageBoxWindow->OpenDialog(window->m_screenSurface, Source, 4, 3, (int)LoadGameDeleteConfirm);
                 break;
             default:
                 break;
         }
     }
     window->m_redraw = 1;
-    return result;
 }
 
 // ref 0x100048A0
