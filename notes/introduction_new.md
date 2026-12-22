@@ -4,8 +4,8 @@ Status: **IN PROGRESS** (2026-12-22). Second pass cleanup complete: **78/78**
 function rows implemented and matched (`Implemented == function_count`), all
 module bodies present in the catalogue, `datacmp` 223 variables / 0 issues,
 `verexp` empty, all **5/5 vtables 100%**, missed-method audit clean/documented,
-`.text` accepted == analysis (`0xbdb0`). **59 of 78** function rows are exact
-(100.00%); 19 rows remain compiler register/scheduling/FP tie-breaks. Raw
+`.text` accepted == analysis (`0xbdc0`). **60 of 78** function rows are exact
+(100.00%); 18 rows remain compiler register/scheduling/FP tie-breaks. Raw
 pointer arithmetic in game code and goto flow in `Layout`/`InputChar` were
 removed in the second pass; `FindMarker` keeps its standard search
 `goto fail/found` return labels.
@@ -14,7 +14,7 @@ removed in the second pass; `FindMarker` keeps its standard search
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.24%**, Progress **91.24%**, Implemented **78/78** (59 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **91.42%**, Progress **91.42%**, Implemented **78/78** (60 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -194,7 +194,7 @@ Key layout facts verified against `ref`:
 
 All module bodies are implemented and all functional controls/calls/field
 accesses are present; `Implemented 78/78`. The remaining rows mismatch on VC6
-instruction/register/stack placement. The 19 non-exact rows:
+instruction/register/stack placement. The 18 non-exact rows:
 
 - `BlendSurfaces` 25.64% - the reference's short 16-bit `setz/neg/and` masks
   compile to a longer branchless mask sequence from the typed source; register
@@ -225,9 +225,17 @@ instruction/register/stack placement. The 19 non-exact rows:
   layout); `INTRO_IDF` ctor slot shifted accordingly.
 - `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36%, `ClipBlit` 70.53% - register
   selection/local FP spill order.
-- `HandleKey` 74.27%, `InputChar` 76.19%, `Execute` 78.74%,
-  `~INTRO_FONT` 86.32% - minor instruction scheduling / register assignment
-  differences.
+- `HandleKey` 74.27%, `InputChar` 76.19%, `Execute` 78.74% - minor instruction
+  scheduling / register assignment differences.
+- `INTRO_FONT::~INTRO_FONT` `0x10005ae0` is exact (100%): the plain
+  `for (i = 0; i < m_fontCount; ++i)` loop (no redundant outer `m_fontCount > 0`
+  guard) and unguarded `delete m_path;` (the compiler emits the null check)
+  reproduce the reference sequence. `INTRO_ELEMENT::Update`/`OnNotify` are
+  inline in `COMMON_H/introduction_types.h`, keeping their folded 1-byte `ret`
+  virtual stub `0x100042d0` (`INTRO_ELEMENT::OnNotify`) separate from the
+  non-virtual `INTRO_PATH::~INTRO_PATH`/`IgnoreTextNotify` group at `0x100024c0`
+  (catalogue library name `IgnoreTextNotify`), so the `delete m_path` call
+  matches by name; `d_element.cpp` no longer defines the inline methods.
 - `GetString` `0x100053b0` is exact (100%): the reference guards the loop with
   `if (m_key)` (giving the `test ebx, ebx; jz` early return and edi push
   shrink-wrap), writes the NUL terminator in both the `$` and non-`$` branches,
@@ -287,9 +295,13 @@ the target remains **IN PROGRESS** until reccmp closure.
 - `0x100023fe` is an interior label of `LoadTextResource`; `0x10004bec` is
   the switch byte table; neither is a separate game procedure.
 - ICF survivor names used in the catalogue: Entity stubs map to
-  `Init/CreateState/f5/ProcessMessage/??_E` as present in the current PDB;
-  `0x100042d0` (`Update`/`OnNotify`) uses `?Update@INTRO_ELEMENT@@UAEXXZ`;
-  scalar deleting dtor `0x100010a0` uses `??_EINTRODUCTION@@UAEPAXI@Z`.
+  `Init/CreateState/f2/ProcessMessage/??_E` as present in the current PDB;
+  `0x10001070` uses `?f2@Entity@@UAEKK@Z` (folded `xor eax,eax; ret 4`),
+  `0x10001050` uses `?CreateState@Entity@@UAEKKK@Z` (folded `xor eax,eax;
+  ret 8`); `0x100042d0` (`Update`/`OnNotify`) uses the folded virtual survivor
+  name `INTRO_ELEMENT::OnNotify`; `0x100024c0` (non-virtual empty stub called
+  by `~INTRO_FONT`) is the library name `IgnoreTextNotify`; scalar deleting dtor
+  `0x100010a0` uses `??_EINTRODUCTION@@UAEPAXI@Z`.
 - Catalogue lint: `tools/reccmp/annotations_lint.py --strict --refs` passes;
   `ref_inventory --check-catalogue` reports no missing module body.
 

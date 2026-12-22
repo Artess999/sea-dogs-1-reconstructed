@@ -23,10 +23,6 @@ void INTRO_ELEMENT::SetTitle(const char *text)
         strcpy(m_title, text);
 }
 
-void INTRO_ELEMENT::Update()
-{
-}
-
 dword INTRO_ELEMENT::ProcessMessage(int *, dword, dword, dword)
 {
     return 1;
@@ -46,10 +42,6 @@ dword INTRO_ELEMENT::PointInRect(int *point, int *rect)
 void INTRO_ELEMENT::SetEnabled(dword enabled)
 {
     m_enabled = enabled;
-}
-
-void INTRO_ELEMENT::OnNotify()
-{
 }
 
 dword INTRO_ELEMENT::SetWidth(dword width)
