@@ -65,12 +65,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1863a bytes on both sides` (reference `0x1857a`) |
-| reccmp Accuracy | **86.52%** |
-| reccmp Progress | **86.52%** |
+| `build_debug_vc6.py` `.text` parity | `0x1864a bytes on both sides` (reference `0x1857a`) |
+| reccmp Accuracy | **86.55%** |
+| reccmp Progress | **86.55%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 121 of 210 (89 rows below 100%, 46 below 70%) |
+| perfect function rows | 122 of 210 (88 rows below 100%, 46 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **860 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -342,3 +342,14 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   is now **100.00%**; re-measured TOWN Accuracy/Progress **86.52% / 86.52%**,
   Implemented 210/210, perfect function rows 121/210, `.text` parity
   `0x1863a`, `datacmp` 860/0.
+
+## `TWN_2D::CreateEditBox` exact match (2026-12-22)
+
+- REA IDA disassembly `0x1000f860` reloads `m_widgetCount` for the widget slot
+  lookup and stores `m_type` after the count increment, matching the shared
+  panel-registration form already used by `CreateTextPanel`.
+- Replacing the local `index`/`slot` temporaries in `e_2d.cpp` with
+  `m_widgets[m_widgetCount] = w; m_widgets[m_widgetCount++]->m_type = 1;`
+  restored the reference sequence. `TWN_2D::CreateEditBox` is now **100.00%**;
+  re-measured TOWN Accuracy/Progress **86.55% / 86.55%**, Implemented 210/210,
+  perfect function rows 122/210, `.text` parity `0x1864a`, `datacmp` 860/0.

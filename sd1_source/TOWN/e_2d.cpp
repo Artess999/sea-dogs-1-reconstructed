@@ -80,11 +80,8 @@ TWN_EDITBOX *TWN_2D::CreateEditBox(int id, RECT *rc, int pageSize, int callback,
         operator delete(w);
         return 0;
     }
-    int index = m_widgetCount;
-    m_widgets[index] = w;
-    TWN_CONTROL *slot = m_widgets[index];
-    m_widgetCount = index + 1;
-    slot->m_type = 1;
+    m_widgets[m_widgetCount] = w;
+    m_widgets[m_widgetCount++]->m_type = 1;
     return w;
 }
 
