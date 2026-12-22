@@ -624,7 +624,7 @@ dword SAIL::ProcessMessage(LPBYTE pData)
 }
 
 // ---------------------------------------------------------------------------
-// SAIL::f4
+// SAIL::Realize
 // ---------------------------------------------------------------------------
 
 long SAIL::Realize(dword delta, long viewIndex)
@@ -644,8 +644,8 @@ long SAIL::Realize(dword delta, long viewIndex)
             if (m_lodTimer == 0)
             {
                 SAIL_TARGET *view = (SAIL_TARGET *)m_api->GetCamera(0);
-                float dx = view->x - m_matrix[12];
                 float dz = view->z - m_matrix[14];
+                float dx = view->x - m_matrix[12];
                 float dist = (dx * dx + dz * dz) * view->viewportHeight / view->projectionScale;
                 if (dist < 100000.0f)
                     m_cloth->UpdateLevel(0);
@@ -657,10 +657,10 @@ long SAIL::Realize(dword delta, long viewIndex)
         }
         else
         {
-            if (!m_cloth->IsFurled())
-                m_cloth->UpdateLevel(0);
-            else
+            if (m_cloth->IsFurled())
                 m_cloth->UpdateLevel(2);
+            else
+                m_cloth->UpdateLevel(0);
         }
         if (m_advanceRequested && m_matrix[13] > -0.2f)
             m_cloth->Advance((int)delta);
@@ -692,7 +692,7 @@ long SAIL::Realize(dword delta, long viewIndex)
 }
 
 // ---------------------------------------------------------------------------
-// SAIL::Realize
+// SAIL::Execute
 // ---------------------------------------------------------------------------
 
 dword SAIL::Execute(dword delta)

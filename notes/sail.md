@@ -2,11 +2,11 @@
 
 Status: **IN PROGRESS** (2026-12-22). All **86/86** reccmp
 function rows are implemented (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **95.55%**, with `datacmp` **34 variables / 0 issues**,
+Accuracy/Progress is **95.69%**, with `datacmp` **34 variables / 0 issues**,
 empty `verexp`, all **9 vtables 100%**, and a clean PE missed-method audit
-(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 69 functions
-are raw 100% (72 effective including 3 relocation-effective rows); the
-remaining 14 rows are compiler/source-shape residues (scheduling, x87 spill,
+(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 70 functions
+are raw 100% (73 effective including 3 relocation-effective rows); the
+remaining 13 rows are compiler/source-shape residues (scheduling, x87 spill,
 register choice, block layout, typed-overlay vs pointer-walk offsets) with
 every branch, field offset, call, string and data byte present. The target
 remains IN PROGRESS until reccmp closure.
@@ -15,12 +15,12 @@ remains IN PROGRESS until reccmp closure.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.55%**, Progress **95.55%**, Implemented **100.00% (86 / 86)** |
-| exact rows | **69 / 86** functions raw 100%; 3 relocation-effective (`SAIL::SAIL`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **72 / 86** effective 100%; 9 / 9 vtables 100.00%; 14 open rows listed below |
+| `reccmp --nolib` | Accuracy **95.69%**, Progress **95.69%**, Implemented **100.00% (86 / 86)** |
+| exact rows | **70 / 86** functions raw 100%; 3 relocation-effective (`SAIL::SAIL`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **73 / 86** effective 100%; 9 / 9 vtables 100.00%; 13 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **34 variables, 0 issues** (tables, month names/date format, module strings, globals) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **9 tables, 100%**: `SAIL_BASE` `0x100100d0`, `Entity` `0x100100fc`, `SAIL` `0x10010124`, `SAIL_CLOTH` `0x1001023c`, `SAIL_MESH` `0x100102c0`, `SAIL_MESH_LOD0` `0x10010308`, `SAIL_MESH_LOD1` `0x10010370`, `SAIL_MESH_LOD1_LOW` `0x100103a4`, `ifstream` `0x100108ac` |
-| `.text` | analysis parity `.text 0xe32e bytes on both sides` (`build_debug_vc6.py --target SAIL --skip-build`) |
+| `.text` | analysis parity `.text 0xe33e bytes on both sides` (`build_debug_vc6.py --target SAIL --skip-build`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; Rich **LIB-DIFF** (ref 8 entries / ours 7; ref-only `0xc1c7b`; count diffs `0x10000` 52/51, `0xb20ff` 8/3, `0xc1c7b` 1/0, `0x131f62` 5/3; module objects `0x0b/8447` 8 / 3) |
 | target row | `tools/recon/targets.json` SAIL: `cflags` `["/Ow"]` (reference-required aliasing flag) |
 | source layout | four files in `sd1_source/SAIL/`: `SAIL.h` (typed module/engine interfaces and layouts), `0_data.cpp` (module strings + month/date data + BSS), `a_sail.cpp` (`Entity` hierarchy, player helpers, SAIL lifecycle/resource/messages/realize), `b_mesh.cpp` (cloth/mesh LOD classes and mesh helpers) |
@@ -97,7 +97,15 @@ Reverse-engineered layout:
   helper-updated-global form compiled the final index as `lea edx,[eax+1]`).
   `RandomWind` is 100.00%; `SAIL_CLOTH` and `UpdateWind` use the same
   turbulence formula and are 100.00% as well.
-- `SAIL::Realize`: advances the two timers, decays the wind/event timer with
+- `SAIL::Realize`: selects the cloth LOD from the viewport slot/camera
+  distance, advances the cloth, cycles `m_context` through `m_next`/`m_active`
+  and the section array, and sets the render states. It matches 100.00% when
+  the furled branch is written `if (m_cloth->IsFurled()) UpdateLevel(2); else
+  UpdateLevel(0);` and `dz` is computed before `dx`: VC6 `block_mover` then
+  sinks both cold blocks (distance >= 100000 and viewport slot non-zero) after
+  the function epilogue at `0x10001caf`/`0x10001cc3`, while the hot path falls
+  through into the shared `UpdateLevel` call.
+- `SAIL::Execute`: advances the two timers, decays the wind/event timer with
   float arithmetic when coordinator value > 1.4, updates cloth scale from
   player stat 0, computes the calendar date from the five time fields as a
   double in two separate branches (zero/non-zero previous date), accumulates
@@ -157,7 +165,7 @@ documented (not marked) in `reccmp/annotations/SAIL.cpp`; `blindspots` reports
 
 ## Residual rows (no missing statement / handler / body)
 
-`reccmp --nolib` reports 86 function rows, 68 raw 100% (71 effective
+`reccmp --nolib` reports 86 function rows, 70 raw 100% (73 effective
 including 3 relocation-effective rows); remaining compiler/source-shape
 differences:
 
@@ -165,7 +173,6 @@ differences:
 |---|---|---|
 | `0x10001000` | `SAIL_BASE::SAIL_BASE` | 75.68% |
 | `0x10001510` | `SAIL::ProcessMessage` | 79.15% |
-| `0x10001ac0` | `SAIL::Realize` | 87.65% |
 | `0x10001ce0` | `SAIL::Execute` | 71.31% |
 | `0x10002a70` | `SAIL::ReleaseCloth` | 81.97% |
 | `0x10003870` | `SAIL_MESH::BuildVertex` | 59.94% |
@@ -201,7 +208,7 @@ Representative causes (all resolved to the same logic as `ref/`):
   loop; VC6 spills two intermediates on the reference, while our build folds
   the first conversion before forming the others (x87 scheduling residue).
   Loop counter is unsigned to match the reference `jb` back-edge.
-- `SAIL::Realize`/`BuildVertex`/`Advance`: local x87 stack slots,
+- `BuildVertex`/`Advance`: local x87 stack slots,
   strength-reduction and register-choice residues; constants (including
   `0.05f` ramp floor and `0.6/0.99` LOD1_LOW constants) and formulas match.
 - `SAIL_MESH::SAIL_MESH` and `SAIL_MESH_LOD1::SAIL_MESH_LOD1` are closed at
