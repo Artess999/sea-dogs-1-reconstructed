@@ -87,7 +87,6 @@ void SEA_MATRIX::Build(float tx, float ty, float tz, float ax, float ay, float a
     float cosX = (float)cos(ax);
     float sinX = (float)sin(ax);
     float cosZ = (float)cos(az);
-    float sinZ = (float)sin(az);
 
     m[3] = 0.0f;
     m[7] = 0.0f;
@@ -97,12 +96,12 @@ void SEA_MATRIX::Build(float tx, float ty, float tz, float ax, float ay, float a
     m[14] = tz;
     m[15] = 1.0f;
 
-    m[0] = sinZ * sinX * sinY + cosZ * cosY;
-    m[1] = sinZ * cosX;
-    m[2] = sinZ * sinX * cosY - cosZ * sinY;
-    m[4] = cosZ * sinX * sinY - sinZ * cosY;
+    m[0] = (float)sin(az) * sinX * sinY + cosZ * cosY;
+    m[1] = (float)sin(az) * cosX;
+    m[2] = (float)sin(az) * sinX * cosY - cosZ * sinY;
+    m[4] = cosZ * sinX * sinY - (float)sin(az) * cosY;
     m[5] = cosZ * cosX;
-    m[6] = cosZ * sinX * cosY + sinZ * sinY;
+    m[6] = cosZ * sinX * cosY + (float)sin(az) * sinY;
     m[8] = cosX * sinY;
     m[9] = -sinX;
     m[10] = cosX * cosY;

@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-17). First pass complete: **24/24**
 catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **15 variables / 0 issues**;
 `verexp` empty; all **3 vtables 100%**; PE structural audit clean in the
-module code range. Seventeen function rows are exact; seven rows are open
+module code range. Eighteen function rows are exact; six rows are open
 source-form/scheduling/register-allocation residues. No raw pointer
 arithmetic, dummy variables, volatility, inline assembly, cast chains or
 `COMMON_H` edits were added. `SEA::f4` now uses the reference `float probe;
@@ -15,18 +15,18 @@ earlier separate trace-hit model.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.73%**, Progress **95.73%**, Implemented **100.00% (24 / 24)** |
-| exact rows | **17 / 24** function rows at 100% + **3 / 3** vtables at 100% (20 / 27 JSON rows); 7 open rows listed below |
+| `reccmp --nolib` | Accuracy **95.82%**, Progress **95.82%**, Implemented **100.00% (24 / 24)** |
+| exact rows | **18 / 24** function rows at 100% + **3 / 3** vtables at 100% (21 / 27 JSON rows); 6 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **15 variables, 0 issues** (all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `SEA_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `SEA` `0x1000a0f0` |
-| `.text` | ref **`0x8702`**, accepted/analysis **`0x86a2`** (-`0x60`); analysis parity `.text 0x86a2 bytes on both sides` |
+| `.text` | ref **`0x8702`**, accepted/analysis **`0x86b2`** (-`0x50`); analysis parity `.text 0x86b2 bytes on both sides` |
 | `.rdata` | ref **`0xa4c`**, accepted **`0xa4c`**, analysis **`0xa5c`** (+`0x10` debug-directory shift) |
 | `.data` | ref **`0x2160`**, accepted/analysis **`0x2120`** (BSS/CRT closure shift; data matches by name via `datacmp`) |
 | `.reloc` | ref **`0x8e0`**, ours **`0x8a0`** |
 | toolchain | VS6 SP3 (`0x0b/8447` module objects x3) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`COMPILER-MATCH`** (all 7 entries identical, 0 ref-only/ours-only) |
 | target row | `tools/recon/targets.json`: DLL `sea.dll`, `libs` `[]`, `/Ow`; three translating units keep the reference 3 Rich module objects |
-| analysis parity | `.text 0x86a2 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target sea`) |
+| analysis parity | `.text 0x86b2 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target sea`) |
 | structure audit | module code range `0x10001000..0x100033c0` = first module `FUNCTION` to first `LIBRARY`: **0** spans. All 47 audit spans are above the module range (first at `0x10003629`; `padding=2578B/29s`, `data=62B/2s`, `code=2024B/4s`, `unclassified=720B/12s`); `structure_only_strong` empty, only weak outside-IDA start `0x10008f98` (0 strong). `blindspots`: 36 annotated at start, 0 interior only, 202 blind procedures (CRT/library), `gap-unexplained: 2 (0 with non-padding bytes)`, Ghidra 144 procedures / 142 same-start / 96 IDA-only / 0 Ghidra-only |
 | catalogue | `ref_inventory --check-catalogue`: **24 module bodies, all marked, no missing body**; annotation has **24 FUNCTION**, **12 LIBRARY**, **15 GLOBAL**, **3 VTABLE** markers; `annotations_lint.py` clean (exit 0) |
 
@@ -79,7 +79,7 @@ The class hierarchy matches the reference vtables and slots:
 | 0x10002f60 | `SEA::WaveHeight`: phase-interpolated wave height | `?WaveHeight@SEA@@UAEMMM@Z` | 96.30 |
 | 0x10003040 | `SEA::ProcessMessage`: type 14 / type 159 message payloads | `?ProcessMessage@SEA@@UAEKPAUMESSAGE@@@Z` | 86.77 |
 | 0x100032d0 | `SEA::SetSaved` | `?SetSaved@SEA@@UAEKK@Z` | 100 |
-| 0x100032f0 | `SEA_MATRIX::Build`: translation/rotation matrix | `?Build@SEA_MATRIX@@QAEXMMMMMMM@Z` | 97.90 |
+| 0x100032f0 | `SEA_MATRIX::Build`: translation/rotation matrix | `?Build@SEA_MATRIX@@QAEXMMMMMMM@Z` | 100 |
 
 ## Source and data layout
 
@@ -122,7 +122,7 @@ Rich `COMPILER-MATCH` fingerprint.
 
 ## Open rows and residues
 
-All seven open rows are complete functionally: every reference call,
+All six open rows are complete functionally: every reference call,
 branch handler and store has a recompiled counterpart; only source-form
 scheduling, register choice, stack-slot layout or one global-layout symbol
 name differ.
@@ -166,32 +166,6 @@ name differ.
    register assignment (`p` pointer/register split, type 14 field stores and
    island-origin store order). Type 14 restore fields and type 159 forward
    fields are complete.
-
-7. **`SEA_MATRIX::Build` 97.90** - all six `sin`/`cos` calls and the matrix
-   arithmetic match; one stack-temporary instruction differs (ref `fst
-   [esp+0x18]` + reuse vs our `fstp` followed by `fld`).
-4. **`SEA::Realize` 90.53** - all 23 calls match. The color split uses
-   direct temporary-vector assignments (`m_color1 = SEA_VEC3(...)`), which
-   gives the reference `0x1c` stack frame; the coordinator branch now also
-   updates `m_time += delta` before `SetInt(12, m_time)` (the reference stores
-   it at `+0x381DC`). Remaining differences are instruction scheduling around
-   the initial state reads, island-origin stores and the normalised direction
-   dot product (`fdiv` vs `fdivr` operand order).
-5. **`SEA::BuildWaveTables` 82.03** - the count `n = count + 1` loop,
-   `j <= count` / `inner >= 1` guards, outer countdown `while (--outer != 0)`
-   and split `v17` multiplication now match the reference loop shapes. The
-   remaining differences are `ebx`/`edi` register roles for the walk/out
-   pointers versus inner loop counters, and `fadd [g_heightSum]` vs the
-   load/add/store form.
-6. **`SEA::ProcessMessage` 88.62** - all 8 calls match; type 159 payload is
-   loaded into locals before the pointer bump, and the config comparison
-   operand order matches. Remaining differences are instruction scheduling and
-   register assignment (`p` pointer/register split, type 14 field stores and
-   island-origin store order). Type 14 restore fields and type 159 forward
-   fields are complete.
-7. **`SEA_MATRIX::Build` 97.90** - all six `sin`/`cos` calls and the matrix
-   arithmetic match; one stack-temporary instruction differs (ref `fst
-   [esp+0x18]` + reuse vs our `fstp` followed by `fld`).
 
 ## Audit notes
 
