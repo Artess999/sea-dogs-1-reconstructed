@@ -41,8 +41,9 @@ CBOARDING_FIGHTER::CBOARDING_FIGHTER(CBOARDING_HOOK *hook, PLAYER *player, CBOAR
     for (int j = 0; j < 4; ++j)
         m_blockWeights[j] = (float)rand() * 0.000015259255f + 0.5f;
 
-    float blockWeightMaxRaw = (float)rand() * ((attackFactor + 1.0f) * 0.0299999993f * 0.000030518509f)
-                              + blockAttackFactor * 0.0500000007f + attackFactor * 0.119999997f + 0.730000019f;
+    float blockWeightRange = (attackFactor + 1.0f) * 0.0299999993f;
+    float blockWeightMaxRaw = (float)rand() * (blockWeightRange * 0.000030518509f) + blockAttackFactor * 0.0500000007f
+                              + attackFactor * 0.119999997f + 0.730000019f;
     m_blockWeightMax = blockWeightMaxRaw;
     if (blockWeightMaxRaw > 1.0f)
         m_blockWeightMax = 1.0f;
@@ -66,7 +67,15 @@ CBOARDING_FIGHTER::CBOARDING_FIGHTER(CBOARDING_HOOK *hook, PLAYER *player, CBOAR
     ClampWeights(m_blockWeights, m_blockWeightMax, m_blockWeightMin);
     ClampWeights(m_parryWeights, m_parryWeightMax, m_parryWeightMin);
 
-    m_stepSound = g_boarding->IsFort() ? g_strStoneStepRight : g_strWoodStepRight;
+    char *stepSound;
+    if (g_boarding->IsFort())
+        stepSound = g_strStoneStepRight;
+    else
+    {
+        stepSound = g_strWoodStepRight;
+        m_stepSound = g_strWoodStepRight;
+    }
+    m_stepSound = stepSound;
     m_canAct = 1;
     m_attackPowerThreshold = 0.600000024f;
     m_specialPowerThreshold = 0.699999988f;
