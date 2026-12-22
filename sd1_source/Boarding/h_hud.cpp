@@ -293,20 +293,19 @@ void CBOARDING_HUD::SetPower(float value, int mode)
 
 void CBOARDING_HUD::SetAlpha(float alpha)
 {
-    if (alpha > 1.0f)
-    {
-        float excess = alpha - 1.0f;
-        m_alpha = excess;
-        if (excess > 1.0f)
-            m_alpha = 1.0f;
-        dword alphaMask = (TruncToDword(m_alpha * 255.0f)) << 24;
-        m_energyFaces[0].color = alphaMask | (m_energyFaces[0].color & 0xFFFFFF);
-        m_energyFaces[1].color = alphaMask | (m_energyFaces[1].color & 0xFFFFFF);
-        m_energyFaces[2].color = alphaMask | (m_energyFaces[2].color & 0xFFFFFF);
-        m_energyFaces[3].color = alphaMask | (m_energyFaces[3].color & 0xFFFFFF);
-    }
-    else
+    if (alpha <= 1.0f)
     {
         m_alpha = 0.0f;
+        return;
     }
+
+    float excess = alpha - 1.0f;
+    m_alpha = excess;
+    if (excess > 1.0f)
+        m_alpha = 1.0f;
+    dword alphaMask = (TruncToDword(m_alpha * 255.0f)) << 24;
+    m_energyFaces[0].color = alphaMask | (m_energyFaces[0].color & 0xFFFFFF);
+    m_energyFaces[1].color = alphaMask | (m_energyFaces[1].color & 0xFFFFFF);
+    m_energyFaces[2].color = alphaMask | (m_energyFaces[2].color & 0xFFFFFF);
+    m_energyFaces[3].color = alphaMask | (m_energyFaces[3].color & 0xFFFFFF);
 }
