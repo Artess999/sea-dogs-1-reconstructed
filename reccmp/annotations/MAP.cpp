@@ -2002,8 +2002,16 @@ MAP_PATH *g_path;
 VAPI *g_api;
 // GLOBAL: MAP 0x10055A0C
 MAP_PLAYER *g_player;
+// GLOBAL: MAP 0x10055A98
+char g_surfaceNames[1024][0x80];
+// GLOBAL: MAP 0x10075A98
+int g_surfaceHandles[1024];
+// GLOBAL: MAP 0x10076A98
+int g_surfaceCount;
 // GLOBAL: MAP 0x100781A4
 API2D *g_blitApi2d;
+// GLOBAL: MAP 0x100781AC
+char g_imagePrefix[2];
 // GLOBAL: MAP 0x10079784
 void * __pRawDllMain;
 

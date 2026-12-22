@@ -189,11 +189,11 @@ int __fastcall MapCreateSurface(RECT *rc)
 
 int __fastcall MapLoadImage(const char *name, const char *prefix)
 {
-    char path[256];
+    char path[255];
     word prefixWord;
     memcpy(&prefixWord, g_imagePrefix, sizeof(prefixWord));
     memcpy(path, &prefixWord, sizeof(prefixWord));
-    memset(path + 2, 0, 0xFE);
+    memset(path + 2, 0, sizeof(path) - 2);
     strcat(path, prefix);
     strcat(path, name);
     if (!strlen(path))
@@ -206,10 +206,9 @@ int __fastcall MapLoadImage(const char *name, const char *prefix)
     int result = (int)g_blitApi2d->LoadSprite(path);
     if (result < 0)
         return -1234;
-    int index = g_surfaceCount;
-    g_surfaceHandles[index] = result;
-    strcpy(g_surfaceNames[index], path);
-    g_surfaceCount = index + 1;
+    g_surfaceHandles[g_surfaceCount] = result;
+    strcpy(g_surfaceNames[g_surfaceCount], path);
+    g_surfaceCount = g_surfaceCount + 1;
     return result;
 }
 
