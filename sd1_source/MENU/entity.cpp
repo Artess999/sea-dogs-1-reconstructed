@@ -224,13 +224,12 @@ dword MenuEntity::Execute(dword delta)
     DrawDraggedImage();
     g_uiManager.MouseMove((int)delta);
 
-    dword frames = g_frameCounter + 1;
     g_lastFrameDelta = delta;
     g_secondAccumulator += delta;
-    g_frameCounter = frames;
+    ++g_frameCounter;
     if ((int)g_secondAccumulator >= 1000)
     {
-        g_framesPerSecond = frames;
+        g_framesPerSecond = g_frameCounter;
         g_secondAccumulator = 0;
         g_frameCounter = 0;
     }

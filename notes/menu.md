@@ -5,20 +5,20 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **86.36%**, Progress **86.36%**:
-**138 of 241** function rows are exact (100.00%); the remaining 103 rows
+`reccmp --nolib` reports Accuracy **86.39%**, Progress **86.39%**:
+**139 of 241** function rows are exact (100.00%); the remaining 102 rows
 are open codegen/source-form residues (49 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **86.36%**, Progress **86.36%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **138 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **86.39%**, Progress **86.39%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **139 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
-| `build_debug_vc6.py --target MENU` | `.text` **0x18fd2** bytes on both sides (accepted == analysis); ref `.text` virtual size 0x18eea / raw 0x19000 |
+| `build_debug_vc6.py --target MENU` | `.text` **0x18fc2** bytes on both sides (accepted == analysis); ref `.text` virtual size 0x18eea / raw 0x19000 |
 | sections | ref `.text` 0x18eea/0x19000, `.rdata` 0xe2d/0x1000, `.data` 0x28518/0x3000, `.reloc` 0x1be8/0x2000; ours accepted `.text` 0x18fb2/0x19000, `.rdata` 0xdcd/0x1000, `.data` 0x281f8/0x3000, `.reloc` 0x1868/0x2000 |
 | toolchain | VS6 **SP3** per fingerprint: ref module objects `0x0b/8447` x23 (C2 12.00.8447); RTM `VC98\LIB` CRT `0x0a/8168`; verdict **LIB-DIFF** (ref-only `0xc1c7b` product 12 build 7291 x3; count diffs `0x10000` 72/70, `0xa1fe8` 84/79, `0xb20ff` 23/29; our 29 TUs including data TUs) |
 | target row needed | `targets.json` MENU cflags must be `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow"]` (NO `/Gy`); libs/ldflags empty. This edit was made locally in `tools/recon/targets.json` only and NOT committed (lead to centralize). `/Gy` was tried and rejected: ICF collapsed distinct reference stubs/empty virtuals and broke vtables. |
@@ -137,3 +137,5 @@ Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` f
 ## LIBC `_srand` closure restored (2026-12-20)
 
 `0x10012f2d` is now the linked CRT `_srand` body (marker `LIBRARY ... SYMBOL _srand`); the custom `sub_10012F2D` helper and module `dword_1001CFD0` seed duplicate were removed from `entity.cpp`/`data_entity.cpp`. Folded markers refreshed (`0x10001080` -> `?Noop@MenuWindowBase@@UAEXXZ`, `0x10005760` -> `?Execute@Entity@@UAEKK@Z`). Verified: `reccmp` 241/241 Implemented, Accuracy/Progress 85.72%, 14/14 vtables 100%, `datacmp` 818/0, `verexp` empty, `.text` parity `0x18fb2`. Remaining Rich diff is `0xc1c7b`/closure counts (`0x10000 72/70`, `0xa1fe8 84/80`, `0xb20ff 23/30`).
+
+`MenuEntity::Execute` 91.01 -> 100.00 (2026-12-22): the frame-timing tail uses direct `g_secondAccumulator += delta`, `++g_frameCounter`, and a `>= 1000` test rather than a cached `frames` local or `underLimit` boolean; VC6 then emits the reference load/cmp/store schedule (`mov eax, [acc]; mov edx, [counter]; add; inc; cmp; stores; jl`).
