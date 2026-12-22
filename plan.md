@@ -36,7 +36,7 @@ diagnostics (`binequiv`, `order`).
 | What does a tool decide? | `docs/TOOLS.md` |
 | What is still unmatched? | `docs/unmarked-debt.md` |
 | Why was a form chosen? | the commit; round logs live in git history |
-| Design and plan | `docs/superpowers/specs/`, `docs/superpowers/plans/` |
+| Design and plan | `plan.md`, `AGENTS.md`, `docs/INDEX.md` |
 
 ## Compiler research references (external, read-only)
 

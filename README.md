@@ -89,8 +89,6 @@ hand-edited; the pre-commit hook refreshes touched targets' reports.
 - `plan.md` — the goal of record, rules, queue, decisions, residues.
 - `docs/INDEX.md` — the documentation map and the current ledger.
 - `docs/TOOLS.md` — which tool decides what.
-- `docs/unmarked-debt.md` — markers without a recompiled counterpart.
-- `docs/superpowers/specs/` — design documents.
-- `docs/superpowers/plans/` — implementation plans.
+- `docs/unmarked-debt.md` - markers without a recompiled counterpart.
 
 `ref/`, `sd1_source/TOOLCHAIN/` and build outputs are local and not committed.

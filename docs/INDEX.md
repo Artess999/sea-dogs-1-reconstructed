@@ -42,8 +42,6 @@ No round logs or per-target pass histories live in this document or in
 | [`TOOLS.md`](TOOLS.md) | what each tool decides and when |
 | [`unmarked-debt.md`](unmarked-debt.md) | markers without a recompiled counterpart |
 | [`../notes/`](../notes/) | per-target evidence and residue notes (`notes/<target>.md`) |
-| [`superpowers/specs/2026-12-12-sd1-reconstruction-design.md`](superpowers/specs/2026-12-12-sd1-reconstruction-design.md) | design |
-| [`superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md`](superpowers/plans/2026-12-12-sd1-foundation-and-touch-pilot.md) | foundation + pilot plan |
 
 ## Rules for documents
 
