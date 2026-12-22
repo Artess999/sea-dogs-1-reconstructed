@@ -189,10 +189,10 @@ int MenuWorld::FindIsland(const char *name)
 
 int MenuWorld::LoadSkills()
 {
+    int index = 0;
     if (!m_idf.Open(g_strResourceWorldsSkillsIdf))
         return 0;
     m_skillCount = 0;
-    int index = 0;
     while (1)
     {
         const char *name = m_idf.GetField(index, g_strName_6);
