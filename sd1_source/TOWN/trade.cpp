@@ -968,5 +968,4 @@ int TWN_TRADE::SelectGoodsRow(int row)
             m_goods[row].params[2], m_goods[row].params[3], m_goods[row].params[4]);
     m_editChars->SetText(Buffer);
     m_redraw = 1;
-    return 0;
 }

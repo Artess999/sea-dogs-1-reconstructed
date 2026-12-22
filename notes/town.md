@@ -66,11 +66,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1863a bytes on both sides` (reference `0x1857a`) |
-| reccmp Accuracy | **86.38%** |
-| reccmp Progress | **86.38%** |
+| reccmp Accuracy | **86.39%** |
+| reccmp Progress | **86.39%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 114 of 210 (96 rows below 100%, 46 below 70%) |
+| perfect function rows | 115 of 210 (95 rows below 100%, 46 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **860 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -80,8 +80,10 @@ Results:
 | update_html | `TOWN.html` (nolib) and `TOWN_full.html` (full) generated ok |
 
 Build warnings (expected, matching reference shapes):
-`f_font.cpp(399) C4806` (`(flags2 & 1) == 0 | 4` DrawText flag expression) and
-`g_uifw.cpp(33) C4700` (`center` uninitialized fallback in text block layout).
+`f_font.cpp(399) C4806` (`(flags2 & 1) == 0 | 4` DrawText flag expression),
+`g_uifw.cpp(33) C4700` (`center` uninitialized fallback in text block layout) and
+`trade.cpp(971) C4715` (`TWN_TRADE::SelectGoodsRow` intentionally falls off the
+end like the reference, leaving `eax` from the final `SetText` call).
 
 ## Layout and reconstruction notes
 
@@ -165,8 +167,8 @@ the four switch-table blocks and the `0x1000e716` interior split above.
 ## Remaining residues
 
 All 210 reference functions are implemented and paired (`Implemented 210/210`);
-the remaining accuracy gap is instruction-level codegen (113 rows exact, 46
-rows below 70%, 51 between 70% and 100%). No row is missing a body, handler or
+the remaining accuracy gap is instruction-level codegen (115 rows exact, 46
+rows below 70%, 49 between 70% and 100%). No row is missing a body, handler or
 statement: every low row was checked against its reference diff. The residue
 classes are:
 
@@ -190,7 +192,7 @@ classes are:
    (`TwnShipyardEditNotify` 93.95%, `TwnShipyardEditBuyNotify` 96.41%,
    `TwnShipyardSumNotify` 100%, `TwnShipyardButtonNotify` 68.26%).
    `TWN_TRADE::BuildGoodsOverlay` 93.64%, `DrawTradeInfo` 100%,
-   `ResetTradeMode` 95.30%, `SelectGoodsRow` 96.63%. Remaining float/scheduling
+   `ResetTradeMode` 95.30%. Remaining float/scheduling
    residues are in `ApplyRepair`, `SelectShip`, `UpdateCost`, `UpdateInfo`,
    `TWN_GAME_SHIP::UpdateExperience`, `CalcShipWeight`, `GenerateGoods`, `Input`,
    `ChangeQuantity`, `DrawGoodsRows`, `DrawRowAdjust` and `MouseMove`; their
@@ -289,3 +291,15 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - `TWN_TEXTPANEL::Update` is now **100.00%**; re-measured TOWN
   Accuracy/Progress **86.38% / 86.38%**, Implemented 210/210,
   perfect function rows 114/210, `.text` parity `0x1863a`.
+
+## `TWN_TRADE::SelectGoodsRow` exact match (2026-12-22)
+
+- REA IDA disassembly `0x1000d720` shows the reference ending with
+  `mov dword ptr [edi+0x38], 1` followed directly by the epilogue: there is no
+  `xor eax, eax` for `return 0;`. The reference function falls through the final
+  `SetText` call and leaves `eax` untouched, matching the original source shape
+  without an explicit return value on that path.
+- Removing the explicit `return 0;` from `trade.cpp` restored the reference
+  instruction sequence. `TWN_TRADE::SelectGoodsRow` is now **100.00%**;
+  re-measured TOWN Accuracy/Progress **86.39% / 86.39%**, Implemented 210/210,
+  perfect function rows 115/210, `.text` parity `0x1863a`.
