@@ -1628,7 +1628,8 @@
     ],
     "libs": [],
     "cflags": [
-      "/Ob2"
+      "/Ob2",
+      "/Ow"
     ],
     "ldflags": [
       "/INCLUDE:__aulldiv",

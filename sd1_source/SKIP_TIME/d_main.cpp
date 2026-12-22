@@ -552,13 +552,19 @@ dword SKIP_TIME::ProcessMessage(LPBYTE pData)
             m_world.api->SetupCursor(2, 0);
             break;
         case 0x7D7:
-            m_world.selection = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
-            m_world.selectionArg = ((MESSAGE_CURSOR *)pData)->payload.word.word1;
+        {
+            dword selection = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            dword selectionArg = ((MESSAGE_CURSOR *)pData)->payload.word.word1;
+            m_world.selection = selection;
+            m_world.selectionArg = selectionArg;
             break;
+        }
         case 0x7EA:
         {
-            m_world.targetId = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
-            SKIP_ENTITY *entity = (SKIP_ENTITY *)m_world.api->GetEntity(m_world.targetId);
+            VAPI *api = m_world.api;
+            dword targetId = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            m_world.targetId = targetId;
+            SKIP_ENTITY *entity = (SKIP_ENTITY *)api->GetEntity(targetId);
             if (entity)
                 m_world.targetShip = (dword)entity->m_ship;
             break;
