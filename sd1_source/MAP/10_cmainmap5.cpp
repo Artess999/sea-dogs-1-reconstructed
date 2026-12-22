@@ -613,13 +613,12 @@ void __fastcall CMainMap::EditAnchorCallback(CEdit *e, char *Temp)
 
 void __fastcall CMainMap::EditIslandCallback(CEdit *e, char *Temp)
 {
-    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(e));
-    CMainMap *owner = reinterpret_cast<CMainMap *>(Temp);
     try
     {
-        if (edit->m_result == 100 && owner->m_messageOpen == 0)
+        CMainMap *owner = reinterpret_cast<CMainMap *>(Temp);
+        if (e->m_result == 100 && owner->m_messageOpen == 0)
         {
-            int line = edit->m_clickLine;
+            int line = e->m_clickLine;
             if (line < 0 || line >= owner->m_visibleIslandCount)
                 return;
             owner->m_pendingSectorStart = 1;
@@ -629,17 +628,13 @@ void __fastcall CMainMap::EditIslandCallback(CEdit *e, char *Temp)
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logEditIslandCallback);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logEditIslandCallback);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logEditIslandCallback);
+        g_log->AppendTrace(g_logEditIslandCallback);
         throw;
     }
 }
