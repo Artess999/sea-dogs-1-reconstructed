@@ -265,7 +265,7 @@ int __fastcall BlitRect(int surface, int image, RECT *rect, dword, dword, dword 
 }
 
 // 0x100134A0
-void __fastcall DrawImageRaw(int surface, int image, RECT *src, RECT *dst, int flag)
+void __fastcall DrawImageRaw(int surface, int image, RECT *dst, RECT *src, int flag)
 {
     if (surface >= -2 && image >= 0)
     {
