@@ -2,9 +2,9 @@
 
 Status: **IN PROGRESS** (2026-12-14). First pass done: 17/17 module bodies
 implemented and matched, `datacmp` 0 issues (0 variables), `verexp` empty, all
-three vtables 100, PE audit clean. Three raw rows are open (`Init` 98.53
-effective-only, `Realize` 93.43, `ProcessMessage` 59.78); the effective open rows are
-`Realize` and `ProcessMessage`. All differences are compiler codegen tie-breaks
+three vtables 100, PE audit clean. Two raw rows are open (`Init` 98.53
+effective-only, `ProcessMessage` 59.78); the effective open row is
+`ProcessMessage`. All differences are compiler codegen tie-breaks
 (store scheduling, stack-slot coloring and register choices), and no statement
 is missing.
 
@@ -12,7 +12,7 @@ is missing.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.25%**, Progress **97.25%**, Implemented 17/17 |
+| `reccmp --nolib` | Accuracy **97.63%**, Progress **97.63%**, Implemented 17/17 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -45,9 +45,9 @@ code is the prefix `0x10001000..0x10001946`; `0x10001950` is `??3`
 | 0x10001150 | `CreateEntity` — `new FIRE1` (0x1A0) | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001180 | derived scalar deleting destructor | `??_EFIRE1@@UAEPAXI@Z` | 100 |
 | 0x100011f0 | derived `Init(api)` (211 B) | `?Init@FIRE1@@UAEKPAX@Z` | 98.53 effective 100 (`m_flags` store slot) |
-| 0x100012d0 | derived `f4(a,b)` — animation + two triangles (794 B) | `?f4@FIRE1@@UAEKKK@Z` | 93.43 |
+| 0x100012d0 | derived `Realize(delta, long)` - animation + two triangles (794 B) | `?Realize@FIRE1@@UAEJKJ@Z` | 100 |
 | 0x100015f0 | derived `ProcessMessage` (717 B) | `?ProcessMessage@FIRE1@@UAEKPAUMESSAGE@@@Z` | 59.78 |
-| 0x100018c0 | derived `Realize(delta)` (134 B) | `?Realize@FIRE1@@UAEKK@Z` | 100 |
+| 0x100018c0 | derived `Execute(delta)` (134 B) | `?Execute@FIRE1@@UAEKK@Z` | 100 |
 
 The second translation unit (`FIRE1_TU2.cpp`) is an empty object, the same
 pattern as `FIRE`, `Fakel2` and `Fakels_Group`; it reproduces the two
@@ -123,7 +123,7 @@ The mesh node layout is the same `RENDER_NODE_UNION` / `FAKEL2_NODE` shape: kind
 - Destructor (inline in the class, so only the scalar deleting destructor is
   emitted): if `m_16C >= 0`, calls `m_soundService->v03(m_16C, 0)`; if `m_164 >= 0`
   or `m_168 >= 0`, releases the two handles through `m_renderer->v39`.
-- `f4`: returns 0 until `m_178`; advances the 50 ms clock `m_170`, wraps the
+- `Realize`: returns 0 until `m_178`; advances the 50 ms clock `m_170`, wraps the
   16-frame selector `m_160`, and advances `m_17C`/`m_180` by 0.25 in the unit
   square (wrapping `m_180`); sets render states `0F/0, 1B/1, 13/0A, 14/2, 0E/0`;
   builds two triangles from `(x, y, z) = m_pos` with height `m_184` and offset
@@ -147,7 +147,7 @@ The mesh node layout is the same `RENDER_NODE_UNION` / `FAKEL2_NODE` shape: kind
   `m_190`, kind 2, same colour, `+0x30 = 0.8f`, `+0x34 = 1.0f`. Every path
   (including non-`0x0E` types) then sets `m_dir = (0, 1, 0)`, starts the sound
   with `m_soundService->v01("fire_tn", &pos, 1)`, sets `m_178 = 1` and returns 1.
-- `Realize`: returns -1 until `m_178`; accumulates `m_174 += delta`; when it
+- `Execute`: returns -1 until `m_178`; accumulates `m_174 += delta`; when it
   reaches `(dword)rand() * 100 / 32767 + 100`, resets it and writes
   `m_190->m_30 = (float)rand() * 0.0000076296274f + 0.75f`; returns 1.
 
@@ -157,13 +157,7 @@ The mesh node layout is the same `RENDER_NODE_UNION` / `FAKEL2_NODE` shape: kind
    store placed two instructions later than the reference (the reference stores
    it between the `push "fire2.tf"` and the virtual call); every instruction is
    present and the effective row is full.
-2. **`f4` 93.43.** Same statements, same frame (`0x74`) and the same triangle
-   layout. The difference is instruction ordering only: the reference
-   interleaves the constant stores of the second triangle and the `v10` call
-   setup differently (for example `push ebx` vs the `0x3F000000` store order).
-   The first triangle and all FPU arithmetic match; no missing vertices or
-   call.
-3. **`ProcessMessage` 59.78.** Every statement matches; the row is dominated by
+2. **`ProcessMessage` 59.78.** Every statement matches; the row is dominated by
    VC6 stack-slot coloring and instruction scheduling. The reference materialises
    the payload pointer (`add eax, 0x10`) before the head copy and keeps the
    position expressions in a separate three-float temporary that is later
