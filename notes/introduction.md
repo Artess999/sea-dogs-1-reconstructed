@@ -5,15 +5,15 @@ matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
 `.text` accepted == analysis (`0xbff0`). `reccmp --nolib` reports Accuracy
-**89.74%**, Progress **89.74%**; **54 of 81** function rows are exact
-(100.00%), the remaining 27 rows are compiler register/scheduling/FP
+**90.25%**, Progress **90.25%**; **56 of 81** function rows are exact
+(100.00%), the remaining 25 rows are compiler register/scheduling/FP
 tie-breaks (no missing statements, handlers or bodies).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **89.74%**, Progress **89.74%**, Implemented **81/81** (54 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **90.25%**, Progress **90.25%**, Implemented **81/81** (56 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |

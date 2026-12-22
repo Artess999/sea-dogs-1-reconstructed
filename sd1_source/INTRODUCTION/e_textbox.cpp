@@ -19,35 +19,34 @@ int INTRO_TEXTBOX::Setup(dword controlId, RECT *rect, const char *fontName, int 
                          INTRO_NOTIFY callback, void *user)
 {
     m_tag = controlId;
-    m_rect = *rect;
     m_flags = 0x10;
+    m_rect = *rect;
     m_maxLen = 0x1000;
     m_redraw = 0;
     m_cursor = 0;
     m_topLine = 0;
-    m_clearFlag = 0;
+    m_callback = callback;
+    m_userData = (dword)user;
     m_lineCount = 0;
     m_blinkState = 0;
+    m_clearFlag = 0;
     m_surface = surface;
-    m_userData = (dword)user;
     m_fontSize = fontSize;
-    m_callback = callback;
     if (fontSize <= 0)
         return 0;
 
     strcpy(m_fontName, fontName);
     m_mode = 0;
-    m_measuredHeight = 0;
-    m_font->Measure(m_fontName, fontSize, 1, g_strSampleText, 0, &m_measuredHeight);
+    m_font->Measure(m_fontName, m_fontSize, 1, g_strSampleText, 0, &m_measuredHeight);
     m_lineHeight = m_measuredHeight;
     if (m_lineHeight <= 0)
-        m_lineHeight = fontSize;
+        m_lineHeight = m_fontSize;
     m_visibleLines = (m_rect.bottom - m_rect.top) / m_lineHeight;
     memset(m_text, 0, 0x1000);
     memset(m_lines, 0, 0x1800);
-    m_maxWidth = (m_rect.right - m_rect.left) - 6;
     m_inputActive = 0;
     m_inputEnabled = 0;
+    m_maxWidth = (m_rect.right - m_rect.left) - 6;
     m_color = 0xCEFFFF;
     return 1;
 }
@@ -183,63 +182,56 @@ void INTRO_TEXTBOX::SetText(const char *text)
 
 void INTRO_TEXTBOX::Update()
 {
-    if (!m_enabled)
-        return;
-
-    if (m_relayout)
+    if (m_enabled)
     {
-        int newLineCount;
-        if (m_mode == 0)
+        if (m_relayout)
         {
-            newLineCount = Layout(21, m_text, m_maxWidth);
-        }
-        else
-        {
-            memset(m_maskedText, '*', strlen(m_text));
-            m_maskedText[strlen(m_text)] = 0;
-            newLineCount = Layout(21, m_maskedText, m_maxWidth);
-        }
-        m_lineCount = newLineCount;
-        m_relayout = 0;
-    }
-
-    int lineCount = m_lineCount;
-    int line = 0;
-    if (lineCount > 0)
-    {
-        int cursor = m_cursor;
-        for (int i = 0; i < lineCount; ++i)
-        {
-            int start = (int)(m_lines[i].start - m_lines[0].start);
-            if (cursor >= start - 1 && cursor <= start + m_lines[i].count)
+            int newLineCount;
+            if (m_mode == 0)
+                newLineCount = Layout(21, m_text, m_maxWidth);
+            else
             {
-                line = i;
-                break;
+                memset(m_maskedText, '*', strlen(m_text));
+                m_maskedText[strlen(m_text)] = 0;
+                newLineCount = Layout(21, m_maskedText, m_maxWidth);
             }
+            m_lineCount = newLineCount;
+            m_relayout = 0;
         }
-    }
 
-    m_activeLine = (m_inputActive != 0) ? line : 0;
-    if (m_inputActive != 0)
-    {
-        int top = m_topLine;
-        int visible = m_visibleLines;
-        int offset = line - top;
-        m_lineOffset = offset;
-        if (offset >= visible)
-            m_topLine = top + 1;
-        if (m_lineOffset < 0)
-            --m_topLine;
-        m_lineOffset = line - m_topLine;
-    }
+        int lineCount = m_lineCount;
+        int line = 0;
+        if (lineCount > 0)
+        {
+            int cursor = m_cursor;
+            do
+            {
+                int start = (int)(m_lines[line].start - m_lines[0].start);
+                if (cursor >= start - 1 && cursor <= start + m_lines[line].count)
+                    break;
+                ++line;
+            } while (line < lineCount);
+        }
 
-    if (m_callback)
-        m_callback(this, m_userData);
-    m_redraw = 0;
-    m_result = 0;
-    m_lastEvent = (dword)-1;
-    m_lastWParam = 0;
-    m_lastLParam = 0;
+        m_activeLine = (m_inputActive != 0) ? line : 0;
+        if (m_inputActive != 0)
+        {
+            m_lineOffset = line - m_topLine;
+            if (m_lineOffset >= m_visibleLines)
+                ++m_topLine;
+            if (m_lineOffset < 0)
+                --m_topLine;
+            m_lineOffset = line - m_topLine;
+        }
+
+        if (m_callback)
+            m_callback(this, m_userData);
+        m_redraw = 0;
+        m_result = 0;
+        m_lastEvent = (dword)-1;
+        m_lastWParam = 0;
+        m_lastLParam = 0;
+    }
 }
 
 int INTRO_TEXTBOX::InputChar(unsigned int ch)

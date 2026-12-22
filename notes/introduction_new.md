@@ -1,11 +1,11 @@
 # INTRODUCTION_NEW - first-pass reconstruction
 
-Status: **IN PROGRESS** (2026-12-19). Second pass cleanup complete: **78/78**
+Status: **IN PROGRESS** (2026-12-22). Second pass cleanup complete: **78/78**
 function rows implemented and matched (`Implemented == function_count`), all
 module bodies present in the catalogue, `datacmp` 223 variables / 0 issues,
 `verexp` empty, all **5/5 vtables 100%**, missed-method audit clean/documented,
-`.text` accepted == analysis (`0xbda0`). **54 of 78** function rows are exact
-(100.00%); 24 rows remain compiler register/scheduling/FP tie-breaks. Raw
+`.text` accepted == analysis (`0xbda0`). **56 of 78** function rows are exact
+(100.00%); 22 rows remain compiler register/scheduling/FP tie-breaks. Raw
 pointer arithmetic in game code and goto flow in `Layout`/`InputChar` were
 removed in the second pass; `FindMarker` keeps its standard search
 `goto fail/found` return labels.
@@ -14,7 +14,7 @@ removed in the second pass; `FindMarker` keeps its standard search
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.38%**, Progress **90.38%**, Implemented **78/78** (54 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **90.91%**, Progress **90.91%**, Implemented **78/78** (56 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |

@@ -101,7 +101,7 @@ public:
     void HandleKey(int key);
     int SetLineHeight(int lineHeight);
     int SetMaxLen(int maxLen);
-    int SetIntText(int value);
+    void SetIntText(int value);
 
     dword m_tag;
     TEXT_LINE m_lines[512];  // +0x180 .. +0x197F

@@ -2639,7 +2639,7 @@ void * __pRawDllMain;
 // ?SetText@CEdit@@QAEXPBD@Z
 
 // FUNCTION: STATUS 0x1000f790 SYMBOL
-// ?SetIntText@CEdit@@QAEHH@Z
+// ?SetIntText@CEdit@@QAEXH@Z
 
 // FUNCTION: STATUS 0x1000f850 SYMBOL
 // ?SetInputEnabled@CEdit@@QAEHH@Z
