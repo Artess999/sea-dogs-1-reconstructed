@@ -1,17 +1,17 @@
 # FIRE - first round record
 
 Status: **IN PROGRESS** (2026-12-22). 16 module functions, all implemented,
-Accuracy **97.58%**, Progress **97.58%**, Implemented 16/16. `datacmp` 0 issues;
+Accuracy **98.63%**, Progress **98.63%**, Implemented 16/16. `datacmp` 0 issues;
 `verexp` empty; all three vtables 100; Rich set identical including counts
 (`COMPILER-MATCH`). `.rdata`/`.data`/`.reloc` match the reference; `.text` is
-`0x48b2` against `0x48e2` (48 bytes, body ordering and the two residues
-below). Structure audit: `gap-unexplained` 0, 0 strong structure-only starts.
+`0x48b2` against `0x48e2` (48 bytes, body ordering and the residue below).
+Structure audit: `gap-unexplained` 0, 0 strong structure-only starts.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.58%**, Progress **97.58%**, Implemented 16/16 |
+| `reccmp --nolib` | Accuracy **98.63%**, Progress **98.63%**, Implemented 16/16 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -20,8 +20,9 @@ below). Structure audit: `gap-unexplained` 0, 0 strong structure-only starts.
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (39 / 1 / 45 / 3 / 2 / 9 / 3) |
 
 Rows at 100: the constructor, both class tables, every Entity stub, the
-`FIRE_BASE` methods, the factory, `FIRE::Init` and `FIRE::Realize`. Residues:
-`ProcessMessage` 0.8320, `Execute` 0.7803.
+`FIRE_BASE` methods, the factory, `FIRE::Init`, `FIRE::Realize` and
+`ProcessMessage` (effective 100, raw matching 0.9919). Residue: `Execute`
+0.7803.
 
 The reference calls `_rand` and `__ftol` directly; both are now LIBRARY rows
 (0x100018f3 / 0x100018cc), without which every call site showed as
@@ -50,7 +51,7 @@ body.
 | 0x10001150 | `CreateEntity`, `new 0x880`, **no argument** | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001180 | `Init` (146 B) | `?Init@FIRE@@UAEKPAX@Z` | 100 |
 | 0x10001220 | `Realize` (294 B) | `?Realize@FIRE@@UAEJKJ@Z` | 100 |
-| 0x10001350 | `ProcessMessage` (427 B) | `?ProcessMessage@FIRE@@UAEKPAUMESSAGE@@@Z` | 83.20 |
+| 0x10001350 | `ProcessMessage` (427 B) | `?ProcessMessage@FIRE@@UAEKPAE@Z` | 99.19 (effective 100) |
 | 0x10001500 | `Execute` (850 B) | `?Execute@FIRE@@UAEKK@Z` | 78.03 |
 
 Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
@@ -77,8 +78,13 @@ Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
   `if (id == -1) m_timer = -1`, position from the next three dwords, then
   `v40(id)`. On a hit it takes sin/cos of the node's angles (`+0x104`, `+0x108`,
   `+0x10C`), subtracts the node translation (`+0xB4`/`+0xB8`/`+0xBC`) and
-  rotates the difference into `m_pos`; every path ends with
-  `m_dir = (0, 1.0f, 0)`.
+  rotates the difference into `m_pos`. `m_dir = (0, 1.0f, 0)` is set on every
+  type `0x0E` path (both the hit and miss sides of the node lookup) but **not**
+  when the type differs, so it belongs inside the `head.type == 0x0E` block.
+  The rotation groups the products as `(sz * cx) * dy`, `(cz * cx) * dy`,
+  `(cx * cy) * dz` and `(cx * sy) * dx`; removing the parentheses makes VC6
+  factor `cx` across the z terms and reorder the dy products, which is not the
+  reference FPU schedule.
 - **`Realize`**: service transform through slot `0x90`, four device states through
   `0x6C` (`0x1B,1`, `0x13,0x0A`, `0x14,2`, `0x0E,0`), a backwards walk over the
   array and, for every live particle, a draw through `0x2C` with
@@ -105,11 +111,13 @@ Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
 
 ## Residues
 
-- `ProcessMessage` 0.8320: the cursor is declared inside the branch
-  (`mov ecx,[eax+0x10]; add eax,0x10`) and the id is read through `m_20`
-  (that reproduces the reference's `mov edx,ecx` copy before the compare).
-  What is left is the FPU evaluation order and the store interleave for
-  `m_pos.y/z` (branch distances differ, the bodies are identical).
+- `ProcessMessage` raw 0.9919 (effective 100): the byte stream matches the
+  reference except for one scheduler move in the payload load: our build
+  stores `m_pos.y` (`mov [esi+0x144],ecx`) before loading `m_pos.z`
+  (`mov eax,[eax+4]`), while the reference loads both dwords and then stores y.
+  The instructions are the same and the API/vector body is byte-identical;
+  source permutations of the cursor reads/temps either select fld/fstp stores
+  or change the addressing, so this is left as a VC6 scheduling tie-break.
 - `Execute` 0.7803: the position goes through three float locals and a struct
   fill (the same shape that fixed `Realize`); the position copy is field by field
   instead of a struct assignment, which put the values on the same stack slots

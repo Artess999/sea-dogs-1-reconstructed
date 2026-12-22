@@ -117,15 +117,16 @@ dword FIRE::ProcessMessage(LPBYTE pData)
             float dy = m_pos.y - node->posY;
             float dz = m_pos.z - node->posZ;
 
-            m_pos.x = (sz * sx * cy - cz * sy) * dz + (sz * sx * sy + cz * cy) * dx + sz * cx * dy;
-            m_pos.y = (cz * sx * cy + sz * sy) * dz + (cz * sx * sy - sz * cy) * dx + cz * cx * dy;
-            m_pos.z = cx * cy * dz + cx * sy * dx + (-sx) * dy;
+            m_pos.x = (sz * sx * cy - cz * sy) * dz + (sz * sx * sy + cz * cy) * dx + (sz * cx) * dy;
+            m_pos.y = (cz * sx * cy + sz * sy) * dz + (cz * sx * sy - sz * cy) * dx + (cz * cx) * dy;
+            m_pos.z = (cx * cy) * dz + (cx * sy) * dx + (-sx) * dy;
         }
+
+        m_dir.x = 0.0f;
+        m_dir.y = 1.0f;
+        m_dir.z = 0.0f;
     }
 
-    m_dir.x = 0.0f;
-    m_dir.y = 1.0f;
-    m_dir.z = 0.0f;
     return 1;
 }
 
