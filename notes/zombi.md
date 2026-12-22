@@ -8,18 +8,18 @@ are raw exact (100.00%) including all Entity/base/IDF/ctor/dtor/export bodies;
 8 rows remain compiler codegen/layout residues (source-shape/FPU/register and
 stack-slot tie-breaks, listed below). All reference calls, switch arms, fields,
 strings, event formats and data bytes are present. Overall reccmp accuracy is
-now **97.00%**.
+now **97.34%**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.00%**, Progress **97.00%**, Implemented **100.00% (42 / 42)** |
+| `reccmp --nolib` | Accuracy **97.34%**, Progress **97.34%**, Implemented **100.00% (42 / 42)** |
 | exact rows | **34 / 42** raw 100%; **5 / 5** vtables at 100.00%; 8 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **14 variables, 0 issues**: `g_months[12]`, `g_month_jan..dec`, `g_deadOne`; 96 `STRING` markers cover the module literal block |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `ZOMBI_BASE` `0x1000c0c0`, `Entity` `0x1000c0ec`, `ZOMBI_IDF` `0x1000c110`, `ZOMBI` `0x1000c120`, `ZOMBI_CORE` `0x1000c14c` |
-| `.text` | ref virtual **`0xaadc`**, accepted/analysis **`0xaa68`**; analysis parity `.text 0xaa68` on both sides |
+| `.text` | ref virtual **`0xaadc`**, accepted/analysis **`0xaa58`**; analysis parity `.text 0xaa58` on both sides |
 | `.rdata` | ref **`0xb0e`**, accepted **`0xb0e`** (analysis **`0xb1e`** with debug directory); module vtables at the reference addresses/order and 100% by symbol; the compiler literal constant pool at `0x1000c178..0x1000c240` differs in emission order/placement (see Residues / open review items) |
 | `.data` | ref **`0x25b8`**, accepted/analysis **`0x2598`**; module initialized block **`0x1000d030..0x1000d477` (`0x448` bytes) is byte-identical to ref**, including month pointer table/names, dead `int = 1` at `0x1000d0cc`, all 96 code literals in reference order and the 12 `"%s"` fscanf literals; remaining `0x20` delta is CRT closure |
 | `.reloc` | ref **`0xac6`**, accepted/analysis **`0xa68`** |
@@ -96,7 +96,7 @@ IDA left `sub_` names, so call operands align.
 | 0x100016a0 | `ZOMBI` scalar deleting destructor | `??_GZOMBI@@UAEPAXI@Z` | 100 |
 | 0x100016c0 | `ZOMBI::ZOMBI` | `??0ZOMBI@@QAE@XZ` | 100 |
 | 0x100016f0 | `ZOMBI::Init` | `?Init@ZOMBI@@UAEKPAX@Z` | 97.71 |
-| 0x10001930 | `ZOMBI::ProcessMessage(MESSAGE *)` | `?ProcessMessage@ZOMBI@@UAEKPAUMESSAGE@@@Z` | 84.22 |
+| 0x10001930 | `ZOMBI::ProcessMessage(MESSAGE *)` | `?ProcessMessage@ZOMBI@@UAEKPAUMESSAGE@@@Z` | 98.49 |
 | 0x10002130 | slot-5 stub (`mov eax,1; ret 0xC`) | `?f5@ZOMBI@@UAEKKKK@Z` | 100 |
 | 0x10002140 | `CheckPathPoint` | `?CheckPathPoint@ZOMBI@@QAEHXZ` | 100 |
 | 0x100022e0 | `ScanZombies` | `?ScanZombies@ZOMBI@@QAEHXZ` | 82.16 |
@@ -163,20 +163,19 @@ tie-breaks under `/Od /Og /O1-style /Ob1`:
    `mov eax, ebp` is emitted just before `rep stosd` in ours, while the
    reference emits it right after the `m_actionEnd` store. All statements,
    calls, fields and values are present.
-2. **`ZOMBI::ProcessMessage` 84.22**: all 8 message types (3, `0x7E9`, `0xBD2`,
+2. **`ZOMBI::ProcessMessage` 98.49**: all 8 message types (3, `0x7E9`, `0xBD2`,
    `0x2381`, `0x238C`, `0x2396`, `0x2397`, `0x2398`) and every call/field/string
-   present. This pass restored the reference's real side effects/shape:
-   payload floats now go through the `0x22D48` scratch slot (`m_22D48` dword /
-   `m_22D48f` float union), `GetBounds` takes the shared
-   `SERVICE::GetBounds(dword, float *, float *)` pointer slots
-   (`m_model->unk_11C`, `unk_110`), `m_22D40` is set before `v23(..., 0.0f)`, the
-   points loop uses `m_22D6F` itself as its signed loop counter, the redundant
-   outer `count > 0` guard around the sab loop was removed, the filename slash
-   scan is the reference `strlen + 1; do --pos;` loop, and `m_22E1C` is written
-   before the temporary NUL. Source case order was set to match the reference
-   `.data` literal order; the module `.data` block is byte-identical. Residual
-   is prologue register roles (`message`/payload/`this`), switch return
-   epilogue placement/register allocation and `m_model` temporary registers.
+   present. The row matches the reference instruction-for-instruction except
+   two layout details: VC6 folds the filename `++separatorIndex` into the
+   `lea edi, [ecx + ebp + 0x23829]` displacement in our build, while the
+   reference emits a separate `inc ecx` followed by `lea ...[0x23828]`; this
+   makes our body one byte shorter, so the six forward branch displacements
+   from the switch dispatch differ by one; the compiler also schedules the
+   string push and `m_voiceType` store before that `lea` instead of after
+   `inc ecx`. All register roles, epilogues,
+   payload slots (`0x22D48` dword/float union), `GetBounds` arguments, memset
+   zeroing of `unk_128`, the points loop and the `0x22E1C` temporary NUL now
+   match the reference. The `.data` literal block and strings are byte-identical.
 3. **`ZOMBI::ScanZombies` / `ScanMen` 82.16**: same `CalcDistance` thresholds
    (1.05 / 1.5 and 0.7), same fwd/side math and flags; residual is the
    `fwd` spill (`0x10` frame in ref vs `0xc` in ours) and x87 scheduling/order

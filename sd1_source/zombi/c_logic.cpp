@@ -115,11 +115,11 @@ dword ZOMBI::ProcessMessage(LPBYTE pData)
     if (!pData)
         return 0;
 
+    MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
     ZOMBI_PAYLOAD_CURSOR payloadCursor;
     payloadCursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
-    MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
 
-    switch (messageHead.type)
+    switch ((int)messageHead.type)
     {
         case 0x2398:
         {
@@ -134,13 +134,13 @@ dword ZOMBI::ProcessMessage(LPBYTE pData)
                 }
                 zombieId = (int)m_api->SelectNextEntity();
             }
-            return 1;
+            break;
         }
 
         case 0x238C:
         {
             if (m_entityMode == 0x0B)
-                return 1;
+                break;
             m_eventEntityId = payloadCursor.words[0];
             if (m_eventEntityId != m_api->FindEntityByName("man", 0))
             {
@@ -150,12 +150,12 @@ dword ZOMBI::ProcessMessage(LPBYTE pData)
                         m_api->Send_Message(0x2396, m_eventEntityId, 0, "l", 0);
                 }
             }
+            m_targetX = (float)(sin(m_model->angle) * 0.5) + m_model->x;
             m_trackingEntity = 1;
             m_talking = 1;
             m_targetEntityId = m_eventEntityId;
-            m_targetX = (float)(sin(m_model->angle) * 0.5) + m_model->x;
             m_targetZ = (float)(cos(m_model->angle) * 0.5) + m_model->z;
-            return 1;
+            break;
         }
 
         case 0x7E9:
@@ -177,12 +177,16 @@ dword ZOMBI::ProcessMessage(LPBYTE pData)
             LoadSounds(m_soundFileName);
 
             int separatorIndex = (int)strlen(m_actionsPath) + 1;
+            int currentIndex;
             do
-                --separatorIndex;
-            while (separatorIndex >= 0 && m_actionsPath[separatorIndex] != '\\');
-            char *fileName = &m_actionsPath[separatorIndex + 1];
-
+            {
+                currentIndex = separatorIndex - 1;
+                separatorIndex = currentIndex;
+            } while (currentIndex >= 0 && m_actionsPath[currentIndex] != '\\');
+            ++separatorIndex;
             m_voiceType = (dword)-1;
+            char *fileName = &m_actionsPath[separatorIndex];
+
             if (!_strcmpi(fileName, "devka1.idf") || !_strcmpi(fileName, "devka2.idf")
                 || !_strcmpi(fileName, "devka3.idf"))
                 m_voiceType = 1;
@@ -202,9 +206,7 @@ dword ZOMBI::ProcessMessage(LPBYTE pData)
                 m_model->m_handle = m_modelHandle;
                 m_model->m_flags = 0x813;
                 m_model->unk_134 = m_meshService->GetBounds(m_model->m_handle, m_model->unk_11C, m_model->unk_110);
-                m_model->unk_128[0] = 0.0f;
-                m_model->unk_128[1] = 0.0f;
-                m_model->unk_128[2] = 0.0f;
+                memset(m_model->unk_128, 0, sizeof(m_model->unk_128));
                 m_model->x = 0.0f;
                 m_model->y = 0.0f;
                 m_model->z = 4.0f;
@@ -280,33 +282,33 @@ dword ZOMBI::ProcessMessage(LPBYTE pData)
             m_api->Send_Message(0x0E, m_api->CreateEntityDefault("shadow", 4, 0), m_id, "ll", m_modelId,
                                 m_collisionTargetId);
             m_accumulatedTime = 0;
-            return 1;
+            break;
         }
 
         case 0x0BD2:
             m_model->x = m_cachedX;
             m_model->z = m_cachedZ;
-            m_pathPointIndex = m_cachedPathPoint;
             m_model->angle = m_cachedAngle;
-            return 1;
+            m_pathPointIndex = m_cachedPathPoint;
+            break;
 
         case 0x2381:
         {
             ZOMBI_VALUE pointXValue;
             ZOMBI_VALUE pointZValue;
-            pointXValue.w = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
-            pointZValue.w = ((MESSAGE_CURSOR *)pData)->payload.word.word1;
+            pointXValue.w = payloadCursor.words[0];
+            pointZValue.w = payloadCursor.words[1];
             AddTrajectoryPoint(pointXValue.f, pointZValue.f);
-            return 1;
+            break;
         }
 
         case 0x2396:
             unk_23880 = 1;
-            return 1;
+            break;
 
         case 0x2397:
             if (m_entityMode == 0x0B)
-                return 1;
+                break;
             if (m_scriptMode == 0)
             {
                 m_hasPointTarget = 1;
@@ -314,14 +316,16 @@ dword ZOMBI::ProcessMessage(LPBYTE pData)
             }
             m_talking = 0;
             unk_23880 = 1;
-            return 1;
+            break;
 
         case 3:
-            return 1;
+            goto done;
 
         default:
-            return 1;
+            break;
     }
+done:
+    return 1;
 }
 
 dword ZOMBI::ProcessMessage(dword msg, dword wParam, dword lParam)
