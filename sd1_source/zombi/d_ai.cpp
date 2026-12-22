@@ -985,21 +985,14 @@ void ZOMBI::LoadActions(const char *filename)
 
     if (m_idf.Open("RESOURCE\\WORLDS\\anim_types.idf"))
     {
-        if (m_idf.m_recordCount >= 0)
+        for (int recordIndex = 0; recordIndex <= m_idf.m_recordCount; ++recordIndex)
         {
-            int recordIndex = 0;
-            for (;;)
+            if (!_strcmpi(m_idf.FindField(recordIndex, "name"), modelFileName))
             {
-                const char *recordName = m_idf.FindField(recordIndex, "name");
-                if (!_strcmpi(recordName, modelFileName))
-                {
-                    strcpy(animFilePath, "RESOURCE\\WORLDS\\CHARACTERS\\");
-                    strcat(animFilePath, m_idf.FindField(recordIndex, "anim_file"));
-                    strcpy(animFileName, m_idf.FindField(recordIndex, "anim_file"));
-                    break;
-                }
-                if (++recordIndex > m_idf.m_recordCount)
-                    break;
+                strcpy(animFilePath, "RESOURCE\\WORLDS\\CHARACTERS\\");
+                strcat(animFilePath, m_idf.FindField(recordIndex, "anim_file"));
+                strcpy(animFileName, m_idf.FindField(recordIndex, "anim_file"));
+                break;
             }
         }
         m_idf.Close();
@@ -1013,15 +1006,16 @@ void ZOMBI::LoadActions(const char *filename)
         {
             int recordIndex = 0;
             memset(m_actions, 0, 0x578);
-            while (strlen(m_idf.FindField(recordIndex, "name")) != 1)
+            while (1)
             {
+                if (strlen(m_idf.FindField(recordIndex, "name")) == 1)
+                    break;
                 int actionIndex = 0;
                 char *candidateName = actionNames[0];
                 bool unmatched = false;
                 for (;;)
                 {
-                    const char *recordName = m_idf.FindField(recordIndex, "name");
-                    if (!_strcmpi(recordName, candidateName))
+                    if (!_strcmpi(m_idf.FindField(recordIndex, "name"), candidateName))
                         break;
                     if (!_strcmpi(candidateName, "0"))
                     {
