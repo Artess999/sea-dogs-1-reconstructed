@@ -152,8 +152,10 @@ markers.
 - `IDF` vtable has virtual destructor + `Open`; `WORLD` and
   `PATH` have no vtable. `TEXTURED_SPRITE_FACE` is 8 dwords (x,y,u,v,color,back,
   tw,th at +0x00..+0x1c); `CAMERA_NODE` (`COMMON_H/engine_views.h`) is the
-  `VAPI::GetCamera(0)` node with fields at +0x00 kind, +0x08 id, +0x10 x,
-  +0x18 y, +0x1c, +0x20 z, +0x24, +0x28 angle, +0x2c, +0x34, +0x3c.
+  0x40-byte shared prefix of `ENGINE_CAMERA_RECORD`: +0x00 `m_flags`, +0x04
+  `m_slot`, +0x08 `m_entityA`, +0x0c `m_entityB`, +0x10 `m_fov`, +0x14
+  `unk_14`, +0x18 `m_vecA[3]` position, +0x24 `m_vecB[3]` angles, +0x30
+  `m_rect[4]` viewport (top at +0x34, bottom at +0x3c).
 - Constants `g_zeroF`, `g_pi`, `g_inv2Pi`, `g_twoPi`, `g_threePiHalf`,
   `g_piHalf`, `g_three`, `g_inv600`, `g_inv800`, `g_fadeTime`, `g_0p2`,
   `g_150`, `g_one`, `g_0p15`, `g_255`, `g_105`, `g_inv1500`, `g_3000`,

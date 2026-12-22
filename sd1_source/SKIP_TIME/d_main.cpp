@@ -439,12 +439,12 @@ dword SKIP_TIME::Execute(dword)
     m_world.alpha2 = (float)m_world.screenHeight * m_world.alpha2;
     m_world.alpha1 = (float)m_world.screenHeight * m_world.alpha1;
 
-    node->m_alpha2 = (int)m_world.alpha2;
-    node->m_alpha1 = (int)m_world.alpha1;
-    node->kind = 1;
+    node->m_rect[1] = (int)m_world.alpha2;
+    node->m_rect[3] = (int)m_world.alpha1;
+    node->m_flags = 1;
 
     m_world.offset = fadeProgress * g_0p2 * m_world.fadeState + m_world.offsetBase;
-    node->x = m_world.offset;
+    node->m_fov = m_world.offset;
 
     m_world.api->UpdateCamera(0, node);
 
