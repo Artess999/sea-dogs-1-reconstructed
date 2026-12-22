@@ -67,6 +67,16 @@ RansackControl::~RansackControl()
 {
 }
 
+// 0x1000DDD0
+int RansackEditBox::Reset()
+{
+    m_enabled = 1;
+    m_pageSize = 0;
+    m_callback = 0;
+    RansackControl::~RansackControl();
+    return 0;
+}
+
 Ransack2D::~Ransack2D()
 {
     for (int i = 0; i < m_widgetCount; ++i)

@@ -6,14 +6,6 @@ RansackEditBox::RansackEditBox() : RansackControl()
 {
 }
 
-int RansackEditBox::Reset()
-{
-    m_enabled = 1;
-    m_pageSize = 0;
-    m_callback = 0;
-    return 0;
-}
-
 int RansackEditBox::Setup(int id, RECT *rc, int pageSize, int callback, int userData)
 {
     m_id = id;
