@@ -203,7 +203,6 @@ int __fastcall DrawImageRect(int image, int dx, int dy, int flag)
         ClipScreenRects(&src, &dst);
         return (int)g_api2dGlobal->DrawSpriteBlend(0, g_currentSurface, image, &dst, &src, flag);
     }
-    return 0;
 }
 
 // 0x100132A0

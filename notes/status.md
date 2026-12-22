@@ -243,6 +243,17 @@ Catalogue/name decisions checked against the reference PE and PDB:
   a duplicate destructor call. REA IDA/Ghidra bodies confirm the new/Setup
   failure path, `m_flags |= 0x10`, widget append (`m_widgets[count]->m_type = 1`)
   and SEH frame; removing the explicit destructor makes the row `100%`.
+- **DrawImageRect (0x10013210) exact and naming/REA recheck:** the accepted
+  branch returns `DrawSpriteBlend` directly; the rejected-handle path has no
+  explicit return value in the reference (C4715 expected, EAX left untouched)
+  instead of returning zero. The semantic `image`/`dx`/`dy`/`flag` names match
+  the reference roles (`image` in `GetSpriteRect`/`DrawSpriteBlend`, `dx`/`dy`
+  in `OffsetRect`, `flag` passed to `DrawSpriteBlend`); no reference string
+  mentions the name or parameters. REA IDA/Ghidra bodies confirm
+  `GetSpriteRect(image, &src)`, `dst = src`, `OffsetRect(&dst, dx, dy)`,
+  `ClipScreenRects(&src, &dst)`,
+  `DrawSpriteBlend(0, g_currentSurface, image, &dst, &src, flag)`. Row is now
+  `100%`.
 - **Accepted first-pass bar:** functional identity + audit passed; reccmp
   accuracy closure (100.00%) is still open. Worktree note: `sd1_source/STATUS/`
   and `reccmp/annotations/STATUS.cpp` are new files; `tools/recon/targets.json`
