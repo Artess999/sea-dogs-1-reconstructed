@@ -43,11 +43,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1563a bytes on both sides` |
-| reccmp Accuracy | **89.17%** |
-| reccmp Progress | **89.17%** |
+| reccmp Accuracy | **89.25%** |
+| reccmp Progress | **89.25%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 131 of 196 |
+| perfect function rows | 132 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **712 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -216,7 +216,7 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-131 rows are perfect; the remaining 65 are listed below (sorted worst first).
+132 rows are perfect; the remaining 64 are listed below (sorted worst first).
 No row is missing a body; checked differences are block layout, register
 allocation, stack-frame/temporary layout, local variable/struct-copy shape,
 float/double promotion choices, or symbol naming for shared empty/virtual
@@ -293,7 +293,6 @@ slots. Largest remaining causes:
   `GetRectKey` 72.20%, `ReadKey` 79.60%, `GetKey` 82.08%: loop counter hoisting
   and call-order experiments are at their best observed shapes; remaining diff
   is register/stack order.
-- `RansackEditBox::SetScrollPos` 84.21%: has the range/page register swap.
 - `RansackParseFormat` 99.69%: single instruction-order / store-order
   residue.
 - Remaining sub-75 rows (`RansackTextPanel::InputChar` 76.19%,
@@ -306,7 +305,7 @@ slots. Largest remaining causes:
   residues; none is an unimplemented body or missing call.
 
 <details>
-<summary>All 65 rows below 100% matching (current report)</summary>
+<summary>All 64 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -371,7 +370,6 @@ slots. Largest remaining causes:
 | 82.82% | 0x100090e0 | RansackTransfer::Update |
 | 82.93% | 0x1000deb0 | RansackEditBox::UpdateScrollBar |
 | 83.33% | 0x100035f0 | RansackCreateText |
-| 84.21% | 0x1000dff0 | RansackEditBox::SetScrollPos |
 | 98.04% | 0x1000a520 | RansackTransferShipDescNotify |
 | 98.10% | 0x10002010 | RansackWindowEditNotify |
 | 99.69% | 0x100031e0 | RansackParseFormat |
@@ -572,4 +570,33 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `.text 0x1563a bytes on both sides`; reccmp reports
 `RansackWindow::Input (0x10001a10) is 100.00% similar to the original`,
 Accuracy **89.17%**, Progress **89.17%**, Implemented **196 / 196**, datacmp
+712 variables / 0 issues.
+
+## RansackEditBox::SetScrollPos functional identity and naming recheck (2026-12-22)
+
+REA IDA at `0x1000DFF0` (126 bytes) and the reconstructed source are
+functionally identical: save the old scroll position and minimum; store the
+new position and clamp it into `[min, max]`; when `max - min >= pageSize`
+clamp it to `max - pageSize`; when `max - min <= pageSize` set it to `min`;
+mark `m_dirty = 1` if the final position differs from the old value; and call
+`UpdateScrollBar`. The row is now **100.00%** (was 84.21%).
+
+The remaining difference was a range/page register swap:
+the reference loads `m_pageSize` into `EDX` before forming `max - min` in
+`ESI`, while our source kept an explicit `int range` local, which the compiler
+colored to `EDX` and `page` to `ESI`. Relying on the repeated expression
+`max - min` in both comparisons lets the optimizer compute the range once in
+`ESI` while keeping `page` in `EDX`, reproducing the reference instruction
+sequence and all register assignments.
+
+Naming recheck: the canonical decorated symbol
+`?SetScrollPos@RansackEditBox@@QAEXH@Z` confirms
+`void __thiscall (int)`. No reference DLL string or UTF-16 signature contains
+`SetScrollPos`, `position` or `RansackEditBox`, so the semantic `position`
+parameter name is retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1563a bytes on both sides`; reccmp reports
+`RansackEditBox::SetScrollPos (0x1000dff0) is 100.00% similar to the original`,
+Accuracy **89.25%**, Progress **89.25%**, Implemented **196 / 196**, datacmp
 712 variables / 0 issues.
