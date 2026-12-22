@@ -123,10 +123,12 @@ python tools\reccmp\build_debug_vc6.py --target <T> # analysis build + .text par
    structure-only start, and every span `padding` or `data`. A candidate is
    either a method to implement or is written into `notes/<T>.md` with evidence
    that it is not game code.
-7. **Commit** `recon(<T>): Accuracy A -> B, Progress A -> B` (or `+N matched`),
-   then update only the current state in `plan.md`/`docs/INDEX.md` (replace
-   stale values; never append a pass log — see Hard rules). The hook refreshes
-   the reports. A module may be committed at functional identity, but the target
+7. **Commit** `feat(<T>): <summary>` for reconstruction progress or
+   `fix(<T>): <summary>` for matching/correctness fixes (see **Commit messages**),
+   with the measured Accuracy/Progress numbers in the summary or body, then
+   update only the current state in `plan.md`/`docs/INDEX.md` (replace stale
+   values; never append a pass log - see Hard rules). The hook refreshes the
+   reports. A module may be committed at functional identity, but the target
    stays IN PROGRESS until reccmp closure; `PLAYER` closes structurally.
 
 ## Hard rules
@@ -208,6 +210,62 @@ Required workflow:
 4. **Stop and flag.** If a function cannot be matched without violating these
    rules after 10 attempts, stop, leave the cleanest version (even at 95–99%
    match), and explain the exact compiler quirk blocking 100%.
+
+## Commit messages
+
+Use the Angular commit message convention
+(<https://github.com/angular/angular/blob/main/contributing-docs/commit-message-guidelines.md>).
+
+Each commit message has a header, body, and optional footer:
+
+```
+<type>(<scope>): <short summary>
+
+<body>
+
+<footer>
+```
+
+- **Header** is mandatory: `<type>(<scope>): <short summary>`; scope is
+  optional.
+- **Type** must be one of `build`, `ci`, `docs`, `feat`, `fix`, `perf`,
+  `refactor`, `test`. Revert commits use `revert: <reverted header>` (see
+  below). Merge commits are exempt from the type list and keep
+  `merge: integrate <branch>`.
+  - `build`: build scripts, toolchain/config, tooling, external dependencies
+  - `ci`: CI configuration and scripts
+  - `docs`: documentation only (`plan.md`, `docs/INDEX.md`, `notes/`, `AGENTS.md`)
+  - `feat`: reconstruction progress or new functionality
+  - `fix`: correctness and matching fixes
+  - `perf`: performance-only changes
+  - `refactor`: changes that neither fix a bug nor add a feature (naming,
+    typing, formatting)
+  - `test`: tests, probes and verification scripts
+  - Do not use ad-hoc types such as `recon`, `style`, `tools`, `probe`, `wip`
+    or `git`; historical commits were normalized to this list.
+- **Scope**: target stem (`TOUCH`, `MAP`, `ENGINE`), `COMMON_H`, or an area
+  (`recon`, `reccmp`, `dtor`); omit it for repo-wide changes. Reconstruction
+  commits use the target stem: `feat(TOUCH): ...` / `fix(TOUCH): ...`.
+- **Summary**: imperative, present tense; lowercase first letter (preserve the
+  exact spelling of a leading code identifier such as `ProcessMessage` or
+  `ITEM::Realize`); no period at the end. Keep it succinct.
+- **Body** is mandatory for every type except `docs`; separate it with a blank
+  line, write at least 20 characters in imperative present tense, and explain
+  the motivation/impact (what changed and why; measured Accuracy/Progress
+  numbers belong here or in the summary).
+- **Footer** is optional; use `BREAKING CHANGE: ...`, `DEPRECATED: ...`, or
+  issue references (`Fixes #123`, `Closes #123`).
+- **Reverts** begin with `revert: ` followed by the reverted commit's header;
+  the body contains `This reverts commit <SHA>` and a reason.
+
+Example:
+
+```
+feat(TOUCH): match ProcessMessage
+
+Implement the v1 message header and slot 5 dispatch so the target
+closes at Accuracy 100.00% and Progress 100.00%.
+```
 
 ## Gotchas
 
