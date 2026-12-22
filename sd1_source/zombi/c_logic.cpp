@@ -1,3 +1,4 @@
+#pragma optimize("w", off)
 #include <windows.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -39,8 +40,9 @@ dword ZOMBI::Init(void *api)
     m_pointCount = 0;
     unk_22470 = 0;
     m_frame = m_actions[0].start_action;
-    m_actionEnd = m_actions[0].end_action;
+    dword actionEnd = (dword)m_actions[0].end_action;
     m_accumulatedTime = 0;
+    m_actionEnd = actionEnd;
     unk_22464 = 1;
     m_turnRight = 0;
     m_turnLeft = 0;
@@ -94,10 +96,12 @@ dword ZOMBI::Init(void *api)
     m_attackPending = 0;
     unk_23880 = 0;
     unk_2388C = 0;
-    m_noIdleSound = 0;
     m_stepPeriodOffset = 1;
+    m_noIdleSound = 0;
     return 1;
 }
+
+#pragma optimize("w", on)
 
 union ZOMBI_PAYLOAD_CURSOR
 {
@@ -197,9 +201,7 @@ dword ZOMBI::ProcessMessage(LPBYTE pData)
                 m_modelHandle = m_api->LoadResourceByName(1, m_modelFileName);
                 m_model->m_handle = m_modelHandle;
                 m_model->m_flags = 0x813;
-                m_model->unk_134 = m_meshService->GetBounds(reinterpret_cast<const float &>(m_model->m_handle),
-                                                            PointerBitsToFloat(m_model->unk_11C),
-                                                            PointerBitsToFloat(m_model->unk_110));
+                m_model->unk_134 = m_meshService->GetBounds(m_model->m_handle, m_model->unk_11C, m_model->unk_110);
                 m_model->unk_128[0] = 0.0f;
                 m_model->unk_128[1] = 0.0f;
                 m_model->unk_128[2] = 0.0f;

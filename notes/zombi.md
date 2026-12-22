@@ -8,13 +8,13 @@ are raw exact (100.00%) including all Entity/base/IDF/ctor/dtor/export bodies;
 10 rows remain compiler codegen/layout residues (source-shape/FPU/register and
 stack-slot tie-breaks, listed below). All reference calls, switch arms, fields,
 strings, event formats and data bytes are present. Overall reccmp accuracy is
-now **96.13%**.
+now **96.23%**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.13%**, Progress **96.13%**, Implemented **100.00% (42 / 42)** |
+| `reccmp --nolib` | Accuracy **96.23%**, Progress **96.23%**, Implemented **100.00% (42 / 42)** |
 | exact rows | **32 / 42** raw 100%; **5 / 5** vtables at 100.00%; 10 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **14 variables, 0 issues**: `g_months[12]`, `g_month_jan..dec`, `g_deadOne`; 96 `STRING` markers cover the module literal block |
 | `reccmp-verexp` | empty (exit 0) |
@@ -95,7 +95,7 @@ IDA left `sub_` names, so call operands align.
 | 0x10001680 | `ZOMBI::~ZOMBI` | `??1ZOMBI@@UAE@XZ` | 100 |
 | 0x100016a0 | `ZOMBI` scalar deleting destructor | `??_GZOMBI@@UAEPAXI@Z` | 100 |
 | 0x100016c0 | `ZOMBI::ZOMBI` | `??0ZOMBI@@QAE@XZ` | 100 |
-| 0x100016f0 | `ZOMBI::Init` | `?Init@ZOMBI@@UAEKPAX@Z` | 93.49 |
+| 0x100016f0 | `ZOMBI::Init` | `?Init@ZOMBI@@UAEKPAX@Z` | 97.71 |
 | 0x10001930 | `ZOMBI::ProcessMessage(MESSAGE *)` | `?ProcessMessage@ZOMBI@@UAEKPAUMESSAGE@@@Z` | 84.22 |
 | 0x10002130 | slot-5 stub (`mov eax,1; ret 0xC`) | `?f5@ZOMBI@@UAEKKKK@Z` | 100 |
 | 0x10002140 | `CheckPathPoint` | `?CheckPathPoint@ZOMBI@@QAEHXZ` | 88.46 |
@@ -148,18 +148,28 @@ present in each residual row; the remaining differences are VC6 scheduling,
 register allocation, FPU stack order and stack-slot/declaration-layout
 tie-breaks under `/Od /Og /O1-style /Ob1`:
 
-1. **`ZOMBI::Init` 93.49**: same initialization list and identical field
-   values; only store scheduling around `m_23800` (the early zero store is
-   eliminated by our build), `m_frame`/`m_actionEnd` and the tail `m_23CF8`
-   store differs (reference delays `mov [esi+23cf8], ebx` after setting the
-   return register; ours emits it before `mov eax,ebp`). The Init source edits
-   place `m_flags`/`m_40` before `m_api->v29` and keep the final assignment
-   order matching the reference schedule.
+1. **`ZOMBI::Init` 97.71**: same initialization list and identical field
+   values. The reference function keeps the conservative alias schedule
+   (`/Ow` does not apply), so `c_logic.cpp` primes `#pragma optimize("w", off)`
+   before the includes, leaves `ZOMBI::Init` under it, and restores
+   `#pragma optimize("w", on)` before `ZOMBI::ProcessMessage`. That keeps the
+   early `m_pointCount = 0` store (our `/Ow` build eliminated it) and matches
+   the `m_frame`/`m_actionEnd`/`m_accumulatedTime` load-store order through the
+   local `actionEnd`, the `m_actionRing` `rep stosd`, and the tail
+   `m_23CF8` store after the return register. Three of 131 reference
+   instructions remain scheduled differently: `m_flags`/`unk_40` stores are
+   emitted before the `GetScreenSize` call setup in ours, while the reference
+   places them between the vtable load and the call; and the loop fill-value
+   `mov eax, ebp` is emitted just before `rep stosd` in ours, while the
+   reference emits it right after the `m_actionEnd` store. All statements,
+   calls, fields and values are present.
 2. **`ZOMBI::ProcessMessage` 84.22**: all 8 message types (3, `0x7E9`, `0xBD2`,
    `0x2381`, `0x238C`, `0x2396`, `0x2397`, `0x2398`) and every call/field/string
    present. This pass restored the reference's real side effects/shape:
    payload floats now go through the `0x22D48` scratch slot (`m_22D48` dword /
-   `m_22D48f` float union), `m_22D40` is set before `v23(..., 0.0f)`, the
+   `m_22D48f` float union), `GetBounds` takes the shared
+   `SERVICE::GetBounds(dword, float *, float *)` pointer slots
+   (`m_model->unk_11C`, `unk_110`), `m_22D40` is set before `v23(..., 0.0f)`, the
    points loop uses `m_22D6F` itself as its signed loop counter, the redundant
    outer `count > 0` guard around the sab loop was removed, the filename slash
    scan is the reference `strlen + 1; do --pos;` loop, and `m_22E1C` is written
