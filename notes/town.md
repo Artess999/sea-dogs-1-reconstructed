@@ -66,11 +66,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1863a bytes on both sides` (reference `0x1857a`) |
-| reccmp Accuracy | **86.39%** |
-| reccmp Progress | **86.39%** |
+| reccmp Accuracy | **86.43%** |
+| reccmp Progress | **86.43%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 115 of 210 (95 rows below 100%, 46 below 70%) |
+| perfect function rows | 117 of 210 (93 rows below 100%, 46 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **860 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -303,3 +303,16 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   instruction sequence. `TWN_TRADE::SelectGoodsRow` is now **100.00%**;
   re-measured TOWN Accuracy/Progress **86.39% / 86.39%**, Implemented 210/210,
   perfect function rows 115/210, `.text` parity `0x1863a`.
+
+## `TWN_UI_MANAGER::UiUpdate` exact match (2026-12-22)
+
+- REA IDA disassembly `0x10011cc0` shows the hit path testing the loop index
+  (`test edi, edi` / `jl`) before `Input(15, 0, 0)`, while loop exhaustion jumps
+  directly past it. That is the compiler's lowering of a separate
+  `int target = -1;` hit index assigned in the loop and guarded after it
+  (`if (target >= 0)`): the optimizer substitutes the loop index on the hit
+  path and drops the guard on the exhaustion path.
+- Rewriting the scan in `e_2d.cpp` with that hit-index shape restored the
+  reference sequence. `TWN_UI_MANAGER::UiUpdate` is now **100.00%**;
+  re-measured TOWN Accuracy/Progress **86.43% / 86.43%**, Implemented 210/210,
+  perfect function rows 117/210, `.text` parity `0x1863a`, `datacmp` 860/0.

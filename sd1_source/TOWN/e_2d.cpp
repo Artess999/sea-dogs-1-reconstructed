@@ -785,6 +785,7 @@ int TWN_UI_MANAGER::UiUpdate()
         return 1;
     POINT pt;
     TWN_GetCursor(&pt);
+    int target = -1;
     for (int i = 0; i < this->count; ++i)
     {
         TWN_WINDOW_BASE *w = static_cast<TWN_WINDOW_BASE *>(this->widgets[i]);
@@ -792,10 +793,12 @@ int TWN_UI_MANAGER::UiUpdate()
         OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
         if (PtInRect(&rc, pt))
         {
-            static_cast<TWN_WINDOW_BASE *>(this->widgets[i])->Input(15, 0, 0);
+            target = i;
             break;
         }
     }
+    if (target >= 0)
+        static_cast<TWN_WINDOW_BASE *>(this->widgets[target])->Input(15, 0, 0);
     for (int j = this->count - 1; j >= 0; --j)
     {
         if (this->redrawAll)
