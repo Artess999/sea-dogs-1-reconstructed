@@ -1,8 +1,8 @@
 # XWINDOWS - first pass record
 
 Status: **IN PROGRESS** (2026-12-22). 38 module functions implemented and
-matched (`Implemented 38/38`), Accuracy **95.82%**, Progress **95.82%**
-(effective sum 36.413 / 38; `WS_LIST::Init` is raw 99.49, effective 100).
+matched (`Implemented 38/38`), Accuracy **96.05%**, Progress **96.05%**
+(effective sum 36.500 / 38; `WS_LIST::Init` is raw 99.49, effective 100).
 `datacmp --all` 0 issues (21 variables, all MATCH); `verexp` empty; all four
 vtables 100%; Rich set identical including counts (`COMPILER-MATCH`); module
 PE-range audit shows only data/padding, no strong missed start.
@@ -11,7 +11,7 @@ PE-range audit shows only data/padding, no strong missed start.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.82%**, Progress **95.82%**, Implemented **38 / 38** |
+| `reccmp --nolib` | Accuracy **96.05%**, Progress **96.05%**, Implemented **38 / 38** |
 | `datacmp --all --verbose` | **21 variables, 0 issues** (all MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, **100%** (`WS_BACKGROUND` 0x10009098, `Entity` 0x100090bc, `WS_LIST` 0x100090ec, `XWINDOWS` 0x10009128) |
@@ -54,7 +54,6 @@ All rows not listed below are raw 100.00%:
 
 | ref address | body | raw row |
 |---|---|---:|
-| 0x100018b0 | `WS_BACKGROUND::Faces` | 91.30 |
 | 0x10001930 | `WS_BACKGROUND::QuadInit` | 63.77 |
 | 0x10001b40 | `WS_BACKGROUND::QuadBand` | 51.16 |
 | 0x100021b0 | `WS_LIST::Init` | 99.49 (effective 100.00, one scheduling op) |
@@ -62,10 +61,10 @@ All rows not listed below are raw 100.00%:
 | 0x10003980 | `XWINDOWS::ProcessMessage` | 64.23 |
 | 0x10003c10 | `XWINDOWS::MoveItem` | 85.71 |
 
-The other 31 module rows and the four vtables are raw 100:
+The other 32 module rows and the four vtables are raw 100:
 `RECT_F::Offset`, `Floor`, `WS_BACKGROUND::WS_BACKGROUND`,
 `WS_BACKGROUND::ProcessMessage`, the Entity folded stubs (4),
-`WS_BACKGROUND::Init`, `DrawBorders`, `DrawFrame`, `f4`, `DrawQuads`, `f5`,
+`WS_BACKGROUND::Init`, `DrawBorders`, `DrawFrame`, `Faces`, `f4`, `DrawQuads`, `f5`,
 `WS_LIST::WS_LIST`, scalar deleting destructor, `Draw`, `f4`,
 `ProcessMessage(LPBYTE)`, `UpdateHoverFace`, `UpdateSelectedFace`,
 `LayoutArrows`, `DrawArrows`,
@@ -80,6 +79,11 @@ The other 31 module rows and the four vtables are raw 100:
   implementations differ: XWINDOWS handles only helpers 0x385..0x398 (8 cases)
   and has no font v16 load/font strings, while standalone WS_BACKGROUND handles
   11 cases through 0x39A and loads `fonts\_font12*`.
+- `WS_BACKGROUND::Faces(dword a, float b)` reuses its second parameter as the
+  computed height; VC6 spills it into the incoming argument slot `[esp+8]` with
+  no stack frame. A local `float h` instead makes VC6 allocate a frame
+  (`push ecx`) and leaves the row at 91.30%; the face assignments must stay in
+  face order (0..5) for the reference scheduling/spill.
 - `WS_BACKGROUND::ProcessMessage` matches 100% with `MESSAGE_HEAD msg`
   initialized before the cursor and `break` with a single post-switch
   `return 0`; per-case `return 0` prevented VC6's `esi`/`edi` shrink-wrap and
