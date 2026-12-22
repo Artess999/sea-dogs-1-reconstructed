@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-19, third pass: source-shape refinements
 on top of the pass-2 full branch/field/call reconstruction; reccmp closure
 not reached yet). All **58/58** reccmp function rows are implemented/matched
 at row level (`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is
-**81.93%**; `datacmp` **171 variables / 0 issues**; empty `verexp`; all
+**82.01%**; `datacmp` **171 variables / 0 issues**; empty `verexp`; all
 **5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
 The target remains IN PROGRESS until reccmp closure. The rows below 100% are
 compiler shape/scheduling residues, not unfinished branches: every module
@@ -15,12 +15,12 @@ placeholder comments, no simplified paths).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.93%**, Progress **81.93%**, Implemented **100.00% (58 / 58)** |
+| `reccmp --nolib` | Accuracy **82.01%**, Progress **82.01%**, Implemented **100.00% (58 / 58)** |
 | exact/inspected rows | 34 function rows raw 100% + all 5 vtable rows raw 100% (39 rows total); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record, VecDivide, SHIP Execute/f4, `SHIP::IsMode`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
 | `reccmp-datacmp --all --verbose` | **171 variables, 0 issues** (all module strings, mutable globals, BSS buffers and `flt_1001E844[16]`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `SHIP_BASE` `0x1001b0e0`, `Entity` `0x1001b10c`, `SHIP_IDF` `0x1001b21c`, `SHIP` `0x1001b338`, `SHIP_MID` `0x1001b378` |
-| `.text` | accepted/analysis parity `.text 0x1651a bytes on both sides` (`build_debug_vc6.py --target SHIP`) |
+| `.text` | accepted/analysis parity `.text 0x1648a bytes on both sides` (`build_debug_vc6.py --target SHIP`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x9), ours 7 entries (`0x0b/8447` x7); verdict **LIB-DIFF** (ref-only `0xc1c7b`, count diffs `0x10000` 57/56, `0xa1fe8` 92/90, `0xb20ff` 9/7, `0xc1c7b` 2/0) |
 | target row | `tools/recon/targets.json` SHIP cflags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (disables `/O2`'s `/Gf` string pooling so the `"\\"` literal takes C2's known-length `strcat` path); libs/ldflags empty |
 | source layout | `sd1_source/SHIP/`: `SHIP.h` (types/interfaces/layouts), `SHIP_data.h` + `0_data.cpp` (157 module strings + BSS/mutable globals and `flt_1001E844[16]`), `a_core.cpp` (path/IDF, PLAYER helpers, factory/destructor), `a_base.cpp` (SHIP_BASE/controls/f5 helpers), `b_physics.cpp` (UpdateState/WaveMotion), `c_ship.cpp` (Init, Realize, AdvancedExecute, f5, CriticalHit, Sink, HitEffect, UpdateSails, LoadDef), `e_giants.cpp` (Move, PointMove, ProcessMessage, OnWave), `z_vec.cpp` (CVECTOR, VecDivide) |
@@ -182,7 +182,10 @@ Reverse-engineered layout:
   dropped the row), and restored targeted `CVECTOR::LengthSq`/explicit
   `CVECTOR(...)` call shape; row `22.65% -> 23.66%`.
 - **SHIP::Init**: uses the `m_api` member after the initial assignment and
-  `CVECTOR(0.0f)` zeroing; row `59.50% -> 93.29%`. `VecDivide` now copies
+  `CVECTOR(0.0f)` zeroing; the coordinator lookup uses the reference nested
+  `m_api->GetEntity(m_api->FindEntityByName(...))` expression so the vtable
+  stays in `edi` across both calls. Row is effective 100% (raw 99.69%; only the
+  `m_waveDrift.z` store scheduling position differs). `VecDivide` now copies
   through a local `CVECTOR` as in the reference, `33.33% -> 100%`.
 - **SHIP_PATH / SHIP_IDF / PLAYER helpers**: `SHIP_PATH::~SHIP_PATH` moved
   out of line so `delete m_path` emits the reference destructor call
@@ -223,7 +226,6 @@ as an excuse to omit logic.
 | 0x10003810 | PLAYER::UpdateExperienceFor | 94.87% | child-search loop/branch layout differs; logic complete |
 | 0x100038e0 | CreateEntity | 39.15% | `new SHIP()` expands all constructor fields; inlined constructor register/stack setup differs from the reference's `operator new`/ctor sequence |
 | 0x10003aa0 | SHIP::~SHIP | 98.80% | full free/s37/event/s03/delete/member/base order; remaining minor zero-register (`ebx` vs immediate/test) and branch layout differences |
-| 0x10003bc0 | SHIP::Init | 93.29% | service/path/goods/field/event logic present; remaining inlined API-call stack/local ordering differs |
 | 0x100040d0 | SHIP::Realize | 65.60% | all coordinator/repair/loop/SEH logic present; x87/local temp/register layout differs |
 | 0x10004810 | SHIP::AdvancedExecute | 38.58% | all player/item/IDF/Move/storm logic + SEH present; reference manual ctor/dtor and stack/register shape differ |
 | 0x100051a0 | SHIP::Move | 27.14% | full normal path + sinking branch + nested SEH present; inlined geometry/raycast locals and stack/register scheduling differ |
@@ -239,7 +241,7 @@ as an excuse to omit logic.
 No byte patches, dummy variables, artificial volatility, inline assembly,
 pragmas or raw pointer arithmetic were used. All source files compile with
 the SP3 toolchain and the accepted/analysis `.text` sizes are identical
-(`0x1651a`).
+(`0x1648a`).
 
 ## Duplicate CRT seed global removed (2026-12-20)
 

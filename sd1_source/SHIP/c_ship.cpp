@@ -85,8 +85,7 @@ dword SHIP::Init(void *apiPtr)
     if (m_explosionHandle == -1)
         m_explosionHandle = (int)m_api->CreateEntityDefault(g_strEntityTypeExplosionX, 34, 0);
 
-    dword coordId = m_api->FindEntityByName(g_strEntityNameCoordinator_0, 0);
-    m_coordinator = (COORDINATOR_API *)m_api->GetEntity(coordId);
+    m_coordinator = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName(g_strEntityNameCoordinator_0, 0));
     m_spawnSettleCounter = 0;
 
     SHIP_GAME_INFO_LAYOUT *env = (SHIP_GAME_INFO_LAYOUT *)m_api->GetGameConfig();
@@ -1267,9 +1266,7 @@ int SHIP::LoadDef()
                 {
                     entity->m_flags |= 1;
                     entity->m_meshHandle = (dword)-1;
-                    entity->m_radius =
-                        m_renderService->GetBounds(DwordBitsToFloat((dword)-1), PointerBitsToFloat(&entity->m_maxX),
-                                                   PointerBitsToFloat(&entity->m_minX));
+                    entity->m_radius = m_renderService->GetBounds((dword)-1, &entity->m_maxX, &entity->m_minX);
                     entity->unk_128 = 0;
                     entity->unk_12C = 0;
                     entity->unk_130 = 0;
@@ -1281,9 +1278,8 @@ int SHIP::LoadDef()
                 {
                     entity->m_meshHandle = m_api->LoadResourceByName(1, rec->m_name);
                     entity->m_flags = 27;
-                    entity->m_radius = m_renderService->GetBounds(DwordBitsToFloat(entity->m_meshHandle),
-                                                                  PointerBitsToFloat(&entity->m_maxX),
-                                                                  PointerBitsToFloat(&entity->m_minX));
+                    entity->m_radius =
+                        m_renderService->GetBounds(entity->m_meshHandle, &entity->m_maxX, &entity->m_minX);
                     entity->unk_128 = 0;
                     entity->unk_12C = 0;
                     entity->unk_130 = 0;
@@ -1318,9 +1314,8 @@ int SHIP::LoadDef()
                             }
                         }
                     }
-                    entity->m_radius = m_renderService->GetBounds(DwordBitsToFloat(entity->m_meshHandle),
-                                                                  PointerBitsToFloat(&entity->m_maxX),
-                                                                  PointerBitsToFloat(&entity->m_minX));
+                    entity->m_radius =
+                        m_renderService->GetBounds(entity->m_meshHandle, &entity->m_maxX, &entity->m_minX);
                     entity->unk_128 = 0;
                     entity->unk_12C = 0;
                     entity->unk_130 = 0;
