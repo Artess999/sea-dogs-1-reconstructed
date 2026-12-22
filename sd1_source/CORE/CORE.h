@@ -566,7 +566,7 @@ public:
     dword GetLocationText(CORE_LOCATION *loc, char *out);    // 0x1000C420
     int SetPause(int pause);                                 // 0x1000C690
     int UpdateLoadingScreen();                               // 0x1000C810
-    int SaveAuto();                                          // 0x1000C950
+    void SaveAuto();                                         // 0x1000C950
     void CheckMarques();                                     // 0x1000CB40
     int ProcessPacket(CORE_PACKET *packet);                  // 0x10004D40 body
     int ProcessMessage3(dword msg, dword wParam, dword lParam);  // 0x10004680 body

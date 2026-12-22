@@ -1164,18 +1164,18 @@ int LCORE::UpdateLoadingScreen()
 // 0x1000C950: SaveAuto.
 // ---------------------------------------------------------------------------
 
-int LCORE::SaveAuto()
+void LCORE::SaveAuto()
 {
     unk_994 = 0;
     CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
     if (!env)
-        return 0;
+        return;
     if (!(env->flags & 0x20) || m_mode)
-        return 0;
+        return;
     if (!strlen(m_slots[0].name))
-        return 0;
+        return;
     if (m_slots[0].iface->FindEntityByName(g_dialogTerminalAutoSaveCheckName, 0) > 0)
-        return 0;
+        return;
     m_api->DestroyCore(m_slots[1].handle);
     int h = m_api->CreateCore(0);
     m_slots[1].handle = h;
@@ -1199,7 +1199,7 @@ int LCORE::SaveAuto()
     }
     m_screenTexture = m_renderer->CreateSprite((RECT *)fullRect);
     if (m_screenTexture >= 0)
-        m_renderer->DrawSpriteBlend(0, -2, m_screenTexture, (RECT *)fullRect, (RECT *)fullRect, 0);
+        m_renderer->DrawSpriteBlend(0, m_screenTexture, -2, (RECT *)fullRect, (RECT *)fullRect, 0);
     if (m_screenTexture >= 0)
     {
         RECT rc;
@@ -1212,7 +1212,6 @@ int LCORE::SaveAuto()
         m_renderer->GetSpriteRect(m_screenTexture, &uv);
         m_renderer->DrawSpriteBlend(0, tex, m_screenTexture, &rc, &uv, 0);
         m_renderer->SaveScreenTga(tex, g_autoSaveThumbnailPath);
-        return m_renderer->ReleaseSprite(tex);
+        m_renderer->ReleaseSprite(tex);
     }
-    return 0;
 }

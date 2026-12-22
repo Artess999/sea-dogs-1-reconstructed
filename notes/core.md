@@ -17,9 +17,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 79.44% / Progress 79.44%**
+  - **Accuracy 79.50% / Progress 79.50%**
   - **49 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14d8a` bytes on
+- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14d7a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -199,7 +199,7 @@ Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 `UpdateExperience` 79.61, `SaveDialogFiles` 80.50, `TakeItem` 81.13,
 `ResolveText` 81.82, `SetChildSlot` 82.93, `CORE_DIALOG::Load` 84.80,
 `ParseLocation` 85.13, `Tick` 87.57, `SetStatusMessage` 88.81,
-`LoadRecord` 90.60, `SaveAuto` 91.21,
+`LoadRecord` 90.60, `SaveAuto` 98.00,
 `ClearGameData` 93.94,
 `CORE_WriteChunk` 97.52,
 `__DllMainCRTStartup@12` 97.26) remain short of
@@ -464,3 +464,28 @@ decorated symbol `?RemoveChild@CORE_PLAYER@@QAEHPAV1@@Z` confirms `int
 __thiscall CORE_PLAYER::RemoveChild(CORE_PLAYER *)`; no reference DLL/trace
 string mentions `RemoveChild`, so the semantic parameter name `child` is kept.
 `datacmp` stays 462 variables MATCH / 0 issues and `verexp` stays empty.
+
+## LCORE::SaveAuto functional identity, naming and residue (2026-12-22)
+
+REA IDA/Ghidra at `0x1000C950` confirms the full body: clear `+0x994`, fetch
+the `CORE_ENV` from `m_api->GetGameConfig()`, reject null env, missing
+`flags & 0x20`, `m_mode`, empty `m_slots[0].name` and a `dialog_terminal`
+entity; destroy/create the second core slot and copy `"empty"` into its name;
+`SaveGame("resource\\saves\\autosave.sav")`; capture the full screen sprite;
+then create the 116x89 thumbnail sprite, copy its rect, blend it,
+`SaveScreenTga("resource\\saves\\autosave.tga")` and release it. The reference
+never sets a return value (no `xor eax,eax` on any exit), so the canonical
+signature is `void LCORE::SaveAuto()` (`?SaveAuto@LCORE@@QAEXXZ`); the old
+`int` declaration emitted a separate zeroing epilogue and a second epilogue
+block (91.21). The first `DrawSpriteBlend` call had its middle arguments
+swapped; the reference push order is `(0, m_screenTexture, -2, ...)`.
+The row is now 98.00%: the only remaining diff is the order of five prologue
+instructions (`push esi`, `mov ecx,[ebx+84]`, `xor ebp,ebp`, `push edi`,
+`mov [ebx+994],ebp`). VC6 `/Ow` (assume cross-function aliasing) changes the
+store/call alias edge and reproduces the exact reference order (100.00%), but
+enabling `/Ow` on the whole CORE target drops CORE Accuracy 79.50 -> 79.34
+(6 rows improve, 8 regress), so the target flags stay without `/Ow` and this
+is a pure compiler ordering residue. Naming recheck: no reference DLL or trace
+string mentions `SaveAuto`; the semantic name and no-argument signature are
+kept and both callers ignore the result. `datacmp` stays 462 variables MATCH /
+0 issues and `verexp` stays empty.
