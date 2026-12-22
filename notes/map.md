@@ -1,5 +1,26 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## Sea-map open fix (2026-12-22)
+
+Selecting `Карта` in the sea command bar now opens `CMainMap` without the
+`Destructor DST<10000` error box. Two functional bugs were fixed:
+
+- `MAP_PATH` language (`$`) expansion in `2_path.cpp` wrote the result through
+  `dest` while `dest == src`, so `GetKey` cleared every value to empty. The
+  helper now expands into a local 0x400-byte buffer and copies it back;
+  `MAP_PATH::GetKey` rows improved 47.83% -> 80.40% and 56.54% -> 81.69%.
+- `CMainMap::LoadIslands` parsed `map_cell = "%d,%d,%d"` into two discarded
+  locals instead of `island->mapCell`, `island->flagX`, `island->flagY`; the
+  island flags were therefore drawn at (0,0) and clipped. The parsed values now
+  populate `flagX`/`flagY` (matching reference `0x10003504..0x10003535`), and
+  the live map screen matches the original layout and flags.
+
+Verified live against `backup/MODULES` from the Highrock sea save: Enter opens
+the command bar, Enter on `Карта` loads the map screen with the same islands,
+flags, panel labels and date as the original. Current local `reccmp --nolib`
+report: Accuracy **80.47%**, Progress **79.66%**, Implemented **197 / 199**
+(`CMainMap::LoadIslands` 45.68%, `MAP_PATH::GetKey` 80.40/81.69%).
+
 ## Target / build configuration
 
 - Target `MAP`, DLL, reference `ref/MODULES/MAP.dll`.

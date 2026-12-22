@@ -434,10 +434,8 @@ void CMainMap::LoadIslands()
                     sscanf(list, g_islandActiveFormat, &island->active);
                     list = MapFindToken(list, g_islandListDelim);
                 }
-                int extra1 = 0;
-                int extra2 = 0;
                 sscanf(m_idf.FindField(index, g_islandMapCellParseKey), g_islandMapCellParseFormat, &island->mapCell,
-                       &extra1, &extra2);
+                       &island->flagX, &island->flagY);
                 const char *cls = m_idf.FindField(index, g_islandClassFieldKey);
                 if (cls)
                     strcpy(island->className, cls);

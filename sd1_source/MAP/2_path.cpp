@@ -149,29 +149,32 @@ void MAP_PATH::ResolveApp(const char *app, char *source)
 
 static void ExpandLanguage(MAP_PATH *path, char *dest, const char *src)
 {
-    dest[0] = 0;
+    char expanded[0x400];
+    expanded[0] = 0;
     unsigned int outIndex = 0;
-    unsigned int inIndex = 0;
     if (!src)
         return;
-    if (strlen(src) != (unsigned int)-1)
+    unsigned int inIndex = 0;
+    if (strlen(src) + 1 != 0)
     {
         do
         {
             char ch = src[inIndex];
             if (ch == '$')
             {
-                strcat(dest, path->m_language);
-                outIndex = (unsigned int)strlen(dest);
+                strcat(expanded, path->m_language);
+                outIndex = (unsigned int)strlen(expanded);
+                expanded[outIndex] = 0;
             }
             else
             {
-                dest[outIndex++] = ch;
+                expanded[outIndex++] = ch;
+                expanded[outIndex] = 0;
             }
-            dest[outIndex] = 0;
             ++inIndex;
-        } while (inIndex <= (unsigned int)strlen(src));
+        } while (inIndex < (unsigned int)strlen(src) + 1);
     }
+    strcpy(dest, expanded);
 }
 
 void MAP_PATH::GetLocalized(char *buffer, char *key)
