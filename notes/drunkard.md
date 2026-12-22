@@ -1,26 +1,26 @@
 # drunkard - tavern drunkard entity (first pass)
 
-Status: **IN PROGRESS** (2026-12-16). First pass complete: **28/28**
+Status: **IN PROGRESS**. First pass complete: **28/28**
 catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **25 variables / 0 issues**;
 `verexp` empty; all five vtables **100%**; PE structural audit clean in the
-module range. 23 function rows are exact 100.00%; five rows are compiler
+module range. 24 function rows are exact 100.00%; four rows are compiler
 register/scheduling/stack-colour residues with every reference operation,
-call, branch and store present: `DRUNKARD::Init` **98.75**,
-`DRUNKARD::ProcessMessage` **66.92**, `DRUNKARD::Execute` **66.76**,
-`DRUNKARD::LoadAnimSet` **83.99**, `DRUNKARD_FILE::Open` **94.44**.
+call, branch and store present: `DRUNKARD::ProcessMessage` **68.55**,
+`DRUNKARD::Execute` **66.76**, `DRUNKARD::LoadAnimSet` **83.99**,
+`DRUNKARD_FILE::Open` **94.44**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.82%**, Progress **96.82%**, Implemented **28 / 28** (`function_count` 28) |
-| exact function rows | **23 / 28** at 100.00%; five open rows listed below |
+| `reccmp --nolib` | Accuracy **96.92%**, Progress **96.92%**, Implemented **28 / 28** (`function_count` 28) |
+| exact function rows | **24 / 28** at 100.00%; four open rows listed below |
 | `reccmp-datacmp --all --verbose` | **25 variables, 0 issues**, all 25 module string-array GLOBAL markers MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%** (`0x100090c0` `DRUNKARD_BASE`, `0x100090ec` `Entity`, `0x10009110` `DRUNKARD`, `0x1000913c` `DRUNKARD_MIDDLE`, `0x10009168` `DRUNKARD_FILE`) |
-| `build_debug_vc6.py` | `.text 0x7d2c bytes on both sides` |
-| `.text` | ref **0x7d1c**, accepted/analysis **0x7d2c** (+0x10) |
+| `build_debug_vc6.py` | `.text 0x7d4c bytes on both sides` |
+| `.text` | ref **0x7d1c**, accepted/analysis **0x7d4c** (+0x30) |
 | `.rdata` | ref **0xa21**, accepted **0xa31** (+0x10), analysis **0xa51** (+0x20 debug directory) |
 | `.data` | ref **0x2418**, accepted/analysis **0x2338** (-0xe0); module data block **0x1f6 bytes byte-identical** at ref `0x1000a034` / ours `0x1000a030` (-4 CRT prefix shift); difference is CRT/library closure data (see below) |
 | `.reloc` | ref **0x8a0**, accepted/analysis **0x832** (-0x6e) |
@@ -69,7 +69,7 @@ base 0x100010c0 `?Realize@DRUNKARD_BASE@@UAEKK@Z` (both base `Realize` and
 | 0x10001140 | 8 | `DRUNKARD_BASE::f4`: `mov eax,1; ret 8` | `?f4@DRUNKARD_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | 58 | `CreateEntity`: `new DRUNKARD` (`0x2333C`), inlined ctor stores | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001190 | 49 | `DRUNKARD` scalar deleting destructor (destroys file member/fields, deletes if flag) | `??_EDRUNKARD@@UAEPAXI@Z` | 100 |
-| 0x100011d0 | 280 | `DRUNKARD::Init`: VAPI contexts 2/3, screen size, flags 0x1B, queue clear, `srand(GetTickCount())` | `?Init@DRUNKARD@@UAEKPAX@Z` | 98.75 |
+| 0x100011d0 | 280 | `DRUNKARD::Init`: VAPI contexts 2/3, screen size, flags 0x1B, queue clear, `srand(GetTickCount())` | `?Init@DRUNKARD@@UAEKPAX@Z` | 100 |
 | 0x100012f0 | 1005 | `DRUNKARD::ProcessMessage`: type `0x7E9` model load/anim service/4 frame arrays; `0x2380/0x238C`/`0x2381/0x2397` mode | `?ProcessMessage@DRUNKARD@@UAEKPAUMESSAGE@@@Z` | 68.55 |
 | 0x100016e0 | 5 | `DRUNKARD::f5` (`ret 0C`, 0) | `?f5@DRUNKARD@@UAEKKKK@Z` | 100 |
 | 0x100016f0 | 1201 | `DRUNKARD::Realize`: 32 ms accumulator, 15-slot animation queue, weighted random choice, frame advance, btl1/btl2/mug1/mug2 visibility flags, service `v23` | `?Realize@DRUNKARD@@UAEKK@Z` | 66.76 |
@@ -159,7 +159,7 @@ defines the complete 0x2333C object layout.
   This corresponds to the Rich `LIB-DIFF` (ref-only LNK 5.12 entry
   `0x0c1c7b`) and the different CRT closure; our module data block itself
   matches exactly.
-- `.text` is `0x7d2c` vs reference `0x7d1c` (+0x10). Our PDB places
+- `.text` is `0x7d4c` vs reference `0x7d1c` (+0x30). Our PDB places
   `Execute`/`f5` before `ProcessMessage` compared with the reference layout;
   all 28 module bodies and all calls are present, and `build_debug_vc6.py`
   confirms accepted/analysis `.text` parity.
@@ -217,33 +217,33 @@ defines the complete 0x2333C object layout.
     current single `float f = (float)frame;` before the branch (66.76).
   - `Open`: combining the null-file and `ReadFile` failures with `||` scored
     82.96; keeping separate `if` returns is the current 94.44 form.
-  - `Init`: moving `memset(m_queue, ...)` ahead of the scalar assignments
-    scored 97.50 and was reverted; current order is `m_accum=0;
-    m_22448=1; memset(...)` (98.75).
+  - `Init`: clearing the queue through the explicit 17-entry loop
+    (`m_queue[queueIndex] = 0`) is idiom-lowered by VC6 to `rep stosd` with
+    the reference schedule (`lea edi` before `mov ecx,0x11` / `xor eax,eax`);
+    the `memset` form scheduled `lea edi` after those setup instructions.
+  - `ProcessMessage`: aligning the `GetBounds` call with the shared
+    `SERVICE::GetBounds(dword, float *, float *)` signature (passing the
+    `target->m_boundsB`/`m_boundsA` pointers) restores the row to **68.55**.
 
 ## Residues (functional identity, tie-break differences)
 
 No missing handler, body, call, loop or store remains in any of these rows;
 the differences are VC6 scheduler/register-allocator/spill choices.
 
-1. **`DRUNKARD::Init` 98.75** (ref 80 ins / 280 B / 8 calls; ours 80 / 280 /
-   8, instruction-mnemonic multiset identical). One schedule swap around
-   `lea edi` versus `mov ecx`/`xor eax` in the queue clear; relocation/register
-   placement differs only by scheduling.
-2. **`DRUNKARD::ProcessMessage` 68.55** (ref 267 ins / 1005 B / 10 calls;
+1. **`DRUNKARD::ProcessMessage` 68.55** (ref 267 ins / 1005 B / 10 calls;
    ours 264 / 1010 / 10). All message handling, type `0x7E9` case, all 10
    calls, four frame name comparisons (`btl1`/`btl2`/`mug1`/`mug2`), typed
    payload cursor, target writes and mode transitions are present. Differences
    are register allocation, stack frame offsets, tail materialization and
    instruction scheduling; mnemonic counts differ modestly (`add` 12 vs 13,
    `cmp` 7 vs 6, `lea` 12 vs 10, `mov` 136 vs 135, `xor` 9 vs 7).
-3. **`DRUNKARD::Realize` 66.76** (ref 348 ins / 1201 B / 10 calls; ours
+2. **`DRUNKARD::Realize` 66.76** (ref 348 ins / 1201 B / 10 calls; ours
    335 / 1149 / 10). All mode branches, weighted random loops, queue/frame
    logic, eight visibility-flag loops, service `v23` and `target->m_E4`
    stores are present. Remaining differences are global register/stack-slot
    coloring, `~2` mask hoisting, stack frame (`0xc` vs ref `0x14`),
    `fild` placement and loop-shape scheduling.
-4. **`DRUNKARD::LoadAnimSet` 83.99** (ref 545 ins / 2160 B / 18 calls; ours
+3. **`DRUNKARD::LoadAnimSet` 83.99** (ref 545 ins / 2160 B / 18 calls; ours
    579 / 2244 / 20). Path stripping, both file opens, character lookup,
    `_strcmpi`, 45x45 name table search, four `sscanf` field parses, weight
    sum and error box are all present. Reference spills `this` at frame
@@ -254,7 +254,7 @@ the differences are VC6 scheduler/register-allocator/spill choices.
    (ecx=2), and `strcmp`/`strlen` operations otherwise compile to inline
    `repe cmpsb`/`repne scasb` forms as in the reference; the register/slot
    rotation and word-compare choice keep the row below exact.
-5. **`DRUNKARD_FILE::Open` 94.44** (ref 71 ins / 198 B / 4 calls; ours 73 /
+4. **`DRUNKARD_FILE::Open` 94.44** (ref 71 ins / 198 B / 4 calls; ours 73 /
    201 / 4). Same CreateFile/SetFilePointer/ReadFile/LoadIndex sequence and
    four calls. The reference merges the second null-handle check and
    ReadFile failure into one cold `return 0` block (`xor eax,eax`); our
@@ -263,7 +263,7 @@ the differences are VC6 scheduler/register-allocator/spill choices.
 
 ## Doubts / follow-ups
 
-- Achieving 100% on the five residue rows would require matching VC6's
+- Achieving 100% on the four residue rows would require matching VC6's
   register/scheduling tie-breaks by further source permutation; the current
   rows have complete behavior and all reference calls/operations, so this is
   recorded as residue rather than unfinished logic. `ProcessMessage`,

@@ -62,7 +62,8 @@ dword DRUNKARD::Init(void *api)
 
     m_accum = 0;
     unk_22448 = 1;
-    memset(m_queue, 0, sizeof(m_queue));
+    for (int queueIndex = 0; queueIndex < 17; ++queueIndex)
+        m_queue[queueIndex] = 0;
     m_slot = 0;
     unk_224E0 = (dword)-1;
     m_active = 0;
@@ -111,9 +112,7 @@ dword DRUNKARD::ProcessMessage(LPBYTE pData)
                 m_animObject = m_api->LoadResourceByName(1, m_modelName);
                 target->m_animHandle = m_animObject;
                 target->flags |= 0x802;
-                target->m_boundsRadius =
-                    m_service->GetBounds(reinterpret_cast<const float &>(m_animObject),
-                                         PointerBitsToFloat(target->m_boundsB), PointerBitsToFloat(target->m_boundsA));
+                target->m_boundsRadius = m_service->GetBounds(m_animObject, target->m_boundsB, target->m_boundsA);
                 target->unk_128[0] = 0.0f;
                 target->unk_128[1] = 0.0f;
                 target->unk_128[2] = 0.0f;
