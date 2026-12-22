@@ -55,8 +55,8 @@ int KeyControlsWindow::Create()
 
     RECT overlayRect;
     overlayRect.left = 0;
-    overlayRect.top = 0;
     overlayRect.right = 1;
+    overlayRect.top = 0;
     overlayRect.bottom = 1;
     m_overlaySurface = CreateTrackedSurface(&overlayRect);
 
@@ -79,14 +79,14 @@ int KeyControlsWindow::Create()
     char Buffer[256];
     int i = 0;
     MENU_UI_SLOT *title = &m_titles[0];
-    do
+    while (i < 0x40)
     {
         sprintf(Buffer, g_strTitleD_2, i);
         if (!ParseTextFormatSlot(g_strKeyControls_9, Buffer, m_backgroundSurface, title))
             break;
         ++i;
         ++title;
-    } while (i < 0x40);
+    }
 
     return BuildControls();
 }
