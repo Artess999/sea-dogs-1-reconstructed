@@ -208,21 +208,20 @@ void MAP_PATH::GetText(char *text)
         ResolveTemplate(text);
         strcpy(m_value, text);
         text[0] = 0;
-        unsigned int readPos = 0;
         unsigned int writePos = 0;
+        unsigned int readPos = 0;
         do
         {
             if (m_value[readPos] == '\\' && m_value[readPos + 1] == 'n')
             {
-                text[writePos] = '\n';
+                text[writePos++] = '\n';
                 readPos += 2;
             }
             else
             {
-                text[writePos] = m_value[readPos];
+                text[writePos++] = m_value[readPos];
                 readPos += 1;
             }
-            ++writePos;
         } while (readPos < strlen(m_value));
         text[writePos] = 0;
     }

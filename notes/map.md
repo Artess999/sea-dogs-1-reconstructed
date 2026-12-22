@@ -290,7 +290,6 @@ folded empty-body symbol naming. Key groups:
 | 82.61% | 0x100117b0 | MAP_UI_MANAGER::UiBringToFront |
 | 84.21% | 0x100107e0 | CScrollBar::SetScrollPos |
 | 85.00% | 0x100116a0 | MAP_UI_MANAGER::UiMouseMove |
-| 85.22% | 0x1000eb20 | MAP_PATH::GetText |
 | 87.50% | 0x10010b20 | MapLoadImage |
 | 89.13% | 0x1000fd40 | MAP_FONT::~MAP_FONT |
 | 89.36% | 0x10008f00 | CMainMap::PressExit |
@@ -372,3 +371,18 @@ symbol `?GetGoods@MAP_PLAYER@@QAEHPBD@Z` confirms `int __thiscall
 MAP_PLAYER::GetGoods(const char *)`; no reference DLL/trace string mentions
 `GetGoods`, so the semantic parameter name `name` and exact signature are
 kept.
+
+## MAP_PATH::GetText functional identity and naming recheck (2026-12-22)
+
+REA IDA/Ghidra at `0x1000EB20` (`0x1000EB20..0x1000EBA5`, 133 bytes) confirms
+the complete body: if `text` is non-null, call `ResolveTemplate(text)`, copy
+`text` into `m_value` (`+0x100`), clear `text[0]`, then walk `m_value[readPos]`
+converting the `\n` two-byte sequence to newline and copying the remaining
+bytes to `text[writePos++]` until `readPos < strlen(m_value)`, finally
+terminating `text[writePos]`. Moving the post-write increment into each branch
+and declaring `writePos` before `readPos` reproduces the reference's two branch
+increments and initial register/instruction schedule; the row is now 100.00%
+and `datacmp` remains 0 issues. Naming recheck: the canonical decorated symbol
+`?GetText@MAP_PATH@@QAEXPAD@Z` confirms `void __thiscall MAP_PATH::GetText(char *)`;
+no reference DLL/trace string mentions this method (`GetTextExtentPoint32A` is
+the unrelated GDI import), so the semantic parameter name `text` is kept.
