@@ -445,3 +445,23 @@ and both call operands resolve identically. Naming recheck: the reference string
 decorated symbol `?LoadAnchors@CMainMap@@QAEXXZ` confirms
 `void __thiscall CMainMap::LoadAnchors(void)`; no parameter list or name change
 is needed.
+
+## MAP_PATH::GetRectKey functional identity and naming recheck (2026-12-22)
+
+REA IDA at `0x1000EBE0` (`0x1000EBE0..0x1000ED4C`, 367 bytes) confirms the
+complete body: the inlined `GetKey(app, key)` loads `m_value` (`+0x100`) via
+`GetPrivateProfileStringA(app, key, g_empty2, out, 0x400, m_path)`, calls
+`ResolveTemplate(out)` and `ResolveApp(app, out)`, then the inlined
+`ExpandLanguage` expands `m_language` (`+0x600`) into a local `0x400` buffer
+and copies it back with `strcpy`, followed by `sscanf("%d,%d,%d,%d", ...)` and
+the four float-scaled `(int)` stores. Making `ExpandLanguage` `static __inline`
+keeps the reference's full inline at all callers (the body is at the VC6
+auto-inline size threshold when out of line), and the `g_empty2` marker at
+`0x10055A48` resolves the `lpDefault` operand; `GetRectKey` is now 100.00%
+(exact 367-byte body match) and `GetKey(char const *, char const *)` /
+`GetPointKey` also reach 100.00%. `datacmp` remains 0 issues (683 variables).
+Naming recheck: the canonical decorated symbol
+`?GetRectKey@MAP_PATH@@QAEXPBD0PAHMM@Z` confirms `void __thiscall
+MAP_PATH::GetRectKey(const char *, const char *, int *, float, float)`; no
+reference string mentions `GetRectKey` or `ExpandLanguage`, so the semantic
+parameter names are kept.

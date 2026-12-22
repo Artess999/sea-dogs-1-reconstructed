@@ -147,7 +147,7 @@ void MAP_PATH::ResolveApp(const char *app, char *source)
     strcpy(source, destination);
 }
 
-static void ExpandLanguage(MAP_PATH *path, char *dest, const char *src)
+static __inline void ExpandLanguage(MAP_PATH *path, char *dest, const char *src)
 {
     char expanded[0x400];
     expanded[0] = 0;
