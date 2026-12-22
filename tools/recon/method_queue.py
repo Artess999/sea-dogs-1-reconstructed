@@ -241,9 +241,13 @@ def mark(queue_path: Path, target_id: str, taken: bool = True) -> dict:
     raise QueueError(f"no queue item with id {target_id!r}")
 
 
-def take_next(queue_path: Path) -> dict:
+def take_next(queue_path: Path, claims: dict[str, float] | None = None) -> dict:
     """Mark the first untaken item as taken and return it."""
     queue = load_queue(queue_path)
+    if claims:
+        for item in queue["items"]:
+            if item["id"] in claims and not item.get("done", False):
+                item["taken"] = True
     item = next_item(queue)
     if item is None:
         raise QueueError("no untaken method in the queue")
@@ -292,11 +296,53 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+CLAIM_TTL_SECONDS = 4 * 60 * 60
+
+
+def queue_state_path(queue_path: Path, suffix: str) -> Path:
+    digest = hashlib.sha1(str(queue_path.resolve()).encode("utf-8")).hexdigest()[:16]
+    return Path(tempfile.gettempdir()) / f"sd1-method-queue-{digest}{suffix}"
+
+
+def load_claims(queue_path: Path) -> dict[str, float]:
+    path = queue_state_path(queue_path, ".claims")
+    try:
+        document = json.loads(path.read_text(encoding="utf-8"))
+    except (FileNotFoundError, OSError, ValueError):
+        return {}
+    if not isinstance(document, dict):
+        return {}
+    now = time.time()
+    claims: dict[str, float] = {}
+    for key, value in document.items():
+        if (
+            isinstance(key, str)
+            and isinstance(value, (int, float))
+            and now - value < CLAIM_TTL_SECONDS
+        ):
+            claims[key] = float(value)
+    return claims
+
+
+def save_claims(queue_path: Path, claims: dict[str, float]) -> None:
+    path = queue_state_path(queue_path, ".claims")
+    temporary = path.with_name(path.name + ".tmp")
+    try:
+        temporary.write_text(
+            json.dumps(claims, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+        )
+        os.replace(temporary, path)
+    except OSError:
+        try:
+            temporary.unlink()
+        except OSError:
+            pass
+
+
 @contextlib.contextmanager
 def queue_lock(queue_path: Path, timeout: float = 60.0):
     """Serialize queue read-modify-write operations across parallel sessions."""
-    digest = hashlib.sha1(str(queue_path.resolve()).encode("utf-8")).hexdigest()[:16]
-    lock_path = Path(tempfile.gettempdir()) / f"sd1-method-queue-{digest}.lock"
+    lock_path = queue_state_path(queue_path, ".lock")
     handle = open(lock_path, "a+b")
     try:
         if handle.tell() == 0:
@@ -342,6 +388,12 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
     try:
         with queue_lock(queue_path):
             if args.command == "refresh":
+                previous = load_queue(queue_path)
+                claims = load_claims(queue_path)
+                now = time.time()
+                for previous_item in previous.get("items", []):
+                    if previous_item.get("taken") and not previous_item.get("done"):
+                        claims.setdefault(previous_item["id"], now)
                 reports_dir = args.reports or (base / "reports" / "reccmp")
                 queue = refresh(
                     reports_dir,
@@ -349,23 +401,49 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
                     canonical_modules(base),
                     matching=args.matching,
                 )
+                for item in queue["items"]:
+                    if item["id"] in claims:
+                        if item.get("done"):
+                            claims.pop(item["id"], None)
+                        else:
+                            item["taken"] = True
+                write_queue(queue_path, queue)
+                save_claims(queue_path, claims)
                 print(
                     f"{len(queue['items'])} methods below 100 "
                     f"({queue['metric']}) -> {queue_path}"
                 )
             elif args.command == "next":
-                item = next_item(load_queue(queue_path))
+                queue = load_queue(queue_path)
+                claims = load_claims(queue_path)
+                for item in queue["items"]:
+                    if item["id"] in claims and not item.get("done", False):
+                        item["taken"] = True
+                item = next_item(queue)
                 if item is None:
                     print("no untaken method in the queue")
                     return 1
                 print(format_item(item))
             elif args.command == "take-next":
-                print(format_item(take_next(queue_path)))
+                claims = load_claims(queue_path)
+                item = take_next(queue_path, claims)
+                claims[item["id"]] = time.time()
+                save_claims(queue_path, claims)
+                print(format_item(item))
             elif args.command == "mark":
                 item = mark(queue_path, args.item_id, taken=not args.untaken)
+                claims = load_claims(queue_path)
+                if item["taken"]:
+                    claims[item["id"]] = time.time()
+                else:
+                    claims.pop(item["id"], None)
+                save_claims(queue_path, claims)
                 print(f"{item['id']} taken={str(item['taken']).lower()}")
             elif args.command == "done":
                 item = mark_done(queue_path, args.item_id)
+                claims = load_claims(queue_path)
+                claims.pop(item["id"], None)
+                save_claims(queue_path, claims)
                 print(f"{item['id']} done={str(item['done']).lower()}")
     except QueueError as error:
         print(f"method_queue: {error}", file=sys.stderr)
