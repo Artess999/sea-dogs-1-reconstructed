@@ -42,12 +42,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1563a bytes on both sides` |
+| `build_debug_vc6.py` `.text` parity | `0x1562a bytes on both sides` |
 | reccmp Accuracy | **87.83%** |
 | reccmp Progress | **87.83%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 110 of 196 |
+| perfect function rows | 111 of 196 |
 | vtables | 10/10, **100% match** (`RansackIdf`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **711 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -276,8 +276,8 @@ slots. Largest remaining causes:
   `nullsub_1`; our build keeps the call symbol/empty body distinct.
 - `__DllMainCRTStartup@12` 97.26%: paired CRT entry, two `__pRawDllMain`
   operand-name mismatches; left as the automatic CRT entry row.
-- `RansackIdf::FindRecord` 99.10%, `RansackParseFormat` 99.69%: single
-  instruction-order / store-order residues.
+- `RansackParseFormat` 99.69%: single instruction-order / store-order
+  residue.
 - Remaining sub-75 rows (`RansackTextPanel::InputChar` 76.19%,
   `RansackShipExchange::UpdateShipInfo` 76.26%, `RansackWorld::LoadItems`
   76.52%, `RansackEntity::f4` 77.33%, `RansackTransfer::AdjustItem` 78.02%,
@@ -376,6 +376,5 @@ slots. Largest remaining causes:
 | 96.47% | 0x1000ecf0 | RANSACK_UI_MANAGER::UiUpdate |
 | 97.25% | 0x1000b3d0 | RansackTextPanel::Update |
 | 97.26% | 0x1000f9bd | __DllMainCRTStartup@12 |
-| 99.10% | 0x10001520 | RansackIdf::FindRecord |
 | 99.69% | 0x100031e0 | RansackParseFormat |
 </details>

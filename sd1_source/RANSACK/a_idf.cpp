@@ -136,8 +136,6 @@ int RansackIdf::LoadRecord(int index)
 int RansackIdf::FindRecord(const char *field, const char *value)
 {
     m_lastFindRecord = 0;
-    if (!m_recordCount)
-        return -1;
     for (dword i = 0; i < (dword)m_recordCount; ++i)
     {
         LoadRecord((int)i);
