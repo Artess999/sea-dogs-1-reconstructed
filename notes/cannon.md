@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-22). Second pass complete: **70/70**
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **212 variables / 0 issues**; `verexp` empty; all **5 vtables
-100%**; PE structural audit clean in the module range. **54 / 70** function
-rows are raw 100%; the remaining 16 rows are compiler/source-shape residues
+100%**; PE structural audit clean in the module range. **55 / 70** function
+rows are raw 100%; the remaining 15 rows are compiler/source-shape residues
 (register allocation, stack-slot colouring, branch scheduling, x87 spill
 order, and cursor/reader local layout). The target remains IN PROGRESS until
 reccmp closure.
@@ -26,8 +26,8 @@ Second pass (2026-12-19) focused on the low source-shape rows:
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.39%**, Progress **92.39%**, Implemented **100.00% (70 / 70)** |
-| exact rows | **54 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 16 open rows listed below |
+| `reccmp --nolib` | Accuracy **92.55%**, Progress **92.55%**, Implemented **100.00% (70 / 70)** |
+| exact rows | **55 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 15 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **212 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `CANNON_BASE` `0x100110c8` (11 slots), `Entity` `0x100110f4` (9), `CANNON` `0x10011514` (11), `CANNON_IDF` `0x10011624` (2), `CANNON_LIGHT` `0x1001162c` (1); no `CANNON_WORLD` vtable |
@@ -50,7 +50,10 @@ The 145 LIBRARY markers are the inventory library bodies plus the explicit
 `0x1000931c __DllMainCRTStartup@12` marker; `--check-catalogue` lists only
 library/EH non-module markers in its review list.
 
-Exact rows (54): the first-pass 29 plus `CANNON_LIGHT::Launch`/`Update`,
+Exact rows (55): the first-pass 29 plus `CANNON::UnloadCannons` (the shared
+loop counter is named `idx` so VC6's name-hash local ordering places `idx`,
+`item` and `j` in the reference slots, and the early returns restore the
+reference alternate epilogue), `CANNON_LIGHT::Launch`/`Update`,
 `CANNON_IDF::FindRecord`/`GetField`/
 `LoadRecord`, all seven `CANNON_WORLD::Load*` loaders and `LoadAll`,
 `CANNON_WORLD::FindSkill`, `CANNON::GetBortFromAngle`,
@@ -180,7 +183,7 @@ recompiled PDB) (with the existing
 
 ## Residues (compiler codegen; all statements present)
 
-Current open rows (16), `Accuracy` per row:
+Current open rows (15), `Accuracy` per row:
 
 1. `CANNON::Fire` **30.69** - frame/local layout and inline
    `BearingRaw`/`NormalizeAngle` spill slots; every branch, event, filter
@@ -212,9 +215,7 @@ Current open rows (16), `Accuracy` per row:
     actions match.
 11. `CANNON::isFriend` **86.90** - loop/return register layout; checks and
     friend scan match.
-12. `CANNON::UnloadCannons` **88.48** - loop variable/index stack slots
-    (`item`/loop index swap); timer/reclaim logic matches.
-13. `CANNON::CalculateAllSkills` **92.49** - REA IDA (`ref/rea/ida/CANNON/asm/10004B40.asm`,
+12. `CANNON::CalculateAllSkills` **92.49** - REA IDA (`ref/rea/ida/CANNON/asm/10004B40.asm`,
     0x10004b40, 0x245 bytes) confirms the complete body, both catch funclets
     and every statement/formula/clamp; the canonical name is also the log
     string `"CANNON::CalculateAllSkills()"`. The reference body has no named
@@ -239,7 +240,7 @@ Current open rows (16), `Accuracy` per row:
     `coordination` local store and slot permutation are the only differences.
     Functional identity is complete; residue is the compiler/source-shape
     slot layout only.
-14. `CANNON::LoadCannon` **98.57** - the reference stores the `FindItemIndex`
+13. `CANNON::LoadCannon` **98.57** - the reference stores the `FindItemIndex`
     result into a local (`ammoIndex` at `-0x14`), which is now restored; the
     only remaining diff is the frame size (`sub esp, 0x18` vs `0x14`): one
     unaccessed 4-byte dead-local slot at `-0x18` before the catch
