@@ -105,7 +105,7 @@ struct ABORDAGE_ENTITY
 struct ABORDAGE_SHIP_DATA
 {
     byte unk_000[0x518];  // +0x000 .. +0x517
-    int unk_518;          // +0x518
+    int m_hullMax;        // +0x518 hull hit points
     byte unk_51C[0x10];   // +0x51C .. +0x52B
     int unk_52C;          // +0x52C
     byte unk_530[0x324];  // +0x530 .. +0x853
