@@ -189,11 +189,16 @@ name hash (probes `c1-od-locals-in-name-hash-order`,
 `assign_temp_homes_in_reference_order`) gives each emitted local a frame
 home. Probes with the module flags confirm unreferenced locals inside an EH
 function still reserve frame slots, while used int/pointer/const/reference
-aliases emit stack accesses and cannot reproduce this body. Thus the two
-reference slots are extra dead local declarations in the original source.
-Adding them would violate the AGENTS rule against unused/dummy locals just to
-shift frame allocation; the clean source remains at 98.84% with complete
-functional identity.
+aliases emit stack accesses and cannot reproduce this body. A probe matching
+this function's scopes with two uninitialized unreferenced 4-byte locals
+declared in the loop body before `nameValue` reproduces the reference layout
+exactly (`idf`/`recordIndex`/`nameValue` unchanged, the two dead slots
+between `nameValue` and `e`, `e` shifted by 8, frame `0x222dc`); initializing
+them emits stores, so the original declarations were truly uninitialized.
+Thus the two reference slots are extra dead local declarations in the
+original source. Adding them would violate the AGENTS rule against
+unused/dummy locals just to shift frame allocation; the clean source remains
+at 98.84% with complete functional identity.
 
 Naming recheck: `LoadGoodsWeight` is the canonical reference string
 (`"void LAND_SECTOR::LoadGoodsWeight()"`); it has no parameters and no
