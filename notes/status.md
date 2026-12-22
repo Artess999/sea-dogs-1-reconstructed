@@ -137,7 +137,9 @@ Catalogue/name decisions checked against the reference PE and PDB:
   decision tree; `STATUS_DrawText` first `DrawSpriteBlend` now uses the
   second (2x canvas) sprite `tempSurface`, not `textSurface`;
   `STATUS_UI_WRAPPER::RemoveWidget` scans all widgets and returns the matched
-  index when `m_hover` already equals it; `CScroll::~CScroll` resets
+  index when `m_hover` already equals it; `STATUS_UI_WRAPPER::UpdateAll` is
+  `void` (all call sites ignore EAX and the reference epilogue has no return
+  load), with the catalogue symbol updated to `QAEXXZ`; `CScroll::~CScroll` resets
   `m_enabled = 1`, `m_pageSize = 0`, `m_orientation = 0`; panel destructors
   cache `m_wrapper` in a local pointer before releasing/deleting it. Float
   expressions now load the reference read-only globals (`g_zeroFloat`,

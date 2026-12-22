@@ -258,7 +258,7 @@ public:
                       int callback, int user);
     CScroll *CreateCustomControl(dword id, RECT *rect, int pageSize, int orientation, int user);
     int RemoveWidget(CControl *widget);
-    dword UpdateAll();
+    void UpdateAll();
     dword SetModal(dword modal);
     dword ProcessMessage(POINT *pt, dword msg, dword wParam, dword lParam);
 

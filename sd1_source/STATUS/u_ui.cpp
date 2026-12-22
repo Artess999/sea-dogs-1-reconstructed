@@ -420,12 +420,12 @@ int STATUS_UI_WRAPPER::RemoveWidget(CControl *widget)
 }
 
 // 0x10011550
-dword STATUS_UI_WRAPPER::UpdateAll()
+void STATUS_UI_WRAPPER::UpdateAll()
 {
     if (m_modal)
     {
         m_paused = 1;
-        return (dword)m_modal;
+        return;
     }
     UI_NOTIFY callback = (UI_NOTIFY)m_user;
     if (callback)
@@ -437,7 +437,6 @@ dword STATUS_UI_WRAPPER::UpdateAll()
         m_widgets[i]->Update();
     }
     m_paused = 0;
-    return (dword)m_widgetCount;
 }
 
 // 0x100115B0
