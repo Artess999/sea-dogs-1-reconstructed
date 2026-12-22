@@ -45,8 +45,7 @@ BOOL CBOARDING_IDF::ReadHeader()
         return 0;
     DWORD bytesRead;
     SetFilePointer(m_hFile, 0, NULL, FILE_BEGIN);
-    ReadFile(m_hFile, &unk_0004, 12, &bytesRead, NULL);
-    return 1;
+    return ReadFile(m_hFile, &unk_0004, 12, &bytesRead, NULL);
 }
 
 void CBOARDING_IDF::Close()
