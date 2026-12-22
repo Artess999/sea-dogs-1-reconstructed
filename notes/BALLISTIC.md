@@ -4,17 +4,17 @@ Status: **IN PROGRESS** (2026-12-22). First pass done: **24/24** catalogued
 module bodies implemented and matched, `datacmp` 2 variables / 0 issues
 (`g_textures`, `g_resource` both MATCH), `verexp` empty, all four vtables
 100%, Rich `LIB-DIFF` (five module objects match), PE audit clean in the module
-range. Twenty-one rows are exact (plus the four vtables); the three open rows
+range. Twenty-two rows are exact (plus the four vtables); the two open rows
 are compiler stack/scheduling/register tie-breaks (`BALLISTIC::ProcessMessage`
-65.81, `BALLISTIC::Execute` 71.78, `BALLISTIC_CLOUD::BALLISTIC_CLOUD` 86.14),
-with every reference call, field store, constant and branch present.
-`BALLISTIC::Realize` is exact (100.00).
+65.81, `BALLISTIC::Execute` 71.78), with every reference call, field store,
+constant and branch present. `BALLISTIC::Realize` and
+`BALLISTIC_CLOUD::BALLISTIC_CLOUD` are exact (100.00).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.82%**, Progress **96.82%**, Implemented 24/24 (raw sum 23.237278, effective sum 23.237278; 3 rows below 100) |
+| `reccmp --nolib` | Accuracy **97.40%**, Progress **97.40%**, Implemented 24/24 (raw sum 23.375892, effective sum 23.375892; 2 rows below 100) |
 | `datacmp --all` | 2 variables, 0 issues (`g_textures` MATCH, `g_resource` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% (`0x10007098`, `0x100070c4`, `0x100070e8`, `0x100070fc`) |
@@ -67,7 +67,7 @@ CRT markers.
 | 0x100014b0 | 1081 | `BALLISTIC::ProcessMessage` - type 0x0E payload, coordinator/ship queries, ballistic time, switch type | `?ProcessMessage@BALLISTIC@@UAEKPAUMESSAGE@@@Z` | 65.81 |
 | 0x10001900 | 961 | `BALLISTIC::Execute` - flight integration, trace, collision event/ground fountain, trail | `?Execute@BALLISTIC@@UAEKK@Z` | 71.78 |
 | 0x10001cd0 | 818 | `BALLISTIC::Realize` - sprite/trail/cloud draw batches and render states | `?Realize@BALLISTIC@@UAEJKJ@Z` | 100 |
-| 0x10002010 | 330 | `BALLISTIC_CLOUD::BALLISTIC_CLOUD` - 4 random cloud records (position + 3x3 matrix) | `??0BALLISTIC_CLOUD@@QAE@XZ` | 86.14 |
+| 0x10002010 | 330 | `BALLISTIC_CLOUD::BALLISTIC_CLOUD` - 4 random cloud records (position + 3x3 matrix) | `??0BALLISTIC_CLOUD@@QAE@XZ` | 100 |
 
 Five translation units (`0x0b/8447` x5): `a_base.cpp` (`BALLISTIC_BASE`),
 `b_trail.cpp` (`BALLISTIC_TRAIL`), `c_ballistic.cpp` (`BALLISTIC`, export,
@@ -169,7 +169,11 @@ gates the coordinator bit-1 query; `+0x534` is a 4-char code compared as a dword
   `pos = (cos(a)*r*cos(b), sin(b)*r, sin(a)*r*cos(b))`; then
   `flags = rand()`, `a1 = rand()*0.000028762142f + 0.1f`,
   `a2 = rand()*0.000028762142f + 0.1f`, negated by flags bits 1/2; matrix
-  `[c2*c1, 0, s2*c1, -c2*s1, 0, -s2*s1, 0, 0, 0]`.
+  `[c2*c1, 0, s2*c1, -c2*s1, 0, -s2*s1, 0, 0, 0]`. Source form:
+  records accessed directly as `m_records[i]` (a local record pointer hoists
+  the zero stores before `add esi,0x30`), and the dead spherical azimuth local
+  is reused for the first rotation angle; both are needed for the reference
+  stack-slot order and store interleaving.
 - **Init**: stores `m_api`, null returns 0; gets context-2 `SERVICE`; sets
   `m_flags=0x13`, `m_18=0`, `m_160=-1`, `m_16C=0`; caches `g_textures[0..3]`
   through the service (`cannonball.tf`, `bl_plsm.tf`, `shrapnel.tf`,
@@ -283,15 +287,8 @@ C2 12.00.8447, LINK 6.00.8447, RTM `VC98\LIB`, `/ML /GX-`; target flags
    `hitParam`, two `0.0` doubles, three normal doubles, `m_16C`, `m_id`,
    `double m_198`) and the ground `"ff"`/fountain cleanup path match the
    reference. No missing call, store or handler.
-3. **`BALLISTIC_CLOUD::BALLISTIC_CLOUD` 86.14 (330-byte reference body).** All
-   four records and all 24 `_rand` calls are in the reference order with the
-   exact constants and trig/matrix/position stores. The remaining difference is
-   compiler slot allocation: the radius `r` and angle `a` land in the opposite
-   two stack slots (`[esp+0x10]`/`[esp+0x14]` swapped vs reference), and our
-   five zero matrix stores are hoisted before `add esi,0x30` instead of being
-   interleaved with the FPU stores. No missing call, constant or store.
-4. **Diagnostics outside acceptance.** `.text` is `0x5622` against reference
-   `0x578c` (0x16a short), `.reloc` `0x62a` against `0x676`, and `.data`
+3. **Diagnostics outside acceptance.** `.text` is `0x56e0` against reference
+   `0x578c` (0xac short), `.reloc` `0x62c` against `0x676`, and `.data`
    `0xdc0` against `0xdf8`; `.rdata` accepted size matches (`0x8e2`). The
    `LIB-DIFF` Rich closure (missing product 12 build 7291 object and fewer CRT
    objects) is the usual library-closure residue; all five module objects
