@@ -908,13 +908,13 @@ dword DIALOG_TERMINAL::ProcessMessage(dword msg, dword wparam, dword lparam)
         }
         case 0x202:
         {
-            long y = (unsigned short)HIWORD(lparam);
-            long x = (unsigned short)LOWORD(lparam);
+            long y;
             POINT pt;
-            pt.x = x;
-            pt.y = y;
             m_scrollUpHeld = 0;
             m_scrollDownHeld = 0;
+            pt.x = LOWORD(lparam);
+            y = HIWORD(lparam);
+            pt.y = y;
             if (PtInRect(&m_btnNext, pt) && m_showNext)
             {
                 long page = (m_textRect.bottom - m_textRect.top) / m_lineHeight;
@@ -931,29 +931,26 @@ dword DIALOG_TERMINAL::ProcessMessage(dword msg, dword wparam, dword lparam)
                 return 0;
             if (m_showNext)
                 return 0;
-            if (m_nodeCount <= 0)
-                return 0;
-            float fy = (float)y;
             DT_NODE *node = &m_nodes[0];
-            for (int i = 0; i < m_nodeCount; ++i)
+            for (int i = 0; i < m_nodeCount; ++i, ++node)
             {
+                float fy = (float)y;
                 if (fy > node->m_rect.top && fy <= node->m_rect.bottom)
                 {
                     m_selected = i;
                     SelectLink(m_recordId, i);
                     return 0;
                 }
-                node++;
             }
             return 0;
         }
         case 0x200:
         case 0x20A:
         {
-            long y = (unsigned short)HIWORD(lparam);
-            long x = (unsigned short)LOWORD(lparam);
+            long y;
             POINT pt;
-            pt.x = x;
+            pt.x = LOWORD(lparam);
+            y = HIWORD(lparam);
             pt.y = y;
             m_hoverNext = 0;
             m_hoverPrev = 0;
@@ -965,16 +962,11 @@ dword DIALOG_TERMINAL::ProcessMessage(dword msg, dword wparam, dword lparam)
             {
                 if (!m_showNext)
                 {
-                    if (m_nodeCount > 0)
+                    DT_NODE *node = &m_nodes[0];
+                    for (int i = 0; i < m_nodeCount; ++i, ++node)
                     {
-                        float fy = (float)y;
-                        DT_NODE *node = &m_nodes[0];
-                        for (int i = 0; i < m_nodeCount; ++i)
-                        {
-                            if (fy > node->m_rect.top && fy <= node->m_rect.bottom)
-                                m_selected = i;
-                            node++;
-                        }
+                        if ((float)y > node->m_rect.top && (float)y <= node->m_rect.bottom)
+                            m_selected = i;
                     }
                 }
             }

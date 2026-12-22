@@ -7,9 +7,9 @@
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 91.22% / Progress 91.22%**, Implemented **100.00% (50/50)**.
-- 36 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
-- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa432 bytes on both sides`.
+- reccmp (nolib): **Accuracy 91.58% / Progress 91.58%**, Implemented **100.00% (50/50)**.
+- 37 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
+- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa422 bytes on both sides`.
 - datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
 - vtable: 4 vtables found, 100% match.
@@ -33,6 +33,19 @@
 
 Target flags in `tools/recon/targets.json` (committed with 98148e7):
 `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`.
+
+## ProcessMessage(DWORD,DWORD,DWORD) pass (2026-12-22)
+
+- Split `lparam` directly into a `POINT pt` (`pt.x = LOWORD(lparam)`, scalar `y = HIWORD(lparam)`,
+  then `pt.y = y`) and moved the two scroll-button resets before the POINT setup in case
+  0x202, reproducing the reference `shr`/`and` order, `ebx`/`edi` roles, `y` spill into the
+  incoming argument slot, and the store ordering.
+- Dropped the redundant `m_nodeCount` guard before each node loop (the loop head emits the
+  single reference check), used the comma increment `++i, ++node` to get `inc ecx` before
+  `add edx,0x430`, and moved the case-0x202 `float fy = (float)y` into the loop body so the
+  compiler emits `fild`/`fstp` after the loop-head check; the hover loop compares `(float)y`
+  directly against the node rect, keeping `y` in x87 across iterations with the final `fstp st`.
+- The whole function now matches 85.20 -> 100.00 (overall Accuracy 91.22 -> 91.58).
 
 ## ProcessMessage(LPBYTE) pass (2026-12-22)
 
@@ -177,8 +190,7 @@ Tried and reverted (did not improve instruction match):
 | 0x10002580 | DIALOG_TERMINAL::Render | 48.69% | stack-local layout/scheduling across large draw block |
 | 0x10002c50 | DIALOG_TERMINAL::UpdateSlide | 82.79% | `fimul/fidiv` vs `fild/fmul` instruction selection and FPU scheduling |
 | 0x10002de0 | DIALOG_TERMINAL::Execute | 76.92% | register allocation/order in scroll step branches |
-| 0x10002f70 | DIALOG_TERMINAL::LoadDialog | 75.86% | reference 0x99c frame vs 0x108 (unused 0x894 local area in reference, uninitialized m_nodeCount read), stack offsets |
-| 0x10003300 | DIALOG_TERMINAL::ProcessMessage(DWORD,DWORD,DWORD) | 85.20% | block offsets from differing case block lengths; point register swap |
+| 0x10002f70 | DIALOG_TERMINAL::LoadDialog | 75.86% | reference 0x99c frame vs 0x108 (unused 0x894 local area in reference, uninitialized m_node_count read), stack offsets |
 | 0x10003ca0 | DT_TEXT::SelectIndex | 66.67% | ESI/EDI swap between `this` and loop count |
 | 0x10003d00 | DT_TEXT::SelectRecord | 47.34% | ESI/EDI swap and return0 epilogue placement |
 | 0x10003e50 | DT_TEXT::IsLinkOne | 55.26% | register choice (no EBX) and epilogue order |
