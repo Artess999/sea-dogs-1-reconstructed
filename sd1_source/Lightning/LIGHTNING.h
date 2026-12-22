@@ -123,7 +123,7 @@ public:
 
     void GenerateStrike();
     void AddSegment(VEC3 start, VEC3 end);
-    dword DrawThunder(dword mode);
+    void DrawThunder(dword mode);
 
     dword m_timer;         // +0x158
     long m_handle;         // +0x15C

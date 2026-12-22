@@ -328,7 +328,7 @@ void LIGHTNING::AddSegment(VEC3 start, VEC3 end)
     }
 }
 
-dword LIGHTNING::DrawThunder(dword mode)
+void LIGHTNING::DrawThunder(dword mode)
 {
 
     m_service->SetRenderState(0x0F, 0);
@@ -339,59 +339,59 @@ dword LIGHTNING::DrawThunder(dword mode)
     D3D_TLVERTEX firstTriangle[3];
     D3D_TLVERTEX secondTriangle[3];
 
+    firstTriangle[0].color = 0x00808080;
+    firstTriangle[0].color2 = 0xFF000000;
     firstTriangle[0].x = (float)m_view->m_screenLeft;
     firstTriangle[0].y = (float)m_view->m_screenTop;
     firstTriangle[0].z = 0.001f;
     firstTriangle[0].rhw = 0.5f;
-    firstTriangle[0].color = 0x00808080;
-    firstTriangle[0].color2 = 0xFF000000;
     firstTriangle[0].u = 0.0f;
     firstTriangle[0].v = 0.0f;
 
+    firstTriangle[1].color = 0x00808080;
+    firstTriangle[1].color2 = 0xFF000000;
     firstTriangle[1].x = (float)m_view->m_screenRight;
     firstTriangle[1].y = (float)m_view->m_screenTop;
     firstTriangle[1].z = 0.001f;
     firstTriangle[1].rhw = 0.5f;
-    firstTriangle[1].color = 0x00808080;
-    firstTriangle[1].color2 = 0xFF000000;
     firstTriangle[1].u = 0.0f;
     firstTriangle[1].v = 1.0f;
 
+    firstTriangle[2].color = 0x00808080;
+    firstTriangle[2].color2 = 0xFF000000;
     firstTriangle[2].x = (float)m_view->m_screenRight;
     firstTriangle[2].y = (float)m_view->m_screenBottom;
     firstTriangle[2].z = 0.001f;
     firstTriangle[2].rhw = 0.5f;
-    firstTriangle[2].color = 0x00808080;
-    firstTriangle[2].color2 = 0xFF000000;
     firstTriangle[2].u = 1.0f;
     firstTriangle[2].v = 1.0f;
 
     m_service->DrawProjectedTriangles((dword)firstTriangle, (dword)m_texture);
 
+    secondTriangle[0].color = 0x00808080;
+    secondTriangle[0].color2 = 0xFF000000;
     secondTriangle[0].x = (float)m_view->m_screenRight;
     secondTriangle[0].y = (float)m_view->m_screenBottom;
     secondTriangle[0].z = 0.001f;
     secondTriangle[0].rhw = 0.5f;
-    secondTriangle[0].color = 0x00808080;
-    secondTriangle[0].color2 = 0xFF000000;
     secondTriangle[0].u = 1.0f;
     secondTriangle[0].v = 1.0f;
 
+    secondTriangle[1].color = 0x00808080;
+    secondTriangle[1].color2 = 0xFF000000;
     secondTriangle[1].x = (float)m_view->m_screenLeft;
     secondTriangle[1].y = (float)m_view->m_screenBottom;
     secondTriangle[1].z = 0.001f;
     secondTriangle[1].rhw = 0.5f;
-    secondTriangle[1].color = 0x00808080;
-    secondTriangle[1].color2 = 0xFF000000;
     secondTriangle[1].u = 1.0f;
     secondTriangle[1].v = 0.0f;
 
+    secondTriangle[2].color = 0x00808080;
+    secondTriangle[2].color2 = 0xFF000000;
     secondTriangle[2].x = (float)m_view->m_screenTop;
     secondTriangle[2].y = (float)m_view->m_screenLeft;
     secondTriangle[2].z = 0.001f;
     secondTriangle[2].rhw = 0.5f;
-    secondTriangle[2].color = 0x00808080;
-    secondTriangle[2].color2 = 0xFF000000;
     secondTriangle[2].u = 0.0f;
     secondTriangle[2].v = 0.0f;
 
@@ -399,5 +399,4 @@ dword LIGHTNING::DrawThunder(dword mode)
 
     m_service->SetRenderState(0x0E, 1);
     m_service->SetRenderState(0x1B, 0);
-    return 0;
 }

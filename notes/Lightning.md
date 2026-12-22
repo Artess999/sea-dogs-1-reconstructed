@@ -3,17 +3,17 @@
 Status: **IN PROGRESS** (2026-12-22). First pass done: **20/20** catalogued
 module bodies implemented and matched, `datacmp` 0 variables / 0 issues,
 `verexp` empty, all three vtables 100%, Rich `COMPILER-MATCH` (identical
-entries and counts), PE audit clean in the module range. Seventeen functions
-and all three tables are exact; the three open rows are compiler scheduling /
+entries and counts), PE audit clean in the module range. Eighteen functions
+and all three tables are exact; the two open rows are compiler scheduling /
 stack-slot / register tie-breaks (`LIGHTNING::GenerateStrike` 43.32,
-`LIGHTNING::AddSegment` 44.48, `LIGHTNING::DrawThunder` 84.39), with every
-reference call, field store, constant, loop and branch present.
+`LIGHTNING::AddSegment` 44.48), with every reference call, field store,
+constant, loop and branch present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.61%**, Progress **93.61%**, Implemented 20/20 |
+| `reccmp --nolib` | Accuracy **94.39%**, Progress **94.39%**, Implemented 20/20 |
 | `datacmp --all` | 0 variables, 0 issues (no module globals; the two `.data` literals match bytes and offsets) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% (`0x10007098`, `0x100070c4`, `0x100070e8`) |
@@ -68,7 +68,7 @@ because it is in the module class).
 | 0x10001400 | 598 | `LIGHTNING::Realize`: boss/thunder timer, progress/life, quad handle/position/scale, mesh/state draws | `?Realize@LIGHTNING@@UAEJKJ@Z` | 100 |
 | 0x10001660 | 896 | `LIGHTNING::GenerateStrike`: main bolt chain + 2-5 x 2-5 branch chains through `AddSegment` | `?GenerateStrike@LIGHTNING@@QAEXXZ` | 43.32 |
 | 0x100019e0 | 1575 | `LIGHTNING::AddSegment`: clamp, 8 vertices / 4 texture triangles, cursors, path point | `?AddSegment@LIGHTNING@@QAEXUVEC3@@0@Z` | 44.48 |
-| 0x10002010 | 562 | `LIGHTNING::DrawThunder`: four render states, two 3-vertex flash triangles via v12, restore states | `?DrawThunder@LIGHTNING@@QAEKK@Z` | 84.75 |
+| 0x10002010 | 562 | `LIGHTNING::DrawThunder`: four render states, two 3-vertex flash triangles via v12, restore states | `?DrawThunder@LIGHTNING@@QAEXK@Z` | 100 |
 
 Two translation units: `a_base.cpp` (LIGHTNING_BASE ctor/base methods; Entity
 inline stubs) and `b_lightning.cpp` (CreateEntity, destructor, LIGHTNING
@@ -204,17 +204,14 @@ effective `Init` row and raised `Realize` 89.35 -> 91.72 (overall 92.59 ->
    without those spills (1488 bytes, 87 bytes shorter), so the remaining
    difference is x87 spill/scheduling and frame shape, not a missing store,
    triangle, constant or cursor update.
-3. **`LIGHTNING::DrawThunder` 84.39 (562-byte reference body).** All four
-   initial v27 states, both v12 triangle submissions, the two final v27 states
-   and the returned `v27(0x1B,0)` value match. The only diff is instruction
-   order: the reference writes each vertex's colour pair before its
-   `fild`/coordinate loads and schedules the push/texture load around them;
-   ours schedules the colour stores two instructions later (same stack
-   offsets/values). Register roles and tail match; no missing call or store.
-4. **`Init` raw 100.00 effective 100**; `LIGHTNING_BASE::Init` is raw 100.00
+3. **`Init` raw 100.00 effective 100**; `LIGHTNING_BASE::Init` is raw 100.00
    (no `*` marker after `/Ow`), all other base/Entity/destructor rows exact.
-5. **Diagnostics outside acceptance.** `.text` is `0x5272` against `0x52e2`
-   (0x70 short: Generate/AddSegment/Draw sizes account for it),
+   `LIGHTNING::DrawThunder` is 100.00: the reference writes each vertex's
+   colour pair before its coordinate loads, and the method is `void` (the
+   reference tail leaves `SetRenderState`'s `eax` untouched, with no
+   `xor eax,eax`; callers ignore the value).
+4. **Diagnostics outside acceptance.** `.text` is `0x5272` against `0x52e2`
+   (0x70 short: Generate/AddSegment sizes account for it),
    `.reloc` `0x5c2` against `0x5c0`; `.rdata` accepted and `.data` sizes
    match; analysis `.rdata` is +0x20 from the debug directory. Rich is
    `COMPILER-MATCH`, full 7-entry set and counts identical.
