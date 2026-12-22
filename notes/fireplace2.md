@@ -33,22 +33,22 @@ code is the prefix `0x10001000..0x1000197d`; `0x10001980` is `??3`
 |---|---|---|---|
 | 0x10001000 | `FIREPLACE2_BASE` ctor (69 B) | `??0FIREPLACE2_BASE@@QAE@XZ` | 100 |
 | 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001060 | folded `ret 8` return-0 group | `?f4@Entity@@UAEKKK@Z` | 100 |
-| 0x10001070 | folded `ret 4` return-0 group | `?Realize@Entity@@UAEKK@Z` | 100 |
-| 0x10001080 | `ret 0C`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001060 | folded `ret 8` return-0 group | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x10001070 | folded `ret 4` return-0 group | `?Execute@Entity@@UAEKK@Z` | 100 |
+| 0x10001080 | `ret 0C`, returns 0 | `?ProcessMessage@Entity@@UAEKKKK@Z` | 100 |
 | 0x10001090 | shared scalar deleting destructor | `??_GFIREPLACE2_BASE@@UAEPAXI@Z` (PDB survivor `Entity::\`scalar deleting destructor'`) | 100 |
 | 0x100010b0 | base `Init` — `m_0C = 0x10; return 1` | `?Init@FIREPLACE2_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | base `Realize`/`ProcessMessage` folded | `?ProcessMessage@FIREPLACE2_BASE@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100010d0 | base `Set6` — 6 dwords at +0x140 | `?Set6@FIREPLACE2_BASE@@UAEKKKKKKK@Z` | 100 |
+| 0x100010c0 | base `ProcessMessage`/`Realize` folded | `?ProcessMessage@FIREPLACE2_BASE@@UAEKPAE@Z` | 100 |
+| 0x100010d0 | base `SetAllValues` — 6 dwords at +0x140 | `?SetAllValues@FIREPLACE2_BASE@@UAEKKKKKKK@Z` | 100 |
 | 0x10001120 | base `SetValue` — `m_pos[index] = value` | `?SetValue@FIREPLACE2_BASE@@UAEKKM@Z` | 100 |
-| 0x10001140 | base `f4` — `mov eax,1; ret 8` | `?f4@FIREPLACE2_BASE@@UAEKKK@Z` | 100 |
+| 0x10001140 | base `Realize` — `mov eax,1; ret 8` | `?Realize@FIREPLACE2_BASE@@UAEJKJ@Z` | 100 |
 | 0x10001150 | `CreateEntity` — `new FIREPLACE2` (0x1A4) | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001180 | derived scalar deleting destructor | `??_EFIREPLACE2@@UAEPAXI@Z` | 100 |
 | 0x100011a0 | derived `~FIREPLACE2` (91 B, out-of-line) | `??1FIREPLACE2@@UAE@XZ` | 100 |
 | 0x10001200 | derived `Init(api)` (232 B) | `?Init@FIREPLACE2@@UAEKPAX@Z` | 98.61 effective 100 (`m_flags` store slot) |
-| 0x100012f0 | derived `f4(a,b)` — animation + rotated triangles (793 B) | `?f4@FIREPLACE2@@UAEKKK@Z` | 70.35 |
-| 0x10001610 | derived `ProcessMessage` (620 B) | `?ProcessMessage@FIREPLACE2@@UAEKPAUMESSAGE@@@Z` | 43.19 |
-| 0x10001880 | derived `Realize(delta)` (253 B) | `?Realize@FIREPLACE2@@UAEKK@Z` | 97.06 |
+| 0x100012f0 | derived `Realize(delta, long)` — animation + rotated triangles (793 B) | `?Realize@FIREPLACE2@@UAEJKJ@Z` | 70.35 |
+| 0x10001610 | derived `ProcessMessage` (620 B) | `?ProcessMessage@FIREPLACE2@@UAEKPAE@Z` | 43.19 |
+| 0x10001880 | derived `Execute(delta)` (253 B) | `?Execute@FIREPLACE2@@UAEKK@Z` | 97.06 |
 
 The second translation unit (`FIREPLACE2_TU2.cpp`) is an empty object, the same
 pattern as `FIRE`, `FIRE1` and `Fakels_Group`; it reproduces the two
@@ -67,7 +67,7 @@ Base prefix (0x158 bytes, identical to the FIRE/FIRE1 family):
 ```
 
 `m_dir.y` at +0x150 is the rotation angle: message type 0x0E writes it from the
-fourth payload dword and `f4` takes its `cos`/`sin`.
+fourth payload dword and `Realize` takes its `cos`/`sin`.
 
 Derived fields:
 
@@ -84,12 +84,12 @@ Derived fields:
 +0x178  float m_178           remaining x offset (payload0 - m_18C)
 +0x17C  float m_17C           remaining z offset (payload1 - m_190)
 +0x180  byte m_180            ready flag (set by ProcessMessage)
-+0x181  byte m_181            Realize toggle (first call returns 0)
++0x181  byte m_181            Execute toggle (first call returns 0)
 +0x184  float m_184           horizontal texture offset, steps 0.25
 +0x188  float m_188           vertical texture offset, steps 0.25
 +0x18C  float m_18C           radius
 +0x190  float m_190           height
-+0x194  RENDER_NODE_UNION * m_node  node pointer (from v40, animated in Realize)
++0x194  RENDER_NODE_UNION * m_node  node pointer (from v40, animated in Execute)
 +0x198  VAPI * m_api
 +0x19C  SERVICE * m_renderer  context 2 (via v50/v59)
 +0x1A0  SOUND_API * m_soundService  context 3 (via v50/v59)
@@ -125,7 +125,7 @@ position at `+0x0C`, colour at `+0x24`, and the two floats at `+0x30`/`+0x34`.
   releases `m_164` and `m_168` through `m_renderer->v39` when non-negative.
   The scalar deleting destructor calls it and deletes when the low flag bit is
   set.
-- `f4`: returns 0 until `m_180`; advances the 50 ms clock and 16-frame selector
+- `Realize`: returns 0 until `m_180`; advances the 50 ms clock and 16-frame selector
   (`m_160`), steps `m_184`/`m_188` by 0.25 in the unit square (wrapping
   `m_188`); computes `ca = cos(m_dir.y)`, `sa = sin(m_dir.y)`; sets render
   states `0F/0, 1B/1, 13/0A, 14/2, 0E/0`; builds two triangles of 3 vertices
@@ -150,7 +150,7 @@ position at `+0x0C`, colour at `+0x24`, and the two floats at `+0x30`/`+0x34`.
   node is stored in `m_194` with kind 2, position `(px, py, pz2)`,
   colour `(1.0, 0.46, 0.2)`, `m_30 = 0.0f`, `m_34 = 3.0f`. Every non-error path
   sets `m_180 = 1` and returns 1.
-- `Realize`: returns -1 until `m_180`; first call (`m_181 == 0`) sets `m_181 = 1`
+- `Execute`: returns -1 until `m_180`; first call (`m_181 == 0`) sets `m_181 = 1`
   and returns 0; otherwise calls `rand()` (result discarded), clears `m_181`,
   and if `m_174 > 0` with `frames = m_174`: `dx = (double)delta / (double)frames
   * m_178`, `dz = (double)delta / (double)frames * m_17C`, subtracts them from
@@ -163,7 +163,7 @@ position at `+0x0C`, colour at `+0x24`, and the two floats at `+0x30`/`+0x34`.
 1. **`Init` 98.61 effective 100.** The single mismatch is the `m_flags = 0x19`
    store, placed before the `"fire2.tf"` push instead of between the push and
    the virtual `v06` call. Every instruction is present.
-2. **`f4` 70.35.** Same statements, vertices and calls. The reference keeps the
+2. **`Realize` 70.35.** Same statements, vertices and calls. The reference keeps the
    half-radius on the x87 stack across the first triangle (`fmul`/`fld`
    interleave) and reuses the second `+r/2` across face1/face2 of the second
    triangle; our build reloads/reorders those FPU values and schedules the
@@ -180,12 +180,18 @@ position at `+0x0C`, colour at `+0x24`, and the two floats at `+0x30`/`+0x34`.
    schedules the two node-handle/state blocks slightly differently. All field
    writes, the two zero-radius checks, the state renderer calls and the node
    fields are present with the same values.
-4. **`Realize` 97.06.** Declaring `long frames = m_174;` before the branch
-   and computing/updating `dx` before `dz` restored the reference's register
-   roles (ecx = frames, edx = node pointer), stack spill of frames and
-   instruction order. One pair remains: the reference duplicates the x87
-   ratio (`fld st(0); fmul [m_178]`), ours pushes the field first (`fld
+4. **`Execute` 97.06.** Declaring `long remainingFrames = m_fadeFrames;` before
+   the branch and computing/updating `deltaX` before `deltaZ` restored the
+   reference's register roles (ecx = frames, edx = node pointer), stack spill
+   of frames and instruction order. One pair remains: the reference duplicates
+   the x87 ratio (`fld st(0); fmul [m_178]`), ours pushes the field first (`fld
    [m_178]; fmul st(1)`); the values, control flow and all stores match.
+   Compiler-source reading (`c2/lower/lower_x87_binary_op.c`,
+   `c2/x87/x87_eliminate_fld_stack_copy.c`) shows these are the two legal
+   commutative-multiply stack forms; both leave the same stack before the
+   `fstp [deltaX]`. Swapping the source operands, removing/reordering the
+   ratio locals, changing casts, and compound-assigning the scale all build
+   to the same pair, so this is a VC6 x87 tie-break residue.
 
 ## Missed-method audit
 
