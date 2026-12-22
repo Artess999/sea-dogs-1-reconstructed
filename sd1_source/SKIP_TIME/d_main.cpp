@@ -317,10 +317,9 @@ void SKIP_TIME::SelectBehaviorDefault()
     if (!m_world.primaryShip)
         return;
 
-    int linkIndex = 0;
-    SKIP_SHIP_LINK *shipLink = m_world.shipLinks;
-    while (linkIndex < m_world.shipLinkCount)
+    for (int linkIndex = 0; linkIndex < m_world.shipLinkCount; ++linkIndex)
     {
+        SKIP_SHIP_LINK *shipLink = &m_world.shipLinks[linkIndex];
         if (!IsOwnShip((int)shipLink->id))
         {
             SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->GetEntity(shipLink->id);
@@ -340,8 +339,6 @@ void SKIP_TIME::SelectBehaviorDefault()
                 }
             }
         }
-        ++linkIndex;
-        ++shipLink;
     }
 }
 
