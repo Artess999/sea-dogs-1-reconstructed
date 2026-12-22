@@ -1341,7 +1341,6 @@ void CINEMA_FRAME::LoadModel(void *payload)
 
     char Filename[256];
     char Ext[256];
-    float boundsZ, boundsY, boundsX;
     int isVariantA = 0;
     memset(Filename, 0, sizeof(Filename));
     memset(Ext, 0, sizeof(Ext));
@@ -1358,17 +1357,15 @@ void CINEMA_FRAME::LoadModel(void *payload)
     if (!model)
         return;
 
-    dword flags = model->m_flags;
     if (isVariantA)
     {
-        flags &= ~0x400;
-        flags |= 0x802;
+        model->m_flags &= ~0x400;
+        model->m_flags |= 0x802;
     }
     else
     {
-        flags |= 0x402;
+        model->m_flags |= 0x402;
     }
-    model->m_flags = flags;
 
     dword texture = m_api->LoadResourceByName(1, record.path);
     model->m_handle = texture;
@@ -1383,11 +1380,21 @@ void CINEMA_FRAME::LoadModel(void *payload)
     }
 
     SERVICE *service = m_renderService;
-    boundsZ = model->m_boundsA.z;
-    boundsY = model->m_boundsA.y;
-    boundsX = model->m_boundsA.x;
+    float boundsZ, boundsY, boundsX;
+    {
+        float sourceZ = model->m_boundsA.z;
+        boundsZ = sourceZ;
+    }
+    {
+        float sourceY = model->m_boundsA.y;
+        boundsY = sourceY;
+    }
+    {
+        float sourceX = model->m_boundsA.x;
+        boundsX = sourceX;
+    }
     float meshRadius = service->GetBounds(texture, &model->m_boundsB.x, &model->m_boundsA.x);
-    model->m_radius = (float)(meshRadius + sqrt(boundsX * boundsX + boundsY * boundsY + boundsZ * boundsZ)) * 15.0f;
+    model->m_radius = (meshRadius + (float)sqrt(boundsX * boundsX + boundsY * boundsY + boundsZ * boundsZ)) * 15.0f;
     memset(&model->unk_128, 0, sizeof(model->unk_128));
     model->x = record.x;
     model->y = record.y;
@@ -1398,7 +1405,8 @@ void CINEMA_FRAME::LoadModel(void *payload)
 
     if (isVariantA)
     {
-        m_renderService->GetTrack((dword)&boundsY, (dword)&boundsZ, m_modelTexA, 109);
+        dword trackKeyBase, trackKeyBase2;
+        m_renderService->GetTrack((dword)&trackKeyBase, (dword)&trackKeyBase2, m_modelTexA, 109);
         m_renderService->ComputeAnimation(m_modelTexA, 0.0f);
         long alphaId = (long)m_api->FindEntityByName(g_strAlphaBlender_3, 0);
         if (alphaId < 0)

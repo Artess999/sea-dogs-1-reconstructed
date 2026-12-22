@@ -5,14 +5,15 @@ Status: **IN PROGRESS** (2026-12-22). **39/39** implemented,
 vtables **100%**, `.text` parity between accepted and analysis builds, and the
 PE audit clean in the module range (`gap-unexplained 0`, `0 strong` structural
 starts). Thirty-five of the 39 function rows and all four vtable rows are exact
-100.00%; Accuracy is **98.87%**.
+100.00%; `LoadModel` is effective 100.00% (raw 99.47, only a `test ebp`
+scheduling tie-break). Accuracy is **99.06%**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.87%**, Progress **98.87%**, Implemented **39 / 39** (`function_count` 39) |
-| exact rows | **35 / 39** functions + **4 / 4** vtables at 100.00%; open rows: `Init` 76.77, `ParseRecords` 97.09, `ApplyEvent` 89.34, `LoadModel` 92.59 |
+| `reccmp --nolib` | Accuracy **99.06%**, Progress **99.06%**, Implemented **39 / 39** (`function_count` 39) |
+| exact rows | **35 / 39** functions + **4 / 4** vtables at raw 100.00%; `LoadModel` effective 100.00% (raw 99.47); open raw rows: `Init` 76.77, `ParseRecords` 97.09, `ApplyEvent` 89.34, `LoadModel` 99.47 (effective) |
 | `reccmp-datacmp --all --verbose` | **100 variables, 0 issues** (all module `.data`/`.bss` globals and strings + `filebuf::openprot` MATCH; `g_bss_DFFC` zero and `g_bss_E000/E004` uninitialized MATCH) |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **4 tables, 100%** (`0x1000c0c8` CINEMA, `0x1000c0ec` Entity, `0x1000c11c` CINEMA_FRAME, `0x1000c188` ifstream) |
@@ -108,7 +109,7 @@ unchanged, and `build_debug_vc6.py` confirms the accepted/analysis parity.
 | 0x10002F50 | 266 | CINEMA_FRAME::CreateEventA | 100.00 |
 | 0x10003060 | 238 | CINEMA_FRAME::Advance | 100.00 |
 | 0x10003150 | 3229 | CINEMA_FRAME::ApplyEvent | 89.34 |
-| 0x10003E90 | 635 | CINEMA_FRAME::LoadModel | 92.59 |
+| 0x10003E90 | 635 | CINEMA_FRAME::LoadModel | 100.00* (raw 99.47) |
 | 0x10004110 | 324 | CINEMA_FRAME::Execute | 100.00 |
 | 0x10004260 | 346 | CINEMA_FRAME::UpdateModel | 100.00 |
 | 0x100043C0 | 264 | CINEMA_FRAME::GetRatio | 100.00 |
@@ -155,10 +156,18 @@ Current cleanup and layout fixes:
   This restores the reference separate `add ebp,0xc`/`add ebp,4` and
   `mov [ebp-4],eax` event-record stores; the loop-counter/input-base slot swap
   remains.
-- **`CINEMA_FRAME::LoadModel` build fix.** Updated the `GetBounds` call to the
-  shared `SERVICE` pointer signature (`service->GetBounds(texture,
-  &model->m_boundsB.x, &model->m_boundsA.x)`), restoring compilation after the
-  shared-header change; LoadModel is currently 92.59.
+- **`CINEMA_FRAME::LoadModel` 92.59 -> effective 100.00 (raw 99.47).** Updated
+  the `GetBounds` call to the shared `SERVICE` pointer signature; direct
+  `model->m_flags` updates reproduce the reference flag block and texture-call
+  schedule exactly. Bounds are snapshotted through scoped float temporaries
+  (`sourceZ/sourceY/sourceX` from `m_boundsA.z/y/x`) into `boundsZ/boundsY/boundsX`,
+  yielding the reference interleaved `fld`/`fstp` sequence with the service/lea/
+  vtable/push schedule. Casting the `sqrt` result to `float` restores the
+  reference `fst [esp+0x10]` spill, and `GetTrack` outputs use `trackKeyBase`/
+  `trackKeyBase2` locals that reuse the dead bounds slots (frame remains
+  `0x264`). Every instruction matches except the scheduler placement of
+  `test ebp` (reference before the first `faddp`, ours after the `boundsZ`
+  multiply); reccmp marks the row effective 100.00%.
 - **`CINEMA_VIEW` layout**: `fov` is at `+0x10` (camera FOV in radians),
   followed by `pad14` and `pad18[6]` up to the `rect` at `+0x30`. The reference
   `fstp [esp+0x1c]` in `Realize` happens after `push &view`, so its effective
@@ -189,12 +198,11 @@ Remaining open residues in the current report:
   [esi+0xa4],0x42` plus return-value reuse, case 25's x87-vs-GPR vector copy,
   case 32's zero-register scheduling, vararg spill scheduling in cases
   12/11/27, and the resulting jump-table entry offsets.
-- **`CINEMA_FRAME::LoadModel` 92.59.** Calls to `GetBounds`, `GetTrack`,
-  `ComputeAnimation`, alpha events and suffix/path logic are present. Residual:
-  the three `m_110` component saves before `GetBounds` use GPR moves instead of
-  x87 `fld/fstp` stack slots, `GetBounds`'s two pointer registers are
-  swapped/scheduled one instruction earlier, and the sqrt `fst [esp+0x10]`
-  spill is absent.
+- **`CINEMA_FRAME::LoadModel` effective 100.00 (raw 99.47).** Calls to
+  `GetBounds`, `GetTrack`, `ComputeAnimation`, alpha events and suffix/path
+  logic are present. Residual is only the scheduler placement of `test ebp`
+  relative to the first `faddp`/`boundsZ` multiply; all other instructions and
+  stack slots match the reference exactly.
 
 ## Audit evidence (module range and outside)
 
