@@ -552,12 +552,11 @@ dword CAM_TWN::ProcessMessage(BYTE *pData)
         if (!pData)
             return 0;
 
-        CAM_TWN_DATA *messageData = (CAM_TWN_DATA *)pData;
-        MESSAGE_HEAD messageHead = messageData->head;
-        CAM_TWN_WORD *param = &messageData->params[0];
-        int messageType = (int)messageHead.type;
+        MESSAGE_HEAD messageHead = ((CAM_TWN_DATA *)pData)->head;
+        CAM_TWN_WORD *param = (CAM_TWN_WORD *)pData;
+        param += 4;
 
-        switch (messageType)
+        switch ((int)messageHead.type)
         {
             case 20:
                 unk_330 = param[0].f;
@@ -604,9 +603,9 @@ dword CAM_TWN::ProcessMessage(BYTE *pData)
             {
                 dword targetId = param[0].d;
                 ++param;
-                m_api->GetEntity(targetId);
+                CAM_TWN_ENTITY *targetEntity = (CAM_TWN_ENTITY *)m_api->GetEntity(targetId);
                 dword manEntityId = m_api->FindEntityByName(g_manProcA, 0);
-                m_api->GetEntity(manEntityId);
+                CAM_TWN_ENTITY *manEntity = (CAM_TWN_ENTITY *)m_api->GetEntity(manEntityId);
                 m_freePosActive = 1;
                 unk_3E8 = chaek_free_pos((int)targetId, (int)manEntityId);
                 break;

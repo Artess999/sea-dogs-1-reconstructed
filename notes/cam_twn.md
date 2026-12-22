@@ -17,17 +17,17 @@ descriptors).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **87.91%**, Progress **87.91%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 14/21 functions at 1.0 + 3 vtables at 100%; open rows: `CAM_TWN::CheckZombi` 67.33, `CAM_TWN::Execute` 55.87, `CAM_TWN::xyztoaxay` 52.00, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 66.44, `CAM_TWN::chaek_free_pos` 35.32, `CAM_TWN::ProcessMessage(MESSAGE*)` 91.44, `CAM_TWN_CONTROLS::Find` 77.78 |
+| `reccmp --nolib` | Accuracy **87.98%**, Progress **87.98%**, Implemented **100.00% (21 / 21)** |
+| exact rows | 14/21 functions at 1.0 + 3 vtables at 100%; open rows: `CAM_TWN::CheckZombi` 67.33, `CAM_TWN::Execute` 55.87, `CAM_TWN::xyztoaxay` 52.00, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 66.44, `CAM_TWN::chaek_free_pos` 35.32, `CAM_TWN::ProcessMessage(MESSAGE*)` 92.92, `CAM_TWN_CONTROLS::Find` 77.78 |
 | `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcCheckName`, `g_funcExecuteName`, `g_funcXyzName`, `g_funcSetVertName`, `g_funcProcessName`, `g_funcCheckPosName`, `g_funcFreePosName`, `g_funcProcessDataName`, `g_model`, `g_ballCff`, `g_zombi`, `g_drunkard`, `g_manExec`, `g_lOn`, `g_manOn`, `g_lOff`, `g_manOff`, `g_manDead`, `g_manProcA`, `g_manProcB`, `g_controlsIni`, `g_controlFormat`, `g_controlsSection`, `g_controlsValuesFormat`, `g_log`, `g_controls` |
 | `verexp` | empty (exit 0) |
 | `vtable` | **3 tables, 100%**: `CAM_TWN_BASE` `0x100090c0`, `Entity` `0x100090ec`, `CAM_TWN` `0x10009300` |
-| `.text` | ref `0x71ba`, accepted/analysis `0x68fa` (analysis parity equal: `0x68fa` both sides); module prefix ref `0x10001000..0x10002920` |
+| `.text` | ref `0x71ba`, accepted/analysis `0x71ca` (analysis parity equal: `0x71ca` both sides); module prefix ref `0x10001000..0x10002920` |
 | `.rdata` | ref `0x1060`, accepted `0xf70`, analysis `0xf90` (debug-directory shift); module block `0x2f4` bytes at ref `0x100090c0..0x100093b4` / accepted `0x100080a8..0x1000839c` same size/order, only relocated pointers differ |
 | `.data` | ref `0x2260`, accepted/analysis `0xe20`; module initialized block `0xd0` bytes at ref `0x1000b040..0x1000b110` / accepted `0x10009030..0x10009100` byte-identical except pointer relocations; the earlier pre-module `0x10` bytes and the remaining size difference are CRT closure |
 | `.reloc` | ref `0xa32`, ours `0x800` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **3** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`; Rich `COUNT-DIFF` (module objects `0x0b20ff` 3/3 match; no ref-only/ours-only keys; missing CRT closure: `0x10000` 50/44, `0xa1fe8` 66/41, `0xe1c83` 15/11) |
-| analysis parity | `.text 0x68fa bytes on both sides` (`build_debug_vc6.py --target cam_twn`) |
+| analysis parity | `.text 0x71ca bytes on both sides` (`build_debug_vc6.py --target cam_twn`) |
 | structure audit | module range `0x10001000..0x10002920`: **0** audit spans (no `code`/`unclassified`/`padding` span in the module range), 0 strong structure-only starts; all 38 audit spans are CRT/library at or above `0x100029e7`; `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)`, 1 outside-IDA weak start (`0x10005eb1`, CRT), 0 strong |
 
 The target flags were selected by comparison: empty cflags (default `/O2`)
@@ -94,7 +94,7 @@ virtual override (`Realize` in our `entity.h` slot naming) and
 | 0x10001d70 | `xyztoaxay`: two horizontal CVECTOR normalizations and atan2 Y/X angles | `?xyztoaxay@CAM_TWN@@QAEXMMMMMMPAM0@Z` | 52.00 |
 | 0x10001f50 | slot-5 `ProcessMessage(DWORD,DWORD,DWORD)`: v33 gate, 0x100/0x101/0x200 mouse/key handling, events 0x77F | `?f5@CAM_TWN@@UAEKKKK@Z` | 66.44 |
 | 0x100021b0 | `chaek_free_pos`: midpoint/look target 0.7, six-radius 1.1 scan with three v32 traces, fallback | `?chaek_free_pos@CAM_TWN@@QAEMHH@Z` | 35.32 |
-| 0x100025a0 | slot-6 `ProcessMessage(BYTE*)`: 8 message types, man/free-pos/event handling | `?ProcessMessage@CAM_TWN@@UAEKPAUMESSAGE@@@Z` | 91.44 |
+| 0x100025a0 | slot-6 `ProcessMessage(BYTE*)`: 9 message types, man/free-pos/event handling | `?ProcessMessage@CAM_TWN@@UAEKPAE@Z` | 92.92 |
 | 0x100028f0 | `CAM_TWN_CONTROLS::Find`: 96-entry stride-0x14 control lookup | `?Find@CAM_TWN_CONTROLS@@QAEHHH@Z` | 77.78 |
 
 ## Object and interface layout
@@ -214,15 +214,28 @@ differences are compiler code-generation choices, not missing statements.
    `mid`/`c`/`outVec`/`outScalar`), so most instructions differ only in their
    `[ebp-...]` displacement; the two extra instructions are the CVECTOR
    return-temporary copy order. No missing trace, branch or store.
-6. **`CAM_TWN::ProcessMessage(MESSAGE*)` 91.44 (100-instruction reference
-   body).** All 13 calls, all eight switch arms (20, 23, 2026, 2434, 4554,
-   4566, 5434, 9100, 9111), the 3 `v40`/`v42`/`v46` message paths and every
-   field offset match (signed switch branch selection matches after casting
-   the payload type to `int`). The reference reserves a `0x78` frame with
-   dead/spilled `MESSAGE_HEAD` local slots (`var_58/50/4C`, `var_68` cursor,
-   `var_7C` catch object); ours uses `0x34` and keeps the header/cursor in
-   fewer slots, so the remaining hunks are stack-slot numbering and one extra
-   dead header store.
+6. **`CAM_TWN::ProcessMessage(MESSAGE*)` 92.92 (100-instruction reference
+   body; 223/240 instructions matched).** REA IDA/Ghidra confirm all 13
+   calls, all nine switch arms (20, 23, 2026, 2434, 4554, 4566, 5434, 9100,
+   9111), the 3 `v40`/`v42`/`v46` message paths and every field offset. The
+   clean source now reproduces the reference sequence exactly: head copy at
+   `+0`, payload cursor `param = (CAM_TWN_WORD *)pData; param += 4;` (the
+   reference's two `[ebp-0x68]` cursor stores), signed `switch
+   ((int)messageHead.type)` comparison tree, and the two captured `GetEntity`
+   result locals in case 9100. The 223 matched instructions are identical
+   including operand order; the 17 remaining hunks are only frame/slot
+   displacements (`sub esp,0x78` vs `0x34`, plus the head-field, cursor,
+   targetId, GetEntity-result and manEntityId stores). The reference has 28
+   local dwords (`-0x14..-0x80`) where ours has 11; the 17 extra slots are
+   never read or written by the body or either catch funclet, i.e.
+   unreferenced dead locals in the original source. Per the compiler-source
+   evidence recorded for `LAND_SECTOR::LoadGoodsWeight`
+   (`notes/land_sector.md`), VC6 /Od assigns per-block frame slots in
+   name-hash order (`c1xx/declarations/hash_scope_emit_il.c`; probes
+   `c1-od-locals-in-name-hash-order`, `c2-od-frame-newest-first-within-a-bucket`;
+   `c2/frame/stack_frame_layout_pass.c`) and unreferenced locals inside an EH
+   function still reserve frame slots. Declaring unused locals to reserve
+   them is forbidden by the style rule, so clean source remains at 92.92%.
 7. **`CAM_TWN_CONTROLS::Find` 77.78 (47-byte body).** Identical 18
    instructions and comparisons; only the compiler's base-pointer bias differs:
    reference `add ecx,0x110` with `[ecx-0xC]/[ecx]/[ecx+4]`, ours
