@@ -386,3 +386,25 @@ and `datacmp` remains 0 issues. Naming recheck: the canonical decorated symbol
 `?GetText@MAP_PATH@@QAEXPAD@Z` confirms `void __thiscall MAP_PATH::GetText(char *)`;
 no reference DLL/trace string mentions this method (`GetTextExtentPoint32A` is
 the unrelated GDI import), so the semantic parameter name `text` is kept.
+
+## MAP_UI_MANAGER::UiMouseMove functional identity and naming recheck (2026-12-22)
+
+REA IDA/Ghidra at `0x100116A0` (`0x100116A0..0x1001176A`, 202 bytes) confirms
+the complete body: return 1 when `count <= 0`; call `MapGetCursor(&pt)`; scan
+`widgets[target]` (`target` starts at 0) computing its offset screen rect and
+stopping on `PtInRect(&rc, pt) || m_modal`; if the scan reaches `count`, set
+`target = -1`; then `if (active >= 0) target = active; if (active < 0 &&
+pressed >= 0) target = pressed; if (target >= 0)
+widgets[target]->Execute(delta); return 1;`. The reference shares the
+loop-exhaustion/zero-count path into `or edi, -1` and pushes `ebp/esi/edi`
+together after the early return; a `for` with a post-loop `if (target ==
+count)` kept an extra compare and pushed `ebp/esi` inside the loop preheader.
+Writing the scan as a bounded `for (;;)` with the `target >= count` check and
+`target = -1; break;` at the top of the body, plus two independent `if`s for
+`active`/`pressed`, reproduces the reference CFG, register assignment and
+instruction sequence without `goto`; the row is now 100.00% and `datacmp`
+remains 0 issues (682 variables). Naming recheck: the canonical decorated
+symbol `?UiMouseMove@MAP_UI_MANAGER@@QAEHH@Z` confirms `int __thiscall
+MAP_UI_MANAGER::UiMouseMove(int)`; no reference DLL/trace string mentions
+`UiMouseMove`, and the parameter `delta` matches the caller's mouse-move delta
+passed to `Execute`, so the semantic name is kept.

@@ -499,19 +499,23 @@ int MAP_UI_MANAGER::UiMouseMove(int delta)
         return 1;
     POINT pt;
     MapGetCursor(&pt);
-    int target;
-    for (target = 0; target < count; ++target)
+    int target = 0;
+    for (;;)
     {
+        if (target >= count)
+        {
+            target = -1;
+            break;
+        }
         RECT rc = widgets[target]->m_screenRect;
         OffsetRect(&rc, widgets[target]->m_offsetX, widgets[target]->m_offsetY);
         if (PtInRect(&rc, pt) || widgets[target]->m_modal)
             break;
+        ++target;
     }
-    if (target >= count)
-        target = -1;
     if (active >= 0)
         target = active;
-    else if (pressed >= 0)
+    if (active < 0 && pressed >= 0)
         target = pressed;
     if (target >= 0)
         widgets[target]->Execute(delta);
