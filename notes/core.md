@@ -17,9 +17,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 79.75% / Progress 79.75%**
-  - **52 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14d9a` bytes on
+  - **Accuracy 79.86% / Progress 79.86%**
+  - **53 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14daa` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -199,7 +199,7 @@ Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 `FindRecord` 77.88, `FindPlayerByLocation` 79.01, `CORE_DATE::CORE_DATE` 79.01,
 `UpdateExperience` 79.61, `SaveDialogFiles` 80.50, `TakeItem` 81.13,
 `ResolveText` 81.82, `SetChildSlot` 82.93, `CORE_DIALOG::Load` 84.80,
-`ParseLocation` 85.13, `Tick` 87.57,
+`ParseLocation` 85.13,
 `SaveAuto` 98.00,
 `ClearGameData` 93.94,
 `CORE_WriteChunk` 97.52,
@@ -554,3 +554,24 @@ LCORE::SetStatusMessage(char *, int, int)`; no reference DLL/trace string
 mentions `SetStatusMessage`, so the semantic parameter names `text`, `flags`
 and `time` stay. `datacmp` stays 462 variables MATCH / 0 issues and `verexp`
 stays empty.
+
+## LCORE::Tick functional identity and naming recheck (2026-12-22)
+
+REA IDA at `0x10004170` (240 bytes) confirms the complete body: if
+`m_message` is empty and `m_pendingMessage` is non-empty with pending flag bit
+0 set, query `m_audio->GetMusicProgress(0)`; when the float progress is `>= 1.0`
+or `< 0.0`, clear pending flag bit 0, call `SetStatusMessage(m_pendingMessage,
+flags, m_pendingMessageTimer)` and return. Otherwise, when `m_message` is
+non-empty, subtract `delta` from `m_messageTimer` if `m_messageFlags & 6`,
+and when the timer is `<= 0` call `ControlMusic(0)` and `PlayMusic(m_message,
+m_messageFlags & 8)`, then clear `m_messageFlags` and `m_message[0]`. The
+reference compares with single-precision constants (`fcom dword ptr [1.0]` /
+`fcomp dword ptr [0.0]`), so the literals are `1.0f` / `0.0f`. It also masks
+`m_pendingMessageFlags` directly with `&= ~1` and passes the reloaded field to
+`SetStatusMessage`, which makes VC6 allocate the value in `edi` and emit
+`and edi, 0xfffffffe` plus the `mov eax, edi` argument copy. That exact source
+form reproduces the reference exactly (100.00%; CORE Accuracy 79.77 -> 79.86,
+53 / 114 function rows at 1.0). Naming recheck: the canonical decorated symbol
+`?Tick@LCORE@@QAEXH@Z` confirms `void __thiscall LCORE::Tick(int)`; no
+reference DLL/trace string mentions `Tick`, so `delta` stays. `datacmp` stays
+462 variables MATCH / 0 issues and `verexp` stays empty.

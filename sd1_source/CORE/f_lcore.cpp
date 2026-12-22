@@ -188,11 +188,10 @@ void LCORE::Tick(int delta)
     if (!strlen(m_message) && strlen(m_pendingMessage) && (m_pendingMessageFlags & 1) != 0)
     {
         float progress = m_audio->GetMusicProgress(0);
-        if (progress >= 1.0 || progress < 0.0)
+        if (progress >= 1.0f || progress < 0.0f)
         {
-            dword flags = m_pendingMessageFlags & ~1;
-            m_pendingMessageFlags = flags;
-            SetStatusMessage(m_pendingMessage, flags, m_pendingMessageTimer);
+            m_pendingMessageFlags &= ~1;
+            SetStatusMessage(m_pendingMessage, m_pendingMessageFlags, m_pendingMessageTimer);
             return;
         }
     }
