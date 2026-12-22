@@ -1,8 +1,8 @@
 # XWINDOWS - first pass record
 
 Status: **IN PROGRESS** (2026-12-22). 38 module functions implemented and
-matched (`Implemented 38/38`), Accuracy **96.05%**, Progress **96.05%**
-(effective sum 36.500 / 38; `WS_LIST::Init` is raw 99.49, effective 100).
+matched (`Implemented 38/38`), Accuracy **96.43%**, Progress **96.43%**
+(effective sum 36.642 / 38; `WS_LIST::Init` is raw 99.49, effective 100).
 `datacmp --all` 0 issues (21 variables, all MATCH); `verexp` empty; all four
 vtables 100%; Rich set identical including counts (`COMPILER-MATCH`); module
 PE-range audit shows only data/padding, no strong missed start.
@@ -11,7 +11,7 @@ PE-range audit shows only data/padding, no strong missed start.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.05%**, Progress **96.05%**, Implemented **38 / 38** |
+| `reccmp --nolib` | Accuracy **96.43%**, Progress **96.43%**, Implemented **38 / 38** |
 | `datacmp --all --verbose` | **21 variables, 0 issues** (all MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, **100%** (`WS_BACKGROUND` 0x10009098, `Entity` 0x100090bc, `WS_LIST` 0x100090ec, `XWINDOWS` 0x10009128) |
@@ -59,9 +59,8 @@ All rows not listed below are raw 100.00%:
 | 0x100021b0 | `WS_LIST::Init` | 99.49 (effective 100.00, one scheduling op) |
 | 0x10002d60 | `WS_LIST::f5` | 85.08 |
 | 0x10003980 | `XWINDOWS::ProcessMessage` | 64.23 |
-| 0x10003c10 | `XWINDOWS::MoveItem` | 85.71 |
 
-The other 32 module rows and the four vtables are raw 100:
+The other 33 module rows and the four vtables are raw 100:
 `RECT_F::Offset`, `Floor`, `WS_BACKGROUND::WS_BACKGROUND`,
 `WS_BACKGROUND::ProcessMessage`, the Entity folded stubs (4),
 `WS_BACKGROUND::Init`, `DrawBorders`, `DrawFrame`, `Faces`, `f4`, `DrawQuads`, `f5`,
@@ -116,10 +115,12 @@ The other 32 module rows and the four vtables are raw 100:
   `g_windowName`), default routes by `command` through `m_map/m_items` and
   returns the item's result. Created item `m_id` is its map slot after
   `CreateWidget` (which calls `Init` via vtable).
-- `XWINDOWS::MoveItem` reference has an unreachable `test edx,edx; jle
-  return 0` after `cmp edx,1; jg` (count <=1 already returned 1) and places
-  its shared return-0 block before the body; ours keeps the same real logic
-  (returns 1 for count <=1, including 0).
+- `XWINDOWS::MoveItem` matches 100% with the validation carried by a local
+  `bool valid` computed before a single `if (!valid) return 0;`: the
+  `m_count > 0` term reproduces the reference's redundant `test edx,edx;
+  jle` after the `m_count <= 1` early return, and the final simple `if`
+  keeps the shared return-0 block before the reorder body. The loop and map
+  updates are unchanged.
 
 ## Data annotations
 
@@ -183,16 +184,7 @@ only by VC6 scheduling/register allocation/stack-slot choices.
    roles differ (reference keeps zero in `edx`, ours in `ecx`, and the entire
    function's operand coloring follows that). Pure compiler allocation
    tie-break.
-5. **`XWINDOWS::MoveItem` 85.71%** - same loop/map-update code; reference has
-   the dead `test edx,edx; jle return0` pair after `cmp edx,1; jg` and lays
-   its return-0 block before the body; ours puts the shared return-0 block
-   after the success return and omits the unreachable test. No semantic
-   difference (the dead branch is unreachable for count > 1).
-6. **`WS_BACKGROUND::Faces` 91.30%** - same 24-instruction body; reference
-   spills `h` to the incoming `arg_4` stack slot and copies `m_face[5].b`
-   with an integer `mov`, ours keeps `h` in x87 and uses `fst`. Same 6 face
-   stores and two scales; pure schedule/stack-slot tie-break.
-7. **`WS_LIST::Init` 99.49% raw / 100 effective** - one scheduler placement
+5. **`WS_LIST::Init` 99.49% raw / 100 effective** - one scheduler placement
    (`mov [m_fontDim],1` / call ordering); `/Ow` accounted for the rest.
 
 ## Audit evidence

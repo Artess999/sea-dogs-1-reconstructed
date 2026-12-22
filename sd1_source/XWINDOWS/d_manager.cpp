@@ -173,12 +173,16 @@ dword XWINDOWS::MoveItem(long id)
     if (m_count <= 1)
         return 1;
 
-    if (id < 0 || id >= 0x100)
-        return 0;
+    int index = 0;
+    bool valid = false;
 
-    int index = m_map[id];
+    if (m_count > 0 && id >= 0 && id < 0x100)
+    {
+        index = m_map[id];
+        valid = index >= 0 && index < 0x100;
+    }
 
-    if (index < 0 || index >= 0x100)
+    if (!valid)
         return 0;
 
     XW_WIDGET *item = m_items[index];
