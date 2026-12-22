@@ -2,10 +2,6 @@
 #include "ui_types.h"
 #include "RANSACK_win.h"
 
-// Suffix rows used by 0x10003E40; reference layout is four 20-byte records
-// starting at g_strButtonSuffixNormal (0x100181C0) and ending at 0x10018210.
-char RansackButtonSuffixes[4][20] = {"-nor", "-hi", "-down", "-dis"};
-
 struct RANSACK_WORD_BUFFER
 {
     int lengths[256];         // +0x000 Count[0..255]
@@ -498,14 +494,15 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
     int height;
     int dxValue;
     int dyValue;
-    int styleFlags;
     int image;
     int stateSurface;
     char Buffer[256];
     char fontName[256];
     char fileName[256];
     char savedCaption[256];
-    COLORREF colors[4];
+    // Reference frame reserves five 4-byte entries for the button colours;
+    // only the four states are initialised and used.
+    COLORREF colors[5];
     RECT rc;
     RECT imageRect;
     RECT iconRect;
@@ -515,8 +512,6 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
     const char *rest;
     const char *suffix;
     dword *surfaceSlot;
-    COLORREF *colorPtr;
-    dword *surfacePtr;
     int count;
     int i;
     RansackButton *widget;
@@ -570,9 +565,9 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
                     *surfaceSlot = (dword)stateSurface;
                     RansackBlitImage(stateSurface, image, 0, 0, 0);
                 }
-                suffix += 20;
                 ++surfaceSlot;
-            } while (suffix < RansackButtonSuffixes[0] + sizeof(RansackButtonSuffixes));
+                suffix += 20;
+            } while ((int)suffix < (int)(RansackButtonSuffixes[0] + sizeof(RansackButtonSuffixes)));
             g_api2d->GetSpriteRect(formatDesc->surfaces[0], &imageRect);
         }
     }
@@ -594,13 +589,13 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
         RansackSplitToken(found, formatDesc->head.button.caption, g_strQuote_11);
         if (copyCaption2)
             strcpy(formatDesc->head.button.caption, savedCaption);
-        if (strlen(formatDesc->head.button.caption) <= 1)
-            sprintf(Buffer, g_strFormatStr_2, formatDesc->head.button.caption);
-        else
+        if (strlen(formatDesc->head.button.caption) > 1)
             sprintf(Buffer, g_strFormatASA, formatDesc->head.button.caption);
+        else
+            sprintf(Buffer, g_strFormatStr_2, formatDesc->head.button.caption);
         g_ransackFont->MeasureText(fontName, fontSize, 0, Buffer, &width, &height);
-        rc.left = 0;
         rc.top = 0;
+        rc.left = 0;
         rc.right = width;
         rc.bottom = height;
         if (formatDesc->type >= 0)
@@ -611,20 +606,20 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
         }
     }
 
-    styleFlags = style & 0xFFF7FFFF;
+    style &= 0xFFF7FFFF;
 
     found = RansackFindToken(layout, g_strDx_3);
     if (found)
     {
         sscanf(found, g_strFormatInt_16, &dxValue);
-        rc.right = (LONG)((double)dxValue * (scaleFlag ? g_uiScaleX : 1.0f));
+        rc.right = (LONG)(dxValue * (scaleFlag ? g_uiScaleX : 1.0f));
     }
 
     found = RansackFindToken(layout, g_strDy_3);
     if (found)
     {
         sscanf(found, g_strFormatInt_17, &dyValue);
-        rc.bottom = (LONG)((double)dyValue * (scaleFlag ? g_uiScaleY : 1.0f));
+        rc.bottom = (LONG)(dyValue * (scaleFlag ? g_uiScaleY : 1.0f));
     }
 
     found = RansackFindToken(layout, g_strRun_2);
@@ -673,41 +668,36 @@ int __fastcall RansackCreateButton(const char *app, const char *key, int surface
         rc = imageRect;
     RansackLayoutPositions(layout, &rc, &formatDesc->x, &formatDesc->y);
 
+    rc.bottom = rc.bottom + 1;
     localRect.left = rc.left;
     localRect.top = rc.top;
     localRect.right = rc.right;
-    localRect.bottom = rc.bottom + 1;
-    rc.bottom = localRect.bottom;
+    localRect.bottom = rc.bottom;
     OffsetRect(&rc, formatDesc->x, formatDesc->y);
 
-    surfacePtr = &formatDesc->surfaces[0];
-    colorPtr = colors;
-    count = 4;
-    do
+    for (count = 0; count < 4; ++count)
     {
         if (!strlen(fileName))
         {
             stateSurface = RansackCreateSurface(&localRect);
-            *surfacePtr = (dword)stateSurface;
+            formatDesc->surfaces[count] = (dword)stateSurface;
             RansackBlitRects(stateSurface, surface, &localRect, &rc, 0);
         }
         if (strlen(formatDesc->head.button.caption))
         {
-            RansackDrawText(
-                g_ransackFont, fontName, fontSize, (int)*surfacePtr, (int)((localRect.right - localRect.left) / 2),
-                (int)((localRect.bottom - localRect.top) / 2 + 1), 5, 0, *colorPtr, formatDesc->head.button.caption);
+            RansackDrawText(g_ransackFont, fontName, fontSize, (int)formatDesc->surfaces[count],
+                            (int)((localRect.right - localRect.left) / 2),
+                            (int)((localRect.bottom - localRect.top) / 2 + 1), 5, 0, colors[count],
+                            formatDesc->head.button.caption);
         }
         if (formatDesc->type >= 0)
         {
-            RansackFillRect((int)*surfacePtr, formatDesc->type, localRect.left, localRect.top, localRect.right,
-                            localRect.bottom, 0);
+            RansackFillRect((int)formatDesc->surfaces[count], formatDesc->type, localRect.left, localRect.top,
+                            localRect.right, localRect.bottom, 0);
         }
-        ++colorPtr;
-        ++surfacePtr;
-        --count;
-    } while (count);
+    }
 
-    widget = r2d->CreateButton(id, &rc, styleFlags, widgetFlags, callback, owner);
+    widget = r2d->CreateButton(id, &rc, style, widgetFlags, callback, owner);
     formatDesc->widget = widget;
     buttonState = reinterpret_cast<UI_BUTTON_STATE *>(widget);
     for (i = 0; i < 4; ++i)

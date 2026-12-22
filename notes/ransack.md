@@ -43,11 +43,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1563a bytes on both sides` |
-| reccmp Accuracy | **88.94%** |
-| reccmp Progress | **88.94%** |
+| reccmp Accuracy | **89.02%** |
+| reccmp Progress | **89.02%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 128 of 196 |
+| perfect function rows | 129 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **712 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -306,7 +306,7 @@ slots. Largest remaining causes:
   residues; none is an unimplemented body or missing call.
 
 <details>
-<summary>All 68 rows below 100% matching (current report)</summary>
+<summary>All 67 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -374,7 +374,6 @@ slots. Largest remaining causes:
 | 84.21% | 0x1000dff0 | RansackEditBox::SetScrollPos |
 | 84.85% | 0x10001a10 | RansackWindow::Input |
 | 85.00% | 0x1000edd0 | RANSACK_UI_MANAGER::UiMouseMove |
-| 85.47% | 0x10003e40 | RansackCreateButton |
 | 98.04% | 0x1000a520 | RansackTransferShipDescNotify |
 | 98.10% | 0x10002010 | RansackWindowEditNotify |
 | 99.69% | 0x100031e0 | RansackParseFormat |
@@ -461,4 +460,47 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `.text 0x1563a bytes on both sides`; reccmp reports
 `RansackWindowEditNotify (0x10002010) is 98.10% similar to the original`,
 Accuracy **88.94%**, Progress **88.94%**, Implemented **196 / 196**, datacmp
+0 issues.
+
+## RansackCreateButton functional identity and naming recheck (2026-12-22)
+
+REA IDA at `0x10003E40` (1999 bytes) and the reconstructed source are
+functionally identical: reject a null slot, save `caption2` when bit `0x80000`
+is set, clear the 0x1D0-byte descriptor, load the layout from the path table,
+and parse `font`, `file` (four `-nor`/`-hi`/`-down`/`-dis` TGA surfaces),
+`type`, `txt1`, `txt`, `dx`, `dy`, `run`, and the four `rgb*` colours;
+measure the caption, add the icon padding, create/blit the four state
+surfaces, draw caption and type icon, create the `Ransack2D` button, copy
+the four surfaces/colours into its state, and clear the font average.
+
+The row reached 100.00% (was 85.47%) by restoring the reference source shape:
+
+- `RansackButtonSuffixes` is defined in `0_globals.cpp` immediately before
+  `g_requestedScreen`, so the end-of-array pointer matches the reference
+  `g_requestedScreen` symbol; comparing the two pointers as signed integers
+  reproduces the reference `jl`.
+- `colors` reserves five `COLORREF` entries, matching the 20-byte reference
+  stack slot (and the 0x480 frame); only states 0..3 are initialised/used.
+- The style mask is applied to the parameter (`style &= 0xFFF7FFFF`) rather
+  than a local `styleFlags`, and `dx`/`dy` scale as `dxValue * float` without
+  a double cast, reproducing the reference `fild`/`fmul st(1)` sequence.
+- The caption branch is `strlen(caption) > 1` (reference `cmp ecx,1; jbe`),
+  `rc.top` is stored before `rc.left`, and the layout-rect update starts with
+  `rc.bottom = rc.bottom + 1` before copying `localRect` and finishing with
+  `localRect.bottom = rc.bottom`.
+- The four-state surface loop uses indexed `formatDesc->surfaces[count]` /
+  `colors[count]` for `count = 0..3`; the image-suffix loop increments
+  `surfaceSlot` before advancing `suffix`, matching the reference pointer
+  register and loop order.
+
+Naming recheck: the canonical decorated symbol
+`?RansackCreateButton@@YIHPBD0HHHHHHPAXPAVRansack2D@@@Z` confirms
+`int __fastcall (const char *, const char *, int, int, int, int, int, int, void *, Ransack2D *)`.
+No reference DLL string contains `RansackCreateButton` or its parameter names;
+the semantic names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1563a bytes on both sides`; reccmp reports
+`RansackCreateButton (0x10003e40) is 100.00% similar to the original`,
+Accuracy **89.02%**, Progress **89.02%**, Implemented **196 / 196**, datacmp
 0 issues.

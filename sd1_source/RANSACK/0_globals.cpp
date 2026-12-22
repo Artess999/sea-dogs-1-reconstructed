@@ -11,6 +11,9 @@ API2D *g_api2d = 0;
 SOUND_API *g_soundApi = 0;
 API2D *g_renderer = 0;
 
+// Suffix rows used by 0x10003E40; reference layout is four 20-byte records
+// ending at g_requestedScreen (0x10018210).
+char RansackButtonSuffixes[4][20] = {"-nor", "-hi", "-down", "-dis"};
 dword g_requestedScreen = 0xFFFFFFFF;
 dword g_ownShipIndex = 0xFFFFFFFF;
 dword g_targetShipIndex = 0xFFFFFFFF;
