@@ -1,9 +1,9 @@
 # Fakels_Group — animated billboard group record
 
-Status: **IN PROGRESS** (2026-12-14). First pass done: 18/18 module bodies
+Status: **IN PROGRESS** (2026-12-22). First pass done: 18/18 module bodies
 implemented and matched, `datacmp` 0 issues (no module data globals), `verexp`
-empty, all three vtables 100, PE audit clean. Three rows are open (`Init`
-96.97, `ProcessMessage` 66.24, `Realize` 93.12); all are compiler codegen
+empty, all three vtables 100, PE audit clean. Two rows are open
+(`ProcessMessage` 55.65, `Execute` 94.74); both are compiler codegen
 tie-breaks (stack-slot coloring, register roles and instruction order), and no
 statement is missing.
 
@@ -11,19 +11,19 @@ statement is missing.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.08%**, Progress **97.08%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **97.24%**, Progress **97.24%**, Implemented 18/18 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | ref `0x48a2`, ours `0x4892` (16 bytes short) |
+| `.text` | ref `0x48a2`, ours `0x4872` (48 bytes short) |
 | `.rdata` | accepted `0x892` on both sides; analysis `0x8b2` (debug directory) |
 | `.data` | `0xd20` on both sides |
 | `.reloc` | `0x560` on both sides |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`, target flag `/Ow`; Rich identical including counts, `COMPILER-MATCH` |
 
-The target row carries `/Ow`; it raised `Init` 87.88 -> 96.97, `ProcessMessage`
-49.57 -> 66.24 and `Realize` 92.31 -> 93.12 (Accuracy 96.10 -> 97.57), and
-shrank `.text` from `0x4872` to `0x4892`.
+The target row carries `/Ow`; the initializer loop for `m_handles` is converted
+by VC6's block-fill optimizer to `rep stosd`, reproducing the reference's
+instruction order in `Init`.
 
 ## Inventory
 
@@ -47,11 +47,11 @@ code is the prefix `0x10001000..0x1000181b`; `0x10001820` is `??3`
 | 0x10001140 | base `f4` — `mov eax,1; ret 8` | `?f4@FAKELS_GROUP_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | `CreateEntity` — `new FAKELS_GROUP` (0x600) | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001180 | derived scalar deleting destructor | `??_GFAKELS_GROUP@@UAEPAXI@Z` | 100 |
-| 0x100011a0 | `Init(api)` (143 B) | `?Init@FAKELS_GROUP@@UAEKPAX@Z` | 96.97 |
+| 0x100011a0 | `Init(api)` (143 B) | `?Init@FAKELS_GROUP@@UAEKPAX@Z` | 100 |
 | 0x10001230 | `~FAKELS_GROUP` (59 B) | `??1FAKELS_GROUP@@UAE@XZ` | 100 |
-| 0x10001270 | `ProcessMessage` — parse/populate (802 B) | `?ProcessMessage@FAKELS_GROUP@@UAEKPAUMESSAGE@@@Z` | 66.24 |
-| 0x100015a0 | `Realize(delta)` — clock + transform (393 B) | `?Realize@FAKELS_GROUP@@UAEKK@Z` | 93.12 |
-| 0x10001730 | `f4(a,b)` — draw pass (235 B) | `?f4@FAKELS_GROUP@@UAEKKK@Z` | 100 |
+| 0x10001270 | `ProcessMessage` — parse/populate (802 B) | `?ProcessMessage@FAKELS_GROUP@@UAEKPAE@Z` | 55.65 |
+| 0x100015a0 | `Execute(delta)` — clock + transform (393 B) | `?Execute@FAKELS_GROUP@@UAEKK@Z` | 94.74 |
+| 0x10001730 | `Realize` — draw pass (235 B) | `?Realize@FAKELS_GROUP@@UAEJKJ@Z` | 100 |
 
 The second translation unit (`Fakels_Group_TU2.cpp`) is an empty object, the
 same pattern as `Fakel`/`Fakel2`; it reproduces the two `0x0b/8447` Rich
@@ -126,8 +126,8 @@ Node payload written for each accepted frame:
 - `Init`: resets the counters (`m_5E8 = m_5EC = 0`), `m_model = -1`, the
   vertical offset `0.2f`, clock/frame flags; stores `m_api` and takes
   `m_renderer = v59(v50(2))` without null checks; sets `m_flags = 0x13`;
-  fills `m_handles` with -1 (`memset(..., -1, 0x100)`) and clears the 64
-  state words (`memset(..., 0, 0x80)`).
+  fills `m_handles` with -1 in a loop and clears the 64 state words
+  (`memset(..., 0, 0x80)`).
 - `~FAKELS_GROUP`: walks all 64 handle slots and releases every non-negative
   handle through `m_renderer->v39`; the deleting destructor calls it and then
   `operator delete` when the low flag bit is set.
@@ -155,11 +155,7 @@ Node payload written for each accepted frame:
 
 ## Residues
 
-1. **`Init` 96.97.** Four scheduler/register placements differ: the reference
-   hoists `xor eax,eax; push 2; mov edi,[ecx]` ahead of the field stores and
-   `lea edi,[esi+0x460]` ahead of `mov ecx,0x40`; our sequence keeps them
-   later. Every instruction and store is present.
-2. **`ProcessMessage` 66.24.** Every statement matches; the row is dominated
+1. **`ProcessMessage` 55.65.** Every statement matches; the row is dominated
    by VC6 stack-slot coloring: our frame is `0x7C` against the reference
    `0x8C` because our build keeps one payload value (`valA`) in `ebp` instead
    of a stack slot and overlays the head-copy slots with the animated point
@@ -169,7 +165,7 @@ Node payload written for each accepted frame:
    load order, the static-branch float copies (x87 vs integer `mov`) and the
    matrix term scheduling are also tie-breaks. The matrix accumulation itself
    matches instruction by instruction.
-3. **`Realize` 93.12.** Same statements; the remaining differences are
+2. **`Execute` 94.74.** Same statements; the remaining differences are
    `mov ecx` vs `mov edx` for the frame increment, a reload of `m_5EC` before
    the `cmp` (reference compares the memory operand directly), the operand
    order of one multiply (`scale*m` vs `m*scale`) and the store position of

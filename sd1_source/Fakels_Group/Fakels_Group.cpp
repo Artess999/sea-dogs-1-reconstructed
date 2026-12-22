@@ -70,7 +70,8 @@ dword FAKELS_GROUP::Init(void *api)
     m_renderer = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
     m_flags = 0x13;
 
-    memset(m_handles, -1, 0x100);
+    for (long handleIndex = 0; handleIndex < 64; ++handleIndex)
+        m_handles[handleIndex] = -1;
     memset(m_pointFrames, 0, 0x80);
     return 1;
 }
