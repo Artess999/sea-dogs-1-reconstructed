@@ -1,32 +1,32 @@
 # TARGET - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-19, fourth pass). First pass `0dd3fc6`:
+Status: **IN PROGRESS** (2026-12-22). First pass `0dd3fc6`:
 **91.90%**, 56/56 implemented, 39 exact rows. Second pass: **98.33%**, 50/56
 function rows exact, 4/4 vtables exact, 6 open rows. Third pass: **98.43%**,
 52/56 function rows exact, 4/4 vtables exact (closed `TARGET_MATRIX::Build`
-and `TARGET_PATH::TARGET_PATH`), 4 open rows. Fifth pass: **98.75%**, the
-same 52/56 function rows exact and 4/4 vtables exact, with the four open
-rows raised (`ResolveIni` 0.7826, `Realize` 0.6838, `Init` 0.8817,
-`UpdateGeometry` 0.9518). `datacmp` **205 variables / 0 issues**; `verexp`
-empty; all **4 vtables 100%**; module range clean except the documented
-embedded `TARGET::f4` jump table byte.
+and `TARGET_PATH::TARGET_PATH`), 4 open rows. Current: **98.96%**, **53 / 56**
+function rows exact, 4/4 vtables exact, 3 open rows (`ResolveIni` 0.7826,
+`Realize` 0.6838, `UpdateGeometry` 0.9518); `TARGET::Init` is closed at
+**100.00%**. `datacmp` **205 variables / 0 issues**; `verexp` empty; all
+**4 vtables 100%**; module range clean except the documented embedded
+`TARGET::f4` jump table byte.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.75%**, Progress **98.75%**, Implemented **100.00% (56 / 56)** |
-| exact rows | **52 / 56** function rows raw 1.0 + **4 / 4** vtables 100.00%; 4 open rows listed below |
+| `reccmp --nolib` | Accuracy **98.96%**, Progress **98.96%**, Implemented **100.00% (56 / 56)** |
+| exact rows | **53 / 56** function rows raw 1.0 + **4 / 4** vtables 100.00%; 3 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **205 variables, 0 issues** (all 16 path/format globals, 181 module strings, `Default`, `g_targetData` and 7 BSS globals MATCH; the former `g_slash` is now a `STRING` marker at `0x1000e040`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `TARGET_BASE` `0x1000d0d0`, `Entity` `0x1000d0fc`, `IDF` `0x1000d128`, `TARGET` `0x1000d134` |
-| `.text` | ref **`0xb2fc`**, accepted/analysis **`0xb300`** (+`0x4`; analysis parity equal) |
+| `.text` | ref **`0xb2fc`**, accepted/analysis **`0xb2e0`** (`-0x1c`; analysis parity equal) |
 | `.rdata` | ref **`0xaaf`**, accepted **`0xaaf`** equal; analysis **`0xacf`** (debug-directory shift) |
 | `.data` | ref virtual **`0x366d8`**, accepted/analysis **`0x365d8`** (`-0x100`; module initialized data/strings match by name, remaining difference is CRT/library closure) |
 | `.reloc` | ref **`0xe10`**, ours **`0xcec`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x8 = all eight reference module objects); Rich **`LIB-DIFF`** (ref-only `0x0c1c7b` product 12 build 7291 x2; count diffs `0x10000` 53/51, `0xa1fe8` 81/76) |
 | target row | `tools/recon/targets.json`: `libs` `[]`, cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`. `/Ob2` keeps the IDF scalar deleting destructor inlined; `/Ow` schedules the loaders/init and closes `IDF::LoadIndex` 97.44 -> 100.00 |
-| analysis parity | `.text 0xb300 bytes on both sides` (`build_debug_vc6.py --target TARGET --skip-build`) |
+| analysis parity | `.text 0xb2e0 bytes on both sides` (`build_debug_vc6.py --target TARGET --skip-build`) |
 | structure audit | module range `0x10001000..0x10005130`: spans are padding/data except `0x10004fcf` size 1 inside the embedded `TARGET::f4` switch jump table (non-game-code table, see below); `structure_only_strong: 0`, `structure_only_outside` 3 weak starts (`0x10004fac` table, `0x100064dd`, `0x1000aa07` CRT/library); `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)`, 3 outside-IDA starts (0 strong), Ghidra 193 procedures / 193 same-start / 34 IDA-only / 0 Ghidra-only |
 
 ## Inventory and catalogue
@@ -145,7 +145,7 @@ at +0xD0, tail 0x60).
 | 0x100036e0 | `TARGET_QUAD::Setup` | 100 | exact |
 | 0x100037b0 | `SetupFace` | 100 | exact |
 | 0x100037f0 | `TARGET::~TARGET` | 100 | exact |
-| 0x10003850 | `TARGET::Init` | 88.17 | residue (frame +0x10/register allocation, `_rcC3` spill) |
+| 0x10003850 | `TARGET::Init` | 100 | exact |
 | 0x10004030 | `TARGET::UpdateGeometry` | 95.18 | residue (x87 live-range split of `bandHeight` adds duplicate `fst`/`fstp` and reuses its slot for `innerTop`) |
 | 0x100043e0 | `TARGET::Realize` | 100 | exact |
 | 0x10004530 | `TARGET::Realize` | 68.38 | residue (register/stack layout, x87 arg order) |
@@ -186,13 +186,18 @@ tie-breaks:
   the aggregate at `[esp+0x18]/[esp+0x1c]` and scored 91.03). The current
   scalar source is the cleanest form and the remaining row is the x87 split
   allocation tie-break.
-- **`TARGET::Init` 88.00**: function-scope `int size[4]` plus the hoisted
-  panel RECT declarations fixes the two size destinations and improves
-  register allocation; frame `0x223fc` vs ref `0x223ec` remains because the
-  compiler spills one field of `rcC3` into a 16-byte local home, and x87
-  float/int conversions for `g_scaleX/Y`, RECT argument register colors and
-  loop-state scheduling still differ. All service calls, `.nme` loaders,
-  panel setups, path resolves and goods loop are present.
+- **`TARGET::Init` closed to 100.00%**: recovered the source-level forms that
+  remove the extra 16-byte `_rcC3` RECT home and match the reference register
+  allocation. `GetBounds` receives `m_boundsB, m_boundsA` in that order; the
+  island loader computes `&g_targetData.m_islands[entryIndex]` inside the
+  loop; the goods loader keeps a local `char *goodsName` across `memset`/
+  `fread`; the three panel setups share one `panelRect` plus `sourceRect`/
+  `textureRect` for the left and right calls, with fresh `smallSourceRect`/
+  `smallTextureRect` declared before the center width calculation
+  (`panelRect.right = size[2] - 0x1FA; if (panelRect.right < 0x40)
+  panelRect.right = 0x50;`). This reproduces the reference panel instruction
+  stream (direct `OffsetRect` import calls, `edi`/`esi` constant registers,
+  no RECT stack slots) and the exact `0x223ec` frame.
 - **`TARGET::f4` 68.46**: reference uses `edi` as the zero/glass-level
   temporary and `ebp` for the constant 2 (later the 2-iteration text loop),
   while our build uses `ebp` as zero and immediates; local stack layout and
@@ -237,7 +242,7 @@ tie-breaks:
 
 ## Remaining work for closure
 
-Reccmp closure is not reached yet: the 4 raw-open rows in the table above.
+Reccmp closure is not reached yet: the 3 raw-open rows in the table above.
 They are compiler register/stack/x87 scheduling residues, not missing
 bodies/statements/handlers; the target remains **IN PROGRESS** until those
 rows are closed to 100.00%.

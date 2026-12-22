@@ -85,9 +85,9 @@ dword TARGET::Init(void *api)
 
         entryIndex = 0;
         {
-            GAME_ISLAND_VIEW *island = g_targetData.m_islands;
             while (entryIndex < g_targetData.m_islandCount)
             {
+                GAME_ISLAND_VIEW *island = &g_targetData.m_islands[entryIndex];
                 sprintf(pathBuffer, g_strPathIslandsNme, info->m_language, island->m_name);
                 memset(island->m_class, 0, 0x40);
                 FILE *file = fopen(pathBuffer, g_strFileModeReadBinary);
@@ -97,7 +97,6 @@ dword TARGET::Init(void *api)
                     fclose(file);
                 }
                 ++entryIndex;
-                ++island;
             }
         }
     }
@@ -113,7 +112,7 @@ dword TARGET::Init(void *api)
         g_scaleY = (float)size[1] * 0.0016666667f;
     }
 
-    m_service->GetBounds((dword)m_handle, m_boundsA, m_boundsB);
+    m_service->GetBounds((dword)m_handle, m_boundsB, m_boundsA);
 
     m_value[2] = 5.0f;
     m_scroll = 0.0f;
@@ -133,36 +132,32 @@ dword TARGET::Init(void *api)
     {
         m_api->GetScreenSize(size + 2);
 
-        {
-            RECT destRect = {0, 0, 0x100, 0x32};
-            RECT textureRect = {0, 0, 0x100, 0x40};
-            RECT sourceRect = {0, 1, 0x100, 0x34};
-            OffsetRect(&destRect, 5, 5);
-            m_leftPanel.SetupTextured(m_service->LoadTextureResource((dword)g_strMessageTerminalTexture), destRect,
-                                      m_service, textureRect, sourceRect);
-        }
+        RECT panelRect = {0, 0, 0x100, 0x32};
+        RECT sourceRect = {0, 1, 0x100, 0x34};
+        RECT textureRect = {0, 0, 0x100, 0x40};
+        OffsetRect(&panelRect, 5, 5);
+        m_leftPanel.SetupTextured(m_service->LoadTextureResource((dword)g_strMessageTerminalTexture), panelRect,
+                                  m_service, textureRect, sourceRect);
 
-        {
-            RECT textureRect = {0, 0, 0x100, 0x40};
-            RECT sourceRect = {0, 1, 0x100, 0x34};
-            RECT smallTextureRect = {0, 0, 0x40, 0x40};
-            RECT smallSourceRect = {0, 1, 0x40, 0x34};
-            RECT panelRect = {0, 0, 0x100, 0x32};
-            OffsetRect(&panelRect, size[2] - 0x105, 5);
-            m_rightPanel.SetupTextured(m_service->LoadTextureResource((dword)g_strMessageTerminalTexture_0), panelRect,
-                                       m_service, textureRect, sourceRect);
+        panelRect.left = 0;
+        panelRect.top = 0;
+        panelRect.right = 0x100;
+        panelRect.bottom = 0x32;
+        OffsetRect(&panelRect, size[2] - 0x105, 5);
+        m_rightPanel.SetupTextured(m_service->LoadTextureResource((dword)g_strMessageTerminalTexture_0), panelRect,
+                                   m_service, textureRect, sourceRect);
 
-            int width = size[2] - 0x1FA;
-            if (width < 0x40)
-                width = 0x50;
-            panelRect.left = 0;
-            panelRect.top = 0;
-            panelRect.right = width;
-            panelRect.bottom = 0x32;
-            OffsetRect(&panelRect, (size[2] - width) / 2, 5);
-            m_centerPanel.SetupTextured(m_service->LoadTextureResource((dword)g_strMessageTerminalSegmentTexture),
-                                        panelRect, m_service, smallTextureRect, smallSourceRect);
-        }
+        RECT smallSourceRect = {0, 1, 0x40, 0x34};
+        RECT smallTextureRect = {0, 0, 0x40, 0x40};
+        panelRect.left = 0;
+        panelRect.top = 0;
+        panelRect.bottom = 0x32;
+        panelRect.right = size[2] - 0x1FA;
+        if (panelRect.right < 0x40)
+            panelRect.right = 0x50;
+        OffsetRect(&panelRect, (size[2] - panelRect.right) / 2, 5);
+        m_centerPanel.SetupTextured(m_service->LoadTextureResource((dword)g_strMessageTerminalSegmentTexture),
+                                    panelRect, m_service, smallTextureRect, smallSourceRect);
     }
 
     m_panelTimer = 0;
@@ -202,11 +197,12 @@ dword TARGET::Init(void *api)
             if (fileName)
             {
                 sprintf(pathBuffer, g_strPathGoodsNme, info->m_language, fileName);
-                memset(m_goodsNames[m_goodsCount], 0, 0x40);
+                char *goodsName = m_goodsNames[m_goodsCount];
+                memset(goodsName, 0, 0x40);
                 FILE *file = fopen(pathBuffer, g_strFileModeReadBinary);
                 if (file)
                 {
-                    fread(m_goodsNames[m_goodsCount], 0x40, 1, file);
+                    fread(goodsName, 0x40, 1, file);
                     fclose(file);
                 }
                 ++m_goodsCount;
