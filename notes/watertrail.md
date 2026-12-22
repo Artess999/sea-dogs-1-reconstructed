@@ -6,7 +6,7 @@ IDA-misnamed scalar deleting destructors (`TRAIL_POINT` `0x100017a0` and
 `TRAIL_PARTICLE` `0x10001c40`) = **47/47** catalogued module `FUNCTION`
 rows (`Implemented == function_count`); `datacmp` **35 variables / 0
 issues**; `verexp` empty; all **6 vtables 100%**; PE structural audit clean
-in the module code range. Thirty-four function rows are exact; thirteen
+in the module code range. Thirty-five function rows are exact; twelve
 rows are open source-form/scheduling/register-allocation residues or the
 documented `BuildStrip` `int3` caveat. No raw pointer arithmetic, dummy
 variables, artificial volatility, inline assembly, cast chains or
@@ -33,8 +33,8 @@ uses those folded names.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.11%**, Progress **93.11%**, Implemented **100.00% (47 / 47)** |
-| exact rows | **34 / 47** function rows at 100% + **6 / 6** vtables at 100% (40 / 53 JSON function+vtable rows); 13 open function rows listed below |
+| `reccmp --nolib` | Accuracy **93.33%**, Progress **93.33%**, Implemented **100.00% (47 / 47)** |
+| exact rows | **35 / 47** function rows at 100% + **6 / 6** vtables at 100% (41 / 53 JSON function+vtable rows); 12 open function rows listed below |
 | `reccmp-datacmp --all --verbose` | **35 variables, 0 issues** (all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **6 tables, 100%**: `WATER_TRAIL_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `WATER_TRAIL_CORE` `0x1000a0f0`, `TRAIL_POINT` `0x1000a10c`, `TRAIL_PARTICLE` `0x1000a168`, `WATER_TRAIL` `0x1000a180` |
@@ -83,7 +83,7 @@ Module layout recovered from the reference:
 
 ## Non-exact function rows
 
-All 33 other function rows are exact 100% (base/Entity folded stubs, core
+All 35 other function rows are exact 100% (base/Entity folded stubs, core
 ctor/destructor/render/field setters, point/particle ctor/destructor/update,
 clip/line/projection helpers, `CopyXYZ`, `Eval` overloads,
 `IntersectClipVertices`, `ProjectVertexD10`, `FinishVertexFA0`, `ClipPolygon`,
@@ -96,7 +96,6 @@ deleting destructors and all six vtables). Remaining rows:
 | 0x100015f0 | `WATER_TRAIL_CORE::Spawn` | 96.83 | Two-line register initialisation order (`test/mov` setup vs `mov dl,1`); logic identical. |
 | 0x100017d0 | `TRAIL_POINT::Reset` | 77.91 | Stack-slot/FPU expression scheduling (`v33`/`v30`, `v15`, `v27`, `v22`, `m_10`) and rand-call interleaving; every formula, constant and field write matches the pseudocode. |
 | 0x10001ac0 | `TRAIL_POINT::Append` | 75.13 | Changed to reference `void` return (callers ignore it) to remove the artificial return-value spill; remaining lines are FPU/field-store scheduling and the green-channel stack spill. Semantics match. |
-| 0x10001c70 | `TRAIL_PARTICLE::Update` | 89.42 | Loop-exit/branch layout and register order around the tail-pruning loop; formulas and linked-list pruning match. |
 | 0x10001db0 | `TRAIL_PARTICLE::Render` | 88.56 | Render-descriptor/index init scheduling and candidate-loop register order. Candidate bound compares against `(int *)&g_579D4` (the reference end symbol); no semantic difference. |
 | 0x10002130 | `BuildStrip` | 48.04 | Source-form/stack-frame/register allocation and branch layout differ; all geometry, line clipping, candidate drop/swap, fan triangulation, projections and diffuse packing follow the reference. **Caveat:** reference contains a literal `int3` at `0x10002500` in the degenerate zero-length-first-edge branch; the no-inline-assembly rule forbids emitting it, so our code takes the normal zero-length fallback there. That byte also creates the reference structural audit's single padding-class span `0x10002501..0x10002530` (47 bytes). `#pragma optimize("y", off)` is scoped to this function to force the reference EBP frame (the reference's inline debug trap/frame pointer is the likely original cause); it is the only pragma in the module. |
 | 0x10002e00 | `ProjectVertexE00` | 81.17 | FPU outA/outB spill ordering and branch layout; fixed to the reference `(g_579DC & 4)` branch: `x1/z1` with `g_579D8` zero guard when clear, `x2/z2` without guard when set; u/v math matches. |

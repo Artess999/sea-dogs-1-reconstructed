@@ -145,47 +145,50 @@ TRAIL_PARTICLE::~TRAIL_PARTICLE()
 
 void TRAIL_PARTICLE::Update(int delta)
 {
-    if (!this)
-        return;
     TRAIL_PARTICLE *cur = this;
-    for (;;)
+    if (cur)
     {
-        cur->age += delta;
-        float agef = (float)cur->age;
-        if (!(agef < cur->life))
+        while (cur)
         {
-            TRAIL_PARTICLE *previousParticle = cur->prev;
-            if (!previousParticle || (float)previousParticle->age >= previousParticle->life || previousParticle == this)
-                break;
+            cur->age += delta;
+            float agef = (float)cur->age;
+            if (!(agef < cur->life))
+            {
+                TRAIL_PARTICLE *previousParticle = cur->prev;
+                if (!previousParticle || (float)previousParticle->age >= previousParticle->life
+                    || previousParticle == this)
+                    break;
+            }
+            if (cur == this || !cur->next)
+                cur->opacity = 0.0f;
+            else
+                cur->opacity = 1.0f - agef / cur->life;
+            if (cur->opacity < 0.0f)
+                cur->opacity = 0.0f;
+            float fadeTime = agef * cur->fadeRate;
+            float fadeSquared = fadeTime * fadeTime;
+            cur->fadeIn = fadeSquared;
+            if (cur->fadeIn > 1.0f)
+                cur->fadeIn = 1.0f;
+            float fadeInValue = cur->fadeIn;
+            cur->opacity = fadeInValue * cur->opacity * 0.8f;
+            float ribbonRadius = (float)pow((double)(agef / cur->life), 0.4f) * cur->radius + 0.005f;
+            cur->leftX = cur->x - ribbonRadius * cur->dirCos;
+            cur->leftZ = cur->z + ribbonRadius * cur->dirSin;
+            cur->rightX = cur->x + ribbonRadius * cur->dirCos;
+            cur->rightZ = cur->z - ribbonRadius * cur->dirSin;
+            cur = cur->next;
         }
-        if (cur == this || !cur->next)
-            cur->opacity = 0.0f;
-        else
-            cur->opacity = 1.0f - agef / cur->life;
-        if (cur->opacity < 0.0f)
-            cur->opacity = 0.0f;
-        float fadeTime = agef * cur->fadeRate;
-        float fadeSquared = fadeTime * fadeTime;
-        cur->fadeIn = fadeSquared;
-        if (cur->fadeIn > 1.0f)
-            cur->fadeIn = 1.0f;
-        cur->opacity = cur->fadeIn * cur->opacity * 0.8f;
-        float ribbonRadius = (float)pow((double)(agef / cur->life), 0.4f) * cur->radius + 0.005f;
-        cur->leftX = cur->x - ribbonRadius * cur->dirCos;
-        cur->leftZ = cur->z + ribbonRadius * cur->dirSin;
-        cur->rightX = cur->x + ribbonRadius * cur->dirCos;
-        cur->rightZ = cur->z - ribbonRadius * cur->dirSin;
-        cur = cur->next;
         if (!cur)
             return;
-    }
-    while (cur)
-    {
-        TRAIL_PARTICLE *previous = cur->prev;
-        if (previous)
-            previous->next = 0;
-        cur->prev = 0;
-        cur = cur->next;
+        while (cur)
+        {
+            TRAIL_PARTICLE *previous = cur->prev;
+            if (previous)
+                previous->next = 0;
+            cur->prev = 0;
+            cur = cur->next;
+        }
     }
 }
 
