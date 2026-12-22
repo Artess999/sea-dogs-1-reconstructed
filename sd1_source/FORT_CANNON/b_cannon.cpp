@@ -304,15 +304,14 @@ dword FORT_CANNON::AddTarget(dword id)
     if (!entity)
         return 0;
 
-    int targetCount = m_targetCount;
-    for (int targetIndex = 0; targetIndex < targetCount; ++targetIndex)
+    for (int targetIndex = 0; targetIndex < m_targetCount; ++targetIndex)
     {
         if (m_targets[targetIndex].id == id)
             return 1;
     }
 
-    m_targets[targetCount].id = id;
-    m_targets[targetCount].entity = entity;
+    m_targets[m_targetCount].id = id;
+    m_targets[m_targetCount].entity = entity;
     ++m_targetCount;
     return 1;
 }
