@@ -505,7 +505,7 @@ struct MAP_PLAYER
     int m_level;                       // +0x860
     byte pad_864[0x1DC];               // +0x864 .. +0xA3F
     MAP_PLAYER_FLEET_SUB *m_officerStats[6];  // +0xA40 .. +0xA57
-    char (*m_goodsNames)[0x20];               // +0xA58 (128 names)
+    char *m_goodsNames;                       // +0xA58 (128 x 0x20 names)
     byte pad_A5C[0x04];                // +0xA5C
 
     int GetGoods(const char *name);

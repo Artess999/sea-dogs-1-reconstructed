@@ -86,15 +86,20 @@ void MAP_PLAYER_TIME::TimeUpdate(int deltaTime)
 
 int MAP_PLAYER::GetGoods(const char *name)
 {
-    if (!m_goodsNames)
-        return 0;
-    for (int i = 0; i < 128; ++i)
+    if (m_goodsNames)
     {
-        const char *entry = m_goodsNames[i];
-        if (!entry)
-            return 0;
-        if (!_strcmpi(name, entry))
-            return m_goods[i];
+        int index = 0;
+        for (int offset = 0; offset < 4096; offset += 32, ++index)
+        {
+            if (!(m_goodsNames + offset))
+                return 0;
+            if (!_strcmpi(name, m_goodsNames + offset))
+            {
+                if (index < 0 || index >= 0x80)
+                    return 0;
+                return m_goods[index];
+            }
+        }
     }
     return 0;
 }

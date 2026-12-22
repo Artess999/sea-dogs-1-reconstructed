@@ -291,7 +291,6 @@ folded empty-body symbol naming. Key groups:
 | 84.21% | 0x100107e0 | CScrollBar::SetScrollPos |
 | 85.00% | 0x100116a0 | MAP_UI_MANAGER::UiMouseMove |
 | 85.22% | 0x1000eb20 | MAP_PATH::GetText |
-| 87.18% | 0x1000ba20 | MAP_PLAYER::GetGoods |
 | 87.50% | 0x10010b20 | MapLoadImage |
 | 89.13% | 0x1000fd40 | MAP_FONT::~MAP_FONT |
 | 89.36% | 0x10008f00 | CMainMap::PressExit |
@@ -354,3 +353,22 @@ supplies that payment sum, so the field is now `m_crewSalary` and the local is
 `salary`. The `gold` local
 matches `g_player->m_gold` (STATUS/TOWN `t_gold`/`s_gold*` strings confirm
 the currency is gold).
+
+## MAP_PLAYER::GetGoods functional identity and naming recheck (2026-12-22)
+
+REA IDA/Ghidra at `0x1000BA20` (`0x1000BA20..0x1000BA80`, 97 bytes) confirms
+the complete body: if `m_goodsNames` (`+0xA58`) is non-null, walk the 128
+entries as `esi = offset` (`+0x20` per entry, up to `0x1000`) and `edi = index`,
+check the computed entry pointer for null again, compare with
+`__strcmpi(name, entry)`, bounds-check `index` (`< 0 || >= 0x80`), and return
+`m_goods[index]` (`this+0x560`); all failure paths return 0. The previous
+`char (*m_goodsNames)[0x20]` field type and `const char *entry` local lowered to
+`mov ecx,[ebx+0xA58]; mov eax,esi; add eax,ecx` without the reference's
+address test. Making `m_goodsNames` a byte pointer and using the direct
+`m_goodsNames + offset` expression in both places (the same fix as
+`CORE_PLAYER::GetGoods`) lets C2 CSE the address into EAX and preserve the
+`test`, and the row is now 100.00%. Naming recheck: the canonical decorated
+symbol `?GetGoods@MAP_PLAYER@@QAEHPBD@Z` confirms `int __thiscall
+MAP_PLAYER::GetGoods(const char *)`; no reference DLL/trace string mentions
+`GetGoods`, so the semantic parameter name `name` and exact signature are
+kept.
