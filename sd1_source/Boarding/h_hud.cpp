@@ -162,12 +162,14 @@ void CBOARDING_HUD::Draw()
     m_api->SetFontClipRect(m_maxCrewRect, 0);
     m_api->DrawFontText(m_font, &m_maxCrewRect, m_maxCrewText, 0);
 
-    sprintf(m_crewText, "%i", m_player->m_ship.m_crewCur);
+    sprintf(m_crewText, g_strFormatInt_3, m_player->m_ship.m_crewCur);
     int textWidth = m_api->MeasureText(m_font, m_crewText);
+    float width = (float)textWidth;
+    m_crewRect.right = width;
     float sideOffset = m_isLeft ? 4.0f : 227.0f;
-    float textLeft = ((25.0f - (float)textWidth) * 0.5f + m_panelFaces[0].x) + sideOffset;
+    float textLeft = ((25.0f - width) * 0.5f + m_panelFaces[0].x) + sideOffset;
     m_crewRect.left = textLeft;
-    m_crewRect.right = textLeft + (float)textWidth;
+    m_crewRect.right = textLeft + width;
 
     m_api->SetFontClipRect(m_crewRect, 0);
     m_api->DrawFontText(m_font, &m_crewRect, m_crewText, 0);
