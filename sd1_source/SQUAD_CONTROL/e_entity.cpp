@@ -84,7 +84,7 @@ dword SQUAD_CONTROL::Init(void *_API)
         OffsetRect(&rc, 48, 42);
 
         m_commandIndex = 0;
-        m_actionIcons[0].SetActive(1);
+        m_commandIcons[0].SetActive(1);
         m_hasSpyglass = 0;
         m_viewMode = 0;
         if (m_playerShip)

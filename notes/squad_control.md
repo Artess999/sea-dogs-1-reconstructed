@@ -8,7 +8,7 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 92 markers incl. 8 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 86.80%**, **Progress 86.80%**, **Implemented 100.00% (84 / 84)** |
+| reccmp (`--nolib`) | **Accuracy 86.81%**, **Progress 86.81%**, **Implemented 100.00% (84 / 84)** |
 | exact rows | 55 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
@@ -17,7 +17,7 @@ reccmp closure not reached).
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 86.80%`, `Progress 86.80%`, with
+The current report records `Accuracy 86.81%`, `Progress 86.81%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -25,12 +25,16 @@ The current report records `Accuracy 86.80%`, `Progress 86.80%`, with
 `SQUAD_CONTROL::Init` now registers the entity as an input watcher with the
 reference arguments `m_api->SetWatcher(1, m_id, 1)`; the previous
 `SetWatcher(0, m_id, 0)` removed the watcher, so the sea HUD entity never
-received `WM_KEYDOWN`/`WM_KEYUP` after loading a save. Verified live against
+received `WM_KEYDOWN`/`WM_KEYUP` after loading a save. It also calls
+`m_commandIcons[0].SetActive(1)` (reference `ecx = &m_commandIcons[0]`), not
+`m_actionIcons[0]`, so the initial `Карта` command icon renders with the active
+texture/white color instead of the dimmed normal one. Verified live against
 `backup/MODULES`: Enter opens the command bar (with the NAVIGATOR distance-init
-fix below, the initial command is `Карта` with map/town/chase icons). Row
-`SQUAD_CONTROL::Init` 70.46% -> **71.20%**; `reccmp --nolib` Accuracy/Progress
-**86.80%**, `Implemented 100.00% (84/84)`, `datacmp` 137 variables / 0 issues,
-`verexp` empty, 3/3 vtables 100%, `.text` parity `0xc0da`.
+fix below, the initial command is `Карта` with bright map/town/chase icons).
+Row `SQUAD_CONTROL::Init` 70.46% -> **71.94%**; `reccmp --nolib`
+Accuracy/Progress **86.81%**, `Implemented 100.00% (84/84)`, `datacmp` 137
+variables / 0 issues, `verexp` empty, 3/3 vtables 100%, `.text` parity
+`0xc0da`.
 
 The ICF representative for the folded Entity stubs is `Execute` / `f4` as in
 the reference and the first pass. `j_entity.cpp` was renamed to `e_entity.cpp`
