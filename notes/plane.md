@@ -1,18 +1,18 @@
 # PLANE - naval projectile/ammo entity
 
-Status: **IN PROGRESS** (2026-12-17). First pass done: **43/43**
+Status: **IN PROGRESS** (2026-12-22). First pass done: **43/43**
 catalogued module bodies implemented and matched, `datacmp` 26 variables / 0
 issues, `verexp` empty, all four vtables 100%, PE audit clean in the module
-range. Twenty-nine rows are raw-exact plus `HandleCommand2000` effective
-100.00* (raw 90.20, only temporary-register names differ in the switch case
-bodies); thirteen rows remain compiler stack/scheduling/register tie-breaks,
-with every reference call, field store, constant and branch present.
+range. Thirty rows are raw-exact; `HandleCommand2000` is effective 100.00*
+(raw 90.20, only temporary-register names differ in the switch case bodies).
+Twelve rows remain compiler stack/scheduling/register tie-breaks, with every
+reference call, field store, constant and branch present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.17%**, Progress **93.17%**, Implemented 43/43 (13 rows effective below 100) |
+| `reccmp --nolib` | Accuracy **93.26%**, Progress **93.26%**, Implemented 43/43 (12 rows effective below 100) |
 | `datacmp --all` | 26 variables, 0 issues (real module data and dead reference data all MATCH) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | 4 tables, 100%: `0x1000a0b0` `PLANE_BASE`, `0x1000a0dc` `Entity`, `0x1000a100` `PLANE_IDF`, `0x1000a108` `PLANE` |
@@ -82,7 +82,6 @@ compiler allocation/order/scheduling. Exact per-row evidence from reccmp diffs:
 | address | row | function | observed difference (same behavior) |
 |---|---:|---|---|
 | 0x10001290 | 94.44 | `PLANE_IDF::Open` | null-handle/bypass path uses a separate `pop edi/pop ebx/ret` without `xor eax` and inverted short branch; reference shares `xor eax,eax` return block with `ReadFile` failure. |
-| 0x10001770 | 96.07 | `PLANE::Init` | FP sin/cos chain evaluated in a different stack order (`fstp st(2)` vs store/pop) and outer sort-loop bottom guard (`cmp edx,4` vs `cmp edx,3`); one stack temp slot for the ammo name pointer (`[esp+10]` vs `[esp+1c]`). |
 | 0x10001eb0 | 84.12 | `PLANE::EvaluateOrders` | record pointer biased at `+0x3CC` (`m_order`) instead of `+0x3D0` (`m_orderArg`); second order-search keeps an extra `cmp ecx,eax; jl` after match; FP `fstp` order (`fstp st(2)` vs store first). |
 | 0x10002200 | 77.03 | `PLANE::GetGroupRatio` | early `if (m_count<=0)` and `for` guard emit two `test/jle` tests (reference one); compiler swaps record-base/value stack slots (`+0x18`/`+0x1c`); compiler rotates target `while (*target>0)` to bottom-tested loop; sum temp `eax` vs `ecx`. |
 | 0x100022e0 | 80.87 | `PLANE::BuildTargeters` | first search loop keeps an extra rotated `cmp/jge` and compares memory operand direction (`cmp [eax],edx` vs `cmp edx,[eax]`); second loop reloads `value`/pointer temporaries in different order (`add esi,100` placement). |
@@ -97,9 +96,10 @@ compiler allocation/order/scheduling. Exact per-row evidence from reccmp diffs:
 | 0x10003860 | 50.41 | `PLANE::IsHostile` | callee-saved allocation swap for `this`/`shipA` (`esi`/`edi` roles swapped); branch/return-value structure now matches (single shared return-1/return-0 paths), all calls/field tests same. |
 
 Rows at 100 include constructors/destructors and Entity stubs, every
-`PLANE_IDF` method except `Open`, `PLANE::TickRecords`, `UpdateAmmoSelection`,
-`UpdateShipEffects`, `Realize`, `GetFleetRatio`, `AddShip`, `IsOwnShip`,
-`PLANE_SHIP::GetSlot`, all four vtables and `CreateEntity`.
+`PLANE_IDF` method except `Open`, `PLANE::Init`, `PLANE::TickRecords`,
+`UpdateAmmoSelection`, `UpdateShipEffects`, `Realize`, `GetFleetRatio`,
+`AddShip`, `IsOwnShip`, `PLANE_SHIP::GetSlot`, all four vtables and
+`CreateEntity`.
 
 ## Missing CRT code closure restored (2026-12-18)
 

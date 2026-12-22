@@ -120,19 +120,17 @@ dword PLANE::Init(void *api)
                 if (value)
                     sscanf(value, "%f", &m_ammo[k].m_damageMod);
                 float speed = m_cannons[0].m_fireRange * m_ammo[k].m_rangeMod;
-                float cosLaunch = (float)cos(-5.8);
-                float sinLaunch = (float)sin(-5.8);
-                float sinCosLaunch = sinLaunch * cosLaunch;
-                float speedSquared = speed * speed;
-                m_ammo[k].m_maxRange =
-                    (float)((sqrt(cosLaunch * cosLaunch * 0.98f / speedSquared + sinCosLaunch * sinCosLaunch)
-                             + sinCosLaunch)
-                            / (9.8f / speedSquared));
+                float cosLaunch = (float)cos(-5.8f);
+                float sinLaunch = (float)sin(-5.8f);
+                m_ammo[k].m_maxRange = ((float)sqrt((cosLaunch * cosLaunch) * 0.98f / (speed * speed)
+                                                    + (sinLaunch * cosLaunch) * (sinLaunch * cosLaunch))
+                                        + sinLaunch * cosLaunch)
+                                       / (9.8f / (speed * speed));
                 m_ammo[k].m_id = groupIndex;
             }
         }
 
-        for (i = 0; i < 3; ++i)
+        for (i = 0; i < 4; ++i)
         {
             for (j = i + 1; j < 4; ++j)
             {
