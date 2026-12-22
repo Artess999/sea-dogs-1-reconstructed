@@ -477,3 +477,24 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `TWN_WindowEditNotify` is now **100.00%**; re-measured TOWN
   Accuracy/Progress **86.97% / 86.97%**, Implemented 210/210, perfect function
   rows 131/210.
+
+## `TWN_SHIPYARD::UpdateWeaponDisplay` exact match (2026-12-22)
+
+- REA IDA disassembly `0x10005f10` ends immediately after the final
+  `TWN_BlitRectOffset` call with `pop edi; pop esi; pop ebp; add esp,0x100;
+  retn`, leaving `eax` untouched, so the method has no return value: declared
+  `void UpdateWeaponDisplay()` (catalogue symbol
+  `?UpdateWeaponDisplay@TWN_SHIPYARD@@QAEXXZ`) instead of `int`.
+- The reference tests `m_selectedWeaponChoice == 0` with fallthrough to
+  `m_weaponLevel` (`jnz` to the alternate load), reloads
+  `m_weaponChoiceCount` for the loop bound each iteration (`cmp ebp, eax; jl`),
+  and reads `m_weaponAlts[i].weapon` / `.cost` directly from the array in the
+  draw and sign/format blocks (`[ebx-4]` and `[ebx]`). Our locals `count`,
+  `altWeapon` and `altCost` spilled the countdown bound, kept the cost in
+  `ebp`, and inverted the choice branch.
+- Driving the ternary from `m_selectedWeaponChoice == 0`, inlining the member
+  accesses, and reading `m_weaponChoiceCount` in the loop condition restored
+  the reference instruction sequence and 0x100 frame size.
+  `TWN_SHIPYARD::UpdateWeaponDisplay` is now **100.00%**; re-measured TOWN
+  Accuracy/Progress **87.03% / 87.03%**, Implemented 210/210, perfect function
+  rows 132/210, `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%.

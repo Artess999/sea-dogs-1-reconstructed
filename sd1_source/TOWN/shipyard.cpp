@@ -1012,32 +1012,28 @@ void TWN_SHIPYARD::SelectItem(int index)
 }
 
 // 0x10005F10
-int TWN_SHIPYARD::UpdateWeaponDisplay()
+void TWN_SHIPYARD::UpdateWeaponDisplay()
 {
     char buffer[256];
-    int choice = m_selectedWeaponChoice;
-    int weaponIndex = choice ? m_weaponAlts[choice - 1].weapon : m_weaponLevel;
+    int weaponIndex = (m_selectedWeaponChoice == 0) ? m_weaponLevel : m_weaponAlts[m_selectedWeaponChoice - 1].weapon;
 
     TWN_BlitRectOffset(static_cast<int>(m_screenSurface), m_weapons[weaponIndex].m_image, &m_rCannonRect, 0, 0, 0);
     m_editCannon->SetText(m_weapons[weaponIndex].m_name);
 
-    int count = m_weaponChoiceCount;
-    for (int i = 0; i < count; ++i)
+    for (int i = 0; i < m_weaponChoiceCount; ++i)
     {
-        int altWeapon = m_weaponAlts[i].weapon;
-        int altCost = m_weaponAlts[i].cost;
-
         TWN_DrawText(g_townFont, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_screenSurface),
                      m_statDescs[28 + i].x, m_statDescs[28 + i].y, m_statDescs[28 + i].flags, 0,
-                     m_statDescs[28 + i].color, g_strFormatInt_39, g_worldData->m_cannons[altWeapon].params[0]);
+                     m_statDescs[28 + i].color, g_strFormatInt_39,
+                     g_worldData->m_cannons[m_weaponAlts[i].weapon].params[0]);
         TWN_DrawText(g_townFont, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_screenSurface),
                      m_statDescs[30 + i].x, m_statDescs[30 + i].y, m_statDescs[30 + i].flags, 0,
                      m_statDescs[30 + i].color, m_statDescs[30 + i].text);
 
         const char *sign = g_plusSign;
-        if (altCost < 0)
+        if (m_weaponAlts[i].cost < 0)
             sign = g_minusSign;
-        sprintf(buffer, g_strFormatStrInt, sign, altCost);
+        sprintf(buffer, g_strFormatStrInt, sign, m_weaponAlts[i].cost);
         TWN_DrawText(g_townFont, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_screenSurface),
                      m_statDescs[32 + i].x, m_statDescs[32 + i].y, m_statDescs[32 + i].flags, 0,
                      m_statDescs[32 + i].color, buffer);
@@ -1048,7 +1044,6 @@ int TWN_SHIPYARD::UpdateWeaponDisplay()
 
     TWN_BlitRectOffset(static_cast<int>(m_screenSurface), static_cast<int>(g_whiteOverlayImage),
                        &m_weaponRects[m_selectedWeaponChoice], 0, 0, 0);
-    return 0;
 }
 
 // 0x10006120

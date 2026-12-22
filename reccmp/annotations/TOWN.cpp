@@ -1933,7 +1933,7 @@ void * __pRawDllMain;
 // ?SelectItem@TWN_SHIPYARD@@QAEXH@Z
 
 // FUNCTION: TOWN 0x10005f10 SYMBOL
-// ?UpdateWeaponDisplay@TWN_SHIPYARD@@QAEHXZ
+// ?UpdateWeaponDisplay@TWN_SHIPYARD@@QAEXXZ
 
 // FUNCTION: TOWN 0x10006120 SYMBOL
 // ?UpdateInfo@TWN_SHIPYARD@@QAEHXZ

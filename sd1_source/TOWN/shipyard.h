@@ -148,7 +148,7 @@ public:
     void UpdateCost();                // 0x10005310
     int UpdateMode(int selectedRow);  // 0x100056C0
     void SelectItem(int index);  // 0x10005C00
-    int UpdateWeaponDisplay();   // 0x10005F10
+    void UpdateWeaponDisplay();  // 0x10005F10
     int UpdateInfo();            // 0x10006120
     int ApplyRepair();           // 0x10006BA0
     int SelectShip(int index);   // 0x10006E10
