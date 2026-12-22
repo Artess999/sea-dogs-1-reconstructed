@@ -14,8 +14,8 @@ in our source.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **87.25%**, Progress **87.25%**, Implemented **13 / 13** (`function_count` 13) |
-| exact rows | **8 / 13** functions + **2 / 2** vtables at 100.00%; open: `f4` 49.30, `Realize` 60.55, `LoadWeatherIni` 79.02, `UpdateWeather` 89.53, `ProcessMessage` 55.86 |
+| `reccmp --nolib` | Accuracy **88.06%**, Progress **88.06%**, Implemented **13 / 13** (`function_count` 13) |
+| exact rows | **9 / 13** functions + **2 / 2** vtables at 100.00%; open: `f4` 49.30, `Realize` 60.55, `LoadWeatherIni` 79.02, `ProcessMessage` 55.86 |
 | `reccmp-datacmp --all --verbose` | **2 variables, 0 issues** (`g_funderTime`, `g_defaultTexture`, both MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **2 tables, 100%** (`0x1000a0c0` SUN, `0x1000a0e4` Entity; IDA merged the two adjacent 9-slot tables into one 18-slot listing) |
@@ -48,7 +48,7 @@ reachability; it is emitted by calling `strtoul` and matches 100%.
 | 0x100011e0 | 3349 | `SUN::f4` - coordinator/sky/l_flare events, sun/moon quads, debug day string | `?f4@SUN@@UAEKKK@Z` | 49.30 |
 | 0x10001f00 | 183 | `SUN::Realize` - funder timer/event, time-of-day advance | `?Realize@SUN@@UAEKK@Z` | 60.55 |
 | 0x10001fc0 | 4523 | `SUN::LoadWeatherIni` - 64x4 textures, 31-key table, ini parse | `?LoadWeatherIni@SUN@@QAEXXZ` | 79.02 |
-| 0x100031f0 | 267 | `SUN::UpdateWeather` - `sea_sector` check, coordinator flags 11 | `?UpdateWeather@SUN@@QAEXXZ` | 89.53 |
+| 0x100031f0 | 267 | `SUN::UpdateWeather` - `sea_sector` check, coordinator flags 11 | `?UpdateWeather@SUN@@QAEXXZ` | 100 |
 | 0x10003300 | 768 | `SUN::ProcessMessage` - types 13/14 time/speed/flags | `?ProcessMessage@SUN@@UAEKPAUMESSAGE@@@Z` | 55.86 |
 | 0x10003a71 | 23 | CRT `strtoul` wrapper (`_strtoxl(...,1)`) | `_strtoul` | 100 |
 
@@ -139,13 +139,16 @@ The constructor inlined into `CreateEntity` initialises `m_presetIndex=11`,
   floats via `strtod`, textures via `strcat`, `wind_speed` at +0x468); sets
   `m_count = period + 1` and closes the file. Unknown keys skip to the next
   key without consuming the value, as in the reference.
-- **UpdateWeather** (`0x100031f0`, open): if the signed return of
+- **UpdateWeather** (`0x100031f0`, exact): if the signed return of
   `v42("sea_sector",0)` is > 0 and coordinator exists, reads coordinator
   `GetInt(11)`; when `preset.m_seaAmplitude > 0.0006f` clears bit 1, then if
-  `!(rand()&1) && amplitude < 0.001f` clears bits 0/3 and stores flags, else
-  sets bit 0 and sets bit 3 unless `(rand()&7)==0 && amplitude < 0.001f`;
-  when amplitude <= 0.0006f sets `(flags & ~9) | 2`; stores with
-  `SetInt(11, flags)`.
+  `!(rand()&1) && amplitude < 0.001f` clears bits 0/3; otherwise sets bit 0
+  and sets bit 3 unless `(rand()&7)==0 && amplitude < 0.001f`; when amplitude
+  <= 0.0006f sets `(flags & ~9) | 2`; all paths end in a single
+  `SetInt(11, flags)`. The source keeps a single final `SetInt` call after
+  the `if`/`else` chain; VC6 tail-duplicates it per branch and shrink-wraps
+  `push edi` past the two guard checks (replacing the old per-branch
+  `return` shape restored the exact 267-byte body).
 - **ProcessMessage** (`0x10003300`, open): null returns 0. Copies the 4-dword
   header and switches on type 14 / 13:
   - type 14: sets `m_fade=10`, `m_time=-payload.time`,
@@ -258,16 +261,7 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
      reference's shared tail blocks are still laid out behind setup labels, so
      the inlined case bodies and jump targets differ (no case or statement is
      missing; avoiding `goto` spaghetti is per the style guide).
-4. **`SUN::UpdateWeather` 89.53** (same size 0x110 = 272 B on both sides, 24
-   instructions). Logic and all three `SetInt(11, flags)` call sites match.
-   Remaining differences: reference shrink-wraps the `push edi` until after
-   the `v42`/coordinator null checks, while ours saves `edi` in the prologue;
-   register roles in the `m_presets[m_presetIndex].m_seaAmplitude` address
-   recomputation (ref `edx/eax`, ours `eax/ecx`) and the final `SetInt`
-   vtable load (`edx` vs `eax`). Signed `(long)v42(...) > 0` produces the
-   reference's `jle`; all thresholds, bit clears/sets and `rand()` calls are
-   identical.
-5. **`SUN::ProcessMessage` 55.86** (ours `0x10003220..0x10003500` = 0x2e0 =
+4. **`SUN::ProcessMessage` 55.86** (ours `0x10003220..0x10003500` = 0x2e0 =
    736 B; ref 0x300 = 768 B; normalized harness 226 ref instructions vs ours
    218). All calls/branches match: `v60(-1)` + event slot `0xB8` on the
    type-14 path, two `ceil` and two `__ftol` calls and the two `UpdateWeather`

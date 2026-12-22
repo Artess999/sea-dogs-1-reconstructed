@@ -626,17 +626,13 @@ void SUN::UpdateWeather()
                 if (!(rand() & 1) && m_presets[m_presetIndex].m_seaAmplitude < 0.001f)
                 {
                     flags &= ~9;
-                    m_coordinator->SetInt(11, (dword)flags);
-                    return;
                 }
-
-                flags |= 1;
-
-                if ((rand() & 7) != 0 || m_presets[m_presetIndex].m_seaAmplitude >= 0.001f)
+                else
                 {
-                    flags |= 8;
-                    m_coordinator->SetInt(11, (dword)flags);
-                    return;
+                    flags |= 1;
+
+                    if ((rand() & 7) != 0 || m_presets[m_presetIndex].m_seaAmplitude >= 0.001f)
+                        flags |= 8;
                 }
             }
             else
