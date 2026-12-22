@@ -153,6 +153,7 @@ int CANNON::GetFirstCannonIdxFromBort(long bort)
 
 int CANNON::AcceptStateChanges()
 {
+    int portIndex;
     try
     {
         m_ship = (CANNON_SHIP *)m_shipData;
@@ -166,23 +167,22 @@ int CANNON::AcceptStateChanges()
         CalculateAllSkills();
         if (!m_ship)
             return m_api->Send_Command(12, 0, m_id, 0);
-        int portIndex;
         for (portIndex = 1; portIndex < 4; ++portIndex)
             m_ship->m_borts[portIndex].count = m_borts[portIndex].m_gunCount;
         m_ready = 1;
-        return portIndex;
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::AcceptStateChanges()");
-        throw;
+        throw 0;
     }
     catch (...)
     {
         g_log->AppendTrace("CANNON::AcceptStateChanges()");
         throw;
     }
+    return portIndex;
 }
 
 void CANNON::LoadWeaponTypes()
