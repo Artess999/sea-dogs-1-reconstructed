@@ -8,7 +8,7 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **90.68% Accuracy / 90.68% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| reccmp (`--nolib`) | **90.79% Accuracy / 90.79% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
 | `.text` | `0xd97a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **129 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
@@ -242,7 +242,8 @@ Current lowest rows after the second pass:
   `CBoarding::PlayMovie`, `LoadActions`,
   base `Init`/`ProcessMessage` stubs, `Release`, `OnInvoke`, `IsFort`, hook
   ctor/v0, HUD ctor/dtor, `OnActorEvent`, `OnActorSide`, `AdjustWeights`,
-  `ClampWeights`, `CBOARDING_FIGHTER::OnHit`, `CBoarding::HitCheck`
+  `ClampWeights`, `CBOARDING_FIGHTER::OnHit`, `CBOARDING_ACTOR::OnHit`,
+  `CBoarding::HitCheck`
   (returns the `&&` expression directly, so VC6 keeps the early `return 0`
   separate and emits `eax`-wide boolean results), `_srand`, and all 12 vtables.
   `OnActorSide` and `CBOARDING_HOOK::ToggleSwords` take a `char side`
@@ -253,6 +254,9 @@ Current lowest rows after the second pass:
   `CBOARDING_CAMERA::AddDelta` 100%, `CBOARDING_ACTOR::CBOARDING_ACTOR` 98%+,
   `CBOARDING_ACTOR::SetActionPos`/`StopAction`/`GetCurrentActionId`/`FindAction`/
   `PlayHook` 100%, and `CBOARDING_ACTOR::GetActionPos2` ~80%.
+  `CBOARDING_ACTOR::OnHit` reaches 100% with the opening attack-power read
+  through a `self = this` base copy, which reproduces VC6's separate ECX load
+  and callee-saved EDI opponent across `rand`.
 
 The remaining rows are honest VC6 source-shape/register-allocation residues,
 not missing statements, handlers, or bodies. No `goto` is used; the old
