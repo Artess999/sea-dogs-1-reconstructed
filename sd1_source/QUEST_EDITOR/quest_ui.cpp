@@ -461,7 +461,6 @@ int QUEST_EDITOR::BuildRanks()
         VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_rightList, 0);
 
     RECT_F ranksRect = m_rightPaneRect;
-    m_rightMode = 3;
     m_rightList = m_api->CreateEntityDefault(g_ranksListWidgetType, 0x41, 0);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_rightList, m_id, g_ranksListFlagsFormat, 7);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_rightList, m_id, g_ranksListRectFormat, 0x10, &ranksRect);

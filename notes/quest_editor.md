@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (review follow-up on `a94fac6`). All 49 module bodies
 are implemented and matched; remaining rows are compiler tie-breaks only
-(listed below). Accuracy/Progress **97.51%**, 36 / 49 function rows raw exact,
+(listed below). Accuracy/Progress **97.51%**, 39 / 49 function rows raw exact,
 3 / 3 vtables 100%, `datacmp` 314/0, `verexp` empty, missed-method audit clean
 in the module code range.
 
@@ -11,11 +11,11 @@ in the module code range.
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **97.51%**, Progress **97.51%**, Implemented **100.00% (49 / 49)** |
-| exact rows | **36 / 49** rows at 1.0; **3 / 3** vtables at 100.00%; 13 open rows below |
+| exact rows | **39 / 49** rows at 1.0; **3 / 3** vtables at 100.00%; 10 open rows below |
 | `reccmp-datacmp --all --verbose` | **314 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `QUEST_EDITOR`, `Entity`, `QUEST_IDF` |
-| `.text` | ref **`0x895c`**, accepted/analysis **`0x89e6`** (+0x8a); `build_debug_vc6.py`: `.text 0x89e6 bytes on both sides` |
+| `.text` | ref **`0x895c`**, accepted/analysis **`0x89d6`** (+0x7a); `build_debug_vc6.py`: `.text 0x89d6 bytes on both sides` |
 | `.rdata` | ref **`0xa25`**, accepted **`0x975`** (analysis **`0x9a5`** from debug-directory shift) |
 | `.data` | ref virtual **`0x2078`** / raw `0x2000`, ours virtual **`0x1f18`** / raw `0x2000`; 314 module globals/strings/tables annotated and match by name; remainder is CRT/library data and literal-pool placement |
 | `.reloc` | ref **`0xb00`**, ours **`0xa42`** |
@@ -91,7 +91,7 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 | 0x10003ce0 | 99.28 | `QUEST_EDITOR::BuildGoods` |
 | 0x10003ea0 | 100.00 | `QUEST_EDITOR::CreateEdit` |
 | 0x10003f80 | 100.00 | `QUEST_EDITOR::BuildQuests` |
-| 0x10004130 | 99.60 | `QUEST_EDITOR::BuildRanks` |
+| 0x10004130 | 100.00 | `QUEST_EDITOR::BuildRanks` |
 | 0x100042c0 | 100.00 | `QUEST_FILE::QUEST_FILE` |
 | 0x10004320 | 100.00 | `QUEST_FILE::~QUEST_FILE` |
 | 0x10004350 | 100.00 | `QUEST_FILE::SetDirectory` |
@@ -162,7 +162,7 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
   for `fstp [rect3.top]`; ours keeps both values on the x87 stack and pops
   them into `rect3.bottom`/`rect3.top`) and the `m_rect4.bottom` / `m_rect5`
   store interleaving. All values are identical.
-- **`QUEST_EDITOR::ProcessMessage` 84.39**: every case, handler, callback and
+- **`QUEST_EDITOR::ProcessMessage` 84.33**: every case, handler, callback and
   message cursor offset matches. Residue: jump-table/block layout for switch
   cases (the reference tail-duplicates `BuildWizard` + format lookup in one
   right-mode case), register/statement order in a few case bodies
@@ -173,9 +173,6 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
   `pos=0`/`pos=1` stores (`xor ebx,ebx`, `mov ebx,1`) which our optimizer
   eliminates, and `pos`/`used` stack/register move order inside `case 'l'` /
   `case 's'` and the loop tail. Register/scheduling tie-break only.
-- **`QUEST_EDITOR::BuildItems` / `BuildGoods` 99.28**, **`BuildRanks` 99.60**:
-  same residue as ACTION_EDITOR's sibling builders (compiler `__chkstk` /
-  `OFFSET1` render difference in the IDF loop).
 - **`QUEST_FILE::Create` 95.24**: same calls and WriteFile block; residue is
   one register assignment (`ecx`/`edx`) around the `WriteFile` arguments.
 - **`QUEST_FILE::SaveRecord` 90.63**: full read/increment/append/write-header
