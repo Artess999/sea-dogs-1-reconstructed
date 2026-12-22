@@ -646,16 +646,14 @@ int __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window)
 }
 
 // ref 0x1000A550
-int __fastcall OptionsEditNotify(MenuTextPanel *edit, OptionsWindow *window)
+void __fastcall OptionsEditNotify(MenuTextPanel *edit, OptionsWindow *window)
 {
     window->m_redraw = 1;
     DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &edit->m_rect, 0, 0, 0);
-    int lineHeight = 0;
+    int lineHeight;
     int top = edit->m_rect.top;
     g_menuFont->MeasureText(edit->m_fontName, edit->m_fontSize, 1, g_strAbcd_5, 0, &lineHeight);
-    int lines = edit->m_lineCount;
-    if (lines > edit->m_visibleLines)
-        lines = edit->m_visibleLines;
+    int lines = edit->m_lineCount <= edit->m_visibleLines ? edit->m_lineCount : edit->m_visibleLines;
     int yOffset = (int)((edit->m_rect.bottom - lineHeight * lines - edit->m_rect.top) * g_half);
     char Destination[256];
     for (int i = edit->m_topLine; i < edit->m_topLine + edit->m_visibleLines; ++i)
@@ -670,7 +668,6 @@ int __fastcall OptionsEditNotify(MenuTextPanel *edit, OptionsWindow *window)
                          0, 1, edit->m_color, g_strFormatStr_9, Destination);
         }
     }
-    return 0;
 }
 
 // ref 0x1000A690

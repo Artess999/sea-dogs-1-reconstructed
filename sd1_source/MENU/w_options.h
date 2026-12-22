@@ -86,7 +86,7 @@ int __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window);
 // 0x1000A250 slider drag notification callback.
 int __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window);
 // 0x1000A550 EditGamma render callback.
-int __fastcall OptionsEditNotify(MenuTextPanel *edit, OptionsWindow *window);
+void __fastcall OptionsEditNotify(MenuTextPanel *edit, OptionsWindow *window);
 // 0x1000A690 apply-settings confirmation callback.
 void __fastcall OptionsApplyConfirm(int data, int button);
 
