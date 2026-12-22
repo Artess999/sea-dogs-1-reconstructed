@@ -193,9 +193,9 @@ void WS_BACKGROUND::DrawFrame()
 
         RECT_F rect;
         rect.left = (m_area.right - m_area.left - (float)width) * 0.5f + m_area.left;
+        rect.top = (float)(m_widget->fontHeight / 2) + m_area.top + 1.0f;
         rect.right = m_area.right;
         rect.bottom = m_area.bottom;
-        rect.top = (float)(m_widget->fontHeight / 2) + m_area.top + 1.0f;
 
         m_api->SetFontClipRect(rect, 0);
         m_api->DrawFontText(m_font, &rect, m_text, 0);
