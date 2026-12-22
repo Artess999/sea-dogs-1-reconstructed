@@ -4,8 +4,8 @@ Status: **IN PROGRESS** (2026-12-19). Second pass cleanup complete: **78/78**
 function rows implemented and matched (`Implemented == function_count`), all
 module bodies present in the catalogue, `datacmp` 223 variables / 0 issues,
 `verexp` empty, all **5/5 vtables 100%**, missed-method audit clean/documented,
-`.text` accepted == analysis (`0xbda0`). **53 of 78** function rows are exact
-(100.00%); 25 rows remain compiler register/scheduling/FP tie-breaks. Raw
+`.text` accepted == analysis (`0xbda0`). **54 of 78** function rows are exact
+(100.00%); 24 rows remain compiler register/scheduling/FP tie-breaks. Raw
 pointer arithmetic in game code and goto flow in `Layout`/`InputChar` were
 removed in the second pass; `FindMarker` keeps its standard search
 `goto fail/found` return labels.
@@ -14,7 +14,7 @@ removed in the second pass; `FindMarker` keeps its standard search
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.31%**, Progress **90.31%**, Implemented **78/78** (53 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **90.38%**, Progress **90.38%**, Implemented **78/78** (54 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -98,6 +98,9 @@ Key layout facts verified against `ref`:
   right/bottom, computes `v18 = (left+right)/2` only when `lineCount > 0`,
   uses line `i` `start/count`, and calls `IntroDrawText` twice per line with
   the reference flag/colour/format arguments.
+- `INTRO_TEXTBOX::SetText`: null guard, `m_relayout = 1`, length clamped to
+  4095, zero/`strncpy`/terminate `m_text`, clears `m_topLine` then `m_cursor`
+  (does not touch `m_redraw`), and calls virtual `Update` when `m_enabled`.
 - `IntroDrawText`: varargs `vsprintf`, `GetFont`, `MeasureFont`, two
   `v02(&rect)` surfaces (text-size and double-size), alignment flags on `rc`,
   `v05(0, surf1, surface, &r2, &rc, 0)`, `v13` HDC, `SelectObject` through
@@ -191,7 +194,7 @@ Key layout facts verified against `ref`:
 
 All module bodies are implemented and all functional controls/calls/field
 accesses are present; `Implemented 78/78`. The remaining rows mismatch on VC6
-instruction/register/stack placement. The 25 non-exact rows:
+instruction/register/stack placement. The 24 non-exact rows:
 
 - `BlendSurfaces` 25.64% - the reference's short 16-bit `setz/neg/and` masks
   compile to a longer branchless mask sequence from the typed source; register
@@ -226,7 +229,7 @@ instruction/register/stack placement. The 25 non-exact rows:
 - `HandleKey` 74.27%, `InputChar` 76.19%, `Realize` 78.74%, `Update` 80.18%,
   `Setup` 83.84%, `~INTRO_FONT` 86.32%, `GetString` 86.83%,
   `LoadTextResource` 90.99%,
-  `CreateText` 91.07%, `SetText` 94.38% -
+  `CreateText` 91.07% -
   minor instruction scheduling / register assignment differences.
 - `INTRO_IDF::Open` and `Close` are exact (100%): the shared failure return in
   `Open` uses the canonical `goto fail` tail (`fail: return 0;`) so both the
