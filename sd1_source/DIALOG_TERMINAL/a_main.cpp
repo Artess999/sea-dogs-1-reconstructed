@@ -747,16 +747,16 @@ void DIALOG_TERMINAL::UpdateSlide(int delta)
     double maxSlide = (double)m_screenH * 0.24;
     if (m_slideState > 0)
     {
-        m_slide -= maxSlide * delta / m_slideDuration;
+        m_slide -= (float)(maxSlide * UIntToFloat(delta) / UIntToFloat(m_slideDuration));
         if (m_slide < 0.0f)
         {
             m_slide = 0.0f;
             m_slideState = 0;
         }
     }
-    else
+    else if (m_slideState < 0)
     {
-        m_slide += UIntToDouble(delta) * maxSlide / m_slideDuration;
+        m_slide += (float)(UIntToDouble(delta) * maxSlide / UIntToFloat(m_slideDuration));
         if (m_slide > maxSlide)
         {
             m_slide = (float)maxSlide;

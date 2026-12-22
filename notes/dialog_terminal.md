@@ -7,8 +7,8 @@
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 91.58% / Progress 91.58%**, Implemented **100.00% (50/50)**.
-- 37 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
+- reccmp (nolib): **Accuracy 91.92% / Progress 91.92%**, Implemented **100.00% (50/50)**.
+- 38 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
 - `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa422 bytes on both sides`.
 - datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
@@ -33,6 +33,25 @@
 
 Target flags in `tools/recon/targets.json` (committed with 98148e7):
 `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`.
+
+## UpdateSlide pass (2026-12-22)
+
+- The reference branches use unsigned-to-float conversions for the whole
+  product: `m_slide -= (float)(maxSlide * UIntToFloat(delta) / UIntToFloat(m_slideDuration))`
+  and `m_slide += (float)(UIntToDouble(delta) * maxSlide / UIntToFloat(m_slideDuration))`.
+  VC6 lowers `unsigned int -> float` through the shared 8-byte zero-extended
+  temp (`mov [esp+0x10], reg; mov [esp+0x14], 0`) and then folds the load into
+  the x87 integer-memory forms `fimul dword [temp]` / `fidiv dword [temp]`
+  (the `unsigned int -> double` delta in the positive branch stays
+  `fild qword [temp]`); this reproduces both branch instruction streams and the
+  `fsubr [m_slide]` / `fadd [m_slide]` forms exactly.
+- The state dispatch is `if (m_slideState > 0) ... else if (m_slideState < 0) ...`,
+  which emits the reference `jge` guard on the second branch.
+- 82.79 -> 98.20. The remaining difference is only the tail scheduler placement
+  of `fadd [m_slide]`/`fadd 1.0` relative to the `memcpy` `movsb` and
+  `surfaceDesc[0] = 1` store (same instructions, same operands and order of
+  x87 ops); tested source orderings, declaration hoists, casts/helpers and CPU
+  flags all left the grouped ordering.
 
 ## ProcessMessage(DWORD,DWORD,DWORD) pass (2026-12-22)
 
@@ -188,7 +207,7 @@ Tried and reverted (did not improve instruction match):
 | 0x100012e0 | DIALOG_TERMINAL::Layout | 61.06% | extra FP spill slot (0x14 vs 0x10 frame), face store scheduling/FP order |
 | 0x10002130 | DIALOG_TERMINAL::ProcessMessage(LPBYTE) | 95.05% | case-7 C2 scheduler tie-break: reference emits `mov ebx,[edx]` then `add edx,4` late; ours emits `add edx,4` early and loads `[edx-4]` late (sched_break_dep_by_displacement), shifting one lea and xor/and slot; jump/table offsets +1 |
 | 0x10002580 | DIALOG_TERMINAL::Render | 48.69% | stack-local layout/scheduling across large draw block |
-| 0x10002c50 | DIALOG_TERMINAL::UpdateSlide | 82.79% | `fimul/fidiv` vs `fild/fmul` instruction selection and FPU scheduling |
+| 0x10002c50 | DIALOG_TERMINAL::UpdateSlide | 98.20% | two-instruction C2 scheduler swap in tail: reference interleaves `movsb`/`surfaceDesc[0]=1` between `fsubr`/`fadd m_slide`/`fadd 1.0`; ours groups the two `fadd`s before `movsb` |
 | 0x10002de0 | DIALOG_TERMINAL::Execute | 76.92% | register allocation/order in scroll step branches |
 | 0x10002f70 | DIALOG_TERMINAL::LoadDialog | 75.86% | reference 0x99c frame vs 0x108 (unused 0x894 local area in reference, uninitialized m_node_count read), stack offsets |
 | 0x10003ca0 | DT_TEXT::SelectIndex | 66.67% | ESI/EDI swap between `this` and loop count |
