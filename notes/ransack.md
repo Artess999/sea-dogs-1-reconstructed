@@ -43,11 +43,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1565a bytes on both sides` |
-| reccmp Accuracy | **88.82%** |
-| reccmp Progress | **88.82%** |
+| reccmp Accuracy | **88.89%** |
+| reccmp Progress | **88.89%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 127 of 196 |
+| perfect function rows | 128 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **712 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -216,7 +216,7 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-127 rows are perfect; the remaining 69 are listed below (sorted worst first).
+128 rows are perfect; the remaining 68 are listed below (sorted worst first).
 No row is missing a body; checked differences are block layout, register
 allocation, stack-frame/temporary layout, local variable/struct-copy shape,
 float/double promotion choices, or symbol naming for shared empty/virtual
@@ -306,7 +306,7 @@ slots. Largest remaining causes:
   residues; none is an unimplemented body or missing call.
 
 <details>
-<summary>All 69 rows below 100% matching (current report)</summary>
+<summary>All 68 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -376,7 +376,43 @@ slots. Largest remaining causes:
 | 85.00% | 0x1000edd0 | RANSACK_UI_MANAGER::UiMouseMove |
 | 85.47% | 0x10003e40 | RansackCreateButton |
 | 86.67% | 0x10002010 | RansackWindowEditNotify |
-| 87.04% | 0x1000a3d0 | RansackTransferEditNotify |
 | 98.04% | 0x1000a520 | RansackTransferShipDescNotify |
 | 99.69% | 0x100031e0 | RansackParseFormat |
 </details>
+
+## RansackTransferEditNotify functional identity and naming recheck (2026-12-22)
+
+REA IDA at `0x1000A3D0` (336 bytes) and the reconstructed source are functionally
+identical: mark `transfer->m_redraw = 1`, blit the panel rect from the
+background, measure the `"ABCD"` line height, compute the vertically centred
+offset, and draw each visible line from `m_topLine` through
+`m_topLine + m_visibleLines` with `strncpy`/termination and the `"%s"` format.
+The loop returns the `yOffset` value only when the initial visible-range test
+fails; after any iteration it returns `m_topLine + m_visibleLines`. The row is
+now **100.00%** (was 87.04%).
+
+The remaining differences were source-shape details:
+
+- `lineHeight` is left uninitialized before `RansackMeasureText`; the call
+  writes through `outHeight`, and the reference has no zero store.
+- The `yOffset` subtraction reloads `panel->m_rect.top` directly instead of
+  using the `top` local; `top` stays spilled at `[esp+0x18]` for the per-line
+  `y` coordinate, matching the reference frame slots (`lineHeight` at
+  `[esp+0x14]`, `yOffset` at `[esp+0x10]`).
+- A local `RansackTextPanel *panel = edit;` alias (the same shape as
+  `RansackShipExchangeEditNotify`) makes the loop-tail sum load `m_topLine`
+  into EAX and `m_visibleLines` into EDX, as in the reference; without the
+  alias the compiler emitted the two loads swapped and the row stayed at
+  98.15%.
+
+Naming recheck: the canonical decorated symbol
+`?RansackTransferEditNotify@@YIHPAVRansackTextPanel@@PAVRansackTransfer@@@Z`
+confirms `int __fastcall (RansackTextPanel *, RansackTransfer *)`. No
+reference DLL string contains `RansackTransferEditNotify` or its parameter
+names, so the parameter names are semantic; the first parameter is named
+`edit` to match the local alias and sibling callback naming.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1563a bytes on both sides`; reccmp reports
+`RansackTransferEditNotify (0x1000a3d0) is 100.00% similar to the original`,
+Accuracy **88.89%**, Progress **88.89%**, Implemented **196 / 196**.

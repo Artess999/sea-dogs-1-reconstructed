@@ -705,18 +705,19 @@ void __fastcall RansackTransferButtonNotify(RansackButton *button, RansackTransf
 }
 
 // 0x1000A3D0
-int __fastcall RansackTransferEditNotify(RansackTextPanel *panel, RansackTransfer *transfer)
+int __fastcall RansackTransferEditNotify(RansackTextPanel *edit, RansackTransfer *transfer)
 {
+    RansackTextPanel *panel = edit;
     transfer->m_redraw = 1;
     RansackBlitScaled((int)transfer->m_screenSurface, (int)transfer->m_backgroundSurface, &panel->m_rect, 0, 0, 0);
     int top = panel->m_rect.top;
-    int lineHeight = 0;
+    int lineHeight;
     RansackMeasureText(g_ransackFont, panel->m_fontName, panel->m_fontSize, 1, g_strABCD_3, 0, &lineHeight);
     int lines = panel->m_lineCount;
     int visible = panel->m_visibleLines;
     if (lines > visible)
         lines = visible;
-    int yOffset = (int)((panel->m_rect.bottom - lineHeight * lines - top) * 0.5f);
+    int yOffset = (int)((panel->m_rect.bottom - lineHeight * lines - panel->m_rect.top) * 0.5f);
     int result = yOffset;
     int lineIndex = panel->m_topLine;
     if (lineIndex < panel->m_topLine + panel->m_visibleLines)

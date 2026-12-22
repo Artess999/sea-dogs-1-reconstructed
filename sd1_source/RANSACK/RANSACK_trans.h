@@ -149,7 +149,7 @@ public:
 
 void __fastcall RansackTransferButtonNotify(RansackButton *button,
                                             RansackTransfer *transfer);  // 0x1000A170
-int __fastcall RansackTransferEditNotify(RansackTextPanel *panel,
+int __fastcall RansackTransferEditNotify(RansackTextPanel *edit,
                                          RansackTransfer *transfer);  // 0x1000A3D0
 int __fastcall RansackTransferShipDescNotify(RansackTextPanel *panel,
                                              RansackTransfer *transfer);  // 0x1000A520
