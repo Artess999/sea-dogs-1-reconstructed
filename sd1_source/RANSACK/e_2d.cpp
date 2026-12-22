@@ -485,7 +485,7 @@ int __fastcall RansackLoadImage(const char *name, const char *prefix)
     dword index = g_trackedSurfaceCount;
     g_trackedSurfaces[index] = (dword)result;
     strcpy(g_surfacePathCache[index], path);
-    g_trackedSurfaceCount = index + 1;
+    g_trackedSurfaceCount++;
     return result;
 }
 
