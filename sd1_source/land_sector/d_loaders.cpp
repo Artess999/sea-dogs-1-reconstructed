@@ -302,9 +302,8 @@ int LAND_SECTOR::LoadLocation()
                     alphaBlender->SetMatrix((ALPHABLENDER_MATRIX *)&locationModel->m_matrix[0]);
             }
             locationModel->m_flags |= 0x40A;
-            locationModel->m_radius = renderService->GetBounds(DwordBitsToFloat((dword)locationModel->m_handle),
-                                                               PointerBitsToFloat(&locationModel->m_boundsB[0]),
-                                                               PointerBitsToFloat(&locationModel->m_boundsA[0]));
+            locationModel->m_radius = renderService->GetBounds(
+                (dword)locationModel->m_handle, &locationModel->m_boundsB[0], &locationModel->m_boundsA[0]);
             memset(locationModel->unk_128, 0, sizeof(locationModel->unk_128));
             locationModel->m_position[0] = 0.0f;
             locationModel->m_position[2] = 0.0f;
@@ -350,9 +349,8 @@ int LAND_SECTOR::LoadLocation()
                 m_secondaryModel->m_handle = m_api->LoadResourceByName(1, m_secondaryModelName);
                 m_secondaryModel->m_flags |= 0x100A;
                 m_secondaryModel->m_radius =
-                    renderService->GetBounds(DwordBitsToFloat((dword)m_secondaryModel->m_handle),
-                                             PointerBitsToFloat(&m_secondaryModel->m_boundsB[0]),
-                                             PointerBitsToFloat(&m_secondaryModel->m_boundsA[0]));
+                    renderService->GetBounds((dword)m_secondaryModel->m_handle, &m_secondaryModel->m_boundsB[0],
+                                             &m_secondaryModel->m_boundsA[0]);
                 memset(m_secondaryModel->unk_128, 0, sizeof(m_secondaryModel->unk_128));
                 m_secondaryModel->m_position[0] = 0.0f;
                 m_secondaryModel->m_position[2] = 0.0f;

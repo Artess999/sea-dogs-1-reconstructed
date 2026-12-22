@@ -2,7 +2,7 @@
 
 ## Result (refined pass)
 
-- reccmp (`--nolib`): **Accuracy 97.04%**, **Progress 97.04%**,
+- reccmp (`--nolib`): **Accuracy 97.29%**, **Progress 97.29%**,
   **Implemented 100.00% (41 / 41)**, vtables 3 / 3 **100%**
   (`Entity`, `LAND_SECTOR_IDF`, `LAND_SECTOR`).
 - `datacmp --all --verbose`: **198 variables, 0 issues**.
@@ -90,18 +90,21 @@ Refinements made during matching:
   it is 100% matched.
 - `LoadLocation` uses `memset` for the model `m_128[3]` vector and accesses
   the second model directly through `m_51a4` (no temporary pointer local);
-  this fixed the struct zero-codegen, the second-model field address cache and
-  all non-slot instruction differences. Residual: reference frame `0x40` vs
-  ours `0x34` from reference-only unaccessed local slots; all code and data
-  operations otherwise normalize identically.
+  the render-service calls use the shared semantic
+  `SERVICE::GetBounds(dword handle, float *outA, float *outB)` signature
+  instead of bit-cast float arguments, matching the reference argument setup
+  (84.16 -> 94.48%). Residual: reference frame `0x40` vs ours `0x34` from
+  reference-only unaccessed local slots; all code and data operations
+  otherwise normalize identically.
 - `setzombie` shares one outer location loop, separate inner second-index loop,
   and reordered switch arms (5/6/7, 11/12, 2/3), with `entityClass`,
   `spawnFlag`, `locationIndex`, `secondIndex` naming; residual is reference
   stack-slot order/frame `0x94` vs `0x8c` (including reference unaccessed
   slots). All switch cases, events and field stores match.
 - `LoadLocatinFile` / `LoadLocSound` / `loadpoint` / `CheckModelType` /
-  `CalculateVirtualWeight` are 100%; `LoadGoodsWeight` is 98.84% (only frame
-  size / IDF return-branch shape); `Init` is 97.60% (frame temp slot count).
+  `CalculateVirtualWeight` are 100%; `LoadGoodsWeight` is 98.84% (only the
+  `mov eax, 0x222dc` frame-size immediate; see the frame evidence below);
+  `Init` is 97.60% (frame temp slot count).
 - `LAND_SECTOR_PATH::LAND_SECTOR_PATH` is 100% (reference literal backslash
   `strcat(m_dir, "\\")` form).
 - `ResolveIni` 69.44%: all logic/buffers/lookup/append code is present. The
@@ -138,20 +141,58 @@ Exact per-function reccmp percentages from the final analysis build:
 
 - 100.00: all functions except those listed below (including `FindMarker`,
   all `LAND_SECTOR_IDF` methods, all `LAND_SECTOR_PATH` helpers except
-  `ResolveIni`, `CreateEntity`, destructor, `Execute`, `f4`,
+  `ResolveIni`, `CreateEntity`, destructor, `f2`, `Realize`, `setfantom`,
   `loadpoint`, `LoadLocatinFile`, `LoadLocSound`, `CheckModelType`,
   `CalculateVirtualWeight`, `_srand`, vtables).
-- 98.84 `LoadGoodsWeight`; 97.60 `Init`; 94.81
-  `LoadLocation`; 91.15 `setzombie`; 89.47 `Check_dlg`; 86.52
-  `ProcessMessage`; 86.21 `f5`; 85.83 `Realize`; 69.44 `ResolveIni`.
+- 98.84 `LoadGoodsWeight`; 97.60 `Init`; 94.48 `LoadLocation`; 91.22
+  `setzombie`; 89.47 `Check_dlg`; 86.50 `ProcessMessage(LPBYTE)`; 82.35
+  `ProcessMessage(dword,dword,dword)`; 79.05 `Execute`; 69.44 `ResolveIni`.
 - `Check_exit` raw 96.95, reported `100.00%*` (effective match) because the
   only diff is the commutative x87 `fadd` load order in the two box checks.
 
 The remaining stack-slot differences are reference-only unaccessed frame
-slots (seen in `ProcessMessage`, `Check_dlg`, `f5`, `Realize`, `LoadLocation`
-and `setzombie`) plus compiler tie-breaks (x87 operand order, register save
-order, return-block tail merging). No reference statement, branch, handler,
-event or data initializer is knowingly missing.
+slots (seen in `ProcessMessage`, `Check_dlg`, `LoadLocation`,
+`LoadGoodsWeight` and `setzombie`) plus compiler tie-breaks (x87 operand
+order, register save order, return-block tail merging). No reference statement,
+branch, handler, event or data initializer is knowingly missing.
+
+### `LoadGoodsWeight` (0x10005290) residue evidence
+
+REA IDA/Ghidra (`ref/rea/*/land_sector/asm/10005290.asm` and
+`pseudocode/functions/10005290.c`) confirm the complete reference body: both
+`memset` clears, `LAND_SECTOR_IDF idf`, the failed-`Open` destructor return,
+the record loop (`name` check and `type`/`weight` `sscanf` into
+`m_types`/`m_weights`), `Close`, the destructor, and both catch funclets. The
+body matches instruction-for-instruction; the only reccmp diff is the frame
+allocation immediate `mov eax, 0x222dc` (reference) versus `0x222d4` (ours),
+85/86 instructions = 98.84%.
+
+Frame map (PDB and reference disassembly): our `idf` at `-0x222d0`,
+`recordIndex` `-0x222d4`, `nameValue` `-0x222d8`, catch `e` `-0x222dc`,
+`throw 0` temp `-0x222e0`, then the usual 4-byte bottom slack. The reference
+has the same slots through `nameValue`, then two unaccessed 4-byte slots at
+`-0x222dc`/`-0x222e0`, catch `e` at `-0x222e4` and the throw temp at
+`-0x222e8`; the two catch funclets differ only by that +8 offset. No body or
+funclet instruction reads or writes the two slots.
+
+Compiler-source/probe check: C1XX walks the local scope hash buckets
+(`c1xx/declarations/hash_scope_emit_il.c`) and /Od slot ordering follows that
+name hash (probes `c1-od-locals-in-name-hash-order`,
+`c2-od-frame-newest-first-within-a-bucket`); the C2 frame pass
+(`c2/frame/stack_frame_layout_pass.c` ->
+`assign_temp_homes_in_reference_order`) gives each emitted local a frame
+home. Probes with the module flags confirm unreferenced locals inside an EH
+function still reserve frame slots, while used int/pointer/const/reference
+aliases emit stack accesses and cannot reproduce this body. Thus the two
+reference slots are extra dead local declarations in the original source.
+Adding them would violate the AGENTS rule against unused/dummy locals just to
+shift frame allocation; the clean source remains at 98.84% with complete
+functional identity.
+
+Naming recheck: `LoadGoodsWeight` is the canonical reference string
+(`"void LAND_SECTOR::LoadGoodsWeight()"`); it has no parameters and no
+reference string names its synthetic locals (`idf`, `recordIndex`,
+`nameValue`), so the names stay.
 
 ## Audit
 
