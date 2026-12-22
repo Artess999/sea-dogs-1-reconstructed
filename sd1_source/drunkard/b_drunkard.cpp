@@ -354,21 +354,15 @@ void DRUNKARD::LoadAnimSet(const char *filename)
     if (m_file.Open(g_animTypes))
     {
         int record = 0;
-        if (m_file.m_recordCount >= 0)
+        while (record <= m_file.m_recordCount)
         {
-            while (1)
+            if (_strcmpi(m_file.FindField(record, g_nameRecord), path) == 0)
             {
-                const char *found = m_file.FindField(record, g_nameRecord);
-                if (_strcmpi(found, path) == 0)
-                {
-                    strcpy(selectedPath, g_characters);
-                    strcat(selectedPath, m_file.FindField(record, g_animFileField));
-                    break;
-                }
-                ++record;
-                if (record > m_file.m_recordCount)
-                    break;
+                strcpy(selectedPath, g_characters);
+                strcat(selectedPath, m_file.FindField(record, g_animFileField));
+                break;
             }
+            ++record;
         }
 
         m_file.Close();
@@ -376,15 +370,19 @@ void DRUNKARD::LoadAnimSet(const char *filename)
         strcpy(m_animFile, selectedPath);
         if (m_file.Open(selectedPath))
         {
-            memset(m_anims, 0, sizeof(m_anims));
             int animRecord = 0;
-            while (strlen(m_file.FindField(animRecord, g_nameWhile)) > 1)
+            memset(m_anims, 0, sizeof(m_anims));
+            while (1)
             {
+                if (strlen(m_file.FindField(animRecord, g_nameWhile)) <= 1)
+                    break;
+
                 int animIndex = 0;
                 const char *candidateName = animNames[0];
-                for (;;)
+                while (1)
                 {
-                    if (strcmp(m_file.FindField(animRecord, g_nameMatch), candidateName) == 0)
+                    const char *matchValue = m_file.FindField(animRecord, g_nameMatch);
+                    if (strcmp(matchValue, candidateName) == 0)
                     {
                         sscanf(m_file.FindField(animRecord, g_nameScan), g_fmtString, m_anims[animIndex].name);
                         sscanf(m_file.FindField(animRecord, g_startAction), g_fmtInt0,
@@ -393,10 +391,10 @@ void DRUNKARD::LoadAnimSet(const char *filename)
                         sscanf(m_file.FindField(animRecord, g_class), g_fmtInt2, &m_anims[animIndex].priority);
                         break;
                     }
-                    if (memcmp(candidateName, g_zero, 2) == 0)
+                    if (strcmp(candidateName, "0") == 0)
                         break;
-                    candidateName += 45;
                     ++animIndex;
+                    candidateName += 45;
                 }
 
                 ++animRecord;
@@ -405,8 +403,11 @@ void DRUNKARD::LoadAnimSet(const char *filename)
             m_file.Close();
             if (animRecord > 0)
             {
-                for (int animIndex = 0; animIndex < animRecord; ++animIndex)
-                    m_totalWeight += m_anims[animIndex].priority;
+                do
+                {
+                    --animRecord;
+                    m_totalWeight += m_anims[animRecord].priority;
+                } while (animRecord > 0);
             }
             if (!m_totalWeight)
                 MessageBoxA(NULL, g_errorLoad, g_loadError, 0);
