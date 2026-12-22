@@ -2129,9 +2129,9 @@ char g_defaultStrings[12];
 // GLOBAL: STATUS 0x10025fb0
 char g_emptyLanguage[8];
 // GLOBAL: STATUS 0x100486c8
-char g_texturePrefixA[4];
+word g_texturePrefixA;
 // GLOBAL: STATUS 0x100486cc
-char g_texturePrefixB[4];
+word g_texturePrefixB;
 // GLOBAL: STATUS 0x10025f70
 dword g_blendSrcPitch;
 // GLOBAL: STATUS 0x10025f78

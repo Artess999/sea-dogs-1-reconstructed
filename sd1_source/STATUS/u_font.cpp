@@ -63,23 +63,21 @@ dword __fastcall CreateSurface(RECT *rect)
 int __fastcall LoadTextureName(const char *name, const char *prefix)
 {
     char buffer[256];
-    buffer[0] = g_texturePrefixA[0];
-    buffer[1] = g_texturePrefixA[1];
-    memset(buffer + 2, 0, 0xFC);
+    memcpy(buffer, &g_texturePrefixA, 2);
+    memset(buffer + 2, 0, 0xFD);
     strcat(buffer, prefix);
     strcat(buffer, name);
-    if (strlen(buffer))
-        return g_api2dGlobal->LoadSprite(buffer);
-    return -1;
+    if (!strlen(buffer))
+        return -1;
+    return g_api2dGlobal->LoadSprite(buffer);
 }
 
 // 0x10012D40
 int __fastcall LoadCachedImage(const char *name, const char *prefix)
 {
     char key[256];
-    key[0] = g_texturePrefixB[0];
-    key[1] = g_texturePrefixB[1];
-    memset(key + 2, 0, sizeof(key) - 2);
+    memcpy(key, &g_texturePrefixB, 2);
+    memset(key + 2, 0, 0xFD);
     strcat(key, prefix);
     strcat(key, name);
     if (!strlen(key))
@@ -93,10 +91,9 @@ int __fastcall LoadCachedImage(const char *name, const char *prefix)
     int handle = g_api2dGlobal->LoadSprite(key);
     if (handle < 0)
         return -1234;
-    int index = g_surfaceCount;
-    g_surfaces[index] = (dword)handle;
-    strcpy(g_cacheNames[index], key);
-    g_surfaceCount = index + 1;
+    g_surfaces[g_surfaceCount] = (dword)handle;
+    strcpy(g_cacheNames[g_surfaceCount], key);
+    g_surfaceCount++;
     return handle;
 }
 

@@ -651,8 +651,8 @@ extern float g_screenBaseWidth;     // 0x1001df74
 extern char g_stateSuffixes[4][20];  // 0x100218e0
 extern char g_defaultStrings[12];    // 0x10025F60
 extern char g_emptyLanguage[8];      // 0x10025FB0
-extern char g_texturePrefixA[4];     // 0x100486C8
-extern char g_texturePrefixB[4];     // 0x100486CC
+extern word g_texturePrefixA;        // 0x100486C8
+extern word g_texturePrefixB;        // 0x100486CC
 extern dword g_blendSrcPitch;        // 0x10025F70
 extern dword g_blendDstPitch;        // 0x10025F78
 extern dword g_blendColorKey;        // 0x10025F74
