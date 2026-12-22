@@ -607,7 +607,10 @@ int PLANE::UpdateShipEffects()
     int i;
     for (i = 0; i < m_count; ++i)
         m_records[i].m_flags = 2;
-    for (i = 0; i < m_count; ++i)
+    i = 0;
+    if (m_count <= 0)
+        return m_count;
+    for (; i < m_count; ++i)
     {
         PLANE_RECORD &record = m_records[i];
         PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(record.m_id);
