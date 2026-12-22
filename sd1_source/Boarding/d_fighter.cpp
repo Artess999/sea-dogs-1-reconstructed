@@ -102,38 +102,43 @@ void CBOARDING_FIGHTER::SetOpponent(CBOARDING_ACTOR *opponent)
 void CBOARDING_FIGHTER::OnEvent(int type, int id, char flag)
 {
     CBOARDING_ACTOR::OnEvent(type, id, flag);
-    if (type != 2)
-        return;
 
-    switch (id)
+    switch (type)
     {
-        case 0x65:
-            AttackHit(0);
-            break;
-        case 0x66:
-            AttackHit(1);
-            break;
-        case 0x67:
-            AttackHit(2);
-            break;
-        case 0x68:
-            AttackHit(3);
-            break;
-        case 0x6D:
-            AdjustWeights(m_attackWeights, 0, 0.949999988f);
-            ClampWeights(m_attackWeights, m_attackWeightMax, m_attackWeightMin);
-            break;
-        case 0x6E:
-            AdjustWeights(m_attackWeights, 1, 0.949999988f);
-            ClampWeights(m_attackWeights, m_attackWeightMax, m_attackWeightMin);
-            break;
-        case 0x6F:
-            AdjustWeights(m_attackWeights, 2, 0.949999988f);
-            ClampWeights(m_attackWeights, m_attackWeightMax, m_attackWeightMin);
-            break;
-        case 0x70:
-            AdjustWeights(m_attackWeights, 3, 0.949999988f);
-            ClampWeights(m_attackWeights, m_attackWeightMax, m_attackWeightMin);
+        case 2:
+            switch (id)
+            {
+                case 0x65:
+                    AttackHit(0);
+                    break;
+                case 0x66:
+                    AttackHit(1);
+                    break;
+                case 0x67:
+                    AttackHit(2);
+                    break;
+                case 0x68:
+                    AttackHit(3);
+                    break;
+                case 0x6D:
+                    AdjustWeights(m_attackWeights, 0, 0.949999988f);
+                    ClampWeights(m_attackWeights, m_attackWeightMax, m_attackWeightMin);
+                    break;
+                case 0x6E:
+                    AdjustWeights(m_attackWeights, 1, 0.949999988f);
+                    ClampWeights(m_attackWeights, m_attackWeightMax, m_attackWeightMin);
+                    break;
+                case 0x6F:
+                    AdjustWeights(m_attackWeights, 2, 0.949999988f);
+                    ClampWeights(m_attackWeights, m_attackWeightMax, m_attackWeightMin);
+                    break;
+                case 0x70:
+                    AdjustWeights(m_attackWeights, 3, 0.949999988f);
+                    ClampWeights(m_attackWeights, m_attackWeightMax, m_attackWeightMin);
+                    break;
+                default:
+                    break;
+            }
             break;
         default:
             break;

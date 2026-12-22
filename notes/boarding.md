@@ -8,7 +8,7 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **90.58% Accuracy / 90.58% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| reccmp (`--nolib`) | **90.68% Accuracy / 90.68% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
 | `.text` | `0xd97a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **129 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
@@ -235,6 +235,8 @@ Current lowest rows after the second pass:
   `CBOARDING_ACTOR::GetActionPos` 76.92%: register/local/branch-layout
   tie-breaks; no missing bodies or handlers. Rows at 100% now include
   `CreateEntity`, `CBoarding::Init(void *)`, `CBOARDING_FIGHTER::CBOARDING_FIGHTER`, `CBOARDING_FIGHTER::ChooseSpecial`,
+  `CBOARDING_FIGHTER::OnEvent` (outer `switch (type)` over `case 2` produces the
+  reference `mov eax, edi; sub eax, 2; jnz` instead of a `cmp`),
   `CBOARDING_ACTOR::OnKeyUp`, `CBOARDING_PLAYER::OnKeyUp`,
   `CBOARDING_HUD::SetAlpha`,
   `CBoarding::PlayMovie`, `LoadActions`,
