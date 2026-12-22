@@ -238,6 +238,10 @@ public:
     int Build_ChainList(long root_id);        // 0x4155A0
     int FindRoot(long child_id);              // 0x415640
     int Add_ChainNode(long root_id);          // 0x415820
+    int ExecuteChain(long rootId);            // 0x415A30
+    int SetChainField(long rootId, int field, dword value, int mode);  // 0x415AB0
+    int MoveInOrder(long id, int down);                                // 0x415B60
+    int MoveToEdge(long id, int down);                                 // 0x415CD0
 
     // Execution.
     dword Execute(dword DeltaTime);          // 0x413700

@@ -265,7 +265,7 @@ long API_BASE_CON::MoveEntityToEdge(long id, long down)
 {
     if (m_nLayerIndex < 0)
         return 0;
-    return (long)static_cast<ENGINE_LAYER *>(g_server.m_layerPtrs[m_nLayerIndex])->MoveToEdge((long)id, (int)down);
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->MoveToEdge((long)id, (int)down);
 }
 
 void __cdecl API_BASE_CON::Send_Command(long message, long destination, long source, char *fmt, ...)
@@ -753,14 +753,14 @@ long API_BASE_CON::ExecuteChain(long rootId)
 {
     if (m_nLayerIndex < 0)
         return 0;
-    return (long)static_cast<ENGINE_LAYER *>(g_server.m_layerPtrs[m_nLayerIndex])->ExecuteChain(rootId);
+    return (long)g_server.m_layerPtrs[m_nLayerIndex]->ExecuteChain(rootId);
 }
 
 long API_BASE_CON::SetChainField(long rootId, long field, long value, long mode)
 {
     if (m_nLayerIndex < 0)
         return 0;
-    return static_cast<ENGINE_LAYER *>(g_server.m_layerPtrs[m_nLayerIndex])->SetChainField(rootId, field, value, mode);
+    return g_server.m_layerPtrs[m_nLayerIndex]->SetChainField(rootId, field, value, mode);
 }
 
 void *API_BASE_CON::BuildChainList(dword rootId, void *outCount)

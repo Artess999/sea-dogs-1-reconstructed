@@ -374,11 +374,9 @@ int LAYER::Add_ChainNode(long root_id)
 }
 
 // 0x415A30: build the chain from rootId and execute every node after it.
-int ENGINE_LAYER::ExecuteChain(long rootId)
+int LAYER::ExecuteChain(long rootId)
 {
     Build_ChainList(rootId);
-    if (m_chainCount <= 1)
-        return 1;
     for (int i = 1; i < m_chainCount; ++i)
     {
         int id = m_chain[i];
@@ -388,14 +386,14 @@ int ENGINE_LAYER::ExecuteChain(long rootId)
         }
         else
         {
-            G10_Layer(this)->_DeleteEntity(id, 1);
+            _DeleteEntity(id, 1);
         }
     }
     return 1;
 }
 
 // 0x415AB0: assign / or / and one dword field on every node of the chain.
-int ENGINE_LAYER::SetChainField(long rootId, int field, dword value, int mode)
+int LAYER::SetChainField(long rootId, int field, dword value, int mode)
 {
     if (field >= 0x20)
         return 0;
@@ -432,7 +430,7 @@ int ENGINE_LAYER::SetChainField(long rootId, int field, dword value, int mode)
 
 // 0x415B60: swap a node with its next (down != 0) or previous (down == 0)
 // neighbour inside its ordering group, unless it is at that group's edge.
-int ENGINE_LAYER::MoveInOrder(long id, int down)
+int LAYER::MoveInOrder(long id, int down)
 {
     int count = m_entityCount;
     if (!count)
@@ -500,7 +498,7 @@ int ENGINE_LAYER::MoveInOrder(long id, int down)
 }
 
 // 0x415CD0: move a node repeatedly in the requested direction until blocked.
-int ENGINE_LAYER::MoveToEdge(long id, int down)
+int LAYER::MoveToEdge(long id, int down)
 {
     while (MoveInOrder(id, down))
         ;

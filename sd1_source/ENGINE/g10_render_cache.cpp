@@ -42,7 +42,7 @@ void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
     for (int i = cluster->count - 1; i >= 0; --i)
         cluster->items[i]->FreeData();
 
-    LAYER *layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
+    LAYER *layer = g_server.m_layerPtrs[layerIndex];
     if (!layer)
         return;
     if ((layer->m_flags & 1) == 0)
@@ -58,7 +58,7 @@ void ENGINE_LIGHT_CACHE::ResetLayer(int layerSlot)
             node->oldMatrix[2][1] = 0.0f;
             node->oldMatrix[2][0] = 100.0f;
             InitLight(node, layerSlot);
-            layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
+            layer = g_server.m_layerPtrs[layerIndex];
         }
     }
 }
@@ -71,7 +71,7 @@ void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE *node, int, int layerSlot)
         return;
 
     int i;
-    LAYER *layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
+    LAYER *layer = g_server.m_layerPtrs[layerIndex];
     int red = (int)(layer->m_layerData.m_lightR * layer->m_layerData.m_lightScale * 255.0f);
     int green = (int)(layer->m_layerData.m_lightG * layer->m_layerData.m_lightScale * 255.0f);
     int blue = (int)(layer->m_layerData.m_lightB * layer->m_layerData.m_lightScale * 255.0f);
@@ -196,7 +196,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
         dynamicStart = i;
     }
 
-    LAYER *layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
+    LAYER *layer = g_server.m_layerPtrs[layerIndex];
     int nodeCount = layer->m_entityCount;
     for (n = 0; n < nodeCount; ++n)
     {
@@ -267,7 +267,7 @@ void ENGINE_LIGHT_CACHE::RealizeLayer(int layerSlot, int, int)
     }
 
     // Refresh the remaining dynamic items and snapshot their state.
-    layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
+    layer = g_server.m_layerPtrs[layerIndex];
     nodeCount = layer->m_entityCount;
     for (n = 0; n < nodeCount; ++n)
     {
@@ -402,7 +402,7 @@ void ENGINE_LIGHT_CACHE::InitLight(G10_LAYER_NODE *node, int layerSlot)
     if (layerIndex < 0)
         return;
 
-    LAYER *layer = ViewAs<ENGINE_LAYER>(g_server.m_layerPtrs[layerIndex]);
+    LAYER *layer = g_server.m_layerPtrs[layerIndex];
     int red = (int)(layer->m_layerData.m_lightR * layer->m_layerData.m_lightScale * 255.0f);
     int green = (int)(layer->m_layerData.m_lightG * layer->m_layerData.m_lightScale * 255.0f);
     int blue = (int)(layer->m_layerData.m_lightB * layer->m_layerData.m_lightScale * 255.0f);

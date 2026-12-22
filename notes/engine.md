@@ -24,11 +24,10 @@ differences are compiler tie-breaks and implementation-detail residues.
   types, `ENGINE` and G03 texture descriptors; `g01_api_base.h`
   owns the `IEngineApi`/`IRenderApi`/`ICoreApi`/`ISoundApi` interfaces;
   `g03_sound.h` owns `CSOUND`; `g09_layer.h` owns `ENGINE_ENTITY`/`LAYER`
-  (including the reference `LAYER::Link`/`Unlink`/`Build_ChainList`/`FindRoot`/
-  `Add_ChainNode` chain methods); `g10_render3d.h` defines
-  `ENGINE_LAYER : public LAYER` for the remaining G10 chain helpers. Group
-  headers include these definitions; a duplicate-class scan over
-  `sd1_source/ENGINE/*.h` reports zero duplicates.
+  (including all chain methods `LAYER::Link`/`Unlink`/`Build_ChainList`/
+  `FindRoot`/`Add_ChainNode`/`ExecuteChain`/`SetChainField`/`MoveInOrder`/
+  `MoveToEdge`). Group headers include these definitions; a duplicate-class
+  scan over `sd1_source/ENGINE/*.h` reports zero duplicates.
 - Reference layout checks for the consolidated types:
   - `LOG_OBJECT` is 0x1008 bytes (`g_mciVideo` follows `g_log` at
     `0x9a2c68 + 0x1008 = 0x9a3c70`).
@@ -693,13 +692,31 @@ differences are compiler tie-breaks and implementation-detail residues.
   has no parameters; `m_shareMode` is the canonical field at `+0xBD9C`.
   Accuracy/Progress is **81.42%**, Implemented **541/541**, 13/13 vtables
   100%, `.text` parity `0x2af0a`.
+- `LAYER::ExecuteChain` (`0x415A30`) now matches 100% (was 80.90%). REA
+  (`0x415A30`..`0x415AA6`) confirms the complete behaviour:
+  `Build_ChainList(rootId)`, loop `i = 1 .. m_chainCount - 1`, send command
+  `0x0C` to `m_baseApi` when `id == m_executingId1`, otherwise
+  `_DeleteEntity(id, 1)`, then return 1. The residue was the redundant explicit
+  `if (m_chainCount <= 1) return 1;` guard: with only the
+  `for (int i = 1; i < m_chainCount; ++i)` loop VC6 emits the reference
+  `mov ebx,1; cmp eax,ebx; jle` entry check and the two copied `return 1`
+  epilogues; the extra guard added a `cmp eax,1; jg` shrink-wrapped return and
+  a duplicated loop guard. Naming recheck: neither `ExecuteChain` nor its
+  `rootId` parameter appears in reference strings; the adjacent string-confirmed
+  chain methods are `LAYER::*`, and `ENGINE_LAYER` was a synthetic empty
+  derived class. `ExecuteChain`/`SetChainField`/`MoveInOrder`/`MoveToEdge` were
+  moved into `LAYER` (declarations in `g09_layer.h`, annotations updated, no
+  call-site code changes). The four added member declarations shift one pair of
+  independent stack reloads in `LAYER::_DeleteEntity` (`66.38% -> 66.17%`; same
+  instruction set and behaviour, compiler tie-break). Accuracy/Progress is
+  **81.46%**, Implemented **541/541**, 13/13 vtables 100%.
 
 ## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX /Ow`, default ICF)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.42%**, Progress **81.42%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 361 of 554 total rows (348 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **81.46%**, Progress **81.46%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 362 of 554 total rows (349 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -715,7 +732,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   order of three independent stack reloads in the insert branch differs
   (`edx,ecx,esi` vs reference `esi,edx,ecx`); all instructions and registers
   are present and the branch behaviour is identical.
-- **Function accuracy 81.39%**: every body has a recompiled counterpart and
+- **Function accuracy 81.46%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),

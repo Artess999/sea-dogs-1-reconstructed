@@ -15,7 +15,6 @@
 struct G04_TRACK;
 struct G04_ANIM_SET;
 struct G10_LAYER_NODE;
-class ENGINE_LAYER;
 class ENGINE_LIGHT_ITEM;
 class ENGINE_LIGHT_CACHE;
 class LAYER;
@@ -134,16 +133,6 @@ struct G10_LAYER_GROUP_STATE
     int active;  // +0x00
     int low;     // +0x04
     int high;    // +0x08
-};
-
-class ENGINE_LAYER : public LAYER
-{
-public:
-    // Remaining chain dependency/ordering methods reconstructed in g10_layer.cpp.
-    int ExecuteChain(long rootId);                                     // 0x415A30
-    int SetChainField(long rootId, int field, dword value, int mode);  // 0x415AB0
-    int MoveInOrder(long id, int down);                                // 0x415B60
-    int MoveToEdge(long id, int down);                                 // 0x415CD0
 };
 
 // ---------------------------------------------------------------------------
@@ -267,11 +256,6 @@ inline EngineGeometry *G10_Geometry()
 inline ENGINE_SERVER *G10_Server()
 {
     return reinterpret_cast<ENGINE_SERVER *>(&g_server);
-}
-
-inline LAYER *G10_Layer(ENGINE_LAYER *layer)
-{
-    return reinterpret_cast<LAYER *>(layer);
 }
 
 #endif
