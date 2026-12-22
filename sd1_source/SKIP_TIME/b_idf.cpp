@@ -91,8 +91,8 @@ BOOL IDF::LoadIndex()
     {
         m_offsets[recordIndex] = offset;
         LoadRecord(recordIndex);
-        m_keys[recordIndex] = m_fields[0].id;
         dword fieldCount = m_fieldCount;
+        m_keys[recordIndex] = m_fields[0].id;
         offset += 132 * fieldCount + 4;
         SetFilePointer(m_hFile, offset, NULL, FILE_BEGIN);
     }

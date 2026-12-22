@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-17). First pass done: **37/37** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **191 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
-PE structural audit clean in the module range. Twenty-nine rows are effective
-100% (`100.00%*` for the two store-scheduling rows below); eight rows are open
+PE structural audit clean in the module range. Thirty rows are effective
+100% (`100.00%*` for the two store-scheduling rows below); seven rows are open
 compiler codegen tie-breaks (x87 expression order, store/branch scheduling,
 register/stack-slot colouring and pointer-loop shape), with every reference
 call, branch, field offset and event present.
@@ -13,8 +13,8 @@ call, branch, field offset and event present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.90%**, Progress **96.90%**, Implemented **100.00% (37 / 37)** |
-| exact rows | **29 / 37** function rows effective 1.0 (two `100.00%*` for store scheduling; raw JSON 0.9643 scalar dtor and 0.9732 `Realize`) + **3 / 3** vtables at 100.00%; 8 open rows listed below |
+| `reccmp --nolib` | Accuracy **97.12%**, Progress **97.12%**, Implemented **100.00% (37 / 37)** |
+| exact rows | **30 / 37** function rows effective 1.0 (two `100.00%*` for store scheduling; raw JSON 0.9643 scalar dtor and 0.9732 `Realize`) + **3 / 3** vtables at 100.00%; 7 open rows listed below |
 | `reccmp-datacmp --all` | **191 variables, 0 issues** (174 initialized `.data` globals/strings + 17 `.rdata` constants, all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `IDF` `0x1000a0b8`, `Entity` `0x1000a0c4`, `SKIP_TIME` `0x1000a0e8` (catalogue ref addresses) |
@@ -43,9 +43,9 @@ module body and only `_srand` in the non-module review list.
 | 0x10001000 | `IDF` ctor | `??0IDF@@QAE@XZ` | 100 |
 | 0x10001050 | `IDF` scalar deleting dtor | `??_GIDF@@UAEPAXI@Z` | 100 |
 | 0x100010d0 | `IDF` dtor body | `??1IDF@@UAE@XZ` | 100 |
-| 0x10001140 | `IDF::Open` | `?Open@IDF@@UAEHPBD@Z` | 94.44 |
+| 0x10001140 | `IDF::Open` | `?Open@IDF@@UAEHPBD@Z` | 100 |
 | 0x10001210 | `IDF::Close` | `?Close@IDF@@QAEXXZ` | 100 |
-| 0x10001270 | `IDF::LoadIndex` | `?LoadIndex@IDF@@QAEHXZ` | 97.44 |
+| 0x10001270 | `IDF::LoadIndex` | `?LoadIndex@IDF@@QAEHXZ` | 100 |
 | 0x10001340 | `IDF::LoadRecord` | `?LoadRecord@IDF@@QAEHH@Z` | 100 |
 | 0x10001520 | `IDF::FindField` | `?FindField@IDF@@QAEPBDHPBD@Z` | 100 |
 | 0x10001590 | folded Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
@@ -115,51 +115,40 @@ module body and only `_srand` in the non-module review list.
 
 ## Residues (compiler codegen, all statements present)
 
-1. **`IDF::Open` 94.44**: one shared return-0 block layout
-   difference around the `LoadIndex` failure path (reference duplicates
-   `xor eax,eax` after `pop edi`; ours reuses the zero flag/test result).
-   Rewriting to the pseudocode's `result = LoadIndex(); if (result) ...`
-   shape regressed to 82.96, so the cleaner `if (!LoadIndex()) return 0;`
-   form is kept; all CreateFile/SetFilePointer/ReadFile/LoadIndex/strcpy
-   paths and field stores are present.
-2. **`IDF::LoadIndex` 97.44**: instruction scheduling around
-   `SetFilePointer` (reference loads `m_fieldCount` before pushing `0`;
-   ours pushes `0` first, then loads `m_fieldCount`); every loop operation,
-   offset/key store and `LoadRecord` call is present.
-3. **`SKIP_TIME::Init` 85.04**: x87 operand order in
+1. **`SKIP_TIME::Init` 85.04**: x87 operand order in
    `scaleX * g_three` / `scaleY * g_three` (reference loads scale first,
    ours loads `g_three` first), face/global field store scheduling and the
    final `m_gameInfo1` copy/prologue block ordering. All service calls,
    events (`2030`, `v77`, `v32`), LoadAll, face initialisation, seeds and
    field stores are present.
-4. **`SKIP_TIME::Realize` 71.95**: x87 expression order in timer/alpha/shade
+2. **`SKIP_TIME::Realize` 71.95**: x87 expression order in timer/alpha/shade
    calculations, tick store scheduling and branch/epilogue layout. The
    source follows the IDA pseudocode statement order; changing the clamp
    assignment to literal `1500.0f` regressed to 69.25, so the annotated
    `g_fadeTime` constant is kept. All API calls, node updates, state
    transitions, events (`17`, `34`, `2030`, `v46`, `v77`) and behavior
    dispatch branches are present.
-5. **`SKIP_TIME::ProcessMessage` 94.64**: three load/store ordering moves in
+3. **`SKIP_TIME::ProcessMessage` 94.64**: three load/store ordering moves in
    the `0x7D7` and `0x7EA` arms (reference loads both payload dwords before
    the two stores; `0x7EA` stores `targetId` after `push` of the argument).
    A locals-based rewrite regressed to 79.65 and was reverted; all handlers
    (`0x17`, `0x7D7`, `0x7EA`) and returns are present.
-6. **`SKIP_TIME::SelectBehaviorDefault` 96.55**: callee-saved `edi` is pushed
+4. **`SKIP_TIME::SelectBehaviorDefault` 96.55**: callee-saved `edi` is pushed
    before the loop in the reference and at the loop entry in ours (jump
    offsets shift by 2); all checks, events (`2016`/`2032`), vector math and
    loop logic match.
-7. **`SKIP_TIME::SelectBehavior8` 78.32**: pointer/index register colouring
+5. **`SKIP_TIME::SelectBehavior8` 78.32**: pointer/index register colouring
    and stack-slot assignment across the two loops, x87 operand order in the
    inlined angle normalization, and branch target offsets; every branch
    (primary ship/data checks, own-ship/selection logic, normal vs fast path,
    target angle/event `1639`) is present.
-8. **`SKIP_TIME::SelectBehavior7` 67.05**: reference strength-reduces the
+6. **`SKIP_TIME::SelectBehavior7` 67.05**: reference strength-reduces the
    `i=-1` loop with a pointer starting before `shipLinks` and keeps the
    primary entity in a stack slot; ours indexes `m_world.shipLinks[i]` and
    keeps the primary entity in `ebp`, plus x87 normalization operand order.
    All loop filtering (`IsOwnShip`/primary id), events (`2016`/`2032`/`1639`)
    and angle calculations match.
-9. **`SKIP_TIME` scalar deleting dtor / `SKIP_TIME::f4` (effective 100.00%)
+7. **`SKIP_TIME` scalar deleting dtor / `SKIP_TIME::f4` (effective 100.00%)
    **: raw JSON 0.9643 / 0.9732 from one store moved across a load/push
    (`m_handle = -1`, `state = -1`, `timer = 0` store scheduling); console
    reports both as aligned `100.00%*`; no semantic difference.
