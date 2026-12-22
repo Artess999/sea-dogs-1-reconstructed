@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-22; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **83.93%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **83.95%**;
 `datacmp` **1077 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **83.93%**, Progress **83.93%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 104 rows raw 100%, 137 rows below 100% |
+| `reccmp --nolib` | Accuracy **83.95%**, Progress **83.95%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 105 rows raw 100%, 136 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1077 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -116,6 +116,21 @@ Catalogue/name decisions checked against the reference PE and PDB:
   vtable cast); all raw pointer-in-int/cast hacks were removed (`(void)`
   casts, `*(int *)` global hacks, `const_cast` only for CutToken's const
   source return).
+- **`CSGoods::Init` closure and naming recheck (2026-12-22):** `CSGoods::Init`
+  is at **100%** (`0x10008130`). The three residual hunks were source-shape/name
+  issues: the int-times-float coordinate scaling uses plain float products
+  (`m_xTovarName * g_scaleXBase`, no redundant `(double)` casts; VC6's front end
+  keeps `fild`/`fmul` for the float form while `(double)int * float` emits
+  `fld`/`fimul`, per compiler-source/probe checks), the `RECT` field stores and
+  trailing `unk_149B8/BC/C0` zero stores follow the reference order, and the
+  `0x10014140` CRT stack-probe annotation is `__chkstk` (the `__alloca_probe`
+  spelling from IDA is the same `chkstk.obj` alias, while our PDB survivor is
+  `__chkstk`). Naming audit fixes: `g_scratchBuffer` (0x10024528) was not a
+  scratch buffer but the `[Common] PATH` prefix used by
+  `LoadTextureName`/`LoadCachedImage`, now `g_texturePath`; the
+  `STATUS_GetIniRect` locals are renamed `left/right/top/bottom` to match
+  their `RECT` roles and scaling axes. `datacmp` remains 1077 variables /
+  0 issues, `verexp` empty, 12 vtables 100%.
 - **REA functional-identity recheck (2026-12-22):**
   `STATUS_UI_WRAPPER::ProcessMessage` now dispatches unmatched messages to the
   hovered widget (the reference `default` path) and uses the reference switch

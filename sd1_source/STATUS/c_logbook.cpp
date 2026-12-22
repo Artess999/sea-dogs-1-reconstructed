@@ -42,7 +42,7 @@ void CLogBook::Init()
     try
     {
         m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
-        m_backgroundSurface = LoadTextureName(g_path->GetString(g_strLogBook, g_strBackground), g_scratchBuffer);
+        m_backgroundSurface = LoadTextureName(g_path->GetString(g_strLogBook, g_strBackground), g_texturePath);
         m_offsetX = 0;
         m_offsetY = 0;
         m_wrapper->SetMousePosition(0, 0);

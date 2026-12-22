@@ -48,7 +48,7 @@ void CSStuff::Init()
     {
         m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
         const char *background = g_path->GetString(g_strSStuff_28, g_strBackground_3);
-        m_backgroundSurface = LoadTextureName(background, g_scratchBuffer);
+        m_backgroundSurface = LoadTextureName(background, g_texturePath);
         m_offsetX = 0;
         m_offsetY = 0;
         m_wrapper->SetMousePosition(0, 0);
@@ -91,7 +91,7 @@ void CSStuff::Init()
 
         STATUS_CreateLabel(g_strSStuff_42, g_strKeyCrewNum, m_canvasSurface, &m_labelCrewNum, 0, 0, 1, 0);
         g_path->GetRectEx(g_strSStuff_43, g_strRectCrew, (int *)&rc, g_scaleXBase, g_scaleYBase);
-        int crewIcon = LoadCachedImage(g_strCrewIconTga, g_scratchBuffer);
+        int crewIcon = LoadCachedImage(g_strCrewIconTga, g_texturePath);
         BlitImageRect(m_backgroundSurface, crewIcon, &rc, 0);
 
         char buffer[256];

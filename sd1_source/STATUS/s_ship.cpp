@@ -62,7 +62,7 @@ void CSShip::Init()
         char buffer[256];
         STATUS_LABEL_DESC tempLabel;
         m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
-        m_backgroundSurface = LoadTextureName(g_path->GetString(g_strSShip, g_strBackground_2), g_scratchBuffer);
+        m_backgroundSurface = LoadTextureName(g_path->GetString(g_strSShip, g_strBackground_2), g_texturePath);
         m_offsetX = 0;
         m_offsetY = 0;
         m_wrapper->SetMousePosition(0, 0);

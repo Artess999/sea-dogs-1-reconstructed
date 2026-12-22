@@ -568,7 +568,7 @@ extern int g_defaultValueC;               // 0x10023468
 extern float g_scaleX;                    // 0x1002346C
 extern float g_scaleY;                    // 0x10023470
 extern dword g_currentSurface;            // 0x10023474
-extern char g_scratchBuffer[0x1000];      // 0x10024528
+extern char g_texturePath[0x1000];        // 0x10024528
 
 extern CLogBook *g_logBook;  // 0x10025EF0
 extern CSChest *g_chest;     // 0x10025EEC

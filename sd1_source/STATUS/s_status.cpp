@@ -139,9 +139,9 @@ dword STATUS::Init(void *__api)
         }
 
         g_path = new STATUS_PATH(buffer, g_emptyPathDir, g_localeInfo ? g_localeInfo->m_language : g_strEnglish_0);
-        g_path->GetValue(g_strCommon_0, g_strIniPathKey, g_scratchBuffer);
+        g_path->GetValue(g_strCommon_0, g_strIniPathKey, g_texturePath);
         const char *cursor = g_path->GetString(g_strCommon_1, g_strCursor);
-        m_cursorImage = LoadCachedImage(cursor, g_scratchBuffer);
+        m_cursorImage = LoadCachedImage(cursor, g_texturePath);
 
         g_data = new STATUS_DATA();
         g_data->CheckAll();
@@ -164,8 +164,8 @@ dword STATUS::Init(void *__api)
         g_screenChanged = 1;
         g_currentScreen = 0;
 
-        g_textureTrans = LoadCachedImage(g_strTrans137Tga, g_scratchBuffer);
-        g_textureWhite = LoadCachedImage(g_strWhite137Tga, g_scratchBuffer);
+        g_textureTrans = LoadCachedImage(g_strTrans137Tga, g_texturePath);
+        g_textureWhite = LoadCachedImage(g_strWhite137Tga, g_texturePath);
 
         memset(g_unk_25D68, 0, sizeof(g_unk_25D68));
         STATUS_LoadGoods();

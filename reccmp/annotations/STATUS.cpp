@@ -2033,7 +2033,7 @@ float g_scaleY;
 // GLOBAL: STATUS 0x10023474
 dword g_currentSurface;
 // GLOBAL: STATUS 0x10024528
-char g_scratchBuffer[0x1000];
+char g_texturePath[0x1000];
 // GLOBAL: STATUS 0x10025ef0
 CLogBook * g_logBook;
 // GLOBAL: STATUS 0x10025eec
@@ -3014,7 +3014,7 @@ class CScroll {};
 // _strncpy
 
 // LIBRARY: STATUS 0x10014140 SYMBOL
-// __alloca_probe
+// __chkstk
 
 // LIBRARY: STATUS 0x10014170 SYMBOL
 // __ftol

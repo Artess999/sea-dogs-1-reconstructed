@@ -61,7 +61,7 @@ void CSGoods::Init()
     try
     {
         m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
-        m_backgroundSurface = LoadTextureName(g_path->GetString(g_strSGoods, g_strBackground_1), g_scratchBuffer);
+        m_backgroundSurface = LoadTextureName(g_path->GetString(g_strSGoods, g_strBackground_1), g_texturePath);
         m_offsetX = 0;
         m_offsetY = 0;
         m_wrapper->SetMousePosition(0, 0);
@@ -137,11 +137,11 @@ void CSGoods::Init()
         m_editShipTovars->SetInputEnabled(0);
 
         sscanf(g_path->GetString(g_strSGoods_17, g_strPositionShipTovarName), g_strFormatInt_44, &m_xTovarName);
-        m_xTovarName = (int)((double)m_xTovarName * g_scaleXBase);
+        m_xTovarName = (int)(m_xTovarName * g_scaleXBase);
         sscanf(g_path->GetString(g_strSGoods_18, g_strPositionShipPrice), g_strFormatInt_45, &m_xTovarPrice);
-        m_xTovarPrice = (int)((double)m_xTovarPrice * g_scaleXBase);
+        m_xTovarPrice = (int)(m_xTovarPrice * g_scaleXBase);
         sscanf(g_path->GetString(g_strSGoods_19, g_strPositionShipOnBoard), g_strFormatInt_46, &m_xTovarOnBoard);
-        m_xTovarOnBoard = (int)((double)m_xTovarOnBoard * g_scaleXBase);
+        m_xTovarOnBoard = (int)(m_xTovarOnBoard * g_scaleXBase);
 
         STATUS_IDF idf;
         idf.Open(g_strResourceWorldsGoodsIdf);
@@ -201,14 +201,14 @@ void CSGoods::Init()
 
         RECT pixelRect;
         pixelRect.left = 0;
-        pixelRect.top = 0;
         pixelRect.right = 1;
+        pixelRect.top = 0;
         pixelRect.bottom = 1;
         m_pixelSurface = CreateSurface(&pixelRect);
 
-        unk_149B8 = 0;
-        unk_149BC = 0;
         unk_149C0 = 0;
+        unk_149BC = 0;
+        unk_149B8 = 0;
         STATUS_DrawFrame(g_strCommon_3, g_strVignetteMain_0, m_backgroundSurface);
         m_redrawGoods = 1;
     }

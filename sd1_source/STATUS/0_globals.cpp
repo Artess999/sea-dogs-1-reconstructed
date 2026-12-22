@@ -45,7 +45,7 @@ int g_defaultValueC = 3000;            // 0x10023468
 float g_scaleX = 1.0f;                 // 0x1002346C
 float g_scaleY = 1.0f;                 // 0x10023470
 dword g_currentSurface = 0xFFFFFFFF;   // 0x10023474
-char g_scratchBuffer[0x1000];          // 0x10024528
+char g_texturePath[0x1000];            // 0x10024528
 
 CLogBook *g_logBook = 0;  // 0x10025EF0
 CSChest *g_chest = 0;     // 0x10025EEC

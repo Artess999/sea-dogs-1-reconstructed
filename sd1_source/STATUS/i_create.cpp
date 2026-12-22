@@ -11,16 +11,16 @@ int __fastcall STATUS_GetIniRect(const char *app, const char *key, int flags, in
     {
         int vals[5];
         sscanf(value, g_strFormatInt5_0, &vals[0], &vals[1], &vals[2], &vals[3], &vals[4]);
-        int x1 = vals[1] + dx;
-        int y1 = vals[3] + dx;
-        int x2 = vals[2] + dy;
-        int y2 = vals[4] + dy;
+        int left = vals[1] + dx;
+        int right = vals[3] + dx;
+        int top = vals[2] + dy;
+        int bottom = vals[4] + dy;
         if (out)
         {
-            out->left = (int)((double)x1 * g_scaleXBase);
-            out->top = (int)((double)x2 * g_scaleYBase);
-            out->right = (int)((double)y1 * g_scaleXBase);
-            out->bottom = (int)((double)y2 * g_scaleYBase);
+            out->left = (int)((double)left * g_scaleXBase);
+            out->top = (int)((double)top * g_scaleYBase);
+            out->right = (int)((double)right * g_scaleXBase);
+            out->bottom = (int)((double)bottom * g_scaleYBase);
         }
     }
     return 0;
@@ -132,7 +132,7 @@ int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, 
     if (mark)
     {
         STATUS_CutToken(mark, token, g_textFileQuote);
-        int handle = LoadCachedImage(token, g_scratchBuffer);
+        int handle = LoadCachedImage(token, g_texturePath);
         desc->m_surfaces[0] = handle;
         g_api2d->GetSpriteRect(handle, &imageRect);
         hasImage = 1;
@@ -467,7 +467,7 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
             {
                 char *suffix = g_stateSuffixes[i];
                 sprintf(buffer, g_strFormatStrStrTga, fileName, suffix);
-                int handle = LoadCachedImage(buffer, g_scratchBuffer);
+                int handle = LoadCachedImage(buffer, g_texturePath);
                 if (handle >= 0)
                 {
                     g_api2d->GetSpriteRect(handle, &imageRect);
