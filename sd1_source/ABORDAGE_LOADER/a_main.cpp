@@ -106,12 +106,12 @@ dword ABORDAGE_LOADER::Init(void *api)
     m_flags = 1;
     m_world.unk_33924 = 0;
 
-    ABORDAGE_GAMEINFO *gameInfo = (ABORDAGE_GAMEINFO *)m_world.api->GetGameConfig();
+    ENGINE_CONFIG *gameInfo = (ENGINE_CONFIG *)m_world.api->GetGameConfig();
 
     if (!gameInfo)
         return 0;
 
-    m_world.path = new ABORDAGE_LOADER_PATH(&g_defaultPath[4], &g_defaultPath[0], gameInfo->m_name);
+    m_world.path = new ABORDAGE_LOADER_PATH(&g_defaultPath[4], &g_defaultPath[0], gameInfo->language);
     m_world.active = 0;
     m_handle1 = -1;
 
@@ -130,8 +130,8 @@ dword ABORDAGE_LOADER::Init(void *api)
     memcpy(&m_world.faces[4], &m_world.faces[0], 0x20);
 
     memset(&m_world.nodeDesc, 0, sizeof(m_world.nodeDesc));
-    m_world.nodeDesc.width = nodeSize[0];
-    m_world.nodeDesc.height = nodeSize[1];
+    m_world.nodeDesc.right = nodeSize[0];
+    m_world.nodeDesc.bottom = nodeSize[1];
 
     m_handle1 = AllocateNode(&m_world.nodeDesc);
     m_handle2 = AllocateNode(&m_world.nodeDesc);
@@ -169,15 +169,15 @@ dword ABORDAGE_LOADER::Init(void *api)
     m_world.navigatorEvent =
         (dword)m_world.api->Send_Message(2030, m_world.navigatorId, 0, g_navigationEventLl, 1, 900);
 
-    m_gameInfo = (ABORDAGE_GAMEINFO *)m_world.api->GetGameConfig();
+    m_gameInfo = (ENGINE_CONFIG *)m_world.api->GetGameConfig();
 
     if (!m_gameInfo)
         return 0;
 
-    memcpy(&m_gameInfo1, m_gameInfo, sizeof(ABORDAGE_GAMEINFO));
-    memcpy(&m_gameInfo2, m_gameInfo, sizeof(ABORDAGE_GAMEINFO));
+    memcpy(&m_gameInfo1, m_gameInfo, sizeof(ENGINE_CONFIG));
+    memcpy(&m_gameInfo2, m_gameInfo, sizeof(ENGINE_CONFIG));
 
-    m_gameInfo1.unk_6C = 0x10;
+    m_gameInfo1.changeFlags = 0x10;
     m_gameInfo1.clearScreen = 1;
     m_world.api->ChangeMode(&m_gameInfo1, 0);
 
@@ -202,7 +202,7 @@ dword ABORDAGE_LOADER::Execute(dword)
     m_world.tickNow = currentTick;
     m_world.lastTick = currentTick;
 
-    ABORDAGE_NODE *node = (ABORDAGE_NODE *)m_world.api->GetCamera(0);
+    CAMERA_NODE *node = (CAMERA_NODE *)m_world.api->GetCamera(0);
 
     if (m_world.fadeState != 0)
     {
@@ -245,13 +245,14 @@ dword ABORDAGE_LOADER::Execute(dword)
         m_world.m_offset = fadeOffset + m_world.m_baseOffset;
         node->x = m_world.m_offset;
 
-        float nodeAngle = m_world.entity1->m_angle - g_piHalf + m_world.angleOffset;
-        float nodeX = m_world.entity1->m_x + 2.0f * (float)sin(nodeAngle);
-        float nodeY = m_world.entity1->m_z + 2.0f * (float)cos(nodeAngle);
+        float nodeAngle = m_world.entity1->m_rotation[1] - g_piHalf + m_world.angleOffset;
+        float nodeX = m_world.entity1->m_position[0] + 2.0f * (float)sin(nodeAngle);
+        float nodeY = m_world.entity1->m_position[2] + 2.0f * (float)cos(nodeAngle);
         node->y = nodeX;
         node->z = nodeY;
 
-        node->angle = (float)(CalcAngle(m_world.entity1->m_x, m_world.entity1->m_z, nodeX, nodeY) + g_pi);
+        node->angle =
+            (float)(CalcAngle(m_world.entity1->m_position[0], m_world.entity1->m_position[2], nodeX, nodeY) + g_pi);
 
         if (m_world.fadeTimer >= g_fadeTime)
         {
@@ -274,26 +275,26 @@ dword ABORDAGE_LOADER::Execute(dword)
             }
         }
 
-        m_world.entity2->m_x = m_world.posX;
-        m_world.entity2->m_z = m_world.posZ;
-        m_world.entity1->m_x = m_world.entity1X;
-        m_world.entity1->m_z = m_world.entity1Y;
+        m_world.entity2->m_position[0] = m_world.posX;
+        m_world.entity2->m_position[2] = m_world.posZ;
+        m_world.entity1->m_position[0] = m_world.entity1X;
+        m_world.entity1->m_position[2] = m_world.entity1Y;
         return 1;
     }
 
     m_world.fadeTimer = (float)m_world.tickDelta + m_world.fadeTimer;
 
-    ABORDAGE_ENTITY *entity2 = m_world.entity2;
-    ABORDAGE_ENTITY *entity1 = m_world.entity1;
-    entity1->m_x = m_world.entity1X;
+    GAME_ENTITY_VIEW *entity2 = m_world.entity2;
+    GAME_ENTITY_VIEW *entity1 = m_world.entity1;
+    entity1->m_position[0] = m_world.entity1X;
 
     float travelProgress = (m_world.distance - m_world.stopDistance) * (m_world.fadeTimer / m_world.travelDuration);
 
     m_world.posX = travelProgress * m_world.deltaX + m_world.entity2X;
     m_world.posZ = travelProgress * m_world.deltaY + m_world.entity2Y;
-    entity2->m_x = m_world.posX;
-    entity2->m_z = m_world.posZ;
-    entity1->m_z = m_world.entity1Y;
+    entity2->m_position[0] = m_world.posX;
+    entity2->m_position[2] = m_world.posZ;
+    entity1->m_position[2] = m_world.entity1Y;
 
     if (m_world.fadeTimer >= m_world.travelDuration)
     {
@@ -304,15 +305,15 @@ dword ABORDAGE_LOADER::Execute(dword)
     node->m_alpha2 = (int)m_world.alpha2;
     node->m_alpha1 = (int)m_world.alpha1;
 
-    float nodeAngle = m_world.entity1->m_angle - g_piHalf + m_world.angleOffset;
-    float nodeX = m_world.entity1->m_x + 2.0f * (float)sin(nodeAngle);
+    float nodeAngle = m_world.entity1->m_rotation[1] - g_piHalf + m_world.angleOffset;
+    float nodeX = m_world.entity1->m_position[0] + 2.0f * (float)sin(nodeAngle);
     float nodeY = m_world.entity1Y + 2.0f * (float)cos(nodeAngle);
 
     node->kind = 1;
     node->x = m_world.m_baseOffset;
     node->y = nodeX;
     node->z = nodeY;
-    node->angle = (float)(CalcAngle(m_world.entity1->m_x, m_world.entity1Y, nodeX, nodeY) + g_pi);
+    node->angle = (float)(CalcAngle(m_world.entity1->m_position[0], m_world.entity1Y, nodeX, nodeY) + g_pi);
 
     m_world.api->UpdateCamera(0, node);
     return 1;
@@ -343,11 +344,11 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
     {
         if (m_world.fadeState == -1)
         {
-            ABORDAGE_SHIP_DATA *ship1 = (ABORDAGE_SHIP_DATA *)m_world.shipData1;
-            ABORDAGE_SHIP_DATA *ship2 = (ABORDAGE_SHIP_DATA *)m_world.shipData2;
+            PLAYER *ship1 = (PLAYER *)m_world.shipData1;
+            PLAYER *ship2 = (PLAYER *)m_world.shipData2;
 
-            float ship1Ratio = (float)(ship1->unk_854 + 1) * ship1->unk_52C;
-            float ship2Ratio = (float)(ship2->unk_854 + 1) * ship2->unk_52C;
+            float ship1Ratio = (float)(ship1->m_block.m_stats[6] + 1) * ship1->m_ship.m_crewCur;
+            float ship2Ratio = (float)(ship2->m_block.m_stats[6] + 1) * ship2->m_ship.m_crewCur;
 
             if (ship1Ratio < g_one)
                 ship1Ratio = 1.0f;
@@ -355,7 +356,7 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
             if (ship2Ratio < g_one)
                 ship2Ratio = g_one;
 
-            int combatValue = (int)(ship1->m_hullMax * ship1Ratio / ship2Ratio);
+            int combatValue = (int)(ship1->m_ship.m_hullMax * ship1Ratio / ship2Ratio);
             int experiencePoints = 10 * ((combatValue + 10) / 10);
 
             char expFormat[256];
@@ -367,11 +368,11 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
             m_world.api->Send_Message(0x0E, (dword)m_world.api->FindEntityByName(g_messageTerminalKey, 0), 0,
                                       g_eventTypeString, strlen(expText) + 1, expText);
 
-            m_world.entity2->m_x = m_world.entity2X;
-            m_world.entity2->m_z = m_world.entity2Y;
+            m_world.entity2->m_position[0] = m_world.entity2X;
+            m_world.entity2->m_position[2] = m_world.entity2Y;
 
             m_world.extra->Send_Message(3007, 5, 0, g_boardingCommandSl, strlen(g_boardingString) + 1,
-                                        g_boardingStringArg, m_world.entity2->m_shipData);
+                                        g_boardingStringArg, m_world.entity2->m_owner);
 
             m_world.api->Send_Message(2030, m_world.navigatorId, 0, g_navigationResetLl, m_world.navigatorEvent == 0,
                                       900);
@@ -379,7 +380,7 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
             m_world.fadeState = 0;
             m_world.active = 1;
 
-            ABORDAGE_NODE *node = (ABORDAGE_NODE *)m_world.api->GetCamera(0);
+            CAMERA_NODE *node = (CAMERA_NODE *)m_world.api->GetCamera(0);
             node->m_alpha1 = m_world.screenH;
             node->m_alpha2 = 0;
             node->kind = 1;
@@ -388,7 +389,7 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
             m_world.api->Send_Command(17, 0, 0, g_statusTypeString, strlen(g_noneString) + 1, g_noneStringArg);
 
             m_gameInfo1.clearScreen = m_gameInfo2.clearScreen;
-            m_gameInfo1.unk_6C = 0x10;
+            m_gameInfo1.changeFlags = 0x10;
             m_world.api->ChangeMode(&m_gameInfo1, 0);
         }
     }
@@ -415,20 +416,20 @@ dword ABORDAGE_LOADER::ProcessMessage(LPBYTE pData)
             m_world.entity1Id = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
             m_world.entity2Id = ((MESSAGE_CURSOR *)pData)->payload.word.word1;
 
-            m_world.entity1 = (ABORDAGE_ENTITY *)m_world.api->GetEntity(m_world.entity1Id);
-            m_world.entity2 = (ABORDAGE_ENTITY *)m_world.api->GetEntity(m_world.entity2Id);
+            m_world.entity1 = (GAME_ENTITY_VIEW *)m_world.api->GetEntity(m_world.entity1Id);
+            m_world.entity2 = (GAME_ENTITY_VIEW *)m_world.api->GetEntity(m_world.entity2Id);
 
             if (!m_world.entity1 || !m_world.entity2)
                 return 1;
 
-            m_world.shipData1 = m_world.entity2->m_shipData;
-            m_world.shipData2 = m_world.entity1->m_shipData;
-            m_world.stopDistance = m_world.entity1->m_radius + m_world.entity2->m_radius + g_0p1;
+            m_world.shipData1 = m_world.entity2->m_owner;
+            m_world.shipData2 = m_world.entity1->m_owner;
+            m_world.stopDistance = m_world.entity1->m_boundsB[0] + m_world.entity2->m_boundsB[0] + g_0p1;
 
-            m_world.entity1X = m_world.entity1->m_x;
-            m_world.entity1Y = m_world.entity1->m_z;
-            m_world.entity2X = m_world.entity2->m_x;
-            m_world.entity2Y = m_world.entity2->m_z;
+            m_world.entity1X = m_world.entity1->m_position[0];
+            m_world.entity1Y = m_world.entity1->m_position[2];
+            m_world.entity2X = m_world.entity2->m_position[0];
+            m_world.entity2Y = m_world.entity2->m_position[2];
 
             m_world.deltaX = m_world.entity1X - m_world.entity2X;
             m_world.deltaY = m_world.entity1Y - m_world.entity2Y;
@@ -443,7 +444,7 @@ dword ABORDAGE_LOADER::ProcessMessage(LPBYTE pData)
                 (float)CalcAngle(m_world.entity2X, m_world.entity2Y, m_world.entity1X, m_world.entity1Y);
 
             m_world.angleOffset =
-                (NormalizeAngle((float)(NormalizeAngle(m_world.entity1->m_angle) - m_world.angleOffset)) < g_pi)
+                (NormalizeAngle((float)(NormalizeAngle(m_world.entity1->m_rotation[1]) - m_world.angleOffset)) < g_pi)
                     ? g_zeroD
                     : g_pi;
 

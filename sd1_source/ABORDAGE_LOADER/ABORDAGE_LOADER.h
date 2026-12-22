@@ -5,6 +5,10 @@
 #include <stdlib.h>
 #include "d_types.h"
 #include "game_data.h"
+#include "engine_config.h"
+#include "engine_views.h"
+#include "game_views.h"
+#include "player_types.h"
 #include "face.h"
 #include "idf.h"
 #include "entity.h"
@@ -43,74 +47,6 @@ extern const float g_0p1;
 // ---------------------------------------------------------------------------
 extern char g_defaultPath[28];
 extern char g_iniDefaultValue[28];
-
-// The engine game-info block returned by VAPI::v31(); Init keeps two copies.
-struct ABORDAGE_GAMEINFO
-{
-    byte unk_00[0x6C];  // +0x00 .. +0x6B
-    dword unk_6C;       // +0x6C
-    byte unk_70[0x04];  // +0x70 .. +0x73
-    char m_name[1];     // +0x74 language name
-    byte unk_75[0x2B];  // +0x75 .. +0x9F
-    dword clearScreen;  // +0xA0
-    byte unk_A4[0x40];  // +0xA4 .. +0xE3
-};  // 0xE4 bytes
-
-// One 0x20-byte textured face/vertex passed to SERVICE::DrawProjectedTriangles.
-struct ABORDAGE_NODE
-{
-    dword kind;         // +0x00
-    dword unk_04;       // +0x04
-    dword id;           // +0x08
-    dword unk_0C;       // +0x0C
-    float x;            // +0x10
-    float unk_14;       // +0x14
-    float y;            // +0x18
-    float unk_1C;       // +0x1C
-    float z;            // +0x20
-    float unk_24;       // +0x24
-    float angle;        // +0x28
-    dword unk_2C;       // +0x2C
-    byte unk_30[0x04];  // +0x30 .. +0x33
-    int m_alpha2;       // +0x34
-    byte unk_38[0x04];  // +0x38 .. +0x3B
-    int m_alpha1;       // +0x3C
-};
-
-// The node descriptor filled in Init and passed to CreateNode.
-struct ABORDAGE_NODE_DESC
-{
-    dword unk_00;  // +0x00
-    dword unk_04;  // +0x04
-    int width;     // +0x08
-    int height;    // +0x0C
-};
-
-// The ship / entity returned by VAPI::v40(id). Only touched fields are named.
-struct ABORDAGE_ENTITY
-{
-    byte unk_00[0x50];   // +0x00 .. +0x4F
-    void *m_shipData;    // +0x50 ship data pointer
-    byte unk_54[0xC8];   // +0x54 .. +0x11B
-    float m_radius;      // +0x11C
-    byte unk_120[0x20];  // +0x120 .. +0x13F
-    float m_x;           // +0x140
-    dword unk_144;       // +0x144
-    float m_z;           // +0x148
-    dword unk_14C;       // +0x14C
-    float m_angle;       // +0x150
-};
-
-// The ship data block at entity->m_shipData; fields used by the boarding transition.
-struct ABORDAGE_SHIP_DATA
-{
-    byte unk_000[0x518];  // +0x000 .. +0x517
-    int m_hullMax;        // +0x518 hull hit points
-    byte unk_51C[0x10];   // +0x51C .. +0x52B
-    int unk_52C;          // +0x52C
-    byte unk_530[0x324];  // +0x530 .. +0x853
-    int unk_854;          // +0x854
-};
 
 // ---------------------------------------------------------------------------
 // Path / INI helper (0x700 bytes).
@@ -224,8 +160,8 @@ public:
     char defaultField[0x40];           // +0x33844 .. +0x33883
     int screenW;                       // +0x33884
     int screenH;                       // +0x33888
-    ABORDAGE_ENTITY *entity1;          // +0x3388C
-    ABORDAGE_ENTITY *entity2;          // +0x33890
+    GAME_ENTITY_VIEW *entity1;         // +0x3388C
+    GAME_ENTITY_VIEW *entity2;         // +0x33890
     dword entity1Id;                   // +0x33894
     dword entity2Id;                   // +0x33898
     float entity1X;                    // +0x3389C
@@ -250,7 +186,7 @@ public:
     byte unk_338E8[0x10];              // +0x338E8 .. +0x338F7
     dword active;                      // +0x338F8
     ABORDAGE_LOADER_PATH *path;        // +0x338FC
-    ABORDAGE_NODE_DESC nodeDesc;       // +0x33900 .. +0x3390F
+    RECT nodeDesc;                     // +0x33900 .. +0x3390F (sprite size rect)
     dword lastTick;                    // +0x33910
     dword unk_33914;                   // +0x33914
     dword unk_33918;                   // +0x33918
@@ -303,9 +239,9 @@ public:
     dword unk_08;                   // +0x008
     dword m_flags;                  // +0x00C
     byte unk_010[0x78];             // +0x010 .. +0x087
-    ABORDAGE_GAMEINFO *m_gameInfo;  // +0x088
-    ABORDAGE_GAMEINFO m_gameInfo1;  // +0x08C .. +0x16F
-    ABORDAGE_GAMEINFO m_gameInfo2;  // +0x170 .. +0x253
+    ENGINE_CONFIG *m_gameInfo;      // +0x088
+    ENGINE_CONFIG m_gameInfo1;      // +0x08C .. +0x16F
+    ENGINE_CONFIG m_gameInfo2;      // +0x170 .. +0x253
     long m_handle1;                 // +0x254
     long m_handle2;                 // +0x258
     ABORDAGE_LOADER_WORLD m_world;  // +0x25C .. +0x34EE7

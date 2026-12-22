@@ -125,6 +125,11 @@ markers.
 - `ABORDAGE_LOADER : Entity` is `0x34EE8` bytes: `+0x004 m_04, +0x008 m_08,
   +0x00c m_flags, +0x088 game-info pointer, +0x08c gameInfo1 (0xe4),
   +0x170 gameInfo2 (0xe4), +0x254 handle1, +0x258 handle2, +0x25c m_world`.
+  The module header uses shared `COMMON_H` types: `ENGINE_CONFIG` for the
+  game-info copies, `GAME_ENTITY_VIEW` for `entity1/2`, `PLAYER` for
+  `shipData1/2` (`m_ship.m_hullMax`, `m_ship.m_crewCur`,
+  `m_block.m_stats[6]`), `RECT` for `nodeDesc`, and `CAMERA_NODE`
+  (`COMMON_H/engine_views.h`) for camera nodes.
 - `ABORDAGE_LOADER_WORLD` is `0x34C8C` bytes and non-polymorphic; it embeds
   `ABORDAGE_LOADER_IDF m_idf` at `+0x000`, then `ships[64]` (+0x222c0),
   `shipCount`/`shipMaxClass`, `cannons[32]`, `nations[5]`, `islands[48]`,
@@ -145,9 +150,9 @@ markers.
   `m_ini[0x100]`, `m_language[0x100]`.
 - `ABORDAGE_LOADER_IDF` vtable has virtual destructor + `Open`; `WORLD` and
   `PATH` have no vtable. `TEXTURED_SPRITE_FACE` is 8 dwords (x,y,u,v,color,back,
-  tw,th at +0x00..+0x1c); `ABORDAGE_NODE` is the `VAPI::v75(0)` render node
-  with fields at +0x00 kind, +0x08 id, +0x10 x, +0x18 y, +0x1c, +0x20 z,
-  +0x24, +0x28 angle, +0x2c, +0x34, +0x3c.
+  tw,th at +0x00..+0x1c); `CAMERA_NODE` (`COMMON_H/engine_views.h`) is the
+  `VAPI::GetCamera(0)` node with fields at +0x00 kind, +0x08 id, +0x10 x,
+  +0x18 y, +0x1c, +0x20 z, +0x24, +0x28 angle, +0x2c, +0x34, +0x3c.
 - Constants `g_zeroF`, `g_pi`, `g_inv2Pi`, `g_twoPi`, `g_threePiHalf`,
   `g_piHalf`, `g_three`, `g_inv600`, `g_inv800`, `g_fadeTime`, `g_0p2`,
   `g_150`, `g_one`, `g_0p15`, `g_255`, `g_105`, `g_inv1500`, `g_3000`,

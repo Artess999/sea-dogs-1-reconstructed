@@ -71,6 +71,28 @@ struct RENDER_NODE_UNION
     float m_exponent;
 };
 
+// 0x40-byte camera/render node returned by VAPI::GetCamera and passed to
+// VAPI::UpdateCamera.  The same layout is used by ABORDAGE_LOADER and SKIP_TIME.
+struct CAMERA_NODE
+{
+    dword kind;         // +0x00
+    dword unk_04;       // +0x04
+    dword id;           // +0x08
+    dword unk_0C;       // +0x0C
+    float x;            // +0x10
+    float unk_14;       // +0x14
+    float y;            // +0x18
+    float unk_1C;       // +0x1C
+    float z;            // +0x20
+    float unk_24;       // +0x24
+    float angle;        // +0x28
+    dword unk_2C;       // +0x2C
+    byte unk_30[0x04];  // +0x30 .. +0x33
+    int m_alpha2;       // +0x34
+    byte unk_38[0x04];  // +0x38 .. +0x3B
+    int m_alpha1;       // +0x3C
+};
+
 // View/camera state descriptor shared by MODULE_LOADER and SEA_SECTOR.
 struct VIEW_STATE
 {
