@@ -1,18 +1,17 @@
 # WS_EDITSTRING — first round record
 
 Status: **IN PROGRESS** (2026-12-22). 17 module functions plus the two
-`RECT_F` helpers, all implemented, Accuracy **98.10%**, Progress **98.10%**;
+`RECT_F` helpers, all implemented, Accuracy **98.79%**, Progress **98.79%**;
 `datacmp` 0 issues (2 variables, matched); both vtables 100; `verexp` empty;
 Rich set identical including counts (`COMPILER-MATCH`). The target row carries
 `/Ow`, which closed `Layout` (85.91 -> 100), and storing `m_visible` before
-`GetScreenSize` closed `Init`. Residues: `f4` 0.7887, `ProcessMessage` 0.9939,
-`InsertChar` 0.8750.
+`GetScreenSize` closed `Init`. Residues: `f4` 0.7887, `ProcessMessage` 0.9939.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.10%**, Progress **98.10%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **98.79%**, Progress **98.79%**, Implemented 18/18 |
 | `datacmp --all` | 0 issues, 2 variables (`g_widget`, `g_rowHeight`, matched) |
 | `verexp` | empty |
 | `vtable` | 2 tables, both 100 |
@@ -44,9 +43,9 @@ reported as function bodies. The real function set is:
 | 0x100012d0 | `Realize` (22 B, cursor) | `?Realize@WS_EDITSTRING@@UAEKK@Z` | 100 |
 | 0x100012f0 | draw, slot 4 (677 B) | `?f4@WS_EDITSTRING@@UAEKKK@Z` | 78.87 |
 | 0x100015a0 | layout / clip (291 B) | `?Layout@WS_EDITSTRING@@QAEXXZ` | 100 |
-| 0x100016d0 | `ProcessMessage` (997 B) | `?ProcessMessage@WS_EDITSTRING@@UAEKPAUMESSAGE@@@Z` | 89.47 |
+| 0x100016d0 | `ProcessMessage` (997 B) | `?ProcessMessage@WS_EDITSTRING@@UAEKPAUMESSAGE@@@Z` | 99.39 |
 | 0x10001ae0 | scroll clamp (213 B) | `?AdjustScroll@WS_EDITSTRING@@QAEXXZ` | 100 |
-| 0x10001bc0 | insert one character (242 B) | `?InsertChar@WS_EDITSTRING@@QAEXK@Z` | 87.50 |
+| 0x10001bc0 | insert one character (242 B) | `?InsertChar@WS_EDITSTRING@@QAEXK@Z` | 100 |
 | 0x10001cc0 | keyboard handler (537 B) | `?KeyPress@WS_EDITSTRING@@QAEXK@Z` | 100 |
 | 0x10001f30 | slot 5, mouse/keyboard (207 B) | `?f5@WS_EDITSTRING@@UAEKKKK@Z` | 100 |
 
@@ -126,10 +125,6 @@ controls keep in `d_types.h` but this module defines out of line).
    (`byte ptr [eax+0x10001ad0]`, `jmp [ecx*4+0x10001ab8]`): our tables sit at
    `0x10001ac0`/`0x10001aa8` because `Realize` is 16 bytes shorter. They align
    once `Realize`'s size matches.
-3. **`InsertChar` 0.8750.** The two reject paths: the reference jumps to the
-   shared epilogue, ours emits an inline `pop edi/pop esi/pop ebx/ret 4` for
-   the numeric-mode reject and a different join for the accept test. No
-   statement differs.
 
 ## Missed-method audit (2026-12-13)
 

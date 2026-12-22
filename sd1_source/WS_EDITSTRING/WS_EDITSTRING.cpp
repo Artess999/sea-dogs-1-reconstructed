@@ -320,7 +320,10 @@ void WS_EDITSTRING::InsertChar(dword ch)
 
     if (m_inputMode == 2)
     {
-        if (ch < '0' || ch > '9')
+        if (ch < '0')
+            return;
+
+        if (ch > '9')
             return;
     }
     else
@@ -359,8 +362,8 @@ void WS_EDITSTRING::InsertChar(dword ch)
     }
     else
     {
-        m_text[m_cursor] = (char)ch;
-        m_text[m_cursor + 1] = 0;
+        m_text[len] = (char)ch;
+        m_text[len + 1] = 0;
     }
 
     ++m_cursor;
