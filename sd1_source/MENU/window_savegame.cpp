@@ -752,7 +752,7 @@ void __fastcall SaveGameFileTextNotify(MenuTextPanel *panel, SaveGameWindow *win
     window->m_redraw = 1;
     int top = panel->m_rect.top;
     g_menuFont->MeasureText(panel->m_fontName, panel->m_fontSize, 1, g_strAbcd_6, 0, &lineHeight);
-    int topOffset = (int)((double)(panel->m_rect.bottom - panel->m_lineCount * lineHeight - top) * g_half);
+    int topOffset = (int)((panel->m_rect.bottom - panel->m_lineCount * lineHeight - panel->m_rect.top) * g_half);
     for (int line = panel->m_topLine; line < panel->m_topLine + panel->m_visibleLines; ++line)
     {
         if (line < panel->m_lineCount)
