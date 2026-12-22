@@ -251,6 +251,61 @@ Naming recheck: `LoadGoodsWeight` is the canonical reference string
 reference string names its synthetic locals (`idf`, `recordIndex`,
 `nameValue`), so the names stay.
 
+### `setzombie` (0x10003950) residue evidence
+
+REA IDA/Ghidra (`ref/rea/*/land_sector/asm/10003950.asm` and
+`pseudocode/functions/10003950.c`, plus the raw reference bytes
+`0x10003950..0x10003fcf`) confirm the complete reference body: the
+`CheckModelType` call, both player-location scans, the main location/switch
+scan (cases 2, 3, 5/6/7, 11/12), the second-index loop, and both catch
+funclets. Every reccmp diff hunk is a stack-frame displacement or the
+jump-table block whose relative addresses follow from it; no statement,
+branch, handler, event or field store is missing. reccmp: 91.22% with frame
+`0x94` (reference) versus `0x8c` (ours).
+
+Reference frame map (capstone scan of the whole body and funclets): `-0x14`
+`entityId`, `-0x18` unaccessed slot, `-0x1c` `entityClass`, `-0x20`
+unaccessed slot, `-0x24` `secondIndex`, `-0x80..-0x25` `modelName[92]`,
+`-0x84` `locationIndex` role, `-0x88` `spawnFlag` role, `-0x8c` catch `e`,
+`-0x90` `throw 0` temp, `-0x94` slack, `-0x98` location-pointer temp,
+`-0x9c` case-2 API temp, `-0xa0` case-3 vtable temp. Ours has the same slots
+at `-0x14`, `-0x1c`, `-0x24` and the same `modelName` base `-0x80`, but
+`locationIndex`/`spawnFlag` occupy `-0x18`/`-0x20`, catch `e` is `-0x84`,
+the throw temp is `-0x88`, slack is `-0x8c`, and the compiler temps are
+`-0x90/-0x94/-0x98`.
+
+Compiler-source/probe check: at `/Od` C1 lists locals by
+`(scope, ident_key(name) & 0xf)` where `ident_key` is
+`(h >> 16) ^ (h & 0xffff)`, `h = h*4 + (h >> 4) + c`
+(`c1xx/declarations/hash_scope_emit_il.c`, `msvc6-model/src/bss.rs` and
+`frameorder.rs`), and C2 assigns their frame homes in that order. Our names
+hash to buckets `entityId` 0, `locationIndex` 1, `entityClass` 2,
+`spawnFlag` 4, `secondIndex` 5, `modelName` 7, exactly reproducing our frame.
+The reference order requires five scalar slots before `modelName` (buckets 0,
+1, 2, 4, 5) followed by the two role variables after the array (buckets >=7):
+the two unused reference slots are two unreferenced source locals with
+buckets 1 and 4, while the original role names hashed after `modelName`.
+A probe compiled with the module flags (`/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy
+/Ow /GX-`) reproduces the current layout; adding two unaccessed ints at
+buckets 1 and 4 and probing the role variables with buckets 9/10 reproduces
+the reference offsets `-0x14..-0x88`, `modelName -0x80`, catch `e -0x8c`,
+throw temp `-0x90` exactly. Neither unused slot is ever read or written in
+the reference body or funclets, and their original names cannot be recovered
+from the binary. Adding dead locals to shift the frame would violate the
+AGENTS rule against dummy variables; moving the role names after the array
+without the two dead slots would instead shift `modelName` and all array
+accesses off the reference offsets, lowering the match, so the clean source
+keeps its current bucket order and stops at 91.22% with complete functional
+identity.
+
+Naming recheck: the canonical reference string (`0x1000e284`) is
+`"int LAND_SECTOR::setzombie(long entity_id1,PLAYER* pl_ptr)"`; the function
+and parameter names match, and the module-local `LAND_PLAYER` field view has
+the same offsets (`m_isPlayer +0x1C4`, `m_modelName +0x3E8`) as the shared
+`PLAYER` view. No reference string names the locals, so the semantic names
+`modelName`, `locationIndex`, `secondIndex`, `entityClass`, `entityId` and
+`spawnFlag` remain.
+
 ## Audit
 
 - `blindspots.py --module land_sector`:
