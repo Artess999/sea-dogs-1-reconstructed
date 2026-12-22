@@ -124,26 +124,26 @@ dword DEMOLOGIC::Init(void *api)
     m_duration = 0x4E20;
 
     m_camera = m_api->CreateEntityDefault("camera_follow", 0x200, 0);
-    unk_90 = 0;
     unk_94 = 0;
+    unk_90 = 0;
 
     long screenSize[6];
     m_api->GetScreenSize(screenSize);
-    screenSize[3] = 0;
-    screenSize[4] = 0;
-    screenSize[5] = 0;
 
     int bandHeight = screenSize[1] * 17 / 100;
 
     DEMOLOGIC_VIEW view;
+    view.top = bandHeight;
+    view.left = 0;
     view.mode = 0x0D;
     view.scale = 1.2f;
-    view.handle = m_camera;
     view.unk_0C = -1;
-    view.left = 0;
-    view.top = bandHeight;
     view.right = screenSize[0];
     view.bottom = screenSize[1] - bandHeight;
+    screenSize[3] = 0;
+    screenSize[4] = 0;
+    screenSize[5] = 0;
+    view.handle = m_camera;
 
     m_viewHandle = m_api->AddCamera(&view);
 
@@ -353,9 +353,7 @@ dword DEMOLOGIC::Load(const char *name)
 
                         model->flags |= 0x402;
                         model->texture = handle;
-                        model->meshRadius = m_renderService->GetBounds(reinterpret_cast<const float &>(handle),
-                                                                       PointerBitsToFloat(model->boundsB),
-                                                                       PointerBitsToFloat(model->boundsA));
+                        model->meshRadius = m_renderService->GetBounds(handle, model->boundsB, model->boundsA);
                         model->unk_128[0] = 0;
                         model->unk_128[1] = 0;
                         model->unk_128[2] = 0;

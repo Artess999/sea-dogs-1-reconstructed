@@ -496,7 +496,8 @@
       "/Oy",
       "/Ob1",
       "/Gs",
-      "/Gy"
+      "/Gy",
+      "/Ow"
     ],
     "ldflags": [
       "/INCLUDE:__ftol"
