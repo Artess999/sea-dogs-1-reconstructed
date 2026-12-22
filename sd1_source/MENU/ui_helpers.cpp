@@ -122,22 +122,18 @@ int __fastcall LoadImageCached(const char *name, const char *prefix)
     if (!strlen(path))
         return -1;
 
-    if ((int)g_trackedSurfaceCount > 0)
+    for (int i = 0; i < (int)g_trackedSurfaceCount; ++i)
     {
-        for (int i = 0; i < (int)g_trackedSurfaceCount; ++i)
-        {
-            if (FindLayoutToken(g_surfacePathCache[i], path))
-                return (int)g_trackedSurfaces[i];
-        }
+        if (FindLayoutToken(g_surfacePathCache[i], path))
+            return (int)g_trackedSurfaces[i];
     }
 
     int result = (int)g_helperApi2d->LoadSprite(path);
     if (result < 0)
         return -1234;
-    dword index = g_trackedSurfaceCount;
-    g_trackedSurfaces[index] = (dword)result;
-    strcpy(g_surfacePathCache[index], path);
-    g_trackedSurfaceCount = index + 1;
+    g_trackedSurfaces[g_trackedSurfaceCount] = (dword)result;
+    strcpy(g_surfacePathCache[g_trackedSurfaceCount], path);
+    g_trackedSurfaceCount++;
     return result;
 }
 
