@@ -316,24 +316,29 @@ int __fastcall RansackWindowEditNotify(RansackTextPanel *edit, RansackWindow *wi
     win->m_redraw = 1;
     RansackBlitScaled(win->m_screenSurface, win->m_backgroundSurface, &edit->m_rect, 0, 0, 0);
     int top = edit->m_rect.top;
-    int lineHeight = 0;
+    int lineHeight;
     RansackMeasureText(g_ransackFont, edit->m_fontName, edit->m_fontSize, 1, g_strABCD, 0, &lineHeight);
-    int yOffset = (int)((edit->m_rect.bottom - edit->m_lineCount * lineHeight - top) * 0.5f);
+    int yOffset = (int)((edit->m_rect.bottom - edit->m_lineCount * lineHeight - edit->m_rect.top) * 0.5f);
     int result = yOffset;
-    for (int lineIndex = edit->m_topLine; lineIndex < edit->m_topLine + edit->m_visibleLines; ++lineIndex)
+    int lineIndex = edit->m_topLine;
+    if (lineIndex < edit->m_topLine + edit->m_visibleLines)
     {
-        if (lineIndex < edit->m_lineCount)
+        do
         {
-            TEXT_LINE *line = &edit->m_lines[lineIndex];
-            char text[256];
-            strncpy(text, line->start, line->count);
-            text[line->count] = 0;
-            int x = (int)((edit->m_rect.left + edit->m_rect.right) * 0.5f);
-            int y = top + yOffset + lineHeight * (lineIndex - edit->m_topLine);
-            RansackDrawText(g_ransackFont, edit->m_fontName, edit->m_fontSize, win->m_screenSurface, x, y, 1, 1,
-                            edit->m_color, g_strFormatStr, text);
-        }
-        result = edit->m_topLine + edit->m_visibleLines;
+            if (lineIndex < edit->m_lineCount)
+            {
+                TEXT_LINE *line = &edit->m_lines[lineIndex];
+                char text[256];
+                strncpy(text, line->start, line->count);
+                text[line->count] = 0;
+                int x = (int)((edit->m_rect.left + edit->m_rect.right) * 0.5f);
+                int y = top + yOffset + lineHeight * (lineIndex - edit->m_topLine);
+                RansackDrawText(g_ransackFont, edit->m_fontName, edit->m_fontSize, win->m_screenSurface, x, y, 1, 1,
+                                edit->m_color, g_strFormatStr, text);
+            }
+            ++lineIndex;
+            result = edit->m_topLine + edit->m_visibleLines;
+        } while (lineIndex < result);
     }
     return result;
 }

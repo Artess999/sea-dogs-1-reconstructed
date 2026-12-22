@@ -42,9 +42,9 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1565a bytes on both sides` |
-| reccmp Accuracy | **88.89%** |
-| reccmp Progress | **88.89%** |
+| `build_debug_vc6.py` `.text` parity | `0x1563a bytes on both sides` |
+| reccmp Accuracy | **88.94%** |
+| reccmp Progress | **88.94%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
 | perfect function rows | 128 of 196 |
@@ -375,8 +375,8 @@ slots. Largest remaining causes:
 | 84.85% | 0x10001a10 | RansackWindow::Input |
 | 85.00% | 0x1000edd0 | RANSACK_UI_MANAGER::UiMouseMove |
 | 85.47% | 0x10003e40 | RansackCreateButton |
-| 86.67% | 0x10002010 | RansackWindowEditNotify |
 | 98.04% | 0x1000a520 | RansackTransferShipDescNotify |
+| 98.10% | 0x10002010 | RansackWindowEditNotify |
 | 99.69% | 0x100031e0 | RansackParseFormat |
 </details>
 
@@ -416,3 +416,49 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `.text 0x1563a bytes on both sides`; reccmp reports
 `RansackTransferEditNotify (0x1000a3d0) is 100.00% similar to the original`,
 Accuracy **88.89%**, Progress **88.89%**, Implemented **196 / 196**.
+
+## RansackWindowEditNotify functional identity and naming recheck (2026-12-22)
+
+REA IDA at `0x10002010` (330 bytes) and the reconstructed source are
+functionally identical: mark `win->m_redraw = 1`, blit the edit panel rect from
+the window background, measure the `"ABCD"` line height, compute the vertically
+centred offset, and draw each visible line from `m_topLine` through
+`m_topLine + m_visibleLines` with `strncpy`/termination and the `"%s"` format.
+The loop returns the `yOffset` value only when the initial visible-range test
+fails; after any iteration it returns `m_topLine + m_visibleLines`. The row is
+now **98.10%** (was 86.67%).
+
+The row reached 98.10% by matching the reference source shape:
+
+- `lineHeight` is left uninitialized before `RansackMeasureText`; the call
+  writes through `outHeight`, and the reference has no zero store.
+- The `yOffset` subtraction reloads `edit->m_rect.top` directly instead of
+  using the `top` local; `top` stays spilled at `[esp+0x14]` for the per-line
+  `y` coordinate (`lineHeight` at `[esp+0x10]`, `yOffset` at `[esp+0xc]`).
+- The loop is the sibling `if` + `do`/`while` shape with `++lineIndex` before
+  `result = m_topLine + m_visibleLines`, matching the reference tail's
+  `loads, inc edi, add` sequence and epilogue.
+
+Remaining residue (compiler tie-break only): the reference emits
+`mov edx,[esi+0x10]` before `mov eax,[esp+0x10]; imul eax,[esi+0x1980]` and
+then `sub ecx,edx`; our compiler emits the same arithmetic but loads the field
+after `sub ecx,eax` into `eax` and does `sub ecx,eax`. All other 103 of 105
+instructions match. Source-shape permutations of the expression, declaration
+order, loop/result form, pointer aliases, and compiler optimisation flags were
+tested; no clean source shape produced the reference register choice without
+adding instructions (`return edit->m_topLine + edit->m_visibleLines;` flips the
+register choice but adds a 3-instruction tail recomputation absent from the
+reference). The reference `TOWN.dll` sibling `TWN_WindowEditNotify` has the
+identical `yOffset` instruction sequence (including the early `mov edx` load).
+
+Naming recheck: the canonical decorated symbol
+`?RansackWindowEditNotify@@YIHPAVRansackTextPanel@@PAVRansackWindow@@@Z`
+confirms `int __fastcall (RansackTextPanel *, RansackWindow *)`. No reference
+DLL string contains `RansackWindowEditNotify` or its parameter names; `edit`
+and `win` are semantic names matching the sibling callbacks.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1563a bytes on both sides`; reccmp reports
+`RansackWindowEditNotify (0x10002010) is 98.10% similar to the original`,
+Accuracy **88.94%**, Progress **88.94%**, Implemented **196 / 196**, datacmp
+0 issues.
