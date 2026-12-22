@@ -969,7 +969,7 @@ void CINEMA_FRAME::ParseRecords(void *data, int count)
                 CINEMA_EVENT_RECORD *eventRecord = (CINEMA_EVENT_RECORD *)destRecord;
                 eventRecord->record = *record;
                 destRecord = destRecord->AfterHeader();
-                eventRecord->eventId = eventId;
+                ((CINEMA_ID_PAYLOAD *)destRecord)->id = eventId;
                 destRecord = destRecord->Advance(sizeof(dword));
             }
             else

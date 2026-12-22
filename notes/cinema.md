@@ -5,14 +5,14 @@ Status: **IN PROGRESS** (2026-12-22). **39/39** implemented,
 vtables **100%**, `.text` parity between accepted and analysis builds, and the
 PE audit clean in the module range (`gap-unexplained 0`, `0 strong` structural
 starts). Thirty-five of the 39 function rows and all four vtable rows are exact
-100.00%; Accuracy is **98.76%**.
+100.00%; Accuracy is **98.87%**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.76%**, Progress **98.76%**, Implemented **39 / 39** (`function_count` 39) |
-| exact rows | **35 / 39** functions + **4 / 4** vtables at 100.00%; open rows: `Init` 76.77, `ParseRecords` 92.86, `ApplyEvent` 89.34, `LoadModel` 92.59 |
+| `reccmp --nolib` | Accuracy **98.87%**, Progress **98.87%**, Implemented **39 / 39** (`function_count` 39) |
+| exact rows | **35 / 39** functions + **4 / 4** vtables at 100.00%; open rows: `Init` 76.77, `ParseRecords` 97.09, `ApplyEvent` 89.34, `LoadModel` 92.59 |
 | `reccmp-datacmp --all --verbose` | **100 variables, 0 issues** (all module `.data`/`.bss` globals and strings + `filebuf::openprot` MATCH; `g_bss_DFFC` zero and `g_bss_E000/E004` uninitialized MATCH) |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **4 tables, 100%** (`0x1000c0c8` CINEMA, `0x1000c0ec` Entity, `0x1000c11c` CINEMA_FRAME, `0x1000c188` ifstream) |
@@ -104,7 +104,7 @@ unchanged, and `build_debug_vc6.py` confirms the accepted/analysis parity.
 | 0x10002860 | 447 | CINEMA_FRAME::Init | 76.77 |
 | 0x10002A20 | 396 | CINEMA_FRAME::~CINEMA_FRAME | 100.00 |
 | 0x10002BB0 | 468 | CINEMA_FRAME::OpenFile | 100.00 |
-| 0x10002D90 | 444 | CINEMA_FRAME::ParseRecords | 92.86 |
+| 0x10002D90 | 444 | CINEMA_FRAME::ParseRecords | 97.09 |
 | 0x10002F50 | 266 | CINEMA_FRAME::CreateEventA | 100.00 |
 | 0x10003060 | 238 | CINEMA_FRAME::Advance | 100.00 |
 | 0x10003150 | 3229 | CINEMA_FRAME::ApplyEvent | 89.34 |
@@ -149,6 +149,12 @@ Current cleanup and layout fixes:
   `view.fov = m_fovDegrees; view.fov *= 0.017452778f;` so VC6 schedules the
   `fmul` after the `m_rect` copy and the `fstp` after the first argument push
   exactly as the reference; all 324 bytes and 83 instructions match.
+- **`CINEMA_FRAME::ParseRecords` 92.86 -> 97.09.** After `destRecord` advances
+  past the record header, the event id is written through
+  `((CINEMA_ID_PAYLOAD *)destRecord)->id` before `destRecord->Advance(sizeof(dword))`.
+  This restores the reference separate `add ebp,0xc`/`add ebp,4` and
+  `mov [ebp-4],eax` event-record stores; the loop-counter/input-base slot swap
+  remains.
 - **`CINEMA_FRAME::LoadModel` build fix.** Updated the `GetBounds` call to the
   shared `SERVICE` pointer signature (`service->GetBounds(texture,
   &model->m_boundsB.x, &model->m_boundsA.x)`), restoring compilation after the
@@ -163,12 +169,18 @@ Remaining open residues in the current report:
 
 - **`CINEMA_FRAME::Init` 76.77.** Open row after the shared-interface
   refactor of `CINEMA_FRAME::Init`; not investigated in this pass.
-- **`CINEMA_FRAME::ParseRecords` 92.86.** Both loops, size arithmetic, payload
-  branches, `ApplyEvent`/`CreateEvent` calls and output layout match. Residual:
-  the first-loop count/data stack slots are swapped (`[esp+0x10]`/`[esp+0x1c]`),
-  and the event-record `AfterHeader` + `Advance(4)` is merged into `add
-  ebp,0x10` with `eventId` stored at `[ebp+0xc]` instead of the reference's
-  `add ebp,0xc; add ebp,4; ... mov [ebp-4],eax`.
+- **`CINEMA_FRAME::ParseRecords` 97.09.** Both loops, size arithmetic, payload
+  branches, `ApplyEvent`/`CreateEvent` calls and output layout match; the
+  event-record branch now writes the id payload after `AfterHeader()` via
+  `CINEMA_ID_PAYLOAD` before the 4-byte `Advance`, which reproduces the
+  reference `add ebp,0xc; add ebp,4; ... mov [ebp-4],eax` sequence. Residual:
+  the first-loop count/data stack slots are swapped (`[esp+0x10]`/`[esp+0x1c]`):
+  the reference stores the input base pointer at `[esp+0x10]` and reuses the
+  incoming `data` slot `[esp+0x1c]` for the loop counter, while ours stores the
+  loop counter in `[esp+0x10]` and reloads `data` from `[esp+0x1c]` after
+  `memset`. Experimented with local base-pointer forms and `CINEMA_ID_PAYLOAD`
+  style casts; VC6 rematerializes the base copy to the incoming slot, so the
+  slot swap remains a source-shape residue.
 - **`CINEMA_FRAME::ApplyEvent` 89.34.** All 39 switch arms and the typed
   payload/event cases are present; the `default` arm falls through to
   `return rec.type`, matching the reference return of frame/timeline marker
