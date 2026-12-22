@@ -529,6 +529,7 @@ int __stdcall ClipPolygonVertices(ENGINE_G12_VERTEX *verts, const float *plane, 
 // ---------------------------------------------------------------------------
 void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_G12_VERTEX *verts, int mode)
 {
+    int i;
     m_device->SetRenderState(22, 1);
     g_clipCounts.plane0 = 0;
     g_clipCounts.plane1 = 0;
@@ -536,7 +537,7 @@ void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_G12_VER
     g_clipCounts.plane3 = 0;
     m_polyCount = 3;
 
-    for (int i = 0; i < 3; ++i)
+    for (i = 0; i < 3; ++i)
     {
         const ENGINE_G12_VERTEX *p = &verts[i];
         float dx = p->x - m_posX;
@@ -592,7 +593,7 @@ void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_G12_VER
 
         int inserted = 0;
         int rejectCount = 0;
-        for (int i = 0; i < m_polyCount; ++i)
+        for (i = 0; i < m_polyCount; ++i)
         {
             if (m_polyCount > 3 && i >= 3)
             {

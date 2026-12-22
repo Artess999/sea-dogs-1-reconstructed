@@ -540,20 +540,20 @@ differences are compiler tie-breaks and implementation-detail residues.
   scheduling residue. Function name/parameters are not present in reference
   strings; the semantic name and `?InitDirectSound@CSOUND@@QAEKPAUHWND__@@@Z`
   symbol remain.
-- `ENGINE_G12_RENDERER::DrawClippedPolygon` (`0x41C170`) is now 99.69% (was
-  85.36%). REA at `0x41C170`..`0x41C5FC` confirmed the full projection/clip/draw
+- `ENGINE_G12_RENDERER::DrawClippedPolygon` (`0x41C170`) now matches 100% (was
+  99.69%). REA at `0x41C170`..`0x41C5FC` confirms the full projection/clip/draw
   path; source-shape fixes restored the clip-coordinate accumulation order,
   `float invZ`, projection x/y multiplication order, `alphaIndex` int clamp,
   the `g_d_256`-based alpha scale, direct screen-vertex indexing and
-  `m_polyCount > 3 && i >= 3` branch layout. The only remaining row difference
-  is one VC6 scheduler tie-break in the insert branch: the three independent
-  stack reloads after the reject check are emitted as `edx, ecx, esi` instead
-  of the reference's `esi, edx, ecx`; all instructions, registers and
-  behaviour are present. Function name/parameters are not in reference
-  strings; the semantic name and
+  `m_polyCount > 3 && i >= 3` branch layout. The remaining insert-branch
+  reload-order difference was also source shape rather than a scheduler
+  tie-break: declaring one function-scope `int i` shared by both loops makes
+  VC6 restore the spilled loop values in the reference `esi, edx, ecx` order
+  instead of `edx, ecx, esi` for a second loop-local `int i`. Function
+  name/parameters are not in reference strings; the semantic name and
   `?DrawClippedPolygon@ENGINE_G12_RENDERER@@QAEXHPBUENGINE_G12_VERTEX@@H@Z`
-  symbol remain. Accuracy/Progress is **81.04%**, Implemented **541/541**,
-  13/13 vtables 100%, `.text` parity `0x2af1a`.
+  symbol remain. Accuracy/Progress is **81.62%**, Implemented **541/541**,
+  13/13 vtables 100%, `.text` parity `0x2af2a`.
 - `ENGINE::SetProjection` (`0x40B580`) now matches 100% (was 84.44%). The
   reference computes in `float` with the shared `g_f_half` (`0x43130C`) and
   `g_f_one_1` (`0x4312DC`) globals plus the `1.5700001f` float literal
@@ -781,11 +781,11 @@ differences are compiler tie-breaks and implementation-detail residues.
 | Check | Result |
 |---|---|
 | `reccmp --nolib` | Accuracy **81.62%**, Progress **81.62%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 365 of 554 total rows (352 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| function rows | 541 function rows; 366 of 554 total rows (353 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2aeda bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2af2a bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
@@ -793,10 +793,6 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Residues and open work
 
-- **`0x41C170` `ENGINE_G12_RENDERER::DrawClippedPolygon` (99.69%)**: only the
-  order of three independent stack reloads in the insert branch differs
-  (`edx,ecx,esi` vs reference `esi,edx,ecx`); all instructions and registers
-  are present and the branch behaviour is identical.
 - **`0x409470` `EngineRenderDevice::ResetDirect3D` (99.53%)**: only the
   equal-density stack-slot tie between the `&m_primarySurface` spill and the
   viewport width temporary (`0x2c`/`0x30`) differs; all instructions,
