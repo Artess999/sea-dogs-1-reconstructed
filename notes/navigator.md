@@ -885,6 +885,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 - `$CRT_CPP_Initializer(1)`/`(2)`: **100% / 100%** after `/Ob2` and g_clockManager marker.
 - `NAVIGATOR_IDF::`scalar deleting destructor``: **100%** after `/Ob2`.
 - `NAVIGATOR::RotateCompassUV`, `UpdateCompassUV`, `BuildQuad`, `BuildQuadColor`: 100%; `BuildQuadU`/`BuildQuadU2`/`BuildQuadRot` ~95%.
+- `BuildQuadRot` **95.35%**: all 86 instructions match except the four spill operands of `y0`. The reference stores/reloads `y0` through the incoming `verts` slot (`[esp+0x24]`, frame home `0x28`); ours uses the `top` slot (`[esp+0xc]`, frame home `0x10`). Frame layout (`stack_frame_layout_pass` -> `pack_frame_locals`/`pack_stack_slots`) runs before scheduling and orders parameter stack objects by `order_stack_object` reference/density order: `top` has two memory references versus one for `verts`, so the first compatible slot is `top` in our build. Clean source probes (statement/local/assignment/loop/condition order, aliases, inline helpers, cast/type/qualifier forms, C vs C++ front end, toolchain mixes, `/Oa`/`/Os`/`/Ox`/`/Ow-`/`/Oy-`/`/Ob*` flags) either keep the same instruction stream with the `top` slot or diverge in the body; the remaining row is the VC6 stack-slot ordering tie-break.
 - `NAVIGATOR_WORLD::NAVIGATOR_WORLD` and `NAVIGATOR_WORLD::~NAVIGATOR_WORLD`
   **100%** after the composition change (fourth pass);
   `NAVIGATOR_IDF::Open` **100%** (fifth pass); `NAVIGATOR_IDF::FindKey` **100%**
