@@ -34,6 +34,11 @@ static __inline void SetTri(SAIL_TRI &tri, dword vertex0, dword vertex1, dword v
     tri.color = color;
 }
 
+static __inline void ResetCloth(SAIL_CLOTH *cloth)
+{
+    cloth->Reset();
+}
+
 // ---------------------------------------------------------------------------
 // SAIL_CLOTH
 // ---------------------------------------------------------------------------
@@ -53,15 +58,18 @@ SAIL_CLOTH::SAIL_CLOTH(SAIL_DESC *desc, int normalColor, int blockedColor)
     m_windForceBias = 0.0f;
     m_windMaxSpeed = 0.0f;
     m_windScale = 0.0f;
-    float nx = wz * vy - wy * vz;
-    float ny = wx * vz - wz * vx;
-    float nz = wy * vx - wx * vy;
-    float inv = 1.0f / (float)sqrt(nx * nx + ny * ny + nz * nz);
-    m_normalX = nx * inv;
-    m_normalY = ny * inv;
-    m_normalZ = nz * inv;
+    m_normalX = wz * vy - wy * vz;
+    m_normalY = wx * vz - wz * vx;
+    m_normalZ = wy * vx - wx * vy;
+    float lenSq = m_normalX * m_normalX;
+    lenSq += m_normalZ * m_normalZ;
+    lenSq += m_normalY * m_normalY;
+    float inv = 1.0f / (float)sqrt(lenSq);
+    m_normalX = m_normalX * inv;
+    m_normalY = m_normalY * inv;
+    m_normalZ = m_normalZ * inv;
     m_normalOffset = desc->m_scale * -0.3f;
-    if (fabs(-0.5) >= 0.01)
+    if (fabs(-0.5) >= 0.01f)
     {
         m_windScale = 0.5f;
         dword noiseIndex;
@@ -72,11 +80,11 @@ SAIL_CLOTH::SAIL_CLOTH(SAIL_DESC *desc, int normalColor, int blockedColor)
             wind = 0.0f;
         m_windMaxSpeed = wind * 10.0f;
         m_windForceBias = wind * 0.6f - 0.03f;
-        float turbulence = (1.0f - (0.9f - wind) * 0.493827f) * 0.5f;
+        float turbulence = (1.0f - (0.9f - wind) * ((0.9f - 0.5f) * 1.234568f)) * 0.5f;
         m_turbulence = turbulence;
         if (turbulence < 0.0f)
             m_turbulence = 0.0f;
-        Reset();
+        ResetCloth(this);
     }
     m_mask = 0;
     m_scale = 1.0f;

@@ -2,11 +2,11 @@
 
 Status: **IN PROGRESS** (2026-12-22). All **86/86** reccmp
 function rows are implemented (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **95.33%**, with `datacmp` **34 variables / 0 issues**,
+Accuracy/Progress is **95.44%**, with `datacmp` **34 variables / 0 issues**,
 empty `verexp`, all **9 vtables 100%**, and a clean PE missed-method audit
-(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 67 functions
-are raw 100% (70 effective including 3 relocation-effective rows); the
-remaining 16 rows are compiler/source-shape residues (scheduling, x87 spill,
+(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 68 functions
+are raw 100% (71 effective including 3 relocation-effective rows); the
+remaining 15 rows are compiler/source-shape residues (scheduling, x87 spill,
 register choice, block layout, typed-overlay vs pointer-walk offsets) with
 every branch, field offset, call, string and data byte present. The target
 remains IN PROGRESS until reccmp closure.
@@ -15,8 +15,8 @@ remains IN PROGRESS until reccmp closure.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.33%**, Progress **95.33%**, Implemented **100.00% (86 / 86)** |
-| exact rows | **67 / 86** functions raw 100%; 3 relocation-effective (`SAIL::SAIL`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **70 / 86** effective 100%; 9 / 9 vtables 100.00%; 16 open rows listed below |
+| `reccmp --nolib` | Accuracy **95.44%**, Progress **95.44%**, Implemented **100.00% (86 / 86)** |
+| exact rows | **68 / 86** functions raw 100%; 3 relocation-effective (`SAIL::SAIL`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **71 / 86** effective 100%; 9 / 9 vtables 100.00%; 15 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **34 variables, 0 issues** (tables, month names/date format, module strings, globals) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **9 tables, 100%**: `SAIL_BASE` `0x100100d0`, `Entity` `0x100100fc`, `SAIL` `0x10010124`, `SAIL_CLOTH` `0x1001023c`, `SAIL_MESH` `0x100102c0`, `SAIL_MESH_LOD0` `0x10010308`, `SAIL_MESH_LOD1` `0x10010370`, `SAIL_MESH_LOD1_LOW` `0x100103a4`, `ifstream` `0x100108ac` |
@@ -106,6 +106,10 @@ Reverse-engineered layout:
   target-relative wind angle (`+0x150` value clamped +0.5), calls
   `UpdateWind`, blends vectors from coordinator `GetVector`/`GetFloat`,
   updates section vertex colors and calls `ApplyColors`.
+- `SAIL_CLOTH::SAIL_CLOTH`: computes the cross product directly into
+  `m_normalX/Y/Z`, accumulates `lenSq` in x/z/y order, scales the members in
+  place, and invokes the virtual `Reset` through the inline `ResetCloth(this)`
+  helper (reproducing the reference constant vtable-slot call).
 - `SAIL::LoadResource`: reads `RESOURCE\DESC\<name>`, walks 64-byte headers
   and 40/28/32/16-byte records, matches `m_desc.m_key`, allocates 28-byte
   section records, maps material through `m_renderService->LoadTextureResource`, copies vertex
@@ -153,7 +157,7 @@ documented (not marked) in `reccmp/annotations/SAIL.cpp`; `blindspots` reports
 
 ## Residual rows (no missing statement / handler / body)
 
-`reccmp --nolib` reports 86 function rows, 67 raw 100% (70 effective
+`reccmp --nolib` reports 86 function rows, 68 raw 100% (71 effective
 including 3 relocation-effective rows); remaining compiler/source-shape
 differences:
 
@@ -164,7 +168,6 @@ differences:
 | `0x10001ac0` | `SAIL::Realize` | 87.65% |
 | `0x10001ce0` | `SAIL::Execute` | 71.31% |
 | `0x10002a70` | `SAIL::ReleaseCloth` | 81.97% |
-| `0x10002c90` | `SAIL_CLOTH::SAIL_CLOTH` | 90.59% |
 | `0x10003000` | `SAIL_CLOTH::UpdateWind` | 90.32% |
 | `0x10003870` | `SAIL_MESH::BuildVertex` | 59.94% |
 | `0x10003c80` | `SAIL_MESH::ApplyColors` | 68.42% |
