@@ -796,7 +796,15 @@ differences are compiler tie-breaks and implementation-detail residues.
 - **`0x409470` `EngineRenderDevice::ResetDirect3D` (99.53%)**: only the
   equal-density stack-slot tie between the `&m_primarySurface` spill and the
   viewport width temporary (`0x2c`/`0x30`) differs; all instructions,
-  registers, operands and branches match.
+  registers, operands and branches match. Compiler-source check: frame layout
+  (`stack_frame_layout_pass`) runs before scheduling and late stack-temp
+  forwarding, and `pack_stack_slots`/`sort_stack_slots_by_density` order locals
+  by `refs * 1000 / size` once local bytes exceed `0x80`; the two 4-byte,
+  2-reference slots tie at density 500. Clean source-shape variants that keep
+  the exact instruction stream (named/const aliases for the width and primary
+  slot, viewport field/order forms, loop forms, descriptor/hwDesc field order)
+  leave that tie unchanged. Reference strings do not name `ResetDirect3D` or its
+  parameters, so `width`/`height` remain the canonical names.
 - **Function accuracy 81.62%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
