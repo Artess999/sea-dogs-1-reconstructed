@@ -737,8 +737,8 @@ dword NAVIGATOR::Execute(dword delta)
 
         if (m_world.m_targetScanTimer <= 0 && m_map.m_currentId > 0)
         {
-            m_ui.m_nearestTargetDist = 220.0f;
-            m_ui.m_nearestOtherDist = 220.0f;
+            m_ui.m_nearestTargetDist = 10000.0f;
+            m_ui.m_nearestOtherDist = 10000.0f;
             m_ui.m_targetMode = -1;
             m_ui.m_selectedTargetShip = 0;
             SHIP_API *cur = (SHIP_API *)m_api->GetEntity((dword)m_map.m_currentId);

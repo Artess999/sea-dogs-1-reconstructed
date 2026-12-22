@@ -43,7 +43,7 @@ dword SQUAD_CONTROL::Init(void *_API)
         m_api->SetEvent(1, m_id, 2, 15, 4);
         m_api->SetEvent(1, m_id, 1, 15, 8);
         m_api->SetEvent(1, m_id, 2, 15, 8);
-        m_api->SetWatcher(0, m_id, 0);
+        m_api->SetWatcher(1, m_id, 1);
         m_shipInfo.Init(m_api, m_renderService);
         m_shipInfo.SetSystem((SQC_SYSTEM *)m_playerShip);
         m_command.Setup(m_api, m_renderService);

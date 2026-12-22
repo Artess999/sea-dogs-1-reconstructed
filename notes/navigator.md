@@ -11,6 +11,22 @@ target). Current RTM measurement:
   (reference `.text` `0x1260c`)
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
 
+## Live sea-save command menu fix: target-scan distance init (2026-12-22)
+
+`NAVIGATOR::Execute` now initializes `m_ui.m_nearestTargetDist` and
+`m_ui.m_nearestOtherDist` to `10000.0f` (`0x461C4000` in the reference
+vector at `0x10004e35`/`0x10004e42`), not `220.0f`. With the sea HUD now
+receiving input (SQUAD_CONTROL watcher fix), the `220.0f` reset made the
+threshold test `nearestTargetDist > 220.0f` fail on every frame near Highrock,
+so `m_stateFlags` lost bit 0 and `UpdateCommandState` skipped the `Карта`
+command (`На землю` appeared instead). The reference comparison values stay
+`220.0f`; only the scan reset changed. Verified live against
+`backup/MODULES`: Enter after loading the Highrock sea save now shows the
+original `Карта` command bar with map/town/chase icons. `reccmp --nolib`
+remains **84.43% / 84.43%**, `Implemented 100.00% (97/97)`, `datacmp` 363
+variables / 0 issues, `verexp` empty, 6/6 vtables 100%, `.text` parity
+`0x122e0`.
+
 ## Live sea-save HUD fix: `NAVIGATOR::Realize` gate (2026-12-21)
 
 The six HUD/compass gate checks in `NAVIGATOR::Realize` used
