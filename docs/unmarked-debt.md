@@ -7,10 +7,30 @@
 
 ## Current debt
 
-None. Checked against all 105 current reports on 2026-12-23: every function row
-has a recompiled counterpart, and `ref_inventory --check-catalogue` finds no
-missing module marker. `PLAYER` has no module body and is closed structurally
-under decision 11.
+None. Verified on 2026-12-23:
+
+- **Reccmp reports:** every function row in all 105 current reports has a
+  recompiled counterpart; `PLAYER` has no module body and is closed structurally
+  under decision 11.
+- **Catalogue coverage:** `ref_inventory.py --check-catalogue` reports no
+  missing module marker in any of the 105 targets.
+- **Marker audit:** `marker_audit.py` sees 10,354 code markers, 10,260 on IDA
+  procedure starts and 94 inside IDA procedure bodies (IDA-merged or
+  unsplit adjacent bodies); 0 data-side markers are in the wrong section.
+- **Function-presence audit:** `blindspots.py --all` covers 20,669 IDA
+  procedures with 0 Ghidra-only starts and 0 strong structure-only starts;
+  `structure_audit.py --all` reports 249 outside-IDA starts, all weak
+  (0 strong), and no strong missed module body. Blind rows are unmarked
+  CRT/library bodies or non-code fragments, not missing game functions.
+
+Run the presence checks with system Python (it has `pefile` and `capstone`):
+
+```powershell
+python tools\recon\ref_inventory.py --target <T> --check-catalogue reccmp\annotations\<T>.cpp
+python tools\recon\marker_audit.py
+python tools\recon\blindspots.py --all
+python tools\recon\structure_audit.py --all --json reports\reccmp\structure-audit.json
+```
 
 ## How a row enters this list
 
