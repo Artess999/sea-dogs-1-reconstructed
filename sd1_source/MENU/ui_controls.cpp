@@ -471,12 +471,9 @@ void MenuTextPanel::Update()
         m_activeLine = (m_scrollEnabled != 0) ? line : 0;
         if (m_scrollEnabled != 0)
         {
-            int top = m_topLine;
-            int visible = m_visibleLines;
-            int offset = line - top;
-            m_lineOffset = offset;
-            if (offset >= visible)
-                m_topLine = top + 1;
+            m_lineOffset = line - m_topLine;
+            if (m_lineOffset >= m_visibleLines)
+                m_topLine = m_topLine + 1;
             if (m_lineOffset < 0)
                 --m_topLine;
             m_lineOffset = line - m_topLine;
