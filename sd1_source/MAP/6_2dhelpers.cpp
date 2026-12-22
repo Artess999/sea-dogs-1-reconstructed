@@ -483,7 +483,8 @@ int MAP_UI_MANAGER::UiUpdate()
         OffsetRect(&rc, widgets[i]->m_offsetX, widgets[i]->m_offsetY);
         if (PtInRect(&rc, pt))
         {
-            widgets[i]->ProcessMessage(0xF, 0, 0);
+            if (i >= 0)
+                widgets[i]->ProcessMessage(0xF, 0, 0);
             break;
         }
     }
