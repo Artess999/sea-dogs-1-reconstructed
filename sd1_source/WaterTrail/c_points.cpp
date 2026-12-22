@@ -203,8 +203,8 @@ void TRAIL_PARTICLE::Render(SERVICE *renderer, float alpha, float *color)
         return;
 
     float minX = leftX;
-    float maxX = leftX;
     float minZ = leftZ;
+    float maxX = leftX;
     float maxZ = leftZ;
     TRAIL_PARTICLE *tail = 0;
     for (TRAIL_PARTICLE *particle = this; particle; particle = particle->next)
@@ -250,7 +250,7 @@ void TRAIL_PARTICLE::Render(SERVICE *renderer, float alpha, float *color)
                 *candidate = i;
                 g_renderDesc.candidateCount++;
                 ++candidate;
-                if (candidate >= (int *)&g_centerDistanceB)
+                if ((int)candidate >= (int)&g_centerDistanceB)
                     break;
             }
         }
@@ -263,17 +263,17 @@ void TRAIL_PARTICLE::Render(SERVICE *renderer, float alpha, float *color)
         g_trailTexture = (int)renderer->LoadTextureResource((dword)g_trailTextureName);
         for (int i = 0; i < 2048; ++i)
         {
+            g_indices[i].texture = g_trailTexture;
             g_indices[i].i0 = 3 * i;
             g_indices[i].i1 = 3 * i + 1;
             g_indices[i].i2 = 3 * i + 2;
-            g_indices[i].texture = g_trailTexture;
         }
-        g_renderDesc.unk_14 = 0xFFFFFFFF;
-        g_renderDesc.unk_18 = 0xFFFFFFFF;
-        memset(g_renderDesc.matrix, 0, sizeof(g_renderDesc.matrix));
+        g_renderDesc.unk_14 = -1;
         g_renderDesc.unk_00 = 0;
+        g_renderDesc.unk_18 = -1;
         g_renderDesc.triangleCount = 0;
         g_renderDesc.vertexCount = 0;
+        memset(g_renderDesc.matrix, 0, sizeof(g_renderDesc.matrix));
         g_renderDesc.indices = g_indices;
         g_renderDesc.vertices = &g_renderTriangles[0].vertices[0];
         g_renderDesc.matrix[0] = 1.0f;
@@ -286,15 +286,14 @@ void TRAIL_PARTICLE::Render(SERVICE *renderer, float alpha, float *color)
     TRAIL_PARTICLE *current = tail;
     while (current->prev)
     {
-        TRAIL_PARTICLE *previous = current->prev;
-        int stripCount = BuildStrip(previous, current, vertices, faces, this->heightOffset);
+        int stripCount = BuildStrip(current->prev, current, vertices, faces, this->heightOffset);
         if (stripCount != 0)
         {
             g_renderDesc.triangleCount = stripCount;
             g_renderDesc.vertexCount = stripCount * 3;
             renderer->DrawMesh((dword)&g_renderDesc);
         }
-        current = previous;
+        current = current->prev;
     }
 }
 
