@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS**. All 49 module bodies are implemented and matched;
 remaining rows are compiler tie-breaks only (listed below). Accuracy/Progress
-**97.98%**, 42 / 49 function rows raw exact, `QUEST_EDITOR::Init` effective
+**98.07%**, 42 / 49 function rows raw exact, `QUEST_EDITOR::Init` effective
 100.00% (raw 98.95), 3 / 3 vtables 100%, `datacmp` 314/0, `verexp` empty,
 missed-method audit clean in the module code range.
 
@@ -10,7 +10,7 @@ missed-method audit clean in the module code range.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.98%**, Progress **97.98%**, Implemented **100.00% (49 / 49)** |
+| `reccmp --nolib` | Accuracy **98.07%**, Progress **98.07%**, Implemented **100.00% (49 / 49)** |
 | exact rows | **42 / 49** rows at 1.0; `QUEST_EDITOR::Init` raw 98.95 / effective 100.00; **3 / 3** vtables at 100.00%; 6 open rows below |
 | `reccmp-datacmp --all --verbose` | **314 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
@@ -97,7 +97,7 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 | 0x10004350 | 100.00 | `QUEST_FILE::SetDirectory` |
 | 0x10004390 | 100.00 | `QUEST_FILE::Create` |
 | 0x100044c0 | 100.00 | `QUEST_FILE::Open` |
-| 0x10004570 | 90.63 | `QUEST_FILE::SaveRecord` |
+| 0x10004570 | 95.47 | `QUEST_FILE::SaveRecord` |
 | 0x10004760 | 78.76 | `QUEST_FILE::DeleteRecord` |
 | 0x10004b30 | 77.76 | `QUEST_FILE::ReplaceRecord` |
 | 0x10004f10 | 100.00 | `QUEST_FILE::LoadRecord` |
@@ -147,10 +147,10 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 5. **`QUEST_FILE` review check.** DeleteRecord/ReplaceRecord frames are
    `0x12c` on both sides (the old 0x130 note was stale; no 4-byte frame
    difference remains). SaveRecord frame is `0x18` on both sides; its
-   remaining difference includes the reference reusing the dead incoming
-   `record` argument slot for the final header `WriteFile` byte counter
-   (`lea eax,[esp+0x2c]`, IDA `(LPDWORD)&lpBuffer`) while ours uses the local
-   `bytesWritten` slot `0x10`. A scoped second local raises our frame to
+   remaining difference includes the shared return-0 block placement and the
+   reference reusing the dead incoming `record` argument slot for the final
+   header `WriteFile` byte counter (`lea eax,[esp+0x2c]`, IDA
+   `(LPDWORD)&lpBuffer`) while ours uses the local `bytesWritten` slot `0x10`. A scoped second local raises our frame to
    `0x1c` (measured), so the clean one-variable form is kept. Delete/Replace
    store-slot assignment is lifetime-driven (six declaration-order variants
    compiled to identical code), and the reference has multiple inline
@@ -174,10 +174,15 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
   right-mode case), register/statement order in a few case bodies
   (`g_record.size/data/m_editMode` stores, `m_fieldIndex` increment scheduling),
   and the `m_hmenu` switch epilogue layout. No missing statements.
-- **`QUEST_FILE::SaveRecord` 90.63**: full read/increment/append/write-header
-  path present; residue is duplicated failure epilogues vs the reference's
-  shared `CloseHandle+return 0` block, register roles and the dead-argument
-  write-counter slot described above.
+- **`QUEST_FILE::SaveRecord` 95.47**: full read/increment/append/write-header
+  path present. Routing the fileHeader, first CreateFile, post-increment
+  m_opened and final CreateFile failures through `goto fail` makes VC6 merge
+  them into one return-0 block (matching the reference's single shared tail
+  semantics). Residue: the reference places that shared block at the second
+  CreateFile failure (so all five failure branches converge there), while our
+  build keeps the second CreateFile failure inline at that point and places
+  the goto label block at the final CreateFile check; the dead-argument
+  write-counter slot described above also remains.
 - **`QUEST_FILE::DeleteRecord` 78.76** / **`ReplaceRecord` 77.76**: full
   read-all / recreate / copy-or-replace / header-update path present; frame
   `0x12c` matches. Residue: duplicated early-return epilogues vs merged bare

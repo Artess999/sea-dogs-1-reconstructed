@@ -85,12 +85,12 @@ int QUEST_FILE::SaveRecord(QUEST_RECORD *record)
     if (!record->data)
         return 0;
     if (!fileHeader)
-        return 0;
+        goto fail;
 
     wsprintfA(m_path, g_questPathFormatHeaderRead, m_dir, m_file);
     hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
-        return 0;
+        goto fail;
 
     if (!ReadFile(hFile, fileHeader, 12, &bytesRead, NULL))
     {
@@ -112,12 +112,12 @@ int QUEST_FILE::SaveRecord(QUEST_RECORD *record)
 
     ++fileHeader[1];
     if (!m_opened)
-        return 0;
+        goto fail;
 
     wsprintfA(m_path, g_questPathFormatHeaderWrite, m_dir, m_file);
     hFile = CreateFileA(m_path, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
-        return 0;
+        goto fail;
 
     if (!WriteFile(hFile, fileHeader, 12, &bytesWritten, NULL))
     {
@@ -130,6 +130,8 @@ int QUEST_FILE::SaveRecord(QUEST_RECORD *record)
     m_header[1] = fileHeader[1];
     m_header[2] = fileHeader[2];
     return 1;
+fail:
+    return 0;
 }
 
 int QUEST_FILE::DeleteRecord(int recordIndex)
