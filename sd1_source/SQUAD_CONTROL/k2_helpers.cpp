@@ -6,8 +6,6 @@
 
 int SQUAD_CONTROL::FindPlayerIndex()
 {
-    if (m_shipCount <= 0)
-        return -1;
     for (int i = 0; i < m_shipCount; ++i)
     {
         if (m_entries[i].m_ship == m_playerShip)

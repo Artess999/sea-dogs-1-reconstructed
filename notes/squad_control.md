@@ -8,8 +8,8 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 92 markers incl. 8 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 86.65%**, **Progress 86.65%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 54 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 86.79%**, **Progress 86.79%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 55 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
@@ -17,7 +17,7 @@ reccmp closure not reached).
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 86.65%`, `Progress 86.65%`, with
+The current report records `Accuracy 86.79%`, `Progress 86.79%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 The ICF representative for the folded Entity stubs is `Execute` / `f4` as in
@@ -46,6 +46,11 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 `CountInactive` externally as in the reference.
 
 ## Latest improvements
+
+- `SQUAD_CONTROL::FindPlayerIndex` **88.24 -> 100.00**: dropped the redundant
+  `m_shipCount <= 0` guard before the loop; the loop's own `i < m_shipCount`
+  test reproduces the reference single initial `test edx, edx` and shared
+  `or eax, -1` exit.
 
 - `SQC_PATH::ResolveIni` **88.89 -> 100.00** and `SQC_PATH::GetString`
   **81.82 -> 100.00**: the reference returns no value on these paths (callers
