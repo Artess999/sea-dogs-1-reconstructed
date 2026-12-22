@@ -4,8 +4,8 @@ Status: **IN PROGRESS** (2026-12-22). Second pass cleanup complete: **78/78**
 function rows implemented and matched (`Implemented == function_count`), all
 module bodies present in the catalogue, `datacmp` 223 variables / 0 issues,
 `verexp` empty, all **5/5 vtables 100%**, missed-method audit clean/documented,
-`.text` accepted == analysis (`0xbda0`). **56 of 78** function rows are exact
-(100.00%); 22 rows remain compiler register/scheduling/FP tie-breaks. Raw
+`.text` accepted == analysis (`0xbda0`). **57 of 78** function rows are exact
+(100.00%); 21 rows remain compiler register/scheduling/FP tie-breaks. Raw
 pointer arithmetic in game code and goto flow in `Layout`/`InputChar` were
 removed in the second pass; `FindMarker` keeps its standard search
 `goto fail/found` return labels.
@@ -14,7 +14,7 @@ removed in the second pass; `FindMarker` keeps its standard search
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.91%**, Progress **90.91%**, Implemented **78/78** (56 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **90.96%**, Progress **90.96%**, Implemented **78/78** (57 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -194,7 +194,7 @@ Key layout facts verified against `ref`:
 
 All module bodies are implemented and all functional controls/calls/field
 accesses are present; `Implemented 78/78`. The remaining rows mismatch on VC6
-instruction/register/stack placement. The 24 non-exact rows:
+instruction/register/stack placement. The 21 non-exact rows:
 
 - `BlendSurfaces` 25.64% - the reference's short 16-bit `setz/neg/and` masks
   compile to a longer branchless mask sequence from the typed source; register
@@ -215,22 +215,23 @@ instruction/register/stack placement. The 24 non-exact rows:
   extra compiled temp, register roles and FP cast order differ.
 - `ProcessMessage` 66.18% - equal code with `je`/`jne` branch layout swapped
   around type 14/23 and esi/edi push shrink-wrapping; all three paths match.
-- `Init` 71.07% - local stack frame and register allocation around API setup;
-  typed `INTRO_SIZE` cleanup improved the row from 67.38% while keeping the
-  reference two-int `v29` writes.
+- `Init` 81.15% - local stack frame and register allocation around API setup;
+  typed `INTRO_SIZE` cleanup keeps the reference two-int `v29` writes.
 - `INTRO_ELEMENT::INTRO_ELEMENT` 69.57% - constructor scheduler emits vtable
   store/rep stosd at different spots from the same field order.
 - `GetFont` 69.83% - local stack slot order and loop register allocation; logic
   matches reference (including average/row fixes).
-- `LoadConfig` 69.83% - stack frame is 4 bytes larger than ref (local temp
+- `LoadConfig` 70.26% - stack frame is 4 bytes larger than ref (local temp
   layout); `INTRO_IDF` ctor slot shifted accordingly.
-- `INTRO_FONT::INTRO_FONT` 70.27%, `f4` 70.36%, `ClipBlit` 70.53% - register
+- `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36%, `ClipBlit` 70.53% - register
   selection/local FP spill order.
-- `HandleKey` 74.27%, `InputChar` 76.19%, `Realize` 78.74%, `Update` 80.18%,
-  `Setup` 83.84%, `~INTRO_FONT` 86.32%, `GetString` 86.83%,
-  `LoadTextResource` 90.99%,
-  `CreateText` 91.07% -
+- `HandleKey` 74.27%, `InputChar` 76.19%, `Execute` 78.74%,
+  `~INTRO_FONT` 86.32%, `GetString` 86.83%,
+  `LoadTextResource` 90.99% -
   minor instruction scheduling / register assignment differences.
+- `CreateText` `0x10005570` is exact (100%): parameter order rechecked against
+  the reference body/caller (`arg2` = `INTRO_FONT *font`, `arg3` =
+  `const char *fontName`); declaration and callers corrected with INTRODUCTION.
 - `INTRO_IDF::Open` and `Close` are exact (100%): the shared failure return in
   `Open` uses the canonical `goto fail` tail (`fail: return 0;`) so both the
   `!m_hFile` and `!ReadFile` checks jump to the common epilogue, matching the

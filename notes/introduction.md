@@ -5,15 +5,15 @@ matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
 `.text` accepted == analysis (`0xbff0`). `reccmp --nolib` reports Accuracy
-**90.25%**, Progress **90.25%**; **56 of 81** function rows are exact
-(100.00%), the remaining 25 rows are compiler register/scheduling/FP
+**90.30%**, Progress **90.30%**; **57 of 81** function rows are exact
+(100.00%), the remaining 24 rows are compiler register/scheduling/FP
 tie-breaks (no missing statements, handlers or bodies).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.25%**, Progress **90.25%**, Implemented **81/81** (56 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **90.30%**, Progress **90.30%**, Implemented **81/81** (57 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -103,7 +103,7 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 81 module bodies are implemented and matched. The 27 non-exact rows:
+All 81 module bodies are implemented and matched. The 24 non-exact rows:
 
 - `BlendSurfaces` 25.64% - short 16-bit mask/branchless arithmetic and typed
   row-pointer/pitch register allocation differ; formula/masks/behavior match.
@@ -123,16 +123,21 @@ All 81 module bodies are implemented and matched. The 27 non-exact rows:
 - `INTRO_ELEMENT::INTRO_ELEMENT` 69.57% - constructor scheduler emits vtable
   store / `rep stosd` at different spots from same field order.
 - `GetFont` 69.83% - local stack slot order and loop register allocation.
-- `LoadConfig` 69.83% - stack frame 4 bytes larger from local temp layout.
-- `INTRO_FONT::INTRO_FONT` 70.27%, `f4` 70.36%, `Init` 70.50%,
-  `ClipBlit` 70.53%, `LoadRecord` 72.02%, `Realize` 72.28%, `f5` 74.07%,
-  `HandleKey` 74.57%, `InputChar` 76.19%, `Update` 80.18%,
-  `Setup` 83.84%, `~INTRO_FONT` 86.32%, `GetString` 86.83%,
-  `LoadTextResource` 90.99%,
-  `CreateText` 91.07%, `LoadCachedImage` 93.75% -
+- `LoadConfig` 70.26% - stack frame 4 bytes larger from local temp layout.
+- `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36%, `ClipBlit` 70.53%,
+  `LoadRecord` 72.02%, `Execute` 72.28%, `ProcessMessage(dword,dword,dword)`
+  74.07%, `HandleKey` 74.27%, `InputChar` 76.19%, `Init` 81.31%,
+  `~INTRO_FONT` 86.32%, `GetString` 86.83%, `LoadTextResource` 90.99%,
+  `LoadCachedImage` 93.75% -
   minor instruction scheduling / register allocation / stack-slot
   differences; all calls, branches, field offsets and data references
   match the reference.
+- `CreateText` `0x10005430` is exact (100%): parameter order rechecked against
+  the reference body and caller - `arg2` is `INTRO_FONT *font` stored directly
+  into `INTRO_TEXTBOX::m_font` (`+0x74`) and `arg3` is `const char *fontName`
+  passed to `Setup`; the earlier reversed declaration/callers were corrected
+  to `CreateText(controlId, rect, font, fontName, fontSize, surface, callback,
+  user)`. No reference string names `CreateText` or its parameters.
 - `BlitSurface` `0x100067e0` is exact (100%): the accepted branch returns
   `DrawSpriteBlend` directly and the rejected-handle path has no explicit
   return value (C4715 expected; the reference leaves EAX untouched rather

@@ -26,7 +26,7 @@ INTRO_API2D_WRAPPER::INTRO_API2D_WRAPPER(VAPI *api, dword cookie)
     m_cookie = (void *)cookie;
 }
 
-INTRO_TEXTBOX *INTRO_API2D_WRAPPER::CreateText(dword controlId, RECT *rect, const char *fontName, INTRO_FONT *font,
+INTRO_TEXTBOX *INTRO_API2D_WRAPPER::CreateText(dword controlId, RECT *rect, INTRO_FONT *font, const char *fontName,
                                                int fontSize, dword surface, INTRO_NOTIFY callback, void *user)
 {
     INTRO_TEXTBOX *w = new INTRO_TEXTBOX;

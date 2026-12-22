@@ -292,7 +292,7 @@ class INTRO_API2D_WRAPPER
 public:
     INTRO_API2D_WRAPPER(VAPI *api, dword cookie);
 
-    INTRO_TEXTBOX *CreateText(dword controlId, RECT *rect, const char *fontName, INTRO_FONT *font, int fontSize,
+    INTRO_TEXTBOX *CreateText(dword controlId, RECT *rect, INTRO_FONT *font, const char *fontName, int fontSize,
                               dword surface, INTRO_NOTIFY callback, void *user);
 
     VAPI *m_api;                    // +0x000

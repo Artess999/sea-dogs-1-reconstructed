@@ -319,7 +319,7 @@ int INTRODUCTION::LoadConfig(int recordIndex)
     m_rectB.bottom = height;
     m_rectC.right += 10;
 
-    m_textBox = m_wrapper->CreateText(0, &rect, m_fontName, m_font, m_fontSize, m_surfaceA, IgnoreTextNotify, this);
+    m_textBox = m_wrapper->CreateText(0, &rect, m_font, m_fontName, m_fontSize, m_surfaceA, IgnoreTextNotify, this);
     m_textBox->m_color = m_fontColor;
     idf.Close();
     return 1;
