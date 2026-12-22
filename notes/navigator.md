@@ -907,6 +907,26 @@ a non-semantic extra `clipX` use or liveness extension, so this row is left as
 the VC6 stack-slot ordering residue. `BuildQuadU2` has the same 4-instruction
 residue.
 
+Follow-up (2026-12-22): REA IDA/Ghidra agreement and the call site at
+`0x10007c67` confirm `BuildQuadU2` functional identity and the reconstructed
+parameter order; no reference `.rdata`/string mentions the function or its
+parameter names, so the semantic names remain. The compiler pass chain
+(`stack_frame_layout_pass` -> `pack_frame_locals` -> `count_stack_object_references`/
+`order_stack_object` -> `pack_stack_slots`) shows `x0` is the only
+frame-resident local at layout time; `left` and `clipX` each have two stack
+references and stable tie order puts `left` first, so `pack_stack_slots` picks
+its slot (`[esp+4]`). A probe that keeps `left` live past `x0` (non-folded
+`verts[5].y = top + left`, 86 instructions) moves the spill to `[esp+0x28]`,
+while an extra `clipX` use past `x0` leaves it at `[esp+4]` because that slot
+then interferes too. RTM/SP3, C/C++, ternary/if-else, aliases/references,
+local intermediates, declaration/assignment orders, inline helpers, inline
+width/du/x0/u0 expressions, neutral/algebraic forms and flag sweeps either keep
+the exact reference body with `[esp+4]` or diverge; neutral uses are folded
+before frame layout and any real extra `left` use adds code. No clean semantic
+source shape precedes `clipX` or extends `left` liveness without changing the
+body; the row remains the VC6 post-regalloc stack-object ordering tie at
+95.29%.
+
 ## Above-70 residues worth noting
 
 - `$CRT_CPP_Initializer(1)`/`(2)`: **100% / 100%** after `/Ob2` and g_clockManager marker.
