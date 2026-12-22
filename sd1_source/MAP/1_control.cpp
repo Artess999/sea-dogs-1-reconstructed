@@ -722,3 +722,14 @@ dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
         Update();
     return 0;
 }
+
+// Defined in the same translation unit as CControl::~CControl so the explicit
+// base destructor call inlines to the vptr reset seen in the reference.
+int CScrollBar::Reset()
+{
+    m_enabled = 1;
+    m_pageSize = 0;
+    m_callback = 0;
+    static_cast<CControl *>(this)->~CControl();
+    return 0;
+}
