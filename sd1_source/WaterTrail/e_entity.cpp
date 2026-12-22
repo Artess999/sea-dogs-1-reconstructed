@@ -57,7 +57,8 @@ dword WATER_TRAIL::ProcessMessage(LPBYTE pData)
     {
         case 0x0D:
         {
-            if (!enabled || head.id != 0x18)
+            // Message ids are compared relative to the 0x10-byte message header.
+            if (!enabled || head.id - 0x10 != 8)
                 break;
             TRAIL_ADJUST_MESSAGE *msg = (TRAIL_ADJUST_MESSAGE *)pData;
             if (msg->selector == 0)
@@ -72,16 +73,17 @@ dword WATER_TRAIL::ProcessMessage(LPBYTE pData)
         }
         case 0x0E:
         {
-            if (enabled || head.id != 0x28)
+            // Message ids are compared relative to the 0x10-byte message header.
+            if (enabled || head.id - 0x10 != 0x18)
                 break;
             TRAIL_CONFIGURE_MESSAGE *msg = (TRAIL_CONFIGURE_MESSAGE *)pData;
-            localAy = msg->pointAY;
+            enabled = 1;
             localAx = 0.0f;
+            localAy = msg->pointAY;
             localAz = msg->pointAZ;
             localBx = 0.0f;
             localBy = msg->pointBY;
             localBz = msg->pointBZ;
-            enabled = 1;
             if (msg->trailOffset > 0.0f && msg->baseSize > 0.0f && msg->trailOffset < 1.5f && msg->baseSize < 100.0f)
             {
                 m_core.SetTrailOffset(msg->trailOffset);
