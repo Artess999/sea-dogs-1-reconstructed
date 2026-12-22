@@ -1,6 +1,6 @@
 # NSEA - ocean / terrain entity
 
-Status: **IN PROGRESS** (2026-12-19). Third pass: **69/69** catalogued
+Status: **IN PROGRESS** (2026-12-22). Fourth pass: **69/69** catalogued
 module bodies implemented and matched, `Implemented == function_count`,
 `datacmp` 6 variables / 0 issues, `verexp` empty, PE audit clean in the module
 range, `.text` parity accepted == analysis (`0x87d2`), and **all 4/4 vtables
@@ -11,7 +11,7 @@ compiler stack/scheduling/register tie-breaks.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **85.19%**, Progress **85.19%**, Implemented 69/69 (48 function rows 100.00% + 4/4 vtables 100%) |
+| `reccmp --nolib` | Accuracy **85.22%**, Progress **85.22%**, Implemented 69/69 (48 function rows 100.00% + 4/4 vtables 100%) |
 | `datacmp --all` | 6 variables, 0 issues, all MATCH (`g_skyEnv`, `g_ambientColor`, `g_deadVecA`, `g_deadVecC`, `g_deadVecB`, `g_nseaTime`) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | **4/4 tables 100%** (`NSEA_BASE`, `Entity`, `NSEA`, `NSEA_MID`) |
@@ -158,7 +158,7 @@ loop-pointer vs index addressing, x87 scheduling, or CSE decisions.
 | 0x10002370 | 82.22 | `NSEA::UpdateLodLevels` | Four `CalcDistanceFactor` calls and min/max/log2 math match; FP compare branch scheduling and stack locals differ (`<=` form retained; `<` regressed to 79.55). |
 | 0x10005690 | 85.71 | `NSEA_COMPLEX::Copy` | Two-float load/store ordering by VC6 scheduler; same return value. |
 | 0x100041c0 | 88.89 | `NSEA_VEC3::Copy` | Three-float load/store scheduling order; same return value. |
-| 0x100026c0 | 92.59 | `NSEA::TestBox` | Eight by-value `NSEA_VEC3` argument copies are spilled to a different stack layout; call order and 8-corner body identical. |
+| 0x100026c0 | 95.06 | `NSEA::TestBox` | `if (all != 0) return -1; return result;` now reproduces the reference branch polarity, and `all = (unsigned char)result` keeps the low-byte mask ordered before the corner AND. Remaining: VC6 rematerializes the `all` initial mask after the second `TestPoint` call (`mov esi, ebx; and esi, 0xff`) instead of keeping it in `esi` before that call, and the final call's 12-byte `MakeVec` temporary stays in the local slot instead of overlapping the dead `x0/y0/z0` parameter slots. Call order and 8-corner body identical. |
 
 Rows at 100.00% include all `a_base` methods, `NSEA_BASE`/`Entity` stubs,
 `CreateEntity`, `Mat3MulVec`/`Mat3MulMat`/`Mat3Scale`,

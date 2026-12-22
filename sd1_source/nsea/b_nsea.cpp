@@ -410,7 +410,7 @@ int NSEA::TestPoint(NSEA_VEC3 p)
 int NSEA::TestBox(float x0, float y0, float z0, float x1, float y1, float z1)
 {
     int result = TestPoint(MakeVec(x0, y0, z0));
-    int all = result & 0xff;
+    int all = (unsigned char)result;
     int corner;
     corner = TestPoint(MakeVec(x0, y1, z0));
     all &= corner;
@@ -433,9 +433,9 @@ int NSEA::TestBox(float x0, float y0, float z0, float x1, float y1, float z1)
     corner = TestPoint(MakeVec(x1, y1, z1));
     all &= corner;
     result |= corner;
-    if (all == 0)
-        return result;
-    return -1;
+    if (all != 0)
+        return -1;
+    return result;
 }
 
 // ---------------------------------------------------------------------------
