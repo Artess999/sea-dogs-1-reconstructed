@@ -883,9 +883,7 @@ byte CBoarding::HitCheck(float health, float damage, float opponentHealth)
         value = 0.300000012f;
     int randomValue = rand();
     float chance = (float)randomValue * 0.000030518509f;
-    if (chance > 0.100000001f && chance < value + 0.100000001f)
-        return 1;
-    return 0;
+    return chance > 0.100000001f && chance < value + 0.100000001f;
 }
 
 // ---------------------------------------------------------------------------
