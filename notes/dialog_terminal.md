@@ -7,14 +7,15 @@
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 90.48% / Progress 90.48%**, Implemented **100.00% (50/50)**.
-- 33 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
-- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa3e2 bytes on both sides`.
+- reccmp (nolib): **Accuracy 90.61% / Progress 90.61%**, Implemented **100.00% (50/50)**.
+- 34 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
+- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa3f2 bytes on both sides`.
 - datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
 - vtable: 4 vtables found, 100% match.
 - Commit history: first pass `98148e7` (82.00%), second pass `721783b` (86.45%),
-  third pass to 90.31%, plus `SelectLink` 96.39 -> 100.00% (90.38%).
+  third pass to 90.31%, plus `SelectLink` 96.39 -> 100.00% (90.38%) and
+  `Init` 93.41 -> 100.00% (90.61%).
 - Target still IN PROGRESS until reccmp closure; all remaining rows are VC6
   register-allocation / FP conversion / scheduling tie-breaks (all calls, slots,
   branches, constants and offsets are implemented).
@@ -35,6 +36,9 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
 
 ## What changed in this pass
 
+- `Init`: pass the `fonts.ini` font value straight into `sscanf` via
+  `fontsPath->GetString(...)` so the reference push order matches, and assign the
+  next/prev button `RECT` fields in `left, right, top, bottom` order; 93.41 -> 100.00.
 - `DT_TEXT::LoadFile`: tail loop uses an early `if (tagPos < 0) return 1;`, a
   bottom-tested `while (tagPos >= 0)` and direct `return 1` after `SelectRecord`,
   matching the reference loop inversion and the two return-1 epilogues;
@@ -141,7 +145,6 @@ Tried and reverted (did not improve instruction match):
 | Address | Function | Match | Remaining difference |
 |---|---|---:|---|
 | 0x100012e0 | DIALOG_TERMINAL::Layout | 61.06% | extra FP spill slot (0x14 vs 0x10 frame), face store scheduling/FP order |
-| 0x100017c0 | DIALOG_TERMINAL::Init | 93.41% | call-result register choices in v88/v92/button block; chkstk call name |
 | 0x10002130 | DIALOG_TERMINAL::ProcessMessage(LPBYTE) | 85.58% | prologue/payload local layout/register folding, case2/1/0 operand order |
 | 0x10002580 | DIALOG_TERMINAL::Render | 48.69% | stack-local layout/scheduling across large draw block |
 | 0x10002c50 | DIALOG_TERMINAL::UpdateSlide | 82.79% | `fimul/fidiv` vs `fild/fmul` instruction selection and FPU scheduling |

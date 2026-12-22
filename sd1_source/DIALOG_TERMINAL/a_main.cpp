@@ -418,8 +418,8 @@ dword DIALOG_TERMINAL::Init(void *api_)
         sscanf(iniValue, g_strFormatInt3_6, &red, &green, &blue);
         g_colorOurSpeechNormal = (byte)red | (ByteToDword(green) << 8) | (ByteToDword(blue) << 16);
     }
-    iniValue = fontsPath->GetString(g_strIniSectionDialogTerminal_3, g_strIniKeyFont);
-    sscanf(iniValue, g_strFormatIntIntStr, &m_fontSize, &fontSizeDefault, m_fontName);
+    sscanf(fontsPath->GetString(g_strIniSectionDialogTerminal_3, g_strIniKeyFont), g_strFormatIntIntStr, &m_fontSize,
+           &fontSizeDefault, m_fontName);
     m_fontShadowFlag = 1;
     iniValue = fontsPath->GetString(g_strIniSectionDialogTerminal_4, g_fontShadow);
     if (iniValue && strlen(iniValue))
@@ -477,9 +477,9 @@ dword DIALOG_TERMINAL::Init(void *api_)
     int nextCX = (int)((float)m_screenW - (float)m_screenW * 0.065f);
     int nextCY = (int)((float)m_screenH - (float)m_screenH * 0.04f);
     m_btnNext.left = nextCX - nextW / 2;
-    m_btnNext.bottom = nextH / 2 + nextCY;
     m_btnNext.right = nextW / 2 + nextCX;
     m_btnNext.top = nextCY - nextH / 2;
+    m_btnNext.bottom = nextH / 2 + nextCY;
 
     g_path->GetKey(m_dtPrevText, g_dtPrev);
     int prevW = (int)m_api->MeasureCurrentText(m_dtPrevText);
@@ -487,9 +487,9 @@ dword DIALOG_TERMINAL::Init(void *api_)
     int prevCX = (int)((float)m_screenW - (float)m_screenW * 0.065f);
     int prevCY = (int)((float)m_screenH - (float)m_screenH * 0.19f);
     m_btnPrev.left = prevCX - prevW / 2;
-    m_btnPrev.bottom = prevH / 2 + prevCY;
     m_btnPrev.right = prevW / 2 + prevCX;
     m_btnPrev.top = prevCY - prevH / 2;
+    m_btnPrev.bottom = prevH / 2 + prevCY;
 
     m_hoverPrev = 0;
     m_hoverNext = 0;
