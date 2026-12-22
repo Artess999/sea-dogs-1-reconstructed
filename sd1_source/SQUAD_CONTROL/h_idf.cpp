@@ -20,10 +20,7 @@ BOOL SQC_IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (m_hFile == INVALID_HANDLE_VALUE)
-    {
-        m_hFile = INVALID_HANDLE_VALUE;
         return 0;
-    }
     if (!ReadHeader())
         return 0;
     if (!LoadIndex())
