@@ -238,16 +238,14 @@ int __fastcall BlitImageRect(int surface, int image, RECT *dst, int flag)
 // 0x10013390
 int __fastcall BlitImage(dword surface, int image, RECT *rect, int dx, int dy, int flag)
 {
-    int result = 0;
     if ((int)surface >= -2 && image >= 0)
     {
         RECT src;
         g_api2dGlobal->GetSpriteRect((dword)image, &src);
         OffsetRect(rect, dx, dy);
         ClipScreenRects(&src, rect);
-        result = (int)g_api2dGlobal->DrawSpriteBlend(0, surface, (dword)image, rect, &src, (dword)flag);
+        return (int)g_api2dGlobal->DrawSpriteBlend(0, surface, (dword)image, rect, &src, (dword)flag);
     }
-    return result;
 }
 
 // 0x10013400

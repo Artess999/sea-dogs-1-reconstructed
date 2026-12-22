@@ -1,23 +1,23 @@
 # INTRODUCTION - first-pass reconstruction
 
-Status: **IN PROGRESS** (2026-12-19). All module bodies are implemented and
+Status: **IN PROGRESS** (2026-12-22). All module bodies are implemented and
 matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
-`.text` accepted == analysis (`0xc010`). `reccmp --nolib` reports Accuracy
-**89.58%**, Progress **89.58%**; **50 of 81** function rows are exact
-(100.00%), the remaining 31 rows are compiler register/scheduling/FP
+`.text` accepted == analysis (`0xc000`). `reccmp --nolib` reports Accuracy
+**89.59%**, Progress **89.59%**; **51 of 81** function rows are exact
+(100.00%), the remaining 30 rows are compiler register/scheduling/FP
 tie-breaks (no missing statements, handlers or bodies).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **89.58%**, Progress **89.58%**, Implemented **81/81** (50 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **89.59%**, Progress **89.59%**, Implemented **81/81** (51 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xc010` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xc000` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x14 in ref; our 10 TUs), RTM `VC98\LIB` CRT (`0x0a/8168`); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3, ref has 4 more module objects) |
 | audit | `blindspots`: 0 blind, documented-unannotated 1 (`0x10004ba6`), `gap-unexplained` 0 (0 with non-padding bytes), outside-IDA 3 weak / **0 strong**; `structure_audit`: no `code`/`unclassified`/strong span in the module code range `0x10001000..0x100069f3` (only the 3-byte `0x10004b4d` padding span); code/unclassified spans are all in the CRT region `>= 0x10006ca5` |
 
@@ -103,7 +103,7 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 81 module bodies are implemented and matched. The 32 non-exact rows:
+All 81 module bodies are implemented and matched. The 30 non-exact rows:
 
 - `BlendSurfaces` 25.64% - short 16-bit mask/branchless arithmetic and typed
   row-pointer/pitch register allocation differ; formula/masks/behavior match.
@@ -130,10 +130,20 @@ All 81 module bodies are implemented and matched. The 32 non-exact rows:
   `Setup` 83.84%, `~INTRO_FONT` 86.32%, `GetString` 86.83%,
   `LoadTextResource` 90.99%,
   `CreateText` 91.07%, `LoadCachedImage` 93.75%, `SetText` 94.38%,
-  `INTRO_IDF::Open` 94.44%, `BlitImage` 98.82%, `BlitSurface` 99.03% -
+  `INTRO_IDF::Open` 94.44%, `BlitSurface` 99.03% -
   minor instruction scheduling / register allocation / stack-slot
   differences; all calls, branches, field offsets and data references
   match the reference.
+- `BlitImage` `0x10006870` is exact (100%): the accepted branch returns
+  `DrawSpriteBlend` directly and the rejected-handle path leaves EAX
+  untouched like the reference (C4715 expected) instead of zero-initializing
+  a result local. Naming recheck: no reference string mentions `BlitImage`
+  or its parameters; the semantic `surface`/`image`/`rect`/`dx`/`dy`/`flag`
+  names match the reference argument roles (`dx`/`dy` are consumed by
+  `OffsetRect`, `image` is passed to `GetSpriteRect`, `flag` to
+  `DrawSpriteBlend`). The full REA body matches (`GetSpriteRect`,
+  `OffsetRect(rect, dx, dy)`, `ClipScreenRects(&src, rect)`,
+  `DrawSpriteBlend(0, surface, image, rect, &src, flag)`).
 - `BlitRect` `0x100068e0` is exact (100%): the accepted branch returns
   `DrawSpriteBlend` directly and the rejected-handle path has no explicit
   return value (C4715 expected; the reference leaves EAX untouched rather

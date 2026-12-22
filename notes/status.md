@@ -18,7 +18,7 @@ present).
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **83.95%**, Progress **83.95%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 105 rows raw 100%, 136 rows below 100% |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 106 rows raw 100%, 135 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1077 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -167,6 +167,16 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `CSStuff::ProcessMessage` reference switch table has only cases
   27, 46, 61/107 (all four handled; 77 in-range default entries); its diff
   is branch-shape only.
+- **BlitImage (0x10013390) exact and naming recheck:** the accepted branch
+  returns `DrawSpriteBlend` directly; the rejected-handle path leaves EAX
+  untouched in the reference (C4715 expected) instead of zero-initializing a
+  result local. No reference string mentions `BlitImage` or its parameters;
+  the semantic `surface`/`image`/`rect`/`dx`/`dy`/`flag` names match the
+  reference roles (`dx`/`dy` are used by `OffsetRect`, `image` by
+  `GetSpriteRect`, `flag` by `DrawSpriteBlend`). REA body recheck matches:
+  `GetSpriteRect(image, &src)`, `OffsetRect(rect, dx, dy)`,
+  `ClipScreenRects(&src, rect)`, `DrawSpriteBlend(0, surface, image, rect,
+  &src, flag)`.
 - **BlitRect (0x10013400) exact and naming recheck:** the accepted branch
   returns `DrawSpriteBlend` directly; the rejected-handle path has no explicit
   return value in the reference (C4715 expected, EAX left untouched) rather
