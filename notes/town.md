@@ -58,12 +58,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1868a bytes on both sides` |
+| `build_debug_vc6.py` `.text` parity | `0x1867a bytes on both sides` |
 | reccmp Accuracy | **85.98%** |
 | reccmp Progress | **85.98%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (210 `FUNCTION` markers) |
-| perfect function rows | 106 of 210 (104 rows below 100%) |
+| perfect function rows | 107 of 210 (103 rows below 100%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **859 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -158,8 +158,8 @@ the four switch-table blocks and the `0x1000e716` interior split above.
 ## Remaining residues
 
 All 211 reference functions are implemented and paired (`Implemented 211/211`);
-the remaining accuracy gap is instruction-level codegen (106 rows exact, 47
-rows below 70%, 57 between 70% and 100%). No row is missing a body, handler or
+the remaining accuracy gap is instruction-level codegen (107 rows exact, 47
+rows below 70%, 56 between 70% and 100%). No row is missing a body, handler or
 statement: every low row was checked against its reference diff. The residue
 classes are:
 
@@ -257,4 +257,4 @@ reccmp closure (Accuracy/Progress 100.00%).
 
 ## LIBC `_srand` closure restored (2026-12-20)
 
-The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TWN_SetTime` helper and module `dword_1001D030` duplicate were removed, and marker `0x10012414` is `LIBRARY _srand`. `reccmp` remains 210/210 Implemented, Accuracy/Progress 85.98%, 10/10 vtables 100%, `datacmp` 859/0, `verexp` empty; `.text` parity 0x1868a. `TWN_FONT::BlendSurfaces` uses byte-stride source/destination rows (`GetSpriteRect` returns the line pitch in bytes); its zero-lane fill mask and shared temporary lane sums follow the reference branches, with the remaining gap being compiler register allocation/frame-pointer choice. Missing-member scan and imports are clean; Rich residue is `0xc1c7b`/closure counts (`0x10000 66/63`, `0xa1fe8 85/80`).
+The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TWN_SetTime` helper and module `dword_1001D030` duplicate were removed, and marker `0x10012414` is `LIBRARY _srand`. `reccmp` remains 210/210 Implemented, Accuracy/Progress 85.98%, 10/10 vtables 100%, `datacmp` 859/0, `verexp` empty; `.text` parity 0x1867a. `TWN_FONT::BlendSurfaces` uses byte-stride source/destination rows (`GetSpriteRect` returns the line pitch in bytes); its zero-lane fill mask and shared temporary lane sums follow the reference branches, with the remaining gap being compiler register allocation/frame-pointer choice. Missing-member scan and imports are clean; Rich residue is `0xc1c7b`/closure counts (`0x10000 66/63`, `0xa1fe8 85/80`).

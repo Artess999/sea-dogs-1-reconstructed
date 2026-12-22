@@ -136,8 +136,6 @@ int TWN_IDF::LoadRecord(int index)
 int TWN_IDF::FindRecord(const char *field, const char *value)
 {
     m_lastFindRecord = 0;
-    if (!m_recordCount)
-        return -1;
     for (dword i = 0; i < (dword)m_recordCount; ++i)
     {
         LoadRecord((int)i);
