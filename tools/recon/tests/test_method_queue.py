@@ -1,0 +1,222 @@
+"""Tests for the per-method queue (synthetic reports, no reccmp run)."""
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+import method_queue  # noqa: E402
+from method_queue import QueueError  # noqa: E402
+
+
+def row(address, name, matching, row_type=1, effective=False):
+    entry = {
+        "address": address,
+        "name": name,
+        "matching": matching,
+        "recomp": "0x1",
+        "type": row_type,
+    }
+    if effective:
+        entry["effective"] = True
+    return entry
+
+
+def write_report(reports_dir, module, rows):
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    functions = sum(1 for item in rows if item.get("type") in (1, 10))
+    document = {
+        "file": f"{module}.dll",
+        "format": 1,
+        "timestamp": 0,
+        "data": rows,
+        "function_count": functions,
+    }
+    (reports_dir / f"{module}.json").write_text(
+        json.dumps(document), encoding="utf-8"
+    )
+
+
+def seed_reports(reports_dir):
+    write_report(
+        reports_dir,
+        "A",
+        [
+            row("0x1000", "A::High", 0.95),
+            row("0x1010", "A::Low", 0.50),
+            row("0x1020", "A::Done", 1.0),
+            row("0x1030", "A::Effective", 0.99, effective=True),
+            row("0x1040", "A::`vftable'", 0.5, row_type=5),
+            row("0x1050", "A::Data", 0.5, row_type=2),
+        ],
+    )
+    write_report(
+        reports_dir,
+        "B",
+        [
+            row("0x2000", "B::Mid", 0.90, row_type=10),
+            row("0x2010", "B::Thunk", 0.5, row_type=3),
+        ],
+    )
+
+
+def load_queue(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def test_refresh_keeps_below_100_functions_sorted_by_matching(tmp_path):
+    reports = tmp_path / "reports"
+    queue = tmp_path / "method-queue.json"
+    seed_reports(reports)
+
+    result = method_queue.refresh(reports, queue, ["A", "B"])
+
+    assert result["version"] == 1
+    assert result["metric"] == "effective"
+    assert load_queue(queue) == result
+    assert [item["id"] for item in result["items"]] == [
+        "A:0x1000",
+        "B:0x2000",
+        "A:0x1010",
+    ]
+    assert all(item["taken"] is False for item in result["items"])
+    assert result["items"][1]["effective"] is False
+    assert result["items"][0] == {
+        "id": "A:0x1000",
+        "module": "A",
+        "address": "0x1000",
+        "name": "A::High",
+        "matching": 0.95,
+        "effective": False,
+        "taken": False,
+    }
+
+
+def test_matching_mode_includes_effective_rows(tmp_path):
+    reports = tmp_path / "reports"
+    queue = tmp_path / "method-queue.json"
+    seed_reports(reports)
+
+    result = method_queue.refresh(reports, queue, ["A", "B"], matching=True)
+
+    assert result["metric"] == "matching"
+    assert result["items"][0]["id"] == "A:0x1030"
+    assert result["items"][0]["effective"] is True
+    assert [item["id"] for item in result["items"]] == [
+        "A:0x1030",
+        "A:0x1000",
+        "B:0x2000",
+        "A:0x1010",
+    ]
+
+
+def test_refresh_preserves_taken_for_survivors_and_drops_finished(tmp_path):
+    reports = tmp_path / "reports"
+    queue = tmp_path / "method-queue.json"
+    seed_reports(reports)
+    method_queue.refresh(reports, queue, ["A", "B"])
+    method_queue.mark(queue, "A:0x1010", taken=True)
+
+    write_report(
+        reports,
+        "A",
+        [
+            row("0x1000", "A::High", 1.0),
+            row("0x1010", "A::Low", 0.80),
+            row("0x1020", "A::Done", 1.0),
+            row("0x1060", "A::New", 0.60),
+            row("0x1030", "A::Effective", 0.99, effective=True),
+        ],
+    )
+    (reports / "B.json").unlink()
+
+    result = method_queue.refresh(reports, queue, ["A", "B"])
+
+    assert [item["id"] for item in result["items"]] == ["A:0x1010", "A:0x1060"]
+    low = result["items"][0]
+    assert low["matching"] == 0.80
+    assert low["taken"] is True
+    assert result["items"][1]["taken"] is False
+
+
+def test_regressed_method_returns_unmarked(tmp_path):
+    reports = tmp_path / "reports"
+    queue = tmp_path / "method-queue.json"
+    write_report(reports, "A", [row("0x1000", "A::Work", 0.5)])
+    method_queue.refresh(reports, queue, ["A"])
+    method_queue.mark(queue, "A:0x1000", taken=True)
+
+    write_report(reports, "A", [row("0x1000", "A::Work", 1.0)])
+    method_queue.refresh(reports, queue, ["A"])
+    assert load_queue(queue)["items"] == []
+
+    write_report(reports, "A", [row("0x1000", "A::Work", 0.4)])
+    result = method_queue.refresh(reports, queue, ["A"])
+    assert result["items"][0]["taken"] is False
+
+
+def test_malformed_report_leaves_existing_queue_untouched(tmp_path):
+    reports = tmp_path / "reports"
+    queue = tmp_path / "method-queue.json"
+    seed_reports(reports)
+    method_queue.refresh(reports, queue, ["A", "B"])
+    method_queue.mark(queue, "A:0x1000", taken=True)
+    before = queue.read_bytes()
+    (reports / "B.json").write_text("{not json", encoding="utf-8")
+
+    with pytest.raises(QueueError):
+        method_queue.refresh(reports, queue, ["A", "B"])
+
+    assert queue.read_bytes() == before
+
+
+def test_take_next_and_mark(tmp_path):
+    reports = tmp_path / "reports"
+    queue = tmp_path / "method-queue.json"
+    seed_reports(reports)
+    method_queue.refresh(reports, queue, ["A", "B"])
+
+    first = method_queue.take_next(queue)
+    assert first["id"] == "A:0x1000"
+    assert first["taken"] is True
+
+    remaining = method_queue.next_item(load_queue(queue))
+    assert remaining["id"] == "B:0x2000"
+
+    method_queue.mark(queue, "B:0x2000", taken=False)
+    assert method_queue.next_item(load_queue(queue))["id"] == "B:0x2000"
+
+    with pytest.raises(QueueError):
+        method_queue.mark(queue, "A:0xffff", taken=True)
+
+
+def test_cli_refresh_take_next_and_next(tmp_path):
+    root = tmp_path / "repo"
+    annotations = root / "reccmp" / "annotations"
+    annotations.mkdir(parents=True)
+    (annotations / "A.cpp").write_text("", encoding="utf-8")
+    write_report(
+        root / "reports" / "reccmp",
+        "A",
+        [row("0x1000", "A::One", 0.5), row("0x1010", "A::Two", 0.7)],
+    )
+
+    assert method_queue.main(["refresh"], root=root) == 0
+    queue = root / "reports" / "method-queue.json"
+    assert [item["id"] for item in load_queue(queue)["items"]] == [
+        "A:0x1010",
+        "A:0x1000",
+    ]
+
+    assert method_queue.main(["take-next"], root=root) == 0
+    assert load_queue(queue)["items"][0]["taken"] is True
+    assert method_queue.main(["next"], root=root) == 0
+    assert method_queue.main(["take-next"], root=root) == 0
+    assert method_queue.main(["next"], root=root) == 1
+
+    assert method_queue.main(["mark", "A:0x1010", "--untaken"], root=root) == 0
+    assert load_queue(queue)["items"][0]["taken"] is False
+    assert method_queue.main(["mark", "A:0xffff"], root=root) == 1

@@ -23,6 +23,7 @@ sd1_source/**/MODULES/*.dll
 /.venv-reccmp/
 /reports/reccmp/
 /reports/inventory/
+/reports/method-queue.json
 /reccmp-user.yml
 /reccmp-build.yml
 
