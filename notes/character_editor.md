@@ -263,6 +263,16 @@ only.
      level`) reproduces both direct stack loads but schedules `push esi`
      before `mov ebx,[esp+0xc]` (36/37), and still relies on artificial
      volatility.
+   - Rechecked on 2026-12-22 with the target's exact flags (`/Od /Og /Oi /Ot
+     /Oy /Ob2 /Gs /Gy /Ow`): pointer/reference aliases, cast addresses, struct
+     member and union punning, inline reference/pointer helpers, ternary and
+     neutral-expression initializers, and `while`/`for`/`switch` loop shapes
+     all still fold to the same 35/37 body (`mov edi,ebx` / `mov eax,ebx`).
+     C2 only leaves an integer copy source on its memory home when the operand
+     carries the front-end volatile bit `0x40` or is not converted to a
+     register candidate; clean C/C++ forms are folded or merged before
+     `pass_mark_register_candidates`. No compliant source form reproducing
+     the two stack reloads was found; the clean source stays at 91.89%.
    - The identical body also appears in `Boarding.dll` at `0x10006740`
      (`CBoarding` call site at `0x10006693`), confirming the generated shape is
      determined by the function's source/qualifiers rather than TU context.
