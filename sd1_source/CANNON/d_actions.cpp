@@ -566,9 +566,9 @@ int CANNON::GetBortFromAngleForShip(float angle)
     }
     catch (int exceptionCode)
     {
-        g_log->AppendTrace(&exceptionCode);
+        g_log->AppendTrace((void *)exceptionCode);
         g_log->AppendTrace("CANNON::GetBortFromAngleForShip(float angle)");
-        throw;
+        throw 0;
     }
     catch (...)
     {

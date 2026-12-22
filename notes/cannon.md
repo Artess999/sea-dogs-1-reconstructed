@@ -50,9 +50,10 @@ The 145 LIBRARY markers are the inventory library bodies plus the explicit
 `0x1000931c __DllMainCRTStartup@12` marker; `--check-catalogue` lists only
 library/EH non-module markers in its review list.
 
-Exact rows (42): the first-pass 29 plus `CANNON_IDF::FindRecord`/`GetField`/
+Exact rows (43): the first-pass 29 plus `CANNON_IDF::FindRecord`/`GetField`/
 `LoadRecord`, all seven `CANNON_WORLD::Load*` loaders and `LoadAll`,
-`CANNON_WORLD::FindSkill` and `CANNON::GetBortFromAngle` (with the existing
+`CANNON_WORLD::FindSkill`, `CANNON::GetBortFromAngle` and
+`CANNON::GetBortFromAngleForShip` (with the existing
 `CANNON_BASE`, Entity folded, `KEY_TABLE`, `CANNON_IDF`, `CANNON_LIGHT`,
 `CANNON_SHIP` and world ctor/dtor rows). The five vtables are exact.
 
@@ -98,8 +99,8 @@ Exact rows (42): the first-pass 29 plus `CANNON_IDF::FindRecord`/`GetField`/
   `?GetBortFromAngleForShip@CANNON@@SGHM@Z`) and swap sector results 1/3.
   The reference catch handler logs `(void *)exceptionCode` (the caught int
   value, not its address) and rethrows `throw 0` (`__TI1H` temp); the throw
-  temporary is the extra 4-byte frame slot. `GetBortFromAngle` matches the
-  full body and catch funclets at 100.00%.
+  temporary is the extra 4-byte frame slot. Both functions match the full
+  body and catch funclets at 100.00%.
 
 ## Semantic notes verified against `ref/`
 
@@ -158,7 +159,7 @@ Exact rows (42): the first-pass 29 plus `CANNON_IDF::FindRecord`/`GetField`/
 
 ## Residues (compiler codegen; all statements present)
 
-Current open rows (28), `Accuracy` per row:
+Current open rows (27), `Accuracy` per row:
 
 1. `CANNON::Fire` **38.27** - frame/local layout and inline
    `BearingRaw`/`NormalizeAngle` spill slots; every branch, event, filter
@@ -218,8 +219,6 @@ Current open rows (28), `Accuracy` per row:
     (loops result counter to 4 as in reference); events/bort copies match.
 25. `CANNON::CheckAngleX` **98.31** - frame/compare schedule; range tests
     match.
-26. `CANNON::GetBortFromAngleForShip` **98.81** - 4-byte frame/catch
-    difference; `__stdcall` boundaries and swapped 1/3 results match.
 
 ## Audit
 
