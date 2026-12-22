@@ -80,7 +80,6 @@ byte g_blendShift = 0;
 byte g_fontLanguage[4];
 char g_currentLanguage[0x100];
 char g_pathPrefix[0x1000];
-char g_optionLanguageBuffer[36];
 char g_menuExtraDir[4];
 char g_creditsDir[4];
 char g_loadPreviewPrefix[4];
@@ -88,15 +87,7 @@ char g_savePreviewPrefix[4];
 byte g_appTokenDelimiter = 0x40;
 byte g_assetDelimiter = 0x2c;
 
-dword g_optionFlags = 0;
-float g_optionGamma = 0.0f;
-dword g_optionSoundOn = 0;
-dword g_optionMusicOn = 0;
-dword g_optionTextureLow = 0;
-dword g_optionLanguageMask = 0;
 dword g_typeIconSurfaces[256];
-float g_optionSoundVolume = 0.0f;
-float g_optionMusicVolume = 0.0f;
 
 char g_surfacePathCache[1024][128];
 dword g_trackedSurfaces[1024];

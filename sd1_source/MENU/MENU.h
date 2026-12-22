@@ -13,12 +13,7 @@
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
-
-struct MENU_GAME_INFO
-{
-    byte unk_00[0x74];
-    char language[1];
-};
+#include "engine_config.h"
 
 // ---------------------------------------------------------------------------
 // Common UI window base (shared 10-slot screen vtable).
@@ -232,7 +227,6 @@ extern byte g_blendShift;
 extern byte g_fontLanguage[4];
 extern char g_currentLanguage[0x100];
 extern char g_pathPrefix[0x1000];
-extern char g_optionLanguageBuffer[36];
 extern dword g_dragOffsetY;
 extern char g_menuExtraDir[4];
 extern char g_creditsDir[4];
@@ -240,15 +234,7 @@ extern char g_loadPreviewPrefix[4];
 extern char g_savePreviewPrefix[4];
 extern byte g_appTokenDelimiter;
 extern byte g_assetDelimiter;
-extern dword g_optionFlags;
-extern float g_optionGamma;
-extern dword g_optionSoundOn;
-extern dword g_optionMusicOn;
-extern dword g_optionTextureLow;
-extern dword g_optionLanguageMask;
 extern dword g_typeIconSurfaces[256];
-extern float g_optionSoundVolume;
-extern float g_optionMusicVolume;
 extern char g_surfacePathCache[1024][128];
 extern dword g_trackedSurfaces[1024];
 extern dword g_trackedSurfaceCount;

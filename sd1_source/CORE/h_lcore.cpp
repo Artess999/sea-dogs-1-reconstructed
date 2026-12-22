@@ -212,9 +212,9 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
                 }
                 m_api->SetupCursor(m_previousViewMode, 0);
                 {
-                    CORE_VIEW view;
+                    ENGINE_CONFIG view;
                     view.changeFlags = 16;
-                    view.unk_A0 = 0;
+                    view.clearScreen = 0;
                     m_api->ChangeMode(&view, 0);
                 }
                 return 1;
@@ -452,9 +452,9 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
                         m_service->SetRenderState(2, 2);
                     m_api->SetFrameFlags(4);
                     {
-                        CORE_VIEW view;
+                        ENGINE_CONFIG view;
                         view.changeFlags = 16;
-                        view.unk_A0 = 0;
+                        view.clearScreen = 0;
                         m_api->ChangeMode(&view, 0);
                     }
                     m_cinemaMenu = 0;

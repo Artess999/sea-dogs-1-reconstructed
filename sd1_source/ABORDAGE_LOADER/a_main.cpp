@@ -178,7 +178,7 @@ dword ABORDAGE_LOADER::Init(void *api)
     memcpy(&m_gameInfo2, m_gameInfo, sizeof(ABORDAGE_GAMEINFO));
 
     m_gameInfo1.unk_6C = 0x10;
-    m_gameInfo1.unk_A0 = 1;
+    m_gameInfo1.clearScreen = 1;
     m_world.api->ChangeMode(&m_gameInfo1, 0);
 
     m_world.unk_33914 = 0;
@@ -387,7 +387,7 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
 
             m_world.api->Send_Command(17, 0, 0, g_statusTypeString, strlen(g_noneString) + 1, g_noneStringArg);
 
-            m_gameInfo1.unk_A0 = m_gameInfo2.unk_A0;
+            m_gameInfo1.clearScreen = m_gameInfo2.clearScreen;
             m_gameInfo1.unk_6C = 0x10;
             m_world.api->ChangeMode(&m_gameInfo1, 0);
         }

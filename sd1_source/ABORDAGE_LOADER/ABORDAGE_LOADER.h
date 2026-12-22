@@ -52,7 +52,7 @@ struct ABORDAGE_GAMEINFO
     byte unk_70[0x04];  // +0x70 .. +0x73
     char m_name[1];     // +0x74 language name
     byte unk_75[0x2B];  // +0x75 .. +0x9F
-    dword unk_A0;       // +0xA0
+    dword clearScreen;  // +0xA0
     byte unk_A4[0x40];  // +0xA4 .. +0xE3
 };  // 0xE4 bytes
 

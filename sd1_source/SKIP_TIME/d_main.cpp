@@ -135,7 +135,7 @@ dword SKIP_TIME::Init(void *api)
     memcpy(&m_gameInfo1, m_gameInfo, sizeof(SKIP_GAME_INFO));
     memcpy(&m_gameInfo2, m_gameInfo, sizeof(SKIP_GAME_INFO));
 
-    m_gameInfo1.unk_A0 = 1;
+    m_gameInfo1.clearScreen = 1;
     m_gameInfo1.unk_6C = 0x10;
     m_world.api->ChangeMode(&m_gameInfo1, 0);
 
@@ -464,7 +464,7 @@ dword SKIP_TIME::Execute(dword)
             m_world.m_renderService->SetRenderState(2, 2);
 
         m_world.api->Send_Message(2030, m_world.navigatorId, 0, g_navigationResetLl, m_world.navigatorEvent == 0, 900);
-        m_gameInfo1.unk_A0 = m_gameInfo2.unk_A0;
+        m_gameInfo1.clearScreen = m_gameInfo2.clearScreen;
         m_gameInfo1.unk_6C = 0x10;
         m_world.api->ChangeMode(&m_gameInfo1, 0);
     }

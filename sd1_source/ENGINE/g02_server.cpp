@@ -148,8 +148,8 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
         }
         if (flags & 0x10)
         {
-            byte value = (byte)tmp.unk_A0;
-            m_config.unk_A0 = tmp.unk_A0;
+            byte value = (byte)tmp.clearScreen;
+            m_config.clearScreen = tmp.clearScreen;
             dword ctxFlags = lpContext->m_flags;
             if (value & 1)
                 lpContext->m_flags = ctxFlags | 2;
@@ -158,7 +158,7 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
         }
     }
 
-    ViewAs<G04_INI_FILE>(&g_iniName)->Save(ViewAs<G04_INI_CONFIG>(&m_config));
+    ViewAs<G04_INI_FILE>(&g_iniName)->Save(&m_config);
 }
 
 // ---------------------------------------------------------------------------
@@ -332,7 +332,7 @@ int SERVER::Init(HWND hwnd)
         if (!m_messageBuffer)
             return 0;
 
-        ViewAs<G04_INI_FILE>(&g_iniName)->Parse(ViewAs<G04_INI_CONFIG>(&m_config));
+        ViewAs<G04_INI_FILE>(&g_iniName)->Parse(&m_config);
         m_config.bpp = 16;
         lpContext->EnumerateDisplayDevices(&g_consoleLines[0][0]);
         MoveWindow(hwnd, 0, 0, m_config.windowWidth, m_config.windowHeight, 1);
@@ -622,7 +622,7 @@ int ENGINE_SERVER::Shutdown()
     if (m_auxHandle)
         CloseHandle(m_auxHandle);
 
-    ViewAs<G04_INI_FILE>(&g_iniName)->Save(ViewAs<G04_INI_CONFIG>(&m_config));
+    ViewAs<G04_INI_FILE>(&g_iniName)->Save(&m_config);
     return 1;
 }
 
@@ -790,7 +790,7 @@ void SERVER::Realize()
         {
             if (m_coreModule)
             {
-                if (m_config.unk_A0)
+                if (m_config.clearScreen)
                     lpContext->FillSprite(-1, 0);
                 m_coreModule->Realize(m_delta, 0);
                 lpContext->FlipFrameSimple();

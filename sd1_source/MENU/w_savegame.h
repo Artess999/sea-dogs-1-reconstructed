@@ -20,7 +20,7 @@ struct MENU_SAVE_FILE_RECORD
 };  // size 0x214
 
 // Typed view of the engine game-info object (g_gameObject) fields used by
-// the save screen; the leading part is MENU_GAME_INFO.
+// the save screen; the leading part is ENGINE_CONFIG.
 struct MENU_SAVEGAME_GAMEINFO
 {
     byte pad_000[0xF0];     // +0x000 .. +0x0EF

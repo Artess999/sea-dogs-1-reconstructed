@@ -105,7 +105,6 @@ void __cdecl WriteTraceLog(const char *format, ...);
 void __cdecl G03_LogNoop(void *logger, const char *format, ...);
 
 // G04 owner views.
-struct G04_INI_CONFIG;
 struct G04_TEXTURE_INSTANCE;
 
 // G05 owner free function.

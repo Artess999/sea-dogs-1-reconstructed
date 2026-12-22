@@ -58,9 +58,9 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadInterfaceStart, 1);
         if (m_paused)
             SetPause(0);
-        CORE_VIEW view;
+        ENGINE_CONFIG view;
         view.changeFlags = 16;
-        view.unk_A0 = 1;
+        view.clearScreen = 1;
         m_api->ChangeMode(&view, 0);
         m_audio->ControlSound((dword)-1, 0);
         m_previousMode = m_mode;
@@ -193,9 +193,9 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
                 p->m_block.flags = env->flags;
         }
         m_previousMode = m_mode;
-        CORE_VIEW view;
+        ENGINE_CONFIG view;
         view.changeFlags = 16;
-        view.unk_A0 = 0;
+        view.clearScreen = 0;
         m_api->ChangeMode(&view, 0);
         m_audio->ControlSound((dword)-1, 0);
         if (m_musicPending)
@@ -298,9 +298,9 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
     try
     {
         VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadSublevelStart, 1);
-        CORE_VIEW view;
+        ENGINE_CONFIG view;
         view.changeFlags = 16;
-        view.unk_A0 = 0;
+        view.clearScreen = 0;
         m_api->ChangeMode(&view, 0);
         m_previousMode = m_mode;
         m_audio->ControlSound((dword)-1, 0);

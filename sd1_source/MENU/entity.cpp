@@ -102,7 +102,7 @@ dword MenuEntity::Init(void *api)
     SetHelperSurface(g_primarySurface);
 
     g_gameInfo = g_vapi->GetGameConfig();
-    MENU_GAME_INFO *gameInfo = reinterpret_cast<MENU_GAME_INFO *>(g_gameInfo);
+    ENGINE_CONFIG *gameInfo = reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo);
     const char *language = gameInfo->language;
     if (!gameInfo)
         language = g_strEnglish;

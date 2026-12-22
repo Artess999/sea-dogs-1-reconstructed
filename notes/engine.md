@@ -461,13 +461,14 @@ differences are compiler tie-breaks and implementation-detail residues.
     options module through `GetGameConfig()`. The separate zero-initialized
     globals made DirectSound use `-5000` instead of the configured level
     (`-999` for `SOUND_VOL 0.8`, `-1800` for `MUSIC_VOL 0.64`).
-    `ENGINE_CONFIG` fields now carry the `engine.ini` names (`windowMode`,
-    `windowWidth`, `windowHeight`, `bpp`, `ddrawDevice`, `antialiasMode`,
-    `soundOnRaw`/`soundOff`/`musicOff`, `soundVolume`/`musicVolume`,
-    `moduleName`, `changeFlags`, `gamma`, `language`, `textureDetail`,
-    `systemMonitor`, `eaxSetting`, `languageMask`, `sleepTime`) and
-    `G04_INI_CONFIG` mirrors the same layout; `ENGINE_SOUND_API::IsSoundEnabled`/
-    `IsMusicEnabled` read the config flags (both rows now 100%).
+    `ENGINE_CONFIG` (shared `COMMON_H/engine_config.h`) fields carry the
+    `engine.ini` names (`windowMode`, `windowWidth`, `windowHeight`, `bpp`,
+    `ddrawDevice`, `antialiasMode`, `soundOnRaw`/`soundOff`/`musicOff`,
+    `soundVolume`/`musicVolume`, `moduleName`, `changeFlags`, `gamma`,
+    `language`, `textureDetail`, `systemMonitor`, `clearScreen`, `eaxSetting`,
+    `languageMask`, `sleepTime`), and `G04_INI_FILE::Parse/Save` take the same
+    type; `ENGINE_SOUND_API::IsSoundEnabled`/`IsMusicEnabled` read the config
+    flags (both rows now 100%).
 - Low-row audit: `ENGINE::ClipPolygon` (helper factorization vs inlined
   plane clipping), `EngineGeometry::LoadGeometry`, `ENGINE_LIGHT_ITEM` ctor
   (all 0x74 bytes initialized with reference values), `DrawMesh`,

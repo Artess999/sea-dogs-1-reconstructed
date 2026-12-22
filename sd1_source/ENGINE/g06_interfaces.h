@@ -36,7 +36,6 @@ extern unsigned int g_gammaRamp[0x4000];
 // ---------------------------------------------------------------------------
 
 struct _DDSURFACEDESC2;
-struct ENGINE_CONFIG;
 struct MESSAGE;
 struct ENGINE_SPRITE_INSTANCE;
 struct ENGINE_G12_VERTEX;

@@ -321,16 +321,17 @@ are kept; no rename was needed.
 ## LCORE::Realize functional identity (2026-12-22)
 
 REA IDA at `0x10006750` shows the complete body: `m_cdPresent` early-out,
-`CORE_VIEW` flags `+0x6C = 0x10` and `+0xA0 = 1`, `ChangeMode(view, 0)`,
-`SetFrameFlags(2)`, then a guard on `g_noCdMessageImagePath` wrapping
-`LoadSprite`, `GetSpriteRect`, `GetScreenSize`, `OffsetRect`, `DrawSpriteBlend`
-and `ReleaseSprite`, return 0.  The guard is the reference address test
+`ENGINE_CONFIG` `changeFlags +0x6C = 0x10` and `clearScreen +0xA0 = 1`,
+`ChangeMode(view, 0)`, `SetFrameFlags(2)`, then a guard on
+`g_noCdMessageImagePath` wrapping `LoadSprite`, `GetSpriteRect`,
+`GetScreenSize`, `OffsetRect`, `DrawSpriteBlend` and `ReleaseSprite`, return 0.
+The guard is the reference address test
 `mov ecx, offset message_nocd.tga; test ecx,ecx; jz` and is kept in source.
 The reference allocates a `0x10C` frame versus `0xCC`; the `0x40` difference is
-`sizeof(CORE_VIEW) = 0xE4`.  `CORE_VIEW` is the engine settings block passed to
-`VAPI::ChangeMode` and has the same 0xE4 layout as `ENGINE_CONFIG`,
-`G04_INI_CONFIG` and `MENU_GAME_SETTINGS` (`+0x6C changeFlags`, `+0x70 gamma`,
-`+0x74 language[0x20]`, `+0x98 textureDetail`, `+0x9C systemMonitor`,
-`+0xA0 unk_A0`, `+0xA4 eaxSetting`, `+0xA8 languageMask`, `+0xAC sleepTime`,
-`+0xB0..+0xE3 unk_B0`), so the struct now carries those named fields instead of
-opaque padding.  Row is now 100.00% (`LCORE::Realize`, 0x10006750).
+`sizeof(ENGINE_CONFIG) = 0xE4`.  `ENGINE_CONFIG` is the shared engine settings
+block in `COMMON_H/engine_config.h`, passed to `VAPI::ChangeMode` and read by
+ENGINE, CORE, MENU, ABORDAGE_LOADER and SKIP_TIME (`+0x6C changeFlags`,
+`+0x70 gamma`, `+0x74 language[0x20]`, `+0x98 textureDetail`,
+`+0x9C systemMonitor`, `+0xA0 clearScreen`, `+0xA4 eaxSetting`,
+`+0xA8 languageMask`, `+0xAC sleepTime`, `+0xB0..+0xE3 unk_B0`).  Row is now
+100.00% (`LCORE::Realize`, 0x10006750).

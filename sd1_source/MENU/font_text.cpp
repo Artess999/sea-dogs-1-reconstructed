@@ -64,7 +64,7 @@ int MenuFont::GetFont(char *faceName, int size)
     char pszFaceName[256];
     strcpy(pszFaceName, faceName);
 
-    MENU_GAME_INFO *info = reinterpret_cast<MENU_GAME_INFO *>(m_api->GetGameConfig());
+    ENGINE_CONFIG *info = reinterpret_cast<ENGINE_CONFIG *>(m_api->GetGameConfig());
     if (info)
     {
         sscanf(m_path->GetKey(info->language, faceName), g_strFormatFontSpec, &userScale, &cWeight, &charset,

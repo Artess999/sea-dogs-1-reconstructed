@@ -12,31 +12,6 @@ struct MENU_RESOLUTION_PRESET
     char name[16];  // +0x08 e.g. "640x480"
 };  // size 0x18
 
-// Typed view of the 0xE4-byte engine settings block copied by
-// OptionsWindow::Create (reference 0x1001EDF8 and 0x1001EC00).
-struct MENU_GAME_SETTINGS
-{
-    dword flags;         // +0x00 bit0 windowed
-    int width;           // +0x04 reference 0x1001EDFC
-    int height;          // +0x08 reference 0x1001EE00
-    int colorDepth;      // +0x0C reference 0x1001EE04 (32/16)
-    int device;          // +0x10 reference 0x1001EE08
-    int aliasing;        // +0x14 reference 0x1001EE0C
-    dword unk_18;        // +0x18
-    int soundOn;         // +0x1C reference 0x1001EE14
-    int musicOn;         // +0x20 reference 0x1001EE18
-    float soundVolume;   // +0x24 reference 0x1001EE1C
-    float musicVolume;   // +0x28 reference 0x1001EE20
-    dword unk_2C[16];    // +0x2C .. +0x6B
-    dword changeFlags;   // +0x6C reference 0x1001EE64
-    float gamma;         // +0x70 reference 0x1001EE68
-    char language[36];   // +0x74 .. +0x97 reference g_optionLanguageBuffer[36]
-    dword textureLow;    // +0x98 reference 0x1001EE90
-    dword unk_9C[3];     // +0x9C .. +0xA7
-    dword languageMask;  // +0xA8 reference 0x1001EEA0
-    dword unk_AC[14];    // +0xAC .. +0xE3
-};  // size 0xE4
-
 // Typed view of MENU_UI_SLOT that names the slider track rectangle stored in
 // the slot tail for the three slider buttons (reference +0x1BC..+0x1CB).
 struct MENU_OPTION_SLOT_VIEW
@@ -58,9 +33,10 @@ inline MENU_OPTION_SLOT_VIEW *OptionsSlotView(MENU_UI_SLOT *slot)
     return reinterpret_cast<MENU_OPTION_SLOT_VIEW *>(slot);
 }
 
-// Module globals beyond MENU.h / 0_globals.cpp (defined in data_options.cpp).
-extern MENU_GAME_SETTINGS g_optionSettings;
-extern MENU_GAME_SETTINGS g_optionBackupSettings;
+// 0xE4-byte engine settings blocks copied by OptionsWindow::Create
+// (reference 0x1001EDF8 and 0x1001EC00).
+extern ENGINE_CONFIG g_optionSettings;
+extern ENGINE_CONFIG g_optionBackupSettings;
 extern char g_soundSliderLabel[4];
 extern char g_musicSliderLabel[4];
 extern char g_gammaSliderLabel[4];

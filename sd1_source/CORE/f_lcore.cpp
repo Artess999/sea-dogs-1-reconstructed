@@ -491,9 +491,9 @@ long LCORE::Realize(dword delta, long viewIndex)
 {
     if (m_cdPresent)
         return 0;
-    CORE_VIEW view;
+    ENGINE_CONFIG view;
     view.changeFlags = 16;
-    view.unk_A0 = 1;
+    view.clearScreen = 1;
     m_api->ChangeMode(&view, 0);
     m_api->SetFrameFlags(2);
     if (g_noCdMessageImagePath)

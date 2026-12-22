@@ -239,7 +239,7 @@ struct SKIP_GAME_INFO
     byte unk_15[0x57];  // +0x15 .. +0x6B
     dword unk_6C;       // +0x6C
     byte unk_70[0x30];  // +0x70 .. +0x9F
-    dword unk_A0;       // +0xA0
+    dword clearScreen;  // +0xA0
     byte unk_A4[0x40];  // +0xA4 .. +0xE3
 };  // 0xE4
 

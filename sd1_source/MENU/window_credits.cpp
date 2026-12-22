@@ -82,7 +82,7 @@ int CreditsWindow::Create()
         ++title;
     } while (i < 0x40);
 
-    const char *language = ((MENU_GAME_INFO *)g_gameInfo)->language;
+    const char *language = ((ENGINE_CONFIG *)g_gameInfo)->language;
     sprintf(Buffer, g_strResourceTextsSIniCreditsIni, language);
     MenuPath *creditsPath = new MenuPath(Buffer, g_creditsDir, language);
 

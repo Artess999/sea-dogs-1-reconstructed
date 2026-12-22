@@ -18,19 +18,19 @@
 // IDA names for fields of the 0xE4-byte settings block at g_optionSettings.
 // The shared definitions in 0_globals.cpp cover the same reference addresses;
 // inside this unit they name the corresponding struct fields.
-#define g_optionWidth g_optionSettings.width
-#define g_optionHeight g_optionSettings.height
-#define g_optionColorDepth g_optionSettings.colorDepth
-#define g_optionDevice g_optionSettings.device
-#define g_optionAliasing g_optionSettings.aliasing
-#define g_optionSoundOn g_optionSettings.soundOn
-#define g_optionMusicOn g_optionSettings.musicOn
+#define g_optionWidth g_optionSettings.windowWidth
+#define g_optionHeight g_optionSettings.windowHeight
+#define g_optionColorDepth g_optionSettings.bpp
+#define g_optionDevice g_optionSettings.ddrawDevice
+#define g_optionAliasing g_optionSettings.antialiasMode
+#define g_optionSoundOff g_optionSettings.soundOff
+#define g_optionMusicOff g_optionSettings.musicOff
 #define g_optionSoundVolume g_optionSettings.soundVolume
 #define g_optionMusicVolume g_optionSettings.musicVolume
 #define g_optionFlags g_optionSettings.changeFlags
 #define g_optionGamma g_optionSettings.gamma
 #define g_optionLanguageBuffer g_optionSettings.language
-#define g_optionTextureLow g_optionSettings.textureLow
+#define g_optionTextureLow g_optionSettings.textureDetail
 #define g_optionLanguageMask g_optionSettings.languageMask
 
 // ---------------------------------------------------------------------------
@@ -85,11 +85,11 @@ int OptionsWindow::Create()
     memcpy(&g_optionSettings, g_vapi->GetGameConfig(), 0xE4);
     memcpy(&g_optionBackupSettings, g_vapi->GetGameConfig(), 0xE4);
 
-    m_toggle[1] = g_optionMusicOn != 0;
-    m_toggle[0] = g_optionSoundOn != 0;
+    m_toggle[1] = g_optionMusicOff != 0;
+    m_toggle[0] = g_optionSoundOff != 0;
     m_toggle[4] = g_optionTextureLow != 1;
     m_toggle[2] = g_optionAliasing == 0;
-    m_toggle[3] = g_optionSettings.flags & 1;
+    m_toggle[3] = g_optionSettings.windowMode & 1;
     dword inv = ~g_optionLanguageMask;
     m_toggle[5] = inv & 1;
     m_toggle[6] = (inv >> 1) & 1;
@@ -251,7 +251,7 @@ int OptionsWindow::Create()
             {
                 g_optionLanguageMask |= 0x10;
                 active = 1;
-                ((MENU_GAME_SETTINGS *)g_gameInfo)->languageMask = g_optionLanguageMask;
+                ((ENGINE_CONFIG *)g_gameInfo)->languageMask = g_optionLanguageMask;
             }
         }
         ((MenuButton *)m_slots[27 + langIdx].m_widget)->SetActive(active);
@@ -284,7 +284,7 @@ void OptionsWindow::Show()
         m_created = 1;
     }
     DrawImageAt(m_screenSurface, m_backgroundSurface, 0, 0, 0);
-    int device = ((MENU_GAME_SETTINGS *)g_gameInfo)->device;
+    int device = ((ENGINE_CONFIG *)g_gameInfo)->ddrawDevice;
     int index;
     if (device >= m_deviceCount)
         index = 0;
@@ -323,20 +323,20 @@ int OptionsWindow::MouseMove(int delta)
 {
     POINT pt;
     GetMenuCursorPos(&pt);
-    MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->GetGameConfig();
+    ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
     g_gameInfo = game;
-    int changed = game->width != g_optionWidth;
-    if (game->device != g_optionDevice)
+    int changed = game->windowWidth != g_optionWidth;
+    if (game->ddrawDevice != g_optionDevice)
         changed = 1;
-    if (((byte)game->flags ^ (byte)g_optionSettings.flags) & 1)
+    if (((byte)game->windowMode ^ (byte)g_optionSettings.windowMode) & 1)
         changed = 1;
-    if (game->colorDepth != g_optionColorDepth)
+    if (game->bpp != g_optionColorDepth)
         changed = 1;
-    if (game->aliasing != g_optionAliasing)
+    if (game->antialiasMode != g_optionAliasing)
         changed = 1;
-    if (game->musicOn != g_optionMusicOn)
+    if (game->musicOff != g_optionMusicOff)
         changed = 1;
-    if (game->soundOn != g_optionSoundOn)
+    if (game->soundOff != g_optionSoundOff)
         changed = 1;
     if (_strcmpi(g_optionLanguageBuffer, game->language))
         changed = 1;
@@ -393,14 +393,14 @@ int __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window)
                 break;
             case 15:
             {
-                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->GetGameConfig();
+                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
                 if (game)
                 {
                     game->changeFlags |= 3;
                     game->musicVolume = g_optionMusicVolume;
-                    game->soundOn = g_optionSoundOn;
+                    game->soundOff = g_optionSoundOff;
                     game->soundVolume = g_optionSoundVolume;
-                    game->musicOn = g_optionMusicOn;
+                    game->musicOff = g_optionMusicOff;
                 }
                 RequestScreenSwitch(0);
                 break;
@@ -431,7 +431,7 @@ int __fastcall OptionsButtonNotify(MenuButton *button, OptionsWindow *window)
             else
                 nextId = 27;
             ((MenuButton *)window->m_slots[nextId].m_widget)->SetActive(1);
-            MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_gameInfo;
+            ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_gameInfo;
             dword mask = game->languageMask & ~0x1C;
             if (nextId == 27)
                 mask |= 4;
@@ -477,29 +477,29 @@ int __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window)
         {
             case 0:
             {
-                g_optionSoundOn = window->m_toggle[0] != 0;
-                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->GetGameConfig();
+                g_optionSoundOff = window->m_toggle[0] != 0;
+                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
                 if (game)
                 {
                     game->changeFlags |= 1;
                     game->musicVolume = g_optionMusicVolume;
                     game->soundVolume = g_optionSoundVolume;
-                    game->soundOn = g_optionSoundOn;
-                    game->musicOn = g_optionMusicOn;
+                    game->soundOff = g_optionSoundOff;
+                    game->musicOff = g_optionMusicOff;
                 }
                 break;
             }
             case 1:
             {
-                g_optionMusicOn = window->m_toggle[1] != 0;
-                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->GetGameConfig();
+                g_optionMusicOff = window->m_toggle[1] != 0;
+                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
                 if (game)
                 {
                     game->changeFlags |= 2;
                     game->musicVolume = g_optionMusicVolume;
                     game->soundVolume = g_optionSoundVolume;
-                    game->soundOn = g_optionSoundOn;
-                    game->musicOn = g_optionMusicOn;
+                    game->soundOff = g_optionSoundOff;
+                    game->musicOff = g_optionMusicOff;
                 }
                 break;
             }
@@ -508,22 +508,22 @@ int __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window)
                 break;
             case 3:
                 if (window->m_toggle[3] == 1)
-                    g_optionSettings.flags |= 1;
+                    g_optionSettings.windowMode |= 1;
                 else
-                    g_optionSettings.flags &= ~1;
+                    g_optionSettings.windowMode &= ~1;
                 break;
             case 4:
             {
                 g_optionTextureLow = window->m_toggle[4] == 0;
-                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->GetGameConfig();
+                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
                 g_gameInfo = game;
                 if (game)
-                    game->textureLow = g_optionTextureLow;
+                    game->textureDetail = g_optionTextureLow;
                 break;
             }
             case 5:
             {
-                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_gameInfo;
+                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_gameInfo;
                 dword mask = game->languageMask & ~1;
                 if (window->m_toggle[5] == 0)
                     mask |= 1;
@@ -532,7 +532,7 @@ int __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window)
             }
             case 6:
             {
-                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_gameInfo;
+                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_gameInfo;
                 dword mask = game->languageMask & ~2;
                 if (window->m_toggle[6] == 0)
                     mask |= 2;
@@ -541,7 +541,7 @@ int __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window)
             }
             case 7:
             {
-                MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_gameInfo;
+                ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_gameInfo;
                 dword mask = game->languageMask & ~0x20;
                 if (window->m_toggle[7] == 0)
                     mask |= 0x20;
@@ -602,28 +602,28 @@ int __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window)
         case 0:
         {
             g_optionSoundVolume = (float)offset / window->m_polsunWidth;
-            MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->GetGameConfig();
+            ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
             if (game)
             {
                 game->changeFlags |= 1;
                 game->soundVolume = g_optionSoundVolume;
                 game->musicVolume = g_optionMusicVolume;
-                game->musicOn = g_optionMusicOn;
-                game->soundOn = g_optionSoundOn;
+                game->musicOff = g_optionMusicOff;
+                game->soundOff = g_optionSoundOff;
             }
             break;
         }
         case 1:
         {
             g_optionMusicVolume = (float)offset / window->m_polsunWidth;
-            MENU_GAME_SETTINGS *game = (MENU_GAME_SETTINGS *)g_vapi->GetGameConfig();
+            ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
             if (game)
             {
                 game->changeFlags |= 2;
                 game->musicVolume = g_optionMusicVolume;
                 game->soundVolume = g_optionSoundVolume;
-                game->musicOn = g_optionMusicOn;
-                game->soundOn = g_optionSoundOn;
+                game->musicOff = g_optionMusicOff;
+                game->soundOff = g_optionSoundOff;
             }
             break;
         }
