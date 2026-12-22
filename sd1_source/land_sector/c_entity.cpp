@@ -360,11 +360,10 @@ dword LAND_SECTOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     }
 }
 
-struct LAND_MESSAGE_FULL
+union LAND_PAYLOAD_CURSOR
 {
-    MESSAGE_HEAD head;  // +0x00
-    dword reserved;     // +0x10
-    LAND_LOCMSG body;   // +0x14 .. +0x5B
+    dword *words;
+    char *bytes;
 };
 
 dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
@@ -380,7 +379,7 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
         const char *musicString;
         MESSAGE_HEAD msgHeader;
         GAME_ENTITY_VIEW *modelItem;
-        LAND_MESSAGE_FULL *payloadInfo;
+        LAND_PAYLOAD_CURSOR messageCursor;
         LAND_PLAYER *playerPtr;
         VAPI *popupInterface;
         int shipRec;
@@ -390,8 +389,9 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
         if (!pData)
             return 0;
 
-        payloadInfo = (LAND_MESSAGE_FULL *)pData;
-        msgHeader = payloadInfo->head;
+        messageCursor.words = (dword *)pData;
+        msgHeader = *(MESSAGE_HEAD *)messageCursor.words;
+        messageCursor.words += 4;
 
         switch ((int)msgHeader.type)
         {
@@ -411,27 +411,28 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 if (musicString)
                     sscanf(musicString, g_strFormatStr_2, musicData);
                 recordReader.Close();
+                trackApi = 0;
                 trackApi = (VAPI *)m_api->GetCoreInterface((dword)-1);
                 if (!trackApi)
                     return 1;
                 trackApi->Send_Message(517, 5, 0, g_strSll, strlen(musicData) + 1, musicData, 10, 700);
                 break;
             }
-            case 19:
-                unk_5188 = (dword)g_strZombi;
-                return (dword)g_strZombi;
             case 2001:
             {
                 if (!m_locationLoaded)
                     break;
                 m_spawnedCharacterCount++;
-                playerPtr = (LAND_PLAYER *)payloadInfo->reserved;
+                playerPtr = (LAND_PLAYER *)(*messageCursor.words++);
                 idNode = setzombie(idNode, playerPtr);
                 modelItem = (GAME_ENTITY_VIEW *)m_api->GetEntity((dword)idNode);
                 if (modelItem)
                     modelItem->m_owner = playerPtr;
                 return (dword)idNode;
             }
+            case 19:
+                unk_5188 = (dword)g_strZombi;
+                return (dword)g_strZombi;
             case 2010:
                 m_api->Send_Message(0x2397, m_api->FindEntityByName(g_strMan_4, 0), 0, g_strL_6, 1);
                 m_api->Send_Message(0x2397, m_api->FindEntityByName(m_viewName, 0), 0, g_strL_7, 1);
@@ -443,7 +444,9 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
                     setfantom();
                 break;
             case 2009:
-                memcpy(&m_msgA, &payloadInfo->body, sizeof(m_msgA));
+                messageCursor.words += 1;
+                memcpy(&m_msgA, messageCursor.bytes, sizeof(m_msgA));
+                messageCursor.bytes += sizeof(m_msgA);
                 switch (m_msgA.type)
                 {
                     case 2:
@@ -468,11 +471,14 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 }
                 break;
             case 3005:
-                return 0;
+                playerPtr = m_player;
+                break;
             case 3000:
             {
                 m_realizePaused = 0;
-                memcpy(&m_msgB, &payloadInfo->body, sizeof(m_msgB));
+                messageCursor.words += 1;
+                memcpy(&m_msgB, messageCursor.bytes, sizeof(m_msgB));
+                messageCursor.bytes += sizeof(m_msgB);
                 LoadGoodsWeight();
                 if (LoadLocatinFile(m_msgB.name))
                     m_locationLoaded = 0;
