@@ -40,10 +40,9 @@ int CORE_PLAYER::GetGoods(const char *name)
         int index = 0;
         for (int offset = 0; offset < 4096; offset += 32, ++index)
         {
-            const char *entry = m_goodsNames + offset;
-            if (!entry)
+            if (!(m_goodsNames + offset))
                 return 0;
-            if (!_strcmpi(name, entry))
+            if (!_strcmpi(name, m_goodsNames + offset))
             {
                 if (index < 0 || index >= 0x80)
                     return 0;
