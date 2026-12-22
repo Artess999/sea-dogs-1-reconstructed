@@ -1,9 +1,8 @@
 # MODEL - first round record
 
-Status: **IN PROGRESS** (2026-12-17). 15 module functions, all implemented and
-matched; `reccmp --nolib` Accuracy **99.46%** / Progress **99.46%**,
-Implemented 15/15. Fourteen rows are raw 100; `MODEL::ProcessMessage` 91.83 is
-the one open current row. `datacmp` 0 issues; `verexp` empty;
+Status: **CLOSED** (2026-12-22). 15 module functions, all implemented and
+matched; `reccmp --nolib` Accuracy **100.00%** / Progress **100.00%**,
+Implemented 15/15. All 15 rows are raw 100. `datacmp` 0 issues; `verexp` empty;
 all three vtables 100; `.text`/`.rdata`/`.data`/`.reloc` equal the reference;
 Rich identical including counts (`COMPILER-MATCH`); audit clean. Target flag
 `/Ow`.
@@ -12,7 +11,7 @@ Rich identical including counts (`COMPILER-MATCH`); audit clean. Target flag
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.46%**, Progress **99.46%**, Implemented 15/15 (`MODEL::ProcessMessage` 91.83) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 15/15 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -59,21 +58,24 @@ Vtables: **0x10006098** `MODEL_BASE` (11 slots), **0x100060c4** `Entity`
   (`0x02` attached, `0x10` base init, `0x18` |=), `+0x10` handle (`-1`),
   `+0x14`, `+0x18` = 1, `+0x34` level/index, `+0x84` zeroed `0x40`,
   `+0x104` zeroed `0x0C`, `+0x110`/`+0x11C`/`+0x128` three float[3],
-  `+0x134` float, `+0x140`/`+0x14C` two float[3] (the `Set6`/`SetValue` store),
-  `+0x158` `VAPI *` (written by `Init` and by `CreateState`), `+0x15C` service.
+  `+0x134` float, `+0x140`/`+0x14C` two float[3] (the `SetAllValues`/`SetValue`
+  store), `+0x158` `VAPI *` (written by `Init` and by `CreateState`), `+0x15C`
+  service.
 - **`Init`** is `m_api = api; if (!api) return 0; m_service =
-  api->0xEC(api->0xC8(2)); if (!m_service) return 0; m_flags |= 0x18; return 1`.
+  api->GetService(api->GetLayerId(), 2); if (!m_service) return 0; m_flags |=
+  0x18; return 1`.
   The first call goes through the parameter, the second re-loads the member, so
   the source must store the parameter before the second call (the compiler does
-  not CSE them). `v06`/`v08` in `vapi.h` and `v19` in `service.h` got their real
-  signatures here.
+  not CSE them). `LoadResourceByName`/`ReleaseGeometryRecord` in `vapi.h` and
+  `GetBounds` in `service.h` got their real signatures here.
 - **Message types** are `0x1A` and `0x1B` (checked on `head.type`, +0x04), not
   commands: `0x1A` releases the previous handle, takes a new one with
-  `v06(1, &payload->pos.y)`, stores `v19(handle, m_11C, m_110)` into `+0x134`
-  and zeroes `+0x128`; a negative handle returns `-1`. `0x1B` copies the
-  message's two float[3] blocks `+0x14`/`+0x24` into `+0x140`/`+0x14C`. Any
-  other type forwards the message to `v40(m_34)` with
-  `head.source = head.command = m_id` (loaded once).
+  `LoadResourceByName(1, (const char *)cursor.words)`, stores
+  `GetBounds(m_handle, m_boundsB, m_boundsA)` into `+0x134` and zeroes `+0x128`;
+  a negative handle returns `-1`. `0x1B` copies the message's two float[3]
+  blocks `+0x14`/`+0x24` into `+0x140`/`+0x14C`. Any other type forwards the
+  message to `GetEntity(m_targetId)` with `head.source = head.command = m_id`
+  (loaded once).
 - **Two module objects, one source.** `.text`, `.rdata` and `.data` are exactly
   reproduced by `MODEL.cpp` plus the shared headers; the second `0x0b/8447`
   object therefore contributes no code and no data (`MODEL_TU2.cpp` holds that
@@ -84,9 +86,12 @@ Vtables: **0x10006098** `MODEL_BASE` (11 slots), **0x100060c4** `Entity`
 
 ## Residues
 
-None. `ProcessMessage` is raw 100 (2026-12-17) with the typed
+None. `ProcessMessage` is raw 100 (2026-12-22) with the typed
 `MODEL_MESSAGE_CURSOR` union and target flag `/Ow`; `Init` uses both helpers
-through `m_158`, matching the reference `edi` vtable call.
+through `m_api`, matching the reference `edi` vtable call. `GetBounds` uses the
+shared `(dword handle, float *outA, float *outB)` signature directly, so the
+`0x1A` success block keeps `m_handle` in `eax` and schedules the two bound
+pointers in the reference order.
 
 ## The ProcessMessage shape
 
@@ -94,14 +99,14 @@ The reference body uses a **typed cursor declared before the head copy and
 mutating**:
 
 ```c
-MODEL_MESSAGE_CURSOR cursor = { &message->reserved }; // message + 0x10
-MESSAGE_HEAD head = message->head;
+MODEL_MESSAGE_CURSOR cursor = { &((MESSAGE_CURSOR *)pData)->payload.word.word0 }; // message + 0x10
+MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
 
 switch (head.type) {
 case 0x1A:
     cursor.words += 2;           // &pos.y, scheduled before the handle test
     ...
-    v06(1, cursor.words);
+    LoadResourceByName(1, (const char *)cursor.words);
 case 0x1B:
     cursor.words += 1;           // points at pos.x
     m_pos.x = cursor.floats[0];
@@ -124,8 +129,9 @@ Facts that make the match:
   `add edi,0x10`. The same applies to `cursor.words += 2` in case `0x1A`: it
   must precede the handle check so `add edi,8` is scheduled before the
   `test/jl`, not just before the `v06` push.
-- **Guard clauses, not nesting.** `if (m_34 < 0) return 0;`, then the body,
-  then `if (!target) return 0;` reproduces the `jge`-over-the-return layout.
+- **Guard clauses, not nesting.** `if (m_targetId < 0) return 0;`, then the
+  body, then `if (!targetEntity) return 0;` reproduces the `jge`-over-the-return
+  layout.
 - **Target flag `/Ow`** aligns the schedule (`head.source`/`head.command`
   stores and the shared epilogues); without it the same body falls to 0.91.
 

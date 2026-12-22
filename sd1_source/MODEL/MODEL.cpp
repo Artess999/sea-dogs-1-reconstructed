@@ -91,8 +91,7 @@ dword MODEL::ProcessMessage(LPBYTE pData)
             if ((m_handle = ((VAPI *)m_api)->LoadResourceByName(1, (const char *)cursor.words)) >= 0)
             {
                 m_flags |= 2;
-                m_radius = m_service->GetBounds(reinterpret_cast<const float &>(m_handle),
-                                                PointerBitsToFloat(m_boundsB), PointerBitsToFloat(m_boundsA));
+                m_radius = m_service->GetBounds(m_handle, m_boundsB, m_boundsA);
                 memset(unk_128, 0, 0x0C);
                 return 0;
             }
