@@ -1,18 +1,16 @@
 # WS_BACKGROUND — first round record
 
-Status: **IN PROGRESS** (2026-12-13). 19 rows (18 module functions + the CRT
-startup), all implemented, Accuracy **91.38%**, Progress **91.38%**; `datacmp`
-0 issues (5 globals, raw compare); both vtables 100; `.text` `0x56b2` on both
-sides; Rich set identical including counts (`COMPILER-MATCH`, two module objects
-like `WS_VMENU`).
+Status: **IN PROGRESS** (2026-12-22). 19 rows (18 module functions + the CRT
+startup), all implemented, Accuracy **91.58%**, Progress **91.58%**; `datacmp`
+0 issues (5 globals, raw compare); both vtables 100; Rich set identical
+including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.38%**, Progress **91.38%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **91.58%**, Progress **91.58%**, Implemented 19/19 |
 | `datacmp --all` | 0 issues, 5 variables |
-| analysis vs accepted `.text` | `0x5b22` both |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
 
 ## Rows
@@ -31,7 +29,7 @@ like `WS_VMENU`).
 | 0x100013f0 | border pass (233 B) | `?DrawBorders@WS_BACKGROUND@@QAEXXZ` | 100 |
 | 0x100014e0 | panel + text pass (436 B) | `?DrawFrame@WS_BACKGROUND@@QAEXXZ` | 85.83 |
 | 0x100016a0 | slot 4, flag dispatch (65 B) | `?f4@WS_BACKGROUND@@UAEKKK@Z` | 100 |
-| 0x100016f0 | `ProcessMessage` (547 B) | `?ProcessMessage@WS_BACKGROUND@@UAEKPAUMESSAGE@@@Z` | 95.42 |
+| 0x100016f0 | `ProcessMessage` (547 B) | `?ProcessMessage@WS_BACKGROUND@@UAEKPAE@Z` | 100 |
 | 0x10001960 | face expansion (125 B) | `?Faces@WS_BACKGROUND@@QAEXKK@Z` | 91.30 |
 | 0x100019e0 | quad init (483 B) | `?QuadInit@WS_BACKGROUND@@QAEXXZ` | 39.66 |
 | 0x10001bf0 | band layout (1120 B) | `?QuadBand@WS_BACKGROUND@@QAEXXZ` | 32.38 |
@@ -176,19 +174,29 @@ at +0x18/+0x1C.
 3. **`Init` 0.7960** — register allocation (`ebx` as the zero constant and `edi`
    as -1 in the reference, the reverse here) and the placement of the texture
    `v06` calls relative to the face stores.
-4. **`ProcessMessage` 0.9542** — two facts recovered from the diff: the argument
-   pointer must be built **before** the head copy (`dword * arg =
-   &message->reserved;` then `MESSAGE_HEAD msg = message->head;`), which alone was
-   0.9217 -> 0.9455; and the two texture/border string messages compare the length
-   **signed** (`if ((long)*arg > 0)`, `jle` in the reference) while a plain
-   `*arg > 0` on a `dword` gives `jbe`, 0.9455 -> 0.9542. What is left is the
-   prologue: the reference sinks the `esi`/`edi` saves past the NULL check
-   (`push ebx` at the top, `push esi`/`push edi` only on the continue path), so
-   its jump table sits 2 bytes lower than ours and every table entry differs by
-   +2 - that also explains the "+start + 0x98 vs +0x96" pattern.
-5. **`DrawFrame` 0.8583**, **`Faces` 0.9130** - the
+4. **`DrawFrame` 0.8583**, **`Faces` 0.9130** - the
    remaining differences are statement scheduling in the text block and the head
    copy, of the same class as the other three modules.
+
+## ProcessMessage closure (2026-12-22)
+
+`WS_BACKGROUND::ProcessMessage(unsigned char *)` (0x100016f0, 547 B) is raw
+100.00% (exact instructions and jump table). Two source-shape fixes closed the
+last diff:
+
+- Making every switch arm `break;` into the single final `return 0;` is what
+  lets VC6 shrink-wrap the `push esi`/`push edi` saves past the NULL check
+  (same mechanism as `notes/ws_hmenu.md` and `notes/ws_progress.md`). Case-level
+  `return 0;` kept the saves in the prologue and left pops on the early return.
+- Declaring `MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;` before the
+  cursor pointer restores the reference head-copy order and `mov edx,eax` base
+  copy; the texture/border length tests stay signed `(long)*cursor.words > 0`.
+
+The canonical signature is `?ProcessMessage@WS_BACKGROUND@@UAEKPAE@Z`
+(`unsigned char *`, queued as `WS_BACKGROUND::ProcessMessage(unsigned char *)`);
+the reference has no signature string for this module. `datacmp` remains 0
+issues, and the method left the queue after refresh (`reccmp --nolib`:
+Implemented 19/19, Accuracy 91.58%, Progress 91.58%).
 
 ## Audit round (2026-12-13): residues are shape, not missing work
 
