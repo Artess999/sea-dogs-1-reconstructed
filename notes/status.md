@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-22; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **85.85%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **85.89%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **85.85%**, Progress **85.85%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 142 rows raw 100%, 99 rows below 100% |
+| `reccmp --nolib` | Accuracy **85.89%**, Progress **85.89%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 143 rows raw 100%, 98 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -172,6 +172,16 @@ Catalogue/name decisions checked against the reference PE and PDB:
   the canonical signature string and `retn 14h` confirm the five stack
   arguments. `datacmp` remains 1078 variables / 0 issues, `verexp` empty,
   12 vtables 100%.
+- **STATUS_PATH::GetPair (0x10010e90) closure and REA recheck (2026-12-22):**
+  row is now `100%`. REA IDA/Ghidra bodies confirm the same `$` language
+  expansion and `sscanf(tmp, "%d,%d", out, out + 1)` behavior as
+  `GetPairScaled`: the reference guards the loop and `strcpy(tmp, expanded)`
+  with `if (tmp != NULL)` and stores `expanded[outPos] = 0` inside both the
+  `$` and ordinary-character branches. Mirroring that source shape reproduces
+  the reference `test ebx,ebx` guard, initialization order, destination
+  registers and spill slots. No reference string names the method or its
+  parameters; `app`/`key`/`out` match their `GetPrivateProfileStringA` and
+  `sscanf` roles.
 - **STATUS_PATH::GetRectScaled (0x100108d0) closure and REA recheck (2026-12-22):**
   row is now `100%`. Like `GetPairScaled`, the reference guards the `$` language
   expansion and `strcpy(tmp, expanded)` with `if (tmp != NULL)` and stores
