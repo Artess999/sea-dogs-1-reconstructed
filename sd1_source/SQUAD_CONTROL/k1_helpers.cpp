@@ -90,19 +90,19 @@ void SQUAD_CONTROL::ADDALL_sco()
     try
     {
         int entityId = (int)m_api->FindEntityByName(g_strShip_3, 0);
-        if (entityId >= 0)
+        if (entityId < 0)
+            return;
+        do
         {
-            do
-            {
-                ADD_sco(entityId);
-                entityId = (int)m_api->SelectNextEntity();
-            } while (entityId > 0);
-            m_currentShip = (dword)m_playerShip;
-            m_shipInfo.SetSystem((SQC_SYSTEM *)m_playerShip);
-            entityId = (int)m_api->FindEntityByName(g_strFort, 0);
-            if (entityId >= 0)
-                ADD_sco(entityId);
-        }
+            ADD_sco(entityId);
+            entityId = (int)m_api->SelectNextEntity();
+        } while (entityId > 0);
+        m_currentShip = (dword)m_playerShip;
+        m_shipInfo.SetSystem((SQC_SYSTEM *)m_playerShip);
+        entityId = (int)m_api->FindEntityByName(g_strFort, 0);
+        if (entityId < 0)
+            return;
+        ADD_sco(entityId);
     }
     catch (int errorCode)
     {
