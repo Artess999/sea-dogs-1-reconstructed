@@ -62,9 +62,8 @@ dword TWN_FONTOMS::Init(void *api)
                     m_animHandle = m_api->LoadResourceByName(1, "CHARACTERS\\chicken.cff");
                     m_target->m_animHandle = m_animHandle;
                     m_target->flags |= 0x802;
-                    m_target->m_boundsRadius = m_meshService->GetBounds(
-                        reinterpret_cast<const float &>(m_target->m_animHandle),
-                        PointerBitsToFloat(m_target->m_boundsB), PointerBitsToFloat(m_target->m_boundsA));
+                    m_target->m_boundsRadius =
+                        m_meshService->GetBounds(m_target->m_animHandle, m_target->m_boundsB, m_target->m_boundsA);
 
                     m_timer = 0;
                     memset(m_target->unk_128, 0, sizeof(m_target->unk_128));
@@ -424,33 +423,39 @@ void TWN_FONTOMS::LoadActions(const char *filename)
                                            "talk_4",
                                            "0"};
 
+    int record;
     TWN_IDF *file = &m_file;
     if (file->Open(filename))
     {
+        record = 0;
         memset(m_actions, 0, sizeof(m_actions));
-        int record = 0;
-        while (strlen(file->FindField(record, "name")) != 1)
+        while (1)
         {
-            int row = 0;
+            if (strlen(file->FindField(record, "name")) == 1)
+                break;
+
             char *current = names[0];
-            while (strcmp(file->FindField(record, "name"), current) != 0)
+            int row = 0;
+            bool matched = false;
+            while (1)
             {
-                if (!strcmp(current, "0"))
+                if (strcmp(file->FindField(record, "name"), current) == 0)
                 {
-                    row = -1;
+                    matched = true;
                     break;
                 }
+                if (strcmp(current, "0") == 0)
+                    break;
                 ++row;
                 current += 35;
             }
 
-            if (row >= 0)
+            if (matched)
             {
-                TWN_ACTION *action = &m_actions[row];
-                sscanf(file->FindField(record, "name"), "%s", action->name);
-                sscanf(file->FindField(record, "start_action"), "%d", &action->start_action);
-                sscanf(file->FindField(record, "end_action"), "%d", &action->end_action);
-                sscanf(file->FindField(record, "speed"), "%d", &action->speed);
+                sscanf(file->FindField(record, "name"), "%s", m_actions[row].name);
+                sscanf(file->FindField(record, "start_action"), "%d", &m_actions[row].start_action);
+                sscanf(file->FindField(record, "end_action"), "%d", &m_actions[row].end_action);
+                sscanf(file->FindField(record, "speed"), "%d", &m_actions[row].speed);
             }
             ++record;
         }

@@ -1,28 +1,28 @@
 # twn_fontoms - town font/chicken entity first pass
 
-Status: **IN PROGRESS** (2026-12-16). First pass complete: **36/36**
+Status: **IN PROGRESS** (2026-12-22). First pass complete: **36/36**
 catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **12 variables / 0 issues**;
 `verexp` empty; all four vtables **100%**; PE structural missed-method audit
-clean in the module code range. 28 function rows are exact 100%; one more
-(`UpdateDirection`) is 96.61 raw / 100.00% effective (two operand-order
-instructions only); seven rows remain compiler code-generation residues with
-every reference call, branch, field offset, string and store present.
+clean in the module code range. 28 function rows are exact 100%; two more
+(`UpdateDirection` 96.61 raw, `LoadActions` 96.05 raw) are 100.00% effective;
+the remaining raw rows are compiler code-generation residues with every
+reference call, branch, field offset, string and store present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.18%**, Progress **96.18%**, Implemented **36 / 36** (`function_count` 36) |
-| exact rows | **28 / 36** function rows at raw 100% + `UpdateDirection` 96.61 raw / effective 100%; 4 / 4 vtables 100%; seven open rows listed below |
+| `reccmp --nolib` | Accuracy **96.91%**, Progress **96.91%**, Implemented **36 / 36** (`function_count` 36) |
+| exact rows | **28 / 36** function rows at raw 100% + `UpdateDirection` 96.61 raw / effective 100% + `LoadActions` 96.05 raw / effective 100%; 4 / 4 vtables 100%; residues listed below |
 | `reccmp-datacmp --all --verbose` | **12 variables, 0 issues**, all MATCH: `g_dist2`, `g_zeroF`, `g_nearDist`, `g_farDist`, `g_oneF`, `g_traceRadius`, `g_halfD`, `g_pi6F`, `g_turnStep`, `g_turnMul`, `g_slowScale`, `g_speedScale` |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `TWN_FONTOMS_BASE` `0x100090b8`, `Entity` `0x100090e4`, `TWN_IDF` `0x10009108`, `TWN_FONTOMS` `0x10009110` |
-| `build_debug_vc6.py` | `.text 0x7676 bytes on both sides` (accepted vs analysis) |
-| `.text` | ref **0x764c**, accepted/analysis **0x7676** (+0x2a); module prefix ref `0x10001000..0x10002dfd` |
+| `build_debug_vc6.py` | `.text 0x7616 bytes on both sides` (accepted vs analysis) |
+| `.text` | ref **0x764c**, accepted/analysis **0x7616** (-0x36); module prefix ref `0x10001000..0x10002dfd` |
 | `.rdata` | ref **0x984**, accepted **0x994** (+0x10), analysis **0x9b4** (debug directory +0x20); module constants `0x3c` bytes at ref `0x10009140..0x1000917b` byte-identical; module vtable block `0x100090b8..0x1000913b` same size/order with only relocated function pointers differing; +0x10 is CRT/import closure |
 | `.data` | ref **0x2398**, accepted/analysis **0x2358** (-0x40); module string block **0x22c bytes byte-identical** at ref `0x1000a034` / ours `0x1000a030` (-4 CRT prefix shift); remaining size difference is CRT/library data |
-| `.reloc` | ref **0x85e**, ours **0x844** |
+| `.reloc` | ref **0x85e**, ours **0x840** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472, `CL` 12.00.8168, `LINK` 6.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; **3** module objects `0x0b/8447` matching ref x3; Rich **LIB-DIFF**: ref-only `0x0c1c7b` x1 (LNK 5.12), count diffs `0xa1fe8` 63/60 (three fewer CRT C objects), no other differences |
 | target flags | `["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` added in `tools/recon/targets.json`; `/Ob2` was tested and rejected (dropped Implemented to 30/36 through ICF name changes and lowered Realize to 40.79), default `/O2` scored 92.36 with LoadActions 50.67 |
 | structure audit | module range `0x10001000..0x10002e00`: **0** spans; `structure_only_strong` empty; 1 outside-IDA weak start `0x10006588` (0 strong, CRT); 32 unexplained spans (2753 B: padding 2616/22, data 62/2, code 27/1, unclassified 48/7) all start at or above `0x10005977` (CRT) |
@@ -89,7 +89,7 @@ C++ export name `?CreateEntity@@YAPAVEntity@@PAD@Z`.
 | 0x10001680 | 28 | `TWN_FONTOMS::~TWN_FONTOMS` (destroy member +158, base vptr) | `??1TWN_FONTOMS@@UAE@XZ` | 100 |
 | 0x100016a0 | 30 | `TWN_FONTOMS` scalar deleting destructor | `??_GTWN_FONTOMS@@UAEPAXI@Z` | 100 |
 | 0x100016c0 | 29 | `TWN_FONTOMS` ctor (base, IDF member +158, final vptr) | `??0TWN_FONTOMS@@QAE@XZ` | 100 |
-| 0x100016e0 | 429 | `TWN_FONTOMS::Init` (services 2/3, LoadActions, model target, anim, timer, queue) | `?Init@TWN_FONTOMS@@UAEKPAX@Z` | 85.34 |
+| 0x100016e0 | 429 | `TWN_FONTOMS::Init` (services 2/3, LoadActions, model target, anim, timer, queue) | `?Init@TWN_FONTOMS@@UAEKPAX@Z` | 99.13 |
 | 0x10001890 | 141 | `TWN_FONTOMS::ProcessMessage` (type 0x7E9 payload: context id + x/y/z) | `?ProcessMessage@TWN_FONTOMS@@UAEKPAUMESSAGE@@@Z` | 80.00 |
 | 0x10001920 | 8 | `TWN_FONTOMS::f5` (`mov eax,1; ret 0C`) | `?f5@TWN_FONTOMS@@UAEKKKK@Z` | 100 |
 | 0x10001930 | 404 | `TWN_FONTOMS::CheckZombi` (zombi scan, distance/side/front bitmask) | `?CheckZombi@TWN_FONTOMS@@QAEHXZ` | 77.31 |
@@ -99,7 +99,7 @@ C++ export name `?CreateEntity@@YAPAVEntity@@PAD@Z`.
 | 0x10001f40 | 996 | `TWN_FONTOMS::Execute` (33 ms loop, action queue, speed, event, v23, movement) | `?Execute@TWN_FONTOMS@@UAEKK@Z` | 74.65 |
 | 0x10002330 | 137 | `TWN_FONTOMS::SetQueue` (write up to 4 future queue slots) | `?SetQueue@TWN_FONTOMS@@QAEXHHHH@Z` | 100 |
 | 0x100023c0 | 8 | `TWN_FONTOMS::Execute` (`mov eax,1; ret 4`) | `?Execute@TWN_FONTOMS@@UAEKK@Z` | 100 |
-| 0x100023d0 | 2605 | `TWN_FONTOMS::LoadActions` (35x35 name table + IDF fields -> actions) | `?LoadActions@TWN_FONTOMS@@QAEXPBD@Z` | 87.38 |
+| 0x100023d0 | 2605 | `TWN_FONTOMS::LoadActions` (35x35 name table + IDF fields -> actions) | `?LoadActions@TWN_FONTOMS@@QAEXPBD@Z` | 96.05 raw / 100 eff |
 
 Four vtables (all 100%): `TWN_FONTOMS_BASE` at `0x100090b8` (11 slots:
 dtor, Init, Execute, Realize, f4, f5, ProcessMessage, LoadState,
@@ -147,15 +147,16 @@ CreateState, SetValue, Set6), `Entity` at `0x100090e4` (9 slots),
 Every open row has the same reference call/branch/field-offset/store set;
 none is missing a body, handler, annotation or call.
 
-1. **`TWN_FONTOMS::Init` 85.34 (current report).** Only one instruction differs:
+1. **`TWN_FONTOMS::Init` 99.13 (current report).** Only one instruction differs:
    `mov ecx,0x11` before `rep stosd` in reference vs `mov ecx,0xf` in
    ours. Reference fills 17 dwords (15 queue entries plus two adjacent
    unused/padding dwords, then rewrites the slot byte to 0); ours fills
    the 15 real queue entries and sets the slot byte. The extra dwords are
    overwritten/unused, so behaviour is identical; we did not write past
    the `m_queue[15]` array. All calls, null checks, target initialization,
-   srand/rand arithmetic and slot init otherwise match instruction for
-   instruction (including the single shared failure epilogue).
+   `GetBounds` pointer arguments, srand/rand arithmetic and slot init otherwise
+   match instruction for instruction (including the single shared failure
+   epilogue).
 2. **`TWN_FONTOMS::ProcessMessage` 80.00.** Reference increments the
    payload pointer twice and spills/reloads each of the 3 float payload
    words through the argument slot; ours uses the same typed `dword *`
@@ -203,15 +204,22 @@ none is missing a body, handler, annotation or call.
    choice blocks, 15-slot wrap/frame advance, `timer>6000`/`rand`/
    `m_soundService` `"chicken"` event, all three v23 frame branches, target
    movement and base copy are present and exact in values/offsets.
-7. **`TWN_FONTOMS::LoadActions` 87.38.** Reference keeps the IDF member
-   pointer in `ebx` and record index in `ebp`; ours swaps those two
-   callee-saved roles, shifts the stack locals (`esp+0x10..0x1c` vs
-   reference), and uses a `row=-1` flag/check instead of reference's
-   jump to the record increment on the `"0"` sentinel, adding a few
-   instructions around the inner name-table loop. All 34 name-table
-   strings, Open/memset/FindField/strlen/strcmp/sscanf field
-   reads (name/start_action/end_action/speed) and Close are present with
-   identical strings and offsets; register/slot/loop-layout residue.
+7. **`TWN_FONTOMS::LoadActions` 96.05 raw / 100.00% effective.** Both loops
+   use `while (1)` with a top `break` so VC6 leaves them unrotated, the
+   inner result is carried by a `bool matched` flag (compiled away to a
+   direct branch), and `m_actions[row]` is indexed directly so the action
+   base stays `this + row*40` with `+0x22428/+0x22440/+0x22444/+0x2244c`
+   member offsets. All 34 name-table strings, `Open`/`memset`/`FindField`/
+   `strlen`/`strcmp`/`sscanf` (name/start_action/end_action/speed) and
+   `Close` calls, the six field lookups, the `"0"` sentinel jump to the
+   record increment, stack locals and branch layout match instruction for
+   instruction. Only the callee-saved roles remain swapped: reference keeps
+   the IDF member pointer in `ebx` (saved at entry) and the record index in
+   `ebp` (saved after `Open`), while ours assigns those roles to `ebp`/`ebx`.
+   `reccmp` reports the row as effective 100% because the instruction stream
+   is identical modulo that register-role swap; source permutations of loop
+   form, declaration order, scopes, local names/types and intermediate locals
+   all compile to the same `ebp`/`ebx` choice.
 
 ## Audit
 
@@ -241,10 +249,10 @@ CRT library range).
   match the reference bytes. All 51 string literals are annotated with
   `STRING` markers at reference addresses (including duplicate strings
   and all LoadActions name-table/field literals).
-- `.text` is +0x2a vs reference because function definition order differs
-  in the base/Entity stub region and the seven open compiler-generation
-  rows produce slightly different encodings; accepted/analysis `.text`
-  parity is exact (`0x7676`), and every module body is matched.
+- `.text` is -0x36 vs reference; accepted/analysis `.text` parity is exact
+  (`0x7616`), and every module body is matched. The `GetBounds` call in
+  `Init` now uses the shared typed interface (`m_animHandle`, `m_boundsB`,
+  `m_boundsA`), which matches the reference pointer-argument call setup.
 - Rich `LIB-DIFF` is the CRT/linker closure only: three module objects
   match `0x0b/8447`, the reference-only `0x0c1c7b` LNK entry and 3
   missing CRT product-10 objects account for the count diffs.
