@@ -213,8 +213,31 @@ Current open rows (17), `Accuracy` per row:
     (`item`/loop index swap); timer/reclaim logic matches.
 13. `CANNON_LIGHT::Launch` **90.91** - aggregate copy/address scheduling;
     all node/color/velocity/timer stores match.
-14. `CANNON::CalculateAllSkills` **92.49** - temporary stack slots for skill
-    returns/min compare; formulas/clamps match.
+14. `CANNON::CalculateAllSkills` **92.49** - REA IDA (`ref/rea/ida/CANNON/asm/10004B40.asm`,
+    0x10004b40, 0x245 bytes) confirms the complete body, both catch funclets
+    and every statement/formula/clamp; the canonical name is also the log
+    string `"CANNON::CalculateAllSkills()"`. The reference body has no named
+    locals besides catch `exceptionCode`: frame map is `-0x10` saved esp,
+    `-0x14` **unaccessed**, `-0x18` catch `exceptionCode`, `-0x1c` `throw 0`
+    temp, `-0x20` **unaccessed** frame slack, `-0x24`/`-0x28`/`-0x2c`/`-0x30`
+    the four compiler conversion temps (accuracy, reload, minReload, penalty).
+    Compiler-source check: C1XX emits locals in `(scope, name-hash bucket)`
+    order and C2 `/Od` reserves a frame home even for unreferenced locals
+    (`c1xx/declarations/hash_scope_emit_il.c`,
+    `c2/frame/stack_frame_layout_pass.c`; probes
+    `c1-od-locals-in-name-hash-order`, `c1-od-locals-in-declaration-order-when-the-hash-agrees`).
+    A clean direct-expression variant with no named locals compiles the body
+    to the reference's exact instruction sequence/size (same 0x1f7 body, same
+    catch funclets) except every stack offset is shifted by 4 bytes: it gives
+    `-0x14` catch, `-0x18` throw temp, `-0x1c` slack, `-0x20..-0x2c` temps,
+    frame `0x20` (92.06%). The missing reference slot at `-0x14` is one
+    unaccessed outer/try-scope source local declared before catch; adding it
+    would reproduce the reference frame `0x24` and exact offsets, but is a
+    forbidden dead/dummy-local hack. The current named-local source keeps the
+    reference frame `0x24` and scores slightly higher (92.49); its extra
+    `coordination` local store and slot permutation are the only differences.
+    Functional identity is complete; residue is the compiler/source-shape
+    slot layout only.
 15. `CANNON::LoadCannon` **98.57** - the reference stores the `FindItemIndex`
     result into a local (`ammoIndex` at `-0x14`), which is now restored; the
     only remaining diff is the frame size (`sub esp, 0x18` vs `0x14`): one
