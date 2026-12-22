@@ -504,33 +504,33 @@ int DAMAGE::FindFreeStain()
 {
     try
     {
-        UINT i;
+        UINT freeSlot;
         if (m_render.m_stainCount < 16)
         {
-            i = 0;
-            for (; i < 16; ++i)
+            freeSlot = 0;
+            for (; freeSlot < 16; ++freeSlot)
             {
-                if (!(m_stains[i].m_state & 0x80000000))
+                if (!(m_stains[freeSlot].m_state & 0x80000000))
                     break;
             }
-            m_stains[i].m_group = m_render.m_stainCount;
-            m_stains[i].m_state = 0;
-            return i;
+            m_stains[freeSlot].m_group = m_render.m_stainCount;
+            m_stains[freeSlot].m_state = 0;
+            return freeSlot;
         }
 
-        UINT best = 0;
+        UINT longest = 0;
         float maxElapsed = m_stains[0].m_elapsed;
         for (UINT j = 1; j < 16; ++j)
         {
             if (m_stains[j].m_elapsed > maxElapsed)
             {
                 maxElapsed = m_stains[j].m_elapsed;
-                best = j;
+                longest = j;
             }
         }
-        if (0.6f * m_stains[best].m_duration > m_stains[best].m_elapsed)
+        if (0.6f * m_stains[longest].m_duration > m_stains[longest].m_elapsed)
             return -1;
-        return best;
+        return longest;
     }
     catch (int e)
     {
