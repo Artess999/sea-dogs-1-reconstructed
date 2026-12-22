@@ -1,20 +1,19 @@
 # Lightning - procedural lightning strike entity
 
-Status: **IN PROGRESS** (2026-12-15). First pass done: **20/20** catalogued
+Status: **IN PROGRESS** (2026-12-22). First pass done: **20/20** catalogued
 module bodies implemented and matched, `datacmp` 0 variables / 0 issues,
 `verexp` empty, all three vtables 100%, Rich `COMPILER-MATCH` (identical
-entries and counts), PE audit clean in the module range. Sixteen functions and
-all three tables are exact; the four open rows are compiler scheduling /
-stack-slot / register tie-breaks (`LIGHTNING::Realize` 91.72,
-`LIGHTNING::GenerateStrike` 43.32, `LIGHTNING::AddSegment` 44.48,
-`LIGHTNING::DrawThunder` 84.39), with every reference call, field store,
-constant, loop and branch present.
+entries and counts), PE audit clean in the module range. Seventeen functions
+and all three tables are exact; the three open rows are compiler scheduling /
+stack-slot / register tie-breaks (`LIGHTNING::GenerateStrike` 43.32,
+`LIGHTNING::AddSegment` 44.48, `LIGHTNING::DrawThunder` 84.39), with every
+reference call, field store, constant, loop and branch present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.20%**, Progress **93.20%**, Implemented 20/20 |
+| `reccmp --nolib` | Accuracy **93.61%**, Progress **93.61%**, Implemented 20/20 |
 | `datacmp --all` | 0 variables, 0 issues (no module globals; the two `.data` literals match bytes and offsets) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% (`0x10007098`, `0x100070c4`, `0x100070e8`) |
@@ -65,8 +64,8 @@ because it is in the module class).
 | 0x10001180 | 30 | derived scalar deleting destructor (calls `~LIGHTNING`, deletes if bit 1) | `??_GLIGHTNING@@UAEPAXI@Z` | 100 |
 | 0x100011a0 | 42 | `LIGHTNING::~LIGHTNING`: release `m_handle` through service v39 | `??1LIGHTNING@@UAE@XZ` | 100 |
 | 0x100011d0 | 329 | `LIGHTNING::Init`: two services (context 2/3), two view lookups, `lightning.tf`, quad reset, fields | `?Init@LIGHTNING@@UAEKPAX@Z` | 100 |
-| 0x10001320 | 220 | `LIGHTNING::Realize`: 5-10 s timer, `srand(GetTickCount())`, reset, `GenerateStrike`, activate | `?Realize@LIGHTNING@@UAEKK@Z` | 100 |
-| 0x10001400 | 598 | `LIGHTNING::f4`: boss/thunder timer, progress/life, quad handle/position/scale, mesh/state draws | `?f4@LIGHTNING@@UAEKKK@Z` | 91.72 |
+| 0x10001320 | 220 | `LIGHTNING::Execute`: 5-10 s timer, `srand(GetTickCount())`, reset, `GenerateStrike`, activate | `?Execute@LIGHTNING@@UAEKK@Z` | 100 |
+| 0x10001400 | 598 | `LIGHTNING::Realize`: boss/thunder timer, progress/life, quad handle/position/scale, mesh/state draws | `?Realize@LIGHTNING@@UAEJKJ@Z` | 100 |
 | 0x10001660 | 896 | `LIGHTNING::GenerateStrike`: main bolt chain + 2-5 x 2-5 branch chains through `AddSegment` | `?GenerateStrike@LIGHTNING@@QAEXXZ` | 43.32 |
 | 0x100019e0 | 1575 | `LIGHTNING::AddSegment`: clamp, 8 vertices / 4 texture triangles, cursors, path point | `?AddSegment@LIGHTNING@@QAEXUVEC3@@0@Z` | 44.48 |
 | 0x10002010 | 562 | `LIGHTNING::DrawThunder`: four render states, two 3-vertex flash triangles via v12, restore states | `?DrawThunder@LIGHTNING@@QAEKK@Z` | 84.75 |
@@ -133,11 +132,11 @@ position at `+0x00`, unused pad at `+0x0C`, `u/v` at `+0x18/+0x1C`, colours
   checked non-null. Sets `m_flags=9`, loads `"lightning.tf"` via service v06
   (must be > 0), reloads `v75(0)`, resets `m_quad` (identity upper 3x3) and
   zeroes cursors/counters/flags, `m_handle=-1`. Returns 1.
-- **Realize**: if inactive, `m_timer += delta`; when `m_timer >
+- **Execute**: if inactive, `m_timer += delta`; when `m_timer >
   rand()*3000/32767 + 5000`, calls `srand(GetTickCount())`, resets quad and
   all storm state (including `m_life=5`), calls `GenerateStrike()` and sets
   `m_active=1`. Returns 0.
-- **f4**: if inactive returns -1. If `m_thunder`: timer path at `>=`
+- **Realize**: if inactive returns -1. If `m_thunder`: timer path at `>=`
   threshold emits `m_sound->v01("thunder", 0, 0)` and clears visible/thunder/
   active/timer, returns 1. Otherwise on nonzero delta advances progress by 2;
   at `>= pointCount` clamps and decrements life, calling `DrawThunder(1)`
@@ -178,24 +177,15 @@ accepted size equals the reference `0x8df` (three vtables at
 `0x10007098/0x100070c4/0x100070e8` plus the 16 float constants
 `0x10007114..0x10007153`); analysis is `0x8ff` due to the debug directory.
 Target flags are the default `/ML /W3 /O2 /GX-` plus `/Ow`; `/Ow` closed the
-effective `Init` row and raised `f4` 89.35 -> 91.72 (overall 92.59 -> 93.21
-before the final source shaping). Rich entries are identical including counts:
+effective `Init` row and raised `Realize` 89.35 -> 91.72 (overall 92.59 ->
+93.21 before the final source shaping). Rich entries are identical including counts:
 `0x10000` x39, `0x420ff` (LNK 5.12 x1), `0xa1fe8` (C 8168 x40), `0xb1fe8` (C++
 8168 x3), `0xb20ff` (C++ 8447 x2 = two module TUs), `0xe1c83` (MASM x10),
 `0x131f62` (LINK x3).
 
 ## Residues
 
-1. **`LIGHTNING::f4` 91.72 (598-byte reference body).** All service calls
-   (`v01("thunder")`, v38/v39/v40, v35(`m_quad`), v27 states, v13(`m_mesh`)),
-   quad fields, mesh progress stores and life/event branches are present. The
-   remaining diff is the `if (delta)` progress/life block: the reference keeps
-   the new progress in `ecx` and compares before storing (ours loads
-   `pointCount` earlier and uses `eax`), the life branch is laid out with
-   `cmp/jle` in the opposite order, and the quad position/scale copy schedule
-   around `m_quadVisible` differs by a few instructions. No missing call,
-   store or branch.
-2. **`LIGHTNING::GenerateStrike` 43.32 (896-byte reference body).** All
+1. **`LIGHTNING::GenerateStrike` 43.32 (896-byte reference body).** All
    random draws, `sin`/`cos`, the main chain loop, outer/inner branch loops,
    both `AddSegment` call blocks and the final mesh descriptor stores are
    present. Reference keeps three copies of `-half` (`var_34/var_30/var_2C`)
@@ -204,7 +194,7 @@ before the final source shaping). Rich entries are identical including counts:
    the negative-temp/subtract order differently. Every reference constant,
    call and store has a counterpart; this is a compiler CSE/stack-slot/
    operand-order residue, not missing logic.
-3. **`LIGHTNING::AddSegment` 44.48 (1575-byte reference body).** All eight
+2. **`LIGHTNING::AddSegment` 44.48 (1575-byte reference body).** All eight
    vertex records (7 fields each), four triangle records, both cursor
    increments and the path point store are present and use the same
    repeated `m_vertices[m_vertexCursor]` addressing (the reference reloads
@@ -214,17 +204,17 @@ before the final source shaping). Rich entries are identical including counts:
    without those spills (1488 bytes, 87 bytes shorter), so the remaining
    difference is x87 spill/scheduling and frame shape, not a missing store,
    triangle, constant or cursor update.
-4. **`LIGHTNING::DrawThunder` 84.75 (562-byte reference body).** All four
+3. **`LIGHTNING::DrawThunder` 84.39 (562-byte reference body).** All four
    initial v27 states, both v12 triangle submissions, the two final v27 states
    and the returned `v27(0x1B,0)` value match. The only diff is instruction
    order: the reference writes each vertex's colour pair before its
    `fild`/coordinate loads and schedules the push/texture load around them;
    ours schedules the colour stores two instructions later (same stack
    offsets/values). Register roles and tail match; no missing call or store.
-5. **`Init` raw 100.00 effective 100**; `LIGHTNING_BASE::Init` is raw 100.00
+4. **`Init` raw 100.00 effective 100**; `LIGHTNING_BASE::Init` is raw 100.00
    (no `*` marker after `/Ow`), all other base/Entity/destructor rows exact.
-6. **Diagnostics outside acceptance.** `.text` is `0x5272` against `0x52e2`
-   (0x70 short: f4/f4 helpers/Generate/AddSegment/Draw sizes account for it),
+5. **Diagnostics outside acceptance.** `.text` is `0x5272` against `0x52e2`
+   (0x70 short: Generate/AddSegment/Draw sizes account for it),
    `.reloc` `0x5c2` against `0x5c0`; `.rdata` accepted and `.data` sizes
    match; analysis `.rdata` is +0x20 from the debug directory. Rich is
    `COMPILER-MATCH`, full 7-entry set and counts identical.

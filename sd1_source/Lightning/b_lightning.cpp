@@ -113,18 +113,12 @@ long LIGHTNING::Realize(dword delta, long)
         m_progress += 2;
         if (m_progress >= m_pointCount)
         {
-            int remainingLife = m_life - 1;
             m_progress = m_pointCount;
-            m_life = remainingLife;
-            if (remainingLife <= 2)
-            {
-                if (remainingLife > 0)
-                    DrawThunder(0);
-            }
-            else
-            {
+            int remainingLife = --m_life;
+            if (remainingLife > 2)
                 DrawThunder(1);
-            }
+            else if (remainingLife > 0)
+                DrawThunder(0);
             if (m_life <= 0)
             {
                 if (m_handle >= 0)
