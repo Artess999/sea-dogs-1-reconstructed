@@ -27,15 +27,15 @@ void CSmoke::Init(float x, float y, float z, int duration, float *matrix, long f
     float offsetY = y - matrix[13];
     float offsetZ = z - matrix[14];
 
-    m_active = 1;
-    m_size = 0.3f;
-    m_parity = (byte)(flags & 1);
-    m_countdown = countdown;
-
     float localX = offsetY * matrix[1];
     localX += offsetZ * matrix[2];
     localX += offsetX * matrix[0];
     m_localX = localX;
+
+    m_active = 1;
+    m_size = 0.3f;
+    m_parity = (byte)(flags & 1);
+    m_countdown = countdown;
 
     float localY = offsetX * matrix[4];
     localY += offsetY * matrix[5];
