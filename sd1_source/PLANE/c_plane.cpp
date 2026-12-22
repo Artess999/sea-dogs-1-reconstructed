@@ -814,114 +814,126 @@ float PLANE::GetFleetRatio()
 
 int PLANE::UpdateTactics()
 {
-    int i, j;
-    if (!m_currentShip)
-        return 0;
-    m_hostileTargetCursor = -1;
-    float ratio = GetFleetRatio();
-    switch (m_command.m_mode)
+    int i, j, side;
+    int result = (int)m_currentShip;
+    if (result)
     {
-        case -1:
-        case 0:
-        case 1:
-        case 8:
+        m_hostileTargetCursor = -1;
+        float ratio = GetFleetRatio();
+        switch (m_command.m_mode)
+        {
+            case -1:
+            case 0:
+            case 1:
+            case 8:
+                for (i = 0; i < m_count; ++i)
+                {
+                    PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(m_records[i].m_id);
+                    if (!entity)
+                        continue;
+                    PLANE_SHIP *ship = entity->m_ship;
+                    if (!ship)
+                        continue;
+                    if (ship->m_shipCategory == 2
+                        && (!IsHostile(m_currentId, m_records[i].m_id) || m_command.m_mode == 1))
+                    {
+                        m_records[i].m_flags |= 2;
+                    }
+                }
+                break;
+            case 3:
+            case 4:
+                for (i = 0; i < m_count; ++i)
+                {
+                    PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(m_records[i].m_id);
+                    if (!entity)
+                        continue;
+                    PLANE_SHIP *ship = entity->m_ship;
+                    if (!ship)
+                        continue;
+                    if (ship->m_side == m_command.m_target && ship->m_crewCur > m_currentShip->m_crewCur)
+                    {
+                        for (j = 0; j < m_count; ++j)
+                        {
+                            if (m_records[j].m_id == m_records[i].m_id)
+                                continue;
+                            PLANE_ENTITY *otherEntity = (PLANE_ENTITY *)m_api->GetEntity(m_records[j].m_id);
+                            if (!otherEntity)
+                                continue;
+                            PLANE_SHIP *otherShip = otherEntity->m_ship;
+                            if (!otherShip)
+                                continue;
+                            if (otherShip->m_side == m_command.m_target && otherShip->m_shipClass != 7)
+                            {
+                                SetShipOrder(m_records[i].m_id, 10, (dword *)&m_currentId);
+                                break;
+                            }
+                        }
+                        break;
+                    }
+                }
+                break;
+            default:
+                break;
+        }
+        if (m_command.m_mode == 9)
+        {
             for (i = 0; i < m_count; ++i)
             {
-                PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(m_records[i].m_id);
-                if (!entity)
-                    continue;
-                PLANE_SHIP *ship = entity->m_ship;
-                if (!ship)
-                    continue;
-                if (ship->m_shipCategory == 2 && (!IsHostile(m_currentId, m_records[i].m_id) || m_command.m_mode == 1))
+                if (m_records[i].m_id != m_currentId && !IsOwnShip(m_records[i].m_id))
                 {
-                    m_records[i].m_flags |= 2;
+                    m_records[i].m_flags = 0;
+                    m_records[i].m_extCmd = -1;
+                    ChooseShipOrder(i);
                 }
             }
-            break;
-        case 3:
-        case 4:
+        }
+        else
+        {
+            int limit = (int)m_currentShip->m_reputationScore;
             for (i = 0; i < m_count; ++i)
             {
-                PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(m_records[i].m_id);
-                if (!entity)
-                    continue;
-                PLANE_SHIP *ship = entity->m_ship;
-                if (!ship)
-                    continue;
-                if (ship->m_side == m_command.m_target && ship->m_crewCur > m_currentShip->m_crewCur)
+                if (m_records[i].m_id != m_currentId && !IsOwnShip(m_records[i].m_id))
                 {
-                    for (j = 0; j < m_count; ++j)
+                    PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(m_records[i].m_id);
+                    if (!entity)
+                        continue;
+                    PLANE_SHIP *ship = entity->m_ship;
+                    if (!ship)
+                        continue;
+                    side = m_sideFlags[ship->m_side];
+                    if (m_command.m_mode != 1)
                     {
-                        if (m_records[j].m_id == m_records[i].m_id)
-                            continue;
-                        PLANE_ENTITY *otherEntity = (PLANE_ENTITY *)m_api->GetEntity(m_records[j].m_id);
-                        if (!otherEntity)
-                            continue;
-                        PLANE_SHIP *otherShip = otherEntity->m_ship;
-                        if (!otherShip)
-                            continue;
-                        if (otherShip->m_side == m_command.m_target && otherShip->m_shipClass != 7)
+                        switch (side)
                         {
-                            SetShipOrder(m_records[i].m_id, 10, (dword *)&m_currentId);
-                            break;
+                            case 0:
+                                if (side == 0 && ratio < 0.9f && limit < -5)
+                                    SetShipOrder(m_records[i].m_id, 5, (dword *)&m_currentId);
+                                break;
+                            case 1:
+                                continue;
                         }
                     }
-                    break;
-                }
-            }
-            break;
-        default:
-            break;
-    }
-    if (m_command.m_mode == 9)
-    {
-        for (i = 0; i < m_count; ++i)
-        {
-            if (m_records[i].m_id != m_currentId && !IsOwnShip(m_records[i].m_id))
-            {
-                m_records[i].m_flags = 0;
-                m_records[i].m_extCmd = -1;
-                ChooseShipOrder(i);
-            }
-        }
-    }
-    else
-    {
-        int limit = (int)m_currentShip->m_reputationScore;
-        for (i = 0; i < m_count; ++i)
-        {
-            if (m_records[i].m_id != m_currentId && !IsOwnShip(m_records[i].m_id))
-            {
-                PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(m_records[i].m_id);
-                if (!entity)
-                    continue;
-                PLANE_SHIP *ship = entity->m_ship;
-                if (!ship)
-                    continue;
-                int side = m_sideFlags[ship->m_side];
-                if (m_command.m_mode != 1 && side == 0 && ratio < 0.9f && limit < -5)
-                {
-                    SetShipOrder(m_records[i].m_id, 5, (dword *)&m_currentId);
                 }
             }
         }
-    }
-    for (i = 0; i < m_count; ++i)
-    {
-        if (IsHostile(m_currentId, m_records[i].m_id))
+        for (i = 0; i < m_count; ++i)
         {
-            if (!(m_records[i].m_flags & 2))
-                ChooseShipOrder(i);
+            if (IsHostile(m_currentId, m_records[i].m_id))
+            {
+                if (!(m_records[i].m_flags & 2))
+                    ChooseShipOrder(i);
+            }
+            else if (m_records[i].m_id != m_currentId)
+            {
+                m_records[i].m_extCmd = 7;
+                m_records[i].m_extArg = m_currentId;
+            }
         }
-        else if (m_records[i].m_id != m_currentId)
-        {
-            m_records[i].m_extCmd = 7;
-            m_records[i].m_extArg = m_currentId;
-        }
+        m_active = 0;
+        result = ProcessEngagements();
     }
-    m_active = 0;
-    return ProcessEngagements();
+    return result;
 }
 
 dword PLANE::ProcessMessage(LPBYTE pData)

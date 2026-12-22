@@ -3,16 +3,16 @@
 Status: **IN PROGRESS** (2026-12-22). First pass done: **43/43**
 catalogued module bodies implemented and matched, `datacmp` 26 variables / 0
 issues, `verexp` empty, all four vtables 100%, PE audit clean in the module
-range. Thirty-two rows are raw-exact; `HandleCommand2000` is effective 100.00*
+range. Thirty-three rows are raw-exact; `HandleCommand2000` is effective 100.00*
 (raw 90.20, only temporary-register names differ in the switch case bodies).
-Ten rows remain compiler stack/scheduling/register tie-breaks, with every
+Nine rows remain compiler stack/scheduling/register tie-breaks, with every
 reference call, field store, constant and branch present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.51%**, Progress **93.51%**, Implemented 43/43 (10 rows effective below 100) |
+| `reccmp --nolib` | Accuracy **93.68%**, Progress **93.68%**, Implemented 43/43 (9 rows effective below 100) |
 | `datacmp --all` | 26 variables, 0 issues (real module data and dead reference data all MATCH) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | 4 tables, 100%: `0x1000a0b0` `PLANE_BASE`, `0x1000a0dc` `Entity`, `0x1000a100` `PLANE_IDF`, `0x1000a108` `PLANE` |
@@ -89,14 +89,14 @@ compiler allocation/order/scheduling. Exact per-row evidence from reccmp diffs:
 | 0x10002970 | 72.94 | `PLANE::UpdateFleetOrders` | register/stack allocation differs (ref `ebx=index`, `best` on stack; ours `ebx=best`, index spilled); consequently count/max/sum stack offsets are shifted by one 4-byte slot and loop pointer/count registers differ; condition and ratio operand order match. |
 | 0x10002d10 | 90.20 raw / 100* eff | `PLANE::HandleCommand2000` | only temp register choice in `switch` case bodies (`mov ecx,[ecx]` vs `mov edx,[ecx]`); effective 100*. |
 | 0x10002db0 | 52.56 | `PLANE::SetShipOrder` | callee-saved allocation swap: ref `esi=this`, `edi=record base`, `ebp=id/orderArg`, `ebx=cmd`; ours `edi=this`, `esi=record base/id`, `ebp=orderArg`, `ebx=cmd`; all branches/calls/case order match. |
-| 0x10003150 | 92.87 | `PLANE::UpdateTactics` | early `!m_16C_ship` return emits inline `xor eax/eax; pop esi; add esp,8; ret` instead of `jz` to shared tail; reloads `this` into `ecx` before `GetFleetRatio`; else-branch loads `side` after `m_mode!=1` test instead of before; all switch/body code present. |
 | 0x100034a0 | 82.56 | `PLANE::ProcessMessage` | case 2300 has `m_count` tested twice (early guard plus loop guard) and a separate early epilogue; case 2004 hoists `mov eax,1` before store/epilogue; argument register ordering for `HandleCommand2000`/`SetShipOrder` (`lea ecx` before `mov eax` vs ref load/add order); `AddShip` arg temp `edx` vs `eax`. |
 | 0x10003860 | 50.41 | `PLANE::IsHostile` | callee-saved allocation swap for `this`/`shipA` (`esi`/`edi` roles swapped); branch/return-value structure now matches (single shared return-1/return-0 paths), all calls/field tests same. |
 
 Rows at 100 include constructors/destructors and Entity stubs, every
 `PLANE_IDF` method, `PLANE::Init`, `PLANE::TickRecords`,
 `UpdateAmmoSelection`, `ProcessEngagements`, `UpdateShipEffects`, `Realize`,
-`GetFleetRatio`, `AddShip`, `IsOwnShip`, `PLANE_SHIP::GetSlot`, all four
+`GetFleetRatio`, `UpdateTactics`, `AddShip`, `IsOwnShip`,
+`PLANE_SHIP::GetSlot`, all four
 vtables and `CreateEntity`.
 
 ## Missing CRT code closure restored (2026-12-18)
