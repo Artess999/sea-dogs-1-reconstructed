@@ -94,13 +94,12 @@ dword BLOOD::Spawn(dword index, dword targetId)
     BLOOD_FRAME *frameRecord;
     BLOOD_NODE *targetNode;
     long modelId;
-    long frameCount;
     long frameIndex;
 
     apiResult = m_api->GetEntity(targetId);
-    if (apiResult)
+    targetNode = (BLOOD_NODE *)apiResult;
+    if (targetNode)
     {
-        targetNode = (BLOOD_NODE *)apiResult;
         modelId = (long)targetNode->m_texture;
 
         if (modelId >= 0)
@@ -111,7 +110,6 @@ dword BLOOD::Spawn(dword index, dword targetId)
 
             if ((long)apiResult > 0)
             {
-                frameCount = (long)apiResult;
                 frameIndex = 0;
 
                 for (;;)
@@ -122,176 +120,127 @@ dword BLOOD::Spawn(dword index, dword targetId)
                     {
                         if (_strcmpi(frameRecord->name, "sab2") == 0)
                         {
-                            // Sequential product evaluation matches the
-                            // reference's x87 operand and add order.
+                            // Accumulate each product through a temporary in
+                            // the reference's x87 operand and add order.
                             float sum;
                             float product;
                             product = frameRecord->matrix[3];
-                            product = product * targetNode->matrix[12];
-                            sum = product;
+                            sum = product * targetNode->matrix[12];
                             product = frameRecord->matrix[0];
-                            product = product * targetNode->matrix[0];
-                            sum = sum + product;
+                            sum = sum + product * targetNode->matrix[0];
                             product = frameRecord->matrix[2];
-                            product = product * targetNode->matrix[8];
-                            sum = sum + product;
+                            sum = sum + product * targetNode->matrix[8];
                             product = targetNode->matrix[4];
-                            product = product * frameRecord->matrix[1];
-                            sum = sum + product;
+                            sum = sum + product * frameRecord->matrix[1];
                             combinedMatrix[0] = sum;
                             product = targetNode->matrix[9];
-                            product = product * frameRecord->matrix[2];
-                            sum = product;
+                            sum = product * frameRecord->matrix[2];
                             product = targetNode->matrix[13];
-                            product = product * frameRecord->matrix[3];
-                            sum = sum + product;
+                            sum = sum + product * frameRecord->matrix[3];
                             product = frameRecord->matrix[1];
-                            product = product * targetNode->matrix[5];
-                            sum = sum + product;
+                            sum = sum + product * targetNode->matrix[5];
                             product = frameRecord->matrix[0];
-                            product = product * targetNode->matrix[1];
-                            sum = sum + product;
+                            sum = sum + product * targetNode->matrix[1];
                             combinedMatrix[1] = sum;
                             product = frameRecord->matrix[3];
-                            product = product * targetNode->matrix[14];
-                            sum = product;
+                            sum = product * targetNode->matrix[14];
                             product = targetNode->matrix[10];
-                            product = product * frameRecord->matrix[2];
-                            sum = sum + product;
+                            sum = sum + product * frameRecord->matrix[2];
                             product = frameRecord->matrix[0];
-                            product = product * targetNode->matrix[2];
-                            sum = sum + product;
+                            sum = sum + product * targetNode->matrix[2];
                             product = targetNode->matrix[6];
-                            product = product * frameRecord->matrix[1];
-                            sum = sum + product;
+                            sum = sum + product * frameRecord->matrix[1];
                             combinedMatrix[2] = sum;
                             combinedMatrix[3] = 0.0f;
                             product = frameRecord->matrix[6];
-                            product = product * targetNode->matrix[8];
-                            sum = product;
+                            sum = product * targetNode->matrix[8];
                             product = frameRecord->matrix[5];
-                            product = product * targetNode->matrix[4];
-                            sum = sum + product;
+                            sum = sum + product * targetNode->matrix[4];
                             product = frameRecord->matrix[4];
-                            product = product * targetNode->matrix[0];
-                            sum = sum + product;
+                            sum = sum + product * targetNode->matrix[0];
                             product = targetNode->matrix[12];
-                            product = product * frameRecord->matrix[7];
-                            sum = sum + product;
+                            sum = sum + product * frameRecord->matrix[7];
                             combinedMatrix[4] = sum;
                             product = frameRecord->matrix[5];
-                            product = product * targetNode->matrix[5];
-                            sum = product;
+                            sum = product * targetNode->matrix[5];
                             product = targetNode->matrix[13];
-                            product = product * frameRecord->matrix[7];
-                            sum = sum + product;
+                            sum = sum + product * frameRecord->matrix[7];
                             product = targetNode->matrix[9];
-                            product = product * frameRecord->matrix[6];
-                            sum = sum + product;
+                            sum = sum + product * frameRecord->matrix[6];
                             product = frameRecord->matrix[4];
-                            product = product * targetNode->matrix[1];
-                            sum = sum + product;
+                            sum = sum + product * targetNode->matrix[1];
                             combinedMatrix[5] = sum;
                             product = targetNode->matrix[6];
-                            product = product * frameRecord->matrix[5];
-                            sum = product;
+                            sum = product * frameRecord->matrix[5];
                             product = frameRecord->matrix[4];
-                            product = product * targetNode->matrix[2];
-                            sum = sum + product;
+                            sum = sum + product * targetNode->matrix[2];
                             product = targetNode->matrix[14];
-                            product = product * frameRecord->matrix[7];
-                            sum = sum + product;
+                            sum = sum + product * frameRecord->matrix[7];
                             product = targetNode->matrix[10];
-                            product = product * frameRecord->matrix[6];
-                            sum = sum + product;
+                            sum = sum + product * frameRecord->matrix[6];
                             combinedMatrix[6] = sum;
                             combinedMatrix[7] = 0.0f;
                             product = frameRecord->matrix[9];
-                            product = product * targetNode->matrix[4];
-                            sum = product;
+                            sum = product * targetNode->matrix[4];
                             product = frameRecord->matrix[11];
-                            product = product * targetNode->matrix[12];
-                            sum = sum + product;
+                            sum = sum + product * targetNode->matrix[12];
                             product = targetNode->matrix[0];
-                            product = product * frameRecord->matrix[8];
-                            sum = sum + product;
+                            sum = sum + product * frameRecord->matrix[8];
                             product = frameRecord->matrix[10];
-                            product = product * targetNode->matrix[8];
-                            sum = sum + product;
+                            sum = sum + product * targetNode->matrix[8];
                             combinedMatrix[8] = sum;
                             product = targetNode->matrix[13];
-                            product = product * frameRecord->matrix[11];
-                            sum = product;
+                            sum = product * frameRecord->matrix[11];
                             product = targetNode->matrix[9];
-                            product = product * frameRecord->matrix[10];
-                            sum = sum + product;
+                            sum = sum + product * frameRecord->matrix[10];
                             product = frameRecord->matrix[9];
-                            product = product * targetNode->matrix[5];
-                            sum = sum + product;
+                            sum = sum + product * targetNode->matrix[5];
                             product = targetNode->matrix[1];
-                            product = product * frameRecord->matrix[8];
-                            sum = sum + product;
+                            sum = sum + product * frameRecord->matrix[8];
                             combinedMatrix[9] = sum;
                             product = frameRecord->matrix[11];
-                            product = product * targetNode->matrix[14];
-                            sum = product;
+                            sum = product * targetNode->matrix[14];
                             product = frameRecord->matrix[10];
-                            product = product * targetNode->matrix[10];
-                            sum = sum + product;
+                            sum = sum + product * targetNode->matrix[10];
                             product = frameRecord->matrix[9];
-                            product = product * targetNode->matrix[6];
-                            sum = sum + product;
+                            sum = sum + product * targetNode->matrix[6];
                             product = frameRecord->matrix[8];
-                            product = product * targetNode->matrix[2];
-                            sum = sum + product;
+                            sum = sum + product * targetNode->matrix[2];
                             combinedMatrix[10] = sum;
                             combinedMatrix[11] = 0.0f;
                             product = frameRecord->matrix[13];
-                            product = product * targetNode->matrix[4];
-                            sum = product;
+                            sum = product * targetNode->matrix[4];
                             product = targetNode->matrix[0];
-                            product = product * frameRecord->matrix[12];
-                            sum = sum + product;
+                            sum = sum + product * frameRecord->matrix[12];
                             product = frameRecord->matrix[14];
-                            product = product * targetNode->matrix[8];
-                            sum = sum + product;
+                            sum = sum + product * targetNode->matrix[8];
                             sum = sum + targetNode->matrix[12];
                             combinedMatrix[12] = sum;
                             product = frameRecord->matrix[13];
-                            product = product * targetNode->matrix[5];
-                            sum = product;
+                            sum = product * targetNode->matrix[5];
                             product = frameRecord->matrix[14];
-                            product = product * targetNode->matrix[9];
-                            sum = sum + product;
+                            sum = sum + product * targetNode->matrix[9];
                             product = targetNode->matrix[1];
-                            product = product * frameRecord->matrix[12];
-                            sum = sum + product;
+                            sum = sum + product * frameRecord->matrix[12];
                             sum = sum + targetNode->matrix[13];
                             combinedMatrix[13] = sum;
                             product = frameRecord->matrix[14];
-                            product = product * targetNode->matrix[10];
-                            sum = product;
+                            sum = product * targetNode->matrix[10];
                             product = frameRecord->matrix[13];
-                            product = product * targetNode->matrix[6];
-                            sum = sum + product;
+                            sum = sum + product * targetNode->matrix[6];
                             product = frameRecord->matrix[12];
-                            product = product * targetNode->matrix[2];
-                            sum = sum + product;
+                            sum = sum + product * targetNode->matrix[2];
                             sum = sum + targetNode->matrix[14];
                             combinedMatrix[14] = sum;
                             combinedMatrix[15] = 1.0f;
-
                             m_items[index]->Spawn(combinedMatrix, frameScale, frameRecord);
                         }
                     }
 
-                    apiResult = (dword)frameCount;
-                    if (++frameIndex >= frameCount)
-                        break;
+                    if (++frameIndex >= (long)apiResult)
+                        return apiResult;
                 }
             }
         }
     }
-
-    return apiResult;
 }

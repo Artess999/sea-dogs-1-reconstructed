@@ -10,7 +10,7 @@ tie-breaks, with no statement, call or handler missing.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.02%**, Progress **97.02%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **97.17%**, Progress **97.17%**, Implemented 19/19 |
 | `datacmp --all` | 1 variable, 0 issues (`s_texture = -1`) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -54,7 +54,7 @@ inventory's 18 module bodies. Two translation units: `BLOOD.cpp` links first
 | 0x10001180 | `BLOOD::Realize` — `xor eax,eax; ret 4` | `?Realize@BLOOD@@UAEKK@Z` | 100 |
 | 0x10001190 | `BLOOD::f4` (69 B), per-item update/draw loop | `?f4@BLOOD@@UAEKKK@Z` | 100 |
 | 0x100011e0 | `BLOOD::ProcessMessage` (186 B), spawn/free-slot search | `?ProcessMessage@BLOOD@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100012a0 | `BLOOD::Spawn` (796 B), finds `"sab2"` frames and builds matrix | `?Spawn@BLOOD@@AAEKKK@Z` | 88.10 |
+| 0x100012a0 | `BLOOD::Spawn` (796 B), finds `"sab2"` frames and builds matrix | `?Spawn@BLOOD@@AAEKKK@Z` | 90.95 |
 | 0x100015c0 | `BLOOD_ITEM::BLOOD_ITEM` (13 B) | `??0BLOOD_ITEM@@QAE@XZ` | 100 |
 | 0x100015d0 | BLOOD_ITEM scalar deleting destructor (30 B) | `??_GBLOOD_ITEM@@UAEPAXI@Z` | 100 |
 | 0x100015f0 | `BLOOD_ITEM::~BLOOD_ITEM` (7 B, vptr only) | `??1BLOOD_ITEM@@UAE@XZ` | 100 |
@@ -178,17 +178,23 @@ the rest of the module's rows are unchanged. `~BLOOD` went 31.88 -> 100 and
 
 ## Residues
 
-1. **`BLOOD::Spawn` 88.10.** The matrix product is written as sequential
-   `term = left; term = term * right; acc = acc + term;` accumulation, which
-   reproduces the reference's 12 element-term order, operand load order and
-   `faddp`/`fstp` shape. Frame scan, `_strcmpi`, zero writes, `r[15] = 1`,
-   matrix build and `Spawn` call are all present. What remains is compiler
-   scheduling: the reference hoists the two argument pushes (`push esi; push
-   edx`), the call-target pointer load and two zero stores into the middle of
-   the row 8 computation, so subsequent stack-relative operands differ by 8
-   bytes (absolute addresses are identical); our local slots for `id`, `count`,
-   `scale` and `unused` are also permuted by 4 bytes and the early
-   `result` null/id checks have a different branch layout.
+1. **`BLOOD::Spawn` 90.95.** The matrix product is written as sequential
+   `product = left; sum = product * right;` accumulation, which reproduces the
+   reference's 12 element-term order, operand load/multiply order and
+   `faddp`/`fstp` shape. Testing `targetNode` after the `GetEntity` cast and
+   returning from the frame loop (`return apiResult;`) reproduces the reference
+   early branch layout (`mov edi,eax; xor ebp,ebp; cmp edi,ebp; ...`) and
+   shared epilogue without extra moves. Frame scan, `_strcmpi`, zero writes,
+   `r[15] = 1`, matrix build and `Spawn` call are all present. What remains is
+   compiler scheduling and stack-slot ordering: the reference hoists its
+   argument pushes (`push esi; push edx`), call-target pointer load and zero
+   stores into the middle of the row 8 computation, while ours keeps them
+   later; the scalar frame slots are still cyclically permuted by 4 bytes
+   (ours `apiResult` at `[P+0x10]`, `modelId` at `[P+0x14]`, `frameParam` at
+   `[P+0x18]`; reference `modelId` at `[P+0x10]`, `frameParam` at `[P+0x14]`,
+   `count` at `[P+0x18]`). No statement, call, handler or x87 operation is
+   missing; both remaining differences are VC6 scheduler/frame-layout
+   tie-breaks.
 2. **`BLOOD_ITEM::Spawn` 74.87 (current report).** All constants, four `rand()` calls, record
    stores, velocity formulas, loop count and final `m_04 = 0` are present. The
    local stack-slot order differs (reference `rand` temp, spilled `this`,
