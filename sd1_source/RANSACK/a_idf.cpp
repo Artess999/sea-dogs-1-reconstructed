@@ -36,11 +36,11 @@ int IDF::Open(const char *filename)
     if (fileHandle == INVALID_HANDLE_VALUE)
         return 0;
     if (!fileHandle)
-        return 0;
+        goto fail;
     SetFilePointer(fileHandle, 0, 0, FILE_BEGIN);
     DWORD bytesRead;
     if (!ReadFile(m_hFile, &m_header0, 12, &bytesRead, 0))
-        return 0;
+        goto fail;
     if (!LoadIndex())
         return 0;
     strcpy(m_filename, filename);
@@ -48,6 +48,9 @@ int IDF::Open(const char *filename)
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;
+
+fail:
+    return 0;
 }
 
 void IDF::Close()
