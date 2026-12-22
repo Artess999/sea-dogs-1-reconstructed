@@ -85,13 +85,11 @@ dword CANCLOUDS::ProcessMessage(LPBYTE pData)
     if (!pData)
         return 0;
 
-    CANCLOUDS_MESSAGE_CURSOR cursor;
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    CANCLOUDS_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     if (head.type == 0x0E)
     {
-        cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
-
         m_offsetX = *cursor.floats++;
         m_offsetY = *cursor.floats++;
         m_offsetZ = *cursor.floats++;

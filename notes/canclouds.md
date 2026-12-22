@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-14). First pass done: 10/10 module bodies
 implemented and matched, `datacmp` 0 issues, `verexp` empty, both vtables 100,
-PE audit clean. Two rows are open (`ProcessMessage` 84.72 and `Execute` 73.93);
+PE audit clean. Two rows are open (`ProcessMessage` 87.50 and `Execute` 73.93);
 both are compiler codegen tie-breaks (register allocation, stack-slot reuse and
 instruction order), and no statement is missing.
 
@@ -10,7 +10,7 @@ instruction order), and no statement is missing.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.87%**, Progress **95.87%**, Implemented 10/10 |
+| `reccmp --nolib` | Accuracy **96.14%**, Progress **96.14%**, Implemented 10/10 |
 | `datacmp --all` | 3 variables, 0 issues (`s_rand_scale`, `g_texture`, `g_eventData`) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -37,7 +37,7 @@ code is the prefix `0x10001000..0x100017d6`; `0x100017e0` is `??2`
 | 0x10001070 | folded `ret 8`, returns 0 group | `?f4@Entity@@UAEKKK@Z` (survivor) | 100 |
 | 0x10001080 | `Init(api)` (247 B) | `?Init@CANCLOUDS@@UAEKPAX@Z` | 100 |
 | 0x10001180 | `f4(a,b)` — draw pass (312 B) | `?f4@CANCLOUDS@@UAEKKK@Z` | 100 |
-| 0x100012c0 | `ProcessMessage` (235 B) | `?ProcessMessage@CANCLOUDS@@UAEKPAUMESSAGE@@@Z` | 84.72 |
+| 0x100012c0 | `ProcessMessage` (235 B) | `?ProcessMessage@CANCLOUDS@@UAEKPAUMESSAGE@@@Z` | 87.50 |
 | 0x100013b0 | `Execute(delta)` - spawn/update (1063 B) | `?Execute@CANCLOUDS@@UAEKK@Z` | 100 |
 
 `CreateEntity` is `new CANCLOUDS` (size `0x47C`); the base vtable at
@@ -127,14 +127,19 @@ The event is **5 arguments** here: `VAPI_SEND_COMMAND_OF(m_api)(m_api, 0x0C, 0, 
 
 ## Residues
 
-1. **`ProcessMessage` 84.72.** Every statement matches; the remaining
-   differences are codegen/spill choices: the reference computes
-   `values = message + 0x10` before copying the head (ours adds `0x10` after
-   the type test), the reference spills `angle` into the reused head slot
-   `[esp+8]` and loads it twice from there (ours reloads `[eax+4]`), and the
-   node vtable call uses `eax` where ours uses `edx` (and vice versa for the
-   second call). The trig sequence, radius/angle math, wind formula and node
-   slot offset match instruction for instruction.
+1. **`ProcessMessage` 87.50.** Every statement matches. Hoisting the cursor
+   initialization out of the type branch reproduces the reference prologue and
+   head copy (`add eax,0x10` before the header copy, payload pointer kept in
+   `eax`). Remaining differences are VC6 stack-slot/FPU tie-breaks: the
+   reference keeps `radius` in the x87 stack, spills `angle` into the reused
+   head slot `[esp+8]`, stores `cos(radius)` in the dead argument slot
+   `[esp+0x18]` (frame `0x10`); ours evaluates angle first, keeps both in the
+   x87 stack and reloads them, or (with radius-first declarations) puts `angle`
+   in the argument slot and `cos(radius)` in a new local slot (frame `0x14`),
+   which shifts every displacement. The offset-copy load order and the two
+   node-vtable call registers (`eax`/`edx`) also differ. The trig sequence,
+   radius/angle math, wind formula and node slot offset match instruction for
+   instruction.
 ## Missed-method audit
 
 `blindspots --module CANCLOUDS`: 120 procedures, annotated 20 at start, 0
