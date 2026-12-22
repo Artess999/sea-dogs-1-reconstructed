@@ -47,6 +47,7 @@ struct CORE_VIEW
     int flags;          // +0x6C
     byte unk_70[0x30];  // +0x70 .. +0x9F
     int unk_A0;         // +0xA0
+    byte unk_A4[0x40];  // +0xA4 .. +0xE3
 };
 
 #include "CORE_data.h"
@@ -551,7 +552,6 @@ public:
     dword StepMessage(int delta);                            // 0x10004440 helper? actually virtual slot3
     void Tick(int delta);                                    // 0x10004170
     void SetStatusMessage(char *text, int flags, int time);  // 0x10004270
-    dword NoCD(int delta, int viewIndex);                    // 0x10006750
     void ClearGameData();                                    // 0x10006870
     int LoadCharacterFiles();                                // 0x10006960
     int SyncLocationToPlayers();                             // 0x10006E20

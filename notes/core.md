@@ -17,8 +17,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 78.68% / Progress 78.68%**
-  - **39 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 78.72% / Progress 78.72%**
+  - **40 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14d8a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
@@ -114,11 +114,12 @@
   `b_run_internal.h`, `0_data.cpp` — typed save-buffer APIs, `SetChildSlot`
   goto removal, pointer comparisons without pointer-to-dword casts, typed
   dispatch calls, reference string globals mapped for string literals and
-  removed always-true string-array guards.  Reference asm does emit explicit
-  tests for those global array addresses (for example `aSeaSector` in
-  `LoadGame` at `0x1000bc37` `test eax,eax; jz`), so removing the source
-  guards is a deliberate review requirement and its codegen cost is recorded
-  in the residue rows below.
+  removed always-true string-array guards (except the `g_noCdMessageImagePath`
+  guard in `LCORE::Realize`, restored to match the reference).  Reference asm
+  does emit explicit tests for those global array addresses (for example
+  `aSeaSector` in `LoadGame` at `0x1000bc37` `test eax,eax; jz`); restoring
+  such a guard has a real codegen effect and is recorded in the residue rows
+  when it is not matched.
 
 - `sd1_source/CORE/f_lcore.cpp` - `LCORE::LoadCharacterFiles` strips the
   four-character `.mtx` extension when copying `findData.cFileName` into
@@ -168,8 +169,7 @@ or handlers.
 | 0x1000ea80 | `CORE_SCRIPT::LoadRecordAt` | 50.47 | File/record loop and `rec[67]` local frame layout differ; same reads/seek/target logic |
 | 0x1000c000 | `CORE_CompressFile` | 50.62 | RLE literal/run loops match; register allocation (edi/ebp roles), prologue and temporary ordering differ |
 | 0x1000cb40 | `LCORE::CheckMarques` | 52.08 | GetItem/TakeItem call schedule and register roles differ |
-| 0x1000c420 | `LCORE::GetLocationText` | 52.48 | Local buffer order/stack layout and `wsprintf` call shape differ; string globals mapped |
-| 0x10004440 | `LCORE::Realize` | 53.08 | Logic matches reference state/mode branches; SEH frame/local ordering and scheduling differ |
+| 0x1000c420 | `LCORE::GetLocationText` | 52.30 | Local buffer order/stack layout and `wsprintf` call shape differ; string globals mapped |
 | 0x10008dc0 | `LCORE::LoadQuest` | 54.36 | Inline `m_scripts[]` logic matches; local/register/frame ordering differs |
 | 0x1000dd70 | `CORE_IDF::GetField` | 55.10 | Loop/name-pointer register roles and stack spill layout differ; logic and field offset verified |
 | 0x1000e900 | `CORE_SCRIPT::CORE_SCRIPT` | 55.32 | Zero-fill/rep-stos register roles and field initialization schedule differ |
@@ -202,7 +202,7 @@ Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 `LoadRecord` 90.60, `SaveAuto` 91.21, `AddItem` 91.30, `RemoveChild` 91.53,
 `SyncLocationToPlayers` 92.59, `RemoveChildSlot` 92.59, `GetGoods` 92.68,
 `GetItem` 92.68, `LoadWorldTables` 92.84, `ClearGameData` 93.94,
-`IDF::Open` 94.44, `LCORE::Realize` 94.86, `CORE_WriteChunk` 97.52,
+`IDF::Open` 94.44, `CORE_WriteChunk` 97.52,
 `__DllMainCRTStartup@12` 97.26) remain short of
 exact due isolated register/scheduling tie-breaks or the corrected
 event/guard call shape.
@@ -295,3 +295,16 @@ placements.  Source/flag permutations (`/G3`..`/G5`, `/Ow`, `/Ob*`, `/GX-`,
 `/Oy` and declarations/aliases) reproduce the same 9 placements; `/Oy-` and
 `/G6` change the schedule only by also changing frame/other code.  No missing
 instruction, call or handler remains.
+
+## LCORE::Realize functional identity (2026-12-22)
+
+REA IDA at `0x10006750` shows the complete body: `m_cdPresent` early-out,
+`CORE_VIEW` flags `+0x6C = 0x10` and `+0xA0 = 1`, `ChangeMode(view, 0)`,
+`SetFrameFlags(2)`, then a guard on `g_noCdMessageImagePath` wrapping
+`LoadSprite`, `GetSpriteRect`, `GetScreenSize`, `OffsetRect`, `DrawSpriteBlend`
+and `ReleaseSprite`, return 0.  The guard is the reference address test
+`mov ecx, offset message_nocd.tga; test ecx,ecx; jz` and is kept in source.
+The reference allocates a `0x10C` frame versus `0xCC`; the `0x40` difference is
+`sizeof(CORE_VIEW) = 0xE4` (fields after `+0xA0` are never read here), so
+`CORE_VIEW::unk_A4[0x40]` fixes the frame and also improves other CORE_VIEW
+users.  Row is now 100.00% (`LCORE::Realize`, 0x10006750).

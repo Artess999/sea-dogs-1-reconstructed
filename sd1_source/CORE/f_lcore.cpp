@@ -496,21 +496,24 @@ long LCORE::Realize(dword delta, long viewIndex)
     view.unk_A0 = 1;
     m_api->ChangeMode(&view, 0);
     m_api->SetFrameFlags(2);
-    int texture = m_renderer->LoadSprite(g_noCdMessageImagePath);
-    if (texture >= 0)
+    if (g_noCdMessageImagePath)
     {
-        RECT src;
-        m_renderer->GetSpriteRect(texture, &src);
-        RECT rc;
-        rc.left = src.left;
-        rc.top = src.top;
-        rc.right = src.right;
-        rc.bottom = src.bottom;
-        int screenSize[2];
-        m_api->GetScreenSize(screenSize);
-        OffsetRect(&rc, (screenSize[0] - src.right) / 2, (screenSize[1] - src.bottom) / 2);
-        m_renderer->DrawSpriteBlend(0, -2, texture, &rc, &src, 0);
-        m_renderer->ReleaseSprite(texture);
+        int texture = m_renderer->LoadSprite(g_noCdMessageImagePath);
+        if (texture >= 0)
+        {
+            RECT src;
+            m_renderer->GetSpriteRect(texture, &src);
+            RECT rc;
+            rc.left = src.left;
+            rc.top = src.top;
+            rc.right = src.right;
+            rc.bottom = src.bottom;
+            int screenSize[2];
+            m_api->GetScreenSize(screenSize);
+            OffsetRect(&rc, (screenSize[0] - src.right) / 2, (screenSize[1] - src.bottom) / 2);
+            m_renderer->DrawSpriteBlend(0, -2, texture, &rc, &src, 0);
+            m_renderer->ReleaseSprite(texture);
+        }
     }
     return 0;
 }
