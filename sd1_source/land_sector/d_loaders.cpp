@@ -272,6 +272,7 @@ int LAND_SECTOR::LoadLocation()
 {
     try
     {
+        dword fireId;
         unk_53E0 = 0;
         m_api->GetScreenSize(&m_screenW);
 
@@ -330,8 +331,8 @@ int LAND_SECTOR::LoadLocation()
         {
             if (m_locations[locationScanIndex].type == 8 && m_locations[locationScanIndex].player == 0)
             {
-                dword fireEntityId = m_api->CreateEntityDefault(g_strFire1, 4, 0);
-                m_api->Send_Command(14, fireEntityId, 0, g_strFfffffl, m_locations[locationScanIndex].minX,
+                fireId = m_api->CreateEntityDefault(g_strFire1, 4, 0);
+                m_api->Send_Command(14, fireId, 0, g_strFfffffl, m_locations[locationScanIndex].minX,
                                     m_locations[locationScanIndex].minY, m_locations[locationScanIndex].minZ,
                                     m_locations[locationScanIndex].sizeX, 0.8f,
                                     m_locations[locationScanIndex].angle * -1.0f, locationModel->m_id);

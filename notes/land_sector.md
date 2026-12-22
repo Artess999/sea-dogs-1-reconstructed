@@ -2,7 +2,7 @@
 
 ## Result (refined pass)
 
-- reccmp (`--nolib`): **Accuracy 97.35%**, **Progress 97.35%**,
+- reccmp (`--nolib`): **Accuracy 97.39%**, **Progress 97.39%**,
   **Implemented 100.00% (41 / 41)**, vtables 3 / 3 **100%**
   (`Entity`, `LAND_SECTOR_IDF`, `LAND_SECTOR`).
 - `datacmp --all --verbose`: **198 variables, 0 issues**.
@@ -88,14 +88,18 @@ Refinements made during matching:
 - `setfantom` uses the reference's natural `for` loop, early return on a bad
   outer condition, and `return` when the three-item counter reaches zero;
   it is 100% matched.
-- `LoadLocation` uses `memset` for the model `m_128[3]` vector and accesses
-  the second model directly through `m_51a4` (no temporary pointer local);
-  the render-service calls use the shared semantic
-  `SERVICE::GetBounds(dword handle, float *outA, float *outB)` signature
-  instead of bit-cast float arguments, matching the reference argument setup
-  (84.16 -> 94.48%). Residual: reference frame `0x40` vs ours `0x34` from
-  reference-only unaccessed local slots; all code and data operations
-  otherwise normalize identically.
+- `LoadLocation` 96.10% (84.16 -> 94.48 -> 96.10%): uses `memset` for the
+  model `m_128[3]` vector and accesses the second model directly through
+  `m_51a4` (no temporary pointer local); the render-service calls use the
+  shared semantic `SERVICE::GetBounds(dword handle, float *outA, float *outB)`
+  signature instead of bit-cast float arguments, matching the reference
+  argument setup. The fire-entity id is now declared in the outer `try` block
+  as the semantic local `fireId` (reference frame evidence: its slot is the
+  first outer-scope local, hash bucket 3), which matches the reference slots
+  for `fireId`, `locationModel` and `renderService`. Residual: reference frame
+  `0x40` vs ours `0x34` from three unreferenced outer-scope locals plus the
+  displaced offsets of the remaining locals (see the evidence section below);
+  all code, branches, handlers, calls and data operations match exactly.
 - `setzombie` shares one outer location loop, separate inner second-index loop,
   and reordered switch arms (5/6/7, 11/12, 2/3), with `entityClass`,
   `spawnFlag`, `locationIndex`, `secondIndex` naming; residual is reference
@@ -128,13 +132,7 @@ Refinements made during matching:
 - `f5` 86.21%: reference has four extra unaccessed stack slots
   (frame `0x222dc` vs `0x222cc`); our ctor/dtor/return body is instruction-
   identical apart from those offsets.
-- `Realize` 85.83%: reference has one extra unaccessed frame slot
-  (`sub esp,0xa0` vs `0x9c`) and distinct slot ordering for outer locals;
-  our early-return block layout (`jne` to shared return) and a few popup
-  register roles differ, while all branches, scan calls (`v42/v43/v40`),
-  `Check_dlg`, `Check_exit`, popup events, effect setup, object fields,
-  timers and sound calls are present in reference order.
-- `ProcessMessage` 86.52% (clean): the typed payload overlay, role-based
+- `ProcessMessage` 86.50% (clean): the typed payload overlay, role-based
   locals, removed dead stores and omitted dword cursor updates leave the
   reference's extra stack slots (including the unaccessed/self-copy pair
   between `capNum` and `idNode`) and cursor-store instructions unmatched;
@@ -150,7 +148,7 @@ Exact per-function reccmp percentages from the final analysis build:
   `ResolveIni`, `CreateEntity`, destructor, `f2`, `Realize`, `setfantom`,
   `loadpoint`, `LoadLocatinFile`, `LoadLocSound`, `CheckModelType`,
   `CalculateVirtualWeight`, `_srand`, vtables).
-- 98.84 `LoadGoodsWeight`; 94.48 `LoadLocation`; 91.22
+- 98.84 `LoadGoodsWeight`; 96.10 `LoadLocation`; 91.22
   `setzombie`; 89.47 `Check_dlg`; 86.50 `ProcessMessage(LPBYTE)`; 82.35
   `ProcessMessage(dword,dword,dword)`; 79.05 `Execute`; 69.44 `ResolveIni`.
 - `Check_exit` raw 96.95, reported `100.00%*` (effective match) because the
@@ -161,6 +159,54 @@ slots (seen in `ProcessMessage`, `Check_dlg`, `LoadLocation`,
 `LoadGoodsWeight` and `setzombie`) plus compiler tie-breaks (x87 operand
 order, register save order, return-block tail merging). No reference statement,
 branch, handler, event or data initializer is knowingly missing.
+
+### `LoadLocation` (0x10003ff0) residue evidence
+
+REA IDA/Ghidra (`ref/rea/*/land_sector/asm/10003FF0.asm` and
+`pseudocode/functions/10003FF0.c`, plus the IDA funclet range
+`0x10004455..0x100044af`) confirm the complete reference body: view/camera
+initialisation, primary model and alpha-blender setup, `GetBounds` calls,
+coordinator/make-light branch, fire scan loop, secondary-model branch and the
+final `0x11CA` message, with both catch funclets. The body matches
+instruction-for-instruction except stack-frame displacements and the frame
+allocation immediate. reccmp: 12/308 differences, `296/308 = 96.10%`.
+
+Reference frame `0x40` (slots `-0x10..-0x4c`) vs ours `0x34`
+(`-0x10..-0x40`). Reference accessed slots: `fireId` `-0x14`,
+`locationModel` `-0x18`, `renderService` `-0x1c`, `locationScanIndex`
+`-0x28`, `coordinatorModel` `-0x30`, `alphaBlender` `-0x34`, `playerHour`
+`-0x38`, `makeLightId` `-0x3c`, catch `e` `-0x40`, throw temp `-0x44`,
+vtable spill `-0x4c`; slots `-0x20`, `-0x24`, `-0x2c` (and the usual bottom
+slack `-0x48`) are not accessed by any body or funclet instruction.
+
+Compiler-source/probe check: in this `/Od /Og` C++ EH function the frame order
+follows C1XX's scope emission (`c1xx/declarations/hash_scope_emit_il.c`:
+buckets ascending in each scope, newest declaration first within a bucket)
+with scopes emitted in source order; the name bucket is
+`hash16 % 16` for `hash16 = (h >> 16) ^ (h & 0xffff)`. Probes with the module
+flags confirm unreferenced locals in an EH function still reserve frame slots,
+and that used locals (including constants and pointer aliases) always emit a
+stack store/load. Our frame order after the `fireId` scope/name fix is:
+outer scope [`fireId` b3, `locationModel` b6, `renderService` b8,
+`locationScanIndex` b9], then `if (locationModel)` [`coordinatorModel` b8],
+`if (m_alphaBlenderId >= 0)` [`alphaBlender` b10],
+`if (coordinatorModel)` [`playerHour` b1, `makeLightId` b8], then `e`, throw
+temp, bottom slack and vtable spill. The reference order is the same with
+three extra unaccessed outer-scope slots: `fireId`, `locationModel`,
+`renderService`, X, X, `locationScanIndex`, X, then `coordinatorModel`,
+`alphaBlender`, `playerHour`, `makeLightId`, `e`, throw temp, slack, vtable
+spill. A probe with three uninitialized unreferenced outer-scope locals at
+those hash-bucket positions (`b8`, `b8`, `b9`) reproduces the exact reference
+frame `0x40` and all offsets, confirming three original source declarations
+were unused. Adding them would violate the AGENTS rule against unused/dummy
+locals just to shift frame allocation, so the clean source stops at 96.10%
+with complete functional identity.
+
+Naming recheck: `LoadLocation` is the canonical reference string
+(`"int LAND_SECTOR::LoadLocation(void)"`); it has no parameters. The
+reconstructed local `fireId` is semantic, consistent with the low-bucket
+outer-scope slot and the snake_case `entity_id1`/`f_id` naming in reference
+signature strings; no other local is named by reference strings.
 
 ### `LoadGoodsWeight` (0x10005290) residue evidence
 
