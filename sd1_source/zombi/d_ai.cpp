@@ -32,12 +32,12 @@ int ZOMBI::CheckPathPoint()
             float targetX = m_filtered[m_pathPointIndex].x;
             float modelX = m_model->x;
             float dx = targetX - modelX;
-            float modelZ = m_model->z;
             float targetZ = m_filtered[m_pathPointIndex].z;
+            float modelZ = m_model->z;
             float dz = targetZ - modelZ;
             float forwardDistance = dx * sin(m_model->angle) + dz * cos(m_model->angle);
-            float lateralDistance = dx * cos(m_model->angle) - dz * sin(m_model->angle);
-            float lateralRatio = lateralDistance / CalcDistance(modelX, modelZ, targetX, targetZ);
+            float lateralRatio = (float)(dx * cos(m_model->angle) - dz * sin(m_model->angle))
+                                 / CalcDistance(modelX, modelZ, targetX, targetZ);
             if (forwardDistance < 0.0f && fabs(lateralRatio) < 0.06283185482025147)
             {
                 turnRight = 1;
