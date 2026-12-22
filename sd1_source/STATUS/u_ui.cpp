@@ -338,10 +338,9 @@ CButton *STATUS_UI_WRAPPER::CreateButton(dword id, RECT *rect, int state, int fl
         delete button;
         return 0;
     }
-    int index = m_widgetCount;
-    m_widgets[index] = button;
-    m_widgets[index]->m_type = 0;
-    m_widgetCount = index + 1;
+    m_widgets[m_widgetCount] = button;
+    m_widgets[m_widgetCount]->m_type = 0;
+    ++m_widgetCount;
     return button;
 }
 
@@ -359,10 +358,9 @@ CEdit *STATUS_UI_WRAPPER::CreateEdit(dword id, RECT *rect, STATUS_FONT *font, co
         delete edit;
         return 0;
     }
-    int index = m_widgetCount;
-    m_widgets[index] = edit;
-    m_widgets[index]->m_type = 2;
-    m_widgetCount = index + 1;
+    m_widgets[m_widgetCount] = edit;
+    m_widgets[m_widgetCount]->m_type = 2;
+    ++m_widgetCount;
     return edit;
 }
 
@@ -379,10 +377,9 @@ CScroll *STATUS_UI_WRAPPER::CreateCustomControl(dword id, RECT *rect, int pageSi
         delete customControl;
         return 0;
     }
-    int index = m_widgetCount;
-    m_widgets[index] = customControl;
-    m_widgets[index]->m_type = 1;
-    m_widgetCount = index + 1;
+    m_widgets[m_widgetCount] = customControl;
+    m_widgets[m_widgetCount]->m_type = 1;
+    ++m_widgetCount;
     return customControl;
 }
 

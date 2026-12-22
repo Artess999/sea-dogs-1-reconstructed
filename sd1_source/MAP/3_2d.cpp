@@ -56,11 +56,9 @@ CButton *MAP_2D::CreateButton(int id, RECT *rc, int state, int flags, UI_NOTIFY 
         operator delete(button);
         return 0;
     }
-    int index = m_widgetCount;
-    m_widgets[index] = button;
-    CControl *slot = m_widgets[index];
-    m_widgetCount = index + 1;
-    slot->m_type = 0;
+    m_widgets[m_widgetCount] = button;
+    m_widgets[m_widgetCount]->m_type = 0;
+    ++m_widgetCount;
     return button;
 }
 
@@ -130,9 +128,8 @@ void MAP_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *upRect, RECT *downRect
         else
         {
             m_widgets[m_widgetCount] = up;
-            CControl *slot = m_widgets[m_widgetCount];
+            m_widgets[m_widgetCount]->m_type = 0;
             ++m_widgetCount;
-            slot->m_type = 0;
         }
     }
     edit->m_scrollUp = up;
@@ -150,9 +147,8 @@ void MAP_2D::AttachEditBoxButtons(CScrollBar *edit, RECT *upRect, RECT *downRect
         else
         {
             m_widgets[m_widgetCount] = down;
-            CControl *slot = m_widgets[m_widgetCount];
+            m_widgets[m_widgetCount]->m_type = 0;
             ++m_widgetCount;
-            slot->m_type = 0;
         }
     }
     edit->m_scrollDown = down;

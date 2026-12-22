@@ -47,11 +47,9 @@ RansackButton *Ransack2D::CreateButton(int id, RECT *rc, int state, int flags, i
         operator delete(w);
         return 0;
     }
-    int index = m_widgetCount;
-    m_widgets[index] = w;
-    RansackControl *slot = m_widgets[index];
-    m_widgetCount = index + 1;
-    slot->m_type = 0;
+    m_widgets[m_widgetCount] = w;
+    m_widgets[m_widgetCount]->m_type = 0;
+    ++m_widgetCount;
     return w;
 }
 
@@ -119,9 +117,8 @@ void Ransack2D::AttachEditBoxButtons(RansackEditBox *edit, RECT *rc1, RECT *rc2,
         else
         {
             m_widgets[m_widgetCount] = up;
-            RansackControl *slot = m_widgets[m_widgetCount];
+            m_widgets[m_widgetCount]->m_type = 0;
             ++m_widgetCount;
-            slot->m_type = 0;
         }
     }
     edit->m_scrollUp = up;
@@ -139,9 +136,8 @@ void Ransack2D::AttachEditBoxButtons(RansackEditBox *edit, RECT *rc1, RECT *rc2,
         else
         {
             m_widgets[m_widgetCount] = down;
-            RansackControl *slot = m_widgets[m_widgetCount];
+            m_widgets[m_widgetCount]->m_type = 0;
             ++m_widgetCount;
-            slot->m_type = 0;
         }
     }
     edit->m_scrollDown = down;

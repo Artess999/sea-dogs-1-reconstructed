@@ -42,11 +42,9 @@ TWN_BUTTON *TWN_2D::CreateButton(int id, RECT *rc, int state, int flags, int cal
         operator delete(w);
         return 0;
     }
-    int index = m_widgetCount;
-    m_widgets[index] = w;
-    TWN_CONTROL *slot = m_widgets[index];
-    m_widgetCount = index + 1;
-    slot->m_type = 0;
+    m_widgets[m_widgetCount] = w;
+    m_widgets[m_widgetCount]->m_type = 0;
+    ++m_widgetCount;
     return w;
 }
 
@@ -114,9 +112,8 @@ void TWN_2D::AttachEditBoxButtons(TWN_EDITBOX *edit, RECT *rc1, RECT *rc2, int s
         else
         {
             m_widgets[m_widgetCount] = up;
-            TWN_CONTROL *slot = m_widgets[m_widgetCount];
+            m_widgets[m_widgetCount]->m_type = 0;
             ++m_widgetCount;
-            slot->m_type = 0;
         }
     }
     edit->m_scrollUp = up;
@@ -134,9 +131,8 @@ void TWN_2D::AttachEditBoxButtons(TWN_EDITBOX *edit, RECT *rc1, RECT *rc2, int s
         else
         {
             m_widgets[m_widgetCount] = down;
-            TWN_CONTROL *slot = m_widgets[m_widgetCount];
+            m_widgets[m_widgetCount]->m_type = 0;
             ++m_widgetCount;
-            slot->m_type = 0;
         }
     }
     edit->m_scrollDown = down;

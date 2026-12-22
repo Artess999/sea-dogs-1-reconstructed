@@ -39,11 +39,9 @@ INTRO_TEXTBOX *INTRO_API2D_WRAPPER::CreateText(dword controlId, RECT *rect, cons
         operator delete(w);
         return 0;
     }
-    int idx = m_widgetCount;
-    m_widgets[idx] = w;
-    INTRO_TEXTBOX *slot = m_widgets[idx];
-    m_widgetCount = idx + 1;
-    slot->m_type = 2;
+    m_widgets[m_widgetCount] = w;
+    m_widgets[m_widgetCount]->m_type = 2;
+    ++m_widgetCount;
     return w;
 }
 

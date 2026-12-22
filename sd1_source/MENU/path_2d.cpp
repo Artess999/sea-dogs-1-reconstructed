@@ -580,11 +580,9 @@ MenuButton *Menu2D::CreateButton(int id, RECT *rc, int state, int flags, int cal
         operator delete(w);
         return 0;
     }
-    int index = m_widgetCount;
-    m_widgets[index] = w;
-    MenuControl *slot = m_widgets[index];
-    m_widgetCount = index + 1;
-    slot->m_type = 0;
+    m_widgets[m_widgetCount] = w;
+    m_widgets[m_widgetCount]->m_type = 0;
+    ++m_widgetCount;
     return w;
 }
 
@@ -602,11 +600,9 @@ MenuTextPanel *Menu2D::CreateTextPanel(int id, RECT *rc, MenuFont *font, const c
         operator delete(w);
         return 0;
     }
-    int index = m_widgetCount;
-    m_widgets[index] = w;
-    MenuControl *slot = m_widgets[index];
-    m_widgetCount = index + 1;
-    slot->m_type = 2;
+    m_widgets[m_widgetCount] = w;
+    m_widgets[m_widgetCount]->m_type = 2;
+    ++m_widgetCount;
     return w;
 }
 
@@ -623,11 +619,9 @@ MenuEditBox *Menu2D::CreateEditBox(int id, RECT *rc, int pageSize, int callback,
         operator delete(w);
         return 0;
     }
-    int index = m_widgetCount;
-    m_widgets[index] = w;
-    MenuControl *slot = m_widgets[index];
-    m_widgetCount = index + 1;
-    slot->m_type = 1;
+    m_widgets[m_widgetCount] = w;
+    m_widgets[m_widgetCount]->m_type = 1;
+    ++m_widgetCount;
     return w;
 }
 
@@ -660,11 +654,9 @@ void Menu2D::AttachEditBoxButtons(MenuEditBox *edit, RECT *rc1, RECT *rc2, int s
         }
         else
         {
-            int index = m_widgetCount;
-            m_widgets[index] = up;
-            MenuControl *slot = m_widgets[index];
-            m_widgetCount = index + 1;
-            slot->m_type = 0;
+            m_widgets[m_widgetCount] = up;
+            m_widgets[m_widgetCount]->m_type = 0;
+            ++m_widgetCount;
         }
     }
     edit->m_scrollUp = up;
@@ -681,11 +673,9 @@ void Menu2D::AttachEditBoxButtons(MenuEditBox *edit, RECT *rc1, RECT *rc2, int s
         }
         else
         {
-            int index = m_widgetCount;
-            m_widgets[index] = down;
-            MenuControl *slot = m_widgets[index];
-            m_widgetCount = index + 1;
-            slot->m_type = 0;
+            m_widgets[m_widgetCount] = down;
+            m_widgets[m_widgetCount]->m_type = 0;
+            ++m_widgetCount;
         }
     }
     edit->m_scrollDown = down;
