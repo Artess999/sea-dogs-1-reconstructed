@@ -395,9 +395,9 @@ dword STATUS::ProcessMessage(LPBYTE pMData)
     {
         if (!pMData)
             return 0;
-        dword type = ((MESSAGE_CURSOR *)pMData)->head.type;
+        MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pMData)->head;
         g_ui.Broadcast((dword)pMData);
-        if (type == 0x17)
+        if (head.type == 0x17)
         {
             int prev = g_prevScreen;
             g_player = 0;

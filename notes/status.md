@@ -313,6 +313,15 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `clikstr` parameter; `"EditInvText->curmystr = 0;"` is a log label for the
   shared `CEdit::m_topLine` (`+0x1988`) store, whose semantic name is kept
   (used across modules). The first `sprintf(buffer, ...)` is not wrapped.
+- **STATUS::ProcessMessage(LPBYTE) (0x100050f0) closure and REA recheck:**
+  row is now `100%`. The reference copies the full 16-byte `MESSAGE_HEAD` from
+  `pMData` into the stack frame before `g_ui.Broadcast((dword)pMData)`; using
+  only a local `dword type` lost the other three copies and the frame size.
+  With `MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pMData)->head;` and
+  `if (head.type == 0x17)`, the reference copy sequence, `push eax` ordering,
+  `cmp esi, 0x17` and SEH handlers match exactly. REA IDA/Ghidra bodies confirm
+  every branch/call/field; the canonical `"STATUS::ProcessMessage(LPBYTE
+  pMData)"` string anchors the parameter name.
 - **Accepted first-pass bar:** functional identity + audit passed; reccmp
   accuracy closure (100.00%) is still open. Worktree note: `sd1_source/STATUS/`
   and `reccmp/annotations/STATUS.cpp` are new files; `tools/recon/targets.json`
