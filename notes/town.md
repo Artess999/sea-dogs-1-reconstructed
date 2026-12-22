@@ -66,11 +66,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1863a bytes on both sides` (reference `0x1857a`) |
-| reccmp Accuracy | **86.44%** |
-| reccmp Progress | **86.44%** |
+| reccmp Accuracy | **86.47%** |
+| reccmp Progress | **86.47%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 118 of 210 (92 rows below 100%, 46 below 70%) |
+| perfect function rows | 119 of 210 (91 rows below 100%, 46 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **860 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -82,7 +82,7 @@ Results:
 Build warnings (expected, matching reference shapes):
 `f_font.cpp(399) C4806` (`(flags2 & 1) == 0 | 4` DrawText flag expression),
 `g_uifw.cpp(33) C4700` (`center` uninitialized fallback in text block layout) and
-`trade.cpp(971) C4715` (`TWN_TRADE::SelectGoodsRow` intentionally falls off the
+`trade.cpp(968) C4715` (`TWN_TRADE::SelectGoodsRow` intentionally falls off the
 end like the reference, leaving `eax` from the final `SetText` call).
 
 ## Layout and reconstruction notes
@@ -191,8 +191,7 @@ classes are:
    match the reference switch-case order and cached-rect loop shape
    (`TwnShipyardEditNotify` 93.95%, `TwnShipyardEditBuyNotify` 100.00%,
    `TwnShipyardSumNotify` 100%, `TwnShipyardButtonNotify` 68.26%).
-   `TWN_TRADE::BuildGoodsOverlay` 93.64%, `DrawTradeInfo` 100%,
-   `ResetTradeMode` 95.30%. Remaining float/scheduling
+   `TWN_TRADE::BuildGoodsOverlay` 93.64%, `DrawTradeInfo` 100%. Remaining float/scheduling
    residues are in `ApplyRepair`, `SelectShip`, `UpdateCost`, `UpdateInfo`,
    `TWN_GAME_SHIP::UpdateExperience`, `CalcShipWeight`, `GenerateGoods`, `Input`,
    `ChangeQuantity`, `DrawGoodsRows`, `DrawRowAdjust` and `MouseMove`; their

@@ -875,18 +875,15 @@ void TWN_TRADE::ResetTradeMode(int active)
     m_slotLeft.widget->SetActive(active);
     m_slotRight.widget->SetActive(active);
 
-    int mode = m_tradeMode;
     m_totalSum = 0;
     m_quantity = 0;
-    if (mode == 1)
+    if (m_tradeMode == 1)
         m_unitPrice = m_goods[m_selectedRow].sellPrice;
-    if (mode == 0)
+    if (m_tradeMode == 0)
         m_unitPrice = -m_goods[m_selectedRow].buyPrice;
 
-    const char *sellTitle = (mode == 1) ? g_strMoney : g_strClick;
-    strcpy(m_slotSell.widget->m_title, sellTitle);
-    const char *buyTitle = (mode == 0) ? g_strMoney_2 : g_strClick_2;
-    strcpy(m_slotBuy.widget->m_title, buyTitle);
+    strcpy(m_slotSell.widget->m_title, (m_tradeMode == 1) ? g_strMoney : g_strClick);
+    strcpy(m_slotBuy.widget->m_title, (m_tradeMode == 0) ? g_strMoney_2 : g_strClick_2);
     m_refresh = 1;
 }
 
