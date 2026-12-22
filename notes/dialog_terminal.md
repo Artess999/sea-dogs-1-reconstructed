@@ -7,8 +7,8 @@
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 90.38% / Progress 90.38%**, Implemented **100.00% (50/50)**.
-- 32 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
+- reccmp (nolib): **Accuracy 90.48% / Progress 90.48%**, Implemented **100.00% (50/50)**.
+- 33 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
 - `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa3e2 bytes on both sides`.
 - datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
@@ -35,6 +35,10 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
 
 ## What changed in this pass
 
+- `DT_TEXT::LoadFile`: tail loop uses an early `if (tagPos < 0) return 1;`, a
+  bottom-tested `while (tagPos >= 0)` and direct `return 1` after `SelectRecord`,
+  matching the reference loop inversion and the two return-1 epilogues;
+  95.22 -> 100.00.
 - `DT_QUAD::Setup`: reordered coordinate/alpha assignments per face (0..5) to the
   reference statement order. The constant, UV, coordinate and a/b stores now schedule
   identically; 50.47 -> 100.00.
@@ -145,7 +149,6 @@ Tried and reverted (did not improve instruction match):
 | 0x10002f70 | DIALOG_TERMINAL::LoadDialog | 75.86% | reference 0x99c frame vs 0x108 (unused 0x894 local area in reference, uninitialized m_nodeCount read), stack offsets |
 | 0x10003300 | DIALOG_TERMINAL::ProcessMessage(DWORD,DWORD,DWORD) | 85.20% | block offsets from differing case block lengths; point register swap |
 | 0x10003700 | DIALOG_TERMINAL::WrapText | 89.14% | loop-header count/used register init, char-range branch sequence, shared branch offsets |
-| 0x10003a70 | DT_TEXT::LoadFile | 95.22% | tail loop branch layout / shared return epilogues |
 | 0x10003ca0 | DT_TEXT::SelectIndex | 66.67% | ESI/EDI swap between `this` and loop count |
 | 0x10003d00 | DT_TEXT::SelectRecord | 47.34% | ESI/EDI swap and return0 epilogue placement |
 | 0x10003e50 | DT_TEXT::IsLinkOne | 55.26% | register choice (no EBX) and epilogue order |

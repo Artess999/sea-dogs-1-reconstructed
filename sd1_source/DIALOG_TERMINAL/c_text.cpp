@@ -87,22 +87,19 @@ int DT_TEXT::LoadFile(char *name)
     }
     int searchStart = 0;
     int tagPos = FindTag(searchStart, 'N', &name);
-    if (tagPos >= 0)
+    if (tagPos < 0)
+        return 1;
+    while (tagPos >= 0)
     {
-        while (1)
+        if (searchStart == 0)
         {
-            if (searchStart == 0)
-            {
-                SelectRecord(name);
-                break;
-            }
-            ++searchStart;
-            if (tagPos < 0)
-                return 1;
-            tagPos = FindTag(tagPos + 1, 'N', &name);
-            if (tagPos < 0)
-                return 1;
+            SelectRecord(name);
+            return 1;
         }
+        ++searchStart;
+        if (tagPos < 0)
+            return 1;
+        tagPos = FindTag(tagPos + 1, 'N', &name);
     }
     return 1;
 }
