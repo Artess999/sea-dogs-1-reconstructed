@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (review follow-up on `a94fac6`). All 49 module bodies
 are implemented and matched; remaining rows are compiler tie-breaks only
-(listed below). Accuracy/Progress **97.51%**, 39 / 49 function rows raw exact,
+(listed below). Accuracy/Progress **97.61%**, 40 / 49 function rows raw exact,
 3 / 3 vtables 100%, `datacmp` 314/0, `verexp` empty, missed-method audit clean
 in the module code range.
 
@@ -10,8 +10,8 @@ in the module code range.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.51%**, Progress **97.51%**, Implemented **100.00% (49 / 49)** |
-| exact rows | **39 / 49** rows at 1.0; **3 / 3** vtables at 100.00%; 10 open rows below |
+| `reccmp --nolib` | Accuracy **97.61%**, Progress **97.61%**, Implemented **100.00% (49 / 49)** |
+| exact rows | **40 / 49** rows at 1.0; **3 / 3** vtables at 100.00%; 9 open rows below |
 | `reccmp-datacmp --all --verbose` | **314 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `QUEST_EDITOR`, `Entity`, `QUEST_IDF` |
@@ -95,7 +95,7 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 | 0x100042c0 | 100.00 | `QUEST_FILE::QUEST_FILE` |
 | 0x10004320 | 100.00 | `QUEST_FILE::~QUEST_FILE` |
 | 0x10004350 | 100.00 | `QUEST_FILE::SetDirectory` |
-| 0x10004390 | 95.24 | `QUEST_FILE::Create` |
+| 0x10004390 | 100.00 | `QUEST_FILE::Create` |
 | 0x100044c0 | 100.00 | `QUEST_FILE::Open` |
 | 0x10004570 | 90.63 | `QUEST_FILE::SaveRecord` |
 | 0x10004760 | 78.76 | `QUEST_FILE::DeleteRecord` |
@@ -173,8 +173,6 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
   `pos=0`/`pos=1` stores (`xor ebx,ebx`, `mov ebx,1`) which our optimizer
   eliminates, and `pos`/`used` stack/register move order inside `case 'l'` /
   `case 's'` and the loop tail. Register/scheduling tie-break only.
-- **`QUEST_FILE::Create` 95.24**: same calls and WriteFile block; residue is
-  one register assignment (`ecx`/`edx`) around the `WriteFile` arguments.
 - **`QUEST_FILE::SaveRecord` 90.63**: full read/increment/append/write-header
   path present; residue is duplicated failure epilogues vs the reference's
   shared `CloseHandle+return 0` block, register roles and the dead-argument

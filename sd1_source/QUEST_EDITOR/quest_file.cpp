@@ -40,9 +40,7 @@ int QUEST_FILE::Create(char *fileName)
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
-    m_header[0] = 0;
-    m_header[1] = 0;
-    m_header[2] = 0;
+    memset(m_header, 0, sizeof(m_header));
     if (!WriteFile(hFile, m_header, 12, &bytesRead, NULL))
     {
         CloseHandle(hFile);
