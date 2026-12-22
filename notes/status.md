@@ -290,6 +290,14 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `ClipScreenRects(&src, &dst)`,
   `DrawSpriteBlend(0, g_currentSurface, image, &dst, &src, flag)`. Row is now
   `100%`.
+- **BlitImageAuto (0x100132a0) exact and REA recheck:** like `DrawImageRect`,
+  the rejected-handle path has no explicit return value in the reference
+  (C4715 expected, EAX left untouched); removing `return 0;` makes the row
+  `100%`. REA IDA/Ghidra bodies confirm the `surface >= -2 && image >= 0`
+  guard, `GetSpriteRect(image, &src)`, `dst = src`, `OffsetRect(&dst, dx, dy)`,
+  `ClipScreenRects(&src, &dst)` and
+  `DrawSpriteBlend(0, surface, image, &dst, &src, flag)` with `ret 0xc`.
+  No reference string mentions the name or parameters.
 - **Accepted first-pass bar:** functional identity + audit passed; reccmp
   accuracy closure (100.00%) is still open. Worktree note: `sd1_source/STATUS/`
   and `reccmp/annotations/STATUS.cpp` are new files; `tools/recon/targets.json`
