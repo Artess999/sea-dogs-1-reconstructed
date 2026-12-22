@@ -43,11 +43,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1565a bytes on both sides` |
-| reccmp Accuracy | **88.64%** |
-| reccmp Progress | **88.64%** |
+| reccmp Accuracy | **88.68%** |
+| reccmp Progress | **88.68%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 123 of 196 |
+| perfect function rows | 124 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **712 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -216,7 +216,7 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-123 rows are perfect; the remaining 73 are listed below (sorted worst first).
+124 rows are perfect; the remaining 72 are listed below (sorted worst first).
 No row is missing a body; checked differences are block layout, register
 allocation, stack-frame/temporary layout, local variable/struct-copy shape,
 float/double promotion choices, or symbol naming for shared empty/virtual
@@ -311,7 +311,7 @@ slots. Largest remaining causes:
   residues; none is an unimplemented body or missing call.
 
 <details>
-<summary>All 73 rows below 100% matching (current report)</summary>
+<summary>All 72 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -385,7 +385,6 @@ slots. Largest remaining causes:
 | 90.32% | 0x10007f60 | RansackShipExchangeEditNotify |
 | 90.91% | 0x1000ddd0 | RansackEditBox::Reset |
 | 91.30% | 0x1000d560 | RansackFont::~RansackFont |
-| 91.53% | 0x1000ebf0 | RANSACK_UI_MANAGER::UiAdd |
 | 98.04% | 0x1000a520 | RansackTransferShipDescNotify |
 | 99.69% | 0x100031e0 | RansackParseFormat |
 </details>
