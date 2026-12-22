@@ -26,7 +26,7 @@ Second pass (2026-12-19) focused on the low source-shape rows:
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.93%**, Progress **91.93%**, Implemented **100.00% (70 / 70)** |
+| `reccmp --nolib` | Accuracy **91.90%**, Progress **91.90%**, Implemented **100.00% (70 / 70)** |
 | exact rows | **45 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 25 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **212 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -217,8 +217,14 @@ Current open rows (25), `Accuracy` per row:
     swapped; guards/duplicate scan/flagship update match.
 22. `CANNON::GetFirstCannonIdxFromBort` **97.14** - loop/return register
     layout; scan/fallback match.
-23. `CANNON::LoadCannon` **97.84** - frame/temp for ignored
-    `FindItemIndex` result; active/consume/strcmpi logic matches.
+23. `CANNON::LoadCannon` **98.57** - the reference stores the `FindItemIndex`
+    result into a local (`ammoIndex` at `-0x14`), which is now restored; the
+    only remaining diff is the frame size (`sub esp, 0x18` vs `0x14`): one
+    unaccessed 4-byte dead-local slot at `-0x18` before the catch
+    `exceptionCode`/throw-temporary slots (same class as `LAND_SECTOR`,
+    documented there). Adding a dummy local to reserve it is forbidden; all
+    live instructions, returns, active/consume/strcmpi logic and both catch
+    funclets match modulo that slot shift.
 
 ## Audit
 

@@ -408,7 +408,7 @@ int CANNON::LoadCannon(long idx)
             return 0;
         if (m_guns[idx].m_active > 0)
             return 1;
-        m_ship->FindItemIndex(m_ship->m_ammoName);
+        int ammoIndex = m_ship->FindItemIndex(m_ship->m_ammoName);
         m_guns[idx].m_active = m_ship->ConsumeItem(m_ship->m_ammoName, 1);
         m_usingKnippels = !_strcmpi(m_ship->m_ammoName, g_strKnippels);
         return m_guns[idx].m_active;
