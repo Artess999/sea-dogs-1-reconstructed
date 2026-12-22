@@ -292,7 +292,7 @@ dword WS_LIST::ProcessMessage(LPBYTE pData)
             m_flags = value;
             dword ev = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x385, 0, m_id, g_l385, value);
             m_bgChild->ProcessMessage((LPBYTE)ev);
-            return 0;
+            break;
         }
 
         case 0x38D:
@@ -336,9 +336,9 @@ dword WS_LIST::ProcessMessage(LPBYTE pData)
 
             float height2 = (float)(m_widget->fontHeight * 2);
             m_upRect.right = height2;
-            m_upRect.bottom = height2 - (m_rowHeight + m_rowHeight);
+            m_upRect.bottom = height2 - m_rowHeight * 2.0f;
             m_downRect.right = height2 - m_rowHeight;
-            m_downRect.bottom = height2 - (m_rowHeight + m_rowHeight);
+            m_downRect.bottom = height2 - m_rowHeight * 2.0f;
 
             LayoutArrows();
 
@@ -380,7 +380,7 @@ dword WS_LIST::ProcessMessage(LPBYTE pData)
             dword ev =
                 (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(m_api, 0x388, 0, m_id, g_s388, strlen(text) + 1, text);
             m_bgChild->ProcessMessage((LPBYTE)ev);
-            return 0;
+            break;
         }
 
         case 0x38B:

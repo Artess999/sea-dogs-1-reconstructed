@@ -1,8 +1,8 @@
 # XWINDOWS - first pass record
 
 Status: **IN PROGRESS** (2026-12-22). 38 module functions implemented and
-matched (`Implemented 38/38`), Accuracy **95.62%**, Progress **95.62%**
-(effective sum 36.337 / 38; `WS_LIST::Init` is raw 99.49, effective 100).
+matched (`Implemented 38/38`), Accuracy **95.82%**, Progress **95.82%**
+(effective sum 36.413 / 38; `WS_LIST::Init` is raw 99.49, effective 100).
 `datacmp --all` 0 issues (21 variables, all MATCH); `verexp` empty; all four
 vtables 100%; Rich set identical including counts (`COMPILER-MATCH`); module
 PE-range audit shows only data/padding, no strong missed start.
@@ -11,12 +11,12 @@ PE-range audit shows only data/padding, no strong missed start.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.62%**, Progress **95.62%**, Implemented **38 / 38** |
+| `reccmp --nolib` | Accuracy **95.82%**, Progress **95.82%**, Implemented **38 / 38** |
 | `datacmp --all --verbose` | **21 variables, 0 issues** (all MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, **100%** (`WS_BACKGROUND` 0x10009098, `Entity` 0x100090bc, `WS_LIST` 0x100090ec, `XWINDOWS` 0x10009128) |
-| accepted vs reference | `.text` `0x77b2` vs `0x7762`, `.rdata` `0x981` equal, `.data` `0xfe0` equal, `.reloc` `0x6a8` vs `0x6b2` |
-| analysis sections | `.text` `0x77b2` (equals accepted), `.rdata` `0x9b1` (debug directory), `.data` `0xfe0`, `.reloc` `0x6a8` |
+| accepted vs reference | `.text` `0x77c2` vs `0x7762`, `.rdata` `0x981` equal, `.data` `0xfe0` equal, `.reloc` `0x6a8` vs `0x6b2` |
+| analysis sections | `.text` `0x77c2` (equals accepted), `.rdata` `0x9b1` (debug directory), `.data` `0xfe0`, `.reloc` `0x6a8` |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (39 / 1 / 45 / 3 / **4** / 10 / 3), `COMPILER-MATCH`; 4 module TUs (`a_rect.cpp`, `b_background.cpp`, `c_list.cpp`, `d_manager.cpp`) |
 | target flags | `/O2` plus `/Ow` (`tools/recon/targets.json` row `XWINDOWS`) |
 | PE audit | `blindspots`: `gap-unexplained: 3 (1 with non-padding bytes)`, `0 strong`; `structure_audit`: module prefix 0x10001000..0x10003dd0 has only padding/data/jump-table spans; `structure_only_strong` in range none |
@@ -58,17 +58,17 @@ All rows not listed below are raw 100.00%:
 | 0x10001930 | `WS_BACKGROUND::QuadInit` | 63.77 |
 | 0x10001b40 | `WS_BACKGROUND::QuadBand` | 51.16 |
 | 0x100021b0 | `WS_LIST::Init` | 99.49 (effective 100.00, one scheduling op) |
-| 0x10002840 | `WS_LIST::ProcessMessage` | 92.44 |
 | 0x10002d60 | `WS_LIST::f5` | 85.08 |
 | 0x10003980 | `XWINDOWS::ProcessMessage` | 64.23 |
 | 0x10003c10 | `XWINDOWS::MoveItem` | 85.71 |
 
-The other 30 module rows and the four vtables are raw 100:
+The other 31 module rows and the four vtables are raw 100:
 `RECT_F::Offset`, `Floor`, `WS_BACKGROUND::WS_BACKGROUND`,
 `WS_BACKGROUND::ProcessMessage`, the Entity folded stubs (4),
 `WS_BACKGROUND::Init`, `DrawBorders`, `DrawFrame`, `f4`, `DrawQuads`, `f5`,
 `WS_LIST::WS_LIST`, scalar deleting destructor, `Draw`, `f4`,
-`UpdateHoverFace`, `UpdateSelectedFace`, `LayoutArrows`, `DrawArrows`,
+`ProcessMessage(LPBYTE)`, `UpdateHoverFace`, `UpdateSelectedFace`,
+`LayoutArrows`, `DrawArrows`,
 `CreateEntity`, Entity/XWINDOWS scalar deleting destructor, `XWINDOWS::Init`,
 `Realize`, `f5`, `f4`, `RemoveItem`, `CreateWidget`, and the four vtables.
 
@@ -184,17 +184,11 @@ only by VC6 scheduling/register allocation/stack-slot choices.
    its return-0 block before the body; ours puts the shared return-0 block
    after the success return and omits the unreachable test. No semantic
    difference (the dead branch is unreachable for count > 1).
-6. **`WS_LIST::ProcessMessage` 92.44%** - all 8 handled types and event
-   forwarding present; remaining is the tail-merge/scheduling of the
-   0x398/0x385 event-ret blocks (reference shares the `push eax; call
-   eventRet; push result; child->ProcessMessage; return 0` tail) and store
-   ordering inside the 0x387 layout block. Nested event call source form
-   scored lower (80.97); local `dword ev` kept.
-7. **`WS_BACKGROUND::Faces` 91.30%** - same 24-instruction body; reference
+6. **`WS_BACKGROUND::Faces` 91.30%** - same 24-instruction body; reference
    spills `h` to the incoming `arg_4` stack slot and copies `m_face[5].b`
    with an integer `mov`, ours keeps `h` in x87 and uses `fst`. Same 6 face
    stores and two scales; pure schedule/stack-slot tie-break.
-8. **`WS_LIST::Init` 99.49% raw / 100 effective** - one scheduler placement
+7. **`WS_LIST::Init` 99.49% raw / 100 effective** - one scheduler placement
    (`mov [m_fontDim],1` / call ordering); `/Ow` accounted for the rest.
 
 ## Audit evidence
