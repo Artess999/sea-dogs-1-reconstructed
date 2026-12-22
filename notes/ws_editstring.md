@@ -1,22 +1,22 @@
 # WS_EDITSTRING — first round record
 
 Status: **IN PROGRESS** (2026-12-22). 17 module functions plus the two
-`RECT_F` helpers, all implemented, Accuracy **97.55%**, Progress **97.55%**;
+`RECT_F` helpers, all implemented, Accuracy **98.10%**, Progress **98.10%**;
 `datacmp` 0 issues (2 variables, matched); both vtables 100; `verexp` empty;
 Rich set identical including counts (`COMPILER-MATCH`). The target row carries
 `/Ow`, which closed `Layout` (85.91 -> 100), and storing `m_visible` before
-`GetScreenSize` closed `Init`. Residues: `f4` 0.7887, `ProcessMessage` 0.8947,
+`GetScreenSize` closed `Init`. Residues: `f4` 0.7887, `ProcessMessage` 0.9939,
 `InsertChar` 0.8750.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.55%**, Progress **97.55%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **98.10%**, Progress **98.10%**, Implemented 18/18 |
 | `datacmp --all` | 0 issues, 2 variables (`g_widget`, `g_rowHeight`, matched) |
 | `verexp` | empty |
 | `vtable` | 2 tables, both 100 |
-| analysis `.text` | `0x59c2` (reference `0x59d2`; `KeyPress` is 16 bytes shorter, see residues) |
+| analysis `.text` | `0x59c2` (reference `0x59d2`; `Realize` is 16 bytes shorter, see residues) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (41 / 1 / 45 / 3 / **2** / 9 / 7) |
 
 The module imports `WINMM!timeGetTime` (the caret blink) — the first target
@@ -114,12 +114,18 @@ controls keep in `d_types.h` but this module defines out of line).
 1. **`f4` 0.7887.** Local slot and register choices in the two `v23` copies
    and the `v21` call: the reference reads the rect through `esp+0x08/+0x0c`
    while ours uses `+0x18/+0x1c` in spots, and the `vapi` vtable register flips
-   between `eax`/`edx`. The frame size (`0x218`) and every statement match.
-2. **`ProcessMessage` 0.8947.** The `0x387` rect copy is emitted field by field
-   interleaved with `fld st(0)` in the reference; ours copies in a different
-   order. The `0x385` flags store sits between the argument pushes. The switch
-   needs `(long)msg.type` to get the signed `jg` comparisons (a `dword` switch
-   emits `ja` and measured 0.8801).
+   between `eax`/`edx`. The frame size (`0x218`) and every statement match, but
+   our body is 16 bytes shorter, shifting every later function and switch table
+   by `0x10`.
+2. **`ProcessMessage` 0.9939.** Every handler, instruction and the `0x114`
+   stack frame match the reference. The switch bodies follow the reference
+   order (`0x398` before `0x38C`/`0x390`; `(long)msg.type` keeps the signed `jg`),
+   and `0x399` copies the payload dword into `m_scale` before the `fld` (a float
+   assignment instead kept the value on the x87 stack and was 6 bytes shorter).
+   The only residue is the two absolute switch-table operands
+   (`byte ptr [eax+0x10001ad0]`, `jmp [ecx*4+0x10001ab8]`): our tables sit at
+   `0x10001ac0`/`0x10001aa8` because `Realize` is 16 bytes shorter. They align
+   once `Realize`'s size matches.
 3. **`InsertChar` 0.8750.** The two reject paths: the reference jumps to the
    shared epilogue, ours emits an inline `pop edi/pop esi/pop ebx/ret 4` for
    the numeric-mode reject and a different join for the accept test. No

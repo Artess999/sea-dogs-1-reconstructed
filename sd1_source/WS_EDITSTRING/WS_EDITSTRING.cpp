@@ -260,6 +260,11 @@ dword WS_EDITSTRING::ProcessMessage(LPBYTE pData)
             return 0;
         }
 
+        case 0x398:
+            m_enabled = (long)*cursor.words;
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x398, (dword)m_bg, m_id, "l", m_enabled);
+            return 0;
+
         case 0x38C:
             m_font = *cursor.words;
             return 0;
@@ -267,14 +272,9 @@ dword WS_EDITSTRING::ProcessMessage(LPBYTE pData)
         case 0x390:
             return (dword)m_text;
 
-        case 0x398:
-            m_enabled = (long)*cursor.words;
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x398, (dword)m_bg, m_id, "l", m_enabled);
-            return 0;
-
         case 0x399:
-            m_scale = cursor.floats[0];
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x399, (dword)m_bg, m_id, "f", (double)m_scale);
+            memcpy(&m_scale, cursor.words, sizeof(m_scale));
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x399, (dword)m_bg, m_id, "f", m_scale);
             Layout();
             return 0;
 
