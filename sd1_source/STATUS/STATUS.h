@@ -263,15 +263,18 @@ public:
     dword ProcessMessage(POINT *pt, dword msg, dword wParam, dword lParam);
 
     VAPI *m_api;               // +0x000
-    dword unk_004;             // +0x004
-    dword m_paused;            // +0x008
-    byte pad_00C[0x10];        // +0x00C .. +0x01B
+    void *m_owner;             // +0x004
+    int m_closeFlag;           // +0x008
+    int m_drawX;               // +0x00C
+    int m_drawY;               // +0x010
+    int m_moveX;               // +0x014
+    int m_moveY;               // +0x018
     CControl *m_widgets[512];  // +0x01C .. +0x81B
     int m_widgetCount;         // +0x81C
-    int m_hover;               // +0x820
-    int m_mouseX;              // +0x824
-    int m_mouseY;              // +0x828
-    int m_pressed;             // +0x82C
+    int m_active;              // +0x820
+    int m_viewportX;           // +0x824
+    int m_viewportY;           // +0x828
+    int m_mouseDown;           // +0x82C
     int m_modal;               // +0x830
     dword m_user;              // +0x834
 };
