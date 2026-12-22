@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-22; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **84.79%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **84.83%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **84.79%**, Progress **84.79%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 128 rows raw 100%, 113 rows below 100% |
+| `reccmp --nolib` | Accuracy **84.83%**, Progress **84.83%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 129 rows raw 100%, 112 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -171,6 +171,20 @@ Catalogue/name decisions checked against the reference PE and PDB:
   and `x`/`y` scaling; parameter names (`app`, `key`, `out`, `sx`, `sy`) match
   their reference roles and no reference string names the method or parameters.
   `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%.
+- **STATUS::Init (0x10004500) closure and REA recheck (2026-12-22):**
+  row is now `100%`. The reference runs `g_log = api->GetLog()` and
+  `DeleteFileA(g_strStatusErrFileName)` before the `try` block (the MSVC EH
+  state store `[ebp-4] = 0` follows those calls), then stores `g_api = api`
+  and calls `GetCoreInterface`, `GetLayerId`/`GetService`, `SetWatcher`,
+  `GetScreenSize`, `GetGameConfig` and `SetupCursor` through the `g_api`
+  global, reloading it each time. The screen rectangle is cleared with
+  `memset(&g_screenRect, 0, sizeof(g_screenRect))` before assigning `right`
+  and `bottom` (the VC6 intrinsic expands to the four zero stores interleaved
+  with the two assignments), and the earlier `api->` local form / field-wise
+  zeroing caused the register and branch-shape diffs. REA IDA/Ghidra bodies
+  and the canonical `"BOOL STATUS::Init(void * __api)"` log string confirm every
+  branch, call, field and SEH handler. `datacmp` remains 1078 variables /
+  0 issues, `verexp` empty, 12 vtables 100%, `.text` parity `0x1b52a`.
 - **REA functional-identity recheck (2026-12-22):**
   `STATUS_UI_WRAPPER::ProcessMessage` now dispatches unmatched messages to the
   hovered widget (the reference `default` path) and uses the reference switch

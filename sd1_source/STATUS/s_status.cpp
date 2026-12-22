@@ -82,24 +82,24 @@ STATUS::~STATUS()
 dword STATUS::Init(void *__api)
 {
     VAPI *api = (VAPI *)__api;
+    g_log = (LOG *)api->GetLog();
+    DeleteFileA(g_strStatusErrFileName);
     try
     {
-        g_log = (LOG *)api->GetLog();
-        DeleteFileA(g_strStatusErrFileName);
         g_api = api;
         if (!api)
             return 0;
 
-        g_dispatch = (VAPI_DISPATCH_OBJECT *)api->GetCoreInterface((dword)-1);
+        g_dispatch = (VAPI_DISPATCH_OBJECT *)g_api->GetCoreInterface((dword)-1);
         if (!g_dispatch)
             return 0;
 
-        g_api2d = (API2D *)api->GetService(api->GetLayerId(), 1);
+        g_api2d = (API2D *)g_api->GetService(g_api->GetLayerId(), 1);
         if (!g_api2d)
             return 0;
 
         RegisterApi2D(g_api2d);
-        api->SetWatcher(1, m_id, 0);
+        g_api->SetWatcher(1, m_id, 0);
         m_flags = 1;
         g_mainSurface = -1;
         m_cursorImage = -1;
@@ -110,9 +110,8 @@ dword STATUS::Init(void *__api)
             int height;
         } size;
 
-        api->GetScreenSize(&size);
-        g_screenRect.left = 0;
-        g_screenRect.top = 0;
+        g_api->GetScreenSize(&size);
+        memset(&g_screenRect, 0, sizeof(g_screenRect));
         g_screenRect.right = size.width;
         g_screenRect.bottom = size.height;
 
@@ -126,7 +125,7 @@ dword STATUS::Init(void *__api)
         SetRenderScale(g_scaleXBase, g_scaleYBase);
         SetCurrentSurface((dword)g_mainSurface);
 
-        g_localeInfo = (GAME_INFO *)api->GetGameConfig();
+        g_localeInfo = (GAME_INFO *)g_api->GetGameConfig();
         const char *lang = g_localeInfo ? g_localeInfo->m_language : g_strEnglish;
         strcpy(g_languageName, lang);
 
