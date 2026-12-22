@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-22). First pass done: **35/35** catalogued
 function rows implemented and matched (`Implemented == function_count`);
 `datacmp` **44 variables / 0 issues**; `verexp` empty; all **4 vtables 100%**;
-PE structural audit clean in the module range. Twenty-two function rows are
-exact and `FORT_CANNON_GUN::Update` is effective 100 (raw 90.74); twelve rows
+PE structural audit clean in the module range. Twenty-three function rows are
+exact and `FORT_CANNON_GUN::Update` is effective 100 (raw 90.74); eleven rows
 remain below 100% as compiler codegen tie-breaks (register allocation,
 stack-slot colouring, address-form/scheduling and constant reassociation), with
 every reference call, branch, field offset, event and handler present.
@@ -13,8 +13,8 @@ every reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **89.46%**, Progress **89.46%**, Implemented **100.00% (35 / 35)**; 22 function rows raw 100 + 4 / 4 vtables |
-| exact rows | **22 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; `FORT_CANNON_GUN::Update` effective 100 (raw 90.74); 12 effective-open rows listed below |
+| `reccmp --nolib` | Accuracy **89.72%**, Progress **89.72%**, Implemented **100.00% (35 / 35)**; 23 function rows raw 100 + 4 / 4 vtables |
+| exact rows | **23 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; `FORT_CANNON_GUN::Update` effective 100 (raw 90.74); 11 effective-open rows listed below |
 | `reccmp-datacmp --all --verbose` | **44 variables, 0 issues** (all module globals/strings MATCH, including dead parser format tables and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `FORT_CANNON_BASE` `0x1000a0c0`, `Entity` `0x1000a0ec`, `FORT_CANNON` `0x1000a118`, `FORT_CANNON_GUN` `0x1000a1d4` |
@@ -84,7 +84,7 @@ markers.
 | 0x100031c0 | `FORT_CANNON_GUN` ctor | `??0FORT_CANNON_GUN@@QAE@XZ` | 100 |
 | 0x100031e0 | `FORT_CANNON_GUN` scalar deleting dtor | `??_GFORT_CANNON_GUN@@UAEPAXI@Z` | 100 |
 | 0x10003220 | `FORT_CANNON_GUN` dtor body | `??1FORT_CANNON_GUN@@UAE@XZ` | 100 |
-| 0x10003240 | `FORT_CANNON_GUN::Launch` (node allocate/color/pos) | `?Launch@FORT_CANNON_GUN@@QAEXMMMMMM@Z` | 90.91 |
+| 0x10003240 | `FORT_CANNON_GUN::Launch` (node allocate/color/pos) | `?Launch@FORT_CANNON_GUN@@QAEXMMMMMM@Z` | 100 |
 | 0x10003320 | `FORT_CANNON_GUN::Update` (timer/segment move) | `?Update@FORT_CANNON_GUN@@QAEXK@Z` | 100* (raw 90.74) |
 | 0x100033e0 | `FORT_CANNON_DATA::UpdateExperience` (levels/links/bonus) | `?UpdateExperience@FORT_CANNON_DATA@@QAEHH@Z` | 56.73 |
 | 0x10003540 | `FORT_CANNON_DATA::GetSkill` | `?GetSkill@FORT_CANNON_DATA@@QAEHH@Z` | 80.00 |
@@ -134,7 +134,10 @@ markers.
   vz)`; `FireShot` velocity is `{cos(m_0C)*sin(m_10), sin(m_0C),
   cos(m_10)*cos(m_0C)}` with no `*0.1`/`y+0.1`, while `ApplyDamage`'s
   gun Launch uses `*0.1` on x/z and `y+0.1`. `m_4A60` is `13.5f`
-  (`0x41580000`). The SpawnShot/ApplyDamage health bitfield encoding is
+  (`0x41580000`). `FORT_CANNON_GUN::Launch` assigns the node to `m_node`
+  directly from `GetLight` and writes all node fields through `m_node` (no
+  local `node` pointer); that source shape reproduces the reference
+  instruction scheduling exactly. The SpawnShot/ApplyDamage health bitfield encoding is
   `(~((signed char)cell >> shift)) & 3` (`cell` at `m_fort->m_shotHealthBits[shot>>2]`).
   `SelectTarget` keeps higher score (`<` comparison updates best) and sorts
   candidates by the reference's own-index/type predicate; score comparisons
@@ -195,18 +198,14 @@ markers.
     `513`, `a46` message strings), falloff math, gun launch variants,
     health-total/shot-count ratio, 2-bit health map, `m_fort->m_strength`/`m_shotHealthBits`
     and `UpdateExperience` thresholds are present.
-11. **`FORT_CANNON_GUN::Launch` 90.91**: assignment/store scheduling and local
-    VEC3 `pos` stack-temp copy differ; color/nodes/velocity/timer offsets,
-    color constants (`1.0`, `0.7`, `0.5`), node kind 2, `0.01/4.0` fields,
-    velocity `*0.001f` and timer 500 all match.
-12. **`FORT_CANNON_GUN::Update` 90.74 (effective 100)**: expired arm
+11. **`FORT_CANNON_GUN::Update` 90.74 (effective 100)**: expired arm
     register/push/store ordering differs (reference loads handle into `eax`,
     pushes before `m_timer=0` and loads vtable into `edx`; ours uses
     `edx`/`eax` ordering and stores `m_timer=0` earlier), plus the timer
     local/m_timer store order is reversed; the `fild qword` unsigned-delta
     conversion, local `VEC3 velocity` copy, segment add and `timer*2e-5f`
     all match.
-13. **`FORT_CANNON_DATA::UpdateExperience` 56.73**: register/stack colouring: the
+12. **`FORT_CANNON_DATA::UpdateExperience` 56.73**: register/stack colouring: the
     reference keeps `gained` in `ebp` and spills `sum`/`step` to
     `[esp+0x10]/[esp+0x14]`; ours spills `gained` and keeps `sum` in `ebp`
     (swapping `ebx/ebp` roles and stack slots). The level loop, gained check,
