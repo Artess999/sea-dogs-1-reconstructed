@@ -1,17 +1,18 @@
 # WS_EDITSTRING — first round record
 
-Status: **IN PROGRESS** (2026-12-13). 17 module functions plus the two
-`RECT_F` helpers, all implemented, Accuracy **97.26%**, Progress **97.26%**;
+Status: **IN PROGRESS** (2026-12-22). 17 module functions plus the two
+`RECT_F` helpers, all implemented, Accuracy **97.55%**, Progress **97.55%**;
 `datacmp` 0 issues (2 variables, matched); both vtables 100; `verexp` empty;
 Rich set identical including counts (`COMPILER-MATCH`). The target row carries
-`/Ow`, which closed `Layout` (85.91 -> 100). Residues: `Init` 0.9479,
-`f4` 0.8459, `ProcessMessage` 0.8953, `InsertChar` 0.8750.
+`/Ow`, which closed `Layout` (85.91 -> 100), and storing `m_visible` before
+`GetScreenSize` closed `Init`. Residues: `f4` 0.7887, `ProcessMessage` 0.8947,
+`InsertChar` 0.8750.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.26%**, Progress **97.26%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **97.55%**, Progress **97.55%**, Implemented 18/18 |
 | `datacmp --all` | 0 issues, 2 variables (`g_widget`, `g_rowHeight`, matched) |
 | `verexp` | empty |
 | `vtable` | 2 tables, both 100 |
@@ -39,11 +40,11 @@ reported as function bodies. The real function set is:
 | 0x100010f0 | `xor eax,eax; ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x10001100 | base deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x10001120 | deleting destructor, releases `m_bg` | `??_GWS_EDITSTRING@@UAEPAXI@Z` | 100 |
-| 0x10001170 | `Init` (344 B) | `?Init@WS_EDITSTRING@@UAEKPAX@Z` | 94.79 |
+| 0x10001170 | `Init` (344 B) | `?Init@WS_EDITSTRING@@UAEKPAX@Z` | 100 |
 | 0x100012d0 | `Realize` (22 B, cursor) | `?Realize@WS_EDITSTRING@@UAEKK@Z` | 100 |
-| 0x100012f0 | draw, slot 4 (677 B) | `?f4@WS_EDITSTRING@@UAEKKK@Z` | 84.59 |
+| 0x100012f0 | draw, slot 4 (677 B) | `?f4@WS_EDITSTRING@@UAEKKK@Z` | 78.87 |
 | 0x100015a0 | layout / clip (291 B) | `?Layout@WS_EDITSTRING@@QAEXXZ` | 100 |
-| 0x100016d0 | `ProcessMessage` (997 B) | `?ProcessMessage@WS_EDITSTRING@@UAEKPAUMESSAGE@@@Z` | 89.53 |
+| 0x100016d0 | `ProcessMessage` (997 B) | `?ProcessMessage@WS_EDITSTRING@@UAEKPAUMESSAGE@@@Z` | 89.47 |
 | 0x10001ae0 | scroll clamp (213 B) | `?AdjustScroll@WS_EDITSTRING@@QAEXXZ` | 100 |
 | 0x10001bc0 | insert one character (242 B) | `?InsertChar@WS_EDITSTRING@@QAEXK@Z` | 87.50 |
 | 0x10001cc0 | keyboard handler (537 B) | `?KeyPress@WS_EDITSTRING@@QAEXK@Z` | 100 |
@@ -110,22 +111,16 @@ controls keep in `d_types.h` but this module defines out of line).
 
 ## Residues
 
-1. **`Init` 0.9479.** Scheduler only, no statement differs: the reference
-   hoists the `memset` setup (`ecx=0x400`, `xor eax`, `lea edi`) directly after
-   the `vapi 0x74` call and runs the `rep stosd` after the field stores; ours
-   keeps both with the store block. `m_visible`/`m_10cc` land on the other side
-   of the call setup, and `g_widget` is stored before the `v35` argument
-   pushes instead of between them.
-2. **`f4` 0.8459.** Local slot and register choices in the two `v23` copies
+1. **`f4` 0.7887.** Local slot and register choices in the two `v23` copies
    and the `v21` call: the reference reads the rect through `esp+0x08/+0x0c`
    while ours uses `+0x18/+0x1c` in spots, and the `vapi` vtable register flips
    between `eax`/`edx`. The frame size (`0x218`) and every statement match.
-3. **`ProcessMessage` 0.8953.** The `0x387` rect copy is emitted field by field
+2. **`ProcessMessage` 0.8947.** The `0x387` rect copy is emitted field by field
    interleaved with `fld st(0)` in the reference; ours copies in a different
    order. The `0x385` flags store sits between the argument pushes. The switch
    needs `(long)msg.type` to get the signed `jg` comparisons (a `dword` switch
    emits `ja` and measured 0.8801).
-4. **`InsertChar` 0.8750.** The two reject paths: the reference jumps to the
+3. **`InsertChar` 0.8750.** The two reject paths: the reference jumps to the
    shared epilogue, ours emits an inline `pop edi/pop esi/pop ebx/ret 4` for
    the numeric-mode reject and a different join for the accept test. No
    statement differs.

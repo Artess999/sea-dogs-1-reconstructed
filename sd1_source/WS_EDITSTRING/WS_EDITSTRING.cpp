@@ -37,9 +37,10 @@ dword WS_EDITSTRING::Init(void *api)
     if (!m_service)
         return 0;
 
+    m_visible = 1;
+
     m_api->GetScreenSize(m_size);
 
-    m_visible = 1;
     unk_10F0 = 1;
     unk_10CC = 0;
     m_ready = 0;
