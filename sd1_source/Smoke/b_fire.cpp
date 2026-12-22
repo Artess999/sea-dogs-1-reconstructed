@@ -39,9 +39,9 @@ void CFireFort::Init(float extentX, float extentZ, float duration, long flags)
         m_faces[faceIndex].th = 0.0f;
     }
 
-    m_duration.f = duration;
     m_extentX = extentX;
     m_extentZ = extentZ;
+    m_duration.f = duration;
     m_elapsed.f = 0.0f;
     if (duration != 0.0f)
         m_invDuration = 1.0f / duration;
