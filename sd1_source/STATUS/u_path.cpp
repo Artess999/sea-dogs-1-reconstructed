@@ -490,7 +490,7 @@ int STATUS_PATH::GetPair(const char *app, const char *key, int *out)
 }
 
 // 0x10010FB0
-void STATUS_PATH::GetPairScaled(const char *app, const char *key, int *out, float scale)
+void STATUS_PATH::GetPairScaled(const char *app, const char *key, int *out, float sx, float sy)
 {
     char *tmp = m_key;
     GetPrivateProfileStringA(app, key, g_defaultStrings + 8, tmp, 0x400, m_dir);
@@ -515,6 +515,6 @@ void STATUS_PATH::GetPairScaled(const char *app, const char *key, int *out, floa
     }
     strcpy(tmp, expanded);
     sscanf(tmp, g_strFormatInt2_5, out, out + 1);
-    out[0] = (int)((double)out[0] * scale);
-    out[1] = (int)((double)out[1] * scale);
+    out[0] = (int)((double)out[0] * sx);
+    out[1] = (int)((double)out[1] * sx);
 }

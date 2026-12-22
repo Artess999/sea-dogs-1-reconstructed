@@ -44,6 +44,7 @@ CSStuff::~CSStuff()
 // 0x1000BCB0 (slot 0)
 void CSStuff::Init()
 {
+    int buttonFlags = 15;
     try
     {
         m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
@@ -59,28 +60,28 @@ void CSStuff::Init()
         g_api2d->ReleaseSprite(m_backgroundSurface);
         m_backgroundSurface = workSurface;
 
-        STATUS_CreateButton(g_strSStuff_29, g_strLbChest_3, m_backgroundSurface, 4, 0, 15, (int)ButtonCallback, this,
-                            &m_buttons[4], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_30, g_strLbStuff_3, m_backgroundSurface, 1, 0, 15, (int)ButtonCallback, this,
-                            &m_buttons[1], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_31, g_strLbGoods_3, m_backgroundSurface, 2, 0, 15, (int)ButtonCallback, this,
-                            &m_buttons[2], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_32, g_strLbShip_3, m_backgroundSurface, 3, 0, 15, (int)ButtonCallback, this,
-                            &m_buttons[3], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_33, g_strLbLogBook_3, m_backgroundSurface, 5, 0, 15, (int)ButtonCallback, this,
-                            &m_buttons[5], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_34, g_strLbExit_3, m_backgroundSurface, 0, 0, 15, (int)ButtonCallback, this,
-                            &m_buttons[0], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_35, g_strLbOfficerFire, -1, 7, 0, 15, (int)ButtonCallback, this, &m_buttons[7],
-                            m_wrapper);
-        STATUS_CreateButton(g_strSStuff_36, g_strLbOfficerUp, -1, 15, 0, 31, (int)ButtonCallback, this, &m_buttons[15],
-                            m_wrapper);
-        STATUS_CreateButton(g_strSStuff_37, g_strLbOfficerDown, -1, 16, 0, 31, (int)ButtonCallback, this,
-                            &m_buttons[16], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_38, g_strLbSkillUp, -1, 17, 0, 31, (int)ButtonCallback, this, &m_buttons[17],
-                            m_wrapper);
-        STATUS_CreateButton(g_strSStuff_39, g_strLbSkillDown, -1, 18, 0, 31, (int)ButtonCallback, this, &m_buttons[18],
-                            m_wrapper);
+        STATUS_CreateButton(g_strSStuff_29, g_strLbChest_3, m_backgroundSurface, 4, 0, buttonFlags, (int)ButtonCallback,
+                            this, &m_buttons[4], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_30, g_strLbStuff_3, m_backgroundSurface, 1, 0, buttonFlags, (int)ButtonCallback,
+                            this, &m_buttons[1], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_31, g_strLbGoods_3, m_backgroundSurface, 2, 0, buttonFlags, (int)ButtonCallback,
+                            this, &m_buttons[2], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_32, g_strLbShip_3, m_backgroundSurface, 3, 0, buttonFlags, (int)ButtonCallback,
+                            this, &m_buttons[3], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_33, g_strLbLogBook_3, m_backgroundSurface, 5, 0, buttonFlags,
+                            (int)ButtonCallback, this, &m_buttons[5], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_34, g_strLbExit_3, m_backgroundSurface, 0, 0, buttonFlags, (int)ButtonCallback,
+                            this, &m_buttons[0], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_35, g_strLbOfficerFire, -1, 7, 0, buttonFlags, (int)ButtonCallback, this,
+                            &m_buttons[7], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_36, g_strLbOfficerUp, -1, 15, 0, buttonFlags | 0x10, (int)ButtonCallback, this,
+                            &m_buttons[15], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_37, g_strLbOfficerDown, -1, 16, 0, buttonFlags | 0x10, (int)ButtonCallback,
+                            this, &m_buttons[16], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_38, g_strLbSkillUp, -1, 17, 0, buttonFlags | 0x10, (int)ButtonCallback, this,
+                            &m_buttons[17], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_39, g_strLbSkillDown, -1, 18, 0, buttonFlags | 0x10, (int)ButtonCallback, this,
+                            &m_buttons[18], m_wrapper);
         ((CButton *)m_buttons[1].m_control)->SetState(0);
 
         STATUS_CreateText(g_strSStuff_40, g_strTitle0_3, m_backgroundSurface, &m_titles[0]);
@@ -120,18 +121,18 @@ void CSStuff::Init()
         m_editHireFire = STATUS_CreateEdit(g_strSStuff_51, g_strEditHireFire, m_backgroundSurface, 0,
                                            (int)EditHelpCallback, this, m_wrapper);
 
-        STATUS_CreateButton(g_strSStuff_52, g_strLbCrewHire, -1, 8, 0, 15, (int)ButtonCallback, this, &m_buttons[8],
-                            m_wrapper);
-        STATUS_CreateButton(g_strSStuff_53, g_strLbCrewFire, -1, 9, 0, 15, (int)ButtonCallback, this, &m_buttons[9],
-                            m_wrapper);
-        STATUS_CreateButton(g_strSStuff_54, g_strLbCrewOk, -1, 10, 0, 15, (int)ButtonCallback, this, &m_buttons[10],
-                            m_wrapper);
-        STATUS_CreateButton(g_strSStuff_55, g_strLbCrewCancel, -1, 11, 0, 15, (int)ButtonCallback, this, &m_buttons[11],
-                            m_wrapper);
-        STATUS_CreateButton(g_strSStuff_56, g_strLbCrewLeft, -1, 12, 0, 31, (int)ButtonCallback, this, &m_buttons[12],
-                            m_wrapper);
-        STATUS_CreateButton(g_strSStuff_57, g_strLbCrewRight, -1, 13, 0, 31, (int)ButtonCallback, this, &m_buttons[13],
-                            m_wrapper);
+        STATUS_CreateButton(g_strSStuff_52, g_strLbCrewHire, -1, 8, 0, buttonFlags, (int)ButtonCallback, this,
+                            &m_buttons[8], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_53, g_strLbCrewFire, -1, 9, 0, buttonFlags, (int)ButtonCallback, this,
+                            &m_buttons[9], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_54, g_strLbCrewOk, -1, 10, 0, buttonFlags, (int)ButtonCallback, this,
+                            &m_buttons[10], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_55, g_strLbCrewCancel, -1, 11, 0, buttonFlags, (int)ButtonCallback, this,
+                            &m_buttons[11], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_56, g_strLbCrewLeft, -1, 12, 0, buttonFlags | 0x10, (int)ButtonCallback, this,
+                            &m_buttons[12], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_57, g_strLbCrewRight, -1, 13, 0, buttonFlags | 0x10, (int)ButtonCallback, this,
+                            &m_buttons[13], m_wrapper);
 
         g_path->GetValue(g_strSStuff_58, g_strTextCrewAvailable, m_textCrewAvailable);
         g_path->GetValue(g_strSStuff_59, g_strTextCrewHire, m_textCrewHire);
@@ -154,16 +155,17 @@ void CSStuff::Init()
         memset(m_officerText, 0, sizeof(m_officerText));
         for (int officerIndex = 0; officerIndex < 6; ++officerIndex)
         {
-            sprintf(buffer, g_strGoodsOfficersS1Tga, g_data->m_officers[officerIndex].m_name);
+            unsigned int index = (unsigned int)officerIndex;
+            sprintf(buffer, g_strGoodsOfficersS1Tga, g_data->m_officers[index].m_filename);
             m_officerImages[officerIndex][1] = LoadCachedImage(buffer, g_officerNormalPrefix);
-            sprintf(buffer, g_strGoodsOfficersS2Tga, g_data->m_officers[officerIndex].m_name);
+            sprintf(buffer, g_strGoodsOfficersS2Tga, g_data->m_officers[index].m_filename);
             m_officerImages[officerIndex][0] = LoadCachedImage(buffer, g_officerSelectedPrefix);
             m_officerText[officerIndex][0] = 0;
             sprintf(buffer, g_strResourceTextsGoodsOfficersTxt, g_localeInfo->m_language,
-                    g_data->m_officers[officerIndex].m_name);
+                    g_data->m_officers[index].m_filename);
             STATUS_LoadTextFromFile(buffer, m_officerText[officerIndex], 0x200);
             sprintf(buffer, g_strResourceTextsGoodsOfficersNme, g_localeInfo->m_language,
-                    g_data->m_officers[officerIndex].m_name);
+                    g_data->m_officers[index].m_filename);
             STATUS_LoadTextFromFile(buffer, m_officerName[officerIndex], 0x80);
         }
 
@@ -177,14 +179,14 @@ void CSStuff::Init()
 
         g_path->GetRectEx(g_strSStuff_74, g_strSkillsRect, (int *)&m_skillsRect, g_scaleXBase, g_scaleYBase);
         g_path->GetPair(g_strSStuff_75, g_strSkillDxdy, m_skillDxDy);
-        g_path->GetPairScaled(g_strSStuff_76, g_strSkillStart, m_skillStartPos, g_scaleXBase);
-        g_path->GetPairScaled(g_strSStuff_77, g_strSkillEstart, m_skillEStartPos, g_scaleXBase);
-        g_path->GetPairScaled(g_strSStuff_78, g_strSkillBstart, m_skillBStartPos, g_scaleXBase);
+        g_path->GetPairScaled(g_strSStuff_76, g_strSkillStart, m_skillStartPos, g_scaleXBase, g_scaleYBase);
+        g_path->GetPairScaled(g_strSStuff_77, g_strSkillEstart, m_skillEStartPos, g_scaleXBase, g_scaleYBase);
+        g_path->GetPairScaled(g_strSStuff_78, g_strSkillBstart, m_skillBStartPos, g_scaleXBase, g_scaleYBase);
 
-        STATUS_CreateButton(g_strSStuff_79, g_strLbSkillAdd, -1, 6, 0, 15, (int)ButtonCallback, this, &m_buttons[6],
-                            m_wrapper);
-        STATUS_CreateButton(g_strSStuff_80, g_strLbSkillDel, -1, 14, 0, 15, (int)ButtonCallback, this, &m_buttons[14],
-                            m_wrapper);
+        STATUS_CreateButton(g_strSStuff_79, g_strLbSkillAdd, -1, 6, 0, buttonFlags, (int)ButtonCallback, this,
+                            &m_buttons[6], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_80, g_strLbSkillDel, -1, 14, 0, buttonFlags, (int)ButtonCallback, this,
+                            &m_buttons[14], m_wrapper);
         g_path->GetRectScaled(g_strSStuff_81, g_strWhiteRect, (int *)&m_whiteRect, g_scaleXBase, g_scaleYBase);
         g_path->GetPair(g_strSStuff_82, g_strPositionSkillAdd, m_skillAddPos);
         g_path->GetPair(g_strSStuff_83, g_strPositionSkillDel, m_skillDelPos);
@@ -238,11 +240,10 @@ void CSStuff::Init()
 
         for (int childIndex = 1; childIndex < 8; ++childIndex)
         {
-            STATUS_PLAYER *child = g_player->m_children[childIndex];
-            if (child)
+            if (g_player->m_children[childIndex])
             {
-                child->m_crewCur = child->m_crewMax;
-                child->m_crewRatio = 1.0f;
+                g_player->m_children[childIndex]->m_crewCur = g_player->m_children[childIndex]->m_crewMax;
+                g_player->m_children[childIndex]->m_crewRatio = 1.0f;
             }
         }
     }

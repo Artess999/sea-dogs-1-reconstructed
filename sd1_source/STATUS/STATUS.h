@@ -138,7 +138,7 @@ public:
     void GetRectEx(const char *app, const char *key, int *out, float sx, float sy);
     void GetRectWithText(const char *app, const char *key, int *out, char *extra);
     int GetPair(const char *app, const char *key, int *out);
-    void GetPairScaled(const char *app, const char *key, int *out, float scale);
+    void GetPairScaled(const char *app, const char *key, int *out, float sx, float sy);
 
     char m_dir[0x100];       // +0x000
     char m_key[0x400];       // +0x100
