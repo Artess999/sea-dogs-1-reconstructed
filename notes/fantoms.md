@@ -192,6 +192,52 @@ GLOBAL markers), plus `LIBRARY` markers for `__CRT_INIT@12` and
   starts; structure audit module range clean (0 unexplained spans inside
   game code).
 
+## GetShipName REA identity and naming recheck (2026-12-22)
+
+REA IDA `analyze_function` at `0x100012f0` (`ev_60b1837c3de6bc93d490d0377305fdb39d15af40c758e60f761c2603823be4a8`,
+87 instructions / `0xef` bytes) confirms the reference body: the
+`if (result)` null guard, the tautological
+`!(nation >= 0 || nation < FANTOMS_NATION_LIMIT)` bounds test followed by the
+`m_nameCounts[nation] <= 0` invalid path (`*result = 0`, return the result
+pointer), `attempts = 1`, the `rand() % m_nameCounts[nation]` loop, the `used`
+check, post-increment retry cap at 1024, the retry `strcpy` that returns 0,
+and the success `used = 1; strcpy(...)` path whose stale EAX is the inlined
+`strcpy` length. All calls, branches, field offsets, copy blocks and handlers
+are present in our source.
+
+Naming recheck: no reference string contains `GetShipName` or its parameter
+names (the module literals only carry `FANTOMS.dll`, IDF paths and data
+strings). The canonical name `GetShipName` and semantic parameters
+`nation` (nation-table index) / `result` (output buffer) are kept; no rename
+was needed.
+
+The remaining 89.66% is a VC6 register-allocation / epilogue tie-break, not a
+missing statement. `c2/regalloc/build_live_ranges.c` (`web->tie =
+tuple_ordinal`), `insert_live_range_by_priority.c`,
+`choose_register_for_live_range.c`, `score_live_ranges.c`,
+`add_register_preference.c` and `force_best_preference.c` show the live-range
+colour network: the reference colours the retry temporary `attempt` in
+`ecx`, ours in `eax`; the following `cmp`/`jl` length trade then shifts the
+retry block by one byte and the success copy temps (`edx`/`eax` vs
+`eax`/`edx`). The reference null branch also targets the retry return
+epilogue (`0x10001396`) while ours targets the function-end epilogue
+(`0x100013d7`); `c2/lower/pass_merge_return_tails.c` and
+`c2/flowgraph/duplicate_exit_block_into_predecessors.c` explain the shared
+tail copies. Every instruction, field access, branch and both duplicated
+inlined `strcpy` blocks match apart from those colour roles.
+
+Source-shape experiments all reproduce the same IL/x86 colour result:
+declaration order/scope/types (`int`/`long`/`unsigned`/`BOOL`, flat or 2D
+`m_names`, pointer/reference aliases, locals for count/used/name/row), guard
+and loop branch spellings, conditional/comma/assignment forms, casts,
+initializers, dead/storage expressions, compiler flags (`/Og`, `/Od`, `/Os`,
+`/Ot`, `/Ow`, `/Ob*`, `/Oa`, `/Oy`, `/G3`-`/G6`), function/TU order and the
+RTM backend. A `void` return type makes VC6 tail-merge the two `strcpy`
+blocks (the reference keeps both copies and leaves stale EAX), so the
+declaration stays non-void `dword` with the reference's C4715 fall-through;
+callers ignore the return value. Row remains **89.66%**; functional identity
+is complete and the residue is recorded here.
+
 ## Row table
 
 | ref address | row name | score | note |
