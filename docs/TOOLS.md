@@ -16,7 +16,7 @@
 | `reccmp-verexp --target <T>` | export names/ordinals; EXE has none. |
 | `reccmp-vtable --target <T>` | slot-by-slot vtable audit. |
 | `tools/recon/project_totals.py` | the project ledger from the canonical `--nolib` reports. |
-| `tools/recon/method_queue.py` | below-100 method queue in `reports/method-queue.json` + `reports/method-queue.md`, sorted by match percentage with a persistent `taken` flag. |
+| `tools/recon/method_queue.py` | below-100 method queue in `reports/method-queue.json` + `reports/method-queue.md`, sorted by match percentage with persistent `taken`/`done` flags. |
 | `tools/recon/regress.py` | row-ledger gate with stored baselines; no row may go down. |
 | `tools/reccmp/update_html.py` | regenerate report HTML+JSON and `reports/reccmp/index.html`. |
 | `tools/reccmp/precommit_reports.py` | pre-commit refresh of touched targets and the index. |

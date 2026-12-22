@@ -2,21 +2,24 @@
 """Maintain the per-method queue of game functions still below 100%.
 
 The queue is a JSON file (default ``reports/method-queue.json``) plus a
-Markdown table view beside it (``reports/method-queue.md``) listing untaken
-items.  It is rebuilt from the canonical ``--nolib`` reports
+Markdown table view beside it (``reports/method-queue.md``) listing unfinished
+items (``done: false``).  It is rebuilt from the canonical ``--nolib`` reports
 (``reports/reccmp/<Target>.json``) and sorted from the highest match to the
-lowest, so the first item with ``"taken": false`` is the next method to work on.
+lowest, so the first item that is neither ``taken`` nor ``done`` is the next
+method to work on.
 
 By default a row is considered finished when reccmp marks it ``effective`` (the
 project accuracy metric), so effective rows are not listed.  ``--matching``
 switches the queue to raw ``matching`` instead and includes those rows with
 their raw percentage.
 
-On every refresh, ``taken`` is preserved by ``module:address`` for rows that
-remain below 100; rows that reached 100 or disappeared from the reports are
-removed.  A method that regresses later comes back with ``taken: false``.  A
-missing canonical report (an exact/closed module) contributes no rows; a
-malformed report aborts without changing the queue.
+On every refresh, ``taken`` and ``done`` are preserved by ``module:address``
+for rows that remain below 100; rows that reached 100 or disappeared from the
+reports are removed.  A method that regresses later comes back with both flags
+false.  ``take-next`` sets ``taken`` at the start of work; ``done`` is set at
+the end when the method is still below 100.  A missing canonical report (an
+exact/closed module) contributes no rows; a malformed report aborts without
+changing the queue.
 
 Usage (from the repository root)::
 
@@ -24,6 +27,7 @@ Usage (from the repository root)::
     python tools/recon/method_queue.py refresh --matching
     python tools/recon/method_queue.py next
     python tools/recon/method_queue.py take-next
+    python tools/recon/method_queue.py done TOUCH:0x100011f0
     python tools/recon/method_queue.py mark TOUCH:0x100011f0
     python tools/recon/method_queue.py mark TOUCH:0x100011f0 --untaken
 
@@ -85,21 +89,22 @@ def _cell(value: object) -> str:
 
 
 def render_markdown(queue: dict) -> str:
-    """Render untaken items as a compact Markdown table for chat input."""
+    """Render unfinished items as a compact Markdown table for chat input."""
     lines = [
-        "| module | name | matching | effective |",
-        "|---|---|---:|---|",
+        "| module | name | matching | effective | taken |",
+        "|---|---|---:|---|---|",
     ]
     for item in queue["items"]:
-        if item.get("taken", False):
+        if item.get("done", False):
             continue
         lines.append(
-            "| %s | %s | %.2f%% | %s |"
+            "| %s | %s | %.2f%% | %s | %s |"
             % (
                 _cell(item["module"]),
                 _cell(item["name"]),
                 100.0 * item["matching"],
                 "yes" if item["effective"] else "no",
+                "yes" if item.get("taken", False) else "no",
             )
         )
     return "\n".join(lines) + "\n"
@@ -157,6 +162,7 @@ def collect_items(
                     "matching": row["matching"],
                     "effective": row["effective"],
                     "taken": False,
+                    "done": False,
                 }
             )
     items.sort(
@@ -178,12 +184,18 @@ def refresh(
 ) -> dict:
     """Rebuild the queue from reports, preserving ``taken`` for survivors."""
     previous = load_queue(queue_path)
-    taken_by_id = {
-        item["id"]: bool(item.get("taken", False)) for item in previous["items"]
+    flags_by_id = {
+        item["id"]: (
+            bool(item.get("taken", False)),
+            bool(item.get("done", False)),
+        )
+        for item in previous["items"]
     }
     items = collect_items(reports_dir, modules, matching=matching)
     for item in items:
-        item["taken"] = taken_by_id.get(item["id"], False)
+        taken, done = flags_by_id.get(item["id"], (False, False))
+        item["taken"] = taken
+        item["done"] = done
     queue = {
         "version": QUEUE_VERSION,
         "metric": "matching" if matching else DEFAULT_METRIC,
@@ -194,9 +206,9 @@ def refresh(
 
 
 def next_item(queue: dict) -> dict | None:
-    """Return the highest-ranked item whose ``taken`` flag is false."""
+    """Return the highest-ranked item that is neither taken nor done."""
     for item in queue["items"]:
-        if not item.get("taken", False):
+        if not item.get("taken", False) and not item.get("done", False):
             return item
     return None
 
@@ -223,6 +235,18 @@ def take_next(queue_path: Path) -> dict:
     return item
 
 
+def mark_done(queue_path: Path, target_id: str) -> dict:
+    """Mark a method's work complete while it remains below 100%."""
+    queue = load_queue(queue_path)
+    for item in queue["items"]:
+        if item["id"] == target_id:
+            item["taken"] = True
+            item["done"] = True
+            write_queue(queue_path, queue)
+            return item
+    raise QueueError(f"no queue item with id {target_id!r}")
+
+
 def format_item(item: dict) -> str:
     return f"{item['id']}  {100.0 * item['matching']:.2f}%  {item['name']}"
 
@@ -244,6 +268,10 @@ def build_parser() -> argparse.ArgumentParser:
     mark_parser.add_argument("item_id")
     mark_parser.add_argument("--untaken", action="store_true")
     mark_parser.add_argument("--queue", type=Path, default=None)
+
+    done_parser = subparsers.add_parser("done")
+    done_parser.add_argument("item_id")
+    done_parser.add_argument("--queue", type=Path, default=None)
     return parser
 
 
@@ -275,6 +303,9 @@ def main(argv: list[str] | None = None, root: Path | None = None) -> int:
         elif args.command == "mark":
             item = mark(queue_path, args.item_id, taken=not args.untaken)
             print(f"{item['id']} taken={str(item['taken']).lower()}")
+        elif args.command == "done":
+            item = mark_done(queue_path, args.item_id)
+            print(f"{item['id']} done={str(item['done']).lower()}")
     except QueueError as error:
         print(f"method_queue: {error}", file=sys.stderr)
         return 1

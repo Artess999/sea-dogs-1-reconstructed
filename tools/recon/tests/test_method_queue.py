@@ -83,6 +83,7 @@ def test_refresh_keeps_below_100_functions_sorted_by_matching(tmp_path):
         "A:0x1010",
     ]
     assert all(item["taken"] is False for item in result["items"])
+    assert all(item["done"] is False for item in result["items"])
     assert result["items"][1]["effective"] is False
     assert result["items"][0] == {
         "id": "A:0x1000",
@@ -92,6 +93,7 @@ def test_refresh_keeps_below_100_functions_sorted_by_matching(tmp_path):
         "matching": 0.95,
         "effective": False,
         "taken": False,
+        "done": False,
     }
 
 
@@ -104,11 +106,11 @@ def test_refresh_writes_markdown_table(tmp_path):
 
     markdown = queue.with_suffix(".md").read_text(encoding="utf-8")
     assert markdown.splitlines() == [
-        "| module | name | matching | effective |",
-        "|---|---|---:|---|",
-        "| A | A::High | 95.00% | no |",
-        "| B | B::Mid | 90.00% | no |",
-        "| A | A::Low | 50.00% | no |",
+        "| module | name | matching | effective | taken |",
+        "|---|---|---:|---|---|",
+        "| A | A::High | 95.00% | no | no |",
+        "| B | B::Mid | 90.00% | no | no |",
+        "| A | A::Low | 50.00% | no | no |",
     ]
 
 
@@ -129,7 +131,7 @@ def test_matching_mode_includes_effective_rows(tmp_path):
         "A:0x1010",
     ]
     lines = queue.with_suffix(".md").read_text(encoding="utf-8").splitlines()
-    assert lines[2] == "| A | A::Effective | 99.00% | yes |"
+    assert lines[2] == "| A | A::Effective | 99.00% | yes | no |"
 
 
 def test_refresh_preserves_taken_for_survivors_and_drops_finished(tmp_path):
@@ -202,14 +204,13 @@ def test_take_next_and_mark(tmp_path):
     assert first["id"] == "A:0x1000"
     assert first["taken"] is True
     markdown = queue.with_suffix(".md").read_text(encoding="utf-8")
-    assert "A::High" not in markdown
-    assert "taken" not in markdown
+    assert "| A | A::High | 95.00% | no | yes |" in markdown
 
     remaining = method_queue.next_item(load_queue(queue))
     assert remaining["id"] == "B:0x2000"
 
     method_queue.mark(queue, "A:0x1000", taken=False)
-    assert "| A | A::High | 95.00% | no |" in queue.with_suffix(".md").read_text(
+    assert "| A | A::High | 95.00% | no | no |" in queue.with_suffix(".md").read_text(
         encoding="utf-8"
     )
     method_queue.mark(queue, "B:0x2000", taken=False)
@@ -217,6 +218,45 @@ def test_take_next_and_mark(tmp_path):
 
     with pytest.raises(QueueError):
         method_queue.mark(queue, "A:0xffff", taken=True)
+
+
+def test_done_hides_markdown_and_survives_refresh(tmp_path):
+    reports = tmp_path / "reports"
+    queue = tmp_path / "method-queue.json"
+    seed_reports(reports)
+    method_queue.refresh(reports, queue, ["A", "B"])
+    method_queue.take_next(queue)
+
+    finished = method_queue.mark_done(queue, "A:0x1000")
+    assert finished["taken"] is True
+    assert finished["done"] is True
+    markdown = queue.with_suffix(".md").read_text(encoding="utf-8")
+    assert "A::High" not in markdown
+    assert "B::Mid" in markdown
+    state = load_queue(queue)
+    assert state["items"][0]["done"] is True
+    assert method_queue.next_item(state)["id"] == "B:0x2000"
+
+    write_report(
+        reports,
+        "A",
+        [row("0x1000", "A::High", 0.97), row("0x1010", "A::Low", 0.5)],
+    )
+    result = method_queue.refresh(reports, queue, ["A", "B"])
+    high = next(item for item in result["items"] if item["id"] == "A:0x1000")
+    assert high["taken"] is True
+    assert high["done"] is True
+    assert "A::High" not in queue.with_suffix(".md").read_text(encoding="utf-8")
+
+    write_report(reports, "A", [row("0x1000", "A::High", 1.0)])
+    result = method_queue.refresh(reports, queue, ["A", "B"])
+    assert all(item["id"] != "A:0x1000" for item in result["items"])
+
+    write_report(reports, "A", [row("0x1000", "A::High", 0.5)])
+    result = method_queue.refresh(reports, queue, ["A", "B"])
+    high = next(item for item in result["items"] if item["id"] == "A:0x1000")
+    assert high["taken"] is False
+    assert high["done"] is False
 
 
 def test_cli_refresh_take_next_and_next(tmp_path):
@@ -239,6 +279,9 @@ def test_cli_refresh_take_next_and_next(tmp_path):
 
     assert method_queue.main(["take-next"], root=root) == 0
     assert load_queue(queue)["items"][0]["taken"] is True
+    assert method_queue.main(["done", "A:0x1010"], root=root) == 0
+    assert load_queue(queue)["items"][0]["done"] is True
+    assert "A::Two" not in queue.with_suffix(".md").read_text(encoding="utf-8")
     assert method_queue.main(["next"], root=root) == 0
     assert method_queue.main(["take-next"], root=root) == 0
     assert method_queue.main(["next"], root=root) == 1
@@ -246,3 +289,4 @@ def test_cli_refresh_take_next_and_next(tmp_path):
     assert method_queue.main(["mark", "A:0x1010", "--untaken"], root=root) == 0
     assert load_queue(queue)["items"][0]["taken"] is False
     assert method_queue.main(["mark", "A:0xffff"], root=root) == 1
+    assert method_queue.main(["done", "A:0xffff"], root=root) == 1
