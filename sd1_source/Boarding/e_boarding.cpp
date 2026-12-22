@@ -851,11 +851,10 @@ void CBoarding::PlayMovie(char *actionName)
 {
     try
     {
-        if (actionName && actionName[0])
-        {
-            void *dispatch = m_api->GetCoreInterface(-1);
-            (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0x323, 0, 0, g_strS_3, strlen(actionName) + 1, actionName);
-        }
+        if (!actionName || !actionName[0])
+            return;
+        void *dispatch = m_api->GetCoreInterface(-1);
+        (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0x323, 0, 0, g_strS_3, strlen(actionName) + 1, actionName);
     }
     catch (int e)
     {
