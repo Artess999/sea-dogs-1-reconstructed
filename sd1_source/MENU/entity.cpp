@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "MENU.h"
+#include "MENU_2d.h"
 #include "MENU_helpers.h"
 #include "MENU_font.h"
 #include "MENU_path.h"
@@ -34,8 +35,12 @@ MenuEntity::~MenuEntity()
 
     if (g_mainMenuWindow)
         delete g_mainMenuWindow;
-    if (g_menuPath)
-        delete g_menuPath;
+    MenuPath *menuPath = g_menuPath;
+    if (menuPath)
+    {
+        MenuEmptyCallback(menuPath);
+        operator delete(menuPath);
+    }
     if (g_menuFont)
         delete g_menuFont;
     if (g_saveGameWindow)
