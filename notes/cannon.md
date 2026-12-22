@@ -224,7 +224,18 @@ Current open rows (25), `Accuracy` per row:
     `exceptionCode`/throw-temporary slots (same class as `LAND_SECTOR`,
     documented there). Adding a dummy local to reserve it is forbidden; all
     live instructions, returns, active/consume/strcmpi logic and both catch
-    funclets match modulo that slot shift.
+    funclets match modulo that slot shift. Canonical name/parameter rechecked
+    against the reference log string `"CANNON::LoadCannon(long idx)"`; kept.
+    REA IDA (`ref/rea/ida/CANNON`) and Ghidra confirm the complete body and
+    the unaccessed frame slot. Compiler-source/probe check with the module
+    flags: VC6 `/Od` (`assign_temp_homes_in_reference_order`,
+    `pack_frame_locals`) reserves a 4-byte frame home for a declared local
+    even when unreferenced; a probe with an unreferenced local in the `try`
+    block reproduces the reference offsets (dead slot at `-0x18`, catch
+    `exceptionCode` at `-0x1c`, `throw 0` temp at `-0x20`). The slot is
+    therefore an extra dead local declaration in the original source, not a
+    missing statement or hidden compiler temporary; the clean source remains
+    at 98.57%.
 
 ## Audit
 
