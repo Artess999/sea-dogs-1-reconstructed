@@ -508,7 +508,7 @@ int LAYER::SelectNextEntity()
         if (entity != 0 && entity->m.m_serviceId == m_currentServiceId)
         {
             m_currentSlot = i;
-            return entity->m.m_id;
+            return m_entities[i]->m.m_id;
         }
     }
     return -1;

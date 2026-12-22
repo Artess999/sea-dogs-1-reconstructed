@@ -668,13 +668,26 @@ differences are compiler tie-breaks and implementation-detail residues.
   (`?G03_LogNoop@@YAXPAXPBDZZ`) and `0x411C10`
   (`?GetMusicProgress@ISoundApi@@UAEMK@Z`). Accuracy/Progress is **81.36%**,
   Implemented **541/541**, 13/13 vtables 100%, `.text` parity `0x2af0a`.
+- `LAYER::SelectNextEntity` (`0x412D90`) now matches 100% (was 81.69%). REA
+  (`0x412D90`..`0x412DD6`) confirms the existing behaviour was already
+  functionally identical: scan `m_currentSlot + 1 .. m_entityCount - 1` for the
+  first non-null entity with `m_serviceId == m_currentServiceId`, store the
+  found slot in `m_currentSlot`, and return its id (or `-1`). The reference
+  overwrites the entity register with the loaded `m_serviceId` and reloads
+  `m_entities[i]` for the return, so returning `m_entities[i]->m.m_id` instead
+  of the retained local pointer reproduces the exact register allocation and
+  reload. Naming recheck: neither `SelectNextEntity` nor any parameter (none)
+  appears in reference strings; the canonical `API_BASE_CON::SelectNextEntity`
+  name and the `m_currentSlot`/`m_currentServiceId` scan-state fields remain.
+  Accuracy/Progress is **81.39%**, Implemented **541/541**, 13/13 vtables
+  100%, `.text` parity `0x2af0a`.
 
 ## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX /Ow`, default ICF)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.36%**, Progress **81.36%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 359 of 554 total rows (346 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **81.39%**, Progress **81.39%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 360 of 554 total rows (347 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
@@ -690,7 +703,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   order of three independent stack reloads in the insert branch differs
   (`edx,ecx,esi` vs reference `esi,edx,ecx`); all instructions and registers
   are present and the branch behaviour is identical.
-- **Function accuracy 81.36%**: every body has a recompiled counterpart and
+- **Function accuracy 81.39%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
