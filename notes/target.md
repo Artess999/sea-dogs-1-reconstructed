@@ -146,7 +146,7 @@ at +0xD0, tail 0x60).
 | 0x100037b0 | `SetupFace` | 100 | exact |
 | 0x100037f0 | `TARGET::~TARGET` | 100 | exact |
 | 0x10003850 | `TARGET::Init` | 88.17 | residue (frame +0x10/register allocation, `_rcC3` spill) |
-| 0x10004030 | `TARGET::UpdateGeometry` | 95.18 | residue (missing duplicate `fst`/`fstp` for `fE`) |
+| 0x10004030 | `TARGET::UpdateGeometry` | 95.18 | residue (x87 live-range split of `bandHeight` adds duplicate `fst`/`fstp` and reuses its slot for `innerTop`) |
 | 0x100043e0 | `TARGET::Realize` | 100 | exact |
 | 0x10004530 | `TARGET::Realize` | 68.38 | residue (register/stack layout, x87 arg order) |
 | 0x10004fe0..0x10005060 | ProcessMessage/f5/Matrix::Build | 100 / 100 / 100 | all exact (Build closed third pass) |
@@ -166,11 +166,26 @@ tie-breaks:
   (`remaining`/`dst` roles) and differs around the profile-call pushes. Every
   check (`src`/`dst`/`delim`), token scan, profile lookup, `strcat` and final
   `strcpy` matches.
-- **`TARGET::UpdateGeometry` 95.18**: one unresolved x87 spill difference
-  (`fst` vs `fstp`+`fld` for the preserved `fE` product, one `fsub` vs
-  `fsubr` order, and two float spill-slot pairings); all 187 reference
-  stores/math statements are in reference order and removing `fE2` raised
-  the row by ~0.7 point.
+- **`TARGET::UpdateGeometry` 95.18**: the reference C2 x87 allocator splits the
+  single `bandHeight` live range at its two uses (`x87_range_fits_stack` /
+  `x87_split_if_live_at` in `c2/regalloc/allocate_x87_live_ranges.c` and
+  `c2/x87/*`): at the definition it emits `fst [esp+0x10]; fstp [esp+0x14]`,
+  loads the first piece to form `innerTop` and stores it back into that same
+  slot, and loads the second piece for `innerBottom`. Our `/Od /Og /Ot` compile
+  keeps one range/slot (`fstp [esp+0x10]`, `innerTop` in `[esp+0x14]`, and
+  `fsub [esp+0x10]`), shifting the two float spill pairings. Every reference
+  store/math statement is present in the same order (REA asm checked
+  instruction by instruction); the same compiler source confirms this is a
+  register-allocation split rather than a missing source operation. Source
+  forms tried for the split: chained/copy variables, inline repeated
+  expressions, split/merged assignments, temp copies, declaration-order
+  permutations, literal/cast variants, `register`/`const`/`volatile`,
+  `array[2]`/struct band slots, and `/O2 /Os /Op /GX` flag changes - either
+  the canonical IR stayed identical or the emitted schedule/slots diverged
+  (the two-slot aggregate form matched the instruction sequence but placed
+  the aggregate at `[esp+0x18]/[esp+0x1c]` and scored 91.03). The current
+  scalar source is the cleanest form and the remaining row is the x87 split
+  allocation tie-break.
 - **`TARGET::Init` 88.00**: function-scope `int size[4]` plus the hoisted
   panel RECT declarations fixes the two size destinations and improves
   register allocation; frame `0x223fc` vs ref `0x223ec` remains because the
