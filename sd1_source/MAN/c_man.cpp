@@ -65,7 +65,7 @@ dword MAN::Init(void *api)
     unk_22C38 = 0;
     unk_22C3C = 0;
     unk_22C40 = 0;
-    m_visible = 0;
+    memset(&m_visible, 0, sizeof(m_visible));
     unk_22C44 = 0;
     unk_22C14 = 0;
     m_runEnabled = 0;
@@ -163,9 +163,7 @@ dword MAN::ProcessMessage(LPBYTE pData)
                 m_modelHandle = m_api->LoadResourceByName(1, m_modelFileName);
                 m_model->m_handle = m_modelHandle;
                 m_model->m_flags |= 0x802;
-                m_model->unk_134 = m_meshService->GetBounds(reinterpret_cast<const float &>(m_model->m_handle),
-                                                            PointerBitsToFloat(m_model->unk_11C),
-                                                            PointerBitsToFloat(m_model->unk_110));
+                m_model->unk_134 = m_meshService->GetBounds(m_model->m_handle, m_model->unk_11C, m_model->unk_110);
                 m_model->unk_128[0] = 0.0f;
                 m_model->unk_128[1] = 0.0f;
                 m_model->unk_128[2] = 0.0f;
