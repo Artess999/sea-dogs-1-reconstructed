@@ -239,21 +239,25 @@ char *STATUS_PATH::GetString(const char *app, const char *key)
     char expanded[1024];
     expanded[0] = 0;
     unsigned int outPos = 0;
-    for (unsigned int i = 0; i < strlen(out) + 1; ++i)
+    if (out != NULL)
     {
-        char ch = out[i];
-        if (ch == '$')
+        for (unsigned int i = 0; i < strlen(out) + 1; ++i)
         {
-            strcat(expanded, m_language);
-            outPos = (unsigned int)strlen(expanded);
+            char ch = out[i];
+            if (ch == '$')
+            {
+                strcat(expanded, m_language);
+                outPos = (unsigned int)strlen(expanded);
+                expanded[outPos] = 0;
+            }
+            else
+            {
+                expanded[outPos++] = ch;
+                expanded[outPos] = 0;
+            }
         }
-        else
-        {
-            expanded[outPos++] = ch;
-        }
-        expanded[outPos] = 0;
+        strcpy(out, expanded);
     }
-    strcpy(out, expanded);
     return out;
 }
 
