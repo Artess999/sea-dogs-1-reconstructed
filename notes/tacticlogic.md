@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-22). First pass done: **38/38** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **160 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**;
-PE missed-method audit clean in the module code range. Thirty-two function
-rows are exact at 1.0 (plus `LoadNames` effective 100); five effective rows
+PE missed-method audit clean in the module code range. Thirty-three function
+rows are exact at 1.0 (plus `LoadNames` effective 100); four effective rows
 remain open compiler codegen tie-breaks (register allocation, stack-slot
 colouring, branch scheduling and expression strength-reduction), with every
 reference call, branch, field offset, event and handler present.
@@ -13,8 +13,8 @@ reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.51%**, Progress **97.51%**, Implemented **100.00% (38 / 38)** |
-| exact rows | **32 / 38** function rows at 1.0 (plus `LoadNames` effective 100) + **5 / 5** vtables at 100.00%; 5 effective open rows listed below |
+| `reccmp --nolib` | Accuracy **97.86%**, Progress **97.86%**, Implemented **100.00% (38 / 38)** |
+| exact rows | **33 / 38** function rows at 1.0 (plus `LoadNames` effective 100) + **5 / 5** vtables at 100.00%; 4 effective open rows listed below |
 | `reccmp-datacmp --all --verbose` | **160 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x1000a0c0`, `IDF` `0x1000a0ec`, `TACTIC_SHIP_TIME` `0x1000a0f4`, `TACTIC_SHIP` `0x1000a0f8`, `TACTICLOGIC` `0x1000a11c` |
@@ -68,7 +68,7 @@ reference call, branch, field offset, event and handler present.
 | 0x100019e0 | `TACTIC_SHIP` ctor | `??0TACTIC_SHIP@@QAE@XZ` | 100 |
 | 0x10001aa0 | `TACTIC_SHIP` scalar deleting dtor | `??_GTACTIC_SHIP@@UAEPAXI@Z` | 100 |
 | 0x10001ad0 | `TACTIC_SHIP::SetTables` | `?SetTables@TACTIC_SHIP@@QAEXPAX0@Z` | 100 |
-| 0x10001af0 | `TACTIC_SHIP::AddLink` | `?AddLink@TACTIC_SHIP@@QAEHPAV1@@Z` | 86.67 |
+| 0x10001af0 | `TACTIC_SHIP::AddLink` | `?AddLink@TACTIC_SHIP@@QAEHPAV1@@Z` | 100 |
 | 0x10001bb0 | export `CreateEntity` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001c20 | compiler static initializer | `$E4` | 100 |
 | 0x10001c40 | compiler atexit helper | `$E2` | 100 |
@@ -144,13 +144,7 @@ tie-breaks:
    register selection (`ecx/eax` for constants `1`/`-1` vs zero) around the
    three `rep stosd` clears and day/calendar constants; every byte layout
    field and value matches; same residue as `ISLAND_FORT_TIME`.
-2. **`TACTIC_SHIP::AddLink` 86.67**: the reference shrink-wraps the callee
-   saves (`push esi` after the null test, `push edi` only after the first
-   link scan), while ours saves `esi/edi` in the prologue; the early
-   `old == 0` link-transfer path also uses `eax` instead of `ecx` for
-   `m_links[0]`. Both link-scan loops, the splice loop and all return values
-   match.
-3. **`TACTICLOGIC::ShowResult` 84.57**: the time decomposition is
+2. **`TACTICLOGIC::ShowResult` 84.57**: the time decomposition is
    strength-reduced differently (reference hours product uses `neg/shl/sub`,
    minutes product uses `imul -60000`; ours uses VC6's `lea` chain), and the
    reference keeps `seconds` in `ebx` across the widget calls while ours
@@ -158,17 +152,17 @@ tie-breaks:
    stat/message arrays are stack-slot-permuted. Every widget creation,
    message copy, `SetResultContext` call, stat accumulation, format string and
    event call is present.
-4. **`TACTICLOGIC::ProcessMessage` 71.64**: the reference keeps `this` in
+3. **`TACTICLOGIC::ProcessMessage` 71.64**: the reference keeps `this` in
    `edx` before the null test, while ours keeps it in `ecx`; the register swap
    cascades through the copied `MESSAGE_HEAD` fields and the three switch
    bodies. The `0x38d`, `0x391` and `0xbb8` tests, event calls, `ShowResult`
    call and `memcpy` of the result block all match.
-5. **`TACTICLOGIC::LoadNames` 98.23 (effective 100)**: after each `strcpy`
+4. **`TACTICLOGIC::LoadNames` 98.23 (effective 100)**: after each `strcpy`
    loop, the reference reloads `esi`/`edi` from stack slots in one order and
    ours in the opposite order (two `mov` instructions). All loops, `Open`/
    `Close`/`FindField`/`strcpy` calls and count stores match; `reccmp`
    reports 100% effective match.
-6. **`TACTICLOGIC::LoadShips` 83.59**: all ship loading, table setup,
+5. **`TACTICLOGIC::LoadShips` 83.59**: all ship loading, table setup,
     `fread`/`fclose` calls, link setup, event 2001 calls, counters and final
     event 2008 call match. Remaining differences are stack-slot colouring for
     `i`/`name`/`field534`/`loadedA`, argument-push scheduling around the two

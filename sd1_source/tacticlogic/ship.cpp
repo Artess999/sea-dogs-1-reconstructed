@@ -73,18 +73,15 @@ int TACTIC_SHIP::AddLink(TACTIC_SHIP *other)
     {
         int oldIndex = 1;
         TACTIC_SHIP **oldSlot = &previousOwner->m_links[1];
-        while (1)
+        while (oldIndex < 8)
         {
             if (*oldSlot == other)
-                break;
+                goto found;
             ++oldIndex;
             ++oldSlot;
-            if (oldIndex >= 8)
-            {
-                other->m_previousOwner = (dword)m_links[0];
-                return 0;
-            }
         }
+        goto done;
+found:
         if (oldIndex < 7)
         {
             TACTIC_SHIP **shiftSlot = &previousOwner->m_links[oldIndex];
@@ -98,6 +95,11 @@ int TACTIC_SHIP::AddLink(TACTIC_SHIP *other)
         }
         previousOwner->m_links[7] = 0;
     }
+    else
+    {
+        goto done;
+    }
+done:
     other->m_previousOwner = (dword)m_links[0];
     return 0;
 }
