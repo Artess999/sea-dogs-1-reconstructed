@@ -252,7 +252,7 @@ int CEdit::Setup(dword id, RECT *rect, const char *fontName, int fontSize, dword
 
     strcpy(m_fontName, fontName);
     m_mode = 0;
-    g_font->MeasureText(m_fontName, m_fontSize, 1, g_lineHeightSampleText, 0, &m_measuredHeight);
+    m_font->MeasureText(m_fontName, m_fontSize, 1, g_lineHeightSampleText, 0, &m_measuredHeight);
     m_lineHeight = m_measuredHeight;
     if (m_lineHeight <= 0)
         m_lineHeight = m_fontSize;
