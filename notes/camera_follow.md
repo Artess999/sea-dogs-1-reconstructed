@@ -1,14 +1,12 @@
-# CAMERA_FOLLOW - follow camera entity third pass
+# CAMERA_FOLLOW - follow camera entity fourth pass
 
 Shared `CVECTOR` definition lives in `COMMON_H/cvector.h` (layout and inline operators shared with the other camera/geometry modules).
 
-Status: **IN PROGRESS** (2026-12-19). First pass committed as `bc610e5`
-(21/21 implemented, Accuracy/Progress 80.14/80.14); second pass `d8b81d2`
-(81.82/81.82). This third pass removes the per-TU vector out-of-line
-macro/ODR workaround, restores a single `CVECTOR` definition, closes `Init`,
-`Find` and nearly closes `trace`, and raises the target to **87.66%**. The
+Status: **IN PROGRESS** (2026-12-22). Earlier passes reached 87.66%; the
+current pass raises `Camera::trace` from 96.69% to **98.08%** and the target
+to **87.73%**. The
 four large source-shape residues (`Execute`, `ProcessMessage(DWORD,DWORD,DWORD)`, `ProcessMessage(MESSAGE*)`, `Move`)
-were intentionally not chased further in this pass.
+remain open.
 
 `datacmp` **27 variables / 0 issues**; `verexp` empty; all three module tables
 100%; PE structural missed-method audit has no strong structure-only start in
@@ -20,12 +18,12 @@ compiler/source-shape residues, none with missing logic or a missing call.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **87.66%**, Progress **87.66%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 16/21 functions at 1.0 + `CVECTOR::CVECTOR` + 3 vtables at 100%; open rows: `Camera::Execute` 21.99, `ProcessMessage(DWORD,DWORD,DWORD)` 49.44, `ProcessMessage(MESSAGE*)` 39.14, `Move` 33.68, `trace` 96.69 |
+| `reccmp --nolib` | Accuracy **87.73%**, Progress **87.73%**, Implemented **100.00% (21 / 21)** |
+| exact rows | 16/21 functions at 1.0 + `CVECTOR::CVECTOR` + 3 vtables at 100%; open rows: `Camera::Execute` 21.99, `ProcessMessage(DWORD,DWORD,DWORD)` 49.44, `ProcessMessage(MESSAGE*)` 39.14, `Move` 33.68, `trace` 98.08 |
 | `datacmp --all --verbose` | **28 variables, 0 issues**, all MATCH: 5 function-name strings, 20 `.data` strings (including dead `g_llE`), `g_log`, `g_eventData`; module `.data` block bytes and zero BSS pair match |
 | `verexp` | empty (0 lines, exit 0) |
 | `vtable` | **3 tables, 100%**: `CAMERA_FOLLOW_BASE` `0x1000c0d0`, `Entity` `0x1000c0fc`, `Camera` `0x1000c218` |
-| `.text` | reference `0xae4a`; accepted and analysis builds both **`0xa35a`**; `build_debug_vc6.py --target CAMERA_FOLLOW` reports `.text 0xa35a bytes on both sides` |
+| `.text` | reference `0xae4a`; accepted and analysis builds both **`0xa38a`**; `build_debug_vc6.py --target CAMERA_FOLLOW` reports `.text 0xa38a bytes on both sides` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects x4 = **4 TUs**) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; fingerprint `LIB-DIFF` (all four `0x0b20ff` module objects match; one ref-only CRT closure entry `0xc1c7b`) |
 | target flags | `tools/recon/targets.json` CAMERA_FOLLOW row unchanged: `["/Od","/Og","/Oi","/Ot","/Oy","/Ob1","/Gs","/Gy","/Ow"]` |
 | annotations lint / catalogue | clean; `ref_inventory --check-catalogue`: `module bodies: 21, marked: 34`, no missing module body |
@@ -118,12 +116,22 @@ No reference call, handler or field write is missing.
    field and branch coverage. Remaining differences are local stack-slot/CDECL
    temporary counts around `dir`/`farPos`/`delta`/`off`/`v`/`cand` and VC6
    branch/register layout; not missing logic.
-5. **`Camera::trace` 96.69% (ref 385 ins / frame `0x1a8`; ours 385 ins
-   / frame `0x1a8`).** Only a handful of instructions differ: the inlined
-   `operator!` length temp lands at `-0x17c` vs reference `-0x188`, and the
-   final `v83` addition stack order differs (`fadd st,st(1); fadd [norm.y]`
-   vs `fld norm.y; fadd st(2)`); all control flow, calls, constants and
-   temporary copy layers otherwise align.
+5. **`Camera::trace` 98.08% (ref 385 ins / frame `0x1a8`; ours 385 ins
+   / frame `0x1a8`).** Parenthesizing the products in
+   `CVECTOR::operator^` (`(lhs.y * rhs.z) - (lhs.z * rhs.y)` etc.) makes
+   VC6 emit the reference x87 sequence for the final `mirrorDelta`
+   calculation (`fld y; fadd st,st(1); fadd st,st(2); fsub planeEquation`),
+   contrasting with the unparenthesized source expression's `fadd st,st(1);
+   fadd [y]` form. The only remaining difference is the frame slot order of
+   the 4-byte normalization `len` temp and the 12-byte dead CVECTOR copy
+   temp: reference places `len` at `-0x188` and the copy at
+   `-0x184/-0x180/-0x17c`; ours places the copy at
+   `-0x188/-0x184/-0x180` and `len` at `-0x17c`. Every other instruction,
+   memory offset, control-flow edge, call, constant and temporary copy
+   layer matches, including all named locals and all other stack slots;
+   this is VC6 `pack_frame_locals` slot-order residue, not missing logic.
+   The shared `operator^` is used only by `CAMERA_FOLLOW` (`d_trace.cpp` and
+   `c_move.cpp`); `Move` stays at 33.68% after the change.
 
 ## Audit evidence
 

@@ -150,9 +150,9 @@ struct CVECTOR
     friend inline CVECTOR operator^(const CVECTOR &lhs, const CVECTOR &rhs)
     {
         CVECTOR r;
-        r.x = lhs.y * rhs.z - lhs.z * rhs.y;
-        r.y = lhs.z * rhs.x - lhs.x * rhs.z;
-        r.z = lhs.x * rhs.y - lhs.y * rhs.x;
+        r.x = (lhs.y * rhs.z) - (lhs.z * rhs.y);
+        r.y = (lhs.z * rhs.x) - (lhs.x * rhs.z);
+        r.z = (lhs.x * rhs.y) - (lhs.y * rhs.x);
         return r;
     }
 
