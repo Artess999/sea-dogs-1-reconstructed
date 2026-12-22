@@ -3,10 +3,10 @@
 Status: **IN PROGRESS** (2026-12-13). First pass done: 13/13 module bodies
 implemented and matched, `.text` and the Rich set identical to the reference,
 `datacmp` 0 issues, `verexp` empty, both vtables 100, PE audit clean. Two rows
-are open, both in the two out-of-line helpers: `BuildMenu` 88.04 and `Load`
-73.49 (register choice and instruction order only, no missing statement). The
-target row carries `/Ow`; it raised Accuracy 96.77 -> 97.04 (current final
-report reads 96.39%).
+are open, both in the two out-of-line helpers: `BuildMenu` 83.61 and `Load`
+69.51 (frame slot, register choice and instruction order only, no missing
+statement). The target row carries `/Ow`; the current final report reads
+96.39%.
 
 ## Numbers
 
@@ -42,8 +42,8 @@ code is the prefix `0x10001000..0x10001700`; `0x10001700` is `??2`
 | 0x10001240 | `ret 0C` | `?f5@TOOLS_LAUNCHER@@UAEKKKK@Z` | 100 |
 | 0x10001250 | `ProcessMessage` | `?ProcessMessage@TOOLS_LAUNCHER@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001380 | `ret 8` | `?f4@TOOLS_LAUNCHER@@UAEKKK@Z` | 100 |
-| 0x10001390 | `BuildMenu()` (0x263 bytes) | `?BuildMenu@TOOLS_LAUNCHER@@QAEKXZ` | 88.04 |
-| 0x10001600 | `Load(name)` (0x100 bytes) | `?Load@TOOLS_LAUNCHER@@QAEPAXPAD@Z` | 73.49 |
+| 0x10001390 | `BuildMenu()` (0x263 bytes) | `?BuildMenu@TOOLS_LAUNCHER@@QAEKXZ` | 83.61 |
+| 0x10001600 | `Load(name)` (0x100 bytes) | `?Load@TOOLS_LAUNCHER@@QAEPAXPAD@Z` | 69.51 |
 
 The derived `f4`/`f5` at 0x10001380/0x10001240 have the same bytes as the
 Entity stubs, but they are *out-of-line* definitions (regular sections), so
@@ -122,24 +122,26 @@ Row → module map (jump table at `0x10001218`): 0 `character_editor`,
 
 ## Residues
 
-1. **`BuildMenu` 88.04.** The reference frame is 0x8C with three extra locals
-   the source has to keep alive: a 16-byte rect that `BuildMenu` zeroes before
-   `v29` and fills with the clip values after `v68`, plus a second 16-byte
-   rect whose bottom/top are zeroed and never read, and the box's left/top
-   zeroed through a memset. Writing `box.left = 0; box.top = 0;` as plain
-   assignments makes VC6 hoist the zero iota into the prologue (`push edi;
-   xor edi,edi`, `cmp eax,edi`, `push edi`), which moves every stack offset in
-   the body; the memset form restores the reference offsets. What remains is
-   the iota materialisation: the reference spreads the zero over `ecx` (rect)
-   and `eax` (dead rect) and copies it into `edi`/`ebp` for the box, ours uses
-   `eax` for both rects and `ecx` for the box, and the 0x38A store lands one
-   instruction earlier. No statement is missing.
-2. **`Load` 73.49.** Same shape: the reference zeroes the dead 16-byte rect
-   into `eax` and reuses that register for the box's left/top, ours emits the
-   two dead stores as immediates (the local is `volatile`, the only way VC6
-   keeps a dead store; without it the whole local disappears and the frame is
-   0x10 short). The prologue, both early exits, the view setup and the tail
-   match instruction for instruction; the divergence starts at `0x1000166b`.
+1. **`BuildMenu` 83.61.** The reference frame is 0x8C; ours is 0x7C. The
+   missing 0x10 is a dead 16-byte `RECT_F`-shaped stack slot between
+   `controlRect` and the view box: the reference writes only its bottom/top
+   dwords to zero before `GetScreenSize` (`0x1000140E`/`0x10001416`), and the
+   slot is never read again. The same dead slot exists in `Load` (below). It
+   also keeps the zero constant live in `eax` and its copies in `edi`/`ebp`
+   for the box's left/top, makes `CreateEntityDefault` push `ebp` instead of an
+   immediate `0`, and shifts the 0x38A argument setup by one instruction. Our
+   clean source keeps the live `memset(&controlRect, 0, sizeof(controlRect))`
+   and `memset(&viewBox.left, 0, sizeof(long) * 2)` forms (plain field
+   assignments regress the offsets to 79.67 and aggregate-init `controlRect` to
+   83.29). Adding the dead local would only be a dummy-variable hack, forbidden
+   by the style rule (same precedent as `WSPOPUP::Init`, `notes/wspopup.md`).
+   No statement is missing.
+2. **`Load` 69.51.** The reference frame is 0x7C; ours is 0x6C, the same
+   0x10 dead slot (`0x10001675`/`0x1000167B` zero its last two dwords) before
+   the view box. Without it the view-box offsets and zero-register assignment
+   differ; the prologue, both early exits, the view setup and the tail are
+   otherwise instruction-for-instruction identical and the divergence starts
+   at `0x1000166B`.
 3. **`.data` 0xEC0 vs 0xE80.** The reference keeps two string literals that no
    code references — `"character_editor"` at `0x100071cc` and
    `"tools_shipeditor"` at `0x100071e0` (the first copies of both sit earlier,
