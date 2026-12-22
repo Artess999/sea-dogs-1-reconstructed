@@ -235,8 +235,19 @@ initializers, dead/storage expressions, compiler flags (`/Og`, `/Od`, `/Os`,
 RTM backend. A `void` return type makes VC6 tail-merge the two `strcpy`
 blocks (the reference keeps both copies and leaves stale EAX), so the
 declaration stays non-void `dword` with the reference's C4715 fall-through;
-callers ignore the return value. Row remains **89.66%**; functional identity
-is complete and the residue is recorded here.
+callers ignore the return value.
+
+A follow-up identity/closure pass (2026-12-22) rechecked the same REA body and
+the naming (no reference string carries the method or parameter names; the
+canonical `GetShipName(int nation, char *result)` signature stays). Additional
+source and compiler checks all kept either the same residue or a worse
+allocation: mixed SP3/RTM front-end/back-end pairings, individual flag
+toggles, early-return/`else`/`goto` return-block shapes, success-after-loop
+and inverted-`if` loop shapes, `strcpy` return-value/intrinsic forms,
+`strlen`/`memcpy` forms, row/array aliases and hoisted offsets, and direct
+`attempts++` without a named old-value local (which spills `attempts`). No
+clean source form reached the reference colouring; the row stays **89.66%**
+with functional identity complete.
 
 ## Row table
 
