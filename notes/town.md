@@ -427,3 +427,18 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `xor ebx, ebx`). `TWN_UI_MANAGER::UiAdd` is now **100.00%**; re-measured TOWN
   Accuracy/Progress **86.83% / 86.83%**, Implemented 210/210, perfect function
   rows 128/210, `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%.
+
+## `TWN_FONT::~TWN_FONT` exact match (2026-12-22)
+
+- REA IDA disassembly `0x100104b0` matches the shared `MAP_FONT`/
+  `RansackFont` destructor body: it starts the loop guard with
+  `mov eax, [esi+0x9fd68]; test eax, eax; jle` and emits the zeroing
+  `xor ebx, ebx` only after `ReleaseSprite` before the nullable member check.
+  Our explicit `if (m_path) delete m_path;` made VC6 keep the zero constant in
+  `ebx` across the loop, emitting an extra early `xor ebx, ebx` and comparing
+  the font count against `ebx` instead of loading it into `eax`.
+- Relying on `delete m_path;` (a null-safe delete, same as `MAP_FONT` and
+  `RansackFont`) restored the reference instruction sequence.
+  `TWN_FONT::~TWN_FONT` is now **100.00%**; re-measured TOWN Accuracy/Progress
+  **86.87% / 86.87%**, Implemented 210/210, perfect function rows 129/210,
+  `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%.
