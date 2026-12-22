@@ -919,7 +919,8 @@
       "/Oy",
       "/Ob2",
       "/Gs",
-      "/Gy"
+      "/Gy",
+      "/Ow"
     ],
     "ldflags": [
       "/INCLUDE:__allmul",
