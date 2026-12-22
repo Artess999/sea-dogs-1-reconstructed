@@ -291,7 +291,7 @@ public:
         m_backgroundSurface = -1;
         m_canvasSurface = -1;
         m_redraw = 1;
-        m_messageVisible = 0;
+        unk_040 = 0;
         unk_054 = 0;
         m_modal = 0;
         unk_05C = 0;
@@ -362,7 +362,7 @@ public:
     int unk_034;              // +0x034
     int m_redraw;             // +0x038
     int m_refresh;            // +0x03C
-    int m_messageVisible;     // +0x040
+    int unk_040;              // +0x040 zeroed by reference ctor, never accessed
     RECT m_screenRect;        // +0x044
     int unk_054;              // +0x054
     int m_modal;              // +0x058
