@@ -17,8 +17,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 79.66% / Progress 79.66%**
-  - **51 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 79.75% / Progress 79.75%**
+  - **52 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14d9a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
@@ -199,7 +199,7 @@ Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 `FindRecord` 77.88, `FindPlayerByLocation` 79.01, `CORE_DATE::CORE_DATE` 79.01,
 `UpdateExperience` 79.61, `SaveDialogFiles` 80.50, `TakeItem` 81.13,
 `ResolveText` 81.82, `SetChildSlot` 82.93, `CORE_DIALOG::Load` 84.80,
-`ParseLocation` 85.13, `Tick` 87.57, `SetStatusMessage` 88.81,
+`ParseLocation` 85.13, `Tick` 87.57,
 `SaveAuto` 98.00,
 `ClearGameData` 93.94,
 `CORE_WriteChunk` 97.52,
@@ -531,3 +531,26 @@ and reproduces the reference exactly (100.00%; CORE Accuracy 79.50 -> 79.57,
 `?FindNextAttribute@CORE_DIALOG@@QAEHHPAPAD@Z` confirms `int __thiscall
 CORE_DIALOG::FindNextAttribute(int, char **)`; no reference DLL/trace string
 mentions it, so `start` and `out` stay. `datacmp` stays 462 MATCH / 0 issues.
+
+## LCORE::SetStatusMessage functional identity and naming recheck (2026-12-22)
+
+REA IDA at `0x10004270` (456 bytes) confirms the full body: query
+`m_audio->GetMusicProgress` with the 256-byte local buffer, compare the buffer
+with `text` via `__strcmpi`, and on mismatch or negative progress take the
+`flags & 1` pending path (`m_pendingMessage` copy, flags/timer, clear bit 8 of
+a nonzero `m_messageFlags`, `ControlMusic(-1)`), else the active path for
+non-null non-empty `text` (zero `flags`: `ControlMusic(0)`, `PlayMusic(text,
+0)`, clear `m_message`/flags/timer; nonzero `flags`: copy to `m_message`, set
+flags/timer, `ControlMusic(time)` only when `flags & 2`), then clear the
+pending triple; empty/null `text` clears only the active triple. The reference
+uses `fcomp dword ptr [0.0]` (float constant, not double promotion), and lays
+out the `flags` branch with the zero-flags block first (`cmp edx, ebx; jnz`
+into the copy block). Writing `progress < 0.0f` and the clean `if (flags == 0)`
+/ `else` order reproduces the reference exactly (100.00%;
+`LCORE::SetStatusMessage`, 0x10004270; CORE Accuracy 79.66 -> 79.75).
+Naming recheck: the canonical decorated symbol
+`?SetStatusMessage@LCORE@@QAEXPADHH@Z` confirms `void __thiscall
+LCORE::SetStatusMessage(char *, int, int)`; no reference DLL/trace string
+mentions `SetStatusMessage`, so the semantic parameter names `text`, `flags`
+and `time` stay. `datacmp` stays 462 variables MATCH / 0 issues and `verexp`
+stays empty.
