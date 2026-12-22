@@ -4,8 +4,8 @@ Status: **IN PROGRESS** (2026-12-16). First pass complete: **36/36**
 catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **1 variable / 0 issues**;
 `verexp` empty; all **4 vtables 100%**; PE structural audit clean in the
-module code range. Twenty-seven of thirty-six function rows are exact
-(31/40 JSON rows including the four vtables); nine rows are open
+module code range. Twenty-eight of thirty-six function rows are exact
+(32/40 JSON rows including the four vtables); eight rows are open
 codegen/register-allocation/FPU-scheduling residues, all with every
 statement, call and handler present. No raw pointer arithmetic, dummy
 variables, artificial volatility, cast chains, inline assembly, `goto`
@@ -16,8 +16,8 @@ added.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.07%**, Progress **94.07%**, Implemented **100.00% (36 / 36)** |
-| exact rows | **27 / 36** function rows at raw 1.0 + **4 / 4** vtables at 100.00% (31 / 40 JSON rows; `Load` raw `0.98305` displays as `100.00%*`); 9 open rows listed below |
+| `reccmp --nolib` | Accuracy **94.26%**, Progress **94.26%**, Implemented **100.00% (36 / 36)** |
+| exact rows | **28 / 36** function rows at raw 1.0 + **4 / 4** vtables at 100.00% (32 / 40 JSON rows; `Load` raw `0.98305` displays as `100.00%*`); 8 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues**: `g_service` (ref `0x100097b4`, BSS pointer, MATCH null) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `ALPHABLENDER_BASE` `0x10008098`, `Entity` `0x100080c4`, `AlphaBlender` `0x100080e8`, `ALPHABLENDER_ITEM` `0x10008114` |
@@ -78,7 +78,7 @@ displays the folded bodies under the public name our PDB keeps (`Entity::f4`,
 | 0x100019a0 | `ALPHABLENDER_ITEM` scalar deleting destructor | 100 |
 | 0x100019d0 | `AddFrom`: append record data with plane/matrix copy | 100 |
 | 0x10001b90 | `Add`: one segment descriptor record | 100 |
-| 0x10001bb0 | `AddSegment`: geometry segment count, triangle records, query | 93.03 |
+| 0x10001bb0 | `AddSegment`: geometry segment count, triangle records, query | 100 |
 | 0x10001ec0 | `Load`: levels/segments, `AddSegment`, geometry query flag | 98.31 (`100.00%*`) |
 | 0x10002020 | `Remove`: memmove records, shrink `realloc` | 100 |
 | 0x100020a0 | `Clear`: delete records, zero count/bounds flag | 100 |
@@ -172,30 +172,34 @@ Key layouts:
    `SetTransform`, per-item bounds/matrix cull test, `AddRecord` loop,
    `BuildRenderList` and all render-state/submit calls are present; the
    residue is FPU expression scheduling and pointer/register coloring.
-4. **`AddSegment` 93.03.** All segment/triangle loops, matrix and vertex
-   copies and geometry query flag are present; one inner-loop index/pointer
-   instruction scheduling difference remains.
-5. **`Load` 98.31.** The reference zeros the query with `rep stosd`, stores
+4. **`Load` 98.31.** The reference zeros the query with `rep stosd`, stores
    `m_size=0x7C` and then loads `model->m_geometry`; our compiler hoists the
    geometry load above the query setup and moves `lea ecx,[esp+0x2c]` one
    slot; every loop, service call and flag update is identical.
-6. **`SetMatrix` 68.97.** Same `m_matrix` store and record propagation loop;
+5. **`SetMatrix` 68.97.** Same `m_matrix` store and record propagation loop;
    reference keeps the count in `ecx`, pointer in `eax` and forms the first
    pointer with `mov eax,[ecx+0xc]; mov ecx,edx; add eax,4; dec ecx`; ours
    keeps pointer in `ecx`, count in `edx` and uses `lea`/`dec edx`.
-7. **`AddRecord` 72.18.** Capacity/realloc/zeroing, all three vertex
+6. **`AddRecord` 72.18.** Capacity/realloc/zeroing, all three vertex
    transform paths, cached A*B matrix product and cache invalidation are
    present; differences are FPU operand order (`fld`/`fmul` operand swap),
    stack frame layout and local spill order.
-8. **`BuildRenderList` 73.13.** Temp realloc, sort call, index/vertex
+7. **`BuildRenderList` 73.13.** Temp realloc, sort call, index/vertex
    capacity growth and init, three-vertex/index copy loop and all
    `m_info` field stores are present; stack frame size (8 vs 0xc) and loop
    pointer/register allocation/copy order differ.
-9. **`SortEntries` 52.31.** Recursive split, left/right merge compare, all
+8. **`SortEntries` 52.31.** Recursive split, left/right merge compare, all
    remaining-entry copy loops and final temp-to-entries copy are present;
    the compiler assigns `start`/`left` to opposite callee-saved registers
    (`ebx/esi` vs `esi/ebx`), reuses argument spill slots differently and
    rotates the loop after the left copy.
+
+`AddSegment` became exact (93.03 -> 100.00): the redundant outer
+`segment->m_triangleCount > 0` guard was removed (the `for` loop already
+guards, and the extra check emitted a duplicate compare), and
+`CopyRecordVertex` was given source-first parameter order so VC6 evaluates the
+destination record pointer before the source index/vertex pointer, matching the
+reference inner-loop schedule.
 
 The `AddRecord`/`f4` matrix products were checked for statement identity:
 all inputs, products, sums and stores are present; the FPU differences are

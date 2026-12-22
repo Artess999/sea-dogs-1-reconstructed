@@ -7,7 +7,7 @@
 
 SERVICE *g_service = 0;
 
-static __inline void CopyRecordVertex(ALPHABLENDER_RECORD_VERTEX *dst, const MESH_VERTEX *src)
+static __inline void CopyRecordVertex(const MESH_VERTEX *src, ALPHABLENDER_RECORD_VERTEX *dst)
 {
     dst->diffuse = src->diffuse;
     dst->specular = src->specular;
@@ -89,25 +89,19 @@ void ALPHABLENDER_ITEM::AddSegment(dword geoID, dword index, char checkGeometry)
     m_records =
         (ALPHABLENDER_RECORD *)realloc(m_records, sizeof(ALPHABLENDER_RECORD) * (m_count + segment->m_triangleCount));
 
-    if (segment->m_triangleCount > 0)
+    for (int i = 0; i < segment->m_triangleCount; ++i)
     {
-        for (int i = 0; i < segment->m_triangleCount; ++i)
-        {
-            CopyRecordVertex(&m_records[m_count + i].m_vertex[0],
-                             &((MESH_VERTEX *)vertices)[((word *)indices)[3 * i + 0]]);
-            CopyRecordVertex(&m_records[m_count + i].m_vertex[1],
-                             &((MESH_VERTEX *)vertices)[((word *)indices)[3 * i + 1]]);
-            CopyRecordVertex(&m_records[m_count + i].m_vertex[2],
-                             &((MESH_VERTEX *)vertices)[((word *)indices)[3 * i + 2]]);
+        CopyRecordVertex(&((MESH_VERTEX *)vertices)[((word *)indices)[3 * i + 0]], &m_records[m_count + i].m_vertex[0]);
+        CopyRecordVertex(&((MESH_VERTEX *)vertices)[((word *)indices)[3 * i + 1]], &m_records[m_count + i].m_vertex[1]);
+        CopyRecordVertex(&((MESH_VERTEX *)vertices)[((word *)indices)[3 * i + 2]], &m_records[m_count + i].m_vertex[2]);
 
-            memcpy(&m_records[m_count + i].m_origin[0], &m_records[m_count + i].m_vertex[0].x, 3 * sizeof(float));
-            memcpy(&m_records[m_count + i].m_origin[3], &m_records[m_count + i].m_vertex[1].x, 3 * sizeof(float));
-            memcpy(&m_records[m_count + i].m_origin[6], &m_records[m_count + i].m_vertex[2].x, 3 * sizeof(float));
+        memcpy(&m_records[m_count + i].m_origin[0], &m_records[m_count + i].m_vertex[0].x, 3 * sizeof(float));
+        memcpy(&m_records[m_count + i].m_origin[3], &m_records[m_count + i].m_vertex[1].x, 3 * sizeof(float));
+        memcpy(&m_records[m_count + i].m_origin[6], &m_records[m_count + i].m_vertex[2].x, 3 * sizeof(float));
 
-            m_records[m_count + i].m_id = segment->m_modelId;
-            m_records[m_count + i].m_matrixA = m_matrix;
-            m_records[m_count + i].m_matrixB = (segment->m_matrixValid > 0) ? &segment->m_matrix : 0;
-        }
+        m_records[m_count + i].m_id = segment->m_modelId;
+        m_records[m_count + i].m_matrixA = m_matrix;
+        m_records[m_count + i].m_matrixB = (segment->m_matrixValid > 0) ? &segment->m_matrix : 0;
     }
 
     m_boundsValid = 0;
