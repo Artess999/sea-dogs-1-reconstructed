@@ -118,6 +118,7 @@ void CBoarding::LoadActions(char *name, CBOARDING_ACTOR *ac)
             }
         }
         ac->LoadActionFile(&baseName[index]);
+        return;
     }
     catch (int e)
     {

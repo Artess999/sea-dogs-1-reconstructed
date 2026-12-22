@@ -8,7 +8,7 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **90.13% Accuracy / 90.13% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| reccmp (`--nolib`) | **90.17% Accuracy / 90.17% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
 | `.text` | `0xd97a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **129 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
@@ -56,6 +56,10 @@ body). The target remains IN PROGRESS in `plan.md`.
   string literals (`"resource\\worlds\\characters\\"`, `"_b.idf"`), raising it
   from 52.20% to 54.38%; `CBOARDING_FIGHTER::Update` selects the maximum
   weight through pointer iteration (55.44% -> 57.55%).
+- `CBoarding::LoadActions` now returns explicitly at the end of its try block;
+  VC6 suppresses the full EH state reset (`mov [ebp-4], -1`) on that return
+  path, matching the reference epilogue and raising the row from 94.02% to
+  100%.
 - Style audit: no raw pointer arithmetic, no `*(type *)ptr` type-punning, no
   `goto`, no `#pragma`, no `volatile`, no inline asm and no dummy locals remain
   in `sd1_source/Boarding`. The only remaining `(char *)` cast is the string
@@ -227,7 +231,7 @@ Current lowest rows after the second pass:
   tie-breaks; no missing bodies or handlers. Rows at 100% now include
   `CreateEntity`, `CBoarding::Init(void *)`, `CBOARDING_FIGHTER::CBOARDING_FIGHTER`, `CBOARDING_FIGHTER::ChooseSpecial`,
   `CBOARDING_ACTOR::OnKeyUp`, `CBOARDING_PLAYER::OnKeyUp`,
-  `CBoarding::PlayMovie`,
+  `CBoarding::PlayMovie`, `LoadActions`,
   base `Init`/`ProcessMessage` stubs, `Release`, `OnInvoke`, `IsFort`, hook
   ctor/v0, HUD ctor/dtor, `OnActorEvent`, `OnActorSide`, `AdjustWeights`,
   `ClampWeights`, `CBOARDING_FIGHTER::OnHit`, `_srand`, and all 12 vtables.
@@ -235,7 +239,7 @@ Current lowest rows after the second pass:
   parameter: the reference reads the argument as a byte (`test bl, bl`) and
   passes it as a dword to the same-size hook method, which matches VC6's
   char-parameter codegen. Other high rows
-  include `CreateLight` 96.00%, `LoadActions` 94.02%,
+  include `CreateLight` 100%, `LoadActions` 100%,
   `CBOARDING_CAMERA::AddDelta` 100%, `CBOARDING_ACTOR::CBOARDING_ACTOR` 98%+,
   `CBOARDING_ACTOR::SetActionPos`/`StopAction`/`GetCurrentActionId`/`FindAction`/
   `PlayHook` 100%, and `CBOARDING_ACTOR::GetActionPos2` ~80%.
