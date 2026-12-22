@@ -317,9 +317,9 @@ dword MESSAGE_TERMINAL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     }
     catch (int e)
     {
-        ((LOG *)g_log)->AppendTrace((void *)&e);
+        ((LOG *)g_log)->AppendTrace((void *)e);
         ((LOG *)g_log)->AppendTrace((void *)"MESSAGE_TERMINAL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
-        throw;
+        throw 0;
     }
     catch (...)
     {
