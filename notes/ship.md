@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-19, third pass: source-shape refinements
 on top of the pass-2 full branch/field/call reconstruction; reccmp closure
 not reached yet). All **58/58** reccmp function rows are implemented/matched
 at row level (`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is
-**82.01%**; `datacmp` **171 variables / 0 issues**; empty `verexp`; all
+**82.10%**; `datacmp` **171 variables / 0 issues**; empty `verexp`; all
 **5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
 The target remains IN PROGRESS until reccmp closure. The rows below 100% are
 compiler shape/scheduling residues, not unfinished branches: every module
@@ -15,8 +15,8 @@ placeholder comments, no simplified paths).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **82.01%**, Progress **82.01%**, Implemented **100.00% (58 / 58)** |
-| exact/inspected rows | 34 function rows raw 100% + all 5 vtable rows raw 100% (39 rows total); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record, VecDivide, SHIP Execute/f4, `SHIP::IsMode`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
+| `reccmp --nolib` | Accuracy **82.10%**, Progress **82.10%**, Implemented **100.00% (58 / 58)** |
+| exact/inspected rows | 35 function rows raw 100% + all 5 vtable rows raw 100% (40 rows total); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record, VecDivide, SHIP Execute/f4, `SHIP::IsMode`, PLAYER::UpdateExperienceFor, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
 | `reccmp-datacmp --all --verbose` | **171 variables, 0 issues** (all module strings, mutable globals, BSS buffers and `flt_1001E844[16]`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `SHIP_BASE` `0x1001b0e0`, `Entity` `0x1001b10c`, `SHIP_IDF` `0x1001b21c`, `SHIP` `0x1001b338`, `SHIP_MID` `0x1001b378` |
@@ -192,7 +192,9 @@ Reverse-engineered layout:
   (`SHIP::~SHIP` `87.80% -> 98.80%`); `SHIP_PATH::SHIP_PATH` uses the
   reference literal-backslash `strcat(m_path, "\\")` form (100%); `SHIP_IDF::LoadRecord`
   `97.48% -> 100%`; `PLAYER::TakeGoods` `81.13% -> 94.34%`;
-  `PLAYER::UpdateExperienceFor` `90.67% -> 94.87%`; `ResolveIni` pseudocode
+  `PLAYER::UpdateExperienceFor` `90.67% -> 100%` (child-search loop rewritten
+  as a bounded `for` with the null-slot guard inside, matching the reference
+  `jl`/`jmp` layout); `ResolveIni` pseudocode
   shape `52.14% -> 53.38%`; `UpdateState` wind-clamp branch order
   `34.98% -> 35.67%`.
 - **c_ship / e_giants loops and calls**: `f5` switch/active-expression shape
@@ -223,7 +225,6 @@ as an excuse to omit logic.
 | 0x10003590 | PLAYER::TakeGoods | 94.34% | loop/null/range/goods branches present; register/loop shape differs |
 | 0x10003620 | PLAYER::UpdateExperience | 53.40% | calendar/rank/reputation logic present; VC6 peeled/constant-folded the first step and reordered the reputation branch layout |
 | 0x10003780 | PLAYER::ApplyDamage | 62.34% | all hull/crew/type-2/clamp/ratio/return branches present; source-shape/register order differs |
-| 0x10003810 | PLAYER::UpdateExperienceFor | 94.87% | child-search loop/branch layout differs; logic complete |
 | 0x100038e0 | CreateEntity | 39.15% | `new SHIP()` expands all constructor fields; inlined constructor register/stack setup differs from the reference's `operator new`/ctor sequence |
 | 0x10003aa0 | SHIP::~SHIP | 98.80% | full free/s37/event/s03/delete/member/base order; remaining minor zero-register (`ebx` vs immediate/test) and branch layout differences |
 | 0x100040d0 | SHIP::Realize | 65.60% | all coordinator/repair/loop/SEH logic present; x87/local temp/register layout differs |

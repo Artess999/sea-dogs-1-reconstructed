@@ -474,18 +474,16 @@ int PLAYER::UpdateExperienceFor(int delta, PLAYER *other, int extra)
         return UpdateExperience(delta);
     int result = 0;
     PLAYER **childSlot = m_children;
-    while (*childSlot || !result)
+    for (; result < 8; ++result, ++childSlot)
     {
+        if (!*childSlot && result)
+            break;
         if (other == *childSlot)
         {
             if (result >= 0)
                 return result;
             break;
         }
-        ++result;
-        ++childSlot;
-        if (result >= 8)
-            break;
     }
     int classDifference = other->m_ship.m_shipClass - m_ship.m_shipClass;
     if (classDifference <= 0)
