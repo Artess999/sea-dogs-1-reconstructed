@@ -835,6 +835,7 @@ int __fastcall RansackTransferListNotify(RansackTextPanel *panel, RansackTransfe
 // 0x10008DF0 (slot 1)
 void RansackTransfer::Show()
 {
+    IDF idf;
     if (!m_created)
     {
         Create();
@@ -863,27 +864,28 @@ void RansackTransfer::Show()
     }
     Render();
     m_editOurMoney->SetText(TransferIntOverlay(g_goldPtr)->m_value);
-    RANSACK_TRANSFER_SHIP_OVERLAY *ownShip = TransferShipOverlay(g_ownShip);
     int total = 0;
     int itemCount = m_weightItemCount;
-    for (int i = 0; i < itemCount; ++i)
+    if (itemCount > 0)
     {
-        if (m_items[i].m_type != 1)
-            total = m_items[i].m_weight * TransferShipOverlay(g_ownShip)->m_goods[i] + total;
-        else
-            total = (int)(TransferShipOverlay(g_ownShip)->m_goods[i] * (float)m_items[i].m_weight * 0.05f + total);
+        for (int i = 0; i < itemCount; ++i)
+        {
+            if (m_items[i].m_type != 1)
+                total = m_items[i].m_weight * TransferShipOverlay(g_ownShip)->m_goods[i] + total;
+            else
+                total = (int)(TransferShipOverlay(g_ownShip)->m_goods[i] * (float)m_items[i].m_weight * 0.05f + total);
+        }
     }
     m_editOurWeight->SetText(total);
     m_editOurCapacity->SetText(g_worldData->m_ships[(int)g_ownShipIndex].capacity);
-    RANSACK_TRANSFER_SHIP_OVERLAY *shopShip = TransferShipOverlay(g_targetShip);
     total = 0;
     itemCount = m_weightItemCount;
     for (int j = 0; j < itemCount; ++j)
     {
         if (m_items[j].m_type != 1)
-            total = m_items[j].m_weight * TransferShipOverlay(g_targetShip)->m_goods[j] + total;
+            total = TransferShipOverlay(g_targetShip)->m_goods[j] * m_items[j].m_weight + total;
         else
-            total = (int)(TransferShipOverlay(g_targetShip)->m_goods[j] * (float)m_items[j].m_weight * 0.05f + total);
+            total = (int)((float)TransferShipOverlay(g_targetShip)->m_goods[j] * m_items[j].m_weight * 0.05f + total);
     }
     m_editEnemyWeight->SetText(total);
     m_editEnemyCapacity->SetText(g_worldData->m_ships[(int)g_targetShipIndex].capacity);

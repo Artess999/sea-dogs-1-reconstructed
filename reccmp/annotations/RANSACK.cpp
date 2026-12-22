@@ -2106,7 +2106,7 @@ class RansackEditBox {};
 // LIBRARY: RANSACK 0x1000f4e6 SYMBOL
 // _sscanf
 // LIBRARY: RANSACK 0x1000f520 SYMBOL
-// __alloca_probe
+// __chkstk
 // LIBRARY: RANSACK 0x1000f550 SYMBOL
 // found_bx
 // LIBRARY: RANSACK 0x1000f560 SYMBOL
