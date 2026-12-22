@@ -91,14 +91,14 @@ int SQC_QUAD::SetupEx(int texture, RECT rc, SERVICE *service, RECT texRect, RECT
     m_faces[0].b = vStart + du;
     m_faces[1].a = uStart + du;
     m_faces[1].b = vEnd + du;
-    m_faces[4].b = vEnd + du;
-    m_faces[5].b = vEnd + du;
     m_faces[2].a = uEnd + du;
     m_faces[2].b = vStart + du;
-    m_faces[5].a = uEnd + du;
     m_faces[3].a = uEnd + du;
     m_faces[3].b = vStart + du;
     m_faces[4].a = uStart + du;
+    m_faces[4].b = vEnd + du;
+    m_faces[5].a = uEnd + du;
+    m_faces[5].b = vEnd + du;
     return 1;
 }
 
