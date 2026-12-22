@@ -67,15 +67,15 @@ dword TARGET::Init(void *api)
     {
         int entryIndex = 0;
         {
-            TARGET_SHIP *ship = g_targetData.m_ships;
+            GAME_SHIP *ship = g_targetData.m_ships;
             while (entryIndex < g_targetData.m_shipCount)
             {
                 sprintf(pathBuffer, g_strPathShipsNme, info->m_language, ship->m_filename);
-                memset(ship->m_name, 0, 0x40);
+                memset(ship->m_type, 0, 0x40);
                 FILE *file = fopen(pathBuffer, g_strFileModeReadBinary);
                 if (file)
                 {
-                    fread(ship->m_name, 0x40, 1, file);
+                    fread(ship->m_type, 0x40, 1, file);
                     fclose(file);
                 }
                 ++entryIndex;
@@ -113,8 +113,7 @@ dword TARGET::Init(void *api)
         g_scaleY = (float)size[1] * 0.0016666667f;
     }
 
-    m_service->GetBounds(DwordBitsToFloat((dword)m_handle), PointerBitsToFloat(m_boundsA),
-                         PointerBitsToFloat(m_boundsB));
+    m_service->GetBounds((dword)m_handle, m_boundsA, m_boundsB);
 
     m_value[2] = 5.0f;
     m_scroll = 0.0f;
@@ -191,7 +190,7 @@ dword TARGET::Init(void *api)
 
     memset(m_goodsNames, 0, sizeof(m_goodsNames));
 
-    TARGET_IDF goodsFile;
+    IDF goodsFile;
     if (goodsFile.Open(g_strWorldsGoodsIdf))
     {
         m_goodsCount = 0;
@@ -224,19 +223,19 @@ void TARGET::UpdateGeometry()
     float top, bottom, left, right, bandHeight, bandWidth, innerLeft, innerTop, innerRight, innerBottom;
 
     m_api->GetScreenSize(size);
-    TARGET_VIEW *view = (TARGET_VIEW *)m_api->GetCamera(0);
+    CAMERA_NODE *view = (CAMERA_NODE *)m_api->GetCamera(0);
 
-    top = (float)view->top;
+    top = (float)view->m_rect[1];
     Default.m_faces[0].u = 0.0f;
     Default.m_faces[0].a = 1.0f;
     Default.m_faces[0].b = 0.0f;
     top = top - 0.1f;
-    bottom = (float)view->bottom;
+    bottom = (float)view->m_rect[3];
     Default.m_faces[0].v = 0.5f;
     Default.m_faces[0].color = 0x00FFFFFF;
     Default.m_faces[1].u = 0.0f;
     Default.m_faces[1].a = 0.0f;
-    left = (float)view->left;
+    left = (float)view->m_rect[0];
     Default.m_faces[1].b = 0.0f;
     Default.m_faces[1].v = 0.5f;
     Default.m_faces[1].color = 0x00FFFFFF;
@@ -248,7 +247,7 @@ void TARGET::UpdateGeometry()
     Default.m_faces[4].u = 0.0f;
     Default.m_faces[4].a = 0.0f;
     left = left - 0.1f;
-    right = (float)view->right;
+    right = (float)view->m_rect[2];
     Default.m_faces[0].x = left;
     Default.m_faces[0].back = 0xFF000000;
     Default.m_faces[1].back = 0xFF000000;

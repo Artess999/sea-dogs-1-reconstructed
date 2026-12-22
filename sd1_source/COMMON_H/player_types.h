@@ -131,8 +131,18 @@ public:
     PLAYER_BLOCK m_block;      // +0x83C .. +0xA3B
     int m_slot;                // +0xA3C
     PLAYER *m_slots[6];        // +0xA40 .. +0xA57
-    char *m_goodsNames;        // +0xA58
-    char *m_itemNames;         // +0xA5C
+
+    union
+    {
+        char *m_goodsNames;              // +0xA58 goods name table
+        char (*m_goodsTypeNames)[0x20];  // +0xA58 row pointer view
+    };
+
+    union
+    {
+        char *m_itemNames;              // +0xA5C item name table
+        char (*m_itemTypeNames)[0x20];  // +0xA5C row pointer view
+    };
 };
 
 #endif

@@ -42,14 +42,14 @@ int TARGET_DATA::LoadShips()
 
     while (1)
     {
-        TARGET_SHIP *ship = &m_ships[m_shipCount];
+        GAME_SHIP *ship = &m_ships[m_shipCount];
 
         if (!m_idf.FindField(m_shipCount, g_strFieldClass))
             break;
 
         sscanf(GetField(m_shipCount, g_strFieldClass_0), g_strFormatInt, &ship->m_class);
         sscanf(GetField(m_shipCount, g_strFieldName), g_strFormatInt_0, &ship->m_nameId);
-        SetString(ship->m_name, m_idf.FindField(m_shipCount, g_strFieldType));
+        SetString(ship->m_type, m_idf.FindField(m_shipCount, g_strFieldType));
         sscanf(GetField(m_shipCount, g_strFieldCapacity), g_strFormatInt_1, &ship->m_capacity);
         sscanf(GetField(m_shipCount, g_strFieldMaxcrew), g_strFormatInt_2, &ship->m_maxcrew);
         sscanf(GetField(m_shipCount, g_strFieldMincrew), g_strFormatInt_3, &ship->m_mincrew);

@@ -4,9 +4,9 @@ Status: **IN PROGRESS** (2026-12-19, fourth pass). First pass `0dd3fc6`:
 **91.90%**, 56/56 implemented, 39 exact rows. Second pass: **98.33%**, 50/56
 function rows exact, 4/4 vtables exact, 6 open rows. Third pass: **98.43%**,
 52/56 function rows exact, 4/4 vtables exact (closed `TARGET_MATRIX::Build`
-and `TARGET_PATH::TARGET_PATH`), 4 open rows. Fourth pass: **98.74%**, the
+and `TARGET_PATH::TARGET_PATH`), 4 open rows. Fifth pass: **98.75%**, the
 same 52/56 function rows exact and 4/4 vtables exact, with the four open
-rows raised (`ResolveIni` 0.7826, `f4` 0.6846, `Init` 0.8800,
+rows raised (`ResolveIni` 0.7826, `Realize` 0.6838, `Init` 0.8817,
 `UpdateGeometry` 0.9518). `datacmp` **205 variables / 0 issues**; `verexp`
 empty; all **4 vtables 100%**; module range clean except the documented
 embedded `TARGET::f4` jump table byte.
@@ -15,17 +15,17 @@ embedded `TARGET::f4` jump table byte.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.74%**, Progress **98.74%**, Implemented **100.00% (56 / 56)** |
+| `reccmp --nolib` | Accuracy **98.75%**, Progress **98.75%**, Implemented **100.00% (56 / 56)** |
 | exact rows | **52 / 56** function rows raw 1.0 + **4 / 4** vtables 100.00%; 4 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **205 variables, 0 issues** (all 16 path/format globals, 181 module strings, `Default`, `g_targetData` and 7 BSS globals MATCH; the former `g_slash` is now a `STRING` marker at `0x1000e040`) |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **4 tables, 100%**: `TARGET_BASE` `0x1000d0d0`, `Entity` `0x1000d0fc`, `TARGET_IDF` `0x1000d128`, `TARGET` `0x1000d134` |
+| `reccmp-vtable` | **4 tables, 100%**: `TARGET_BASE` `0x1000d0d0`, `Entity` `0x1000d0fc`, `IDF` `0x1000d128`, `TARGET` `0x1000d134` |
 | `.text` | ref **`0xb2fc`**, accepted/analysis **`0xb300`** (+`0x4`; analysis parity equal) |
 | `.rdata` | ref **`0xaaf`**, accepted **`0xaaf`** equal; analysis **`0xacf`** (debug-directory shift) |
 | `.data` | ref virtual **`0x366d8`**, accepted/analysis **`0x365d8`** (`-0x100`; module initialized data/strings match by name, remaining difference is CRT/library closure) |
 | `.reloc` | ref **`0xe10`**, ours **`0xcec`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x8 = all eight reference module objects); Rich **`LIB-DIFF`** (ref-only `0x0c1c7b` product 12 build 7291 x2; count diffs `0x10000` 53/51, `0xa1fe8` 81/76) |
-| target row | `tools/recon/targets.json`: `libs` `[]`, cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`. `/Ob2` keeps the IDF scalar deleting destructor inlined; `/Ow` schedules the loaders/init and closes `TARGET_IDF::LoadIndex` 97.44 -> 100.00 |
+| target row | `tools/recon/targets.json`: `libs` `[]`, cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`. `/Ob2` keeps the IDF scalar deleting destructor inlined; `/Ow` schedules the loaders/init and closes `IDF::LoadIndex` 97.44 -> 100.00 |
 | analysis parity | `.text 0xb300 bytes on both sides` (`build_debug_vc6.py --target TARGET --skip-build`) |
 | structure audit | module range `0x10001000..0x10005130`: spans are padding/data except `0x10004fcf` size 1 inside the embedded `TARGET::f4` switch jump table (non-game-code table, see below); `structure_only_strong: 0`, `structure_only_outside` 3 weak starts (`0x10004fac` table, `0x100064dd`, `0x1000aa07` CRT/library); `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)`, 3 outside-IDA starts (0 strong), Ghidra 193 procedures / 193 same-start / 34 IDA-only / 0 Ghidra-only |
 
@@ -45,8 +45,10 @@ globals (16 path/dead-format globals, 181 module strings, `Default`,
 `g_targetData` and the 7 BSS texture/alignment globals) compare MATCH.
 `TEXTURED_FACE` uses the reference layout x/y/u/v, color(+0x10), back(+0x14),
 a(+0x18), b(+0x1c); `TARGET_PANEL` is 0xF8 bytes and copies the
-`MESSAGE_TERMINAL` `MT_PANEL` layout; `TARGET_IDF` is 0x222C0 bytes;
-`TARGET_DATA` is 0x33888 bytes with `TARGET_IDF m_idf` as its first member at
+`MESSAGE_TERMINAL` `MT_PANEL` layout; `IDF` (`COMMON_H/idf_reader.h`) is
+0x222C0 bytes; `TARGET_VIEW` uses shared `CAMERA_NODE`, `TARGET_SHIP` uses
+`GAME_SHIP`, and `TARGET_SYSTEMDATA` derives from shared `PLAYER`;
+`TARGET_DATA` is 0x33888 bytes with `IDF m_idf` as its first member at
 +0; `Default` is 0x330 bytes at 0x1000f540 (`m_iniDefault` 0xD0, `m_faces[16]`
 at +0xD0, tail 0x60).
 
@@ -69,7 +71,7 @@ at +0xD0, tail 0x60).
 - **`FindMarker`**: copied the accepted `DIALOG_TERMINAL` / `ABORDAGE_LOADER`
   goto `fail`/`found` source form (including the reference-idiom dead-path
   local `n`); **52.76 -> 100.00%**.
-- **`TARGET_IDF::Open`**: copied the `DIALOG_TERMINAL`/`ABORDAGE_LOADER`
+- **`IDF::Open`**: copied the `DIALOG_TERMINAL`/`ABORDAGE_LOADER`
   `goto fail` merged return-0 shape; **94.44 -> 100.00%**.
 - **`SetupFace`**: recovered the exact source assignment order by exhaustive
   permutation check of the eight field stores:
@@ -127,9 +129,9 @@ at +0xD0, tail 0x60).
 | 0x10001150..0x10001420 | `TARGET_PANEL` ctor/Setup/SetupTextured/Draw | 100 | all exact |
 | 0x10001450 | `FindMarker` | 100 | exact |
 | 0x10001510..0x10001600 | `TARGET_PATH` dtor/ctor/ResolveIni | 100 / 100 / 78.26 | dtor/ctor exact; ResolveIni residue |
-| 0x10001780..0x10001ca0 | `TARGET_IDF` ctor/dtor/Open/Close/LoadIndex/LoadRecord/FindField | 100 | all exact |
+| 0x10001780..0x10001ca0 | `IDF` ctor/dtor/Open/Close/LoadIndex/LoadRecord/FindField | 100 | all exact |
 | 0x10001d10..0x10001d90 | `TARGET_SYSTEMDATA` GetItemCount/FindTypeA/FindTypeB | 100 | exact |
-| 0x10001df0..0x10001e30 | `TARGET_DATA` ctor/dtor | 100 | exact; dtor 5-byte jmp to `TARGET_IDF` dtor |
+| 0x10001df0..0x10001e30 | `TARGET_DATA` ctor/dtor | 100 | exact; dtor 5-byte jmp to `IDF` dtor |
 | 0x10001e40 | `TARGET_DATA::LoadShips` | 100 | exact |
 | 0x100025a0 | `TARGET_DATA::LoadCannons` | 100 | exact |
 | 0x10002900 | `TARGET_DATA::LoadNations` | 100 | exact |
@@ -143,10 +145,10 @@ at +0xD0, tail 0x60).
 | 0x100036e0 | `TARGET_QUAD::Setup` | 100 | exact |
 | 0x100037b0 | `SetupFace` | 100 | exact |
 | 0x100037f0 | `TARGET::~TARGET` | 100 | exact |
-| 0x10003850 | `TARGET::Init` | 88.00 | residue (frame +0x10/register allocation, `_rcC3` spill) |
+| 0x10003850 | `TARGET::Init` | 88.17 | residue (frame +0x10/register allocation, `_rcC3` spill) |
 | 0x10004030 | `TARGET::UpdateGeometry` | 95.18 | residue (missing duplicate `fst`/`fstp` for `fE`) |
 | 0x100043e0 | `TARGET::Realize` | 100 | exact |
-| 0x10004530 | `TARGET::f4` | 68.46 | residue (register/stack layout, x87 arg order) |
+| 0x10004530 | `TARGET::Realize` | 68.38 | residue (register/stack layout, x87 arg order) |
 | 0x10004fe0..0x10005060 | ProcessMessage/f5/Matrix::Build | 100 / 100 / 100 | all exact (Build closed third pass) |
 | 0x1000d0d0..0x1000d134 | four vtables | 100 | all exact |
 
@@ -209,10 +211,10 @@ tie-breaks:
   `Delete`/scalar dtor in slot 0); `TARGET` adds `m_api` +0x158, `m_service`
   +0x15c, m_bufs at +0x160..+0x1160, panels at +0x1cac/+0x1da4/+0x1e9c,
   `m_font` +0x1f98.
-- `TARGET_DATA` is non-polymorphic composition (`TARGET_IDF m_idf` at +0,
+- `TARGET_DATA` is non-polymorphic composition (`IDF m_idf` at +0,
   then ships/cannons/nations/islands/officers/items/skills/scratch); this
-  matches the reference ctor calling `TARGET_IDF::TARGET_IDF` and the
-  5-byte `TARGET_DATA::~TARGET_DATA` tail-jump to `TARGET_IDF::~TARGET_IDF`.
+  matches the reference ctor calling `IDF::IDF` and the
+  5-byte `TARGET_DATA::~TARGET_DATA` tail-jump to `IDF::~IDF`.
   `GetField` is an inline member using `m_scratch` + `a0` fallback.
 - `TARGET_DEFAULT` is the 0x330-byte global UI block `Default`; all 181
   strings, 16 path/format globals and dead format constants are at reference

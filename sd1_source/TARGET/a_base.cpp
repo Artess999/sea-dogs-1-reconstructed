@@ -177,7 +177,7 @@ dword TARGET_SYSTEMDATA::GetItemCount(dword itemIndex)
 {
     if ((int)itemIndex < 0 || (int)itemIndex >= 0x80)
         return 0;
-    return m_itemCounts[itemIndex];
+    return m_profile.m_items[itemIndex];
 }
 
 int TARGET_SYSTEMDATA::FindGoodsType(char *name)

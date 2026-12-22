@@ -194,7 +194,7 @@ long TARGET::Realize(dword delta, long viewIndex)
             if (entityId != (dword)-1)
                 filterIds[filterCount++] = entityId;
             filterIds[filterCount++] = (dword)-1;
-            filterIds[filterCount++] = m_items->m_entityId;
+            filterIds[filterCount++] = m_items->m_profile.m_nodeHandle;
             filterIds[filterCount] = (dword)-1;
 
             dword hitId = (dword)-1;
@@ -212,29 +212,29 @@ long TARGET::Realize(dword delta, long viewIndex)
                 {
                     m_panelTimer = 1500;
 
-                    const char *suffix = (systemData->m_shipClass == 7) ? g_strShipTypeBoat : g_emptySuffix;
+                    const char *suffix = (systemData->m_ship.m_shipClass == 7) ? g_strShipTypeBoat : g_emptySuffix;
                     char targetLabel[256];
-                    sprintf(targetLabel, g_strTargetLabelFormat, g_targetData.m_nations[systemData->m_nation].m_text,
-                            suffix);
+                    sprintf(targetLabel, g_strTargetLabelFormat,
+                            g_targetData.m_nations[systemData->m_profile.m_nation].m_text, suffix);
                     m_path->ResolveIni(targetLabel);
 
                     memset(m_textBuffers[0], 0, 0x800);
 
-                    if (_strcmpi(systemData->m_modelName, g_strModelNameFort) == 0)
+                    if (_strcmpi(systemData->m_ship.m_model, g_strModelNameFort) == 0)
                     {
                         switch (glassLevel)
                         {
                             case 3:
                             case 4:
-                                sprintf(m_textBuffers[2], m_fmtFortGarrison, (int)systemData->m_crewCur);
+                                sprintf(m_textBuffers[2], m_fmtFortGarrison, (int)systemData->m_ship.m_crewCur);
                             case 2:
-                                sprintf(m_textBuffers[1], m_fmtFortCannons, systemData->m_fortCannonCount);
+                                sprintf(m_textBuffers[1], m_fmtFortCannons, systemData->m_unk_7C4[0]);
                             case 1:
                                 sprintf(m_textBuffers[4], m_fmtFortDestruct,
-                                        TruncToDword((1.0f - systemData->m_hullRatio) * 100.0f));
+                                        TruncToDword((1.0f - systemData->m_ship.m_hullRatio) * 100.0f));
                             case 0:
                             {
-                                int islandIndex = g_targetData.FindIsland(systemData->m_islandName);
+                                int islandIndex = g_targetData.FindIsland(systemData->m_profile.m_location.m_name);
                                 const char *islandName;
                                 if (islandIndex < 0)
                                     islandName = g_strUnknownName;
@@ -247,9 +247,10 @@ long TARGET::Realize(dword delta, long viewIndex)
                     }
                     else
                     {
-                        TARGET_ENTITY *ownerEntity = (TARGET_ENTITY *)m_api->GetEntity(systemData->m_entityId);
+                        TARGET_ENTITY *ownerEntity =
+                            (TARGET_ENTITY *)m_api->GetEntity(systemData->m_profile.m_nodeHandle);
 
-                        int goodsIndex = m_items->FindGoodsType(systemData->m_ammoName);
+                        int goodsIndex = m_items->FindGoodsType(systemData->m_ship.m_ammoName);
                         if (goodsIndex <= 0 || goodsIndex >= 0x20)
                             goodsIndex = m_items->FindGoodsType(g_strGoodsCannonballs);
 
@@ -257,32 +258,33 @@ long TARGET::Realize(dword delta, long viewIndex)
                         if (ownerEntity)
                             ownerCrewValue = ownerEntity->unk_19C;
 
-                        int shipIndex = g_targetData.FindShip(systemData->m_modelName);
+                        int shipIndex = g_targetData.FindShip(systemData->m_ship.m_model);
 
                         switch (glassLevel)
                         {
                             case 3:
                             case 4:
-                                sprintf(m_textBuffers[3], m_fmtShipSkills, systemData->unk_83C, systemData->unk_848,
-                                        systemData->unk_84C);
+                                sprintf(m_textBuffers[3], m_fmtShipSkills, systemData->m_block.m_stats[0],
+                                        systemData->m_block.m_stats[3], systemData->m_block.m_stats[4]);
                             case 2:
                             {
-                                int rigDamagePercent = (int)((1.0f - systemData->m_rigRatio) * 100.0f);
-                                int hullDamagePercent = (int)((1.0f - systemData->m_hullRatio) * 100.0f);
+                                int rigDamagePercent = (int)((1.0f - systemData->m_rig.m_rigRatio) * 100.0f);
+                                int hullDamagePercent = (int)((1.0f - systemData->m_ship.m_hullRatio) * 100.0f);
                                 sprintf(m_textBuffers[2], m_fmtShipDamage, m_goodsNames[goodsIndex], hullDamagePercent,
                                         rigDamagePercent);
                             }
                             case 1:
-                                sprintf(m_textBuffers[1], m_fmtShipCrew, (int)systemData->m_crewCur,
+                                sprintf(m_textBuffers[1], m_fmtShipCrew, (int)systemData->m_ship.m_crewCur,
                                         (double)(ownerCrewValue * 33.0f));
                             case 0:
-                                if (systemData->m_shipClass == 7)
+                                if (systemData->m_ship.m_shipClass == 7)
                                     sprintf(m_textBuffers[0], m_fmtShipBoat, targetLabel,
-                                            g_targetData.m_ships[shipIndex].m_name);
+                                            g_targetData.m_ships[shipIndex].m_type);
                                 else
                                     sprintf(m_textBuffers[0], m_fmtShipRealShip, targetLabel,
-                                            g_targetData.m_ships[shipIndex].m_name, systemData->m_shipName,
-                                            systemData->m_shipClass, g_targetData.m_ships[shipIndex].m_cannonstotal);
+                                            g_targetData.m_ships[shipIndex].m_type, systemData->m_ship.m_shipName,
+                                            systemData->m_ship.m_shipClass,
+                                            g_targetData.m_ships[shipIndex].m_cannonstotal);
                                 break;
                         }
                     }

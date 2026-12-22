@@ -84,7 +84,7 @@ struct CAMERA_NODE
     dword unk_14;     // +0x14 copied by UpdateCamera flag 0x10, not consumed
     float m_vecA[3];  // +0x18 .. +0x23 camera position x/y/z
     float m_vecB[3];  // +0x24 .. +0x2F camera angles (pitch/yaw/roll)
-    dword m_rect[4];  // +0x30 .. +0x3F viewport rect left/top/right/bottom
+    int m_rect[4];    // +0x30 .. +0x3F viewport rect left/top/right/bottom
 };
 
 // View/camera state descriptor shared by MODULE_LOADER and SEA_SECTOR.

@@ -7,26 +7,15 @@
 #include <string.h>
 #include "d_types.h"
 #include "game_data.h"
+#include "engine_views.h"
 #include "face.h"
-#include "idf.h"
+#include "idf_reader.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
+#include "player_types.h"
 #include "TARGET_strings.h"
-
-// ---------------------------------------------------------------------------
-// Engine interfaces used by this module.
-// ---------------------------------------------------------------------------
-
-struct TARGET_VIEW
-{
-    byte unk_00[0x30];  // +0x00 .. +0x2F
-    int left;           // +0x30
-    int top;            // +0x34
-    int right;          // +0x38
-    int bottom;         // +0x3C
-};
 
 // ---------------------------------------------------------------------------
 // Faces, quads and the 0xF8 panel helper.
@@ -70,51 +59,13 @@ struct TARGET_MATRIX
 // Engine-owned player/system state at entity +0x50.
 // ---------------------------------------------------------------------------
 
-class TARGET_SYSTEMDATA
+class TARGET_SYSTEMDATA : public PLAYER
 {
 public:
     dword GetItemCount(dword itemIndex);
     int FindGoodsType(char *name);
     int FindItemType(char *name);
 
-    byte unk_000[0x1BC];             // +0x000 .. +0x1BB
-    dword m_entityId;                // +0x1BC
-    dword unk_1C0;                   // +0x1C0
-    dword unk_1C4;                   // +0x1C4
-    int m_nation;                    // +0x1C8
-    dword unk_1CC;                   // +0x1CC
-    dword unk_1D0;                   // +0x1D0
-    dword m_itemCounts[0x80];        // +0x1D4 .. +0x3D3
-    byte unk_3D4[0x94];              // +0x3D4 .. +0x467
-    char m_islandName[0x48];         // +0x468 .. +0x4AF
-    byte unk_4B0[0x28];              // +0x4B0 .. +0x4D7
-    char m_shipName[0x20];           // +0x4D8 .. +0x4F7 display ship name
-    char m_modelName[0x20];          // +0x4F8 .. +0x517 ship class/model name ("fort" for a fort)
-    dword m_hullMax;                 // +0x518
-    dword m_hullCur;                 // +0x51C
-    float m_hullRatio;               // +0x520
-    dword m_crewMax;                 // +0x524
-    dword m_minCrew;                 // +0x528
-    dword m_crewCur;                 // +0x52C crew count (garrison for a fort)
-    dword m_crewRatio;               // +0x530
-    char m_ammoName[0x20];           // +0x534 .. +0x553 selected ammo goods name
-    int m_weaponIndex;               // +0x554
-    byte m_pad_558[8];               // +0x558 .. +0x55F
-    int m_goods[128];                // +0x560 .. +0x75F
-    byte unk_760[0x60];              // +0x760 .. +0x7BF
-    int m_shipClass;                 // +0x7C0 ship class (7 = boat)
-    int m_fortCannonCount;           // +0x7C4 cannon count shown for a fort
-    byte unk_7C8[0x30];              // +0x7C8 .. +0x7F7
-    float m_rigRatio;                // +0x7F8 rig integrity fraction
-    byte unk_7FC[0x40];              // +0x7FC .. +0x83B
-    int unk_83C;                     // +0x83C ship skill value
-    int unk_840;                     // +0x840
-    int unk_844;                     // +0x844
-    int unk_848;                     // +0x848 ship skill value
-    int unk_84C;                     // +0x84C ship skill value
-    byte unk_850[0x208];             // +0x850 .. +0xA57
-    char (*m_goodsTypeNames)[0x20];  // +0xA58 goods name table
-    char (*m_itemTypeNames)[0x20];   // +0xA5C item name table
     byte unk_A60[0x04];              // +0xA60 .. +0xA63
 };
 
@@ -190,67 +141,9 @@ public:
     char m_language[0x100];  // +0x600 .. +0x6FF
 };
 
-// Binary IDF reader, identical to the ISLAND-family layout (0x222C0 bytes).
-class TARGET_IDF
-{
-public:
-    TARGET_IDF();
-    virtual ~TARGET_IDF();
-    virtual BOOL Open(const char *filename);
-
-    void Close();
-    BOOL LoadIndex();
-    BOOL LoadRecord(int recordIndex);
-    const char *FindField(int recordIndex, const char *fieldName);
-
-    dword unk_04;                 // +0x0004
-    int m_recordCount;            // +0x0008
-    dword unk_0C;                 // +0x000C
-    dword m_fieldCount;           // +0x0010
-    IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
-    dword m_cacheEnabled;         // +0x1094
-    int m_cacheCount;             // +0x1098
-    int m_cacheNext;              // +0x109C
-    dword m_cacheIds[32];         // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
-    HANDLE m_hFile;               // +0x221A0
-    dword m_currentRecord;        // +0x221A4
-    dword unk_221A8;              // +0x221A8
-    char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
-    dword *m_offsets;             // +0x222B0
-    dword *m_keys;                // +0x222B4
-    dword unk_222B8;              // +0x222B8
-    int m_lastFieldIndex;         // +0x222BC
-};
-
 // ---------------------------------------------------------------------------
 // The module data tables (global object at 0x1000F870).
 // ---------------------------------------------------------------------------
-
-struct TARGET_SHIP
-{
-    int m_class;            // +0x000
-    char m_name[0x40];      // +0x004 (type, later the loaded .nme string)
-    int m_capacity;         // +0x044
-    int m_maxcrew;          // +0x048
-    int m_mincrew;          // +0x04C
-    int m_length;           // +0x050
-    float m_speedrate;      // +0x054
-    float m_turnrate;       // +0x058
-    int m_hitpoint;         // +0x05C
-    int m_draft[2];         // +0x060
-    int m_damagemin;        // +0x068
-    int m_cannonforward;    // +0x06C
-    int m_cannonback[3];    // +0x070
-    int m_deckcannons[3];   // +0x07C
-    int m_cannons;          // +0x088
-    int m_cannonstotal;     // +0x08C
-    int m_buyprice;         // +0x090
-    int m_sellprice;        // +0x094
-    char m_filename[0x40];  // +0x098 .. +0x0D7
-    int m_nameId;           // +0x0D8
-    int m_weaponType;       // +0x0DC
-};
 
 class TARGET_DATA
 {
@@ -278,8 +171,8 @@ public:
         return value;
     }
 
-    TARGET_IDF m_idf;                // +0x00000 .. +0x222BF
-    TARGET_SHIP m_ships[64];         // +0x222C0 .. +0x25ABF
+    IDF m_idf;                       // +0x00000 .. +0x222BF
+    GAME_SHIP m_ships[64];           // +0x222C0 .. +0x25ABF
     int m_shipCount;                 // +0x25AC0
     int m_maxShipClass;              // +0x25AC4
     byte unk_25AC8[0x5C];            // +0x25AC8 .. +0x25B23
