@@ -379,8 +379,8 @@ dword FORT_CANNON::SpawnShot(VEC3 pos, VEC3 angles, dword extra)
 
     if (m_fort)
     {
-        int bitShift = 2 * (m_shotCount & 3);
-        int healthLevel = (~(m_fort->m_shotHealthBits[m_shotCount >> 2] >> bitShift)) & 3;
+        char bitShift = (char)((m_shotCount & 3) << 1);
+        char healthLevel = (char)((~(m_fort->m_shotHealthBits[m_shotCount >> 2] >> bitShift)) & 3);
         m_shots[m_shotCount].m_health = (float)healthLevel * 0.33333334f;
         m_fort->m_lastShotIndex = m_shotCount;
     }
