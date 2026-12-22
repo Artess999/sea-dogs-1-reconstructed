@@ -149,7 +149,7 @@ extern char g_beginFilter[4];
 extern char g_beginDir[17];
 extern char g_completeFilter[4];
 extern char g_completeDir[17];
-extern char g_questFileNameFormatUnused[6];
+extern char g_questFileNameFormatList[6];
 extern char g_addressMakerType[14];
 extern char g_addressMakerEventFormat[2];
 extern char g_menuWidgetType[9];

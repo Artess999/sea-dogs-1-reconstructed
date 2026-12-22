@@ -144,16 +144,16 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                         m_rightList = BuildList(m_rightList, m_rightPaneRect, g_completeDir, g_completeFilter);
                         break;
                     case 4:
-                        g_record.size = m_used;
-                        g_record.data = m_buffer;
                         m_editMode = -1;
+                        g_record.data = m_buffer;
+                        g_record.size = m_used;
                         g_questFile.SaveRecord(&g_record);
                         BuildQuests();
                         break;
                     case 5:
-                        g_record.size = m_used;
-                        g_record.data = m_buffer;
                         m_editMode = -1;
+                        g_record.data = m_buffer;
+                        g_record.size = m_used;
                         g_questFile.ReplaceRecord(g_questFile.GetIndex(), &g_record);
                         BuildQuests();
                         break;
@@ -175,7 +175,7 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
             {
                 strcpy(m_name, cursor.list->text);
                 BuildMenu();
-                wsprintfA(g_textBuffer, g_questFileNameFormat, m_name);
+                wsprintfA(g_textBuffer, g_questFileNameFormatList, m_name);
                 g_questFile.Open(g_textBuffer);
                 BuildQuests();
                 return 0;
@@ -192,7 +192,8 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                             BuildContent();
                             return 0;
                         case 3:
-                            strcpy(g_record.complete, cursor.list->text);
+                            cursor.text += 4;
+                            strcpy(g_record.complete, cursor.text);
                             BuildContent();
                             break;
                         default:
@@ -283,7 +284,9 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                     {
                         AppendDword(selectedIndex);
                         BuildWizard();
-                        if (++m_fieldIndex >= (int)strlen(g_types[m_selectedType].format))
+                        int formatLength = (int)strlen(g_types[m_selectedType].format);
+                        ++m_fieldIndex;
+                        if (m_fieldIndex >= formatLength)
                             BuildObjects();
                         break;
                     }
@@ -293,7 +296,9 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                         AppendDword(textLength);
                         AppendBytes(cursor.list->text, textLength);
                         BuildWizard();
-                        if (++m_fieldIndex >= (int)strlen(g_types[m_selectedType].format))
+                        int formatLength = (int)strlen(g_types[m_selectedType].format);
+                        ++m_fieldIndex;
+                        if (m_fieldIndex >= formatLength)
                             BuildObjects();
                         else if (g_types[m_selectedType].format[m_fieldIndex] == 'l')
                         {
@@ -357,8 +362,7 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                 {
                     case 4:
                     {
-                        dword numericValue = (dword)atol(cursor.edit->text);
-                        AppendDword(numericValue);
+                        AppendDword((dword)atol(cursor.edit->text));
                         break;
                     }
                     case 6:
@@ -366,7 +370,12 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
                         dword textLength = cursor.edit->value;
                         AppendDword(textLength);
                         AppendBytes(cursor.edit->text, textLength);
-                        break;
+                        BuildWizard();
+                        int formatLength = (int)strlen(g_types[m_selectedType].format);
+                        ++m_fieldIndex;
+                        if (m_fieldIndex >= formatLength)
+                            BuildObjects();
+                        return 0;
                     }
                     default:
                         return 0;
@@ -419,7 +428,9 @@ dword QUEST_EDITOR::ProcessMessage(LPBYTE pData)
     }
 
     BuildWizard();
-    if (++m_fieldIndex >= (int)strlen(g_types[m_selectedType].format))
+    int formatLength = (int)strlen(g_types[m_selectedType].format);
+    ++m_fieldIndex;
+    if (m_fieldIndex >= formatLength)
         BuildObjects();
     return 0;
 }

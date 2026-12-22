@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS**. All 49 module bodies are implemented and matched;
 remaining rows are compiler tie-breaks only (listed below). Accuracy/Progress
-**98.30%**, 43 / 49 function rows raw exact, `QUEST_EDITOR::Init` effective
+**98.56%**, 43 / 49 function rows raw exact, `QUEST_EDITOR::Init` effective
 100.00% (raw 98.95), 3 / 3 vtables 100%, `datacmp` 314/0, `verexp` empty,
 missed-method audit clean in the module code range.
 
@@ -10,15 +10,15 @@ missed-method audit clean in the module code range.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.30%**, Progress **98.30%**, Implemented **100.00% (49 / 49)** |
-| exact rows | **43 / 49** rows at 1.0; `QUEST_EDITOR::Init` raw 98.95 / effective 100.00; **3 / 3** vtables at 100.00%; open rows below |
+| `reccmp --nolib` | Accuracy **98.56%**, Progress **98.56%**, Implemented **100.00% (49 / 49)** |
+| exact rows | **43 / 49** rows at 1.0; `QUEST_EDITOR::Init` raw 98.95 / effective 100.00; `QUEST_EDITOR::ProcessMessage(unsigned char *)` 96.96; **3 / 3** vtables at 100.00%; open rows below |
 | `reccmp-datacmp --all --verbose` | **314 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `QUEST_EDITOR`, `Entity`, `QUEST_IDF` |
-| `.text` | ref **`0x895c`**, accepted/analysis **`0x89c6`** (+0x6a); `build_debug_vc6.py`: `.text 0x89c6 bytes on both sides` |
+| `.text` | ref **`0x895c`**, accepted/analysis **`0x89e6`** (+0x8a); `build_debug_vc6.py`: `.text 0x89e6 bytes on both sides` |
 | `.rdata` | ref **`0xa25`**, accepted **`0x975`** (analysis **`0x9a5`** from debug-directory shift) |
 | `.data` | ref virtual **`0x2078`** / raw `0x2000`, ours virtual **`0x1f18`** / raw `0x2000`; 314 module globals/strings/tables annotated and match by name; remainder is CRT/library data and literal-pool placement |
-| `.reloc` | ref **`0xb00`**, ours **`0xa42`** |
+| `.reloc` | ref **`0xb00`**, ours **`0xa44`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`; Rich **`LIB-DIFF`** (ref 8 entries / ours 7; 5 module `0x0b/8447` objects match; ref-only `0x0c1c7b` product 12 build 7291 x1; count diffs `0x10000` 50/49, `0xa1fe8` 51/43) |
 | target row | `tools/recon/targets.json`: `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (matching ACTION_EDITOR / CHARACTER_EDITOR) |
 | catalogue | **49 FUNCTION**, **117 LIBRARY**, **314 GLOBAL**, **1 STRING**, **3 VTABLE** markers; `ref_inventory --check-catalogue`: exit 0, no missing module body |
@@ -75,7 +75,7 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 | 0x10001640 | 98.95 (eff 100.00) | `QUEST_EDITOR::Init` |
 | 0x10001900 | 100.00 | `QUEST_EDITOR::Realize` |
 | 0x10001910 | 100.00 | `QUEST_EDITOR::f5` |
-| 0x10001950 | 84.33 | `QUEST_EDITOR::ProcessMessage` |
+| 0x10001950 | 96.96 | `QUEST_EDITOR::ProcessMessage` |
 | 0x100024c0 | 100.00 | `QUEST_EDITOR::f4` |
 | 0x100024d0 | 100.00 | `QUEST_EDITOR::BuildMenu` |
 | 0x10002650 | 100.00 | `QUEST_EDITOR::BuildList` |
@@ -163,6 +163,22 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
    separate-guard form (80.29); kept separate. `GetRecordName` closed
    89.04 -> 100 with `goto fail` shared error exit and `HANDLE hFile`
    declared before the checks (matching `ACTION_EDITOR`, see below).
+7. **`QUEST_EDITOR::ProcessMessage(unsigned char *)` 84.33 -> 96.96.**
+   Fixed the two `%s.ql` global uses to the reference addresses
+   (`0x1000b6c4` for name-edit open, `0x1000b714` for quest-list open);
+   renamed the latter from `g_questFileNameFormatUnused` to
+   `g_questFileNameFormatList` (it is used). The `0x393` edit-mode 3
+   branch advances `cursor.text += 4` before copying `g_record.complete`
+   (reference `add ebx,4`; IDA `v17 += 4`), and `g_record.data` now
+   precedes `g_record.size` while `m_editMode = -1` comes first, matching
+   the reference store order in the save/replace cases. The field-length
+   comparison uses a named `formatLength` so `strlen` is evaluated before
+   `m_fieldIndex` increments, matching rightMode 2/3 and the tail. The
+   rightMode 6 path carries the complete field-advance tail (BuildWizard +
+   length compare + return), while rightMode 4 and message `0x1F40` share
+   the common tail after the outer switch; that reproduces the reference
+   block layout and the duplicated BuildWizard setup at case 6. Remaining
+   differences are register-allocation/scheduling only (see residue).
 
 ## Residues (compiler tie-breaks only, all logic present)
 
@@ -173,12 +189,24 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
   independent `m_questList = -1` store is emitted at `0x10001234` instead of
   `0x10001868`, and `mov edi,[eax]` (recordList copy) is emitted one slot before
   the `questListRect` top store. No missing instruction or statement.
-- **`QUEST_EDITOR::ProcessMessage` 84.33**: every case, handler, callback and
-  message cursor offset matches. Residue: jump-table/block layout for switch
-  cases (the reference tail-duplicates `BuildWizard` + format lookup in one
-  right-mode case), register/statement order in a few case bodies
-  (`g_record.size/data/m_editMode` stores, `m_fieldIndex` increment scheduling),
-  and the `m_hmenu` switch epilogue layout. No missing statements.
+- **`QUEST_EDITOR::ProcessMessage(unsigned char *)` 96.96**: every case,
+  handler, callback, string address and message cursor offset matches.
+  Remaining residue is VC6 register allocation/scheduling:
+  - at `0x38D` entry the reference loads `selectedIndex`, stores it to the
+    stack slot, then loads `m_eventApi`; our compiler loads `m_eventApi`
+    before that store (same instructions, reordered);
+  - on the `0x393` rightMode 4 path and the common `0x1F40` tail the
+    reference carries the new `m_used` in `ebx` into the shared store/compare
+    tail; ours uses `eax`;
+  - at `0x1F40` reference `AppendDword` reloads `m_used` into `eax`
+    (`mov eax,[m_used]; add eax,4`) while ours reloads into `ecx`, copies
+    `mov eax,ecx` and stores `ecx`; `AppendBytes` then uses `eax` instead of
+    `ebx` (the extra 2-byte copy shifts every relative jump in the function
+    by +2 and accounts for the residual jump-offset diffs).
+  All logic, branches and handlers are present; no missing statements. The
+  remaining source forms tried (local value/info temps, direct memcpy,
+  helper return values, formatLength scoping) produced identical register
+  choices, so the clean form is kept.
 - **`QUEST_FILE::SaveRecord` 95.47**: full read/increment/append/write-header
   path present. Routing the fileHeader, first CreateFile, post-increment
   m_opened and final CreateFile failures through `goto fail` makes VC6 merge

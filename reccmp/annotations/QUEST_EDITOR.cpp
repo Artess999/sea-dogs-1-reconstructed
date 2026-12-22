@@ -805,7 +805,7 @@ char g_completeFilter[4];
 // GLOBAL: QUEST_EDITOR 0x1000b700
 char g_completeDir[17];
 // GLOBAL: QUEST_EDITOR 0x1000b714
-char g_questFileNameFormatUnused[6];
+char g_questFileNameFormatList[6];
 // GLOBAL: QUEST_EDITOR 0x1000b71c
 char g_addressMakerType[14];
 // GLOBAL: QUEST_EDITOR 0x1000b72c
