@@ -101,11 +101,11 @@ long RAIN::Realize(dword, long)
 
     for (int splashIndex = 0; splashIndex < m_splashCount; ++splashIndex)
     {
+        VEC3 pos = m_splashes[splashIndex].pos;
         int splashFrame = (m_splashes[splashIndex].timer * 15) / 400;
         if (splashFrame > 15)
             splashFrame = 15;
-        m_service->DrawGridSprite(m_splashes[splashIndex].x, m_splashes[splashIndex].y + 0.01,
-                                  m_splashes[splashIndex].z, 0.015f, (dword)m_splashTexture, 0.0f, 4, 4, splashFrame);
+        m_service->DrawGridSprite(pos.x, pos.y + 0.01, pos.z, 0.015f, (dword)m_splashTexture, 0.0f, 4, 4, splashFrame);
     }
 
     m_service->SetRenderState(0x1B, 0);
@@ -256,10 +256,11 @@ dword RAIN::Execute(dword delta)
             float dx = randomValue * 8.0f - 4.0f;
             randomValue = (float)rand() / 32767.0f;
             float dz = randomValue * 8.0f - 4.0f;
-            m_splashes[m_splashCount].x = viewPos.x + dx;
-            m_splashes[m_splashCount].y = viewPos.y + 2.0f;
-            m_splashes[m_splashCount].z = viewPos.z + dz;
-            m_splashes[m_splashCount].y = m_sea->WaveHeight(m_splashes[m_splashCount].x, m_splashes[m_splashCount].z);
+            m_splashes[m_splashCount].pos.x = viewPos.x + dx;
+            m_splashes[m_splashCount].pos.y = viewPos.y + 2.0f;
+            m_splashes[m_splashCount].pos.z = viewPos.z + dz;
+            m_splashes[m_splashCount].pos.y =
+                m_sea->WaveHeight(m_splashes[m_splashCount].pos.x, m_splashes[m_splashCount].pos.z);
             m_splashes[m_splashCount].timer = 0;
             ++m_splashCount;
         }

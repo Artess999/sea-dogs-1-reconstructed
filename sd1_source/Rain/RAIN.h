@@ -22,9 +22,7 @@ struct RAIN_DROP
 
 struct RAIN_SPLASH
 {
-    float x;      // +0x00
-    float y;      // +0x04
-    float z;      // +0x08
+    VEC3 pos;     // +0x00
     dword timer;  // +0x0C
 };
 
