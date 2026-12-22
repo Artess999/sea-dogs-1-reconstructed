@@ -2,11 +2,11 @@
 
 Status: **IN PROGRESS** (2026-12-22). All **86/86** reccmp
 function rows are implemented (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **94.95%**, with `datacmp` **34 variables / 0 issues**,
+Accuracy/Progress is **95.01%**, with `datacmp` **34 variables / 0 issues**,
 empty `verexp`, all **9 vtables 100%**, and a clean PE missed-method audit
-(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 64 functions
-are raw 100% (67 effective including 3 relocation-effective rows); the
-remaining 19 rows are compiler/source-shape residues (scheduling, x87 spill,
+(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 65 functions
+are raw 100% (68 effective including 3 relocation-effective rows); the
+remaining 18 rows are compiler/source-shape residues (scheduling, x87 spill,
 register choice, block layout, typed-overlay vs pointer-walk offsets) with
 every branch, field offset, call, string and data byte present. The target
 remains IN PROGRESS until reccmp closure.
@@ -15,8 +15,8 @@ remains IN PROGRESS until reccmp closure.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.95%**, Progress **94.95%**, Implemented **100.00% (86 / 86)** |
-| exact rows | **64 / 86** functions raw 100%; 3 relocation-effective (`SAIL::SAIL`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **67 / 86** effective 100%; 9 / 9 vtables 100.00%; 19 open rows listed below |
+| `reccmp --nolib` | Accuracy **95.01%**, Progress **95.01%**, Implemented **100.00% (86 / 86)** |
+| exact rows | **65 / 86** functions raw 100%; 3 relocation-effective (`SAIL::SAIL`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **68 / 86** effective 100%; 9 / 9 vtables 100.00%; 18 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **34 variables, 0 issues** (tables, month names/date format, module strings, globals) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **9 tables, 100%**: `SAIL_BASE` `0x100100d0`, `Entity` `0x100100fc`, `SAIL` `0x10010124`, `SAIL_CLOTH` `0x1001023c`, `SAIL_MESH` `0x100102c0`, `SAIL_MESH_LOD0` `0x10010308`, `SAIL_MESH_LOD1` `0x10010370`, `SAIL_MESH_LOD1_LOW` `0x100103a4`, `ifstream` `0x100108ac` |
@@ -56,8 +56,8 @@ Reverse-engineered layout:
   through that pointer. The reconstruction declares the storage as a byte
   buffer of `count * sizeof(SAIL_RENDER_VERTEX) + 15` bytes, aligns it with
   `AlignRenderStorage`, and keeps all render access through `m_render`.
-  `SAIL_MESH::SAIL_MESH` now matches 100.00%;
-  `SAIL_MESH_LOD1::SAIL_MESH_LOD1` remains a scheduling residue at 94.28%.
+  `SAIL_MESH::SAIL_MESH` and `SAIL_MESH_LOD1::SAIL_MESH_LOD1` both match
+  100.00%.
 - Group/tuple/vector tables are signed-byte lookup tables at
   `0x10010270` (`g_map32`), `0x10010290` (`g_group32`), `0x100102b0`
   (`g_group8Map`), `0x100102b8` (`g_group8`), `0x10010350` (`g_map16`),
@@ -118,7 +118,11 @@ Reverse-engineered layout:
 - `SAIL_MESH`/`SAIL_MESH_LOD1` constructors build vertices, face catalogs and
   initial `m_active = m_next` at the current LOD. `SAIL_MESH::SAIL_MESH`
   computes the two edge lengths through the `EdgeLengthSquared` inline
-  expression and matches the reference schedule exactly; `SAIL_MESH_LOD0::Advance`
+  expression and matches the reference schedule exactly.
+  `SAIL_MESH_LOD1::SAIL_MESH_LOD1` computes the six signed edge components
+  (parenthesized `(cornerX - cornerB)` form) before the two inverse lengths and
+  stores `m_next.unk_18` before `m_next.unk_14`, matching the reference
+  schedule exactly. `SAIL_MESH_LOD0::Advance`
   and `SAIL_MESH_LOD1_LOW::Advance` implement the staged V-ramp transitions
   (reference uses `0.05f` stage floor for LOD0 and `0.0004/0.001` ramp rates;
   LOD1_LOW uses `0.0002/0.0005`, `0.99` damping and `0.6` wind factor),
@@ -142,7 +146,7 @@ documented (not marked) in `reccmp/annotations/SAIL.cpp`; `blindspots` reports
 
 ## Residual rows (no missing statement / handler / body)
 
-`reccmp --nolib` reports 86 function rows, 64 raw 100% (67 effective
+`reccmp --nolib` reports 86 function rows, 65 raw 100% (68 effective
 including 3 relocation-effective rows); remaining compiler/source-shape
 differences:
 
@@ -162,7 +166,6 @@ differences:
 | `0x10003eb0` | `SAIL_MESH_LOD0::Advance` | 76.64% |
 | `0x10006380` | `SAIL_MESH_LOD0::MoveVertexToward` | 74.07% |
 | `0x10006430` | `SAIL_MESH_LOD0::CommitVertex` | 72.00% |
-| `0x100064f0` | `SAIL_MESH_LOD1::SAIL_MESH_LOD1` | 94.28% |
 | `0x10006a10` | `SAIL_MESH_LOD1::BuildVertex` | 57.31% |
 | `0x10006f20` | `SAIL_MESH_LOD1::ApplyColors` | 68.42% |
 | `0x10006fa0` | `SAIL_MESH_LOD1::ChangeColors` | 78.85% |
@@ -194,9 +197,8 @@ Representative causes (all resolved to the same logic as `ref/`):
 - `SAIL::Realize`/`BuildVertex`/`Advance`: local x87 stack slots,
   strength-reduction and register-choice residues; constants (including
   `0.05f` ramp floor and `0.6/0.99` LOD1_LOW constants) and formulas match.
-- `SAIL_MESH::SAIL_MESH` is closed at 100.00%; `SAIL_MESH_LOD1::SAIL_MESH_LOD1`
-  keeps the same aligned render storage layout and differs only in the
-  remaining instruction schedule.
+- `SAIL_MESH::SAIL_MESH` and `SAIL_MESH_LOD1::SAIL_MESH_LOD1` are closed at
+  100.00%.
 - `LIB-DIFF` in the toolchain fingerprint is the missing compiler-generated
   `0xc1c7b` (build 7291) module/CRT Rich entry and count differences from
   combining the original eight module TUs into four; all emitted object

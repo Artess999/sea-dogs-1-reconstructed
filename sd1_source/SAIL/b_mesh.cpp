@@ -826,12 +826,12 @@ SAIL_MESH_LOD1::SAIL_MESH_LOD1(SAIL_DESC *desc, int normalColor, int blockedColo
     m_normalX = -m_normalX;
     m_normalY = -m_normalY;
     m_normalZ = -m_normalZ;
-    float edgeCBZ = desc->m_cornerC[2] - desc->m_cornerB[2];
-    float edgeCBY = desc->m_cornerC[1] - desc->m_cornerB[1];
-    float edgeCBX = desc->m_cornerC[0] - desc->m_cornerB[0];
-    float edgeABZ = desc->m_cornerA[2] - desc->m_cornerB[2];
-    float edgeABY = desc->m_cornerA[1] - desc->m_cornerB[1];
-    float edgeABX = desc->m_cornerA[0] - desc->m_cornerB[0];
+    float edgeCBZ = (desc->m_cornerC[2] - desc->m_cornerB[2]);
+    float edgeCBY = (desc->m_cornerC[1] - desc->m_cornerB[1]);
+    float edgeCBX = (desc->m_cornerC[0] - desc->m_cornerB[0]);
+    float edgeABZ = (desc->m_cornerA[2] - desc->m_cornerB[2]);
+    float edgeABY = (desc->m_cornerA[1] - desc->m_cornerB[1]);
+    float edgeABX = (desc->m_cornerA[0] - desc->m_cornerB[0]);
     m_verts = m_vertices;
     m_faces32 = m_faces16Data;
     m_faces8 = m_faces4Data;
@@ -898,8 +898,8 @@ SAIL_MESH_LOD1::SAIL_MESH_LOD1(SAIL_DESC *desc, int normalColor, int blockedColo
 
     m_next.unk_00 = 0;
     m_next.verts = m_verts;
-    m_next.unk_14 = 0;
     m_next.unk_18 = -1;
+    m_next.unk_14 = 0;
     if (m_level == 2)
     {
         m_next.faces = m_faces2;
