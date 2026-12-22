@@ -423,6 +423,12 @@ public:
     virtual dword ProcessMessage(dword iMsg, dword wParam, dword lParam);
     virtual dword ProcessMessage(LPBYTE pMData);
 
+    inline void InitLight(int index)
+    {
+        SERVICE *renderService = m_renderService;
+        m_lights[index].m_service = renderService;
+    }
+
     float CalculateAngleForCannon(int bort, float angle);
     float CalculateAngle(int bort, float angle);
     BOOL CheckAngleX(long bort, float angle_x);

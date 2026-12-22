@@ -23,10 +23,9 @@ dword CANNON::Init(void *api)
     if (!api)
         return 0;
 
+    g_log = (LOG *)m_api->GetLog();
     try
     {
-        g_log = (LOG *)m_api->GetLog();
-
         m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
         if (!m_soundService)
             return 0;
@@ -68,16 +67,18 @@ dword CANNON::Init(void *api)
         m_api->SetEvent(1, m_id, 2, 15, 8);
         m_flagship = 0;
         memset(m_targets, 0, sizeof(m_targets));
-        for (int targetIndex = 0; targetIndex < 256; ++targetIndex)
+        int loopIndex;
+        for (loopIndex = 0; loopIndex < 256; ++loopIndex)
         {
-            m_targets[targetIndex].id = (dword)-1;
-            m_targets[targetIndex].ship = 0;
+            m_targets[loopIndex].id = (dword)-1;
+            m_targets[loopIndex].ship = 0;
         }
         m_targetCount = 0;
         int countTotal = m_api->GetEntityCount();
-        for (int entityNumber = 0; entityNumber < countTotal; ++entityNumber)
+        CANNON_ENTITY_DESC *entityDescriptorValue;
+        for (loopIndex = 0; loopIndex < countTotal; ++loopIndex)
         {
-            CANNON_ENTITY_DESC *entityDescriptorValue = (CANNON_ENTITY_DESC *)m_api->GetEntityByIndex(entityNumber);
+            entityDescriptorValue = (CANNON_ENTITY_DESC *)m_api->GetEntityByIndex(loopIndex);
             if (entityDescriptorValue && (entityDescriptorValue->flags & 0x0C))
                 Add_Object((long)entityDescriptorValue->id);
         }
@@ -86,8 +87,8 @@ dword CANNON::Init(void *api)
         m_autoFireTimer = rand() % 1000 + 700;
         m_bortsLoaded = 1;
         m_initialReloadPending = 1;
-        for (int lightLoopIndex = 0; lightLoopIndex < 4; ++lightLoopIndex)
-            m_lights[lightLoopIndex].m_service = m_renderService;
+        for (int lightArrayPos = 0; lightArrayPos < 4; ++lightArrayPos)
+            InitLight(lightArrayPos);
         m_world.LoadAll();
 
         int skillKeyIndex = m_world.FindSkill(g_strReloadspeed);
