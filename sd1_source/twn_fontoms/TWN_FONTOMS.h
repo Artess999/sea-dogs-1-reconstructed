@@ -129,10 +129,20 @@ public:
     dword m_animHandle;                         // +0x229A4
     dword m_frame;                              // +0x229A8
     dword m_frameEnd;                           // +0x229AC
-    int m_queue[15];                            // +0x229B0 .. +0x229EB
-    int unk_229EC;                              // +0x229EC
-    char m_slot;                                // +0x229F0
-    byte pad_229F1[7];                          // +0x229F1 .. +0x229F7
+
+    union
+    {
+        int m_queue[17];  // +0x229B0 .. +0x229F3 (indices 0..14 used)
+
+        struct
+        {
+            int m_queueStorage[16];  // +0x229B0 .. +0x229EF
+            char m_slot;             // +0x229F0
+            byte pad_229F1[3];       // +0x229F1 .. +0x229F3
+        };
+    };
+
+    byte pad_229F4[4];                          // +0x229F4 .. +0x229F7
     dword m_contextId;                          // +0x229F8
     byte pad_229FC[4];                          // +0x229FC .. +0x229FF
     TWN_VECTOR m_tracePoints[6];                // +0x22A00 .. +0x22A47

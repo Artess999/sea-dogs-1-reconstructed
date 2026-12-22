@@ -78,7 +78,7 @@ dword TWN_FONTOMS::Init(void *api)
                     m_accum = 0;
                     m_active = 0;
                     m_direction = 1;
-                    for (int queueIndex = 0; queueIndex < 15; ++queueIndex)
+                    for (int queueIndex = 0; queueIndex < 17; ++queueIndex)
                         m_queue[queueIndex] = 1;
                     m_slot = 0;
                     return 1;
