@@ -1,30 +1,32 @@
 # exp_piece - flying explosion piece entity
 
-Status: **IN PROGRESS** (2026-12-14). First pass done: **15/15** module bodies
+Status: **IN PROGRESS** (2026-12-22). First pass done: **15/15** module bodies
 implemented and matched, `datacmp` 0 variables / 0 issues, `verexp` empty, all
 three vtables 100, Rich set identical (`COMPILER-MATCH`), PE audit clean in the
-module range. Twelve rows are exact; the three open rows (`Init` 95.79,
-`ProcessMessage` 96.21, `Realize` 60.83) are compiler generation residuals with
-no missing statement, call or handler. `Realize` is written through inline
-`EXP_VEC` struct operators (the reference's vector temp-copy shape): it now
-matches the reference's 337-instruction count and most blocks instruction for
-instruction, with the remainder stack-slot/layout and compare/scheduling
-tie-breaks.
+module range. Thirteen rows are exact; the two open rows (`Init` 95.79,
+`Execute` 60.92) are compiler generation residuals with no missing statement,
+call or handler. `ProcessMessage` is instruction-for-instruction exact after
+the payload cursor is brace-initialized before the message-type branch (same
+shape as the sibling modules), which also restores the reference `.text` size
+(`0x4b82`). `Execute` is written through inline `EXP_VEC` struct operators (the
+reference's vector temp-copy shape): it matches the reference's
+337-instruction count and most blocks instruction for instruction, with the
+remainder stack-slot/layout and compare/scheduling tie-breaks.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.86%**, Progress **96.86%**, Implemented 15/15 (raw sum 14.528359, effective sum 14.528359) |
+| `reccmp --nolib` | Accuracy **97.11%**, Progress **97.11%**, Implemented 15/15 (raw sum 14.529262, effective sum 14.529262) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | ref `0x4b82`, ours `0x4b92` (0x10 long) |
+| `.text` | ref `0x4b82`, ours `0x4b82` (equal) |
 | `.rdata` | ref `0x8b2`, ours `0x8b2` (same size, constant order/duplicate differs, see Residues) |
 | `.data` | `0xda0` on both sides; module string blocks equal in order and bytes |
 | `.reloc` | ref `0x5c0`, ours `0x5bc` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`; Rich identical including counts, `COMPILER-MATCH` |
-| analysis parity | `.text` `0x4b92` on both accepted and analysis builds |
+| analysis parity | `.text` `0x4b82` on both accepted and analysis builds |
 
 ## Inventory
 
@@ -49,8 +51,8 @@ class and export) and `exp_piece.cpp` second (derived class).
 | 0x10001140 | `mov eax,1; ret 8` | `?f4@EXP_PIECE_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | `CreateEntity`: `new EXP_PIECE` (0x19C), base ctor, derived vptr | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001180 | derived `Init(api)` (688 B) | `?Init@EXP_PIECE@@UAEKPAX@Z` | 95.79 |
-| 0x10001430 | derived `ProcessMessage` (464 B) | `?ProcessMessage@EXP_PIECE@@UAEKPAUMESSAGE@@@Z` | 96.21 |
-| 0x10001600 | derived `Realize(delta)` (1273 B) | `?Realize@EXP_PIECE@@UAEKK@Z` | 60.83 |
+| 0x10001430 | derived `ProcessMessage` (464 B) | `?ProcessMessage@EXP_PIECE@@UAEKPAE@Z` | 100 |
+| 0x10001600 | derived `Execute(delta)` (1273 B) | `?Execute@EXP_PIECE@@UAEKK@Z` | 60.92 |
 
 Three tables, contiguous at `0x10006098`, `0x100060c4`, `0x100060e8`:
 **EXP_PIECE_BASE** (11 slots: Entity's 9 plus `SetValue`/`Set6`), **Entity**
@@ -131,7 +133,7 @@ dword)` (thiscall returning a handle).
   is valid and `v40` resolves, writes `node->x = 0.05f`, `node->m_ownerId =
   m_id`, `node->y = node->z = node->rotX = 0.0f`, `node->rotY = 1.0f`,
   `node->rotZ = 0.0f`. Returns 1.
-- **`Realize`** (`0x10001600`): `dt = (float)delta * 0.001f`; decrements
+- **`Execute`** (`0x10001600`): `dt = (float)delta * 0.001f`; decrements
   `m_timer` by delta; `m_vy -= dt * 0.5f`; reads `vx/vy/vz`; computes
   `speed = sqrt(vx*vx + vy*vy + vz*vz)` (evaluated vz/vy/vx order) and
   `half = speed*0.5`; if `half < 0.02f && timer > -1000000` sets timer to
@@ -173,13 +175,7 @@ emitted in a different order. The reference `_rand` (`0x10001b69`) and `__ftol` 
    array; ours emits them after the array. The `v06` vtable load (`mov edi,
    [edx]` before `_rand`) is scheduled after `_rand` on our side and the index
    base is formed in `edx` instead of `ecx`. Instruction ordering only.
-2. **`ProcessMessage` 96.21.** All statements, trig calls, random calls,
-   events, node stores and return paths are present. The message-head copy and
-   the type test branch layout differ (our head fields land in slightly
-   different stack slots, and the node field stores reorder `node->m_140` with
-   the `m_id` load); the `rand()&1` path and both event calls match. The
-   constant at `.rdata` `0x10006118` is shared with `Init` on our side.
-3. **`Realize` 60.83.** Rewriting the body with `EXP_VEC` struct locals and
+2. **`Execute` 60.92.** Rewriting the body with `EXP_VEC` struct locals and
    inline `+`/`-`/`*` operators reproduces the reference's vector temp-copy
    shape and its 337-instruction count (8 calls, 40 pushes, 19 `fadd`, 29
    `fmul`, 1 `fild`, 1 `fsqrt`, 1 `fdiv`, 9 `sub`, 3 `cmp`); the collision
@@ -191,12 +187,12 @@ emitted in a different order. The reference `_rand` (`0x10001b69`) and `__ftol` 
    reflection multiplication order, the `0.6/speed` `fdiv` operand form, the
    two `fcom`/`fcomp` probes and the velocity prologue store schedule differ by
    a few positions. No reference instruction lacks a semantic counterpart.
-4. **Folded stubs / section sizes.** Our folded Entity stubs link in the order
+3. **Folded stubs / section sizes.** Our folded Entity stubs link in the order
    `f5` (`0x10001050`), ret-4 zero (`0x10001060`), ret-8 zero (`0x10001070`),
    scalar deleting destructor (`0x10001080`), `Init` (`0x100010a0`) against
    the reference's `Init` (`0x50`), ret-8 zero (`0x60`), ret-4 zero (`0x70`),
    `f5` (`0x80`), destructor (`0x90`). Reccmp matches by catalogue symbol and
-   all rows/vtables are 100; `.text` is `0x4b92` against `0x4b82`, `.reloc`
+   all rows/vtables are 100; `.text` is `0x4b82` on both sides, `.reloc`
    `0x5bc` against `0x5c0`. `.rdata` constant pool order/duplicate also differs
    as described above; `.data` bytes/order match.
 

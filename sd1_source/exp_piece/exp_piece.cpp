@@ -49,11 +49,10 @@ dword EXP_PIECE::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    EXP_PIECE_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
     if (head.type == 0x0E)
     {
-        EXP_PIECE_MESSAGE_CURSOR cursor;
-        cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
         m_traceFilter = *cursor.words++;
         memcpy(m_value, cursor.words, 6 * sizeof(float));
         cursor.words += 6;
