@@ -880,6 +880,33 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x10008e20 | `NAVIGATOR::UpdateGame` | 48.32 | Calls/constants/events/ship/camera/boarding blocks present; expression/precision/source-order differences remain. Unresolved. |
 | 0x100048e0 | `NAVIGATOR::Realize` | 55.60 | All target scan/fort/zoom/nearest/boarding/status/UpdateTargets/waypoint blocks present; first-pass expression/order differences. Unresolved. |
 
+## BuildQuadU residue (2026-12-22)
+
+`BuildQuadU` (`0x10003140`) is **95.29%** (4 differing instructions). The body is
+functionally identical to the reference (`ref/rea/ida/NAVIGATOR/asm/10003140.asm`,
+`ref/rea/ida/NAVIGATOR/pseudocode/functions/10003140.c`): the memset/vertex
+defaults, `width`, `du`, `t`, `x0`/`u0` expressions and all six vertex writes
+are instruction-for-instruction the same. The only difference is the spill
+slot selected for `x0`: the reference stores it in the incoming `clipX` slot
+(`[esp+0x28]`, then reloads it from there three times), while our build stores
+it in the incoming `left` slot (`[esp+4]`).
+
+Compiler cause: `stack_frame_layout_pass` -> `pack_frame_locals` ->
+`count_stack_object_references` / `order_stack_object` orders the size-4 stack
+objects by reference count (descending, stable on ties) and
+`pack_stack_slots` merges the `x0` local into the first compatible dead
+parameter slot (`c2/frame/order_stack_object.c`, `c2/frame/pack_stack_slots.c`).
+In our IR `left` (`2` references) is ordered ahead of `clipX` (`2`
+references, first use after `left`); the reference chose `clipX`. Clean source
+probes (ternary vs if/else, compound assignments, local/copy/reference/struct/
+union/array aliases, duplicated conditions/numerators, inline width/du,
+algebraic identities, an inline helper, C vs C++, const/register qualifiers and
+compiler flags `/Oa /Ow- /Oy- /Os /Ot- /Op /G5 /G6 /Ob1 /Ox /O2`) either keep
+the `[esp+4]` slot or diverge in the body. Reaching `[esp+0x28]` would require
+a non-semantic extra `clipX` use or liveness extension, so this row is left as
+the VC6 stack-slot ordering residue. `BuildQuadU2` has the same 4-instruction
+residue.
+
 ## Above-70 residues worth noting
 
 - `$CRT_CPP_Initializer(1)`/`(2)`: **100% / 100%** after `/Ob2` and g_clockManager marker.
