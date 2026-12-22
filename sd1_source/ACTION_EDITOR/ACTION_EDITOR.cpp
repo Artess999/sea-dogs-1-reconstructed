@@ -806,9 +806,7 @@ void ACTION_EDITOR::BuildDialogLinks()
                         ReadFile(file, recordData, 0x894, &bytesRead, NULL);
                         if (strcmp(recordData + 4, linkName) == 0)
                         {
-                            dword entryCount;
-                            memcpy(&entryCount, recordData, sizeof(entryCount));
-                            for (int entryIndex = 0; entryIndex < (int)entryCount; ++entryIndex)
+                            for (int entryIndex = 0; entryIndex < (int)*(dword *)recordData; ++entryIndex)
                             {
                                 char *entry = recordData + 0x50 + entryIndex * 108;
                                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_rightList, m_id,

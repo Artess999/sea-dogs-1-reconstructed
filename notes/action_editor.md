@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-19, third pass). First pass was committed at
 `501e0ad` (94.94%), second pass at **97.61%**; the third pass is at
-**Accuracy 98.82% / Progress 98.82%**, **41 / 47** rows raw exact, 47 / 47
+**Accuracy 98.91% / Progress 98.91%**, **42 / 47** rows raw exact, 47 / 47
 implemented, all 3 vtables 100%, `datacmp` 285/0, `verexp` empty,
 missed-method audit clean in the module code range.
 
@@ -10,8 +10,8 @@ missed-method audit clean in the module code range.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.82%**, Progress **98.82%**, Implemented **100.00% (47 / 47)** |
-| exact rows | **41 / 47** rows at 1.0; **3 / 3** vtables at 100.00%; 6 open rows below |
+| `reccmp --nolib` | Accuracy **98.91%**, Progress **98.91%**, Implemented **100.00% (47 / 47)** |
+| exact rows | **42 / 47** rows at 1.0; **3 / 3** vtables at 100.00%; 5 open rows below |
 | `reccmp-datacmp --all --verbose` | **285 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ACTION_EDITOR` `0x100090c0`, `Entity` `0x100090e4`, `ACTION_IDF` `0x10009110` |
@@ -78,7 +78,7 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
 | 0x10002fd0 | 100.00 | `ACTION_EDITOR::BuildDialogs` |
 | 0x100032d0 | 99.40 | `ACTION_EDITOR::BuildQuests` |
 | 0x100034f0 | 100.00 | `ACTION_EDITOR::BuildDialogNodes` |
-| 0x100037c0 | 95.65 | `ACTION_EDITOR::BuildDialogLinks` |
+| 0x100037c0 | 100.00 | `ACTION_EDITOR::BuildDialogLinks` |
 | 0x10003b40 | 100.00 | `ACTION_EDITOR::BuildGoods` |
 | 0x10003d00 | 100.00 | `ACTION_EDITOR::SaveAction` |
 | 0x10003e50 | 100.00 | `ACTION_EDITOR::DeleteActionRecord` |
@@ -195,8 +195,8 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
   reference IDA `<OFFSET1>` call rendering vs our `__chkstk` library symbol
   for the large `ACTION_IDF` stack frame; all named code and field
   offsets match.
-- **`ACTION_EDITOR::BuildDialogLinks` 99.28**: three-instruction loop
-  scheduler placement (`add esi,0x6c` / branch target) remains.
+- **`ACTION_EDITOR::BuildDialogLinks`**: closed in the current pass (see
+  third-pass fix 3 below).
 
 ## Third-pass fixes (source/annotation/layout)
 
@@ -210,9 +210,12 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
 2. **Library marker name.** Renamed the `0x10004d10` LIBRARY marker from
    `__alloca_probe` to our PDB's `__chkstk`; closed `BuildItems` and
    `BuildGoods` `99.28 -> 100`.
-3. **`BuildDialogLinks`** `99.28 -> 100`: moved the `entry += 108` increment
-   into the `for` increment as `++j, entry += 108`, matching the reference
-   `inc eax` then `add esi,0x6c` schedule.
+3. **`BuildDialogLinks`** `95.65 -> 100`: read the record entry count directly
+   from `recordData` in the loop condition and compute `entry` from
+   `recordData + 0x50 + entryIndex * 108` in the loop body. The direct reload
+   through the escaped record buffer prevents the compiler from rewriting the
+   loop to a countdown and produces the reference `inc eax` / `add esi,0x6c`
+   induction schedule.
 4. **`ACTION_IDF::Open`** `94.44 -> 100`: shared error-exit `goto fail` for the
    null-handle and `ReadFile` failures lets VC6 merge their return block and
    restore `xor eax,eax`.
