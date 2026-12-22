@@ -95,11 +95,9 @@ CScrollBar *MAP_2D::CreateEditBox(int id, RECT *rc, int pageSize, UI_NOTIFY call
         operator delete(scroll);
         return 0;
     }
-    int index = m_widgetCount;
-    m_widgets[index] = scroll;
-    CControl *slot = m_widgets[index];
-    m_widgetCount = index + 1;
-    slot->m_type = 1;
+    m_widgets[m_widgetCount] = scroll;
+    m_widgets[m_widgetCount]->m_type = 1;
+    ++m_widgetCount;
     return scroll;
 }
 
