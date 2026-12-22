@@ -44,8 +44,9 @@ dword QUEST_EDITOR::Init(void *api)
     strcpy(m_name, g_defaultQuestName);
     BuildMenu();
 
+    float middleBottom;
     float lineHeight = m_lineHeight;
-    m_leftPaneRect.top = lineHeight;
+    m_leftPaneRect.top = m_lineHeight;
     m_leftPaneRect.left = 0.0f;
     m_leftPaneRect.right = 0.25f;
     m_leftPaneRect.bottom = 1.0f;
@@ -54,15 +55,17 @@ dword QUEST_EDITOR::Init(void *api)
     m_rightPaneRect.left = 0.75f;
     m_rightPaneRect.right = 1.0f;
 
-    float middleBottom = 1.0 - (lineHeight + lineHeight);
+    middleBottom = 1.0 - (lineHeight + lineHeight);
     m_wizardRect.left = 0.25f;
     m_wizardRect.right = 0.75f;
     m_wizardRect.bottom = 1.0f;
     m_wizardRect.top = middleBottom;
 
     m_contentListRect = m_wizardRect;
-    m_contentListRect.bottom = middleBottom;
     m_contentListRect.top = lineHeight;
+    m_contentListRect.bottom = middleBottom;
+
+    m_questList = -1;
 
     m_questListRect = m_leftPaneRect;
     m_questListRect.bottom = 0.5f;
@@ -70,7 +73,6 @@ dword QUEST_EDITOR::Init(void *api)
     m_recordListRect = m_leftPaneRect;
     m_recordListRect.top = 0.5f;
 
-    m_questList = -1;
     m_questList = BuildList(m_questList, m_questListRect, g_questDirInitial, g_questFilterInitial);
 
     memset(m_buffer, 0, sizeof(m_buffer));

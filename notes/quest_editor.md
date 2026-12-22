@@ -1,21 +1,21 @@
 # QUEST_EDITOR - reconstruction record
 
-Status: **IN PROGRESS** (review follow-up on `a94fac6`). All 49 module bodies
-are implemented and matched; remaining rows are compiler tie-breaks only
-(listed below). Accuracy/Progress **97.61%**, 40 / 49 function rows raw exact,
-3 / 3 vtables 100%, `datacmp` 314/0, `verexp` empty, missed-method audit clean
-in the module code range.
+Status: **IN PROGRESS**. All 49 module bodies are implemented and matched;
+remaining rows are compiler tie-breaks only (listed below). Accuracy/Progress
+**97.84%**, 41 / 49 function rows raw exact, `QUEST_EDITOR::Init` effective
+100.00% (raw 98.95), 3 / 3 vtables 100%, `datacmp` 314/0, `verexp` empty,
+missed-method audit clean in the module code range.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.61%**, Progress **97.61%**, Implemented **100.00% (49 / 49)** |
-| exact rows | **40 / 49** rows at 1.0; **3 / 3** vtables at 100.00%; 9 open rows below |
+| `reccmp --nolib` | Accuracy **97.84%**, Progress **97.84%**, Implemented **100.00% (49 / 49)** |
+| exact rows | **41 / 49** rows at 1.0; `QUEST_EDITOR::Init` raw 98.95 / effective 100.00; **3 / 3** vtables at 100.00%; 7 open rows below |
 | `reccmp-datacmp --all --verbose` | **314 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `QUEST_EDITOR`, `Entity`, `QUEST_IDF` |
-| `.text` | ref **`0x895c`**, accepted/analysis **`0x89d6`** (+0x7a); `build_debug_vc6.py`: `.text 0x89d6 bytes on both sides` |
+| `.text` | ref **`0x895c`**, accepted/analysis **`0x89e6`** (+0x8a); `build_debug_vc6.py`: `.text 0x89e6 bytes on both sides` |
 | `.rdata` | ref **`0xa25`**, accepted **`0x975`** (analysis **`0x9a5`** from debug-directory shift) |
 | `.data` | ref virtual **`0x2078`** / raw `0x2000`, ours virtual **`0x1f18`** / raw `0x2000`; 314 module globals/strings/tables annotated and match by name; remainder is CRT/library data and literal-pool placement |
 | `.reloc` | ref **`0xb00`**, ours **`0xa42`** |
@@ -59,7 +59,7 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 | 0x10001000 | 100.00 | `QUEST_IDF::QUEST_IDF` |
 | 0x10001050 | 100.00 | `QUEST_IDF` scalar deleting destructor |
 | 0x100010d0 | 100.00 | `QUEST_IDF::~QUEST_IDF` |
-| 0x10001140 | 94.44 | `QUEST_IDF::Open` |
+| 0x10001140 | 100.00 | `QUEST_IDF::Open` |
 | 0x10001210 | 100.00 | `QUEST_IDF::Close` |
 | 0x10001270 | 100.00 | `QUEST_IDF::LoadIndex` |
 | 0x10001340 | 100.00 | `QUEST_IDF::LoadRecord` |
@@ -72,10 +72,10 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 | 0x10001600 | 100.00 | folded Entity `f4` |
 | 0x10001610 | 100.00 | folded Entity `f5` |
 | 0x10001620 | 100.00 | Entity scalar deleting destructor |
-| 0x10001640 | 94.46 | `QUEST_EDITOR::Init` |
+| 0x10001640 | 98.95 (eff 100.00) | `QUEST_EDITOR::Init` |
 | 0x10001900 | 100.00 | `QUEST_EDITOR::Realize` |
 | 0x10001910 | 100.00 | `QUEST_EDITOR::f5` |
-| 0x10001950 | 84.39 | `QUEST_EDITOR::ProcessMessage` |
+| 0x10001950 | 84.33 | `QUEST_EDITOR::ProcessMessage` |
 | 0x100024c0 | 100.00 | `QUEST_EDITOR::f4` |
 | 0x100024d0 | 100.00 | `QUEST_EDITOR::BuildMenu` |
 | 0x10002650 | 100.00 | `QUEST_EDITOR::BuildList` |
@@ -86,9 +86,9 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 | 0x100031f0 | 100.00 | `QUEST_EDITOR::BuildObjects` |
 | 0x100033c0 | 93.16 | `QUEST_EDITOR::FormatContent` |
 | 0x100036b0 | 100.00 | `QUEST_EDITOR::BuildWizard` |
-| 0x10003820 | 99.28 | `QUEST_EDITOR::BuildItems` |
+| 0x10003820 | 100.00 | `QUEST_EDITOR::BuildItems` |
 | 0x100039e0 | 100.00 | `QUEST_EDITOR::BuildDialogs` |
-| 0x10003ce0 | 99.28 | `QUEST_EDITOR::BuildGoods` |
+| 0x10003ce0 | 100.00 | `QUEST_EDITOR::BuildGoods` |
 | 0x10003ea0 | 100.00 | `QUEST_EDITOR::CreateEdit` |
 | 0x10003f80 | 100.00 | `QUEST_EDITOR::BuildQuests` |
 | 0x10004130 | 100.00 | `QUEST_EDITOR::BuildRanks` |
@@ -116,10 +116,10 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
    `m_used`) and `ReadDword(dword offset)` (`memcpy` into a `dword`). All
    `ProcessMessage` appends and every `FormatContent` dword/string read now
    use them; no `*(type *)(m_buffer + off)` or `(char *)(m_buffer + off)`
-   casts remain. `ProcessMessage` stayed at 84.39; `FormatContent` improved
-   91.45 -> **93.16** because the `memcpy`-based 4-byte read produced the
-   reference's `mov reg,[m_buffer+pos]` sequence. `quest_file.cpp` data
-   buffers are typed `byte *` instead of `void *` with byte-cast arithmetic.
+   casts remain. `FormatContent` improved 91.45 -> **93.16** because the
+   `memcpy`-based 4-byte read produced the reference's `mov reg,[m_buffer+pos]`
+   sequence. `quest_file.cpp` data buffers are typed `byte *` instead of
+   `void *` with byte-cast arithmetic.
 2. **`strcpy(m_name, m_name)` is in the reference binary.** Verified in
    `ref/rea/ida/QUEST_EDITOR/asm/10001950.asm` 0x10001a3d..0x10001a9d and
    pseudocode line 132: both arguments resolve to `this+140` (`m_name`); the
@@ -129,11 +129,19 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 3. **Unused parameters unnamed.** `CreateEntity(char *)`, `Realize(dword)`,
    `f4(dword, dword)`, `f5(dword msg, dword wparam, dword)` replace the
    `(void)x;` statements; decorated names and PDB rows are unchanged.
-4. **`Init` improved 92.63 -> 94.46.** Rectangles now use local
-   `lineHeight = m_lineHeight` and `middleBottom = 1.0 - (lineHeight +
+4. **`Init` improved 94.46 -> 98.95 raw / effective 100.00.** The reference
+   layout matches with locals declared in reverse order (`float middleBottom;`
+   before `float lineHeight = m_lineHeight;`), `m_leftPaneRect.top = m_lineHeight`
+   (bit copy plus FPU load), deferred `middleBottom = 1.0 - (lineHeight +
    lineHeight)` (double constant as in ref `fsubr qword [1.0]`), and
-   `m_used = 0` sits between the two `memset`s, matching the reference order
-   and FPU value reuse.
+   `m_contentListRect.top` before `bottom`. This reproduces the reference FPU
+   sequence exactly, including the `fst [arg]` spill through the dead incoming
+   `api` slot and `fstp [m_contentListRect.top]`. `m_used = 0` sits between the
+   two `memset`s, matching reference order. The only raw residue is instruction
+   scheduling of the independent `m_questList = -1` store
+   (`0x10001234` vs `0x10001868`) and the first `m_recordListRect` copy load
+   (`mov edi,[eax]` one instruction early); the instruction sequence is complete
+   and reccmp marks the row effective 100.00%.
 5. **`QUEST_FILE` review check.** DeleteRecord/ReplaceRecord frames are
    `0x12c` on both sides (the old 0x130 note was stale; no 4-byte frame
    difference remains). SaveRecord frame is `0x18` on both sides; its
@@ -151,17 +159,13 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 
 ## Residues (compiler tie-breaks only, all logic present)
 
-- **`QUEST_IDF::Open` 94.44**: identical open/read/index flow; residue is the
-  shared early-return epilogue layout (reference shares one epilogue, our VC6
-  emits a local epilogue plus the shared zero return). Same residue as
-  `ACTION_IDF::Open` (94.44).
-- **`QUEST_EDITOR::Init` 94.46**: all rectangle values, the `lineHeight`
-  reuse and `m_used=0` order match; remaining residue is FPU stack scheduling
-  for `rect2.top` / `rect3.top` (reference spills `1-2*lineHeight` through the
-  dead incoming `api` slot with `fst [arg]` and keeps `lineHeight` in st(0)
-  for `fstp [rect3.top]`; ours keeps both values on the x87 stack and pops
-  them into `rect3.bottom`/`rect3.top`) and the `m_rect4.bottom` / `m_rect5`
-  store interleaving. All values are identical.
+- **`QUEST_EDITOR::Init` 98.95 raw / effective 100.00**: all rectangle values,
+  FPU sequence (`fld st(0)`, `fadd`, `fsubr [1.0]`, `fst [esp+0x1c]`,
+  `fstp [0x1bc]`, `mov ecx,[esp+0x1c]`, `fstp [0x1cc]`), `lineHeight` reuse
+  and `m_used=0` order match. Raw residue is scheduler placement only: the
+  independent `m_questList = -1` store is emitted at `0x10001234` instead of
+  `0x10001868`, and `mov edi,[eax]` (recordList copy) is emitted one slot before
+  the `questListRect` top store. No missing instruction or statement.
 - **`QUEST_EDITOR::ProcessMessage` 84.33**: every case, handler, callback and
   message cursor offset matches. Residue: jump-table/block layout for switch
   cases (the reference tail-duplicates `BuildWizard` + format lookup in one
