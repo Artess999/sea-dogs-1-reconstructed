@@ -66,8 +66,8 @@ int PLAYER::UpdateExperience(int delta)
             else
                 player->m_profile.m_freeSkillPoints += levelDiff * 3;
         }
-        result = (player->m_profile.m_rankNum - 1) / -2 - player->m_ship.m_shipClass + 6;
-        player->m_block.m_level = result;
+        player->m_block.m_level = (player->m_profile.m_rankNum - 1) / -2 - player->m_ship.m_shipClass + 6;
+        result = player->m_block.m_level;
         if (result < 0)
             player->m_block.m_level = 0;
         if (player->m_profile.m_isPlayer == 1)
