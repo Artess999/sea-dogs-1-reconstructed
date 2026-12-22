@@ -36,12 +36,14 @@ dword TOUCH::Execute(dword delta)
     for (long j = 0; j < m_count; ++j)
     {
         SHIP_API *scene = (SHIP_API *)m_items[j];
-        scene->m_value[0] = scene->m_pos.x;
-        scene->m_value[1] = scene->m_pos.y;
-        scene->m_value[2] = scene->m_pos.z;
-        scene->m_value[3] = scene->m_ang.x;
-        scene->m_value[4] = scene->m_ang.y;
-        scene->m_value[5] = scene->m_ang.z;
+        float *dst = scene->m_value;
+        const float *src = &scene->m_pos.x;
+        dst[0] = src[0];
+        dst[1] = src[1];
+        dst[2] = src[2];
+        dst[3] = src[3];
+        dst[4] = src[4];
+        dst[5] = src[5];
         m_service->UpdateEntityTransform(scene->m_id);
     }
     return 1;
