@@ -1933,6 +1933,20 @@
       "/Gs",
       "/Ow"
     ],
+    "file_cflags": {
+      "d_path.cpp": [
+        "/Gy"
+      ],
+      "e_2d.cpp": [
+        "/Gy"
+      ],
+      "e_editbox.cpp": [
+        "/Gy"
+      ],
+      "TOWN.cpp": [
+        "/Gy"
+      ]
+    },
     "ldflags": []
   },
   "twn_fontoms": {

@@ -9,10 +9,17 @@
   three `0x0c/7291` library entries; our tree has 19 module objects and no
   `0x0c/7291` object. Compiler/back-end is the same
   SP3 8447 set and CRT is RTM 8168.
-- `tools/recon/targets.json` TOWN entry needed during reconstruction:
-  `"libs": []`, `"cflags": ["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow"]`.
-  `targets.json` is not committed by this target; the lead should apply the
-  TOWN cflags entry.
+- `tools/recon/targets.json` TOWN entry:
+  `"libs": []`, `"cflags": ["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow"]`
+  and `"file_cflags": {"/Gy" for d_path.cpp, e_2d.cpp, e_editbox.cpp, TOWN.cpp}`.
+  `tools/recon/build.ps1` compiles per-file `file_cflags` in separate `cl`
+  invocations. This reproduces the reference's two folded empty-body groups:
+  inline COMDAT-ANY `Noop`/`TWN_CONTROL::Update`/`TWN_CONTROL::OnEvent`, and
+  `/Gy` COMDAT-NODUPLICATES `TWN_PATH::~TWN_PATH`,
+  `TWN_UI_MANAGER::~TWN_UI_MANAGER`, `TWN_EDITBOX::Update`,
+  `TWN_NoopCallback`. Leaving `/Gy` global would also fold unrelated identical
+  bodies (`Activate`, `AlwaysOne`, `NoopArg`, `SetActive`) and drop inlined
+  `FleetRemove`/`FleetAssign`, which the reference keeps separate.
 - Source split in `sd1_source/TOWN/`:
   - `TOWN.cpp` - `CreateEntity`, `TOWN` entity (`Init`, `Realize`, `f4`,
     `ProcessMessage`, `f5`, destructor), `TWN_SwitchScreen`,
@@ -58,12 +65,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1867a bytes on both sides` |
-| reccmp Accuracy | **85.98%** |
-| reccmp Progress | **85.98%** |
+| `build_debug_vc6.py` `.text` parity | `0x1864a bytes on both sides` (reference `0x1857a`) |
+| reccmp Accuracy | **86.30%** |
+| reccmp Progress | **86.30%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
-| `function_count` | 210 (210 `FUNCTION` markers) |
-| perfect function rows | 107 of 210 (103 rows below 100%) |
+| `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
+| perfect function rows | 110 of 210 (100 rows below 100%, 46 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **859 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -157,9 +164,9 @@ the four switch-table blocks and the `0x1000e716` interior split above.
 
 ## Remaining residues
 
-All 211 reference functions are implemented and paired (`Implemented 211/211`);
-the remaining accuracy gap is instruction-level codegen (107 rows exact, 47
-rows below 70%, 56 between 70% and 100%). No row is missing a body, handler or
+All 210 reference functions are implemented and paired (`Implemented 210/210`);
+the remaining accuracy gap is instruction-level codegen (110 rows exact, 46
+rows below 70%, 54 between 70% and 100%). No row is missing a body, handler or
 statement: every low row was checked against its reference diff. The residue
 classes are:
 
@@ -189,13 +196,7 @@ classes are:
    `ChangeQuantity`, `DrawGoodsRows`, `DrawRowAdjust` and `MouseMove`; their
    diffs are x87 register/constant selection and local-slot/register-role
    swaps, with all statements and branches present.
-4. **Folded empty destructor thunk**: `$E2` at 0x10007BF0 jumps to the
-   reference's shared `nullsub_1`; our no-`/Gy` build jumps to the separate
-   empty `TWN_UI_MANAGER::~TWN_UI_MANAGER` symbol (same `ret` body), hence
-   50.00% on that 10-byte row. A `/Gy` probe folded the empties and reduced
-   `.text`, but broke vtable/function pairing because ICF retained different
-   public names; `/Gy` is therefore not used.
-5. **Reference `MESSAGE_HEAD` local copies**: `TWN_SHIPYARD::OnNotify` copies
+4. **Reference `MESSAGE_HEAD` local copies**: `TWN_SHIPYARD::OnNotify` copies
    the header like the reference (100.00%); other message handlers keep their
    copied-head shape.
 
@@ -203,53 +204,51 @@ Rows below 70% (all verified as above):
 
 | Address | Function | Match |
 |---|---:|---:|
-| 0x1000ffe0 | `TWN_FONT::BlendSurfaces` | 36.58% |
 | 0x1000fba0 | `TWN_2D::ProcessEvent` | 31.42% |
+| 0x1000ffe0 | `TWN_FONT::BlendSurfaces` | 36.58% |
 | 0x10011a40 | `TWN_BlitImageRect` | 36.73% |
-| 0x10008850 | `TOWN::ProcessMessage` | 37.44% |
+| 0x10008850 | `TOWN::ProcessMessage(unsigned char *)` | 37.44% |
 | 0x1000e010 | `TWN_TEXTPANEL::Layout` | 38.12% |
 | 0x1000c270 | `TWN_TRADE::CalcShipWeight` | 39.69% |
 | 0x10006e10 | `TWN_SHIPYARD::SelectShip` | 40.00% |
-| 0x1000f900 | `TWN_2D::AttachEditBoxButtons` | 42.74% |
 | 0x1000c350 | `TWN_TRADE::DrawGoodsRows` | 43.06% |
 | 0x10006ba0 | `TWN_SHIPYARD::ApplyRepair` | 43.66% |
 | 0x10011580 | `TWN_ClipScreenRects` | 44.76% |
 | 0x1000a050 | `TWN_DrawTextBlock` | 45.26% |
-| 0x10008460 | `TOWN::Realize` | 46.00% |
+| 0x10008460 | `TOWN::Execute` | 46.00% |
 | 0x100116d0 | `TWN_ClipRects` | 49.62% |
-| 0x10007bf0 | `$CRT_CPP_Initializer(2)` | 50.00% |
 | 0x1000c070 | `TWN_TRADE::DrawRowAdjust` | 50.00% |
 | 0x1000e910 | `TWN_FindToken` | 50.00% |
 | 0x100111a0 | `TWN_LoadImageVariant` | 50.47% |
 | 0x10006830 | `TWN_SHIPYARD::MouseMove` | 51.49% |
-| 0x1000c9b0 | `TWN_TRADE::Input` | 52.93% |
+| 0x1000c9b0 | `TWN_TRADE::Input` | 52.57% |
 | 0x10002220 | `TWN_GAME_SHIP::UpdateExperience` | 53.40% |
+| 0x1000f900 | `TWN_2D::AttachEditBoxButtons` | 54.03% |
 | 0x10002400 | `TWN_GAME_SHIP::GetSkill` | 55.88% |
 | 0x1000cdb0 | `TWN_TRADE::ChangeQuantity` | 55.94% |
-| 0x10008410 | `TWN_SwitchScreen` | 56.60% |
 | 0x10006940 | `TWN_SHIPYARD::Input` | 56.92% |
 | 0x10002380 | `TWN_GAME_SHIP::FleetAssign` | 57.50% |
 | 0x1000eac0 | `TWN_PATH::ResolveTemplate` | 58.06% |
-| 0x1000b2e0 | `TWN_TRADE::GenerateGoods` | 60.02% |
+| 0x1000b2e0 | `TWN_TRADE::GenerateGoods` | 59.89% |
 | 0x10004cc0 | `TWN_SHIPYARD::Show` | 60.23% |
 | 0x10007b00 | `TWN_ShipyardDialogCallback` | 60.32% |
 | 0x1000ec70 | `TWN_PATH::ResolveApp` | 60.36% |
 | 0x1000a420 | `TWN_CreateTextBox` | 60.50% |
 | 0x100056c0 | `TWN_SHIPYARD::UpdateMode` | 60.78% |
+| 0x10008410 | `TWN_SwitchScreen` | 61.54% |
 | 0x10005310 | `TWN_SHIPYARD::UpdateCost` | 61.81% |
 | 0x10011f20 | `TWN_UI_MANAGER::UiDispatch` | 61.99% |
 | 0x10011ba0 | `TWN_UI_MANAGER::TWN_UI_MANAGER` | 62.50% |
 | 0x10005c00 | `TWN_SHIPYARD::SelectItem` | 64.27% |
-| 0x1000cfc0 | `TwnTradeButtonNotify` | 65.11% |
-| 0x1000db10 | `TWN_BUTTON::Process` | 66.44% |
+| 0x1000cfc0 | `TwnTradeButtonNotify` | 65.03% |
+| 0x1000db10 | `TWN_BUTTON::Process` | 66.28% |
 | 0x1000d9d0 | `TWN_BUTTON::Setup` | 66.67% |
 | 0x10010790 | `TWN_DrawText` | 66.77% |
-| 0x1000e4f0 | `TWN_TEXTPANEL::HandleKey` | 68.51% |
-| 0x10006fa0 | `TWN_ShipyardButtonNotify` | 68.55% |
+| 0x1000e4f0 | `TWN_TEXTPANEL::HandleKey` | 68.16% |
+| 0x10006fa0 | `TWN_ShipyardButtonNotify` | 68.50% |
 | 0x1000c7f0 | `TWN_TRADE::MouseMove` | 69.04% |
 | 0x1000d820 | `TWN_CONTROL::TWN_CONTROL` | 69.57% |
 | 0x10010280 | `TWN_FONT::ClipBlit` | 69.57% |
-| 0x1000f4a0 | `TWN_PATH::GetIntList` | 69.57% |
 | 0x10010530 | `TWN_FONT::GetFont` | 69.78% |
 
 This is the functional-identity state; the target remains IN PROGRESS until
@@ -257,4 +256,4 @@ reccmp closure (Accuracy/Progress 100.00%).
 
 ## LIBC `_srand` closure restored (2026-12-20)
 
-The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TWN_SetTime` helper and module `dword_1001D030` duplicate were removed, and marker `0x10012414` is `LIBRARY _srand`. `reccmp` remains 210/210 Implemented, Accuracy/Progress 85.98%, 10/10 vtables 100%, `datacmp` 859/0, `verexp` empty; `.text` parity 0x1867a. `TWN_FONT::BlendSurfaces` uses byte-stride source/destination rows (`GetSpriteRect` returns the line pitch in bytes); its zero-lane fill mask and shared temporary lane sums follow the reference branches, with the remaining gap being compiler register allocation/frame-pointer choice. Missing-member scan and imports are clean; Rich residue is `0xc1c7b`/closure counts (`0x10000 66/63`, `0xa1fe8 85/80`).
+The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TWN_SetTime` helper and module `dword_1001D030` duplicate were removed, and marker `0x10012414` is `LIBRARY _srand`. `reccmp` remains 210/210 Implemented, Accuracy/Progress 86.30%, 10/10 vtables 100%, `datacmp` 859/0, `verexp` empty; `.text` parity 0x1864a. `TWN_FONT::BlendSurfaces` uses byte-stride source/destination rows (`GetSpriteRect` returns the line pitch in bytes); its zero-lane fill mask and shared temporary lane sums follow the reference branches, with the remaining gap being compiler register allocation/frame-pointer choice. Missing-member scan and imports are clean; Rich residue is `0xc1c7b`/closure counts (`0x10000 66/63`, `0xa1fe8 85/80`).

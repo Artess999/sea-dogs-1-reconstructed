@@ -92,6 +92,20 @@ if ($resources.Count -gt 0) {
 function Compile([string]$objDir, [string]$pdbName, [bool]$debug) {
     $files = ($sources -join ' ')
     $extra = if ($debug) { '/Zi' } else { '' }
+    $fileCflags = $t.file_cflags
+    if ($fileCflags) {
+        $flaggedNames = @($fileCflags.PSObject.Properties.Name)
+        $flagged = @($sources | Where-Object { $flaggedNames -contains $_ })
+        $plain = @($sources | Where-Object { $flaggedNames -notcontains $_ })
+        if ($plain.Count -gt 0) {
+            Run-Cmd "cd /d `"$src`" && cl $cflags $extra $defines /Fo`"$objDir\\`" /Fd`"$pdbName`" $($plain -join ' ')" "compile ($objDir)"
+        }
+        foreach ($source in $flagged) {
+            $fc = ((@($cflags) + @($fileCflags.$source)) | Where-Object { $_ }) -join ' '
+            Run-Cmd "cd /d `"$src`" && cl $fc $extra $defines /Fo`"$objDir\\`" /Fd`"$pdbName`" $source" "compile ($objDir / $source)"
+        }
+        return
+    }
     Run-Cmd "cd /d `"$src`" && cl $cflags $extra $defines /Fo`"$objDir\\`" /Fd`"$pdbName`" $files" "compile ($objDir)"
 }
 

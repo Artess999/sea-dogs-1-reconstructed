@@ -1772,7 +1772,7 @@ word g_pathPrefixWordB;
 // ?Realize@Entity@@UAEJKJ@Z
 
 // FUNCTION: TOWN 0x10001020 SYMBOL
-// ?LoadState@Entity@@UAEKK@Z
+// ?ProcessMessage@Entity@@UAEKPAE@Z
 
 // FUNCTION: TOWN 0x10001030 SYMBOL
 // ?ProcessMessage@Entity@@UAEKKKK@Z
@@ -2183,7 +2183,7 @@ word g_pathPrefixWordB;
 // ?TWN_FindToken@@YIPBDPBD0@Z
 
 // FUNCTION: TOWN 0x1000e9d0 SYMBOL
-// ?Update@TWN_EDITBOX@@UAEXXZ
+// ??1TWN_PATH@@QAE@XZ
 
 // FUNCTION: TOWN 0x1000e9e0 SYMBOL
 // ??0TWN_PATH@@QAE@PBD00@Z
