@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-22). First pass complete: **24/24**
 catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **15 variables / 0 issues**;
 `verexp` empty; all **3 vtables 100%**; PE structural audit clean in the
-module code range. Eighteen function rows are raw 1.0; six rows are open
+module code range. Nineteen function rows are raw 1.0; five rows are open
 source-form/scheduling/register-allocation residues, and two of those
 (`SEA::Init`, `SEA::WaveHeight`) are effective 100%. No raw pointer
 arithmetic, dummy variables, volatility, inline assembly, cast chains or
@@ -16,8 +16,8 @@ earlier separate trace-hit model.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.97%**, Progress **95.97%**, Implemented **100.00% (24 / 24)** (raw sum 22.990041, effective sum 23.032155) |
-| exact rows | **18 / 24** function rows at raw 1.0 + **3 / 3** vtables at 100% (21 / 27 JSON rows; `SEA::Init` raw `0.99492` and `SEA::WaveHeight` raw `0.96296` display as `100.00%*`); 6 raw open rows listed below |
+| `reccmp --nolib` | Accuracy **96.52%**, Progress **96.52%**, Implemented **100.00% (24 / 24)** (raw sum 23.122349, effective sum 23.164463) |
+| exact rows | **19 / 24** function rows at raw 1.0 + **3 / 3** vtables at 100% (22 / 27 JSON rows; `SEA::Init` raw `0.99492` and `SEA::WaveHeight` raw `0.96296` display as `100.00%*`); 5 raw open rows listed below |
 | `reccmp-datacmp --all --verbose` | **15 variables, 0 issues** (all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `SEA_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `SEA` `0x1000a0f0` |
@@ -78,7 +78,7 @@ The class hierarchy matches the reference vtables and slots:
 | 0x10002c50 | `SEA::BuildWaveTables`: sum tables, normalise coefficients | `?BuildWaveTables@SEA@@QAEXXZ` | 82.03 |
 | 0x10002e70 | `SEA::GenerateCosTable`: 1024-entry cosine table | `?GenerateCosTable@SEA@@QAEXXZ` | 100 |
 | 0x10002f60 | `SEA::WaveHeight`: phase-interpolated wave height | `?WaveHeight@SEA@@UAEMMM@Z` | 96.30 |
-| 0x10003040 | `SEA::ProcessMessage`: type 14 / type 159 message payloads | `?ProcessMessage@SEA@@UAEKPAUMESSAGE@@@Z` | 86.77 |
+| 0x10003040 | `SEA::ProcessMessage`: type 14 / type 159 message payloads | `?ProcessMessage@SEA@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x100032d0 | `SEA::SetSaved` | `?SetSaved@SEA@@UAEKK@Z` | 100 |
 | 0x100032f0 | `SEA_MATRIX::Build`: translation/rotation matrix | `?Build@SEA_MATRIX@@QAEXMMMMMMM@Z` | 100 |
 
@@ -104,6 +104,12 @@ Globals are annotated and laid out in the reference order:
   and the loop bound `g_cosTable + 1024` lands on `g_sinWave[1]` in both
   images (`GenerateCosTable` 100%).
 
+`SEA::ProcessMessage` keeps the type 14 config path in the `head.type != 0x0E`
+else branch and advances the payload cursor before reading the three type 159
+payload words back through the previous offsets. That form reproduces the
+reference two-epilogue layout, immediate field store and `add ebx, 4` cursor
+bump; the whole function matches.
+
 `SEA::CalcWaveHeight` hoists the two loop-invariant direction dot products
 (`dir2`, `dir3`) before the loop in that order; VC6 then emits the reference
 pre-loop FPU stack layout (sum, dir2, dir3) and `SEA::WaveHeight` matches 100%.
@@ -123,7 +129,7 @@ Rich `COMPILER-MATCH` fingerprint.
 
 ## Open rows and residues
 
-All six raw-open rows are complete functionally: every reference call,
+All five raw-open rows are complete functionally: every reference call,
 branch handler and store has a recompiled counterpart; only source-form
 scheduling, register choice, stack-slot layout or one global-layout symbol
 name differ. `SEA::Init` and `SEA::WaveHeight` are effective 100% (`100.00%*`).
@@ -163,13 +169,6 @@ name differ. `SEA::Init` and `SEA::WaveHeight` are effective 100% (`100.00%*`).
 
 5. **`SEA::WaveHeight` 96.30** - phase-interpolated wave height; remaining
    x87 scheduling tie-breaks in the fused wave lookup loop.
-
-6. **`SEA::ProcessMessage` 86.77** - all 8 calls match; type 159 payload is
-   loaded into locals before the pointer bump, and the config comparison
-   operand order matches. Remaining differences are instruction scheduling and
-   register assignment (`p` pointer/register split, type 14 field stores and
-   island-origin store order). Type 14 restore fields and type 159 forward
-   fields are complete.
 
 ## Audit notes
 

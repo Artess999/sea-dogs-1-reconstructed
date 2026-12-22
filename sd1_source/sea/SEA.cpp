@@ -481,82 +481,81 @@ dword SEA::ProcessMessage(LPBYTE pData)
     SEA_MESSAGE_VALUE *cursor = (SEA_MESSAGE_VALUE *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
     if (head.type != 0x0E)
     {
-        if (head.type != 0x9F)
-            return 1;
-        dword payload0 = cursor[0].dwordValue;
-        dword payload1 = cursor[1].dwordValue;
-        dword payload2 = cursor[2].dwordValue;
+        if (head.type == 0x9F)
+        {
+            cursor++;
+            unk_381A0 = 1;
+            unk_381A4 = cursor[-1].dwordValue;
+            unk_381A8 = cursor[0].dwordValue;
+            unk_381AC = cursor[1].dwordValue;
+            unk_381B0 = 0.7f;
+        }
+    }
+    else
+    {
+        m_seaSpeed = cursor[0].floatValue;
         cursor++;
-        unk_381A0 = 1;
-        unk_381A4 = payload0;
-        unk_381A8 = payload1;
-        unk_381AC = payload2;
-        unk_381B0 = 0.7f;
-        return 1;
+        float amplitude = cursor[0].floatValue;
+        cursor++;
+        m_textureScale = cursor[0].floatValue;
+        cursor++;
+        m_waterTransparency = cursor[0].floatValue;
+        cursor++;
+        dword frequency = cursor[0].dwordValue;
+        cursor++;
+        m_waveAmplitude = amplitude;
+        m_seaAmplitude = amplitude;
+
+        if (m_seaFrequency != frequency)
+        {
+            m_seaFrequency = frequency;
+            g_amp[0] = 0.0f;
+            g_amp[1] = 0.87374097f;
+            g_amp[2] = 1.18143296f;
+            g_amp[3] = 1.42097998f;
+            g_waveTime = 1.67267096f;
+            g_cosTable[0] = 2.59677005f;
+            m_angles[0] = 0.0f;
+            m_angles[1] = -1.01100004f;
+            m_angles[2] = -0.41100001f;
+            m_angles[3] = 0.148f;
+            m_angles[4] = 0.412f;
+            m_angles[5] = 0.0f;
+            m_angles[6] = 0.0f;
+            GenerateCosTable();
+            BuildWaveTables();
+            Execute(1);
+        }
+
+        dword islandHandle = cursor[0].dwordValue;
+        cursor++;
+        if (islandHandle != m_islandHandle)
+        {
+            m_islandHandle = islandHandle;
+            SEA_ISLAND *island = (SEA_ISLAND *)m_api->GetEntity(islandHandle);
+            if (!island)
+                return 0;
+
+            m_originX = island->m_originX;
+            m_originZ = island->m_originZ;
+            m_mapWidth = (int)((island->m_halfWidth + island->m_halfWidth) / m_gridStep);
+            m_mapHeight = (int)((island->m_halfHeight + island->m_halfHeight) / m_gridStep);
+
+            if (m_pMap)
+                delete[] m_pMap;
+            m_pMap = new char[m_mapWidth * m_mapHeight];
+            memset(m_pMap, 1, m_mapWidth * m_mapHeight);
+        }
+
+        m_islandRow = 0;
+        m_sunDir.x = cursor[0].floatValue * 50.0f;
+        cursor++;
+        m_sunDir.y = cursor[0].floatValue * 50.0f;
+        cursor++;
+        m_sunDir.z = cursor[0].floatValue * 50.0f;
+        cursor++;
+        unk_381D8 = cursor[0].floatValue;
     }
-
-    m_seaSpeed = cursor[0].floatValue;
-    cursor++;
-    float amplitude = cursor[0].floatValue;
-    cursor++;
-    m_waveAmplitude = amplitude;
-    m_seaAmplitude = amplitude;
-    m_textureScale = cursor[0].floatValue;
-    cursor++;
-    m_waterTransparency = cursor[0].floatValue;
-    cursor++;
-    dword frequency = cursor[0].dwordValue;
-    cursor++;
-
-    if (m_seaFrequency != frequency)
-    {
-        m_seaFrequency = frequency;
-        g_amp[0] = 0.0f;
-        g_amp[1] = 0.87374097f;
-        g_amp[2] = 1.18143296f;
-        g_amp[3] = 1.42097998f;
-        g_waveTime = 1.67267096f;
-        g_cosTable[0] = 2.59677005f;
-        m_angles[0] = 0.0f;
-        m_angles[1] = -1.01100004f;
-        m_angles[2] = -0.41100001f;
-        m_angles[3] = 0.148f;
-        m_angles[4] = 0.412f;
-        m_angles[5] = 0.0f;
-        m_angles[6] = 0.0f;
-        GenerateCosTable();
-        BuildWaveTables();
-        Execute(1);
-    }
-
-    dword islandHandle = cursor[0].dwordValue;
-    cursor++;
-    if (islandHandle != m_islandHandle)
-    {
-        m_islandHandle = islandHandle;
-        SEA_ISLAND *island = (SEA_ISLAND *)m_api->GetEntity(islandHandle);
-        if (!island)
-            return 0;
-
-        m_originX = island->m_originX;
-        m_originZ = island->m_originZ;
-        m_mapWidth = (int)((island->m_halfWidth + island->m_halfWidth) / m_gridStep);
-        m_mapHeight = (int)((island->m_halfHeight + island->m_halfHeight) / m_gridStep);
-
-        if (m_pMap)
-            delete[] m_pMap;
-        m_pMap = new char[m_mapWidth * m_mapHeight];
-        memset(m_pMap, 1, m_mapWidth * m_mapHeight);
-    }
-
-    m_islandRow = 0;
-    m_sunDir.x = cursor[0].floatValue * 50.0f;
-    cursor++;
-    m_sunDir.y = cursor[0].floatValue * 50.0f;
-    cursor++;
-    m_sunDir.z = cursor[0].floatValue * 50.0f;
-    cursor++;
-    unk_381D8 = cursor[0].floatValue;
     return 1;
 }
 
