@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-22; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **84.69%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **84.76%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **84.66%**, Progress **84.66%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 125 rows raw 100%, 116 rows below 100% |
+| `reccmp --nolib` | Accuracy **84.76%**, Progress **84.76%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 127 rows raw 100%, 114 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -149,6 +149,17 @@ Catalogue/name decisions checked against the reference PE and PDB:
   direct `g_player->m_children[childIndex]` accesses match the reference
   cur-then-ratio store order. REA body recheck confirms every branch, call, field
   and SEH handler; the canonical `"CSStuff::Init()"` string anchors the name.
+- **STATUS_PATH::GetPairScaled (0x10010fb0) closure and REA recheck (2026-12-22):**
+  row is now `100%`. The reference body wraps the expansion loop and the final
+  `strcpy(tmp, expanded)` in `if (tmp != NULL)`, and stores the terminator
+  `expanded[outPos] = 0` inside both the `$` and the ordinary-character
+  branches. That source shape reproduces the reference `test ebx,ebx` guard,
+  `xor esi,esi`/`expanded[0]=0` initialization order, the `edx` destination
+  register and `i` spill in `[esp+10h]`, and the duplicated terminator stores.
+  REA IDA/Ghidra bodies confirm the loop/strcpy/sscanf/scaling behavior;
+  the canonical signature string and `retn 14h` confirm the five stack
+  arguments. `datacmp` remains 1078 variables / 0 issues, `verexp` empty,
+  12 vtables 100%.
 - **REA functional-identity recheck (2026-12-22):**
   `STATUS_UI_WRAPPER::ProcessMessage` now dispatches unmatched messages to the
   hovered widget (the reference `default` path) and uses the reference switch

@@ -499,21 +499,25 @@ void STATUS_PATH::GetPairScaled(const char *app, const char *key, int *out, floa
     char expanded[1024];
     expanded[0] = 0;
     unsigned int outPos = 0;
-    for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
+    if (tmp != NULL)
     {
-        char ch = tmp[i];
-        if (ch == '$')
+        for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
         {
-            strcat(expanded, m_language);
-            outPos = (unsigned int)strlen(expanded);
+            char ch = tmp[i];
+            if (ch == '$')
+            {
+                strcat(expanded, m_language);
+                outPos = (unsigned int)strlen(expanded);
+                expanded[outPos] = 0;
+            }
+            else
+            {
+                expanded[outPos++] = ch;
+                expanded[outPos] = 0;
+            }
         }
-        else
-        {
-            expanded[outPos++] = ch;
-        }
-        expanded[outPos] = 0;
+        strcpy(tmp, expanded);
     }
-    strcpy(tmp, expanded);
     sscanf(tmp, g_strFormatInt2_5, out, out + 1);
     // Reference bug: the shipped function takes sy but scales both axes by sx.
     // Keep this behavior to match the original binary.
