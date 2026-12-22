@@ -162,6 +162,19 @@ following codegen ties:
    `SpawnParticle` args; ours folds them into the push slots and computes
    cos before sin). The trig formula, SpawnParticle arguments and branch
    condition are identical; branch displacements differ by 10 bytes.
+   Compiler-source check: once the scalar locals are not address-taken, C2's
+   `lower/convert_arg_copies_to_push.c` rewrites both local copies into the
+   outgoing argument pushes and `globopt`/lowering reorders the pure intrinsic
+   evaluations right-to-left (cos first); declaration order (sin first or cos
+   first) and an array/struct local do not change that rewrite (an array/struct
+   keeps the memory stores but puts the two floats at contiguous slots
+   `[esp+0x10]`/`[esp+0x14]`, not the reference `[esp+0x10]`/`[esp+0x1c]`).
+   The reference's two scalar homes are exactly what VC6 emits when the two
+   locals are address-taken/memory-resident, and binding them to a pointer or
+   `const float &` alias reproduces the reference body 100.00 (including the
+   `mov ecx,[esp+0x10]` / `mov eax,[esp+0x1c]` interleave), but such
+   artificial aliases exist only to force codegen and violate the repository
+   clean-source rule; the plain local form is kept.
 6. **`CSmoke::SpawnParticle` 98.54 (effective 100*).** One operand order in
    the `ctrlZ` expression: reference emits `fld targetZ; fadd worldZ`; ours
    `fld worldZ; fadd targetZ`. X/Y control points and every other instruction
