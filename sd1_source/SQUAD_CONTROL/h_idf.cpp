@@ -84,16 +84,13 @@ BOOL SQC_IDF::LoadRecord(int index)
     if (m_cacheEnabled)
     {
         int count = m_cacheCount;
-        if (count > 0)
+        for (int i = 0; i < count; ++i)
         {
-            for (int i = 0; i < count; ++i)
+            if (m_cacheIds[i] == (dword)index)
             {
-                if (m_cacheIds[i] == (dword)index)
-                {
-                    m_fieldCount = m_cache[i].fieldCount;
-                    memcpy(m_fields, m_cache[i].fields, 132 * m_fieldCount);
-                    return 1;
-                }
+                m_fieldCount = m_cache[i].fieldCount;
+                memcpy(m_fields, m_cache[i].fields, 132 * m_fieldCount);
+                return 1;
             }
         }
     }
@@ -107,10 +104,9 @@ BOOL SQC_IDF::LoadRecord(int index)
     m_currentRecord = index;
     if (m_cacheEnabled)
     {
-        int slot = m_cacheNext;
-        m_cache[slot].fieldCount = m_fieldCount;
-        memcpy(m_cache[slot].fields, m_fields, 132 * m_fieldCount);
-        m_cacheIds[slot] = index;
+        m_cache[m_cacheNext].fieldCount = m_fieldCount;
+        memcpy(m_cache[m_cacheNext].fields, m_fields, 132 * m_fieldCount);
+        m_cacheIds[m_cacheNext] = index;
         if (m_cacheCount < 32)
             m_cacheCount++;
         m_cacheNext++;
