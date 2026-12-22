@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-22; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **86.11%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **86.18%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,14 +17,14 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **86.11%**, Progress **86.11%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 147 rows raw 100%, 94 rows below 100% |
+| `reccmp --nolib` | Accuracy **86.18%**, Progress **86.18%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 148 rows raw 100%, 93 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
-| `.text` | accepted/analysis parity `.text 0x1b2ea bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
+| `.text` | accepted/analysis parity `.text 0x1b31a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
-| target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, `ldflags` = `[]`; `libs` unchanged (empty) |
+| target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, per-file `/Gy` on `s_chest.cpp`, `u_control.cpp`, `u_path.cpp`, `u_ui.cpp` (folds the empty ret stubs like the reference), `ldflags` = `[]`; `libs` unchanged (empty) |
 | source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (module strings/data), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
 | catalogue | `reccmp/annotations/STATUS.cpp`: 228 FUNCTION, 217 LIBRARY, 1079 GLOBAL, 12 VTABLE markers; `ref_inventory --check-catalogue`: 191 module bodies, all marked (445 markers total including non-module implemented bodies); lint clean (`annotations_lint.py --strict`) |
 | `blindspots` | 533 IDA procedures; 441 annotated at start / 2 interior-only / 6 documented-unannotated, **84 blind** (CRT/library/SEH residue), **`gap-unexplained: 0` (0 with non-padding bytes)**; Ghidra 540 procedures / 412 same-start / 121 IDA-only / 0 Ghidra-only; structure 1696 starts / 531 IDA reached / 507 confirmed / 6 outside-IDA (**0 strong**) |
@@ -68,20 +68,21 @@ Catalogue/name decisions checked against the reference PE and PDB:
   (`0x10004ae0`); the remaining unmarked unknown rows are 52/25-byte EH
   funclets or CRT SEH helpers (`0x1001bd80+`). `ref_inventory` may report
   these as non-module unknown rows; no game body is missing.
-- **Folded-name notes (current build after `rand.obj` restoration):**
-  `Entity` ret4/ret8 folded stubs are `0x10001000` `?Execute@Entity@@UAEKK@Z`
+- **Folded-name notes (current build after per-file `/Gy` stub folding):**
+  `Entity` ret4/ret8 folded stubs are `0x10001000` `?LoadState@Entity@@UAEKK@Z`
   and `0x10001010` `?CreateState@Entity@@UAEKKK@Z`;
   `0x10001020`/`0x10001030` are `Entity::Init`/`f5`, `0x10001040` is
   `??_GEntity`; `UI_PANEL::Stop`/`Ready`/`ProcessMessage(LPBYTE)` are
   out-of-line at `0x10001640`/`0x10001650`/`0x10002360`, `UI_PANEL::v8` at
   `0x10001660`; `0x10001670` is the folded empty `ret` stub
-  `?v9@UI_PANEL@@UAEXXZ`; `0x1000a8f0` is the folded `{ return 1; }` stub
+  `?Update@CControl@@UAEXXZ`; `0x1000a8f0` is the folded `{ return 1; }` stub
   `?Stop@CSShip@@UAEKXZ`; `CControl::SetEnabled`/`PointInRect` etc. resolve
   by actual PDB public name. `0x100128e0`/`0x10013500` are the folded
-  `ret 4`/`ret` helpers (`CScroll::SetEnabled`,
-  `CScroll::Update`); the empty `STATUS_DrawFrame`,
-  `STATUS_PATH`/`STATUS_UI_MANAGER` dtor stubs and `CSChest::Scroll_Tovar`
-  are extra our-side stubs not referenced by reference bodies.
+  `ret 4`/`ret` helpers (`CScroll::SetEnabled`/`STATUS_DrawFrame`,
+  `?Scroll_Tovar@CSChest@@SIXPAVCScroll@@PAD@Z`); the `/Gy` copies fold
+  `CScroll::Update`, `STATUS_PATH::~STATUS_PATH`,
+  `STATUS_UI_MANAGER::~STATUS_UI_MANAGER` and `CSChest::Scroll_Tovar` into
+  the reference `0x10013500` ret stub.
 - **Shared headers:** `CControl`/`CButton`/`CEdit` come from `COMMON_H/ui_controls.h`
   (shared with `MAP`; `UI_FONT_TYPE` selects `STATUS_FONT`); `STATUS_FONT`
   remains module-local.
@@ -103,8 +104,9 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `AppendTrace((void *)errorCode)` and rethrows `throw 0;` (the reference
   `__TI1H` int-0 throw); `catch (...)` keeps `throw;` (`(0, 0)` rethrow).
   Folded PDB survivor names in the catalogue follow the current build:
-  `0x10001000` `?LoadState@Entity`, `0x10001010` `?Realize@Entity`,
-  `0x10001670` `?OnNotify@CControl`.
+  `0x10001000` `?LoadState@Entity`, `0x10001010` `?CreateState@Entity`,
+  `0x10001670` `?Update@CControl`, `0x10013500`
+  `?Scroll_Tovar@CSChest`.
 - **Source-shape refinements in this pass:** `STATUS_IDF` ctor initializes
   only the reference-initialized fields; `STATUS_DATA::~STATUS_DATA` is a
   tail jump to `STATUS_IDF::~STATUS_IDF` (moved to `z_late.cpp`);
@@ -241,6 +243,21 @@ Catalogue/name decisions checked against the reference PE and PDB:
   method or its locals; the canonical `g_strLogCSGoodsCalculateVirtualWeight`
   string anchors the method name. `datacmp` remains 1078 variables / 0 issues,
   `verexp` empty, 12 vtables 100%.
+- **STATUS_FONT::~STATUS_FONT (0x10011FA0) exact and REA recheck
+  (2026-12-22):** row is now `100%`. REA IDA/Ghidra bodies confirm the
+  single loop test (`i < m_fontCount`, no outer `if`), `DeleteObject` on
+  `m_fonts[i].font`, `ReleaseSpriteDC`/`ReleaseSprite`, `delete m_path`
+  and the final `m_fontCount = 0`. Source shape: the loop is written
+  directly without an outer `if`, and the pointer delete goes through a
+  local `STATUS_PATH *path = m_path; if (path) delete path;` (the local
+  preserves the reference `mov eax,[count]; test eax,eax` test and
+  post-loop `xor ebx,ebx` placement). Per-file `/Gy` on `s_chest.cpp`,
+  `u_control.cpp`, `u_path.cpp`, `u_ui.cpp` reproduces the reference
+  COMDAT folding of the empty `ret` stubs at `0x10013500`; the catalogue
+  survivor names were updated to the current PDB publics (`0x10001010`
+  `?CreateState@Entity`, `0x10001670` `?Update@CControl`, `0x10013500`
+  `?Scroll_Tovar@CSChest`). `datacmp` remains 1078 variables / 0 issues,
+  `verexp` empty, 12 vtables 100%, `.text` parity `0x1b31a`.
 - **REA functional-identity recheck (2026-12-22):**
   `STATUS_UI_WRAPPER::ProcessMessage` now dispatches unmatched messages to the
   hovered widget (the reference `default` path) and uses the reference switch

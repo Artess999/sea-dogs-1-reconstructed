@@ -2198,7 +2198,7 @@ void * __pRawDllMain;
 // ?LoadState@Entity@@UAEKK@Z
 
 // FUNCTION: STATUS 0x10001010 SYMBOL
-// ?Realize@Entity@@UAEJKJ@Z
+// ?CreateState@Entity@@UAEKKK@Z
 
 // FUNCTION: STATUS 0x10001020 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
@@ -2246,7 +2246,7 @@ void * __pRawDllMain;
 // ?v8@UI_PANEL@@UAEXK@Z
 
 // FUNCTION: STATUS 0x10001670 SYMBOL
-// ?OnNotify@CControl@@UAEXXZ
+// ?Update@CControl@@UAEXXZ
 
 // FUNCTION: STATUS 0x10001680 SYMBOL
 // ??1CLogBook@@QAE@XZ
@@ -2855,7 +2855,7 @@ void * __pRawDllMain;
 // ??0STATUS_UI_MANAGER@@QAE@XZ
 
 // FUNCTION: STATUS 0x10013500 SYMBOL
-// ?Update@CScroll@@UAEXXZ
+// ?Scroll_Tovar@CSChest@@SIXPAVCScroll@@PAD@Z
 
 // FUNCTION: STATUS 0x10013510 SYMBOL
 // ?Add@STATUS_UI_MANAGER@@QAEXPAVUI_PANEL@@@Z

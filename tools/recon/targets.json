@@ -1744,6 +1744,20 @@
       "/Ow",
       "/GX"
     ],
+    "file_cflags": {
+      "s_chest.cpp": [
+        "/Gy"
+      ],
+      "u_control.cpp": [
+        "/Gy"
+      ],
+      "u_path.cpp": [
+        "/Gy"
+      ],
+      "u_ui.cpp": [
+        "/Gy"
+      ]
+    },
     "ldflags": []
   },
   "SUN": {
