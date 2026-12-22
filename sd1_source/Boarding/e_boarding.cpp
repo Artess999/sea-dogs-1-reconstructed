@@ -176,7 +176,7 @@ long CBoarding::Realize(dword DeltaTime, long viewport_code)
 {
     try
     {
-        if (m_introTimer < 0 && m_battleOn && m_actorLeft && m_actorRight)
+        if (m_introTimer < 0 && m_battleTimeLeft && m_actorLeft && m_actorRight)
         {
             m_hudLeft.Draw();
             m_hudRight.Draw();
