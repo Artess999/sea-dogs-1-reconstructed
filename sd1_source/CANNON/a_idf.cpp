@@ -208,23 +208,22 @@ void CANNON_LIGHT::Launch(float x, float y, float z, float vx, float vy, float v
         m_handle = m_service->AddLight();
         if (m_handle < 0)
             return;
-        RENDER_NODE *node = (RENDER_NODE *)m_service->GetLight((dword)m_handle);
-        node->kind = 2;
+        m_node = (RENDER_NODE *)m_service->GetLight((dword)m_handle);
+        m_node->kind = 2;
         m_velocity.x = vx * 0.001f;
         VEC3 color;
         color.x = 1.0f;
         color.y = 0.7f;
         color.z = 0.5f;
-        m_node = node;
-        node->color = color;
+        m_node->color = color;
         m_velocity.y = vy * 0.001f;
-        node->m_scale = 0.1f;
-        node->m_exponent = 2.0f;
-        VEC3 position;
-        position.x = x;
-        position.y = y;
-        position.z = z;
-        node->pos = position;
+        m_node->m_scale = 0.1f;
+        m_node->m_exponent = 2.0f;
+        VEC3 pos;
+        pos.x = x;
+        pos.y = y;
+        pos.z = z;
+        m_node->pos = pos;
         m_velocity.z = vz * 0.001f;
     }
     m_timer = 500;
