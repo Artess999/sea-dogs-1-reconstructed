@@ -371,7 +371,6 @@ CScroll *STATUS_UI_WRAPPER::CreateCustomControl(dword id, RECT *rect, int pageSi
     customControl->m_flags |= 0x10;
     if (!customControl->Setup(id, rect, pageSize, orientation, user))
     {
-        customControl->~CScroll();
         delete customControl;
         return 0;
     }
