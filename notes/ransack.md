@@ -43,11 +43,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1565a bytes on both sides` |
-| reccmp Accuracy | **88.72%** |
-| reccmp Progress | **88.72%** |
+| reccmp Accuracy | **88.82%** |
+| reccmp Progress | **88.82%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 125 of 196 |
+| perfect function rows | 127 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **712 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -216,7 +216,7 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-124 rows are perfect; the remaining 72 are listed below (sorted worst first).
+127 rows are perfect; the remaining 69 are listed below (sorted worst first).
 No row is missing a body; checked differences are block layout, register
 allocation, stack-frame/temporary layout, local variable/struct-copy shape,
 float/double promotion choices, or symbol naming for shared empty/virtual
@@ -293,8 +293,7 @@ slots. Largest remaining causes:
   `GetRectKey` 72.20%, `ReadKey` 79.60%, `GetKey` 82.08%: loop counter hoisting
   and call-order experiments are at their best observed shapes; remaining diff
   is register/stack order.
-- `RansackEditBox::SetScrollPos` 84.21%, `Reset` 90.91%: `SetScrollPos` has the
-  range/page register swap; `Reset` misses one vtable-store instruction.
+- `RansackEditBox::SetScrollPos` 84.21%: has the range/page register swap.
 - `RansackParseFormat` 99.69%: single instruction-order / store-order
   residue.
 - Remaining sub-75 rows (`RansackTextPanel::InputChar` 76.19%,
@@ -307,7 +306,7 @@ slots. Largest remaining causes:
   residues; none is an unimplemented body or missing call.
 
 <details>
-<summary>All 71 rows below 100% matching (current report)</summary>
+<summary>All 69 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -378,8 +377,6 @@ slots. Largest remaining causes:
 | 85.47% | 0x10003e40 | RansackCreateButton |
 | 86.67% | 0x10002010 | RansackWindowEditNotify |
 | 87.04% | 0x1000a3d0 | RansackTransferEditNotify |
-| 90.32% | 0x10007f60 | RansackShipExchangeEditNotify |
-| 90.91% | 0x1000ddd0 | RansackEditBox::Reset |
 | 98.04% | 0x1000a520 | RansackTransferShipDescNotify |
 | 99.69% | 0x100031e0 | RansackParseFormat |
 </details>
