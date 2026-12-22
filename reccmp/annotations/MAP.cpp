@@ -1397,10 +1397,10 @@ class CScrollBar {};
 
 // Module functions.
 // FUNCTION: MAP 0x10001000 SYMBOL
-// ?CreateState@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEJKJ@Z
 
 // FUNCTION: MAP 0x10001010 SYMBOL
-// ?LoadState@Entity@@UAEKK@Z
+// ?f2@Entity@@UAEKK@Z
 
 // FUNCTION: MAP 0x10001020 SYMBOL
 // ?ProcessMessage@Entity@@UAEKKKK@Z
@@ -1694,7 +1694,7 @@ class CScrollBar {};
 // ?SetEnabled@CControl@@UAEXK@Z
 
 // FUNCTION: MAP 0x1000D3B0 SYMBOL
-// ?Start@MAP_WINDOW_BASE@@UAEXXZ
+// ?Update@CControl@@UAEXXZ
 
 // FUNCTION: MAP 0x1000D3C0 SYMBOL
 // ?PointInRect@CControl@@UAEKPAH0@Z
@@ -1980,10 +1980,14 @@ class CScrollBar {};
 
 // Generated global init/atexit thunks (PDB local symbols).
 // Zero-initialized BSS globals referenced by the CRT initializers.
+// GLOBAL: MAP 0x10020740
+char g_emptyDirs[6][4];
 // GLOBAL: MAP 0x10020778
 MAP_UI_MANAGER g_uiManager;
 // GLOBAL: MAP 0x10020810
 WorldData g_worldData;
+// GLOBAL: MAP 0x10055734
+MAP_GAME_INFO *g_gameInfo;
 // GLOBAL: MAP 0x10055A0C
 MAP_PLAYER *g_player;
 // GLOBAL: MAP 0x100781A4

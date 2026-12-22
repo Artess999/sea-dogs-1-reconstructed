@@ -388,8 +388,7 @@ void CMainMap::LoadSprites()
         sscanf(path->GetKey(g_commonSectionShiftLoad, g_mapShiftLoadKey), g_mapShiftLoadFormat, &m_mapShiftX,
                &m_mapShiftY);
         sscanf(path->GetKey(g_commonSectionCrewAngryLoad, g_crewAngryLoadKey), g_crewAngryLoadFormat, &m_crewAngryFlag);
-        if (path)
-            delete path;
+        delete path;
     }
     catch (int e)
     {
