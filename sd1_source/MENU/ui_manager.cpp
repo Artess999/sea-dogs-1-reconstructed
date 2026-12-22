@@ -96,7 +96,8 @@ int MenuUiManager::Update()
         OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
         if (PtInRect(&rc, pt))
         {
-            reinterpret_cast<MenuWindowBase *>(widgets[i])->Input(15, 0, 0);
+            if (i >= 0)
+                reinterpret_cast<MenuWindowBase *>(widgets[i])->Input(15, 0, 0);
             break;
         }
     }
