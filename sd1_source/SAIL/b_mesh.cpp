@@ -989,7 +989,7 @@ void SAIL_MESH_LOD1::Release()
         } while (!(m_mask & maskBit));
     }
     m_mask &= ~maskBit;
-    int faceIndex = 0;
+    unsigned int faceIndex = 0;
     while (!(maskBit & 1))
     {
         maskBit >>= 1;
