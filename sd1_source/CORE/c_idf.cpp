@@ -207,16 +207,15 @@ CORE_IDF::~CORE_IDF()
 
 int CORE_IDF::Open(const char *fileName)
 {
-    HANDLE h = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    m_file = h;
-    if (h == (HANDLE)-1)
+    m_file = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+    if (m_file == (HANDLE)-1)
         return 0;
-    if (!h)
-        return 0;
-    SetFilePointer(h, 0, 0, 0);
+    if (!m_file)
+        goto fail;
+    SetFilePointer(m_file, 0, 0, 0);
     DWORD read;
     if (!ReadFile(m_file, &unk_header04, 0x0Cu, &read, 0))
-        return 0;
+        goto fail;
     if (!LoadIndex())
         return 0;
     strcpy(m_fileName, fileName);
@@ -224,6 +223,8 @@ int CORE_IDF::Open(const char *fileName)
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;
+fail:
+    return 0;
 }
 
 void CORE_IDF::Close()

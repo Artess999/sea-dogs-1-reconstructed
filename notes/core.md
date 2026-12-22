@@ -17,9 +17,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 78.72% / Progress 78.72%**
-  - **40 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14d8a` bytes on
+  - **Accuracy 78.77% / Progress 78.77%**
+  - **41 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14daa` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -202,7 +202,7 @@ Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 `LoadRecord` 90.60, `SaveAuto` 91.21, `AddItem` 91.30, `RemoveChild` 91.53,
 `SyncLocationToPlayers` 92.59, `RemoveChildSlot` 92.59, `GetGoods` 92.68,
 `GetItem` 92.68, `LoadWorldTables` 92.84, `ClearGameData` 93.94,
-`IDF::Open` 94.44, `CORE_WriteChunk` 97.52,
+`CORE_WriteChunk` 97.52,
 `__DllMainCRTStartup@12` 97.26) remain short of
 exact due isolated register/scheduling tie-breaks or the corrected
 event/guard call shape.
@@ -295,6 +295,28 @@ placements.  Source/flag permutations (`/G3`..`/G5`, `/Ow`, `/Ob*`, `/GX-`,
 `/Oy` and declarations/aliases) reproduce the same 9 placements; `/Oy-` and
 `/G6` change the schedule only by also changing frame/other code.  No missing
 instruction, call or handler remains.
+
+## CORE_IDF::Open functional identity and naming recheck (2026-12-22)
+
+REA IDA at `0x1000D8B0` (asm + pseudocode) confirms the whole body: `CreateFileA`
+with `GENERIC_READ` / `FILE_SHARE_READ` / `OPEN_EXISTING`, store to `m_file`,
+`INVALID_HANDLE_VALUE` -> 0, null handle and failed 12-byte header `ReadFile`
+share the `fail` return-0 block (`cmp eax,-1`; `test eax,eax; jz`; `ReadFile`
+failure falls into the same epilogue with `xor eax,eax`), `LoadIndex()` failure
+returns 0 without reloading EAX, success `strcpy`s `m_fileName`, resets
+`m_cachedRecord=-1`, `m_cacheCount=0`, `m_cacheNext=0`, returns 1. Our old
+source used separate `if (...) return 0;` returns, so VC6 kept separate
+epilogues and elided the `xor eax,eax` at the shared failure path (94.44).
+Using the sibling 1.0 IDF readers' `goto fail` shape (the C1 return/label tuple
+emission in `c1/statements/stmt_return.c` / `stmt_define_label.c` and C2
+label-block handling) reproduces the shared `fail` block and the row is now
+100.00%.
+
+Naming recheck: no reference DLL string anchors `CORE_IDF::Open` (only the
+`LCORE::...` trace strings carry signatures); the canonical decorated symbol
+`?Open@CORE_IDF@@UAEHPBD@Z` matches the declared virtual `int Open(const char
+*fileName)`. `fileName`, `m_file`, `m_fileName` and the header/cache field names
+are kept; no rename was needed.
 
 ## LCORE::Realize functional identity (2026-12-22)
 
