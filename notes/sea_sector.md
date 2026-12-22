@@ -202,6 +202,14 @@ screen size.
    `m_B8`, and right/bottom stores around `0x100012bf..0x10001307`; our typed
    source reuses the persistent `ebx` zero for all zero stores. All values,
    addresses, calls and the remaining 30 calls/field writes are identical.
+   Re-verified 2026-12-22 against the reference and the VC6 backend: the
+   reference has the same zero constant split into the global `ebx` piece
+   (`view.top`, later pushes/passes) and a local `edx`/`ecx` piece covering
+   `screenData[3..5]` plus `view.left` (the same split appears in
+   `DEMOLOGIC::Init`, where it uses `edi`). Clean source-order, type,
+   prototype, zeroing-form, and target-flag permutations were tried; all
+   either canonicalise to this code or drop `ebx` entirely (`memset`/loop
+   block fill), so no clean source form reproduces the split.
 2. **`SEA_SECTOR::~SEA_SECTOR` 98.18 raw / 100 effective.** The derived vptr
    store is scheduled one instruction earlier than the reference
    (`push "alphablender"` comes before the store vs after it). All releases
