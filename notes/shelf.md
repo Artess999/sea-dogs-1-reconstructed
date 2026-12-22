@@ -1,26 +1,26 @@
 # shelf - procedural shelf terrain entity
 
-Status: **IN PROGRESS / needs-decision** (2026-12-15). First pass complete over
+Status: **IN PROGRESS / needs-decision** (2026-12-22). First pass complete over
 the working-tree rework on top of `bdffee9`; the exact rows that are closed are
 committed, while `SHELF::Realize` remains below the 93-99% module bar. Current
-committed form is the best measured variant: **Accuracy 92.50% / Progress
-92.50%**, `SHELF::Realize` **40.93**, `GenerateHeights` **70.31**, destructor
-**91.30**; the constructor is exact at 100.00.
+committed form is the best measured variant: **Accuracy 93.17% / Progress
+93.17%**, `SHELF::Realize` **40.93**, `GenerateHeights` **70.31**; the
+constructor and destructor are exact at 100.00.
 
 ## Current numbers (base build `/O2` + target `/Ob2`)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.50%**, Progress **92.50%**, Implemented **13/13** |
-| exact rows | 10/13 exact; open rows: `SHELF::Realize` **40.93**, `GenerateHeights` **70.31**, `SHELF` scalar deleting destructor **91.30** |
+| `reccmp --nolib` | Accuracy **93.17%**, Progress **93.17%**, Implemented **13/13** |
+| exact rows | 11/13 exact; open rows: `SHELF::Realize` **40.93**, `GenerateHeights` **70.31** |
 | `datacmp --all --verbose` | **2 variables, 0 issues**: `g_zero` MATCH, `g_height` MATCH |
 | `verexp` | empty (exit 0) |
 | `vtable` | **2 tables, 100%**: SHELF 9 slots at `0x10007098`, Entity 9 slots at `0x100070bc` |
-| `build_debug_vc6.py` | `.text 0x53a2 bytes on both sides` |
-| `.text` | ref **`0x53b2`**, accepted/analysis **`0x53a2`** (-0x10) |
+| `build_debug_vc6.py` | `.text 0x5362 bytes on both sides` |
+| `.text` | ref **`0x53b2`**, accepted/analysis **`0x5362`** (-0x50) |
 | `.rdata` | ref **`0x88b`**, accepted **`0x88b`** (equal), analysis `0x8ab` (+0x20 debug dir) |
 | `.data` | ref/accepted/analysis **`0xd40`** (equal); literals `shelf.tf`/`ISLAND` in reference order/bytes |
-| `.reloc` | ref **`0x5a8`**, ours **`0x5a4`** |
+| `.reloc` | ref **`0x5a8`**, ours **`0x5ac`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472, `CL` 12.00.8168, `LINK` 6.00.8447) + RTM `VC98\LIB`, `/ML /GX-`; 1 module TU (`0x0b/8447` x1); target flag **`/Ob2`** added to default `/O2`; Rich `COMPILER-MATCH` (38/1/40/3/1/10/3) |
 | PE audit | module range `0x10001000..0x1000230f` clean; `blindspots`: 0 strong structure-only starts, gap-unexplained 1 (0 non-padding); `structure_audit`: no code/unclassified span or strong start in module range; first audit span is CRT `0x10004317` |
 
@@ -56,11 +56,11 @@ committed form is the best measured variant: **Accuracy 92.50% / Progress
   on both sides, 256 instructions on both sides; the centre test now matches
   the reference `mov dl; add; test dl,dl` form. The remaining difference is
   the compiler register/schedule assignment in the four midpoint blocks.
-- **Destructor** at 91.30: same 3 deletes, vptr stores and delete-if-flag
-  epilogue; only the load of `g_height` vs the first vptr store is scheduled
-  in the opposite order. `byte *h = g_height;` did not change it; moving the
-  destructor out of the header lowers the module to 91.94 and breaks the
-  `Entity::vftable` row (55.56), so it stays inline in `SHELF.h`.
+- **Destructor** 91.30 -> 100.00. The reference hoists `mov eax, [g_height]`
+  and `push eax` before the first vptr store (assume-no-aliasing scheduling).
+  Wrapping the `SHELF.h` include in `#pragma optimize("a", on)` /
+  `#pragma optimize("a", off)` (in `SHELF.cpp`) applies that scheduling to the
+  inline destructor only and leaves every other module function unchanged.
 
 ## Experiments recorded (all reverted unless noted)
 
@@ -157,10 +157,7 @@ volatile/cast variants, and the `SHELF.h` layout experiments.
    blocks (`v` in `eax` vs reference `ecx`, load `b` before `imul`, store via
    `al` vs `cl`), not missing logic. Source permutations and all tested flags
    did not flip it.
-3. **`SHELF` scalar deleting destructor 91.30.** One scheduled load-vs-store
-   order tie (`mov eax, [g_height]` after the first vptr store instead of
-   before it); `/Ow` closes it to 100 but destroys `GenerateHeights` (31.10).
-4. **Diagnostics outside acceptance:** `.text` `0x53a2` against `0x53b2`
-   (-0x10), `.rdata` accepted and `.data` equal, `.reloc` `0x5a4` against
+3. **Diagnostics outside acceptance:** `.text` `0x5362` against `0x53b2`
+   (-0x50), `.rdata` accepted and `.data` equal, `.reloc` `0x5ac` against
    `0x5a8`, Rich `COMPILER-MATCH`, analysis `.text` equal to accepted
-   `0x53a2`, module range structurally clean.
+   `0x5362`, module range structurally clean.

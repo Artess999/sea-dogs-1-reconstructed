@@ -4,7 +4,9 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
+#pragma optimize("a", on)
 #include "SHELF.h"
+#pragma optimize("a", off)
 #include "message_cursor.h"
 
 static void __fastcall GenerateHeights(int xMin, int yMin, int xMax, int yMax);
