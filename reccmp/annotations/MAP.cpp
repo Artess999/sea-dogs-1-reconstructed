@@ -1986,6 +1986,8 @@ MAP_UI_MANAGER g_uiManager;
 WorldData g_worldData;
 // GLOBAL: MAP 0x10055A0C
 MAP_PLAYER *g_player;
+// GLOBAL: MAP 0x10079784
+void * __pRawDllMain;
 
 // FUNCTION: MAP 0x10009B60
 // $E4

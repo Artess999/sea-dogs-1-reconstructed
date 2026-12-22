@@ -1456,6 +1456,8 @@ char g_strFormatStr2_2[5];
 char g_strReadBinaryMode[3];
 // GLOBAL: RANSACK 0x10019c50
 char g_strWriteBinaryMode[4];
+// GLOBAL: RANSACK 0x1003FDD4
+void * __pRawDllMain;
 
 // Module functions and vtables.
 

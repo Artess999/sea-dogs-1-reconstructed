@@ -1762,6 +1762,8 @@ API2D * g_renderer;
 word g_pathPrefixWordA;
 // GLOBAL: TOWN 0x10041cfc
 word g_pathPrefixWordB;
+// GLOBAL: TOWN 0x100432B4
+void * __pRawDllMain;
 
 // Module functions.
 
