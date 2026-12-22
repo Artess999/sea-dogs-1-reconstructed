@@ -622,7 +622,7 @@ class CANNON_LIGHT {};
 // LIBRARY: CANNON 0x10008e00 SYMBOL
 // _strtod
 // LIBRARY: CANNON 0x10008ea0 SYMBOL
-// __alloca_probe
+// __chkstk
 // LIBRARY: CANNON 0x10008ecf SYMBOL
 // _strtol
 // LIBRARY: CANNON 0x100090ee SYMBOL
