@@ -4,21 +4,21 @@ Status: **IN PROGRESS** (2026-12-22). All module bodies are implemented and
 matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
-`.text` accepted == analysis (`0xc000`). `reccmp --nolib` reports Accuracy
-**90.65%**, Progress **90.65%**; **60 of 81** function rows are
-effective-exact (59 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
-effective 100%), the remaining 21 rows are compiler register/scheduling/FP
+`.text` accepted == analysis (`0xc010`). `reccmp --nolib` reports Accuracy
+**90.83%**, Progress **90.83%**; **61 of 81** function rows are
+effective-exact (60 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
+effective 100%), the remaining 20 rows are compiler register/scheduling/FP
 tie-breaks (no missing statements, handlers or bodies).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.65%**, Progress **90.65%**, Implemented **81/81** (60 effective-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **90.83%**, Progress **90.83%**, Implemented **81/81** (61 effective-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xc000` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xc010` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x14 in ref; our 10 TUs), RTM `VC98\LIB` CRT (`0x0a/8168`); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3, ref has 4 more module objects) |
 | audit | `blindspots`: 0 blind, documented-unannotated 1 (`0x10004ba6`), `gap-unexplained` 0 (0 with non-padding bytes), outside-IDA 3 weak / **0 strong**; `structure_audit`: no `code`/`unclassified`/strong span in the module code range `0x10001000..0x100069f3` (only the 3-byte `0x10004b4d` padding span); code/unclassified spans are all in the CRT region `>= 0x10006ca5` |
 
@@ -104,7 +104,7 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 81 module bodies are implemented and matched. The 21 non-exact rows:
+All 81 module bodies are implemented and matched. The 20 non-exact rows:
 
 - `BlendSurfaces` 25.64% - short 16-bit mask/branchless arithmetic and typed
   row-pointer/pitch register allocation differ; formula/masks/behavior match.
@@ -124,13 +124,20 @@ All 81 module bodies are implemented and matched. The 21 non-exact rows:
 - `INTRO_ELEMENT::INTRO_ELEMENT` 69.57% - constructor scheduler emits vtable
   store / `rep stosd` at different spots from same field order.
 - `GetFont` 69.83% - local stack slot order and loop register allocation.
-- `LoadConfig` 70.26% - stack frame 4 bytes larger from local temp layout.
+- `LoadConfig` 70.69% - stack frame 4 bytes larger from local temp layout.
 - `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36%, `ClipBlit` 70.53%,
   `LoadRecord` 72.02%, `Execute` 72.28%, `ProcessMessage(dword,dword,dword)`
-  74.07%, `HandleKey` 74.27%, `InputChar` 76.19%, `Init` 81.31%,
-  `~INTRO_FONT` 86.32% - minor instruction scheduling /
-  register allocation / stack-slot differences; all calls, branches, field
-  offsets and data references match the reference.
+  74.07%, `HandleKey` 74.27%, `InputChar` 76.19%, `Init` 81.31% - minor
+  instruction scheduling / register allocation / stack-slot differences; all
+  calls, branches, field offsets and data references match the reference.
+- `INTRO_FONT::~INTRO_FONT` `0x100059a0` is exact (100%): the reference loop is
+  the plain `for (i = 0; i < m_fontCount; ++i)` without the redundant outer
+  `m_fontCount > 0` guard, and `delete m_path;` emits the reference's explicit
+  null check plus destructor/operator-delete calls. The empty virtual
+  `INTRO_ELEMENT::Update`/`OnNotify` live inline in the class declaration,
+  keeping their folded 1-byte `ret` stub separate from the non-virtual
+  `INTRO_PATH::~INTRO_PATH`/`IgnoreTextNotify` fold group at `0x10002440`
+  (catalogue name matches our PDB's folded survivor `IgnoreTextNotify`).
 - `INTRO_PATH::GetString` `0x10005270` is effective 100% (raw 99.07%): the
   outer `m_key` guard and explicit `expanded[out] = 0` in both branches make
   VC6 spill the loop index as in the reference; only the equivalent operand
@@ -209,11 +216,10 @@ All 81 module bodies are implemented and matched. The 21 non-exact rows:
   `?f5@Entity@@UAEKKKK@Z`, `0x10001070`
   `?CreateState@Entity@@UAEKKK@Z`, `0x10001080`
   `??_GEntity@@UAEPAXI@Z`, `0x100010a0`
-  `??_EINTRODUCTION@@UAEPAXI@Z`, `0x10004250`
-  `INTRO_ELEMENT::OnNotify` (source-level name because our PDB's folded
-  1-byte `ret` body has public `@NullSub1@8` but friendly
-  `INTRO_ELEMENT::OnNotify`; this is the one row where the catalogue uses a
-  non-decorated marker name; review requested).
+  `??_EINTRODUCTION@@UAEPAXI@Z`, `0x10002440` `IgnoreTextNotify` (folded
+  non-virtual empty stub shared with `INTRO_PATH::~INTRO_PATH`; the reference
+  vtable/function name for the other 1-byte stub `0x10004250` is
+  `INTRO_ELEMENT::OnNotify`, kept as a source-level marker name).
 - Catalogue lint: `tools/reccmp/annotations_lint.py --strict --refs
   ref/MODULES reccmp/annotations/INTRODUCTION.cpp` passes;
   `ref_inventory --check-catalogue` reports `module bodies: 81, marked: 245`

@@ -79,17 +79,11 @@ INTRO_FONT::INTRO_FONT(VAPI *api, API2D *)
 INTRO_FONT::~INTRO_FONT()
 {
     int i;
-    if (m_fontCount > 0)
-    {
-        for (i = 0; i < m_fontCount; ++i)
-            DeleteObject(m_fonts[i].font);
-    }
+    for (i = 0; i < m_fontCount; ++i)
+        DeleteObject(m_fonts[i].font);
     m_api2d->ReleaseSpriteDC(m_surface, m_hdc);
     m_api2d->ReleaseSprite(m_surface);
-    if (m_path)
-    {
-        delete m_path;
-    }
+    delete m_path;
     m_fontCount = 0;
 }
 

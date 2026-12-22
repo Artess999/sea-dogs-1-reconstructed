@@ -204,12 +204,18 @@ public:
     {
     }
 
-    virtual void SetTitle(const char *text);                                  // slot 0
-    virtual void Update();                                                    // slot 1
+    virtual void SetTitle(const char *text);  // slot 0
+
+    virtual void Update()
+    {
+    }  // slot 1
     virtual dword ProcessMessage(int *point, dword event, dword x, dword y);  // slot 2
     virtual dword PointInRect(int *point, int *rect);                         // slot 3
     virtual void SetEnabled(dword enabled);                                   // slot 4
-    virtual void OnNotify();                                                  // slot 5
+
+    virtual void OnNotify()
+    {
+    }  // slot 5
     virtual dword SetWidth(dword width);                                      // slot 6
     virtual dword OffsetRect(int dx, int dy);                                 // slot 7
 
