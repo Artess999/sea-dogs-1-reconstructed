@@ -500,7 +500,7 @@ int RansackTransfer::Input(int event, int wParam, int lParam)
 }
 
 // 0x10009DC0
-int RansackTransfer::AdjustItem(int amount, int itemIndex)
+void RansackTransfer::AdjustItem(int amount, int itemIndex)
 {
     int moved = 0;
     int delta = amount * (m_items[itemIndex].m_type == 1 ? 20 : 1);
@@ -602,11 +602,11 @@ int RansackTransfer::AdjustItem(int amount, int itemIndex)
             total = (int)(TransferShipOverlay(g_targetShip)->m_goods[j] * (float)m_items[j].m_weight * 0.05f + total);
     }
     m_editEnemyWeight->SetText(total);
-    return m_editEnemyCapacity->SetText(g_worldData->m_ships[(int)g_targetShipIndex].capacity);
+    m_editEnemyCapacity->SetText(g_worldData->m_ships[(int)g_targetShipIndex].capacity);
 }
 
 // 0x1000A170
-int __fastcall RansackTransferButtonNotify(RansackButton *button, RansackTransfer *transfer)
+void __fastcall RansackTransferButtonNotify(RansackButton *button, RansackTransfer *transfer)
 {
     BOOL clicked = button->m_result == 1;
     int dragStep = button->m_dragStep;
@@ -615,9 +615,8 @@ int __fastcall RansackTransferButtonNotify(RansackButton *button, RansackTransfe
     RansackBlitImage((int)transfer->m_screenSurface,
                      (int)reinterpret_cast<UI_BUTTON_STATE *>(button)->surfaces[button->m_state], button->m_rect.left,
                      button->m_rect.top, 1);
-    int result = button->m_state;
     transfer->m_hover = -1;
-    if (result == 1)
+    if (button->m_state == 1)
     {
         int id = button->m_id;
         if (id == 0 || (id > 2 && id <= 4))
@@ -628,27 +627,25 @@ int __fastcall RansackTransferButtonNotify(RansackButton *button, RansackTransfe
         switch (button->m_id)
         {
             case 0:
-                result = RansackSwitchScreen(15);
+                RansackSwitchScreen(15);
                 break;
             case 1:
-                result = transfer->AdjustItem(dragStep, transfer->m_selectedIndex);
+                transfer->AdjustItem(dragStep, transfer->m_selectedIndex);
                 transfer->m_redraw = 1;
-                return result;
+                return;
             case 2:
-                result = transfer->AdjustItem(-dragStep, transfer->m_selectedIndex);
+                transfer->AdjustItem(-dragStep, transfer->m_selectedIndex);
                 transfer->m_redraw = 1;
-                return result;
+                return;
             case 5:
-                result = RansackSwitchScreen(15);
+                RansackSwitchScreen(15);
                 break;
             case 7:
-                result = (int)g_ownShipIndex;
                 if ((int)g_ownShipIndex < 0)
                     break;
                 {
                     int capacity = g_worldData->m_ships[(int)g_ownShipIndex].capacity;
                     int index = 3;
-                    result = index;
                     if (transfer->m_itemCount > 3)
                     {
                         do
@@ -671,7 +668,6 @@ int __fastcall RansackTransferButtonNotify(RansackButton *button, RansackTransfe
                                 if (available > 0)
                                     transfer->AdjustItem(available, index);
                             }
-                            result = index + 1;
                             ++index;
                         } while (index < transfer->m_itemCount);
                     }
@@ -683,10 +679,10 @@ int __fastcall RansackTransferButtonNotify(RansackButton *button, RansackTransfe
                 {
                     do
                     {
-                        result = transfer->Input(256, 38, 0);
+                        transfer->Input(256, 38, 0);
                     } while (--dragStep);
                     transfer->m_redraw = 1;
-                    return result;
+                    return;
                 }
                 break;
             case 9:
@@ -695,10 +691,10 @@ int __fastcall RansackTransferButtonNotify(RansackButton *button, RansackTransfe
                 {
                     do
                     {
-                        result = transfer->Input(256, 40, 0);
+                        transfer->Input(256, 40, 0);
                     } while (--dragStep);
                     transfer->m_redraw = 1;
-                    return result;
+                    return;
                 }
                 break;
             default:
@@ -706,7 +702,6 @@ int __fastcall RansackTransferButtonNotify(RansackButton *button, RansackTransfe
         }
     }
     transfer->m_redraw = 1;
-    return result;
 }
 
 // 0x1000A3D0

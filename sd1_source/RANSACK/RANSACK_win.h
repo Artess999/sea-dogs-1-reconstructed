@@ -109,7 +109,7 @@ public:
     virtual int Input(int event, int wParam, int lParam);  // slot 6  0x10001A10
     virtual BOOL OnNotify(void *message);                  // slot 7  0x10001A00
 
-    int OpenDialog(int image, char *source, int callbackData, int flags, int callback);  // 0x10001BE0
+    void OpenDialog(int image, char *source, int callbackData, int flags, int callback);  // 0x10001BE0
     void CloseDialog();
     void ResetDialog();
 

@@ -1,4 +1,4 @@
-# RANSACK.dll — reconstruction notes (pass 3)
+# RANSACK.dll — reconstruction notes (pass 4)
 
 ## Target / build configuration
 
@@ -42,12 +42,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1565a bytes on both sides` |
-| reccmp Accuracy | **87.79%** (pass 2: 82.88%) |
-| reccmp Progress | **87.79%** (pass 2: 82.88%) |
+| `build_debug_vc6.py` `.text` parity | `0x1563a bytes on both sides` |
+| reccmp Accuracy | **87.83%** |
+| reccmp Progress | **87.83%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 108 of 196 (pass 2: 66) |
+| perfect function rows | 110 of 196 |
 | vtables | 10/10, **100% match** (`RansackIdf`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **711 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -57,9 +57,11 @@ Results:
 
 Build warnings: `g_uifw.cpp(43) C4700 local 'center' used uninitialized` (the
 reference function also has the uninitialized `center` fallback; kept to match
-and documented) and `f_font.cpp(400) C4806` (mirrors reference's
-`((flags2 & 1) == 0) | 4` DrawText flag expression). Neither warning is an error
-or a functional divergence.
+and documented), `f_font.cpp(400) C4806` (mirrors reference's
+`((flags2 & 1) == 0) | 4` DrawText flag expression), and `k_select.cpp(17) C4715`
+(`RansackTransfer::SelectItem` has an early return of `m_selectionLocked` and
+the unlocked path falls through to the `SetText` call result, matching the
+reference's single epilogue). None is an error or a functional divergence.
 
 ## Pass 3 changes (rebuilt source shapes and cleanup)
 
@@ -107,16 +109,21 @@ or a functional divergence.
 - Added an inline `RansackWindowBase()` constructor and removed duplicate
   base-field initialization from derived constructors; this fixed the derived
   vtable-store placement.
-- Return types changed to `void` where the reference leaves no return
+- Return types corrected to `void` where the reference leaves no return
   materialization and callers ignore/do not use a valid result: `RansackBlit*`,
   `RansackReadFile`, `RansackPath::ResolveKey`, `RansackLoadLayoutRect`,
   `RansackShipExchangeButtonNotify`, `RansackWindowBase/Window/ShipExchange/
   Transfer::Show`, `SetActive` virtuals, `RansackButton::SetState/
-  SetEnabledState`, and various `RansackEditBox` scroll methods. Catalogue
-  symbol names were updated to the resulting PDB decorated names.
-- `RansackTextPanel::SetText(char *)` / `SetText(int)` remain `int` because
-  callers use the returned result; the extra `xor eax, eax` remains a known
-  residue.
+  SetEnabledState`, various `RansackEditBox` scroll methods,
+  `RansackTextPanel::SetText(char *)`, `RansackTextPanel::SetText(int)`,
+  `RansackWindow::OpenDialog`, `RansackTransfer::AdjustItem`, and
+  `RansackTransferButtonNotify`. Catalogue symbol names were updated to the
+  resulting PDB decorated names.
+- `RansackTextPanel::SetText(char *)` / `SetText(int)` are now **100%**: both
+  are `void` overloads with no explicit return materialization in the
+  reference. `OpenDialog` and `AdjustItem` are also `void`; `SelectItem` keeps
+  its `int` early return and falls through after the `SetText(char *)` call
+  (C4715 warning, matching the reference epilogue).
 - Uses the shared `COMMON_H` `SOUND_API` / `VAPI` / `SERVICE` interfaces and
   the `VAPI_SEND_MESSAGE_OF` / `VAPI_SEND_COMMAND_OF` dispatch macros; the
   former module-local interface views and event cast helper are gone. Vtable
@@ -210,10 +217,9 @@ slots. Largest remaining causes:
 - `Ransack2D::AttachEditBoxButtons` 42.74%: reference keeps `this` in ESI and
   the new button in EDI; our compiler swaps them. The callback pointer is the
   folded empty `Update` address; no missing handler/body.
-- `RansackTransferButtonNotify` 44.62%: button/transfer parameter register
-  roles are swapped by the allocator; case 0/5 return-value, float weight loop,
-  and both scroll loops match reference behavior. Remaining diff is
-  register/block layout.
+- `RansackTransferButtonNotify` 50.65%: callback is `void`; cases 1/2 and the
+  scroll loops use direct `return` epilogues. Button/transfer parameter register
+  roles and the case-7 weight loop remain register/block-layout residues.
 - `RansackClipScreenRects` 44.76% / `RansackClipRects` 49.62%: x87
   intermediate placement and stack-temporary layout; all four clip branches and
   float/double ratios are implemented.
@@ -270,8 +276,6 @@ slots. Largest remaining causes:
   `nullsub_1`; our build keeps the call symbol/empty body distinct.
 - `__DllMainCRTStartup@12` 97.26%: paired CRT entry, two `__pRawDllMain`
   operand-name mismatches; left as the automatic CRT entry row.
-- `RansackTextPanel::SetText(char *)` 98.88% / `SetText(int)` 99.17%: extra
-  `xor eax, eax` on the return path versus reference's fallthrough return.
 - `RansackIdf::FindRecord` 99.10%, `RansackParseFormat` 99.69%: single
   instruction-order / store-order residues.
 - Remaining sub-75 rows (`RansackTextPanel::InputChar` 76.19%,
@@ -284,7 +288,7 @@ slots. Largest remaining causes:
   residues; none is an unimplemented body or missing call.
 
 <details>
-<summary>All 88 rows below 100% matching (final pass 3 report)</summary>
+<summary>All 86 rows below 100% matching (current pass 4 report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -292,36 +296,36 @@ slots. Largest remaining causes:
 | 32.13% | 0x1000d090 | RansackFont::BlendSurfaces |
 | 38.64% | 0x1000b090 | RansackTextPanel::Layout |
 | 42.74% | 0x1000c9b0 | Ransack2D::AttachEditBoxButtons |
-| 44.62% | 0x1000a170 | RansackTransferButtonNotify |
 | 44.76% | 0x1000e630 | RansackClipScreenRects |
 | 45.26% | 0x10004610 | RansackDrawTextBlock |
 | 49.62% | 0x1000e780 | RansackClipRects |
 | 50.00% | 0x10002330 | $CRT_CPP_Initializer(2) |
 | 50.00% | 0x10002b70 | RansackSwitchScreen |
 | 50.00% | 0x1000ba60 | RansackFindToken |
-| 50.30% | 0x10002ba0 | RansackEntity::Realize |
+| 50.30% | 0x10002ba0 | RansackEntity::Execute |
 | 50.47% | 0x1000e250 | RansackLoadImageVariant |
-| 51.40% | 0x10007bc0 | RansackShipExchangeButtonNotify |
+| 50.65% | 0x1000a170 | RansackTransferButtonNotify |
+| 51.23% | 0x10007bc0 | RansackShipExchangeButtonNotify |
 | 52.76% | 0x100097d0 | RansackTransfer::RenderList |
 | 58.06% | 0x1000bc00 | RansackPath::ResolveTemplate |
 | 58.91% | 0x100021c0 | RANSACK_FLEET_OVERLAY::AddShip |
 | 59.46% | 0x1000bdb0 | RansackPath::ResolveApp |
+| 60.00% | 0x10001ef0 | RansackWindowButtonNotify |
 | 60.14% | 0x10009610 | RansackTransfer::UpdateRow |
-| 60.44% | 0x10001ef0 | RansackWindowButtonNotify |
 | 60.50% | 0x100049e0 | RansackCreateTextBox |
 | 61.59% | 0x100093e0 | RansackTransfer::Render |
 | 61.99% | 0x1000ef50 | RANSACK_UI_MANAGER::UiDispatch |
 | 62.07% | 0x10002280 | RANSACK_FLEET_OVERLAY::RemoveSlot |
 | 62.50% | 0x1000ebd0 | RANSACK_UI_MANAGER::RANSACK_UI_MANAGER |
-| 63.22% | 0x10002e50 | RansackEntity::ProcessMessage |
-| 64.56% | 0x10006530 | RansackShipExchange::Create |
+| 63.22% | 0x10002e50 | RansackEntity::ProcessMessage(unsigned char *) |
+| 64.73% | 0x10006530 | RansackShipExchange::Create |
 | 65.44% | 0x10008160 | RansackTransfer::Create |
-| 66.44% | 0x1000abb0 | RansackButton::Process |
+| 66.28% | 0x1000abb0 | RansackButton::Process |
 | 66.54% | 0x10007800 | RansackShipExchange::SwapShips |
 | 66.67% | 0x1000aa70 | RansackButton::Setup |
 | 66.77% | 0x1000d840 | RansackDrawText |
 | 67.32% | 0x1000a660 | RansackTransferShopDescNotify |
-| 68.51% | 0x1000b640 | RansackTextPanel::HandleKey |
+| 68.16% | 0x1000b640 | RansackTextPanel::HandleKey |
 | 69.57% | 0x1000a8c0 | RansackControl::RansackControl |
 | 69.57% | 0x1000c550 | RansackPath::GetIntList |
 | 69.57% | 0x1000d330 | RansackFont::ClipBlit |
@@ -329,7 +333,7 @@ slots. Largest remaining causes:
 | 70.27% | 0x1000d470 | RansackFont::RansackFont |
 | 71.04% | 0x1000c250 | RansackPath::GetKeyInto |
 | 72.20% | 0x1000c3b0 | RansackPath::GetRectKey |
-| 73.13% | 0x10009c20 | RansackTransfer::Input |
+| 72.73% | 0x10009c20 | RansackTransfer::Input |
 | 74.01% | 0x10002fb0 | RansackLayoutPositions |
 | 74.23% | 0x1000e160 | RansackBlitBackground |
 | 75.25% | 0x10003970 | RansackParseFormatEx |
@@ -339,7 +343,7 @@ slots. Largest remaining causes:
 | 76.19% | 0x1000b540 | RansackTextPanel::InputChar |
 | 76.26% | 0x10007100 | RansackShipExchange::UpdateShipInfo |
 | 76.52% | 0x10005cf0 | RansackWorld::LoadItems |
-| 77.33% | 0x10002dd0 | RansackEntity::f4 |
+| 77.33% | 0x10002dd0 | RansackEntity::Realize |
 | 77.78% | 0x1000d560 | RansackFont::~RansackFont |
 | 78.02% | 0x10009dc0 | RansackTransfer::AdjustItem |
 | 79.60% | 0x1000c020 | RansackPath::ReadKey |
@@ -353,8 +357,8 @@ slots. Largest remaining causes:
 | 82.93% | 0x1000deb0 | RansackEditBox::UpdateScrollBar |
 | 83.33% | 0x100035f0 | RansackCreateText |
 | 84.21% | 0x1000dff0 | RansackEditBox::SetScrollPos |
+| 84.85% | 0x10001a10 | RansackWindow::Input |
 | 85.00% | 0x1000edd0 | RANSACK_UI_MANAGER::UiMouseMove |
-| 85.07% | 0x10001a10 | RansackWindow::Input |
 | 85.47% | 0x10003e40 | RansackCreateButton |
 | 86.67% | 0x10002010 | RansackWindowEditNotify |
 | 87.04% | 0x1000a3d0 | RansackTransferEditNotify |
@@ -368,12 +372,10 @@ slots. Largest remaining causes:
 | 94.34% | 0x1000c910 | Ransack2D::CreateEditBox |
 | 94.44% | 0x10001140 | RansackIdf::Open |
 | 94.64% | 0x1000c870 | Ransack2D::CreateTextPanel |
+| 94.71% | 0x10008df0 | RansackTransfer::Show |
 | 96.47% | 0x1000ecf0 | RANSACK_UI_MANAGER::UiUpdate |
 | 97.25% | 0x1000b3d0 | RansackTextPanel::Update |
 | 97.26% | 0x1000f9bd | __DllMainCRTStartup@12 |
-| 97.40% | 0x10008df0 | RansackTransfer::Show |
-| 98.88% | 0x1000b280 | RansackTextPanel::SetText(char *) |
 | 99.10% | 0x10001520 | RansackIdf::FindRecord |
-| 99.17% | 0x1000b300 | RansackTextPanel::SetText(int) |
 | 99.69% | 0x100031e0 | RansackParseFormat |
 </details>

@@ -90,8 +90,8 @@ public:
     int Layout(int mode, const char *text, int maxWidth);
 
     using RansackControl::SetText;
-    int SetText(char *text);         // 0x1000B280
-    int SetText(int value);          // 0x1000B300
+    void SetText(char *text);        // 0x1000B280
+    void SetText(int value);         // 0x1000B300
     int InputChar(unsigned int ch);  // 0x1000B540
     int HandleKey(int key);          // 0x1000B640
     int SetInputEnabled(int value);  // 0x1000B3C0

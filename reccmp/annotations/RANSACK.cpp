@@ -1523,7 +1523,7 @@ char g_strWriteBinaryMode[4];
 // ?Input@RansackWindow@@UAEHHHH@Z
 
 // FUNCTION: RANSACK 0x10001be0 SYMBOL
-// ?OpenDialog@RansackWindow@@QAEHHPADHHH@Z
+// ?OpenDialog@RansackWindow@@QAEXHPADHHH@Z
 
 // FUNCTION: RANSACK 0x10001ef0 SYMBOL
 // ?RansackWindowButtonNotify@@YIHPAVRansackButton@@PAVRansackWindow@@@Z
@@ -1733,10 +1733,10 @@ char g_strWriteBinaryMode[4];
 // ?Input@RansackTransfer@@UAEHHHH@Z
 
 // FUNCTION: RANSACK 0x10009dc0 SYMBOL
-// ?AdjustItem@RansackTransfer@@QAEHHH@Z
+// ?AdjustItem@RansackTransfer@@QAEXHH@Z
 
 // FUNCTION: RANSACK 0x1000a170 SYMBOL
-// ?RansackTransferButtonNotify@@YIHPAVRansackButton@@PAVRansackTransfer@@@Z
+// ?RansackTransferButtonNotify@@YIXPAVRansackButton@@PAVRansackTransfer@@@Z
 
 // FUNCTION: RANSACK 0x1000a3d0 SYMBOL
 // ?RansackTransferEditNotify@@YIHPAVRansackTextPanel@@PAVRansackTransfer@@@Z
@@ -1814,10 +1814,10 @@ char g_strWriteBinaryMode[4];
 // ?Layout@RansackTextPanel@@QAEHHPBDH@Z
 
 // FUNCTION: RANSACK 0x1000b280 SYMBOL
-// ?SetText@RansackTextPanel@@QAEHPAD@Z
+// ?SetText@RansackTextPanel@@QAEXPAD@Z
 
 // FUNCTION: RANSACK 0x1000b300 SYMBOL
-// ?SetText@RansackTextPanel@@QAEHH@Z
+// ?SetText@RansackTextPanel@@QAEXH@Z
 
 // FUNCTION: RANSACK 0x1000b3c0 SYMBOL
 // ?SetInputEnabled@RansackTextPanel@@QAEHH@Z

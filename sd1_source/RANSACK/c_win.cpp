@@ -186,7 +186,7 @@ int RansackWindow::Input(int event, int wParam, int lParam)
 }
 
 // 0x10001BE0
-int RansackWindow::OpenDialog(int image, char *source, int callbackData, int flags, int callback)
+void RansackWindow::OpenDialog(int image, char *source, int callbackData, int flags, int callback)
 {
     m_callbackData = (dword)callbackData;
     m_buttonCount = 0;
@@ -246,10 +246,9 @@ int RansackWindow::OpenDialog(int image, char *source, int callbackData, int fla
 
     RansackButton *current = m_slots[m_buttonOrder[m_currentButton]].m_widget;
     current->SetState(1);
-    int result = m_editControl->SetText(source);
+    m_editControl->SetText(source);
     m_refresh = 1;
     m_callback = (RANSACK_WINDOW_CALLBACK)callback;
-    return result;
 }
 
 // 0x10001EF0

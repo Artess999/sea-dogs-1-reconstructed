@@ -69,7 +69,7 @@ public:
     RansackFont *Render();                      // 0x100093E0
     int UpdateRow(int itemIndex, int moved);    // 0x10009610
     int RenderList();                           // 0x100097D0
-    int AdjustItem(int amount, int itemIndex);  // 0x10009DC0
+    void AdjustItem(int amount, int itemIndex);  // 0x10009DC0
     int SelectItem(int index);                  // 0x1000A7B0
 
     // +0x060: button/text descriptors (13 slots; slot 6 and slot 12 unused).
@@ -147,8 +147,8 @@ public:
     Ransack2D *m_ui2d;                      // +0xFA48
 };
 
-int __fastcall RansackTransferButtonNotify(RansackButton *button,
-                                           RansackTransfer *transfer);  // 0x1000A170
+void __fastcall RansackTransferButtonNotify(RansackButton *button,
+                                            RansackTransfer *transfer);  // 0x1000A170
 int __fastcall RansackTransferEditNotify(RansackTextPanel *panel,
                                          RansackTransfer *transfer);  // 0x1000A3D0
 int __fastcall RansackTransferShipDescNotify(RansackTextPanel *panel,

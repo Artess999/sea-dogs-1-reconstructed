@@ -425,10 +425,10 @@ int RansackTextPanel::Layout(int, const char *text, int)
 }
 
 // 0x1000B280
-int RansackTextPanel::SetText(char *text)
+void RansackTextPanel::SetText(char *text)
 {
     if (!text)
-        return 0;
+        return;
     m_relayout = 1;
     int len = (int)strlen(text);
     if (len >= 4096)
@@ -440,11 +440,10 @@ int RansackTextPanel::SetText(char *text)
     m_cursor = 0;
     if (m_enabled)
         Update();
-    return 0;
 }
 
 // 0x1000B300
-int RansackTextPanel::SetText(int value)
+void RansackTextPanel::SetText(int value)
 {
     char source[256];
     m_relayout = 1;
@@ -464,7 +463,6 @@ int RansackTextPanel::SetText(int value)
         if (m_enabled)
             Update();
     }
-    return 0;
 }
 
 // 0x1000B3C0
