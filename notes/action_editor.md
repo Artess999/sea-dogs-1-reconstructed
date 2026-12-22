@@ -1,8 +1,8 @@
 # ACTION_EDITOR - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-19, third pass). First pass was committed at
+Status: **IN PROGRESS** (2026-12-22). First pass was committed at
 `501e0ad` (94.94%), second pass at **97.61%**; the third pass is at
-**Accuracy 98.91% / Progress 98.91%**, **42 / 47** rows raw exact, 47 / 47
+**Accuracy 98.97% / Progress 98.97%**, **42 / 47** rows raw exact, 47 / 47
 implemented, all 3 vtables 100%, `datacmp` 285/0, `verexp` empty,
 missed-method audit clean in the module code range.
 
@@ -10,7 +10,7 @@ missed-method audit clean in the module code range.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.91%**, Progress **98.91%**, Implemented **100.00% (47 / 47)** |
+| `reccmp --nolib` | Accuracy **98.97%**, Progress **98.97%**, Implemented **100.00% (47 / 47)** |
 | exact rows | **42 / 47** rows at 1.0; **3 / 3** vtables at 100.00%; 5 open rows below |
 | `reccmp-datacmp --all --verbose` | **285 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
@@ -97,7 +97,7 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
 | 0x100047a0 | 100.00 | `ACTION_QUEST_FILE::SetDirectory` |
 | 0x100047e0 | 100.00 | `ACTION_QUEST_FILE::Open` |
 | 0x10004890 | 100.00 | `ACTION_QUEST_FILE::LoadRecord` |
-| 0x10004a90 | 90.65 | `ACTION_QUEST_FILE::ReadHeader` |
+| 0x10004a90 | 93.33 | `ACTION_QUEST_FILE::ReadHeader` |
 | 0x10004b50 | 100.00 | `ACTION_QUEST_FILE::GetRecordName` |
 
 ## Second-pass fixes (real structural/logic corrections)
@@ -262,6 +262,15 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
     the duplicate 19-instruction mode-6/post-switch tail and associated
     register/branch schedule. Attempts to route mode 6 through the outer tail
     regressed the row.
+12. **`ACTION_QUEST_FILE::ReadHeader`** `90.65 -> 93.33`: routing the dead
+    `!headerBuffer` check and the invalid-handle check through `goto fail`
+    shares their return-0 epilogue (the explicit `xor eax,eax` included) and
+    removes one duplicated return block. The source keeps the first
+    `if (!m_opened) return 0;` as a plain return, so VC6 lays out the fail
+    label block after the invalid-handle check (at the last `goto` site) rather
+    than at the reference's first-return-block position; the remaining row
+    difference is that block-placement / branch-target layout only, with the
+    same instruction set and behavior.
 
 ## Audit notes
 
