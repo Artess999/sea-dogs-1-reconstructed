@@ -339,22 +339,22 @@ int PLAYER::TakeGoods(const char *name, int count)
 {
     if (m_goodsNames)
     {
-        for (int goodsIndex = 0; goodsIndex < 0x80; ++goodsIndex)
+        int index = 0;
+        for (int offset = 0; offset < 4096; offset += 32, ++index)
         {
-            const char *entry = m_goodsNames + goodsIndex * 32;
-            if (!entry)
+            if (!(m_goodsNames + offset))
                 return 0;
-            if (!_strcmpi(name, entry))
+            if (!_strcmpi(name, m_goodsNames + offset))
             {
-                if (goodsIndex < 0 || goodsIndex >= 0x80)
+                if (index < 0 || index >= 0x80)
                     return 0;
-                int have = m_ship.m_goods[goodsIndex];
+                int have = m_ship.m_goods[index];
                 if (have >= count)
                 {
-                    m_ship.m_goods[goodsIndex] = have - count;
+                    m_ship.m_goods[index] = have - count;
                     return count;
                 }
-                m_ship.m_goods[goodsIndex] = 0;
+                m_ship.m_goods[index] = 0;
                 return have;
             }
         }

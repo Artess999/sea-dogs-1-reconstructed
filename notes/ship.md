@@ -167,8 +167,8 @@ Reverse-engineered layout:
   texture/entry events), CreateEntity/~SHIP (factory/dtor order).
 - **a_core/a_base/z_vec**: ResolveText exact 100%; GetField/FindRecord
   rewritten as direct loops to 100%; SHIP_BASE ctor to 100%; IsMode switch
-  to 100%; TakeGoods/UpdateExperience/ApplyDamage/UpdateExperienceFor retained with
-  their implemented logic; FindDelimiter structured without goto/LABEL_*.
+  to 100%; TakeGoods exact 100%; UpdateExperience/ApplyDamage/UpdateExperienceFor
+  retained with their implemented logic; FindDelimiter structured without goto/LABEL_*.
 
 ## Pass 3 source-shape refinements (current)
 
@@ -186,6 +186,10 @@ Reverse-engineered layout:
   stays in `edi` across both calls. Row is effective 100% (raw 99.69%; only the
   `m_waveDrift.z` store scheduling position differs). `VecDivide` now copies
   through a local `CVECTOR` as in the reference, `33.33% -> 100%`.
+- **PLAYER::TakeGoods (0x10003590)**: 100%. Uses the reference offset/index loop
+  (`offset = 0; offset < 4096; offset += 32, ++index`) with a direct
+  `m_goodsNames + offset` null test and `_strcmpi` argument, so VC6 emits the
+  reference `mov eax,[ebx+0xa58]; add eax,esi; test eax,eax` sequence.
 - **SHIP_PATH / SHIP_IDF / PLAYER helpers**: `SHIP_PATH::~SHIP_PATH` moved
   out of line so `delete m_path` emits the reference destructor call
   (`SHIP::~SHIP` `87.80% -> 98.80%`); `SHIP_PATH::SHIP_PATH` uses the
@@ -220,7 +224,6 @@ as an excuse to omit logic.
 | 0x10002c20 | SHIP_FindDelimiter | 45.45% | semantics complete; reference uses a pointer-mutating single-exit match loop, our clean structured loops differ in branch/local shape |
 | 0x10002dd0 | SHIP_PATH::ResolveIni | 53.38% | full substitution/INI loop/copy logic present; reference spills `this` and uses a different key-copy register/branch layout |
 | 0x10002fd0 | SHIP_IDF::`scalar deleting destructor' | 37.50% | body matches destructor semantics, but VC6 emits a call to out-of-line `~SHIP_IDF` (100%) instead of duplicating it; inline header destructor made this row 100% but eliminated the standalone destructor row and altered `SHIP::~SHIP`, so out-of-line is kept |
-| 0x10003590 | PLAYER::TakeGoods | 94.34% | loop/null/range/goods branches present; register/loop shape differs |
 | 0x10003620 | PLAYER::UpdateExperience | 53.40% | calendar/rank/reputation logic present; VC6 peeled/constant-folded the first step and reordered the reputation branch layout |
 | 0x10003780 | PLAYER::ApplyDamage | 62.34% | all hull/crew/type-2/clamp/ratio/return branches present; source-shape/register order differs |
 | 0x100038e0 | CreateEntity | 39.15% | `new SHIP()` expands all constructor fields; inlined constructor register/stack setup differs from the reference's `operator new`/ctor sequence |
