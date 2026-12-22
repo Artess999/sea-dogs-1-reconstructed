@@ -799,12 +799,22 @@ differences are compiler tie-breaks and implementation-detail residues.
   registers, operands and branches match. Compiler-source check: frame layout
   (`stack_frame_layout_pass`) runs before scheduling and late stack-temp
   forwarding, and `pack_stack_slots`/`sort_stack_slots_by_density` order locals
-  by `refs * 1000 / size` once local bytes exceed `0x80`; the two 4-byte,
-  2-reference slots tie at density 500. Clean source-shape variants that keep
-  the exact instruction stream (named/const aliases for the width and primary
-  slot, viewport field/order forms, loop forms, descriptor/hwDesc field order)
-  leave that tie unchanged. Reference strings do not name `ResetDirect3D` or its
-  parameters, so `width`/`height` remain the canonical names.
+  by `refs * 1000 / size` once local bytes exceed `0x80`; all other slots sort
+  by their distinct densities (`s10` 2750, `s14` 1000, `caps` 875, `gamma` 750,
+  `vp` 295, `zpf` 250, `desc` 201, `pf` 187, `fx` 90, `clearFx` 30, `hwDesc` 19,
+  `swDesc` 15), while the two 4-byte, 2-reference slots tie at density 500.
+  `sort_stack_slots_by_density` is non-stable: an initial `[gamma, primary,
+  width]` sorts to `[gamma, width, primary]` (ours), whereas the reference's
+  `[gamma, primary, width]` requires the opposite initial order. Clean
+  source-shape variants that keep the exact instruction stream (named/const
+  aliases for the width and primary slot, viewport/descriptor/hwDesc
+  field-order permutations, condition/cast/commutative rewrites, statement
+  permutations, scoped `hr`, hoisted declarations, separate/reused struct locals,
+  pointer aliases) either compile byte-identical or change the instruction
+  stream, never swapping only the two slot operands. A 2026-12-22 recheck
+  confirmed functional identity against the IDA/Ghidra dumps and verified that
+  no reference string names `ResetDirect3D` or its parameters; `width`/`height`
+  remain the canonical names.
 - **Function accuracy 81.62%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
