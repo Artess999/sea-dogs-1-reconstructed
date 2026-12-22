@@ -548,8 +548,8 @@ void STATUS_FONT::ClipBlit(dword surface, RECT *srcRect, RECT *dstRect)
 }
 
 // 0x10012280
-long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surface, int x, int y, char flags,
-                             char flags2, COLORREF color, char *fmt, ...)
+long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
+                             COLORREF color, char *fmt, ...)
 {
     LONG result;
     LONG fontId;

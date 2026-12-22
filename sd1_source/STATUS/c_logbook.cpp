@@ -340,7 +340,7 @@ dword CLogBook::Realize()
                     if (i == 1)
                         continue;
                     STATUS_DrawText(g_uiFont, m_labels[i].m_fontName, m_labels[i].m_fontSize, m_canvasSurface,
-                                    m_labels[i].m_x, m_labels[i].m_y, (char)m_labels[i].m_flags, 0, m_labels[i].m_color,
+                                    m_labels[i].m_x, m_labels[i].m_y, m_labels[i].m_flags, 0, m_labels[i].m_color,
                                     texts[flags[i]]);
                 }
             }

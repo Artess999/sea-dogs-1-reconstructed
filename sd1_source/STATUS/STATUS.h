@@ -717,7 +717,7 @@ int __fastcall BlitImageRects(int surface, int image, RECT *src, RECT *dst, int 
 int __fastcall DrawImageRect(int image, int dx, int dy, int flag);
 void __fastcall DrawImageRaw(int surface, int image, RECT *dst, RECT *src, int flag);
 
-long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surface, int x, int y, char flags,
-                             char flags2, COLORREF color, char *fmt, ...);
+long __cdecl STATUS_DrawText(STATUS_FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
+                             COLORREF color, char *fmt, ...);
 
 #endif

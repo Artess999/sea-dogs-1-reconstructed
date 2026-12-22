@@ -403,8 +403,8 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
         drawY -= desc->m_rect.bottom;
     OffsetRect(&desc->m_rect, drawX, drawY);
     if (drawNow)
-        STATUS_DrawText(g_uiFont, desc->m_fontName, desc->m_fontSize, surface, desc->m_x, desc->m_y, (char)flags,
-                        (char)textFlags, desc->m_color, desc->m_text);
+        STATUS_DrawText(g_uiFont, desc->m_fontName, desc->m_fontSize, surface, desc->m_x, desc->m_y, flags, textFlags,
+                        desc->m_color, desc->m_text);
     g_uiFont->m_hasAvg = 0;
     return 1;
 }

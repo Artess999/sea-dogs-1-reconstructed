@@ -371,16 +371,16 @@ void CSShip::DrawInfo()
         BlitImage(m_canvasSurface, m_weapons[selectedWeapon].m_image, &m_cannonRect, 0, 0, 0);
 
         STATUS_DrawText(g_uiFont, m_editChar->m_fontName, m_editChar->m_fontSize, m_canvasSurface, m_labelGunports.m_x,
-                        m_labelGunports.m_y, (char)m_labelGunports.m_flags, 0, m_labelGunports.m_color,
-                        g_strFormatInt_58, backCannons + 2 * deckCannons);
+                        m_labelGunports.m_y, m_labelGunports.m_flags, 0, m_labelGunports.m_color, g_strFormatInt_58,
+                        backCannons + 2 * deckCannons);
         STATUS_DrawText(g_uiFont, m_editChar->m_fontName, m_editChar->m_fontSize, m_canvasSurface, m_labelBoard.m_x,
-                        m_labelBoard.m_y, (char)m_labelBoard.m_flags, 0, m_labelBoard.m_color, g_strFormatIntPlusInt,
+                        m_labelBoard.m_y, m_labelBoard.m_flags, 0, m_labelBoard.m_color, g_strFormatIntPlusInt,
                         deckCannons, deckCannons);
         STATUS_DrawText(g_uiFont, m_editChar->m_fontName, m_editChar->m_fontSize, m_canvasSurface, m_labelStern.m_x,
-                        m_labelStern.m_y, (char)m_labelStern.m_flags, 0, m_labelStern.m_color, g_strFormatInt_59,
+                        m_labelStern.m_y, m_labelStern.m_flags, 0, m_labelStern.m_color, g_strFormatInt_59,
                         backCannons);
         STATUS_DrawText(g_uiFont, m_editChar->m_fontName, m_editChar->m_fontSize, m_canvasSurface,
-                        m_labelCaliberSet.m_x, m_labelCaliberSet.m_y, (char)m_labelCaliberSet.m_flags, 0,
+                        m_labelCaliberSet.m_x, m_labelCaliberSet.m_y, m_labelCaliberSet.m_flags, 0,
                         m_labelCaliberSet.m_color, g_strFormatInt_60, g_data->m_cannons[selectedWeapon].m_params[0]);
 
         int caliberAllowed = 12;
@@ -389,16 +389,16 @@ void CSShip::DrawInfo()
         if (ship->m_weaponType & 4)
             caliberAllowed = 24;
         STATUS_DrawText(g_uiFont, m_editChar->m_fontName, m_editChar->m_fontSize, m_canvasSurface,
-                        m_labelCaliberAllowed.m_x, m_labelCaliberAllowed.m_y, (char)m_labelCaliberAllowed.m_flags, 0,
+                        m_labelCaliberAllowed.m_x, m_labelCaliberAllowed.m_y, m_labelCaliberAllowed.m_flags, 0,
                         m_labelCaliberAllowed.m_color, g_strFormatInt_61, caliberAllowed);
         STATUS_DrawText(g_uiFont, m_editChar->m_fontName, m_editChar->m_fontSize, m_canvasSurface,
-                        m_labelShotweight.m_x, m_labelShotweight.m_y, (char)m_labelShotweight.m_flags, 0,
+                        m_labelShotweight.m_x, m_labelShotweight.m_y, m_labelShotweight.m_flags, 0,
                         m_labelShotweight.m_color, g_strFormatInt_62, g_data->m_cannons[selectedWeapon].m_params[0]);
         STATUS_DrawText(g_uiFont, m_editChar->m_fontName, m_editChar->m_fontSize, m_canvasSurface, m_labelFirerange.m_x,
-                        m_labelFirerange.m_y, (char)m_labelFirerange.m_flags, 0, m_labelFirerange.m_color,
-                        g_strFormatInt_63, g_data->m_cannons[selectedWeapon].m_params[1]);
+                        m_labelFirerange.m_y, m_labelFirerange.m_flags, 0, m_labelFirerange.m_color, g_strFormatInt_63,
+                        g_data->m_cannons[selectedWeapon].m_params[1]);
         STATUS_DrawText(g_uiFont, m_editChar->m_fontName, m_editChar->m_fontSize, m_canvasSurface,
-                        m_labelReloadrate.m_x, m_labelReloadrate.m_y, (char)m_labelReloadrate.m_flags, 0,
+                        m_labelReloadrate.m_x, m_labelReloadrate.m_y, m_labelReloadrate.m_flags, 0,
                         m_labelReloadrate.m_color, g_strFormatInt_64, m_weapons[selectedWeapon].m_reloadtime);
     }
     catch (int errorCode)
