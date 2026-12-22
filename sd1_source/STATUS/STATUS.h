@@ -517,7 +517,7 @@ public:
     byte pad_9E54[0x40];             // +0x9E54 .. +0x9E93
     CEdit *m_editPage1;              // +0x9E94
     CEdit *m_editPage2;              // +0x9E98
-    char *m_lines[16384];            // +0x9E9C .. +0x19E9B
+    char *m_lines[16385];            // +0x9E9C .. +0x19E9F
     int m_lineCount;                 // +0x19EA0
     int m_firstLine;                 // +0x19EA4
     int m_currentQuest;              // +0x19EA8
