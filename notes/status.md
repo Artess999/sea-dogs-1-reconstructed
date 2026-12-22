@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-22; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **83.95%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **83.96%**;
 `datacmp` **1077 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **83.95%**, Progress **83.95%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 106 rows raw 100%, 135 rows below 100% |
+| `reccmp --nolib` | Accuracy **83.96%**, Progress **83.96%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 107 rows raw 100%, 134 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1077 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -177,6 +177,16 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `GetSpriteRect(image, &src)`, `OffsetRect(rect, dx, dy)`,
   `ClipScreenRects(&src, rect)`, `DrawSpriteBlend(0, surface, image, rect,
   &src, flag)`.
+- **CSStuff::Realize (0x1000d7b0) exact and naming/REA recheck:** REA IDA/Ghidra
+  bodies confirm every branch, call, field and SEH handler; the canonical
+  `CSStuff::Realize()` log string anchors the method name/signature. The
+  remaining diffs were source shape: `if (repScore < 0) ... else ...` (reference
+  branch direction), and adding 3 to `repIndex` before `STATUS_CreateLabel`
+  followed by `m_reputationText[repIndex]` (reference `add edi,3` before the
+  call and `shl edi,7`/base `+0xeaac` after it, instead of folding `+3*0x80`
+  into the displacement). All used identifiers rechecked as semantic; no
+  `ref` string names were renamed. Local names are kept because `/Od` local
+  frame ordering is name-hash sensitive; row is now `100%`.
 - **BlitRect (0x10013400) exact and naming recheck:** the accepted branch
   returns `DrawSpriteBlend` directly; the rejected-handle path has no explicit
   return value in the reference (C4715 expected, EAX left untouched) rather

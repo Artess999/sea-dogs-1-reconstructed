@@ -614,18 +614,19 @@ dword CSStuff::Realize()
 
             int repScore = PlayerView(g_player)->m_reputationScore;
             int repIndex;
-            if (repScore >= 0)
-                repIndex = (repScore + 5) / 10;
-            else
+            if (repScore < 0)
                 repIndex = (repScore - 5) / 10;
+            else
+                repIndex = (repScore + 5) / 10;
             if (repIndex < -3)
                 repIndex = -3;
             else if (repIndex > 3)
                 repIndex = 3;
 
+            repIndex += 3;
             STATUS_CreateLabel(g_strSStuff_96, g_strKeyReputation, m_canvasSurface, &label, 0, 0, 1, 0);
             STATUS_DrawText(g_uiFont, label.m_fontName, label.m_fontSize, m_canvasSurface, label.m_x, label.m_y,
-                            (char)label.m_flags, 1, label.m_color, label.m_text, m_reputationText[repIndex + 3]);
+                            (char)label.m_flags, 1, label.m_color, label.m_text, m_reputationText[repIndex]);
 
             DrawOfficers();
             m_rebuild = 0;
