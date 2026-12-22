@@ -1139,11 +1139,9 @@ int DIALOG_TERMINAL::SelectLink(int, int linkIndex)
     }
     if (!linkFound)
     {
-        VAPI_DISPATCH_OBJECT *dispatch = (VAPI_DISPATCH_OBJECT *)m_api;
-        dword dialogId = m_dialogId;
         m_slideState = -1;
         m_slideDuration = 500;
-        VAPI_SEND_COMMAND_OF(dispatch)(m_api, 2010, m_api->GetSelectedEntityId(), m_id, g_strFormatLong_5, dialogId);
+        m_api->Send_Command(2010, m_api->GetSelectedEntityId(), m_id, g_strFormatLong_5, m_dialogId);
         VAPI_SEND_MESSAGE_OF(m_event)(m_event, 2010, 5, m_id, (char *)linkFound);
         VAPI_SEND_MESSAGE_OF(m_api)(m_api, 32, linkFound, m_id, (char *)linkFound);
         VAPI_SEND_MESSAGE_OF(m_event)(m_event, 32, 5, m_id, (char *)linkFound);

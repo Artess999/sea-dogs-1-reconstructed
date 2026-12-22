@@ -1,20 +1,20 @@
 # DIALOG_TERMINAL reconstruction
 
-## Result (third pass)
+## Result
 
 - Toolchain fingerprint: SP3 (`0x0b/8447` on all five module objects), 5 source TUs.
   Fingerprint verdict remains `LIB-DIFF` (ref-only Rich entry `0xc1c7b`), as in the
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 90.31% / Progress 90.31%**, Implemented **100.00% (50/50)**.
-- 31 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
-- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa3a2 bytes on both sides`.
+- reccmp (nolib): **Accuracy 90.38% / Progress 90.38%**, Implemented **100.00% (50/50)**.
+- 32 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
+- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa3e2 bytes on both sides`.
 - datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
 - vtable: 4 vtables found, 100% match.
 - Commit history: first pass `98148e7` (82.00%), second pass `721783b` (86.45%),
-  this pass raises it to 90.24%.
+  third pass to 90.31%, plus `SelectLink` 96.39 -> 100.00% (90.38%).
 - Target still IN PROGRESS until reccmp closure; all remaining rows are VC6
   register-allocation / FP conversion / scheduling tie-breaks (all calls, slots,
   branches, constants and offsets are implemented).
@@ -50,11 +50,10 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
   `Send_Event_For_Reply` at +0xBC are reached through the
   `VAPI_SEND_COMMAND_OF` / `VAPI_SEND_MESSAGE_OF` macros, and
   `VAPI::GetSelectedEntityId()` at +0x108 supplies the selected target id.
-- `SelectLink`: cache the dispatch object
-  (`VAPI_DISPATCH_OBJECT *dispatch = (VAPI_DISPATCH_OBJECT *)m_api`), call
-  `VAPI_SEND_COMMAND_OF(dispatch)` / `VAPI_SEND_MESSAGE_OF`, and keep the dialog
-  id in a named local so the first argument loads land in the reference
-  registers; 84.21 -> 96.39.
+- `SelectLink`: call `m_api->Send_Command(2010, m_api->GetSelectedEntityId(), m_id,
+  g_strFormatLong_5, m_dialogId)` directly with the dialog id and selected-entity
+  call inline; 96.39 -> 100.00. The earlier dispatch-object/dialog-id locals only
+  left a register copy and swapped first-argument loads.
 - `ProcessMessage(LPBYTE)`: use `VAPI_SEND_MESSAGE_OF(m_event)` /
   `VAPI_SEND_COMMAND_OF` in cases 8 and 2; 66.87 -> 85.58.
 - `ProcessMessage(DWORD,DWORD,DWORD)`: keep LOWORD/HIWORD in named `x`/`y`
@@ -144,7 +143,6 @@ Tried and reverted (did not improve instruction match):
 | 0x10002c50 | DIALOG_TERMINAL::UpdateSlide | 82.79% | `fimul/fidiv` vs `fild/fmul` instruction selection and FPU scheduling |
 | 0x10002de0 | DIALOG_TERMINAL::Execute | 76.92% | register allocation/order in scroll step branches |
 | 0x10002f70 | DIALOG_TERMINAL::LoadDialog | 75.86% | reference 0x99c frame vs 0x108 (unused 0x894 local area in reference, uninitialized m_nodeCount read), stack offsets |
-| 0x10003190 | DIALOG_TERMINAL::SelectLink | 96.39% | one first-argument load order swap (`dialogId` vs `m_api`) |
 | 0x10003300 | DIALOG_TERMINAL::ProcessMessage(DWORD,DWORD,DWORD) | 85.20% | block offsets from differing case block lengths; point register swap |
 | 0x10003700 | DIALOG_TERMINAL::WrapText | 89.14% | loop-header count/used register init, char-range branch sequence, shared branch offsets |
 | 0x10003a70 | DT_TEXT::LoadFile | 95.22% | tail loop branch layout / shared return epilogues |
