@@ -420,27 +420,23 @@ void MAP_UI_MANAGER::UiAdd(void *windowPtr)
     for (i = 0; i < count; ++i)
     {
         if (widgets[i] == widget)
-            break;
+        {
+            for (int j = i - 1; j >= 0; --j)
+                widgets[j + 1] = widgets[j];
+            widgets[0] = widget;
+            active = 0;
+            pressed = 0;
+            return;
+        }
     }
-    if (i == count)
-    {
-        for (int j = count - 1; j >= 0; --j)
-            widgets[j + 1] = widgets[j];
-        int old = count;
-        widgets[0] = widget;
-        count = old + 1;
-        widget->Start();
-        active = 0;
-        pressed = 0;
-    }
-    else
-    {
-        for (int j = i - 1; j >= 0; --j)
-            widgets[j + 1] = widgets[j];
-        widgets[0] = widget;
-        active = 0;
-        pressed = 0;
-    }
+    for (int j = count - 1; j >= 0; --j)
+        widgets[j + 1] = widgets[j];
+    int old = count;
+    widgets[0] = widget;
+    count = old + 1;
+    widget->Start();
+    active = 0;
+    pressed = 0;
 }
 
 int MAP_UI_MANAGER::UiRemove(void *windowPtr)
