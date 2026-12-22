@@ -291,9 +291,9 @@ void __fastcall TWN_WindowEditNotify(TWN_TEXTPANEL *edit, TWN_WINDOW *win)
     win->m_redraw = 1;
     TWN_BlitScaled(win->m_screenSurface, win->m_backgroundSurface, &edit->m_rect, 0, 0, 0);
     int top = edit->m_rect.top;
-    int lineHeight = 0;
+    int lineHeight;
     g_townFont->MeasureText(edit->m_fontName, edit->m_fontSize, 1, g_strSampleText, 0, &lineHeight);
-    int yOffset = (int)((edit->m_rect.bottom - edit->m_lineCount * lineHeight - top) * 0.5f);
+    int yOffset = (int)((edit->m_rect.bottom - edit->m_lineCount * lineHeight - edit->m_rect.top) * 0.5f);
     for (int lineIndex = edit->m_topLine; lineIndex < edit->m_topLine + edit->m_visibleLines; ++lineIndex)
     {
         if (lineIndex < edit->m_lineCount)

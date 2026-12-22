@@ -66,11 +66,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1865a bytes on both sides` |
-| reccmp Accuracy | **86.91%** |
-| reccmp Progress | **86.91%** |
+| reccmp Accuracy | **86.97%** |
+| reccmp Progress | **86.97%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 130 of 210 (80 rows below 100%, 46 below 70%) |
+| perfect function rows | 131 of 210 (79 rows below 100%, 46 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **860 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -461,3 +461,19 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - `TWN_EDITBOX::Reset` is now **100.00%**; re-measured TOWN Accuracy/Progress
   **86.91% / 86.91%**, Implemented 210/210, perfect function rows 130/210,
   `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%.
+
+## `TWN_WindowEditNotify` exact match (2026-12-22)
+
+- REA IDA disassembly `0x10002070` matches the shared `RansackWindowEditNotify`
+  shape: the reference keeps an uninitialized `lineHeight` output local (no
+  zero store before `MeasureText`), reloads `edit->m_rect.top` for the
+  vertical-centering expression while keeping the initial `top` snapshot for
+  the per-line draw loop, and stores the snapshot at the stack slot next to
+  `lineHeight`. Our `int lineHeight = 0;` and use of the `top` snapshot in
+  `yOffset` instead forced VC6 to keep `top` in `edi`, omit the field reload,
+  and place the locals at different stack offsets.
+- Removing the zero initializer and using `edit->m_rect.top` directly in the
+  `yOffset` expression restored the reference instruction sequence.
+  `TWN_WindowEditNotify` is now **100.00%**; re-measured TOWN
+  Accuracy/Progress **86.97% / 86.97%**, Implemented 210/210, perfect function
+  rows 131/210.
