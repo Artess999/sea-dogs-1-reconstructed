@@ -1161,13 +1161,12 @@ void SERVER::ProcessSystemMessages()
 
         for (int k = 0; k < m_coreCount; ++k)
         {
-            LAYER *core = m_cores[k];
-            if (!core)
+            if (!m_cores[k])
                 continue;
-            if (core->m_layerMode == 3 || core->m_layerMode == 1)
+            if (m_cores[k]->m_shareMode == 3 || m_cores[k]->m_shareMode == 1)
                 continue;
             for (int m = 0; m < m_eventCount; ++m)
-                core->ProcessInput(m_events[m].message, m_events[m].wParam, m_events[m].lParam);
+                m_cores[k]->ProcessInput(m_events[m].message, m_events[m].wParam, m_events[m].lParam);
         }
 
         m_eventCount = 0;

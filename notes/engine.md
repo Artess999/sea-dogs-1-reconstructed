@@ -681,13 +681,25 @@ differences are compiler tie-breaks and implementation-detail residues.
   name and the `m_currentSlot`/`m_currentServiceId` scan-state fields remain.
   Accuracy/Progress is **81.39%**, Implemented **541/541**, 13/13 vtables
   100%, `.text` parity `0x2af0a`.
+- `SERVER::ProcessSystemMessages` (`0x420D80`) now matches 100% (was 81.56%).
+  REA (`0x420D80`..`0x420EF9`) exposed a functional naming error in the core
+  loop: the reference reads `[core+0xBD9C]` (`m_shareMode`, checked for 3/1),
+  not `m_layerMode` (`+0x3D44`). The source now accesses `m_cores[k]` directly
+  instead of keeping a `LAYER *core` local, which restores the reference
+  register allocation (`ebx` outer index, `edi` inner index, reload of
+  `m_cores[k]` for the `ProcessInput` call) and removes the extra 4-byte
+  spill frame (`sub esp, 0xc`). Naming recheck: the reference trace string
+  `SERVER::ProcessSystemMessages()` confirms the function name; the method
+  has no parameters; `m_shareMode` is the canonical field at `+0xBD9C`.
+  Accuracy/Progress is **81.42%**, Implemented **541/541**, 13/13 vtables
+  100%, `.text` parity `0x2af0a`.
 
 ## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX /Ow`, default ICF)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.39%**, Progress **81.39%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 360 of 554 total rows (347 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **81.42%**, Progress **81.42%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 361 of 554 total rows (348 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
