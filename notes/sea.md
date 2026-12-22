@@ -5,9 +5,9 @@ catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **15 variables / 0 issues**;
 `verexp` empty; all **3 vtables 100%**; PE structural audit clean in the
 module code range. Nineteen function rows are raw 1.0; five rows are open
-source-form/scheduling/register-allocation residues, and two of those
-(`SEA::Init`, `SEA::WaveHeight`) are effective 100%. No raw pointer
-arithmetic, dummy variables, volatility, inline assembly, cast chains or
+source-form/scheduling/register-allocation residues, and three of those
+(`SEA::Init`, `SEA::Execute`, `SEA::WaveHeight`) are effective 100%. No raw
+pointer arithmetic, dummy variables, volatility, inline assembly, cast chains or
 `COMMON_H` edits were added. `SEA::Realize` uses the reference `float probe;
 float out[6]` trace outputs (as in the other trace callers) instead of the
 earlier separate trace-hit model.
@@ -16,18 +16,18 @@ earlier separate trace-hit model.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.52%**, Progress **96.52%**, Implemented **100.00% (24 / 24)** (raw sum 23.122349, effective sum 23.164463) |
-| exact rows | **19 / 24** function rows at raw 1.0 + **3 / 3** vtables at 100% (22 / 27 JSON rows; `SEA::Init` raw `0.99492` and `SEA::WaveHeight` raw `0.96296` display as `100.00%*`); 5 raw open rows listed below |
+| `reccmp --nolib` | Accuracy **97.24%**, Progress **97.24%**, Implemented **100.00% (24 / 24)** (raw sum 23.289597, effective sum 23.338679) |
+| exact rows | **19 / 24** function rows at raw 1.0 + **3 / 3** vtables at 100% (22 / 27 JSON rows; `SEA::Init` raw `0.99492`, `SEA::Execute` raw `0.99303` and `SEA::WaveHeight` raw `0.96296` display as `100.00%*`); 5 raw open rows listed below |
 | `reccmp-datacmp --all --verbose` | **15 variables, 0 issues** (all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `SEA_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `SEA` `0x1000a0f0` |
-| `.text` | ref **`0x8702`**, accepted/analysis **`0x86b2`** (-`0x50`); analysis parity `.text 0x86b2 bytes on both sides` |
+| `.text` | ref **`0x8702`**, accepted/analysis **`0x86a2`** (-`0x60`); analysis parity `.text 0x86a2 bytes on both sides` |
 | `.rdata` | ref **`0xa4c`**, accepted **`0xa4c`**, analysis **`0xa5c`** (+`0x10` debug-directory shift) |
 | `.data` | ref **`0x2160`**, accepted/analysis **`0x2120`** (BSS/CRT closure shift; data matches by name via `datacmp`) |
 | `.reloc` | ref **`0x8e0`**, ours **`0x8a0`** |
 | toolchain | VS6 SP3 (`0x0b/8447` module objects x3) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`COMPILER-MATCH`** (all 7 entries identical, 0 ref-only/ours-only) |
 | target row | `tools/recon/targets.json`: DLL `sea.dll`, `libs` `[]`, `/Ow`; three translating units keep the reference 3 Rich module objects |
-| analysis parity | `.text 0x86b2 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target sea`) |
+| analysis parity | `.text 0x86a2 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target sea`) |
 | structure audit | module code range `0x10001000..0x100033c0` = first module `FUNCTION` to first `LIBRARY`: **0** spans. All 47 audit spans are above the module range (first at `0x10003629`; `padding=2578B/29s`, `data=62B/2s`, `code=2024B/4s`, `unclassified=720B/12s`); `structure_only_strong` empty, only weak outside-IDA start `0x10008f98` (0 strong). `blindspots`: 36 annotated at start, 0 interior only, 202 blind procedures (CRT/library), `gap-unexplained: 2 (0 with non-padding bytes)`, Ghidra 144 procedures / 142 same-start / 96 IDA-only / 0 Ghidra-only |
 | catalogue | `ref_inventory --check-catalogue`: **24 module bodies, all marked, no missing body**; annotation has **24 FUNCTION**, **12 LIBRARY**, **15 GLOBAL**, **3 VTABLE** markers; `annotations_lint.py` clean (exit 0) |
 
@@ -74,7 +74,7 @@ The class hierarchy matches the reference vtables and slots:
 | 0x10001530 | `SEA::GetSaved` | `?GetSaved@SEA@@UAEKXZ` | 100 |
 | 0x10001540 | `SEA` scalar deleting destructor | `??_GSEA@@UAEPAXI@Z` | 100 |
 | 0x100015c0 | `SEA::Realize`: trace/camera/wave mesh generation, colors, service writes | `?Realize@SEA@@UAEJKJ@Z` | 51.83 |
-| 0x10002830 | `SEA::Execute`: coordinator state/config/island/direction sync | `?Execute@SEA@@UAEKK@Z` | 82.58 |
+| 0x10002830 | `SEA::Execute`: coordinator state/config/island/direction sync | `?Execute@SEA@@UAEKK@Z` | 99.30* |
 | 0x10002c50 | `SEA::BuildWaveTables`: sum tables, normalise coefficients | `?BuildWaveTables@SEA@@QAEXXZ` | 82.03 |
 | 0x10002e70 | `SEA::GenerateCosTable`: 1024-entry cosine table | `?GenerateCosTable@SEA@@QAEXXZ` | 100 |
 | 0x10002f60 | `SEA::WaveHeight`: phase-interpolated wave height | `?WaveHeight@SEA@@UAEMMM@Z` | 96.30 |
@@ -132,7 +132,8 @@ Rich `COMPILER-MATCH` fingerprint.
 All five raw-open rows are complete functionally: every reference call,
 branch handler and store has a recompiled counterpart; only source-form
 scheduling, register choice, stack-slot layout or one global-layout symbol
-name differ. `SEA::Init` and `SEA::WaveHeight` are effective 100% (`100.00%*`).
+name differ. `SEA::Init`, `SEA::Execute` and `SEA::WaveHeight` are effective
+100% (`100.00%*`).
 
 1. **`SEA::Init` 99.49* (effective 100.00%)** - all 13 calls and every
    store/value match (including the `99999.0f` vector constants and both init
@@ -156,9 +157,15 @@ name differ. `SEA::Init` and `SEA::WaveHeight` are effective 100% (`100.00%*`).
    phase-wrap `val` kept in x87; diffuse/specular packing register roles).
    Every call, branch and field access is present and matched.
 
-3. **`SEA::Execute` 82.58** - all 23 calls match. Remaining differences are
-   scheduling around the initial state reads, island-origin stores and the
-   normalised direction dot product (`fdiv` vs `fdivr` operand order).
+3. **`SEA::Execute` 99.30* (effective 100.00%)** - all 23 calls, every
+   branch and store match. Assigning the signed coordinator int reads
+   (`GetInt(9)`, `GetInt(6)`) to `int` locals gives the reference `fild
+   dword` conversion shape, and storing the normalised direction components
+   in a local `SEA_VEC3 dir` gives the reference `fdiv`/`fstp` layout instead
+   of forward-substituting the components into the dot product. The only
+   remaining raw difference is one VC6 x87 commutative tie-break in the last
+   dot-product term: our `sunDir.x` load followed by `fmul dir.x` swaps the
+   reference's `dir.x` load followed by `fmul sunDir.x`.
 
 4. **`SEA::BuildWaveTables` 82.03** - the count `n = count + 1` loop,
    `j <= count` / `inner >= 1` guards, outer countdown `while (--outer != 0)`

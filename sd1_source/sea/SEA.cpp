@@ -349,11 +349,13 @@ dword SEA::Execute(dword delta)
         m_seaAmplitude = amplitude;
 
         m_waterTransparency = coordinator->GetFloat(8);
-        unk_381D8 = (float)coordinator->GetInt(9);
+        int ambientLevel = coordinator->GetInt(9);
+        unk_381D8 = (float)ambientLevel;
 
         int skyColor = coordinator->GetInt(4);
         int skySpecular = coordinator->GetInt(5);
-        m_skyBrightArea = (float)coordinator->GetInt(6);
+        int skyBrightness = coordinator->GetInt(6);
+        m_skyBrightArea = (float)skyBrightness;
         m_skyColor = SEA_VEC3((float)(skyColor >> 16), (float)((skyColor >> 8) & 0xFF), (float)(skyColor & 0xFF));
         m_skySpecular =
             SEA_VEC3((float)(skySpecular >> 16), (float)((skySpecular >> 8) & 0xFF), (float)(skySpecular & 0xFF));
@@ -409,10 +411,11 @@ dword SEA::Execute(dword delta)
         coordinator->GetVec3(1, (VEC3 *)sunDir.v);
 
         float length = (float)sqrt(m_sunDir.x * m_sunDir.x + m_sunDir.y * m_sunDir.y + m_sunDir.z * m_sunDir.z);
-        float dirX = m_sunDir.x / length;
-        float dirY = m_sunDir.y / length;
-        float dirZ = m_sunDir.z / length;
-        float alignment = sunDir.z * dirZ + sunDir.y * dirY + sunDir.x * dirX;
+        SEA_VEC3 dir;
+        dir.x = m_sunDir.x / length;
+        dir.y = m_sunDir.y / length;
+        dir.z = m_sunDir.z / length;
+        float alignment = sunDir.z * dir.z + sunDir.y * dir.y + sunDir.x * dir.x;
         if (alignment < 0.95f)
         {
             m_islandRow = 0;
