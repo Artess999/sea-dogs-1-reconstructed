@@ -69,15 +69,10 @@ void CScrollBar::SetScrollPos(int scrollPos)
     int max = m_scrollMax;
     if (scrollPos > max)
         m_scrollPos = max;
-    int range = max - min;
     int page = m_pageSize;
-    if (range >= page)
-    {
-        int limit = max - page;
-        if (m_scrollPos >= limit)
-            m_scrollPos = limit;
-    }
-    if (range <= page)
+    if (max - min >= page && m_scrollPos >= max - page)
+        m_scrollPos = max - page;
+    if (max - min <= page)
         m_scrollPos = min;
     if (m_scrollPos != old)
         m_dirty = 1;
