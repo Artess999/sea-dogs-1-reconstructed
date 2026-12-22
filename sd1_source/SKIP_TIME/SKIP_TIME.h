@@ -339,7 +339,7 @@ public:
     SERVICE *m_renderService;          // +0x340A0
     SOUND_API *m_soundService;         // +0x340A4
     byte unk_340A8[0x14];              // +0x340A8 .. +0x340BB
-    RECT nodeDesc;                     // +0x340BC .. +0x340CB (sprite size rect)
+    RECT spriteRect;                   // +0x340BC .. +0x340CB (sprite size rect)
     dword lastTick;                    // +0x340CC
     dword unk_3432C;                   // +0x340D0
     dword unk_34330;                   // +0x340D4
@@ -353,8 +353,8 @@ public:
     TEXTURED_SPRITE_FACE faces[5];     // +0x35220 .. +0x352BF
     byte unk_3551C[0x20];              // +0x352C0 .. +0x352DF
     float alpha;                       // +0x352E0 (E+0x3553C)
-    float offset;                      // +0x352E4 (E+0x35540)
-    float offsetBase;                  // +0x352E8 (E+0x35544)
+    float fov;                         // +0x352E4 (E+0x35540)
+    float baseFov;                     // +0x352E8 (E+0x35544)
     float unk_35548;                   // +0x352EC
     int fadeState;                     // +0x352F0 (E+0x3554C)
     dword texture;                     // +0x352F4
@@ -362,8 +362,8 @@ public:
     byte unk_35558[0x10];              // +0x352FC .. +0x3530B
     dword unk_35568;                   // +0x3530C
     float screenWf;                    // +0x35310
-    float alpha1;                      // +0x35314
-    float alpha2;                      // +0x35318
+    float viewportBottom;              // +0x35314
+    float viewportTop;                 // +0x35318
     byte unk_35578[0x10C];             // +0x3531C .. +0x35427
     int width3;                        // +0x35428 (E+0x35684)
     int height3;                       // +0x3542C (E+0x35688)

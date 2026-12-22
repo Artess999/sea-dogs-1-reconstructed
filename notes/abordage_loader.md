@@ -128,16 +128,17 @@ markers.
   The module header uses shared `COMMON_H` types: `ENGINE_CONFIG` for the
   game-info copies, `GAME_ENTITY_VIEW` for `entity1/2`, `PLAYER` for
   `shipData1/2` (`m_ship.m_hullMax`, `m_ship.m_crewCur`,
-  `m_block.m_stats[6]`), `RECT` for `nodeDesc`, and `CAMERA_NODE`
+  `m_block.m_stats[6]`), `RECT` for `spriteRect`, and `CAMERA_NODE`
   (`COMMON_H/engine_views.h`) for camera nodes.
 - `ABORDAGE_LOADER_WORLD` is `0x34C8C` bytes and non-polymorphic; it embeds
   `IDF m_idf` at `+0x000`, then `ships[64]` (+0x222c0),
   `shipCount`/`shipMaxClass`, `cannons[32]`, `nations[5]`, `islands[48]`,
   `officers[16]`, `items[128]`, `skills[32]`, `defaultField[0x40]`,
   `screenW/H`, entity pointers/coordinates, `dx/dy/distance/stopDistance/
-  travelDen`, `VAPI* api/extra`, `nodeApi`, services, `path`, `nodeDesc`,
+  travelDen`, `VAPI* api/extra`, `nodeApi`, services, `path`, `spriteRect`,
   `scaleX/Y`, `shipData1/2`, tick/shade fields, `faces[5]` (+0x34a70),
-  `m_34B30..m_34B3C`, `state`, `texture`, `timer`, `screenWf`, `alpha1/2`,
+  `m_34B30..m_34B3C`, `state`, `texture`, `timer`, `screenWf`, `fov/baseFov`,
+  `viewportBottom/Top`,
   `width3/height3`, `angleOffset`, `navigatorId/navigatorEvent`. Its
   destructor is a 5-byte jmp thunk to the IDF destructor, matching the
   reference vtable/dtor shape.

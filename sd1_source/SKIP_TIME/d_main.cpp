@@ -89,9 +89,9 @@ dword SKIP_TIME::Init(void *api)
     InitFace(&m_world.faces[3], 0x00FFFFFF, 0.0f, (float)m_world.screenHeight, 0.0f, 0.5f, 0.0f, 0.0f, 0xFF000000);
     memcpy(&m_world.faces[4], &m_world.faces[0], sizeof(TEXTURED_SPRITE_FACE));
 
-    memset(&m_world.nodeDesc, 0, sizeof(m_world.nodeDesc));
-    m_world.nodeDesc.right = nodeSize[0];
-    m_world.nodeDesc.bottom = nodeSize[1];
+    memset(&m_world.spriteRect, 0, sizeof(m_world.spriteRect));
+    m_world.spriteRect.right = nodeSize[0];
+    m_world.spriteRect.bottom = nodeSize[1];
 
     m_world.width3 = (int)(m_world.scaleX * g_three);
     m_world.height3 = (int)(m_world.scaleY * g_three);
@@ -104,12 +104,12 @@ dword SKIP_TIME::Init(void *api)
 
     m_world.unk_35568 = 0;
     m_world.screenWf = 1.0f;
-    m_world.alpha2 = 0.0f;
-    m_world.alpha1 = 1.0f;
+    m_world.viewportTop = 0.0f;
+    m_world.viewportBottom = 1.0f;
     m_world.fadeState = 1;
     m_world.fadeTimer = 0.0f;
     m_world.alpha = 1.0f;
-    m_world.offsetBase = 1.2f;
+    m_world.baseFov = 1.2f;
 
     srand((unsigned)GetTickCount());
     m_world.lastTick = GetTickCount();
@@ -423,35 +423,35 @@ dword SKIP_TIME::Execute(dword)
     {
         m_world.shadeLevel = (int)(g_255 - fadeProgress * g_105);
         float fadeAmount = fadeProgress * g_0p15;
-        m_world.alpha2 = fadeAmount;
-        m_world.alpha1 = g_one - fadeAmount;
+        m_world.viewportTop = fadeAmount;
+        m_world.viewportBottom = g_one - fadeAmount;
     }
     else
     {
         m_world.shadeLevel = (int)(fadeProgress * g_105 + g_150);
         float fadeAmount = fadeProgress * g_0p15;
-        m_world.alpha2 = g_0p15 - fadeAmount;
-        m_world.alpha1 = fadeAmount + g_0p85;
+        m_world.viewportTop = g_0p15 - fadeAmount;
+        m_world.viewportBottom = fadeAmount + g_0p85;
     }
 
     m_world.unk_35568 = 0;
     m_world.screenWf = (float)m_world.screenWidth;
-    m_world.alpha2 = (float)m_world.screenHeight * m_world.alpha2;
-    m_world.alpha1 = (float)m_world.screenHeight * m_world.alpha1;
+    m_world.viewportTop = (float)m_world.screenHeight * m_world.viewportTop;
+    m_world.viewportBottom = (float)m_world.screenHeight * m_world.viewportBottom;
 
-    node->m_rect[1] = (int)m_world.alpha2;
-    node->m_rect[3] = (int)m_world.alpha1;
+    node->m_rect[1] = (int)m_world.viewportTop;
+    node->m_rect[3] = (int)m_world.viewportBottom;
     node->m_flags = 1;
 
-    m_world.offset = fadeProgress * g_0p2 * m_world.fadeState + m_world.offsetBase;
-    node->m_fov = m_world.offset;
+    m_world.fov = fadeProgress * g_0p2 * m_world.fadeState + m_world.baseFov;
+    node->m_fov = m_world.fov;
 
     m_world.api->UpdateCamera(0, node);
 
     if (m_world.fadeTimer < g_fadeTime)
         return 1;
 
-    m_world.offsetBase = m_world.offset;
+    m_world.baseFov = m_world.fov;
 
     if (m_world.fadeState == -1)
     {
@@ -474,10 +474,10 @@ dword SKIP_TIME::Execute(dword)
         m_world.fadeState = 0;
         m_world.api->GetGameConfig();
 
-        long nodeHandle = m_world.nodeApi->CreateSprite((RECT *)&m_world.nodeDesc);
+        long nodeHandle = m_world.nodeApi->CreateSprite((RECT *)&m_world.spriteRect);
         m_handle = nodeHandle;
-        m_world.nodeApi->DrawSpriteBlend(0, nodeHandle, (dword)-1, (RECT *)&m_world.nodeDesc, (RECT *)&m_world.nodeDesc,
-                                         0);
+        m_world.nodeApi->DrawSpriteBlend(0, nodeHandle, (dword)-1, (RECT *)&m_world.spriteRect,
+                                         (RECT *)&m_world.spriteRect, 0);
 
         m_world.api->Send_Message(34, 0, 3, 0);
         m_world.api->SetupCursor(2, 0);
@@ -532,7 +532,8 @@ long SKIP_TIME::Realize(dword, long eventId)
         return 1;
     }
 
-    m_world.nodeApi->DrawSpriteBlend(0, (dword)-2, m_handle, (RECT *)&m_world.nodeDesc, (RECT *)&m_world.nodeDesc, 0);
+    m_world.nodeApi->DrawSpriteBlend(0, (dword)-2, m_handle, (RECT *)&m_world.spriteRect, (RECT *)&m_world.spriteRect,
+                                     0);
     return 1;
 }
 

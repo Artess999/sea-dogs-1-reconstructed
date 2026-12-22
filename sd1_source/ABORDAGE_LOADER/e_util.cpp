@@ -50,9 +50,9 @@ void ReleaseNodes()
     g_handleCount = 0;
 }
 
-long __fastcall AllocateNode(void *nodeDesc)
+long __fastcall AllocateNode(void *rect)
 {
-    long handle = g_nodeApi->CreateSprite((RECT *)nodeDesc);
+    long handle = g_nodeApi->CreateSprite((RECT *)rect);
     if (handle >= 0)
     {
         g_handles[g_handleCount] = handle;

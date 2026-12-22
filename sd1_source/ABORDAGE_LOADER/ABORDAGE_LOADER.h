@@ -149,7 +149,7 @@ public:
     byte unk_338E8[0x10];              // +0x338E8 .. +0x338F7
     dword active;                      // +0x338F8
     ABORDAGE_LOADER_PATH *path;        // +0x338FC
-    RECT nodeDesc;                     // +0x33900 .. +0x3390F (sprite size rect)
+    RECT spriteRect;                   // +0x33900 .. +0x3390F (sprite size rect)
     dword lastTick;                    // +0x33910
     dword unk_33914;                   // +0x33914
     dword unk_33918;                   // +0x33918
@@ -166,8 +166,8 @@ public:
     TEXTURED_SPRITE_FACE faces[5];     // +0x34A70 .. +0x34B0F
     byte unk_34B10[0x20];              // +0x34B10 .. +0x34B2F
     float unk_34B30;                   // +0x34B30
-    float m_offset;                    // +0x34B34
-    float m_baseOffset;                // +0x34B38
+    float fov;                         // +0x34B34
+    float baseFov;                     // +0x34B38
     float unk_34B3C;                   // +0x34B3C
     dword fadeState;                   // +0x34B40
     dword texture;                     // +0x34B44
@@ -175,8 +175,8 @@ public:
     byte unk_34DA8[0x10];              // +0x34B4C .. +0x34B5B
     dword unk_34DB8;                   // +0x34B5C
     float screenWf;                    // +0x34B60
-    float alpha1;                      // +0x34B64
-    float alpha2;                      // +0x34B68
+    float viewportBottom;              // +0x34B64
+    float viewportTop;                 // +0x34B68
     byte unk_34DC8[0x10C];             // +0x34B6C .. +0x34C77
     int width3;                        // +0x34C78
     int height3;                       // +0x34C7C
@@ -218,6 +218,6 @@ void __fastcall SetCurrentNode(long handle);
 void __stdcall SetScale(float scaleX, float scaleY);
 BOOL __fastcall GetCursorPoint(LPPOINT cursorPoint);
 void ReleaseNodes();
-long __fastcall AllocateNode(void *nodeDesc);
+long __fastcall AllocateNode(void *rect);
 
 #endif

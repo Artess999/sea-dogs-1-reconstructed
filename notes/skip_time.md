@@ -92,13 +92,13 @@ module body and only `_srand` in the non-module review list.
   `shipLinkCount` `E+0x342E4`, screen width/height `E+0x342E8/EC`,
   api/service pointers `E+0x342F0..350`, node desc `E+0x34318`, last tick
   `E+0x34328`, scaleX/Y `E+0x34334/38` (preserved uninitialized read in
-  `Init`), timer/shade/faces/alpha/offset/state/texture/alpha1/alpha2
+  `Init`), timer/shade/faces/alpha/fov/baseFov/state/texture/viewportTop/viewportBottom
   `E+0x35540..35618`, width3/height3 `E+0x35684/88`, navigator id/event
   `E+0x3568C/90`, target id/ship `E+0x35694/98`, timerInt `E+0x3569C`,
   selection arg/selection `E+0x356A4/A0`).
 - `SKIP_SHIP_DATA`, `SKIP_SHIP_LINK` and `SKIP_ENTITY` remain local partial
   views in `sd1_source/SKIP_TIME/SKIP_TIME.h`; game info uses shared
-  `ENGINE_CONFIG`, `nodeDesc` is `RECT`, camera nodes use shared `CAMERA_NODE`,
+  `ENGINE_CONFIG`, `spriteRect` is `RECT`, camera nodes use shared `CAMERA_NODE`,
   and `TEXTURED_SPRITE_FACE` is shared from `face.h`; no raw pointer
   arithmetic. `CalcAngle` is a single inline helper in `d_main.cpp` with the
   reference normalization order and `g_zeroF` comparison.

@@ -129,12 +129,12 @@ dword ABORDAGE_LOADER::Init(void *api)
     InitFace(&m_world.faces[3], 0x00FFFFFF, 0.0f, (float)m_world.screenH, 0.0f, 0.5f, 0.0f, 0.0f, 0xFF000000);
     memcpy(&m_world.faces[4], &m_world.faces[0], 0x20);
 
-    memset(&m_world.nodeDesc, 0, sizeof(m_world.nodeDesc));
-    m_world.nodeDesc.right = nodeSize[0];
-    m_world.nodeDesc.bottom = nodeSize[1];
+    memset(&m_world.spriteRect, 0, sizeof(m_world.spriteRect));
+    m_world.spriteRect.right = nodeSize[0];
+    m_world.spriteRect.bottom = nodeSize[1];
 
-    m_handle1 = AllocateNode(&m_world.nodeDesc);
-    m_handle2 = AllocateNode(&m_world.nodeDesc);
+    m_handle1 = AllocateNode(&m_world.spriteRect);
+    m_handle2 = AllocateNode(&m_world.spriteRect);
 
     if (m_handle1 < 0)
         return 0;
@@ -157,11 +157,11 @@ dword ABORDAGE_LOADER::Init(void *api)
     m_world.fadeTimer = 0.0f;
     m_world.unk_34DB8 = 0;
     m_world.screenWf = 1.0f;
-    m_world.alpha2 = 0.0f;
-    m_world.alpha1 = 1.0f;
+    m_world.viewportTop = 0.0f;
+    m_world.viewportBottom = 1.0f;
     m_world.fadeState = 1;
     m_world.unk_34B30 = 1.0f;
-    m_world.m_baseOffset = 1.2f;
+    m_world.baseFov = 1.2f;
 
     srand((unsigned)GetTickCount());
     m_world.lastTick = GetTickCount();
@@ -215,8 +215,8 @@ dword ABORDAGE_LOADER::Execute(dword)
         if (m_world.fadeState > 0)
         {
             m_world.shadeLevel = (int)(g_255 - fadeProgress * g_105);
-            m_world.alpha2 = fadeProgress * g_0p15;
-            m_world.alpha1 = g_one - fadeProgress * g_0p15;
+            m_world.viewportTop = fadeProgress * g_0p15;
+            m_world.viewportBottom = g_one - fadeProgress * g_0p15;
         }
         else
         {
@@ -224,17 +224,17 @@ dword ABORDAGE_LOADER::Execute(dword)
             if (shadeValue < 0)
                 shadeValue = 0;
             m_world.shadeLevel = shadeValue;
-            m_world.alpha2 = g_0p15;
-            m_world.alpha1 = 0.85f;
+            m_world.viewportTop = g_0p15;
+            m_world.viewportBottom = 0.85f;
         }
 
         m_world.unk_34DB8 = 0;
         m_world.screenWf = (float)m_world.screenW;
-        m_world.alpha2 = (float)m_world.screenH * m_world.alpha2;
-        m_world.alpha1 = (float)m_world.screenH * m_world.alpha1;
+        m_world.viewportTop = (float)m_world.screenH * m_world.viewportTop;
+        m_world.viewportBottom = (float)m_world.screenH * m_world.viewportBottom;
 
-        node->m_rect[1] = (int)m_world.alpha2;
-        node->m_rect[3] = (int)m_world.alpha1;
+        node->m_rect[1] = (int)m_world.viewportTop;
+        node->m_rect[3] = (int)m_world.viewportBottom;
 
         float fadeOffset = fadeProgress * g_0p2 * m_world.fadeState;
         node->m_flags = 5;
@@ -242,8 +242,8 @@ dword ABORDAGE_LOADER::Execute(dword)
         node->m_vecB[0] = 0.4f;
         node->m_vecB[2] = 0;
         node->m_vecA[1] = 1.4f;
-        m_world.m_offset = fadeOffset + m_world.m_baseOffset;
-        node->m_fov = m_world.m_offset;
+        m_world.fov = fadeOffset + m_world.baseFov;
+        node->m_fov = m_world.fov;
 
         float nodeAngle = m_world.entity1->m_rotation[1] - g_piHalf + m_world.angleOffset;
         float nodeX = m_world.entity1->m_position[0] + 2.0f * (float)sin(nodeAngle);
@@ -256,13 +256,13 @@ dword ABORDAGE_LOADER::Execute(dword)
 
         if (m_world.fadeTimer >= g_fadeTime)
         {
-            m_world.m_baseOffset = m_world.m_offset;
+            m_world.baseFov = m_world.fov;
 
             if (m_world.fadeState == -1)
             {
                 node->m_flags |= 4;
-                m_world.alpha1 = (float)m_world.screenH;
-                m_world.alpha2 = 0.0f;
+                m_world.viewportBottom = (float)m_world.screenH;
+                m_world.viewportTop = 0.0f;
                 node->m_entityA = (int)m_world.api->FindEntityByName(g_cameraFollowKey, 0);
                 m_world.api->UpdateCamera(0, node);
             }
@@ -302,15 +302,15 @@ dword ABORDAGE_LOADER::Execute(dword)
         m_world.fadeTimer = 0.0f;
     }
 
-    node->m_rect[1] = (int)m_world.alpha2;
-    node->m_rect[3] = (int)m_world.alpha1;
+    node->m_rect[1] = (int)m_world.viewportTop;
+    node->m_rect[3] = (int)m_world.viewportBottom;
 
     float nodeAngle = m_world.entity1->m_rotation[1] - g_piHalf + m_world.angleOffset;
     float nodeX = m_world.entity1->m_position[0] + 2.0f * (float)sin(nodeAngle);
     float nodeY = m_world.entity1Y + 2.0f * (float)cos(nodeAngle);
 
     node->m_flags = 1;
-    node->m_fov = m_world.m_baseOffset;
+    node->m_fov = m_world.baseFov;
     node->m_vecA[0] = nodeX;
     node->m_vecA[2] = nodeY;
     node->m_vecB[1] = (float)(CalcAngle(m_world.entity1->m_position[0], m_world.entity1Y, nodeX, nodeY) + g_pi);
