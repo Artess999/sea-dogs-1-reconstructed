@@ -234,10 +234,12 @@ void CBOARDING_ACTOR::UpdateHud()
         m_hud->SetPower(m_power, 2);
         return;
     }
-    if (m_power < m_minBlockPower)
-        m_hud->SetPower(m_power, 4);
-    else
+    if (m_power >= m_minBlockPower)
+    {
         m_hud->SetPower(m_power, 3);
+        return;
+    }
+    m_hud->SetPower(m_power, 4);
 }
 
 void CBOARDING_ACTOR::PlayHook()
