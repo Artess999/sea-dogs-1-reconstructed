@@ -43,11 +43,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1565a bytes on both sides` |
-| reccmp Accuracy | **88.68%** |
-| reccmp Progress | **88.68%** |
+| reccmp Accuracy | **88.72%** |
+| reccmp Progress | **88.72%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 124 of 196 |
+| perfect function rows | 125 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **712 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -295,10 +295,6 @@ slots. Largest remaining causes:
   is register/stack order.
 - `RansackEditBox::SetScrollPos` 84.21%, `Reset` 90.91%: `SetScrollPos` has the
   range/page register swap; `Reset` misses one vtable-store instruction.
-- `RansackFont` destructor 91.30%: the empty `RansackPath` destructor call is
-  now present and folded to the shared empty body; the remaining diff is the
-  compiler placing the zeroing of `ebx` for `m_tail.fontCount = 0` early
-  instead of after the destructor call.
 - `RansackParseFormat` 99.69%: single instruction-order / store-order
   residue.
 - Remaining sub-75 rows (`RansackTextPanel::InputChar` 76.19%,
@@ -311,7 +307,7 @@ slots. Largest remaining causes:
   residues; none is an unimplemented body or missing call.
 
 <details>
-<summary>All 72 rows below 100% matching (current report)</summary>
+<summary>All 71 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -384,7 +380,6 @@ slots. Largest remaining causes:
 | 87.04% | 0x1000a3d0 | RansackTransferEditNotify |
 | 90.32% | 0x10007f60 | RansackShipExchangeEditNotify |
 | 90.91% | 0x1000ddd0 | RansackEditBox::Reset |
-| 91.30% | 0x1000d560 | RansackFont::~RansackFont |
 | 98.04% | 0x1000a520 | RansackTransferShipDescNotify |
 | 99.69% | 0x100031e0 | RansackParseFormat |
 </details>
