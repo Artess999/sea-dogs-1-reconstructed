@@ -369,3 +369,18 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `TWN_EDITBOX::Setup` is now **100.00%**; re-measured TOWN Accuracy/Progress
   **86.70% / 86.70%**, Implemented 210/210, perfect function rows 124/210,
   `.text` parity `0x1865a`, `datacmp` 860/0.
+
+## `TWN_ShipyardEditNotify` exact match (2026-12-22)
+
+- REA IDA disassembly `0x10007710` reloads `edit->m_rect.top` for the
+  vertical-centering `yOffset` subtraction while keeping the earlier `rectTop`
+  snapshot for the per-line draw loop (same form as
+  `TWN_ShipyardEditBuyNotify`), and the loop tail loads `m_topLine`
+  (`[esi+0x1988]`) into `eax` before `m_visibleLines` (`[esi+0x198c]`) into
+  `edx`.
+- Rewriting the `lineCount` clamp as the equivalent ternary expression and
+  using `edit->m_rect.top` directly in `yOffset` restored both the field reload
+  and the reference load/register order. `TWN_ShipyardEditNotify` is now
+  **100.00%**; re-measured TOWN Accuracy/Progress **86.73% / 86.73%**,
+  Implemented 210/210, perfect function rows 125/210, `.text` parity `0x1865a`,
+  `datacmp` 860/0.
