@@ -291,24 +291,20 @@ dword SEA::Init(void *api)
     m_pRingCounts = new dword[m_ringCount];
 
     int ringCount = (int)m_ringCount;
-    float *phaseOffsetCursor = m_pPhaseOffsets;
-    dword *countCursor = m_pCounts;
-    float *stepCursor = m_pSteps;
     float stepValue = m_baseStep;
     for (int ringIndex = 0; ringIndex < ringCount; ++ringIndex)
     {
-        countCursor[ringIndex] = 3;
-        phaseOffsetCursor[ringIndex] = 0.0f;
-        stepCursor[ringIndex] = stepValue;
+        m_pCounts[ringIndex] = 3;
+        m_pPhaseOffsets[ringIndex] = 0.0f;
+        m_pSteps[ringIndex] = stepValue;
         stepValue = stepValue + stepValue;
     }
 
-    dword *countWalk = m_pCounts;
-    countWalk[0] = 7;
-    countWalk[1] = 4;
+    m_pCounts[0] = 7;
+    m_pCounts[1] = 4;
     dword totalRadialSegments = 0;
     for (ringIndex = 0; ringIndex < ringCount; ++ringIndex)
-        totalRadialSegments += countWalk[ringIndex] + 1;
+        totalRadialSegments += m_pCounts[ringIndex] + 1;
 
     m_pRadial = new float[0x4000 / sizeof(float)];
 

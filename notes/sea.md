@@ -1,13 +1,14 @@
 # SEA - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-17). First pass complete: **24/24**
+Status: **IN PROGRESS** (2026-12-22). First pass complete: **24/24**
 catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **15 variables / 0 issues**;
 `verexp` empty; all **3 vtables 100%**; PE structural audit clean in the
-module code range. Eighteen function rows are exact; six rows are open
-source-form/scheduling/register-allocation residues. No raw pointer
+module code range. Eighteen function rows are raw 1.0; six rows are open
+source-form/scheduling/register-allocation residues, and two of those
+(`SEA::Init`, `SEA::WaveHeight`) are effective 100%. No raw pointer
 arithmetic, dummy variables, volatility, inline assembly, cast chains or
-`COMMON_H` edits were added. `SEA::f4` now uses the reference `float probe;
+`COMMON_H` edits were added. `SEA::Realize` uses the reference `float probe;
 float out[6]` trace outputs (as in the other trace callers) instead of the
 earlier separate trace-hit model.
 
@@ -15,8 +16,8 @@ earlier separate trace-hit model.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.82%**, Progress **95.82%**, Implemented **100.00% (24 / 24)** |
-| exact rows | **18 / 24** function rows at 100% + **3 / 3** vtables at 100% (21 / 27 JSON rows); 6 open rows listed below |
+| `reccmp --nolib` | Accuracy **95.97%**, Progress **95.97%**, Implemented **100.00% (24 / 24)** (raw sum 22.990041, effective sum 23.032155) |
+| exact rows | **18 / 24** function rows at raw 1.0 + **3 / 3** vtables at 100% (21 / 27 JSON rows; `SEA::Init` raw `0.99492` and `SEA::WaveHeight` raw `0.96296` display as `100.00%*`); 6 raw open rows listed below |
 | `reccmp-datacmp --all --verbose` | **15 variables, 0 issues** (all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `SEA_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `SEA` `0x1000a0f0` |
@@ -69,11 +70,11 @@ The class hierarchy matches the reference vtables and slots:
 | 0x10001140 | base `f4`: return 1 | `?f4@SEA_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | export `CreateEntity`: `new SEA`, table scale | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001190 | `SEA::f9`: set saved/message fields | `?f9@SEA@@UAEXKKKKK@Z` | 100 |
-| 0x100011a0 | `SEA::Init`: services, state/vector init, tables, coordinator sync | `?Init@SEA@@UAEKPAX@Z` | 96.45 |
+| 0x100011a0 | `SEA::Init`: services, state/vector init, tables, coordinator sync | `?Init@SEA@@UAEKPAX@Z` | 99.49* |
 | 0x10001530 | `SEA::GetSaved` | `?GetSaved@SEA@@UAEKXZ` | 100 |
 | 0x10001540 | `SEA` scalar deleting destructor | `??_GSEA@@UAEPAXI@Z` | 100 |
-| 0x100015c0 | `SEA::f4`: trace/camera/wave mesh generation, colors, service writes | `?f4@SEA@@UAEKKK@Z` | 51.83 |
-| 0x10002830 | `SEA::Realize`: coordinator state/config/island/direction sync | `?Realize@SEA@@UAEKK@Z` | 96.84 |
+| 0x100015c0 | `SEA::Realize`: trace/camera/wave mesh generation, colors, service writes | `?Realize@SEA@@UAEJKJ@Z` | 51.83 |
+| 0x10002830 | `SEA::Execute`: coordinator state/config/island/direction sync | `?Execute@SEA@@UAEKK@Z` | 82.58 |
 | 0x10002c50 | `SEA::BuildWaveTables`: sum tables, normalise coefficients | `?BuildWaveTables@SEA@@QAEXXZ` | 82.03 |
 | 0x10002e70 | `SEA::GenerateCosTable`: 1024-entry cosine table | `?GenerateCosTable@SEA@@QAEXXZ` | 100 |
 | 0x10002f60 | `SEA::WaveHeight`: phase-interpolated wave height | `?WaveHeight@SEA@@UAEMMM@Z` | 96.30 |
@@ -122,17 +123,20 @@ Rich `COMPILER-MATCH` fingerprint.
 
 ## Open rows and residues
 
-All six open rows are complete functionally: every reference call,
+All six raw-open rows are complete functionally: every reference call,
 branch handler and store has a recompiled counterpart; only source-form
 scheduling, register choice, stack-slot layout or one global-layout symbol
-name differ.
+name differ. `SEA::Init` and `SEA::WaveHeight` are effective 100% (`100.00%*`).
 
-1. **`SEA::Init` 96.45** - all 13 calls and every store/value match
-   (including the `99999.0f` vector constants and both init loops). Remaining
-   differences are VC6 scheduling of the vector-temporary stack slots and
-   register assignment (`eax`/`ecx`/`edx`/`ebx` roles) around the
-   `m_pPhaseOffsets`/`m_pSteps`/`m_pCounts` loops; no missing statement.
-2. **`SEA::f4` 51.83** - largest residue. The trace/camera/radial/vertex
+1. **`SEA::Init` 99.49* (effective 100.00%)** - all 13 calls and every
+   store/value match (including the `99999.0f` vector constants and both init
+   loops). Direct member-array indexing in the ring-init and radial-count loops
+   reproduces the reference instruction order and removes the loop/preheader
+   hunk. The remaining raw difference is one VC6 scheduling tie-break: our
+   `unk_11C.z` store (`mov [ecx+8], edx`) lands before `m_flags` /
+   `m_meshBlockCount` / `unk_134`, where the reference places it after
+   `unk_134`; no missing statement.
+2. **`SEA::Realize` 51.83** - largest residue. The trace/camera/radial/vertex
    paths now follow the reference source forms more closely: `float probe;
    float out[6];`, `SEA_VEC3` operator-= camera shift, signed height-loop
    counters, `SEA_VEC3 tx/tz` constant assignment before the fused normal
@@ -146,7 +150,7 @@ name differ.
    phase-wrap `val` kept in x87; diffuse/specular packing register roles).
    Every call, branch and field access is present and matched.
 
-3. **`SEA::Realize` 96.84** - all 23 calls match. Remaining differences are
+3. **`SEA::Execute` 82.58** - all 23 calls match. Remaining differences are
    scheduling around the initial state reads, island-origin stores and the
    normalised direction dot product (`fdiv` vs `fdivr` operand order).
 
