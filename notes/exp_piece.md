@@ -3,12 +3,16 @@
 Status: **IN PROGRESS** (2026-12-22). First pass done: **15/15** module bodies
 implemented and matched, `datacmp` 0 variables / 0 issues, `verexp` empty, all
 three vtables 100, Rich set identical (`COMPILER-MATCH`), PE audit clean in the
-module range. Thirteen rows are exact; the two open rows (`Init` 95.79,
-`Execute` 60.92) are compiler generation residuals with no missing statement,
-call or handler. `ProcessMessage` is instruction-for-instruction exact after
-the payload cursor is brace-initialized before the message-type branch (same
-shape as the sibling modules), which also restores the reference `.text` size
-(`0x4b82`). `Execute` is written through inline `EXP_VEC` struct operators (the
+module range. Fourteen rows are exact; the one open row (`Execute` 60.92) is
+a compiler generation residual with no missing statement, call or handler.
+`Init` is instruction-for-instruction exact after inlining the texture index
+expression into the `LoadResourceByName` call (the `m_api`/vtable loads precede
+`_rand`) and placing `m_fireHandle = -1` after the `m_value[5]` assignment (the
+store schedules inside that assignment's FPU sequence). `ProcessMessage` is
+instruction-for-instruction exact after the payload cursor is brace-initialized
+before the message-type branch (same shape as the sibling modules), which also
+restores the reference `.text` size (`0x4b82`). `Execute` is written through
+inline `EXP_VEC` struct operators (the
 reference's vector temp-copy shape): it matches the reference's
 337-instruction count and most blocks instruction for instruction, with the
 remainder stack-slot/layout and compare/scheduling tie-breaks.
@@ -17,7 +21,7 @@ remainder stack-slot/layout and compare/scheduling tie-breaks.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.11%**, Progress **97.11%**, Implemented 15/15 (raw sum 14.529262, effective sum 14.529262) |
+| `reccmp --nolib` | Accuracy **97.39%**, Progress **97.39%**, Implemented 15/15 (raw sum 14.609212, effective sum 14.609212) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -50,7 +54,7 @@ class and export) and `exp_piece.cpp` second (derived class).
 | 0x10001130 | `xor eax,eax; ret 4` (folded base Realize/ProcessMessage) | `?ProcessMessage@EXP_PIECE_BASE@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001140 | `mov eax,1; ret 8` | `?f4@EXP_PIECE_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | `CreateEntity`: `new EXP_PIECE` (0x19C), base ctor, derived vptr | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x10001180 | derived `Init(api)` (688 B) | `?Init@EXP_PIECE@@UAEKPAX@Z` | 95.79 |
+| 0x10001180 | derived `Init(api)` (688 B) | `?Init@EXP_PIECE@@UAEKPAX@Z` | 100 |
 | 0x10001430 | derived `ProcessMessage` (464 B) | `?ProcessMessage@EXP_PIECE@@UAEKPAE@Z` | 100 |
 | 0x10001600 | derived `Execute(delta)` (1273 B) | `?Execute@EXP_PIECE@@UAEKK@Z` | 60.92 |
 
@@ -169,13 +173,7 @@ emitted in a different order. The reference `_rand` (`0x10001b69`) and `__ftol` 
 
 ## Residues
 
-1. **`Init` 95.79.** All statements, calls, strings and register/stack values
-   match. The reference interleaves the four field stores (`m_flags = 0x12`,
-   `m_vx/m_vy/m_vz = 0`) inside the aggregate initialization of the 5x256 name
-   array; ours emits them after the array. The `v06` vtable load (`mov edi,
-   [edx]` before `_rand`) is scheduled after `_rand` on our side and the index
-   base is formed in `edx` instead of `ecx`. Instruction ordering only.
-2. **`Execute` 60.92.** Rewriting the body with `EXP_VEC` struct locals and
+1. **`Execute` 60.92.** Rewriting the body with `EXP_VEC` struct locals and
    inline `+`/`-`/`*` operators reproduces the reference's vector temp-copy
    shape and its 337-instruction count (8 calls, 40 pushes, 19 `fadd`, 29
    `fmul`, 1 `fild`, 1 `fsqrt`, 1 `fdiv`, 9 `sub`, 3 `cmp`); the collision
@@ -187,7 +185,7 @@ emitted in a different order. The reference `_rand` (`0x10001b69`) and `__ftol` 
    reflection multiplication order, the `0.6/speed` `fdiv` operand form, the
    two `fcom`/`fcomp` probes and the velocity prologue store schedule differ by
    a few positions. No reference instruction lacks a semantic counterpart.
-3. **Folded stubs / section sizes.** Our folded Entity stubs link in the order
+2. **Folded stubs / section sizes.** Our folded Entity stubs link in the order
    `f5` (`0x10001050`), ret-4 zero (`0x10001060`), ret-8 zero (`0x10001070`),
    scalar deleting destructor (`0x10001080`), `Init` (`0x100010a0`) against
    the reference's `Init` (`0x50`), ret-8 zero (`0x60`), ret-4 zero (`0x70`),

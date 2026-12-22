@@ -28,8 +28,7 @@ dword EXP_PIECE::Init(void *api)
     m_vy = 0.0f;
     m_vz = 0.0f;
 
-    int textureIndex = (rand() * 5 - 5) / 32767;
-    m_handle = m_api->LoadResourceByName(1, textureNames[textureIndex]);
+    m_handle = m_api->LoadResourceByName(1, textureNames[(rand() * 5 - 5) / 32767]);
 
     if (m_handle == -1)
         return 0;
@@ -37,8 +36,8 @@ dword EXP_PIECE::Init(void *api)
     m_value[1] = 1.0f;
     m_value[3] = (float)rand() * 0.000030518509f;
     m_value[4] = (float)rand() * 0.000030518509f;
-    m_fireHandle = -1;
     m_value[5] = (float)rand() * 0.000030518509f;
+    m_fireHandle = -1;
     m_lifetimeMs = rand() * 8000 / 32767;
     return 1;
 }
