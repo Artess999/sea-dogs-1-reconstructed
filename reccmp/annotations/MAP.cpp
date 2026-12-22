@@ -2002,6 +2002,8 @@ MAP_PATH *g_path;
 VAPI *g_api;
 // GLOBAL: MAP 0x10055A0C
 MAP_PLAYER *g_player;
+// GLOBAL: MAP 0x10055A44
+char g_empty1[4];
 // GLOBAL: MAP 0x10055A48
 char g_empty2[4];
 // GLOBAL: MAP 0x10055A98

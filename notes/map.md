@@ -465,3 +465,20 @@ Naming recheck: the canonical decorated symbol
 MAP_PATH::GetRectKey(const char *, const char *, int *, float, float)`; no
 reference string mentions `GetRectKey` or `ExpandLanguage`, so the semantic
 parameter names are kept.
+
+## MAP_PATH::GetKey(char const *, char const *, char *) functional identity and naming recheck (2026-12-22)
+
+REA IDA at `0x1000E8F0` (`0x1000E8F0..0x1000E9F4`, 260 bytes) confirms the
+complete body: `GetPrivateProfileStringA(app, key, byte_10055A44, out, 0x400,
+m_path)` into the caller buffer, `ResolveTemplate(out)`, `ResolveApp(app, out)`,
+then the inlined `ExpandLanguage` loop expanding `$` from `m_language` (`+0x600`)
+into a local `0x400` buffer and copying it back with `strcpy`. The only
+remaining diff was the `lpDefault` operand at `0x1000e917`: the reference pushes
+`0x10055A44`, our build pushed `g_empty1`, and the catalogue had no marker at
+that address, so reccmp reported `<OFFSET1>`. Adding `GLOBAL: MAP 0x10055A44`
+for `g_empty1` (the 4-byte zero buffer immediately before `g_empty2` at
+`0x10055A48`) resolves the operand and the row is now 100.00%; `datacmp` remains
+0 issues (684 variables). Naming recheck: the canonical decorated symbol
+`?GetKey@MAP_PATH@@QAEXPBD0PAD@Z` confirms `void __thiscall
+MAP_PATH::GetKey(const char *, const char *, char *)`; no reference string
+mentions `GetKey`, so the parameter names are kept.
