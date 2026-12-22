@@ -317,37 +317,37 @@ void __fastcall MainMenuButtonNotify(MenuButton *button, MainMenuWindow *window)
 // ref 0x10005640
 void __fastcall MainMenuConfirmNotify(int data, int button)
 {
-    if (button == 1)
+    switch (button)
     {
-        if (data)
-        {
-            if (data == 6)
+        case 1:
+            if (data)
             {
-                VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 11, 2, 0, 0);
+                if (data == 6)
+                {
+                    VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 11, 2, 0, 0);
+                }
             }
-            g_mainMenuWindow->m_refresh = 1;
-        }
-        else
-        {
-            SetFileAttributesA(g_strMapDataFile, 0x80);
-            SetFileAttributesA(g_strResourceIniMapparamIni, 0x80);
-            CopyFileA(g_strMapDataBackup, g_strMapDataTarget, 0);
-            CopyFileA(g_strResourceIniMapparamCpy, g_strResourceIniMapparamIni_2, 0);
-            if (g_gameObject)
+            else
             {
-                MENU_GAME_SHIP_STATE *ship = reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject);
-                ship->m_hullCur = ship->m_hullMax;
-                ship->m_hullRatio = 1.0f;
-                ship->m_crewCur = ship->m_crewMax;
-                ship->m_crewRatio = 0x3F800000;
-                memset(&ship->m_rigBlock, 0, 0x50);
+                SetFileAttributesA(g_strMapDataFile, 0x80);
+                SetFileAttributesA(g_strResourceIniMapparamIni, 0x80);
+                CopyFileA(g_strMapDataBackup, g_strMapDataTarget, 0);
+                CopyFileA(g_strResourceIniMapparamCpy, g_strResourceIniMapparamIni_2, 0);
+                if (g_gameObject)
+                {
+                    reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_hullCur =
+                        reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_hullMax;
+                    reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_hullRatio = 1.0f;
+                    reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_crewCur =
+                        reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_crewMax;
+                    reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_crewRatio = 0x3F800000;
+                    memset(&reinterpret_cast<MENU_GAME_SHIP_STATE *>(g_gameObject)->m_rigBlock, 0, 0x50);
+                }
+                VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3014, 5, 0, 0);
             }
-            VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3014, 5, 0, 0);
-            g_mainMenuWindow->m_refresh = 1;
-        }
+            break;
+        default:
+            break;
     }
-    else
-    {
-        g_mainMenuWindow->m_refresh = 1;
-    }
+    g_mainMenuWindow->m_refresh = 1;
 }
