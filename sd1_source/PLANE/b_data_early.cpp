@@ -53,11 +53,11 @@ dword PLANE_IDF::Open(const char *fileName)
     if (m_fileHandle == INVALID_HANDLE_VALUE)
         return 0;
     if (!m_fileHandle)
-        return 0;
+        goto readFailed;
     SetFilePointer(m_fileHandle, 0, 0, FILE_BEGIN);
     DWORD bytesRead;
     if (!ReadFile(m_fileHandle, &m_header0, 12, &bytesRead, 0))
-        return 0;
+        goto readFailed;
     if (!LoadGroups())
         return 0;
     strcpy(m_filename, fileName);
@@ -65,6 +65,8 @@ dword PLANE_IDF::Open(const char *fileName)
     m_cacheCount = 0;
     m_cacheCursor = 0;
     return 1;
+readFailed:
+    return 0;
 }
 
 dword PLANE_IDF::LoadGroups()
