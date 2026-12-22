@@ -128,7 +128,8 @@ Refinements made during matching:
   return; ours uses `esi` for marker and duplicates one epilogue).
 - `Check_dlg` 89.47%: logic/conditions/FPU constants match; reference has one
   extra unaccessed slot (frame `0x28` vs `0x24`) and shares the return
-  epilogue (`jmp wait`) while ours duplicates it.
+  epilogue (`jmp wait`) while ours duplicates it. See the `Check_dlg`
+  residue section below for the REA and compiler-pass evidence.
 - `f5` 86.21%: reference has four extra unaccessed stack slots
   (frame `0x222dc` vs `0x222cc`); our ctor/dtor/return body is instruction-
   identical apart from those offsets.
@@ -159,6 +160,64 @@ slots (seen in `ProcessMessage`, `Check_dlg`, `LoadLocation`,
 `LoadGoodsWeight` and `setzombie`) plus compiler tie-breaks (x87 operand
 order, register save order, return-block tail merging). No reference statement,
 branch, handler, event or data initializer is knowingly missing.
+
+### `Check_dlg` (0x100033f0) residue evidence
+
+REA IDA (`ref/rea/ida/land_sector/asm/100033F0.asm` and
+`pseudocode/functions/100033F0.c`) confirms the complete reference body:
+type 5/6/7 and bounds checks, `m_targetX/Y/Z` stores, `xDelta`/`zDelta` and
+rotation math, the `rotZ`/`fabs(rotX)` return condition, the `entityId` return,
+the trailing `-1` return, and both catch funclets (`throw 0` / `throw`). No
+statement, branch, handler, constant or field access is missing. Naming
+recheck: the reference EH string is
+`int LAND_SECTOR::Check_dlg(float x,float z,float ay)`; the function and
+parameters `x`, `z`, `ay` match it, no reference string names its locals, and
+the semantic local names stay.
+
+Frame map (reference vs ours). Reference frame is `0x28`: `xDelta -0x14`,
+`zDelta -0x18`, an **unaccessed** 4-byte slot at `-0x1c`, `loopIndex -0x20`,
+`rotX -0x24`, `rotZ -0x28`, catch `e -0x2c`, `throw 0` temp `-0x30`. Ours is
+`0x24`: the same locals occupy contiguous slots `-0x14` (`xDelta`),
+`-0x18` (`zDelta`), `-0x1c` (`loopIndex`), `-0x20` (`rotX`), `-0x24`
+(`rotZ`), then `e -0x28` and throw temp `-0x2c`. A capstone scan of the whole
+reference body and funclets finds no read or write of `[ebp-0x1c]`. With the
+module flags, C1XX `/Od` frame ordering follows the name hash buckets:
+`xDelta` 2, `zDelta` 4, `loopIndex` 8, `rotX` 12, `rotZ` 14. Declaring one
+extra unaccessed 4-byte local whose name hashes to bucket 5-7 (e.g.
+`angle` 5 or `res` 6) reproduces frame `0x28` and every reference slot offset
+exactly without emitting any instruction. The original source therefore had
+an unreferenced local declaration; adding one solely to shift the frame is
+forbidden by the AGENTS dummy-locals rule, so the clean source keeps five
+locals.
+
+Shared epilogue. The reference has two return sites (`mov eax,[edx+0x2ae4]`
+falls into a shared `wait; EH restore; pop edi/esi/ebx; mov esp,ebp; pop ebp;
+ret 0xc`, and after-loop `or eax,-1; jmp` back to that tail), i.e. one
+epilogue (`ret` count 1, `fwait` count 2). Our build duplicates the epilogue
+at both sites (`ret` 2, `fwait` 3). Compiler-source explanation:
+`c2/lower/pass_merge_return_tails.c` only merges return tails when
+`g_opt_favor_speed == 0` (`/Os`), and `/Os` changes this function's codegen
+away from the reference (`__EH_prolog`, `sahf`, no constant hoist, `leave`).
+The module flags have `/Ot` (`g_opt_favor_speed != 0`), so the shared exit
+block is instead copied into both return predecessors by
+`c2/flowgraph/duplicate_exit_block_into_predecessors.c` (the small
+`last->prev` exit block is duplicated when `iVar3 <= 2` and
+`local_c * iVar3 < 9`).
+
+Probed clean source shapes with the exact module flags (`/ML /W3 /O2 /GX-
+/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`): nested `if`s, braces, `for`/`while`,
+`continue`, `goto`/labels, `switch`, dead `if (0)`/unreachable code, casts,
+comma/unary expressions, inline no-op/identity helpers, and block-scoped
+locals all still leave the duplicated epilogue. A common result-assignment
+tail (`return res = ...;` on both return sites, where `res` hashes to bucket 6
+and restores the `0x28` frame/slot map) does produce the shared epilogue, but
+VC6 emits a dead `mov [res],eax` at the start of the shared tail; the
+reference never accesses `-0x1c`. That store also shifts the forward loop
+branch displacements by 3 bytes, so the measured row was 89.59% versus 89.47%
+and the source was reverted to the reference's direct-return shape. The
+remaining row difference is therefore the forbidden unreferenced frame slot
+plus VC6 `/Ot` exit-block duplication; the clean direct source is kept at
+89.47%.
 
 ### `LoadLocation` (0x10003ff0) residue evidence
 
