@@ -5,67 +5,66 @@
 #include <string.h>
 #include "SQUAD_CONTROL.h"
 
-int SQUAD_CONTROL::ActivateSelection()
+void SQUAD_CONTROL::ActivateSelection()
 {
     BOOL currentFound = 0;
-    int index = 0;
-    if (m_shipCount > 0)
+    int index;
+    int selected;
+    int j;
+    int k;
+    int action;
+
+    for (index = 0; index < m_shipCount; ++index)
     {
-        do
+        if (m_entries[index].m_active)
         {
-            if (m_entries[index].m_active)
+            m_entries[index].m_data.SetSelected(0);
+            m_entries[index].m_icon.SetState(0);
+            if (currentFound)
             {
-                m_entries[index].m_data.SetSelected(0);
-                m_entries[index].m_icon.SetState(0);
-                if (currentFound)
+                m_currentShip = (dword)m_entries[index].m_ship;
+                m_selectedIndex = index;
+                m_entries[index].m_data.SetSelected(1);
+                m_entries[index].m_icon.SetState(1);
+                m_shipInfo.SetSystem((SQC_SYSTEM *)m_currentShip);
+                for (j = 0; j < 4; ++j)
+                    m_actionIcons[j].SetActive(0);
+                action = m_entries[m_selectedIndex].m_data.m_actionIndex;
+                m_actionIcons[action].SetActive(1);
+                for (k = 0; k < m_shipCount; ++k)
                 {
-                    m_currentShip = (dword)m_entries[index].m_ship;
-                    m_selectedIndex = index;
-                    m_entries[index].m_data.SetSelected(1);
-                    m_entries[index].m_icon.SetState(1);
-                    m_shipInfo.SetSystem((SQC_SYSTEM *)m_currentShip);
-                    for (int j = 0; j < 4; ++j)
-                        m_actionIcons[j].SetActive(0);
-                    int action = m_entries[m_selectedIndex].m_data.m_actionIndex;
-                    m_actionIcons[action].SetActive(1);
-                    for (int k = 0; k < m_shipCount; ++k)
+                    if (!m_entries[k].m_active)
                     {
-                        if (!m_entries[k].m_active)
+                        m_entries[k].m_data.SetSelected(0);
+                        m_entries[k].m_icon.SetState(0);
+                        if (m_entries[m_selectedIndex].m_data.m_target == (dword)m_entries[k].m_ship)
                         {
-                            m_entries[k].m_data.SetSelected(0);
-                            m_entries[k].m_icon.SetState(0);
-                            if (m_entries[m_selectedIndex].m_data.m_target == (dword)m_entries[k].m_ship)
-                            {
-                                m_entries[k].m_data.SetSelected(1);
-                                m_entries[k].m_icon.SetState(1);
-                            }
+                            m_entries[k].m_data.SetSelected(1);
+                            m_entries[k].m_icon.SetState(1);
                         }
                     }
-                    return m_shipCount;
                 }
-                currentFound = (m_currentShip == (dword)m_entries[index].m_ship);
+                return;
             }
-            ++index;
-        } while (index < m_shipCount);
+            if (m_currentShip == (dword)m_entries[index].m_ship)
+                currentFound = 1;
+        }
     }
 
-    int selected = 0;
-    if (m_shipCount > 0)
+    for (selected = 0; selected < m_shipCount; ++selected)
     {
-        while (selected < m_shipCount && !m_entries[selected].m_active)
-            ++selected;
-        if (selected < m_shipCount)
+        if (m_entries[selected].m_active)
         {
             m_currentShip = (dword)m_entries[selected].m_ship;
             m_selectedIndex = selected;
             m_entries[selected].m_data.SetSelected(1);
             m_entries[selected].m_icon.SetState(1);
             m_shipInfo.SetSystem((SQC_SYSTEM *)m_currentShip);
-            for (int j = 0; j < 4; ++j)
+            for (j = 0; j < 4; ++j)
                 m_actionIcons[j].SetActive(0);
-            int action = m_entries[m_selectedIndex].m_data.m_actionIndex;
+            action = m_entries[m_selectedIndex].m_data.m_actionIndex;
             m_actionIcons[action].SetActive(1);
-            for (int k = 0; k < m_shipCount; ++k)
+            for (k = 0; k < m_shipCount; ++k)
             {
                 if (!m_entries[k].m_active)
                 {
@@ -78,17 +77,17 @@ int SQUAD_CONTROL::ActivateSelection()
                     }
                 }
             }
-            return m_shipCount;
+            return;
         }
     }
 
     m_currentShip = (dword)m_playerShip;
     m_shipInfo.SetSystem((SQC_SYSTEM *)m_currentShip);
-    for (int j = 0; j < 4; ++j)
+    for (j = 0; j < 4; ++j)
         m_actionIcons[j].SetActive(0);
-    int action = m_entries[m_selectedIndex].m_data.m_actionIndex;
+    action = m_entries[m_selectedIndex].m_data.m_actionIndex;
     m_actionIcons[action].SetActive(1);
-    for (int k = 0; k < m_shipCount; ++k)
+    for (k = 0; k < m_shipCount; ++k)
     {
         if (!m_entries[k].m_active)
         {
@@ -101,7 +100,7 @@ int SQUAD_CONTROL::ActivateSelection()
             }
         }
     }
-    return m_shipCount;
+    return;
 }
 
 int SQUAD_CONTROL::CycleActionNext()

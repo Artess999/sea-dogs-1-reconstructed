@@ -8,16 +8,16 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 92 markers incl. 8 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 86.36%**, **Progress 86.36%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 52 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 86.65%**, **Progress 86.65%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 54 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc0ea bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc0da bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 86.36%`, `Progress 86.36%`, with
+The current report records `Accuracy 86.65%`, `Progress 86.65%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 The ICF representative for the folded Entity stubs is `Execute` / `f4` as in
@@ -73,6 +73,12 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
   reference unsigned `jbe`/`jb` comparisons, and swapped the second
   `_stricmp` arguments (`m_fields[i].value`, `value`) to match the
   reference push order.
+- `SQUAD_CONTROL::ActivateSelection` **88.64 -> 100.00**: corrected the
+  signature to `void` (the only caller discards the result, and a `void`
+  epilogue leaves the reference's `m_shipCount`-in-`eax` return path
+  without a reload), converted the two entry scans to `for` loops, and
+  made the current-ship flag assignment conditional; the 935-byte body is
+  byte-identical to the reference.
 - `SQUAD_CONTROL::f4` **3.33 -> 37.31**: rewrote to the reference shape with
   one shared function-scope `v32`/`v35`/`rc`/`v40`, shared loop index `i`,
   `size[2]` output for `m_api->v29`, unconditional `player->m_94`, reference
@@ -136,7 +142,7 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 35
+handlers on all 13 EH functions. All 84 module rows are matched; the 30
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot / RECT-call-shape tie-breaks, not missing statements or handlers.
 The lowest rows are `f5` 34.20%, `f4` 37.31%, `SQC_SHIP_DATA::Init` 38.22%,

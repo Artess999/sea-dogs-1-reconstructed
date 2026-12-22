@@ -374,7 +374,7 @@ public:
     void ADDALL_sco();
     void DELALL_sco();
     int DEL_sco(long engine_id);
-    int ActivateSelection();
+    void ActivateSelection();
     int CountInactive();
     int CycleActionNext();
     int CycleActionPrev();
