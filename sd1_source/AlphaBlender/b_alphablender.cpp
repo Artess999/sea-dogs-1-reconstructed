@@ -30,7 +30,8 @@ dword AlphaBlender::ProcessMessage(LPBYTE pData)
     if (!pData)
         return 0;
 
-    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    MESSAGE_CURSOR *message = (MESSAGE_CURSOR *)pData;
+    MESSAGE_HEAD head = message->head;
     ALPHABLENDER_ITEM *item;
     switch (head.type)
     {
@@ -42,7 +43,7 @@ dword AlphaBlender::ProcessMessage(LPBYTE pData)
         {
             dword newCount = m_itemCount + 1;
             EnsureItemCapacity(newCount);
-            dword id = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            dword id = message->payload.word.word0;
             if (!id)
                 id = AllocateId();
             item = new ALPHABLENDER_ITEM(id);
@@ -53,13 +54,24 @@ dword AlphaBlender::ProcessMessage(LPBYTE pData)
             for (dword i = 0; i < m_itemCount; ++i)
             {
                 ALPHABLENDER_ITEM *found = m_items[i];
-                if (((MESSAGE_CURSOR *)pData)->payload.word.word0 == found->m_id && found->m_count == 0)
+                if (message->payload.word.word0 == found->m_id && found->m_count == 0)
                     return (dword)m_items[i];
             }
 
             dword newCount = m_itemCount + 1;
-            EnsureItemCapacity(newCount);
-            dword key = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            if (newCount > m_itemCapacity)
+            {
+                ALPHABLENDER_ITEM **oldItems = m_items;
+                m_itemCapacity = newCount + 32;
+                m_items = (ALPHABLENDER_ITEM **)realloc(oldItems, 4 * m_itemCapacity);
+            }
+            if (newCount < m_itemCapacity - 64)
+            {
+                ALPHABLENDER_ITEM **oldItems = m_items;
+                m_itemCapacity = newCount + 32;
+                m_items = (ALPHABLENDER_ITEM **)realloc(oldItems, 4 * m_itemCapacity);
+            }
+            dword key = message->payload.word.word0;
             if (!key)
                 key = AllocateId();
             item = new ALPHABLENDER_ITEM(key);
@@ -69,7 +81,7 @@ dword AlphaBlender::ProcessMessage(LPBYTE pData)
         {
             for (dword i = 0; i < m_itemCount; ++i)
             {
-                if ((dword)m_items[i] == ((MESSAGE_CURSOR *)pData)->payload.word.word0)
+                if ((dword)m_items[i] == message->payload.word.word0)
                 {
                     if (m_items[i])
                         delete m_items[i];
@@ -85,7 +97,7 @@ dword AlphaBlender::ProcessMessage(LPBYTE pData)
             for (dword i = 0; i < m_itemCount;)
             {
                 ALPHABLENDER_ITEM *found = m_items[i];
-                if (((MESSAGE_CURSOR *)pData)->payload.word.word0 == found->m_id)
+                if (message->payload.word.word0 == found->m_id)
                 {
                     if (found)
                         delete found;
@@ -102,7 +114,7 @@ dword AlphaBlender::ProcessMessage(LPBYTE pData)
             for (dword i = 0; i < m_itemCount;)
             {
                 ALPHABLENDER_ITEM *found = m_items[i];
-                if (((MESSAGE_CURSOR *)pData)->payload.word.word0 == found->m_geoId)
+                if (message->payload.word.word0 == found->m_geoId)
                 {
                     if (found)
                         delete found;
@@ -119,7 +131,7 @@ dword AlphaBlender::ProcessMessage(LPBYTE pData)
             for (dword i = 0; i < m_itemCount;)
             {
                 ALPHABLENDER_ITEM *found = m_items[i];
-                if (((MESSAGE_CURSOR *)pData)->payload.word.word0 == found->m_id && found->m_count == 0)
+                if (message->payload.word.word0 == found->m_id && found->m_count == 0)
                 {
                     if (found)
                         delete found;
