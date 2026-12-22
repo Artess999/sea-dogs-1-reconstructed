@@ -99,7 +99,6 @@ void __fastcall ClipRects(RECT *srcRect, RECT *dstRect, RECT *clipRect)
 
 int __fastcall BlitSurface(int destSurface, int srcImage, RECT *clipRect, int dx, int dy, int flags)
 {
-    int result = 0;
     RECT srcRect;
     RECT dstRect;
     if (destSurface >= -2 && srcImage >= 0)
@@ -108,9 +107,8 @@ int __fastcall BlitSurface(int destSurface, int srcImage, RECT *clipRect, int dx
         dstRect = srcRect;
         OffsetRect(&dstRect, dx, dy);
         ClipRects(&srcRect, &dstRect, clipRect);
-        result = (int)g_api2dGlobal->DrawSpriteBlend(0, destSurface, srcImage, &dstRect, &srcRect, flags);
+        return (int)g_api2dGlobal->DrawSpriteBlend(0, destSurface, srcImage, &dstRect, &srcRect, flags);
     }
-    return result;
 }
 
 int __fastcall BlitRect(int destSurface, int srcSurface, RECT *rect, dword, dword, dword flags)
