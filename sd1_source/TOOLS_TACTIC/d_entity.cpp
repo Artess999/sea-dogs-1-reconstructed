@@ -94,7 +94,10 @@ dword TACTIC::Execute(dword)
 
 void TACTIC::OnMouseMove(float x, float y)
 {
-    if (g_mapRect.IsInside((long)x, (long)y))
+    POINT mousePos;
+    mousePos.x = (long)x;
+    mousePos.y = (long)y;
+    if (g_mapRect.IsInside(mousePos.x, mousePos.y))
     {
         float centerX = (g_mapRect.right - g_mapRect.left) * 0.5f + g_mapRect.left + 0.01f;
         float centerY = (g_mapRect.bottom - g_mapRect.top) * 0.5f + g_mapRect.top;
@@ -108,11 +111,11 @@ void TACTIC::OnMouseMove(float x, float y)
             }
             else
             {
-                angle = atan((y - centerY) / deltaX);
+                double slope = (y - centerY) / deltaX;
                 if (x > centerX)
-                    angle = (float)(1.5707963267948966 - angle);
+                    angle = (float)(1.5707963267948966 - atan(slope));
                 else
-                    angle = (float)(4.71238898038469 - angle);
+                    angle = (float)(4.71238898038469 - atan(slope));
             }
             angle = (float)(angle - 3.141592653589793);
             if (angle >= 6.283185307179586)
@@ -136,11 +139,11 @@ void TACTIC::OnMouseMove(float x, float y)
                 }
                 else
                 {
-                    angle = atan((y - ourOriginY) / deltaX);
+                    double slope = (y - ourOriginY) / deltaX;
                     if (x > ourOriginX)
-                        angle = (float)(1.5707963267948966 - angle);
+                        angle = (float)(1.5707963267948966 - atan(slope));
                     else
-                        angle = (float)(4.71238898038469 - angle);
+                        angle = (float)(4.71238898038469 - atan(slope));
                 }
                 angle = (float)(angle - 3.141592653589793);
                 if (angle >= 6.283185307179586)
@@ -171,11 +174,11 @@ void TACTIC::OnMouseMove(float x, float y)
                 }
                 else
                 {
-                    angle = atan((y - enemyOriginY) / deltaX);
+                    double slope = (y - enemyOriginY) / deltaX;
                     if (x > enemyOriginX)
-                        angle = (float)(1.5707963267948966 - angle);
+                        angle = (float)(1.5707963267948966 - atan(slope));
                     else
-                        angle = (float)(4.71238898038469 - angle);
+                        angle = (float)(4.71238898038469 - atan(slope));
                 }
                 angle = (float)(angle - 3.141592653589793);
                 if (angle >= 6.283185307179586)

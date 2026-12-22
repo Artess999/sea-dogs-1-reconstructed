@@ -1,21 +1,21 @@
 # TOOLS_TACTIC - first-pass record
 
-Status: **IN PROGRESS** (second rework pass complete, reccmp closure pending).
+Status: **IN PROGRESS** (reccmp closure pending).
 All 41 module bodies and the module's `.data`/`.bss` globals are reconstructed
 in clean VC6 C++; `reccmp --nolib` reports **Implemented 100.00% (41/41)**,
-Accuracy and Progress **98.74%**. Thirty-eight rows plus three vtables are
-exact; the three remaining rows are compiler tie-breaks (scheduling/register/
+Accuracy and Progress **99.00%**. Thirty-nine rows plus three vtables are
+exact; the two remaining rows are compiler tie-breaks (scheduling/register/
 stack-slot choices), not missing statements, handlers or bodies.
 
 ## Numbers
 
 | check | result |
 |---|---|
-| `reccmp --nolib` | Implemented **100.00% (41/41)**; Accuracy **98.74%**; Progress **98.74%** |
+| `reccmp --nolib` | Implemented **100.00% (41/41)**; Accuracy **99.00%**; Progress **99.00%** |
 | `reccmp-datacmp --all --verbose` | **351 variables, 0 issues** (`asc_1000EE48` is now a `STRING` marker for the `.dlt` literal at 0x1000ee48) |
 | `reccmp-verexp` | empty (no version-export mismatches) |
 | `reccmp-vtable` | **3 vtables, 100% match** (`IDF` 0x1000d0c8, `TACTIC` 0x1000d0d0, `Entity` 0x1000d120) |
-| `build_debug_vc6.py` | `.text 0xb0c0 bytes on both sides` (accepted/analysis logical parity; module `.text` vsize `0xb0c0` vs ref `0xb0fc`) |
+| `build_debug_vc6.py` | `.text 0xb0d0 bytes on both sides` (accepted/analysis logical parity; module `.text` vsize `0xb0d0` vs ref `0xb0fc`) |
 | `ref_inventory --check-catalogue` | exit 0; no missing module body (207 dumped bodies: 1 module, 181 library, 25 IDA-unknown module bodies; catalogue marks all 41 module addresses) |
 | `blindspots.py` | 207 procedures: 207 at start, 0 interior-only, blind 0; gap-unexplained 1 (0 non-padding bytes); 3 outside-IDA, 0 strong |
 | `structure_audit.py` | 203 IDA starts reached and confirmed; `structure_only_strong` empty; in the module range `0x10001000..0x10004be0` the only unexplained spans are alignment padding `0x10003781` (3 B) and `0x10003786` (2 B) |
@@ -53,7 +53,6 @@ Cflags added for `TOOLS_TACTIC` in `tools/recon/targets.json`:
 |---|---|---|---|
 | 0x10003210 | `TACTIC::DrawShips` | 71.27% | FPU/x87 expression scheduling and stack-slot local layout (switches/arrays); double intermediates, `qpts` array, marker array order and inline Y-first transform now match; remaining `ry`/scale/px store order and scalar slot permutation are compiler tie-breaks. |
 | 0x100037a0 | `TACTIC::f4` | 87.68% | FPU stack ordering in the marker transform and stack-argument setup for the final `InitQuad` call; local array stack-slot order (`arrA`/`arrB` vs reference) and x87 operand order remain; behavior complete. |
-| 0x10002400 | `TACTIC::OnMouseMove` | 89.51% | x/y `__ftol` conversion order (reference converts x first; our argument evaluation converts y first), `fcomp`/`fpatan` scheduling, and `edi` save/restore placement; angle math and NaN/zero paths match. |
 
 All other bodies are 100% in reccmp (`BuildSaveBlock` and `LoadTactic` show
 as `100.00%*` in the CLI rounded display; raw JSON matching is 0.9960 /
@@ -106,9 +105,12 @@ as `100.00%*` in the CLI rounded display; raw JSON matching is 0.9960 /
   vertex-loop pointer anchor at `[ecx+0xc]` and the outer `inc edi` /
   `add ecx, 0x60` update order.
 - Tried and reverted: swapping the local array declarations/roles in `f4`
-  (stack-slot permutation not resolved), local cast/alias variants for the
-  `OnMouseMove` `IsInside` call (the `__ftol` evaluation order remains
-  right-to-left), and per-flag variations.
+  (stack-slot permutation not resolved) and per-flag variations.
+- `OnMouseMove` closed to 100 by storing the `(long)x`/`(long)y` casts in a
+  `POINT` (`mousePos.x`/`mousePos.y`) before the `IsInside` call, which keeps the
+  reference x-then-y `__ftol` order and early `edi` save, and by moving
+  `atan(slope)` inside the `x > centerX` branches, which matches the reference
+  `fcomp`/`fld1`/`fpatan` scheduling and epilogue `edi` restores.
 
 ## Notable contract facts
 
