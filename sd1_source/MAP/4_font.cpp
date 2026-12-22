@@ -52,8 +52,7 @@ MAP_FONT::~MAP_FONT()
         DeleteObject(m_fonts[i].font);
     m_api2d->ReleaseSpriteDC(m_surface, m_hdc);
     m_api2d->ReleaseSprite(m_surface);
-    if (m_path)
-        delete m_path;
+    delete m_path;
     m_tail.fontCount = 0;
 }
 
