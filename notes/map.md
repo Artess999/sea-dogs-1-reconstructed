@@ -408,3 +408,19 @@ symbol `?UiMouseMove@MAP_UI_MANAGER@@QAEHH@Z` confirms `int __thiscall
 MAP_UI_MANAGER::UiMouseMove(int)`; no reference DLL/trace string mentions
 `UiMouseMove`, and the parameter `delta` matches the caller's mouse-move delta
 passed to `Execute`, so the semantic name is kept.
+
+## CMainMap::LoadAnchors functional identity and naming recheck (2026-12-22)
+
+REA/reccmp at `0x100037E0` (`0x100037E0..0x10003950`) confirms the complete body
+matches instruction-for-instruction (100.00%, empty diff): construct
+`MAP_PATH`, read the anchor count, loop `n < m_anchorCount` formatting the key,
+reading the anchor value, parsing the island and splitting the quoted position,
+then delete the path; the catch blocks log `g_logLoadAnchors` and rethrow. The
+earlier 99.00% row was only the `delete path` call naming the ICF-folded empty
+stub: the current analysis PDB exposes the public
+`?Update@CScrollBar@@UAEXXZ` at that folded stub, so the annotation now matches
+and both call operands resolve identically. Naming recheck: the reference string
+`g_logLoadAnchors` is `"void CMainMap::LoadAnchors()"` and the canonical
+decorated symbol `?LoadAnchors@CMainMap@@QAEXXZ` confirms
+`void __thiscall CMainMap::LoadAnchors(void)`; no parameter list or name change
+is needed.
