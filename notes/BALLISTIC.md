@@ -1,28 +1,29 @@
 # BALLISTIC - cannonball projectile entity
 
-Status: **IN PROGRESS** (2026-12-15). First pass done: **24/24** catalogued
+Status: **IN PROGRESS** (2026-12-22). First pass done: **24/24** catalogued
 module bodies implemented and matched, `datacmp` 2 variables / 0 issues
 (`g_textures`, `g_resource` both MATCH), `verexp` empty, all four vtables
 100%, Rich `LIB-DIFF` (five module objects match), PE audit clean in the module
 range. Twenty-one rows are exact (plus the four vtables); the three open rows
 are compiler stack/scheduling/register tie-breaks (`BALLISTIC::ProcessMessage`
-62.66, `BALLISTIC::Execute` 71.78, `BALLISTIC_CLOUD::BALLISTIC_CLOUD` 86.14),
+65.81, `BALLISTIC::Execute` 71.78, `BALLISTIC_CLOUD::BALLISTIC_CLOUD` 86.14),
 with every reference call, field store, constant and branch present.
+`BALLISTIC::Realize` is exact (100.00).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.53%**, Progress **96.53%**, Implemented 24/24 (raw sum 23.238524, effective sum 23.238524; 3 rows below 100) |
+| `reccmp --nolib` | Accuracy **96.82%**, Progress **96.82%**, Implemented 24/24 (raw sum 23.237278, effective sum 23.237278; 3 rows below 100) |
 | `datacmp --all` | 2 variables, 0 issues (`g_textures` MATCH, `g_resource` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% (`0x10007098`, `0x100070c4`, `0x100070e8`, `0x100070fc`) |
-| `.text` | ref `0x578c`, accepted/analysis `0x5622` (0x16a short; accepted and analysis equal) |
-| `.rdata` | ref `0x8e2`, accepted `0x8e2` (same size), analysis `0x912` (debug-directory shift) |
+| `.text` | ref `0x578c`, accepted/analysis `0x56e0` (0xac short; accepted and analysis equal) |
+| `.rdata` | ref `0x8e2`, accepted `0x8e2` (same size), analysis `0x902` (debug-directory shift) |
 | `.data` | ref `0xdf8`, accepted/analysis `0xdc0` (0x38 short; module string block matches bytes and order) |
-| `.reloc` | ref `0x676`, ours `0x62a` (0x4c short) |
+| `.reloc` | ref `0x676`, ours `0x62c` (0x4a short) |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **five** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; Rich `LIB-DIFF` |
-| analysis parity | `.text` `0x5622` on both accepted and analysis builds |
+| analysis parity | `.text` `0x56e0` on both accepted and analysis builds |
 | structure audit | only span in module range `0x10001000..0x1000215f` is `0x100018e9` 3 B `padding` (`8d 49 00`); no `code`/`unclassified` span in range, 0 strong structure-only starts; `blindspots`: `gap-unexplained` 2 (0 with non-padding bytes), 0 strong structure-only starts |
 
 ## Inventory
@@ -63,9 +64,9 @@ CRT markers.
 | 0x10001320 | 36 | atexit thunk: release `g_textures[4]` through `VAPI::v08`, reset `-1` | `$E2` (name-matched, no `SYMBOL`) | 100 |
 | 0x10001350 | 49 | `BALLISTIC` scalar deleting destructor - derived vptr, trail dtor, Entity vptr, delete | `??_GBALLISTIC@@UAEPAXI@Z` | 100 |
 | 0x10001390 | 282 | `BALLISTIC::Init` - context 2 service, six cached texture/gantel handles, flags | `?Init@BALLISTIC@@UAEKPAX@Z` | 100 |
-| 0x100014b0 | 1081 | `BALLISTIC::ProcessMessage` - type 0x0E payload, coordinator/ship queries, ballistic time, switch type | `?ProcessMessage@BALLISTIC@@UAEKPAUMESSAGE@@@Z` | 65.94 |
-| 0x10001900 | 961 | `BALLISTIC::Realize` - flight integration, trace, collision event/ground fountain, trail | `?Realize@BALLISTIC@@UAEKK@Z` | 71.78 |
-| 0x10001cd0 | 818 | `BALLISTIC::f4` - sprite/trail/cloud draw batches and render states | `?f4@BALLISTIC@@UAEKKK@Z` | 100 |
+| 0x100014b0 | 1081 | `BALLISTIC::ProcessMessage` - type 0x0E payload, coordinator/ship queries, ballistic time, switch type | `?ProcessMessage@BALLISTIC@@UAEKPAUMESSAGE@@@Z` | 65.81 |
+| 0x10001900 | 961 | `BALLISTIC::Execute` - flight integration, trace, collision event/ground fountain, trail | `?Execute@BALLISTIC@@UAEKK@Z` | 71.78 |
+| 0x10001cd0 | 818 | `BALLISTIC::Realize` - sprite/trail/cloud draw batches and render states | `?Realize@BALLISTIC@@UAEJKJ@Z` | 100 |
 | 0x10002010 | 330 | `BALLISTIC_CLOUD::BALLISTIC_CLOUD` - 4 random cloud records (position + 3x3 matrix) | `??0BALLISTIC_CLOUD@@QAE@XZ` | 86.14 |
 
 Five translation units (`0x0b/8447` x5): `a_base.cpp` (`BALLISTIC_BASE`),
@@ -209,7 +210,7 @@ gates the coordinator bit-1 query; `+0x534` is a 4-char code compared as a dword
   `m_service->v19(m_handle,m_11C,m_110)` into `m_134`, else `m_134=0.4f`;
   if `m_16B` calls `m_trail.Add(1000,m_value[0..2])` twice; `m_18=1`; returns
   1. Type `0xBABA`: `m_16C = reserved`, returns 1; other types return 1.
-- **Realize**: `dt = delta * 0.0005f`; `m_180 += dt`; `m_value[3] += dt*10`,
+- **Execute**: `dt = delta * 0.0005f`; `m_180 += dt`; `m_value[3] += dt*10`,
   `[4] += dt*13`, `[5] += dt*19`; `v4 = m_180*m_170` clamped to `m_194`
   (clamp also stores `m_180 = v4/m_170`); new position
   `x = v4*m_17C + m_188`, `y = (m_184*m_180 + m_174)*m_180 + m_18C`,
@@ -228,7 +229,7 @@ gates the coordinator bit-1 query; `+0x534` is a 4-char code compared as a dword
   sets `m_handle=-1`, emits 0xB4 cleanup and returns 1; otherwise stores
   `pos` to `m_value[0..2]`, calls `m_trail.Add(delta,pos)` when `m_16B` and
   returns 1.
-- **f4**: exact reference states/calls. When `m_168`: states
+- **Realize**: exact reference states/calls (the cloud `DrawGridSprite` call uses local `BALLISTIC_SERVICE_VIEW` to keep the slot's `float` y argument; the shared `SERVICE` spells it `dword`). When `m_168`: states
   `(0x0F,0)/(0x1B,1)/(0x13,2)/(0x14,4)` if `m_2B4` else `(0x0F,1)/(0x1B,0)`,
   then `(0x0E,0)/(0x07,1)`, `v11(m_value[0..2],0.015f,m_164,1.0f,1,1,0)`,
   restore `(0x0F,0)/(0x1B,0)/(0x0E,1)/(0x07,1)`. If `m_169`:
@@ -260,7 +261,7 @@ C2 12.00.8447, LINK 6.00.8447, RTM `VC98\LIB`, `/ML /GX-`; target flags
 
 ## Residues
 
-1. **`BALLISTIC::ProcessMessage` 65.94 (1081-byte reference body).** Every
+1. **`BALLISTIC::ProcessMessage` 65.81 (1081-byte reference body).** Every
    statement, call, handler, field offset, global read, event format and switch
    arm is present. The differences are compiler generation: our frame is
    `0x10` against the reference `0x18` (fewer materialised local slots/stack
@@ -271,7 +272,7 @@ C2 12.00.8447, LINK 6.00.8447, RTM `VC98\LIB`, `/ML /GX-`; target flags
    computing the same operations and operands. No reference call, store or
    branch lacks a counterpart; this is a scheduling/register/stack-slot
    residue, not missing behaviour.
-2. **`BALLISTIC::Realize` 71.78 (961-byte reference body).** After moving the
+2. **`BALLISTIC::Execute` 71.78 (961-byte reference body).** After moving the
    ground/flight branch to the reference layout and transcribing the collision
    temporaries/normal form, the row rose 54.00 -> 71.78. All statements,
    calls, events, field stores and branches are present; the remaining gap is

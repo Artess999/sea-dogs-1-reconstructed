@@ -33,6 +33,27 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
 static BALLISTIC_RESOURCE g_resource;
 
+// SERVICE vtable prefix through DrawGridSprite (+0x2C). This module's cloud
+// draw forwards float coordinates, so the y slot is float here; the shared
+// SERVICE declaration spells the same ABI slot as dword.
+class BALLISTIC_SERVICE_VIEW
+{
+public:
+    virtual ~BALLISTIC_SERVICE_VIEW();                                                         // +0x00
+    virtual long LoadTexture(dword fileName, dword outIndex);                                  // +0x04
+    virtual void FreeTexture(dword index);                                                     // +0x08
+    virtual long GetTextureInfo(dword index, dword outA, dword outB, dword outC);              // +0x0C
+    virtual void TextureSlotUnused(dword slot);                                                // +0x10
+    virtual long BindTextureSlot(dword slot, dword textureIndex);                              // +0x14
+    virtual long LoadTextureResource(dword fileName);                                          // +0x18
+    virtual ENGINE_CONTEXT_SLOT *GetContextSlot(dword index);                                  // +0x1C
+    virtual long GetTextureDesc(dword index);                                                  // +0x20
+    virtual void SetRenderStateBlock(dword, dword, dword, dword, dword, dword, dword, dword);  // +0x24
+    virtual void DrawClippedPolygon(dword textureId, dword verts, dword mode);                 // +0x28
+    virtual void DrawGridSprite(float x, float y, float z, float size, dword layer, float alpha, dword columns,
+                                dword rows, dword frame);  // +0x2C
+};
+
 BALLISTIC::~BALLISTIC()
 {
 }
@@ -213,8 +234,7 @@ dword BALLISTIC::ProcessMessage(LPBYTE pData)
         }
 
         if (m_handle != -1)
-            m_radius = m_service->GetBounds(reinterpret_cast<const float &>(m_handle), PointerBitsToFloat(m_boundsB),
-                                            PointerBitsToFloat(m_boundsA));
+            m_radius = m_service->GetBounds((dword)m_handle, m_boundsB, m_boundsA);
         else
             m_radius = 0.4f;
 
@@ -403,8 +423,9 @@ long BALLISTIC::Realize(dword, long)
         for (int i = 0; i < 4; ++i)
         {
             BALLISTIC_CLOUD_RECORD *record = &m_cloud.m_records[i];
-            m_service->DrawGridSprite(m_value[0] + record->pos[0], FloatBitsToDword(m_value[1] + record->pos[1]),
-                                      m_value[2] + record->pos[2], 0.03f, m_effectTexture, 1.0f, 1, 1, 0);
+            reinterpret_cast<BALLISTIC_SERVICE_VIEW *>(m_service)->DrawGridSprite(
+                m_value[0] + record->pos[0], m_value[1] + record->pos[1], m_value[2] + record->pos[2], 0.03f,
+                m_effectTexture, 1.0f, 1, 1, 0);
         }
 
         m_service->SetRenderState(0x0F, 0);
