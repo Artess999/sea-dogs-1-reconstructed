@@ -186,6 +186,9 @@ int NAVIGATOR::ReduceMip(unsigned short *pixels)
 int NAVIGATOR::LoadMap()
 {
     DWORD bytesRead;
+    int shipFilter[2];
+    int hitResult[3];
+    VEC3 dir;
     strcpy(m_world.m_mapPath, g_dglMapsDirPath);
     strcat(m_world.m_mapPath, m_world.m_mapName);
     strcat(m_world.m_mapPath, ".dlm");
@@ -229,24 +232,19 @@ int NAVIGATOR::LoadMap()
         else
         {
             float halfScale = m_world.m_worldScale * 0.5;
-            int shipFilter[2];
             shipFilter[0] = entity->m_serviceId;
             shipFilter[1] = -1;
-            int hitResult[3];
             memset(hitResult, 0, sizeof(hitResult));
-            VEC3 dir;
             dir.x = halfScale;
             dir.z = halfScale;
             dir.y = entity->m_boxY * 0.07692308f;
             int hitCount;
-            int y = 0;
-            byte *row = &m_world.m_mapGrid[0][0];
-            for (; y < 256; ++y, row += 256)
+            for (int y = 0; y < 256; ++y)
             {
                 float fy = (float)y;
                 for (int x = 0; x < 256; ++x)
                 {
-                    row[x] = 0;
+                    m_world.m_mapGrid[y][x] = 0;
                     for (int heightSample = 13; heightSample > -13; --heightSample)
                     {
                         float mapOffset = (m_world.m_worldScale - m_world.m_worldScale * 256.0f) * 0.5;
@@ -259,7 +257,7 @@ int NAVIGATOR::LoadMap()
                         if (m_renderService->QueryCollision((dword)&pos, (dword)hitResult, (dword)&dir,
                                                             (dword)&hitCount, 4, (dword)shipFilter))
                         {
-                            row[x] = (byte)(heightSample + 17);
+                            m_world.m_mapGrid[y][x] = (byte)(heightSample + 17);
                             break;
                         }
                     }

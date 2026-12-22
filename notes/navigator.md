@@ -4,12 +4,32 @@ Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
 target). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 84.43%`, `Progress: 84.43%` (third pass was 77.61%)
-- exact rows: 65 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
+- `Accuracy: 84.45%`, `Progress: 84.45%` (third pass was 77.61%)
+- exact rows: 66 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
 - 23 module rows remain below 70% (listed individually below)
 - `.text` accepted/analysis parity: `0x122e0` bytes on both sides
   (reference `.text` `0x1260c`)
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## LoadMap closure (2026-12-22)
+
+`NAVIGATOR::LoadMap` is **100.00%** (function body and all 97 rows
+re-measured). The residual setup/store differences recorded in the nineteenth
+pass were source-form differences, not compiler ties:
+
+1. The map-grid loop uses direct `m_world.m_mapGrid[y][x]` indexing. VC6
+   strength-reduces it to the reference hidden row pointer slot (`[esp+0x10]`)
+   and preserves the reference base/index operand order
+   (`mov byte ptr [edx+esi], 0` and `mov byte ptr [eax+esi], bl`). The old
+   explicit `byte *row` / `row[x]` form produced reversed SIB operands.
+2. `shipFilter`, `hitResult`, and `dir` are function-scope locals declared
+   after `bytesRead`. This reproduces the reference setup-block store order:
+   `shipFilter[1] = -1` before `fst dir.x`, `hitResult[2] = 0` after
+   `fstp dir.z` and before the `lea`, and `fld entity->m_boxY` after the `lea`.
+
+Module measured **84.45% / 84.45%**, `Implemented 100.00% (97/97)`,
+`datacmp` 363 variables / 0 issues, `verexp` empty, 6/6 vtables 100%,
+`.text` parity `0x122e0`.
 
 ## Live sea-save command menu fix: target-scan distance init (2026-12-22)
 
@@ -378,10 +398,11 @@ literal, matching the existing `STRING ".dlt"` marker at `0x10015AF4`). Reccmp
 now matches the two suffix loads by literal content rather than by the
 extraction-time global name; datacmp remains 0 issues with 362 variables.
 
-Result: `NAVIGATOR::LoadMap` is **98.11%**. Remaining differences are compiler
-ties: three setup store/`lea` scheduling moves, and two indexed byte-store
-operand orders (`[esi+edx]` vs `[edx+esi]`). All branches, calls, stack offsets
-and loop bodies match. Module measured **81.43% / 81.43%**.
+Result: `NAVIGATOR::LoadMap` is **98.11%**. The remaining setup store/`lea`
+ordering and indexed byte-store operand-order differences were later resolved
+as source-form differences (function-scope `shipFilter`/`hitResult`/`dir` and
+direct `m_world.m_mapGrid[y][x]` indexing; see `LoadMap closure` above).
+Module measured **81.43% / 81.43%** at this pass.
 
 ## Eighteenth pass: `NAVIGATOR_MAP::InitMap` 70.00 -> 100%
 
@@ -889,7 +910,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
   `NAVIGATOR::UpdateCompass` **78.34%** (twenty-seventh pass, stack-slot/register residue);
   `NAVIGATOR_MAP::BuildPath` **100%** (twenty-eighth pass);
   `NAVIGATOR::Init` **83.76%** (twenty-ninth pass, stack-slot/register residue);
-  `NAVIGATOR::LoadMap` **98.11%** (nineteenth pass, compiler-tie residue).
+  `NAVIGATOR::LoadMap` **100%** (closed; function-scope arrays/dir + direct 2D grid indexing).
 
 ## ReduceMip investigation (source-form / loop-optimizer residue)
 
