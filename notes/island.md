@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-16). First pass done: **40/40** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **50 variables / 0 issues**; `verexp` empty; all **6 vtables 100%**;
-PE structural audit clean in the module range. Thirty rows are exact;
-ten rows are open compiler codegen tie-breaks (register allocation,
+PE structural audit clean in the module range. Thirty-one rows are exact;
+nine rows are open compiler codegen tie-breaks (register allocation,
 stack-slot colouring, branch scheduling and inline expansion), with every
 reference call, branch, field offset, event and handler present.
 
@@ -12,8 +12,8 @@ reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.97%**, Progress **91.97%**, Implemented **100.00% (40 / 40)** |
-| exact rows | **30 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 10 open rows listed below |
+| `reccmp --nolib` | Accuracy **92.11%**, Progress **92.11%**, Implemented **100.00% (40 / 40)** |
+| exact rows | **31 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 9 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **50 variables, 0 issues** (all module globals/strings MATCH, including the dead shared parser format constants and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **6 tables, 100%**: `ISLAND_BASE` `0x100090c0`, `Entity` `0x100090ec`, `ISLAND` `0x10009110`, `ISLAND_IDF` `0x1000916c`, `ISLAND_FORT_TIME` `0x10009174`, `ISLAND_FORT_DATA` `0x10009178` |
@@ -78,7 +78,7 @@ markers.
 | 0x100028e0 | `ISLAND_IDF` ctor | `??0ISLAND_IDF@@QAE@XZ` | 100 |
 | 0x10002930 | `ISLAND_IDF` scalar deleting dtor | `??_EISLAND_IDF@@UAEPAXI@Z` | 100 |
 | 0x100029b0 | `ISLAND_IDF` destructor body | `??1ISLAND_IDF@@UAE@XZ` | 100 |
-| 0x10002a20 | `ISLAND_IDF::Open` | `?Open@ISLAND_IDF@@UAEHPBD@Z` | 94.44 |
+| 0x10002a20 | `ISLAND_IDF::Open` | `?Open@ISLAND_IDF@@UAEHPBD@Z` | 100 |
 | 0x10002af0 | `ISLAND_IDF::Close` | `?Close@ISLAND_IDF@@QAEXXZ` | 100 |
 | 0x10002b50 | `ISLAND_IDF::LoadIndex` | `?LoadIndex@ISLAND_IDF@@QAEHXZ` | 100 |
 | 0x10002c20 | `ISLAND_IDF::LoadRecord` (32-entry cache) | `?LoadRecord@ISLAND_IDF@@QAEHH@Z` | 100 |
@@ -169,14 +169,11 @@ markers.
    scheduling; all calls, state copies, strength math and clamp constants
    (`0.06666667f`, `0.6f`, `0.2f`, `0.000030518509f`, `1.0f`, min 100) are
    present in order.
-8. **`ISLAND_IDF::Open` 94.44**: branch inversion on the second `if
-   (!m_hFile)` early-return block (same residue as `WSPOPUP_IDF::Open` in
-   the analogous IDF class); all file/read/index fields and calls match.
-9. **`ISLAND_FORT_TIME::ISLAND_FORT_TIME` 79.01**: assignment scheduling
+8. **`ISLAND_FORT_TIME::ISLAND_FORT_TIME` 79.01**: assignment scheduling
    and register selection (`ecx/eax` for constant 1/-1 vs zero) around the
    three `rep stosd` blocks and days constants; every byte layout field
    matches.
-10. **`ISLAND_FORT_DATA::GetSkill` 80.00**: signed clamp compiled as
+9. **`ISLAND_FORT_DATA::GetSkill` 80.00**: signed clamp compiled as
     `sets cl; dec ecx; and eax,ecx` instead of ref `sub; jns; xor eax,eax`;
     same loop over six links and same 0x83c/+0x860 offsets.
 
