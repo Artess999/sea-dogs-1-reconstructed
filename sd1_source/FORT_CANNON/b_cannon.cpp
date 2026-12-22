@@ -702,8 +702,8 @@ void FORT_CANNON::ApplyDamage(float damage, VEC3 pos, dword sourceId, dword targ
     {
         if (m_shots[shotIndex].m_health != 0.0f)
         {
-            float dx = pos.x - m_shots[shotIndex].pos.x;
             float dz = pos.z - m_shots[shotIndex].pos.z;
+            float dx = pos.x - m_shots[shotIndex].pos.x;
             float distanceSq = dx * dx + dz * dz;
             float falloff;
             if (distanceSq < 0.25f)
@@ -729,6 +729,10 @@ void FORT_CANNON::ApplyDamage(float damage, VEC3 pos, dword sourceId, dword targ
                 float cosPitch = (float)cos(m_shots[shotIndex].m_pitch);
                 float cosYaw = (float)cos(m_shots[shotIndex].m_yaw);
                 float velocityZ = cosYaw * cosPitch * 0.1f;
+                float velocityX = cosPitch * sinYaw * 0.1f;
+                float shotX = m_shots[shotIndex].pos.x;
+                float shotZ = m_shots[shotIndex].pos.z;
+                float launchY = m_shots[shotIndex].pos.y + 0.1f;
                 int best = -1;
                 int minTimer = 0x7FFFFFFF;
                 for (int gunIndex = 0; gunIndex < 4; ++gunIndex)
@@ -741,10 +745,7 @@ void FORT_CANNON::ApplyDamage(float damage, VEC3 pos, dword sourceId, dword targ
                 }
                 if (best >= 0)
                 {
-                    float velocityX = cosPitch * sinYaw * 0.1f;
-                    float launchY = m_shots[shotIndex].pos.y + 0.1f;
-                    m_guns[best].Launch(m_shots[shotIndex].pos.x, launchY, m_shots[shotIndex].pos.z, velocityX,
-                                        sinPitch, velocityZ);
+                    m_guns[best].Launch(shotX, launchY, shotZ, velocityX, sinPitch, velocityZ);
                 }
 
                 if (!expMessage)
@@ -810,7 +811,7 @@ void FORT_CANNON::ApplyDamage(float damage, VEC3 pos, dword sourceId, dword targ
         for (int shotIndex = 0; shotIndex < shotCount; ++shotIndex)
         {
             char *cell = &m_fort->m_shotHealthBits[shotIndex >> 2];
-            int bitShift = 2 * (shotIndex & 3);
+            char bitShift = (char)((shotIndex & 3) << 1);
             int healthLevel = (int)(m_shots[shotIndex].m_health * 3.0f);
             *cell = (char)((*cell & ~(3 << bitShift)) | (((healthLevel ^ 3) & 0xFF) << bitShift));
         }

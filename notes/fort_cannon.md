@@ -13,7 +13,7 @@ every reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **89.99%**, Progress **89.99%**, Implemented **100.00% (35 / 35)**; 24 function rows raw 100 + 4 / 4 vtables |
+| `reccmp --nolib` | Accuracy **90.22%**, Progress **90.22%**, Implemented **100.00% (35 / 35)**; 24 function rows raw 100 + 4 / 4 vtables |
 | exact rows | **24 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; `FORT_CANNON_GUN::Update` effective 100 (raw 90.74); 10 effective-open rows listed below |
 | `reccmp-datacmp --all --verbose` | **44 variables, 0 issues** (all module globals/strings MATCH, including dead parser format tables and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -75,7 +75,7 @@ markers.
 | 0x10001d90 | `FORT_CANNON::FireShot` (ballistic/cloud/gun/fgun events) | `?FireShot@FORT_CANNON@@QAEXHPAM@Z` | 61.24 |
 | 0x10002280 | `FORT_CANNON::AddTarget` | `?AddTarget@FORT_CANNON@@QAEKK@Z` | 84.40 |
 | 0x10002320 | `FORT_CANNON::SelectTarget` (angle/height/score select) | `?SelectTarget@FORT_CANNON@@QAEHHPAM@Z` | 45.33 |
-| 0x10002870 | `FORT_CANNON::ApplyDamage` (falloff, kill events, fort shot map) | `?ApplyDamage@FORT_CANNON@@QAEXMUVEC3@@KK@Z` | 84.84 |
+| 0x10002870 | `FORT_CANNON::ApplyDamage` (falloff, kill events, fort shot map) | `?ApplyDamage@FORT_CANNON@@QAEXMUVEC3@@KK@Z` | 93.00 |
 | 0x10002e50 | `FindMarker` (`#`/space scanner) | `FindMarker` | 52.76 |
 | 0x10002f10 | empty `FORT_CANNON_PATH` dtor | `??1FORT_CANNON_PATH@@QAE@XZ` | 100 |
 | 0x10002f20 | `FORT_CANNON_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0FORT_CANNON_PATH@@QAE@PBD00@Z` | 100 |
@@ -139,8 +139,11 @@ markers.
   local `node` pointer); that source shape reproduces the reference
   instruction scheduling exactly. The SpawnShot health bitfield uses `char bitShift =
   (char)((m_shotCount & 3) << 1)` and `char healthLevel = (char)(~(... >> bitShift) & 3)`,
-  which reproduces the reference 8-bit `sar al,cl`/`movsx` path; ApplyDamage keeps
-  `(~((signed char)cell >> shift)) & 3` (`cell` at `m_fort->m_shotHealthBits[shot>>2]`).
+  which reproduces the reference 8-bit `sar al,cl`/`movsx` path; ApplyDamage
+  uses the same `char bitShift = (char)((shotIndex & 3) << 1)` form with
+  `(*cell & ~(3 << bitShift)) | (((healthLevel ^ 3) & 0xFF) << bitShift)`
+  (`cell` at `m_fort->m_shotHealthBits[shotIndex >> 2]`) and local
+  `shotX`/`shotZ`/`launchY`/`velocityX` values before the gun loop.
   `SelectTarget` keeps higher score (`<` comparison updates best) and sorts
   candidates by the reference's own-index/type predicate; score comparisons
   were corrected against the reference during this pass.
@@ -188,12 +191,19 @@ markers.
    range 225, non-zero, aim cos, height interpolation, candidate predicate,
    score modifiers, min distance/penalty, nearest-4 fallback and final y
    offset) is present and ordered as ref.
-9. **`FORT_CANNON::ApplyDamage` 84.84**: frame `0x1c` vs `0x34` (reference
-    keeps more temporaries/shot-pointer spills), FPU/pointer scheduling in
-    the falloff and destroy blocks differs; all event IDs (`14`, `61610`,
-    `513`, `a46` message strings), falloff math, gun launch variants,
-    health-total/shot-count ratio, 2-bit health map, `m_fort->m_strength`/`m_shotHealthBits`
-    and `UpdateExperience` thresholds are present.
+9. **`FORT_CANNON::ApplyDamage` 93.00**: frame `0x34` matches and the stack
+    slots line up (including `shotX`/`shotZ`/`launchY`, `velocityX`,
+    `velocityZ`, `sinPitch`, `cosPitch` slot reuse). Remaining difference:
+    reference keeps `cosPitch` in a stack slot (`fst`/reload around the gun
+    selection loop) and computes the X velocity inside the `best >= 0` branch,
+    while our compiler computes `velocityX` before that loop into the same
+    slot and keeps `cosPitch` in the x87 stack; the early `lea edi,
+    [ebx-0x10]` pointer form vs `[ebx-0x10]` loads and some scheduler order
+    around the loop also differ. The `dz`-then-`dx` falloff order and the
+    `char bitShift` form of the 2-bit health map now match; all event IDs
+    (`14`, `61610`, `513`, `a46` message strings), falloff math, gun launch
+    variants, health-total/shot-count ratio, `m_fort->m_strength`/
+    `m_shotHealthBits` and `UpdateExperience` thresholds are present.
 10. **`FORT_CANNON_GUN::Update` 90.74 (effective 100)**: expired arm
     register/push/store ordering differs (reference loads handle into `eax`,
     pushes before `m_timer=0` and loads vtable into `edx`; ours uses
