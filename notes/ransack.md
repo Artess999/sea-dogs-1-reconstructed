@@ -43,11 +43,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1562a bytes on both sides` |
-| reccmp Accuracy | **87.84%** |
-| reccmp Progress | **87.84%** |
+| reccmp Accuracy | **87.86%** |
+| reccmp Progress | **87.86%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 111 of 196 |
+| perfect function rows | 113 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **712 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -146,8 +146,7 @@ reference's single epilogue). None is an error or a functional divergence.
   `RansackWindow/RansackShipExchange/RansackTransfer` constructors,
   `RansackTextPanel::Setup`, `RansackTransfer::MouseMove`.
   Near-100 rows improved but still below 100 include
-  `RansackTextPanel::Update` (97.25), `RansackEditBox::Setup` (94.29),
-  `RansackTransfer::Show` (97.40).
+  `RansackEditBox::Setup` (94.29), `RansackTransfer::Show` (97.40).
 - Style: no `goto` or `LABEL_*` remains in module source; legacy callback
   slots still take `int` function addresses as in surrounding module code.
 
@@ -201,7 +200,7 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-108 rows are perfect; the remaining 88 are listed below (sorted worst first).
+113 rows are perfect; the remaining 83 are listed below (sorted worst first).
 No row is missing a body; checked differences are block layout, register
 allocation, stack-frame/temporary layout, local variable/struct-copy shape,
 float/double promotion choices, or symbol naming for shared empty/virtual
@@ -274,8 +273,6 @@ slots. Largest remaining causes:
 - `RansackFont` destructor 77.78% and `RansackEntity` destructor 91.80%: the
   reference calls the empty `RansackPath` destructor folded to shared
   `nullsub_1`; our build keeps the call symbol/empty body distinct.
-- `__DllMainCRTStartup@12` 97.26%: paired CRT entry, two `__pRawDllMain`
-  operand-name mismatches; left as the automatic CRT entry row.
 - `RansackParseFormat` 99.69%: single instruction-order / store-order
   residue.
 - Remaining sub-75 rows (`RansackTextPanel::InputChar` 76.19%,
@@ -288,7 +285,7 @@ slots. Largest remaining causes:
   residues; none is an unimplemented body or missing call.
 
 <details>
-<summary>All 86 rows below 100% matching (current pass 4 report)</summary>
+<summary>All 83 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -374,7 +371,5 @@ slots. Largest remaining causes:
 | 94.64% | 0x1000c870 | Ransack2D::CreateTextPanel |
 | 94.71% | 0x10008df0 | RansackTransfer::Show |
 | 96.47% | 0x1000ecf0 | RANSACK_UI_MANAGER::UiUpdate |
-| 97.25% | 0x1000b3d0 | RansackTextPanel::Update |
-| 97.26% | 0x1000f9bd | __DllMainCRTStartup@12 |
 | 99.69% | 0x100031e0 | RansackParseFormat |
 </details>
