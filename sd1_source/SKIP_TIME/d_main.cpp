@@ -90,8 +90,8 @@ dword SKIP_TIME::Init(void *api)
     memcpy(&m_world.faces[4], &m_world.faces[0], sizeof(TEXTURED_SPRITE_FACE));
 
     memset(&m_world.nodeDesc, 0, sizeof(m_world.nodeDesc));
-    m_world.nodeDesc.width = nodeSize[0];
-    m_world.nodeDesc.height = nodeSize[1];
+    m_world.nodeDesc.right = nodeSize[0];
+    m_world.nodeDesc.bottom = nodeSize[1];
 
     m_world.width3 = (int)(m_world.scaleX * g_three);
     m_world.height3 = (int)(m_world.scaleY * g_three);
@@ -128,15 +128,15 @@ dword SKIP_TIME::Init(void *api)
             AddShip((int)gameObject->m_id);
     }
 
-    m_gameInfo = (SKIP_GAME_INFO *)m_world.api->GetGameConfig();
+    m_gameInfo = (ENGINE_CONFIG *)m_world.api->GetGameConfig();
     if (!m_gameInfo)
         return 0;
 
-    memcpy(&m_gameInfo1, m_gameInfo, sizeof(SKIP_GAME_INFO));
-    memcpy(&m_gameInfo2, m_gameInfo, sizeof(SKIP_GAME_INFO));
+    memcpy(&m_gameInfo1, m_gameInfo, sizeof(ENGINE_CONFIG));
+    memcpy(&m_gameInfo2, m_gameInfo, sizeof(ENGINE_CONFIG));
 
     m_gameInfo1.clearScreen = 1;
-    m_gameInfo1.unk_6C = 0x10;
+    m_gameInfo1.changeFlags = 0x10;
     m_world.api->ChangeMode(&m_gameInfo1, 0);
 
     m_world.selection = (dword)-1;
@@ -396,7 +396,7 @@ dword SKIP_TIME::Execute(dword)
     m_world.tickNow = now;
     m_world.lastTick = now;
 
-    SKIP_NODE *node = (SKIP_NODE *)m_world.api->GetCamera(0);
+    CAMERA_NODE *node = (CAMERA_NODE *)m_world.api->GetCamera(0);
     dword elapsed = m_world.tickDelta;
 
     if (m_world.fadeState == 0)
@@ -465,7 +465,7 @@ dword SKIP_TIME::Execute(dword)
 
         m_world.api->Send_Message(2030, m_world.navigatorId, 0, g_navigationResetLl, m_world.navigatorEvent == 0, 900);
         m_gameInfo1.clearScreen = m_gameInfo2.clearScreen;
-        m_gameInfo1.unk_6C = 0x10;
+        m_gameInfo1.changeFlags = 0x10;
         m_world.api->ChangeMode(&m_gameInfo1, 0);
     }
 

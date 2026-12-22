@@ -3,7 +3,7 @@
 #include <string.h>
 #include "SKIP_TIME.h"
 
-SKIP_TIME_IDF::SKIP_TIME_IDF()
+IDF::IDF()
 {
     m_recordCount = 0;
     m_hFile = 0;
@@ -16,7 +16,7 @@ SKIP_TIME_IDF::SKIP_TIME_IDF()
     m_cacheEnabled = 1;
 }
 
-SKIP_TIME_IDF::~SKIP_TIME_IDF()
+IDF::~IDF()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -31,7 +31,7 @@ SKIP_TIME_IDF::~SKIP_TIME_IDF()
     m_cacheNext = 0;
 }
 
-BOOL SKIP_TIME_IDF::Open(const char *filename)
+BOOL IDF::Open(const char *filename)
 {
     m_hFile = CreateFileA(filename, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (m_hFile == INVALID_HANDLE_VALUE)
@@ -53,7 +53,7 @@ BOOL SKIP_TIME_IDF::Open(const char *filename)
     return 1;
 }
 
-void SKIP_TIME_IDF::Close()
+void IDF::Close()
 {
     if (m_hFile)
         CloseHandle(m_hFile);
@@ -68,7 +68,7 @@ void SKIP_TIME_IDF::Close()
     m_cacheNext = 0;
 }
 
-BOOL SKIP_TIME_IDF::LoadIndex()
+BOOL IDF::LoadIndex()
 {
     if (m_offsets)
         free(m_offsets);
@@ -96,7 +96,7 @@ BOOL SKIP_TIME_IDF::LoadIndex()
     return 1;
 }
 
-BOOL SKIP_TIME_IDF::LoadRecord(int index)
+BOOL IDF::LoadRecord(int index)
 {
     if (!m_hFile)
         return 0;
@@ -142,7 +142,7 @@ BOOL SKIP_TIME_IDF::LoadRecord(int index)
     return 1;
 }
 
-const char *SKIP_TIME_IDF::FindField(int record, const char *fieldName)
+const char *IDF::FindField(int record, const char *fieldName)
 {
     if (record >= m_recordCount)
         return 0;

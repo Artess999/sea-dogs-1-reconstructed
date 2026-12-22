@@ -6,8 +6,10 @@
 #include <string.h>
 #include "d_types.h"
 #include "game_data.h"
+#include "engine_config.h"
+#include "engine_views.h"
 #include "face.h"
-#include "idf.h"
+#include "idf_reader.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -232,17 +234,6 @@ extern char g_navigatorLink4[3];
 // ---------------------------------------------------------------------------
 // Data blocks.
 // ---------------------------------------------------------------------------
-struct SKIP_GAME_INFO
-{
-    byte unk_00[0x14];  // +0x00 .. +0x13
-    byte unk_14;        // +0x14 bit 0
-    byte unk_15[0x57];  // +0x15 .. +0x6B
-    dword unk_6C;       // +0x6C
-    byte unk_70[0x30];  // +0x70 .. +0x9F
-    dword clearScreen;  // +0xA0
-    byte unk_A4[0x40];  // +0xA4 .. +0xE3
-};  // 0xE4
-
 struct SKIP_GAME_OBJ
 {
     dword unk_00;       // +0x00
@@ -250,38 +241,6 @@ struct SKIP_GAME_OBJ
     byte unk_08[0x38];  // +0x08 .. +0x3F
     byte m_flags;       // +0x40 bit 2
 };
-
-class SKIP_TIME_IDF
-{
-public:
-    SKIP_TIME_IDF();
-    virtual ~SKIP_TIME_IDF();
-    virtual BOOL Open(const char *filename);
-
-    void Close();
-    BOOL LoadIndex();
-    BOOL LoadRecord(int index);
-    const char *FindField(int record, const char *fieldName);
-
-    dword m_header0;              // +0x0004
-    int m_recordCount;            // +0x0008
-    dword m_header2;              // +0x000C
-    dword m_fieldCount;           // +0x0010
-    IDF_FIELD m_fields[32];       // +0x0014 .. +0x1093
-    dword m_cacheEnabled;         // +0x1094
-    int m_cacheCount;             // +0x1098
-    int m_cacheNext;              // +0x109C
-    dword m_cacheIds[32];         // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
-    HANDLE m_hFile;               // +0x221A0
-    long m_currentRecord;         // +0x221A4
-    dword unk_221A8;              // +0x221A8
-    char m_filename[MAX_PATH];    // +0x221AC .. +0x222AF
-    dword *m_offsets;             // +0x222B0
-    dword *m_keys;                // +0x222B4
-    dword unk_222B8;              // +0x222B8
-    int m_lastFieldIndex;         // +0x222BC
-};  // 0x222C0
 
 // 0xE0
 
@@ -296,27 +255,6 @@ public:
 // 0xCC
 
 // 0x11C
-
-struct SKIP_NODE_DESC
-{
-    dword unk_00;  // +0x00
-    dword unk_04;  // +0x04
-    int width;     // +0x08
-    int height;    // +0x0C
-};  // 0x10
-
-struct SKIP_NODE
-{
-    dword kind;       // +0x00
-    dword unk_04;     // +0x04
-    dword unk_08;     // +0x08
-    dword unk_0C;     // +0x0C
-    float x;          // +0x10
-    dword unk_14[8];  // +0x14 .. +0x33
-    int m_alpha2;     // +0x34
-    dword unk_38;     // +0x38
-    int m_alpha1;     // +0x3C
-};  // 0x40
 
 struct SKIP_SHIP_DATA
 {
@@ -369,7 +307,7 @@ public:
     int LoadIslands();
     void LoadAll();
 
-    SKIP_TIME_IDF m_idf;               // +0x00000 .. +0x222BF
+    IDF m_idf;                         // +0x00000 .. +0x222BF
     GAME_EDITOR_SHIP ships[64];        // +0x222C0 .. +0x25ABF
     int shipCount;                     // +0x25AC0
     int shipMaxClass;                  // +0x25AC4
@@ -401,7 +339,7 @@ public:
     SERVICE *m_renderService;          // +0x340A0
     SOUND_API *m_soundService;         // +0x340A4
     byte unk_340A8[0x14];              // +0x340A8 .. +0x340BB
-    SKIP_NODE_DESC nodeDesc;           // +0x340BC .. +0x340CB
+    RECT nodeDesc;                     // +0x340BC .. +0x340CB (sprite size rect)
     dword lastTick;                    // +0x340CC
     dword unk_3432C;                   // +0x340D0
     dword unk_34330;                   // +0x340D4
@@ -467,9 +405,9 @@ public:
     byte unk_010[0x74];          // +0x010 .. +0x083
     long m_handle;               // +0x084
     byte unk_088[8];             // +0x088 .. +0x08F
-    SKIP_GAME_INFO *m_gameInfo;  // +0x090
-    SKIP_GAME_INFO m_gameInfo1;  // +0x094 .. +0x177
-    SKIP_GAME_INFO m_gameInfo2;  // +0x178 .. +0x25B
+    ENGINE_CONFIG *m_gameInfo;   // +0x090
+    ENGINE_CONFIG m_gameInfo1;   // +0x094 .. +0x177
+    ENGINE_CONFIG m_gameInfo2;   // +0x178 .. +0x25B
     SKIP_TIME_WORLD m_world;     // +0x25C .. +0x356A7
 };  // 0x356A8
 

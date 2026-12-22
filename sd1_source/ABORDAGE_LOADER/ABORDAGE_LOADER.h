@@ -10,7 +10,7 @@
 #include "game_views.h"
 #include "player_types.h"
 #include "face.h"
-#include "idf.h"
+#include "idf_reader.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -67,43 +67,6 @@ public:
 };
 
 // ---------------------------------------------------------------------------
-// Binary IDF reader (0x222C0 bytes).
-// ---------------------------------------------------------------------------
-
-class ABORDAGE_LOADER_IDF
-{
-public:
-    ABORDAGE_LOADER_IDF();
-    virtual ~ABORDAGE_LOADER_IDF();
-    virtual BOOL Open(const char *filename);
-
-    void Close();
-    BOOL ReadHeader();
-    BOOL LoadIndex();
-    BOOL LoadRecord(int recordIndex);
-    const char *FindField(int recordIndex, const char *fieldName);
-
-    dword unk_04;                 // +0x004
-    int m_count;                  // +0x008
-    dword unk_0C;                 // +0x00C
-    dword m_fieldCount;           // +0x010
-    IDF_FIELD m_fields[32];       // +0x014 .. +0x1093
-    dword m_cacheEnabled;         // +0x1094
-    int m_cacheCount;             // +0x1098
-    int m_cacheNext;              // +0x109C
-    dword m_cacheIndex[32];       // +0x10A0 .. +0x111F
-    IDF_CACHE_ENTRY m_cache[32];  // +0x1120 .. +0x2219F
-    HANDLE m_file;                // +0x221A0
-    long m_currentRecord;         // +0x221A4
-    dword unk_221A8;              // +0x221A8
-    char m_filename[0x104];       // +0x221AC .. +0x222AF
-    dword *m_offsets;             // +0x222B0
-    dword *m_keys;                // +0x222B4
-    dword unk_222B8;              // +0x222B8
-    int m_fieldIndex;             // +0x222BC
-};
-
-// ---------------------------------------------------------------------------
 // World data loader (0x34C8C bytes): an IDF reader followed by the loaded
 // ship/cannon/nation/officer/item/skill/island tables and UI state.
 // ---------------------------------------------------------------------------
@@ -137,7 +100,7 @@ public:
     void LoadAll();
     const char *GetField(int recordIndex, const char *fieldName);
 
-    ABORDAGE_LOADER_IDF m_idf;         // +0x000 .. +0x222BF
+    IDF m_idf;                         // +0x000 .. +0x222BF
     GAME_EDITOR_SHIP ships[64];        // +0x222C0 .. +0x25ABF
     int shipCount;                     // +0x25AC0
     int shipMaxClass;                  // +0x25AC4

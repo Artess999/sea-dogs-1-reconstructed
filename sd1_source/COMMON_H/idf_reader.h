@@ -4,7 +4,8 @@
 #include <windows.h>
 #include "idf.h"
 
-// Binary IDF reader shared by MAP and FANTOMS (0x222C0 bytes).
+// Binary IDF reader shared by MAP, FANTOMS, ABORDAGE_LOADER and SKIP_TIME
+// (0x222C0 bytes).
 class IDF
 {
 public:
@@ -13,6 +14,7 @@ public:
     virtual BOOL Open(const char *filename);
 
     void Close();
+    BOOL ReadHeader();
     BOOL LoadIndex();
     BOOL LoadRecord(int index);
     const char *FindField(int record, const char *fieldName);

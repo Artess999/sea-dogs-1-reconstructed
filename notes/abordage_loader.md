@@ -23,7 +23,7 @@ handler present.
 | exact rows | **44 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 6 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **166 variables, 0 issues** (all module globals/strings MATCH, including the dead globals and strings) |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **3 tables, 100%**: `ABORDAGE_LOADER` `0x1000a0c8`, `Entity` `0x1000a0ec`, `ABORDAGE_LOADER_IDF` `0x1000a17c` |
+| `reccmp-vtable` | **3 tables, 100%**: `ABORDAGE_LOADER` `0x1000a0c8`, `Entity` `0x1000a0ec`, `IDF` `0x1000a17c` |
 | `.text` | ref **`0x8b3c`**, accepted/analysis **`0x8b22`** (-`0x1a`; analysis parity equal) |
 | `.rdata` | ref **`0xa98`**, accepted **`0xaa8`** (+`0x10`; constants/vtables block matches, analysis shifts by debug-directory entry) |
 | `.data` | ref virtual **`0x24ed8`**, accepted/analysis **`0x3738`**; module initialized strings/constants/globals block matches the reference byte-for-byte (`datacmp` 166/166), remaining size difference is CRT/library closure |
@@ -42,11 +42,11 @@ markers, **121 LIBRARY** markers, **167 GLOBAL** markers and **3 VTABLE**
 markers.
 
 - All 46 inventory module bodies are marked (`module not markers` empty).
-- The 2 `unknown` bodies are `0x10002070` (30 bytes, `ABORDAGE_LOADER_IDF`
+- The 2 `unknown` bodies are `0x10002070` (30 bytes, `IDF`
   scalar deleting destructor) and `0x10002140` (94 bytes, Ghidra-only;
-  `ABORDAGE_LOADER_IDF::Close` inside IDA's merged start). Both are
+  `IDF::Close` inside IDA's merged start). Both are
   catalogued `FUNCTION` with their PDB symbols and match 100.
-- `0x100020a0` (`ABORDAGE_LOADER_IDF::Open`) is hidden inside IDA's merged
+- `0x100020a0` (`IDF::Open`) is hidden inside IDA's merged
   `0x10002090` body (IDA merged destructor + `Open`); the catalogue marks
   `0x10002090`, `0x100020a0` and `0x10002140` separately against our PDB
   symbols; `marker_audit` reports the interior starts as expected.
@@ -80,15 +80,15 @@ markers.
 | 0x10001ab0 | `ABORDAGE_LOADER::Realize` (check v73, textures, fade end, events 3007/0x0e/2030) | `?Realize@ABORDAGE_LOADER@@UAEJKJ@Z` | 100 |
 | 0x10001e10 | `ABORDAGE_LOADER::ProcessMessage` (0x0e boarding setup, 0x17 v77) | `?ProcessMessage@ABORDAGE_LOADER@@UAEKPAUMESSAGE@@@Z` | 66.67 |
 | 0x10002010 | `ABORDAGE_LOADER::f5` stub | `?f5@ABORDAGE_LOADER@@UAEKKKK@Z` | 100 |
-| 0x10002020 | `ABORDAGE_LOADER_IDF` ctor | `??0ABORDAGE_LOADER_IDF@@QAE@XZ` | 100 |
-| 0x10002070 | `ABORDAGE_LOADER_IDF` scalar deleting destructor | `??_GABORDAGE_LOADER_IDF@@UAEPAXI@Z` | 100 |
-| 0x10002090 | `ABORDAGE_LOADER_IDF` destructor body (merged start) | `??1ABORDAGE_LOADER_IDF@@UAE@XZ` | 100 |
-| 0x100020a0 | `ABORDAGE_LOADER_IDF::Open` | `?Open@ABORDAGE_LOADER_IDF@@UAEHPBD@Z` | 100 |
-| 0x10002140 | `ABORDAGE_LOADER_IDF::Close` | `?Close@ABORDAGE_LOADER_IDF@@QAEXXZ` | 100 |
-| 0x100021a0 | `ABORDAGE_LOADER_IDF::LoadIndex` | `?LoadIndex@ABORDAGE_LOADER_IDF@@QAEHXZ` | 100 |
-| 0x10002270 | `ABORDAGE_LOADER_IDF::ReadHeader` | `?ReadHeader@ABORDAGE_LOADER_IDF@@QAEHXZ` | 100 |
-| 0x100022b0 | `ABORDAGE_LOADER_IDF::LoadRecord` (32-entry cache) | `?LoadRecord@ABORDAGE_LOADER_IDF@@QAEHH@Z` | 100 |
-| 0x10002490 | `ABORDAGE_LOADER_IDF::FindField` | `?FindField@ABORDAGE_LOADER_IDF@@QAEPBDHPBD@Z` | 100 |
+| 0x10002020 | `IDF` ctor | `??0IDF@@QAE@XZ` | 100 |
+| 0x10002070 | `IDF` scalar deleting destructor | `??_GIDF@@UAEPAXI@Z` | 100 |
+| 0x10002090 | `IDF` destructor body (merged start) | `??1IDF@@UAE@XZ` | 100 |
+| 0x100020a0 | `IDF::Open` | `?Open@IDF@@UAEHPBD@Z` | 100 |
+| 0x10002140 | `IDF::Close` | `?Close@IDF@@QAEXXZ` | 100 |
+| 0x100021a0 | `IDF::LoadIndex` | `?LoadIndex@IDF@@QAEHXZ` | 100 |
+| 0x10002270 | `IDF::ReadHeader` | `?ReadHeader@IDF@@QAEHXZ` | 100 |
+| 0x100022b0 | `IDF::LoadRecord` (32-entry cache) | `?LoadRecord@IDF@@QAEHH@Z` | 100 |
+| 0x10002490 | `IDF::FindField` | `?FindField@IDF@@QAEPBDHPBD@Z` | 100 |
 | 0x10002500 | `ABORDAGE_LOADER_WORLD` ctor | `??0ABORDAGE_LOADER_WORLD@@QAE@XZ` | 100 |
 | 0x10002540 | `SetString` (bounded copy helper) | `SetString` | 100 |
 | 0x10002580 | `ABORDAGE_LOADER_WORLD` destructor (jmp to IDF dtor thunk) | `??1ABORDAGE_LOADER_WORLD@@QAE@XZ` | 100 |
@@ -131,7 +131,7 @@ markers.
   `m_block.m_stats[6]`), `RECT` for `nodeDesc`, and `CAMERA_NODE`
   (`COMMON_H/engine_views.h`) for camera nodes.
 - `ABORDAGE_LOADER_WORLD` is `0x34C8C` bytes and non-polymorphic; it embeds
-  `ABORDAGE_LOADER_IDF m_idf` at `+0x000`, then `ships[64]` (+0x222c0),
+  `IDF m_idf` at `+0x000`, then `ships[64]` (+0x222c0),
   `shipCount`/`shipMaxClass`, `cannons[32]`, `nations[5]`, `islands[48]`,
   `officers[16]`, `items[128]`, `skills[32]`, `defaultField[0x40]`,
   `screenW/H`, entity pointers/coordinates, `dx/dy/distance/stopDistance/
@@ -141,14 +141,15 @@ markers.
   `width3/height3`, `angleOffset`, `navigatorId/navigatorEvent`. Its
   destructor is a 5-byte jmp thunk to the IDF destructor, matching the
   reference vtable/dtor shape.
-- `ABORDAGE_LOADER_IDF` is `0x222C0` bytes: header (`+0x004 m_04, +0x008
-  m_count, +0x00c m_0C, +0x010 m_fieldCount`), `32 x 0x84`-byte fields at
-  `+0x014`, cache control `+0x1094`, 32-entry cache at `+0x1120`, `HANDLE
-  m_file` +0x221a0, current position +0x221a4, filename +0x221ac, tables
-  `+0x222b0/+0x222b4`, field index +0x222bc.
+- `IDF` (`COMMON_H/idf_reader.h`) is `0x222C0` bytes: header (`+0x004
+  m_header0, +0x008 m_recordCount, +0x00c m_header2, +0x010 m_fieldCount`),
+  `32 x 0x84`-byte fields at `+0x014`, cache control `+0x1094`, 32-entry
+  cache at `+0x1120`, `HANDLE m_hFile` +0x221a0, current position
+  `m_currentRecord` +0x221a4, filename +0x221ac, tables `+0x222b0/+0x222b4`,
+  last field index `m_lastFieldIndex` +0x222bc.
 - `ABORDAGE_LOADER_PATH` is `0x700` bytes: `m_dir[0x100]`, `m_key[0x400]`,
   `m_ini[0x100]`, `m_language[0x100]`.
-- `ABORDAGE_LOADER_IDF` vtable has virtual destructor + `Open`; `WORLD` and
+- `IDF` vtable has virtual destructor + `Open`; `WORLD` and
   `PATH` have no vtable. `TEXTURED_SPRITE_FACE` is 8 dwords (x,y,u,v,color,back,
   tw,th at +0x00..+0x1c); `CAMERA_NODE` (`COMMON_H/engine_views.h`) is the
   `VAPI::GetCamera(0)` node with fields at +0x00 kind, +0x08 id, +0x10 x,
