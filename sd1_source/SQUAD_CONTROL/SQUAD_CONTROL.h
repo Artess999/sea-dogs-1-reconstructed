@@ -314,8 +314,8 @@ class SQC_PATH
 public:
     SQC_PATH(const char *pathSuffix, const char *pathPrefix, const char *language);
     dword ReadIni(const char *app, const char *key, char *out);
-    const char *ResolveIni(char *source);
-    const char *GetString(char *buffer, const char *key);
+    void ResolveIni(char *source);
+    void GetString(char *buffer, const char *key);
 
     char m_path[0x500];      // +0x000 .. +0x4FF
     char m_iniPath[0x100];   // +0x500 .. +0x5FF
