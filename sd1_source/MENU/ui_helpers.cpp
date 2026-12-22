@@ -106,9 +106,9 @@ int __fastcall LoadImageUncached(const char *name, const char *prefix)
     memset(path + 2, 0, 0xFD);
     strcat(path, prefix);
     strcat(path, name);
-    if (strlen(path))
-        return (int)g_helperApi2d->LoadSprite(path);
-    return -1;
+    if (!strlen(path))
+        return -1;
+    return (int)g_helperApi2d->LoadSprite(path);
 }
 
 // 0x10011B50
