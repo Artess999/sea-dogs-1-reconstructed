@@ -782,7 +782,8 @@ int RANSACK_UI_MANAGER::UiUpdate()
         OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
         if (PtInRect(&rc, pt))
         {
-            static_cast<RansackWindowBase *>(this->widgets[i])->Input(15, 0, 0);
+            if (i >= 0)
+                static_cast<RansackWindowBase *>(this->widgets[i])->Input(15, 0, 0);
             break;
         }
     }

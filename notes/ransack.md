@@ -256,9 +256,9 @@ slots. Largest remaining causes:
 - `RansackTransfer::Render` 61.59%: text drawing loop implemented; local and
   x87 temporaries differ.
 - `RANSACK_UI_MANAGER::UiDispatch` 61.99% / `RANSACK_UI_MANAGER` constructor
-  62.50% / `UiRemove` 81.19% / `UiBringToFront` 82.61% / `UiMouseMove` 85.00% /
-  `UiUpdate` 96.47%: tiled UI manager paths match; remaining diffs are loop
-  register allocation and branch layout.
+  62.50% / `UiRemove` 81.19% / `UiBringToFront` 82.61% / `UiMouseMove` 85.00%:
+  tiled UI manager paths match; remaining diffs are loop register allocation
+  and branch layout.
 - `RansackEntity::ProcessMessage` 63.22%, `RansackShipExchange::Create` 64.56%,
   `RansackTransfer::Create` 65.44%, `RansackButton::Process` 66.44%,
   `RansackShipExchange::SwapShips` 66.54%, `RansackButton::Setup` 66.67%,
@@ -285,7 +285,7 @@ slots. Largest remaining causes:
   residues; none is an unimplemented body or missing call.
 
 <details>
-<summary>All 83 rows below 100% matching (current report)</summary>
+<summary>All 82 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -370,6 +370,5 @@ slots. Largest remaining causes:
 | 94.44% | 0x10001140 | IDF::Open |
 | 94.64% | 0x1000c870 | Ransack2D::CreateTextPanel |
 | 94.71% | 0x10008df0 | RansackTransfer::Show |
-| 96.47% | 0x1000ecf0 | RANSACK_UI_MANAGER::UiUpdate |
 | 99.69% | 0x100031e0 | RansackParseFormat |
 </details>
