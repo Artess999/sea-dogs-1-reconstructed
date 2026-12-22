@@ -104,11 +104,11 @@ def test_refresh_writes_markdown_table(tmp_path):
 
     markdown = queue.with_suffix(".md").read_text(encoding="utf-8")
     assert markdown.splitlines() == [
-        "| module | name | matching | effective | taken |",
-        "|---|---|---:|---|---|",
-        "| A | A::High | 95.00% | no | no |",
-        "| B | B::Mid | 90.00% | no | no |",
-        "| A | A::Low | 50.00% | no | no |",
+        "| module | name | matching | effective |",
+        "|---|---|---:|---|",
+        "| A | A::High | 95.00% | no |",
+        "| B | B::Mid | 90.00% | no |",
+        "| A | A::Low | 50.00% | no |",
     ]
 
 
@@ -129,7 +129,7 @@ def test_matching_mode_includes_effective_rows(tmp_path):
         "A:0x1010",
     ]
     lines = queue.with_suffix(".md").read_text(encoding="utf-8").splitlines()
-    assert lines[2] == "| A | A::Effective | 99.00% | yes | no |"
+    assert lines[2] == "| A | A::Effective | 99.00% | yes |"
 
 
 def test_refresh_preserves_taken_for_survivors_and_drops_finished(tmp_path):
@@ -202,13 +202,18 @@ def test_take_next_and_mark(tmp_path):
     assert first["id"] == "A:0x1000"
     assert first["taken"] is True
     markdown = queue.with_suffix(".md").read_text(encoding="utf-8")
-    assert "| A | A::High | 95.00% | no | yes |" in markdown
+    assert "A::High" not in markdown
+    assert "taken" not in markdown
 
     remaining = method_queue.next_item(load_queue(queue))
     assert remaining["id"] == "B:0x2000"
 
+    method_queue.mark(queue, "A:0x1000", taken=False)
+    assert "| A | A::High | 95.00% | no |" in queue.with_suffix(".md").read_text(
+        encoding="utf-8"
+    )
     method_queue.mark(queue, "B:0x2000", taken=False)
-    assert method_queue.next_item(load_queue(queue))["id"] == "B:0x2000"
+    assert method_queue.next_item(load_queue(queue))["id"] == "A:0x1000"
 
     with pytest.raises(QueueError):
         method_queue.mark(queue, "A:0xffff", taken=True)

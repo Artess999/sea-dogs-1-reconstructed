@@ -2,10 +2,10 @@
 """Maintain the per-method queue of game functions still below 100%.
 
 The queue is a JSON file (default ``reports/method-queue.json``) plus a
-Markdown table view beside it (``reports/method-queue.md``).  It is rebuilt from
-the canonical ``--nolib`` reports (``reports/reccmp/<Target>.json``) and sorted
-from the highest match to the lowest, so the first item with ``"taken": false``
-is the next method to work on.
+Markdown table view beside it (``reports/method-queue.md``) listing untaken
+items.  It is rebuilt from the canonical ``--nolib`` reports
+(``reports/reccmp/<Target>.json``) and sorted from the highest match to the
+lowest, so the first item with ``"taken": false`` is the next method to work on.
 
 By default a row is considered finished when reccmp marks it ``effective`` (the
 project accuracy metric), so effective rows are not listed.  ``--matching``
@@ -85,20 +85,21 @@ def _cell(value: object) -> str:
 
 
 def render_markdown(queue: dict) -> str:
-    """Render the sorted queue as a compact Markdown table for chat input."""
+    """Render untaken items as a compact Markdown table for chat input."""
     lines = [
-        "| module | name | matching | effective | taken |",
-        "|---|---|---:|---|---|",
+        "| module | name | matching | effective |",
+        "|---|---|---:|---|",
     ]
     for item in queue["items"]:
+        if item.get("taken", False):
+            continue
         lines.append(
-            "| %s | %s | %.2f%% | %s | %s |"
+            "| %s | %s | %.2f%% | %s |"
             % (
                 _cell(item["module"]),
                 _cell(item["name"]),
                 100.0 * item["matching"],
                 "yes" if item["effective"] else "no",
-                "yes" if item.get("taken", False) else "no",
             )
         )
     return "\n".join(lines) + "\n"
