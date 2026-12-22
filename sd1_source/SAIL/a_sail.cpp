@@ -366,9 +366,10 @@ float SAIL::BlockRandom(int index)
             unblockedCount += (~mask) & 1;
             mask >>= 1;
         } while (--bitCount);
-        beforeValue = ((float)unblockedCount * 0.03125f - m_clothValueBias) * m_clothValueScale;
-        if (beforeValue < 0.0f)
-            beforeValue = 0.0f;
+        float clothValue = ((float)unblockedCount * 0.03125f - m_clothValueBias) * m_clothValueScale;
+        if (clothValue < 0.0f)
+            clothValue = 0.0f;
+        beforeValue = clothValue;
     }
     else
     {
@@ -386,9 +387,10 @@ float SAIL::BlockRandom(int index)
             unblockedCount += (~mask) & 1;
             mask >>= 1;
         } while (--bitCount);
-        afterValue = ((float)unblockedCount * 0.03125f - m_clothValueBias) * m_clothValueScale;
-        if (afterValue < 0.0f)
-            afterValue = 0.0f;
+        float clothValue = ((float)unblockedCount * 0.03125f - m_clothValueBias) * m_clothValueScale;
+        if (clothValue < 0.0f)
+            clothValue = 0.0f;
+        afterValue = clothValue;
     }
     else
     {
