@@ -22,32 +22,27 @@ void MenuUiManager::Add(MenuControl *widget)
     if (!widget)
         return;
 
-    MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(widget);
     int i;
     for (i = 0; i < count; ++i)
     {
         if (widgets[i] == widget)
-            break;
+        {
+            for (int j = i - 1; j >= 0; --j)
+                widgets[j + 1] = widgets[j];
+            widgets[0] = widget;
+            active = 0;
+            pressed = 0;
+            return;
+        }
     }
-    if (i == count)
-    {
-        for (int j = count - 1; j >= 0; --j)
-            widgets[j + 1] = widgets[j];
-        int old = count;
-        widgets[0] = widget;
-        count = old + 1;
-        w->Show();
-        active = 0;
-        pressed = 0;
-    }
-    else
-    {
-        for (int j = i - 1; j >= 0; --j)
-            widgets[j + 1] = widgets[j];
-        widgets[0] = widget;
-        active = 0;
-        pressed = 0;
-    }
+    for (int j = count - 1; j >= 0; --j)
+        widgets[j + 1] = widgets[j];
+    int old = count;
+    widgets[0] = widget;
+    count = old + 1;
+    reinterpret_cast<MenuWindowBase *>(widget)->Show();
+    active = 0;
+    pressed = 0;
 }
 
 // 0x10012540
