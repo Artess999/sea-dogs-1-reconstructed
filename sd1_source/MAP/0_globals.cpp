@@ -18,8 +18,8 @@ VAPI *g_uiApi = 0;
 API2D *g_uiApi2d = 0;
 VAPI_DISPATCH_OBJECT *g_uiDispatch = 0;
 
-float g_uiScaleX = 1.0f;
-float g_uiScaleY = 1.0f;
+float g_uiScaleX = 0.0f;
+float g_uiScaleY = 0.0f;
 char ReturnedString[4096] = {0};
 int g_surfaceHandles[1024];
 int g_surfaceCount = 0;

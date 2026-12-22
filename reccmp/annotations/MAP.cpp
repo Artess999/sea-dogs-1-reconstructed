@@ -1986,8 +1986,14 @@ char g_emptyDirs[6][4];
 MAP_UI_MANAGER g_uiManager;
 // GLOBAL: MAP 0x10020810
 WorldData g_worldData;
+// GLOBAL: MAP 0x10055548
+float g_uiScaleX;
+// GLOBAL: MAP 0x1005558C
+float g_uiScaleY;
 // GLOBAL: MAP 0x10055734
 MAP_GAME_INFO *g_gameInfo;
+// GLOBAL: MAP 0x100559DC
+MAP_PATH *g_path;
 // GLOBAL: MAP 0x10055A0C
 MAP_PLAYER *g_player;
 // GLOBAL: MAP 0x100781A4
