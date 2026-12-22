@@ -21,21 +21,21 @@
 // FUNCTION: tacticlogic 0x100012b0 SYMBOL
 // ?CreateBackgroundControl@@YIHHHMMMM@Z
 // FUNCTION: tacticlogic 0x100013a0 SYMBOL
-// ??0TACTIC_IDF@@QAE@XZ
+// ??0IDF@@QAE@XZ
 // FUNCTION: tacticlogic 0x100013f0 SYMBOL
-// ??_ETACTIC_IDF@@UAEPAXI@Z
+// ??_GIDF@@UAEPAXI@Z
 // FUNCTION: tacticlogic 0x10001470 SYMBOL
-// ??1TACTIC_IDF@@UAE@XZ
+// ??1IDF@@UAE@XZ
 // FUNCTION: tacticlogic 0x100014e0 SYMBOL
-// ?Open@TACTIC_IDF@@UAEHPBD@Z
+// ?Open@IDF@@UAEHPBD@Z
 // FUNCTION: tacticlogic 0x100015b0 SYMBOL
-// ?Close@TACTIC_IDF@@QAEXXZ
+// ?Close@IDF@@QAEXXZ
 // FUNCTION: tacticlogic 0x10001610 SYMBOL
-// ?LoadIndex@TACTIC_IDF@@QAEHXZ
+// ?LoadIndex@IDF@@QAEHXZ
 // FUNCTION: tacticlogic 0x100016e0 SYMBOL
-// ?LoadRecord@TACTIC_IDF@@QAEHH@Z
+// ?LoadRecord@IDF@@QAEHH@Z
 // FUNCTION: tacticlogic 0x100018c0 SYMBOL
-// ?FindField@TACTIC_IDF@@QAEPBDHPBD@Z
+// ?FindField@IDF@@QAEPBDHPBD@Z
 // FUNCTION: tacticlogic 0x10001930 SYMBOL
 // ??0TACTIC_SHIP_TIME@@QAE@XZ
 // FUNCTION: tacticlogic 0x100019c0 SYMBOL
@@ -452,7 +452,7 @@ char g_err2[16];
 // VTABLE: tacticlogic 0x1000a0c0
 class Entity {};
 // VTABLE: tacticlogic 0x1000a0ec
-class TACTIC_IDF {};
+class IDF {};
 // VTABLE: tacticlogic 0x1000a0f4
 class TACTIC_SHIP_TIME {};
 // VTABLE: tacticlogic 0x1000a0f8

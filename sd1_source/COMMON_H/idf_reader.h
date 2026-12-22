@@ -4,7 +4,7 @@
 #include <windows.h>
 #include "idf.h"
 
-// Binary IDF reader shared by MAP, FANTOMS, ABORDAGE_LOADER and SKIP_TIME
+// Binary IDF reader shared by the modules that parse the engine data files
 // (0x222C0 bytes).
 class IDF
 {

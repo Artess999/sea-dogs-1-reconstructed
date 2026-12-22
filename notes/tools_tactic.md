@@ -14,7 +14,7 @@ stack-slot choices), not missing statements, handlers or bodies.
 | `reccmp --nolib` | Implemented **100.00% (41/41)**; Accuracy **98.52%**; Progress **98.52%** |
 | `reccmp-datacmp --all --verbose` | **351 variables, 0 issues** (`asc_1000EE48` is now a `STRING` marker for the `.dlt` literal at 0x1000ee48) |
 | `reccmp-verexp` | empty (no version-export mismatches) |
-| `reccmp-vtable` | **3 vtables, 100% match** (`TACTIC_IDF` 0x1000d0c8, `TACTIC` 0x1000d0d0, `Entity` 0x1000d120) |
+| `reccmp-vtable` | **3 vtables, 100% match** (`IDF` 0x1000d0c8, `TACTIC` 0x1000d0d0, `Entity` 0x1000d120) |
 | `build_debug_vc6.py` | `.text 0xb0c0 bytes on both sides` (accepted/analysis logical parity; module `.text` vsize `0xb0c0` vs ref `0xb0fc`) |
 | `ref_inventory --check-catalogue` | exit 0; no missing module body (207 dumped bodies: 1 module, 181 library, 25 IDA-unknown module bodies; catalogue marks all 41 module addresses) |
 | `blindspots.py` | 207 procedures: 207 at start, 0 interior-only, blind 0; gap-unexplained 1 (0 non-padding bytes); 3 outside-IDA, 0 strong |
@@ -37,7 +37,7 @@ module objects:
   strings/tables, BSS globals
 - `sd1_source/TOOLS_TACTIC/b_ui.cpp` - 11 widget builders, `RECT_F::IsInside`,
   `InitQuad`, constants
-- `sd1_source/TOOLS_TACTIC/c_idf.cpp` - `TACTIC_IDF` (all rows 100%)
+- `sd1_source/TOOLS_TACTIC/c_idf.cpp` - `IDF` (all rows 100%)
 - `sd1_source/TOOLS_TACTIC/d_entity.cpp` - `CreateEntity`, `Init`, `Realize`,
   `OnMouseMove`, `f5`, `BuildSaveBlock`, `SaveTactic`, `LoadTactic`,
   `RefreshShipMenus`, `LoadMap`, `ProcessMessage`
@@ -51,7 +51,7 @@ Cflags added for `TOOLS_TACTIC` in `tools/recon/targets.json`:
 
 | ref address | body | score | residue |
 |---|---|---|---|
-| 0x10003210 | `TACTIC::DrawShips` | 71.35% | FPU/x87 expression scheduling and stack-slot local layout (switches/arrays); double intermediates, `qpts` array, marker array order and inline Y-first transform now match; remaining `ry`/scale/px store order and scalar slot permutation are compiler tie-breaks. |
+| 0x10003210 | `TACTIC::DrawShips` | 71.27% | FPU/x87 expression scheduling and stack-slot local layout (switches/arrays); double intermediates, `qpts` array, marker array order and inline Y-first transform now match; remaining `ry`/scale/px store order and scalar slot permutation are compiler tie-breaks. |
 | 0x100037a0 | `TACTIC::f4` | 87.68% | FPU stack ordering in the marker transform and stack-argument setup for the final `InitQuad` call; local array stack-slot order (`arrA`/`arrB` vs reference) and x87 operand order remain; behavior complete. |
 | 0x100021a0 | `TACTIC::Init` | 90.71% | zero-register choice (`eax`/`ebx`) for global/field initialization and one vertex-loop store schedule; vertex-loop field order was reworked to match the reference base displacement (`ecx+0xc`); behavior complete. |
 | 0x10002400 | `TACTIC::OnMouseMove` | 89.51% | x/y `__ftol` conversion order (reference converts x first; our argument evaluation converts y first), `fcomp`/`fpatan` scheduling, and `edi` save/restore placement; angle math and NaN/zero paths match. |
@@ -90,7 +90,7 @@ as `100.00%*` in the CLI rounded display; raw JSON matching is 0.9960 /
   `CreateCheckControl`, `CreateEditControl`, and `CreateBackgroundControl`
   (the mapped `__fastcall` register/stack homes are unchanged; PDB symbol
   names were updated in the catalogue), and adding the inline
-  `LoadNationsInto(TACTIC *)` helper for the `TACTIC_IDF` failure-path
+  `LoadNationsInto(TACTIC *)` helper for the `IDF` failure-path
   destructor layout.
 - `LoadMap` closed to 100 by relocating the string definitions after `.dlt`
   (`aT256x256Tf_0` through `asc_1000EEE0`) from `a_data.cpp` to `e_draw.cpp`;
@@ -113,8 +113,8 @@ as `100.00%*` in the CLI rounded display; raw JSON matching is 0.9960 /
   `Entity::Delete(dword)`; empty base bodies fold under `/OPT:ICF` and the
   catalogue uses our PDB's folded names (`Entity::f4`, `Entity::LoadState`,
   `Entity::CreateState`, etc.).
-- `TACTIC_IDF` scalar deleting destructor is catalogued as
-  `??_ETACTIC_IDF@@UAEPAXI@Z` (the `??_G` spelling does not map in reccmp).
+- `IDF` scalar deleting destructor is catalogued as
+  `??_GIDF@@UAEPAXI@Z`.
 - Module data layout follows the reference: initialized data/strings at the
   reference addresses (`0x1000e030..0x1000eee0`), BSS globals live after the
   initialized block; `g_eventOwner = -1`, `g_compassTexture = -1`,

@@ -33,7 +33,7 @@ char g_strShipListVisibleProp[2] = "l";
 
 int TACTIC::LoadIslands()
 {
-    TACTIC_IDF idf;
+    IDF idf;
     if (!idf.Open(g_strIslandsWorldsIdfPath))
         return 0;
 
@@ -284,7 +284,7 @@ long TACTIC::Realize(dword, long)
 
 static inline int LoadNationsInto(TACTIC *self)
 {
-    TACTIC_IDF idf;
+    IDF idf;
     if (!idf.Open(g_strNationsWorldsIdfPath))
         return 0;
     memset(self->m_nations, 0, sizeof(self->m_nations));

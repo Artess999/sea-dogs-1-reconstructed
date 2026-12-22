@@ -17,7 +17,7 @@ and handler present.
 | exact rows | **30 / 38** function rows at 1.0 + **5 / 5** vtables at 100.00%; 8 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **160 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
-| `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x1000a0c0`, `TACTIC_IDF` `0x1000a0ec`, `TACTIC_SHIP_TIME` `0x1000a0f4`, `TACTIC_SHIP` `0x1000a0f8`, `TACTICLOGIC` `0x1000a11c` |
+| `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x1000a0c0`, `IDF` `0x1000a0ec`, `TACTIC_SHIP_TIME` `0x1000a0f4`, `TACTIC_SHIP` `0x1000a0f8`, `TACTICLOGIC` `0x1000a11c` |
 | `.text` | ref **`0x858c`**, accepted/analysis **`0x8512`** (analysis parity `.text 0x8512 bytes on both sides`) |
 | `.rdata` | ref **`0xa04`**, accepted **`0xa04`** equal size (vtables and float constants at `0x1000a0c0..`; analysis **`0xa24`** from the debug-directory shift) |
 | `.data` | ref virtual **`0x5438`**, accepted/analysis **`0x5418`**; module initialized block `0x1000b040..0x1000b69f` (**`0x660` bytes**) is byte-identical to the reference, including every string literal and pointer table; remaining size difference is CRT/library BSS closure |
@@ -55,14 +55,14 @@ and handler present.
 | 0x10001070 | `CreateButtonControl` | `?CreateButtonControl@@YIHHPBDMMMMH@Z` | 100 |
 | 0x10001190 | `CreateEditControl` | `?CreateEditControl@@YIHHPBDMMMMH@Z` | 100 |
 | 0x100012b0 | `CreateBackgroundControl` | `?CreateBackgroundControl@@YIHHHMMMM@Z` | 100 |
-| 0x100013a0 | `TACTIC_IDF` ctor | `??0TACTIC_IDF@@QAE@XZ` | 100 |
-| 0x100013f0 | `TACTIC_IDF` scalar deleting dtor | `??_ETACTIC_IDF@@UAEPAXI@Z` | 100 |
-| 0x10001470 | `TACTIC_IDF` destructor body | `??1TACTIC_IDF@@UAE@XZ` | 100 |
-| 0x100014e0 | `TACTIC_IDF::Open` | `?Open@TACTIC_IDF@@UAEHPBD@Z` | 94.44 |
-| 0x100015b0 | `TACTIC_IDF::Close` | `?Close@TACTIC_IDF@@QAEXXZ` | 100 |
-| 0x10001610 | `TACTIC_IDF::LoadIndex` | `?LoadIndex@TACTIC_IDF@@QAEHXZ` | 100 |
-| 0x100016e0 | `TACTIC_IDF::LoadRecord` (32-entry cache) | `?LoadRecord@TACTIC_IDF@@QAEHH@Z` | 100 |
-| 0x100018c0 | `TACTIC_IDF::FindField` | `?FindField@TACTIC_IDF@@QAEPBDHPBD@Z` | 100 |
+| 0x100013a0 | `IDF` ctor | `??0IDF@@QAE@XZ` | 100 |
+| 0x100013f0 | `IDF` scalar deleting dtor | `??_GIDF@@UAEPAXI@Z` | 100 |
+| 0x10001470 | `IDF` destructor body | `??1IDF@@UAE@XZ` | 100 |
+| 0x100014e0 | `IDF::Open` | `?Open@IDF@@UAEHPBD@Z` | 94.44 |
+| 0x100015b0 | `IDF::Close` | `?Close@IDF@@QAEXXZ` | 100 |
+| 0x10001610 | `IDF::LoadIndex` | `?LoadIndex@IDF@@QAEHXZ` | 100 |
+| 0x100016e0 | `IDF::LoadRecord` (32-entry cache) | `?LoadRecord@IDF@@QAEHH@Z` | 100 |
+| 0x100018c0 | `IDF::FindField` | `?FindField@IDF@@QAEPBDHPBD@Z` | 100 |
 | 0x10001930 | `TACTIC_SHIP_TIME` ctor | `??0TACTIC_SHIP_TIME@@QAE@XZ` | 79.01 |
 | 0x100019c0 | `TACTIC_SHIP_TIME` scalar deleting dtor | `??_GTACTIC_SHIP_TIME@@UAEPAXI@Z` | 100 |
 | 0x100019e0 | `TACTIC_SHIP` ctor | `??0TACTIC_SHIP@@QAE@XZ` | 100 |
@@ -89,7 +89,7 @@ and handler present.
 
 The module is split into five translation units matching the reference Rich
 `0x0b/8447` module-object count: `data.cpp` (all module strings/globals in
-reference address order), `idf.cpp` (`TACTIC_IDF`), `ship.cpp`
+reference address order), `idf.cpp` (`IDF`), `ship.cpp`
 (`TACTIC_SHIP_TIME`, `TACTIC_SHIP`), `tacticlogic.cpp` (the entity, widgets
 init/result/battle loaders) and `widgets.cpp` (`SetResultContext`, button/edit/
 background control helpers).
@@ -106,7 +106,7 @@ array in our build as well, so the compiler's loop-end address
 
 Key layouts:
 
-- `TACTIC_IDF` (0x222c0 bytes) is the binary IDF reader: header `+4/+8/+c`,
+- `IDF` (0x222c0 bytes) is the binary IDF reader: header `+4/+8/+c`,
   record count `+8`, field count `+0x10`, 32 x 132-byte fields at `+0x14`,
   cache toggle/count/next at `+0x1094/+0x1098/+0x109c`, cache ids `+0x10a0`,
   32 cached blocks at `+0x1120`, file handle `+0x221a0`, filename
@@ -120,7 +120,7 @@ Key layouts:
   `m_isPlayer`/`m_nation`/`m_rankNum` at `+0x1c4/+0x1c8/+0x1cc`), shared
   `PLAYER_SHIP` state at `+0x4d4` (`m_ammoName[0x20]` at `+0x534`), shared
   `PLAYER_SHIP_BLOCK_7C4` at `+0x7c4`, then tables `+0xa58/+0xa5c`.
-- `TACTICLOGIC : Entity` embeds one `TACTIC_IDF` at `+0x90`, five more at
+- `TACTICLOGIC : Entity` embeds one `IDF` at `+0x90`, five more at
   `+0x228a0`, the 0x550-byte result block at `+0x22350`, flags and counters
   through `+0xce040`; `g_result` and the global `g_allShips[16]` pointer table
   are the remaining module state.
@@ -136,7 +136,7 @@ All seven open rows were checked instruction-by-instruction with
 handler has a counterpart in our body. The remaining differences are compiler
 tie-breaks:
 
-1. **`TACTIC_IDF::Open` 94.44**: branch layout on the second `if (!m_hFile)`
+1. **`IDF::Open` 94.44**: branch layout on the second `if (!m_hFile)`
    early-return block (`test; je failure` in ref vs `test; jne success; pop/ret`
    in ours). All `CreateFileA`/`SetFilePointer`/`ReadFile`/`LoadIndex` calls,
    fields and returns match; same residue as `ISLAND_IDF::Open` and

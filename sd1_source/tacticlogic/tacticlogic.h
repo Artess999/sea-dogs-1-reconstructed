@@ -10,7 +10,7 @@
 #include "service.h"
 #include "api2d.h"
 
-#include "tactic_idf.h"
+#include "idf_reader.h"
 #include "engine_config.h"
 #include "game_views.h"
 #include "player_types.h"
@@ -121,9 +121,9 @@ public:
     VAPI *m_uiApi;                   // +0x084
     API2D *m_service;                // +0x088
     VAPI *m_overlayApi;              // +0x08C
-    TACTIC_IDF m_idf;                // +0x090 .. +0x2234F
+    IDF m_idf;                       // +0x090 .. +0x2234F
     TACTIC_RESULT_MESSAGE m_result;  // +0x22350 .. +0x2289F
-    TACTIC_IDF m_extraIdf[5];        // +0x228A0 .. +0xCD65F
+    IDF m_extraIdf[5];               // +0x228A0 .. +0xCD65F
     byte pad_CD660[0x14];            // +0xCD660 .. +0xCD673
     dword unk_CD674;                 // +0xCD674
     byte pad_CD678[0x84];            // +0xCD678 .. +0xCD6FB

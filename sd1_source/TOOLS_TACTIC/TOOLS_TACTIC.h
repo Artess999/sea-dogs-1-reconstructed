@@ -15,7 +15,7 @@
 #include "service.h"
 #include "TOOLS_TACTIC_strings.h"
 
-#include "tactic_idf.h"
+#include "idf_reader.h"
 
 // ---------------------------------------------------------------------------
 // TACTIC data structures.
