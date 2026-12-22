@@ -29,7 +29,7 @@
 // FUNCTION: MENU 0x10001670 SYMBOL
 // ?Input@CreditsWindow@@UAEHHHH@Z
 // FUNCTION: MENU 0x10001760 SYMBOL
-// ?CreditsWindowButtonNotify@@YIHPAVMenuButton@@PAVCreditsWindow@@@Z
+// ?CreditsWindowButtonNotify@@YIXPAVMenuButton@@PAVCreditsWindow@@@Z
 // FUNCTION: MENU 0x100017d0 SYMBOL
 // ??0MenuIdf@@QAE@XZ
 // FUNCTION: MENU 0x10001820 SYMBOL

@@ -236,7 +236,7 @@ int CreditsWindow::Input(int msg, int wParam, int lParam)
 }
 
 // ref 0x10001760
-int __fastcall CreditsWindowButtonNotify(MenuButton *button, CreditsWindow *window)
+void __fastcall CreditsWindowButtonNotify(MenuButton *button, CreditsWindow *window)
 {
     int state = button->m_state;
     BOOL clicked = button->m_clickCode == 1;
@@ -248,9 +248,7 @@ int __fastcall CreditsWindowButtonNotify(MenuButton *button, CreditsWindow *wind
     int surface = window->m_buttonSlots[id].m_surfaces[state];
     DrawImageAt(window->m_screenSurface, surface, left, top, 1);
 
-    int result = 0;
     if (clicked && button->m_id == 0)
-        result = RequestScreenSwitch(0);
+        RequestScreenSwitch(0);
     window->m_redraw = 1;
-    return result;
 }
