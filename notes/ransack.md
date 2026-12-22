@@ -43,11 +43,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1563a bytes on both sides` |
-| reccmp Accuracy | **89.25%** |
-| reccmp Progress | **89.25%** |
+| reccmp Accuracy | **89.34%** |
+| reccmp Progress | **89.34%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 132 of 196 |
+| perfect function rows | 133 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **712 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -216,7 +216,7 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-132 rows are perfect; the remaining 64 are listed below (sorted worst first).
+133 rows are perfect; the remaining 63 are listed below (sorted worst first).
 No row is missing a body; checked differences are block layout, register
 allocation, stack-frame/temporary layout, local variable/struct-copy shape,
 float/double promotion choices, or symbol naming for shared empty/virtual
@@ -300,12 +300,12 @@ slots. Largest remaining causes:
   76.52%, `RansackEntity::f4` 77.33%, `RansackTransfer::AdjustItem` 78.02%,
   `RansackControl::SetSize` 80.00%, `RansackEntity::Init` 81.22%,
   `RansackWorld::LoadCannons` 82.76%, `RansackTransfer::Update` 82.82%,
-  `RansackCreateText` 83.33%, `RansackWindow::Create` 75.46%,
-  `Ransack2D::CreateButton` 75.93%, etc.) are verified source-shape/register
+  `RansackWindow::Create` 75.46%, `Ransack2D::CreateButton` 75.93%, etc.) are
+  verified source-shape/register
   residues; none is an unimplemented body or missing call.
 
 <details>
-<summary>All 64 rows below 100% matching (current report)</summary>
+<summary>All 63 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -369,7 +369,6 @@ slots. Largest remaining causes:
 | 82.76% | 0x10005490 | RansackWorld::LoadCannons |
 | 82.82% | 0x100090e0 | RansackTransfer::Update |
 | 82.93% | 0x1000deb0 | RansackEditBox::UpdateScrollBar |
-| 83.33% | 0x100035f0 | RansackCreateText |
 | 98.04% | 0x1000a520 | RansackTransferShipDescNotify |
 | 98.10% | 0x10002010 | RansackWindowEditNotify |
 | 99.69% | 0x100031e0 | RansackParseFormat |
@@ -599,4 +598,44 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `.text 0x1563a bytes on both sides`; reccmp reports
 `RansackEditBox::SetScrollPos (0x1000dff0) is 100.00% similar to the original`,
 Accuracy **89.25%**, Progress **89.25%**, Implemented **196 / 196**, datacmp
+712 variables / 0 issues.
+
+## RansackCreateText functional identity and naming recheck (2026-12-22)
+
+REA IDA at `0x100035F0` (887 bytes) and the reconstructed source are
+functionally identical: look up the layout key and return 0 when it is empty;
+parse `font` (with the scale-factor fallback), `type`, `shadow`, `dx`, `dy`,
+`rgb` and `rgb1` tokens into the text panel parameters and BGR colours; run
+`RansackLayoutPositions` and `OffsetRect` on the rectangle; when `type >= 0`
+draw the type-image fill rectangle; blit the shadow when enabled; create the
+text panel through `Ransack2D::CreateTextPanel`; and store the shadow and text
+colours in the returned panel state. The row is now **100.00%** (was 83.33%).
+
+The remaining differences were two source-shape details:
+
+- `rc.right` and `rc.bottom` used explicit `(double)` casts in our source, which
+  compiled to `fimul` / `fxch` + `fmulp`; the reference uses single-precision
+  multiplication (`fld scale; fild value; fmul st(1); call __ftol; fstp st(0)`).
+  Removing the casts from `(LONG)(dxValue * scale)` and
+  `(LONG)(dyValue * scale)` reproduces the reference x87 sequence.
+- The reference frame (`0x250`) keeps the block-1 `red/green/blue` temporaries
+  scoped to the `rgb` block and the block-2 temporaries scoped to the `rgb1`
+  block. With `/Og /Oy` stack packing, those block-scoped symbols reproduce the
+  exact reference slots: block-1 `blue` shares the `color` slot, block-2 `blue`
+  reuses the block-1 `red` slot, and block-2 `red` gets the separate slot at
+  `[esp+0x38]`. Moving both `int red, green, blue;` declarations into their
+  respective `if` blocks reproduces the complete reference stack layout.
+
+Naming recheck: the canonical decorated symbol
+`?RansackCreateText@@YIHPBD0HHHHPAVRansack2D@@@Z` confirms
+`int __fastcall (const char *, const char *, int, int, int, int, Ransack2D *)`.
+No reference DLL string contains `RansackCreateText` or its parameter names;
+the parameters match the call sites and `Ransack2D::CreateTextPanel`'s
+`(tag, rect, font, fontName, fontSize, surface, callback, user)` order, so the
+semantic `app, key, surface, tag, callback, owner, r2d` names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1563a bytes on both sides`; reccmp reports
+`RansackCreateText (0x100035f0) is 100.00% similar to the original`,
+Accuracy **89.34%**, Progress **89.34%**, Implemented **196 / 196**, datacmp
 712 variables / 0 issues.
