@@ -2035,7 +2035,7 @@ void * __pRawDllMain;
 // ?TWN_CreateTextBox@@YIHPBD0PAXPAVTWN_2D@@H1HH@Z
 
 // FUNCTION: TOWN 0x1000a6c0 SYMBOL
-// ?TWN_FindShipIndex@@YAHPBX@Z
+// ?TWN_FindShipIndex@@YIHPBX@Z
 
 // FUNCTION: TOWN 0x1000a720 SYMBOL
 // ??0TWN_TRADE@@QAE@XZ
@@ -2483,7 +2483,7 @@ class TWN_EDITBOX {};
 // _fopen
 
 // LIBRARY: TOWN 0x100124d0 SYMBOL
-// __alloca_probe
+// __chkstk
 
 // LIBRARY: TOWN 0x100124ff SYMBOL
 // __onexit

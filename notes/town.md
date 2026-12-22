@@ -65,14 +65,14 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1864a bytes on both sides` (reference `0x1857a`) |
-| reccmp Accuracy | **86.30%** |
-| reccmp Progress | **86.30%** |
+| `build_debug_vc6.py` `.text` parity | `0x1863a bytes on both sides` (reference `0x1857a`) |
+| reccmp Accuracy | **86.37%** |
+| reccmp Progress | **86.37%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 110 of 210 (100 rows below 100%, 46 below 70%) |
+| perfect function rows | 113 of 210 (97 rows below 100%, 46 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
-| datacmp | **859 variables, 0 issues** |
+| datacmp | **860 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
 | annotation lint `--strict` | clean (exit 0) |
 | blindspots | inventory 392, annotated 386 at start + 1 interior, documented-unannotated 5, **blind 0 procedures / 0 bytes**, **gap-unexplained 0 (0 non-padding)**, Ghidra 314 procedures / 314 same-start / 78 IDA-only / 0 Ghidra-only, outside-IDA 7 starts **0 strong** |
@@ -165,8 +165,8 @@ the four switch-table blocks and the `0x1000e716` interior split above.
 ## Remaining residues
 
 All 210 reference functions are implemented and paired (`Implemented 210/210`);
-the remaining accuracy gap is instruction-level codegen (110 rows exact, 46
-rows below 70%, 54 between 70% and 100%). No row is missing a body, handler or
+the remaining accuracy gap is instruction-level codegen (113 rows exact, 46
+rows below 70%, 51 between 70% and 100%). No row is missing a body, handler or
 statement: every low row was checked against its reference diff. The residue
 classes are:
 
@@ -185,11 +185,11 @@ classes are:
    blocks/registers.
 3. **Trade/shipyard source shape and x87 codegen**: trade callbacks now live
    in `trade_callbacks.cpp` (`TwnTradeEditNotify` 100%, `TwnTradeTextDraw`
-   100%, `TwnTradeButtonNotify` 65.11%); shipyard callbacks were rewritten to
+   100%, `TwnTradeButtonNotify` 67.86%); shipyard callbacks were rewritten to
    match the reference switch-case order and cached-rect loop shape
    (`TwnShipyardEditNotify` 93.95%, `TwnShipyardEditBuyNotify` 96.41%,
-   `TwnShipyardSumNotify` 100%, `TwnShipyardButtonNotify` 68.55%).
-   `TWN_TRADE::BuildGoodsOverlay` 90.75%, `DrawTradeInfo` 100%,
+   `TwnShipyardSumNotify` 100%, `TwnShipyardButtonNotify` 68.26%).
+   `TWN_TRADE::BuildGoodsOverlay` 93.64%, `DrawTradeInfo` 100%,
    `ResetTradeMode` 95.30%, `SelectGoodsRow` 96.63%. Remaining float/scheduling
    residues are in `ApplyRepair`, `SelectShip`, `UpdateCost`, `UpdateInfo`,
    `TWN_GAME_SHIP::UpdateExperience`, `CalcShipWeight`, `GenerateGoods`, `Input`,
@@ -214,7 +214,7 @@ Rows below 70% (all verified as above):
 | 0x1000c350 | `TWN_TRADE::DrawGoodsRows` | 43.06% |
 | 0x10006ba0 | `TWN_SHIPYARD::ApplyRepair` | 43.66% |
 | 0x10011580 | `TWN_ClipScreenRects` | 44.76% |
-| 0x1000a050 | `TWN_DrawTextBlock` | 45.26% |
+| 0x1000a050 | `TWN_DrawTextBlock` | 45.59% |
 | 0x10008460 | `TOWN::Execute` | 46.00% |
 | 0x100116d0 | `TWN_ClipRects` | 49.62% |
 | 0x1000c070 | `TWN_TRADE::DrawRowAdjust` | 50.00% |
@@ -229,23 +229,23 @@ Rows below 70% (all verified as above):
 | 0x10006940 | `TWN_SHIPYARD::Input` | 56.92% |
 | 0x10002380 | `TWN_GAME_SHIP::FleetAssign` | 57.50% |
 | 0x1000eac0 | `TWN_PATH::ResolveTemplate` | 58.06% |
-| 0x1000b2e0 | `TWN_TRADE::GenerateGoods` | 59.89% |
-| 0x10004cc0 | `TWN_SHIPYARD::Show` | 60.23% |
+| 0x1000b2e0 | `TWN_TRADE::GenerateGoods` | 60.05% |
 | 0x10007b00 | `TWN_ShipyardDialogCallback` | 60.32% |
-| 0x1000ec70 | `TWN_PATH::ResolveApp` | 60.36% |
 | 0x1000a420 | `TWN_CreateTextBox` | 60.50% |
 | 0x100056c0 | `TWN_SHIPYARD::UpdateMode` | 60.78% |
+| 0x1000ec70 | `TWN_PATH::ResolveApp` | 60.81% |
+| 0x10004cc0 | `TWN_SHIPYARD::Show` | 61.16% |
 | 0x10008410 | `TWN_SwitchScreen` | 61.54% |
 | 0x10005310 | `TWN_SHIPYARD::UpdateCost` | 61.81% |
 | 0x10011f20 | `TWN_UI_MANAGER::UiDispatch` | 61.99% |
 | 0x10011ba0 | `TWN_UI_MANAGER::TWN_UI_MANAGER` | 62.50% |
 | 0x10005c00 | `TWN_SHIPYARD::SelectItem` | 64.27% |
-| 0x1000cfc0 | `TwnTradeButtonNotify` | 65.03% |
 | 0x1000db10 | `TWN_BUTTON::Process` | 66.28% |
 | 0x1000d9d0 | `TWN_BUTTON::Setup` | 66.67% |
 | 0x10010790 | `TWN_DrawText` | 66.77% |
+| 0x1000cfc0 | `TwnTradeButtonNotify` | 67.86% |
 | 0x1000e4f0 | `TWN_TEXTPANEL::HandleKey` | 68.16% |
-| 0x10006fa0 | `TWN_ShipyardButtonNotify` | 68.50% |
+| 0x10006fa0 | `TWN_ShipyardButtonNotify` | 68.26% |
 | 0x1000c7f0 | `TWN_TRADE::MouseMove` | 69.04% |
 | 0x1000d820 | `TWN_CONTROL::TWN_CONTROL` | 69.57% |
 | 0x10010280 | `TWN_FONT::ClipBlit` | 69.57% |
@@ -257,3 +257,20 @@ reccmp closure (Accuracy/Progress 100.00%).
 ## LIBC `_srand` closure restored (2026-12-20)
 
 The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TWN_SetTime` helper and module `dword_1001D030` duplicate were removed, and marker `0x10012414` is `LIBRARY _srand`. `reccmp` remains 210/210 Implemented, Accuracy/Progress 86.30%, 10/10 vtables 100%, `datacmp` 859/0, `verexp` empty; `.text` parity 0x1864a. `TWN_FONT::BlendSurfaces` uses byte-stride source/destination rows (`GetSpriteRect` returns the line pitch in bytes); its zero-lane fill mask and shared temporary lane sums follow the reference branches, with the remaining gap being compiler register allocation/frame-pointer choice. Missing-member scan and imports are clean; Rich residue is `0xc1c7b`/closure counts (`0x10000 66/63`, `0xa1fe8 85/80`).
+
+## `TWN_FindShipIndex` calling convention and stack-probe marker (2026-12-22)
+
+- REA IDA disassembly of `TWN_FindShipIndex` (`0x1000a6c0`) and all its call
+  sites (`TWN_TRADE::Show` `0x1000bbba`, `TWN_SHIPYARD::Show`,
+  `TwnTradeButtonNotify`) shows the ship object in `ecx` with a plain `retn`;
+  the function is `__fastcall`, not `__cdecl`. Declared and defined it as
+  `int __fastcall TWN_FindShipIndex(const void *shipObject)` (`TOWN.h`,
+  `b_data.cpp`) and updated the catalogue SYMBOL to
+  `?TWN_FindShipIndex@@YIHPBX@Z`. `TWN_TRADE::Show` and `TWN_FindShipIndex`
+  are now both **100.00%**.
+- Renamed the LIBRARY marker at `0x100124d0` from IDA's `__alloca_probe` to our
+  PDB symbol `__chkstk`, closing the `<OFFSET1>` vs `__chkstk` probe-call diff
+  in large-frame functions such as `TWN_TRADE::Show`.
+- Re-measured: `build_debug_vc6.py` `.text` parity `0x1863a`, reccmp
+  Accuracy/Progress **86.37% / 86.37%**, Implemented 210/210, 10/10 vtables
+  100%, `datacmp` 860 variables / 0 issues, `verexp` empty.

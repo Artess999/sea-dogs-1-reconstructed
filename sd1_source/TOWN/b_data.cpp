@@ -278,7 +278,7 @@ void TWN_DATA::CheckAll()
         OutputDebugStringA(g_strErrorCheckIslandsXIdf);
 }
 
-int TWN_FindShipIndex(const void *shipObject)
+int __fastcall TWN_FindShipIndex(const void *shipObject)
 {
     if (!shipObject)
         return -1;
