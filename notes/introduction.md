@@ -4,20 +4,21 @@ Status: **IN PROGRESS** (2026-12-22). All module bodies are implemented and
 matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
-`.text` accepted == analysis (`0xbfe0`). `reccmp --nolib` reports Accuracy
-**90.49%**, Progress **90.49%**; **59 of 81** function rows are exact
-(100.00%), the remaining 22 rows are compiler register/scheduling/FP
+`.text` accepted == analysis (`0xc000`). `reccmp --nolib` reports Accuracy
+**90.65%**, Progress **90.65%**; **60 of 81** function rows are
+effective-exact (59 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
+effective 100%), the remaining 21 rows are compiler register/scheduling/FP
 tie-breaks (no missing statements, handlers or bodies).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.49%**, Progress **90.49%**, Implemented **81/81** (59 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **90.65%**, Progress **90.65%**, Implemented **81/81** (60 effective-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xbfe0` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xc000` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x14 in ref; our 10 TUs), RTM `VC98\LIB` CRT (`0x0a/8168`); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3, ref has 4 more module objects) |
 | audit | `blindspots`: 0 blind, documented-unannotated 1 (`0x10004ba6`), `gap-unexplained` 0 (0 with non-padding bytes), outside-IDA 3 weak / **0 strong**; `structure_audit`: no `code`/`unclassified`/strong span in the module code range `0x10001000..0x100069f3` (only the 3-byte `0x10004b4d` padding span); code/unclassified spans are all in the CRT region `>= 0x10006ca5` |
 
@@ -103,7 +104,7 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 81 module bodies are implemented and matched. The 22 non-exact rows:
+All 81 module bodies are implemented and matched. The 21 non-exact rows:
 
 - `BlendSurfaces` 25.64% - short 16-bit mask/branchless arithmetic and typed
   row-pointer/pitch register allocation differ; formula/masks/behavior match.
@@ -127,9 +128,15 @@ All 81 module bodies are implemented and matched. The 22 non-exact rows:
 - `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36%, `ClipBlit` 70.53%,
   `LoadRecord` 72.02%, `Execute` 72.28%, `ProcessMessage(dword,dword,dword)`
   74.07%, `HandleKey` 74.27%, `InputChar` 76.19%, `Init` 81.31%,
-  `~INTRO_FONT` 86.32%, `GetString` 86.83% - minor instruction scheduling /
+  `~INTRO_FONT` 86.32% - minor instruction scheduling /
   register allocation / stack-slot differences; all calls, branches, field
   offsets and data references match the reference.
+- `INTRO_PATH::GetString` `0x10005270` is effective 100% (raw 99.07%): the
+  outer `m_key` guard and explicit `expanded[out] = 0` in both branches make
+  VC6 spill the loop index as in the reference; only the equivalent operand
+  encoding `[edx + ebx]` vs `[ebx + edx]` differs. Naming rechecked: no
+  reference string names `GetString` or its parameters; `app`/`key` match the
+  `GetPrivateProfileStringA` roles.
 - `LoadTextResource` `0x10002310` is exact (100%): the loop reuses the
   `DWORD size` local as its remaining-byte counter instead of introducing a
   second live range; the separate `remaining` local changed the register

@@ -220,22 +220,26 @@ char *INTRO_PATH::GetString(const char *app, const char *key)
     GetPrivateProfileStringA(app, key, &g_defaultStrings[8], m_key, 0x400, m_dir);
     ResolveIni(m_key);
     ResolveAt(app, m_key);
-    expanded[0] = 0;
     unsigned int out = 0;
-    for (unsigned int i = 0; i < strlen(m_key) + 1; ++i)
+    expanded[0] = 0;
+    if (m_key)
     {
-        char c = m_key[i];
-        if (c == '$')
+        for (unsigned int i = 0; i < strlen(m_key) + 1; ++i)
         {
-            strcat(expanded, m_language);
-            out = (unsigned int)strlen(expanded);
+            char c = m_key[i];
+            if (c == '$')
+            {
+                strcat(expanded, m_language);
+                out = (unsigned int)strlen(expanded);
+                expanded[out] = 0;
+            }
+            else
+            {
+                expanded[out++] = c;
+                expanded[out] = 0;
+            }
         }
-        else
-        {
-            expanded[out++] = c;
-        }
-        expanded[out] = 0;
+        strcpy(m_key, expanded);
     }
-    strcpy(m_key, expanded);
     return m_key;
 }
