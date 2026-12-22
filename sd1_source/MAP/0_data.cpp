@@ -1328,8 +1328,6 @@ int g_unk_1fa34 = 0;
 // ref 0x1001fa38
 int g_unk_1fa38 = 0x10;
 // ref 0x1001fa3c
-char g_readModeUnused[2] = "r";
-// ref 0x1001fa3c
 char g_readMode[2] = "r";
 // ref 0x1001fa40
 char g_imageNameDelimiter[4] = ",";

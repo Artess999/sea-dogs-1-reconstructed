@@ -1355,7 +1355,7 @@ int g_unk_1fa34 = 0;
 // GLOBAL: MAP 0x1001FA38
 int g_unk_1fa38 = 0x10;
 // GLOBAL: MAP 0x1001FA3C
-char g_readModeUnused[2] = "r";
+char g_readMode[2] = "r";
 // GLOBAL: MAP 0x1001FA40
 char g_imageNameDelimiter[4] = ",";
 // GLOBAL: MAP 0x1001FA44

@@ -661,7 +661,6 @@ extern int g_unk_1fa2c;
 extern int g_unk_1fa30;
 extern int g_unk_1fa34;
 extern int g_unk_1fa38;
-extern char g_readModeUnused[2];
 extern char g_readMode[2];
 extern char g_imageNameDelimiter[4];
 extern char g_imageVariantNameFormat[5];
