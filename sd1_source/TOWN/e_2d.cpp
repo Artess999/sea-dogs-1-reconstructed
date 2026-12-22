@@ -709,33 +709,30 @@ TWN_UI_MANAGER::~TWN_UI_MANAGER()
 
 void TWN_UI_MANAGER::UiAdd(void *widget)
 {
-    if (!widget)
+    TWN_WINDOW_BASE *window = static_cast<TWN_WINDOW_BASE *>(widget);
+    if (!window)
         return;
     int i;
-    for (i = 0; i < this->count; ++i)
+    for (i = 0; i < count; ++i)
     {
-        if (this->widgets[i] == widget)
-            break;
+        if (widgets[i] == widget)
+        {
+            for (int j = i - 1; j >= 0; --j)
+                widgets[j + 1] = widgets[j];
+            widgets[0] = widget;
+            active = 0;
+            pressed = 0;
+            return;
+        }
     }
-    if (i == this->count)
-    {
-        for (int j = this->count - 1; j >= 0; --j)
-            this->widgets[j + 1] = this->widgets[j];
-        int old = this->count;
-        this->widgets[0] = widget;
-        this->count = old + 1;
-        static_cast<TWN_WINDOW_BASE *>(widget)->Show();
-        this->active = 0;
-        this->pressed = 0;
-    }
-    else
-    {
-        for (int j = i - 1; j >= 0; --j)
-            this->widgets[j + 1] = this->widgets[j];
-        this->widgets[0] = widget;
-        this->active = 0;
-        this->pressed = 0;
-    }
+    for (int j = count - 1; j >= 0; --j)
+        widgets[j + 1] = widgets[j];
+    int old = count;
+    widgets[0] = widget;
+    count = old + 1;
+    window->Show();
+    active = 0;
+    pressed = 0;
 }
 
 int TWN_UI_MANAGER::UiRemove(void *widget)

@@ -414,3 +414,16 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `TWN_TRADE::BuildGoodsOverlay` is now **100.00%**; re-measured TOWN
   Accuracy/Progress **86.79% / 86.79%**, Implemented 210/210, perfect function
   rows 127/210, `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%.
+
+## `TWN_UI_MANAGER::UiAdd` exact match (2026-12-22)
+
+- REA IDA disassembly `0x10011bc0` has a separate found-branch at `0x10011c14`
+  and a single search loop; our `if (i == count)`/`else` form made VC6 emit an
+  extra `cmp eax, edx; jne` after the loop.
+- Expressing the already-registered case as an early `return` inside the search
+  loop, casting `widget` to `TWN_WINDOW_BASE *` up front, and using the same
+  unqualified member form as `MAP_UI_MANAGER::UiAdd`/`RANSACK_UI_MANAGER::UiAdd`
+  restored the reference control flow and prologue (`mov ecx, [esp+0xc]` before
+  `xor ebx, ebx`). `TWN_UI_MANAGER::UiAdd` is now **100.00%**; re-measured TOWN
+  Accuracy/Progress **86.83% / 86.83%**, Implemented 210/210, perfect function
+  rows 128/210, `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%.
