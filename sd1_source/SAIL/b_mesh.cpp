@@ -142,9 +142,8 @@ void SAIL_CLOTH::UpdateWind(float, float)
             wind = 0.0f;
         m_windMaxSpeed = wind * 10.0f;
         m_windForceBias = wind * 0.6f - 0.03f;
-        float turbulence = 0.5f;
-        m_turbulence = turbulence;
-        if (turbulence < 0.0f)
+        m_turbulence = (1.0f - (0.9f - wind) * (0.9f - m_windScale) * 1.234568f) * 0.5f;
+        if (m_turbulence < 0.0f)
             m_turbulence = 0.0f;
         Reset();
     }
