@@ -246,7 +246,7 @@ void RansackShipExchange::UpdateShipDisplay(void *shipPtr)
 {
     if (!shipPtr)
         return;
-    RANSACK_GAME_SHIP *ship = static_cast<RANSACK_GAME_SHIP *>(shipPtr);
+    PLAYER *ship = static_cast<PLAYER *>(shipPtr);
     char buffer[256];
 
     sprintf(buffer, g_strGoodsShipsSLgTga, ship->m_ship.m_model);
@@ -284,12 +284,12 @@ void RansackShipExchange::Show()
     m_ui2d->Reset();
 
     m_takePrizeFlag = 0;
-    RANSACK_GAME_SHIP *current = static_cast<RANSACK_GAME_SHIP *>(g_ownShip);
+    PLAYER *current = static_cast<PLAYER *>(g_ownShip);
     BOOL enablePrize = 1;
-    if (!current->m_slots[0])
+    if (!current->m_prizeShip)
         enablePrize = 0;
-    if (current->m_ship.m_minCrew + static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_ship.m_minCrew
-        > current->m_ship.m_crewCur + static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_ship.m_crewCur)
+    if (current->m_ship.m_minCrew + static_cast<PLAYER *>(g_targetShip)->m_ship.m_minCrew
+        > current->m_ship.m_crewCur + static_cast<PLAYER *>(g_targetShip)->m_ship.m_crewCur)
     {
         m_takePrizeFlag = 1;
     }
@@ -329,8 +329,7 @@ int RansackShipExchange::UpdateShipInfo(void *shipPtr, int side)
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, (int)m_screenSurface,
                     xOffset + m_statTexts[1].m_x, m_statTexts[1].m_y, (int)m_statTexts[1].m_flags, 1,
-                    m_statTexts[1].m_color, g_strFormatInt_57,
-                    static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_ship.m_hullMax);
+                    m_statTexts[1].m_color, g_strFormatInt_57, static_cast<PLAYER *>(shipPtr)->m_ship.m_hullMax);
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, (int)m_screenSurface,
                     xOffset + m_statTexts[2].m_x, m_statTexts[2].m_y, (int)m_statTexts[2].m_flags, 1,
@@ -358,31 +357,30 @@ int RansackShipExchange::UpdateShipInfo(void *shipPtr, int side)
 
     RansackDrawText(g_ransackFont, m_statTexts[14].m_fontName, m_statTexts[14].m_fontSize, (int)m_screenSurface,
                     xOffset + m_statTexts[14].m_x, m_statTexts[14].m_y, (int)m_statTexts[14].m_flags, 1,
-                    m_statTexts[14].m_color, g_strFormatStr_11,
-                    static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_ship.m_shipName);
+                    m_statTexts[14].m_color, g_strFormatStr_11, static_cast<PLAYER *>(shipPtr)->m_ship.m_shipName);
 
     strcpy(source, g_strRanShipHp);
     g_ransackPath->ResolveTemplate(source);
 
-    static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_rig.m_rigRatio =
-        (float)(static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_rig.m_curRig
-                / (double)static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_rig.m_maxRig);
+    static_cast<PLAYER *>(shipPtr)->m_rig.m_rigRatio =
+        (float)(static_cast<PLAYER *>(shipPtr)->m_rig.m_curRig
+                / (double)static_cast<PLAYER *>(shipPtr)->m_rig.m_maxRig);
 
-    sprintf(buffer, g_strFormatFloat0Pct, static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_ship.m_hullRatio * 100.0);
+    sprintf(buffer, g_strFormatFloat0Pct, static_cast<PLAYER *>(shipPtr)->m_ship.m_hullRatio * 100.0);
     m_editHullPercent[side]->SetText(buffer);
-    sprintf(buffer, g_strFormatFloat0Pct_2, static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_rig.m_rigRatio * 100.0);
+    sprintf(buffer, g_strFormatFloat0Pct_2, static_cast<PLAYER *>(shipPtr)->m_rig.m_rigRatio * 100.0);
     m_editRigPercent[side]->SetText(buffer);
 
     sprintf(buffer, g_strFormatParenIntIntStr,
-            (int)((double)static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_ship.m_hullMax
-                  * static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_ship.m_hullRatio),
-            static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_ship.m_hullMax, source);
+            (int)((double)static_cast<PLAYER *>(shipPtr)->m_ship.m_hullMax
+                  * static_cast<PLAYER *>(shipPtr)->m_ship.m_hullRatio),
+            static_cast<PLAYER *>(shipPtr)->m_ship.m_hullMax, source);
     m_editHullHP[side]->SetText(buffer);
 
     sprintf(buffer, g_strFormatParenIntIntStr_2,
-            (int)((double)static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_rig.m_maxRig
-                  * static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_rig.m_rigRatio * 100.0),
-            (int)((double)static_cast<RANSACK_GAME_SHIP *>(shipPtr)->m_rig.m_maxRig * 100.0), source);
+            (int)((double)static_cast<PLAYER *>(shipPtr)->m_rig.m_maxRig
+                  * static_cast<PLAYER *>(shipPtr)->m_rig.m_rigRatio * 100.0),
+            (int)((double)static_cast<PLAYER *>(shipPtr)->m_rig.m_maxRig * 100.0), source);
     m_editRigHP[side]->SetText(buffer);
 
     g_ransackPath->GetKeyInto(g_strShipExchange_48, g_strSHullRepair0, m_hullRepair0Text);
@@ -463,77 +461,77 @@ BOOL RansackShipExchange::OnNotify(void *message)
 // ---------------------------------------------------------------------------
 int RansackShipExchange::SwapShips()
 {
-    int currentCount = static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_ship.m_crewCur;
-    int targetCount = static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_ship.m_crewCur;
+    int currentCount = static_cast<PLAYER *>(g_ownShip)->m_ship.m_crewCur;
+    int targetCount = static_cast<PLAYER *>(g_targetShip)->m_ship.m_crewCur;
     int remainingCurrent = currentCount;
-    if (currentCount > static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_ship.m_crewMax)
+    if (currentCount > static_cast<PLAYER *>(g_targetShip)->m_ship.m_crewMax)
     {
-        remainingCurrent = static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_ship.m_crewMax;
+        remainingCurrent = static_cast<PLAYER *>(g_targetShip)->m_ship.m_crewMax;
         targetCount += currentCount - remainingCurrent;
     }
 
-    PLAYER_SHIP_BLOCK_7C4 temp7C4 = static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_unk_7C4;
-    static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_unk_7C4 = static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_unk_7C4;
-    static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_unk_7C4 = temp7C4;
+    PLAYER_SHIP_EXTRAS tempExtras = static_cast<PLAYER *>(g_ownShip)->m_shipExtras;
+    static_cast<PLAYER *>(g_ownShip)->m_shipExtras = static_cast<PLAYER *>(g_targetShip)->m_shipExtras;
+    static_cast<PLAYER *>(g_targetShip)->m_shipExtras = tempExtras;
 
-    PLAYER_SHIP temp4D4 = static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_ship;
-    static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_ship = static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_ship;
-    static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_ship = temp4D4;
+    PLAYER_SHIP temp4D4 = static_cast<PLAYER *>(g_ownShip)->m_ship;
+    static_cast<PLAYER *>(g_ownShip)->m_ship = static_cast<PLAYER *>(g_targetShip)->m_ship;
+    static_cast<PLAYER *>(g_targetShip)->m_ship = temp4D4;
 
-    int oldTargetId = static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_profile.m_nodeHandle;
-    static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_profile.m_nodeHandle =
-        static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_profile.m_nodeHandle;
-    static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_profile.m_nodeHandle = oldTargetId;
+    int oldTargetId = static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle;
+    static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle =
+        static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
+    static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle = oldTargetId;
 
-    RANSACK_GAME_SHIP *targetObject = reinterpret_cast<RANSACK_GAME_SHIP *>(m_host->GetEntity(oldTargetId));
-    m_host->GetEntity(static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_profile.m_nodeHandle);
+    SHIP_API *targetObject = reinterpret_cast<SHIP_API *>(m_host->GetEntity(oldTargetId));
+    m_host->GetEntity(static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle);
 
-    PLAYER_RIG_DATA temp7EC = static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_rig;
-    static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_rig = static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_rig;
-    static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_rig = temp7EC;
+    PLAYER_RIG_DATA temp7EC = static_cast<PLAYER *>(g_ownShip)->m_rig;
+    static_cast<PLAYER *>(g_ownShip)->m_rig = static_cast<PLAYER *>(g_targetShip)->m_rig;
+    static_cast<PLAYER *>(g_targetShip)->m_rig = temp7EC;
 
     int count = 0;
     int *ids = reinterpret_cast<int *>(
-        m_host->BuildChainList(static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_profile.m_nodeHandle, &count));
+        m_host->BuildChainList(static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle, &count));
     if (ids && count > 0)
     {
         for (int i = 0; i < count; ++i)
         {
             GAME_ENTITY_VIEW *component = reinterpret_cast<GAME_ENTITY_VIEW *>(m_host->GetEntity(ids[i]));
             if (component)
-                component->m_owner = static_cast<RANSACK_GAME_SHIP *>(g_ownShip);
+                component->m_owner = static_cast<PLAYER *>(g_ownShip);
         }
     }
 
-    m_host->Send_Message(0x7EB, m_host->FindEntityByName(g_strNavigator, 0), 0, g_strL, targetObject->m_navHandle);
-    m_host->Send_Message(0x7EC, targetObject->m_navHandle, 0, g_strS,
-                         (dword)(strlen(static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_ship.m_ammoName) + 1),
-                         static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_ship.m_ammoName);
+    m_host->Send_Message(0x7EB, m_host->FindEntityByName(g_strNavigator, 0), 0, g_strL, targetObject->m_cannonId);
+    m_host->Send_Message(0x7EC, targetObject->m_cannonId, 0, g_strS,
+                         (dword)(strlen(static_cast<PLAYER *>(g_ownShip)->m_ship.m_ammoName) + 1),
+                         static_cast<PLAYER *>(g_ownShip)->m_ship.m_ammoName);
 
     m_host->Send_Message(0x7EA, m_host->FindEntityByName(g_strCameraFollow, 0), 0, g_strLl_2, 0,
-                         static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_profile.m_nodeHandle);
+                         static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle);
 
-    RANSACK_GAME_SHIP *currentObject = reinterpret_cast<RANSACK_GAME_SHIP *>(
-        m_host->GetEntity(static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_profile.m_nodeHandle));
+    SHIP_API *currentObject =
+        reinterpret_cast<SHIP_API *>(m_host->GetEntity(static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle));
     if (currentObject)
     {
         m_host->Send_Message(0x7EA, m_host->FindEntityByName(g_strCameraFollow_2, 0), 0, g_strLl_3, 1,
-                             currentObject->m_cameraHandle);
+                             currentObject->m_modelId);
     }
 
-    static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_ship.m_crewCur = remainingCurrent;
-    static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_ship.m_crewCur = targetCount;
+    static_cast<PLAYER *>(g_ownShip)->m_ship.m_crewCur = remainingCurrent;
+    static_cast<PLAYER *>(g_targetShip)->m_ship.m_crewCur = targetCount;
 
-    g_ownShipIndex = (dword)RansackFindShipIndex(static_cast<RANSACK_GAME_SHIP *>(g_ownShip));
-    g_targetShipIndex = (dword)RansackFindShipIndex(static_cast<RANSACK_GAME_SHIP *>(g_targetShip));
+    g_ownShipIndex = (dword)RansackFindShipIndex(static_cast<PLAYER *>(g_ownShip));
+    g_targetShipIndex = (dword)RansackFindShipIndex(static_cast<PLAYER *>(g_targetShip));
 
-    if (static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_profile.m_nodeHandle >= 0)
+    if (static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle >= 0)
     {
-        m_host->Send_Message(0x669, static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_profile.m_nodeHandle, 0, 0);
+        m_host->Send_Message(0x669, static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle, 0, 0);
     }
-    if (static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_profile.m_nodeHandle >= 0)
+    if (static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle >= 0)
     {
-        m_host->Send_Message(0x669, static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_profile.m_nodeHandle, 0, 0);
+        m_host->Send_Message(0x669, static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle, 0, 0);
     }
 
     m_host->Send_Message(0x0E, m_host->FindEntityByName(g_strSquadControl, 0), 0, 0);
@@ -541,10 +539,10 @@ int RansackShipExchange::SwapShips()
     int result = 6 - ((int)g_playerRankNum - 1) / 2;
     if (result < 1)
         result = 1;
-    result -= static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_ship.m_shipClass;
-    static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_block.m_level = result;
+    result -= static_cast<PLAYER *>(g_ownShip)->m_ship.m_shipClass;
+    static_cast<PLAYER *>(g_ownShip)->m_block.m_level = result;
     if (result < 0)
-        static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_block.m_level = 0;
+        static_cast<PLAYER *>(g_ownShip)->m_block.m_level = 0;
 
     m_refresh = 1;
     return result;
@@ -641,7 +639,7 @@ void __fastcall RansackShipExchangeButtonNotify(RansackButton *button, RansackSh
                 int limit = 6 - ((int)g_playerRankNum - 1) / 2;
                 if (limit < 1)
                     limit = 1;
-                if (static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_ship.m_shipClass < limit)
+                if (static_cast<PLAYER *>(g_targetShip)->m_ship.m_shipClass < limit)
                 {
                     static_cast<RansackWindow *>(g_dialogWindow)
                         ->OpenDialog((int)self->m_screenSurface, self->m_getShipButtonText, 0, 3,
@@ -680,7 +678,7 @@ void __fastcall RansackShipExchangeButtonNotify(RansackButton *button, RansackSh
 
                 if (self->m_host)
                 {
-                    int targetId = static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_profile.m_nodeHandle;
+                    int targetId = static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle;
                     int count = 0;
                     int *ids = reinterpret_cast<int *>(self->m_host->BuildChainList(targetId, &count));
                     if (ids && count > 0)
@@ -690,17 +688,16 @@ void __fastcall RansackShipExchangeButtonNotify(RansackButton *button, RansackSh
                             GAME_ENTITY_VIEW *component =
                                 reinterpret_cast<GAME_ENTITY_VIEW *>(self->m_host->GetEntity(ids[i]));
                             if (component)
-                                component->m_owner = static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_slots[0];
+                                component->m_owner = static_cast<PLAYER *>(g_ownShip)->m_prizeShip;
                         }
                     }
 
-                    RANSACK_GAME_SHIP *prize =
-                        static_cast<RANSACK_GAME_SHIP *>(static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_slots[0]);
+                    PLAYER *prize = static_cast<PLAYER *>(static_cast<PLAYER *>(g_ownShip)->m_prizeShip);
                     g_clearTargetHullOnExit = 0;
                     prize->m_state = 3;
-                    prize->m_ship = static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_ship;
-                    prize->m_rig = static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_rig;
-                    prize->m_unk_7C4 = static_cast<RANSACK_GAME_SHIP *>(g_targetShip)->m_unk_7C4;
+                    prize->m_ship = static_cast<PLAYER *>(g_targetShip)->m_ship;
+                    prize->m_rig = static_cast<PLAYER *>(g_targetShip)->m_rig;
+                    prize->m_shipExtras = static_cast<PLAYER *>(g_targetShip)->m_shipExtras;
 
                     self->m_buttonSlots[6].m_widget->SetEnabledState(0);
 
@@ -714,12 +711,12 @@ void __fastcall RansackShipExchangeButtonNotify(RansackButton *button, RansackSh
                     if (prize->m_ship.m_crewCur < prize->m_ship.m_minCrew)
                     {
                         int adjusted = prize->m_ship.m_crewCur - prize->m_ship.m_minCrew
-                                       + static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_ship.m_crewCur;
+                                       + static_cast<PLAYER *>(g_ownShip)->m_ship.m_crewCur;
                         prize->m_ship.m_crewCur = prize->m_ship.m_minCrew;
-                        static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_ship.m_crewCur = adjusted;
+                        static_cast<PLAYER *>(g_ownShip)->m_ship.m_crewCur = adjusted;
                     }
 
-                    prize->m_profile.m_nation = static_cast<RANSACK_GAME_SHIP *>(g_ownShip)->m_profile.m_nation;
+                    prize->m_profile.m_nation = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nation;
                     self->m_host->Send_Message(0x669, prize->m_profile.m_nodeHandle, 0, 0);
                     self->m_host->Send_Message(0x0E, self->m_host->FindEntityByName(g_strSquadControl_2, 0), 0, 0);
                 }

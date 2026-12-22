@@ -18,17 +18,6 @@ struct RANSACK_NOTIFY_EVENT
     dword unk_0C;     // +0x0C
 };
 
-// Game ship object held in g_ownShip / g_targetShip and g_ownShip+0xA40 (the
-// prize ship).  The shared PLAYER layout covers +0x000..+0xA5F; this screen
-// adds the engine handles beyond it.
-struct RANSACK_GAME_SHIP : public PLAYER
-{
-    byte unk_A60[0x4ADC - 0xA60];       // +0xA60 .. +0x4ADB
-    int m_navHandle;                    // +0x4ADC engine navigator/event field
-    byte unk_4AE0[0x26E1C - 0x4AE0];    // +0x4AE0 .. +0x26E1B
-    int m_cameraHandle;                 // +0x26E1C engine camera field
-};
-
 // ---------------------------------------------------------------------------
 // Text layout descriptors embedded in ShipExchange.
 // ---------------------------------------------------------------------------

@@ -78,9 +78,10 @@ struct PLAYER_SHIP
     int m_shipClass;       // +0x2EC (player+0x7C0)
 };
 
-struct PLAYER_SHIP_BLOCK_7C4
+struct PLAYER_SHIP_EXTRAS
 {
-    dword m_data[10];  // +0x00 .. +0x27 (player+0x7C4 .. +0x7EB)
+    int m_fortCannonCount;  // +0x00 (player+0x7C4) cannon count shown for a fort
+    byte m_unk_7C8[0x24];   // +0x04 .. +0x27 (player+0x7C8 .. +0x7EB)
 };
 
 struct PLAYER_RIG_DATA
@@ -131,11 +132,21 @@ public:
     PLAYER_PROFILE m_profile;  // +0x178 .. +0x4AF
     int m_unk_4B0[9];          // +0x4B0 .. +0x4D3
     PLAYER_SHIP m_ship;        // +0x4D4 .. +0x7C3
-    PLAYER_SHIP_BLOCK_7C4 m_unk_7C4;  // +0x7C4 .. +0x7EB
+
+    union
+    {
+        PLAYER_SHIP_EXTRAS m_shipExtras;  // +0x7C4 .. +0x7EB
+        int m_fortCannonCount;            // +0x7C4 cannon count shown for a fort
+    };
     PLAYER_RIG_DATA m_rig;     // +0x7EC .. +0x83B
     PLAYER_BLOCK m_block;      // +0x83C .. +0xA3B
     int m_slot;                // +0xA3C
-    PLAYER *m_slots[6];        // +0xA40 .. +0xA57
+
+    union
+    {
+        PLAYER *m_slots[6];   // +0xA40 .. +0xA57 fleet slots
+        PLAYER *m_prizeShip;  // +0xA40 captured prize ship (slot 0)
+    };
 
     union
     {

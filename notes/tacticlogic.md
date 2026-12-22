@@ -119,7 +119,7 @@ Key layouts:
   `PLAYER_PROFILE` body at `+0x178` (`m_nodeHandle` at `+0x1bc`,
   `m_isPlayer`/`m_nation`/`m_rankNum` at `+0x1c4/+0x1c8/+0x1cc`), shared
   `PLAYER_SHIP` state at `+0x4d4` (`m_ammoName[0x20]` at `+0x534`), shared
-  `PLAYER_SHIP_BLOCK_7C4` at `+0x7c4`, then tables `+0xa58/+0xa5c`.
+  `PLAYER_SHIP_EXTRAS` at `+0x7c4`, then tables `+0xa58/+0xa5c`.
 - `TACTICLOGIC : Entity` embeds one `IDF` at `+0x90`, five more at
   `+0x228a0`, the 0x550-byte result block at `+0x22350`, flags and counters
   through `+0xce040`; `g_result` and the global `g_allShips[16]` pointer table

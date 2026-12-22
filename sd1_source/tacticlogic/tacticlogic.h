@@ -58,7 +58,7 @@ public:
     PLAYER_PROFILE m_body;      // +0x178 .. +0x4AF
     byte unk_4B0[0x24];         // +0x4B0 .. +0x4D3
     PLAYER_SHIP m_state;        // +0x4D4 .. +0x7C3
-    PLAYER_SHIP_BLOCK_7C4 m_unk_7C4;  // +0x7C4 .. +0x7EB
+    PLAYER_SHIP_EXTRAS m_shipExtras;  // +0x7C4 .. +0x7EB
     byte unk_7EC[0x50];               // +0x7EC .. +0x83B
     byte unk_83C[0x200];              // +0x83C .. +0xA3B
     int m_slot;                       // +0xA3C

@@ -228,7 +228,7 @@ long TARGET::Realize(dword delta, long viewIndex)
                             case 4:
                                 sprintf(m_textBuffers[2], m_fmtFortGarrison, (int)systemData->m_ship.m_crewCur);
                             case 2:
-                                sprintf(m_textBuffers[1], m_fmtFortCannons, systemData->m_unk_7C4.m_data[0]);
+                                sprintf(m_textBuffers[1], m_fmtFortCannons, systemData->m_fortCannonCount);
                             case 1:
                                 sprintf(m_textBuffers[4], m_fmtFortDestruct,
                                         TruncToDword((1.0f - systemData->m_ship.m_hullRatio) * 100.0f));
