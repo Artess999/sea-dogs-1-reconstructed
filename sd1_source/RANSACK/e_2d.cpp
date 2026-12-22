@@ -68,11 +68,8 @@ RansackTextPanel *Ransack2D::CreateTextPanel(int tag, RECT *rc, RansackFont *fon
         operator delete(w);
         return 0;
     }
-    int index = m_widgetCount;
-    m_widgets[index] = w;
-    RansackControl *slot = m_widgets[index];
-    m_widgetCount = index + 1;
-    slot->m_type = 2;
+    m_widgets[m_widgetCount] = w;
+    m_widgets[m_widgetCount++]->m_type = 2;
     return w;
 }
 
@@ -88,11 +85,8 @@ RansackEditBox *Ransack2D::CreateEditBox(int id, RECT *rc, int pageSize, int cal
         operator delete(w);
         return 0;
     }
-    int index = m_widgetCount;
-    m_widgets[index] = w;
-    RansackControl *slot = m_widgets[index];
-    m_widgetCount = index + 1;
-    slot->m_type = 1;
+    m_widgets[m_widgetCount] = w;
+    m_widgets[m_widgetCount++]->m_type = 1;
     return w;
 }
 

@@ -42,12 +42,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1564a bytes on both sides` |
-| reccmp Accuracy | **87.94%** |
-| reccmp Progress | **87.94%** |
+| `build_debug_vc6.py` `.text` parity | `0x1565a bytes on both sides` |
+| reccmp Accuracy | **87.99%** |
+| reccmp Progress | **87.99%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 116 of 196 |
+| perfect function rows | 118 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **712 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -145,6 +145,9 @@ reference's single epilogue). None is an error or a functional divergence.
   `RansackWindow::~RansackWindow`, `RansackTransfer::~RansackTransfer`,
   `RansackWindow/RansackShipExchange/RansackTransfer` constructors,
   `RansackTextPanel::Setup`, `RansackTransfer::MouseMove`.
+  `Ransack2D::CreateEditBox` and `Ransack2D::CreateTextPanel` close at
+  100.00% by registering the widget through the reference
+  `m_widgets[m_widgetCount++]` expression.
   `RansackEditBox::Setup` (94.29) remained near 100. `RansackTransfer::Show`
   later closed at 100.00% by restoring its local `IDF` object, matching the
   first-loop `itemCount` guard and loop operand/cast order, and naming the
@@ -202,7 +205,7 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-116 rows are perfect; the remaining 80 are listed below (sorted worst first).
+118 rows are perfect; the remaining 78 are listed below (sorted worst first).
 No row is missing a body; checked differences are block layout, register
 allocation, stack-frame/temporary layout, local variable/struct-copy shape,
 float/double promotion choices, or symbol naming for shared empty/virtual
@@ -287,7 +290,7 @@ slots. Largest remaining causes:
   residues; none is an unimplemented body or missing call.
 
 <details>
-<summary>All 80 rows below 100% matching (current report)</summary>
+<summary>All 78 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -368,7 +371,5 @@ slots. Largest remaining causes:
 | 93.14% | 0x1000a520 | RansackTransferShipDescNotify |
 | 93.75% | 0x1000e430 | RansackLoadImage |
 | 94.29% | 0x1000de10 | RansackEditBox::Setup |
-| 94.34% | 0x1000c910 | Ransack2D::CreateEditBox |
-| 94.64% | 0x1000c870 | Ransack2D::CreateTextPanel |
 | 99.69% | 0x100031e0 | RansackParseFormat |
 </details>
