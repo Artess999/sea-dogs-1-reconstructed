@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-22; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **84.83%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **84.91%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,12 +17,12 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **84.83%**, Progress **84.83%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 129 rows raw 100%, 112 rows below 100% |
+| `reccmp --nolib` | Accuracy **84.91%**, Progress **84.91%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 131 rows raw 100%, 110 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
-| `.text` | accepted/analysis parity `.text 0x1b52a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
+| `.text` | accepted/analysis parity `.text 0x1b51a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
 | target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, `ldflags` = `[]`; `libs` unchanged (empty) |
 | source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (module strings/data), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
@@ -298,6 +298,21 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `ClipScreenRects(&src, &dst)` and
   `DrawSpriteBlend(0, surface, image, &dst, &src, flag)` with `ret 0xc`.
   No reference string mentions the name or parameters.
+- **CSChest::NewInventorySelect (0x10007d40) exact and REA recheck:** row is
+  now `100%`. REA IDA body confirms the branch/call/field sequence and the
+  three visible catch groups. The reference EH table (`maxState 10`, try states
+  3 and 5, outer range 0..8, outer catch 9) shows two additional inner
+  try/catch wrappers whose bodies are non-throwing and were eliminated by the
+  front end while still consuming two EH states each: the `extern "C"`
+  `sprintf(fileName, ...)` (states 1,2) and `m_editInvText->m_topLine = 0`
+  (states 7,8). Restoring those wrappers with the reference log globals
+  `g_strSprintf` / `g_strLogEditInvTextClearCursor` reproduces the reference
+  state stores and the `push 0x1000` / `lea ecx` argument order, matching
+  `100%`. The canonical signature string
+  `"void CSChest::NewInventorySelect(long clikstr)"` anchors the method and
+  `clikstr` parameter; `"EditInvText->curmystr = 0;"` is a log label for the
+  shared `CEdit::m_topLine` (`+0x1988`) store, whose semantic name is kept
+  (used across modules). The first `sprintf(buffer, ...)` is not wrapped.
 - **Accepted first-pass bar:** functional identity + audit passed; reccmp
   accuracy closure (100.00%) is still open. Worktree note: `sd1_source/STATUS/`
   and `reccmp/annotations/STATUS.cpp` are new files; `tools/recon/targets.json`

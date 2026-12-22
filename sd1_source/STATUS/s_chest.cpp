@@ -584,7 +584,21 @@ void CSChest::NewInventorySelect(long clikstr)
                 sprintf(buffer, g_strGoodsItemsTga, item->m_filename);
                 m_inventoryImage = LoadCachedImage(buffer, g_chestTexturePrefix);
             }
-            sprintf(fileName, g_strResourceTextsGoodsItemsTxt, g_localeInfo->m_language, item->m_description);
+            try
+            {
+                sprintf(fileName, g_strResourceTextsGoodsItemsTxt, g_localeInfo->m_language, item->m_description);
+            }
+            catch (int errorCode)
+            {
+                g_log->AppendTrace((void *)errorCode);
+                g_log->AppendTrace(g_strSprintf);
+                throw 0;
+            }
+            catch (...)
+            {
+                g_log->AppendTrace(g_strSprintf);
+                throw;
+            }
             try
             {
                 STATUS_LoadTextFromFile(fileName, source, 0x1000);
@@ -615,7 +629,21 @@ void CSChest::NewInventorySelect(long clikstr)
                 g_log->AppendTrace(g_strLogEditInvTextSetText);
                 throw;
             }
-            m_editInvText->m_topLine = 0;
+            try
+            {
+                m_editInvText->m_topLine = 0;
+            }
+            catch (int errorCode)
+            {
+                g_log->AppendTrace((void *)errorCode);
+                g_log->AppendTrace(g_strLogEditInvTextClearCursor);
+                throw 0;
+            }
+            catch (...)
+            {
+                g_log->AppendTrace(g_strLogEditInvTextClearCursor);
+                throw;
+            }
             DrawInventory();
             m_redraw = 1;
         }
