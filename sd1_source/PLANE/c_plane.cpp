@@ -532,7 +532,10 @@ int PLANE::ProcessEngagements()
     int i;
     for (i = 0; i < m_count; ++i)
         m_records[i].m_issued = 0;
-    for (i = 0; i < m_count; ++i)
+    i = 0;
+    if (m_count <= 0)
+        return m_count;
+    for (; i < m_count; ++i)
     {
         if (m_records[i].m_ship && IsHostile(m_currentId, m_records[i].m_id))
         {

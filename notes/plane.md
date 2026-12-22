@@ -3,20 +3,20 @@
 Status: **IN PROGRESS** (2026-12-22). First pass done: **43/43**
 catalogued module bodies implemented and matched, `datacmp` 26 variables / 0
 issues, `verexp` empty, all four vtables 100%, PE audit clean in the module
-range. Thirty rows are raw-exact; `HandleCommand2000` is effective 100.00*
+range. Thirty-one rows are raw-exact; `HandleCommand2000` is effective 100.00*
 (raw 90.20, only temporary-register names differ in the switch case bodies).
-Twelve rows remain compiler stack/scheduling/register tie-breaks, with every
+Eleven rows remain compiler stack/scheduling/register tie-breaks, with every
 reference call, field store, constant and branch present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.26%**, Progress **93.26%**, Implemented 43/43 (12 rows effective below 100) |
+| `reccmp --nolib` | Accuracy **93.38%**, Progress **93.38%**, Implemented 43/43 (11 rows effective below 100) |
 | `datacmp --all` | 26 variables, 0 issues (real module data and dead reference data all MATCH) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | 4 tables, 100%: `0x1000a0b0` `PLANE_BASE`, `0x1000a0dc` `Entity`, `0x1000a100` `PLANE_IDF`, `0x1000a108` `PLANE` |
-| `.text` | ref `0x82bc`, accepted/analysis `0x8294` (accepted == analysis; `build_debug_vc6.py`: `.text 0x8294 bytes on both sides`) |
+| `.text` | ref `0x82bc`, accepted/analysis `0x8284` (accepted == analysis; `build_debug_vc6.py`: `.text 0x8284 bytes on both sides`) |
 | `.rdata` | ref `0x9ce`, accepted `0x95e`, analysis `0x96e` (debug-directory shift); module string/constant block matches bytes/order |
 | `.data` | ref `0x24b8`, accepted/analysis `0x2478`; module block `0x1000b030..0x1000b378` byte-identical |
 | `.reloc` | ref `0x8b8`, accepted/analysis `0x7d8` |
@@ -87,7 +87,6 @@ compiler allocation/order/scheduling. Exact per-row evidence from reccmp diffs:
 | 0x100022e0 | 80.87 | `PLANE::BuildTargeters` | first search loop keeps an extra rotated `cmp/jge` and compares memory operand direction (`cmp [eax],edx` vs `cmp edx,[eax]`); second loop reloads `value`/pointer temporaries in different order (`add esi,100` placement). |
 | 0x100023d0 | 81.67 | `PLANE::ChooseShipOrder` | same code with `ebp`/`ebx` roles swapped (ref `ebx=0` zero, `ebp=&m_currentId`; ours `ebp=0`, `ebx=&m_currentId`), shifting every offset/register in the body and direct-call epilogues. |
 | 0x10002650 | 45.88 | `PLANE::AdvanceGroupOrder` | record-base temp and `value` stack slots swapped (`+0x18`/`+0x1c`); compiler reorders outer/inner loop tests and keeps extra found/branch checks; all `IsHostile/GetGroupRatio/SetShipOrder` calls and target-list logic present. |
-| 0x100028c0 | 94.74 | `PLANE::ProcessEngagements` | early `m_count<=0` exit emits a separate `mov eax,[m_count]; pop esi; pop ebx; pop ecx; ret` block; reference jumps into shared epilogue suffix with `eax` already holding `m_count`. |
 | 0x10002970 | 72.94 | `PLANE::UpdateFleetOrders` | register/stack allocation differs (ref `ebx=index`, `best` on stack; ours `ebx=best`, index spilled); consequently count/max/sum stack offsets are shifted by one 4-byte slot and loop pointer/count registers differ; condition and ratio operand order match. |
 | 0x10002d10 | 90.20 raw / 100* eff | `PLANE::HandleCommand2000` | only temp register choice in `switch` case bodies (`mov ecx,[ecx]` vs `mov edx,[ecx]`); effective 100*. |
 | 0x10002db0 | 52.56 | `PLANE::SetShipOrder` | callee-saved allocation swap: ref `esi=this`, `edi=record base`, `ebp=id/orderArg`, `ebx=cmd`; ours `edi=this`, `esi=record base/id`, `ebp=orderArg`, `ebx=cmd`; all branches/calls/case order match. |
@@ -97,9 +96,9 @@ compiler allocation/order/scheduling. Exact per-row evidence from reccmp diffs:
 
 Rows at 100 include constructors/destructors and Entity stubs, every
 `PLANE_IDF` method except `Open`, `PLANE::Init`, `PLANE::TickRecords`,
-`UpdateAmmoSelection`, `UpdateShipEffects`, `Realize`, `GetFleetRatio`,
-`AddShip`, `IsOwnShip`, `PLANE_SHIP::GetSlot`, all four vtables and
-`CreateEntity`.
+`UpdateAmmoSelection`, `ProcessEngagements`, `UpdateShipEffects`, `Realize`,
+`GetFleetRatio`, `AddShip`, `IsOwnShip`, `PLANE_SHIP::GetSlot`, all four
+vtables and `CreateEntity`.
 
 ## Missing CRT code closure restored (2026-12-18)
 
