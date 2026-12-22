@@ -1,8 +1,8 @@
 # ACTION_EDITOR - reconstruction record
 
 Status: **IN PROGRESS** (2026-12-22). First pass was committed at
-`501e0ad` (94.94%), second pass at **97.61%**; the third pass is at
-**Accuracy 98.97% / Progress 98.97%**, **42 / 47** rows raw exact, 47 / 47
+`501e0ad` (94.94%), second pass at **97.61%**; the current pass is at
+**Accuracy 99.14% / Progress 99.14%**, **42 / 47** rows raw exact, 47 / 47
 implemented, all 3 vtables 100%, `datacmp` 285/0, `verexp` empty,
 missed-method audit clean in the module code range.
 
@@ -10,12 +10,12 @@ missed-method audit clean in the module code range.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.97%**, Progress **98.97%**, Implemented **100.00% (47 / 47)** |
+| `reccmp --nolib` | Accuracy **99.14%**, Progress **99.14%**, Implemented **100.00% (47 / 47)** |
 | exact rows | **42 / 47** rows at 1.0; **3 / 3** vtables at 100.00%; 5 open rows below |
 | `reccmp-datacmp --all --verbose` | **285 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ACTION_EDITOR` `0x100090c0`, `Entity` `0x100090e4`, `ACTION_IDF` `0x10009110` |
-| `.text` | ref **`0x7dbc`**, accepted/analysis **`0x7dd6`** (+0x1a); `build_debug_vc6.py`: `.text 0x7dd6 bytes on both sides` |
+| `.text` | ref **`0x7dbc`**, accepted/analysis **`0x7da6`** (-0x16); `build_debug_vc6.py`: `.text 0x7da6 bytes on both sides` |
 | `.rdata` | ref **`0xa16`**, accepted **`0x966`** (analysis **`0x986`** from the debug-directory shift); sizes unchanged from pass 1 |
 | `.data` | ref virtual **`0x1a38`** / raw `0x2000`, ours virtual **`0x18d8`** / raw `0x2000`; module globals/strings/tables all annotated and match by name (`datacmp` 286/0); remainder is CRT/library data and literal-pool placement |
 | `.reloc` | ref **`0xa9e`**, ours **`0x91c`** |
@@ -62,7 +62,7 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
 | 0x100010e0 | 100.00 | `ACTION_EDITOR::Init` |
 | 0x10001340 | 100.00 | `ACTION_EDITOR::Realize` |
 | 0x10001350 | 100.00 | `ACTION_EDITOR::f5` |
-| 0x10001390 | 88.39 | `ACTION_EDITOR::ProcessMessage` |
+| 0x10001390 | 96.40 | `ACTION_EDITOR::ProcessMessage` |
 | 0x10001c20 | 100.00 | `ACTION_EDITOR::f4` |
 | 0x10001c30 | 100.00 | `ACTION_EDITOR::BuildMenu` |
 | 0x10001db0 | 100.00 | `ACTION_EDITOR::BuildActionList` |
@@ -271,6 +271,39 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
     than at the reference's first-return-block position; the remaining row
     difference is that block-placement / branch-target layout only, with the
     same instruction set and behavior.
+
+## Fourth-pass fix (`ProcessMessage`)
+
+**`ACTION_EDITOR::ProcessMessage` 88.39 -> 96.40**:
+
+- REA/IDA re-read of `0x10001390` confirmed all five message cases, callbacks
+  and field copies are present; no handler or body is missing.
+- The mode-3, mode-6 and post-switch `strlen`/`++m_fieldIndex` tails now use
+  explicit `int formatLength = (int)strlen(g_types[m_selectedType].format);`
+  and `int fieldIndex = ++m_fieldIndex;` locals. This restores the reference
+  load/increment scheduling and makes the mode-6 and post-switch copies share
+  the suffix beginning at `or ecx,-1` (the reference tail merge).
+- Changing the `m_rightList` guard in case `0x393` to the early-return form
+  `if (head.command != (dword)m_rightList) return 0;` flips VC6's canonical
+  merged-tail placement: the suffix stays inline after mode 6 at `0x159e` and
+  the post-switch/post-case path jumps back to `0x15ab`, matching the
+  reference block layout. The `m_hmenu` selected-index handling is a two-case
+  `switch`, producing the reference `sub eax,3 / jz / dec eax / jnz` chain.
+- Remaining residue is five small compiler tie-breaks (no missing logic):
+  - `0x1F40`: our `m_used += 4` uses `ecx` then copies to `eax` (reference
+    uses `eax`), and the shared `m_used` temp is `eax` vs reference `ebx`
+    with `mov ecx,ebp` after the store vs before it;
+  - mode-4 `m_used + esi` temp is `eax` vs reference `ebx`;
+  - `0x38D`: `selectedIndex`/`m_id`/`m_eventApi` load schedule differs by
+    one register choice (`edx` vs `eax`) around the first callback;
+  - mode-2 format-byte compare encodes `[edx+eax]` vs reference `[eax+edx]`
+    (same address, swapped SIB base/index);
+  - case `0x396`: reference loads `m_contentList` and `*cursor.words` eagerly
+    into `eax`/`ebx` before the compare; ours compares memory directly and
+    loads the argument after the branch.
+- Tried local temporaries, `sizeof`/`&m_buffer[...]` forms, assignment-vs-
+  compound updates, `int`/`long` declarations and flag variants; only the
+  current form keeps the reference block layout and all other rows stable.
 
 ## Audit notes
 

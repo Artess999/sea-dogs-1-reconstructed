@@ -213,15 +213,16 @@ dword ACTION_EDITOR::ProcessMessage(LPBYTE pData)
                         break;
 
                     case 3:
+                    {
                         memcpy(m_buffer + m_used, &selectedIndex, sizeof(selectedIndex));
                         m_used += 4;
                         BuildWizard();
-                        {
-                            char *typeFormat = g_types[m_selectedType].format;
-                            if (++m_fieldIndex >= (int)strlen(typeFormat))
-                                BuildObjects();
-                        }
+                        int formatLength = (int)strlen(g_types[m_selectedType].format);
+                        int fieldIndex = ++m_fieldIndex;
+                        if (fieldIndex >= formatLength)
+                            BuildObjects();
                         break;
+                    }
 
                     case 2:
                     {
@@ -231,10 +232,11 @@ dword ACTION_EDITOR::ProcessMessage(LPBYTE pData)
                         memcpy(m_buffer + m_used, cursor.bytes + 4, textLength);
                         m_used += textLength;
                         BuildWizard();
-                        char *typeFormat = g_types[m_selectedType].format;
-                        if (++m_fieldIndex >= (int)strlen(typeFormat))
+                        int formatLength = (int)strlen(g_types[m_selectedType].format);
+                        int fieldIndex = ++m_fieldIndex;
+                        if (fieldIndex >= formatLength)
                             BuildObjects();
-                        else if (typeFormat[m_fieldIndex] == 'l')
+                        else if (g_types[m_selectedType].format[fieldIndex] == 'l')
                         {
                             m_mode = 4;
                             m_rightList = CreateEdit(m_rightList, m_rightListRect);
@@ -246,15 +248,16 @@ dword ACTION_EDITOR::ProcessMessage(LPBYTE pData)
 
             if (head.command == (dword)m_hmenu)
             {
-                if (selectedIndex == 3)
+                switch (selectedIndex)
                 {
-                    BuildEdit();
-                    return 0;
-                }
-                if (selectedIndex == 4)
-                {
-                    (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
-                    return 0;
+                    case 3:
+                        BuildEdit();
+                        return 0;
+                    case 4:
+                        (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
+                        return 0;
+                    default:
+                        break;
                 }
             }
             return 0;
@@ -282,38 +285,37 @@ dword ACTION_EDITOR::ProcessMessage(LPBYTE pData)
                 VAPI_SEND_COMMAND_OF(m_api)(m_api, 12, 0, m_nameEdit, 0);
             }
 
-            if (head.command == (dword)m_rightList)
+            if (head.command != (dword)m_rightList)
+                return 0;
+            switch (m_mode)
             {
-                switch (m_mode)
+                case 4:
                 {
-                    case 4:
-                    {
-                        cursor.bytes += 4;
-                        int numericValue = atol(cursor.text);
-                        memcpy(m_buffer + m_used, &numericValue, sizeof(numericValue));
-                        m_used += 4;
-                        break;
-                    }
-                    case 6:
-                    {
-                        dword textLength = *cursor.words;
-                        memcpy(m_buffer + m_used, &textLength, sizeof(textLength));
-                        m_used += 4;
-                        memcpy(m_buffer + m_used, cursor.bytes + 4, textLength);
-                        m_used += textLength;
-                        BuildWizard();
-                        int formatLength = (int)strlen(g_types[m_selectedType].format);
-                        int fieldIndex = ++m_fieldIndex;
-                        if (fieldIndex >= formatLength)
-                            BuildObjects();
-                        return 0;
-                    }
-                    default:
-                        return 0;
+                    cursor.bytes += 4;
+                    int numericValue = atol(cursor.text);
+                    memcpy(m_buffer + m_used, &numericValue, sizeof(numericValue));
+                    m_used += 4;
+                    break;
                 }
-                break;
+                case 6:
+                {
+                    dword textLength = *cursor.words;
+                    memcpy(m_buffer + m_used, &textLength, sizeof(textLength));
+                    m_used += 4;
+                    memcpy(m_buffer + m_used, cursor.bytes + 4, textLength);
+                    m_used += textLength;
+                    BuildWizard();
+                    int formatLength = (int)strlen(g_types[m_selectedType].format);
+                    int fieldIndex = ++m_fieldIndex;
+                    if (fieldIndex < formatLength)
+                        return 0;
+                    BuildObjects();
+                    return 0;
+                }
+                default:
+                    return 0;
             }
-            return 0;
+            break;
 
         case 0x394:
             if (head.command == (dword)m_contentList)
@@ -338,9 +340,11 @@ dword ACTION_EDITOR::ProcessMessage(LPBYTE pData)
     }
 
     BuildWizard();
-    char *typeFormat = g_types[m_selectedType].format;
-    if (++m_fieldIndex >= (int)strlen(typeFormat))
-        BuildObjects();
+    int formatLength = (int)strlen(g_types[m_selectedType].format);
+    int fieldIndex = ++m_fieldIndex;
+    if (fieldIndex < formatLength)
+        return 0;
+    BuildObjects();
     return 0;
 }
 
