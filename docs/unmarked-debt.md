@@ -1,13 +1,16 @@
 # Unmarked debt
 
-> **Status: ACTIVE (2026-12-12).** Every real reference function carries a
+> **Status: ACTIVE (2026-12-23).** Every real reference function carries a
 > `FUNCTION`/`LIBRARY`/`STUB` marker. A marker with no recompiled counterpart
 > is **debt** to reconstruct, never a reason to hide the row: it shows as an
 > unimplemented row and lowers `Implemented`/`Progress` honestly.
 
 ## Current debt
 
-None yet.
+None. Checked against all 105 current reports on 2026-12-23: every function row
+has a recompiled counterpart, and `ref_inventory --check-catalogue` finds no
+missing module marker. `PLAYER` has no module body and is closed structurally
+under decision 11.
 
 ## How a row enters this list
 
