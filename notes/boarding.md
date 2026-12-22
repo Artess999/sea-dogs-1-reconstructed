@@ -8,8 +8,8 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **90.79% Accuracy / 90.79% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
-| `.text` | `0xd97a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
+| reccmp (`--nolib`) | **90.91% Accuracy / 90.91% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| `.text` | `0xd98a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **129 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
 | verexp | **empty (0 differences)** |
@@ -46,6 +46,10 @@ body). The target remains IN PROGRESS in `plan.md`.
   layout (32, 30, 31, 33, 34, 28, 29), raising it from 26.55% to 57.23%.
   `CBOARDING_PLAYER::OnKeyUp` cases were reordered to 30..33, 34, 28, 29 and
   now match 100%.
+- `CBOARDING_HUD::SetHealth` is now 100%: each `m_isLeft` branch stores
+  `m_healthFaces[2].x`/`[3].x` and returns (reproducing the duplicated
+  epilogues), and the else branch uses `panelRight` directly so VC6 emits the
+  shared `fsubr [esp+4]` memory operand instead of reloading it.
 - `CBOARDING_ACTOR::OnEvent` now has the reference switch fall-through for ids
   102/103 into 101/104, with case 130 first; it rose from 51.24% to 65.95%.
   Case 7 uses `return` exits matching the reference epilogues.

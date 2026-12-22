@@ -208,26 +208,27 @@ void CBOARDING_HUD::SetHealth(float value)
     m_healthFaces[3].y = bottomRowY;
 
     float panelLeft = m_panelFaces[0].x;
-    float leftEdge;
-    float rightEdge;
     if (m_isLeft)
     {
-        leftEdge = panelLeft + 35.0f;
+        float leftEdge = panelLeft + 35.0f;
         m_healthFaces[0].x = leftEdge;
-        rightEdge = value * 104.0f + m_panelFaces[0].x + 35.0f;
+        float rightEdge = value * 104.0f + m_panelFaces[0].x + 35.0f;
         m_healthFaces[1].x = rightEdge;
+        m_healthFaces[2].x = leftEdge;
+        m_healthFaces[3].x = rightEdge;
+        return;
     }
     else
     {
         float panelRight = panelLeft + 257.0f;
-        float panelRightBase = panelRight;
-        leftEdge = panelRight - 35.0f;
+        float leftEdge = panelRight - 35.0f;
         m_healthFaces[0].x = leftEdge;
-        rightEdge = panelRightBase - (value * 104.0f + 35.0f);
+        float rightEdge = panelRight - (value * 104.0f + 35.0f);
         m_healthFaces[1].x = rightEdge;
+        m_healthFaces[2].x = leftEdge;
+        m_healthFaces[3].x = rightEdge;
+        return;
     }
-    m_healthFaces[2].x = leftEdge;
-    m_healthFaces[3].x = rightEdge;
 }
 
 void CBOARDING_HUD::SetPower(float value, int mode)
