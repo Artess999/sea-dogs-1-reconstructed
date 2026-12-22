@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-16). First pass done: **38/38** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **160 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**;
-PE missed-method audit clean in the module code range. Thirty function
-rows are exact; eight rows are open compiler codegen tie-breaks (register
+PE missed-method audit clean in the module code range. Thirty-one function
+rows are exact; seven rows remain open compiler codegen tie-breaks (register
 allocation, stack-slot colouring, branch scheduling and expression
 strength-reduction), with every reference call, branch, field offset, event
 and handler present.
@@ -13,8 +13,8 @@ and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.17%**, Progress **97.17%**, Implemented **100.00% (38 / 38)** |
-| exact rows | **30 / 38** function rows at 1.0 + **5 / 5** vtables at 100.00%; 8 open rows listed below |
+| `reccmp --nolib` | Accuracy **97.32%**, Progress **97.32%**, Implemented **100.00% (38 / 38)** |
+| exact rows | **31 / 38** function rows at 1.0 + **5 / 5** vtables at 100.00%; 7 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **160 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x1000a0c0`, `IDF` `0x1000a0ec`, `TACTIC_SHIP_TIME` `0x1000a0f4`, `TACTIC_SHIP` `0x1000a0f8`, `TACTICLOGIC` `0x1000a11c` |
@@ -58,7 +58,7 @@ and handler present.
 | 0x100013a0 | `IDF` ctor | `??0IDF@@QAE@XZ` | 100 |
 | 0x100013f0 | `IDF` scalar deleting dtor | `??_GIDF@@UAEPAXI@Z` | 100 |
 | 0x10001470 | `IDF` destructor body | `??1IDF@@UAE@XZ` | 100 |
-| 0x100014e0 | `IDF::Open` | `?Open@IDF@@UAEHPBD@Z` | 94.44 |
+| 0x100014e0 | `IDF::Open` | `?Open@IDF@@UAEHPBD@Z` | 100 |
 | 0x100015b0 | `IDF::Close` | `?Close@IDF@@QAEXXZ` | 100 |
 | 0x10001610 | `IDF::LoadIndex` | `?LoadIndex@IDF@@QAEHXZ` | 100 |
 | 0x100016e0 | `IDF::LoadRecord` (32-entry cache) | `?LoadRecord@IDF@@QAEHH@Z` | 100 |
@@ -131,27 +131,22 @@ Key layouts:
 
 ## Residues (compiler codegen, all statements present)
 
-All seven open rows were checked instruction-by-instruction with
+All open rows were checked instruction-by-instruction with
 `reccmp --verbose`: every reference call, branch, field offset, event and
 handler has a counterpart in our body. The remaining differences are compiler
 tie-breaks:
 
-1. **`IDF::Open` 94.44**: branch layout on the second `if (!m_hFile)`
-   early-return block (`test; je failure` in ref vs `test; jne success; pop/ret`
-   in ours). All `CreateFileA`/`SetFilePointer`/`ReadFile`/`LoadIndex` calls,
-   fields and returns match; same residue as `ISLAND_IDF::Open` and
-   `WSPOPUP_IDF::Open`.
-2. **`TACTIC_SHIP_TIME::TACTIC_SHIP_TIME` 79.01**: assignment scheduling and
+1. **`TACTIC_SHIP_TIME::TACTIC_SHIP_TIME` 79.01**: assignment scheduling and
    register selection (`ecx/eax` for constants `1`/`-1` vs zero) around the
    three `rep stosd` clears and day/calendar constants; every byte layout
    field and value matches; same residue as `ISLAND_FORT_TIME`.
-3. **`TACTIC_SHIP::AddLink` 86.67**: the reference shrink-wraps the callee
+2. **`TACTIC_SHIP::AddLink` 86.67**: the reference shrink-wraps the callee
    saves (`push esi` after the null test, `push edi` only after the first
    link scan), while ours saves `esi/edi` in the prologue; the early
    `old == 0` link-transfer path also uses `eax` instead of `ecx` for
    `m_links[0]`. Both link-scan loops, the splice loop and all return values
    match.
-4. **`TACTICLOGIC::ShowResult` 84.57**: the time decomposition is
+3. **`TACTICLOGIC::ShowResult` 84.57**: the time decomposition is
    strength-reduced differently (reference hours product uses `neg/shl/sub`,
    minutes product uses `imul -60000`; ours uses VC6's `lea` chain), and the
    reference keeps `seconds` in `ebx` across the widget calls while ours
@@ -159,17 +154,17 @@ tie-breaks:
    stat/message arrays are stack-slot-permuted. Every widget creation,
    message copy, `SetResultContext` call, stat accumulation, format string and
    event call is present.
-5. **`TACTICLOGIC::ProcessMessage` 71.64**: the reference keeps `this` in
+4. **`TACTICLOGIC::ProcessMessage` 71.64**: the reference keeps `this` in
    `edx` before the null test, while ours keeps it in `ecx`; the register swap
    cascades through the copied `MESSAGE_HEAD` fields and the three switch
    bodies. The `0x38d`, `0x391` and `0xbb8` tests, event calls, `ShowResult`
    call and `memcpy` of the result block all match.
-6. **`TACTICLOGIC::LoadNames` 98.23 (effective 100)**: after each `strcpy`
+5. **`TACTICLOGIC::LoadNames` 98.23 (effective 100)**: after each `strcpy`
    loop, the reference reloads `esi`/`edi` from stack slots in one order and
    ours in the opposite order (two `mov` instructions). All loops, `Open`/
    `Close`/`FindField`/`strcpy` calls and count stores match; `reccmp`
    reports 100% effective match.
-7. **`TACTICLOGIC::LoadShips` 83.59**: all ship loading, table setup,
+6. **`TACTICLOGIC::LoadShips` 83.59**: all ship loading, table setup,
     `fread`/`fclose` calls, link setup, event 2001 calls, counters and final
     event 2008 call match. Remaining differences are stack-slot colouring for
     `i`/`name`/`field534`/`loadedA`, argument-push scheduling around the two
