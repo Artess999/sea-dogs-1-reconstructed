@@ -8,7 +8,7 @@ counts (`COMPILER-MATCH`); `.rdata` `0x992` and `.data` `0xe60` equal the
 reference, `.reloc` `0x5fe` against `0x604`. Module-range PE audit clean:
 `gap-unexplained` 0, 0 strong structure-only starts, no span in the module
 prefix (`0x10001000..0x10001d80`) outside a walked body. The target row carries
-`/Ow`; the only open rows are compiler tie-breaks in `Draw` and `Realize`.
+`/Ow`; the only open rows are compiler tie-breaks in `Draw` and `Execute`.
 
 ## Numbers
 
@@ -36,25 +36,27 @@ module**, 127 library, **0 unknown**; export `0x10001090`. IDA 146 / Ghidra
 | 0x10001090 | 42 | export: `new 0x10C`, texture/FC `-1` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x100010c0 | 8 | `mov eax,1; ret 4` (base) | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x100010d0 | 5 | `ret 8`, returns 0 (folded) | `?CreateState@Entity@@UAEKKK@Z` | 100 |
-| 0x100010e0 | 5 | `ret 4`, returns 0 (folded) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100010f0 | 5 | `ret 0Ch` (folded) | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x100010e0 | 5 | `ret 4`, returns 0 (folded) | `?ProcessMessage@Entity@@UAEKPAE@Z` | 100 |
+| 0x100010f0 | 5 | `ret 0Ch` (folded) | `?ProcessMessage@Entity@@UAEKKKK@Z` | 100 |
 | 0x10001100 | 32 | base deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x10001120 | 73 | widget deleting destructor | `??_EWS_SLIDER@@UAEPAXI@Z` | 100 |
 | 0x10001170 | 374 | `Init` | `?Init@WS_SLIDER@@UAEKPAX@Z` | 100 |
 | 0x100012f0 | 253 | six-face box builder (two `RECT_F`, box out) | `?BuildBox@WS_SLIDER@@QAEXURECT_F@@0PAUWS_BOX@@@Z` | 100 |
 | 0x100013f0 | 549 | visible pass (track bar + knob) | `?Draw@WS_SLIDER@@QAEXXZ` | 98.33 |
-| 0x10001620 | 208 | repeat/snap logic | `?Realize@WS_SLIDER@@UAEKK@Z` | 88.57 |
-| 0x100016f0 | 20 | slot 4: `if (m_ready) Draw(); return 0` | `?f4@WS_SLIDER@@UAEKKK@Z` | 100 |
+| 0x10001620 | 208 | repeat/snap logic (slot 3 `Execute`) | `?Execute@WS_SLIDER@@UAEKK@Z` | 88.57 |
+| 0x100016f0 | 20 | slot 4: `if (m_ready) Draw(); return 0` | `?Realize@WS_SLIDER@@UAEJKJ@Z` | 100 |
 | 0x10001710 | 165 | clamp value, recompute knob x, notify | `?SetValue@WS_SLIDER@@QAEKJ@Z` | 100 |
 | 0x100017c0 | 307 | cursor track mapping | `?TrackPoint@WS_SLIDER@@QAEXPAUtagPOINT@@@Z` | 100 |
 | 0x10001900 | 181 | recompute fill rect and send `0x387 "s"` | `?SetText@WS_SLIDER@@QAEXXZ` | 100 |
-| 0x100019c0 | 635 | message dispatch | `?ProcessMessage@WS_SLIDER@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001c40 | 228 | slot 5: `WM_*` hit/drag | `?f5@WS_SLIDER@@UAEKKKK@Z` | 100 |
+| 0x100019c0 | 635 | slot 6: message dispatch | `?ProcessMessage@WS_SLIDER@@UAEKPAE@Z` | 100 |
+| 0x10001c40 | 228 | slot 5: `WM_*` hit/drag | `?ProcessMessage@WS_SLIDER@@UAEKKKK@Z` | 100 |
 
-Vtables at **0x100070a0** (`WS_SLIDER`, 9 slots) and **0x100070c4**
-(`Entity`); both 100. Slot 0 of the derived table is the derived deleting
-destructor. The class overrides `Init`, `Realize`, `f4`, `f5` and
-`ProcessMessage`; `Entity` supplies slot 1 (`mov eax,1`), 2, 3, 7 and 8.
+Vtables at **0x100070a0** (`WS_SLIDER`, 9 slots: 0 derived deleting
+destructor, 1 `Init`, 2 folded `Entity::f2` body `0x100010e0`, 3 `Execute`,
+4 `Realize`, 5-6 both `ProcessMessage` overloads, 7 folded `Entity::LoadState`
+body `0x100010e0`, 8 `Entity::CreateState` `0x100010d0`) and **0x100070c4**
+(`Entity`); both 100. The class overrides slot 0, `Init`, `Execute`, `Realize`
+and both `ProcessMessage` overloads; the remaining slots come from `Entity`.
 Two module translation units (`0x0b/8447` x2): `RECT_F.cpp` (IsInside/Floor)
 and `WS_SLIDER.cpp`.
 
@@ -98,7 +100,7 @@ and `WS_SLIDER.cpp`.
   range / 10 : 1`, `if (step <= 0) step = 1`; drag zone 0 subtracts `step`, 2
   adds `step`, 1 computes
   `SetValue((long)(floor((range * dx - half) / track + 0.5f) + m_min))`.
-- **`Realize`** calls `GetCursorPos`, returns 0 unless the cursor is inside
+- **`Execute`** calls `GetCursorPos`, returns 0 unless the cursor is inside
   `m_rect`; accumulates `m_dragOffset += delta`, computes zone 0/1/2 by
   comparing `x` to `m_knobX` and `m_knobX + m_handleW`, and when
   `(!m_drag || m_drag == 2) && m_drag == zone` steps by `offset / 80`, with the
@@ -122,7 +124,8 @@ and `WS_SLIDER.cpp`.
   `m_width` and top/bottom by `m_height` with `0.00875` insets, `SetText`,
   `Floor`, `m_ready=1`, `0x388` local text buffer with `strlen`/`0x388 "s"` and
   `m_flags |= 4`, `0x38A` FC/owner, `0x38E` returns `m_value`.
-- **`f5`** calls `GetCursorPos` before the `m_ready` check, then `switch (a)`:
+- **`ProcessMessage(dword, dword, dword)`** calls `GetCursorPos` before the
+  `m_ready` check, then `switch (a)`:
   `0x200` tracks if dragging, `0x201` hit-tests, sets `m_dragOffset = -300`,
   classifies `m_drag` 0/1/2 and tracks/returns 1, `0x202` clears drag to -1.
 - **`SetText`** recomputes `m_rect.bottom` only when flag `0x80` and
@@ -167,7 +170,7 @@ and `WS_SLIDER.cpp`.
    one bar/knob reference) with an unchanged instruction stream.
    The function is behaviourally complete; remaining work is a VC6 stack-slot
    density + FPU live-range tie-break, not missing source.
-2. **`Realize` 88.57 (was 79.14).** Logic and all call/branch targets match.
+2. **`Execute` 88.57 (was 79.14).** Logic and all call/branch targets match.
    Reordering the preamble to
    `offset; x; zone = delta; pos; m_dragOffset = offset;` (instead of
    `offset; pos; x; store; zone`) moved the allocator from
@@ -192,19 +195,19 @@ and `WS_SLIDER.cpp`.
 ## Next
 
 1. Residue-only: no missing bodies, handlers or data. A future pass would need
-   a source shape that reproduces the reference `Realize` register fixed point
+   a source shape that reproduces the reference `Execute` register fixed point
    (`ebx` offset / `edx` x / `edi` zone) and the `Draw` bar-bottom spill point.
    Both are compiler tie-breaks; functional identity is complete.
 
 ## Compiler-source hints (MSVC6-decomp, 2026-12-17)
 
-The remaining `Realize` and `Draw` differences are compiler mechanics, and
+The remaining `Execute` and `Draw` differences are compiler mechanics, and
 `D:\msvc6-research\MSVC6-decomp` explains why statement spelling matters:
 
 - `c2/regalloc/build_live_ranges.c` sets `web->tie = tuple_ordinal` while
   walking blocks/tuples backwards; `insert_live_range_by_priority.c` queues
   ranges by `priority` then `tie`. Statement/expression order changes those
-  ties and therefore register roles (the `Realize` preamble reorder).
+  ties and therefore register roles (the `Execute` preamble reorder).
 - `choose_register_for_live_range.c` picks the cheapest register in
   `g_class_register_order` after adding neighbor preferences
   (`add_register_preference.c`, `score_live_ranges.c`,
@@ -219,6 +222,16 @@ The remaining `Realize` and `Draw` differences are compiler mechanics, and
   `common/select_is_profitable.c` explain the branchless `setl`/mask forms
   produced by `if`/`else` `zone` variants versus the reference's branchy
   `jge / xor / jmp / mov`. The reference diamond was not if-converted.
+  `try_if_convert_diamond` rejects a diamond only when its shape differs or an
+  arm operand is unsafe (`operand_is_unsafe_for_if_convert` tests the 0x40
+  volatile flag); `select_cost_within_threshold` finds the simple 32-bit select
+  profitable. Clean `if`/`else` forms (casts, local copies, pointer/reference
+  aliases, redundant initializers, ternaries, condition spellings) all convert
+  (73.76%); `init` + single `if` stays branchy but hoists delta into `edi`
+  (88.57%). Flag probes (`/G3`-`/G6`, `/Ob0`/`/Ob2`, `/Ox`, `/Os`, `/O1`,
+  `/Oi-`) do not keep the diamond (`/Os` and `/O1` change the whole body).
+  Only the documented volatile alias makes an operand unsafe and reproduces
+  the full reference stream (71/71).
 - For `Draw`, `c2/frame/pack_frame_locals.c` + `pack_stack_slots.c` sort
   stack slots by density (`refs * 1000 / size`, `sort_stack_slots_by_density.c`)
   once local bytes exceed `0x80`; `count_stack_object_references.c` and
@@ -228,7 +241,7 @@ The remaining `Realize` and `Draw` differences are compiler mechanics, and
 
 ## Exact-source experiments (2026-12-17, after compiler-source hints)
 
-- **`Realize` can be made instruction-exact (71/71)** by combining the
+- **`Execute` can be made instruction-exact (71/71)** by combining the
   `m_dragOffset += delta; long offset = m_dragOffset;` form with a branchy
   `if/else` zone assignment whose else arm reads the parameter through a
   `volatile` lvalue alias (`volatile dword &vdelta = delta; ... zone = vdelta;`).
