@@ -1,28 +1,27 @@
 # FOUNTAIN - sea fountain particle emitter
 
-Status: **IN PROGRESS** (2026-12-15). First pass done: 23/23 module bodies
+Status: **IN PROGRESS** (2026-12-22). First pass done: 23/23 module bodies
 implemented and matched, `datacmp` 3 variables / 0 issues, `verexp` empty,
-both vtables 100%, PE audit clean in the module range. Three rows are below 100
+both vtables 100%, PE audit clean in the module range. Two rows are below 100
 in the current report (`FOUNTAIN_PARTICLE::Setup` 39.73,
-`FOUNTAIN_MESH::FOUNTAIN_MESH` 33.24, `FOUNTAIN::ProcessMessage` 82.76);
-all differences are compiler register-role / address-materialisation /
-scheduling tie-breaks, with every reference statement, call and field update
-present.
+`FOUNTAIN_MESH::FOUNTAIN_MESH` 33.24); all differences are compiler
+register-role / address-materialisation / scheduling tie-breaks, with every
+reference statement, call and field update present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.73%**, Progress **93.73%**, Implemented 23/23 |
+| `reccmp --nolib` | Accuracy **94.48%**, Progress **94.48%**, Implemented 23/23 |
 | `datacmp --all` | 3 variables, 0 issues (`g_tex1`, `g_tex2`, `g_mesh` all MATCH) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
-| `.text` | ref `0x5142`, accepted/analysis `0x5132` (16 bytes short; `.text` parity between accepted and analysis confirmed) |
+| `.text` | ref `0x5142`, accepted/analysis `0x5162` (`.text` parity between accepted and analysis confirmed) |
 | `.rdata` | ref `0x8ce`, accepted/analysis `0x8ce` (same size; bytes differ only in relocated pointers/vtable slots) |
 | `.data` | ref `0x1778`, `0x1778` (same size; module globals match, differences are linker pointers/vtables) |
 | `.reloc` | ref `0x612`, ours `0x60c` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **three** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; Rich identical including counts, `COMPILER-MATCH` |
-| analysis parity | `.text` `0x5132` on both accepted and analysis builds |
+| analysis parity | `.text` `0x5162` on both accepted and analysis builds |
 | structure audit | no unexplained code/data span in the module range `0x10001000..0x10001bb3`; all unexplained spans start at `0x100032bc` or above (CRT range). `blindspots`: `gap-unexplained` 1 (0 non-padding bytes), 0 strong structure-only starts, 1 outside-IDA start (0 strong) |
 
 ## Inventory
@@ -55,7 +54,7 @@ module bodies are:
 | 0x100017b0 | Entity base `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x100017c0 | Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x100017e0 | `FOUNTAIN::Init` (272 B) - contexts 2/3, sea & coordinator, identity matrix, textures | `?Init@FOUNTAIN@@UAEKPAX@Z` | 100 |
-| 0x100018f0 | `FOUNTAIN::ProcessMessage` (91 B) - type 0x0E sends `"fountain"` event and spawns | `?ProcessMessage@FOUNTAIN@@UAEKPAUMESSAGE@@@Z` | 82.76 |
+| 0x100018f0 | `FOUNTAIN::ProcessMessage` (91 B) - type 0x0E sends `"fountain"` event and spawns | `?ProcessMessage@FOUNTAIN@@UAEKPAE@Z` | 100 |
 | 0x10001950 | `FOUNTAIN::Spawn` (201 B) - find/reuse or grow pool by 16, setup particle | `?Spawn@FOUNTAIN@@QAEXMM@Z` | 100 |
 | 0x10001a20 | `FOUNTAIN::Realize` (5 B) - returns 0 | `?Realize@FOUNTAIN@@UAEKK@Z` | 100 |
 | 0x10001a30 | `FOUNTAIN::f4` (387 B) - render states, view, update/render/submit active particles | `?f4@FOUNTAIN@@UAEKKK@Z` | 100 |
@@ -216,19 +215,19 @@ frames` (16), `+08 char *names[4]`, `+18 dword handles[4]`. `g_tex1[3]` at
    loop stores y/z before its `add esi,0x28` where the reference increments
    first and stores at negative displacements. `GetHeight` is still called
    once per vertex (9 calls) and all vertex/texture updates are identical.
-4. **`FOUNTAIN::ProcessMessage` 82.76.** Same field reads, local vector,
-   `v01` call, `Spawn` call, return 0. The reference materialises the payload
-   pointer as `mov ecx,eax; add eax,0x10; cmp [ecx+4],0xE; mov ecx,[eax];
-   mov edx,[eax+4]`; our compiler folds the pointer and emits
-   `cmp [eax+4],0xE; mov ecx,[eax+0x10]; mov edx,[eax+0x14]` (two fewer
-   addressing instructions). Attempts to force the materialised pointer via
-   local head/values/char*/integer casts did not change the fold.
 
-Diagnostics outside acceptance: `.text` is 16 bytes larger in the reference
-(`0x5142` vs `0x5132`), `.rdata` and `.data` have the reference sizes and the
-module globals/string blocks match (the remaining bytes differ only in
-relocated pointers/vtable slots), `.reloc` is `0x60c` vs `0x612`, and the Rich
-set is `COMPILER-MATCH` (3 module objects, 8447).
+Diagnostics outside acceptance: `.text` is 32 bytes larger (`0x5142` vs
+`0x5162`), `.rdata` and `.data` have the reference sizes and the module
+globals/string blocks match (the remaining bytes differ only in relocated
+pointers/vtable slots), `.reloc` is `0x60c` vs `0x612`, and the Rich set is
+`COMPILER-MATCH` (3 module objects, 8447).
+
+`FOUNTAIN::ProcessMessage` is closed at 100.00: advancing the saved message
+pointer to the payload view (`pData = (LPBYTE)&message->payload;`) before the
+type check makes VC6 materialise `eax = message + 0x10` and keep the original
+message base in `ecx`, reproducing the reference `mov ecx,eax; add eax,0x10;
+cmp [ecx+4],0xE` prologue; the typed `MESSAGE_PAYLOAD_WORD` reads then match
+`[eax]`/`[eax+4]` and the full 91-byte body.
 
 ## Missed-method audit
 

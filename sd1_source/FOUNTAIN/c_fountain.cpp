@@ -48,14 +48,15 @@ dword FOUNTAIN::Init(void *api)
 
 dword FOUNTAIN::ProcessMessage(LPBYTE pData)
 {
-    FOUNTAIN_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    MESSAGE_CURSOR *message = (MESSAGE_CURSOR *)pData;
+    pData = (LPBYTE)&message->payload;
 
-    if (((MESSAGE_CURSOR *)pData)->head.type == 0x0E)
+    if (message->head.type == 0x0E)
     {
         VEC3_UNION position;
-        position.x = cursor.floats[0];
+        position.x = *(float *)&((MESSAGE_PAYLOAD_WORD *)pData)->word0;
         position.y = 0.0f;
-        position.z = cursor.floats[1];
+        position.z = *(float *)&((MESSAGE_PAYLOAD_WORD *)pData)->word1;
 
         m_soundService->PlaySoundByName("fountain", (dword)position.f, 0);
         Spawn(position.x, position.z);

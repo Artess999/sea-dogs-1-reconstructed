@@ -12,13 +12,6 @@
 #include "sound_api.h"
 #include "engine_views.h"
 
-// Typed cursor over the 0x0E payload starting at message->reserved.
-union FOUNTAIN_MESSAGE_CURSOR
-{
-    dword *words;
-    float *floats;
-};
-
 // FOUNTAIN.dll: a sea fountain particle emitter. One entity (0xE0 bytes)
 // spawns 44-byte particle records on message type 0x0E and draws them as
 // two textured meshes (8 splash triangles + 8 fan triangles) through a
