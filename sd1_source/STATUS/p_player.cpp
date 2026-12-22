@@ -90,13 +90,17 @@ int STATUS_PLAYER::FireSlot(STATUS_PLAYER *officer)
 {
     if (!officer)
         return 3;
+    int slot = -1;
     for (int i = 0; i < 6; ++i)
     {
         if (m_slots[i] == officer)
         {
-            m_slots[i] = 0;
-            return 0;
+            slot = i;
+            break;
         }
     }
-    return -1;
+    if (slot < 0)
+        return -1;
+    m_slots[slot] = 0;
+    return 0;
 }

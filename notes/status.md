@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-22; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **85.80%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **85.85%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **85.80%**, Progress **85.80%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 141 rows raw 100%, 100 rows below 100% |
+| `reccmp --nolib` | Accuracy **85.85%**, Progress **85.85%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 142 rows raw 100%, 99 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -197,6 +197,16 @@ Catalogue/name decisions checked against the reference PE and PDB:
   and the canonical `"BOOL STATUS::Init(void * __api)"` log string confirm every
   branch, call, field and SEH handler. `datacmp` remains 1078 variables /
   0 issues, `verexp` empty, 12 vtables 100%, `.text` parity `0x1b52a`.
+- **`STATUS_PLAYER::FireSlot` (0x10002ad0) closure and naming/REA recheck
+  (2026-12-22):** row is now `100%`. REA IDA/Ghidra bodies confirm the early
+  `3` return for a null officer, the six-slot scan, and the slot clear/zero
+  return; the reference keeps the scan index in `eax` with the
+  `slot = i; break;` found path followed by the `slot < 0` guard, which emits
+  the reference `test eax, eax` / `jge` block. No reference string mentions the
+  method or its parameter; `FireSlot`/`officer` match the call site role
+  (`CSStuff::FireCurrentOfficer` removes the fired officer from `m_slots`).
+  `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%,
+  `.text` parity `0x1b2ca`.
 - **REA functional-identity recheck (2026-12-22):**
   `STATUS_UI_WRAPPER::ProcessMessage` now dispatches unmatched messages to the
   hovered widget (the reference `default` path) and uses the reference switch
