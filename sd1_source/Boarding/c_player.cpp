@@ -35,8 +35,7 @@ void CBOARDING_PLAYER::Update(float delta)
         if (m_opponent)
         {
             int blockIndex = m_opponent->GetCurrentActionId() - 0x65;
-            int opponentActionId = m_opponent->GetCurrentActionId();
-            if (opponentActionId < 0x65 || opponentActionId > 0x6C)
+            if (m_opponent->GetCurrentActionId() < 0x65 || m_opponent->GetCurrentActionId() > 0x6C)
                 blockIndex = rand();
             blockIndex &= 1;
             StartAction(blockIndex + 0x6D, 0.0f, 1.0f, 0);
@@ -51,8 +50,7 @@ void CBOARDING_PLAYER::Update(float delta)
         if (m_opponent)
         {
             int blockIndex = m_opponent->GetCurrentActionId() - 0x65;
-            int opponentActionId = m_opponent->GetCurrentActionId();
-            if (opponentActionId < 0x65 || opponentActionId > 0x6C)
+            if (m_opponent->GetCurrentActionId() < 0x65 || m_opponent->GetCurrentActionId() > 0x6C)
                 blockIndex = rand();
             blockIndex = (blockIndex & 1) | 2;
             StartAction(blockIndex + 0x6D, 0.0f, 1.0f, 0);
