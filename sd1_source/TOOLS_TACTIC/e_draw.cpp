@@ -143,14 +143,14 @@ void TACTIC::DrawShips()
                 float pixelX = rotatedX / scale + originX;
                 float pixelY = rotatedY / scale + originY;
 
-                float quadCoords[4];
-                quadCoords[0] = pixelX + centerX;
-                quadCoords[1] = pixelX + centerX + 1.0f;
-                quadCoords[3] = pixelY + centerY;
-                quadCoords[2] = pixelY + centerY + 1.0f;
+                RECT_F quadCoords;
+                quadCoords.left = pixelX + centerX;
+                quadCoords.right = pixelX + centerX + 1.0f;
+                quadCoords.top = pixelY + centerY;
+                quadCoords.bottom = pixelY + centerY + 1.0f;
                 if (pixelY * pixelY + pixelX * pixelX <= radiusSq)
                 {
-                    InitQuad(shipQuad, quadCoords[0], quadCoords[1], quadCoords[2], quadCoords[3]);
+                    InitQuad(shipQuad, quadCoords);
                     m_service->DrawProjectedTriangles((dword)&shipQuad[0], texture);
                     m_service->DrawProjectedTriangles((dword)&shipQuad[3], texture);
                     ++column;
@@ -210,8 +210,8 @@ long TACTIC::Realize(dword, long)
     m_service->SetRenderState(0x14, 2);
 
     TEXTURED_FACE windFaces[5];
-    float cornerXOffsets[4] = {0.0f, 0.0f, 1.0f, 1.0f};
     float cornerYOffsets[4] = {0.0f, 1.0f, 1.0f, 0.0f};
+    float cornerXOffsets[4] = {0.0f, 0.0f, 1.0f, 1.0f};
     for (int windFaceIndex = 0; windFaceIndex < 4; ++windFaceIndex)
     {
         windFaces[windFaceIndex].a = cornerYOffsets[windFaceIndex];
@@ -222,14 +222,14 @@ long TACTIC::Realize(dword, long)
         windFaces[windFaceIndex].u = 0.99999f;
     }
 
-    cornerYOffsets[0] = -1.0f;
-    cornerYOffsets[1] = -1.0f;
-    cornerYOffsets[2] = 1.0f;
-    cornerYOffsets[3] = 1.0f;
     cornerXOffsets[0] = -1.0f;
     cornerXOffsets[1] = 1.0f;
     cornerXOffsets[2] = 1.0f;
     cornerXOffsets[3] = -1.0f;
+    cornerYOffsets[0] = -1.0f;
+    cornerYOffsets[1] = -1.0f;
+    cornerYOffsets[2] = 1.0f;
+    cornerYOffsets[3] = 1.0f;
 
     double centerX = (g_mapRect.right - g_mapRect.left) * 0.5f + g_mapRect.left;
     double centerY = (g_mapRect.bottom - g_mapRect.top) * 0.5f + g_mapRect.top;
@@ -239,8 +239,8 @@ long TACTIC::Realize(dword, long)
     float screenHeight = (float)g_screenHeight;
     for (int cornerIndex = 0; cornerIndex < 4; ++cornerIndex)
     {
-        double offsetX = cornerXOffsets[cornerIndex] * 0.0635;
         double offsetY = cornerYOffsets[cornerIndex] * 0.0635;
+        double offsetX = cornerXOffsets[cornerIndex] * 0.0635;
         float rotatedY = (float)(offsetY * cosAngle - offsetX * sinAngle);
         windFaces[cornerIndex].x = (float)((offsetY * sinAngle + offsetX * cosAngle) * screenWidth + centerX);
         windFaces[cornerIndex].y = (float)(rotatedY * screenHeight + centerY);
@@ -271,7 +271,7 @@ long TACTIC::Realize(dword, long)
     m_service->SetRenderState(0x1B, 0);
 
     TEXTURED_FACE mapBorder[6];
-    InitQuad(mapBorder, g_mapRect.left, g_mapRect.right, g_mapRect.bottom, g_mapRect.top);
+    InitQuad(mapBorder, g_mapRect);
     m_service->DrawProjectedTriangles((dword)&mapBorder[0], g_compassTexture);
     m_service->DrawProjectedTriangles((dword)&mapBorder[3], g_compassTexture);
 

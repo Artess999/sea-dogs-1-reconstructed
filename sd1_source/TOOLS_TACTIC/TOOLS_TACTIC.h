@@ -206,6 +206,6 @@ int __fastcall CreateHMenuControl(dword *out, int id, float x, float y, float w,
 int __fastcall CreateSliderControl(dword *out, int value, int low, int high, int id, float x, float y, float w, float h,
                                    int param);
 int __fastcall CreateListControl(dword *out, int id, float x, float y, float w, float h, const char *text, int rows);
-void __fastcall InitQuad(TEXTURED_FACE *faces, float x0, float x1, float y0, float y1);
+void __fastcall InitQuad(TEXTURED_FACE *faces, RECT_F rect);
 
 #endif

@@ -3,7 +3,7 @@
 Status: **IN PROGRESS** (reccmp closure pending).
 All 41 module bodies and the module's `.data`/`.bss` globals are reconstructed
 in clean VC6 C++; `reccmp --nolib` reports **Implemented 100.00% (41/41)**,
-Accuracy and Progress **99.00%**. Thirty-nine rows plus three vtables are
+Accuracy and Progress **99.21%**. Thirty-nine rows plus three vtables are
 exact; the two remaining rows are compiler tie-breaks (scheduling/register/
 stack-slot choices), not missing statements, handlers or bodies.
 
@@ -11,11 +11,11 @@ stack-slot choices), not missing statements, handlers or bodies.
 
 | check | result |
 |---|---|
-| `reccmp --nolib` | Implemented **100.00% (41/41)**; Accuracy **99.00%**; Progress **99.00%** |
+| `reccmp --nolib` | Implemented **100.00% (41/41)**; Accuracy **99.21%**; Progress **99.21%** |
 | `reccmp-datacmp --all --verbose` | **351 variables, 0 issues** (`asc_1000EE48` is now a `STRING` marker for the `.dlt` literal at 0x1000ee48) |
 | `reccmp-verexp` | empty (no version-export mismatches) |
 | `reccmp-vtable` | **3 vtables, 100% match** (`IDF` 0x1000d0c8, `TACTIC` 0x1000d0d0, `Entity` 0x1000d120) |
-| `build_debug_vc6.py` | `.text 0xb0d0 bytes on both sides` (accepted/analysis logical parity; module `.text` vsize `0xb0d0` vs ref `0xb0fc`) |
+| `build_debug_vc6.py` | `.text 0xb0f0 bytes on both sides` (accepted/analysis logical parity; module `.text` vsize `0xb0f0` vs ref `0xb0fc`) |
 | `ref_inventory --check-catalogue` | exit 0; no missing module body (207 dumped bodies: 1 module, 181 library, 25 IDA-unknown module bodies; catalogue marks all 41 module addresses) |
 | `blindspots.py` | 207 procedures: 207 at start, 0 interior-only, blind 0; gap-unexplained 1 (0 non-padding bytes); 3 outside-IDA, 0 strong |
 | `structure_audit.py` | 203 IDA starts reached and confirmed; `structure_only_strong` empty; in the module range `0x10001000..0x10004be0` the only unexplained spans are alignment padding `0x10003781` (3 B) and `0x10003786` (2 B) |
@@ -51,12 +51,29 @@ Cflags added for `TOOLS_TACTIC` in `tools/recon/targets.json`:
 
 | ref address | body | score | residue |
 |---|---|---|---|
-| 0x10003210 | `TACTIC::DrawShips` | 71.27% | FPU/x87 expression scheduling and stack-slot local layout (switches/arrays); double intermediates, `qpts` array, marker array order and inline Y-first transform now match; remaining `ry`/scale/px store order and scalar slot permutation are compiler tie-breaks. |
-| 0x100037a0 | `TACTIC::f4` | 87.68% | FPU stack ordering in the marker transform and stack-argument setup for the final `InitQuad` call; local array stack-slot order (`arrA`/`arrB` vs reference) and x87 operand order remain; behavior complete. |
+| 0x10003210 | `TACTIC::DrawShips` | 77.30% | FPU/x87 expression scheduling and stack-slot local layout (switches/arrays); double intermediates, `qpts` array, marker array order and `RECT_F` by-value `InitQuad` call now match; remaining `ry`/scale/px store order and scalar slot permutation are compiler tie-breaks. |
+| 0x100037a0 | `TACTIC::Realize` | 90.36% | x87 expression/store scheduling in the wind-quad transform (`x` evaluated before the `rotatedY` spill/reload in our build) and register order in the outgoing `g_mapRect` by-value copy for `InitQuad`; array stack-slot order, initialization/reset/loop and function body match; behavior complete. |
 
 All other bodies are 100% in reccmp (`BuildSaveBlock` and `LoadTactic` show
 as `100.00%*` in the CLI rounded display; raw JSON matching is 0.9960 /
 0.9971 as listed above).
+
+## Current pass changes
+
+- `InitQuad` now takes `RECT_F rect` by value (symbol
+  `?InitQuad@@YIXPAUTEXTURED_FACE@@URECT_F@@@Z`) instead of four float
+  parameters; both callers pass the 16-byte aggregate, matching the
+  reference's `sub esp,0x10` outgoing stack copy. `TACTIC::DrawShips`
+  improved from 71.27% to 77.30%; `TACTIC::Realize` call setup is now the
+  same by-value copy shape.
+- `TACTIC::Realize` 87.68% -> 90.36%: array initializer/declaration order,
+  reset order and offset evaluation order now match the reference stack
+  layout (`cornerXOffsets` at `[esp+0x10]`, `cornerYOffsets` at
+  `[esp+0x20]`, init Y then X, reset X then Y, loop/transform order) and the
+  `InitQuad` annotation symbol was updated to the PDB name. The remaining
+  diff is the x87 scheduling of the transform (`rotatedY` computation/store
+  order) plus register allocation of the `g_mapRect` argument copy; all
+  statements, calls and field updates match.
 
 ## Follow-up review changes
 

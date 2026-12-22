@@ -317,7 +317,7 @@ dword RECT_F::IsInside(long x, long y)
     return 0;
 }
 
-void __fastcall InitQuad(TEXTURED_FACE *faces, float x0, float x1, float y0, float y1)
+void __fastcall InitQuad(TEXTURED_FACE *faces, RECT_F rect)
 {
     memset(faces, 0, 0xC0);
 
@@ -329,33 +329,33 @@ void __fastcall InitQuad(TEXTURED_FACE *faces, float x0, float x1, float y0, flo
         faces[faceIndex].u = 0.99999f;
     }
 
-    faces[0].x = x0;
-    faces[0].y = y1;
+    faces[0].x = rect.left;
+    faces[0].y = rect.top;
     faces[0].a = 0.0f;
     faces[0].b = 0.0f;
 
-    faces[1].x = x0;
-    faces[1].y = y0;
+    faces[1].x = rect.left;
+    faces[1].y = rect.bottom;
     faces[1].a = 0.0f;
     faces[1].b = 1.0f;
 
-    faces[2].x = x1;
-    faces[2].y = y1;
+    faces[2].x = rect.right;
+    faces[2].y = rect.top;
     faces[2].a = 1.0f;
     faces[2].b = 0.0f;
 
-    faces[3].x = x1;
-    faces[3].y = y1;
+    faces[3].x = rect.right;
+    faces[3].y = rect.top;
     faces[3].a = 1.0f;
     faces[3].b = 0.0f;
 
-    faces[4].x = x0;
-    faces[4].y = y0;
+    faces[4].x = rect.left;
+    faces[4].y = rect.bottom;
     faces[4].a = 0.0f;
     faces[4].b = 1.0f;
 
-    faces[5].x = x1;
-    faces[5].y = y0;
+    faces[5].x = rect.right;
+    faces[5].y = rect.bottom;
     faces[5].a = 1.0f;
     faces[5].b = 1.0f;
 }
