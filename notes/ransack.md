@@ -504,3 +504,42 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `RansackCreateButton (0x10003e40) is 100.00% similar to the original`,
 Accuracy **89.02%**, Progress **89.02%**, Implemented **196 / 196**, datacmp
 0 issues.
+
+## RANSACK_UI_MANAGER::UiMouseMove functional identity and naming recheck (2026-12-22)
+
+REA IDA at `0x1000EDD0` (202 bytes) and the reconstructed source are
+functionally identical: return 1 when the widget count is non-positive; read
+the cursor (`RansackGetCursor`); scan widgets for the first whose offset
+screen rect contains the cursor or whose `m_modal` is set; use `-1` when the
+scan exhausts the list; override the hit with `active` when non-negative or
+`pressed` when non-negative; forward `delta` to the selected widget's
+`MouseMove` virtual slot (`+0x14`) and return 1. The row is now **100.00%**
+(was 85.00%).
+
+The remaining differences were source-shape details:
+
+- The scan loop is the reference pretest/bottom-test shape: `target` starts at
+  0, a `for (;;)` body first checks `target >= this->count` and sets
+  `target = -1` then breaks on exhaustion, and the hit path breaks without that
+  store. This removes the extra post-loop `cmp edi,[ebx+44]; jl` check and
+  makes the compiler place the `ebp/esi/edi` saves together after the early
+  `count <= 0` return and keep `arg_0` at `[esp+0x2c]`, matching the
+  reference frame and epilogue.
+- The active/pressed override is written as two independent conditions
+  (`if (active >= 0) target = active; if (active < 0 && pressed >= 0)
+  target = pressed;`). That produces the reference duplicated branch stores
+  (`mov edi,eax; jge` in the active arm and `mov edi,eax` in the pressed arm)
+  instead of a single shared tail store.
+- The `m_modal` test still reloads `this->widgets[target]` through the walking
+  `esi` pointer, matching the reference `mov edx,[esi]` sequence.
+
+Naming recheck: the canonical decorated symbol
+`?UiMouseMove@RANSACK_UI_MANAGER@@QAEHH@Z` confirms
+`int __thiscall (int)`. No reference DLL string contains `UiMouseMove` or
+`delta`, so the parameter name is semantic and retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1563a bytes on both sides`; reccmp reports
+`RANSACK_UI_MANAGER::UiMouseMove (0x1000edd0) is 100.00% similar to the original`,
+Accuracy **89.10%**, Progress **89.10%**, Implemented **196 / 196**, datacmp
+712 variables / 0 issues.

@@ -789,20 +789,24 @@ int RANSACK_UI_MANAGER::UiMouseMove(int delta)
         return 1;
     POINT pt;
     RansackGetCursor(&pt);
-    int target;
-    for (target = 0; target < this->count; ++target)
+    int target = 0;
+    for (;;)
     {
+        if (target >= this->count)
+        {
+            target = -1;
+            break;
+        }
         RansackWindowBase *w = static_cast<RansackWindowBase *>(this->widgets[target]);
         RECT rc = w->m_screenRect;
         OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
         if (PtInRect(&rc, pt) || static_cast<RansackWindowBase *>(this->widgets[target])->m_modal)
             break;
+        ++target;
     }
-    if (target >= this->count)
-        target = -1;
     if (this->active >= 0)
         target = this->active;
-    else if (this->pressed >= 0)
+    if (this->active < 0 && this->pressed >= 0)
         target = this->pressed;
     if (target >= 0)
     {
