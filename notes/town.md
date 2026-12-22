@@ -66,11 +66,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1863a bytes on both sides` (reference `0x1857a`) |
-| reccmp Accuracy | **86.37%** |
-| reccmp Progress | **86.37%** |
+| reccmp Accuracy | **86.38%** |
+| reccmp Progress | **86.38%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 113 of 210 (97 rows below 100%, 46 below 70%) |
+| perfect function rows | 114 of 210 (96 rows below 100%, 46 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **860 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -274,3 +274,18 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Re-measured: `build_debug_vc6.py` `.text` parity `0x1863a`, reccmp
   Accuracy/Progress **86.37% / 86.37%**, Implemented 210/210, 10/10 vtables
   100%, `datacmp` 860 variables / 0 issues, `verexp` empty.
+
+## `TWN_TEXTPANEL::Update` exact match (2026-12-22)
+
+- REA IDA disassembly `0x1000e280` shows the reference reloading
+  `m_lineOffset` from `[esi+0x1998]` for the `< 0` check after the visibility
+  clamp. The local `top`/`visible`/`offset` copies in our `c_widget.cpp`
+  version made VC6 compare the live `eax` register instead
+  (`cmp eax, ebx`), shortening the body by four bytes and shifting the two
+  forward `je` targets. Rewriting the block directly against the members
+  (`m_lineOffset = line - m_topLine`, compare `m_visibleLines`, increment
+  `m_topLine`, check `m_lineOffset < 0`, then recompute `m_lineOffset`)
+  restored the reference instruction sequence and both branch displacements.
+- `TWN_TEXTPANEL::Update` is now **100.00%**; re-measured TOWN
+  Accuracy/Progress **86.38% / 86.38%**, Implemented 210/210,
+  perfect function rows 114/210, `.text` parity `0x1863a`.
