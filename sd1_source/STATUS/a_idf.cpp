@@ -47,22 +47,6 @@ fail:
     return 0;
 }
 
-// 0x10001270
-void STATUS_IDF::Close()
-{
-    if (m_hFile)
-        CloseHandle(m_hFile);
-    if (m_offsets)
-        free(m_offsets);
-    if (m_keys)
-        free(m_keys);
-    m_offsets = 0;
-    m_keys = 0;
-    m_hFile = 0;
-    m_cacheCount = 0;
-    m_cacheNext = 0;
-}
-
 // 0x100012D0
 BOOL STATUS_IDF::LoadIndex()
 {

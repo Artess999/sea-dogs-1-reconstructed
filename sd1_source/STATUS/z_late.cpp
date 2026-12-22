@@ -164,6 +164,22 @@ char *__fastcall STATUS_CutToken(const char *src, char *dst, const char *delims)
     return result;
 }
 
+// 0x10001270
+void STATUS_IDF::Close()
+{
+    if (m_hFile)
+        CloseHandle(m_hFile);
+    if (m_offsets)
+        free(m_offsets);
+    if (m_keys)
+        free(m_keys);
+    m_offsets = 0;
+    m_keys = 0;
+    m_hFile = 0;
+    m_cacheCount = 0;
+    m_cacheNext = 0;
+}
+
 // 0x10001580
 const char *STATUS_IDF::FindField(int record, const char *fieldName)
 {
