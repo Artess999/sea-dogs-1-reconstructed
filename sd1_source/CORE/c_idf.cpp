@@ -16,20 +16,19 @@ int CORE_DIALOG::FindNextAttribute(int start, char **out)
     int pos = start;
     if (pos < 0)
         return -1;
-    while (pos <= (int)m_dataSize)
+    do
     {
         pos = FindTag(pos, '*', out);
-        if (pos < 0)
-            return -1;
-        char c = m_origData[pos + 1];
-        if (c == 'T')
-            return pos;
-        if (c == 'N' || c == 'L')
-            return -1;
-        ++pos;
-        if (pos < 0)
-            return -1;
-    }
+        if (pos >= 0)
+        {
+            char c = m_origData[pos + 1];
+            if (c == 'T')
+                return pos;
+            if (c == 'N' || c == 'L')
+                return -1;
+            ++pos;
+        }
+    } while (pos >= 0 && pos <= (int)m_dataSize);
     return -1;
 }
 

@@ -17,8 +17,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 79.50% / Progress 79.50%**
-  - **49 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 79.57% / Progress 79.57%**
+  - **50 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14d7a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
@@ -101,7 +101,8 @@
   `CoreScanDelimiter` loop between the `*` and tag branches; `FindLinkAt`,
   `FindTag`, `FindNextAttribute`, `SetState`, `FindKey`, `GetField` and
   `FindRecord`/`Parse` follow the reference branches.  `FindNextAttribute`
-  uses the reference `do/while` break structure (50.00 -> 91.18).
+  uses the reference `if (pos >= 0)` body guard inside a `do/while` with the
+  `pos >= 0 && pos <= (int)m_dataSize` tail condition (now 100.00%).
   `CORE_DIALOG`/`CORE_IDF` destructors remain out-of-line and are inlined by
   `/Ob2` where required.  `CORE_PATH::CORE_PATH` uses the reference
   `strcat(m_path, "\\")` form; address `0x1001a4d8` is that string literal
@@ -489,3 +490,23 @@ is a pure compiler ordering residue. Naming recheck: no reference DLL or trace
 string mentions `SaveAuto`; the semantic name and no-argument signature are
 kept and both callers ignore the result. `datacmp` stays 462 variables MATCH /
 0 issues and `verexp` stays empty.
+
+## CORE_DIALOG::FindNextAttribute functional identity (2026-12-22)
+
+REA IDA/Ghidra at `0x1000D0D0` confirms the complete body: null `m_origData`
+or `start < 0` returns -1; the loop calls `FindTag(pos, '*', out)`, returns
+-1 on a negative result, reads `m_origData[pos + 1]`, returns `pos` for `'T'`
+and -1 for `'N'`/`'L'`, otherwise increments `pos`, returns -1 when it goes
+negative, and repeats while `pos <= (int)m_dataSize`; all failure paths share
+the final `or eax,-1`. The reference has no initial `start <= m_dataSize`
+check and a single `FindTag` call at the loop head. A plain `while (pos <= ...)`
+emitted an extra top guard (91.18). A plain `do/while` let VC6 `/Og` loop
+inversion treat the header `if (pos < 0) return -1` branch as a top-test loop
+condition, peeling and duplicating the `FindTag` call (50.00). Guarding the
+body with `if (pos >= 0)` and using `while (pos >= 0 && pos <= (int)m_dataSize)`
+keeps the early exit branch target inside the loop, prevents the inversion,
+and reproduces the reference exactly (100.00%; CORE Accuracy 79.50 -> 79.57,
+50 / 114 function rows at 1.0). Naming recheck: the canonical decorated symbol
+`?FindNextAttribute@CORE_DIALOG@@QAEHHPAPAD@Z` confirms `int __thiscall
+CORE_DIALOG::FindNextAttribute(int, char **)`; no reference DLL/trace string
+mentions it, so `start` and `out` stay. `datacmp` stays 462 MATCH / 0 issues.
