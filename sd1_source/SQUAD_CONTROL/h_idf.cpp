@@ -119,16 +119,14 @@ BOOL SQC_IDF::LoadRecord(int index)
 int SQC_IDF::FindRecord(const char *name, const char *value)
 {
     m_lastRecord = 0;
-    if (!m_recordCount)
-        return -1;
-    for (int rec = 0; rec < m_recordCount; ++rec)
+    for (dword rec = 0; rec < (dword)m_recordCount; ++rec)
     {
         LoadRecord(rec);
-        for (int i = 0; i < (int)m_fieldCount; ++i)
+        for (dword i = 0; i < m_fieldCount; ++i)
         {
-            if (_stricmp(name, m_fields[i].name) == 0 && _stricmp(value, m_fields[i].value) == 0)
+            if (_stricmp(name, m_fields[i].name) == 0 && _stricmp(m_fields[i].value, value) == 0)
             {
-                m_lastRecord = (dword)rec;
+                m_lastRecord = rec;
                 return rec;
             }
         }
