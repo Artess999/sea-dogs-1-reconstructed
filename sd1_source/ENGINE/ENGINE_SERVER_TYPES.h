@@ -785,7 +785,7 @@ public:
     float m_halfWidth;                      // +0x9C374
     float m_halfHeight;                     // +0x9C378
     byte m_pad_9C37C[0x9C38C - 0x9C37C];    // +0x9C37C .. +0x9C38B
-    float m_unk_9C38C;                      // +0x9C38C
+    float m_projScale;                      // +0x9C38C (ENGINE::m_projScale)
     byte m_pad_9C390[0x9C3F0 - 0x9C390];    // +0x9C390 .. +0x9C3EF
     int m_width;                            // +0x9C3F0
     int m_height;                           // +0x9C3F4

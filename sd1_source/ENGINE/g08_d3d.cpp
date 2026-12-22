@@ -2,6 +2,9 @@
 #include "g_view.h"
 #include <string.h>
 
+extern const float g_f_one_1;  // 0x4312DC (g12_math.cpp)
+extern const float g_f_half;   // 0x43130C (g12_math.cpp)
+
 unsigned int g_gammaRamp[0x4000];
 
 // Canonical owner views (implemented by sibling groups).
@@ -371,11 +374,10 @@ char *EngineRenderDevice::ResetDirect3D(int width, int height)
     m_height = height;
     m_halfWidth = (float)(width / 2);
     m_halfHeight = (float)(height / 2);
-    m_unk_9C38C = 1.0f;
+    m_projScale = 1.0f;
 
-    float wf = (float)width;
-    float hf = (float)height;
-    ViewAs<ENGINE>(this)->SetProjection(1.2272952f, wf - 1.0f, hf - 51.0f, wf * 0.5f - 0.5f, hf * 0.5f - 25.5f);
+    ViewAs<ENGINE>(this)->SetProjection(1.2272952f, (float)width - g_f_one_1, (float)height - 51.0f,
+                                        (float)width * g_f_half - g_f_half, (float)height * g_f_half - 25.5f);
 
     HRESULT hr;
     if ((m_flags & 1) == 0)
@@ -398,15 +400,13 @@ char *EngineRenderDevice::ResetDirect3D(int width, int height)
     desc.dwSize = sizeof(DDSURFACEDESC2);
     if ((m_flags & 1) == 0)
     {
-        int freeMain = (int)m_vidMemCaps10002000Free;
-        int freeAux = (int)m_vidMemCaps1000Free;
         int needed = 8 * m_width * m_height;
         desc.dwFlags = 0x21;
         desc.ddsCaps.dwCaps = 0x6218;
-        if (freeAux != 0)
-            desc.dwBackBufferCount = (freeMain >= needed) + 1;
+        if (m_vidMemCaps1000Free == 0)
+            desc.dwBackBufferCount = ((int)(m_vidMemCaps10002000Free - needed) > 0x400000) + 1;
         else
-            desc.dwBackBufferCount = ((freeMain - needed) > 0x400000) + 1;
+            desc.dwBackBufferCount = ((int)m_vidMemCaps10002000Free >= needed) + 1;
     }
     else
     {
@@ -438,46 +438,51 @@ char *EngineRenderDevice::ResetDirect3D(int width, int height)
     memset(&pf, 0, sizeof(pf));
     pf.dwSize = sizeof(DDPIXELFORMAT);
     m_primarySurface->lpVtbl->GetPixelFormat(m_primarySurface, &pf);
-    m_is565 = (pf.dwGBitMask == 0x7E0) ? 1 : 0;
+    if (pf.dwGBitMask == 0x7E0)
+        m_is565 = 1;
+    else
+        m_is565 = 0;
 
+    DDBLTFX fx;
     if ((m_flags & 1) == 0)
     {
-        DDSCAPS2 backCaps;
-        memset(&backCaps, 0, sizeof(backCaps));
-        backCaps.dwCaps = DDSCAPS_BACKBUFFER;
-        hr = m_primarySurface->lpVtbl->GetAttachedSurface(m_primarySurface, &backCaps, &m_renderSurface);
+        caps.dwCaps = DDSCAPS_BACKBUFFER;
+        hr = m_primarySurface->lpVtbl->GetAttachedSurface(m_primarySurface, &caps, &m_renderSurface);
         if (hr)
             return DirectDrawErrorMessage(hr);
 
-        for (int pass = 0; pass < 3; ++pass)
-        {
-            DDBLTFX fx;
-            fx.dwSize = sizeof(DDBLTFX);
-            fx.dwFillColor = 0;
-            m_renderSurface->lpVtbl->Blt(m_renderSurface, 0, 0, 0, DDBLT_WAIT | DDBLT_COLORFILL, &fx);
-            m_primarySurface->lpVtbl->Flip(m_primarySurface, 0, 1);
-        }
-    }
-    else
-    {
-        DDSURFACEDESC2 rdesc;
-        memset(&rdesc, 0, sizeof(rdesc));
-        rdesc.dwSize = sizeof(DDSURFACEDESC2);
-        rdesc.dwFlags = 0x1007;
-        rdesc.dwHeight = m_height;
-        rdesc.dwWidth = m_width;
-        rdesc.ddpfPixelFormat = pf;
-        rdesc.ddsCaps.dwCaps = 0x6000;
-        hr = m_ddraw->lpVtbl->CreateSurface(m_ddraw, &rdesc, &m_renderSurface, 0);
-        if (hr)
-            return DirectDrawErrorMessage(hr);
-    }
-
-    {
-        DDBLTFX fx;
         fx.dwSize = sizeof(DDBLTFX);
         fx.dwFillColor = 0;
         m_renderSurface->lpVtbl->Blt(m_renderSurface, 0, 0, 0, DDBLT_WAIT | DDBLT_COLORFILL, &fx);
+        m_primarySurface->lpVtbl->Flip(m_primarySurface, 0, 1);
+        fx.dwSize = sizeof(DDBLTFX);
+        fx.dwFillColor = 0;
+        m_renderSurface->lpVtbl->Blt(m_renderSurface, 0, 0, 0, DDBLT_WAIT | DDBLT_COLORFILL, &fx);
+        m_primarySurface->lpVtbl->Flip(m_primarySurface, 0, 1);
+        fx.dwSize = sizeof(DDBLTFX);
+        fx.dwFillColor = 0;
+        m_renderSurface->lpVtbl->Blt(m_renderSurface, 0, 0, 0, DDBLT_WAIT | DDBLT_COLORFILL, &fx);
+        m_primarySurface->lpVtbl->Flip(m_primarySurface, 0, 1);
+    }
+    else
+    {
+        memset(&desc, 0, sizeof(desc));
+        desc.dwSize = sizeof(DDSURFACEDESC2);
+        desc.dwFlags = 0x1007;
+        desc.ddsCaps.dwCaps = 0x6000;
+        desc.dwWidth = m_width;
+        desc.dwHeight = m_height;
+        desc.ddpfPixelFormat = pf;
+        hr = m_ddraw->lpVtbl->CreateSurface(m_ddraw, &desc, &m_renderSurface, 0);
+        if (hr)
+            return DirectDrawErrorMessage(hr);
+    }
+
+    {
+        DDBLTFX clearFx;
+        clearFx.dwSize = sizeof(DDBLTFX);
+        clearFx.dwFillColor = 0;
+        m_renderSurface->lpVtbl->Blt(m_renderSurface, 0, 0, 0, DDBLT_WAIT | DDBLT_COLORFILL, &clearFx);
     }
 
     DDPIXELFORMAT zpf = pf;
@@ -488,15 +493,14 @@ char *EngineRenderDevice::ResetDirect3D(int width, int height)
     zpf.dwBBitMask = 0;
     zpf.dwRGBAlphaBitMask = 0;
 
-    DDSURFACEDESC2 zdesc;
-    memset(&zdesc, 0, sizeof(zdesc));
-    zdesc.dwSize = sizeof(DDSURFACEDESC2);
-    zdesc.dwFlags = 0x1007;
-    zdesc.dwHeight = m_height;
-    zdesc.dwWidth = m_width;
-    zdesc.ddpfPixelFormat = zpf;
-    zdesc.ddsCaps.dwCaps = 0x24000;
-    hr = m_ddraw->lpVtbl->CreateSurface(m_ddraw, &zdesc, &m_zbufferSurface, 0);
+    memset(&desc, 0, sizeof(desc));
+    desc.dwSize = sizeof(DDSURFACEDESC2);
+    desc.dwFlags = 0x1007;
+    desc.ddsCaps.dwCaps = 0x24000;
+    desc.dwWidth = m_width;
+    desc.dwHeight = m_height;
+    desc.ddpfPixelFormat = zpf;
+    hr = m_ddraw->lpVtbl->CreateSurface(m_ddraw, &desc, &m_zbufferSurface, 0);
     if (hr)
         return DirectDrawErrorMessage(hr);
 
@@ -521,11 +525,11 @@ char *EngineRenderDevice::ResetDirect3D(int width, int height)
     vp.dwY = 0;
     vp.dwWidth = m_width;
     vp.dwHeight = m_height;
-    double aspect = ((double)m_height + (double)m_height) / (double)m_width;
+    float aspect = ((float)m_height + (float)m_height) / (float)m_width;
     vp.dvClipX = -1.0f;
     vp.dvClipWidth = 2.0f;
-    vp.dvClipHeight = (float)aspect;
-    vp.dvClipY = (float)(aspect * 0.5);
+    vp.dvClipHeight = aspect;
+    vp.dvClipY = aspect * g_f_half;
     vp.dvMinZ = 0.0f;
     vp.dvMaxZ = 1.0f;
 
@@ -562,12 +566,10 @@ char *EngineRenderDevice::ResetDirect3D(int width, int height)
     else
         filter = (dword)&m_gamma;
 
-    DDSCAPS2 caps2;
-    memset(&caps2, 0, sizeof(caps2));
-    caps2.dwCaps = 0x10001000;
-    m_ddraw->lpVtbl->GetAvailableVidMem(m_ddraw, &caps2, &total, &m_vidMemCaps10002000Free);
-    caps2.dwCaps = 0x20001000;
-    m_ddraw->lpVtbl->GetAvailableVidMem(m_ddraw, &caps2, &total, &m_vidMemCaps1000Free);
+    caps.dwCaps = 0x10001000;
+    m_ddraw->lpVtbl->GetAvailableVidMem(m_ddraw, &caps, &total, &m_vidMemCaps10002000Free);
+    caps.dwCaps = 0x20001000;
+    m_ddraw->lpVtbl->GetAvailableVidMem(m_ddraw, &caps, &total, &m_vidMemCaps1000Free);
 
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ZENABLE, 1);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ZWRITEENABLE, 1);

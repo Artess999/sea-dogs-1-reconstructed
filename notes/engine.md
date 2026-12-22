@@ -755,12 +755,32 @@ differences are compiler tie-breaks and implementation-detail residues.
   string names `InitTextureCache` (it has no parameters); the canonical name
   is retained. Accuracy/Progress is **81.57%**, Implemented **541/541**,
   13/13 vtables 100%.
+- `EngineRenderDevice::ResetDirect3D` (`0x409470`) is now 99.53% (was 77.07%).
+  REA (`0x409470`..`0x409EF0`, IDA/Ghidra assembly) confirms the complete
+  behaviour: release the six interfaces, update dimensions/projection with the
+  shared `g_f_one_1`/`g_f_half` constants, recreate primary/render/z-buffer
+  surfaces through one reused `DDSURFACEDESC2` and one reused `DDSCAPS2`,
+  create the D3D device/viewport, configure render/texture states, and
+  QueryInterface the gamma control. Source-shape fixes restore the three
+  explicit Blt/Flip pairs, the `m_vidMemCaps1000Free == 0` branch with one
+  `needed` computation, the `m_is565` branch, descriptor field order, and the
+  single `desc`/`caps` reuse (the reference keeps the same stack slots for all
+  surface descriptors and both capability probes). The viewport uses 32-bit
+  `aspect` and `g_f_half`; field `m_unk_9C38C` was renamed to the canonical
+  `m_projScale`. Naming recheck: no reference string mentions `ResetDirect3D`
+  or its parameters; canonical `width`/`height` remain. Remaining residue is
+  only VC6's unstable equal-density stack-slot ordering: the two 4-byte
+  compiler temporaries (the `&m_primarySurface` spill at `0x2c` and the
+  viewport width temporary at `0x30`) swap slots, affecting four memory
+  operands; every instruction, register, operand and branch matches.
+  Accuracy/Progress is **81.62%**, Implemented **541/541**, 13/13 vtables
+  100%.
 
 ## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX /Ow`, default ICF)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.57%**, Progress **81.57%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| `reccmp --nolib` | Accuracy **81.62%**, Progress **81.62%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
 | function rows | 541 function rows; 365 of 554 total rows (352 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
@@ -777,7 +797,11 @@ differences are compiler tie-breaks and implementation-detail residues.
   order of three independent stack reloads in the insert branch differs
   (`edx,ecx,esi` vs reference `esi,edx,ecx`); all instructions and registers
   are present and the branch behaviour is identical.
-- **Function accuracy 81.53%**: every body has a recompiled counterpart and
+- **`0x409470` `EngineRenderDevice::ResetDirect3D` (99.53%)**: only the
+  equal-density stack-slot tie between the `&m_primarySurface` spill and the
+  viewport width temporary (`0x2c`/`0x30`) differs; all instructions,
+  registers, operands and branches match.
+- **Function accuracy 81.62%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
