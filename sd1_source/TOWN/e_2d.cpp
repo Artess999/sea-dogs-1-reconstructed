@@ -63,11 +63,8 @@ TWN_TEXTPANEL *TWN_2D::CreateTextPanel(int tag, RECT *rc, TWN_FONT *font, const 
         operator delete(w);
         return 0;
     }
-    int index = m_widgetCount;
-    m_widgets[index] = w;
-    TWN_CONTROL *slot = m_widgets[index];
-    m_widgetCount = index + 1;
-    slot->m_type = 2;
+    m_widgets[m_widgetCount] = w;
+    m_widgets[m_widgetCount++]->m_type = 2;
     return w;
 }
 
