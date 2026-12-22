@@ -17,9 +17,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 79.29% / Progress 79.29%**
-  - **47 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14d9a` bytes on
+  - **Accuracy 79.36% / Progress 79.36%**
+  - **48 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14d8a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -199,7 +199,7 @@ Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 `UpdateExperience` 79.61, `SaveDialogFiles` 80.50, `TakeItem` 81.13,
 `ResolveText` 81.82, `SetChildSlot` 82.93, `CORE_DIALOG::Load` 84.80,
 `ParseLocation` 85.13, `Tick` 87.57, `SetStatusMessage` 88.81,
-`LoadRecord` 90.60, `SaveAuto` 91.21, `AddItem` 91.30, `RemoveChild` 91.53,
+`LoadRecord` 90.60, `SaveAuto` 91.21, `AddItem` 91.30,
 `ClearGameData` 93.94,
 `CORE_WriteChunk` 97.52,
 `__DllMainCRTStartup@12` 97.26) remain short of
@@ -443,3 +443,24 @@ it). Using `location.type = 2` and a per-iteration `int locType =
 m_location.type;` before the assignment gives the reference load order and the
 row is now 100.00% (`LCORE::SyncLocationToPlayers`, 0x10006E20; CORE Accuracy
 79.22 -> 79.29).
+
+## CORE_PLAYER::RemoveChild functional identity and naming recheck (2026-12-22)
+
+REA IDA/Ghidra at `0x1000E390` (0x55 bytes, `0x1000E390..0x1000E3E4`)
+confirms the body: scan `m_children[1..7]` with a running index starting at 1;
+if an entry matches `child`, shift the remaining entries down with the
+seven-minus-index copy loop, clear `m_children[7]`, and return 0; if the scan
+exhausts the seven slots, return 1. The reference loop checks the current slot
+at the top with a direct memory compare, increments both the index and pointer,
+and branches back while the index is below 8; the not-found path is one shared
+epilogue. Our previous `while (idx < 8 && m_children[idx] != child) ++idx;`
+followed by a separate `if (idx >= 8) return 1;` made VC6 emit an extra
+`cmp eax,8; jl` guard and a second return-1 epilogue on the found path
+(91.53%). Moving the found path (shift loop, clear, `return 0`) inside the
+`while (idx < 8)` loop and keeping `return 1` after the loop removes that
+guard; the compiled function is now 100.00% (`CORE_PLAYER::RemoveChild`,
+0x1000E390; CORE Accuracy 79.29 -> 79.36). Naming recheck: the canonical
+decorated symbol `?RemoveChild@CORE_PLAYER@@QAEHPAV1@@Z` confirms `int
+__thiscall CORE_PLAYER::RemoveChild(CORE_PLAYER *)`; no reference DLL/trace
+string mentions `RemoveChild`, so the semantic parameter name `child` is kept.
+`datacmp` stays 462 variables MATCH / 0 issues and `verexp` stays empty.

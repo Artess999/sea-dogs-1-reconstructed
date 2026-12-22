@@ -203,14 +203,18 @@ int CORE_PLAYER::AddChild(CORE_PLAYER *child)
 int CORE_PLAYER::RemoveChild(CORE_PLAYER *child)
 {
     int idx = 1;
-    while (idx < 8 && m_children[idx] != child)
+    while (idx < 8)
+    {
+        if (m_children[idx] == child)
+        {
+            for (; idx < 7; ++idx)
+                m_children[idx] = m_children[idx + 1];
+            m_children[7] = 0;
+            return 0;
+        }
         ++idx;
-    if (idx >= 8)
-        return 1;
-    for (; idx < 7; ++idx)
-        m_children[idx] = m_children[idx + 1];
-    m_children[7] = 0;
-    return 0;
+    }
+    return 1;
 }
 
 CORE_PLAYER_SAVE *CORE_PLAYER::SaveToBuffer(dword *size)
