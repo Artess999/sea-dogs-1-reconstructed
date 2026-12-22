@@ -1,22 +1,22 @@
 # Cinema - cutscene / in-engine cinema controller
 
-Status: **IN PROGRESS** (2026-12-20). **39/39** implemented,
+Status: **IN PROGRESS** (2026-12-22). **39/39** implemented,
 `datacmp` **100 variables / 0 issues**, `verexp` empty, all **4** catalogued
 vtables **100%**, `.text` parity between accepted and analysis builds, and the
 PE audit clean in the module range (`gap-unexplained 0`, `0 strong` structural
 starts). Thirty-five of the 39 function rows and all four vtable rows are exact
-100.00%; Accuracy is **98.64%**.
+100.00%; Accuracy is **98.76%**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.64%**, Progress **98.64%**, Implemented **39 / 39** (`function_count` 39) |
-| exact rows | **35 / 39** functions + **4 / 4** vtables at 100.00%; open rows: `ParseRecords` 92.86, `ApplyEvent` 90.24, `LoadModel` 94.43, `Execute` 95.40 |
+| `reccmp --nolib` | Accuracy **98.76%**, Progress **98.76%**, Implemented **39 / 39** (`function_count` 39) |
+| exact rows | **35 / 39** functions + **4 / 4** vtables at 100.00%; open rows: `Init` 76.77, `ParseRecords` 92.86, `ApplyEvent` 89.34, `LoadModel` 92.59 |
 | `reccmp-datacmp --all --verbose` | **100 variables, 0 issues** (all module `.data`/`.bss` globals and strings + `filebuf::openprot` MATCH; `g_bss_DFFC` zero and `g_bss_E000/E004` uninitialized MATCH) |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **4 tables, 100%** (`0x1000c0c8` CINEMA, `0x1000c0ec` Entity, `0x1000c11c` CINEMA_FRAME, `0x1000c188` ifstream) |
-| `.text` | ref `0xa250`; accepted/analysis **`0xa260`** (+0x10, identical on both sides); `build_debug_vc6.py` reports `.text 0xa260 bytes on both sides` |
+| `.text` | ref `0xa250`; accepted/analysis **`0xa250`** (equal on both sides); `build_debug_vc6.py` reports `.text 0xa250 bytes on both sides` |
 | `.rdata` | ref `0xd6f`; accepted **`0xd6f`** (equal), analysis `0xd8f` (+0x20 debug directory) |
 | `.data` | ref `0x25cc`; accepted/analysis `0x25ec` (+0x20: literal/CRT tail; module initialized/global symbol block matches by datacmp) |
 | `.reloc` | ref `0xb68`; accepted/analysis `0xb60` (-0x8) |
@@ -36,13 +36,12 @@ module bodies were shorter than the reference because of source-shape
 differences (notably the missing `rec.size == 4` guard in `ApplyEvent` case 4
 and different local/register/source forms in the low rows). The second pass
 restored the missing guard and aligned the source shapes, bringing `.text`
-to `0xa250`. In the third pass, the `ParseRecords` and `LoadModel` source
-shape corrections changed the module code byte count enough to cross one
-16-byte section-alignment boundary; `.text` is now `0xa260` (+0x10) in both
-accepted and analysis builds, with identical sizes on both sides. The +0x10
-is an alignment/instruction-length residual, not a missing CRT pull or body;
-Rich, imports and data remain unchanged, and `build_debug_vc6.py` confirms
-the accepted/analysis parity.
+to `0xa250`. The `ParseRecords` and `LoadModel` source-shape corrections
+later crossed a 16-byte section-alignment boundary (`0xa260`). The current
+build is back at the reference `0xa250` on both sides: the `LoadModel`
+`GetBounds` call uses the shared pointer signature directly and `Execute`
+matches the reference view-FOV schedule. Rich, imports and data remain
+unchanged, and `build_debug_vc6.py` confirms the accepted/analysis parity.
 
 ## Second/third-pass source cleanup
 
@@ -102,15 +101,15 @@ the accepted/analysis parity.
 | 0x100024B0 | 30 | CINEMA_FRAME::`scalar deleting destructor' | 100.00 |
 | 0x100024D0 | 422 | CINEMA::CreateFrameB | 100.00 |
 | 0x10002680 | 472 | CINEMA::CreateFrameC | 100.00 |
-| 0x10002860 | 447 | CINEMA_FRAME::Init | 100.00 |
+| 0x10002860 | 447 | CINEMA_FRAME::Init | 76.77 |
 | 0x10002A20 | 396 | CINEMA_FRAME::~CINEMA_FRAME | 100.00 |
 | 0x10002BB0 | 468 | CINEMA_FRAME::OpenFile | 100.00 |
 | 0x10002D90 | 444 | CINEMA_FRAME::ParseRecords | 92.86 |
 | 0x10002F50 | 266 | CINEMA_FRAME::CreateEventA | 100.00 |
 | 0x10003060 | 238 | CINEMA_FRAME::Advance | 100.00 |
-| 0x10003150 | 3229 | CINEMA_FRAME::ApplyEvent | 90.24 |
-| 0x10003E90 | 635 | CINEMA_FRAME::LoadModel | 94.43 |
-| 0x10004110 | 324 | CINEMA_FRAME::Realize | 95.40 |
+| 0x10003150 | 3229 | CINEMA_FRAME::ApplyEvent | 89.34 |
+| 0x10003E90 | 635 | CINEMA_FRAME::LoadModel | 92.59 |
+| 0x10004110 | 324 | CINEMA_FRAME::Execute | 100.00 |
 | 0x10004260 | 346 | CINEMA_FRAME::UpdateModel | 100.00 |
 | 0x100043C0 | 264 | CINEMA_FRAME::GetRatio | 100.00 |
 | 0x100044D0 | 82 | CINEMA_FRAME::Cleanup | 100.00 |
@@ -119,7 +118,7 @@ the accepted/analysis parity.
 | 0x10004718 | 19 | ??1ifstream@@UAE@XZ | 100.00 |
 | 0x1000472B | 47 | ?close@ifstream@@QAEXXZ | 100.00 |
 
-## Fourth-pass fixes and remaining residues
+## Fixes and remaining residues
 
 Current cleanup and layout fixes:
 
@@ -146,21 +145,31 @@ Current cleanup and layout fixes:
   `int now = m_time / 66;`, and declared `speed`/`duration` inside each of the
   type-4 and type-29 branches. This prevents the compiler from sharing the
   `fidiv` across branches and restores the reference stack-slot layout.
+- **`CINEMA_FRAME::Execute` 95.40 -> 100.** Split the FOV conversion into
+  `view.fov = m_fovDegrees; view.fov *= 0.017452778f;` so VC6 schedules the
+  `fmul` after the `m_rect` copy and the `fstp` after the first argument push
+  exactly as the reference; all 324 bytes and 83 instructions match.
+- **`CINEMA_FRAME::LoadModel` build fix.** Updated the `GetBounds` call to the
+  shared `SERVICE` pointer signature (`service->GetBounds(texture,
+  &model->m_boundsB.x, &model->m_boundsA.x)`), restoring compilation after the
+  shared-header change; LoadModel is currently 92.59.
 - **`CINEMA_VIEW` layout**: `fov` is at `+0x10` (camera FOV in radians),
   followed by `pad14` and `pad18[6]` up to the `rect` at `+0x30`. The reference
   `fstp [esp+0x1c]` in `Realize` happens after `push &view`, so its effective
   address is `view+0x10`; writing it at `+0x14` left the camera FOV unset and
   reduced the cutscene to a background gradient.
 
-Remaining four compiler/scheduling residues:
+Remaining open residues in the current report:
 
+- **`CINEMA_FRAME::Init` 76.77.** Open row after the shared-interface
+  refactor of `CINEMA_FRAME::Init`; not investigated in this pass.
 - **`CINEMA_FRAME::ParseRecords` 92.86.** Both loops, size arithmetic, payload
   branches, `ApplyEvent`/`CreateEvent` calls and output layout match. Residual:
   the first-loop count/data stack slots are swapped (`[esp+0x10]`/`[esp+0x1c]`),
   and the event-record `AfterHeader` + `Advance(4)` is merged into `add
   ebp,0x10` with `eventId` stored at `[ebp+0xc]` instead of the reference's
   `add ebp,0xc; add ebp,4; ... mov [ebp-4],eax`.
-- **`CINEMA_FRAME::ApplyEvent` 90.24.** All 39 switch arms and the typed
+- **`CINEMA_FRAME::ApplyEvent` 89.34.** All 39 switch arms and the typed
   payload/event cases are present; the `default` arm falls through to
   `return rec.type`, matching the reference return of frame/timeline marker
   types 17/18 and negative timeline markers. Residual is codegen/scheduling:
@@ -168,18 +177,12 @@ Remaining four compiler/scheduling residues:
   [esi+0xa4],0x42` plus return-value reuse, case 25's x87-vs-GPR vector copy,
   case 32's zero-register scheduling, vararg spill scheduling in cases
   12/11/27, and the resulting jump-table entry offsets.
-- **`CINEMA_FRAME::LoadModel` 94.43.** Calls to `v06`, `v19`, `v21`, `v23`,
-  `v42`, `v46`, alpha events `a00`/`a07`, suffix/path logic and the
-  `CINE_DWORD3` memset all match. Residual: the three `m_110` component saves
-  before `v19` use GPR moves instead of x87 `fld/fstp` stack slots, `v06`'s
-  two pointer registers are swapped/scheduled one instruction earlier, and the
-  sqrt `fst [esp+0x10]` spill is absent.
-- **`CINEMA_FRAME::Realize` 95.40.** Residual is only instruction scheduling
-  around the `m_rect` copy and `v71` call setup: `fmul`/`fstp` for `view.fov`
-  run before the reference's `push &view` placement (`fstp [esp+0x18]` vs
-  `fstp [esp+0x1c]` after the push, same effective address), and
-  `mov edx,[eax+4]`/`mov eax,[ecx]` are four slots out of reference order; all
-  fields, calls and offsets match.
+- **`CINEMA_FRAME::LoadModel` 92.59.** Calls to `GetBounds`, `GetTrack`,
+  `ComputeAnimation`, alpha events and suffix/path logic are present. Residual:
+  the three `m_110` component saves before `GetBounds` use GPR moves instead of
+  x87 `fld/fstp` stack slots, `GetBounds`'s two pointer registers are
+  swapped/scheduled one instruction earlier, and the sqrt `fst [esp+0x10]`
+  spill is absent.
 
 ## Audit evidence (module range and outside)
 

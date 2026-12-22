@@ -1386,9 +1386,7 @@ void CINEMA_FRAME::LoadModel(void *payload)
     boundsZ = model->m_boundsA.z;
     boundsY = model->m_boundsA.y;
     boundsX = model->m_boundsA.x;
-    float meshRadius =
-        service->GetBounds(reinterpret_cast<const float &>(texture), PointerBitsToFloat(&model->m_boundsB.x),
-                           PointerBitsToFloat(&model->m_boundsA.x));
+    float meshRadius = service->GetBounds(texture, &model->m_boundsB.x, &model->m_boundsA.x);
     model->m_radius = (float)(meshRadius + sqrt(boundsX * boundsX + boundsY * boundsY + boundsZ * boundsZ)) * 15.0f;
     memset(&model->unk_128, 0, sizeof(model->unk_128));
     model->x = record.x;
@@ -1550,7 +1548,8 @@ dword CINEMA_FRAME::Execute(dword delta)
         CINEMA_VIEW view;
         view.mode = 9;
         view.rect = m_rect;
-        view.fov = m_fovDegrees * 0.017452778f;
+        view.fov = m_fovDegrees;
+        view.fov *= 0.017452778f;
         m_api->UpdateCamera((dword)m_view, &view);
     }
 
