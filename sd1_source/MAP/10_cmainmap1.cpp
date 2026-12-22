@@ -502,22 +502,21 @@ void CMainMap::LoadAnchors()
 {
     char key[256];
     char buffer[256];
-    MAP_PATH *path = 0;
+    const char *found;
+    int n;
     try
     {
-        path = new MAP_PATH(g_mapParamPathAnchors, g_emptyDirs[5], g_gameInfo->name);
+        MAP_PATH *path = new MAP_PATH(g_mapParamPathAnchors, g_emptyDirs[5], g_gameInfo->name);
         sscanf(path->GetKey(g_anchorsSectionRead, g_numAnchorsKey), g_anchorCountFormat, &m_anchorCount);
-        for (int i = 0; i < m_anchorCount; ++i)
+        for (n = 0; n < m_anchorCount; ++n)
         {
-            sprintf(key, g_anchorKeyFormat, i);
+            sprintf(key, g_anchorKeyFormat, n);
             path->GetKey(g_anchorsSectionGet, key, buffer);
-            sscanf(buffer, g_anchorIslandFormat, &m_anchors[i].island);
-            const char *quote = MapFindToken(buffer, g_anchorQuoteSearch);
-            if (quote)
-                MapSplitToken(quote, m_anchors[i].pos, g_anchorQuoteDelim);
+            sscanf(buffer, g_anchorIslandFormat, &m_anchors[n].island);
+            found = MapFindToken(buffer, g_anchorQuoteSearch);
+            MapSplitToken(found, m_anchors[n].pos, g_anchorQuoteDelim);
         }
-        if (path)
-            delete path;
+        delete path;
     }
     catch (int e)
     {

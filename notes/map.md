@@ -170,9 +170,8 @@ folded empty-body symbol naming. Key groups:
 - `MapSailAndEvent` (51.09%): inline `(int)x`/`(int)z` casts now produce the
   reference repeated `__ftol` sites; remaining diff is branch/register layout
   and tail-merged `g_soundApi->PlaySoundByName` call blocks.
-- `WaitForTime` (57.78%), `LoadMessages` (73.96%), `LoadSprites` (92.77%),
-  `LoadAnchors` (82.18%): destructor-call naming and compiler branch/tail
-  merging; all calls present.
+- `WaitForTime` (57.78%), `LoadMessages` (73.96%), `LoadSprites` (92.77%):
+  destructor-call naming and compiler branch/tail merging; all calls present.
 - `MAP_2D::~MAP_2D` / `$CRT_CPP_Initializer(2)` (50.00%): the CRT initializer
   jumps to our `MAP_UI_MANAGER::~MAP_UI_MANAGER` symbol while the reference's
   folded one-byte `ret` survivor is annotated `CScrollBar::Update`; both
@@ -287,7 +286,6 @@ folded empty-body symbol naming. Key groups:
 | 80.75% | 0x10004f80 | CMainMap::GetShipType(int, long) |
 | 81.19% | 0x10011540 | MAP_UI_MANAGER::UiRemove |
 | 81.48% | 0x1000a140 | MapFillRect |
-| 82.18% | 0x100037e0 | CMainMap::LoadAnchors |
 | 82.26% | 0x1000cb90 | WorldData::LoadItems |
 | 82.61% | 0x100117b0 | MAP_UI_MANAGER::UiBringToFront |
 | 84.21% | 0x100107e0 | CScrollBar::SetScrollPos |
