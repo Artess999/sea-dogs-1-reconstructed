@@ -8,13 +8,13 @@ are raw exact (100.00%) including all Entity/base/IDF/ctor/dtor/export bodies;
 8 rows remain compiler codegen/layout residues (source-shape/FPU/register and
 stack-slot tie-breaks, listed below). All reference calls, switch arms, fields,
 strings, event formats and data bytes are present. Overall reccmp accuracy is
-now **96.85%**.
+now **97.00%**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.85%**, Progress **96.85%**, Implemented **100.00% (42 / 42)** |
+| `reccmp --nolib` | Accuracy **97.00%**, Progress **97.00%**, Implemented **100.00% (42 / 42)** |
 | exact rows | **34 / 42** raw 100%; **5 / 5** vtables at 100.00%; 8 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **14 variables, 0 issues**: `g_months[12]`, `g_month_jan..dec`, `g_deadOne`; 96 `STRING` markers cover the module literal block |
 | `reccmp-verexp` | empty (exit 0) |
@@ -27,8 +27,8 @@ now **96.85%**.
 | target row | `tools/recon/targets.json`: `cflags` `["/Od","/Og","/Oi","/Ot","/Oy","/Ob1","/Gs","/Gy","/Ow"]`; `/Ob2` was tested and rejected: it inlined `ZOMBI_IDF::ReadHeader`, `ZOMBI::IsFacing` and `ZOMBI::~ZOMBI` and dropped the corresponding rows/vtable slots (Implemented < 42/42); `/Ob1` keeps all 42 bodies and matches the reference dtor/ReadHeader/IsFacing boundaries |
 | source layout | four TUs matching the four module objects: `a_base.cpp` (month `.data` globals + `g_deadOne`, `ZOMBI_BASE`), `b_idf.cpp` (`ZOMBI_IDF`, `CalcDistance` `__stdcall`, `CreateEntity`), `c_logic.cpp` (`ZOMBI` ctor/dtor, `Init`, `ProcessMessage`, `f5`), `d_ai.cpp` (`Execute`, `CheckPathPoint`, `ScanZombies`, `ScanMen`, `IsFacing`, `AvoidCollisions`, `SelectPathPoint`, `UpdateAI`, `Realize`, `SetRingActions`, `AddTrajectoryPoint`, `f4`, `LoadActions`, `LoadSounds`) |
 | analysis parity | `.text 0xaa68 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target zombi`) |
-| structure audit | module range `0x10001000..0x10004fc0`: **no `code`/`unclassified`/`strong` spans**; `structure_only_strong: []`; `structure_only_outside` has only 3 weak starts: `0x10003e10` (Realize switch-table base), `0x10006b01` and `0x10009558` (CRT); every span in the module range is absent/padding/data; all 35 unexplained spans are CRT at `>= 0x10008947` |
-| `blindspots` | 204 inventory procedures: 203 annotated at start, 1 documented-unannotated (`0x10003e1c`, the Realize case-index data table documented in the catalogue header); **blind: 0**, `gap-unexplained: 2 (0 with non-padding bytes)` (CRT padding), Ghidra 180 / 176 same-start / 28 IDA-only / 0 Ghidra-only; 3 outside-IDA starts, **0 strong** |
+| structure audit | module range `0x10001000..0x10004fc0`: **no `code`/`unclassified`/`strong` spans**; `structure_only_strong: []`; `structure_only_outside` has only 3 weak starts: `0x10003e10` (Execute switch-table base), `0x10006b01` and `0x10009558` (CRT); every span in the module range is absent/padding/data; all 35 unexplained spans are CRT at `>= 0x10008947` |
+| `blindspots` | 204 inventory procedures: 203 annotated at start, 1 documented-unannotated (`0x10003e1c`, the Execute case-index data table documented in the catalogue header); **blind: 0**, `gap-unexplained: 2 (0 with non-padding bytes)` (CRT padding), Ghidra 180 / 176 same-start / 28 IDA-only / 0 Ghidra-only; 3 outside-IDA starts, **0 strong** |
 | annotations lint | `annotations_lint.py reccmp\annotations\zombi.cpp --strict` clean (exit 0) |
 
 ## Inventory and catalogue
@@ -56,7 +56,7 @@ is `0x10001000..0x10004fbf` and contains **42** bodies:
 - the extra split body `0x100011d0` `ZOMBI_IDF::Open` (IDA merged it with the
   tail-jump destructor `0x100011c0`).
 
-`0x10003e1c` is the 91-byte case-index data table following the Realize jump
+`0x10003e1c` is the 91-byte case-index data table following the Execute jump
 table; it is not a body and is documented in the catalogue header (not marked).
 The catalogue has **42 FUNCTION**, **166 LIBRARY**, **14 GLOBAL**, **96 STRING**
 and **5 VTABLE** markers. `ref_inventory --check-catalogue` reports module
@@ -105,10 +105,10 @@ IDA left `sub_` names, so call operands align.
 | 0x100026b0 | `AvoidCollisions` | `?AvoidCollisions@ZOMBI@@QAEHXZ` | 66.73 |
 | 0x10002e60 | `SelectPathPoint` | `?SelectPathPoint@ZOMBI@@QAEHXZ` | 100 |
 | 0x10002fa0 | `UpdateAI` | `?UpdateAI@ZOMBI@@QAEXK@Z` | 100 |
-| 0x100032e0 | `Realize` (slot 3) | `?Realize@ZOMBI@@UAEKK@Z` | 86.86 |
+| 0x100032e0 | `Execute` (slot 3, per-frame update) | `?Execute@ZOMBI@@UAEKK@Z` | 93.33 |
 | 0x10003e80 | `SetRingActions` | `?SetRingActions@ZOMBI@@QAEXHHHH@Z` | 100 |
-| 0x10003f10 | `f4` (slot 4, collision/key hook) | `?f4@ZOMBI@@UAEKKK@Z` | 72.28 |
-| 0x100042f0 | `Execute` stub (`ret 1; ret 4`) | `?Execute@ZOMBI@@UAEKK@Z` | 100 |
+| 0x10003f10 | `Realize` (slot 4, render/collision hook) | `?Realize@ZOMBI@@UAEJKJ@Z` | 72.28 |
+| 0x100042f0 | `f2` (slot 2, `ret 1; ret 4` stub) | `?f2@ZOMBI@@UAEKK@Z` | 100 |
 | 0x10004300 | `LoadActions` | `?LoadActions@ZOMBI@@QAEXPBD@Z` | 95.44 |
 | 0x10004df0 | `AddTrajectoryPoint` | `?AddTrajectoryPoint@ZOMBI@@QAEXMM@Z` | 100 |
 | 0x10004e40 | `LoadSounds` | `?LoadSounds@ZOMBI@@QAEXPBD@Z` | 100 |
@@ -193,14 +193,21 @@ tie-breaks under `/Od /Og /O1-style /Ob1`:
    non-overlapping scalar slots and keeps some branch values in registers, plus
    x87 scheduling/argument spawn order. Declaration scope/order and float vs
    double variants were tested; all-float function-scope locals are best.
-5. **`ZOMBI::Realize` 86.86**: top-time locals, direct action-speed/ring
-   expressions, signed/unsigned branch tests, `char` increment-before-modulo
-   cast, `m_22E40` branch order, final action comparisons and sab-flag loop
-   order now match the reference much more closely; residual is the top
-   register assignment order, pursuit x87 fwd/side spill order and scheduling,
-   and a few constant-register role assignments (`edi`/`ebp` for 1/2/21.0).
-   Additional top-statement/type reorders did not improve beyond this.
-6. **`ZOMBI::f4` 72.28**: all 5 `v32` trace calls (`start,probe1`,
+5. **`ZOMBI::Execute` 93.33**: every call, field, literal, branch and switch
+   arm is present. Source-shape fixes align the scriptMode branch, the
+   tracking/point-target `fwd`/`side` `else if` chain, the two `m_canMove`
+   tests, the `m_voiceType` switch, the action-ring/action-end reloads, the
+   `rand`-helper action temporaries and the velocity product grouping. Residual
+   is compiler allocation/scheduling only: the prologue holds the elapsed-time
+   temporary in `edi` instead of the reference `ebp` (which defers that push
+   and swaps the epilogue pop order), the tracking and point-target blocks
+   evaluate `side` before `fwd` and spill `side` instead of `fwd`, and the
+   trailing state-cache copies and final `div` use a different register/store
+   schedule. Statement/declaration permutations, `const`, nested-condition and
+   `float`/`double` variants were tested; functional identity is complete. The
+   linked jump and case-index tables after the body belong to Execute's voice
+   switch.
+6. **`ZOMBI::Realize` 72.28**: all 5 `v32` trace calls (`start,probe1`,
    `start,probe2`, `start,baseHigh`, `start,baseLow`, `low,baseLow`; same
    `{land_sector+5228,-1}` trace), `GetAsyncKeyState(0xDD)` guard,
    `v73`/`v75`/`v42`/`v40` lookup, six probes and timer `900`/decrement/`v26`
@@ -230,7 +237,7 @@ tie-breaks under `/Od /Og /O1-style /Ob1`:
     `0.325f` promoted to double, while ref has `00 00 00 cc cc cc d4 3f`
     (`0.32499999925494194`); likewise ref uses `000000989999d13f` for
     `0.2749999985098839` and `00000014ae47d93f` for `0.39499999955296516`;
-    Realize's ref float constant is `0x38d1b718` (`0.00010000000474974513f`)
+    Execute's ref float constant is `0x38d1b718` (`0.00010000000474974513f`)
     rather than `0.0001f` (`0x38d1b717`). Replacing them with `0.325f`/etc
     changed the pool bytes and dropped AvoidCollisions from 60.28 to 58.87, so
     the exact double literals were retained to preserve ref bytes. Accepted
@@ -253,7 +260,7 @@ tie-breaks under `/Od /Og /O1-style /Ob1`:
   range; all unexplained spans are CRT at `>= 0x10008947` (35 spans,
   `padding=1431B/23s`, `data=68B/3s`, `code=27B/1s` at CRT
   `0x1000b2b9`, `unclassified=39B/8s`). Weak outside starts `0x10003e10`
-  (Realize switch table), `0x10006b01`, `0x10009558` (CRT).
+  (Execute switch table), `0x10006b01`, `0x10009558` (CRT).
 - `ref_inventory.py --check-catalogue reccmp\annotations\zombi.cpp`: 208
   inventory bodies, 18 module, 182 library, 8 unknown, marked 208; no missing
   module body; review rows are the expected IDA overlaps and misclassified

@@ -544,14 +544,12 @@ dword ZOMBI::Execute(dword delta)
     soundPos[2] = m_value[2];
 
     dword stepPeriod = m_stepPeriodOffset + 35;
-    dword stepTime = m_stepRemainder + delta;
-    dword nextElapsed = m_elapsedTime + delta;
-    m_accumulatedTime = stepTime;
-    m_elapsedTime = nextElapsed;
-    m_stepRemainder = stepTime % stepPeriod;
+    m_elapsedTime += delta;
+    m_accumulatedTime = m_stepRemainder + delta;
+    m_stepRemainder = m_accumulatedTime % stepPeriod;
 
     int stepCount = 0;
-    if (m_accumulatedTime / stepPeriod)
+    if (m_accumulatedTime / stepPeriod > 0)
     {
         do
         {
@@ -561,11 +559,13 @@ dword ZOMBI::Execute(dword delta)
             m_moveSpeed = 0.0f;
 
             if (m_frame >= 0.0f && m_frame < 10.0f)
-                m_moveSpeed = m_actions[(int)m_actionRing[(signed char)m_actionRingIndex]].speed
-                              * 0.00010000000474974513f * m_frame;
+                m_moveSpeed =
+                    (m_actions[(int)m_actionRing[(signed char)m_actionRingIndex]].speed * 0.00010000000474974513f)
+                    * m_frame;
             if (m_frame > 30.0f && m_frame < 40.0f)
-                m_moveSpeed = m_actions[(int)m_actionRing[(signed char)m_actionRingIndex]].speed
-                              * 0.00010000000474974513f * (40.0f - m_frame);
+                m_moveSpeed =
+                    (m_actions[(int)m_actionRing[(signed char)m_actionRingIndex]].speed * 0.00010000000474974513f)
+                    * (40.0f - m_frame);
             if (m_frame >= 10.0f && m_frame <= 30.0f)
                 m_moveSpeed = m_actions[(int)m_actionRing[(signed char)m_actionRingIndex]].speed * 0.001f;
             if (m_frame >= 40.0f && m_frame <= 55.0f)
@@ -581,15 +581,16 @@ dword ZOMBI::Execute(dword delta)
                 m_moveSpeed = 0.0f;
 
             m_moveSpeed *= 0.5f;
-            if (m_scriptMode == 0)
+            if (m_scriptMode != 0)
+            {
+                if (!m_talking)
+                    UpdateAI(m_elapsedTime);
+            }
+            else
             {
                 m_canMove = 0;
                 m_moveSpeed = 0.0f;
                 m_actionState = 2;
-            }
-            else if (!m_talking)
-            {
-                UpdateAI(m_elapsedTime);
             }
 
             if (m_trackingEntity)
@@ -607,7 +608,7 @@ dword ZOMBI::Execute(dword delta)
                     float side = dx * cosYaw - dz * sinYaw;
                     if (fwd < 0.0f && fabs(side) < 0.06283185482025147)
                         m_model->angle += 0.052359879f;
-                    if (fabs(side) < 0.06283185482025147)
+                    else if (fabs(side) < 0.06283185482025147)
                     {
                         int actionStateValue = (int)m_actionState;
                         m_trackingEntity = 0;
@@ -632,7 +633,7 @@ dword ZOMBI::Execute(dword delta)
                 float side = dx * cosYaw - dz * sinYaw;
                 if (fwd < 0.0f && fabs(side) < 0.06283185482025147)
                     m_model->angle += 0.052359879f;
-                if (fabs(side) < 0.06283185482025147)
+                else if (fabs(side) < 0.06283185482025147)
                 {
                     m_hasPointTarget = 0;
                     m_actionState = 0;
@@ -664,7 +665,7 @@ dword ZOMBI::Execute(dword delta)
                 if (m_turnLeft)
                     m_model->angle -= 0.052359879f;
             }
-            else
+            if (!m_canMove)
             {
                 if (m_actionRing[(signed char)m_actionRingIndex] >= 2
                     && m_actionRing[(signed char)m_actionRingIndex] <= 3)
@@ -676,7 +677,8 @@ dword ZOMBI::Execute(dword delta)
                     if (unk_23864)
                     {
                         m_actionState = 0;
-                        SetRingActions(rand() % 4 + 29, 1, -1, -1);
+                        int nextAction = rand() % 4 + 29;
+                        SetRingActions(nextAction, 1, -1, -1);
                     }
                     if (m_actionState)
                     {
@@ -684,13 +686,17 @@ dword ZOMBI::Execute(dword delta)
                         if (rand() % 5)
                             SetRingActions(1, 1, -1, -1);
                         else
-                            SetRingActions(rand() % 3 + 24, 1, -1, -1);
+                        {
+                            int nextAction = rand() % 3 + 24;
+                            SetRingActions(nextAction, 1, -1, -1);
+                        }
                     }
                     if (m_attackPending)
                     {
                         unk_23864 = 0;
                         m_actionState = 0;
-                        SetRingActions(rand() % 2 + 27, 1, -1, -1);
+                        int nextAction = rand() % 2 + 27;
+                        SetRingActions(nextAction, 1, -1, -1);
                     }
                     if (!m_attackPending && !m_actionState && !unk_23864)
                         SetRingActions(1, -1, -1, -1);
@@ -716,10 +722,9 @@ dword ZOMBI::Execute(dword delta)
                 }
             }
 
-            if (m_voiceType)
+            switch (m_voiceType)
             {
-                if (m_voiceType == 1)
-                {
+                case 1:
                     switch ((int)m_frame)
                     {
                         case 16:
@@ -737,14 +742,13 @@ dword ZOMBI::Execute(dword delta)
                             m_soundService->PlaySoundByName(m_sndNames[5], (dword)soundPos, 0);
                             break;
                     }
-                }
-            }
-            else
-            {
-                if (m_frame == 10.0f || m_frame == 30.0f)
-                    m_soundService->PlaySoundByName(m_sndNames[2], (dword)soundPos, 0);
-                if (m_frame == 21.0f || m_frame == 40.0f)
-                    m_soundService->PlaySoundByName(m_sndNames[3], (dword)soundPos, 0);
+                    break;
+                case 0:
+                    if (m_frame == 10.0f || m_frame == 30.0f)
+                        m_soundService->PlaySoundByName(m_sndNames[2], (dword)soundPos, 0);
+                    if (m_frame == 21.0f || m_frame == 40.0f)
+                        m_soundService->PlaySoundByName(m_sndNames[3], (dword)soundPos, 0);
+                    break;
             }
             if (m_frame == 12.0f || m_frame == 32.0f)
                 m_soundService->PlaySoundByName(m_sndNames[5], (dword)soundPos, 0);
@@ -755,9 +759,8 @@ dword ZOMBI::Execute(dword delta)
             {
                 m_actionRing[(signed char)m_actionRingIndex] = 1;
                 m_actionRingIndex = (char)(m_actionRingIndex + 1) % 15;
-                int nextAction = (int)m_actionRing[(signed char)m_actionRingIndex];
-                m_frame = (float)m_actions[nextAction].start_action;
-                m_actionEnd = (dword)m_actions[nextAction].end_action;
+                m_frame = (float)m_actions[(int)m_actionRing[(signed char)m_actionRingIndex]].start_action;
+                m_actionEnd = (dword)m_actions[(int)m_actionRing[(signed char)m_actionRingIndex]].end_action;
                 int remainingActions = (int)m_remainingActions;
                 if (remainingActions > 0)
                 {
