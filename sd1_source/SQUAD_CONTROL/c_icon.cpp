@@ -262,10 +262,23 @@ void ICON_HP::SetState(BOOL _state)
     try
     {
         m_state = _state;
+        int i;
         if (_state)
-            ApplyFaceColor(0x00FFFFFF);
+        {
+            for (i = 0; i < 6; ++i)
+            {
+                m_faces[i].color = 0x00FFFFFF;
+                m_faces[i + 6].color = 0x00FFFFFF;
+            }
+        }
         else
-            ApplyFaceColor(0x008F8F8F);
+        {
+            for (i = 0; i < 6; ++i)
+            {
+                m_faces[i].color = 0x008F8F8F;
+                m_faces[i + 6].color = 0x008F8F8F;
+            }
+        }
     }
     catch (int errorCode)
     {
@@ -300,7 +313,11 @@ void ICON_HP::Flash(BOOL set_new)
             else
                 color = 0x008F8F8F;
         }
-        ApplyFaceColor(color);
+        for (int i = 0; i < 6; ++i)
+        {
+            m_faces[i].color = color;
+            m_faces[i + 6].color = color;
+        }
         if (m_flashOn)
         {
             m_flashTimer--;

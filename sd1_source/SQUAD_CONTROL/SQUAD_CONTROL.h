@@ -114,15 +114,6 @@ public:
     void SetState(BOOL _state);
     void Flash(BOOL set_new);
 
-    void ApplyFaceColor(dword color)
-    {
-        for (int i = 0; i < 6; ++i)
-        {
-            m_faces[i].color = color;
-            m_faces[i + 6].color = color;
-        }
-    }
-
     SERVICE *m_service;         // +0x000
     dword m_flashOn;            // +0x004
     dword m_healthChecks;       // +0x008
