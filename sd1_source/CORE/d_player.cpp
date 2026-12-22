@@ -407,10 +407,8 @@ int CORE_PLAYER::RemoveChildSlot(CORE_PLAYER *other)
 {
     if (!other)
         return 3;
-    int idx = 0;
-    while (idx < 6 && m_slots[idx] != other)
-        ++idx;
-    if (idx >= 6)
+    int idx = FindChildSlot(other);
+    if (idx < 0)
         return -1;
     m_slots[idx] = 0;
     return 0;
@@ -418,12 +416,12 @@ int CORE_PLAYER::RemoveChildSlot(CORE_PLAYER *other)
 
 int CORE_PLAYER::FindChildSlot(CORE_PLAYER *other)
 {
-    int idx = 0;
-    while (idx < 6 && m_slots[idx] != other)
-        ++idx;
-    if (idx >= 6)
-        return -1;
-    return idx;
+    for (int idx = 0; idx < 6; ++idx)
+    {
+        if (m_slots[idx] == other)
+            return idx;
+    }
+    return -1;
 }
 
 // ---------------------------------------------------------------------------

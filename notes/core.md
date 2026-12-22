@@ -17,9 +17,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 78.95% / Progress 78.95%**
-  - **44 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14daa` bytes on
+  - **Accuracy 79.22% / Progress 79.22%**
+  - **46 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14d9a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -200,7 +200,7 @@ Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 `ResolveText` 81.82, `SetChildSlot` 82.93, `CORE_DIALOG::Load` 84.80,
 `ParseLocation` 85.13, `Tick` 87.57, `SetStatusMessage` 88.81,
 `LoadRecord` 90.60, `SaveAuto` 91.21, `AddItem` 91.30, `RemoveChild` 91.53,
-`SyncLocationToPlayers` 92.59, `RemoveChildSlot` 92.59,
+`SyncLocationToPlayers` 92.59,
 `ClearGameData` 93.94,
 `CORE_WriteChunk` 97.52,
 `__DllMainCRTStartup@12` 97.26) remain short of
@@ -402,3 +402,27 @@ reference `mov eax,[ebx+0xA5C]; add eax,esi; test eax,eax; jz` block did not
 match. Using the direct `m_itemNames + offset` expression in both places (the
 same fix as `GetGoods`) lets C2 CSE the address into EAX and the row is now
 100.00%.
+
+## CORE_PLAYER::RemoveChildSlot functional identity (2026-12-22)
+
+REA IDA/Ghidra at `0x1000E890` (74 bytes) confirms the body: null `other` returns
+3; the six-entry `m_slots` walk stops on the first match, returns -1 when the
+loop exhausts, tests the matched index for negative, then clears `m_slots[idx]`
+and returns 0. The reference body is an inlined `FindChildSlot(other)` call
+followed by the caller's `idx < 0` guard: the matched path jumps to
+`test eax,eax; jge clear`, while the not-found path tail is `or eax,-1; ret 4`.
+Our old independent `while (idx < 6 && ...)` plus `idx >= 6` check produced a
+second `cmp eax,6; jge` on the matched path (92.59). Rewriting
+`FindChildSlot` as `for (idx = 0; idx < 6; ++idx) if (m_slots[idx] == other)
+return idx; return -1;` and having `RemoveChildSlot` call it with an `idx < 0`
+guard reproduces the reference at 100.00%; `FindChildSlot` itself is also
+100.00% (`0x1000E8E0`). Naming recheck: the canonical decorated symbols
+`?RemoveChildSlot@CORE_PLAYER@@QAEHPAV1@@Z` and
+`?FindChildSlot@CORE_PLAYER@@QAEHPAV1@@Z` confirm both `int __thiscall
+CORE_PLAYER::...(CORE_PLAYER *)` signatures; no reference DLL trace string
+mentions either method, so the semantic parameter names `other` and `idx` stay.
+After recompiling, the linker ICF survivor at `0x10003c60` changed from the
+catalogue's `?f2@Entity@@UAEKK@Z` to `?Execute@Entity@@UAEKK@Z`; per the folded
+name rule the catalogue marker was updated to `?Execute@Entity@@UAEKK@Z`
+(`?f2`, `?Execute` and `?LoadState` fold to the same zero-return stub), keeping
+`Implemented 114 / 114`.
