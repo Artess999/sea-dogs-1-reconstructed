@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Maintain the per-method queue of game functions still below 100%.
 
-The queue is a single JSON file (default ``reports/method-queue.json``).  It is
-rebuilt from the canonical ``--nolib`` reports (``reports/reccmp/<Target>.json``)
-and sorted from the highest match to the lowest, so the first item with
-``"taken": false`` is the next method to work on.
+The queue is a JSON file (default ``reports/method-queue.json``) plus a
+Markdown table view beside it (``reports/method-queue.md``).  It is rebuilt from
+the canonical ``--nolib`` reports (``reports/reccmp/<Target>.json``) and sorted
+from the highest match to the lowest, so the first item with ``"taken": false``
+is the next method to work on.
 
 By default a row is considered finished when reccmp marks it ``effective`` (the
 project accuracy metric), so effective rows are not listed.  ``--matching``
@@ -79,21 +80,47 @@ def load_queue(path: Path) -> dict:
     return document
 
 
-def write_queue(path: Path, queue: dict) -> None:
+def _cell(value: object) -> str:
+    return str(value).replace("|", "\\|").replace("\r", " ").replace("\n", " ")
+
+
+def render_markdown(queue: dict) -> str:
+    """Render the sorted queue as a compact Markdown table for chat input."""
+    lines = [
+        "| module | name | matching | effective | taken |",
+        "|---|---|---:|---|---|",
+    ]
+    for item in queue["items"]:
+        lines.append(
+            "| %s | %s | %.2f%% | %s | %s |"
+            % (
+                _cell(item["module"]),
+                _cell(item["name"]),
+                100.0 * item["matching"],
+                "yes" if item["effective"] else "no",
+                "yes" if item.get("taken", False) else "no",
+            )
+        )
+    return "\n".join(lines) + "\n"
+
+
+def _write_atomic(path: Path, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".tmp")
     try:
-        temporary.write_text(
-            json.dumps(queue, ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
+        temporary.write_text(text, encoding="utf-8")
         os.replace(temporary, path)
     except OSError as error:
         try:
             temporary.unlink()
         except OSError:
             pass
-        raise QueueError(f"cannot write queue {path}: {error}") from error
+        raise QueueError(f"cannot write {path}: {error}") from error
+
+
+def write_queue(path: Path, queue: dict) -> None:
+    _write_atomic(path, json.dumps(queue, ensure_ascii=False, indent=2) + "\n")
+    _write_atomic(path.with_suffix(".md"), render_markdown(queue))
 
 
 def item_id(module: str, address: str) -> str:

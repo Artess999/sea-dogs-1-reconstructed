@@ -24,6 +24,7 @@ sd1_source/**/MODULES/*.dll
 /reports/reccmp/
 /reports/inventory/
 /reports/method-queue.json
+/reports/method-queue.md
 /reccmp-user.yml
 /reccmp-build.yml
 

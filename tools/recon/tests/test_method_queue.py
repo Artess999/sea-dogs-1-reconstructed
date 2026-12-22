@@ -95,6 +95,23 @@ def test_refresh_keeps_below_100_functions_sorted_by_matching(tmp_path):
     }
 
 
+def test_refresh_writes_markdown_table(tmp_path):
+    reports = tmp_path / "reports"
+    queue = tmp_path / "method-queue.json"
+    seed_reports(reports)
+
+    method_queue.refresh(reports, queue, ["A", "B"])
+
+    markdown = queue.with_suffix(".md").read_text(encoding="utf-8")
+    assert markdown.splitlines() == [
+        "| module | name | matching | effective | taken |",
+        "|---|---|---:|---|---|",
+        "| A | A::High | 95.00% | no | no |",
+        "| B | B::Mid | 90.00% | no | no |",
+        "| A | A::Low | 50.00% | no | no |",
+    ]
+
+
 def test_matching_mode_includes_effective_rows(tmp_path):
     reports = tmp_path / "reports"
     queue = tmp_path / "method-queue.json"
@@ -111,6 +128,8 @@ def test_matching_mode_includes_effective_rows(tmp_path):
         "B:0x2000",
         "A:0x1010",
     ]
+    lines = queue.with_suffix(".md").read_text(encoding="utf-8").splitlines()
+    assert lines[2] == "| A | A::Effective | 99.00% | yes | no |"
 
 
 def test_refresh_preserves_taken_for_survivors_and_drops_finished(tmp_path):
@@ -182,6 +201,8 @@ def test_take_next_and_mark(tmp_path):
     first = method_queue.take_next(queue)
     assert first["id"] == "A:0x1000"
     assert first["taken"] is True
+    markdown = queue.with_suffix(".md").read_text(encoding="utf-8")
+    assert "| A | A::High | 95.00% | no | yes |" in markdown
 
     remaining = method_queue.next_item(load_queue(queue))
     assert remaining["id"] == "B:0x2000"
