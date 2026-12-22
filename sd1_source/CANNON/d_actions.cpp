@@ -434,17 +434,16 @@ int CANNON::isFriend(long id)
         CANNON_ENTITY *cannonEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)id);
         if (!cannonEntity)
             return 0;
-        CANNON_SHIP *ship = cannonEntity->m_ship;
-        if (!ship)
+        CANNON_SHIP *vessel = cannonEntity->m_ship;
+        if (!vessel)
             return 0;
-        if (ship == m_flagship)
+        if (vessel == m_flagship)
             return 1;
         for (int i = 1; i < 8; ++i)
         {
-            CANNON_SHIP *friendVessel = m_flagship->m_friends[i];
-            if (ship == friendVessel)
+            if (vessel == m_flagship->m_friends[i])
                 return 1;
-            if (!friendVessel)
+            if (!m_flagship->m_friends[i])
                 return 0;
         }
         return 0;
