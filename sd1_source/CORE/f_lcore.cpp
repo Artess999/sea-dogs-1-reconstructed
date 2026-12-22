@@ -653,9 +653,10 @@ int LCORE::SyncLocationToPlayers()
         CORE_PLAYER *p = selected->m_children[ci];
         if (p)
         {
+            int locType = m_location.type;
             p->m_profile.location = m_location;
-            if (m_location.type >= 3 && (m_location.type <= 6 || m_location.type == 8))
-                p->m_profile.location.extra = 2;
+            if (locType >= 3 && (locType <= 6 || locType == 8))
+                p->m_profile.location.type = 2;
         }
     }
     for (int si = 0; si < 6; ++si)
@@ -663,9 +664,10 @@ int LCORE::SyncLocationToPlayers()
         CORE_PLAYER *p = selected->m_slots[si];
         if (p)
         {
+            int locType = m_location.type;
             p->m_profile.location = m_location;
-            if (m_location.type >= 3 && (m_location.type <= 6 || m_location.type == 8))
-                p->m_profile.location.extra = 2;
+            if (locType >= 3 && (locType <= 6 || locType == 8))
+                p->m_profile.location.type = 2;
         }
     }
     return 1;

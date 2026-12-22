@@ -39,7 +39,7 @@ struct CORE_LOCATION
 {
     char name[64];
     int type;
-    int extra;
+    int unk_44;
 };
 
 #include "CORE_data.h"

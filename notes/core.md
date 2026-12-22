@@ -17,8 +17,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 79.22% / Progress 79.22%**
-  - **46 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 79.29% / Progress 79.29%**
+  - **47 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14d9a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
@@ -200,7 +200,6 @@ Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 `ResolveText` 81.82, `SetChildSlot` 82.93, `CORE_DIALOG::Load` 84.80,
 `ParseLocation` 85.13, `Tick` 87.57, `SetStatusMessage` 88.81,
 `LoadRecord` 90.60, `SaveAuto` 91.21, `AddItem` 91.30, `RemoveChild` 91.53,
-`SyncLocationToPlayers` 92.59,
 `ClearGameData` 93.94,
 `CORE_WriteChunk` 97.52,
 `__DllMainCRTStartup@12` 97.26) remain short of
@@ -426,3 +425,21 @@ catalogue's `?f2@Entity@@UAEKK@Z` to `?Execute@Entity@@UAEKK@Z`; per the folded
 name rule the catalogue marker was updated to `?Execute@Entity@@UAEKK@Z`
 (`?f2`, `?Execute` and `?LoadState` fold to the same zero-return stub), keeping
 `Implemented 114 / 114`.
+
+## LCORE::SyncLocationToPlayers functional identity (2026-12-22)
+
+REA IDA at `0x10006E20` (267 bytes) confirms the body: negative
+`m_selectedPlayer` returns 0; `selected = m_players[m_selectedPlayer]` gets the
+72-byte `m_location` copy; child indices 1..7 and slot indices 0..5 are walked,
+each non-null player gets the location copy, and when `m_location.type >= 3 &&
+(m_location.type <= 6 || m_location.type == 8)` the copied **type** is set to
+2. The reference writes `[edx+0x4A8]` (`p->m_profile.location.type`), not
+`+0x4AC`, and loads `[ebx+0xEC]` (`m_location.type`) before the `rep movsd`
+copy in each iteration, comparing it right after the copy setup. Our old
+source wrote the unused guessed field `location.extra` (`+0x44`) instead of
+`location.type` (`+0x40`); the struct's trailing field was renamed `unk_44`
+(it is only carried by the 72-byte struct copy and no reference body accesses
+it). Using `location.type = 2` and a per-iteration `int locType =
+m_location.type;` before the assignment gives the reference load order and the
+row is now 100.00% (`LCORE::SyncLocationToPlayers`, 0x10006E20; CORE Accuracy
+79.22 -> 79.29).
