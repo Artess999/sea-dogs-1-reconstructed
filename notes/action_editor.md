@@ -241,6 +241,18 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
    (with no inner assignment) restore the eager `push ebp` prologue/frame.
    Remaining residue is the early `lea ebx,[esi+0x46d0]` schedule, two VAPI
    vtable temp registers (`ebp` vs `ebx`) and branch displacements.
+   Rechecked against REA: function logic and all instructions match; the
+   remaining delta is only callee-save placement/register assignment. Replacing
+   the pointer with direct `&m_used`/`m_used` loads inside the guarded loop
+   gives the reference `lea ebx,[esi+0x46d0]` preheader and `ebx` vtable temp,
+   but then VC6 shrink-wraps `push ebp` after the `INVALID_HANDLE_VALUE` check
+   and shifts earlier frame offsets by 4 (`92.35%`). Initialising the pointer
+   inside `if (fileSize > 0)`, block-scoped locals, `while`/`do` loop forms,
+   nested handle test, `goto` tail, `DWORD`/cast conversions, reference alias,
+   `const` pointer, and declaration-at-initialisation variants keep the
+   shrink-wrapped save or regress; dead initialisers (`fileSize = 0`,
+   `usedSizePtr = NULL`) are eliminated before shrink-wrapping. The `95.63`
+   form stays as the cleanest reachable compiler tie-break.
 10. **`ACTION_EDITOR::LoadActionRecord`** `65.95 -> 74.29`: initialising
     `dword *used = &m_used;` at declaration moves the layout toward the
     reference; remaining residue is shrink-wrapped `push ebp`, `current`
