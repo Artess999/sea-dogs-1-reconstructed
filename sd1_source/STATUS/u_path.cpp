@@ -336,27 +336,31 @@ void STATUS_PATH::GetRectScaled(const char *app, const char *key, int *out, floa
     char expanded[1024];
     expanded[0] = 0;
     unsigned int outPos = 0;
-    for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
+    if (tmp != NULL)
     {
-        char ch = tmp[i];
-        if (ch == '$')
+        for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
         {
-            strcat(expanded, m_language);
-            outPos = (unsigned int)strlen(expanded);
+            char ch = tmp[i];
+            if (ch == '$')
+            {
+                strcat(expanded, m_language);
+                outPos = (unsigned int)strlen(expanded);
+                expanded[outPos] = 0;
+            }
+            else
+            {
+                expanded[outPos++] = ch;
+                expanded[outPos] = 0;
+            }
         }
-        else
-        {
-            expanded[outPos++] = ch;
-        }
-        expanded[outPos] = 0;
+        strcpy(tmp, expanded);
     }
-    strcpy(tmp, expanded);
 
     sscanf(tmp, g_strFormatInt4, out, out + 1, out + 2, out + 3);
-    out[0] = (int)((double)out[0] * sx);
-    out[1] = (int)((double)out[1] * sy);
-    out[2] = (int)((double)out[2] * sx);
-    out[3] = (int)((double)out[3] * sy);
+    out[0] = (int)(out[0] * sx);
+    out[1] = (int)(out[1] * sy);
+    out[2] = (int)(out[2] * sx);
+    out[3] = (int)(out[3] * sy);
 }
 
 // 0x10010A40
