@@ -8,7 +8,7 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **89.82% Accuracy / 89.82% Progress**, **115 / 115 Implemented** (100.00%); 7 rows aligned |
+| reccmp (`--nolib`) | **89.81% Accuracy / 89.81% Progress**, **115 / 115 Implemented** (100.00%); 7 rows aligned |
 | `.text` | `0xd8aa` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **129 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
@@ -62,6 +62,10 @@ body). The target remains IN PROGRESS in `plan.md`.
   pointer `nationName = (char *)s` in `LoadDecoration`; event null pointers
   and log-string casts are unchanged. `mi.obj` was the old MI probe object and
   was deleted.
+- `CBoarding::Release` now uses the reference catch shape (`catch (char *e)`
+  passing `e` to `AppendTrace`, then `throw 0`) verified from the xdata catch
+  descriptor (`.PAD`, flags 0, offset `-0x18`) and the typed `__TI1H` rethrow.
+  This restores the reference `0x34` frame size and the row to 100%.
 
 ## Structure and layout
 
@@ -222,10 +226,10 @@ Current lowest rows after the second pass:
   `CBOARDING_ACTOR::GetActionPos` 76.92%: register/local/branch-layout
   tie-breaks; no missing bodies or handlers. Rows at 100% now include
   `CreateEntity`, `CBOARDING_ACTOR::OnKeyUp`, `CBOARDING_PLAYER::OnKeyUp`,
-  base `Init`/`ProcessMessage` stubs, `OnInvoke`, `IsFort`, hook
+  base `Init`/`ProcessMessage` stubs, `Release`, `OnInvoke`, `IsFort`, hook
   ctor/v0, HUD ctor/dtor, `OnActorEvent`, `AdjustWeights`, `ClampWeights`,
   `CBOARDING_FIGHTER::OnHit`, `_srand`, and all 12 vtables. Other high rows
-  include `Release` 99.24%, `CreateLight` 96.00%, `LoadActions` 94.02%,
+  include `CreateLight` 96.00%, `LoadActions` 94.02%,
   `CBOARDING_CAMERA::AddDelta` 100%, `CBOARDING_ACTOR::CBOARDING_ACTOR` 98%+,
   `CBOARDING_ACTOR::SetActionPos`/`StopAction`/`GetCurrentActionId`/`FindAction`/
   `PlayHook` 100%, and `CBOARDING_ACTOR::GetActionPos2` ~80%.

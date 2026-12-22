@@ -81,7 +81,7 @@ exist yet, so only the reference side is measured.
 | `PLAYER` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 6 | 0xc1c7b | - | 0x10000 39/38, 0xa1fe8 39/43, 0xb1fe8 2/1, 0xc1c7b 1/0, 0x131f62 5/3 |
 | `QUEST_EDITOR` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 50/49, 0xa1fe8 51/43, 0xc1c7b 1/0 |
 | `Rain` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `RANSACK` | LIB-DIFF | 0x0a/8168, 0x0b/8168 | 7 | 7 | 0x41fe8, 0xc1c7b | 0x420ff, 0xb20ff | 0x10000 66/63, 0x41fe8 1/0, 0x420ff 0/1, 0xa1fe8 84/79, 0xb1fe8 21/3, 0xb20ff 0/18, 0xc1c7b 3/0 |
+| `RANSACK` | LIB-DIFF | 0x0a/8168, 0x0b/8168 | 7 | 6 | 0x41fe8, 0xc1c7b | 0x420ff | 0x10000 66/63, 0x41fe8 1/0, 0x420ff 0/1, 0xa1fe8 84/79, 0xc1c7b 3/0 |
 | `SAIL` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 52/51, 0xb20ff 8/3, 0xc1c7b 1/0, 0x131f62 5/3 |
 | `sea` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `sea_sector` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 47/46, 0xc1c7b 1/0, 0x131f62 5/3 |

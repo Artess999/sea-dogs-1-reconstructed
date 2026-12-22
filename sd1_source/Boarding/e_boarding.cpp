@@ -724,11 +724,11 @@ void CBoarding::Release()
         if (m_hookRight)
             delete m_hookRight;
     }
-    catch (int e)
+    catch (char *e)
     {
-        g_logObject->AppendTrace(&e);
+        g_logObject->AppendTrace(e);
         g_logObject->AppendTrace((void *)"CBoarding::Release()");
-        throw;
+        throw 0;
     }
     catch (...)
     {
