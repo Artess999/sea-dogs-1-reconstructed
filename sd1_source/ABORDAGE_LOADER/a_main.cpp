@@ -355,7 +355,7 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
             if (ship2Ratio < g_one)
                 ship2Ratio = g_one;
 
-            int combatValue = (int)((ship1->unk_518 * ship1Ratio) / ship2Ratio);
+            int combatValue = (int)(ship1->unk_518 * ship1Ratio / ship2Ratio);
             int experiencePoints = 10 * ((combatValue + 10) / 10);
 
             char expFormat[256];

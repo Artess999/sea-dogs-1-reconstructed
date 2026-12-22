@@ -3,12 +3,14 @@
 Status: **IN PROGRESS** (2026-12-17). First pass done: **50/50** catalogued
 body rows implemented and matched (`Implemented == function_count`);
 `datacmp` **166 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
-PE structural audit clean in the module range. Forty-three function rows are
+PE structural audit clean in the module range. Forty-four function rows are
 exact (`CalcAngle` closed by computing `ratio = (y1 - y2) / dx` and calling
 `atan(ratio)`; `ResolveIni` closed as `void` with no trailing result/strlen,
 the inlined `strcpy` leaves `eax` and callers ignore it; `FindMarker` is
-byte-exact with the documented C4700 dead-path local `n`); seven rows are
-open compiler codegen tie-breaks (x87 operand/stack order, register
+byte-exact with the documented C4700 dead-path local `n`; `Realize` closed by
+dropping the redundant grouping parentheses around the `combatValue` product,
+which pins the event-3007 call's scheduler tie-break to the reference order);
+six rows are open compiler codegen tie-breaks (x87 operand/stack order, register
 allocation, lazy callee-save placement, branch scheduling and inline-expansion
 choices), with every reference call, branch, field offset, string, event and
 handler present.
@@ -17,18 +19,18 @@ handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.69%**, Progress **96.69%**, Implemented **100.00% (50 / 50)** |
-| exact rows | **43 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 7 open rows listed below |
+| `reccmp --nolib` | Accuracy **96.72%**, Progress **96.72%**, Implemented **100.00% (50 / 50)** |
+| exact rows | **44 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 6 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **166 variables, 0 issues** (all module globals/strings MATCH, including the dead globals and strings) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ABORDAGE_LOADER` `0x1000a0c8`, `Entity` `0x1000a0ec`, `ABORDAGE_LOADER_IDF` `0x1000a17c` |
-| `.text` | ref **`0x8b3c`**, accepted/analysis **`0x8a52`** (-`0xea`; analysis parity equal) |
+| `.text` | ref **`0x8b3c`**, accepted/analysis **`0x8b22`** (-`0x1a`; analysis parity equal) |
 | `.rdata` | ref **`0xa98`**, accepted **`0xaa8`** (+`0x10`; constants/vtables block matches, analysis shifts by debug-directory entry) |
 | `.data` | ref virtual **`0x24ed8`**, accepted/analysis **`0x3738`**; module initialized strings/constants/globals block matches the reference byte-for-byte (`datacmp` 166/166), remaining size difference is CRT/library closure |
 | `.reloc` | ref **`0xd16`**, ours **`0x8e0`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x6 vs ref x14) + RTM `VC98\LIB`, `/ML`; Rich **`LIB-DIFF`** (verified benign discarded-TU/library closure: ref-only `0x0c1c7b` product 12 build 7291 = `AliasObj60` weak-alias objects x3; count diffs `0x10000` 63/50, `0xa1fe8` 81/65, `0xb20ff` 14/6, `0xe1c83` 17/16, `0x131f62` 7/5; see "Rich LIB-DIFF" below) |
 | target row | `tools/recon/targets.json`: `libs` `[]`; cflags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (without `/Ow` accuracy drops to 86.78; default `/O2` drops to 87.70) |
-| analysis parity | `.text 0x8a52 bytes on both sides` (`build_debug_vc6.py --target ABORDAGE_LOADER --skip-build`) |
+| analysis parity | `.text 0x8b22 bytes on both sides` (`build_debug_vc6.py --target ABORDAGE_LOADER --skip-build`) |
 | structure audit | module range `0x10001000..0x10003683`: **no** `code`, `unclassified`, `data` or padding spans inside the module code range (there are 0 spans below `0x10003683`); no strong structure-only start; all unexplained spans are CRT/library at/above `0x100037c0`. `blindspots`: `gap-unexplained: 1 (0 with non-padding bytes)`, 2 outside-IDA starts (0 strong: `0x1000497b`, `0x1000870f`), Ghidra 178 procedures / 177 same-start / 29 IDA-only / 0 Ghidra-only |
 
 ## Inventory and catalogue
@@ -74,8 +76,8 @@ markers.
 | 0x100011b0 | `InitFace` (fill 0x20-byte face) | `InitFace` | 75.00 |
 | 0x100011f0 | `ABORDAGE_LOADER::~ABORDAGE_LOADER` | `??1ABORDAGE_LOADER@@UAE@XZ` | 100 |
 | 0x10001230 | `ABORDAGE_LOADER::Init` (services, path, faces, nodes, loaders, event 2030) | `?Init@ABORDAGE_LOADER@@UAEKPAX@Z` | 98.33 |
-| 0x10001670 | `ABORDAGE_LOADER::Realize` (tick/fade, node placement, travel interpolation) | `?Realize@ABORDAGE_LOADER@@UAEKK@Z` | 68.09 |
-| 0x10001ab0 | `ABORDAGE_LOADER::f4` (check v73, textures, fade end, events 3007/0x0e/2030) | `?f4@ABORDAGE_LOADER@@UAEKKK@Z` | 98.39 |
+| 0x10001670 | `ABORDAGE_LOADER::Execute` (tick/fade, node placement, travel interpolation) | `?Execute@ABORDAGE_LOADER@@UAEKK@Z` | 68.09 |
+| 0x10001ab0 | `ABORDAGE_LOADER::Realize` (check v73, textures, fade end, events 3007/0x0e/2030) | `?Realize@ABORDAGE_LOADER@@UAEJKJ@Z` | 100 |
 | 0x10001e10 | `ABORDAGE_LOADER::ProcessMessage` (0x0e boarding setup, 0x17 v77) | `?ProcessMessage@ABORDAGE_LOADER@@UAEKPAUMESSAGE@@@Z` | 66.67 |
 | 0x10002010 | `ABORDAGE_LOADER::f5` stub | `?f5@ABORDAGE_LOADER@@UAEKKKK@Z` | 100 |
 | 0x10002020 | `ABORDAGE_LOADER_IDF` ctor | `??0ABORDAGE_LOADER_IDF@@QAE@XZ` | 100 |
@@ -241,25 +243,20 @@ module debt.
    argument push one instruction earlier, and the `width3`/`height3`
    multiply uses `fld [g_three]; fmul [scale]` instead of `fld [scale];
    fmul [g_three]`; every call, field store, node load and event matches.
-4. **`Realize` 68.09**: callee-saved `ebx/edi` are saved at entry instead of
+4. **`Execute` 68.09**: callee-saved `ebx/edi` are saved at entry instead of
    after the `active` guard; `m_world.state` is kept in `ebx` instead of
    `eax`/stack spill; x87 multiply operand order and FPU stack scheduling in
    the fade/geometry/CalcAngle argument block; ternary assignment to
    `angleOffset` uses the inverted branch form; all fade paths, node fields,
    camera event, travel math and entity writes are present.
-5. **`f4` 98.39**: `v73` receives the second argument (`b`) as in reference;
-   the only difference is the evaluation/push order of the event-3007 call
-   (`mov edx, vtable`, `push` and `repne scasb` for `"boarding"` length vs
-   reference pushing the ship pointer first and loading the `"boarding"`
-   length later).
-6. **`ProcessMessage` 66.67**: `edi` is popped early (ours does not keep a
+5. **`ProcessMessage` 66.67**: `edi` is popped early (ours does not keep a
    callee-saved register through the boarding arm), message-head source/
    command spill slot reuse, FPU scheduling for stop distance/position/sqrt
    and the `CalcAngle` arguments, and ternary `/` branch inversion; all four
    head fields copied, null guards, both switch arms (`0x0e` and `0x17`),
    event 2030/3007 calls, id lookups, `sqrt`, both `NormalizeAngle` calls and
    the `angleOffset` pi/zero selection match.
-7. **`ExtractToken` 55.10**: lazy callee-save placement (`ebp` pushed before
+6. **`ExtractToken` 55.10**: lazy callee-save placement (`ebp` pushed before
    the argument guards in ours, after them in reference), loop rotation/
    compare placement, and `ebx/ebp/edx` vs `ebp/edx` local roles; all three
    null guards, delimiter scan, NUL terminator and positive-remaining
