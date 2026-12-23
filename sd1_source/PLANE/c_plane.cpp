@@ -189,41 +189,38 @@ int PLANE::EvaluateOrders()
                         break;
                 }
             }
-            if (m_records[index].m_orderArg < 0)
-            {
-                if (m_records[index].m_order != 4)
-                    ChooseShipOrder(index);
-            }
-            else
+            int valid = 0;
+            if (m_records[index].m_orderArg >= 0)
             {
                 for (j = 0; j < m_count; ++j)
                 {
                     if (m_records[index].m_orderArg == m_records[j].m_id)
+                    {
+                        valid = 1;
                         break;
-                }
-                if (j >= m_count)
-                {
-                    if (m_records[index].m_order != 4)
-                        ChooseShipOrder(index);
+                    }
                 }
             }
+            if (!valid && m_records[index].m_order != 4)
+                ChooseShipOrder(index);
             if (m_records[index].m_order == 5)
             {
-                int targetId = m_records[index].m_orderArg;
-                if (targetId >= 0)
+                if (m_records[index].m_orderArg >= 0)
                 {
+                    int targetId = m_records[index].m_orderArg;
                     for (j = 0; j < m_count; ++j)
                     {
                         if (targetId == m_records[j].m_id)
                         {
-                            PLANE_ENTITY *entityA = (PLANE_ENTITY *)m_api->GetEntity(m_records[index].m_id);
+                            int shipId = m_records[index].m_id;
+                            PLANE_ENTITY *entityA = (PLANE_ENTITY *)m_api->GetEntity(shipId);
                             PLANE_ENTITY *entityB = (PLANE_ENTITY *)m_api->GetEntity(targetId);
                             float distance;
                             if (entityA && entityB)
                             {
                                 float deltaX = entityA->m_x - entityB->m_x;
                                 float deltaZ = entityA->m_z - entityB->m_z;
-                                distance = (float)sqrt(deltaX * deltaX + deltaZ * deltaZ);
+                                distance = sqrtf(deltaX * deltaX + deltaZ * deltaZ);
                             }
                             else
                             {

@@ -1,22 +1,22 @@
 # PLANE - naval projectile/ammo entity
 
-Status: **IN PROGRESS** (2026-12-22). First pass done: **43/43**
+Status: **IN PROGRESS** (2026-12-23). First pass done: **43/43**
 catalogued module bodies implemented and matched, `datacmp` 26 variables / 0
 issues, `verexp` empty, all four vtables 100%, PE audit clean in the module
-range. Thirty-three rows are raw-exact; `HandleCommand2000` is effective 100.00*
+range. Thirty-four rows are raw-exact; `HandleCommand2000` is effective 100.00*
 (raw 90.20, only temporary-register names differ in the switch case bodies).
-Nine rows remain compiler stack/scheduling/register tie-breaks, with every
+Eight rows remain compiler stack/scheduling/register tie-breaks, with every
 reference call, field store, constant and branch present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.68%**, Progress **93.68%**, Implemented 43/43 (9 rows effective below 100) |
+| `reccmp --nolib` | Accuracy **94.04%**, Progress **94.04%**, Implemented 43/43 (8 rows effective below 100) |
 | `datacmp --all` | 26 variables, 0 issues (real module data and dead reference data all MATCH) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | 4 tables, 100%: `0x1000a0b0` `PLANE_BASE`, `0x1000a0dc` `Entity`, `0x1000a100` `PLANE_IDF`, `0x1000a108` `PLANE` |
-| `.text` | ref `0x82bc`, accepted/analysis `0x8284` (accepted == analysis; `build_debug_vc6.py`: `.text 0x8284 bytes on both sides`) |
+| `.text` | ref `0x82bc`, accepted/analysis `0x8274` (accepted == analysis; `build_debug_vc6.py`: `.text 0x8274 bytes on both sides`) |
 | `.rdata` | ref `0x9ce`, accepted `0x95e`, analysis `0x96e` (debug-directory shift); module string/constant block matches bytes/order |
 | `.data` | ref `0x24b8`, accepted/analysis `0x2478`; module block `0x1000b030..0x1000b378` byte-identical |
 | `.reloc` | ref `0x8b8`, accepted/analysis `0x7d8` |
@@ -81,7 +81,6 @@ compiler allocation/order/scheduling. Exact per-row evidence from reccmp diffs:
 
 | address | row | function | observed difference (same behavior) |
 |---|---:|---|---|
-| 0x10001eb0 | 84.12 | `PLANE::EvaluateOrders` | record pointer biased at `+0x3CC` (`m_order`) instead of `+0x3D0` (`m_orderArg`); second order-search keeps an extra `cmp ecx,eax; jl` after match; FP `fstp` order (`fstp st(2)` vs store first). |
 | 0x10002200 | 77.03 | `PLANE::GetGroupRatio` | early `if (m_count<=0)` and `for` guard emit two `test/jle` tests (reference one); compiler swaps record-base/value stack slots (`+0x18`/`+0x1c`); compiler rotates target `while (*target>0)` to bottom-tested loop; sum temp `eax` vs `ecx`. |
 | 0x100022e0 | 80.87 | `PLANE::BuildTargeters` | first search loop keeps an extra rotated `cmp/jge` and compares memory operand direction (`cmp [eax],edx` vs `cmp edx,[eax]`); second loop reloads `value`/pointer temporaries in different order (`add esi,100` placement). |
 | 0x100023d0 | 81.67 | `PLANE::ChooseShipOrder` | same code with `ebp`/`ebx` roles swapped (ref `ebx=0` zero, `ebp=&m_currentId`; ours `ebp=0`, `ebx=&m_currentId`), shifting every offset/register in the body and direct-call epilogues. |
@@ -94,17 +93,17 @@ compiler allocation/order/scheduling. Exact per-row evidence from reccmp diffs:
 
 Rows at 100 include constructors/destructors and Entity stubs, every
 `PLANE_IDF` method, `PLANE::Init`, `PLANE::TickRecords`,
-`UpdateAmmoSelection`, `ProcessEngagements`, `UpdateShipEffects`, `Realize`,
-`GetFleetRatio`, `UpdateTactics`, `AddShip`, `IsOwnShip`,
-`PLANE_SHIP::GetSlot`, all four
-vtables and `CreateEntity`.
+`EvaluateOrders` (raw-exact with the `valid` flag, inner `targetId` scope,
+local `shipId`, and `sqrtf`), `UpdateAmmoSelection`, `ProcessEngagements`,
+`UpdateShipEffects`, `Realize`, `GetFleetRatio`, `UpdateTactics`, `AddShip`,
+`IsOwnShip`, `PLANE_SHIP::GetSlot`, all four vtables and `CreateEntity`.
 
 ## Missing CRT code closure restored (2026-12-18)
 
 The reference's discarded closure member(s) `__aulldiv` (`ulldiv.obj`), `__aullrem` (`ullrem.obj`), `__ftol` (`ftol.obj`) were missing from our
 `.text`. `tools/recon/targets.json` now passes the corresponding
 `/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
-changing module code. `.text` is now `0x8294` accepted/analysis vs ref
-`0x82bc`; the missing-member scan reports no reference code member absent from
-ours; imports are unchanged.
+changing module code. `.text` was `0x8294` at that stage (current sizes are in
+the table above); the missing-member scan reports no reference code member
+absent from ours; imports are unchanged.
 
