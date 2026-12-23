@@ -7,9 +7,9 @@
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 94.08% / Progress 94.08%**, Implemented **100.00% (50/50)**.
+- reccmp (nolib): **Accuracy 94.52% / Progress 94.52%**, Implemented **100.00% (50/50)**.
 - 40 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
-- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa442 bytes on both sides`.
+- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa452 bytes on both sides`.
 - datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
 - vtable: 4 vtables found, 100% match.
@@ -128,6 +128,29 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
   for the `len` guard copy, and schedules the `source` load before the
   `destination` clear (`mov ebp,[source]` vs `mov ecx,[source]` after
   `rep stosd`). All statements, guards, calls, branches and data match.
+
+## ResolveAt pass (2026-12-23)
+
+- Rechecked the reference body (`0x10004580`) and rebuilt the source shape:
+  the token extraction is inlined exactly like `ResolveIni` (`keyCursor` in
+  `EBP`, `strlen(marker)` scan, `remaining`/`len` split), the `$` expansion is
+  the reference `for` loop with `expandedValue[0]`/`expandedLength`
+  initialized outside the `if (iniValue)` guard, and the final
+  `marker = (const char *)(strlen(destination) + 1)` copy is shared with the
+  `marker` return value.
+- The loop is the reference rotated `while (1)` with `FindMarker(afterKey,
+  g_iniAtNextMarker)`, `if (!marker) break;`, and a loop-carried
+  `segmentStart`/`segmentResume` cursor. Keeping the branch-assigned
+  `segmentResume` alongside `afterKey` restores the reference `0x1008` frame in
+  our build; 61.57 -> 83.56 (overall Accuracy 94.08 -> 94.52).
+- Remaining differences are C2 register/slot choices: reference stores
+  `afterKey` at `[esp+0x10]` and its copy at `[esp+0x14]`, with `EBX` holding
+  `this`; ours also keeps both locals but assigns the two stack slots in the
+  opposite order and swaps the `expandedValue`/`destination` stack order, so
+  every array displacement differs by 0x400. The token `len` copy is `EAX` vs
+  the reference `EDX`, and the final `memcpy` length materializes `dec/inc`
+  instead of folding into the `not ecx` strlen expansion. All calls, guards,
+  branch targets and data references match.
 
 ## SelectIndex pass (2026-12-23)
 
@@ -274,7 +297,7 @@ Tried and reverted (did not improve instruction match):
 | 0x100040b0 | DT_TEXT::GetLink | 97.20% | `[edx+esi]` vs `[esi+edx]` operand order on tag/loop char |
 | 0x100042f0 | DT_PATH::DT_PATH | 100.00% | exact with literal backslash `strcat` |
 | 0x100043d0 | DT_PATH::ResolveIni | 91.76% | C2 register tie: import-target hoist into EBX (vs direct call + EBX strcat length), `len` guard copy EAX vs EDX, and prologue source-load scheduling |
-| 0x10004580 | DT_PATH::ResolveAt | 61.57% | register layout and `$` expansion loop ordering |
+| 0x10004580 | DT_PATH::ResolveAt | 83.56% | C2 slot/register tie: `afterKey`/`segmentResume` stack slots and `expandedValue`/`destination` stack order swapped (all array displacements +0x400), token `len` temp EAX vs EDX, final `memcpy` length `dec/inc` vs folded `not ecx` |
 
 ## Missing CRT code closure restored (2026-12-18)
 

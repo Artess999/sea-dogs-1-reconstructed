@@ -72,32 +72,6 @@ fail:
     return 0;
 }
 
-static const char *__fastcall ExtractToken(const char *src, char *dst, const char *delim)
-{
-    if (!src || !dst || !delim)
-        return 0;
-
-    int len = (int)strlen(src);
-    int remaining = len - 1;
-
-    if (len != 0)
-    {
-        char delimiter = *delim;
-        do
-        {
-            if (*src == delimiter)
-                break;
-            *dst++ = *src++;
-        } while (remaining--);
-    }
-
-    *dst = 0;
-
-    if (remaining > 0)
-        return src + 1;
-    return src;
-}
-
 DT_PATH::~DT_PATH()
 {
 }
@@ -189,26 +163,52 @@ const char *DT_PATH::ResolveAt(const char *app, char *source)
     char keyName[1024];
     memset(destination, 0, sizeof(destination));
     const char *segmentStart = source;
-    const char *markerPos = FindMarker(source, g_iniAtMarker);
-    const char *marker = markerPos;
-    const char *afterKey = 0;
-    const char *segmentResume = 0;
-    if (markerPos)
+    const char *marker = FindMarker(source, g_iniAtMarker);
+    const char *afterKey;
+    const char *segmentResume;
+    if (marker)
     {
         while (1)
         {
             strncat(destination, segmentStart, marker - segmentStart - 1);
-            afterKey = ExtractToken(marker, keyName, g_iniAtKeyDelim);
-            segmentResume = afterKey;
+            const char *keyCursor = marker;
+            if (keyCursor && keyName && g_iniAtKeyDelim)
+            {
+                int remaining = (int)strlen(marker);
+                int len = remaining;
+                char *dst = keyName;
+                --remaining;
+                if (len != 0)
+                {
+                    char delim = g_iniAtKeyDelim[0];
+                    while (1)
+                    {
+                        if (*keyCursor == delim)
+                            break;
+                        *dst++ = *keyCursor++;
+                        if (!remaining--)
+                            break;
+                    }
+                }
+                *dst = 0;
+                if (remaining > 0)
+                    ++keyCursor;
+                afterKey = keyCursor;
+                segmentResume = afterKey;
+            }
+            else
+            {
+                afterKey = 0;
+                segmentResume = afterKey;
+            }
             GetPrivateProfileStringA(app, keyName, &g_iniDefaultValues[4], iniValue, 0x400, m_ini);
             ResolveIni(iniValue);
             ResolveAt(app, iniValue);
-            unsigned int expandedLength = 0;
             expandedValue[0] = 0;
-            unsigned int charIndex = 0;
-            if (strlen(iniValue) != (unsigned int)-1)
+            unsigned int expandedLength = 0;
+            if (iniValue)
             {
-                do
+                for (unsigned int charIndex = 0; charIndex < strlen(iniValue) + 1; ++charIndex)
                 {
                     char ch = iniValue[charIndex];
                     if (ch == 36)
@@ -220,23 +220,22 @@ const char *DT_PATH::ResolveAt(const char *app, char *source)
                     {
                         expandedValue[expandedLength++] = ch;
                     }
-                    ++charIndex;
                     expandedValue[expandedLength] = 0;
-                } while (charIndex < strlen(iniValue) + 1);
+                }
+                strcpy(iniValue, expandedValue);
             }
-            strcpy(iniValue, expandedValue);
             strcat(destination, iniValue);
             marker = FindMarker(afterKey, g_iniAtNextMarker);
             if (!marker)
                 break;
-            segmentStart = segmentResume;
+            segmentStart = afterKey;
         }
         if (segmentResume)
             strcat(destination, segmentResume);
-        markerPos = (const char *)(strlen(destination) + 1);
-        memcpy(source, destination, (size_t)markerPos);
+        marker = (const char *)(strlen(destination) + 1);
+        memcpy(source, destination, (size_t)marker);
     }
-    return markerPos;
+    return marker;
 }
 
 char *DT_PATH::GetString(const char *app, const char *key)
