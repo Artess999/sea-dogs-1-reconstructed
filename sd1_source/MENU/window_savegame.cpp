@@ -726,13 +726,12 @@ void __fastcall SaveGameFileNameNotify(MenuTextPanel *panel, SaveGameWindow *win
 
     if (panel->m_blinkState)
     {
-        int activeLine = panel->m_activeLine;
         int widthFull;
         int widthPrefix;
-        strncpy(Destination, panel->m_lines[activeLine].start, panel->m_lines[activeLine].count);
+        strncpy(Destination, panel->m_lines[panel->m_activeLine].start, panel->m_lines[panel->m_activeLine].count);
         g_menuFont->MeasureText(panel->m_fontName, panel->m_fontSize, 1, Destination, &widthFull, 0);
-        int cursorIndex = panel->m_cursor - (int)(panel->m_lines[activeLine].start - panel->m_lines[0].start);
-        Destination[cursorIndex] = 0;
+        Destination[panel->m_cursor - (int)panel->m_lines[panel->m_activeLine].start + (int)panel->m_lines[0].start] =
+            0;
         g_menuFont->MeasureText(panel->m_fontName, panel->m_fontSize, 1, Destination, &widthPrefix, 0);
         int y = centerY - panel->m_fontSize / 2;
         int x = (int)((double)(widthPrefix - widthFull / 2)
