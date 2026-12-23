@@ -2412,6 +2412,8 @@ char g_pathPrefix[0x1000];
 char g_optionBackupSettings[1];
 // GLOBAL: MENU 0x1001edf4
 dword g_currentScreen;
+// GLOBAL: MENU 0x1001edf8
+char g_optionSettings[0xe4];
 // GLOBAL: MENU 0x1001eeec
 dword g_typeIconSurfaces;
 // GLOBAL: MENU 0x1001f2dc

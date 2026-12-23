@@ -286,10 +286,10 @@ void OptionsWindow::Show()
     DrawImageAt(m_screenSurface, m_backgroundSurface, 0, 0, 0);
     int device = ((ENGINE_CONFIG *)g_gameInfo)->ddrawDevice;
     int index;
-    if (device >= m_deviceCount)
-        index = 0;
-    else
+    if (device < m_deviceCount)
         index = device + 60;
+    else
+        index = 0;
     ((MenuButton *)m_slots[index].m_widget)->SetActive(1);
     g_optionFlags |= 4;
     g_vapi->ChangeMode(&g_optionSettings, 0);
