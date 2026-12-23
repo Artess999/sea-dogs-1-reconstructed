@@ -449,6 +449,7 @@ void SUN::LoadWeatherIni()
     int keyLength;
     for (;;)
     {
+        lineCursor = inputBuffer - 1;
         keyLength = 0;
         memset(inputBuffer, 0, sizeof(inputBuffer));
         while (1)
@@ -481,7 +482,6 @@ void SUN::LoadWeatherIni()
         }
         SetFilePointer(fileHandle, -1, NULL, FILE_CURRENT);
 
-        lineCursor = inputBuffer - 1;
         lineIndex = 0;
         while (1)
         {
@@ -492,9 +492,13 @@ void SUN::LoadWeatherIni()
             {
                 if (lineCursor[lineIndex] != '\n')
                 {
-                    while (ReadFile(fileHandle, &trailingChar, 1, &bytesRead, NULL) && bytesRead == 1
-                           && trailingChar != '\n')
-                        ;
+                    while (1)
+                    {
+                        if (ReadFile(fileHandle, &trailingChar, 1, &bytesRead, NULL) != 1)
+                            break;
+                        if (bytesRead != 1 || trailingChar == '\n')
+                            break;
+                    }
                 }
                 if (lineCursor[lineIndex] == '\n')
                     lineCursor[lineIndex - 1] = 0;

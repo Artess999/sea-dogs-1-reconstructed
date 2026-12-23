@@ -14,13 +14,13 @@ in our source.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **88.06%**, Progress **88.06%**, Implemented **13 / 13** (`function_count` 13) |
-| exact rows | **9 / 13** functions + **2 / 2** vtables at 100.00%; open: `f4` 49.30, `Realize` 60.55, `LoadWeatherIni` 79.02, `ProcessMessage` 55.86 |
+| `reccmp --nolib` | Accuracy **88.56%**, Progress **88.56%**, Implemented **13 / 13** (`function_count` 13) |
+| exact rows | **9 / 13** functions + **2 / 2** vtables at 100.00%; open: `f4` 49.30, `Realize` 60.55, `LoadWeatherIni` 85.59, `ProcessMessage` 55.86 |
 | `reccmp-datacmp --all --verbose` | **2 variables, 0 issues** (`g_funderTime`, `g_defaultTexture`, both MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **2 tables, 100%** (`0x1000a0c0` SUN, `0x1000a0e4` Entity; IDA merged the two adjacent 9-slot tables into one 18-slot listing) |
-| `build_debug_vc6.py` | `.text 0x86a0 bytes on both sides` |
-| `.text` | ref `0x8790`, accepted/analysis **`0x86a0`** (-0xf0) |
+| `build_debug_vc6.py` | `.text 0x8680 bytes on both sides` |
+| `.text` | ref `0x8790`, accepted/analysis **`0x8680`** (-0x110) |
 | `.rdata` | ref `0xab9`, accepted **`0xab9`** (equal), analysis `0xad9` (+0x20 debug directory) |
 | `.data` | ref `0x24a0`, accepted/analysis **`0x24a0`** (equal) |
 | `.reloc` | ref `0x8c6`, accepted/analysis **`0x8c6`** (equal) |
@@ -47,7 +47,7 @@ reachability; it is emitted by calling `strtoul` and matches 100%.
 | 0x100010c0 | 275 | `SUN::Init` | `?Init@SUN@@UAEKPAX@Z` | 100 |
 | 0x100011e0 | 3349 | `SUN::f4` - coordinator/sky/l_flare events, sun/moon quads, debug day string | `?f4@SUN@@UAEKKK@Z` | 49.30 |
 | 0x10001f00 | 183 | `SUN::Realize` - funder timer/event, time-of-day advance | `?Realize@SUN@@UAEKK@Z` | 60.55 |
-| 0x10001fc0 | 4523 | `SUN::LoadWeatherIni` - 64x4 textures, 31-key table, ini parse | `?LoadWeatherIni@SUN@@QAEXXZ` | 79.02 |
+| 0x10001fc0 | 4523 | `SUN::LoadWeatherIni` - 64x4 textures, 31-key table, ini parse | `?LoadWeatherIni@SUN@@QAEXXZ` | 85.59 |
 | 0x100031f0 | 267 | `SUN::UpdateWeather` - `sea_sector` check, coordinator flags 11 | `?UpdateWeather@SUN@@QAEXXZ` | 100 |
 | 0x10003300 | 768 | `SUN::ProcessMessage` - types 13/14 time/speed/flags | `?ProcessMessage@SUN@@UAEKPAUMESSAGE@@@Z` | 55.86 |
 | 0x10003a71 | 23 | CRT `strtoul` wrapper (`_strtoxl(...,1)`) | `_strtoul` | 100 |
@@ -236,31 +236,47 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
    register-allocation tie-break (the same source compiled with this VC6
    backend cannot be steered to `edi` by declaration order, local order or
    nested-if spelling; tried variants all produced `esi`).
-3. **`SUN::LoadWeatherIni` 79.02** (our function incl. jump table
-   `0x10001eb0..0x10003110` = 0x1260 = 4704 B; ref `0x10001fc0..0x100031f0` =
-   0x1230 = 4656 B; normalized harness 1154 ref instructions vs ours 1174).
-   All 31 keyword rows, all 31 cases 0..30, all 64x4 texture initialisations,
-   the first-line parse, whitespace/value/flush loops, CRLF terminating writes,
-   all RGB `strtoul` parsing (now through the shared `static inline
-   ParseWeatherColor` helper), all `strtod` calls and `CloseHandle` are
-   present. Differences:
-   - stack layout: our frame `0x59c`, key table at `0x30`, Buffer at `0x48c`
-     and String1 at `0x4ac` now match the reference. The remaining scalar slots
-     differ: reference has `hFile` at `0x1c`, the key index/temp at `0x18`
-     and `pLine` at `0x24`; ours keeps `hFile` at `0x18`, a temp at `0x20`
-     and `pLine` in `esi` (so the reference's `pLine` spill/reload slot is
-     absent and the key lookup's index temp lives at `0x24`). This shifts the
-     scalar moves and jump offsets throughout the function.
-   - key loop registers: the reference keeps the key index in `esi` and the
-     `keyNames` pointer in `edi`; our while-index loop keeps `keyNames` in a
-     stack temp and the index in `eax`/stack.
-   - value loop / parser: the reference holds `pLine = String1-1` in the stack
-     slot and reloads it into `esi` per iteration, with `lineIndex` in `edi`;
-     ours keeps `pLine` in `esi` and reconstructs the same base directly.
-     Cases 2/6/8 and 13/15 are expressed through `ParseWeatherColor`; the
-     reference's shared tail blocks are still laid out behind setup labels, so
-     the inlined case bodies and jump targets differ (no case or statement is
-     missing; avoiding `goto` spaghetti is per the style guide).
+3. **`SUN::LoadWeatherIni` 85.59** (our function incl. jump table
+   `0x10001eb0..0x10003110`; ref `0x10001fc0..0x100031f0`; code mnemonics now
+   agree at 0.9688 ratio). All 31 keyword rows, all 31 cases 0..30, all 64x4
+   texture initialisations, the first-line parse, whitespace/value/flush loops,
+   CRLF terminating writes, all RGB `strtoul` parsing (through the shared
+   `static inline ParseWeatherColor` helper), all `strtod` calls and
+   `CloseHandle` are present and functionally identical to the reference.
+   Source-shape fixes that recovered the alignment:
+   - the trailing flush loop is written with explicit
+     `ReadFile(...) != 1` / `bytesRead != 1 || trailingChar == '\n'` break
+     checks (`while (1)`), matching the reference's `cmp eax,1` and restoring
+     the `hFile`/`trailingChar` stack-slot order;
+   - `lineCursor = inputBuffer - 1` is hoisted to the top of the outer parse
+     loop, which makes the compiler keep the cursor in memory and lets key
+     length/index use registers again; the NUL write still goes through
+     `inputBuffer[keyLength - 1]`.
+   Remaining differences (no missing call, branch, switch arm or handler):
+   - stack layout: our frame `0x59c`, key table at `0x30`, indexBuffer at
+     `0x48c`, inputBuffer at `0x4ac`, `endPtr`/`bytesRead`/`keyIndex` and
+     `keyNames` match. The last three scalar slots are still rotated:
+     reference has `hFile` at `0x1c`, `trailingChar` at `0x23` (slot `0x20`),
+     `pLine` at `0x24`; ours has the temporary `inputBuffer-1` base at
+     `0x1c`, `hFile` at `0x20`, `trailingChar` at `0x27` (slot `0x24`).
+     That is a stack-slot density/interference ordering difference from C2.
+   - key read loop: the reference keeps `keyLength` in `esi`, `hFile` in
+     `edi` and addresses `inputBuffer` as `[esp+esi+0x4ac]`; ours keeps the
+     same loop control but strength-reduces the address to an `edi` induction
+     pointer and reloads `hFile` into `ecx` each iteration.
+   - key lookup loop: the reference has one shared compare block with
+     `keyIndex` in `esi` and the `keyNames` pointer in `edi`; ours peels the
+     first compare and uses `edi`/`esi` for index/pointer with stores after
+     the increment. Same CFG shape but register/loop-rotation tie-break.
+   - value loop: the reference reloads `pLine` into `esi` per iteration and
+     keeps `bytesRead` in `ecx`; ours reloads the `inputBuffer-1` base into
+     `eax`/`ecx` and compares the `bytesRead` slot. The `lineIndex` is in
+     `edi` on both sides and the flush loop now matches.
+   - the colour cases are inlined through `ParseWeatherColor`; our compiler
+     produces the two shared tails as B (case 2/13/15) and A (case 6/8),
+     whereas the reference has A after case 2 (cases 2/6/8) and B after
+     case 15 (cases 13/15). Same instruction content, different tail-merge
+     layout; avoiding `goto` spaghetti is per the style guide.
 4. **`SUN::ProcessMessage` 55.86** (ours `0x10003220..0x10003500` = 0x2e0 =
    736 B; ref 0x300 = 768 B; normalized harness 226 ref instructions vs ours
    218). All calls/branches match: `v60(-1)` + event slot `0xB8` on the
