@@ -38,14 +38,11 @@ int TWN_WINDOW::Create()
     m_offsetX = 0;
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
-    m_screenRect.left = (LONG)g_screenLeft;
-    m_screenRect.top = (LONG)g_screenTop;
-    m_screenRect.right = (LONG)g_screenRight;
-    m_screenRect.bottom = (LONG)g_screenBottom;
+    m_screenRect = *reinterpret_cast<RECT *>(&g_screenLeft);
     m_screenSurface = TWN_CreateSurface(&m_screenRect);
     m_backgroundSurface = TWN_CreateSurface(&m_screenRect);
     m_modal = 1;
-    g_townPath->GetRectKey(g_strMessageBox_2, g_strFonRect, m_frame, g_uiScaleX, g_uiScaleY);
+    g_townPath->GetRectKey(g_strMessageBox_2, g_strFonRect, reinterpret_cast<int *>(&m_frame), g_uiScaleX, g_uiScaleY);
     m_editControl = (TWN_TEXTPANEL *)TWN_CreateText(g_strMessageBox_3, g_strEditText, (int)m_backgroundSurface, 1,
                                                     (int)TWN_WindowEditNotify, (int)this, m_ui2d);
     TWN_CreateButton(g_strMessageBox_4, g_strLbYes, -1, 0, 0, 15, (int)TWN_WindowButtonNotify, (int)this,

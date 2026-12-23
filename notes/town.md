@@ -66,11 +66,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1865a bytes on both sides` |
-| reccmp Accuracy | **88.72%** |
-| reccmp Progress | **88.72%** |
+| reccmp Accuracy | **88.84%** |
+| reccmp Progress | **88.84%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 148 of 210 (62 rows below 100%, 46 below 70%) |
+| perfect function rows | 149 of 210 (61 rows below 100%, 46 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **861 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -874,3 +874,30 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `const char *__fastcall TWN_SplitToken(const char *, char *, const char *)`.
   No reference TOWN DLL/REA string mentions `TWN_SplitToken`; the semantic
   parameter and local names are retained.
+
+## `TWN_WINDOW::Create` exact match (2026-12-23)
+
+- REA IDA/Ghidra disassembly `0x10001730` (486 bytes) already matched the
+  reconstruction functionally (all statements, calls, handlers and returns
+  present); the 75.46% row was a source-shape and register-allocation residue.
+  Two earlier-block forms caused the downstream register swaps:
+  - `m_screenRect` is copied as a 16-byte struct from the contiguous
+    `g_screenLeft..g_screenBottom` block (`lea edi,[esi+0x44]; mov edx,edi; ...
+    [edx+0xc]`), not four member stores. Using
+    `m_screenRect = *reinterpret_cast<RECT *>(&g_screenLeft);` (the exact
+    `TWN_TRADE::Create` form) reproduces the reference loads and copy base.
+  - The `GetRectKey` output argument uses
+    `reinterpret_cast<int *>(&m_frame)` like the exact `TWN_TRADE::Create`
+    call site, restoring the reference `g_uiScaleY` -> `edx`,
+    `g_uiScaleX` -> `eax`, `lea ecx,[esi+0x998]` schedule.
+- With those forms VC6 keeps the `TWN_CreateText` return in `eax` until just
+  before the first `TWN_CreateButton` call and reproduces the reference
+  `m_ui2d`/slot register assignment across all five button calls, closing the
+  entire diff.
+- `TWN_WINDOW::Create` is now **100.00%**; re-measured TOWN Accuracy/Progress
+  **88.84% / 88.84%**, Implemented 210/210, perfect function rows 149/210,
+  `.text` parity `0x1865a`, `datacmp` 861/0, 10/10 vtables 100%, `verexp`
+  empty, `annotations_lint --strict` clean.
+- Naming recheck: decorated symbol `?Create@TWN_WINDOW@@UAEHXZ` confirms
+  `int __thiscall TWN_WINDOW::Create()`. No reference TOWN DLL/REA string
+  mentions `Create`; the canonical name is retained.
