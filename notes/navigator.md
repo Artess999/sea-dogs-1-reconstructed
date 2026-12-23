@@ -8,6 +8,28 @@ Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 - `datacmp` 363 variables / 0 issues, `verexp` empty
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
 
+## `NAVIGATOR::UpdateTargets` residue recheck (78.14%)
+
+Functional identity was rechecked against the REA IDA/Ghidra dumps for
+`0x100083c0` (IDA pseudocode and assembly): timer accumulation/clamps, the
+`a40`/`a84` event payloads and ordering, the uninitialised `idx` skip path,
+the current-target flag reset, both loop bounds, the four matrix/scale
+`__ftol` conversions, `out[1] = x1`, `CheckPoint(x0, y0, x1, y1, 32, 24, out)`
+and the `out[0]` visibility reset are all present and equivalent.
+
+The remaining difference is the C2 register-allocation decision at the second
+loop: the reference spills `cur` to the dead `delta` argument slot (reloading
+it from `[esp+30]` for x0/y0), keeps `idx` in `ebx` and gives `ebp` to the
+`this+0x73198` target base; ours keeps `cur` in `ebp`, gives `ebx` to the base
+and spills `idx`. Source-form checks around this tie (declaration/scope order,
+temporary/alias locals, `for`/`do`/`while` and continue rewrites, pointer vs
+direct indexing, `out[1]` placement, inline coordinate helpers, name-hash
+bucket orders, return/condition forms, flag sets, and `GetEntity` return type)
+all compiled to the same allocation under RTM 8168 and did not change the row.
+`notes/navigator.md` pass 25 has the earlier evidence; functional identity is
+complete, residue is this register tie only (`78.14%`, frame `0x20` vs ref
+`0x1c`).
+
 ## `NAVIGATOR::UpdateCompass` 78.34% -> 82.80%
 
 Functional identity was rechecked against the IDA/Ghidra dumps for
