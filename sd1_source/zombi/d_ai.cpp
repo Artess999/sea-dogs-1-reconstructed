@@ -62,7 +62,7 @@ int ZOMBI::ScanZombies()
     int turnLeft = 0;
     int turnRight = 0;
     int nearby = 0;
-    float dx, dz, forwardDistance;
+    float dx, dz;
     for (int zombieId = (int)m_api->FindEntityByName("zombi", 0); zombieId >= 0;
          zombieId = (int)m_api->SelectNextEntity())
     {
@@ -75,20 +75,21 @@ int ZOMBI::ScanZombies()
             {
                 dx = zombie->x - m_value[0];
                 dz = zombie->z - m_value[2];
-                forwardDistance = dx * sin(m_value[4]) + dz * cos(m_value[4]);
+                const float &forwardDistance = dx * sin(m_value[4]) + dz * cos(m_value[4]);
+                float lateralOffset = dx * cos(m_value[4]) - dz * sin(m_value[4]);
                 if (forwardDistance > 0.0f)
                 {
-                    if (fabs(dx * cos(m_value[4]) - dz * sin(m_value[4])) >= 0.25)
-                    {
-                        if (dx * cos(m_value[4]) - dz * sin(m_value[4]) < 0.0f)
-                            turnRight = 1;
-                        if (dx * cos(m_value[4]) - dz * sin(m_value[4]) > 0.0f)
-                            turnLeft = 1;
-                    }
-                    else
+                    if (fabs(lateralOffset) < 0.25)
                     {
                         blockedAhead = 1;
                         m_nearbyEntityId = zombieId;
+                    }
+                    else
+                    {
+                        if (lateralOffset < 0.0f)
+                            turnRight = 1;
+                        if (lateralOffset > 0.0f)
+                            turnLeft = 1;
                     }
                 }
             }
@@ -103,7 +104,7 @@ int ZOMBI::ScanMen()
     int turnLeft = 0;
     int turnRight = 0;
     int nearby = 0;
-    float dx, dz, forwardDistance;
+    float dx, dz;
     for (int manId = (int)m_api->FindEntityByName("man", 0); manId >= 0; manId = (int)m_api->SelectNextEntity())
     {
         if (manId != (int)m_id)
@@ -115,20 +116,21 @@ int ZOMBI::ScanMen()
             {
                 dx = man->x - m_value[0];
                 dz = man->z - m_value[2];
-                forwardDistance = dx * sin(m_value[4]) + dz * cos(m_value[4]);
+                const float &forwardDistance = dx * sin(m_value[4]) + dz * cos(m_value[4]);
+                float lateralOffset = dx * cos(m_value[4]) - dz * sin(m_value[4]);
                 if (forwardDistance > 0.0f)
                 {
-                    if (fabs(dx * cos(m_value[4]) - dz * sin(m_value[4])) >= 0.25)
-                    {
-                        if (dx * cos(m_value[4]) - dz * sin(m_value[4]) < 0.0f)
-                            turnRight = 1;
-                        if (dx * cos(m_value[4]) - dz * sin(m_value[4]) > 0.0f)
-                            turnLeft = 1;
-                    }
-                    else
+                    if (fabs(lateralOffset) < 0.25)
                     {
                         blockedAhead = 1;
                         m_nearbyEntityId = manId;
+                    }
+                    else
+                    {
+                        if (lateralOffset < 0.0f)
+                            turnRight = 1;
+                        if (lateralOffset > 0.0f)
+                            turnLeft = 1;
                     }
                 }
             }
