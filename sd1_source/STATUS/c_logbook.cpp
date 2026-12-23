@@ -79,11 +79,11 @@ void CLogBook::Init()
         strcpy(next->m_title, g_strPage1);
         strcpy(prev->m_title, g_strPage1_0);
 
-        g_path->GetValue(g_strSStuff_5, g_strKeyLoyal, m_textKeyName);
-        g_path->GetValue(g_strSStuff_6, g_strKeyNeutral, m_textNeutral);
-        g_path->GetValue(g_strSStuff_7, g_strKeyHostile, m_textHostile);
-        g_path->GetValue(g_strSStuff_8, g_strKeyAccepted, m_textAccepted);
-        g_path->GetValue(g_strSStuff_9, g_strKeyNotAccepted, m_textNotAccepted);
+        g_path->GetValue(g_strSStuff_5, g_strKeyLoyal, m_marqueText[MARQUE_LOYAL]);
+        g_path->GetValue(g_strSStuff_6, g_strKeyNeutral, m_marqueText[MARQUE_NEUTRAL]);
+        g_path->GetValue(g_strSStuff_7, g_strKeyHostile, m_marqueText[MARQUE_HOSTILE]);
+        g_path->GetValue(g_strSStuff_8, g_strKeyAccepted, m_marqueText[MARQUE_ACCEPTED]);
+        g_path->GetValue(g_strSStuff_9, g_strKeyNotAccepted, m_marqueText[MARQUE_NOT_ACCEPTED]);
 
         char buffer[256];
         for (int i = 0; i < 4; ++i)
@@ -334,14 +334,14 @@ dword CLogBook::Realize()
             dword *flags = g_player->m_pMarqueStates;
             if (flags)
             {
-                char *texts[5] = {m_textNeutral, m_textKeyName, m_textHostile, m_textAccepted, m_textNotAccepted};
                 for (int i = 0; i < 4; ++i)
                 {
                     if (i == 1)
                         continue;
+                    int state = flags[i];
                     STATUS_DrawText(g_uiFont, m_labels[i].m_fontName, m_labels[i].m_fontSize, m_canvasSurface,
                                     m_labels[i].m_x, m_labels[i].m_y, m_labels[i].m_flags, 0, m_labels[i].m_color,
-                                    texts[flags[i]]);
+                                    m_marqueText[state]);
                 }
             }
             m_rebuild = 0;

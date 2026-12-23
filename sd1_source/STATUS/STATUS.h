@@ -500,11 +500,17 @@ public:
     static void __fastcall ButtonCallback(CButton *b, CLogBook *Temp);
     static void __fastcall EditHelpCallback(CEdit *e, CLogBook *Temp);
 
-    char m_textNeutral[0x100];       // +0x060 .. +0x15F
-    char m_textKeyName[0x100];       // +0x160 .. +0x25F
-    char m_textHostile[0x100];       // +0x260 .. +0x35F
-    char m_textAccepted[0x100];      // +0x360 .. +0x45F
-    char m_textNotAccepted[0x100];   // +0x460 .. +0x55F
+    enum
+    {
+        MARQUE_NEUTRAL = 0,
+        MARQUE_LOYAL = 1,
+        MARQUE_HOSTILE = 2,
+        MARQUE_ACCEPTED = 3,
+        MARQUE_NOT_ACCEPTED = 4
+    };
+
+    // Indexed by the player's marque-state value (g_player->m_pMarqueStates).
+    char m_marqueText[5][0x100];     // +0x060 .. +0x55F
     STATUS_LABEL_DESC m_labels[4];   // +0x560 .. +0x0B2F
     STATUS_ITEM_DESC m_buttons[16];  // +0x0B30 .. +0x282F
     STATUS_ITEM_DESC m_titles[64];   // +0x2830 .. +0x9C2F
