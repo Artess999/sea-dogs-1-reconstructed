@@ -2,11 +2,11 @@
 
 Status: **IN PROGRESS** (2026-12-23). All **86/86** reccmp
 function rows are implemented (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **96.65%**, with `datacmp` **34 variables / 0 issues**,
+Accuracy/Progress is **96.93%**, with `datacmp` **34 variables / 0 issues**,
 empty `verexp`, all **9 vtables 100%**, and a clean PE missed-method audit
-(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 72 functions
-are raw 100% (76 effective including 4 reccmp-effective rows); the
-remaining 10 rows are compiler/source-shape residues (scheduling, x87 spill,
+(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 73 functions
+are raw 100% (77 effective including 4 reccmp-effective rows); the
+remaining 9 rows are compiler/source-shape residues (scheduling, x87 spill,
 register choice, block layout) with every branch, field offset, call, string
 and data byte present. The target remains IN PROGRESS until reccmp closure.
 
@@ -14,8 +14,8 @@ and data byte present. The target remains IN PROGRESS until reccmp closure.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.65%**, Progress **96.65%**, Implemented **100.00% (86 / 86)** |
-| exact rows | **72 / 86** functions raw 100%; 4 reccmp-effective (`SAIL::SAIL`, `SAIL::ProcessMessage`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **76 / 86** effective 100%; 9 / 9 vtables 100.00%; 10 open rows listed below |
+| `reccmp --nolib` | Accuracy **96.93%**, Progress **96.93%**, Implemented **100.00% (86 / 86)** |
+| exact rows | **73 / 86** functions raw 100%; 4 reccmp-effective (`SAIL::SAIL`, `SAIL::ProcessMessage`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **77 / 86** effective 100%; 9 / 9 vtables 100.00%; 9 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **34 variables, 0 issues** (tables, month names/date format, module strings, globals) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **9 tables, 100%**: `SAIL_BASE` `0x100100d0`, `Entity` `0x100100fc`, `SAIL` `0x10010124`, `SAIL_CLOTH` `0x1001023c`, `SAIL_MESH` `0x100102c0`, `SAIL_MESH_LOD0` `0x10010308`, `SAIL_MESH_LOD1` `0x10010370`, `SAIL_MESH_LOD1_LOW` `0x100103a4`, `ifstream` `0x100108ac` |
@@ -190,13 +190,12 @@ documented (not marked) in `reccmp/annotations/SAIL.cpp`; `blindspots` reports
 
 ## Residual rows (no missing statement / handler / body)
 
-`reccmp --nolib` reports 86 function rows, 72 raw 100% (76 effective
+`reccmp --nolib` reports 86 function rows, 73 raw 100% (77 effective
 including the 4 reccmp-effective rows); remaining compiler/source-shape
 differences:
 
 | reference | row | match |
 |---|---|---|
-| `0x10001000` | `SAIL_BASE::SAIL_BASE` | 75.68% |
 | `0x10001ce0` | `SAIL::Execute` | 71.31% |
 | `0x10003870` | `SAIL_MESH::BuildVertex` | 59.94% |
 | `0x10003c80` | `SAIL_MESH::ApplyColors` | 68.42% |
@@ -214,10 +213,9 @@ Representative causes (all resolved to the same logic as `ref/`):
   survivor order; the catalogue uses the names in the final analysis PDB,
   which keeps all 9 vtables at 100% and Implemented at 86/86.
 - `CreateEntity`/`SAIL_BASE::SAIL_BASE`: the split constructor makes
-  `CreateEntity` exact; `SAIL_BASE::SAIL_BASE` still differs only in
-  register allocation (`ebx` zero register, vtable-store scheduling, stack
-  slot layout) and inlined constructor ordering; the reference emits the
-  same field values and order.
+  `CreateEntity` exact; `SAIL_BASE::SAIL_BASE` matches 100.00% after zeroing
+  `unk_104` with `memset` (the reference forms `lea ecx, [edx+0x104]` and
+  stores through it before setting the `m_value` dword count).
 - `SAIL::ApplyColors` (both LODs): same three float products, conversions and
   loop; VC6 spills two intermediates on the reference, while our build folds
   the first conversion before forming the others (x87 scheduling residue).

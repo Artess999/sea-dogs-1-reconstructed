@@ -89,9 +89,7 @@ int SAIL_PLAYER::ConsumeItem(char *name, int count)
 SAIL_BASE::SAIL_BASE()
 {
     memset(m_matrix, 0, sizeof(m_matrix));
-    unk_104[0] = 0;
-    unk_104[1] = 0;
-    unk_104[2] = 0;
+    memset(unk_104, 0, sizeof(unk_104));
     memset(m_value, 0, sizeof(m_value));
     unk_18 = 1;
     m_context = (void *)-1;
