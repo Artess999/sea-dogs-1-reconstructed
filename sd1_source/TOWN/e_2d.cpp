@@ -850,21 +850,18 @@ void TWN_UI_MANAGER::UiBringToFront(int index)
     void *target = this->widgets[index];
     if (!static_cast<TWN_WINDOW_BASE *>(target)->m_canBringToFront)
         return;
-    int i;
-    for (i = 0; i < this->count; ++i)
+    for (int i = 0; i < this->count; ++i)
     {
         if (this->widgets[i] == target)
-            break;
+        {
+            for (int j = i - 1; j >= 0; --j)
+                this->widgets[j + 1] = this->widgets[j];
+            this->widgets[0] = target;
+            return;
+        }
     }
-    if (i >= this->count)
-    {
-        this->active = 0;
-        this->pressed = 0;
-        return;
-    }
-    for (int j = i - 1; j >= 0; --j)
-        this->widgets[j + 1] = this->widgets[j];
-    this->widgets[0] = target;
+    this->active = 0;
+    this->pressed = 0;
 }
 
 int TWN_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)

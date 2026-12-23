@@ -617,3 +617,26 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `?LoadCannons@TWN_DATA@@QAEHXZ` confirms
   `int __thiscall TWN_DATA::LoadCannons()`. No reference DLL/REA string
   mentions `LoadCannons`.
+
+## `TWN_UI_MANAGER::UiBringToFront` exact match (2026-12-23)
+
+- REA IDA disassembly `0x10011eb0` is byte-identical to MAP
+  `MAP_UI_MANAGER::UiBringToFront` (`0x100117b0`, already 100.00%): the
+  found-index branch jumps directly to the shift loop and the exhausted path
+  falls through to the `active`/`pressed` zero stores before the shared
+  epilogue. Our break-based scan plus a post-loop `if (i >= count)` check made
+  VC6 emit a second `cmp eax, esi; jl`, scheduled `test eax, eax` between the
+  `push esi`/`push edi` pair, and split the epilogue (`pop edi` before the
+  zero stores).
+- Rewriting the scan in `e_2d.cpp` with the nested-if/return form shared by
+  MAP (shift and `widgets[0] = target;` inside the match branch, zero stores
+  after the loop) restores the reference instruction sequence and both branch
+  layouts.
+- `TWN_UI_MANAGER::UiBringToFront` is now **100.00%**; re-measured TOWN
+  Accuracy/Progress **87.73% / 87.73%**, Implemented 210/210, `.text` parity
+  `0x1866a`, `datacmp` 860/0, 10/10 vtables 100%, `verexp` empty, annotation
+  lint clean.
+- Naming recheck: decorated symbol `?UiBringToFront@TWN_UI_MANAGER@@QAEXH@Z`
+  confirms `void __thiscall TWN_UI_MANAGER::UiBringToFront(int)`. No reference
+  DLL/REA string mentions `UiBringToFront` or the `index` parameter; the
+  semantic name is retained (same conclusion as the MAP and RANSACK rows).
