@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-23). **78/78** function rows implemented and
 matched (`Implemented == function_count`), all module bodies present in the
 catalogue, `datacmp` 223 variables / 0 issues, `verexp` empty, all **5/5
 vtables 100%**, missed-method audit clean/documented, `.text` accepted ==
-analysis (`0xbe10`). **69 of 78** function rows are exact (100.00%); 9 rows
+analysis (`0xbe10`). **70 of 78** function rows are exact (100.00%); 8 rows
 remain compiler register/scheduling/FP tie-breaks. Raw pointer arithmetic in
 game code was removed in the second pass; `Layout` removed its goto flow,
 while `InputChar` uses standard cleanup `goto done` exits to the shared
@@ -15,7 +15,7 @@ labels.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.72%**, Progress **94.72%**, Implemented **78/78** (69 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **95.15%**, Progress **95.15%**, Implemented **78/78** (70 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -96,9 +96,13 @@ Key layout facts verified against `ref`:
   `m_colB`, `m_colA`, `m_state`, `m_fade`, `m_baseAlpha`). This reproduces the
   reference instruction sequence and register allocation exactly (the old
   loop form left face stores looped and `clientSize` zeroing extra).
-- `INTRODUCTION::ProcessMessage`: type 14 copies `length` at `+0x10` from
-  payload `+0x14` into `m_recordName`; type 23 calls service `v46(0x205,5,0,
-  "sll",strlen("Main")+1,"Main",2,600)` then API `v77(2,0)`.
+- `INTRODUCTION::ProcessMessage` `0x10002210` is exact (100.00%): the
+  `head.type` dispatch is a `switch` with cases 14/23 and `break` out to the
+  shared `return 1` (rather than an early `return 1` in case 23); type 14
+  copies `length` at `+0x10` from payload `+0x14` into `m_recordName`; type 23
+  calls service `v46(0x205,5,0,"sll",strlen("Main")+1,"Main",2,600)` then API
+  `v77(2,0)`. The shared return lets VC6 shrink-wrap the `esi`/`edi` saves into
+  the non-null block and match the reference push/pop layout exactly.
 - `INTRODUCTION::f5`: `0x100` with `b == 0x1b || b == 0x20` falls through
   `0x202` (state -1, elapsed 0, `v46(0x22,0,2,0)`, `v77(2,0)`); `0x20A`
   computes `m_scroll += delta * 0.0083333338 * lineHeight * -0.5` using
@@ -229,7 +233,7 @@ Key layout facts verified against `ref`:
 
 All module bodies are implemented and all functional controls/calls/field
 accesses are present; `Implemented 78/78`. The remaining rows mismatch on VC6
-instruction/register/stack placement. The 9 non-exact rows:
+instruction/register/stack placement. The 8 non-exact rows:
 
 - `BlendSurfaces` 25.64% - the reference's short 16-bit `setz/neg/and` masks
   compile to a longer branchless mask sequence from the typed source; register
@@ -248,8 +252,6 @@ instruction/register/stack placement. The 9 non-exact rows:
   extraction loop register allocation differ; parse/recurse logic matches.
 - `LoadRecord` 58.63% - local IDF/RECT slot layout shifted by 4 bytes from an
   extra compiled temp, register roles and FP cast order differ.
-- `ProcessMessage` 66.18% - equal code with `je`/`jne` branch layout swapped
-  around type 14/23 and esi/edi push shrink-wrapping; all three paths match.
 - `LoadConfig` **88.50%** - the four `m_rectA` edges now multiply the
   `m_size` int in single precision in reference evaluation order
   (`left`, `right`, `top`, `bottom`), removing the 8-byte double temporary
