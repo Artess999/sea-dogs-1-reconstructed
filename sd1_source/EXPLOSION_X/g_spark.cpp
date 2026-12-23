@@ -1,10 +1,10 @@
 #include <windows.h>
-#include "vec3.h"
+#include "cvector.h"
 #include <stdlib.h>
 #include <math.h>
 #include "EXPLOSION_X.h"
 
-dword EXPLOSION_X_SPARK::Init(VAPI *api, long ownerId, long texture, VEC3 *origin, dword effectHandle)
+dword EXPLOSION_X_SPARK::Init(VAPI *api, long ownerId, long texture, CVECTOR *origin, dword effectHandle)
 {
     m_effectHandle = effectHandle;
     m_api = api;

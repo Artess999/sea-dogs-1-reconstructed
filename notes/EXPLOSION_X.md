@@ -63,7 +63,7 @@ CRT `LIBRARY` markers.
 | 0x10001140 | base `f4` (`mov eax,1; ret 8`) | `?f4@EXPLOSION_X_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | `EXPLOSION_X_GROUP` ctor (vptr + active=0) | `??0EXPLOSION_X_GROUP@@QAE@XZ` | 100 |
 | 0x10001160 | group scalar deleting dtor | `??_EEXPLOSION_X_GROUP@@UAEPAXI@Z` | 100 |
-| 0x10001180 | group `Activate` (64 sparks, `"fountain"`, random registry texture) | `?Activate@EXPLOSION_X_GROUP@@QAEXPAVVAPI@@PAVEXPLOSION_X_REGISTRY@@PAUEXPLOSION_X_VEC3@@@Z` | raw 0.9730 / effective 100* |
+| 0x10001180 | group `Activate` (64 sparks, `"fountain"`, random registry texture) | `?Activate@EXPLOSION_X_GROUP@@QAEXPAVVAPI@@PAVEXPLOSION_X_REGISTRY@@PAUCVECTOR@@@Z` | raw 0.9730 / effective 100* |
 | 0x100011e0 | group `Update(dt)` over 64 sparks | `?Update@EXPLOSION_X_GROUP@@QAEXM@Z` | 100 |
 | 0x10001230 | group `Draw()` over 64 sparks | `?Draw@EXPLOSION_X_GROUP@@QAEXXZ` | 100 |
 | 0x10001260 | `CreateEntity` - `new 0x168`, base ctor, derived vptr, zero array/count | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
@@ -93,7 +93,7 @@ CRT `LIBRARY` markers.
 | 0x10001ca0 | registry scalar deleting dtor (release handles via v08) | `??_GEXPLOSION_X_REGISTRY@@UAEPAXI@Z` | 100 |
 | 0x10001cf0 | registry plain dtor (atexit target) | `??1EXPLOSION_X_REGISTRY@@UAE@XZ` | 100 |
 | 0x10001d20 | registry `EnsureTextures(api)` (five `particleN.cff` via v06, release rollback) | `?EnsureTextures@EXPLOSION_X_REGISTRY@@QAEDPAVVAPI@@@Z` | 100 |
-| 0x10001da0 | spark `Init` (position jitter, launch velocity, optional manager Add, 0..8s timer) | `?Init@EXPLOSION_X_SPARK@@QAEKPAVVAPI@@JJPAUEXPLOSION_X_VEC3@@K@Z` | 100 |
+| 0x10001da0 | spark `Init` (position jitter, launch velocity, optional manager Add, 0..8s timer) | `?Init@EXPLOSION_X_SPARK@@QAEKPAVVAPI@@JJPAUCVECTOR@@K@Z` | 100 |
 | 0x10001f70 | spark `Update(dt)` (gravity integration, expiry event/cleanup) | `?Update@EXPLOSION_X_SPARK@@QAEXM@Z` | 100 |
 | 0x100020d0 | spark `Draw()` (service v36 pos/angles + v14 texture) | `?Draw@EXPLOSION_X_SPARK@@QAEXXZ` | 100 |
 
@@ -237,3 +237,7 @@ reference `jl` branch, the `this`/index `ebx`/`esi` callee-saved roles, the
 - Build config only: `tools/recon/targets.json` EXPLOSION_X `cflags:
   ["/Ob2"]`; no byte patches, no `__FILE__`/`__LINE__`, no Cyrillic, strings
   match reference bytes.
+
+- The explosion message, spark origin and group activation vectors use the
+  original common `CVECTOR` (`COMMON_H/cvector.h`); the closed target stays at
+  Accuracy 100.00%, Progress 100.00%, Implemented 46/46.

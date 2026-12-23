@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "vec3.h"
+#include "cvector.h"
 #include <stdlib.h>
 #include <string.h>
 #include "EXPLOSION_X.h"
@@ -46,7 +46,7 @@ dword EXPLOSION_X::ProcessMessage(LPBYTE pData)
     if (head.type == 0x0E)
     {
         EXPLOSION_X_MSG *msg = (EXPLOSION_X_MSG *)pData;
-        VEC3 origin = msg->pos;
+        CVECTOR origin = msg->pos;
 
         if (((MESSAGE_CURSOR *)pData)->payload.word.word0 != 0x0C)
             return 0;

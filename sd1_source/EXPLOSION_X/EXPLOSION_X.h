@@ -2,7 +2,7 @@
 #define _EXPLOSION_X_H_
 
 #include "d_types.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -29,7 +29,7 @@ struct EXPLOSION_X_MSG
 {
     MESSAGE_HEAD head;  // +0x00
     dword reserved;     // +0x10
-    VEC3 pos;           // +0x14
+    CVECTOR pos;        // +0x14
 };
 
 class EXPLOSION_X_BASE : public Entity
@@ -63,7 +63,7 @@ public:
 // One of the 64 sparks inside a group (0x6C bytes).
 struct EXPLOSION_X_SPARK
 {
-    dword Init(VAPI *api, long ownerId, long texture, VEC3 *origin, dword effectHandle);
+    dword Init(VAPI *api, long ownerId, long texture, CVECTOR *origin, dword effectHandle);
     void Update(float dt);
     void Draw();
 
@@ -110,7 +110,7 @@ public:
     {
     }
 
-    void Activate(VAPI *api, EXPLOSION_X_REGISTRY *registry, VEC3 *origin);
+    void Activate(VAPI *api, EXPLOSION_X_REGISTRY *registry, CVECTOR *origin);
     void Update(float dt);
     void Draw();
 

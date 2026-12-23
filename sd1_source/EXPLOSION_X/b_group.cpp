@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "vec3.h"
+#include "cvector.h"
 #include <stdlib.h>
 #include <math.h>
 #include "EXPLOSION_X.h"
@@ -9,7 +9,7 @@ EXPLOSION_X_GROUP::EXPLOSION_X_GROUP()
     m_active = 0;
 }
 
-void EXPLOSION_X_GROUP::Activate(VAPI *api, EXPLOSION_X_REGISTRY *registry, VEC3 *origin)
+void EXPLOSION_X_GROUP::Activate(VAPI *api, EXPLOSION_X_REGISTRY *registry, CVECTOR *origin)
 {
     m_active = 1;
     dword effectHandle = api->FindEntityByName((char *)"fountain", (char *)0);
