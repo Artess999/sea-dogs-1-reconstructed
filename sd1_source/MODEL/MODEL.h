@@ -2,7 +2,7 @@
 #define _MODEL_H_
 
 #include "d_types.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -30,7 +30,7 @@ public:
     virtual long Realize(dword, long);
     virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(dword posX, dword posY, dword posZ, dword dirX, dword dirY, dword dirZ);
+    virtual dword SetAllValues(float posX, float posY, float posZ, float dirX, float dirY, float dirZ);
 
     dword m_id;          // +0x004
     dword unk_08;        // +0x008
@@ -50,8 +50,8 @@ public:
     float m_radius;      // +0x134
     dword unk_138;       // +0x138
     dword unk_13C;       // +0x13C
-    VEC3_UNION m_pos;    // +0x140 .. +0x14B
-    VEC3_UNION m_dir;    // +0x14C .. +0x157
+    CVECTOR m_pos;       // +0x140 .. +0x14B
+    CVECTOR m_dir;       // +0x14C .. +0x157
     void *m_api;         // +0x158
     SERVICE *m_service;  // +0x15C
 };

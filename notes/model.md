@@ -147,3 +147,7 @@ With the cursor and `/Ow` the register allocation is identical (`message` in
 rebuild can pick another public name for a folded body, so re-check
 `dumpbin`-visible publics (or the report rows) after any source change that
 reorders COMDATs.
+
+- All vectors use the original common `CVECTOR` (`COMMON_H/cvector.h`);
+  `SetAllValues` takes float parameters with direct `x/y/z` stores and
+  `SetValue` indexes `v[3]`.

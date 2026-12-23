@@ -17,20 +17,20 @@ dword MODEL_BASE::Init(void *api)
     return 1;
 }
 
-dword MODEL_BASE::SetAllValues(dword posX, dword posY, dword posZ, dword dirX, dword dirY, dword dirZ)
+dword MODEL_BASE::SetAllValues(float posX, float posY, float posZ, float dirX, float dirY, float dirZ)
 {
-    m_pos.bits[0] = posX;
-    m_pos.bits[1] = posY;
-    m_pos.bits[2] = posZ;
-    m_dir.bits[0] = dirX;
-    m_dir.bits[1] = dirY;
-    m_dir.bits[2] = dirZ;
+    m_pos.x = posX;
+    m_pos.y = posY;
+    m_pos.z = posZ;
+    m_dir.x = dirX;
+    m_dir.y = dirY;
+    m_dir.z = dirZ;
     return 1;
 }
 
 dword MODEL_BASE::SetValue(dword index, float value)
 {
-    m_pos.f[index] = value;
+    m_pos.v[index] = value;
     return 1;
 }
 
