@@ -87,13 +87,12 @@ dword MenuEntity::Init(void *api)
     g_primarySurface = (dword)-1;
     m_cursorImage = (dword)-1;
 
-    dword screenSize[2];
+    int screenSize[2];
     g_vapi->GetScreenSize(screenSize);
 
-    g_screenRect.left = 0;
-    g_screenRect.top = 0;
-    g_screenRect.right = (LONG)screenSize[0];
-    g_screenRect.bottom = (LONG)screenSize[1];
+    memset(&g_screenRect, 0, sizeof(RECT));
+    g_screenRect.right = screenSize[0];
+    g_screenRect.bottom = screenSize[1];
 
     g_primarySurface = (dword)CreateTrackedSurface(&g_screenRect);
     if ((int)g_primarySurface < 0)
@@ -107,9 +106,8 @@ dword MenuEntity::Init(void *api)
     SetHelperSurface(g_primarySurface);
 
     g_gameInfo = g_vapi->GetGameConfig();
-    ENGINE_CONFIG *gameInfo = reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo);
-    const char *language = gameInfo->language;
-    if (!gameInfo)
+    const char *language = reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo)->language;
+    if (!g_gameInfo)
         language = g_strEnglish;
     strcpy(g_currentLanguage, language);
 
@@ -121,7 +119,7 @@ dword MenuEntity::Init(void *api)
         return 0;
     }
 
-    g_menuPath = new MenuPath(Buffer, g_menuExtraDir, gameInfo->language);
+    g_menuPath = new MenuPath(Buffer, g_menuExtraDir, reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo)->language);
     g_menuPath->ReadKey(g_strCommon, g_strPath, g_pathPrefix);
     m_cursorImage = (dword)LoadImageCached(g_menuPath->GetKey(g_strCommon_2, g_strCursor), g_pathPrefix);
 
@@ -167,8 +165,7 @@ dword MenuEntity::Init(void *api)
     for (int i = 0; i < 3; ++i)
     {
         sprintf(Buffer, g_strScrollPolzunD, i);
-        const char *sliderName = g_menuPath->GetKey(g_strCommon_5, Buffer);
-        g_sliderImages[i] = (dword)LoadImageCached(sliderName, g_pathPrefix);
+        g_sliderImages[i] = (dword)LoadImageCached(g_menuPath->GetKey(g_strCommon_5, Buffer), g_pathPrefix);
     }
 
     g_vapi->SetupCursor(1, 0);

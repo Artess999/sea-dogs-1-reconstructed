@@ -47,14 +47,14 @@ dword g_dragOffsetY = 3000;
 dword g_helperTargetSurface = 0xFFFFFFFF;
 
 dword g_primarySurface = 0;
-dword g_unusedSurface = 0;
 dword g_scrollUpNormal = 0;
 dword g_scrollUpHot = 0;
 dword g_scrollUpDown = 0;
 dword g_scrollDownNormal = 0;
 dword g_scrollDownHot = 0;
 dword g_scrollDownDown = 0;
-dword g_sliderImages[3];
+dword g_sliderImages[3] = {0, 0, 0};
+dword g_unusedSurface = 0;
 void *g_gameInfo = 0;
 float g_uiScaleX = 0.0f;
 float g_uiScaleY = 0.0f;
