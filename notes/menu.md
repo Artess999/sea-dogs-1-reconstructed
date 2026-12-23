@@ -5,16 +5,16 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **88.65%**, Progress **88.65%**:
-**169 of 241** function rows are exact (100.00%); the remaining 72 rows
+`reccmp --nolib` reports Accuracy **88.74%**, Progress **88.74%**:
+**170 of 241** function rows are exact (100.00%); the remaining 71 rows
 are open codegen/source-form residues (49 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **88.65%**, Progress **88.65%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **169 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **88.74%**, Progress **88.74%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **170 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
@@ -187,3 +187,5 @@ Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` f
 `MenuEntity::Realize` 77.42 -> 96.97 (2026-12-23): functional identity checked against REA IDA disassembly `0x10006280` (same `GetMenuCursorPos`, `g_vapi->GetCameraSlotByIndex`, `MenuUiManager::Update` and `g_api2d->DrawSpriteBlend` calls/fields/return paths). The reference keeps an EBP frame even though MENU is built with `/Oy`; adding a scoped `#pragma optimize("y", off)` around `Realize` (mirroring the `TOWN::Realize`/`SEA::Realize` precedents) reproduces the full frame, branch and call shape. Residue: after `MenuUiManager::Update`, the reference runs `rdtsc` + `mov [ebp+0xc], eax`; the source has no statement for it under the no-inline-assembly/intrinsics rule, so the 2-instruction timing read is omitted and `Realize` stays at 96.97%. Re-measured Accuracy/Progress **88.55%**, 241/241 implemented, **168/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18f02`.
 
 `MenuPath::GetKey` 77.36 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x1000f520`, which is structurally identical to `MenuPath::ReadKey` (`0x1000f410`) except for the return/copy tail. Mirror the verified ReadKey source shape: wrap the expansion loop and `strcpy(value, expanded)` in `if (value) { ... }` and return `value` at the end (instead of the early `if (!value) return 0;`), use the `strlen(value) + 1 != 0` guard with the `do/while` tail (instead of `strlen(value) != (unsigned)-1`), and zero `expanded[out]` inside both the `$` and `else` branches. VC6 then keeps `this` in `ebp`, spills the loop index `edx` to `[esp+0x10]`, and emits the reference inlined `strcat`/`strcpy` and branch layout. Re-measured Accuracy/Progress **88.65%**, 241/241 implemented, **169/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18f12`.
+
+`MenuButton::Process` 76.87 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x1000e050` and Ghidra pseudocode (`1000E050.c`). The reference lays out switch bodies `514, 513, 512, 275` (descending case order), so reordering the source cases aligns the jump-table targets and body addresses. Case 275 computes the quotient once and the remainder as `dragOffset - steps * stepSize` (a second `%` emits a second `idiv`), with the `steps > 0` branch first so `jle` targets the zero path. Case 512 uses the `if (m_dragging) ... else ...` hover calculation with ternary `inside ? 1 : 0` normalization, and `if (hover == 1 && !(m_flags & 2)) hover = 0;` gives the reference `test byte [esi+28h],2` / `xor` form. Re-measured Accuracy/Progress **88.74%**, 241/241 implemented, **170/241** exact function rows; method_queue refresh drops the row from the queue.

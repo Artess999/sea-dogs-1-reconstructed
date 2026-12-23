@@ -162,53 +162,15 @@ int MenuButton::Process(POINT *pt, int event, int wParam, int lParam)
 
     switch (event)
     {
-        case 275:
-            if (m_state != 3)
+        case 514:
+            if (::PtInRect(&m_rect, *pt) && m_dragging)
             {
-                BOOL inside = ::PtInRect(&m_rect, *pt);
-                int dragOffset = m_dragOffset;
-                int stepSize = m_stepSize;
-                int steps = dragOffset / stepSize;
-                m_dragStep = steps;
-                if (steps <= 0)
-                    m_dragStep = 0;
-                else
-                    m_dragOffset = dragOffset % stepSize;
-                int remainingOffset = m_dragOffset;
-                if (remainingOffset == -300)
-                    m_dragStep = 1;
-                if (inside)
-                {
-                    m_dragAccumulator += wParam;
-                    m_dragOffset = wParam + remainingOffset;
-                }
-                Update();
-                m_dragStep = 0;
-            }
-            return 0;
-
-        case 512:
-        {
-            BOOL inside = ::PtInRect(&m_rect, *pt);
-            int hover;
-            if (m_dragging)
-                hover = (inside ? 1 : 0) + 1;
-            else
-                hover = inside ? 1 : 0;
-            if (m_state != 3 && hover != m_state)
-            {
-                if (hover == 1)
-                    hover = (m_flags & 2) != 0;
-                m_state = hover;
+                m_clickCode = 1;
                 Update();
             }
-            if (!m_dragging)
-                return 0;
-            if (m_state != 2 && m_state != 1)
-                return 0;
-            Update();
+            Process(pt, 512, wParam, lParam);
+            m_dragging = 0;
             return 0;
-        }
 
         case 513:
             if (m_state == 3)
@@ -228,14 +190,52 @@ int MenuButton::Process(POINT *pt, int event, int wParam, int lParam)
             Process(pt, 512, wParam, lParam);
             return 1;
 
-        case 514:
-            if (::PtInRect(&m_rect, *pt) && m_dragging)
+        case 512:
+        {
+            BOOL inside = ::PtInRect(&m_rect, *pt);
+            int hover;
+            if (m_dragging)
+                hover = (inside ? 1 : 0) + 1;
+            else
+                hover = inside ? 1 : 0;
+            if (m_state != 3 && hover != m_state)
             {
-                m_clickCode = 1;
+                if (hover == 1 && !(m_flags & 2))
+                    hover = 0;
+                m_state = hover;
                 Update();
             }
-            Process(pt, 512, wParam, lParam);
-            m_dragging = 0;
+            if (!m_dragging)
+                return 0;
+            if (m_state != 2 && m_state != 1)
+                return 0;
+            Update();
+            return 0;
+        }
+
+        case 275:
+            if (m_state != 3)
+            {
+                BOOL inside = ::PtInRect(&m_rect, *pt);
+                int dragOffset = m_dragOffset;
+                int stepSize = m_stepSize;
+                int steps = dragOffset / stepSize;
+                m_dragStep = steps;
+                if (steps > 0)
+                    m_dragOffset = dragOffset - steps * stepSize;
+                else
+                    m_dragStep = 0;
+                int remainingOffset = m_dragOffset;
+                if (remainingOffset == -300)
+                    m_dragStep = 1;
+                if (inside)
+                {
+                    m_dragAccumulator += wParam;
+                    m_dragOffset = wParam + remainingOffset;
+                }
+                Update();
+                m_dragStep = 0;
+            }
             return 0;
 
         default:
