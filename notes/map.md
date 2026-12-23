@@ -1,5 +1,44 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::Start functional identity and matching closure (2026-12-23)
+
+REA IDA at `0x10003E40` (`0x10003E40..0x10004264`, body plus catch funcs)
+confirms the complete body: fill the 58-dword `m_eventType`..`m_savedState`
+block with -1, set message delay/pending defaults, call `Init()` once when
+`m_created == 0`, copy the six player date parts into `m_playerState`, open the
+three initial islands on first start, seed `rand`, blit the map background,
+dispatch the `0x205` script message, seed event/nation state, derive the
+current cell and nearest island, clear sector/anchor/UI state, build the
+hull/rig repair lines from planks, sailcloth, skill and the repair texts, set
+the description edit and saved cursor mode, center the map shift and request
+redraw; both catch blocks log `g_logStart` and rethrow. Source-shape fixes:
+the 0x3A-dword clear is `memset(&m_eventType, -1, ...)` so VC6 emits the
+reference `rep stosd`; the date-part copy is bitwise `memcpy` (`rep movsd`)
+instead of a float-converting loop; `Send_Message` takes the nine reference
+arguments with `strlen(g_mapScriptNameUnused) + 1` for the length-prefixed
+string; `m_lastEventNation = -1`; one `currentCell` computes the reference
+row/col pair; `fabsf` inlines the reference `fild`/`fst` temp/`fabs` sequence;
+the repair branch uses the duplicate `g_repairLineFormatUnused` literal and
+direct ternaries for the two repair texts, with the comparison written as
+`>=` to reproduce the reference `lea; je; lea` arm order. Locals follow the
+C1XX hash buckets so the reference frame/slot layout matches: `Buffer`
+(bucket 1) at `-0x810`, `extra` (4) at `-0x910`, `currentCell` (3) at
+`-0x914`, `sailCloth` (6) at `-0x918`, `islandIdx` (8) at `-0x91c`,
+`threshold` (12) at `-0x920`, `planks` (14) at `-0x924`, catch `e` at
+`-0x928`. Widening the two grid-scale products to `double` (the float
+operands load directly as x87 extended values with identical instructions)
+restores the reference member-first `fld`/`fmul` operand order. Added
+`GLOBAL` markers `g_sectorActive` (`0x10020730`) and `g_timeRate`
+(`0x10020734`) to resolve the original operands. The row is now 100.00% with
+an empty diff and left the queue. Naming recheck: the canonical decorated
+symbol `?Start@CMainMap@@UAEXXZ` confirms
+`void __thiscall CMainMap::Start(void)`, and the reference trace string
+`g_logStart` reads `"void CMainMap::Start()"`; no parameter names exist and
+the locals keep semantic names. Measured after a full clean rebuild:
+`.text 0x1924a bytes on both sides`; reccmp `--nolib` Accuracy **85.64%**,
+Progress **84.78%**, Implemented **197 / 199**; `datacmp` 702 variables,
+0 issues.
+
 ## MapClipRects functional identity and matching closure (2026-12-23)
 
 REA IDA at `0x10010F30` (`0x10010F30..0x100110AB`, 382 bytes) and the Ghidra

@@ -7,12 +7,11 @@
 
 void CMainMap::Start()
 {
-    char buffer[2048];
+    char Buffer[2048];
     char extra[256];
     try
     {
-        for (int i = 0; i < 0x3A; ++i)
-            ((int *)&m_eventType)[i] = -1;
+        memset(&m_eventType, -1, 0x3A * sizeof(int));
         m_eventType = -1;
         m_patternNations[0] = -1;
         m_patternNations[1] = -1;
@@ -28,8 +27,7 @@ void CMainMap::Start()
             m_moving = 0;
         }
         g_timeRate = 0.0f;
-        for (int ci = 0; ci < 6; ++ci)
-            m_playerState[ci] = (float)g_player->m_time.dateParts[ci];
+        memcpy(m_playerState, g_player->m_time.dateParts, sizeof(m_playerState));
         if (m_firstStart)
         {
             OpenIsland(g_initialIslandAvilia, 0);
@@ -39,20 +37,19 @@ void CMainMap::Start()
         }
         srand(GetTickCount());
         MapBlitImage(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
-        g_dispatch->table->Send_Message(g_dispatch, 0x205, 5, 0, g_startScriptName, 0, 3, g_mapScriptName, 10, 0x5DC);
+        g_dispatch->table->Send_Message(g_dispatch, 0x205, 5, 0, g_startScriptName, strlen(g_mapScriptNameUnused) + 1,
+                                        g_mapScriptName, 10, 0x5DC);
         m_eventTimer = 0;
         m_lastEventType = -1;
-        m_lastEventNation = -1.0f;
+        m_lastEventNation = -1;
         m_messageType = -1;
         m_selectedNation = -1;
-        int row = (int)(m_shipY * g_negCellGridScale);
-        int col = (int)(m_shipX * g_cellGridScale);
-        int cell = col - row * 20;
-        for (int ii = 0; ii < m_islandCount; ++ii)
+        int currentCell = (int)((double)m_shipX * g_cellGridScale) - (int)((double)m_shipY * g_negCellGridScale) * 20;
+        for (int islandIdx = 0; islandIdx < m_islandCount; ++islandIdx)
         {
-            if (m_islands[ii].mapCell == cell)
+            if (currentCell == m_islands[islandIdx].mapCell)
             {
-                m_nearIsland = ii;
+                m_nearIsland = islandIdx;
                 break;
             }
         }
@@ -65,45 +62,36 @@ void CMainMap::Start()
         SetMessages(0, 0, 0);
         m_map2d->SetModal(0);
         m_map2d->Reset();
-        memset(buffer, 0, sizeof(buffer));
+        memset(Buffer, 0, sizeof(Buffer));
         int planks = g_player->GetGoods(g_itemPlanks);
-        int sailcloth = g_player->GetGoods(g_itemSailcloth);
-        int skill = g_player->GetSkill(1);
-        float threshold = g_repairTimeFactor / ((float)abs(skill) + g_oneFloat);
+        int sailCloth = g_player->GetGoods(g_itemSailcloth);
+        float threshold = g_repairTimeFactor / (fabsf((float)g_player->GetSkill(1)) + g_oneFloat);
         if (g_player->m_hullRatio < g_oneFloat)
         {
             if (g_player->m_hullRatio < threshold || planks == 0)
             {
-                const char *text;
-                if (g_player->m_hullRatio < threshold)
-                    text = m_repairText[4];
-                else
-                    text = m_repairText[2];
-                sprintf(buffer, g_repairLineFormat, text);
+                sprintf(Buffer, g_repairLineFormatUnused,
+                        (g_player->m_hullRatio >= threshold) ? m_repairText[2] : m_repairText[4]);
             }
             else
             {
-                sprintf(buffer, g_repairLineFormat, m_repairText[0]);
+                sprintf(Buffer, g_repairLineFormat, m_repairText[0]);
             }
         }
         if (g_player->m_rigRatio < g_oneFloat)
         {
-            if (g_player->GetSkill(1) > 0 && sailcloth != 0)
+            if (g_player->GetSkill(1) > 0 && sailCloth != 0)
             {
                 sprintf(extra, g_sailRepairLineFormat, m_repairText[1]);
             }
             else
             {
-                const char *text;
-                if (g_player->GetSkill(1) > 0)
-                    text = m_repairText[3];
-                else
-                    text = m_repairText[5];
-                sprintf(extra, g_sailRepairMissingLineFormat, text);
+                sprintf(extra, g_sailRepairMissingLineFormat,
+                        (g_player->GetSkill(1) > 0) ? m_repairText[3] : m_repairText[5]);
             }
-            strcat(buffer, extra);
+            strcat(Buffer, extra);
         }
-        m_editDesc->SetText(buffer);
+        m_editDesc->SetText(Buffer);
         g_savedCursorMode = (int)g_api->GetCursorState(0);
         g_api->SetupCursor(3, 0);
         m_mapShiftX = m_shipX - (float)m_mapRect.right * g_half;
