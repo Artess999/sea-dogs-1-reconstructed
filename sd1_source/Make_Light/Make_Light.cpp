@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "vec3.h"
+#include "cvector.h"
 #include <string.h>
 #include "Make_Light.h"
 #include "message_cursor.h"
@@ -81,7 +81,7 @@ dword MAKE_LIGHT::ProcessMessage(LPBYTE pData)
                         node->m_scale = 0.3f;
                         node->pos = frame->pos;
 
-                        VEC3_UNION colour;
+                        CVECTOR colour;
                         colour.x = 0.9f;
                         colour.y = 0.36f;
                         colour.z = 0.1f;

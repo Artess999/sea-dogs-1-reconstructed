@@ -188,3 +188,7 @@ walked instructions, no unexplained code/data span); the single global `code`
 span is the CRT jump-table-sized body at `0x100052a1` (`0x10004e28` is the
 one outside-IDA start, 0 strong). All 15 module bodies carry markers on their
 real starts; the six `LIBRARY` markers map the CRT bodies the diff calls.
+
+- All vectors use the original common `CVECTOR` (`COMMON_H/cvector.h`);
+  `SetAllValues` takes float parameters with direct `x/y/z` stores and
+  `SetValue` indexes `v[3]`.
