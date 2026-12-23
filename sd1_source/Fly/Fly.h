@@ -2,6 +2,7 @@
 #define _FLY_H_
 
 #include "d_types.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -33,35 +34,10 @@ struct FLY_PARTICLE
 
 // The node the target id resolves to: the position at +0x18 is the swarm
 // centre the distance test uses.
-struct FLY_VEC3
-{
-    FLY_VEC3()
-    {
-    }
-
-    FLY_VEC3(float xValue, float yValue, float zValue)
-    {
-        x = xValue;
-        y = yValue;
-        z = zValue;
-    }
-
-    union
-    {
-        struct
-        {
-            float x, y, z;
-        };
-
-        float f[3];
-        dword bits[3];
-    };
-};
-
 struct FLY_NODE
 {
     char pad_000[0x18];
-    FLY_VEC3 pos;  // +0x18 .. +0x23
+    CVECTOR pos;  // +0x18 .. +0x23
 };
 
 class FLY_BASE : public Entity

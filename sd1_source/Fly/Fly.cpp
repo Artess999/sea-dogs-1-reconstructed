@@ -141,16 +141,16 @@ dword FLY::ProcessMessage(LPBYTE pData)
             m_particles[particleIndex].phaseCoeff2 = phase * 0.00003051850947599719;
         }
 
-        FLY_VEC3 centre(m_pos[0], m_pos[2], m_pos[2]);
+        CVECTOR centre(m_pos[0], m_pos[2], m_pos[2]);
 
-        m_count = m_particleService->PlaySoundByName("fly", (dword)centre.f, 1);
+        m_count = m_particleService->PlaySoundByName("fly", (dword)centre.v, 1);
     }
     return 1;
 }
 
 dword FLY::Execute(dword delta)
 {
-    FLY_VEC3 nodePosition = m_node->pos;
+    CVECTOR nodePosition = m_node->pos;
 
     m_drawAllowed = 1;
 
@@ -171,9 +171,9 @@ dword FLY::Execute(dword delta)
     }
     else if (m_count < 0)
     {
-        FLY_VEC3 centre(m_pos[0], m_pos[2], m_pos[2]);
+        CVECTOR centre(m_pos[0], m_pos[2], m_pos[2]);
 
-        m_count = m_particleService->PlaySoundByName("fly", (dword)centre.f, 1);
+        m_count = m_particleService->PlaySoundByName("fly", (dword)centre.v, 1);
     }
 
     if (m_count == 0)

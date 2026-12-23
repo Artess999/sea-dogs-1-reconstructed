@@ -10,7 +10,7 @@ identical including counts (`COMPILER-MATCH`). PE structural audit:
 
 The first pass left two compiler tie-breaks (`FLY::ProcessMessage` 0.8916 and
 `FLY::Realize` 0.7243); the second pass closed both to raw 100 by restoring the
-original source shape: the `FLY_VEC3` float constructor, the hoisted payload
+original source shape: the `CVECTOR` float constructor, the hoisted payload
 cursor, and local computed `x`/`y`/`z` values stored in `x`/`y`/`z` order.
 
 ## Numbers
@@ -101,9 +101,14 @@ Vtables: **0x10006098** `FLY_BASE` (11 slots), **0x100060c4** `Entity` (9),
 
 ## Closure notes
 
-- **`FLY_VEC3` has the original float constructor.** Adding
-  `FLY_VEC3(float ax, float ay, float az)` (plus an empty default constructor)
-  and constructing `FLY_VEC3 centre(m_pos[0], m_pos[2], m_pos[2]);` in both
+- **All vector fields and locals use the original common `CVECTOR`**
+  (`COMMON_H/cvector.h`); `FLY_NODE::pos` and the local centre vectors are
+  `CVECTOR`, and the sound position reads `centre.v`.
+
+
+- **`CVECTOR` has the original float constructor.** Adding
+  `CVECTOR(float ax, float ay, float az)` (plus an empty default constructor)
+  and constructing `CVECTOR centre(m_pos[0], m_pos[2], m_pos[2]);` in both
   `ProcessMessage` and `Realize` reproduces the reference x87
   `fld dword`/`fstp dword` sequence and latency-slot `mov ecx`/`lea eax`
   scheduling. Plain `float centre[3]` assignments compiled to integer `mov`s.
