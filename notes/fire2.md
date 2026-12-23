@@ -141,3 +141,7 @@ points at it.
   of `mov ecx,3` inside the constant-size `memcmp(..., "up", 3)` expansion
   (`mov ecx,3` before `mov edi`/`lea esi` vs after `lea esi`), which reccmp
   accepts as an effective match.
+
+- All vector fields and locals use the original common `CVECTOR`
+  (`COMMON_H/cvector.h`); `SetAllValues` takes float parameters with direct
+  `x/y/z` stores and `SetValue` indexes `v[3]`.
