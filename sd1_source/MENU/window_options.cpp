@@ -674,11 +674,18 @@ void __fastcall OptionsEditNotify(MenuTextPanel *edit, OptionsWindow *window)
 // ref 0x1000A690
 void __fastcall OptionsApplyConfirm(int data, int button)
 {
-    if (button == 1 && data == 13)
+    switch (button)
     {
-        g_vapi->ChangeMode(&g_optionSettings, 1);
-        g_soundApi->ControlMusic(0);
-        g_soundApi->ControlSound((dword)-1, 0);
+        case 1:
+            if (data == 13)
+            {
+                g_vapi->ChangeMode(&g_optionSettings, 1);
+                g_soundApi->ControlMusic(0);
+                g_soundApi->ControlSound((dword)-1, 0);
+            }
+            break;
+        default:
+            break;
     }
     g_optionsWindow->m_refresh = 1;
 }
