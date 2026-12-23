@@ -845,8 +845,6 @@ char g_argTypeAddTown[2] = "l";
 char g_argTypeTownData[2] = "f";
 // ref 0x10019e10
 char g_argTypeDialogTerminal[2] = "l";
-// ref 0x1002f9b0
-char g_defaultIniValue[16];
 char g_emptyProfileDefault[1];
 
 // ref 0x10019050
@@ -948,5 +946,4 @@ char g_goodsNames[128][32];
 char g_itemNames[128][32];
 LOG *g_log;
 char ExistingFileName[256];
-char NewFileName[260];
 CORE_WORLD_TABLE g_worldTable;

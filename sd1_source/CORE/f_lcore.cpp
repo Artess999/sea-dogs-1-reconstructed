@@ -38,44 +38,44 @@ LCORE::LCORE()
 
 LCORE::~LCORE()
 {
+    int i;
     if (m_players)
     {
-        for (int i = 0; i < m_playerCount; ++i)
+        for (i = 0; i < m_playerCount; ++i)
         {
             CORE_PLAYER *p = m_players[i];
             if (p)
                 delete p;
         }
-        free(m_players);
-        m_players = 0;
     }
+    if (m_players)
+        free(m_players);
+    m_players = 0;
     if (m_interfaceData)
     {
         free(m_interfaceData);
         m_interfaceData = 0;
     }
-    if (m_scriptCount > 0)
+    for (i = 0; i < m_scriptCount; ++i)
     {
-        for (int i = 0; i < m_scriptCount; ++i)
+        CORE_SCRIPT *s = m_scripts[i];
+        if (s)
         {
-            CORE_SCRIPT *s = m_scripts[i];
-            if (s)
-            {
-                s->FreeBuffer();
-                operator delete(s);
-            }
+            s->FreeBuffer();
+            operator delete(s);
         }
-        m_scriptCount = 0;
     }
+    m_scriptCount = 0;
     if (m_screenTexture >= 0)
     {
         m_renderer->ReleaseSprite(m_screenTexture);
         m_screenTexture = -1;
     }
-    for (int i = 0; i < 3; ++i)
+    for (i = 0; i < 3; ++i)
     {
-        if (g_loadingTextures[i] >= 0)
-            m_renderer->ReleaseSprite(g_loadingTextures[i]);
+        if (g_loadingTextures[i] < 0)
+            continue;
+        m_renderer->ReleaseSprite(g_loadingTextures[i]);
     }
 }
 

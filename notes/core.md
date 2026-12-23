@@ -190,7 +190,7 @@ or handlers.
 | 0x1000dd10 | `CORE_IDF::FindKey` | 62.65 | Hash loop rewritten; register swap and loop check order differ |
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 64.17 | Local file/name-buffer scoping differs |
 | 0x1000afd0 | `CORE_ReadChunk` | 66.39 | Local buffer/file loop layout differs |
-| 0x10003b50 | `LCORE::~LCORE` | 67.48 | Deallocation loop/register scheduling differs |
+| 0x10003b50 | `LCORE::~LCORE` | 98.78 | Full deallocation order and register/prologue match; only the final loading-texture sign check encodes `cmp eax,ebx` instead of the reference `test eax,eax` (VC6 constant-candidate promotion) |
 | 0x10008c00 | `LCORE::OpenDialogTerminal` | 98.73 | Two call-setup instructions (`mov edx,[ebx]` vtable load and `push NewFileName`) differ in order under `/Ow`-off scheduling; `/Ow` reproduces reference exactly but regresses HandlePlayerDeath (see section below) |
 
 Rows above 70% (e.g. `SetPause` 97.12,
@@ -975,3 +975,47 @@ push before the scan and the load after the store.  Adding per-file `/Ow` for
 stay without `/Ow` per the SaveAuto/SetPause precedent; adding an explicit
 local dispatch-table pointer also fixes this block but perturbs later register
 roles and drops overall CORE Accuracy to 83.99, so it is not kept.
+
+## LCORE::~LCORE functional identity and residue (2026-12-23)
+
+REA Ghidra/IDA at `0x10003B50` (252 bytes, `0x10003B50..0x10003C4C`) confirms
+the complete destructor body: rebind the `LCORE` vtable, delete every
+`m_players[i]` (`m_players` and `m_playerCount` guards), free `m_players` and
+clear it, free/clear `m_interfaceData`, run the plain `m_scriptCount` for-loop
+over `m_scripts[i]` calling `FreeBuffer` then `operator delete`, reset
+`m_scriptCount`, release negative-filtered `m_screenTexture`, and release the
+three non-negative `g_loadingTextures[i]`.  Canonical symbol
+`??1LCORE@@UAE@XZ` confirms `LCORE::~LCORE()`; no reference string names it.
+
+Source fixes to the reference shape:
+- split the `m_players` deletion loop and `free(m_players)` into two guarded
+  blocks with `m_players = 0;` unconditionally after them;
+- use one function-scope `int i` shared by the player, script and loading
+  loops, and remove the redundant outer `if (m_scriptCount > 0)` guard so the
+  plain for-loop emits the reference `cmp [m_scriptCount], ebx; jle` and the
+  reference `ebx` zero/loop-counter, `ebp` script-pointer roles (including the
+  late `push ebp`/`pop ebp` around the script loop);
+- move `NewFileName` and `g_defaultIniValue` definitions from `0_data.cpp` into
+  `z_globals.cpp`.  VC6 orders each TU's `.bss` by identifier-hash bucket; the
+  split yields the reference `.bss` adjacency `g_loadingTextures` followed by
+  `NewFileName`, so the loop-end immediate resolves to `NewFileName` on both
+  sides (`g_defaultIniValue` follows in the same bucket-ordered group).
+  `datacmp` remains 462 variables / 0 issues.
+
+Row is now 98.78% (81/82 instructions; up from 67.48).  The only remaining
+instruction difference is the sign test of `g_loadingTextures[i]`: reference
+`test eax,eax` vs our `cmp eax,ebx`.  Compiler-source check
+(`c2/regalloc/promote_immediates_to_candidates.c`,
+`c2/ir/tuple_allows_constant_candidate.c`, `c2/postopt/final_lowering_peepholes.c`)
+shows the mechanism: `tuple_allows_constant_candidate` refuses to promote the
+compare's immediate zero only when the compare's first source is a non-web
+(hard) register; for our web register first source it promotes the zero to the
+shared constant candidate in `ebx` and `final_lowering_peepholes` never applies
+the `cmp reg,0 -> test reg,reg` rewrite.  The reference compare keeps the
+immediate zero through that pass and is rewritten to `test`.  Equivalent source
+forms (positive/negative/continue tests, local/register/pointer temporaries,
+different loop indices/heads, casts/constant spellings, and `/Ow`/optimization
+flags) reproduce the reference instruction sequence but leave this same
+constant-candidate promotion.  CORE Accuracy/Progress **84.35%**, Implemented
+114 / 114, 70 / 114 function rows at 1.0, `.text` parity `0x14fea`, `verexp`
+empty, `datacmp` 462 / 0.
