@@ -1,5 +1,24 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CControl::CControl functional identity and matching closure (2026-12-23)
+
+REA IDA/Ghidra at `0x1000D300` (`0x1000D300..0x1000D34B`, 76 bytes) confirms the
+complete constructor: zero `m_dragAccum`, `m_flags`, `m_state` and `m_userData`;
+set `m_id`/`m_type` to -1 and `m_enabled`/`m_inputActive` to 1; write the
+`CControl` vtable; set `m_stepSize = 80` and `m_color = 0xCEFFFF`; then clear the
+128-byte `m_title` buffer with `rep stosd`. The reference instruction stream
+uses `ecx` for the -1 constants and `eax` for the 0/1 constants, with the title
+clear scheduled last. Reordering the source assignments to interleave the
+`m_id`/`m_type` -1 stores with the surrounding zero/one stores and moving the
+`memset(m_title, ...)` after `m_stepSize`/`m_color` reproduces that register
+choice and schedule exactly. The row is now 100.00% with an empty diff and left
+the queue. Naming recheck: the canonical decorated symbol
+`??0CControl@@QAE@XZ` confirms `__thiscall CControl::CControl(void)`; no
+reference DLL string mentions the constructor or its fields, so the existing
+semantic field names are kept. Measured after a full rebuild: `.text 0x1926a
+bytes on both sides`; reccmp `--nolib` Accuracy **83.54%**, Progress **82.28%**,
+Implemented **196 / 199**; `datacmp` 698 variables, 0 issues.
+
 ## MAP_FONT::GetFont functional identity and naming recheck (2026-12-23)
 
 REA IDA/Ghidra at `0x1000FDC0` (`0x1000FDC0..0x1001017`, 602 bytes) confirms the
