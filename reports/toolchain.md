@@ -75,7 +75,7 @@ exist yet, so only the reference side is measured.
 | `MESSAGE_TERMINAL` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 76/74, 0xa1fe8 95/82 |
 | `MODEL` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `MODULE_LOADER` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0xa1fe8 39/43 |
-| `NAVIGATOR` | LIB-DIFF | 0x0a/8168, 0x0b/8168 | 7 | 6 | 0x41fe8, 0xc1c7b | 0x420ff | 0x10000 58/55, 0x41fe8 1/0, 0x420ff 0/1, 0xa1fe8 87/74, 0xb1fe8 16/21, 0xc1c7b 4/0 |
+| `NAVIGATOR` | LIB-DIFF | 0x0a/8168, 0x0b/8168 | 7 | 7 | 0x41fe8, 0xc1c7b | 0x420ff, 0xb20ff | 0x10000 58/55, 0x41fe8 1/0, 0x420ff 0/1, 0xa1fe8 87/74, 0xb1fe8 16/8, 0xb20ff 0/13, 0xc1c7b 4/0 |
 | `nsea` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `PLANE` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 46/45, 0xa1fe8 68/60, 0xc1c7b 1/0, 0x131f62 5/3 |
 | `PLAYER` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 6 | 0xc1c7b | - | 0x10000 39/38, 0xa1fe8 39/43, 0xb1fe8 2/1, 0xc1c7b 1/0, 0x131f62 5/3 |
@@ -103,7 +103,7 @@ exist yet, so only the reference side is measured.
 | `TOOLS_TACTIC` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 51/49, 0xa1fe8 85/75, 0xc1c7b 2/0 |
 | `Tornado` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `TOUCH` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `TOWN` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 66/63, 0xa1fe8 85/80, 0xb20ff 19/20, 0xc1c7b 3/0 |
+| `TOWN` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 66/63, 0xa1fe8 85/80, 0xc1c7b 3/0 |
 | `twn_fontoms` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0xa1fe8 63/60, 0xc1c7b 1/0 |
 | `VideoCamera` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 68/64 |
 | `WaterTrail` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |

@@ -17,7 +17,7 @@ computed by `python tools\recon\project_totals.py` from the 105 canonical
 | targets | 105 (104 DLLs + `ENGINE.exe`) |
 | closed | 35 (34 at 100.00% + `PLAYER`, closed structurally) |
 | in progress | 70 (first pass done, open residues) |
-| project Accuracy / Progress | 92.93% / 92.89% |
+| project Accuracy / Progress | 93.50% / 93.46% |
 
 Per-target evidence and residue notes live in `notes/<target>.md`; `plan.md`
 records the current phase and rules.

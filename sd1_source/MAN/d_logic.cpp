@@ -151,7 +151,6 @@ void MAN::CheckCollision()
     float forwardProbe[3];
     float rightProbe[3];
     int steeredLeft = 0;
-    int leftBlockedFlag = 1;
 
     targetPair[1] = (dword)-1;
     targetPair[0] = m_collisionTargetId;
@@ -203,11 +202,8 @@ void MAN::CheckCollision()
 
     if (centerHit <= 1.0f)
     {
-        if (centerHit >= 0.5f || m_moveSpeed >= 0.0f)
-            leftBlockedFlag = 1;
-        else
+        if (centerHit < 0.5f && m_moveSpeed < 0.0f)
         {
-            leftBlockedFlag = 1;
             m_moveSpeed = 0.0f;
             m_collisionBlocked = 1;
         }
@@ -217,8 +213,6 @@ void MAN::CheckCollision()
             m_collisionBlocked = 1;
         }
     }
-    else
-        leftBlockedFlag = 1;
 
     if (frontRightHit <= 1.0f && frontLeftHit <= 1.0f)
     {
@@ -227,10 +221,7 @@ void MAN::CheckCollision()
         steeredRight = 1;
         steeredLeft = 1;
     }
-    if (leftHit > 1.0f)
-        leftBlockedFlag = 0;
-
-    int blockedSides = (rightHit <= 1.0f) + (frontRightHit <= 1.0f) + leftBlockedFlag + (frontLeftHit <= 1.0f);
+    int blockedSides = (rightHit <= 1.0f) + (frontRightHit <= 1.0f) + (leftHit <= 1.0f) + (frontLeftHit <= 1.0f);
     if (blockedSides > 2)
         m_moveSpeed = 0.0f;
 
@@ -240,8 +231,8 @@ void MAN::CheckCollision()
         {
             float slideAngle = 0.78539819f + m_model->angle;
             xComponent = sin(slideAngle) * 0.5;
-            double zComponent = cos(slideAngle) * 0.5;
-            double slideLength = sqrt(zComponent * zComponent + xComponent * xComponent);
+            float zComponent = cos(slideAngle) * 0.5;
+            float slideLength = sqrt(zComponent * zComponent + xComponent * xComponent);
             slideX = xComponent / slideLength;
             m_model->x = slideX * m_moveSpeed * 0.6f + m_model->x;
             m_model->z = (float)(zComponent / slideLength) * m_moveSpeed * 0.6f + m_model->z;
@@ -253,8 +244,8 @@ void MAN::CheckCollision()
         {
             float slideAngle = m_model->angle - 0.78539819f;
             xComponent = sin(slideAngle) * 0.5;
-            double zComponent = cos(slideAngle) * 0.5;
-            double slideLength = sqrt(zComponent * zComponent + xComponent * xComponent);
+            float zComponent = cos(slideAngle) * 0.5;
+            float slideLength = sqrt(zComponent * zComponent + xComponent * xComponent);
             slideX = xComponent / slideLength;
             m_model->x = slideX * m_moveSpeed * 0.6f + m_model->x;
             m_model->z = (float)(zComponent / slideLength) * m_moveSpeed * 0.6f + m_model->z;
@@ -270,12 +261,12 @@ void MAN::CheckCollision()
         float rightDist = rightHit * 0.375f;
         slideX = sin(rightAngle) * rightDist + centerPos[0];
         float frontRightAngle = 0.78539819f + m_model->angle;
-        double frontRightDist = frontRightHit * 0.395f;
+        float frontRightDist = frontRightHit * 0.395f;
         secondHitX = sin(frontRightAngle) * frontRightDist + centerPos[0];
         xComponent = secondHitX - slideX;
-        double zDelta =
+        float zDelta =
             cos(frontRightAngle) * frontRightDist + centerPos[2] - (cos(rightAngle) * rightDist + centerPos[2]);
-        double slideLength = sqrt(zDelta * zDelta + xComponent * xComponent);
+        float slideLength = sqrt(zDelta * zDelta + xComponent * xComponent);
         xComponent = xComponent / slideLength;
         m_model->x = xComponent * m_moveSpeed + m_model->x;
         m_model->z = zDelta / slideLength * m_moveSpeed + m_model->z;
@@ -298,11 +289,11 @@ void MAN::CheckCollision()
         float leftDist = leftHit * 0.375f;
         slideX = sin(leftAngle) * leftDist + centerPos[0];
         float frontLeftAngle = m_model->angle - 0.78539819f;
-        double frontLeftDist = frontLeftHit * 0.395f;
+        float frontLeftDist = frontLeftHit * 0.395f;
         secondHitX = sin(frontLeftAngle) * frontLeftDist + centerPos[0];
         slideX = secondHitX - slideX;
-        double zDelta = cos(frontLeftAngle) * frontLeftDist + centerPos[2] - (cos(leftAngle) * leftDist + centerPos[2]);
-        double slideLength = sqrt(zDelta * zDelta + slideX * slideX);
+        float zDelta = cos(frontLeftAngle) * frontLeftDist + centerPos[2] - (cos(leftAngle) * leftDist + centerPos[2]);
+        float slideLength = sqrt(zDelta * zDelta + slideX * slideX);
         slideX = slideX / slideLength;
         m_model->x = slideX * m_moveSpeed + m_model->x;
         m_model->z = zDelta / slideLength * m_moveSpeed + m_model->z;
