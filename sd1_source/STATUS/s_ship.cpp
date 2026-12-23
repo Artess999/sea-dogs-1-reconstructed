@@ -236,11 +236,10 @@ void CSShip::Start()
         if (shipIndex >= 0)
         {
             char buffer[256];
-            GAME_SHIP *ship = &g_data->m_ships[shipIndex];
-            sprintf(buffer, g_strGoodsShipsLgTga, ship->m_filename);
+            sprintf(buffer, g_strGoodsShipsLgTga, g_data->m_ships[g_partyShipIndex].m_filename);
             int image = LoadCachedImage(buffer, g_shipSpriteImagePrefix);
             BlitImageRect(m_backgroundSurface, image, &m_shipSpriteRect, 0);
-            m_editShipDesc->SetText(m_shipDesc[shipIndex]);
+            m_editShipDesc->SetText(m_shipDesc[g_partyShipIndex]);
         }
 
         if (g_partyIndex == 0)
@@ -251,9 +250,8 @@ void CSShip::Start()
         STATUS_PLAYER_SHIP_VIEW *player = (STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer;
         float weaponFraction = 0.0625f;
         float rigScale = 1.0666667f;
-        float hullRatio = (float)player->m_hullCur / (float)player->m_hullMax;
-        player->m_hullRatio = hullRatio;
-        m_hullPercent = (int)(hullRatio * g_percentScale + g_half);
+        player->m_hullRatio = (float)player->m_hullCur / (float)player->m_hullMax;
+        m_hullPercent = (int)(player->m_hullRatio * g_percentScale + g_half);
 
         if (player->m_maxRig <= 0)
             player->m_maxRig = 16;
@@ -274,7 +272,7 @@ void CSShip::Start()
         m_rigPercent = (int)(total / (float)player->m_maxRig * g_percentScale + g_half);
 
         BlitImageAuto(m_canvasSurface, m_backgroundSurface, 0, 0, 0);
-        m_editShipName->SetText(player->m_shipName);
+        m_editShipName->SetText(((STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer)->m_shipName);
         m_editShipName->SetInputEnabled(g_partyIndex == 0);
         m_wrapper->RemoveWidget(m_editShipName);
         m_editShipName->m_activeLine = 0;
