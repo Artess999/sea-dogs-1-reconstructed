@@ -1448,26 +1448,32 @@ void ENGINE_SERVER::ReleaseModuleByName(const char *name)
 
 void ENGINE_SERVER::UnloadByName(const char *argModule, const char *argData)
 {
-    const char *moduleName;
     const char *dataName;
+    const char *moduleName;
 
-    if (argModule)
+    if (!argModule)
     {
-        moduleName = argModule;
-        dataName = argData ? argData : argModule;
+        if (!argData)
+            return;
+        dataName = argData;
+        moduleName = dataName;
     }
     else
     {
         if (!argData)
-            return;
-        moduleName = argData;
-        dataName = argData;
+            dataName = argModule;
+        else
+            dataName = argData;
+        moduleName = argModule;
     }
 
-    for (int i = 0; i < m_dataCount; ++i)
+    if (dataName)
     {
-        if (strcmp(dataName, m_data[i].name) == 0)
-            --m_data[i].refCount;
+        for (int i = 0; i < m_dataCount; ++i)
+        {
+            if (strcmp(dataName, m_data[i].name) == 0)
+                --m_data[i].refCount;
+        }
     }
 
     for (int j = 0; j < m_moduleCount; ++j)
@@ -1478,6 +1484,7 @@ void ENGINE_SERVER::UnloadByName(const char *argModule, const char *argData)
             {
                 FreeLibrary(m_modules[j].hModule);
                 --m_loadedModules;
+                return;
             }
         }
     }

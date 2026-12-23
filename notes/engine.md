@@ -788,17 +788,29 @@ differences are compiler tie-breaks and implementation-detail residues.
   `?ReleaseTextures@ENGINE@@QAEHXZ` symbol remain. Accuracy/Progress is
   **81.75%**, Implemented **541/541**, 13/13 vtables 100%, `.text` parity
   `0x2af1a`.
+- `ENGINE_SERVER::UnloadByName` (`0x421500`) now matches the reference
+  function (`100.00%*`, raw 92.73%, was 73.33%): after `strcmp` matches the
+  module name, `--m_modules[i].refCount` reaching zero calls `FreeLibrary`
+  and decrements `m_loadedModules`, then returns instead of continuing the
+  scan. The argument normalization (`argModule`/`argData` fallback), the
+  `dataName`-guarded first loop, and the strcmp loop bodies match the reference
+  instruction stream; the only residue is VC6's register tie (`dataName`
+  `edx` vs `ebp`, data-loop index `ebp` vs `edx`), which reccmp marks
+  effective. Naming recheck: no reference string mentions `UnloadByName` or
+  its arguments; the canonical `?UnloadByName@ENGINE_SERVER@@QAEXPBD0@Z`
+  symbol and semantic names remain. Accuracy/Progress is **81.80%**,
+  Implemented **541/541**, 13/13 vtables 100%, `.text` parity `0x2af3a`.
 
 ## Measured state (current local build, `SD1_TC=rtm`, `/Ob2 /GX /Ow`, default ICF)
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.75%**, Progress **81.75%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| `reccmp --nolib` | Accuracy **81.80%**, Progress **81.80%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
 | function rows | 541 function rows; 369 of 554 total rows (356 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2af1a bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2af3a bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
@@ -828,7 +840,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   confirmed functional identity against the IDA/Ghidra dumps and verified that
   no reference string names `ResetDirect3D` or its parameters; `width`/`height`
   remain the canonical names.
-- **Function accuracy 81.75%**: every body has a recompiled counterpart and
+- **Function accuracy 81.80%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first
   (compiler/idiom closure only): `0x4191a0` `ENGINE::ClipPolygon` (4.04%),
