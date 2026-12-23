@@ -199,10 +199,7 @@ float CBOARDING_ACTOR::GetActionPos()
 {
     if (m_currentAction == -1)
         return 0.0f;
-    float distance = m_actions[m_currentAction].start - m_actionPos;
-    if (distance < 0.0f)
-        distance = -distance;
-    return distance;
+    return (float)fabs(m_actions[m_currentAction].start - m_actionPos);
 }
 
 float CBOARDING_ACTOR::GetActionTimeToEnd()

@@ -8,8 +8,8 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **91.60% Accuracy / 91.60% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
-| `.text` | `0xd97a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
+| reccmp (`--nolib`) | **91.80% Accuracy / 91.80% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| `.text` | `0xd96a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **129 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
 | verexp | **empty (0 differences)** |
@@ -88,6 +88,9 @@ body). The target remains IN PROGRESS in `plan.md`.
   caching it in a local reloads the pointer after the action calls, matching
   the reference `mov eax, [esi+0Ch]` / `test byte ptr [eax+34h], bl` shape and
   the later `ClampWeights` register selection.
+- `CBOARDING_ACTOR::GetActionPos` (`0x10001480`) is now 100%: returning
+  `fabs(start - m_actionPos)` directly emits the reference `fsub` + `fabs`
+  sequence instead of the compare/branch/negate form.
 
 ## Structure and layout
 
@@ -244,8 +247,7 @@ Current lowest rows after the second pass:
   `CBOARDING_ACTOR::StartAction` 74.40%, `CBoarding::EndBoarding` 74.55%,
   `CBoarding::CBoarding` 75.00%, `CBOARDING_IDF::FindName` 75.00%,
   `CBOARDING_BASE::CBOARDING_BASE` 75.68%,
-  `CBOARDING_PLAYER::CBOARDING_PLAYER` 75.76%,
-  `CBOARDING_ACTOR::GetActionPos` 76.92%: register/local/branch-layout
+  `CBOARDING_PLAYER::CBOARDING_PLAYER` 75.76%: register/local/branch-layout
   tie-breaks; no missing bodies or handlers. Rows at 100% now include
   `CreateEntity`, `CBoarding::Init(void *)`, `CBOARDING_FIGHTER::CBOARDING_FIGHTER`, `CBOARDING_FIGHTER::ChooseSpecial`,
   `CBOARDING_FIGHTER::OnEvent` (outer `switch (type)` over `case 2` produces the
