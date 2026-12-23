@@ -493,24 +493,20 @@ void MenuPath::GetPoint(const char *app, const char *key, int *out, float sx, fl
     expanded[0] = 0;
     if (value)
     {
-        unsigned int in = 0;
-        if (strlen(value) != (unsigned int)-1)
+        for (unsigned int in = 0; in < strlen(value) + 1; ++in)
         {
-            do
+            char c = value[in];
+            if (c == '$')
             {
-                char c = value[in];
-                if (c == '$')
-                {
-                    strcat(expanded, m_language);
-                    outCount = (unsigned int)strlen(expanded);
-                }
-                else
-                {
-                    expanded[outCount++] = c;
-                }
+                strcat(expanded, m_language);
+                outCount = (unsigned int)strlen(expanded);
                 expanded[outCount] = 0;
-                ++in;
-            } while (in < strlen(value) + 1);
+            }
+            else
+            {
+                expanded[outCount++] = c;
+                expanded[outCount] = 0;
+            }
         }
         strcpy(value, expanded);
     }
