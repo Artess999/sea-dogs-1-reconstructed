@@ -289,50 +289,6 @@ void INTRO_TEXTBOX::HandleKey(int key)
 {
     switch (key)
     {
-        case 8:
-            if (m_clearFlag)
-            {
-                m_text[0] = 0;
-                m_clearFlag = 0;
-                m_cursor = 0;
-            }
-            {
-                int len = (int)strlen(m_text);
-                if (len >= 0 && m_cursor > 0)
-                {
-                    if (m_cursor == len)
-                        m_text[len - 1] = 0;
-                    else
-                        memcpy(&m_text[m_cursor - 1], &m_text[m_cursor], 4095 - m_cursor);
-                    m_redraw = 1;
-                    --m_cursor;
-                }
-            }
-            break;
-        case 13:
-            m_clearFlag = 0;
-            m_result = 1;
-            m_redraw = 1;
-            break;
-        case 35:
-        case 36:
-        case 38:
-        case 40:
-            m_clearFlag = 0;
-            m_redraw = 1;
-            break;
-        case 37:
-            m_clearFlag = 0;
-            if (m_cursor > 0)
-                --m_cursor;
-            m_redraw = 1;
-            break;
-        case 39:
-            m_clearFlag = 0;
-            if ((dword)m_cursor < strlen(m_text))
-                ++m_cursor;
-            m_redraw = 1;
-            break;
         case 46:
             if (m_clearFlag)
             {
@@ -351,6 +307,49 @@ void INTRO_TEXTBOX::HandleKey(int key)
                 }
             }
             break;
+        case 37:
+            m_clearFlag = 0;
+            if (m_cursor > 0)
+                --m_cursor;
+            m_redraw = 1;
+            break;
+        case 39:
+            m_clearFlag = 0;
+            if ((dword)m_cursor < strlen(m_text))
+                ++m_cursor;
+            m_redraw = 1;
+            break;
+        case 13:
+            m_clearFlag = 0;
+            m_result = 1;
+            m_redraw = 1;
+            break;
+        case 35:
+        case 36:
+        case 38:
+        case 40:
+            m_clearFlag = 0;
+            m_redraw = 1;
+            break;
+        case 8:
+            if (m_clearFlag)
+            {
+                m_text[0] = 0;
+                m_clearFlag = 0;
+                m_cursor = 0;
+            }
+            {
+                int len = (int)strlen(m_text);
+                if (len >= 0 && m_cursor > 0)
+                {
+                    if (m_cursor != len)
+                        memcpy(&m_text[m_cursor - 1], &m_text[m_cursor], 4095 - m_cursor);
+                    else
+                        m_text[len - 1] = 0;
+                    --m_cursor;
+                    m_redraw = 1;
+                }
+            }
         default:
             m_redraw = 1;
             break;

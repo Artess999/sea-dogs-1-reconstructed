@@ -4,21 +4,21 @@ Status: **IN PROGRESS** (2026-12-23). All module bodies are implemented and
 matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
-`.text` accepted == analysis (`0xc070`). `reccmp --nolib` reports Accuracy
-**91.22%**, Progress **91.22%**; **62 of 81** function rows are
-effective-exact (61 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
-effective 100%), the remaining 19 rows are compiler register/scheduling/FP
+`.text` accepted == analysis (`0xc090`). `reccmp --nolib` reports Accuracy
+**91.54%**, Progress **91.54%**; **63 of 81** function rows are
+effective-exact (62 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
+effective 100%), the remaining 18 rows are compiler register/scheduling/FP
 tie-breaks (no missing statements, handlers or bodies).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.22%**, Progress **91.22%**, Implemented **81/81** (62 effective-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **91.54%**, Progress **91.54%**, Implemented **81/81** (63 effective-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xc070` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xc090` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x14 in ref; our 10 TUs), RTM `VC98\LIB` CRT (`0x0a/8168`); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3, ref has 4 more module objects) |
 | audit | `blindspots`: 0 blind, documented-unannotated 1 (`0x10004ba6`), `gap-unexplained` 0 (0 with non-padding bytes), outside-IDA 3 weak / **0 strong**; `structure_audit`: no `code`/`unclassified`/strong span in the module code range `0x10001000..0x100069f3` (only the 3-byte `0x10004b4d` padding span); code/unclassified spans are all in the CRT region `>= 0x10006ca5` |
 
@@ -104,7 +104,8 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 81 module bodies are implemented and matched. The 20 non-exact rows:
+All 81 module bodies are implemented and matched. The 19 raw non-exact rows
+(18 effective non-exact after `INTRO_PATH::GetString`):
 
 - `BlendSurfaces` 25.64% - short 16-bit mask/branchless arithmetic and typed
   row-pointer/pitch register allocation differ; formula/masks/behavior match.
@@ -127,7 +128,7 @@ All 81 module bodies are implemented and matched. The 20 non-exact rows:
 - `LoadConfig` 70.69% - stack frame 4 bytes larger from local temp layout.
 - `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36%, `ClipBlit` 70.53%,
   `LoadRecord` 72.02%, `Execute` 72.28%, `ProcessMessage(dword,dword,dword)`
-  74.07%, `HandleKey` 74.27% - minor
+  74.07% - minor
   instruction scheduling / register allocation / stack-slot differences; all
   calls, branches, field offsets and data references match the reference.
 - `InputChar` 89.51% - the reference lowers the printable-range predicate as a
@@ -153,6 +154,14 @@ All 81 module bodies are implemented and matched. The 20 non-exact rows:
   keeping their folded 1-byte `ret` stub separate from the non-virtual
   `INTRO_PATH::~INTRO_PATH`/`IgnoreTextNotify` fold group at `0x10002440`
   (catalogue name matches our PDB's folded survivor `IgnoreTextNotify`).
+- `HandleKey` `0x10004980` is exact (100%): the reference switch layout is
+  reproduced by listing cases in order `46, 37, 39, 13, 35/36/38/40, 8,
+  default`, with case 8 falling through into `default` (`m_redraw = 1`) and
+  `--m_cursor` before `m_redraw = 1`. The case-8 delete branch uses
+  `if (m_cursor != len) memcpy(...) else m_text[len - 1] = 0;`; the inverted
+  predicate places the `je` delete block after the `memcpy` block as in the
+  reference. Naming rechecked: no reference string mentions `HandleKey` or its
+  `key` parameter; no missing bodies/handlers.
 - `INTRO_PATH::GetString` `0x10005270` is effective 100% (raw 99.07%): the
   outer `m_key` guard and explicit `expanded[out] = 0` in both branches make
   VC6 spill the loop index as in the reference; only the equivalent operand
