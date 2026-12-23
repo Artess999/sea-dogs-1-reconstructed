@@ -1,5 +1,28 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CButton::Setup functional identity and matching closure (2026-12-23)
+
+REA IDA at `0x1000D4D0` (`0x1000D4D0..0x1000D51A`, 77 bytes) confirms the
+complete body: store `id` at `m_id` (`+0x1C`), copy the four-dword `RECT` into
+`m_rect` (`+0x0C`), store the remaining four arguments into `m_flags`
+(`+0x28`), `m_state` (`+0x20`), `m_userData` (`+0x44`) and `m_callback`
+(`+0x180`), then return 1. The 66.67% row emitted the four tail stores as
+`m_state`, `m_flags`, `m_callback`, `m_userData` (source order was
+`m_flags`, `m_state`, `m_userData`, `m_callback`). VC6's register/scheduler
+pass reorders these independent member stores; compiling the 24 assignment
+permutations with the target flags showed that source order `m_state`,
+`m_flags`, `m_callback`, `m_userData` emits the reference sequence
+(`flags`, `state`, `user`, `callback`) with identical loads, register choices
+and interleaving. The row is now 100.00% with an empty diff and left the queue.
+Naming recheck: the canonical decorated symbol
+`?Setup@CButton@@QAEHKPAUtagRECT@@KKKK@Z` confirms
+`int __thiscall CButton::Setup(dword, RECT *, dword, dword, dword, dword)`;
+no reference string mentions `CButton::Setup` or names its parameters, so the
+semantic `id`/`rect`/`state`/`flags`/`callback`/`user` names are kept. Measured
+after a full rebuild: `.text 0x1925a bytes on both sides`; reccmp `--nolib`
+Accuracy **84.75%**, Progress **83.90%**, Implemented **197 / 199**; `datacmp`
+699 variables, 0 issues; `verexp` empty; annotations lint clean.
+
 ## CMainMap::Sail2Island functional identity and matching closure (2026-12-23)
 
 REA IDA at `0x100098B0` (`0x100098B0..0x100099EB`, body plus catch handlers and
