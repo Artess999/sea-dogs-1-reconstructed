@@ -159,17 +159,11 @@ const char *CORE_PATH::ResolveIni(char *source)
 
 const char *CORE_PATH::ResolveText(char *buffer, const char *key)
 {
-    const char *result;
-    if (buffer)
+    if (buffer && key)
     {
-        result = key;
-        if (key)
-        {
-            sprintf(buffer, g_localizedKeyFormat, key);
-            return ResolveIni(buffer);
-        }
+        sprintf(buffer, g_localizedKeyFormat, key);
+        return ResolveIni(buffer);
     }
-    return result;
 }
 
 // ---------------------------------------------------------------------------
