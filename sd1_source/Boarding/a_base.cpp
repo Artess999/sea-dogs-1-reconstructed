@@ -7,9 +7,7 @@
 CBOARDING_BASE::CBOARDING_BASE()
 {
     memset(m_matrix, 0, sizeof(m_matrix));
-    unk_104[0] = 0;
-    unk_104[1] = 0;
-    unk_104[2] = 0;
+    memset(unk_104, 0, sizeof(unk_104));
     memset(&m_values, 0, sizeof(m_values));
     unk_18 = 1;
     m_handle = -1;
