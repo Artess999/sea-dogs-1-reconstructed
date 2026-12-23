@@ -5,16 +5,16 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **89.49%**, Progress **89.49%**:
-**175 of 241** function rows are exact (100.00%); the remaining 66 rows
+`reccmp --nolib` reports Accuracy **89.60%**, Progress **89.60%**:
+**177 of 241** function rows are exact (100.00%); the remaining 64 rows
 are open codegen/source-form residues (48 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **89.49%**, Progress **89.49%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **175 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **89.60%**, Progress **89.60%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **177 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
@@ -205,3 +205,5 @@ Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` f
 `KeyControlsWindow::HitTest` 75.72 -> 96.72 (2026-12-23): functional identity checked against REA IDA disassembly `0x10002740` (same `pt` / `m_controlsRect` PtInRect guard, six-group scan, per-group and per-item OffsetRect + PtInRect hit scan returning `(g << 16) | j`, and `rect.bottom + g_groupSpacing * g_uiScaleY + y` scroll advance). Sharing one `RECT rc` across the group and item tests, iterating the groups with a `MENU_KEY_GROUP *` pointer and the items with direct `group->items[j]` indexing (which gives the reference hoisted `lea edi, [ebx+0x104]` / `lea ecx, [edi-0x114]` base), and computing the scroll advance in single precision through `float bottom` raises the row from 75.72 to 96.72. Residue: the only two remaining instructions are the operand loads for `m_controlsRect.top + y` — the reference loads `top` into `ecx` before the rc bottom store and `y` into `eax` after it, while VC6 swaps those two register roles (`y` in `ecx`, `top` in `eax`); tested operand order, local `top`/`dy` temporaries, pointer vs indexed item forms, declaration/loop-variable order, inline helper and `continue` forms, all either compile identically or alter other instructions, so this is a VC6 register-allocation/scheduling tie-break. Re-measured Accuracy/Progress **89.32%**, 241/241 implemented, **175/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18f22`; row remains below 100 in method_queue and is marked done.
 
 `SaveGameFileNameNotify` 75.64 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x1000c210` (same `m_redraw`, centered `m_topLine` loop, active-line copy, `m_blinkState` cursor-prefix measurement, cursor marker draw and x87 x-position sequence). Removing the `activeLine` local so each `panel->m_lines[panel->m_activeLine]` access reloads after calls, and writing the prefix length as `m_cursor - (int)start + (int)line0Start` directly in the `Destination[...] = 0` statement (sub-then-add order), reproduces the reference register allocation and instruction schedule exactly. Re-measured Accuracy/Progress **89.42%**, 241/241 implemented, **176/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `.text` parity `0x18f32`; method_queue refresh drops the row from the queue.
+
+`FreeMenuHelpers` 74.19 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x10011a10` (same signed count loop releasing each non-negative tracked surface, the dragged-surface release and count reset). Removing the outer `if (count > 0)` guard and the cached `count` local, leaving the plain signed `for (int i = 0; i < (int)g_trackedSurfaceCount; ++i)`, lets VC6 load the count into `eax` once before the loop test and reload it after each `ReleaseSprite` call (`mov eax`/`cmp esi,eax`) as in the reference; the previous guard added a duplicate `test`/`jle` pair and changed the register to `ecx`. Re-measured Accuracy/Progress **89.60%**, 241/241 implemented, **177/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `.text` parity `0x18f22`; method_queue refresh drops the row from the queue.

@@ -74,14 +74,10 @@ int __fastcall LoadSuffixedImage(const char *name, const char *suffix, const cha
 // 0x10011A10
 void FreeMenuHelpers()
 {
-    int count = (int)g_trackedSurfaceCount;
-    if (count > 0)
+    for (int i = 0; i < (int)g_trackedSurfaceCount; ++i)
     {
-        for (int i = 0; i < (int)g_trackedSurfaceCount; ++i)
-        {
-            if ((int)g_trackedSurfaces[i] >= 0)
-                g_helperApi2d->ReleaseSprite(g_trackedSurfaces[i]);
-        }
+        if ((int)g_trackedSurfaces[i] >= 0)
+            g_helperApi2d->ReleaseSprite(g_trackedSurfaces[i]);
     }
     if ((int)g_draggedSurface >= 0)
         g_helperApi2d->ReleaseSprite(g_draggedSurface);
