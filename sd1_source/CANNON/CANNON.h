@@ -429,6 +429,12 @@ public:
         m_lights[index].m_service = renderService;
     }
 
+    inline CANNON_ENTITY *GetShipEntity()
+    {
+        dword shipId = (dword)m_ship->m_entityId;
+        return (CANNON_ENTITY *)m_api->GetEntity(shipId);
+    }
+
     float CalculateAngleForCannon(int bort, float angle);
     float CalculateAngle(int bort, float angle);
     BOOL CheckAngleX(long bort, float angle_x);
