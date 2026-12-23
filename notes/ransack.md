@@ -1035,3 +1035,41 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `RansackEntity::Realize (0x10002dd0) is 97.50% similar to the original`,
 Accuracy **90.39%**, Progress **90.39%**, Implemented **196 / 196**, datacmp
 710 variables / 0 issues.
+
+## RansackWorld::LoadItems functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x10005CF0` (365 bytes) and the reconstructed source are
+functionally identical: clear `m_items`, open `RESOURCE\WORLDS\items.idf`, reset
+`m_itemCount`, and for each record read `name` (stop, close and return the count
+when absent), copy it through `SetString`, then parse `filename` and
+`description` with the inlined `GetField` default `"0"` fallback and `sscanf
+("%s")` when the value is non-null, advancing the index and item count. The row
+is now **100.00%** (was 76.52%).
+
+The remaining differences were source-shape details matching the sibling
+`MenuWorld::LoadItems` fix:
+
+- Move `int index = 0;` above the `memset`/`Open` block so the reference keeps
+  `index` in `ESI` from the start and colors it local 0, with the
+  strength-reduced `m_items[index]` record pointer at local 1.
+- Bind the two `GetField` results to `const char *filename` /
+  `const char *description` and guard the `sscanf` calls with
+  `if (filename)` / `if (description)`. The reference emits the inlined
+  `GetField` null fallback followed by a second `test eax, eax`; calling
+  `sscanf(GetField(...), ...)` directly omitted that guard and changed the
+  stack-slot/register layout.
+- Keep the indexed `&m_items[index]` record expression (no explicit pointer
+  local) and the `++index; ++m_itemCount;` loop tail.
+
+Naming recheck: the canonical decorated symbol
+`?LoadItems@RansackWorld@@QAEHXZ` confirms
+`int __thiscall RansackWorld::LoadItems()`. No reference RANSACK DLL string
+(ASCII or UTF-16) contains `LoadItems` or `RansackWorld`, so the semantic method
+name is retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK --skip-build`
+reports `.text 0x1563a bytes on both sides`; reccmp reports
+`RansackWorld::LoadItems (0x10005cf0) is 100.00% similar to the original`,
+Accuracy **90.51%**, Progress **90.51%**, Implemented **196 / 196**, 144/196
+exact function rows, vtables 10/10 100%, datacmp 710 variables / 0 issues,
+`verexp` empty; `method_queue.py refresh` drops the row from the queue.

@@ -164,11 +164,11 @@ int RansackWorld::LoadOfficers()
 
 int RansackWorld::LoadItems()
 {
+    int index = 0;
     memset(m_items, 0, sizeof(m_items));
     if (!m_idf.Open(g_strResourceWorldsItemsIdf))
         return 0;
     m_itemCount = 0;
-    int index = 0;
     while (1)
     {
         const char *name = m_idf.GetField(index, g_strName_5);
@@ -176,8 +176,12 @@ int RansackWorld::LoadItems()
             break;
         GAME_ITEM_RECORD *item = &m_items[index];
         SetString(item->name, name);
-        sscanf(GetField(index, g_strFilename_7), g_strFormatStr_6, item->filename);
-        sscanf(GetField(index, g_strDescription), g_strFormatStr_7, item->description);
+        const char *filename = GetField(index, g_strFilename_7);
+        if (filename)
+            sscanf(filename, g_strFormatStr_6, item->filename);
+        const char *description = GetField(index, g_strDescription);
+        if (description)
+            sscanf(description, g_strFormatStr_7, item->description);
         ++index;
         ++m_itemCount;
     }
