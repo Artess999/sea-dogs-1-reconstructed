@@ -166,15 +166,6 @@ int MainMenuWindow::Input(int msg, int wParam, int lParam)
     {
         switch (wParam)
         {
-            case 13:
-                if (m_currentButton >= 0)
-                {
-                    MenuButton *button = (MenuButton *)m_buttonSlots[m_currentButton].m_widget;
-                    button->m_clickCode = 1;
-                    button->Update();
-                }
-                break;
-
             case 27:
                 if (VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0))
                 {
@@ -206,8 +197,16 @@ int MainMenuWindow::Input(int msg, int wParam, int lParam)
                         m_currentButton = 0;
                 } while (!((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_enabled
                          || ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_state == 3);
-                m_refresh = 1;
                 ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 1;
+                m_refresh = 1;
+                break;
+
+            case 13:
+                if (m_currentButton >= 0)
+                {
+                    ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_clickCode = 1;
+                    ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->Update();
+                }
                 break;
 
             default:

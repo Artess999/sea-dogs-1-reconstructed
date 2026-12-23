@@ -5,16 +5,16 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **89.13%**, Progress **89.13%**:
-**174 of 241** function rows are exact (100.00%); the remaining 67 rows
+`reccmp --nolib` reports Accuracy **89.23%**, Progress **89.23%**:
+**175 of 241** function rows are exact (100.00%); the remaining 66 rows
 are open codegen/source-form residues (48 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **89.13%**, Progress **89.13%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **174 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **89.23%**, Progress **89.23%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **175 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
@@ -197,3 +197,5 @@ Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` f
 `KeyControlsWindow::SaveControls` 76.40 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x10003260` (same `MenuPath` allocation, `GetLineAt` loop, five negative-key clamps, `sprintf`/`WriteKey` calls and folded destructor/delete tail). Dropping the cached `MenuKeyTable *table` local and calling `((MenuKeyTable *)g_keyTable)->GetLineAt(i)` directly inside the loop removes the spilled pointer slot: the frame returns to `sub esp, 0x200` (matching the two 256-byte buffers), the `sprintf` argument loads and `lea` offsets align with the reference, and the loop reloads `g_keyTable` each iteration. Re-measured Accuracy/Progress **89.04%**, 241/241 implemented, **173/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18f22`; method_queue refresh drops the row from the queue.
 
 `MenuTextPanel::InputChar` 76.19 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x1000e910` (same mode-2 digit check, ASCII `0x20..0x7E` or `0xC0..0xFF` acceptance, clear-on-first-char, cursor insert/append and redraw flag). The reference shares one epilogue across the validation exits, so the `len` local is declared before the validation `if`/`else`, the mode-2 bounds are separate `if` exits to `done`, the printable-ASCII flag is the explicit `if (ch > 0x1F && ch < 0x7F) result = 1;`, and the insert/append branches are written as `if (m_cursor != len)` with a `do/while` backward-shift loop (which also restores the reference `ebx = ch`, `ecx = 0`, `esi = m_mode` allocation and `push edi` placement). Re-measured Accuracy/Progress **89.13%**, 241/241 implemented, **174/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18f22`; method_queue refresh drops the row from the queue.
+
+`MainMenuWindow::Input` 76.07 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x100051b0` (same cursor poll, `msg == 0x100` switch on Enter/Escape/Up/Down, escape confirmation sends 3012 then 3002, arrow cases cycle `m_currentButton` with the 6/0 wraps and skip disabled/state-3 buttons, redraw flag, and `Menu2D::ProcessEvent` tail). Emitting the switch bodies in reference layout order (27, 38, 40, 13), calling the Enter click code through the direct slot expression so the click store precedes the virtual vtable load, and assigning `m_state = 1` before `m_refresh = 1` in case 40 reproduces the reference instruction order exactly. Re-measured Accuracy/Progress **89.23%**, 241/241 implemented, **175/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `.text` parity `0x18f22`; method_queue refresh drops the row from the queue.
