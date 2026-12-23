@@ -13,6 +13,8 @@
 
 CBoarding::CBoarding() : m_camera(&m_values.m_orbit)
 {
+    m_started = 0;
+
     m_texBlood = (dword)-1;
     m_modelId = -1;
     m_modelLeft = -1;
@@ -22,7 +24,10 @@ CBoarding::CBoarding() : m_camera(&m_values.m_orbit)
     m_texLight = (dword)-1;
     m_texShader = (dword)-1;
 
-    m_started = 0;
+    m_startTimer = 3000;
+    g_boarding = this;
+    m_battleTimeLeft = 1;
+
     m_api = 0;
     m_actorLeft = 0;
     m_actorRight = 0;
@@ -43,9 +48,6 @@ CBoarding::CBoarding() : m_camera(&m_values.m_orbit)
     m_totalTime = 0.0f;
     m_hitTimer = 0;
 
-    m_startTimer = 3000;
-    g_boarding = this;
-    m_battleTimeLeft = 1;
     m_hitEnabled = 1;
 }
 
