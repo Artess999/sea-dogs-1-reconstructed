@@ -213,8 +213,8 @@ void RAIN::DrawDrops()
 
 dword RAIN::Execute(dword delta)
 {
-    CVECTOR viewPos = m_view->pos;
     float deltaSeconds = (float)delta * 0.001f;
+    CVECTOR viewPos = m_view->pos;
 
     for (int splashTimerIndex = 0; splashTimerIndex < m_splashCount; ++splashTimerIndex)
         m_splashes[splashTimerIndex].timer += delta;
@@ -238,13 +238,16 @@ dword RAIN::Execute(dword delta)
     {
         if (m_splashCount < RAIN_MAX_SPLASHES)
         {
+            CVECTOR offset;
             float randomValue = (float)rand() / 32767.0f;
-            float dx = randomValue * 8.0f - 4.0f;
+            offset.x = randomValue * 8.0f - 4.0f;
             randomValue = (float)rand() / 32767.0f;
-            float dz = randomValue * 8.0f - 4.0f;
-            m_splashes[m_splashCount].pos.x = viewPos.x + dx;
-            m_splashes[m_splashCount].pos.y = viewPos.y + 2.0f;
-            m_splashes[m_splashCount].pos.z = viewPos.z + dz;
+            offset.z = randomValue * 8.0f - 4.0f;
+            CVECTOR pos;
+            pos.x = viewPos.x + offset.x;
+            pos.y = viewPos.y + 2.0f;
+            pos.z = viewPos.z + offset.z;
+            m_splashes[m_splashCount].pos = pos;
             m_splashes[m_splashCount].pos.y =
                 m_sea->WaveHeight(m_splashes[m_splashCount].pos.x, m_splashes[m_splashCount].pos.z);
             m_splashes[m_splashCount].timer = 0;

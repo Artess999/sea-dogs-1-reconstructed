@@ -3,17 +3,16 @@
 Status: **IN PROGRESS** (2026-12-16). First pass done: **18/18** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **1 variable / 0 issues**; `verexp` empty; all three vtables 100%;
-PE structural audit clean in the module range. Fifteen function rows and all
+PE structural audit clean in the module range. Sixteen function rows and all
 three tables are exact, one (`RAIN::Init`) is raw 99.21% / effective 100.00%*;
-the remaining two rows are register/scheduling/stack-layout residues with
-every reference operation present (`RAIN::Execute` 79.68, `RAIN::DrawDrops`
-34.54).
+the remaining row is a register/scheduling/stack-layout residue with every
+reference operation present (`RAIN::DrawDrops` 34.54).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.23%**, Progress **95.23%**, Implemented **18 / 18** (`function_count` 18) |
+| `reccmp --nolib` | Accuracy **96.36%**, Progress **96.36%**, Implemented **18 / 18** (`function_count` 18) |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues** (`?$S1@?1??DrawDrops@RAIN@@QAEXXZ@4EA` at `0x1004a1e8` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%** (`0x10007098`, `0x100070c4`, `0x100070e8`) |
@@ -79,7 +78,7 @@ reference).
 | 0x10001380 | 266 | `RAIN::Realize`: draw drops, five render states, splash billboards via v11, restore states | `?Realize@RAIN@@UAEJKJ@Z` | 100 |
 | 0x10001490 | 1701 | `RAIN::DrawDrops`: guard/atexit, build 8 verts + 4 tris per drop into static buffers, submit mesh | `?DrawDrops@RAIN@@QAEXXZ` | **34.54** |
 | 0x10001b40 | 1 | `$E2` local static `RAIN_DRAW_BUFFER` destructor | `$E2` (no SYMBOL) | 100 |
-| 0x10001b50 | 728 | `RAIN::Execute`: splash timers, 50 drops, 400 splashes (rand, view, sea height), drop/splash compaction | `?Execute@RAIN@@UAEKK@Z` | **79.68** |
+| 0x10001b50 | 728 | `RAIN::Execute`: splash timers, 50 drops, 400 splashes (rand, view, sea height), drop/splash compaction | `?Execute@RAIN@@UAEKK@Z` | 100 |
 | 0x10007098 | - | vtable `RAIN_BASE` (11 slots) | VTABLE | 100 |
 | 0x100070c4 | - | vtable `Entity` (9 slots) | VTABLE | 100 |
 | 0x100070e8 | - | vtable `RAIN` (11 slots) | VTABLE | 100 |
@@ -212,22 +211,16 @@ count*8, count*4}` passed to SERVICE::v13.
    stack-frame/`this`-spill tie is not reachable through a further clean
    source change without dummy locals; the reference materialises the same
    temporary objects and schedule with a different register assignment.
-3. **`RAIN::Execute` 79.68 (raw), frame 0x24 vs 0x2C, 188 vs 191
-   instructions.** Direct field writes to `m_splashes[m_splashCount]`
-   remove the local `RAIN_SPLASH` copy and its two extra instructions (timer
-   copy + store 0). The `dx` value is stored before the second `_rand` and
-   `view.x + dx` is computed after it, matching the reference ordering; frame
-   is 0x24 vs 0x2C (view at `+0x24..0x2C` vs `+0x18..0x20`, local drop/splash
-   slots shifted). The remaining difference is register/address
-   recomputation: reference caches `&m_splashes[count]` in `edx` for the
-   x/y/z stores and recomputes the count for the sea call/timer, while ours
-   reloads/shifts `m_splashCount` for each field store. Tested alternatives:
-   `RAIN_SPLASH &splash = m_splashes[m_splashCount]` (69.57), a local
-   `CVECTOR pos` holding x/y/z then field copies (80.84, but hoists
-   `view.x+dx` before the second `_rand`, so rejected), and keeping a local
-   `RAIN_SPLASH` copy (75.52 with the two extra timer instructions). Same
-   rand expression decomposition (`fmul 1/32767`, `fmul 8/0.8`, `fsub
-   4/0.4`) and all loops/compaction identical.
+3. **`RAIN::Execute` resolved at 100.** The reference source shape is
+   `CVECTOR offset; randomValue = rand/32767; offset.x = randomValue*8-4;
+   randomValue = rand/32767; offset.z = randomValue*8-4;` followed by a local
+   `CVECTOR pos` (`pos.x = viewPos.x + offset.x; pos.y = viewPos.y + 2.0f;
+   pos.z = viewPos.z + offset.z;`) copied into `m_splashes[m_splashCount].pos`.
+   `offset` plus `drop`/`pos` (joined over disjoint lifetimes), `viewPos` and
+   the unsigned-to-float qword temp give the reference 0x2C frame and slot
+   order; `deltaSeconds` must be declared before `viewPos` and `randomValue`
+   kept as a named local so the two `fmul 3.05185e-05`/`fmul 8.0` pairs are
+   not constant-folded.
 
 ## Gotchas / review notes
 
