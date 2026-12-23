@@ -449,7 +449,7 @@ int MAP_UI_MANAGER::UiRemove(void *windowPtr)
             {
                 active = 0;
                 pressed = 0;
-                for (int j = i; j < count - 1; ++j)
+                for (int j = i; j < count; ++j)
                     widgets[j] = widgets[j + 1];
                 count = count - 1;
                 break;
@@ -459,9 +459,12 @@ int MAP_UI_MANAGER::UiRemove(void *windowPtr)
     int result = count;
     if (result > 0)
     {
-        for (int i = 0; i < result; ++i)
+        int i = 0;
+        do
+        {
             widgets[i]->m_refresh = 1;
-        return 0;
+            ++i;
+        } while (--result);
     }
     return result;
 }

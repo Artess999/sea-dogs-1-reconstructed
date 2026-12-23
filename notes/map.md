@@ -319,7 +319,6 @@ folded empty-body symbol naming. Key groups:
 | 80.00% | 0x1000a4f0 | MAP::ProcessMessage(unsigned long, unsigned long, unsigned long) |
 | 80.00% | 0x1000d400 | CControl::SetWidth |
 | 80.75% | 0x10004f80 | CMainMap::GetShipType(int, long) |
-| 81.19% | 0x10011540 | MAP_UI_MANAGER::UiRemove |
 | 81.48% | 0x1000a140 | MapFillRect |
 | 81.90% | 0x10001c30 | CMainMap::LoadFlags |
 
@@ -485,3 +484,24 @@ canonical decorated symbol `?Realize@MAP@@UAEJKJ@Z` confirms
 `long __thiscall MAP::Realize(dword, long)`; no reference string mentions this
 method under another name, so the semantic name and placeholder parameters are
 kept (matching plan decision 12 for Entity slot 4).
+
+## MAP_UI_MANAGER::UiRemove functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x10011540` (`0x10011540..0x100115B6`, 118 bytes) confirms the
+complete body: if `widget` is non-null and `widget->Stop()` returns non-zero,
+scan `widgets[0..count)` for the matching pointer; on match clear `active`
+(`+0x48`) and `pressed` (`+0x4C`), shift the tail with `for (j = i; j < count;
+++j) widgets[j] = widgets[j + 1]`, decrement `count` (`+0x44`) and stop.
+Then load `count` into `result`; if `result > 0`, mark `m_refresh` (`+0x3C`) on
+every remaining widget while decrementing `result` to 0, and return `result`
+(0 when non-empty, `count` otherwise). The 81.19% row had two source-level
+differences from the reference: the shift loop used `count - 1` (the reference
+compares against `count` itself and decrements `count` after the loop), and the
+final loop used a fresh `i` plus an explicit `return 0`, which emitted an extra
+`xor eax, eax`; writing the final loop as a `do { ... } while (--result);` over
+`widgets[i]` lets VC6 reuse `result` in EAX (`dec eax; jnz`) and return it
+without the trailing zeroing. The row is now 100.00%, `datacmp` remains 0
+issues (694 variables) and the method left the queue. Naming recheck: the
+canonical decorated symbol `?UiRemove@MAP_UI_MANAGER@@QAEHPAX@Z` confirms
+`int __thiscall MAP_UI_MANAGER::UiRemove(void *)`; no reference string mentions
+`UiRemove` or `windowPtr`, so the semantic parameter name is kept.
