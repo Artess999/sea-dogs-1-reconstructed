@@ -600,14 +600,13 @@ int LCORE::LoadCharacters()
 
 int LCORE::OpenDialogTerminal(CORE_PLAYER *player)
 {
+    VAPI *iface = m_slots[m_mode].iface;
     if (m_selectedPlayer < 0)
-        return 0;
-    if (m_playerCount <= 0)
         return 0;
     int idx = -1;
     for (int i = 0; i < m_playerCount; ++i)
     {
-        if (m_players[i] == player)
+        if (player == m_players[i])
         {
             idx = i;
             break;
@@ -615,15 +614,14 @@ int LCORE::OpenDialogTerminal(CORE_PLAYER *player)
     }
     if (idx < 0)
         return 0;
-    VAPI *iface = m_slots[m_mode].iface;
     if (iface->FindEntityByName(g_dialogTerminalOpenCheckName, 0) > 0)
         return 0;
     m_dialogWindow = iface->CreateEntityDefault(g_dialogTerminalWindowTitle, 512, 0);
     VAPI_SEND_MESSAGE_OF(iface)(iface, 32, 0, 0, 0);
-    CORE_PLAYER *p = m_players[idx];
-    wsprintfA(NewFileName, g_dialogCharacterPathFormat, p->m_profile.name, p->m_profile.dialog);
+    wsprintfA(NewFileName, g_dialogCharacterPathFormat, m_players[idx]->m_profile.name,
+              m_players[idx]->m_profile.dialog);
     NewFileName[strlen(NewFileName) - 2] = 0;
-    if (VAPI_SEND_MESSAGE_OF(iface)(iface, 8, m_dialogWindow, m_id, g_dialogDataArgType, CoreStrLen(NewFileName) + 1,
+    if (VAPI_SEND_MESSAGE_OF(iface)(iface, 8, m_dialogWindow, m_id, g_dialogDataArgType, strlen(NewFileName) + 1,
                                     NewFileName))
     {
         if (m_dialogWindow > 0)
@@ -633,7 +631,7 @@ int LCORE::OpenDialogTerminal(CORE_PLAYER *player)
     }
     VAPI_SEND_MESSAGE_OF(iface)(iface, 6, m_dialogWindow, m_id, g_argTypeDialogTerminal, 0);
     m_api->SetupCursor(1, 0);
-    m_audio->PlaySoundByName(p->m_profile.name, 0, 0);
+    m_audio->PlaySoundByName(m_players[idx]->m_profile.name, 0, 0);
     return 1;
 }
 

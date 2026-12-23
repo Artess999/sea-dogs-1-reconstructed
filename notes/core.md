@@ -20,9 +20,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 83.01% / Progress 83.01%**
-  - **68 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14fda` bytes on
+  - **Accuracy 84.08% / Progress 84.08%**
+  - **70 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14fea` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -191,7 +191,7 @@ or handlers.
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 64.17 | Local file/name-buffer scoping differs |
 | 0x1000afd0 | `CORE_ReadChunk` | 66.39 | Local buffer/file loop layout differs |
 | 0x10003b50 | `LCORE::~LCORE` | 67.48 | Deallocation loop/register scheduling differs |
-| 0x10008c00 | `LCORE::OpenDialogTerminal` | 68.34 | Local/call-order register shape differs |
+| 0x10008c00 | `LCORE::OpenDialogTerminal` | 98.73 | Two call-setup instructions (`mov edx,[ebx]` vtable load and `push NewFileName`) differ in order under `/Ow`-off scheduling; `/Ow` reproduces reference exactly but regresses HandlePlayerDeath (see section below) |
 
 Rows above 70% (e.g. `SetPause` 97.12,
 `LCORE::LoadSublevel` 91.00, `LCORE::LoadMain` 94.31,
@@ -941,3 +941,37 @@ confirm `int __thiscall LCORE::SetStoryLineQuest(char *, char *)` and both
 parameter names; the inlined helper is not named by any reference string and
 keeps the semantic name `FindScriptByName`.  `.text` parity is `0x14fda` on
 both sides, `datacmp` stays 462 MATCH / 0 issues and `verexp` stays empty.
+
+## LCORE::OpenDialogTerminal functional identity and residue (2026-12-23)
+
+REA IDA at `0x10008C00` (434 bytes) confirms the complete body: load
+`iface = m_slots[m_mode].iface` first, reject `m_selectedPlayer < 0`, scan
+`m_players[0..m_playerCount)` for the `player` argument (the loop guard also
+covers an empty player table), reject a missing player, reject
+`FindEntityByName("dialog_terminal", 0) > 0`, create the 512-width dialog
+terminal window, send message 32, format `resource\dialogs\%s_%s` from the
+player profile name and dialog into `NewFileName`, truncate the trailing `.d`
+via `strlen - 2`, send message 8 with arg type `s` and length+1 (on failure
+send command 12 for a positive window, clear `m_dialogWindow = -1` and return
+0), send message 6 with arg type `l`, `SetupCursor(1, 0)`, play the player
+profile name on `m_audio` and return 1.  Source alignment: initialize `iface`
+before the selected-player guard (the reference loads the slot before testing
+`m_selectedPlayer`), drop the redundant explicit `m_playerCount <= 0` guard,
+compare `player == m_players[i]`, and index `m_players[idx]` directly instead
+of caching a `CORE_PLAYER *p` local; the local `p` kept the repeated
+`m_profile.name` address live in `ebp` across the calls.  Naming recheck:
+canonical symbol `?OpenDialogTerminal@LCORE@@QAEHPAVCORE_PLAYER@@@Z` confirms
+`int __thiscall LCORE::OpenDialogTerminal(CORE_PLAYER *)`; no reference
+DLL/trace string names the parameter, so `player` stays.  Row is 98.73% (up
+from 68.34; CORE Accuracy 84.08%, Implemented 114 / 114, 70 / 114 rows at
+1.0, `datacmp` 462 variables / 0 issues, `verexp` empty, `.text` parity
+`0x14fea`).  Remaining residue: the reference schedules the vtable load
+(`mov edx,[ebx]`) before the first inline `strlen` scan and the final
+`push NewFileName` after the scan address setup; our compile schedules the
+push before the scan and the load after the store.  Adding per-file `/Ow` for
+`g_lcore.cpp` reproduces the reference order exactly (OpenDialogTerminal
+100.00, LoadCharacters 35.28 -> 37.18) but regresses HandlePlayerDeath
+60.67 -> 48.69 and drops CORE Accuracy 84.08 -> 84.00, so the target flags
+stay without `/Ow` per the SaveAuto/SetPause precedent; adding an explicit
+local dispatch-table pointer also fixes this block but perturbs later register
+roles and drops overall CORE Accuracy to 83.99, so it is not kept.
