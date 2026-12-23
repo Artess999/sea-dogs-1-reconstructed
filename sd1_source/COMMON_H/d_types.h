@@ -7,6 +7,14 @@
 #define WM_MOUSEWHEEL 0x020A
 #endif
 
+// VC6 WinUser.h also omits the newer OEM key aliases.
+#ifndef VK_OEM_MINUS
+#define VK_OEM_MINUS 0xBD
+#endif
+#ifndef VK_OEM_6
+#define VK_OEM_6 0xDD
+#endif
+
 typedef unsigned long dword;
 typedef unsigned short word;
 typedef unsigned char byte;

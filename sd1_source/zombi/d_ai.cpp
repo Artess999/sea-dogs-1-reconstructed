@@ -856,7 +856,7 @@ long ZOMBI::Realize(dword delta, long viewIndex)
 
     if (!m_modelReady)
         return 1;
-    if (GetAsyncKeyState(0xDD) < 0)
+    if (GetAsyncKeyState(VK_OEM_6) < 0)
     {
         m_meshService->RenderCoreItem(m_model->m_id);
         return 0;

@@ -303,7 +303,7 @@ dword MESSAGE_TERMINAL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                 if (wParam == VK_ESCAPE)
                     return 0;
 
-                if (wParam == 0xBD)
+                if (wParam == VK_OEM_MINUS)
                     m_visible = (m_visible == 0) ? 1 : 0;
 
                 if (g_keytable->Find(0, wParam) == 0x15)
