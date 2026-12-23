@@ -3,16 +3,17 @@
 Status: **IN PROGRESS** (2026-12-22). First pass done: **35/35** module bodies
 implemented and matched (`Implemented == function_count`); `datacmp` **4
 variables / 0 issues**; `verexp` empty; all five vtables 100%; PE structural
-audit clean in the module range. Twenty-nine rows are raw-exact, two more are
-effective 100* (`CFireFort::Update` and `CSmoke::SpawnParticle`); the four open
-rows are source-order / stack-slot / register-allocation tie-breaks with every
-statement, call, branch and handler present.
+audit clean in the module range. Twenty-nine rows are raw-exact, three more are
+effective 100* (`CFireFort::Update`, `CSmoke::SpawnParticle` and
+`CSmokeContainer::Init`); the three open rows are source-order / stack-slot /
+register-allocation tie-breaks with every statement, call, branch and handler
+present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.53%**, Progress **97.53%**, Implemented **35 / 35** (`function_count` 35) |
+| `reccmp --nolib` | Accuracy **98.03%**, Progress **98.03%**, Implemented **35 / 35** (`function_count` 35) |
 | `reccmp-datacmp --all --verbose` | **4 variables, 0 issues**: `s_firePhaseSpeed`, `g_fireFortTexture`, `g_soundService`, `g_log` - all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%** (`0x100080a8`, `0x100080d4`, `0x10008108`, `0x10008138`, `0x100081a8`) |
@@ -95,7 +96,7 @@ through a local typed `SMOKE_FIELD * data` cursor over the named union in
 | 0x10001e90 | `CSmoke::SpawnParticle` | `?SpawnParticle@CSmoke@@QAEEHMM@Z` | **98.54** (100.00*) |
 | 0x100020d0 | `CreateEntity` - `new CSmokeContainer` (0x16064) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10002120 | `CSmokeContainer` scalar deleting destructor (32 clouds) | `??_GCSmokeContainer@@UAEPAXI@Z` | 100 |
-| 0x10002160 | `CSmokeContainer::Init` | `?Init@CSmokeContainer@@UAEKPAX@Z` | **82.46** |
+| 0x10002160 | `CSmokeContainer::Init` | `?Init@CSmokeContainer@@UAEKPAX@Z` | **96.49** (100.00*) |
 | 0x10002220 | `CSmokeContainer::ProcessMessage` | `?ProcessMessage@CSmokeContainer@@UAEKPAUMESSAGE@@@Z` | **47.62** |
 | 0x100023c0 | `CSmokeContainer::f4` (draw 32 clouds) | `?f4@CSmokeContainer@@UAEKKK@Z` | 100 |
 | 0x10002400 | `CSmokeContainer::Realize` (coordinator wind, update) | `?Realize@CSmokeContainer@@UAEKK@Z` | 100 |
@@ -177,11 +178,16 @@ following codegen ties:
    the `ctrlZ` expression: reference emits `fld targetZ; fadd worldZ`; ours
    `fld worldZ; fadd targetZ`. X/Y control points and every other instruction
    match exactly.
-5. **`CSmokeContainer::Init` 82.46.** Same calls and globals: `test edi,edi`
-   is scheduled after the `g_log`/`m_api` stores in ours (before in the
-   reference); the second context-3 lookup uses different callee-saved
-   register roles/reload ordering around the `v50(3)`/`v59` pair and
-   `g_soundService` store vs `v42`; all vtable slots/strings/values are equal.
+5. **`CSmokeContainer::Init` 96.49 (effective 100*).** All calls, globals and
+   instructions match, including the first context-2 lookup on the parameter
+   API, the second context-3 lookup reloaded through `m_api`, the parameter
+   home-slot spill `[esp+0x14]`, the cached vtable across the nested
+   `FindEntityByName`/`GetEntity` calls, and all vtable slot indices and
+   values. Only two intra-block orderings differ: `test edi,edi` is scheduled
+   after the `g_log`/`m_api` stores in ours (before in the reference), and the
+   `g_soundService` store sits right after the context-3 `GetService` call in
+   ours (after the two `"coordinator"` pushes in the reference). No statement,
+   call, branch or handler is missing.
 6. **`CSmokeContainer::ProcessMessage` 47.62.** The head copy, typed
    `SMOKE_FIELD * data = msg->fields` cursor, payload field loads,
    `flags & 0x80` split, 32-cloud search/clear loops, `CSmoke::Init` argument
@@ -200,7 +206,8 @@ following codegen ties:
    bit-cast temporary for the y coordinate.
 
 "effective 100*" rows are reported with `*` by reccmp because only relative
-branch/segment offsets differ; the console prints 100.00% for them.
+branch/segment offsets or behavior-preserving intra-block instruction order
+differ; the console prints 100.00% for them.
 
 ## Audit evidence
 

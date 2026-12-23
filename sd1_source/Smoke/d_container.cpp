@@ -23,9 +23,10 @@ dword CSmokeContainer::Init(void *api)
     if (!m_service)
         return 0;
 
-    g_soundService = (SOUND_API *)m_api->GetService(((VAPI *)api)->GetLayerId(), 3);
-    dword coordinatorHandle = m_api->FindEntityByName("coordinator", "coordinator");
-    m_coord = (COORDINATOR_API *)m_api->GetEntity(coordinatorHandle);
+    api = m_api;
+    SOUND_API *sound = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
+    g_soundService = sound;
+    m_coord = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName("coordinator", "coordinator"));
     m_flags = 0x11;
     return 1;
 }
