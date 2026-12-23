@@ -331,19 +331,21 @@ void CSShip::DrawInfo()
         sprintf(buffer, g_strFormatPercent_57, m_rigPercent);
         m_editRigPercent->SetText(buffer);
 
-        STATUS_PLAYER_SHIP_VIEW *player = (STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer;
-        sprintf(buffer, g_strFormatParenFraction, player->m_hullCur, ship->m_hitpoint, m_textHP);
+        sprintf(buffer, g_strFormatParenFraction, ((STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer)->m_hullCur,
+                ship->m_hitpoint, m_textHP);
         m_editHullHP->SetText(buffer);
 
-        if (player->m_curRig <= g_zeroFloat || player->m_maxRig <= 0)
+        if (((STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer)->m_curRig <= g_zeroFloat
+            || ((STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer)->m_maxRig <= 0)
         {
             sprintf(buffer, g_strFormatParenFraction_1, 650 * m_rigPercent / 100, 650, m_textHP);
         }
         else
         {
-            int maxRig = (int)((double)player->m_maxRig * player->m_rigRatio * g_percentScale);
-            int curRig = (int)((double)player->m_maxRig * g_percentScale);
-            sprintf(buffer, g_strFormatParenFraction_0, maxRig, curRig, m_textHP);
+            int curRig = (int)(((STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer)->m_maxRig
+                               * ((STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer)->m_rigRatio * g_percentScale);
+            sprintf(buffer, g_strFormatParenFraction_0, curRig,
+                    (int)(((STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer)->m_maxRig * g_percentScale), m_textHP);
         }
         m_editRigHP->SetText(buffer);
 
@@ -352,7 +354,8 @@ void CSShip::DrawInfo()
         g_path->GetText(g_strSShip_50, g_strKeyRigRepair0, m_rigRepairText0);
         g_path->GetText(g_strSShip_51, g_strKeyRigRepair1, m_rigRepairText1);
 
-        const char *leakText = (player->m_hullRatio < g_half) ? m_textLeaking : g_shipNoLeakText;
+        const char *leakText =
+            (((STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer)->m_hullRatio < g_half) ? m_textLeaking : g_shipNoLeakText;
         m_editLeaking->SetText(leakText);
         m_editMastBroken->SetText(g_shipNoMastBrokenText);
 
@@ -360,11 +363,11 @@ void CSShip::DrawInfo()
         int backCannons = 0;
         for (int iCannon = 0; iCannon < 3; ++iCannon)
         {
-            deckCannons += ship->m_deckcannons[iCannon];
-            backCannons += ship->m_cannonback[iCannon];
+            deckCannons += g_data->m_ships[g_partyShipIndex].m_deckcannons[iCannon];
+            backCannons += g_data->m_ships[g_partyShipIndex].m_cannonback[iCannon];
         }
 
-        int selectedWeapon = player->m_weaponIndex;
+        int selectedWeapon = ((STATUS_PLAYER_SHIP_VIEW *)g_partyPlayer)->m_weaponIndex;
         m_editCannon->SetText(m_weapons[selectedWeapon].m_text);
         BlitImage(m_canvasSurface, m_weapons[selectedWeapon].m_image, &m_cannonRect, 0, 0, 0);
 
