@@ -61,6 +61,7 @@ void __cdecl G03_LogNoop(void *logger, const char *format, ...);
 // Shared engine globals (owner definitions live in G01/G06; see manifest).
 // ---------------------------------------------------------------------------
 extern CSOUND g_sound;        // 0x713488 (G01)
+extern float g_f_negOne;      // 0x4312A4 (G06)
 
 // ---------------------------------------------------------------------------
 // Sound / music manager (canonical G01 class name CSOUND, global g_sound).

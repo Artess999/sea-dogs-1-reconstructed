@@ -803,13 +803,13 @@ float CSOUND::GetMusicProgress(char *name)
     if (name)
         strcpy(name, m_musicName);
     if (!m_musicActive)
-        return -1.0f;
-    __int64 current = 0;
+        return g_f_negOne;
+    __int64 current;
     m_mediaSeeking->GetPositions(&current, NULL);
     __int64 total = m_musicLength;
-    if (current < total)
-        return (float)((int)(100 * current / total)) * 0.01f;
-    return 1.0f;
+    if (current >= total)
+        return g_f_one_1;
+    return (float)(100 * current / total) * 0.01f;
 }
 
 // 0x424550

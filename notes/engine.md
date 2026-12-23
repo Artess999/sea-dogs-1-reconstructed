@@ -1088,3 +1088,21 @@ differences are compiler tie-breaks and implementation-detail residues.
   and parameter name `packet` remain.
 - Accuracy/Progress is **82.90%**, Implemented **541/541**, 13/13 vtables
   100%, `.text` parity `0x2b06a`.
+
+## CSOUND::GetMusicProgress (2026-12-23)
+
+- `CSOUND::GetMusicProgress` (`0x4244A0`) now matches **100.00%** (was 65.25%).
+  REA (`0x4244A0`..`0x424547`) confirms the complete behaviour: optionally copy
+  `m_musicName` to `name`, return the shared `g_f_negOne` when
+  `!m_musicActive`, query `IMediaSeeking::GetPositions` into an uninitialized
+  `__int64 current`, return the shared `g_f_one_1` when `current >=
+  m_musicLength`, otherwise return `(float)(100 * current / total) * 0.01f`.
+  Restoring the shared float globals, removing the `current` zero initializer,
+  casting the 64-bit quotient directly to `float` (qword `fild`) and writing
+  the early `current >= total` return reproduces the reference registers,
+  branch layout and instruction sequence exactly.
+- Naming recheck: the mangled reference symbol
+  `?GetMusicProgress@CSOUND@@QAEMPAD@Z` confirms the method, `float` return and
+  `char *` parameter; the semantic `name` name remains.
+- Accuracy/Progress is **82.96%**, Implemented **541/541**, 13/13 vtables
+  100%, `.text` parity `0x2b05a`.
