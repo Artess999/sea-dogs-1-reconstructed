@@ -57,6 +57,8 @@ struct CVECTOR
         z = (float)_z;
     }
 
+    CVECTOR *Copy(const CVECTOR *src);
+
     inline CVECTOR &operator+=(const CVECTOR &v)
     {
         x += v.x;

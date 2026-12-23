@@ -30,7 +30,7 @@ passes.
 Three translation units match the reference's three module objects
 (`0x0b/8447`):
 
-- `a_base.cpp` - `NSEA_BASE` ctor/methods, module-local globals, `NSEA_VEC3`
+- `a_base.cpp` - `NSEA_BASE` ctor/methods, module-local globals, `CVECTOR`
   / `NSEA_MAT3` helpers (`Vec3Set`, `Vec3Div`, `Mat3MulVec`, `Mat3MulMat`,
   `Mat3Scale`).
 - `b_nsea.cpp` - `NSEA_MID`/`NSEA` methods, quadtree, patch generation,
@@ -50,7 +50,7 @@ Key layout facts verified against `ref`:
   The reference `NSEA_MID` table's first 11 slots are identical to
   `NSEA_BASE` and its slot 0 is the folded `Entity::scalar deleting
   destructor`. All four tables match 100%.
-- `NSEA_VEC3` globals are declared in `a_base.cpp` in order
+- `CVECTOR` globals are declared in `a_base.cpp` in order
   `g_deadVecC`, `g_deadVecB`, `g_deadVecA`, `g_ambientColor`, `g_nseaTime`;
   `MakeVec` copy-initialization reproduces the four reference dynamic
   initializer pairs and places the vectors at `0x1000b7d0..0x1000b80c`.
@@ -102,7 +102,7 @@ Key layout facts verified against `ref`:
     `NeighborBottomRight` and `NeighborTopLeft` write the independent parent
     walk as `x >>= 1; y >>= 1;`, which makes VC6 assign the reference `y`/`x`
     registers (`esi`/`edx`).
-  - `TestPoint` uses a `static inline TestPlane(NSEA_VEC3, const NSEA_VEC3 *,
+  - `TestPoint` uses a `static inline TestPlane(CVECTOR, const CVECTOR *,
     const float *)` helper so `/Og` does not CSE `p - m_cam` across the five
     plane tests; `TestBox` accumulates `result`/`all` across the eight
     `TestPoint(MakeVec(...))` calls.
@@ -153,10 +153,10 @@ loop-pointer vs index addressing, x87 scheduling, or CSE decisions.
 | 0x10003ed0 | 49.75 | `NSEA::ColorizeVertices` | Reference keeps vector/color locals in explicit stack temporaries and unrolls the `exp` fog packing via x87; ours names temporaries and writes through the vertex pointer. All colour/lighting/fog/gray/specular/u/v math matches. |
 | 0x10005270 | 60.80 | `NSEA_LOD::GenerateSpectrum` | Expression order aligned; remaining difference is loop variable representation and x87/pow scheduling. |
 | 0x10001560 | 64.38 | `NSEA::NSEA` | Reference keeps `NSEA_MID` ctor stack slots in a different order and calls `new` in a slightly different sequence; all grid/spectrum/mesh/height-map allocation sizes and field stores match. |
-| 0x10002540 | 67.05 | `NSEA::TestPoint` | `TestPlane` helper prevents CSE; remaining difference is stack-slot/register layout of the by-value `NSEA_VEC3` parameter and plane tests. |
+| 0x10002540 | 67.05 | `NSEA::TestPoint` | `TestPlane` helper prevents CSE; remaining difference is stack-slot/register layout of the by-value `CVECTOR` parameter and plane tests. |
 | 0x10002370 | 91.11 | `NSEA::UpdateLodLevels` | Four `CalcDistanceFactor` calls and min/max/log2 math match; `if (factor > maxFactor) ... else if (factor < minFactor)` now reproduces the reference branch layout. Remaining: the two `x1`/`z0` argument loads after the first call are scheduled before the result stores in the reference, and the last two `MakeVec` temporaries use the dead `x0`/`y0`/`z0` parameter slots in the reference while ours keep the local temp slots. |
 | 0x10005690 | 85.71 | `NSEA_COMPLEX::Copy` | Two-float load/store ordering by VC6 scheduler; same return value. |
-| 0x100041c0 | 88.89 | `NSEA_VEC3::Copy` | Three-float load/store scheduling order; same return value. |
+| 0x100041c0 | 88.89 | `CVECTOR::Copy` | Three-float load/store scheduling order; same return value. |
 | 0x100026c0 | 95.06 | `NSEA::TestBox` | `if (all != 0) return -1; return result;` now reproduces the reference branch polarity, and `all = (unsigned char)result` keeps the low-byte mask ordered before the corner AND. Remaining: VC6 rematerializes the `all` initial mask after the second `TestPoint` call (`mov esi, ebx; and esi, 0xff`) instead of keeping it in `esi` before that call, and the final call's 12-byte `MakeVec` temporary stays in the local slot instead of overlapping the dead `x0/y0/z0` parameter slots. Call order and 8-corner body identical. |
 
 Rows at 100.00% include all `a_base` methods, `NSEA_BASE`/`Entity` stubs,
@@ -176,3 +176,7 @@ keeps the array iterator calls (`??_H`/`??_I`) out-of-line in `NSEA::NSEA`
 without limiting the inline depth of the `NSEA_MID` class body, so the implicit
 `NSEA_MID` scalar deleting destructor folds onto `Entity`/`NSEA_BASE` and
 `NSEA_MID::vftable` reaches 100%.
+
+- All `NSEA_VEC3` values, globals and helper signatures use the original
+  common `CVECTOR` (`COMMON_H/cvector.h`); `MakeVec` returns `CVECTOR`, and
+  `Copy` is the shared `CVECTOR::Copy` member (still the same module body).

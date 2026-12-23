@@ -7,10 +7,10 @@
 // initialized (the reference has four compiler-generated initializer pairs).
 // Declaration order sets the initializer order; the linker places the
 // symbols at 0x1000b7d0..0x1000b80c as in the reference image.
-NSEA_VEC3 g_deadVecC = MakeVec(-5.0f / (float)sqrt(51.0), 1.0f / (float)sqrt(51.0), -5.0f / (float)sqrt(51.0));
-NSEA_VEC3 g_deadVecB = MakeVec(2.0f, 1.86f, 1.52f);
-NSEA_VEC3 g_deadVecA = MakeVec(0.0f, 0.2f, 0.1f);
-NSEA_VEC3 g_ambientColor = MakeVec(0.0f, 1.0f, 1.0f);
+CVECTOR g_deadVecC = MakeVec(-5.0f / (float)sqrt(51.0), 1.0f / (float)sqrt(51.0), -5.0f / (float)sqrt(51.0));
+CVECTOR g_deadVecB = MakeVec(2.0f, 1.86f, 1.52f);
+CVECTOR g_deadVecA = MakeVec(0.0f, 0.2f, 0.1f);
+CVECTOR g_ambientColor = MakeVec(0.0f, 1.0f, 1.0f);
 float g_nseaTime = 0.0f;
 
 NSEA_BASE::NSEA_BASE()
@@ -64,7 +64,7 @@ long NSEA_BASE::Realize(dword, long)
 // Small vector / 3x3 matrix helpers.
 // ---------------------------------------------------------------------------
 
-NSEA_VEC3 *__fastcall Vec3Set(NSEA_VEC3 *out, float x, float y, float z)
+CVECTOR *__fastcall Vec3Set(CVECTOR *out, float x, float y, float z)
 {
     out->x = x;
     out->y = y;
@@ -72,18 +72,18 @@ NSEA_VEC3 *__fastcall Vec3Set(NSEA_VEC3 *out, float x, float y, float z)
     return out;
 }
 
-NSEA_VEC3 *NSEA_VEC3::Copy(const NSEA_VEC3 *src)
+CVECTOR *CVECTOR::Copy(const CVECTOR *src)
 {
-    NSEA_VEC3 *result = this;
+    CVECTOR *result = this;
     result->x = src->x;
     result->y = src->y;
     result->z = src->z;
     return result;
 }
 
-NSEA_VEC3 *__fastcall Vec3Div(NSEA_VEC3 *out, const NSEA_VEC3 *src, float scale)
+CVECTOR *__fastcall Vec3Div(CVECTOR *out, const CVECTOR *src, float scale)
 {
-    NSEA_VEC3 result;
+    CVECTOR result;
     result.x = src->x / scale;
     result.y = src->y / scale;
     result.z = src->z / scale;
@@ -91,9 +91,9 @@ NSEA_VEC3 *__fastcall Vec3Div(NSEA_VEC3 *out, const NSEA_VEC3 *src, float scale)
     return out;
 }
 
-NSEA_VEC3 *__fastcall Mat3MulVec(NSEA_VEC3 *out, const NSEA_MAT3 *mat, const NSEA_VEC3 *vec)
+CVECTOR *__fastcall Mat3MulVec(CVECTOR *out, const NSEA_MAT3 *mat, const CVECTOR *vec)
 {
-    NSEA_VEC3 result;
+    CVECTOR result;
     result.x = mat->m[2] * vec->z + mat->m[1] * vec->y + mat->m[0] * vec->x;
     result.y = mat->m[5] * vec->z + mat->m[3] * vec->x + mat->m[4] * vec->y;
     result.z = mat->m[8] * vec->z + mat->m[6] * vec->x + mat->m[7] * vec->y;
@@ -117,7 +117,7 @@ NSEA_MAT3 *__fastcall Mat3MulMat(NSEA_MAT3 *out, const NSEA_MAT3 *left, const NS
     return out;
 }
 
-NSEA_MAT3 *__fastcall Mat3Scale(NSEA_MAT3 *out, const NSEA_VEC3 *scale)
+NSEA_MAT3 *__fastcall Mat3Scale(NSEA_MAT3 *out, const CVECTOR *scale)
 {
     NSEA_MAT3 result;
     result.m[0] = scale->x;

@@ -6,6 +6,7 @@
 #include <string.h>
 #include <stdlib.h>
 #include "d_types.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -16,18 +17,9 @@
 // reference: out.x = m[0]*v.x + m[1]*v.y + m[2]*v.z, and so on.
 // ---------------------------------------------------------------------------
 
-struct NSEA_VEC3
+inline CVECTOR MakeVec(float x, float y, float z)
 {
-    float x;
-    float y;
-    float z;
-
-    NSEA_VEC3 *Copy(const NSEA_VEC3 *src);
-};
-
-inline NSEA_VEC3 MakeVec(float x, float y, float z)
-{
-    NSEA_VEC3 result;
+    CVECTOR result;
     result.x = x;
     result.y = y;
     result.z = z;
@@ -39,12 +31,12 @@ struct NSEA_MAT3
     float m[9];
 };
 
-NSEA_VEC3 *__fastcall Vec3Set(NSEA_VEC3 *out, float x, float y, float z);
-NSEA_VEC3 *__fastcall Vec3Div(NSEA_VEC3 *out, const NSEA_VEC3 *src, float scale);
+CVECTOR *__fastcall Vec3Set(CVECTOR *out, float x, float y, float z);
+CVECTOR *__fastcall Vec3Div(CVECTOR *out, const CVECTOR *src, float scale);
 
-NSEA_VEC3 *__fastcall Mat3MulVec(NSEA_VEC3 *out, const NSEA_MAT3 *mat, const NSEA_VEC3 *vec);
+CVECTOR *__fastcall Mat3MulVec(CVECTOR *out, const NSEA_MAT3 *mat, const CVECTOR *vec);
 NSEA_MAT3 *__fastcall Mat3MulMat(NSEA_MAT3 *out, const NSEA_MAT3 *left, const NSEA_MAT3 *right);
-NSEA_MAT3 *__fastcall Mat3Scale(NSEA_MAT3 *out, const NSEA_VEC3 *scale);
+NSEA_MAT3 *__fastcall Mat3Scale(NSEA_MAT3 *out, const CVECTOR *scale);
 
 // ---------------------------------------------------------------------------
 // Wave grids.  The 8-byte element is a complex coefficient of the static
@@ -212,7 +204,7 @@ public:
     float m_cam[3];          // +0x1a0 .. +0x1ab
     float m_inv[9];          // +0x1ac .. +0x1cf
     float m_origin[3];       // +0x1d0 .. +0x1db
-    NSEA_VEC3 m_planes[5];   // +0x1dc .. +0x217
+    CVECTOR m_planes[5];     // +0x1dc .. +0x217
     dword m_material;        // +0x218
     dword unk_21c;           // +0x21c
     NSEA_MESH m_mesh;        // +0x220 .. +0x233
@@ -236,9 +228,9 @@ public:
     // Internal helpers (declared here so the reference call graph is kept).
     void UpdateTransform(float x, float y, float z, float ax, float ay, float az, float invTan, float aspect,
                          float viewWidth, float viewHeight);
-    float CalcDistanceFactor(NSEA_VEC3 p);
+    float CalcDistanceFactor(CVECTOR p);
     void UpdateLodLevels(float x0, float y0, float z0, float x1, float y1, float z1);
-    int TestPoint(NSEA_VEC3 p);
+    int TestPoint(CVECTOR p);
     int TestBox(float x0, float y0, float z0, float x1, float y1, float z1);
     void BuildQuadtree(int x, int y, int level, int visible);
 

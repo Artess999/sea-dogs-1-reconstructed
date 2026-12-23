@@ -5,7 +5,7 @@
 
 // Linker placement (see a_base.cpp): 0x1000b7e0 holds the ambient colour the
 // terrain shading uses.
-extern NSEA_VEC3 g_deadVecA;
+extern CVECTOR g_deadVecA;
 
 static char g_skyEnv[] = "\\sky\\sky_env.tf";
 
@@ -205,7 +205,7 @@ void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float 
     m_origin[0] = (float)ix * cell256;
     m_origin[2] = (float)iz * cell256;
 
-    NSEA_VEC3 vec;
+    CVECTOR vec;
     vec.x = 0.5f / invTan;
     vec.y = 0.5f / aspect;
     vec.z = 1.0f;
@@ -247,7 +247,7 @@ void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float 
     rotCopy.m[7] = m_matrix[5];
     rotCopy.m[8] = m_matrix[8];
 
-    NSEA_VEC3 tmpVec;
+    CVECTOR tmpVec;
     vec.x = -1.0f;
     vec.y = 0.0f;
     vec.z = -invTan;
@@ -277,9 +277,9 @@ void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float 
     Mat3MulMat(&work, &mscale, (const NSEA_MAT3 *)m_matrix);
     memcpy(m_matrix, &work, sizeof(work));
 
-    NSEA_VEC3 cellAxisX;
-    NSEA_VEC3 cellAxisZ;
-    NSEA_VEC3 originDelta;
+    CVECTOR cellAxisX;
+    CVECTOR cellAxisZ;
+    CVECTOR originDelta;
     vec.x = m_cellScale;
     vec.y = 0.0f;
     vec.z = 0.0f;
@@ -317,12 +317,12 @@ void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float 
     m_inv[8] = invDet * m_inv[8];
 }
 
-float NSEA::CalcDistanceFactor(NSEA_VEC3 point)
+float NSEA::CalcDistanceFactor(CVECTOR point)
 {
     point.x = point.x - m_cam[0];
     point.y = point.y - m_cam[1];
     point.z = point.z - m_cam[2];
-    NSEA_VEC3 in = point;
+    CVECTOR in = point;
     Mat3MulVec(&point, (const NSEA_MAT3 *)m_matrix, &in);
     float invW = 1.0f / point.z;
     float projX = point.x * invW;
@@ -383,12 +383,12 @@ void NSEA::UpdateLodLevels(float x0, float y0, float z0, float x1, float y1, flo
         m_lodMin = 0;
 }
 
-static inline float TestPlane(NSEA_VEC3 point, const NSEA_VEC3 *plane, const float *cam)
+static inline float TestPlane(CVECTOR point, const CVECTOR *plane, const float *cam)
 {
     return (point.x - cam[0]) * plane->x + (point.y - cam[1]) * plane->y + (point.z - cam[2]) * plane->z;
 }
 
-int NSEA::TestPoint(NSEA_VEC3 p)
+int NSEA::TestPoint(CVECTOR p)
 {
     int flags = 0;
     if (TestPlane(p, &m_planes[4], m_cam) > 0.0f)
@@ -844,16 +844,16 @@ void NSEA::ColorizeVertices()
         float dy = v->y - m_cam[1];
         float dz = v->z - m_cam[2];
         float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
-        NSEA_VEC3 vdir;
+        CVECTOR vdir;
         vdir.x = dx / dist;
         vdir.y = dy / dist;
         vdir.z = dz / dist;
-        NSEA_VEC3 n;
+        CVECTOR n;
         n.x = v->nx;
         n.y = v->ny;
         n.z = v->nz;
         float nlen = (float)sqrt(n.x * n.x + n.y * n.y + n.z * n.z);
-        NSEA_VEC3 nn;
+        CVECTOR nn;
         Vec3Div(&nn, &n, nlen);
         float nd = -(nn.x * vdir.x + nn.y * vdir.y + nn.z * vdir.z);
         float two = nd + nd;
@@ -868,9 +868,9 @@ void NSEA::ColorizeVertices()
         int gray = (int)(reflectance * 255.0f);
         v->diffuse = (dword)(gray | ((gray | (gray << 8)) << 8));
         float ambientScale = 1.0f - reflectance;
-        NSEA_VEC3 tmp;
+        CVECTOR tmp;
         Vec3Set(&tmp, ambientScale * g_deadVecA.x, ambientScale * g_deadVecA.y, ambientScale * g_deadVecA.z);
-        NSEA_VEC3 color;
+        CVECTOR color;
         color.Copy(&tmp);
         int fog = (int)(exp(-0.01f * dist) * 255.0);
         int red = (int)(color.x * 255.0f);
@@ -1711,7 +1711,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
             do
             {
                 float oy = src->y;
-                NSEA_VEC3 dir;
+                CVECTOR dir;
                 dir.x = src->x - camX;
                 dir.y = 0.0f;
                 dir.z = src->z - camZ;
@@ -1721,7 +1721,7 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
                 dst->x = (dir.x / len) * 10000.0f + camX;
                 dst->y = yoff + oy;
                 dst->z = zoff + camZ;
-                NSEA_VEC3 normal;
+                CVECTOR normal;
                 normal.x = 0.0f;
                 normal.y = 1.0f;
                 normal.z = 0.0f;
