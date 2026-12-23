@@ -43,11 +43,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1563a bytes on both sides` |
-| reccmp Accuracy | **89.34%** |
-| reccmp Progress | **89.34%** |
+| reccmp Accuracy | **90.88%** |
+| reccmp Progress | **90.88%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 133 of 196 |
+| perfect function rows | 147 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **712 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -105,7 +105,8 @@ reference's single epilogue). None is an error or a functional divergence.
   source shapes after operand-order experiments; **82.82%** / **78.02%** /
   **52.76%** (pass 2: 46.62% / 68.64% / 52.76%).
 - `RansackSplitToken`: rewrote the token scan with the reference `strlen` /
-  remaining-count loop; **76.00%** (pass 2: 45.36%).
+  remaining-count loop, `while (remaining--)` and ternary result selection;
+  **100%** (pass 3: 76.00%, pass 2: 45.36%).
 - `RansackFindToken`: replaced every `goto`/`LABEL_*` with structured loops
   while keeping the reference match behaviour; **50.00%** (pass 2: 42.21%).
 - `RansackEditBox::UpdateScrollBar`: restored single-precision float
@@ -305,7 +306,7 @@ slots. Largest remaining causes:
   residues; none is an unimplemented body or missing call.
 
 <details>
-<summary>All 62 rows below 100% matching (current report)</summary>
+<summary>All 61 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -354,7 +355,6 @@ slots. Largest remaining causes:
 | 74.23% | 0x1000e160 | RansackBlitBackground |
 | 75.25% | 0x10003970 | RansackParseFormatEx |
 | 75.46% | 0x100016d0 | RansackWindow::Create |
-| 76.00% | 0x1000e5d0 | RansackSplitToken |
 | 76.19% | 0x1000b540 | RansackTextPanel::InputChar |
 | 76.52% | 0x10005cf0 | RansackWorld::LoadItems |
 | 77.33% | 0x10002dd0 | RansackEntity::Realize |

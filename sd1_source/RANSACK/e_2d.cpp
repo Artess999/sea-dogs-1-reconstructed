@@ -505,22 +505,15 @@ const char *__fastcall RansackSplitToken(const char *s, char *out, const char *d
     if (!s || !out || !delim)
         return 0;
     char *dst = out;
-    int remaining = (int)strlen(s) - 1;
-    if (remaining >= 0)
+    int remaining = (int)strlen(s);
+    while (remaining--)
     {
-        char d = *delim;
-        do
-        {
-            if (*s == d)
-                break;
-            *dst++ = *s++;
-        } while (remaining-- != 0);
+        if (*s == *delim)
+            break;
+        *dst++ = *s++;
     }
     *dst = 0;
-    const char *result = s + 1;
-    if (remaining <= 0)
-        return s;
-    return result;
+    return remaining > 0 ? s + 1 : s;
 }
 
 void __fastcall RansackClipScreenRects(RECT *src, RECT *dst)
