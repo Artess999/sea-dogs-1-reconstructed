@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **88.43%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **88.56%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **88.43%**, Progress **88.43%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 169 rows raw 100%, 72 rows below 100% |
+| `reccmp --nolib` | Accuracy **88.56%**, Progress **88.56%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 170 rows raw 100%, 71 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -376,6 +376,23 @@ Catalogue/name decisions checked against the reference PE and PDB:
   (`CSStuff::FireCurrentOfficer` removes the fired officer from `m_slots`).
   `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%,
   `.text` parity `0x1b2ea`.
+- **CSGoods::ProcessMessage(iMsg, wParam, lParam) (0x100091D0) exact and REA/naming recheck
+  (2026-12-23):** row is now `100%`. REA IDA/Ghidra bodies confirm the combined
+  `iMsg == 0x100 || iMsg == 0x20A` guard with the nested wheel branch
+  (`short delta = (short)(wParam >> 16)`, plain float `delta * g_wheelDeltaScale`
+  as `fild`/`fmul`, `steps > 0 ? 38 : 40`), the switch over `wParam` (27, 13,
+  37, 39, 38, 40), and the `m_wrapper->ProcessMessage(&point, iMsg, wParam,
+  lParam)` dispatch with both SEH catch handlers. Source-shape closure: nest the
+  wheel branch inside the combined guard so VC6 splits the `0x100`/`0x20A`
+  blocks without duplicate compares; order the switch arms to the reference
+  emitted block order; use the CSChest-style `oldSelection`/`next` locals for
+  cases 38/40; and access the button as
+  `((CButton *)m_buttons[...].m_control)->m_dragStep = 1` followed by
+  `->Update()` so the vtable load stays after the store. The canonical
+  `"BOOL CSGoods::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"` string
+  anchors the method and parameter names; no reference string names the local
+  variables. `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12
+  vtables 100%, `.text` parity `0x1b31a`.
 - **CSGoods::ProcessMessage(LPBYTE) (0x10009190) exact and REA recheck
   (2026-12-23):** row is now `100%`. REA IDA body/pseudocode confirm the
   `pMData` null guard, the copied 16-byte `MESSAGE_HEAD`, `head.type == 0x17`

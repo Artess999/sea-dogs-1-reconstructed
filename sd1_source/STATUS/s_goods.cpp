@@ -449,71 +449,63 @@ dword CSGoods::ProcessMessage(dword iMsg, dword wParam, dword lParam)
         POINT point;
         GetCursorPoint(&point);
 
-        if (iMsg == 0x20A)
-        {
-            int wheel = (short)(wParam >> 16);
-            int delta = (int)((double)wheel * g_wheelDeltaScale);
-            for (int wheelStep = 0; wheelStep < abs(delta); ++wheelStep)
-                ProcessMessage(0x100, delta <= 0 ? 40 : 38, 0);
-        }
-
         if (iMsg == 0x100 || iMsg == 0x20A)
         {
+            if (iMsg == 0x20A)
+            {
+                short delta = (short)(wParam >> 16);
+                int steps = (int)(delta * g_wheelDeltaScale);
+                for (int wheelStep = 0; wheelStep < abs(steps); ++wheelStep)
+                    ProcessMessage(0x100, steps > 0 ? 38 : 40, 0);
+            }
+
             switch (wParam)
             {
-                case 13:
-                {
-                    CButton *okButton = (CButton *)m_buttons[BUTTON_OK].m_control;
-                    okButton->m_dragStep = 1;
-                    okButton->Update();
-                    break;
-                }
                 case 27:
                     STATUS_SwitchScreen(10);
                     break;
+                case 13:
+                {
+                    ((CButton *)m_buttons[BUTTON_OK].m_control)->m_dragStep = 1;
+                    ((CButton *)m_buttons[BUTTON_OK].m_control)->Update();
+                    break;
+                }
                 case 37:
                 {
-                    CButton *leftButton = (CButton *)m_buttons[BUTTON_LEFT].m_control;
-                    leftButton->m_dragStep = 1;
-                    leftButton->Update();
+                    ((CButton *)m_buttons[BUTTON_LEFT].m_control)->m_dragStep = 1;
+                    ((CButton *)m_buttons[BUTTON_LEFT].m_control)->Update();
+                    break;
+                }
+                case 39:
+                {
+                    ((CButton *)m_buttons[BUTTON_RIGHT].m_control)->m_dragStep = 1;
+                    ((CButton *)m_buttons[BUTTON_RIGHT].m_control)->Update();
                     break;
                 }
                 case 38:
                 {
                     if (m_selectedIndex > 0)
                     {
-                        int selected = m_selectedIndex - 1;
-                        m_selectedIndex = selected;
+                        int oldSelection = m_selectedIndex;
+                        m_selectedIndex = oldSelection - 1;
                         int pos = m_scroll->m_pos;
-                        if (selected < pos)
-                        {
-                            --pos;
-                            m_scroll->SetPos(pos);
-                        }
+                        if (m_selectedIndex < pos)
+                            m_scroll->SetPos(pos - 1);
                         NewTovarSelect(m_selectedIndex);
                         ++g_goodsSelectCounter;
                     }
-                    break;
-                }
-                case 39:
-                {
-                    CButton *rightButton = (CButton *)m_buttons[BUTTON_RIGHT].m_control;
-                    rightButton->m_dragStep = 1;
-                    rightButton->Update();
                     break;
                 }
                 case 40:
                 {
                     if (m_selectedIndex < m_goodVisibleCount - 1)
                     {
-                        int selected = m_selectedIndex + 1;
-                        m_selectedIndex = selected;
+                        int oldSelection = m_selectedIndex;
+                        int next = oldSelection + 1;
+                        m_selectedIndex = next;
                         int pos = m_scroll->m_pos;
-                        if (selected >= pos + m_scroll->m_pageSize)
-                        {
-                            ++pos;
-                            m_scroll->SetPos(pos);
-                        }
+                        if (next >= pos + m_scroll->m_pageSize)
+                            m_scroll->SetPos(pos + 1);
                         NewTovarSelect(m_selectedIndex);
                     }
                     break;
