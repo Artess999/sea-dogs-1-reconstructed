@@ -169,34 +169,34 @@ void __fastcall ClipRectToScreen(RECT *src, RECT *dst)
     int width = dst->right - dst->left;
     int height = dst->bottom - dst->top;
     int srcRight = src->right;
-    double scaleX = (double)width / (double)(srcRight - src->left);
+    float scaleX = (float)width / (float)(srcRight - src->left);
     int srcLeft = src->left;
     int srcBottom = src->bottom;
     int origLeft = dst->left;
     int srcTop = src->top;
-    float scaleY = (float)((double)height / (double)(srcBottom - srcTop));
+    float scaleY = (float)height / (float)(srcBottom - srcTop);
 
     if (dst->left < 0)
     {
         dst->left = 0;
-        src->left = (int)((double)srcLeft - (double)origLeft * scaleX);
+        src->left = (int)((float)srcLeft - (float)origLeft * scaleX);
         dstLeft = origLeft;
     }
     if (dstTop < 0)
     {
         dst->top = 0;
-        src->top = (int)((double)srcTop - (double)dstTop * scaleY);
+        src->top = (int)((float)srcTop - (float)dstTop * scaleY);
         dstLeft = origLeft;
     }
     if (width + dstLeft > screenWidth)
     {
         dst->right = screenWidth;
-        src->right = (int)((double)srcRight - (double)(dstLeft + width - screenWidth) * scaleX);
+        src->right = (int)((float)srcRight - (float)(dstLeft + width - screenWidth) * scaleX);
     }
     if (dstTop + height > screenHeight)
     {
         dst->bottom = screenHeight;
-        src->bottom = (int)((double)srcBottom - (double)(dstTop + height - screenHeight) * scaleY);
+        src->bottom = (int)((float)srcBottom - (float)(dstTop + height - screenHeight) * scaleY);
     }
 }
 
