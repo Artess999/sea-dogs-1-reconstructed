@@ -20,7 +20,7 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 80.27% / Progress 80.27%**
+  - **Accuracy 80.46% / Progress 80.46%**
   - **56 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14dba` bytes on
   both sides.
@@ -198,7 +198,7 @@ or handlers.
 
 Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 72.92, `LCORE::LoadSublevel` 73.22, `CORE_ACTION::CORE_ACTION` 75.00,
-`AddChild` 75.00, `Init` 76.23, `FindChildSlot` 76.92, `LoadInterface` 77.51,
+`AddChild` 75.00, `Init` 76.23, `FindChildSlot` 76.92, `LoadInterface` 84.67,
 `FindRecord` 77.88, `FindPlayerByLocation` 79.01, `CORE_DATE::CORE_DATE` 79.01,
 `UpdateExperience` 79.61, `SaveDialogFiles` 80.50, `TakeItem` 81.13,
 `CORE_DIALOG::Load` 84.80,
@@ -638,3 +638,42 @@ canonical decorated symbol `?SetChildSlot@CORE_PLAYER@@QAEHPAV1@@Z` confirms
 DLL/trace string mentions `SetChildSlot`, so the semantic parameter name
 `other` is kept. CORE Accuracy is 80.27% with 56 / 114 rows at 1.0;
 `datacmp` stays 462 variables MATCH / 0 issues and `verexp` stays empty.
+
+## LCORE::LoadInterface functional identity and residue (2026-12-23)
+
+REA IDA/Ghidra at `0x10007150` (`0x10007150..0x100078a4`, 1875 reference
+bytes) confirms the complete body and both exception scopes: the start
+message 42, optional `SetPause(0)`, `ENGINE_CONFIG` view/ChangeMode, an
+inner `try/catch` around `m_audio->ControlSound(-1, 0)` whose handlers log
+`g_soundName` (`"sound"`, the reference's only use of that string), the
+`_strcmpi(logic_name, "cinema") == 0` cursor/music branch with the
+cinema fallthrough layout, initial screen sprite, reuse path messages
+2001/23/14, guarded loading screen (`if (g_loadingScreenPath)`), new core
+slot, `GetScreenSize`/interface descriptor, AddCamera/CreateEntityDefault/
+SetControlledEntity/GetEntity player hookup, messages 19/2001/14/23, and
+return 0/1 paths.  Source fixes made for the reference shapes: inner
+sound try/catch and log strings, `_strcmpi(...) == 0` branch order, single
+`iface` local reused for the new interface (null check on the slot before
+the local assignment), direct `desc.node` access (no extra `node` local),
+the `g_loadingScreenPath` guard, and the `LONG right` / explicit rect-copy
+sequence.  The canonical decorated symbol
+`?LoadInterface@LCORE@@QAEHPAD0@Z` and trace string
+`"LCORE::LoadInterface(char * logic_name,char * sub_name)"` confirm
+`int __thiscall LCORE::LoadInterface(char *, char *)` and both parameter
+names; no rename was needed.  Row is 84.67% (CORE Accuracy 80.27 ->
+80.46, Implemented 114 / 114, `datacmp` 462 MATCH / 0 issues, `verexp`
+empty).  Remaining residue is compiler frame/register shape only: the
+reference frame is `0x1e4` vs ours `0x1c8` (the reference has a 16-byte
+`screenRect` local write sequence plus 12 bytes of unaccessed frame slots
+between `fullRect`/`rc` and before the vtable spill, and its name-hash
+scope order places the `screenRect`/`screen`/`fullRect`/`rc`/`src`/`right`/
+`tex` groups at different offsets); our descriptor zero constant is kept
+in `edi` (`xor edi,edi`) while the reference materializes zeros in
+`edx/eax/ecx` after the inline `strcpy`, so `windowId` stays in `eax`
+instead of `edi` and several downstream `test` vs `cmp`/reload choices
+differ; and our `return 1` emits its epilogue inline before the catch
+functlets while the reference jumps to the shared epilogue after them.
+The message-call tail is merged in both (`jmp` from the reuse path to
+the new-path tail).  Adding unused locals solely to reserve the reference
+frame gaps or forcing the epilogue shape violates the AGENTS dummy-local
+rule, so the clean functional-identity source is kept at 84.67%.

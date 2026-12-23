@@ -62,17 +62,31 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         view.changeFlags = 16;
         view.clearScreen = 1;
         m_api->ChangeMode(&view, 0);
-        m_audio->ControlSound((dword)-1, 0);
+        try
+        {
+            m_audio->ControlSound((dword)-1, 0);
+        }
+        catch (int e)
+        {
+            g_log->AppendTrace((void *)e);
+            g_log->AppendTrace((void *)g_soundName);
+            throw 0;
+        }
+        catch (...)
+        {
+            g_log->AppendTrace((void *)g_soundName);
+            throw;
+        }
         m_previousMode = m_mode;
         m_previousViewMode = m_api->GetCursorState(0);
         m_mode = 1;
-        if (_strcmpi(logic_name, g_logicCinema))
-            m_api->SetupCursor(3, 0);
-        else
+        if (_strcmpi(logic_name, g_logicCinema) == 0)
         {
             m_api->SetupCursor(2, 0);
             m_audio->ControlMusic(0);
         }
+        else
+            m_api->SetupCursor(3, 0);
         VAPI *iface = m_slots[m_mode].iface;
         int screen[2];
         m_api->GetScreenSize(screen);
@@ -108,31 +122,39 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         }
         m_forceInterfaceReload = 0;
         g_loadingFrame = 0;
-        int tex = m_renderer->LoadSprite(g_loadingScreenPath);
-        if (tex >= 0)
+        if (g_loadingScreenPath)
         {
-            RECT src;
-            RECT rc;
-            m_renderer->GetSpriteRect(tex, &src);
-            rc = src;
-            OffsetRect(&rc, 5, 5);
-            m_renderer->DrawSpriteBlend(0, -1, tex, &rc, &src, 0);
-            m_renderer->ReleaseSprite(tex);
+            int tex = m_renderer->LoadSprite(g_loadingScreenPath);
+            if (tex >= 0)
+            {
+                RECT src;
+                RECT rc;
+                m_renderer->GetSpriteRect(tex, &src);
+                LONG right = src.right;
+                rc.left = src.left;
+                rc.top = src.top;
+                rc.right = right;
+                rc.bottom = src.bottom;
+                OffsetRect(&rc, 5, 5);
+                m_renderer->DrawSpriteBlend(0, -1, tex, &rc, &src, 0);
+                m_renderer->ReleaseSprite(tex);
+            }
         }
         m_api->DestroyCore(m_slots[m_mode].handle);
         m_slots[m_mode].handle = m_api->CreateCore(0);
         if (m_slots[m_mode].handle < 0)
             return 0;
         m_slots[m_mode].iface = (VAPI *)m_api->GetCoreInterface(m_slots[m_mode].handle);
-        VAPI *newIface = m_slots[m_mode].iface;
-        if (!newIface)
+        if (!m_slots[m_mode].iface)
             return 0;
+        iface = m_slots[m_mode].iface;
         strcpy(m_slots[m_mode].name, logic_name);
         int newScreen[2];
         m_api->GetScreenSize(newScreen);
         m_service->SetRenderState(2, 0);
         CORE_INTERFACE_DESC desc;
-        memset(&desc, 0, sizeof(desc));
+        desc.screen[0] = 0;
+        desc.screen[1] = 0;
         desc.screen[0] = newScreen[0];
         desc.screen[1] = newScreen[1];
         desc.type = 9;
@@ -141,21 +163,18 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         desc.rect[2] = newScreen[0];
         desc.rect[3] = newScreen[1];
         desc.scale = 1.2f;
-        int windowId = newIface->AddCamera(&desc);
-        m_slots[m_mode].window = newIface->CreateEntityDefault(m_slots[m_mode].name, 0, 0);
-        newIface->SetControlledEntity(m_slots[m_mode].window);
-        CORE_UI_NODE *node = (CORE_UI_NODE *)newIface->GetEntity(m_slots[m_mode].window);
-        desc.node = node;
-        if (node && m_selectedPlayer >= 0)
-            node->player = m_players[m_selectedPlayer];
-        VAPI_SEND_MESSAGE_OF(newIface)(newIface, 19, m_slots[m_mode].window, 0, g_argTypeCreateInterfaceLayout,
-                                       windowId);
-        VAPI_SEND_MESSAGE_OF(newIface)(newIface, 2001, newIface->GetSelectedEntityId(), 0, g_argTypeInterfaceData,
-                                       m_subPlayer);
+        int windowId = iface->AddCamera(&desc);
+        m_slots[m_mode].window = iface->CreateEntityDefault(m_slots[m_mode].name, 0, 0);
+        iface->SetControlledEntity(m_slots[m_mode].window);
+        desc.node = (CORE_UI_NODE *)iface->GetEntity(m_slots[m_mode].window);
+        if (desc.node && m_selectedPlayer >= 0)
+            desc.node->player = m_players[m_selectedPlayer];
+        VAPI_SEND_MESSAGE_OF(iface)(iface, 19, m_slots[m_mode].window, 0, g_argTypeCreateInterfaceLayout, windowId);
+        VAPI_SEND_MESSAGE_OF(iface)(iface, 2001, iface->GetSelectedEntityId(), 0, g_argTypeInterfaceData, m_subPlayer);
         if (sub_name)
-            VAPI_SEND_MESSAGE_OF(newIface)(newIface, 14, m_slots[m_mode].window, 0, g_interfaceSubArgType,
-                                           CoreStrLen(sub_name) + 1, sub_name);
-        VAPI_SEND_MESSAGE_OF(newIface)(newIface, 23, newIface->GetSelectedEntityId(), 0, g_argTypeNewInterfaceReady, 1);
+            VAPI_SEND_MESSAGE_OF(iface)(iface, 14, m_slots[m_mode].window, 0, g_interfaceSubArgType,
+                                        CoreStrLen(sub_name) + 1, sub_name);
+        VAPI_SEND_MESSAGE_OF(iface)(iface, 23, iface->GetSelectedEntityId(), 0, g_argTypeNewInterfaceReady, 1);
         m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
         m_api->SetFrameFlags(4);
         VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadInterfaceDone, 0);
