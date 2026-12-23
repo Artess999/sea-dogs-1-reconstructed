@@ -1,5 +1,33 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::OpenIsland(long, long) functional identity and matching closure (2026-12-23)
+
+REA IDA at `0x100065C0` (`0x100065C0..0x1000675C`, body plus catch handlers and
+SEH funclets) confirms the complete body: append `i` to `m_visibleIslands`,
+increment `m_visibleIslandCount`, call `m_scroll->SetScrollRange(0, 0,
+m_visibleIslandCount)`, mark `m_islands[i].active = 1`, derive the cell row and
+column (`row = cell / 20`, `col = cell - row * 20`), compute the cell centre
+(`col * 60 + 30`, `row * 60 + 30`), fetch the island mask sprite rect, offset it
+by half its width/height, call `ShowIslandCell(x, y, 1, m_islandMaskImage)`, blit
+both map images scaled with `MapBlitScaled`, and call `DrawIslands()`; both catch
+blocks log `g_logOpenIslandByIndex` and rethrow. The previous 66.37% row used
+separate `(int)cell / 20` and `(int)cell % 20` expressions (real `idiv` plus
+split locals) and `cx`/`cy` temporaries (frame `0x38` vs reference `0x30`, extra
+spills). The shared quotient/remainder pair plus the direct `OffsetRect`
+expressions restore the reference instruction stream. VC6's `/Od` frame-slot
+order follows the name hash buckets (`frameorder`/`c1-od-locals-in-name-hash-order`
+in `MSVC6-tooling`): the reference slot order (`rc`, `tx`, `col`, `row`, `ty`) is
+reproduced by the semantic local names `rc`, `islandX`, `cellCol`, `cellRow`,
+`islandY` (buckets 2, 4, 5, 6, 7). The row is now 100.00% with an empty diff and
+left the queue. Naming recheck: the canonical decorated symbol
+`?OpenIsland@CMainMap@@QAEXJJ@Z` confirms
+`void __thiscall CMainMap::OpenIsland(long, long)`, and the reference trace
+string `g_logOpenIslandByIndex` reads
+`"void CMainMap::OpenIsland(long i, long cell)"`, so the parameter names
+`i`/`cell` are kept. Measured after a full rebuild: `.text 0x1924a bytes on both
+sides`; reccmp `--nolib` Accuracy **84.92%**, Progress **84.06%**, Implemented
+**197 / 199**; `datacmp` 699 variables, 0 issues; `verexp` empty.
+
 ## CButton::Setup functional identity and matching closure (2026-12-23)
 
 REA IDA at `0x1000D4D0` (`0x1000D4D0..0x1000D51A`, 77 bytes) confirms the
