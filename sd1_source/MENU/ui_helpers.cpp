@@ -28,10 +28,12 @@ void __stdcall SetHelperScale(float sx, float sy)
 int __fastcall MenuFileExists(const char *name)
 {
     FILE *f = fopen(name, g_strR);
-    if (!f)
-        return 0;
-    fclose(f);
-    return 1;
+    if (f)
+    {
+        fclose(f);
+        return 1;
+    }
+    return 0;
 }
 
 // 0x100118D0
