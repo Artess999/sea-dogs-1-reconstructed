@@ -370,21 +370,21 @@ int __fastcall RansackFileExists(const char *name)
     return 0;
 }
 
-int RansackBlitBackground()
+void RansackBlitBackground()
 {
     RECT src;
     RECT dst;
-    if ((int)g_backgroundImage >= 0)
+    int image = (int)g_backgroundImage;
+    int dy = (int)g_backgroundOffsetY;
+    int dx = (int)g_backgroundOffsetX;
+    if (image >= 0)
     {
-        int dx = (int)g_backgroundOffsetX;
-        int dy = (int)g_backgroundOffsetY;
-        g_renderer->GetSpriteRect(g_backgroundImage, &src);
+        g_renderer->GetSpriteRect(image, &src);
         dst = src;
         OffsetRect(&dst, dx, dy);
         RansackClipScreenRects(&src, &dst);
-        return (int)g_renderer->DrawSpriteBlend(0, g_currentSurface, g_backgroundImage, &dst, &src, 0);
+        g_renderer->DrawSpriteBlend(0, g_currentSurface, image, &dst, &src, 0);
     }
-    return (int)g_backgroundImage;
 }
 
 void __fastcall RansackScaleRect(RECT *rc)

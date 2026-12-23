@@ -203,7 +203,7 @@ int __fastcall RansackRegisterApi2D(API2D *api2d);        // 0x1000E0E0
 void __fastcall RansackSetCurrentSurface(dword surface);  // 0x1000E100
 void __stdcall RansackSetScale(float sx, float sy);       // 0x1000E110
 int __fastcall RansackFileExists(const char *name);       // 0x1000E130
-int RansackBlitBackground();                              // 0x1000E160
+void RansackBlitBackground();                             // 0x1000E160
 void __fastcall RansackScaleRect(RECT *rc);               // 0x1000E1F0
 BOOL __fastcall RansackGetCursor(POINT *pt);              // 0x1000E240
 int __fastcall RansackLoadImageVariant(const char *name, const char *suffix,

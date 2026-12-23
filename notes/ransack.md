@@ -42,12 +42,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1563a bytes on both sides` |
-| reccmp Accuracy | **91.00%** |
-| reccmp Progress | **91.00%** |
+| `build_debug_vc6.py` `.text` parity | `0x1561a bytes on both sides` |
+| reccmp Accuracy | **91.22%** |
+| reccmp Progress | **91.22%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 148 of 196 |
+| perfect function rows | 149 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **710 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -1171,3 +1171,63 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 Accuracy **91.13%**, Progress **91.13%**, Implemented **196 / 196**, datacmp
 710 variables / 0 issues, vtables 10/10 100%, `verexp` empty;
 `method_queue.py refresh` drops the row from the queue.
+
+## RansackBlitBackground functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x1000E160` (142 bytes) and the reconstructed source are
+functionally identical: load `g_backgroundImage` into a local (esi), and when
+it is non-negative load the two drag offsets, call
+`GetSpriteRect(image, &src)`, copy `src` to `dst`, offset `dst` by
+`g_backgroundOffsetX/Y`, clip the screen rects and call
+`DrawSpriteBlend(0, g_currentSurface, image, &dst, &src, 0)`. The negative
+path is a no-op that leaves eax untouched. The row is now **91.67%** (was
+74.23%).
+
+The function has no explicit return materialization on either path (the
+successful path returns the `DrawSpriteBlend` eax, the rejected path returns
+the stale eax) and callers ignore the result, so the signature was corrected
+to `void __cdecl RansackBlitBackground()` (`?RansackBlitBackground@@YAXXZ`);
+the catalogue symbol and `RANSACK_2d.h` declaration were updated.
+
+Source-shape details:
+
+- Keep a local `int image = (int)g_backgroundImage` across both virtual calls;
+  using the global directly reloads it for `DrawSpriteBlend` and reorders the
+  original vtable/argument setup.
+- Declare and initialize `int dy = (int)g_backgroundOffsetY; int dx =
+  (int)g_backgroundOffsetX;` **before** the `if`, in that order. This restores
+  the reference 48-instruction length, entry `push ebx` / `push esi` /
+  `push edi`, register roles (`ebx = dx`, `edi = dy`, `esi = image`) and the
+  whole tail from `GetSpriteRect` to `ret`, matching the same source shape
+  recorded for MENU `DrawDraggedImage`. Declaring/assigning the offsets inside
+  the `if` makes VC6 shrink-wrap `push ebx`/`push edi` into the body and
+  scores 83.33%.
+
+Remaining residue (compiler codegen/ordering only, no missing statement,
+branch or call): the reference has `mov edi,[g_backgroundOffsetY]` /
+`mov ebx,[g_backgroundOffsetX]` after `test esi,esi; jl` and loads the vtable
+(`mov eax,[ecx]`) before `push edx; push esi`; our build places the two
+offset loads before `test`/`jl` (shortening the `jl` displacement by 12 bytes)
+and loads the vtable after the two pushes. Compiler-source check of
+`c2/frame/shrink_wrap_callee_saves.c` and `sched/sched_build_dependency_graph.c`
+shows why the two requirements conflict in this toolchain: with offsets
+computed inside the branch the callee-save sites are placed in the body
+(shrink-wrapped pushes, 83.33%); moving the definitions before the branch puts
+all saves at entry but also puts the loads in the entry block, and the
+scheduler's branch barrier prevents sinking them after `jl`. No flag
+(`/Og`, `/Gy`, `/Oi`, `/Ot`, `/Oy`, `/Ob2`, `/Gs`, `/Ow`, `/Oa`, CPU target)
+changes this, and source-order/declaration permutations were checked; the
+row remains a documented VC6 schedule/shape residue.
+
+Naming recheck: the canonical decorated symbol
+`?RansackBlitBackground@@YAXXZ` confirms `void __cdecl RansackBlitBackground(void)`.
+No reference RANSACK DLL string contains `RansackBlitBackground` or its local
+names; the semantic names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1561a bytes on both sides`; reccmp reports
+`RansackBlitBackground (0x1000e160) is 91.67% similar to the original`,
+Accuracy **91.22%**, Progress **91.22%**, Implemented **196 / 196**, 149/196
+perfect function rows, datacmp 710 variables / 0 issues, vtables 10/10 100%,
+`verexp` empty. `method_queue.py done RANSACK:0x1000e160` marks the residual
+row complete for this pass.

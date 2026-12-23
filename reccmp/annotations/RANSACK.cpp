@@ -1969,7 +1969,7 @@ void * __pRawDllMain;
 // ?RansackFileExists@@YIHPBD@Z
 
 // FUNCTION: RANSACK 0x1000e160 SYMBOL
-// ?RansackBlitBackground@@YAHXZ
+// ?RansackBlitBackground@@YAXXZ
 
 // FUNCTION: RANSACK 0x1000e1f0 SYMBOL
 // ?RansackScaleRect@@YIXPAUtagRECT@@@Z
