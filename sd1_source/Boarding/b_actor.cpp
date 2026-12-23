@@ -2,6 +2,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <math.h>
 #include "Boarding.h"
 
 int PLAYER::GetStat(int index)
@@ -211,10 +212,7 @@ float CBOARDING_ACTOR::GetActionTimeToEnd()
 {
     if (m_currentAction == -1)
         return 0.0f;
-    float remainingTime = (m_actions[m_currentAction].end - m_actionPos) / m_actions[m_currentAction].speed;
-    if (remainingTime < 0.0f)
-        remainingTime = -remainingTime;
-    return remainingTime;
+    return (float)fabs((m_actions[m_currentAction].end - m_actionPos) / m_actions[m_currentAction].speed);
 }
 
 void CBOARDING_ACTOR::UpdateHud()
