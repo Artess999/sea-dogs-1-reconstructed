@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "vec3.h"
+#include "cvector.h"
 #include "cvector.h"
 #include <stdio.h>
 #include <stdlib.h>
@@ -367,7 +367,7 @@ int ZOMBI::SelectPathPoint()
     startPoint[2] = m_value[2];
     for (int pointIndex = 0; pointIndex < (int)m_pointCount; ++pointIndex)
     {
-        VEC3 *point = &m_points[pointIndex];
+        CVECTOR *point = &m_points[pointIndex];
         if (m_meshService->TraceModel((dword)startPoint, (dword)&point->x, (dword)&m_hitScratch, (dword)&m_hitScratch,
                                       (dword)&m_hitScratch, (dword)&m_hitOut.x, 1, (dword)targetPair)
             > 1.0f)

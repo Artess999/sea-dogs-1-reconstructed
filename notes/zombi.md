@@ -262,3 +262,6 @@ tie-breaks under `/Od /Og /O1-style /Ob1`:
   block `0x1000d030..0x1000d477` byte-identical; `verexp` empty;
   `reccmp-vtable` 5/5 100%; Rich `/Ob1` module objects 4/4 match
   `0x0b/8447`, `LIB-DIFF` is the ref-only math library entry and CRT counts.
+
+- The zombie hit/trajectory/filter point vectors use the original common
+  `CVECTOR` (`COMMON_H/cvector.h`).

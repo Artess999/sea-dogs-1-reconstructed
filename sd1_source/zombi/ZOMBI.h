@@ -7,7 +7,7 @@
 #include <string.h>
 #include <math.h>
 #include "d_types.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "idf.h"
 #include "entity.h"
 #include "message.h"
@@ -277,7 +277,7 @@ public:
     dword m_screenWidth;        // +0x22D8C
     dword unk_22D90;            // +0x22D90
     byte pad_22D94[0x78];       // +0x22D94 .. +0x22E0B
-    VEC3 m_hitOut;              // +0x22E0C .. +0x22E17
+    CVECTOR m_hitOut;           // +0x22E0C .. +0x22E17
     float m_hitScratch;         // +0x22E18
     dword m_segmentPtr;         // +0x22E1C
     dword m_modelReady;         // +0x22E20
@@ -290,8 +290,8 @@ public:
     dword unk_22E58;            // +0x22E58
     dword unk_22E5C;            // +0x22E5C
     char m_modelFileName[0x3C];  // +0x22E60 .. +0x22E9B
-    VEC3 m_points[100];         // +0x22E9C .. +0x2334B
-    VEC3 m_filtered[100];       // +0x2334C .. +0x237FB
+    CVECTOR m_points[100];       // +0x22E9C .. +0x2334B
+    CVECTOR m_filtered[100];     // +0x2334C .. +0x237FB
     int m_filteredCount;        // +0x237FC
     dword m_pointCount;         // +0x23800
     dword m_needPathPoint;      // +0x23804

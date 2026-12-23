@@ -18,16 +18,16 @@
 // ?Init@Entity@@UAEKPAX@Z
 
 // FUNCTION: zombi 0x10001060 SYMBOL
-// ?f2@Entity@@UAEKK@Z
+// ?ProcessMessage@Entity@@UAEKPAE@Z
 
 // FUNCTION: zombi 0x10001070 SYMBOL
-// ?CreateState@Entity@@UAEKKK@Z
+// ?Realize@Entity@@UAEJKJ@Z
 
 // FUNCTION: zombi 0x10001080 SYMBOL
 // ?ProcessMessage@Entity@@UAEKKKK@Z
 
 // FUNCTION: zombi 0x10001090 SYMBOL
-// ??_GZOMBI_CORE@@UAEPAXI@Z
+// ??_EZOMBI_BASE@@UAEPAXI@Z
 
 // FUNCTION: zombi 0x100010b0 SYMBOL
 // ?Init@ZOMBI_BASE@@UAEKPAX@Z
