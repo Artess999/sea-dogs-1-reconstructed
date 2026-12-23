@@ -207,37 +207,37 @@ void MessageBoxWindow::OpenDialog(int surface, char *source, int callbackData, i
 
     if (m_dialogFlags & 1)
     {
-        MenuButton *button = (MenuButton *)m_slots[0].m_widget;
-        button->SetActive(1);
-        button->OffsetPosition((int)(x - g_dialogButtonOffset), button->m_rect.top);
+        ((MenuButton *)m_slots[0].m_widget)->SetActive(1);
+        ((MenuButton *)m_slots[0].m_widget)
+            ->OffsetPosition((int)(x - g_dialogButtonOffset), ((MenuButton *)m_slots[0].m_widget)->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 4)
     {
-        MenuButton *button = (MenuButton *)m_slots[2].m_widget;
-        button->SetActive(1);
-        button->OffsetPosition((int)(x - g_dialogButtonOffset), button->m_rect.top);
+        ((MenuButton *)m_slots[2].m_widget)->SetActive(1);
+        ((MenuButton *)m_slots[2].m_widget)
+            ->OffsetPosition((int)(x - g_dialogButtonOffset), ((MenuButton *)m_slots[2].m_widget)->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 0x10)
     {
-        MenuButton *button = (MenuButton *)m_slots[4].m_widget;
-        button->SetActive(1);
-        button->OffsetPosition((int)(x - g_dialogButtonOffset), button->m_rect.top);
+        ((MenuButton *)m_slots[4].m_widget)->SetActive(1);
+        ((MenuButton *)m_slots[4].m_widget)
+            ->OffsetPosition((int)(x - g_dialogButtonOffset), ((MenuButton *)m_slots[4].m_widget)->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 2)
     {
-        MenuButton *button = (MenuButton *)m_slots[1].m_widget;
-        button->SetActive(1);
-        button->OffsetPosition((int)(x - g_dialogButtonOffset), button->m_rect.top);
+        ((MenuButton *)m_slots[1].m_widget)->SetActive(1);
+        ((MenuButton *)m_slots[1].m_widget)
+            ->OffsetPosition((int)(x - g_dialogButtonOffset), ((MenuButton *)m_slots[1].m_widget)->m_rect.top);
         x += 130;
     }
     if (m_dialogFlags & 8)
     {
-        MenuButton *button = (MenuButton *)m_slots[3].m_widget;
-        button->SetActive(1);
-        button->OffsetPosition((int)(x - g_dialogButtonOffset), button->m_rect.top);
+        ((MenuButton *)m_slots[3].m_widget)->SetActive(1);
+        ((MenuButton *)m_slots[3].m_widget)
+            ->OffsetPosition((int)(x - g_dialogButtonOffset), ((MenuButton *)m_slots[3].m_widget)->m_rect.top);
     }
 
     MenuButton *current = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
