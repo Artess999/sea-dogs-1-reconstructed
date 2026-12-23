@@ -78,8 +78,8 @@ folded `ret 8`, as in LINKER/FIRE.
   through `SERVICE::v11(x, y + 0.07f, z, 0.2f, texture, 1.0f, 4, 4, frame)`
   between five state calls (`0x0F,0`, `0x1B,1`, `0x13,0x0A`, `0x14,2`, `0x0E,0`)
   and two closing ones (`0x0E,1`, `0x1B,0`). The three coordinates live in a
-  `VEC3_UNION` local: with three separate scalars the allocator puts x and z in
-  the opposite stack slots and the row stops at 0.9452. The `VEC3_UNION`
+  `CVECTOR` local: with three separate scalars the allocator puts x and z in
+  the opposite stack slots and the row stops at 0.9452. The `CVECTOR`
   spelling reproduces the reference frame exactly.
 - **`ProcessMessage`** returns -1 on a null message, and for `head.type == 0x0E`
   reads the three floats at message +0x10 through the typed
@@ -113,3 +113,7 @@ Our PDB keeps `??_GEntity@@UAEPAXI@Z` (folded with `??_EEntity`), and the
 catalogue uses that name. The `vtables.json` table at `0x10006098` is likewise a
 merge of the three consecutive tables (`0x10006098`, `0x100060c4`, `0x100060e8`);
 the real slot counts are 11 / 9 / 11.
+
+- All vector fields and locals use the original common `CVECTOR`
+  (`COMMON_H/cvector.h`); `SetAllValues` takes float parameters with direct
+  `x/y/z` stores and `SetValue` indexes `v[3]`.

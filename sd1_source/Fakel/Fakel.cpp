@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "vec3.h"
+#include "cvector.h"
 #include <stdlib.h>
 #include "Fakel.h"
 #include "message_cursor.h"
@@ -29,20 +29,20 @@ dword FAKEL_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword FAKEL_BASE::SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5)
+dword FAKEL_BASE::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
-    m_pos.bits[0] = value0;
-    m_pos.bits[1] = value1;
-    m_pos.bits[2] = value2;
-    m_dir.bits[0] = value3;
-    m_dir.bits[1] = value4;
-    m_dir.bits[2] = value5;
+    m_pos.x = value0;
+    m_pos.y = value1;
+    m_pos.z = value2;
+    m_dir.x = value3;
+    m_dir.y = value4;
+    m_dir.z = value5;
     return 1;
 }
 
 dword FAKEL_BASE::SetValue(dword index, float value)
 {
-    m_pos.f[index] = value;
+    m_pos.v[index] = value;
     return 1;
 }
 
@@ -91,7 +91,7 @@ long FAKEL::Realize(dword, long)
     if (!m_active)
         return -1;
 
-    VEC3_UNION pos;
+    CVECTOR pos;
 
     pos.x = m_pos.x;
     pos.y = m_pos.y + m_verticalOffset;
