@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (reccmp closure not reached yet). All **58/58** reccmp
 function rows are implemented/matched at row level (`Implemented 100.00%`);
-reccmp `--nolib` Accuracy/Progress is **82.71%**; `datacmp` **171 variables /
+reccmp `--nolib` Accuracy/Progress is **83.27%**; `datacmp` **171 variables /
 0 issues**; empty `verexp`; all
 **5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
 The target remains IN PROGRESS until reccmp closure. The rows below 100% are
@@ -14,8 +14,8 @@ placeholder comments, no simplified paths).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **82.71%**, Progress **82.71%**, Implemented **100.00% (58 / 58)** |
-| exact/inspected rows | 38 function rows raw 100% + all 5 vtable rows raw 100% (43 rows total); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record/Open, VecDivide, SHIP Execute/f4, `SHIP::IsMode`, PLAYER::UpdateExperienceFor, `SHIP::CriticalHit`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
+| `reccmp --nolib` | Accuracy **83.27%**, Progress **83.27%**, Implemented **100.00% (58 / 58)** |
+| exact/inspected rows | 38 function rows raw 100% + all 5 vtable rows raw 100% (43 rows total); `SHIP::Sink` is effective 100% (raw 98.42%); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record/Open, VecDivide, SHIP Execute/f4, `SHIP::IsMode`, PLAYER::UpdateExperienceFor, `SHIP::CriticalHit`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
 | `reccmp-datacmp --all --verbose` | **171 variables, 0 issues** (all module strings, mutable globals, BSS buffers and `flt_1001E844[16]`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `SHIP_BASE` `0x1001b0e0`, `Entity` `0x1001b10c`, `SHIP_IDF` `0x1001b21c`, `SHIP` `0x1001b338`, `SHIP_MID` `0x1001b378` |
@@ -236,7 +236,7 @@ as an excuse to omit logic.
 | 0x1000b6f0 | SHIP::f5 | 54.59% | full control/sail/break/entry loops and event arguments present; loop/local stack and jump-table layout still differ |
 | 0x1000b990 | SHIP::PointMove | 32.60% | full repeated vector/dot/heading/cleanup branches + SEH present; local arithmetic/scheduling differs |
 | 0x1000cb70 | SHIP::HitEffect | 51.43% | full mesh search/triangle nearest/event payload present; x87 matrix-transform scheduling/stack layout differs |
-| 0x1000cfc0 | SHIP::Sink | 67.54% | goods keep/spawn/item/event loops present; stack/register layout differs |
+| 0x1000cfc0 | SHIP::Sink | 98.42% (effective 100%) | implemented as `void` (`?Sink@SHIP@@UAEXPAVPLAYER@@@Z`, matching the reference's no-return-reload tail); the `spawnIndex` increment sits after `localOffsetZ` to reproduce the reference frame slots; the remaining raw diff is only `fidiv` scheduling position and `[eax+edi]`/`[edi+eax]` SIB operand print order |
 | 0x1000d7e0 | SHIP::UpdateSails | 56.59% | full flag/sail texture/entry events present; register/field local shape differs |
 | 0x1000d990 | SHIP::OnWave | 23.66% | full OBB SAT/response and island mesh collision logic present; reference inlines geometry/allocations into one large body, our non-inline helpers/stack shape differ |
 

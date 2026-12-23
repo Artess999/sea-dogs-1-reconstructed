@@ -816,7 +816,7 @@ bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
 //    SHIP_data.h; the existing (char *)"l" is kept.
 //  - No new struct fields, interfaces or string globals are required.
 
-int SHIP::Sink(PLAYER *player)
+void SHIP::Sink(PLAYER *player)
 {
     player->m_state &= ~2u;
     m_sinkSoundHandle = (int)m_soundService->PlaySoundByName(g_strSoundShipSink, (dword)&m_state.m_pos, 1);
@@ -842,20 +842,19 @@ int SHIP::Sink(PLAYER *player)
     for (int spawnGoodsListIndex = 0; spawnGoodsListIndex < 13; ++spawnGoodsListIndex)
     {
         int goodsIndex = goodsIdx[spawnGoodsListIndex];
-        int have = player->m_ship.m_goods[goodsIndex];
-        if (have > 0)
+        if (player->m_ship.m_goods[goodsIndex] > 0)
         {
-            int amount = have * rand() / 0x7FFF + 1;
+            int amount = player->m_ship.m_goods[goodsIndex] * rand() / 0x7FFF + 1;
             dword itemId = m_api->CreateEntityDefault(g_strEntityTypeItem, 2, 0);
 
             float localOffsetX = (float)(rand() - 0x4000) * m_boxX * 0.000030518509f;
-            float spreadOffsetZ = (float)spawnIndex * m_boxZ;
-            ++spawnIndex;
-            float localOffsetZ = (spreadOffsetZ + spreadOffsetZ) / (float)keptGoods - m_boxZ;
+            float spreadOffsetZ = spawnIndex * m_boxZ;
+            float localOffsetZ = (spreadOffsetZ + spreadOffsetZ) / keptGoods - m_boxZ;
 
             float px = localOffsetZ * m_matrix.m20 + localOffsetX * m_matrix.m00 + m_matrix.m30;
             float py = localOffsetZ * m_matrix.m21 + localOffsetX * m_matrix.m01 + m_matrix.m31;
             float pz = localOffsetZ * m_matrix.m22 + localOffsetX * m_matrix.m02 + m_matrix.m32;
+            ++spawnIndex;
 
             m_api->Send_Message(0x0E, itemId, 0, g_strItemDropEventFormat, goodsIndex, amount, px, py, pz, 0.0f, 0.0f,
                                 0.0f, 0.0f, 0.0f, 0.0f);
@@ -865,12 +864,9 @@ int SHIP::Sink(PLAYER *player)
 
     for (int entryIndex = 0; entryIndex < m_entryCount; ++entryIndex)
     {
-        SHIP_ENTRY *entry = &m_entries[entryIndex];
-        if (entry->m_type == 202)
-            m_api->Send_Message(0x15, entry->m_entityId, 0, (char *)"l", 4099);
+        if (m_entries[entryIndex].m_type == 202)
+            m_api->Send_Message(0x15, m_entries[entryIndex].m_entityId, 0, (char *)"l", 4099);
     }
-
-    return m_entryCount;
 }
 
 // SHIP::HitEffect(float x, float y, float z, int flag) -- reference 0x1000cb70 (1039 bytes)

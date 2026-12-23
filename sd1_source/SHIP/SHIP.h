@@ -345,7 +345,7 @@ public:
     virtual void Move(float ftime);
     virtual void PointMove();
     virtual void WaveMotion(float ftime);
-    virtual int Sink(PLAYER *player);
+    virtual void Sink(PLAYER *player);
 
     void ExecutePhysics(float ftime);
     int AdvancedExecute(dword dtime);
