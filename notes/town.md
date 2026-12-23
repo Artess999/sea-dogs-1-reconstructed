@@ -66,11 +66,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1865a bytes on both sides` |
-| reccmp Accuracy | **86.97%** |
-| reccmp Progress | **86.97%** |
+| reccmp Accuracy | **87.25%** |
+| reccmp Progress | **87.25%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 131 of 210 (79 rows below 100%, 46 below 70%) |
+| perfect function rows | 135 of 210 (75 rows below 100%, 46 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **860 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -109,6 +109,10 @@ end like the reference, leaving `eax` from the final `SetText` call).
   descriptors +0x14018.
 - `TWN_PATH` constructors/keys use `m_value[0x400]` buffers (0x700 object);
   `ResolveText` at 0x1000F270 is TOWN's extra path helper.
+- `TWN_WINDOW::Input` writes the switch without a `default: break;` arm:
+  VC6 sinks the shared `SetState(1)` tail after the right-arrow case and keeps
+  all relative jumps short; an explicit default flips that tail placement and
+  costs 3 bytes of layout.
 - `0x1000DFF0` is `TWN_TEXTPANEL::SetLineHeight(int)` (out-of-line method,
   writes `m_lineHeight`/`m_visibleLines`); it is called from `TWN_TRADE::Create`.
 - `TWN_TEXTPANEL::OnEvent` starts at 0x1000E710 (35 bytes); IDA's split at
@@ -167,8 +171,8 @@ the four switch-table blocks and the `0x1000e716` interior split above.
 ## Remaining residues
 
 All 210 reference functions are implemented and paired (`Implemented 210/210`);
-the remaining accuracy gap is instruction-level codegen (121 rows exact, 46
-rows below 70%, 43 between 70% and 100%). No row is missing a body, handler or
+the remaining accuracy gap is instruction-level codegen (135 rows exact, 46
+rows below 70%, 29 between 70% and 100%). No row is missing a body, handler or
 statement: every low row was checked against its reference diff. The residue
 classes are:
 
