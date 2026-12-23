@@ -20,8 +20,8 @@ int __fastcall STATUS_FileExists(const char *name)
 void __fastcall STATUS_ScaleRect(RECT *rect)
 {
     rect->left = (int)((float)rect->left * g_scaleX);
-    rect->top = (int)((float)rect->top * g_scaleY);
     rect->right = (int)((float)rect->right * g_scaleX);
+    rect->top = (int)((float)rect->top * g_scaleY);
     rect->bottom = (int)((float)rect->bottom * g_scaleY);
 }
 

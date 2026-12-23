@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **89.45%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **89.33%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **89.45%**, Progress **89.45%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 175 rows raw 100%, 66 rows below 100% |
+| `reccmp --nolib` | Accuracy **89.33%**, Progress **89.33%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 176 rows raw 100%, 65 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -743,6 +743,18 @@ Catalogue/name decisions checked against the reference PE and PDB:
   unused in the reference). `datacmp` remains 1078 variables / 0 issues,
   `verexp` empty, 12 vtables 100%, `.text` parity `0x1b31a`; reccmp `--nolib`
   Accuracy/Progress **89.45%**.
+- **STATUS_ScaleRect (0x10012BA0) exact and REA recheck (2026-12-23):**
+  row is now `100%`. REA IDA body confirms the four integer-to-float scale
+  products (`left*scaleX`, `right*scaleX`, `top*scaleY`, `bottom*scaleY` with
+  `__ftol` and stores interleaved with the next `fild`); the reference
+  evaluates x-axis fields (`left`, `right`) before y-axis fields (`top`,
+  `bottom`). Reordering the four assignments in that order reproduces the exact
+  71-byte body and all register/store scheduling. No reference string names the
+  helper or parameter; the canonical PDB symbol
+  `?STATUS_ScaleRect@@YIXPAUtagRECT@@@Z` anchors the signature and `rect`
+  matches its in-place RECT role. `datacmp` remains 1078 variables / 0 issues,
+  `verexp` empty, 12 vtables 100%, `.text` parity `0x1b31a`; reccmp `--nolib`
+  Accuracy/Progress **89.33%**.
 - **Accepted first-pass bar:** functional identity + audit passed; reccmp
   accuracy closure (100.00%) is still open. Worktree note: `sd1_source/STATUS/`
   and `reccmp/annotations/STATUS.cpp` are new files; `tools/recon/targets.json`
