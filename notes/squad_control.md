@@ -76,13 +76,12 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 - `ICON_HP::Realize` **78.38 -> 100.00**: early return for `!m_owner || !m_service` inside the `try` reproduces the reference jumps past the try-end state reset; masking `m_state & 2` into the flag local removes the owner temp slot, and duplicating the two `DrawProjectedTriangles` calls per `m_state` branch matches the reference reload/merge shape and `0x18` frame. Accuracy/Progress **87.34 -> 87.60**, 58 / 84 exact rows.
 
 - `SQC_COMMAND::Draw` **78.53 -> 89.23**: the reference keeps the text origin in
-  a 16-byte local float array (`pos[0]`/`pos[3]`), whose indexed updates make
-  VC6 preserve the x87 evaluation order (`fild rc->left`, `fild rc->top`, width
-  calculation, `fadd st(1)`). Replacing the scalar `x`/`y` locals with this
-  array makes the whole body instruction-identical; the only remaining diff is
-  the prologue's two dead zero-init stores for the unused tail elements (VC6
-  DSE drops them at the current source shape). Accuracy/Progress **87.21 ->
-  87.34**.
+  a 16-byte local frame with float slots at +0 (`x`) and +0xC (`y`), which is
+  the existing `RECT_F` layout (`left`/`top`). Using a named `RECT_F pos` and
+  `pos.left`/`pos.top` preserves the reference x87 evaluation order (`fild
+  rc->left`, `fild rc->top`, width calculation, `fadd st(1)`) without the
+  artificial `float pos[4]` index trick; row remains **89.23%**, module
+  Accuracy/Progress **89.10%** (63 / 84 exact).
 - `SQUAD_CONTROL::SelectOtherPrev` **82.81 -> 100.00**: moved the loop counter
   `i` and final return outside the `try`, made the second scan use
   `if (active) continue;`, and read the ship id through the inline
@@ -234,6 +233,14 @@ Notable structural causes:
   scratch TU: the reference shape is a VC6 C2 register-allocation /
   rematerialization tie-break over the same statements, not a missing
   statement or handler.
+- `SQC_COMMAND::Draw` (89.23%): the clean `RECT_F pos` source uses `pos.left`/`pos.top`
+  for the text origin and matches the reference body/x87 order; the remaining diff is
+  the reference prologue's two dead zero stores at local frame +8/+0xC (and the
+  zero-register setup derived from them), plus the final call scheduling `fld y` /
+  `mov ebx` before `push esi`. VC6 DSE eliminates those dead stores for `RECT_F`/array
+  initializers (full, partial, float-literal, `+=`) and explicit dead field writes;
+  both `__ftol` call targets also render as `<OFFSET5>` vs `__ftol (UNK)` because
+  0x10006fa4 is unannotated library code. Clean scalar `x`/`y` forms score 78.12-78.53%.
 - `ICON_HP::Update` / `ICON_HP::Setup` / `SQC_QUAD::Setup`:
   x87 spill order and FP expression scheduling; the `SetupEx` struct-RECT
   fixes from pass2 removed the semantic field-store mismatch. `SQC_QUAD::SetRect`
