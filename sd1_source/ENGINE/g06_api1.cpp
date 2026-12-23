@@ -418,21 +418,22 @@ long __cdecl API_BASE_CON::Send_Message(long _Message, long _Destination, long _
 void *__cdecl API_BASE_CON::Send_Event_For_Reply(long message, long destination, long source, char *fmt, ...)
 {
     ENGINE_MESSAGE_BUFFER *msg;
-    if (m_nLayerIndex < 0)
-        msg = &g_server.m_defaultMessage;
-    else
+    if (m_nLayerIndex >= 0)
         msg = &g_server.m_layerPtrs[m_nLayerIndex]->m_message;
+    else
+        msg = &g_server.m_defaultMessage;
 
     msg->m_message = (dword)message;
     msg->m_destination = (dword)destination;
     msg->m_source = (dword)source;
 
     byte *out = msg->m_data;
-    if (fmt)
+    if (fmt && *fmt)
     {
         va_list ap;
         va_start(ap, fmt);
-        for (char *p = fmt; *p; ++p)
+        char *p = fmt;
+        do
         {
             switch (*p)
             {
@@ -451,26 +452,27 @@ void *__cdecl API_BASE_CON::Send_Event_For_Reply(long message, long destination,
                     *(dword *)out = va_arg(ap, dword);
                     out += 4;
                     break;
+                case 'S':
+                case 's':
+                {
+                    dword len = va_arg(ap, dword);
+                    *(dword *)out = len;
+                    out += 4;
+                    void *src = va_arg(ap, void *);
+                    memcpy(out, src, len);
+                    out += len;
+                    break;
+                }
                 case 'F':
                 case 'f':
                     *(float *)out = (float)va_arg(ap, double);
                     out += 4;
                     break;
-                case 'S':
-                case 's':
-                {
-                    dword len = va_arg(ap, dword);
-                    void *src = va_arg(ap, void *);
-                    *(dword *)out = len;
-                    out += 4;
-                    memcpy(out, src, len);
-                    out += len;
-                    break;
-                }
                 default:
                     break;
             }
-        }
+            ++p;
+        } while (*p);
         va_end(ap);
     }
     msg->m_size = (dword)(out - (byte *)msg);
