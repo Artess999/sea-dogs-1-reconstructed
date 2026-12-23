@@ -2,25 +2,24 @@
 
 Status: **IN PROGRESS** (2026-12-23). All **86/86** reccmp
 function rows are implemented (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **95.90%**, with `datacmp` **34 variables / 0 issues**,
+Accuracy/Progress is **96.14%**, with `datacmp` **34 variables / 0 issues**,
 empty `verexp`, all **9 vtables 100%**, and a clean PE missed-method audit
 (0 blind, 0 unexplained gaps, 0 strong structure-only starts). 71 functions
-are raw 100% (74 effective including 3 relocation-effective rows); the
-remaining 12 rows are compiler/source-shape residues (scheduling, x87 spill,
-register choice, block layout, typed-overlay vs pointer-walk offsets) with
-every branch, field offset, call, string and data byte present. The target
-remains IN PROGRESS until reccmp closure.
+are raw 100% (75 effective including 4 reccmp-effective rows); the
+remaining 11 rows are compiler/source-shape residues (scheduling, x87 spill,
+register choice, block layout) with every branch, field offset, call, string
+and data byte present. The target remains IN PROGRESS until reccmp closure.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.90%**, Progress **95.90%**, Implemented **100.00% (86 / 86)** |
-| exact rows | **71 / 86** functions raw 100%; 3 relocation-effective (`SAIL::SAIL`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **74 / 86** effective 100%; 9 / 9 vtables 100.00%; 12 open rows listed below |
+| `reccmp --nolib` | Accuracy **96.14%**, Progress **96.14%**, Implemented **100.00% (86 / 86)** |
+| exact rows | **71 / 86** functions raw 100%; 4 reccmp-effective (`SAIL::SAIL`, `SAIL::ProcessMessage`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **75 / 86** effective 100%; 9 / 9 vtables 100.00%; 11 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **34 variables, 0 issues** (tables, month names/date format, module strings, globals) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **9 tables, 100%**: `SAIL_BASE` `0x100100d0`, `Entity` `0x100100fc`, `SAIL` `0x10010124`, `SAIL_CLOTH` `0x1001023c`, `SAIL_MESH` `0x100102c0`, `SAIL_MESH_LOD0` `0x10010308`, `SAIL_MESH_LOD1` `0x10010370`, `SAIL_MESH_LOD1_LOW` `0x100103a4`, `ifstream` `0x100108ac` |
-| `.text` | analysis parity `.text 0xe32e bytes on both sides` (`build_debug_vc6.py --target SAIL`) |
+| `.text` | analysis parity `.text 0xe33e bytes on both sides` (`build_debug_vc6.py --target SAIL`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; Rich **LIB-DIFF** (ref 8 entries / ours 7; ref-only `0xc1c7b`; count diffs `0x10000` 52/51, `0xb20ff` 8/3, `0xc1c7b` 1/0, `0x131f62` 5/3; module objects `0x0b/8447` 8 / 3) |
 | target row | `tools/recon/targets.json` SAIL: `cflags` `["/Ow"]` (reference-required aliasing flag) |
 | source layout | four files in `sd1_source/SAIL/`: `SAIL.h` (typed module/engine interfaces and layouts), `0_data.cpp` (module strings + month/date data + BSS), `a_sail.cpp` (`Entity` hierarchy, player helpers, SAIL lifecycle/resource/messages/realize), `b_mesh.cpp` (cloth/mesh LOD classes and mesh helpers) |
@@ -84,8 +83,16 @@ Reverse-engineered layout:
   `0x101` double payload, `0x102` timer with random retry loop and `0x103`
   advance; type 25 sends `sail` service event with quadrant scale and retries
   blocking with the message index until the timer expires. The payload is
-  read through the typed `SAIL_PAYLOAD` union (message `+0x10`); `LoadResource`
-  now returns `char` (`al`), matching the reference caller `test al, al`.
+  walked with the typed `SAIL_MESSAGE_CURSOR` (`words`/`floats`) advancing
+  cursor (message `+0x10`), reproducing the reference pointer increments;
+  the `case 21` body is guarded by `if (m_cloth)`, the `0x2000` subcommand is
+  part of its single switch, and both retry loops are `do/while` with
+  `ReleaseCloth()` + `m_furlTimer = 0` inside the success branch. The
+  diagonal uses the `SailEdgeLengthSquared` inline. The row is
+  reccmp-effective (raw 99.25%): only the scheduler slot placement of three
+  integer zero stores (`m_minY`, `m_minZ`, `unk_130`) around the x87 chain
+  differs, with identical instructions and FP order. `LoadResource` returns
+  `char` (`al`), matching the reference caller `test al, al`.
 - `SAIL_CLOTH::GetAngle`: returns `float` (reference zero branch reloads the
   4-byte `0.0f` constant and the non-zero path tails into `acos` without a
   double conversion). Corrected the earlier `double` declaration and its
@@ -171,14 +178,13 @@ documented (not marked) in `reccmp/annotations/SAIL.cpp`; `blindspots` reports
 
 ## Residual rows (no missing statement / handler / body)
 
-`reccmp --nolib` reports 86 function rows, 71 raw 100% (74 effective
-including 3 relocation-effective rows); remaining compiler/source-shape
+`reccmp --nolib` reports 86 function rows, 71 raw 100% (75 effective
+including the 4 reccmp-effective rows); remaining compiler/source-shape
 differences:
 
 | reference | row | match |
 |---|---|---|
 | `0x10001000` | `SAIL_BASE::SAIL_BASE` | 75.68% |
-| `0x10001510` | `SAIL::ProcessMessage` | 79.15% |
 | `0x10001ce0` | `SAIL::Execute` | 71.31% |
 | `0x10003870` | `SAIL_MESH::BuildVertex` | 59.94% |
 | `0x10003c80` | `SAIL_MESH::ApplyColors` | 68.42% |
@@ -201,14 +207,6 @@ Representative causes (all resolved to the same logic as `ref/`):
   register allocation (`ebx` zero register, vtable-store scheduling, stack
   slot layout) and inlined constructor ordering; the reference emits the
   same field values and order.
-- `SAIL::ProcessMessage`: 79.15%; the reference walks the message payload
-  with an advancing `eax` pointer (`add eax, 4` between field loads), while
-  our typed `SAIL_PAYLOAD` overlay uses fixed member offsets (no raw pointer
-  arithmetic). That accounts for most remaining mismatches, plus x87/block
-  placement for the type 25 / 0x102 loops and shared default `return 1`
-  tail-merging. Types and semantics now match: signed 21 subcommand, `char`
-  return, `memcpy` 8-byte double payload, unsigned matrix probe and 4102
-  before 4101 in source order.
 - `SAIL::ApplyColors` (both LODs): same three float products, conversions and
   loop; VC6 spills two intermediates on the reference, while our build folds
   the first conversion before forming the others (x87 scheduling residue).

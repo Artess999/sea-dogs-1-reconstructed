@@ -415,21 +415,29 @@ float SAIL::BlockRandom(int index)
 // SAIL::ProcessMessage
 // ---------------------------------------------------------------------------
 
+static __inline float SailEdgeLengthSquared(const float *from, const float *to)
+{
+    return (from[2] - to[2]) * (from[2] - to[2]) + (from[1] - to[1]) * (from[1] - to[1])
+           + (from[0] - to[0]) * (from[0] - to[0]);
+}
+
 dword SAIL::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    SAIL_PAYLOAD *payload = (SAIL_PAYLOAD *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    SAIL_MESSAGE_CURSOR cursor;
+    cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
     switch (head.type)
     {
         case 14:
         {
-            SAIL_PAYLOAD14 *msg = &payload->m14;
-            m_colorA = msg->colorA;
-            m_colorB = msg->colorB;
-            byte createFlag = ((msg->flags & 1) == 0) ? 1 : 0;
-            byte startExpandedFlag = ((msg->flags & 2) != 0) ? 1 : 0;
-            m_slotIndex = msg->slotIndex;
-            if (!LoadResource(msg->m_name, msg->m_key))
+            char *name = (char *)*cursor.words++;
+            int key = (int)*cursor.words++;
+            m_colorA = *cursor.words++;
+            m_colorB = *cursor.words++;
+            byte createFlag = ((cursor.words[0] & 1) == 0) ? 1 : 0;
+            byte startExpandedFlag = ((cursor.words[0] & 2) != 0) ? 1 : 0;
+            m_slotIndex = cursor.words[1];
+            if (!LoadResource(name, key))
                 return 0;
             m_cloth = CreateCloth((char)createFlag, (char)startExpandedFlag);
             if (!m_cloth)
@@ -477,16 +485,14 @@ dword SAIL::ProcessMessage(LPBYTE pData)
                     playerObj->m_rigRatio = totalRig / (float)playerObj->m_maxRig;
                 }
             }
-            float extentZ = m_desc.m_cornerC[2] - m_desc.m_cornerA[2];
-            float extentY = m_desc.m_cornerC[1] - m_desc.m_cornerA[1];
-            float extentX = m_desc.m_cornerC[0] - m_desc.m_cornerA[0];
+            float radiusSquared = SailEdgeLengthSquared(m_desc.m_cornerC, m_desc.m_cornerA);
+            float radius = (float)sqrt(radiusSquared) * 3.2f;
             m_minX = 0.0f;
             m_minY = 0.0f;
             m_minZ = 0.0f;
             unk_128 = 0.0f;
             unk_12C = 0.0f;
             unk_130 = 0.0f;
-            float radius = (float)sqrt(extentZ * extentZ + extentY * extentY + extentX * extentX) * 3.2f;
             m_radius = radius;
             float boxSize = radius + radius;
             m_maxX = boxSize;
@@ -508,118 +514,111 @@ dword SAIL::ProcessMessage(LPBYTE pData)
         }
         case 21:
         {
-            if (!m_cloth)
-                return 1;
-            int subCommand = payload->m21.subCommand;
-            if (subCommand > 0x2000)
-                return 1;
-            if (subCommand == 0x2000)
+            if (m_cloth)
             {
-                SAIL_PAYLOAD21_2000 *msg = &payload->m2000;
-                m_colorB = msg->colorA;
-                m_colorA = msg->colorB;
-                m_cloth->ChangeColors((int)m_colorA, (int)m_colorB);
-                return 1;
-            }
-            switch (subCommand)
-            {
-                case 4097:
-                    m_cloth->TransitionForward();
-                    return 1;
-                case 4098:
-                    m_cloth->TransitionBackward();
-                    return 1;
-                case 4099:
-                    ReleaseCloth();
-                    return 1;
-                case 4102:
+                int subCommand = *cursor.words++;
+                switch (subCommand)
                 {
-                    SAIL_PAYLOAD21_4102 *msg = &payload->m4102;
-                    float amount = msg->amount;
-                    if (m_cloth->IsFurled())
-                        amount = amount * 0.1f;
-                    float nextTimer = m_furlTimer - ((float)rand() * 2.44148086e-05f + 0.5f) * amount * 0.5f;
-                    m_furlTimer = nextTimer;
-                    if (nextTimer > 0.0f)
+                    case 0x2000:
+                        m_colorB = cursor.words[0];
+                        m_colorA = cursor.words[1];
+                        m_cloth->ChangeColors((int)m_colorA, (int)m_colorB);
                         return 1;
-                    float position[3];
-                    position[0] = m_matrix[12];
-                    position[1] = m_matrix[13];
-                    position[2] = m_matrix[14];
-                    m_soundService->PlaySoundByName(g_sailInit, (dword)position, 0);
-                    while (true)
+                    case 4097:
+                        m_cloth->TransitionForward();
+                        return 1;
+                    case 4098:
+                        m_cloth->TransitionBackward();
+                        return 1;
+                    case 4099:
+                        ReleaseCloth();
+                        return 1;
+                    case 4102:
                     {
-                        m_furlTimer += 1.0f;
-                        if (BlockRandom(rand() & 0x1F) <= 0.0f && !m_clothReleased)
-                            break;
-                        if (m_furlTimer >= 0.1f)
+                        float amount = cursor.floats[0];
+                        if (m_cloth->IsFurled())
+                            amount = amount * 0.1f;
+                        float nextTimer = m_furlTimer - ((float)rand() * 2.44148086e-05f + 0.5f) * amount * 0.5f;
+                        m_furlTimer = nextTimer;
+                        if (nextTimer > 0.0f)
                             return 1;
-                    }
-                    ReleaseCloth();
-                    m_furlTimer = 0.0f;
-                    return 1;
-                }
-                case 4101:
-                {
-                    SAIL_PAYLOAD21_4101 *msg = &payload->m4101;
-                    if (msg->byteCount != 8)
+                        float position[3];
+                        position[0] = m_matrix[12];
+                        position[1] = m_matrix[13];
+                        position[2] = m_matrix[14];
+                        m_soundService->PlaySoundByName(g_sailInit, (dword)position, 0);
+                        do
+                        {
+                            m_furlTimer += 1.0f;
+                            if (BlockRandom(rand() & 0x1F) <= 0.0f && !m_clothReleased)
+                            {
+                                ReleaseCloth();
+                                m_furlTimer = 0.0f;
+                                return 1;
+                            }
+                        } while (m_furlTimer < 0.1f);
                         return 1;
-                    memcpy(&m_lastDate, &msg->dateLow, 8);
-                    return 1;
+                    }
+                    case 4101:
+                    {
+                        if (cursor.words[0] != 8)
+                            return 1;
+                        memcpy(&m_lastDate, &cursor.words[1], 8);
+                        return 1;
+                    }
+                    case 4103:
+                        m_cloth->Advance(60000);
+                        return 1;
+                    default:
+                        return 1;
                 }
-                case 4103:
-                    m_cloth->Advance(60000);
-                    return 1;
-                default:
-                    return 1;
             }
+            return 1;
         }
         case 25:
         {
-            if (m_cloth)
+            if (!m_cloth)
+                return 1;
+            float eventData[3];
+            cursor.words++;
+            eventData[0] = *cursor.floats++;
+            eventData[1] = *cursor.floats++;
+            eventData[2] = *cursor.floats++;
+            int blockIndex = cursor.words[0];
+            cursor.words += 6;
+            float scale = cursor.floats[2] * 0.125f;
+            switch (cursor.words[0])
             {
-                SAIL_PAYLOAD25 *msg = &payload->m25;
-                float eventData[3];
-                eventData[0] = msg->vec[0];
-                eventData[1] = msg->vec[1];
-                eventData[2] = msg->vec[2];
-                int blockIndex = msg->index;
-                float scale = msg->scale * 0.125f;
-                switch (msg->key)
+                case 0:
+                    scale = scale * 0.3f;
+                    break;
+                case 1:
+                    scale = scale * 0.5f;
+                    break;
+                case 2:
+                    scale = scale + scale;
+                    break;
+                case 3:
+                    scale = scale * 0.2f;
+                    break;
+                default:
+                    break;
+            }
+            m_furlTimer = m_furlTimer - scale * 4.0f;
+            m_soundService->PlaySoundByName(g_sail, (dword)eventData, 0);
+            if (m_furlTimer > 0.0f)
+                return 1;
+            do
+            {
+                m_furlTimer += 1.0f;
+                if (BlockRandom(blockIndex) <= 0.0f && !m_clothReleased)
                 {
-                    case 0:
-                        scale = scale * 0.3f;
-                        break;
-                    case 1:
-                        scale = scale * 0.5f;
-                        break;
-                    case 2:
-                        scale = scale + scale;
-                        break;
-                    case 3:
-                        scale = scale * 0.2f;
-                        break;
-                    default:
-                        break;
-                }
-                m_furlTimer = m_furlTimer - scale * 4.0f;
-                m_soundService->PlaySoundByName(g_sail, (dword)eventData, 0);
-                if (m_furlTimer <= 0.0f)
-                {
-                    while (true)
-                    {
-                        m_furlTimer += 1.0f;
-                        if (BlockRandom(blockIndex) <= 0.0f && !m_clothReleased)
-                            break;
-                        blockIndex = rand() & 0x1F;
-                        if (m_furlTimer >= 0.1f)
-                            return 1;
-                    }
                     ReleaseCloth();
                     m_furlTimer = 0.0f;
                     return 1;
                 }
-            }
+                blockIndex = rand() & 0x1F;
+            } while (m_furlTimer < 0.1f);
             return 1;
         }
         default:

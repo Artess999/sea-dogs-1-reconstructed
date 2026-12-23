@@ -406,61 +406,11 @@ public:
     float m_value[6];          // +0x140 .. +0x157
 };
 
-struct SAIL_PAYLOAD14
+// Typed cursor over the message payload starting at message->reserved.
+union SAIL_MESSAGE_CURSOR
 {
-    char *m_name;  // +0x00 (= message +0x10)
-    int m_key;     // +0x04
-    dword colorA;  // +0x08
-    dword colorB;  // +0x0C
-    dword flags;   // +0x10
-    dword slotIndex;  // +0x14
-};
-
-struct SAIL_PAYLOAD21
-{
-    int subCommand;  // +0x00 (= message +0x10)
-};
-
-struct SAIL_PAYLOAD21_2000
-{
-    dword subCommand;  // +0x00
-    dword colorA;      // +0x04
-    dword colorB;      // +0x08
-};
-
-struct SAIL_PAYLOAD21_4101
-{
-    dword subCommand;  // +0x00
-    dword byteCount;   // +0x04
-    dword dateLow;     // +0x08
-    dword dateHigh;    // +0x0C
-};
-
-struct SAIL_PAYLOAD21_4102
-{
-    dword subCommand;  // +0x00
-    float amount;      // +0x04
-};
-
-struct SAIL_PAYLOAD25
-{
-    dword reserved;   // +0x00 (= message +0x10)
-    float vec[3];     // +0x04 .. +0x0F
-    int index;        // +0x10
-    dword pad_14[5];  // +0x14 .. +0x27
-    int key;          // +0x28
-    dword pad_2C;     // +0x2C
-    float scale;      // +0x30
-};
-
-union SAIL_PAYLOAD
-{
-    SAIL_PAYLOAD14 m14;
-    SAIL_PAYLOAD21 m21;
-    SAIL_PAYLOAD21_2000 m2000;
-    SAIL_PAYLOAD21_4101 m4101;
-    SAIL_PAYLOAD21_4102 m4102;
-    SAIL_PAYLOAD25 m25;
+    dword *words;
+    float *floats;
 };
 
 #pragma pack(push, 1)
