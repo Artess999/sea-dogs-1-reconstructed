@@ -228,9 +228,6 @@ int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int
     int dyValue;
     int xOffset;
     int yOffset;
-    int red;
-    int green;
-    int blue;
     float scale;
     char fontName[256];
     char token[256];
@@ -275,7 +272,7 @@ int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int
         TWN_SplitToken(found, token, g_controlDxQuote);
         sscanf(token, g_strFormatInt_56, &dxValue);
         scale = scaleFlag ? g_uiScaleX : 1.0f;
-        rc.right = (LONG)((double)dxValue * scale);
+        rc.right = (LONG)(dxValue * scale);
     }
 
     found = TWN_FindToken(layout, g_strDy);
@@ -284,12 +281,13 @@ int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int
         TWN_SplitToken(found, token, g_controlDyQuote);
         sscanf(token, g_strFormatInt_57, &dyValue);
         scale = scaleFlag ? g_uiScaleY : 1.0f;
-        rc.bottom = (LONG)((double)dyValue * scale);
+        rc.bottom = (LONG)(dyValue * scale);
     }
 
     found = TWN_FindToken(layout, g_strRgb_2);
     if (found)
     {
+        int red, green, blue;
         sscanf(found, g_strFormatInt3_6, &red, &green, &blue);
         color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
@@ -297,6 +295,7 @@ int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int
     found = TWN_FindToken(layout, g_strRgb1);
     if (found)
     {
+        int red, green, blue;
         sscanf(found, g_strFormatInt3_7, &red, &green, &blue);
         color2 = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
