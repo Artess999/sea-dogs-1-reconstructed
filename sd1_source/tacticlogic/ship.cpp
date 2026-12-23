@@ -9,21 +9,21 @@ TACTIC_SHIP_TIME::TACTIC_SHIP_TIME()
     memset(m_calendarState, 0, sizeof(m_calendarState));
 
     m_units[0] = 60000;
-    m_calendarState[1] = 1;
-    m_calendarState[3] = 1;
-    m_calendarState[4] = 1;
-    m_calendarState[0] = 0;
-    m_calendarState[2] = 0;
-    m_calendarState[5] = 0;
-    unk_54 = 0;
-    unk_58 = 0;
     unk_4C = 1.0f;
     m_units[1] = 60;
     m_units[2] = 24;
     m_units[3] = 31;
     m_units[4] = 12;
+    m_calendarState[0] = 0;
+    m_calendarState[1] = 1;
+    m_calendarState[2] = 0;
+    m_calendarState[3] = 1;
+    m_calendarState[4] = 1;
+    m_calendarState[5] = 0;
     m_units[5] = (dword)-1;
     unk_50 = (dword)-1;
+    unk_54 = 0;
+    unk_58 = 0;
 }
 
 TACTIC_SHIP::TACTIC_SHIP()

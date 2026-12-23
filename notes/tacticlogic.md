@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-22). First pass done: **38/38** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **160 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**;
-PE missed-method audit clean in the module code range. Thirty-four function
-rows are exact at 1.0 (plus `LoadNames` effective 100); three effective rows
+PE missed-method audit clean in the module code range. Thirty-five function
+rows are exact at 1.0 (plus `LoadNames` effective 100); two effective rows
 remain open compiler codegen tie-breaks (register allocation, stack-slot
 colouring, branch scheduling and expression strength-reduction), with every
 reference call, branch, field offset, event and handler present.
@@ -13,8 +13,8 @@ reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.31%**, Progress **98.31%**, Implemented **100.00% (38 / 38)** |
-| exact rows | **34 / 38** function rows at 1.0 (plus `LoadNames` effective 100) + **5 / 5** vtables at 100.00%; 3 effective open rows listed below |
+| `reccmp --nolib` | Accuracy **98.86%**, Progress **98.86%**, Implemented **100.00% (38 / 38)** |
+| exact rows | **35 / 38** function rows at 1.0 (plus `LoadNames` effective 100) + **5 / 5** vtables at 100.00%; 2 effective open rows listed below |
 | `reccmp-datacmp --all --verbose` | **160 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x1000a0c0`, `IDF` `0x1000a0ec`, `TACTIC_SHIP_TIME` `0x1000a0f4`, `TACTIC_SHIP` `0x1000a0f8`, `TACTICLOGIC` `0x1000a11c` |
@@ -63,7 +63,7 @@ reference call, branch, field offset, event and handler present.
 | 0x10001610 | `IDF::LoadIndex` | `?LoadIndex@IDF@@QAEHXZ` | 100 |
 | 0x100016e0 | `IDF::LoadRecord` (32-entry cache) | `?LoadRecord@IDF@@QAEHH@Z` | 100 |
 | 0x100018c0 | `IDF::FindField` | `?FindField@IDF@@QAEPBDHPBD@Z` | 100 |
-| 0x10001930 | `TACTIC_SHIP_TIME` ctor | `??0TACTIC_SHIP_TIME@@QAE@XZ` | 79.01 |
+| 0x10001930 | `TACTIC_SHIP_TIME` ctor | `??0TACTIC_SHIP_TIME@@QAE@XZ` | 100 |
 | 0x100019c0 | `TACTIC_SHIP_TIME` scalar deleting dtor | `??_GTACTIC_SHIP_TIME@@UAEPAXI@Z` | 100 |
 | 0x100019e0 | `TACTIC_SHIP` ctor | `??0TACTIC_SHIP@@QAE@XZ` | 100 |
 | 0x10001aa0 | `TACTIC_SHIP` scalar deleting dtor | `??_GTACTIC_SHIP@@UAEPAXI@Z` | 100 |
@@ -153,21 +153,17 @@ All open rows were checked instruction-by-instruction with
 handler has a counterpart in our body. The remaining differences are compiler
 tie-breaks:
 
-1. **`TACTIC_SHIP_TIME::TACTIC_SHIP_TIME` 79.01**: assignment scheduling and
-   register selection (`ecx/eax` for constants `1`/`-1` vs zero) around the
-   three `rep stosd` clears and day/calendar constants; every byte layout
-   field and value matches; same residue as `ISLAND_FORT_TIME`.
-2. **`TACTICLOGIC::ProcessMessage` 71.64**: the reference keeps `this` in
+1. **`TACTICLOGIC::ProcessMessage` 71.64**: the reference keeps `this` in
    `edx` before the null test, while ours keeps it in `ecx`; the register swap
    cascades through the copied `MESSAGE_HEAD` fields and the three switch
    bodies. The `0x38d`, `0x391` and `0xbb8` tests, event calls, `ShowResult`
    call and `memcpy` of the result block all match.
-3. **`TACTICLOGIC::LoadNames` 98.23 (effective 100)**: after each `strcpy`
+2. **`TACTICLOGIC::LoadNames` 98.23 (effective 100)**: after each `strcpy`
    loop, the reference reloads `esi`/`edi` from stack slots in one order and
    ours in the opposite order (two `mov` instructions). All loops, `Open`/
    `Close`/`FindField`/`strcpy` calls and count stores match; `reccmp`
    reports 100% effective match.
-4. **`TACTICLOGIC::LoadShips` 84.97**: all ship loading, table setup,
+3. **`TACTICLOGIC::LoadShips` 84.97**: all ship loading, table setup,
     `fread`/`fclose` calls, link setup, event 2001 calls, counters and final
     event 2008 call match. Initializer statement order and the signed
     `shipSlot`/`g_allShips` comparison now match the reference prologue and
