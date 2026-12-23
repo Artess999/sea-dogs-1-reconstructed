@@ -1111,3 +1111,24 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `int __thiscall TWN_FONT::GetFont(char *, int)`. No reference TOWN DLL string
   mentions `TWN_FONT`, `GetFont`, or `faceName`; the canonical name is
   retained.
+
+## `TWN_CONTROL::TWN_CONTROL` exact match (2026-12-23)
+
+- REA IDA disassembly `0x1000d820` (76 bytes) confirms the reconstruction was
+  functionally identical; the 69.57% row was a VC6 register-allocation and
+  scheduling residue. With the four zero stores before the `-1` stores, VC6
+  reuses `eax` for `-1` and hoists the memset count to the prologue; the
+  reference instead gives `-1` a separate `ecx` live range across the zeros
+  (keeping `eax` for zero/one), delaying `mov ecx, 0x20` and `lea edi` until
+  after the id/type stores.
+- Placing the `m_userData = 0` assignment between the `m_id` and `m_type`
+  stores in source makes the zero value live across the `-1` definition while
+  the scheduler still emits all four zero stores together, reproducing the
+  reference `or ecx, -1`, register roles, store order, vftable placement and
+  memset sequence exactly.
+- `TWN_CONTROL::TWN_CONTROL` is now **100.00%** and drops out of the method
+  queue; re-measured TOWN Accuracy/Progress **90.40% / 90.40%**, Implemented
+  210/210, `.text` parity `0x1861a`, `datacmp` 861 variables / 0 issues.
+- Naming recheck: decorated symbol `??0TWN_CONTROL@@QAE@XZ` confirms
+  `TWN_CONTROL::TWN_CONTROL()`. No reference TOWN DLL string mentions
+  `TWN_CONTROL`; the canonical constructor name is retained.
