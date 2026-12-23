@@ -40,10 +40,10 @@ dword g_targetShipIndex;
 dword g_playerRankNum;
 // GLOBAL: RANSACK 0x10018ccc
 dword g_clearTargetHullOnExit;
-// GLOBAL: RANSACK 0x10019a8c
-word g_itemSeparator;
-// GLOBAL: RANSACK 0x10019a90
-word g_itemTerminator;
+// STRING: RANSACK 0x10019a8c
+// " "
+// STRING: RANSACK 0x10019a90
+// "."
 // GLOBAL: RANSACK 0x10019b3c
 char g_templateDelimiter;
 // GLOBAL: RANSACK 0x10019b60

@@ -910,22 +910,22 @@ int RansackTransfer::Update()
         int itemCount = m_weightItemCount;
         for (int i = 0; i < itemCount; ++i)
         {
-            if (m_items[i].m_type == 1)
-                total = (int)((float)m_items[i].m_weight * TransferShipOverlay(g_ownShip)->m_goods[i] * 0.05f + total);
+            if (m_items[i].m_type != 1)
+                total = m_items[i].m_weight * TransferShipOverlay(g_ownShip)->m_goods[i] + total;
             else
-                total = TransferShipOverlay(g_ownShip)->m_goods[i] * m_items[i].m_weight + total;
+                total = (int)(TransferShipOverlay(g_ownShip)->m_goods[i] * (float)m_items[i].m_weight * 0.05f + total);
         }
         m_editOurWeight->SetText(total);
         m_editOurCapacity->SetText(g_worldData->m_ships[(int)g_ownShipIndex].capacity);
         total = 0;
-        itemCount = m_weightItemCount;
-        for (int j = 0; j < itemCount; ++j)
+        int enemyCount = m_weightItemCount;
+        for (int j = 0; j < enemyCount; ++j)
         {
-            if (m_items[j].m_type == 1)
-                total =
-                    (int)((float)m_items[j].m_weight * TransferShipOverlay(g_targetShip)->m_goods[j] * 0.05f + total);
+            if (m_items[j].m_type != 1)
+                total = m_items[j].m_weight * TransferShipOverlay(g_targetShip)->m_goods[j] + total;
             else
-                total = TransferShipOverlay(g_targetShip)->m_goods[j] * m_items[j].m_weight + total;
+                total =
+                    (int)(TransferShipOverlay(g_targetShip)->m_goods[j] * (float)m_items[j].m_weight * 0.05f + total);
         }
         m_editEnemyWeight->SetText(total);
         m_editEnemyCapacity->SetText(g_worldData->m_ships[(int)g_targetShipIndex].capacity);
@@ -940,26 +940,24 @@ int RansackTransfer::Update()
             char Buffer[512];
             char foundText[256];
             sprintf(Buffer, m_moneyFormat, TransferShipOverlay(g_targetShip)->m_money);
-            int ownMoney = TransferShipOverlay(g_ownShip)->m_money;
-            int shopMoney = TransferShipOverlay(g_targetShip)->m_money;
+            TransferShipOverlay(g_ownShip)->m_money += TransferShipOverlay(g_targetShip)->m_money;
             TransferShipOverlay(g_targetShip)->m_money = 0;
-            TransferShipOverlay(g_ownShip)->m_money = shopMoney + ownMoney;
             int first = 1;
-            for (int i = 0; i < 127; ++i)
+            for (int i = 1; i < 128; ++i)
             {
-                if (TransferShipOverlay(g_targetShip)->m_itemFlags[i] != 0
-                    && TransferShipOverlay(g_ownShip)->m_itemFlags[i] <= 0)
+                if (TransferShipOverlay(g_targetShip)->m_itemFlags[i - 1] != 0
+                    && TransferShipOverlay(g_ownShip)->m_itemFlags[i - 1] <= 0)
                 {
-                    memcpy(&Buffer[strlen(Buffer)], &g_itemSeparator, sizeof(word));
+                    strcat(Buffer, " ");
                     const char *fmt = first ? m_itemFormat : m_moreItemFormat;
-                    sprintf(foundText, fmt, g_worldData->m_items[i + 1].name);
+                    sprintf(foundText, fmt, g_worldData->m_items[i].name);
                     strcat(Buffer, foundText);
                     first = 0;
-                    TransferShipOverlay(g_ownShip)->m_itemFlags[i] = 1;
-                    TransferShipOverlay(g_targetShip)->m_itemFlags[i] = 0;
+                    TransferShipOverlay(g_ownShip)->m_itemFlags[i - 1] = 1;
+                    TransferShipOverlay(g_targetShip)->m_itemFlags[i - 1] = 0;
                 }
             }
-            memcpy(&Buffer[strlen(Buffer)], &g_itemTerminator, sizeof(word));
+            strcat(Buffer, ".");
             RansackWindow *window = static_cast<RansackWindow *>(g_dialogWindow);
             window->OpenDialog((int)m_screenSurface, Buffer, 0, 4, 0);
         }

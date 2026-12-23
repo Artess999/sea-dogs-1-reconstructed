@@ -676,3 +676,47 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `RansackEditBox::UpdateScrollBar (0x1000deb0) is 100.00% similar to the original`,
 Accuracy **89.43%**, Progress **89.43%**, Implemented **196 / 196**, datacmp
 712 variables / 0 issues.
+
+## RansackTransfer::Update functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x100090E0` (756 bytes) and the reconstructed source are functionally
+identical: when `m_refresh` is set, blit the background, rebuild the list, update
+the money text, sum the own-ship and target-ship item weights (type-1 items use
+the 5% rate), update capacities, reset the 2D layer and set `m_redraw`/clear
+`m_refresh`; when `m_showFoundFlag` is set with a target ship, format the money
+line, transfer the target ship's money to the own ship and zero the target, scan
+world items `1..127` whose target flag is set and own flag is clear, append each
+to the message with the item/more-item format, terminate with `.`, open the
+dialog and clear the flag; finally blit when `m_redraw` is set and return 1.
+The row is now **100.00%** (was 82.82%).
+
+The remaining differences were source-shape details:
+
+- Use the sibling `Show` weight-loop shape (`m_type != 1` integer branch first,
+  `m_weight * goods`, else `goods * (float)m_weight * 0.05f`) and a separate
+  `enemyCount` local for the target loop; this matches the reference block layout,
+  operand order and the `test ecx,ecx`/zero-register placement around the loops.
+- Iterate the found-item scan as `for (int i = 1; i < 128; ++i)` with
+  `m_itemFlags[i - 1]` and `g_worldData->m_items[i].name`, matching the reference
+  running flags offset (`0x1d8..0x3d4`) and item-record offset (`0xc4` stride from
+  base `0x2bcbc`).
+- The separator and terminator appends are `strcat(Buffer, " ")` and
+  `strcat(Buffer, ".")`, not two-byte copies: VC6 inlines these string-literal
+  appends as `repne scasb` followed by `mov ax, word ptr [literal]` and
+  `mov [edi - 1], ax`. The catalogue now marks `0x10019A8C`/`0x10019A90` as
+  `STRING` `" "`/`"."`; the two global words remain in `0_globals.cpp` only as
+  data-layout placeholders matching those reference bytes.
+- Write the money transfer as `own->m_money += target->m_money;` followed by
+  `target->m_money = 0;`, which reproduces the reference `EDI` sum and stores
+  and also settles the loop operand/register order.
+
+Naming recheck: the canonical decorated symbol
+`?Update@RansackTransfer@@UAEHXZ` confirms `int __thiscall ()` at slot 4. No
+reference DLL string contains `RansackTransfer` or `Update`, and the function has
+no parameters; the existing method name is retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1563a bytes on both sides`; reccmp reports
+`RansackTransfer::Update (0x100090e0) is 100.00% similar to the original`,
+Accuracy **89.51%**, Progress **89.51%**, Implemented **196 / 196**, datacmp
+710 variables / 0 issues, vtables 10/10 100%, verexp empty.
