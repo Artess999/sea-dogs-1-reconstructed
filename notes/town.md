@@ -769,3 +769,31 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `?Create@TWN_TRADE@@UAEHXZ` confirms
   `int __thiscall TWN_TRADE::Create()`. No reference TOWN DLL string mentions
   `Create`; the canonical name is retained.
+
+## `TOWN::Init` exact match (2026-12-23)
+
+- REA IDA disassembly `0x10007cc0` (1371 bytes) matches the `RansackEntity::Init`
+  frame shape. The reference keeps `this` in `esi`, relies on the global
+  `g_api` reload rather than a local API pointer, uses `int screen[2]` for the
+  `fild` conversions, and builds the 16-byte screen rect through a
+  `RECT *screenRect` overlay plus `memset(screenRect, 0, sizeof(RECT))` before
+  assigning `right`/`bottom`; the linear duplicate zero stores are therefore
+  retained as in the reference.
+- `g_townPath`'s language argument is formed from the inlined
+  `TOWN_GAME_INFO` cast at the constructor call, and the cursor/slider
+  `GetKey` calls are inlined into the `TWN_LoadImage` argument lists to restore
+  the reference `eax -> ecx` / `g_pathPrefix -> edx` order.
+- The three loop-end immediates resolve to the reference-adjacent globals:
+  `g_frameImages` is immediately followed by `g_uiScaleX`, `g_decorImages` by
+  `g_mainSurface`, and `g_sliderImages` by an 8-byte zero slot at reference
+  address `0x1001f32c` (declared as `dword g_unk_1F32C[2]` and annotated as a
+  placeholder; `datacmp` now compares 861 variables with 0 issues). Enabling
+  explicit `{0}` initializers and declaration order on these globals keeps
+  them in VC6's zero-initialized data group.
+- `TOWN::Init` is now **100.00%**; re-measured TOWN Accuracy/Progress
+  **88.28% / 88.28%**, Implemented 210/210, perfect function rows 155/210,
+  `datacmp` 861/0, 10/10 vtables 100%, `verexp` empty,
+  `annotations_lint --strict` clean.
+- Naming recheck: decorated symbol `?Init@TOWN@@UAEKPAX@Z` confirms
+  `dword __thiscall TOWN::Init(void *)`. No reference TOWN DLL string mentions
+  `Init` or `apiArg`; the semantic parameter name is retained.

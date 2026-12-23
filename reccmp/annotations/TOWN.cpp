@@ -1636,6 +1636,8 @@ dword g_decorImages[10][8];
 dword g_mainSurface;
 // GLOBAL: TOWN 0x1001f320
 dword g_sliderImages[3];
+// GLOBAL: TOWN 0x1001f32c
+dword g_unk_1F32C[2];
 // GLOBAL: TOWN 0x1001f334
 dword g_scrollUpNormal;
 // GLOBAL: TOWN 0x1001f338

@@ -19,11 +19,13 @@ dword g_tradeSkillBonus = 0;
 dword g_fleetCount = 0;
 dword g_activeScreen = 0;
 
-dword g_frameImages[32][8];
-dword g_decorImages[10][8];
-
+dword g_frameImages[32][8] = {0};
+float g_uiScaleX = 0.0f;
+float g_uiScaleY = 0.0f;
+dword g_decorImages[10][8] = {0};
 dword g_mainSurface = 0;
-dword g_sliderImages[3];
+dword g_sliderImages[3] = {0};
+dword g_unk_1F32C[2] = {0};
 dword g_scrollUpNormal = 0;
 dword g_scrollUpHot = 0;
 dword g_scrollUpDown = 0;
@@ -84,8 +86,6 @@ dword g_dragOffsetY = 3000;
 float g_scaleX = 1.0f;
 float g_scaleY = 1.0f;
 dword g_currentSurface = 0xFFFFFFFF;
-float g_uiScaleX = 0.0f;
-float g_uiScaleY = 0.0f;
 char g_readKeyDefault[4];
 char g_getKeyDefault[4];
 char g_templateDefault[4];

@@ -62,37 +62,36 @@ void __fastcall TWN_NoopCallback(void *)
 
 dword TOWN::Init(void *apiArg)
 {
-    VAPI *api = reinterpret_cast<VAPI *>(apiArg);
-    g_api = api;
-    if (!api)
+    g_api = reinterpret_cast<VAPI *>(apiArg);
+    if (!apiArg)
         return 0;
 
-    g_api2d = reinterpret_cast<API2D *>(api->GetService(api->GetLayerId(), 1));
+    g_api2d = reinterpret_cast<API2D *>(g_api->GetService(g_api->GetLayerId(), 1));
     if (!g_api2d)
         return 0;
 
-    g_soundApi = reinterpret_cast<SOUND_API *>(api->GetService(api->GetLayerId(), 3));
+    g_soundApi = reinterpret_cast<SOUND_API *>(g_api->GetService(g_api->GetLayerId(), 3));
     if (!g_soundApi)
         return 0;
 
-    g_dispatch = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(api->GetCoreInterface((dword)-1));
+    g_dispatch = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(g_api->GetCoreInterface((dword)-1));
     if (!g_dispatch)
         return 0;
 
     TWN_RegisterApi2D(g_api2d);
-    api->SetWatcher(1, m_id, 0);
+    g_api->SetWatcher(1, m_id, 0);
     m_flags = 1;
     g_mainSurface = (dword)-1;
     m_cursorImage = (dword)-1;
 
-    dword screen[2];
-    api->GetScreenSize(screen);
-    g_screenLeft = 0;
-    g_screenTop = 0;
-    g_screenRight = screen[0];
-    g_screenBottom = screen[1];
+    int screen[2];
+    g_api->GetScreenSize(screen);
+    RECT *screenRect = reinterpret_cast<RECT *>(&g_screenLeft);
+    memset(screenRect, 0, sizeof(RECT));
+    screenRect->right = screen[0];
+    screenRect->bottom = screen[1];
 
-    dword surface = (dword)TWN_CreateSurface(reinterpret_cast<RECT *>(&g_screenLeft));
+    dword surface = (dword)TWN_CreateSurface(screenRect);
     g_mainSurface = surface;
     if ((int)surface < 0)
         return 0;
@@ -103,7 +102,7 @@ dword TOWN::Init(void *apiArg)
     TWN_SetScale(g_uiScaleX, g_uiScaleY);
     TWN_SetCurrentSurface(g_mainSurface);
 
-    g_gameInfo = reinterpret_cast<dword>(api->GetGameConfig());
+    g_gameInfo = reinterpret_cast<dword>(g_api->GetGameConfig());
 
     char Buffer[256];
     char framePath[256];
@@ -114,11 +113,9 @@ dword TOWN::Init(void *apiArg)
         return 0;
     }
 
-    TOWN_GAME_INFO *gameInfo = reinterpret_cast<TOWN_GAME_INFO *>(g_gameInfo);
-    g_townPath = new TWN_PATH(Buffer, g_emptyPathDir, gameInfo->m_name);
+    g_townPath = new TWN_PATH(Buffer, g_emptyPathDir, reinterpret_cast<TOWN_GAME_INFO *>(g_gameInfo)->m_name);
     g_townPath->ReadKey(g_strCommon_5, g_strPath, g_pathPrefix);
-    const char *cursorPath = g_townPath->GetKey(g_strCommon_6, g_strCursor);
-    m_cursorImage = (dword)TWN_LoadImage(cursorPath, g_pathPrefix);
+    m_cursorImage = (dword)TWN_LoadImage(g_townPath->GetKey(g_strCommon_6, g_strCursor), g_pathPrefix);
 
     g_worldData = new TWN_DATA;
     g_worldData->CheckAll();
@@ -169,8 +166,7 @@ dword TOWN::Init(void *apiArg)
     for (int i = 0; i < 3; ++i)
     {
         sprintf(Buffer, g_strScrollPolzunD, i);
-        const char *sliderPath = g_townPath->GetKey(g_strCommon_9, Buffer);
-        g_sliderImages[i] = (dword)TWN_LoadImage(sliderPath, g_pathPrefix);
+        g_sliderImages[i] = (dword)TWN_LoadImage(g_townPath->GetKey(g_strCommon_9, Buffer), g_pathPrefix);
     }
 
     g_api->SetupCursor(1, 0);
