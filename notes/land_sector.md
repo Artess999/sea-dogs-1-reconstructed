@@ -2,7 +2,7 @@
 
 ## Result (refined pass)
 
-- reccmp (`--nolib`): **Accuracy 97.95%**, **Progress 97.95%**,
+- reccmp (`--nolib`): **Accuracy 98.44%**, **Progress 98.44%**,
   **Implemented 100.00% (41 / 41)**, vtables 3 / 3 **100%**
   (`Entity`, `LAND_SECTOR_IDF`, `LAND_SECTOR`).
 - `datacmp --all --verbose`: **198 variables, 0 issues**.
@@ -18,11 +18,10 @@
   objects are SP3 `0x0b/8447` (5 objects) with CRT objects `0x0a/8168`, one
   linker `0xc/7291` item; our build is `LIB-DIFF` (7 module objects
   `0x0b/8447`, CRT/library closure only).
-- Sections: accepted/analysis `.text` `0xc27a` vs reference `.text`
+- Sections: accepted/analysis `.text` `0xc26a` vs reference `.text`
   `0xc2ba` (the clean Execute/ProcessMessage/Realize source still omits the
   reference-only dead locals, self-copy and dead rotation reassignments);
-  accepted and analysis `.text` are identical (`build_debug_vc6.py --target
-  land_sector` reports `.text 0xc27a bytes on both sides`). `.rdata` accepted `0x1524`
+  accepted and analysis `.text` are identical. `.rdata` accepted `0x1524`
   == reference `0x1524`; analysis `.rdata` `0x1544` (+0x20 debug directory).
   `.data` virtual size `0x2898` vs reference `0x2938`; raw size is `0x2000`
   on both sides. The difference is the four literal-only string globals
@@ -121,15 +120,24 @@ Refinements made during matching:
   reference instruction-for-instruction.
 - `LAND_SECTOR_PATH::LAND_SECTOR_PATH` is 100% (reference literal backslash
   `strcat(m_dir, "\\")` form).
-- `ResolveIni` 69.44%: all logic/buffers/lookup/append code is present. The
-  condition `if (marker && keyName && g_hashB)` matches the reference asm:
-  it tests the `marker` pointer, the `keyName` array address and the
-  `g_hashB` array address, but does not test `g_hashB[0]` before the branch;
-  `g_hashB[0]` is read as the delimiter only inside the branch. Thus empty
-  `g_hashB` semantics match the reference (no delimiter; copy stops at NUL).
-  Remaining differences are VC6 register allocation and return-tail merging
-  (reference keeps `marker` in `edi` and saves `esi`/`ebx` after the early
-  return; ours uses `esi` for marker and duplicates one epilogue).
+- `ResolveIni` 69.44 -> 83.45 -> 89.53%: restored the reference `.text`
+  frame `0xc04` (spilled `this` slot), shared epilogue and direct
+  `GetPrivateProfileStringA` import call. The condition
+  `if (marker && keyName && g_iniKeyDelim)` matches the reference asm: it
+  tests the `marker` pointer, the `keyName` array address and the
+  `g_iniKeyDelim` array address, but does not test `g_iniKeyDelim[0]` before
+  the branch; the delimiter byte is read only inside the branch. The token
+  cursor `dst` is initialized before the loop and reset after each token
+  block, keeping the reference loop/frame pressure and its spilled-`this`
+  prologue. Changed signature to `void` (matches the reference tail, which
+  leaves EAX from inline `strcpy` and has no return-value store; both call
+  sites ignore EAX) and updated the catalogue symbol to
+  `?ResolveIni@LAND_SECTOR_PATH@@QAEXPAD@Z`. Remaining differences are VC6
+  register allocation in the token-extraction block (key buffer in `ebx`
+  plus reset `lea ebx` sites vs reference `esi`, signed `js` vs
+  `test edx,edx; jz`) and the inline `strcat` saved-length register
+  (`edx` vs reference `ebx`); no logic, call, buffer or branch is missing.
+  See the `ResolveIni` residue section below.
 - `Check_dlg` 89.47%: logic/conditions/FPU constants match; reference has one
   extra unaccessed slot (frame `0x28` vs `0x24`) and shares the return
   epilogue (`jmp wait`) while ours duplicates it. See the `Check_dlg`
@@ -178,7 +186,7 @@ Exact per-function reccmp percentages from the final analysis build:
   `CalculateVirtualWeight`, `_srand`, vtables).
 - 98.84 `LoadGoodsWeight`; 96.30 `Execute`; 96.10 `LoadLocation`; 91.22
   `setzombie`; 89.47 `Check_dlg`; 88.53 `ProcessMessage(LPBYTE)`; 86.21
-  `ProcessMessage(dword,dword,dword)`; 69.44 `ResolveIni`.
+  `ProcessMessage(dword,dword,dword)`; 89.53 `ResolveIni`.
 - `Check_exit` raw 96.95, reported `100.00%*` (effective match) because the
   only diff is the commutative x87 `fadd` load order in the two box checks.
 
@@ -187,6 +195,39 @@ slots (seen in `ProcessMessage`, `Check_dlg`, `LoadLocation`,
 `LoadGoodsWeight` and `setzombie`) plus compiler tie-breaks (x87 operand
 order, register save order, return-block tail merging). No reference statement,
 branch, handler, event or data initializer is knowingly missing.
+
+### `ResolveIni` (0x10001210) residue evidence
+
+REA IDA/Ghidra (`ref/rea/*/land_sector/asm/10001210.asm` and
+`pseudocode/functions/10001210.c`) confirm the complete 384-byte reference
+body: destination clear, initial `FindMarker(source, "#")`, loop with
+`strncat`, `#key#` token extraction (`strlen(marker)`, delimiter scan,
+NUL termination, optional cursor advance), `GetPrivateProfileStringA` lookup
+into `returned`, inline `strcat`, next-marker `FindMarker`, final inline
+`strcat` for the tail and inline `strcpy(source, destination)`. No statement,
+call, branch, buffer or handler is missing.
+
+Frame/layout match: reference frame `0xc04` with `this` spilled at the frame
+slot and direct `call dword ptr [import]`; our source restores both by keeping
+the token output cursor `dst` initialized before the loop and reset after the
+token block, so `this` is spilled and the shared epilogue (`pop esi; pop ebx;
+pop edi; pop ebp; add esp,0xc04; ret 4`) matches. reccmp: 89.53%.
+
+Remaining differences are VC6 register/scheduling choices: the persistent
+cursor occupies `ebx` (token stores `[ebx]` plus reset `lea ebx` sites) whereas
+the reference token cursor is `esi`; the token-length guard uses `dec ecx;
+dec ecx; js` instead of `mov edx,ecx; dec ecx; test edx,edx; jz`; the inline
+`strcat` saved length uses `edx` instead of `ebx`; and the loop-back branch
+displacement differs by those instruction lengths. All functional code and
+data flow match.
+
+Naming recheck: the reference DLL has no `ResolveIni` signature string; the
+method name is the v1 path-helper name used across the sibling modules and
+the parameter `source` stays. Return type is `void` as in
+`TARGET_PATH`/`ABORDAGE_LOADER_PATH`/`SQC_PATH::ResolveIni` (the reference
+tail leaves EAX from inline `strcpy` but stores no return value; both call
+sites in `GetKey` ignore EAX). No reference string names the locals, so the
+semantic names `scan`, `marker`, `dst`, `remaining` remain.
 
 ### `Check_dlg` (0x100033f0) residue evidence
 

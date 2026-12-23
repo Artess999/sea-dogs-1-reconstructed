@@ -108,7 +108,7 @@ public:
     LAND_SECTOR_PATH(const char *file, const char *dir, const char *lang);
     ~LAND_SECTOR_PATH();
 
-    int ResolveIni(char *source);
+    void ResolveIni(char *source);
     char *GetKey(const char *key);
     void GetKey(char *buffer, const char *key);
 

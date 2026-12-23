@@ -78,60 +78,60 @@ LAND_SECTOR_PATH::LAND_SECTOR_PATH(const char *file, const char *dir, const char
         sprintf(m_ini, g_strResourceTextsIniInterfaceIni, lang);
 }
 
-int LAND_SECTOR_PATH::ResolveIni(char *source)
+void LAND_SECTOR_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
     char returned[1024];
-    const char *marker;
     const char *scan;
+    const char *marker;
     char *dst;
 
     memset(destination, 0, sizeof(destination));
     scan = source;
     marker = FindMarker(source, g_iniHashMarker);
-    if (!marker)
-        return 0;
-
-    do
+    if (marker)
     {
-        strncat(destination, scan, marker - scan - 1);
-        scan = marker;
-        if (marker && keyName && g_iniKeyDelim)
+        dst = keyName;
+        do
         {
-            int len = (int)strlen(marker);
-            dst = keyName;
-            int remaining = len - 1;
-            if (len != 0)
+            strncat(destination, scan, marker - scan - 1);
+            scan = marker;
+            if (marker && keyName && g_iniKeyDelim)
             {
-                char delim = g_iniKeyDelim[0];
-                do
+                int remaining = (int)strlen(marker) - 1;
+                if (remaining >= 0)
                 {
-                    if (*scan == delim)
-                        break;
-                    *dst++ = *scan++;
-                } while (remaining--);
+                    char delim = g_iniKeyDelim[0];
+                    while (1)
+                    {
+                        if (*scan == delim)
+                            break;
+                        *dst++ = *scan++;
+                        if (!remaining--)
+                            break;
+                    }
+                }
+                *dst = 0;
+                if (remaining > 0)
+                    ++scan;
             }
-            *dst = 0;
-            if (remaining > 0)
-                ++scan;
-        }
-        else
-        {
-            scan = 0;
-        }
+            else
+            {
+                scan = 0;
+            }
+            dst = keyName;
+            returned[0] = 0;
+            GetPrivateProfileStringA(g_strIniAppName, keyName, g_defaultStrings, returned, 0x400, m_ini);
+            strcat(destination, returned);
+            marker = FindMarker(scan, g_iniNextMarker);
+        } while (marker);
 
-        returned[0] = 0;
-        GetPrivateProfileStringA(g_strIniAppName, keyName, g_defaultStrings, returned, 0x400, m_ini);
-        strcat(destination, returned);
-        marker = FindMarker(scan, g_iniNextMarker);
-    } while (marker);
+        if (scan)
+            strcat(destination, scan);
 
-    if (scan)
-        strcat(destination, scan);
-    int result = (int)strlen(destination) + 1;
-    memcpy(source, destination, (size_t)result);
-    return result;
+        strcpy(source, destination);
+    }
 }
 
 char *LAND_SECTOR_PATH::GetKey(const char *key)
