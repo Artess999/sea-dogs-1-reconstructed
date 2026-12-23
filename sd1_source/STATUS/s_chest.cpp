@@ -236,8 +236,11 @@ CSChest::~CSChest()
 }
 
 // 0x10006FD0 (slot 0)
+#pragma inline_depth(0)
+
 void CSChest::Init()
 {
+    int buttonFlags = 15;
     try
     {
         m_wrapper = new STATUS_UI_WRAPPER(g_api, 0);
@@ -262,28 +265,28 @@ void CSChest::Init()
                 break;
         }
 
-        STATUS_CreateButton(g_strSStuff_10, g_strLbStuff_0, m_backgroundSurface, 1, 0, 15, (int)ButtonCallback, this,
-                            (STATUS_ITEM_DESC *)&m_buttons[1], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_11, g_strLbGoods_0, m_backgroundSurface, 2, 0, 15, (int)ButtonCallback, this,
-                            (STATUS_ITEM_DESC *)&m_buttons[2], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_12, g_strLbShip_0, m_backgroundSurface, 3, 0, 15, (int)ButtonCallback, this,
-                            (STATUS_ITEM_DESC *)&m_buttons[3], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_13, g_strLbLogBook_0, m_backgroundSurface, 5, 0, 15, (int)ButtonCallback, this,
-                            (STATUS_ITEM_DESC *)&m_buttons[5], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_14, g_strLbChest_0, m_backgroundSurface, 4, 0, 15, (int)ButtonCallback, this,
-                            (STATUS_ITEM_DESC *)&m_buttons[4], m_wrapper);
-        STATUS_CreateButton(g_strSStuff_15, g_strLbExit_0, m_backgroundSurface, 0, 0, 15, (int)ButtonCallback, this,
-                            (STATUS_ITEM_DESC *)&m_buttons[0], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_10, g_strLbStuff_0, m_backgroundSurface, 1, 0, buttonFlags, (int)ButtonCallback,
+                            this, (STATUS_ITEM_DESC *)&m_buttons[1], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_11, g_strLbGoods_0, m_backgroundSurface, 2, 0, buttonFlags, (int)ButtonCallback,
+                            this, (STATUS_ITEM_DESC *)&m_buttons[2], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_12, g_strLbShip_0, m_backgroundSurface, 3, 0, buttonFlags, (int)ButtonCallback,
+                            this, (STATUS_ITEM_DESC *)&m_buttons[3], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_13, g_strLbLogBook_0, m_backgroundSurface, 5, 0, buttonFlags,
+                            (int)ButtonCallback, this, (STATUS_ITEM_DESC *)&m_buttons[5], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_14, g_strLbChest_0, m_backgroundSurface, 4, 0, buttonFlags, (int)ButtonCallback,
+                            this, (STATUS_ITEM_DESC *)&m_buttons[4], m_wrapper);
+        STATUS_CreateButton(g_strSStuff_15, g_strLbExit_0, m_backgroundSurface, 0, 0, buttonFlags, (int)ButtonCallback,
+                            this, (STATUS_ITEM_DESC *)&m_buttons[0], m_wrapper);
         ((CButton *)m_buttons[4].m_control)->SetState(0);
 
-        STATUS_CreateButton(g_strSChest_2, g_strLbItemUp, m_backgroundSurface, 6, 0, 31, (int)ButtonCallback, this,
-                            (STATUS_ITEM_DESC *)&m_buttons[6], m_wrapper);
-        STATUS_CreateButton(g_strSChest_3, g_strLbItemDown, m_backgroundSurface, 7, 0, 31, (int)ButtonCallback, this,
-                            (STATUS_ITEM_DESC *)&m_buttons[7], m_wrapper);
-        STATUS_CreateButton(g_strSChest_4, g_strLbDescUp, m_backgroundSurface, 8, 0, 31, (int)ButtonCallback, this,
-                            (STATUS_ITEM_DESC *)&m_buttons[8], m_wrapper);
-        STATUS_CreateButton(g_strSChest_5, g_strLbDescDown, m_backgroundSurface, 9, 0, 31, (int)ButtonCallback, this,
-                            (STATUS_ITEM_DESC *)&m_buttons[9], m_wrapper);
+        STATUS_CreateButton(g_strSChest_2, g_strLbItemUp, m_backgroundSurface, 6, 0, buttonFlags | 0x10,
+                            (int)ButtonCallback, this, (STATUS_ITEM_DESC *)&m_buttons[6], m_wrapper);
+        STATUS_CreateButton(g_strSChest_3, g_strLbItemDown, m_backgroundSurface, 7, 0, buttonFlags | 0x10,
+                            (int)ButtonCallback, this, (STATUS_ITEM_DESC *)&m_buttons[7], m_wrapper);
+        STATUS_CreateButton(g_strSChest_4, g_strLbDescUp, m_backgroundSurface, 8, 0, buttonFlags | 0x10,
+                            (int)ButtonCallback, this, (STATUS_ITEM_DESC *)&m_buttons[8], m_wrapper);
+        STATUS_CreateButton(g_strSChest_5, g_strLbDescDown, m_backgroundSurface, 9, 0, buttonFlags | 0x10,
+                            (int)ButtonCallback, this, (STATUS_ITEM_DESC *)&m_buttons[9], m_wrapper);
 
         m_editInventory = STATUS_CreateEdit(g_strSChest_6, g_strEditInventory, m_backgroundSurface, 2,
                                             (int)EditInventoryCallback, this, m_wrapper);
@@ -316,6 +319,8 @@ void CSChest::Init()
         throw;
     }
 }
+
+#pragma inline_depth()
 
 // 0x10007470 (slot 1)
 void CSChest::Start()
