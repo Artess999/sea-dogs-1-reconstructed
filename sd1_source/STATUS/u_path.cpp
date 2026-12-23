@@ -278,36 +278,43 @@ const char *STATUS_PATH::GetText(const char *app, const char *key, char *source)
     char expanded[1024];
     expanded[0] = 0;
     unsigned int outPos = 0;
-    for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
+    if (tmp != NULL)
     {
-        char ch = tmp[i];
-        if (ch == '$')
+        for (unsigned int i = 0; i < strlen(tmp) + 1; ++i)
         {
-            strcat(expanded, m_language);
-            outPos = (unsigned int)strlen(expanded);
+            char ch = tmp[i];
+            if (ch == '$')
+            {
+                strcat(expanded, m_language);
+                outPos = (unsigned int)strlen(expanded);
+                expanded[outPos] = 0;
+            }
+            else
+            {
+                expanded[outPos++] = ch;
+                expanded[outPos] = 0;
+            }
         }
-        else
-        {
-            expanded[outPos++] = ch;
-        }
-        expanded[outPos] = 0;
+        strcpy(tmp, expanded);
     }
-    strcpy(tmp, expanded);
 
     int outIndex = 0;
+    unsigned int sourceIndex = 0;
     source[0] = 0;
-    for (unsigned int sourceIndex = 0; sourceIndex < strlen(tmp);)
+    do
     {
-        if (tmp[sourceIndex] == '\\' && tmp[sourceIndex + 1] == 'n')
+        char ch = m_key[sourceIndex];
+        if (ch == '\\' && m_key[sourceIndex + 1] == 'n')
         {
             source[outIndex++] = '\n';
             sourceIndex += 2;
         }
         else
         {
-            source[outIndex++] = tmp[sourceIndex++];
+            source[outIndex++] = ch;
+            sourceIndex++;
         }
-    }
+    } while (sourceIndex < strlen(tmp));
     source[outIndex] = 0;
     return ResolveIni(source);
 }

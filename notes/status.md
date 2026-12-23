@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **90.28%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **90.57%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.28%**, Progress **90.28%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 182 rows raw 100%, 59 rows below 100% |
+| `reccmp --nolib` | Accuracy **90.57%**, Progress **90.57%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 184 rows raw 100%, 57 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -849,6 +849,23 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `do/while` with the guarded loop matches the reference 260-byte body
   exactly. `datacmp` remains 1078 variables / 0 issues, `verexp` empty,
   12 vtables 100%; reccmp `--nolib` Accuracy/Progress **90.13%**.
+- **STATUS_PATH::GetText (0x100106E0) exact and REA/naming recheck
+  (2026-12-23):** row is now `100%`. REA IDA/Ghidra bodies confirm the
+  `GetPrivateProfileStringA` + `ResolveIni`/`ResolveAt` load, `$` language
+  expansion, inlined `strcpy`, `\`+`n` newline expansion loop, and trailing
+  `ResolveIni(source)`. Source-shape closure: mirror `GetString`'s guarded
+  expansion loop (`if (tmp != NULL)` around the loop and `strcpy`, with
+  `expanded[outPos] = 0` in both branches) and `ExpandText`'s `do/while`
+  newline loop reading `m_key[sourceIndex]`/`m_key[sourceIndex + 1]` with
+  separate increments; declaring `sourceIndex` before `source[0] = 0`
+  reproduces the reference immediate store and the `0x408` local frame. The
+  canonical PDB symbol `?GetText@STATUS_PATH@@QAEPBDPBD0PAD@Z` anchors the
+  method and signature; no reference string names the method or parameters
+  (`GetTextExtentPoint32A` is the only `GetText` string). Aligned the header
+  parameter name to `source` (the in-place text buffer resolved by
+  `ResolveIni`). `datacmp` remains 1078 variables / 0 issues, `verexp` empty,
+  12 vtables 100%, `.text` parity `0x1b2aa`; reccmp `--nolib`
+  Accuracy/Progress **90.57%**.
 - **CLogBook::Realize (0x10002130) exact and REA/naming recheck
   (2026-12-23):** row is now `100%`. REA IDA body confirms the rebuild/redraw
   block, `BlitImageAuto`/`UpdateAll` calls, the four marque label draws

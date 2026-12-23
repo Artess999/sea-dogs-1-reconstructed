@@ -131,7 +131,7 @@ public:
     const char *ResolveHashString(char *buffer, const char *text);
     char *GetString(const char *app, const char *key);
     void GetValue(const char *app, const char *key, char *out);
-    const char *GetText(const char *app, const char *key, char *out);
+    const char *GetText(const char *app, const char *key, char *source);
     void ExpandText(char *source);
     void GetRectScaled(const char *app, const char *key, int *out, float sx, float sy);
     void GetRect(const char *app, const char *key, int *out);
