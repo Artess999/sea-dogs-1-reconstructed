@@ -1,19 +1,18 @@
 # DemoLogic - demo scenario loader (`Resource\Desc\*.dem`)
 
-Status: **IN PROGRESS** (2026-12-22). First pass done: **20/20** catalogued
+Status: **IN PROGRESS** (2026-12-23). First pass done: **20/20** catalogued
 module bodies implemented and matched, `datacmp` 2 variables / 0 issues
 (`filebuf::openprot`, `__pRawDllMain` both MATCH), `verexp` empty, all four vtables 100%, Rich
-`LIB-DIFF` (module objects match), PE audit clean in the module range. Seventeen
-rows are exact; the three open rows are compiler scheduling/register tie-breaks
-(`DEMOLOGIC::Init` 92.93, `DEMOLOGIC::Load` 79.50,
-`DEMOLOGIC_INNER::DEMOLOGIC_INNER` 80.00), with every reference call, field
-store, constant and branch present.
+`LIB-DIFF` (module objects match), PE audit clean in the module range. Eighteen
+rows are exact; the two open rows are compiler scheduling/register tie-breaks
+(`DEMOLOGIC::Init` 92.93, `DEMOLOGIC::Load` 79.50), with every reference call,
+field store, constant and branch present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.62%**, Progress **97.62%**, Implemented 20/20 (3 rows below 100) |
+| `reccmp --nolib` | Accuracy **98.62%**, Progress **98.62%**, Implemented 20/20 (2 rows below 100) |
 | `datacmp --all` | 2 variables, 0 issues (`filebuf::openprot`, `__pRawDllMain` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% (`0x100090c0`, `0x100090e4`, `0x10009110`, `0x10009114`) |
@@ -54,7 +53,7 @@ catalogue therefore marks all **20** real module bodies as `FUNCTION`.
 | 0x10001ca0 | 336 | `DEMOLOGIC::Cleanup` - release ships/islands/models/title, free array | `?Cleanup@DEMOLOGIC@@QAEXXZ` | 100 |
 | 0x10001df0 | 8 | `DEMOLOGIC::f4` - `mov eax,1; ret 8` | `?Realize@DEMOLOGIC@@UAEJKJ@Z` | 100 |
 | 0x10001e00 | 251 | `DEMOLOGIC::Execute` - accumulator/timer, touch flags, event `"ss"` | `?Execute@DEMOLOGIC@@UAEKK@Z` | 100 |
-| 0x10001f00 | 131 | `DEMOLOGIC_INNER::DEMOLOGIC_INNER` - memset three 6-dword arrays, set fields | `??0DEMOLOGIC_INNER@@QAE@XZ` | 80.00 |
+| 0x10001f00 | 131 | `DEMOLOGIC_INNER::DEMOLOGIC_INNER` - memset three 6-dword arrays, set fields | `??0DEMOLOGIC_INNER@@QAE@XZ` | 100 |
 | 0x10001f90 | 32 | `DEMOLOGIC_INNER` scalar deleting destructor (1-slot vtable) | `??_EDEMOLOGIC_INNER@@UAEPAXI@Z` | 100 |
 | 0x10001fb0 | 192 | `DEMOLOGIC_SHIP::DEMOLOGIC_SHIP` - construct inner at `+0xB0`, zero fields | `??0DEMOLOGIC_SHIP@@QAE@XZ` | 100 |
 | 0x10002070 | 42 | `DEMOLOGIC_SHIP` scalar deleting destructor (`+0xB0` inner, Entity vptr) | `??_GDEMOLOGIC_SHIP@@UAEPAXI@Z` | 100 |
@@ -312,12 +311,7 @@ product 12 build 7291 x1, product 19 `0x131f62` 5/3, product 14 `0xe1c83`
    counts 14/6 vs 12/8) and a few extra `mov`/`lea` instructions differ
    (610 vs 600 instructions). Every statement, string, constant, event format
    and offset assignment is otherwise identical.
-3. **`DEMOLOGIC_INNER::DEMOLOGIC_INNER` 80.00.** Same three memsets, struct
-   fields and values; reference reuses `eax=0` from the memsets and
-   `ecx=1 -> -1`, whereas ours materialises `eax=1`, then `xor eax,eax` and
-   `or eax,-1` (one extra instruction) and orders the independent stores
-   differently.
-4. **CRT closure / Rich / sections.** `LIB-DIFF` from missing CRT/MASM
+3. **CRT closure / Rich / sections.** `LIB-DIFF` from missing CRT/MASM
    members pulled by the statically linked iostream/ifstream closure; `.text`
    `0x7bf6` matches, `.rdata` `0xd12` accepted / `0xd32` analysis against
    `0xd32`, `.data` `0x2340` against `0x23f8`, `.reloc` `0xa24` against
@@ -326,7 +320,7 @@ product 12 build 7291 x1, product 19 `0x131f62` 5/3, product 14 `0xe1c83`
    at `0x1000a040` with `"camera_follow"`; our module literals are present but
    ordered by our source definition order starting with the destructor's
    `"coordinator"`.
-5. **Folded names and vtables.** `Entity::Init` and `DEMOLOGIC::Execute` are
+4. **Folded names and vtables.** `Entity::Init` and `DEMOLOGIC::Execute` are
    ICF-folded at `0x10001070`; the survivor public is
    `?Execute@DEMOLOGIC@@UAEKK@Z` (defining `Execute` inline in the class makes
    VC6 select that COMDAT symbol). Scalar deleting destructor aliases:
@@ -336,7 +330,7 @@ product 12 build 7291 x1, product 19 `0x131f62` 5/3, product 14 `0xe1c83`
    addresses in the PDB); the catalogue uses the resolvable names. The
    four VTABLE markers use the real table starts; IDA's merged super-tables
    are just adjacent tables.
-6. **Custom DllMain.** The reference links a module-defined `_DllMain@12`
+5. **Custom DllMain.** The reference links a module-defined `_DllMain@12`
    that returns TRUE and has no `DisableThreadLibraryCalls` import; it is
    kept in `DEMOLOGIC.cpp`. This is the oracle-specific exception to the
    TOUCH default-DllMain gotcha, verified by `DllEntryPoint` calling
