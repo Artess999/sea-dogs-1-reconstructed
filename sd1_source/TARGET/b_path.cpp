@@ -71,36 +71,6 @@ fail:
     return 0;
 }
 
-static const char *__fastcall ExtractToken(const char *src, char *dst, const char *delim)
-{
-    if (!src || !dst || !delim)
-        return 0;
-
-    char delimiterChar = *delim;
-    int srcLength = (int)strlen(src);
-    int remainingChars = srcLength - 1;
-
-    if (srcLength != 0)
-    {
-        while (1)
-        {
-            if (*src == delimiterChar)
-                break;
-            *dst++ = *src++;
-            if (remainingChars)
-                --remainingChars;
-            else
-                break;
-        }
-    }
-
-    *dst = 0;
-
-    if (remainingChars > 0)
-        return src + 1;
-    return src;
-}
-
 TARGET_PATH::~TARGET_PATH()
 {
 }
@@ -136,12 +106,37 @@ void TARGET_PATH::ResolveIni(char *source)
     const char *marker = FindMarker(source, g_iniTagOpenMarker);
     if (marker)
     {
+        char *iniFile = m_ini;
         do
         {
             strncat(destination, cursor, marker - cursor - 1);
-            cursor = ExtractToken(marker, keyName, g_iniTagDelimiter);
+            cursor = marker;
+            char *dst = keyName;
+            if (cursor && dst && g_iniTagDelimiter)
+            {
+                int remainingChars = (int)strlen(cursor) - 1;
+                if (remainingChars >= 0)
+                {
+                    char delimiterChar = *g_iniTagDelimiter;
+                    while (1)
+                    {
+                        if (*cursor == delimiterChar)
+                            break;
+                        *dst++ = *cursor++;
+                        if (!remainingChars--)
+                            break;
+                    }
+                }
+                *dst = 0;
+                if (remainingChars > 0)
+                    ++cursor;
+            }
+            else
+            {
+                cursor = 0;
+            }
             returned[0] = 0;
-            GetPrivateProfileStringA(g_iniSectionName, keyName, Default.m_iniDefault, returned, 0x400, m_ini);
+            GetPrivateProfileStringA(g_iniSectionName, keyName, Default.m_iniDefault, returned, 0x400, iniFile);
             strcat(destination, returned);
             marker = FindMarker(cursor, g_iniTagCloseMarker);
         } while (marker);

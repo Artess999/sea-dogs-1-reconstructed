@@ -4,8 +4,8 @@ Status: **IN PROGRESS** (2026-12-22). First pass `0dd3fc6`:
 **91.90%**, 56/56 implemented, 39 exact rows. Second pass: **98.33%**, 50/56
 function rows exact, 4/4 vtables exact, 6 open rows. Third pass: **98.43%**,
 52/56 function rows exact, 4/4 vtables exact (closed `TARGET_MATRIX::Build`
-and `TARGET_PATH::TARGET_PATH`), 4 open rows. Current: **98.96%**, **53 / 56**
-function rows exact, 4/4 vtables exact, 3 open rows (`ResolveIni` 0.7826,
+and `TARGET_PATH::TARGET_PATH`), 4 open rows. Current: **99.05%**, **53 / 56**
+function rows exact, 4/4 vtables exact, 3 open rows (`ResolveIni` 0.8345,
 `Realize` 0.6838, `UpdateGeometry` 0.9518); `TARGET::Init` is closed at
 **100.00%**. `datacmp` **205 variables / 0 issues**; `verexp` empty; all
 **4 vtables 100%**; module range clean except the documented embedded
@@ -15,7 +15,7 @@ function rows exact, 4/4 vtables exact, 3 open rows (`ResolveIni` 0.7826,
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.96%**, Progress **98.96%**, Implemented **100.00% (56 / 56)** |
+| `reccmp --nolib` | Accuracy **99.05%**, Progress **99.05%**, Implemented **100.00% (56 / 56)** |
 | exact rows | **53 / 56** function rows raw 1.0 + **4 / 4** vtables 100.00%; 3 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **205 variables, 0 issues** (all 16 path/format globals, 181 module strings, `Default`, `g_targetData` and 7 BSS globals MATCH; the former `g_slash` is now a `STRING` marker at `0x1000e040`) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -119,6 +119,20 @@ at +0xD0, tail 0x60).
 - `TARGET_PATH::TARGET_PATH` was closed in the third pass (`STRING "\\"` at
   `0x1000e040`), `TARGET_MATRIX::Build` likewise.
 
+### Fifth-pass changes (98.96 -> 99.05)
+
+- **`TARGET_PATH::ResolveIni`** 78.26 -> 83.45: self-contained token
+  extraction with a post-decrement remaining-character guard
+  (`remainingChars = strlen(cursor) - 1; if (remainingChars >= 0) ... if
+  (!remainingChars--) break;`) reproduces the reference check order and inner
+  scan loop; hoisting the `m_ini` base pointer before the loop restores the
+  reference `0xc04` frame/array layout and aligns the profile-call/strcpy
+  blocks. Remaining differences are VC6 register-allocation/scheduling: `this`
+  stays in `esi` before the loop instead of the reference prologue stack slot,
+  the profile import address is cached in `ebx` (so `strcat` uses `edx` for its
+  saved length instead of `ebx`), and the remaining-character setup uses the
+  signed `js` check.
+
 ### Function map (open rows are residues; the other 52 function rows are raw 1.0)
 
 | ref address | body | row | note |
@@ -128,7 +142,7 @@ at +0xD0, tail 0x60).
 | 0x100010b0..0x10001140 | `TARGET_BASE` virtuals | 100 | all exact |
 | 0x10001150..0x10001420 | `TARGET_PANEL` ctor/Setup/SetupTextured/Draw | 100 | all exact |
 | 0x10001450 | `FindMarker` | 100 | exact |
-| 0x10001510..0x10001600 | `TARGET_PATH` dtor/ctor/ResolveIni | 100 / 100 / 78.26 | dtor/ctor exact; ResolveIni residue |
+| 0x10001510..0x10001600 | `TARGET_PATH` dtor/ctor/ResolveIni | 100 / 100 / 83.45 | dtor/ctor exact; ResolveIni residue |
 | 0x10001780..0x10001ca0 | `IDF` ctor/dtor/Open/Close/LoadIndex/LoadRecord/FindField | 100 | all exact |
 | 0x10001d10..0x10001d90 | `TARGET_SYSTEMDATA` GetItemCount/FindTypeA/FindTypeB | 100 | exact |
 | 0x10001df0..0x10001e30 | `TARGET_DATA` ctor/dtor | 100 | exact; dtor 5-byte jmp to `IDF` dtor |
@@ -158,14 +172,17 @@ All remaining rows have every reference call, branch, field offset, handler,
 string and statement present; they are VC6 register/stack/FPU scheduling
 tie-breaks:
 
-- **`TARGET_PATH::ResolveIni` 78.26**: the reference inlines
+- **`TARGET_PATH::ResolveIni` 83.45**: the reference inlines
   `ExtractToken`/token extraction and `GetPrivateProfileStringA`, with
-  `this` on the stack, `p` in `ebp` and `marker` in `edi`; the current source
-  now matches that prologue, frame (`0xc04`), array layout and check order,
-  but the inline scan loop still assigns registers/schedules differently
-  (`remaining`/`dst` roles) and differs around the profile-call pushes. Every
-  check (`src`/`dst`/`delim`), token scan, profile lookup, `strcat` and final
-  `strcpy` matches.
+  `this` on the stack, `p` in `ebp`, `dst` in `esi` and `marker` in `edi`.
+  Our source matches the frame (`0xc04`), array layout, check order, inner scan
+  loop and offsets; remaining differences are VC6 register allocation: `this`
+  is kept in `esi` until the hoisted `m_ini` pointer is stored, the profile
+  import address is cached in `ebx` across the loop (so the inlined `strcat`
+  uses `edx` for its saved length instead of `ebx`), and the remaining setup
+  uses `dec; dec; js` rather than saving `srcLength` in `edx` and testing it.
+  Every check (`src`/`dst`/`delim`), token scan, profile lookup, `strcat` and
+  final `strcpy` matches.
 - **`TARGET::UpdateGeometry` 95.18**: the reference C2 x87 allocator splits the
   single `bandHeight` live range at its two uses (`x87_range_fits_stack` /
   `x87_split_if_live_at` in `c2/regalloc/allocate_x87_live_ranges.c` and
