@@ -338,9 +338,7 @@ dword CAM_TWN::Execute(dword time)
                     }
                 }
 
-                m_soundService->SetSoundParams(FloatBitsToDword(pos.x), FloatBitsToDword(pos.y),
-                                               FloatBitsToDword(pos.z), FloatBitsToDword(angles.x),
-                                               FloatBitsToDword(angles.y), FloatBitsToDword(angles.z));
+                m_soundService->SetSoundParams(pos, angles);
             }
         }
 

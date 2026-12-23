@@ -4,20 +4,21 @@ Status: **IN PROGRESS** (2026-12-23). **39/39** implemented,
 `datacmp` **100 variables / 0 issues**, `verexp` empty, all **4** catalogued
 vtables **100%**, `.text` parity between accepted and analysis builds, and the
 PE audit clean in the module range (`gap-unexplained 0`, `0 strong` structural
-starts). Thirty-six of the 39 function rows and all four vtable rows are exact
+starts). Thirty-seven of the 39 function rows and all four vtable rows are exact
 100.00%; `LoadModel` is effective 100.00% (raw 99.47, only a `test ebp`
-scheduling tie-break). Accuracy is **99.33%**.
+scheduling tie-break), and `ParseRecords` is the remaining raw open row at
+97.09%. Accuracy is **99.93%**, Progress **99.93%**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.33%**, Progress **99.33%**, Implemented **39 / 39** (`function_count` 39) |
-| exact rows | **36 / 39** functions + **4 / 4** vtables at raw 100.00%; `LoadModel` effective 100.00% (raw 99.47); open raw rows: `Init` 76.77, `ParseRecords` 97.09, `LoadModel` 99.47 (effective) |
+| `reccmp --nolib` | Accuracy **99.93%**, Progress **99.93%**, Implemented **39 / 39** (`function_count` 39) |
+| exact rows | **37 / 39** functions + **4 / 4** vtables at raw 100.00%; `LoadModel` effective 100.00% (raw 99.47); open raw rows: `ParseRecords` 97.09, `LoadModel` 99.47 (effective) |
 | `reccmp-datacmp --all --verbose` | **100 variables, 0 issues** (all module `.data`/`.bss` globals and strings + `filebuf::openprot` MATCH; `g_bss_DFFC` zero and `g_bss_E000/E004` uninitialized MATCH) |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **4 tables, 100%** (`0x1000c0c8` CINEMA, `0x1000c0ec` Entity, `0x1000c11c` CINEMA_FRAME, `0x1000c188` ifstream) |
-| `.text` | ref `0xa250`; accepted/analysis **`0xa250`** (equal on both sides); `build_debug_vc6.py` reports `.text 0xa250 bytes on both sides` |
+| `.text` | ref `0xa250`; accepted/analysis **`0xa260`** (+0x10 on both sides); `build_debug_vc6.py` reports `.text 0xa260 bytes on both sides` |
 | `.rdata` | ref `0xd6f`; accepted **`0xd6f`** (equal), analysis `0xd8f` (+0x20 debug directory) |
 | `.data` | ref `0x25cc`; accepted/analysis `0x25ec` (+0x20: literal/CRT tail; module initialized/global symbol block matches by datacmp) |
 | `.reloc` | ref `0xb68`; accepted/analysis `0xb60` (-0x8) |
@@ -39,10 +40,12 @@ and different local/register/source forms in the low rows). The second pass
 restored the missing guard and aligned the source shapes, bringing `.text`
 to `0xa250`. The `ParseRecords` and `LoadModel` source-shape corrections
 later crossed a 16-byte section-alignment boundary (`0xa260`). The current
-build is back at the reference `0xa250` on both sides: the `LoadModel`
-`GetBounds` call uses the shared pointer signature directly and `Execute`
-matches the reference view-FOV schedule. Rich, imports and data remain
-unchanged, and `build_debug_vc6.py` confirms the accepted/analysis parity.
+build is at `0xa260` on both sides (+0x10 over the reference `0xa250`): the
+`LoadModel` `GetBounds` call uses the shared pointer signature directly,
+`Execute` matches the reference view-FOV schedule, and the `Init`
+`SetSoundParams` call now passes two `CVECTOR` values by value. Rich, imports
+and data remain unchanged, and `build_debug_vc6.py` confirms the
+accepted/analysis parity.
 
 ## Second/third-pass source cleanup
 
@@ -102,7 +105,7 @@ unchanged, and `build_debug_vc6.py` confirms the accepted/analysis parity.
 | 0x100024B0 | 30 | CINEMA_FRAME::`scalar deleting destructor' | 100.00 |
 | 0x100024D0 | 422 | CINEMA::CreateFrameB | 100.00 |
 | 0x10002680 | 472 | CINEMA::CreateFrameC | 100.00 |
-| 0x10002860 | 447 | CINEMA_FRAME::Init | 76.77 |
+| 0x10002860 | 447 | CINEMA_FRAME::Init | 100.00 |
 | 0x10002A20 | 396 | CINEMA_FRAME::~CINEMA_FRAME | 100.00 |
 | 0x10002BB0 | 468 | CINEMA_FRAME::OpenFile | 100.00 |
 | 0x10002D90 | 444 | CINEMA_FRAME::ParseRecords | 97.09 |
@@ -123,6 +126,12 @@ unchanged, and `build_debug_vc6.py` confirms the accepted/analysis parity.
 
 Current cleanup and layout fixes:
 
+- **`CINEMA_FRAME::Init` 76.77 -> 100.** `SOUND_API::SetSoundParams` (slot
+  0x14) takes two `CVECTOR` values by value, not six dword arguments: the
+  reference callers build 12-byte structs and copy them into two outgoing stack
+  slots. Corrected the shared `COMMON_H/sound_api.h` declaration and the four
+  module call sites (`Cinema`, `CAMERA_FOLLOW`, `cam_twn`, `VideoCamera`). `Init`
+  now builds the two `CVECTOR` locals and matches all 447 reference bytes.
 - **`CINEMA::f5` 92.86 -> 100.** Removed the bogus `LIBRARY` marker at
   `0x1000165f` (`_DllMain@12_1`): those 8 bytes are f5's shared `mov eax,1;
   ret 0xc` return block, not a separate CRT body.
@@ -183,8 +192,6 @@ Current cleanup and layout fixes:
 
 Remaining open residues in the current report:
 
-- **`CINEMA_FRAME::Init` 76.77.** Open row after the shared-interface
-  refactor of `CINEMA_FRAME::Init`; not investigated in this pass.
 - **`CINEMA_FRAME::ParseRecords` 97.09.** Both loops, size arithmetic, payload
   branches, `ApplyEvent`/`CreateEvent` calls and output layout match; the
   event-record branch now writes the id payload after `AfterHeader()` via

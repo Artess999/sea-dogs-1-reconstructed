@@ -246,17 +246,15 @@ dword VideoCamera::Execute(dword delta)
     desc.scale = m_zoom;
     m_api->UpdateCamera(0, &desc);
 
-    VIDEO_VEC3 viewVec;
+    CVECTOR viewVec;
     viewVec.x = m_viewAngles[0];
     viewVec.y = m_viewAngles[1];
     viewVec.z = m_viewAngles[2];
-    VIDEO_VEC3 posVec;
+    CVECTOR posVec;
     posVec.x = m_matrix[12];
     posVec.y = m_matrix[13];
     posVec.z = m_matrix[14];
-    m_soundService->SetSoundParams(FloatBitsToDword(posVec.x), FloatBitsToDword(posVec.y), FloatBitsToDword(posVec.z),
-                                   FloatBitsToDword(viewVec.x), FloatBitsToDword(viewVec.y),
-                                   FloatBitsToDword(viewVec.z));
+    m_soundService->SetSoundParams(posVec, viewVec);
 
     if (m_attached != 0)
     {

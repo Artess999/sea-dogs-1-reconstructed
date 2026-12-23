@@ -144,9 +144,7 @@ dword Camera::Execute(dword time)
         viewPos.x = m_matrix[12];
         viewPos.y = m_matrix[13];
         viewPos.z = m_matrix[14];
-        m_soundService->SetSoundParams(FloatBitsToDword(viewPos.x), FloatBitsToDword(viewPos.y),
-                                       FloatBitsToDword(viewPos.z), FloatBitsToDword(angles.x),
-                                       FloatBitsToDword(angles.y), FloatBitsToDword(angles.z));
+        m_soundService->SetSoundParams(viewPos, angles);
 
         if (m_lookMode == 0)
         {

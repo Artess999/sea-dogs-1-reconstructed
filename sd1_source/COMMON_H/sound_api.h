@@ -2,6 +2,7 @@
 #define _SOUND_API_H_
 
 #include "d_types.h"
+#include "cvector.h"
 
 // The engine sound/music interface returned by VAPI::v59(VAPI::v50(), 3).
 // Slot layout matches the engine's ISoundApi; modules only call a subset.
@@ -13,8 +14,7 @@ public:
     virtual long SetSoundParam(dword id, dword type, dword value);                // +0x08
     virtual void ControlSound(dword id, void *active);                            // +0x0C stop sound
     virtual void PlayMusic(char *name, dword loop);                               // +0x10 play music
-    virtual void SetSoundParams(dword soundParam0, dword soundParam1, dword soundParam2, dword soundParam3,
-                                dword soundParam4, dword soundParam5);  // +0x14
+    virtual void SetSoundParams(CVECTOR position, CVECTOR angles);                // +0x14
     virtual void ControlMusic(dword value);                             // +0x18
     virtual float GetMusicProgress(dword name);                         // +0x1C
     virtual void ReleaseSound(dword id);                                // +0x20

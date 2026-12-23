@@ -845,11 +845,9 @@ dword CINEMA_FRAME::Init(void *api)
     }
 
     m_api->CreateEntityDefault(g_strAlphaBlender, 0x200, 0);
-    VEC3 vectorA = {5.0f, 5.0f, 5.0f};
-    VEC3 vectorB = {0.0f, 0.0f, 0.0f};
-    m_soundService->SetSoundParams(FloatBitsToDword(vectorA.x), FloatBitsToDword(vectorA.y),
-                                   FloatBitsToDword(vectorA.z), FloatBitsToDword(vectorB.x),
-                                   FloatBitsToDword(vectorB.y), FloatBitsToDword(vectorB.z));
+    CVECTOR vectorA(5.0f, 5.0f, 5.0f);
+    CVECTOR vectorB(0.0f, 0.0f, 0.0f);
+    m_soundService->SetSoundParams(vectorA, vectorB);
     return 1;
 }
 
