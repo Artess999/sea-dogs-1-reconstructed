@@ -91,9 +91,9 @@ dword FAKELS_GROUP::ProcessMessage(LPBYTE pData)
     MESSAGE_HEAD head;
     long frameCount;
     dword unkA;
-    FGROUP_POINT posStatic;
+    CVECTOR posStatic;
     float *frameScale;
-    FGROUP_POINT posAnim;
+    CVECTOR posAnim;
     dword unkB;
     dword colourR;
     dword colourG;
@@ -221,7 +221,7 @@ dword FAKELS_GROUP::Execute(dword delta)
                                                                            m_model, m_pointFrames[i]);
                 float *matrix = frame->matrix;
                 float *scale = frameScale;
-                FGROUP_POINT pt;
+                CVECTOR pt;
 
                 float x = matrix[4] * scale[1];
                 x = x + matrix[8] * scale[2];

@@ -36,11 +36,11 @@ code is the prefix `0x10001000..0x1000181b`; `0x10001820` is `??3`
 | 0x10001000 | `FAKELS_GROUP_BASE` ctor (69 B) | `??0FAKELS_GROUP_BASE@@QAE@XZ` | 100 |
 | 0x10001050 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x10001060 | folded `ret 4` return-0 group | `?Execute@Entity@@UAEKK@Z` (survivor) | 100 |
-| 0x10001070 | folded `ret 8` return-0 group | `?f4@Entity@@UAEKKK@Z` (survivor) | 100 |
-| 0x10001080 | `ret 0C` return 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001090 | shared Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x10001070 | folded `ret 8` return-0 group | `?Realize@Entity@@UAEJKJ@Z` (survivor) | 100 |
+| 0x10001080 | `ret 0C` return 0 | `?ProcessMessage@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001090 | shared Entity scalar deleting destructor | `??_EFAKELS_GROUP_BASE@@UAEPAXI@Z` | 100 |
 | 0x100010b0 | base `Init` — `m_0C = 0x10; return 1` | `?Init@FAKELS_GROUP_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | base `Realize`/`ProcessMessage` folded | `?Realize@FAKELS_GROUP_BASE@@UAEKK@Z` (survivor) | 100 |
+| 0x100010c0 | base `Realize`/`ProcessMessage` folded | `?Execute@FAKELS_GROUP_BASE@@UAEKK@Z` (survivor) | 100 |
 | 0x100010d0 | base `Set6` — 6 dwords at +0x140 | `?Set6@FAKELS_GROUP_BASE@@UAEKKKKKKK@Z` | 100 |
 | 0x10001120 | base `SetValue` — `m_pos[index] = value` | `?SetValue@FAKELS_GROUP_BASE@@UAEKKM@Z` | 100 |
 | 0x10001140 | base `f4` — `mov eax,1; ret 8` | `?f4@FAKELS_GROUP_BASE@@UAEKKK@Z` | 100 |
@@ -174,3 +174,7 @@ outside-IDA start (`0x100055b1`, CRT, not game code). `structure_audit`: no
 unexplained span lies in the module range `0x10001000..0x1000181f`; all
 unexplained spans and the one outside-IDA start are CRT code above
 `0x100037d7`. All 18 module bodies carry markers on their real starts.
+
+- All billboard positions and local points use the original common
+  `CVECTOR` (`COMMON_H/cvector.h`); `FGROUP_NODE::pos` and `m_points[64]` are
+  `CVECTOR`, and the local point stores use `x`/`y`/`z`.

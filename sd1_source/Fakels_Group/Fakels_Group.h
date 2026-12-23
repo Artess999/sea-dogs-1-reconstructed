@@ -2,6 +2,7 @@
 #define _FAKELS_GROUP_H_
 
 #include "d_types.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -11,13 +12,6 @@
 // model ("fkl"-style frames). Two classes: the shared 0x158-byte base with the
 // nine Entity slots plus SetValue/SetAllValues, and the derived 0x600-byte
 // instance the factory returns.
-
-struct FGROUP_POINT
-{
-    float x;  // +0x00
-    float y;  // +0x04
-    float z;  // +0x08
-};
 
 // One frame of the animated model SERVICE::GetTrack returns: the static/animated
 // flag at +0x00, the fixed position at +0x14, the 3-char name at +0x24 and
@@ -40,7 +34,7 @@ struct FGROUP_FRAME
 struct FGROUP_NODE
 {
     char pad_00[0x0C];  // +0x00 .. +0x0B
-    FGROUP_POINT pos;   // +0x0C .. +0x17
+    CVECTOR pos;        // +0x0C .. +0x17
     char pad_18[0x0C];  // +0x18 .. +0x23
     dword m_colourR;    // +0x24
     dword m_colourG;    // +0x28
@@ -121,7 +115,7 @@ public:
 
     VAPI *m_api;                // +0x158
     SERVICE *m_renderer;        // +0x15C
-    FGROUP_POINT m_points[64];  // +0x160 .. +0x45F
+    CVECTOR m_points[64];       // +0x160 .. +0x45F
     long m_handles[64];         // +0x460 .. +0x55F
     long m_model;               // +0x560
     dword m_animated;           // +0x564 animated flag

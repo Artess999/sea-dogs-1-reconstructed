@@ -10,13 +10,13 @@
 // FUNCTION: Fakels_Group 0x10001050 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: Fakels_Group 0x10001060 SYMBOL
-// ?f2@Entity@@UAEKK@Z
+// ?Execute@Entity@@UAEKK@Z
 // FUNCTION: Fakels_Group 0x10001070 SYMBOL
 // ?Realize@Entity@@UAEJKJ@Z
 // FUNCTION: Fakels_Group 0x10001080 SYMBOL
 // ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: Fakels_Group 0x10001090 SYMBOL
-// ??_GEntity@@UAEPAXI@Z
+// ??_EFAKELS_GROUP_BASE@@UAEPAXI@Z
 // FUNCTION: Fakels_Group 0x100010b0 SYMBOL
 // ?Init@FAKELS_GROUP_BASE@@UAEKPAX@Z
 // FUNCTION: Fakels_Group 0x100010c0 SYMBOL
@@ -46,8 +46,6 @@
 // ??3@YAXPAX@Z
 // LIBRARY: Fakels_Group 0x1000182b SYMBOL
 // __fpmath
-// LIBRARY: Fakels_Group 0x10001842 SYMBOL
-// nullsub_1
 // LIBRARY: Fakels_Group 0x10001843 SYMBOL
 // __cfltcvt_init
 // LIBRARY: Fakels_Group 0x1000187b SYMBOL
