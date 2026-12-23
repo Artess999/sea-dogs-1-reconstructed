@@ -122,53 +122,40 @@ int MessageBoxWindow::Input(int msg, int wParam, int lParam)
     {
         switch (wParam)
         {
-            case VK_RETURN:
-                if (m_currentButton >= 0)
-                {
-                    MenuButton *button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
-                    button->m_clickCode = 1;
-                    button->Update();
-                }
-                break;
             case VK_ESCAPE:
                 if (m_dialogFlags & 8)
                 {
-                    MenuButton *button = (MenuButton *)m_slots[3].m_widget;
-                    button->m_clickCode = 1;
-                    button->Update();
+                    ((MenuButton *)m_slots[3].m_widget)->m_clickCode = 1;
+                    ((MenuButton *)m_slots[3].m_widget)->Update();
                 }
                 if (m_dialogFlags & 2)
                 {
-                    MenuButton *button = (MenuButton *)m_slots[1].m_widget;
-                    button->m_clickCode = 1;
-                    button->Update();
+                    ((MenuButton *)m_slots[1].m_widget)->m_clickCode = 1;
+                    ((MenuButton *)m_slots[1].m_widget)->Update();
                 }
                 break;
             case VK_LEFT:
-            {
-                MenuButton *button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
-                button->SetState(0);
+                ((MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->SetState(0);
                 if (m_currentButton > 0)
                     m_currentButton = m_currentButton - 1;
                 else
                     m_currentButton = m_buttonCount - 1;
-                button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
-                button->SetState(1);
+                ((MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->SetState(1);
                 break;
-            }
             case VK_RIGHT:
-            {
-                MenuButton *button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
-                button->SetState(0);
+                ((MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->SetState(0);
                 if (m_currentButton < m_buttonCount - 1)
                     m_currentButton = m_currentButton + 1;
                 else
                     m_currentButton = 0;
-                button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
-                button->SetState(1);
+                ((MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->SetState(1);
                 break;
-            }
-            default:
+            case VK_RETURN:
+                if (m_currentButton >= 0)
+                {
+                    ((MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->m_clickCode = 1;
+                    ((MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget)->Update();
+                }
                 break;
         }
     }
