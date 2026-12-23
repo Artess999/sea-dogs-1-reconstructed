@@ -70,8 +70,8 @@ differences are compiler tie-breaks and implementation-detail residues.
   `ICoreApi::AddLight`/`ICoreApi::ResetLayerLights` (the `/Ow` build folds
   `IEngineApi::GetLayerId` and `IRenderApi::BeginFrame` onto those same
   addresses), and the symbol markers are `0x401090` (`?WrapText@IEngineApi@@UAEJJPAPAXPBD@Z`),
-  `0x401d80` (`?UnknownStub15@API_BASE_CON@@UAEKK@Z`), `0x410b70`
-  (`??1ENGINE_INI_NAME@@QAE@XZ`), `0x411980` (`?UnknownStub15@IEngineApi@@UAEKK@Z`),
+  `0x401d80` (`?Execute@ENGINE_API_OBJECT@@UAEKK@Z`), `0x410b70`
+  (`??1ENGINE_LIGHT_ITEM@@QAE@XZ`), `0x411980` (`?UnknownStub15@IEngineApi@@UAEKK@Z`),
   `0x4119a0` (`?SetFontClipRect@IEngineApi@@UAEXURECT_F@@K@Z`), `0x4119b0`
   (`?GetWindowHandle@IEngineApi@@UAEKXZ`), `0x4119c0` (`?MeasureWord@IEngineApi@@UAEJJPBD@Z`),
   `0x4119d0` (`?UnloadByName@IEngineApi@@UAEXPBD0@Z`), `0x4119e0`
@@ -996,10 +996,10 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 ## Folded-stub marker refresh (2026-12-23)
 
-- The current PDB selects `??1ENGINE_INI_NAME@@QAE@XZ` for the 1-byte folded
+- The current PDB selects `??1ENGINE_LIGHT_ITEM@@QAE@XZ` for the 1-byte folded
   empty stub at `0x410b70` (reference `nullsub_1`) and
-  `?UnknownStub15@API_BASE_CON@@UAEKK@Z` for the folded stub at `0x401d80`.
-  Updating both catalogue symbols restores `ENGINE_SERVER::Shutdown`
-  (`0x41FC80`) and the other callers of the empty stub to 100%, and closes
-  the last unmatched function row: `reccmp --nolib` is **82.51% Accuracy /
-  82.51% Progress**, **541/541 implemented**, all 13 vtables at 100%.
+  `?Execute@ENGINE_API_OBJECT@@UAEKK@Z` for the folded stub at `0x401d80`.
+  The catalogue markers name those PDB-selected symbols; `ENGINE_SERVER::Shutdown`
+  (`0x41FC80`) and the other callers of the empty stub are at 100%. `reccmp --nolib`
+  is **82.57% Accuracy / 82.57% Progress**, **541/541 implemented**, all 13
+  vtables at 100%.
