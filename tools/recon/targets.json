@@ -449,6 +449,11 @@
       "/Gs",
       "/Gy"
     ],
+    "file_cflags": {
+      "e_dialog.cpp": [
+        "/Ow"
+      ]
+    },
     "ldflags": []
   },
   "DAMAGE": {

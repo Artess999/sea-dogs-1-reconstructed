@@ -4,8 +4,11 @@
 
 - Target: `CORE.dll` (reference `ref/MODULES/CORE.dll`; 105-target suite).
 - Build: VC6 SP3 toolchain, default `/ML /W3 /O2 /GX-` overridden by target
-  cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy` (`tools/recon/targets.json` CORE
-  entry).  `/Od` clears `/O2`'s `/Gf` string pooling, so string literals stay
+  cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy`, plus per-file `/Ow` for
+  `e_dialog.cpp` (`tools/recon/targets.json` CORE entry; the reference
+  `CORE_DIALOG::Load` matches the sibling `DIALOG_TERMINAL` `DT_TEXT::LoadFile`
+  build only with `/Ow` on that TU).  `/Od` clears `/O2`'s `/Gf` string
+  pooling, so string literals stay
   unnamed role-`'%'` data symbols as in the reference (`strcat(..., "\\")`
   takes C2's known-length `lower_strcat` path).  Rich fingerprint: `LIB-DIFF`
   (no compiler-product mismatch; counts `0xa1fe8` 72/70, `0xb20ff` 9/10,
@@ -17,9 +20,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 79.99% / Progress 79.99%**
-  - **54 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14daa` bytes on
+  - **Accuracy 80.12% / Progress 80.12%**
+  - **55 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14dba` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -594,3 +597,23 @@ Naming recheck: the canonical decorated symbol
 reference DLL string mentions `ParseLocation`, so the semantic parameter names
 `out` and `text` stay. `datacmp` stays 462 variables MATCH / 0 issues and
 `verexp` stays empty.
+
+## CORE_DIALOG::Load functional identity (2026-12-23)
+
+REA IDA/Ghidra at `0x1000CCF0` confirms the complete body: null file name -> 0;
+`strcpy` into `m_fileName`, `CreateFileA`/`GetFileSize`/`ReadFile`/`CloseHandle`
+error paths, two `malloc` buffers (`m_origData`, `m_editData`), copy into
+`m_editData`, zero every `'>'`, then the same node-search shape as the sibling
+`DT_TEXT::LoadFile` (`index = 0`, first `FindTag(index, 'N', &node)`, guarded
+`while (pos >= 0)` whose backedge only exists in the unreachable non-first
+branch, and `Parse(node)` on the first iteration); all exits return 1 after
+opening. The reference `Load` and `DIALOG_TERMINAL` `DT_TEXT::LoadFile`
+(0x10003A70, matching 1.0) have identical filter/search instructions, including
+the `[ecx + eax]` `m_editData[i]` addressing and the `test esi, esi` node-search
+loop; reproducing it needs the direct member filter loop, and the `e_dialog.cpp`
+per-file `/Ow` flag emits the reference schedule. Naming recheck: the
+canonical symbol `?Load@CORE_DIALOG@@QAEHPBD@Z` confirms
+`int __thiscall CORE_DIALOG::Load(const char *)`; no reference string anchors
+the parameter, so `fileName` stays. Row is now 100.00% (0x1000CCF0); CORE
+Accuracy 80.12% with 55 / 114 rows at 1.0; `datacmp` stays 462 variables
+MATCH / 0 issues and `verexp` stays empty.

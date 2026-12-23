@@ -88,15 +88,30 @@ int CORE_DIALOG::Load(const char *fileName)
     CloseHandle(h);
     if (m_origData && m_editData)
     {
-        for (dword i = 0; i < m_dataSize; ++i)
+        for (int i = 0; i < (int)m_dataSize; ++i)
         {
             if (m_editData[i] == '>')
                 m_editData[i] = 0;
         }
     }
-    char *node = 0;
-    if (FindTag(0, 'N', &node) >= 0)
-        Parse(node);
+    char *node;
+    int index = 0;
+    int pos = FindTag(index, 'N', &node);
+    if (pos >= 0)
+    {
+        while (pos >= 0)
+        {
+            if (index == 0)
+            {
+                Parse(node);
+                return 1;
+            }
+            ++index;
+            if (pos < 0)
+                return 1;
+            pos = FindTag(pos + 1, 'N', &node);
+        }
+    }
     return 1;
 }
 
