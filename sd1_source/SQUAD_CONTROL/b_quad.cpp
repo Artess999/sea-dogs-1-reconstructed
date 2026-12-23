@@ -37,22 +37,18 @@ int SQC_QUAD::Setup(int texture, RECT rc, SERVICE *service)
     }
 
     int width = m_rect.right - m_rect.left;
-    float left = (float)m_rect.left;
-    m_faces[0].x = left;
-    float top = (float)m_rect.top;
-    m_faces[0].y = top;
-    m_faces[1].x = left;
-    float bottom = (float)m_rect.bottom;
-    m_faces[1].y = bottom;
-    m_faces[4].y = bottom;
-    float right = (float)m_rect.right;
-    m_faces[2].x = right;
-    m_faces[2].y = top;
-    m_faces[5].x = right;
-    m_faces[3].x = right;
-    m_faces[5].y = bottom;
-    m_faces[3].y = top;
-    m_faces[4].x = left;
+    m_faces[0].x = (float)m_rect.left;
+    m_faces[0].y = (float)m_rect.top;
+    m_faces[1].x = (float)m_rect.left;
+    m_faces[1].y = (float)m_rect.bottom;
+    m_faces[2].x = (float)m_rect.right;
+    m_faces[2].y = (float)m_rect.top;
+    m_faces[3].x = (float)m_rect.right;
+    m_faces[3].y = (float)m_rect.top;
+    m_faces[4].x = (float)m_rect.left;
+    m_faces[4].y = (float)m_rect.bottom;
+    m_faces[5].x = (float)m_rect.right;
+    m_faces[5].y = (float)m_rect.bottom;
 
     float du = 0.4f / (float)width;
     m_faces[0].a = du;
@@ -61,13 +57,13 @@ int SQC_QUAD::Setup(int texture, RECT rc, SERVICE *service)
     float du2 = du + 1.0f;
     m_faces[1].b = du2;
     m_faces[2].a = du2;
-    m_faces[4].b = du2;
     m_faces[2].b = du;
-    m_faces[5].b = du2;
-    m_faces[5].a = du2;
     m_faces[3].a = du2;
     m_faces[3].b = du;
     m_faces[4].a = du;
+    m_faces[4].b = du2;
+    m_faces[5].a = du2;
+    m_faces[5].b = du2;
     return 1;
 }
 

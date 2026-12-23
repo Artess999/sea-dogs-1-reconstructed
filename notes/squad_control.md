@@ -8,8 +8,8 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 93 markers incl. 9 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 89.43%**, **Progress 89.43%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 64 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 89.80%**, **Progress 89.80%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 65 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
@@ -17,7 +17,7 @@ reccmp closure not reached).
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 89.43%`, `Progress 89.43%`, with
+The current report records `Accuracy 89.80%`, `Progress 89.80%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -89,6 +89,8 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 `CountInactive` externally as in the reference.
 
 ## Latest improvements
+
+- `SQC_QUAD::Setup` **68.93 -> 100.00**: restored the canonical face 0..5 coordinate and UV assignment order with direct `(float)m_rect.*` casts (no local float temporaries), same source shape as `SQC_QUAD::SetRect`; VC6 now emits the reference loop-invariant constant register (`esi`), x87 spill/bit-copy sequence and UV store schedule exactly. Accuracy/Progress **89.43 -> 89.80**, 65 / 84 exact rows.
 
 - `SQUAD_CONTROL::DEL_sco` **73.14 -> 100.00**: moved the `return index` after the catch blocks (reference try-end state reset `mov [ebp-4], -1`), used an `if`/`else` assignment for `oldShip` so the reference merges both paths into one `edx -> [ebp-0x14]` store, laid out the first scan with `continue` so the miss block stays inline, and kept the function-scope locals in the front-end name-hash order `oldShip` (9), `j` (10), `index` (12) giving slots `-0x14/-0x18/-0x1c`. Accuracy/Progress **88.78 -> 89.10**, 63 / 84 exact rows.
 
@@ -219,7 +221,7 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 20
+handlers on all 13 EH functions. All 84 module rows are matched; the 19
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot / RECT-call-shape tie-breaks, not missing statements or handlers.
 The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
@@ -228,8 +230,7 @@ The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
 47.42%, `ProcessMessage(byte)` 48.18%, `SQC_ACTION_ICON::Setup` 49.26%,
 `CycleCommandNext` 49.44%, `ADD_sco` 55.74%, `SQC_SHIP_INFO::Draw` 56.28%,
 `SQC_COMMAND::Setup` 56.36%, `SQC_FindChar` 61.08%, `SQC_SHIP_DATA::Draw`
-64.36%, `ICON_HP::Setup` 67.13%,
-`SQC_QUAD::Setup` 68.93%, `SQC_COMMAND::Draw` 89.23%,
+64.36%, `ICON_HP::Setup` 67.13%, `SQC_COMMAND::Draw` 89.23%,
 `SQC_ACTION_ICON::Draw` 90.72%.
 
 Notable structural causes:
@@ -268,10 +269,11 @@ Notable structural causes:
   initializers (full, partial, float-literal, `+=`) and explicit dead field writes;
   both `__ftol` call targets also render as `<OFFSET5>` vs `__ftol (UNK)` because
   0x10006fa4 is unannotated library code. Clean scalar `x`/`y` forms score 78.12-78.53%.
-- `ICON_HP::Update` / `ICON_HP::Setup` / `SQC_QUAD::Setup`:
+- `ICON_HP::Update` / `ICON_HP::Setup`:
   x87 spill order and FP expression scheduling; the `SetupEx` struct-RECT
-  fixes from pass2 removed the semantic field-store mismatch. `SQC_QUAD::SetRect`
-  is now exact; `ICON_HP::SetRect` remains under the same shape.
+  fixes from pass2 removed the semantic field-store mismatch. `SQC_QUAD::Setup`
+  and `SQC_QUAD::SetRect` are now exact; `ICON_HP::SetRect` remains under the
+  same shape.
 - `SQUAD_CONTROL::Realize` / `ProcessMessage` / helper loops: register choices,
   local spill slots, and switch layout; all reference branches, calls, event
   format globals and string/table data are present and `datacmp` is clean.
