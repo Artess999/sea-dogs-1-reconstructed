@@ -18,7 +18,7 @@ public:
     const char *ResolveTemplate(char *source);                                      // 0xEFE0
     char *GetKeyByName(const char *name);                                           // 0xF160
     const char *ResolveApp(const char *app, char *source);                          // 0xF1A0
-    const char *ReadKey(const char *app, const char *key, char *out);               // 0xF410
+    void ReadKey(const char *app, const char *key, char *out);                      // 0xF410
     char *GetKey(const char *app, const char *key);                                 // 0xF520
     const char *GetKeyCopy(const char *app, const char *key, char *out);            // 0xF640
     void GetText(char *source);                                                     // 0xF7A0

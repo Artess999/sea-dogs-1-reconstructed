@@ -5,8 +5,8 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **88.04%**, Progress **88.04%**:
-**163 of 241** function rows are exact (100.00%); the remaining 78 rows
+`reccmp --nolib` reports Accuracy **88.29%**, Progress **88.29%**:
+**166 of 241** function rows are exact (100.00%); the remaining 75 rows
 are open codegen/source-form residues (49 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
@@ -177,3 +177,5 @@ Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` f
 `MenuUiManager::Remove` 81.19 -> 100.00 (2026-12-23): mirror the verified MAP/TOWN `UiRemove` source shape: the shift loop condition is `for (int j = i; j < count; ++j)` (the `count - 1` form made VC6 compute and reload `count - 1` with extra `dec edx` instructions), and the refresh tail counts down `result` directly with `int i = 0; do { ... } while (--result);` returning `result`, so the loop's final zero `eax` is the return value and no explicit `xor eax, eax` is emitted. Re-measured Accuracy/Progress **88.04%**, 241/241 implemented, **163/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18ef2`.
 
 `MenuFileExists` 80.00 -> 100.00 (2026-12-23): REA `ref/rea/ida/MENU/asm/100118A0.asm` shows `fopen(name, "r")`, `jz` to the out-of-line `xor eax, eax; ret`, and the fclose/return-1 path as fall-through. Writing the source as `if (f) { fclose(f); return 1; } return 0;` (instead of the early `if (!f) return 0;`) makes VC6 emit the reference branch layout (`jz` over the fclose block) instead of the inverted `jne +1; ret` form. Re-measured Accuracy/Progress **88.21%**, 241/241 implemented, **165/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18ef2`.
+
+`MenuPath::ReadKey` 79.60 -> 100.00 (2026-12-23): REA IDA disassembly `0x1000f410` matches the shared `Path::ReadKey` body and shows no return-value setup: the `out == NULL` path leaves `ResolveApp`'s `eax`, while the non-null path ends after the inlined `strcpy(out, expanded)` whose leftover `eax` is `strlen(expanded) + 1`. The method returns `void`; updated the `MENU_path.h` declaration and catalogue symbol to `?ReadKey@MenuPath@@QAEXPBD0PAD@Z`. The loop now mirrors the exact `TWN_PATH::ReadKey`/`GetKey` shape (`strlen(out) + 1 != 0` guard, `$` branch zeroing `expanded[outCount]`, `else` branch zeroing the terminator inside the branch) and the final copy uses `strcpy(out, expanded)` instead of the `result`/`memcpy` pair, so VC6 keeps `this` in `ebp`, spills the loop index `edx` to `[esp+0x10]`, and uses `eax` as the copy-count temporary. Re-measured Accuracy/Progress **88.29%**, 241/241 implemented, **166/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18ef2`. Naming recheck: no reference MENU DLL string mentions `ReadKey`, `MenuPath`, `expanded`, `outCount` or `ResolveApp`; the semantic names are retained.
