@@ -755,6 +755,29 @@ differences are compiler tie-breaks and implementation-detail residues.
   string names `InitTextureCache` (it has no parameters); the canonical name
   is retained. Accuracy/Progress is **81.57%**, Implemented **541/541**,
   13/13 vtables 100%.
+- `ENGINE::SetDisplayMode` (`0x4088D0`) is now 94.05% (was 72.14%). REA
+  (`0x4088D0`..`0x40945F`, IDA assembly/pseudocode) confirms the complete
+  behaviour: initial device fields and projection (shared `g_f_one_1`/`g_f_half`
+  globals, inline integer-to-float casts), COM/DirectDraw initialization,
+  primary/render/z-buffer creation through one reused `DDSURFACEDESC2` and
+  `DDSCAPS2`, three explicit Blt/Flip pairs plus common clear, D3D
+  device/viewport setup with 32-bit `aspect`/`g_f_half`, filter/render-state
+  setup, alpha ramp/clip scale, and gamma QueryInterface. Source-shape fixes
+  restore the reference descriptor/caps reuse, `m_is565` branch, direct
+  `m_vidMemCaps1000Free == 0` back-buffer branch, and repeated `fx` writes.
+  Remaining residue is VC6 register allocation: ours keeps `&m_ddraw` in `esi`
+  and spills `&m_primarySurface` (the reference keeps `&m_primarySurface` in
+  `esi` and `&m_ddraw` in `edi`), which shifts the `caps`/spill slots and
+  produces the register/temporary differences; plus the early flags/width
+  argument register swap, the `fidiv` schedule in the viewport setup (same
+  class as `ResetDirect3D`), the multiply operand order in `needed`, and the
+  missing `mov ecx, ebx` before `SetClipScaleB` (reference passes ENGINE
+  `this` in ECX, suggesting the callee was declared as a member). No missing
+  branch, call, field or semantic difference remains. Naming recheck: no
+  reference string names `SetDisplayMode` or its parameters; canonical
+  `?SetDisplayMode@ENGINE@@UAEPBDHHHHHPAUHWND__@@@Z` and semantic names
+  remain. Accuracy/Progress is **81.99%**, Implemented **541/541**, 13/13
+  vtables 100%.
 - `EngineRenderDevice::ResetDirect3D` (`0x409470`) is now 99.53% (was 77.07%).
   REA (`0x409470`..`0x409EF0`, IDA/Ghidra assembly) confirms the complete
   behaviour: release the six interfaces, update dimensions/projection with the
@@ -805,8 +828,8 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.80%**, Progress **81.80%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 369 of 554 total rows (356 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **81.99%**, Progress **81.99%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 372 of 554 total rows (359 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
