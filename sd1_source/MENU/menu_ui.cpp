@@ -26,28 +26,26 @@ int __fastcall QueryIconSurfaceRects(const char *lpAppName, const char *lpKeyNam
 }
 
 // 0x10006000: load a five-value layout record and fill the rectangle.
-int __fastcall LoadLayoutRect(const char *lpAppName, const char *lpKeyName, int forcedType, int offsetX, int offsetY,
-                              int surface, RECT *out)
+void __fastcall LoadLayoutRect(const char *lpAppName, const char *lpKeyName, int forcedType, int offsetX, int offsetY,
+                               int surface, RECT *out)
 {
+    const char *text = g_menuPath->GetKey(lpAppName, lpKeyName);
+    if (!strlen(text))
+        return;
+    int bottom;
+    int right;
+    int top;
+    int left;
     int type;
-    int x1;
-    int y1;
-    int x2;
-    int y2;
-    const char *value;
-
-    value = g_menuPath->GetKey(lpAppName, lpKeyName);
-    if (!strlen(value))
-        return 0;
-    sscanf(value, g_strFormatInt5_3, &type, &x1, &y1, &x2, &y2);
-    x1 += offsetX;
-    y1 += offsetY;
-    x2 += offsetX;
-    y2 += offsetY;
+    sscanf(text, g_strFormatInt5_3, &type, &left, &top, &right, &bottom);
+    left += offsetX;
+    top += offsetY;
+    right += offsetX;
+    bottom += offsetY;
     if (forcedType != -1)
         type = forcedType;
-    return FillScaledRect(surface, type, (int)((double)x1 * g_uiScaleX), (int)((double)y1 * g_uiScaleY),
-                          (int)((double)x2 * g_uiScaleX), (int)((double)y2 * g_uiScaleY), out);
+    FillScaledRect(surface, type, (int)(left * g_uiScaleX), (int)(top * g_uiScaleY), (int)(right * g_uiScaleX),
+                   (int)(bottom * g_uiScaleY), out);
 }
 
 // 0x100060F0: request a screen switch.

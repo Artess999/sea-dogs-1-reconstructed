@@ -88,8 +88,8 @@ extern char MenuButtonSuffixes[4][20];
 // ---------------------------------------------------------------------------
 int __fastcall QueryIconSurfaceRects(const char *lpAppName, const char *lpKeyName, int);
 int __fastcall FillScaledRect(int surface, int type, int x1, int y1, int x2, int y2, RECT *out);
-int __fastcall LoadLayoutRect(const char *lpAppName, const char *lpKeyName, int forcedType, int offsetX, int offsetY,
-                              int surface, RECT *out);
+void __fastcall LoadLayoutRect(const char *lpAppName, const char *lpKeyName, int forcedType, int offsetX, int offsetY,
+                               int surface, RECT *out);
 int __fastcall RequestScreenSwitch(int screenIndex);
 int __fastcall ParseLayoutPosition(const char *layout, RECT *rect, int *xOut, int *yOut);
 int __fastcall ParseTextFormatSlot(const char *app, const char *key, int surface, MENU_UI_SLOT *slot);
