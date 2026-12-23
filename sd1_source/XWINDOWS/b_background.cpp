@@ -319,7 +319,10 @@ void WS_BACKGROUND::QuadInit()
         }
     }
 
-    RECT_F base = {0.0f, 0.25f, 0.25f, 0.0f};
+    RECT_F base;
+    memset(&base, 0, sizeof(base));
+    base.right = 0.25f;
+    base.bottom = 0.25f;
     RECT_F rect;
 
     for (int band = 0; band < 8; ++band)
@@ -361,16 +364,16 @@ void WS_BACKGROUND::QuadInit()
         }
 
         m_quad[band * 6 + 0].x2 = rect.left;
-        m_quad[band * 6 + 0].y2 = rect.top;
         m_quad[band * 6 + 1].x2 = rect.left;
-        m_quad[band * 6 + 1].y2 = rect.bottom;
         m_quad[band * 6 + 2].x2 = rect.right;
+        m_quad[band * 6 + 0].y2 = rect.top;
+        m_quad[band * 6 + 1].y2 = rect.bottom;
         m_quad[band * 6 + 2].y2 = rect.top;
         m_quad[band * 6 + 3].x2 = rect.right;
-        m_quad[band * 6 + 3].y2 = rect.top;
         m_quad[band * 6 + 4].x2 = rect.left;
-        m_quad[band * 6 + 4].y2 = rect.bottom;
         m_quad[band * 6 + 5].x2 = rect.right;
+        m_quad[band * 6 + 3].y2 = rect.top;
+        m_quad[band * 6 + 4].y2 = rect.bottom;
         m_quad[band * 6 + 5].y2 = rect.bottom;
     }
 }

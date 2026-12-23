@@ -1,8 +1,8 @@
 # XWINDOWS - first pass record
 
 Status: **IN PROGRESS** (2026-12-23). 38 module functions implemented and
-matched (`Implemented 38/38`), Accuracy **97.34%**, Progress **97.34%**
-(effective sum 36.988 / 38; `WS_LIST::Init` bare raw 99.49 and
+matched (`Implemented 38/38`), Accuracy **98.29%**, Progress **98.29%**
+(effective sum 37.350 / 38; `WS_LIST::Init` bare raw 99.49 and
 `WS_LIST::ProcessMessage(dword, dword, dword)` raw 91.90/effective 100).
 `datacmp --all` 0 issues (21 variables, all MATCH); `verexp` empty; all four
 vtables 100%; Rich set identical including counts (`COMPILER-MATCH`); module
@@ -12,12 +12,12 @@ PE-range audit shows only data/padding, no strong missed start.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.34%**, Progress **97.34%**, Implemented **38 / 38** |
+| `reccmp --nolib` | Accuracy **98.29%**, Progress **98.29%**, Implemented **38 / 38** |
 | `datacmp --all --verbose` | **21 variables, 0 issues** (all MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, **100%** (`WS_BACKGROUND` 0x10009098, `Entity` 0x100090bc, `WS_LIST` 0x100090ec, `XWINDOWS` 0x10009128) |
-| accepted vs reference | `.text` `0x77d2` vs `0x7762`, `.rdata` `0x981` equal, `.data` `0xfe0` equal, `.reloc` `0x6a8` vs `0x6b2` |
-| analysis sections | `.text` `0x77d2` (equals accepted), `.rdata` `0x9b1` (debug directory), `.data` `0xfe0`, `.reloc` `0x6a8` |
+| accepted vs reference | `.text` `0x77a2` vs `0x7762`, `.rdata` `0x981` equal, `.data` `0xfe0` equal, `.reloc` `0x6a8` vs `0x6b2` |
+| analysis sections | `.text` `0x77a2` (equals accepted), `.rdata` `0x9b1` (debug directory), `.data` `0xfe0`, `.reloc` `0x6a8` |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (39 / 1 / 45 / 3 / **4** / 10 / 3), `COMPILER-MATCH`; 4 module TUs (`a_rect.cpp`, `b_background.cpp`, `c_list.cpp`, `d_manager.cpp`) |
 | target flags | `/O2` plus `/Ow` (`tools/recon/targets.json` row `XWINDOWS`) |
 | PE audit | `blindspots`: `gap-unexplained: 3 (1 with non-padding bytes)`, `0 strong`; `structure_audit`: module prefix 0x10001000..0x10003dd0 has only padding/data/jump-table spans; `structure_only_strong` in range none |
@@ -56,16 +56,16 @@ All rows not listed below are raw 100.00%:
 
 | ref address | body | raw row |
 |---|---|---:|
-| 0x10001930 | `WS_BACKGROUND::QuadInit` | 63.77 |
 | 0x10001b40 | `WS_BACKGROUND::QuadBand` | 51.16 |
 | 0x100021b0 | `WS_LIST::Init` | 99.49 (effective 100.00, one scheduling op) |
 | 0x10002d60 | `WS_LIST::ProcessMessage(dword, dword, dword)` | 91.90 (effective 100.00, register coloring only) |
 | 0x10003980 | `XWINDOWS::ProcessMessage` | 83.90 |
 
-The other 33 module rows and the four vtables are raw 100:
+The other 34 module rows and the four vtables are raw 100:
 `RECT_F::Offset`, `Floor`, `WS_BACKGROUND::WS_BACKGROUND`,
 `WS_BACKGROUND::ProcessMessage`, the Entity folded stubs (4),
-`WS_BACKGROUND::Init`, `DrawBorders`, `DrawFrame`, `Faces`, `f4`, `DrawQuads`, `f5`,
+`WS_BACKGROUND::Init`, `DrawBorders`, `DrawFrame`, `Faces`,
+`QuadInit`, `f4`, `DrawQuads`, `f5`,
 `WS_LIST::WS_LIST`, scalar deleting destructor, `Draw`, `f4`,
 `ProcessMessage(LPBYTE)`, `UpdateHoverFace`, `UpdateSelectedFace`,
 `LayoutArrows`, `DrawArrows`,
@@ -85,6 +85,12 @@ The other 33 module rows and the four vtables are raw 100:
   no stack frame. A local `float h` instead makes VC6 allocate a frame
   (`push ecx`) and leaves the row at 91.30%; the face assignments must stay in
   face order (0..5) for the reference scheduling/spill.
+- `WS_BACKGROUND::QuadInit` matches 100% with `RECT_F base` zeroed through
+  `memset(&base, 0, sizeof(base))`, then `base.right`/`base.bottom` set to
+  0.25; the per-case `rect = base` copies keep the reference's three value
+  registers (zero in esi, quarter in ebx/edi) and spilled `this`. The 12 tail
+  stores are grouped as three `x2` stores, three `y2` stores, three `x2`
+  stores, three `y2` stores to match the reference scheduling.
 - `WS_BACKGROUND::ProcessMessage` matches 100% with `MESSAGE_HEAD msg`
   initialized before the cursor and `break` with a single post-switch
   `return 0`; per-case `return 0` prevented VC6's `esi`/`edi` shrink-wrap and
@@ -164,16 +170,7 @@ only by VC6 scheduling/register allocation/stack-slot choices.
    chooses different x87/GPR slots; ours 0x20-era frame and 12 more
    fst/fstp/add instructions, 23 fewer movs in the normalized multiset; all
    correspond to the same statements.
-2. **`WS_BACKGROUND::QuadInit` 63.77%** - all 8 cases/Offset values and 48-quad
-   init present. Best source form is a `RECT_F base = {0, 0.25, 0.25, 0}`
-   copied into `rect = base` per case, giving the reference's per-case stores
-   and shared Offset/q-store tails; all-inline initializer was 42.06, per-case
-   literal macro 13.90, base outside loop 39.51. Remaining: reference keeps
-   zero/quarter in three registers (esi/ebx/edi) and spills `this` to the
-   frame; ours uses four base-field registers (esi/ebx/edi/ebp), one extra
-   frame slot and stack reloads in the shared q-store tail. Same 12 q stores
-   and 8 switch cases.
-3. **`XWINDOWS::ProcessMessage` 83.90%** - all three switch cases
+2. **`XWINDOWS::ProcessMessage` 83.90%** - all three switch cases
    (0x0C/0x13/0x21), default forwarding, create/copy/alloc and both -1
    returns present. The cursor now advances through the payload (`++cursor.words`,
    giving the reference `lea edx,[+0x10]` / `add edx,4` access), the slot scan
@@ -190,7 +187,7 @@ only by VC6 scheduling/register allocation/stack-slot choices.
    `long`/`int`/cast variants, declaration and case order) and the reversed
    result/item check order is the best measured form (baseline original-order
    cursor form scores 79.40%).
-4. **`WS_LIST::ProcessMessage(dword, dword, dword)` 91.90% raw / 100 effective** - the 543
+3. **`WS_LIST::ProcessMessage(dword, dword, dword)` 91.90% raw / 100 effective** - the 543
    reference instructions, operands, stack slots and control-flow targets all
    match (no missing/extra instruction); only register roles differ
    (reference keeps the zero constant in `edx`, ours in `ecx`, and the
@@ -203,7 +200,7 @@ only by VC6 scheduling/register allocation/stack-slot choices.
    either produce the same `ecx` coloring or change the instruction stream;
    the remaining difference is the VC6 register-allocation tie-break for the
    constant-zero candidate.
-5. **`WS_LIST::Init` 99.49% raw / 100 effective** - one scheduler placement
+4. **`WS_LIST::Init` 99.49% raw / 100 effective** - one scheduler placement
    (`mov [m_fontDim],1` / call ordering); `/Ow` accounted for the rest.
 
 ## Audit evidence
