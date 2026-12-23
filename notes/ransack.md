@@ -872,3 +872,29 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `RansackEntity::Init (0x10002410) is 100.00% similar to the original`,
 Accuracy **89.88%**, Progress **89.88%**, Implemented **196 / 196**, datacmp
 710 variables / 0 issues.
+
+## RANSACK_UI_MANAGER::UiRemove functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x1000ec70` (118 bytes) is byte-identical to the verified
+MAP/TOWN `UiRemove` siblings: if `window` is non-null and `window->Activate()`
+returns non-zero, scan `widgets[0..count)` for the matching pointer; on match
+clear `active` and `pressed`, shift the tail with `for (j = i; j < count; ++j)
+widgets[j] = widgets[j + 1]`, decrement `count` once and stop. Then load
+`count` into `result`; if `result > 0`, mark `m_refresh` on every remaining
+widget while counting `result` down to zero, and return `result` (0 when
+non-empty, `count` otherwise). Mirroring the MAP/TOWN source shape (upfront
+cast with combined `window && window->Activate()` guard, shift bound `j <
+count`, `count = count - 1`, and a `do { widgets[i]->m_refresh = 1; ++i; }
+while (--result)` countdown returning `result`) restores the reference
+instruction sequence. The row is now **100.00%** (was 81.19%).
+
+Naming recheck: decorated symbol `?UiRemove@RANSACK_UI_MANAGER@@QAEHPAX@Z`
+confirms `int __thiscall RANSACK_UI_MANAGER::UiRemove(void *)`. No reference
+DLL string contains `UiRemove`, `widget`, `windowPtr` or `RANSACK_UI_MANAGER`;
+the semantic parameter name is retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1563a bytes on both sides`; reccmp reports
+`RANSACK_UI_MANAGER::UiRemove (0x1000ec70) is 100.00% similar to the
+original`, Accuracy **89.97%**, Progress **89.97%**, Implemented **196 / 196**,
+datacmp 710 variables / 0 issues.
