@@ -66,13 +66,13 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1865a bytes on both sides` |
-| reccmp Accuracy | **87.32%** |
-| reccmp Progress | **87.32%** |
+| reccmp Accuracy | **88.72%** |
+| reccmp Progress | **88.72%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 136 of 210 (74 rows below 100%, 46 below 70%) |
+| perfect function rows | 148 of 210 (62 rows below 100%, 46 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
-| datacmp | **860 variables, 0 issues** |
+| datacmp | **861 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
 | annotation lint `--strict` | clean (exit 0) |
 | blindspots | inventory 392, annotated 386 at start + 1 interior, documented-unannotated 5, **blind 0 procedures / 0 bytes**, **gap-unexplained 0 (0 non-padding)**, Ghidra 314 procedures / 314 same-start / 78 IDA-only / 0 Ghidra-only, outside-IDA 7 starts **0 strong** |
@@ -171,8 +171,8 @@ the four switch-table blocks and the `0x1000e716` interior split above.
 ## Remaining residues
 
 All 210 reference functions are implemented and paired (`Implemented 210/210`);
-the remaining accuracy gap is instruction-level codegen (136 rows exact, 46
-rows below 70%, 28 between 70% and 100%). No row is missing a body, handler or
+the remaining accuracy gap is instruction-level codegen (148 rows exact, 46
+rows below 70%, 16 between 70% and 100%). No row is missing a body, handler or
 statement: every low row was checked against its reference diff. The residue
 classes are:
 
@@ -856,3 +856,21 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms `int __thiscall TWN_TEXTPANEL::InputChar(unsigned int)`. No
   reference TOWN DLL string mentions `InputChar` or `ch`; the semantic
   parameter name is retained.
+
+## `TWN_SplitToken` exact match (2026-12-23)
+
+- REA IDA/Ghidra disassembly `0x10011520` (90 bytes) uses a post-decrement
+  loop guard (`mov eax, ecx; dec ecx; test eax, eax`) and reloads the
+  delimiter after that guard. Writing the body as `while (length--)` with the
+  delimiter local inside the loop reproduces the reference register
+  assignment (`esi` source, `ebp` destination, `ebx` delimiter, `dl`
+  delimiter char) and the single-compare loop layout.
+- The ternary return `length > 0 ? s + 1 : s` lets VC6 compute `lea eax,
+  [esi+1]` before `jg` and share the `xor eax, eax` epilogue.
+- `TWN_SplitToken` is now **100.00%**; re-measured TOWN Accuracy/Progress
+  **88.72% / 88.72%**, Implemented 210/210, perfect function rows 148/210,
+  `.text` parity `0x1865a`, `datacmp` 861/0, 10/10 vtables 100%.
+- Naming recheck: decorated symbol `?TWN_SplitToken@@YIPBDPBDPAD0@Z` confirms
+  `const char *__fastcall TWN_SplitToken(const char *, char *, const char *)`.
+  No reference TOWN DLL/REA string mentions `TWN_SplitToken`; the semantic
+  parameter and local names are retained.

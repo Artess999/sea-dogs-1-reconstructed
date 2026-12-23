@@ -500,22 +500,16 @@ const char *__fastcall TWN_SplitToken(const char *s, char *out, const char *deli
     if (!s || !out || !delim)
         return 0;
     char *dst = out;
-    int remaining = (int)strlen(s) - 1;
-    if (remaining >= 0)
+    int length = (int)strlen(s);
+    while (length--)
     {
-        char d = *delim;
-        do
-        {
-            if (*s == d)
-                break;
-            *dst++ = *s++;
-        } while (remaining-- != 0);
+        char delimiter = *delim;
+        if (*s == delimiter)
+            break;
+        *dst++ = *s++;
     }
     *dst = 0;
-    const char *result = s + 1;
-    if (remaining <= 0)
-        return s;
-    return result;
+    return length > 0 ? s + 1 : s;
 }
 
 void __fastcall TWN_ClipScreenRects(RECT *src, RECT *dst)
