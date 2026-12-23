@@ -42,7 +42,7 @@ void CControl::SetEnabled(dword enabled)
 // 0x1000EDB0
 dword CControl::SetWidth(dword width)
 {
-    if (width)
+    if (width > 0)
         m_stepSize = width;
     return width;
 }
