@@ -1,5 +1,25 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MapClipRects functional identity and matching closure (2026-12-23)
+
+REA IDA at `0x10010F30` (`0x10010F30..0x100110AB`, 382 bytes) and the Ghidra
+pseudocode confirm the complete body: cache the four `bounds` edges and the two
+destination origin coordinates, derive the destination width/height, compute
+`scaleX`/`scaleY` from the source extent (reciprocals when non-zero), then clip
+the four sides in left/top/right/bottom order, updating `dst` and the matching
+source coordinate with the floating-point offset. The previous 65.35% row cached
+`src->left/top/right/bottom` in locals, which made the register allocator keep
+different live ranges and assign the 11 frame slots/instructions in a different
+order. Reading the source edges directly in the scale/update expressions matches
+the reference prologue schedule, register choice and exact stack-slot layout;
+the row is now 100.00% with an empty diff and left the queue. `.text` parity is
+`0x1925a` on both sides. Naming recheck: the canonical decorated symbol
+`?MapClipRects@@YIXPAUtagRECT@@00@Z` confirms
+`void __fastcall MapClipRects(RECT *, RECT *, RECT *)`; no reference DLL string
+names this function or its locals, so the semantic parameter/local names are
+kept. Measured after a full rebuild: reccmp `--nolib` Accuracy **85.45%**,
+Progress **84.59%**, Implemented **197 / 199**.
+
 ## MapDrawText functional identity and matching closure (2026-12-23)
 
 REA IDA at `0x10010020` (`0x10010020..0x10010420`, 1024 bytes) and the Ghidra

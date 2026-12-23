@@ -252,12 +252,8 @@ void __fastcall MapClipRects(RECT *src, RECT *dst, RECT *bounds)
     int dstTop = dst->top;
     int width = dst->right - dstLeft;
     int height = dst->bottom - dstTop;
-    int srcLeft = src->left;
-    int srcTop = src->top;
-    int srcRight = src->right;
-    int srcBottom = src->bottom;
-    float scaleX = (float)width / (float)(srcRight - srcLeft);
-    float scaleY = (float)height / (float)(srcBottom - srcTop);
+    float scaleX = (float)width / (float)(src->right - src->left);
+    float scaleY = (float)height / (float)(src->bottom - src->top);
     if (scaleX != g_zeroFloat)
         scaleX = g_oneFloat / scaleX;
     if (scaleY != g_zeroFloat)
@@ -266,22 +262,22 @@ void __fastcall MapClipRects(RECT *src, RECT *dst, RECT *bounds)
     if (dstLeft < boundsLeft)
     {
         dst->left = boundsLeft;
-        src->left = (int)((float)srcLeft - (float)(dstLeft - boundsLeft) * scaleX);
+        src->left = (int)((float)src->left - (float)(dstLeft - boundsLeft) * scaleX);
     }
     if (dstTop < boundsTop)
     {
         dst->top = boundsTop;
-        src->top = (int)((float)srcTop - (float)(dstTop - boundsTop) * scaleY);
+        src->top = (int)((float)src->top - (float)(dstTop - boundsTop) * scaleY);
     }
     if (dstLeft + width > boundsRight)
     {
         dst->right = boundsRight;
-        src->right = (int)((float)srcRight - (float)(dstLeft + width - boundsRight) * scaleX);
+        src->right = (int)((float)src->right - (float)(dstLeft + width - boundsRight) * scaleX);
     }
     if (dstTop + height > boundsBottom)
     {
         dst->bottom = boundsBottom;
-        src->bottom = (int)((float)srcBottom - (float)(dstTop + height - boundsBottom) * scaleY);
+        src->bottom = (int)((float)src->bottom - (float)(dstTop + height - boundsBottom) * scaleY);
     }
 }
 
