@@ -817,3 +817,19 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `?Realize@TOWN@@UAEJKJ@Z` confirms
   `long __thiscall TOWN::Realize(unsigned long, long)`. No reference TOWN DLL
   string mentions `Realize` or `key`; the semantic parameter name is retained.
+
+## `TWN_DATA::LoadItems` exact match (2026-12-23)
+
+- REA IDA/Ghidra disassembly `0x10003470` (365 bytes) initializes the loop
+  index before `m_idf.Open` and null-checks both optional string fields.
+  Moving `int index = 0;` before `memset` aligns `esi` and the two stack
+  slots with the reference; splitting the `GetField` results into `filename`
+  and `description` with `if (...)` guards reproduces the extra `test`/`jz`
+  around both `sscanf` calls and the `add esp, 0xc` schedule.
+- `TWN_DATA::LoadItems` is now **100.00%**; re-measured TOWN
+  Accuracy/Progress **88.49% / 88.49%**, Implemented 210/210, perfect function
+  rows 146/210, `.text` parity `0x1866a`, `datacmp` 861/0, `verexp` empty,
+  10/10 vtables 100%, `annotations_lint --strict` clean.
+- Naming recheck: decorated symbol `?LoadItems@TWN_DATA@@QAEHXZ` confirms
+  `int __thiscall TWN_DATA::LoadItems()`. No reference TOWN DLL string
+  mentions `LoadItems`; the semantic name is retained.
