@@ -221,15 +221,15 @@ void SEA::BuildWaveTables()
                     coefTerm = coefTerm * spectrumFactor;
                     float waveCoefficient = (float)pow(coefTerm + coefTerm, 0.5f);
                     *coefCursor = waveCoefficient;
-                    ++coefCursor;
+                    g_heightSum += *coefCursor;
                     ++angleCursor;
+                    ++coefCursor;
                     --remainingDirections;
-                    g_heightSum = waveCoefficient + g_heightSum;
                 } while (remainingDirections);
             }
-            coefCursor = rowCoefStart + 4;
             ++ampCursor;
             rowCoefStart += 4;
+            coefCursor = rowCoefStart;
         } while (--remainingLayers != 0);
     }
 
