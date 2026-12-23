@@ -7,6 +7,13 @@
 #include <math.h>
 #include "MAP.h"
 
+struct MAP_SECTOR_INFO
+{
+    char name[0x40];
+    int type;
+    int cell;
+};
+
 BOOL CMainMap::ShowIslandCell(long x, long y, long flag, long sprite)
 {
     RECT rc;
@@ -265,28 +272,28 @@ void CMainMap::WaitForTime(DWORD DeltaTime)
 
 void CMainMap::StartNewSector(long island)
 {
-    char nameBuf[64];
+    MAP_SECTOR_INFO sector;
     try
     {
         if (!g_dispatch)
         {
             try
             {
-                throw g_logStartNewSectorNoApi;
+                throw g_logStartNewSectorNoApiUnused;
             }
             catch (int e)
             {
                 if (g_log)
                 {
                     g_log->AppendTrace((void *)e);
-                    g_log->AppendTrace(g_logStartNewSectorNoApi);
+                    g_log->AppendTrace(g_logStartNewSectorNoApiUnused);
                 }
                 throw 0;
             }
             catch (...)
             {
                 if (g_log)
-                    g_log->AppendTrace(g_logStartNewSectorNoApi);
+                    g_log->AppendTrace(g_logStartNewSectorNoApiUnused);
                 throw;
             }
         }
@@ -298,9 +305,9 @@ void CMainMap::StartNewSector(long island)
         memcpy(m_savedState, m_playerState, 6 * sizeof(float));
         if (island < 0)
         {
-            nameBuf[0] = 0;
-            m_patternNations[0] = 1;
-            m_patternNations[1] = cell;
+            sector.name[0] = 0;
+            sector.type = 1;
+            sector.cell = cell;
         }
         else
         {
@@ -320,9 +327,9 @@ void CMainMap::StartNewSector(long island)
                 angle = (float)(baseAngle - atanAngle);
             }
             g_player->unk_170 = (float)(angle - g_anglePi);
-            strcpy(nameBuf, isl->name);
-            m_patternNations[0] = 1;
-            m_patternNations[1] = isl->mapCell;
+            strcpy(sector.name, isl->name);
+            sector.type = 1;
+            sector.cell = isl->mapCell;
             if (m_messageType == 8)
             {
                 m_eventType = 8;
@@ -346,7 +353,7 @@ void CMainMap::StartNewSector(long island)
             }
         }
         g_dispatch->table->Send_Message(g_dispatch, 0x204, 5, 0, g_sectorEventTag2, 0xE8, &m_eventType);
-        g_dispatch->table->Send_Message(g_dispatch, 0x1F40, 5, 0, g_sectorEventTag3, 0x48, nameBuf);
+        g_dispatch->table->Send_Message(g_dispatch, 0x1F40, 5, 0, g_sectorEventTag3, 0x48, (char *)&sector);
         g_dispatch->table->Send_Message(g_dispatch, 0xBC2, 5, 0, 0);
     }
     catch (int e)
