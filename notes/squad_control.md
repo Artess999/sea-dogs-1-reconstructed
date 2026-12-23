@@ -8,7 +8,7 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 93 markers incl. 9 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 90.60%**, **Progress 90.60%**, **Implemented 100.00% (84 / 84)** |
+| reccmp (`--nolib`) | **Accuracy 90.84%**, **Progress 90.84%**, **Implemented 100.00% (84 / 84)** |
 | exact rows | 67 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
@@ -17,7 +17,7 @@ reccmp closure not reached).
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 90.60%`, `Progress 90.60%`, with
+The current report records `Accuracy 90.84%`, `Progress 90.84%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -92,6 +92,8 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 `CountInactive` externally as in the reference.
 
 ## Latest improvements
+
+- `SQC_SHIP_DATA::Draw` **64.36 -> 84.51**: wrapped the body in `if (m_ship) { ... return m_api->DrawCurrentPageText(...); }` (the reference guard is a single `je` to the shared callee-save tail with `eax` still zero, not a duplicated `return 0` epilogue), restored the reference branch layout with `else if (!m_selected)` for the colour selection and `if (!m_selected) m_quad2.SetRect(rc); else m_quad1.SetRect(rc)` (so `ebp` holds `rc` after the join). All logic, calls, branches and string/data references are instruction-identical; 120 / 142 instructions match. The residual is the VC6 `/Og` frame layout (`sub esp,0x20` with `rcFlag` at `-0x20`, `x` at `-0x10`, `y` at `-0x4` and an 8-byte unaccessed gap) versus our `sub esp,0x14` (`rcFlag -0x10`, `x -0x14`, `y` reusing the `rc` argument slot), plus the resulting x87 load/add schedule after `SetFontCacheClipRect` (reference `fld x/fadd 6; fld y/fadd 27` before the two `__ftol` calls; ours loads and converts `y` before loading `x`). Tried declaration order/scope, `{0}` vs initializer list, `double`/`__int64` casts, temp locals, and compound expressions in a scratch TU: the slot layout and x87 schedule are C2 frame-packing/scheduling tie-breaks over the same statements; adding unreferenced locals to force the frame is forbidden by the AGENTS style rule.
 
 - `ICON_HP::Setup` **67.13 -> 100.00**: the second `LoadTextureResource` call goes through `m_service` (the reference reloads `[esi]` into `ecx`), both the bar-offset stores and the face 0..5 coordinate stores use the canonical grouped order, and `du`/`barDu` divide the direct `(m_rect.right - m_rect.left)` expression instead of a local `width` (VC6 CSEs it into the same `eax`/argument-slot temp). The canonical `du`/`du2` 0..5 store order then matches the reference x87 stack/spill schedule and `push 0`/`SetState` call placement instruction-for-instruction. Accuracy/Progress **89.80 -> 90.19**, 66 / 84 exact rows. The split destructor TU is `h_idg_header.cpp` so the link order under both PowerShell `Get-ChildItem` orderings keeps `h_idf` (out-of-line destructor call); after the explicit empty `~SQUAD_CONTROL` the folded `Entity` stub public is `?f2@Entity@@UAEKK@Z` and the catalogue uses that name.
 
@@ -235,7 +237,7 @@ The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
 47.42%, `ProcessMessage(byte)` 48.18%, `SQC_ACTION_ICON::Setup` 49.26%,
 `CycleCommandNext` 49.44%, `ADD_sco` 55.74%, `SQC_SHIP_INFO::Draw` 56.28%,
 `SQC_COMMAND::Setup` 56.36%, `SQC_FindChar` 61.08%, `SQC_SHIP_DATA::Draw`
-64.36%, `SQC_COMMAND::Draw` 89.23%, `SQC_ACTION_ICON::Draw` 90.72%.
+84.51%, `SQC_COMMAND::Draw` 89.23%, `SQC_ACTION_ICON::Draw` 90.72%.
 
 Notable structural causes:
 
@@ -250,6 +252,14 @@ Notable structural causes:
   choice (`ebp` vs `ebx`) and the 4-byte `record` slot position (`-140264` vs
   `-140248`) remain different. All `SQC_IDF`/`SQC_QUAD::SetupEx` calls and
   branch strings are present.
+- `SQC_SHIP_DATA::Draw` (84.51%): the guard/colour/SetRect control flow and
+  120 / 142 instructions match the reference exactly. The reference `/Og`
+  frame is `0x20` with separate `rcFlag -0x20`, `x -0x10`, `y -0x4` slots and
+  an 8-byte gap, while our source packs `rcFlag -0x10`, `x -0x14` and `y` into
+  the dead `rc` argument slot (`0x14` frame); the changed frame also shifts the
+  post-call x87 evaluation order (`fld x/fadd 6; fld y/fadd 27` vs `fld y/...;
+  __ftol; fld x/...`). The gap is compiler frame packing over the same
+  statements; filling it with unused locals would violate the style rule.
 - `SQC_SHIP_INFO::Init` / `SQC_ACTION_ICON::Setup` / `SQC_COMMAND::Setup`:
   reference frame sizes now match; remaining differences are argument-pack
   register choices and the order/place of the outgoing RECT temporaries.

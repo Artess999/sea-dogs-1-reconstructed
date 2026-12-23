@@ -107,53 +107,52 @@ int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT *ship, SERVICE *service, VAPI *api)
 int SQC_SHIP_DATA::Draw(RECT *rc)
 {
     m_api->SetCurrentFontPage((dword)m_font);
-    if (!m_ship)
-        return 0;
-
-    if (unk_330)
+    if (m_ship)
     {
-        m_quad2.SetColor(0x00FF1F1F);
-        m_quad1.SetColor(0x00FF1F1F);
-        m_quad3.SetColor(0x00FF1F1F);
-    }
-    else if (m_selected)
-    {
-        m_quad2.SetColor(0x00FFFFFF);
-        m_quad1.SetColor(0x00FFFFFF);
-        m_quad3.SetColor(0x00FFFFFF);
-        m_api->SetFontColor(255, 255, 255);
-    }
-    else
-    {
-        m_quad2.SetColor(0x008F8F8F);
-        m_quad1.SetColor(0x008F8F8F);
-        m_quad3.SetColor(0x008F8F8F);
-        m_api->SetFontColor(0, 0, 0);
-    }
+        if (unk_330)
+        {
+            m_quad2.SetColor(0x00FF1F1F);
+            m_quad1.SetColor(0x00FF1F1F);
+            m_quad3.SetColor(0x00FF1F1F);
+        }
+        else if (!m_selected)
+        {
+            m_quad2.SetColor(0x008F8F8F);
+            m_quad1.SetColor(0x008F8F8F);
+            m_quad3.SetColor(0x008F8F8F);
+            m_api->SetFontColor(0, 0, 0);
+        }
+        else
+        {
+            m_quad2.SetColor(0x00FFFFFF);
+            m_quad1.SetColor(0x00FFFFFF);
+            m_quad3.SetColor(0x00FFFFFF);
+            m_api->SetFontColor(255, 255, 255);
+        }
 
-    if ((m_ship->m_state & 2) == 0)
-    {
-        m_quad1.SetColor(0x000000FF);
-        m_quad2.SetColor(0x000000FF);
-        m_quad3.SetColor(0x000000FF);
+        if ((m_ship->m_state & 2) == 0)
+        {
+            m_quad1.SetColor(0x000000FF);
+            m_quad2.SetColor(0x000000FF);
+            m_quad3.SetColor(0x000000FF);
+        }
+
+        if (!m_selected)
+            m_quad2.SetRect(rc);
+        else
+            m_quad1.SetRect(rc);
+
+        RECT rcFlag = {0};
+        rcFlag.right = 19;
+        rcFlag.bottom = 17;
+        OffsetRect(&rcFlag, rc->left + 2, rc->top + 2);
+        m_quad3.SetRect(&rcFlag);
+
+        float x = (float)rc->left;
+        float y = (float)rc->top;
+        m_api->SetFontCacheClipRect(0);
+        return m_api->DrawCurrentPageText(TruncToDword(x + 6.0f), TruncToDword(y + 27.0f), m_class);
     }
-
-    if (m_selected)
-        m_quad1.SetRect(rc);
-    else
-        m_quad2.SetRect(rc);
-
-    RECT rcFlag = {0};
-    rcFlag.right = 19;
-    rcFlag.bottom = 17;
-    OffsetRect(&rcFlag, rc->left + 2, rc->top + 2);
-    m_quad3.SetRect(&rcFlag);
-
-    float x = (float)rc->left;
-    float y = (float)rc->top;
-    m_api->SetFontCacheClipRect(0);
-    m_api->DrawCurrentPageText(TruncToDword(x + 6.0f), TruncToDword(y + 27.0f), m_class);
-    return 0;
 }
 
 dword SQC_SHIP_DATA::SetSelected(dword selected)
