@@ -97,74 +97,78 @@ dword CINEMASUN::ProcessMessage(LPBYTE pData)
     if (!pData)
         return -1;
 
-    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    MESSAGE *message = (MESSAGE *)pData;
+    MESSAGE_HEAD head = message->head;
+    // head.id carries the message byte size; the payload starts after the header.
+    dword *payload = &message->reserved;
+    head.id -= sizeof(MESSAGE_HEAD);
 
     switch (head.type)
     {
         case 0x4020:
         {
-            MESSAGE_PAYLOAD_WORD *payload = (MESSAGE_PAYLOAD_WORD *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
-            int index = (int)payload->word0;
+            int index = (int)*payload;
             if (index > 0 && index < m_count)
             {
                 m_current = m_presets[index];
                 m_presetIndex = index;
                 Apply();
-                return 1;
+                break;
             }
         }
         break;
 
         case 0x0E:
-            if (head.id == 0x13C)
+            // The message argument follows the reserved dword.
+            head.id -= sizeof(dword);
+            payload += 1;
+            if (head.id == sizeof(CINEMASUN_COMPACT_STATE))
             {
-                CINEMASUN_MESSAGE_STATE *payload = (CINEMASUN_MESSAGE_STATE *)pData;
-                CINEMASUN_COMPACT_STATE *state = &payload->state;
+                CINEMASUN_COMPACT_STATE *state = (CINEMASUN_COMPACT_STATE *)payload;
+                CINEMASUN_PRESET *current = &m_current;
 
-                memset(&m_current, 0, sizeof(m_current));
-                memcpy(&m_current, state, 0x128);
+                memset(current, 0, sizeof(*current));
+                memcpy(current, state, 0x128);
                 for (int textureIndex = 0; textureIndex < 4; ++textureIndex)
                     memcpy(m_current.m_textures[textureIndex], state->m_textures[textureIndex], 0x30);
 
                 if (m_current.m_sunSize == 0.0f)
                 {
-                    m_current = m_presets[9];
+                    *current = m_presets[9];
                     m_presetIndex = 9;
                     Apply();
-                    return 1;
+                    break;
                 }
 
                 m_sunSize = m_current.m_sunSize;
                 m_sunAzimuth = m_current.unk_18;
-                m_sunElevation = m_current.m_angle;
+                m_sunElevation = current->m_angle;
                 if (m_sunSize < 0.0f)
                 {
                     m_dayFlag = 0;
                     m_sunSize = m_sunSize * -1.0f;
                 }
                 Apply();
-                return 1;
+                break;
             }
-            else if (head.id == 0x58)
+            else if (head.id == sizeof(CINEMASUN_MESSAGE_SEA))
             {
-                CINEMASUN_MESSAGE_SEA *payload =
-                    (CINEMASUN_MESSAGE_SEA *)&((MESSAGE_CURSOR *)pData)->payload.word.word1;
-                m_current.m_seaAmplitude = payload->m_seaAmplitude;
-                m_current.m_seaFrequency = payload->m_seaFrequency;
-                m_current.m_waterTransparency = payload->m_waterTransparency;
-                m_current.m_seaSpeed = payload->m_seaSpeed;
-                m_current.m_seaTile = payload->m_seaTile;
-                if (payload->m_textureSea[0])
-                    memcpy(m_current.m_textureSea, payload->m_textureSea, 0x30);
+                CINEMASUN_MESSAGE_SEA *sea = (CINEMASUN_MESSAGE_SEA *)payload;
+                m_current.m_seaAmplitude = sea->m_seaAmplitude;
+                m_current.m_seaSpeed = sea->m_seaSpeed;
+                m_current.m_seaFrequency = sea->m_seaFrequency;
+                m_current.m_seaTile = sea->m_seaTile;
+                m_current.m_waterTransparency = sea->m_waterTransparency;
+                if (sea->m_textureSea[0])
+                    memcpy(m_current.m_textureSea, sea->m_textureSea, 0x30);
                 Apply();
-                return 1;
+                break;
             }
             break;
 
         case 0x0D:
         {
-            MESSAGE_PAYLOAD_FLOAT *payload = (MESSAGE_PAYLOAD_FLOAT *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
-            float value = payload->value;
+            float value = ((MESSAGE_PAYLOAD_FLOAT *)payload)->value;
             for (int presetSlot = 0; presetSlot < m_count - 1; ++presetSlot)
             {
                 if (value >= m_presets[presetSlot].m_angle && value < m_presets[presetSlot + 1].m_angle)

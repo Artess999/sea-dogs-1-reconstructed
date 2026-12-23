@@ -5,20 +5,20 @@ catalogued module bodies implemented and matched (the 16 inventory module
 bodies plus the reference's own `_DllMain@12` body), `datacmp` **12 variables /
 0 issues**, `verexp` empty, both vtables **100%**, `.text` parity between
 accepted and analysis builds, and the PE audit clean in the module range.
-Fourteen function rows and both vtable rows are exact 100.00%; the three open
+Fifteen function rows and both vtable rows are exact 100.00%; the two open
 rows are compiler scheduler / register-allocation tie-breaks:
-`CINEMASUN::ProcessMessage` **65.13**, `CINEMASUN::Apply` **97.36**,
-`CINEMASUN::LoadWeatherIni` **85.87**. Every reference call, statement, field
-update, switch arm and branch has a counterpart in our source. Apply has the
-reference's exact 1309-byte body and 379 instructions on both sides; the
-module `.text` is now `0x5ff6` vs ref `0x5fe6` (+0x10).
+`CINEMASUN::Apply` **97.36** and `CINEMASUN::LoadWeatherIni` **85.87**. Every
+reference call, statement, field update, switch arm and branch has a
+counterpart in our source. Apply has the reference's exact 1309-byte body and
+379 instructions on both sides; the module `.text` is `0x5ff6` vs ref `0x5fe6`
+(+0x10).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.96%**, Progress **96.96%**, Implemented **17 / 17** (`function_count` 17) |
-| exact rows | **14 / 17** functions + **2 / 2** vtables at 100.00%; open rows: `ProcessMessage` 65.13, `Apply` 97.36, `LoadWeatherIni` 85.87 |
+| `reccmp --nolib` | Accuracy **99.01%**, Progress **99.01%**, Implemented **17 / 17** (`function_count` 17) |
+| exact rows | **15 / 17** functions + **2 / 2** vtables at 100.00%; open rows: `Apply` 97.36, `LoadWeatherIni` 85.87 |
 | `reccmp-datacmp --all --verbose` | **12 variables, 0 issues** (`g_coordinatorClass`, `g_coordinatorType`, `g_sky`, `g_skyFormat`, `g_skyAgain`, `g_sea`, `g_model`, `g_modelFormat`, `g_weatherIni`, `g_hInstance`, `g_cinemaSun`, `g_defaultTexture` all MATCH) |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **2 tables, 100%** (`0x100070a8` `CINEMASUN`, `0x100070cc` `Entity`; IDA merged the two adjacent 9-slot tables into one 18-slot listing) |
@@ -58,7 +58,7 @@ For the 16 inventory module bodies:
 | 0x10001120 | 5 | folded ret 4 / return-0 stub | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (PDB survivor) | 100 |
 | 0x10001130 | 5 | folded ret 0C / return-0 stub | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x10001140 | 32 | Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
-| 0x10001160 | 654 | `CINEMASUN::ProcessMessage` - type 0x0D preset-by-angle, type 0x0E/id 0x13C state copy + fallback, id 0x58 sea update, type 0x4020 index select | `?ProcessMessage@CINEMASUN@@UAEKPAUMESSAGE@@@Z` | 65.13 |
+| 0x10001160 | 654 | `CINEMASUN::ProcessMessage` - type 0x0D preset-by-angle, type 0x0E/size 0x13C state copy + fallback, size 0x58 sea update, type 0x4020 index select | `?ProcessMessage@CINEMASUN@@UAEKPAE@Z` | 100 |
 | 0x100013f0 | 8 | `CINEMASUN::f5` (`mov eax,1; ret 0Ch`) | `?f5@CINEMASUN@@UAEKKKK@Z` | 100 |
 | 0x10001400 | 1309 | `CINEMASUN::Apply` - coordinator parameters, sun vector, sky/sea/model events and texture handles | `?Apply@CINEMASUN@@QAEXXZ` | 97.36 |
 | 0x10001920 | 190 | `CINEMASUN::f4` - render states, sun/moon texture by day/night flag, `v11` billboard | `?f4@CINEMASUN@@UAEKKK@Z` | 100 |
@@ -107,14 +107,14 @@ four 256-byte texture names at +0x68/+0x168/+0x268/+0x368.
   - type `0x0D`: payload float at `reserved`; finds first preset `i` with
     `preset[i].m_angle <= value < preset[i+1].m_angle` for `i < m_count-1`;
     copies it to `m_current`, stores `m_presetIndex`, calls `Apply`.
-  - type `0x0E` / id `0x13C`: clears `m_current`, copies 0x128 bytes of the
-    compact state at `message->argument`, then the four 0x30-byte texture
-    blocks to the four 0x100 slots; if `m_sunSize == 0` falls back to
+  - type `0x0E` / message size `0x13C`: clears `m_current`, copies 0x128 bytes
+    of the compact state at `message->argument`, then the four 0x30-byte
+    texture blocks to the four 0x100 slots; if `m_sunSize == 0` falls back to
     `m_presets[9]` and index 9; else copies `m_sunSize` to `m_A4`,
     `unk_18` to `m_9C`, `m_angle` to `m_A0`; negative size sets `m_dayFlag=0`
     and multiplies `m_A4` by -1; calls `Apply`.
-  - type `0x0E` / id `0x58`: copies sea fields (amplitude, frequency, water
-    transparency, speed, tile) from `message->argument+0x00..0x10`; copies
+  - type `0x0E` / message size `0x58`: copies sea fields (amplitude, frequency,
+    water transparency, speed, tile) from `message->argument+0x00..0x10`; copies
     0x30-byte sea texture only when its first byte is non-zero; calls `Apply`.
   - type `0x4020`: payload int index; if `0 < index < m_count`, copies preset
     and index, calls `Apply`.
@@ -187,27 +187,7 @@ reference `.data` literal placement and `Init`'s exact constant/order. Baseline
 
 ## Residues (compiler tie-breaks only; all operations present)
 
-1. **`CINEMASUN::ProcessMessage` 65.13%** (122/196 matched instructions;
-   PDB body 649 B vs ref 654 B). Same calls (`Apply`, `memset`, `memcpy`
-   inlined), field stores and switch arms. Differences:
-   - compiler register choice for the parameter: reference keeps `MESSAGE *`
-     in `edx` (`mov edx,[esp+4]; test edx; ... mov esi,edx; add edx,0x10`)
-     and shrink-wraps callee-saved pushes (only `ebx` before the null check,
-     `ebp/esi/edi` after it); ours uses `eax` and pushes all four at entry;
-   - nested id dispatch: reference has `eax = head.id - 0x10` hoisted before
-     the outer switch, then `sub eax,4; cmp eax,0x128 / 0x44`; ours compares
-     `edx` directly against `0x13C` / `0x58` (case blocks identical, only
-     dispatch/compare and block offsets differ);
-   - `id 0x58` payload base: reference materialises `edx = message+0x10` then
-     `add edx,4` and loads `[edx+0..0x10]`; ours uses `message+0x14`
-     displacements (`[eax+0x18]` etc.); every field copy and the 0x30-byte
-     texture copy are present;
-   - type 0x4020/0x0D message pointer/value temporaries use `eax/edx` roles
-     swapped in the same way.
-   Every reference branch, constant (`0x0D`, `0x0E`, `0x4020`, `0x13C`,
-   `0x58`, fallback index 9, `-1.0f` multiply), call and store exists; no
-   missing statement/handler.
-2. **`CINEMASUN::Apply` 97.36%** (369/379 matched; body 1309 B on both sides,
+1. **`CINEMASUN::Apply` 97.36%** (369/379 matched; body 1309 B on both sides,
    379 instructions on both sides; frame `sub esp,0x38` matches). The source
    now uses the reference's shape: separate `FindEntityByName` handle for the
    coordinator and nested `GetEntity(FindEntityByName(...))` for the sky, a
@@ -229,7 +209,7 @@ reference `.data` literal placement and `Init`'s exact constant/order. Baseline
      instructions later relative to the `fstp qword [esp]` stores; same
      registers and same arguments, only independent load placement differs.
    No missing statement, call, field or branch.
-3. **`CINEMASUN::LoadWeatherIni` 85.87%** (source shape now follows the
+2. **`CINEMASUN::LoadWeatherIni` 85.87%** (source shape now follows the
    reference: `lineCursor = tokenBuffer - 1` in the outer parse loop, a single
    `currentKey` key-match loop, the indexed value loop with `lineCursor`, and
    the CRLF NUL write one byte before the newline; frame `0x59c`, keyNames at
