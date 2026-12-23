@@ -1,5 +1,32 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MAP_FONT::MAP_FONT functional identity and matching closure (2026-12-23)
+
+REA IDA/Ghidra at `0x1000FC50` (`0x1000FC50..0x1000FD36`, 230 bytes) confirms
+the complete constructor: initialise the local `RECT` to `{0, 0, 5, 5}`, store
+`m_api`, obtain `m_api2d` via `GetService(GetLayerId(), 1)`, and when both are
+non-null construct a `0x700`-byte `MAP_PATH` from `g_fontsIniFilename`,
+`g_iniResourceDir` and `g_fontLang`, clear `m_tail.fontCount`, set
+`m_scale = 1.0f`, create the sprite from the `RECT`, fetch its DC, call
+`SetMapMode(..., MM_TEXT)`, store `0x74`/`0x45`/`0x16` at `+0x18`/`+0x1C`/
+`+0x20` and clear `m_hasAvg`; otherwise call
+`OutputDebugStringA(g_fontInitErrorMessage)`. The previous row used
+`api->GetService(api->GetLayerId(), 1)`, which kept the raw parameter live in a
+fourth callee-saved register (`ebp` zero, `edi` API, `ebx` vtable) and added a
+frame push and extra moves. Calling through `m_api->...` reloads the stored
+member, matches the reference reload before `GetService`, uses the reference's
+three callee-saved registers and reproduces the instruction stream. The only
+residual diff was the unresolved original operand `<OFFSET2>`; the catalogue
+was missing the reference `g_fontLang` global, so adding
+`GLOBAL: MAP 0x10055A90` resolves it. The row is now 100.00% with an empty diff
+and left the queue. Naming recheck: the canonical decorated symbol
+`??0MAP_FONT@@QAE@PAVVAPI@@PAVAPI2D@@@Z` confirms
+`MAP_FONT::MAP_FONT(VAPI *, API2D *)`; the reference string
+`g_fontInitErrorMessage` reads `"ERROR: Newfont - API || API2D == NULL\n"`, so
+the semantic `api`/`m_api`/`m_api2d` names are kept. Measured after a full
+rebuild: reccmp `--nolib` Accuracy **84.25%**, Progress **83.40%**, Implemented
+**197 / 199**; `datacmp` 699 variables, 0 issues.
+
 ## CMainMap::~CMainMap functional identity and matching closure (2026-12-23)
 
 REA IDA/Ghidra at `0x10001B60` (`0x10001B60..0x10001C22`, body plus catch

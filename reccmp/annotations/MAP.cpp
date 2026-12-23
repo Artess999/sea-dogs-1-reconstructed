@@ -2034,6 +2034,8 @@ MAP_PLAYER *g_player;
 char g_empty1[4];
 // GLOBAL: MAP 0x10055A48
 char g_empty2[4];
+// GLOBAL: MAP 0x10055A90
+char g_fontLang[4];
 // GLOBAL: MAP 0x10055A98
 char g_surfaceNames[1024][0x80];
 // GLOBAL: MAP 0x10075A98
