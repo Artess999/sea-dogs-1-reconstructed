@@ -5,6 +5,23 @@
 #include "FIRE.h"
 #include "message_cursor.h"
 
+struct FIRE_VEC3
+{
+    float x, y, z;
+
+    FIRE_VEC3()
+    {
+    }
+
+    FIRE_VEC3(float value) : x(value), y(value), z(value)
+    {
+    }
+
+    FIRE_VEC3(float px, float py, float pz) : x(px), y(py), z(pz)
+    {
+    }
+};
+
 FIRE_BASE::FIRE_BASE()
 {
     memset(m_matrix, 0, 0x40);
@@ -165,53 +182,42 @@ long FIRE::Realize(dword, long)
 dword FIRE::Execute(dword delta)
 {
     float step = (float)delta * 0.001f;
-    float px = m_pos.x;
-    float py = m_pos.y;
-    float pz = m_pos.z;
-    dword transformOut[3] = {0, 0, 0};
-    VEC3_UNION pos;
+    FIRE_VEC3 pos = FIRE_VEC3(m_pos.x, m_pos.y, m_pos.z);
+    FIRE_VEC3 transformOut = FIRE_VEC3(0.0f);
 
-    pos.x = px;
-    pos.y = py;
-    pos.z = pz;
-
-    m_service->UpdateCamera((const ENGINE_FLOAT3 *)&pos, (const ENGINE_FLOAT3 *)transformOut);
+    m_service->UpdateCamera((const ENGINE_FLOAT3 *)&pos, (const ENGINE_FLOAT3 *)&transformOut);
 
     m_timer -= (long)delta;
     if (m_timer > 0)
     {
-        float spawnAcc = (float)(rand() - 0x3FFF) * 0.000153f + step * 8.0f + m_spawnFraction;
+        float spawnAcc = (float)(rand() - 0x3FFF) * 0.00015259255f + step * 8.0f + m_spawnFraction;
         long spawnCount = (long)spawnAcc;
 
         m_spawnFraction = spawnAcc - (float)spawnCount;
 
         for (long i = 0; i < spawnCount; ++i)
         {
-            long slot;
-
-            for (slot = 0; slot < 50; ++slot)
+            for (long slot = 0; slot < 50; ++slot)
             {
                 if (m_particles[slot].lifeRatio >= 1.0f)
+                {
+                    m_particles[slot].pos.x = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_origin[0];
+                    m_particles[slot].pos.y = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_origin[1];
+                    m_particles[slot].pos.z = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_origin[2];
+
+                    float scale = 0.1f / (float)sqrt(m_dir.x * m_dir.x + m_dir.y * m_dir.y + m_dir.z * m_dir.z);
+
+                    m_particles[slot].velocity.x = scale * m_dir.x + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
+                    m_particles[slot].velocity.y = scale * m_dir.y + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
+                    m_particles[slot].velocity.z = scale * m_dir.z + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
+
+                    float spread = (float)((rand() - 0x3FFF) * 700) * -3.0518509e-05f;
+                    long lifetime = 0x9C4 - (long)spread;
+                    m_particles[slot].lifetime = (dword)lifetime;
+                    m_particles[slot].age = 0;
+                    m_particles[slot].lifeRatio = 0.0f;
                     break;
-            }
-
-            if (slot < 50)
-            {
-                m_particles[slot].pos.x = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_origin[0];
-                m_particles[slot].pos.y = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_origin[1];
-                m_particles[slot].pos.z = (float)(rand() - 0x3FFF) * 9.155552902484487e-07f + m_origin[2];
-
-                float scale = 0.1f / (float)sqrt(m_dir.x * m_dir.x + m_dir.y * m_dir.y + m_dir.z * m_dir.z);
-
-                m_particles[slot].velocity.x = scale * m_dir.x + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
-                m_particles[slot].velocity.y = scale * m_dir.y + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
-                m_particles[slot].velocity.z = scale * m_dir.z + (float)(rand() - 0x3FFF) * 9.155552902484487e-07f;
-
-                float spread = (float)((rand() - 0x3FFF) * 700) * -3.0517582e-05f;
-                long lifetime = 0x9C4 - (long)spread;
-                m_particles[slot].lifetime = (dword)lifetime;
-                m_particles[slot].age = 0;
-                m_particles[slot].lifeRatio = 0.0f;
+                }
             }
         }
     }
@@ -221,7 +227,7 @@ dword FIRE::Execute(dword delta)
     {
         FIRE_PARTICLE *p = &m_particles[i];
 
-        if (p->lifeRatio >= 1.0)
+        if (p->lifeRatio >= 1.0f)
             continue;
 
         p->pos.x += p->velocity.x * step;
