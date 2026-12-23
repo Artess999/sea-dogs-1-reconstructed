@@ -113,20 +113,24 @@ int MenuUiManager::MouseMove(int delta)
         return 1;
     POINT pt;
     GetMenuCursorPos(&pt);
-    int target;
-    for (target = 0; target < count; ++target)
+    int target = 0;
+    for (;;)
     {
+        if (target >= count)
+        {
+            target = -1;
+            break;
+        }
         MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(widgets[target]);
         RECT rc = w->m_screenRect;
         OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
         if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(widgets[target])->m_modal)
             break;
+        ++target;
     }
-    if (target >= count)
-        target = -1;
     if (active >= 0)
         target = active;
-    else if (pressed >= 0)
+    if (active < 0 && pressed >= 0)
         target = pressed;
     if (target >= 0)
     {
