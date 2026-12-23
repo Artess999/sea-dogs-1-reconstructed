@@ -5,7 +5,7 @@
 #include <string.h>
 #include "d_types.h"
 #include "engine_views.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"

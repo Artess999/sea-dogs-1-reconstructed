@@ -1,7 +1,7 @@
 #include <windows.h>
 #include "engine_views.h"
 #include "face.h"
-#include "vec3.h"
+#include "cvector.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -13,9 +13,9 @@
 static dword g_funderTime;
 static char g_defaultTexture[] = "";
 
-static inline VEC3 ColorToVec(long color)
+static inline CVECTOR ColorToVec(long color)
 {
-    VEC3 colorVec;
+    CVECTOR colorVec;
     colorVec.x = (float)((color >> 16) & 0xFF) * 0.0039215689f;
     colorVec.y = (float)((color >> 8) & 0xFF) * 0.0039215689f;
     colorVec.z = (float)(color & 0xFF) * 0.0039215689f;
@@ -82,9 +82,9 @@ long SUN::Realize(dword, long viewIndex)
     float contrast = preset->m_contrast;
     float ambient = preset->m_ambient;
     float fogDensity = preset->m_fogDensity;
-    VEC3 colorAmbient = ColorToVec(preset->m_ambientSpectrum);
+    CVECTOR colorAmbient = ColorToVec(preset->m_ambientSpectrum);
     float specular = preset->m_specular;
-    VEC3 colorDirect = ColorToVec(preset->m_directSpectrum);
+    CVECTOR colorDirect = ColorToVec(preset->m_directSpectrum);
     int presetFlags = preset->m_flags;
     float moonAngle = preset->m_moonAngle;
 
@@ -103,7 +103,7 @@ long SUN::Realize(dword, long viewIndex)
 
     float phaseZ = phaseCos * cosAngle;
     float scale = contrast / (float)sqrt(phaseZ * phaseZ + phaseY * phaseY + phaseNegSin * phaseNegSin);
-    VEC3 dir;
+    CVECTOR dir;
     dir.x = scale * phaseNegSin;
     dir.z = scale * phaseZ;
     dir.y = scale * phaseY;

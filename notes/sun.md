@@ -203,7 +203,7 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
    4x+0x18, 2x+0xa0, 1x+0x124, 1x+0x12c, 6x+0x6c, 4x+0x28). The frame is now
    `0x1b4` like the reference and the aggregate slots match: `dir` at `0x38`,
    `face` at `0x48`, `colorAmbient` at `0xa8`, `colorDirect` at `0xb4`
-   (`ColorToVec` returns `VEC3` by value so the reference's temp-copy
+   (`ColorToVec` returns `CVECTOR` by value so the reference's temp-copy
    sequence is reproduced; direct `dir` component assignments and their order
    give the reference density packing). Missing reference instructions are:
    - three no-op `(int)(float)` round-trips used by the reference to rebuild
@@ -333,3 +333,6 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
   100%. Re-check this if the TU/order changes.
 - **No changes to `plan.md` / `docs/INDEX.md`** (left for the lead after
   review). Unrelated worktree files were not touched or staged.
+
+- The sun/moon color and direction vectors use the original common `CVECTOR`
+  (`COMMON_H/cvector.h`).
