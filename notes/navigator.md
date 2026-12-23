@@ -1,15 +1,41 @@
-# NAVIGATOR - twenty-ninth pass note (Init), reccmp IN PROGRESS
+# NAVIGATOR - thirtieth pass note (Init closure), reccmp IN PROGRESS
 
-Status: **IN PROGRESS** (closure not yet at the requested 85-90% / 60%+ exact
-target). Current RTM measurement:
+Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
-- `Implemented: 100.00% (97/97)`
-- `Accuracy: 84.45%`, `Progress: 84.45%` (third pass was 77.61%)
-- exact rows: 66 functions, 1 effective match (`UpdateModeText`), 6/6 vtables 100%, `6 functions aligned`
-- 23 module rows remain below 70% (listed individually below)
-- `.text` accepted/analysis parity: `0x122e0` bytes on both sides
-  (reference `.text` `0x1260c`)
+- `Implemented: 96.91% (94/97)`
+- `Accuracy: 84.13%`, `Progress: 81.53%`
+- `.text` accepted/analysis parity: `0x12280` bytes on both sides
+- `datacmp` 363 variables / 0 issues, `verexp` empty
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## Thirtieth pass: `NAVIGATOR::Init` 83.76% -> 99.86%
+
+Functional identity was verified against the REA/IDA dumps for `0x10001ad0`.
+The remaining differences are compiler instruction-scheduling ties, not missing
+logic:
+
+1. `record` is one function-scope local; `number` is `char[2]`. The original
+   scalar temporaries (`quarter`, `heightStep`, `size`, `topDelta`, the shared
+   `leftUI`, `uvRight`, pointer locals) and the exact stack layout now match the
+   reference (`0x10` i/heightStep/record, `0x14` quarter/sinAngle/cosNext,
+   `0x18` uvRight, frame `0x358`).
+2. `NAV_PANEL_BAR`, `NAV_CHARGE_BAR`, and the UI command/main-button rectangles
+   expose 16-byte rectangle views (`m_rect`/`m_uv`) in `NAVIGATOR.h`; aggregate
+   assignments and the direct-indexed charge-bar loop reproduce the reference
+   4-dword copies.
+3. The zoom/charge-position surfaces and `m_camX/Y/Z` use `memset` initialization
+   (with the local pointers that remain live across the zoom parsing calls), and
+   the charge-bar and vertex/command expressions follow the reference operand
+   order.
+
+Only two single-instruction schedule differences remain (99.86% raw):
+- scratch `memset`: reference `lea edi` before `mov ecx,0x1000`; ours reversed;
+- charge-indicator loop: reference `lea esi` (chargeIndicator) before `lea edi`
+  (names); ours reversed.
+
+Module measured Accuracy **84.13%**, Progress **81.53%**, Implemented
+**96.91% (94/97)**; `datacmp` 363 variables / 0 issues, `verexp` empty,
+`.text` parity `0x12280`; annotation lint and catalogue check clean.
 
 ## LoadMap closure (2026-12-22)
 
@@ -957,7 +983,7 @@ body; the row remains the VC6 post-regalloc stack-object ordering tie at
   `NAVIGATOR::CheckTargets` **100%** (twenty-sixth pass);
   `NAVIGATOR::UpdateCompass` **78.34%** (twenty-seventh pass, stack-slot/register residue);
   `NAVIGATOR_MAP::BuildPath` **100%** (twenty-eighth pass);
-  `NAVIGATOR::Init` **83.76%** (twenty-ninth pass, stack-slot/register residue);
+  `NAVIGATOR::Init` **99.86%** (thirtieth pass; two instruction-order tails);
   `NAVIGATOR::LoadMap` **100%** (closed; function-scope arrays/dir + direct 2D grid indexing).
 
 ## ReduceMip investigation (source-form / loop-optimizer residue)

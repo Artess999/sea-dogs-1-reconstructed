@@ -262,29 +262,79 @@ struct NAV_TARGET_RECORD
 
 // 2D map/pathfinding and UI state block at NAVIGATOR + 0x66708.
 
+struct NAV_UV_RECT
+{
+    float u0;  // +0x00
+    float v0;  // +0x04
+    float u1;  // +0x08
+    float v1;  // +0x0C
+};
+
+struct NAV_SCREEN_RECT
+{
+    float x0;  // +0x00
+    float x1;  // +0x04
+    float y0;  // +0x08
+    float y1;  // +0x0C
+};
+
 struct NAV_PANEL_BAR
 {
-    float m_u0;         // +0x00
-    float m_v0;         // +0x04
-    float m_u1;         // +0x08
-    float m_v1;         // +0x0C
-    float m_x0;         // +0x10
-    float m_x1;         // +0x14
-    float m_y0;         // +0x18
-    float m_y1;         // +0x1C
+    union
+    {
+        struct
+        {
+            float m_u0;  // +0x00
+            float m_v0;  // +0x04
+            float m_u1;  // +0x08
+            float m_v1;  // +0x0C
+        };
+
+        NAV_UV_RECT m_uv;
+    };
+
+    union
+    {
+        struct
+        {
+            float m_x0;  // +0x10
+            float m_x1;  // +0x14
+            float m_y0;  // +0x18
+            float m_y1;  // +0x1C
+        };
+
+        NAV_SCREEN_RECT m_rect;
+    };
     byte unk_20[0x28];  // +0x20 .. +0x47
 };
 
 struct NAV_CHARGE_BAR
 {
-    float m_x0;  // +0x00
-    float m_x1;  // +0x04
-    float m_y0;  // +0x08
-    float m_y1;  // +0x0C
-    float m_u0;  // +0x10
-    float m_v0;  // +0x14
-    float m_u1;  // +0x18
-    float m_v1;  // +0x1C
+    union
+    {
+        struct
+        {
+            float m_x0;  // +0x00
+            float m_x1;  // +0x04
+            float m_y0;  // +0x08
+            float m_y1;  // +0x0C
+        };
+
+        NAV_SCREEN_RECT m_rect;
+    };
+
+    union
+    {
+        struct
+        {
+            float m_u0;  // +0x10
+            float m_v0;  // +0x14
+            float m_u1;  // +0x18
+            float m_v1;  // +0x1C
+        };
+
+        NAV_UV_RECT m_uv;
+    };
 };
 
 struct NAV_ZOOM_RECT
@@ -592,10 +642,19 @@ public:
     int m_lastSelectedIndex;                    // outer 0x07F0A4 rel +0x00F0C
     int m_lastSelectedSub;                      // outer 0x07F0A8 rel +0x00F10
     byte unk_ui_F14[0xD8];                      // outer 0x07F0AC rel +0x00F14
-    float m_commandLeft;                        // outer 0x07F184 rel +0x00FEC
-    float m_commandRight;                       // outer 0x07F188 rel +0x00FF0
-    float m_commandTop;                         // outer 0x07F18C rel +0x00FF4
-    float m_commandBottom;                      // outer 0x07F190 rel +0x00FF8
+
+    union
+    {
+        struct
+        {
+            float m_commandLeft;    // outer 0x07F184 rel +0x00FEC
+            float m_commandRight;   // outer 0x07F188 rel +0x00FF0
+            float m_commandTop;     // outer 0x07F18C rel +0x00FF4
+            float m_commandBottom;  // outer 0x07F190 rel +0x00FF8
+        };
+
+        NAV_SCREEN_RECT m_commandRect;
+    };
     int m_commandState;                         // outer 0x07F194 rel +0x00FFC
     float m_commandUVLeft;                      // outer 0x07F198 rel +0x01000
     float m_commandUVTop;                       // outer 0x07F19C rel +0x01004
@@ -620,10 +679,19 @@ public:
     int m_assaultButtonTexture;                 // outer 0x07F2E0 rel +0x01148
     int m_buttonExtra0;                         // outer 0x07F2E4 rel +0x0114C
     int m_buttonExtra1;                         // outer 0x07F2E8 rel +0x01150
-    float m_mainButtonX0;                       // outer 0x07F2EC rel +0x01154
-    float m_mainButtonX1;                       // outer 0x07F2F0 rel +0x01158
-    float m_mainButtonY0;                       // outer 0x07F2F4 rel +0x0115C
-    float m_mainButtonY1;                       // outer 0x07F2F8 rel +0x01160
+
+    union
+    {
+        struct
+        {
+            float m_mainButtonX0;  // outer 0x07F2EC rel +0x01154
+            float m_mainButtonX1;  // outer 0x07F2F0 rel +0x01158
+            float m_mainButtonY0;  // outer 0x07F2F4 rel +0x0115C
+            float m_mainButtonY1;  // outer 0x07F2F8 rel +0x01160
+        };
+
+        NAV_SCREEN_RECT m_mainButtonRect;
+    };
     float m_mainButtonU0;                       // outer 0x07F2FC rel +0x01164
     float m_mainButtonU1;                       // outer 0x07F300 rel +0x01168
     float m_mainButtonV0;                       // outer 0x07F304 rel +0x0116C
