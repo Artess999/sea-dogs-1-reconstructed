@@ -6,13 +6,16 @@ issues, `verexp` empty, all four vtables 100%, PE audit clean in the module
 range. Thirty-five rows are raw-exact; `HandleCommand2000` is effective 100.00*
 (raw 90.20, only temporary-register names differ in the switch case bodies).
 Seven rows remain compiler stack/scheduling/register tie-breaks, with every
-reference call, field store, constant and branch present.
+reference call, field store, constant and branch present. `BuildTargeters`
+now has the reference control flow and second-loop code; only the first
+search loop's caller-saved register assignment (count `eax` vs `ecx`, scan
+pointer `ecx` vs `eax`) and `lea`/test scheduling differ (raw 89.13%).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.78%**, Progress **94.78%**, Implemented 43/43 (7 rows effective below 100) |
+| `reccmp --nolib` | Accuracy **94.97%**, Progress **94.97%**, Implemented 43/43 (7 rows effective below 100) |
 | `datacmp --all` | 26 variables, 0 issues (real module data and dead reference data all MATCH) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | 4 tables, 100%: `0x1000a0b0` `PLANE_BASE`, `0x1000a0dc` `Entity`, `0x1000a100` `PLANE_IDF`, `0x1000a108` `PLANE` |
@@ -82,7 +85,7 @@ compiler allocation/order/scheduling. Exact per-row evidence from reccmp diffs:
 | address | row | function | observed difference (same behavior) |
 |---|---:|---|---|
 | 0x10002200 | 77.03 | `PLANE::GetGroupRatio` | early `if (m_count<=0)` and `for` guard emit two `test/jle` tests (reference one); compiler swaps record-base/value stack slots (`+0x18`/`+0x1c`); compiler rotates target `while (*target>0)` to bottom-tested loop; sum temp `eax` vs `ecx`. |
-| 0x100022e0 | 80.87 | `PLANE::BuildTargeters` | first search loop keeps an extra rotated `cmp/jge` and compares memory operand direction (`cmp [eax],edx` vs `cmp edx,[eax]`); second loop reloads `value`/pointer temporaries in different order (`add esi,100` placement). |
+| 0x100022e0 | 89.13 | `PLANE::BuildTargeters` | first search loop uses `eax` for `recordCount` and `ecx` for the scan pointer (reference `ecx`/`eax`), with `lea esi`/copy scheduled before the guard test instead of after; second loop, epilogues and all branches/calls/stores match. |
 | 0x10002650 | 45.88 | `PLANE::AdvanceGroupOrder` | record-base temp and `value` stack slots swapped (`+0x18`/`+0x1c`); compiler reorders outer/inner loop tests and keeps extra found/branch checks; all `IsHostile/GetGroupRatio/SetShipOrder` calls and target-list logic present. |
 | 0x10002970 | 72.94 | `PLANE::UpdateFleetOrders` | register/stack allocation differs (ref `ebx=index`, `best` on stack; ours `ebx=best`, index spilled); consequently count/max/sum stack offsets are shifted by one 4-byte slot and loop pointer/count registers differ; condition and ratio operand order match. |
 | 0x10002d10 | 90.20 raw / 100* eff | `PLANE::HandleCommand2000` | only temp register choice in `switch` case bodies (`mov ecx,[ecx]` vs `mov edx,[ecx]`); effective 100*. |

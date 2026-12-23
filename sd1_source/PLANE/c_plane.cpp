@@ -328,24 +328,22 @@ int PLANE::BuildTargeters(int id, int *out)
     if (out)
         *out = 0;
     int recordCount = m_count;
-    if (recordCount <= 0)
-        return 0;
     int matchIndex = 0;
-    PLANE_RECORD *scanRecord = m_records;
-    while (scanRecord->m_id != id)
+    PLANE_RECORD *record = m_records;
+    for (;; ++matchIndex, ++record)
     {
-        ++matchIndex;
-        ++scanRecord;
         if (matchIndex >= recordCount)
             return 0;
+        if (id == record->m_id)
+            break;
     }
     if (matchIndex < 0)
         return 0;
     int i = 0;
-    PLANE_RECORD *record = m_records;
-    for (;;)
+    record = m_records;
+    for (; i < m_count; ++i, ++record)
     {
-        if (record->m_id != id && IsHostile(id, record->m_id) && record->m_order == 5 && record->m_orderArg == id)
+        if (id != record->m_id && IsHostile(id, record->m_id) && record->m_order == 5 && record->m_orderArg == id)
         {
             m_records[matchIndex].m_targets[targetCount] = record->m_id;
             m_records[matchIndex].m_targets[targetCount + 1] = -1;
@@ -353,9 +351,6 @@ int PLANE::BuildTargeters(int id, int *out)
                 *out += record->m_ship->m_strength;
             ++targetCount;
         }
-        ++record;
-        if (++i >= m_count)
-            break;
     }
     return targetCount;
 }
