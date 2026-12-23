@@ -1,24 +1,27 @@
 # BALLISTIC - cannonball projectile entity
 
-Status: **IN PROGRESS** (2026-12-22). First pass done: **24/24** catalogued
+Status: **IN PROGRESS** (2026-12-23). First pass done: **24/24** catalogued
 module bodies implemented and matched, `datacmp` 2 variables / 0 issues
 (`g_textures`, `g_resource` both MATCH), `verexp` empty, all four vtables
 100%, Rich `LIB-DIFF` (five module objects match), PE audit clean in the module
-range. Twenty-two rows are exact (plus the four vtables); the two open rows
-are compiler stack/scheduling/register tie-breaks (`BALLISTIC::ProcessMessage`
-65.81, `BALLISTIC::Execute` 71.78), with every reference call, field store,
-constant and branch present. `BALLISTIC::Realize` and
-`BALLISTIC_CLOUD::BALLISTIC_CLOUD` are exact (100.00).
+range. Twenty-three rows are exact (plus the four vtables); the one open row is
+the compiler stack/scheduling/register tie-break in
+`BALLISTIC::ProcessMessage` (65.81), with every reference call, field store,
+constant and branch present. `BALLISTIC::Execute`, `BALLISTIC::Realize` and
+`BALLISTIC_CLOUD::BALLISTIC_CLOUD` are exact (100.00). `BALLISTIC::Execute`
+uses the shared `CVECTOR` operators for the position/collision/normal vectors,
+`out = normal` for the trace output update, and a direct `m_maxRange` numerator
+in the range clamp.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.40%**, Progress **97.40%**, Implemented 24/24 (raw sum 23.375892, effective sum 23.375892; 2 rows below 100) |
+| `reccmp --nolib` | Accuracy **98.58%**, Progress **98.58%**, Implemented 24/24 (raw sum 23.658135, effective sum 23.658135; 1 row below 100) |
 | `datacmp --all` | 2 variables, 0 issues (`g_textures` MATCH, `g_resource` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% (`0x10007098`, `0x100070c4`, `0x100070e8`, `0x100070fc`) |
-| `.text` | ref `0x578c`, accepted/analysis `0x56e0` (0xac short; accepted and analysis equal) |
+| `.text` | ref `0x578c`, accepted/analysis `0x5730` (0x5c short; accepted and analysis equal) |
 | `.rdata` | ref `0x8e2`, accepted `0x8e2` (same size), analysis `0x902` (debug-directory shift) |
 | `.data` | ref `0xdf8`, accepted/analysis `0xdc0` (0x38 short; module string block matches bytes and order) |
 | `.reloc` | ref `0x676`, ours `0x62c` (0x4a short) |
@@ -276,19 +279,8 @@ C2 12.00.8447, LINK 6.00.8447, RTM `VC98\LIB`, `/ML /GX-`; target flags
    computing the same operations and operands. No reference call, store or
    branch lacks a counterpart; this is a scheduling/register/stack-slot
    residue, not missing behaviour.
-2. **`BALLISTIC::Execute` 71.78 (961-byte reference body).** After moving the
-   ground/flight branch to the reference layout and transcribing the collision
-   temporaries/normal form, the row rose 54.00 -> 71.78. All statements,
-   calls, events, field stores and branches are present; the remaining gap is
-   stack slot layout (our frame `0x4c` vs reference `0x5c`; reference keeps
-   four extra local slots for collision/normal temporaries), register roles
-   (`ebx`/`edi`/`eax`) and FPU/store scheduling in the collision/event block.
-   The event argument list (fixed args, `hitFlag`, three collision doubles,
-   `hitParam`, two `0.0` doubles, three normal doubles, `m_16C`, `m_id`,
-   `double m_198`) and the ground `"ff"`/fountain cleanup path match the
-   reference. No missing call, store or handler.
-3. **Diagnostics outside acceptance.** `.text` is `0x56e0` against reference
-   `0x578c` (0xac short), `.reloc` `0x62c` against `0x676`, and `.data`
+2. **Diagnostics outside acceptance.** `.text` is `0x5730` against reference
+   `0x578c` (0x5c short), `.reloc` `0x62c` against `0x676`, and `.data`
    `0xdc0` against `0xdf8`; `.rdata` accepted size matches (`0x8e2`). The
    `LIB-DIFF` Rich closure (missing product 12 build 7291 object and fewer CRT
    objects) is the usual library-closure residue; all five module objects
@@ -324,7 +316,7 @@ ProcessMessage jump table, not a body.
 The reference's discarded closure member(s) `__allmul` (`llmul.obj`), `__stricmp` (`stricmp.obj`) were missing from our
 `.text`. `tools/recon/targets.json` now passes the corresponding
 `/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
-changing module code. `.text` is now `0x56e0` accepted/analysis vs ref
+changing module code. `.text` is now `0x5730` accepted/analysis vs ref
 `0x578c`; the missing-member scan reports no reference code member absent from
 ours; imports are unchanged.
 ICF folded survivor names shifted with the new library members; catalogue marker 0x10001070 `?ProcessMessage@Entity` -> `?LoadState@Entity`; reccmp row counts/accuracy and vtable match are restored.

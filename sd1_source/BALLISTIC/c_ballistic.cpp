@@ -4,6 +4,7 @@
 #include <math.h>
 #include <string.h>
 #include "BALLISTIC.h"
+#include "cvector.h"
 #include "message_cursor.h"
 
 static long g_textures[6] = {-1, -1, -1, -1, -1, -1};
@@ -249,15 +250,15 @@ dword BALLISTIC::Execute(dword delta)
     if (horizontalDistance > m_maxRange)
     {
         horizontalDistance = m_maxRange;
-        m_flightTime = horizontalDistance / m_horizontalSpeed;
+        m_flightTime = m_maxRange / m_horizontalSpeed;
     }
 
-    VEC3_UNION oldPos;
+    CVECTOR oldPos;
     oldPos.x = m_value[0];
     oldPos.y = m_value[1];
     oldPos.z = m_value[2];
 
-    VEC3_UNION pos;
+    CVECTOR pos;
     pos.x = horizontalDistance * m_yawSin + m_startX;
     float gravityTime = m_halfGravity * m_flightTime;
     float verticalVelocity = gravityTime + m_verticalSpeed;
@@ -267,42 +268,29 @@ dword BALLISTIC::Execute(dword delta)
     dword hitId;
     dword hitFlag;
     dword hitParam;
-    float out[3];
+    CVECTOR out;
     dword info[2];
     info[0] = m_traceFilter;
     info[1] = 0xFFFFFFFF;
 
-    float traceFraction = m_service->TraceModel((dword)oldPos.f, (dword)pos.f, (dword)&hitId, (dword)&hitFlag,
-                                                (dword)&hitParam, (dword)out, 0x1B, (dword)info);
+    float traceFraction = m_service->TraceModel((dword)oldPos.v, (dword)pos.v, (dword)&hitId, (dword)&hitFlag,
+                                                (dword)&hitParam, (dword)&out, 0x1B, (dword)info);
     if (traceFraction <= 1.0f)
     {
         BALLISTIC_ENTITY *hit = (BALLISTIC_ENTITY *)m_api->GetEntity(hitId);
         if (hit && (hit->m_flags & 0x40))
             hitFlag = 0xFFFFFFFF;
 
-        float dy = pos.y - oldPos.y;
-        float dz = pos.z - oldPos.z;
-        float sy = dy * traceFraction;
-        float sz = dz * traceFraction;
-        float colX = (pos.x - oldPos.x) * traceFraction + oldPos.x;
-        float colY = sy + oldPos.y;
-        float colZ = sz + oldPos.z;
-
-        float nx = oldPos.x - pos.x;
-        float ny = oldPos.y - pos.y;
-        float nz = oldPos.z - pos.z;
-        float normalLength = (float)sqrt(nz * nz + ny * ny + nx * nx);
-        float normalX = nx / normalLength;
-        float normalY = ny / normalLength;
-        float normalZ = nz / normalLength;
-        out[0] = normalX;
-        out[1] = normalY;
-        out[2] = normalZ;
+        CVECTOR col = (pos - oldPos) * traceFraction + oldPos;
+        CVECTOR normal = oldPos - pos;
+        float normalLength = (float)sqrt(normal.z * normal.z + normal.y * normal.y + normal.x * normal.x);
+        normal = normal / normalLength;
+        out = normal;
 
         dword result =
-            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 25, hitId, m_id, (char *)"l_fff_l_ff_fff_l_lf", hitFlag, (double)colX,
-                                          (double)colY, (double)colZ, hitParam, 0.0, 0.0, (double)normalX,
-                                          (double)normalY, (double)normalZ, m_projectileKind, m_id, (double)m_damage);
+            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 25, hitId, m_id, (char *)"l_fff_l_ff_fff_l_lf", hitFlag, (double)col.x,
+                                          (double)col.y, (double)col.z, hitParam, 0.0, 0.0, (double)normal.x,
+                                          (double)normal.y, (double)normal.z, m_projectileKind, m_id, (double)m_damage);
         if (!result)
         {
             m_handle = -1;
