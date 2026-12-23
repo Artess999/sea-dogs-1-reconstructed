@@ -192,10 +192,7 @@ float CBOARDING_ACTOR::GetActionDuration()
 {
     if (m_currentAction == -1)
         return 0.0f;
-    float duration = m_actions[m_currentAction].end - m_actions[m_currentAction].start;
-    if (duration < 0.0f)
-        duration = -duration;
-    return duration;
+    return (float)fabs(m_actions[m_currentAction].end - m_actions[m_currentAction].start);
 }
 
 float CBOARDING_ACTOR::GetActionPos()
