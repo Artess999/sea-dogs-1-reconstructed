@@ -60,8 +60,8 @@ disassembly. The module's own code is `0x10001000..0x10001962`; `0x10001970` is
 | 0x100016d0 | `SetFloat(index, value)` | `?SetFloat@COORDINATOR@@UAEKHM@Z` | 100 |
 | 0x10001710 | `GetInt(index)` | `?GetInt@COORDINATOR@@UAEKH@Z` | 100 |
 | 0x10001730 | `SetInt(index, value)` | `?SetInt@COORDINATOR@@UAEKHK@Z` | 100 |
-| 0x10001770 | `GetVec3(index, out)` | `?GetVec3@COORDINATOR@@UAEKHPAUVEC3_UNION@@@Z` | 100 |
-| 0x100017b0 | `SetVec3(index, in)` | `?SetVec3@COORDINATOR@@UAEKHPBUVEC3_UNION@@@Z` | 100 |
+| 0x10001770 | `GetVec3(index, out)` | `?GetVec3@COORDINATOR@@UAEKHPAUCVECTOR@@@Z` | 100 |
+| 0x100017b0 | `SetVec3(index, in)` | `?SetVec3@COORDINATOR@@UAEKHPBUCVECTOR@@@Z` | 100 |
 | 0x10001810 | `GetData()` — returns `&m_ints` | `?GetData@COORDINATOR@@UAEPAKXZ` | 100 |
 | 0x10001820 | `UpdateWeather()` — rain/l_flare/tornado/lightning (323 B) | `?UpdateWeather@COORDINATOR@@QAEXXZ` | 100 |
 
@@ -90,7 +90,7 @@ both rows are 100. `COORDINATOR` slot 0 destructor at `0x1000814c`; slots
 +0x08C  SERVICE * m_service  context 2 (renderer), v59(v50(2))
 +0x090  dword m_ints[32]     +0x090 .. +0x10F, zeroed by ctor
 +0x110  float m_floats[32]   +0x110 .. +0x18F, zeroed; [0]=1.0f, [5]=9.8f
-+0x190  VEC3 m_vecs[32]      +0x190 .. +0x30F, zeroed (12 bytes each)
++0x190  CVECTOR m_vecs[32]      +0x190 .. +0x30F, zeroed (12 bytes each)
 +0x310  byte * m_texbuf      new byte[0x10000] (64K palette bytes)
 +0x314  long m_314           mesh-node handle (v38/v39/v40), init -1
 +0x318  long m_318           "rain" child entity handle, init -1
@@ -260,3 +260,6 @@ node `+0x30`), `m_vecs[0]` (`+0x190` colour), `m_vecs[1]` (`+0x19C` position),
    `0x72e` and `.text` is `0x6942` against `0x6952`, the 16-byte difference
    coming from the scheduler/layout of `Realize`/`f5` (same instructions and
    no missing body).
+
+- The coordinator vector store and GetVec3/SetVec3 contract use the original
+  common `CVECTOR` (`COMMON_H/cvector.h`); annotated symbols carry `UCVECTOR`.
