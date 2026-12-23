@@ -1988,8 +1988,18 @@ VAPI_DISPATCH_OBJECT *g_dispatch;
 MAP_UI_MANAGER g_uiManager;
 // GLOBAL: MAP 0x100207C8
 int g_savedCursorMode;
+// GLOBAL: MAP 0x100207D0
+int g_cursorTex[9];
 // GLOBAL: MAP 0x10020810
 WorldData g_worldData;
+// GLOBAL: MAP 0x10054094
+int g_cursorOffsetX;
+// GLOBAL: MAP 0x10054098
+int g_cursorOffsetY;
+// GLOBAL: MAP 0x10055544
+int g_cursorIndex;
+// GLOBAL: MAP 0x100555F4
+int g_screenSurface;
 // GLOBAL: MAP 0x10055548
 float g_uiScaleX;
 // GLOBAL: MAP 0x1005558C

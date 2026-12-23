@@ -508,3 +508,23 @@ for `g_empty1` (the 4-byte zero buffer immediately before `g_empty2` at
 `?GetKey@MAP_PATH@@QAEXPBD0PAD@Z` confirms `void __thiscall
 MAP_PATH::GetKey(const char *, const char *, char *)`; no reference string
 mentions `GetKey`, so the parameter names are kept.
+
+## MAP::Realize functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x1000A3A0` (`0x1000A3A0..0x1000A412`, 114 bytes) confirms the
+complete body: `MapGetCursor(&pt)`, then when `g_player` is non-null
+`g_uiManager.UiUpdate()`, `MapBlitImage(-2, g_screenSurface, 0, 0, 0)`, and
+`MapBlitImage(-2, g_cursorTex[g_cursorIndex], g_cursorOffsetX + pt.x,
+g_cursorOffsetY + pt.y, 1)`; return 1. The source already matched the
+instruction stream; the 83.33% score came from five unmarked data operands
+(`<OFFSET#>`): adding `GLOBAL` markers for `g_cursorTex` (`0x100207D0`),
+`g_cursorOffsetX` (`0x10054094`), `g_cursorOffsetY` (`0x10054098`),
+`g_cursorIndex` (`0x10055544`) and `g_screenSurface` (`0x100555F4`) resolves
+them and the row is now 100.00%. Datacmp also showed the reference's
+`g_screenSurface` is an uninitialized (zero) BSS word while the source
+initialized it to -1; changed it to 0 (reference `MAP::Init` still assigns -1
+at runtime), and `datacmp` is 0 issues (689 variables). Naming recheck: the
+canonical decorated symbol `?Realize@MAP@@UAEJKJ@Z` confirms
+`long __thiscall MAP::Realize(dword, long)`; no reference string mentions this
+method under another name, so the semantic name and placeholder parameters are
+kept (matching plan decision 12 for Entity slot 4).
