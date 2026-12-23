@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-16). First pass done: **40/40** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **50 variables / 0 issues**; `verexp` empty; all **6 vtables 100%**;
-PE structural audit clean in the module range. Thirty-one rows are exact;
-nine rows are open compiler codegen tie-breaks (register allocation,
+PE structural audit clean in the module range. Thirty-two rows are exact;
+eight rows are open compiler codegen tie-breaks (register allocation,
 stack-slot colouring, branch scheduling and inline expansion), with every
 reference call, branch, field offset, event and handler present.
 
@@ -12,18 +12,18 @@ reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.11%**, Progress **92.11%**, Implemented **100.00% (40 / 40)** |
-| exact rows | **31 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 9 open rows listed below |
+| `reccmp --nolib` | Accuracy **92.61%**, Progress **92.61%**, Implemented **100.00% (40 / 40)** |
+| exact rows | **32 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 8 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **50 variables, 0 issues** (all module globals/strings MATCH, including the dead shared parser format constants and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **6 tables, 100%**: `ISLAND_BASE` `0x100090c0`, `Entity` `0x100090ec`, `ISLAND` `0x10009110`, `ISLAND_IDF` `0x1000916c`, `ISLAND_FORT_TIME` `0x10009174`, `ISLAND_FORT_DATA` `0x10009178` |
-| `.text` | ref **`0x75ec`**, accepted/analysis **`0x75fa`** (+`0xe`; analysis parity equal) |
+| `.text` | ref **`0x75ec`**, accepted/analysis **`0x75ea`** (-2 bytes; analysis parity equal) |
 | `.rdata` | ref **`0xa7f`**, accepted **`0xa7f`** equal size (constants/vtable block at `0x100090c0..0x1000919b`; exact tables 100), analysis **`0xa8f`** (debug-directory shift) |
 | `.data` | ref virtual **`0x2418`**, accepted/analysis **`0x2338`**; module initialized block `0x1000a030..0x1000a20b` is byte-identical to the reference, including forward string order and dead format data; remaining size difference is CRT/library closure |
 | `.reloc` | ref **`0x90a`**, ours **`0x776`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`LIB-DIFF`** (ref-only `0x0c1c7b` product 12 build 7291 x1; count diffs `0x10000` 50/48, `0xa1fe8` 68/58, `0xe1c83` 16/14, `0x131f62` 7/5) |
 | target row | `tools/recon/targets.json`: `libs` `winmm.lib` (`timeGetTime`); cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`. `/Ob2` is reference-required: without it the `ISLAND_IDF`/`ISLAND_FORT_DATA` scalar deleting destructors are calls instead of inlined bodies (IDF scalar dtor 37.50 -> 100, vtable rows drop otherwise). `/Ow` is reference-required for scheduling (`ISLAND_IDF::LoadIndex` 97.44 -> 100, and it also improves `ISLAND::Init`, `LoadModels`, `FortYouCanEnter`, `FortAssault` without regressing any row) |
-| analysis parity | `.text 0x75fa bytes on both sides` (`build_debug_vc6.py --target ISLAND --skip-build`) |
+| analysis parity | `.text 0x75ea bytes on both sides` (`build_debug_vc6.py --target ISLAND --skip-build`) |
 | structure audit | module range `0x10001000..0x10003070`: only span `0x10002239` size 3 **padding** (gap after walked body); no `code`/`unclassified`, no strong structure-only start; all other spans are CRT/library at or above `0x10003070`; `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)`, 3 outside-IDA starts (0 strong), Ghidra 155 procedures / 155 same-start / 30 IDA-only / 0 Ghidra-only |
 
 ## Inventory and catalogue
@@ -87,7 +87,7 @@ markers.
 | 0x10002f00 | `ISLAND_FORT_TIME` scalar deleting dtor | `??_EISLAND_FORT_TIME@@UAEPAXI@Z` | 100 |
 | 0x10002f20 | `ISLAND_FORT_DATA` ctor (regions/values/links) | `??0ISLAND_FORT_DATA@@QAE@XZ` | 100 |
 | 0x10002fe0 | `ISLAND_FORT_DATA` scalar deleting dtor | `??_GISLAND_FORT_DATA@@UAEPAXI@Z` | 100 |
-| 0x10003010 | `ISLAND_FORT_DATA::GetSkill` | `?GetSkill@ISLAND_FORT_DATA@@QAEKH@Z` | 80.00 |
+| 0x10003010 | `ISLAND_FORT_DATA::GetSkill` | `?GetSkill@ISLAND_FORT_DATA@@QAEKH@Z` | 100 |
 | 0x100032b5 | CRT `_srand` body called from `ISLAND::Init` | `_srand` | 100 |
 
 ## Object and data layout
@@ -173,9 +173,6 @@ markers.
    and register selection (`ecx/eax` for constant 1/-1 vs zero) around the
    three `rep stosd` blocks and days constants; every byte layout field
    matches.
-9. **`ISLAND_FORT_DATA::GetSkill` 80.00**: signed clamp compiled as
-    `sets cl; dec ecx; and eax,ecx` instead of ref `sub; jns; xor eax,eax`;
-    same loop over six links and same 0x83c/+0x860 offsets.
 
 ## Audit
 

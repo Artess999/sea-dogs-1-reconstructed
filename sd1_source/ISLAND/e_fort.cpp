@@ -61,6 +61,6 @@ dword ISLAND_FORT_DATA::GetSkill(int index)
     }
     int result = (int)sum - (int)m_stats.m_penalty;
     if (result < 0)
-        return 0;
+        result = 0;
     return (dword)result;
 }
