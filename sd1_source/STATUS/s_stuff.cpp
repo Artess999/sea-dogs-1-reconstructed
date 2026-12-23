@@ -1128,15 +1128,12 @@ void __fastcall CSStuff::OfficerEditCallback(CEdit *edit, char *userData)
     char destination[1024];
     self->m_redraw = 1;
     int top = edit->m_rect.top;
-    int lineHeight = 0;
+    int lineHeight;
     g_uiFont->Measure(edit->m_fontName, edit->m_fontSize, 1, g_strSampleAbcd_1, 0, &lineHeight);
-    int lines = edit->m_lineCount;
-    if (lines > edit->m_visibleLines)
-        lines = edit->m_visibleLines;
-    int offset = (edit->m_rect.bottom - lineHeight * lines - top) >> 1;
+    int lines = edit->m_lineCount > edit->m_visibleLines ? edit->m_visibleLines : edit->m_lineCount;
+    int offset = (edit->m_rect.bottom - lineHeight * lines - edit->m_rect.top) >> 1;
     int lineIndex = edit->m_topLine;
-    int lineEnd = edit->m_topLine + edit->m_visibleLines;
-    while (lineIndex < lineEnd)
+    while (lineIndex < edit->m_topLine + edit->m_visibleLines)
     {
         if (lineIndex < edit->m_lineCount)
         {

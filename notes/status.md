@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **88.19%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **88.31%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **88.19%**, Progress **88.19%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 167 rows raw 100%, 74 rows below 100% |
+| `reccmp --nolib` | Accuracy **88.31%**, Progress **88.31%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 168 rows raw 100%, 73 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -623,6 +623,24 @@ Catalogue/name decisions checked against the reference PE and PDB:
   the field keys (`name`, `filename`, `upgrade_per_point`, `min_value`,
   `max_value`, `text`) anchor the existing semantic names. `datacmp` remains
   1078 variables / 0 issues, `verexp` empty, 12 vtables 100%.
+- **CSStuff::OfficerEditCallback (0x1000EBA0) exact and REA recheck
+  (2026-12-23):** row is now `100%`. REA IDA body confirms the no-SEH callback
+  body: `m_redraw = 1`, `Measure(..., g_strSampleAbcd_1, 0, &lineHeight)`,
+  `min(m_lineCount, m_visibleLines)` for the vertical offset, the direct
+  `edit->m_rect.top` term in the offset expression alongside the captured
+  `top` local used for `y`, and the loop bound recomputed as
+  `m_topLine + m_visibleLines` each iteration. Source-shape closure:
+  `int lineHeight;` stays uninitialized for `Measure`'s out-parameter, the
+  loop bound is no longer cached in a local (removes the extra frame slot,
+  restoring `sub esp, 0x40c`), and the line-count minimum is the ternary
+  `edit->m_lineCount > edit->m_visibleLines ? edit->m_visibleLines :
+  edit->m_lineCount`, which reproduces the reference `ecx`/`eax` allocation
+  and `jle`/`mov` sequence. No reference string names the callback or its
+  parameters; the canonical PDB symbol
+  `?OfficerEditCallback@CSStuff@@SIXPAVCEdit@@PAD@Z` anchors the signature and
+  semantic `edit`/`userData` names are retained. `datacmp` remains 1078
+  variables / 0 issues, `verexp` empty, `.text` parity `0x1b31a`; reccmp
+  `--nolib` Accuracy/Progress **88.31%**.
 - **Accepted first-pass bar:** functional identity + audit passed; reccmp
   accuracy closure (100.00%) is still open. Worktree note: `sd1_source/STATUS/`
   and `reccmp/annotations/STATUS.cpp` are new files; `tools/recon/targets.json`
