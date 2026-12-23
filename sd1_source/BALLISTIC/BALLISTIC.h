@@ -2,7 +2,7 @@
 #define _BALLISTIC_H_
 
 #include "d_types.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -70,7 +70,7 @@ public:
     float m_dx;              // +0x18
     float m_dy;              // +0x1C
     float m_dz;              // +0x20
-    VEC3_UNION m_points[4];  // +0x24 .. +0x53
+    CVECTOR m_points[4];     // +0x24 .. +0x53
     int m_frameParity;       // +0x54
 };
 

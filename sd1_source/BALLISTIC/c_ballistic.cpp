@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "vec3.h"
+#include "cvector.h"
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
@@ -358,7 +358,7 @@ long BALLISTIC::Realize(dword, long)
         float alpha = 0.028f;
         for (int i = 0; i < 4; ++i)
         {
-            VEC3_UNION *point = &m_trail.m_points[i];
+            CVECTOR *point = &m_trail.m_points[i];
             m_service->DrawGridSprite(point->x, point->y, point->z, alpha, m_effectTexture, 1.0f, 4, 4,
                                       m_trail.m_frameParity + i + 5);
             alpha -= 0.0056000003f;

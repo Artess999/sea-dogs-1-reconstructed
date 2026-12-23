@@ -121,7 +121,7 @@ three into a 21-slot super-table:
 
 `BALLISTIC_TRAIL` (0x58): `+0 vptr`, `+0x04 int m_accum`, `+0x08 int m_total`,
 `+0x0C/10/14 prev x/y/z`, `+0x18/1C/20 normalized delta`, `+0x24..0x50` four
-`VEC3_UNION` points (`m_points[4]`), `+0x54 int m_frameParity`.
+`CVECTOR` points (`m_points[4]`), `+0x54 int m_frameParity`.
 
 `BALLISTIC_CLOUD` (0xC0): four `BALLISTIC_CLOUD_RECORD` (0x30 each):
 `pos[3]` at `+0x00` and `matrix[9]` at `+0x0C` (the module draws only `pos`;
@@ -321,3 +321,6 @@ changing module code. `.text` is now `0x5730` accepted/analysis vs ref
 ours; imports are unchanged.
 ICF folded survivor names shifted with the new library members; catalogue marker 0x10001070 `?ProcessMessage@Entity` -> `?LoadState@Entity`; reccmp row counts/accuracy and vtable match are restored.
 
+
+- The trail points and local point pointer use the original common
+  `CVECTOR` (`COMMON_H/cvector.h`).
