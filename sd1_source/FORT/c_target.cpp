@@ -237,17 +237,14 @@ void FORT::ReleaseTargets(int index)
 {
     if (m_records[index].id < 0)
         return;
-    if (m_records[index].count <= 0)
-        return;
 
     int prevGroup = -1;
     FORT_POINT *points = 0;
     void *other = 0;
-    FORT_HIT *hit = &m_records[index].hits[0];
-    int i = 0;
-    do
+    for (int i = 0; i < m_records[index].count; ++i)
     {
-        if (hit->group != prevGroup)
+        FORT_HIT *hit = &m_records[index].hits[i];
+        if (prevGroup != hit->group)
         {
             FORT_TARGET_GROUP *obj =
                 (FORT_TARGET_GROUP *)m_meshService->GetTrack((dword)&points, (dword)&other, m_handle, hit->group);
@@ -259,7 +256,5 @@ void FORT::ReleaseTargets(int index)
         int point = hit->point;
         points[point].unk_14 = 0;
         points[point].unk_18 = 0;
-        ++hit;
-        ++i;
-    } while (i < m_records[index].count);
+    }
 }
