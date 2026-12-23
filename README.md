@@ -17,7 +17,7 @@ summary in `docs/INDEX.md`:
 | targets | 105 (104 DLLs + `ENGINE.exe`) |
 | closed | 29 (28 at 100.00% + `PLAYER`, closed structurally) |
 | in progress | 76 (first pass done, open residues) |
-| project Accuracy / Progress | 90.25% / 90.25% |
+| project Accuracy / Progress | 92.89% / 92.85% |
 
 Per-target evidence and residue notes live in `notes/<target>.md`; `plan.md`
 records the current phase and rules.
