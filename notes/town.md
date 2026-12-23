@@ -498,3 +498,32 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `TWN_SHIPYARD::UpdateWeaponDisplay` is now **100.00%**; re-measured TOWN
   Accuracy/Progress **87.03% / 87.03%**, Implemented 210/210, perfect function
   rows 132/210, `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%.
+
+## `TWN_CreateButton` exact match (2026-12-23)
+
+- REA/reccmp diff `0x10009880` showed the reconstruction was copied from the
+  shared UI framework with reference-incorrect local shapes: `colors[4]` (the
+  reference reserves five entries), a separate `styleFlags` local where the
+  reference masks the `style` argument in place, explicit `(double)` casts in
+  the `dx`/`dy` scaling expressions (producing `fimul` instead of the reference
+  `fild`/`fmul`/`fstp` sequence), an inverted caption branch layout, `rc.left`
+  before `rc.top`, and explicit `surfacePtr`/`colorPtr` pointer loops where the
+  reference uses the shared index-loop form.
+- Aligning the function with the already-exact RANSACK
+  `RansackCreateButton` shapes (five-entry color array, in-place `style` mask,
+  plain `dxValue * scale` / `dyValue * scale`, `strlen(...) > 1` caption
+  branch, `rc.top` before `rc.left`, `rc.bottom = rc.bottom + 1` before the
+  `localRect` copies, `for (count = 0; count < 4; ++count)` loop using
+  `formatDesc->surfaces[count]`/`colors[count]`, and the cast-to-`int` suffix
+  loop condition) restored the reference instruction sequence.
+- The suffix-array end compare immediate resolved to the neighbouring string in
+  our PDB because the reference `.data` order has `g_requestedScreen`,
+  `g_faceImage` and `g_shipIndex` between `g_strButtonImageSuffixes` and
+  `g_strJonhGorynuch` (`0x1001c160..0x1001c16c`). Moving those three global
+  definitions into `z_strings.cpp` at their reference position makes the
+  array-end immediate resolve to `g_requestedScreen` on both sides and closes
+  the last operand mismatch.
+- `TWN_CreateButton` is now **100.00%**; re-measured TOWN Accuracy/Progress
+  **87.10% / 87.10%**, Implemented 210/210, perfect function rows 133/210,
+  `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%, `verexp`
+  empty, annotation lint clean.

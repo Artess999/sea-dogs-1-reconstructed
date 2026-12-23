@@ -385,6 +385,9 @@ char g_strAbcd_3[5] = "ABCD";
 char g_strFormatStr_13[3] = "%s";
 char g_strTartana[8] = "tartana";
 char g_strButtonImageSuffixes[4][20] = {"-nor", "-hi", "-down", "-dis"};
+dword g_requestedScreen = 0xFFFFFFFF;
+dword g_faceImage = 0xFFFFFFFF;
+dword g_shipIndex = 1;
 char g_strJonhGorynuch[14] = "Jonh Gorynuch";
 char g_frameLineNames[8][16] = {"up-line",      "down-line",     "left-line",      "right-line",
                                 "up-left-ugol", "up-right-ugol", "down-left-ugol", "down-right-ugol"};

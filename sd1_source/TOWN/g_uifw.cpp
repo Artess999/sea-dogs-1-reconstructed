@@ -493,14 +493,13 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
     int height;
     int dxValue;
     int dyValue;
-    int styleFlags;
     int image;
     int stateSurface;
     char Buffer[256];
     char fontName[256];
     char fileName[256];
     char savedCaption[256];
-    COLORREF colors[4];
+    COLORREF colors[5];
     RECT rc;
     RECT imageRect;
     RECT iconRect;
@@ -510,8 +509,6 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
     const char *rest;
     const char *suffix;
     dword *surfaceSlot;
-    COLORREF *colorPtr;
-    dword *surfacePtr;
     int count;
     int i;
     TWN_BUTTON *widget;
@@ -565,9 +562,9 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
                     *surfaceSlot = (dword)stateSurface;
                     TWN_BlitImage(stateSurface, image, 0, 0, 0);
                 }
-                suffix += 20;
                 ++surfaceSlot;
-            } while (suffix < g_strButtonImageSuffixes[0] + sizeof(g_strButtonImageSuffixes));
+                suffix += 20;
+            } while ((int)suffix < (int)(g_strButtonImageSuffixes[0] + sizeof(g_strButtonImageSuffixes)));
             g_api2d->GetSpriteRect(formatDesc->surfaces[0], &imageRect);
         }
     }
@@ -589,13 +586,13 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
         TWN_SplitToken(found, formatDesc->head.button.caption, g_buttonTextQuote);
         if (copyCaption2)
             strcpy(formatDesc->head.button.caption, savedCaption);
-        if (strlen(formatDesc->head.button.caption) <= 1)
-            sprintf(Buffer, g_strFormatStr_14, formatDesc->head.button.caption);
-        else
+        if (strlen(formatDesc->head.button.caption) > 1)
             sprintf(Buffer, g_strFormatASA, formatDesc->head.button.caption);
+        else
+            sprintf(Buffer, g_strFormatStr_14, formatDesc->head.button.caption);
         g_townFont->MeasureText(fontName, fontSize, 0, Buffer, &width, &height);
-        rc.left = 0;
         rc.top = 0;
+        rc.left = 0;
         rc.right = width;
         rc.bottom = height;
         if (formatDesc->type >= 0)
@@ -606,20 +603,20 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
         }
     }
 
-    styleFlags = style & 0xFFF7FFFF;
+    style &= 0xFFF7FFFF;
 
     found = TWN_FindToken(layout, g_strDx_3);
     if (found)
     {
         sscanf(found, g_strFormatInt_63, &dxValue);
-        rc.right = (LONG)((double)dxValue * (scaleFlag ? g_uiScaleX : 1.0f));
+        rc.right = (LONG)(dxValue * (scaleFlag ? g_uiScaleX : 1.0f));
     }
 
     found = TWN_FindToken(layout, g_strDy_3);
     if (found)
     {
         sscanf(found, g_strFormatInt_64, &dyValue);
-        rc.bottom = (LONG)((double)dyValue * (scaleFlag ? g_uiScaleY : 1.0f));
+        rc.bottom = (LONG)(dyValue * (scaleFlag ? g_uiScaleY : 1.0f));
     }
 
     found = TWN_FindToken(layout, g_strRun_2);
@@ -668,41 +665,36 @@ int __fastcall TWN_CreateButton(const char *app, const char *key, int surface, i
         rc = imageRect;
     TWN_LayoutPositions(layout, &rc, &formatDesc->x, &formatDesc->y);
 
+    rc.bottom = rc.bottom + 1;
     localRect.left = rc.left;
     localRect.top = rc.top;
     localRect.right = rc.right;
-    localRect.bottom = rc.bottom + 1;
-    rc.bottom = localRect.bottom;
+    localRect.bottom = rc.bottom;
     OffsetRect(&rc, formatDesc->x, formatDesc->y);
 
-    surfacePtr = &formatDesc->surfaces[0];
-    colorPtr = colors;
-    count = 4;
-    do
+    for (count = 0; count < 4; ++count)
     {
         if (!strlen(fileName))
         {
             stateSurface = TWN_CreateSurface(&localRect);
-            *surfacePtr = (dword)stateSurface;
+            formatDesc->surfaces[count] = (dword)stateSurface;
             TWN_BlitRects(stateSurface, surface, &localRect, &rc, 0);
         }
         if (strlen(formatDesc->head.button.caption))
         {
-            TWN_DrawText(
-                g_townFont, fontName, fontSize, (int)*surfacePtr, (int)((localRect.right - localRect.left) / 2),
-                (int)((localRect.bottom - localRect.top) / 2 + 1), 5, 0, *colorPtr, formatDesc->head.button.caption);
+            TWN_DrawText(g_townFont, fontName, fontSize, (int)formatDesc->surfaces[count],
+                         (int)((localRect.right - localRect.left) / 2),
+                         (int)((localRect.bottom - localRect.top) / 2 + 1), 5, 0, colors[count],
+                         formatDesc->head.button.caption);
         }
         if (formatDesc->type >= 0)
         {
-            TWN_FillRect((int)*surfacePtr, formatDesc->type, localRect.left, localRect.top, localRect.right,
-                         localRect.bottom, 0);
+            TWN_FillRect((int)formatDesc->surfaces[count], formatDesc->type, localRect.left, localRect.top,
+                         localRect.right, localRect.bottom, 0);
         }
-        ++colorPtr;
-        ++surfacePtr;
-        --count;
-    } while (count);
+    }
 
-    widget = r2d->CreateButton(id, &rc, styleFlags, widgetFlags, callback, owner);
+    widget = r2d->CreateButton(id, &rc, style, widgetFlags, callback, owner);
     formatDesc->widget = widget;
     buttonState = reinterpret_cast<UI_BUTTON_STATE *>(widget);
     for (i = 0; i < 4; ++i)
