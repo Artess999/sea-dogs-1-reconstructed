@@ -39,6 +39,6 @@ public:
 // 0x10008A20 button notification callback.
 int __fastcall MessageBoxButtonNotify(MenuButton *button, MessageBoxWindow *window);
 // 0x10008B40 EditText render callback.
-int __fastcall MessageBoxEditNotify(MenuTextPanel *edit, MessageBoxWindow *window);
+void __fastcall MessageBoxEditNotify(MenuTextPanel *edit, MessageBoxWindow *window);
 
 #endif

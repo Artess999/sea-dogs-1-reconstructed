@@ -308,14 +308,14 @@ int __fastcall MessageBoxButtonNotify(MenuButton *button, MessageBoxWindow *wind
 }
 
 // ref 0x10008B40
-int __fastcall MessageBoxEditNotify(MenuTextPanel *edit, MessageBoxWindow *window)
+void __fastcall MessageBoxEditNotify(MenuTextPanel *edit, MessageBoxWindow *window)
 {
     window->m_redraw = 1;
     DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &edit->m_rect, 0, 0, 0);
-    int lineHeight = 0;
+    int lineHeight;
     int top = edit->m_rect.top;
     g_menuFont->MeasureText(edit->m_fontName, edit->m_fontSize, 1, g_strAbcd_4, 0, &lineHeight);
-    int yOffset = (int)((edit->m_rect.bottom - edit->m_lineCount * lineHeight - top) * g_half);
+    int yOffset = (int)((edit->m_rect.bottom - edit->m_lineCount * lineHeight - edit->m_rect.top) * g_half);
     char Destination[256];
     for (int i = edit->m_topLine; i < edit->m_topLine + edit->m_visibleLines; ++i)
     {
@@ -330,5 +330,4 @@ int __fastcall MessageBoxEditNotify(MenuTextPanel *edit, MessageBoxWindow *windo
                          edit->m_color, g_strFormatStr_8, Destination);
         }
     }
-    return 0;
 }

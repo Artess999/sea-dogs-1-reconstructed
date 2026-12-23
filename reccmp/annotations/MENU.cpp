@@ -197,7 +197,7 @@
 // FUNCTION: MENU 0x10008a20 SYMBOL
 // ?MessageBoxButtonNotify@@YIHPAVMenuButton@@PAVMessageBoxWindow@@@Z
 // FUNCTION: MENU 0x10008b40 SYMBOL
-// ?MessageBoxEditNotify@@YIHPAVMenuTextPanel@@PAVMessageBoxWindow@@@Z
+// ?MessageBoxEditNotify@@YIXPAVMenuTextPanel@@PAVMessageBoxWindow@@@Z
 // FUNCTION: MENU 0x10008c90 SYMBOL
 // ??0OptionsWindow@@QAE@XZ
 // FUNCTION: MENU 0x10008dd0 SYMBOL
