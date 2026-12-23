@@ -1090,3 +1090,24 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `int __thiscall TWN_GAME_SHIP::FleetRemove(TWN_GAME_SHIP *)`. No reference
   TOWN DLL string mentions `FleetRemove` or `other`; the semantic parameter
   name is retained.
+
+## `TWN_FONT::GetFont` exact match (2026-12-23)
+
+- REA IDA/Ghidra disassembly `0x10010530` (602 bytes) confirms the
+  reconstruction already matched functionally; the 69.78% row was source-shape
+  residue. The reference uses the shared `MAP_FONT`/`RansackFont` form: the
+  config scale temp is declared first, height is `(int)(size * scale *
+  fontScale)` in float arithmetic, the cache scan tests `m_tail.fontCount`
+  directly, `_strlwr` is nested inside `_strcmpi`, and the glyph loop writes
+  `glyphs[ch].cx` linearly from the entry's glyph base.
+- The reference glyph fallback condition is the shared **unsigned** advance
+  test (`TWN_FONT_GLYPH::cx` is `unsigned int`, as in `MAP_FONT_GLYPH`): the
+  zero-width check compiles to `test eax,eax; mov [esi],eax; ja` and only
+  substitutes 5 when the width is zero.
+- `TWN_FONT::GetFont` is now **100.00%** and drops out of the method queue;
+  re-measured TOWN Accuracy/Progress **90.26% / 90.26%**, Implemented 210/210,
+  perfect function rows 157/210, annotation lint clean.
+- Naming recheck: decorated symbol `?GetFont@TWN_FONT@@QAEHPADH@Z` confirms
+  `int __thiscall TWN_FONT::GetFont(char *, int)`. No reference TOWN DLL string
+  mentions `TWN_FONT`, `GetFont`, or `faceName`; the canonical name is
+  retained.

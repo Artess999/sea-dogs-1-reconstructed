@@ -50,8 +50,8 @@ TWN_FONT::~TWN_FONT()
 
 int TWN_FONT::GetFont(char *faceName, int size)
 {
-    float fontScale = m_scale;
-    float configScale = 1.0f;
+    float fontScale = 1.0f;
+    float scale = m_scale;
     if (!faceName)
         return -1;
 
@@ -63,16 +63,15 @@ int TWN_FONT::GetFont(char *faceName, int size)
     TOWN_GAME_INFO *info = reinterpret_cast<TOWN_GAME_INFO *>(m_api->GetGameConfig());
     if (info)
     {
-        sscanf(m_path->GetKey(info->m_name, faceName), g_strFormatFontSpec, &configScale, &cWeight, &charsetFlag,
+        sscanf(m_path->GetKey(info->m_name, faceName), g_strFormatFontSpec, &fontScale, &cWeight, &charsetFlag,
                pszFaceName);
     }
 
-    int height = (int)((double)size * (double)fontScale * (double)configScale);
+    int height = (int)(size * scale * fontScale);
     int index = 0;
-    int count = m_tail.fontCount;
-    if (count > 0)
+    if (m_tail.fontCount > 0)
     {
-        for (; index < count; ++index)
+        for (; index < m_tail.fontCount; ++index)
         {
             if (m_fonts[index].height == height && _strcmpi(faceName, m_fonts[index].faceName) == 0)
                 return index;
@@ -85,8 +84,7 @@ int TWN_FONT::GetFont(char *faceName, int size)
     entry->height = height;
     strcpy(entry->faceName, faceName);
     entry->bold = 0;
-    char *lower = _strlwr(entry->faceName);
-    if (!_strcmpi(lower, g_strBoldFontName))
+    if (!_strcmpi(_strlwr(entry->faceName), g_strBoldFontName))
         entry->bold = 1;
 
     HGDIOBJ oldFont = SelectObject(m_hdc, entry->font);
@@ -97,20 +95,14 @@ int TWN_FONT::GetFont(char *faceName, int size)
     {
         letter[0] = (char)ch;
         GetTextExtentPoint32A(m_hdc, letter, 1, &sz);
-        int cx = sz.cx;
-        if (cx <= 0)
-            cx = 5;
-        if (ch < 251)
-            m_fonts[index].glyphs[ch].cx = cx;
-        else if (index < 195)
-            m_fonts[index + 1].wrap[ch - 251].cx = cx;
-        else
-            m_tail.wrap[ch - 251].cx = cx;
+        m_fonts[index].glyphs[ch].cx = sz.cx;
+        if (m_fonts[index].glyphs[ch].cx <= 0)
+            m_fonts[index].glyphs[ch].cx = 5;
     }
     m_fonts[index].glyphs[10].cx = 0;
     m_fonts[index].glyphs[13].cx = 0;
     SelectObject(m_hdc, oldFont);
-    m_tail.fontCount = count + 1;
+    m_tail.fontCount = m_tail.fontCount + 1;
     return index;
 }
 

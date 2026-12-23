@@ -416,7 +416,7 @@ public:
 
 struct TWN_FONT_GLYPH
 {
-    int cx;
+    unsigned int cx;
     int unk_04;
     int unk_08;
 };
