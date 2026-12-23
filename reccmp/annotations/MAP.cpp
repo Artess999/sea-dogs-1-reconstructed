@@ -2020,6 +2020,8 @@ MAP_PATH *g_path;
 VAPI *g_api;
 // GLOBAL: MAP 0x100559E4
 API2D *g_api2d;
+// GLOBAL: MAP 0x100559F4
+int g_pendingIslandOpen;
 // GLOBAL: MAP 0x10055A0C
 MAP_PLAYER *g_player;
 // GLOBAL: MAP 0x10055A44

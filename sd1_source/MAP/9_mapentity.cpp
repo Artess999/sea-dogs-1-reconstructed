@@ -362,11 +362,18 @@ long MAP::Realize(dword, long)
 
 dword MAP::ProcessMessage(dword msg, dword wParam, dword lParam)
 {
-    if ((msg == 0x100 || msg == 0x201 || msg == 0x204) && g_pendingIslandOpen)
+    switch (msg)
     {
-        g_api->SetupCursor((dword)g_savedCursorMode, 0);
-        g_pendingIslandOpen = 0;
-        g_dispatch->table->Send_Message(g_dispatch, 0xBBA, 5, 0, 0);
+        case 0x100:
+        case 0x201:
+        case 0x204:
+            if (g_pendingIslandOpen)
+            {
+                g_api->SetupCursor((dword)g_savedCursorMode, 0);
+                g_pendingIslandOpen = 0;
+                g_dispatch->table->Send_Message(g_dispatch, 0xBBA, 5, 0, 0);
+            }
+            break;
     }
     g_uiManager.UiDispatch((int)msg, (int)wParam, (int)lParam);
     return 1;
