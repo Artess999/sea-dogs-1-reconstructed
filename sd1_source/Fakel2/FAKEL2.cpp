@@ -29,20 +29,20 @@ dword FAKEL2_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword FAKEL2_BASE::SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5)
+dword FAKEL2_BASE::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
-    m_pos.bits[0] = value0;
-    m_pos.bits[1] = value1;
-    m_pos.bits[2] = value2;
-    m_angle.bits[0] = value3;
-    m_angle.bits[1] = value4;
-    m_angle.bits[2] = value5;
+    m_pos.x = value0;
+    m_pos.y = value1;
+    m_pos.z = value2;
+    m_angle.x = value3;
+    m_angle.y = value4;
+    m_angle.z = value5;
     return 1;
 }
 
 dword FAKEL2_BASE::SetValue(dword index, float value)
 {
-    m_pos.f[index] = value;
+    m_pos.v[index] = value;
     return 1;
 }
 
@@ -110,13 +110,13 @@ long FAKEL2::Realize(dword, long)
             target->m_view[10] * wz + target->m_view[6] * wy + target->m_view[2] * wx + target->m_view[14];
     }
 
-    FAKEL2_VEC3 pos;
+    CVECTOR pos;
     pos.x = m_pos.x;
     pos.y = m_pos.y + 0.125f - 0.02f;
     pos.z = m_pos.z;
 
     if (m_fireHandle >= 0)
-        m_effectService->SetSoundParam(m_fireHandle, 0, (dword)pos.f);
+        m_effectService->SetSoundParam(m_fireHandle, 0, (dword)pos.v);
 
     m_renderService->SetRenderState(0x0F, 0);
     m_renderService->SetRenderState(0x1B, 1);
@@ -132,7 +132,7 @@ long FAKEL2::Realize(dword, long)
 dword FAKEL2::ProcessMessage(LPBYTE pData)
 {
     MESSAGE_HEAD head;
-    FAKEL2_VEC3 pos;
+    CVECTOR pos;
     dword frameAux;
     long frameCount;
     long i;
@@ -145,7 +145,7 @@ dword FAKEL2::ProcessMessage(LPBYTE pData)
     if (head.type == 0x0E)
     {
         FAKEL2_FRAME *frame;
-        FAKEL2_VEC3 colour;
+        CVECTOR colour;
 
         unk_170 = 0.25f;
         unk_174 = 0.25f;
@@ -173,7 +173,7 @@ dword FAKEL2::ProcessMessage(LPBYTE pData)
             m_pos.y = frame->y;
             m_pos.z = frame->z;
 
-            pos = FAKEL2_VEC3(m_pos.x, m_pos.y, m_pos.z);
+            pos = CVECTOR(m_pos.x, m_pos.y, m_pos.z);
 
             m_spawnHandle = m_renderService->AddLight();
             if (m_spawnHandle >= 0)
@@ -194,7 +194,7 @@ dword FAKEL2::ProcessMessage(LPBYTE pData)
     m_angle.x = 0.0f;
     m_angle.z = 0.0f;
     m_angle.y = 1.0f;
-    m_fireHandle = m_effectService->PlaySoundByName("fire_fkl", (dword)pos.f, 1);
+    m_fireHandle = m_effectService->PlaySoundByName("fire_fkl", (dword)pos.v, 1);
     m_alive = 1;
     return 1;
 }

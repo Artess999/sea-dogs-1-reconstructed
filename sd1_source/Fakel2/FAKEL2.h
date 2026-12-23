@@ -2,6 +2,7 @@
 #define _FAKEL2_H_
 
 #include "d_types.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -13,33 +14,6 @@
 // then the texture/frame/handles clock at +0x158..+0x16C and the api/service
 // pair at +0x188..+0x193. The factory takes no argument:
 // ?CreateEntity@@YAPAVEntity@@XZ.
-struct FAKEL2_VEC3
-{
-    FAKEL2_VEC3()
-    {
-    }
-
-    FAKEL2_VEC3(float ax, float ay, float az)
-    {
-        x = ax;
-        y = ay;
-        z = az;
-    }
-
-    union
-    {
-        struct
-        {
-            float x;
-            float y;
-            float z;
-        };
-
-        float f[3];
-        dword bits[3];
-    };
-};
-
 // The frame record SERVICE::GetTrack fills: the position at +0x14, the frame name
 // at +0x24 and the 4x4 matrix at +0x54.
 struct FAKEL2_FRAME
@@ -60,9 +34,9 @@ struct FAKEL2_NODE
 {
     char pad_00[0x08];     // +0x00 .. +0x07
     dword m_kind;          // +0x08
-    FAKEL2_VEC3 m_pos;     // +0x0C
+    CVECTOR m_pos;         // +0x0C
     char pad_18[0x0C];     // +0x18 .. +0x23
-    FAKEL2_VEC3 m_colour;  // +0x24 r/g/b
+    CVECTOR m_colour;      // +0x24 r/g/b
     float m_scale;         // +0x30
     float m_exponent;      // +0x34
 };
@@ -86,7 +60,7 @@ public:
     virtual long Realize(dword, long);
     virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
+    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
     dword m_id;           // +0x004
     dword unk_08;         // +0x008
@@ -110,8 +84,8 @@ public:
     float m_radius;       // +0x134
     dword unk_138;        // +0x138
     dword unk_13C;        // +0x13C
-    FAKEL2_VEC3 m_pos;    // +0x140 .. +0x14B
-    FAKEL2_VEC3 m_angle;  // +0x14C .. +0x157
+    CVECTOR m_pos;        // +0x140 .. +0x14B
+    CVECTOR m_angle;      // +0x14C .. +0x157
 };
 
 class FAKEL2 : public FAKEL2_BASE

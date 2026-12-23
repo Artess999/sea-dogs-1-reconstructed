@@ -98,7 +98,7 @@ Vtables: **0x10006098** `FAKEL2_BASE` (11 slots), **0x100060c4** `Entity`
   the target flags VC6 expands the constant `strcmp` to a 4-byte `repe cmpsb`
   including the terminating NUL). A `found` flag breaks the loop; the found
   frame gives `m_pos` (`+0x14`), the frame matrix pointer (`+0x54`) and the
-  spawn position, with `pos = FAKEL2_VEC3(m_pos.x, m_pos.y, m_pos.z)`.
+  spawn position, with `pos = CVECTOR(m_pos.x, m_pos.y, m_pos.z)`.
   `SERVICE::v38()` then yields the spawn handle; `SERVICE::v40` on `m_renderService`
   resolves the node, which gets kind 2, `m_pos = pos`, `+0x34 = 2.0f`,
   `+0x30 = 0` and the colour `(1.0f, 0.46f, 0.3f)` at `+0x24` (`+0x34` is
@@ -128,11 +128,15 @@ None. All 17 function rows and all three vtables are raw exact at 100.00%.
   folds to a dword compare (`!memcmp(...)`) or materialises `sbb`/`test`; both
   diverge from the reference. The loop must be a `for (i = 0; i < count; ++i)`
   with a `bool found` break, not a `while (true)` bottom-tested loop.
-- **`FAKEL2_NODE` stores the position as `FAKEL2_VEC3 m_pos` at `+0x0C`.**
+- **All vector fields and locals use the original common `CVECTOR`**
+  (`COMMON_H/cvector.h`, 12-byte union of `x/y/z` and `float v[3]`); the
+  `FAKEL2_BASE::SetAllValues` parameters are `float` and direct `x/y/z` stores,
+  matching the reference six-dword layout.
+- **`FAKEL2_NODE` stores the position as `CVECTOR m_pos` at `+0x0C`.**
   `m_node->m_pos = pos;` produces the reference `lea ecx,[eax+0xC]` base split
   and three-word copy; separate `m_x`/`m_y`/`m_z` assignments generate direct
   member stores and lose that instruction. Constructing
-  `pos = FAKEL2_VEC3(m_pos.x, m_pos.y, m_pos.z)` (rather than `pos = m_pos`)
+  `pos = CVECTOR(m_pos.x, m_pos.y, m_pos.z)` (rather than `pos = m_pos`)
   reproduces the reference x87 `fld`/`fst`/`fstp` sequence, and `m_34` must be
   stored before `m_30` for the node-close schedule.
 - **`const float` is what keeps the transform in x87 registers.** With plain
