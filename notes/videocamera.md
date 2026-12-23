@@ -62,7 +62,7 @@ all five open rows.
   layout (`0x14c` ref vs `0x104` ours) and x87 spill/stack-slot colouring.
 - **`VideoCamera::ProcessMessage` 52.43 -> 59.28.** Restored the clean
   `MESSAGE_HEAD head = message->head;` copy, `m_1C0` copy from the payload
-  struct, `m_1B4 = VIDEO_VEC3(...)` constructor copy, and direct view-field
+  struct, `m_1B4 = CVECTOR(...)` constructor copy, and direct view-field
   locals; all 15 call sites, virtual slot counts and constants are exact.
   Remaining residue is frame size (`0x28` ref vs `0x2c` ours), payload cursor
   addressing and x87/stack-slot allocation.
@@ -81,9 +81,9 @@ all five open rows.
   not remove it, and `/Os` or `g off` changed frame/codegen more. Kept the
   clean local buffer; remaining differences are frame-relative stack
   operands and switch-handler block layout.
-- **`VideoCamera::Collide`**: examined `VIDEO_VEC3` edge/normal locals,
+- **`VideoCamera::Collide`**: examined `CVECTOR` edge/normal locals,
   function-scope shared float locals, local float arrays and explicit
-  product temporaries. A `VIDEO_VEC3 edgeA/edgeB` version matched the
+  product temporaries. A `CVECTOR edgeA/edgeB` version matched the
   reference float-slot frame layout (`edgeA` at `-0xc`, `edgeB` at `-0x18`,
   frame `0x28` vs ref `0x2c`), but VC6 `/Og` scalar-replaced the fields into
   x87 registers, whereas the reference spills four edge diffs and triangle
@@ -102,7 +102,7 @@ all five open rows.
   reproduces the reference EBP frame.
 - `ProcessMessage`: typed payload struct fields, inline `ux2/uy2/uz2`
   expressions, and removing the head struct copy were tested; the committed
-  combination (`MESSAGE_HEAD` copy + `VIDEO_VEC3` copy constructor + view
+  combination (`MESSAGE_HEAD` copy + `CVECTOR` copy constructor + view
   locals) scored highest (59.28).
 - `Frame`: declaration-order permutations (to match stack slots) showed the
   reference slots come from inline-asm operand homes (e.g. `src` local `-4`,
@@ -123,3 +123,6 @@ already-implemented HUD/AVI scalar deleting destructors (rows 100%);
 All `__access`/`__dosmaperr` and `_errno`/`__doserrno` annotations remain
 exact. Target flags in `tools/recon/targets.json` are unchanged; `plan.md`
 and `docs/INDEX.md` were not edited.
+
+- Camera position fields, `MoveTo` parameters/return and collision locals use
+  the original common `CVECTOR` (`COMMON_H/cvector.h`).

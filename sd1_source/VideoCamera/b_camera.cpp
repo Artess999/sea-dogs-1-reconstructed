@@ -136,8 +136,8 @@ dword VideoCamera::Init(void *api)
 
     m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
 
-    m_cameraPos = VIDEO_VEC3(0.0f, 0.0f, 0.0f);
-    m_savedCameraPos = VIDEO_VEC3(0.0f, 0.0f, 0.0f);
+    m_cameraPos = CVECTOR(0.0f, 0.0f, 0.0f);
+    m_savedCameraPos = CVECTOR(0.0f, 0.0f, 0.0f);
 
     m_flags = 0x15;
     unk_40 = 5;
@@ -544,15 +544,15 @@ dword VideoCamera::Execute(dword delta)
         float deltaZ = m_cameraPos.z - desiredZ;
         if ((float)sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ) <= 0.03f)
         {
-            VIDEO_VEC3 currentPos;
+            CVECTOR currentPos;
             currentPos.x = m_cameraPos.x;
             currentPos.y = m_cameraPos.y;
             currentPos.z = m_cameraPos.z;
-            VIDEO_VEC3 targetPos;
+            CVECTOR targetPos;
             targetPos.x = desiredX;
             targetPos.y = desiredY;
             targetPos.z = desiredZ;
-            VIDEO_VEC3 adjustedPos = MoveTo(currentPos, targetPos);
+            CVECTOR adjustedPos = MoveTo(currentPos, targetPos);
             desiredX = adjustedPos.x;
             desiredY = adjustedPos.y;
             desiredZ = adjustedPos.z;
@@ -565,15 +565,15 @@ dword VideoCamera::Execute(dword delta)
         float unitX = dirX / moveLength;
         float unitY = dirY / moveLength;
         float unitZ = dirZ / moveLength;
-        VIDEO_VEC3 currentPos;
+        CVECTOR currentPos;
         currentPos.x = m_cameraPos.x;
         currentPos.y = m_cameraPos.y;
         currentPos.z = m_cameraPos.z;
-        VIDEO_VEC3 candidatePos;
+        CVECTOR candidatePos;
         candidatePos.x = unitX * 0.03f + m_cameraPos.x;
         candidatePos.y = unitY * 0.03f + m_cameraPos.y;
         candidatePos.z = unitZ * 0.03f + m_cameraPos.z;
-        VIDEO_VEC3 movedPos = MoveTo(currentPos, candidatePos);
+        CVECTOR movedPos = MoveTo(currentPos, candidatePos);
         m_cameraPos.x = movedPos.x;
         m_cameraPos.y = movedPos.y;
         m_cameraPos.z = movedPos.z;
@@ -939,7 +939,7 @@ dword VideoCamera::ProcessMessage(LPBYTE pData)
             m_attached = 0;
             if (m_targetMarkerId > 0)
                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_targetMarkerId, -1, g_llMsg2, 0, 0);
-            m_savedCameraPos = VIDEO_VEC3(m_values.pos[0], m_values.pos[1], m_values.pos[2]);
+            m_savedCameraPos = CVECTOR(m_values.pos[0], m_values.pos[1], m_values.pos[2]);
             m_previousEntityId = -1;
 
             VIDEO_ENTITY *entity = (VIDEO_ENTITY *)m_api->GetEntity((dword)m_followEntityId);

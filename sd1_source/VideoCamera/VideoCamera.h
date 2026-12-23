@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <vfw.h>
 #include "d_types.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -11,23 +12,7 @@
 #include "api2d.h"
 #include "sound_api.h"
 
-struct VIDEO_VEC3
-{
-    float x;
-    float y;
-    float z;
 
-    VIDEO_VEC3()
-    {
-    }
-
-    VIDEO_VEC3(float xValue, float yValue, float zValue)
-    {
-        x = xValue;
-        y = yValue;
-        z = zValue;
-    }
-};
 
 // The 0x64-byte view descriptor passed to VAPI::v71.
 struct VIDEO_VIEW_DESC
@@ -219,7 +204,7 @@ public:
     virtual dword ProcessMessage(dword msg, dword wparam, dword lparam);
     virtual dword ProcessMessage(LPBYTE pData);
 
-    VIDEO_VEC3 MoveTo(VIDEO_VEC3 from, VIDEO_VEC3 to);
+    CVECTOR MoveTo(CVECTOR from, CVECTOR to);
     float Collide(dword handle, float **outVerts, dword **outIdx, float *point);
 
     float m_mouseSensitivity;   // +0x158
@@ -232,8 +217,8 @@ public:
     byte m_attached;            // +0x1AD
     char pad_1AE[2];            // +0x1AE .. +0x1AF
     float m_distanceOffset;     // +0x1B0
-    VIDEO_VEC3 m_savedCameraPos;  // +0x1B4 .. +0x1BF
-    VIDEO_VEC3 m_cameraPos;       // +0x1C0 .. +0x1CB
+    CVECTOR m_savedCameraPos;   // +0x1B4 .. +0x1BF
+    CVECTOR m_cameraPos;        // +0x1C0 .. +0x1CB
     long m_targetMarkerId;        // +0x1CC
     float m_collisionOffset;      // +0x1D0
     float m_zoom;                 // +0x1D4

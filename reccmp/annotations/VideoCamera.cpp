@@ -40,7 +40,7 @@
 // FUNCTION: VideoCamera 0x10002f90 SYMBOL
 // ?ProcessMessage@VideoCamera@@UAEKPAE@Z
 // FUNCTION: VideoCamera 0x10003490 SYMBOL
-// ?MoveTo@VideoCamera@@QAE?AUVIDEO_VEC3@@U2@0@Z
+// ?MoveTo@VideoCamera@@QAE?AUCVECTOR@@U2@0@Z
 // FUNCTION: VideoCamera 0x100034b0 SYMBOL
 // ?Collide@VideoCamera@@QAEMKPAPAMPAPAKPAM@Z
 // FUNCTION: VideoCamera 0x10003750 SYMBOL

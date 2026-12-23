@@ -49,7 +49,7 @@ dword VIDEO_BASE::SetAllValues(dword value0, dword value1, dword value2, dword v
     return 1;
 }
 
-VIDEO_VEC3 VideoCamera::MoveTo(VIDEO_VEC3 from, VIDEO_VEC3 to)
+CVECTOR VideoCamera::MoveTo(CVECTOR from, CVECTOR to)
 {
     return to;
 }
