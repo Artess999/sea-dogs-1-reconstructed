@@ -248,43 +248,35 @@ void MAP_FONT::ClipBlit(int surface, RECT *sourceRect, RECT *destRect)
         return;
     RECT bounds;
     m_api2d->GetSpriteRect(surface, &bounds);
-    int destBottom = destRect->bottom;
     int destLeft = destRect->left;
-    int destWidth = destRect->right - destRect->left;
     int destTop = destRect->top;
-    int destHeight = destBottom - destTop;
+    int destWidth = destRect->right - destRect->left;
+    int destHeight = destRect->bottom - destRect->top;
     int sourceRight = sourceRect->right;
     int sourceLeft = sourceRect->left;
-    double scaleX = (double)destWidth / (double)(sourceRight - sourceLeft);
-    int sourceBottom = sourceRect->bottom;
-    int savedDestLeft = destLeft;
+    float scaleX = (float)destWidth / (float)(sourceRight - sourceLeft);
     int sourceTop = sourceRect->top;
+    int sourceBottom = sourceRect->bottom;
     float scaleY = (float)destHeight / (float)(sourceBottom - sourceTop);
     if (destLeft < 0)
     {
         destRect->left = 0;
-        long clippedSourceLeft = (long)((double)sourceLeft - (double)destLeft * scaleX);
-        destLeft = savedDestLeft;
-        sourceRect->left = clippedSourceLeft;
+        sourceRect->left = (long)(sourceLeft - destLeft * scaleX);
     }
     if (destTop < 0)
     {
         destRect->top = 0;
-        long clippedSourceTop = (long)((double)sourceTop - (double)destTop * scaleY);
-        destLeft = savedDestLeft;
-        sourceRect->top = clippedSourceTop;
+        sourceRect->top = (long)(sourceTop - destTop * scaleY);
     }
     if (destWidth + destLeft > bounds.right)
     {
-        int rightTrim = destWidth - bounds.right;
         destRect->right = bounds.right;
-        sourceRect->right = (long)((double)sourceRight - (double)(destLeft + rightTrim) * scaleX);
+        sourceRect->right = (long)(sourceRight - (destLeft + destWidth - bounds.right) * scaleX);
     }
     if (destTop + destHeight > bounds.bottom)
     {
-        int bottomTrim = destHeight - bounds.bottom;
         destRect->bottom = bounds.bottom;
-        sourceRect->bottom = (long)((double)sourceBottom - (double)(destTop + bottomTrim) * scaleY);
+        sourceRect->bottom = (long)(sourceBottom - (destTop + destHeight - bounds.bottom) * scaleY);
     }
 }
 
