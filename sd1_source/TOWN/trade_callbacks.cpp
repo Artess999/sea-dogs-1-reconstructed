@@ -99,27 +99,7 @@ void __fastcall TwnTradeButtonNotify(TWN_BUTTON *button, TWN_TRADE *trade)
             trade->m_slotPrevShip.widget->SetActive(1);
             break;
         case 1:
-            if (trade->m_tradeMode >= 0)
-            {
-                trade->m_slotBCancel.widget->SetActive(0);
-                trade->m_slotBuy.widget->SetActive(1);
-                trade->m_slotAll.widget->SetActive(0);
-                int row = trade->m_selectedRow;
-                int quantity = trade->m_quantity;
-                int totalSum = trade->m_totalSum;
-                trade->m_tradeMode = -1;
-                trade->DrawRowAdjust(row, quantity);
-                TradeShip540()->cargo[row] -= quantity;
-                *TradeGoldPtr() += totalSum;
-                trade->m_totalSum = 0;
-                trade->m_unitPrice = 0;
-                unsigned short wordQuantity = static_cast<unsigned short>(quantity);
-                trade->m_quantity = 0;
-                TradeRegion528()->stock[row] = static_cast<unsigned short>(TradeRegion528()->stock[row] + wordQuantity);
-                PlayTradeSound(g_strSell_2);
-                trade->ResetTradeMode(0);
-            }
-            else
+            if (trade->m_tradeMode < 0)
             {
                 trade->m_slotBuy.widget->SetActive(0);
                 trade->m_slotBCancel.widget->SetActive(1);
@@ -127,35 +107,47 @@ void __fastcall TwnTradeButtonNotify(TWN_BUTTON *button, TWN_TRADE *trade)
                 trade->m_tradeMode = 1;
                 trade->ResetTradeMode(1);
             }
-            break;
-        case 2:
-            if (trade->m_tradeMode >= 0)
+            else
             {
-                trade->m_slotSCancel.widget->SetActive(0);
-                trade->m_slotSell.widget->SetActive(1);
+                trade->m_slotBCancel.widget->SetActive(0);
+                trade->m_slotBuy.widget->SetActive(1);
                 trade->m_slotAll.widget->SetActive(0);
-                int row = trade->m_selectedRow;
-                int quantity = trade->m_quantity;
-                int totalSum = trade->m_totalSum;
                 trade->m_tradeMode = -1;
-                trade->DrawRowAdjust(row, quantity);
-                TradeShip540()->cargo[row] += quantity;
-                *TradeGoldPtr() += totalSum;
+                trade->DrawRowAdjust(trade->m_selectedRow, trade->m_quantity);
+                TradeShip540()->cargo[trade->m_selectedRow] -= trade->m_quantity;
+                *TradeGoldPtr() += trade->m_totalSum;
                 trade->m_totalSum = 0;
                 trade->m_unitPrice = 0;
-                unsigned short wordQuantity = static_cast<unsigned short>(quantity);
+                TradeRegion528()->stock[trade->m_selectedRow] += static_cast<unsigned short>(trade->m_quantity);
                 trade->m_quantity = 0;
-                TradeRegion528()->stock[row] = static_cast<unsigned short>(TradeRegion528()->stock[row] - wordQuantity);
-                PlayTradeSound(g_strBuy_3);
+                PlayTradeSound(g_strSell_2);
                 trade->ResetTradeMode(0);
             }
-            else
+            break;
+        case 2:
+            if (trade->m_tradeMode < 0)
             {
                 trade->m_slotSell.widget->SetActive(0);
                 trade->m_slotAll.widget->SetActive(1);
                 trade->m_slotSCancel.widget->SetActive(1);
                 trade->m_tradeMode = 0;
                 trade->ResetTradeMode(1);
+            }
+            else
+            {
+                trade->m_slotSCancel.widget->SetActive(0);
+                trade->m_slotSell.widget->SetActive(1);
+                trade->m_slotAll.widget->SetActive(0);
+                trade->m_tradeMode = -1;
+                trade->DrawRowAdjust(trade->m_selectedRow, trade->m_quantity);
+                TradeShip540()->cargo[trade->m_selectedRow] += trade->m_quantity;
+                *TradeGoldPtr() += trade->m_totalSum;
+                trade->m_totalSum = 0;
+                trade->m_unitPrice = 0;
+                TradeRegion528()->stock[trade->m_selectedRow] -= static_cast<unsigned short>(trade->m_quantity);
+                trade->m_quantity = 0;
+                PlayTradeSound(g_strBuy_3);
+                trade->ResetTradeMode(0);
             }
             break;
         case 3:

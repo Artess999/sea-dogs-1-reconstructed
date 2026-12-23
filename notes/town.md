@@ -65,12 +65,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1864a bytes on both sides` |
-| reccmp Accuracy | **88.95%** |
-| reccmp Progress | **88.95%** |
+| `build_debug_vc6.py` `.text` parity | `0x185aa bytes on both sides` |
+| reccmp Accuracy | **91.13%** |
+| reccmp Progress | **91.13%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 150 of 210 (60 rows below 100%, 46 below 70%) |
+| perfect function rows | 162 of 210 (48 rows below 100%, 39 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **861 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -171,8 +171,8 @@ the four switch-table blocks and the `0x1000e716` interior split above.
 ## Remaining residues
 
 All 210 reference functions are implemented and paired (`Implemented 210/210`);
-the remaining accuracy gap is instruction-level codegen (148 rows exact, 46
-rows below 70%, 16 between 70% and 100%). No row is missing a body, handler or
+the remaining accuracy gap is instruction-level codegen (162 rows exact, 39
+rows below 70%, 9 between 70% and 100%). No row is missing a body, handler or
 statement: every low row was checked against its reference diff. The residue
 classes are:
 
@@ -191,7 +191,7 @@ classes are:
    blocks/registers.
 3. **Trade/shipyard source shape and x87 codegen**: trade callbacks now live
    in `trade_callbacks.cpp` (`TwnTradeEditNotify` 100%, `TwnTradeTextDraw`
-   100%, `TwnTradeButtonNotify` 67.86%); shipyard callbacks were rewritten to
+   100%, `TwnTradeButtonNotify` 100%); shipyard callbacks were rewritten to
    match the reference switch-case order and cached-rect loop shape
    (`TwnShipyardEditNotify` 93.95%, `TwnShipyardEditBuyNotify` 100.00%,
    `TwnShipyardSumNotify` 100%, `TwnShipyardButtonNotify` 68.26%).
@@ -228,9 +228,9 @@ Rows below 70% (all verified as above):
 | 0x10006830 | `TWN_SHIPYARD::MouseMove` | 51.49% |
 | 0x1000c9b0 | `TWN_TRADE::Input` | 52.57% |
 | 0x10002220 | `TWN_GAME_SHIP::UpdateExperience` | 53.40% |
-| 0x1000f900 | `TWN_2D::AttachEditBoxButtons` | 54.03% |
 | 0x10002400 | `TWN_GAME_SHIP::GetSkill` | 55.88% |
 | 0x1000cdb0 | `TWN_TRADE::ChangeQuantity` | 55.94% |
+| 0x1000f900 | `TWN_2D::AttachEditBoxButtons` | 56.45% |
 | 0x10006940 | `TWN_SHIPYARD::Input` | 56.92% |
 | 0x10002380 | `TWN_GAME_SHIP::FleetAssign` | 57.50% |
 | 0x1000eac0 | `TWN_PATH::ResolveTemplate` | 58.06% |
@@ -248,13 +248,7 @@ Rows below 70% (all verified as above):
 | 0x1000db10 | `TWN_BUTTON::Process` | 66.28% |
 | 0x1000d9d0 | `TWN_BUTTON::Setup` | 66.67% |
 | 0x10010790 | `TWN_DrawText` | 66.77% |
-| 0x1000cfc0 | `TwnTradeButtonNotify` | 67.86% |
-| 0x1000e4f0 | `TWN_TEXTPANEL::HandleKey` | 68.16% |
 | 0x10006fa0 | `TWN_ShipyardButtonNotify` | 68.26% |
-| 0x1000c7f0 | `TWN_TRADE::MouseMove` | 69.04% |
-| 0x1000d820 | `TWN_CONTROL::TWN_CONTROL` | 69.57% |
-| 0x10010280 | `TWN_FONT::ClipBlit` | 69.57% |
-| 0x10010530 | `TWN_FONT::GetFont` | 69.78% |
 
 This is the functional-identity state; the target remains IN PROGRESS until
 reccmp closure (Accuracy/Progress 100.00%).
@@ -1201,3 +1195,24 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: no reference TOWN DLL string mentions `HandleKey` or `key`;
   the semantic parameter name is retained. The return type was corrected to
   `void` from reference code generation and unused call-site result.
+
+## `TwnTradeButtonNotify` exact match (2026-12-23)
+
+- REA IDA disassembly `0x1000cfc0` (1452 bytes) confirms the reconstruction is
+  functionally identical; the 67.86% row was source-shape and register-colouring
+  residue. The reference keeps `m_selectedRow`, `m_quantity` and `m_totalSum`
+  as direct member accesses reloaded after `DrawRowAdjust`, lays out the
+  `m_tradeMode < 0` negative arm first in cases 1 and 2, and updates the region
+  stock from an inline `(unsigned short)trade->m_quantity` cast before clearing
+  `m_quantity`. Writing those expressions directly (instead of local copies) and
+  inverting the two `m_tradeMode` conditions restores the reference `mov dx,
+  [esi+0xf680]` / `mov ecx, g_regionEntry` / `mov [esi+0xf680], ebx` /
+  `add word ptr [ecx+eax*2+0x148], dx` sequence and the `ebp` drag-step /
+  `ebx` zero register split.
+- `TwnTradeButtonNotify` is now **100.00%** and drops out of the method queue;
+  re-measured TOWN Accuracy/Progress **91.13% / 91.13%**, Implemented 210/210,
+  perfect function rows 162/210, `.text` parity `0x185aa`, `datacmp` 861
+  variables / 0 issues, 10/10 vtables 100%, `verexp` empty.
+- Naming recheck: the free function and parameters
+  `(TWN_BUTTON *button, TWN_TRADE *trade)` are retained; no reference TOWN
+  string or export mentions `TwnTradeButtonNotify`.
