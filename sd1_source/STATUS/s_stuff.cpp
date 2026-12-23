@@ -867,9 +867,9 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
     try
     {
         CSStuff *self = (CSStuff *)Temp;
-        int shift = 1;
         int clicked = (b->m_result == 1);
         int count = b->m_dragStep;
+        int shift = 1;
         if (GetAsyncKeyState(VK_SHIFT) < 0)
             shift = 10;
         b->m_dragStep = 0;
@@ -882,26 +882,28 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
             {
                 case 0:
                 {
-                    CButton *cancel = (CButton *)self->m_buttons[11].m_control;
-                    cancel->m_result = 1;
-                    cancel->Update();
+                    ((CButton *)self->m_buttons[11].m_control)->m_result = 1;
+                    ((CButton *)self->m_buttons[11].m_control)->Update();
                     STATUS_SwitchScreen(10);
                     break;
                 }
+                case 4:
+                    STATUS_SwitchScreen(3);
+                    break;
                 case 2:
                     STATUS_SwitchScreen(1);
                     break;
                 case 3:
                     STATUS_SwitchScreen(2);
                     break;
-                case 4:
-                    STATUS_SwitchScreen(3);
-                    break;
                 case 5:
                     STATUS_SwitchScreen(4);
                     break;
                 case 6:
                     self->AddOneSkillPoint();
+                    break;
+                case 14:
+                    self->DelOneSkillPoint();
                     break;
                 case 7:
                     self->FireCurrentOfficer();
@@ -927,31 +929,6 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
                     self->m_crewAmount = 0;
                     self->m_rebuild = 1;
                     break;
-                case 10:
-                    self->m_buttons[8].m_control->SetEnabled(1);
-                    self->m_buttons[9].m_control->SetEnabled(1);
-                    self->m_buttons[12].m_control->SetEnabled(0);
-                    self->m_buttons[13].m_control->SetEnabled(0);
-                    self->m_buttons[10].m_control->SetEnabled(0);
-                    self->m_buttons[11].m_control->SetEnabled(0);
-                    if (self->m_crewMode == 8)
-                    {
-                        *g_playerGoldPtr = self->CalculateVirtualMoney();
-                        *g_playerCrewPtr += self->m_crewAmount;
-                        if (g_tavernInfo)
-                            g_tavernInfo->m_crewAvailable -= self->m_crewAmount;
-                    }
-                    else if (self->m_crewMode == 9)
-                    {
-                        *g_playerCrewPtr -= self->m_crewAmount;
-                        if (g_tavernInfo)
-                            g_tavernInfo->m_crewAvailable += self->m_crewAmount;
-                    }
-                    self->m_rebuild = 1;
-                    g_player->m_crewRatio = (float)g_player->m_crewCur / (float)g_player->m_crewMax;
-                    self->m_crewMode = 0;
-                    self->m_crewAmount = 0;
-                    break;
                 case 11:
                     self->m_buttons[8].m_control->SetEnabled(1);
                     self->m_buttons[9].m_control->SetEnabled(1);
@@ -961,6 +938,32 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
                     self->m_buttons[11].m_control->SetEnabled(0);
                     self->m_crewMode = 0;
                     self->m_rebuild = 1;
+                    break;
+                case 10:
+                    self->m_buttons[8].m_control->SetEnabled(1);
+                    self->m_buttons[9].m_control->SetEnabled(1);
+                    self->m_buttons[12].m_control->SetEnabled(0);
+                    self->m_buttons[13].m_control->SetEnabled(0);
+                    self->m_buttons[10].m_control->SetEnabled(0);
+                    self->m_buttons[11].m_control->SetEnabled(0);
+                    switch (self->m_crewMode)
+                    {
+                        case 8:
+                            *g_playerGoldPtr = self->CalculateVirtualMoney();
+                            *g_playerCrewPtr += self->m_crewAmount;
+                            if (g_tavernInfo)
+                                g_tavernInfo->m_crewAvailable -= self->m_crewAmount;
+                            break;
+                        case 9:
+                            *g_playerCrewPtr -= self->m_crewAmount;
+                            if (g_tavernInfo)
+                                g_tavernInfo->m_crewAvailable += self->m_crewAmount;
+                            break;
+                    }
+                    self->m_rebuild = 1;
+                    g_player->m_crewRatio = (float)g_player->m_crewCur / (float)g_player->m_crewMax;
+                    self->m_crewMode = 0;
+                    self->m_crewAmount = 0;
                     break;
                 case 12:
                     self->m_crewAmount -= shift * count;
@@ -978,14 +981,11 @@ void __fastcall CSStuff::ButtonCallback(CButton *b, char *Temp)
                         int diff = g_tavernInfo->m_crewAvailable - self->m_crewAmount;
                         if (diff < 0)
                         {
-                            self->m_crewAmount -= -diff;
+                            self->m_crewAmount -= abs(diff);
                             self->CalculateVirtualMoney();
                         }
                     }
                     self->DrawCrew();
-                    break;
-                case 14:
-                    self->DelOneSkillPoint();
                     break;
                 case 15:
                     if (count)

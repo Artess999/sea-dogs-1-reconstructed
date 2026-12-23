@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **89.60%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **89.71%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,7 +17,7 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **89.60%**, Progress **89.60%**, Implemented **100.00% (229 / 229)** |
+| `reccmp --nolib` | Accuracy **89.71%**, Progress **89.71%**, Implemented **100.00% (229 / 229)** |
 | rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 178 rows raw 100%, 63 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -792,6 +792,34 @@ Catalogue/name decisions checked against the reference PE and PDB:
   signature. `datacmp` remains 1078 variables / 0 issues, `verexp` empty,
   12 vtables 100%, `.text` parity `0x1b30a`; reccmp `--nolib`
   Accuracy/Progress **89.60%**.
+- **CSStuff::ButtonCallback (0x1000E3E0) REA/source-shape pass (2026-12-23):**
+  row is raw **93.71%** (up from 68.37%) and functionally identical. REA
+  IDA body confirms the full body: button state save/reset, `BlitImageAuto`
+  of the current surface, `clicked || count` guard, the `m_id` switch
+  (exit/panel switches, skill points, officer fire, crew mode buttons,
+  edit top-line scroll/update, officer/skill scrolling) and both catch
+  handlers. Source-shape fixes that closed all but one instruction:
+  declaring `clicked`, `count`, `shift` in that order reproduces the
+  reference prologue (shift in `ebx`, count at `[ebp-0x14]`, clicked at
+  `[ebp-0x18]`, same initialisation order); the switch cases are emitted in
+  the reference block order `0,4,2,3,5,6,14,7,8,9,11,10,12,13,15..18`; the
+  crew-mode 8/9 block is a `switch` (giving the reference
+  `sub eax,8/je/dec eax/jnz` chain and mode9-then-mode8 layout);
+  `self->m_crewAmount -= abs(diff)` reproduces the reference inline
+  `cdq/xor/sub` absolute value; and writing the case-0 button pointer
+  expression directly (no local `cancel`) puts the `m_result` store before
+  the vtable load. The remaining difference is one encoding in case 13:
+  reference `imul ebx,[ebp-0x14]` versus ours `imul ebx,eax` (count is
+  live in `eax` from the dispatch load); the 1-byte size difference only
+  shifts later relative branches and jump-table entries. Operand order,
+  casts, local temporaries, loop forms and declaration/scope variants all
+  still emit `imul ebx,eax`; a volatile reference reaches raw 100% but is
+  prohibited artificial volatility, so the clean source keeps the residue.
+  The canonical `"CSStuff::ButtonCallback(CButton *b, char *Temp)"` string
+  anchors the method and parameter names; no reference string names the
+  locals. `datacmp` remains 1078 variables / 0 issues, `verexp` empty,
+  12 vtables 100%, `.text` parity `0x1b30a`; reccmp `--nolib`
+  Accuracy/Progress **89.71%**.
 - **Accepted first-pass bar:** functional identity + audit passed; reccmp
   accuracy closure (100.00%) is still open. Worktree note: `sd1_source/STATUS/`
   and `reccmp/annotations/STATUS.cpp` are new files; `tools/recon/targets.json`
