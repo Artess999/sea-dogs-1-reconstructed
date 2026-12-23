@@ -640,3 +640,23 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms `void __thiscall TWN_UI_MANAGER::UiBringToFront(int)`. No reference
   DLL/REA string mentions `UiBringToFront` or the `index` parameter; the
   semantic name is retained (same conclusion as the MAP and RANSACK rows).
+
+## `TWN_UI_MANAGER::UiRemove` exact match (2026-12-23)
+
+- REA IDA disassembly `0x10011c40` is byte-identical to MAP
+  `MAP_UI_MANAGER::UiRemove` (`0x10011540`): the found-widget shift runs
+  `j < count` (reloading `count` in the loop), decrements `count` once after
+  the loop, then walks the widgets with an `eax` countdown and returns that
+  countdown value, so the positive-count path leaves `eax` at zero without an
+  explicit `xor eax,eax`. Our separate `count - 1` shift bound and explicit
+  `return 0;` produced the extra decrement and trailing zeroing.
+- Aligning the body with the MAP shape (upfront cast, combined
+  `if (widget && widget->Activate())`, shift loop `j < count`,
+  `count = count - 1`, and a countdown loop over the pointer returning
+  `result`) restores the reference instruction sequence.
+- `TWN_UI_MANAGER::UiRemove` is now **100.00%**; re-measured TOWN
+  Accuracy/Progress **87.82% / 87.82%**, Implemented 210/210, perfect function
+  rows 151/210, `.text` parity `0x1866a`.
+- Naming recheck: decorated symbol `?UiRemove@TWN_UI_MANAGER@@QAEHPAX@Z`
+  confirms `int __thiscall TWN_UI_MANAGER::UiRemove(void *)`. No reference
+  DLL/REA string mentions `UiRemove`, `widget` or `windowPtr`.

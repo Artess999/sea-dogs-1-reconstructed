@@ -737,31 +737,31 @@ void TWN_UI_MANAGER::UiAdd(void *widget)
 
 int TWN_UI_MANAGER::UiRemove(void *widget)
 {
-    if (widget)
+    TWN_WINDOW_BASE *window = static_cast<TWN_WINDOW_BASE *>(widget);
+    if (window && window->Activate())
     {
-        TWN_WINDOW_BASE *w = static_cast<TWN_WINDOW_BASE *>(widget);
-        if (w->Activate())
+        for (int i = 0; i < count; ++i)
         {
-            for (int i = 0; i < this->count; ++i)
+            if (widgets[i] == window)
             {
-                if (this->widgets[i] == widget)
-                {
-                    this->active = 0;
-                    this->pressed = 0;
-                    for (int j = i; j < this->count - 1; ++j)
-                        this->widgets[j] = this->widgets[j + 1];
-                    this->count = this->count - 1;
-                    break;
-                }
+                active = 0;
+                pressed = 0;
+                for (int j = i; j < count; ++j)
+                    widgets[j] = widgets[j + 1];
+                count = count - 1;
+                break;
             }
         }
     }
-    int result = this->count;
+    int result = count;
     if (result > 0)
     {
-        for (int i = 0; i < result; ++i)
-            static_cast<TWN_WINDOW_BASE *>(this->widgets[i])->m_refresh = 1;
-        return 0;
+        TWN_WINDOW_BASE **p = reinterpret_cast<TWN_WINDOW_BASE **>(widgets);
+        do
+        {
+            (*p)->m_refresh = 1;
+            ++p;
+        } while (--result);
     }
     return result;
 }
