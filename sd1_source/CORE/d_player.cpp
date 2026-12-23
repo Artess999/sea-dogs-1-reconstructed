@@ -389,14 +389,8 @@ int CORE_PLAYER::SetChildSlot(CORE_PLAYER *other)
     CORE_PLAYER *oldChild = m_slots[slotIndex];
     if (oldChild)
     {
-        int oldIndex = 0;
-        CORE_PLAYER **scan = m_slots;
-        while (oldIndex < 6 && *scan != oldChild)
-        {
-            ++scan;
-            ++oldIndex;
-        }
-        if (oldIndex < 6)
+        int oldIndex = FindChildSlot(oldChild);
+        if (oldIndex >= 0)
             m_slots[oldIndex] = 0;
     }
     m_slots[slotIndex] = other;

@@ -20,8 +20,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 80.12% / Progress 80.12%**
-  - **55 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 80.27% / Progress 80.27%**
+  - **56 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14dba` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
@@ -201,7 +201,7 @@ Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 `AddChild` 75.00, `Init` 76.23, `FindChildSlot` 76.92, `LoadInterface` 77.51,
 `FindRecord` 77.88, `FindPlayerByLocation` 79.01, `CORE_DATE::CORE_DATE` 79.01,
 `UpdateExperience` 79.61, `SaveDialogFiles` 80.50, `TakeItem` 81.13,
-`ResolveText` 81.82, `SetChildSlot` 82.93, `CORE_DIALOG::Load` 84.80,
+`ResolveText` 81.82, `CORE_DIALOG::Load` 84.80,
 `SaveAuto` 98.00,
 `ClearGameData` 93.94,
 `CORE_WriteChunk` 97.52,
@@ -617,3 +617,24 @@ canonical symbol `?Load@CORE_DIALOG@@QAEHPBD@Z` confirms
 the parameter, so `fileName` stays. Row is now 100.00% (0x1000CCF0); CORE
 Accuracy 80.12% with 55 / 114 rows at 1.0; `datacmp` stays 462 variables
 MATCH / 0 issues and `verexp` stays empty.
+
+## CORE_PLAYER::SetChildSlot functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x1000E810` (118 bytes) confirms the body: null `other` returns 3;
+`slotIndex = other->m_slot` (`+0xA3C`) is rejected when `< 0 || >= 6`;
+`oldChild = m_slots[slotIndex]` (`+0xA40`), and when non-null the body scans
+`m_slots[0..5]` for it and clears the matching entry; then it stores `other`
+into `m_slots[slotIndex]`, writes `0` to `other->m_profile.location.type`
+(`+0x4A8`) and returns 0. The reference scan is the inlined `FindChildSlot`
+helper followed by its `idx >= 0` guard (`test eax,eax; jl`), with the
+exhausted loop jumping straight to the store (the constant-folded -1 result).
+Our source had a separate `while (oldIndex < 6 && *scan != oldChild)` loop
+plus `oldIndex < 6`, which emitted `cmp eax,6; jge` and reordered the pointer
+increment. Replacing the scan with `int oldIndex = FindChildSlot(oldChild); if
+(oldIndex >= 0) m_slots[oldIndex] = 0;` reproduces the reference exactly
+(100.00%; `CORE_PLAYER::SetChildSlot`, 0x1000E810). Naming recheck: the
+canonical decorated symbol `?SetChildSlot@CORE_PLAYER@@QAEHPAV1@@Z` confirms
+`int __thiscall CORE_PLAYER::SetChildSlot(CORE_PLAYER *)`; no reference
+DLL/trace string mentions `SetChildSlot`, so the semantic parameter name
+`other` is kept. CORE Accuracy is 80.27% with 56 / 114 rows at 1.0;
+`datacmp` stays 462 variables MATCH / 0 issues and `verexp` stays empty.
