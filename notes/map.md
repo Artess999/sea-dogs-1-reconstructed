@@ -696,3 +696,26 @@ names exist, so the existing declaration and semantic locals are kept.
 Measured after a full rebuild: `.text 0x192aa bytes on both sides`; reccmp
 `--nolib` Accuracy 82.66%, Progress 81.83%, Implemented 197/199; `datacmp` 697
 variables, 0 issues; `verexp` empty.
+
+## MapSplitToken functional identity and naming recheck (2026-12-23)
+
+REA IDA/Ghidra at `0x10010D80` (`0x10010D80..0x10010DDA`, 90 bytes) confirms
+the complete body: reject a null `source`/`out`/`delim` with 0; take
+`remaining = strlen(source)`, then run `while (remaining-- != 0)`, copying
+`*source` to `*dst` until `*source == *delim`; terminate `*dst`; return
+`source + 1` when `remaining > 0`, otherwise `source`. The previous 76.00%
+source computed `remaining = strlen(source) - 1` with `if (remaining >= 0)`,
+a `do`/`break` loop and a `nextToken` local, which produced `dec ecx; js`, a
+duplicated delimiter compare and separate branch epilogues. Writing the
+reference's post-decrement count (`int remaining = (int)strlen(source);
+while (remaining-- != 0)`), comparing directly against `*delim` and returning
+`remaining > 0 ? (char *)(source + 1) : (char *)source` reproduces the
+reference instruction stream exactly (empty diff). Naming recheck: the
+canonical decorated symbol `?MapSplitToken@@YIPADPBDPAD0@Z` confirms
+`char *__fastcall MapSplitToken(const char *source, char *out, const char
+*delim)`; no reference string mentions `MapSplitToken` or its parameter
+names, so the semantic parameter names are kept. Measured after a full
+rebuild: `.text 0x1929a bytes on both sides`; reccmp `--nolib` Accuracy
+82.79%, Progress 81.95%, Implemented 197/199; `datacmp` 697 variables, 0
+issues; `verexp` empty; annotations lint clean. The row is now 100.00% and
+left the queue.

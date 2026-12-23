@@ -102,22 +102,15 @@ char *__fastcall MapSplitToken(const char *source, char *out, const char *delim)
     if (!source || !out || !delim)
         return 0;
     char *dst = out;
-    int remaining = (int)strlen(source) - 1;
-    if (remaining >= 0)
+    int remaining = (int)strlen(source);
+    while (remaining-- != 0)
     {
-        char delimiter = *delim;
-        do
-        {
-            if (*source == delimiter)
-                break;
-            *dst++ = *source++;
-        } while (remaining-- != 0);
+        if (*source == *delim)
+            break;
+        *dst++ = *source++;
     }
     *dst = 0;
-    const char *nextToken = source + 1;
-    if (remaining <= 0)
-        return (char *)source;
-    return (char *)nextToken;
+    return remaining > 0 ? (char *)(source + 1) : (char *)source;
 }
 
 void __fastcall MapReadFile(const char *name, void *buf, size_t size)
