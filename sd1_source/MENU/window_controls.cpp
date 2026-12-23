@@ -282,24 +282,26 @@ int KeyControlsWindow::HitTest(POINT *pt)
         return -1;
 
     int y = m_scrollY;
-    for (int g = 0; g < 6; ++g)
+    RECT rc;
+    MENU_KEY_GROUP *group = &m_groups[0];
+    for (int g = 0; g < 6; ++g, ++group)
     {
-        MENU_KEY_GROUP *group = &m_groups[g];
         if (group->count)
         {
-            RECT rc = group->rect;
-            OffsetRect(&rc, m_controlsRect.left, y + m_controlsRect.top);
+            rc = group->rect;
+            OffsetRect(&rc, m_controlsRect.left, m_controlsRect.top + y);
             if (PtInRect(&rc, *pt))
             {
                 for (int j = 0; j < group->count; ++j)
                 {
-                    RECT itemRect = group->items[j].rect;
-                    OffsetRect(&itemRect, m_controlsRect.left, y + m_controlsRect.top);
-                    if (PtInRect(&itemRect, *pt))
+                    rc = group->items[j].rect;
+                    OffsetRect(&rc, m_controlsRect.left, m_controlsRect.top + y);
+                    if (PtInRect(&rc, *pt))
                         return ((unsigned short)j) | ((unsigned short)g << 16);
                 }
             }
-            y = (int)((double)group->rect.bottom + g_groupSpacing * g_uiScaleY + (double)y);
+            float bottom = group->rect.bottom;
+            y = (int)(bottom + g_groupSpacing * g_uiScaleY + y);
         }
     }
     return -1;
