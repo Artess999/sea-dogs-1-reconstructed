@@ -8,16 +8,16 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 92 markers incl. 8 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 88.16%**, **Progress 88.16%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 60 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 88.46%**, **Progress 88.46%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 61 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc10a bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc12a bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 88.16%`, `Progress 88.16%`, with
+The current report records `Accuracy 88.46%`, `Progress 88.46%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -62,6 +62,8 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 `CountInactive` externally as in the reference.
 
 ## Latest improvements
+
+- `ICON_HP::SetRect` **74.73 -> 100.00**: replaced the interleaved local float temporaries with the natural face 0..5 order and direct `(float)m_rect.*` assignments, matching the reference `push ecx` spill slot and MOV bit-copies for `bottom`/`right` exactly (same shape as `SQC_QUAD::SetRect`). Accuracy/Progress **88.16 -> 88.46**, 61 / 84 exact rows.
 
 - `SQC_QUAD::SetRect` **76.32 -> 100.00**: restored the reference's natural face 0..5 order with direct `(float)m_rect.*` assignments instead of interleaved local temporaries; VC6 now emits the reference stack spill slots and MOV bit-copies for `bottom`/`right` exactly. Accuracy/Progress **87.88 -> 88.16**, 60 / 84 exact rows.
 
@@ -198,7 +200,7 @@ The lowest rows are `f5` 34.20%, `f4` 37.31%, `SQC_SHIP_DATA::Init` 38.22%,
 `AddShip` 57.38%, `SQC_FindChar` 61.08%, scalar deleting destructor 61.82%,
 `SQC_SHIP_DATA::Draw` 64.36%, `ICON_HP::Setup` 67.13%,
 `SQC_QUAD::Setup` 68.93%, `Init` 70.46%, `ICON_HP::SetupEx` 73.39%,
-`DelShip` 74.29%, `ICON_HP::SetRect` 74.73%.
+`DelShip` 74.29%.
 
 Notable structural causes:
 
