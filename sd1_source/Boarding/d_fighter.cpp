@@ -255,13 +255,12 @@ void CBOARDING_FIGHTER::AttackHit(int index)
 {
     if (m_stopped)
         return;
-    CBOARDING_ACTOR *opponent = m_opponent;
-    if (!opponent)
+    if (!m_opponent)
         return;
     if (GetCurrentActionId() >= 0x65 && GetActionTimeToEnd() > 0.0500000007f)
         return;
 
-    if (opponent->m_actionFlags & 1)
+    if (m_opponent->m_actionFlags & 1)
     {
         float parryChance = m_parryWeights[index];
         int randomValue = rand();
