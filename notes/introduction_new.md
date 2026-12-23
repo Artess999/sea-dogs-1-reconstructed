@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-23). **78/78** function rows implemented and
 matched (`Implemented == function_count`), all module bodies present in the
 catalogue, `datacmp` 223 variables / 0 issues, `verexp` empty, all **5/5
 vtables 100%**, missed-method audit clean/documented, `.text` accepted ==
-analysis (`0xbe00`). **64 of 78** function rows are exact (100.00%); 14 rows
+analysis (`0xbe30`). **66 of 78** function rows are exact (100.00%); 12 rows
 remain compiler register/scheduling/FP tie-breaks. Raw pointer arithmetic in
 game code was removed in the second pass; `Layout` removed its goto flow,
 while `InputChar` uses standard cleanup `goto done` exits to the shared
@@ -15,11 +15,11 @@ labels.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.80%**, Progress **92.80%**, Implemented **78/78** (64 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **93.56%**, Progress **93.56%**, Implemented **78/78** (66 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xbe00` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xbe30` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x10) + RTM `VC98\LIB` (`0x0a/8168` CRT); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3; ref has 14 module objects vs our 10 TUs) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 2 (0 with non-padding bytes); `structure_audit`: no `code` or strong outside start in module range; module range has only padding + one documented 1-byte switch-table span |
 
@@ -214,7 +214,7 @@ Key layout facts verified against `ref`:
 
 All module bodies are implemented and all functional controls/calls/field
 accesses are present; `Implemented 78/78`. The remaining rows mismatch on VC6
-instruction/register/stack placement. The 14 non-exact rows:
+instruction/register/stack placement. The 12 non-exact rows:
 
 - `BlendSurfaces` 25.64% - the reference's short 16-bit `setz/neg/and` masks
   compile to a longer branchless mask sequence from the typed source; register
@@ -250,8 +250,18 @@ instruction/register/stack placement. The 14 non-exact rows:
   source statements (font-size init before `strcpy`, `m_rectB.left = 0`
   between width and height, `idf.Close()` before the colour store) picks
   the closest clean allocation.
-- `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36% - register
-  selection/local FP spill order.
+- `INTRO_FONT::INTRO_FONT` 70.27% - register selection/local FP spill order.
+- `Realize` `0x10001af0` is exact (100%): the face-colour expression is
+  written inline in the `for (i = 0; i < 5; ++i)` loop
+  (`m_shade | (m_shade << 8) | (m_shade << 16)`), so VC6 reloads `m_shade`
+  each iteration and uses `edi` as the shift/OR temporary and loop count
+  `edx = 5`; the final sprite call uses `m_api2d` (not the module
+  `g_api2dGlobal`) with argument order `(0, -2, m_surfaceA, &m_clientRect,
+  &m_clientRect, 0)`; the scroll line `dx` is `(int)(float)m_rectC.left`
+  (int->float->int round trip emits `fild [ebx]` + `__ftol`); and the state
+  branch is the `if`/`else` pair with a shared `return 1`, which makes
+  VC6 shrink-wrap `push edi` into the `m_state` block after the condition
+  load and share the epilogue exactly as in the reference.
 - `ClipBlit` `0x100058b0` is exact (100%): keep `destLeft`/`destTop` locals for
   the branch tests/ratios while `destWidth`/`destHeight` read `destRect->right -
   destRect->left` / `destRect->bottom - destRect->top` directly; this selects
