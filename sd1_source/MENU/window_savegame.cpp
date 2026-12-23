@@ -632,13 +632,12 @@ void __fastcall SaveGameButtonNotify(MenuButton *button, SaveGameWindow *window)
 int SaveGameWindow::SaveSelectedFile()
 {
     char Buffer[256];
-    MENU_SAVE_FILE_RECORD *entry = &m_files[m_count - 1];
 
     sprintf(Buffer, g_strResourceSavesSTxt_5, m_editDesc->m_text);
     FILE *file = fopen(Buffer, g_strWB);
     if (file)
     {
-        fwrite(entry->description, strlen(entry->description), 1, file);
+        fwrite(m_files[m_count - 1].description, strlen(m_files[m_count - 1].description), 1, file);
         fclose(file);
     }
 
