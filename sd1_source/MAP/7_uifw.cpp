@@ -27,11 +27,12 @@ void __fastcall MapLoadLayoutRect(const char *app, const char *key, int id, int 
 
 int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int *yOut)
 {
-    int x = 0;
-    int y = 0;
-    int center = 0;
-    int valueX = 0;
-    int valueY = 0;
+    int valueX;
+    int centerX;
+    int valueY;
+    int centerY;
+    int x;
+    int y;
     char Buffer[256];
     const char *found;
 
@@ -40,12 +41,12 @@ int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int
     {
         MapSplitToken(found, Buffer, g_layoutXoDelim);
         sscanf(Buffer, g_layoutXOffsetFormat, &valueX);
-        center = rect->right / 2;
-        x = (int)((double)valueX * g_uiScaleX - (double)center);
+        centerX = rect->right / 2;
+        x = (int)(valueX * g_uiScaleX - centerX);
     }
     else
     {
-        x = center;
+        x = centerX;
     }
 
     found = MapFindToken(layout, g_layoutYOffsetToken);
@@ -53,12 +54,12 @@ int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int
     {
         MapSplitToken(found, Buffer, g_layoutYoDelim);
         sscanf(Buffer, g_layoutYOffsetFormat, &valueY);
-        center = rect->bottom / 2;
-        y = (int)((double)valueY * g_uiScaleY - (double)center);
+        centerY = rect->bottom / 2;
+        y = (int)(valueY * g_uiScaleY - centerY);
     }
     else
     {
-        y = center;
+        y = centerY;
     }
 
     found = MapFindToken(layout, g_layoutLeftToken);
@@ -66,7 +67,7 @@ int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int
     {
         MapSplitToken(found, Buffer, g_layoutXlDelim);
         sscanf(Buffer, g_layoutLeftFormat, &valueX);
-        x = (int)((double)valueX * g_uiScaleX);
+        x = (int)(valueX * g_uiScaleX);
     }
 
     found = MapFindToken(layout, g_layoutTopToken);
@@ -74,7 +75,7 @@ int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int
     {
         MapSplitToken(found, Buffer, g_layoutYlDelim);
         sscanf(Buffer, g_layoutTopFormat, &valueY);
-        y = (int)((double)valueY * g_uiScaleY);
+        y = (int)(valueY * g_uiScaleY);
     }
 
     found = MapFindToken(layout, g_layoutRightToken);
@@ -82,7 +83,7 @@ int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int
     {
         MapSplitToken(found, Buffer, g_layoutXrDelim);
         sscanf(Buffer, g_layoutRightFormat, &valueX);
-        x = (int)((double)valueX * g_uiScaleX - rect->right);
+        x = (int)(valueX * g_uiScaleX - rect->right);
     }
 
     found = MapFindToken(layout, g_layoutBottomToken);
@@ -90,14 +91,14 @@ int __fastcall MapLayoutPositions(const char *layout, RECT *rect, int *xOut, int
     {
         MapSplitToken(found, Buffer, g_layoutYrDelim);
         sscanf(Buffer, g_layoutBottomFormat, &valueY);
-        y = (int)((double)valueY * g_uiScaleY - rect->bottom);
+        y = (int)(valueY * g_uiScaleY - rect->bottom);
         *xOut = x;
         *yOut = y;
         return y;
     }
 
-    *yOut = y;
     *xOut = x;
+    *yOut = y;
     return (int)xOut;
 }
 

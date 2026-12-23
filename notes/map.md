@@ -1,5 +1,29 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MapLayoutPositions closure (2026-12-23)
+
+REA IDA/Ghidra at `0x1000A570` (`0x1000A570..0x1000A797`, 554 bytes) confirms the
+complete body: parse the optional `xo:`/`yo:`/`xl:`/`yl:`/`xr:`/`yr:` layout
+tokens with `MapFindToken`/`MapSplitToken`/`sscanf`, scale the parsed integers by
+`g_uiScaleX`/`g_uiScaleY`, subtract half of `rect->right`/`rect->bottom` (or the
+full right/bottom) and write `x`/`y` through `xOut`/`yOut`. The previous 70.52%
+row had initialised locals (absent in the reference) and used integer*float
+double-promoted expressions that loaded the scale before the integer; removing
+those initializers and using the plain `valueX * g_uiScaleX` form restores the
+`fild`/`fmul`/`fisub` sequence. The remaining `/Og` pack-frame/register-coloring
+difference was resolved by declaring separate per-axis halves `centerX` and
+`centerY`: their non-overlapping live ranges share the reference's single
+`[esp+0x14]` slot, and the reference's register mapping (`esi=layout`,
+`edi=rect`, `ebx=x`, `ebp=y`) appears. Writing the no-`yr` output as
+`*xOut = x; *yOut = y; return (int)xOut;` reproduces the reference's two
+pre-popped pointer loads and y-then-x stores. The row is now 100.00% with an
+empty diff and left the queue. Measured after a full rebuild: reccmp `--nolib`
+Accuracy **83.32%**, Progress **82.48%**; `datacmp` 698 variables, 0 issues;
+annotations lint clean. Naming recheck: the canonical decorated symbol
+`?MapLayoutPositions@@YIHPBDPAUtagRECT@@PAH2@Z` confirms
+`int __fastcall MapLayoutPositions(const char *, RECT *, int *, int *)`; no
+reference string names the parameters, so the semantic names are kept.
+
 ## CMainMap::EditAnchorCallback functional identity and naming recheck (2026-12-23)
 
 REA IDA at `0x10009710` (`0x10009710..0x100098AE`, 414 bytes plus SEH
