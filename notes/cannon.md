@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-23). Second pass complete: **70/70**
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **212 variables / 0 issues**; `verexp` empty; all **5 vtables
-100%**; PE structural audit clean in the module range. **59 / 70** function
-rows are raw 100%; the remaining 11 rows are compiler/source-shape residues
+100%**; PE structural audit clean in the module range. **60 / 70** function
+rows are raw 100%; the remaining 10 rows are compiler/source-shape residues
 (register allocation, stack-slot colouring, branch scheduling, x87 spill
 order, and cursor/reader local layout). The target remains IN PROGRESS until
 reccmp closure.
@@ -26,12 +26,12 @@ Second pass (2026-12-19) focused on the low source-shape rows:
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.01%**, Progress **94.01%**, Implemented **100.00% (70 / 70)** |
-| exact rows | **59 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 11 open rows listed below |
+| `reccmp --nolib` | Accuracy **94.45%**, Progress **94.45%**, Implemented **100.00% (70 / 70)** |
+| exact rows | **60 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 10 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **212 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `CANNON_BASE` `0x100110c8` (11 slots), `Entity` `0x100110f4` (9), `CANNON` `0x10011514` (11), `CANNON_IDF` `0x10011624` (2), `CANNON_LIGHT` `0x1001162c` (1); no `CANNON_WORLD` vtable |
-| `.text` | ref `0xf18a`, accepted/analysis **`0xeeba`**; analysis parity **`.text 0xeeba bytes on both sides`** (`build_debug_vc6.py --target CANNON`) |
+| `.text` | ref `0xf18a`, accepted/analysis **`0xeeaa`**; analysis parity **`.text 0xeeaa bytes on both sides`** (`build_debug_vc6.py --target CANNON`) |
 | `.rdata` / `.data` / `.reloc` | ref `0x1aef` / `0x2ad8` / `0x1132`; accepted `0x16bf` / `0x32b8` / `0x102c`; analysis `.rdata` debug-directory shift, `.data`/`.reloc` equal accepted |
 | toolchain | VS6 **SP3** (`C2` 12.00.**8447**, `C1`/`C1XX` 12.00.8472, `CL` 12.00.8168, `LINK` 6.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **LIB-DIFF**: ref 8 entries / ours 7, ref-only `0xc1c7b` (product 12 build 7291 x2), count diffs `0x10000` 53/51, `0xa1fe8` 74/72, `0xb20ff` 7/6, `0xc1c7b` 2/0, `0x131f62` 5/3; ours has 6 module objects `0x0b/8447` (ref 7) |
 | target row | `tools/recon/targets.json` CANNON: `libs` `[]`; cflags `["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"]` (unchanged from HEAD) |
@@ -50,7 +50,11 @@ The 145 LIBRARY markers are the inventory library bodies plus the explicit
 `0x1000931c __DllMainCRTStartup@12` marker; `--check-catalogue` lists only
 library/EH non-module markers in its review list.
 
-Exact rows (59): the first-pass 29 plus `CANNON::ProcessMessage(dword, dword,
+Exact rows (60): the first-pass 29 plus `CANNON::AddLight` (recovered
+as the single reused loop index `j`, `LightTimer`/`LightDist` inline
+helpers so the timer reads and light-reference temporaries take the
+reference stack slots, and the `else if` / `j++` shape that keeps the
+`j = i + 1` inner-loop exit), `CANNON::ProcessMessage(dword, dword,
 dword)` (early-return guards on `m_ship`/`m_isPlayer`/`iMsg` before the key
 switch put the shared return block in the reference order between the `case 9`
 and `case 4` blocks), `CANNON::UnloadCannons` (the shared
@@ -169,7 +173,13 @@ recompiled PDB) (with the existing
   ready-timer update; pitch does not subtract pi.
 - `AddLight` preserves the reference's unusual `best = (int)m_flagship`
   assignment and `j = i + 1` inner-loop exit behavior; the threshold is
-  `0.3f` for matching angles and `0.1f` otherwise.
+  `0.3f` for matching angles and `0.1f` otherwise. The source reuses one
+  loop variable `j` for both nested loops, reads `m_timer` through the
+  inlined `LightTimer` and the position through the inlined `LightDist`
+  (which carries the light reference), keeps the saved outer index across
+  the second inner loop, and skips the launch through `index = -1` rather
+  than an early `return`; that shape reproduces the reference frame slots
+  and closes the row to 100.00%.
 - `ProcessMessage` handles 2028 (`UnloadCannons` on changed ship name, local
   `CANNON_IDF` lookup in `resource\worlds\goods.idf`, `firerange_modificator`
   to `m_fireRangeMod`, 2034 event), 3026 (`m_354AC = 1`), 2003
@@ -197,7 +207,7 @@ recompiled PDB) (with the existing
 
 ## Residues (compiler codegen; all statements present)
 
-Current open rows (11), `Accuracy` per row:
+Current open rows (10), `Accuracy` per row:
 
 1. `CANNON::Fire` **30.69** - frame/local layout and inline
    `BearingRaw`/`NormalizeAngle` spill slots; every branch, event, filter
@@ -218,10 +228,7 @@ Current open rows (11), `Accuracy` per row:
 7. `CANNON::GetMaximumDistance(void)` **64.15** / `(long)` **66.29** -
    local slot permutation (same variable set; reference keeps angle/grav
    dead stores and different x87 spill order); formulas/constants match.
-8. `CANNON::AddLight` **68.77** - inner light pointer/loop stack slots and
-   floating compare schedule; nested searches and `m_flagship`/`i+1`
-   quirks match.
-9. `CANNON::CalculateAllSkills` **92.49** - REA IDA (`ref/rea/ida/CANNON/asm/10004B40.asm`,
+8. `CANNON::CalculateAllSkills` **92.49** - REA IDA (`ref/rea/ida/CANNON/asm/10004B40.asm`,
     0x10004b40, 0x245 bytes) confirms the complete body, both catch funclets
     and every statement/formula/clamp; the canonical name is also the log
     string `"CANNON::CalculateAllSkills()"`. The reference body has no named
@@ -246,7 +253,7 @@ Current open rows (11), `Accuracy` per row:
     `coordination` local store and slot permutation are the only differences.
     Functional identity is complete; residue is the compiler/source-shape
     slot layout only.
-10. `CANNON::LoadCannon` **98.57** - the reference stores the `FindItemIndex`
+9. `CANNON::LoadCannon` **98.57** - the reference stores the `FindItemIndex`
     result into a local (`ammoIndex` at `-0x14`), which is now restored; the
     only remaining diff is the frame size (`sub esp, 0x18` vs `0x14`): one
     unaccessed 4-byte dead-local slot at `-0x18` before the catch

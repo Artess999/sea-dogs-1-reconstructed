@@ -772,59 +772,58 @@ dword CANNON::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     }
 }
 
+static inline float LightDist(const CANNON_LIGHT &light, float x, float y, float z)
+{
+    return (light.m_posX - x) * (light.m_posX - x) + (light.m_posY - y) * (light.m_posY - y)
+           + (light.m_posZ - z) * (light.m_posZ - z);
+}
+
+static inline int LightTimer(const CANNON_LIGHT &light)
+{
+    return light.m_timer;
+}
+
 void CANNON::AddLight(float x, float y, float z, float vx, float vy, float vz, float angle)
 {
     try
     {
-        int best = 0x7fffffff;
-        int selected = -1;
         int j = 0;
+        int best = 0x7fffffff;
+        int index = -1;
         while (j < 4)
         {
-            int timer = m_lights[j].m_timer;
-            if (timer < 0)
+            if (LightTimer(m_lights[j]) < 0)
             {
-                selected = j;
-                int i = 0;
-                while (i < 4)
+                index = j;
+                for (j = 0; j < 4; j++)
                 {
-                    if ((m_lights[i].m_posX - x) * (m_lights[i].m_posX - x)
-                            + (m_lights[i].m_posY - y) * (m_lights[i].m_posY - y)
-                            + (m_lights[i].m_posZ - z) * (m_lights[i].m_posZ - z)
-                        < ((m_lights[i].m_angle == angle) ? 0.3f : 0.1f))
-                        return;
-                    ++i;
+                    if (LightDist(m_lights[j], x, y, z) < ((m_lights[j].m_angle != angle) ? 0.1f : 0.3f))
+                        break;
                 }
+                if (j < 4)
+                    index = -1;
                 break;
             }
-            if (timer < best)
+            else if (LightTimer(m_lights[j]) < best)
             {
-                int i = 0;
-                while (i < 4)
+                int saved = j;
+                for (j = 0; j < 4; j++)
                 {
-                    if ((m_lights[i].m_posX - x) * (m_lights[i].m_posX - x)
-                            + (m_lights[i].m_posY - y) * (m_lights[i].m_posY - y)
-                            + (m_lights[i].m_posZ - z) * (m_lights[i].m_posZ - z)
-                        < ((m_lights[i].m_angle == angle) ? 0.3f : 0.1f))
+                    if (LightDist(m_lights[j], x, y, z) < ((m_lights[j].m_angle != angle) ? 0.1f : 0.3f))
                         break;
-                    ++i;
                 }
-                if (i == 4)
+                if (j == 4)
                 {
                     best = (int)m_flagship;
-                    selected = j;
+                    index = saved;
                 }
-                j = i + 1;
             }
-            else
-            {
-                ++j;
-            }
+            j++;
         }
-        if (selected >= 0)
+        if (index >= 0)
         {
-            m_lights[selected].Launch(x, y, z, vx, vy, vz);
-            m_lights[selected].m_angle = angle;
+            m_lights[index].Launch(x, y, z, vx, vy, vz);
+            m_lights[index].m_angle = angle;
         }
     }
     catch (int exceptionCode)
