@@ -749,11 +749,11 @@ void CSGoods::NewTovarSelect(long numtovar)
         if (m_selectLockFlag < 0)
         {
             m_selectedIndex = (int)numtovar;
-            int idx = m_goodIndexList[numtovar];
+            STATUS_GOODS_ENTRY *good = &m_goods[m_goodIndexList[numtovar]];
             m_redrawGoods = 1;
             m_pendingAmount = 0;
             m_editThrow->SetIntText(0);
-            m_editTovarName->SetText(m_goods[idx].m_name);
+            m_editTovarName->SetText(good->m_name);
             m_redraw = 1;
         }
     }
