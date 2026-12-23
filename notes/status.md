@@ -257,23 +257,34 @@ Catalogue/name decisions checked against the reference PE and PDB:
   in-place expansion role (header declaration aligned to `source`). `datacmp`
   remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%, `.text`
   parity `0x1b31a`.
-- **STATUS_CreateLabel (0x10005C40) closure and REA recheck (2026-12-23):**
-  row is now `100%`. REA IDA/Ghidra bodies confirm the marker parsing, font
-  measurement, marker flags, RGB/RGBFONT parsing, coordinate scaling,
-  drawX/drawY adjustments, `OffsetRect` and `STATUS_DrawText` call; every
-  reference instruction is reproduced. Source shape: `red`/`green`/`blue`
-  are declared inside the RGB block (block-scoped slots reproduce the
-  reference frame packing where `drawX` shares the red slot and `drawY` shares
-  the green slot), `xMarker`/`yMarker` initializers precede `alreadyScaled`,
-  `m_rect.top` is cleared before `m_rect.left`, the scaling expressions use
-  the reference float-ternary/int form (`fld`/`fild`/`fmul`), the denominator
-  `g_fontScaleBias + g_scaleXBase` is held in a local `scale` so `fld` remains
-  `g_scaleXBase` before `fadd g_fontScaleBias`, `desc->m_x/m_y` are assigned
-  from the scaled expressions and `drawX/drawY` from the stored fields, and
-  the draw call reloads `desc->m_flags`. No reference string names the helper
-  or its parameters; the semantic names match the marker/measure/draw roles.
-  `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables
-  100%, `.text` parity `0x1b34a`.
+- **STATUS_CreateLabel (0x10005C40) REA and naming recheck (2026-12-23):**
+  row is raw `98.87%` (effective false; one diff hunk). REA IDA/Ghidra bodies
+  confirm the marker parsing, font measurement, marker flags, RGB/RGBFONT
+  parsing, coordinate scaling, drawX/drawY adjustments, `OffsetRect` and
+  `STATUS_DrawText` call; every reference call, branch, field and instruction
+  is present. The residual is the x-scaling integer-sum register allocation
+  only: reference loads `baseX` into `edx` then `markerX` into `eax`
+  (`add eax,edx`), ours loads `markerX` into `edx` then `baseX` into `eax`
+  (`add edx,eax`); the same four-instruction hunk is a VC6 register tie-break,
+  not a missing statement. Rebuilding this source with the older
+  `sound_api.h` (without its `cvector.h` include) reproduces the reference
+  x-scaling order and makes this row raw 100% (only row changed), showing
+  the tie-break is sensitive to TU header/type state rather than source
+  semantics; the current committed headers leave the 98.87% residue. Source
+  shape otherwise: `red`/`green`/`blue` inside the RGB block reproduce the
+  reference frame packing (drawX shares red slot, drawY green slot),
+  `xMarker`/`yMarker` initializers precede `alreadyScaled`, `m_rect.top` is
+  cleared before `m_rect.left`, the scaling expressions use the reference
+  float-ternary/int form (`fld`/`fild`/`fmul`), denominator scale is held in
+  a local `scale` for the `fld g_scaleXBase`/`fadd g_fontScaleBias` order,
+  `desc->m_x/m_y` are assigned from scaled expressions and `drawX/drawY`
+  from the stored fields, and the draw call reloads `desc->m_flags`.
+  Naming/type recheck: no reference string names the helper or parameters;
+  `xMarker`/`yMarker` hold the `FindMarker` substring pointers, so their
+  reconstructed `int`/cast form was corrected to `const char *` (same
+  codegen); semantic names match marker/measure/draw roles. `datacmp` 1078
+  variables / 0 issues, `verexp` empty, 12 vtables 100%, `.text` parity
+  `0x1b31a`.
 - **STATUS_UI_WRAPPER::ProcessMessage (0x10011670) effective closure and REA
   recheck (2026-12-23):** row is effective 100.00% (raw 99.70%; one remaining
   compiler instruction-order tie-break in the shared epilogue: `pop ebx` is

@@ -294,8 +294,8 @@ CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surfac
 int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface, STATUS_LABEL_DESC *desc, int baseX,
                                   int baseY, int textFlags, int drawNow)
 {
-    int xMarker = 0;
-    int yMarker = 0;
+    const char *xMarker = 0;
+    const char *yMarker = 0;
     int alreadyScaled = 1;
     int dyValue, dxValue, textWidth, markerX, textHeight, markerY;
     char token[256];
@@ -346,31 +346,31 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
     mark = FindMarker(value, g_strLabelXoMarker);
     if (mark)
     {
-        xMarker = (int)mark;
+        xMarker = mark;
         desc->m_flags |= 1;
     }
     mark = FindMarker(value, g_strLabelYoMarker);
     if (mark)
     {
-        yMarker = (int)mark;
+        yMarker = mark;
         desc->m_flags |= 4;
     }
     mark = FindMarker(value, g_strLabelXlMarker);
     if (mark)
-        xMarker = (int)mark;
+        xMarker = mark;
     mark = FindMarker(value, g_strLabelYlMarker);
     if (mark)
-        yMarker = (int)mark;
+        yMarker = mark;
     mark = FindMarker(value, g_strLabelXrMarker);
     if (mark)
     {
-        xMarker = (int)mark;
+        xMarker = mark;
         desc->m_flags |= 2;
     }
     mark = FindMarker(value, g_strLabelYrMarker);
     if (mark)
     {
-        yMarker = (int)mark;
+        yMarker = mark;
         desc->m_flags |= 8;
     }
     mark = FindMarker(value, g_strLabelRgbTag);
@@ -386,8 +386,8 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
         sscanf(mark, g_strFormatInt3_7, &g_uiFont->m_avgR, &g_uiFont->m_avgG, &g_uiFont->m_avgB);
         g_uiFont->m_hasAvg = 1;
     }
-    sscanf((const char *)xMarker, g_strFormatInt_37, &markerX);
-    sscanf((const char *)yMarker, g_strFormatInt_38, &markerY);
+    sscanf(xMarker, g_strFormatInt_37, &markerX);
+    sscanf(yMarker, g_strFormatInt_38, &markerY);
     desc->m_x = (int)((alreadyScaled ? g_scaleXBase : g_oneFloat) * (baseX + markerX));
     desc->m_y = (int)((alreadyScaled ? g_scaleYBase : g_oneFloat) * (baseY + markerY));
     int flags = desc->m_flags;
