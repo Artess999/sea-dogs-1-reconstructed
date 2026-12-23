@@ -735,29 +735,31 @@ int ENGINE_SERVER::SetErrorText(const char *text)
 {
     char *buffer = g_traceBuffer;
 
-    if (buffer)
+    // Single pass over the buffer update; every skip path leaves the loop
+    // for the shared log tail.
+    do
     {
-        if (g_traceLength > (int)strlen(text))
+        if (buffer == 0)
         {
-            strcpy(buffer, text);
+            if (!text)
+                break;
+            g_traceLength = (int)strlen(text);
+            buffer = (char *)malloc(++g_traceLength);
+            g_traceBuffer = buffer;
+            if (!buffer)
+                break;
         }
-        else
+        else if (g_traceLength <= (int)strlen(text))
         {
-            free(g_traceBuffer);
+            free(buffer);
             g_traceBuffer = 0;
             g_traceLength = 0;
             AppendTraceText(text);
             buffer = g_traceBuffer;
+            break;
         }
-    }
-    else if (text)
-    {
-        g_traceLength = (int)strlen(text);
-        buffer = (char *)malloc(++g_traceLength);
-        g_traceBuffer = buffer;
-        if (buffer)
-            strcpy(buffer, text);
-    }
+        strcpy(buffer, text);
+    } while (0);
 
     WriteTraceLog(buffer);
 
