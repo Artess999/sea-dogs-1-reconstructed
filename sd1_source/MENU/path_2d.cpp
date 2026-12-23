@@ -272,7 +272,7 @@ const char *MenuPath::GetKeyCopy(const char *app, const char *key, char *out)
     if (value)
     {
         unsigned int in = 0;
-        if (strlen(value) != (unsigned int)-1)
+        if (strlen(value) + 1 != 0)
         {
             do
             {
@@ -281,12 +281,13 @@ const char *MenuPath::GetKeyCopy(const char *app, const char *key, char *out)
                 {
                     strcat(expanded, m_language);
                     outCount = (unsigned int)strlen(expanded);
+                    expanded[outCount] = 0;
                 }
                 else
                 {
                     expanded[outCount++] = c;
+                    expanded[outCount] = 0;
                 }
-                expanded[outCount] = 0;
                 ++in;
             } while (in < strlen(value) + 1);
         }
@@ -298,8 +299,8 @@ const char *MenuPath::GetKeyCopy(const char *app, const char *key, char *out)
     out[0] = 0;
     do
     {
-        char c = value[i];
-        if (c == '\\' && value[i + 1] == 'n')
+        char c = m_value[i];
+        if (c == '\\' && m_value[i + 1] == 'n')
         {
             out[dst++] = '\n';
             i += 2;
@@ -309,7 +310,7 @@ const char *MenuPath::GetKeyCopy(const char *app, const char *key, char *out)
             out[dst++] = c;
             ++i;
         }
-    } while (i < strlen(value));
+    } while (i < strlen(m_value));
     out[dst] = 0;
     return ResolveTemplate(out);
 }
