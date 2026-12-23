@@ -11,10 +11,14 @@ static word G04_ReadU16(const byte *data)
     return (word)(data[0] | (data[1] << 8));
 }
 
-static dword G04_ReadU32(const byte *data)
+struct G04_TEXTURE_FILE_HEADER
 {
-    return (dword)data[0] | ((dword)data[1] << 8) | ((dword)data[2] << 16) | ((dword)data[3] << 24);
-}
+    byte m_pad0[6];  // +0x00
+    byte m_bpp;      // +0x06
+    byte m_pad1;     // +0x07
+    dword m_width;   // +0x08
+    dword m_height;  // +0x0C
+};
 
 BOOL CALLBACK G04_DDrawEnumCallback(GUID *lpGUID, LPSTR lpDescription, LPSTR lpDriverName, LPVOID lpContext)
 {
@@ -862,30 +866,24 @@ char *ENGINE::LoadTexture(const char *fileName, int *outIndex)
         return g_localErrorText;
     }
 
-    byte header[16];
+    G04_TEXTURE_FILE_HEADER header;
     DWORD read;
-    ReadFile(hFile, header, 0x10, &read, 0);
+    ReadFile(hFile, &header, 0x10, &read, 0);
 
-    G04_TEXTURE_ENTRY *entry = &m_textures[index];
-    dword textureWidth = G04_ReadU32(header + 8);
-    dword textureHeight = G04_ReadU32(header + 12);
-    dword bpp = header[6];
-    entry->m_width = textureWidth;
-    entry->m_height = textureHeight;
-    entry->m_bpp = bpp;
+    m_textures[index].m_width = header.m_width;
+    m_textures[index].m_height = header.m_height;
+    m_textures[index].m_bpp = header.m_bpp;
 
     dword sum = 0;
-    dword mipWidth = textureWidth;
-    dword mipHeight = textureHeight;
-    for (dword i = 0; i < bpp; ++i)
+    for (int i = 0; i < header.m_bpp; ++i)
     {
-        sum += mipWidth * mipHeight;
-        mipWidth >>= 1;
-        mipHeight >>= 1;
+        sum += header.m_width * header.m_height;
+        header.m_width >>= 1;
+        header.m_height >>= 1;
     }
     dword bytes = sum * 2;
     void *data = operator new(bytes);
-    entry->m_data = data;
+    m_textures[index].m_data = data;
     ReadFile(hFile, data, bytes, &read, 0);
     *outIndex = index;
     CloseHandle(hFile);
