@@ -20,9 +20,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 82.76% / Progress 82.76%**
-  - **67 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14fca` bytes on
+  - **Accuracy 83.01% / Progress 83.01%**
+  - **68 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14fda` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -195,7 +195,7 @@ or handlers.
 | 0x10008c00 | `LCORE::OpenDialogTerminal` | 68.34 | Local/call-order register shape differs |
 | 0x100037b0 | `CORE_ACTION::GetGoodsText` | 68.82 | Local buffer/format/loop register shape differs |
 
-Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47,
+Rows above 70% (e.g. `SetPause` 70.14,
 `LCORE::LoadSublevel` 91.00, `LCORE::LoadMain` 94.31,
 `FindChildSlot` 76.92, `LoadInterface` 84.67,
 `CORE_DIALOG::Load` 84.80,
@@ -864,3 +864,30 @@ instruction sequence, call, guard, handler and branch is present and
 identical.  Adding an unused local buffer to reproduce the reference frame gap
 would violate the dummy-local rule, so the clean functional-identity source is
 kept.
+
+## LCORE::RestoreGameState functional identity and signature recheck (2026-12-23)
+
+REA IDA/Ghidra at `0x10009FF0` (1048 bytes) confirms the body: construct the
+local `CORE_IDF`, clear `m_sequenceTimer`/`m_returnToMenu`, `DeleteFileA` the
+default quest file, zero `g_marqueStates` before setting `[0]=0`, `[2]=0`,
+`[1]=2`, `[3]=2`, `[4]=1`, copy every matching dialog `.d` file from
+`RESOURCE\INI\DIALOGS` to `RESOURCE\DIALOGS`, `ClearGameData`, clear
+`m_prevLocation.type`, free `m_interfaceData`, release all scripts, reset
+`m_scriptCount`, `LoadCharacterFiles`, open `story_lines.idf` and for every
+`name` field append `.ql` and `LoadQuest(..., 1)`, close the IDF, copy the
+selected player's `location` (`m_location`), then run the type switch (1 =
+sea_sector, 2..6 = land_sector, 8 = boarding; set quest-check/state and the
+cinema flags). The reference has no return-value materialization and all
+callers ignore the result, so the canonical signature is `void __thiscall
+LCORE::RestoreGameState()` (`?RestoreGameState@LCORE@@QAEXXZ`); no reference
+string mentions the method, the name stays and the catalogue symbol was
+updated. Source fixes matching the reference shapes: `memset(g_marqueStates,
+0, sizeof(g_marqueStates))` before the five stores; a single function-scope
+loop index with one `script` pointer local and no redundant outer
+`m_scriptCount > 0` guard; no `name` null check before `*name`; the reference
+`.rdata` literal `".ql"` at `0x1001A080` in this function (the separate
+`g_questListExtension` global at `0x10019BC0` is used by `ProcessMessage`);
+and the reference array-address guards around the sea/land/boarding menu name
+copies. Row is now 100.00% (`LCORE::RestoreGameState`, 0x10009FF0; CORE
+Accuracy 82.76 -> 83.01, 68 / 114 rows at 1.0, `.text` parity `0x14fda`,
+`datacmp` 462 MATCH / 0 issues, `verexp` empty).

@@ -555,7 +555,7 @@ public:
     int SetStoryLineQuest(char *story_name, char *quest_name);  // 0x100090F0
     int CheckQuests();                                       // 0x100092D0
     void HandlePlayerDeath(CORE_PACKET *packet);             // 0x10009A30
-    int RestoreGameState();                                  // 0x10009FF0
+    void RestoreGameState();                                 // 0x10009FF0
     int SaveGame(const char *file);                          // 0x1000A430
     int WriteChunk(HANDLE hSaveFile, const char *fileName);  // 0x1000AEB0
     int LoadGame(const char *file);                          // 0x1000B0F0

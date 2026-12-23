@@ -284,18 +284,20 @@ CORE_PLAYER *LCORE::FindPlayerByLocation(CORE_LOCATION *loc)
 // 0x10009FF0: RestoreGameState.
 // ---------------------------------------------------------------------------
 
-int LCORE::RestoreGameState()
+void LCORE::RestoreGameState()
 {
     CORE_IDF idf;
+    WIN32_FIND_DATAA findData;
+    int i;
     m_sequenceTimer = 0;
     m_returnToMenu = 0;
     DeleteFileA(g_defaultQuestFilePathDelete);
+    memset(g_marqueStates, 0, sizeof(g_marqueStates));
     g_marqueStates[0] = 0;
     g_marqueStates[2] = 0;
     g_marqueStates[1] = 2;
     g_marqueStates[3] = 2;
     g_marqueStates[4] = 1;
-    WIN32_FIND_DATAA findData;
     wsprintfA(ExistingFileName, g_dialogIniPattern);
     HANDLE findHandle = FindFirstFileA(ExistingFileName, &findData);
     if (findHandle != (HANDLE)-1)
@@ -318,28 +320,25 @@ int LCORE::RestoreGameState()
         free(m_interfaceData);
         m_interfaceData = 0;
     }
-    if (m_scriptCount > 0)
+    for (i = 0; i < m_scriptCount; ++i)
     {
-        for (int i = 0; i < m_scriptCount; ++i)
+        CORE_SCRIPT *script = m_scripts[i];
+        if (script)
         {
-            if (m_scripts[i])
-            {
-                m_scripts[i]->FreeBuffer();
-                delete m_scripts[i];
-            }
+            script->FreeBuffer();
+            delete script;
         }
     }
     m_scriptCount = 0;
     LoadCharacterFiles();
     idf.Open(g_storyLinesIdfPath);
-    int count = (int)idf.m_recordCount;
-    for (int i = 0; i < count; ++i)
+    for (i = 0; i < (int)idf.m_recordCount; ++i)
     {
         const char *name = idf.GetField(i, g_idfNameFieldStoryLines);
-        if (name && *name)
+        if (*name)
         {
             strcpy(NewFileName, name);
-            strcat(NewFileName, g_questListExtension);
+            strcat(NewFileName, ".ql");
             LoadQuest(NewFileName, 1);
         }
     }
@@ -351,13 +350,16 @@ int LCORE::RestoreGameState()
         case 1:
             m_questCheckPending = 1;
             m_state = 0;
-            strcpy(m_menuName, g_menuSeaSector);
-            strcpy(m_subName, g_defaultSubName);
-            if (!_strcmpi(m_menuName, g_menuCinema))
+            if (g_menuSeaSector)
             {
-                m_forceInterfaceReload = 1;
-                m_cinemaMenu = 1;
-                unk_988 = 0;
+                strcpy(m_menuName, g_menuSeaSector);
+                strcpy(m_subName, g_defaultSubName);
+                if (!_strcmpi(m_menuName, g_menuCinema))
+                {
+                    m_forceInterfaceReload = 1;
+                    m_cinemaMenu = 1;
+                    unk_988 = 0;
+                }
             }
             break;
         case 2:
@@ -367,31 +369,36 @@ int LCORE::RestoreGameState()
         case 6:
             m_questCheckPending = 1;
             m_state = 0;
-            strcpy(m_menuName, g_menuLandSector);
-            strcpy(m_subName, g_defaultSubName);
-            if (!_strcmpi(m_menuName, g_menuCinema))
+            if (g_menuLandSector)
             {
-                m_forceInterfaceReload = 1;
-                m_cinemaMenu = 1;
-                unk_988 = 0;
+                strcpy(m_menuName, g_menuLandSector);
+                strcpy(m_subName, g_defaultSubName);
+                if (!_strcmpi(m_menuName, g_menuCinema))
+                {
+                    m_forceInterfaceReload = 1;
+                    m_cinemaMenu = 1;
+                    unk_988 = 0;
+                }
             }
             break;
         case 8:
             m_questCheckPending = 1;
             m_state = 0;
-            strcpy(m_menuName, g_menuBoarding);
-            strcpy(m_subName, g_defaultSubName);
-            if (!_strcmpi(m_menuName, g_menuCinema))
+            if (g_menuBoarding)
             {
-                m_forceInterfaceReload = 1;
-                m_cinemaMenu = 1;
-                unk_988 = 0;
+                strcpy(m_menuName, g_menuBoarding);
+                strcpy(m_subName, g_defaultSubName);
+                if (!_strcmpi(m_menuName, g_menuCinema))
+                {
+                    m_forceInterfaceReload = 1;
+                    m_cinemaMenu = 1;
+                    unk_988 = 0;
+                }
             }
             break;
         default:
             break;
     }
-    return 0;
 }
 
 // ---------------------------------------------------------------------------
