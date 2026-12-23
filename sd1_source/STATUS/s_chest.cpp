@@ -96,7 +96,7 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
                 spacing = ((float)(edit->m_rect.right - edit->m_rect.left) - totalWidth - (float)wordCount)
                           / (float)(wordCount - 1);
 
-            totalWidth = 0.0f;
+            totalWidth = 0.0f;  // reuse the width accumulator as the horizontal cursor
             for (int wi = 0; wi < wordCount; ++wi)
             {
                 size_t len = wordLength[wi];
