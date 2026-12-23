@@ -95,14 +95,16 @@ dword CBoarding::ProcessMessage(LPBYTE data)
 {
     try
     {
-        if (((MESSAGE_CURSOR *)data)->head.type != 0x7D1)
-            return 0;
-        if (((MESSAGE_CURSOR *)data)->payload.word.word0 == (dword)m_realPlayer)
-            return 0;
-        dword result = Init((PLAYER *)m_realPlayer, (PLAYER *)((MESSAGE_CURSOR *)data)->payload.word.word0);
-        if (!result)
-            Release();
-        return result;
+        MESSAGE_HEAD *head = (MESSAGE_HEAD *)data;
+        data = (LPBYTE) & ((MESSAGE_CURSOR *)data)->payload;
+        if (head->type == 0x7D1 && ((MESSAGE_PAYLOAD_WORD *)data)->word0 != (dword)m_realPlayer)
+        {
+            byte initialized = Init((PLAYER *)m_realPlayer, (PLAYER *)((MESSAGE_PAYLOAD_WORD *)data)->word0);
+            if (!initialized)
+                Release();
+            return initialized;
+        }
+        return 0;
     }
     catch (int e)
     {

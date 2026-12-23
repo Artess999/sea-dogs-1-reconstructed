@@ -8,8 +8,8 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **91.06% Accuracy / 91.06% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
-| `.text` | `0xd98a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
+| reccmp (`--nolib`) | **91.60% Accuracy / 91.60% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| `.text` | `0xd97a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **129 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
 | verexp | **empty (0 differences)** |
@@ -27,6 +27,10 @@ body). The target remains IN PROGRESS in `plan.md`.
 
 ### Second-pass changes
 
+- `CBoarding::ProcessMessage(LPBYTE data)` (`0x100026f0`) is now 100%: the
+  `/Od` block-scope name-hash order places `head` (bucket 2) before
+  `initialized` (bucket 3), the shared `return 0` block follows the main
+  epilogue, and the payload pointer advances through `MESSAGE_CURSOR::payload`.
 - `CreateEntity` now uses the clean secondary-base conversion
   `static_cast<Entity *>(obj)` instead of `(char *)obj + 4`; it reaches 100%
   and produces the reference `add eax,4` conversion.
