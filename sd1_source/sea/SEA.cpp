@@ -253,9 +253,9 @@ dword SEA::Init(void *api)
     unk_38180 = 0;
     m_pVertices = m_vertices;
 
-    unk_110 = SEA_VEC3(0.0f, 0.0f, 0.0f);
-    unk_128 = SEA_VEC3(0.0f, 0.0f, 0.0f);
-    unk_11C = SEA_VEC3(99999.0f, 99999.0f, 99999.0f);
+    unk_110 = CVECTOR(0.0f, 0.0f, 0.0f);
+    unk_128 = CVECTOR(0.0f, 0.0f, 0.0f);
+    unk_11C = CVECTOR(99999.0f, 99999.0f, 99999.0f);
 
     m_islandHandle = (dword)-1;
     m_islandRow = (dword)-1;
@@ -356,9 +356,9 @@ dword SEA::Execute(dword delta)
         int skySpecular = coordinator->GetInt(5);
         int skyBrightness = coordinator->GetInt(6);
         m_skyBrightArea = (float)skyBrightness;
-        m_skyColor = SEA_VEC3((float)(skyColor >> 16), (float)((skyColor >> 8) & 0xFF), (float)(skyColor & 0xFF));
+        m_skyColor = CVECTOR((float)(skyColor >> 16), (float)((skyColor >> 8) & 0xFF), (float)(skyColor & 0xFF));
         m_skySpecular =
-            SEA_VEC3((float)(skySpecular >> 16), (float)((skySpecular >> 8) & 0xFF), (float)(skySpecular & 0xFF));
+            CVECTOR((float)(skySpecular >> 16), (float)((skySpecular >> 8) & 0xFF), (float)(skySpecular & 0xFF));
 
         coordinator->GetVec3(0, (CVECTOR *)m_directColor.v);
 
@@ -407,11 +407,11 @@ dword SEA::Execute(dword delta)
             }
         }
 
-        SEA_VEC3 sunDir;
+        CVECTOR sunDir;
         coordinator->GetVec3(1, (CVECTOR *)sunDir.v);
 
         float length = (float)sqrt(m_sunDir.x * m_sunDir.x + m_sunDir.y * m_sunDir.y + m_sunDir.z * m_sunDir.z);
-        SEA_VEC3 dir;
+        CVECTOR dir;
         dir.x = m_sunDir.x / length;
         dir.y = m_sunDir.y / length;
         dir.z = m_sunDir.z / length;
@@ -578,8 +578,8 @@ long SEA::Realize(dword, long viewIndex)
         int row = (int)m_islandRow;
         if (row >= 0)
         {
-            SEA_VEC3 start;
-            SEA_VEC3 finish;
+            CVECTOR start;
+            CVECTOR finish;
             dword info[2];
             start.y = 0.0f;
             info[0] = m_islandHandle;
@@ -622,9 +622,9 @@ long SEA::Realize(dword, long viewIndex)
     }
 
     view = (SEA_VIEW *)m_api->GetCamera(viewportId);
-    SEA_VEC3 pos;
-    SEA_VEC3 origPos;
-    SEA_VEC3 ang;
+    CVECTOR pos;
+    CVECTOR origPos;
+    CVECTOR ang;
     if (view)
     {
         pos = view->pos;
@@ -634,9 +634,9 @@ long SEA::Realize(dword, long viewIndex)
         SEA_MATRIX mat;
         mat.Build(0.0f, 0.0f, 0.0f, ang.x, ang.y, ang.z, 1.0f);
 
-        pos -= SEA_VEC3(mat.m[8], 0.0f, mat.m[10]) * 0.025f;
+        pos -= CVECTOR(mat.m[8], 0.0f, mat.m[10]) * 0.025f;
         if (ang.x > 0.0f)
-            pos -= SEA_VEC3(mat.m[4], 0.0f, mat.m[6]) * 0.25f;
+            pos -= CVECTOR(mat.m[4], 0.0f, mat.m[6]) * 0.25f;
     }
 
     float cosPitch = (float)cos(ang.x);
@@ -829,10 +829,10 @@ long SEA::Realize(dword, long viewIndex)
                     }
                 }
 
-                SEA_VEC3 normal;
+                CVECTOR normal;
                 if (ringSlot == lastRing && (pointIndex == lastPointIndex || pointIndex == lastPointIndex - 1))
                 {
-                    normal = SEA_VEC3(0.0f, 1.0f, 0.0f);
+                    normal = CVECTOR(0.0f, 1.0f, 0.0f);
                 }
                 else
                 {
@@ -840,10 +840,10 @@ long SEA::Realize(dword, long viewIndex)
                     float dirZ3 = (wz + 0.05f) * g_sinWave[3] + wx * g_cosWave[3];
                     float dirX2 = (wx + 0.05f) * g_cosWave[2] + wz * g_sinWave[2];
                     float dirX3 = (wx + 0.05f) * g_cosWave[3] + wz * g_sinWave[3];
-                    SEA_VEC3 tangentX;
-                    SEA_VEC3 tangentZ;
-                    tangentX = SEA_VEC3(0.05f, 0.0f, 0.0f);
-                    tangentZ = SEA_VEC3(0.0f, 0.0f, 0.05f);
+                    CVECTOR tangentX;
+                    CVECTOR tangentZ;
+                    tangentX = CVECTOR(0.05f, 0.0f, 0.0f);
+                    tangentZ = CVECTOR(0.0f, 0.0f, 0.05f);
                     float sumZ = 0.0f;
                     float sumX = 0.0f;
                     for (int layerIndex = 0; layerIndex <= 2; ++layerIndex)
@@ -874,9 +874,9 @@ long SEA::Realize(dword, long viewIndex)
                     float heightX = (sumX + g_heightAbs) * m_waveAmplitude * g_heightInv + m_value[1];
                     tangentX.y = heightX - currentHeight;
                     tangentZ.y = heightZ - currentHeight;
-                    normal = SEA_VEC3(tangentX.z * tangentZ.y - tangentZ.z * tangentX.y,
-                                      tangentX.x * tangentZ.z - tangentZ.x * tangentX.z,
-                                      tangentZ.x * tangentX.y - tangentX.x * tangentZ.y);
+                    normal = CVECTOR(tangentX.z * tangentZ.y - tangentZ.z * tangentX.y,
+                                     tangentX.x * tangentZ.z - tangentZ.x * tangentX.z,
+                                     tangentZ.x * tangentX.y - tangentX.x * tangentZ.y);
                 }
 
                 float normalLength = (float)sqrt(normal.x * normal.x + normal.y * normal.y + normal.z * normal.z);

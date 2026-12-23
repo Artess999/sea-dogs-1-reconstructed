@@ -16,7 +16,7 @@ callers) instead of the earlier separate trace-hit model.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.99%**, Progress **97.99%**, Implemented **100.00% (24 / 24)** (raw sum 23.325422, effective sum 23.518339) |
+| `reccmp --nolib` | Accuracy **97.97%**, Progress **97.97%**, Implemented **100.00% (24 / 24)** (raw sum 23.320379) |
 | exact rows | **19 / 24** function rows at raw 1.0 + **3 / 3** vtables at 100% (22 / 27 JSON rows; `SEA::Init` raw `0.99492`, `SEA::Execute` raw `0.99303`, `SEA::WaveHeight` raw `0.96296` and `SEA::BuildWaveTables` raw `0.85616` display as `100.00%*`); 5 raw open rows listed below |
 | `reccmp-datacmp --all --verbose` | **15 variables, 0 issues** (all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -117,7 +117,7 @@ pre-loop FPU stack layout (sum, dir2, dir3) and `SEA::WaveHeight` matches 100%.
 `SEA::Init` initialises `unk_11C` components and `unk_134` with the
 reference immediate `0x47c34f80` (`99999.0f`), and `m_gridStep` with
 `0x3f2aaaaa`, `m_density` with `0x3fc00001`; the init loops now use the
-reference pointer-offset/countdown shape. `SEA_VEC3` models the engine
+reference pointer-offset/countdown shape. `CVECTOR` models the engine
 three-float vector used by view/color/direction/offset fields.
 `SEA::f4` uses local `float probe; float out[6];` trace outputs passed as
 `&probe` three times, matching the reference `SERVICE::v32` caller shape
@@ -145,8 +145,8 @@ name differ. `SEA::Init`, `SEA::Execute`, `SEA::WaveHeight` and
    `unk_134`; no missing statement.
 2. **`SEA::Realize` 51.83** - largest residue. The trace/camera/radial/vertex
    paths now follow the reference source forms more closely: `float probe;
-   float out[6];`, `SEA_VEC3` operator-= camera shift, signed height-loop
-   counters, `SEA_VEC3 tx/tz` constant assignment before the fused normal
+   float out[6];`, `CVECTOR` operator-= camera shift, signed height-loop
+   counters, `CVECTOR tx/tz` constant assignment before the fused normal
    loop, `sqrt(normal.x^2 + normal.y^2 + normal.z^2)` order, single-expression
    bilinear terrain interpolation, duplicate `invSqrtZ`, `++first` radial
    setup, two-pointer block generation, and the reworked post-loop y/color
@@ -161,7 +161,7 @@ name differ. `SEA::Init`, `SEA::Execute`, `SEA::WaveHeight` and
    branch and store match. Assigning the signed coordinator int reads
    (`GetInt(9)`, `GetInt(6)`) to `int` locals gives the reference `fild
    dword` conversion shape, and storing the normalised direction components
-   in a local `SEA_VEC3 dir` gives the reference `fdiv`/`fstp` layout instead
+   in a local `CVECTOR dir` gives the reference `fdiv`/`fstp` layout instead
    of forward-substituting the components into the dot product. The only
    remaining raw difference is one VC6 x87 commutative tie-break in the last
    dot-product term: our `sunDir.x` load followed by `fmul dir.x` swaps the
@@ -190,3 +190,8 @@ name differ. `SEA::Init`, `SEA::Execute`, `SEA::WaveHeight` and
 - No `__FILE__`/`__LINE__` literals; log/string bytes match the reference.
 - Reports were regenerated (`reports/reccmp/sea.json`, `sea.html`,
   `sea_full.html`, `index.html`) after the final build.
+
+- All sea vectors use the original common `CVECTOR` (`COMMON_H/cvector.h`);
+  the local `SEA_VEC3` clone was removed. `SEA::Realize` keeps its source shape,
+  with the one-instruction x87 load-order tie at the radial accumulators
+  (`fild`/`fld`) as a compiler residue.

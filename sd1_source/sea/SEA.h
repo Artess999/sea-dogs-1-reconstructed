@@ -2,74 +2,12 @@
 #define _SEA_H_
 
 #include "d_types.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "service.h"
 #include "vapi.h"
 #include "engine_views.h"
-
-// Three-float vector helper matching the engine CVECTOR value type.
-struct SEA_VEC3
-{
-    union
-    {
-        struct
-        {
-            float x, y, z;
-        };
-
-        float v[3];
-    };
-
-    SEA_VEC3()
-    {
-    }
-
-    SEA_VEC3(float value)
-    {
-        x = value;
-        y = value;
-        z = value;
-    }
-
-    SEA_VEC3(float xValue, float yValue, float zValue)
-    {
-        x = xValue;
-        y = yValue;
-        z = zValue;
-    }
-
-    SEA_VEC3 operator+(const SEA_VEC3 &other) const
-    {
-        return SEA_VEC3(x + other.x, y + other.y, z + other.z);
-    }
-
-    SEA_VEC3 operator-(const SEA_VEC3 &other) const
-    {
-        return SEA_VEC3(x - other.x, y - other.y, z - other.z);
-    }
-
-    SEA_VEC3 operator*(float scale) const
-    {
-        return SEA_VEC3(x * scale, y * scale, z * scale);
-    }
-
-    SEA_VEC3 &operator-=(const SEA_VEC3 &other)
-    {
-        x -= other.x;
-        y -= other.y;
-        z -= other.z;
-        return *this;
-    }
-
-    SEA_VEC3 &operator*=(float scale)
-    {
-        x *= scale;
-        y *= scale;
-        z *= scale;
-        return *this;
-    }
-};
 
 // The object behind the 0x12C view slot (v75(v73(viewIndex))): a camera view
 // with its fov scale at +0x10, world position at +0x18 and euler angles at
@@ -79,8 +17,8 @@ struct SEA_VIEW
     byte pad_00[0x10];  // +0x00 .. +0x0F
     float m_fovScale;   // +0x10
     float pad_14;       // +0x14
-    SEA_VEC3 pos;       // +0x18 .. +0x23
-    SEA_VEC3 ang;       // +0x24 .. +0x2F
+    CVECTOR pos;        // +0x18 .. +0x23
+    CVECTOR ang;        // +0x24 .. +0x2F
 };
 
 // The island entity returned by v40(handle): its map rectangle at +0xB4/+0xBC,
@@ -196,9 +134,9 @@ public:
     dword unk_84[16];    // +0x084 .. +0x0C3
     byte pad_C4[0x40];   // +0x0C4 .. +0x103
     dword unk_104[3];    // +0x104 .. +0x10F
-    SEA_VEC3 unk_110;    // +0x110 .. +0x11B
-    SEA_VEC3 unk_11C;    // +0x11C .. +0x127
-    SEA_VEC3 unk_128;    // +0x128 .. +0x133
+    CVECTOR unk_110;     // +0x110 .. +0x11B
+    CVECTOR unk_11C;     // +0x11C .. +0x127
+    CVECTOR unk_128;     // +0x128 .. +0x133
     float unk_134;       // +0x134
     byte pad_138[0x08];  // +0x138 .. +0x13F
     float m_value[6];    // +0x140 .. +0x157
@@ -234,9 +172,9 @@ public:
     void GenerateCosTable();
     void BuildWaveTables();
 
-    SEA_VEC3 m_directColor;  // +0x158 .. +0x163 (coordinator vector 0)
-    SEA_VEC3 m_skySpecular;  // +0x164 .. +0x16F (v34(5) rgb)
-    SEA_VEC3 m_skyColor;     // +0x170 .. +0x17B (v34(4) rgb)
+    CVECTOR m_directColor;   // +0x158 .. +0x163 (coordinator vector 0)
+    CVECTOR m_skySpecular;   // +0x164 .. +0x16F (v34(5) rgb)
+    CVECTOR m_skyColor;      // +0x170 .. +0x17B (v34(4) rgb)
     float m_skyBrightArea;   // +0x17C
 
     SEA_BLOCK m_blocks[4096];     // +0x00180 .. +0x1017F
@@ -297,7 +235,7 @@ public:
     float m_originZ;             // +0x3826C
     float m_gridStep;            // +0x38270
     float m_density;             // +0x38274
-    SEA_VEC3 m_sunDir;           // +0x38278 .. +0x38283
+    CVECTOR m_sunDir;            // +0x38278 .. +0x38283
     float m_angles[7];           // +0x38284 .. +0x3829F
     float m_seaSpeed;            // +0x382A0
     dword m_seaFrequency;        // +0x382A4
