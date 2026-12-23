@@ -149,31 +149,37 @@ int CAM_TWN::CheckZombi()
 {
     try
     {
+        int entityId;
         CAM_TWN_ENTITY *entity;
-        int id;
 
-        for (id = (int)m_api->FindEntityByName(g_zombi, 0);; id = (int)m_api->SelectNextEntity())
+        entityId = (int)m_api->FindEntityByName(g_zombi, 0);
+        while (1)
         {
-            entity = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)id);
-            if (id <= 0)
+            entity = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)entityId);
+            if (entityId <= 0)
                 break;
 
             if ((m_value[2] - entity->z) * (m_value[2] - entity->z)
                     + (m_value[0] - entity->x) * (m_value[0] - entity->x)
                 < 0.5)
                 return 1;
+
+            entityId = (int)m_api->SelectNextEntity();
         }
 
-        for (id = (int)m_api->FindEntityByName(g_drunkard, 0);; id = (int)m_api->SelectNextEntity())
+        entityId = (int)m_api->FindEntityByName(g_drunkard, 0);
+        while (1)
         {
-            entity = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)id);
-            if (id <= 0)
+            entity = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)entityId);
+            if (entityId <= 0)
                 break;
 
             if ((m_value[2] - entity->z) * (m_value[2] - entity->z)
                     + (m_value[0] - entity->x) * (m_value[0] - entity->x)
                 < 0.5)
                 return 1;
+
+            entityId = (int)m_api->SelectNextEntity();
         }
 
         return 0;

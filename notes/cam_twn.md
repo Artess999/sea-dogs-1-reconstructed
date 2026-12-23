@@ -5,9 +5,10 @@ Shared `CVECTOR` definition lives in `COMMON_H/cvector.h` (layout and inline ope
 Status: **IN PROGRESS** (2026-12-23). First pass done: **21/21** catalogued
 module bodies implemented and matched; `datacmp` **27 variables / 0 issues**;
 `verexp` empty; all three vtables 100%; PE structural missed-method audit
-clean in the module range. Fifteen module rows are exact; six rows remain
-compiler generation residues (instruction scheduling, stack-slot colouring,
-branch layout and the folded/duplicated tails described below). Every
+clean in the module range. Fifteen module rows are exact, one more
+(`CAM_TWN::CheckZombi`) is an effective 100.00% match (raw 94.06), and five
+rows remain compiler generation residues (instruction scheduling, stack-slot
+colouring, branch layout and the folded/duplicated tails described below). Every
 reference call, switch arm, field offset, global read, event format and catch
 handler is present. Module data literals are restored in both `.data` and
 `.rdata` (including the five dead strings and the `.PAD`/`.H` RTTI
@@ -17,12 +18,12 @@ descriptors).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **89.04%**, Progress **89.04%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 15/21 functions at 1.0 + 3 vtables at 100%; open rows: `CAM_TWN::CheckZombi` 67.33, `CAM_TWN::Execute` 55.87, `CAM_TWN::xyztoaxay` 52.00, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 66.44, `CAM_TWN::chaek_free_pos` 35.32, `CAM_TWN::ProcessMessage(MESSAGE*)` 92.92 |
+| `reccmp --nolib` | Accuracy **90.81%**, Progress **90.81%**, Implemented **100.00% (21 / 21)** |
+| exact rows | 15/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 94.06); open rows: `CAM_TWN::Execute` 60.29, `CAM_TWN::xyztoaxay` 52.00, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 66.44, `CAM_TWN::chaek_free_pos` 35.32, `CAM_TWN::ProcessMessage(MESSAGE*)` 92.92 |
 | `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcCheckName`, `g_funcExecuteName`, `g_funcXyzName`, `g_funcSetVertName`, `g_funcProcessName`, `g_funcCheckPosName`, `g_funcFreePosName`, `g_funcProcessDataName`, `g_model`, `g_ballCff`, `g_zombi`, `g_drunkard`, `g_manExec`, `g_lOn`, `g_manOn`, `g_lOff`, `g_manOff`, `g_manDead`, `g_manProcA`, `g_manProcB`, `g_controlsIni`, `g_controlFormat`, `g_controlsSection`, `g_controlsValuesFormat`, `g_log`, `g_controls` |
 | `verexp` | empty (exit 0) |
 | `vtable` | **3 tables, 100%**: `CAM_TWN_BASE` `0x100090c0`, `Entity` `0x100090ec`, `CAM_TWN` `0x10009300` |
-| `.text` | ref `0x71ba`, accepted/analysis `0x71ca` (analysis parity equal: `0x71ca` both sides); module prefix ref `0x10001000..0x10002920` |
+| `.text` | ref `0x71ba`, accepted/analysis `0x719a` (analysis parity equal: `0x719a` both sides); module prefix ref `0x10001000..0x10002920` |
 | `.rdata` | ref `0x1060`, accepted `0xf70`, analysis `0xf90` (debug-directory shift); module block `0x2f4` bytes at ref `0x100090c0..0x100093b4` / accepted `0x100080a8..0x1000839c` same size/order, only relocated pointers differ |
 | `.data` | ref `0x2260`, accepted/analysis `0xe20`; module initialized block `0xd0` bytes at ref `0x1000b040..0x1000b110` / accepted `0x10009030..0x10009100` byte-identical except pointer relocations; the earlier pre-module `0x10` bytes and the remaining size difference are CRT closure |
 | `.reloc` | ref `0xa32`, ours `0x800` |
@@ -89,7 +90,7 @@ virtual override (`Realize` in our `entity.h` slot naming) and
 | 0x10001150 | export `CreateEntity`: `new CAM_TWN` (0x510 bytes) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001180 | `CAM_TWN::Init`: log, context-2/3 services, control event 0xBD4, fields, v77/v78/v62 | `?Init@CAM_TWN@@UAEKPAX@Z` | 100 |
 | 0x10001490 | `CAM_TWN` scalar deleting dtor: v62(0,m_id,0), active=0, base vptr, delete | `??_GCAM_TWN@@UAEPAXI@Z` | 100 |
-| 0x100014e0 | `CAM_TWN::CheckZombi`: query `zombi`/`drunkard` handles, v40 lookup, xz distance < 0.5 | `?CheckZombi@CAM_TWN@@QAEHXZ` | 67.33 |
+| 0x100014e0 | `CAM_TWN::CheckZombi`: query `zombi`/`drunkard` handles, v40 lookup, xz distance < 0.5 | `?CheckZombi@CAM_TWN@@QAEHXZ` | 100.00* |
 | 0x10001670 | slot-3 `Execute(DWORD time)`: follow/man camera, height clamp, trunk trace, xyztoaxay, push-out, view v05 | `?Realize@CAM_TWN@@UAEKK@Z` | 60.29 |
 | 0x10001d70 | `xyztoaxay`: two horizontal CVECTOR normalizations and atan2 Y/X angles | `?xyztoaxay@CAM_TWN@@QAEXMMMMMMPAM0@Z` | 52.00 |
 | 0x10001f50 | slot-5 `ProcessMessage(DWORD,DWORD,DWORD)`: v33 gate, 0x100/0x101/0x200 mouse/key handling, events 0x77F | `?f5@CAM_TWN@@UAEKKKK@Z` | 66.44 |
@@ -170,13 +171,28 @@ All open rows have the same reference call multiset and the same object-field
 offset multiset as our build (checked function by function); the remaining
 differences are compiler code-generation choices, not missing statements.
 
-1. **`CAM_TWN::CheckZombi` 67.33 (101-instruction body).** Both `zombi` and
-   `drunkard` loops call `v42`/`v40`/`v43` in the same order, do `v40` before
-   the `id<=0` break, and test `(z-z1)^2+(x-x1)^2 < 0.5` in double. The
-   compiler assigned the opposite stack slots to `id` and `entity` (`-0x18`/
-   `-0x14` vs reference `-0x14`/`-0x18`) and laid out loop 2's setup between
-   loop 1's test and body (`jg body` vs reference `jle skip`, body
-   fall-through), which accounts for the match loss; same 11 calls.
+1. **`CAM_TWN::CheckZombi` 100.00%* effective (raw 94.06, 95/101
+   instructions).** REA IDA/Ghidra and the reference assembly confirm both
+   `zombi` and `drunkard` loops call `v42`/`v40`/`v43` in order, call `v40`
+   before the `id<=0` break, and test `(z-z1)^2+(x-x1)^2 < 0.5` in double;
+   the catch funclets match. The source now uses the reference loop shape
+   (`entityId` initializer, `while (1)` with `if (entityId <= 0) break` and
+   the `SelectNextEntity` assignment at the body end for both loops), which
+   restores the body fall-through / `jle` layout; the semantic local
+   `entityId` (hash bucket 0) before `entity` (bucket 7) restores the
+   reference frame slots (`entityId -0x14`, `entity -0x18`, `errorText
+   -0x1c`). Only the loop-2 virtual-call scratch register remains swapped:
+   reference loads the vtable temp in `eax`/`edx`/`eax` for `FindEntityByName`
+   / `GetEntity` / `SelectNextEntity`, ours uses `edx`/`eax`/`edx` at
+   `0x10001588`, `0x10001591`, `0x100015a2`, `0x100015a5`, `0x100015eb`,
+   `0x100015ed`. Compiler evidence: `c2/regalloc/select_local_register.c`
+   rotates `g_local_rotation_cursor` through `g_local_register_order` on each
+   local temp selection; loop 1's three selections leave the cursor on `edx`
+   in our build whereas the reference starts loop 2 on `eax`. Variants
+   (`do`/`while`, `while (true)`, `for (;;)`, `if`/`else`, scoped locals,
+   distinct id variables, entity declared in the loop) all measured raw
+   <=94.06; the remaining difference is a register-choice tie-break ignored by
+   the effective metric.
 2. **`CAM_TWN::Realize` 60.29 (308-instruction reference body / 399 including
    catch funclets).** All 13 calls match and are in reference order; both
    branches share one `m_soundService->SetSoundParams(...)` call at the common tail like the
@@ -272,5 +288,5 @@ unclassified or padding span); all 38 spans are CRT/library at or above
 
 ## Missing CRT code closure restored (2026-12-18)
 
-`tools/recon/targets.json` passes `/INCLUDE:` for the 15 LIBC.LIB members missing from our `.text` (dosmap, calloc, llmul, llshl, ulldiv, ullrem, close, commit, lseek, write, _file, _freebuf, closeall, fclose, fflush). Module code is unchanged; `.text` is now `0x71ca` vs ref `0x71ba`; no reference code member is absent; imports are identical to ref. ICF folded `?CreateState@Entity` at marker `0x10001060` to the PDB survivor `?f4@Entity`; row count/accuracy and vtables are restored (`reccmp` 87.91 / 21/21). Remaining Rich difference is COUNT-DIFF data-only closure counts (`0x10000` 50/48, `0xa1fe8` 66/53).
+`tools/recon/targets.json` passes `/INCLUDE:` for the 15 LIBC.LIB members missing from our `.text` (dosmap, calloc, llmul, llshl, ulldiv, ullrem, close, commit, lseek, write, _file, _freebuf, closeall, fclose, fflush). Module code is unchanged by that CRT closure; `.text` is now `0x719a` vs ref `0x71ba`; no reference code member is absent; imports are identical to ref. ICF folded `?CreateState@Entity` at marker `0x10001060` to the PDB survivor `?f4@Entity`; row count/accuracy and vtables are restored (`reccmp` 87.91 / 21/21). Remaining Rich difference is COUNT-DIFF data-only closure counts (`0x10000` 50/48, `0xa1fe8` 66/53).
 
