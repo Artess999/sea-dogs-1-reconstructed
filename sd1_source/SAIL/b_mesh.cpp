@@ -1296,58 +1296,60 @@ void SAIL_MESH_LOD0::Advance(int delta)
     }
     if (m_noiseTimer == 0)
     {
-        int currentLevel = m_level;
+        unsigned int currentLevel = m_level;
         m_noiseTimer = 29;
         if (currentLevel == 1)
         {
+            SAIL_RENDER_VERTEX *render = m_render;
             dword noiseIndex = g_noiseIndex & 0x3FFF;
-            m_render[10].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[10].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[12].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[12].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[14].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[14].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[22].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[22].force = (float)g_noise[noiseIndex] * m_turbulence;
             g_noiseIndex = noiseIndex + 1;
         }
         else if (currentLevel == 0)
         {
+            SAIL_RENDER_VERTEX *render = m_render;
             dword noiseIndex = g_noiseIndex & 0x3FFF;
-            m_render[5].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[5].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[6].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[6].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[7].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[7].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[8].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[8].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[9].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[9].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[10].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[10].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[11].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[11].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[12].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[12].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[13].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[13].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[14].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[14].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[15].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[15].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[16].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[16].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[17].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[17].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[18].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[18].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[19].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[19].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[21].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[21].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[22].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[22].force = (float)g_noise[noiseIndex] * m_turbulence;
             noiseIndex = (noiseIndex + 1) & 0x3FFF;
-            m_render[23].force = (float)g_noise[noiseIndex] * m_turbulence;
+            render[23].force = (float)g_noise[noiseIndex] * m_turbulence;
             g_noiseIndex = noiseIndex + 1;
         }
     }
@@ -1360,21 +1362,27 @@ void SAIL_MESH_LOD0::Advance(int delta)
         {
             float averageWeight = (m_rowBlend4 + m_rowBlend3 + m_rowBlend2 + m_rowBlend1) * 0.25f;
             float invBlend = 1.0f - averageWeight;
-            int clothIndex20 = m_render[20].index;
-            m_verts[clothIndex20].x = invBlend * m_render[0].baseX + averageWeight * m_render[20].baseX;
-            m_verts[clothIndex20].y = invBlend * m_render[0].baseY + averageWeight * m_render[20].baseY;
-            m_verts[clothIndex20].z = invBlend * m_render[0].baseZ + averageWeight * m_render[20].baseZ;
-            int clothIndex24 = m_render[24].index;
-            m_verts[clothIndex24].x = invBlend * m_render[4].baseX + averageWeight * m_render[24].baseX;
-            m_verts[clothIndex24].y = invBlend * m_render[4].baseY + averageWeight * m_render[24].baseY;
-            m_verts[clothIndex24].z = invBlend * m_render[4].baseZ + averageWeight * m_render[24].baseZ;
+            m_verts[m_render[20].index].x = invBlend * m_render[0].baseX + averageWeight * m_render[20].baseX;
+            m_verts[m_render[20].index].y = invBlend * m_render[0].baseY + averageWeight * m_render[20].baseY;
+            m_verts[m_render[20].index].z = invBlend * m_render[0].baseZ + averageWeight * m_render[20].baseZ;
+            m_verts[m_render[24].index].x = invBlend * m_render[4].baseX + averageWeight * m_render[24].baseX;
+            m_verts[m_render[24].index].y = invBlend * m_render[4].baseY + averageWeight * m_render[24].baseY;
+            m_verts[m_render[24].index].z = invBlend * m_render[4].baseZ + averageWeight * m_render[24].baseZ;
             return;
         }
         if (m_level == 1)
         {
             float topHalfWeight = (m_rowBlend2 + m_rowBlend1) * 0.5f;
             float bottomHalfWeight = (m_rowBlend4 + m_rowBlend3) * 0.5f;
-            if (m_stepTimer < 0x65)
+            if (m_stepTimer > 100)
+            {
+                m_stepTimer = 0;
+                UpdateVertexLeftEdgeScaled(10, topHalfWeight);
+                UpdateVertexInteriorScaled(12, topHalfWeight);
+                UpdateVertexInteriorScaled(14, topHalfWeight);
+                UpdateVertexBottomEdgeScaled(22, bottomHalfWeight);
+            }
+            else
             {
                 float offset = m_render[10].pos * m_normalOffset * topHalfWeight;
                 SAIL_VERTEX *vertex = &m_verts[m_render[10].index];
@@ -1388,14 +1396,6 @@ void SAIL_MESH_LOD0::Advance(int delta)
                 vertex->z = offset * m_normalZ + m_render[12].baseZ;
                 CommitVertex(14, topHalfWeight);
                 CommitVertex(22, bottomHalfWeight);
-            }
-            else
-            {
-                m_stepTimer = 0;
-                UpdateVertexLeftEdgeScaled(10, topHalfWeight);
-                UpdateVertexInteriorScaled(12, topHalfWeight);
-                UpdateVertexInteriorScaled(14, topHalfWeight);
-                UpdateVertexBottomEdgeScaled(22, bottomHalfWeight);
             }
             CommitVertex(20, bottomHalfWeight);
             CommitVertex(24, bottomHalfWeight);
@@ -1418,28 +1418,7 @@ void SAIL_MESH_LOD0::Advance(int delta)
         float row4Weight = m_rowBlend4 + m_rowBlend3;
         float row3Weight = (row4Weight + m_rowBlend2 + row1Weight) * 0.25f;
         row4Weight = row4Weight * 0.5f;
-        if (m_stepTimer < 0x65)
-        {
-            CommitVertex(5, row1Weight);
-            CommitVertex(6, m_rowBlend1);
-            CommitVertex(7, m_rowBlend1);
-            CommitVertex(8, m_rowBlend1);
-            CommitVertex(9, m_rowBlend1);
-            CommitVertex(10, row2Weight);
-            CommitVertex(11, row2Weight);
-            CommitVertex(12, row2Weight);
-            CommitVertex(13, row2Weight);
-            CommitVertex(14, row2Weight);
-            CommitVertex(15, row3Weight);
-            CommitVertex(16, row3Weight);
-            CommitVertex(17, row3Weight);
-            CommitVertex(18, row3Weight);
-            CommitVertex(19, row3Weight);
-            CommitVertex(21, row4Weight);
-            CommitVertex(22, row4Weight);
-            CommitVertex(23, row4Weight);
-        }
-        else
+        if (m_stepTimer > 100)
         {
             m_stepTimer = 0;
             UpdateVertexLeftEdgeScaled(5, row1Weight);
@@ -1460,6 +1439,27 @@ void SAIL_MESH_LOD0::Advance(int delta)
             UpdateVertexBottomEdgeScaled(21, row4Weight);
             UpdateVertexBottomEdgeScaled(22, row4Weight);
             UpdateVertexBottomEdgeScaled(23, row4Weight);
+        }
+        else
+        {
+            CommitVertex(5, row1Weight);
+            CommitVertex(6, m_rowBlend1);
+            CommitVertex(7, m_rowBlend1);
+            CommitVertex(8, m_rowBlend1);
+            CommitVertex(9, m_rowBlend1);
+            CommitVertex(10, row2Weight);
+            CommitVertex(11, row2Weight);
+            CommitVertex(12, row2Weight);
+            CommitVertex(13, row2Weight);
+            CommitVertex(14, row2Weight);
+            CommitVertex(15, row3Weight);
+            CommitVertex(16, row3Weight);
+            CommitVertex(17, row3Weight);
+            CommitVertex(18, row3Weight);
+            CommitVertex(19, row3Weight);
+            CommitVertex(21, row4Weight);
+            CommitVertex(22, row4Weight);
+            CommitVertex(23, row4Weight);
         }
         CommitVertex(20, row4Weight);
         CommitVertex(24, row4Weight);
@@ -1509,259 +1509,255 @@ void SAIL_MESH_LOD0::Advance(int delta)
     if (m_stepTimer < 100)
         return;
     m_stepTimer = 0;
-    if (m_level >= 2)
+    if (m_level > 1)
         return;
 
-    SAIL_RENDER_VERTEX *render = m_render;
     if (m_level == 1)
     {
         {
-            float neighborAverage = (render[15].pos + render[11].pos + render[5].pos) * 0.25f;
-            float newVelocity = ((neighborAverage - render[10].pos) * 0.7f + render[10].force + m_windForceBias) * 0.01f
-                                + render[10].vel;
-            render[10].vel = newVelocity;
-            newVelocity = (render[15].vel + render[11].vel + render[5].vel + newVelocity) * 0.25f;
-            render[10].vel = newVelocity;
-            render[10].pos = newVelocity + render[10].pos;
-            render[10].vel *= 0.9f;
-            if (render[10].vel > m_windMaxSpeed)
-                render[10].vel = m_windMaxSpeed;
-            if (neighborAverage - render[10].pos > 1.0f)
-                render[10].pos = neighborAverage - 1.0f;
-            if (neighborAverage - render[10].pos < -1.0f)
-                render[10].pos = neighborAverage + 1.0f;
-            if (render[10].pos < render[10].minPos)
-                render[10].pos = render[10].minPos;
-            float offset = m_normalOffset * render[10].pos;
-            SAIL_VERTEX *vertex = &m_verts[render[10].index];
-            vertex->x = offset * m_normalX + render[10].baseX;
-            vertex->y = offset * m_normalY + render[10].baseY;
-            vertex->z = offset * m_normalZ + render[10].baseZ;
+            float neighborAverage = (m_render[15].pos + m_render[11].pos + m_render[5].pos) * 0.25f;
+            float newVelocity =
+                ((neighborAverage - m_render[10].pos) * 0.7f + m_render[10].force + m_windForceBias) * 0.01f
+                + m_render[10].vel;
+            m_render[10].vel = newVelocity;
+            newVelocity = (m_render[15].vel + m_render[11].vel + m_render[5].vel + newVelocity) * 0.25f;
+            m_render[10].vel = newVelocity;
+            m_render[10].pos = newVelocity + m_render[10].pos;
+            m_render[10].vel *= 0.9f;
+            if (m_render[10].vel > m_windMaxSpeed)
+                m_render[10].vel = m_windMaxSpeed;
+            if (neighborAverage - m_render[10].pos > 1.0f)
+                m_render[10].pos = neighborAverage - 1.0f;
+            if (neighborAverage - m_render[10].pos < -1.0f)
+                m_render[10].pos = neighborAverage + 1.0f;
+            if (m_render[10].pos < m_render[10].minPos)
+                m_render[10].pos = m_render[10].minPos;
+            float offset = m_render[10].pos;
+            offset *= m_normalOffset;
+            m_verts[m_render[10].index].x = offset * m_normalX + m_render[10].baseX;
+            m_verts[m_render[10].index].y = offset * m_normalY + m_render[10].baseY;
+            m_verts[m_render[10].index].z = offset * m_normalZ + m_render[10].baseZ;
         }
         {
-            float neighborAverage = (render[17].pos + render[13].pos + render[11].pos) * 0.25f;
-            float newVelocity = ((neighborAverage - render[12].pos) * 0.7f + render[12].force + m_windForceBias) * 0.01f
-                                + render[12].vel;
-            render[12].vel = newVelocity;
-            newVelocity = (render[17].vel + render[13].vel + render[11].vel + newVelocity) * 0.25f;
-            render[12].vel = newVelocity;
-            render[12].pos = newVelocity + render[12].pos;
-            render[12].vel *= 0.9f;
-            if (render[12].vel > m_windMaxSpeed)
-                render[12].vel = m_windMaxSpeed;
-            if (neighborAverage - render[12].pos > 1.0f)
-                render[12].pos = neighborAverage - 1.0f;
-            if (neighborAverage - render[12].pos < -1.0f)
-                render[12].pos = neighborAverage + 1.0f;
-            if (render[12].pos < render[12].minPos)
-                render[12].pos = render[12].minPos;
-            float offset = m_normalOffset * render[12].pos;
-            SAIL_VERTEX *vertex = &m_verts[render[12].index];
-            vertex->x = offset * m_normalX + render[12].baseX;
-            vertex->y = offset * m_normalY + render[12].baseY;
-            vertex->z = offset * m_normalZ + render[12].baseZ;
+            float neighborAverage = (m_render[17].pos + m_render[13].pos + m_render[11].pos + m_render[7].pos) * 0.25f;
+            float newVelocity =
+                ((neighborAverage - m_render[12].pos) * 0.7f + m_render[12].force + m_windForceBias) * 0.01f
+                + m_render[12].vel;
+            m_render[12].vel = newVelocity;
+            m_render[12].pos = newVelocity + m_render[12].pos;
+            m_render[12].vel *= 0.9f;
+            if (m_render[12].vel > m_windMaxSpeed)
+                m_render[12].vel = m_windMaxSpeed;
+            if (neighborAverage - m_render[12].pos > 1.0f)
+                m_render[12].pos = neighborAverage - 1.0f;
+            if (neighborAverage - m_render[12].pos < -1.0f)
+                m_render[12].pos = neighborAverage + 1.0f;
+            if (m_render[12].pos < m_render[12].minPos)
+                m_render[12].pos = m_render[12].minPos;
+            float offset = m_render[12].pos * m_normalOffset;
+            m_verts[m_render[12].index].x = offset * m_normalX + m_render[12].baseX;
+            m_verts[m_render[12].index].y = offset * m_normalY + m_render[12].baseY;
+            m_verts[m_render[12].index].z = offset * m_normalZ + m_render[12].baseZ;
         }
         {
-            float neighborAverage = (render[19].pos + render[15].pos + render[13].pos) * 0.25f;
-            float newVelocity = ((neighborAverage - render[14].pos) * 0.7f + render[14].force + m_windForceBias) * 0.01f
-                                + render[14].vel;
-            render[14].vel = newVelocity;
-            newVelocity = (render[19].vel + render[15].vel + render[13].vel + newVelocity) * 0.25f;
-            render[14].vel = newVelocity;
-            render[14].pos = newVelocity + render[14].pos;
-            render[14].vel *= 0.9f;
-            if (render[14].vel > m_windMaxSpeed)
-                render[14].vel = m_windMaxSpeed;
-            if (neighborAverage - render[14].pos > 1.0f)
-                render[14].pos = neighborAverage - 1.0f;
-            if (neighborAverage - render[14].pos < -1.0f)
-                render[14].pos = neighborAverage + 1.0f;
-            if (render[14].pos < render[14].minPos)
-                render[14].pos = render[14].minPos;
-            float offset = m_normalOffset * render[14].pos;
-            SAIL_VERTEX *vertex = &m_verts[render[14].index];
-            vertex->x = offset * m_normalX + render[14].baseX;
-            vertex->y = offset * m_normalY + render[14].baseY;
-            vertex->z = offset * m_normalZ + render[14].baseZ;
+            float neighborAverage = (m_render[19].pos + m_render[15].pos + m_render[13].pos + m_render[9].pos) * 0.25f;
+            float newVelocity =
+                ((neighborAverage - m_render[14].pos) * 0.7f + m_render[14].force + m_windForceBias) * 0.01f
+                + m_render[14].vel;
+            m_render[14].vel = newVelocity;
+            m_render[14].pos = newVelocity + m_render[14].pos;
+            m_render[14].vel *= 0.9f;
+            if (m_render[14].vel > m_windMaxSpeed)
+                m_render[14].vel = m_windMaxSpeed;
+            if (neighborAverage - m_render[14].pos > 1.0f)
+                m_render[14].pos = neighborAverage - 1.0f;
+            if (neighborAverage - m_render[14].pos < -1.0f)
+                m_render[14].pos = neighborAverage + 1.0f;
+            if (m_render[14].pos < m_render[14].minPos)
+                m_render[14].pos = m_render[14].minPos;
+            float offset = m_normalOffset;
+            offset *= m_render[14].pos;
+            m_verts[m_render[14].index].x = offset * m_normalX + m_render[14].baseX;
+            m_verts[m_render[14].index].y = offset * m_normalY + m_render[14].baseY;
+            m_verts[m_render[14].index].z = offset * m_normalZ + m_render[14].baseZ;
         }
         {
-            float neighborAverage = (render[23].pos + render[21].pos + render[17].pos) * 0.25f;
-            float newVelocity = ((neighborAverage - render[22].pos) * 0.7f + render[22].force + m_windForceBias) * 0.01f
-                                + render[22].vel;
-            render[22].vel = newVelocity;
-            newVelocity = (render[23].vel + render[21].vel + render[17].vel + newVelocity) * 0.25f;
-            render[22].vel = newVelocity;
-            render[22].pos = newVelocity + render[22].pos;
-            render[22].vel *= 0.9f;
-            if (render[22].vel > m_windMaxSpeed)
-                render[22].vel = m_windMaxSpeed;
-            if (neighborAverage - render[22].pos > 1.0f)
-                render[22].pos = neighborAverage - 1.0f;
-            if (neighborAverage - render[22].pos < -1.0f)
-                render[22].pos = neighborAverage + 1.0f;
-            if (render[22].pos < render[22].minPos)
-                render[22].pos = render[22].minPos;
-            float offset = m_normalOffset * render[22].pos;
-            SAIL_VERTEX *vertex = &m_verts[render[22].index];
-            vertex->x = offset * m_normalX + render[22].baseX;
-            vertex->y = offset * m_normalY + render[22].baseY;
-            vertex->z = offset * m_normalZ + render[22].baseZ;
+            float neighborAverage = (m_render[23].pos + m_render[21].pos + m_render[17].pos) * 0.25f;
+            float newVelocity =
+                ((neighborAverage - m_render[22].pos) * 0.7f + m_render[22].force + m_windForceBias) * 0.01f
+                + m_render[22].vel;
+            m_render[22].vel = newVelocity;
+            newVelocity = (m_render[23].vel + m_render[21].vel + m_render[17].vel + newVelocity) * 0.25f;
+            m_render[22].vel = newVelocity;
+            m_render[22].pos = newVelocity + m_render[22].pos;
+            m_render[22].vel *= 0.9f;
+            if (m_render[22].vel > m_windMaxSpeed)
+                m_render[22].vel = m_windMaxSpeed;
+            if (neighborAverage - m_render[22].pos > 1.0f)
+                m_render[22].pos = neighborAverage - 1.0f;
+            if (neighborAverage - m_render[22].pos < -1.0f)
+                m_render[22].pos = neighborAverage + 1.0f;
+            if (m_render[22].pos < m_render[22].minPos)
+                m_render[22].pos = m_render[22].minPos;
+            float offset = m_render[22].pos * m_normalOffset;
+            m_verts[m_render[22].index].x = offset * m_normalX + m_render[22].baseX;
+            m_verts[m_render[22].index].y = offset * m_normalY + m_render[22].baseY;
+            m_verts[m_render[22].index].z = offset * m_normalZ + m_render[22].baseZ;
         }
         return;
     }
 
     {
-        float neighborAverage = (render[10].pos + render[6].pos + render[0].pos) * 0.25f;
-        float newVelocity =
-            ((neighborAverage - render[5].pos) * 0.7f + render[5].force + m_windForceBias) * 0.01f + render[5].vel;
-        render[5].vel = newVelocity;
-        newVelocity = (render[10].vel + render[6].vel + render[0].vel + newVelocity) * 0.25f;
-        render[5].vel = newVelocity;
-        render[5].pos = newVelocity + render[5].pos;
-        render[5].vel *= 0.9f;
-        if (render[5].vel > m_windMaxSpeed)
-            render[5].vel = m_windMaxSpeed;
-        if (neighborAverage - render[5].pos > 1.0f)
-            render[5].pos = neighborAverage - 1.0f;
-        if (neighborAverage - render[5].pos < -1.0f)
-            render[5].pos = neighborAverage + 1.0f;
-        if (render[5].pos < render[5].minPos)
-            render[5].pos = render[5].minPos;
-        float offset = m_normalOffset * render[5].pos;
-        SAIL_VERTEX *vertex = &m_verts[render[5].index];
-        vertex->x = offset * m_normalX + render[5].baseX;
-        vertex->y = offset * m_normalY + render[5].baseY;
-        vertex->z = offset * m_normalZ + render[5].baseZ;
+        float neighborAverage = (m_render[10].pos + m_render[6].pos + m_render[0].pos) * 0.25f;
+        float newVelocity = ((neighborAverage - m_render[5].pos) * 0.7f + m_render[5].force + m_windForceBias) * 0.01f
+                            + m_render[5].vel;
+        m_render[5].vel = newVelocity;
+        newVelocity = (m_render[10].vel + m_render[6].vel + m_render[0].vel + newVelocity) * 0.25f;
+        m_render[5].vel = newVelocity;
+        m_render[5].pos = newVelocity + m_render[5].pos;
+        m_render[5].vel *= 0.9f;
+        if (m_render[5].vel > m_windMaxSpeed)
+            m_render[5].vel = m_windMaxSpeed;
+        if (neighborAverage - m_render[5].pos > 1.0f)
+            m_render[5].pos = neighborAverage - 1.0f;
+        if (neighborAverage - m_render[5].pos < -1.0f)
+            m_render[5].pos = neighborAverage + 1.0f;
+        if (m_render[5].pos < m_render[5].minPos)
+            m_render[5].pos = m_render[5].minPos;
+        float offset = m_normalOffset;
+        offset *= m_render[5].pos;
+        m_verts[m_render[5].index].x = offset * m_normalX + m_render[5].baseX;
+        m_verts[m_render[5].index].y = offset * m_normalY + m_render[5].baseY;
+        m_verts[m_render[5].index].z = offset * m_normalZ + m_render[5].baseZ;
     }
     {
-        float neighborAverage = (render[11].pos + render[7].pos + render[5].pos + render[1].pos) * 0.25f;
-        float newVelocity =
-            ((neighborAverage - render[6].pos) * 0.7f + render[6].force + m_windForceBias) * 0.01f + render[6].vel;
-        render[6].vel = newVelocity;
-        render[6].pos = newVelocity + render[6].pos;
-        render[6].vel *= 0.9f;
-        if (render[6].vel > m_windMaxSpeed)
-            render[6].vel = m_windMaxSpeed;
-        if (neighborAverage - render[6].pos > 1.0f)
-            render[6].pos = neighborAverage - 1.0f;
-        if (neighborAverage - render[6].pos < -1.0f)
-            render[6].pos = neighborAverage + 1.0f;
-        if (render[6].pos < render[6].minPos)
-            render[6].pos = render[6].minPos;
-        float offset = m_normalOffset * render[6].pos;
-        SAIL_VERTEX *vertex = &m_verts[render[6].index];
-        vertex->x = offset * m_normalX + render[6].baseX;
-        vertex->y = offset * m_normalY + render[6].baseY;
-        vertex->z = offset * m_normalZ + render[6].baseZ;
+        float neighborAverage = (m_render[11].pos + m_render[7].pos + m_render[5].pos + m_render[1].pos) * 0.25f;
+        float newVelocity = ((neighborAverage - m_render[6].pos) * 0.7f + m_render[6].force + m_windForceBias) * 0.01f
+                            + m_render[6].vel;
+        m_render[6].vel = newVelocity;
+        m_render[6].pos = newVelocity + m_render[6].pos;
+        m_render[6].vel *= 0.9f;
+        if (m_render[6].vel > m_windMaxSpeed)
+            m_render[6].vel = m_windMaxSpeed;
+        if (neighborAverage - m_render[6].pos > 1.0f)
+            m_render[6].pos = neighborAverage - 1.0f;
+        if (neighborAverage - m_render[6].pos < -1.0f)
+            m_render[6].pos = neighborAverage + 1.0f;
+        if (m_render[6].pos < m_render[6].minPos)
+            m_render[6].pos = m_render[6].minPos;
+        float offset = m_render[6].pos;
+        offset *= m_normalOffset;
+        m_verts[m_render[6].index].x = offset * m_normalX + m_render[6].baseX;
+        m_verts[m_render[6].index].y = offset * m_normalY + m_render[6].baseY;
+        m_verts[m_render[6].index].z = offset * m_normalZ + m_render[6].baseZ;
     }
     {
-        float neighborAverage = (render[12].pos + render[8].pos + render[6].pos + render[2].pos) * 0.25f;
-        float newVelocity =
-            ((neighborAverage - render[7].pos) * 0.7f + render[7].force + m_windForceBias) * 0.01f + render[7].vel;
-        render[7].vel = newVelocity;
-        render[7].pos = newVelocity + render[7].pos;
-        render[7].vel *= 0.9f;
-        if (render[7].vel > m_windMaxSpeed)
-            render[7].vel = m_windMaxSpeed;
-        if (neighborAverage - render[7].pos > 1.0f)
-            render[7].pos = neighborAverage - 1.0f;
-        if (neighborAverage - render[7].pos < -1.0f)
-            render[7].pos = neighborAverage + 1.0f;
-        if (render[7].pos < render[7].minPos)
-            render[7].pos = render[7].minPos;
-        float offset = m_normalOffset * render[7].pos;
-        SAIL_VERTEX *vertex = &m_verts[render[7].index];
-        vertex->x = offset * m_normalX + render[7].baseX;
-        vertex->y = offset * m_normalY + render[7].baseY;
-        vertex->z = offset * m_normalZ + render[7].baseZ;
+        float neighborAverage = (m_render[12].pos + m_render[8].pos + m_render[6].pos + m_render[2].pos) * 0.25f;
+        float newVelocity = ((neighborAverage - m_render[7].pos) * 0.7f + m_render[7].force + m_windForceBias) * 0.01f
+                            + m_render[7].vel;
+        m_render[7].vel = newVelocity;
+        m_render[7].pos = newVelocity + m_render[7].pos;
+        m_render[7].vel *= 0.9f;
+        if (m_render[7].vel > m_windMaxSpeed)
+            m_render[7].vel = m_windMaxSpeed;
+        if (neighborAverage - m_render[7].pos > 1.0f)
+            m_render[7].pos = neighborAverage - 1.0f;
+        if (neighborAverage - m_render[7].pos < -1.0f)
+            m_render[7].pos = neighborAverage + 1.0f;
+        if (m_render[7].pos < m_render[7].minPos)
+            m_render[7].pos = m_render[7].minPos;
+        float offset = m_render[7].pos;
+        offset *= m_normalOffset;
+        m_verts[m_render[7].index].x = offset * m_normalX + m_render[7].baseX;
+        m_verts[m_render[7].index].y = offset * m_normalY + m_render[7].baseY;
+        m_verts[m_render[7].index].z = offset * m_normalZ + m_render[7].baseZ;
     }
     {
-        float neighborAverage = (render[13].pos + render[9].pos + render[7].pos + render[3].pos) * 0.25f;
-        float newVelocity =
-            ((neighborAverage - render[8].pos) * 0.7f + render[8].force + m_windForceBias) * 0.01f + render[8].vel;
-        render[8].vel = newVelocity;
-        render[8].pos = newVelocity + render[8].pos;
-        render[8].vel *= 0.9f;
-        if (render[8].vel > m_windMaxSpeed)
-            render[8].vel = m_windMaxSpeed;
-        if (neighborAverage - render[8].pos > 1.0f)
-            render[8].pos = neighborAverage - 1.0f;
-        if (neighborAverage - render[8].pos < -1.0f)
-            render[8].pos = neighborAverage + 1.0f;
-        if (render[8].pos < render[8].minPos)
-            render[8].pos = render[8].minPos;
-        float offset = m_normalOffset * render[8].pos;
-        SAIL_VERTEX *vertex = &m_verts[render[8].index];
-        vertex->x = offset * m_normalX + render[8].baseX;
-        vertex->y = offset * m_normalY + render[8].baseY;
-        vertex->z = offset * m_normalZ + render[8].baseZ;
+        float neighborAverage = (m_render[13].pos + m_render[9].pos + m_render[7].pos + m_render[3].pos) * 0.25f;
+        float newVelocity = ((neighborAverage - m_render[8].pos) * 0.7f + m_render[8].force + m_windForceBias) * 0.01f
+                            + m_render[8].vel;
+        m_render[8].vel = newVelocity;
+        m_render[8].pos = newVelocity + m_render[8].pos;
+        m_render[8].vel *= 0.9f;
+        if (m_render[8].vel > m_windMaxSpeed)
+            m_render[8].vel = m_windMaxSpeed;
+        if (neighborAverage - m_render[8].pos > 1.0f)
+            m_render[8].pos = neighborAverage - 1.0f;
+        if (neighborAverage - m_render[8].pos < -1.0f)
+            m_render[8].pos = neighborAverage + 1.0f;
+        if (m_render[8].pos < m_render[8].minPos)
+            m_render[8].pos = m_render[8].minPos;
+        float offset = m_normalOffset;
+        offset *= m_render[8].pos;
+        m_verts[m_render[8].index].x = offset * m_normalX + m_render[8].baseX;
+        m_verts[m_render[8].index].y = offset * m_normalY + m_render[8].baseY;
+        m_verts[m_render[8].index].z = offset * m_normalZ + m_render[8].baseZ;
     }
     {
-        float neighborAverage = (render[14].pos + render[8].pos + render[4].pos) * 0.25f;
-        float newVelocity =
-            ((neighborAverage - render[9].pos) * 0.7f + render[9].force + m_windForceBias) * 0.01f + render[9].vel;
-        render[9].vel = newVelocity;
-        newVelocity = (render[14].vel + render[8].vel + render[4].vel + newVelocity) * 0.25f;
-        render[9].vel = newVelocity;
-        render[9].pos = newVelocity + render[9].pos;
-        render[9].vel *= 0.9f;
-        if (render[9].vel > m_windMaxSpeed)
-            render[9].vel = m_windMaxSpeed;
-        if (neighborAverage - render[9].pos > 1.0f)
-            render[9].pos = neighborAverage - 1.0f;
-        if (neighborAverage - render[9].pos < -1.0f)
-            render[9].pos = neighborAverage + 1.0f;
-        if (render[9].pos < render[9].minPos)
-            render[9].pos = render[9].minPos;
-        float offset = m_normalOffset * render[9].pos;
-        SAIL_VERTEX *vertex = &m_verts[render[9].index];
-        vertex->x = offset * m_normalX + render[9].baseX;
-        vertex->y = offset * m_normalY + render[9].baseY;
-        vertex->z = offset * m_normalZ + render[9].baseZ;
+        float neighborAverage = (m_render[14].pos + m_render[8].pos + m_render[4].pos) * 0.25f;
+        float newVelocity = ((neighborAverage - m_render[9].pos) * 0.7f + m_render[9].force + m_windForceBias) * 0.01f
+                            + m_render[9].vel;
+        m_render[9].vel = newVelocity;
+        newVelocity = (m_render[14].vel + m_render[8].vel + m_render[4].vel + newVelocity) * 0.25f;
+        m_render[9].vel = newVelocity;
+        m_render[9].pos = newVelocity + m_render[9].pos;
+        m_render[9].vel *= 0.9f;
+        if (m_render[9].vel > m_windMaxSpeed)
+            m_render[9].vel = m_windMaxSpeed;
+        if (neighborAverage - m_render[9].pos > 1.0f)
+            m_render[9].pos = neighborAverage - 1.0f;
+        if (neighborAverage - m_render[9].pos < -1.0f)
+            m_render[9].pos = neighborAverage + 1.0f;
+        if (m_render[9].pos < m_render[9].minPos)
+            m_render[9].pos = m_render[9].minPos;
+        float offset = m_render[9].pos * m_normalOffset;
+        m_verts[m_render[9].index].x = offset * m_normalX + m_render[9].baseX;
+        m_verts[m_render[9].index].y = offset * m_normalY + m_render[9].baseY;
+        m_verts[m_render[9].index].z = offset * m_normalZ + m_render[9].baseZ;
     }
     {
-        float neighborAverage = (render[15].pos + render[11].pos + render[5].pos) * 0.25f;
-        float newVelocity =
-            ((neighborAverage - render[10].pos) * 0.7f + render[10].force + m_windForceBias) * 0.01f + render[10].vel;
-        render[10].vel = newVelocity;
-        newVelocity = (render[15].vel + render[11].vel + render[5].vel + newVelocity) * 0.25f;
-        render[10].vel = newVelocity;
-        render[10].pos = newVelocity + render[10].pos;
-        render[10].vel *= 0.9f;
-        if (render[10].vel > m_windMaxSpeed)
-            render[10].vel = m_windMaxSpeed;
-        if (neighborAverage - render[10].pos > 1.0f)
-            render[10].pos = neighborAverage - 1.0f;
-        if (neighborAverage - render[10].pos < -1.0f)
-            render[10].pos = neighborAverage + 1.0f;
-        if (render[10].pos < render[10].minPos)
-            render[10].pos = render[10].minPos;
-        float offset = m_normalOffset * render[10].pos;
-        SAIL_VERTEX *vertex = &m_verts[render[10].index];
-        vertex->x = offset * m_normalX + render[10].baseX;
-        vertex->y = offset * m_normalY + render[10].baseY;
-        vertex->z = offset * m_normalZ + render[10].baseZ;
+        float neighborAverage = (m_render[15].pos + m_render[11].pos + m_render[5].pos) * 0.25f;
+        float newVelocity = ((neighborAverage - m_render[10].pos) * 0.7f + m_render[10].force + m_windForceBias) * 0.01f
+                            + m_render[10].vel;
+        m_render[10].vel = newVelocity;
+        newVelocity = (m_render[15].vel + m_render[11].vel + m_render[5].vel + newVelocity) * 0.25f;
+        m_render[10].vel = newVelocity;
+        m_render[10].pos = newVelocity + m_render[10].pos;
+        m_render[10].vel *= 0.9f;
+        if (m_render[10].vel > m_windMaxSpeed)
+            m_render[10].vel = m_windMaxSpeed;
+        if (neighborAverage - m_render[10].pos > 1.0f)
+            m_render[10].pos = neighborAverage - 1.0f;
+        if (neighborAverage - m_render[10].pos < -1.0f)
+            m_render[10].pos = neighborAverage + 1.0f;
+        if (m_render[10].pos < m_render[10].minPos)
+            m_render[10].pos = m_render[10].minPos;
+        float offset = m_render[10].pos;
+        offset *= m_normalOffset;
+        m_verts[m_render[10].index].x = offset * m_normalX + m_render[10].baseX;
+        m_verts[m_render[10].index].y = offset * m_normalY + m_render[10].baseY;
+        m_verts[m_render[10].index].z = offset * m_normalZ + m_render[10].baseZ;
     }
     {
-        float neighborAverage = (render[16].pos + render[12].pos + render[10].pos + render[6].pos) * 0.25f;
-        float newVelocity =
-            ((neighborAverage - render[11].pos) * 0.7f + render[11].force + m_windForceBias) * 0.01f + render[11].vel;
-        render[11].vel = newVelocity;
-        render[11].pos = newVelocity + render[11].pos;
-        render[11].vel *= 0.9f;
-        if (render[11].vel > m_windMaxSpeed)
-            render[11].vel = m_windMaxSpeed;
-        if (neighborAverage - render[11].pos > 1.0f)
-            render[11].pos = neighborAverage - 1.0f;
-        if (neighborAverage - render[11].pos < -1.0f)
-            render[11].pos = neighborAverage + 1.0f;
-        if (render[11].pos < render[11].minPos)
-            render[11].pos = render[11].minPos;
-        float offset = m_normalOffset * render[11].pos;
-        SAIL_VERTEX *vertex = &m_verts[render[11].index];
-        vertex->x = offset * m_normalX + render[11].baseX;
-        vertex->y = offset * m_normalY + render[11].baseY;
-        vertex->z = offset * m_normalZ + render[11].baseZ;
+        float neighborAverage = (m_render[16].pos + m_render[12].pos + m_render[10].pos + m_render[6].pos) * 0.25f;
+        float newVelocity = ((neighborAverage - m_render[11].pos) * 0.7f + m_render[11].force + m_windForceBias) * 0.01f
+                            + m_render[11].vel;
+        m_render[11].vel = newVelocity;
+        m_render[11].pos = newVelocity + m_render[11].pos;
+        m_render[11].vel *= 0.9f;
+        if (m_render[11].vel > m_windMaxSpeed)
+            m_render[11].vel = m_windMaxSpeed;
+        if (neighborAverage - m_render[11].pos > 1.0f)
+            m_render[11].pos = neighborAverage - 1.0f;
+        if (neighborAverage - m_render[11].pos < -1.0f)
+            m_render[11].pos = neighborAverage + 1.0f;
+        if (m_render[11].pos < m_render[11].minPos)
+            m_render[11].pos = m_render[11].minPos;
+        float offset = m_render[11].pos;
+        offset *= m_normalOffset;
+        m_verts[m_render[11].index].x = offset * m_normalX + m_render[11].baseX;
+        m_verts[m_render[11].index].y = offset * m_normalY + m_render[11].baseY;
+        m_verts[m_render[11].index].z = offset * m_normalZ + m_render[11].baseZ;
     }
     UpdateVertexInterior(12);
     UpdateVertexInterior(13);
@@ -1812,7 +1808,7 @@ void SAIL_MESH_LOD1_LOW::Advance(int delta)
     }
     if (m_noiseTimer == 0)
     {
-        int currentLevel = m_level;
+        unsigned int currentLevel = m_level;
         m_noiseTimer = 22;
         if (currentLevel == 1)
         {
@@ -1853,54 +1849,51 @@ void SAIL_MESH_LOD1_LOW::Advance(int delta)
             m_stepTimer = 0;
             if (m_level < 2)
             {
-                SAIL_RENDER_VERTEX *render = m_render;
                 if (m_level != 1)
                 {
                     {
-                        float neighborAverage = (render[3].pos + render[2].pos + render[0].pos) * 0.25f;
+                        float neighborAverage = (m_render[3].pos + m_render[2].pos + m_render[0].pos) * 0.25f;
                         float newVelocity =
-                            ((neighborAverage - render[1].pos) * 0.6f + render[1].force + m_windForceBias) * 0.01f
-                            + render[1].vel;
-                        render[1].vel = newVelocity;
-                        float nextPos = newVelocity + render[1].pos;
-                        render[1].pos = nextPos + render[1].vel;
-                        render[1].vel *= 0.99f;
-                        if (render[1].vel > m_windMaxSpeed)
-                            render[1].vel = m_windMaxSpeed;
-                        if (neighborAverage - render[1].pos > 1.0f)
-                            render[1].pos = neighborAverage - 1.0f;
-                        if (neighborAverage - render[1].pos < -1.0f)
-                            render[1].pos = neighborAverage + 1.0f;
-                        if (render[1].pos < render[1].minPos)
-                            render[1].pos = render[1].minPos;
-                        float offset = m_normalOffset * render[1].pos;
-                        SAIL_VERTEX *vertex = &m_verts[render[1].index];
-                        vertex->x = offset * m_normalX + render[1].baseX;
-                        vertex->y = offset * m_normalY + render[1].baseY;
-                        vertex->z = offset * m_normalZ + render[1].baseZ;
+                            ((neighborAverage - m_render[1].pos) * 0.6f + m_render[1].force + m_windForceBias) * 0.01f
+                            + m_render[1].vel;
+                        m_render[1].vel = newVelocity;
+                        float nextPos = newVelocity + m_render[1].pos;
+                        m_render[1].pos = nextPos + m_render[1].vel;
+                        m_render[1].vel *= 0.99f;
+                        if (m_render[1].vel > m_windMaxSpeed)
+                            m_render[1].vel = m_windMaxSpeed;
+                        if (neighborAverage - m_render[1].pos > 1.0f)
+                            m_render[1].pos = neighborAverage - 1.0f;
+                        if (neighborAverage - m_render[1].pos < -1.0f)
+                            m_render[1].pos = neighborAverage + 1.0f;
+                        if (m_render[1].pos < m_render[1].minPos)
+                            m_render[1].pos = m_render[1].minPos;
+                        float offset = m_normalOffset * m_render[1].pos;
+                        m_verts[m_render[1].index].x = offset * m_normalX + m_render[1].baseX;
+                        m_verts[m_render[1].index].y = offset * m_normalY + m_render[1].baseY;
+                        m_verts[m_render[1].index].z = offset * m_normalZ + m_render[1].baseZ;
                     }
                     {
-                        float neighborAverage = (render[6].pos + render[4].pos + render[1].pos) * 0.25f;
+                        float neighborAverage = (m_render[6].pos + m_render[4].pos + m_render[1].pos) * 0.25f;
                         float newVelocity =
-                            ((neighborAverage - render[3].pos) * 0.6f + render[3].force + m_windForceBias) * 0.01f
-                            + render[3].vel;
-                        render[3].vel = newVelocity;
-                        float nextPos = newVelocity + render[3].pos;
-                        render[3].pos = nextPos + render[3].vel;
-                        render[3].vel *= 0.99f;
-                        if (render[3].vel > m_windMaxSpeed)
-                            render[3].vel = m_windMaxSpeed;
-                        if (neighborAverage - render[3].pos > 1.0f)
-                            render[3].pos = neighborAverage - 1.0f;
-                        if (neighborAverage - render[3].pos < -1.0f)
-                            render[3].pos = neighborAverage + 1.0f;
-                        if (render[3].pos < render[3].minPos)
-                            render[3].pos = render[3].minPos;
-                        float offset = m_normalOffset * render[3].pos;
-                        SAIL_VERTEX *vertex = &m_verts[render[3].index];
-                        vertex->x = offset * m_normalX + render[3].baseX;
-                        vertex->y = offset * m_normalY + render[3].baseY;
-                        vertex->z = offset * m_normalZ + render[3].baseZ;
+                            ((neighborAverage - m_render[3].pos) * 0.6f + m_render[3].force + m_windForceBias) * 0.01f
+                            + m_render[3].vel;
+                        m_render[3].vel = newVelocity;
+                        float nextPos = newVelocity + m_render[3].pos;
+                        m_render[3].pos = nextPos + m_render[3].vel;
+                        m_render[3].vel *= 0.99f;
+                        if (m_render[3].vel > m_windMaxSpeed)
+                            m_render[3].vel = m_windMaxSpeed;
+                        if (neighborAverage - m_render[3].pos > 1.0f)
+                            m_render[3].pos = neighborAverage - 1.0f;
+                        if (neighborAverage - m_render[3].pos < -1.0f)
+                            m_render[3].pos = neighborAverage + 1.0f;
+                        if (m_render[3].pos < m_render[3].minPos)
+                            m_render[3].pos = m_render[3].minPos;
+                        float offset = m_normalOffset * m_render[3].pos;
+                        m_verts[m_render[3].index].x = offset * m_normalX + m_render[3].baseX;
+                        m_verts[m_render[3].index].y = offset * m_normalY + m_render[3].baseY;
+                        m_verts[m_render[3].index].z = offset * m_normalZ + m_render[3].baseZ;
                     }
                     UpdateVertexFourNeighbors(4, 2, 7);
                     UpdateVertexThreeNeighbors(6, 3, 10);
@@ -1912,51 +1905,49 @@ void SAIL_MESH_LOD1_LOW::Advance(int delta)
                     return;
                 }
                 {
-                    float neighborAverage = (render[6].pos + render[4].pos + render[1].pos) * 0.25f;
+                    float neighborAverage = (m_render[6].pos + m_render[4].pos + m_render[1].pos) * 0.25f;
                     float newVelocity =
-                        ((neighborAverage - render[3].pos) * 0.6f + render[3].force + m_windForceBias) * 0.01f
-                        + render[3].vel;
-                    render[3].vel = newVelocity;
-                    float nextPos = newVelocity + render[3].pos;
-                    render[3].pos = nextPos + render[3].vel;
-                    render[3].vel *= 0.99f;
-                    if (render[3].vel > m_windMaxSpeed)
-                        render[3].vel = m_windMaxSpeed;
-                    if (neighborAverage - render[3].pos > 1.0f)
-                        render[3].pos = neighborAverage - 1.0f;
-                    if (neighborAverage - render[3].pos < -1.0f)
-                        render[3].pos = neighborAverage + 1.0f;
-                    if (render[3].pos < render[3].minPos)
-                        render[3].pos = render[3].minPos;
-                    float offset = m_normalOffset * render[3].pos;
-                    SAIL_VERTEX *vertex = &m_verts[render[3].index];
-                    vertex->x = offset * m_normalX + render[3].baseX;
-                    vertex->y = offset * m_normalY + render[3].baseY;
-                    vertex->z = offset * m_normalZ + render[3].baseZ;
+                        ((neighborAverage - m_render[3].pos) * 0.6f + m_render[3].force + m_windForceBias) * 0.01f
+                        + m_render[3].vel;
+                    m_render[3].vel = newVelocity;
+                    float nextPos = newVelocity + m_render[3].pos;
+                    m_render[3].pos = nextPos + m_render[3].vel;
+                    m_render[3].vel *= 0.99f;
+                    if (m_render[3].vel > m_windMaxSpeed)
+                        m_render[3].vel = m_windMaxSpeed;
+                    if (neighborAverage - m_render[3].pos > 1.0f)
+                        m_render[3].pos = neighborAverage - 1.0f;
+                    if (neighborAverage - m_render[3].pos < -1.0f)
+                        m_render[3].pos = neighborAverage + 1.0f;
+                    if (m_render[3].pos < m_render[3].minPos)
+                        m_render[3].pos = m_render[3].minPos;
+                    float offset = m_normalOffset * m_render[3].pos;
+                    m_verts[m_render[3].index].x = offset * m_normalX + m_render[3].baseX;
+                    m_verts[m_render[3].index].y = offset * m_normalY + m_render[3].baseY;
+                    m_verts[m_render[3].index].z = offset * m_normalZ + m_render[3].baseZ;
                 }
                 {
-                    float neighborAverage = (render[13].pos + render[11].pos + render[8].pos) * 0.25f;
+                    float neighborAverage = (m_render[13].pos + m_render[11].pos + m_render[8].pos) * 0.25f;
                     float newVelocity =
-                        ((neighborAverage - render[12].pos) * 0.6f + render[12].force + m_windForceBias) * 0.01f
-                        + render[12].vel;
-                    render[12].vel = newVelocity;
-                    newVelocity = (render[13].vel + render[11].vel + render[8].vel + newVelocity) * 0.25f;
-                    render[12].vel = newVelocity;
-                    render[12].pos = newVelocity + render[12].pos;
-                    render[12].vel *= 0.99f;
-                    if (render[12].vel > m_windMaxSpeed)
-                        render[12].vel = m_windMaxSpeed;
-                    if (neighborAverage - render[12].pos > 1.0f)
-                        render[12].pos = neighborAverage - 1.0f;
-                    if (neighborAverage - render[12].pos < -1.0f)
-                        render[12].pos = neighborAverage + 1.0f;
-                    if (render[12].pos < render[12].minPos)
-                        render[12].pos = render[12].minPos;
-                    float offset = m_normalOffset * render[12].pos;
-                    SAIL_VERTEX *vertex = &m_verts[render[12].index];
-                    vertex->x = offset * m_normalX + render[12].baseX;
-                    vertex->y = offset * m_normalY + render[12].baseY;
-                    vertex->z = offset * m_normalZ + render[12].baseZ;
+                        ((neighborAverage - m_render[12].pos) * 0.6f + m_render[12].force + m_windForceBias) * 0.01f
+                        + m_render[12].vel;
+                    m_render[12].vel = newVelocity;
+                    newVelocity = (m_render[13].vel + m_render[11].vel + m_render[8].vel + newVelocity) * 0.25f;
+                    m_render[12].vel = newVelocity;
+                    m_render[12].pos = newVelocity + m_render[12].pos;
+                    m_render[12].vel *= 0.99f;
+                    if (m_render[12].vel > m_windMaxSpeed)
+                        m_render[12].vel = m_windMaxSpeed;
+                    if (neighborAverage - m_render[12].pos > 1.0f)
+                        m_render[12].pos = neighborAverage - 1.0f;
+                    if (neighborAverage - m_render[12].pos < -1.0f)
+                        m_render[12].pos = neighborAverage + 1.0f;
+                    if (m_render[12].pos < m_render[12].minPos)
+                        m_render[12].pos = m_render[12].minPos;
+                    float offset = m_normalOffset * m_render[12].pos;
+                    m_verts[m_render[12].index].x = offset * m_normalX + m_render[12].baseX;
+                    m_verts[m_render[12].index].y = offset * m_normalY + m_render[12].baseY;
+                    m_verts[m_render[12].index].z = offset * m_normalZ + m_render[12].baseZ;
                 }
                 return;
             }
@@ -1966,15 +1957,13 @@ void SAIL_MESH_LOD1_LOW::Advance(int delta)
     }
 
     m_transitionDirty = 0;
-    SAIL_RENDER_VERTEX *render = m_render;
     {
-        float offset = render[10].pos * m_normalOffset;
-        SAIL_VERTEX *vertex = &m_verts[render[10].index];
-        vertex->x = offset * m_normalX + render[10].baseX;
-        vertex->y = offset * m_normalY + render[10].baseY;
-        vertex->z = offset * m_normalZ + render[10].baseZ;
+        float offset = m_render[10].pos * m_normalOffset;
+        m_verts[m_render[10].index].x = offset * m_normalX + m_render[10].baseX;
+        m_verts[m_render[10].index].y = offset * m_normalY + m_render[10].baseY;
+        m_verts[m_render[10].index].z = offset * m_normalZ + m_render[10].baseZ;
     }
-    int currentLevel = m_level;
+    unsigned int currentLevel = m_level;
     if (currentLevel > 1)
     {
         BlendTarget(10);

@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23). All **86/86** reccmp
 function rows are implemented (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **96.39%**, with `datacmp` **34 variables / 0 issues**,
+Accuracy/Progress is **96.65%**, with `datacmp` **34 variables / 0 issues**,
 empty `verexp`, all **9 vtables 100%**, and a clean PE missed-method audit
 (0 blind, 0 unexplained gaps, 0 strong structure-only starts). 72 functions
 are raw 100% (76 effective including 4 reccmp-effective rows); the
@@ -14,12 +14,12 @@ and data byte present. The target remains IN PROGRESS until reccmp closure.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.39%**, Progress **96.39%**, Implemented **100.00% (86 / 86)** |
+| `reccmp --nolib` | Accuracy **96.65%**, Progress **96.65%**, Implemented **100.00% (86 / 86)** |
 | exact rows | **72 / 86** functions raw 100%; 4 reccmp-effective (`SAIL::SAIL`, `SAIL::ProcessMessage`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **76 / 86** effective 100%; 9 / 9 vtables 100.00%; 10 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **34 variables, 0 issues** (tables, month names/date format, module strings, globals) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **9 tables, 100%**: `SAIL_BASE` `0x100100d0`, `Entity` `0x100100fc`, `SAIL` `0x10010124`, `SAIL_CLOTH` `0x1001023c`, `SAIL_MESH` `0x100102c0`, `SAIL_MESH_LOD0` `0x10010308`, `SAIL_MESH_LOD1` `0x10010370`, `SAIL_MESH_LOD1_LOW` `0x100103a4`, `ifstream` `0x100108ac` |
-| `.text` | analysis parity `.text 0xe33e bytes on both sides` (`build_debug_vc6.py --target SAIL`) |
+| `.text` | analysis parity `.text 0xe5be bytes on both sides` (`build_debug_vc6.py --target SAIL`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; Rich **LIB-DIFF** (ref 8 entries / ours 7; ref-only `0xc1c7b`; count diffs `0x10000` 52/51, `0xb20ff` 8/3, `0xc1c7b` 1/0, `0x131f62` 5/3; module objects `0x0b/8447` 8 / 3) |
 | target row | `tools/recon/targets.json` SAIL: `cflags` `["/Ow"]` (reference-required aliasing flag) |
 | source layout | four files in `sd1_source/SAIL/`: `SAIL.h` (typed module/engine interfaces and layouts), `0_data.cpp` (module strings + month/date data + BSS), `a_sail.cpp` (`Entity` hierarchy, player helpers, SAIL lifecycle/resource/messages/realize), `b_mesh.cpp` (cloth/mesh LOD classes and mesh helpers) |
@@ -160,6 +160,16 @@ Reverse-engineered layout:
   LOD1_LOW uses `0.0002/0.0005`, `0.99` damping and `0.6` wind factor),
   per-level noise forcing (9 values for LOD1_LOW level 0, 18 for LOD0
   level 0, 2/4 for level 1), vertex commits and neighbor updates.
+  `m_level` and `m_stepTimer` are unsigned (reference uses `jb`/`jbe`/`ja`
+  and `>= 2` is written `> 1`), the physics passes index `m_render`/`m_verts`
+  directly so stores reload the member pointers as in the reference (the
+  level-1 interior rows 12 and 14 include their fourth neighbor and omit the
+  velocity smoothing pass present on the edge rows), and the `> 100` branch
+  is written first so VC6 lays out the scaled-helper blocks before the commit
+  blocks. `SAIL_MESH_LOD0::Advance` is now 99.16%; only noise-block
+  instruction scheduling/register assignment (first sample/pointer load order
+  and tail-merged `g_noiseIndex` store) and the resulting early-branch
+  displacement remain.
 - `SAIL_MESH::ChangeColors`/`SAIL_MESH_LOD1::ChangeColors` follow the reference
   face-color propagation (each lower face whose color was `m_color2` updates
   the paired upper-slot face to `a`; non-matching lower face gets `b`), with
@@ -190,12 +200,12 @@ differences:
 | `0x10001ce0` | `SAIL::Execute` | 71.31% |
 | `0x10003870` | `SAIL_MESH::BuildVertex` | 59.94% |
 | `0x10003c80` | `SAIL_MESH::ApplyColors` | 68.42% |
-| `0x10003eb0` | `SAIL_MESH_LOD0::Advance` | 76.64% |
+| `0x10003eb0` | `SAIL_MESH_LOD0::Advance` | 99.16% |
 | `0x10006380` | `SAIL_MESH_LOD0::MoveVertexToward` | 74.07% |
 | `0x10006430` | `SAIL_MESH_LOD0::CommitVertex` | 72.00% |
 | `0x10006a10` | `SAIL_MESH_LOD1::BuildVertex` | 57.31% |
 | `0x10006f20` | `SAIL_MESH_LOD1::ApplyColors` | 68.42% |
-| `0x100070f0` | `SAIL_MESH_LOD1_LOW::Advance` | 65.69% |
+| `0x100070f0` | `SAIL_MESH_LOD1_LOW::Advance` | 65.72% |
 
 Representative causes (all resolved to the same logic as `ref/`):
 
@@ -215,6 +225,13 @@ Representative causes (all resolved to the same logic as `ref/`):
 - `BuildVertex`/`Advance`: local x87 stack slots,
   strength-reduction and register-choice residues; constants (including
   `0.05f` ramp floor and `0.6/0.99` LOD1_LOW constants) and formulas match.
+  For `SAIL_MESH_LOD0::Advance` all statements, offsets, calls and data are
+  present; the 99.16% diff is the level-1/level-0 noise fetch schedule
+  (`mov eax,[esi+50]` hoisted above the first sample, sample temp in `edx`
+  instead of `eax`, `inc ecx` placed before `fild`, and the common
+  `g_noiseIndex` tail store merged after the branch instead of before the
+  last `fmul`/`fstp`) plus the early `jne` displacement that depends on that
+  block size.
 - `SAIL_MESH::SAIL_MESH` and `SAIL_MESH_LOD1::SAIL_MESH_LOD1` are closed at
   100.00%.
 - `LIB-DIFF` in the toolchain fingerprint is the missing compiler-generated

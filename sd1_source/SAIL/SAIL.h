@@ -229,7 +229,7 @@ public:
     SAIL_TRI *m_faces32;           // +0x40
     SAIL_TRI *m_faces8;            // +0x44
     SAIL_TRI *m_faces2;            // +0x48
-    int m_level;                   // +0x4C
+    unsigned int m_level;          // +0x4C
     SAIL_RENDER_VERTEX *m_render;  // +0x50
     float m_windMaxSpeed;          // +0x54
     float m_windForceBias;         // +0x58
@@ -305,7 +305,7 @@ public:
     byte m_transitionDirty;     // +0xA57
     int m_savedLevel;           // +0xA58
     int m_noiseTimer;           // +0xA5C
-    int m_stepTimer;            // +0xA60
+    unsigned int m_stepTimer;   // +0xA60
 };
 
 class SAIL_MESH_LOD1 : public SAIL_CLOTH
@@ -359,7 +359,7 @@ public:
     byte m_transitionDirty;     // +0x6DF
     int m_savedLevel;           // +0x6E0
     int m_noiseTimer;           // +0x6E4
-    int m_stepTimer;            // +0x6E8
+    unsigned int m_stepTimer;   // +0x6E8
 };
 
 #pragma pack(pop)
