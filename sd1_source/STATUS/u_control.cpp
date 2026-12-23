@@ -785,19 +785,17 @@ int CScroll::Setup(dword id, RECT *rect, dword pageSize, dword orientation, dwor
     m_state = -1;
     m_rect = *rect;
     m_enabled = 1;
-    m_userData = user;
-    m_orientation = (int)orientation;
-    m_pageSize = (int)pageSize;
     m_pos = 0;
     m_min = 0;
     m_max = 0;
-    unk_1A8 = 1;
-    m_dirty = 0;
-    m_firstButton = 0;
     m_secondButton = 0;
-    m_thumbPos = 0;
+    m_firstButton = 0;
+    m_orientation = (int)orientation;
+    m_pageSize = (int)pageSize;
+    m_userData = user;
+    unk_1A8 = 1;
     unk_1AC = 0;
-    m_thumbSize = 0;
+    m_dirty = 0;
     UpdateThumb();
     return 1;
 }
