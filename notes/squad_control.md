@@ -8,16 +8,16 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 92 markers incl. 8 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 87.88%**, **Progress 87.88%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 59 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 88.16%**, **Progress 88.16%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 60 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc0fa bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc10a bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 87.88%`, `Progress 87.88%`, with
+The current report records `Accuracy 88.16%`, `Progress 88.16%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -62,6 +62,8 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 `CountInactive` externally as in the reference.
 
 ## Latest improvements
+
+- `SQC_QUAD::SetRect` **76.32 -> 100.00**: restored the reference's natural face 0..5 order with direct `(float)m_rect.*` assignments instead of interleaved local temporaries; VC6 now emits the reference stack spill slots and MOV bit-copies for `bottom`/`right` exactly. Accuracy/Progress **87.88 -> 88.16**, 60 / 84 exact rows.
 
 - `SQUAD_CONTROL::CycleCommandPrev` **76.47 -> 100.00**: hoisted `ship = m_playerShip` after the icon reset loop and decremented `m_commandIndex` directly before the `< 0` clamp, matching the reference register choice and load schedule; Accuracy/Progress **87.60 -> 87.88**, 59 / 84 exact rows.
 
@@ -226,9 +228,10 @@ Notable structural causes:
   scratch TU: the reference shape is a VC6 C2 register-allocation /
   rematerialization tie-break over the same statements, not a missing
   statement or handler.
-- `ICON_HP::Update` / `ICON_HP::Setup` / `SQC_QUAD::Setup` / `SetRect`:
+- `ICON_HP::Update` / `ICON_HP::Setup` / `SQC_QUAD::Setup`:
   x87 spill order and FP expression scheduling; the `SetupEx` struct-RECT
-  fixes from pass2 removed the semantic field-store mismatch.
+  fixes from pass2 removed the semantic field-store mismatch. `SQC_QUAD::SetRect`
+  is now exact; `ICON_HP::SetRect` remains under the same shape.
 - `SQUAD_CONTROL::Realize` / `ProcessMessage` / helper loops: register choices,
   local spill slots, and switch layout; all reference branches, calls, event
   format globals and string/table data are present and `datacmp` is clean.

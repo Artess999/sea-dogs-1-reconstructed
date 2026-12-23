@@ -106,21 +106,17 @@ void SQC_QUAD::SetRect(const RECT *rc)
 {
     m_rect = *rc;
 
-    float left = (float)m_rect.left;
-    m_faces[0].x = left;
-    float top = (float)m_rect.top;
-    m_faces[0].y = top;
-    m_faces[1].x = left;
-    float bottom = (float)m_rect.bottom;
-    m_faces[1].y = bottom;
-    m_faces[4].y = bottom;
-    float right = (float)m_rect.right;
-    m_faces[2].x = right;
-    m_faces[2].y = top;
-    m_faces[5].x = right;
-    m_faces[3].x = right;
-    m_faces[5].y = bottom;
-    m_faces[3].y = top;
-    m_faces[4].x = left;
+    m_faces[0].x = (float)m_rect.left;
+    m_faces[0].y = (float)m_rect.top;
+    m_faces[1].x = (float)m_rect.left;
+    m_faces[1].y = (float)m_rect.bottom;
+    m_faces[2].x = (float)m_rect.right;
+    m_faces[2].y = (float)m_rect.top;
+    m_faces[3].x = (float)m_rect.right;
+    m_faces[3].y = (float)m_rect.top;
+    m_faces[4].x = (float)m_rect.left;
+    m_faces[4].y = (float)m_rect.bottom;
+    m_faces[5].x = (float)m_rect.right;
+    m_faces[5].y = (float)m_rect.bottom;
     Draw();
 }
