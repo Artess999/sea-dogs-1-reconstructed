@@ -318,8 +318,8 @@ STATUS_FONT::~STATUS_FONT()
 // 0x10012020
 int STATUS_FONT::GetFont(char *faceName, int size)
 {
-    float scale = m_scale;
     float configScale = 1.0f;
+    float scale = m_scale;
     if (!faceName)
         return -1;
 
@@ -335,53 +335,49 @@ int STATUS_FONT::GetFont(char *faceName, int size)
                pszFaceName);
     }
 
-    int pixelHeight = (int)((double)size * scale * configScale);
+    float fontHeight = (float)size;
+    fontHeight *= scale;
+    fontHeight *= configScale;
+    int pixelHeight = (int)fontHeight;
     int fontIndex = 0;
-    int newFontIndex = 0;
     if (m_fontCount > 0)
     {
-        STATUS_FONT_ENTRY *fe = m_fonts;
-        for (; fontIndex < m_fontCount; ++fontIndex, ++fe)
+        for (; fontIndex < m_fontCount; ++fontIndex)
         {
-            if (fe->height == pixelHeight && _strcmpi(faceName, fe->faceName) == 0)
+            if (m_fonts[fontIndex].height == pixelHeight && _strcmpi(faceName, m_fonts[fontIndex].faceName) == 0)
                 return fontIndex;
         }
-        newFontIndex = fontIndex;
     }
 
-    STATUS_FONT_ENTRY *fontEntry = &m_fonts[fontIndex];
-    fontEntry->font =
+    m_fonts[fontIndex].font =
         CreateFontA(2 * pixelHeight, 0, 0, 0, cWeight, 0, 0, 0, charSet != 0 ? 204 : 1, 2, 0, 1, 2, pszFaceName);
-    fontEntry->height = pixelHeight;
-    strcpy(fontEntry->faceName, faceName);
-    fontEntry->bold = 0;
-    char *lowerName = _strlwr(fontEntry->faceName);
-    if (!_strcmpi(lowerName, g_strAppNameSeaDogs))
-        fontEntry->bold = 1;
+    m_fonts[fontIndex].height = pixelHeight;
+    strcpy(m_fonts[fontIndex].faceName, faceName);
+    m_fonts[fontIndex].bold = 0;
+    if (!_strcmpi(_strlwr(m_fonts[fontIndex].faceName), g_strAppNameSeaDogs))
+        m_fonts[fontIndex].bold = 1;
 
-    HGDIOBJ oldFont = SelectObject(m_hdc, fontEntry->font);
+    HGDIOBJ oldFont = SelectObject(m_hdc, m_fonts[fontIndex].font);
     int charCode = 0;
-    HGDIOBJ h = oldFont;
     char charString[2];
     charString[1] = 0;
     SIZE psizl;
-    STATUS_GLYPH *glyph = fontEntry->glyphs;
+    STATUS_GLYPH *glyph = m_fonts[fontIndex].glyphs;
     do
     {
         charString[0] = (char)charCode;
         GetTextExtentPoint32A(m_hdc, charString, 1, &psizl);
-        BOOL glyphEmpty = (psizl.cx == 0);
         glyph->cx = psizl.cx;
-        if (glyphEmpty)
+        if (!(psizl.cx > 0U))
             glyph->cx = 5;
         ++glyph;
         ++charCode;
     } while (charCode < 256);
-    fontEntry->glyphs[10].cx = 0;
-    fontEntry->glyphs[13].cx = 0;
-    SelectObject(m_hdc, h);
+    m_fonts[fontIndex].glyphs[10].cx = 0;
+    m_fonts[fontIndex].glyphs[13].cx = 0;
+    SelectObject(m_hdc, oldFont);
     ++m_fontCount;
-    return newFontIndex;
+    return fontIndex;
 }
 
 // 0x10012740
