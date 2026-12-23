@@ -271,17 +271,15 @@ CBOARDING_CAMERA::~CBOARDING_CAMERA()
 
 void CBOARDING_CAMERA::SetAngles(float elevation, float yaw)
 {
-    BRD_ORBIT *target = m_target;
-    target->elevation = elevation;
-    target->yaw = yaw;
-    target->unk_14 = 0.0f;
-    float elevationValue = target->elevation;
-    m_elevationDelta = 0.0f;
     m_yawDelta = 0.0f;
-    if (elevationValue < 0.1f)
-        target->elevation = 0.1f;
-    if (target->elevation > 0.600000024f)
-        target->elevation = 0.600000024f;
+    m_target->elevation = elevation;
+    m_target->yaw = yaw;
+    m_target->unk_14 = 0.0f;
+    m_elevationDelta = 0.0f;
+    if (m_target->elevation < 0.1f)
+        m_target->elevation = 0.1f;
+    if (m_target->elevation > 0.600000024f)
+        m_target->elevation = 0.600000024f;
     UpdateOrbit();
 }
 

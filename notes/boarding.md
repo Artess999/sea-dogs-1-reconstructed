@@ -8,8 +8,8 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **94.52% Accuracy / 94.52% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
-| `.text` | `0xda0a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
+| reccmp (`--nolib`) | **94.81% Accuracy / 94.81% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| `.text` | `0xda3a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **125 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
 | verexp | **empty (0 differences)** |
@@ -260,8 +260,7 @@ Current lowest rows after the second pass:
 - `CBOARDING_ACTOR::CalcDamage` 62.37%, `PLAYER::XpForLevel` 62.86%,
   `CBoarding::f5` 63.81%, `CBoarding::OnActorHit` 64.75%,
   `CBOARDING_ACTOR::OnEvent` 65.95%, `CBOARDING_HOOK::ToggleSwords` 66.12%,
-  `CBOARDING_CAMERA::SetAngles` 66.67%, `CBOARDING_PLAYER::CheckAction`
-  66.67%, `PLAYER::GetStat` 67.65%.
+  `CBOARDING_PLAYER::CheckAction` 66.67%, `PLAYER::GetStat` 67.65%.
 - `CBOARDING_CAMERA::Update` 89.26%: the main block and both key branches
   match the reference after using direct `m_target` accesses (as in
   `UpdateOrbit`) and the parenthesized unary-minus y update shape. The
@@ -323,7 +322,10 @@ Current lowest rows after the second pass:
   passes it as a dword to the same-size hook method, which matches VC6's
   char-parameter codegen. Other high rows
   include `CreateLight` 100%, `LoadActions` 100%,
-  `CBOARDING_CAMERA::AddDelta` 100%, `CBOARDING_CAMERA::UpdateOrbit` 100%
+  `CBOARDING_CAMERA::AddDelta` 100%, `CBOARDING_CAMERA::SetAngles` 100%
+  (direct `m_target` accesses and the reference zero/field store order keep
+  the `fld [target+0c]` reload and `esi` parameter saves),
+  `CBOARDING_CAMERA::UpdateOrbit` 100%
   (direct `m_target` accesses keep the reference `fsin`/`fcos` pair and avoid
   VC6 caching `cos(elevation)` across the x/y/z stores), `CBOARDING_ACTOR::CBOARDING_ACTOR` 98%+,
   `CBOARDING_ACTOR::SetActionPos`/`StopAction`/`GetCurrentActionId`/`FindAction`/
