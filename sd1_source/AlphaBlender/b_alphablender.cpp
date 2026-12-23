@@ -154,10 +154,10 @@ dword AlphaBlender::ProcessMessage(LPBYTE pData)
 
 long AlphaBlender::Realize(dword, long viewportIndex)
 {
-    float *plane = m_render.m_plane;
     ALPHABLENDER_VIEW *view = (ALPHABLENDER_VIEW *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewportIndex));
 
     float cosPitch = (float)cos(view->m_pitch);
+    float *plane = m_render.m_plane;
     float normalX = (float)sin(view->m_yaw) * cosPitch;
     plane[0] = normalX;
     float normalY = -(float)sin(view->m_pitch);
@@ -183,8 +183,8 @@ long AlphaBlender::Realize(dword, long viewportIndex)
                 + plane[3])
                    > -item->m_radius)
         {
-            for (dword j = 0; j < item->m_count; ++j)
-                m_render.AddRecord(&item->m_records[j]);
+            for (dword j = 0; j < m_items[i]->m_count; ++j)
+                m_render.AddRecord(&m_items[i]->m_records[j]);
         }
     }
 

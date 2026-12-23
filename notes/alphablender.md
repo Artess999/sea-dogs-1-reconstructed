@@ -1,11 +1,11 @@
 # AlphaBlender - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-16). First pass complete: **36/36**
+Status: **IN PROGRESS** (2026-12-23). First pass complete: **36/36**
 catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **1 variable / 0 issues**;
 `verexp` empty; all **4 vtables 100%**; PE structural audit clean in the
-module code range. Twenty-nine of thirty-six function rows are exact
-(33/40 JSON rows including the four vtables); seven rows are open
+module code range. Thirty of thirty-six function rows are exact
+(34/40 JSON rows including the four vtables); six rows are open
 codegen/register-allocation/FPU-scheduling residues, all with every
 statement, call and handler present. No raw pointer arithmetic, dummy
 variables, artificial volatility, cast chains, inline assembly, `goto`
@@ -16,8 +16,8 @@ added.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.39%**, Progress **95.39%**, Implemented **100.00% (36 / 36)** |
-| exact rows | **29 / 36** function rows at raw 1.0 + **4 / 4** vtables at 100.00% (33 / 40 JSON rows; `Load` raw `0.98305` displays as `100.00%*`); 7 open rows listed below |
+| `reccmp --nolib` | Accuracy **96.19%**, Progress **96.19%**, Implemented **100.00% (36 / 36)** |
+| exact rows | **30 / 36** function rows at raw 1.0 + **4 / 4** vtables at 100.00% (34 / 40 JSON rows; `Load` raw `0.98305` displays as `100.00%*`); 6 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues**: `g_service` (ref `0x100097b4`, BSS pointer, MATCH null) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `ALPHABLENDER_BASE` `0x10008098`, `Entity` `0x100080c4`, `AlphaBlender` `0x100080e8`, `ALPHABLENDER_ITEM` `0x10008114` |
@@ -73,7 +73,7 @@ displays the folded bodies under the public name our PDB keeps (`Entity::f4`,
 | 0x100011f0 | `AlphaBlender` scalar deleting destructor | 100 |
 | 0x10001270 | `AlphaBlender::Init`: API context 0, service context 2, flags `0x41` | 100 |
 | 0x100012d0 | `AlphaBlender::ProcessMessage`: seven switch types (allocate id, add item, find/add item by id, delete by pointer/id/handle/id+empty) | 97.77 |
-| 0x10001720 | `AlphaBlender::f4`: plane from view angles, item culling, render submit | 71.13 |
+| 0x10001720 | `AlphaBlender::Realize`: plane from view angles, item culling, render submit | 100 |
 | 0x10001970 | `ALPHABLENDER_ITEM` ctor: id, record/matrix/count init | 100 |
 | 0x100019a0 | `ALPHABLENDER_ITEM` scalar deleting destructor | 100 |
 | 0x100019d0 | `AddFrom`: append record data with plane/matrix copy | 100 |
@@ -168,19 +168,15 @@ Key layouts:
    making case 0x10001 use an old-items-first helper body) also reorder the
    reference case-0x10001 realloc blocks, so this local-register-rotation tie
    is left as compiler entropy; all statements/calls are present.
-3. **`f4` 71.13.** Plane construction from view angles (`cos`/`sin`),
-   `SetTransform`, per-item bounds/matrix cull test, `AddRecord` loop,
-   `BuildRenderList` and all render-state/submit calls are present; the
-   residue is FPU expression scheduling and pointer/register coloring.
-4. **`Load` 98.31.** The reference zeros the query with `rep stosd`, stores
+3. **`Load` 98.31.** The reference zeros the query with `rep stosd`, stores
    `m_size=0x7C` and then loads `model->m_geometry`; our compiler hoists the
    geometry load above the query setup and moves `lea ecx,[esp+0x2c]` one
    slot; every loop, service call and flag update is identical.
-5. **`SetMatrix` 68.97.** Same `m_matrix` store and record propagation loop;
+4. **`SetMatrix` 68.97.** Same `m_matrix` store and record propagation loop;
    reference keeps the count in `ecx`, pointer in `eax` and forms the first
    pointer with `mov eax,[ecx+0xc]; mov ecx,edx; add eax,4; dec ecx`; ours
    keeps pointer in `ecx`, count in `edx` and uses `lea`/`dec edx`.
-6. **`AddRecord` 85.98 (was 72.18).** Capacity/realloc/zeroing, all three
+5. **`AddRecord` 85.98 (was 72.18).** Capacity/realloc/zeroing, all three
    vertex transform paths, cached A*B matrix product and cache invalidation
    are present. The final key block is exact: copying the first origin through
    a local `float v0[3]` with `memcpy`, accumulating the `v0[0]`/`v0[1]` sums
@@ -194,7 +190,7 @@ Key layouts:
    cached-path differences are compiler-canonical term order/orientation
    (`fld`/`fmul` operand swaps), with some column-0 products and most transform
    terms matching exactly. All statements, calls and handlers are present.
-7. **`SortEntries` 52.31.** Recursive split, left/right merge compare, all
+6. **`SortEntries` 52.31.** Recursive split, left/right merge compare, all
    remaining-entry copy loops and final temp-to-entries copy are present;
    the compiler assigns `start`/`left` to opposite callee-saved registers
    (`ebx/esi` vs `esi/ebx`), reuses argument spill slots differently and
@@ -207,7 +203,12 @@ guards, and the extra check emitted a duplicate compare), and
 destination record pointer before the source index/vertex pointer, matching the
 reference inner-loop schedule.
 
-The `AddRecord`/`f4` matrix products were checked for statement identity:
-all inputs, products, sums and stores are present; the FPU differences are
+`Realize` became exact (71.13 -> 100.00) by assigning the plane pointer after
+`cosPitch` and indexing `m_items[i]` directly in the inner `AddRecord` loop,
+which reproduces the reference's item reload, callee-saved register assignment
+and FPU term order.
+
+The `AddRecord` matrix products were checked for statement identity: all
+inputs, products, sums and stores are present; the FPU differences are
 compiler-scheduled load/multiply operand-order swaps and instruction
 interleaving in the same expressions.
