@@ -389,10 +389,10 @@ void __fastcall MapBlitRects(int surface, int image, RECT *dst, RECT *src, int f
 // ---------------------------------------------------------------------------
 MAP_UI_MANAGER::MAP_UI_MANAGER()
 {
-    m_redrawAll = 0;
     count = 0;
     active = -1;
     pressed = -1;
+    m_redrawAll = 0;
 }
 
 MAP_UI_MANAGER::~MAP_UI_MANAGER()

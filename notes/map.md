@@ -1,5 +1,26 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MAP_UI_MANAGER::MAP_UI_MANAGER functional identity and matching closure (2026-12-23)
+
+REA IDA at `0x100114A0` (`0x100114A0..0x100114B4`, 20 bytes) confirms the
+complete constructor: initialise `count` (`+0x44`) to 0, `active` (`+0x48`) and
+`pressed` (`+0x4C`) to -1, and `m_redrawAll` (`+0x40`) to 0, returning `this`.
+The 62.50% row assigned `m_redrawAll` first, so VC6 emitted the stores in source
+order with the zero constant already in ECX (`xor ecx,ecx` followed by the
+`+0x40`/`+0x44` stores, then `or ecx,-1` and the `+0x48`/`+0x4C` stores).
+Matching the reference assignment order (`count`, `active`, `pressed`,
+`m_redrawAll`) makes C2 allocate zero to EDX and -1 to ECX and emit the exact
+reference stream: `xor edx,edx; or ecx,-1; mov [eax+0x44],edx; mov
+[eax+0x48],ecx; mov [eax+0x4C],ecx; mov [eax+0x40],edx; ret`. The row is now
+100.00% with an empty diff and left the queue. Naming recheck: the canonical
+decorated symbol `??0MAP_UI_MANAGER@@QAE@XZ` confirms
+`__thiscall MAP_UI_MANAGER::MAP_UI_MANAGER(void)`; no reference string mentions
+the constructor or renames its fields, so the semantic `count`/`active`/
+`pressed`/`m_redrawAll` names are kept. Measured after a full rebuild:
+`build_debug_vc6.py` `.text` parity `0x1921a bytes on both sides`; reccmp
+`--nolib` Accuracy **86.02%**, Progress **85.15%**, Implemented **197 / 199**;
+`datacmp` 702 variables, 0 issues.
+
 ## CMainMap::GetNationFromLayer functional identity and matching closure (2026-12-23)
 
 REA IDA at `0x10004D40` (`0x10004D40..0x10004E59`, 281 bytes: body plus both
