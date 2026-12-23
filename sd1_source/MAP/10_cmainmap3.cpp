@@ -542,30 +542,32 @@ void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)
 {
     try
     {
-        long enemy = 0;
-        long our = 0;
-        for (int i = 0; i < 2; ++i)
+        long enemy_total = 0;
+        long our_total = 0;
+        int i, j;
+        for (i = 0; i < 2; ++i)
         {
             if (m_patternNations[i] < 0)
                 continue;
-            for (int j = 0; j < 24; ++j)
+            for (j = 0; j < 24; ++j)
             {
-                int shipIndex = m_enemyPatterns[i][j];
-                if (shipIndex >= 0)
-                    enemy += g_worldData.m_ships[shipIndex].hitPoint;
+                if (m_enemyPatterns[i][j] >= 0)
+                    enemy_total += g_worldData.m_ships[m_enemyPatterns[i][j]].hitPoint;
             }
         }
-        our += g_player->unk_518;
-        for (int k = 1; k < 8; ++k)
+        our_total += g_player->unk_518;
+        for (i = 1; i < 8; ++i)
         {
-            MAP_PLAYER_FLEET_SUB *sub = g_player->unk_12C[k];
-            if (sub)
-                our += sub->unk_518;
+            if (g_player->unk_12C[i])
+            {
+                MAP_PLAYER_FLEET_SUB *sub = g_player->unk_12C[i];
+                our_total += sub->unk_518;
+            }
         }
         if (our_hp)
-            *our_hp = our;
+            *our_hp = our_total;
         if (enemy_hp)
-            *enemy_hp = enemy;
+            *enemy_hp = enemy_total;
     }
     catch (int e)
     {

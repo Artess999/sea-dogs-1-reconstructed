@@ -552,3 +552,30 @@ canonical decorated symbol `?MapParseFormat@@YIHPBD0HPAX@Z` confirms
 `int __fastcall MapParseFormat(const char *, const char *, int, void *)`; no
 reference string names the parameters, so the semantic `app`/`key`/`surface`/`out`
 names are kept.
+
+## CMainMap::CalculateOurEnemyHP functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x10005230` (`0x10005230..0x1000535D`, 301 bytes) confirms the
+complete body: sum `g_worldData.m_ships[m_enemyPatterns[i][j]].hitPoint` over
+merchant/enemy pattern rows where `m_patternNations[i] >= 0` and the ship index
+is non-negative, then add `g_player->unk_518` and each non-null
+`g_player->unk_12C[i]->unk_518` for `i = 1..7`, and write the two totals through
+the optional `our_hp`/`enemy_hp` pointers; both catch blocks log
+`g_logCalculateOurEnemyHP` and rethrow. The 78.43% row used `for`-scoped loop
+counters and a local `shipIndex`, which added stack spills and changed the frame
+layout. Reusing `int i, j` for both loops, indexing
+`m_enemyPatterns[i][j]` directly (VC6 CSE keeps the single load), and declaring
+`sub` inside the non-null `if` body reproduce the reference stream.
+The remaining 8 operand differences were `/Od` frame-slot ordering: per the
+VC6 probes `c1-od-locals-in-name-hash-order` / `c2-od-frame-in-name-hash-order`
+locals are laid out by C1XX name-hash bucket ascending (`hash = c + (hash >> 4)
++ hash * 4`, folded to `(h >> 16 ^ h & 0xffff) & 0xF`), ties newest-first, with
+inner-scope locals after the parent block. Naming the accumulators
+`enemy_total` (bucket 3) and `our_total` (bucket 13) around `i` (9) / `j` (10)
+gives the reference slots `-0x14/-0x18/-0x1c/-0x20/-0x24/-0x28` and an exact
+100.00% diff with no body changes. Naming recheck: the reference trace string
+`g_logCalculateOurEnemyHP` reads
+`"void CMainMap::CalculateOurEnemyHP(long *our_hp, long *enemy_hp)"`, confirming
+the canonical decorated symbol `?CalculateOurEnemyHP@CMainMap@@QAEXPAJ0@Z` and
+both parameter names; the locals use semantic names. `datacmp` remains 0 issues
+and the method left the queue.
