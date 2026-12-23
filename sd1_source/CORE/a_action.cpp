@@ -20,8 +20,8 @@ CORE_ACTION::CORE_ACTION()
     m_api = 0;
     m_dispatch = 0;
     m_interfaceValue = 0;
-    m_logEnabled = 0;
     m_window = -1;
+    m_logEnabled = 0;
     m_msgTerminal = -1;
 }
 

@@ -197,7 +197,7 @@ or handlers.
 | 0x100037b0 | `CORE_ACTION::GetGoodsText` | 68.82 | Local buffer/format/loop register shape differs |
 
 Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
-72.92, `LCORE::LoadSublevel` 73.22, `CORE_ACTION::CORE_ACTION` 75.00,
+72.92, `LCORE::LoadSublevel` 73.22,
 `AddChild` 75.00, `FindChildSlot` 76.92, `LoadInterface` 84.67,
 `CORE_DIALOG::Load` 84.80,
 `LCORE::Init` 95.18,
@@ -756,3 +756,19 @@ the `m_location` copy, which shifts the frame (`0x34` vs `0x2c`), the strcpy
 temp (`ebp-0x40` vs `ebp-0x38`) and the new/delete temps by one slot. Naming
 recheck: the canonical decorated symbol `?Init@LCORE@@UAEKPAX@Z` confirms
 `dword __thiscall LCORE::Init(void *)`; no reference string overrides it.
+
+## CORE_ACTION::CORE_ACTION functional identity and naming recheck (2026-12-23)
+
+REA/reccmp at `0x10001000` (53 bytes) confirms the body: construct the
+`CORE_DIALOG m_dialog` member at `+0x130`, zero `m_api` (`+4`),
+`m_dispatch` (`+8`), `m_interfaceValue` (`+0x12C`) and `m_logEnabled`
+(`+0x20`), set `m_window` (`+0x128`) and `m_msgTerminal` (`+0x10`) to `-1`,
+store the vftable, and return `this`. The reference keeps both constants live
+(`xor eax, eax` / `or ecx, -1`) across the zero stores and emits the `-1`
+stores in `m_window` then `m_msgTerminal` order. Placing the `m_window = -1`
+assignment before `m_logEnabled = 0` reproduces that sequence exactly
+(100.00%; `CORE_ACTION::CORE_ACTION`, 0x10001000; CORE Accuracy 81.73 ->
+81.95, 65 / 114 rows at 1.0, `datacmp` 462 MATCH / 0 issues, `verexp` empty).
+Naming recheck: the canonical decorated symbol `??0CORE_ACTION@@QAE@XZ`
+confirms the `__thiscall` constructor and member names come from `CORE.h`;
+no reference string mentions the constructor.
