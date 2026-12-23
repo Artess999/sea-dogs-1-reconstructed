@@ -54,12 +54,6 @@ struct ENGINE_ENTITY_FIELDS
     byte m_unk_58[0x2C];  // +0x58..+0x83
 };
 
-union ENGINE_ENTITY_DATA
-{
-    ENGINE_ENTITY_FIELDS m;
-    dword m_words[32];  // +0x04..+0x83 indexed view
-};
-
 // Entity vtable order matches the nine-slot v1 entity base.
 class ENGINE_ENTITY
 {

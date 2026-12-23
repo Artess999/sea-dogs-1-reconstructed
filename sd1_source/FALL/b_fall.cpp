@@ -25,19 +25,6 @@ static inline CVECTOR Cross(const CVECTOR &left, const CVECTOR &right)
                    left.x * right.y - left.y * right.x);
 }
 
-struct FALL_MESSAGE_0E
-{
-    MESSAGE_HEAD head;       // +0x00 .. +0x0F
-    dword flags;             // +0x10
-    float velocityX;         // +0x14
-    float velocityY;         // +0x18
-    float velocityZ;         // +0x1C
-    float angularVelocityX;  // +0x20
-    float angularVelocityY;  // +0x24
-    float angularVelocityZ;  // +0x28
-    float mass;              // +0x2C
-};
-
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
     return new FALL;

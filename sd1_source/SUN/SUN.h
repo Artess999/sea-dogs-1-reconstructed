@@ -69,16 +69,6 @@ union SUN_MESSAGE_FIELD
     dword m_dword;  // message +0x18 (flags)
 };
 
-// Type 0x0D / 0x0E message state: the four-dword header then time, speed,
-// flags at message +0x10, +0x14, +0x18.
-struct SUN_MESSAGE_STATE
-{
-    MESSAGE_HEAD head;  // +0x00 .. +0x0F
-    float m_time;       // +0x10
-    float m_speed;      // +0x14
-    dword m_flags;      // +0x18
-};
-
 // Object returned by the type 0x0E weather event (message +0xE8/+0xEC).
 struct SUN_TIME_SOURCE
 {

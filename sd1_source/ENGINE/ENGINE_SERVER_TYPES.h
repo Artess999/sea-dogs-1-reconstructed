@@ -22,7 +22,6 @@
 // Forward declarations for platform interfaces used through pointers.
 struct IDirectDraw4;
 struct IDirectDrawSurface4;
-struct IDirectDrawSurface7;
 struct IDirectDrawGammaControl;
 struct IDirect3DTexture2;
 struct RENDER_DEVICE;
@@ -628,15 +627,6 @@ struct ENGINE_GDRAW_VERTEX
     dword m_specular;  // +0x14
     float m_u;         // +0x18
     float m_v;         // +0x1C
-};
-
-struct ENGINE_FONT_COLOR
-{
-    float m_a;       // +0x00
-    float m_b;       // +0x04
-    dword m_rgb;     // +0x08
-    dword m_alpha;   // +0x0C
-    dword m_pad[4];  // +0x10
 };
 
 class ENGINE_FONT_MANAGER

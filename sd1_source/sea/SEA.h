@@ -59,41 +59,6 @@ struct SEA_VERTEX
     dword specular;  // +0x24
 };
 
-// The wave coefficient row stored at 0x1000BB20: only the two middle fields
-// are written and read.
-struct SEA_WAVE_COEF
-{
-    float pad_00;  // +0x00
-    float unk_04;  // +0x04
-    float unk_08;  // +0x08
-    float pad_0C;  // +0x0C
-};
-
-// Message type 0x0E payload.
-struct SEA_MESSAGE_14
-{
-    MESSAGE_HEAD head;          // +0x00 .. +0x0F
-    float m_seaSpeed;           // +0x10
-    float m_seaAmplitude;       // +0x14
-    float m_textureScale;       // +0x18
-    float m_waterTransparency;  // +0x1C
-    dword m_configId;           // +0x20 config id
-    dword m_islandHandle;       // +0x24 island handle
-    float m_sunDirX;            // +0x28
-    float m_sunDirY;            // +0x2C
-    float m_sunDirZ;            // +0x30
-    float unk_34;               // +0x34
-};
-
-// Message type 0x9F payload.
-struct SEA_MESSAGE_9F
-{
-    MESSAGE_HEAD head;  // +0x00 .. +0x0F
-    dword unk_10;       // +0x10
-    dword unk_14;       // +0x14
-    dword unk_18;       // +0x18
-};
-
 // One dword of the sequential message payload cursor.
 union SEA_MESSAGE_VALUE
 {

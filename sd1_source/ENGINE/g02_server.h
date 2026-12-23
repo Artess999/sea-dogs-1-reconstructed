@@ -24,38 +24,6 @@
 // server type used only to call G01-owned SERVER methods.
 // ---------------------------------------------------------------------------
 
-// Packed accessors for the reference's 0x61-byte layer/draw record.
-struct PACKED_DWORD
-{
-    byte bytes[4];
-
-    dword Get() const
-    {
-        dword value;
-        memcpy(&value, bytes, sizeof(value));
-        return value;
-    }
-
-    int GetInt() const
-    {
-        int value;
-        memcpy(&value, bytes, sizeof(value));
-        return value;
-    }
-};
-
-struct PACKED_FLOAT
-{
-    byte bytes[4];
-
-    float Get() const
-    {
-        float value;
-        memcpy(&value, bytes, sizeof(value));
-        return value;
-    }
-};
-
 // Engine entity (G09 LAYER_ENTITY layout, 0x160 bytes).  The virtual slot
 // order mirrors G09's ENGINE_ENTITY: Destroy/Init/f2/Execute/Realize/
 // ProcessMessage(DWORD,DWORD,DWORD)/ProcessMessage(LPBYTE); the reference

@@ -286,24 +286,6 @@ struct CANNON_ENTITY_DESC
 };
 
 // Message payloads (message + 0x10 onward).
-struct CANNON_MESSAGE_7EC
-{
-    dword unk_10;  // +0x10
-    char text[1];  // +0x14
-};
-
-struct CANNON_MESSAGE_0E
-{
-    MESSAGE_HEAD head;  // +0x00 .. +0x0F
-    dword pad_10;       // +0x10
-    dword pad_14;       // +0x14
-    CVECTOR localPosition;  // +0x18 .. +0x23
-    dword direction;    // +0x24
-    CVECTOR localRotation;  // +0x28 .. +0x33
-    int weaponType;      // +0x34
-    float dispersion;    // +0x38
-    float reloadTime;    // +0x3C
-};
 
 // Typed cursor over the message payload.
 union CANNON_MESSAGE_CURSOR
@@ -322,51 +304,6 @@ struct CANNON_HIT_RECORD
     void *m_ship;   // +0x04
     dword unk_08;   // +0x08
     dword m_flags;  // +0x0C
-};
-
-// Payload views relative to MESSAGE::reserved (+0x10).
-struct CANNON_PAYLOAD_7EC
-{
-    dword unk_00;  // +0x00 (= message +0x10)
-    char text[1];  // +0x04 (= message +0x14)
-};
-
-struct CANNON_PAYLOAD_0E
-{
-    dword unk_00;        // +0x00 (= message +0x10)
-    dword unk_04;        // +0x04 (= message +0x14)
-    CVECTOR localPosition;  // +0x08 (= message +0x18)
-    dword direction;  // +0x14 (= message +0x24)
-    CVECTOR localRotation;  // +0x18 (= message +0x28)
-    int weaponType;      // +0x24 (= message +0x34)
-    float dispersion;    // +0x28 (= message +0x38)
-    float reloadTime;    // +0x2C (= message +0x3C)
-};
-
-struct CANNON_PAYLOAD_15
-{
-    dword unk_00;  // +0x00 (= message +0x10)
-    dword unk_04;  // +0x04 (= message +0x14)
-    dword unk_08;  // +0x08 (= message +0x18)
-};
-
-struct CANNON_PAYLOAD_203
-{
-    dword unk_00;  // +0x00 (= message +0x10)
-};
-
-struct CANNON_MESSAGE_15
-{
-    MESSAGE_HEAD head;  // +0x00 .. +0x0F
-    dword unk_10;       // +0x10
-    dword unk_14;       // +0x14
-    dword unk_18;       // +0x18
-};
-
-struct CANNON_MESSAGE_203
-{
-    MESSAGE_HEAD head;  // +0x00 .. +0x0F
-    dword unk_10;       // +0x10
 };
 
 struct CANNON_WEAPON_TYPE

@@ -29,12 +29,6 @@ class NAVIGATOR_MAP;
 class NAVIGATOR_UI;
 struct NAV_ISLAND_TOWN_LIST;
 
-struct NAV_VEC2
-{
-    float x;
-    float y;
-};
-
 struct NAV_POINT
 {
     int x;

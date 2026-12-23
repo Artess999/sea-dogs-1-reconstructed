@@ -70,16 +70,6 @@ struct ZOMBI_SEGMENT
     char m_name[4];     // +0x24 .. +0x27
 };
 
-// One record of the control table returned by event 0xBD4 (unused by this
-// module's own code but kept for layout parity with the shared v1 frame).
-struct ZOMBI_CONTROL_ENTRY
-{
-    dword unk_00;    // +0x00
-    byte pad_04[8];  // +0x04 .. +0x0B
-    dword unk_0C;    // +0x0C
-    dword unk_10;    // +0x10
-};
-
 class ZOMBI_IDF
 {
 public:
@@ -163,11 +153,6 @@ struct ZOMBI_ACTION
     int end_action;    // +0x1C
     int unk_20;        // +0x20
     int speed;         // +0x24
-};
-
-struct ZOMBI_ACTION_AREA
-{
-    ZOMBI_ACTION actions[39];  // +0x224C8 .. (first 35 records used)
 };
 
 class ZOMBI : public ZOMBI_CORE

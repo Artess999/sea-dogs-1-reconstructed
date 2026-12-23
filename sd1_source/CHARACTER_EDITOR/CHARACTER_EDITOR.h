@@ -199,14 +199,6 @@ public:
     int m_lastFieldIndex;         // +0x222BC
 };
 
-// The message whose payload at +0x14 carries the 0x48-byte island block.
-struct CHARACTER_ISLAND_MESSAGE
-{
-    MESSAGE_HEAD head;           // +0x00
-    dword reserved;              // +0x10
-    CHARACTER_ISLAND_INFO data;  // +0x14 .. +0x5B
-};
-
 // Cursor over the 0x38D payload; text is the NUL-terminated string at +0x1C.
 union CHARACTER_MESSAGE_CURSOR
 {

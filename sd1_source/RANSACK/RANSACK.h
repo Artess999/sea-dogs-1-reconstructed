@@ -26,15 +26,6 @@
 // The command/event dispatcher interface (main API v60(-1)): its table has
 // the cdecl event entry at +0xB8.
 
-// RANSACK game/player/ship objects accessed by the screens.  Only fields the
-// module touches are named; the rest is typed padding.
-struct RANSACK_VECTOR
-{
-    int x;  // +0x00
-    int y;  // +0x04
-    int z;  // +0x08
-};
-
 // ---------------------------------------------------------------------------
 // Forward declarations of module classes.
 // ---------------------------------------------------------------------------

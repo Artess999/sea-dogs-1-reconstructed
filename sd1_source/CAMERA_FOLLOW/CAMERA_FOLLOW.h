@@ -12,7 +12,6 @@
 #include "engine_views.h"
 #include "log.h"
 
-struct CAMERA_VERTEX;
 class CAMERA_FOLLOW_CONTROLS;
 
 // The game's three-float vector.

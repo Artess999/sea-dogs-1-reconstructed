@@ -134,37 +134,6 @@ public:
     int m_count;                        // +0x9FD68
 };
 
-// Message views used by ProcessMessage.
-struct WSPOPUP_MESSAGE_WORD
-{
-    MESSAGE_HEAD head;  // +0x00
-    long value;         // +0x10
-};
-
-struct WSPOPUP_MESSAGE_ITEM
-{
-    MESSAGE_HEAD head;  // +0x00
-    long length;        // +0x10
-    char text[1];       // +0x14
-};
-
-struct WSPOPUP_MESSAGE_SETUP
-{
-    MESSAGE_HEAD head;  // +0x00
-    dword unk_10;       // +0x10
-    RECT_F rect;        // +0x14 .. +0x23
-    dword unk_24;       // +0x24
-    char key[1];        // +0x28
-};
-
-struct WSPOPUP_MESSAGE_SCROLL
-{
-    MESSAGE_HEAD head;  // +0x00
-    long mode;          // +0x10
-    long timePos;       // +0x14
-    long timeNeg;       // +0x18
-};
-
 // Typed cursor over the message payload starting at message->reserved.
 union WSPOPUP_MESSAGE_CURSOR
 {

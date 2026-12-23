@@ -52,15 +52,6 @@ struct ENGINE_RENDERER
     ENGINE_RENDERER_VTABLE *m_vtable;  // +0x00
 };
 
-// Display-caps view returned by the context's GetRendererCaps (0x426220).
-struct ENGINE_DISPLAY_CAPS
-{
-    byte m_pad_000[0x54];
-    dword m_bitCount;   // +0x54
-    dword m_redMask;    // +0x58
-    dword m_greenMask;  // +0x5C
-};
-
 // Sprite instance consumed by DrawSpriteQuads (0x20 bytes).
 struct ENGINE_SPRITE_INSTANCE
 {

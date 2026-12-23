@@ -116,14 +116,6 @@ struct TWN_SHIPYARD_ALT
     int cost;    // +0x04
 };
 
-struct TWN_SHIPYARD_NOTIFY
-{
-    dword unk_00;     // +0x00
-    dword m_command;  // +0x04
-    dword unk_08;     // +0x08
-    dword unk_0C;     // +0x0C
-};
-
 // 0x10005270: average rig condition percentage of g_selectedShip.
 float TWN_GetRigPercent();
 

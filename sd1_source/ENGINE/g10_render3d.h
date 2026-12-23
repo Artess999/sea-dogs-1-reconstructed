@@ -128,13 +128,6 @@ struct G10_LAYER_NODE
     byte unk_138[8];        // +0x138 .. +0x13F
 };
 
-struct G10_LAYER_GROUP_STATE
-{
-    int active;  // +0x00
-    int low;     // +0x04
-    int high;    // +0x08
-};
-
 // ---------------------------------------------------------------------------
 // Per-slot lights: ENGINE_LIGHT_ITEM and the render cache holding 64 clusters.
 // ---------------------------------------------------------------------------

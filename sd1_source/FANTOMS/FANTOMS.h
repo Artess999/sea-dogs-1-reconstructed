@@ -314,13 +314,6 @@ struct FANTOMS_SHIP_SOURCE
     char *m_specialTable;  // +0xA5C
 };
 
-struct FANTOMS_EVENT_MESSAGE
-{
-    FANTOMS_SHIP_SOURCE *owner;  // +0x00 (= MESSAGE::reserved)
-    dword payloadSize;           // +0x04 (= MESSAGE::argument)
-    byte payload[1];
-};
-
 struct FANTOMS_WORLD
 {
     byte pad[0x74];  // +0x00

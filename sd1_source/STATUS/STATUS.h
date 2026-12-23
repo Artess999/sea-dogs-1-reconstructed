@@ -162,12 +162,6 @@ struct STATUS_FONT_ENTRY
     STATUS_GLYPH glyphs[256];  // +0x10C .. +0xD0B
 };
 
-struct STATUS_SIZE
-{
-    int width;   // +0x00
-    int height;  // +0x04
-};
-
 class STATUS_FONT
 {
 public:
