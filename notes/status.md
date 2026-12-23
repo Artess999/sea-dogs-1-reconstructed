@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **88.31%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **88.43%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **88.31%**, Progress **88.31%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 168 rows raw 100%, 73 rows below 100% |
+| `reccmp --nolib` | Accuracy **88.43%**, Progress **88.43%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 169 rows raw 100%, 72 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -641,6 +641,24 @@ Catalogue/name decisions checked against the reference PE and PDB:
   semantic `edit`/`userData` names are retained. `datacmp` remains 1078
   variables / 0 issues, `verexp` empty, `.text` parity `0x1b31a`; reccmp
   `--nolib` Accuracy/Progress **88.31%**.
+- **STATUS_ParseRect (0x100052B0) exact and REA recheck (2026-12-23):**
+  row is now `100%`. REA IDA/Ghidra bodies confirm the marker sequence
+  (`xo:`/`yo:`/`xl:`/`yl:`/`xr:`/`yr:`), `FindMarker`/`STATUS_CutToken`/
+  `sscanf` parsing, `rect->right/2` and `rect->bottom/2` center offsets,
+  float scaling (`fild`/`fmul`/`fisub`) and the six result assignments. Source
+  shape: locals are uninitialized (the reference else paths read the
+  uninitialized center slot without a zero store), the coordinate scale is a
+  plain `int * float` expression (no `(double)` casts), and separate
+  `centerX`/`centerY` locals are stack-colored into the reference single
+  center slot (`+0x14`), which also reproduces the reference register
+  allocation (`value` `esi`, `rect` `edi`, `resultX` `ebx`, `resultY` `ebp`)
+  and slots (`coordY +0x10`, center `+0x14`, `coordX +0x18`). No reference
+  string names the locals or parameters; the canonical symbol
+  `?STATUS_ParseRect@@YIXPBDPAUtagRECT@@PAH2@Z` anchors the signature and
+  `value`/`rect`/`outX`/`outY`/`coordX`/`coordY`/`centerX`/`centerY` remain
+  semantic names. `datacmp` remains 1078 variables / 0 issues, `verexp`
+  empty, 12 vtables 100%, `.text` parity `0x1b31a`; reccmp `--nolib`
+  Accuracy/Progress **88.43%**.
 - **Accepted first-pass bar:** functional identity + audit passed; reccmp
   accuracy closure (100.00%) is still open. Worktree note: `sd1_source/STATUS/`
   and `reccmp/annotations/STATUS.cpp` are new files; `tools/recon/targets.json`

@@ -29,11 +29,12 @@ int __fastcall STATUS_GetIniRect(const char *app, const char *key, int flags, in
 // 0x100052B0
 void __fastcall STATUS_ParseRect(const char *value, RECT *rect, int *outX, int *outY)
 {
-    int coordY = 0;
-    int centerOffset = 0;
-    int coordX = 0;
-    int resultX = 0;
-    int resultY = 0;
+    int coordY;
+    int centerX;
+    int centerY;
+    int coordX;
+    int resultX;
+    int resultY;
     char buffer[256];
     const char *mark;
 
@@ -42,52 +43,52 @@ void __fastcall STATUS_ParseRect(const char *value, RECT *rect, int *outX, int *
     {
         STATUS_CutToken(mark, buffer, g_xoDelim);
         sscanf(buffer, g_strFormatInt_25, &coordX);
-        centerOffset = rect->right / 2;
-        resultX = (int)((double)coordX * g_scaleXBase - (double)centerOffset);
+        centerX = rect->right / 2;
+        resultX = (int)(coordX * g_scaleXBase - centerX);
     }
     else
     {
-        resultX = centerOffset;
+        resultX = centerX;
     }
     mark = FindMarker(value, g_strTextYoMarker);
     if (mark)
     {
         STATUS_CutToken(mark, buffer, g_yoDelim);
         sscanf(buffer, g_strFormatInt_26, &coordY);
-        centerOffset = rect->bottom / 2;
-        resultY = (int)((double)coordY * g_scaleYBase - (double)centerOffset);
+        centerY = rect->bottom / 2;
+        resultY = (int)(coordY * g_scaleYBase - centerY);
     }
     else
     {
-        resultY = centerOffset;
+        resultY = centerY;
     }
     mark = FindMarker(value, g_strTextXlMarker);
     if (mark)
     {
         STATUS_CutToken(mark, buffer, g_xlDelim);
         sscanf(buffer, g_strFormatInt_27, &coordX);
-        resultX = (int)((double)coordX * g_scaleXBase);
+        resultX = (int)(coordX * g_scaleXBase);
     }
     mark = FindMarker(value, g_strTextYlMarker);
     if (mark)
     {
         STATUS_CutToken(mark, buffer, g_ylDelim);
         sscanf(buffer, g_strFormatInt_28, &coordY);
-        resultY = (int)((double)coordY * g_scaleYBase);
+        resultY = (int)(coordY * g_scaleYBase);
     }
     mark = FindMarker(value, g_strTextXrMarker);
     if (mark)
     {
         STATUS_CutToken(mark, buffer, g_xrDelim);
         sscanf(buffer, g_strFormatInt_29, &coordX);
-        resultX = (int)((double)coordX * g_scaleXBase - (double)rect->right);
+        resultX = (int)(coordX * g_scaleXBase - rect->right);
     }
     mark = FindMarker(value, g_strTextYrMarker);
     if (mark)
     {
         STATUS_CutToken(mark, buffer, g_yrDelim);
         sscanf(buffer, g_strFormatInt_30, &coordY);
-        resultY = (int)((double)coordY * g_scaleYBase - (double)rect->bottom);
+        resultY = (int)(coordY * g_scaleYBase - rect->bottom);
     }
     *outX = resultX;
     *outY = resultY;
