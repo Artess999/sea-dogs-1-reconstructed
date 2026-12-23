@@ -14,7 +14,8 @@ int __fastcall TWN_LayoutPositions(const char *layout, RECT *rect, int *xOut, in
 {
     int x;
     int y;
-    int center;
+    int centerX;
+    int centerY;
     int valueX;
     int valueY;
     char Buffer[256];
@@ -25,12 +26,12 @@ int __fastcall TWN_LayoutPositions(const char *layout, RECT *rect, int *xOut, in
     {
         TWN_SplitToken(found, Buffer, g_xoDelim);
         sscanf(Buffer, g_strFormatInt_48, &valueX);
-        center = rect->right / 2;
-        x = (int)((double)valueX * g_uiScaleX - (double)center);
+        centerX = rect->right / 2;
+        x = (int)(valueX * g_uiScaleX - centerX);
     }
     else
     {
-        x = center;
+        x = centerX;
     }
 
     found = TWN_FindToken(layout, g_strYo);
@@ -38,12 +39,12 @@ int __fastcall TWN_LayoutPositions(const char *layout, RECT *rect, int *xOut, in
     {
         TWN_SplitToken(found, Buffer, g_yoDelim);
         sscanf(Buffer, g_strFormatInt_49, &valueY);
-        center = rect->bottom / 2;
-        y = (int)((double)valueY * g_uiScaleY - (double)center);
+        centerY = rect->bottom / 2;
+        y = (int)(valueY * g_uiScaleY - centerY);
     }
     else
     {
-        y = center;
+        y = centerY;
     }
 
     found = TWN_FindToken(layout, g_strXl);
@@ -51,7 +52,7 @@ int __fastcall TWN_LayoutPositions(const char *layout, RECT *rect, int *xOut, in
     {
         TWN_SplitToken(found, Buffer, g_xlDelim);
         sscanf(Buffer, g_strFormatInt_50, &valueX);
-        x = (int)((double)valueX * g_uiScaleX);
+        x = (int)(valueX * g_uiScaleX);
     }
 
     found = TWN_FindToken(layout, g_strYl);
@@ -59,7 +60,7 @@ int __fastcall TWN_LayoutPositions(const char *layout, RECT *rect, int *xOut, in
     {
         TWN_SplitToken(found, Buffer, g_ylDelim);
         sscanf(Buffer, g_strFormatInt_51, &valueY);
-        y = (int)((double)valueY * g_uiScaleY);
+        y = (int)(valueY * g_uiScaleY);
     }
 
     found = TWN_FindToken(layout, g_strXr);
@@ -67,7 +68,7 @@ int __fastcall TWN_LayoutPositions(const char *layout, RECT *rect, int *xOut, in
     {
         TWN_SplitToken(found, Buffer, g_xrDelim);
         sscanf(Buffer, g_strFormatInt_52, &valueX);
-        x = (int)((double)valueX * g_uiScaleX - rect->right);
+        x = (int)(valueX * g_uiScaleX - rect->right);
     }
 
     found = TWN_FindToken(layout, g_strYr);
@@ -75,14 +76,14 @@ int __fastcall TWN_LayoutPositions(const char *layout, RECT *rect, int *xOut, in
     {
         TWN_SplitToken(found, Buffer, g_yrDelim);
         sscanf(Buffer, g_strFormatInt_53, &valueY);
-        y = (int)((double)valueY * g_uiScaleY - rect->bottom);
+        y = (int)(valueY * g_uiScaleY - rect->bottom);
         *xOut = x;
         *yOut = y;
         return y;
     }
 
-    *yOut = y;
     *xOut = x;
+    *yOut = y;
     return (int)xOut;
 }
 
