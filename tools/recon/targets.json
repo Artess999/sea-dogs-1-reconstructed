@@ -1254,7 +1254,15 @@
       "/Gs",
       "/Ow"
     ],
-    "ldflags": []
+    "ldflags": [],
+    "file_cflags": {
+      "path_2d.cpp": [
+        "/Gy"
+      ],
+      "ui_controls.cpp": [
+        "/Gy"
+      ]
+    }
   },
   "MESSAGE_TERMINAL": {
     "kind": "dll",

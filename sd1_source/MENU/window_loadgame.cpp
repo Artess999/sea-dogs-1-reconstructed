@@ -40,6 +40,8 @@ LoadGameWindow::~LoadGameWindow()
 // ref 0x10003560 (slot 0)
 void LoadGameWindow::Create()
 {
+    char Buffer[256];
+
     m_ui2d = new Menu2D(g_vapi, 0);
     m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey(g_strLoadGame, g_strBackground_3), g_pathPrefix);
     m_offsetX = 0;
@@ -76,17 +78,16 @@ void LoadGameWindow::Create()
     m_scrollBox = (MenuEditBox *)CreateLayoutEditBox(g_strLoadGame_6, g_strScrollFiles, m_backgroundSurface, m_ui2d, 0,
                                                      &m_scrollLayout, (int)MenuEmptyCallback, (int)this);
 
-    char Buffer[256];
     int i = 0;
     MENU_UI_SLOT *title = &m_titles[0];
-    do
+    while (i < 0x40)
     {
         sprintf(Buffer, g_strTitleD_3, i);
         if (!ParseTextFormatSlot(g_strLoadGame_7, Buffer, m_backgroundSurface, title))
             break;
         ++i;
         ++title;
-    } while (i < 0x40);
+    }
 
     m_count = 0;
     LoadLayoutRect(g_strLoadGame_8, g_strRamka, -1, 0, 0, m_backgroundSurface, 0);
