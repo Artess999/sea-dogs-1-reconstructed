@@ -103,7 +103,7 @@ exist yet, so only the reference side is measured.
 | `TOOLS_TACTIC` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 51/49, 0xa1fe8 85/75, 0xc1c7b 2/0 |
 | `Tornado` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `TOUCH` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `TOWN` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 66/63, 0xa1fe8 85/80, 0xc1c7b 3/0 |
+| `TOWN` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 66/63, 0xa1fe8 85/80, 0xb20ff 19/20, 0xc1c7b 3/0 |
 | `twn_fontoms` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0xa1fe8 63/60, 0xc1c7b 1/0 |
 | `VideoCamera` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 68/64 |
 | `WaterTrail` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |

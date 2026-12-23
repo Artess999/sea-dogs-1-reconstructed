@@ -16,167 +16,6 @@ static int *TwnShipyardGold()
     return reinterpret_cast<int *>(g_goldPtr);
 }
 
-// 0x100021C0
-int TWN_GAME_SHIP::FleetRemove(TWN_GAME_SHIP *other)
-{
-    for (int index = 1; index < 8; ++index)
-    {
-        if (fleet[index - 1] == other)
-        {
-            if (index < 7)
-            {
-                TWN_GAME_SHIP **dst = &fleet[index - 1];
-                int count = 7 - index;
-                do
-                {
-                    *dst = dst[1];
-                    ++dst;
-                    --count;
-                } while (count);
-            }
-            fleet[6] = 0;
-            return 0;
-        }
-    }
-    return 1;
-}
-
-// 0x10002220
-int TWN_GAME_SHIP::UpdateExperience(int amount)
-{
-    TWN_GAME_SHIP *ship = this;
-    int result = 0;
-    for (;;)
-    {
-        int accumulatedXp = ship->m_experience + amount;
-        ship->m_experience = accumulatedXp;
-
-        int remainingXp = accumulatedXp;
-        int rankNum = 1;
-        int threshold = 3000;
-        int nextThreshold = 3000;
-        for (;;)
-        {
-            remainingXp -= threshold;
-            nextThreshold = static_cast<int>(nextThreshold * 1.92f);
-            threshold = nextThreshold;
-            if (remainingXp <= 0)
-                break;
-            ++rankNum;
-        }
-
-        int previousRankNum = ship->m_rankNum;
-        int rankGain = rankNum - previousRankNum;
-        if (rankNum > previousRankNum)
-        {
-            ship->m_rankNum = rankNum;
-            int i = 0;
-            int count = rankNum + 1;
-            ship->m_levelUpPending = 1;
-            int stepThreshold = 3000;
-            int nextRankXp = 0;
-            if (count > 0)
-            {
-                do
-                {
-                    if (i)
-                    {
-                        if (i == 1)
-                        {
-                            nextRankXp = 3000;
-                        }
-                        else
-                        {
-                            stepThreshold = static_cast<int>(stepThreshold * 1.92f);
-                            nextRankXp += stepThreshold;
-                        }
-                    }
-                    else
-                    {
-                        nextRankXp = 0;
-                    }
-                    ++i;
-                } while (i < count);
-            }
-            ship->m_nextRank = nextRankXp;
-
-            int flags = ship->m_blockFlags;
-            if (flags & 4)
-            {
-                ship->m_freeSkillPoints += 5 * rankGain;
-            }
-            else if (flags & 8)
-            {
-                ship->m_freeSkillPoints += 4 * rankGain;
-            }
-            else
-            {
-                ship->m_freeSkillPoints += 3 * rankGain;
-            }
-        }
-
-        result = 6 - (ship->m_rankNum - 1) / 2 - ship->m_shipClass;
-        ship->m_level = result;
-        if (result < 0)
-            ship->m_level = 0;
-        if (ship->m_isPlayer == 1)
-            return result;
-
-        ship = ship->m_parent;
-        if (!ship)
-            return result;
-        amount /= 2;
-    }
-}
-
-// 0x10002380
-int TWN_GAME_SHIP::FleetAssign(TWN_GAME_SHIP *other)
-{
-    if (!other)
-        return 3;
-
-    int index = other->m_slot;
-    if (index < 0 || index >= 6)
-        return -1;
-
-    TWN_GAME_SHIP *old = m_slots[index];
-    if (old)
-    {
-        for (int i = 0; i < 6; ++i)
-        {
-            if (m_slots[i] == old)
-            {
-                m_slots[i] = 0;
-                break;
-            }
-        }
-    }
-
-    m_slots[index] = other;
-    other->m_locationType = 0;
-    return 0;
-}
-
-// 0x10002400
-int TWN_GAME_SHIP::GetSkill(unsigned int index)
-{
-    if (index == 9)
-        return m_level;
-    if (index > 8)
-        return 1;
-
-    int result = m_stats[index];
-    for (int i = 0; i < 6; ++i)
-    {
-        if (m_slots[i])
-            result += m_slots[i]->m_stats[index];
-    }
-    result -= m_level;
-    if (result < 0)
-        return 0;
-    return result;
-}
-
 // 0x10005270
 float TWN_GetRigPercent()
 {
@@ -1474,8 +1313,7 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
                 return;
             case 10:
             {
-                int index = self->m_fleetIndex - 1;
-                self->m_fleetIndex = index;
+                int index = --self->m_fleetIndex;
                 g_selectedShip = g_fleetShips[index];
                 g_shipIndex = static_cast<dword>(TWN_FindShipIndex(g_selectedShip));
                 if (self->m_fleetIndex == 0)
@@ -1487,8 +1325,7 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
             }
             case 9:
             {
-                int index = self->m_fleetIndex + 1;
-                self->m_fleetIndex = index;
+                int index = ++self->m_fleetIndex;
                 g_selectedShip = g_fleetShips[index];
                 g_shipIndex = static_cast<dword>(TWN_FindShipIndex(g_selectedShip));
                 TWN_SwitchScreen(2);
@@ -1526,46 +1363,48 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
             {
                 int shipValue = self->m_shipValue;
                 int upgradeCost = self->m_cannonCost;
-                TWN_GAME_SHIP *target = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip);
-                target->filename[0] = 0;
+                reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->filename[0] = 0;
                 g_shipIndex = (dword)-1;
                 *TwnShipyardGold() += upgradeCost + shipValue;
                 self->SelectItem(3);
                 if (self->m_fleetIndex != 0)
                 {
-                    TWN_GAME_SHIP *player = reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip);
-                    player->crewCur += target->crewCur;
-                    if (player->crewCur > player->crewMax)
-                        player->crewCur = player->crewMax;
-                    target->m_locationType = 2;
-                    player->FleetRemove(target);
-
-                    if (g_dispatch && player->m_slots[0])
+                    reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->crewCur +=
+                        reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->crewCur;
+                    if (reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->crewCur
+                        > reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->crewMax)
                     {
-                        sprintf(buffer, g_strFormatStr_10, target->title);
+                        reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->crewCur =
+                            reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->crewMax;
+                    }
+                    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_locationType = 2;
+                    reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)
+                        ->FleetRemove(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip));
+
+                    if (g_dispatch && reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->m_slots[0])
+                    {
+                        sprintf(buffer, g_strFormatStr_10, reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->title);
                         VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 803, 5, 0, g_strS,
                                                          static_cast<int>(strlen(buffer)) + 1, buffer);
                     }
                     else
                     {
-                        player->FleetAssign(target);
+                        reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)
+                            ->FleetAssign(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip));
                     }
 
-                    TWN_BUTTON *prev = self->m_buttonSlots[10].widget;
-                    prev->m_result = 1;
-                    prev->Update();
+                    self->m_buttonSlots[10].widget->m_result = 1;
+                    self->m_buttonSlots[10].widget->Update();
 
                     g_fleetCount = 1;
                     g_fleetShips[0] = g_playerShip;
-                    int count = 1;
                     for (int i = 0; i < 7; ++i)
                     {
-                        TWN_GAME_SHIP *other = player->fleet[i];
+                        TWN_GAME_SHIP *other = reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->fleet[i];
                         if (other && strlen(other->filename))
                         {
-                            g_fleetShips[count] = other;
-                            ++count;
-                            g_fleetCount = static_cast<dword>(count);
+                            g_fleetShips[g_fleetCount] = other;
+                            ++g_fleetCount;
                         }
                     }
                 }
@@ -1581,15 +1420,15 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
             case 0:
             {
                 TWN_GAME_SHIP *player = reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip);
-                if (strlen(player->filename))
-                {
-                    TWN_SwitchScreen(15);
-                }
-                else
+                if (!strlen(player->filename))
                 {
                     TWN_WINDOW *window = reinterpret_cast<TWN_WINDOW *>(g_dialogWindow);
                     window->OpenDialog(static_cast<int>(self->m_screenSurface), self->m_boatWelcome, 0, 3,
                                        reinterpret_cast<int>(TWN_ShipyardDialogCallback));
+                }
+                else
+                {
+                    TWN_SwitchScreen(15);
                 }
                 self->m_redraw = 1;
                 return;
@@ -1638,13 +1477,11 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
                 int choice = self->m_selectedWeaponChoice;
                 if (choice <= 0)
                     break;
-                int cost = self->m_weaponAlts[choice - 1].cost;
-                int weapon = self->m_weaponAlts[choice - 1].weapon;
                 self->m_refresh = 1;
-                *TwnShipyardGold() -= cost;
-                reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_weaponIndex = weapon;
-                int selectedRow = self->m_selectedRow;
-                self->SelectItem(selectedRow);
+                *TwnShipyardGold() -= self->m_weaponAlts[choice - 1].cost;
+                reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_weaponIndex =
+                    self->m_weaponAlts[choice - 1].weapon;
+                self->SelectItem(self->m_selectedRow);
                 TWN_SwitchScreen(2);
                 self->m_redraw = 1;
                 return;
