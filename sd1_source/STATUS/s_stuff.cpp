@@ -668,15 +668,13 @@ void CSStuff::FireCurrentOfficer()
 {
     try
     {
-        int index = m_selectedOfficer;
-        if (index >= 0)
+        if (m_selectedOfficer >= 0)
         {
-            int slot = m_officerOrder[index];
-            STATUS_PLAYER *officer = g_player->m_slots[slot];
             char buffer[256];
-            sprintf(buffer, g_strFormatStr_9, PlayerView(officer)->m_fireMessage);
+            sprintf(buffer, g_strFormatStr_9,
+                    ((STUFF_PLAYER_VIEW *)g_player->m_slots[m_officerOrder[m_selectedOfficer]])->m_fireMessage);
             VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 0x323, 5, 0, g_strCharS, (dword)strlen(buffer) + 1, buffer);
-            g_player->FireSlot(officer);
+            g_player->FireSlot(g_player->m_slots[m_officerOrder[m_selectedOfficer]]);
             ProcessOfficersOrder();
             m_rebuild = 1;
         }
