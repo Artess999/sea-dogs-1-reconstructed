@@ -101,13 +101,15 @@ dword TWN_FONTOMS::ProcessMessage(LPBYTE pData)
     {
         m_contextId = *cursor.words++;
         m_flag = 1;
-        TWN_WORD_FLOAT xValue;
-        xValue.word = *cursor.words++;
+        TWN_WORD_FLOAT value;
+        value.word = *cursor.words++;
         GAME_TARGET *target = m_target;
+        target->m_x = value.value;
+        value.word = *cursor.words++;
+        target->m_y = value.value;
+        value.word = *cursor.words;
+        target->m_z = value.value;
         m_active = 1;
-        target->m_x = xValue.value;
-        target->m_y = *cursor.floats++;
-        target->m_z = *cursor.floats;
     }
     return 1;
 }
