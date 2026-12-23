@@ -720,3 +720,29 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `RansackTransfer::Update (0x100090e0) is 100.00% similar to the original`,
 Accuracy **89.51%**, Progress **89.51%**, Implemented **196 / 196**, datacmp
 710 variables / 0 issues, vtables 10/10 100%, verexp empty.
+
+## RansackWorld::LoadCannons functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x10005490` (856 bytes) and the reconstructed source are functionally
+identical: open `RESOURCE\WORLDS\cannons.idf`, reset `m_cannonCount`, and for
+each record read `name` (stop, close and return the count when absent), copy
+the strings and parse `filename`, `firerange`, `damage`, `reloadtime`, `weight`,
+`price` and the five `params` fields, then store the final `filename` value and
+advance the count. The row is now **100.00%** (was 82.76%).
+
+The difference was a single source-shape detail: `record->name` must be copied
+through `SetString(record->name, name)` rather than raw `strcpy`. The reference
+inlines `SetString` there, including the destination null check, which also
+lets VC6 keep the record pointer in its stack slot and the `m_default` buffer in
+`EBP` for the subsequent inlined `GetField` calls; with `strcpy` the register
+roles swapped and the body lost 17 points.
+
+Naming recheck: the canonical decorated symbol
+`?LoadCannons@RansackWorld@@QAEHXZ` confirms `int __thiscall ()`. No reference
+DLL string contains `LoadCannons` or `RansackWorld`, so the existing method name
+is retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK --skip-build`
+reports `.text 0x1563a bytes on both sides`; reccmp reports
+`RansackWorld::LoadCannons (0x10005490) is 100.00% similar to the original`,
+Accuracy **89.60%**, Progress **89.60%**, Implemented **196 / 196**.
