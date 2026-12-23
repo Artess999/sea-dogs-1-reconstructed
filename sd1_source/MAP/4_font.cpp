@@ -286,7 +286,6 @@ void MAP_FONT::ClipBlit(int surface, RECT *sourceRect, RECT *destRect)
 long __cdecl MapDrawText(MAP_FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
                          COLORREF color, const char *fmt, ...)
 {
-    LONG result;
     int fontId;
     int drawSurface;
     HDC hdc;
@@ -303,8 +302,8 @@ long __cdecl MapDrawText(MAP_FONT *font, char *face, int size, int surface, int 
     int textSurface;
     int alignCenterX;
     int width;
-    int hgt;
     int alignCenterY;
+    int hgt;
     int alignBottom;
     RECT imageRect;
     RECT targetRect;
@@ -316,12 +315,10 @@ long __cdecl MapDrawText(MAP_FONT *font, char *face, int size, int surface, int 
     hasXOffset = 0;
     hasYOffset = 0;
     vsprintf(formattedText, fmt, va);
-    result = font->GetFont(face, size);
-    fontId = result;
-    if (result >= 0)
+    fontId = font->GetFont(face, size);
+    if (fontId >= 0)
     {
         font->MeasureFont(fontId, formattedText, &width, &hgt);
-        result = width;
         textRect.left = 0;
         textRect.right = width;
         textRect.top = 0;
@@ -329,37 +326,39 @@ long __cdecl MapDrawText(MAP_FONT *font, char *face, int size, int surface, int 
         if (width > 0 && hgt > 0)
         {
             textSurface = (int)font->m_api2d->CreateSprite(&textRect);
+            scaledRect = textRect;
             placedRect = textRect;
-            result = 2 * (textRect.right - textRect.left);
+            scaledRect.right = scaledRect.right - scaledRect.left;
             scaledRect.left = 0;
+            scaledRect.bottom = scaledRect.bottom - scaledRect.top;
             scaledRect.top = 0;
-            scaledRect.right = result;
-            scaledRect.bottom = 2 * (textRect.bottom - textRect.top);
-            if (result != 0)
+            scaledRect.right += scaledRect.right;
+            scaledRect.bottom += scaledRect.bottom;
+            if (scaledRect.right != 0)
             {
                 if (scaledRect.bottom != 0)
                 {
                     drawSurface = (int)font->m_api2d->CreateSprite(&scaledRect);
                     alignCenterX = flags & 1;
-                    if (alignCenterX != 0)
+                    if ((flags & 1) != 0)
                     {
-                        OffsetRect(&placedRect, (LONG)(x - textRect.right * 0.5f), 0);
+                        OffsetRect(&placedRect, (LONG)(x - textRect.right * g_half), 0);
                         hasXOffset = 1;
                     }
                     alignCenterY = flags & 4;
-                    if (alignCenterY != 0)
+                    if ((flags & 4) != 0)
                     {
-                        OffsetRect(&placedRect, 0, (LONG)(y - textRect.bottom * 0.5f));
+                        OffsetRect(&placedRect, 0, (LONG)(y - textRect.bottom * g_half));
                         hasYOffset = 1;
                     }
                     alignRight = flags & 2;
-                    if (alignRight != 0)
+                    if ((flags & 2) != 0)
                     {
                         OffsetRect(&placedRect, x - textRect.right, 0);
                         hasXOffset = 1;
                     }
                     alignBottom = flags & 8;
-                    if (alignBottom != 0)
+                    if ((flags & 8) != 0)
                     {
                         OffsetRect(&placedRect, 0, y - textRect.bottom);
                         hasYOffset = 1;
@@ -373,7 +372,7 @@ long __cdecl MapDrawText(MAP_FONT *font, char *face, int size, int surface, int 
                     SetBkMode(hdc, 1);
                     SetTextColor(hdc, color);
                     oldFont = SelectObject(hdc, font->m_fonts[fontId].font);
-                    DrawTextA(hdc, formattedText, strlen(formattedText), &scaledRect, ((flags2 & 1) == 0 ? 1 : 0) | 4);
+                    DrawTextA(hdc, formattedText, strlen(formattedText), &scaledRect, ((flags2 & 1) == 0) | 4);
                     SelectObject(hdc, oldFont);
                     font->m_api2d->ReleaseSpriteDC(drawSurface, hdc);
                     blendedImage = textSurface;
@@ -382,9 +381,9 @@ long __cdecl MapDrawText(MAP_FONT *font, char *face, int size, int surface, int 
                     drawY = y;
                     drawX = x;
                     if (alignCenterX)
-                        drawX = (LONG)(x - textRect.right * 0.5f);
+                        drawX = (LONG)(x - textRect.right * g_half);
                     if (alignCenterY)
-                        drawY = (LONG)(y - textRect.bottom * 0.5f);
+                        drawY = (LONG)(y - textRect.bottom * g_half);
                     if (alignRight)
                         drawX -= textRect.right;
                     if (alignBottom)
@@ -403,5 +402,4 @@ long __cdecl MapDrawText(MAP_FONT *font, char *face, int size, int surface, int 
             }
         }
     }
-    return result;
 }

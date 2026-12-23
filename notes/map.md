@@ -1,5 +1,27 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MapDrawText functional identity and matching closure (2026-12-23)
+
+REA IDA at `0x10010020` (`0x10010020..0x10010420`, 1024 bytes) and the Ghidra
+pseudocode confirm the complete body: format the varargs text, resolve the font
+id and measure the text, create the text sprite and the doubled scaled sprite,
+apply the four alignment offsets, blend the text into the scaled surface with
+`DrawTextA`, then blit and release both sprites. Source-shape fixes mirror the
+verified sibling `MenuDrawText`: drop the `result` local so the `GetFont` result
+stays in `edi` and failure paths keep the reference leftover `eax`; copy
+`scaledRect = textRect` before `placedRect = textRect` and scale the copied rect
+in place (`right -= left`, `left = 0`, `bottom -= top`, `top = 0`,
+`right += right`, `bottom += bottom`, which restores the `/Od` frame-slot order
+and the `sub`/`add reg,reg` sequence); use `g_half` for the center scalings; and
+branch on `(flags & bit) != 0` while keeping the `align*` mask stores, which
+restores the reference `mov eax,[flags]` reloads. The row is now 100.00% with an
+empty diff and left the queue; `.text` parity is `0x1926a` on both sides. Naming
+recheck: the canonical decorated symbol `?MapDrawText@@YAJPAVMAP_FONT@@PADHHHHHHKPBDZZ`
+confirms `long __cdecl MapDrawText(MAP_FONT *, char *, int, int, int, int, int, int, COLORREF, const char *, ...)`;
+no reference DLL string names this function or its locals, so the semantic local
+names are kept. Measured after a full rebuild: reccmp `--nolib` Accuracy
+**85.28%**, Progress **84.42%**.
+
 ## CButton::ProcessMessage functional identity and matching closure (2026-12-23)
 
 REA IDA at `0x1000D5F0` (`0x1000D5F0..0x1000D830`, body plus jump table
