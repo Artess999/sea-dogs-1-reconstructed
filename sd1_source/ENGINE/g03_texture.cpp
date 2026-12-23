@@ -241,26 +241,20 @@ int ENGINE::CreateTexture(const char *fname)
 }
 
 // 0x425190
-int ENGINE::ReleaseLostTextures()
+void ENGINE::ReleaseLostTextures()
 {
-    memset(m_textureStages, 0xFF, sizeof(m_textureStages));
-    int result = 0;
+    for (int j = 0; j < 8; ++j)
+        m_textureStages[j] = -1;
     for (int i = 0; i < 2048; ++i)
     {
-        G03_TEXTURE_ENTRY *entry = &m_textureEntries[i];
-        if (entry->m_surface)
+        if (m_textureEntries[i].m_surface && m_textureEntries[i].m_surface->IsLost())
         {
-            result = entry->m_surface->IsLost();
-            if (result)
-            {
-                entry->m_texture->Release();
-                entry->m_texture = NULL;
-                entry->m_surface->Release();
-                entry->m_surface = NULL;
-            }
+            m_textureEntries[i].m_texture->Release();
+            m_textureEntries[i].m_texture = NULL;
+            m_textureEntries[i].m_surface->Release();
+            m_textureEntries[i].m_surface = NULL;
         }
     }
-    return result;
 }
 
 // 0x4251F0

@@ -1424,7 +1424,7 @@ public:
     dword SendEntityCommand(dword vertices, int vertexCount, dword textureId);
     int BindTexture(int texIndex, int stage);
 
-    int ReleaseLostTextures();
+    void ReleaseLostTextures();
     int UpdateTextureCache();
     void *LockScreen(int *outPitch);
     int IsScreenFlipped();

@@ -798,6 +798,17 @@ differences are compiler tie-breaks and implementation-detail residues.
   operands; every instruction, register, operand and branch matches.
   Accuracy/Progress is **81.62%**, Implemented **541/541**, 13/13 vtables
   100%.
+- `ENGINE::ReleaseLostTextures` (`0x425190`) now matches 100% (was 70.42%).
+  REA at `0x425190`..`0x4251E9` shows the reference has no return-value
+  materialization on any exit, so the canonical signature is
+  `void ReleaseLostTextures()` (`?ReleaseLostTextures@ENGINE@@QAEXXZ`) and the
+  sole caller ignores EAX. The reference clears the eight texture stages with
+  a recognized loop (emitting `lea edi` before `or eax,-1`), and indexes
+  `m_textureEntries[i]` directly so VC6 emits the texture-null store before
+  loading the surface for release. Restoring those source shapes gives the
+  89-byte body instruction-for-instruction. Naming recheck: no reference string
+  mentions `ReleaseLostTextures`; the canonical name remains.
+  Accuracy/Progress is **82.17%**, Implemented **541/541**, 13/13 vtables 100%.
 - `ENGINE::ReleaseTextures` (`0x424BF0`) now matches 100% (was 74.16%). REA at
   `0x424BF0`..`0x424C4D` shows the reference does not retain the surface
   `Release` result: it overwrites the return value each iteration from the
@@ -828,12 +839,12 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **82.11%**, Progress **82.11%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 372 of 554 total rows (359 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **82.17%**, Progress **82.17%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 375 of 554 total rows (362 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2af3a bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2af5a bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
