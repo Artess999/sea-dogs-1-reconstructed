@@ -346,34 +346,31 @@ void NSEA::UpdateLodLevels(float x0, float y0, float z0, float x1, float y1, flo
     float minFactor = CalcDistanceFactor(MakeVec(x0, m_origin[1], z0));
     float maxFactor = minFactor;
     float factor = CalcDistanceFactor(MakeVec(x1, m_origin[1], z0));
-    if (factor <= maxFactor)
-    {
-        if (factor < minFactor)
-            minFactor = factor;
-    }
-    else
+    if (factor > maxFactor)
     {
         maxFactor = factor;
+    }
+    else if (factor < minFactor)
+    {
+        minFactor = factor;
     }
     factor = CalcDistanceFactor(MakeVec(x0, m_origin[1], z1));
-    if (factor <= maxFactor)
-    {
-        if (factor < minFactor)
-            minFactor = factor;
-    }
-    else
+    if (factor > maxFactor)
     {
         maxFactor = factor;
+    }
+    else if (factor < minFactor)
+    {
+        minFactor = factor;
     }
     factor = CalcDistanceFactor(MakeVec(x1, m_origin[1], z1));
-    if (factor <= maxFactor)
-    {
-        if (factor < minFactor)
-            minFactor = factor;
-    }
-    else
+    if (factor > maxFactor)
     {
         maxFactor = factor;
+    }
+    else if (factor < minFactor)
+    {
+        minFactor = factor;
     }
     double ln2 = log(2.0);
     int maxLevel = (int)(log(maxFactor * 100.0f) * 0.5 / ln2);

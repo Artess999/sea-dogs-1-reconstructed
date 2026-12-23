@@ -11,7 +11,7 @@ compiler stack/scheduling/register tie-breaks.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **85.22%**, Progress **85.22%**, Implemented 69/69 (48 function rows 100.00% + 4/4 vtables 100%) |
+| `reccmp --nolib` | Accuracy **85.35%**, Progress **85.35%**, Implemented 69/69 (48 function rows 100.00% + 4/4 vtables 100%) |
 | `datacmp --all` | 6 variables, 0 issues, all MATCH (`g_skyEnv`, `g_ambientColor`, `g_deadVecA`, `g_deadVecC`, `g_deadVecB`, `g_nseaTime`) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | **4/4 tables 100%** (`NSEA_BASE`, `Entity`, `NSEA`, `NSEA_MID`) |
@@ -155,7 +155,7 @@ loop-pointer vs index addressing, x87 scheduling, or CSE decisions.
 | 0x10002540 | 67.05 | `NSEA::TestPoint` | `TestPlane` helper prevents CSE; remaining difference is stack-slot/register layout of the by-value `NSEA_VEC3` parameter and plane tests. |
 | 0x10002e60 | 71.74 | `NSEA::NeighborG` | Same diagonal recursion and parent walk; VC6 swaps the `x`/`y` register roles (`edx`/`esi`) relative to reference. |
 | 0x10002df0 | 76.09 | `NSEA::NeighborF` | Same diagonal recursion and parent walk; VC6 swaps the `x`/`y` register roles (`edx`/`esi`) relative to reference. |
-| 0x10002370 | 82.22 | `NSEA::UpdateLodLevels` | Four `CalcDistanceFactor` calls and min/max/log2 math match; FP compare branch scheduling and stack locals differ (`<=` form retained; `<` regressed to 79.55). |
+| 0x10002370 | 91.11 | `NSEA::UpdateLodLevels` | Four `CalcDistanceFactor` calls and min/max/log2 math match; `if (factor > maxFactor) ... else if (factor < minFactor)` now reproduces the reference branch layout. Remaining: the two `x1`/`z0` argument loads after the first call are scheduled before the result stores in the reference, and the last two `MakeVec` temporaries use the dead `x0`/`y0`/`z0` parameter slots in the reference while ours keep the local temp slots. |
 | 0x10005690 | 85.71 | `NSEA_COMPLEX::Copy` | Two-float load/store ordering by VC6 scheduler; same return value. |
 | 0x100041c0 | 88.89 | `NSEA_VEC3::Copy` | Three-float load/store scheduling order; same return value. |
 | 0x100026c0 | 95.06 | `NSEA::TestBox` | `if (all != 0) return -1; return result;` now reproduces the reference branch polarity, and `all = (unsigned char)result` keeps the low-byte mask ordered before the corner AND. Remaining: VC6 rematerializes the `all` initial mask after the second `TestPoint` call (`mov esi, ebx; and esi, 0xff`) instead of keeping it in `esi` before that call, and the final call's 12-byte `MakeVec` temporary stays in the local slot instead of overlapping the dead `x0/y0/z0` parameter slots. Call order and 8-corner body identical. |
