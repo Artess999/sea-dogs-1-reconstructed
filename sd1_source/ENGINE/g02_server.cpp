@@ -1354,9 +1354,9 @@ int ENGINE_SERVER::OpenResourceByName(const char *moduleName, const char *dataNa
 
 int ENGINE_SERVER::InvokeModuleCreate(dword handle)
 {
-    unsigned short moduleIndex = (unsigned short)handle;
-    unsigned short dataIndex = (unsigned short)(handle >> 16);
-    return PointerToInt(m_modules[moduleIndex].createProc((int)&m_data[dataIndex].name));
+    int moduleIndex = (int)handle & 0xFFFF;
+    int dataIndex = ((int)handle >> 16) & 0xFFFF;
+    return PointerToInt(g_server.m_modules[moduleIndex].createProc((int)&m_data[dataIndex].name));
 }
 
 // ---------------------------------------------------------------------------
