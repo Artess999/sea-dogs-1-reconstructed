@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23). All **86/86** reccmp
 function rows are implemented (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **97.56%**, with `datacmp` **34 variables / 0 issues**,
+Accuracy/Progress is **97.87%**, with `datacmp` **34 variables / 0 issues**,
 empty `verexp`, all **9 vtables 100%**, and a clean PE missed-method audit
 (0 blind, 0 unexplained gaps, 0 strong structure-only starts). 75 functions
 are raw 100% (79 effective including 4 reccmp-effective rows); the
@@ -14,7 +14,7 @@ and data byte present. The target remains IN PROGRESS until reccmp closure.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.56%**, Progress **97.56%**, Implemented **100.00% (86 / 86)** |
+| `reccmp --nolib` | Accuracy **97.87%**, Progress **97.87%**, Implemented **100.00% (86 / 86)** |
 | exact rows | **75 / 86** functions raw 100%; 4 reccmp-effective (`SAIL::SAIL`, `SAIL::ProcessMessage`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **79 / 86** effective 100%; 9 / 9 vtables 100.00%; 7 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **34 variables, 0 issues** (tables, month names/date format, module strings, globals) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -120,7 +120,16 @@ Reverse-engineered layout:
   `GetGoods("Sailcloth")` / `ConsumeItem("Sailcloth")`; then updates the
   target-relative wind angle (`+0x150` value clamped +0.5), calls
   `UpdateWind`, blends vectors from coordinator `GetVector`/`GetFloat`,
-  updates section vertex colors and calls `ApplyColors`.
+  updates section vertex colors and calls `ApplyColors`. The row is at 97.58%;
+  the only diff is the x87 operand form for the three gain multiplies and
+  bias adds after `colorBias` is stored (`fld st(0); fmul [esp+...]` /
+  `fld [bias]; fadd [esp+...]` instead of the reference's
+  `fld [esp+...]; fmul st(1)` / `fld [esp+...]; fadd [bias]`, plus the
+  extra stack pop), with identical earlier instructions, branches, offsets
+  and data. Note the `UpdateWind` call passes `GetFloat(0)` directly,
+  `windFactor = (float)rand() * windStrength` reproduces the reference
+  `fmul windStrength` before `fimul delta`, and the date branch is written
+  as `if (m_lastDate != 0.0)` with the zero-date path as a single expression.
 - `SAIL_CLOTH::SAIL_CLOTH`: computes the cross product directly into
   `m_normalX/Y/Z`, accumulates `lenSq` in x/z/y order, scales the members in
   place, and invokes the virtual `Reset` through the inline `ResetCloth(this)`
@@ -200,7 +209,7 @@ differences:
 
 | reference | row | match |
 |---|---|---|
-| `0x10001ce0` | `SAIL::Execute` | 71.31% |
+| `0x10001ce0` | `SAIL::Execute` | 97.58% |
 | `0x10003870` | `SAIL_MESH::BuildVertex` | 59.94% |
 | `0x10003c80` | `SAIL_MESH::ApplyColors` | 68.42% |
 | `0x10003eb0` | `SAIL_MESH_LOD0::Advance` | 99.16% |
@@ -218,6 +227,13 @@ Representative causes (all resolved to the same logic as `ref/`):
   `CreateEntity` exact; `SAIL_BASE::SAIL_BASE` matches 100.00% after zeroing
   `unk_104` with `memset` (the reference forms `lea ecx, [edx+0x104]` and
   stores through it before setting the `m_value` dword count).
+- `SAIL::Execute`: only the x87 operand form of the color gain/bias updates
+  differs (`fld st(0); fmul [esp+...]` / `fld [bias]; fadd [esp+...]` plus a
+  trailing `fstp st(0)` vs the reference `fld [esp+...]; fmul st(1)` /
+  `fld [esp+...]; fadd [bias]`); all branches, field offsets, calls, strings
+  and constants match. Tested explicit assignment/operand order, compound
+  assignment, temporaries, helper inlining and declaration placement without
+  changing the VC6 tie-break.
 - `SAIL::ApplyColors` (both LODs): same three float products, conversions and
   loop; VC6 spills two intermediates on the reference, while our build folds
   the first conversion before forming the others (x87 scheduling residue).
