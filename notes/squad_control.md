@@ -8,16 +8,16 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 93 markers incl. 9 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 90.19%**, **Progress 90.19%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 66 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 90.60%**, **Progress 90.60%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 67 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc23a bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc24a bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 90.19%`, `Progress 90.19%`, with
+The current report records `Accuracy 90.60%`, `Progress 90.60%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -59,15 +59,18 @@ variables / 0 issues, `verexp` empty, 3/3 vtables 100%, `.text` parity
   the second `OffsetRect`; those stores are present in the reference body, so
   the reconstructed source keeps them.
 - The folded Entity stub at `0x10003bc0` is catalogued with the public name our
-  PDB actually exposes, `?Execute@Entity@@UAEKK@Z`; this restores 84/84
-  implemented and `Entity` vtable 100%.
+  PDB actually exposes, `?f2@Entity@@UAEKK@Z`; this restores 84/84
+  implemented and `Entity` vtable 100%. The explicit empty destructor
+  `~SQUAD_CONTROL() {}` in `SQUAD_CONTROL.h` is what makes VC6 emit the
+  reference scalar deleting destructor body (derived vftable store before
+  `~SQC_COMMAND`, `esi` for `this`, `edi` for the `SQC_ENTRY` loop) and also
+  changes the folded ret-4 Entity stub's surviving public name from
+  `?Execute@Entity@@UAEKK@Z` to `?f2@Entity@@UAEKK@Z`.
 
-The ICF representative for the folded Entity stubs is `Execute` / `f4` as in
-the reference and the first pass. `j_entity.cpp` was renamed to `e_entity.cpp`
-(and `i2_system_names.cpp` kept at its original name) so the object sorts
-between `e_action.obj` and `f_shipdata.obj` under both PowerShell object-order
-conventions; the PDB therefore exposes `?Execute@Entity@@UAEKK@Z` and
-`?f4@Entity@@UAEKKK@Z` deterministically. No `#pragma optimize` and no `/GX`.
+`j_entity.cpp` was renamed to `e_entity.cpp` (and `i2_system_names.cpp` kept
+at its original name) so the object sorts between `e_action.obj` and
+`f_shipdata.obj` under both PowerShell object-order conventions. No
+`#pragma optimize` and no `/GX`.
 
 ## Source layout
 
@@ -90,7 +93,7 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 
 ## Latest improvements
 
-- `ICON_HP::Setup` **67.13 -> 100.00**: the second `LoadTextureResource` call goes through `m_service` (the reference reloads `[esi]` into `ecx`), both the bar-offset stores and the face 0..5 coordinate stores use the canonical grouped order, and `du`/`barDu` divide the direct `(m_rect.right - m_rect.left)` expression instead of a local `width` (VC6 CSEs it into the same `eax`/argument-slot temp). The canonical `du`/`du2` 0..5 store order then matches the reference x87 stack/spill schedule and `push 0`/`SetState` call placement instruction-for-instruction. Accuracy/Progress **89.80 -> 90.19**, 66 / 84 exact rows. The split destructor TU is now `h_idg_header.cpp` so the link order under both PowerShell `Get-ChildItem` orderings keeps `h_idf` (out-of-line destructor call) and `Execute` as the folded `Entity` stub; the catalogue marker `?Execute@Entity@@UAEKK@Z` resolves on both builds.
+- `ICON_HP::Setup` **67.13 -> 100.00**: the second `LoadTextureResource` call goes through `m_service` (the reference reloads `[esi]` into `ecx`), both the bar-offset stores and the face 0..5 coordinate stores use the canonical grouped order, and `du`/`barDu` divide the direct `(m_rect.right - m_rect.left)` expression instead of a local `width` (VC6 CSEs it into the same `eax`/argument-slot temp). The canonical `du`/`du2` 0..5 store order then matches the reference x87 stack/spill schedule and `push 0`/`SetState` call placement instruction-for-instruction. Accuracy/Progress **89.80 -> 90.19**, 66 / 84 exact rows. The split destructor TU is `h_idg_header.cpp` so the link order under both PowerShell `Get-ChildItem` orderings keeps `h_idf` (out-of-line destructor call); after the explicit empty `~SQUAD_CONTROL` the folded `Entity` stub public is `?f2@Entity@@UAEKK@Z` and the catalogue uses that name.
 
 - `SQC_QUAD::Setup` **68.93 -> 100.00**: restored the canonical face 0..5 coordinate and UV assignment order with direct `(float)m_rect.*` casts (no local float temporaries), same source shape as `SQC_QUAD::SetRect`; VC6 now emits the reference loop-invariant constant register (`esi`), x87 spill/bit-copy sequence and UV store schedule exactly. Accuracy/Progress **89.43 -> 89.80**, 65 / 84 exact rows.
 
@@ -223,7 +226,7 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 18
+handlers on all 13 EH functions. All 84 module rows are matched; the 17
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot / RECT-call-shape tie-breaks, not missing statements or handlers.
 The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,

@@ -369,6 +369,9 @@ public:
 class SQUAD_CONTROL : public Entity
 {
 public:
+    ~SQUAD_CONTROL()
+    {
+    }
     virtual dword Init(void *_API);
     virtual dword Execute(dword DeltaTime);
     virtual long Realize(dword DeltaTime, long viewport_code);
