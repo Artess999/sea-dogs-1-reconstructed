@@ -3,7 +3,7 @@
 
 #include <string.h>
 #include "d_types.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -92,13 +92,31 @@ public:
     {
         float f[6];
         dword u[6];
-
-        struct
-        {
-            VEC3_UNION pos;  // +0x140 .. +0x14B
-            VEC3_UNION vel;  // +0x14C .. +0x157
-        };
     } m_values;  // +0x140 .. +0x157
+
+    CVECTOR GetPos() const
+    {
+        return CVECTOR(m_values.f[0], m_values.f[1], m_values.f[2]);
+    }
+
+    void SetPos(const CVECTOR &value)
+    {
+        m_values.f[0] = value.x;
+        m_values.f[1] = value.y;
+        m_values.f[2] = value.z;
+    }
+
+    CVECTOR GetVel() const
+    {
+        return CVECTOR(m_values.f[3], m_values.f[4], m_values.f[5]);
+    }
+
+    void SetVel(const CVECTOR &value)
+    {
+        m_values.f[3] = value.x;
+        m_values.f[4] = value.y;
+        m_values.f[5] = value.z;
+    }
 };
 
 class FALL : public FALL_BASE
@@ -110,9 +128,9 @@ public:
 
     dword m_state;                 // +0x158
     float m_mass;                  // +0x15C payload buoyancy divisor
-    VEC3_UNION m_velocity;         // +0x160
-    VEC3_UNION m_angularVelocity;  // +0x16C
-    VEC3_UNION unk_vec3;           // +0x178
+    CVECTOR m_velocity;            // +0x160
+    CVECTOR m_angularVelocity;     // +0x16C
+    CVECTOR unk_vec3;              // +0x178
     VAPI *m_api;                   // +0x184
     SERVICE *m_service;            // +0x188
 };

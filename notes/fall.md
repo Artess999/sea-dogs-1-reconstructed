@@ -82,8 +82,8 @@ stubs as COMDAT) and `b_fall.cpp` (`CreateEntity`, derived `Init`/`Realize`/
 `+0x00C m_flags`, `+0x010 m_10` (ctor -1), `+0x014 m_14`, `+0x018 m_18`
 (ctor 1), `+0x084 float m_matrix[16]` (zeroed), `+0x104 dword m_104[3]`
 (zeroed), `+0x11C/+0x120/+0x124` extent fields, `+0x140 union m_values`
-(`VEC3_UNION pos` at `+0x140`, `VEC3_UNION vel` at `+0x14C`; `f[6]`/`u[6]` for
-`SetValue`/`Set6`).
+(`f[6]`/`u[6]` for `SetValue`/`Set6`, with `GetPos`/`SetPos` and
+`GetVel`/`SetVel` CVECTOR accessors preserving the reference payload).
 
 `FALL : FALL_BASE` (0x18C bytes): `+0x158 dword m_state`, `+0x15C float m_15C`,
 `+0x160 m_velocity`, `+0x16C m_angularVelocity`, `+0x178 unk_vec3`, `+0x184 VAPI *m_api`,
@@ -141,7 +141,7 @@ a handle at `+0x10` and its 4x4 matrix at `+0x84`.
 
 1. **`FALL::Realize` 38.73 (4841-byte reference body, 1141 instructions).**
    The source was reconstructed with the reference's own vector-operator style
-   (`VEC3_UNION` with inline `+`, `-`, unary `-`, `*`, `/`, `Dot`, `Cross`),
+   (`CVECTOR` with inline `+`, `-`, unary `-`, `*`, `/`, `Dot`, `Cross`),
    which raised the row from 18.99 (scalar source, `.text` 0x40 short) to
    38.73 and brought `.text` to 0x7502 against 0x7522 (-0x20). All 21 call
    sites match in order and target offsets: `s85/+0x154`, two `__CIpow` calls,
@@ -193,3 +193,8 @@ after `0x10002580`), `gap-unexplained: 1` (**0 with non-padding bytes**),
 unexplained span is CRT at `0x10002609`; all 48 spans are CRT/library at or
 above `0x10002609` (`padding=3044B/29s`, `data=93B/3s`, `code=2024B/4s`,
 `unclassified=730B/12s`), 0 strong structure-only starts.
+
+- The simulation vectors use the original common `CVECTOR`
+  (`COMMON_H/cvector.h`); the base `m_values` union stays POD `f[6]/u[6]` for
+  the exact `SetValue`/`SetAllValues` rows and exposes CVECTOR through inline
+  Get/Set accessors.
