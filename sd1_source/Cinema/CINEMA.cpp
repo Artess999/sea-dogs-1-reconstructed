@@ -1056,10 +1056,6 @@ dword CINEMA_FRAME::Advance(float *time)
 // 0x10003150
 dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
 {
-    // Case 25 copies the payload position through a typed snapshot before
-    // passing its address to the engine event dispatcher.
-    VEC3 sourcePosition;
-    VEC3 position;
     switch (record.type)
     {
         case 5:
@@ -1127,11 +1123,11 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
         }
         case 6:
         {
-            CINEMA_EVENT6_PAYLOAD *flagPayload = (CINEMA_EVENT6_PAYLOAD *)payload;
             dword flagId = m_api->CreateEntityDefault(g_strFlag, 10, 0);
             CINEMA_MODEL_OBJ *flag = (CINEMA_MODEL_OBJ *)m_api->GetEntity(flagId);
             if (!flag)
                 return 0;
+            const CINEMA_EVENT6_PAYLOAD *flagPayload = (const CINEMA_EVENT6_PAYLOAD *)payload;
             dword texture = m_api->LoadResourceByName(2, flagPayload->name);
             m_api->Send_Message(0x0D, flagId, 0, g_strBw, 75, texture & 0xFFFF);
             m_api->Send_Message(0x0D, flagId, 0, g_strB, 79);
@@ -1163,8 +1159,8 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
         }
         case 10:
         {
-            const CINEMA_ID_PAYLOAD *idPayload = (const CINEMA_ID_PAYLOAD *)payload;
-            CINEMA_MODEL_OBJ *model = (CINEMA_MODEL_OBJ *)m_api->GetEntity(idPayload->id);
+            dword eventId = ((const CINEMA_ID_PAYLOAD *)payload)->id;
+            CINEMA_MODEL_OBJ *model = (CINEMA_MODEL_OBJ *)m_api->GetEntity(eventId);
             if (!model)
                 return 0;
             model->unk_18 = 1;
@@ -1228,30 +1224,23 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             long cinemaSunId = (long)m_api->FindEntityByName(g_strCinemaSun_9, 0);
             if (cinemaSunId < 0)
                 cinemaSunId = (long)m_api->CreateEntityDefault(g_strCinemaSun_10, 5, 0);
-            const CINEMA_FLOAT_PAYLOAD *floatPayload = (const CINEMA_FLOAT_PAYLOAD *)payload;
-            float timeOfDay = floatPayload->value;
-            m_api->Send_Message(0x0D, (dword)cinemaSunId, 0, g_strFfl_2, (double)timeOfDay, 0.0f, -1);
-            m_timeOfDay = timeOfDay;
+            m_api->Send_Message(0x0D, (dword)cinemaSunId, 0, g_strFfl_2,
+                                (double)((const CINEMA_FLOAT_PAYLOAD *)payload)->value, 0.0f, -1);
+            m_timeOfDay = ((const CINEMA_FLOAT_PAYLOAD *)payload)->value;
             return 0;
         }
         case 32:
         {
             long cinemaSunId = (long)m_api->FindEntityByName(g_strCinemaSun_11, 0);
             VAPI *view = (VAPI *)m_api->GetCoreInterface((dword)-1);
-            if (view)
+            PLAYER *timeObject;
+            if (view && (timeObject = (PLAYER *)view->Send_Message(0xBC5, 5, 0, 0)) != 0)
             {
-                PLAYER *timeObject = (PLAYER *)view->Send_Message(0xBC5, 5, 0, 0);
-                if (timeObject)
-                {
-                    unsigned int minute = timeObject->m_date.m_minute;
-                    int hour = timeObject->m_date.m_hour;
-                    float timeOfDay = (float)minute * 0.016666668f + hour;
-                    m_timeOfDay = timeOfDay;
-                    if (cinemaSunId < 0)
-                        return 0;
-                    m_api->Send_Message(0x0D, (dword)cinemaSunId, 0, g_strF, (double)timeOfDay);
+                m_timeOfDay = (float)timeObject->m_date.m_minute * 0.016666668f + timeObject->m_date.m_hour;
+                if (cinemaSunId < 0)
                     return 0;
-                }
+                m_api->Send_Message(0x0D, (dword)cinemaSunId, 0, g_strF, (double)m_timeOfDay);
+                return 0;
             }
             if (cinemaSunId < 0)
                 return 0;
@@ -1300,11 +1289,16 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
         }
         case 25:
         {
-            const VEC3 *sourceVec = (const VEC3 *)payload;
-            sourcePosition.x = sourceVec->x;
-            sourcePosition.y = sourceVec->y;
-            sourcePosition.z = sourceVec->z;
-            position = sourcePosition;
+            // Case 25 copies the payload position through a typed snapshot before
+            // passing its address to the engine event dispatcher.
+            float posX = ((const VEC3 *)payload)->x;
+            float posY = ((const VEC3 *)payload)->y;
+            float posZ = ((const VEC3 *)payload)->z;
+            VEC3 sourcePosition;
+            sourcePosition.x = posX;
+            sourcePosition.y = posY;
+            sourcePosition.z = posZ;
+            VEC3 position = sourcePosition;
             dword explosionId = m_api->CreateEntityDefault(g_strExplosionX, 45, 0);
             m_api->Send_Message(0x0E, explosionId, 0, g_strS_3, 12, (char *)&position);
             return 0;
