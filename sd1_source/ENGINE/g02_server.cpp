@@ -1565,20 +1565,28 @@ void *SERVER::Transfer_Message(MESSAGE *message)
 {
     try
     {
-        dword source = message->head.source;
+        MESSAGE_HEAD head = message->head;
 
-        if (source == 2)
-            return ProcessSystemMessage(message);
+        switch (head.source)
+        {
+            case 2:
+                return ProcessSystemMessage(message);
 
-        if (m_coreModule)
-            return (void *)m_coreModule->ProcessMessage((LPBYTE)message);
-        return 0;
+            default:
+                if (m_coreModule)
+                    return (void *)m_coreModule->ProcessMessage((LPBYTE)message);
+                return 0;
+        }
     }
     catch (...)
     {
         wsprintfA(g_traceMessageBuffer, g_strTraceExceptionServerTransferMessage);
 
-        if (g_traceBuffer)
+        if (!g_traceBuffer)
+        {
+            AppendErrorMessage(ViewAs<ENGINE_ERROR_STRING>(&g_traceBuffer), g_traceMessageBuffer);
+        }
+        else
         {
             if (g_traceLength > (int)strlen(g_traceMessageBuffer))
             {
@@ -1591,10 +1599,6 @@ void *SERVER::Transfer_Message(MESSAGE *message)
                 g_traceLength = 0;
                 AppendTraceText(g_traceMessageBuffer);
             }
-        }
-        else
-        {
-            AppendTraceText(g_traceMessageBuffer);
         }
         WriteTraceLog(g_traceBuffer);
 
