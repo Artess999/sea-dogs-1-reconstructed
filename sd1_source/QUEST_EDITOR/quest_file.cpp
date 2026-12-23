@@ -251,7 +251,6 @@ int QUEST_FILE::ReplaceRecord(int recordIndex, QUEST_RECORD *newRecord)
     dword fileHeader[3];
     DWORD bytesRead;
     DWORD bytesReadFile;
-    DWORD fileSize;
     byte *dataBuffer;
     QUEST_RECORD recordData;
     HANDLE hFile;
@@ -260,12 +259,12 @@ int QUEST_FILE::ReplaceRecord(int recordIndex, QUEST_RECORD *newRecord)
     if (!m_opened)
         return 0;
     if (!fileHeader)
-        return 0;
+        goto fail;
 
     wsprintfA(m_path, g_questPathFormatHeaderRead, m_dir, m_file);
     hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
-        return 0;
+        goto fail;
 
     if (!ReadFile(hFile, fileHeader, 12, &bytesRead, NULL))
     {
@@ -281,19 +280,19 @@ int QUEST_FILE::ReplaceRecord(int recordIndex, QUEST_RECORD *newRecord)
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
 
-    fileSize = GetFileSize(hFile, NULL);
-    if (fileSize == INVALID_FILE_SIZE)
+    bytesRead = GetFileSize(hFile, NULL);
+    if (bytesRead == INVALID_FILE_SIZE)
     {
         CloseHandle(hFile);
         return 0;
     }
-    dataBuffer = (byte *)malloc(fileSize);
+    dataBuffer = (byte *)malloc(bytesRead);
     if (!dataBuffer)
     {
         CloseHandle(hFile);
         return 0;
     }
-    if (!ReadFile(hFile, dataBuffer, fileSize, &bytesReadFile, NULL))
+    if (!ReadFile(hFile, dataBuffer, bytesRead, &bytesReadFile, NULL))
     {
         free(dataBuffer);
         CloseHandle(hFile);
@@ -305,52 +304,46 @@ int QUEST_FILE::ReplaceRecord(int recordIndex, QUEST_RECORD *newRecord)
     wsprintfA(m_path, g_questPathFormatCreate, m_dir, m_file);
     hFile = CreateFileA(m_path, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
-    {
-        free(dataBuffer);
-        return 0;
-    }
+        goto failFree;
 
-    m_header[0] = 0;
-    m_header[1] = 0;
-    m_header[2] = 0;
+    memset(m_header, 0, sizeof(m_header));
     if (!WriteFile(hFile, m_header, 12, &bytesRead, NULL))
     {
         CloseHandle(hFile);
-        free(dataBuffer);
-        return 0;
+        goto failFree;
     }
     CloseHandle(hFile);
 
     Open(m_file);
 
-    scanCursor = dataBuffer + 12;
-    int currentRecordIndex = 0;
-    if ((int)fileHeader[1] > 0)
     {
-        do
+        scanCursor = dataBuffer + 12;
+        bytesRead = 0;
+        if ((int)fileHeader[1] > 0)
         {
-            memcpy(&recordData, scanCursor, sizeof(recordData));
-            byte *nextRecordPtr = scanCursor + sizeof(recordData);
-            recordData.data = nextRecordPtr;
-            if (currentRecordIndex == recordIndex)
-                SaveRecord(newRecord);
-            else
-                SaveRecord(&recordData);
-            ++currentRecordIndex;
-            if (currentRecordIndex >= (int)fileHeader[1])
-                break;
-            scanCursor = nextRecordPtr + recordData.size;
-        } while (1);
+            do
+            {
+                memcpy(&recordData, scanCursor, sizeof(recordData));
+                recordData.data = scanCursor + sizeof(recordData);
+                scanCursor = (byte *)recordData.data;
+                if ((int)bytesRead == recordIndex)
+                    SaveRecord(newRecord);
+                else
+                    SaveRecord(&recordData);
+                ++bytesRead;
+                scanCursor = scanCursor + recordData.size;
+            } while ((int)bytesRead < (int)fileHeader[1]);
+        }
     }
     free(dataBuffer);
 
     if (!m_opened)
-        return 0;
+        goto fail;
 
     wsprintfA(m_path, g_questPathFormatHeaderWrite, m_dir, m_file);
     hFile = CreateFileA(m_path, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
-        return 0;
+        goto fail;
 
     if (!WriteFile(hFile, fileHeader, 12, &bytesRead, NULL))
     {
@@ -363,6 +356,10 @@ int QUEST_FILE::ReplaceRecord(int recordIndex, QUEST_RECORD *newRecord)
     m_header[1] = fileHeader[1];
     m_header[2] = fileHeader[2];
     return 1;
+failFree:
+    free(dataBuffer);
+fail:
+    return 0;
 }
 
 int QUEST_FILE::LoadRecord(int recordIndex)
