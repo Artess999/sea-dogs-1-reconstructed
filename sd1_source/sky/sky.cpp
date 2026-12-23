@@ -200,11 +200,11 @@ long SKY::Realize(dword, long)
 
 dword SKY::Execute(dword delta)
 {
-    double phase = (double)delta * m_phaseSpeed + m_phase;
+    float phase = (float)delta * m_phaseSpeed + m_phase;
     long wholePhase = (long)phase;
+    float phaseFraction = phase - (float)wholePhase;
 
-    double phaseFraction = phase - (double)wholePhase;
-    m_phase = (float)phaseFraction;
+    m_phase = phaseFraction;
     return 1;
 }
 
