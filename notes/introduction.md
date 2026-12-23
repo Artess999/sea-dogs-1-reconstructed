@@ -4,21 +4,21 @@ Status: **IN PROGRESS** (2026-12-22). All module bodies are implemented and
 matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
-`.text` accepted == analysis (`0xc010`). `reccmp --nolib` reports Accuracy
-**90.83%**, Progress **90.83%**; **61 of 81** function rows are
-effective-exact (60 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
-effective 100%), the remaining 20 rows are compiler register/scheduling/FP
+`.text` accepted == analysis (`0xc070`). `reccmp --nolib` reports Accuracy
+**91.06%**, Progress **91.06%**; **62 of 81** function rows are
+effective-exact (61 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
+effective 100%), the remaining 19 rows are compiler register/scheduling/FP
 tie-breaks (no missing statements, handlers or bodies).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.83%**, Progress **90.83%**, Implemented **81/81** (61 effective-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **91.06%**, Progress **91.06%**, Implemented **81/81** (62 effective-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xc010` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xc070` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x14 in ref; our 10 TUs), RTM `VC98\LIB` CRT (`0x0a/8168`); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3, ref has 4 more module objects) |
 | audit | `blindspots`: 0 blind, documented-unannotated 1 (`0x10004ba6`), `gap-unexplained` 0 (0 with non-padding bytes), outside-IDA 3 weak / **0 strong**; `structure_audit`: no `code`/`unclassified`/strong span in the module code range `0x10001000..0x100069f3` (only the 3-byte `0x10004b4d` padding span); code/unclassified spans are all in the CRT region `>= 0x10006ca5` |
 
@@ -127,9 +127,16 @@ All 81 module bodies are implemented and matched. The 20 non-exact rows:
 - `LoadConfig` 70.69% - stack frame 4 bytes larger from local temp layout.
 - `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36%, `ClipBlit` 70.53%,
   `LoadRecord` 72.02%, `Execute` 72.28%, `ProcessMessage(dword,dword,dword)`
-  74.07%, `HandleKey` 74.27%, `InputChar` 76.19%, `Init` 81.31% - minor
+  74.07%, `HandleKey` 74.27%, `InputChar` 76.19% - minor
   instruction scheduling / register allocation / stack-slot differences; all
   calls, branches, field offsets and data references match the reference.
+- `Init` `0x10001110` is exact (100%): the four face inits use the file-static
+  `__inline InitFace` helper (same assignment order `x,y,u,a,b,v,color,back`
+  as `TARGET::SetupFace`), `memcpy` copies face 0 to face 4, and the client
+  rect is zeroed with `memset` before setting `right`/`bottom`; the remaining
+  source shape (second `GetScreenSize` into stack `clientSize`, unconditional
+  `font->m_scale = m_scaleY`, wrapper/text-box setup and tail stores) matches
+  REA line for line.
 - `INTRO_FONT::~INTRO_FONT` `0x100059a0` is exact (100%): the reference loop is
   the plain `for (i = 0; i < m_fontCount; ++i)` without the redundant outer
   `m_fontCount > 0` guard, and `delete m_path;` emits the reference's explicit
