@@ -1136,7 +1136,7 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             {
                 COORDINATOR_API *coord = (COORDINATOR_API *)m_api->GetEntity((dword)coordId);
                 if (coord)
-                    coord->SetFloat(1, DwordBitsToFloat(flagPayload->unk_10.dwordValue));
+                    coord->SetFloat(1, flagPayload->unk_10.floatValue);
             }
             m_api->Send_Message(0x0D, flagId, 0, g_strBf, 76, (double)flagPayload->unk_10.floatValue);
             if (flagPayload->linkTargetId < 0)
@@ -1237,14 +1237,17 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
             if (view && (timeObject = (PLAYER *)view->Send_Message(0xBC5, 5, 0, 0)) != 0)
             {
                 m_timeOfDay = (float)timeObject->m_date.m_minute * 0.016666668f + timeObject->m_date.m_hour;
-                if (cinemaSunId < 0)
+                if (cinemaSunId >= 0)
+                {
+                    m_api->Send_Message(0x0D, (dword)cinemaSunId, 0, g_strF, (double)m_timeOfDay);
                     return 0;
-                m_api->Send_Message(0x0D, (dword)cinemaSunId, 0, g_strF, (double)m_timeOfDay);
+                }
+            }
+            else if (cinemaSunId >= 0)
+            {
+                m_api->Send_Message(0x0D, (dword)cinemaSunId, 0, g_strF_2, 12.0f);
                 return 0;
             }
-            if (cinemaSunId < 0)
-                return 0;
-            m_api->Send_Message(0x0D, (dword)cinemaSunId, 0, g_strF_2, 12.0f);
             return 0;
         }
         case 1:

@@ -1,19 +1,19 @@
 # Cinema - cutscene / in-engine cinema controller
 
-Status: **IN PROGRESS** (2026-12-22). **39/39** implemented,
+Status: **IN PROGRESS** (2026-12-23). **39/39** implemented,
 `datacmp` **100 variables / 0 issues**, `verexp` empty, all **4** catalogued
 vtables **100%**, `.text` parity between accepted and analysis builds, and the
 PE audit clean in the module range (`gap-unexplained 0`, `0 strong` structural
-starts). Thirty-five of the 39 function rows and all four vtable rows are exact
+starts). Thirty-six of the 39 function rows and all four vtable rows are exact
 100.00%; `LoadModel` is effective 100.00% (raw 99.47, only a `test ebp`
-scheduling tie-break). Accuracy is **99.06%**.
+scheduling tie-break). Accuracy is **99.33%**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.06%**, Progress **99.06%**, Implemented **39 / 39** (`function_count` 39) |
-| exact rows | **35 / 39** functions + **4 / 4** vtables at raw 100.00%; `LoadModel` effective 100.00% (raw 99.47); open raw rows: `Init` 76.77, `ParseRecords` 97.09, `ApplyEvent` 89.34, `LoadModel` 99.47 (effective) |
+| `reccmp --nolib` | Accuracy **99.33%**, Progress **99.33%**, Implemented **39 / 39** (`function_count` 39) |
+| exact rows | **36 / 39** functions + **4 / 4** vtables at raw 100.00%; `LoadModel` effective 100.00% (raw 99.47); open raw rows: `Init` 76.77, `ParseRecords` 97.09, `LoadModel` 99.47 (effective) |
 | `reccmp-datacmp --all --verbose` | **100 variables, 0 issues** (all module `.data`/`.bss` globals and strings + `filebuf::openprot` MATCH; `g_bss_DFFC` zero and `g_bss_E000/E004` uninitialized MATCH) |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **4 tables, 100%** (`0x1000c0c8` CINEMA, `0x1000c0ec` Entity, `0x1000c11c` CINEMA_FRAME, `0x1000c188` ifstream) |
@@ -108,7 +108,7 @@ unchanged, and `build_debug_vc6.py` confirms the accepted/analysis parity.
 | 0x10002D90 | 444 | CINEMA_FRAME::ParseRecords | 97.09 |
 | 0x10002F50 | 266 | CINEMA_FRAME::CreateEventA | 100.00 |
 | 0x10003060 | 238 | CINEMA_FRAME::Advance | 100.00 |
-| 0x10003150 | 3229 | CINEMA_FRAME::ApplyEvent | 89.34 |
+| 0x10003150 | 3229 | CINEMA_FRAME::ApplyEvent | 100.00 |
 | 0x10003E90 | 635 | CINEMA_FRAME::LoadModel | 100.00* (raw 99.47) |
 | 0x10004110 | 324 | CINEMA_FRAME::Execute | 100.00 |
 | 0x10004260 | 346 | CINEMA_FRAME::UpdateModel | 100.00 |
@@ -150,6 +150,13 @@ Current cleanup and layout fixes:
   `view.fov = m_fovDegrees; view.fov *= 0.017452778f;` so VC6 schedules the
   `fmul` after the `m_rect` copy and the `fstp` after the first argument push
   exactly as the reference; all 324 bytes and 83 instructions match.
+- **`CINEMA_FRAME::ApplyEvent` 95.28 -> 100.** Rewrote the case 32 control
+  flow as an outer `if`/`else if` with a single trailing `return 0`, so VC6
+  places the x87 `fstp st(0)` cleanup block after the else branch and keeps the
+  two earlier null checks short. Passing `flagPayload->unk_10.floatValue`
+  directly to `coord->SetFloat` instead of the `DwordBitsToFloat` union helper
+  aligns the live-range preferences for case 6's flag-coordinate copies and
+  vtable temporaries. All 1084 instructions and branch schedules match.
 - **`CINEMA_FRAME::ParseRecords` 92.86 -> 97.09.** After `destRecord` advances
   past the record header, the event id is written through
   `((CINEMA_ID_PAYLOAD *)destRecord)->id` before `destRecord->Advance(sizeof(dword))`.
@@ -190,14 +197,6 @@ Remaining open residues in the current report:
   `memset`. Experimented with local base-pointer forms and `CINEMA_ID_PAYLOAD`
   style casts; VC6 rematerializes the base copy to the incoming slot, so the
   slot swap remains a source-shape residue.
-- **`CINEMA_FRAME::ApplyEvent` 89.34.** All 39 switch arms and the typed
-  payload/event cases are present; the `default` arm falls through to
-  `return rec.type`, matching the reference return of frame/timeline marker
-  types 17/18 and negative timeline markers. Residual is codegen/scheduling:
-  case 5's `m_time += 66` load/add/store vs reference `add dword ptr
-  [esi+0xa4],0x42` plus return-value reuse, case 25's x87-vs-GPR vector copy,
-  case 32's zero-register scheduling, vararg spill scheduling in cases
-  12/11/27, and the resulting jump-table entry offsets.
 - **`CINEMA_FRAME::LoadModel` effective 100.00 (raw 99.47).** Calls to
   `GetBounds`, `GetTrack`, `ComputeAnimation`, alpha events and suffix/path
   logic are present. Residual is only the scheduler placement of `test ebp`
