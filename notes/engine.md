@@ -1106,3 +1106,19 @@ differences are compiler tie-breaks and implementation-detail residues.
   `char *` parameter; the semantic `name` name remains.
 - Accuracy/Progress is **82.96%**, Implemented **541/541**, 13/13 vtables
   100%, `.text` parity `0x2b05a`.
+
+## LAYER::GetCamera (2026-12-23)
+
+- `LAYER::GetCamera` (`0x414C80`) now matches **100.00%** (was 65.00%).
+  REA confirms the reference body obtains the slot index through the same
+  bounds checks as `GetCameraIndexBySlot` (`-1` on invalid count, slot or
+  mapped index) and only computes `&m_cameras[index]` when the index is valid.
+  Implementing the body as `int index = GetCameraIndexBySlot(slot); if (index
+  < 0) return 0; return &m_cameras[index];` lets VC6 inline the helper and
+  reproduce the reference branch layout (`jl` to the shared `xor eax,eax; ret
+  4` block before the pointer computation) exactly.
+- Naming recheck: reference strings do not mention `GetCamera` or its
+  parameter; the mangled symbol `?GetCamera@LAYER@@QAEPAUENGINE_CAMERA_RECORD@@H@Z`
+  and the semantic `slot` name remain.
+- Accuracy/Progress is **83.03%**, Implemented **541/541**, 13/13 vtables
+  100%.

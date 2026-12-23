@@ -1467,13 +1467,10 @@ int LAYER::RemoveCamera(int slot)
 
 ENGINE_CAMERA_RECORD *LAYER::GetCamera(int slot)
 {
-    if (m_cameraCount > 0 && slot >= 0 && slot < 0x20)
-    {
-        int index = m_cameraIndexMap[slot];
-        if (index >= 0 && index < 0x20)
-            return &m_cameras[index];
-    }
-    return 0;
+    int index = GetCameraIndexBySlot(slot);
+    if (index < 0)
+        return 0;
+    return &m_cameras[index];
 }
 
 int LAYER::UpdateCamera(int slot, const ENGINE_CAMERA_RECORD *desc)
