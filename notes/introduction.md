@@ -4,23 +4,23 @@ Status: **IN PROGRESS** (2026-12-23). All module bodies are implemented and
 matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
-`.text` accepted == analysis (`0xc090`). `reccmp --nolib` reports Accuracy
-**91.54%**, Progress **91.54%**; **63 of 81** function rows are
-effective-exact (62 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
-effective 100%), the remaining 18 rows are compiler register/scheduling/FP
+`.text` accepted == analysis (`0xc0c0`). `reccmp --nolib` reports Accuracy
+**91.86%**, Progress **91.86%**; **64 of 81** function rows are
+effective-exact (63 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
+effective 100%), the remaining 17 rows are compiler register/scheduling/FP
 tie-breaks (no missing statements, handlers or bodies).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.54%**, Progress **91.54%**, Implemented **81/81** (63 effective-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **91.86%**, Progress **91.86%**, Implemented **81/81** (64 effective-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xc090` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xc0c0` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x14 in ref; our 10 TUs), RTM `VC98\LIB` CRT (`0x0a/8168`); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3, ref has 4 more module objects) |
-| audit | `blindspots`: 0 blind, documented-unannotated 1 (`0x10004ba6`), `gap-unexplained` 0 (0 with non-padding bytes), outside-IDA 3 weak / **0 strong**; `structure_audit`: no `code`/`unclassified`/strong span in the module code range `0x10001000..0x100069f3` (only the 3-byte `0x10004b4d` padding span); code/unclassified spans are all in the CRT region `>= 0x10006ca5` |
+| audit | `blindspots`: 0 blind, documented-unannotated 2 (`0x10004ba6`, `0x100022fe`), `gap-unexplained` 0 (0 with non-padding bytes), outside-IDA 3 weak / **0 strong**; `structure_audit`: no `code`/`unclassified`/strong span in the module code range `0x10001000..0x100069f3` (only the 3-byte `0x10004b4d` padding span); code/unclassified spans are all in the CRT region `>= 0x10006ca5` |
 
 ## Source layout
 
@@ -104,8 +104,8 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 81 module bodies are implemented and matched. The 19 raw non-exact rows
-(18 effective non-exact after `INTRO_PATH::GetString`):
+All 81 module bodies are implemented and matched. The 18 raw non-exact rows
+(17 effective non-exact after `INTRO_PATH::GetString`):
 
 - `BlendSurfaces` 25.64% - short 16-bit mask/branchless arithmetic and typed
   row-pointer/pitch register allocation differ; formula/masks/behavior match.
@@ -120,17 +120,24 @@ All 81 module bodies are implemented and matched. The 19 raw non-exact rows
 - `ClipRects` 48.85% - x87 spill order/register choice.
 - `ResolveAt` 56.57%, `ResolveIni` 61.54% - stack buffer slot layout and key
   extraction loop register allocation.
-- `ProcessMessage` 66.18% - equal logic with `je/jne` branch layout and
-  shrink-wrapping around type 14/23.
+- `ProcessMessage(unsigned char *)` 66.18% - equal logic with `je/jne`
+  branch layout and shrink-wrapping around type 14/23.
 - `INTRO_ELEMENT::INTRO_ELEMENT` 69.57% - constructor scheduler emits vtable
   store / `rep stosd` at different spots from same field order.
 - `GetFont` 69.83% - local stack slot order and loop register allocation.
 - `LoadConfig` 70.69% - stack frame 4 bytes larger from local temp layout.
 - `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36%, `ClipBlit` 70.53%,
-  `LoadRecord` 72.02%, `Execute` 72.28%, `ProcessMessage(dword,dword,dword)`
-  74.07% - minor
+  `LoadRecord` 72.02%, `Execute` 72.28% - minor
   instruction scheduling / register allocation / stack-slot differences; all
   calls, branches, field offsets and data references match the reference.
+- `ProcessMessage(dword,dword,dword)` `0x10002230` is exact (100%): keep
+  separate 0x100 and 0x202 action bodies (no source fallthrough) so VC6 emits
+  the reference block layout (`0x20A`, `0x202`, `0x100`) with `edx`/`eax`
+  vtable registers; remove the bogus `LIBRARY` marker at `0x100022fe`
+  (`_DllMain@12_1`), which is this function's own shared `mov eax,1; ret 0Ch`
+  epilogue and not a separate CRT body. Naming rechecked: no reference string
+  mentions `ProcessMessage` or its parameters; `msg`/`wParam`/`lParam` match
+  the window-message roles (`0x100`, `0x202`, `0x20A`).
 - `InputChar` 89.51% - the reference lowers the printable-range predicate as a
   branch (`cmp ebx,7Fh; jae; mov eax,1`), while the same VC6 build emits the
   branchless `sbb/neg` sequence for `result = ch < 0x7F`; this also changes the
@@ -219,9 +226,10 @@ All 81 module bodies are implemented and matched. The 19 raw non-exact rows
 
 ## Missed-method / structure audit evidence
 
-- `blindspots.py --module INTRODUCTION`: `annotated 244 at start, 1 interior
-  only`, `documented-unannotated: 1` (`0x10004ba6` IDA split tail of
-  `OnNotify`, documented in catalogue), `blind: 0`, `gap-unexplained: 0`,
+- `blindspots.py --module INTRODUCTION`: `annotated 243 at start, 1 interior
+  only`, `documented-unannotated: 2` (`0x10004ba6` IDA split tail of
+  `OnNotify`, and `0x100022fe`, both documented in catalogue), `blind: 0`,
+  `gap-unexplained: 0`,
   Ghidra 210 procedures / 209 same start / 37 IDA-only / 0 Ghidra-only;
   structural outside-IDA 3 weak (`0x10004b50` switch/jump table,
   `0x100091f6`/`0x1000bcbf` CRT-library region), **0 strong**.
@@ -233,8 +241,9 @@ All 81 module bodies are implemented and matched. The 19 raw non-exact rows
   `0x10004b6c..0x10004b92` is its switch byte table; `0x10004ba0` is
   `INTRO_TEXTBOX::OnNotify`; `0x10004ba6` is its IDA split tail.
 - `0x100022fe` (`_DllMain@12_1`) is the shared epilogue (`mov eax,1;
-  ret 0Ch`) of `INTRODUCTION::f5`, not a separate function; documented in
-  catalogue.
+  ret 0Ch`) of `INTRODUCTION::f5` (`ProcessMessage(dword,dword,dword)`),
+  inside that function; its LIBRARY marker is removed and the address is
+  documented in the catalogue audit note, not a separate function.
 - ICF / folded names in the catalogue: `0x10001050`
   `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z`, `0x10001060`
   `?f5@Entity@@UAEKKKK@Z`, `0x10001070`
@@ -246,7 +255,7 @@ All 81 module bodies are implemented and matched. The 19 raw non-exact rows
   `INTRO_ELEMENT::OnNotify`, kept as a source-level marker name).
 - Catalogue lint: `tools/reccmp/annotations_lint.py --strict --refs
   ref/MODULES reccmp/annotations/INTRODUCTION.cpp` passes;
-  `ref_inventory --check-catalogue` reports `module bodies: 81, marked: 245`
+  `ref_inventory --check-catalogue` reports `module bodies: 81, marked: 244`
   with no missing module body.
 
 ## Toolchain

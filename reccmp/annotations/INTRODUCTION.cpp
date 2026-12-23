@@ -170,8 +170,6 @@
 
 // Library / CRT bodies.
 
-// LIBRARY: INTRODUCTION 0x100022fe SYMBOL
-// _DllMain@12_1
 // LIBRARY: INTRODUCTION 0x10002440
 // IgnoreTextNotify
 // LIBRARY: INTRODUCTION 0x10006980 SYMBOL
@@ -969,7 +967,7 @@ void * g_api2dGlobal;
 short g_cacheTag;
 
 // Audit notes (not markers; documented unannotated spans):
-// 0x100022fe (_DllMain@12_1): shared epilogue (mov eax,1; ret 0Ch) of INTRODUCTION::f5; not a separate function.
+// 0x100022fe (_DllMain@12_1): shared epilogue (mov eax,1; ret 0Ch) of INTRODUCTION::f5, inside ProcessMessage; not a separate function.
 // 0x1000237e (ghidra unnamed): interior of INTRODUCTION::LoadTextResource; not a separate body.
 // 0x10002493: 0xCC alignment padding between INTRO_IDF::~INTRO_IDF and its scalar deleting destructor at 0x100024a0.
 // 0x1000420c: 0x90 alignment padding between INTRO_ELEMENT::INTRO_ELEMENT and SetTitle at 0x10004210.

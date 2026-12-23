@@ -403,6 +403,10 @@ dword INTRODUCTION::ProcessMessage(dword msg, dword wParam, dword lParam)
         case 0x100:
             if (wParam != 0x0D && wParam != 0x1B && wParam != 0x20)
                 return 1;
+            m_state = (dword)-1;
+            m_elapsed = 1500.0f;
+            m_api->SetupCursor(2, 0);
+            return 1;
         case 0x202:
             m_state = (dword)-1;
             m_elapsed = 1500.0f;
