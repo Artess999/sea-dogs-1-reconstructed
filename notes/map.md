@@ -1,5 +1,37 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MAP_FONT::GetFont functional identity and naming recheck (2026-12-23)
+
+REA IDA/Ghidra at `0x1000FDC0` (`0x1000FDC0..0x1001017`, 602 bytes) confirms the
+complete body: return -1 for a null `faceName`, copy it into the temporary face
+buffer, read the optional `%f,%d,%d,%s` font override from
+`m_path->GetKey(info->name, faceName)` when `GetGameConfig()` returns a config,
+compute `height = (int)(size * scale * fontScale)`, scan `m_tail.fontCount`
+entries for a matching `height` and case-insensitive `faceName`, otherwise create
+the font with `CreateFontA`, copy the entry face name, lowercase it and compare
+with `g_boldFontName` ("seadogs"), measure all 256 character widths through
+`GetTextExtentPoint32A` (substituting 5 only when the measured width is zero),
+clear glyphs 10/13, restore the old font and increment `m_tail.fontCount`. The
+reference loop writes the 256 widths sequentially from `entry->glyphs` across
+the contiguous `glyphs[251]`/next-entry `wrap[5]` layout instead of branching on
+`ch < 251` / `index < 195`. The previous 69.78% row had an extra `count` local
+(frame 0x128 vs reference 0x124), a `lower` local instead of nesting
+`_strlwr`/`_strcmpi`, the reversed `scale`/`fontScale` declaration order, a
+double-cast height expression with reversed x87 operand order, and signed
+`<= 0` testing on a temporary width. Using `m_tail.fontCount` directly, declaring
+`fontScale` before `scale`, plain `size * scale * fontScale`, the nested
+`_strcmpi(_strlwr(entry->faceName), g_boldFontName)` expression, the direct
+sequential `m_fonts[index].glyphs[ch].cx` writes and an unsigned
+`MAP_FONT_GLYPH::cx` (matching the reference `ja` zero/nonzero test) reproduces
+the reference instruction stream exactly. The row is now 100.00% with an empty
+diff and left the queue. Naming recheck: the canonical decorated symbol
+`?GetFont@MAP_FONT@@QAEHPADH@Z` confirms
+`int __thiscall MAP_FONT::GetFont(char *, int)`; no reference DLL string mentions
+`GetFont` or its parameter names, so the semantic `faceName`/`size` names are
+kept. Measured after a full rebuild: `.text 0x1926a bytes on both sides`; reccmp
+`--nolib` Accuracy **83.47%**, Progress **82.63%**, Implemented **197 / 199**;
+`datacmp` 698 variables, 0 issues; `verexp` empty; annotations lint clean.
+
 ## MapLayoutPositions closure (2026-12-23)
 
 REA IDA/Ghidra at `0x1000A570` (`0x1000A570..0x1000A797`, 554 bytes) confirms the
