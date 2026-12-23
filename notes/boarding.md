@@ -8,7 +8,7 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **93.97% Accuracy / 93.97% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| reccmp (`--nolib`) | **94.52% Accuracy / 94.52% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
 | `.text` | `0xda0a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **125 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
@@ -261,7 +261,7 @@ Current lowest rows after the second pass:
   `CBoarding::f5` 63.81%, `CBoarding::OnActorHit` 64.75%,
   `CBOARDING_ACTOR::OnEvent` 65.95%, `CBOARDING_HOOK::ToggleSwords` 66.12%,
   `CBOARDING_CAMERA::SetAngles` 66.67%, `CBOARDING_PLAYER::CheckAction`
-  66.67%, `PLAYER::GetStat` 67.65%, `CBOARDING_HUD::SetPower` 68.53%.
+  66.67%, `PLAYER::GetStat` 67.65%.
 - `CBOARDING_CAMERA::Update` 89.26%: the main block and both key branches
   match the reference after using direct `m_target` accesses (as in
   `UpdateOrbit`) and the parenthesized unary-minus y update shape. The
@@ -304,7 +304,11 @@ Current lowest rows after the second pass:
   `CBOARDING_FIGHTER::OnEvent` (outer `switch (type)` over `case 2` produces the
   reference `mov eax, edi; sub eax, 2; jnz` instead of a `cmp`),
   `CBOARDING_ACTOR::OnKeyUp`, `CBOARDING_PLAYER::OnKeyUp`,
-  `CBOARDING_HUD::SetAlpha`, `CBOARDING_HUD::Setup` (uses the member fields
+  `CBOARDING_HUD::SetAlpha`, `CBOARDING_HUD::SetPower` (the default color
+  `0x9F00` is initialized before the `switch (mode)` so the mode register is
+  `edx` and the out-of-range branch skips the case blocks, and each
+  `m_isLeft` branch writes `m_powerFaces[2]`/`[3]` and returns to duplicate
+  the reference epilogues), `CBOARDING_HUD::Setup` (uses the member fields
   `m_api`/`m_service`/`m_player`/`m_isLeft` and `g_strFormatInt_2`; assigning
   `m_isLeft` before `m_api` reproduces the reference `push esi` prologue),
   `CBoarding::LoadDecoration`, `CBoarding::PlayMovie`, `LoadActions`,

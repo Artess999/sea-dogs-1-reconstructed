@@ -238,7 +238,7 @@ void CBOARDING_HUD::SetPower(float value, int mode)
     else if (value > 1.0f)
         value = 1.0f;
 
-    dword color;
+    dword color = 0x00009F00;
     switch (mode)
     {
         case 1:
@@ -252,9 +252,6 @@ void CBOARDING_HUD::SetPower(float value, int mode)
             break;
         case 4:
             color = 0x00FF8080;
-            break;
-        default:
-            color = 0x00009F00;
             break;
     }
 
@@ -270,26 +267,27 @@ void CBOARDING_HUD::SetPower(float value, int mode)
     m_powerFaces[3].y = bottomRowY;
 
     float panelLeft = m_panelFaces[0].x;
-    float leftEdge;
-    float rightEdge;
     if (m_isLeft)
     {
-        leftEdge = panelLeft + 8.0f;
+        float leftEdge = panelLeft + 8.0f;
         m_powerFaces[0].x = leftEdge;
-        rightEdge = value * 133.0f + m_panelFaces[0].x + 8.0f;
+        float rightEdge = value * 133.0f + m_panelFaces[0].x + 8.0f;
         m_powerFaces[1].x = rightEdge;
+        m_powerFaces[2].x = leftEdge;
+        m_powerFaces[3].x = rightEdge;
+        return;
     }
     else
     {
         float panelRight = panelLeft + 257.0f;
-        float panelRightBase = panelRight;
-        leftEdge = panelRight - 8.0f;
+        float leftEdge = panelRight - 8.0f;
         m_powerFaces[0].x = leftEdge;
-        rightEdge = panelRightBase - (value * 133.0f + 8.0f);
+        float rightEdge = panelRight - (value * 133.0f + 8.0f);
         m_powerFaces[1].x = rightEdge;
+        m_powerFaces[2].x = leftEdge;
+        m_powerFaces[3].x = rightEdge;
+        return;
     }
-    m_powerFaces[2].x = leftEdge;
-    m_powerFaces[3].x = rightEdge;
 }
 
 void CBOARDING_HUD::SetAlpha(float alpha)
