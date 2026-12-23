@@ -4,8 +4,8 @@ Status: **IN PROGRESS** (2026-12-16). First pass complete: **36/36**
 catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **1 variable / 0 issues**;
 `verexp` empty; all **4 vtables 100%**; PE structural audit clean in the
-module code range. Twenty-eight of thirty-six function rows are exact
-(32/40 JSON rows including the four vtables); eight rows are open
+module code range. Twenty-nine of thirty-six function rows are exact
+(33/40 JSON rows including the four vtables); seven rows are open
 codegen/register-allocation/FPU-scheduling residues, all with every
 statement, call and handler present. No raw pointer arithmetic, dummy
 variables, artificial volatility, cast chains, inline assembly, `goto`
@@ -16,8 +16,8 @@ added.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.26%**, Progress **94.26%**, Implemented **100.00% (36 / 36)** |
-| exact rows | **28 / 36** function rows at raw 1.0 + **4 / 4** vtables at 100.00% (32 / 40 JSON rows; `Load` raw `0.98305` displays as `100.00%*`); 8 open rows listed below |
+| `reccmp --nolib` | Accuracy **95.01%**, Progress **95.01%**, Implemented **100.00% (36 / 36)** |
+| exact rows | **29 / 36** function rows at raw 1.0 + **4 / 4** vtables at 100.00% (33 / 40 JSON rows; `Load` raw `0.98305` displays as `100.00%*`); 7 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues**: `g_service` (ref `0x100097b4`, BSS pointer, MATCH null) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `ALPHABLENDER_BASE` `0x10008098`, `Entity` `0x100080c4`, `AlphaBlender` `0x100080e8`, `ALPHABLENDER_ITEM` `0x10008114` |
@@ -92,7 +92,7 @@ displays the folded bodies under the public name our PDB keeps (`Entity::f4`,
 | 0x100023b0 | render manager destructor: free indices/vertices/entries/temp | 100 |
 | 0x10002400 | `SetTransform`: store plane, clear count/cache | 100 |
 | 0x10002420 | `AddRecord`: capacity growth, transform origin by matrix A or cached A*B, FPU matrix product | 72.18 |
-| 0x100028f0 | `BuildRenderList`: temp growth, sort, index/vertex growth and copy, info fields | 73.13 |
+| 0x100028f0 | `BuildRenderList`: temp growth, sort, index/vertex growth and copy, info fields | 100 |
 | 0x10002a70 | `SortEntries` local static merge sort | 52.31 |
 
 ## Source and data layout
@@ -184,11 +184,7 @@ Key layouts:
    transform paths, cached A*B matrix product and cache invalidation are
    present; differences are FPU operand order (`fld`/`fmul` operand swap),
    stack frame layout and local spill order.
-7. **`BuildRenderList` 73.13.** Temp realloc, sort call, index/vertex
-   capacity growth and init, three-vertex/index copy loop and all
-   `m_info` field stores are present; stack frame size (8 vs 0xc) and loop
-   pointer/register allocation/copy order differ.
-8. **`SortEntries` 52.31.** Recursive split, left/right merge compare, all
+7. **`SortEntries` 52.31.** Recursive split, left/right merge compare, all
    remaining-entry copy loops and final temp-to-entries copy are present;
    the compiler assigns `start`/`left` to opposite callee-saved registers
    (`ebx/esi` vs `esi/ebx`), reuses argument spill slots differently and

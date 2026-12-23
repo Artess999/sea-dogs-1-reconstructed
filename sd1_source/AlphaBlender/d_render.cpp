@@ -234,26 +234,18 @@ ALPHABLENDER_RENDER_INFO *ALPHABLENDER_RENDER_MANAGER::BuildRenderList()
 
     if (m_count > 0)
     {
-        ALPHABLENDER_DRAW_ITEM *drawEntry = m_entries;
-        ALPHABLENDER_INDEX_ENTRY *indexEntry = m_indices;
-        ALPHABLENDER_RECORD_VERTEX *outVertices = m_vertices;
-        dword remaining = m_count;
-        do
+        for (dword i = 0; i < m_count; ++i)
         {
-            ALPHABLENDER_RECORD *record = drawEntry->m_record;
-            outVertices[0] = record->m_vertex[0];
-            outVertices[1] = record->m_vertex[1];
-            outVertices[2] = record->m_vertex[2];
-            indexEntry->m_recordId = record->m_id;
-            drawEntry++;
-            indexEntry++;
-            outVertices += 3;
-        } while (--remaining);
+            m_vertices[3 * i] = m_entries[i].m_record->m_vertex[0];
+            m_vertices[3 * i + 1] = m_entries[i].m_record->m_vertex[1];
+            m_vertices[3 * i + 2] = m_entries[i].m_record->m_vertex[2];
+            m_indices[i].m_recordId = m_entries[i].m_record->m_id;
+        }
     }
 
     m_info.m_primitiveCount = m_count;
-    m_info.m_vertices = m_vertices;
-    m_info.m_indices = m_indices;
     m_info.m_vertexCount = 3 * m_count;
+    m_info.m_indices = m_indices;
+    m_info.m_vertices = m_vertices;
     return &m_info;
 }
