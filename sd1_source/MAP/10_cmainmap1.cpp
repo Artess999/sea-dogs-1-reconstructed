@@ -74,65 +74,71 @@ CMainMap::~CMainMap()
 
 void CMainMap::SaveAllFiles()
 {
-    char buffer[256];
-    char key[256];
-    char value[256];
-    char spriteValue[512];
+    char Buffer[512];
+    RECT rect;
+    char ReturnedString[256];
+    char spriteText[256];
+    FILE *f;
+    const char *valueTail;
+    int i, x, y;
+    MAP_PATH *ini;
+    dword *image;
+    int pitch;
+    dword *dataPtr;
     try
     {
-        int width = 0;
-        int height = 0;
-        FILE *f = fopen(g_mapDataPath, g_mapDataWriteMode);
+        f = fopen(g_mapDataPath, g_mapDataWriteMode);
         if (f)
         {
-            RECT rc;
-            g_api2d->GetSpriteRect(m_mapOpenImage, &rc);
-            width = rc.right;
-            height = rc.bottom;
-            dword *pixels = (dword *)g_api2d->LockSprite(m_mapOpenImage);
-            if ((int)pixels < 10000)
+            g_api2d->GetSpriteRect(m_mapOpenImage, &rect);
+            image = (dword *)g_api2d->LockSprite(m_mapOpenImage);
+            if ((int)image < 10000)
                 MessageBoxA(0, g_saveAllFilesPixelLockErrorText, g_saveAllFilesErrorCaption, 0);
-            if (pixels)
+            pitch = rect.right;
+            if (image)
             {
-                for (int y = 0; y < height; ++y)
+                for (y = 0; y < rect.bottom; ++y)
                 {
-                    for (int x = 0; x < width; ++x)
-                        m_cells[x][y] = (byte)(pixels[y * width + x] >> 24);
+                    for (x = 0; x < rect.right; ++x)
+                    {
+                        dataPtr = &image[y * pitch + x];
+                        m_cells[x][y] = (byte)(*dataPtr >> 24);
+                    }
                 }
             }
             fwrite(&m_cells[0][0], 0x107AC0, 1, f);
             fclose(f);
         }
-        for (int y = 0; y < height / g_mapCellHeight; ++y)
+        for (y = 0; y < rect.bottom / g_mapCellHeight; ++y)
         {
-            for (int x = 0; x < width / g_mapCellWidth; ++x)
+            for (x = 0; x < rect.right / g_mapCellWidth; ++x)
             {
                 m_cells[x][y] = (m_cells[x * g_mapCellWidth][y * g_mapCellHeight] == 0xFF) ? 1 : 0;
             }
         }
-        MAP_PATH *path = new MAP_PATH(g_mapParamPath, g_emptyDirs[0], g_gameInfo->name);
-        buffer[0] = 0;
-        for (int i = 0; i < m_islandCount; ++i)
-            sprintf(buffer, g_islandActiveListFormat, buffer, m_islands[i].active);
-        path->WriteKey(g_islandsSection, g_islandsSectionKey, buffer);
-        sprintf(buffer, g_pointWriteFormat, (double)m_shipX, (double)m_shipY);
-        path->WriteKey(g_commonSectionPointWrite, g_pointWriteKey, buffer);
-        sprintf(buffer, g_mapShiftWriteFormat, (double)m_mapShiftX, (double)m_mapShiftY);
-        path->WriteKey(g_commonSectionShiftWrite, g_mapShiftWriteKey, buffer);
-        sprintf(buffer, g_firstStartWriteFormat, m_firstStart != 0 ? 1 : 0);
-        path->WriteKey(g_commonSectionFirstStartWrite, g_firstStartWriteKey, buffer);
-        sprintf(buffer, g_crewAngryWriteFormat, m_crewAngryFlag);
-        path->WriteKey(g_commonSectionCrewAngryWrite, g_crewAngryWriteKey, buffer);
-        for (int si = 0; si < m_spriteCount; ++si)
+        ini = new MAP_PATH(g_mapParamPath, g_emptyDirs[0], g_gameInfo->name);
+        Buffer[0] = 0;
+        for (i = 0; i < m_islandCount; ++i)
+            sprintf(Buffer, g_islandActiveListFormat, Buffer, m_islands[i].active);
+        ini->WriteKey(g_islandsSection, g_islandsSectionKey, Buffer);
+        sprintf(Buffer, g_pointWriteFormat, (double)m_shipX, (double)m_shipY);
+        ini->WriteKey(g_commonSectionPointWrite, g_pointWriteKey, Buffer);
+        sprintf(Buffer, g_mapShiftWriteFormat, (double)m_mapShiftX, (double)m_mapShiftY);
+        ini->WriteKey(g_commonSectionShiftWrite, g_mapShiftWriteKey, Buffer);
+        sprintf(Buffer, g_firstStartWriteFormat, m_firstStart != 0 ? 1 : 0);
+        ini->WriteKey(g_commonSectionFirstStartWrite, g_firstStartWriteKey, Buffer);
+        sprintf(Buffer, g_crewAngryWriteFormat, m_crewAngryFlag);
+        ini->WriteKey(g_commonSectionCrewAngryWrite, g_crewAngryWriteKey, Buffer);
+        for (i = 0; i < m_spriteCount; ++i)
         {
-            sprintf(buffer, g_spriteKeyFormat, si);
-            path->GetKey(g_spritesSectionRead, buffer, value);
-            const char *tail = MapFindToken(value, g_spriteValueFormat);
-            sprintf(spriteValue, g_intAndStringFormat, m_sprites[si].active, tail);
-            path->WriteKey(g_spritesSectionWrite, buffer, spriteValue);
+            sprintf(Buffer, g_spriteKeyFormat, i);
+            ini->GetKey(g_spritesSectionRead, Buffer, ReturnedString);
+            valueTail = MapFindToken(ReturnedString, g_unk_1e31c);
+            sprintf(spriteText, g_spriteValueFormat, m_sprites[i].active, valueTail);
+            ini->WriteKey(g_spritesSectionWrite, Buffer, spriteText);
         }
-        delete path;
-        fflush(0);
+        delete ini;
+        _flushall();
     }
     catch (int e)
     {
