@@ -597,3 +597,23 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `?UpdateScrollBar@TWN_EDITBOX@@QAEXXZ`
   confirms `void __thiscall TWN_EDITBOX::UpdateScrollBar()`. No reference
   DLL/REA string mentions `UpdateScrollBar`.
+
+## `TWN_DATA::LoadCannons` exact match (2026-12-23)
+
+- REA IDA disassembly `0x10002c10` tests the `record->name` destination
+  pointer (`test ebp, ebp; jz`) before the inlined string copy of the `name`
+  field, the same null-guarded form as the other fields. Our `strcpy` on that
+  first field made VC6 omit the destination check, kept the record pointer in
+  `ebp`, and recomputed `&m_default` on demand (`lea eax,[ebx+0x33844]`), using
+  a `push ecx` single-local frame instead of the reference `sub esp,8`.
+- Replacing `strcpy(record->name, name)` with `SetString(record->name, name)`
+  restores the destination guard and makes VC6 keep `&m_default` in `ebp`,
+  spill the record pointer, reuse the two-slot frame, and match every inlined
+  `TWN_DATA::GetField`/`SetString` sequence and `sscanf` argument order.
+- `TWN_DATA::LoadCannons` is now **100.00%**; re-measured TOWN
+  Accuracy/Progress **87.65% / 87.65%**, Implemented 210/210, perfect function
+  rows 149/210, `.text` parity `0x1866a`, `datacmp` 860/0, 10/10 vtables 100%,
+  `verexp` empty.
+- Naming recheck: decorated symbol `?LoadCannons@TWN_DATA@@QAEHXZ` confirms
+  `int __thiscall TWN_DATA::LoadCannons()`. No reference DLL/REA string
+  mentions `LoadCannons`.

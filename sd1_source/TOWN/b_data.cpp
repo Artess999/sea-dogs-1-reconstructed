@@ -91,7 +91,7 @@ int TWN_DATA::LoadCannons()
             m_idf.Close();
             return m_cannonCount;
         }
-        strcpy(record->name, name);
+        SetString(record->name, name);
         SetString(record->filename, GetField(m_cannonCount, g_strFilename_2));
         sscanf(GetField(m_cannonCount, g_strFirerange), g_strFormatInt_14, &record->fireRange);
         sscanf(GetField(m_cannonCount, g_strDamage), g_fmtDamage, &record->damage);
