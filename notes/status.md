@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-22; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **86.46%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **87.15%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,12 +17,12 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **86.46%**, Progress **86.46%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 152 rows raw 100%, 89 rows below 100% |
+| `reccmp --nolib` | Accuracy **87.15%**, Progress **87.15%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 159 rows raw 100%, 82 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
-| `.text` | accepted/analysis parity `.text 0x1b31a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
+| `.text` | accepted/analysis parity `.text 0x1b32a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
 | target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, per-file `/Gy` on `s_chest.cpp`, `u_control.cpp`, `u_path.cpp`, `u_ui.cpp` (folds the empty ret stubs like the reference), `ldflags` = `[]`; `libs` unchanged (empty) |
 | source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (module strings/data), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
@@ -230,6 +230,48 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `?GetRectWithText@STATUS_PATH@@QAEXPBD0PAHPAD@Z` anchors the four parameters;
   no reference string names the method or its parameters. `datacmp` remains
   1078 variables / 0 issues, `verexp` empty, 12 vtables 100%.
+- **STATUS_CreateLabel (0x10005C40) closure and REA recheck (2026-12-23):**
+  row is now `100%`. REA IDA/Ghidra bodies confirm the marker parsing, font
+  measurement, marker flags, RGB/RGBFONT parsing, coordinate scaling,
+  drawX/drawY adjustments, `OffsetRect` and `STATUS_DrawText` call; every
+  reference instruction is reproduced. Source shape: `red`/`green`/`blue`
+  are declared inside the RGB block (block-scoped slots reproduce the
+  reference frame packing where `drawX` shares the red slot and `drawY` shares
+  the green slot), `xMarker`/`yMarker` initializers precede `alreadyScaled`,
+  `m_rect.top` is cleared before `m_rect.left`, the scaling expressions use
+  the reference float-ternary/int form (`fld`/`fild`/`fmul`), the denominator
+  `g_fontScaleBias + g_scaleXBase` is held in a local `scale` so `fld` remains
+  `g_scaleXBase` before `fadd g_fontScaleBias`, `desc->m_x/m_y` are assigned
+  from the scaled expressions and `drawX/drawY` from the stored fields, and
+  the draw call reloads `desc->m_flags`. No reference string names the helper
+  or its parameters; the semantic names match the marker/measure/draw roles.
+  `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables
+  100%, `.text` parity `0x1b34a`.
+- **STATUS_UI_WRAPPER::ProcessMessage (0x10011670) effective closure and REA
+  recheck (2026-12-23):** row is effective 100.00% (raw 99.70%; one remaining
+  compiler instruction-order tie-break in the shared epilogue: `pop ebx` is
+  scheduled before the two `m_drawX`/`m_drawY` stores instead of between them).
+  REA IDA/Ghidra bodies confirm the widget/modal guards, point translation,
+  `m_closeFlag` callback/reset loop, 0x200 move dispatch, 0x202 active/inactive
+  branches, 0x201 click activation, 0x100 wParam==9 wrapped search and default
+  active-widget dispatch. Source-shape fixes: use `if (m_active < 0)` first in
+  case 0x202 so the inactive loop precedes the active path; compute `p[0]`/`p[1]`
+  with split assignments (`point->x`/`point->y` first, then viewport subtraction)
+  to reproduce the reference load order; keep the guarded search with
+  `searchOffset <= count && count >= 0` in the loop condition so VC6 leaves the
+  loop unhoisted/un-strength-reduced (reloading `m_active` each iteration) as in
+  the reference. `datacmp` remains 1078 variables / 0 issues, `verexp` empty,
+  12 vtables 100%.
+- **CSChest::ProcessMessage (0x100079B0) closure and REA recheck (2026-12-23):**
+  row is now `100%`. REA IDA/Ghidra bodies confirm the combined
+  `iMsg == 256 || iMsg == 522` guard, the 0x20A wheel loop (`short delta =
+  (short)(wParam >> 16)`, plain `delta * g_wheelDeltaScale` as `fild`/`fmul`,
+  `abs(steps)` in the loop condition, `steps > 0 ? 38 : 40`), the wParam switch
+  (27/38/40), and the wrapper dispatch with the original `iMsg`. Source-shape
+  closure: keep the wheel branch nested inside the combined guard, use `short
+  delta` (matching the reference `movsx eax, ax` / dword store), and pass `iMsg`
+  directly instead of a mutable message local. `datacmp` remains 1078
+  variables / 0 issues, `verexp` empty, 12 vtables 100%.
 - **STATUS::Init (0x10004500) closure and REA recheck (2026-12-22):**
   row is now `100%`. The reference runs `g_log = api->GetLog()` and
   `DeleteFileA(g_strStatusErrFileName)` before the `try` block (the MSVC EH
@@ -254,6 +296,17 @@ Catalogue/name decisions checked against the reference PE and PDB:
   (`CSStuff::FireCurrentOfficer` removes the fired officer from `m_slots`).
   `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%,
   `.text` parity `0x1b2ea`.
+- **CSGoods::ProcessMessage(LPBYTE) (0x10009190) exact and REA recheck
+  (2026-12-23):** row is now `100%`. REA IDA body/pseudocode confirm the
+  `pMData` null guard, the copied 16-byte `MESSAGE_HEAD`, `head.type == 0x17`
+  setting `m_rebuild = 1` and the `1` return. The reference null path returns
+  the null `pMData` in EAX with no explicit `xor eax,eax`, so the source uses
+  the early `if (!pMData) return 0;` form followed by the straight-line body;
+  that reproduces the reference `jne` over the early epilogue and the `nz`
+  branch around the `[ecx+0x3C]` store. No reference string names the method
+  parameters; the canonical `"BOOL CSGoods::ProcessMessage(LPBYTE pMData)"`
+  anchor names `pMData`. `datacmp` remains 1078 variables / 0 issues,
+  `verexp` empty, 12 vtables 100%, `.text` parity `0x1b32a`.
 - **CSGoods::CalculateVirtualWeight (0x10008d30) exact and REA recheck
   (2026-12-22):** row is now `100%`. REA IDA/Ghidra bodies confirm the loop,
   `m_type == 1` float weight branch (`fild`/`fimul`/`fmul`/`fiadd`/`__ftol`),

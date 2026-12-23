@@ -432,15 +432,13 @@ dword CSGoods::Execute(dword DeltaTime)
 // 0x10009190
 dword CSGoods::ProcessMessage(LPBYTE pMData)
 {
-    if (pMData)
-    {
-        MESSAGE_HEAD head;
-        memcpy(&head, pMData, sizeof(head));
-        if (head.type == 0x17)
-            m_rebuild = 1;
-        return 1;
-    }
-    return 0;
+    if (!pMData)
+        return 0;
+    MESSAGE_HEAD head;
+    memcpy(&head, pMData, sizeof(head));
+    if (head.type == 0x17)
+        m_rebuild = 1;
+    return 1;
 }
 
 // 0x100091D0
