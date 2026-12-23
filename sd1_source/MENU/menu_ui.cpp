@@ -393,6 +393,8 @@ int __fastcall ParseTextFormatWithPath(MenuPath *path, const char *app, const ch
 int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int surface, UI_FORMAT *formatDesc,
                                int offsetX, int offsetY, int textFlags, int draw)
 {
+    const char *xToken = 0;
+    const char *yToken = 0;
     int scaleFlag = 1;
     int red;
     int green;
@@ -403,13 +405,8 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
     int rawY;
     int width;
     int height;
-    int scaledX;
-    int scaledY;
     int finalX;
     int finalY;
-    int flags;
-    const char *xToken = 0;
-    const char *yToken = 0;
     const char *layout;
     const char *found;
     const char *rest;
@@ -429,7 +426,11 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
         rest = CopyToken(found, formatDesc->fontName, g_strComma_11);
         sscanf(rest, g_strFormatInt2_3, &formatDesc->fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != g_zeroFloat)
-            formatDesc->fontSize = (int)((double)formatDesc->fontSize / (g_uiScaleX + g_fontSizeAdjust));
+        {
+            float denom = g_uiScaleX;
+            denom += g_fontSizeAdjust;
+            formatDesc->fontSize = (int)(formatDesc->fontSize / denom);
+        }
     }
 
     found = FindLayoutToken(layout, g_strTxt_2);
@@ -449,7 +450,7 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
     {
         CopyToken(found, Buffer, g_strQuote_7);
         sscanf(Buffer, g_strFormatInt_11, &dxValue);
-        formatDesc->rect.right = (LONG)((double)dxValue * (scaleFlag ? g_uiScaleX : g_oneFloat));
+        formatDesc->rect.right = (LONG)(dxValue * (scaleFlag ? g_uiScaleX : g_oneFloat));
     }
 
     found = FindLayoutToken(layout, g_strDy_2);
@@ -457,7 +458,7 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
     {
         CopyToken(found, Buffer, g_strQuote_8);
         sscanf(Buffer, g_strFormatInt_12, &dyValue);
-        formatDesc->rect.bottom = (LONG)((double)dyValue * (scaleFlag ? g_uiScaleY : g_oneFloat));
+        formatDesc->rect.bottom = (LONG)(dyValue * (scaleFlag ? g_uiScaleY : g_oneFloat));
     }
 
     found = FindLayoutToken(layout, g_strXo_2);
@@ -513,21 +514,18 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
     sscanf(xToken, g_strFormatInt_13, &rawX);
     sscanf(yToken, g_strFormatInt_14, &rawY);
 
-    scaledX = (int)((double)(offsetX + rawX) * (scaleFlag ? g_uiScaleX : g_oneFloat));
-    formatDesc->x = scaledX;
-    scaledY = (int)((double)(offsetY + rawY) * (scaleFlag ? g_uiScaleY : g_oneFloat));
-    formatDesc->y = scaledY;
+    formatDesc->x = (int)((offsetX + rawX) * (scaleFlag ? g_uiScaleX : g_oneFloat));
+    formatDesc->y = (int)((offsetY + rawY) * (scaleFlag ? g_uiScaleY : g_oneFloat));
 
-    finalX = scaledX;
-    finalY = scaledY;
-    flags = formatDesc->flags;
-    if (flags & 1)
-        finalX = (int)((double)finalX - (double)formatDesc->rect.right * g_half);
-    if (flags & 4)
-        finalY = (int)((double)finalY - (double)formatDesc->rect.bottom * g_half);
-    if (flags & 2)
+    finalX = formatDesc->x;
+    finalY = formatDesc->y;
+    if (formatDesc->flags & 1)
+        finalX = (int)(finalX - formatDesc->rect.right * g_half);
+    if (formatDesc->flags & 4)
+        finalY = (int)(finalY - formatDesc->rect.bottom * g_half);
+    if (formatDesc->flags & 2)
         finalX -= formatDesc->rect.right;
-    if (flags & 8)
+    if (formatDesc->flags & 8)
         finalY -= formatDesc->rect.bottom;
     OffsetRect(&formatDesc->rect, finalX, finalY);
 
