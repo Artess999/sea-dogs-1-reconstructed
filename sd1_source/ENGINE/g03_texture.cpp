@@ -78,12 +78,13 @@ int ENGINE::ReleaseTextures()
     int result = 0;
     for (int i = 0; i < 2048; ++i)
     {
-        G03_TEXTURE_ENTRY *entry = &m_textureEntries[i];
-        strcpy(entry->m_name, g_emptySlotName);
-        if (entry->m_surface)
-            result = entry->m_surface->Release();
-        if (entry->m_texture)
-            result = entry->m_texture->Release();
+        strcpy(m_textureEntries[i].m_name, g_emptySlotName);
+        if (m_textureEntries[i].m_surface)
+            m_textureEntries[i].m_surface->Release();
+        IDirect3DTexture2 *texture = m_textureEntries[i].m_texture;
+        result = (int)texture;
+        if (texture)
+            result = texture->Release();
     }
     return result;
 }
