@@ -43,25 +43,22 @@ dword CSOUND_TIMER::Update()
 
     dword step = m_delta;
     m_totalMs += step;
-    dword frames = m_framesThisSecond + 1;
-    dword accumulated = m_msThisSecond + step;
-    m_framesThisSecond = frames;
-    m_msThisSecond = accumulated;
-    if (accumulated >= 1000)
+    m_framesThisSecond++;
+    m_msThisSecond += step;
+    if (m_msThisSecond >= 1000)
     {
-        accumulated -= 1000;
         m_rolledOver = 1;
-        m_lastSecondFrames = frames;
+        m_lastSecondFrames = m_framesThisSecond;
         m_framesThisSecond = 0;
-        m_msThisSecond = accumulated;
-        if (accumulated >= 1000)
+        m_msThisSecond -= 1000;
+        if (m_msThisSecond >= 1000)
             m_msThisSecond = 0;
     }
     if (m_scaleEnabled)
     {
-        int scaled = (int)((float)step * m_scale);
+        dword scaled = (dword)((float)step * m_scale);
         m_delta = scaled;
-        if (scaled == 0)
+        if (scaled <= 0)
             m_delta = 1;
     }
     return m_delta;
