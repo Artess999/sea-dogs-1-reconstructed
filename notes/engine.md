@@ -874,6 +874,19 @@ differences are compiler tie-breaks and implementation-detail residues.
   confirmed functional identity against the IDA/Ghidra dumps and verified that
   no reference string names `ResetDirect3D` or its parameters; `width`/`height`
   remain the canonical names.
+- **`0x414690` `LAYER::ProcessEvent` (74.22%, was 69.80%)**: REA at
+  `0x414690` confirms the loop over `m_eventCount`, the field-index range
+  check, and the `event_code` 1/2 branches with `g_strLetterSAlt1/Alt2`.
+  Switching the source from an if/else chain to `switch (event_code)` restores
+  the reference branch layout (`dec eax; je` for code 1, fallthrough code 2,
+  default `g_strLetterS` out of line). Two compiler residues remain: the loop
+  head keeps `event_code` in `ecx` and the `m_events[i]` base in `eax`
+  (reference has `event_code` in `eax`, memory load in `edx`, and the base in
+  `ecx` via `lea`), and VC6 folds the inlined `FindEntityInline` entity-null
+  check with the caller's `entity != 0` test, while the reference preserves
+  both tests (`mov edx,[m_entities+index*4]; test edx; je; mov eax,edx; test
+  eax; je`). The shared `FindEntityInline` helper and exception handlers are
+  unchanged and logically identical.
 - **Function accuracy 81.80%**: every body has a recompiled counterpart and
   no known missing statement/handler, but VC6 scheduling, register allocation,
   and factored helper layout differ on many rows. Lowest rows to revisit first

@@ -1283,22 +1283,30 @@ void LAYER::ProcessEvent(long event_code, long event_data_size, int *event_data_
                     m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, event_code, g_strLetterS, event_data_size,
                                            event_data_PTR);
                 }
-                else if (event_code == 1)
+                else
                 {
-                    ENGINE_ENTITY *entity = FindEntityInline(*event_data_PTR);
-                    if (entity != 0 && (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
+                    switch (event_code)
                     {
-                        m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, 1, g_strLetterSAlt1, event_data_size,
-                                               event_data_PTR);
-                    }
-                }
-                else if (event_code == 2)
-                {
-                    ENGINE_ENTITY *entity = FindEntityInline(*event_data_PTR);
-                    if (entity != 0 && (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
-                    {
-                        m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, 2, g_strLetterSAlt2, event_data_size,
-                                               event_data_PTR);
+                        case 1:
+                        {
+                            ENGINE_ENTITY *entity = FindEntityInline(*event_data_PTR);
+                            if (entity != 0 && (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
+                            {
+                                m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, 1, g_strLetterSAlt1,
+                                                       event_data_size, event_data_PTR);
+                            }
+                            break;
+                        }
+                        case 2:
+                        {
+                            ENGINE_ENTITY *entity = FindEntityInline(*event_data_PTR);
+                            if (entity != 0 && (entity->m_words[fieldIndex] & m_events[i].m_mask) != 0)
+                            {
+                                m_baseApi.Send_Message(0x15, m_events[i].m_entityHandle, 2, g_strLetterSAlt2,
+                                                       event_data_size, event_data_PTR);
+                            }
+                            break;
+                        }
                     }
                 }
             }
