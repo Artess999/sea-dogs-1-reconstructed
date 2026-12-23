@@ -3,19 +3,19 @@
 Status: **IN PROGRESS** (2026-12-23). **69/69** catalogued module bodies
 implemented and matched, `Implemented == function_count`, `datacmp` 6
 variables / 0 issues, `verexp` empty, PE audit clean in the module range,
-`.text` parity accepted == analysis (`0x87d2`), and **all 4/4 vtables 100%**.
-51 of 69 function rows are instruction-exact (100.00%); 18 rows remain
+`.text` parity accepted == analysis (`0x8802`), and **all 4/4 vtables 100%**.
+52 of 69 function rows are instruction-exact (100.00%); 17 rows remain
 compiler stack/scheduling/register tie-breaks.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **86.59%**, Progress **86.59%**, Implemented 69/69 (51 function rows 100.00% + 4/4 vtables 100%) |
+| `reccmp --nolib` | Accuracy **87.10%**, Progress **87.10%**, Implemented 69/69 (52 function rows 100.00% + 4/4 vtables 100%) |
 | `datacmp --all` | 6 variables, 0 issues, all MATCH (`g_skyEnv`, `g_ambientColor`, `g_deadVecA`, `g_deadVecC`, `g_deadVecB`, `g_nseaTime`) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | **4/4 tables 100%** (`NSEA_BASE`, `Entity`, `NSEA`, `NSEA_MID`) |
-| `.text` | accepted == analysis `0x87d2` (`build_debug_vc6.py --skip-build`); module body layout matches reference pull order |
+| `.text` | accepted == analysis `0x8802` (`build_debug_vc6.py --skip-build`); module body layout matches reference pull order |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, three module objects `0x0b/8447`) + RTM `VC98\LIB`, `/ML`, target flags `/Od /Og /Oi /Ot /Ob1 /Oy /Gs /Gy`; fingerprint **COMPILER-MATCH** (7/7 Rich entries, no ref/ours-only) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 1 (0 with non-padding bytes); `structure_audit`: all spans in module range `0x10001000..0x10005bb0` are padding/data; no `code`/`unclassified` span or strong outside start in range |
 
@@ -130,7 +130,7 @@ Key layout facts verified against `ref`:
   unclassified=40 B/8 (all in CRT/library range `>=0x10007b97`). In the
   module's own code range `0x10001000..0x10005bb0` there are no
   `code`/`unclassified` spans and no non-padding unexplained spans.
-- `build_debug_vc6.py --target nsea --skip-build`: `.text 0x87d2 bytes on both
+- `build_debug_vc6.py --target nsea --skip-build`: `.text 0x8802 bytes on both
   sides`.
 
 ## Residues (remaining compiler tie-breaks)
@@ -154,17 +154,24 @@ loop-pointer vs index addressing, x87 scheduling, or CSE decisions.
 | 0x100021b0 | 47.06 | `NSEA::CalcDistanceFactor` | Expression order aligned; remaining difference is stack-slot placement and x87 scheduling of the repeated inverse-dot subexpression. |
 | 0x10003ed0 | 49.75 | `NSEA::ColorizeVertices` | Reference keeps vector/color locals in explicit stack temporaries and unrolls the `exp` fog packing via x87; ours names temporaries and writes through the vertex pointer. All colour/lighting/fog/gray/specular/u/v math matches. |
 | 0x10005270 | 60.80 | `NSEA_LOD::GenerateSpectrum` | Expression order aligned; remaining difference is loop variable representation and x87/pow scheduling. |
-| 0x10001560 | 64.38 | `NSEA::NSEA` | Reference keeps `NSEA_MID` ctor stack slots in a different order and calls `new` in a slightly different sequence; all grid/spectrum/mesh/height-map allocation sizes and field stores match. |
 | 0x10002370 | 91.11 | `NSEA::UpdateLodLevels` | Four `CalcDistanceFactor` calls and min/max/log2 math match; `if (factor > maxFactor) ... else if (factor < minFactor)` now reproduces the reference branch layout. Remaining: the two `x1`/`z0` argument loads after the first call are scheduled before the result stores in the reference, and the last two `MakeVec` temporaries use the dead `x0`/`y0`/`z0` parameter slots in the reference while ours keep the local temp slots. |
 | 0x10005690 | 85.71 | `NSEA_COMPLEX::Copy` | Two-float load/store ordering by VC6 scheduler; same return value. |
 | 0x100041c0 | 88.89 | `CVECTOR::Copy` | Three-float load/store scheduling order; same return value. |
 | 0x100026c0 | 95.06 | `NSEA::TestBox` | `if (all != 0) return -1; return result;` now reproduces the reference branch polarity, and `all = (unsigned char)result` keeps the low-byte mask ordered before the corner AND. Remaining: VC6 rematerializes the `all` initial mask after the second `TestPoint` call (`mov esi, ebx; and esi, 0xff`) instead of keeping it in `esi` before that call, and the final call's 12-byte `MakeVec` temporary stays in the local slot instead of overlapping the dead `x0/y0/z0` parameter slots. Call order and 8-corner body identical. |
 
+- `NSEA::NSEA` matches the reference exactly. The inlined `NSEA_MID` helper
+  declares `i`, `grid`, `dim` and advances `i`/`grid` before `dim >>= 1`; the
+  height-map loop caches `gridSize = m_gridSize` in `ebp`, spills `buffer` to
+  the shared local slot, and keeps the early dead `offset = 0` initializer
+  (C2 removes the first store but the IL reference orders the live ranges so
+  the pointer sum stays `add edx, edi` instead of `lea eax, [edi+edx]`).
+
 Rows at 100.00% include all `a_base` methods, `NSEA_BASE`/`Entity` stubs,
 `CreateEntity`, `Mat3MulVec`/`Mat3MulMat`/`Mat3Scale`,
-`Vec3Set`, `Vec3Div`, `NSEA_MID` stubs, `NSEA::Init`, `NSEA::f4`/`Realize`/
-`ProcessMessage`/`GetHeight`, `TestPoint`, `NSEA::~NSEA`, all eight `Neighbor*` methods,
-`NSEA_LOD::UpdateBounds`, `FFT2D`, `NormalRandom`, and all 4 vtables.
+`Vec3Set`, `Vec3Div`, `NSEA_MID` stubs, `NSEA::NSEA`, `NSEA::Init`,
+`NSEA::f4`/`Realize`/`ProcessMessage`/`GetHeight`, `TestPoint`, `NSEA::~NSEA`,
+all eight `Neighbor*` methods, `NSEA_LOD::UpdateBounds`, `FFT2D`,
+`NormalRandom`, and all 4 vtables.
 
 ## Removed blocker: ``NSEA_MID::`vftable'`` is 100%
 

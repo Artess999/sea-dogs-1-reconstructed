@@ -38,20 +38,19 @@ inline void NSEA_InitLods(NSEA_LOD *lod)
         lod->m_size = 32;
         lod->m_levels = 5;
         lod->m_spectrum = new NSEA_COMPLEX[1024];
+        int i = 0;
+        NSEA_GRID_CELL **grid;
         int dim = lod->m_size;
-        int levels = lod->m_levels;
-        if (levels > 0)
+        if (lod->m_levels > 0)
         {
-            NSEA_GRID_CELL **grid = &lod->m_grids[0];
-            int i = 0;
+            grid = &lod->m_grids[0];
             do
             {
-                int cells = dim * dim;
-                *grid = new NSEA_GRID_CELL[cells];
-                dim >>= 1;
+                *grid = new NSEA_GRID_CELL[dim * dim];
                 ++i;
                 ++grid;
-            } while (i < levels);
+                dim >>= 1;
+            } while (i < lod->m_levels);
         }
         ++lod;
     } while (--count);
@@ -72,7 +71,7 @@ NSEA::NSEA()
     m_mesh.m_vertexCount = 0x1185;
     m_mesh.m_triangleCount = 0x2200;
     m_mesh.m_vertices = new NSEA_VERTEX[0x1185];
-    m_mesh.m_triangles = new NSEA_TRI[0x2200];
+    m_mesh.m_triangles = new NSEA_TRI[m_mesh.m_triangleCount];
 
     int total = 0;
     int levels = 0;
@@ -86,20 +85,20 @@ NSEA::NSEA()
     }
     byte **mapPointers = new byte *[levels];
     m_heightMap = mapPointers;
-    byte *buffer = new byte[total];
     int offset = 0;
-    if (m_gridSize >= m_minGrid)
+    byte *buffer = new byte[total];
+    int gridSize = m_gridSize;
+    int i = 0;
+    offset = 0;
+    if (gridSize >= m_minGrid)
     {
-        int i = 0;
         byte **out = m_heightMap;
         do
         {
-            *out = buffer + offset;
-            int count = (1 << i) * (1 << i);
-            offset += count;
+            *out++ = buffer + offset;
+            offset += (1 << i) * (1 << i);
             ++i;
-            ++out;
-        } while ((m_gridSize >> i) >= m_minGrid);
+        } while ((gridSize >> i) >= m_minGrid);
     }
     m_heightTotalBytes = offset;
 }
