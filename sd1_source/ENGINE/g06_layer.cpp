@@ -176,14 +176,14 @@ int LAYER::Init(ENGINE_IDF *idf, long layerId, long layerIndex)
     m_pIdf = idf;
     m_layerTag = layerId;
 
-    m_baseApi.m_nLayerIndex = layerIndex;
     m_baseApi.m_nLayerId = layerId;
-    m_render2dApi.m_nLayerIndex = layerIndex;
+    m_baseApi.m_nLayerIndex = layerIndex;
     m_render2dApi.m_nLayerId = layerId;
-    m_coreApi.m_nLayerIndex = layerIndex;
+    m_render2dApi.m_nLayerIndex = layerIndex;
     m_coreApi.m_nLayerId = layerId;
-    m_soundApi.m_nLayerIndex = layerIndex;
+    m_coreApi.m_nLayerIndex = layerIndex;
     m_soundApi.m_nLayerId = layerId;
+    m_soundApi.m_nLayerIndex = layerIndex;
 
     return AllocateBuffers();
 }
