@@ -306,6 +306,10 @@ dword TOWN::Execute(dword delta)
     return 1;
 }
 
+// The reference keeps a frame pointer for Realize (the original timing read
+// used inline rdtsc, which is omitted; see notes/town.md).
+#pragma optimize("y", off)
+
 long TOWN::Realize(dword, long key)
 {
     POINT Point;
@@ -319,6 +323,8 @@ long TOWN::Realize(dword, long key)
                              reinterpret_cast<RECT *>(&g_screenLeft), 0);
     return 1;
 }
+
+#pragma optimize("y", on)
 
 dword TOWN::ProcessMessage(LPBYTE pData)
 {

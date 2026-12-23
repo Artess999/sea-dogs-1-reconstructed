@@ -797,3 +797,23 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `?Init@TOWN@@UAEKPAX@Z` confirms
   `dword __thiscall TOWN::Init(void *)`. No reference TOWN DLL string mentions
   `Init` or `apiArg`; the semantic parameter name is retained.
+
+## `TOWN::Realize` frame-pointer match (2026-12-23)
+
+- REA IDA disassembly `0x100087d0` (121 bytes) uses an EBP frame
+  (`push ebp` / `mov ebp, esp`, `lea ecx, [ebp-8]`, `[ebp+0xc]` argument reads
+  and `mov esp, ebp` / `pop ebp` epilogues) even though TOWN is built with
+  `/Oy`. A scoped `#pragma optimize("y", off)` around only `TOWN::Realize`
+  (mirroring the `SEA::Realize` precedent) reproduces the complete frame,
+  branch and call shape.
+- The only remaining difference is the inline timing read after
+  `TWN_UI_MANAGER::UiUpdate`: reference `rdtsc` followed by
+  `mov [ebp+0xc], eax`. The source has no statement for it under the
+  no-inline-assembly/intrinsics rule (same residue as `SEA::Realize`), so
+  `TOWN::Realize` is **97.50%** (39/40 matched instructions) and its two-byte
+  timing read stays documented residue.
+- Re-measured TOWN Accuracy/Progress **88.38% / 88.38%**, Implemented
+  210/210, perfect function rows 155/210.
+- Naming recheck: decorated symbol `?Realize@TOWN@@UAEJKJ@Z` confirms
+  `long __thiscall TOWN::Realize(unsigned long, long)`. No reference TOWN DLL
+  string mentions `Realize` or `key`; the semantic parameter name is retained.
