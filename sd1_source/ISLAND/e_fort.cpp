@@ -9,21 +9,21 @@ ISLAND_FORT_TIME::ISLAND_FORT_TIME()
     memset(unk_1C, 0, sizeof(unk_1C));
 
     unk_04[0] = 60000;
-    unk_1C[1] = 1;
-    unk_1C[3] = 1;
-    unk_1C[4] = 1;
-    unk_1C[0] = 0;
-    unk_1C[2] = 0;
-    unk_1C[5] = 0;
-    unk_54 = 0;
-    unk_58 = 0;
     unk_4C = 1.0f;
     unk_04[1] = 60;
     unk_04[2] = 24;
     unk_04[3] = 31;
     unk_04[4] = 12;
+    unk_1C[0] = 0;
+    unk_1C[1] = 1;
+    unk_1C[2] = 0;
+    unk_1C[3] = 1;
+    unk_1C[4] = 1;
+    unk_1C[5] = 0;
     unk_04[5] = (dword)-1;
     unk_50 = (dword)-1;
+    unk_54 = 0;
+    unk_58 = 0;
 }
 
 ISLAND_FORT_DATA::ISLAND_FORT_DATA()

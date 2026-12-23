@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-23). First pass done: **40/40** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **50 variables / 0 issues**; `verexp` empty; all **6 vtables 100%**;
-PE structural audit clean in the module range. Thirty-three rows are exact;
-seven rows are open compiler codegen tie-breaks (register allocation,
+PE structural audit clean in the module range. Thirty-four rows are exact;
+six rows are open compiler codegen tie-breaks (register allocation,
 stack-slot colouring, branch scheduling and inline expansion), with every
 reference call, branch, field offset, event and handler present.
 
@@ -12,8 +12,8 @@ reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.13%**, Progress **93.13%**, Implemented **100.00% (40 / 40)** |
-| exact rows | **33 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 7 open rows listed below |
+| `reccmp --nolib` | Accuracy **93.65%**, Progress **93.65%**, Implemented **100.00% (40 / 40)** |
+| exact rows | **34 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 6 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **50 variables, 0 issues** (all module globals/strings MATCH, including the dead shared parser format constants and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **6 tables, 100%**: `ISLAND_BASE` `0x100090c0`, `Entity` `0x100090ec`, `ISLAND` `0x10009110`, `ISLAND_IDF` `0x1000916c`, `ISLAND_FORT_TIME` `0x10009174`, `ISLAND_FORT_DATA` `0x10009178` |
@@ -83,7 +83,7 @@ markers.
 | 0x10002b50 | `ISLAND_IDF::LoadIndex` | `?LoadIndex@ISLAND_IDF@@QAEHXZ` | 100 |
 | 0x10002c20 | `ISLAND_IDF::LoadRecord` (32-entry cache) | `?LoadRecord@ISLAND_IDF@@QAEHH@Z` | 100 |
 | 0x10002e00 | `ISLAND_IDF::FindField` | `?FindField@ISLAND_IDF@@QAEPBDHPBD@Z` | 100 |
-| 0x10002e70 | `ISLAND_FORT_TIME` ctor | `??0ISLAND_FORT_TIME@@QAE@XZ` | 79.01 |
+| 0x10002e70 | `ISLAND_FORT_TIME` ctor | `??0ISLAND_FORT_TIME@@QAE@XZ` | 100 |
 | 0x10002f00 | `ISLAND_FORT_TIME` scalar deleting dtor | `??_EISLAND_FORT_TIME@@UAEPAXI@Z` | 100 |
 | 0x10002f20 | `ISLAND_FORT_DATA` ctor (regions/values/links) | `??0ISLAND_FORT_DATA@@QAE@XZ` | 100 |
 | 0x10002fe0 | `ISLAND_FORT_DATA` scalar deleting dtor | `??_GISLAND_FORT_DATA@@UAEPAXI@Z` | 100 |
@@ -166,10 +166,13 @@ markers.
    stack slot at entry (`sub esp,0x54` vs `0x50`) and swaps `ebp/esi` roles
    in the FPU distance block and list loop. All event 3023/803 calls, state
    compares, memsets and return points are present.
-7. **`ISLAND_FORT_TIME::ISLAND_FORT_TIME` 79.01**: assignment scheduling
-   and register selection (`ecx/eax` for constant 1/-1 vs zero) around the
-   three `rep stosd` blocks and days constants; every byte layout field
-   matches.
+
+Closed: **`ISLAND_FORT_TIME::ISLAND_FORT_TIME`** (79.01 -> 100) — the
+reference assignment order is `unk_04[0]=60000`, `unk_4C=1.0f`, the four
+remaining time-unit constants, `unk_1C` in field order (0,1,0,1,1,0),
+`unk_04[5]=-1`/`unk_50=-1`, then `unk_54=0`/`unk_58=0`; this keeps the zero
+constant in `eax` and reuses `ecx` for `1`/`-1`, matching the 40-instruction
+reference exactly (same form as `FANTOMS`' `FantomTime`).
 
 ## Audit
 
