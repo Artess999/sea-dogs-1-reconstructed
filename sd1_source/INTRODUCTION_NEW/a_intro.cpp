@@ -274,8 +274,8 @@ int INTRODUCTION::LoadConfig(int recordIndex)
     m_fracRight = 0.8f;
     m_fracBottom = 0.8f;
     m_fontColor = 0xFFFFFF;
-    strcpy(m_fontName, g_strSeaDogs);
     m_fontSize = 45;
+    strcpy(m_fontName, g_strSeaDogs);
 
     if (!idf.Open(g_strResourceWorldsIntroductionIdf))
         return 0;
@@ -307,26 +307,26 @@ int INTRODUCTION::LoadConfig(int recordIndex)
     if (fieldValue)
         sscanf(fieldValue, g_fmtLineSpeed, &m_lineSpeed);
 
-    m_rectA.left = (long)((double)m_size.width * m_fracLeft);
-    m_rectA.top = (long)((double)m_size.height * m_fracTop);
-    m_rectA.right = (long)((double)m_size.width * m_fracRight);
-    m_rectA.bottom = (long)((double)m_size.height * m_fracBottom);
+    m_rectA.left = (long)(m_size.width * m_fracLeft);
+    m_rectA.right = (long)(m_size.width * m_fracRight);
+    m_rectA.top = (long)(m_size.height * m_fracTop);
+    m_rectA.bottom = (long)(m_size.height * m_fracBottom);
 
     m_rectB = m_rectA;
     m_rectC = m_rectA;
     RECT rect = m_rectA;
 
     int width = m_rectB.right - m_rectB.left;
-    int height = m_rectB.bottom - m_rectB.top;
     m_rectB.left = 0;
+    int height = m_rectB.bottom - m_rectB.top;
     m_rectB.top = 0;
     m_rectB.right = width;
     m_rectB.bottom = height;
     m_rectC.right += 10;
 
     m_textBox = m_wrapper->CreateText(0, &rect, m_font, m_fontName, m_fontSize, m_surfaceA, IgnoreTextNotify, this);
-    m_textBox->m_color = m_fontColor;
     idf.Close();
+    m_textBox->m_color = m_fontColor;
     return 1;
 }
 

@@ -15,7 +15,7 @@ labels.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.57%**, Progress **92.57%**, Implemented **78/78** (64 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **92.80%**, Progress **92.80%**, Implemented **78/78** (64 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -239,8 +239,17 @@ instruction/register/stack placement. The 14 non-exact rows:
   store/rep stosd at different spots from the same field order.
 - `GetFont` 69.83% - local stack slot order and loop register allocation; logic
   matches reference (including average/row fixes).
-- `LoadConfig` 70.26% - stack frame is 4 bytes larger than ref (local temp
-  layout); `INTRO_IDF` ctor slot shifted accordingly.
+- `LoadConfig` **88.50%** - the four `m_rectA` edges now multiply the
+  `m_size` int in single precision in reference evaluation order
+  (`left`, `right`, `top`, `bottom`), removing the 8-byte double temporary
+  and restoring the reference stack frame `0x222dc` and FPU sequence.
+  Remaining differences are VC6 register-allocation tie-breaks: the
+  `&m_fontSize` address temp stays in `edi` through the rect block (ref
+  rematerializes `[ebx+0x34cb0]` at `CreateText`), so the struct-copy temp
+  uses `ebp` and width/font-colour registers differ. Permuting independent
+  source statements (font-size init before `strcpy`, `m_rectB.left = 0`
+  between width and height, `idf.Close()` before the colour store) picks
+  the closest clean allocation.
 - `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36%, `ClipBlit` 70.53% - register
   selection/local FP spill order.
 - `Execute` `0x10001580` is exact (100%): fade uses an `if`/`else` assignment
