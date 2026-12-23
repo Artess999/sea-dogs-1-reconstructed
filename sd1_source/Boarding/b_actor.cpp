@@ -422,55 +422,55 @@ float CBOARDING_ACTOR::CalcDamage()
 
 void CBOARDING_ACTOR::OnEvent(int type, int id, char flag)
 {
+    float ratio;
+
     switch (type)
     {
         case 3:
             if (flag & 1)
-                break;
+                return;
 
             if (id == 0x66 || id == 0x67 || id == 0x82 || (id >= 0x6D && id <= 0x70))
             {
                 g_boarding->OnInvoke((void *)m_stepSound);
             }
 
-            if (m_dying)
+            if (!m_dying)
             {
-                if (m_health <= 0.0f)
+                if (rand() & 1)
                 {
-                    if (!m_deathStarted)
-                    {
-                        m_deathStarted = 1;
-                        int deathId = 0x2A - ((rand() & 1) != 0);
-                        StartAction(deathId, 0.0f, 1.0f, 0);
-                        g_boarding->OnInvoke((void *)g_strDeath);
-                        if (deathId == 0x29)
-                            SetActionPos(0.800000012f);
-                        else
-                            SetActionPos(0.699999988f);
-                    }
-                    if (id >= 0x29 && id <= 0x2A && m_opponent)
-                    {
-                        m_opponent->m_dying = 1;
-                        m_opponent->StartAction(0x82, 0.0f, 0.400000006f, 6);
-                    }
+                    StartAction(0x3D, 0.0f, 1.0f, 0);
+                    return;
+                }
+                else if (rand() & 7)
+                {
+                    StartAction(0x3E, 0.0f, 1.0f, 0);
+                    return;
+                }
+                else
+                {
+                    StartAction(0x3F, 0.0f, 1.0f, 0);
+                    return;
                 }
             }
-            else if (rand() & 1)
+            if (m_health <= 0.0f)
             {
-                StartAction(0x3D, 0.0f, 1.0f, 0);
-                return;
+                if (!m_deathStarted)
+                {
+                    m_deathStarted = 1;
+                    int deathId = (rand() & 1) ? 0x29 : 0x2A;
+                    StartAction(deathId, 0.0f, 1.0f, 0);
+                    g_boarding->OnInvoke((void *)g_strDeath);
+                    ratio = deathId == 0x29 ? 0.800000012f : 0.699999988f;
+                    SetActionPos(ratio);
+                }
+                if (id >= 0x29 && id <= 0x2A && m_opponent)
+                {
+                    m_opponent->m_dying = 1;
+                    m_opponent->StartAction(0x82, 0.0f, 0.400000006f, 6);
+                }
             }
-            else if (rand() & 7)
-            {
-                StartAction(0x3E, 0.0f, 1.0f, 0);
-                return;
-            }
-            else
-            {
-                StartAction(0x3F, 0.0f, 1.0f, 0);
-                return;
-            }
-            break;
+            return;
 
         case 6:
             switch (id)
@@ -488,21 +488,23 @@ void CBOARDING_ACTOR::OnEvent(int type, int id, char flag)
                 case 0x65:
                 case 0x68:
                 {
-                    CBOARDING_ACTOR *opponent = m_opponent;
-                    if (opponent)
+                    if (m_opponent)
                     {
-                        float ratio = opponent->GetActionPos() / opponent->GetActionDuration();
-                        if (opponent->GetCurrentActionId() == id + 8 && ratio > 0.1f && ratio < 0.5f)
+                        CBOARDING_ACTOR *opponent = m_opponent;
+                        ratio = opponent->GetActionPos() / opponent->GetActionDuration();
+                        if (m_opponent->GetCurrentActionId() == id + 8 && ratio > 0.1f && ratio < 0.5f)
                         {
                             g_boarding->OnInvoke((void *)g_strBlock);
-                            opponent->OnHit(1);
+                            m_opponent->OnHit(1);
                             return;
                         }
-                        if (opponent->GetCurrentActionId() < 0x65)
-                            opponent->StartAction(id + 4, 0.0f, 0.699999988f, 8);
-                        opponent->OnHit(0);
+                        if (m_opponent->GetCurrentActionId() < 0x65)
+                            m_opponent->StartAction(id + 4, 0.0f, 0.699999988f, 8);
+                        m_opponent->OnHit(0);
                         g_boarding->OnInvoke((void *)g_strPain);
                     }
+                    if (flag)
+                        return;
                     return;
                 }
                 default:

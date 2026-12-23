@@ -8,8 +8,8 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **95.39% Accuracy / 95.39% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
-| `.text` | `0xda3a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
+| reccmp (`--nolib`) | **95.69% Accuracy / 95.69% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| `.text` | `0xda4a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **125 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
 | verexp | **empty (0 differences)** |
@@ -66,9 +66,21 @@ body). The target remains IN PROGRESS in `plan.md`.
   `m_healthFaces[2].x`/`[3].x` and returns (reproducing the duplicated
   epilogues), and the else branch uses `panelRight` directly so VC6 emits the
   shared `fsubr [esp+4]` memory operand instead of reloading it.
-- `CBOARDING_ACTOR::OnEvent` now has the reference switch fall-through for ids
-  102/103 into 101/104, with case 130 first; it rose from 51.24% to 65.95%.
-  Case 7 uses `return` exits matching the reference epilogues.
+- `CBOARDING_ACTOR::OnEvent` (`0x100014d0`) is now 100%: the switch fall-through
+  for ids 102/103 into 101/104 and case 130 first match the reference jump
+  table; `deathId = (rand() & 1) ? 0x29 : 0x2A` produces the `and al,bl; neg
+  al; sbb eax,eax; add eax,0x2a` sequence; `if (!m_dying)` places the rand
+  branches before the death block, and the leaf `return` exits duplicate the
+  reference epilogues. The local `float ratio` is shared between the case 6
+  ratio computation and the case 3 `SetActionPos` choice so both use the id
+  parameter's stack slot. `CBOARDING_ACTOR *opponent = m_opponent` around the
+  ratio expression gives the two callee-saved registers (id `ebx`, opponent
+  `edi`) and forces the constant-1 byte register `bl`. Finally, the redundant
+  `if (flag) return;` guard before the case 6 final return is removed by the
+  compiler, but keeps the `flag` parameter stack object live on the case 6 path
+  during `/Og` frame packing, so the shared float local is packed into the id
+  argument slot `[esp+0x18]` instead of the flag slot `[esp+0x1c]`; this is the
+  reference frame layout.
 - `CBoarding::EndBoarding` is now 100%: it uses nested `if`/`else` leaves
   with a single `m_ended = 1` at the end of the `try` block (so VC6 duplicates
   the leaf epilogues), block-scope `PLAYER *`/`char *` locals for the
@@ -265,7 +277,7 @@ Current lowest rows after the second pass:
   variable/block layout around the large load sequence.
 - `CBOARDING_ACTOR::CalcDamage` 62.37%, `PLAYER::XpForLevel` 62.86%,
   `CBoarding::f5` 63.81%, `CBoarding::OnActorHit` 64.75%,
-  `CBOARDING_ACTOR::OnEvent` 65.95%, `PLAYER::GetStat` 67.65%.
+  `PLAYER::GetStat` 67.65%.
 - `CBOARDING_CAMERA::Update` 89.26%: the main block and both key branches
   match the reference after using direct `m_target` accesses (as in
   `UpdateOrbit`) and the parenthesized unary-minus y update shape. The
