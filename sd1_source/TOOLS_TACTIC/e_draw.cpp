@@ -59,16 +59,15 @@ int TACTIC::LoadIslands()
 void TACTIC::DrawShips()
 {
     float halfHeight = (g_mapRect.bottom - g_mapRect.top) * 0.5f;
-    int ourCount = 0;
     float radiusSq;
     radiusSq = halfHeight * halfHeight;
-    float centerX = (g_mapRect.right - g_mapRect.left) * 0.5f + g_mapRect.left;
     float centerY = halfHeight + g_mapRect.top;
+    float centerX = (g_mapRect.right - g_mapRect.left) * 0.5f + g_mapRect.left;
 
     int ourFormation = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_ourCountSpin, (dword)-1, 0);
     int enemyFormation = (int)(VAPI_SEND_MESSAGE_OF(g_api))(g_api, 0x38E, m_enemyCountSpin, (dword)-1, 0);
-    int enemyCount;
-    enemyCount = 0;
+    int ourCount = 0;
+    int enemyCount = 0;
     for (int ourShipIndex = 0; ourShipIndex < 8; ++ourShipIndex)
     {
         if (strlen(m_ourShipNames[ourShipIndex]))
@@ -148,16 +147,16 @@ void TACTIC::DrawShips()
                 quadCoords.right = pixelX + centerX + 1.0f;
                 quadCoords.top = pixelY + centerY;
                 quadCoords.bottom = pixelY + centerY + 1.0f;
-                if (pixelY * pixelY + pixelX * pixelX <= radiusSq)
+                if (pixelY * pixelY + pixelX * pixelX > radiusSq)
+                {
+                    outOfBounds = 1;
+                }
+                else
                 {
                     InitQuad(shipQuad, quadCoords);
                     m_service->DrawProjectedTriangles((dword)&shipQuad[0], texture);
                     m_service->DrawProjectedTriangles((dword)&shipQuad[3], texture);
                     ++column;
-                }
-                else
-                {
-                    outOfBounds = 1;
                 }
             }
 
@@ -182,8 +181,8 @@ void TACTIC::DrawShips()
                 double screenHeight = (double)g_screenHeight;
                 for (int cornerIndex = 0; cornerIndex < 4; ++cornerIndex)
                 {
-                    double offsetX = cornerXOffsets[cornerIndex] * 0.0235;
-                    double offsetY = cornerYOffsets[cornerIndex] * 0.0435;
+                    float offsetX = cornerXOffsets[cornerIndex] * 0.0235;
+                    float offsetY = cornerYOffsets[cornerIndex] * 0.0435;
                     float rotatedY = (float)(offsetY * cosAngle - offsetX * sinAngle);
                     marker[cornerIndex].y = (float)(rotatedY * screenHeight + originY + centerY);
                     marker[cornerIndex].x =
