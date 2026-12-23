@@ -56,39 +56,40 @@ dword RansackEntity::Init(void *api)
     if (!g_dispatch)
         return 0;
 
-    API2D *api2d = reinterpret_cast<API2D *>(g_api->GetService(g_api->GetLayerId(), 1));
-    g_api2d = api2d;
-    if (!api2d)
+    g_api2d = reinterpret_cast<API2D *>(g_api->GetService(g_api->GetLayerId(), 1));
+    if (!g_api2d)
         return 0;
-    RansackRegisterApi2D(api2d);
+    RansackRegisterApi2D(g_api2d);
     g_api->SetWatcher(1, m_id, 0);
 
-    SOUND_API *sound = reinterpret_cast<SOUND_API *>(g_api->GetService(g_api->GetLayerId(), 3));
-    g_soundApi = sound;
-    if (!sound)
+    g_soundApi = reinterpret_cast<SOUND_API *>(g_api->GetService(g_api->GetLayerId(), 3));
+    if (!g_soundApi)
         return 0;
-    sound->SetMasterVolume(1.0f);
-    sound->PlayMusic(g_strMain, 1);
+    g_soundApi->SetMasterVolume(1.0f);
+    g_soundApi->PlayMusic(g_strMain, 1);
 
     m_flags = 1;
     g_mainSurface = (dword)-1;
     m_cursorImage = (dword)-1;
 
-    dword screenSize[2];
-    g_api->GetScreenSize(screenSize);
-    g_screenLeft = 0;
-    g_screenTop = 0;
-    g_screenRight = screenSize[0];
-    g_screenBottom = screenSize[1];
-    g_mainSurface = (dword)RansackCreateSurface((RECT *)&g_screenLeft);
-    if ((int)g_mainSurface < 0)
+    int screen[2];
+    g_api->GetScreenSize(screen);
+    RECT *screenRect = reinterpret_cast<RECT *>(&g_screenLeft);
+    memset(screenRect, 0, sizeof(RECT));
+    screenRect->right = screen[0];
+    screenRect->bottom = screen[1];
+
+    dword surface = (dword)RansackCreateSurface(screenRect);
+    g_mainSurface = surface;
+    if ((int)surface < 0)
         return 0;
 
-    g_uiScaleX = (float)screenSize[0] * 0.00125f;
-    g_uiScaleY = (float)screenSize[1] * 0.0016666667f;
-    RansackSetCurrentSurface(g_mainSurface);
+    g_uiScaleX = (float)screen[0] * 0.00125f;
+    g_uiScaleY = (float)screen[1] * 0.0016666667f;
+    RansackSetCurrentSurface(surface);
     RansackSetScale(g_uiScaleX, g_uiScaleY);
     RansackSetCurrentSurface(g_mainSurface);
+
     g_gameInfo = (dword)g_api->GetGameConfig();
 
     char Buffer[256];
@@ -100,11 +101,9 @@ dword RansackEntity::Init(void *api)
         return 0;
     }
 
-    ENGINE_CONFIG *gameInfo = reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo);
-    g_ransackPath = new RansackPath(Buffer, g_emptyPathDir, gameInfo->language);
+    g_ransackPath = new RansackPath(Buffer, g_emptyPathDir, reinterpret_cast<ENGINE_CONFIG *>(g_gameInfo)->language);
     g_ransackPath->ReadKey(g_strCommon, g_strPath, g_pathPrefix);
-    const char *cursorPath = g_ransackPath->GetKey(g_strCommon_2, g_strCursor);
-    m_cursorImage = (dword)RansackLoadImage(cursorPath, g_pathPrefix);
+    m_cursorImage = (dword)RansackLoadImage(g_ransackPath->GetKey(g_strCommon_2, g_strCursor), g_pathPrefix);
 
     g_worldData = new RansackWorld;
     g_worldData->CheckAll();
@@ -127,8 +126,8 @@ dword RansackEntity::Init(void *api)
     g_dialogWindow = new RansackWindow;
 
     g_screenSwitchPending = 1;
-    g_screenWindows[0] = g_transferWindow;
     g_screenWindows[1] = g_shipExchangeWindow;
+    g_screenWindows[0] = g_transferWindow;
     g_activeScreen = (dword)-1;
     g_requestedScreen = 0;
 
@@ -165,8 +164,7 @@ dword RansackEntity::Init(void *api)
     for (int slider = 0; slider < 3; ++slider)
     {
         sprintf(Buffer, g_strScrollPolzunD, slider);
-        const char *sliderImage = g_ransackPath->GetKey(g_strCommon_5, Buffer);
-        g_sliderImages[slider] = (dword)RansackLoadImage(sliderImage, g_pathPrefix);
+        g_sliderImages[slider] = (dword)RansackLoadImage(g_ransackPath->GetKey(g_strCommon_5, Buffer), g_pathPrefix);
     }
 
     g_api->SetupCursor(1, 0);

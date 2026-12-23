@@ -818,3 +818,57 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `RansackPath::GetKey (0x1000c130) is 100.00% similar to the original`,
 Accuracy **89.78%**, Progress **89.78%**, Implemented **196 / 196**, datacmp
 710 variables / 0 issues.
+
+## RansackEntity::Init functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x10002410` (1381 bytes) and the reconstructed source are
+functionally identical: store `api` into `g_api` and reject null; fetch the
+dispatcher with `GetCoreInterface((dword)-1)` and reject null; fetch service 1
+into `g_api2d`, register it with `RansackRegisterApi2D`, and set the watcher
+`(1, m_id, 0)`; fetch service 3 into `g_soundApi`, set master volume to 1.0 and
+play `"Main"`; initialize `m_flags`, `g_mainSurface` and `m_cursorImage`; read
+the two screen dimensions, zero the `g_screenLeft` RECT overlay and set its
+right/bottom edges, create the main surface and reject a negative result;
+compute the UI scales, set the current surface and scale, and set the main
+surface again; store the game config, format and check the ransack INI path,
+construct the path with the game-info language, read the `PATH` key and load
+the cursor image; construct the world and call `CheckAll`, construct the font
+with `m_scale = g_uiScaleY`, allocate/construct the transfer, ship-exchange and
+dialog windows, initialize the screen-window state, load the 32x8 frame images,
+the 10x7 decor images, the shadow/white images, the scroll-up/down variants
+and the three slider images, then install the cursor, seed `srand` with
+`GetTickCount()` and return 1. The row is now **100.00%** (was 81.22%).
+
+The remaining differences were source-shape and data-layout details:
+
+- `screen` is `int screen[2]` (not `dword`), so the two scale conversions emit
+  the reference `fild dword` instructions and the frame is `0x208` (was
+  `0x210`).
+- The screen rect is built through a `RECT *screenRect` overlay on
+  `&g_screenLeft` with `memset(screenRect, 0, sizeof(RECT))` before assigning
+  `right`/`bottom`, reproducing the reference linear zero stores.
+- The created surface is kept in a local `dword surface`; the first
+  `RansackSetCurrentSurface(surface)` reuses the register result while the
+  second reloads `g_mainSurface`, as in the reference.
+- The `ENGINE_CONFIG *` cast is inline at the `RansackPath` constructor call
+  and `RansackPath::GetKey` is inline in the `RansackLoadImage` argument lists
+  for the cursor and slider images, restoring the reference register order.
+- Explicit `{0}` initializers and declaration order in `0_globals.cpp` put
+  `g_frameImages` immediately before `g_uiScaleX`, `g_decorImages` before
+  `g_mainSurface`, and `g_sliderImages` before `g_unk_1BE44`, so all three
+  loop-end comparisons resolve to the reference symbols; `g_screenWindows[1]`
+  is stored before `[0]` to match the reference load/store order.
+- The catalogue row for `0x1000f46c` is named `_srand` (our PDB symbol and the
+  same CRT routine TOWN already names `_srand`) instead of `sub_1000F46C`,
+  closing the final `srand` call diff.
+
+Naming recheck: the canonical decorated symbol
+`?Init@RansackEntity@@UAEKPAX@Z` confirms
+`dword __thiscall RansackEntity::Init(void *)`. No reference DLL string
+contains `Init`; the semantic `api` parameter name is retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1563a bytes on both sides`; reccmp reports
+`RansackEntity::Init (0x10002410) is 100.00% similar to the original`,
+Accuracy **89.88%**, Progress **89.88%**, Implemented **196 / 196**, datacmp
+710 variables / 0 issues.
