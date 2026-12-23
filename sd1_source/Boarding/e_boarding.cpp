@@ -130,22 +130,22 @@ dword CBoarding::ProcessMessage(dword Msg, dword wParam, dword lParam)
             case 0x100:
                 if (!m_battleOn)
                 {
-                    int key = m_keyTable->Find(2, (int)wParam);
-                    m_actorLeft->OnKeyDown(key);
-                    m_actorRight->OnKeyDown(key);
+                    wParam = m_keyTable->Find(2, (int)wParam);
+                    m_actorLeft->OnKeyDown((int)wParam);
+                    m_actorRight->OnKeyDown((int)wParam);
                 }
                 break;
             case 0x101:
-                if (m_battleOn)
+                if (!m_battleOn)
                 {
-                    if ((wParam == 0x20 || wParam == 0x0D) && m_endKeyDelay <= 0)
-                        m_battleTimeLeft = 0;
+                    wParam = m_keyTable->Find(2, (int)wParam);
+                    m_actorLeft->OnKeyUp((int)wParam);
+                    m_actorRight->OnKeyUp((int)wParam);
                 }
                 else
                 {
-                    int key = m_keyTable->Find(2, (int)wParam);
-                    m_actorLeft->OnKeyUp(key);
-                    m_actorRight->OnKeyUp(key);
+                    if ((wParam == 0x20 || wParam == 0x0D) && m_endKeyDelay <= 0)
+                        m_battleTimeLeft = 0;
                 }
                 break;
             case 0x200:
@@ -153,11 +153,7 @@ dword CBoarding::ProcessMessage(dword Msg, dword wParam, dword lParam)
                 {
                     BRD_POINT pt;
                     m_api->GetCursorState(&pt);
-                    int mouseY = (int)(lParam >> 16) - pt.y;
-                    float mouseYDelta = (float)mouseY;
-                    int mouseX = WordToInt(lParam) - pt.x;
-                    float mouseXDelta = (float)mouseX;
-                    m_camera.AddDelta(mouseXDelta, mouseYDelta);
+                    m_camera.AddDelta((float)(WordToInt(lParam) - pt.x), (float)((int)(lParam >> 16) - pt.y));
                 }
                 break;
         }

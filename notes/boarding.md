@@ -8,8 +8,8 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **96.00% Accuracy / 96.00% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
-| `.text` | `0xda4a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
+| reccmp (`--nolib`) | **96.31% Accuracy / 96.31% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| `.text` | `0xda6a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **125 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
 | verexp | **empty (0 differences)** |
@@ -27,6 +27,13 @@ body). The target remains IN PROGRESS in `plan.md`.
 
 ### Second-pass changes
 
+- `CBoarding::ProcessMessage(unsigned long, unsigned long, unsigned long)`
+  (`0x100027d0`) is now 100%: assigning the looked-up key back to `wParam`
+  reuses the argument slot (`mov [ebp+arg_4], edi`), writing the `0x101` case
+  as `if (!m_battleOn)` with the key-release branch first flips the inner
+  branch to the reference `jnz` layout, and passing direct `(float)`
+  conversions of the cursor-delta expressions to `m_camera.AddDelta` produces
+  the reference `0x20` frame, `pt` slot and interleaved `fild`/`push`/`fstp`.
 - `CBoarding::OnActorHit` (`0x10004b20`) is now 100%: the actor branch is
   written as `actor != m_actorLeft` with `g_strLll` for the won path and
   `g_strLll_2` for the lost path, producing the reference non-equal-first block
@@ -183,7 +190,8 @@ All 114 reference module bodies plus the camera scalar deleting destructor
 `0x100051c0` are in the catalogue. Key bodies:
 
 - `CBoarding`: ctor `0x100023d0`, scalar dtor `0x100024f0`, dtor `0x10002520`,
-  `Init` `0x10002570`, `ProcessMessage` `0x100026f0`, `f5` `0x100027d0`,
+  `Init` `0x10002570`, `ProcessMessage(LPBYTE)` `0x100026f0`,
+  `ProcessMessage(dword, dword, dword)` `0x100027d0`,
   `f4` `0x10002970`, `Realize` `0x10002a40`, `InitPlayers` `0x10003000`,
   `LoadDecoration` `0x10003c80`, `LoadMan` `0x100040d0`, `LoadActions`
   `0x10004610`, `Release` `0x10004720`, `CreateLight` `0x10004930`,
@@ -285,7 +293,7 @@ Current lowest rows after the second pass:
   state and view restore are present; remaining deltas are the local
   variable/block layout around the large load sequence.
 - `CBOARDING_ACTOR::CalcDamage` 62.37%, `PLAYER::XpForLevel` 62.86%,
-  `CBoarding::f5` 63.81%, `PLAYER::GetStat` 67.65%.
+  `PLAYER::GetStat` 67.65%.
 - `CBOARDING_CAMERA::Update` 89.26%: the main block and both key branches
   match the reference after using direct `m_target` accesses (as in
   `UpdateOrbit`) and the parenthesized unary-minus y update shape. The
