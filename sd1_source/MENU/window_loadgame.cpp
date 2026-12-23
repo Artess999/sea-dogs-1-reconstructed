@@ -256,6 +256,7 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
 
     GetMenuCursorPos(&point);
 
+    bool repaint = false;
     switch (msg)
     {
         case 256:
@@ -275,23 +276,38 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
                     RequestScreenSwitch(0);
                     break;
 
+                case 46:
+                    sprintf(Source, m_deleteFormat, m_saveFiles[m_selected].name);
+                    g_messageBoxWindow->OpenDialog(m_screenSurface, Source, 4, 3, (int)LoadGameDeleteConfirm);
+                    break;
+
+                case 38:
+                    if (m_selected > m_columns)
+                        m_selected -= m_columns;
+                    else
+                        m_selected = 0;
+                    if (m_selected / m_columns < m_scrollBox->m_scrollPos)
+                        m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos - 1);
+                    repaint = true;
+                    break;
+
                 case 37:
                     if (m_selected <= 0)
                         break;
                     --m_selected;
                     if (m_selected / m_columns < m_scrollBox->m_scrollPos)
                         m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos - 1);
-                    RenderFiles();
+                    repaint = true;
                     break;
 
-                case 38:
-                    if (m_selected <= m_columns)
-                        m_selected = 0;
+                case 40:
+                    if (m_selected < m_count - m_columns)
+                        m_selected += m_columns;
                     else
-                        m_selected -= m_columns;
-                    if (m_selected / m_columns < m_scrollBox->m_scrollPos)
-                        m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos - 1);
-                    RenderFiles();
+                        m_selected = m_count - 1;
+                    if (m_selected / m_columns >= m_scrollBox->m_scrollPos + m_scrollBox->m_pageSize)
+                        m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos + 1);
+                    repaint = true;
                     break;
 
                 case 39:
@@ -300,22 +316,7 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
                     ++m_selected;
                     if (m_selected / m_columns >= m_scrollBox->m_scrollPos + m_scrollBox->m_pageSize)
                         m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos + 1);
-                    RenderFiles();
-                    break;
-
-                case 40:
-                    if (m_selected >= m_count - m_columns)
-                        m_selected = m_count - 1;
-                    else
-                        m_selected += m_columns;
-                    if (m_selected / m_columns >= m_scrollBox->m_scrollPos + m_scrollBox->m_pageSize)
-                        m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos + 1);
-                    RenderFiles();
-                    break;
-
-                case 46:
-                    sprintf(Source, m_deleteFormat, m_saveFiles[m_selected].name);
-                    g_messageBoxWindow->OpenDialog(m_screenSurface, Source, 4, 3, (int)LoadGameDeleteConfirm);
+                    repaint = true;
                     break;
 
                 default:
@@ -369,39 +370,34 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
         {
             int steps = (int)(ShortToFloat(HIWORD(wParam)) * g_wheelStepScale);
             int count = abs(steps);
-            if (count > 0)
+            for (int done = 0; done < count; ++done)
             {
-                int done = 0;
-                while (true)
+                if (steps > 0)
                 {
-                    if (steps > 0)
-                    {
-                        if (m_selected <= 0)
-                            break;
-                        --m_selected;
-                        if (m_selected / m_columns < m_scrollBox->m_scrollPos)
-                            m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos - 1);
-                    }
-                    else
-                    {
-                        if (m_selected >= m_count - 1)
-                            break;
-                        ++m_selected;
-                        if (m_selected / m_columns >= m_scrollBox->m_scrollPos + m_scrollBox->m_pageSize)
-                            m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos + 1);
-                    }
-                    ++done;
-                    if (done >= count)
+                    if (m_selected <= 0)
                         break;
+                    --m_selected;
+                    if (m_selected / m_columns < m_scrollBox->m_scrollPos)
+                        m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos - 1);
+                }
+                else
+                {
+                    if (m_selected >= m_count - 1)
+                        break;
+                    ++m_selected;
+                    if (m_selected / m_columns >= m_scrollBox->m_scrollPos + m_scrollBox->m_pageSize)
+                        m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos + 1);
                 }
             }
-            RenderFiles();
+            repaint = true;
             break;
         }
         default:
             break;
     }
 
+    if (repaint)
+        RenderFiles();
     m_ui2d->ProcessEvent(&point, msg, wParam, lParam);
     return 1;
 }
