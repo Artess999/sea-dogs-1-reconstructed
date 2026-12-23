@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-22). First pass done: **35/35** catalogued
 function rows implemented and matched (`Implemented == function_count`);
 `datacmp` **44 variables / 0 issues**; `verexp` empty; all **4 vtables 100%**;
-PE structural audit clean in the module range. Twenty-five function rows are
-exact and `FORT_CANNON_GUN::Update` is effective 100 (raw 90.74); nine rows
+PE structural audit clean in the module range. Twenty-six function rows are
+exact and `FORT_CANNON_GUN::Update` is effective 100 (raw 90.74); eight rows
 remain below 100% as compiler codegen tie-breaks (register allocation,
 stack-slot colouring, address-form/scheduling and constant reassociation), with
 every reference call, branch, field offset, event and handler present.
@@ -13,12 +13,12 @@ every reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.67%**, Progress **90.67%**, Implemented **100.00% (35 / 35)**; 25 function rows raw 100 + 4 / 4 vtables |
-| exact rows | **25 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; `FORT_CANNON_GUN::Update` effective 100 (raw 90.74); 9 effective-open rows listed below |
+| `reccmp --nolib` | Accuracy **91.24%**, Progress **91.24%**, Implemented **100.00% (35 / 35)**; 26 function rows raw 100 + 4 / 4 vtables |
+| exact rows | **26 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; `FORT_CANNON_GUN::Update` effective 100 (raw 90.74); 8 effective-open rows listed below |
 | `reccmp-datacmp --all --verbose` | **44 variables, 0 issues** (all module globals/strings MATCH, including dead parser format tables and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `FORT_CANNON_BASE` `0x1000a0c0`, `Entity` `0x1000a0ec`, `FORT_CANNON` `0x1000a118`, `FORT_CANNON_GUN` `0x1000a1d4` |
-| `.text` | accepted/analysis **`0x87ce`** (ref `0x87bc`); analysis parity `.text 0x87ce bytes on both sides` (`build_debug_vc6.py --target FORT_CANNON --skip-build`) |
+| `.text` | accepted/analysis **`0x87be`** (ref `0x87bc`); analysis parity `.text 0x87be bytes on both sides` (`build_debug_vc6.py --target FORT_CANNON --skip-build`) |
 | `.rdata` / `.data` | ref virtual `0xb84` / `0x2538`, accepted `0xb74` / `0x2460`, analysis `0xb94` / `0x2460` (debug-directory shift in `.rdata`; module initialized data block byte-identical in `datacmp`, remaining size delta is CRT/library closure) |
 | `.reloc` | ref **`0x98a`**, ours **`0x854`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; fingerprint `LIB-DIFF`: ref-only Rich entry `0x0c1c7b` (product 12 build 7291 x1); count diffs `0x10000` 49/46, `0xa1fe8` 70/63, `0xe1c83` 21/18, `0x131f62` 5/3 |
@@ -87,7 +87,7 @@ markers.
 | 0x10003240 | `FORT_CANNON_GUN::Launch` (node allocate/color/pos) | `?Launch@FORT_CANNON_GUN@@QAEXMMMMMM@Z` | 100 |
 | 0x10003320 | `FORT_CANNON_GUN::Update` (timer/segment move) | `?Update@FORT_CANNON_GUN@@QAEXK@Z` | 100* (raw 90.74) |
 | 0x100033e0 | `FORT_CANNON_DATA::UpdateExperience` (levels/links/bonus) | `?UpdateExperience@FORT_CANNON_DATA@@QAEHH@Z` | 56.73 |
-| 0x10003540 | `FORT_CANNON_DATA::GetSkill` | `?GetSkill@FORT_CANNON_DATA@@QAEHH@Z` | 80.00 |
+| 0x10003540 | `FORT_CANNON_DATA::GetSkill` | `?GetSkill@FORT_CANNON_DATA@@QAEHH@Z` | 100 |
 
 ## Object and data layout
 
@@ -137,7 +137,10 @@ markers.
   (`0x41580000`). `FORT_CANNON_GUN::Launch` assigns the node to `m_node`
   directly from `GetLight` and writes all node fields through `m_node` (no
   local `node` pointer); that source shape reproduces the reference
-  instruction scheduling exactly. The SpawnShot health bitfield uses `char bitShift =
+  instruction scheduling exactly. `FORT_CANNON_DATA::GetSkill`'s negative
+  clamp is `if (result < 0) result = 0; return result;`; the two-return form
+  compiles to `sets cl; dec ecx; and eax,ecx` instead of the reference
+  `sub eax,edx; jns; xor eax,eax`. The SpawnShot health bitfield uses `char bitShift =
   (char)((m_shotCount & 3) << 1)` and `char healthLevel = (char)(~(... >> bitShift) & 3)`,
   which reproduces the reference 8-bit `sar al,cl`/`movsx` path; ApplyDamage
   uses the same `char bitShift = (char)((shotIndex & 3) << 1)` form with
@@ -162,36 +165,33 @@ markers.
    `0xc04` on both sides, but `esi` push/copy-loop scheduling and
    `GetPrivateProfileStringA`/`strncat` argument/register roles differ; every
    `#` split, key extraction, INI lookup and append is present.
-3. **`FORT_CANNON_DATA::GetSkill` 80.00**: same ISLAND residue; signed clamp
-   compiled as `sets cl; dec ecx; and eax,ecx` instead of ref
-   `sub; jns; xor eax,eax`; same 6-link sum and `0x83c/+0x860` offsets.
-4. **`FORT_CANNON::ProcessMessage` 69.18**: typed payload union views
+3. **`FORT_CANNON::ProcessMessage` 69.18**: typed payload union views
    (`FORT_CANNON_PAYLOAD_*`) vs the reference payload-pointer cursor
    (`eax=message+0x10` with `add eax,..` loads) change frame `0x10` vs `0x18`
    and local/register assignment in the 0x200/0x0E arms; all switch arms,
    event/API calls (`a31`, `a35`, `a40`, `a42`, `a46`), payload offsets,
    target-removal copy-then-`id=-1` rule and return values are present.
-5. **`FORT_CANNON::DistributeShots` 52.12**: register/stack colouring: our
+4. **`FORT_CANNON::DistributeShots` 52.12**: register/stack colouring: our
    compiler keeps `data`/this in `edi` and spills `shots`/index into
    different slots; reference keeps `shots` in `ebp`, health pointer in `edi`
    and spills `this`/`m_50`. The byte shift also compiles as `and al,3;
    setne dl` vs ref `test al,3; setne al`; all zero-count, shot-count, rand
    and cell-clear paths are present.
-6. **`FORT_CANNON::FireShot` 61.24**: frame `0x4c` vs `0x44` (one extra local
+5. **`FORT_CANNON::FireShot` 61.24**: frame `0x4c` vs `0x44` (one extra local
    temp slot), local pos/velocity stack copies and FPU schedule differ; the
    compiler reassociates `1.5258789e-5f * 0.1f` into one
    `1.5258789e-6f` multiply (ref keeps two multiplies), and `s0/s1/c0/c1`
    local order/recording differs; every branch, discriminant, clamp, random
    roll, event (`0xBABA`, `0x0E` ballistic/cloud, `0x0E` cannon cloud),
    gun Launch and fgun service call is present.
-7. **`FORT_CANNON::SelectTarget` 45.33**: frame `0x2c` vs `0x28` (one extra
+6. **`FORT_CANNON::SelectTarget` 45.33**: frame `0x2c` vs `0x28` (one extra
    stack temp from `dot`/dist spill colouring), index/register roles and
    address/loop expansion differ; every condition (`m_4A5C`, health, m_50/
    m_1C8, targetCount, 256 cap, entity/logic, m_170 capture, `m_AC & 2`,
    range 225, non-zero, aim cos, height interpolation, candidate predicate,
    score modifiers, min distance/penalty, nearest-4 fallback and final y
    offset) is present and ordered as ref.
-8. **`FORT_CANNON::ApplyDamage` 93.00**: frame `0x34` matches and the stack
+7. **`FORT_CANNON::ApplyDamage` 93.00**: frame `0x34` matches and the stack
     slots line up (including `shotX`/`shotZ`/`launchY`, `velocityX`,
     `velocityZ`, `sinPitch`, `cosPitch` slot reuse). Remaining difference:
     reference keeps `cosPitch` in a stack slot (`fst`/reload around the gun
@@ -204,14 +204,14 @@ markers.
     (`14`, `61610`, `513`, `a46` message strings), falloff math, gun launch
     variants, health-total/shot-count ratio, `m_fort->m_strength`/
     `m_shotHealthBits` and `UpdateExperience` thresholds are present.
-9. **`FORT_CANNON_GUN::Update` 90.74 (effective 100)**: expired arm
+8. **`FORT_CANNON_GUN::Update` 90.74 (effective 100)**: expired arm
     register/push/store ordering differs (reference loads handle into `eax`,
     pushes before `m_timer=0` and loads vtable into `edx`; ours uses
     `edx`/`eax` ordering and stores `m_timer=0` earlier), plus the timer
     local/m_timer store order is reversed; the `fild qword` unsigned-delta
     conversion, local `VEC3 velocity` copy, segment add and `timer*2e-5f`
     all match.
-10. **`FORT_CANNON_DATA::UpdateExperience` 56.73**: register/stack colouring: the
+9. **`FORT_CANNON_DATA::UpdateExperience` 56.73**: register/stack colouring: the
     reference keeps `gained` in `ebp` and spills `sum`/`step` to
     `[esp+0x10]/[esp+0x14]`; ours spills `gained` and keeps `sum` in `ebp`
     (swapping `ebx/ebp` roles and stack slots). The level loop, gained check,
