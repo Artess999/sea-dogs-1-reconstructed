@@ -18,16 +18,18 @@ BLOOD_ITEM::~BLOOD_ITEM()
 void BLOOD_ITEM::Spawn(float *matrix, float *scale, BLOOD_FRAME *frame)
 {
 
-    float positionX = matrix[4] * scale[1] + scale[2] * matrix[8] + matrix[0] * scale[0] + matrix[12];
-    float positionY = matrix[1] * scale[0] + matrix[5] * scale[1] + scale[2] * matrix[9] + matrix[13];
-    float positionZ = matrix[2] * scale[0] + matrix[6] * scale[1] + scale[2] * matrix[10] + matrix[14];
+    float position[3] = {
+        matrix[4] * scale[1] + scale[2] * matrix[8] + matrix[0] * scale[0] + matrix[12],
+        matrix[1] * scale[0] + matrix[5] * scale[1] + scale[2] * matrix[9] + matrix[13],
+        matrix[2] * scale[0] + matrix[6] * scale[1] + scale[2] * matrix[10] + matrix[14],
+    };
 
     for (int vertexIndex = 0; vertexIndex < 32; ++vertexIndex)
     {
         m_vertex[vertexIndex].unk_00 = 0;
-        m_vertex[vertexIndex].x = positionX;
-        m_vertex[vertexIndex].y = positionY;
-        m_vertex[vertexIndex].z = positionZ;
+        float *vertexPos = &m_vertex[vertexIndex].x;
+        for (int axis = 0; axis < 3; ++axis)
+            vertexPos[axis] = position[axis];
         m_vertex[vertexIndex].m_size = 0.005f;
         m_vertex[vertexIndex].m_rotation = 0;
         m_vertex[vertexIndex].color = 0xFFFFFF;

@@ -1,25 +1,26 @@
 # Blood — blood splat entity
 
-Status: **IN PROGRESS** (2026-12-14). First pass done: **19/19** module bodies
+Status: **IN PROGRESS** (2026-12-23). First pass done: **19/19** module bodies
 implemented and matched, `datacmp` 1 variable / 0 issues, `verexp` empty, all
-three vtables 100, PE audit clean in the module range. Sixteen function rows
-are exact; the three open rows are compiler scheduling / x87-operand
-tie-breaks, with no statement, call or handler missing.
+three vtables 100, PE audit clean in the module range. Seventeen function rows
+are effective-matched (`BLOOD_ITEM::Spawn` is 100 effective with only two
+commutative x87 operand swaps, 95.92 raw); the two open rows are compiler
+scheduling / x87-operand tie-breaks, with no statement, call or handler missing.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.47%**, Progress **97.47%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **98.74%**, Progress **98.74%**, Implemented 19/19 |
 | `datacmp --all` | 1 variable, 0 issues (`s_texture = -1`) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | ref `0x4e1c`, ours `0x4e12` (0xa short) |
+| `.text` | ref `0x4e1c`, ours `0x4e22` (0x6 long) |
 | `.rdata` | ref `0x87e`, accepted `0x87e` (equal) |
 | `.data` | ref `0xd38`, ours `0xd38` (equal) |
 | `.reloc` | ref `0x57a`, ours `0x57a` (equal) |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`, target flag `/Ow`; `LIB-DIFF` (ref-only MASM object `0x0c/7291`, see Residues) |
-| analysis parity | `build_debug_vc6.py --skip-build`: `.text` `0x4e12` on both accepted and analysis |
+| analysis parity | `build_debug_vc6.py --skip-build`: `.text` `0x4e22` on both accepted and analysis |
 
 ## Inventory
 
@@ -58,7 +59,7 @@ inventory's 18 module bodies. Two translation units: `BLOOD.cpp` links first
 | 0x100015c0 | `BLOOD_ITEM::BLOOD_ITEM` (13 B) | `??0BLOOD_ITEM@@QAE@XZ` | 100 |
 | 0x100015d0 | BLOOD_ITEM scalar deleting destructor (30 B) | `??_GBLOOD_ITEM@@UAEPAXI@Z` | 100 |
 | 0x100015f0 | `BLOOD_ITEM::~BLOOD_ITEM` (7 B, vptr only) | `??1BLOOD_ITEM@@UAE@XZ` | 100 |
-| 0x10001600 | `BLOOD_ITEM::Spawn` (338 B), fills 32 vertices/velocities | `?Spawn@BLOOD_ITEM@@QAEXPAM0PAUBLOOD_FRAME@@@Z` | 75.90 |
+| 0x10001600 | `BLOOD_ITEM::Spawn` (338 B), fills 32 vertices/velocities | `?Spawn@BLOOD_ITEM@@QAEXPAM0PAUBLOOD_FRAME@@@Z` | 100 effective (95.92 raw) |
 | 0x10001760 | `BLOOD_ITEM::Update` (378 B), fall/blend/draw | `?Update@BLOOD_ITEM@@QAEXPAVSERVICE@@K@Z` | 85.17 |
 
 Vtables: **0x10006098** `BLOOD` (9 slots), **0x100060bc** `Entity` (9 slots),
@@ -136,15 +137,19 @@ Engine frame/target layouts:
 - **`BLOOD_ITEM::BLOOD_ITEM`**: stores its one-slot vtable and sets `m_04 = 1`.
 - **`BLOOD_ITEM::~BLOOD_ITEM`**: stores the BLOOD_ITEM vtable, returns; scalar
   deleting destructor deletes when bit 0 is set.
-- **`BLOOD_ITEM::Spawn`** (`0x10001600`): computes the initial point from the
-  combined matrix and scale vector,
+- **`BLOOD_ITEM::Spawn`** (`0x10001600`): computes the initial point into
+  `float position[3]` from the combined matrix and scale vector,
   `p = mat[0..2]*scale components + mat[12..14]` (terms in the reference's
-  order). For 32 vertices it writes `m_00=0`, `pos=(p)`, `u=0.005f`, `m_14=0`,
-  `color=0xFFFFFF`, `m_1C=0`; then four `rand()` calls give
-  `rnd = rand()*(1.5f/32767.0f)+0.5f`,
+  order). For 32 vertices it writes `m_00=0`, copies `position[0..2]` into the
+  vertex x/y/z through a 3-axis loop (`float *vertexPos = &m_vertex[i].x`),
+  `u=0.005f`, `m_14=0`, `color=0xFFFFFF`, `m_1C=0`; then four `rand()` calls
+  give `rnd = rand()*(1.5f/32767.0f)+0.5f`,
   `vel.x = (rand()*(1.4f/32767.0f)+0.3f)*rnd*mat[8]`,
   `vel.y = (rand()*(0.6f/32767.0f)+0.7f)*mat[9]*rnd`,
   `vel.z = (rand()*(1.4f/32767.0f)+0.3f)*mat[10]*rnd`. Ends with `m_04 = 0`.
+  The position array gives the reference frame layout (temp `+0x10`, `this`
+  `+0x14`, position `+0x18..+0x20`) and the 3-axis copy gives the reference
+  reload/store schedule (`mov ecx,[px]; mov edx,[py]; mov eax,esi; ...`).
 - **`BLOOD_ITEM::Update`** (`0x10001760`): `void`; returns early if `m_free`
   is set. Otherwise lazily loads `"blood.tf"` through `service->LoadTextureResource`
   into the static `s_texture` (starts -1), computes
@@ -195,12 +200,14 @@ the rest of the module's rows are unchanged. `~BLOOD` went 31.88 -> 100 and
    `count` at `[P+0x18]`). No statement, call, handler or x87 operation is
    missing; both remaining differences are VC6 scheduler/frame-layout
    tie-breaks.
-2. **`BLOOD_ITEM::Spawn` 75.90 (current report).** All constants, four `rand()` calls, record
-   stores, velocity formulas, loop count and final `m_free = 0` are present. The
-   local stack-slot order differs (reference `rand` temp, spilled `this`,
-   `px`, `py`, `pz` from low to high; ours `px`, `py`, `pz`, temp, spill), and
-   the compiler commutes two of the `py`/`pz` products (`mat9*scale2` and
-   `mat10*scale2`). Instruction-selection/frame-layout tie-break only.
+2. **`BLOOD_ITEM::Spawn` 100 effective / 95.92 raw (current report).** All
+   constants, four `rand()` calls, record stores, velocity formulas, loop count
+   and final `m_free = 0` are present; the frame layout, reload/store schedule
+   and epilogue now match the reference. The only raw difference left is two
+   commutative `fmul` operand swaps (`scale[2] * matrix[9]` and
+   `scale[2] * matrix[10]`: the reference emits `fld [eax+8]; fmul [edi+0x24]`,
+   ours emits `fld [edi+0x24]; fmul [eax+8]`, and likewise at `+0x28`).
+   reccmp treats those as behavior-identical, so the row is effective 100.
 3. **`BLOOD_ITEM::Update` 85.17 (current report).** All velocity, fall, flag, shade clamp,
    colour and service calls are present, and the `void` signature/0x0C frame
    match the reference. The reference stores the velocity update with
@@ -209,8 +216,8 @@ the rest of the module's rows are unchanged. `~BLOOD` went 31.88 -> 100 and
    velocity on the x87 stack) and uses different spill slots/vertex base
    (`[esp+0x10]`/`[esp+0x14]` vs `[esp+0x14]`/`[esp+0x18]`, EDI base y vs z).
    FPU scheduling and induction-pointer tie-break only.
-4. **Sections / Rich header.** `.text` is `0x4e12` against `0x4e1c` (0xa
-   short; the CRT closure differs), while `.rdata` (`0x87e`), `.data` (`0xd38`)
+4. **Sections / Rich header.** `.text` is `0x4e22` against `0x4e1c` (0x6
+   longer; the CRT closure differs), while `.rdata` (`0x87e`), `.data` (`0xd38`)
    and `.reloc` (`0x57a`) match exactly. Rich is `LIB-DIFF`: module objects
    match (`0x0b/8447` x2), and the reference carries one MASM object
    (`0x0c/7291`) that our link does not pull. Dead CRT closure only; all 19
