@@ -2,6 +2,7 @@
 #define _ANIMAL_H_
 
 #include "d_types.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -20,33 +21,6 @@ struct ANIMAL_MESSAGE_0E
 // the orientation triple at +0x14C), then the swim clock and drift fields at
 // +0x158..+0x1B3 and the api/service pair at +0x1B4..+0x1BF. The factory is
 // the argument form: ?CreateEntity@@YAPAVEntity@@PAD@Z.
-struct ANIMAL_VEC3
-{
-    ANIMAL_VEC3()
-    {
-    }
-
-    ANIMAL_VEC3(float xValue, float yValue, float zValue)
-    {
-        x = xValue;
-        y = yValue;
-        z = zValue;
-    }
-
-    union
-    {
-        struct
-        {
-            float x;
-            float y;
-            float z;
-        };
-
-        float asFloat[3];
-        dword asDword[3];
-    };
-};
-
 // SERVICE slot 1 spawns the "seal" decal from the origin the message pass
 // stores at +0xB4; the reference passes a copy of the vector by pointer.
 
@@ -59,7 +33,7 @@ public:
     virtual long Realize(dword, long);
     virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(dword posX, dword posY, dword posZ, dword angleX, dword angleY, dword angleZ);
+    virtual dword SetAllValues(float posX, float posY, float posZ, float angleX, float angleY, float angleZ);
 
     dword m_id;           // +0x004
     dword unk_08;         // +0x008
@@ -83,8 +57,8 @@ public:
     float m_radius;          // +0x134
     dword unk_138;           // +0x138
     dword unk_13C;           // +0x13C
-    ANIMAL_VEC3 m_pos;    // +0x140 .. +0x14B
-    ANIMAL_VEC3 m_angle;  // +0x14C .. +0x157 (y is the swim heading)
+    CVECTOR m_pos;           // +0x140 .. +0x14B
+    CVECTOR m_angle;         // +0x14C .. +0x157 (y is the swim heading)
 };
 
 class ANIMAL : public ANIMAL_BASE

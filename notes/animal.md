@@ -42,7 +42,7 @@ module body.
 | 0x10001080 | `xor eax,eax; ret 0Ch` | `?ProcessMessage@Entity@@UAEKKKK@Z` | 100 |
 | 0x10001090 | deleting destructor (all three tables) | `??_GANIMAL@@UAEPAXI@Z` / `??_GEntity` | 100 |
 | 0x100010b0 | `m_flags = 0x10`, return 1 | `?Init@ANIMAL_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | six dwords into `+0x140` | `?SetAllValues@ANIMAL_BASE@@UAEKKKKKKK@Z` | 100 |
+| 0x100010c0 | six float stores into `+0x140` | `?SetAllValues@ANIMAL_BASE@@UAEKMMMMMM@Z` | 100 |
 | 0x10001110 | `m_pos[index] = value` | `?SetValue@ANIMAL_BASE@@UAEKKM@Z` | 100 |
 | 0x10001130 | `xor eax,eax; ret 4` | `?Execute@ANIMAL_BASE@@UAEKK@Z` (ICF survivor) | 100 |
 | 0x10001140 | `mov eax,1; ret 8` | `?Realize@ANIMAL_BASE@@UAEJKJ@Z` | 100 |
@@ -60,6 +60,9 @@ body and ICF folds all three copies (they differ only in the vtable relocation,
 which VC6's ICF ignores).
 
 ## Contract facts
+- **Vector fields and locals use the original common `CVECTOR`**
+  (`COMMON_H/cvector.h`); `ANIMAL_BASE::SetAllValues` takes six floats and
+  stores x/y/z directly, and `SetValue` indexes `v[3]`.
 
 - **The export takes `char *`** (`?CreateEntity@@YAPAVEntity@@PAD@Z`), the TOUCH
   shape, but the body ignores the argument.

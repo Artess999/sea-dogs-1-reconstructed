@@ -19,20 +19,20 @@ dword ANIMAL_BASE::Init(void *api)
     return 1;
 }
 
-dword ANIMAL_BASE::SetAllValues(dword posX, dword posY, dword posZ, dword angleX, dword angleY, dword angleZ)
+dword ANIMAL_BASE::SetAllValues(float posX, float posY, float posZ, float angleX, float angleY, float angleZ)
 {
-    m_pos.asDword[0] = posX;
-    m_pos.asDword[1] = posY;
-    m_pos.asDword[2] = posZ;
-    m_angle.asDword[0] = angleX;
-    m_angle.asDword[1] = angleY;
-    m_angle.asDword[2] = angleZ;
+    m_pos.x = posX;
+    m_pos.y = posY;
+    m_pos.z = posZ;
+    m_angle.x = angleX;
+    m_angle.y = angleY;
+    m_angle.z = angleZ;
     return 1;
 }
 
 dword ANIMAL_BASE::SetValue(dword index, float value)
 {
-    m_pos.asFloat[index] = value;
+    m_pos.v[index] = value;
     return 1;
 }
 
@@ -124,10 +124,10 @@ dword ANIMAL::Execute(dword delta)
 
     if ((rand() & 0xFFF) == 0xFFF)
     {
-        ANIMAL_VEC3 spawnOrigin(m_spawnOrigin[0], m_spawnOrigin[1], m_spawnOrigin[2]);
-        ANIMAL_VEC3 spawnPosition = spawnOrigin;
+        CVECTOR spawnOrigin(m_spawnOrigin[0], m_spawnOrigin[1], m_spawnOrigin[2]);
+        CVECTOR spawnPosition = spawnOrigin;
 
-        m_secondaryService->PlaySoundByName("seal", (dword)spawnPosition.asFloat, 0);
+        m_secondaryService->PlaySoundByName("seal", (dword)spawnPosition.v, 0);
     }
 
     m_driftTimer += delta;
