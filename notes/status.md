@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **87.75%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **87.86%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **87.75%**, Progress **87.75%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 163 rows raw 100%, 78 rows below 100% |
+| `reccmp --nolib` | Accuracy **87.86%**, Progress **87.86%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 164 rows raw 100%, 77 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -313,6 +313,20 @@ Catalogue/name decisions checked against the reference PE and PDB:
   loop unhoisted/un-strength-reduced (reloading `m_active` each iteration) as in
   the reference. `datacmp` remains 1078 variables / 0 issues, `verexp` empty,
   12 vtables 100%.
+- **CSChest::ButtonCallback (0x10007B60) closure and REA recheck (2026-12-23):**
+  row is now `100%`. REA IDA body confirms the full body: button state save/reset
+  (`m_dragStep`/`m_result`), `BlitImageAuto` of the current button surface, the
+  `clicked || count` guard, the `m_id` switch (exit/panel switches, 6/7
+  `ProcessMessage(256, 38/40, 0)` loops, 8/9 edit top-line scroll and update)
+  and the `m_redraw = 1` store, plus both EH catch handlers. The only residual
+  was switch-block layout: VC6 emits case blocks in source order, and the
+  reference block order is `6,7,0,2,1,3,5,8,9`; reordering the case labels to
+  that order reproduces the jump table and all branch offsets exactly. The
+  canonical `"void CSChest::ButtonCallback(CButton *b, char *Temp)"` string
+  anchors the method and parameter names (`b`/`Temp`), and no semantic names
+  conflict with reference strings. `datacmp` remains 1078 variables / 0 issues,
+  `verexp` empty, `.text` parity `0x1b30a`; reccmp `--nolib` Accuracy/Progress
+  **87.86%**.
 - **CSChest::ProcessMessage (0x100079B0) closure and REA recheck (2026-12-23):**
   row is now `100%`. REA IDA/Ghidra bodies confirm the combined
   `iMsg == 256 || iMsg == 522` guard, the 0x20A wheel loop (`short delta =

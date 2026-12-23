@@ -505,21 +505,6 @@ void __fastcall CSChest::ButtonCallback(CButton *b, char *Temp)
         {
             switch (b->m_id)
             {
-                case 0:
-                    STATUS_SwitchScreen(10);
-                    break;
-                case 1:
-                    STATUS_SwitchScreen(0);
-                    break;
-                case 2:
-                    STATUS_SwitchScreen(1);
-                    break;
-                case 3:
-                    STATUS_SwitchScreen(2);
-                    break;
-                case 5:
-                    STATUS_SwitchScreen(4);
-                    break;
                 case 6:
                 {
                     for (int i = 0; i < count; ++i)
@@ -532,6 +517,21 @@ void __fastcall CSChest::ButtonCallback(CButton *b, char *Temp)
                         self->ProcessMessage(256, 40, 0);
                     break;
                 }
+                case 0:
+                    STATUS_SwitchScreen(10);
+                    break;
+                case 2:
+                    STATUS_SwitchScreen(1);
+                    break;
+                case 1:
+                    STATUS_SwitchScreen(0);
+                    break;
+                case 3:
+                    STATUS_SwitchScreen(2);
+                    break;
+                case 5:
+                    STATUS_SwitchScreen(4);
+                    break;
                 case 8:
                     if (count)
                     {
