@@ -171,9 +171,8 @@ dword FontTextureCache::SetCurrentPageAux(dword value)
     if (index < 0 || index >= 0x100)
         return (dword)index;
     FontTexturePage *page = m_pages[index];
-    if (!page)
-        return 0;
-    page->m_unk_3C = value;
+    if (page)
+        page->m_unk_3C = value;
     return (dword)page;
 }
 
