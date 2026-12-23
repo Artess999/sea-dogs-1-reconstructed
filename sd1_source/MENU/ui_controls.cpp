@@ -727,57 +727,55 @@ int MenuTextPanel::Process(POINT *pt, int event, int wParam, int lParam)
 }
 
 // 0x1000EE30
-const char *__fastcall FindLayoutToken(const char *input, const char *needle)
+const char *__fastcall FindLayoutToken(const char *text, const char *needle)
 {
-    if (input && needle && strlen(input))
+    const char *cursor = text;
+    const char *needleStart;
+    int textLength;
+    int needleLength;
+    int scanPos;
+    int scanLength;
+    if (!text || !needle)
+        goto fail;
+    needleStart = needle;
+    if (!strlen(text))
+        goto fail;
+    textLength = (int)strlen(text);
+    needleLength = (int)strlen(needle);
+    scanPos = 0;
+    if (textLength > 0)
     {
-        const char *text = input;
-        const char *tokenStart = needle;
-        int scanLimit = (int)strlen(input);
-        int tokenLen = (int)strlen(needle);
-        int scanned = 0;
-        if (scanLimit > 0)
+        scanLength = textLength;
+        do
         {
-            do
+            const char *matchStart = cursor;
+            if (*cursor == *needle)
             {
-                const char *start = text;
-                if (*text == *needle)
+                int matchedLength = 0;
+                if (needleLength <= 0)
+                    goto found;
+                while (1)
                 {
-                    int matched = 0;
-                    if (tokenLen <= 0)
+                    if (*cursor++ != *needle++)
+                        break;
+                    if (++matchedLength >= needleLength)
                         goto found;
-                    while (1)
-                    {
-                        char tokenChar = *needle;
-                        char textChar = *text;
-                        ++needle;
-                        ++text;
-                        if (textChar != tokenChar)
-                            break;
-                        if (++matched >= tokenLen)
-                            goto found;
-                    }
-                    needle = tokenStart;
-                    text = start;
                 }
-                ++text;
-                ++scanned;
-            } while (scanned < scanLimit);
-            return 0;
-        }
-        if (scanLimit == 0)
-            return 0;
-found:
-        if (*text == ' ')
-        {
-            char c;
-            do
-            {
-                c = *++text;
-            } while (c == ' ');
-        }
-        return text;
+                needle = needleStart;
+                cursor = matchStart;
+            }
+            ++cursor;
+            ++scanPos;
+        } while (scanPos < textLength);
+        goto fail;
     }
+    if (scanLength == 0)
+        goto fail;
+found:
+    while (*cursor == ' ')
+        ++cursor;
+    return cursor;
+fail:
     return 0;
 }
 
