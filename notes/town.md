@@ -527,3 +527,29 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   **87.10% / 87.10%**, Implemented 210/210, perfect function rows 133/210,
   `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%, `verexp`
   empty, annotation lint clean.
+
+## TWN_UI_MANAGER::UiMouseMove exact match (2026-12-23)
+
+- REA IDA disassembly `0x10011da0` (202 bytes, `0x10011da0..0x10011e67`)
+  and Ghidra pseudocode confirm the shared UI-manager body: return 1 when
+  `count <= 0`; read the cursor (`TWN_GetCursor` at `0x10011190`); scan
+  `widgets[target]` for the first whose offset `m_screenRect` contains the
+  cursor or whose `m_modal` is set; set `target = -1` when the scan
+  exhausts the list; override with `active` when non-negative, then with
+  `pressed` when `active < 0 && pressed >= 0`; forward `delta` to the
+  selected widget's `MouseMove` virtual slot (`+0x14`) and return 1.
+- The reference keeps the scan as a pretest/bottom-test loop with the
+  `target >= count` check at the top and the two active/pressed overrides as
+  independent `if` statements (duplicated branch stores). Rewriting the
+  `for (target = 0; ...)` plus post-loop `if (target >= count)` /
+  `else if` form in `e_2d.cpp` to the bounded `for (;;)` shape with
+  `if (target >= count) { target = -1; break; }` and two independent `if`s
+  reproduces the reference CFG, register assignment and epilogue.
+- `TWN_UI_MANAGER::UiMouseMove` is now **100.00%**; re-measured TOWN
+  Accuracy/Progress **87.18% / 87.18%**, Implemented 210/210, `.text` parity
+  `0x1865a`, `datacmp` 860 variables / 0 issues, 10/10 vtables 100%.
+- Naming recheck: the canonical decorated symbol
+  `?UiMouseMove@TWN_UI_MANAGER@@QAEHH@Z` confirms
+  `int __thiscall TWN_UI_MANAGER::UiMouseMove(int)`. No reference DLL/REA
+  string mentions `UiMouseMove` or `delta`, so the semantic parameter name
+  is retained (same conclusion as the MAP and RANSACK rows).
