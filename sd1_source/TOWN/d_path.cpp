@@ -426,33 +426,35 @@ void TWN_PATH::GetIntList(const char *app, const char *key, int *out, int traili
     ResolveApp(app, m_value);
     unsigned int outCount = 0;
     expanded[0] = 0;
-    if (m_value)
+    char *value = m_value;
+    if (value)
     {
         unsigned int in = 0;
-        if (strlen(m_value) + 1 != 0)
+        if (strlen(value) + 1 != 0)
         {
             do
             {
-                char c = m_value[in];
+                char c = value[in];
                 if (c == '$')
                 {
                     strcat(expanded, m_language);
                     outCount = (unsigned int)strlen(expanded);
+                    expanded[outCount] = 0;
                 }
                 else
                 {
                     expanded[outCount++] = c;
+                    expanded[outCount] = 0;
                 }
-                expanded[outCount] = 0;
                 ++in;
             } while (in < strlen(m_value) + 1);
         }
         strcpy(m_value, expanded);
     }
-    int left = 0;
-    int top = 0;
-    int width = 0;
-    int height = 0;
+    int left;
+    int top;
+    int width;
+    int height;
     // The reference uses the fourth stack argument as the %s destination
     // pointer (callers pass 0 when no trailing token is expected).
     char *trailing = (char *)trailingDest;

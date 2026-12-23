@@ -1029,3 +1029,22 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `void __fastcall TWN_WindowButtonNotify(TWN_BUTTON *, TWN_WINDOW *)`. No
   reference TOWN DLL/REA string mentions `TWN_WindowButtonNotify`; the semantic
   parameter names are retained.
+
+## `TWN_PATH::GetIntList` exact match (2026-12-23)
+
+- REA IDA disassembly `0x1000f4a0` (339 bytes) confirms the reconstruction is
+  functionally identical; the 70.36% row was source-shape residue in the
+  inlined `strcat`/terminator loop and the `sscanf` locals.
+- Zeroing `expanded[outCount]` inside each branch (as in
+  `ReadKey`/`GetKey`/`GetRectKey`) restores the reference `in` spill and
+  `strcat`/terminator register roles, and dropping the `= 0` initializers from
+  `left`/`top`/`width`/`height` removes the four extra zero stores.
+- Reading through a local `char *value = m_value` alias restores the reference
+  `[edx+ebx]` SIB operand order for `value[in]` (the member-array form emitted
+  `[ebx+edx]`).
+- `TWN_PATH::GetIntList` is now **100.00%** and drops out of the method queue;
+  re-measured TOWN Accuracy/Progress **89.83% / 89.83%**, Implemented 210/210.
+- Naming recheck: decorated symbol `?GetIntList@TWN_PATH@@QAEXPBD0PAHH@Z`
+  confirms `void __thiscall TWN_PATH::GetIntList(const char *, const char *,
+  int *, int)`. No reference TOWN DLL string mentions `GetIntList`; the
+  canonical name and parameter roles are retained.
