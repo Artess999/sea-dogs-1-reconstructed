@@ -639,3 +639,40 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `RansackCreateText (0x100035f0) is 100.00% similar to the original`,
 Accuracy **89.34%**, Progress **89.34%**, Implemented **196 / 196**, datacmp
 712 variables / 0 issues.
+
+## RansackEditBox::UpdateScrollBar functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x1000DEB0` (278 bytes) and the reconstructed source are
+functionally identical: take the rectangle height and scroll range, derive the
+thumb size from `(height - 40) * pageSize / range` (using `1` when the range is
+zero), clamp the thumb size to a minimum of `1` and a maximum of `height - 40`,
+then compute the thumb position from the scroll offset over the remaining track
+(`range - pageSize`, or `1`) and call `SetActive(range >= pageSize)`. The row
+is now **100.00%** (was 82.93%).
+
+The remaining differences were source-shape details:
+
+- Compute `top` and `height` before the range/start declarations; this lets VC6
+  emit the reference's `mov [esp+0x1c], eax` store between the height and range
+  `fild` conversions.
+- Do not keep an explicit `int range` local: using
+  `(m_scrollMax - m_scrollMin)` directly in the `rangeF` conversion and in
+  `SetActive(...)` makes the optimizer keep the minimum in `EDI` and the
+  computed range in `EBX`, matching the reference register assignment (same
+  repeated-expression form as `RansackEditBox::SetScrollPos`).
+- Do not keep an explicit `float avail` local: inlining `height - 40.0f` in the
+  clamp comparison and assignment makes the compiler spill that CSE temporary
+  at `[esp+0x10]` while `rangeF` occupies `[esp+0x14]`, matching the reference
+  stack slots.
+
+Naming recheck: the canonical decorated symbol
+`?UpdateScrollBar@RansackEditBox@@QAEXXZ` confirms `void __thiscall ()`. No
+reference DLL string contains `UpdateScrollBar` or the local names, so the
+semantic `top`, `height`, `start`, `rangeF`, `denom`, `page`, `pageF`, `thumb`,
+`track`, `scrollRange` and `pos` names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1563a bytes on both sides`; reccmp reports
+`RansackEditBox::UpdateScrollBar (0x1000deb0) is 100.00% similar to the original`,
+Accuracy **89.43%**, Progress **89.43%**, Implemented **196 / 196**, datacmp
+712 variables / 0 issues.

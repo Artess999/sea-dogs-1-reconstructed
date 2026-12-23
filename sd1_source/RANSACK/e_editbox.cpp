@@ -29,28 +29,26 @@ int RansackEditBox::Setup(int id, RECT *rc, int pageSize, int callback, int user
 
 void RansackEditBox::UpdateScrollBar()
 {
-    int range = m_scrollMax - m_scrollMin;
-    int start = m_scrollMin;
     int top = m_rect.top;
     float height = (float)(m_rect.bottom - top);
-    float rangeF = (float)range;
+    int start = m_scrollMin;
+    float rangeF = (float)(m_scrollMax - m_scrollMin);
     float denom = (rangeF != 0.0f) ? rangeF : 1.0f;
     int page = m_pageSize;
     float pageF = (float)page;
-    float avail = height - 40.0f;
     int thumb = (int)((height - 40.0f) * pageF / denom);
     m_thumbSize = thumb;
     if (m_thumbSize < 0)
         m_thumbSize = 1;
-    if ((float)m_thumbSize > avail)
-        m_thumbSize = (int)avail;
+    if ((float)m_thumbSize > height - 40.0f)
+        m_thumbSize = (int)(height - 40.0f);
     float track = height - (float)m_thumbSize - 40.0f;
     float scrollRange = rangeF - pageF;
     if (scrollRange == 0.0f)
         scrollRange = 1.0f;
     int pos = (int)((float)(m_scrollPos - start) * track / scrollRange + (float)top);
     m_thumbPos = pos;
-    SetActive(range >= page);
+    SetActive(m_scrollMax - m_scrollMin >= page);
 }
 
 void RansackEditBox::SetPageSize(int pageSize)
