@@ -621,12 +621,24 @@ use `flags = 0x0F` with `flags | 0x10` for the two island buttons, and
 markers `g_screenRect` (`0x10020760`) and `g_cursorRects[8]` (`0x10055798`).
 The row now reads 99.09%; the only remaining 4 diffs are x87 commutative
 operand order (`fild`/`fimul` and `fld`/`fmul` pairs at `0x10002635`,
-`0x10002658`, `0x1000267b`, `0x1000269b`): VC6 `/Og` canonicalizes the
-operand order from symbol identity rather than source order, while the clean
-source order would need an artificial `+ 0.0f`/`* 1.0f` to flip it, so the
-clean form is kept under the matching rules. Naming recheck: the reference
-trace string `g_logInit` reads `"void CMainMap::Init()"` and the canonical
-decorated symbol is `?Init@CMainMap@@UAEXXZ`, confirming `void __thiscall
-CMainMap::Init(void)`; no parameter names exist and all locals keep semantic
-names. MAP now measures Accuracy 82.18%, Progress 81.36%, Implemented 197/199,
+`0x10002658`, `0x1000267b`, `0x1000269b`). Compiler-source recheck
+(2026-12-23): `c2/ir/compute_tree_cost_and_sort.c` sorts commutative
+operands by `pack_expression_cost` rank; for float globals (operand kind 2)
+the leaf hash is `((id << 5) >> 16) ^ ((id & 0x7ff) << 5)` over the C2
+symbol id. C2 assigns those ids per function in first-reference reader order
+from 32-slot `symbol_chunk_new` chunks (`symbol_pools_reset` preallocates
+pools A-D), so the order is a symbol-id hash tie-break, not source order.
+Source operand swaps, parenthesization/association, explicit cast variants,
+local declaration order and `/Og` sub-flag variants all keep the same four
+reversals while preserving the reference instruction stream. With only `/Od`
+(no `/Og`) the emitted order matches the reference source order, but the
+whole body loses the reference's `/Og` register/frame allocation (2113 vs
+1868 listing lines), so that is not a usable module configuration. No clean
+source change was found that keeps the reference body and flips all four
+pairs without artificial expressions; the clean form is kept under the
+matching rules. Naming recheck: the reference trace string `g_logInit` reads
+`"void CMainMap::Init()"` and the canonical decorated symbol is
+`?Init@CMainMap@@UAEXXZ`, confirming `void __thiscall CMainMap::Init(void)`;
+no parameter names exist and all locals keep semantic names. Final measured
+state after recheck: Accuracy 82.30%, Progress 81.47%, Implemented 197/199;
 `datacmp` 0 issues (698 variables).
