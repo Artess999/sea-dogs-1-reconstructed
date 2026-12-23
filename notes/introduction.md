@@ -1,11 +1,11 @@
 # INTRODUCTION - first-pass reconstruction
 
-Status: **IN PROGRESS** (2026-12-22). All module bodies are implemented and
+Status: **IN PROGRESS** (2026-12-23). All module bodies are implemented and
 matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
 `.text` accepted == analysis (`0xc070`). `reccmp --nolib` reports Accuracy
-**91.06%**, Progress **91.06%**; **62 of 81** function rows are
+**91.22%**, Progress **91.22%**; **62 of 81** function rows are
 effective-exact (61 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
 effective 100%), the remaining 19 rows are compiler register/scheduling/FP
 tie-breaks (no missing statements, handlers or bodies).
@@ -14,7 +14,7 @@ tie-breaks (no missing statements, handlers or bodies).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.06%**, Progress **91.06%**, Implemented **81/81** (62 effective-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **91.22%**, Progress **91.22%**, Implemented **81/81** (62 effective-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -127,9 +127,17 @@ All 81 module bodies are implemented and matched. The 20 non-exact rows:
 - `LoadConfig` 70.69% - stack frame 4 bytes larger from local temp layout.
 - `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36%, `ClipBlit` 70.53%,
   `LoadRecord` 72.02%, `Execute` 72.28%, `ProcessMessage(dword,dword,dword)`
-  74.07%, `HandleKey` 74.27%, `InputChar` 76.19% - minor
+  74.07%, `HandleKey` 74.27% - minor
   instruction scheduling / register allocation / stack-slot differences; all
   calls, branches, field offsets and data references match the reference.
+- `InputChar` 89.51% - the reference lowers the printable-range predicate as a
+  branch (`cmp ebx,7Fh; jae; mov eax,1`), while the same VC6 build emits the
+  branchless `sbb/neg` sequence for `result = ch < 0x7F`; this also changes the
+  register allocation of the zero constant and the mode-2 early-exit block
+  layout. The clean single-return `goto done` form matches calls, field
+  offsets, insertion loop and data references; forcing the branchy predicate
+  with `if (ch > 0x1F && ch < 0x7F) result = 1;` changes register allocation to
+  spill `ch` and the mode value and drops the score to 52.41%.
 - `Init` `0x10001110` is exact (100%): the four face inits use the file-static
   `__inline InitFace` helper (same assignment order `x,y,u,a,b,v,color,back`
   as `TARGET::SetupFace`), `memcpy` copies face 0 to face 4, and the client
