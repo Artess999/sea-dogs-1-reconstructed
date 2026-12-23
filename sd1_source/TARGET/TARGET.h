@@ -24,7 +24,7 @@ struct TARGET_QUAD
 {
     TEXTURED_FACE face[6];  // +0x00 .. +0xBF
 
-    void Setup(float left, float right, float bottom, float top);
+    void Setup(RECT_F rect);
 };
 
 void __fastcall SetupFace(TEXTURED_FACE *face, int color, float x, float y, float u, float v, float a, float b,

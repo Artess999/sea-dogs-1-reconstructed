@@ -1,48 +1,44 @@
 # TARGET - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-22). First pass `0dd3fc6`:
-**91.90%**, 56/56 implemented, 39 exact rows. Second pass: **98.33%**, 50/56
-function rows exact, 4/4 vtables exact, 6 open rows. Third pass: **98.43%**,
-52/56 function rows exact, 4/4 vtables exact (closed `TARGET_MATRIX::Build`
-and `TARGET_PATH::TARGET_PATH`), 4 open rows. Current: **99.05%**, **53 / 56**
-function rows exact, 4/4 vtables exact, 3 open rows (`ResolveIni` 0.8345,
-`Realize` 0.6838, `UpdateGeometry` 0.9518); `TARGET::Init` is closed at
-**100.00%**. `datacmp` **205 variables / 0 issues**; `verexp` empty; all
+Status: **IN PROGRESS**. Current: **99.24%**, **53 / 56** function rows exact,
+4/4 vtables exact, 3 open rows (`ResolveIni` 0.8345, `UpdateGeometry` 0.9518,
+`Realize` 0.7875); `TARGET::Init` and `TARGET_QUAD::Setup` are closed at
+**100.00%**. `datacmp` **203 variables / 0 issues**; `verexp` empty; all
 **4 vtables 100%**; module range clean except the documented embedded
-`TARGET::f4` jump table byte.
+`TARGET::Realize` jump-table byte.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.05%**, Progress **99.05%**, Implemented **100.00% (56 / 56)** |
+| `reccmp --nolib` | Accuracy **99.24%**, Progress **99.24%**, Implemented **100.00% (56 / 56)** |
 | exact rows | **53 / 56** function rows raw 1.0 + **4 / 4** vtables 100.00%; 3 open rows listed below |
-| `reccmp-datacmp --all --verbose` | **205 variables, 0 issues** (all 16 path/format globals, 181 module strings, `Default`, `g_targetData` and 7 BSS globals MATCH; the former `g_slash` is now a `STRING` marker at `0x1000e040`) |
+| `reccmp-datacmp --all --verbose` | **203 variables, 0 issues** (the two `" "` separators are `STRING` markers at `0x1000e998`/`0x1000e99c`, no longer named `GLOBAL`s) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `TARGET_BASE` `0x1000d0d0`, `Entity` `0x1000d0fc`, `IDF` `0x1000d128`, `TARGET` `0x1000d134` |
-| `.text` | ref **`0xb2fc`**, accepted/analysis **`0xb2e0`** (`-0x1c`; analysis parity equal) |
+| `.text` | ref **`0xb2fc`**, accepted/analysis **`0xb2f0`** (`-0xc`; analysis parity equal) |
 | `.rdata` | ref **`0xaaf`**, accepted **`0xaaf`** equal; analysis **`0xacf`** (debug-directory shift) |
-| `.data` | ref virtual **`0x366d8`**, accepted/analysis **`0x365d8`** (`-0x100`; module initialized data/strings match by name, remaining difference is CRT/library closure) |
-| `.reloc` | ref **`0xe10`**, ours **`0xcec`** |
+| `.data` | ref virtual **`0x366d8`**, accepted/analysis **`0x365f8`** (`-0xe0`; module initialized data/strings match by name, remaining difference is CRT/library closure) |
+| `.reloc` | ref **`0xe10`**, ours **`0xcf0`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x8 = all eight reference module objects); Rich **`LIB-DIFF`** (ref-only `0x0c1c7b` product 12 build 7291 x2; count diffs `0x10000` 53/51, `0xa1fe8` 81/76) |
 | target row | `tools/recon/targets.json`: `libs` `[]`, cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`. `/Ob2` keeps the IDF scalar deleting destructor inlined; `/Ow` schedules the loaders/init and closes `IDF::LoadIndex` 97.44 -> 100.00 |
-| analysis parity | `.text 0xb2e0 bytes on both sides` (`build_debug_vc6.py --target TARGET --skip-build`) |
-| structure audit | module range `0x10001000..0x10005130`: spans are padding/data except `0x10004fcf` size 1 inside the embedded `TARGET::f4` switch jump table (non-game-code table, see below); `structure_only_strong: 0`, `structure_only_outside` 3 weak starts (`0x10004fac` table, `0x100064dd`, `0x1000aa07` CRT/library); `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)`, 3 outside-IDA starts (0 strong), Ghidra 193 procedures / 193 same-start / 34 IDA-only / 0 Ghidra-only |
+| analysis parity | `.text 0xb2f0 bytes on both sides` (`tools\reccmp\build_debug_vc6.py --target TARGET --skip-build`) |
+| structure audit | module range `0x10001000..0x10005130`: spans are padding/data except `0x10004fcf` size 1 inside the embedded `TARGET::Realize` switch jump table (non-game-code table, see below); `structure_only_strong: 0`, `structure_only_outside` 3 weak starts (`0x10004fac` table, `0x100064dd`, `0x1000aa07` CRT/library); `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)`, 3 outside-IDA starts (0 strong), Ghidra 193 procedures / 193 same-start / 34 IDA-only / 0 Ghidra-only |
 
 ## Inventory and catalogue
 
 `python tools\recon\ref_inventory.py --target TARGET`: **227** bodies,
 **53 module**, **170 library**, **4 unknown**; export `0x10003630` is
 `?CreateEntity@@YAPAVEntity@@PAD@Z`. The catalogue has **56 FUNCTION**
-markers, **171 LIBRARY** markers, **206 GLOBAL** markers and **4 VTABLE**
-markers; `--check-catalogue` reports `module bodies: 53, marked: 227` with no
-missing module body and an empty non-module review list. `annotations_lint.py
---strict` passes.
+markers, **171 LIBRARY** markers, **203 GLOBAL** markers, **3 STRING** markers
+and **4 VTABLE** markers; `--check-catalogue` reports `module bodies: 53,
+marked: 227` with no missing module body and the same four documented
+unknown-body review rows. `annotations_lint.py --strict` passes.
 
-All 181 module strings and the 16 path/dead-format globals are defined in
-`d_strings.cpp` / `b_path.cpp` in reference address order. All 206 compared
-globals (16 path/dead-format globals, 181 module strings, `Default`,
-`g_targetData` and the 7 BSS texture/alignment globals) compare MATCH.
+The module strings and the 16 path/dead-format globals are defined in
+`d_strings.cpp` / `b_path.cpp` in reference address order; the two `" "`
+separator literals are emitted from `g_ui.cpp` and are marked `STRING` at
+`0x1000e998`/`0x1000e99c`. All 203 compared globals compare MATCH.
 `TEXTURED_FACE` uses the reference layout x/y/u/v, color(+0x10), back(+0x14),
 a(+0x18), b(+0x1c); `TARGET_PANEL` is 0xF8 bytes and copies the
 `MESSAGE_TERMINAL` `MT_PANEL` layout; `IDF` (`COMMON_H/idf_reader.h`) is
@@ -76,7 +72,7 @@ at +0xD0, tail 0x60).
 - **`SetupFace`**: recovered the exact source assignment order by exhaustive
   permutation check of the eight field stores:
   `x, y, u, a, b, v, color, back`; **75.00 -> 100.00%**.
-- **`TARGET::Realize`**: split the scroll expression into
+- **`TARGET::Execute`**: split the scroll expression into
   `float step = (float)(m_scrollMax * delta) * 0.005f;` and
   `m_scroll = step * m_scrollSpeed + m_scroll;`, restoring the reference
   `fmul 0.005` then `fmul m_scrollSpeed` order; **98.68 -> 100.00%**.
@@ -156,13 +152,13 @@ at +0xD0, tail 0x60).
 | 0x10003270 | `TARGET_DATA::LoadIslands` | 100 | exact |
 | 0x100035a0..0x10003690 | CheckAll/CreateEntity/scalar dtor | 100 | exact |
 | 0x100036b0..0x100036d0 | `$CRT_CPP_Initializer(1/2)` | 100 | exact |
-| 0x100036e0 | `TARGET_QUAD::Setup` | 100 | exact |
+| 0x100036e0 | `TARGET_QUAD::Setup(RECT_F)` | 100 | exact |
 | 0x100037b0 | `SetupFace` | 100 | exact |
 | 0x100037f0 | `TARGET::~TARGET` | 100 | exact |
 | 0x10003850 | `TARGET::Init` | 100 | exact |
 | 0x10004030 | `TARGET::UpdateGeometry` | 95.18 | residue (x87 live-range split of `bandHeight` adds duplicate `fst`/`fstp` and reuses its slot for `innerTop`) |
-| 0x100043e0 | `TARGET::Realize` | 100 | exact |
-| 0x10004530 | `TARGET::Realize` | 68.38 | residue (register/stack layout, x87 arg order) |
+| 0x100043e0 | `TARGET::Execute` | 100 | exact |
+| 0x10004530 | `TARGET::Realize` | 78.75 | residue (small-slot pack/density order, text-loop spill and ray temp scheduling) |
 | 0x10004fe0..0x10005060 | ProcessMessage/f5/Matrix::Build | 100 / 100 / 100 | all exact (Build closed third pass) |
 | 0x1000d0d0..0x1000d134 | four vtables | 100 | all exact |
 
@@ -215,14 +211,26 @@ tie-breaks:
   panelRect.right = 0x50;`). This reproduces the reference panel instruction
   stream (direct `OffsetRect` import calls, `edi`/`esi` constant registers,
   no RECT stack slots) and the exact `0x223ec` frame.
-- **`TARGET::f4` 68.46**: reference uses `edi` as the zero/glass-level
-  temporary and `ebp` for the constant 2 (later the 2-iteration text loop),
-  while our build uses `ebp` as zero and immediates; local stack layout and
-  quad FP argument-temporary order also differ. `strcat(m_bufs[0],
-  g_space1)` is expanded as generic `rep movs` from the byte-identical
-  module globals instead of the reference 2-byte `" "` word store. All
-  branches, switch cases, service calls, fort/ship format strings and tail
-  concatenations are present.
+- **`TARGET::Realize` 78.75**: recovered the reference source forms that
+  close the call-side and branch differences: `TARGET_QUAD::Setup` takes a
+  16-byte `RECT_F` by value (matches the reference `sub esp,0x10` struct
+  copy in both calls; the body still matches 100%), the rect fields are
+  assigned left/right/top/bottom in that order, the panel timer uses two
+  consecutive `if` blocks, the text loop keeps `textWidth`/`textX` locals,
+  the ray block declares `posX/posY/posZ` locals and fills `rayEnd` before
+  `rayStart`, the owner crew value uses an `if/else`, the island lookup uses
+  `islandIndex >= 0`, the ship class test uses `m_shipClass != 7`, and the
+  separator `strcat` calls use `" "` literals (the literal `mov ax, [str]`
+  word stores match; the two data globals became `STRING` markers).
+  Remaining differences are C2 frame-slot `pack_stack_locals`/density
+  ordering of the small slots (C2 sorts slots by `refs*1000/size`, leaving
+  `glassLevel`, `lineY`, the timer `size[2]` and the clip/rect/hitPoint slot
+  at different stack offsets), the text-loop `textWidth` spill and
+  lineY/x87 evaluation order, the ray-block `posX/posY/posZ` temporaries
+  (ours stay in x87/register form instead of the reference memory `fadd`s),
+  `edi` vs `ebp` as the hoisted zero/2 registers, and shifted jump-table
+  offsets. All branches, switch cases, calls, handlers, strings and
+  statements are present.
 
 ## Audit evidence (non-code span in module range)
 
@@ -230,9 +238,9 @@ tie-breaks:
   `0x10005130` (first LIBRARY marker above it, `_printf`).
 - `0x10004fa9..0x10004fab` is 3-byte alignment padding (`lea ecx,[ecx]`).
 - `0x10004fac..0x10004fd3` is the 10-entry switch jump table for
-  `TARGET::f4` (entries `0x10004cf6, 0x10004cc8, 0x10004cab, 0x10004c8e,
+  `TARGET::Realize` (entries `0x10004cf6, 0x10004cc8, 0x10004cab, 0x10004c8e,
   0x10004c8e, 0x10004e6b, 0x10004e3e, 0x10004ded, 0x10004dc2, 0x10004dc2`,
-  all targets inside `TARGET::f4`); `0x10004fd4..0x10004fdf` are NOP
+  all targets inside `TARGET::Realize`); `0x10004fd4..0x10004fdf` are NOP
   alignment bytes before `TARGET::ProcessMessage` at `0x10004fe0`.
   `structure_audit` reports the single unclassified byte `0x10004fcf` inside
   the dword at `0x10004fcc` (byte `0x10` of the jump-table entry); it is not
@@ -247,7 +255,7 @@ tie-breaks:
 - `TARGET_BASE : Entity` follows the v1 entity layout (9 vtable slots with
   `Delete`/scalar dtor in slot 0); `TARGET` adds `m_api` +0x158, `m_service`
   +0x15c, m_bufs at +0x160..+0x1160, panels at +0x1cac/+0x1da4/+0x1e9c,
-  `m_font` +0x1f98.
+  `m_font` +0x1f98. `TARGET_QUAD::Setup` takes `RECT_F` by value.
 - `TARGET_DATA` is non-polymorphic composition (`IDF m_idf` at +0,
   then ships/cannons/nations/islands/officers/items/skills/scratch); this
   matches the reference ctor calling `IDF::IDF` and the

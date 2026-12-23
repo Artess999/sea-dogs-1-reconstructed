@@ -87,10 +87,8 @@ long TARGET::Realize(dword delta, long viewIndex)
 
     m_panelTimer -= (int)delta;
     if (m_panelTimer <= 0)
-    {
         m_panelTimer = 0;
-    }
-    else if (m_showFlag)
+    if (m_panelTimer > 0 && m_showFlag)
     {
         dword previousState;
         int stateWasSet = (int)m_service->GetRenderState(0x11, (dword)&previousState);
@@ -103,14 +101,14 @@ long TARGET::Realize(dword delta, long viewIndex)
 
         int size[2];
         m_api->GetScreenSize(size);
+        float lineY = 17.0f;
         RECT_F clip;
         clip.left = 20.0f;
         clip.right = (float)(size[0] - 10);
         clip.bottom = 60.0f;
-        clip.top = 17.0f;
+        clip.top = lineY;
         m_api->SetFontClipRect(clip, 0);
 
-        float lineY = 17.0f;
         if (!strlen(m_textBuffers[2]))
             lineY = 24.0f;
 
@@ -163,11 +161,20 @@ long TARGET::Realize(dword delta, long viewIndex)
         float half = g_scaleX * 9.0f;
 
         TARGET_QUAD quad;
-        quad.Setup(cx - half, cx + half, cy + 1.0f, cy - 1.0f);
+        RECT_F rect;
+        rect.left = cx - half;
+        rect.right = cx + half;
+        rect.top = cy - 1.0f;
+        rect.bottom = cy + 1.0f;
+        quad.Setup(rect);
         m_service->DrawProjectedTriangles((dword)&quad.face[0], g_textureTube);
         m_service->DrawProjectedTriangles((dword)&quad.face[3], g_textureTube);
 
-        quad.Setup(cx - 1.0f, cx + 1.0f, cy + half, cy - half);
+        rect.left = cx - 1.0f;
+        rect.right = cx + 1.0f;
+        rect.top = cy - half;
+        rect.bottom = cy + half;
+        quad.Setup(rect);
         m_service->DrawProjectedTriangles((dword)&quad.face[0], g_textureTube);
         m_service->DrawProjectedTriangles((dword)&quad.face[3], g_textureTube);
 
@@ -176,14 +183,17 @@ long TARGET::Realize(dword delta, long viewIndex)
             dword viewHandle = m_api->GetCameraSlotByIndex(viewIndex);
             m_api->GetCamera(viewHandle);
 
+            float posX = cameraEntity->m_posX;
+            float posY = cameraEntity->m_posY;
+            float posZ = cameraEntity->m_posZ;
             float rayStart[3];
             float rayEnd[3];
-            rayStart[0] = cameraEntity->m_posX;
-            rayStart[1] = cameraEntity->m_posY;
-            rayStart[2] = cameraEntity->m_posZ;
-            rayEnd[0] = cameraEntity->m_posX + m_matrix.m[8] * 99.900002f;
-            rayEnd[1] = cameraEntity->m_posY + m_matrix.m[9] * 99.900002f;
-            rayEnd[2] = cameraEntity->m_posZ + m_matrix.m[10] * 99.900002f;
+            rayEnd[0] = posX + m_matrix.m[8] * 99.900002f;
+            rayEnd[1] = posY + m_matrix.m[9] * 99.900002f;
+            rayEnd[2] = posZ + m_matrix.m[10] * 99.900002f;
+            rayStart[0] = posX;
+            rayStart[1] = posY;
+            rayStart[2] = posZ;
 
             dword filterIds[8];
             int filterCount = 0;
@@ -236,10 +246,10 @@ long TARGET::Realize(dword delta, long viewIndex)
                             {
                                 int islandIndex = g_targetData.FindIsland(systemData->m_profile.m_location.m_name);
                                 const char *islandName;
-                                if (islandIndex < 0)
-                                    islandName = g_strUnknownName;
-                                else
+                                if (islandIndex >= 0)
                                     islandName = g_targetData.m_islands[islandIndex].m_class;
+                                else
+                                    islandName = g_strUnknownName;
                                 sprintf(m_textBuffers[0], m_fmtFortLocation, islandName);
                                 break;
                             }
@@ -254,9 +264,11 @@ long TARGET::Realize(dword delta, long viewIndex)
                         if (goodsIndex <= 0 || goodsIndex >= 0x20)
                             goodsIndex = m_items->FindGoodsType(g_strGoodsCannonballs);
 
-                        float ownerCrewValue = 0.0f;
+                        float ownerCrewValue;
                         if (ownerEntity)
                             ownerCrewValue = ownerEntity->unk_19C;
+                        else
+                            ownerCrewValue = 0.0f;
 
                         int shipIndex = g_targetData.FindShip(systemData->m_ship.m_model);
 
@@ -277,24 +289,24 @@ long TARGET::Realize(dword delta, long viewIndex)
                                 sprintf(m_textBuffers[1], m_fmtShipCrew, (int)systemData->m_ship.m_crewCur,
                                         (double)(ownerCrewValue * 33.0f));
                             case 0:
-                                if (systemData->m_ship.m_shipClass == 7)
-                                    sprintf(m_textBuffers[0], m_fmtShipBoat, targetLabel,
-                                            g_targetData.m_ships[shipIndex].m_type);
-                                else
+                                if (systemData->m_ship.m_shipClass != 7)
                                     sprintf(m_textBuffers[0], m_fmtShipRealShip, targetLabel,
                                             g_targetData.m_ships[shipIndex].m_type, systemData->m_ship.m_shipName,
                                             systemData->m_ship.m_shipClass,
                                             g_targetData.m_ships[shipIndex].m_cannonstotal);
+                                else
+                                    sprintf(m_textBuffers[0], m_fmtShipBoat, targetLabel,
+                                            g_targetData.m_ships[shipIndex].m_type);
                                 break;
                         }
                     }
 
                     if (strlen(m_textBuffers[1]))
-                        strcat(m_textBuffers[0], g_strSeparatorSpace0);
+                        strcat(m_textBuffers[0], " ");
                     strcat(m_textBuffers[0], m_textBuffers[1]);
 
                     if (strlen(m_textBuffers[3]))
-                        strcat(m_textBuffers[2], g_strSeparatorSpace1);
+                        strcat(m_textBuffers[2], " ");
                     strcat(m_textBuffers[2], m_textBuffers[3]);
                 }
             }

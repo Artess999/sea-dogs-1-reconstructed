@@ -5,7 +5,7 @@
 #include <math.h>
 #include "TARGET.h"
 
-void TARGET_QUAD::Setup(float left, float right, float bottom, float top)
+void TARGET_QUAD::Setup(RECT_F rect)
 {
     memset(face, 0, sizeof(face));
     for (int faceIndex = 0; faceIndex < 6; ++faceIndex)
@@ -16,28 +16,28 @@ void TARGET_QUAD::Setup(float left, float right, float bottom, float top)
         face[faceIndex].u = 0.99999f;
     }
 
-    face[0].x = left;
-    face[0].y = top;
+    face[0].x = rect.left;
+    face[0].y = rect.top;
     face[0].a = 0.0f;
     face[0].b = 0.0f;
-    face[1].x = left;
-    face[1].y = bottom;
+    face[1].x = rect.left;
+    face[1].y = rect.bottom;
     face[1].a = 0.0f;
     face[1].b = 1.0f;
-    face[2].x = right;
-    face[2].y = top;
+    face[2].x = rect.right;
+    face[2].y = rect.top;
     face[2].a = 1.0f;
     face[2].b = 0.0f;
-    face[3].x = right;
-    face[3].y = top;
+    face[3].x = rect.right;
+    face[3].y = rect.top;
     face[3].a = 1.0f;
     face[3].b = 0.0f;
-    face[4].x = left;
-    face[4].y = bottom;
+    face[4].x = rect.left;
+    face[4].y = rect.bottom;
     face[4].a = 0.0f;
     face[4].b = 1.0f;
-    face[5].x = right;
-    face[5].y = bottom;
+    face[5].x = rect.right;
+    face[5].y = rect.bottom;
     face[5].a = 1.0f;
     face[5].b = 1.0f;
 }

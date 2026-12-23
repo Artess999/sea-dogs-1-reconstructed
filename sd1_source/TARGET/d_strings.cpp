@@ -178,5 +178,3 @@ char g_strTargetLabelFormat[] = "#target%s%s#";
 char g_strModelNameFort[] = "fort";
 char g_strUnknownName[] = "???";
 char g_strGoodsCannonballs[] = "Cannonballs";
-char g_strSeparatorSpace0[] = " ";
-char g_strSeparatorSpace1[] = " ";

@@ -180,7 +180,5 @@ extern char g_strTargetLabelFormat[];
 extern char g_strModelNameFort[];
 extern char g_strUnknownName[];
 extern char g_strGoodsCannonballs[];
-extern char g_strSeparatorSpace0[];
-extern char g_strSeparatorSpace1[];
 
 #endif

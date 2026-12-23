@@ -96,7 +96,7 @@
 // FUNCTION: TARGET 0x100036d0
 // $E2
 // FUNCTION: TARGET 0x100036e0 SYMBOL
-// ?Setup@TARGET_QUAD@@QAEXMMMM@Z
+// ?Setup@TARGET_QUAD@@QAEXURECT_F@@@Z
 // FUNCTION: TARGET 0x100037b0 SYMBOL
 // ?SetupFace@@YIXPAUTEXTURED_FACE@@HMMMMMMH@Z
 // FUNCTION: TARGET 0x100037f0 SYMBOL
@@ -856,10 +856,10 @@ char g_strModelNameFort[5];
 char g_strUnknownName[4];
 // GLOBAL: TARGET 0x1000e98c
 char g_strGoodsCannonballs[12];
-// GLOBAL: TARGET 0x1000e998
-char g_strSeparatorSpace0[2];
-// GLOBAL: TARGET 0x1000e99c
-char g_strSeparatorSpace1[2];
+// STRING: TARGET 0x1000e998
+// " "
+// STRING: TARGET 0x1000e99c
+// " "
 
 // Data: BSS globals.
 
