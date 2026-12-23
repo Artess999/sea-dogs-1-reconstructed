@@ -46,7 +46,7 @@ void RansackControl::SetActive(int active)
 // 0x1000A9B0
 int RansackControl::SetSize(int size)
 {
-    if (size != 0)
+    if (size > 0u)
         m_repeatPeriod = size;
     return size;
 }

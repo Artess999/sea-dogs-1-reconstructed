@@ -898,3 +898,27 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `RANSACK_UI_MANAGER::UiRemove (0x1000ec70) is 100.00% similar to the
 original`, Accuracy **89.97%**, Progress **89.97%**, Implemented **196 / 196**,
 datacmp 710 variables / 0 issues.
+
+## RansackControl::SetSize functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x1000A9B0` (14 bytes) and the reconstructed source are
+functionally identical: load `size`, store it to `m_repeatPeriod` only when it
+is positive, and return `size` (`mov eax,[esp+4]; test eax,eax; jbe; mov
+[ecx+0x70],eax; retn 4`). The row is now **100.00%** (was 80.00%).
+
+The remaining difference was the branch condition: our `if (size != 0)` emitted
+`je`, while the reference uses the unsigned `> 0` lowering (`test`/`jbe`) on
+the signed `int` parameter. Changing it to `if (size > 0u)` reproduces the
+reference `test`/`jbe` sequence exactly, the same source shape as the sibling
+`TWN_CONTROL::SetSize`.
+
+Naming recheck: the canonical decorated symbol
+`?SetSize@RansackControl@@UAEHH@Z` confirms `int __thiscall (int)`. The
+reference DLL contains no `SetSize`, `RansackControl` or `m_repeatPeriod`
+strings; the semantic `size` parameter name is retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1563a bytes on both sides`; reccmp reports
+`RansackControl::SetSize (0x1000a9b0) is 100.00% similar to the original`,
+Accuracy **90.08%**, Progress **90.08%**, Implemented **196 / 196**, datacmp
+710 variables / 0 issues.
