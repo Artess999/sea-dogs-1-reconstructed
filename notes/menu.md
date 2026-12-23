@@ -5,16 +5,16 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **90.27%**, Progress **90.27%**:
-**183 of 241** function rows are exact (100.00%); the remaining 58 rows
+`reccmp --nolib` reports Accuracy **90.51%**, Progress **90.51%**:
+**184 of 241** function rows are exact (100.00%); the remaining 57 rows
 are open codegen/source-form residues (49 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.27%**, Progress **90.27%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **183 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **90.51%**, Progress **90.51%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **184 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
@@ -217,3 +217,5 @@ Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` f
 `MenuPath::GetRect` 72.92 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x1000FAE0` (same `GetPrivateProfileStringA`/`ResolveTemplate`/`ResolveApp` prologue, `$` language expansion loop, `sscanf("%d,%d,%d,%d")` parse and four `__ftol` scale stores). Use the verified `MenuPath::GetPoint` expansion shape (`for (unsigned int in = 0; in < strlen(value) + 1; ++in)` with the zero terminator written inside both the `$` and `else` branches) so VC6 emits the reference `inc ecx; jz` guard and spills the loop index to `[esp+0x1c]`; leave the four scanned ints uninitialized (no `= 0`) so the compiler passes their stack slots directly to `sscanf` without the four extra zero stores. Re-measured Accuracy/Progress **90.04%**, 241/241 implemented, **181/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18f32`; method_queue refresh drops the row from the queue.
 
 `MainMenuWindow::Create` 72.04 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x10004DA0` (same `Menu2D` allocation/viewport, background load and double-buffer surface replacement, 64-slot `title%d` scan, layout rect and seven `CreateLayoutButton` calls, `ReadKey`/`GetKeyCopy` text loads and `m_currentButton = 0`). Mirror the verified `LoadGameWindow::Create`/`CreditsWindow::Create` source shape: declare `char Buffer[256]` at the top and scan the 64 title slots with `while (i < 0x40) { ... break; ++i; ++title; }` instead of the late buffer and `do`/`while` (which made VC6 peel and duplicate the body and swapped the `i`/`title` and call-argument register roles). Re-measured Accuracy/Progress **90.27%**, 241/241 implemented, **183/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18ef2`; method_queue refresh drops the row from the queue.
+
+`MenuFont::MenuFont` 70.27 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x10010be0` (same rc initialization, `GetService(GetLayerId(), 1)` double virtual call, `new MenuPath`, sprite/DC creation, `SetMapMode` and field stores). Publishing the parameter into `m_api` first and evaluating the service query through `m_api` (instead of the `api` parameter) makes VC6 reload the member after the virtual call, freeing the argument register and producing the reference `ebx` zero register, `edi` vtable register and exact instruction sequence. Re-measured Accuracy/Progress **90.51%**, 241/241 implemented, **184/241** exact function rows, 14/14 vtables 100%, `verexp` empty; method_queue refresh drops the row from the queue.
