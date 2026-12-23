@@ -273,22 +273,17 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
     int type = -1;
     int shadow = 1;
     int fontSize;
-    int red;
-    int green;
-    int blue;
-    int red2;
-    int green2;
-    int blue2;
+    int color = 0xCEFFFF;
+    int color2 = 0xCEFFFF;
     int dxValue;
     int dyValue;
     int xOffset;
     int yOffset;
+    float scale;
+    char fontName[256];
+    char Buffer[256];
     RECT rc;
     RECT iconRect;
-    char Buffer[256];
-    char fontName[256];
-    COLORREF color = 13565951;
-    COLORREF color2 = 13565951;
     const char *layout;
     const char *found;
     const char *rest;
@@ -305,7 +300,11 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
         rest = CopyToken(found, fontName, g_strComma_8);
         sscanf(rest, g_strFormatInt2_2, &fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != g_zeroFloat)
-            fontSize = (int)((double)fontSize / (g_uiScaleX + g_fontSizeAdjust));
+        {
+            float denom = g_uiScaleX;
+            denom += g_fontSizeAdjust;
+            fontSize = (int)(fontSize / denom);
+        }
     }
 
     found = FindLayoutToken(layout, g_strType);
@@ -327,7 +326,8 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
     {
         CopyToken(found, Buffer, g_strQuote_4);
         sscanf(Buffer, g_strFormatInt_9, &dxValue);
-        rc.right = (LONG)((double)dxValue * (scaleFlag ? g_uiScaleX : g_oneFloat));
+        scale = scaleFlag ? g_uiScaleX : g_oneFloat;
+        rc.right = (LONG)(dxValue * scale);
     }
 
     found = FindLayoutToken(layout, g_strDy);
@@ -335,12 +335,14 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
     {
         CopyToken(found, Buffer, g_strQuote_5);
         sscanf(Buffer, g_strFormatInt_10, &dyValue);
-        rc.bottom = (LONG)((double)dyValue * (scaleFlag ? g_uiScaleY : g_oneFloat));
+        scale = scaleFlag ? g_uiScaleY : g_oneFloat;
+        rc.bottom = (LONG)(dyValue * scale);
     }
 
     found = FindLayoutToken(layout, g_strRgb_2);
     if (found)
     {
+        int red, green, blue;
         sscanf(found, g_strFormatInt3_3, &red, &green, &blue);
         color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
@@ -348,8 +350,9 @@ int __fastcall CreateLayoutTextPanel(const char *app, const char *key, int surfa
     found = FindLayoutToken(layout, g_strRgb1);
     if (found)
     {
-        sscanf(found, g_strFormatInt3_4, &red2, &green2, &blue2);
-        color2 = (red2 & 0xFF) | ((green2 & 0xFF) << 8) | ((blue2 & 0xFF) << 16);
+        int red, green, blue;
+        sscanf(found, g_strFormatInt3_4, &red, &green, &blue);
+        color2 = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
 
     rc.left = 0;
