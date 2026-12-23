@@ -873,38 +873,38 @@ dword SAIL::Execute(dword delta)
         if (m_colorRefreshTimer > 0)
             m_colorRefreshTimer--;
         m_lastCoordinatorState = coordinatorState;
-        float colorVec[3];
-        float auxColor[3];
-        m_coordinator->GetVec3(2, (CVECTOR *)colorVec);
-        m_coordinator->GetVec3(0, (CVECTOR *)auxColor);
-        colorVec[0] *= 0.5f;
-        colorVec[1] *= 0.5f;
-        colorVec[2] *= 0.5f;
-        auxColor[0] *= 0.5f;
-        auxColor[1] *= 0.5f;
-        auxColor[2] *= 0.5f;
-        colorVec[0] += auxColor[0];
-        colorVec[1] += auxColor[1];
-        colorVec[2] += auxColor[2];
-        m_coordinator->GetVec3(1, (CVECTOR *)auxColor);
+        CVECTOR colorVec;
+        CVECTOR auxColor;
+        m_coordinator->GetVec3(2, &colorVec);
+        m_coordinator->GetVec3(0, &auxColor);
+        colorVec.x *= 0.5f;
+        colorVec.y *= 0.5f;
+        colorVec.z *= 0.5f;
+        auxColor.x *= 0.5f;
+        auxColor.y *= 0.5f;
+        auxColor.z *= 0.5f;
+        colorVec.x += auxColor.x;
+        colorVec.y += auxColor.y;
+        colorVec.z += auxColor.z;
+        m_coordinator->GetVec3(1, &auxColor);
         float colorGain = m_coordinator->GetFloat(2);
-        float colorBias = (colorVec[2] * 0.2f + colorVec[1] * 0.5f + colorVec[0] * 0.3f) * 0.1f;
-        colorVec[0] = colorVec[0] * colorGain;
-        colorVec[1] = colorVec[1] * colorGain;
-        colorVec[2] = colorVec[2] * colorGain;
-        colorVec[0] = colorVec[0] + colorBias;
-        colorVec[1] = colorVec[1] + colorBias;
-        colorVec[2] = colorVec[2] + colorBias;
-        if (colorVec[0] > 1.0f)
-            colorVec[0] = 1.0f;
-        if (colorVec[1] > 1.0f)
-            colorVec[1] = 1.0f;
-        if (colorVec[2] > 1.0f)
-            colorVec[2] = 1.0f;
+        float colorBias = (colorVec.z * 0.2f + colorVec.y * 0.5f + colorVec.x * 0.3f) * 0.1f;
+        colorVec.x = colorVec.x * colorGain;
+        colorVec.y = colorVec.y * colorGain;
+        colorVec.z = colorVec.z * colorGain;
+        colorVec.x = colorVec.x + colorBias;
+        colorVec.y = colorVec.y + colorBias;
+        colorVec.z = colorVec.z + colorBias;
+        if (colorVec.x > 1.0f)
+            colorVec.x = 1.0f;
+        if (colorVec.y > 1.0f)
+            colorVec.y = 1.0f;
+        if (colorVec.z > 1.0f)
+            colorVec.z = 1.0f;
         if (m_sections)
         {
-            dword packedColor = (TruncToDword(colorVec[0] * 255.0f) << 16) | (TruncToDword(colorVec[1] * 255.0f) << 8)
-                                | TruncToDword(colorVec[2] * 255.0f);
+            dword packedColor = (TruncToDword(colorVec.x * 255.0f) << 16) | (TruncToDword(colorVec.y * 255.0f) << 8)
+                                | TruncToDword(colorVec.z * 255.0f);
             for (int sectionIndex = 0; sectionIndex < m_sectionCount; ++sectionIndex)
             {
                 SAIL_SECTION *section = &m_sections[sectionIndex];
@@ -913,7 +913,7 @@ dword SAIL::Execute(dword delta)
                     descVerts[vertexIndex].color = packedColor;
             }
         }
-        m_cloth->ApplyColors(colorVec, auxColor);
+        m_cloth->ApplyColors(colorVec.v, auxColor.v);
     }
     return 1;
 }

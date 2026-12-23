@@ -257,3 +257,6 @@ Representative causes (all resolved to the same logic as `ref/`):
   `0xc1c7b` (build 7291) module/CRT Rich entry and count differences from
   combining the original eight module TUs into four; all emitted object
   entries are `0x0b/8447` as in the reference.
+
+- The coordinator color locals in `SAIL::Execute` are `CVECTOR`
+  (`COMMON_H/cvector.h`) passed directly to GetVec3 and `.v` to ApplyColors.
