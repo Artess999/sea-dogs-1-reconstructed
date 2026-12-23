@@ -233,6 +233,10 @@ dword MenuEntity::Execute(dword delta)
     return 1;
 }
 
+// The reference keeps a frame pointer for Realize (the original timing read
+// used inline rdtsc, which is omitted; see notes/menu.md).
+#pragma optimize("y", off)
+
 // 0x10006280
 long MenuEntity::Realize(dword delta, long viewIndex)
 {
@@ -245,6 +249,8 @@ long MenuEntity::Realize(dword delta, long viewIndex)
     g_api2d->DrawSpriteBlend(0, (dword)-2, g_primarySurface, &g_screenRect, &g_screenRect, 0);
     return 1;
 }
+
+#pragma optimize("y", on)
 
 // 0x100062F0
 dword MenuEntity::ProcessMessage(LPBYTE pData)

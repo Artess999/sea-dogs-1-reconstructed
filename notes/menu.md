@@ -5,16 +5,16 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **88.38%**, Progress **88.38%**:
-**167 of 241** function rows are exact (100.00%); the remaining 74 rows
+`reccmp --nolib` reports Accuracy **88.55%**, Progress **88.55%**:
+**168 of 241** function rows are exact (100.00%); the remaining 73 rows
 are open codegen/source-form residues (49 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **88.38%**, Progress **88.38%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **167 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **88.55%**, Progress **88.55%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **168 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
@@ -183,3 +183,5 @@ Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` f
 `MenuFont::~MenuFont` 77.78 -> 100.00 (2026-12-23): REA IDA disassembly `0x10010cd0` shows `mov ecx, edi; call nullsub_1` before `operator delete`, i.e. the empty folded `MenuPath` destructor call, and the loop's `ebx` is reused as the zero constant after the loop so `ebx` is saved in the prologue. Holding `m_path` in a local `MenuPath *path` and calling `MenuEmptyCallback(path)` before `operator delete(path)` reproduces both the folded destructor call and the reference register allocation (`edi` = path, `ebx` = loop pointer then zero, `eax` = m_path test only in the non-matching form). Re-measured Accuracy/Progress **88.47%**, 241/241 implemented, **168/241** exact function rows, 14/14 vtables 100%, `.text` parity `0x18f02`.
 
 `MenuEntity::Init` 78.85 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x10005930`. Fixes: make `screenSize` signed (`int[2]`) so `fild dword` replaces the unsigned-to-double `fild qword` temp (frame 0x108); initialize `g_screenRect` with `memset` then set `right`/`bottom` in the reference zero-then-assign schedule (same shape as `TOWN::Init`); reload `((ENGINE_CONFIG *)g_gameInfo)->language` directly for the `MenuPath` constructor instead of keeping a cached local, which frees `ebp` as the zero constant and makes the language pointer `edi`; nest `LoadImageCached(g_menuPath->GetKey(...), g_pathPrefix)` in the slider loop so `mov ecx,eax` schedules before `mov edx,g_pathPrefix`; and give `g_sliderImages` an initializer with `g_unusedSurface` immediately after it in `0_globals.cpp` so the loop-end pointer symbolizes as `g_unusedSurface` as in the reference. Re-measured Accuracy/Progress **88.38%**, 241/241 implemented, **167/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18ef2`.
+
+`MenuEntity::Realize` 77.42 -> 96.97 (2026-12-23): functional identity checked against REA IDA disassembly `0x10006280` (same `GetMenuCursorPos`, `g_vapi->GetCameraSlotByIndex`, `MenuUiManager::Update` and `g_api2d->DrawSpriteBlend` calls/fields/return paths). The reference keeps an EBP frame even though MENU is built with `/Oy`; adding a scoped `#pragma optimize("y", off)` around `Realize` (mirroring the `TOWN::Realize`/`SEA::Realize` precedents) reproduces the full frame, branch and call shape. Residue: after `MenuUiManager::Update`, the reference runs `rdtsc` + `mov [ebp+0xc], eax`; the source has no statement for it under the no-inline-assembly/intrinsics rule, so the 2-instruction timing read is omitted and `Realize` stays at 96.97%. Re-measured Accuracy/Progress **88.55%**, 241/241 implemented, **168/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18f02`.
