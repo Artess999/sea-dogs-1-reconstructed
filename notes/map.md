@@ -719,3 +719,29 @@ rebuild: `.text 0x1929a bytes on both sides`; reccmp `--nolib` Accuracy
 82.79%, Progress 81.95%, Implemented 197/199; `datacmp` 697 variables, 0
 issues; `verexp` empty; annotations lint clean. The row is now 100.00% and
 left the queue.
+
+## CScrollBar::UpdateScrollBar functional identity and naming recheck (2026-12-23)
+
+REA IDA/Ghidra at `0x100106A0` (`0x100106A0..0x100107B6`, 278 bytes)
+confirms the complete body: compute the visible height and scroll range from
+`m_rect`/`m_scrollMin`/`m_scrollMax`, convert range to float with the
+divide-by-one guard, convert the page size, compute `avail = height - 40.0f`
+and the thumb size clamped to `[1.0f, avail]`, then place the thumb from
+`m_scrollPos - m_scrollMin` over the remaining track with the scroll-range
+divide-by-one guard, write `m_thumbPos`, and call virtual `SetEnabled` with
+`range >= page`. The 75.61% row used literal float constants (emitting local
+`__real` constants instead of the reference's `g_zeroFloat`/`g_oneFloat`/
+`g_unk_1bbac` globals), kept an `int range` local (swapping the range/start
+registers `ebx`/`edi`), used `(height - 40.0f)` again in the thumb formula
+(swapping the `rangeF`/`avail` frame slots), and ordered `top`/height/range
+so the prologue stores differed. Referencing the named globals, declaring
+`top` and `height` first, dropping the `int range` local (computing the end
+condition from `m_scrollMax - m_scrollMin` as the reference does) and using
+`avail` directly in the thumb formula reproduces the reference instruction
+stream exactly (empty diff). Naming recheck: the canonical decorated symbol
+`?UpdateScrollBar@CScrollBar@@QAEXXZ` confirms
+`void __thiscall CScrollBar::UpdateScrollBar(void)`; no parameter list exists
+and the semantic local names are kept. Measured after a full rebuild:
+`.text 0x1929a bytes on both sides`; reccmp `--nolib` Accuracy 82.91%,
+Progress 82.08%, Implemented 197/199; `datacmp` 697 variables, 0 issues;
+`verexp` empty. The row is now 100.00% and left the queue.

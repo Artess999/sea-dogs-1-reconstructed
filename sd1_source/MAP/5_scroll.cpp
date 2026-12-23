@@ -29,28 +29,27 @@ int CScrollBar::Setup(int id, RECT *rc, int pageSize, UI_NOTIFY callback, dword 
 
 void CScrollBar::UpdateScrollBar()
 {
-    int range = m_scrollMax - m_scrollMin;
-    int start = m_scrollMin;
     int top = m_rect.top;
     float height = (float)(m_rect.bottom - top);
-    float rangeF = (float)range;
-    float denom = (rangeF != 0.0f) ? rangeF : 1.0f;
+    int start = m_scrollMin;
+    float rangeF = (float)(m_scrollMax - m_scrollMin);
+    float denom = (rangeF != g_zeroFloat) ? rangeF : g_oneFloat;
     int page = m_pageSize;
     float pageF = (float)page;
-    float avail = height - 40.0f;
-    int thumb = (int)((height - 40.0f) * pageF / denom);
+    float avail = height - g_unk_1bbac;
+    int thumb = (int)(avail * pageF / denom);
     m_thumbSize = thumb;
     if (m_thumbSize < 0)
         m_thumbSize = 1;
     if ((float)m_thumbSize > avail)
         m_thumbSize = (int)avail;
-    float track = height - (float)m_thumbSize - 40.0f;
+    float track = height - (float)m_thumbSize - g_unk_1bbac;
     float scrollRange = rangeF - pageF;
-    if (scrollRange == 0.0f)
-        scrollRange = 1.0f;
+    if (scrollRange == g_zeroFloat)
+        scrollRange = g_oneFloat;
     int pos = (int)((float)(m_scrollPos - start) * track / scrollRange + (float)top);
     m_thumbPos = pos;
-    SetEnabled(range >= page);
+    SetEnabled(m_scrollMax - m_scrollMin >= page);
 }
 
 void CScrollBar::SetPageSize(int pageSize)
