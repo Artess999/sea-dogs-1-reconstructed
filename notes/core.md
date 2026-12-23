@@ -20,9 +20,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 82.56% / Progress 82.56%**
+  - **Accuracy 82.76% / Progress 82.76%**
   - **67 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14eca` bytes on
+- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14fca` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -193,11 +193,10 @@ or handlers.
 | 0x10003b50 | `LCORE::~LCORE` | 67.48 | Deallocation loop/register scheduling differs |
 | 0x100090f0 | `LCORE::SetStoryLineQuest` | 68.81 | Inline `m_scripts[]` and local `fileName` frame/register roles differ |
 | 0x10008c00 | `LCORE::OpenDialogTerminal` | 68.34 | Local/call-order register shape differs |
-| 0x100078b0 | `LCORE::LoadMain` | 68.74 | Event call arguments corrected; local frame/register layout and guard removal remain |
 | 0x100037b0 | `CORE_ACTION::GetGoodsText` | 68.82 | Local buffer/format/loop register shape differs |
 
 Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47,
-`LCORE::LoadSublevel` 91.00,
+`LCORE::LoadSublevel` 91.00, `LCORE::LoadMain` 94.31,
 `FindChildSlot` 76.92, `LoadInterface` 84.67,
 `CORE_DIALOG::Load` 84.80,
 `LCORE::Init` 95.18,
@@ -828,3 +827,40 @@ stack-layout/register shape only: the reference frame is `0x24c` vs our
 `env`/`node`/`src`/`rc`/`tex`; no missing statement, guard, handler or body.
 Adding an unused local buffer to reproduce the reference frame gap would
 violate the dummy-local rule, so the clean functional-identity source is kept.
+
+## LCORE::LoadMain functional identity and residue (2026-12-23)
+
+REA IDA/Ghidra at `0x100078B0` (1612 bytes) confirms the complete body: start
+message 42/`LoadMainStart`; selected-player state reset plus guarded
+`GetGameConfig` block; saved `m_mode`, `ENGINE_CONFIG` view
+(`changeFlags=0x10`, `clearScreen=0`) through `ChangeMode`; sound stop, pending
+music replay, screen-texture release, `m_mode=0`, `SetupCursor(3,0)`, initial
+`m_slots[m_mode].iface` and unguarded CORE_ENV render-state test; guarded
+`loading0.tga` sprite load/rect/blend/release; `DestroyCore`/`CreateCore` and
+slot interface handle checks; `m_slots[m_mode]` name copy, shader creation and
+message 13 (`lll`, `1,1,2000`); location copy from the selected player; window
+creation, controlled-entity call and first node player hookup; messages
+14/2009/3000/516; interface-data cleanup; optional quest loop; `LoadCharacters`;
+message 23 ready; world/frame state; `GetLocationText`/`wsprintfA`/log tail
+and end message 42; the explicit `m_slots[0].iface` accesses on the three
+`g_action` calls; and both catch handlers with the normal path returning 1
+after them.  Source fixes made for the reference shapes: index `m_slots` by
+`m_mode` (keeping `m_slots[0]` only on the three `g_action` calls), use one
+`env` local and write the selected player block through `m_players[...]`
+directly, drop the second null check, restore the
+`g_loadingScreenPathMain` guard around the loading sprite, copy the rectangle
+through a `LONG right` temp, and move `return 1` after the catch handlers so
+VC6 emits the reference EH-state reset.  The canonical symbol
+`?LoadMain@LCORE@@QAEHPAD0@Z` and reference trace string
+`"LCORE::LoadMain(char * logic_name,char * sub_name)"` confirm
+`int __thiscall LCORE::LoadMain(char *, char *)` and both parameter names; no
+rename was needed.  Row is 94.31% (CORE Accuracy 82.56 -> 82.76, Implemented
+114 / 114, 67 / 114 rows at 1.0, `datacmp` 462 MATCH / 0 issues, `.text`
+parity `0x14fca`).  The 48 remaining diff lines are stack-frame/slot offsets
+only (reference frame `0x344` vs ours `0x230`, the same 0x108-byte unaccessed
+stack gap seen in `LoadSublevel`, `env` at `-0x14` vs `-0x100`, and slot
+placement of `node`/`locationText`/`shader`/`src`/`rc`/`tex`); every
+instruction sequence, call, guard, handler and branch is present and
+identical.  Adding an unused local buffer to reproduce the reference frame gap
+would violate the dummy-local rule, so the clean functional-identity source is
+kept.
