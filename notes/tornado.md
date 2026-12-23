@@ -126,8 +126,8 @@ wind offset x/z read by Tornado::Realize).
 | SERVICE 0x6C | v27 | render state pair |
 | SERVICE 0x8C | v35 | set matrix `m_quad` at Tornado+0x84 |
 | SERVICE 0xB0 | v44 | draw particles `(0, smokeTex, 4, 4, count, m_vertices)` |
-| COORDINATOR_API 0x3C | GetVec3 | `(index, float[3])`; Init uses index 3, ProcessMessage index 4 |
-| COORDINATOR_API 0x40 | SetVec3 | same call shape; Realize ends with indices 3 and 4 |
+| COORDINATOR_API 0x3C | GetVec3 | `(index, CVECTOR *)`; Init uses index 3, ProcessMessage index 4 |
+| COORDINATOR_API 0x40 | SetVec3 | `(index, const CVECTOR *)`; Realize ends with indices 3 and 4 |
 
 The event interface at VAPI offset 0xB8 is a cdecl function pointer taking the
 api pointer as its first stack argument (same shape as ADDRESS_MAKER/SHADER);
@@ -266,3 +266,6 @@ module range `0x10001000..0x10001ff5`; the first unexplained span is
   `?Realize@TORNADO_BASE@@UAEKK@Z` for the base Realize/ProcessMessage pair.
   The catalogue must name those PDB publics; renaming them drops the
   corresponding rows and vtable slots.
+
+- The coordinator position locals use the original common `CVECTOR`
+  (`COMMON_H/cvector.h`) and pass `&pos` directly to GetVec3/SetVec3.
