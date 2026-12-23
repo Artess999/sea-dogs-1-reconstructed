@@ -121,8 +121,8 @@ dword MAN::ProcessMessage(LPBYTE pData)
     if (!pData)
         return 0;
 
-    MAN_PAYLOAD_CURSOR payloadCursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
     MESSAGE_HEAD messageHead = ((MESSAGE_CURSOR *)pData)->head;
+    MAN_PAYLOAD_CURSOR payloadCursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
     int messageType = (int)messageHead.type;
 
     switch (messageType)
@@ -164,9 +164,7 @@ dword MAN::ProcessMessage(LPBYTE pData)
                 m_model->m_handle = m_modelHandle;
                 m_model->m_flags |= 0x802;
                 m_model->unk_134 = m_meshService->GetBounds(m_model->m_handle, m_model->unk_11C, m_model->unk_110);
-                m_model->unk_128[0] = 0.0f;
-                m_model->unk_128[1] = 0.0f;
-                m_model->unk_128[2] = 0.0f;
+                memset(m_model->unk_128, 0, sizeof(m_model->unk_128));
                 m_model->x = 0.0f;
                 m_model->y = 0.0f;
                 m_model->z = 4.0f;
@@ -183,20 +181,17 @@ dword MAN::ProcessMessage(LPBYTE pData)
             dword segmentCount = (dword)m_meshService->GetFrameCount(m_model->m_handle);
             m_sab1Count = 0;
             m_sab2Count = 0;
-            if ((int)segmentCount > 0)
+            for (int segmentIndex = 0; segmentIndex < (int)segmentCount; ++segmentIndex)
             {
-                for (int segmentIndex = 0; segmentIndex < (int)segmentCount; ++segmentIndex)
-                {
-                    MAN_SEGMENT *segment = (MAN_SEGMENT *)m_meshService->GetTrack(
-                        (dword)&m_segmentPoints, (dword)&m_segmentOther, m_model->m_handle, (dword)segmentIndex);
-                    memcpy(m_modelFileName, segment->m_name, 4);
-                    m_modelFileName[4] = 0;
-                    m_currentSegment = segment;
-                    if (strcmp(m_modelFileName, "sab1") == 0)
-                        m_sab1[m_sab1Count++] = segment;
-                    if (strcmp(m_modelFileName, "sab2") == 0)
-                        m_sab2[m_sab2Count++] = m_currentSegment;
-                }
+                MAN_SEGMENT *segment = (MAN_SEGMENT *)m_meshService->GetTrack(
+                    (dword)&m_segmentPoints, (dword)&m_segmentOther, m_model->m_handle, (dword)segmentIndex);
+                m_currentSegment = segment;
+                memcpy(m_modelFileName, segment->m_name, 4);
+                m_modelFileName[4] = 0;
+                if (strcmp(m_modelFileName, "sab1") == 0)
+                    m_sab1[m_sab1Count++] = segment;
+                if (strcmp(m_modelFileName, "sab2") == 0)
+                    m_sab2[m_sab2Count++] = m_currentSegment;
             }
 
             m_animationHandle = m_modelHandle;
@@ -219,10 +214,10 @@ dword MAN::ProcessMessage(LPBYTE pData)
             unk_22CB4 = payloadParam;
             unk_7C = payloadParam;
             m_model->angle = m_payloadValue.f;
-            m_value[4] = m_payloadValue.f;
+            m_value[4] = m_model->angle;
             m_value[0] = m_model->x;
-            m_value[2] = m_model->z;
             m_value[1] = m_model->y;
+            m_value[2] = m_model->z;
 
             m_meshService->ComputeAnimation(m_modelHandle, 1.0f);
 
@@ -247,17 +242,6 @@ dword MAN::ProcessMessage(LPBYTE pData)
             m_model->z = m_cachedZ;
             m_model->angle = m_cachedAngle;
             return 1;
-        case 9100:
-            m_angleOffset = 0.0f;
-            m_controlsLocked = 1;
-            m_turnRight = 0;
-            m_turnLeft = 0;
-            m_forwardKeyDown = 0;
-            return 1;
-        case 9111:
-            m_angleOffset = 0.0f;
-            m_controlsLocked = 0;
-            return 1;
         case 9191:
             m_runEnabled = 0;
             m_walkForward = 0;
@@ -269,9 +253,21 @@ dword MAN::ProcessMessage(LPBYTE pData)
             m_controlsLocked = 1;
             m_scriptedRotation = 1;
             return 1;
-        default:
+        case 9100:
+            m_angleOffset = 0.0f;
+            m_controlsLocked = 1;
+            m_turnRight = 0;
+            m_turnLeft = 0;
+            m_forwardKeyDown = 0;
+            break;
+        case 9111:
+            m_angleOffset = 0.0f;
+            m_controlsLocked = 0;
             return 1;
+        default:
+            break;
     }
+    return 1;
 }
 
 dword MAN::ProcessMessage(dword msg, dword wParam, dword lParam)

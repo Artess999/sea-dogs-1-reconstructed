@@ -1,11 +1,11 @@
 # MAN - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-22). `reccmp --nolib` reads Accuracy/Progress
-**96.19%** with **32/32** module bodies implemented (`Implemented ==
+Status: **IN PROGRESS** (2026-12-23). `reccmp --nolib` reads Accuracy/Progress
+**96.76%** with **32/32** module bodies implemented (`Implemented ==
 function_count`), `datacmp` **20 variables / 0 issues**, `verexp` empty, all
 **5 vtables 100%**, and a clean PE missed-method audit (0 blind, 0 unexplained
-gaps, 0 strong structure-only starts). Twenty-five rows are raw 100% plus one
-effective `100.00%` row (`LoadActions` 96.14 raw); six rows remain open
+gaps, 0 strong structure-only starts). Twenty-six rows are raw 100% plus one
+effective `100.00%` row (`LoadActions` 96.14 raw); five rows remain open
 compiler codegen tie-breaks (x87/register scheduling, stack-slot colouring,
 branch layout, constant hoisting). Every reference call, switch arm, field
 offset, string, event and data byte is present.
@@ -14,8 +14,8 @@ offset, string, event and data byte is present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.19%**, Progress **96.19%**, Implemented **100.00% (32 / 32)** |
-| exact rows | **25 / 32** raw 100% + `MAN::LoadActions` effective `100.00%*` (raw JSON 0.9614) + **5 / 5** vtables at 100.00%; 6 open rows listed below |
+| `reccmp --nolib` | Accuracy **96.76%**, Progress **96.76%**, Implemented **100.00% (32 / 32)** |
+| exact rows | **26 / 32** raw 100% + `MAN::LoadActions` effective `100.00%*` (raw JSON 0.9614) + **5 / 5** vtables at 100.00%; 5 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **20 variables, 0 issues** (all remaining `.data` globals MATCH); 87 `STRING` markers cover the module literal block; 33 `.rdata` constants are compiler literal-pool entries emitted from numeric literals, not named globals |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `MAN_BASE` `0x1000c0c0`, `Entity` `0x1000c0ec`, `MAN_IDF` `0x1000c110`, `MAN` `0x1000c118`, `MAN_CORE` `0x1000c144` |
@@ -92,7 +92,7 @@ value directly.
 | 0x10001750 | `MAN::MAN` ctor | `??0MAN@@QAE@XZ` | 100 |
 | 0x10001780 | shared `Entity` scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x100017a0 | `MAN::Init` | `?Init@MAN@@UAEKPAX@Z` | 96.49 |
-| 0x10001a80 | `MAN::ProcessMessage(MESSAGE *)` | `?ProcessMessage@MAN@@UAEKPAUMESSAGE@@@Z` | 81.96 |
+| 0x10001a80 | `MAN::ProcessMessage(MESSAGE *)` | `?ProcessMessage@MAN@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10002150 | `MAN::f5(DWORD,DWORD,DWORD)` | `?f5@MAN@@UAEKKKK@Z` | 62.80 |
 | 0x10002520 | `MAN::Update(int)` | `?Update@MAN@@QAEXH@Z` | 80.92 |
 | 0x100029b0 | `MAN::CheckCollision` | `?CheckCollision@MAN@@QAEXXZ` | 62.92 |
@@ -148,7 +148,7 @@ value directly.
 ## Residues (compiler codegen, all statements present)
 
 Every reference call target/offset, field write, branch and switch arm is
-present in each residual body. The six open rows (plus the effective
+present in each residual body. The five open rows (plus the effective
 `LoadActions` row) are compiler codegen tie-breaks:
 
 1. **`MAN::Init` 96.49**: all 10 vtable calls match (slots `0x74`, `0x7C`,
@@ -161,17 +161,7 @@ present in each residual body. The six open rows (plus the effective
    (reference keeps them at source position after `unk_22480`), and the
    `toolbarB` call setup is placed after the `memset` instead of after the
    action stores. All instructions, operands and field offsets are present.
-2. **`MAN::ProcessMessage` 81.96**: all 19 call sites/slots match
-   (`LoadActions`, `LoadSnd`, `_sprintf`, `__strcmpi`, vcall slots `0x18`,
-   `0x20`, `0x4C`, `0x50`, `0x54`, `0x5C` x2, `0x8C` x3, `0xA0`, `0xA8`,
-   `0xB8` x3). Rewriting the outer message dispatch as one `switch` and
-   aligning the coordinate/`m_value[]` store order raised the row from
-   74.00 to 82.02. Remaining diff is register role assignment (ours keeps
-   `esi=0` live across the coordinate block and spills the 30-iteration
-   `cam_city` counter; reference uses `esi` as the counter and pushes
-   immediate zeros) plus `m_22C78` float copies lowered as integer moves
-   instead of x87 `fld/fst`.
-3. **`MAN::f5` 62.80**: all 6 calls (`MAN_CONTROLS::Find` x2 and vcall slots
+2. **`MAN::f5` 62.80**: all 6 calls (`MAN_CONTROLS::Find` x2 and vcall slots
    `0x84`, `0xA8`, `0xB8`, `0x138`) and both switch tables match; every
    handler and field write is present, and case 2's field was corrected from
    `m_22F04` to `m_22EFC` (both `0x100` and `0x101`). Remaining diff is
@@ -182,7 +172,7 @@ present in each residual body. The six open rows (plus the effective
    encoding) and the outer dispatch/return epilogues differ. Removing the
    `result` local, rewriting the `0x101` cases as a switch, and fixing case
    2 improved 50.83 -> 63.08.
-4. **`MAN::Update` 80.92**: all 7 calls (`_rand`, `_srand`, `GetTickCount`
+3. **`MAN::Update` 80.92**: all 7 calls (`_rand`, `_srand`, `GetTickCount`
    via the IAT, and vcall slots `0xA0`, `0xA8`, `0xAC`, `0xB8`) match.
    Correcting the `m_positions[]` indices (many were off by one/two),
    inverting `if (fabs(v11) < 0.25f)` to put the reference branch inline, and
@@ -190,7 +180,7 @@ present in each residual body. The six open rows (plus the effective
    x87/stack-slot scheduling and the initial distance expression's x87
    stack order (`dx`/`dz` evaluation); all field offsets and stores now
    match.
-5. **`MAN::CheckCollision` 62.92**: the five `v32` calls through slot
+4. **`MAN::CheckCollision` 62.92**: the five `v32` calls through slot
    `0x80`, all seven oriented probe vector pairs, and the movement/angle
    branches match the reference pseudocode. Our frame is `0x74` vs ref
    `0x98`: the reference keeps all scalar/call-result locals in distinct
@@ -201,7 +191,7 @@ present in each residual body. The six open rows (plus the effective
    change the reference layout; byte-identity here would require matching
    the compiler's spill/colouring decisions. This is the largest codegen
    residue.
-6. **`MAN::Execute` 93.08**: rewriting the loop action/state switches and
+5. **`MAN::Execute` 93.08**: rewriting the loop action/state switches and
    direct ring accesses to match the reference source structure raised
    63.34 -> 83.15. Aligning source shapes with the reference code generator
    then raised it to 93.08: the `!m_walkForward` switch cases follow the
@@ -224,13 +214,13 @@ present in each residual body. The six open rows (plus the effective
    shared `fstp`, the `GetAsyncKeyState`/reverse `ComputeAnimation` call sites
    share a tail that the reference keeps separate, and callee-saved pops sit
    after the exit test instead of before it.
-7. **`MAN::LoadActions` 96.14 raw / `100.00%*` effective**: loops use
+6. **`MAN::LoadActions` 96.14 raw / `100.00%*` effective**: loops use
    `while (1) { if (cond) break; ... }` to match the reference unrotated
    layout; all 12 calls (`Open` via slot 4, 6 `FindField`, 4 `sscanf`,
    `Close`) match, only callee-saved roles differ (`ebx = this+0x170`,
    `ebp = record` in ref). Reported as effective `100.00%*`.
 
-All other 25 function rows are raw 100% (including `MAN_CONTROLS::Find`,
+All other 26 function rows are raw 100% (including `MAN_CONTROLS::Find`,
 fixed by iterating `m_entries[i]` directly instead of an `entry *` local so
 the induction pointer bases at `m_0C` with `add ecx,0x110`), and every
 vtable table is 100%.
