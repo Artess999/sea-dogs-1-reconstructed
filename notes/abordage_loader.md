@@ -3,15 +3,15 @@
 Status: **IN PROGRESS** (2026-12-17). First pass done: **50/50** catalogued
 body rows implemented and matched (`Implemented == function_count`);
 `datacmp` **166 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
-PE structural audit clean in the module range. Forty-five function rows are
-exact (`CalcAngle` closed by computing `ratio = (y1 - y2) / dx` and calling
+PE structural audit clean in the module range. Forty-six function rows are
+exact (`NormalizeAngle` closed by keeping the accumulated value in the `float` parameter instead of a `double` local, which reproduces the reference extended-precision x87 sequence; `CalcAngle` closed by computing `ratio = (y1 - y2) / dx` and calling
 `atan(ratio)`; `InitFace` closed by restoring the shared helper field-write
 order `x,y,u,tw,th,v,color,back`; `ResolveIni` closed as `void` with no
 trailing result/strlen, the inlined `strcpy` leaves `eax` and callers ignore
 it; `FindMarker` is byte-exact with the documented C4700 dead-path local `n`;
 `Realize` closed by dropping the redundant grouping parentheses around the
 `combatValue` product, which pins the event-3007 call's scheduler tie-break to
-the reference order); five rows are open compiler codegen tie-breaks (x87
+the reference order); four rows are open compiler codegen tie-breaks (x87
 operand/stack order, register allocation, lazy callee-save placement, branch
 scheduling and inline-expansion choices), with every reference call, branch,
 field offset, string, event and handler present.
@@ -20,8 +20,8 @@ field offset, string, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.22%**, Progress **97.22%**, Implemented **100.00% (50 / 50)** |
-| exact rows | **45 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 5 open rows listed below |
+| `reccmp --nolib` | Accuracy **97.80%**, Progress **97.80%**, Implemented **100.00% (50 / 50)** |
+| exact rows | **46 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 4 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **166 variables, 0 issues** (all module globals/strings MATCH, including the dead globals and strings) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ABORDAGE_LOADER` `0x1000a0c8`, `Entity` `0x1000a0ec`, `IDF` `0x1000a17c` |
@@ -72,7 +72,7 @@ markers.
 | 0x10001070 | Entity `CreateState` stub | `?CreateState@Entity@@UAEKKK@Z` | 100 |
 | 0x10001080 | Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x100010a0 | `ABORDAGE_LOADER` scalar deleting destructor | `??_EABORDAGE_LOADER@@UAEPAXI@Z` | 100 |
-| 0x100010c0 | `NormalizeAngle` (wrap to [0, 2pi)) | `NormalizeAngle` | 71.19 |
+| 0x100010c0 | `NormalizeAngle` (wrap to [0, 2pi)) | `NormalizeAngle` | 100 |
 | 0x10001130 | `CalcAngle` (`atan` + quadrant normalization) | `CalcAngle` | 100 |
 | 0x100011b0 | `InitFace` (fill 0x20-byte face) | `InitFace` | 100 |
 | 0x100011f0 | `ABORDAGE_LOADER::~ABORDAGE_LOADER` | `??1ABORDAGE_LOADER@@UAE@XZ` | 100 |
@@ -240,30 +240,24 @@ module debt.
 
 ## Residues (compiler codegen, all statements present)
 
-1. **`NormalizeAngle` 71.19**: x87 operand/stack scheduling (`fld st(0);
-   fmul [g_inv2Pi]` vs `fld [g_inv2Pi]; fmul st(1)`), the `result < g_zeroF`
-   compare form (`fcom dword [g_zeroF]` vs duplicate/`fcompp`), and addition
-   grouping (`(result + term) + g_twoPi` vs `result + (term + g_twoPi)`).
-   Both wrap branches, `__ftol`, and the negative-angle correction are
-   present with identical constants.
-2. **`Init` 98.33**: first `InitFace` call schedules the seventh stack
+1. **`Init` 98.33**: first `InitFace` call schedules the seventh stack
    argument push one instruction earlier, and the `width3`/`height3`
    multiply uses `fld [g_three]; fmul [scale]` instead of `fld [scale];
    fmul [g_three]`; every call, field store, node load and event matches.
-3. **`Execute` 68.09**: callee-saved `ebx/edi` are saved at entry instead of
+2. **`Execute` 68.09**: callee-saved `ebx/edi` are saved at entry instead of
    after the `active` guard; `m_world.state` is kept in `ebx` instead of
    `eax`/stack spill; x87 multiply operand order and FPU stack scheduling in
    the fade/geometry/CalcAngle argument block; ternary assignment to
    `angleOffset` uses the inverted branch form; all fade paths, node fields,
    camera event, travel math and entity writes are present.
-4. **`ProcessMessage` 66.67**: `edi` is popped early (ours does not keep a
+3. **`ProcessMessage` 66.67**: `edi` is popped early (ours does not keep a
    callee-saved register through the boarding arm), message-head source/
    command spill slot reuse, FPU scheduling for stop distance/position/sqrt
    and the `CalcAngle` arguments, and ternary `/` branch inversion; all four
    head fields copied, null guards, both switch arms (`0x0e` and `0x17`),
    event 2030/3007 calls, id lookups, `sqrt`, both `NormalizeAngle` calls and
    the `angleOffset` pi/zero selection match.
-5. **`ExtractToken` 55.10**: lazy callee-save placement (`ebp` pushed before
+4. **`ExtractToken` 55.10**: lazy callee-save placement (`ebp` pushed before
    the argument guards in ours, after them in reference), loop rotation/
    compare placement, and `ebx/ebp/edx` vs `ebp/edx` local roles; all three
    null guards, delimiter scan, NUL terminator and positive-remaining

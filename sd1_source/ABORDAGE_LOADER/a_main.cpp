@@ -25,15 +25,13 @@ static char g_statusTypeString[2] = "s";
 
 static double __stdcall NormalizeAngle(float angle)
 {
-    double normalized = angle;
+    if (angle >= g_twoPi)
+        angle -= (double)((int)(angle * g_inv2Pi) * 2) * g_pi;
 
-    if (normalized >= g_twoPi)
-        normalized -= (double)((int)(normalized * g_inv2Pi) * 2) * g_pi;
+    if (angle < g_zeroF)
+        return (angle + (double)((int)(angle * g_inv2Pi) * -2) * g_pi) + g_twoPi;
 
-    if (normalized < g_zeroF)
-        return normalized + (double)((int)(normalized * g_inv2Pi) * -2) * g_pi + g_twoPi;
-
-    return normalized;
+    return angle;
 }
 
 static double __stdcall CalcAngle(float sourceX, float sourceY, float targetX, float targetY)
