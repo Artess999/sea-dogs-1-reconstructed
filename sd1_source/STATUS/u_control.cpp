@@ -805,28 +805,25 @@ int CScroll::Setup(dword id, RECT *rect, dword pageSize, dword orientation, dwor
 // 0x100128F0
 void CScroll::UpdateThumb()
 {
-    int minPos = m_min;
-    int range = m_max - m_min;
     int top = m_rect.top;
     double height = (double)(m_rect.bottom - top);
-    float rangeF = (float)range;
-    double divisor = (rangeF == g_zeroFloat) ? g_oneFloat : rangeF;
+    int minPos = m_min;
+    float rangeF = (float)(m_max - m_min);
+    float divisor = (rangeF != g_zeroFloat) ? rangeF : g_oneFloat;
     int pageSize = m_pageSize;
     float pageF = (float)pageSize;
-    float usable = (float)(height - g_scrollThumbPadding);
-    int thumbSize = (int)(usable * pageF / divisor);
-    m_thumbSize = thumbSize;
-    if (thumbSize < 0)
+    float usable = (float)height - g_scrollThumbPadding;
+    m_thumbSize = (int)(usable * pageF / divisor);
+    if (m_thumbSize < 0)
         m_thumbSize = 1;
-    if ((double)m_thumbSize > usable)
+    if ((float)m_thumbSize > usable)
         m_thumbSize = (int)usable;
     double remaining = height - (double)m_thumbSize - g_scrollThumbPadding;
-    float denom = rangeF - pageF;
-    if (denom == g_zeroFloat)
+    double denom = rangeF - pageF;
+    if ((float)denom == g_zeroFloat)
         denom = g_oneFloat;
-    int thumbPos = (int)((double)(m_pos - minPos) * remaining / denom + (double)top);
-    m_thumbPos = thumbPos;
-    SetEnabled((dword)(range >= pageSize));
+    m_thumbPos = (int)((m_pos - minPos) * remaining / (double)denom + top);
+    SetEnabled((dword)((m_max - m_min) >= pageSize));
 }
 
 // 0x10012A10
