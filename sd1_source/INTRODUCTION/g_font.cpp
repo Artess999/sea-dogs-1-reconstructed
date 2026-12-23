@@ -89,8 +89,8 @@ INTRO_FONT::~INTRO_FONT()
 
 int INTRO_FONT::GetFont(char *faceName, int size)
 {
-    float scale = m_scale;
     float sizeMultiplier = 1.0f;
+    float scale = m_scale;
     if (!faceName)
         return -1;
 
@@ -106,53 +106,46 @@ int INTRO_FONT::GetFont(char *faceName, int size)
                &russianCharset, pszFaceName);
     }
 
-    int pixelHeight = (int)((double)size * scale * sizeMultiplier);
+    int pixelHeight = (int)(size * scale * sizeMultiplier);
     int fontIndex = 0;
-    int newFontIndex = 0;
     if (m_fontCount > 0)
     {
-        INTRO_FONT_ENTRY *fe = m_fonts;
-        for (; fontIndex < m_fontCount; ++fontIndex, ++fe)
+        for (; fontIndex < m_fontCount; ++fontIndex)
         {
-            if (fe->height == pixelHeight && _strcmpi(faceName, fe->faceName) == 0)
+            if (m_fonts[fontIndex].height == pixelHeight && _strcmpi(faceName, m_fonts[fontIndex].faceName) == 0)
                 return fontIndex;
         }
-        newFontIndex = fontIndex;
     }
 
-    INTRO_FONT_ENTRY *entry = &m_fonts[fontIndex];
-    entry->font =
+    m_fonts[fontIndex].font =
         CreateFontA(2 * pixelHeight, 0, 0, 0, cWeight, 0, 0, 0, russianCharset != 0 ? 204 : 1, 2, 0, 1, 2, pszFaceName);
-    entry->height = pixelHeight;
-    strcpy(entry->faceName, faceName);
-    entry->bold = 0;
-    char *lowerFaceName = _strlwr(entry->faceName);
-    if (!_strcmpi(lowerFaceName, g_strBoldFontName))
-        entry->bold = 1;
+    m_fonts[fontIndex].height = pixelHeight;
+    strcpy(m_fonts[fontIndex].faceName, faceName);
+    m_fonts[fontIndex].bold = 0;
+    if (!_strcmpi(_strlwr(m_fonts[fontIndex].faceName), g_strBoldFontName))
+        m_fonts[fontIndex].bold = 1;
 
-    HGDIOBJ oldFont = SelectObject(m_hdc, entry->font);
+    HGDIOBJ oldFont = SelectObject(m_hdc, m_fonts[fontIndex].font);
     int charCode = 0;
-    HGDIOBJ previousFont = oldFont;
     char glyphText[2];
     glyphText[1] = 0;
     SIZE textSize;
-    INTRO_GLYPH *glyph = entry->glyphs;
+    INTRO_GLYPH *glyph = m_fonts[fontIndex].glyphs;
     do
     {
         glyphText[0] = (char)charCode;
         GetTextExtentPoint32A(m_hdc, glyphText, 1, &textSize);
-        BOOL zeroWidth = (textSize.cx == 0);
         glyph->cx = textSize.cx;
-        if (zeroWidth)
+        if (glyph->cx <= 0)
             glyph->cx = 5;
         ++glyph;
         ++charCode;
     } while (charCode < 256);
-    entry->glyphs[10].cx = 0;
-    entry->glyphs[13].cx = 0;
-    SelectObject(m_hdc, previousFont);
+    m_fonts[fontIndex].glyphs[10].cx = 0;
+    m_fonts[fontIndex].glyphs[13].cx = 0;
+    SelectObject(m_hdc, oldFont);
     ++m_fontCount;
-    return newFontIndex;
+    return fontIndex;
 }
 
 int INTRO_FONT::FitFont(char *faceName, int size)

@@ -4,10 +4,10 @@ Status: **IN PROGRESS** (2026-12-23). All module bodies are implemented and
 matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
-`.text` accepted == analysis (`0xc0d0`). `reccmp --nolib` reports Accuracy
-**93.93%**, Progress **93.93%**; **69 of 81** function rows are
-effective-exact (68 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
-effective 100%), the remaining 13 raw non-exact rows (12 effective non-exact)
+`.text` accepted == analysis (`0xc0b0`). `reccmp --nolib` reports Accuracy
+**94.30%**, Progress **94.30%**; **70 of 81** function rows are
+effective-exact (69 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
+effective 100%), the remaining 12 raw non-exact rows (11 effective non-exact)
 are compiler register/scheduling/FP tie-breaks (no missing statements, handlers
 or bodies).
 
@@ -15,11 +15,11 @@ or bodies).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.93%**, Progress **93.93%**, Implemented **81/81** (69 effective-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **94.30%**, Progress **94.30%**, Implemented **81/81** (70 effective-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xc0d0` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xc0b0` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x14 in ref; our 10 TUs), RTM `VC98\LIB` CRT (`0x0a/8168`); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3, ref has 4 more module objects) |
 | audit | `blindspots`: 0 blind, documented-unannotated 2 (`0x10004ba6`, `0x100022fe`), `gap-unexplained` 0 (0 with non-padding bytes), outside-IDA 3 weak / **0 strong**; `structure_audit`: no `code`/`unclassified`/strong span in the module code range `0x10001000..0x100069f3` (only the 3-byte `0x10004b4d` padding span); code/unclassified spans are all in the CRT region `>= 0x10006ca5` |
 
@@ -105,8 +105,8 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 81 module bodies are implemented and matched. The 13 raw non-exact rows
-(12 effective non-exact after `INTRO_PATH::GetString`):
+All 81 module bodies are implemented and matched. The 12 raw non-exact rows
+(11 effective non-exact after `INTRO_PATH::GetString`):
 
 - `BlendSurfaces` 25.64% - short 16-bit mask/branchless arithmetic and typed
   row-pointer/pitch register allocation differ; formula/masks/behavior match.
@@ -125,7 +125,6 @@ All 81 module bodies are implemented and matched. The 13 raw non-exact rows
   branch layout and shrink-wrapping around type 14/23.
 - `INTRO_ELEMENT::INTRO_ELEMENT` 69.57% - constructor scheduler emits vtable
   store / `rep stosd` at different spots from same field order.
-- `GetFont` 69.83% - local stack slot order and loop register allocation.
 - `LoadConfig` 93.48% - the rectA fractional math is float (`m_rectB.right -= m_rectB.left` etc. and a local `fontColor`/`textBox` pair match the frame/layout and register assignment); the remaining diff is the instruction order of the rect stack copy vs. the bottom-height subtraction and argument setup (all calls, branches, field offsets and data references match).
 - `Realize` `0x10001a00` is exact (100%): the shade write is computed inside
   the 5-face loop as `m_shade | (m_shade << 8) | (m_shade << 16)`, the
@@ -147,6 +146,16 @@ All 81 module bodies are implemented and matched. The 13 raw non-exact rows
   (`m_api->GetService(m_api->GetLayerId(), 1)`) so VC6 reloads `m_api` between
   the two calls and drops the extra callee-saved register; all calls, branches,
   field offsets and data references match the reference.
+- `GetFont` `0x10005a20` is exact (100%): declare `sizeMultiplier` before
+  `scale` and `russianCharset` before `cWeight` so the local stack slots and
+  startup store order match; keep the float product `size * scale *
+  sizeMultiplier` without a `(double)` cast so VC6 emits `fild`/`fmul`/`fmul`
+  in that order; index `m_fonts[fontIndex]` directly in the lookup loop and
+  allocation path so the base stays `this + fontIndex * 0xd0c`; nest
+  `_strcmpi(_strlwr(faceName), g_strBoldFontName)` and use the unsigned
+  `glyph->cx <= 0` zero-width guard so VC6 emits the `ja` skip. Naming
+  rechecked: no reference string names `GetFont` or `faceName`; `faceName` and
+  `size` match the input-name and point-size roles.
 - `Execute` `0x10001530` is exact (100%): `GetGameConfig()` is called only at
   the two aliasing checks (no early `gi` local), the fade uses the duplicated
   conditional expression (`1.0f - ...` / `...`) so VC6 emits `fsubr` and a
