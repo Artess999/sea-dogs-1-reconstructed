@@ -65,12 +65,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x185aa bytes on both sides` |
-| reccmp Accuracy | **91.29%** |
-| reccmp Progress | **91.29%** |
+| `build_debug_vc6.py` `.text` parity | `0x185ea bytes on both sides` |
+| reccmp Accuracy | **92.32%** |
+| reccmp Progress | **92.32%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 163 of 210 (47 rows below 100%, 38 below 70%) |
+| perfect function rows | 168 of 210 (42 rows below 100%, 32 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **861 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -1323,3 +1323,27 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms `int __thiscall TWN_UI_MANAGER::UiDispatch(int, int, int)`. No
   reference TOWN DLL string mentions `UiDispatch`, `event`, `wParam` or `lParam`;
   the semantic parameter names are retained.
+
+## `TWN_SHIPYARD::UpdateCost` exact match (2026-12-23)
+
+- REA IDA disassembly `0x10005310` (749 bytes) confirms the reconstruction is
+  functionally identical. The remaining gap was expression shape and VC6
+  stack-slot coloring: stage `spread` as `float` (`fabs(buyPrice - sellPrice) *
+  0.5`, then `spread *= modifier`, `spread *= 0.01f`), declare `sellPrice`
+  before `buyPrice`, and compute the ship-value and cost float terms with
+  C-style casts so VC6 emits the reference `fmul 0.01f` / `fmul st(1)` /
+  `fmul 0.25f` sequence instead of folding them.
+- Reusing the `sellPrice` local for the rounded 100-unit price restores the
+  reference `0x10c` stack frame and three-slot layout (`sellPrice`/rounded
+  price/`rigCost` scratch in `var_10C`, `rigBase` in `var_108`,
+  `buyPrice`/`hullBase` in `var_104`); the source comment documents the reuse.
+- `TWN_SHIPYARD::UpdateCost` is now **100.00%** and drops out of the method
+  queue; re-measured TOWN Accuracy/Progress **92.32% / 92.32%**, Implemented
+  210/210, perfect function rows 168/210, `.text` parity `0x185ea`,
+  `datacmp` 861 variables / 0 issues, 10/10 vtables 100%, `verexp` empty,
+  annotation lint clean.
+- Naming recheck: decorated symbol `?UpdateCost@TWN_SHIPYARD@@QAEXXZ` confirms
+  `void __thiscall TWN_SHIPYARD::UpdateCost()`. No reference TOWN DLL string
+  mentions `UpdateCost`, `roundedPrice`, `hullBase` or `rigBase`; the reference
+  DLL does contain IDF field names `sellprice`/`buyprice` matching the
+  `GAME_SHIP_RECORD` fields, so the semantic local names are retained.

@@ -526,37 +526,49 @@ void TWN_SHIPYARD::UpdateCost()
     char buffer[256];
     GAME_SHIP_RECORD *record = &g_worldData->m_ships[static_cast<int>(g_shipIndex)];
 
-    int buyPrice = record->buyPrice;
     int sellPrice = record->sellPrice;
-    double spread = fabs(static_cast<double>(buyPrice - sellPrice)) * 0.5
-                    * (static_cast<int>(g_priceModifier) + static_cast<int>(g_tradeSkillBonus)) * 0.01f;
+    int buyPrice = record->buyPrice;
+    int modifier = static_cast<int>(g_priceModifier) + static_cast<int>(g_tradeSkillBonus);
+    float spread = fabs(buyPrice - sellPrice) * 0.5;
+    spread *= modifier;
+    spread *= 0.01f;
     int lowPrice = static_cast<int>(sellPrice + spread);
     int highPrice = static_cast<int>(buyPrice - spread);
     if (lowPrice > highPrice)
         lowPrice = highPrice;
 
+    // Reuse the sell-price local for the rounded price to match the reference
+    // stack slot layout.
+    sellPrice = 100 * (lowPrice / 100);
     int rigBase = m_rigBase;
     int hullBase = m_hullBase;
-    int roundedPrice = 100 * (lowPrice / 100);
-    m_shipValue = static_cast<int>((hullBase * 0.01f * 0.375f + rigBase * 0.01f * 0.125f + 0.5f) * roundedPrice);
+
+    m_shipValue = static_cast<int>((((float)(hullBase * 0.01f)) * 0.375f + ((float)(rigBase * 0.01f)) * 0.125f + 0.5f)
+                                   * sellPrice);
 
     int hullModifier = 0;
     int rigModifier = 0;
     if (g_regionFlags & 0x10)
         hullModifier = 7 - record->shipClass;
     if (g_regionFlags & 4)
-        rigModifier = static_cast<int>((7 - record->shipClass) * 0.5f);
+    {
+        int classModifier = 7 - record->shipClass;
+        rigModifier = static_cast<int>(static_cast<float>(classModifier) * 0.5f);
+    }
 
-    int hullCost = static_cast<int>(static_cast<float>(m_hullTarget - hullBase) * 0.01f * roundedPrice * 0.25f
+    int hullCost = static_cast<int>(((float)((float)(m_hullTarget - hullBase) * 0.01f)) * sellPrice * 0.25f
                                     - (m_hullTarget - hullBase) * hullModifier);
     m_hullRepairCost = hullCost;
-    int rigCost = static_cast<int>(static_cast<float>(m_rigTarget - rigBase) * 0.01f * roundedPrice * 0.125f
+
+    int rigCost = static_cast<int>(((float)((float)(m_rigTarget - rigBase) * 0.01f)) * sellPrice * 0.125f
                                    - (m_rigTarget - rigBase) * rigModifier);
     m_rigRepairCost = rigCost;
-    int hullAllCost = static_cast<int>(static_cast<float>(100 - hullBase) * 0.01f * roundedPrice * 0.25f
+
+    int hullAllCost = static_cast<int>(((float)((float)(100 - hullBase) * 0.01f)) * sellPrice * 0.25f
                                        - (100 - hullBase) * hullModifier);
     m_hullRepairAllCost = hullAllCost;
-    int rigAllCost = static_cast<int>(static_cast<float>(100 - rigBase) * 0.01f * roundedPrice * 0.125f
+
+    int rigAllCost = static_cast<int>(((float)((float)(100 - rigBase) * 0.01f)) * sellPrice * 0.125f
                                       - (100 - rigBase) * rigModifier);
     m_rigRepairAllCost = rigAllCost;
 
