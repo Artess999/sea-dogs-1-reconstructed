@@ -1382,3 +1382,38 @@ reports `.text 0x1562a bytes on both sides`; reccmp reports
 Accuracy **91.78%**, Progress **91.78%**, Implemented **196 / 196**, 152/196
 raw perfect function rows, datacmp 710 variables / 0 issues, vtables 10/10
 100%, `verexp` empty; `method_queue.py refresh` drops the row from the queue.
+
+## RansackFont::RansackFont functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x1000D470` (230 bytes) and the reconstructed source are
+functionally identical: store the `VAPI *` parameter in `m_api`, obtain
+`m_api2d` through `m_api->GetService(m_api->GetLayerId(), 1)`, reject a null
+`m_api` or `m_api2d` with the `OutputDebugStringA` error, otherwise allocate
+the `0x1300`-byte `RansackPath` with `g_strFontsIni`,
+`g_strResourceIni` and `g_fontLanguage`, zero `m_tail.fontCount`, set
+`m_scale = 1.0f`, create the 5x5 sprite surface, fetch its DC, select
+`MM_TEXT`, store `unk_18 = 0x74`, `unk_1C = 0x45`, `unk_20 = 0x16` and clear
+`m_hasAvg`, then return `this`. The row is now **100.00%** (was 70.27%).
+
+The remaining difference was the receiver expression for the service lookup:
+using the `api` parameter in `api->GetService(api->GetLayerId(), 1)` let VC6
+keep `api` live in callee-saved `EDI` across the `GetLayerId` call, forcing an
+extra `EBP` save and rotating the zero/vtable registers. Replacing both uses
+with `m_api->...` matches the reference reloads of `m_api` (`mov ecx,[esi]`)
+after the first call and restores the reference register allocation
+(`ebx` zero, `edi` vtable, `ecx` API receiver, no `ebp` frame), closing every
+instruction.
+
+Naming recheck: the canonical decorated symbol
+`??0RansackFont@@QAE@PAVVAPI@@PAVAPI2D@@@Z` confirms
+`RansackFont::RansackFont(VAPI *, API2D *)` (`__thiscall`). No reference
+RANSACK DLL string contains `RansackFont`, `api` or `api2d`; the semantic
+parameter names are retained (the second `API2D *` parameter is unused by the
+constructor body, as in the reference).
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1562a bytes on both sides`; reccmp reports
+`RansackFont::RansackFont (0x1000d470) is 100.00% similar to the original`,
+Accuracy **91.93%**, Progress **91.93%**, Implemented **196 / 196**, 153/196
+raw perfect function rows, datacmp 710 variables / 0 issues, vtables 10/10
+100%, `verexp` empty; `method_queue.py refresh` drops the row from the queue.

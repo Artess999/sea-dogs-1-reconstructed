@@ -19,7 +19,7 @@ RansackFont::RansackFont(VAPI *api, API2D *)
     rc.bottom = 5;
 
     m_api = api;
-    m_api2d = reinterpret_cast<API2D *>(api->GetService(api->GetLayerId(), 1));
+    m_api2d = reinterpret_cast<API2D *>(m_api->GetService(m_api->GetLayerId(), 1));
     if (m_api && m_api2d)
     {
         m_path = new RansackPath(g_strFontsIni, g_strResourceIni, g_fontLanguage);
