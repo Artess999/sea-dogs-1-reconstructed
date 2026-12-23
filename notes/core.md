@@ -20,10 +20,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 84.65% / Progress 84.65%**
+  - **Accuracy 84.93% / Progress 84.93%**
   - **71 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14f8a` bytes on
-  both sides.
+- `build_debug_vc6.py --target CORE`: `.text 0x14f9a` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
@@ -188,7 +187,7 @@ or handlers.
 | 0x10003580 | `CORE_ACTION::FindCommand` | 61.40 | Token scan/loop register roles differ |
 | 0x10003600 | `CORE_ACTION::FindArgDesc` | 61.40 | Token scan/loop register roles differ |
 | 0x1000dd10 | `CORE_IDF::FindKey` | 62.65 | Hash loop rewritten; register swap and loop check order differ |
-| 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 64.17 | Local file/name-buffer scoping differs |
+| 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 95.88 | Short early-failure block layout differs: reference shares the `count = 0; goto check` tail for m_isOpen/header/CreateFile and places it after the m_isOpen test; our source keeps a duplicate tail after the CreateFile check. Logic and all register roles match |
 | 0x10003b50 | `LCORE::~LCORE` | 98.78 | Full deallocation order and register/prologue match; only the final loading-texture sign check encodes `cmp eax,ebx` instead of the reference `test eax,eax` (VC6 constant-candidate promotion) |
 | 0x10008c00 | `LCORE::OpenDialogTerminal` | 98.73 | Two call-setup instructions (`mov edx,[ebx]` vtable load and `push NewFileName`) differ in order under `/Ow`-off scheduling; `/Ow` reproduces reference exactly but regresses HandlePlayerDeath (see section below) |
 
@@ -1040,3 +1039,32 @@ exactly (100.00%; `CORE_ReadChunk`, 0x1000afd0; CORE Accuracy/Progress 84.35
 symbol `?CORE_ReadChunk@@YGHPAX@Z` confirms `int __stdcall
 CORE_ReadChunk(HANDLE)`; no reference DLL/trace string mentions it, so the
 semantic parameter name `hFile` is kept.
+
+## CORE_SCRIPT::LoadRecordByName functional identity and residue (2026-12-23)
+
+REA IDA/Ghidra at `0x1000ECB0` (261 bytes) confirms the full body: save
+`m_currentRecord` (`+0x118`); reject `!m_isOpen` (`+0x428`), a null header
+buffer, `CreateFileA` returning `-1`, and failed `ReadFile`; on a 12-byte
+header read, close the handle, copy the three header dwords into the script
+(`memcpy(this, header, 0x0C)` covers `unk_00`, `m_recordCount`, `unk_08`),
+and set `count = m_recordCount`; otherwise `count = 0`.  The record loop runs
+`LoadRecordAt(i)` for `i = 0..count-1` and returns 1 on
+`!_strcmpi(m_recName, name)`; the fallback path calls `LoadRecordAt(saved)`
+and returns 0.  The local array null guard `if (!header)` is emitted as
+`lea ecx,[esp+0x18]; test ecx,ecx; jz` just like the sibling
+`LoadRecordAt` body.  The `memcpy` intrinsic expands to the reference
+three-dword copy sequence with the `eax = esi` destination pointer, and the
+top-level `DWORD read`, `HANDLE h`, `int i` declarations reproduce the
+reference `count=ebx`, `i=edi` register roles and the `mov ebx,[esi+4]`
+reload.  Row is 95.88% (up from 64.17; CORE Accuracy/Progress 84.65 ->
+84.93, Implemented 114 / 114, 71 / 114 rows at 1.0, `.text` parity
+`0x14f9a`, `datacmp` 462 MATCH / 0 issues, `verexp` empty).  The remaining
+difference is a compiler block-layout tie-break only: reference shares one
+early `xor ebx,ebx; jmp check` tail for the m_isOpen/header/CreateFile
+failures and places it immediately after the m_isOpen test, while the
+cleanest goto source keeps a duplicate `fail` tail after the CreateFile
+check (98 vs 96 instructions); moving the label into the early branch made
+VC6 relocate the labeled block after the CreateFile check.  Naming recheck:
+the canonical decorated symbol `?LoadRecordByName@CORE_SCRIPT@@QAEHPAD@Z`
+confirms `int __thiscall CORE_SCRIPT::LoadRecordByName(char *)`; no reference
+DLL/trace string mentions it, so the semantic parameter name `name` is kept.

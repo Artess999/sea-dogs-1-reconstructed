@@ -524,34 +524,40 @@ int CORE_SCRIPT::GetCurrentRecord()
 int CORE_SCRIPT::LoadRecordByName(char *name)
 {
     int saved = m_currentRecord;
-    if (!m_isOpen)
-        return 0;
-    wsprintfA(m_fullPath, g_scriptRecordPathFormat, m_basePath, m_fileName);
-    HANDLE h = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (h == (HANDLE)-1)
-        return 0;
+    int count;
     dword header[3];
     DWORD read;
-    if (ReadFile(h, header, 0x0Cu, &read, 0))
+    HANDLE h;
+    int i;
+    if (!m_isOpen)
     {
-        CloseHandle(h);
-        unk_00 = header[0];
-        m_recordCount = header[1];
-        unk_08 = header[2];
-        int count = header[1];
-        if (count > 0)
-        {
-            for (int i = 0; i < count; ++i)
-            {
-                if (LoadRecordAt(i) && !_strcmpi(m_recName, name))
-                    return 1;
-            }
-        }
+        count = 0;
+        goto check;
     }
-    else
+    if (!header)
+        goto fail;
+    wsprintfA(m_fullPath, g_scriptRecordPathFormat, m_basePath, m_fileName);
+    h = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+    if (h == (HANDLE)-1)
+        goto fail;
+    if (!ReadFile(h, header, 0x0Cu, &read, 0))
     {
         CloseHandle(h);
+        count = 0;
+        goto check;
+    }
+    CloseHandle(h);
+    memcpy(this, header, 0x0C);
+    count = m_recordCount;
+check:
+    for (i = 0; i < count; i++)
+    {
+        if (LoadRecordAt(i) && !_strcmpi(m_recName, name))
+            return 1;
     }
     LoadRecordAt(saved);
     return 0;
+fail:
+    count = 0;
+    goto check;
 }
