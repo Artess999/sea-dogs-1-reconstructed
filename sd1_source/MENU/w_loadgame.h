@@ -47,8 +47,7 @@ public:
     RECT m_spriteRect;                   // +0x214F0 "savesprite_rect" preview rect
     int m_columns;                       // +0x21500 (icons rect width / cell width)
     int m_rows;                          // +0x21504 (icons rect height / cell height)
-    int m_icon1;                         // +0x21508 selected tile surface ("icon1")
-    int m_icon2;                         // +0x2150C normal tile surface ("icon2")
+    int m_icons[2];                      // +0x21508 selected ("icon1") / normal ("icon2") tile surfaces
     RECT m_fileNameRect;                 // +0x21510 "FileNameRect"
     RECT m_fileTextRect;                 // +0x21520 "FileTextRect"
     MENU_UI_SLOT m_buttonSlots[5];       // +0x21530 .. +0x21E3F: 0 Exit,1 Load,2 Up,3 Down,4 Delete

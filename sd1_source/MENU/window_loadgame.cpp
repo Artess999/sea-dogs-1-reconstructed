@@ -93,9 +93,9 @@ void LoadGameWindow::Create()
     LoadLayoutRect(g_strLoadGame_8, g_strRamka, -1, 0, 0, m_backgroundSurface, 0);
 
     g_menuPath->GetRect(g_strSaveGame_6, g_strIconsRect, &m_iconsRect, g_uiScaleX, g_uiScaleY);
-    m_icon1 = LoadImageCached(g_menuPath->GetKey(g_strSaveGame_7, g_strIcon1), g_pathPrefix);
-    m_icon2 = LoadImageCached(g_menuPath->GetKey(g_strSaveGame_8, g_strIcon2), g_pathPrefix);
-    g_api2d->GetSpriteRect(m_icon1, &m_iconRect);
+    m_icons[0] = LoadImageCached(g_menuPath->GetKey(g_strSaveGame_7, g_strIcon1), g_pathPrefix);
+    m_icons[1] = LoadImageCached(g_menuPath->GetKey(g_strSaveGame_8, g_strIcon2), g_pathPrefix);
+    g_api2d->GetSpriteRect(m_icons[0], &m_iconRect);
     m_iconRect.right += 10;
     m_columns = (m_iconsRect.right - m_iconsRect.left) / m_iconRect.right;
     m_rows = (m_iconsRect.bottom - m_iconsRect.top) / m_iconRect.bottom;
@@ -406,21 +406,15 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
 // 0x100043AC (above) is switch-table data, not a function body.
 void LoadGameWindow::RenderFiles()
 {
+    char *fontName = m_editFiles->m_fontName;
+    int fontSize = m_editFiles->m_fontSize;
     DrawImageClippedToSurface(m_screenSurface, m_backgroundSurface, &m_iconsRect, 0, 0, 0);
     int measuredWidth;
     int measuredHeight;
-    g_menuFont->MeasureText(m_editFiles->m_fontName, m_editFiles->m_fontSize, 1, g_strWicked, &measuredWidth,
-                            &measuredHeight);
+    g_menuFont->MeasureText(fontName, fontSize, 1, g_strWicked, &measuredWidth, &measuredHeight);
 
-    int firstRow = m_scrollBox->m_scrollPos;
-    int endRow = firstRow + m_rows;
-    if (firstRow >= endRow)
-    {
-        m_redraw = 1;
-        return;
-    }
-
-    for (int row = firstRow; row < endRow; ++row)
+    RECT rc;
+    for (int row = m_scrollBox->m_scrollPos; row < m_scrollBox->m_scrollPos + m_rows; ++row)
     {
         for (int col = 0; col < m_columns; ++col)
         {
@@ -428,22 +422,19 @@ void LoadGameWindow::RenderFiles()
             if (index >= m_count)
                 continue;
 
-            int cellHeight = m_iconRect.bottom;
-            int cellWidth = m_iconRect.right;
-            int y = m_iconsRect.top + (row - m_scrollBox->m_scrollPos) * cellHeight;
-            int x = m_iconsRect.left + col * cellWidth;
+            int y = m_iconsRect.top + (row - m_scrollBox->m_scrollPos) * m_iconRect.bottom;
+            int x = m_iconsRect.left + col * m_iconRect.right;
 
-            MENU_SAVE_ENTRY *entry = &m_saveFiles[index];
-            if ((int)entry->surface >= 0)
+            if ((int)m_saveFiles[index].surface >= 0)
             {
-                RECT rc = m_spriteRect;
+                rc = m_spriteRect;
                 OffsetRect(&rc, x, y);
-                DrawImageRect(m_screenSurface, (int)entry->surface, &rc, 0);
+                DrawImageRect(m_screenSurface, (int)m_saveFiles[index].surface, &rc, 0);
             }
-            DrawImageAt(m_screenSurface, index == m_selected ? m_icon1 : m_icon2, x, y, 1);
+            DrawImageAt(m_screenSurface, m_icons[index != m_selected], x, y, 1);
 
-            RECT nameRect = m_fileNameRect;
-            OffsetRect(&nameRect, x, y);
+            rc = m_fileNameRect;
+            OffsetRect(&rc, x, y);
             dword oldFileNameColor = m_editFileName->m_color;
             dword oldFileTextColor = m_editFileText->m_color;
             m_editFileText->m_color = 0xDCDCDC;
@@ -451,21 +442,21 @@ void LoadGameWindow::RenderFiles()
             {
                 m_editFileText->m_color = 0xFFFF;
                 DrawImageClippedToSurface(m_screenSurface, m_backgroundSurface, &m_editDesc->m_rect, 0, 0, 0);
-                m_editDesc->SetText(entry->name);
+                m_editDesc->SetText(m_saveFiles[index].name);
             }
             else
             {
                 m_editFileName->m_color = 0xDCDCDC;
             }
-            m_editFileName->m_rect = nameRect;
-            m_editFileName->SetText(entry->name);
+            m_editFileName->m_rect = rc;
+            m_editFileName->SetText(m_saveFiles[index].name);
             m_editFileName->m_color = oldFileNameColor;
-            if (strlen(entry->description) != 0)
+            if (strlen(m_saveFiles[index].description) != 0)
             {
-                RECT textRect = m_fileTextRect;
-                OffsetRect(&textRect, x, y);
-                m_editFileText->m_rect = textRect;
-                m_editFileText->SetText(entry->description);
+                rc = m_fileTextRect;
+                OffsetRect(&rc, x, y);
+                m_editFileText->m_rect = rc;
+                m_editFileText->SetText(m_saveFiles[index].description);
             }
             m_editFileText->m_color = oldFileTextColor;
         }
