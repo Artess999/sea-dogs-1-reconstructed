@@ -172,18 +172,21 @@ int WorldData::LoadItems()
     {
         const char *name = m_idf.FindField(index, g_itemNameKey);
         if (!name)
-        {
-            m_itemCount = index;
-            m_idf.Close();
-            return index;
-        }
+            break;
         GAME_ITEM_RECORD *item = &m_items[index];
         MapSetString(item->name, name);
-        sscanf(GetField(index, g_itemFilenameKey), g_itemFilenameFormat, item->filename);
-        sscanf(GetField(index, g_itemDescriptionKey), g_itemDescriptionFormat, item->description);
+        const char *filename = GetField(index, g_itemFilenameKey);
+        if (filename)
+            sscanf(filename, g_itemFilenameFormat, item->filename);
+        const char *description = GetField(index, g_itemDescriptionKey);
+        if (description)
+            sscanf(description, g_itemDescriptionFormat, item->description);
         ++index;
         ++m_itemCount;
     }
+    m_itemCount = index;
+    m_idf.Close();
+    return index;
 }
 
 int WorldData::LoadSkills()

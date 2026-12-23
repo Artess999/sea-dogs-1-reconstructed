@@ -121,12 +121,12 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1903a bytes on both sides` (reference `.text` VSIZE `0x1912a`) |
-| reccmp Accuracy | **77.95%** |
-| reccmp Progress | **77.95%** |
-| reccmp Implemented | **100.00% (199 / 199)** |
+| reccmp Accuracy | **80.99%** |
+| reccmp Progress | **80.18%** |
+| reccmp Implemented | **98.99% (197 / 199)** |
 | `function_count` | 199 (198 FUNCTION markers + automatically paired DLL entry point `0x100128dc`) |
 | catalogue markers | 198 FUNCTION, 216 LIBRARY, 8 VTABLE, 667 GLOBAL + 1 STRING |
-| perfect function rows | 69 of 199; 130 rows below 100%, 72 below 70% |
+| perfect function rows | 113 of 197; 84 rows below 100%, 66 below 70% |
 | vtables | 8/8, **100% match** (`Entity`, `IDF`, `CMainMap`, `MAP`, `CControl`, `CButton`, `CEdit`, `CScrollBar`) |
 | datacmp | **667 variables, 0 issues** (includes BSS markers `g_uiManager` at `0x10020778`, `g_worldData` at `0x10020810`) |
 | verexp | empty (no export mismatches) |
@@ -228,143 +228,100 @@ folded empty-body symbol naming. Key groups:
 - Other sub-75 rows (see table) are verified logic-equivalent register/stack/
   scheduler residues; no row is missing a body, a handler, or a named call.
   `WorldData` loaders: `LoadShips` 97.08%, `LoadCannons` 98.06%,
-  `LoadNations` 100%, `LoadOfficers` 97.80%, `LoadItems` 82.26%,
+  `LoadNations` 100%, `LoadOfficers` 97.80%, `LoadItems` 100%,
   `LoadSkills` 97.62%, `LoadIslands` 98.99%, `LoadAll` 100%; `WorldData`
   ctor/dtor 100%; `CButton`/`CEdit` ctors 100%; `CMainMap` ctor 74.70%,
   dtor 69.33%.
 
 <details>
-<summary>All 123 function rows below 100% matching (final report)</summary>
+<summary>All 84 function rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
 | 17.72% | 0x10009ae0 | MAP::`scalar deleting destructor' |
 | 22.54% | 0x1000b970 | MAP_PLAYER_TIME::TimeUpdate |
 | 23.33% | 0x1000ef30 | MAP_2D::~MAP_2D |
+| 23.82% | 0x10009bc0 | MAP::Init |
 | 26.32% | 0x1000f870 | MAP_FONT::BlendSurfaces |
 | 28.26% | 0x1000ba90 | MAP_PLAYER::PlayerUpdate |
-| 28.69% | 0x10002ba0 | CMainMap::LoadPatterns |
+| 29.49% | 0x10002ba0 | CMainMap::LoadPatterns |
+| 30.41% | 0x100081f0 | CMainMap::DrawAnchors |
 | 31.01% | 0x100039b0 | CMainMap::ShowIslandCell |
 | 31.42% | 0x1000f430 | MAP_2D::ProcessEvent |
 | 32.34% | 0x100050d0 | CMainMap::ProcessPattern |
-| 33.48% | 0x10002a00 | CMainMap::UpdateIslandsLayer |
-| 34.41% | 0x10010950 | MapBlitBackground |
-| 34.69% | 0x10011340 | MapBlitRectAt |
+| 32.62% | 0x10002a00 | CMainMap::UpdateIslandsLayer |
 | 34.76% | 0x10003bf0 | CMainMap::ShowCell |
-| 35.76% | 0x10004e60 | CMainMap::GetShipType(int, long, long) |
-| 37.12% | 0x1000dfd0 | CEdit::HandleKey |
+| 36.56% | 0x10010950 | MapBlitBackground |
+| 36.73% | 0x10011340 | MapBlitRectAt |
+| 37.04% | 0x10007980 | CMainMap::ProcessMessage(unsigned char *) |
 | 37.40% | 0x10008390 | CMainMap::DrawIslandsFlags |
-| 38.05% | 0x100081f0 | CMainMap::DrawAnchors |
-| 39.07% | 0x10006420 | CMainMap::OpenIsland(char *, int) |
-| 40.07% | 0x100067f0 | CMainMap::Execute |
+| 37.84% | 0x10007ff0 | CMainMap::DrawIslands |
+| 38.41% | 0x10004e60 | CMainMap::GetShipType(int, long, long) |
 | 40.21% | 0x1000dae0 | CEdit::Layout |
-| 41.15% | 0x10007980 | CMainMap::ProcessMessage(unsigned char *) |
-| 41.79% | 0x10007ff0 | CMainMap::DrawIslands |
-| 42.35% | 0x10009bc0 | MAP::Init |
-| 42.74% | 0x1000f190 | MAP_2D::AttachEditBoxButtons |
-| 43.65% | 0x100033b0 | CMainMap::LoadIslands |
-| 43.70% | 0x1000a420 | MAP::ProcessMessage |
-| 43.82% | 0x10008d30 | CMainMap::ProcessButtonYes |
-| 44.78% | 0x100048b0 | CMainMap::StartNewSector |
+| 40.57% | 0x100067f0 | CMainMap::Execute |
+| 40.93% | 0x10006420 | CMainMap::OpenIsland(char *, int) |
+| 42.91% | 0x10008d30 | CMainMap::ProcessButtonYes |
+| 43.70% | 0x1000a420 | MAP::ProcessMessage(unsigned char *) |
+| 45.16% | 0x1000f190 | MAP_2D::AttachEditBoxButtons |
+| 45.68% | 0x100033b0 | CMainMap::LoadIslands |
 | 47.06% | 0x10007b80 | CMainMap::GoGoGo |
 | 47.30% | 0x10009480 | CMainMap::EditMessagesCallback |
 | 47.54% | 0x10009270 | CMainMap::EditCallback |
 | 47.76% | 0x10005360 | CMainMap::isEnemy |
-| 47.83% | 0x1000e8f0 | MAP_PATH::GetKey(char const *, char const *, char *) |
-| 49.61% | 0x1000a290 | MAP::Realize |
 | 49.89% | 0x1000e680 | MAP_PATH::ResolveApp |
-| 50.00% | 0x10009b80 | $CRT_CPP_Initializer(2) |
 | 50.00% | 0x10010c70 | MapFindToken |
+| 50.19% | 0x100048b0 | CMainMap::StartNewSector |
 | 50.47% | 0x100109f0 | MapLoadImageVariant |
-| 50.51% | 0x10008580 | CMainMap::SetMessages |
 | 50.60% | 0x1000ee90 | MAP_2D::MAP_2D |
-| 51.09% | 0x10005640 | CMainMap::MapSailAndEvent |
-| 51.74% | 0x1000b700 | MapCreateTextBox |
-| 52.50% | 0x10008fe0 | CMainMap::ButtonCallback |
+| 50.79% | 0x10008580 | CMainMap::SetMessages |
+| 52.54% | 0x10005640 | CMainMap::MapSailAndEvent |
+| 52.71% | 0x1000a290 | MAP::Execute |
+| 53.46% | 0x10008fe0 | CMainMap::ButtonCallback |
 | 55.52% | 0x10005480 | CMainMap::GetWar |
-| 56.54% | 0x1000ea00 | MAP_PATH::GetKey(char const *, char const *) |
-| 57.41% | 0x10008a50 | CMainMap::SetReputationMessage |
-| 57.78% | 0x10004630 | CMainMap::WaitForTime |
+| 55.81% | 0x1000b700 | MapCreateTextBox |
 | 57.97% | 0x10010de0 | MapClipScreenRects |
-| 58.56% | 0x1000abb0 | MapCreateText |
-| 58.82% | 0x10004350 | CMainMap::Realize |
+| 58.41% | 0x10004630 | CMainMap::WaitForTime |
+| 59.26% | 0x10008a50 | CMainMap::SetReputationMessage |
 | 59.86% | 0x10007cc0 | CMainMap::ProcessMessage(unsigned long, unsigned long, unsigned long) |
-| 60.73% | 0x10003e40 | CMainMap::Start |
+| 60.00% | 0x1000dfd0 | CEdit::HandleKey |
+| 60.41% | 0x1000abb0 | MapCreateText |
 | 60.97% | 0x1000e4d0 | MAP_PATH::ResolveTemplate |
 | 61.99% | 0x10011820 | MAP_UI_MANAGER::UiDispatch |
-| 62.33% | 0x1000ed50 | MAP_PATH::GetPointKey |
+| 62.17% | 0x10004350 | CMainMap::Realize |
 | 62.50% | 0x100114a0 | MAP_UI_MANAGER::MAP_UI_MANAGER |
-| 63.37% | 0x1000ebe0 | MAP_PATH::GetRectKey |
-| 65.06% | 0x10004d40 | CMainMap::GetNationFromLayer |
+| 63.86% | 0x10004d40 | CMainMap::GetNationFromLayer |
+| 64.36% | 0x10003e40 | CMainMap::Start |
 | 65.35% | 0x10010f30 | MapClipRects |
 | 65.47% | 0x100065c0 | CMainMap::OpenIsland(long, long) |
 | 65.51% | 0x10010020 | MapDrawText |
 | 65.79% | 0x100098b0 | CMainMap::Sail2Island |
-| 66.44% | 0x1000d5f0 | CButton::Process |
+| 66.28% | 0x1000d5f0 | CButton::ProcessMessage |
 | 66.67% | 0x1000d4d0 | CButton::Setup |
-| 66.67% | 0x10010af0 | MapCreateSurface |
-| 67.35% | 0x10008c40 | CMainMap::TryBunt |
 | 68.57% | 0x1000bb20 | MAP_PLAYER::GetSkill |
 | 68.92% | 0x1000fc50 | MAP_FONT::MAP_FONT |
 | 69.33% | 0x10001b60 | CMainMap::~CMainMap |
+| 69.39% | 0x10008c40 | CMainMap::TryBunt |
 | 69.57% | 0x1000d300 | CControl::CControl |
 | 69.57% | 0x1000fb10 | MAP_FONT::ClipBlit |
 | 69.78% | 0x1000fdc0 | MAP_FONT::GetFont |
-| 70.02% | 0x10001d30 | CMainMap::Init |
 | 70.52% | 0x1000a570 | MapLayoutPositions |
-| 72.00% | 0x1000a4f0 | MAP::f5 |
-| 72.66% | 0x10001700 | CMainMap::SaveAllFiles |
-| 73.96% | 0x10002f90 | CMainMap::LoadMessages |
-| 74.32% | 0x10009710 | CMainMap::EditAnchorCallback |
-| 74.70% | 0x100015e0 | CMainMap::CMainMap |
-| 75.00% | 0x100108d0 | MapRegisterApi2D |
-| 75.48% | 0x1000af30 | MapCreateButton |
+| 73.70% | 0x10001700 | CMainMap::SaveAllFiles |
+| 75.41% | 0x10009710 | CMainMap::EditAnchorCallback |
 | 75.61% | 0x100106a0 | CScrollBar::UpdateScrollBar |
-| 75.93% | 0x1000efb0 | MAP_2D::CreateButton |
+| 75.64% | 0x10001d30 | CMainMap::Init |
 | 76.00% | 0x10010d80 | MapSplitToken |
 | 76.11% | 0x10008b50 | CMainMap::TryBuntInSea |
 | 76.19% | 0x1000ded0 | CEdit::InputChar |
-| 77.12% | 0x10005230 | CMainMap::CalculateOurEnemyHP |
-| 77.85% | 0x1000a7a0 | MapParseFormat |
-| 78.85% | 0x10001c30 | CMainMap::LoadFlags |
-| 80.00% | 0x1000a3a0 | MAP::f4 |
-| 80.00% | 0x1000d400 | CControl::SetSize |
-| 80.00% | 0x10010a90 | MapReleaseSurfaces |
+| 76.33% | 0x1000af30 | MapCreateButton |
+| 76.33% | 0x10002f90 | CMainMap::LoadMessages |
+| 78.43% | 0x10005230 | CMainMap::CalculateOurEnemyHP |
+| 78.80% | 0x1000a7a0 | MapParseFormat |
+| 80.00% | 0x1000a4f0 | MAP::ProcessMessage(unsigned long, unsigned long, unsigned long) |
+| 80.00% | 0x1000d400 | CControl::SetWidth |
 | 80.75% | 0x10004f80 | CMainMap::GetShipType(int, long) |
 | 81.19% | 0x10011540 | MAP_UI_MANAGER::UiRemove |
 | 81.48% | 0x1000a140 | MapFillRect |
-| 82.26% | 0x1000cb90 | WorldData::LoadItems |
-| 82.61% | 0x100117b0 | MAP_UI_MANAGER::UiBringToFront |
-| 84.21% | 0x100107e0 | CScrollBar::SetScrollPos |
-| 85.00% | 0x100116a0 | MAP_UI_MANAGER::UiMouseMove |
-| 87.50% | 0x10010b20 | MapLoadImage |
-| 89.13% | 0x1000fd40 | MAP_FONT::~MAP_FONT |
-| 89.36% | 0x10008f00 | CMainMap::PressExit |
-| 90.91% | 0x100105b0 | CScrollBar::Reset |
-| 91.53% | 0x100114c0 | MAP_UI_MANAGER::UiAdd |
-| 92.31% | 0x10010920 | MapFileExists |
-| 92.77% | 0x10003240 | CMainMap::LoadSprites |
-| 92.86% | 0x1000a1a0 | MapLoadLayoutRect |
-| 94.29% | 0x100105f0 | CScrollBar::Setup |
-| 94.34% | 0x1000f0f0 | MAP_2D::CreateEditBox |
-| 94.44% | 0x10001190 | IDF::Open |
-| 94.44% | 0x100112e0 | MapBlitRect |
-| 94.64% | 0x1000f050 | MAP_2D::CreateTextPanel |
-| 95.65% | 0x100042c0 | CMainMap::Stop |
-| 95.65% | 0x100111d0 | MapBlitImageRaw |
-| 95.74% | 0x100110b0 | MapBlit |
-| 95.92% | 0x10011140 | MapBlitImage |
-| 96.08% | 0x10011250 | MapBlitClipped |
-| 96.30% | 0x100113c0 | MapBlitScaled |
-| 96.47% | 0x100099f0 | CMainMap::EditIslandCallback |
-| 96.47% | 0x100115c0 | MAP_UI_MANAGER::UiUpdate |
-| 96.67% | 0x10011460 | MapBlitRects |
-| 97.25% | 0x1000dd60 | CEdit::Update |
-| 97.26% | 0x100128dc | __DllMainCRTStartup@12 |
-| 97.56% | 0x10006770 | CMainMap::CalculateCrewSalary |
-| 97.92% | 0x10004550 | CMainMap::CheckCell |
-| 98.88% | 0x1000dcd0 | CEdit::SetText(char *) |
-| 98.99% | 0x1000d970 | CEdit::Setup |
+| 81.90% | 0x10001c30 | CMainMap::LoadFlags |
 
 </details>
 
