@@ -41,7 +41,7 @@ public:
     virtual void Show();                                 // slot 1  0x10002380
     virtual int Update();                                // slot 4  0x100023D0
     virtual int Input(int msg, int wParam, int lParam);  // slot 6  0x10002C50
-    int BuildControls();                                 // 0x10002050
+    void BuildControls();                                // 0x10002050
     int SelectItem(int group, int item, int highlight);  // 0x100024E0
     int HitTest(POINT *pt);                              // 0x10002740
     void RenderItem(int group, int item);                // 0x100028D0

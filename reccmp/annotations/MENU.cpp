@@ -53,7 +53,7 @@
 // FUNCTION: MENU 0x10001dd0 SYMBOL
 // ?Create@KeyControlsWindow@@UAEXXZ
 // FUNCTION: MENU 0x10002050 SYMBOL
-// ?BuildControls@KeyControlsWindow@@QAEHXZ
+// ?BuildControls@KeyControlsWindow@@QAEXXZ
 // FUNCTION: MENU 0x10002380 SYMBOL
 // ?Show@KeyControlsWindow@@UAEXXZ
 // FUNCTION: MENU 0x100023d0 SYMBOL

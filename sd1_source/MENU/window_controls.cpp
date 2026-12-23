@@ -92,7 +92,7 @@ void KeyControlsWindow::Create()
 }
 
 // ref 0x10002050
-int KeyControlsWindow::BuildControls()
+void KeyControlsWindow::BuildControls()
 {
     MenuPath *controlPath = new MenuPath(g_strControlsIni, g_strResourceIni, 0);
 
@@ -122,10 +122,7 @@ int KeyControlsWindow::BuildControls()
     {
         sprintf(Buffer, g_strControlD_2, control);
         if (ParseControlEntry(g_strKeyControls_10, Buffer, &desc) && desc.code >= 0 && desc.code < 6)
-        {
-            MENU_KEY_GROUP *group = &m_groups[desc.code];
-            group->items[group->count++] = desc;
-        }
+            m_groups[desc.code].items[m_groups[desc.code].count++] = desc;
     }
 
     g_menuFont->m_hasAvg = 1;
@@ -151,7 +148,8 @@ int KeyControlsWindow::BuildControls()
         groupRect.top = 0;
         groupRect.right = (int)(g_controlsWidth * g_uiScaleX);
         groupRect.bottom = (int)(maxHeight + g_groupSpacing * g_uiScaleY);
-        m_contentHeight = (int)(m_contentHeight + maxHeight + g_groupSpacing * g_uiScaleY);
+        m_contentHeight = (int)((float)m_contentHeight + maxHeight + g_groupSpacing * g_uiScaleY);
+        group->rect = groupRect;
         group->surface = CreateTrackedSurface(&groupRect);
 
         for (int j = 0; j < group->count; ++j)
@@ -171,14 +169,13 @@ int KeyControlsWindow::BuildControls()
     g_menuFont->m_hasAvg = 0;
     m_scrollY = 0;
     m_editing = 0;
-    int result = SelectItem(m_selectedGroup, m_selectedItem, 0);
+    SelectItem(m_selectedGroup, m_selectedItem, 0);
 
     if (controlPath)
     {
         MenuEmptyCallback(controlPath);
         operator delete(controlPath);
     }
-    return result;
 }
 
 // ref 0x10002380 (slot 1)
