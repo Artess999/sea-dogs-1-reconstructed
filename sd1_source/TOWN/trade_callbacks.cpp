@@ -114,11 +114,11 @@ void __fastcall TwnTradeButtonNotify(TWN_BUTTON *button, TWN_TRADE *trade)
                 trade->m_slotAll.widget->SetActive(0);
                 trade->m_tradeMode = -1;
                 trade->DrawRowAdjust(trade->m_selectedRow, trade->m_quantity);
-                TradeShip540()->cargo[trade->m_selectedRow] -= trade->m_quantity;
+                TradeSelectedShip()->cargo[trade->m_selectedRow] -= trade->m_quantity;
                 *TradeGoldPtr() += trade->m_totalSum;
                 trade->m_totalSum = 0;
                 trade->m_unitPrice = 0;
-                TradeRegion528()->stock[trade->m_selectedRow] += static_cast<unsigned short>(trade->m_quantity);
+                TradeRegionStock()->stock[trade->m_selectedRow] += static_cast<unsigned short>(trade->m_quantity);
                 trade->m_quantity = 0;
                 PlayTradeSound(g_strSell_2);
                 trade->ResetTradeMode(0);
@@ -140,11 +140,11 @@ void __fastcall TwnTradeButtonNotify(TWN_BUTTON *button, TWN_TRADE *trade)
                 trade->m_slotAll.widget->SetActive(0);
                 trade->m_tradeMode = -1;
                 trade->DrawRowAdjust(trade->m_selectedRow, trade->m_quantity);
-                TradeShip540()->cargo[trade->m_selectedRow] += trade->m_quantity;
+                TradeSelectedShip()->cargo[trade->m_selectedRow] += trade->m_quantity;
                 *TradeGoldPtr() += trade->m_totalSum;
                 trade->m_totalSum = 0;
                 trade->m_unitPrice = 0;
-                TradeRegion528()->stock[trade->m_selectedRow] -= static_cast<unsigned short>(trade->m_quantity);
+                TradeRegionStock()->stock[trade->m_selectedRow] -= static_cast<unsigned short>(trade->m_quantity);
                 trade->m_quantity = 0;
                 PlayTradeSound(g_strBuy_3);
                 trade->ResetTradeMode(0);

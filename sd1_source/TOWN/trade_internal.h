@@ -8,17 +8,17 @@
 
 // Sound API view: reference slot 1 plays a UI sound by name.
 
-static TWN_TRADE_SHIP_VIEW *TradeShip53C()
+static TWN_TRADE_SHIP_VIEW *TradePlayerShip()
 {
     return reinterpret_cast<TWN_TRADE_SHIP_VIEW *>(g_playerShip);
 }
 
-static TWN_TRADE_SHIP_VIEW *TradeShip540()
+static TWN_TRADE_SHIP_VIEW *TradeSelectedShip()
 {
     return reinterpret_cast<TWN_TRADE_SHIP_VIEW *>(g_selectedShip);
 }
 
-static TWN_TRADE_REGION_VIEW *TradeRegion528()
+static TWN_TRADE_REGION_VIEW *TradeRegionStock()
 {
     return reinterpret_cast<TWN_TRADE_REGION_VIEW *>(g_regionEntry);
 }
