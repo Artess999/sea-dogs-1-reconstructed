@@ -691,10 +691,10 @@ void __fastcall TWN_BlitRects(int surface, int image, RECT *dst, RECT *src, int 
 // ---------------------------------------------------------------------------
 TWN_UI_MANAGER::TWN_UI_MANAGER()
 {
-    redrawAll = 0;
     count = 0;
     active = -1;
     pressed = -1;
+    redrawAll = 0;
 }
 
 TWN_UI_MANAGER::~TWN_UI_MANAGER()

@@ -1284,3 +1284,18 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `?SelectItem@TWN_SHIPYARD@@QAEXH@Z`
   confirms `void TWN_SHIPYARD::SelectItem(int index)`; no reference TOWN DLL
   string mentions `SelectItem` or `index`, so the semantic names are retained.
+
+## `TWN_UI_MANAGER::TWN_UI_MANAGER` exact match (2026-12-23)
+
+- REA IDA disassembly `0x10011ba0` (20 bytes) confirms the reconstruction is
+  functionally identical: the constructor initializes `count` (0x44), `active`
+  (0x48), `pressed` (0x4c) and `redrawAll` (0x40) and returns. The reference
+  stores `count = 0` first, then `active = -1`, `pressed = -1`, and
+  `redrawAll = 0` last; reordering the assignments in `e_2d.cpp` to that source
+  order restored the reference instruction sequence.
+- `TWN_UI_MANAGER::TWN_UI_MANAGER` is now **100.00%** and drops out of the
+  method queue; re-measured TOWN Accuracy/Progress **91.95% / 91.95%**,
+  Implemented 210/210, `.text` parity `0x185da`, `datacmp` 861 variables /
+  0 issues.
+- Naming recheck: no reference TOWN DLL string mentions the constructor or its
+  members; the existing `TWN_UI_MANAGER` field names are retained.
