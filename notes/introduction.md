@@ -4,21 +4,21 @@ Status: **IN PROGRESS** (2026-12-23). All module bodies are implemented and
 matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
-`.text` accepted == analysis (`0xc0c0`). `reccmp --nolib` reports Accuracy
-**91.86%**, Progress **91.86%**; **64 of 81** function rows are
-effective-exact (63 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
-effective 100%), the remaining 17 rows are compiler register/scheduling/FP
+`.text` accepted == analysis (`0xc0b0`). `reccmp --nolib` reports Accuracy
+**92.20%**, Progress **92.20%**; **65 of 81** function rows are
+effective-exact (64 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
+effective 100%), the remaining 16 rows are compiler register/scheduling/FP
 tie-breaks (no missing statements, handlers or bodies).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.86%**, Progress **91.86%**, Implemented **81/81** (64 effective-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **92.20%**, Progress **92.20%**, Implemented **81/81** (65 effective-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xc0c0` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xc0b0` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x14 in ref; our 10 TUs), RTM `VC98\LIB` CRT (`0x0a/8168`); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3, ref has 4 more module objects) |
 | audit | `blindspots`: 0 blind, documented-unannotated 2 (`0x10004ba6`, `0x100022fe`), `gap-unexplained` 0 (0 with non-padding bytes), outside-IDA 3 weak / **0 strong**; `structure_audit`: no `code`/`unclassified`/strong span in the module code range `0x10001000..0x100069f3` (only the 3-byte `0x10004b4d` padding span); code/unclassified spans are all in the CRT region `>= 0x10006ca5` |
 
@@ -104,8 +104,8 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 81 module bodies are implemented and matched. The 18 raw non-exact rows
-(17 effective non-exact after `INTRO_PATH::GetString`):
+All 81 module bodies are implemented and matched. The 17 raw non-exact rows
+(16 effective non-exact after `INTRO_PATH::GetString`):
 
 - `BlendSurfaces` 25.64% - short 16-bit mask/branchless arithmetic and typed
   row-pointer/pitch register allocation differ; formula/masks/behavior match.
@@ -127,9 +127,23 @@ All 81 module bodies are implemented and matched. The 18 raw non-exact rows
 - `GetFont` 69.83% - local stack slot order and loop register allocation.
 - `LoadConfig` 70.69% - stack frame 4 bytes larger from local temp layout.
 - `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36%, `ClipBlit` 70.53%,
-  `LoadRecord` 72.02%, `Execute` 72.28% - minor
+  `LoadRecord` 72.02% - minor
   instruction scheduling / register allocation / stack-slot differences; all
   calls, branches, field offsets and data references match the reference.
+- `Execute` `0x10001530` is exact (100%): `GetGameConfig()` is called only at
+  the two aliasing checks (no early `gi` local), the fade uses the duplicated
+  conditional expression (`1.0f - ...` / `...`) so VC6 emits `fsubr` and a
+  single `fstp m_fade`, `shadeDelta` is folded into the expressions,
+  `alphaTime` preserves the `fmul 0.2f` / `fimul [m_state]` schedule, the
+  `Send_Command` length is `strlen(g_strNone_2) + 1`, sums are initialized
+  before `GetSpriteDC`, loop coordinates add the offsets inside the
+  `GetPixel` arguments, `COLORREF c` uses the mask expressions
+  `c & 0xFF`, `(c >> 8) & 0xFF`, `(c >> 16) & 0xFF` (which also fixes the
+  reference stack spill/frame size), the scroll branch tests `<= 0.0f` with
+  a float limit compare, and `m_pendingStop` is cleared before `Send_Message`.
+  Naming rechecked: `Execute`/`delta` are the canonical symbol names; no
+  reference string mentions them, and the `delta` argument is unused (the
+  method computes `m_delta` from `GetTickCount`).
 - `ProcessMessage(dword,dword,dword)` `0x10002230` is exact (100%): keep
   separate 0x100 and 0x202 action bodies (no source fallthrough) so VC6 emits
   the reference block layout (`0x20A`, `0x202`, `0x100`) with `edx`/`eax`
