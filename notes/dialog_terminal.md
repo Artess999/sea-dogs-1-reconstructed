@@ -7,7 +7,7 @@
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 93.53% / Progress 93.53%**, Implemented **100.00% (50/50)**.
+- reccmp (nolib): **Accuracy 94.08% / Progress 94.08%**, Implemented **100.00% (50/50)**.
 - 40 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
 - `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa442 bytes on both sides`.
 - datacmp: **83 variables MATCH, 0 issues**.
@@ -105,6 +105,30 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
   in `edi`/`ecx`) and keeps `lea edx,[eax*8]` instead of `shl eax,3`;
   76.92 -> 100.00 (overall Accuracy 91.92 -> 92.38).
 
+## ResolveIni pass (2026-12-23)
+
+- Rechecked the signature against the reference tail: `ResolveIni` ends with an
+  inlined `strcpy(source, destination)` whose leftover EAX is the `strlen + 1`
+  value IDA misread as a returned pointer. The canonical sibling form is
+  `void ResolveIni(char *source)` (`?ResolveIni@DT_PATH@@QAEXPAD@Z`); the
+  provisional `const char *` signature was replaced. `strcpy` in the tail
+  reproduces the reference `not ecx` / `sub edi,ecx` / `mov eax,ecx` copy block.
+- Inlined token extraction with the reference `while (1)` loop shape and
+  reproduced the reference destination/remaining register split. The current
+  token setup is `remaining = strlen(cursor); len = remaining; dst = keyName;
+  --remaining; if (len != 0) ...`; this yields `lea esi` for `keyName`,
+  `remaining` in ECX and `len` in a caller-saved register with the exact loop
+  and post-loop increment sequence. The helper `ExtractToken` remains for
+  `ResolveAt` only.
+- 64.31 -> 91.76 (overall Accuracy 93.53 -> 94.08). Remaining difference is a
+  C2 register-allocation/scheduling tie: the reference keeps `this` in its
+  stack slot without hoisting the `GetPrivateProfileStringA` import target
+  (so the inline `strcat` saves its length in EBX); ours hoists the import
+  into EBX (forcing EDX for the strcat saved length), uses EAX instead of EDX
+  for the `len` guard copy, and schedules the `source` load before the
+  `destination` clear (`mov ebp,[source]` vs `mov ecx,[source]` after
+  `rep stosd`). All statements, guards, calls, branches and data match.
+
 ## SelectIndex pass (2026-12-23)
 
 - Restructured the loop to `while (tagPos >= 0)` with an early
@@ -165,12 +189,15 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
     `if (c != '>' && ++pos < ...) continue;`, success-first `FindActionTag >= 0`
     and `strcpy(g_linkText, field); *out = g_linkText;`; 79.44 -> 97.20.
   - `GetString`: unsigned loop over `strlen(m_key) + 1`; 85.29 -> 86.83.
-  - `ResolveIni`/`ResolveAt`: return `const char *`; local `ExtractToken` helper;
-    62.94 -> 64.31 and 60.45 -> 61.12.
+  - `ResolveIni`: token extraction now inlined as `while (1)` (later pass moved
+    the signature to `void` and the token setup to the reference register split);
+    `ResolveAt` retains the local `ExtractToken` helper and `const char *`
+    return; 62.94 -> 64.31 and 60.45 -> 61.12 originally, `ResolveIni` now
+    `void` (`QAEXPAD@Z`) and `ResolveAt` `const char *` (`QAEPBDPBDPAD@Z`).
   - Text signatures use non-const `char *` where the reference reuses the parameter
     slot: LoadFile/SelectRecord `PAD`, LoadDialog `HHPAD`; `UpdateSlide` takes signed
     `int` (H), `SelectLink` returns `int` (`QAEHHH@Z`); ResolveIni/ResolveAt catalogue
-    symbols updated to `QAEPBDPAD@Z` / `QAEPBPBDPAD@Z`.
+    symbols are `QAEXPAD@Z` / `QAEPBPBDPAD@Z`.
 
 Tried and reverted (did not improve instruction match):
 - `/Ob1` module flags: Accuracy 83.82%, Implemented 49/50; kept `/Ob2`.
@@ -246,7 +273,7 @@ Tried and reverted (did not improve instruction match):
 | 0x10003f70 | DT_TEXT::FindTag | 43.35% | register spill choice (`found` ECX vs stack); separator loop layout |
 | 0x100040b0 | DT_TEXT::GetLink | 97.20% | `[edx+esi]` vs `[esi+edx]` operand order on tag/loop char |
 | 0x100042f0 | DT_PATH::DT_PATH | 100.00% | exact with literal backslash `strcat` |
-| 0x100043d0 | DT_PATH::ResolveIni | 64.31% | prologue/register layout and inlined ExtractToken block order |
+| 0x100043d0 | DT_PATH::ResolveIni | 91.76% | C2 register tie: import-target hoist into EBX (vs direct call + EBX strcat length), `len` guard copy EAX vs EDX, and prologue source-load scheduling |
 | 0x10004580 | DT_PATH::ResolveAt | 61.57% | register layout and `$` expansion loop ordering |
 
 ## Missing CRT code closure restored (2026-12-18)

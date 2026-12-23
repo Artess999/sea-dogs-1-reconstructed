@@ -84,7 +84,7 @@ public:
     DT_PATH(const char *file, const char *dir, const char *lang);
     ~DT_PATH();
 
-    const char *ResolveIni(char *source);
+    void ResolveIni(char *source);
     void GetKey(char *buffer, const char *key);
     const char *ResolveAt(const char *app, char *source);
     char *GetString(const char *app, const char *key);

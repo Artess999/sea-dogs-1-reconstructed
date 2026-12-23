@@ -121,21 +121,46 @@ DT_PATH::DT_PATH(const char *file, const char *dir, const char *lang)
         sprintf(m_ini, g_strInterfaceIniFormat, lang);
 }
 
-const char *DT_PATH::ResolveIni(char *source)
+void DT_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
     char iniValue[1024];
     memset(destination, 0, sizeof(destination));
-    const char *markerPos = FindMarker(source, g_iniHashMarker);
-    const char *cursor = source;
-    const char *marker = markerPos;
-    if (markerPos)
+    const char *marker = FindMarker(source, g_iniHashMarker);
+    if (marker)
     {
+        const char *cursor = source;
         do
         {
             strncat(destination, cursor, marker - cursor - 1);
-            cursor = ExtractToken(marker, keyName, g_iniKeyDelim);
+            cursor = marker;
+            if (cursor && keyName && g_iniKeyDelim)
+            {
+                int remaining = (int)strlen(cursor);
+                int len = remaining;
+                char *dst = keyName;
+                --remaining;
+                if (len != 0)
+                {
+                    char delim = g_iniKeyDelim[0];
+                    while (1)
+                    {
+                        if (*cursor == delim)
+                            break;
+                        *dst++ = *cursor++;
+                        if (!remaining--)
+                            break;
+                    }
+                }
+                *dst = 0;
+                if (remaining > 0)
+                    ++cursor;
+            }
+            else
+            {
+                cursor = 0;
+            }
             iniValue[0] = 0;
             GetPrivateProfileStringA(g_strIniAppName, keyName, g_iniDefaultValues, iniValue, 0x400, m_ini);
             strcat(destination, iniValue);
@@ -143,10 +168,8 @@ const char *DT_PATH::ResolveIni(char *source)
         } while (marker);
         if (cursor)
             strcat(destination, cursor);
-        markerPos = (const char *)(strlen(destination) + 1);
-        memcpy(source, destination, (size_t)markerPos);
+        strcpy(source, destination);
     }
-    return markerPos;
 }
 
 void DT_PATH::GetKey(char *buffer, const char *key)
