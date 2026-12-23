@@ -9,8 +9,8 @@ void __fastcall MapFillRect(int image, int id, int left, int top, int right, int
     if (out)
     {
         out->left = FloatToInt(left);
-        out->top = FloatToInt(top);
         out->right = FloatToInt(right);
+        out->top = FloatToInt(top);
         out->bottom = FloatToInt(bottom);
     }
 }
