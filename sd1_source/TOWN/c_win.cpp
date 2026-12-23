@@ -232,15 +232,10 @@ void __fastcall TWN_WindowButtonNotify(TWN_BUTTON *button, TWN_WINDOW *win)
     button->m_result = 0;
     if (state == 1)
     {
-        int count = win->m_buttonCount;
-        if (count > 0)
+        for (int i = 0; i < win->m_buttonCount; ++i)
         {
-            int id = button->m_id;
-            for (int i = 0; i < count; ++i)
-            {
-                if (win->m_buttonOrder[i] == id)
-                    win->m_currentButton = i;
-            }
+            if (win->m_buttonOrder[i] == button->m_id)
+                win->m_currentButton = i;
         }
     }
     TWN_BlitImage(win->m_screenSurface, win->m_slots[button->m_id].m_surfaces[state], button->m_rect.left,

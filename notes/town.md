@@ -1005,3 +1005,27 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `?Create@TWN_SHIPYARD@@UAEHXZ` confirms
   `int __thiscall TWN_SHIPYARD::Create()`. No reference TOWN DLL string mentions
   `Create`; the canonical name is retained.
+
+## `TWN_WindowButtonNotify` exact match (2026-12-23)
+
+- REA IDA/Ghidra disassembly `0x10001f50` (255 bytes) already matched the
+  reconstruction functionally; the 71.43% row was source-shape residue in the
+  `state == 1` button-order loop. The outer `int count = ...; if (count > 0)`
+  wrapper plus a local `id` made VC6 emit two count tests (`test`/`jle`), move
+  `push ebp`/`pop ebp` into the function prologue/epilogue, and swap the loop
+  count/index registers (`ecx`/`edx`), shifting the clicked local from
+  `[esp+0xc]` to `[esp+0x10]`.
+- Writing the loop directly as `for (int i = 0; i < win->m_buttonCount; ++i)`
+  with `button->m_id` in the compare restores the reference single guard
+  (`cmp edx,eax; jle`), the shrink-wrapped `push ebp`/`pop ebp` around the loop
+  with `ebp` holding the id, `eax` as index and `edx` as count, and the initial
+  clicked/state/result store order with `result = 0` reusing the zero `eax`.
+- `TWN_WindowButtonNotify` is now **100.00%**; re-measured TOWN
+  Accuracy/Progress **89.69% / 89.69%**, Implemented 210/210, perfect function
+  rows 153/210, `.text` parity `0x1863a`, `datacmp` 861 variables / 0 issues,
+  10/10 vtables 100%, `verexp` empty, `annotations_lint --strict` clean.
+- Naming recheck: decorated symbol
+  `?TWN_WindowButtonNotify@@YIXPAVTWN_BUTTON@@PAVTWN_WINDOW@@@Z` confirms
+  `void __fastcall TWN_WindowButtonNotify(TWN_BUTTON *, TWN_WINDOW *)`. No
+  reference TOWN DLL/REA string mentions `TWN_WindowButtonNotify`; the semantic
+  parameter names are retained.
