@@ -1,6 +1,6 @@
 #include <windows.h>
 #include "engine_views.h"
-#include "vec3.h"
+#include "cvector.h"
 #include <stdlib.h>
 #include <string.h>
 #include "RAIN.h"
@@ -8,23 +8,9 @@
 #define RAIN_MAX_DROPS 700
 #define RAIN_MAX_SPLASHES 1000
 
-static inline VEC3 MakeVec3(float x, float y, float z)
+static inline CVECTOR operator+(const RAIN_DROP &left, const CVECTOR &right)
 {
-    VEC3 result;
-    result.x = x;
-    result.y = y;
-    result.z = z;
-    return result;
-}
-
-static inline VEC3 operator+(const VEC3 &left, const VEC3 &right)
-{
-    return MakeVec3(left.x + right.x, left.y + right.y, left.z + right.z);
-}
-
-static inline VEC3 operator+(const RAIN_DROP &left, const VEC3 &right)
-{
-    return MakeVec3(left.x + right.x, left.y + right.y, left.z + right.z);
+    return CVECTOR(left.x + right.x, left.y + right.y, left.z + right.z);
 }
 
 // The drop mesh is built into a pair of module-local buffers. The reference
@@ -101,7 +87,7 @@ long RAIN::Realize(dword, long)
 
     for (int splashIndex = 0; splashIndex < m_splashCount; ++splashIndex)
     {
-        VEC3 pos = m_splashes[splashIndex].pos;
+        CVECTOR pos = m_splashes[splashIndex].pos;
         int splashFrame = (m_splashes[splashIndex].timer * 15) / 400;
         if (splashFrame > 15)
             splashFrame = 15;
@@ -117,7 +103,7 @@ void RAIN::DrawDrops()
 {
     static RAIN_DRAW_BUFFER buffer;
 
-    VEC3 viewPos = m_view->pos;
+    CVECTOR viewPos = m_view->pos;
 
     RAIN_VERTEX vertices[8];
     RAIN_TRI triangles[4];
@@ -130,56 +116,56 @@ void RAIN::DrawDrops()
         {
             RAIN_DROP drop = m_drops[dropIndex];
 
-            VEC3 yzTopBack = drop + viewPos + MakeVec3(0.0f, 0.007f, -0.0003f);
+            CVECTOR yzTopBack = drop + viewPos + CVECTOR(0.0f, 0.007f, -0.0003f);
             vertices[0].pos = yzTopBack;
             vertices[0].u = 0.0f;
             vertices[0].v = 0.0f;
             vertices[0].color = 0x00555555;
             vertices[0].color2 = 0xFF000000;
 
-            VEC3 yzTopFront = drop + viewPos + MakeVec3(0.0f, 0.007f, 0.0003f);
+            CVECTOR yzTopFront = drop + viewPos + CVECTOR(0.0f, 0.007f, 0.0003f);
             vertices[1].pos = yzTopFront;
             vertices[1].u = 1.0f;
             vertices[1].v = 0.0f;
             vertices[1].color = 0x00555555;
             vertices[1].color2 = 0xFF000000;
 
-            VEC3 yzBottomFront = drop + viewPos + MakeVec3(0.0f, -0.007f, 0.0003f);
+            CVECTOR yzBottomFront = drop + viewPos + CVECTOR(0.0f, -0.007f, 0.0003f);
             vertices[2].pos = yzBottomFront;
             vertices[2].u = 1.0f;
             vertices[2].v = 1.0f;
             vertices[2].color = 0x00555555;
             vertices[2].color2 = 0xFF000000;
 
-            VEC3 yzBottomBack = drop + viewPos + MakeVec3(0.0f, -0.007f, -0.0003f);
+            CVECTOR yzBottomBack = drop + viewPos + CVECTOR(0.0f, -0.007f, -0.0003f);
             vertices[3].pos = yzBottomBack;
             vertices[3].u = 0.0f;
             vertices[3].v = 1.0f;
             vertices[3].color = 0x00555555;
             vertices[3].color2 = 0xFF000000;
 
-            VEC3 xyTopLeft = drop + viewPos + MakeVec3(-0.0003f, 0.007f, 0.0f);
+            CVECTOR xyTopLeft = drop + viewPos + CVECTOR(-0.0003f, 0.007f, 0.0f);
             vertices[4].pos = xyTopLeft;
             vertices[4].u = 0.0f;
             vertices[4].v = 0.0f;
             vertices[4].color = 0x00555555;
             vertices[4].color2 = 0xFF000000;
 
-            VEC3 xyTopRight = drop + viewPos + MakeVec3(0.0003f, 0.007f, 0.0f);
+            CVECTOR xyTopRight = drop + viewPos + CVECTOR(0.0003f, 0.007f, 0.0f);
             vertices[5].pos = xyTopRight;
             vertices[5].u = 1.0f;
             vertices[5].v = 0.0f;
             vertices[5].color = 0x00555555;
             vertices[5].color2 = 0xFF000000;
 
-            VEC3 xyBottomRight = drop + viewPos + MakeVec3(0.0003f, -0.007f, 0.0f);
+            CVECTOR xyBottomRight = drop + viewPos + CVECTOR(0.0003f, -0.007f, 0.0f);
             vertices[6].pos = xyBottomRight;
             vertices[6].u = 1.0f;
             vertices[6].v = 1.0f;
             vertices[6].color = 0x00555555;
             vertices[6].color2 = 0xFF000000;
 
-            VEC3 xyBottomLeft = drop + viewPos + MakeVec3(-0.0003f, -0.007f, 0.0f);
+            CVECTOR xyBottomLeft = drop + viewPos + CVECTOR(-0.0003f, -0.007f, 0.0f);
             vertices[7].pos = xyBottomLeft;
             vertices[7].u = 0.0f;
             vertices[7].v = 1.0f;
@@ -227,7 +213,7 @@ void RAIN::DrawDrops()
 
 dword RAIN::Execute(dword delta)
 {
-    VEC3 viewPos = m_view->pos;
+    CVECTOR viewPos = m_view->pos;
     float deltaSeconds = (float)delta * 0.001f;
 
     for (int splashTimerIndex = 0; splashTimerIndex < m_splashCount; ++splashTimerIndex)

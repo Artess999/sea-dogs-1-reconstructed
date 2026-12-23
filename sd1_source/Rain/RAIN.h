@@ -3,7 +3,7 @@
 
 #include "d_types.h"
 #include "engine_views.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -22,14 +22,14 @@ struct RAIN_DROP
 
 struct RAIN_SPLASH
 {
-    VEC3 pos;     // +0x00
+    CVECTOR pos;  // +0x00
     dword timer;  // +0x0C
 };
 
 // One billboard vertex submitted through the mesh descriptor.
 struct RAIN_VERTEX
 {
-    VEC3 pos;      // +0x00 .. +0x08
+    CVECTOR pos;   // +0x00 .. +0x08
     float pad0;    // +0x0C
     float pad1;    // +0x10
     float pad2;    // +0x14
@@ -65,7 +65,7 @@ struct RAIN_MESH
 struct RAIN_VIEW
 {
     char pad[0x18];  // +0x00 .. +0x17
-    VEC3 pos;        // +0x18 .. +0x23
+    CVECTOR pos;     // +0x18 .. +0x23
 };
 
 // The 0x158 base prefix shared with the other effect entities.

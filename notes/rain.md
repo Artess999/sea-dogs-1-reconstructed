@@ -111,7 +111,7 @@ Derived fields:
 +0x15C long  m_texture15C   "spl_rain.tf" handle (splash billboards)
 +0x160 RAIN_DROP m_drops[700]       12 B each {x,y,z}           -> +0x222F
 +0x2230 int m_dropCount (Init sets 100; max 700)
-+0x2234 RAIN_SPLASH m_splashes[1000] 16 B each {VEC3 pos; timer} -> +0x60B3
++0x2234 RAIN_SPLASH m_splashes[1000] 16 B each {CVECTOR pos; timer} -> +0x60B3
 +0x60B4 int m_splashCount (max 1000)
 +0x60B8 RAIN_VIEW *m_view           view+0x18 {x,y,z} (VAPI v75(0))
 +0x60BC long m_handle               sound handle, ctor -1, Init v01("rain",0,1)
@@ -120,7 +120,7 @@ Derived fields:
 +0x60C8 VAPI *m_api  +0x60CC SERVICE *m_service (ctx 2)  +0x60D0 SERVICE *m_sound (ctx 3)
 ```
 
-`RAIN_VERTEX` is the 40-byte face record: `VEC3 pos` at `+0x00`, three
+`RAIN_VERTEX` is the 40-byte face record: `CVECTOR pos` at `+0x00`, three
 untouched pad words at `+0x0C/+0x10/+0x14`, `u,v` at `+0x18/+0x1C`,
 `color=0x00555555`, `color2=0xFF000000`; `RAIN_TRI` is
 `{v0,v1,v2,texture}`; `RAIN_MESH` is the 5-dword descriptor `{0, verts, tris,
@@ -147,7 +147,7 @@ count*8, count*4}` passed to SERVICE::v13.
   hoists `2*dt` in ST0) and compacts drops whose y<0 by moving the last drop
   in; compacts splashes with timer>400 the same way. Returns 1.
 - **Realize(delta, unused)**: calls DrawDrops; sets render states 0x0F=1,
-  0x1B=1, 0x13=2, 0x14=2, 0x0E=0; for each splash copies `VEC3 pos =
+  0x1B=1, 0x13=2, 0x14=2, 0x0E=0; for each splash copies `CVECTOR pos =
   m_splashes[i].pos` into the 12-byte local frame (x kept in `ebp`, y/z in the
   frame slots), reads `m_splashes[i].timer` and draws via `m_service->v11(
   pos.x, pos.y+0.01, pos.z, 0.015f, m_texture15C, 0.0f, 4, 4, frame)` where
@@ -157,7 +157,7 @@ count*8, count*4}` passed to SERVICE::v13.
   `RAIN_DROP drop`, builds each corner by chained vector addition
   `drop + view + MakeVec3(dx,dy,dz)` (local inline `operator+` returning
   `MakeVec3(a.x+b.x, ...)`, with `MakeVec3` an inline three-scalar builder
-  stored field-by-field), assigns the 12-byte `VEC3` result to
+  stored field-by-field), assigns the 12-byte `CVECTOR` result to
   `verts[k].pos`, fills u/v/color pair, builds 4 triangles (0,1,2 / 0,2,3 /
   4,5,6 / 4,6,7, texture `cloud.tf`), copies with inlined `rep movsd`, then
   submits the 5-dword mesh descriptor with states 0x0F/1, 0x1B/1, 0x13/2,
@@ -177,7 +177,7 @@ count*8, count*4}` passed to SERVICE::v13.
    reference's source form: a local `RAIN_DROP drop = m_drops[i]` copy
    (12-byte stack copy, 3 `mov`s) and per-corner chained vector expressions
    `drop + view + MakeVec3(dx,dy,dz)` through inline non-mutating
-   `operator+` returning a `VEC3` temporary, assigned as the full
+   `operator+` returning a `CVECTOR` temporary, assigned as the full
    `verts[k].pos` sub-object (12-byte struct copy). This reproduces the
    reference instruction multiset: **fld 26 = 26, fstp 26 = 26, fst 2 = 2,
    fadd 11 = 11, fsub 8 = 8, rep movsd 2 = 2, dec 1 = 1, call 8 = 8,
@@ -192,12 +192,12 @@ count*8, count*4}` passed to SERVICE::v13.
    no statement/handler/body is missing. Many source shapes were tried and
    rejected (all kept the statements but gave different temporary
    materialisation): direct scalar `wx/wy/wz` expressions (217 instr, 11
-   fld, CSE collapses all repeated offsets); local `VEC3`/`CVECTOR`
+   fld, CSE collapses all repeated offsets); local `CVECTOR`/`CVECTOR`
    union+constructors+operator+ with a shared base (CSE fadd 6 / fsub 3);
-   eight named `VEC3` locals with constructor or reference variants;
+   eight named `CVECTOR` locals with constructor or reference variants;
    `RAIN_VERTEX` fieldwise assignments (`verts[k].x/y/z` instead of `.pos`,
    only 159 movs — compiler scalar-replaces the result triangle); local
-   `VEC3[8]`/`RAIN_VERTEX[8]` arrays; `.pos` assignment with member
+   `CVECTOR[8]`/`RAIN_VERTEX[8]` arrays; `.pos` assignment with member
    constructors (external COMDAT sections in `b_rain.obj` change `/OPT:ICF`
    survivor order and break the three folded Entity stub rows/vtables, so
    constructors stay out of the shared header and `makeVec`/`operator+` are
@@ -223,7 +223,7 @@ count*8, count*4}` passed to SERVICE::v13.
    x/y/z stores and recomputes the count for the sea call/timer, while ours
    reloads/shifts `m_splashCount` for each field store. Tested alternatives:
    `RAIN_SPLASH &splash = m_splashes[m_splashCount]` (69.57), a local
-   `VEC3 pos` holding x/y/z then field copies (80.84, but hoists
+   `CVECTOR pos` holding x/y/z then field copies (80.84, but hoists
    `view.x+dx` before the second `_rand`, so rejected), and keeping a local
    `RAIN_SPLASH` copy (75.52 with the two extra timer instructions). Same
    rand expression decomposition (`fmul 1/32767`, `fmul 8/0.8`, `fsub
@@ -236,7 +236,7 @@ count*8, count*4}` passed to SERVICE::v13.
   (warning C4700). This is reference behaviour, not a dummy variable.
 - `RAIN::Init` bug: context 3 lookup is followed by a second null check on
   `m_service` (not `m_sound`); reproduced verbatim.
-- `RAIN_VERTEX` is modelled as `VEC3 pos` + pads/uv/color; the
+- `RAIN_VERTEX` is modelled as `CVECTOR pos` + pads/uv/color; the
   reference's per-corner 12-byte struct copy (`verts[k].pos = p`) is what
   produces the 3 field copies into the vertex array, while pads
   (+0x0C..+0x14) are never written by either side.
@@ -244,11 +244,12 @@ count*8, count*4}` passed to SERVICE::v13.
   emitted as DATA symbols. The annotation carries `GLOBAL` for `buffer` at
   `0x100087e0` and for the PDB-visible guard `?$S1@?1??DrawDrops@RAIN@@QAEXXZ@4EA`
   at `0x1004a1e8`; `datacmp` matches the guard, 1 variable / 0 issues.
-- Adding `VEC3` constructors to the shared `RAIN.h` changes COMDAT
-  section order and the `/OPT:ICF` survivor names for the folded Entity
-  stubs (vtable rows drop below 100 and three function rows disappear).
-  Keep `VEC3`/`RAIN_VERTEX` POD in the header and use the static inline
-  `MakeVec3`/`operator+` helpers in `b_rain.cpp`.
+- The vector migration uses the original common `CVECTOR` in
+  `RAIN_SPLASH`, `RAIN_VERTEX` and `RAIN_VIEW`, removes the local
+  `MakeVec3` and duplicate `CVECTOR+CVECTOR` operator, and keeps the
+  `RAIN_DROP+CVECTOR` helper. The folded Entity stub symbols were updated to
+  the fresh PDB survivors; the function-local draw buffer still matches via
+  the guard symbol (`datacmp` 1 variable / 0 issues).
 - Target flags: default `[]` is best; `/Op` breaks `RAIN_BASE::SetValue`
   (FIld/FSTP order) and was reverted. `/Ow`, `/Od/Og/.../Ob2` produced the
   same code for this source.
