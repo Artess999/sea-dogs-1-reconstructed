@@ -14,8 +14,9 @@ int __fastcall RansackLayoutPositions(const char *layout, RECT *rect, int *xOut,
 {
     int x;
     int y;
-    int center;
     int valueX;
+    int centerX;
+    int centerY;
     int valueY;
     char Buffer[256];
     const char *found;
@@ -25,12 +26,12 @@ int __fastcall RansackLayoutPositions(const char *layout, RECT *rect, int *xOut,
     {
         RansackSplitToken(found, Buffer, g_strComma);
         sscanf(Buffer, g_strFormatInt, &valueX);
-        center = rect->right / 2;
-        x = (int)((double)valueX * g_uiScaleX - (double)center);
+        centerX = rect->right / 2;
+        x = (int)(valueX * g_uiScaleX - centerX);
     }
     else
     {
-        x = center;
+        x = centerX;
     }
 
     found = RansackFindToken(layout, g_strYo);
@@ -38,12 +39,12 @@ int __fastcall RansackLayoutPositions(const char *layout, RECT *rect, int *xOut,
     {
         RansackSplitToken(found, Buffer, g_strComma_2);
         sscanf(Buffer, g_strFormatInt_2, &valueY);
-        center = rect->bottom / 2;
-        y = (int)((double)valueY * g_uiScaleY - (double)center);
+        centerY = rect->bottom / 2;
+        y = (int)(valueY * g_uiScaleY - centerY);
     }
     else
     {
-        y = center;
+        y = centerY;
     }
 
     found = RansackFindToken(layout, g_strXl);
@@ -51,7 +52,7 @@ int __fastcall RansackLayoutPositions(const char *layout, RECT *rect, int *xOut,
     {
         RansackSplitToken(found, Buffer, g_strComma_3);
         sscanf(Buffer, g_strFormatInt_3, &valueX);
-        x = (int)((double)valueX * g_uiScaleX);
+        x = (int)(valueX * g_uiScaleX);
     }
 
     found = RansackFindToken(layout, g_strYl);
@@ -59,7 +60,7 @@ int __fastcall RansackLayoutPositions(const char *layout, RECT *rect, int *xOut,
     {
         RansackSplitToken(found, Buffer, g_strComma_4);
         sscanf(Buffer, g_strFormatInt_4, &valueY);
-        y = (int)((double)valueY * g_uiScaleY);
+        y = (int)(valueY * g_uiScaleY);
     }
 
     found = RansackFindToken(layout, g_strXr);
@@ -67,7 +68,7 @@ int __fastcall RansackLayoutPositions(const char *layout, RECT *rect, int *xOut,
     {
         RansackSplitToken(found, Buffer, g_strComma_5);
         sscanf(Buffer, g_strFormatInt_5, &valueX);
-        x = (int)((double)valueX * g_uiScaleX - rect->right);
+        x = (int)(valueX * g_uiScaleX - rect->right);
     }
 
     found = RansackFindToken(layout, g_strYr);
@@ -75,14 +76,14 @@ int __fastcall RansackLayoutPositions(const char *layout, RECT *rect, int *xOut,
     {
         RansackSplitToken(found, Buffer, g_strComma_6);
         sscanf(Buffer, g_strFormatInt_6, &valueY);
-        y = (int)((double)valueY * g_uiScaleY - rect->bottom);
+        y = (int)(valueY * g_uiScaleY - rect->bottom);
         *xOut = x;
         *yOut = y;
         return y;
     }
 
-    *yOut = y;
     *xOut = x;
+    *yOut = y;
     return (int)xOut;
 }
 

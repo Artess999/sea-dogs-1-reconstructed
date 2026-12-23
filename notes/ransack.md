@@ -43,11 +43,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1561a bytes on both sides` |
-| reccmp Accuracy | **91.22%** |
-| reccmp Progress | **91.22%** |
+| reccmp Accuracy | **91.35%** |
+| reccmp Progress | **91.35%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 149 of 196 |
+| perfect function rows | 150 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **710 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -1231,3 +1231,38 @@ Accuracy **91.22%**, Progress **91.22%**, Implemented **196 / 196**, 149/196
 perfect function rows, datacmp 710 variables / 0 issues, vtables 10/10 100%,
 `verexp` empty. `method_queue.py done RANSACK:0x1000e160` marks the residual
 row complete for this pass.
+
+## RansackLayoutPositions functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x10002FB0` (554 bytes) and the reconstructed source are
+functionally identical: read the `xo:`, `yo:`, `xl:`, `yl:`, `xr:` and `yr:`
+tokens, split each with `,` and `sscanf("%d")` the integer coordinate, scale it
+by the UI scale, then apply the centre or right/bottom edge offset and write
+`xOut`/`yOut`. The row is now **100.00%** (was 74.01%).
+
+Source-shape details required for the reference codegen:
+
+- Keep the six coordinate expressions in single precision (`valueX *
+  g_uiScaleX`, `valueY * g_uiScaleY`); explicit `(double)` casts emit a
+  different x87 operand order.
+- Use separate `centerX` and `centerY` locals; a single shared `center` lets
+  VC6 propagate the first branch's value into the `y` register and drop the
+  second `else` reload. Both centre locals are stack-coalesced into the same
+  slot (`-264`) as in the reference.
+- In the final else path assign `*xOut = x` before `*yOut = y` and `return
+  (int)xOut`; that keeps `xOut` in `eax` and `yOut` in `ecx` with the
+  reference load/store/pop schedule.
+
+Naming recheck: the canonical decorated symbol
+`?RansackLayoutPositions@@YIHPBDPAUtagRECT@@PAH2@Z` confirms
+`int __fastcall (const char *, RECT *, int *, int *)`. No reference RANSACK
+DLL string contains `RansackLayoutPositions` or the local names; the semantic
+names `layout`, `rect`, `xOut`, `yOut`, `valueX`, `valueY`, `x`, `y`,
+`centerX`, `centerY`, `Buffer`, `found` are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1561a bytes on both sides`; reccmp reports
+`RansackLayoutPositions (0x10002fb0) is 100.00% similar to the original`,
+Accuracy **91.35%**, Progress **91.35%**, Implemented **196 / 196**, 150/196
+perfect function rows, datacmp 710 variables / 0 issues, vtables 10/10 100%,
+`verexp` empty; `method_queue.py refresh` drops the row from the queue.
