@@ -357,7 +357,7 @@ void RansackPath::GetRectKey(const char *app, const char *key, int *out, float s
     if (m_value)
     {
         unsigned int in = 0;
-        if (strlen(m_value) != (unsigned int)-1)
+        if (strlen(m_value) + 1 != 0)
         {
             do
             {
@@ -366,21 +366,19 @@ void RansackPath::GetRectKey(const char *app, const char *key, int *out, float s
                 {
                     strcat(expanded, m_language);
                     outCount = (unsigned int)strlen(expanded);
+                    expanded[outCount] = 0;
                 }
                 else
                 {
                     expanded[outCount++] = ch;
+                    expanded[outCount] = 0;
                 }
-                expanded[outCount] = 0;
                 ++in;
             } while (in < strlen(m_value) + 1);
         }
         strcpy(m_value, expanded);
     }
-    int left = 0;
-    int top = 0;
-    int width = 0;
-    int height = 0;
+    int left, top, width, height;
     sscanf(m_value, g_strFormatInt4_3, &left, &top, &width, &height);
     out[0] = (int)(left * scaleX);
     out[1] = (int)(top * scaleY);

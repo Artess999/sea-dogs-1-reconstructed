@@ -43,8 +43,8 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1562a bytes on both sides` |
-| reccmp Accuracy | **91.49%** |
-| reccmp Progress | **91.49%** |
+| reccmp Accuracy | **91.63%** |
+| reccmp Progress | **91.63%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
 | perfect function rows | 151 of 196 |
@@ -290,10 +290,11 @@ slots. Largest remaining causes:
   same-base memory operands by displacement (`m_visibleLines` first), and the
   source order does not change it; behaviour and all other instructions match.
   Noted as a compiler cost-sort operand-order residue.
-- `RansackPath` getters `GetIntList` 69.57%, `GetKeyInto` 71.04%,
-  `GetRectKey` 72.20%, `ReadKey` 79.60%, `GetKey` 82.08%: loop counter hoisting
-  and call-order experiments are at their best observed shapes; remaining diff
-  is register/stack order.
+- `RansackPath` getters `GetIntList` 69.57% and `GetKeyInto` 71.04%: loop
+  counter hoisting and call-order experiments are at their best observed
+  shapes; remaining diff is register/stack order. `GetRectKey` is now
+  effective 100.00% (raw 99.27%, one base/index encoding byte) and `ReadKey` /
+  `GetKey` close at 100.00%.
 - `RansackParseFormat` 99.69%: single instruction-order / store-order
   residue.
 - Remaining sub-75 rows (`RansackTextPanel::InputChar` 76.19%,
@@ -349,11 +350,11 @@ slots. Largest remaining causes:
 | 69.78% | 0x1000d5e0 | RansackFont::GetFont |
 | 70.27% | 0x1000d470 | RansackFont::RansackFont |
 | 71.04% | 0x1000c250 | RansackPath::GetKeyInto |
-| 72.20% | 0x1000c3b0 | RansackPath::GetRectKey |
 | 91.67% | 0x1000e160 | RansackBlitBackground |
 | 97.50% | 0x10002dd0 | RansackEntity::Realize |
 | 98.04% | 0x1000a520 | RansackTransferShipDescNotify |
 | 98.10% | 0x10002010 | RansackWindowEditNotify |
+| 99.27% | 0x1000c3b0 | RansackPath::GetRectKey |
 | 99.69% | 0x100031e0 | RansackParseFormat |
 </details>
 
@@ -1297,3 +1298,45 @@ reports `.text 0x1562a bytes on both sides`; reccmp reports
 Accuracy **91.49%**, Progress **91.49%**, Implemented **196 / 196**, 151/196
 perfect function rows, datacmp 710 variables / 0 issues, vtables 10/10 100%,
 `verexp` empty; `method_queue.py refresh` drops the row from the queue.
+
+## RansackPath::GetRectKey functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x1000C3B0` (403 bytes) and the reconstructed source are
+functionally identical: read the INI value, run `ResolveTemplate` and
+`ResolveApp`, expand `$` placeholders with the language folder, parse four
+ints with `sscanf("%d,%d,%d,%d")`, and scale `left`/`top` plus `left+width` /
+`top+height` by `scaleX`/`scaleY`. The row is now **effective 100.00%**
+(raw 99.27%, was 72.20%) and drops out of the method queue.
+
+Source-shape details required for the reference codegen:
+
+- Put `expanded[outCount] = 0` inside both the `$` and the normal branch (same
+  shape as the 100% `ReadKey`/`GetKey` getters); a shared tail store emits a
+  different branch layout.
+- Use `if (strlen(m_value) + 1 != 0)` rather than comparing against `-1`, so
+  VC6 emits `inc ecx; jz` as in the reference.
+- Leave the four `sscanf` destination ints uninitialized (`int left, top,
+  width, height;`); the reference has no zero stores before the call.
+
+Remaining residue (compiler encoding only, no statement, branch or call
+missing): one byte differs in the loop load. The reference encodes
+`char ch = m_value[in]` as `8a 04 1a` (`mov al, [edx+ebx]`, base `edx`, index
+`ebx`), while our build encodes the same registers as `8a 04 13`
+(`mov al, [ebx+edx]`, base `ebx`, index `edx`). The two forms are semantically
+identical; no clean source change flips the SIB base/index choice.
+
+Naming recheck: the canonical decorated symbol
+`?GetRectKey@RansackPath@@QAEXPBD0PAHMM@Z` confirms
+`void GetRectKey(const char *app, const char *key, int *out, float scaleX,
+float scaleY)`. No reference RANSACK DLL string contains `GetRectKey` or its
+parameter names; the semantic names `app`, `key`, `out`, `scaleX`, `scaleY`,
+`expanded`, `outCount`, `in`, `ch`, `left`, `top`, `width`, `height` are
+retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1562a bytes on both sides`; reccmp reports
+`RansackPath::GetRectKey (0x1000c3b0) is 100.00%* similar to the original`
+(effective), Accuracy **91.63%**, Progress **91.63%**, Implemented **196 /
+196**, 151/196 raw perfect function rows, datacmp 710 variables / 0 issues,
+vtables 10/10 100%, `verexp` empty; `method_queue.py refresh` drops the row
+from the queue.
