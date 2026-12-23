@@ -85,8 +85,8 @@ void OptionsWindow::Create()
     memcpy(&g_optionSettings, g_vapi->GetGameConfig(), 0xE4);
     memcpy(&g_optionBackupSettings, g_vapi->GetGameConfig(), 0xE4);
 
-    m_toggle[1] = g_optionMusicOff != 0;
     m_toggle[0] = g_optionSoundOff != 0;
+    m_toggle[1] = g_optionMusicOff != 0;
     m_toggle[4] = g_optionTextureLow != 1;
     m_toggle[2] = g_optionAliasing == 0;
     m_toggle[3] = g_optionSettings.windowMode & 1;
@@ -154,19 +154,24 @@ void OptionsWindow::Create()
     OffsetRect(&m_rectPolsunRight, (int)(m_pointPolsunRight.x - m_polsunWidth * g_half),
                (int)(m_pointPolsunRight.y - m_polsunHeight * g_half));
 
-    MenuButton *soundPos = (MenuButton *)m_slots[8].m_widget;
-    soundPos->OffsetPosition((int)(g_optionSoundVolume * m_polsunWidth + m_rectPolsunLeft.left), soundPos->m_rect.top);
-    DrawImageAt(m_backgroundSurface, polsunImage, m_rectPolsunLeft.left, soundPos->m_rect.top, 1);
+    ((MenuButton *)m_slots[8].m_widget)
+        ->OffsetPosition((int)(g_optionSoundVolume * m_polsunWidth + m_rectPolsunLeft.left),
+                         ((MenuButton *)m_slots[8].m_widget)->m_rect.top);
+    DrawImageAt(m_backgroundSurface, polsunImage, m_rectPolsunLeft.left,
+                ((MenuButton *)m_slots[8].m_widget)->m_rect.top, 1);
 
-    MenuButton *musicPos = (MenuButton *)m_slots[9].m_widget;
-    musicPos->OffsetPosition((int)(g_optionMusicVolume * m_polsunWidth + m_rectPolsunLeft.left), musicPos->m_rect.top);
-    DrawImageAt(m_backgroundSurface, polsunImage, m_rectPolsunLeft.left, musicPos->m_rect.top, 1);
+    ((MenuButton *)m_slots[9].m_widget)
+        ->OffsetPosition((int)(g_optionMusicVolume * m_polsunWidth + m_rectPolsunLeft.left),
+                         ((MenuButton *)m_slots[9].m_widget)->m_rect.top);
+    DrawImageAt(m_backgroundSurface, polsunImage, m_rectPolsunLeft.left,
+                ((MenuButton *)m_slots[9].m_widget)->m_rect.top, 1);
 
-    MenuButton *gammaSlider = (MenuButton *)m_slots[10].m_widget;
-    gammaSlider->OffsetPosition(
-        (int)((g_optionGamma - g_gammaMin) * m_polsunWidth * g_gammaPositionScale + m_rectPolsunRight.left),
-        gammaSlider->m_rect.top);
-    DrawImageAt(m_backgroundSurface, polsunImage, m_rectPolsunRight.left, gammaSlider->m_rect.top, 1);
+    float gammaValue = (g_optionGamma - g_gammaMin) * m_polsunWidth;
+    ((MenuButton *)m_slots[10].m_widget)
+        ->OffsetPosition((int)(gammaValue * g_gammaPositionScale + m_rectPolsunRight.left),
+                         ((MenuButton *)m_slots[10].m_widget)->m_rect.top);
+    DrawImageAt(m_backgroundSurface, polsunImage, m_rectPolsunRight.left,
+                ((MenuButton *)m_slots[10].m_widget)->m_rect.top, 1);
 
     OptionsSlotView(&m_slots[8])->m_sliderRect = m_rectPolsunLeft;
     OptionsSlotView(&m_slots[9])->m_sliderRect = m_rectPolsunLeft;
@@ -191,14 +196,14 @@ void OptionsWindow::Create()
     char Buffer[256];
     int index = 0;
     MENU_UI_SLOT *title = &m_titleSlots[0];
-    do
+    while (index < 0x40)
     {
         sprintf(Buffer, g_strTitleD_5, index);
         if (!ParseTextFormatSlot(g_strOptions_24, Buffer, m_backgroundSurface, title))
             break;
         ++index;
         ++title;
-    } while (index < 0x40);
+    }
 
     QueryIconSurfaceRects(g_strOptions_25, g_strVignetteSound, m_backgroundSurface);
     QueryIconSurfaceRects(g_strOptions_26, g_strVignetteMusic, m_backgroundSurface);
@@ -259,18 +264,14 @@ void OptionsWindow::Create()
     }
 
     m_deviceCount = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 44, 2, 0, 0);
-    if (m_deviceCount > 0)
+    for (int deviceIndex = 0; deviceIndex < m_deviceCount; ++deviceIndex)
     {
-        for (int i = 0; i < m_deviceCount; ++i)
-        {
-            const char *deviceName =
-                (const char *)VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 43, 2, 0, g_strL, i);
-            strcpy(m_slots[60 + i].m_text1, deviceName);
-            CreateLayoutButton(g_strOptions_30, g_strLbDevices, m_backgroundSurface, i + 60, 0x80000, 15,
-                               (int)OptionsButtonNotify, (int)this, &m_slots[60 + i], m_ui2d);
-            ((MenuButton *)m_slots[60 + i].m_widget)->SetActive(0);
-            ((MenuButton *)m_slots[60 + i].m_widget)->SetText(g_strChange_10);
-        }
+        strcpy(m_slots[60 + deviceIndex].m_text1,
+               (const char *)VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 43, 2, 0, g_strL, deviceIndex));
+        CreateLayoutButton(g_strOptions_30, g_strLbDevices, m_backgroundSurface, deviceIndex + 60, 0x80000, 15,
+                           (int)OptionsButtonNotify, (int)this, &m_slots[60 + deviceIndex], m_ui2d);
+        ((MenuButton *)m_slots[60 + deviceIndex].m_widget)->SetActive(0);
+        ((MenuButton *)m_slots[60 + deviceIndex].m_widget)->SetText(g_strChange_10);
     }
     g_menuPath->GetKeyCopy(g_strOptions_31, g_strTApply, m_applyText);
 }
