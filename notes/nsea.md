@@ -1,17 +1,17 @@
 # NSEA - ocean / terrain entity
 
-Status: **IN PROGRESS** (2026-12-22). Fourth pass: **69/69** catalogued
-module bodies implemented and matched, `Implemented == function_count`,
-`datacmp` 6 variables / 0 issues, `verexp` empty, PE audit clean in the module
-range, `.text` parity accepted == analysis (`0x87d2`), and **all 4/4 vtables
-100%**. 48 of 69 function rows are instruction-exact (100.00%); 21 rows remain
+Status: **IN PROGRESS** (2026-12-23). **69/69** catalogued module bodies
+implemented and matched, `Implemented == function_count`, `datacmp` 6
+variables / 0 issues, `verexp` empty, PE audit clean in the module range,
+`.text` parity accepted == analysis (`0x87d2`), and **all 4/4 vtables 100%**.
+50 of 69 function rows are instruction-exact (100.00%); 19 rows remain
 compiler stack/scheduling/register tie-breaks.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **85.35%**, Progress **85.35%**, Implemented 69/69 (48 function rows 100.00% + 4/4 vtables 100%) |
+| `reccmp --nolib` | Accuracy **86.11%**, Progress **86.11%**, Implemented 69/69 (50 function rows 100.00% + 4/4 vtables 100%) |
 | `datacmp --all` | 6 variables, 0 issues, all MATCH (`g_skyEnv`, `g_ambientColor`, `g_deadVecA`, `g_deadVecC`, `g_deadVecB`, `g_nseaTime`) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | **4/4 tables 100%** (`NSEA_BASE`, `Entity`, `NSEA`, `NSEA_MID`) |
@@ -98,9 +98,10 @@ Key layout facts verified against `ref`:
     phase loop, typed quadrant pointer inductions for the downsample copy, and
     a direct `m_grids[lvl]` FFT2D loop. Result: **23.95%** (up from 22.93%).
   - `NeighborA-H` use explicit `x`/`y`/`level` mutation and `byte` child
-    locals returning `(a == b) ? a : 0xff`; `NeighborA-E` and `NeighborH` are
-    instruction-exact. `NeighborF`/`NeighborG` keep the reference instruction
-    sequence but VC6 swaps the `x`/`y` register roles (`edx`/`esi`).
+    locals returning `(a == b) ? a : 0xff`; all eight are instruction-exact.
+    `NeighborBottomRight` and `NeighborTopLeft` write the independent parent
+    walk as `x >>= 1; y >>= 1;`, which makes VC6 assign the reference `y`/`x`
+    registers (`esi`/`edx`).
   - `TestPoint` uses a `static inline TestPlane(NSEA_VEC3, const NSEA_VEC3 *,
     const float *)` helper so `/Og` does not CSE `p - m_cam` across the five
     plane tests; `TestBox` accumulates `result`/`all` across the eight
@@ -153,8 +154,6 @@ loop-pointer vs index addressing, x87 scheduling, or CSE decisions.
 | 0x10005270 | 60.80 | `NSEA_LOD::GenerateSpectrum` | Expression order aligned; remaining difference is loop variable representation and x87/pow scheduling. |
 | 0x10001560 | 64.38 | `NSEA::NSEA` | Reference keeps `NSEA_MID` ctor stack slots in a different order and calls `new` in a slightly different sequence; all grid/spectrum/mesh/height-map allocation sizes and field stores match. |
 | 0x10002540 | 67.05 | `NSEA::TestPoint` | `TestPlane` helper prevents CSE; remaining difference is stack-slot/register layout of the by-value `NSEA_VEC3` parameter and plane tests. |
-| 0x10002e60 | 71.74 | `NSEA::NeighborG` | Same diagonal recursion and parent walk; VC6 swaps the `x`/`y` register roles (`edx`/`esi`) relative to reference. |
-| 0x10002df0 | 76.09 | `NSEA::NeighborF` | Same diagonal recursion and parent walk; VC6 swaps the `x`/`y` register roles (`edx`/`esi`) relative to reference. |
 | 0x10002370 | 91.11 | `NSEA::UpdateLodLevels` | Four `CalcDistanceFactor` calls and min/max/log2 math match; `if (factor > maxFactor) ... else if (factor < minFactor)` now reproduces the reference branch layout. Remaining: the two `x1`/`z0` argument loads after the first call are scheduled before the result stores in the reference, and the last two `MakeVec` temporaries use the dead `x0`/`y0`/`z0` parameter slots in the reference while ours keep the local temp slots. |
 | 0x10005690 | 85.71 | `NSEA_COMPLEX::Copy` | Two-float load/store ordering by VC6 scheduler; same return value. |
 | 0x100041c0 | 88.89 | `NSEA_VEC3::Copy` | Three-float load/store scheduling order; same return value. |
@@ -163,7 +162,7 @@ loop-pointer vs index addressing, x87 scheduling, or CSE decisions.
 Rows at 100.00% include all `a_base` methods, `NSEA_BASE`/`Entity` stubs,
 `CreateEntity`, `Mat3MulVec`/`Mat3MulMat`/`Mat3Scale`,
 `Vec3Set`, `Vec3Div`, `NSEA_MID` stubs, `NSEA::Init`, `NSEA::f4`/`Realize`/
-`ProcessMessage`/`GetHeight`, `NSEA::~NSEA`, `NeighborA-E`, `NeighborH`,
+`ProcessMessage`/`GetHeight`, `NSEA::~NSEA`, all eight `Neighbor*` methods,
 `NSEA_LOD::UpdateBounds`, `FFT2D`, `NormalRandom`, and all 4 vtables.
 
 ## Removed blocker: ``NSEA_MID::`vftable'`` is 100%

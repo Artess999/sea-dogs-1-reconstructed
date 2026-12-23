@@ -611,8 +611,8 @@ char NSEA::NeighborBottomRight(int x, int y, int level)
     {
         do
         {
-            y >>= 1;
             x >>= 1;
+            y >>= 1;
             --level;
             result = (char)m_heightMap[level][(y << level) + x];
         } while (result == -1);
@@ -634,8 +634,8 @@ char NSEA::NeighborTopLeft(int x, int y, int level)
     {
         do
         {
-            y >>= 1;
             x >>= 1;
+            y >>= 1;
             --level;
             result = (char)m_heightMap[level][(y << level) + x];
         } while (result == -1);
