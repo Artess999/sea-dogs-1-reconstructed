@@ -20,8 +20,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 80.63% / Progress 80.63%**
-  - **58 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 80.82% / Progress 80.82%**
+  - **60 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14e1a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
@@ -200,11 +200,10 @@ Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 72.92, `LCORE::LoadSublevel` 73.22, `CORE_ACTION::CORE_ACTION` 75.00,
 `AddChild` 75.00, `Init` 76.23, `FindChildSlot` 76.92, `LoadInterface` 84.67,
 `FindRecord` 77.88, `FindPlayerByLocation` 79.01, `CORE_DATE::CORE_DATE` 79.01,
-`UpdateExperience` 79.61, `SaveDialogFiles` 80.50,
+`UpdateExperience` 79.61,
 `CORE_DIALOG::Load` 84.80,
 `SaveAuto` 98.00,
 `ClearGameData` 93.94,
-`CORE_WriteChunk` 97.52,
 `__DllMainCRTStartup@12` 97.26) remain short of
 exact due isolated register/scheduling tie-breaks or the corrected
 event/guard call shape.
@@ -269,7 +268,12 @@ second argument is a `PLAYER *` stored at `LCORE+0x9C` (field `m_subPlayer`) and
 forwarded as the 32-bit vararg to interface message 2001.  `LoadSublevel`
 73.22 (was 68.67); `LCORE::SetStoryLineQuest` has
 `char * story_name, char * quest_name` (non-const first parameter; 68.81, was
-67.89).  `CORE_WriteChunk` arguments are named `hSaveFile` / `fileName`.
+67.89).  The chunk writer at `0x1000AEB0` is the non-static member
+`LCORE::WriteChunk(HANDLE hSaveFile, const char *fileName)`: the reference
+`LCORE::SaveGame` and `LCORE::SaveDialogFiles` call sites load `this` into ECX
+right before the call (`mov ecx, esi` / reload from the saved local), and the
+body never reads the incoming ECX; the member declaration is what makes VC6
+emit those loads and closes both rows.
 The 2026-12-21 save/load renames were rechecked against the same evidence and
 kept: `m_crewSalary`/`salary` (`STATUS` `s_CrewSalary` and crew-payment
 messages), `m_hideInterface` (control 21 hides the HUD), `windSpeed` /
@@ -278,37 +282,33 @@ speed in SHIP/SAIL/CANCLOUDS), `cannonType` / `alphaBlender` / `ownerIndex`
 (CANNON `AddCannon` `wtype`, `alphablender` string), and CORE
 `g_worldTable.islands` (`islands_x.idf`) / `coordData`.
 
-## CORE_WriteChunk functional identity and residue (2026-12-22)
+## LCORE::WriteChunk functional identity (0x1000AEB0)
 
 REA IDA/Ghidra at `0x1000AEB0` confirms the full control flow and failure
 paths: null name -> 0; `strlen+1`, read-only `CreateFileA`, `GetFileSize`,
 `malloc`, unchecked `ReadFile`, `CloseHandle`, four `WriteFile` calls
 (nameLen, name, fileSize, data), `free`, return 1; `read` is intentionally
-uninitialized (removing our `= 0` took the row 97.12 -> 97.52).  The remaining
-row diff is 9 pure instruction-order slots at `0x1000AF5F`, `0x1000AF7A` and
-`0x1000AF9B`: the reference loads the stack values `hFile`, `nameLen` and
-`fileSize` before `lea &read` / `push 0`; ours emits them after.  Compiler
-source (`c2/lower/lower_call_site.c`, `convert_arg_copies_to_push.c`,
-`sched/sched_add_source_deps_case_mem.c`, `sched_memory_deps_on_stores.c`,
-`sched_break_dep_by_displacement.c`) shows argument setup is lowered
-right-to-left, stack push stores create type-0x20 memory edges that the
-displacement-breaking pass does not break, so the tuple order fixes those load
-placements.  Source/flag permutations (`/G3`..`/G5`, `/Ow`, `/Ob*`, `/GX-`,
-`/Oy` and declarations/aliases) reproduce the same 9 placements; `/Oy-` and
-`/G6` change the schedule only by also changing frame/other code.  No missing
-instruction, call or handler remains.
+uninitialized.  The function is a non-static `LCORE` member: `LCORE::SaveGame`
+(calls at `0x1000AE00` and `0x1000AE0D`) and `LCORE::SaveDialogFiles` (reload at
+`0x1000BF2D`) set ECX to the LCORE pointer before each call, and the body
+leaves the incoming ECX unused.  Declaring it as the member
+`LCORE::WriteChunk(HANDLE hSaveFile, const char *fileName)` reproduces those
+call-site loads; the earlier free `CORE_WriteChunk` form scored 97.52% with
+three moved loads (`0x1000AF5F`, `0x1000AF7A`, `0x1000AF9B`), and the member
+form reproduces the reference body exactly (100.00%).
 
-Recheck: the same three moved loads remain under declaration-order/scope
-permutations, local/parameter renames, signed/unsigned/const types, NULL/
-sizeof/operator-form rewrites, pointer aliases, inlined helpers/macros and
-separate ReadFile-vs-WriteFile result locals (the last ones change the frame).
-The full C1/C2 `/Od /Og` option grid and `/O2`/`/Ox` with `/Oa`, `/Ow`,
-`/Ob0`..`/Ob2`, `/G3`..`/G5`, `/Gx-`, `/Oy` likewise reproduce the same three
-placements; `/Oy-` and `/G6` change more of the frame/body.  The C1 `/Od`
-name-hash frame-order probe explains why local names never move slots here
-(the current two local slots already match the reference), and the C2
-push-store memory-edge rule above keeps the tuple order fixed, so the 97.52%
-row is a pure compiler scheduling tie-break with no behavioral difference.
+## LCORE::SaveDialogFiles functional identity (0x1000BE30)
+
+REA IDA/Ghidra at `0x1000BE30` confirms the body and its `0x14c` frame:
+`wsprintfA(ExistingFileName, "RESOURCE\\DIALOGS\\*.d")` saves `this` into the
+frame local (`[esp+0x14]`), zeroes the count, counts the matching files with
+`FindFirstFileA`/`FindNextFileA` (noting the reference's missing `FindClose`),
+writes the count, resets the pattern, and for each dialog file formats
+`"RESOURCE\\DIALOGS\\%s"` and calls `WriteChunk(hFile, ExistingFileName)`
+reloading `this` into ECX before each call.  The `written` local is passed to
+`WriteFile` without initialization (the reference never stores to that slot);
+initializing it added an extra store.  Making `WriteChunk` a member and
+dropping the initializer matches the reference at 100.00%.
 
 ## CORE_IDF::Open functional identity and naming recheck (2026-12-22)
 

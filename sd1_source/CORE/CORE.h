@@ -560,6 +560,7 @@ public:
     void HandlePlayerDeath(CORE_PACKET *packet);             // 0x10009A30
     int RestoreGameState();                                  // 0x10009FF0
     int SaveGame(const char *file);                          // 0x1000A430
+    int WriteChunk(HANDLE hSaveFile, const char *fileName);  // 0x1000AEB0
     int LoadGame(const char *file);                          // 0x1000B0F0
     int SaveDialogFiles(HANDLE hFile);                       // 0x1000BE30
     CORE_PLAYER *FindPlayerByLocation(CORE_LOCATION *loc);   // 0x1000BF90
@@ -629,7 +630,6 @@ public:
     int unk_994;                   // +0x994
 };
 
-int __stdcall CORE_WriteChunk(HANDLE hSaveFile, const char *fileName);  // 0x1000AEB0
 int __stdcall CORE_ReadChunk(HANDLE hFile);                           // 0x1000AFD0
 int __stdcall CORE_CompressFile(const char *src, const char *dst);    // 0x1000C000
 int __stdcall CORE_DecompressFile(const char *src, const char *dst);  // 0x1000C210

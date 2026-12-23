@@ -6,10 +6,10 @@
 #include "log.h"
 
 // ---------------------------------------------------------------------------
-// 0x1000AEB0: CORE_WriteChunk - write a named file chunk to a save file.
+// 0x1000AEB0: LCORE::WriteChunk - write a named file chunk to a save file.
 // ---------------------------------------------------------------------------
 
-int __stdcall CORE_WriteChunk(HANDLE hSaveFile, const char *fileName)
+int LCORE::WriteChunk(HANDLE hSaveFile, const char *fileName)
 {
     if (!fileName)
         return 0;
@@ -234,7 +234,7 @@ int LCORE::SaveDialogFiles(HANDLE hFile)
     WIN32_FIND_DATAA findData;
     wsprintfA(ExistingFileName, g_dialogFilePatternUpperAlt1);
     HANDLE findHandle = FindFirstFileA(ExistingFileName, &findData);
-    dword written = 0;
+    dword written;
     if (findHandle == (HANDLE)-1)
     {
         WriteFile(hFile, &count, 4, &written, 0);
@@ -249,11 +249,11 @@ int LCORE::SaveDialogFiles(HANDLE hFile)
     if (dialogFindHandle == (HANDLE)-1)
         return 0;
     wsprintfA(ExistingFileName, g_dialogFileUpperPathFormatAlt1, findData.cFileName);
-    CORE_WriteChunk(hFile, ExistingFileName);
+    WriteChunk(hFile, ExistingFileName);
     while (FindNextFileA(dialogFindHandle, &findData))
     {
         wsprintfA(ExistingFileName, g_dialogFileUpperPathFormatAlt2, findData.cFileName);
-        CORE_WriteChunk(hFile, ExistingFileName);
+        WriteChunk(hFile, ExistingFileName);
     }
     return 1;
 }
@@ -654,8 +654,8 @@ int LCORE::SaveGame(const char *file)
             WriteFile(h, &count, 4, &written, 0);
         }
     }
-    CORE_WriteChunk(h, g_mapParamIniPath);
-    CORE_WriteChunk(h, g_mapImageDataPath);
+    WriteChunk(h, g_mapParamIniPath);
+    WriteChunk(h, g_mapImageDataPath);
     CloseHandle(h);
     CORE_CompressFile(fileName, file);
     DeleteFileA(fileName);
