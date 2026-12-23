@@ -660,11 +660,11 @@ void KeyControlsWindow::SaveControls()
 }
 
 // ref 0x10003360
-int __fastcall KeyControlsButtonNotify(MenuButton *button, KeyControlsWindow *window)
+void __fastcall KeyControlsButtonNotify(MenuButton *button, KeyControlsWindow *window)
 {
-    int state = button->m_state;
     BOOL pressed = button->m_clickCode == 1;
     int dragStep = button->m_dragStep;
+    int state = button->m_state;
     button->m_clickCode = 0;
     button->m_dragStep = 0;
 
@@ -678,25 +678,15 @@ int __fastcall KeyControlsButtonNotify(MenuButton *button, KeyControlsWindow *wi
         {
             case 0:
                 window->SaveControls();
-                {
-                    int result = RequestScreenSwitch(1);
-                    window->m_redraw = 1;
-                    return result;
-                }
+                RequestScreenSwitch(1);
+                window->m_redraw = 1;
+                return;
             case 1:
                 window->RestoreDefaults();
                 window->m_redraw = 1;
-                return 0;
-            case 2:
-                window->m_scrollY =
-                    (int)((double)window->m_scrollY + (double)dragStep * g_scrollStepPixels * g_uiScaleY);
-                if (window->m_scrollY > 0)
-                    window->m_scrollY = 0;
-                window->m_refresh = 1;
-                break;
+                return;
             case 3:
-                window->m_scrollY =
-                    (int)((double)window->m_scrollY - (double)dragStep * g_scrollStepPixels * g_uiScaleY);
+                window->m_scrollY = (int)((double)window->m_scrollY - g_scrollStepPixels * g_uiScaleY * dragStep);
                 {
                     int viewHeight = window->m_controlsRect.bottom - window->m_controlsRect.top - 20;
                     if (window->m_scrollY + window->m_contentHeight <= viewHeight)
@@ -705,10 +695,15 @@ int __fastcall KeyControlsButtonNotify(MenuButton *button, KeyControlsWindow *wi
                 }
                 window->m_refresh = 1;
                 break;
+            case 2:
+                window->m_scrollY = (int)((double)window->m_scrollY + g_scrollStepPixels * g_uiScaleY * dragStep);
+                if (window->m_scrollY > 0)
+                    window->m_scrollY = 0;
+                window->m_refresh = 1;
+                break;
             default:
                 break;
         }
     }
     window->m_redraw = 1;
-    return 0;
 }

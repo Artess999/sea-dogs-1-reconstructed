@@ -75,7 +75,7 @@
 // FUNCTION: MENU 0x10003260 SYMBOL
 // ?SaveControls@KeyControlsWindow@@QAEXXZ
 // FUNCTION: MENU 0x10003360 SYMBOL
-// ?KeyControlsButtonNotify@@YIHPAVMenuButton@@PAVKeyControlsWindow@@@Z
+// ?KeyControlsButtonNotify@@YIXPAVMenuButton@@PAVKeyControlsWindow@@@Z
 // FUNCTION: MENU 0x100034e0 SYMBOL
 // ??0LoadGameWindow@@QAE@XZ
 // FUNCTION: MENU 0x10003530 SYMBOL

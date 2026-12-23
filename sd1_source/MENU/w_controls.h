@@ -69,6 +69,6 @@ public:
 };  // size 0x2A4E4
 
 // 0x10003360 button notification callback.
-int __fastcall KeyControlsButtonNotify(MenuButton *button, KeyControlsWindow *window);
+void __fastcall KeyControlsButtonNotify(MenuButton *button, KeyControlsWindow *window);
 
 #endif
