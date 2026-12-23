@@ -2030,6 +2030,8 @@ API2D *g_api2d;
 SOUND_API *g_soundApi;
 // GLOBAL: MAP 0x100559F4
 int g_pendingIslandOpen;
+// GLOBAL: MAP 0x10055A04
+CMainMap *g_mainMapA;
 // GLOBAL: MAP 0x10055A08
 MAP_FONT *g_font;
 // GLOBAL: MAP 0x10055A0C

@@ -130,8 +130,7 @@ BOOL CMainMap::Realize()
         }
         if (m_messageDelay == 0 && m_pendingMessage >= 0)
         {
-            int idx = m_pendingMessage;
-            SetMessages(1, idx, m_messages[idx].text);
+            SetMessages(1, m_pendingMessage, m_messages[m_pendingMessage].text);
             m_pendingMessage = -1;
         }
         if (m_redraw)
@@ -141,18 +140,17 @@ BOOL CMainMap::Realize()
             if (g_mainMapA->m_messageOpen == 0)
             {
                 RECT rc = m_mapRect;
-                int dx = (int)m_mapPosX;
-                int dy = (int)m_mapPosY;
-                OffsetRect(&rc, dx, dy);
-                int shipX = (int)(m_shipX - m_mapShiftX + m_mapPosX - (float)(m_shipRect.right / 2));
-                int shipY = (int)(m_shipY - m_mapShiftY + m_mapPosY - (float)(m_shipRect.bottom / 2));
-                MapBlitClipped(m_canvasSurface, m_shipImage, &rc, shipX, shipY, 1);
+                OffsetRect(&rc, (int)m_mapPosX, (int)m_mapPosY);
+                MapBlitClipped(m_canvasSurface, m_shipImage, &rc,
+                               (int)(m_shipX - m_mapShiftX + m_mapPosX - (float)(m_shipRect.right / 2)),
+                               (int)(m_shipY - m_mapShiftY + m_mapPosY - (float)(m_shipRect.bottom / 2)), 1);
             }
             MapBlit(m_canvasSurface, m_offsetX, m_offsetY, 0);
         }
         m_redraw = 1;
         if (--m_messageDelay < 0)
             m_messageDelay = 0;
+        return 1;
     }
     catch (int e)
     {
@@ -169,7 +167,6 @@ BOOL CMainMap::Realize()
             g_log->AppendTrace(g_logRealize);
         throw;
     }
-    return 1;
 }
 
 void CMainMap::CheckCell(long CELL)

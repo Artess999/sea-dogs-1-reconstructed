@@ -1185,3 +1185,33 @@ and the semantic local names are kept. Measured after a full rebuild:
 `.text 0x1929a bytes on both sides`; reccmp `--nolib` Accuracy 82.91%,
 Progress 82.08%, Implemented 197/199; `datacmp` 697 variables, 0 issues;
 `verexp` empty. The row is now 100.00% and left the queue.
+
+## CMainMap::Realize functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x10004350` (`0x10004350..0x100044FE`, 508 bytes plus the SEH
+handlers at `0x100044FF..0x1000454C`) confirms the complete body: when
+`m_refresh` is set, blit `m_backgroundSurface`, draw islands and anchors, reset
+`m_map2d`, blit `m_messageTexture` when `m_messageOpen`, clear `m_refresh` and
+set `m_redraw`; when `m_messageDelay == 0 && m_pendingMessage >= 0`, call
+`SetMessages(1, m_pendingMessage, m_messages[m_pendingMessage].text)` and clear
+`m_pendingMessage`; when `m_redraw`, call `DrawIslandsFlags` if the message is
+closed, and when `g_mainMapA->m_messageOpen == 0` copy `m_mapRect`, call
+`OffsetRect(&rc, (int)m_mapPosX, (int)m_mapPosY)`, then `MapBlitClipped` with
+the computed ship X/Y and sprite-clipped rect; blit with `m_offsetX`/`m_offsetY`,
+set `m_redraw`, decrement `m_messageDelay` and return 1; both catch blocks log
+`g_logRealize` and rethrow. The 62.17% row used explicit `idx`, `dx`, `dy`,
+`shipX` and `shipY` locals, which enlarged the frame (`0x3c` vs `0x28`), moved
+the RECT copy to `-0x28`, forced `ebx` for the zero constant and evaluated the
+`OffsetRect` and `MapBlitClipped` arguments in declaration order instead of the
+reference right-to-left order. Inlining `m_pendingMessage` and the coordinate
+expressions directly into the calls, removing the locals, and placing
+`return 1;` inside the `try` block (so VC6 omits the trailing trylevel restore)
+reproduces the reference instruction stream exactly (empty diff). Added the
+missing `GLOBAL` marker for `g_mainMapA` (`0x10055A04`). The row is now 100.00%
+and left the queue. Naming recheck: the canonical decorated symbol
+`?Realize@CMainMap@@UAEHXZ` confirms `BOOL __thiscall CMainMap::Realize(void)`;
+the reference trace string `g_logRealize` reads `"BOOL CMainMap::Realize()"`;
+no parameters exist and semantic locals are used. Measured after a full
+rebuild: `.text 0x1920a bytes on both sides`; reccmp `--nolib` Accuracy 86.15%,
+Progress 84.85%; `datacmp` 703 variables, 0 issues; `verexp` empty; annotations
+lint clean.
