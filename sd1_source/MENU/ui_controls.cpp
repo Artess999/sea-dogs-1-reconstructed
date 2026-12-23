@@ -40,7 +40,7 @@ BOOL MenuControl::PointInRect(RECT *pointRect, RECT *boundsRect)
 // 0x1000DE40
 int MenuControl::SetSize(int value)
 {
-    if (value != 0)
+    if (value > 0u)
         m_stepSize = value;
     return value;
 }
