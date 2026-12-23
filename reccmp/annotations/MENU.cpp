@@ -1168,8 +1168,8 @@ char g_strResourceSavesSTxt_2[22];
 char g_strClick[6];
 // GLOBAL: MENU 0x1001b55c
 char g_strWicked[7];
-// GLOBAL: MENU 0x1001b564
-char g_strSaveExtension[5];
+// STRING: MENU 0x1001b564
+// ".sav"
 // GLOBAL: MENU 0x1001b56c
 char g_strSaveRequestTag[4];
 // GLOBAL: MENU 0x1001b570

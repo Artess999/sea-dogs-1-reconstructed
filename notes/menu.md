@@ -1,28 +1,28 @@
 # MENU - first-pass reconstruction
 
-Status: **IN PROGRESS** (2026-12-19, first pass). All module bodies are
+Status: **IN PROGRESS** (2026-12-23). All module bodies are
 implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **86.54%**, Progress **86.54%**:
-**141 of 241** function rows are exact (100.00%); the remaining 100 rows
+`reccmp --nolib` reports Accuracy **87.96%**, Progress **87.96%**:
+**162 of 241** function rows are exact (100.00%); the remaining 79 rows
 are open codegen/source-form residues (49 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **86.87%**, Progress **86.87%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **148 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **87.96%**, Progress **87.96%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **162 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
-| `build_debug_vc6.py --target MENU` | `.text` **0x18f62** bytes on both sides (accepted == analysis); ref `.text` virtual size 0x18eea / raw 0x19000 |
-| sections | ref `.text` 0x18eea/0x19000, `.rdata` 0xe2d/0x1000, `.data` 0x28518/0x3000, `.reloc` 0x1be8/0x2000; ours accepted `.text` 0x18fb2/0x19000, `.rdata` 0xdcd/0x1000, `.data` 0x281f8/0x3000, `.reloc` 0x1868/0x2000 |
+| `build_debug_vc6.py --target MENU` | `.text` **0x18ef2** bytes on both sides (accepted == analysis); ref `.text` virtual size 0x18eea / raw 0x19000 |
+| sections | ref `.text` 0x18eea/0x19000, `.rdata` 0xe2d/0x1000, `.data` 0x28518/0x3000, `.reloc` 0x1be8/0x2000; ours accepted `.text` 0x18ef2/0x19000, `.rdata` 0xdcd/0x1000, `.data` 0x281d8/0x3000, `.reloc` 0x1852/0x2000 |
 | toolchain | VS6 **SP3** per fingerprint: ref module objects `0x0b/8447` x23 (C2 12.00.8447); RTM `VC98\LIB` CRT `0x0a/8168`; verdict **LIB-DIFF** (ref-only `0xc1c7b` product 12 build 7291 x3; count diffs `0x10000` 72/70, `0xa1fe8` 84/79, `0xb20ff` 23/29; our 29 TUs including data TUs) |
 | target row | `targets.json` MENU cflags `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow"]` with per-file `/Gy` on `path_2d.cpp` and `ui_controls.cpp` (folds the out-of-line empty stubs into the reference `0x1000eef0` group), libs/ldflags empty. Global `/Gy` is wrong: it also folds inline COMDAT-ANY stubs and collapses unrelated virtuals. |
-| catalogue | **241 FUNCTION**, **178 LIBRARY**, **14 VTABLE**, **820 GLOBAL** + **1 STRING** markers; `annotations_lint.py --strict` exit 0; `ref_inventory.py --check-catalogue` exit 0 (see inventory quirk below) |
+| catalogue | **241 FUNCTION**, **178 LIBRARY**, **14 VTABLE**, **820 GLOBAL** + **2 STRING** markers; `annotations_lint.py --strict` exit 0; `ref_inventory.py --check-catalogue` exit 0 (see inventory quirk below) |
 | audit | `blindspots`: blind **0** procedures / 0 bytes, gap-unexplained **0 (0 non-padding)**, documented-unannotated 6, Ghidra 327 same_start / 98 IDA-only / 0 Ghidra-only, structure 1503 starts / 422 IDA reached / 415 confirmed / 11 outside-IDA (**0 strong**) |
 | structure_audit | unexplained 535 B / 44 spans; class totals padding 434 B/31, data 31 B/1, code 27 B/1, unclassified 43 B/11; module code range 0x10001000..0x10012a49 has only padding plus four 1-3 byte switch-table tail spans (documented below); code 27 B is CRT `0x10019939` (`__seh_longjmp_unwind@4`), data 31 B is CRT `0x10016131`; no code span inside module range |
 
@@ -85,7 +85,7 @@ Pass 3 form fixes: `switch(event)`/direct-member form in `MainMenuWindow::Input`
 | `0x100049e0` | LoadGameEditTextNotify | 42.64 |
 | `0x100060f0` | sub_100060F0 | 42.86 |
 | `0x1000bf70` | SaveGameFilesNotify | 45.57 |
-| `0x100048a0` | LoadGameEditFilesNotify | 46.31 |
+| `0x100048a0` | LoadGameEditFilesNotify | 55.72 |
 | `0x10012320` | sub_10012320 | 46.33 |
 | `0x1000bff0` | SaveGameDescNotify | 47.91 |
 | `0x100039a0` | LoadGameWindow::RefreshFiles | 48.42 |
@@ -103,7 +103,7 @@ Pass 3 form fixes: `switch(event)`/direct-member form in `MainMenuWindow::Input`
 | `0x10005050` | MainMenuWindow::Show | 56.18 |
 | `0x10007ef0` | sub_10007EF0 | 56.50 |
 | `0x10011ca0` | sub_10011CA0 | 56.57 |
-| `0x10003ef0` | LoadGameWindow::Input | 58.32 |
+| `0x10003ef0` | LoadGameWindow::Input | 66.26 |
 | `0x10004cf0` | LoadGameDeleteConfirm | 58.82 |
 | `0x10008a20` | MessageBoxButtonNotify | 59.67 |
 | `0x1000efe0` | MenuPath::ResolveTemplate | 59.86 |
@@ -171,3 +171,5 @@ Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` f
 `MenuPath::GetInt` 84.68 -> 100.00 (2026-12-23): use the verified `MenuPath::GetPoint` source shape for the `$` expansion loop: a `for (unsigned int in = 0; in < strlen(value) + 1; ++in)` loop (VC6 emits `inc ecx; jz` instead of `cmp ecx, -1`) and the zero terminator store at the end of both the `$` and `else` branches, which lets VC6 duplicate the store and keep `this` in `ebp` instead of spilling it. Re-measured Accuracy/Progress **87.49%**, 241/241 implemented, **157/241** exact function rows, 14/14 vtables 100%, datacmp 820 variables / 0 issues, `verexp` empty, `.text` parity `0x18f62`.
 
 `OptionsApplyConfirm` 83.64 -> 100.00 (2026-12-23): the reference guards the handler with `switch (button) { case 1: ... }`, which VC6 compiles as `mov eax, edx; dec eax; jnz` and tail-duplicates `g_optionsWindow->m_refresh = 1` into each return path; mirror the verified `MainMenuConfirmNotify` switch shape (`case 1: if (data == 13) { ... } break; default: break;`) instead of the flat `if (button == 1 && data == 13)`, which emitted `cmp edx, 1` and reused `edx` as the constant `1` argument to `ChangeMode`. Re-measured Accuracy/Progress **87.67%**, 241/241 implemented, **159/241** exact function rows, 14/14 vtables 100%, datacmp 820 variables / 0 issues, `verexp` empty, `.text` parity `0x18f22`.
+
+`LoadGameButtonNotify` 82.24 -> 100.00 (2026-12-23): the reference `.sav` append is the VC6 constant-length `strcat` lowering (`repne scasb` on the destination, `dec edi`, dword+byte copy), not a `memcpy(Buffer + strlen(Buffer), g_strSaveExtension, 5)` expansion (which materializes `not ecx; dec ecx; lea`). The bytes at `0x1001b564` are a `.sav` string literal, not a module global; the invented `g_strSaveExtension` variable/annotation was removed and the marker changed to `// STRING: MENU 0x1001b564` with `// ".sav"`. All four `window_loadgame.cpp` append sites now use `strcat(Buffer, ".sav")`, which also raised `LoadGameWindow::Input` 58.12 -> 66.26 and `LoadGameEditFilesNotify` 46.31 -> 55.72. Re-measured Accuracy/Progress **87.96%**, 241/241 implemented, **162/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18ef2`.

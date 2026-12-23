@@ -264,7 +264,7 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
             {
                 case 13:
                     sprintf(Buffer, m_saveFiles[m_selected].name);
-                    memcpy(Buffer + strlen(Buffer), g_strSaveExtension, 5);
+                    strcat(Buffer, ".sav");
                     VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
                                                          strlen(Buffer) + 1, Buffer);
                     m_refresh = 1;
@@ -350,7 +350,7 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
                         if (m_selected == index && elapsed <= 0x190)
                         {
                             sprintf(Buffer, m_saveFiles[m_selected].name);
-                            memcpy(Buffer + strlen(Buffer), g_strSaveExtension, 5);
+                            strcat(Buffer, ".sav");
                             VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
                                                                  strlen(Buffer) + 1, Buffer);
                             m_refresh = 1;
@@ -505,7 +505,7 @@ void __fastcall LoadGameButtonNotify(MenuButton *button, LoadGameWindow *window)
                 break;
             case 1:
                 sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
-                memcpy(Buffer + strlen(Buffer), g_strSaveExtension, 5);
+                strcat(Buffer, ".sav");
                 VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
                                                      strlen(Buffer) + 1, Buffer);
                 window->m_refresh = 1;
@@ -545,7 +545,7 @@ int __fastcall LoadGameEditFilesNotify(MenuTextPanel *panel, LoadGameWindow *win
                     g_soundApi->PlaySoundByName(g_strClick_3, 0, 0);
                     char Buffer[256];
                     sprintf(Buffer, window->m_saveFiles[window->m_selected].name);
-                    memcpy(Buffer + strlen(Buffer), g_strSaveExtension, 5);
+                    strcat(Buffer, ".sav");
                     VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
                                                          strlen(Buffer) + 1, Buffer);
                     window->m_refresh = 1;
