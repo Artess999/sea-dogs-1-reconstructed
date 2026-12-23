@@ -1,5 +1,6 @@
 #include <windows.h>
 #include "vec3.h"
+#include "cvector.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -848,14 +849,14 @@ long ZOMBI::Realize(dword delta, long viewIndex)
     float hitScratch;
     float rightHit, leftHit, baseHighHit, baseLowHit, lowHit;
     dword targetPair[2];
-    float startPoint[3];
-    float basePoint[3];
-    float hitOut[3];
-    float baseLowPoint[3];
-    float lowStart[3];
-    float rightProbe[3];
-    float leftProbe[3];
-    float baseHighPoint[3];
+    CVECTOR startPoint;
+    CVECTOR basePoint;
+    CVECTOR hitOut;
+    CVECTOR baseLowPoint;
+    CVECTOR lowStart;
+    CVECTOR rightProbe;
+    CVECTOR leftProbe;
+    CVECTOR baseHighPoint;
 
     if (!m_modelReady)
         return 1;
@@ -865,8 +866,7 @@ long ZOMBI::Realize(dword delta, long viewIndex)
         return 0;
     }
 
-    dword sceneId = m_api->GetCameraSlotByIndex(viewIndex);
-    ZOMBI_SCENE_OBJ *scene = (ZOMBI_SCENE_OBJ *)m_api->GetCamera(sceneId);
+    ZOMBI_SCENE_OBJ *scene = (ZOMBI_SCENE_OBJ *)m_api->GetCamera(m_api->GetCameraSlotByIndex(viewIndex));
     if (!scene)
         return 0;
 
@@ -875,49 +875,40 @@ long ZOMBI::Realize(dword delta, long viewIndex)
 
     targetPair[0] = landSector->m_collisionId;
     targetPair[1] = (dword)-1;
-    basePoint[1] = 1.75f;
 
-    startPoint[0] = sin(scene->angle) * 0.06 + scene->x;
-    startPoint[1] = scene->y;
-    startPoint[2] = cos(scene->angle) * 0.06 + scene->z;
+    startPoint.x = sin(scene->angle) * 0.06 + scene->x;
+    startPoint.y = scene->y;
+    startPoint.z = cos(scene->angle) * 0.06 + scene->z;
 
-    lowStart[0] = startPoint[0];
-    lowStart[1] = startPoint[1];
-    lowStart[2] = startPoint[2];
-    lowStart[1] = 0.03f;
+    lowStart = startPoint;
+    lowStart.y = 0.03f;
 
-    rightProbe[0] = sin(scene->angle + 1.5707964f) * 0.25 + m_model->m_origin[0];
-    rightProbe[1] = 0.75f;
-    rightProbe[2] = cos(scene->angle + 1.5707964f) * 0.25 + m_model->m_origin[2];
+    basePoint = CVECTOR(m_model->m_origin[0], 1.75f, m_model->m_origin[2]);
+    baseHighPoint = basePoint;
 
-    leftProbe[0] = sin(scene->angle - 1.5707964f) * 0.25 + m_model->m_origin[0];
-    leftProbe[1] = 0.75f;
-    leftProbe[2] = cos(scene->angle - 1.5707964f) * 0.25 + m_model->m_origin[2];
+    basePoint = CVECTOR(m_model->m_origin[0], 0.03f, m_model->m_origin[2]);
+    baseLowPoint = basePoint;
 
-    basePoint[0] = m_model->m_origin[0];
-    basePoint[2] = m_model->m_origin[2];
-    baseHighPoint[0] = basePoint[0];
-    baseHighPoint[1] = basePoint[1];
-    baseHighPoint[2] = basePoint[2];
+    rightProbe.x = sin(scene->angle + 1.5707964f) * 0.25 + m_model->m_origin[0];
+    rightProbe.y = 0.75f;
+    rightProbe.z = cos(scene->angle + 1.5707964f) * 0.25 + m_model->m_origin[2];
 
-    basePoint[1] = 0.03f;
-    basePoint[0] = m_model->m_origin[0];
-    basePoint[2] = m_model->m_origin[2];
-    baseLowPoint[0] = basePoint[0];
-    baseLowPoint[1] = basePoint[1];
-    baseLowPoint[2] = basePoint[2];
+    leftProbe.x = sin(scene->angle - 1.5707964f) * 0.25 + m_model->m_origin[0];
+    leftProbe.y = 0.75f;
+    leftProbe.z = cos(scene->angle - 1.5707964f) * 0.25 + m_model->m_origin[2];
 
-    rightHit = m_meshService->TraceModel((dword)startPoint, (dword)rightProbe, (dword)&hitScratch, (dword)&hitScratch,
-                                         (dword)&hitScratch, (dword)hitOut, 1, (dword)targetPair);
-    leftHit = m_meshService->TraceModel((dword)startPoint, (dword)leftProbe, (dword)&hitScratch, (dword)&hitScratch,
-                                        (dword)&hitScratch, (dword)hitOut, 1, (dword)targetPair);
+    rightHit = m_meshService->TraceModel((dword)&startPoint, (dword)&rightProbe, (dword)&hitScratch, (dword)&hitScratch,
+                                         (dword)&hitScratch, (dword)&hitOut, 1, (dword)targetPair);
+    leftHit = m_meshService->TraceModel((dword)&startPoint, (dword)&leftProbe, (dword)&hitScratch, (dword)&hitScratch,
+                                        (dword)&hitScratch, (dword)&hitOut, 1, (dword)targetPair);
     baseHighHit =
-        m_meshService->TraceModel((dword)startPoint, (dword)baseHighPoint, (dword)&hitScratch, (dword)&hitScratch,
-                                  (dword)&hitScratch, (dword)hitOut, 1, (dword)targetPair);
-    baseLowHit = m_meshService->TraceModel((dword)startPoint, (dword)baseLowPoint, (dword)&hitScratch,
-                                           (dword)&hitScratch, (dword)&hitScratch, (dword)hitOut, 1, (dword)targetPair);
-    lowHit = m_meshService->TraceModel((dword)lowStart, (dword)baseLowPoint, (dword)&hitScratch, (dword)&hitScratch,
-                                       (dword)&hitScratch, (dword)hitOut, 1, (dword)targetPair);
+        m_meshService->TraceModel((dword)&startPoint, (dword)&baseHighPoint, (dword)&hitScratch, (dword)&hitScratch,
+                                  (dword)&hitScratch, (dword)&hitOut, 1, (dword)targetPair);
+    baseLowHit =
+        m_meshService->TraceModel((dword)&startPoint, (dword)&baseLowPoint, (dword)&hitScratch, (dword)&hitScratch,
+                                  (dword)&hitScratch, (dword)&hitOut, 1, (dword)targetPair);
+    lowHit = m_meshService->TraceModel((dword)&lowStart, (dword)&baseLowPoint, (dword)&hitScratch, (dword)&hitScratch,
+                                       (dword)&hitScratch, (dword)&hitOut, 1, (dword)targetPair);
 
     if (rightHit > 1.0f || leftHit > 1.0f || baseHighHit > 1.0f || baseLowHit > 1.0f || lowHit > 1.0f)
     {
@@ -926,9 +917,8 @@ long ZOMBI::Realize(dword delta, long viewIndex)
     }
     else
     {
-        dword remainingTime = m_collisionTimer - delta;
-        m_collisionTimer = remainingTime;
-        if ((int)remainingTime <= 0)
+        m_collisionTimer -= delta;
+        if ((int)m_collisionTimer <= 0)
             m_collisionTimer = 0;
     }
     if ((int)m_collisionTimer > 0)
