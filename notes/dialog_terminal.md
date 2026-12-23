@@ -7,8 +7,8 @@
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 91.92% / Progress 91.92%**, Implemented **100.00% (50/50)**.
-- 38 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
+- reccmp (nolib): **Accuracy 92.38% / Progress 92.38%**, Implemented **100.00% (50/50)**.
+- 39 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
 - `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa422 bytes on both sides`.
 - datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
@@ -84,6 +84,16 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
   Tried source/expression/alias/declaration/pointer-type variants and the C2
   `/Od /Og /Oi /Ot` flag orderings; they lower to the same post-regalloc tuple
   order and schedule.
+
+## Execute pass (2026-12-23)
+
+- Replaced the local scroll snapshots (`scrollPositive`/`scrollNegative`,
+  `accumulatedRemainder`) with direct `m_scrollAmount`/`m_scrollRemainder`
+  member expressions and ordered the negative-branch updates
+  `m_scroll`, `m_scrollRemainder`, `m_scrollAmount`. This changes the live-range
+  colouring (reference keeps the scroll amount in `ecx`/`edi` and the remainder
+  in `edi`/`ecx`) and keeps `lea edx,[eax*8]` instead of `shl eax,3`;
+  76.92 -> 100.00 (overall Accuracy 91.92 -> 92.38).
 
 ## What changed in this pass
 
@@ -208,7 +218,6 @@ Tried and reverted (did not improve instruction match):
 | 0x10002130 | DIALOG_TERMINAL::ProcessMessage(LPBYTE) | 95.05% | case-7 C2 scheduler tie-break: reference emits `mov ebx,[edx]` then `add edx,4` late; ours emits `add edx,4` early and loads `[edx-4]` late (sched_break_dep_by_displacement), shifting one lea and xor/and slot; jump/table offsets +1 |
 | 0x10002580 | DIALOG_TERMINAL::Render | 48.69% | stack-local layout/scheduling across large draw block |
 | 0x10002c50 | DIALOG_TERMINAL::UpdateSlide | 98.20% | two-instruction C2 scheduler swap in tail: reference interleaves `movsb`/`surfaceDesc[0]=1` between `fsubr`/`fadd m_slide`/`fadd 1.0`; ours groups the two `fadd`s before `movsb` |
-| 0x10002de0 | DIALOG_TERMINAL::Execute | 76.92% | register allocation/order in scroll step branches |
 | 0x10002f70 | DIALOG_TERMINAL::LoadDialog | 75.86% | reference 0x99c frame vs 0x108 (unused 0x894 local area in reference, uninitialized m_node_count read), stack offsets |
 | 0x10003ca0 | DT_TEXT::SelectIndex | 66.67% | ESI/EDI swap between `this` and loop count |
 | 0x10003d00 | DT_TEXT::SelectRecord | 47.34% | ESI/EDI swap and return0 epilogue placement |

@@ -793,34 +793,30 @@ dword DIALOG_TERMINAL::Execute(dword delta)
         m_scroll = m_scroll + delta * 0.1f;
     UpdateSlide(delta);
 
-    long scrollPositive = m_scrollAmount;
-    if (scrollPositive > 0)
+    if (m_scrollAmount > 0)
     {
-        long accumulatedRemainder = (long)delta + m_scrollRemainder;
-        m_scrollRemainder = accumulatedRemainder;
-        long step = accumulatedRemainder / 8;
+        m_scrollRemainder = (long)delta + m_scrollRemainder;
+        long step = m_scrollRemainder / 8;
         if (step > 0)
         {
-            if (step > scrollPositive)
-                step = scrollPositive;
+            if (step > m_scrollAmount)
+                step = m_scrollAmount;
             m_scroll = m_scroll + step;
-            m_scrollRemainder = accumulatedRemainder - 8 * step;
-            m_scrollAmount = scrollPositive - step;
+            m_scrollRemainder = m_scrollRemainder - 8 * step;
+            m_scrollAmount = m_scrollAmount - step;
         }
     }
-    long scrollNegative = m_scrollAmount;
-    if (scrollNegative < 0)
+    if (m_scrollAmount < 0)
     {
-        long accumulatedRemainder = m_scrollRemainder - (long)delta;
-        m_scrollRemainder = accumulatedRemainder;
-        long step = accumulatedRemainder / 8;
+        m_scrollRemainder = m_scrollRemainder - (long)delta;
+        long step = m_scrollRemainder / 8;
         if (step < 0)
         {
-            if (step < scrollNegative)
-                step = scrollNegative;
-            m_scrollAmount = scrollNegative - step;
+            if (step < m_scrollAmount)
+                step = m_scrollAmount;
             m_scroll = m_scroll + step;
-            m_scrollRemainder = accumulatedRemainder - 8 * step;
+            m_scrollRemainder = m_scrollRemainder - 8 * step;
+            m_scrollAmount = m_scrollAmount - step;
             if (m_scroll <= 0.0f)
             {
                 m_scroll = 0.0f;
