@@ -268,7 +268,6 @@ void TWN_FONT::ClipBlit(int surface, RECT *srcRect, RECT *dstRect)
 long __cdecl TWN_DrawText(TWN_FONT *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
                           COLORREF color, const char *fmt, ...)
 {
-    LONG result;
     int fontId;
     int scratchSurface;
     HDC hdc;
@@ -285,8 +284,8 @@ long __cdecl TWN_DrawText(TWN_FONT *font, char *face, int size, int surface, int
     int renderSurface;
     int centerHorizontally;
     int w;
-    int hgt;
     int centerVertically;
+    int hgt;
     int alignBottom;
     RECT sourceRect;
     RECT destRect;
@@ -298,12 +297,10 @@ long __cdecl TWN_DrawText(TWN_FONT *font, char *face, int size, int surface, int
     xAligned = 0;
     h = 0;
     vsprintf(chText, fmt, va);
-    result = font->GetFont(face, size);
-    fontId = result;
-    if (result >= 0)
+    fontId = font->GetFont(face, size);
+    if (fontId >= 0)
     {
         font->MeasureFont(fontId, chText, &w, &hgt);
-        result = w;
         measuredRect.left = 0;
         measuredRect.right = w;
         measuredRect.top = 0;
@@ -311,37 +308,39 @@ long __cdecl TWN_DrawText(TWN_FONT *font, char *face, int size, int surface, int
         if (w > 0 && hgt > 0)
         {
             renderSurface = (int)font->m_api2d->CreateSprite(&measuredRect);
+            renderRect = measuredRect;
             textRect = measuredRect;
-            result = 2 * (measuredRect.right - measuredRect.left);
+            renderRect.right = renderRect.right - renderRect.left;
             renderRect.left = 0;
+            renderRect.bottom = renderRect.bottom - renderRect.top;
             renderRect.top = 0;
-            renderRect.right = result;
-            renderRect.bottom = 2 * (measuredRect.bottom - measuredRect.top);
-            if (result != 0)
+            renderRect.right += renderRect.right;
+            renderRect.bottom += renderRect.bottom;
+            if (renderRect.right != 0)
             {
                 if (renderRect.bottom != 0)
                 {
                     scratchSurface = (int)font->m_api2d->CreateSprite(&renderRect);
                     centerHorizontally = flags & 1;
-                    if (centerHorizontally != 0)
+                    if ((flags & 1) != 0)
                     {
                         OffsetRect(&textRect, (LONG)(x - measuredRect.right * 0.5f), 0);
                         xAligned = 1;
                     }
                     centerVertically = flags & 4;
-                    if (centerVertically != 0)
+                    if ((flags & 4) != 0)
                     {
                         OffsetRect(&textRect, 0, (LONG)(y - measuredRect.bottom * 0.5f));
                         h = 1;
                     }
                     alignRight = flags & 2;
-                    if (alignRight != 0)
+                    if ((flags & 2) != 0)
                     {
                         OffsetRect(&textRect, x - measuredRect.right, 0);
                         xAligned = 1;
                     }
                     alignBottom = flags & 8;
-                    if (alignBottom != 0)
+                    if ((flags & 8) != 0)
                     {
                         OffsetRect(&textRect, 0, y - measuredRect.bottom);
                         h = 1;
@@ -385,5 +384,4 @@ long __cdecl TWN_DrawText(TWN_FONT *font, char *face, int size, int surface, int
             }
         }
     }
-    return result;
 }

@@ -66,11 +66,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x185aa bytes on both sides` |
-| reccmp Accuracy | **91.13%** |
-| reccmp Progress | **91.13%** |
+| reccmp Accuracy | **91.29%** |
+| reccmp Progress | **91.29%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 162 of 210 (48 rows below 100%, 39 below 70%) |
+| perfect function rows | 163 of 210 (47 rows below 100%, 38 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **861 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -80,9 +80,11 @@ Results:
 | update_html | `TOWN.html` (nolib) and `TOWN_full.html` (full) generated ok |
 
 Build warnings (expected, matching reference shapes):
-`f_font.cpp(399) C4806` (`(flags2 & 1) == 0 | 4` DrawText flag expression),
-`g_uifw.cpp(33) C4700` (`center` uninitialized fallback in text block layout) and
-`trade.cpp(968) C4715` (`TWN_TRADE::SelectGoodsRow` intentionally falls off the
+`f_font.cpp` C4806 (`(flags2 & 1) == 0 | 4` DrawText flag expression) and C4715
+(`TWN_DrawText` intentionally falls off the end on failure paths like the
+reference, keeping leftover `eax`),
+`g_uifw.cpp` C4700 (`center` uninitialized fallback in text block layout) and
+`trade.cpp` C4715 (`TWN_TRADE::SelectGoodsRow` intentionally falls off the
 end like the reference, leaving `eax` from the final `SetText` call).
 
 ## Layout and reconstruction notes
@@ -247,7 +249,6 @@ Rows below 70% (all verified as above):
 | 0x10005c00 | `TWN_SHIPYARD::SelectItem` | 64.27% |
 | 0x1000db10 | `TWN_BUTTON::Process` | 66.28% |
 | 0x1000d9d0 | `TWN_BUTTON::Setup` | 66.67% |
-| 0x10010790 | `TWN_DrawText` | 66.77% |
 | 0x10006fa0 | `TWN_ShipyardButtonNotify` | 68.26% |
 
 This is the functional-identity state; the target remains IN PROGRESS until
@@ -1216,3 +1217,28 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: the free function and parameters
   `(TWN_BUTTON *button, TWN_TRADE *trade)` are retained; no reference TOWN
   string or export mentions `TwnTradeButtonNotify`.
+
+## `TWN_DrawText` exact match (2026-12-23)
+
+- REA IDA disassembly `0x10010790` (1024 bytes) confirms the reconstruction was
+  functionally identical; the 66.77% row was source-shape, stack-slot and
+  branch-shape residue. It mirrors the verified sibling `MenuDrawText` and
+  `MapDrawText` shape: drop the `result` local so `fontId = font->GetFont(...)`
+  stays in `edi` and failure paths keep the reference leftover `eax`; copy
+  `renderRect = measuredRect` before `textRect = measuredRect` and scale the
+  copied rect in place (`right -= left; left = 0; bottom -= top; top = 0;
+  right += right; bottom += bottom`), restoring the `sub`/`add reg,reg`
+  sequence and `/Od` frame-slot order (`renderRect` at +0x38, `renderSurface`
+  +0x4c, `sourceRect`/`destRect` at +0x64/+0x74); declare `w` before
+  `centerVertically` before `hgt`; and branch on `(flags & bit) != 0` while
+  keeping the `align*` mask stores, restoring the reference `mov eax,[flags]`
+  reloads.
+- `TWN_DrawText` is now **100.00%** and drops out of the method queue;
+  re-measured TOWN Accuracy/Progress **91.29% / 91.29%**, Implemented 210/210,
+  perfect function rows 163/210, `.text` parity `0x185aa`, `datacmp` 861
+  variables / 0 issues, `verexp` empty.
+- Naming recheck: decorated symbol
+  `?TWN_DrawText@@YAJPAVTWN_FONT@@PADHHHHHHKPBDZZ` confirms
+  `long __cdecl TWN_DrawText(TWN_FONT *, char *, int, int, int, int, int, int,
+  COLORREF, const char *, ...)`. No reference TOWN DLL string mentions
+  `TWN_DrawText` or its local names; the semantic names are retained.
