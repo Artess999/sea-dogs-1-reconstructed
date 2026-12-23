@@ -172,8 +172,8 @@ char g_strModel_3[6];
 char g_strModel_4[6];
 // GLOBAL: ISLAND 0x1000a130
 char g_strResourceDesc[15];
-// GLOBAL: ISLAND 0x1000a140
-char g_strDefExt[5];
+// STRING: ISLAND 0x1000a140
+// ".def"
 // GLOBAL: ISLAND 0x1000a148
 char g_strFormatLss[4];
 // GLOBAL: ISLAND 0x1000a14c

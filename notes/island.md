@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23). First pass done: **40/40** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
-`datacmp` **50 variables / 0 issues**; `verexp` empty; all **6 vtables 100%**;
+`datacmp` **49 variables / 0 issues**; `verexp` empty; all **6 vtables 100%**;
 PE structural audit clean in the module range. Thirty-four rows are exact;
 six rows are open compiler codegen tie-breaks (register allocation,
 stack-slot colouring, branch scheduling and inline expansion), with every
@@ -12,12 +12,12 @@ reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.65%**, Progress **93.65%**, Implemented **100.00% (40 / 40)** |
+| `reccmp --nolib` | Accuracy **94.53%**, Progress **94.53%**, Implemented **100.00% (40 / 40)** |
 | exact rows | **34 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 6 open rows listed below |
-| `reccmp-datacmp --all --verbose` | **50 variables, 0 issues** (all module globals/strings MATCH, including the dead shared parser format constants and `g_default`) |
+| `reccmp-datacmp --all --verbose` | **49 variables, 0 issues** (all module globals/strings MATCH, including the dead shared parser format constants and `g_default`; the `.def` literal at `0x1000a140` is a STRING marker, not a GLOBAL) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **6 tables, 100%**: `ISLAND_BASE` `0x100090c0`, `Entity` `0x100090ec`, `ISLAND` `0x10009110`, `ISLAND_IDF` `0x1000916c`, `ISLAND_FORT_TIME` `0x10009174`, `ISLAND_FORT_DATA` `0x10009178` |
-| `.text` | ref **`0x75ec`**, accepted/analysis **`0x75ea`** (-2 bytes; analysis parity equal) |
+| `.text` | ref **`0x75ec`**, accepted/analysis **`0x75da`** (-0x12 bytes; analysis parity equal) |
 | `.rdata` | ref **`0xa7f`**, accepted **`0xa7f`** equal size (constants/vtable block at `0x100090c0..0x1000919b`; exact tables 100), analysis **`0xa8f`** (debug-directory shift) |
 | `.data` | ref virtual **`0x2418`**, accepted/analysis **`0x2338`**; module initialized block `0x1000a030..0x1000a20b` is byte-identical to the reference, including forward string order and dead format data; remaining size difference is CRT/library closure |
 | `.reloc` | ref **`0x90a`**, ours **`0x776`** |
@@ -31,8 +31,8 @@ reference call, branch, field offset, event and handler present.
 `python tools\recon\ref_inventory.py --target ISLAND`: **185** bodies,
 **39 module**, **146 library**, **0 unknown**; export `0x100014c0` is
 `?CreateEntity@@YAPAVEntity@@PAD@Z`. The catalogue has **40 FUNCTION**
-markers, **13 LIBRARY** markers, **51 GLOBAL** markers and **6 VTABLE**
-markers.
+markers, **13 LIBRARY** markers, **49 GLOBAL** markers, **2 STRING** markers
+and **6 VTABLE** markers.
 
 - The 39 inventory module bodies are all marked.
 - `0x10001210` (`nullsub_1`, 1 byte `ret`) is the empty `ISLAND_PATH`
@@ -71,7 +71,7 @@ markers.
 | 0x100016e0 | `ISLAND::Realize` (clip flag update from fort indices) | `?Realize@ISLAND@@UAEKK@Z` | 100 |
 | 0x10001740 | `ISLAND::f5` stub | `?f5@ISLAND@@UAEKKKK@Z` | 100 |
 | 0x10001750 | `ISLAND::ProcessMessage` (25/14/512/513/0x2000) | `?ProcessMessage@ISLAND@@UAEKPAUMESSAGE@@@Z` | 58.45 |
-| 0x100019e0 | `ISLAND::LoadModels` (.def load, model/ship entities, forts, flags) | `?LoadModels@ISLAND@@QAEHXZ` | 63.59 |
+| 0x100019e0 | `ISLAND::LoadModels` (.def load, model/ship entities, forts, flags) | `?LoadModels@ISLAND@@QAEHXZ` | 98.62 |
 | 0x10002270 | `ISLAND::LoadContext` (event 3023, state compare, script list) | `?LoadContext@ISLAND@@QAEXPAD@Z` | 51.83 |
 | 0x10002500 | `ISLAND::FortYouCanEnter` (message, white flags, state sync) | `?FortYouCanEnter@ISLAND@@QAEXXZ` | 100 |
 | 0x100026c0 | `ISLAND::FortAssault` (message, flag entities, state sync, strength) | `?FortAssault@ISLAND@@QAEXXZ` | 100 |
@@ -127,11 +127,13 @@ markers.
   `"s"` (size,ptr), `"ss"` (two 12-byte blocks), `"lss"` (long, two
   blocks), `"fsll"` (float, int, 12-byte block, int, int), `"bw"`, `"b"`,
   `"bf"` (double 4.5).
-- Module `.data` globals are all annotated `GLOBAL`: path/INI parser block
+- Module `.data` globals are annotated `GLOBAL`: path/INI parser block
   `0x1000a030..0x1000a0c7` (including the dead shared `%d,...` format
   tables), island strings/types `0x1000a0c8..0x1000a208`, and the
-  zero-filled `g_default[28]` at `0x1000ae40`. All 51 variables MATCH in
-  `datacmp`; the module initialized `.data` block is byte-identical to ref.
+  zero-filled `g_default[28]` at `0x1000ae40`. `0x1000a140` (`.def`) is a
+  string literal used by `LoadModels`, so it is catalogued as `STRING`
+  rather than `GLOBAL`. All 49 variables MATCH in `datacmp`; the module
+  initialized `.data` block is byte-identical to ref.
 
 ## Residues (compiler codegen, all statements present)
 
@@ -155,12 +157,14 @@ markers.
    stack-slot assignment and load scheduling; all five switch arms, all
    events (`512`, `514`, `ss`, `explosion`, `islandhit`), field offsets and
    return values are present.
-5. **`ISLAND::LoadModels` 63.59**: reference uses pointer-walking loops
-   (`add edi,0x128` / `add eax,0x14`) and keeps count/this in different
-   callee-saved registers; our indexed loops and compiler `strcat(g_defExt)`
-   expansion (runtime scan vs ref constant word copy) add instructions.
-   Every type case, parent/depth loop, entity creation, event (`14`,
-   `514`, `13` `bw/b/bf`), field copy and final link loop matches.
+5. **`ISLAND::LoadModels` 98.62**: every type case, parent/depth loop,
+   entity creation, event (`14`, `514`, `13` `bw/b/bf`, `76, 4.5`), field
+   copy, three-dword `memset`, `.def` literal append and final link loop
+   matches. The only raw difference is scheduler ordering of the six
+   position load/store pairs: reference keeps each `rec->pos*` load adjacent
+   to its stack store (`load, store, load, store...`), while our `/Ow` build
+   hoists the next loads above the preceding stack stores before interleaving
+   the same 15 instructions in the same registers.
 6. **`ISLAND::LoadContext` 51.83** (ref and ours both 132 instructions):
    purely register/stack-slot colouring; our compiler spills `this` into a
    stack slot at entry (`sub esp,0x54` vs `0x50`) and swaps `ebp/esi` roles

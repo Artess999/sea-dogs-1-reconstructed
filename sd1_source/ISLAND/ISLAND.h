@@ -253,7 +253,7 @@ struct ISLAND_DEF_RECORD
     dword posBX;       // +0x118
     dword posBY;       // +0x11C
     dword posBZ;       // +0x120
-    dword parent;      // +0x124
+    int parent;        // +0x124
 };
 
 // One runtime model entry (20 bytes) built from a .def record.

@@ -23,7 +23,6 @@ static char g_strFlag[5] = "flag";
 static char g_strModel_3[6] = "model";
 static char g_strModel_4[6] = "model";
 static char g_strResourceDesc[15] = "RESOURCE\\DESC\\";
-static char g_strDefExt[5] = ".def";
 static char g_strFormatLss[4] = "lss";
 static char g_strFort[5] = "fort";
 static char g_strFort_2[5] = "fort";
@@ -294,7 +293,7 @@ int ISLAND::LoadModels()
     int i;
     strcpy(m_modelsDir, g_strResourceDesc);
     strcat(m_modelsDir, m_modelsID);
-    strcat(m_modelsDir, g_strDefExt);
+    strcat(m_modelsDir, ".def");
 
     HANDLE hFile =
         CreateFileA(m_modelsDir, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
@@ -306,6 +305,7 @@ int ISLAND::LoadModels()
 
     if (m_models)
         free(m_models);
+    m_models = 0;
     m_models = (ISLAND_MODEL *)malloc(20 * m_modelCount);
     if (!m_models)
         return 0;
@@ -344,14 +344,14 @@ int ISLAND::LoadModels()
     }
 
     m_mainModelId = -1;
-    m_notifyOnLoad = 0;
     int resultFlag = 1;
+    m_notifyOnLoad = 0;
 
     for (i = 0; i < m_modelCount; ++i)
     {
         ISLAND_DEF_RECORD *rec = &records[i];
         const char *typeName = 0;
-        switch (rec->type)
+        switch (records[i].type)
         {
             case 200:
                 typeName = g_strModel;
@@ -392,84 +392,82 @@ int ISLAND::LoadModels()
         posB[0] = rec->posBX;
         posB[1] = rec->posBY;
         posB[2] = rec->posBZ;
-
         m_models[i].type = rec->type;
         m_models[i].subtype = rec->subtype;
 
-        if (rec->type == 203)
+        switch (rec->type)
         {
-            if (m_mainModelId < 0)
+            case 203:
             {
-                dword id = m_api->CreateEntityDefault((char *)typeName, m_models[i].depth + unk_28 + 1, 0);
-                m_mainModelId = (int)id;
-                m_models[i].id = (int)id;
-                ISLAND_ENTITY *entity = (ISLAND_ENTITY *)m_api->GetEntity(id);
-                if (entity)
+                if (m_mainModelId < 0)
                 {
-                    entity->m_ownerId = m_id;
-                    if (m_fort && m_fort->m_state.m_strength >= 5)
-                        entity->m_fort = m_fort;
-                    else
-                        entity->m_fort = 0;
+                    dword id = m_api->CreateEntityDefault((char *)typeName, m_models[i].depth + unk_28 + 1, 0);
+                    m_mainModelId = (int)id;
+                    m_models[i].id = (int)id;
+                    ISLAND_ENTITY *entity = (ISLAND_ENTITY *)m_api->GetEntity(id);
+                    if (entity)
+                    {
+                        entity->m_ownerId = m_id;
+                        if (m_fort && m_fort->m_state.m_strength >= 5)
+                            entity->m_fort = m_fort;
+                        else
+                            entity->m_fort = 0;
+                    }
                 }
+                else
+                {
+                    m_models[i].id = -1;
+                }
+                m_api->Send_Message(14, (dword)m_mainModelId, m_id, g_strFormatLss, rec->subtype, 12, posA, 12, posB);
+                memset(posA, 0, sizeof(posA));
+                memset(posB, 0, sizeof(posB));
+                break;
             }
-            else
-            {
+            case 210:
                 m_models[i].id = -1;
-            }
-            m_api->Send_Message(14, (dword)m_mainModelId, m_id, g_strFormatLss, rec->subtype, 12, posA, 12, posB);
-            posA[0] = 0;
-            posA[1] = 0;
-            posA[2] = 0;
-            posB[0] = 0;
-            posB[1] = 0;
-            posB[2] = 0;
-        }
-        else if (rec->type == 210)
-        {
-            m_models[i].id = -1;
-            m_notifyOnLoad = 1;
-            m_notifyDataA = posA[0];
-            m_notifyDataB = posA[1];
-            m_notifyDataC = posA[2];
-        }
-        else if (i == 0)
-        {
-            m_models[0].id = (int)m_id;
-        }
-        else
-        {
-            if (rec->subtype == 223)
-            {
-                dword id = m_api->CreateEntityDefault(g_strFort, m_models[i].depth + unk_28 + 1, 0);
-                m_models[i].id = (int)id;
-                ISLAND_ENTITY *entity = (ISLAND_ENTITY *)m_api->GetEntity(id);
-                if (entity)
+                m_notifyOnLoad = 1;
+                memcpy(&m_notifyDataA, posA, sizeof(posA));
+                break;
+            default:
+                if (i == 0)
                 {
-                    if (m_fort)
+                    m_models[0].id = (int)m_id;
+                }
+                else
+                {
+                    if (rec->subtype == 223)
                     {
-                        entity->m_fort = m_fort;
+                        dword id = m_api->CreateEntityDefault(g_strFort, m_models[i].depth + unk_28 + 1, 0);
+                        m_models[i].id = (int)id;
+                        ISLAND_ENTITY *entity = (ISLAND_ENTITY *)m_api->GetEntity(id);
+                        if (entity)
+                        {
+                            if (m_fort)
+                            {
+                                entity->m_fort = m_fort;
+                            }
+                            else
+                            {
+                                if (!m_fortData)
+                                {
+                                    ISLAND_FORT_DATA *newFort = new ISLAND_FORT_DATA;
+                                    m_fortData = newFort;
+                                }
+                                entity->m_fort = m_fortData;
+                                strcpy(m_fortData->m_state.name, g_strFort_2);
+                                m_fortData->m_state.unk_520 = 1.0f;
+                                m_fortData->unk_AC = 3;
+                                m_fortData->m_region.m_fortIndex = m_fortIndex;
+                            }
+                        }
                     }
                     else
                     {
-                        if (!m_fortData)
-                        {
-                            ISLAND_FORT_DATA *newFort = new ISLAND_FORT_DATA;
-                            m_fortData = newFort;
-                        }
-                        entity->m_fort = m_fortData;
-                        strcpy(m_fortData->m_state.name, g_strFort_2);
-                        m_fortData->m_state.unk_520 = 1.0f;
-                        m_fortData->unk_AC = 3;
-                        m_fortData->m_region.m_fortIndex = m_fortIndex;
+                        dword id = m_api->CreateEntityDefault((char *)typeName, m_models[i].depth + unk_28 + 1, 0);
+                        m_models[i].id = (int)id;
                     }
                 }
-            }
-            else
-            {
-                dword id = m_api->CreateEntityDefault((char *)typeName, m_models[i].depth + unk_28 + 1, 0);
-                m_models[i].id = (int)id;
-            }
+                break;
         }
 
         int id = m_models[i].id;
@@ -500,9 +498,7 @@ int ISLAND::LoadModels()
                         setupEntity->m_flags |= 0x402;
                         setupEntity->m_radius =
                             m_renderService->GetBounds(tex, setupEntity->m_boundsB, setupEntity->m_boundsA);
-                        setupEntity->unk_128 = 0;
-                        setupEntity->unk_12C = 0;
-                        setupEntity->unk_130 = 0;
+                        memset(&setupEntity->unk_128, 0, 12);
                         if (rec->subtype == 223)
                             m_api->Send_Message(14, (dword)m_models[i].id, 0, 0);
                     }
@@ -517,9 +513,7 @@ int ISLAND::LoadModels()
                         setupEntity->m_texHandle = (dword)-1;
                         setupEntity->m_radius =
                             m_renderService->GetBounds((dword)-1, setupEntity->m_boundsB, setupEntity->m_boundsA);
-                        setupEntity->unk_128 = 0;
-                        setupEntity->unk_12C = 0;
-                        setupEntity->unk_130 = 0;
+                        memset(&setupEntity->unk_128, 0, 12);
                     }
                     break;
                 }
@@ -531,20 +525,20 @@ int ISLAND::LoadModels()
                         dword tex;
                         {
                             ISLAND_IDF file;
-                            const char *texName = g_strWhiteflag;
+                            const char *texName = 0;
                             if (m_fortIndex >= 0)
                             {
                                 file.Open(g_strNationsIdf);
                                 texName = file.FindField(m_fortIndex, g_strFlagField);
                                 file.Close();
-                                if (!texName)
-                                    texName = g_strWhiteflag;
                             }
+                            if (!texName)
+                                texName = g_strWhiteflag;
                             tex = m_renderService->LoadTextureResource((dword)texName);
                         }
                         m_api->Send_Message(13, setupEntity->m_id, m_id, g_strFormatBw, 75, tex & 0xFFFF);
                         m_api->Send_Message(13, setupEntity->m_id, m_id, g_strFormatB, 79);
-                        m_api->Send_Message(13, setupEntity->m_id, 0, g_strFormatBf, 76, 0, 4.5);
+                        m_api->Send_Message(13, setupEntity->m_id, 0, g_strFormatBf, 76, 4.5);
                     }
                     break;
                 }
