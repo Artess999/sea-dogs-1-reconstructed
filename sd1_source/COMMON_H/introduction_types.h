@@ -128,9 +128,9 @@ public:
 // ---------------------------------------------------------------------------
 struct INTRO_GLYPH
 {
-    int unk_00;  // +0x000
-    int cx;      // +0x004
-    int unk_08;  // +0x008
+    int unk_00;       // +0x000
+    unsigned int cx;  // +0x004
+    int unk_08;       // +0x008
 };
 
 struct INTRO_FONT_ENTRY

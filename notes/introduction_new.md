@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-23). **78/78** function rows implemented and
 matched (`Implemented == function_count`), all module bodies present in the
 catalogue, `datacmp` 223 variables / 0 issues, `verexp` empty, all **5/5
 vtables 100%**, missed-method audit clean/documented, `.text` accepted ==
-analysis (`0xbe30`). **67 of 78** function rows are exact (100.00%); 11 rows
+analysis (`0xbe10`). **68 of 78** function rows are exact (100.00%); 10 rows
 remain compiler register/scheduling/FP tie-breaks. Raw pointer arithmetic in
 game code was removed in the second pass; `Layout` removed its goto flow,
 while `InputChar` uses standard cleanup `goto done` exits to the shared
@@ -15,11 +15,11 @@ labels.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.94%**, Progress **93.94%**, Implemented **78/78** (67 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **94.33%**, Progress **94.33%**, Implemented **78/78** (68 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xbe30` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xbe10` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x10) + RTM `VC98\LIB` (`0x0a/8168` CRT); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3; ref has 14 module objects vs our 10 TUs) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 2 (0 with non-padding bytes); `structure_audit`: no `code` or strong outside start in module range; module range has only padding + one documented 1-byte switch-table span |
 
@@ -134,13 +134,23 @@ Key layout facts verified against `ref`:
   backward-shift loop (matching `MenuTextPanel::InputChar`), which restores the
   reference `ebx = ch`, `ecx = 0`, `esi = m_mode` allocation and `push edi`
   placement.
-- `INTRO_FONT::GetFont`: config lookup through `m_api->v31()`/`m_path->
-  GetString(info->m_name, faceName)` + `sscanf("%f,%d,%d,%s",...)`; size
-  `(int)(size * m_scale * v22)`; loop over entries comparing height +
-  `_strcmpi(faceName, entry.faceName)`; `CreateFontA(2*v8,0,0,0,cWeight,0,0,0,
-  v21 ? 204 : 1,2,0,1,2,pszFaceName)`; lowercases faceName for bold check;
-  queries 256 glyph widths, maps zero width to 5, clears glyph 10/13, restores
-  object, increments `m_fontCount`, returns old count (`v18`).
+- `INTRO_FONT::GetFont`: exact (100.00%); config lookup through
+  `m_api->v31()`/`m_path->GetString(info->m_name, faceName)` +
+  `sscanf("%f,%d,%d,%s",...)`; `float sizeMultiplier = 1.0f` is declared
+  before `float scale = m_scale`, and the height is
+  `(int)(size * scale * sizeMultiplier)` in single precision; the lookup loop
+  indexes `m_fonts[fontIndex]` directly (height + `_strcmpi(faceName,
+  m_fonts[fontIndex].faceName)`), `CreateFontA(2*pixelHeight,0,0,0,cWeight,0,0,0,
+  russianCharset ? 204 : 1,2,0,1,2,pszFaceName)`, bold check nests
+  `_strcmpi(_strlwr(entry->faceName), g_strBoldFontName)`, and the 256-glyph
+  loop writes `m_fonts[fontIndex].glyphs[charCode].cx` sequentially with
+  `INTRO_GLYPH::cx` unsigned (`<= 0` gives the reference `ja` zero test),
+  clears glyphs 10/13, restores `oldFont`, increments `m_fontCount` and
+  returns `fontIndex`. The canonical decorated symbol
+  `?GetFont@INTRO_FONT@@QAEHPADH@Z` confirms
+  `int __thiscall INTRO_FONT::GetFont(char *, int)`; no reference string
+  mentions `GetFont` or its parameter names, so the semantic `faceName`/`size`
+  names are kept.
 - `BlendSurfaces`: channel-mask selection for 565 (`shift=11`, mask `0x3F003F`)
   and 555 (`shift=10`, mask `0x1F001F`); average packing formula uses
   `m_avgR/m_avgG/m_avgB` with R in the high component and B in the low
@@ -214,7 +224,7 @@ Key layout facts verified against `ref`:
 
 All module bodies are implemented and all functional controls/calls/field
 accesses are present; `Implemented 78/78`. The remaining rows mismatch on VC6
-instruction/register/stack placement. The 11 non-exact rows:
+instruction/register/stack placement. The 10 non-exact rows:
 
 - `BlendSurfaces` 25.64% - the reference's short 16-bit `setz/neg/and` masks
   compile to a longer branchless mask sequence from the typed source; register
@@ -237,8 +247,6 @@ instruction/register/stack placement. The 11 non-exact rows:
   around type 14/23 and esi/edi push shrink-wrapping; all three paths match.
 - `INTRO_ELEMENT::INTRO_ELEMENT` 69.57% - constructor scheduler emits vtable
   store/rep stosd at different spots from the same field order.
-- `GetFont` 69.83% - local stack slot order and loop register allocation; logic
-  matches reference (including average/row fixes).
 - `LoadConfig` **88.50%** - the four `m_rectA` edges now multiply the
   `m_size` int in single precision in reference evaluation order
   (`left`, `right`, `top`, `bottom`), removing the 8-byte double temporary
