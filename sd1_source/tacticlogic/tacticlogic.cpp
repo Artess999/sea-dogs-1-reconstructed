@@ -314,8 +314,8 @@ dword TACTICLOGIC::ProcessMessage(LPBYTE pData)
             break;
         case 0xBB8:
             g_toolsApi = (VAPI *)((MESSAGE_CURSOR *)pData)->payload.word.word0;
-            m_showResult = 1;
             memcpy(&m_result, &((TACTIC_MESSAGE_BB8 *)pData)->data, sizeof(m_result));
+            m_showResult = 1;
             break;
     }
     return 1;
