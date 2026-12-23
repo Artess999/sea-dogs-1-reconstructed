@@ -18,8 +18,8 @@ descriptors).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.81%**, Progress **90.81%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 15/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 94.06); open rows: `CAM_TWN::Execute` 60.29, `CAM_TWN::xyztoaxay` 52.00, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 66.44, `CAM_TWN::chaek_free_pos` 35.32, `CAM_TWN::ProcessMessage(MESSAGE*)` 92.92 |
+| `reccmp --nolib` | Accuracy **92.18%**, Progress **92.18%**, Implemented **100.00% (21 / 21)** |
+| exact rows | 15/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 94.06); open rows: `CAM_TWN::Execute` 60.29, `CAM_TWN::xyztoaxay` 52.00, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 95.27, `CAM_TWN::chaek_free_pos` 35.32, `CAM_TWN::ProcessMessage(MESSAGE*)` 92.92 |
 | `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcCheckName`, `g_funcExecuteName`, `g_funcXyzName`, `g_funcSetVertName`, `g_funcProcessName`, `g_funcCheckPosName`, `g_funcFreePosName`, `g_funcProcessDataName`, `g_model`, `g_ballCff`, `g_zombi`, `g_drunkard`, `g_manExec`, `g_lOn`, `g_manOn`, `g_lOff`, `g_manOff`, `g_manDead`, `g_manProcA`, `g_manProcB`, `g_controlsIni`, `g_controlFormat`, `g_controlsSection`, `g_controlsValuesFormat`, `g_log`, `g_controls` |
 | `verexp` | empty (exit 0) |
 | `vtable` | **3 tables, 100%**: `CAM_TWN_BASE` `0x100090c0`, `Entity` `0x100090ec`, `CAM_TWN` `0x10009300` |
@@ -28,7 +28,7 @@ descriptors).
 | `.data` | ref `0x2260`, accepted/analysis `0xe20`; module initialized block `0xd0` bytes at ref `0x1000b040..0x1000b110` / accepted `0x10009030..0x10009100` byte-identical except pointer relocations; the earlier pre-module `0x10` bytes and the remaining size difference are CRT closure |
 | `.reloc` | ref `0xa32`, ours `0x800` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **3** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`; Rich `COUNT-DIFF` (module objects `0x0b20ff` 3/3 match; no ref-only/ours-only keys; missing CRT closure: `0x10000` 50/44, `0xa1fe8` 66/41, `0xe1c83` 15/11) |
-| analysis parity | `.text 0x71ca bytes on both sides` (`build_debug_vc6.py --target cam_twn`) |
+| analysis parity | `.text 0x719a bytes on both sides` (`build_debug_vc6.py --target cam_twn`) |
 | structure audit | module range `0x10001000..0x10002920`: **0** audit spans (no `code`/`unclassified`/`padding` span in the module range), 0 strong structure-only starts; all 38 audit spans are CRT/library at or above `0x100029e7`; `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)`, 1 outside-IDA weak start (`0x10005eb1`, CRT), 0 strong |
 
 The target flags were selected by comparison: empty cflags (default `/O2`)
@@ -93,7 +93,7 @@ virtual override (`Realize` in our `entity.h` slot naming) and
 | 0x100014e0 | `CAM_TWN::CheckZombi`: query `zombi`/`drunkard` handles, v40 lookup, xz distance < 0.5 | `?CheckZombi@CAM_TWN@@QAEHXZ` | 100.00* |
 | 0x10001670 | slot-3 `Execute(DWORD time)`: follow/man camera, height clamp, trunk trace, xyztoaxay, push-out, view v05 | `?Realize@CAM_TWN@@UAEKK@Z` | 60.29 |
 | 0x10001d70 | `xyztoaxay`: two horizontal CVECTOR normalizations and atan2 Y/X angles | `?xyztoaxay@CAM_TWN@@QAEXMMMMMMPAM0@Z` | 52.00 |
-| 0x10001f50 | slot-5 `ProcessMessage(DWORD,DWORD,DWORD)`: v33 gate, 0x100/0x101/0x200 mouse/key handling, events 0x77F | `?f5@CAM_TWN@@UAEKKKK@Z` | 66.44 |
+| 0x10001f50 | slot-5 `ProcessMessage(DWORD,DWORD,DWORD)`: v33 gate, 0x100/0x101/0x200 mouse/key handling, events 0x77F | `?f5@CAM_TWN@@UAEKKKK@Z` | 95.27 |
 | 0x100021b0 | `chaek_free_pos`: midpoint/look target 0.7, six-radius 1.1 scan with three v32 traces, fallback | `?chaek_free_pos@CAM_TWN@@QAEMHH@Z` | 35.32 |
 | 0x100025a0 | slot-6 `ProcessMessage(BYTE*)`: 9 message types, man/free-pos/event handling | `?ProcessMessage@CAM_TWN@@UAEKPAE@Z` | 92.92 |
 | 0x100028f0 | `CAM_TWN_CONTROLS::Find`: 96-entry stride-0x14 control lookup | `?Find@CAM_TWN_CONTROLS@@QAEHHH@Z` | 100 |
@@ -211,15 +211,25 @@ differences are compiler code-generation choices, not missing statements.
    the normalized return temporaries in a slightly different slot order;
    ours scalar-replaces the initial vector and uses the same CVECTOR helper's
    four-copy return chain. Pure stack-slot/temporary ordering.
-4. **`CAM_TWN::f5` 66.44 (148-instruction reference).** All field offsets and
-   the `v33`, `v78`, `Find`, `v46`, `v77` calls are present; the frame is
-   `0x2c` vs `0x30` and the local stack slots for the mouse `POINT` and
-   word deltas differ. The reference has three distinct `v77` call sites; our
-   compiler tail-merges the two identical `v77(2,0)` tails into one shared
-   call, so our call count is 14 vs 15, but every logical call and argument is
-   still there (and the `v77(1,0)` / `v77(2,0)` path selection is correct).
-   Case 256/257 branch layout is inverted by the compiler; `g_controls->Find`
-   is called with `(1,wParam)` as in reference.
+4. **`CAM_TWN::f5` 95.27 (148-instruction reference; 141 matched).** The
+   source shape now reproduces the reference body exactly except for seven
+   stack-displacement instructions: `case 256` uses the nested `switch
+   (wParam)` (`sub eax,0x115; je; dec eax; jne`), the outer switch arms use
+   `return 0;` (which reproduces the reference epilogue placement after the
+   case-512 block and prevents the cross-jump tail merging), and case 512
+   computes the two `(long)mouse - (long)cursorPos` conversions directly (the
+   `fild` words are compiler temporaries). `cursorPos[2]` is declared in the
+   try block after `timeScale` (same name-hash bucket; newest declaration
+   first) so it gets `-0x18/-0x14` and `timeScale` `-0x1c`; `mouseX`/`mouseY`
+   are in the case-512 block. The reference frame also has one unreferenced
+   dword slot at `-0x20` between `timeScale` and `mouseX` (the `-0x34` gap
+   before the aligned `fild` temp is compiler alignment, also present in our
+   build after the shift): all reference instructions and calls are present,
+   only the frame is `0x2c` vs `0x30`, `mouseX`/`mouseY` are `-0x20/-0x24`
+   instead of `-0x24/-0x28`, and the two `fild` temp pairs are `-0x34/-0x38`
+   instead of `-0x38/-0x3c`. Reserving the dead slot would require an unused
+   local (forbidden), so the seven remaining mismatches are stack-slot
+   residue.
 5. **`CAM_TWN::chaek_free_pos` 35.32 (234-instruction reference / 236 ours).**
    All 10 calls match (two `v40` lookups, three `v32` traces per angle,
    `LOG::v01` pairs) and every object field offset matches (`m_418/41C/420`

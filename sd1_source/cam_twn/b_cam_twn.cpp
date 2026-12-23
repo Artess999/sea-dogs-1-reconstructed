@@ -393,29 +393,37 @@ dword CAM_TWN::ProcessMessage(dword Msg, dword wParam, dword lParam)
     try
     {
         float timeScale;
+        dword cursorPos[2];
         m_api->GetSetTimeScale(-1.0f, &timeScale);
         if (timeScale != 0.0)
         {
             switch (Msg)
             {
                 case 256:
-                    if (wParam == 0x115)
+                    switch (wParam)
                     {
-                        m_freeCursor = (m_freeCursor == 0);
-                        if (m_freeCursor)
-                            m_api->SetupCursor(1, 0);
-                        else
+                        case 0x115:
+                            m_freeCursor = (m_freeCursor == 0);
+                            if (m_freeCursor == 0)
+                                m_api->SetupCursor(2, 0);
+                            else
+                                m_api->SetupCursor(1, 0);
+                            break;
+
+                        case 0x116:
+                            m_freeCursor = 0;
                             m_api->SetupCursor(2, 0);
+                            break;
                     }
-                    else if (wParam == 0x116)
-                    {
-                        m_freeCursor = 0;
-                        m_api->SetupCursor(2, 0);
-                    }
-                    break;
+                    return 0;
 
                 case 257:
-                    if (g_controls->Find(1, (int)wParam) == 0x29)
+                    if (g_controls->Find(1, (int)wParam) != 0x29)
+                    {
+                        if (wParam == 0x53)
+                            unk_4F8 -= 0.7853981633974483;
+                    }
+                    else
                     {
                         m_cameraLocked = (m_cameraLocked == 0);
                         unk_408 = 1;
@@ -428,25 +436,18 @@ dword CAM_TWN::ProcessMessage(dword Msg, dword wParam, dword lParam)
                             m_api->Send_Message(0x77F, m_api->FindEntityByName(g_manOff, 0), 0, g_lOff, 0);
                         }
                     }
-                    else if (wParam == 0x53)
-                    {
-                        unk_4F8 -= 0.7853981633974483;
-                    }
-                    break;
+                    return 0;
 
                 case 512:
                 {
                     dword mouseX = lParam & 0xFFFF;
                     dword mouseY = lParam >> 16;
-                    dword cursorPos[2];
                     m_api->GetCursorState(cursorPos);
                     m_lastCursorX = cursorPos[0];
                     m_lastCursorY = cursorPos[1];
-                    long deltaX = (long)mouseX - (long)cursorPos[0];
-                    m_mouseDeltaX = (float)deltaX * 0.002f;
-                    long deltaY = (long)mouseY - (long)cursorPos[1];
-                    m_mouseDeltaY = (float)deltaY * 0.002f;
-                    break;
+                    m_mouseDeltaX = (float)((long)mouseX - (long)cursorPos[0]) * 0.002f;
+                    m_mouseDeltaY = (float)((long)mouseY - (long)cursorPos[1]) * 0.002f;
+                    return 0;
                 }
             }
         }
