@@ -1016,6 +1016,7 @@ void SAIL_MESH_LOD1::ChangeColors(int blockedColor, int normalColor)
 {
     dword oldColor = m_blockedColor;
     SAIL_TRI *facePtr = m_faces32;
+    SAIL_TRI *upperFacePtr = facePtr;
     for (int remainingFaces = 16; remainingFaces != 0; --remainingFaces, ++facePtr)
     {
         if (facePtr->color == oldColor)
@@ -1024,8 +1025,7 @@ void SAIL_MESH_LOD1::ChangeColors(int blockedColor, int normalColor)
             facePtr->color = normalColor;
     }
     SAIL_TRI *lowerFacePtr = m_faces8;
-    SAIL_TRI *upperFacePtr = m_faces32;
-    for (int remainingLower = 4; remainingLower != 0; --remainingLower, ++lowerFacePtr, ++upperFacePtr)
+    for (int remainingLower = 4; remainingLower != 0; --remainingLower, ++upperFacePtr, ++lowerFacePtr)
     {
         if (lowerFacePtr->color == oldColor)
             upperFacePtr->color = blockedColor;

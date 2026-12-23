@@ -2,11 +2,11 @@
 
 Status: **IN PROGRESS** (2026-12-23). All **86/86** reccmp
 function rows are implemented (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **96.14%**, with `datacmp` **34 variables / 0 issues**,
+Accuracy/Progress is **96.39%**, with `datacmp` **34 variables / 0 issues**,
 empty `verexp`, all **9 vtables 100%**, and a clean PE missed-method audit
-(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 71 functions
-are raw 100% (75 effective including 4 reccmp-effective rows); the
-remaining 11 rows are compiler/source-shape residues (scheduling, x87 spill,
+(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 72 functions
+are raw 100% (76 effective including 4 reccmp-effective rows); the
+remaining 10 rows are compiler/source-shape residues (scheduling, x87 spill,
 register choice, block layout) with every branch, field offset, call, string
 and data byte present. The target remains IN PROGRESS until reccmp closure.
 
@@ -14,8 +14,8 @@ and data byte present. The target remains IN PROGRESS until reccmp closure.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.14%**, Progress **96.14%**, Implemented **100.00% (86 / 86)** |
-| exact rows | **71 / 86** functions raw 100%; 4 reccmp-effective (`SAIL::SAIL`, `SAIL::ProcessMessage`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **75 / 86** effective 100%; 9 / 9 vtables 100.00%; 11 open rows listed below |
+| `reccmp --nolib` | Accuracy **96.39%**, Progress **96.39%**, Implemented **100.00% (86 / 86)** |
+| exact rows | **72 / 86** functions raw 100%; 4 reccmp-effective (`SAIL::SAIL`, `SAIL::ProcessMessage`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **76 / 86** effective 100%; 9 / 9 vtables 100.00%; 10 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **34 variables, 0 issues** (tables, month names/date format, module strings, globals) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **9 tables, 100%**: `SAIL_BASE` `0x100100d0`, `Entity` `0x100100fc`, `SAIL` `0x10010124`, `SAIL_CLOTH` `0x1001023c`, `SAIL_MESH` `0x100102c0`, `SAIL_MESH_LOD0` `0x10010308`, `SAIL_MESH_LOD1` `0x10010370`, `SAIL_MESH_LOD1_LOW` `0x100103a4`, `ifstream` `0x100108ac` |
@@ -163,7 +163,9 @@ Reverse-engineered layout:
 - `SAIL_MESH::ChangeColors`/`SAIL_MESH_LOD1::ChangeColors` follow the reference
   face-color propagation (each lower face whose color was `m_color2` updates
   the paired upper-slot face to `a`; non-matching lower face gets `b`), with
-  `m_color1 = b`, `m_color2 = a`.
+  `m_color1 = b`, `m_color2 = a`. Both match 100.00%; LOD1 initializes
+  `upperFacePtr` from the first loop cursor before the first pass and advances
+  it before `lowerFacePtr` in the second loop, matching the reference schedule.
 - All raw-pointer arithmetic was kept out of source; binary records use typed
   `SAIL_FILE_*` structs in `SAIL.h`, and all fields are accessed through
   named struct/class members.
@@ -178,7 +180,7 @@ documented (not marked) in `reccmp/annotations/SAIL.cpp`; `blindspots` reports
 
 ## Residual rows (no missing statement / handler / body)
 
-`reccmp --nolib` reports 86 function rows, 71 raw 100% (75 effective
+`reccmp --nolib` reports 86 function rows, 72 raw 100% (76 effective
 including the 4 reccmp-effective rows); remaining compiler/source-shape
 differences:
 
@@ -193,7 +195,6 @@ differences:
 | `0x10006430` | `SAIL_MESH_LOD0::CommitVertex` | 72.00% |
 | `0x10006a10` | `SAIL_MESH_LOD1::BuildVertex` | 57.31% |
 | `0x10006f20` | `SAIL_MESH_LOD1::ApplyColors` | 68.42% |
-| `0x10006fa0` | `SAIL_MESH_LOD1::ChangeColors` | 78.85% |
 | `0x100070f0` | `SAIL_MESH_LOD1_LOW::Advance` | 65.69% |
 
 Representative causes (all resolved to the same logic as `ref/`):
