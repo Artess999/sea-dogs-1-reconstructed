@@ -1048,3 +1048,21 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms `void __thiscall TWN_PATH::GetIntList(const char *, const char *,
   int *, int)`. No reference TOWN DLL string mentions `GetIntList`; the
   canonical name and parameter roles are retained.
+
+## `TWN_FONT::TWN_FONT` exact match (2026-12-23)
+
+- REA IDA disassembly `0x100103c0` (230 bytes) calls `GetLayerId` on the
+  constructor argument, stores `m_api`, reloads `m_api` from `[esi]` for the
+  outer `GetService(GetLayerId(), 1)` call, and compares the reloaded member
+  against zero. The source called both virtuals through the local `api`
+  parameter, keeping `api` live in `edi` and forcing an extra saved `ebp`.
+- Calling `m_api->GetService(m_api->GetLayerId(), 1)` reproduces the reference
+  reload, register roles (`ecx` argument, `ebx` zero, `edi` vtable), stack
+  frame, and instruction sequence exactly.
+- `TWN_FONT::TWN_FONT` is now **100.00%** and drops out of the method queue;
+  re-measured TOWN Accuracy/Progress **89.97% / 89.97%**, Implemented 210/210,
+  perfect function rows 155/210, `.text` parity `0x1863a`, `datacmp` 861
+  variables / 0 issues, annotation lint clean.
+- Naming recheck: decorated symbol `??0TWN_FONT@@QAE@PAVVAPI@@PAVAPI2D@@@Z`
+  confirms `TWN_FONT::TWN_FONT(VAPI *, API2D *)`. No reference TOWN DLL string
+  mentions `TWN_FONT`; the canonical constructor name is retained.
