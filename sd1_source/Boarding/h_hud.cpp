@@ -22,15 +22,15 @@ byte CBOARDING_HUD::Setup(VAPI *api, SERVICE *service, PLAYER *player, float x, 
     if (!api || !service || !player)
         return 0;
 
-    m_api = api;
     m_isLeft = isLeft;
+    m_api = api;
     m_service = service;
     m_player = player;
 
-    m_texBg = (dword)service->LoadTextureResource((dword)(isLeft ? g_strBoardingBrdLeftTf : g_strBoardingBrdRightTf));
-    m_texMask = (dword)service->LoadTextureResource((dword)g_strBoardingBrdMaskTf);
-    m_texEnergy = (dword)service->LoadTextureResource((dword)g_strBoardingEngybrTf);
-    m_font = api->LoadFont(g_strFontsFont10hTf, g_strFontsFont10hTff);
+    m_texBg = (dword)m_service->LoadTextureResource((dword)(isLeft ? g_strBoardingBrdLeftTf : g_strBoardingBrdRightTf));
+    m_texMask = (dword)m_service->LoadTextureResource((dword)g_strBoardingBrdMaskTf);
+    m_texEnergy = (dword)m_service->LoadTextureResource((dword)g_strBoardingEngybrTf);
+    m_font = m_api->LoadFont(g_strFontsFont10hTf, g_strFontsFont10hTff);
     if (m_font == (dword)-1 || m_texBg == (dword)-1)
         return 0;
 
@@ -90,11 +90,11 @@ byte CBOARDING_HUD::Setup(VAPI *api, SERVICE *service, PLAYER *player, float x, 
     m_powerFaces[3].a = 1.0f;
     m_powerFaces[3].b = 1.0f;
 
-    sprintf(m_maxCrewText, "%i", player->GetStat(6));
-    BRD_FONT_OBJECT *fontObj = (BRD_FONT_OBJECT *)api->GetFont(m_font);
-    int width = api->MeasureText(m_font, m_maxCrewText);
-    float leftOffset = isLeft ? 238.0f : 46.0f;
-    m_maxCrew = player->m_ship.m_crewCur;
+    sprintf(m_maxCrewText, g_strFormatInt_2, m_player->GetStat(6));
+    BRD_FONT_OBJECT *fontObj = (BRD_FONT_OBJECT *)m_api->GetFont(m_font);
+    int width = m_api->MeasureText(m_font, m_maxCrewText);
+    float leftOffset = m_isLeft ? 238.0f : 46.0f;
+    m_maxCrew = m_player->m_ship.m_crewCur;
     m_maxCrewRect.left = leftOffset + x;
     m_maxCrewRect.top = y + 48.0f;
     m_maxCrewRect.right = (float)width + m_maxCrewRect.left;
