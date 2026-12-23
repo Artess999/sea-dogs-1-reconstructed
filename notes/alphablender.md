@@ -4,8 +4,8 @@ Status: **IN PROGRESS** (2026-12-23). First pass complete: **36/36**
 catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **1 variable / 0 issues**;
 `verexp` empty; all **4 vtables 100%**; PE structural audit clean in the
-module code range. Thirty of thirty-six function rows are exact
-(34/40 JSON rows including the four vtables); six rows are open
+module code range. Thirty-one of thirty-six function rows are exact
+(35/40 JSON rows including the four vtables); five rows are open
 codegen/register-allocation/FPU-scheduling residues, all with every
 statement, call and handler present. No raw pointer arithmetic, dummy
 variables, artificial volatility, cast chains, inline assembly, `goto`
@@ -16,8 +16,8 @@ added.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.19%**, Progress **96.19%**, Implemented **100.00% (36 / 36)** |
-| exact rows | **30 / 36** function rows at raw 1.0 + **4 / 4** vtables at 100.00% (34 / 40 JSON rows; `Load` raw `0.98305` displays as `100.00%*`); 6 open rows listed below |
+| `reccmp --nolib` | Accuracy **97.05%**, Progress **97.05%**, Implemented **100.00% (36 / 36)** |
+| exact rows | **31 / 36** function rows at raw 1.0 + **4 / 4** vtables at 100.00% (35 / 40 JSON rows; `Load` raw `0.98305` displays as `100.00%*`); 5 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues**: `g_service` (ref `0x100097b4`, BSS pointer, MATCH null) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `ALPHABLENDER_BASE` `0x10008098`, `Entity` `0x100080c4`, `AlphaBlender` `0x100080e8`, `ALPHABLENDER_ITEM` `0x10008114` |
@@ -84,7 +84,7 @@ displays the folded bodies under the public name our PDB keeps (`Entity::f4`,
 | 0x100020a0 | `Clear`: delete records, zero count/bounds flag | 100 |
 | 0x100020d0 | `GetCount` | 100 |
 | 0x100020e0 | `GetRecord`: pointer to record vertices | 100 |
-| 0x10002100 | `SetMatrix`: store matrix and propagate to records | 68.97 |
+| 0x10002100 | `SetMatrix`: store matrix and propagate to records | 100 |
 | 0x10002130 | `ComputeBounds`: AABB center/radius cache | 100 |
 | 0x10002360 | `Invalidate`: clear bounds flag | 100 |
 | 0x10002370 | `GetId` | 100 |
@@ -172,11 +172,7 @@ Key layouts:
    `m_size=0x7C` and then loads `model->m_geometry`; our compiler hoists the
    geometry load above the query setup and moves `lea ecx,[esp+0x2c]` one
    slot; every loop, service call and flag update is identical.
-4. **`SetMatrix` 68.97.** Same `m_matrix` store and record propagation loop;
-   reference keeps the count in `ecx`, pointer in `eax` and forms the first
-   pointer with `mov eax,[ecx+0xc]; mov ecx,edx; add eax,4; dec ecx`; ours
-   keeps pointer in `ecx`, count in `edx` and uses `lea`/`dec edx`.
-5. **`AddRecord` 85.98 (was 72.18).** Capacity/realloc/zeroing, all three
+4. **`AddRecord` 85.98 (was 72.18).** Capacity/realloc/zeroing, all three
    vertex transform paths, cached A*B matrix product and cache invalidation
    are present. The final key block is exact: copying the first origin through
    a local `float v0[3]` with `memcpy`, accumulating the `v0[0]`/`v0[1]` sums
@@ -190,11 +186,16 @@ Key layouts:
    cached-path differences are compiler-canonical term order/orientation
    (`fld`/`fmul` operand swaps), with some column-0 products and most transform
    terms matching exactly. All statements, calls and handlers are present.
-6. **`SortEntries` 52.31.** Recursive split, left/right merge compare, all
+5. **`SortEntries` 52.31.** Recursive split, left/right merge compare, all
    remaining-entry copy loops and final temp-to-entries copy are present;
    the compiler assigns `start`/`left` to opposite callee-saved registers
    (`ebx/esi` vs `esi/ebx`), reuses argument spill slots differently and
    rotates the loop after the left copy.
+
+`SetMatrix` became exact (68.97 -> 100.00): the forward pointer loop was
+replaced by the indexed loop `for (dword i = 0; i < m_count; ++i)
+m_records[i].m_matrixA = matrix;`, which puts the count in `ecx`, the record
+pointer in `eax` and emits `add eax,4` before the loop.
 
 `AddSegment` became exact (93.03 -> 100.00): the redundant outer
 `segment->m_triangleCount > 0` guard was removed (the `for` loop already

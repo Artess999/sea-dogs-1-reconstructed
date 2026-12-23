@@ -181,15 +181,8 @@ void *ALPHABLENDER_ITEM::GetRecord(dword index)
 void ALPHABLENDER_ITEM::SetMatrix(ALPHABLENDER_MATRIX *matrix)
 {
     m_matrix = matrix;
-    if (m_count > 0)
-    {
-        ALPHABLENDER_RECORD *record = m_records;
-        for (dword i = m_count; i > 0; --i)
-        {
-            record->m_matrixA = matrix;
-            record++;
-        }
-    }
+    for (dword i = 0; i < m_count; ++i)
+        m_records[i].m_matrixA = matrix;
 }
 
 void ALPHABLENDER_ITEM::ComputeBounds()
