@@ -56,20 +56,23 @@ SKY::SKY()
 // is applied to x/z.
 #define SKY_SET_SHADE(faceVertex, radius)                                                                              \
     {                                                                                                                  \
-        double lightPower =                                                                                            \
+        float dot = (faceVertex).x * m_light.x;                                                                        \
+        dot += (faceVertex).z * m_light.z;                                                                             \
+        dot += (faceVertex).y * m_light.y;                                                                             \
+        float lightPower =                                                                                             \
             pow((1.0f                                                                                                  \
-                     / (float)sqrt((faceVertex).z * (faceVertex).z + (faceVertex).y * (faceVertex).y                   \
-                                   + (faceVertex).x * (faceVertex).x)                                                  \
-                     * ((faceVertex).x * m_light.x + (faceVertex).z * m_light.z + (faceVertex).y * m_light.y)          \
+                     / (float)sqrt(((faceVertex).x * (faceVertex).x                                                    \
+                                    + ((faceVertex).z * (faceVertex).z + (faceVertex).y * (faceVertex).y)))            \
+                     * dot                                                                                             \
                  + 1.0f)                                                                                               \
                     * 0.5f,                                                                                            \
                 m_exponent);                                                                                           \
         (faceVertex).x += camPos.x;                                                                                    \
         (faceVertex).z += camPos.z;                                                                                    \
         (faceVertex).color = (dword)m_color;                                                                           \
-        int alpha =                                                                                                    \
-            (int)(fabs(atan((radius) / (faceVertex).y) * 0.6366385484641095) * (float)(m_rangeHigh - m_rangeLow)       \
-                  + (float)m_rangeLow);                                                                                \
+        float faceY = (faceVertex).y;                                                                                  \
+        int alpha = (int)(fabs(atan((radius) / faceY) * 0.6366385484641095) * (float)(m_rangeHigh - m_rangeLow)        \
+                          + (float)m_rangeLow);                                                                        \
         long red = (long)(lightPower * (float)m_redScale);                                                             \
         long green = (long)(lightPower * (float)m_greenScale);                                                         \
         long blue = (long)(lightPower * (float)m_blueScale);                                                           \
@@ -106,10 +109,8 @@ long SKY::Realize(dword, long)
     SKY_VIEW *view = (SKY_VIEW *)((VAPI *)m_api)->GetCamera(0);
     if (view)
     {
-        camPos.x = view->pos.x;
-        camPos.y = view->pos.y;
+        camPos = view->pos;
         viewBuffer.f[1] = view->dir.x;
-        camPos.z = view->pos.z;
         viewBuffer.f[2] = view->dir.y;
         viewBuffer.f[3] = view->dir.z;
     }
@@ -118,6 +119,7 @@ long SKY::Realize(dword, long)
     float cosAngle = (float)cos(angle);
     float sinAngle = (float)sin(angle);
 
+    int accumulatedStep = 0;
     int ring = 0;
     int columnCount = 8;
     int step = 0x10;
@@ -133,42 +135,39 @@ long SKY::Realize(dword, long)
             float radius0 = (float)ring * 0.2f;
             radius0 = radius0 * radius0 * 1100.0f - 200.0f;
 
-            float sin0 = radius0 * sinAngle;
-            float cos0 = radius0 * cosAngle;
             float radius1Raw = (float)(ring + 1) * 0.2f;
             radius1Raw = radius1Raw * radius1Raw * 1100.0f - 200.0f;
+            accumulatedStep += step;
             float radiusDelta = radius1Raw - radius0;
             float radius1 = radius0 + radiusDelta;
+            float sin0 = radius0 * sinAngle;
+            float cos0 = radius0 * cosAngle;
             float sin1 = radius1 * sinAngle;
             float cos1 = radius1 * cosAngle;
 
             do
             {
-                float angle0 = (float)column * 120.0f - halfAngle;
-                float offsetX0 = angle0 * cosAngle;
-                float offsetZ0 = angle0 * sinAngle;
                 SKY_FACE face[3];
-
                 face[0].y = 125.0f - radius0 * 0.1f;
-                face[0].x = offsetX0 - sin0;
-                face[0].z = cos0 + offsetZ0;
+                float angle0 = (float)column * 120.0f - halfAngle;
+
+                face[0].x = angle0 * cosAngle - sin0;
+                face[0].z = cos0 + angle0 * sinAngle;
                 face[0].tw = face[0].x * m_texelScale + m_phase;
                 face[0].th = face[0].z * m_texelScale + m_phase;
                 SKY_SET_SHADE(face[0], radius0);
 
                 float angle1 = angle0 + 120.0f;
-                float offsetX1 = angle1 * cosAngle;
-                float offsetZ1 = angle1 * sinAngle;
                 face[1].y = 125.0f - radius0 * 0.1f;
-                face[1].x = offsetX1 - sin0;
-                face[1].z = cos0 + offsetZ1;
+                face[1].x = angle1 * cosAngle - sin0;
+                face[1].z = cos0 + angle1 * sinAngle;
                 face[1].tw = face[1].x * m_texelScale + m_phase;
                 face[1].th = face[1].z * m_texelScale + m_phase;
                 SKY_SET_SHADE(face[1], radius0);
 
                 face[2].y = 125.0f - radius1 * 0.1f;
-                face[2].x = offsetX0 - sin1;
-                face[2].z = cos1 + offsetZ0;
+                face[2].x = angle0 * cosAngle - sin1;
+                face[2].z = cos1 + angle0 * sinAngle;
                 face[2].tw = face[2].x * m_texelScale + m_phase;
                 face[2].th = face[2].z * m_texelScale + m_phase;
                 SKY_SET_SHADE(face[2], radius1);
@@ -176,8 +175,8 @@ long SKY::Realize(dword, long)
                 m_service->DrawClippedPolygon((dword)m_handle, (dword)&face[0], 0);
 
                 face[0].y = 125.0f - radius1 * 0.1f;
-                face[0].x = offsetX1 - sin1;
-                face[0].z = cos1 + offsetZ1;
+                face[0].x = angle1 * cosAngle - sin1;
+                face[0].z = cos1 + angle1 * sinAngle;
                 face[0].tw = face[0].x * m_texelScale + m_phase;
                 face[0].th = face[0].z * m_texelScale + m_phase;
                 SKY_SET_SHADE(face[0], radius1);
@@ -188,8 +187,8 @@ long SKY::Realize(dword, long)
             } while (column < columnCount);
         }
 
-        step += 4;
         ring++;
+        step += 4;
         columnCount += 2;
     } while (step < 0x28);
 
