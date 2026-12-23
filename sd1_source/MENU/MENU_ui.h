@@ -89,7 +89,7 @@ public:
     using MenuControl::SetText;
     void SetText(char *text);        // 0xE710
     int InputChar(unsigned int ch);  // 0xE910
-    int HandleKey(int key);          // 0xEA10
+    void HandleKey(int key);         // 0xEA10
     int SetScroll(int value);        // 0xE790
 
     virtual void Update();                                              // slot 1 0xE7A0

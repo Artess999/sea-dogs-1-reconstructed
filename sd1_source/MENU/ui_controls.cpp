@@ -558,98 +558,74 @@ done:
 }
 
 // 0x1000EA10
-int MenuTextPanel::HandleKey(int key)
+void MenuTextPanel::HandleKey(int key)
 {
-    int result = key - 8;
     switch (key)
     {
-        case 8:
-        {
+        case 46:
             if (m_clearFlag)
             {
                 m_text[0] = 0;
                 m_clearFlag = 0;
-                m_cursor = 0;
             }
-            result = 0;
-            int len = (int)strlen(m_text);
-            if (len >= 0)
             {
-                result = m_cursor;
-                if (result > 0)
+                int len = (int)strlen(m_text);
+                if (len > 0)
                 {
-                    if (result == len)
-                        m_text[len - 1] = 0;
-                    else
-                        memcpy(&m_text[result - 1], &m_text[result], 4095 - result);
-                    int oldCursor = m_cursor;
+                    if (m_cursor < len)
+                    {
+                        memcpy(&m_text[m_cursor], &m_text[m_cursor + 1], 4094 - m_cursor);
+                    }
                     m_redraw = 1;
-                    result = oldCursor - 1;
-                    m_cursor = result;
                 }
             }
+            break;
+        case 37:
+            m_clearFlag = 0;
+            if (m_cursor > 0)
+                --m_cursor;
             m_redraw = 1;
-            return result;
-        }
+            break;
+        case 39:
+            m_clearFlag = 0;
+            if ((dword)m_cursor < strlen(m_text))
+                ++m_cursor;
+            m_redraw = 1;
+            break;
         case 13:
             m_clearFlag = 0;
             m_clickCode = 1;
             m_redraw = 1;
-            return result;
+            break;
         case 35:
         case 36:
         case 38:
         case 40:
             m_clearFlag = 0;
             m_redraw = 1;
-            return result;
-        case 37:
-            result = m_cursor;
-            m_clearFlag = 0;
-            if (result <= 0)
-            {
-                m_redraw = 1;
-                return result;
-            }
-            m_cursor = --result;
-            m_redraw = 1;
-            return result;
-        case 39:
-            result = 0;
-            m_clearFlag = 0;
-            if ((unsigned int)m_cursor >= strlen(m_text))
-            {
-                m_redraw = 1;
-                return result;
-            }
-            m_cursor = m_cursor + 1;
-            m_redraw = 1;
-            return result;
-        case 46:
-        {
+            break;
+        case 8:
             if (m_clearFlag)
             {
                 m_text[0] = 0;
                 m_clearFlag = 0;
+                m_cursor = 0;
             }
-            result = 0;
-            int len = (int)strlen(m_text);
-            if (len <= 0)
-                return result;
-            result = m_cursor;
-            if (result >= len)
             {
-                m_redraw = 1;
-                return result;
+                int len = (int)strlen(m_text);
+                if (len >= 0 && m_cursor > 0)
+                {
+                    if (m_cursor != len)
+                        memcpy(&m_text[m_cursor - 1], &m_text[m_cursor], 4095 - m_cursor);
+                    else
+                        m_text[len - 1] = 0;
+                    --m_cursor;
+                    m_redraw = 1;
+                }
             }
-            result = 4094 - result;
-            memcpy(&m_text[m_cursor], &m_text[m_cursor + 1], result);
-            m_redraw = 1;
-            return result;
-        }
         default:
             m_redraw = 1;
-            return result;
+            break;
     }
 }
 

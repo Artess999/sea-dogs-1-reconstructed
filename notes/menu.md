@@ -5,21 +5,21 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **90.91%**, Progress **90.91%**:
-**187 of 241** function rows are exact (100.00%); the remaining 54 rows
-are open codegen/source-form residues (45 rows below 70%), listed below.
+`reccmp --nolib` reports Accuracy **91.05%**, Progress **91.05%**:
+**188 of 241** function rows are exact (100.00%); the remaining 53 rows
+are open codegen/source-form residues (44 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.91%**, Progress **90.91%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **187 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **91.05%**, Progress **91.05%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **188 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
-| `build_debug_vc6.py --target MENU` | `.text` **0x18ee2** bytes on both sides (accepted == analysis); ref `.text` virtual size 0x18eea / raw 0x19000 |
-| sections | ref `.text` 0x18eea/0x19000, `.rdata` 0xe2d/0x1000, `.data` 0x28518/0x3000, `.reloc` 0x1be8/0x2000; ours accepted `.text` 0x18ee2/0x19000, `.rdata` 0xdcd/0x1000, `.data` 0x281d8/0x3000, `.reloc` 0x1852/0x2000 |
+| `build_debug_vc6.py --target MENU` | `.text` **0x18ed2** bytes on both sides (accepted == analysis); ref `.text` virtual size 0x18eea / raw 0x19000 |
+| sections | ref `.text` 0x18eea/0x19000, `.rdata` 0xe2d/0x1000, `.data` 0x28518/0x3000, `.reloc` 0x1be8/0x2000; ours accepted `.text` 0x18ed2/0x19000, `.rdata` 0xdcd/0x1000, `.data` 0x281d8/0x3000, `.reloc` 0x1852/0x2000 |
 | toolchain | VS6 **SP3** per fingerprint: ref module objects `0x0b/8447` x23 (C2 12.00.8447); RTM `VC98\LIB` CRT `0x0a/8168`; verdict **LIB-DIFF** (ref-only `0xc1c7b` product 12 build 7291 x3; count diffs `0x10000` 72/70, `0xa1fe8` 84/79, `0xb20ff` 23/29; our 29 TUs including data TUs) |
 | target row | `targets.json` MENU cflags `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow"]` with per-file `/Gy` on `path_2d.cpp` and `ui_controls.cpp` (folds the out-of-line empty stubs into the reference `0x1000eef0` group), libs/ldflags empty. Global `/Gy` is wrong: it also folds inline COMDAT-ANY stubs and collapses unrelated virtuals. |
 | catalogue | **241 FUNCTION**, **178 LIBRARY**, **14 VTABLE**, **820 GLOBAL** + **2 STRING** markers; `annotations_lint.py --strict` exit 0; `ref_inventory.py --check-catalogue` exit 0 (see inventory quirk below) |
@@ -63,7 +63,7 @@ Other non-padding/module-range spans are `padding` (8 spans listed by JSON: 0x10
 
 ## Open residues / review notes
 
-All 241 module bodies are implemented from their pseudocode+asm, including every branch, string, call and field found in the reference; no body is a stub or placeholder. Accuracy is 90.91% because 45 rows below 70% still differ in source form/codegen (local ordering, switch/loop shape, x87/float expression ordering, inline vs call, frame-pointer choice). These are open residues for review, not claimed irreducible.
+All 241 module bodies are implemented from their pseudocode+asm, including every branch, string, call and field found in the reference; no body is a stub or placeholder. Accuracy is 91.05% because 44 rows below 70% still differ in source form/codegen (local ordering, switch/loop shape, x87/float expression ordering, inline vs call, frame-pointer choice). These are open residues for review, not claimed irreducible.
 
 `KeyControlsButtonNotify` 69.33 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x10003360` (same button redraw pair, pressed/drag guard, id switch, scroll clamps and redraw/refresh stores). The reference never writes `eax` on the case-1 or shared tails, so the callback is `void` (`?KeyControlsButtonNotify@@YIX...`), not `int`; declaring it void removes the artificial `xor eax,eax` on those returns. Declaring `pressed`, `dragStep`, `state` in that order gives `ebp` to the pressed flag and the two stack slots to dragStep/state; ordering the switch cases 3 before 2 matches the reference block layout; and writing the scroll product as `g_scrollStepPixels * g_uiScaleY * dragStep` without a `(double)` cast on `dragStep` emits the reference `fild dragStep; fmul g_uiScaleY; fmul g_scrollStepPixels` / `fiadd` sequence. Re-measured Accuracy/Progress **90.91%**, 241/241 implemented, **187/241** exact function rows, `.text` parity `0x18ee2`; method_queue refresh drops the row from the queue.
 
@@ -75,7 +75,7 @@ Pass 2 source-form fixes that raised rows without changing behavior: split `Menu
 
 Pass 3 form fixes: `switch(event)`/direct-member form in `MainMenuWindow::Input` 44.03 -> 76.13; `switch` forms for `SaveGameMessageNotify` 43.24 -> 87.18 and `LoadGameDeleteConfirm` 42.11 -> 58.82; clicked-before-state declaration order in `LoadGameButtonNotify` 66.67 -> 75.84 and `OptionsButtonNotify` 46.53 -> 50.51; `HIWORD` sign-extension in LoadGame/SaveGame Input (58.08 -> 58.32, 60.30 -> 60.52). Save screen fix (2026-12-21): `SaveGameWindow::Show` calls `RefreshFileList()` at reference 0x1000b0ee before setting `m_refresh`; the missing call left the save list empty and blocked saving (95.65 -> 100.00). `MenuUiManager::Update` 96.47 -> 100.00 (2026-12-22): the reference guards the hit-branch virtual `Input` call with `if (i >= 0)`, producing the `test edi,edi; jl` guard and aligning the body size and branch displacements. `MenuEntity::~MenuEntity` 94.32 -> 98.88 (2026-12-22): the reference `delete g_menuPath` calls the empty `MenuPath` destructor folded by linker ICF into `MenuEditBox::Update` (0x1000eef0); `entity.cpp` now holds the global in a local pointer and calls `MenuEmptyCallback(menuPath)` before `operator delete`, matching the reference instruction stream. Residue: our build cannot fold that call target, so the sole remaining difference is `call MenuEmptyCallback` vs `call MenuEditBox::Update` (88 / 89 instructions). `LoadImageUncached` 94.29 -> 100.00 (2026-12-22): early-return `if (!strlen(path)) return -1;` matches the reference `jnz` to `LoadSprite` with the `-1` return placed before the call. `MenuEditBox::Setup` 94.29 -> 100.00 (2026-12-22): restoring the sibling edit-box statement order (`m_callback`, `m_scrollPos = 0`, `m_pageSize`, `m_userData`) makes VC6 emit load/store pairs for the callback/page/user arguments instead of hoisting the page-size load. `CreditsWindowButtonNotify` 93.67 -> 100.00 (2026-12-22): the reference body returns without setting `eax`, so its callback return type is `void` (`?CreditsWindowButtonNotify@@YIX...`), not `int`; declaring it `void` removes the artificial `xor eax,eax`/result handling and matches the reference exactly. `SaveGameFileTextNotify` 93.81 -> 100.00 (2026-12-22): its two remaining mismatches were caused by a `(double)` cast and a local copy of `m_rect.top` in `topOffset`; the reference uses `m_rect.top` directly with the single-precision multiply by `g_half`, which also restores VC6's entry-bound register allocation. `LoadImageCached` 93.02 -> 100.00 (2026-12-22): the reference has no outer `g_trackedSurfaceCount > 0` guard ahead of the cache loop, and its cache-miss path indexes through `g_trackedSurfaceCount` directly rather than a local `index`, which lets VC6 CSE the count into `ebx` and keeps the sprite result in `edx`. `KeyControlsWindow::Create` 91.73 -> 100.00 (2026-12-22): the overlay RECT stores are emitted left/right/top/bottom, and the title scan is a `while (i < 0x40)` loop with `break` (the `do`/`while` form made VC6 peel the first iteration and duplicate the body, assigning `i` to `ebx`; `while` restores `i` in `edi` and `title` in `ebx`). `MenuIdf::LoadRecord` 91.53 -> 100.00 (2026-12-22): remove the redundant `count > 0` guard around the cache scan (the reference emits one count test) and index `m_cache[m_cacheNext]` directly instead of through a `slot` local, so VC6 reloads `m_cacheNext` for the field-count, copy and cache-key stores. `MenuUiManager::Add` 91.53 -> 100.00 (2026-12-22): mirror `RANSACK_UI_MANAGER::UiAdd` by handling the found-widget path inside the loop with an early `return`; VC6 then branches directly from the match test to the match shift loop instead of emitting a separate `i == count` test, and schedules `xor ebx, ebx`/`push edi` in the reference order.
 
-45 rows below 70% as reported by `reports/reccmp/MENU.json`:
+44 rows below 70% as reported by `reports/reccmp/MENU.json`:
 
 | address | row | % |
 |---|---|---:|
@@ -124,7 +124,6 @@ Pass 3 form fixes: `switch(event)`/direct-member form in `MainMenuWindow::Input`
 | `0x10002050` | KeyControlsWindow::BuildControls | 65.23 |
 | `0x1000df10` | MenuButton::Setup | 66.67 |
 | `0x10010fb0` | MenuDrawText | 66.77 |
-| `0x1000ea10` | MenuTextPanel::HandleKey | 68.51 |
 
 Remaining evidence notes for the hard low rows:
 - `sub_10012320` (46.33): reference uses an explicit EBP frame (`push ebp; mov ebp,esp; sub esp,28h`; locals at `[ebp-...]`) even though the target has `/Oy`; our compiled function uses ESP-relative locals and differs in frame-register setup throughout. Source body/locals and buffer logic match the reference RECT/TGA loop; frame choice is a compiler/flag residue here.
@@ -135,6 +134,8 @@ Remaining evidence notes for the hard low rows:
 - Float operand-order residues reduced by swapping constant products; remaining float-heavy rows (`sub_10011D00` 69.86, `SaveGameDescNotify` 47.91) differ mainly in local stack-slot ordering/register allocation and remaining expression order.
 
 Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` fallback (reference has same uninitialized fallback), unreferenced `valueX/valueY` locals; `ui_helpers.cpp` C4551 for the reference non-null function-address test `if (sub_10012490)`; `font_text.cpp` C4806 mirrors the reference DrawText flag expression; `window_credits.cpp` C4244 double->float assignments match type conversions in the reference. Notes/caveats: (1) `MenuEditBox::Reset` now inlines the explicit `MenuControl::~MenuControl()` call to write base vptr `off_1001A2E4`; `Menu2D::CreateEditBox` lives in `path_2d_widgets.cpp` so `/Ob2` keeps its call to Reset out-of-line. (2) `0x10012f2d` is the CRT `LIBC.LIB` `_srand` body (10 B); the earlier `sub_10012F2D` source helper and module `dword_1001CFD0` duplicate were removed, and `MenuEntity::Init` now calls CRT `srand(GetTickCount())`. (3) Options settings overlays: `dword_1001EDF8` is one 0xE4-byte struct matching reference block 0x1001EDF8..0x1001EEDB; individual shared symbols from `0_globals.cpp` overlay that block in source (macros in `window_options.cpp`), datacmp uses the single struct marker for the block and still reports 0 issues/818 variables. (4) `MenuButtonSuffixes` (4x20 bytes) matches reference 0x1001B760 including `-nor/-hi/-down/-dis`; IDA string `aNor` is a subset and is not separately annotated to avoid duplicate reference address.
+
+`MenuTextPanel::HandleKey` 68.16 -> 100.00 (2026-12-23): functional identity checked against REA IDA/Ghidra disassembly `0x1000ea10` (same clear-flag/text clear and `strlen`/memcpy delete and backspace paths, cursor left/right clamps, enter `m_clickCode = 1`, arrow redraw, and shared default redraw). The reference is the void helper shape of the identical `INTRO_TEXTBOX::HandleKey` (`0x10004980`): declaring `HandleKey` void (`?HandleKey@MenuTextPanel@@QAEXH@Z`) and writing the case bodies as `break`-terminated switch arms with the 8 path falling into the shared default redraw reproduces the reference jump-table body order (46, 37, 39, 13, 35/36/38/40, 8), tails and register allocation exactly. Re-measured Accuracy/Progress **91.05%**, 241/241 implemented, **188/241** exact function rows, 14/14 vtables 100%, `.text` parity `0x18ed2`; method_queue refresh drops the row from the queue.
 
 ## LIBC `_srand` closure restored (2026-12-20)
 

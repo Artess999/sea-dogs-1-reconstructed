@@ -329,7 +329,7 @@
 // FUNCTION: MENU 0x1000e910 SYMBOL
 // ?InputChar@MenuTextPanel@@QAEHI@Z
 // FUNCTION: MENU 0x1000ea10 SYMBOL
-// ?HandleKey@MenuTextPanel@@QAEHH@Z
+// ?HandleKey@MenuTextPanel@@QAEXH@Z
 // FUNCTION: MENU 0x1000ec30 SYMBOL
 // ?OnEvent@MenuTextPanel@@UAEXXZ
 // FUNCTION: MENU 0x1000ec60 SYMBOL
