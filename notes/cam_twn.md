@@ -2,10 +2,10 @@
 
 Shared `CVECTOR` definition lives in `COMMON_H/cvector.h` (layout and inline operators shared with the other camera/geometry modules).
 
-Status: **IN PROGRESS** (2026-12-16). First pass done: **21/21** catalogued
+Status: **IN PROGRESS** (2026-12-23). First pass done: **21/21** catalogued
 module bodies implemented and matched; `datacmp` **27 variables / 0 issues**;
 `verexp` empty; all three vtables 100%; PE structural missed-method audit
-clean in the module range. Fourteen module rows are exact; seven rows remain
+clean in the module range. Fifteen module rows are exact; six rows remain
 compiler generation residues (instruction scheduling, stack-slot colouring,
 branch layout and the folded/duplicated tails described below). Every
 reference call, switch arm, field offset, global read, event format and catch
@@ -17,8 +17,8 @@ descriptors).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **87.98%**, Progress **87.98%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 14/21 functions at 1.0 + 3 vtables at 100%; open rows: `CAM_TWN::CheckZombi` 67.33, `CAM_TWN::Execute` 55.87, `CAM_TWN::xyztoaxay` 52.00, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 66.44, `CAM_TWN::chaek_free_pos` 35.32, `CAM_TWN::ProcessMessage(MESSAGE*)` 92.92, `CAM_TWN_CONTROLS::Find` 77.78 |
+| `reccmp --nolib` | Accuracy **89.04%**, Progress **89.04%**, Implemented **100.00% (21 / 21)** |
+| exact rows | 15/21 functions at 1.0 + 3 vtables at 100%; open rows: `CAM_TWN::CheckZombi` 67.33, `CAM_TWN::Execute` 55.87, `CAM_TWN::xyztoaxay` 52.00, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 66.44, `CAM_TWN::chaek_free_pos` 35.32, `CAM_TWN::ProcessMessage(MESSAGE*)` 92.92 |
 | `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcCheckName`, `g_funcExecuteName`, `g_funcXyzName`, `g_funcSetVertName`, `g_funcProcessName`, `g_funcCheckPosName`, `g_funcFreePosName`, `g_funcProcessDataName`, `g_model`, `g_ballCff`, `g_zombi`, `g_drunkard`, `g_manExec`, `g_lOn`, `g_manOn`, `g_lOff`, `g_manOff`, `g_manDead`, `g_manProcA`, `g_manProcB`, `g_controlsIni`, `g_controlFormat`, `g_controlsSection`, `g_controlsValuesFormat`, `g_log`, `g_controls` |
 | `verexp` | empty (exit 0) |
 | `vtable` | **3 tables, 100%**: `CAM_TWN_BASE` `0x100090c0`, `Entity` `0x100090ec`, `CAM_TWN` `0x10009300` |
@@ -95,7 +95,7 @@ virtual override (`Realize` in our `entity.h` slot naming) and
 | 0x10001f50 | slot-5 `ProcessMessage(DWORD,DWORD,DWORD)`: v33 gate, 0x100/0x101/0x200 mouse/key handling, events 0x77F | `?f5@CAM_TWN@@UAEKKKK@Z` | 66.44 |
 | 0x100021b0 | `chaek_free_pos`: midpoint/look target 0.7, six-radius 1.1 scan with three v32 traces, fallback | `?chaek_free_pos@CAM_TWN@@QAEMHH@Z` | 35.32 |
 | 0x100025a0 | slot-6 `ProcessMessage(BYTE*)`: 9 message types, man/free-pos/event handling | `?ProcessMessage@CAM_TWN@@UAEKPAE@Z` | 92.92 |
-| 0x100028f0 | `CAM_TWN_CONTROLS::Find`: 96-entry stride-0x14 control lookup | `?Find@CAM_TWN_CONTROLS@@QAEHHH@Z` | 77.78 |
+| 0x100028f0 | `CAM_TWN_CONTROLS::Find`: 96-entry stride-0x14 control lookup | `?Find@CAM_TWN_CONTROLS@@QAEHHH@Z` | 100 |
 
 ## Object and interface layout
 
@@ -236,12 +236,6 @@ differences are compiler code-generation choices, not missing statements.
    `c2/frame/stack_frame_layout_pass.c`) and unreferenced locals inside an EH
    function still reserve frame slots. Declaring unused locals to reserve
    them is forbidden by the style rule, so clean source remains at 92.92%.
-7. **`CAM_TWN_CONTROLS::Find` 77.78 (47-byte body).** Identical 18
-   instructions and comparisons; only the compiler's base-pointer bias differs:
-   reference `add ecx,0x110` with `[ecx-0xC]/[ecx]/[ecx+4]`, ours
-   `add ecx,0x114` with `[ecx-0x10]/[ecx-4]/[ecx]`. Same loop bounds `0x60`,
-   stride `0x14`, short-circuit order and `-1` return; no semantic difference.
-
 ## Audit
 
 `blindspots --module cam_twn`: 196 reference procedures, 32 annotated at
