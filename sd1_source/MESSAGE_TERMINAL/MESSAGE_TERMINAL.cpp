@@ -246,10 +246,11 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
                 }
             }
 
+            float leftPos = left + 10.0f;
             top = top + 3.0f;
 
             RECT clip;
-            long x = (long)(left + 10.0f);
+            long x = (long)leftPos;
             clip.left = x;
             clip.right = (long)right;
             clip.top = (long)top;

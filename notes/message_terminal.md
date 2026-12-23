@@ -1,7 +1,7 @@
 # MESSAGE_TERMINAL - reconstruction record
 
 Status: **IN PROGRESS** (2026-12-13). Current final `reccmp --nolib`:
-Accuracy **96.68%**, Progress **96.68%**, Implemented **100.00% (20 / 20)**;
+Accuracy **96.70%**, Progress **96.70%**, Implemented **100.00% (20 / 20)**;
 `datacmp` 0 issues; both vtables 100%. The toolchain fingerprint says SP3
 (`0x0b/8447` x3 module objects, 76 CRT entries) and the reference **links the
 C++ exception runtime**, so this target is the one exception to plan
@@ -310,7 +310,7 @@ operand as a data symbol where the reference has
 
 ## Residues after those fixes (2026-12-13)
 
-Accuracy = Progress = **96.68%**, `Implemented 20/20`, `datacmp` 0 (2 vars),
+Accuracy = Progress = **96.70%**, `Implemented 20/20`, `datacmp` 0 (2 vars),
 `verexp` empty, both vtables 100, `vtables_full.py` 0 hidden / 0 mismatched,
 `blindspots` 0 strong in the module range, `structure_audit` spans outside
 `0x10001000-0x10002120` only.
@@ -318,7 +318,7 @@ Accuracy = Progress = **96.68%**, `Implemented 20/20`, `datacmp` 0 (2 vars),
 | row | similarity | residue |
 |---|---|---|
 | `Init` 0x100014c0 | 0.5748 | RECT-by-value argument construction: the reference materialises the uv fields in a 0x1C-byte scratch block and moves each stack argument with `mov edi, esp`; ours spills two extra fields and caches the `OffsetRect` IAT slot in `ebx`. Frame 0x44 vs 0x48. Every statement and constant now matches. |
-| `f4` 0x10001c70 | 0.7605 | local-array slot assignment (`flags` lands at -0x30 vs -0x20, and `clip`/`j`/the `__ftol` temp follow it); the bodies and the x87 stack discipline are identical. |
+| `f4` 0x10001c70 | 0.7643 | FPU schedule now matches: keeping `leftPos = left + 10.0f` lets VC6 emit the reference's `fld left; fadd 10; fld top; fadd 3; fstp top; __ftol` order. The residue is only VC6 stack-slot packing: frame 0x90 vs 0x8c, `flags` pairs with `rc2` where the reference pairs it with `left`/`bottom`/`top`, and `left`/`bottom` pair with `j`/the `__ftol` temp where the reference keeps those separate. `c2/frame/order_stack_object.c` and `pack_stack_slots.c` order equal-size objects by references (density-sorted after packing above 0x80); clean statement/declaration/type/name permutations that preserve the 249-instruction stream do not change this pairing. |
 
 `ProcessMessage` 0x10001990 (three-argument overload) is exact: the typed
 catch logs the caught value `(void *)e` (not `&e`) and rethrows `throw 0`; its
