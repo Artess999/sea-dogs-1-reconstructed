@@ -228,7 +228,7 @@ The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
 47.42%, `ProcessMessage(byte)` 48.18%, `SQC_ACTION_ICON::Setup` 49.26%,
 `CycleCommandNext` 49.44%, `ADD_sco` 55.74%, `SQC_SHIP_INFO::Draw` 56.28%,
 `SQC_COMMAND::Setup` 56.36%, `SQC_FindChar` 61.08%, `SQC_SHIP_DATA::Draw`
-64.36%, scalar deleting destructor 65.45%, `ICON_HP::Setup` 67.13%,
+64.36%, `ICON_HP::Setup` 67.13%,
 `SQC_QUAD::Setup` 68.93%, `SQC_COMMAND::Draw` 89.23%,
 `SQC_ACTION_ICON::Draw` 90.72%.
 
@@ -281,6 +281,11 @@ Notable structural causes:
 - `AddShip`: reference has a dead `ent->m_08` read into an unused local; our
   clean source omits it. The remaining differences are address recomputation
   and `SQC_ENTRY &` shape.
+- `SQC_IDF` scalar deleting destructor is exact at 100.00%: the reference at
+  `0x100036a0` calls the out-of-line destructor `0x100036c0` (which sets the
+  vftable and jumps to `Close`), and the selected `??_ESQC_IDF` COMDAT comes
+  from `h_idf.obj` (destructor declared only), not the inlined copy emitted in
+  `h0_idf_header.obj`.
 
 Catalogue review note: `ref_inventory --check-catalogue` reports one extra
 marker on a library body, `0x100076d7` (`DllEntryPoint` / our
