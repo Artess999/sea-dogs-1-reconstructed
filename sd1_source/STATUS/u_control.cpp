@@ -82,10 +82,10 @@ int CButton::Setup(dword id, RECT *rect, dword state, dword flags, dword callbac
 {
     m_id = (int)id;
     m_rect = *rect;
-    m_flags = flags;
     m_state = (int)state;
-    m_userData = user;
+    m_flags = flags;
     m_callback = (UI_NOTIFY)callback;
+    m_userData = user;
     return 1;
 }
 
