@@ -304,7 +304,7 @@ public:
     void SetText(char *text);
     int SetText(int value);
     int InputChar(unsigned int ch);
-    int HandleKey(int key);
+    void HandleKey(int key);
     int SetInputEnabled(int value);
 
     virtual void Update();

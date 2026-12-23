@@ -1177,3 +1177,27 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `?MouseMove@TWN_TRADE@@UAEHH@Z` confirms
   `int __thiscall TWN_TRADE::MouseMove(int)`. No reference TOWN DLL/REA string
   mentions `MouseMove` or `delta`; the semantic parameter name is retained.
+
+## `TWN_TEXTPANEL::HandleKey` exact match (2026-12-23)
+
+- REA IDA/Ghidra disassembly `0x1000e4f0` (461 bytes) and a VC6 source probe
+  show the reference method is `void`, not `int`: every case leaves EAX as the
+  incidental value of its last expression (`4094 - m_cursor` from the inlined
+  `memcpy`, the decremented cursor, the `strlen` zero, or `key - 8` from the
+  switch range check), with no return-value materialization. The call site in
+  `Process` discards the result. Declaring the method `void` removes the
+  artificial return materialization and updates the decorated symbol to
+  `?HandleKey@TWN_TEXTPANEL@@QAEXH@Z`.
+- The reference switch block order is 46, 37, 39, 13, 35/36/38/40, 8, default;
+  the early paths use `break`/`return;` rather than returning through a shared
+  result variable. Case 8 checks `if (result != len)` before the `memcpy` so the
+  copy is the fall-through path and the single-byte terminator store is the
+  branch; its cursor tail is `result = m_cursor - 1; m_cursor = result;
+  m_redraw = 1;` (this prevents the cross-jump merge with case 37).
+- `TWN_TEXTPANEL::HandleKey` is now **100.00%** and drops out of the method
+  queue; re-measured TOWN Accuracy/Progress **90.98% / 90.98%**, Implemented
+  210/210, `.text` parity `0x1858a`, `datacmp` 861 variables / 0 issues,
+  `verexp` empty, `annotations_lint --strict` clean.
+- Naming recheck: no reference TOWN DLL string mentions `HandleKey` or `key`;
+  the semantic parameter name is retained. The return type was corrected to
+  `void` from reference code generation and unused call-site result.
