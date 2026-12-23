@@ -59,44 +59,21 @@ void STATUS_UI_MANAGER::Remove(UI_PANEL *panel)
 {
     if (panel && panel->Stop())
     {
-        int count = m_count;
-        int index = 0;
-        if (count > 0)
+        for (int i = 0; i < m_count; ++i)
         {
-            while (m_widgets[index] != panel)
-            {
-                ++index;
-                if (index >= count)
-                    break;
-            }
-            if (index < count)
+            if (m_widgets[i] == panel)
             {
                 m_hover = 0;
                 m_prevHover = 0;
-                int j = index;
-                if (j < m_count)
-                {
-                    do
-                    {
-                        ++j;
-                        m_widgets[j - 1] = m_widgets[j];
-                    } while (j < m_count);
-                }
+                for (int j = i; j < m_count; ++j)
+                    m_widgets[j] = m_widgets[j + 1];
                 --m_count;
+                break;
             }
         }
     }
-    int remaining = m_count;
-    if (remaining > 0)
-    {
-        UI_PANEL **widget = m_widgets;
-        do
-        {
-            (*widget)->m_rebuild = 1;
-            ++widget;
-            --remaining;
-        } while (remaining);
-    }
+    for (int i = 0; i < m_count; ++i)
+        m_widgets[i]->m_rebuild = 1;
 }
 
 // 0x10013610
