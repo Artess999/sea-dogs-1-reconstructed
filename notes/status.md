@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-22; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **86.18%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **86.25%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **86.18%**, Progress **86.18%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 148 rows raw 100%, 93 rows below 100% |
+| `reccmp --nolib` | Accuracy **86.25%**, Progress **86.25%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 149 rows raw 100%, 92 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -209,6 +209,16 @@ Catalogue/name decisions checked against the reference PE and PDB:
   and `x`/`y` scaling; parameter names (`app`, `key`, `out`, `sx`, `sy`) match
   their reference roles and no reference string names the method or parameters.
   `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%.
+- **STATUS_PATH::GetRect (0x10010a40) closure and REA recheck (2026-12-23):**
+  row is now `100%`. Like `GetRectScaled`, the reference guards the `$` language
+  expansion and `strcpy(tmp, expanded)` with `if (tmp != NULL)` and stores
+  `expanded[outPos] = 0` inside both the `$` and ordinary-character branches.
+  Mirroring that source shape reproduces the reference `test ebx,ebx` guard,
+  delayed `push edi`, spill slots and `sscanf` of four ints; the four output
+  coordinates remain `left`, `top`, `width + left`, `height + top`. REA
+  IDA/Ghidra bodies confirm every branch, call and field; no reference string
+  names the method or its parameters. `datacmp` remains 1078 variables / 0
+  issues, `verexp` empty, 12 vtables 100%.
 - **STATUS::Init (0x10004500) closure and REA recheck (2026-12-22):**
   row is now `100%`. The reference runs `g_log = api->GetLog()` and
   `DeleteFileA(g_strStatusErrFileName)` before the `try` block (the MSVC EH
