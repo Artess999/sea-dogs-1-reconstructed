@@ -225,28 +225,27 @@ void CBOARDING_HOOK::SetRotation(float x, float y, float z)
 
 void CBOARDING_HOOK::ToggleSwords(char side)
 {
+    dword outDataA;
+    dword outDataB;
     int count = (int)m_service->GetFrameCount((dword)m_entity->m_handle);
     for (int i = 0; i < count; ++i)
     {
-        dword outDataA = 0;
-        dword outDataB = 0;
         BRD_ATTACH_ITEM *item =
             (BRD_ATTACH_ITEM *)m_service->GetTrack((dword)&outDataA, (dword)&outDataB, (dword)m_entity->m_handle, i);
         if (item)
         {
-            dword tag = item->tag;
             if (side)
             {
-                if (tag == 0x31626173)
+                if (item->tag == 0x31626173)
                     item->flags |= 2;
-                if (tag == 0x32626173)
+                if (item->tag == 0x32626173)
                     item->flags &= ~2u;
             }
             else
             {
-                if (tag == 0x31626173)
+                if (item->tag == 0x31626173)
                     item->flags &= ~2u;
-                if (tag == 0x32626173)
+                if (item->tag == 0x32626173)
                     item->flags |= 2;
             }
         }
