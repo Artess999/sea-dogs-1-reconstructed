@@ -2030,6 +2030,8 @@ int g_pendingIslandOpen;
 MAP_FONT *g_font;
 // GLOBAL: MAP 0x10055A0C
 MAP_PLAYER *g_player;
+// GLOBAL: MAP 0x10055A38
+SOUND_API *g_sound;
 // GLOBAL: MAP 0x10055A44
 char g_empty1[4];
 // GLOBAL: MAP 0x10055A48

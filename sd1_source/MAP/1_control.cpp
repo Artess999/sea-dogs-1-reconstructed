@@ -154,49 +154,15 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
 
     switch (msg)
     {
-        case 275:
-            if (m_state != 3)
+        case 514:
+            if (::PtInRect(&m_rect, *pt) && m_dragging)
             {
-                BOOL inside = ::PtInRect(&m_rect, *pt);
-                int offset = m_dragOffset;
-                int stepSize = m_stepSize;
-                int steps = offset / stepSize;
-                m_dragStep = steps;
-                if (steps <= 0)
-                    m_dragStep = 0;
-                else
-                    m_dragOffset = offset % stepSize;
-                int currentOffset = m_dragOffset;
-                if (currentOffset == -300)
-                    m_dragStep = 1;
-                if (inside)
-                {
-                    m_dragAccum += wParam;
-                    m_dragOffset = wParam + currentOffset;
-                }
-                Update();
-                m_dragStep = 0;
-            }
-            return 0;
-
-        case 512:
-        {
-            BOOL inside = ::PtInRect(&m_rect, *pt);
-            int hover = m_dragging ? ((int)inside + 1) : (int)inside;
-            if (m_state != 3 && hover != m_state)
-            {
-                if (hover == 1)
-                    hover = (m_flags & 2) != 0;
-                m_state = hover;
+                m_result = 1;
                 Update();
             }
-            if (!m_dragging)
-                return 0;
-            if (m_state != 2 && m_state != 1)
-                return 0;
-            Update();
+            ProcessMessage(point, 512, wParam, lParam);
+            m_dragging = 0;
             return 0;
-        }
 
         case 513:
             if (m_state == 3)
@@ -213,14 +179,52 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
             ProcessMessage(point, 512, wParam, lParam);
             return 1;
 
-        case 514:
-            if (::PtInRect(&m_rect, *pt) && m_dragging)
+        case 512:
+        {
+            BOOL inside = ::PtInRect(&m_rect, *pt);
+            int hover;
+            if (m_dragging)
+                hover = (inside != 0) + 1;
+            else
+                hover = (inside != 0);
+            if (m_state != 3 && hover != m_state)
             {
-                m_result = 1;
+                if (hover == 1 && (m_flags & 2) == 0)
+                    hover = 0;
+                m_state = hover;
                 Update();
             }
-            ProcessMessage(point, 512, wParam, lParam);
-            m_dragging = 0;
+            if (!m_dragging)
+                return 0;
+            if (m_state != 2 && m_state != 1)
+                return 0;
+            Update();
+            return 0;
+        }
+
+        case 275:
+            if (m_state != 3)
+            {
+                BOOL inside = ::PtInRect(&m_rect, *pt);
+                int offset = m_dragOffset;
+                int stepSize = m_stepSize;
+                int steps = offset / stepSize;
+                m_dragStep = steps;
+                if (steps > 0)
+                    m_dragOffset = offset - steps * stepSize;
+                else
+                    m_dragStep = 0;
+                int currentOffset = m_dragOffset;
+                if (currentOffset == -300)
+                    m_dragStep = 1;
+                if (inside)
+                {
+                    m_dragAccum += wParam;
+                    m_dragOffset = wParam + currentOffset;
+                }
+                Update();
+                m_dragStep = 0;
+            }
             return 0;
 
         default:

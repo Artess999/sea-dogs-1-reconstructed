@@ -1,5 +1,33 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CButton::ProcessMessage functional identity and matching closure (2026-12-23)
+
+REA IDA at `0x1000D5F0` (`0x1000D5F0..0x1000D830`, body plus jump table
+`0x1000D830..0x1000D843` and case map `0x1000D844`) confirms the complete body:
+when `m_enabled` is non-zero, switch on the message `0x113`/`0x200`/`0x201`/
+`0x202` (275/512/513/514). The reference emits the case blocks in descending
+source order (`514`, `513`, `512`, `275`), so reordering the `switch` cases to
+that order restores the block and jump-table layout. Case 275 computes
+`steps = m_dragOffset / m_stepSize`, stores `m_dragStep = steps`, and on a
+positive quotient sets `m_dragOffset = offset - steps * stepSize` (the old
+`offset % stepSize` form emitted a second `idiv`); the reload of
+`m_dragOffset` into `ecx` comes from reading it again after the branch. Case
+512 normalises the `PtInRect` result through `(inside != 0)` in each
+`m_dragging` branch and clears `hover` only for `hover == 1 && (m_flags & 2) == 0`,
+which produces the reference `xor reg, reg; test eax, eax; setnz reg8`
+normalisation and the `test byte [esi+28h], 2; jnz` guard instead of the old
+`shr`/`and` boolean materialisation. The `g_sound` global operand at
+`0x10055A38` was missing from the catalogue and is now marked as a `GLOBAL`,
+resolving the final `<OFFSET4>` diff. The row is now 100.00% with an empty diff
+and left the queue. Naming recheck: the canonical decorated symbol
+`?ProcessMessage@CButton@@UAEKPAHKKK@Z` confirms
+`dword __thiscall CButton::ProcessMessage(int *, dword, dword, dword)`; no
+reference DLL string mentions this method or its parameter names, so the
+semantic `point`/`msg`/`wParam`/`lParam` names are kept. Measured after a full
+rebuild: `.text 0x1926a bytes on both sides`; reccmp `--nolib` Accuracy
+**85.10%**, Progress **84.25%**, Implemented **197 / 199**; `datacmp` 700
+variables, 0 issues; `verexp` empty; annotations lint clean.
+
 ## CMainMap::OpenIsland(long, long) functional identity and matching closure (2026-12-23)
 
 REA IDA at `0x100065C0` (`0x100065C0..0x1000675C`, body plus catch handlers and
