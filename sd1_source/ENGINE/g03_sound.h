@@ -81,6 +81,7 @@ public:
     int SetSoundParam(unsigned int id, int type, int value);                  // 4237F0
     dword Execute(dword deltaTime);                                           // 423BF0
     dword LoadConfig();                                                       // 424110
+    int ReadIniLine(FILE *stream, char *buffer);                              // 424430
     float GetMusicProgress(char *name);                                       // 4244A0
     int PlayMusic(const char *name, char loop);                               // 424550
     int ControlMusic(int value);                                              // 4246B0
@@ -135,8 +136,5 @@ public:
     int m_currentSound;         // +0x6A784
     int m_currentSub;           // +0x6A788
 };
-
-// Reads one CRLF-terminated, comma-separated line from an ini stream.
-int __stdcall G03_ReadIniLine(FILE *stream, char *buffer);
 
 #endif

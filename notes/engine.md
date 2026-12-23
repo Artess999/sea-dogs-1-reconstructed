@@ -265,7 +265,7 @@ differences are compiler tie-breaks and implementation-detail residues.
     `?CreateSprite@ENGINE_2D_API@@UAEJPAUtagRECT@@@Z` /
     `?LoadSprite@ENGINE_2D_API@@UAEJPBD@Z` and the trace strings confirm
     `CreateSprite`/`rect` and `LoadSprite`/`name` naming.
-  - `G03_ReadIniLine` (`0x424430`) now matches the reference at 100%: the
+  - `CSOUND::ReadIniLine` (`0x424430`) now matches the reference at 100%: the
     inner scan is a `while (count < 256)` loop rather than `for (;;)` with an
     explicit `if (count >= 256) break`, reproducing the reference branch layout
     (`cmp edi,100h; jl loop; jmp exit`). The function name/arguments are not
@@ -1019,6 +1019,22 @@ differences are compiler tie-breaks and implementation-detail residues.
   and defining it as `ENGINE::SetClipScaleB` (symbol
   `?SetClipScaleB@ENGINE@@QAEKK@Z`) restores the missing `mov ecx, lpContext`
   at all callers; the row stays 100%.
+
+## CSOUND::LoadConfig (2026-12-23)
+
+- `CSOUND::LoadConfig` (`0x424110`) now matches 100.00% (was 66.53%). REA confirms
+  the resource line parsing, `_atoi` variant-count conversion, and the two
+  `CSOUND` passes over `msound.ini`/`mmusic.ini`. Naming recheck: neither
+  `LoadConfig` nor its helpers appear in reference strings; `ReadIniLine`
+  (`0x424430`) is a `CSOUND` member (`ecx == this` at both call sites) and the
+  annotation now names `?ReadIniLine@CSOUND@@QAEHPAU_iobuf@@PAD@Z`; the CRT
+  wrapper at `0x427347` is `_atoi` (not `_atol`), fixing the annotation symbol.
+  The variant clone loop keeps the reference's `m_sounds[variant].m_buffers`
+  clearing (the original target-index quirk), explicit 16-entry buffer-fill
+  loops reproduce the converter's `rep stosd` schedule, and the outer `target`
+  initializer reproduces the reference's `mov ecx, 0x10` register artifact.
+- Accuracy/Progress is **82.76%** with Implemented **541/541**, 13/13 vtables
+  100%, and `.text` parity unchanged.
 
 ## Folded-stub marker refresh (2026-12-23)
 

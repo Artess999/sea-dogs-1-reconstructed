@@ -696,7 +696,7 @@ dword CSOUND::Execute(dword deltaTime)
 }
 
 // 0x424430
-int __stdcall G03_ReadIniLine(FILE *stream, char *buffer)
+int CSOUND::ReadIniLine(FILE *stream, char *buffer)
 {
     for (;;)
     {
@@ -740,73 +740,60 @@ dword CSOUND::LoadConfig()
     int i = 0;
     while (i < 768)
     {
-        G03_SOUND_ENTRY *entry = &m_sounds[i];
-        entry->m_flags = 0;
-        entry->m_variantIndex = 0;
-        if (G03_ReadIniLine(stream, buffer))
+        m_sounds[i].m_flags = 0;
+        m_sounds[i].m_variantIndex = 0;
+        if (ReadIniLine(stream, buffer))
         {
-            strcpy(entry->m_name, buffer);
+            strcpy(m_sounds[i].m_name, buffer);
             int nameLen = (int)strlen(buffer) + 1;
-            strcpy(entry->m_fileName, &buffer[nameLen]);
-            entry->m_variantCount = atol(&buffer[nameLen + 1 + strlen(&buffer[nameLen])]);
+            strcpy(m_sounds[i].m_fileName, &buffer[nameLen]);
+            int fileNameLen = (int)strlen(&buffer[nameLen]) + 1;
+            m_sounds[i].m_variantCount = atoi(&buffer[nameLen + fileNameLen]);
             m_soundCount = i + 1;
         }
-        memset(entry->m_buffers, 0, sizeof(entry->m_buffers));
+        for (int j = 0; j < 16; ++j)
+            m_sounds[i].m_buffers[j] = 0;
 
-        if (entry->m_variantCount > 1)
+        int target = 16;
+        if (m_sounds[i].m_variantCount > 1)
         {
-            int last = i;
-            int variant;
-            for (variant = 1; variant < entry->m_variantCount; ++variant)
+            for (int variant = 1; variant < m_sounds[i].m_variantCount; ++variant)
             {
-                int target = i + variant;
+                target = i + variant;
                 if (target == 768)
-                {
-                    last = 768;
                     break;
-                }
-                G03_SOUND_ENTRY *clone = &m_sounds[target];
-                strcpy(clone->m_name, entry->m_name);
-                strcpy(clone->m_fileName, entry->m_fileName);
-                clone->m_variantIndex = variant;
-                memset(clone->m_buffers, 0, sizeof(clone->m_buffers));
-                last = target;
+                strcpy(m_sounds[target].m_name, m_sounds[i].m_name);
+                strcpy(m_sounds[target].m_fileName, m_sounds[i].m_fileName);
+                m_sounds[target].m_variantIndex = variant;
+                for (int j = 0; j < 16; ++j)
+                    m_sounds[variant].m_buffers[j] = 0;
             }
-            if (last < 768)
-            {
-                if (last > i)
-                {
-                    m_soundCount = last + 1;
-                    i = last;
-                }
-            }
-            else
-            {
+            i = target;
+            if (target >= 768)
                 break;
-            }
+            m_soundCount = target + 1;
         }
         ++i;
     }
     fclose(stream);
 
-    FILE *musicStream = fopen(g_strResourceMusicIni, g_strFileModeReadBinaryAlt);
-    if (!musicStream)
+    stream = fopen(g_strResourceMusicIni, g_strFileModeReadBinaryAlt);
+    if (!stream)
         return 0;
 
     char multiByte[256];
-    for (int m = 0; m < 32; ++m)
+    for (i = 0; i < 32; ++i)
     {
-        G03_MUSIC_ENTRY *music = &m_musicEntries[m];
-        music->m_pad[0] = 0;
-        if (G03_ReadIniLine(musicStream, buffer))
+        m_musicEntries[i].m_pad[0] = 0;
+        if (ReadIniLine(stream, buffer))
         {
-            strcpy(music->m_name, buffer);
+            strcpy(m_musicEntries[i].m_name, buffer);
             wsprintfA(multiByte, g_strResourceMusicMp3Format, &buffer[strlen(buffer) + 1]);
-            MultiByteToWideChar(0, 0, multiByte, -1, music->m_wzFileName, 260);
-            m_musicCount = m + 1;
+            MultiByteToWideChar(0, 0, multiByte, -1, m_musicEntries[i].m_wzFileName, 260);
+            m_musicCount = i + 1;
         }
     }
-    fclose(musicStream);
+    fclose(stream);
     return 1;
 }
 
