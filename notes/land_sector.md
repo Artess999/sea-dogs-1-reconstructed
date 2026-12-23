@@ -2,7 +2,7 @@
 
 ## Result (refined pass)
 
-- reccmp (`--nolib`): **Accuracy 97.53%**, **Progress 97.53%**,
+- reccmp (`--nolib`): **Accuracy 97.95%**, **Progress 97.95%**,
   **Implemented 100.00% (41 / 41)**, vtables 3 / 3 **100%**
   (`Entity`, `LAND_SECTOR_IDF`, `LAND_SECTOR`).
 - `datacmp --all --verbose`: **198 variables, 0 issues**.
@@ -18,11 +18,11 @@
   objects are SP3 `0x0b/8447` (5 objects) with CRT objects `0x0a/8168`, one
   linker `0xc/7291` item; our build is `LIB-DIFF` (7 module objects
   `0x0b/8447`, CRT/library closure only).
-- Sections: accepted/analysis `.text` `0xc21a` vs reference `.text`
-  `0xc2ba` (the clean ProcessMessage/Realize source still omits the
+- Sections: accepted/analysis `.text` `0xc27a` vs reference `.text`
+  `0xc2ba` (the clean Execute/ProcessMessage/Realize source still omits the
   reference-only dead locals, self-copy and dead rotation reassignments);
   accepted and analysis `.text` are identical (`build_debug_vc6.py --target
-  land_sector` reports `.text 0xc21a bytes on both sides`). `.rdata` accepted `0x1524`
+  land_sector` reports `.text 0xc27a bytes on both sides`). `.rdata` accepted `0x1524`
   == reference `0x1524`; analysis `.rdata` `0x1544` (+0x20 debug directory).
   `.data` virtual size `0x2898` vs reference `0x2938`; raw size is `0x2000`
   on both sides. The difference is the four literal-only string globals
@@ -137,6 +137,20 @@ Refinements made during matching:
 - `f5` 86.21%: reference has four extra unaccessed stack slots
   (frame `0x222dc` vs `0x222cc`); our ctor/dtor/return body is instruction-
   identical apart from those offsets.
+- `Execute` 96.30% (79.05 -> 96.30%): source aligned to the reference slot/hash
+  layout and control-flow shape. `SetVector` is now used for both render-node
+  position/colour assignments as well as state scale (four extra inline vector
+  triplets, matching the reference temp copies), the scan loop is a `while`
+  loop with the reference `SelectNextEntity`/`GetEntity` update block, and the
+  local names/declaration order reproduce the reference slots
+  (`xDelta`/`zDelta`/`rotX`/`rotZ`, `scanModel`, `location`, `exitIndex`,
+  `scanId`, `destination[20]`, `lightNode`, `effectState`). The distance check
+  is the clean direct `sqrt` expression; the reference's inlined CalcDistance
+  helper adds four slots and eight store/load instructions but makes the
+  vector temp slots miss the reference offsets, dropping the measured row to
+  91.21%. `SetVector(LAND_VECTOR3&)` assigns `z,y,x` so the all-ones state
+  scale stores match the reference order. `SetVector(VEC3_UNION&)` keeps
+  `x,y,z` and matches all four render-node copies.
 - `ProcessMessage(dword,dword,dword)` 86.21% (82.35 -> 86.21%): adds the
   reference `LAND_SECTOR_IDF recordReader;` declaration before `return 1;`, so
   the ctor (`0x10001400`), return-temp store and dtor (`0x100014d0`) match the
@@ -162,9 +176,9 @@ Exact per-function reccmp percentages from the final analysis build:
   `ResolveIni`, `CreateEntity`, destructor, `f2`, `Realize`, `setfantom`,
   `loadpoint`, `LoadLocatinFile`, `LoadLocSound`, `CheckModelType`,
   `CalculateVirtualWeight`, `_srand`, vtables).
-- 98.84 `LoadGoodsWeight`; 96.10 `LoadLocation`; 91.22
+- 98.84 `LoadGoodsWeight`; 96.30 `Execute`; 96.10 `LoadLocation`; 91.22
   `setzombie`; 89.47 `Check_dlg`; 88.53 `ProcessMessage(LPBYTE)`; 86.21
-  `ProcessMessage(dword,dword,dword)`; 79.05 `Execute`; 69.44 `ResolveIni`.
+  `ProcessMessage(dword,dword,dword)`; 69.44 `ResolveIni`.
 - `Check_exit` raw 96.95, reported `100.00%*` (effective match) because the
   only diff is the commutative x87 `fadd` load order in the two box checks.
 
@@ -377,6 +391,48 @@ the same offsets (`m_isPlayer +0x1C4`, `m_modelName +0x3E8`) as the shared
 `PLAYER` view. No reference string names the locals, so the semantic names
 `modelName`, `locationIndex`, `secondIndex`, `entityClass`, `entityId` and
 `spawnFlag` remain.
+
+### `Execute` (0x10001e10) residue evidence
+
+REA IDA/Ghidra (`ref/rea/*/land_sector/asm/10001E10.asm` and
+`pseudocode/functions/10001E10.c`) confirm the full reference body: the three
+early guards, zombie scan/rotation/selection, `Check_dlg`/`Check_exit` popup
+and location lookup, effect creation with five `SetVector` copies, and the
+sound timer branches, plus both catch funclets. The clean source keeps every
+statement, branch, call and field store; reccmp reports 0.9630225 with only
+codegen residue:
+
+- Reference frame is `0xa0`, ours `0x8c`. Reference has the inlined
+  `CalcDistance` helper's four float temporaries at `-0xa4..-0x98` (four
+  stores plus four memory-operand `fld`/`fsub`s). Our direct `sqrt` expression
+  loads the fields straight into x87 (same formula/result, no helper slots).
+  Restoring the helper source reproduces those eight instructions but changes
+  C2 temp allocation order, moving the five `SetVector` triplets off the
+  reference `-0x58..-0x90` slots and lowering the row to 91.21%; the direct
+  form is therefore kept because it maximizes functional code alignment.
+- Reference also has an unreferenced 4-byte slot at `-0x14` (and
+  `effectState` at `-0x50`); ours occupies `-0x14` with `effectState` and
+  leaves the reference state slot unmatched. Adding a dead local to restore
+  the exact frame would violate the AGENTS dummy-locals rule.
+- Reference early-return blocks are three inline `mov eax,1; jmp epilogue`
+  blocks; ours shares one `mov eax,1` return block after the catch handler.
+  Source shapes probed with the module flags (sequential `if`, braces,
+  `else if`, nested `if`s, single outer return, declarations before/inside
+  `try`) all produce the shared block, so this is a VC6 block-layout
+  tie-break, not a missing statement.
+- The `xDelta = rotX` copy picks `mov ecx` in the reference and `mov eax`
+  in ours (register tie-break); the `Send_Message` vtable temp is `-0x98`
+  vs reference `-0xac` (same missing helper/dead frame slots); the loop
+  back-edge jump displacement differs with the shorter direct-distance code.
+
+Naming recheck: the reference EH name string is
+`long LAND_SECTOR::Execute(DWORD DeltaTime)`; the function, parameter and
+field accesses match it, and no reference string names the locals. The
+semantic local names (`xDelta`, `zDelta`, `rotX`, `rotZ`, `scanModel`,
+`location`, `exitIndex`, `scanId`, `destination`, `lightNode`,
+`effectState`) are kept and hash-aligned to the reference frame slots.
+`CalcDistance` is not named by any reference string; its inlined form is
+described above.
 
 ## Audit
 

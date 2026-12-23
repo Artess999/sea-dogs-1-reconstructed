@@ -112,18 +112,18 @@ dword LAND_SECTOR::f2(dword apiValue)
     return 1;
 }
 
-static float CalcDistance(LAND_SECTOR *self, GAME_ENTITY_VIEW *model)
-{
-    float modelZ = model->m_position[2];
-    float modelX = model->m_position[0];
-    float playerZ = self->m_playerModel->m_position[2];
-    float playerX = self->m_playerModel->m_position[0];
-    return (float)sqrt((playerX - modelX) * (playerX - modelX) + (playerZ - modelZ) * (playerZ - modelZ));
-}
-
 static void SetVector(LAND_VECTOR3 &dst, float x, float y, float z)
 {
     LAND_VECTOR3 value;
+    value.z = z;
+    value.y = y;
+    value.x = x;
+    dst = value;
+}
+
+static void SetVector(VEC3_UNION &dst, float x, float y, float z)
+{
+    VEC3_UNION value;
     value.x = x;
     value.y = y;
     value.z = z;
@@ -134,7 +134,17 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
 {
     try
     {
-        RENDER_NODE_UNION *effectModel;
+        RENDER_NODE_UNION *lightNode;
+        LAND_EFFECT_STATE *effectState;
+        GAME_ENTITY_VIEW *scanModel;
+        dword scanId;
+        int exitIndex;
+        int location;
+        char destination[20];
+        float xDelta;
+        float zDelta;
+        float rotX;
+        float rotZ;
 
         if (m_realizePaused)
             return 1;
@@ -144,26 +154,38 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
             return 1;
 
         m_targetEntityId = -1;
-        dword scanId = m_api->FindEntityByName(g_strZombi_2, 0);
-        for (GAME_ENTITY_VIEW *model = (GAME_ENTITY_VIEW *)m_api->GetEntity(scanId);;
-             model = (GAME_ENTITY_VIEW *)m_api->GetEntity(scanId))
+        scanId = m_api->FindEntityByName(g_strZombi_2, 0);
+        scanModel = (GAME_ENTITY_VIEW *)m_api->GetEntity(scanId);
+        while (scanId != (dword)-1)
         {
-            if (scanId == (dword)-1)
-                break;
-            if (CalcDistance(this, model) < 0.6)
+            if ((float)sqrt((m_playerModel->m_position[2] - scanModel->m_position[2])
+                                * (m_playerModel->m_position[2] - scanModel->m_position[2])
+                            + (m_playerModel->m_position[0] - scanModel->m_position[0])
+                                  * (m_playerModel->m_position[0] - scanModel->m_position[0]))
+                < 0.6)
             {
-                float deltaX = model->m_position[0] - m_playerModel->m_position[0];
-                float deltaZ = model->m_position[2] - m_playerModel->m_position[2];
-                float rotX = deltaX * cos(m_playerModel->m_rotation[1]) - deltaZ * sin(m_playerModel->m_rotation[1]);
-                float rotZ = deltaX * sin(m_playerModel->m_rotation[1]) + deltaZ * cos(m_playerModel->m_rotation[1]);
-                if (rotZ > 0.0f && fabs(rotX) < 0.25f)
+                xDelta = scanModel->m_position[0] - m_playerModel->m_position[0];
+                zDelta = scanModel->m_position[2] - m_playerModel->m_position[2];
+                rotX = xDelta * cos(m_playerModel->m_rotation[1]) - zDelta * sin(m_playerModel->m_rotation[1]);
+                rotZ = xDelta * sin(m_playerModel->m_rotation[1]) + zDelta * cos(m_playerModel->m_rotation[1]);
+                xDelta = rotX;
+                zDelta = rotZ;
+                if (rotZ > 0.0f)
                 {
-                    m_targetEntityId = scanId;
-                    break;
+                    if (fabs(rotX) < 0.25f)
+                    {
+                        m_targetEntityId = scanId;
+                        break;
+                    }
+                    m_targetEntityId = -1;
                 }
             }
-            m_targetEntityId = -1;
+            else
+            {
+                m_targetEntityId = -1;
+            }
             scanId = m_api->SelectNextEntity();
+            scanModel = (GAME_ENTITY_VIEW *)m_api->GetEntity(scanId);
         }
 
         if (m_targetEntityId < 0)
@@ -179,10 +201,10 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
             m_api->Send_Message(14, g_popupId, 0, g_strSs, 16, &g_popupParams[0], strlen(g_strGorodCff_2) + 1,
                                 g_strGorodCff);
             m_api->Send_Message(0x238C, m_targetEntityId, 0, g_strL, m_api->FindEntityByName(g_strMan, 0));
-            int locationIndex = 0;
-            while (locationIndex < m_locationCount && m_targetEntityId != m_locations[locationIndex].entityId)
-                ++locationIndex;
-            strcpy(m_selectedName, m_locations[locationIndex].player->m_title);
+            location = 0;
+            while (location < m_locationCount && m_targetEntityId != m_locations[location].entityId)
+                ++location;
+            strcpy(m_selectedName, m_locations[location].player->m_title);
             wsprintfA(g_popupText, g_strFormatStr, m_selectedName);
             m_api->Send_Message(13, g_popupId, 0, g_strS, strlen(g_popupText) + 1, g_popupText);
             m_api->Send_Message(0x24, g_popupId, 0, g_strLll, 0, 300, 300);
@@ -199,17 +221,16 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
             }
         }
 
-        int exitId =
+        exitIndex =
             Check_exit(m_playerModel->m_position[0], m_playerModel->m_position[2], m_playerModel->m_rotation[1], 1);
-        if (exitId != m_lastExitId)
+        if (exitIndex != m_lastExitId)
         {
-            m_lastExitId = exitId;
-            if (exitId >= 0)
+            m_lastExitId = exitIndex;
+            if (exitIndex >= 0)
             {
-                char name[20];
-                strcpy(name, m_locations[exitId].name);
+                strcpy(destination, m_locations[exitIndex].name);
                 m_exitPopupActive = 1;
-                strcpy(m_selectedName, name);
+                strcpy(m_selectedName, destination);
                 g_popupId = m_api->CreateEntityDefault(g_strWspopup_2, 0x200, 0);
                 m_api->Send_Message(14, g_popupId, 0, g_strSs_2, 16, &g_popupParams[0], strlen(g_strGorodCff_4) + 1,
                                     g_strGorodCff_3);
@@ -230,41 +251,33 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
             m_effectsPending = 0;
             if (m_createEffects)
             {
-                LAND_EFFECT_STATE *state = (LAND_EFFECT_STATE *)m_renderService->GetLayerData();
-                state->unk_00 = 0;
-                state->unk_0C = 0.4f;
-                SetVector(state->m_scale, 1.0f, 1.0f, 1.0f);
-                state->unk_08 = 0;
+                effectState = (LAND_EFFECT_STATE *)m_renderService->GetLayerData();
+                effectState->unk_00 = 0;
+                effectState->unk_0C = 0.4f;
+                SetVector(effectState->m_scale, 1.0f, 1.0f, 1.0f);
+                effectState->unk_08 = 0;
                 m_renderService->ResetLayerLights();
 
                 m_effectIdA = m_renderService->AddLight();
                 if (m_effectIdA >= 0)
                 {
-                    effectModel = (RENDER_NODE_UNION *)m_renderService->GetLight(m_effectIdA);
-                    effectModel->m_kind = 1;
-                    effectModel->pos.x = -0.4f;
-                    effectModel->pos.y = 0.75f;
-                    effectModel->pos.z = -0.6f;
-                    effectModel->m_exponent = 1.0f;
-                    effectModel->m_scale = 0.32f;
-                    effectModel->colour.x = 1.0f;
-                    effectModel->colour.y = 0.8f;
-                    effectModel->colour.z = 0.6f;
+                    lightNode = (RENDER_NODE_UNION *)m_renderService->GetLight(m_effectIdA);
+                    lightNode->m_kind = 1;
+                    SetVector(lightNode->pos, -0.4f, 0.75f, -0.6f);
+                    lightNode->m_exponent = 1.0f;
+                    lightNode->m_scale = 0.32f;
+                    SetVector(lightNode->colour, 1.0f, 0.8f, 0.6f);
                 }
 
                 m_effectIdB = m_renderService->AddLight();
                 if (m_effectIdB >= 0)
                 {
-                    effectModel = (RENDER_NODE_UNION *)m_renderService->GetLight(m_effectIdB);
-                    effectModel->m_kind = 1;
-                    effectModel->pos.x = -0.4f;
-                    effectModel->pos.y = 1.3f;
-                    effectModel->pos.z = 0.3f;
-                    effectModel->m_exponent = 1.0f;
-                    effectModel->m_scale = 2.0f;
-                    effectModel->colour.x = 1.0f;
-                    effectModel->colour.y = 0.8f;
-                    effectModel->colour.z = 0.6f;
+                    lightNode = (RENDER_NODE_UNION *)m_renderService->GetLight(m_effectIdB);
+                    lightNode->m_kind = 1;
+                    SetVector(lightNode->pos, -0.4f, 1.3f, 0.3f);
+                    lightNode->m_exponent = 1.0f;
+                    lightNode->m_scale = 2.0f;
+                    SetVector(lightNode->colour, 1.0f, 0.8f, 0.6f);
                 }
             }
         }
