@@ -446,12 +446,12 @@ int RansackTransfer::Input(int event, int wParam, int lParam)
     {
         if (event == 522)
         {
-            int wheel = (short)(wParam >> 16);
-            int steps = (int)((double)wheel * 0.0083333338f);
-            int count = abs(steps);
-            if (count > 0)
+            int wheel = (short)(((unsigned)wParam) >> 16);
+            int steps = (int)(wheel * 0.0083333338f);
+            if (abs(steps) > 0)
             {
-                int key = steps <= 0 ? 40 : 38;
+                int count = abs(steps);
+                int key = steps > 0 ? 38 : 40;
                 do
                 {
                     Input(256, key, 0);
@@ -467,6 +467,9 @@ int RansackTransfer::Input(int event, int wParam, int lParam)
             case 37:
                 AdjustItem(1, m_selectedIndex);
                 break;
+            case 39:
+                AdjustItem(-1, m_selectedIndex);
+                break;
             case 38:
                 if (m_selectedIndex > m_scrollBox->m_scrollMin)
                 {
@@ -476,9 +479,6 @@ int RansackTransfer::Input(int event, int wParam, int lParam)
                         m_scrollBox->SetScrollPos(oldScroll - 1);
                     SelectItem(m_selectedIndex);
                 }
-                break;
-            case 39:
-                AdjustItem(-1, m_selectedIndex);
                 break;
             case 40:
                 if (m_selectedIndex < m_itemCount - 1)

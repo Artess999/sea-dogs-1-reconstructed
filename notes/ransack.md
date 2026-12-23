@@ -42,12 +42,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1561a bytes on both sides` |
-| reccmp Accuracy | **91.35%** |
-| reccmp Progress | **91.35%** |
+| `build_debug_vc6.py` `.text` parity | `0x1562a bytes on both sides` |
+| reccmp Accuracy | **91.49%** |
+| reccmp Progress | **91.49%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 150 of 196 |
+| perfect function rows | 151 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **710 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -306,7 +306,7 @@ slots. Largest remaining causes:
   residues; none is an unimplemented body or missing call.
 
 <details>
-<summary>All 48 rows below 100% matching (current report)</summary>
+<summary>All 45 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -350,10 +350,7 @@ slots. Largest remaining causes:
 | 70.27% | 0x1000d470 | RansackFont::RansackFont |
 | 71.04% | 0x1000c250 | RansackPath::GetKeyInto |
 | 72.20% | 0x1000c3b0 | RansackPath::GetRectKey |
-| 72.73% | 0x10009c20 | RansackTransfer::Input |
-| 74.01% | 0x10002fb0 | RansackLayoutPositions |
-| 74.23% | 0x1000e160 | RansackBlitBackground |
-| 75.25% | 0x10003970 | RansackParseFormatEx |
+| 91.67% | 0x1000e160 | RansackBlitBackground |
 | 97.50% | 0x10002dd0 | RansackEntity::Realize |
 | 98.04% | 0x1000a520 | RansackTransferShipDescNotify |
 | 98.10% | 0x10002010 | RansackWindowEditNotify |
@@ -1264,5 +1261,39 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `.text 0x1561a bytes on both sides`; reccmp reports
 `RansackLayoutPositions (0x10002fb0) is 100.00% similar to the original`,
 Accuracy **91.35%**, Progress **91.35%**, Implemented **196 / 196**, 150/196
+perfect function rows, datacmp 710 variables / 0 issues, vtables 10/10 100%,
+`verexp` empty; `method_queue.py refresh` drops the row from the queue.
+
+## RansackTransfer::Input functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x10009C20` (130 instructions, 362 bytes) and the reconstructed
+source are functionally identical: on key-down/wheel events, convert the wheel
+delta to 1/120-step lines and synthesize up/down key presses; handle Escape
+(screen 15), left/right (`AdjustItem`), and up/down selection with scroll follow
+and `SelectItem`; then forward the original event to `m_ui2d->ProcessEvent`.
+The row is now **100.00%** (was 72.73%).
+
+Source-shape details required for the reference codegen:
+
+- Shift the signed 16-bit wheel delta logically (`((unsigned)wParam) >> 16`)
+  and keep the scaling in single precision (`wheel * 0.0083333338f`) so VC6
+  emits `shr`/`fmul dword` rather than `sar`/`fmul qword`.
+- Test `abs(steps) > 0` in the outer `if` and declare `count = abs(steps)`
+  inside the block; this keeps `event` in `edi`, computes `abs` in `eax` and
+  materializes `count` into `edi` after the guard. Use `steps > 0 ? 38 : 40`
+  for the synthesized key (emits `setle`).
+- Order the switch cases left/right/up/down (`37, 39, 38, 40`) so the block
+  layout and `SelectItem` tail merge match the reference jump table.
+
+Naming recheck: the canonical decorated symbol
+`?Input@RansackTransfer@@UAEHHHH@Z` confirms
+`int Input(int event, int wParam, int lParam)`. No reference RANSACK DLL
+string contains `Input` or its parameter names; the semantic names `event`,
+`wParam`, `lParam`, `wheel`, `steps`, `count`, `key` are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK --skip-build`
+reports `.text 0x1562a bytes on both sides`; reccmp reports
+`RansackTransfer::Input (0x10009c20) is 100.00% similar to the original`,
+Accuracy **91.49%**, Progress **91.49%**, Implemented **196 / 196**, 151/196
 perfect function rows, datacmp 710 variables / 0 issues, vtables 10/10 100%,
 `verexp` empty; `method_queue.py refresh` drops the row from the queue.
