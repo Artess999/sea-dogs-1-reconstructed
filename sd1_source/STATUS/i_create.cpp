@@ -417,16 +417,12 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
                                    int buttonFlags, int callback, void *thisArg, STATUS_ITEM_DESC *desc,
                                    STATUS_UI_WRAPPER *wrapper)
 {
-    int fontSize = 0;
+    int fontSize;
     int alreadyScaled = 1;
-    int normalColor = 48639;
-    int highlightColor = 0xFFFFFF;
-    int downColor = 33510;
-    int disabledColor = 25780;
     int red, green, blue;
-    int dxValue = 0, dyValue = 0;
-    int textWidth = 0, textHeight = 0;
-    int hasImageRect = 0;
+    int dxValue, dyValue;
+    int textWidth, textHeight;
+    int i;
     RECT rect;
     RECT imageRect;
     char buffer[256];
@@ -438,14 +434,15 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
 
     if (!desc)
         return 0;
-    rect.left = 0;
-    rect.top = 0;
-    rect.right = 0;
-    rect.bottom = 0;
     if (stateFlags & 0x80000)
         strcpy(savedAltText, desc->m_altText);
     memset(desc, 0, 0x1D0);
     fileName[0] = 0;
+    int colors[5];
+    colors[0] = 48639;
+    colors[1] = 0xFFFFFF;
+    colors[2] = 33510;
+    colors[3] = 25780;
     value = g_path->GetString(app, key);
     if (!strlen(value))
         return 0;
@@ -457,7 +454,11 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
         const char *rest = STATUS_CutToken(mark, fontName, g_buttonFontDelim);
         sscanf(rest, g_strFormatInt2_3, &fontSize, &alreadyScaled);
         if (!alreadyScaled && g_scaleXBase != g_zeroFloat)
-            fontSize = (int)((double)fontSize / (g_fontScaleBias + g_scaleXBase));
+        {
+            float scale = g_scaleXBase;
+            scale += g_fontScaleBias;
+            fontSize = (int)((double)fontSize / scale);
+        }
     }
     mark = FindMarker(value, g_strButtonFileTag);
     if (mark)
@@ -465,7 +466,6 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
         STATUS_CutToken(mark, fileName, g_buttonFileQuote);
         if (strlen(fileName))
         {
-            int i = 0;
             for (i = 0; i < 4; ++i)
             {
                 char *suffix = g_stateSuffixes[i];
@@ -480,7 +480,6 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
                 }
             }
             g_api2d->GetSpriteRect(desc->m_surfaces[0], &imageRect);
-            hasImageRect = 1;
         }
     }
     mark = FindMarker(value, g_strButtonTypeTag);
@@ -498,13 +497,13 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
         STATUS_CutToken(mark, desc->m_text, g_buttonTextQuote);
         if (stateFlags & 0x80000)
             strcpy(desc->m_text, savedAltText);
-        if (strlen(desc->m_text) <= 1)
-            sprintf(buffer, g_strFormatStr_5, desc->m_text);
-        else
+        if (strlen(desc->m_text) > 1)
             sprintf(buffer, g_strFormatMeasureSample, desc->m_text);
+        else
+            sprintf(buffer, g_strFormatStr_5, desc->m_text);
         g_uiFont->Measure(fontName, fontSize, 0, buffer, &textWidth, &textHeight);
-        rect.left = 0;
         rect.top = 0;
+        rect.left = 0;
         rect.right = textWidth;
         rect.bottom = textHeight;
         if (desc->m_type >= 0)
@@ -514,20 +513,19 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
             rect.right += (int)((double)typeRect.right * g_typeIconScale);
             rect.bottom += (int)((double)typeRect.bottom * g_typeIconScale);
         }
-        dyValue = 0;
     }
-    int flags = stateFlags & 0xFFF7FFFF;
+    stateFlags &= 0xFFF7FFFF;
     mark = FindMarker(value, g_strButtonDxTag);
     if (mark)
     {
         sscanf(mark, g_strFormatInt_40, &dxValue);
-        rect.right = (int)((double)dxValue * (alreadyScaled ? g_scaleXBase : g_oneFloat));
+        rect.right = (int)((alreadyScaled ? g_scaleXBase : g_oneFloat) * dxValue);
     }
     mark = FindMarker(value, g_strButtonDyTag);
     if (mark)
     {
         sscanf(mark, g_strFormatInt_41, &dyValue);
-        rect.bottom = (int)((double)dyValue * (alreadyScaled ? g_scaleYBase : g_oneFloat));
+        rect.bottom = (int)((alreadyScaled ? g_scaleYBase : g_oneFloat) * dyValue);
     }
     mark = FindMarker(value, g_strButtonRunTag);
     if (mark)
@@ -536,25 +534,25 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
     if (mark)
     {
         sscanf(mark, g_strFormatInt3_8, &red, &green, &blue);
-        normalColor = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
+        colors[0] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
     mark = FindMarker(value, g_strButtonRgbHighlightTag);
     if (mark)
     {
         sscanf(mark, g_strFormatInt3_9, &red, &green, &blue);
-        highlightColor = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
+        colors[1] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
     mark = FindMarker(value, g_strButtonRgbDownTag);
     if (mark)
     {
         sscanf(mark, g_strFormatInt3_10, &red, &green, &blue);
-        downColor = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
+        colors[2] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
     mark = FindMarker(value, g_strButtonRgbDisabledTag);
     if (mark)
     {
         sscanf(mark, g_strFormatInt3_11, &red, &green, &blue);
-        disabledColor = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
+        colors[3] = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
     mark = FindMarker(value, g_strButtonRgbFontTag);
     if (mark)
@@ -567,28 +565,15 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
     }
     if (strlen(fileName))
         rect = imageRect;
-    else
-    {
-        rect.left = 0;
-        rect.top = 0;
-        rect.right = textWidth;
-        rect.bottom = textHeight;
-    }
     STATUS_ParseRect(value, &rect, &desc->m_dx, &desc->m_dy);
     RECT surfaceRect;
+    rect.bottom++;
     surfaceRect.left = rect.left;
     surfaceRect.top = rect.top;
     surfaceRect.right = rect.right;
-    surfaceRect.bottom = rect.bottom + 1;
-    rect.bottom++;
+    surfaceRect.bottom = rect.bottom;
     OffsetRect(&rect, desc->m_dx, desc->m_dy);
 
-    int colors[4];
-    colors[0] = normalColor;
-    colors[1] = highlightColor;
-    colors[2] = downColor;
-    colors[3] = disabledColor;
-    int i;
     for (i = 0; i < 4; ++i)
     {
         if (!strlen(fileName))
@@ -598,15 +583,16 @@ int __fastcall STATUS_CreateButton(const char *app, const char *key, int surface
             DrawImageRaw(surf, surface, &surfaceRect, &rect, 0);
         }
         if (strlen(desc->m_text))
-            STATUS_DrawText(g_uiFont, fontName, fontSize, desc->m_surfaces[i], (rect.right - rect.left) / 2,
-                            (rect.bottom - rect.top) / 2 + 1, 5, 0, colors[i], desc->m_text);
+            STATUS_DrawText(g_uiFont, fontName, fontSize, desc->m_surfaces[i],
+                            (surfaceRect.right - surfaceRect.left) / 2, (surfaceRect.bottom - surfaceRect.top) / 2 + 1,
+                            5, 0, colors[i], desc->m_text);
     }
-    CButton *button = wrapper->CreateButton(id, &rect, flags, buttonFlags, callback, (dword)thisArg);
+    CButton *button = wrapper->CreateButton(id, &rect, stateFlags, buttonFlags, callback, (dword)thisArg);
     desc->m_control = button;
     for (i = 0; i < 4; ++i)
     {
-        button->m_btnColors[i] = colors[i];
         button->m_btnSurfaces[i] = desc->m_surfaces[i];
+        button->m_btnColors[i] = colors[i];
     }
     g_uiFont->m_hasAvg = 0;
     return 1;

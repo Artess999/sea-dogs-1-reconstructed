@@ -80,9 +80,10 @@ int g_partyIndex = 0;                    // 0x10024520
 int g_partyCount = 0;                    // 0x10025528
 STATUS_PLAYER *g_party[8];               // 0x1002408C
 
+char g_stateSuffixes[4][20] = {"-nor", "-hi", "-down", "-dis"};
+int g_currentScreen = -1;
 int g_faceImage = -1;  // 0x10021934
 UI_PANEL *g_screens[5];
-int g_currentScreen = -1;
 int g_prevScreen = 0;
 int g_screenChanged = 0;
 int g_screenFlag = 0;
@@ -103,7 +104,6 @@ VAPI_DISPATCH_OBJECT *g_dispatchUi = 0;
 VAPI *g_uiApi = 0;
 API2D *g_uiApi2d = 0;
 SOUND_API *g_sound = 0;
-char g_stateSuffixes[4][20] = {"-nor", "-hi", "-down", "-dis"};
 char g_defaultStrings[12];
 char g_emptyLanguage[8];
 word g_texturePrefixA = 0;
