@@ -1,5 +1,34 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::Sail2Island functional identity and matching closure (2026-12-23)
+
+REA IDA at `0x100098B0` (`0x100098B0..0x100099EB`, body plus catch handlers and
+SEH funclets) confirms the complete body: map `island` through
+`m_visibleIslands`, return 0 when it equals `m_currentIsland`; otherwise load
+`m_islands[islandIndex].mapCell`, compute the cell coordinates as
+`row = cell / 20` and `col = cell - row * 20`, set
+`m_targetX = col * 60 + 30` and `m_targetY = row * 60 + 30` as floats, call
+`GoGoGo()` when `g_pendingIslandOpen == 0`, store `m_currentIsland`,
+`DrawIslands()` and return 1; both catch blocks log `g_logSail2Island` and
+rethrow. The 67.11% row used a `cell` local with `cell % 20` before `cell / 20`:
+VC6 emitted a real `idiv` for `%`, a separate magic-multiply for `/`, spilled
+the extra `cell` local (`0x28` frame vs the reference `0x24`) and laid the
+early `return 0` inline. Replacing the two expressions with the shared
+quotient/remainder pair (`row = cell / 20`, `col = cell - row * 20`) removes the
+`idiv` and the extra spill, and structuring the condition as
+`if (islandIndex != m_currentIsland) { ... return 1; } return 0;` puts the body
+in the fallthrough path with the zero return out of line, reproducing the
+reference instruction stream. The row is now 100.00% with an empty diff and left
+the queue. Naming recheck: the canonical decorated symbol
+`?Sail2Island@CMainMap@@QAEHJ@Z` confirms
+`BOOL __thiscall CMainMap::Sail2Island(long)`, and the reference trace string
+`g_logSail2Island` reads `"BOOL CMainMap::Sail2Island(long island)"`, so the
+parameter name `island` is kept; no reference string names the local cell
+coordinates, so the semantic `row`/`col` names are kept. Measured after a full
+rebuild: `.text 0x1925a bytes on both sides`; reccmp `--nolib` Accuracy
+**84.58%**, Progress **83.73%**, Implemented **197 / 199**; `datacmp` 699
+variables, 0 issues; `verexp` empty; annotations lint clean.
+
 ## MAP_PLAYER::GetSkill functional identity and matching closure (2026-12-23)
 
 REA IDA at `0x1000BB20` (`0x1000BB20..0x1000BB7E`, 95 bytes) confirms the

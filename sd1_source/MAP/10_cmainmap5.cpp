@@ -148,16 +148,19 @@ BOOL CMainMap::Sail2Island(long island)
     try
     {
         int islandIndex = m_visibleIslands[island];
-        if (islandIndex == m_currentIsland)
-            return 0;
-        int cell = m_islands[islandIndex].mapCell;
-        m_targetX = (float)((cell % 20) * 60 + 30);
-        m_targetY = (float)((cell / 20) * 60 + 30);
-        if (g_pendingIslandOpen == 0)
-            GoGoGo();
-        m_currentIsland = islandIndex;
-        DrawIslands();
-        return 1;
+        if (islandIndex != m_currentIsland)
+        {
+            int row = m_islands[islandIndex].mapCell / 20;
+            int col = m_islands[islandIndex].mapCell - row * 20;
+            m_targetX = (float)(col * 60 + 30);
+            m_targetY = (float)(row * 60 + 30);
+            if (g_pendingIslandOpen == 0)
+                GoGoGo();
+            m_currentIsland = islandIndex;
+            DrawIslands();
+            return 1;
+        }
+        return 0;
     }
     catch (int e)
     {
