@@ -5,16 +5,16 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **89.71%**, Progress **89.71%**:
-**178 of 241** function rows are exact (100.00%); the remaining 63 rows
-are open codegen/source-form residues (49 rows below 70%), listed below.
+`reccmp --nolib` reports Accuracy **89.82%**, Progress **89.82%**:
+**179 of 241** function rows are exact (100.00%); the remaining 62 rows
+are open codegen/source-form residues (48 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **89.71%**, Progress **89.71%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **178 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **89.82%**, Progress **89.82%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **179 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
@@ -209,3 +209,5 @@ Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` f
 `FreeMenuHelpers` 74.19 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x10011a10` (same signed count loop releasing each non-negative tracked surface, the dragged-surface release and count reset). Removing the outer `if (count > 0)` guard and the cached `count` local, leaving the plain signed `for (int i = 0; i < (int)g_trackedSurfaceCount; ++i)`, lets VC6 load the count into `eax` once before the loop test and reload it after each `ReleaseSprite` call (`mov eax`/`cmp esi,eax`) as in the reference; the previous guard added a duplicate `test`/`jle` pair and changed the register to `ecx`. Re-measured Accuracy/Progress **89.60%**, 241/241 implemented, **177/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `.text` parity `0x18f22`; method_queue refresh drops the row from the queue.
 
 `ParseLayoutPosition` 74.01 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x10006400` (same xo/yo/xl/yl/xr/yr token search, CopyToken/sscanf parsing, scaling and xOut/yOut writes). Keep the int return type: the reference tail leaves `y` in `eax` on the yr path and `xOut` in `eax` on the fallback path, matching `return y` / `return (int)xOut`. Remove the `(double)` casts so VC6 emits single-precision `fild value; fmul g_uiScale; ...; fisub center`/`fisub [rect+right|bottom]`; split the uninitialized fallback centres into separate `centerX`/`centerY` locals so the compiler keeps them memory-resident and reuses stack slot `0x14` without coalescing `center` into `y`'s register; order the fallback tail `*xOut = x; *yOut = y; return (int)xOut;` to match the reference `ecx=yOut`/`eax=xOut` loads and store schedule. Re-measured Accuracy/Progress **89.71%**, 241/241 implemented, **178/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `.text` parity `0x18f22`; method_queue refresh drops the row from the queue.
+
+`MenuControl::MenuControl` 73.91 -> 100.00 (2026-12-23): functional identity checked against REA IDA/Ghidra disassembly `0x1000dd50` (same nine field stores, vtable write, `memset(m_title, 0, 0x80)` `rep stosd` and `this` return). Moving the `m_id = -1` assignment between `m_state = 0` and `m_userData = 0` gives VC6 the reference schedule and register allocation (`ecx` for `-1`, late `mov ecx, 0x20` / `lea edi`, vtable before the constant stores and `rep stosd`). Re-measured Accuracy/Progress **89.82%**, 241/241 implemented, **179/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18f22`; method_queue refresh drops the row from the queue.

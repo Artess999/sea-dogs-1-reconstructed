@@ -8,8 +8,8 @@ MenuControl::MenuControl()
     m_dragAccumulator = 0;
     m_flags = 0;
     m_state = 0;
-    m_userData = 0;
     m_id = -1;
+    m_userData = 0;
     m_type = -1;
     m_enabled = 1;
     m_scrollEnabled = 1;
