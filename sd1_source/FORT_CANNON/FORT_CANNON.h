@@ -160,29 +160,14 @@ public:
     char m_language[0x100];  // +0x600 .. +0x6FF
 };
 
-// Message layouts used by ProcessMessage.
-// Payload views relative to MESSAGE::reserved (+0x10).
-struct FORT_CANNON_PAYLOAD_0E
+// Typed cursor over the message payload at MESSAGE::reserved (+0x10).
+union FORT_CANNON_MESSAGE_CURSOR
 {
-    dword reserved;  // +0x00 (= message +0x10)
-    dword argument;  // +0x04 (= message +0x14)
-    CVECTOR pos;     // +0x08 .. +0x13 (= message +0x18)
-    dword extra;     // +0x14 (= message +0x24)
-    CVECTOR angles;  // +0x18 .. +0x23 (= message +0x28)
-};
-
-struct FORT_CANNON_PAYLOAD_200
-{
-    float damage;  // +0x00 (= message +0x10)
-    dword unk_04;  // +0x04 (= message +0x14)
-    CVECTOR pos;   // +0x08 .. +0x13 (= message +0x18)
-    dword targetId;  // +0x14 (= message +0x24)
-    dword sourceId;  // +0x18 (= message +0x28)
-};
-
-struct FORT_CANNON_PAYLOAD_CA00
-{
-    FORT_CANNON_SHOT **out;  // +0x00 (= message +0x10)
+    dword *words;
+    float *floats;
+    CVECTOR *vectors;
+    // 0xCA00 payload holds a pointer to the caller's shot-pointer slot.
+    FORT_CANNON_SHOT ***outSlot;
 };
 
 // Standard 11-slot entity base (0x158 bytes), same shape as FORT_BASE.

@@ -13,12 +13,12 @@ every reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.24%**, Progress **91.24%**, Implemented **100.00% (35 / 35)**; 26 function rows raw 100 + 4 / 4 vtables |
+| `reccmp --nolib` | Accuracy **92.00%**, Progress **92.00%**, Implemented **100.00% (35 / 35)**; 26 function rows raw 100 + 4 / 4 vtables |
 | exact rows | **26 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; `FORT_CANNON_GUN::Update` effective 100 (raw 90.74); 8 effective-open rows listed below |
 | `reccmp-datacmp --all --verbose` | **44 variables, 0 issues** (all module globals/strings MATCH, including dead parser format tables and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `FORT_CANNON_BASE` `0x1000a0c0`, `Entity` `0x1000a0ec`, `FORT_CANNON` `0x1000a118`, `FORT_CANNON_GUN` `0x1000a1d4` |
-| `.text` | accepted/analysis **`0x87be`** (ref `0x87bc`); analysis parity `.text 0x87be bytes on both sides` (`build_debug_vc6.py --target FORT_CANNON --skip-build`) |
+| `.text` | accepted/analysis **`0x87ce`** (ref `0x87bc`); analysis parity `.text 0x87ce bytes on both sides` (`build_debug_vc6.py --target FORT_CANNON --skip-build`) |
 | `.rdata` / `.data` | ref virtual `0xb84` / `0x2538`, accepted `0xb74` / `0x2460`, analysis `0xb94` / `0x2460` (debug-directory shift in `.rdata`; module initialized data block byte-identical in `datacmp`, remaining size delta is CRT/library closure) |
 | `.reloc` | ref **`0x98a`**, ours **`0x854`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; fingerprint `LIB-DIFF`: ref-only Rich entry `0x0c1c7b` (product 12 build 7291 x1); count diffs `0x10000` 49/46, `0xa1fe8` 70/63, `0xe1c83` 21/18, `0x131f62` 5/3 |
@@ -69,7 +69,7 @@ markers.
 | 0x100011c0 | `FORT_CANNON` scalar deleting dtor | `??_EFORT_CANNON@@UAEPAXI@Z` | 100 |
 | 0x10001220 | `FORT_CANNON::Init` (services, path, gun slots, event 3013) | `?Init@FORT_CANNON@@UAEKPAX@Z` | 100 |
 | 0x100014d0 | `FORT_CANNON::Execute` (shot timers, target/fire) | `?Execute@FORT_CANNON@@UAEKK@Z` | 100 |
-| 0x100015d0 | `FORT_CANNON::ProcessMessage` (0e/15/200/7d3/3000/3001/ca00/cacc/ecec) | `?ProcessMessage@FORT_CANNON@@UAEKPAUMESSAGE@@@Z` | 69.18 |
+| 0x100015d0 | `FORT_CANNON::ProcessMessage` (0e/15/200/7d3/3000/3001/ca00/cacc/ecec) | `?ProcessMessage@FORT_CANNON@@UAEKPAUMESSAGE@@@Z` | 95.79 |
 | 0x10001970 | `FORT_CANNON::DistributeShots` | `?DistributeShots@FORT_CANNON@@QAEXXZ` | 52.12 |
 | 0x10001a60 | `FORT_CANNON::SpawnShot` (pos/angles + height ray fan) | `?SpawnShot@FORT_CANNON@@QAEKUVEC3@@0K@Z` | 100 |
 | 0x10001d90 | `FORT_CANNON::FireShot` (ballistic/cloud/gun/fgun events) | `?FireShot@FORT_CANNON@@QAEXHPAM@Z` | 61.24 |
@@ -165,12 +165,21 @@ markers.
    `0xc04` on both sides, but `esi` push/copy-loop scheduling and
    `GetPrivateProfileStringA`/`strncat` argument/register roles differ; every
    `#` split, key extraction, INI lookup and append is present.
-3. **`FORT_CANNON::ProcessMessage` 69.18**: typed payload union views
-   (`FORT_CANNON_PAYLOAD_*`) vs the reference payload-pointer cursor
-   (`eax=message+0x10` with `add eax,..` loads) change frame `0x10` vs `0x18`
-   and local/register assignment in the 0x200/0x0E arms; all switch arms,
-   event/API calls (`a31`, `a35`, `a40`, `a42`, `a46`), payload offsets,
-   target-removal copy-then-`id=-1` rule and return values are present.
+3. **`FORT_CANNON::ProcessMessage` 95.79**: the message payload now uses the
+   reference's typed cursor (`FORT_CANNON_MESSAGE_CURSOR`, `eax=message+0x10`
+   with `add eax,..`/cursor increments), a signed `switch ((int)head.type)`,
+   the local `id`/`lastTarget` command-2 form, the `0xCA00` double-pointer
+   slot (`**cursor.outSlot = &m_shots[0]`) and the direct `m_shotCount`
+   0xECEC loop. Frame `0x18`, switch tree, all payload offsets, event/API
+   calls (`a31`, `a35`, `a40`, `a42`, `a46`), target-removal
+   copy-then-`id=-1` rule and return values match. Two codegen tie-breaks
+   remain: (a) in the 0x200 arm the reference keeps `pos.y` in `ebp` and
+   `pos.z` in `ebx`, while ours colors them `ebx`/`ebp` (the load pair and
+   the call-copy stores are swapped); (b) in the 0x7D3 arm the reference
+   emits `mov dword ptr [esi+0x228], 1` then `mov eax, 1`, while ours reuses
+   `eax` (`mov eax, 1; mov dword ptr [esi+0x228], eax`); this 4-byte shorter
+   store encoding shifts every later branch displacement by 4, accounting for
+   the branch-offset rows in the diff. All statements are present.
 4. **`FORT_CANNON::DistributeShots` 52.12**: register/stack colouring: our
    compiler keeps `data`/this in `edi` and spills `shots`/index into
    different slots; reference keeps `shots` in `ebp`, health pointer in `edi`
@@ -253,6 +262,7 @@ ours; imports are unchanged.
 ICF folded survivor names shifted with the new library members; catalogue markers 0x10001070 `?f4` -> `?CreateState`, 0x10001080 `?Realize` -> `?LoadState`; reccmp row counts/accuracy and vtable match are restored.
 
 
-- All fort shot, gun, payload view and method vectors use the original common
-  `CVECTOR` (`COMMON_H/cvector.h`). The typed payload views are cast directly
-  instead of a union because VC6 rejects non-trivial CVECTOR members in a union.
+- All fort shot, gun and method vectors use the original common `CVECTOR`
+  (`COMMON_H/cvector.h`). `FORT_CANNON_MESSAGE_CURSOR` is a union of pointer
+  types over the payload, so it holds only scalars (VC6 rejects non-trivial
+  `CVECTOR` members in a union) and matches the reference's cursor codegen.

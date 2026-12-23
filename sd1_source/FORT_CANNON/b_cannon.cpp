@@ -167,16 +167,15 @@ dword FORT_CANNON::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    dword messageType = head.type;
-    FORT_CANNON_PAYLOAD_0E *payload = (FORT_CANNON_PAYLOAD_0E *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
-    switch (messageType)
+    FORT_CANNON_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+    switch ((int)head.type)
     {
         case 0x0E:
         {
-            FORT_CANNON_PAYLOAD_0E *msg = payload;
-            CVECTOR pos = msg->pos;
-            dword extra = msg->extra;
-            CVECTOR angles = msg->angles;
+            cursor.words += 2;
+            CVECTOR pos = *cursor.vectors++;
+            dword extra = *cursor.words++;
+            CVECTOR angles = *cursor.vectors;
             if (!m_fort)
                 m_destroyed = 1;
             SpawnShot(pos, angles, extra);
@@ -193,20 +192,21 @@ dword FORT_CANNON::ProcessMessage(LPBYTE pData)
             switch ((int)head.command)
             {
                 case 1:
-                    AddTarget(payload->argument);
+                    AddTarget(cursor.words[1]);
                     return 1;
                 case 2:
                 {
-                    dword id = payload->argument;
                     int targetCount = m_targetCount;
+                    dword id = cursor.words[1];
                     if (targetCount > 0)
                     {
                         for (int targetIndex = 0; targetIndex < targetCount; ++targetIndex)
                         {
-                            if (m_targets[targetIndex].id == id)
+                            if (id == m_targets[targetIndex].id)
                             {
-                                m_targets[targetIndex] = m_targets[targetCount - 1];
-                                if (targetIndex == targetCount - 1)
+                                int lastTarget = targetCount - 1;
+                                m_targets[targetIndex] = m_targets[lastTarget];
+                                if (targetIndex == lastTarget)
                                     m_targets[targetIndex].id = (dword)-1;
                                 --m_targetCount;
                                 break;
@@ -222,11 +222,11 @@ dword FORT_CANNON::ProcessMessage(LPBYTE pData)
         }
         case 0x200:
         {
-            FORT_CANNON_PAYLOAD_200 *msg = (FORT_CANNON_PAYLOAD_200 *)payload;
-            float damage = msg->damage;
-            CVECTOR pos = msg->pos;
-            dword sourceId = msg->sourceId;
-            dword targetId = msg->targetId;
+            float damage = *cursor.floats;
+            cursor.words += 2;
+            CVECTOR pos = *cursor.vectors++;
+            dword targetId = cursor.words[0];
+            dword sourceId = cursor.words[1];
             FORT_CANNON_GAMEINFO *game = (FORT_CANNON_GAMEINFO *)m_api->GetGameConfig();
             if (game)
             {
@@ -254,7 +254,7 @@ dword FORT_CANNON::ProcessMessage(LPBYTE pData)
         }
         case 0xCA00:
         {
-            *((FORT_CANNON_PAYLOAD_CA00 *)payload)->out = &m_shots[0];
+            **cursor.outSlot = &m_shots[0];
             return m_shotCount;
         }
         case 0xCACC:
@@ -278,8 +278,7 @@ dword FORT_CANNON::ProcessMessage(LPBYTE pData)
                 break;
             if (!m_fort)
                 break;
-            int shotCount = m_shotCount;
-            for (int shotIndex = 0; shotIndex < shotCount; ++shotIndex)
+            for (int shotIndex = 0; shotIndex < m_shotCount; ++shotIndex)
             {
                 m_shots[shotIndex].m_timer = m_shotInterval;
                 m_shots[shotIndex].m_health = 1.0f;
