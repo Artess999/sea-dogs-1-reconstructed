@@ -111,18 +111,16 @@ int DT_TEXT::SelectIndex(int index)
     int tagPos = FindTag(0, 'N', &recordName);
     if (tagPos < 0)
         return 0;
-    while (1)
+    while (tagPos >= 0)
     {
-        if (recordIndex == index)
-            break;
+        if (index == recordIndex)
+            return SelectRecord(recordName);
         ++recordIndex;
         if (tagPos < 0)
             return 0;
         tagPos = FindTag(tagPos + 1, 'N', &recordName);
-        if (tagPos < 0)
-            return 0;
     }
-    return SelectRecord(recordName);
+    return 0;
 }
 
 int DT_TEXT::SelectRecord(char *name)

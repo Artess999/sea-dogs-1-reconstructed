@@ -7,8 +7,8 @@
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 92.87% / Progress 92.87%**, Implemented **100.00% (50/50)**.
-- 39 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
+- reccmp (nolib): **Accuracy 93.53% / Progress 93.53%**, Implemented **100.00% (50/50)**.
+- 40 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
 - `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa442 bytes on both sides`.
 - datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
@@ -104,6 +104,17 @@ Target flags in `tools/recon/targets.json` (committed with 98148e7):
   colouring (reference keeps the scroll amount in `ecx`/`edi` and the remainder
   in `edi`/`ecx`) and keeps `lea edx,[eax*8]` instead of `shl eax,3`;
   76.92 -> 100.00 (overall Accuracy 91.92 -> 92.38).
+
+## SelectIndex pass (2026-12-23)
+
+- Restructured the loop to `while (tagPos >= 0)` with an early
+  `if (index == recordIndex) return SelectRecord(recordName);` and a trailing
+  `return 0;`. This is functionally equivalent to the previous `while (1)` /
+  `break` form, but lets VC6 keep the redundant mid-loop `tagPos < 0` check,
+  share one failure epilogue, assign `this` to ESI and the record counter to
+  EDI, and emit `cmp ebx, edi` in the reference operand order. The compiled
+  body is byte-identical to the 86-byte reference function apart from the three
+  call rel32 displacements; 66.67 -> 100.00 (overall Accuracy 93.53%).
 
 ## What changed in this pass
 
@@ -230,7 +241,6 @@ Tried and reverted (did not improve instruction match):
 | 0x10002130 | DIALOG_TERMINAL::ProcessMessage(LPBYTE) | 95.05% | case-7 C2 scheduler tie-break: reference emits `mov ebx,[edx]` then `add edx,4` late; ours emits `add edx,4` early and loads `[edx-4]` late (sched_break_dep_by_displacement), shifting one lea and xor/and slot; jump/table offsets +1 |
 | 0x10002580 | DIALOG_TERMINAL::Render | 48.69% | stack-local layout/scheduling across large draw block |
 | 0x10002c50 | DIALOG_TERMINAL::UpdateSlide | 98.20% | two-instruction C2 scheduler swap in tail: reference interleaves `movsb`/`surfaceDesc[0]=1` between `fsubr`/`fadd m_slide`/`fadd 1.0`; ours groups the two `fadd`s before `movsb` |
-| 0x10003ca0 | DT_TEXT::SelectIndex | 66.67% | ESI/EDI swap between `this` and loop count |
 | 0x10003d00 | DT_TEXT::SelectRecord | 47.34% | ESI/EDI swap and return0 epilogue placement |
 | 0x10003e50 | DT_TEXT::IsLinkOne | 55.26% | register choice (no EBX) and epilogue order |
 | 0x10003f70 | DT_TEXT::FindTag | 43.35% | register spill choice (`found` ECX vs stack); separator loop layout |
