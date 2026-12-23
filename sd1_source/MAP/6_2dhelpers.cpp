@@ -541,21 +541,18 @@ void MAP_UI_MANAGER::UiBringToFront(int index)
     MAP_WINDOW_BASE *target = widgets[index];
     if (!target->unk_054)
         return;
-    int i;
-    for (i = 0; i < count; ++i)
+    for (int i = 0; i < count; ++i)
     {
         if (widgets[i] == target)
-            break;
+        {
+            for (int j = i - 1; j >= 0; --j)
+                widgets[j + 1] = widgets[j];
+            widgets[0] = target;
+            return;
+        }
     }
-    if (i >= count)
-    {
-        active = 0;
-        pressed = 0;
-        return;
-    }
-    for (int j = i - 1; j >= 0; --j)
-        widgets[j + 1] = widgets[j];
-    widgets[0] = target;
+    active = 0;
+    pressed = 0;
 }
 
 int MAP_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
