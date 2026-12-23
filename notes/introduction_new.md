@@ -1,20 +1,21 @@
 # INTRODUCTION_NEW - first-pass reconstruction
 
-Status: **IN PROGRESS** (2026-12-23). Second pass cleanup complete: **78/78**
-function rows implemented and matched (`Implemented == function_count`), all
-module bodies present in the catalogue, `datacmp` 223 variables / 0 issues,
-`verexp` empty, all **5/5 vtables 100%**, missed-method audit clean/documented,
-`.text` accepted == analysis (`0xbe00`). **62 of 78** function rows are exact
-(100.00%); 16 rows remain compiler register/scheduling/FP tie-breaks. Raw
-pointer arithmetic in game code and goto flow in `Layout`/`InputChar` were
-removed in the second pass; `FindMarker` keeps its standard search
-`goto fail/found` return labels.
+Status: **IN PROGRESS** (2026-12-23). **78/78** function rows implemented and
+matched (`Implemented == function_count`), all module bodies present in the
+catalogue, `datacmp` 223 variables / 0 issues, `verexp` empty, all **5/5
+vtables 100%**, missed-method audit clean/documented, `.text` accepted ==
+analysis (`0xbe00`). **63 of 78** function rows are exact (100.00%); 15 rows
+remain compiler register/scheduling/FP tie-breaks. Raw pointer arithmetic in
+game code was removed in the second pass; `Layout` removed its goto flow,
+while `InputChar` uses standard cleanup `goto done` exits to the shared
+epilogue and `FindMarker` keeps its standard search `goto fail/found` return
+labels.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.94%**, Progress **91.94%**, Implemented **78/78** (62 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **92.24%**, Progress **92.24%**, Implemented **78/78** (63 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -126,6 +127,13 @@ Key layout facts verified against `ref`:
 - `INTRO_TEXTBOX::InputChar`: mode 2 accepts digits only; otherwise printable
   ASCII or `0xC0..0xFF`; clear flag clears text/cursor/topLine; insert at
   cursor or append at end, shift rest of 4096-byte buffer; returns new cursor.
+  The exact 100.00% form shares one exit path through `goto done` after
+  declaring `len` before validation, splits the mode-2 bounds into two exits,
+  uses the explicit `if (ch > 0x1F && ch < 0x7F) result = 1;` flag, and writes
+  the insert/append branches as `if (m_cursor != len)` with a `do/while`
+  backward-shift loop (matching `MenuTextPanel::InputChar`), which restores the
+  reference `ebx = ch`, `ecx = 0`, `esi = m_mode` allocation and `push edi`
+  placement.
 - `INTRO_FONT::GetFont`: config lookup through `m_api->v31()`/`m_path->
   GetString(info->m_name, faceName)` + `sscanf("%f,%d,%d,%s",...)`; size
   `(int)(size * m_scale * v22)`; loop over entries comparing height +
@@ -184,9 +192,12 @@ Key layout facts verified against `ref`:
     `lineKept` flag; the same three paths (trim-to-word -> skip fallback,
     trim exhaustion -> fallback, empty line -> skip fallback) and the
     `do/while` fallback order are preserved.
-  - `INTRO_TEXTBOX::InputChar`: `goto accepted` replaced by `if (m_mode == 2)
-    { validate digits } else { validate printable/0xC0..0xFF }` before the
-    common insertion tail. Scores unchanged (Layout 40.73%, InputChar 76.19%).
+  - `INTRO_TEXTBOX::InputChar`: uses standard cleanup `goto done` exits to a
+    shared epilogue; mode-2 bound checks are separate exits, the printable flag
+    is the explicit `if (ch > 0x1F && ch < 0x7F) result = 1;`, and the
+    insert/append branches use `if (m_cursor != len)` with a `do/while`
+    backward-shift loop. The earlier `if`/`else` validation rewrite was
+    superseded and the row is now exact (100.00%).
   - `e_textbox.cpp` unsigned-byte casts cleaned from pointer-deref form to
     `(unsigned char)*(ptr)` for the same byte reads.
   - `FindMarker` retains its standard search `goto fail/found` return labels as
@@ -203,7 +214,7 @@ Key layout facts verified against `ref`:
 
 All module bodies are implemented and all functional controls/calls/field
 accesses are present; `Implemented 78/78`. The remaining rows mismatch on VC6
-instruction/register/stack placement. The 16 non-exact rows:
+instruction/register/stack placement. The 15 non-exact rows:
 
 - `BlendSurfaces` 25.64% - the reference's short 16-bit `setz/neg/and` masks
   compile to a longer branchless mask sequence from the typed source; register
@@ -232,8 +243,8 @@ instruction/register/stack placement. The 16 non-exact rows:
   layout); `INTRO_IDF` ctor slot shifted accordingly.
 - `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36%, `ClipBlit` 70.53% - register
   selection/local FP spill order.
-- `HandleKey` 74.27%, `InputChar` 76.19% - minor instruction
-  scheduling / register assignment differences.
+- `HandleKey` 74.27% - minor instruction scheduling / register assignment
+  differences.
 - `Execute` `0x10001580` is exact (100%): fade uses an `if`/`else` assignment
   pair (common `fmul` hoisted, `fsubr 1.0`), shade/colour expressions are
   inlined per branch (no `shadeDelta` local), `GetGameConfig()` is called in
