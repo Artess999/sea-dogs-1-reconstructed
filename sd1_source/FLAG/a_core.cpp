@@ -302,17 +302,17 @@ void FLAG::RebuildMesh()
     }
 }
 
-// Virtual f4 (0x10001800): accumulates delta, renders once the interval
+// Virtual Realize (0x10001800): accumulates delta, renders once the interval
 // threshold is exceeded, and sets the two render states.
 long FLAG::Realize(dword deltaTime, long viewIndex)
 {
     if (m_stopped)
         return 0;
 
-    dword threshold = 0;
-    dword elapsedTime = m_timeAccum + deltaTime;
-    m_timeAccum = elapsedTime;
+    m_timeAccum += deltaTime;
+    dword elapsedTime = m_timeAccum;
 
+    dword threshold = 0;
     switch (m_state)
     {
         case 1:

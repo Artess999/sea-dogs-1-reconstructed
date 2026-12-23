@@ -5,7 +5,7 @@ implemented and matched (`Implemented == function_count`), `datacmp` 1 variable
 / 0 issues, `verexp` empty, all three vtables 100%, Rich **COMPILER-MATCH**
 (7/7 entries identical), and the PE audit is clean in the module range
 (`gap-unexplained: 0`, no strong structure-only start, no code/unclassified
-span). Nineteen function rows and all three vtables are exact 100%. The five
+span). Twenty function rows and all three vtables are exact 100%. The four
 open rows are compiler register / stack-slot / scheduling / source-shape
 residues listed below; every call, branch, field update, handler and mesh
 loop is present in our source and has a counterpart in the reference.
@@ -14,9 +14,9 @@ loop is present in our source and has a counterpart in the reference.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.61%**, Progress **92.61%**, Implemented **24 / 24** (`function_count` 24) |
-| exact function rows | **19 / 24** at 100.00%: `FLAG_BASE::FLAG_BASE`, `Entity::Realize`, `Entity::Init`, `Entity::ProcessMessage` (both overloads), `Entity::scalar deleting destructor`, `FLAG_BASE::Init`, `FLAG_BASE::SetAllValues`, `FLAG_BASE::SetValue`, `FLAG_BASE::ProcessMessage`, `FLAG_BASE::Realize`, `CreateEntity`, `FLAG::scalar deleting destructor`, `FLAG_AddVectors`, `FLAG_VEC4::FLAG_VEC4`, `FLAG_VEC4::operator=`, `FLAG_POINT::FLAG_POINT`, `FLAG_DIRECTION::FLAG_DIRECTION`, `FLAG::UpdateWave` |
-| open function rows | `FLAG::Init` 87.55, `FLAG::RebuildMesh` 66.44, `FLAG::Realize` 70.20, `FLAG::Render` 43.41, `FLAG::ProcessMessage` 55.12 |
+| `reccmp --nolib` | Accuracy **93.85%**, Progress **93.85%**, Implemented **24 / 24** (`function_count` 24) |
+| exact function rows | **20 / 24** at 100.00%: `FLAG_BASE::FLAG_BASE`, `Entity::Realize`, `Entity::Init`, `Entity::ProcessMessage` (both overloads), `Entity::scalar deleting destructor`, `FLAG_BASE::Init`, `FLAG_BASE::SetAllValues`, `FLAG_BASE::SetValue`, `FLAG_BASE::ProcessMessage`, `FLAG_BASE::Realize`, `CreateEntity`, `FLAG::scalar deleting destructor`, `FLAG::Realize`, `FLAG_AddVectors`, `FLAG_VEC4::FLAG_VEC4`, `FLAG_VEC4::operator=`, `FLAG_POINT::FLAG_POINT`, `FLAG_DIRECTION::FLAG_DIRECTION`, `FLAG::UpdateWave` |
+| open function rows | `FLAG::Init` 87.55, `FLAG::RebuildMesh` 66.44, `FLAG::Render` 43.41, `FLAG::ProcessMessage` 55.12 |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues** (`g_waveBase` at `0x1000b030` = 13.0 MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%** (`FLAG_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `FLAG` `0x1000a0f0`; IDA merged the three adjacent tables into one 31-slot listing) |
@@ -57,7 +57,7 @@ because `build.ps1` links objects in directory order.
 | 0x10001180 | 81 | `FLAG` scalar deleting destructor (frees mesh faces/vertices/mesh) | `??_GFLAG@@UAEPAXI@Z` | 100 |
 | 0x100011e0 | 1024 | `FLAG::Init` - service/coordinator, field defaults, 33 verts / 40 faces | `?Init@FLAG@@UAEKPAX@Z` | 87.55 |
 | 0x100015f0 | 528 | `FLAG::RebuildMesh` - Q-mode 62 verts / 60 faces | `?RebuildMesh@FLAG@@QAEXXZ` | 66.44 |
-| 0x10001800 | 234 | `FLAG::f4` - delta accumulation, LOD thresholds, render states | `?f4@FLAG@@UAEKKK@Z` | 70.20 |
+| 0x10001800 | 234 | `FLAG::Realize` - delta accumulation, LOD thresholds, render states | `?Realize@FLAG@@UAEJKJ@Z` | 100 |
 | 0x100018f0 | 6586 | `FLAG::Render` - 3x11 / 2x31 vertex wave animation | `?Render@FLAG@@QAEHKK@Z` | 43.41 |
 | 0x100032b0 | 88 | `FLAG_AddVectors` (w=1 sum into out) | `?FLAG_AddVectors@@YIAAUFLAG_VEC4@@AAU1@ABU1@1@Z` | 100 |
 | 0x10003310 | 60 | `FLAG_VEC4::FLAG_VEC4(x,y,z,w)` | `??0FLAG_VEC4@@QAE@NNNN@Z` | 100 |
@@ -136,7 +136,7 @@ floats), m_44, m_54.
 - **RebuildMesh** (command Q): sets 0.15/0.006/0.45 params and segments 30;
   frees old faces/vertices, allocates 60 faces / 62 vertices, preserves
   faces[0].color, fills the 2-column grid and 2-case face/UV table.
-- **f4**: stopped returns 0; accumulates delta in m_timeAccum; thresholds
+- **Realize**: stopped returns 0; accumulates delta in m_timeAccum; thresholds
   500/150/80 for states 1/2/3; when accumulated > threshold and base
   m_matrix[13] > 0 calls `Render(time, arg)` and resets m_timeAccum, else
   stops when m_matrix[13] < -0.5; if mesh->faceCount returns 1 after setting
@@ -191,7 +191,7 @@ matching setting.
 
 ## Residues (no missing call, branch, arm or handler)
 
-All five remaining rows are compiler-level differences: the same statements,
+All four remaining rows are compiler-level differences: the same statements,
 calls, fields, branches and arithmetic operations are present in both
 bodies, and the instruction counts are close. Where the difference is a
 frame-size/stack-slot or register-role choice it cannot be steered by
@@ -224,16 +224,7 @@ the style guide forbids.
    register choices (`new` result spill, loop counter slots, `mov esi`
    order). Reference 148 vs ours 159 instructions is register/schedule
    materialisation, not a missing operation.
-3. **`FLAG::f4` 70.20** (same size `0xf0`; 83 vs 82 instructions). All
-   threshold cases, the `Render` call, `m_timeAccum` reset, and the four
-   service calls (22,1 / 28,1 / v26(m_id) / 22,3) are present. Residue:
-   - `time` and `threshold` registers are swapped (reference keeps time in
-     `edx` and threshold in `ecx`; ours keeps time in `ecx` and threshold in
-     `edx`), so the `cmp`/call argument setup uses the opposite registers.
-   - `Render` call argument register (`ecx` vs `eax`) and the two middle
-     service calls' vtable registers (`edx`/`eax` swap) are scheduler /
-     allocator tie-breaks. The branch polarity and all displacements match.
-4. **`FLAG::Render` 43.41** (ours `0x1970` / 1594 instructions against ref
+3. **`FLAG::Render` 43.41** (ours `0x1970` / 1594 instructions against ref
    `0x19c0` / 1632). This is the large cloth animation and its source shape
    is the biggest residue. Every coordinator call (same six virtual
    offsets), UpdateWave call, view fetch, LOD threshold, render-state path,
@@ -255,7 +246,7 @@ the style guide forbids.
      therefore diff on operand registers and some stack offsets; no
      statement, call or field update is missing (the 38-instruction net
      difference is code-size/frame materialisation).
-5. **`FLAG::ProcessMessage` 55.12** (ours `0x1b0` / 124 instructions
+4. **`FLAG::ProcessMessage` 55.12** (ours `0x1b0` / 124 instructions
    against ref `0x17f` / 102). All five commands (Z, K, L, O, Q) are present
    in the same jump-table order with the same payload offsets and pow/scale
    arithmetic. Residue:

@@ -250,7 +250,7 @@ public:
     byte m_ready;                    // +0x164 timer expired / LOD enabled
     byte pad_165[3];                 // +0x165 .. +0x167
     int m_timer;                     // +0x168 100-frame warm-up countdown
-    dword m_timeAccum;               // +0x16C accumulated delta (f4)
+    dword m_timeAccum;               // +0x16C accumulated delta (Realize)
     int m_countdown;                 // +0x170 state-2 skip countdown
     int unk_174;                     // +0x174 (-1 after Init, cleared by Render)
     dword m_segments;                // +0x178 segments (10 / 30)
