@@ -562,7 +562,7 @@ public:
     int SaveDialogFiles(HANDLE hFile);                       // 0x1000BE30
     CORE_PLAYER *FindPlayerByLocation(CORE_LOCATION *loc);   // 0x1000BF90
     dword GetLocationText(CORE_LOCATION *loc, char *out);    // 0x1000C420
-    int SetPause(int pause);                                 // 0x1000C690
+    void SetPause(int pause);                                // 0x1000C690
     int UpdateLoadingScreen();                               // 0x1000C810
     void SaveAuto();                                         // 0x1000C950
     void CheckMarques();                                     // 0x1000CB40

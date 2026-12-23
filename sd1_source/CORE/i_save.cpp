@@ -1092,18 +1092,18 @@ dword LCORE::GetLocationText(CORE_LOCATION *loc, char *out)
 // 0x1000C690: SetPause.
 // ---------------------------------------------------------------------------
 
-int LCORE::SetPause(int pause)
+void LCORE::SetPause(int pause)
 {
     if (pause)
     {
         m_paused = 1;
         m_fadeLevel = 0.0f;
         wsprintfA(NewFileName, g_eventText[2]);
-        VAPI *iface = m_slots[0].iface;
-        if (iface)
+        if (m_slots[0].iface)
         {
-            VAPI_SEND_MESSAGE_OF(iface)(iface, 14, iface->FindEntityByName(g_pauseTerminal, 0), 0, g_pauseArgType,
-                                        (dword)strlen(NewFileName) + 1, NewFileName);
+            VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(m_slots[0].iface, 14,
+                                                   m_slots[0].iface->FindEntityByName(g_pauseTerminal, 0), 0,
+                                                   g_pauseArgType, (dword)strlen(NewFileName) + 1, NewFileName);
         }
         m_api->GetSetTimeScale(m_fadeLevel, 0);
         if (m_selectedPlayer >= 0 && m_players[m_selectedPlayer])
@@ -1112,11 +1112,11 @@ int LCORE::SetPause(int pause)
     else
     {
         wsprintfA(NewFileName, g_eventText[3]);
-        VAPI *iface = m_slots[0].iface;
-        if (iface)
+        if (m_slots[0].iface)
         {
-            VAPI_SEND_MESSAGE_OF(iface)(iface, 14, iface->FindEntityByName(g_unpauseTerminal, 0), 0, g_unpauseArgType,
-                                        (dword)strlen(NewFileName) + 1, NewFileName);
+            VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(m_slots[0].iface, 14,
+                                                   m_slots[0].iface->FindEntityByName(g_unpauseTerminal, 0), 0,
+                                                   g_unpauseArgType, (dword)strlen(NewFileName) + 1, NewFileName);
         }
         m_fadeLevel = 1.0f;
         m_paused = 0;
@@ -1124,7 +1124,6 @@ int LCORE::SetPause(int pause)
         if (m_selectedPlayer >= 0 && m_players[m_selectedPlayer])
             m_players[m_selectedPlayer]->m_stateFlags &= ~0x80;
     }
-    return 0;
 }
 
 // ---------------------------------------------------------------------------

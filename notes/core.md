@@ -195,7 +195,7 @@ or handlers.
 | 0x10008c00 | `LCORE::OpenDialogTerminal` | 68.34 | Local/call-order register shape differs |
 | 0x100037b0 | `CORE_ACTION::GetGoodsText` | 68.82 | Local buffer/format/loop register shape differs |
 
-Rows above 70% (e.g. `SetPause` 70.14,
+Rows above 70% (e.g. `SetPause` 97.12,
 `LCORE::LoadSublevel` 91.00, `LCORE::LoadMain` 94.31,
 `FindChildSlot` 76.92, `LoadInterface` 84.67,
 `CORE_DIALOG::Load` 84.80,
@@ -891,3 +891,25 @@ and the reference array-address guards around the sea/land/boarding menu name
 copies. Row is now 100.00% (`LCORE::RestoreGameState`, 0x10009FF0; CORE
 Accuracy 82.76 -> 83.01, 68 / 114 rows at 1.0, `.text` parity `0x14fda`,
 `datacmp` 462 MATCH / 0 issues, `verexp` empty).
+
+## LCORE::SetPause functional identity, naming and residue (2026-12-23)
+
+REA IDA at `0x1000C690` (377 bytes) confirms the full body: `pause != 0`
+sets `m_paused = 1` and `m_fadeLevel = 0.0f`, formats `g_eventText[2]`, and
+sends the `message_terminal` message `14` with `"s"` and the formatted
+length/text through `FindEntityByName`/`VAPI_SEND_MESSAGE_OF`; the unpause
+path formats `g_eventText[3]`, uses `g_unpauseTerminal`, sets
+`m_fadeLevel = 1.0f` and `m_paused = 0`. Both paths call
+`m_api->GetSetTimeScale(m_fadeLevel, 0)` and then set/clear bit `0x80` on
+`m_selectedPlayer`'s state flags. The reference never materializes a return
+value, so the canonical signature is `void __thiscall LCORE::SetPause(int)`
+(`?SetPause@LCORE@@QAEXH@Z`); both callers ignore the result. The interface
+pointer is re-read from `m_slots[0].iface` for the cdecl `Send_Message`
+argument instead of being cached in a local, which also removes the extra
+callee-saved register. Row raw matching is now 97.12% (`LCORE::SetPause`
+0x1000C690, up from 70.14) and reccmp marks it an effective match (100.00%*,
+Progress 1.0). The only remaining diff is the order of two independent stores:
+compiling `i_save.cpp` with `/Ow` reproduces the reference order at 100.00%
+but drops CORE Accuracy 83.27 -> 83.23 (SaveGame/SaveAuto improve,
+LoadGame/UpdateLoadingScreen regress), so the target flags remain without
+`/Ow` as documented for `SaveAuto`. `.text` parity is `0x14fda`.
