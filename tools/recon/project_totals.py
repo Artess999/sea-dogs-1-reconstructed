@@ -34,6 +34,10 @@ Usage (from the repository root)::
     python tools/recon/project_totals.py --json reports/reccmp/project-totals.json
     python tools/recon/project_totals.py --stale 7      # flag old reports
 
+A full run (no ``--module`` filter) also updates the project Accuracy /
+Progress row in ``README.md`` with the measured values; pass ``--no-readme``
+to skip that update.
+
 Exit codes: 0 every canonical report was read, 1 a report is missing or
 malformed, 2 usage error.
 """
@@ -44,6 +48,7 @@ import argparse
 import json
 import math
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -161,6 +166,28 @@ def print_table(measured: list[dict], result: dict) -> None:
     )
 
 
+README_ROW = re.compile(
+    r"^\| project Accuracy / Progress \| .*\|$", re.MULTILINE
+)
+
+
+def update_readme(result: dict) -> Path:
+    path = ROOT / "README.md"
+    text = path.read_text(encoding="utf-8")
+    row = "| project Accuracy / Progress | %.2f%% / %.2f%% |" % (
+        result["accuracy"],
+        result["progress"],
+    )
+    if not README_ROW.search(text):
+        raise ValueError(
+            "README.md has no 'project Accuracy / Progress' row to update"
+        )
+    updated = README_ROW.sub(lambda _: row, text, count=1)
+    if updated != text:
+        path.write_text(updated, encoding="utf-8")
+    return path
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--module", action="append", default=[], help="restrict to these modules")
@@ -170,6 +197,11 @@ def main(argv: list[str] | None = None) -> int:
         type=float,
         metavar="DAYS",
         help="flag reports older than DAYS (warning only)",
+    )
+    parser.add_argument(
+        "--no-readme",
+        action="store_true",
+        help="do not update the Accuracy / Progress row in README.md",
     )
     args = parser.parse_args(argv)
 
@@ -204,6 +236,22 @@ def main(argv: list[str] | None = None) -> int:
         args.json.write_text(json.dumps(payload, indent=1) + "\n", encoding="utf-8")
         print()
         print("wrote %s" % args.json)
+
+    if not args.no_readme and not args.module:
+        try:
+            readme = update_readme(result)
+        except ValueError as error:
+            print("%s" % error, file=sys.stderr)
+            return 1
+        print()
+        print(
+            "updated %s: Accuracy %.2f%%, Progress %.2f%%"
+            % (
+                readme.relative_to(ROOT),
+                result["accuracy"],
+                result["progress"],
+            )
+        )
     return 0
 
 
