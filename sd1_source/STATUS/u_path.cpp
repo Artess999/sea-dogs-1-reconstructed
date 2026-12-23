@@ -119,12 +119,11 @@ const char *STATUS_PATH::ResolveIni(char *source)
 // 0x10010210
 const char *STATUS_PATH::ResolveHashString(char *buffer, const char *text)
 {
-    if (!buffer)
-        return 0;
-    if (!text)
-        return text;
-    sprintf(buffer, g_strFormatHashTag_13, text);
-    return ResolveIni(buffer);
+    if (buffer && text)
+    {
+        sprintf(buffer, g_strFormatHashTag_13, text);
+        return ResolveIni(buffer);
+    }
 }
 
 // 0x10010240

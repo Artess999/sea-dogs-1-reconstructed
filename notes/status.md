@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **87.44%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **87.54%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,12 +17,12 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **87.44%**, Progress **87.44%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 161 rows raw 100%, 80 rows below 100% |
+| `reccmp --nolib` | Accuracy **87.54%**, Progress **87.54%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 162 rows raw 100%, 79 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
-| `.text` | accepted/analysis parity `.text 0x1b31a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
+| `.text` | accepted/analysis parity `.text 0x1b30a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
 | target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, per-file `/Gy` on `s_chest.cpp`, `u_control.cpp`, `u_path.cpp`, `u_ui.cpp` (folds the empty ret stubs like the reference), `ldflags` = `[]`; `libs` unchanged (empty) |
 | source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (module strings/data), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
@@ -177,6 +177,19 @@ Catalogue/name decisions checked against the reference PE and PDB:
   the method name and field names (`m_flags`, etc.) are kept as semantic
   names. `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12
   vtables 100%.
+- **STATUS_PATH::ResolveHashString (0x10010210) closure and REA recheck
+  (2026-12-23):** row is now `100%`. REA IDA body confirms the 48-byte function:
+  both null guards (`test esi,esi; jz loc_1001023B` and `test eax,eax; jz
+  loc_1001023B`) jump to the shared epilogue without writing EAX, then
+  `sprintf(buffer, "#%s#", text)` and `ResolveIni(buffer)` run. Replacing the
+  two early `return` paths with `if (buffer && text) { ... return
+  ResolveIni(buffer); }` reproduces the reference guards and epilogue exactly
+  (VC6 C4715 expected, matching the other EAX-preserving guard functions).
+  The canonical PDB symbol `?ResolveHashString@STATUS_PATH@@QAEPBDPADPBD@Z`
+  anchors the signature; no reference string names the method or parameters,
+  and `buffer`/`text` match the sprintf destination/format-source roles.
+  `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%,
+  `.text` parity `0x1b30a`.
 - **STATUS_PATH::GetPairScaled (0x10010fb0) closure and REA recheck (2026-12-22):**
   row is now `100%`. The reference body wraps the expansion loop and the final
   `strcpy(tmp, expanded)` in `if (tmp != NULL)`, and stores the terminator
