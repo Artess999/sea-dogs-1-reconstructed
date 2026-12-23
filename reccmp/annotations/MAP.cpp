@@ -1988,6 +1988,8 @@ int g_flagCounts[4];
 int g_flagMissing[4];
 // GLOBAL: MAP 0x10020740
 char g_emptyDirs[6][4];
+// GLOBAL: MAP 0x10020760
+RECT g_screenRect;
 // GLOBAL: MAP 0x10020770
 VAPI_DISPATCH_OBJECT *g_dispatch;
 // GLOBAL: MAP 0x10020778
@@ -2014,6 +2016,8 @@ float g_uiScaleX;
 float g_uiScaleY;
 // GLOBAL: MAP 0x10055734
 MAP_GAME_INFO *g_gameInfo;
+// GLOBAL: MAP 0x10055798
+RECT g_cursorRects[8];
 // GLOBAL: MAP 0x100559DC
 MAP_PATH *g_path;
 // GLOBAL: MAP 0x100559E0

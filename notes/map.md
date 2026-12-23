@@ -579,3 +579,39 @@ gives the reference slots `-0x14/-0x18/-0x1c/-0x20/-0x24/-0x28` and an exact
 the canonical decorated symbol `?CalculateOurEnemyHP@CMainMap@@QAEXPAJ0@Z` and
 both parameter names; the locals use semantic names. `datacmp` remains 0 issues
 and the method left the queue.
+
+## CMainMap::Init functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x10001D30` (`0x10001D30..0x10002A0E`, 3278 bytes) confirms the
+complete body: construct `MAP_2D`, load the background/key/layout/cursor/
+anchor/close/open/mask/ship/message images and surfaces, parse map rect/pos/
+cell-size, create the map/edit/scroll/button controls, resolve labels, scale
+and offset the message rect, clear and load `m_cells` from `map.dat`, apply
+the masked pixel alpha and cell-grid pass, then load flags/messages/sprites/
+islands/anchors/patterns, update the islands layer and fetch the localized
+repair texts; both catch blocks log `g_logInit` and rethrow. The 77.68% row
+had an unused `char key[256]` (extra 0x100 frame), a local `rectVals[4]` copy
+instead of passing `(int *)&m_mapRect`, a local `imgW`/`imgH` pair, and
+`memset(m_cells, 0, sizeof(m_cells))` inlined as `rep stosd` instead of the
+reference 1200x900 byte loops. Moving all locals to the try scope, using the
+C1XX name-hash buckets to order the 16 named locals (flags 0, textLine 1,
+frameRect 2, fpFile 3, tileY 4, cloneSurface 5, curIdx 6, basePrefix 7, cellX
+8, mapCoord 9, surfaceAddr 10, pixRow 11, pixelWidth 12, innerX 13, elementPtr
+14, xCell 15) yields the exact 0x268 frame and reference slot offsets, and
+splitting the pixel mask update into `*elementPtr &= 0xFFFFFF; *elementPtr |=
+...;` reproduces the intermediate store. Other source fixes: inline the
+background/cursor `GetKey` calls, pass `&m_mapRect` directly to `GetRectKey`,
+use `flags = 0x0F` with `flags | 0x10` for the two island buttons, and
+`m_shipX = 200.0f` (reference stores `0x43480000`). Added reference `GLOBAL`
+markers `g_screenRect` (`0x10020760`) and `g_cursorRects[8]` (`0x10055798`).
+The row now reads 99.09%; the only remaining 4 diffs are x87 commutative
+operand order (`fild`/`fimul` and `fld`/`fmul` pairs at `0x10002635`,
+`0x10002658`, `0x1000267b`, `0x1000269b`): VC6 `/Og` canonicalizes the
+operand order from symbol identity rather than source order, while the clean
+source order would need an artificial `+ 0.0f`/`* 1.0f` to flip it, so the
+clean form is kept under the matching rules. Naming recheck: the reference
+trace string `g_logInit` reads `"void CMainMap::Init()"` and the canonical
+decorated symbol is `?Init@CMainMap@@UAEXXZ`, confirming `void __thiscall
+CMainMap::Init(void)`; no parameter names exist and all locals keep semantic
+names. MAP now measures Accuracy 82.18%, Progress 81.36%, Implemented 197/199,
+`datacmp` 0 issues (698 variables).
