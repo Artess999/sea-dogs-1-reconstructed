@@ -1,6 +1,6 @@
 #include <windows.h>
 #include "face.h"
-#include "vec3.h"
+#include "cvector.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -148,7 +148,7 @@ int NAVIGATOR::LoadMap()
     DWORD bytesRead;
     int shipFilter[2];
     int hitResult[3];
-    VEC3 dir;
+    CVECTOR dir;
     strcpy(m_world.m_mapPath, g_dglMapsDirPath);
     strcat(m_world.m_mapPath, m_world.m_mapName);
     strcat(m_world.m_mapPath, ".dlm");
@@ -208,7 +208,7 @@ int NAVIGATOR::LoadMap()
                     for (int heightSample = 13; heightSample > -13; --heightSample)
                     {
                         float mapOffset = (m_world.m_worldScale - m_world.m_worldScale * 256.0f) * 0.5;
-                        VEC3 pos;
+                        CVECTOR pos;
                         pos.x = (float)x * m_world.m_worldScale + mapOffset;
                         pos.z = fy * m_world.m_worldScale + mapOffset;
                         pos.y = (float)heightSample * dir.y + entity->m_meshOffsetY;
@@ -968,7 +968,7 @@ static bool NavIsBadFloat(float value)
     return !(value >= -3.402823466e38f && value <= 3.402823466e38f);
 }
 
-VEC3 *NAVIGATOR::FindNearbyPoint(VEC3 *out, int id, VEC3 *locate)
+CVECTOR *NAVIGATOR::FindNearbyPoint(CVECTOR *out, int id, CVECTOR *locate)
 {
     float lx = locate->x;
     float ly = locate->y;
@@ -998,9 +998,9 @@ VEC3 *NAVIGATOR::FindNearbyPoint(VEC3 *out, int id, VEC3 *locate)
     int ringRadius = 1;
     int coordinateRadius = 1;
     int iteration = 0;
-    VEC3 pos;
+    CVECTOR pos;
     dword scanExtents[3];
-    VEC3 ray;
+    CVECTOR ray;
     int scanResult = 0;
     float half = g_gridStep * 0.5f - 0.0099999998f;
     ray.x = half;
@@ -1085,7 +1085,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
     if (!ship)
         return 0;
 
-    VEC3 pos;
+    CVECTOR pos;
     pos.x = 0.0f;
     pos.y = 0.0f;
     pos.z = 0.0f;
@@ -1125,7 +1125,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
     if (g_gridStep <= 0.0f)
         g_gridStep = 3.0f;
 
-    VEC3 out;
+    CVECTOR out;
     FindNearbyPoint(&out, m_map.m_currentId, &pos);
     pos = out;
     g_gridStep = 3.0f;
@@ -1300,11 +1300,11 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
             g_gridStep = updatedTargetEntity->m_boxZ * 4.0f;
         if (g_gridStep <= 0.0f)
             g_gridStep = 3.0f;
-        VEC3 tgtPos;
+        CVECTOR tgtPos;
         tgtPos.x = tx;
         tgtPos.y = ty;
         tgtPos.z = tz;
-        VEC3 outTarget;
+        CVECTOR outTarget;
         FindNearbyPoint(&outTarget, targetId, &tgtPos);
         g_gridStep = 3.0f;
         te->m_value[0] = outTarget.x;
@@ -1346,11 +1346,11 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
         int randomRoll = rand();
         int randomBias = randomRoll % 20 - 10;
         double spawnAngle = (double)randomBias * 0.1 - shipHeading + 1.5707963267948966;
-        VEC3 spawnPos;
+        CVECTOR spawnPos;
         spawnPos.x = (float)(cos(spawnAngle) * spawnDistance + pos.x);
         spawnPos.y = 0.0f;
         spawnPos.z = (float)(sin(spawnAngle) * spawnDistance + pos.z);
-        m_map.m_coordinator->SetVec3(3, (const CVECTOR *)&spawnPos);
+        m_map.m_coordinator->SetVec3(3, &spawnPos);
         dword coordinatorFlags = m_map.m_coordinator->GetInt(11);
         coordinatorFlags |= 4;
         m_map.m_coordinator->SetInt(11, coordinatorFlags);
@@ -1359,7 +1359,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
     return 0;
 }
 
-int NAVIGATOR::CheckTargets(int ignoreId, VEC3 *pos)
+int NAVIGATOR::CheckTargets(int ignoreId, CVECTOR *pos)
 {
     int index = 0;
     if (m_map.m_targetCount > 0)

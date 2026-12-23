@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "vec3.h"
+#include "cvector.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -16,8 +16,8 @@ dword NAVIGATOR::ProcessMessage(LPBYTE pData)
     float viewY0;
     float viewY1;
     int viewportId;
-    VEC3 locate;
-    VEC3 nearbyOut;
+    CVECTOR locate;
+    CVECTOR nearbyOut;
     int combatArg0;
     int combatArg1;
     NAVIGATOR_IDF idf;

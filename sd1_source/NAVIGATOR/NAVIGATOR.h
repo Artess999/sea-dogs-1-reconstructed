@@ -10,7 +10,7 @@
 #include "face.h"
 #include "engine_views.h"
 #include "game_data.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "idf.h"
 #include "entity.h"
 #include "message.h"
@@ -410,9 +410,9 @@ struct NAV_MSG_WAYPOINT
     MESSAGE_HEAD head;  // +0x00
     int m_id;           // +0x10
     int m_reserved;     // +0x14
-    VEC3 m_to;          // +0x18
+    CVECTOR m_to;       // +0x18
     int unk_24;         // +0x24
-    VEC3 m_from;        // +0x28
+    CVECTOR m_from;     // +0x28
 };
 
 struct NAV_MSG_CAMERA
@@ -463,7 +463,7 @@ struct NAV_MSG_TARGET_POS
     MESSAGE_HEAD head;  // +0x00
     int m_id;           // +0x10
     dword m_reserved;   // +0x14
-    VEC3 m_pos;         // +0x18
+    CVECTOR m_pos;      // +0x18
 };
 
 struct NAV_MSG_FLOAT
@@ -535,7 +535,7 @@ public:
     NAV_WAYPOINT m_waypoints[32];      // outer 0x0728A8 rel +0x0C1A0
     int m_waypointCount;               // outer 0x072C28 rel +0x0C520
     NAV_ROUTE_POINT m_routes[64];      // outer 0x072C2C rel +0x0C524
-    VEC3 m_waypointTarget;             // outer 0x072F2C .. 0x072F37
+    CVECTOR m_waypointTarget;          // outer 0x072F2C .. 0x072F37
     COORDINATOR_API *m_coordinator;    // outer 0x072F38 rel +0x0C830
     int m_viewportId;                  // outer 0x072F3C rel +0x0C834
     int m_viewParam;                   // outer 0x072F40 rel +0x0C838
@@ -800,9 +800,9 @@ public:
     int CanTarget(int id);
     int IsFriendlyTarget(int id);
     int SendTargetEvent(NAV_EVENT_PACKET *data, int, int);
-    int CheckTargets(int ignoreId, VEC3 *pos);
+    int CheckTargets(int ignoreId, CVECTOR *pos);
     int ReduceMip(unsigned short *pixels);
-    VEC3 *FindNearbyPoint(VEC3 *out, int id, VEC3 *pos);
+    CVECTOR *FindNearbyPoint(CVECTOR *out, int id, CVECTOR *pos);
     int UpdateGame(float angleParam, int, int);
     int UpdateCompassUV(int id, void *, float scale);
     int RotateCompassUV(int id, void *);

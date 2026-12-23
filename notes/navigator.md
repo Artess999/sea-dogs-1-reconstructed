@@ -957,7 +957,7 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x1000ba10 | `MarkPath` | 30.77 | Present: width/count/height-half, temp pointer walk and exact `grid[x + width*y + width/2]` store. Still register allocation/stack slot difference. |
 | 0x1000bfe0 | `ScanBlock` | 31.97 | Present: 2048 clamp, boundary zero load, x/y Bresenham accumulators, block outputs and `a6/a7/a8`. Source-form residue. |
 | 0x10003500 | `BuildRotatedQuad` | 33.54 | Actual transform `x'=a5+a7*x+a8*y`, `y'=a6+a7*y-a8*x`, U `{0,1,1,0}`, V `{0,0,1,1}` fixed in pass 2. Remaining is register allocation/local array stack layout (no missing math). |
-| 0x100089d0 | `FindNearbyPoint` | 34.29 | Present: island/fort ids, s37, NaN/grid-step throws, radial s31 loops, CheckTargets, 0xFFFF cap, both radius passes, allowed goto found. Source-form/stack layout residue; clean `VEC3` stays (raw `&v26` cast rejected). |
+| 0x100089d0 | `FindNearbyPoint` | 34.29 | Present: island/fort ids, s37, NaN/grid-step throws, radial s31 loops, CheckTargets, 0xFFFF cap, both radius passes, allowed goto found. Source-form/stack layout residue; clean `CVECTOR` stays (raw `&v26` cast rejected). |
 | 0x1000b5f0 | `StepToClear` | 36.44 | Present: initial StepDir probe, 8-dir init, 128-pass clear search, validation and output. Reference goto loop differs. |
 | 0x1000c180 | `FindPath2` | 36.75 | Present: start/end checks, ScanBlock, FindPath3 retry (255), PrunePath loop (16), path bounds. Source-form residue. |
 | 0x10005700 | `NAVIGATOR::f4` | 37.71 | All calls/fields/quad panels/overlays/coordinator present; v76 zeroing, locals and x87 temporary/stack layout still differ from reference. Unresolved source form. |
@@ -1105,3 +1105,7 @@ the compass right-hand value is the coordinator wind speed (`GetFloat(0)`,
 as in SHIP/SAIL/CANCLOUDS), so `heading`/`m_headingText`/
 `g_formatHeadingFloat` became `windSpeed`/`m_windSpeedText`/
 `g_formatWindSpeedFloat`.
+
+- The waypoint/message vectors, `m_waypointTarget`, NearbyPoint helpers and
+  locals use the original common `CVECTOR` (`COMMON_H/cvector.h`); the
+  `CheckTargets`/`FindNearbyPoint` decorated names now carry `UCVECTOR`.
