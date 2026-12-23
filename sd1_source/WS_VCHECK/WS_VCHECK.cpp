@@ -125,14 +125,14 @@ void WS_VCHECK::DrawList()
             Layout(i);
 
             dword old;
-            dword state = m_service->GetRenderState(0x17, (dword)&old);
-            m_service->SetRenderState(0x17, 8);
+            dword state = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&old);
+            m_service->SetRenderState(RENDER_STATE_ZFUNC, 8);
 
             m_service->DrawProjectedTriangles((dword)&m_face[0], m_texture);
             m_service->DrawProjectedTriangles((dword)&m_face[3], m_texture);
 
             if (!state)
-                m_service->SetRenderState(0x17, old);
+                m_service->SetRenderState(RENDER_STATE_ZFUNC, old);
 
             m_api->DrawFontText(m_font, &rect, (const char *)&m_data[i], 0);
         }

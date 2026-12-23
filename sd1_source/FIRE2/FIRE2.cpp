@@ -116,16 +116,16 @@ long FIRE2::Realize(dword, long)
     if (!m_ready)
         return -1;
 
-    m_service->SetRenderState(0x0F, 0);
-    m_service->SetRenderState(0x1B, 1);
-    m_service->SetRenderState(0x13, 0x0A);
-    m_service->SetRenderState(0x14, 2);
-    m_service->SetRenderState(0x0E, 0);
+    m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_SRCBLEND, 0x0A);
+    m_service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+    m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
 
     m_service->DrawGridSprite(pos.x, pos.y, pos.z, 0.05f, m_texture[m_textureSelector], 1.0f, 4, 4, m_frame);
 
-    m_service->SetRenderState(0x0E, 1);
-    m_service->SetRenderState(0x1B, 0);
+    m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
     return 1;
 }
 

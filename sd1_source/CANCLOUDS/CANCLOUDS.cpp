@@ -52,13 +52,13 @@ dword CANCLOUDS::Init(void *api)
 long CANCLOUDS::Realize(dword, long)
 {
 
-    m_renderer->SetRenderState(0x1B, 1);
-    m_renderer->SetRenderState(0x13, 5);
-    m_renderer->SetRenderState(0x14, 2);
-    m_renderer->SetRenderState(0x0E, 0);
-    m_renderer->SetRenderState(0x07, 1);
-    m_renderer->SetRenderState(0x1A, 0);
-    m_renderer->SetRenderState(0x0F, 0);
+    m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_renderer->SetRenderState(RENDER_STATE_SRCBLEND, 5);
+    m_renderer->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+    m_renderer->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
+    m_renderer->SetRenderState(RENDER_STATE_ZENABLE, 1);
+    m_renderer->SetRenderState(RENDER_STATE_DITHERENABLE, 0);
+    m_renderer->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
 
     for (long i = 19; i >= 0; --i)
     {
@@ -73,10 +73,10 @@ long CANCLOUDS::Realize(dword, long)
         }
     }
 
-    m_renderer->SetRenderState(0x0E, 1);
-    m_renderer->SetRenderState(0x07, 1);
-    m_renderer->SetRenderState(0x1A, 1);
-    m_renderer->SetRenderState(0x1B, 0);
+    m_renderer->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
+    m_renderer->SetRenderState(RENDER_STATE_ZENABLE, 1);
+    m_renderer->SetRenderState(RENDER_STATE_DITHERENABLE, 1);
+    m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
     return 1;
 }
 

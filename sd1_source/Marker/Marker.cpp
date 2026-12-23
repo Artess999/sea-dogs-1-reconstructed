@@ -86,19 +86,19 @@ long MARKER::Realize(dword deltaMs, long mode)
 
     float step = (float)deltaMs * 0.001f;
 
-    m_service->SetRenderState(0x15, 4);
-    m_service->SetRenderState(0x0F, 0);
-    m_service->SetRenderState(0x13, 5);
-    m_service->SetRenderState(0x14, 6);
-    m_service->SetRenderState(0x1B, 1);
-    m_service->SetRenderState(0x0E, 0);
+    m_service->SetRenderState(RENDER_STATE_TEXTUREMAPBLEND, 4);
+    m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+    m_service->SetRenderState(RENDER_STATE_SRCBLEND, 5);
+    m_service->SetRenderState(RENDER_STATE_DESTBLEND, 6);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
 
     for (dword entryIndex = 0; entryIndex < 16; ++entryIndex)
         m_entries[entryIndex].Realize(step);
 
-    m_service->SetRenderState(0x1B, 0);
-    m_service->SetRenderState(0x0E, 1);
-    m_service->SetRenderState(0x15, 2);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+    m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_TEXTUREMAPBLEND, 2);
     return 0;
 }
 

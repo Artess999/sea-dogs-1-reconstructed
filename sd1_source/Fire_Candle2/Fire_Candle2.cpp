@@ -209,11 +209,11 @@ long FIRE_CANDLE2::Realize(dword delta, long)
     if (!m_points)
         return 0;
 
-    m_renderer->SetRenderState(0x0F, 0);
-    m_renderer->SetRenderState(0x1B, 1);
-    m_renderer->SetRenderState(0x13, 0x0A);
-    m_renderer->SetRenderState(0x14, 2);
-    m_renderer->SetRenderState(0x0E, 0);
+    m_renderer->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+    m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_renderer->SetRenderState(RENDER_STATE_SRCBLEND, 0x0A);
+    m_renderer->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+    m_renderer->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
 
     for (particleIndex = 0; particleIndex < (long)m_spawnedCount; ++particleIndex)
     {
@@ -222,7 +222,7 @@ long FIRE_CANDLE2::Realize(dword delta, long)
                                    m_state[particleIndex].frame);
     }
 
-    m_renderer->SetRenderState(0x0E, 1);
-    m_renderer->SetRenderState(0x1B, 0);
+    m_renderer->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
+    m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
     return 1;
 }

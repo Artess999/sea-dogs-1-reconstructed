@@ -232,15 +232,15 @@ long INTRODUCTION::Realize(dword delta, long viewIndex)
         return 0;
     if (m_state)
     {
-        m_renderApi->SetRenderState(0x0F, 0);
-        m_renderApi->SetRenderState(0x1B, 1);
-        m_renderApi->SetRenderState(0x13, 1);
-        m_renderApi->SetRenderState(0x14, 3);
+        m_renderApi->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+        m_renderApi->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+        m_renderApi->SetRenderState(RENDER_STATE_SRCBLEND, 1);
+        m_renderApi->SetRenderState(RENDER_STATE_DESTBLEND, 3);
         for (int i = 0; i < 5; ++i)
             m_faces[i].color = m_shade | (m_shade << 8) | (m_shade << 16);
         m_renderApi->DrawProjectedTriangles((dword)&m_faces[0], m_texture);
         m_renderApi->DrawProjectedTriangles((dword)&m_faces[2], m_texture);
-        m_renderApi->SetRenderState(0x1B, 0);
+        m_renderApi->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
     }
     else
     {

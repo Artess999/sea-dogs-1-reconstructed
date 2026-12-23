@@ -200,13 +200,13 @@ long TACTIC::Realize(dword, long)
 {
     dword savedState17;
     dword savedState1B;
-    dword state17Set = m_service->GetRenderState(0x17, (dword)&savedState17);
-    dword state1BSet = m_service->GetRenderState(0x1B, (dword)&savedState1B);
+    dword state17Set = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&savedState17);
+    dword state1BSet = m_service->GetRenderState(RENDER_STATE_ALPHABLENDENABLE, (dword)&savedState1B);
 
-    m_service->SetRenderState(0x17, 8);
-    m_service->SetRenderState(0x1B, 1);
-    m_service->SetRenderState(0x13, 2);
-    m_service->SetRenderState(0x14, 2);
+    m_service->SetRenderState(RENDER_STATE_ZFUNC, 8);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_SRCBLEND, 2);
+    m_service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
 
     TEXTURED_FACE windFaces[5];
     float cornerYOffsets[4] = {0.0f, 1.0f, 1.0f, 0.0f};
@@ -267,7 +267,7 @@ long TACTIC::Realize(dword, long)
     }
 
     DrawShips();
-    m_service->SetRenderState(0x1B, 0);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
 
     TEXTURED_FACE mapBorder[6];
     InitQuad(mapBorder, g_mapRect);
@@ -275,9 +275,9 @@ long TACTIC::Realize(dword, long)
     m_service->DrawProjectedTriangles((dword)&mapBorder[3], g_compassTexture);
 
     if (!state17Set)
-        m_service->SetRenderState(0x17, savedState17);
+        m_service->SetRenderState(RENDER_STATE_ZFUNC, savedState17);
     if (!state1BSet)
-        m_service->SetRenderState(0x1B, savedState1B);
+        m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, savedState1B);
     return 0;
 }
 

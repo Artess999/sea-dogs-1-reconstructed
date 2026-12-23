@@ -145,12 +145,12 @@ void CSmoke::Draw(SERVICE *service)
     if (m_texture == -1)
         m_texture = (long)service->LoadTextureResource((dword) "smoke_n.tf");
 
-    service->SetRenderState(0x0F, 0);
-    service->SetRenderState(0x1B, 1);
-    service->SetRenderState(0x15, 2);
-    service->SetRenderState(0x07, 1);
-    service->SetRenderState(0x0E, 0);
-    service->SetRenderState(0x03, 3);
+    service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+    service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    service->SetRenderState(RENDER_STATE_TEXTUREMAPBLEND, 2);
+    service->SetRenderState(RENDER_STATE_ZENABLE, 1);
+    service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
+    service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, 3);
 
     int lastRenderState = -1;
     for (int particleIndex = 0; particleIndex < 32; ++particleIndex)
@@ -162,8 +162,8 @@ void CSmoke::Draw(SERVICE *service)
                 if (lastRenderState != 1)
                 {
                     lastRenderState = 1;
-                    service->SetRenderState(0x13, 1);
-                    service->SetRenderState(0x14, 4);
+                    service->SetRenderState(RENDER_STATE_SRCBLEND, 1);
+                    service->SetRenderState(RENDER_STATE_DESTBLEND, 4);
                 }
             }
             else
@@ -171,8 +171,8 @@ void CSmoke::Draw(SERVICE *service)
                 if (lastRenderState != 2)
                 {
                     lastRenderState = 2;
-                    service->SetRenderState(0x13, 0x0A);
-                    service->SetRenderState(0x14, 2);
+                    service->SetRenderState(RENDER_STATE_SRCBLEND, 0x0A);
+                    service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
                 }
             }
             service->DrawGridSprite(m_particles[particleIndex].x, m_particles[particleIndex].y,
@@ -181,12 +181,12 @@ void CSmoke::Draw(SERVICE *service)
         }
     }
 
-    service->SetRenderState(0x03, 1);
-    service->SetRenderState(0x13, 0x0A);
-    service->SetRenderState(0x14, 2);
+    service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, 1);
+    service->SetRenderState(RENDER_STATE_SRCBLEND, 0x0A);
+    service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
     m_fire.Draw(service);
-    service->SetRenderState(0x1B, 0);
-    service->SetRenderState(0x0E, 1);
+    service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+    service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
 
     if (m_countdown != 0)
         --m_countdown;

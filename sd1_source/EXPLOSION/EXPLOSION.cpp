@@ -92,10 +92,10 @@ long EXPLOSION::Realize(dword, long)
 {
     long particleIndex;
 
-    m_service->SetRenderState(0x1B, 1);
-    m_service->SetRenderState(0x13, 5);
-    m_service->SetRenderState(0x14, 4);
-    m_service->SetRenderState(0x0E, 0);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_SRCBLEND, 5);
+    m_service->SetRenderState(RENDER_STATE_DESTBLEND, 4);
+    m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
 
     for (particleIndex = 19; particleIndex >= 0; --particleIndex)
     {
@@ -141,8 +141,8 @@ long EXPLOSION::Realize(dword, long)
         }
     }
 
-    m_service->SetRenderState(0x0E, 1);
-    m_service->SetRenderState(0x1B, 0);
+    m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
     return 1;
 }
 

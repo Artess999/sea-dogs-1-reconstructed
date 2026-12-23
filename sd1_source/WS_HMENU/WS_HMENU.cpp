@@ -156,8 +156,8 @@ long WS_HMENU::Realize(dword a, long b)
             box.bottom = box.top + m_height + 1.0f;
 
             dword old;
-            dword state = m_service->GetRenderState(0x17, (dword)&old);
-            m_service->SetRenderState(0x17, 8);
+            dword state = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&old);
+            m_service->SetRenderState(RENDER_STATE_ZFUNC, 8);
 
             WS_BOX quad;
             SetBox(box, &quad);
@@ -166,7 +166,7 @@ long WS_HMENU::Realize(dword a, long b)
             m_service->DrawProjectedTriangles((dword)&quad.face[3], m_texture);
 
             if (!state)
-                m_service->SetRenderState(0x17, old);
+                m_service->SetRenderState(RENDER_STATE_ZFUNC, old);
         }
 
         dword style = 1;

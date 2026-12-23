@@ -118,14 +118,14 @@ long FAKEL2::Realize(dword, long)
     if (m_fireHandle >= 0)
         m_effectService->SetSoundParam(m_fireHandle, 0, (dword)pos.v);
 
-    m_renderService->SetRenderState(0x0F, 0);
-    m_renderService->SetRenderState(0x1B, 1);
-    m_renderService->SetRenderState(0x13, 0x0A);
-    m_renderService->SetRenderState(0x14, 2);
-    m_renderService->SetRenderState(0x0E, 0);
+    m_renderService->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+    m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_renderService->SetRenderState(RENDER_STATE_SRCBLEND, 0x0A);
+    m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+    m_renderService->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
     m_renderService->DrawGridSprite(pos.x, pos.y, pos.z, 0.25f, m_texture, 1.0f, 4, 4, m_frame);
-    m_renderService->SetRenderState(0x0E, 1);
-    m_renderService->SetRenderState(0x1B, 0);
+    m_renderService->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
+    m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
     return 1;
 }
 

@@ -94,7 +94,7 @@ long SKY::Realize(dword, long)
         }
     }
 
-    m_service->SetRenderState(0x0E, 0);
+    m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
 
     union SKY_VIEW_BUFFER
     {
@@ -103,7 +103,7 @@ long SKY::Realize(dword, long)
     };
 
     SKY_VIEW_BUFFER viewBuffer;
-    m_service->GetRenderState(0x17, (dword)viewBuffer.d);
+    m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)viewBuffer.d);
 
     CVECTOR camPos;
     SKY_VIEW *view = (SKY_VIEW *)((VAPI *)m_api)->GetCamera(0);
@@ -192,8 +192,8 @@ long SKY::Realize(dword, long)
         columnCount += 2;
     } while (step < 0x28);
 
-    m_service->SetRenderState(0x0E, 1);
-    m_service->SetRenderState(0x17, viewBuffer.d[0]);
+    m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_ZFUNC, viewBuffer.d[0]);
     return 1;
 }
 

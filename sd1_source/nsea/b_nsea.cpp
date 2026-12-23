@@ -173,12 +173,12 @@ long NSEA::Realize(dword, long)
     matrix[5] = 1.0f;
     matrix[0] = 1.0f;
     m_service->ApplyTransform((dword)matrix);
-    m_service->SetRenderState(0x1c, 1);
-    m_service->SetRenderState(0x22, 0x77aa);
-    m_service->SetRenderState(0x16, 1);
+    m_service->SetRenderState(RENDER_STATE_FOGENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_FOGCOLOR, 0x77aa);
+    m_service->SetRenderState(RENDER_STATE_CULLMODE, 1);
     m_service->SetRenderState(7, 1);
-    m_service->SetRenderState(0x0f, 0);
-    m_service->SetRenderState(0x1b, 0);
+    m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
 
     memset(m_heightMap[0], 0xff, m_heightTotalBytes);
     BuildQuadtree(0, 0, 0, 1);

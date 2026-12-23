@@ -127,22 +127,22 @@ long SPYGLASS::Realize(dword, long viewIndex)
 
     m_flags &= ~0x10;
 
-    m_service->SetRenderState(0x1B, 1);
-    m_service->SetRenderState(0x13, 1);
-    m_service->SetRenderState(0x14, 2);
-    m_service->SetRenderState(0x0E, 1);
-    m_service->SetRenderState(0x17, 8);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_SRCBLEND, 1);
+    m_service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+    m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_ZFUNC, 8);
     m_service->DrawProjectedTriangles((dword)&m_screenFaces[0], 1);
     m_service->DrawProjectedTriangles((dword)&m_screenFaces[3], 2);
-    m_service->SetRenderState(0x17, 7);
-    m_service->SetRenderState(0x1B, 1);
-    m_service->SetRenderState(0x13, 2);
-    m_service->SetRenderState(0x14, 2);
+    m_service->SetRenderState(RENDER_STATE_ZFUNC, 7);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_SRCBLEND, 2);
+    m_service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
 
     for (int i = 0; i < 32; i++)
         m_service->DrawProjectedTriangles((dword)&m_ocean[i][0], m_oceanTexture);
 
-    m_service->SetRenderState(0x1B, 0);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
     return 0;
 }
 

@@ -119,11 +119,11 @@ long FIRE1::Realize(dword delta, long)
     pos.y = m_pos.y;
     pos.z = m_pos.z;
 
-    m_renderer->SetRenderState(0x0F, 0);
-    m_renderer->SetRenderState(0x1B, 1);
-    m_renderer->SetRenderState(0x13, 0x0A);
-    m_renderer->SetRenderState(0x14, 2);
-    m_renderer->SetRenderState(0x0E, 0);
+    m_renderer->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+    m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_renderer->SetRenderState(RENDER_STATE_SRCBLEND, 0x0A);
+    m_renderer->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+    m_renderer->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
 
     TEXTURED_VERTEX3 face[3];
 
@@ -185,8 +185,8 @@ long FIRE1::Realize(dword delta, long)
 
     m_renderer->DrawClippedPolygon((dword)m_textureHandle, (dword)&face[0], 0);
 
-    m_renderer->SetRenderState(0x0E, 1);
-    m_renderer->SetRenderState(0x1B, 0);
+    m_renderer->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
+    m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
     return 1;
 }
 

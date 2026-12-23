@@ -193,17 +193,17 @@ long AlphaBlender::Realize(dword, long viewportIndex)
     {
         m_handle = (long)info;
         m_service->RealizeLightNode(m_id, 0, 0);
-        m_service->SetRenderState(0x16, 1);
-        m_service->SetRenderState(0x0F, 0);
-        m_service->SetRenderState(0x1B, 1);
-        m_service->SetRenderState(0x13, 6);
-        m_service->SetRenderState(0x14, 5);
-        m_service->SetRenderState(0x0E, 0);
+        m_service->SetRenderState(RENDER_STATE_CULLMODE, 1);
+        m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+        m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+        m_service->SetRenderState(RENDER_STATE_SRCBLEND, 6);
+        m_service->SetRenderState(RENDER_STATE_DESTBLEND, 5);
+        m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
         m_service->ApplyTransform((dword)m_matrix);
         m_service->DrawMesh((dword)info);
-        m_service->SetRenderState(0x1B, 0);
-        m_service->SetRenderState(0x0E, 1);
-        m_service->SetRenderState(0x16, 3);
+        m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+        m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
+        m_service->SetRenderState(RENDER_STATE_CULLMODE, 3);
     }
     return 0;
 }

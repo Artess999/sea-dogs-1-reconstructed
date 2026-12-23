@@ -151,11 +151,11 @@ long LIGHTNING::Realize(dword delta, long)
     }
 
     m_service->ApplyTransform((dword)m_matrix);
-    m_service->SetRenderState(0x0E, 0);
-    m_service->SetRenderState(0x0F, 0);
-    m_service->SetRenderState(0x1B, 0);
+    m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
+    m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
     m_service->DrawMesh((dword)&m_mesh);
-    m_service->SetRenderState(0x0E, 1);
+    m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
     return 0;
 }
 
@@ -331,10 +331,10 @@ void LIGHTNING::AddSegment(CVECTOR start, CVECTOR end)
 void LIGHTNING::DrawThunder(dword mode)
 {
 
-    m_service->SetRenderState(0x0F, 0);
-    m_service->SetRenderState(0x1B, 1);
-    m_service->SetRenderState(0x13, 2);
-    m_service->SetRenderState(0x14, 2);
+    m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_SRCBLEND, 2);
+    m_service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
 
     D3D_TLVERTEX firstTriangle[3];
     D3D_TLVERTEX secondTriangle[3];
@@ -397,6 +397,6 @@ void LIGHTNING::DrawThunder(dword mode)
 
     m_service->DrawProjectedTriangles((dword)secondTriangle, (dword)m_texture);
 
-    m_service->SetRenderState(0x0E, 1);
-    m_service->SetRenderState(0x1B, 0);
+    m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
 }

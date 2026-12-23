@@ -151,10 +151,10 @@ long L_FLARE::Realize(dword, long)
             color.y = record->g * m_alpha;
             color.z = record->b * m_alpha;
 
-            m_renderer->SetRenderState(0x1B, 1);
-            m_renderer->SetRenderState(0x13, 2);
-            m_renderer->SetRenderState(0x14, 2);
-            m_renderer->SetRenderState(0x0E, 0);
+            m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+            m_renderer->SetRenderState(RENDER_STATE_SRCBLEND, 2);
+            m_renderer->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+            m_renderer->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
 
             long colorR = (long)color.x;
             long colorG = (long)color.y;
@@ -164,8 +164,8 @@ long L_FLARE::Realize(dword, long)
             dword textureIndex = (dword)record->texture;
             DrawQuad((long)screenX, (long)screenY, (long)quadSize, packedColor, m_tex[textureIndex]);
 
-            m_renderer->SetRenderState(0x1B, 0);
-            m_renderer->SetRenderState(0x0E, 1);
+            m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+            m_renderer->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
         }
     }
 

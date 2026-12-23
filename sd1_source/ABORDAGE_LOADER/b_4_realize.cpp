@@ -9,10 +9,10 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
     if (m_world.api->GetCameraSlotByIndex(eventId) != 0)
         return 0;
 
-    m_world.service->SetRenderState(0x0F, 0);
-    m_world.service->SetRenderState(0x1B, 1);
-    m_world.service->SetRenderState(0x13, 1);
-    m_world.service->SetRenderState(0x14, 3);
+    m_world.service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+    m_world.service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_world.service->SetRenderState(RENDER_STATE_SRCBLEND, 1);
+    m_world.service->SetRenderState(RENDER_STATE_DESTBLEND, 3);
 
     for (int faceIndex = 0; faceIndex < 5; ++faceIndex)
     {
@@ -22,7 +22,7 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
 
     m_world.service->DrawProjectedTriangles((dword)&m_world.faces[0], m_world.texture);
     m_world.service->DrawProjectedTriangles((dword)&m_world.faces[2], m_world.texture);
-    m_world.service->SetRenderState(0x1B, 0);
+    m_world.service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
 
     if (m_world.fadeTimer >= 1500.0f)
     {

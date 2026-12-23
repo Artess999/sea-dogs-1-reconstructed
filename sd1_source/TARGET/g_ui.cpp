@@ -91,13 +91,13 @@ long TARGET::Realize(dword delta, long viewIndex)
     if (m_panelTimer > 0 && m_showFlag)
     {
         dword previousState;
-        int stateWasSet = (int)m_service->GetRenderState(0x11, (dword)&previousState);
-        m_service->SetRenderState(0x11, 1);
+        int stateWasSet = (int)m_service->GetRenderState(RENDER_STATE_TEXTUREMAG, (dword)&previousState);
+        m_service->SetRenderState(RENDER_STATE_TEXTUREMAG, 1);
         m_leftPanel.Draw();
         m_rightPanel.Draw();
         m_centerPanel.Draw();
         if (!stateWasSet)
-            m_service->SetRenderState(0x11, previousState);
+            m_service->SetRenderState(RENDER_STATE_TEXTUREMAG, previousState);
 
         int size[2];
         m_api->GetScreenSize(size);
@@ -142,16 +142,16 @@ long TARGET::Realize(dword delta, long viewIndex)
     {
         UpdateGeometry();
 
-        m_service->SetRenderState(0x0F, 0);
-        m_service->SetRenderState(0x1B, 1);
-        m_service->SetRenderState(0x13, 1);
-        m_service->SetRenderState(0x14, 3);
+        m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+        m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+        m_service->SetRenderState(RENDER_STATE_SRCBLEND, 1);
+        m_service->SetRenderState(RENDER_STATE_DESTBLEND, 3);
         m_service->SetRenderState(3, 3);
 
         for (int faceIndex = 0; faceIndex < 4; ++faceIndex)
             m_service->DrawProjectedTriangles((dword)&Default.m_faces[faceIndex * 4], g_textureFill);
 
-        m_service->SetRenderState(0x1B, 0);
+        m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
         m_service->SetRenderState(3, 1);
 
         int size[2];

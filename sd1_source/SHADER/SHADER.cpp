@@ -108,9 +108,9 @@ long SHADER::Realize(dword frameDelta, long)
     if (m_currentFrame < m_endFrame)
     {
         m_render->SetRenderState(15, 0);
-        m_render->SetRenderState(0x1B, 1);
-        m_render->SetRenderState(0x13, 1);
-        m_render->SetRenderState(0x14, 3);
+        m_render->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+        m_render->SetRenderState(RENDER_STATE_SRCBLEND, 1);
+        m_render->SetRenderState(RENDER_STATE_DESTBLEND, 3);
 
         long currentFrame = (long)m_currentFrame;
         float endFrame = (float)m_endFrame;
@@ -146,7 +146,7 @@ long SHADER::Realize(dword frameDelta, long)
 
         m_render->DrawProjectedTriangles((dword)g_face, g_texture);
         m_render->DrawProjectedTriangles((dword)&g_face[2], g_texture);
-        m_render->SetRenderState(0x1B, 0);
+        m_render->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
         return 0;
     }
 

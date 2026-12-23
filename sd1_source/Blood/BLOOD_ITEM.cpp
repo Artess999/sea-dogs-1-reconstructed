@@ -79,13 +79,13 @@ void BLOOD_ITEM::Update(SERVICE *service, dword delta)
             m_vertex[vertexIndex].color = (dword)((shade << 16) | (shade << 8) | shade);
         }
 
-        service->SetRenderState(0x0E, 0);
-        service->SetRenderState(0x0F, 0);
-        service->SetRenderState(0x1B, 1);
-        service->SetRenderState(0x13, 2);
-        service->SetRenderState(0x14, 2);
+        service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
+        service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+        service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+        service->SetRenderState(RENDER_STATE_SRCBLEND, 2);
+        service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
         service->DrawSpriteQuads(0, (dword)s_texture, 1, 1, 32, (dword)&m_vertex[0]);
-        service->SetRenderState(0x1B, 0);
-        service->SetRenderState(0x0E, 1);
+        service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+        service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
     }
 }

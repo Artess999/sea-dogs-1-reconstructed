@@ -191,28 +191,28 @@ void WS_LIST::Draw()
             UpdateSelectedFace(m_selected - m_first);
 
             dword old;
-            dword state = m_service->GetRenderState(0x17, (dword)&old);
-            m_service->SetRenderState(0x17, 8);
+            dword state = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&old);
+            m_service->SetRenderState(RENDER_STATE_ZFUNC, 8);
 
             m_service->DrawProjectedTriangles((dword)&m_faceSelected[0], m_texGray);
             m_service->DrawProjectedTriangles((dword)&m_faceSelected[3], m_texGray);
 
             if (!state)
-                m_service->SetRenderState(0x17, old);
+                m_service->SetRenderState(RENDER_STATE_ZFUNC, old);
 
             m_api->DrawFontText(m_font, &rect, m_items[i], 0);
         }
         else if (i == m_hover)
         {
             dword old;
-            dword state = m_service->GetRenderState(0x17, (dword)&old);
-            m_service->SetRenderState(0x17, 8);
+            dword state = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&old);
+            m_service->SetRenderState(RENDER_STATE_ZFUNC, 8);
 
             m_service->DrawProjectedTriangles((dword)&m_faceNormal[0], m_texNormal);
             m_service->DrawProjectedTriangles((dword)&m_faceNormal[3], m_texNormal);
 
             if (!state)
-                m_service->SetRenderState(0x17, old);
+                m_service->SetRenderState(RENDER_STATE_ZFUNC, old);
 
             m_api->DrawFontText(m_font, &rect, m_items[i], 0);
         }
@@ -301,8 +301,8 @@ void WS_LIST::LayoutArrows()
 void WS_LIST::DrawArrows()
 {
     dword old;
-    dword state = m_service->GetRenderState(0x17, (dword)&old);
-    m_service->SetRenderState(0x17, 8);
+    dword state = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&old);
+    m_service->SetRenderState(RENDER_STATE_ZFUNC, 8);
 
     if (m_first > 0)
     {
@@ -317,7 +317,7 @@ void WS_LIST::DrawArrows()
     }
 
     if (!state)
-        m_service->SetRenderState(0x17, old);
+        m_service->SetRenderState(RENDER_STATE_ZFUNC, old);
 }
 
 long WS_LIST::Realize(dword delta, long b)

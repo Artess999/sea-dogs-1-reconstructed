@@ -320,23 +320,23 @@ long BALLISTIC::Realize(dword, long)
     {
         if (!m_specialShot)
         {
-            m_service->SetRenderState(0x0F, 1);
-            m_service->SetRenderState(0x1B, 0);
+            m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 1);
+            m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
         }
         else
         {
-            m_service->SetRenderState(0x0F, 0);
-            m_service->SetRenderState(0x1B, 1);
-            m_service->SetRenderState(0x13, 2);
-            m_service->SetRenderState(0x14, 4);
+            m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+            m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+            m_service->SetRenderState(RENDER_STATE_SRCBLEND, 2);
+            m_service->SetRenderState(RENDER_STATE_DESTBLEND, 4);
         }
-        m_service->SetRenderState(0x0E, 0);
-        m_service->SetRenderState(0x07, 1);
+        m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
+        m_service->SetRenderState(RENDER_STATE_ZENABLE, 1);
         m_service->DrawGridSprite(m_value[0], m_value[1], m_value[2], 0.015f, m_spriteTexture, 1.0f, 1, 1, 0);
-        m_service->SetRenderState(0x0F, 0);
-        m_service->SetRenderState(0x1B, 0);
-        m_service->SetRenderState(0x0E, 1);
-        m_service->SetRenderState(0x07, 1);
+        m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+        m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+        m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
+        m_service->SetRenderState(RENDER_STATE_ZENABLE, 1);
     }
 
     if (m_drawKnippel)
@@ -344,12 +344,12 @@ long BALLISTIC::Realize(dword, long)
 
     if (m_drawTrail)
     {
-        m_service->SetRenderState(0x0F, 0);
-        m_service->SetRenderState(0x1B, 1);
-        m_service->SetRenderState(0x13, 5);
-        m_service->SetRenderState(0x14, 2);
-        m_service->SetRenderState(0x0E, 0);
-        m_service->SetRenderState(0x07, 1);
+        m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+        m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+        m_service->SetRenderState(RENDER_STATE_SRCBLEND, 5);
+        m_service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+        m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
+        m_service->SetRenderState(RENDER_STATE_ZENABLE, 1);
 
         float alpha = 0.028f;
         for (int i = 0; i < 4; ++i)
@@ -360,27 +360,27 @@ long BALLISTIC::Realize(dword, long)
             alpha -= 0.0056000003f;
         }
 
-        m_service->SetRenderState(0x1B, 0);
-        m_service->SetRenderState(0x0E, 1);
-        m_service->SetRenderState(0x07, 1);
+        m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+        m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
+        m_service->SetRenderState(RENDER_STATE_ZENABLE, 1);
     }
 
     if (m_drawCloud)
     {
         if (!m_specialShot)
         {
-            m_service->SetRenderState(0x0F, 1);
-            m_service->SetRenderState(0x1B, 0);
+            m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 1);
+            m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
         }
         else
         {
-            m_service->SetRenderState(0x0F, 0);
-            m_service->SetRenderState(0x1B, 1);
-            m_service->SetRenderState(0x13, 2);
-            m_service->SetRenderState(0x14, 4);
+            m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+            m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+            m_service->SetRenderState(RENDER_STATE_SRCBLEND, 2);
+            m_service->SetRenderState(RENDER_STATE_DESTBLEND, 4);
         }
-        m_service->SetRenderState(0x0E, 0);
-        m_service->SetRenderState(0x07, 1);
+        m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
+        m_service->SetRenderState(RENDER_STATE_ZENABLE, 1);
 
         for (int i = 0; i < 4; ++i)
         {
@@ -389,10 +389,10 @@ long BALLISTIC::Realize(dword, long)
                                       m_value[2] + record->pos[2], 0.03f, m_effectTexture, 1.0f, 1, 1, 0);
         }
 
-        m_service->SetRenderState(0x0F, 0);
-        m_service->SetRenderState(0x1B, 0);
-        m_service->SetRenderState(0x0E, 1);
-        m_service->SetRenderState(0x07, 1);
+        m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+        m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+        m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
+        m_service->SetRenderState(RENDER_STATE_ZENABLE, 1);
     }
 
     return 0;

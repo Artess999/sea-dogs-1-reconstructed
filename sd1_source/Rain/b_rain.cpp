@@ -79,11 +79,11 @@ long RAIN::Realize(dword, long)
 
     DrawDrops();
 
-    m_service->SetRenderState(0x0F, 1);
-    m_service->SetRenderState(0x1B, 1);
-    m_service->SetRenderState(0x13, 2);
-    m_service->SetRenderState(0x14, 2);
-    m_service->SetRenderState(0x0E, 0);
+    m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_SRCBLEND, 2);
+    m_service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+    m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
 
     for (int splashIndex = 0; splashIndex < m_splashCount; ++splashIndex)
     {
@@ -94,8 +94,8 @@ long RAIN::Realize(dword, long)
         m_service->DrawGridSprite(pos.x, pos.y + 0.01, pos.z, 0.015f, (dword)m_splashTexture, 0.0f, 4, 4, splashFrame);
     }
 
-    m_service->SetRenderState(0x1B, 0);
-    m_service->SetRenderState(0x0E, 1);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+    m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
     return 1;
 }
 
@@ -202,13 +202,13 @@ void RAIN::DrawDrops()
     mesh.m_vertexCount = m_dropCount * 8;
     mesh.m_triangleCount = m_dropCount * 4;
 
-    m_service->SetRenderState(0x0F, 1);
-    m_service->SetRenderState(0x1B, 1);
-    m_service->SetRenderState(0x13, 2);
-    m_service->SetRenderState(0x14, 2);
+    m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_SRCBLEND, 2);
+    m_service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
     m_service->DrawMesh((dword)&mesh);
-    m_service->SetRenderState(0x1B, 0);
-    m_service->SetRenderState(0x0E, 1);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+    m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
 }
 
 dword RAIN::Execute(dword delta)

@@ -146,16 +146,16 @@ long TORNADO::Realize(dword, long)
 {
 
     m_renderer->ApplyTransform((dword)m_matrix);
-    m_renderer->SetRenderState(0x16, 1);
-    m_renderer->SetRenderState(0x0E, 0);
-    m_renderer->SetRenderState(0x1B, 1);
-    m_renderer->SetRenderState(0x13, 2);
-    m_renderer->SetRenderState(0x14, 2);
+    m_renderer->SetRenderState(RENDER_STATE_CULLMODE, 1);
+    m_renderer->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
+    m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_renderer->SetRenderState(RENDER_STATE_SRCBLEND, 2);
+    m_renderer->SetRenderState(RENDER_STATE_DESTBLEND, 2);
     m_renderer->DrawMesh((dword)&m_smoke->m_mesh);
     m_renderer->DrawSpriteQuads(0, (dword)g_smokeTex, 4, 4, m_particles.m_vertexCount, (dword)m_particles.m_vertices);
-    m_renderer->SetRenderState(0x1B, 0);
-    m_renderer->SetRenderState(0x16, 3);
-    m_renderer->SetRenderState(0x0E, 1);
+    m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+    m_renderer->SetRenderState(RENDER_STATE_CULLMODE, 3);
+    m_renderer->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
 
     return 0;
 }

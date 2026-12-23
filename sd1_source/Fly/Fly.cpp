@@ -91,18 +91,18 @@ long FLY::Realize(dword, long)
     if (!m_count || !m_drawAllowed)
         return -1;
 
-    m_service->SetRenderState(0x0F, 0);
-    m_service->SetRenderState(0x1B, 1);
-    m_service->SetRenderState(0x13, 0x0A);
-    m_service->SetRenderState(0x14, 2);
-    m_service->SetRenderState(0x0E, 0);
+    m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_SRCBLEND, 0x0A);
+    m_service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+    m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
 
     for (dword particleIndex = 0; particleIndex < 32; ++particleIndex)
         m_service->DrawGridSprite(m_particles[particleIndex].x, m_particles[particleIndex].y,
                                   m_particles[particleIndex].z, 0.02f, (dword)m_texture, 1.0f, 1, 1, 0);
 
-    m_service->SetRenderState(0x0E, 1);
-    m_service->SetRenderState(0x1B, 0);
+    m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
     return 1;
 }
 

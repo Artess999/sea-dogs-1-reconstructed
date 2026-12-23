@@ -131,11 +131,11 @@ void CBOARDING_HUD::SetPosition(float x, float y)
 
 void CBOARDING_HUD::Draw()
 {
-    m_service->SetRenderState(0x16, 1);
+    m_service->SetRenderState(RENDER_STATE_CULLMODE, 1);
     m_service->SetRenderState(7, 0);
-    m_service->SetRenderState(0x0E, 0);
-    m_service->SetRenderState(0x1B, 0);
-    m_service->SetRenderState(0x0F, 0);
+    m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+    m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
     m_service->DrawProjectedTriangles((dword)&m_shadowFaces[0], (dword)-1);
     m_service->DrawProjectedTriangles((dword)&m_shadowFaces[1], (dword)-1);
     m_service->DrawProjectedTriangles((dword)&m_healthFaces[0], m_texMask);
@@ -147,17 +147,17 @@ void CBOARDING_HUD::Draw()
 
     if (m_alpha != 0.0f)
     {
-        m_service->SetRenderState(0x1B, 1);
-        m_service->SetRenderState(0x13, 5);
-        m_service->SetRenderState(0x14, 6);
+        m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+        m_service->SetRenderState(RENDER_STATE_SRCBLEND, 5);
+        m_service->SetRenderState(RENDER_STATE_DESTBLEND, 6);
         m_service->DrawProjectedTriangles((dword)&m_energyFaces[0], m_texEnergy);
         m_service->DrawProjectedTriangles((dword)&m_energyFaces[1], m_texEnergy);
-        m_service->SetRenderState(0x1B, 0);
+        m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
     }
 
-    m_service->SetRenderState(0x0E, 1);
+    m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
     m_service->SetRenderState(7, 1);
-    m_service->SetRenderState(0x16, 3);
+    m_service->SetRenderState(RENDER_STATE_CULLMODE, 3);
 
     m_api->SetFontClipRect(m_maxCrewRect, 0);
     m_api->DrawFontText(m_font, &m_maxCrewRect, m_maxCrewText, 0);

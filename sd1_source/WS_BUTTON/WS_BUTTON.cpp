@@ -219,8 +219,8 @@ long WS_BUTTON::Realize(dword a, long b)
         box.top = r.top - 1.0f;
         box.bottom = (float)g_widget->fontHeight + box.top + 1.0f;
 
-        dword state = m_service->GetRenderState(0x17, (dword)&old);
-        m_service->SetRenderState(0x17, 8);
+        dword state = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&old);
+        m_service->SetRenderState(RENDER_STATE_ZFUNC, 8);
 
         WS_BOX faces;
         SetBox(box, &faces);
@@ -229,7 +229,7 @@ long WS_BUTTON::Realize(dword a, long b)
         m_service->DrawProjectedTriangles((dword)&faces.face[3], m_texture);
 
         if (!state)
-            m_service->SetRenderState(0x17, old);
+            m_service->SetRenderState(RENDER_STATE_ZFUNC, old);
     }
 
     long width = (long)m_api->MeasureText(0, m_data);
