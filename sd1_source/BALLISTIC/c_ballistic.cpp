@@ -76,21 +76,29 @@ dword BALLISTIC::ProcessMessage(LPBYTE pData)
         return 0;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    BALLISTIC_MESSAGE_CURSOR cursor;
+    cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
-    if (head.type == 0x0E)
+    if (head.type != 0x0E)
     {
-        BALLISTIC_MESSAGE_CURSOR cursor;
-        cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
+        if (head.type == 0xBABA)
+        {
+            m_projectileKind = *cursor.words;
+            return 1;
+        }
+    }
+    else
+    {
         m_traceFilter = *cursor.words++;
+        m_flightTime = 0;
         memcpy(m_value, cursor.words, 5 * sizeof(float));
         cursor.words += 5;
 
         float power = *cursor.floats++;
         m_damage = *cursor.floats;
-        m_flightTime = 0.0f;
 
-        long coordHandle = m_api->FindEntityByName((char *)"coordinator", (char *)"coordinator");
         COORDINATOR_API *coord = 0;
+        long coordHandle = m_api->FindEntityByName("coordinator", "coordinator");
         if (coordHandle >= 0)
             coord = (COORDINATOR_API *)m_api->GetEntity(coordHandle);
 
@@ -148,14 +156,10 @@ dword BALLISTIC::ProcessMessage(LPBYTE pData)
         float pitchSinCos = m_verticalSpeed * m_horizontalSpeed;
         float halfGravity = -m_halfGravity;
         float speedSquared = power * power;
-        float heightTerm = halfGravity * m_startY;
-        heightTerm = heightTerm * m_horizontalSpeed;
-        heightTerm = heightTerm * m_horizontalSpeed;
-        heightTerm = heightTerm * 4.0f;
-        heightTerm = heightTerm / speedSquared;
-        m_maxRange = (float)((sqrt(heightTerm + pitchSinCos * pitchSinCos) + pitchSinCos)
-                             / ((halfGravity + halfGravity) / speedSquared));
-
+        float pitchSinCos2 = m_verticalSpeed * m_horizontalSpeed;
+        float root = (float)sqrt((halfGravity * m_startY) * m_horizontalSpeed * m_horizontalSpeed * 4.0f / speedSquared
+                                 + pitchSinCos * pitchSinCos);
+        m_maxRange = (root + pitchSinCos2) / ((halfGravity + halfGravity) / speedSquared);
         m_horizontalSpeed = power * m_horizontalSpeed;
         m_verticalSpeed = power * m_verticalSpeed;
 
@@ -163,29 +167,29 @@ dword BALLISTIC::ProcessMessage(LPBYTE pData)
         {
             case 0:
                 m_drawSprite = 1;
-                if (m_specialShot)
+                if (!m_specialShot)
                 {
-                    m_spriteTexture = g_textures[1];
-                    m_specialShot = 1;
-                    m_damage *= 100.0f;
+                    m_spriteTexture = g_textures[0];
                 }
                 else
                 {
-                    m_spriteTexture = g_textures[0];
+                    m_damage *= 100.0f;
+                    m_spriteTexture = g_textures[1];
+                    m_specialShot = 1;
                 }
                 m_handle = -1;
                 break;
             case 1:
                 m_drawCloud = 1;
-                if (m_specialShot)
+                if (!m_specialShot)
                 {
-                    m_effectTexture = g_textures[3];
-                    m_specialShot = 1;
-                    m_damage *= 100.0f;
+                    m_effectTexture = g_textures[2];
                 }
                 else
                 {
-                    m_effectTexture = g_textures[2];
+                    m_damage *= 100.0f;
+                    m_effectTexture = g_textures[3];
+                    m_specialShot = 1;
                 }
                 m_handle = -1;
                 break;
@@ -196,15 +200,15 @@ dword BALLISTIC::ProcessMessage(LPBYTE pData)
             case 3:
                 m_drawSprite = 1;
                 m_drawTrail = 1;
-                if (m_specialShot)
+                if (!m_specialShot)
+                {
+                    m_spriteTexture = g_textures[0];
+                }
+                else
                 {
                     m_damage *= 100.0f;
                     m_spriteTexture = m_service->LoadTextureResource((dword) "bl_plsm.tf");
                     m_specialShot = 1;
-                }
-                else
-                {
-                    m_spriteTexture = g_textures[0];
                 }
                 m_effectTexture = g_textures[5];
                 m_handle = -1;
@@ -225,15 +229,7 @@ dword BALLISTIC::ProcessMessage(LPBYTE pData)
         }
 
         m_active = 1;
-        return 1;
     }
-
-    if (head.type == 0xBABA)
-    {
-        m_projectileKind = ((MESSAGE_CURSOR *)pData)->payload.word.word0;
-        return 1;
-    }
-
     return 1;
 }
 

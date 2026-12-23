@@ -1,32 +1,32 @@
 # BALLISTIC - cannonball projectile entity
 
-Status: **IN PROGRESS** (2026-12-23). First pass done: **24/24** catalogued
-module bodies implemented and matched, `datacmp` 2 variables / 0 issues
-(`g_textures`, `g_resource` both MATCH), `verexp` empty, all four vtables
-100%, Rich `LIB-DIFF` (five module objects match), PE audit clean in the module
-range. Twenty-three rows are exact (plus the four vtables); the one open row is
-the compiler stack/scheduling/register tie-break in
-`BALLISTIC::ProcessMessage` (65.81), with every reference call, field store,
-constant and branch present. `BALLISTIC::Execute`, `BALLISTIC::Realize` and
-`BALLISTIC_CLOUD::BALLISTIC_CLOUD` are exact (100.00). `BALLISTIC::Execute`
-uses the shared `CVECTOR` operators for the position/collision/normal vectors,
-`out = normal` for the trace output update, and a direct `m_maxRange` numerator
-in the range clamp.
+Status: **IN PROGRESS** (2026-12-23). **24/24** catalogued module bodies
+implemented and matched, `datacmp` 2 variables / 0 issues (`g_textures`,
+`g_resource` both MATCH), `verexp` empty, all four vtables 100%, Rich
+`LIB-DIFF` (five module objects match), PE audit clean in the module range.
+Twenty-three function rows are exact in function order and bytes (plus the four
+vtables); the one open row is a three-instruction scheduler tie-break in
+`BALLISTIC::ProcessMessage` (98.91), with every reference instruction, call,
+field store, constant and branch present. `BALLISTIC::Execute`,
+`BALLISTIC::Realize` and `BALLISTIC_CLOUD::BALLISTIC_CLOUD` are exact
+(100.00). `BALLISTIC::Execute` uses the shared `CVECTOR` operators for the
+position/collision/normal vectors, `out = normal` for the trace output update,
+and a direct `m_maxRange` numerator in the range clamp.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.58%**, Progress **98.58%**, Implemented 24/24 (raw sum 23.658135, effective sum 23.658135; 1 row below 100) |
+| `reccmp --nolib` | Accuracy **99.95%**, Progress **99.95%**, Implemented 24/24 (raw sum 23.989130, effective sum 23.989130; 1 row below 100) |
 | `datacmp --all` | 2 variables, 0 issues (`g_textures` MATCH, `g_resource` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% (`0x10007098`, `0x100070c4`, `0x100070e8`, `0x100070fc`) |
-| `.text` | ref `0x578c`, accepted/analysis `0x5730` (0x5c short; accepted and analysis equal) |
+| `.text` | ref `0x578c`, accepted/analysis `0x5770` (0x1c short; accepted and analysis equal) |
 | `.rdata` | ref `0x8e2`, accepted `0x8e2` (same size), analysis `0x902` (debug-directory shift) |
 | `.data` | ref `0xdf8`, accepted/analysis `0xdc0` (0x38 short; module string block matches bytes and order) |
-| `.reloc` | ref `0x676`, ours `0x62c` (0x4a short) |
+| `.reloc` | ref `0x676`, ours `0x62e` (0x48 short) |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **five** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` 12.00.8168, `C1`/`C1XX` 12.00.8472, `C2` 12.00.8447, `LINK` 6.00.8447; target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; Rich `LIB-DIFF` |
-| analysis parity | `.text` `0x56e0` on both accepted and analysis builds |
+| analysis parity | `.text` `0x5770` on both accepted and analysis builds |
 | structure audit | only span in module range `0x10001000..0x1000215f` is `0x100018e9` 3 B `padding` (`8d 49 00`); no `code`/`unclassified` span in range, 0 strong structure-only starts; `blindspots`: `gap-unexplained` 2 (0 with non-padding bytes), 0 strong structure-only starts |
 
 ## Inventory
@@ -67,8 +67,8 @@ CRT markers.
 | 0x10001320 | 36 | atexit thunk: release `g_textures[4]` through `VAPI::v08`, reset `-1` | `$E2` (name-matched, no `SYMBOL`) | 100 |
 | 0x10001350 | 49 | `BALLISTIC` scalar deleting destructor - derived vptr, trail dtor, Entity vptr, delete | `??_GBALLISTIC@@UAEPAXI@Z` | 100 |
 | 0x10001390 | 282 | `BALLISTIC::Init` - context 2 service, six cached texture/gantel handles, flags | `?Init@BALLISTIC@@UAEKPAX@Z` | 100 |
-| 0x100014b0 | 1081 | `BALLISTIC::ProcessMessage` - type 0x0E payload, coordinator/ship queries, ballistic time, switch type | `?ProcessMessage@BALLISTIC@@UAEKPAUMESSAGE@@@Z` | 65.81 |
-| 0x10001900 | 961 | `BALLISTIC::Execute` - flight integration, trace, collision event/ground fountain, trail | `?Execute@BALLISTIC@@UAEKK@Z` | 71.78 |
+| 0x100014b0 | 1081 | `BALLISTIC::ProcessMessage` - type 0x0E payload, coordinator/ship queries, ballistic time, switch type | `?ProcessMessage@BALLISTIC@@UAEKPAUMESSAGE@@@Z` | 98.91 |
+| 0x10001900 | 961 | `BALLISTIC::Execute` - flight integration, trace, collision event/ground fountain, trail | `?Execute@BALLISTIC@@UAEKK@Z` | 100 |
 | 0x10001cd0 | 818 | `BALLISTIC::Realize` - sprite/trail/cloud draw batches and render states | `?Realize@BALLISTIC@@UAEJKJ@Z` | 100 |
 | 0x10002010 | 330 | `BALLISTIC_CLOUD::BALLISTIC_CLOUD` - 4 random cloud records (position + 3x3 matrix) | `??0BALLISTIC_CLOUD@@QAE@XZ` | 100 |
 
@@ -268,19 +268,21 @@ C2 12.00.8447, LINK 6.00.8447, RTM `VC98\LIB`, `/ML /GX-`; target flags
 
 ## Residues
 
-1. **`BALLISTIC::ProcessMessage` 65.81 (1081-byte reference body).** Every
-   statement, call, handler, field offset, global read, event format and switch
-   arm is present. The differences are compiler generation: our frame is
-   `0x10` against the reference `0x18` (fewer materialised local slots/stack
-   copies), the head/coordinator/ship/switch blocks use different register
-   roles and branch layout (`ebx=1` constant materialisation, inverted
-   `if (m_2B4)` branch polarity, direct register swap), and the x87 formula
-   keeps `v24/v37/v38` or the product order in different stack slots while
-   computing the same operations and operands. No reference call, store or
-   branch lacks a counterpart; this is a scheduling/register/stack-slot
-   residue, not missing behaviour.
-2. **Diagnostics outside acceptance.** `.text` is `0x5730` against reference
-   `0x578c` (0x5c short), `.reloc` `0x62c` against `0x676`, and `.data`
+1. **`BALLISTIC::ProcessMessage` 98.91 (1081-byte reference body).** Every
+   reference instruction, call, handler, field offset, global read, event
+   format, branch and switch arm is present, and the function/jump-table
+   layout matches the reference addresses. The only remaining difference is
+   the relative order of three independent instructions in the payload
+   extraction block (`0x1503..0x154c`): the reference schedules the
+   `m_flightTime = 0` store at `0x151c`, the power stack spill `[esp+0x2c]` at
+   `0x1534`, and the first `FindEntityByName` push at `0x153f` around
+   `add eax,0x14` / `rep movsd` / the vtable load; our compiler emits the same
+   three instructions at `0x151f`, `0x152e`, `0x153a` around the same
+   instructions. Moving the source statements, declarations and pointer forms
+   did not change the scheduler priority, and every other instruction matches
+   exactly; this is a pure VC6 scheduler tie-break, not missing behaviour.
+2. **Diagnostics outside acceptance.** `.text` is `0x5770` against reference
+   `0x578c` (0x1c short), `.reloc` `0x62e` against `0x676`, and `.data`
    `0xdc0` against `0xdf8`; `.rdata` accepted size matches (`0x8e2`). The
    `LIB-DIFF` Rich closure (missing product 12 build 7291 object and fewer CRT
    objects) is the usual library-closure residue; all five module objects
@@ -316,7 +318,7 @@ ProcessMessage jump table, not a body.
 The reference's discarded closure member(s) `__allmul` (`llmul.obj`), `__stricmp` (`stricmp.obj`) were missing from our
 `.text`. `tools/recon/targets.json` now passes the corresponding
 `/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
-changing module code. `.text` is now `0x5730` accepted/analysis vs ref
+changing module code. `.text` is now `0x5770` accepted/analysis vs ref
 `0x578c`; the missing-member scan reports no reference code member absent from
 ours; imports are unchanged.
 ICF folded survivor names shifted with the new library members; catalogue marker 0x10001070 `?ProcessMessage@Entity` -> `?LoadState@Entity`; reccmp row counts/accuracy and vtable match are restored.
