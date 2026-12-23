@@ -177,3 +177,7 @@ structure-only starts, 1 outside-IDA start (CRT, not game code).
 `0x10001000..0x10001946`; all unexplained spans and the one outside-IDA start
 are CRT code above `0x10003907`. All 17 module bodies carry markers on their
 real starts.
+
+- All vector fields and locals use the original common `CVECTOR`
+  (`COMMON_H/cvector.h`); `SetAllValues` takes float parameters with direct
+  `x/y/z` stores and `SetValue` indexes `v[3]`.
