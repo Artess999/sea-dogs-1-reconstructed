@@ -648,21 +648,21 @@ void DAMAGE::RestoreStain(long geoID, dword state)
     }
 }
 
-static __inline DAMAGE_VEC3 MakeEdge(TSET_VERTEX *to, TSET_VERTEX *from)
+static __inline CVECTOR MakeEdge(TSET_VERTEX *to, TSET_VERTEX *from)
 {
-    return DAMAGE_VEC3(to->x - from->x, to->y - from->y, to->z - from->z);
+    return CVECTOR(to->x - from->x, to->y - from->y, to->z - from->z);
 }
 
-static __inline DAMAGE_VEC3 MakeCross(DAMAGE_VEC3 &x, DAMAGE_VEC3 &y)
+static __inline CVECTOR MakeCross(CVECTOR &x, CVECTOR &y)
 {
-    DAMAGE_VEC3 r;
+    CVECTOR r;
     r.x = x.y * y.z - x.z * y.y;
     r.y = x.z * y.x - x.x * y.z;
     r.z = x.x * y.y - x.y * y.x;
     return r;
 }
 
-static __inline void Normalize(DAMAGE_VEC3 &v)
+static __inline void Normalize(CVECTOR &v)
 {
     float len = (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
     float inv = 1.0f / len;
@@ -671,7 +671,7 @@ static __inline void Normalize(DAMAGE_VEC3 &v)
     v.z *= inv;
 }
 
-static __inline void AddNormal(TSET_VERTEX *v, DAMAGE_VEC3 &n)
+static __inline void AddNormal(TSET_VERTEX *v, CVECTOR &n)
 {
     v->x += n.x;
     v->y += n.y;
@@ -682,8 +682,8 @@ void DAMAGE::MoveByNormal(UINT iTrg)
 {
     try
     {
-        DAMAGE_VEC3 a = MakeEdge(&m_vertices[3 * iTrg + 1], &m_vertices[3 * iTrg + 0]);
-        DAMAGE_VEC3 b = MakeEdge(&m_vertices[3 * iTrg + 2], &m_vertices[3 * iTrg + 0]);
+        CVECTOR a = MakeEdge(&m_vertices[3 * iTrg + 1], &m_vertices[3 * iTrg + 0]);
+        CVECTOR b = MakeEdge(&m_vertices[3 * iTrg + 2], &m_vertices[3 * iTrg + 0]);
         a = MakeCross(a, b);
         Normalize(a);
         a *= 0.0001f;

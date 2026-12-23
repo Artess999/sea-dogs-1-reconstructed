@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <stdlib.h>
 #include "d_types.h"
+#include "cvector.h"
 #include "face.h"
 #include "entity.h"
 #include "message.h"
@@ -28,52 +29,6 @@ struct TSET_VERTEX
     dword color;   // +0x20
     dword color2;  // +0x24
 };
-
-// Three-float helper for the vertex-normal computation. MakeVec3 returns the
-// vector by value, matching the reference copy construction.
-struct DAMAGE_VEC3
-{
-    union
-    {
-        struct
-        {
-            float x, y, z;
-        };
-
-        float v[3];
-    };
-
-    DAMAGE_VEC3()
-    {
-    }
-
-    DAMAGE_VEC3(float value)
-    {
-        x = value;
-        y = value;
-        z = value;
-    }
-
-    DAMAGE_VEC3(float xValue, float yValue, float zValue)
-    {
-        x = xValue;
-        y = yValue;
-        z = zValue;
-    }
-
-    inline DAMAGE_VEC3 &operator*=(float factor)
-    {
-        x *= factor;
-        y *= factor;
-        z *= factor;
-        return *this;
-    }
-};
-
-static inline DAMAGE_VEC3 MakeVec3(float x, float y, float z)
-{
-    return DAMAGE_VEC3(x, y, z);
-}
 
 // One entry of the lookup table at +0x904: three vertex indices and the
 // texture handle used for that group.

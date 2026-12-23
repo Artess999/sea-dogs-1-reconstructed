@@ -81,6 +81,14 @@ struct CVECTOR
         return *this;
     }
 
+    inline CVECTOR &operator*=(float factor)
+    {
+        x *= factor;
+        y *= factor;
+        z *= factor;
+        return *this;
+    }
+
     inline CVECTOR &operator/=(const CVECTOR &v)
     {
         x /= v.x;

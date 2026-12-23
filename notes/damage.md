@@ -127,9 +127,10 @@ Key layouts:
 - Shared `SERVICE` interface: +0x18 texture load, +0x1C model object, +0x34 submit
   render info, +0x54 segment lookup, +0x6C render state, +0x74 ramp owner,
   +0x8C matrix.
-- `DAMAGE_VEC3` (local helper in `DAMAGE.h`) is a 12-byte union of
-  `{float x,y,z}` and `float v[3]` with constructors and inline `operator *=`;
-  `MakeVec3(x,y,z)` returns it by value. It is used only by `MoveByNormal`.
+- `CVECTOR` (`COMMON_H/cvector.h`) is the shared 12-byte union of
+  `{float x,y,z}` and `float v[3]` with constructors and inline operators,
+  including the scalar `operator *=` used by `MoveByNormal`. The former local
+  `DAMAGE_VEC3` helper and `MakeVec3` wrapper are removed.
 - `DAMAGE_MESSAGE_CURSOR` replaces the old untyped payload/message structs:
   a union of `dword *words`, `float *floats` and `byte *bytes` over the
   type-25 payload starting at `message->reserved` (+0x10).
@@ -204,8 +205,8 @@ Module data:
    Gram-Schmidt/progress formulas, `MoveByNormal`, state write and counter
    updates match.
 6. **`DAMAGE::MoveByNormal` 100.00 (resolved, was 33.33).** Reworked to the
-   clean inline helper form: `MakeEdge` returns a `DAMAGE_VEC3` difference for
-   two vertices, `MakeCross` fills a local `DAMAGE_VEC3 r` component-by-
+   clean inline helper form: `MakeEdge` returns a `CVECTOR` difference for
+   two vertices, `MakeCross` fills a local `CVECTOR r` component-by-
    component (which gives the reference's left-to-right cross evaluation and
    register copy chain), `Normalize` scales by `1.0f / len` via a local `inv`,
    and `AddNormal` adds the resulting vector to a `TSET_VERTEX`. This matches
@@ -263,3 +264,8 @@ no missing body; review list is exactly the 9 library markers above.
 - `g_log` is at `0x1000a810` vs reference `0x1000a820` (`0x10` CRT/BSS
   placement); it matches by name/bytes. `plan.md` and `docs/INDEX.md` carry
   the updated current numbers.
+
+- The normal-computation helpers and locals use the original common `CVECTOR`
+  (`COMMON_H/cvector.h`); `MakeEdge`/`MakeCross` return and store `CVECTOR`,
+  `MakeVec3` returns `CVECTOR`, and `MoveByNormal` scales in place with the
+  shared scalar `operator*=`.
