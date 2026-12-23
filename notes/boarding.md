@@ -8,7 +8,7 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **92.50% Accuracy / 92.50% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| reccmp (`--nolib`) | **92.73% Accuracy / 92.73% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
 | `.text` | `0xd96a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **129 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
@@ -27,6 +27,15 @@ body). The target remains IN PROGRESS in `plan.md`.
 
 ### Second-pass changes
 
+- `CBoarding::LoadDecoration` (`0x10003c80`) is now 100%: its locals follow
+  the `/Od` name-hash frame order (`nationName`, `bName` -> `endName`,
+  `entityPtr`, second-block `field`/`rec`), `idf.Close()` belongs inside the
+  successful `Open` branch, the "none" tests use the reference 4-byte tag
+  compare, `m_fort` drives the Kayuta fallback (`if (!m_fort)`), and the
+  trailing returns after the catch throws reproduce the two extra reference
+  return-temp frame slots. The reference `0x10007b80` CRT alias is catalogued
+  by our PDB survivor name `__chkstk` (the same `CHKSTK.OBJ` address also
+  exports `__alloca_probe`), closing the call-target comparison.
 - `CBoarding::ProcessMessage(LPBYTE data)` (`0x100026f0`) is now 100%: the
   `/Od` block-scope name-hash order places `head` (bucket 2) before
   `initialized` (bucket 3), the shared `return 0` block follows the main
@@ -243,7 +252,7 @@ Current lowest rows after the second pass:
   66.67%, `PLAYER::GetStat` 67.65%, `CBOARDING_HUD::SetPower` 68.53%,
   `CBOARDING_CAMERA::UpdateOrbit` 69.09%, `PLAYER::CalcLevel` 70.00%,
   `CBOARDING_CAMERA::Update` 70.79%, `CBoarding::LoadMan` 71.27%,
-  `CBOARDING_HUD::Setup` 73.63%, `CBoarding::LoadDecoration` 73.84%,
+  `CBOARDING_HUD::Setup` 73.63%,
   `CBOARDING_ACTOR::StartAction` 74.40%, `CBoarding::EndBoarding` 74.55%:
   register/local/branch-layout
   tie-breaks; no missing bodies or handlers.
@@ -268,7 +277,7 @@ Current lowest rows after the second pass:
   reference `mov eax, edi; sub eax, 2; jnz` instead of a `cmp`),
   `CBOARDING_ACTOR::OnKeyUp`, `CBOARDING_PLAYER::OnKeyUp`,
   `CBOARDING_HUD::SetAlpha`,
-  `CBoarding::PlayMovie`, `LoadActions`,
+  `CBoarding::LoadDecoration`, `CBoarding::PlayMovie`, `LoadActions`,
   base `Init`/`ProcessMessage` stubs, `Release`, `OnInvoke`, `IsFort`, hook
   ctor/v0, HUD ctor/dtor, `OnActorEvent`, `OnActorSide`, `AdjustWeights`,
   `ClampWeights`, `CBOARDING_FIGHTER::OnHit`, `CBOARDING_ACTOR::OnHit`,

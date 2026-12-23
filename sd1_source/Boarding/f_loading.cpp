@@ -140,7 +140,7 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
         CBOARDING_IDF idf;
         char *nationName = 0;
         char *bName = 0;
-        char *eName = 0;
+        char *endName = 0;
         if (RealPlayer->m_profile.m_location.m_type == 8)
         {
             switch (RivalPlayer->m_profile.m_nation)
@@ -148,22 +148,22 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
                 case 0:
                     nationName = g_strEngland;
                     bName = g_strFortBeginEnglishActionRecordKey;
-                    eName = g_strFortEndEnglishActionRecordKey;
+                    endName = g_strFortEndEnglishActionRecordKey;
                     break;
                 case 1:
                     nationName = g_strPirate;
                     bName = g_strFortBeginPirateActionRecordKey;
-                    eName = g_strFortEndPirateActionRecordKey;
+                    endName = g_strFortEndPirateActionRecordKey;
                     break;
                 case 2:
                     nationName = g_strFrance;
                     bName = g_strFortBeginFrenchActionRecordKey;
-                    eName = g_strFortEndFrenchActionRecordKey;
+                    endName = g_strFortEndFrenchActionRecordKey;
                     break;
                 case 3:
                     nationName = g_strSpain;
                     bName = g_strFortBeginSpanishActionRecordKey;
-                    eName = g_strFortEndSpanishActionRecordKey;
+                    endName = g_strFortEndSpanishActionRecordKey;
                     break;
                 default:
                     nationName = g_strError;
@@ -174,12 +174,11 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
                 int rec = idf.FindName(RealPlayer->m_profile.m_location.m_name);
                 if (rec < 0)
                     rec = idf.FindName(g_strToAll);
-                const char *fieldValue = idf.FindField(rec, nationName);
-                nationName = (char *)fieldValue;
-                if (fieldValue && memcmp(fieldValue, "none", 4) == 0)
+                nationName = (char *)idf.FindField(rec, nationName);
+                if (nationName && *(const dword *)nationName == 0x656e6f6eUL)
                     nationName = 0;
+                idf.Close();
             }
-            idf.Close();
         }
         else
         {
@@ -187,19 +186,19 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
             {
                 case 0:
                     bName = g_strBeginEnglishActionRecordKey;
-                    eName = g_strEndEnglishActionRecordKey;
+                    endName = g_strEndEnglishActionRecordKey;
                     break;
                 case 1:
                     bName = g_strBeginPirateActionRecordKey;
-                    eName = g_strEndPirateActionRecordKey;
+                    endName = g_strEndPirateActionRecordKey;
                     break;
                 case 2:
                     bName = g_strBeginFrenchActionRecordKey;
-                    eName = g_strEndFrenchActionRecordKey;
+                    endName = g_strEndFrenchActionRecordKey;
                     break;
                 case 3:
                     bName = g_strBeginSpanishActionRecordKey;
-                    eName = g_strEndSpanishActionRecordKey;
+                    endName = g_strEndSpanishActionRecordKey;
                     break;
                 default:
                     break;
@@ -207,7 +206,7 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
         }
 
         m_fort = (nationName != 0);
-        if (!nationName)
+        if (!m_fort)
             nationName = g_strKayutaCff;
 
         m_modelId = (int)m_api->CreateEntityDefault(g_strModel, 0, 0);
@@ -216,13 +215,13 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
             return 0;
         }
 
-        BRD_ENTITY *ent = (BRD_ENTITY *)m_api->GetEntity(m_modelId);
-        if (ent)
-            ent->m_posY = ent->m_posY - 0.00100000005f;
+        BRD_ENTITY *entityPtr = (BRD_ENTITY *)m_api->GetEntity(m_modelId);
+        if (entityPtr)
+            entityPtr->m_posY = entityPtr->m_posY - 0.00100000005f;
 
-        int result = (int)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1A, m_modelId, m_id, g_strLs, 0,
-                                                        strlen(nationName) + 1, nationName);
-        if (result < 0)
+        if ((int)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1A, m_modelId, m_id, g_strLs, 0, strlen(nationName) + 1,
+                                               nationName)
+            < 0)
         {
             m_api->DeleteEntity(m_modelId);
             return 0;
@@ -232,7 +231,7 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
         pdef->m_leftPos[1] = 0.0f;
         pdef->m_leftPos[2] = 0.349999994f;
         pdef->m_leftRot[0] = 0.0f;
-        pdef->m_leftRot[1] = 3.1415925f;
+        pdef->m_leftRot[1] = 3.141592f;
         pdef->m_leftRot[2] = 0.0f;
         pdef->m_rightPos[0] = 0.0f;
         pdef->m_rightPos[1] = 0.0f;
@@ -246,13 +245,13 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
         if (idf.Open(g_strResourceWorldsBrdMovesIdf))
         {
             int rec = idf.FindName(bName);
-            const char *fieldValue = idf.FindField(rec, g_strClass);
-            if (fieldValue && memcmp(fieldValue, "none", 4) != 0)
-                strcpy(m_movieAction, fieldValue);
-            rec = idf.FindName(eName);
-            fieldValue = idf.FindField(rec, g_strClass_2);
-            if (fieldValue && memcmp(fieldValue, "none", 4) != 0)
-                strcpy(m_endAction, fieldValue);
+            const char *field = idf.FindField(rec, g_strClass);
+            if (field && *(const dword *)field != 0x656e6f6eUL)
+                strcpy(m_movieAction, field);
+            rec = idf.FindName(endName);
+            field = idf.FindField(rec, g_strClass_2);
+            if (field && *(const dword *)field != 0x656e6f6eUL)
+                strcpy(m_endAction, field);
         }
         return 1;
     }
@@ -263,6 +262,7 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
             void
                 *)"CBoarding::LoadDecoration(PLAYER * RealPlayer, PLAYER * RivalPlayer, BRD_PREDEF_MANS_POSITION * pdef)");
         throw 0;
+        return 0;
     }
     catch (...)
     {
@@ -270,6 +270,7 @@ byte CBoarding::LoadDecoration(PLAYER *RealPlayer, PLAYER *RivalPlayer, BRD_PRED
             void
                 *)"CBoarding::LoadDecoration(PLAYER * RealPlayer, PLAYER * RivalPlayer, BRD_PREDEF_MANS_POSITION * pdef)");
         throw;
+        return 0;
     }
 }
 

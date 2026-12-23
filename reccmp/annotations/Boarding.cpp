@@ -259,7 +259,7 @@
 // LIBRARY: Boarding 0x10007b66 SYMBOL
 // _fopen
 // LIBRARY: Boarding 0x10007b80 SYMBOL
-// __alloca_probe
+// __chkstk
 // LIBRARY: Boarding 0x10007baf SYMBOL
 // ??2@YAPAXI@Z
 // LIBRARY: Boarding 0x10007bc6 SYMBOL
