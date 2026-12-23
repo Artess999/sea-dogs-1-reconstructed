@@ -9,6 +9,19 @@
 #include "INTRODUCTION_NEW.h"
 #include "message_cursor.h"
 
+static __inline void InitFace(TEXTURED_FACE *face, dword color, float x, float y, float u, float v, float a, float b,
+                              dword back)
+{
+    face->x = x;
+    face->y = y;
+    face->u = u;
+    face->a = a;
+    face->b = b;
+    face->v = v;
+    face->color = color;
+    face->back = back;
+}
+
 __declspec(dllexport) Entity *CreateEntity(char *name)
 {
     return new INTRODUCTION;
@@ -48,32 +61,16 @@ dword INTRODUCTION::Init(void *api)
     m_surfaceA = (dword)-1;
     m_api->GetScreenSize(&m_size);
     INTRO_SIZE clientSize;
-    clientSize.width = 0;
-    clientSize.height = 0;
     m_api->GetScreenSize(&clientSize);
     m_texture = m_renderApi->LoadTextureResource((dword)g_strToolbarWhiteZapolnenieTf);
 
-    float w = (float)m_size.width;
-    float h = (float)m_size.height;
-    for (int i = 0; i < 5; ++i)
-    {
-        m_faces[i].x = 0;
-        m_faces[i].y = 0;
-        m_faces[i].u = 0;
-        m_faces[i].v = 0.5f;
-        m_faces[i].color = 0x00FFFFFF;
-        m_faces[i].back = 0xFF000000;
-        m_faces[i].a = 0;
-        m_faces[i].b = 0;
-    }
-    m_faces[1].x = w;
-    m_faces[2].x = w;
-    m_faces[2].y = h;
-    m_faces[3].y = h;
-    m_faces[4] = m_faces[0];
+    InitFace(&m_faces[0], 0x00FFFFFF, 0.0f, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0xFF000000);
+    InitFace(&m_faces[1], 0x00FFFFFF, (float)m_size.width, 0.0f, 0.0f, 0.5f, 0.0f, 0.0f, 0xFF000000);
+    InitFace(&m_faces[2], 0x00FFFFFF, (float)m_size.width, (float)m_size.height, 0.0f, 0.5f, 0.0f, 0.0f, 0xFF000000);
+    InitFace(&m_faces[3], 0x00FFFFFF, 0.0f, (float)m_size.height, 0.0f, 0.5f, 0.0f, 0.0f, 0xFF000000);
+    memcpy(&m_faces[4], &m_faces[0], sizeof(TEXTURED_FACE));
 
-    m_clientRect.left = 0;
-    m_clientRect.top = 0;
+    memset(&m_clientRect, 0, sizeof(m_clientRect));
     m_clientRect.right = clientSize.width;
     m_clientRect.bottom = clientSize.height;
     m_surfaceA = CreateManagedSurface(&m_clientRect);
@@ -91,8 +88,7 @@ dword INTRODUCTION::Init(void *api)
     m_data.CheckAll();
 
     INTRO_FONT *font = new INTRO_FONT(m_api, m_api2d);
-    if (font)
-        font->m_scale = m_scaleY;
+    font->m_scale = m_scaleY;
     m_font = font;
     m_api->SetupCursor(2, 0);
     m_dispatch->Send_Message(0x205, 5, 0, g_strSll, strlen(g_strMain_2) + 1, (dword)g_strMain, 2, 100);
@@ -100,14 +96,14 @@ dword INTRODUCTION::Init(void *api)
     m_wrapper = new INTRO_API2D_WRAPPER(m_api, 0);
     LoadConfig(-1);
 
-    m_fade = 1.0f;
-    m_state = 1;
-    m_baseAlpha = 1.2f;
     m_elapsed = 0.0f;
     m_fadeA = 0.0f;
     m_fadeB = 1.0f;
-    m_colA = 1.0f;
     m_colB = 0.0f;
+    m_colA = 1.0f;
+    m_state = 1;
+    m_fade = 1.0f;
+    m_baseAlpha = 1.2f;
     srand(GetTickCount());
     m_lastTime = GetTickCount();
     m_navId = m_api->FindEntityByName(g_strNavigator, 0);
