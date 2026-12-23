@@ -121,3 +121,6 @@ deleting destructors, `WATER_TRAIL::ProcessMessage` and all six vtables). Remain
 - Rebuild with `.\tools\recon\build.ps1 -Target WaterTrail` and measure
   with the venv `reccmp-reccmp.exe --target WaterTrail --nolib` commands;
   the VC6 build is serialized.
+
+- The coordinator color local in Realize is a `CVECTOR`
+  (`COMMON_H/cvector.h`) passed directly to GetVec3 and `.v` to the render helpers.

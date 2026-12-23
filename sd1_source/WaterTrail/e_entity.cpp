@@ -112,28 +112,28 @@ long WATER_TRAIL::Realize(dword delta, long viewIndex)
     if (!(distanceFactor < 80000.0f))
         return 0;
 
-    float color[3];
-    color[0] = 255.0f;
-    color[1] = 255.0f;
-    color[2] = 255.0f;
+    CVECTOR color;
+    color.x = 255.0f;
+    color.y = 255.0f;
+    color.z = 255.0f;
     if (m_coordinator)
     {
         (void)m_coordinator->GetFloat(3);
         m_coordinator->GetInt(0);
-        m_coordinator->GetVec3(2, (CVECTOR *)color);
+        m_coordinator->GetVec3(2, &color);
         float colorScale = m_coordinator->GetFloat(2) * 255.0f;
-        color[0] = colorScale * color[0];
-        color[1] = colorScale * color[1];
-        color[2] = colorScale * color[2];
-        color[0] += 10.0f;
-        color[1] += 10.0f;
-        color[2] += 10.0f;
-        if (color[0] > 255.0f)
-            color[0] = 255.0f;
-        if (color[1] > 255.0f)
-            color[1] = 255.0f;
-        if (color[2] > 255.0f)
-            color[2] = 255.0f;
+        color.x = colorScale * color.x;
+        color.y = colorScale * color.y;
+        color.z = colorScale * color.z;
+        color.x += 10.0f;
+        color.y += 10.0f;
+        color.z += 10.0f;
+        if (color.x > 255.0f)
+            color.x = 255.0f;
+        if (color.y > 255.0f)
+            color.y = 255.0f;
+        if (color.z > 255.0f)
+            color.z = 255.0f;
     }
 
     float alpha = 1.0f - distanceFactor * 0.0000125f;
@@ -145,9 +145,9 @@ long WATER_TRAIL::Realize(dword delta, long viewIndex)
     float scale = shipEntity->speed * 10.0f;
     if (scale > 1.0f)
         scale = 1.0f;
-    m_particles[0].Render(m_renderService, alpha, color);
+    m_particles[0].Render(m_renderService, alpha, color.v);
     if (enabled)
-        m_core.Render(m_renderService, scale * alpha, color);
+        m_core.Render(m_renderService, scale * alpha, color.v);
     m_renderService->SetRenderState(14, 1);
     m_renderService->SetRenderState(27, 0);
     m_renderService->SetRenderState(22, 3);
