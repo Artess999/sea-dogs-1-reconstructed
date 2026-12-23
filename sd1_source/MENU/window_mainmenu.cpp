@@ -62,6 +62,8 @@ MainMenuWindow::~MainMenuWindow()
 // ref 0x10004DA0 (slot 0)
 void MainMenuWindow::Create()
 {
+    char Buffer[256];
+
     m_ui2d = new Menu2D(g_vapi, 0);
     m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey(g_strMainMenu, g_strBackground_4), g_pathPrefix);
     m_offsetX = 0;
@@ -75,17 +77,16 @@ void MainMenuWindow::Create()
     g_api2d->ReleaseSprite(m_backgroundSurface);
     m_backgroundSurface = backgroundSurface;
 
-    char Buffer[256];
     int i = 0;
     MENU_UI_SLOT *title = &m_titles[0];
-    do
+    while (i < 0x40)
     {
         sprintf(Buffer, g_strTitleD_4, i);
         if (!ParseTextFormatSlot(g_strMainMenu_2, Buffer, m_backgroundSurface, title))
             break;
         ++i;
         ++title;
-    } while (i < 0x40);
+    }
 
     LoadLayoutRect(g_strMainMenu_3, g_strRamka_2, -1, 0, 0, m_backgroundSurface, 0);
 
