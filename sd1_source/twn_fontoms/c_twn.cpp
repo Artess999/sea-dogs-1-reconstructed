@@ -206,8 +206,13 @@ int TWN_FONTOMS::CheckMan()
 int TWN_FONTOMS::CheckTrace()
 {
     dword context[2];
-    context[0] = m_contextId;
     context[1] = (dword)-1;
+    context[0] = m_contextId;
+
+    int plusResult = 0;
+    int minusResult = 0;
+    int forwardResult = 0;
+    float outScalar;
 
     GAME_TARGET *target = m_target;
 
@@ -215,7 +220,8 @@ int TWN_FONTOMS::CheckTrace()
     m_tracePoints[0].y = 0.5f;
     m_tracePoints[0].z = target->m_z;
 
-    float plusAngle = target->m_angle + g_pi6F;
+    float plusAngle = target->m_angle;
+    plusAngle += g_pi6F;
     m_tracePoints[3].x = (float)(sin(plusAngle) * g_halfD + target->m_x);
     m_tracePoints[3].y = 0.5f;
     m_tracePoints[3].z = (float)(cos(plusAngle) * g_halfD + target->m_z);
@@ -229,27 +235,20 @@ int TWN_FONTOMS::CheckTrace()
     m_tracePoints[5].y = 0.5f;
     m_tracePoints[5].z = (float)(cos(target->m_angle) * g_traceRadius + target->m_z);
 
-    float outScalar;
-    int plusResult = 0;
-    int minusResult = 0;
-    int forwardResult = 0;
-
     if (m_meshService->TraceModel((dword)&m_tracePoints[0], (dword)&m_tracePoints[3], (dword)&outScalar,
                                   (dword)&outScalar, (dword)&outScalar, (dword)m_traceOut, 1, (dword)context)
         <= g_oneF)
         plusResult = 1;
 
-    minusResult = 1;
     if (m_meshService->TraceModel((dword)&m_tracePoints[0], (dword)&m_tracePoints[4], (dword)&outScalar,
                                   (dword)&outScalar, (dword)&outScalar, (dword)m_traceOut, 1, (dword)context)
-        > g_oneF)
-        minusResult = 0;
+        <= g_oneF)
+        minusResult = 1;
 
-    forwardResult = 1;
     if (m_meshService->TraceModel((dword)&m_tracePoints[0], (dword)&m_tracePoints[5], (dword)&outScalar,
                                   (dword)&outScalar, (dword)&outScalar, (dword)m_traceOut, 1, (dword)context)
-        > g_oneF)
-        forwardResult = 0;
+        <= g_oneF)
+        forwardResult = 1;
 
     return forwardResult + 2 * (minusResult + 2 * plusResult);
 }
