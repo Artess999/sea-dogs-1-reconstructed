@@ -293,6 +293,10 @@ dword RansackEntity::Execute(dword delta)
     return 1;
 }
 
+// The reference keeps a frame pointer for Realize (the original timing read
+// used inline rdtsc, which is omitted; see notes/ransack.md).
+#pragma optimize("y", off)
+
 // 0x10002DD0
 long RansackEntity::Realize(dword delta, long viewIndex)
 {
@@ -306,6 +310,8 @@ long RansackEntity::Realize(dword delta, long viewIndex)
     g_api2d->DrawSpriteBlend(0, (dword)-2, g_mainSurface, (RECT *)&g_screenLeft, (RECT *)&g_screenLeft, 0);
     return 1;
 }
+
+#pragma optimize("y", on)
 
 // 0x10002E50
 dword RansackEntity::ProcessMessage(LPBYTE pData)

@@ -1002,3 +1002,36 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `.text 0x1563a bytes on both sides`; reccmp reports
 `RansackTransfer::AdjustItem (0x10009dc0) is 100.00% similar to the
 original`, Accuracy **90.29%**, Progress **90.29%**, Implemented **196 / 196**.
+
+## RansackEntity::Realize functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x10002DD0` (121 bytes) and the reconstructed source are
+functionally identical: read the cursor (`RansackGetCursor`), return 0 when
+`g_targetShip` is null, return 0 when `g_api->GetCameraSlotByIndex(viewIndex)`
+succeeds, call `g_uiManager.UiUpdate()`, blit the main surface onto the screen
+rect through `g_api2d->DrawSpriteBlend(0, (dword)-2, g_mainSurface,
+(RECT *)&g_screenLeft, (RECT *)&g_screenLeft, 0)`, and return 1. The row is
+now **97.50%** (was 77.33%).
+
+The remaining differences were the frame pointer and an inline timing read:
+
+- The reference keeps an EBP frame even though RANSACK is built with `/Oy`.
+  Wrapping only this function in `#pragma optimize("y", off)` / `on` (the same
+  precedent as `TOWN::Realize`, `MenuEntity::Realize` and `SEA::Realize`)
+  reproduces the complete frame, branch and call shape.
+- After `RANSACK_UI_MANAGER::UiUpdate`, the reference runs `rdtsc` followed by
+  `mov [ebp+0xc], eax`. The source has no statement for it under the
+  no-inline-assembly/intrinsics rule, so the 2-instruction profiling read is
+  omitted and the row stays at 97.50% (all 39 other instructions match).
+
+Naming recheck: the canonical decorated symbol
+`?Realize@RansackEntity@@UAEJKJ@Z` confirms
+`long __thiscall RansackEntity::Realize(dword, long)`. No reference RANSACK DLL
+string contains `Realize`, `RansackEntity`, `delta` or `viewIndex`; the
+semantic parameter names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1563a bytes on both sides`; reccmp reports
+`RansackEntity::Realize (0x10002dd0) is 97.50% similar to the original`,
+Accuracy **90.39%**, Progress **90.39%**, Implemented **196 / 196**, datacmp
+710 variables / 0 issues.
