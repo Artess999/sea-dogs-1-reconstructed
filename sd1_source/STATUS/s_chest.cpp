@@ -184,11 +184,11 @@ int __fastcall STATUS_CalcCargoWeight(STATUS_PLAYER *player)
         return 0;
     for (int i = 0; i < 128; ++i)
     {
-        if (g_chestGoodsType[i] == 1)
+        if (g_chestGoodsType[i] != 1)
+            total += player->m_goods[i] * g_chestGoodsWeight[i];
+        else
             total =
                 (int)((double)g_chestGoodsWeight[i] * (double)player->m_goods[i] * g_cargoWeightScale + (double)total);
-        else
-            total += player->m_goods[i] * g_chestGoodsWeight[i];
     }
     return total;
 }
