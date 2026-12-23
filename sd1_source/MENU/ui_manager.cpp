@@ -163,21 +163,18 @@ void MenuUiManager::BringToFront(int index)
     MenuControl *target = widgets[index];
     if (!reinterpret_cast<MenuWindowBase *>(target)->unk_054)
         return;
-    int i;
-    for (i = 0; i < count; ++i)
+    for (int i = 0; i < count; ++i)
     {
         if (widgets[i] == target)
-            break;
+        {
+            for (int j = i - 1; j >= 0; --j)
+                widgets[j + 1] = widgets[j];
+            widgets[0] = target;
+            return;
+        }
     }
-    if (i >= count)
-    {
-        active = 0;
-        pressed = 0;
-        return;
-    }
-    for (int j = i - 1; j >= 0; --j)
-        widgets[j + 1] = widgets[j];
-    widgets[0] = target;
+    active = 0;
+    pressed = 0;
 }
 
 // 0x10012820
