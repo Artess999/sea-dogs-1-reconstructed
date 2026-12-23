@@ -201,7 +201,7 @@ public:
     int m_lodMax;            // +0x174
     int m_lodMin;            // +0x178
     float m_matrix[9];       // +0x17c .. +0x19f
-    float m_cam[3];          // +0x1a0 .. +0x1ab
+    CVECTOR m_cam;           // +0x1a0 .. +0x1ab
     float m_inv[9];          // +0x1ac .. +0x1cf
     float m_origin[3];       // +0x1d0 .. +0x1db
     CVECTOR m_planes[5];     // +0x1dc .. +0x217

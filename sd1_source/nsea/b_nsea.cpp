@@ -195,12 +195,12 @@ void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float 
                            float viewWidth, float viewHeight)
 {
     float cell256 = m_cellScale * 256.0f;
-    m_cam[0] = x;
-    m_cam[2] = z;
-    m_cam[1] = y;
+    m_cam.x = x;
+    m_cam.z = z;
+    m_cam.y = y;
     int baseOff = m_gridSize / 512;
-    int ix = (int)(m_cam[0] / cell256) - baseOff;
-    int iz = (int)(m_cam[2] / cell256) - baseOff;
+    int ix = (int)(m_cam.x / cell256) - baseOff;
+    int iz = (int)(m_cam.z / cell256) - baseOff;
     m_origin[1] = 0.2f;
     m_origin[0] = (float)ix * cell256;
     m_origin[2] = (float)iz * cell256;
@@ -290,9 +290,9 @@ void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float 
     vec.z = m_cellScale;
     Mat3MulVec(&tmpVec, &work, &vec);
     cellAxisZ = tmpVec;
-    vec.x = m_origin[0] - m_cam[0];
-    vec.y = m_origin[1] - m_cam[1];
-    vec.z = m_origin[2] - m_cam[2];
+    vec.x = m_origin[0] - m_cam.x;
+    vec.y = m_origin[1] - m_cam.y;
+    vec.z = m_origin[2] - m_cam.z;
     Mat3MulVec(&originDelta, &work, &vec);
 
     m_inv[0] = originDelta.z * cellAxisZ.y - cellAxisZ.z * originDelta.y;
@@ -319,9 +319,9 @@ void NSEA::UpdateTransform(float x, float y, float z, float ax, float ay, float 
 
 float NSEA::CalcDistanceFactor(CVECTOR point)
 {
-    point.x = point.x - m_cam[0];
-    point.y = point.y - m_cam[1];
-    point.z = point.z - m_cam[2];
+    point.x = point.x - m_cam.x;
+    point.y = point.y - m_cam.y;
+    point.z = point.z - m_cam.z;
     CVECTOR in = point;
     Mat3MulVec(&point, (const NSEA_MAT3 *)m_matrix, &in);
     float invW = 1.0f / point.z;
@@ -383,23 +383,18 @@ void NSEA::UpdateLodLevels(float x0, float y0, float z0, float x1, float y1, flo
         m_lodMin = 0;
 }
 
-static inline float TestPlane(CVECTOR point, const CVECTOR *plane, const float *cam)
-{
-    return (point.x - cam[0]) * plane->x + (point.y - cam[1]) * plane->y + (point.z - cam[2]) * plane->z;
-}
-
 int NSEA::TestPoint(CVECTOR p)
 {
     int flags = 0;
-    if (TestPlane(p, &m_planes[4], m_cam) > 0.0f)
+    if (((p - m_cam) | m_planes[4]) > 0.0f)
         flags = 0x10;
-    if (TestPlane(p, &m_planes[0], m_cam) > 0.0f)
+    if (((p - m_cam) | m_planes[0]) > 0.0f)
         flags |= 1;
-    if (TestPlane(p, &m_planes[1], m_cam) > 0.0f)
+    if (((p - m_cam) | m_planes[1]) > 0.0f)
         flags |= 2;
-    if (TestPlane(p, &m_planes[2], m_cam) > 0.0f)
+    if (((p - m_cam) | m_planes[2]) > 0.0f)
         flags |= 4;
-    if (TestPlane(p, &m_planes[3], m_cam) > 0.0f)
+    if (((p - m_cam) | m_planes[3]) > 0.0f)
         flags |= 8;
     return flags;
 }
@@ -840,9 +835,9 @@ void NSEA::ColorizeVertices()
     NSEA_VERTEX *end = v + m_mesh.m_vertexCount;
     while (v < end)
     {
-        float dx = v->x - m_cam[0];
-        float dy = v->y - m_cam[1];
-        float dz = v->z - m_cam[2];
+        float dx = v->x - m_cam.x;
+        float dy = v->y - m_cam.y;
+        float dz = v->z - m_cam.z;
         float dist = (float)sqrt(dx * dx + dy * dy + dz * dz);
         CVECTOR vdir;
         vdir.x = dx / dist;
@@ -1696,8 +1691,8 @@ void NSEA::BuildPatch(int x, int y, int size, int lod, int flags)
 
     int total = rowLen * rowLen;
     int vertexCount = total;
-    float camX = m_cam[0];
-    float camZ = m_cam[2];
+    float camX = m_cam.x;
+    float camZ = m_cam.z;
 
     // Top skirt.
     if (flags & 0x2000)
