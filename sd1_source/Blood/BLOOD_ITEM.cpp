@@ -43,25 +43,27 @@ void BLOOD_ITEM::Spawn(float *matrix, float *scale, BLOOD_FRAME *frame)
     m_free = 0;
 }
 
-char BLOOD_ITEM::Update(SERVICE *service, dword delta)
+void BLOOD_ITEM::Update(SERVICE *service, dword delta)
 {
-    char result = m_free;
-
-    if (!result)
+    if (!m_free)
     {
         if (s_texture == -1)
             s_texture = service->LoadTextureResource((dword) "blood.tf");
 
         float gravity = (float)delta * 0.009800001f;
         float step = (float)delta * 0.001f;
+        float dx, dy, dz;
 
         for (int vertexIndex = 0; vertexIndex < 32; ++vertexIndex)
         {
+            dx = step * m_vel[vertexIndex][0];
             m_vel[vertexIndex][1] -= gravity;
+            dy = step * m_vel[vertexIndex][1];
+            dz = step * m_vel[vertexIndex][2];
 
-            m_vertex[vertexIndex].x += step * m_vel[vertexIndex][0];
-            m_vertex[vertexIndex].y += step * m_vel[vertexIndex][1];
-            m_vertex[vertexIndex].z += step * m_vel[vertexIndex][2];
+            m_vertex[vertexIndex].x += dx;
+            m_vertex[vertexIndex].y += dy;
+            m_vertex[vertexIndex].z += dz;
 
             m_free &= (m_vertex[vertexIndex].y < 0.0f);
 
@@ -83,8 +85,5 @@ char BLOOD_ITEM::Update(SERVICE *service, dword delta)
         service->DrawSpriteQuads(0, (dword)s_texture, 1, 1, 32, (dword)&m_vertex[0]);
         service->SetRenderState(0x1B, 0);
         service->SetRenderState(0x0E, 1);
-        return 0;
     }
-
-    return result;
 }

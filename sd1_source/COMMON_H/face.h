@@ -62,7 +62,9 @@ struct D3D_TLVERTEX
     float v;
 };
 
-// Trail/marker billboard vertex.
+// Trail/marker billboard vertex. Byte-aligned: BLOOD_ITEM stores a 32-entry
+// array immediately after its one-byte flag (first record at item+5).
+#pragma pack(push, 1)
 struct SPRITE_TRAIL_VERTEX
 {
     dword unk_00;
@@ -74,6 +76,8 @@ struct SPRITE_TRAIL_VERTEX
     dword color;
     dword m_frameIndex;
 };
+
+#pragma pack(pop)
 
 // Position/normal/uv vertex used by AlphaBlender and DAMAGE.
 struct MESH_VERTEX

@@ -8,9 +8,6 @@
 // The 0x20-byte vertex record the blood item keeps in its 32-entry array.
 // The reference places the first record at item+5 (immediately after the
 // one-byte flag), so the record is byte-aligned.
-#pragma pack(push, 1)
-
-#pragma pack(pop)
 
 // One frame of the model SERVICE::GetTrack returns: name at +0x24 and the 4x4
 // affine matrix (15 stored floats, row stride 4) at +0x54.
@@ -41,7 +38,7 @@ public:
     virtual ~BLOOD_ITEM();
 
     void Spawn(float *matrix, float *scale, BLOOD_FRAME *frame);
-    char Update(SERVICE *service, dword delta);
+    void Update(SERVICE *service, dword delta);
 
     byte m_free;                       // +0x004 1 = free/unspawned, 0 = live
     SPRITE_TRAIL_VERTEX m_vertex[32];  // +0x005 .. +0x404

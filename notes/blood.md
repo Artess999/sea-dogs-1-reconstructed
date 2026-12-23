@@ -10,16 +10,16 @@ tie-breaks, with no statement, call or handler missing.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.17%**, Progress **97.17%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **97.47%**, Progress **97.47%**, Implemented 19/19 |
 | `datacmp --all` | 1 variable, 0 issues (`s_texture = -1`) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | ref `0x4e1c`, ours `0x4df0` (0x2c short) |
+| `.text` | ref `0x4e1c`, ours `0x4e12` (0xa short) |
 | `.rdata` | ref `0x87e`, accepted `0x87e` (equal) |
-| `.data` | ref `0xd38`, ours `0xd58` (0x20 long) |
+| `.data` | ref `0xd38`, ours `0xd38` (equal) |
 | `.reloc` | ref `0x57a`, ours `0x57a` (equal) |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`, target flag `/Ow`; `LIB-DIFF` (ref-only MASM object `0x0c/7291`, see Residues) |
-| analysis parity | `build_debug_vc6.py --skip-build`: `.text` `0x4df0` on both accepted and analysis |
+| analysis parity | `build_debug_vc6.py --skip-build`: `.text` `0x4e12` on both accepted and analysis |
 
 ## Inventory
 
@@ -58,8 +58,8 @@ inventory's 18 module bodies. Two translation units: `BLOOD.cpp` links first
 | 0x100015c0 | `BLOOD_ITEM::BLOOD_ITEM` (13 B) | `??0BLOOD_ITEM@@QAE@XZ` | 100 |
 | 0x100015d0 | BLOOD_ITEM scalar deleting destructor (30 B) | `??_GBLOOD_ITEM@@UAEPAXI@Z` | 100 |
 | 0x100015f0 | `BLOOD_ITEM::~BLOOD_ITEM` (7 B, vptr only) | `??1BLOOD_ITEM@@UAE@XZ` | 100 |
-| 0x10001600 | `BLOOD_ITEM::Spawn` (338 B), fills 32 vertices/velocities | `?Spawn@BLOOD_ITEM@@QAEXPAM0PAUBLOOD_FRAME@@@Z` | 74.87 |
-| 0x10001760 | `BLOOD_ITEM::Update` (378 B), fall/blend/draw | `?Update@BLOOD_ITEM@@QAEDPAVSERVICE@@K@Z` | 80.46 |
+| 0x10001600 | `BLOOD_ITEM::Spawn` (338 B), fills 32 vertices/velocities | `?Spawn@BLOOD_ITEM@@QAEXPAM0PAUBLOOD_FRAME@@@Z` | 75.90 |
+| 0x10001760 | `BLOOD_ITEM::Update` (378 B), fall/blend/draw | `?Update@BLOOD_ITEM@@QAEXPAVSERVICE@@K@Z` | 85.17 |
 
 Vtables: **0x10006098** `BLOOD` (9 slots), **0x100060bc** `Entity` (9 slots),
 **0x100060e0** `BLOOD_ITEM` (1 slot, scalar deleting destructor). All three
@@ -145,17 +145,17 @@ Engine frame/target layouts:
   `vel.x = (rand()*(1.4f/32767.0f)+0.3f)*rnd*mat[8]`,
   `vel.y = (rand()*(0.6f/32767.0f)+0.7f)*mat[9]*rnd`,
   `vel.z = (rand()*(1.4f/32767.0f)+0.3f)*mat[10]*rnd`. Ends with `m_04 = 0`.
-- **`BLOOD_ITEM::Update`** (`0x10001760`): returns early if `m_04` is set.
-  Otherwise lazily loads `"blood.tf"` through `service->v06` into the static
-  `s_texture` (starts -1), computes `gravity = delta * 0.009800001f` and
-  `step = delta * 0.001f`, and for 32 vertices subtracts gravity from
-  `vel.y`, adds `step * vel` to each position, updates
-  `m_04 &= (y < 0.0f)`, computes `shade = (long)(y * (255/0.7))`, clamps to
-  0..255, writes `color = (shade<<16)|(shade<<8)|shade`. Then issues
-  `service->v27` states `(0x0E,0)`, `(0x0F,0)`, `(0x1B,1)`, `(0x13,2)`,
-  `(0x14,2)`, draws with
-  `service->v44(0, s_texture, 1, 1, 32, &m_vertex[0])`, restores
-  `(0x1B,0)`, and returns the result of `v27(0x0E,1)`.
+- **`BLOOD_ITEM::Update`** (`0x10001760`): `void`; returns early if `m_free`
+  is set. Otherwise lazily loads `"blood.tf"` through `service->LoadTextureResource`
+  into the static `s_texture` (starts -1), computes
+  `gravity = delta * 0.009800001f` and `step = delta * 0.001f`, and for 32
+  vertices subtracts gravity from `vel.y`, adds `step * vel` to each position,
+  updates `m_free &= (y < 0.0f)`, computes
+  `shade = (long)(y * (255/0.7))`, clamps to 0..255, writes
+  `color = (shade<<16)|(shade<<8)|shade`. Then issues `service->SetRenderState`
+  states `(0x0E,0)`, `(0x0F,0)`, `(0x1B,1)`, `(0x13,2)`, `(0x14,2)`, draws with
+  `service->DrawSpriteQuads(0, s_texture, 1, 1, 32, &m_vertex[0])`, restores
+  `(0x1B,0)`, and sets `(0x0E,1)`.
 
 The module's only initialized global is `static long s_texture = -1` at
 0x10007038 (`GLOBAL` marker; `datacmp` MATCH). `"sab2"` sits at 0x10007030 and
@@ -195,23 +195,24 @@ the rest of the module's rows are unchanged. `~BLOOD` went 31.88 -> 100 and
    `count` at `[P+0x18]`). No statement, call, handler or x87 operation is
    missing; both remaining differences are VC6 scheduler/frame-layout
    tie-breaks.
-2. **`BLOOD_ITEM::Spawn` 74.87 (current report).** All constants, four `rand()` calls, record
-   stores, velocity formulas, loop count and final `m_04 = 0` are present. The
+2. **`BLOOD_ITEM::Spawn` 75.90 (current report).** All constants, four `rand()` calls, record
+   stores, velocity formulas, loop count and final `m_free = 0` are present. The
    local stack-slot order differs (reference `rand` temp, spilled `this`,
    `px`, `py`, `pz` from low to high; ours `px`, `py`, `pz`, temp, spill), and
    the compiler commutes two of the `py`/`pz` products (`mat9*scale2` and
    `mat10*scale2`). Instruction-selection/frame-layout tie-break only.
-3. **`BLOOD_ITEM::Update` 80.46 (current report).** All velocity, fall, flag, shade clamp,
-   colour and service calls are present. The reference allocates a 0x0C frame
-   and spills `dy`/`dz` to stack slots; our compiler keeps the 0x08 frame and
-   leaves the products in x87, changing the FPU schedule/stack operands. The
-   update arithmetic and draw call order match.
-4. **Sections / Rich header.** `.text` is `0x4df0` against `0x4e1c` (0x2c
-   short; the CRT closure differs), `.data` `0xd58` against `0xd38` (0x20
-   longer: our CRT `.data` prefix has an extra 0x20 zero bytes before the
-   reference's `0x10007048` start), while `.rdata` (`0x87e`) and `.reloc`
-   (`0x57a`) match exactly. Rich is `LIB-DIFF`: module objects match
-   (`0x0b/8447` x2), and the reference carries one MASM object
+3. **`BLOOD_ITEM::Update` 85.17 (current report).** All velocity, fall, flag, shade clamp,
+   colour and service calls are present, and the `void` signature/0x0C frame
+   match the reference. The reference stores the velocity update with
+   `fstp [ebp]` before the x product and reloads `vel.y` for the y product;
+   ours computes the x displacement first (`fst [ebp]` keeps the updated
+   velocity on the x87 stack) and uses different spill slots/vertex base
+   (`[esp+0x10]`/`[esp+0x14]` vs `[esp+0x14]`/`[esp+0x18]`, EDI base y vs z).
+   FPU scheduling and induction-pointer tie-break only.
+4. **Sections / Rich header.** `.text` is `0x4e12` against `0x4e1c` (0xa
+   short; the CRT closure differs), while `.rdata` (`0x87e`), `.data` (`0xd38`)
+   and `.reloc` (`0x57a`) match exactly. Rich is `LIB-DIFF`: module objects
+   match (`0x0b/8447` x2), and the reference carries one MASM object
    (`0x0c/7291`) that our link does not pull. Dead CRT closure only; all 19
    module rows are present.
 
@@ -231,9 +232,16 @@ the rest of the module's rows are unchanged. `~BLOOD` went 31.88 -> 100 and
   `??_GBLOOD` logs a failed match and loses the row/vtable slot; the vector
   name resolves at the folded deleting-destructor address.
 - **Packed vertex array.** The reference writes the first vertex at item+5;
-  `#pragma pack(1)` on the 0x20-byte vertex type reproduces that offset while
-  the trailing float array still aligns to +0x408 and gives the 0x588 object
-  size.
+  `#pragma pack(1)` on the shared `SPRITE_TRAIL_VERTEX` type in
+  `COMMON_H/face.h` reproduces that offset while the trailing float array
+  still aligns to +0x408 and gives the 0x588 object size. This packing was
+  lost when the local `BLOOD_VERTEX` was folded into the shared type and is
+  now restored. Marker's +0x28 placement is unaffected (already 4-aligned).
+- **`BLOOD_ITEM::Update` returns `void`.** The caller ignores the result and
+  the reference body has no AL write on the work path; using `void` with
+  `if (!m_free) { ... }` reproduces the reference's `mov al,[ebx+4]` test and
+  epilogue without the extra `xor al,al`. The catalogue symbol is
+  `?Update@BLOOD_ITEM@@QAEXPAVSERVICE@@K@Z`.
 - **`s_texture` address.** Its `GLOBAL` marker at 0x10007038 is required:
   `datacmp` reports MATCH (`-1`), and the string literals sit at 0x10007030
   (`"sab2"`) and 0x1000703c (`"blood.tf"`), matching the reference `.data`
