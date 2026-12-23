@@ -2,7 +2,7 @@
 #define _SHELF_H_
 
 #include "d_types.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -23,7 +23,7 @@ struct SHELF_MESSAGE_0D
 struct SHELF_VIEW
 {
     char pad0[0x18];  // +0x00 .. +0x17
-    VEC3 pos;         // +0x18
+    CVECTOR pos;      // +0x18
     char pad1[0x04];  // +0x24 .. +0x27
     float yaw;        // +0x28 distant billboard plane yaw
 };
@@ -44,17 +44,7 @@ struct SHELF_ISLAND
 // touched by this module.
 struct SHELF_VERTEX
 {
-    union
-    {
-        struct
-        {
-            float x;  // +0x00
-            float y;  // +0x04
-            float z;  // +0x08
-        };
-
-        VEC3 pos;  // +0x00 .. +0x0B
-    };
+    CVECTOR pos;  // +0x00 .. +0x0B
 
     float pad[3];  // +0x0C .. +0x17
     float u;       // +0x18

@@ -19,13 +19,13 @@
 // FUNCTION: shelf 0x10001280 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: shelf 0x10001290 SYMBOL
-// ?Realize@Entity@@UAEJKJ@Z
+// ?CreateState@Entity@@UAEKKK@Z
 // FUNCTION: shelf 0x100012a0 SYMBOL
 // ?Execute@Entity@@UAEKK@Z
 // FUNCTION: shelf 0x100012b0 SYMBOL
 // ??_GEntity@@UAEPAXI@Z
 // FUNCTION: shelf 0x100012d0
-// $E2
+// $E3
 // FUNCTION: shelf 0x10001310 SYMBOL
 // ?Realize@SHELF@@UAEJKJ@Z
 // FUNCTION: shelf 0x10001f80 SYMBOL
@@ -55,7 +55,7 @@
 // _DllMain@12
 
 // GLOBAL: shelf 0x100087d0
-VEC3 g_zero;
+CVECTOR g_zero;
 // GLOBAL: shelf 0x100087e0
 byte * g_height;
 

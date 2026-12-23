@@ -1,6 +1,6 @@
 #include <windows.h>
 #include "face.h"
-#include "vec3.h"
+#include "cvector.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -71,40 +71,22 @@ SHELF::SHELF()
 
 // Module-global zero vector, initialised through an inline helper so the
 // compiler emits its dynamic initializer beside the module functions.
-inline VEC3 MakeZeroVec()
+inline CVECTOR MakeZeroVec()
 {
-    VEC3 zeroVec;
+    CVECTOR zeroVec;
     zeroVec.x = 0.0f;
     zeroVec.y = 0.0f;
     zeroVec.z = 0.0f;
     return zeroVec;
 }
 
-static VEC3 g_zero = MakeZeroVec();
+static CVECTOR g_zero = MakeZeroVec();
 
 byte *g_height;
 
-static inline VEC3 operator+(const VEC3 &left, const VEC3 &right)
+static inline void MakeEdgeVertex(SHELF_VERTEX *dstVertex, SHELF_VERTEX *srcVertex, CVECTOR cameraPos, SHELF *shelf)
 {
-    VEC3 sum;
-    sum.x = left.x + right.x;
-    sum.y = left.y + right.y;
-    sum.z = left.z + right.z;
-    return sum;
-}
-
-static inline VEC3 operator*(const VEC3 &vec, float scale)
-{
-    VEC3 product;
-    product.x = vec.x * scale;
-    product.y = vec.y * scale;
-    product.z = vec.z * scale;
-    return product;
-}
-
-static inline void MakeEdgeVertex(SHELF_VERTEX *dstVertex, SHELF_VERTEX *srcVertex, VEC3 cameraPos, SHELF *shelf)
-{
-    VEC3 sourcePos = srcVertex->pos;
+    CVECTOR sourcePos = srcVertex->pos;
     dstVertex->color = 0;
     dstVertex->color2 = 0xFF000000;
     float deltaX = sourcePos.x - cameraPos.x;
@@ -112,27 +94,27 @@ static inline void MakeEdgeVertex(SHELF_VERTEX *dstVertex, SHELF_VERTEX *srcVert
     float deltaZ = sourcePos.z - cameraPos.z;
     float distance = (float)sqrt(deltaX * deltaX + deltaY * deltaY + deltaZ * deltaZ);
 
-    VEC3 normal;
+    CVECTOR normal;
     normal.x = deltaX / distance;
     normal.y = deltaY / distance;
     normal.z = deltaZ / distance;
 
-    VEC3 offset;
+    CVECTOR offset;
     offset.x = cameraPos.x;
     offset.y = sourcePos.y;
     offset.z = cameraPos.z;
-    VEC3 projectedPos = normal * 1000.0f + offset;
+    CVECTOR projectedPos = normal * 1000.0f + offset;
     dstVertex->pos = projectedPos;
 
-    dstVertex->u = shelf->m_uvScale * dstVertex->x;
-    dstVertex->v = dstVertex->z * shelf->m_uvScale;
+    dstVertex->u = shelf->m_uvScale * dstVertex->pos.x;
+    dstVertex->v = dstVertex->pos.z * shelf->m_uvScale;
 }
 
 long SHELF::Realize(dword, long)
 {
 
     SHELF_VIEW *cameraView = (SHELF_VIEW *)m_api->GetCamera(0);
-    VEC3 cameraPos = cameraView->pos;
+    CVECTOR cameraPos = cameraView->pos;
 
     float viewMatrix[16];
     memset(viewMatrix, 0, sizeof(viewMatrix));
@@ -216,29 +198,29 @@ long SHELF::Realize(dword, long)
             float worldX = (float)gridX * m_cellSize;
             int height = g_height[rowOffset + (gridX & 0xFF)];
 
-            VEC3 worldPos;
+            CVECTOR worldPos;
             worldPos.x = worldX;
             worldPos.y = (float)(-(height * 0.005 + 0.2));
             worldPos.z = worldZ;
             vertex->pos = worldPos;
-            vertex->u = vertex->x * m_uvScale;
-            vertex->v = vertex->z * m_uvScale;
+            vertex->u = vertex->pos.x * m_uvScale;
+            vertex->v = vertex->pos.z * m_uvScale;
 
-            float islandDeltaX = vertex->x - island->x;
-            float islandDeltaZ = vertex->z - island->z;
+            float islandDeltaX = vertex->pos.x - island->x;
+            float islandDeltaZ = vertex->pos.z - island->z;
             float distanceSq = islandDeltaX * islandDeltaX + islandDeltaZ * islandDeltaZ;
             if (distanceSq >= islandRadiusSq)
             {
                 float heightExpArg = (float)((distanceSq - islandRadiusSq) * -0.001f);
-                vertex->y = (float)(vertex->y - (1.0 - exp(heightExpArg)) * 10.0);
+                vertex->pos.y = (float)(vertex->pos.y - (1.0 - exp(heightExpArg)) * 10.0);
             }
 
-            float cameraDeltaX = vertex->x - cameraPos.x;
-            float cameraDeltaY = vertex->y - cameraPos.y;
-            float cameraDeltaZ = vertex->z - cameraPos.z;
+            float cameraDeltaX = vertex->pos.x - cameraPos.x;
+            float cameraDeltaY = vertex->pos.y - cameraPos.y;
+            float cameraDeltaZ = vertex->pos.z - cameraPos.z;
             float fogExponent =
                 (float)sqrt(cameraDeltaX * cameraDeltaX + cameraDeltaY * cameraDeltaY + cameraDeltaZ * cameraDeltaZ)
-                * vertex->y * -0.8f / cameraDeltaY;
+                * vertex->pos.y * -0.8f / cameraDeltaY;
             float fogFactor = (float)exp(fogExponent);
             int shade = (int)(fogFactor * 255.0f);
             vertex->color = shade | (shade << 8) | (shade << 16);

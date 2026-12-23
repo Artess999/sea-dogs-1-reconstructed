@@ -4,15 +4,15 @@ Status: **IN PROGRESS / needs-decision** (2026-12-22). First pass complete over
 the working-tree rework on top of `bdffee9`; the exact rows that are closed are
 committed, while `SHELF::Realize` remains below the 93-99% module bar. Current
 committed form is the best measured variant: **Accuracy 93.17% / Progress
-93.17%**, `SHELF::Realize` **40.93**, `GenerateHeights` **70.31**; the
+93.17%**, `SHELF::Realize` **37.60**, `GenerateHeights` **70.31**; the
 constructor and destructor are exact at 100.00.
 
 ## Current numbers (base build `/O2` + target `/Ob2`)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.17%**, Progress **93.17%**, Implemented **13/13** |
-| exact rows | 11/13 exact; open rows: `SHELF::Realize` **40.93**, `GenerateHeights` **70.31** |
+| `reccmp --nolib` | Accuracy **92.92%**, Progress **92.92%**, Implemented **13/13** |
+| exact rows | 11/13 exact; open rows: `SHELF::Realize` **37.60**, `GenerateHeights` **70.31** |
 | `datacmp --all --verbose` | **2 variables, 0 issues**: `g_zero` MATCH, `g_height` MATCH |
 | `verexp` | empty (exit 0) |
 | `vtable` | **2 tables, 100%**: SHELF 9 slots at `0x10007098`, Entity 9 slots at `0x100070bc` |
@@ -31,15 +31,15 @@ constructor and destructor are exact at 100.00.
   (reference uses a local base pointer and masked indices). Exact
   instructions/frame match; `.data`/`.rdata` unaffected.
 - **`SHELF::f4` 21.69 -> 41.72.** Semantic fixes/reshapes:
-  * `SHELF_VIEW` has `VEC3 pos` at +0x18; f4 copies the 12-byte struct
+  * `SHELF_VIEW` has `CVECTOR pos` at +0x18; f4 copies the 12-byte struct
     `cam = view->pos` and uses `cam.x/y/z` (field-width/order fixed).
-  * Nested `VEC3` operators `+`/`*` added for inline vector math.
+  * Nested `CVECTOR` operators `+`/`*` added for inline vector math.
   * `MakeEdgeVertex` reconstructed as original vector style: `pos` struct copy,
     `dx/dy/dz` (`dy`, `dz` `volatile`), `len`, explicit `norm` vector, `off`
     vector, `out = norm * 1000.0f + off`, struct copy back to dst, then u/v.
   * One shared `stride = m_B0 + 1` spans terrain, triangle and skirt code.
-  * Terrain builds `VEC3 pos` (x, y, z) and copies it into the vertex
-    via `*(VEC3 *)v = pos;`; `rowBase`/`fz` computed in outer loop.
+  * Terrain builds `CVECTOR pos` (x, y, z) and copies it into the vertex
+    via `*(CVECTOR *)v = pos;`; `rowBase`/`fz` computed in outer loop.
   * Triangle split loop uses `v0`/`other` locals and repeats
     `stride + other + 1`; loop bounds use `m_B0` directly; skirt loops no
     longer have redundant `if (m_B0 > 0)` guards.
@@ -168,3 +168,10 @@ volatile/cast variants, and the `SHELF.h` layout experiments.
    (-0x50), `.rdata` accepted and `.data` equal, `.reloc` `0x5ac` against
    `0x5a8`, Rich `COMPILER-MATCH`, analysis `.text` equal to accepted
    `0x5362`, module range structurally clean.
+
+- The shelf view, local vectors and `SHELF_VERTEX::pos` now use the original
+  common `CVECTOR` (`COMMON_H/cvector.h`); the duplicate local `+`/`*`
+  operators were removed. `SHELF_VERTEX` keeps `CVECTOR pos` as its first
+  member instead of a union alias (VC6 rejects CVECTOR union members), and the
+  dynamic initializer symbol renamed to `$E3`; `Realize` is 37.60% with the
+  same statements and compiler scheduling residue.
