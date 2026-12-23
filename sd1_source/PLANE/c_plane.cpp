@@ -541,15 +541,15 @@ int PLANE::ProcessEngagements()
 void PLANE::UpdateFleetOrders()
 {
     int total = 0;
-    int bestIndex = -1;
-    int maxTotal = 0;
-    int countEnemy = 0;
-    int countOther = 0;
+    int i = 0;
     int sumOther = 0;
-    if (m_count <= 0)
+    int maxTotal = 0;
+    int bestIndex = -1;
+    int countOther = 0;
+    int countEnemy = 0;
+    if (0 >= m_count)
         return;
-    int i;
-    for (i = 0; i < m_count; ++i)
+    for (; i < m_count; ++i)
     {
         if (!m_records[i].m_ship)
             continue;
