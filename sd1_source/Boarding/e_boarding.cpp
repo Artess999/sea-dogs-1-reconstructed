@@ -411,37 +411,29 @@ void CBoarding::OnActorHit(CBOARDING_ACTOR *actor)
     m_endKeyDelay = 1000;
     m_texShader = m_api->CreateEntityDefault(g_strShader, 0x200, 0);
     m_battleOn = 1;
-    if (actor == m_actorLeft)
-    {
-        m_playerWon = 0;
-        m_battleTimeLeft = 2500;
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_texShader, 0, g_strLll, -1, 1, 4000);
-    }
-    else
+    if (actor != m_actorLeft)
     {
         m_playerWon = 1;
         m_battleTimeLeft = 1800;
         (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_texShader, 0, g_strLll, -1, 1, 3000);
     }
+    else
+    {
+        m_playerWon = 0;
+        m_battleTimeLeft = 2500;
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 13, m_texShader, 0, g_strLll_2, -1, 1, 4000);
+    }
 
     float angle = m_values.m_orbit.yaw;
-    float scaled = angle * 0.15915494f;
-    int rounded;
-    if (scaled >= 0.0f)
-        rounded = (int)(scaled + 0.5f);
+    float rounded;
+    if (angle >= 0.0f)
+        rounded = (float)(int)(angle * 0.15915494f + 0.5f);
     else
-        rounded = (int)(scaled - 0.5f);
-    float remainder = angle - (float)rounded * 6.2831855f;
-    if (remainder < 0.0f)
-    {
-        m_cameraDirection = 0;
-        m_orbitSpeed = 0.0f;
-    }
-    else
-    {
-        m_orbitSpeed = 0.0f;
-        m_cameraDirection = 1;
-    }
+        rounded = (float)(int)(angle * 0.15915494f - 0.5f);
+    float remainder = angle;
+    remainder = remainder - rounded * 6.2831855f;
+    m_cameraDirection = (remainder >= 0.0f);
+    m_orbitSpeed = 0.0f;
 }
 
 void CBoarding::OnInvoke(void *soundName)
