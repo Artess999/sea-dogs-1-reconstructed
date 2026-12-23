@@ -490,8 +490,6 @@ void ACTION_EDITOR::LoadActionRecord(char *name, int recordIndex)
     HANDLE hFile;
     DWORD bytesRead;
     int remainingSize;
-    int currentIndex = 0;
-    dword *usedSizePtr = &m_used;
 
     if (name)
     {
@@ -503,27 +501,20 @@ void ACTION_EDITOR::LoadActionRecord(char *name, int recordIndex)
             remainingSize = (int)GetFileSize(hFile, NULL);
             if (remainingSize != -1)
             {
-                if (remainingSize > 0)
+                int currentIndex = 0;
+                while (remainingSize > 0)
                 {
-                    while (1)
+                    ReadFile(hFile, &m_used, 4, &bytesRead, NULL);
+                    ReadFile(hFile, m_buffer, m_used, &bytesRead, NULL);
+                    remainingSize += -4 - (int)m_used;
+                    if (currentIndex == recordIndex)
                     {
-                        ReadFile(hFile, usedSizePtr, 4, &bytesRead, NULL);
-                        ReadFile(hFile, m_buffer, *usedSizePtr, &bytesRead, NULL);
-                        remainingSize += -4 - (int)*usedSizePtr;
-                        if (currentIndex == recordIndex)
-                            break;
-                        ++currentIndex;
-                        if (remainingSize <= 0)
-                        {
-                            m_used = 0;
-                            break;
-                        }
+                        CloseHandle(hFile);
+                        return;
                     }
+                    ++currentIndex;
                 }
-                else
-                {
-                    m_used = 0;
-                }
+                m_used = 0;
             }
             CloseHandle(hFile);
         }

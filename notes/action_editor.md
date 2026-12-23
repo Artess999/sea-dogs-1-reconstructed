@@ -1,8 +1,8 @@
 # ACTION_EDITOR - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-22). First pass was committed at
+Status: **IN PROGRESS** (2026-12-23). First pass was committed at
 `501e0ad` (94.94%), second pass at **97.61%**; the current pass is at
-**Accuracy 99.14% / Progress 99.14%**, **42 / 47** rows raw exact, 47 / 47
+**Accuracy 99.69% / Progress 99.69%**, **43 / 47** rows raw exact, 47 / 47
 implemented, all 3 vtables 100%, `datacmp` 285/0, `verexp` empty,
 missed-method audit clean in the module code range.
 
@@ -10,14 +10,14 @@ missed-method audit clean in the module code range.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.14%**, Progress **99.14%**, Implemented **100.00% (47 / 47)** |
-| exact rows | **42 / 47** rows at 1.0; **3 / 3** vtables at 100.00%; 5 open rows below |
+| `reccmp --nolib` | Accuracy **99.69%**, Progress **99.69%**, Implemented **100.00% (47 / 47)** |
+| exact rows | **43 / 47** rows at 1.0; **3 / 3** vtables at 100.00%; 4 open rows below |
 | `reccmp-datacmp --all --verbose` | **285 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ACTION_EDITOR` `0x100090c0`, `Entity` `0x100090e4`, `ACTION_IDF` `0x10009110` |
-| `.text` | ref **`0x7dbc`**, accepted/analysis **`0x7da6`** (-0x16); `build_debug_vc6.py`: `.text 0x7da6 bytes on both sides` |
+| `.text` | ref **`0x7dbc`**, accepted/analysis **`0x7db6`** (-0x06); `build_debug_vc6.py`: `.text 0x7db6 bytes on both sides` |
 | `.rdata` | ref **`0xa16`**, accepted **`0x966`** (analysis **`0x986`** from the debug-directory shift); sizes unchanged from pass 1 |
-| `.data` | ref virtual **`0x1a38`** / raw `0x2000`, ours virtual **`0x18d8`** / raw `0x2000`; module globals/strings/tables all annotated and match by name (`datacmp` 286/0); remainder is CRT/library data and literal-pool placement |
+| `.data` | ref virtual **`0x1a38`** / raw `0x2000`, ours virtual **`0x18d8`** / raw `0x2000`; module globals/strings/tables all annotated and match by name (`datacmp` 285/0); remainder is CRT/library data and literal-pool placement |
 | `.reloc` | ref **`0xa9e`**, ours **`0x91c`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x5) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`LIB-DIFF`** (ref 8 entries / ours 7; 5 module `0x0b/8447` objects match; ref-only `0x0c1c7b` product 12 build 7291 x1; count diffs `0x10000` 49/48, `0xa1fe8` 48/40) |
 | target row | `tools/recon/targets.json`: `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow` (already in `501e0ad`; no target-row change in pass 2) |
@@ -68,7 +68,7 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
 | 0x10001db0 | 100.00 | `ACTION_EDITOR::BuildActionList` |
 | 0x10002060 | 100.00 | `ACTION_EDITOR::BuildEdit` |
 | 0x10002160 | 95.63 | `ACTION_EDITOR::BuildActionContent` |
-| 0x100023b0 | 74.29 | `ACTION_EDITOR::LoadActionRecord` |
+| 0x100023b0 | 100.00 | `ACTION_EDITOR::LoadActionRecord` |
 | 0x100024c0 | 100.00 | `ACTION_EDITOR::BuildCommands` |
 | 0x10002640 | 100.00 | `ACTION_EDITOR::BuildObjects` |
 | 0x10002810 | 100.00 | `ACTION_EDITOR::FormatAction` |
@@ -304,6 +304,20 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
 - Tried local temporaries, `sizeof`/`&m_buffer[...]` forms, assignment-vs-
   compound updates, `int`/`long` declarations and flag variants; only the
   current form keeps the reference block layout and all other rows stable.
+
+## Fifth-pass fix (`LoadActionRecord`)
+
+**`ACTION_EDITOR::LoadActionRecord` 74.29 -> 100.00**: restored the natural
+source shape instead of the pointer-local form. The reference is a plain
+`while (remainingSize > 0)` loop with `ReadFile` called directly on `&m_used`
+and `m_buffer`; `int currentIndex = 0` is scoped to the
+`remainingSize != -1` block, and the record-match branch closes the file and
+returns so VC6 tail-merges that `CloseHandle` with the outer one (skipping
+`m_used = 0`), while normal loop exit falls through `m_used = 0` and the shared
+`CloseHandle`. This also reproduces the eager `push ebp`, `esi=this` spill
+(`[esp+0x14]`), and `ebx=ReadFile` register roles of the reference; the extra
+`usedSizePtr` local was the reason for the old shrink-wrap and `m_buffer`
+pointer spill.
 
 ## Audit notes
 
