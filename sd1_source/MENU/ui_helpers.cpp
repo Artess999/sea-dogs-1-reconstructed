@@ -39,17 +39,18 @@ int __fastcall MenuFileExists(const char *name)
 // 0x100118D0
 void DrawDraggedImage()
 {
-    if ((int)g_draggedSurface >= 0)
+    RECT src;
+    RECT dst;
+    dword surface = g_draggedSurface;
+    int offsetY = (int)g_dragOffsetY;
+    int dx = (int)g_dragOffsetX;
+    if ((int)surface >= 0)
     {
-        RECT src;
-        RECT dst;
-        int dx = (int)g_dragOffsetX;
-        int offsetY = (int)g_dragOffsetY;
-        g_helperApi2d->GetSpriteRect(g_draggedSurface, &src);
+        g_helperApi2d->GetSpriteRect(surface, &src);
         dst = src;
         OffsetRect(&dst, dx, offsetY);
         ClipRectToScreen(&src, &dst);
-        g_helperApi2d->DrawSpriteBlend(0, g_helperTargetSurface, g_draggedSurface, &dst, &src, 0);
+        g_helperApi2d->DrawSpriteBlend(0, g_helperTargetSurface, surface, &dst, &src, 0);
     }
 }
 

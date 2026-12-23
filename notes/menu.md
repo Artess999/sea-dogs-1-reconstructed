@@ -5,7 +5,7 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **89.23%**, Progress **89.23%**:
+`reccmp --nolib` reports Accuracy **89.49%**, Progress **89.49%**:
 **175 of 241** function rows are exact (100.00%); the remaining 66 rows
 are open codegen/source-form residues (48 rows below 70%), listed below.
 
@@ -13,7 +13,7 @@ are open codegen/source-form residues (48 rows below 70%), listed below.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **89.23%**, Progress **89.23%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| `reccmp --nolib` | Accuracy **89.49%**, Progress **89.49%**, Implemented **100.00% (241 / 241)**; function_count 241 |
 | exact function rows | **175 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
@@ -64,6 +64,8 @@ Other non-padding/module-range spans are `padding` (8 spans listed by JSON: 0x10
 ## Open residues / review notes
 
 All 241 module bodies are implemented from their pseudocode+asm, including every branch, string, call and field found in the reference; no body is a stub or placeholder. Accuracy is 86.20% because 49 rows below 70% still differ in source form/codegen (local ordering, switch/loop shape, x87/float expression ordering, inline vs call, frame-pointer choice). These are open residues for review, not claimed irreducible.
+
+`DrawDraggedImage` (0x100118d0) 74.23 -> 91.67 (2026-12-23): functional identity checked against the reference (`if ((int)g_draggedSurface >= 0)`, virtual `GetSpriteRect`, `dst = src`, `OffsetRect`, `ClipRectToScreen`, virtual `DrawSpriteBlend(0, g_helperTargetSurface, g_draggedSurface, &dst, &src, 0)`). Keeping a local `dword surface = g_draggedSurface` across both virtual calls is required to reproduce the reference `esi` lifetime and the `copy/draw` call sites. Declaring `offsetY`/`dx` before the `if` reproduces the reference 48-instruction length, entry `push ebx`/`push esi`/`push edi`, register roles (`ebx=dx`, `edi=offsetY`) and the entire tail from `GetSpriteRect` to `ret`; the remaining four differences are the scheduler placing the two `g_dragOffset*` loads before `test esi,esi`/`jl` (shifting the `jl` displacement by 12 bytes) and loading the vtable after `push edx`/`push esi`. Declaring/assigning the offsets inside the `if` (source form without initializers before the branch) makes VC6 shrink-wrap `push ebx`/`push edi` into the body and regresses to 77.08%.
 
 Pass 2 source-form fixes that raised rows without changing behavior: split `MenuUiManager` into `ui_manager.cpp` and mirrored `RANSACK_UI_MANAGER` (Remove 46.6 -> 81.19, Update 83 -> 96.47, MouseMove 53.75 -> 85.00, Dispatch 30.88 -> 61.99, BringToFront 82.61, ctor 100); `MenuIdf::GetField` single-exit loop 41.82 -> 100; `sub_10011970` calling `sub_10011CA0` 51.43 -> 100; `KeyControlsWindow::RestoreDefaults` direct table global 55.32 -> 100; LoadGame/SaveGame `Input` converted to `switch (event)` with one shared buffer (LoadGame 26.23 -> 58.08, SaveGame 44.02 -> 60.30); LoadGameButtonNotify (26.20 -> 66.67) and LoadGameEditFilesNotify (35.07 -> 46.31) use two top-level buffers and `memcpy(Buffer + strlen(Buffer), aSavExt, 5)` to reproduce the reference inline `.sav` append; swapped float multiplication operand order throughout sources to match x87 load order (RestoreDefaults to 100, RenderItem 48.70 -> 51.95, BuildControls 63.50 -> 65.23, sub_10011D00 66.03 -> 69.86, etc.); `sub_1000EE30` nested single-exit form 42.21 -> 62.58; `sub_10011CA0` `while (count--)` form 45.36 -> 56.57. Pass 1 already fixed all screen destructors + `Menu2D::~Menu2D` to 100.
 
