@@ -217,8 +217,7 @@ dword DEMOLOGIC::Load(const char *name)
 
         if ((long)m_api->FindEntityByName("touch", 0) >= 0)
         {
-            long oldTouchId = m_api->FindEntityByName("touch", 0);
-            m_api->DeleteEntity(oldTouchId);
+            m_api->DeleteEntity(m_api->FindEntityByName("touch", 0));
         }
 
         m_api->CreateEntityDefault("touch", 5, 0);
@@ -233,22 +232,21 @@ dword DEMOLOGIC::Load(const char *name)
         if (sunId < 0)
             sunId = m_api->CreateEntityDefault("sun", 5, 0);
 
-        DEMO_TOUCH_DATA *touch = (DEMO_TOUCH_DATA *)m_api->GetEntity(m_api->FindEntityByName("touch", 0));
-        touch->active = 0;
+        ((DEMO_TOUCH_DATA *)m_api->GetEntity(m_api->FindEntityByName("touch", 0)))->active = 0;
 
         dword marker;
+        float sunValue;
         file.read((char *)&marker, 4);
-        if (marker == 4)
+        if (marker != 4)
         {
-            float sunValue;
+            file.seekg(marker, ios::cur);
+        }
+        else
+        {
             file.read((char *)&sunValue, 4);
 
             long sunHandle = m_api->FindEntityByName("sun", 0);
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, sunHandle, 0, "ffl", (double)sunValue, 0, 0, -1);
-        }
-        else
-        {
-            file.seekg(marker, ios::cur);
         }
 
         Entity *sunEntity = (Entity *)m_api->GetEntity(sunId);
@@ -261,14 +259,14 @@ dword DEMOLOGIC::Load(const char *name)
 
         dword marker2;
         file.read((char *)&marker2, 4);
-        if (marker2 == 4)
+        if (marker2 != 4)
         {
-            file.read((char *)&duration, 4);
-            m_duration = duration;
+            file.seekg(marker2, ios::cur);
         }
         else
         {
-            file.seekg(marker2, ios::cur);
+            file.read((char *)&duration, 4);
+            m_duration = duration;
         }
 
         char padBytes[4];
@@ -354,9 +352,7 @@ dword DEMOLOGIC::Load(const char *name)
                         model->flags |= 0x402;
                         model->texture = handle;
                         model->meshRadius = m_renderService->GetBounds(handle, model->boundsB, model->boundsA);
-                        model->unk_128[0] = 0;
-                        model->unk_128[1] = 0;
-                        model->unk_128[2] = 0;
+                        memset(model->unk_128, 0, sizeof(model->unk_128));
 
                         model->pos[0] = record.values[0];
                         model->pos[1] = record.values[1];
@@ -379,8 +375,7 @@ dword DEMOLOGIC::Load(const char *name)
 
         file.close();
 
-        long touchId = m_api->FindEntityByName("touch", 0);
-        (void)m_api->GetEntity(touchId);
+        (void)m_api->GetEntity(m_api->FindEntityByName("touch", 0));
 
         for (int round = 0; round < 40; round++)
         {

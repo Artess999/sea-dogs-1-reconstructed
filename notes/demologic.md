@@ -3,26 +3,26 @@
 Status: **IN PROGRESS** (2026-12-23). First pass done: **20/20** catalogued
 module bodies implemented and matched, `datacmp` 2 variables / 0 issues
 (`filebuf::openprot`, `__pRawDllMain` both MATCH), `verexp` empty, all four vtables 100%, Rich
-`LIB-DIFF` (module objects match), PE audit clean in the module range. Eighteen
-rows are exact; the two open rows are compiler scheduling/register tie-breaks
-(`DEMOLOGIC::Init` 92.93, `DEMOLOGIC::Load` 79.50), with every reference call,
-field store, constant and branch present.
+`LIB-DIFF` (module objects match), PE audit clean in the module range. Nineteen
+rows are exact; the single open row is a compiler scheduling/register tie-break
+(`DEMOLOGIC::Init` 92.93). `DEMOLOGIC::Load` is now 100.00%, including its frame
+layout, register roles and branch layout.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.62%**, Progress **98.62%**, Implemented 20/20 (2 rows below 100) |
+| `reccmp --nolib` | Accuracy **99.65%**, Progress **99.65%**, Implemented 20/20 (1 row below 100) |
 | `datacmp --all` | 2 variables, 0 issues (`filebuf::openprot`, `__pRawDllMain` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% (`0x100090c0`, `0x100090e4`, `0x10009110`, `0x10009114`) |
-| `.text` | ref `0x7bf6`, accepted/analysis `0x7bf6` |
+| `.text` | ref `0x7bf6`, accepted/analysis `0x7be6` (0x10 short) |
 | `.rdata` | ref `0xd32`, analysis `0xd32`, accepted `0xd12` (0x20 debug-directory shift) |
 | `.data` | ref `0x23f8`, accepted/analysis `0x2340` (0xb8 short) |
 | `.reloc` | ref `0xa6e`, ours `0xa24` (0x4a short) |
 | `.rsrc` | ref `0x7f8`; accepted/analysis `0x7f8` (2040 B, byte-identical) |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **3** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; `CL.EXE` **12.00.8168**, `C1`/`C1XX` **12.00.8472**, `C2` **12.00.8447**, `LINK` **6.00.8447**; target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`; Rich `LIB-DIFF` (module objects match) |
-| analysis parity | `.text` `0x7bf6` on both accepted and analysis builds |
+| analysis parity | `.text` `0x7be6` on both accepted and analysis builds |
 | structure audit | no unexplained span in the module range `0x10001000..0x1000209f`; the first unexplained span starts at `0x10002138` (CRT). `blindspots`: `gap-unexplained` 2 (0 non-padding bytes), 0 strong structure-only starts, 1 outside-IDA start (0 strong, CRT at `0x100059b8`) |
 
 ## Inventory
@@ -49,7 +49,7 @@ catalogue therefore marks all **20** real module bodies as `FUNCTION`.
 | 0x10001240 | 222 | `DEMOLOGIC::~DEMOLOGIC` - cleanup, release coordinator/touch/sea/sky/sun | `??1DEMOLOGIC@@UAE@XZ` | 100 |
 | 0x10001320 | 114+8 | `DEMOLOGIC::f5` - condition `(0x100, 0x1B)` then `v60(-1)` event `"ss"` (tail return block at `0x10001392`) | `?f5@DEMOLOGIC@@UAEKKKK@Z` | 100 |
 | 0x100013a0 | 90 | `DEMOLOGIC::ProcessMessage` - type `0x0E` copies `reserved` bytes from `argument` into a 0x40 buffer and calls `Load` | `?ProcessMessage@DEMOLOGIC@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001400 | 2201 | `DEMOLOGIC::Load` - `.dem` file parser/loader | `?Load@DEMOLOGIC@@QAEKPBD@Z` | 79.50 |
+| 0x10001400 | 2201 | `DEMOLOGIC::Load` - `.dem` file parser/loader | `?Load@DEMOLOGIC@@QAEKPBD@Z` | 100 |
 | 0x10001ca0 | 336 | `DEMOLOGIC::Cleanup` - release ships/islands/models/title, free array | `?Cleanup@DEMOLOGIC@@QAEXXZ` | 100 |
 | 0x10001df0 | 8 | `DEMOLOGIC::f4` - `mov eax,1; ret 8` | `?Realize@DEMOLOGIC@@UAEJKJ@Z` | 100 |
 | 0x10001e00 | 251 | `DEMOLOGIC::Execute` - accumulator/timer, touch flags, event `"ss"` | `?Execute@DEMOLOGIC@@UAEKK@Z` | 100 |
@@ -272,7 +272,7 @@ each 4-byte aligned, so `/O2`'s `/Gf` pooling saturates them. The target uses
 the explicit `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` set (same as
 SPYGLASS/Tornado), which disables `/Gf` while keeping the other `/O2`
 optimizations. `/Ow` was added to this target's cflags; it raises
-`DEMOLOGIC::Init` and `Load` and brings `.text` to the reference size. Our `.data` literal block contains the same bytes/strings but
+`DEMOLOGIC::Init` and `Load` and brings the module code to the reference layout. Our `.data` literal block contains the same bytes/strings but
 starts with the destructor's `"coordinator"` (our source defines the
 destructor before Init; the reference orders Init first in `.text`), and is
 0xb8 bytes shorter overall from missing CRT closure objects.
@@ -299,28 +299,17 @@ product 12 build 7291 x1, product 19 `0x131f62` 5/3, product 14 `0xe1c83`
    in `SEA_SECTOR::Init` (where it uses `edx`/`ecx`); clean source-order, type,
    zeroing-form (`memset`/loop drop `ebx` entirely) and target-flag
    permutations do not reproduce it.
-2. **`DEMOLOGIC::Load` 79.50.** All **58** call sites are present on both
-   sides with the same target/shape (event calls, v-table calls, ifstream
-   ctor/dtor/close/read/peek/seekg, operator new, strrchr, strcmpi). The frame
-   is dynamically aligned (`push ebp; mov ebp,esp; and esp,-8; sub esp,0x1dc`)
-   because of the local `double` value; local slot coloring/spills differ
-   from the reference: reference keeps `sunId` in `edi` and uses 10 distinct
-   dword slots including a stack round counter; ours uses fewer distinct
-   slots (`sunId`/`timer` and `ship`/`sunValue` overlap) so local
-   displacements, register roles (`ebx`/`esi`/`edi`), branch layout (`je`/`jne`
-   counts 14/6 vs 12/8) and a few extra `mov`/`lea` instructions differ
-   (610 vs 600 instructions). Every statement, string, constant, event format
-   and offset assignment is otherwise identical.
-3. **CRT closure / Rich / sections.** `LIB-DIFF` from missing CRT/MASM
+2. **CRT closure / Rich / sections.** `LIB-DIFF` from missing CRT/MASM
    members pulled by the statically linked iostream/ifstream closure; `.text`
-   `0x7bf6` matches, `.rdata` `0xd12` accepted / `0xd32` analysis against
-   `0xd32`, `.data` `0x2340` against `0x23f8`, `.reloc` `0xa24` against
-   `0xa6e`, `.rsrc` `0x7f8` matches (2040 B). The reference `.data` has 2
+   `0x7be6` accepted/analysis against `0x7bf6` (0x10 short), `.rdata` `0xd12`
+   accepted / `0xd32` analysis against `0xd32`, `.data` `0x2340` against
+   `0x23f8`, `.reloc` `0xa24` against `0xa6e`, `.rsrc` `0x7f8` matches
+   (2040 B). The reference `.data` has 2
    extra CRT objects worth of data/relocs and the module literal block begins
    at `0x1000a040` with `"camera_follow"`; our module literals are present but
    ordered by our source definition order starting with the destructor's
    `"coordinator"`.
-4. **Folded names and vtables.** `Entity::Init` and `DEMOLOGIC::Execute` are
+3. **Folded names and vtables.** `Entity::Init` and `DEMOLOGIC::Execute` are
    ICF-folded at `0x10001070`; the survivor public is
    `?Execute@DEMOLOGIC@@UAEKK@Z` (defining `Execute` inline in the class makes
    VC6 select that COMDAT symbol). Scalar deleting destructor aliases:
@@ -330,7 +319,7 @@ product 12 build 7291 x1, product 19 `0x131f62` 5/3, product 14 `0xe1c83`
    addresses in the PDB); the catalogue uses the resolvable names. The
    four VTABLE markers use the real table starts; IDA's merged super-tables
    are just adjacent tables.
-5. **Custom DllMain.** The reference links a module-defined `_DllMain@12`
+4. **Custom DllMain.** The reference links a module-defined `_DllMain@12`
    that returns TRUE and has no `DisableThreadLibraryCalls` import; it is
    kept in `DEMOLOGIC.cpp`. This is the oracle-specific exception to the
    TOUCH default-DllMain gotcha, verified by `DllEntryPoint` calling
@@ -371,6 +360,15 @@ their real starts. `_srand` is not a module row in this target.
   building**, then creates/removes `"touch"`, `"sea"`, `"sky"`, `"sun"` as
   listed; do not reorder the `touch` removal (`v42` twice then `v37`) or the
   sun/coordinator f4/Realize calls.
+- **`Load` source forms that reproduce the reference codegen**: declare
+  `float sunValue` outside the `marker` else-block (the outer `if (version==1)`
+  block or function scope gives the reference 10-slot frame with the round
+  counter slot separate); write the `touch` cleanup as nested
+  `DeleteEntity(FindEntityByName("touch", 0))` and touch-active assignment as
+  a direct casted expression (locals there change the global register
+  allocation); use `if (marker != 4) seekg... else ...` for both markers; and
+  clear `model->unk_128` with `memset(model->unk_128, 0, sizeof(...))` rather
+  than three stores.
 - **The 0x10001392 block is the shared tail of `DEMOLOGIC::f5`**, not a
   separate function; the catalogue keeps one 0x10001320 row.
 - **`vapi.h` v83 must take a dword**: Cleanup calls `v83(id)` through offset
