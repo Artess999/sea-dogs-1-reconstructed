@@ -3,7 +3,7 @@
 
 #include "d_types.h"
 #include "engine_views.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -19,7 +19,7 @@ class FORT_CANNON_PATH;
 
 struct FORT_CANNON_SHOT
 {
-    VEC3 pos;             // +0x00 .. +0x0B
+    CVECTOR pos;          // +0x00 .. +0x0B
     float m_pitch;        // +0x0C
     float m_yaw;          // +0x10 (aim yaw)
     float m_roll;         // +0x14
@@ -137,7 +137,7 @@ public:
     dword unk_04;         // +0x04
     dword unk_08;         // +0x08
     dword unk_0C;         // +0x0C
-    VEC3 m_velocity;      // +0x10 .. +0x1B
+    CVECTOR m_velocity;   // +0x10 .. +0x1B
     long m_handle;        // +0x1C
     int m_timer;          // +0x20
     RENDER_NODE *m_node;  // +0x24
@@ -166,16 +166,16 @@ struct FORT_CANNON_PAYLOAD_0E
 {
     dword reserved;  // +0x00 (= message +0x10)
     dword argument;  // +0x04 (= message +0x14)
-    VEC3 pos;        // +0x08 .. +0x13 (= message +0x18)
+    CVECTOR pos;     // +0x08 .. +0x13 (= message +0x18)
     dword extra;     // +0x14 (= message +0x24)
-    VEC3 angles;     // +0x18 .. +0x23 (= message +0x28)
+    CVECTOR angles;  // +0x18 .. +0x23 (= message +0x28)
 };
 
 struct FORT_CANNON_PAYLOAD_200
 {
     float damage;  // +0x00 (= message +0x10)
     dword unk_04;  // +0x04 (= message +0x14)
-    VEC3 pos;      // +0x08 .. +0x13 (= message +0x18)
+    CVECTOR pos;   // +0x08 .. +0x13 (= message +0x18)
     dword targetId;  // +0x14 (= message +0x24)
     dword sourceId;  // +0x18 (= message +0x28)
 };
@@ -183,13 +183,6 @@ struct FORT_CANNON_PAYLOAD_200
 struct FORT_CANNON_PAYLOAD_CA00
 {
     FORT_CANNON_SHOT **out;  // +0x00 (= message +0x10)
-};
-
-union FORT_CANNON_PAYLOAD
-{
-    FORT_CANNON_PAYLOAD_0E m0E;
-    FORT_CANNON_PAYLOAD_200 m200;
-    FORT_CANNON_PAYLOAD_CA00 mCA00;
 };
 
 // Standard 11-slot entity base (0x158 bytes), same shape as FORT_BASE.
@@ -237,10 +230,10 @@ public:
     virtual dword Execute(dword delta);
     virtual dword ProcessMessage(LPBYTE pData);
 
-    dword SpawnShot(VEC3 pos, VEC3 angles, dword extra);
+    dword SpawnShot(CVECTOR pos, CVECTOR angles, dword extra);
     void FireShot(int shotIndex, float *targetPos);
     int SelectTarget(int shotIndex, float *outPos);
-    void ApplyDamage(float damage, VEC3 pos, dword sourceId, dword targetId);
+    void ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword targetId);
     void DistributeShots();
     dword AddTarget(dword id);
 

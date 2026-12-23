@@ -103,10 +103,10 @@ markers.
   +0x3650 targets[256] (0x10 each), +0x4650 targetCount, +0x4654
   candidates[256], +0x4a54/+0x4a58 timers, +0x4a5c destroyed, +0x4a60
   falloff scale`.
-- `FORT_CANNON_SHOT` (0x68 bytes): `+0 pos (VEC3), +0x0c/+0x10/+0x14 angles,
+- `FORT_CANNON_SHOT` (0x68 bytes): `+0 pos (CVECTOR), +0x0c/+0x10/+0x14 angles,
   +0x18 sin(m_10), +0x1c cos(m_10), +0x20 timer, +0x24 health,
   +0x28 heights[16]`.
-- `FORT_CANNON_GUN` (0x2c bytes): vptr + `+0x10 velocity (VEC3), +0x1c handle,
+- `FORT_CANNON_GUN` (0x2c bytes): vptr + `+0x10 velocity (CVECTOR), +0x1c handle,
   +0x20 timer, +0x24 node, +0x28 m_service (SERVICE*)`.
 - `FORT_CANNON_DATA` (`FORT_CANNON_DATA : Entity`, 0xa60 bytes) matches the
   ISLAND fort data shape at the same field offsets: `+0x84 level-sum,
@@ -128,8 +128,8 @@ markers.
   and zero-filled `g_default[28]` at `0x1000bf94`. All 45 variables MATCH in
   `datacmp`; the module initialized block layout matches the reference
   (`.data` total is smaller only by CRT/library closure).
-- Reference source forms recovered during matching: `SpawnShot(VEC3 pos,
-  VEC3 angles, dword extra)`, `ApplyDamage(float damage, VEC3 pos, dword a6,
+- Reference source forms recovered during matching: `SpawnShot(CVECTOR pos,
+  CVECTOR angles, dword extra)`, `ApplyDamage(float damage, CVECTOR pos, dword a6,
   dword a7)` and `Launch(float x, float y, float z, float vx, float vy, float
   vz)`; `FireShot` velocity is `{cos(m_0C)*sin(m_10), sin(m_0C),
   cos(m_10)*cos(m_0C)}` with no `*0.1`/`y+0.1`, while `ApplyDamage`'s
@@ -209,7 +209,7 @@ markers.
     pushes before `m_timer=0` and loads vtable into `edx`; ours uses
     `edx`/`eax` ordering and stores `m_timer=0` earlier), plus the timer
     local/m_timer store order is reversed; the `fild qword` unsigned-delta
-    conversion, local `VEC3 velocity` copy, segment add and `timer*2e-5f`
+    conversion, local `CVECTOR velocity` copy, segment add and `timer*2e-5f`
     all match.
 9. **`FORT_CANNON_DATA::UpdateExperience` 56.73**: register/stack colouring: the
     reference keeps `gained` in `ebp` and spills `sum`/`step` to
@@ -252,3 +252,7 @@ changing module code. `.text` is now `0x87ae` accepted/analysis vs ref
 ours; imports are unchanged.
 ICF folded survivor names shifted with the new library members; catalogue markers 0x10001070 `?f4` -> `?CreateState`, 0x10001080 `?Realize` -> `?LoadState`; reccmp row counts/accuracy and vtable match are restored.
 
+
+- All fort shot, gun, payload view and method vectors use the original common
+  `CVECTOR` (`COMMON_H/cvector.h`). The typed payload views are cast directly
+  instead of a union because VC6 rejects non-trivial CVECTOR members in a union.

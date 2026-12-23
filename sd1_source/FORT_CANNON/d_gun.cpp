@@ -1,6 +1,6 @@
 #include <windows.h>
 #include "engine_views.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "FORT_CANNON.h"
 
 FORT_CANNON_GUN::FORT_CANNON_GUN()
@@ -27,7 +27,7 @@ void FORT_CANNON_GUN::Launch(float x, float y, float z, float vx, float vy, floa
         m_node = (RENDER_NODE *)m_service->GetLight((dword)m_handle);
         m_node->kind = 2;
         m_velocity.x = vx * 0.001f;
-        VEC3 color;
+        CVECTOR color;
         color.x = 1.0f;
         color.y = 0.7f;
         color.z = 0.5f;
@@ -35,7 +35,7 @@ void FORT_CANNON_GUN::Launch(float x, float y, float z, float vx, float vy, floa
         m_velocity.y = vy * 0.001f;
         m_node->m_scale = 0.01f;
         m_node->m_exponent = 4.0f;
-        VEC3 pos;
+        CVECTOR pos;
         pos.x = x;
         pos.y = y;
         pos.z = z;
@@ -60,7 +60,7 @@ void FORT_CANNON_GUN::Update(dword delta)
     RENDER_NODE *node = m_node;
     if (node)
     {
-        VEC3 vel = m_velocity;
+        CVECTOR vel = m_velocity;
         float step = (float)delta;
         vel.x = vel.x * step;
         vel.y = vel.y * step;

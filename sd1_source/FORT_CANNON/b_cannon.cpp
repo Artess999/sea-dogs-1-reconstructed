@@ -1,6 +1,6 @@
 #include <windows.h>
 #include "engine_views.h"
-#include "vec3.h"
+#include "cvector.h"
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
@@ -168,15 +168,15 @@ dword FORT_CANNON::ProcessMessage(LPBYTE pData)
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     dword messageType = head.type;
-    FORT_CANNON_PAYLOAD *payload = (FORT_CANNON_PAYLOAD *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
+    FORT_CANNON_PAYLOAD_0E *payload = (FORT_CANNON_PAYLOAD_0E *)&((MESSAGE_CURSOR *)pData)->payload.word.word0;
     switch (messageType)
     {
         case 0x0E:
         {
-            FORT_CANNON_PAYLOAD_0E *msg = &payload->m0E;
-            VEC3 pos = msg->pos;
+            FORT_CANNON_PAYLOAD_0E *msg = payload;
+            CVECTOR pos = msg->pos;
             dword extra = msg->extra;
-            VEC3 angles = msg->angles;
+            CVECTOR angles = msg->angles;
             if (!m_fort)
                 m_destroyed = 1;
             SpawnShot(pos, angles, extra);
@@ -193,11 +193,11 @@ dword FORT_CANNON::ProcessMessage(LPBYTE pData)
             switch ((int)head.command)
             {
                 case 1:
-                    AddTarget(payload->m0E.argument);
+                    AddTarget(payload->argument);
                     return 1;
                 case 2:
                 {
-                    dword id = payload->m0E.argument;
+                    dword id = payload->argument;
                     int targetCount = m_targetCount;
                     if (targetCount > 0)
                     {
@@ -222,9 +222,9 @@ dword FORT_CANNON::ProcessMessage(LPBYTE pData)
         }
         case 0x200:
         {
-            FORT_CANNON_PAYLOAD_200 *msg = &payload->m200;
+            FORT_CANNON_PAYLOAD_200 *msg = (FORT_CANNON_PAYLOAD_200 *)payload;
             float damage = msg->damage;
-            VEC3 pos = msg->pos;
+            CVECTOR pos = msg->pos;
             dword sourceId = msg->sourceId;
             dword targetId = msg->targetId;
             FORT_CANNON_GAMEINFO *game = (FORT_CANNON_GAMEINFO *)m_api->GetGameConfig();
@@ -254,7 +254,7 @@ dword FORT_CANNON::ProcessMessage(LPBYTE pData)
         }
         case 0xCA00:
         {
-            *payload->mCA00.out = &m_shots[0];
+            *((FORT_CANNON_PAYLOAD_CA00 *)payload)->out = &m_shots[0];
             return m_shotCount;
         }
         case 0xCACC:
@@ -359,7 +359,7 @@ void FORT_CANNON::DistributeShots()
     }
 }
 
-dword FORT_CANNON::SpawnShot(VEC3 pos, VEC3 angles, dword extra)
+dword FORT_CANNON::SpawnShot(CVECTOR pos, CVECTOR angles, dword extra)
 {
     if (m_shotCount >= 128)
         return 0;
@@ -388,13 +388,13 @@ dword FORT_CANNON::SpawnShot(VEC3 pos, VEC3 angles, dword extra)
         m_shots[m_shotCount].m_health = 0.0f;
     }
 
-    VEC3 rayStart = m_shots[m_shotCount].pos;
+    CVECTOR rayStart = m_shots[m_shotCount].pos;
 
     dword targetPair[2];
     targetPair[0] = (dword)m_api->FindEntityByName(g_strIsland, 0);
     targetPair[1] = (dword)-1;
 
-    VEC3 rayEnd;
+    CVECTOR rayEnd;
     float normal[3];
     float sampleAngle = m_shots[m_shotCount].m_yaw - 0.6f;
     for (int heightIndex = 0; heightIndex < 16; ++heightIndex)
@@ -519,7 +519,7 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
             {
                 if (m_fort->m_fortIndex != -1)
                 {
-                    VEC3 shotPos = m_shots[shotIndex].pos;
+                    CVECTOR shotPos = m_shots[shotIndex].pos;
                     int candidateCount = 0;
                     if (m_targetCount > 0)
                     {
@@ -683,7 +683,7 @@ int FORT_CANNON::SelectTarget(int shotIndex, float *outPos)
     return 0;
 }
 
-void FORT_CANNON::ApplyDamage(float damage, VEC3 pos, dword sourceId, dword targetId)
+void FORT_CANNON::ApplyDamage(float damage, CVECTOR pos, dword sourceId, dword targetId)
 {
     if (m_destroyed)
         return;
