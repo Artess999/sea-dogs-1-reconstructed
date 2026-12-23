@@ -680,7 +680,7 @@ void SAIL_MESH_LOD0::AddVertexPosition(int target, int source)
 void SAIL_MESH_LOD0::CommitVertex(int index, float scale)
 {
     SAIL_RENDER_VERTEX *renderVertex = &m_render[index];
-    float offset = scale * m_normalOffset * renderVertex->pos;
+    float offset = scale * m_normalOffset * m_render[index].pos;
     SAIL_VERTEX *vertex = &m_verts[renderVertex->index];
     vertex->x = offset * m_normalX + renderVertex->baseX;
     vertex->y = offset * m_normalY + renderVertex->baseY;
