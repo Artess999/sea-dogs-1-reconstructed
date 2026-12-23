@@ -1,37 +1,34 @@
 # ABORDAGE_LOADER - first round record
 
-Status: **IN PROGRESS** (2026-12-17). First pass done: **50/50** catalogued
+Status: **IN PROGRESS** (2026-12-23). First pass done: **50/50** catalogued
 body rows implemented and matched (`Implemented == function_count`);
-`datacmp` **166 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
+`reccmp --nolib` reads Accuracy **98.23%**, Progress **98.23%**;
+`datacmp` **148 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
 PE structural audit clean in the module range. Forty-six function rows are
-exact (`NormalizeAngle` closed by keeping the accumulated value in the `float` parameter instead of a `double` local, which reproduces the reference extended-precision x87 sequence; `CalcAngle` closed by computing `ratio = (y1 - y2) / dx` and calling
-`atan(ratio)`; `InitFace` closed by restoring the shared helper field-write
-order `x,y,u,tw,th,v,color,back`; `ResolveIni` closed as `void` with no
-trailing result/strlen, the inlined `strcpy` leaves `eax` and callers ignore
-it; `FindMarker` is byte-exact with the documented C4700 dead-path local `n`;
-`Realize` closed by dropping the redundant grouping parentheses around the
-`combatValue` product, which pins the event-3007 call's scheduler tie-break to
-the reference order); four rows are open compiler codegen tie-breaks (x87
-operand/stack order, register allocation, lazy callee-save placement, branch
-scheduling and inline-expansion choices), with every reference call, branch,
+exact (`NormalizeAngle`, `CalcAngle`, `InitFace`, `Realize`, `ResolveIni`,
+`FindMarker` and the helper/loader bodies remain exact; `Execute` improved
+from 68.09% to **89.53%** in the 2026-12-23 pass). Four rows are open compiler
+codegen tie-breaks (Init instruction scheduling, Execute frame-slot
+assignment and nonfade tail scheduling, ProcessMessage FPU/register order,
+and ExtractToken lazy save/loop order), with every reference call, branch,
 field offset, string, event and handler present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.80%**, Progress **97.80%**, Implemented **100.00% (50 / 50)** |
+| `reccmp --nolib` | Accuracy **98.23%**, Progress **98.23%**, Implemented **100.00% (50 / 50)** |
 | exact rows | **46 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 4 open rows listed below |
-| `reccmp-datacmp --all --verbose` | **166 variables, 0 issues** (all module globals/strings MATCH, including the dead globals and strings) |
+| `reccmp-datacmp --all --verbose` | **148 variables, 0 issues** (all catalogued module globals/strings MATCH; literal-pool float/double constants except `g_zeroF`/`g_pi` are matched by value) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ABORDAGE_LOADER` `0x1000a0c8`, `Entity` `0x1000a0ec`, `IDF` `0x1000a17c` |
-| `.text` | ref **`0x8b3c`**, accepted/analysis **`0x8b22`** (-`0x1a`; analysis parity equal) |
-| `.rdata` | ref **`0xa98`**, accepted **`0xaa8`** (+`0x10`; constants/vtables block matches, analysis shifts by debug-directory entry) |
-| `.data` | ref virtual **`0x24ed8`**, accepted/analysis **`0x3738`**; module initialized strings/constants/globals block matches the reference byte-for-byte (`datacmp` 166/166), remaining size difference is CRT/library closure |
-| `.reloc` | ref **`0xd16`**, ours **`0x8e0`** |
-| toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x6 vs ref x14) + RTM `VC98\LIB`, `/ML`; Rich **`LIB-DIFF`** (verified benign discarded-TU/library closure: ref-only `0x0c1c7b` product 12 build 7291 = `AliasObj60` weak-alias objects x3; count diffs `0x10000` 63/50, `0xa1fe8` 81/65, `0xb20ff` 14/6, `0xe1c83` 17/16, `0x131f62` 7/5; see "Rich LIB-DIFF" below) |
+| `.text` | ref **`0x8b3c`**, accepted/analysis **`0x8b12`** (-`0x2a`; analysis parity equal) |
+| `.rdata` | ref **`0xa98`**, accepted **`0xa98`** (exact module constants/vtables layout; analysis shifts by debug-directory entry) |
+| `.data` | ref virtual **`0x24ed8`**, accepted/analysis **`0x3738`**; module initialized strings/constants/globals block matches the reference byte-for-byte (`datacmp` 148/148), remaining size difference is CRT/library closure |
+| `.reloc` | ref **`0xd16`**, ours **`0x8dc`** |
+| toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x13 vs ref x14) + RTM `VC98\LIB`, `/ML`; Rich **`LIB-DIFF`** (verified benign discarded-TU/library closure: ref-only `0x0c1c7b` product 12 build 7291 = `AliasObj60` weak-alias objects x3; count diffs `0x10000` 63/50, `0xa1fe8` 81/65, `0xb20ff` 14/13, `0x131f62` 7/5; see "Rich LIB-DIFF" below) |
 | target row | `tools/recon/targets.json`: `libs` `[]`; cflags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (without `/Ow` accuracy drops to 86.78; default `/O2` drops to 87.70) |
-| analysis parity | `.text 0x8b22 bytes on both sides` (`build_debug_vc6.py --target ABORDAGE_LOADER --skip-build`) |
+| analysis parity | `.text 0x8b12 bytes on both sides` (`build_debug_vc6.py --target ABORDAGE_LOADER --skip-build`) |
 | structure audit | module range `0x10001000..0x10003683`: **no** `code`, `unclassified`, `data` or padding spans inside the module code range (there are 0 spans below `0x10003683`); no strong structure-only start; all unexplained spans are CRT/library at/above `0x100037c0`. `blindspots`: `gap-unexplained: 1 (0 with non-padding bytes)`, 2 outside-IDA starts (0 strong: `0x1000497b`, `0x1000870f`), Ghidra 178 procedures / 177 same-start / 29 IDA-only / 0 Ghidra-only |
 
 ## Inventory and catalogue
@@ -39,8 +36,8 @@ field offset, string, event and handler present.
 `python tools\recon\ref_inventory.py --target ABORDAGE_LOADER`: **207** bodies,
 **46 module**, **159 library**, **2 unknown**; export `0x10001000` is
 `?CreateEntity@@YAPAVEntity@@PAD@Z`. The catalogue has **50 FUNCTION**
-markers, **121 LIBRARY** markers, **167 GLOBAL** markers and **3 VTABLE**
-markers.
+markers, **121 LIBRARY** markers, **148 GLOBAL** markers, **1 STRING** marker
+and **3 VTABLE** markers.
 
 - All 46 inventory module bodies are marked (`module not markers` empty).
 - The 2 `unknown` bodies are `0x10002070` (30 bytes, `IDF`
@@ -76,8 +73,8 @@ markers.
 | 0x10001130 | `CalcAngle` (`atan` + quadrant normalization) | `CalcAngle` | 100 |
 | 0x100011b0 | `InitFace` (fill 0x20-byte face) | `InitFace` | 100 |
 | 0x100011f0 | `ABORDAGE_LOADER::~ABORDAGE_LOADER` | `??1ABORDAGE_LOADER@@UAE@XZ` | 100 |
-| 0x10001230 | `ABORDAGE_LOADER::Init` (services, path, faces, nodes, loaders, event 2030) | `?Init@ABORDAGE_LOADER@@UAEKPAX@Z` | 98.33 |
-| 0x10001670 | `ABORDAGE_LOADER::Execute` (tick/fade, node placement, travel interpolation) | `?Execute@ABORDAGE_LOADER@@UAEKK@Z` | 68.09 |
+| 0x10001230 | `ABORDAGE_LOADER::Init` (services, path, faces, nodes, loaders, event 2030) | `?Init@ABORDAGE_LOADER@@UAEKPAX@Z` | 99.67 |
+| 0x10001670 | `ABORDAGE_LOADER::Execute` (tick/fade, node placement, travel interpolation) | `?Execute@ABORDAGE_LOADER@@UAEKK@Z` | 89.53 |
 | 0x10001ab0 | `ABORDAGE_LOADER::Realize` (check v73, textures, fade end, events 3007/0x0e/2030) | `?Realize@ABORDAGE_LOADER@@UAEJKJ@Z` | 100 |
 | 0x10001e10 | `ABORDAGE_LOADER::ProcessMessage` (0x0e boarding setup, 0x17 v77) | `?ProcessMessage@ABORDAGE_LOADER@@UAEKPAUMESSAGE@@@Z` | 66.67 |
 | 0x10002010 | `ABORDAGE_LOADER::f5` stub | `?f5@ABORDAGE_LOADER@@UAEKKKK@Z` | 100 |
@@ -118,11 +115,15 @@ markers.
 
 ## Object and data layout
 
-- Module source is split into 6 translation units (`a_main.cpp`, `b_const.cpp`,
-  `b_idf.cpp`, `c_world.cpp`, `d_path.cpp`, `e_util.cpp`) with
-  `ABORDAGE_LOADER.h` holding the reconstructed layouts; reference Rich has
-  14 module objects, ours 6 (module count is not an acceptance criterion; the
-  Rich difference is investigated below).
+- Module source is split into 13 active translation units (`a_main.cpp`,
+  `b_0_consts.cpp`, `b_0_norm.cpp`, `b_1_calc.cpp`, `b_2_init.cpp`,
+  `b_3_execute.cpp`, `b_4_realize.cpp`, `b_5_message.cpp`, `b_idf.cpp`,
+  `c_world.cpp`, `d_path.cpp`, `e_util.cpp`, plus the empty `b_const.cpp`
+  placeholder) with `ABORDAGE_LOADER.h` holding the reconstructed layouts;
+  the files are ordered so the per-TU literal pools concatenate into the
+  reference `.rdata` order. Reference Rich has 14 module objects, ours 13
+  (module count is not an acceptance criterion; the Rich difference is
+  investigated below).
 - `ABORDAGE_LOADER : Entity` is `0x34EE8` bytes: `+0x004 m_04, +0x008 m_08,
   +0x00c m_flags, +0x088 game-info pointer, +0x08c gameInfo1 (0xe4),
   +0x170 gameInfo2 (0xe4), +0x254 handle1, +0x258 handle2, +0x25c m_world`.
@@ -158,14 +159,17 @@ markers.
   `m_slot`, +0x08 `m_entityA`, +0x0c `m_entityB`, +0x10 `m_fov`, +0x14
   `unk_14`, +0x18 `m_vecA[3]` position, +0x24 `m_vecB[3]` angles, +0x30
   `m_rect[4]` viewport (top at +0x34, bottom at +0x3c).
-- Constants `g_zeroF`, `g_pi`, `g_inv2Pi`, `g_twoPi`, `g_threePiHalf`,
-  `g_piHalf`, `g_three`, `g_inv600`, `g_inv800`, `g_fadeTime`, `g_0p2`,
-  `g_150`, `g_one`, `g_0p15`, `g_255`, `g_105`, `g_inv1500`, `g_3000`,
-  `g_zeroD`, `g_0p1` are `extern const` in reference `.rdata` order.
+- Only `g_zeroF` and `g_pi` remain shared `extern const` globals
+  (`b_0_consts.cpp`), preserving the non-folded `g_zeroF - g_pi` operation in
+  `CalcAngle`; each TU also declares the non-`g_zeroF`/`g_pi` float/double
+  constants as literals in reference `.rdata` first-use-reverse order, so the
+  accepted `.rdata` byte layout matches the reference exactly.
 - Strings are laid out in reference `.data` order (duplicate `boarding`,
   `none`, `ll`, `s` strings preserved); dead/zero globals `g_dead3000a/b`,
-  `g_extraHandle`, `g_iniDefault` and `g_default[28]` are included so all 167
-  `GLOBAL` markers match in `datacmp`.
+  `g_extraHandle`, `g_iniDefault` and `g_default[28]` are included so all
+  catalogued globals/strings match in `datacmp`; `g_zeroF`/`g_pi` remain
+  catalogued globals while the other floating constants are compiler literal
+  pool entries matched by value.
 - Engine API slots used: v29 `+0x74` (screen size), v31 `+0x7c` (game info),
   v32 `+0x80` (set game info), v40 `+0xa0` (entity ptr), v42 `+0xa8` (find id),
   v45 `+0xb4` / v46 `+0xb8` (events), v50 `+0xc8` / v59 `+0xec` (services),
@@ -187,9 +191,9 @@ strict superset of ours:
 |---|---|---:|---:|---:|
 | `0x10000` | product 1 (`Import0`, unmarked import objects) | 63 | 50 | +13 |
 | `0xa1fe8` | product 10 build 8168 (C CRT objects) | 81 | 65 | +16 |
-| `0xb20ff` | product 11 build 8447 (module C++ objects) | 14 | 6 | +8 |
+| `0xb20ff` | product 11 build 8447 (module C++ objects) | 14 | 13 | +1 |
 | `0xc1c7b` | product 12 build 7291 (`AliasObj60`) | 3 | 0 | +3 |
-| `0xe1c83` | product 14 build 7299 (MASM CRT objects) | 17 | 16 | +1 |
+| `0xe1c83` | product 14 build 7299 (MASM CRT objects) | 17 | 17 | 0 |
 | `0x131f62` | product 19 build 8034 (LNK 5.12 library objects) | 7 | 5 | +2 |
 
 Findings:
@@ -205,8 +209,8 @@ Findings:
 - The module imports are identical (48 functions: 47 KERNEL32 + 1 USER32), so
   the `0x10000` and `0x131f62` deltas are not import-table differences; they
   are import-library members pulled only by the extra CRT/logic objects.
-- A `/VERBOSE` link of our 6 accepted objects plus `/MAP` resolves 84 CRT
-  members = the 65 C + 3 C++ + 16 MASM objects counted by our Rich entries.
+- A `/VERBOSE` link of our accepted objects plus `/MAP` resolves 85 CRT
+  members = the 65 C + 3 C++ + 17 MASM objects counted by our Rich entries.
   Matching every reference library body against `LIBC.LIB` COFF members and
   our `.text` shows the reference links **the same code-bearing CRT members**
   plus one extra: `LIBC:strchr.obj` (204 bytes at `0x100037c0..0x1000388c`,
@@ -217,39 +221,41 @@ Findings:
   and `__strcmpi`). It was pulled by an undefined `_strchr` in a module
   COMDAT that `/OPT:REF` discarded, and the non-COMDAT library member stayed
   (the same mechanism proven for `PLAYER` in `notes/player.md`).
-- The other 15 extra C objects, the extra MASM/LNK/import objects and the 8
-  extra module objects add no dedicated code bytes to the final image. They
-  are objects LINK processed for references from the original 14 translation
-  units whose functions/COMDATs were eliminated; the reference `.data` virtual size
-  (`0x24ed8` vs our `0x3738`) similarly carries unreferenced
-  BSS/library-closure data while all 167 catalogued globals and strings match
-  (`datacmp` 0 issues).
-- Consequence for `.text`: ref `0x8b3c` vs ours `0x8a52` (`-0xea` = 234 B);
-  `strchr.obj` accounts for 204 B, the remaining 30 B are pull-order padding
-  and alignment from the 14-vs-6 object reference order. No module body,
+- The extra C/LNK/import objects and the single extra module object add no
+  dedicated code bytes to the final image. They are objects LINK processed
+  for references from the original 14 translation units whose functions or
+  COMDATs were eliminated; the reference `.data` virtual size (`0x24ed8`
+  vs our `0x3738`) similarly carries unreferenced BSS/library-closure data
+  while all 148 catalogued globals and strings match (`datacmp` 0 issues).
+- Consequence for `.text`: ref `0x8b3c` vs ours `0x8b12` (`-0x2a` = 42 B);
+  `strchr.obj` is included at `0x100037c0`, and the remaining 42 B are pull-order
+  padding and alignment from the 14-vs-13 object reference order. No module body,
   call, branch, field access or string is missing: all 50 rows are
   implemented and the open row deficits are the compiler codegen tie-breaks
   listed below.
 
 Closing the Rich verdict would mean reconstructing the exact undefined
 symbols and dead BSS of 8 unobserved source units, a search over unobservable
-discarded source (cf. `notes/player.md`); splitting our 6 TUs into 14 would
+discarded source (cf. `notes/player.md`); splitting our 13 TUs into 14 would
 align only the `0xb20ff` count and the verdict would remain `LIB-DIFF`. The
 difference is therefore recorded as benign linker/CRT-closure residue, not
 module debt.
 
 ## Residues (compiler codegen, all statements present)
 
-1. **`Init` 98.33**: first `InitFace` call schedules the seventh stack
-   argument push one instruction earlier, and the `width3`/`height3`
-   multiply uses `fld [g_three]; fmul [scale]` instead of `fld [scale];
-   fmul [g_three]`; every call, field store, node load and event matches.
-2. **`Execute` 68.09**: callee-saved `ebx/edi` are saved at entry instead of
-   after the `active` guard; `m_world.state` is kept in `ebx` instead of
-   `eax`/stack spill; x87 multiply operand order and FPU stack scheduling in
-   the fade/geometry/CalcAngle argument block; ternary assignment to
-   `angleOffset` uses the inverted branch form; all fade paths, node fields,
-   camera event, travel math and entity writes are present.
+1. **`Init` 99.67**: one `InitFace` stack-argument push (`push ebp`)
+   is scheduled one instruction earlier; every call, field store, node load
+   and event matches.
+2. **`Execute` 89.53**: solved the functional/codegen mismatches by using
+   literal-pool constants, signed `fadeState`/`shadeLevel`, the single-return
+   `if/else` fade/nonfade layout (which restores the reference lazy
+   `ebx/edi` shrink-wrap and guard block layout), and an explicit start-Y
+   local for the nonfade `entity1Y` reuse. The remaining diff is compiler
+   frame-slot assignment for temporaries (reference `[esp+0x14]/0x18/0x1c`
+   vs our rotated `[esp+0x10]/0x14/0x18` slots) plus a few nonfade tail
+   register/scheduler choices; every call, branch, field store, x87 arithmetic
+   operation, string, camera event and entity write is present. Source
+   declaration/order variants do not change the slot selection.
 3. **`ProcessMessage` 66.67**: `edi` is popped early (ours does not keep a
    callee-saved register through the boarding arm), message-head source/
    command spill slot reuse, FPU scheduling for stop distance/position/sqrt
@@ -298,7 +304,7 @@ python tools\recon\structure_audit.py --module ABORDAGE_LOADER
 The reference's discarded closure member(s) `_strchr` (`strchr.obj`) were missing from our
 `.text`. `tools/recon/targets.json` now passes the corresponding
 `/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
-changing module code. `.text` is now `0x8b22` accepted/analysis vs ref
+changing module code. `.text` is now `0x8b12` accepted/analysis vs ref
 `0x8b3c`; the missing-member scan reports no reference code member absent from
 ours; imports are unchanged.
 

@@ -1,0 +1,135 @@
+#include <windows.h>
+#include <math.h>
+#include "ABORDAGE_LOADER.h"
+
+dword ABORDAGE_LOADER::Execute(dword)
+{
+
+    POINT cursorPoint;
+    GetCursorPoint(&cursorPoint);
+
+    if (m_world.active)
+        return 1;
+
+    dword currentTick = GetTickCount();
+    m_world.tickDelta = currentTick - m_world.lastTick;
+    m_world.tickNow = currentTick;
+    m_world.lastTick = currentTick;
+
+    CAMERA_NODE *node = (CAMERA_NODE *)m_world.api->GetCamera(0);
+
+    if (m_world.fadeState != 0)
+    {
+        m_world.unk_34DB8 = 0;
+        m_world.screenWf = 1.0f;
+
+        m_world.fadeTimer = (float)m_world.tickDelta + m_world.fadeTimer;
+        float fadeProgress = m_world.fadeTimer * 0.00066666666f;
+
+        if (m_world.fadeState > 0)
+        {
+            m_world.shadeLevel = (int)(255.0f - fadeProgress * 105.0f);
+            m_world.viewportTop = fadeProgress * 0.15f;
+            m_world.viewportBottom = 1.0f - fadeProgress * 0.15f;
+        }
+        else
+        {
+            m_world.shadeLevel = (int)(150.0f - fadeProgress * 150.0f);
+            if (m_world.shadeLevel < 0)
+                m_world.shadeLevel = 0;
+            m_world.viewportTop = 0.15f;
+            m_world.viewportBottom = 0.85f;
+        }
+
+        m_world.unk_34DB8 = 0;
+        m_world.screenWf = (float)m_world.screenW;
+        m_world.viewportTop = (float)m_world.screenH * m_world.viewportTop;
+        m_world.viewportBottom = (float)m_world.screenH * m_world.viewportBottom;
+
+        node->top = (int)m_world.viewportTop;
+        node->bottom = (int)m_world.viewportBottom;
+
+        float fadeOffset = (fadeProgress * 0.2f) * m_world.fadeState;
+        node->m_flags = 5;
+        node->m_entityA = -1;
+        node->m_vecB[0] = 0.4f;
+        node->m_vecB[2] = 0;
+        node->m_vecA[1] = 1.4f;
+        m_world.fov = fadeOffset + m_world.baseFov;
+        node->m_fov = m_world.fov;
+
+        float nodeAngle = m_world.entity1->m_rotation[1] - 1.5707963267948966 + m_world.angleOffset;
+        node->m_vecA[0] = m_world.entity1->m_position[0] + 2.0f * (float)sin(nodeAngle);
+        node->m_vecA[2] = m_world.entity1->m_position[2] + 2.0f * (float)cos(nodeAngle);
+
+        node->m_vecB[1] = (float)(CalcAngle(m_world.entity1->m_position[0], m_world.entity1->m_position[2],
+                                            node->m_vecA[0], node->m_vecA[2])
+                                  + g_pi);
+
+        if (m_world.fadeTimer >= 1500.0f)
+        {
+            m_world.baseFov = m_world.fov;
+
+            if (m_world.fadeState == -1)
+            {
+                node->m_flags |= 4;
+                m_world.viewportBottom = (float)m_world.screenH;
+                m_world.viewportTop = 0.0f;
+                node->m_entityA = (int)m_world.api->FindEntityByName(g_cameraFollowKey, 0);
+                m_world.api->UpdateCamera(0, node);
+            }
+
+            if (m_world.fadeState == 1)
+            {
+                m_world.fadeTimer = 0.0f;
+                m_world.api->SetupCursor(2, 0);
+                m_world.fadeState = 0;
+            }
+        }
+
+        m_world.entity2->m_position[0] = m_world.posX;
+        m_world.entity2->m_position[2] = m_world.posZ;
+        m_world.entity1->m_position[0] = m_world.entity1X;
+        m_world.entity1->m_position[2] = m_world.entity1Y;
+    }
+    else
+    {
+        m_world.fadeTimer = (float)m_world.tickDelta + m_world.fadeTimer;
+
+        GAME_ENTITY_VIEW *entity2 = m_world.entity2;
+        GAME_ENTITY_VIEW *entity1 = m_world.entity1;
+        entity1->m_position[0] = m_world.entity1X;
+
+        m_world.posX =
+            (m_world.distance - m_world.stopDistance) * (m_world.fadeTimer / m_world.travelDuration) * m_world.deltaX
+            + m_world.entity2X;
+        m_world.posZ =
+            (m_world.distance - m_world.stopDistance) * (m_world.fadeTimer / m_world.travelDuration) * m_world.deltaY
+            + m_world.entity2Y;
+        entity2->m_position[0] = m_world.posX;
+        entity2->m_position[2] = m_world.posZ;
+        float startY = m_world.entity1Y;
+        entity1->m_position[2] = startY;
+
+        if (m_world.fadeTimer >= m_world.travelDuration)
+        {
+            m_world.fadeState = -1;
+            m_world.fadeTimer = 0.0f;
+        }
+
+        node->top = (int)m_world.viewportTop;
+        node->bottom = (int)m_world.viewportBottom;
+
+        float nodeAngle = m_world.entity1->m_rotation[1] - 1.5707963267948966 + m_world.angleOffset;
+        node->m_vecA[0] = m_world.entity1->m_position[0] + 2.0f * (float)sin(nodeAngle);
+        node->m_vecA[2] = startY + 2.0f * (float)cos(nodeAngle);
+
+        node->m_flags = 1;
+        node->m_fov = m_world.baseFov;
+        node->m_vecB[1] =
+            (float)(CalcAngle(m_world.entity1->m_position[0], startY, node->m_vecA[0], node->m_vecA[2]) + g_pi);
+
+        m_world.api->UpdateCamera(0, node);
+    }
+    return 1;
+}

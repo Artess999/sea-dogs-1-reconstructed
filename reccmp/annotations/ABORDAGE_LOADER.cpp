@@ -643,42 +643,8 @@ void * g_nodeApi;
 const float g_zeroF;
 // GLOBAL: ABORDAGE_LOADER 0x1000a118
 const double g_pi;
-// GLOBAL: ABORDAGE_LOADER 0x1000a120
-const double g_inv2Pi;
-// GLOBAL: ABORDAGE_LOADER 0x1000a128
-const double g_twoPi;
-// GLOBAL: ABORDAGE_LOADER 0x1000a130
-const double g_threePiHalf;
-// GLOBAL: ABORDAGE_LOADER 0x1000a138
-const double g_piHalf;
-// GLOBAL: ABORDAGE_LOADER 0x1000a140
-const float g_three;
-// GLOBAL: ABORDAGE_LOADER 0x1000a144
-const float g_inv600;
-// GLOBAL: ABORDAGE_LOADER 0x1000a148
-const float g_inv800;
-// GLOBAL: ABORDAGE_LOADER 0x1000a14c
-const float g_fadeTime;
-// GLOBAL: ABORDAGE_LOADER 0x1000a150
-const float g_0p2;
-// GLOBAL: ABORDAGE_LOADER 0x1000a154
-const float g_150;
-// GLOBAL: ABORDAGE_LOADER 0x1000a158
-const float g_one;
-// GLOBAL: ABORDAGE_LOADER 0x1000a15c
-const float g_0p15;
-// GLOBAL: ABORDAGE_LOADER 0x1000a160
-const float g_255;
-// GLOBAL: ABORDAGE_LOADER 0x1000a164
-const float g_105;
-// GLOBAL: ABORDAGE_LOADER 0x1000a168
-const float g_inv1500;
-// GLOBAL: ABORDAGE_LOADER 0x1000a16c
-const float g_3000;
-// GLOBAL: ABORDAGE_LOADER 0x1000a170
-const double g_zeroD;
-// GLOBAL: ABORDAGE_LOADER 0x1000a178
-const float g_0p1;
+// The remaining floating-point constants are compiler literal-pool entries and
+// are matched by value, not as catalogued globals.
 
 // VTABLE: ABORDAGE_LOADER 0x1000a0c8
 // class ABORDAGE_LOADER {};

@@ -19,34 +19,30 @@
 #include "sound_api.h"
 
 // ---------------------------------------------------------------------------
-// Module-local floating constants, in reference .rdata order.
-// ---------------------------------------------------------------------------
-extern const float g_zeroF;
-extern const double g_pi;
-extern const double g_inv2Pi;
-extern const double g_twoPi;
-extern const double g_threePiHalf;
-extern const double g_piHalf;
-extern const float g_three;
-extern const float g_inv600;
-extern const float g_inv800;
-extern const float g_fadeTime;
-extern const float g_0p2;
-extern const float g_150;
-extern const float g_one;
-extern const float g_0p15;
-extern const float g_255;
-extern const float g_105;
-extern const float g_inv1500;
-extern const float g_3000;
-extern const double g_zeroD;
-extern const float g_0p1;
-
-// ---------------------------------------------------------------------------
 // Strings and zero-initialised module globals shared between translation units.
 // ---------------------------------------------------------------------------
+extern char g_toolbarWhiteTexture[28];
+extern char g_navigatorKey[10];
+extern char g_navigationEventLl[3];
+extern char g_cameraFollowKey[14];
+extern char g_boardingExpFormat[25];
+extern char g_eventTypeString[2];
+extern char g_messageTerminalKey[17];
+extern char g_boardingStringArg[9];
+extern char g_boardingString[9];
+extern char g_boardingCommandSl[3];
+extern char g_navigationResetLl[3];
+extern char g_noneStringArg[5];
+extern char g_noneString[5];
+extern char g_statusTypeString[2];
 extern char g_defaultPath[28];
 extern char g_iniDefaultValue[28];
+
+extern const float g_zeroF;
+extern const double g_pi;
+
+double __stdcall NormalizeAngle(float angle);
+double __stdcall CalcAngle(float sourceX, float sourceY, float targetX, float targetY);
 
 // ---------------------------------------------------------------------------
 // Path / INI helper (0x700 bytes).
@@ -147,7 +143,7 @@ public:
     SERVICE *service;                  // +0x338E0
     SOUND_API *m_soundService;         // +0x338E4
     byte unk_338E8[0x10];              // +0x338E8 .. +0x338F7
-    dword active;                      // +0x338F8
+    int active;                        // +0x338F8
     ABORDAGE_LOADER_PATH *path;        // +0x338FC
     RECT spriteRect;                   // +0x33900 .. +0x3390F (sprite size rect)
     dword lastTick;                    // +0x33910
@@ -162,14 +158,14 @@ public:
     byte unk_34960[0x104];             // +0x34960 .. +0x34A63
     dword tickDelta;                   // +0x34A64
     dword tickNow;                     // +0x34A68
-    dword shadeLevel;                  // +0x34A6C
+    int shadeLevel;                    // +0x34A6C
     TEXTURED_SPRITE_FACE faces[5];     // +0x34A70 .. +0x34B0F
     byte unk_34B10[0x20];              // +0x34B10 .. +0x34B2F
     float unk_34B30;                   // +0x34B30
     float fov;                         // +0x34B34
     float baseFov;                     // +0x34B38
     float unk_34B3C;                   // +0x34B3C
-    dword fadeState;                   // +0x34B40
+    int fadeState;                     // +0x34B40
     dword texture;                     // +0x34B44
     float fadeTimer;                   // +0x34B48
     byte unk_34DA8[0x10];              // +0x34B4C .. +0x34B5B
