@@ -1060,6 +1060,7 @@ int DIALOG_TERMINAL::WrapText(const char *text, int index)
 
 int DIALOG_TERMINAL::LoadDialog(int index, char *name)
 {
+    char recordData[0x894];
     unk_25D34 = 0;
     unk_25D38 = 0;
     if (index >= 0)
@@ -1084,29 +1085,22 @@ int DIALOG_TERMINAL::LoadDialog(int index, char *name)
     m_header.m_height = (int)((float)lineCount * m_lineHeight + 3.0f);
     m_contentHeight = m_header.m_height;
     m_header.m_rect = m_textAreaRect;
-    m_nodeCount = m_text.m_linkCount;
+    m_nodeCount = *(int *)recordData;
     if (m_text.m_linkCount > 0)
     {
-        DT_LINK *link = &m_text.m_links[0];
-        DT_NODE *node = &m_nodes[0];
-        int lineIndex = 1;
         for (int i = 0; i < m_text.m_linkCount; ++i)
         {
-            node->m_text = link->m_title;
-            if (!node->m_text)
-                node->m_text = g_noTextData;
-            if (!node->m_text)
+            m_nodes[i].m_text = m_text.m_links[i].m_title;
+            if (!m_nodes[i].m_text)
+                m_nodes[i].m_text = g_noTextData;
+            if (!m_nodes[i].m_text)
                 return 0;
             char entryBuffer[260];
-            sprintf(entryBuffer, g_strFormatIntDotStr, lineIndex, node->m_text);
+            sprintf(entryBuffer, g_strFormatIntDotStr, i + 1, m_nodes[i].m_text);
             while (strlen(entryBuffer) && entryBuffer[strlen(entryBuffer) - 1] < 32)
                 entryBuffer[strlen(entryBuffer) - 1] = 0;
-            int entryHeight = WrapText(entryBuffer, lineIndex) * m_lineHeight;
-            node->m_height = entryHeight;
-            m_contentHeight += entryHeight;
-            lineIndex++;
-            link++;
-            node++;
+            m_nodes[i].m_height = WrapText(entryBuffer, i + 1) * m_lineHeight;
+            m_contentHeight += m_nodes[i].m_height;
         }
     }
     m_recordId = index;
