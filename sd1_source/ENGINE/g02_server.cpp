@@ -1252,41 +1252,31 @@ int ENGINE_SERVER::RegisterData(const char *name)
         return 0;
 
     int count = m_dataCount;
-    if (count > 0)
+    for (int i = 0; i < count; ++i)
     {
-        for (int i = 0; i < count; ++i)
+        if (strcmp(name, m_data[i].name) == 0 && m_data[i].refCount != 0)
         {
-            if (strcmp(name, m_data[i].name) == 0 && m_data[i].refCount != 0)
-            {
-                ++m_data[i].refCount;
-                return i;
-            }
+            ++m_data[i].refCount;
+            return i;
         }
     }
 
-    int index = 0;
+    int index = -1;
     int addCount = 0;
-    if (count > 0)
+    for (int j = 0; j < count; ++j)
     {
-        for (index = 0; index < count; ++index)
+        if (m_data[j].refCount == 0)
         {
-            if (m_data[index].refCount == 0)
-                break;
-        }
-        if (index >= count)
-        {
-            if (count >= 1024)
-                return -1;
-            index = count;
-            addCount = 1;
+            index = j;
+            break;
         }
     }
-    else
+    if (index < 0)
     {
-        if (count >= 1024)
-            return -1;
         index = count;
         addCount = 1;
+        if (count >= 1024)
+            return -1;
     }
 
     strcpy(m_data[index].name, name);
@@ -1377,14 +1367,14 @@ void ENGINE_SERVER::ReleaseResource(dword handle)
 
 int ENGINE_SERVER::GetResourceNames(dword handle, char **moduleName, char **dataName)
 {
-    unsigned short moduleIndex = (unsigned short)handle;
-    unsigned short dataIndex = (unsigned short)(handle >> 16);
+    int moduleIndex = (int)handle & 0xFFFF;
+    int dataIndex = ((int)handle >> 16) & 0xFFFF;
 
-    if ((int)moduleIndex < 0 || (int)moduleIndex >= m_moduleCount)
+    if (moduleIndex < 0 || moduleIndex >= m_moduleCount)
         return 0;
 
     *moduleName = m_modules[moduleIndex].name;
-    if ((int)dataIndex < 0 || (int)dataIndex >= m_dataCount)
+    if (dataIndex < 0 || dataIndex >= m_dataCount)
         return 0;
 
     *dataName = m_data[dataIndex].name;
