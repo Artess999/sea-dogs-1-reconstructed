@@ -222,11 +222,9 @@ void CMainMap::TryBunt()
             g_player->m_reputationScore = -0x23;
         if (g_player->m_reputationScore < 0)
         {
-            int rep = -g_player->m_reputationScore;
-            for (int i = 1; i < rep; ++i)
+            for (int i = 1; i < abs(g_player->m_reputationScore); ++i)
             {
-                int roll = rand();
-                if ((roll % 100) == 0x32)
+                if ((rand() % 100) == 0x32)
                 {
                     m_pendingMessage = 0xC;
                     break;

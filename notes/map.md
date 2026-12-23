@@ -1,5 +1,29 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::TryBunt functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x10008C40` (`0x10008C40..0x10008D2F`, body plus catch handlers
+and SEH funclets) confirms the complete body: clamp
+`g_player->m_reputationScore` (`+0x3D8`) to `-0x23`; if the score is negative,
+loop `i = 1..abs(score)-1`, call `rand()`, and when `rand() % 100 == 0x32` set
+`m_pendingMessage = 0xC` and break; both catch blocks log
+`g_logTryBunt` and rethrow. The previous 69.39% row declared locals
+`rep = -g_player->m_reputationScore` and `roll = rand()`, which allocated an
+extra frame (`0x1c` vs reference `0x14`), hoisted the abs calculation out of
+the loop, spilled the `rand()` result, and kept `this` in EBX instead of EDI.
+Using `abs(g_player->m_reputationScore)` directly in the loop condition and
+`(rand() % 100) == 0x32` inline removes both locals and reproduces the
+reference instruction stream (including the `esi` counter, its home store at
+`[ebp-0x14]`, and the reference `cdq`/`xor`/`sub` abs sequence). The row is
+now 100.00% with an empty diff and left the queue. Naming recheck: the
+canonical decorated symbol `?TryBunt@CMainMap@@QAEXXZ` confirms
+`void __thiscall CMainMap::TryBunt(void)`, and the reference trace string
+`g_logTryBunt` reads `"void CMainMap::TryBunt()"`; no parameter names exist,
+so the semantic local `i` is kept. Measured after a full rebuild: `.text
+0x1927a bytes on both sides`; reccmp `--nolib` Accuracy **83.94%**, Progress
+**83.09%**, Implemented **197 / 199**; `datacmp` 698 variables, 0 issues;
+`verexp` empty; annotations lint clean.
+
 ## CControl::CControl functional identity and matching closure (2026-12-23)
 
 REA IDA/Ghidra at `0x1000D300` (`0x1000D300..0x1000D34B`, 76 bytes) confirms the
