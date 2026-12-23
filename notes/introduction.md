@@ -5,7 +5,7 @@ matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
 `.text` accepted == analysis (`0xc0d0`). `reccmp --nolib` reports Accuracy
-**92.56%**, Progress **92.56%**; **66 of 81** function rows are
+**92.83%**, Progress **92.83%**; **66 of 81** function rows are
 effective-exact (65 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
 effective 100%), the remaining 16 raw non-exact rows (15 effective non-exact)
 are compiler register/scheduling/FP tie-breaks (no missing statements, handlers
@@ -15,7 +15,7 @@ or bodies).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.56%**, Progress **92.56%**, Implemented **81/81** (66 effective-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **92.83%**, Progress **92.83%**, Implemented **81/81** (66 effective-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -126,7 +126,7 @@ All 81 module bodies are implemented and matched. The 16 raw non-exact rows
 - `INTRO_ELEMENT::INTRO_ELEMENT` 69.57% - constructor scheduler emits vtable
   store / `rep stosd` at different spots from same field order.
 - `GetFont` 69.83% - local stack slot order and loop register allocation.
-- `LoadConfig` 70.69% - stack frame 4 bytes larger from local temp layout.
+- `LoadConfig` 93.48% - the rectA fractional math is float (`m_rectB.right -= m_rectB.left` etc. and a local `fontColor`/`textBox` pair match the frame/layout and register assignment); the remaining diff is the instruction order of the rect stack copy vs. the bottom-height subtraction and argument setup (all calls, branches, field offsets and data references match).
 - `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36%, `ClipBlit` 70.53% -
   minor instruction scheduling / register allocation / stack-slot differences;
   all calls, branches, field offsets and data references match the reference.
