@@ -1,5 +1,5 @@
 #include <math.h>
-#include "vec3.h"
+#include "cvector.h"
 #include "FOUNTAIN.h"
 
 // FOUNTAIN.dll: particle record methods (one translation unit).
@@ -10,10 +10,10 @@ void FOUNTAIN_PARTICLE::Setup(float positionX, float positionY, int particleType
     {
         speedScale = coordinator->GetFloat(3);
         fadeCap = (float)coordinator->GetInt(0) * 0.0039215689f;
-        coordinator->GetVec3(2, (CVECTOR *)&colour);
+        coordinator->GetVec3(2, &colour);
 
         float scale = coordinator->GetFloat(2);
-        VEC3_UNION *color = &colour;
+        CVECTOR *color = &colour;
         color->x = scale * color->x;
         color->y = scale * color->y;
         color->z = scale * color->z;
@@ -23,7 +23,7 @@ void FOUNTAIN_PARTICLE::Setup(float positionX, float positionY, int particleType
     }
     else
     {
-        VEC3_UNION white = {255.0f, 255.0f, 255.0f};
+        CVECTOR white(255.0f, 255.0f, 255.0f);
         colour = white;
         speedScale = 0.0f;
         fadeCap = 0.0f;
@@ -57,9 +57,9 @@ void FOUNTAIN_PARTICLE::Update(float delta, float camX, float camZ)
     if (fade < 0.0f)
         fade = 0.0f;
 
-    int red = (int)(fade * r);
-    int green = (int)(fade * g);
-    int blue = (int)(fade * b);
+    int red = (int)(fade * colour.x);
+    int green = (int)(fade * colour.y);
+    int blue = (int)(fade * colour.z);
     color = ((dword)red << 16) | ((dword)green << 8) | (dword)blue;
 
     if (currentAge >= 1.0f)

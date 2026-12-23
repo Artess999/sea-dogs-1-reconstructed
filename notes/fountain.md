@@ -197,8 +197,8 @@ frames` (16), `+08 char *names[4]`, `+18 dword handles[4]`. `g_tex1[3]` at
    register roles: reference keeps `this` in `ebx` and the colour pointer in
    `esi` (both callee-saved, `esi` pushed inside the coordinator branch), ours
    keeps `this` in `esi` and the colour pointer in `ebx`. The coordinator
-   colour path uses a `VEC3_UNION *` alias so VC6 does not fold the
-   `*scale` and `*255` rounds; the else path assigns a local `VEC3_UNION
+   colour path uses a `CVECTOR *` alias so VC6 does not fold the
+   `*scale` and `*255` rounds; the else path assigns a local `CVECTOR
    white = {255,255,255}` aggregate to reproduce the reference stack-temp
    copy.
 2. **`FOUNTAIN_MESH::FOUNTAIN_MESH` 33.24 (current report).** Same loop bodies, arithmetic,
@@ -241,3 +241,7 @@ and above); the only unexplained span in the module range is padding.
 `0x100032bc` or above (CRT range); there are no `code`/`unclassified` spans
 and no strong structure-only starts in `0x10001000..0x10001bb3`. All 23
 module bodies and both vtables carry markers on their real starts.
+
+- All color/position vectors use the original common `CVECTOR`
+  (`COMMON_H/cvector.h`); `FOUNTAIN_PARTICLE::colour` is a direct `CVECTOR`
+  member (r/g/b accessed as x/y/z) instead of a union alias.

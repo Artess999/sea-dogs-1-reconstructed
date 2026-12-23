@@ -4,7 +4,7 @@
 #include <windows.h>
 #include <string.h>
 #include "d_types.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -29,17 +29,7 @@ struct FOUNTAIN_PARTICLE
     float speedScale;  // +0x18 coordinator float 3 (speed/scale)
     float fadeCap;     // +0x1C coordinator int 0 / 255 (fade cap)
 
-    union
-    {
-        struct
-        {
-            float r;  // +0x20
-            float g;  // +0x24
-            float b;  // +0x28
-        };
-
-        VEC3_UNION colour;  // +0x20 .. +0x2B
-    };
+    CVECTOR colour;  // +0x20 .. +0x2B (r/g/b)
 
     void Setup(float positionX, float positionY, int particleType, COORDINATOR_API *coordinator);
     void Update(float delta, float camX, float camZ);

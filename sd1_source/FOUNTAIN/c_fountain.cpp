@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "vec3.h"
+#include "cvector.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -53,12 +53,12 @@ dword FOUNTAIN::ProcessMessage(LPBYTE pData)
 
     if (message->head.type == 0x0E)
     {
-        VEC3_UNION position;
+        CVECTOR position;
         position.x = *(float *)&((MESSAGE_PAYLOAD_WORD *)pData)->word0;
         position.y = 0.0f;
         position.z = *(float *)&((MESSAGE_PAYLOAD_WORD *)pData)->word1;
 
-        m_soundService->PlaySoundByName("fountain", (dword)position.f, 0);
+        m_soundService->PlaySoundByName("fountain", (dword)position.v, 0);
         Spawn(position.x, position.z);
     }
     return 0;
