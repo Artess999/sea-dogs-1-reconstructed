@@ -345,6 +345,7 @@ dword LAND_SECTOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     try
     {
+        LAND_SECTOR_IDF recordReader;
         return 1;
     }
     catch (int e)

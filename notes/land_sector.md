@@ -2,7 +2,7 @@
 
 ## Result (refined pass)
 
-- reccmp (`--nolib`): **Accuracy 97.44%**, **Progress 97.44%**,
+- reccmp (`--nolib`): **Accuracy 97.53%**, **Progress 97.53%**,
   **Implemented 100.00% (41 / 41)**, vtables 3 / 3 **100%**
   (`Entity`, `LAND_SECTOR_IDF`, `LAND_SECTOR`).
 - `datacmp --all --verbose`: **198 variables, 0 issues**.
@@ -18,11 +18,11 @@
   objects are SP3 `0x0b/8447` (5 objects) with CRT objects `0x0a/8168`, one
   linker `0xc/7291` item; our build is `LIB-DIFF` (7 module objects
   `0x0b/8447`, CRT/library closure only).
-- Sections: accepted/analysis `.text` `0xc1fa` vs reference `.text`
+- Sections: accepted/analysis `.text` `0xc21a` vs reference `.text`
   `0xc2ba` (the clean ProcessMessage/Realize source still omits the
   reference-only dead locals, self-copy and dead rotation reassignments);
   accepted and analysis `.text` are identical (`build_debug_vc6.py --target
-  land_sector` reports `.text 0xc1fa bytes on both sides`). `.rdata` accepted `0x1524`
+  land_sector` reports `.text 0xc21a bytes on both sides`). `.rdata` accepted `0x1524`
   == reference `0x1524`; analysis `.rdata` `0x1544` (+0x20 debug directory).
   `.data` virtual size `0x2898` vs reference `0x2938`; raw size is `0x2000`
   on both sides. The difference is the four literal-only string globals
@@ -137,7 +137,13 @@ Refinements made during matching:
 - `f5` 86.21%: reference has four extra unaccessed stack slots
   (frame `0x222dc` vs `0x222cc`); our ctor/dtor/return body is instruction-
   identical apart from those offsets.
-- `ProcessMessage` 88.53%: the typed payload cursor restores the reference's
+- `ProcessMessage(dword,dword,dword)` 86.21% (82.35 -> 86.21%): adds the
+  reference `LAND_SECTOR_IDF recordReader;` declaration before `return 1;`, so
+  the ctor (`0x10001400`), return-temp store and dtor (`0x100014d0`) match the
+  reference instruction-for-instruction; residual is the frame size
+  `0x222dc` vs `0x222cc` (four reference-only unaccessed outer slots) and the
+  resulting offsets.
+- `ProcessMessage(LPBYTE)` 88.53%: the typed payload cursor restores the reference's
   cursor-store sequence, and `trackApi = 0` / case-3005 `playerPtr = m_player`
   restore the dead reference statements; frame is `0x22434` vs reference
   `0x22440`. Three reference-only outer-scope locals remain omitted: the
@@ -157,7 +163,7 @@ Exact per-function reccmp percentages from the final analysis build:
   `loadpoint`, `LoadLocatinFile`, `LoadLocSound`, `CheckModelType`,
   `CalculateVirtualWeight`, `_srand`, vtables).
 - 98.84 `LoadGoodsWeight`; 96.10 `LoadLocation`; 91.22
-  `setzombie`; 89.47 `Check_dlg`; 88.53 `ProcessMessage(LPBYTE)`; 82.35
+  `setzombie`; 89.47 `Check_dlg`; 88.53 `ProcessMessage(LPBYTE)`; 86.21
   `ProcessMessage(dword,dword,dword)`; 79.05 `Execute`; 69.44 `ResolveIni`.
 - `Check_exit` raw 96.95, reported `100.00%*` (effective match) because the
   only diff is the commutative x87 `fadd` load order in the two box checks.
@@ -471,3 +477,27 @@ Naming recheck: the reference LPBYTE handler's EH name string
 the LPBYTE parameter or its locals. The PDB/report name
 `ProcessMessage(unsigned char *)` is canonical, `pData` is the semantic
 LPBYTE parameter name, and no reference string names the local roles.
+
+### `ProcessMessage` (0x10002770, three-argument handler) residue evidence
+
+REA IDA/Ghidra (`ref/rea/*/land_sector/asm/10002770.asm` and
+`pseudocode/functions/10002770.c`) confirm the complete reference body: the
+`LAND_SECTOR_IDF` constructor (`0x10001400`), the `return 1;` return-temp
+store, the destructor (`0x100014d0`), and both catch funclets (trace with
+`g_funcProcDword` at `0x1000e15c`, then `throw 0` / rethrow). The rebuilt
+source body is instruction-identical apart from the frame offsets below.
+
+Residual reccmp 86.21% (25/29 instructions) is the reference frame `0x222dc`
+vs ours `0x222cc`: the reference keeps four extra 4-byte outer-scope slots
+(0x10 bytes) that no body or funclet instruction reads or writes, shifting
+the object base to `-0x222d4` (ours `-0x222d0`) and the return temporary to
+`-0x222e8` (ours `-0x222d8`); the reference catch value is at `-0x222e4`.
+Those four slots are unreferenced source locals; adding dead locals to shift
+the frame would violate the AGENTS dummy-variable rule, so the clean source
+stays at 86.21% with complete functional identity.
+
+Naming recheck: the reference EH string at `0x1000e15c`
+(`"long LAND_SECTOR::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"`)
+names the function and parameters `iMsg`, `wParam`, `lParam`; the local
+object is not named by any reference string and stays the semantic
+`recordReader`.
