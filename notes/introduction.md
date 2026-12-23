@@ -5,9 +5,9 @@ matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
 `.text` accepted == analysis (`0xc0b0`). `reccmp --nolib` reports Accuracy
-**94.30%**, Progress **94.30%**; **70 of 81** function rows are
-effective-exact (69 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
-effective 100%), the remaining 12 raw non-exact rows (11 effective non-exact)
+**94.68%**, Progress **94.68%**; **71 of 81** function rows are
+effective-exact (70 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
+effective 100%), the remaining 11 raw non-exact rows (10 effective non-exact)
 are compiler register/scheduling/FP tie-breaks (no missing statements, handlers
 or bodies).
 
@@ -15,7 +15,7 @@ or bodies).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.30%**, Progress **94.30%**, Implemented **81/81** (70 effective-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **94.68%**, Progress **94.68%**, Implemented **81/81** (71 effective-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -105,8 +105,8 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 81 module bodies are implemented and matched. The 12 raw non-exact rows
-(11 effective non-exact after `INTRO_PATH::GetString`):
+All 81 module bodies are implemented and matched. The 11 raw non-exact rows
+(10 effective non-exact after `INTRO_PATH::GetString`):
 
 - `BlendSurfaces` 25.64% - short 16-bit mask/branchless arithmetic and typed
   row-pointer/pitch register allocation differ; formula/masks/behavior match.
@@ -123,8 +123,13 @@ All 81 module bodies are implemented and matched. The 12 raw non-exact rows
   extraction loop register allocation.
 - `ProcessMessage(unsigned char *)` 66.18% - equal logic with `je/jne`
   branch layout and shrink-wrapping around type 14/23.
-- `INTRO_ELEMENT::INTRO_ELEMENT` 69.57% - constructor scheduler emits vtable
-  store / `rep stosd` at different spots from same field order.
+- `INTRO_ELEMENT::INTRO_ELEMENT` `0x100041c0` is exact (100%): the source order
+  matches the sibling `CControl` constructors (`MAP`/`STATUS`/`TOWN`): zeros
+  for `m_dragAccum`, `m_flags`, `m_state`, then `m_id = -1`, `m_userData = 0`,
+  `m_type = -1`, then `m_enabled`/`m_inputActive`, `m_stepSize`, `m_color`,
+  and `memset(m_title, 0, sizeof(m_title))` last. This lets `/Og` keep `ecx`
+  for the `-1` stores, defer the `rep stosd` setup and place the vtable store
+  between `lea edi` and the final two stores.
 - `LoadConfig` 93.48% - the rectA fractional math is float (`m_rectB.right -= m_rectB.left` etc. and a local `fontColor`/`textBox` pair match the frame/layout and register assignment); the remaining diff is the instruction order of the rect stack copy vs. the bottom-height subtraction and argument setup (all calls, branches, field offsets and data references match).
 - `Realize` `0x10001a00` is exact (100%): the shade write is computed inside
   the 5-face loop as `m_shade | (m_shade << 8) | (m_shade << 16)`, the
