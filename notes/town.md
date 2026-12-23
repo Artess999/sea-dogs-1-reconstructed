@@ -1299,3 +1299,27 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   0 issues.
 - Naming recheck: no reference TOWN DLL string mentions the constructor or its
   members; the existing `TWN_UI_MANAGER` field names are retained.
+
+## `TWN_UI_MANAGER::UiDispatch` effective match (2026-12-23)
+
+- REA IDA disassembly `0x10011f20` (554 bytes) confirms the reconstruction is
+  functionally identical; the 61.99% row was source-shape and compiler-entropy
+  residue, not missing statements. The reference sets a hit index to `-1` only
+  on scan exhaustion (exhausted scans fall through `or ebx,-1`, while a
+  successful break jumps past it), handles `active`/`pressed` overrides as two
+  independent `if` statements, and dispatches the post-`Input` button handling
+  through a `switch (event)` with the `WM_LBUTTONDOWN`/`WM_LBUTTONUP` subtractions.
+- Rewriting the three widget scans in `e_2d.cpp` as bounded `for (;;)` loops
+  with the `if (index >= this->count) { index = -1; break; }` check at the top,
+  replacing the `else if` override with the second independent `if`, and using
+  the two-case `switch (event)` restores the reference instruction stream modulo
+  VC6 register coloring (the remaining raw diff is only callee-saved/caller-saved
+  color choice: raw matching 73.17%). reccmp marks the row **100.00% effective**
+  (`effective: true`), so it drops out of the method queue.
+- Re-measured TOWN Accuracy/Progress **92.26% / 92.26%**, Implemented 210/210,
+  `.text` parity `0x185ea`, `datacmp` 861 variables / 0 issues, 10/10 vtables
+  100%, `verexp` empty, annotation lint clean.
+- Naming recheck: decorated symbol `?UiDispatch@TWN_UI_MANAGER@@QAEHHHH@Z`
+  confirms `int __thiscall TWN_UI_MANAGER::UiDispatch(int, int, int)`. No
+  reference TOWN DLL string mentions `UiDispatch`, `event`, `wParam` or `lParam`;
+  the semantic parameter names are retained.
