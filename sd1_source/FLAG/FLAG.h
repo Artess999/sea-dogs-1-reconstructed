@@ -212,9 +212,9 @@ public:
     float m_matrix[16];  // +0x084 .. +0x0C3
     byte pad_0C4[0x40];  // +0x0C4 .. +0x103
     float m_angles[3];   // +0x104 .. +0x10F (m_angles[1] is the base angle)
-    float unk_110[3];    // +0x110 .. +0x11B
+    VEC3 unk_110;        // +0x110 .. +0x11B
     float m_size[3];     // +0x11C .. +0x127
-    float unk_128[3];    // +0x128 .. +0x133
+    VEC3 unk_128;        // +0x128 .. +0x133
     float unk_134;       // +0x134
     dword unk_138;       // +0x138
     dword unk_13C;       // +0x13C

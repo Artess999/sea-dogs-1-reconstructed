@@ -77,12 +77,18 @@ dword FLAG::Init(void *api)
         m_coordinator = (COORDINATOR_API *)m_api->GetEntity((dword)coordinatorLink);
 
     m_length = 0.05f;
+    {
+        VEC3 zero = {0.0f, 0.0f, 0.0f};
+        unk_110 = zero;
+    }
     m_size[0] = 0.05f;
     m_size[2] = 0.05f;
     m_width = 0.02f;
     m_size[1] = 0.02f;
-    memset(unk_110, 0, sizeof(unk_110));
-    memset(unk_128, 0, sizeof(unk_128));
+    {
+        VEC3 zero = {0.0f, 0.0f, 0.0f};
+        unk_128 = zero;
+    }
     m_flags = 0x51;
     m_lastCoord = -1;
     m_angleOffset = 0.0f;
@@ -106,13 +112,12 @@ dword FLAG::Init(void *api)
     FLAG_FACE *faces = new FLAG_FACE[40];
     mesh->faces = faces;
     FLAG_VERTEX *vertices = new FLAG_VERTEX[33];
+    double segmentStep = (double)m_length / (double)m_segments;
     mesh->vertices = vertices;
     mesh->faceCount = 40;
-    mesh->vertexCount = 33;
     mesh->unk_14 = 0;
     mesh->unk_18 = -1;
-
-    double segmentStep = (double)m_length / (double)m_segments;
+    mesh->vertexCount = 33;
     unsigned short rowIndex = 0;
     unsigned short column = 0;
     for (int vertexIndex = 0; vertexIndex < 33; ++vertexIndex)
@@ -121,7 +126,7 @@ dword FLAG::Init(void *api)
         vertex->color = 0x00FFFFFF;
         vertex->specular = 0;
         vertex->z = (float)((double)rowIndex * segmentStep);
-        vertex->y = (float)((double)column * m_width * 0.5f);
+        vertex->y = (float)(column * m_width * 0.5f);
         vertex->x = 0.0f;
         vertex->unk_0C = 1.0f;
         vertex->unk_10 = 0.0f;
@@ -136,7 +141,7 @@ dword FLAG::Init(void *api)
 
     double invSegments = 1.0 / (double)m_segments;
     rowIndex = 0;
-    short faceColumn = 0;
+    unsigned short faceColumn = 0;
     for (int faceIndex = 0; faceIndex < 40; ++faceIndex)
     {
         FLAG_FACE *face = &faces[faceIndex];
@@ -154,8 +159,8 @@ dword FLAG::Init(void *api)
                 vertices[vertexBase].v = 1.0f;
                 vertices[vertexBase + 1].u = (float)uCoord;
                 vertices[vertexBase + 1].v = 0.5f;
-                vertices[vertexBase + 2].u = (float)nextUCoord;
-                vertices[vertexBase + 2].v = 1.0f;
+                vertices[vertexBase + 3].u = (float)nextUCoord;
+                vertices[vertexBase + 3].v = 1.0f;
                 break;
             case 1:
                 face->i0 = vertexBase + 1;
@@ -165,8 +170,8 @@ dword FLAG::Init(void *api)
                 vertices[vertexBase + 1].v = 0.5f;
                 vertices[vertexBase + 4].u = (float)nextUCoord;
                 vertices[vertexBase + 4].v = 0.5f;
-                vertices[vertexBase + 2].u = (float)nextUCoord;
-                vertices[vertexBase + 2].v = 1.0f;
+                vertices[vertexBase + 3].u = (float)nextUCoord;
+                vertices[vertexBase + 3].v = 1.0f;
                 break;
             case 2:
                 face->i0 = vertexBase + 1;

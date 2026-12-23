@@ -14,14 +14,14 @@ loop is present in our source and has a counterpart in the reference.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.03%**, Progress **91.03%**, Implemented **24 / 24** (`function_count` 24) |
+| `reccmp --nolib` | Accuracy **91.49%**, Progress **91.49%**, Implemented **24 / 24** (`function_count` 24) |
 | exact function rows | **18 / 24** at 100.00%: `FLAG_BASE::FLAG_BASE`, `Entity::f4`, `Entity::Init`, `Entity::ProcessMessage`, `Entity::f5`, `Entity::scalar deleting destructor`, `FLAG_BASE::Init`, `FLAG_BASE::Set6`, `FLAG_BASE::SetValue`, `FLAG_BASE::ProcessMessage`, `FLAG_BASE::f4`, `CreateEntity`, `FLAG::scalar deleting destructor`, `FLAG_VEC4::FLAG_VEC4`, `FLAG_VEC4::operator=`, `FLAG_POINT::FLAG_POINT`, `FLAG_DIRECTION::FLAG_DIRECTION`, `FLAG::UpdateWave` |
-| open function rows | `FLAG::Init` 75.86, `FLAG::RebuildMesh` 66.44, `FLAG::f4` 70.20, `FLAG::Render` 43.41, `FLAG_AddVectors` 73.08, `FLAG::ProcessMessage` 55.81 |
+| open function rows | `FLAG::Init` 87.55, `FLAG::RebuildMesh` 66.44, `FLAG::f4` 70.20, `FLAG::Render` 43.41, `FLAG_AddVectors` 73.08, `FLAG::ProcessMessage` 55.12 |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues** (`g_waveBase` at `0x1000b030` = 13.0 MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%** (`FLAG_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `FLAG` `0x1000a0f0`; IDA merged the three adjacent tables into one 31-slot listing) |
-| `build_debug_vc6.py` | `.text 0x8642 bytes on both sides` |
-| `.text` | ref `0x86d2`, accepted/analysis **`0x8642`** (-0x90) |
+| `build_debug_vc6.py` | `.text 0x86a2 bytes on both sides` |
+| `.text` | ref `0x86d2`, accepted/analysis **`0x86a2`** (-0x30) |
 | `.rdata` | ref `0xaaa`, accepted/analysis **`0xaaa`** (same size; literal-pool order differs, see below) |
 | `.data` | ref `0x1060`, accepted/analysis **`0x1060`**; module block `0x1000b030..0x1000b04c` byte-identical to ref |
 | `.reloc` | ref `0x7e6`, accepted/analysis **`0x7dc`** (-0xa) |
@@ -54,7 +54,7 @@ no arguments). Two translation units (`0x0b/8447` x2), split as
 | 0x10001140 | 8 | `FLAG_BASE::f4` (return 1) | `?f4@FLAG_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | 41 | `CreateEntity`: `new 0x1B0`, base ctor, FLAG vtable | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001180 | 81 | `FLAG` scalar deleting destructor (frees mesh faces/vertices/mesh) | `??_GFLAG@@UAEPAXI@Z` | 100 |
-| 0x100011e0 | 1024 | `FLAG::Init` - service/coordinator, field defaults, 33 verts / 40 faces | `?Init@FLAG@@UAEKPAX@Z` | 75.86 |
+| 0x100011e0 | 1024 | `FLAG::Init` - service/coordinator, field defaults, 33 verts / 40 faces | `?Init@FLAG@@UAEKPAX@Z` | 87.55 |
 | 0x100015f0 | 528 | `FLAG::RebuildMesh` - Q-mode 62 verts / 60 faces | `?RebuildMesh@FLAG@@QAEXXZ` | 66.44 |
 | 0x10001800 | 234 | `FLAG::f4` - delta accumulation, LOD thresholds, render states | `?f4@FLAG@@UAEKKK@Z` | 70.20 |
 | 0x100018f0 | 6586 | `FLAG::Render` - 3x11 / 2x31 vertex wave animation | `?Render@FLAG@@QAEHKK@Z` | 43.41 |
@@ -197,16 +197,22 @@ frame-size/stack-slot or register-role choice it cannot be steered by
 changing the source without dummy variables or non-idiomatic hacks, which
 the style guide forbids.
 
-1. **`FLAG::Init` 75.86** (ours 0x3c0 / 256 instructions against ref
-   `0x410` / 268). All 4 face cases, 33 vertex and 40 face iterations,
-   field defaults, coordinator/service setup and both allocations are
-   present. Residue: reference zeroes `m_110`/`m_128` through a stack-zero
-   sequence while our `memset` emits direct stores (register/stack-slot
-   layout), reference loads 0.15/0.006 constants into different registers
-   and schedules the `m_134` store interleaved with the old-face-colour
-   load; the face-loop switch also uses different scratch registers and
-   stack slots. Constant `0x3ee66667` for `m_134` is 0.45000002f (reference
-   exact bits; `0.45f` rounds to `0x3ee66666`).
+1. **`FLAG::Init` 87.55**. All 4 face cases, 33 vertex and 40 face
+   iterations, field defaults, coordinator/service setup and both
+   allocations are present; the face loop and switch body now match
+   instruction-for-instruction. `unk_110`/`unk_128` are `VEC3` fields
+   zeroed by local `VEC3` block temporaries; the remaining difference is
+   that the reference schedules two zero-vector copies through one shared
+   12-byte stack temporary, interleaving the two destinations per
+   component (`A.x`, `B.x`, `A.y`, `B.y`, `B.z`, `A.z`) and pushing `ebp`
+   at the first zero load, while VC6 lowers our two source scopes
+   sequentially (same 261-instruction count, different scratch registers
+   and stack-slot order). The same scheduling state leaves the
+   vertex-loop `y` multiply block after the four constant field stores,
+   moves the faces-pointer/rowIndex reloads before `fdivr`, and shifts
+   the jump-table entries by 4 bytes; no statement, call, field update or
+   handler is missing. Constant `0x3ee66667` for `m_134` is 0.45000002f
+   (reference exact bits; `0.45f` rounds to `0x3ee66666`).
 2. **`FLAG::RebuildMesh` 66.44** (ours 0x220 / 159 instructions against
    ref `0x210` / 148). All allocations/deletes, 62-vertex and 60-face loops,
    old face colour copy, nested face branches and UV/index writes are
@@ -256,7 +262,7 @@ the style guide forbids.
    w before the first add. This is a pure frame/scheduler tie-break; trying
    local VEC4 temporaries and assignment orders produced either a call to
    operator= or the same early-w schedule.
-6. **`FLAG::ProcessMessage` 55.81** (ours `0x1b0` / 124 instructions
+6. **`FLAG::ProcessMessage` 55.12** (ours `0x1b0` / 124 instructions
    against ref `0x17f` / 102). All five commands (Z, K, L, O, Q) are present
    in the same jump-table order with the same payload offsets and pow/scale
    arithmetic. Residue:
