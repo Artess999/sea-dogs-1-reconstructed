@@ -87,8 +87,11 @@ queue is empty.
    queue"), so the user picks the next module and the priority order inside it
    applies: the largest effective deficits first, then markers and data needed
    by the diff, then everything else. An unmatched marker is debt.
-2. **`ref/` is the only oracle.** PotC 1.03, K3, CoAS and Drive V3 sources are
-   hints; a form from them is accepted only when `ref` reproduces.
+2. **`ref/` is the only oracle.** The only permitted sibling hint tree is
+   PotC 1.03 at `D:\sea-dogs-sources\potc_103_reconstruction`. Searching any
+   other engine version (K3, CoAS, later PotC or other builds) is **forbidden**:
+   they are much later and contain no answer. A form from PotC 1.03 is
+   accepted only when `ref` reproduces it.
 3. **No invented file/line witnesses.** The reference has no `__FILE__` or
    `__LINE__` literals. Do not add asserts or logging that emit them; log
    strings must match the reference bytes.

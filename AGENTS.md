@@ -133,9 +133,11 @@ python tools\reccmp\build_debug_vc6.py --target <T> # analysis build + .text par
 
 ## Hard rules
 
-- `ref/` is the only oracle. Sibling trees (PotC 1.03 at
-  `D:\sea-dogs-sources\potc_103_reconstruction`, K3/CoAS) are read-only hints;
-  a form is accepted only when `ref` reproduces it.
+- `ref/` is the only oracle. Sibling trees are a read-only hint library and
+  the **only** permitted sibling tree is PotC 1.03 at
+  `D:\sea-dogs-sources\potc_103_reconstruction`. Searching any other engine
+  version is **forbidden**: all other versions are much later and contain no
+  answer. A form is accepted only when `ref` reproduces it.
 - **MSVC6 internals** are hints too: local non-committed clones
   `D:\msvc6-research\MSVC6-decomp` (Ghidra decompile of `cl`/`c1`/`c1xx`/`c2`)
   and `D:\msvc6-research\MSVC6-tooling` (models + `probes/*.c`/`.expect`).
