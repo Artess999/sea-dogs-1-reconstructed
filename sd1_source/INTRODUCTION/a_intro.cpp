@@ -236,23 +236,23 @@ long INTRODUCTION::Realize(dword delta, long viewIndex)
         m_renderApi->SetRenderState(0x1B, 1);
         m_renderApi->SetRenderState(0x13, 1);
         m_renderApi->SetRenderState(0x14, 3);
-        dword shade = m_shade | (m_shade << 8);
-        shade |= shade << 8;
         for (int i = 0; i < 5; ++i)
-            m_faces[i].color = shade;
+            m_faces[i].color = m_shade | (m_shade << 8) | (m_shade << 16);
         m_renderApi->DrawProjectedTriangles((dword)&m_faces[0], m_texture);
         m_renderApi->DrawProjectedTriangles((dword)&m_faces[2], m_texture);
         m_renderApi->SetRenderState(0x1B, 0);
-        return 1;
     }
-    BlitRect(m_surfaceA, m_surfaceB, &m_rectC, 0, 0, 0);
-    for (int i = 0; i < m_textBox->m_lineCount; ++i)
+    else
     {
-        int dy = (int)((double)(m_textBox->m_lineHeight * i + m_rectC.bottom) - m_scroll);
-        int dx = (int)((double)m_rectC.left);
-        BlitSurface(m_surfaceA, m_lineIds[i], &m_rectC, dx, dy, 1);
+        BlitRect(m_surfaceA, m_surfaceB, &m_rectC, 0, 0, 0);
+        for (int i = 0; i < m_textBox->m_lineCount; ++i)
+        {
+            int dy = (int)((double)(m_textBox->m_lineHeight * i + m_rectC.bottom) - m_scroll);
+            int dx = (int)((float)m_rectC.left);
+            BlitSurface(m_surfaceA, m_lineIds[i], &m_rectC, dx, dy, 1);
+        }
+        m_api2d->DrawSpriteBlend(0, (dword)-2, m_surfaceA, &m_clientRect, &m_clientRect, 0);
     }
-    g_api2dGlobal->DrawSpriteBlend(0, m_surfaceA, (dword)-2, &m_clientRect, &m_clientRect, 0);
     return 1;
 }
 
