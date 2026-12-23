@@ -867,8 +867,8 @@ char g_strShader[7];
 char g_strLll[4];
 // GLOBAL: Boarding 0x10011554
 char g_strLll_2[4];
-// GLOBAL: Boarding 0x10011558
-char g_strUnderscore[2];
+// STRING: Boarding 0x10011558
+// "_"
 // GLOBAL: Boarding 0x1001155c
 char g_strS[2];
 // GLOBAL: Boarding 0x10011560
@@ -879,8 +879,8 @@ char g_strLl[3];
 char g_strSs[3];
 // GLOBAL: Boarding 0x10011570
 char g_strLl_2[3];
-// GLOBAL: Boarding 0x10011574
-char g_strUnderscore_2[2];
+// STRING: Boarding 0x10011574
+// "_"
 // GLOBAL: Boarding 0x10011578
 char g_strS_2[2];
 // GLOBAL: Boarding 0x1001157c

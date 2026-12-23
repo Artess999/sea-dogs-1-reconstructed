@@ -799,43 +799,52 @@ void CBoarding::EndBoarding()
                 m_endAction[0] = 0;
                 if (m_fort)
                 {
-                    strcat(((PLAYER *)m_realPlayer)->m_profile.m_location.m_name, "_");
-                    ((PLAYER *)m_realPlayer)->m_profile.m_location.m_type = 2;
+                    PLAYER *player = (PLAYER *)m_realPlayer;
+                    strcat(player->m_profile.m_location.m_name, "_");
+                    player->m_profile.m_location.m_type = 2;
                     (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0x1F40, 5, 0, g_strS, 0x48,
-                                                     ((PLAYER *)m_realPlayer)->m_profile.m_location.m_name);
+                                                     player->m_profile.m_location.m_name);
                     (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBC2, 5, 0, (char *)0);
-                    m_ended = 1;
-                    return;
                 }
-                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl, 2018, m_rival);
-                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBB9, 5, 0, g_strSs, strlen(g_strRansack) + 1, g_strRansack,
-                                                 strlen(g_strRansack) + 1, g_strRansack);
-                m_ended = 1;
-                return;
+                else
+                {
+                    char *ransack = g_strRansack;
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl, 2018, m_rival);
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBB9, 5, 0, g_strSs, strlen(ransack) + 1, ransack,
+                                                     strlen(ransack) + 1, ransack);
+                }
             }
-            (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl_2, 2018, (PLAYER *)m_realPlayer);
-            m_ended = 1;
-            return;
-        }
-        if ((PLAYER *)m_realPlayer && ((PLAYER *)m_realPlayer)->m_ship.m_crewCur)
-        {
-            if (((PLAYER *)m_realPlayer)->m_profile.m_location.m_type == 8)
+            else
             {
-                strcat(((PLAYER *)m_realPlayer)->m_profile.m_location.m_name, "_");
-                ((PLAYER *)m_realPlayer)->m_profile.m_location.m_type = 2;
-                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0x1F40, 5, 0, g_strS_2, 0x48,
-                                                 ((PLAYER *)m_realPlayer)->m_profile.m_location.m_name);
-                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBC2, 5, 0, (char *)0);
-                m_ended = 1;
-                return;
+                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl_2, 2018, (PLAYER *)m_realPlayer);
             }
-            (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl_3, 2018, m_rival);
-            (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBB9, 5, 0, g_strSs_2, strlen(g_strRansack_2) + 1,
-                                             g_strRansack_2, strlen(g_strRansack_2) + 1, g_strRansack_2);
-            m_ended = 1;
-            return;
         }
-        (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl_4, 2018, (PLAYER *)m_realPlayer);
+        else
+        {
+            PLAYER *realPlayer = (PLAYER *)m_realPlayer;
+            if (realPlayer && realPlayer->m_ship.m_crewCur)
+            {
+                if (realPlayer->m_profile.m_location.m_type == 8)
+                {
+                    strcat(realPlayer->m_profile.m_location.m_name, "_");
+                    realPlayer->m_profile.m_location.m_type = 2;
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0x1F40, 5, 0, g_strS_2, 0x48,
+                                                     realPlayer->m_profile.m_location.m_name);
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBC2, 5, 0, (char *)0);
+                }
+                else
+                {
+                    char *ransack = g_strRansack_2;
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl_3, 2018, m_rival);
+                    (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 0xBB9, 5, 0, g_strSs_2, strlen(ransack) + 1, ransack,
+                                                     strlen(ransack) + 1, ransack);
+                }
+            }
+            else
+            {
+                (VAPI_SEND_MESSAGE_OF(dispatch))(dispatch, 21, 5, 0, g_strLl_4, 2018, (PLAYER *)m_realPlayer);
+            }
+        }
         m_ended = 1;
     }
     catch (int e)
