@@ -1,27 +1,24 @@
 # WSPOPUP - popup entity (first pass)
 
-Status: **IN PROGRESS** (2026-12-17). First pass complete: **39/39**
-catalogued module bodies implemented and matched
-(`Implemented == function_count`); `datacmp` **44 variables / 0 issues**
-(plus the `"\\"` string datum at `0x1000b030`); `verexp` empty; all four
-vtables **100%**; PE structural audit clean in the module range. 38 function
-rows are exact 100.00%; one row is a compiler stack-colour residue with every
-reference operation, call, branch and live store present: `WSPOPUP::Init`
-**66.67**.
+Status: **CLOSED** (2026-12-23). **39/39** catalogued module bodies
+implemented and matched (`Implemented == function_count`); `datacmp`
+**44 variables / 0 issues** (plus the `"\\"` string datum at `0x1000b030`);
+`verexp` empty; all four vtables **100%**; PE structural audit clean in the
+module range. All function rows are exact 100.00%.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.15%**, Progress **99.15%**, Implemented **39 / 39** (`function_count` 39) |
-| exact rows | **38 / 39** function rows + **4 / 4** vtables at 100.00%; one open row listed below |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **39 / 39** (`function_count` 39) |
+| exact rows | **39 / 39** function rows + **4 / 4** vtables at 100.00%; no open rows |
 | `reccmp-datacmp --all --verbose` | **44 variables, 0 issues**, all 44 module GLOBAL markers MATCH; the `0x1000b030` `"\\"` datum is a STRING marker |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **4 tables, 100%** (`0x1000a0d8` `WSPOPUP_IDF`, `0x1000a0e0` `WSPOPUP2`, `0x1000a104` `Entity`, `0x1000a128` `WSPOPUP`) |
-| `build_debug_vc6.py` | `.text 0x8810 bytes on both sides` (accepted vs analysis) |
-| `.text` | ref **0x898c**, accepted/analysis **0x8810** (-0x17c) |
+| `build_debug_vc6.py` | `.text 0x8960 bytes on both sides` (accepted vs analysis) |
+| `.text` | ref **0x898c**, accepted/analysis **0x8960** (-0x2c) |
 | `.rdata` | ref **0xb50**, accepted **0xb60** (+0x10), analysis **0xb70** (+0x20 debug directory) |
-| `.data` | ref virtual size **0x24c18**, accepted/analysis **0x3538**; module initialized block **0x1c8 bytes byte-identical** at ref/accepted `0x1000b030..0x1000b1f7`; size difference is BSS/CRT-library closure |
+| `.data` | ref virtual size **0x24c18**, accepted/analysis **0x3558**; module initialized block **0x1c8 bytes byte-identical** at ref/accepted `0x1000b030..0x1000b1f7`; size difference is BSS/CRT-library closure |
 | `.reloc` | ref **0xbda**, accepted/analysis **0x84e** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, `C1`/`C1XX` 12.00.8472, `CL` 12.00.8168, `LINK` 6.00.8447) + RTM `VC98\LIB`, `/ML`; **7** module TUs (`0x0b/8447` x7, matching ref x7); 8 Rich entries ref / 7 ours; **LIB-DIFF** (ref-only `0x0c1c7b` x2; count diffs `0x10000` 61/51, `0xa1fe8` 85/70, `0xe1c83` 16/15) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
@@ -78,7 +75,7 @@ and the shared `Entity` folded bodies
 | 0x10001b70 | 101 | folded `WSPOPUP`/`WSPOPUP2` scalar deleting destructor | `??_GWSPOPUP2@@UAEPAXI@Z` | 100 |
 | 0x10001be0 | 188 | `WSPOPUP` ctor (vptrs, zero rect/items, arial name, defaults) | `??0WSPOPUP@@QAE@XZ` | 100 |
 | 0x10001ca0 | 337 | `WSPOPUP::InitResources` (screen size, font object, font APIs) | `?InitResources@WSPOPUP@@QAEKXZ` | 100 |
-| 0x10001e00 | 511 | `WSPOPUP::Init` (contexts 2/1, panel texture/setup, class list) | `?Init@WSPOPUP@@UAEKPAX@Z` | 66.67 |
+| 0x10001e00 | 511 | `WSPOPUP::Init` (contexts 2/1, panel texture/setup, class list) | `?Init@WSPOPUP@@UAEKPAX@Z` | 100 |
 | 0x10002000 | 555 | `WSPOPUP::Draw` (panel set/rect, centered shadow+text list) | `?Draw@WSPOPUP@@QAEXXZ` | 100 |
 | 0x10002230 | 157 | `WSPOPUP::CheckScroll` | `?CheckScroll@WSPOPUP@@QAEHXZ` | 100 |
 | 0x100022d0 | 335 | `WSPOPUP::UpdateScroll` | `?UpdateScroll@WSPOPUP@@QAEXK@Z` | 100 |
@@ -143,16 +140,20 @@ member layout.
   marker. Addresses of BSS/CRT objects differ because the linked CRT library
   closure differs (`LIB-DIFF`).
 
-## Residues (compiler tie-breaks only; all live operations present)
+## Closed rows
 
-1. **`WSPOPUP::Init` 66.67%** (ref 511 B, frame 0x28; ours 0x18). All live
-   calls, context lookups, OffsetRect arguments, panel rectangles (50/64/52),
-   InitResources and class iteration match. Reference additionally retains
-   initialization stores for two dead local `RECT` stack slots
-   (`{0,0,256,52}` at stack +0x18 and +0x28) and their 0x28 frame; ours does
-   not materialize those dead locals. Adding unused locals would be a
-   forbidden dummy-variable hack; declaration/initializer placement variants
-   scored 65.07-66.67.
+1. **`WSPOPUP::Init` closed to 100.00%** (511 B, frame 0x28). The reference
+   builds the three panel rects from one zeroed source template:
+   `RECT panelRectC; memset(&panelRectC, 0, sizeof(panelRectC));`
+   `panelRectC.right = 256; panelRectC.bottom = 52;`, then
+   `RECT panelRectB = panelRectC; panelRectB.bottom = 64;`, then
+   `RECT panelRectA = panelRectC; panelRectA.bottom = 50;`,
+   `m_panelRect = panelRectA;`. The copies leave the two full `{0,0,256,52}`
+   RECT stack homes seen in the reference, and `memset` (inlined by VC6)
+   supplies the duplicate zero stores and register allocation; declaring
+   `panelRectB` before `panelRectA` matches the reference store schedule.
+   Command line signature offsets, calls, branches and all live stores match
+   byte-for-byte.
 
 Closed by literal `strcat` (2026-12-17): `WSPOPUP_PATH::WSPOPUP_PATH` reaches
 100% (213 B, 88/88 instructions). Replacing the manual `strlen` plus two byte

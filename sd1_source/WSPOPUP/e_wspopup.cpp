@@ -100,15 +100,16 @@ dword WSPOPUP::Init(void *api)
 
     m_panelTexture = m_service->LoadTextureResource((dword)g_panelTexture);
 
-    m_panelRect.left = 0;
-    m_panelRect.top = 0;
-    m_panelRect.right = 256;
-    m_panelRect.bottom = 50;
+    RECT panelRectC;
+    memset(&panelRectC, 0, sizeof(panelRectC));
+    panelRectC.right = 256;
+    panelRectC.bottom = 52;
+    RECT panelRectB = panelRectC;
+    panelRectB.bottom = 64;
+    RECT panelRectA = panelRectC;
+    panelRectA.bottom = 50;
+    m_panelRect = panelRectA;
     OffsetRect(&m_panelRect, screenSize[0] - 261, 0);
-
-    RECT panelRectA = {0, 0, 256, 50};
-    RECT panelRectB = {0, 0, 256, 64};
-    RECT panelRectC = {0, 0, 256, 52};
     m_panel.SetupTextured(m_panelTexture, panelRectA, m_service, panelRectB, panelRectC);
 
     if (!InitResources())
