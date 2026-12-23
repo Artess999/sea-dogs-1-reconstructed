@@ -47,8 +47,7 @@ static void TriggerTradeButton(TWN_BUTTON *button)
 static void ClearTradeButtonSurfaces(TWN_BUTTON *button)
 {
     UI_BUTTON_STATE *state = reinterpret_cast<UI_BUTTON_STATE *>(button);
-    for (int i = 0; i < 4; ++i)
-        state->surfaces[i] = static_cast<dword>(-1);
+    memset(state->surfaces, 0xFF, sizeof(state->surfaces));
 }
 
 #endif

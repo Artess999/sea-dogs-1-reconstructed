@@ -741,3 +741,31 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `int __thiscall TWN_CONTROL::SetSize(int)`. The reference TOWN DLL contains
   no `SetSize`/`TWN_CONTROL` strings; the semantic `size` parameter name is
   retained.
+
+## `TWN_TRADE::Create` exact match (2026-12-23)
+
+- REA IDA disassembly `0x1000a7c0` (844 instructions, `0x1000a7c0..0x1000b2d8`)
+  already matched the reconstruction functionally (all statements, calls,
+  handlers and returns present); the 78.60% row was a VC6 scheduling and
+  register-colouring residue. Four source-shape fixes close it:
+  - `m_screenRect` is copied as a 16-byte struct (`lea esi,[ebx+44];
+    mov edx,esi; ... [edx+0xc]`), not four member stores; writing
+    `m_screenRect = *reinterpret_cast<RECT *>(&g_screenLeft)` reproduces the
+    reference loads from the contiguous `g_screenLeft..g_screenBottom` block
+    and the `edx = &m_screenRect` copy base.
+  - `ClearTradeButtonSurfaces` uses the intrinsic `memset(state->surfaces,
+    0xFF, sizeof(state->surfaces))`. The reference expands it to
+    `mov edx,[widget]; or ecx,-1; add edx,0x54;` plus four `-1` stores; the
+    previous four-iteration loop changed the register allocator's choice for
+    every following `TWN_CreateButton` call (about 18% of the function).
+  - `pixelRect` is stored in the reference order left, right, top, bottom
+    (`[esp+0x10]=0`, `[esp+0x18]=1`, `[esp+0x14]=0`, `[esp+0x1c]=1`).
+  - `m_totalSum`, `m_quantity` and `m_unitPrice` are zeroed before
+    `strcpy(m_exportLabel, ...)`, which places the stores inside the inlined
+    string copy before `rep movsd`.
+- `TWN_TRADE::Create` is now **100.00%**; re-measured TOWN Accuracy/Progress
+  **88.18% / 88.18%**, Implemented 210/210, perfect function rows 154/210,
+  `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%.
+- Naming recheck: decorated symbol `?Create@TWN_TRADE@@UAEHXZ` confirms
+  `int __thiscall TWN_TRADE::Create()`. No reference TOWN DLL string mentions
+  `Create`; the canonical name is retained.

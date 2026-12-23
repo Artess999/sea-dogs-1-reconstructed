@@ -44,10 +44,7 @@ int TWN_TRADE::Create()
     m_backgroundSurface =
         static_cast<dword>(TWN_CreateImage(g_townPath->GetKey(g_strTrade_2, g_strBackground_3), g_pathPrefix));
 
-    m_screenRect.left = static_cast<LONG>(g_screenLeft);
-    m_screenRect.top = static_cast<LONG>(g_screenTop);
-    m_screenRect.right = static_cast<LONG>(g_screenRight);
-    m_screenRect.bottom = static_cast<LONG>(g_screenBottom);
+    m_screenRect = *reinterpret_cast<RECT *>(&g_screenLeft);
     m_offsetX = 0;
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
@@ -196,15 +193,15 @@ int TWN_TRADE::Create()
 
     RECT pixelRect;
     pixelRect.left = 0;
-    pixelRect.top = 0;
     pixelRect.right = 1;
+    pixelRect.top = 0;
     pixelRect.bottom = 1;
     m_pixelSurface = TWN_CreateSurface(&pixelRect);
 
-    strcpy(m_exportLabel, g_strTradeExporting);
     m_totalSum = 0;
     m_quantity = 0;
     m_unitPrice = 0;
+    strcpy(m_exportLabel, g_strTradeExporting);
     g_townPath->ResolveTemplate(m_exportLabel);
     strcpy(m_importLabel, g_strTradeImporting);
     const char *result = g_townPath->ResolveTemplate(m_importLabel);
