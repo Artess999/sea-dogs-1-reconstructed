@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "vec3.h"
+#include "cvector.h"
 #include <math.h>
 #include <stdlib.h>
 #include "EXPLOSION.h"
@@ -149,7 +149,7 @@ long EXPLOSION::Realize(dword, long)
 dword EXPLOSION::ProcessMessage(LPBYTE pData)
 {
     EXPLOSION_MSG *payload;
-    VEC3_UNION direction;
+    CVECTOR direction;
 
     if (!pData)
         return 0;
@@ -168,7 +168,7 @@ dword EXPLOSION::ProcessMessage(LPBYTE pData)
         m_origin.y += direction.y * 0.1f;
         m_origin.z += direction.z * 0.1f;
 
-        m_soundService->PlaySoundByName("eboom", (dword)m_origin.f, 0);
+        m_soundService->PlaySoundByName("eboom", (dword)m_origin.v, 0);
     }
     return 1;
 }

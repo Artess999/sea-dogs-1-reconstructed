@@ -3,13 +3,12 @@
 
 #include <math.h>
 #include "d_types.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
 #include "service.h"
 #include "sound_api.h"
-#include "cvector.h"
 
 // The vapi command table: slot 0xB4 is called cdecl with the api as its first
 // argument, the shape FIRE uses too.
@@ -46,9 +45,9 @@ struct EXPLOSION_PARTICLE
 // at 10% at +0x10 (message +0x24).
 struct EXPLOSION_MSG_BODY
 {
-    VEC3_UNION pos;  // +0x00 (= message +0x14)
+    CVECTOR pos;     // +0x00 (= message +0x14)
     dword unk_0C;    // +0x0C (= message +0x20)
-    VEC3_UNION dir;  // +0x10 (= message +0x24)
+    CVECTOR dir;     // +0x10 (= message +0x24)
 };
 
 // The payload of message type 0x0E: the message head and reserved dword are
@@ -73,7 +72,7 @@ public:
     dword m_flags;                      // +0x00C
     long m_handle;                      // +0x010
     char pad1[0x70];                    // +0x014 .. +0x083
-    VEC3_UNION m_origin;                // +0x084
+    CVECTOR m_origin;                   // +0x084
     float unk_90;                       // +0x090
     float unk_94;                       // +0x094
     float unk_98;                       // +0x098

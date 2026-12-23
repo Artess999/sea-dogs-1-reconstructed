@@ -140,3 +140,7 @@ the catalogue; the reference addresses, bodies and vtables all match.
   swap.
 - `ProcessMessage` matches exactly (197 B); its former register-coloring
   residue is resolved by the shared payload-body pointer above.
+
+- The message body, emitter origin and direction vectors use the original
+  common `CVECTOR` (`COMMON_H/cvector.h`); the closed target remains at
+  Accuracy 100.00% / Progress 100.00% with the same effective rows.
