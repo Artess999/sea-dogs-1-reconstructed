@@ -299,9 +299,9 @@ BOOL __fastcall IsEditCharAllowed(unsigned char ch)
         return 0;
     if ((ch >= 0x41 && ch <= 0x5A) || (ch >= 0x61 && ch <= 0x7A) || (ch >= 0x30 && ch <= 0x39))
         return 1;
-    if ((ch < 0xC0 || ch > 0xDF) && ch < 0xE0)
-        return strchr(g_strTokenDelimiters, ch) != 0;
-    return 1;
+    if ((ch >= 0xC0 && ch <= 0xDF) || (ch >= 0xE0 && ch <= 0xFF))
+        return 1;
+    return strchr(g_strTokenDelimiters, ch) != 0;
 }
 
 // 0x1000F4F0
