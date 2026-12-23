@@ -175,55 +175,55 @@ long L_FLARE::Realize(dword, long)
 void L_FLARE::DrawQuad(long x, long y, long size, dword color, dword texture)
 {
     LFLARE_VIEW *view = m_view;
-    float viewWidth = (float)(view->right - view->left);
-    float viewHeight = (float)(view->bottom - view->top);
+    long viewSize[2];
+    viewSize[0] = view->right - view->left;
+    viewSize[1] = view->bottom - view->top;
+    float viewWidth = (float)viewSize[0];
+    float viewHeight = (float)viewSize[1];
 
-    float halfSize = (float)size * 0.5f;
     float centerX = (float)x;
-    float centerY = (float)y;
+    float halfSize = (float)size * 0.5f;
 
-    TEXTURED_SPRITE_FACE corners[4];
-
-    corners[0].u = 0.5f;
-    corners[0].v = 0.5f;
-    corners[1].u = 0.5f;
-    corners[1].v = 0.5f;
-    corners[2].u = 0.5f;
-    corners[2].v = 0.5f;
-    corners[3].u = 0.5f;
-    corners[3].v = 0.5f;
+    TEXTURED_SPRITE_FACE corners[6];
 
     corners[0].x = centerX - halfSize;
-    corners[0].y = centerY - halfSize;
-    corners[0].color = color;
     corners[0].back = 0xFF000000;
+    corners[0].u = 0.5f;
+    corners[0].v = 0.5f;
+    corners[0].color = color;
+    corners[0].y = (float)y - halfSize;
     corners[0].tw = 0.0f;
     corners[0].th = 0.0f;
 
     corners[1].x = centerX + halfSize;
-    corners[1].y = centerY - halfSize;
-    corners[1].color = color;
     corners[1].back = 0xFF000000;
+    corners[1].u = 0.5f;
+    corners[1].v = 0.5f;
+    corners[1].color = color;
+    corners[1].y = (float)y - halfSize;
     corners[1].tw = 1.0f;
     corners[1].th = 0.0f;
 
     corners[2].x = centerX + halfSize;
-    corners[2].y = centerY + halfSize;
-    corners[2].color = color;
     corners[2].back = 0xFF000000;
+    corners[2].u = 0.5f;
+    corners[2].v = 0.5f;
+    corners[2].color = color;
+    corners[2].y = (float)y + halfSize;
     corners[2].tw = 1.0f;
     corners[2].th = 1.0f;
 
     corners[3].x = centerX - halfSize;
-    corners[3].y = centerY + halfSize;
-    corners[3].color = color;
     corners[3].back = 0xFF000000;
+    corners[3].u = 0.5f;
+    corners[3].v = 0.5f;
+    corners[3].color = color;
+    corners[3].y = (float)y + halfSize;
     corners[3].tw = 0.0f;
     corners[3].th = 1.0f;
-
     if (corners[0].y < 0.0f)
     {
-        float yFactor = -corners[0].y / (corners[3].y - corners[0].y);
+        float yFactor = (-corners[0].y) / (corners[3].y - corners[0].y);
         corners[0].y = 0.0f;
         corners[1].y = 0.0f;
         corners[0].th = yFactor;
@@ -232,16 +232,16 @@ void L_FLARE::DrawQuad(long x, long y, long size, dword color, dword texture)
 
     if (corners[3].y > viewHeight)
     {
+        float th = (viewHeight - corners[0].y) * (1.0f - corners[0].th) / (corners[3].y - corners[0].y) + corners[0].th;
         corners[2].y = viewHeight;
-        corners[2].th =
-            (viewHeight - corners[0].y) * (1.0f - corners[0].th) / (corners[3].y - corners[0].y) + corners[0].th;
+        corners[2].th = th;
         corners[3].y = viewHeight;
-        corners[3].th = corners[2].th;
+        corners[3].th = th;
     }
 
     if (corners[0].x < 0.0f)
     {
-        float xFactor = -corners[0].x / (corners[1].x - corners[0].x);
+        float xFactor = (-corners[0].x) / (corners[1].x - corners[0].x);
         corners[0].x = 0.0f;
         corners[3].x = 0.0f;
         corners[0].tw = xFactor;
@@ -250,14 +250,14 @@ void L_FLARE::DrawQuad(long x, long y, long size, dword color, dword texture)
 
     if (corners[1].x > viewWidth)
     {
-        corners[1].tw =
-            (viewWidth - corners[0].x) * (1.0f - corners[0].tw) / (corners[1].x - corners[0].x) + corners[0].tw;
+        float tw = (viewWidth - corners[0].x) * (1.0f - corners[0].tw) / (corners[1].x - corners[0].x) + corners[0].tw;
         corners[1].x = viewWidth;
+        corners[1].tw = tw;
         corners[2].x = viewWidth;
-        corners[2].tw = corners[1].tw;
+        corners[2].tw = tw;
     }
 
-    TEXTURED_SPRITE_FACE triangle[3];
+    TEXTURED_SPRITE_FACE triangle[4];
 
     triangle[0] = corners[0];
     triangle[1] = corners[2];

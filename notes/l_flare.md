@@ -1,22 +1,24 @@
 # l_flare - lens-flare entity
 
-Status: **IN PROGRESS** (2026-12-15). First pass done: 17/17 module bodies
-implemented and matched, `datacmp` 1 variable / 0 issues (`g_records`), `verexp`
-empty, all three vtables 100%, Rich `COMPILER-MATCH`, PE audit clean in the
-module range. With target flag `/Ow` fifteen rows are exact; the two open rows
-are compiler tie-breaks (`L_FLARE::f4` 61.29, `L_FLARE::DrawQuad` 69.23), with
-every reference statement, call, field update and branch present. `f4` was
-raised from 43.66 by reconstructing the original vector-operator source shape
-(`CVECTOR` inline operators, struct `m_sun`/`m_center`, the `-screenCenter.z`
-offset, and the record-field pointer loop). A flag sweep (see Flag sweep) found
-no flag set that raises the effective score above the earlier 94.88 baseline;
-the current source measures 95.91 with `/Ow`.
+Status: **IN PROGRESS** (2026-12-23). 17/17 module bodies implemented and
+matched, `datacmp` 1 variable / 0 issues (`g_records`), `verexp` empty, all three
+vtables 100%, Rich `COMPILER-MATCH`, PE audit clean in the module range. With
+target flag `/Ow` sixteen rows are exact; the only open row is the compiler
+tie-break `L_FLARE::f4` 61.29. `L_FLARE::DrawQuad` closed at 100.00% after
+restoring the original frame shape (`long viewSize[2]`, `corners[6]`,
+`triangle[4]`, corner field-assignment order, and parenthesized clip-division
+numerators). `f4` was raised from 43.66 by reconstructing the original
+vector-operator source shape (`CVECTOR` inline operators, struct
+`m_sun`/`m_center`, the `-screenCenter.z` offset, and the record-field pointer
+loop). A flag sweep (see Flag sweep) found no flag set that raises the effective
+score above the earlier 94.88 baseline; the current source measures 97.72 with
+`/Ow`.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.91%**, Progress **95.91%**, Implemented 17/17 (raw sum 16.305170, effective sum 16.305170, 2 below-100 rows: `f4`, `DrawQuad`) |
+| `reccmp --nolib` | Accuracy **97.72%**, Progress **97.72%**, Implemented 17/17 (raw sum 16.612863, effective sum 16.612863, 1 below-100 row: `f4`) |
 | `datacmp --all` | 1 variable, 0 issues (`g_records` MATCH) |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -25,7 +27,7 @@ the current source measures 95.91 with `/Ow`.
 | `.data` | ref `0xf00`, ours `0xf00` (the template `g_records[17]` sits at `0x10007030`, matching the reference address and bytes) |
 | `.reloc` | ref `0x58a`, ours `0x586` |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flag `/Ow`; Rich identical including counts, `COMPILER-MATCH` |
-| analysis parity | `.text` `0x4bd2` on both accepted and analysis builds |
+| analysis parity | `.text` `0x4c72` on both accepted and analysis builds |
 | structure audit | no span in the module range `0x10001000..0x10001c4f`; every unexplained span starts at `0x10003c07` or above (CRT range). `blindspots`: `gap-unexplained` 0 (0 non-padding bytes), 0 strong structure-only starts, 1 outside-IDA start (0 strong) |
 
 ## Inventory
@@ -50,7 +52,7 @@ prefix `0x10001000..0x10001c4e`; `0x10001c50` is `??3` (operator delete).
 | 0x10001150 | `CreateEntity`: `new 0x39C`, base ctor, derived vptr, `m_sunValid=0` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001190 | `L_FLARE::Init` (265 B) - contexts, view, four textures, copy layout table | `?Init@L_FLARE@@UAEKPAX@Z` | 100 |
 | 0x100012a0 | `L_FLARE::f4` (1506 B) - project the sun, trace, fade, draw 17 flares | `?f4@L_FLARE@@UAEKKK@Z` | 61.29 |
-| 0x10001890 | `L_FLARE::DrawQuad` (790 B) - clipped quad, two `v12` triangles | `?DrawQuad@L_FLARE@@QAEXJJJKK@Z` | 69.23 |
+| 0x10001890 | `L_FLARE::DrawQuad` (790 B) - clipped quad, two `v12` triangles | `?DrawQuad@L_FLARE@@QAEXJJJKK@Z` | 100 |
 | 0x10001bb0 | `L_FLARE::ProcessMessage` (107 B) - type 0x0E stores the sun position | `?ProcessMessage@L_FLARE@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001c20 | `L_FLARE::Realize` (46 B) - `m_step = (float)delta * 0.001f` | `?Realize@L_FLARE@@UAEKK@Z` | 100 |
 
@@ -167,12 +169,16 @@ tw, th`); `back` is `0xFF000000` and the texture coordinates are `tw/th`
   (long)(rec.b*alpha)`; sets states `0x1B/1, 0x13/2, 0x14/2, 0x0E/0`, calls
   `DrawQuad(long x, long y, long size, color, m_tex[rec.texture])`, then
   states `0x1B/0, 0x0E/1`. Returns 1.
-- **DrawQuad.** Computes `w/h` from the view rect and a square of side `size`
-  centred at `(x,y)` (`half = size*0.5f`). Four face vertices have `u = v =
-  0.5`, `color`, `back = 0xFF000000`, and `tw/th` corners `(0,0) (1,0) (1,1)
-  (0,1)`. Clips vertically to `[0,h]` (interpolating `th`) and horizontally to
-  `[0,w]` (interpolating `tw`), then submits triangles `(0,2,3)` and `(0,1,2)`
-  via `renderer->v12(tri, texture)`.
+- **DrawQuad.** Computes `w/h` from the view rect (stored in `long
+  viewSize[2]` before converting) and a square of side `size` centred at
+  `(x,y)` (`half = size*0.5f`). Four face vertices in `corners[6]` have `u = v
+  = 0.5`, `color`, `back = 0xFF000000`, and `tw/th` corners `(0,0) (1,0) (1,1)
+  (0,1)`. The capacities `corners[6]` and `triangle[4]` reproduce the reference
+  frame slots (only elements 0..3 and 0..2 are accessed); the field-assignment
+  order `x, back, u, v, color, y, tw, th` reproduces its store schedule and
+  register assignment. Clips vertically to `[0,h]` (interpolating `th`) and
+  horizontally to `[0,w]` (interpolating `tw`), then submits triangles `(0,2,3)`
+  and `(0,1,2)` via `renderer->DrawProjectedTriangles(tri, texture)`.
 
 ## Flag sweep
 
@@ -201,8 +207,9 @@ No flag combination raised the effective score beyond 94.88 on the earlier
 source: the `f4`/`DrawQuad` gaps are source-expression stack-layout / FPU
 scheduling differences, not optimization switches. `/Ow` is kept because it
 makes the two previously aligned rows exact (raw below-100 rows 4 -> 2).
-After the vector-operator source reshape the current `/Ow` build measures
-95.91 effective; the flag sweep was not repeated.
+After the vector-operator source reshape and the DrawQuad frame/source-order
+fix the current `/Ow` build measures 97.72 effective; the flag sweep was not
+repeated.
 
 ## Residues
 
@@ -221,11 +228,12 @@ After the vector-operator source reshape the current `/Ow` build measures
    latency), `fsub` instead of `fsubr` for the sun-pos operand order, and
    stack-slot layout differences; all are scheduler/register/layout
    tie-breaks with no missing statement.
-2. **`DrawQuad` 69.23.** Both bodies are 4 vertices + two 3-vertex copies and
-   two `v12` calls, 193 vs 185 instructions; same clip thresholds and
-   interpolation formulas. The remaining diff is stack-slot layout (frame
-   `0x14C` vs `0xEC`) and `fdivp`/`fdivr` + `fxch` operand ordering in the
-   four clip divisions. Functionally identical.
+2. **`DrawQuad` closed.** All 183 instructions and the `0x14C` frame now match:
+   `long viewSize[2]` reserves the 8-byte prologue slot (`viewSize[0]` at
+   `0x10`, `viewSize[1]` at `0x14`), `corners[6]`/`triangle[4]` place the
+   triangle at `0xDC`, and parenthesizing the negated clip numerators /
+   intra-block temporaries reproduce the `fdivp`/`fxch` sequences and store
+   order.
 
 ## Audit
 
