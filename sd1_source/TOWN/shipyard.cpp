@@ -19,30 +19,26 @@ static int *TwnShipyardGold()
 // 0x100021C0
 int TWN_GAME_SHIP::FleetRemove(TWN_GAME_SHIP *other)
 {
-    int index = 1;
-    TWN_GAME_SHIP **entry = &fleet[0];
-    while (*entry != other)
+    for (int index = 1; index < 8; ++index)
     {
-        ++index;
-        ++entry;
-        if (index >= 8)
-            return 1;
-    }
-
-    if (index < 7)
-    {
-        TWN_GAME_SHIP **dst = &fleet[index - 1];
-        int count = 7 - index;
-        do
+        if (fleet[index - 1] == other)
         {
-            *dst = dst[1];
-            ++dst;
-            --count;
-        } while (count);
+            if (index < 7)
+            {
+                TWN_GAME_SHIP **dst = &fleet[index - 1];
+                int count = 7 - index;
+                do
+                {
+                    *dst = dst[1];
+                    ++dst;
+                    --count;
+                } while (count);
+            }
+            fleet[6] = 0;
+            return 0;
+        }
     }
-
-    fleet[6] = 0;
-    return 0;
+    return 1;
 }
 
 // 0x10002220

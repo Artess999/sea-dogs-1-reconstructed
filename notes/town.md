@@ -1066,3 +1066,27 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `??0TWN_FONT@@QAE@PAVVAPI@@PAVAPI2D@@@Z`
   confirms `TWN_FONT::TWN_FONT(VAPI *, API2D *)`. No reference TOWN DLL string
   mentions `TWN_FONT`; the canonical constructor name is retained.
+
+## `TWN_GAME_SHIP::FleetRemove` exact match (2026-12-23)
+
+- REA IDA disassembly `0x100021c0` (84 bytes) is a top-checked scan of
+  `fleet[index - 1]` for `index` 1..7: equal jumps directly to the removal
+  body, exhaustion falls through to `mov eax, 1; retn 4` without a second
+  bounds test. Our pointer-based `while (*entry != other)` had VC6 /Og rotate
+  and peel the loop, cache the entry in `edi` and add an extra saved register;
+  indexed `for` loops with `break` plus a post-loop `if (index == 8)` / `>= 8`
+  check emitted a redundant compare on the found path.
+- Moving the removal block and `return 0` inside the found branch of
+  `for (int index = 1; index < 8; ++index)` and leaving `return 1` after the
+  loop reproduces the reference control flow, register assignment and epilogue
+  without any extra check.
+- `TWN_GAME_SHIP::FleetRemove` is now **100.00%** and drops out of the method
+  queue; re-measured TOWN Accuracy/Progress **90.12% / 90.12%**, Implemented
+  210/210, perfect function rows 156/210, `.text` parity `0x1863a`,
+  `datacmp` 861 variables / 0 issues, 10/10 vtables 100%, `verexp` empty,
+  `annotations_lint --strict` clean.
+- Naming recheck: decorated symbol
+  `?FleetRemove@TWN_GAME_SHIP@@QAEHPAU1@@Z` confirms
+  `int __thiscall TWN_GAME_SHIP::FleetRemove(TWN_GAME_SHIP *)`. No reference
+  TOWN DLL string mentions `FleetRemove` or `other`; the semantic parameter
+  name is retained.
