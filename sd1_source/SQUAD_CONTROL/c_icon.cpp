@@ -152,31 +152,27 @@ void ICON_HP::Realize()
 {
     try
     {
-        if (m_owner && m_service)
+        if (!m_owner || !m_service)
+            return;
+        Flash(0);
+        dword flags = ((SQC_SHIP_OBJECT *)m_owner)->m_state & 2;
+        if (!flags)
         {
-            Flash(0);
-            SQC_SHIP_OBJECT *ship = (SQC_SHIP_OBJECT *)m_owner;
-            dword flags = ship->m_state;
-            if ((flags & 2) == 0)
+            for (int i = 0; i < 6; ++i)
             {
-                for (int i = 0; i < 6; ++i)
-                {
-                    m_faces[i].color = 0xFF;
-                    m_faces[i + 6].color = 0xFF;
-                }
+                m_faces[i].color = 0xFF;
+                m_faces[i + 6].color = 0xFF;
             }
-            int tex;
-            if (m_state)
-            {
-                m_service->DrawProjectedTriangles((dword)&m_faces[0], m_texNormal);
-                tex = m_texNormal;
-            }
-            else
-            {
-                m_service->DrawProjectedTriangles((dword)&m_faces[0], m_texDisabled);
-                tex = m_texDisabled;
-            }
-            m_service->DrawProjectedTriangles((dword)&m_faces[3], tex);
+        }
+        if (m_state)
+        {
+            m_service->DrawProjectedTriangles((dword)&m_faces[0], m_texNormal);
+            m_service->DrawProjectedTriangles((dword)&m_faces[3], m_texNormal);
+        }
+        else
+        {
+            m_service->DrawProjectedTriangles((dword)&m_faces[0], m_texDisabled);
+            m_service->DrawProjectedTriangles((dword)&m_faces[3], m_texDisabled);
         }
     }
     catch (int errorCode)
