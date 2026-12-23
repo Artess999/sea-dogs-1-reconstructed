@@ -3,7 +3,7 @@
 
 #include <windows.h>
 #include "d_types.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "g11_skin.h"
 
 // ---------------------------------------------------------------------------

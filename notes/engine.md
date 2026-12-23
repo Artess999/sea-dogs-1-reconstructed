@@ -776,7 +776,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   branch, call, field or semantic difference remains. Naming recheck: no
   reference string names `SetDisplayMode` or its parameters; canonical
   `?SetDisplayMode@ENGINE@@UAEPBDHHHHHPAUHWND__@@@Z` and semantic names
-  remain. Accuracy/Progress is **81.99%**, Implemented **541/541**, 13/13
+  remain. Accuracy/Progress is **82.11%**, Implemented **541/541**, 13/13
   vtables 100%.
 - `EngineRenderDevice::ResetDirect3D` (`0x409470`) is now 99.53% (was 77.07%).
   REA (`0x409470`..`0x409EF0`, IDA/Ghidra assembly) confirms the complete
@@ -828,7 +828,7 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **81.99%**, Progress **81.99%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| `reccmp --nolib` | Accuracy **82.11%**, Progress **82.11%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
 | function rows | 541 function rows; 372 of 554 total rows (359 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **504 variables, 0 issues** |
@@ -945,3 +945,7 @@ differences are compiler tie-breaks and implementation-detail residues.
   `m_lineHeight` or `m_maxComponent`. Removing those two stores from
   `g05_bfont.cpp` also removes the extra `push ebx`/`xor ebx,ebx` prologue
   and matches the reference instruction-for-instruction.
+
+- The renderer/server `m_frustum[4]` field and `g12_math.h` include use the
+  original common `CVECTOR` (`COMMON_H/cvector.h`); the ENGINE API types
+  `GeometryVec3`, `ENGINE_FLOAT3` and `ENGINE_VECTOR3F` are unchanged.

@@ -17,7 +17,7 @@
 #include "idf.h"
 #include "ENGINE_strings.h"
 #include "g01_api_base.h"
-#include "vec3.h"
+#include "cvector.h"
 
 // Forward declarations for platform interfaces used through pointers.
 struct IDirectDraw4;
@@ -1209,7 +1209,7 @@ public:
     dword m_unk_9C3B4;                    // +0x9C3B4
     dword m_unk_9C3B8;                    // +0x9C3B8
     int m_statVertices;                   // +0x9C3BC
-    VEC3 m_frustum[4];                    // +0x9C3C0 .. +0x9C3EC
+    CVECTOR m_frustum[4];                 // +0x9C3C0 .. +0x9C3EC
     int m_screenWidth;                    // +0x9C3F0
     int m_screenHeight;                   // +0x9C3F4
     int m_unk_9C3F8;                      // +0x9C3F8
