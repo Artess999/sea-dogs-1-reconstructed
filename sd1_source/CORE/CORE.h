@@ -51,10 +51,7 @@ class CORE_PATH
 {
 public:
     CORE_PATH(const char *sub, const char *logic, const char *lang);
-
-    ~CORE_PATH()
-    {
-    }
+    ~CORE_PATH();
 
     const char *ResolveIni(char *source);
     const char *ResolveText(char *buffer, const char *key);

@@ -48,6 +48,10 @@ CORE_PATH::CORE_PATH(const char *sub, const char *logic, const char *lang)
         sprintf(m_iniFile, g_interfaceIniPathFormat, lang);
 }
 
+CORE_PATH::~CORE_PATH()
+{
+}
+
 const char *__fastcall CORE_FindDelimiter(const char *text, const char *delim)
 {
     const char *cursor = text;

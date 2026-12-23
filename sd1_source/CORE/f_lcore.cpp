@@ -87,6 +87,8 @@ __declspec(dllexport) Entity *CreateEntity(char *)
 dword LCORE::Init(void *_API)
 {
     m_api = (VAPI *)_API;
+    int i;
+    CORE_PATH *path;
     if (!_API)
         return 0;
     g_log = (LOG *)m_api->GetLog();
@@ -105,10 +107,12 @@ dword LCORE::Init(void *_API)
         if (!m_movieApi)
             return 0;
         m_sequenceTimer = 0;
-        for (int i = 0; i < 3; ++i)
+        i = 0;
+        while (i < 3)
         {
             wsprintfA(NewFileName, g_loadingFramePathFormat, i);
             g_loadingTextures[i] = m_renderer->LoadSprite(NewFileName);
+            ++i;
         }
         m_fadeLevel = 1.0f;
         unk_984 = 0;
@@ -117,23 +121,22 @@ dword LCORE::Init(void *_API)
         m_ready = 1;
         m_api->SetFrameFlags(2);
         m_screenTexture = -1;
+        memset(g_marqueStates, 0, sizeof(g_marqueStates));
         g_marqueStates[0] = 0;
         g_marqueStates[2] = 0;
         g_marqueStates[1] = 2;
         g_marqueStates[3] = 2;
         g_marqueStates[4] = 1;
         m_previousViewMode = 1;
-        for (int j = 0; j < 3; ++j)
+        for (i = 0; i < 3; ++i)
         {
-            int handle = m_api->CreateCore(0);
-            m_slots[j].handle = handle;
-            if (handle < 0)
+            m_slots[i].handle = m_api->CreateCore(0);
+            if (m_slots[i].handle < 0)
                 return 0;
-            VAPI *iface = (VAPI *)m_api->GetCoreInterface(handle);
-            m_slots[j].iface = iface;
-            if (!iface)
+            m_slots[i].iface = (VAPI *)m_api->GetCoreInterface(m_slots[i].handle);
+            if (!m_slots[i].iface)
                 return 0;
-            m_slots[j].name[0] = 0;
+            m_slots[i].name[0] = 0;
         }
         LoadWorldTables();
         ClearGameData();
@@ -143,25 +146,28 @@ dword LCORE::Init(void *_API)
             m_location = m_players[m_selectedPlayer]->m_profile.location;
         m_questCheckPending = 1;
         m_state = 1;
-        strcpy(m_menuName, g_menuDefault);
-        strcpy(m_subName, g_defaultSubName);
-        if (!_strcmpi(m_menuName, g_menuCinema))
+        if (g_menuDefault)
         {
-            m_forceInterfaceReload = 1;
-            m_cinemaMenu = 1;
-            unk_988 = 0;
+            strcpy(m_menuName, g_menuDefault);
+            strcpy(m_subName, g_defaultSubName);
+            if (!_strcmpi(m_menuName, g_menuCinema))
+            {
+                m_forceInterfaceReload = 1;
+                m_cinemaMenu = 1;
+                unk_988 = 0;
+            }
         }
         UpdateLoadingScreen();
         CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
         if (!env)
             return 0;
-        CORE_PATH *path = new CORE_PATH(g_pathSub, g_pathLogic, env->lang);
+        path = new CORE_PATH(g_pathSub, g_pathLogic, env->lang);
         if (!path)
             return 0;
-        for (int k = 0; k < 27; ++k)
+        for (i = 0; i < 27; ++i)
         {
-            g_eventText[k][0] = 0;
-            path->ResolveText(g_eventText[k], g_eventNames[k]);
+            g_eventText[i][0] = 0;
+            path->ResolveText(g_eventText[i], g_eventNames[i]);
         }
         delete path;
         return 1;

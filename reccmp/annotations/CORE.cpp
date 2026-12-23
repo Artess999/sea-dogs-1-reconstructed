@@ -36,9 +36,9 @@
 // FUNCTION: CORE 0x10003c50 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: CORE 0x10003c60 SYMBOL
-// ?Execute@Entity@@UAEKK@Z
+// ?f2@Entity@@UAEKK@Z
 // FUNCTION: CORE 0x10003c70 SYMBOL
-// ?Realize@Entity@@UAEJKJ@Z
+// ?CreateState@Entity@@UAEKKK@Z
 // FUNCTION: CORE 0x10003c80 SYMBOL
 // ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: CORE 0x10003c90 SYMBOL

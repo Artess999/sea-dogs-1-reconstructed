@@ -20,9 +20,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 81.56% / Progress 81.56%**
+  - **Accuracy 81.73% / Progress 81.73%**
   - **64 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14e0a` bytes on
+- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14e3a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -198,8 +198,9 @@ or handlers.
 
 Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 72.92, `LCORE::LoadSublevel` 73.22, `CORE_ACTION::CORE_ACTION` 75.00,
-`AddChild` 75.00, `Init` 76.23, `FindChildSlot` 76.92, `LoadInterface` 84.67,
+`AddChild` 75.00, `FindChildSlot` 76.92, `LoadInterface` 84.67,
 `CORE_DIALOG::Load` 84.80,
+`LCORE::Init` 95.18,
 `SaveAuto` 98.00,
 `ClearGameData` 93.94,
 `__DllMainCRTStartup@12` 97.26) remain short of
@@ -737,3 +738,21 @@ canonical decorated symbol `?FindRecord@CORE_IDF@@QAEHPBD0@Z` confirms
 `int __thiscall CORE_IDF::FindRecord(const char *, const char *)`; no reference
 DLL/trace string mentions the method, so the semantic parameter names
 `fieldName` and `fieldValue` stay.
+
+## LCORE::Init functional identity and naming recheck (2026-12-23)
+
+REA IDA/Ghidra at `0x10003D80` confirms the 1004-byte body. Restored the
+reference shapes that drove the match from 76.23% to 95.18%: `CORE_PATH` has
+an out-of-line empty destructor (folded with `CORE_Trace`; `delete path` calls
+it), one shared loop variable with the first loading loop as a `while`,
+`memset(g_marqueStates, 0, sizeof(g_marqueStates))` before the individual
+state stores, direct `m_slots[i]` field stores without temporaries, the
+`if (g_menuDefault)` guard wrapping both name copies and the cinema check, and
+the function-scope `path` declaration (VC6 `/Od` lays locals out by name-hash
+bucket, so `path`/`i`/`env` now take the reference register roles). The
+remaining difference is compiler frame shape: the reference reserves an
+unreferenced 4-byte local slot and one hidden cleanup temp storing zero after
+the `m_location` copy, which shifts the frame (`0x34` vs `0x2c`), the strcpy
+temp (`ebp-0x40` vs `ebp-0x38`) and the new/delete temps by one slot. Naming
+recheck: the canonical decorated symbol `?Init@LCORE@@UAEKPAX@Z` confirms
+`dword __thiscall LCORE::Init(void *)`; no reference string overrides it.
