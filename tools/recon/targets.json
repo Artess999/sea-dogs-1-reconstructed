@@ -858,6 +858,12 @@
       "/Gy",
       "/Ow"
     ],
+    "file_cflags": {
+      "b_math.cpp": [
+        "/G6",
+        "/Ow-"
+      ]
+    },
     "ldflags": []
   },
   "Fly": {

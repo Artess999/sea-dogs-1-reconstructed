@@ -1,11 +1,11 @@
 # FLAG - cloth flag entity
 
-Status: **IN PROGRESS** (2026-12-17). First pass done: **24/24** module bodies
+Status: **IN PROGRESS**. **24/24** module bodies
 implemented and matched (`Implemented == function_count`), `datacmp` 1 variable
 / 0 issues, `verexp` empty, all three vtables 100%, Rich **COMPILER-MATCH**
 (7/7 entries identical), and the PE audit is clean in the module range
 (`gap-unexplained: 0`, no strong structure-only start, no code/unclassified
-span). Eighteen function rows and all three vtables are exact 100%. The six
+span). Nineteen function rows and all three vtables are exact 100%. The five
 open rows are compiler register / stack-slot / scheduling / source-shape
 residues listed below; every call, branch, field update, handler and mesh
 loop is present in our source and has a counterpart in the reference.
@@ -14,9 +14,9 @@ loop is present in our source and has a counterpart in the reference.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.49%**, Progress **91.49%**, Implemented **24 / 24** (`function_count` 24) |
-| exact function rows | **18 / 24** at 100.00%: `FLAG_BASE::FLAG_BASE`, `Entity::f4`, `Entity::Init`, `Entity::ProcessMessage`, `Entity::f5`, `Entity::scalar deleting destructor`, `FLAG_BASE::Init`, `FLAG_BASE::Set6`, `FLAG_BASE::SetValue`, `FLAG_BASE::ProcessMessage`, `FLAG_BASE::f4`, `CreateEntity`, `FLAG::scalar deleting destructor`, `FLAG_VEC4::FLAG_VEC4`, `FLAG_VEC4::operator=`, `FLAG_POINT::FLAG_POINT`, `FLAG_DIRECTION::FLAG_DIRECTION`, `FLAG::UpdateWave` |
-| open function rows | `FLAG::Init` 87.55, `FLAG::RebuildMesh` 66.44, `FLAG::f4` 70.20, `FLAG::Render` 43.41, `FLAG_AddVectors` 73.08, `FLAG::ProcessMessage` 55.12 |
+| `reccmp --nolib` | Accuracy **92.61%**, Progress **92.61%**, Implemented **24 / 24** (`function_count` 24) |
+| exact function rows | **19 / 24** at 100.00%: `FLAG_BASE::FLAG_BASE`, `Entity::Realize`, `Entity::Init`, `Entity::ProcessMessage` (both overloads), `Entity::scalar deleting destructor`, `FLAG_BASE::Init`, `FLAG_BASE::SetAllValues`, `FLAG_BASE::SetValue`, `FLAG_BASE::ProcessMessage`, `FLAG_BASE::Realize`, `CreateEntity`, `FLAG::scalar deleting destructor`, `FLAG_AddVectors`, `FLAG_VEC4::FLAG_VEC4`, `FLAG_VEC4::operator=`, `FLAG_POINT::FLAG_POINT`, `FLAG_DIRECTION::FLAG_DIRECTION`, `FLAG::UpdateWave` |
+| open function rows | `FLAG::Init` 87.55, `FLAG::RebuildMesh` 66.44, `FLAG::Realize` 70.20, `FLAG::Render` 43.41, `FLAG::ProcessMessage` 55.12 |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues** (`g_waveBase` at `0x1000b030` = 13.0 MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%** (`FLAG_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `FLAG` `0x1000a0f0`; IDA merged the three adjacent tables into one 31-slot listing) |
@@ -25,7 +25,7 @@ loop is present in our source and has a counterpart in the reference.
 | `.rdata` | ref `0xaaa`, accepted/analysis **`0xaaa`** (same size; literal-pool order differs, see below) |
 | `.data` | ref `0x1060`, accepted/analysis **`0x1060`**; module block `0x1000b030..0x1000b04c` byte-identical to ref |
 | `.reloc` | ref `0x7e6`, accepted/analysis **`0x7dc`** (-0xa) |
-| toolchain | VS6 **SP3** (`0x0b/8447` module objects, 2 TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects, 2 TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow`, with `b_math.cpp` file flags `/G6 /Ow-` |
 | Rich | **`COMPILER-MATCH`**: all 7 entries and counts identical (module objects `0x0b/8447` x2, CRT objects `0x0a/8168` x49, `0x0b/8168` x3, etc.) |
 
 ## Inventory and catalogue
@@ -33,11 +33,12 @@ loop is present in our source and has a counterpart in the reference.
 `ref_inventory`: 234 bodies, **24 module**, 209 library, **1 unknown** (the
 24-byte range `0x100036c8` is actually the 16-byte ProcessMessage case table
 plus padding, not a body). Export `0x10001150` (`?CreateEntity@@YAPAVEntity@@XZ`,
-no arguments). Two translation units (`0x0b/8447` x2), split as
-`a_core.cpp` (base/FLAG/Init/RebuildMesh/f4/Render) and `b_math.cpp`
-(FLAG_VEC4 helpers, UpdateWave, ProcessMessage) so the linker emits the same
-.mtext order (2 objects); alphabetical file names are required because
-`build.ps1` links objects in directory order.
+no arguments). Two translation units (`0x0b/8447` x2): `a_core.cpp` holds the
+entity base, FLAG methods, FLAG_VEC4 helpers, UpdateWave and ProcessMessage;
+`b_math.cpp` holds only `FLAG_AddVectors` so it can carry the per-file
+`/G6 /Ow-` flags that reproduce that function's reference P6 scheduler
+sequence byte-for-byte. Alphabetical file names keep object order stable
+because `build.ps1` links objects in directory order.
 
 | ref address | size | body | catalogue symbol | row |
 |---|---:|---|---|---:|
@@ -58,7 +59,7 @@ no arguments). Two translation units (`0x0b/8447` x2), split as
 | 0x100015f0 | 528 | `FLAG::RebuildMesh` - Q-mode 62 verts / 60 faces | `?RebuildMesh@FLAG@@QAEXXZ` | 66.44 |
 | 0x10001800 | 234 | `FLAG::f4` - delta accumulation, LOD thresholds, render states | `?f4@FLAG@@UAEKKK@Z` | 70.20 |
 | 0x100018f0 | 6586 | `FLAG::Render` - 3x11 / 2x31 vertex wave animation | `?Render@FLAG@@QAEHKK@Z` | 43.41 |
-| 0x100032b0 | 88 | `FLAG_AddVectors` (w=1 sum into out) | `?FLAG_AddVectors@@YIAAUFLAG_VEC4@@AAU1@ABU1@1@Z` | 73.08 |
+| 0x100032b0 | 88 | `FLAG_AddVectors` (w=1 sum into out) | `?FLAG_AddVectors@@YIAAUFLAG_VEC4@@AAU1@ABU1@1@Z` | 100 |
 | 0x10003310 | 60 | `FLAG_VEC4::FLAG_VEC4(x,y,z,w)` | `??0FLAG_VEC4@@QAE@NNNN@Z` | 100 |
 | 0x10003350 | 55 | `FLAG_VEC4::operator=` (copy ctor folded here) | `??4FLAG_VEC4@@QAEAAU0@ABU0@@Z` | 100 |
 | 0x10003390 | 60 | `FLAG_POINT::FLAG_POINT(x,y,z)` (w=1) | `??0FLAG_POINT@@QAE@NNN@Z` | 100 |
@@ -190,7 +191,7 @@ matching setting.
 
 ## Residues (no missing call, branch, arm or handler)
 
-All six remaining rows are compiler-level differences: the same statements,
+All five remaining rows are compiler-level differences: the same statements,
 calls, fields, branches and arithmetic operations are present in both
 bodies, and the instruction counts are close. Where the difference is a
 frame-size/stack-slot or register-role choice it cannot be steered by
@@ -254,15 +255,7 @@ the style guide forbids.
      therefore diff on operand registers and some stack offsets; no
      statement, call or field update is missing (the 38-instruction net
      difference is code-size/frame materialisation).
-5. **`FLAG_AddVectors` 73.08** (same `0x60` size; 37 vs 36 instructions).
-   Computation and field stores are identical (`a+b`, w=1, direct writes to
-   out). Difference: reference uses `push ebp / mov ebp,esp / and esp,-8 /
-   sub esp,0x20` and schedules the two constant w stores after the y
-   addition; ours uses `sub esp,0x20` without the frame pointer and stores
-   w before the first add. This is a pure frame/scheduler tie-break; trying
-   local VEC4 temporaries and assignment orders produced either a call to
-   operator= or the same early-w schedule.
-6. **`FLAG::ProcessMessage` 55.12** (ours `0x1b0` / 124 instructions
+5. **`FLAG::ProcessMessage` 55.12** (ours `0x1b0` / 124 instructions
    against ref `0x17f` / 102). All five commands (Z, K, L, O, Q) are present
    in the same jump-table order with the same payload offsets and pow/scale
    arithmetic. Residue:
@@ -310,6 +303,16 @@ the style guide forbids.
   (`build.ps1` links `Get-ChildItem *.obj` order). If reordered, ICF picks
   different survivor names for the folded Entity stubs and vtable rows drop;
   re-point the catalogue or restore the order.
+- **`FLAG_AddVectors` exact match**: the reference 88-byte body reproduces
+  byte-for-byte only with the P6 scheduler (`/G6`) and without `/Ow` on its
+  translation unit: the local four-double coordinate array forces the 8-byte
+  aligned `push ebp / and esp,-8 / sub esp,0x20` frame, `/Ow-` keeps the
+  memory-order dependency that places the two `w = 1.0` stores after the y
+  addition, and `/G6` emits the reference's `fld z / mov edx / fadd z /
+  mov ecx` interleave. `a_core.cpp` keeps the module's default flags; the
+  `b_math.cpp` per-file `/G6 /Ow-` row in `tools/recon/targets.json` leaves
+  all other rows unchanged and retains Rich **COMPILER-MATCH** (2 module
+  objects).
 - **`FLAG_VEC4` copy constructor vs operator=**: both out-of-line bodies are
   identical and ICF folds them to the `operator=` symbol at 0x10003350.
   Do not remove the copy constructor: inline helpers returning `FLAG_VEC4`
@@ -324,5 +327,5 @@ the style guide forbids.
   catalogue comment records its role, and `ref_inventory --check-catalogue`
   reports no missing module body.
 - **No changes to `plan.md` / `docs/INDEX.md`** (left for the lead after
-  review). No files outside FLAG, its catalogue, `notes/flag.md` and the
+  review). No files outside FLAG, its catalogue, `notes/FLAG.md` and the
   FLAG row of `tools/recon/targets.json` were modified.
