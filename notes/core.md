@@ -20,9 +20,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 80.82% / Progress 80.82%**
-  - **60 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14e1a` bytes on
+  - **Accuracy 81.00% / Progress 81.00%**
+  - **61 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14e0a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -200,7 +200,6 @@ Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 72.92, `LCORE::LoadSublevel` 73.22, `CORE_ACTION::CORE_ACTION` 75.00,
 `AddChild` 75.00, `Init` 76.23, `FindChildSlot` 76.92, `LoadInterface` 84.67,
 `FindRecord` 77.88, `FindPlayerByLocation` 79.01, `CORE_DATE::CORE_DATE` 79.01,
-`UpdateExperience` 79.61,
 `CORE_DIALOG::Load` 84.80,
 `SaveAuto` 98.00,
 `ClearGameData` 93.94,
@@ -677,3 +676,25 @@ The message-call tail is merged in both (`jmp` from the reuse path to
 the new-path tail).  Adding unused locals solely to reserve the reference
 frame gaps or forcing the epilogue shape violates the AGENTS dummy-local
 rule, so the clean functional-identity source is kept at 84.67%.
+
+## CORE_PLAYER::UpdateExperience functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x1000E410` (352 bytes) confirms the full body: add the delta
+in-place to `m_profile.experience` (`+0x1D0`), derive the rank by walking the
+3000-first, `*1.92f` truncated experience steps while `remaining > 0`,
+promote `rankNum` (`+0x1CC`) and set `m_levelUpPending` (`+0x88`), compute
+`m_nextRank` (`+0x84`) through the 0/3000/step loop, award 5/4/3 skill points
+by the `m_block.flags` (`+0x864`) bits, set `m_block.level` (`+0x860`) with
+the floor at 0, and propagate half the delta to `m_parent` (`+0x128`) until
+the player flag (`+0x1C4`) or a null parent. The reference shape identified
+two source forms: the experience update is `cur->m_profile.experience +=
+delta; int remainingXp = cur->m_profile.experience;` (keeps the sum in
+`ecx`, with `eax` free for the 3000 constant), the rank loop is `while (1)`
+with `if (remainingXp <= 0) break;` (MSVC peels `for (;;)` but not
+`while (1)`), and the rank table loop checks `rankIndex == 0` first. Row is
+now 100.00% (`CORE_PLAYER::UpdateExperience`, 0x1000E410; CORE Accuracy
+80.82 -> 81.00, 61 / 114 rows at 1.0, `datacmp` 462 MATCH / 0 issues).
+Naming recheck: the canonical decorated symbol
+`?UpdateExperience@CORE_PLAYER@@QAEHH@Z` and plan decision 12 confirm
+`int __thiscall CORE_PLAYER::UpdateExperience(int delta)`; no reference
+string overrides the name or parameter.

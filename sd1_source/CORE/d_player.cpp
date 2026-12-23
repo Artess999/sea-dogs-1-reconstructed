@@ -298,17 +298,14 @@ int CORE_PLAYER::UpdateExperience(int delta)
     CORE_PLAYER *cur = this;
     for (;;)
     {
-        int accumulatedXp = delta + cur->m_profile.experience;
-        cur->m_profile.experience = accumulatedXp;
-        int remainingXp = accumulatedXp;
+        cur->m_profile.experience += delta;
+        int remainingXp = cur->m_profile.experience;
         int computedRank = 1;
         int rankStep = 3000;
-        int currentRankStep = 3000;
-        for (;;)
+        while (1)
         {
-            remainingXp -= currentRankStep;
-            currentRankStep = (int)((float)rankStep * 1.92f);
-            rankStep = currentRankStep;
+            remainingXp -= rankStep;
+            rankStep = (int)((float)rankStep * 1.92f);
             if (remainingXp <= 0)
                 break;
             ++computedRank;
@@ -327,21 +324,18 @@ int CORE_PLAYER::UpdateExperience(int delta)
             {
                 do
                 {
-                    if (rankIndex)
+                    if (rankIndex == 0)
                     {
-                        if (rankIndex == 1)
-                        {
-                            nextRankXp = 3000;
-                        }
-                        else
-                        {
-                            rankStepTotal = (int)((float)rankStepTotal * 1.92f);
-                            nextRankXp += rankStepTotal;
-                        }
+                        nextRankXp = 0;
+                    }
+                    else if (rankIndex == 1)
+                    {
+                        nextRankXp = 3000;
                     }
                     else
                     {
-                        nextRankXp = 0;
+                        rankStepTotal = (int)((float)rankStepTotal * 1.92f);
+                        nextRankXp += rankStepTotal;
                     }
                     ++rankIndex;
                 } while (rankIndex < rankCount);
