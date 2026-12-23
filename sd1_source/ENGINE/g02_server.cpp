@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "service.h"
 #include "g_view.h"
 #include <stdlib.h>
 #include <string.h>
@@ -353,7 +354,7 @@ int SERVER::Init(HWND hwnd)
             return 0;
         }
 
-        lpContext->SetRenderState(8, 3);
+        lpContext->SetRenderState(RENDER_STATE_FILLMODE, RENDER_FILL_SOLID);
         lpContext->SetGamma(m_config.gamma);
 
         HRSRC resourceInfo = FindResourceA(0, (LPCSTR)0x66, g_strBinaryType);
@@ -459,7 +460,7 @@ int SERVER::Init(HWND hwnd)
         m_api.m_cameraAngleY = -1.57079637f;
         m_api.m_cameraAngleX = -0.78539819f;
 
-        if (GetAsyncKeyState(16) >= 0)
+        if (GetAsyncKeyState(VK_SHIFT) >= 0)
         {
             g_server.m_config.changeFlags |= 3;
             g_sound.StopAllVoices();
@@ -919,10 +920,10 @@ void SERVER::Realize_Layers()
             return;
         }
 
-        lpContext->SetTextureStageState(0, 16, 2);
-        lpContext->SetTextureStageState(0, 17, 2);
-        lpContext->SetTextureStageState(0, 18, 3);
-        lpContext->SetRenderState(8, 3);
+        lpContext->SetTextureStageState(0, TEXTURE_STAGE_MAGFILTER, RENDER_TMAG_LINEAR);
+        lpContext->SetTextureStageState(0, TEXTURE_STAGE_MINFILTER, RENDER_TMIN_LINEAR);
+        lpContext->SetTextureStageState(0, TEXTURE_STAGE_MIPFILTER, RENDER_TMIP_LINEAR);
+        lpContext->SetRenderState(RENDER_STATE_FILLMODE, RENDER_FILL_SOLID);
 
         m_objectCount = 0;
         g_renderedItemCount = 0;
@@ -969,7 +970,7 @@ void SERVER::Realize_Layers()
 
                 LAYER *c = m_cores[ci];
                 g_alphaRamp = c->m_layerData.m_alphaRamp;
-                lpContext->SetRenderState(34, c->m_layerData.m_fogColor);
+                lpContext->SetRenderState(RENDER_STATE_FOGCOLOR, c->m_layerData.m_fogColor);
                 lpContext->SetClipScaleB(reinterpret_cast<dword &>(c->m_layerData.m_depthAlphaScale));
                 ViewAs<ENGINE_G12_RENDERER>(lpContext)->SetupCamera(layer->m_vecA[0], layer->m_vecA[1],
                                                                     layer->m_vecA[2], layer->m_vecB[0],
@@ -1043,9 +1044,9 @@ void SERVER::Realize_Layers()
                 ViewAs<ENGINE_G12_RENDERER>(lpContext)->ApplyCamera(
                     m_api.m_cameraPosX, m_api.m_cameraPosY, m_api.m_cameraPosZ, m_api.m_cameraAngleX,
                     m_api.m_cameraAngleY, m_api.m_cameraAngleZ, ViewAs<ENGINE_G12_MATRIX4>(m_api.m_matrix), 1);
-                lpContext->SetRenderState(7, 0);
+                lpContext->SetRenderState(RENDER_STATE_ZENABLE, 0);
                 ViewAs<G04_CACHE>(&g_geometryCache)->DrawInstanceSimple(ViewAs<G04_TEXTURE_INSTANCE>(&m_api));
-                lpContext->SetRenderState(7, 1);
+                lpContext->SetRenderState(RENDER_STATE_ZENABLE, 1);
                 m_api.m_cameraAngleZ -= (float)m_delta * g_cameraAngleSpeed;
             }
         }
