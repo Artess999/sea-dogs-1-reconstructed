@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-23). Second pass complete: **70/70**
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **212 variables / 0 issues**; `verexp` empty; all **5 vtables
-100%**; PE structural audit clean in the module range. **60 / 70** function
-rows are raw 100%; the remaining 10 rows are compiler/source-shape residues
+100%**; PE structural audit clean in the module range. **61 / 70** function
+rows are raw 100%; the remaining 9 rows are compiler/source-shape residues
 (register allocation, stack-slot colouring, branch scheduling, x87 spill
 order, and cursor/reader local layout). The target remains IN PROGRESS until
 reccmp closure.
@@ -26,8 +26,8 @@ Second pass (2026-12-19) focused on the low source-shape rows:
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.45%**, Progress **94.45%**, Implemented **100.00% (70 / 70)** |
-| exact rows | **60 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 10 open rows listed below |
+| `reccmp --nolib` | Accuracy **94.94%**, Progress **94.94%**, Implemented **100.00% (70 / 70)** |
+| exact rows | **61 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 9 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **212 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `CANNON_BASE` `0x100110c8` (11 slots), `Entity` `0x100110f4` (9), `CANNON` `0x10011514` (11), `CANNON_IDF` `0x10011624` (2), `CANNON_LIGHT` `0x1001162c` (1); no `CANNON_WORLD` vtable |
@@ -50,7 +50,11 @@ The 145 LIBRARY markers are the inventory library bodies plus the explicit
 `0x1000931c __DllMainCRTStartup@12` marker; `--check-catalogue` lists only
 library/EH non-module markers in its review list.
 
-Exact rows (60): the first-pass 29 plus `CANNON::AddLight` (recovered
+Exact rows (61): the first-pass 29 plus `CANNON::GetMaximumDistance(long)`
+(explicit `(float)sqrt(...)` cast plus hash-bucket-ordered semantic local names
+`firingAngle`, `maxRange`, `cosAngle`, `sinAngle`, `muzzlePoint`,
+`gravityConst`, `startHeight`, `trajectory` reproduce the reference frame
+slots and x87 stack form), `CANNON::AddLight` (recovered
 as the single reused loop index `j`, `LightTimer`/`LightDist` inline
 helpers so the timer reads and light-reference temporaries take the
 reference stack slots, and the `else if` / `j++` shape that keeps the
@@ -207,7 +211,7 @@ recompiled PDB) (with the existing
 
 ## Residues (compiler codegen; all statements present)
 
-Current open rows (10), `Accuracy` per row:
+Current open rows (9), `Accuracy` per row:
 
 1. `CANNON::Fire` **30.69** - frame/local layout and inline
    `BearingRaw`/`NormalizeAngle` spill slots; every branch, event, filter
@@ -225,9 +229,10 @@ Current open rows (10), `Accuracy` per row:
    match.
 6. `CANNON::Execute` **63.77** - stack/local schedule and inline
    normalization spills; all events/loops/Fire dispatch match.
-7. `CANNON::GetMaximumDistance(void)` **64.15** / `(long)` **66.29** -
-   local slot permutation (same variable set; reference keeps angle/grav
-   dead stores and different x87 spill order); formulas/constants match.
+7. `CANNON::GetMaximumDistance(void)` **64.15** - local slot permutation
+   (same variable set as the now-exact `(long)` overload; reference keeps
+   angle/grav dead stores and different x87 spill order); formulas/constants
+   match.
 8. `CANNON::CalculateAllSkills` **92.49** - REA IDA (`ref/rea/ida/CANNON/asm/10004B40.asm`,
     0x10004b40, 0x245 bytes) confirms the complete body, both catch funclets
     and every statement/formula/clamp; the canonical name is also the log
