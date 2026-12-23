@@ -580,35 +580,34 @@ DDSURFACEDESC2 *ENGINE::GetTextureDesc(int index)
         return &g_surfaceDescScratch;
     }
 
-    G03_TEXTURE_ENTRY *entry = &m_textureEntries[index];
-    if (entry->m_surface)
+    if (!m_textureEntries[index].m_surface)
     {
-        entry->m_surface->GetSurfaceDesc(&g_surfaceDescScratch);
+        g_surfaceDescScratch.dwWidth = m_textureEntries[index].m_width;
+        g_surfaceDescScratch.dwHeight = m_textureEntries[index].m_height;
+        g_surfaceDescScratch.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT | DDSD_MIPMAPCOUNT;
+        g_surfaceDescScratch.ddsCaps.dwCaps = 0x4405008;
+        g_surfaceDescScratch.dwMipMapCount = 1;
+        g_surfaceDescScratch.ddpfPixelFormat.dwRGBBitCount = 16;
+        if (!m_textureEntries[index].m_pixelFormat)
+        {
+            g_surfaceDescScratch.ddpfPixelFormat.dwRBitMask = 0xF800;
+            g_surfaceDescScratch.ddpfPixelFormat.dwGBitMask = 0x7E0;
+            g_surfaceDescScratch.ddpfPixelFormat.dwBBitMask = 0x1F;
+            g_surfaceDescScratch.ddpfPixelFormat.dwFlags = 0x40;
+        }
+        else
+        {
+            g_surfaceDescScratch.ddpfPixelFormat.dwRBitMask = 0x7C00;
+            g_surfaceDescScratch.ddpfPixelFormat.dwGBitMask = 0x3E0;
+            g_surfaceDescScratch.ddpfPixelFormat.dwBBitMask = 0x1F;
+            g_surfaceDescScratch.ddpfPixelFormat.dwRGBAlphaBitMask = 0x8000;
+            g_surfaceDescScratch.dwAlphaBitDepth = 1;
+            g_surfaceDescScratch.ddpfPixelFormat.dwFlags = 0x41;
+        }
         return &g_surfaceDescScratch;
     }
 
-    g_surfaceDescScratch.dwHeight = entry->m_height;
-    g_surfaceDescScratch.dwWidth = entry->m_width;
-    g_surfaceDescScratch.dwFlags = DDSD_CAPS | DDSD_HEIGHT | DDSD_WIDTH | DDSD_PIXELFORMAT | DDSD_MIPMAPCOUNT;
-    g_surfaceDescScratch.ddsCaps.dwCaps = 0x4405008;
-    g_surfaceDescScratch.dwMipMapCount = 1;
-    g_surfaceDescScratch.ddpfPixelFormat.dwRGBBitCount = 16;
-    if (entry->m_pixelFormat)
-    {
-        g_surfaceDescScratch.ddpfPixelFormat.dwFlags = 0x41;
-        g_surfaceDescScratch.ddpfPixelFormat.dwRBitMask = 0x7C00;
-        g_surfaceDescScratch.ddpfPixelFormat.dwGBitMask = 0x3E0;
-        g_surfaceDescScratch.ddpfPixelFormat.dwBBitMask = 0x1F;
-        g_surfaceDescScratch.ddpfPixelFormat.dwRGBAlphaBitMask = 0x8000;
-        g_surfaceDescScratch.dwAlphaBitDepth = 1;
-    }
-    else
-    {
-        g_surfaceDescScratch.ddpfPixelFormat.dwFlags = 0x40;
-        g_surfaceDescScratch.ddpfPixelFormat.dwRBitMask = 0xF800;
-        g_surfaceDescScratch.ddpfPixelFormat.dwGBitMask = 0x7E0;
-        g_surfaceDescScratch.ddpfPixelFormat.dwBBitMask = 0x1F;
-    }
+    m_textureEntries[index].m_surface->GetSurfaceDesc(&g_surfaceDescScratch);
     return &g_surfaceDescScratch;
 }
 
