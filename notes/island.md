@@ -1,10 +1,10 @@
 # ISLAND - first round record
 
-Status: **IN PROGRESS** (2026-12-16). First pass done: **40/40** catalogued
+Status: **IN PROGRESS** (2026-12-23). First pass done: **40/40** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **50 variables / 0 issues**; `verexp` empty; all **6 vtables 100%**;
-PE structural audit clean in the module range. Thirty-two rows are exact;
-eight rows are open compiler codegen tie-breaks (register allocation,
+PE structural audit clean in the module range. Thirty-three rows are exact;
+seven rows are open compiler codegen tie-breaks (register allocation,
 stack-slot colouring, branch scheduling and inline expansion), with every
 reference call, branch, field offset, event and handler present.
 
@@ -12,8 +12,8 @@ reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.61%**, Progress **92.61%**, Implemented **100.00% (40 / 40)** |
-| exact rows | **32 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 8 open rows listed below |
+| `reccmp --nolib` | Accuracy **93.13%**, Progress **93.13%**, Implemented **100.00% (40 / 40)** |
+| exact rows | **33 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 7 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **50 variables, 0 issues** (all module globals/strings MATCH, including the dead shared parser format constants and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **6 tables, 100%**: `ISLAND_BASE` `0x100090c0`, `Entity` `0x100090ec`, `ISLAND` `0x10009110`, `ISLAND_IDF` `0x1000916c`, `ISLAND_FORT_TIME` `0x10009174`, `ISLAND_FORT_DATA` `0x10009178` |
@@ -74,7 +74,7 @@ markers.
 | 0x100019e0 | `ISLAND::LoadModels` (.def load, model/ship entities, forts, flags) | `?LoadModels@ISLAND@@QAEHXZ` | 63.59 |
 | 0x10002270 | `ISLAND::LoadContext` (event 3023, state compare, script list) | `?LoadContext@ISLAND@@QAEXPAD@Z` | 51.83 |
 | 0x10002500 | `ISLAND::FortYouCanEnter` (message, white flags, state sync) | `?FortYouCanEnter@ISLAND@@QAEXXZ` | 100 |
-| 0x100026c0 | `ISLAND::FortAssault` (message, flag entities, state sync, strength) | `?FortAssault@ISLAND@@QAEXXZ` | 79.32 |
+| 0x100026c0 | `ISLAND::FortAssault` (message, flag entities, state sync, strength) | `?FortAssault@ISLAND@@QAEXXZ` | 100 |
 | 0x100028e0 | `ISLAND_IDF` ctor | `??0ISLAND_IDF@@QAE@XZ` | 100 |
 | 0x10002930 | `ISLAND_IDF` scalar deleting dtor | `??_EISLAND_IDF@@UAEPAXI@Z` | 100 |
 | 0x100029b0 | `ISLAND_IDF` destructor body | `??1ISLAND_IDF@@UAE@XZ` | 100 |
@@ -87,7 +87,7 @@ markers.
 | 0x10002f00 | `ISLAND_FORT_TIME` scalar deleting dtor | `??_EISLAND_FORT_TIME@@UAEPAXI@Z` | 100 |
 | 0x10002f20 | `ISLAND_FORT_DATA` ctor (regions/values/links) | `??0ISLAND_FORT_DATA@@QAE@XZ` | 100 |
 | 0x10002fe0 | `ISLAND_FORT_DATA` scalar deleting dtor | `??_GISLAND_FORT_DATA@@UAEPAXI@Z` | 100 |
-| 0x10003010 | `ISLAND_FORT_DATA::GetSkill` | `?GetSkill@ISLAND_FORT_DATA@@QAEKH@Z` | 100 |
+| 0x10003010 | `ISLAND_FORT_DATA::GetSkill` | `?GetSkill@ISLAND_FORT_DATA@@QAEHH@Z` | 100 |
 | 0x100032b5 | CRT `_srand` body called from `ISLAND::Init` | `_srand` | 100 |
 
 ## Object and data layout
@@ -114,7 +114,9 @@ markers.
   region1 +0x178 (incl. name +0x198, index +0x1c8/+0x1cc, 18-dword block
   +0x468), state +0x4d4 (name +0x4f8, value +0x520, strength +0x524/+0x52c,
   zero arrays +0x780/+0x7fc), values +0x83c (9 dwords + base +0x860, 6
-  links +0xa40), flags +0x7ec, tail +0xa58/+0xa5c.
+  links +0xa40), flags +0x7ec, tail +0xa58/+0xa5c. `GetSkill` returns
+  signed `int` (`?GetSkill@ISLAND_FORT_DATA@@QAEHH@Z`); reference
+  `FortAssault` converts its result with signed `fild dword`.
 - Engine API slots used: v06 `+0x18` (load texture), v31 `+0x7c` (game
   info/language name), v35 `+0x8c` (create named entity), v40 `+0xa0`
   (entity pointer), v42 `+0xa8` (find entity id), v46 `+0xb8` (event
@@ -164,12 +166,7 @@ markers.
    stack slot at entry (`sub esp,0x54` vs `0x50`) and swaps `ebp/esi` roles
    in the FPU distance block and list loop. All event 3023/803 calls, state
    compares, memsets and return points are present.
-7. **`ISLAND::FortAssault` 79.32**: register-role swap plus a `sub
-   esp,0xc` vs `0x8` frame from a local temporary and `rand/__ftol`
-   scheduling; all calls, state copies, strength math and clamp constants
-   (`0.06666667f`, `0.6f`, `0.2f`, `0.000030518509f`, `1.0f`, min 100) are
-   present in order.
-8. **`ISLAND_FORT_TIME::ISLAND_FORT_TIME` 79.01**: assignment scheduling
+7. **`ISLAND_FORT_TIME::ISLAND_FORT_TIME` 79.01**: assignment scheduling
    and register selection (`ecx/eax` for constant 1/-1 vs zero) around the
    three `rep stosd` blocks and days constants; every byte layout field
    matches.
