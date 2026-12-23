@@ -1350,6 +1350,11 @@
       "/Gy",
       "/Ow"
     ],
+    "file_cflags": {
+      "h_mapui_reducemip.cpp": [
+        "/d2Loop12"
+      ]
+    },
     "ldflags": []
   },
   "nsea": {

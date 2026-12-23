@@ -3,10 +3,30 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 84.67%`, `Progress: 84.67%`
+- `Accuracy: 84.81%`, `Progress: 84.81%`
 - `.text` accepted/analysis parity: `0x12290` bytes on both sides
 - `datacmp` 363 variables / 0 issues, `verexp` empty
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR::ReduceMip` 76.84% -> 90.91% (functional address fix + isolated loop-opt setting)
+
+The reference body scales the block pointer by `edx*2` where `edx = i + j`
+(`lea esi,[pixels + edx*2]`), i.e. **`pixels + (i + j)`** in `unsigned short`
+units. The old reconstruction used `pixels + 2 * (column + i)` (twice the
+byte stride, and a redundant `column` copy of `j`), so it addressed the wrong
+pixels; `blockRowPtr += 256` and the 2x2 gains now match the reference
+functional behaviour. The RGB accumulator declarations are ordered `r, g, b`
+to reproduce the reference zeroing order.
+
+The reference skips c2 induction-variable optimization for both nested loops
+and keeps `i`/`j` as plain stack locals (88 instructions). Putting this one
+method in `h_mapui_reducemip.cpp` with per-file `/d2Loop12` (c2 `-Loop12`)
+reproduces that loop shape without changing the other `h_mapui.cpp` functions
+(module-wide `/d2Loop12` had dropped `UpdateCompass` 82.80 -> 78.21). The row
+is **90.91%**; the remaining residue is the register/schedule tie for the
+backedge-carried loop temp (`eax` vs the reference `ecx`/`edx` roles), with no
+missing logic or data. Module measured **84.81% / 84.81%**, `.text` parity
+`0x12290`, `datacmp` 363 variables / 0 issues, `verexp` empty.
 
 ## `NAVIGATOR::UpdateTargets` residue recheck (78.14%)
 
@@ -1013,7 +1033,8 @@ body; the row remains the VC6 post-regalloc stack-object ordering tie at
   `NAVIGATOR_WORLD::RandomShip` **100%** (eighth pass);
   `NAVIGATOR_SHIP_DATA::GetItemCount` **100%** (ninth pass);
   `NAVIGATOR::UpdateModeText` **100% effective** (raw 94.69%, register-role tie; fifteenth pass);
-  `NAVIGATOR::ReduceMip` 76.84%;
+  `NAVIGATOR::ReduceMip` **90.91%** (pointer address fixed; isolated
+  `h_mapui_reducemip.cpp` + `/d2Loop12`; see top note);
   `NAVIGATOR::InitMapTexture` **100%** (tenth pass);
   `NAVIGATOR_SHIP_DATA::GetSkill` **100%** (eleventh pass);
   `NAVIGATOR::IsFriendlyTarget` **100%** (twelfth pass);
@@ -1069,6 +1090,13 @@ slots). Attempts that did not reach closure:
   optimization while keeping the reference frame layout, and causes the
   backedge `j` temp to use `ecx` (or a valid compiler configuration
   reproducing both without the global `/d2Loop` regression).
+
+Update (2026-12-23): corrected the block pointer from the old
+`pixels + 2 * (column + i)` (double stride) to `pixels + (i + j)` and ordered
+the RGB accumulators `r, g, b`. With the method isolated in
+`h_mapui_reducemip.cpp` and a per-file `/d2Loop12`, `ReduceMip` reaches
+**90.91%** without the `UpdateCompass` regression (module **84.81% / 84.81%**).
+Residue is still the backedge loop-temp register/schedule tie only.
 
 
 Naming recheck in the touched methods (2026-12-21): `m_ui.m_showLabels`
