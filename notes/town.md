@@ -660,3 +660,25 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `?UiRemove@TWN_UI_MANAGER@@QAEHPAX@Z`
   confirms `int __thiscall TWN_UI_MANAGER::UiRemove(void *)`. No reference
   DLL/REA string mentions `UiRemove`, `widget` or `windowPtr`.
+
+## `TWN_PATH::ReadKey` exact match (2026-12-23)
+
+- REA IDA disassembly `0x1000eee0` matches the shared `Path::ReadKey` body and
+  shows no return-value setup: the `out == NULL` path leaves `ResolveApp`'s
+  `eax`, while the non-null path ends after the inlined `strcpy(out, expanded)`
+  whose leftover `eax` is `strlen(expanded) + 1`. The method returns `void`;
+  updated the `TOWN.h` declaration and catalogue symbol to
+  `?ReadKey@TWN_PATH@@QAEXPBD0PAD@Z`.
+- The loop body follows the already-exact `TWN_PATH::GetKey` shape: the
+  `'$'` branch zeroes `expanded[outCount]` right after recomputing `outCount`,
+  the `else` branch zeroes the terminator inside the branch, and the final copy
+  is `strcpy(out, expanded)` instead of a `result`/`memcpy` pair. With that
+  shape VC6 keeps `this` in `ebp`, spills the loop index `edx` to
+  `[esp+0x10]`, and uses `eax` as the copy-count temporary, matching the
+  reference instruction sequence.
+- `TWN_PATH::ReadKey` is now **100.00%**; re-measured TOWN Accuracy/Progress
+  **87.91% / 87.91%**, Implemented 210/210, `.text` parity `0x1866a`,
+  `datacmp` 860/0, annotation lint clean.
+- Naming recheck: no reference TOWN DLL string mentions `ReadKey`, `TWN_PATH`,
+  `expanded`, `outCount` or `ResolveApp`; the semantic parameter names are
+  retained.

@@ -247,13 +247,13 @@ const char *TWN_PATH::ResolveApp(const char *app, char *source)
     return result;
 }
 
-// 0x1000C020
-const char *TWN_PATH::ReadKey(const char *app, const char *key, char *out)
+// 0x1000eee0
+void TWN_PATH::ReadKey(const char *app, const char *key, char *out)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, g_readKeyDefault, out, 0x400, m_dir);
     ResolveTemplate(out);
-    const char *result = ResolveApp(app, out);
+    ResolveApp(app, out);
     unsigned int outCount = 0;
     expanded[0] = 0;
     if (out)
@@ -268,19 +268,18 @@ const char *TWN_PATH::ReadKey(const char *app, const char *key, char *out)
                 {
                     strcat(expanded, m_language);
                     outCount = (unsigned int)strlen(expanded);
+                    expanded[outCount] = 0;
                 }
                 else
                 {
                     expanded[outCount++] = c;
+                    expanded[outCount] = 0;
                 }
-                expanded[outCount] = 0;
                 ++in;
             } while (in < strlen(out) + 1);
         }
-        result = (const char *)(strlen(expanded) + 1);
-        memcpy(out, expanded, (size_t)result);
+        strcpy(out, expanded);
     }
-    return result;
 }
 
 // 0x1000C130

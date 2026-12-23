@@ -505,7 +505,7 @@ public:
     const char *ResolveTemplate(char *source);
     void ResolveKey(char *buffer, const char *token);
     const char *ResolveApp(const char *app, char *source);
-    const char *ReadKey(const char *app, const char *key, char *out);
+    void ReadKey(const char *app, const char *key, char *out);
     char *GetKey(const char *app, const char *key);
     const char *GetKeyInto(const char *app, const char *key, char *source);
     void ResolveText(char *source);
