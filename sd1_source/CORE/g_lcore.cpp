@@ -735,43 +735,46 @@ int LCORE::AdvanceStoryLine(long sl_index)
 // 0x100090F0: SetStoryLineQuest.
 // ---------------------------------------------------------------------------
 
+static int FindScriptByName(LCORE *core, const char *fileName)
+{
+    for (int i = 0; i < core->m_scriptCount; ++i)
+    {
+        if (!_strcmpi(core->m_scripts[i]->m_fileName, fileName))
+            return i;
+    }
+    return -1;
+}
+
 int LCORE::SetStoryLineQuest(char *story_name, char *quest_name)
 {
+    int index;
     try
     {
         m_questCheckPending = 1;
         char fileName[256];
         wsprintfA(fileName, g_storyFileNameFormat, story_name);
-        int i;
-        for (i = 0; i < m_scriptCount; ++i)
-        {
-            if (!_strcmpi(m_scripts[i]->m_fileName, fileName))
-                break;
-        }
-        if (i >= m_scriptCount)
+        index = FindScriptByName(this, fileName);
+        if (index < 0)
             return 0;
-        m_scripts[i]->LoadRecordByName(quest_name);
-        int cur = m_scripts[i]->GetCurrentRecord();
-        if (cur < (int)m_scripts[i]->m_recordCount)
+        m_scripts[index]->LoadRecordByName(quest_name);
+        int cur = m_scripts[index]->GetCurrentRecord();
+        if (cur >= (int)m_scripts[index]->m_recordCount)
         {
-            g_action.LoadAction(m_slots[0].iface, m_scripts[i]->m_recCommand);
-            CORE_Trace(this, g_setStoryQuestFormat, m_scripts[i]->m_recName, m_scripts[i]->m_fileName);
-            if (m_questCheckPending)
+            CORE_Trace(this, g_storyClosedFormat, m_scripts[index]->m_fileName);
+            return 1;
+        }
+        g_action.LoadAction(m_slots[0].iface, m_scripts[index]->m_recCommand);
+        CORE_Trace(this, g_setStoryQuestFormat, m_scripts[index]->m_recName, m_scripts[index]->m_fileName);
+        if (m_questCheckPending)
+        {
+            g_action.SetInterface(m_slots[0].iface, 5000);
+            do
             {
-                g_action.SetInterface(m_slots[0].iface, 5000);
-                do
-                {
-                    m_questAdvanced = 0;
-                    CheckQuests();
-                } while (m_questAdvanced);
-                m_questCheckPending = 0;
-            }
+                m_questAdvanced = 0;
+                CheckQuests();
+            } while (m_questAdvanced);
+            m_questCheckPending = 0;
         }
-        else
-        {
-            CORE_Trace(this, g_storyClosedFormat, m_scripts[i]->m_fileName);
-        }
-        return 1;
     }
     catch (int e)
     {
@@ -784,6 +787,7 @@ int LCORE::SetStoryLineQuest(char *story_name, char *quest_name)
         g_log->AppendTrace((void *)g_lcoreSetStoryLineQuestName);
         throw;
     }
+    return 1;
 }
 
 // ---------------------------------------------------------------------------

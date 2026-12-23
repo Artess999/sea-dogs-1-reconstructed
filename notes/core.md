@@ -191,7 +191,6 @@ or handlers.
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 64.17 | Local file/name-buffer scoping differs |
 | 0x1000afd0 | `CORE_ReadChunk` | 66.39 | Local buffer/file loop layout differs |
 | 0x10003b50 | `LCORE::~LCORE` | 67.48 | Deallocation loop/register scheduling differs |
-| 0x100090f0 | `LCORE::SetStoryLineQuest` | 68.81 | Inline `m_scripts[]` and local `fileName` frame/register roles differ |
 | 0x10008c00 | `LCORE::OpenDialogTerminal` | 68.34 | Local/call-order register shape differs |
 
 Rows above 70% (e.g. `SetPause` 97.12,
@@ -912,3 +911,33 @@ compiling `i_save.cpp` with `/Ow` reproduces the reference order at 100.00%
 but drops CORE Accuracy 83.27 -> 83.23 (SaveGame/SaveAuto improve,
 LoadGame/UpdateLoadingScreen regress), so the target flags remain without
 `/Ow` as documented for `SaveAuto`. `.text` parity is `0x14fda`.
+
+## LCORE::SetStoryLineQuest functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x100090F0` confirms the full body: set `m_questCheckPending = 1`,
+format `fileName` as `"%s.ql"` from `story_name`, search `m_scripts[]` for a
+case-insensitive `m_fileName` match, return 0 when none matches, then
+`LoadRecordByName(quest_name)` on the found script.  If the current record is
+below `m_recordCount`, load `m_recCommand` through `g_action.LoadAction`, trace
+`g_setStoryQuestFormat`, and while `m_questCheckPending` is set call
+`g_action.SetInterface(..., 5000)` and loop `CheckQuests()` until
+`m_questAdvanced` clears, then clear `m_questCheckPending`; otherwise trace
+`g_storyClosedFormat`.  Both success paths return 1; the `catch`/`catch(...)`
+handlers log through `g_log` and rethrow.
+
+The reference search codegen comes from an inlined search helper returning the
+matched index or `-1`: a static `FindScriptByName(LCORE *, const char *)`
+in the translation unit is expanded by `/Ob2` into the reference loop and
+yields the exact prologue, loop/exit stores, frame layout and register roles
+(`xor ebx,ebx`, `edi` loop/index, `[ebp-0x124]` loop slot, `[ebp-0x14]`
+result slot).  The query comparison is `if (index < 0) return 0;` and the
+closed-record branch returns 1 early from the `try` block, with the final
+`return 1;` after the catches matching the reference shared epilogue.  Row is
+now 100.00% (`LCORE::SetStoryLineQuest`, 0x100090F0; CORE Accuracy 83.81%,
+Progress 83.81%, 114 / 114 implemented, 77 rows at 1.0).  Naming recheck: the
+canonical decorated symbol `?SetStoryLineQuest@LCORE@@QAEHPAD0@Z` and trace
+string `"LCORE::SetStoryLineQuest(char * story_name, char * quest_name)"`
+confirm `int __thiscall LCORE::SetStoryLineQuest(char *, char *)` and both
+parameter names; the inlined helper is not named by any reference string and
+keeps the semantic name `FindScriptByName`.  `.text` parity is `0x14fda` on
+both sides, `datacmp` stays 462 MATCH / 0 issues and `verexp` stays empty.
