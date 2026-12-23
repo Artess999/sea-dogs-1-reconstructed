@@ -41,6 +41,7 @@ No round logs or per-target pass histories live in this document or in
 | [`INDEX.md`](INDEX.md) | this map |
 | [`TOOLS.md`](TOOLS.md) | what each tool decides and when |
 | [`unmarked-debt.md`](unmarked-debt.md) | markers without a recompiled counterpart |
+| [`weather-test-experiments.md`](weather-test-experiments.md) | temporary local weather test key/overlay experiment (uncommitted, not reference) |
 | [`../notes/`](../notes/) | per-target evidence and residue notes (`notes/<target>.md`) |
 
 ## Rules for documents
