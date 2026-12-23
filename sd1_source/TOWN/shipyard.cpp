@@ -1047,33 +1047,33 @@ void TWN_SHIPYARD::UpdateWeaponDisplay()
 }
 
 // 0x10006120
-int TWN_SHIPYARD::UpdateInfo()
+void TWN_SHIPYARD::UpdateInfo()
 {
-    int width = 0;
-    int height = 0;
+    int height;
+    int width;
+    int left;
+    int y;
     char space[256];
 
     TWN_BlitScaled(static_cast<int>(m_screenSurface), static_cast<int>(m_backgroundSurface), &m_editShip->m_rect, 0, 0,
                    0);
     g_townFont->MeasureText(m_editShip->m_fontName, m_editShip->m_fontSize, 0, g_strWicked, &width, &height);
 
-    TWN_EDITBOX *scroll = m_scroll;
-    int firstRow = scroll->m_scrollPos;
-    int lastRow = firstRow + scroll->m_pageSize;
-    int row = firstRow;
-    if (firstRow < lastRow)
+    int row = m_scroll->m_scrollPos;
+    if (row < m_scroll->m_scrollPos + m_scroll->m_pageSize)
     {
-        int *listEntry = &m_shipListShipIndex[firstRow];
-        const char *shipName = m_shipNames[firstRow];
+        const char *shipName = m_shipNames[row];
+        int *listEntry = &m_shipListShipIndex[row];
         do
         {
             if (row < m_itemCount)
             {
-                int y = (row - firstRow) * height + m_editShip->m_rect.top;
+                y = m_editShip->m_rect.top + (row - m_scroll->m_scrollPos) * height;
+                left = m_editShip->m_rect.left;
                 if (row == m_selectedRow)
                 {
                     RECT highlight;
-                    highlight.left = m_editShip->m_rect.left;
+                    highlight.left = left;
                     highlight.top = y;
                     highlight.right = m_editShip->m_rect.right;
                     highlight.bottom = y + height;
@@ -1081,30 +1081,29 @@ int TWN_SHIPYARD::UpdateInfo()
                                  0);
                 }
 
-                int value = *listEntry;
-                if (value > 100)
+                if (*listEntry > 100)
                 {
-                    int classValue = value - 100;
-                    COLORREF color = 0x3C3C3C;
-                    if (m_minClass <= classValue)
+                    int classValue = *listEntry - 100;
+                    COLORREF color;
+                    if (m_minClass > classValue)
+                        color = 0x3C3C3C;
+                    else
                         color = m_statDescs[21].color;
-                    int x = static_cast<int>(static_cast<double>(m_editShip->m_rect.left)
-                                             + static_cast<double>(g_uiScaleX) * 32.0);
                     TWN_DrawText(g_townFont, m_editShip->m_fontName, m_editShip->m_fontSize,
-                                 static_cast<int>(m_screenSurface), x, y, 2, 0, color, m_statDescs[21].text,
-                                 classValue);
+                                 static_cast<int>(m_screenSurface), static_cast<int>(g_uiScaleX * 32.0f + left), y, 2,
+                                 0, color, m_statDescs[21].text, classValue);
                 }
                 else
                 {
                     TWN_DrawText(g_townFont, m_editShip->m_fontName, m_editShip->m_fontSize,
-                                 static_cast<int>(m_screenSurface), m_editShip->m_rect.left, y, 0, 0,
-                                 m_editShip->m_color, g_strFormatStr_9, shipName);
+                                 static_cast<int>(m_screenSurface), left, y, 0, 0, m_editShip->m_color,
+                                 g_strFormatStr_9, shipName);
                 }
             }
             ++row;
             ++listEntry;
             shipName += 0x44;
-        } while (row < scroll->m_scrollPos + scroll->m_pageSize);
+        } while (row < m_scroll->m_scrollPos + m_scroll->m_pageSize);
     }
 
     TWN_BlitScaled(static_cast<int>(m_screenSurface), static_cast<int>(m_backgroundSurface), &m_editChar->m_rect, 0, 0,
@@ -1136,8 +1135,8 @@ int TWN_SHIPYARD::UpdateInfo()
     int deckCannonSum = 0;
     for (int i = 0; i < 3; ++i)
     {
-        cannonBackSum += record->cannonBack[i];
-        deckCannonSum += record->deckCannons[i];
+        deckCannonSum += g_worldData->m_ships[m_selectedShip].deckCannons[i];
+        cannonBackSum += g_worldData->m_ships[m_selectedShip].cannonBack[i];
     }
 
     TWN_DrawText(g_townFont, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_screenSurface),
@@ -1152,11 +1151,7 @@ int TWN_SHIPYARD::UpdateInfo()
                  m_statDescs[24].x, m_statDescs[24].y, 0, 0, m_statDescs[24].color, g_strFormatInt_44,
                  g_worldData->m_cannons[m_weaponLevel].params[0]);
 
-    int chosenWeapon;
-    if (m_selectedWeaponChoice)
-        chosenWeapon = m_weaponAlts[m_selectedWeaponChoice - 1].weapon;
-    else
-        chosenWeapon = m_weaponLevel;
+    int chosenWeapon = (m_selectedWeaponChoice == 0) ? m_weaponLevel : m_weaponAlts[m_selectedWeaponChoice - 1].weapon;
 
     TWN_DrawText(g_townFont, m_editChar->m_fontName, m_editChar->m_fontSize, static_cast<int>(m_screenSurface),
                  m_statDescs[25].x, m_statDescs[25].y, 0, 0, m_statDescs[25].color, g_strFormatInt_45,
@@ -1177,7 +1172,6 @@ int TWN_SHIPYARD::UpdateInfo()
     m_buttonSlots[10].widget->Update();
     m_buttonSlots[9].widget->Update();
     m_redraw = 1;
-    return 1;
 }
 
 // 0x10006830 (slot 5)

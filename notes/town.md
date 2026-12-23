@@ -682,3 +682,46 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: no reference TOWN DLL string mentions `ReadKey`, `TWN_PATH`,
   `expanded`, `outCount` or `ResolveApp`; the semantic parameter names are
   retained.
+
+## `TWN_SHIPYARD::UpdateInfo` reconstruction (2026-12-23)
+
+- REA IDA/Ghidra disassembly `0x10006120` ends after the final
+  `m_buttonSlots[9].widget->Update()` call and `m_redraw = 1` store with no
+  return-value setup, so the method is `void`: updated `shipyard.h`,
+  `shipyard.cpp` and the catalogue symbol from `QAEHXZ` to
+  `?UpdateInfo@TWN_SHIPYARD@@QAEXXZ` (same correction as
+  `UpdateWeaponDisplay`). The reference has no `mov eax, 1` before the
+  epilogue.
+- Non-zero-initialized `height`/`width` outputs remove the extra prologue
+  `xor esi, esi` and two zero stores. The row loop reads `m_scroll` fields
+  directly (no cached `scroll`/`firstRow`/`lastRow` spills), computes
+  `shipName` before `listEntry`, uses the cached `left` value for the
+  highlight/string/class paths, and the class path uses the reference float
+  expression `(int)(g_uiScaleX * 32.0f + left)` (float `fmul` + integer
+  `fiadd`, not a double promotion).
+- The class-color branch is written as the reference inverted imperative
+  form (`if (m_minClass > classValue) color = 0x3C3C3C; else color =
+  m_statDescs[21].color;`), which restores `lea ecx, [eax-0x64]`, `eax` for
+  minClass/default color, and the class draw-call register order.
+- The cannon sums read `g_worldData->m_ships[m_selectedShip]` directly
+  (`deckCannons` before `cannonBack`) with `cannonBackSum` declared first,
+  matching the reference repeated base reload and `xor edi`/`xor esi` order;
+  `chosenWeapon` uses the reference `m_selectedWeaponChoice == 0` ternary.
+- `TWN_SHIPYARD::UpdateInfo` is now **96.02%** (from 80.58%); re-measured TOWN
+  Accuracy/Progress **87.98% / 87.98%**, Implemented 210/210, perfect function
+  rows 152/210, `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%,
+  `annotations_lint --strict` clean, `verexp` empty.
+- Remaining residue is a VC6 instruction-scheduling/register-colouring
+  tie-break in the first row-render block: the reference loads `height` into
+  `edx` before `row - m_scroll->m_scrollPos`, leaving `eax` for `m_rect.top`
+  and `m_rect.left` and using a memory `cmp` for `m_selectedRow`; our build
+  loads `height` into `eax` after the subtraction and spills `m_selectedRow`
+  into `edx`, shifting the highlight store order and two branch
+  displacements. All statements, branches, calls and handlers are present;
+  expression, declaration, scope and loop-form permutations (including
+  RANSACK `RenderList`'s `while`/`rowY` shape and local `height` aliases) were
+  tested with VC6 and canonicalized to the same schedule.
+- Naming recheck: decorated symbol
+  `?UpdateInfo@TWN_SHIPYARD@@QAEXXZ` confirms
+  `void __thiscall TWN_SHIPYARD::UpdateInfo()`. No reference TOWN DLL string
+  mentions `UpdateInfo`; the semantic local names are retained.
