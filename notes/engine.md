@@ -935,3 +935,13 @@ differences are compiler tie-breaks and implementation-detail residues.
   (`0xa1fe8 96/94`, `0xb1fe8 44/52`, `0x10000 119/116`). No code-bearing
   library member, import or resource content is missing.
 
+
+## `ENGINE_RENDER_CACHE` ctor closure (2026-12-23)
+
+- `0x40e1d0` `ENGINE_RENDER_CACHE::ENGINE_RENDER_CACHE` now matches 100%.
+  The reference stores only `m_loaded`, `m_pixelData`, `m_currentHandle` and
+  `m_targetLayer`, zeroes the four color entries with `rep stosd` and sets
+  their handles to -1 and `m_colorCount` to 0; it does **not** initialize
+  `m_lineHeight` or `m_maxComponent`. Removing those two stores from
+  `g05_bfont.cpp` also removes the extra `push ebx`/`xor ebx,ebx` prologue
+  and matches the reference instruction-for-instruction.

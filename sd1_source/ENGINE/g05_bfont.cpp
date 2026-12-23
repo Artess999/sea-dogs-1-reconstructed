@@ -26,8 +26,6 @@ ENGINE_RENDER_CACHE::ENGINE_RENDER_CACHE()
     m_pixelData = 0;
     m_currentHandle = -1;
     m_targetLayer = -2;
-    m_lineHeight = 0;
-    m_maxComponent = 0;
 
     memset(m_entries, 0, sizeof(m_entries));
     for (int i = 0; i < 4; ++i)
