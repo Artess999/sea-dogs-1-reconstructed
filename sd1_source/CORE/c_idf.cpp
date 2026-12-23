@@ -338,25 +338,18 @@ int CORE_IDF::FindKey(const char *key)
     if (!m_recordKeys)
         return -1;
     int hash = 0;
-    char c = *key;
-    for (int i = 0; c; ++i)
+    for (int i = 0; key[i]; ++i)
     {
-        hash += c;
+        hash += key[i];
         hash += hash << i;
-        c = key[i + 1];
     }
     int count = (int)m_recordCount;
-    if (count <= 0)
-        return -1;
-    int result = 0;
-    dword *recordKey = m_recordKeys;
-    while ((dword)hash != *recordKey)
+    for (int j = 0; j < count; ++j)
     {
-        if (++result >= count)
-            return -1;
-        ++recordKey;
+        if ((dword)hash == m_recordKeys[j])
+            return j;
     }
-    return result;
+    return -1;
 }
 
 const char *CORE_IDF::GetField(int index, const char *fieldName)

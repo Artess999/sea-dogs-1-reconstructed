@@ -20,8 +20,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 84.93% / Progress 84.93%**
-  - **71 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 85.25% / Progress 85.25%**
+  - **72 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE`: `.text 0x14f9a` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -186,7 +186,6 @@ or handlers.
 | 0x1000d5c0 | `CORE_PATH::ResolveIni` | 60.07 | Key parse pointer/register shape differs |
 | 0x10003580 | `CORE_ACTION::FindCommand` | 61.40 | Token scan/loop register roles differ |
 | 0x10003600 | `CORE_ACTION::FindArgDesc` | 61.40 | Token scan/loop register roles differ |
-| 0x1000dd10 | `CORE_IDF::FindKey` | 62.65 | Hash loop rewritten; register swap and loop check order differ |
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 95.88 | Short early-failure block layout differs: reference shares the `count = 0; goto check` tail for m_isOpen/header/CreateFile and places it after the m_isOpen test; our source keeps a duplicate tail after the CreateFile check. Logic and all register roles match |
 | 0x10003b50 | `LCORE::~LCORE` | 98.78 | Full deallocation order and register/prologue match; only the final loading-texture sign check encodes `cmp eax,ebx` instead of the reference `test eax,eax` (VC6 constant-candidate promotion) |
 | 0x10008c00 | `LCORE::OpenDialogTerminal` | 98.73 | Two call-setup instructions (`mov edx,[ebx]` vtable load and `push NewFileName`) differ in order under `/Ow`-off scheduling; `/Ow` reproduces reference exactly but regresses HandlePlayerDeath (see section below) |
@@ -789,6 +788,24 @@ Naming recheck: the canonical decorated symbol
 `?AddChild@CORE_PLAYER@@QAEHPAV1@@Z` confirms `int __thiscall
 CORE_PLAYER::AddChild(CORE_PLAYER *)`; no reference DLL/trace string
 mentions `AddChild`, so the semantic parameter name `child` is kept.
+
+## CORE_IDF::FindKey functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x1000DD10` (81 bytes) confirms the body: reject a null
+`m_recordKeys`; compute `hash = 0` while `key[i]` by adding the sign-extended
+character and `hash << i`; load `m_recordCount` and reject `<= 0`; scan
+`m_recordKeys[0..count)` for the matching hash and return the index, otherwise
+return -1. The reference hash loop is a plain `for (i = 0; key[i]; ++i)` with
+`hash += key[i]; hash += hash << i;` (carrying the next character in `al` is
+the compiler result, not source), and the lookup is a plain counted `for` loop
+returning the index directly. Replacing the previous carried-`char`/`while`
+source with those two plain loops reproduces the reference instruction
+sequence byte-for-byte (100.00%; `CORE_IDF::FindKey`, 0x1000dd10; CORE
+Accuracy/Progress 84.93 -> 85.25, 72 / 114 function rows at 1.0, `.text`
+parity `0x14f9a`, `datacmp` 462 MATCH / 0 issues). Naming recheck: the
+canonical decorated symbol `?FindKey@CORE_IDF@@QAEHPBD@Z` confirms
+`int __thiscall CORE_IDF::FindKey(const char *)`; no reference DLL/trace
+string mentions the method, so the semantic parameter name `key` is kept.
 
 ## LCORE::LoadSublevel functional identity and residue (2026-12-23)
 
