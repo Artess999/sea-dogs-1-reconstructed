@@ -725,3 +725,19 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `?UpdateInfo@TWN_SHIPYARD@@QAEXXZ` confirms
   `void __thiscall TWN_SHIPYARD::UpdateInfo()`. No reference TOWN DLL string
   mentions `UpdateInfo`; the semantic local names are retained.
+
+## `TWN_CONTROL::SetSize` exact match (2026-12-23)
+
+- REA IDA disassembly `0x1000d910` uses `test eax, eax; jbe short` around the
+  `mov [ecx+0x70], eax` store, the unsigned `> 0` lowering, while our
+  `if (size != 0)` emitted `je`. The reference comparison is `if (size > 0u)`
+  on the signed `int` parameter (same reference symbol
+  `?SetSize@TWN_CONTROL@@UAEHH@Z`).
+- Changing the condition in `c_widget.cpp` to `if (size > 0u)` reproduces the
+  reference `test`/`jbe` sequence exactly. `TWN_CONTROL::SetSize` is now
+  **100.00%**; re-measured TOWN Accuracy/Progress **88.08% / 88.08%**,
+  Implemented 210/210, perfect function rows 153/210, `.text` parity `0x1865a`.
+- Naming recheck: decorated symbol `?SetSize@TWN_CONTROL@@UAEHH@Z` confirms
+  `int __thiscall TWN_CONTROL::SetSize(int)`. The reference TOWN DLL contains
+  no `SetSize`/`TWN_CONTROL` strings; the semantic `size` parameter name is
+  retained.
