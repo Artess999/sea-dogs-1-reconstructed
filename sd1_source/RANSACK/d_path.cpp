@@ -225,39 +225,38 @@ const char *RansackPath::ResolveApp(const char *app, char *source)
 }
 
 // 0x1000C020
-const char *RansackPath::ReadKey(const char *app, const char *key, char *out)
+void RansackPath::ReadKey(const char *app, const char *key, char *out)
 {
     char expanded[1024];
     GetPrivateProfileStringA(app, key, g_readKeyDefault, out, 0x400, m_dir);
     ResolveTemplate(out);
-    const char *result = ResolveApp(app, out);
+    ResolveApp(app, out);
     unsigned int outCount = 0;
     expanded[0] = 0;
     if (out)
     {
         unsigned int in = 0;
-        if (strlen(out) != (unsigned int)-1)
+        if (strlen(out) + 1 != 0)
         {
             do
             {
-                char ch = out[in];
-                if (ch == '$')
+                char c = out[in];
+                if (c == '$')
                 {
                     strcat(expanded, m_language);
                     outCount = (unsigned int)strlen(expanded);
+                    expanded[outCount] = 0;
                 }
                 else
                 {
-                    expanded[outCount++] = ch;
+                    expanded[outCount++] = c;
+                    expanded[outCount] = 0;
                 }
-                expanded[outCount] = 0;
                 ++in;
             } while (in < strlen(out) + 1);
         }
-        result = (const char *)(strlen(expanded) + 1);
-        memcpy(out, expanded, (size_t)result);
+        strcpy(out, expanded);
     }
-    return result;
 }
 
 // 0x1000C130

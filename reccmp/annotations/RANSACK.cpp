@@ -1858,7 +1858,7 @@ void * __pRawDllMain;
 // ?ResolveApp@RansackPath@@QAEPBDPBDPAD@Z
 
 // FUNCTION: RANSACK 0x1000c020 SYMBOL
-// ?ReadKey@RansackPath@@QAEPBDPBD0PAD@Z
+// ?ReadKey@RansackPath@@QAEXPBD0PAD@Z
 
 // FUNCTION: RANSACK 0x1000c130 SYMBOL
 // ?GetKey@RansackPath@@QAEPADPBD0@Z

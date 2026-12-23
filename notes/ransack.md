@@ -922,3 +922,45 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `RansackControl::SetSize (0x1000a9b0) is 100.00% similar to the original`,
 Accuracy **90.08%**, Progress **90.08%**, Implemented **196 / 196**, datacmp
 710 variables / 0 issues.
+
+## RansackPath::ReadKey functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x1000C020` (260 bytes) and the reconstructed source are
+functionally identical: load the key with
+`GetPrivateProfileStringA(app, key, g_readKeyDefault, out, 0x400, m_dir)`, run
+`ResolveTemplate(out)` and `ResolveApp(app, out)`, expand each `$` from `out`
+into the local `expanded` buffer by appending `m_language` (updating `outCount`
+with `strlen(expanded)`) or copying the ordinary character, terminate the
+string in both branches, copy `expanded` back to `out` with `strcpy`, and
+return void. The reference leaves `ResolveApp`'s `eax` on the `out == NULL`
+path and `strlen(expanded) + 1` after the inlined `strcpy` on the non-null
+path, with no explicit return materialization. The row is now **100.00%** (was
+79.60%).
+
+The remaining differences were source-shape details already proven on the
+`TWN_PATH::ReadKey`/`MenuPath::ReadKey` siblings:
+
+- Change the declaration, definition and catalogue symbol to `void`
+  (`?ReadKey@RansackPath@@QAEXPBD0PAD@Z`); callers ignore the result.
+- Use the `strlen(out) + 1 != 0` guard with the `do`/`while` tail; the
+  reference emits the same `dec ecx; mov [esp+0x10], edx; inc ecx; je` guard.
+- Keep the terminator zero store inside both the `$` branch and the character
+  branch (`expanded[outCount] = 0;` after the `strlen` update and after
+  `expanded[outCount++] = c;`), matching the reference duplicated branch
+  stores instead of one shared store after the `if`/`else`.
+- Use the inlined `strcpy(out, expanded)` final copy instead of
+  `result = strlen(expanded) + 1; memcpy(out, expanded, result);`, matching
+  the reference `repne scasb` + `rep movsd`/`rep movsb` copy with the leftover
+  `eax` count.
+
+Naming recheck: the canonical decorated symbol
+`?ReadKey@RansackPath@@QAEXPBD0PAD@Z` confirms
+`void __thiscall (const char *, const char *, char *)`. No reference RANSACK
+DLL string contains `ReadKey`, `RansackPath`, `expanded`, `outCount` or
+`ResolveApp`, so the semantic `app`/`key`/`out` names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1563a bytes on both sides`; reccmp reports
+`RansackPath::ReadKey (0x1000c020) is 100.00% similar to the original`,
+Accuracy **90.18%**, Progress **90.18%**, Implemented **196 / 196**, datacmp
+710 variables / 0 issues, vtables 10/10 100%, verexp empty.
