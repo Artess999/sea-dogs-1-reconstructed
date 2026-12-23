@@ -326,26 +326,21 @@ int __fastcall TWN_CreateText(const char *app, const char *key, int surface, int
 int __fastcall TWN_ParseFormatEx(const char *app, const char *key, int surface, void *out, int offsetX, int offsetY,
                                  int flags, int draw)
 {
+    int finalX;
+    int finalY;
+    const char *xToken = 0;
+    const char *yToken = 0;
     int scaleFlag = 1;
     int rawX;
     int rawY;
     int width;
     int height;
-    int red;
-    int green;
-    int blue;
     int dxValue;
     int dyValue;
-    int scaledX;
-    int scaledY;
-    int finalX;
-    int finalY;
     float scaleX;
     float scaleY;
     char Buffer[256];
     const char *layout;
-    const char *xToken = 0;
-    const char *yToken = 0;
     const char *found;
     const char *rest;
     UI_FORMAT *formatDesc;
@@ -374,8 +369,8 @@ int __fastcall TWN_ParseFormatEx(const char *app, const char *key, int surface, 
     {
         TWN_SplitToken(found, formatDesc->text, g_formatTextQuote);
         g_townFont->MeasureText(formatDesc->fontName, formatDesc->fontSize, flags, formatDesc->text, &width, &height);
-        formatDesc->rect.left = 0;
         formatDesc->rect.top = 0;
+        formatDesc->rect.left = 0;
         formatDesc->rect.right = width;
         formatDesc->rect.bottom = height;
     }
@@ -386,7 +381,7 @@ int __fastcall TWN_ParseFormatEx(const char *app, const char *key, int surface, 
         TWN_SplitToken(found, Buffer, g_formatDxQuote);
         sscanf(Buffer, g_strFormatInt_58, &dxValue);
         scaleX = scaleFlag ? g_uiScaleX : 1.0f;
-        formatDesc->rect.right = (LONG)((double)dxValue * scaleX);
+        formatDesc->rect.right = (LONG)(dxValue * scaleX);
     }
 
     found = TWN_FindToken(layout, g_strDy_2);
@@ -395,7 +390,7 @@ int __fastcall TWN_ParseFormatEx(const char *app, const char *key, int surface, 
         TWN_SplitToken(found, Buffer, g_formatDyQuote);
         sscanf(Buffer, g_strFormatInt_59, &dyValue);
         scaleY = scaleFlag ? g_uiScaleY : 1.0f;
-        formatDesc->rect.bottom = (LONG)((double)dyValue * scaleY);
+        formatDesc->rect.bottom = (LONG)(dyValue * scaleY);
     }
 
     found = TWN_FindToken(layout, g_strXo_2);
@@ -432,6 +427,8 @@ int __fastcall TWN_ParseFormatEx(const char *app, const char *key, int surface, 
     found = TWN_FindToken(layout, g_strRgb_3);
     if (found)
     {
+        int red, green, blue;
+
         sscanf(found, g_strFormatInt3_8, &red, &green, &blue);
         formatDesc->color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
@@ -439,29 +436,23 @@ int __fastcall TWN_ParseFormatEx(const char *app, const char *key, int surface, 
     found = TWN_FindToken(layout, g_strRgbfont_2);
     if (found)
     {
-        sscanf(found, g_strFormatInt3_9, &red, &green, &blue);
+        sscanf(found, g_strFormatInt3_9, &g_townFont->m_avgR, &g_townFont->m_avgG, &g_townFont->m_avgB);
         g_townFont->m_hasAvg = 1;
-        g_townFont->m_avgR = red;
-        g_townFont->m_avgG = green;
-        g_townFont->m_avgB = blue;
     }
 
     sscanf(xToken, g_strFormatInt_60, &rawX);
     sscanf(yToken, g_strFormatInt_61, &rawY);
 
     scaleX = scaleFlag ? g_uiScaleX : 1.0f;
-    scaledX = (int)((double)(offsetX + rawX) * scaleX);
-    formatDesc->x = scaledX;
+    formatDesc->x = (int)((offsetX + rawX) * scaleX);
     scaleY = scaleFlag ? g_uiScaleY : 1.0f;
-    scaledY = (int)((double)(offsetY + rawY) * scaleY);
-    formatDesc->y = scaledY;
-
-    finalX = scaledX;
-    finalY = scaledY;
+    formatDesc->y = (int)((offsetY + rawY) * scaleY);
+    finalX = formatDesc->x;
+    finalY = formatDesc->y;
     if (formatDesc->flags & 1)
-        finalX = (int)((double)finalX - (double)formatDesc->rect.right * 0.5f);
+        finalX = (int)(finalX - formatDesc->rect.right * 0.5f);
     if (formatDesc->flags & 4)
-        finalY = (int)((double)finalY - (double)formatDesc->rect.bottom * 0.5f);
+        finalY = (int)(finalY - formatDesc->rect.bottom * 0.5f);
     if (formatDesc->flags & 2)
         finalX -= formatDesc->rect.right;
     if (formatDesc->flags & 8)

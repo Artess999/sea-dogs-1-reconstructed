@@ -65,12 +65,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1865a bytes on both sides` |
-| reccmp Accuracy | **88.84%** |
-| reccmp Progress | **88.84%** |
+| `build_debug_vc6.py` `.text` parity | `0x1864a bytes on both sides` |
+| reccmp Accuracy | **88.95%** |
+| reccmp Progress | **88.95%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 149 of 210 (61 rows below 100%, 46 below 70%) |
+| perfect function rows | 150 of 210 (60 rows below 100%, 46 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **861 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -901,3 +901,33 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `?Create@TWN_WINDOW@@UAEHXZ` confirms
   `int __thiscall TWN_WINDOW::Create()`. No reference TOWN DLL/REA string
   mentions `Create`; the canonical name is retained.
+
+## `TWN_ParseFormatEx` exact match (2026-12-23)
+
+- REA IDA disassembly `0x100093b0` (1225 bytes) already matched the
+  reconstruction functionally; the 75.25% row was source-shape, x87 and stack
+  slot-layout residue. Three groups of fixes close it:
+  - The `rgb:`/`rgbfont:` fields: `red`/`green`/`blue` are block-local to the
+    `rgb:` parse branch (not function-scope), and the `rgbfont:` branch parses
+    directly into `g_townFont->m_avgR/m_avgG/m_avgB` instead of locals. The
+    block-local scope changes VC6's `/Od /Og` stack slot packing so `finalX`
+    shares the `red` slot (`[esp+0x10]`, reference `var_130`) and `finalY`
+    shares the `green` slot (`[esp+0x20]`, reference `var_120`), restoring
+    every local offset in the frame (`var_124`/`var_128`/`var_12C` etc.).
+  - The scaling expressions use float arithmetic (`dxValue * scaleX`,
+    `dyValue * scaleY`, `(offsetX + rawX) * scaleX`, `finalX - rect.right *
+    0.5f`) without `(double)` promotions, matching the reference `fild`/
+    `fmul`/`fsubp` sequence and the `fstp st(0)` after each `__ftol`.
+  - `formatDesc->rect.top = 0;` precedes `rect.left = 0`, and `finalX`/
+    `finalY` are copied from the stored `formatDesc->x/y` after the y scaling,
+    matching the reference store order and register flow (`mov edi,ebp;
+    mov ebp,eax`).
+- `TWN_ParseFormatEx` is now **100.00%**; re-measured TOWN Accuracy/Progress
+  **88.95% / 88.95%**, Implemented 210/210, perfect function rows 150/210,
+  `.text` parity `0x1864a`, `datacmp` 861 variables / 0 issues, 10/10 vtables
+  100%, `verexp` empty, `annotations_lint --strict` clean.
+- Naming recheck: decorated symbol `?TWN_ParseFormatEx@@YIHPBD0HPAXHHHH@Z`
+  confirms `int __fastcall TWN_ParseFormatEx(const char *, const char *, int,
+  void *, int, int, int, int)`. No reference TOWN DLL/REA string mentions
+  `TWN_ParseFormatEx` or its local/parameter names; the semantic names are
+  retained.
