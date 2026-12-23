@@ -76,14 +76,7 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
     if (!config)
         return;
 
-    if (directCopy)
-    {
-        dword saved = m_config.sleepTime;
-        m_config = *config;
-        m_restartRequested = 1;
-        m_config.sleepTime = saved;
-    }
-    else
+    if (!directCopy)
     {
         ENGINE_CONFIG tmp = *config;
         dword flags = tmp.changeFlags;
@@ -95,10 +88,10 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
         }
         if (flags & 8)
         {
-            m_config.windowMode = tmp.windowMode;
-            m_config.windowWidth = tmp.windowWidth;
-            m_config.windowHeight = tmp.windowHeight;
             m_config.bpp = 16;
+            m_config.windowWidth = tmp.windowWidth;
+            m_config.windowMode = tmp.windowMode;
+            m_config.windowHeight = tmp.windowHeight;
 
             const char *error =
                 ViewAs<EngineRenderDevice>(lpContext)->ResetDirect3D((int)tmp.windowWidth, (int)tmp.windowHeight);
@@ -107,6 +100,11 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
                 ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
                 MessageBoxA(lpContext->m_hwnd, error, g_strChangeModeTrace, 0);
 
+                if (!g_traceBuffer)
+                {
+                    g_traceLength = (int)strlen(error) + 1;
+                    g_traceBuffer = (char *)malloc(g_traceLength);
+                }
                 if (g_traceBuffer)
                 {
                     if (g_traceLength > (int)strlen(error))
@@ -119,13 +117,6 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
                         trace->Clear();
                         trace->Append(error);
                     }
-                }
-                else
-                {
-                    g_traceLength = (int)strlen(error) + 1;
-                    g_traceBuffer = (char *)malloc(g_traceLength);
-                    if (g_traceBuffer)
-                        strcpy(g_traceBuffer, error);
                 }
                 WriteTraceLog(g_traceBuffer);
 
@@ -142,20 +133,25 @@ void ENGINE_SERVER::ChangeMode(const ENGINE_CONFIG *config, int directCopy)
             }
             else
             {
-                SetClipScaleB(0x43800000u);
+                lpContext->SetClipScaleB(0x43800000u);
                 lpContext->SetGamma(m_config.gamma);
             }
         }
         if (flags & 0x10)
         {
-            byte value = (byte)tmp.clearScreen;
             m_config.clearScreen = tmp.clearScreen;
-            dword ctxFlags = lpContext->m_flags;
-            if (value & 1)
-                lpContext->m_flags = ctxFlags | 2;
+            if (tmp.clearScreen & 1)
+                lpContext->m_flags |= 2;
             else
-                lpContext->m_flags = ctxFlags & ~2u;
+                lpContext->m_flags &= ~2u;
         }
+    }
+    else
+    {
+        dword saved = m_config.sleepTime;
+        m_config = *config;
+        m_restartRequested = 1;
+        m_config.sleepTime = saved;
     }
 
     ViewAs<G04_INI_FILE>(&g_iniName)->Save(&m_config);
@@ -284,7 +280,7 @@ int SERVER::HardwareRestart()
             }
         }
 
-        SetClipScaleB(0x43800000u);
+        lpContext->SetClipScaleB(0x43800000u);
         m_api.m_texture = g_geometryCache.LoadFile(g_strCursorClf, -1);
         m_api.m_flags = 18;
         m_api.m_boundsRadius =
@@ -989,7 +985,7 @@ void SERVER::Realize_Layers()
                 LAYER *c = m_cores[ci];
                 g_alphaRamp = c->m_layerData.m_alphaRamp;
                 lpContext->SetRenderState(34, c->m_layerData.m_fogColor);
-                SetClipScaleB(reinterpret_cast<dword &>(c->m_layerData.m_depthAlphaScale));
+                lpContext->SetClipScaleB(reinterpret_cast<dword &>(c->m_layerData.m_depthAlphaScale));
                 ViewAs<ENGINE_G12_RENDERER>(lpContext)->SetupCamera(layer->m_vecA[0], layer->m_vecA[1],
                                                                     layer->m_vecA[2], layer->m_vecB[0],
                                                                     layer->m_vecB[1], layer->m_vecB[2]);

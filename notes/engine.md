@@ -973,3 +973,23 @@ differences are compiler tie-breaks and implementation-detail residues.
 - The renderer/server `m_frustum[4]` field and `g12_math.h` include use the
   original common `CVECTOR` (`COMMON_H/cvector.h`); the ENGINE API types
   `GeometryVec3`, `ENGINE_FLOAT3` and `ENGINE_VECTOR3F` are unchanged.
+
+## `ENGINE_SERVER::ChangeMode` and `ENGINE::SetClipScaleB` (2026-12-23)
+
+- `ENGINE_SERVER::ChangeMode` (`0x41EC00`) is now **98.65%** (was 69.62%).
+  REA confirms the direct-copy path is the trailing `if (directCopy)` arm
+  (`tmp` update first), the window fields store as `windowHeight`, `bpp = 16`,
+  `windowWidth`, `windowMode` around the `ResetDirect3D` arguments, the
+  clearScreen flag uses `m_flags |= 2` / `&= ~2u` with a single context/flags
+  load, and the trace update works on a shared `g_traceBuffer`-derived buffer.
+  Residue: VC6 tail-merges the two `strcpy` call sites in the reference and
+  hoists `mov edi, esi` before `test edx, edx`; our single-copy structure
+  falls through the shared `g_traceLength > strlen(error)` check on the
+  fresh-allocation path (always true because `g_traceLength` was set to
+  `strlen(error) + 1`). Same result, only the check/block layout differs.
+- `SetClipScaleB` (`0x418100`) is an `ENGINE` member, not a free `__stdcall`
+  helper: every reference call site loads `ecx` with the `ENGINE` pointer
+  (`this` in `SetDisplayMode`, `lpContext` in the server methods). Declaring
+  and defining it as `ENGINE::SetClipScaleB` (symbol
+  `?SetClipScaleB@ENGINE@@QAEKK@Z`) restores the missing `mov ecx, lpContext`
+  at all callers; the row stays 100%.

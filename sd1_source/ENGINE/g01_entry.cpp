@@ -185,7 +185,7 @@ MCIERROR ENGINE_MCI_VIDEO::Stop()
 // ---------------------------------------------------------------------------
 // 0x418100: store a global dword and return it.
 // ---------------------------------------------------------------------------
-dword __stdcall SetClipScaleB(dword value)
+dword ENGINE::SetClipScaleB(dword value)
 {
     memcpy(&g_clipScaleB, &value, sizeof(g_clipScaleB));
     return value;

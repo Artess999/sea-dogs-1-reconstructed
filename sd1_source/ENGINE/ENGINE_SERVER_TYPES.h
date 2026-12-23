@@ -1463,6 +1463,7 @@ public:
     float *ProjectToScreen(const float *world, float *screen);
     float *UnprojectFromScreen(const float *screen, float *world);
     void SetGamma(float gamma);
+    dword SetClipScaleB(dword value);
     void DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, int count, ENGINE_SPRITE_INSTANCE *sprites);
     int GetFreeVideoMemory();
     void InitTextureCache();

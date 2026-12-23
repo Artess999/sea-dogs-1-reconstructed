@@ -112,8 +112,6 @@ void ENGINE_DrawFormattedText(ENGINE_RENDER_CACHE *font, int x, int y, const cha
 
 // G08 owner views.
 
-dword __stdcall SetClipScaleB(dword value);
-
 // G10 owner view.
 
 // G12 owner views.

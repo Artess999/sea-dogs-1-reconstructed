@@ -154,6 +154,5 @@ extern int g_traceLength;         // 0x7c8e3c
 // Functions implemented by G01.
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow);
 LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam);
-dword __stdcall SetClipScaleB(dword value);
 
 #endif
