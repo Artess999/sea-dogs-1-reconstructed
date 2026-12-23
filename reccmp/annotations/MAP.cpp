@@ -187,9 +187,7 @@ float g_uiBaseScaleX = 0.00124999997f;
 // GLOBAL: MAP 0x1001BB1C
 float g_unk_1bb1c = 0.100000001f;
 // GLOBAL: MAP 0x1001BB20
-float g_unk_1bb20 = 4.17232506e-08f;
-// GLOBAL: MAP 0x1001BB24
-float g_unk_1bb24 = 1.89999998f;
+double g_unk_1bb20 = 1.2;
 // GLOBAL: MAP 0x1001BB28
 float g_unk_1bb28 = 22.0f;
 // GLOBAL: MAP 0x1001BBAC
@@ -2006,6 +2004,8 @@ int g_cursorOffsetX;
 int g_cursorOffsetY;
 // GLOBAL: MAP 0x1005409C
 char ReturnedString[4096];
+// GLOBAL: MAP 0x10055140
+MAP_TYPE_ICON g_typeIcons[32];
 // GLOBAL: MAP 0x10055544
 int g_cursorIndex;
 // GLOBAL: MAP 0x100555F4

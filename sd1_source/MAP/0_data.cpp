@@ -158,10 +158,6 @@ float g_uiBaseScaleY = 0.00166666671f;
 float g_uiBaseScaleX = 0.00124999997f;
 // ref 0x1001bb1c
 float g_unk_1bb1c = 0.100000001f;
-// ref 0x1001bb20
-float g_unk_1bb20 = 4.17232506e-08f;
-// ref 0x1001bb24
-float g_unk_1bb24 = 1.89999998f;
 // ref 0x1001bb28
 float g_unk_1bb28 = 22.0f;
 // ref 0x1001bbac

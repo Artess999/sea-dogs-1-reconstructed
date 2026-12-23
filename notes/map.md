@@ -1,5 +1,20 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MapCreateButton closure (2026-12-23)
+
+`MapCreateButton` now matches the reference at **100.00%** (`0x1000af30`,
+recomp `0x1000e8b0`): aligned with the TOWN/RANSACK sibling helper — `colors[5]`
+frame reserve, in-place `options &= 0xFFF7FFFF`, indexed `for (count = 0; ...)`
+array loop, `rc.top` before `rc.left`, the int×float scaling form, and the
+named data globals (`g_zeroFloat`, `g_unk_1bb1c`, `g_oneFloat`). `g_unk_1bb20`
+at `0x1001BB20` is the compiler's 8-byte `1.2` double (not the two floats
+`g_unk_1bb20`/`g_unk_1bb24` previously split out of the same bytes), and
+`g_typeIcons` is catalogued at `0x10055140`.
+
+Measured after a full rebuild: `.text 0x192ba bytes on both sides`; reccmp
+`--nolib` Accuracy **82.30%**, Progress **81.47%**, Implemented **197 / 199**;
+`datacmp` 698 variables, 0 issues; `verexp` empty; annotations lint clean.
+
 ## Encounter popup fix (2026-12-23)
 
 Encounter popups were triggered by `CMainMap::SetMessages` (which blitted the

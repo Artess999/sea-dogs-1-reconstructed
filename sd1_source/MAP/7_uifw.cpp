@@ -5,6 +5,9 @@
 #include <string.h>
 #include "MAP.h"
 
+// ref 0x1001bb20
+double g_unk_1bb20 = 1.2;
+
 void __fastcall MapLoadLayoutRect(const char *app, const char *key, int id, int dx, int dy, int image, RECT *out)
 {
     const char *text = g_path->GetKey(app, key);
@@ -335,19 +338,24 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
                                UI_NOTIFY callback, dword owner, void *slot, MAP_2D *r2d)
 {
     int scaleFlag = 1;
-    int fontSize = 0;
+    int fontSize;
     int copyCaption2;
-    int red, green, blue;
-    int width = 0, height = 0;
-    int dxValue, dyValue;
-    int styleFlags;
+    int red;
+    int green;
+    int blue;
+    int width;
+    int height;
+    int dxValue;
+    int dyValue;
     int image;
     int stateSurface;
     char Buffer[256];
     char fontName[256];
     char fileName[256];
     char savedCaption[256];
-    COLORREF colors[4];
+    // Reference frame reserves five 4-byte entries for the button colours;
+    // only the four states are initialised and used.
+    COLORREF colors[5];
     RECT rc;
     RECT imageRect;
     RECT iconRect;
@@ -355,10 +363,8 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
     const char *layout;
     const char *found;
     const char *rest;
-    char *suffix;
+    const char *suffix;
     dword *surfaceSlot;
-    COLORREF *colorPtr;
-    dword *surfacePtr;
     int count;
     int i;
     CButton *widget;
@@ -389,8 +395,12 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
     {
         rest = MapSplitToken(found, fontName, g_buttonFontDelim);
         sscanf(rest, g_buttonFontSizeFormat, &fontSize, &scaleFlag);
-        if (!scaleFlag && g_uiScaleX != 0.0f)
-            fontSize = (int)((double)fontSize / (g_uiScaleX + 0.1f));
+        if (!scaleFlag && g_uiScaleX != g_zeroFloat)
+        {
+            float denom = g_uiScaleX;
+            denom += g_unk_1bb1c;
+            fontSize = (int)((double)fontSize / denom);
+        }
     }
 
     found = MapFindToken(layout, g_buttonFileToken);
@@ -412,9 +422,9 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
                     *surfaceSlot = (dword)stateSurface;
                     MapBlitImage(stateSurface, image, 0, 0, 0);
                 }
-                suffix += 20;
                 ++surfaceSlot;
-            } while (suffix < g_buttonSuffixes[0] + sizeof(g_buttonSuffixes));
+                suffix += 20;
+            } while ((int)suffix < (int)(g_buttonSuffixes[0] + sizeof(g_buttonSuffixes)));
             g_api2d->GetSpriteRect(formatBlock->surfaces[0], &imageRect);
         }
     }
@@ -436,37 +446,37 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
         MapSplitToken(found, formatBlock->head.button.caption, g_buttonCaptionQuote);
         if (copyCaption2)
             strcpy(formatBlock->head.button.caption, savedCaption);
-        if (strlen(formatBlock->head.button.caption) <= 1)
-            sprintf(Buffer, g_buttonNarrowCaptionFormat, formatBlock->head.button.caption);
-        else
+        if (strlen(formatBlock->head.button.caption) > 1)
             sprintf(Buffer, g_buttonWideCaptionFormat, formatBlock->head.button.caption);
+        else
+            sprintf(Buffer, g_buttonNarrowCaptionFormat, formatBlock->head.button.caption);
         g_font->MeasureText(fontName, fontSize, 0, Buffer, &width, &height);
-        rc.left = 0;
         rc.top = 0;
+        rc.left = 0;
         rc.right = width;
         rc.bottom = height;
         if (formatBlock->type >= 0)
         {
             g_api2d->GetSpriteRect(g_typeIcons[formatBlock->type].surface, &iconRect);
-            rc.right += (int)((double)iconRect.right * 1.2);
-            rc.bottom += (int)((double)iconRect.bottom * 1.2);
+            rc.right += (int)((double)iconRect.right * g_unk_1bb20);
+            rc.bottom += (int)((double)iconRect.bottom * g_unk_1bb20);
         }
     }
 
-    styleFlags = options & 0xFFF7FFFF;
+    options &= 0xFFF7FFFF;
 
     found = MapFindToken(layout, g_buttonDxToken);
     if (found)
     {
         sscanf(found, g_buttonDxFormat, &dxValue);
-        rc.right = (LONG)((double)dxValue * (scaleFlag ? g_uiScaleX : 1.0f));
+        rc.right = (LONG)(dxValue * (scaleFlag ? g_uiScaleX : g_oneFloat));
     }
 
     found = MapFindToken(layout, g_buttonDyToken);
     if (found)
     {
         sscanf(found, g_buttonDyFormat, &dyValue);
-        rc.bottom = (LONG)((double)dyValue * (scaleFlag ? g_uiScaleY : 1.0f));
+        rc.bottom = (LONG)(dyValue * (scaleFlag ? g_uiScaleY : g_oneFloat));
     }
 
     found = MapFindToken(layout, g_buttonRunToken);
@@ -515,41 +525,36 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
         rc = imageRect;
     MapLayoutPositions(layout, &rc, &formatBlock->x, &formatBlock->y);
 
+    rc.bottom = rc.bottom + 1;
     localRect.left = rc.left;
     localRect.top = rc.top;
     localRect.right = rc.right;
-    localRect.bottom = rc.bottom + 1;
-    rc.bottom = localRect.bottom;
+    localRect.bottom = rc.bottom;
     OffsetRect(&rc, formatBlock->x, formatBlock->y);
 
-    surfacePtr = &formatBlock->surfaces[0];
-    colorPtr = colors;
-    count = 4;
-    do
+    for (count = 0; count < 4; ++count)
     {
         if (!strlen(fileName))
         {
             stateSurface = MapCreateSurface(&localRect);
-            *surfacePtr = (dword)stateSurface;
+            formatBlock->surfaces[count] = (dword)stateSurface;
             MapBlitRects(stateSurface, surface, &localRect, &rc, 0);
         }
         if (strlen(formatBlock->head.button.caption))
         {
-            MapDrawText(g_font, fontName, fontSize, (int)*surfacePtr, (int)((localRect.right - localRect.left) / 2),
-                        (int)((localRect.bottom - localRect.top) / 2 + 1), 5, 0, *colorPtr,
+            MapDrawText(g_font, fontName, fontSize, (int)formatBlock->surfaces[count],
+                        (int)((localRect.right - localRect.left) / 2),
+                        (int)((localRect.bottom - localRect.top) / 2 + 1), 5, 0, colors[count],
                         formatBlock->head.button.caption);
         }
         if (formatBlock->type >= 0)
         {
-            MapFillRect((int)*surfacePtr, formatBlock->type, localRect.left, localRect.top, localRect.right,
-                        localRect.bottom, 0);
+            MapFillRect((int)formatBlock->surfaces[count], formatBlock->type, localRect.left, localRect.top,
+                        localRect.right, localRect.bottom, 0);
         }
-        ++colorPtr;
-        ++surfacePtr;
-        --count;
-    } while (count);
+    }
 
-    widget = r2d->CreateButton(id, &rc, styleFlags, flags, callback, owner);
+    widget = r2d->CreateButton(id, &rc, options, flags, callback, owner);
     formatBlock->widget = widget;
     buttonState = (UI_BUTTON_STATE *)widget;
     for (i = 0; i < 4; ++i)
