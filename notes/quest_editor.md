@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS**. All 49 module bodies are implemented and matched;
 remaining rows are compiler tie-breaks only (listed below). Accuracy/Progress
-**98.56%**, 43 / 49 function rows raw exact, `QUEST_EDITOR::Init` effective
+**98.82%**, 43 / 49 function rows raw exact, `QUEST_EDITOR::Init` effective
 100.00% (raw 98.95), 3 / 3 vtables 100%, `datacmp` 314/0, `verexp` empty,
 missed-method audit clean in the module code range.
 
@@ -10,8 +10,8 @@ missed-method audit clean in the module code range.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.56%**, Progress **98.56%**, Implemented **100.00% (49 / 49)** |
-| exact rows | **43 / 49** rows at 1.0; `QUEST_EDITOR::Init` raw 98.95 / effective 100.00; `QUEST_EDITOR::ProcessMessage(unsigned char *)` 96.96; **3 / 3** vtables at 100.00%; open rows below |
+| `reccmp --nolib` | Accuracy **98.82%**, Progress **98.82%**, Implemented **100.00% (49 / 49)** |
+| exact rows | **43 / 49** rows at 1.0; `QUEST_EDITOR::Init` raw 98.95 / effective 100.00; `QUEST_EDITOR::ProcessMessage(unsigned char *)` 96.96; `QUEST_FILE::ReadHeader` 93.33; **3 / 3** vtables at 100.00%; open rows below |
 | `reccmp-datacmp --all --verbose` | **314 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `QUEST_EDITOR`, `Entity`, `QUEST_IDF` |
@@ -103,7 +103,7 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 | 0x10004f10 | 100.00 | `QUEST_FILE::LoadRecord` |
 | 0x10005110 | 100.00 | `QUEST_FILE::GetIndex` |
 | 0x10005120 | 100.00 | `QUEST_FILE::Load` |
-| 0x10005140 | 80.29 | `QUEST_FILE::ReadHeader` |
+| 0x10005140 | 93.33 | `QUEST_FILE::ReadHeader` |
 | 0x10005200 | 100.00 | `QUEST_FILE::GetRecordName` |
 
 ## Review follow-up changes
@@ -158,12 +158,20 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
    store-slot assignment is lifetime-driven (six declaration-order variants
    compiled to identical code), and the reference has multiple inline
    epilogues (7 in DeleteRecord) plus merged bare-return blocks; a single-exit
-   cleanup rewrite would not match the reference CFG. `ReadHeader`'s
-   combined-guard form was also measured lower (79.67) than the
-   separate-guard form (80.29); kept separate. `GetRecordName` closed
+   cleanup rewrite would not match the reference CFG. `GetRecordName` closed
    89.04 -> 100 with `goto fail` shared error exit and `HANDLE hFile`
    declared before the checks (matching `ACTION_EDITOR`, see below).
-7. **`QUEST_EDITOR::ProcessMessage(unsigned char *)` 84.33 -> 96.96.**
+7. **`QUEST_FILE::ReadHeader` 80.29 -> 93.33.** REA/IDA and Ghidra confirm the
+   logic and signature (`?ReadHeader@QUEST_FILE@@QAEHXZ`, no arguments, int
+   result); no reference string contradicts the name. Declaring `HANDLE hFile`
+   with the locals, routing the dead `if (!headerBuffer)` guard and invalid
+   handle through `goto fail`, and using `memcpy(m_header, headerBuffer, 12)`
+   restores the reference's three-word header copy and shared fail epilogue
+   (the same fix that took `ACTION_QUEST_FILE::ReadHeader` to 93.33). Plain
+   early returns score 90.65 (header copy matches, three separate return
+   epilogues), all-guard `goto fail` 87.69, nested-if 91.20, and a final
+   fall-through return 80.00.
+8. **`QUEST_EDITOR::ProcessMessage(unsigned char *)` 84.33 -> 96.96.**
    Fixed the two `%s.ql` global uses to the reference addresses
    (`0x1000b6c4` for name-edit open, `0x1000b714` for quest-list open);
    renamed the latter from `g_questFileNameFormatUnused` to
@@ -223,11 +231,15 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
   vs spilled to the bytes counter slot) and internal 4-byte slot ordering
   between `data`/`fileSize`/`header`/`bytesRead`. No missing branch or
   statement.
-- **`QUEST_FILE::ReadHeader` 80.29**: all guards, file open/read/close, header
-  copy and `LoadRecord` call present. Residue: the reference shares early
-  `return 0` epilogues and lays out the dead `if (!Buffer)` guard jump
-  backwards; our compiler emits local epilogues. Same residue as
-  ACTION_EDITOR (80.29 / 89.04). `GetRecordName` is 100.00 in QUEST, closed
-  via `goto fail` shared error exit; `LoadRecord` is 100.00 in QUEST (two
-  DWORD counters + signed size compare); the remaining `ReadHeader` header
-  copy register order is part of the same tie-break.
+- **`QUEST_FILE::ReadHeader` 93.33**: all guards, file open/read/close, header
+  copy and return value match the reference byte-for-byte. Residue is only
+  fail-block placement: the reference branches the dead `if (!headerBuffer)`
+  guard and invalid-handle check backwards to the first `return 0` epilogue
+  at `0x10005151`; ours keeps that first block local to `if (!m_opened)` and
+  places a second identical `goto fail` epilogue after the invalid-handle
+  check (`0x100051a4`), so both guards branch forward to it. Plain returns,
+  all-guard goto, nested-if and final-return forms were measured lower
+  (90.65 / 87.69 / 91.20 / 80.00). Same residue as ACTION_EDITOR (93.33).
+  `GetRecordName` is 100.00 in QUEST, closed via `goto fail` shared error
+  exit; `LoadRecord` is 100.00 in QUEST (two DWORD counters + signed size
+  compare).

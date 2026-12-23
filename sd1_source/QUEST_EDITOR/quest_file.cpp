@@ -448,25 +448,26 @@ int QUEST_FILE::ReadHeader()
 {
     dword headerBuffer[3];
     DWORD bytesRead;
+    HANDLE hFile;
 
     if (!m_opened)
         return 0;
     if (!headerBuffer)
-        return 0;
+        goto fail;
     wsprintfA(m_path, g_questPathFormatHeaderRead, m_dir, m_file);
-    HANDLE hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
+    hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
-        return 0;
+        goto fail;
     if (!ReadFile(hFile, headerBuffer, 12, &bytesRead, NULL))
     {
         CloseHandle(hFile);
         return 0;
     }
     CloseHandle(hFile);
-    m_header[0] = headerBuffer[0];
-    m_header[1] = headerBuffer[1];
-    m_header[2] = headerBuffer[2];
+    memcpy(m_header, headerBuffer, 12);
     return (int)m_header[1];
+fail:
+    return 0;
 }
 
 const char *QUEST_FILE::GetRecordName(int recordIndex)
