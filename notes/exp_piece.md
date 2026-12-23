@@ -12,7 +12,7 @@ store schedules inside that assignment's FPU sequence). `ProcessMessage` is
 instruction-for-instruction exact after the payload cursor is brace-initialized
 before the message-type branch (same shape as the sibling modules), which also
 restores the reference `.text` size (`0x4b82`). `Execute` is written through
-inline `EXP_VEC` struct operators (the
+inline `CVECTOR` struct operators (the
 reference's vector temp-copy shape): it matches the reference's
 337-instruction count and most blocks instruction for instruction, with the
 remainder stack-slot/layout and compare/scheduling tie-breaks.
@@ -173,7 +173,7 @@ emitted in a different order. The reference `_rand` (`0x10001b69`) and `__ftol` 
 
 ## Residues
 
-1. **`Execute` 60.92.** Rewriting the body with `EXP_VEC` struct locals and
+1. **`Execute` 60.92.** Rewriting the body with `CVECTOR` struct locals and
    inline `+`/`-`/`*` operators reproduces the reference's vector temp-copy
    shape and its 337-instruction count (8 calls, 40 pushes, 19 `fadd`, 29
    `fmul`, 1 `fild`, 1 `fsqrt`, 1 `fdiv`, 9 `sub`, 3 `cmp`); the collision
@@ -204,3 +204,7 @@ in the CRT range (`0x10003ad7..0x10005b82`); the single `code` span is the CRT
 body at `0x10005891`. The module range `0x10001000..0x10001af9` has no
 unexplained span outside padding/data; all 15 module bodies carry markers on
 their real starts.
+
+- The explosion piece velocity/position/normal locals and their arithmetic
+  use the original common `CVECTOR` (`COMMON_H/cvector.h`); the duplicate local
+  struct/operators were removed and the trace endpoints read `v[3]`.

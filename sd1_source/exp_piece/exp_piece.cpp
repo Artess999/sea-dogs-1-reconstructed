@@ -2,6 +2,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
+#include "cvector.h"
 #include "exp_piece.h"
 #include "message_cursor.h"
 
@@ -95,48 +96,6 @@ dword EXP_PIECE::ProcessMessage(LPBYTE pData)
     return 1;
 }
 
-struct EXP_VEC
-{
-    union
-    {
-        struct
-        {
-            float x;
-            float y;
-            float z;
-        };
-
-        float f[3];
-        dword bits[3];
-    };
-
-    EXP_VEC()
-    {
-    }
-
-    EXP_VEC(float xValue, float yValue, float zValue)
-    {
-        x = xValue;
-        y = yValue;
-        z = zValue;
-    }
-};
-
-static inline EXP_VEC operator+(const EXP_VEC &left, const EXP_VEC &right)
-{
-    return EXP_VEC(left.x + right.x, left.y + right.y, left.z + right.z);
-}
-
-static inline EXP_VEC operator-(const EXP_VEC &left, const EXP_VEC &right)
-{
-    return EXP_VEC(left.x - right.x, left.y - right.y, left.z - right.z);
-}
-
-static inline EXP_VEC operator*(const EXP_VEC &vec, float scale)
-{
-    return EXP_VEC(vec.x * scale, vec.y * scale, vec.z * scale);
-}
-
 dword EXP_PIECE::Execute(dword delta)
 {
     float dt = (float)delta * 0.001f;
@@ -144,7 +103,7 @@ dword EXP_PIECE::Execute(dword delta)
     long remainingMs = m_lifetimeMs - (long)delta;
     m_lifetimeMs = remainingMs;
 
-    EXP_VEC velocity;
+    CVECTOR velocity;
     velocity.x = m_vx;
     velocity.y = m_vy - dt * 0.5f;
     m_vy = velocity.y;
@@ -158,7 +117,7 @@ dword EXP_PIECE::Execute(dword delta)
 
     float angleStep = halfSpeed * dt;
 
-    EXP_VEC oldPos;
+    CVECTOR oldPos;
     oldPos.x = m_value[0];
     oldPos.y = m_value[1];
     oldPos.z = m_value[2];
@@ -167,7 +126,7 @@ dword EXP_PIECE::Execute(dword delta)
     m_value[4] += angleStep + angleStep;
     m_value[5] += angleStep * 4.0f;
 
-    EXP_VEC pos = oldPos + velocity * dt;
+    CVECTOR pos = oldPos + velocity * dt;
 
     dword info[2];
     info[0] = m_traceFilter;
@@ -175,7 +134,7 @@ dword EXP_PIECE::Execute(dword delta)
 
     float probe;
     float out[6];
-    float frac = m_service->TraceModel((dword)oldPos.f, (dword)pos.f, (dword)&probe, (dword)&probe, (dword)&probe,
+    float frac = m_service->TraceModel((dword)oldPos.v, (dword)pos.v, (dword)&probe, (dword)&probe, (dword)&probe,
                                        (dword)out, 0x18, (dword)info);
     float fraction = frac;
 
@@ -195,7 +154,7 @@ dword EXP_PIECE::Execute(dword delta)
             m_api->CreateEntity_By_LogicName("fire", 40, fireHandle);
         }
 
-        EXP_VEC normal;
+        CVECTOR normal;
         normal.x = out[0];
         normal.y = out[1];
         normal.z = out[2];
