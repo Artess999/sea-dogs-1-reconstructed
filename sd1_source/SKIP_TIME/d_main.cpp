@@ -25,9 +25,12 @@ static __inline double CalcAngle(float sourceX, float sourceY, float targetX, fl
     }
     angle = angle - g_pi;
     if (angle >= g_twoPi)
-        angle -= (double)((int)(angle * g_inv2Pi) * 2) * g_pi;
+        angle = angle - (double)((int)(angle * g_inv2Pi) * 2) * g_pi;
     if ((float)angle < g_zeroF)
-        angle = angle + (double)((int)(angle * g_inv2Pi) * -2) * g_pi + g_twoPi;
+    {
+        angle = angle + (double)((int)(angle * g_inv2Pi) * -2) * g_pi;
+        angle = angle + g_twoPi;
+    }
     return angle;
 }
 
@@ -207,6 +210,10 @@ int SKIP_TIME::IsOwnShip(int shipId)
 
 void SKIP_TIME::SelectBehavior8()
 {
+    float eventPosition[3];
+    int linkIndex;
+    int spread;
+
     if (!m_world.primaryShip)
         return;
 
@@ -222,9 +229,10 @@ void SKIP_TIME::SelectBehavior8()
     int primaryShipIndex = m_world.FindShipIndex(m_world.primaryShip->m_className);
     float primarySpeed = m_world.ships[primaryShipIndex].m_speedRate;
     int selectedShipIndex = m_world.FindShipIndex(selectedShipData->m_className);
-    if (m_world.ships[selectedShipIndex].m_speedRate <= primarySpeed + primarySpeed)
+    float selectedSpeed = m_world.ships[selectedShipIndex].m_speedRate;
+    if (primarySpeed + primarySpeed >= selectedSpeed)
     {
-        int linkIndex = 0;
+        linkIndex = 0;
         SKIP_SHIP_LINK *shipLink = m_world.shipLinks;
         while (linkIndex < m_world.shipLinkCount)
         {
@@ -238,12 +246,11 @@ void SKIP_TIME::SelectBehavior8()
                     {
                         if (shipLink->id != m_world.selectionArg)
                         {
-                            float eventPosition[3];
+                            double startX = selectedEntity->m_x;
                             eventPosition[1] = 0.0f;
-                            eventPosition[0] =
-                                selectedEntity->m_x - (float)(rand() % 5 + 4) * (float)cos(linkedEntity->m_angle);
-                            eventPosition[2] =
-                                selectedEntity->m_z - (float)(rand() % 5 + 4) * (float)sin(linkedEntity->m_angle);
+                            eventPosition[0] = startX - (rand() % 5 + 4) * cos(linkedEntity->m_angle);
+                            double startZ = selectedEntity->m_z;
+                            eventPosition[2] = startZ - (rand() % 5 + 4) * sin(linkedEntity->m_angle);
 
                             m_world.api->Send_Message(2016, shipLink->id, 0, g_formationFlag1, 1.0);
                             m_world.api->Send_Message(2032, m_world.navigatorId, 0, g_navigatorLink1, shipLink->id, 12,
@@ -252,9 +259,8 @@ void SKIP_TIME::SelectBehavior8()
                     }
                     else
                     {
-                        float eventPosition[3];
-                        eventPosition[1] = 0.0f;
                         eventPosition[0] = selectedEntity->m_x + 3.0f;
+                        eventPosition[1] = 0.0f;
                         eventPosition[2] = selectedEntity->m_z + 3.0f;
 
                         m_world.api->Send_Message(2016, shipLink->id, 0, g_formationFlag0, 1.0);
@@ -263,10 +269,10 @@ void SKIP_TIME::SelectBehavior8()
 
                         if (shipLink->id == m_world.primaryShip->m_entityId)
                         {
-                            linkedEntity->m_angle = (float)(CalcAngle(selectedEntity->m_x, selectedEntity->m_z,
-                                                                      linkedEntity->m_x, linkedEntity->m_z)
-                                                            + g_pi);
-                            m_world.api->Send_Message(1639, shipLink->id, 0, 0, 0);
+                            double newAngle = CalcAngle(selectedEntity->m_x, selectedEntity->m_z, linkedEntity->m_x,
+                                                        linkedEntity->m_z);
+                            linkedEntity->m_angle = (float)newAngle + (float)g_pi;
+                            m_world.api->Send_Message(1639, shipLink->id, 0, 0);
                         }
                     }
                 }
@@ -277,8 +283,8 @@ void SKIP_TIME::SelectBehavior8()
         return;
     }
 
-    int spread = rand() % 4 + 3;
-    int linkIndex = 0;
+    spread = rand() % 4 + 3;
+    linkIndex = 0;
     SKIP_SHIP_LINK *shipLink = m_world.shipLinks;
     while (linkIndex < m_world.shipLinkCount)
     {
@@ -289,7 +295,6 @@ void SKIP_TIME::SelectBehavior8()
             if (!shipData || (float)shipData->m_hullCur > g_zeroF)
             {
                 float radius = (float)(spread * 5);
-                float eventPosition[3];
                 eventPosition[1] = 0.0f;
                 eventPosition[0] = linkedEntity->m_x + radius * (float)cos(linkedEntity->m_angle);
                 eventPosition[2] = linkedEntity->m_z + radius * (float)sin(linkedEntity->m_angle);
@@ -300,10 +305,10 @@ void SKIP_TIME::SelectBehavior8()
 
                 if (shipLink->id == m_world.primaryShip->m_entityId)
                 {
-                    linkedEntity->m_angle = (float)(CalcAngle(selectedEntity->m_x, selectedEntity->m_z,
-                                                              linkedEntity->m_x, linkedEntity->m_z)
-                                                    + g_pi);
-                    m_world.api->Send_Message(1639, shipLink->id, 0, 0, 0);
+                    double newAngle =
+                        CalcAngle(selectedEntity->m_x, selectedEntity->m_z, linkedEntity->m_x, linkedEntity->m_z);
+                    linkedEntity->m_angle = (float)newAngle + (float)g_pi;
+                    m_world.api->Send_Message(1639, shipLink->id, 0, 0);
                 }
             }
         }
@@ -380,7 +385,7 @@ void SKIP_TIME::SelectBehavior7()
         {
             primaryEntity->m_angle =
                 (float)CalcAngle(primaryEntity->m_x, primaryEntity->m_z, navigatorPosition[0], navigatorPosition[2]);
-            m_world.api->Send_Message(1639, shipId, 0, 0, 0);
+            m_world.api->Send_Message(1639, shipId, 0, 0);
         }
     }
 }
