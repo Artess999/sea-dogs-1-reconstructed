@@ -1414,10 +1414,9 @@ void ENGINE_SERVER::ReleaseModule(int index)
     if (index < 0 || index >= m_moduleCount)
         return;
 
-    SERVER_MODULE *module = &m_modules[index];
-    if (--module->refCount == 0)
+    if (--m_modules[index].refCount == 0)
     {
-        FreeLibrary(module->hModule);
+        FreeLibrary(m_modules[index].hModule);
         --m_loadedModules;
     }
 }
