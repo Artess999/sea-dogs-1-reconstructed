@@ -66,11 +66,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1865a bytes on both sides` |
-| reccmp Accuracy | **87.25%** |
-| reccmp Progress | **87.25%** |
+| reccmp Accuracy | **87.32%** |
+| reccmp Progress | **87.32%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 135 of 210 (75 rows below 100%, 46 below 70%) |
+| perfect function rows | 136 of 210 (74 rows below 100%, 46 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **860 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -171,8 +171,8 @@ the four switch-table blocks and the `0x1000e716` interior split above.
 ## Remaining residues
 
 All 210 reference functions are implemented and paired (`Implemented 210/210`);
-the remaining accuracy gap is instruction-level codegen (135 rows exact, 46
-rows below 70%, 29 between 70% and 100%). No row is missing a body, handler or
+the remaining accuracy gap is instruction-level codegen (136 rows exact, 46
+rows below 70%, 28 between 70% and 100%). No row is missing a body, handler or
 statement: every low row was checked against its reference diff. The residue
 classes are:
 
@@ -557,3 +557,20 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `int __thiscall TWN_UI_MANAGER::UiMouseMove(int)`. No reference DLL/REA
   string mentions `UiMouseMove` or `delta`, so the semantic parameter name
   is retained (same conclusion as the MAP and RANSACK rows).
+
+## `TWN_EDITBOX::SetScrollPos` exact match (2026-12-23)
+
+- REA IDA/Ghidra disassembly `0x10010f40` loads `m_pageSize` into `edx`
+  first and computes `max - min` into `esi` once, reusing that value in both
+  range guards. Our separate `int range = max - min;` local made VC6 allocate
+  `range` to `edx` and `page` to `esi` (seven instruction mismatches).
+- Writing the guards as `max - min >= page` and `max - min <= page` lets
+  `/Og` CSE the subtraction into `esi` while loading `m_pageSize` into `edx`
+  first; keeping the `int page` local reproduces the reference sequence and
+  `jl`/`jg` branch layout exactly.
+- `TWN_EDITBOX::SetScrollPos` is now **100.00%**; re-measured TOWN
+  Accuracy/Progress **87.32% / 87.32%**, Implemented 210/210, perfect function
+  rows 136/210, `.text` parity `0x1865a`, `datacmp` 860/0, 10/10 vtables 100%.
+- Naming recheck: decorated symbol `?SetScrollPos@TWN_EDITBOX@@QAEXH@Z`
+  confirms `void __thiscall TWN_EDITBOX::SetScrollPos(int)`. No reference
+  DLL/REA string mentions `SetScrollPos` or `position`.
