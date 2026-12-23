@@ -183,8 +183,8 @@ dword CINEMASUN::ProcessMessage(LPBYTE pData)
 
 void CINEMASUN::Apply()
 {
-    COORDINATOR_API *coordinator =
-        (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName(g_coordinatorType, g_coordinatorClass));
+    long coordinatorHandle = (long)m_api->FindEntityByName(g_coordinatorType, g_coordinatorClass);
+    COORDINATOR_API *coordinator = (COORDINATOR_API *)m_api->GetEntity(coordinatorHandle);
     if (!coordinator)
         return;
 
@@ -192,33 +192,38 @@ void CINEMASUN::Apply()
         || !m_current.m_textureSea[0])
         return;
 
-    VEC3 colorVector;
-    ColorToVec(m_current.m_directSpectrum, &colorVector);
-    coordinator->SetVec3(0, &colorVector);
+    VEC3 temp;
+    ColorToVec(m_current.m_directSpectrum, &temp);
+    VEC3 directColor = temp;
+    coordinator->SetVec3(0, &directColor);
 
     coordinator->SetFloat(3, m_current.m_fogDensity);
     coordinator->SetInt(0, m_current.m_fogMax);
     coordinator->SetFloat(2, m_current.m_ambient);
 
-    float sunX = (float)sin(m_sunAzimuth) * (float)cos(m_sunElevation) * 1000.0f;
-    m_sunX = sunX;
-    float sunY = (float)sin(m_sunElevation) * 1000.0f;
-    m_sunY = sunY;
-    float sunZ = (float)cos(m_sunAzimuth) * (float)cos(m_sunElevation) * 1000.0f;
-    m_sunZ = sunZ;
+    float cosElevation = (float)cos(m_sunElevation);
+    m_sunX = (float)sin(m_sunAzimuth) * cosElevation * 1000.0f;
+    m_sunY = (float)sin(m_sunElevation) * 1000.0f;
+    m_sunZ = (float)cos(m_sunAzimuth) * cosElevation * 1000.0f;
 
-    float sunLength = (float)sqrt(sunX * sunX + sunY * sunY + sunZ * sunZ);
+    temp.x = m_sunX;
+    temp.y = m_sunY;
+    temp.z = m_sunZ;
+
+    VEC3 sunDirVector = temp;
+    float sunLength = (float)sqrt(sunDirVector.x * sunDirVector.x + sunDirVector.y * sunDirVector.y
+                                  + sunDirVector.z * sunDirVector.z);
     float invLength = 1.0f / sunLength;
-    VEC3 sunDirection;
-    sunDirection.x = sunX * invLength;
-    sunDirection.y = sunY * invLength;
-    sunDirection.z = sunZ * invLength;
-    coordinator->SetVec3(1, &sunDirection);
+    sunDirVector.x *= invLength;
+    sunDirVector.y *= invLength;
+    sunDirVector.z *= invLength;
+    coordinator->SetVec3(1, &sunDirVector);
 
     coordinator->SetInt(2, m_current.m_fogColor);
 
-    ColorToVec(m_current.m_ambientSpectrum, &colorVector);
-    coordinator->SetVec3(2, &colorVector);
+    ColorToVec(m_current.m_ambientSpectrum, &temp);
+    VEC3 ambientColor = temp;
+    coordinator->SetVec3(2, &ambientColor);
 
     coordinator->SetFloat(4, m_current.m_specular);
     coordinator->SetInt(1, 0);
@@ -236,14 +241,13 @@ void CINEMASUN::Apply()
         (VAPI_SEND_MESSAGE_OF(m_api))(
             m_api, 0x0E, skyId & 0xFFFF, 0, g_skyFormat, m_current.m_skyTile, m_current.m_skySpeed,
             ((-1 - m_current.m_skyFogNear) << 24), m_current.m_skySpecular, ((-1 - m_current.m_skyFogFar) << 24),
-            m_current.m_skyColor, sunDirection.x, sunDirection.y, sunDirection.z, m_current.m_skyBrightArea);
+            m_current.m_skyColor, sunDirVector.x, sunDirVector.y, sunDirVector.z, m_current.m_skyBrightArea);
     }
 
     m_textureSun = m_renderer->LoadTextureResource((dword)m_current.m_textureSun);
     m_textureMoon = m_renderer->LoadTextureResource((dword)m_current.m_textureMoon);
 
-    long skyHandle = (long)m_api->FindEntityByName(g_skyAgain, 0);
-    CINEMASUN_SKY *sky = (CINEMASUN_SKY *)m_api->GetEntity(skyHandle);
+    CINEMASUN_SKY *sky = (CINEMASUN_SKY *)m_api->GetEntity(m_api->FindEntityByName(g_skyAgain, 0));
     if (sky)
     {
         long skyTexture = m_renderer->LoadTextureResource((dword)m_current.m_textureSky);

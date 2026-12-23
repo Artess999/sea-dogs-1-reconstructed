@@ -1,32 +1,32 @@
 # CinemaSun - weather preset / sun-moon controller
 
-Status: **IN PROGRESS** (2026-12-16). First pass done: **17/17**
+Status: **IN PROGRESS** (2026-12-23). **17/17**
 catalogued module bodies implemented and matched (the 16 inventory module
 bodies plus the reference's own `_DllMain@12` body), `datacmp` **12 variables /
 0 issues**, `verexp` empty, both vtables **100%**, `.text` parity between
 accepted and analysis builds, and the PE audit clean in the module range.
 Fourteen function rows and both vtable rows are exact 100.00%; the three open
-rows are compiler stack-slot / register-allocation / basic-block-order
-tie-breaks: `CINEMASUN::ProcessMessage` **65.13**, `CINEMASUN::Apply`
-**79.24**, `CINEMASUN::LoadWeatherIni` **67.39**. Every reference call,
-statement, field update, switch arm and branch has a counterpart in our source;
-the largest `.text` size deficit is Apply's extra stack spills (reference
-1309 B vs ours 1213 B, exactly -0x60).
+rows are compiler scheduler / register-allocation tie-breaks:
+`CINEMASUN::ProcessMessage` **65.13**, `CINEMASUN::Apply` **97.36**,
+`CINEMASUN::LoadWeatherIni` **67.39**. Every reference call, statement, field
+update, switch arm and branch has a counterpart in our source. Apply now has
+the reference's exact 1309-byte body, 379 instructions on both sides, and the
+module `.text` is `0x5fe6` on both sides.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.81%**, Progress **94.81%**, Implemented **17 / 17** (`function_count` 17) |
-| exact rows | **14 / 17** functions + **2 / 2** vtables at 100.00%; open rows: `ProcessMessage` 65.13, `Apply` 79.24, `LoadWeatherIni` 67.39 |
+| `reccmp --nolib` | Accuracy **95.87%**, Progress **95.87%**, Implemented **17 / 17** (`function_count` 17) |
+| exact rows | **14 / 17** functions + **2 / 2** vtables at 100.00%; open rows: `ProcessMessage` 65.13, `Apply` 97.36, `LoadWeatherIni` 67.39 |
 | `reccmp-datacmp --all --verbose` | **12 variables, 0 issues** (`g_coordinatorClass`, `g_coordinatorType`, `g_sky`, `g_skyFormat`, `g_skyAgain`, `g_sea`, `g_model`, `g_modelFormat`, `g_weatherIni`, `g_hInstance`, `g_cinemaSun`, `g_defaultTexture` all MATCH) |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **2 tables, 100%** (`0x100070a8` `CINEMASUN`, `0x100070cc` `Entity`; IDA merged the two adjacent 9-slot tables into one 18-slot listing) |
-| `build_debug_vc6.py` | `.text 0x5f86 bytes on both sides` |
-| `.text` | ref `0x5fe6`, accepted/analysis **`0x5f86`** (-0x60) |
+| `build_debug_vc6.py` | `.text 0x5fe6 bytes on both sides` |
+| `.text` | ref `0x5fe6`, accepted/analysis **`0x5fe6`** (equal) |
 | `.rdata` | ref `0x8af`, accepted **`0x8af`** (equal), analysis `0x8cf` (+0x20 debug directory) |
 | `.data` | ref `0xf40`, accepted/analysis **`0xf40`** (equal size; module string block same bytes/order) |
-| `.reloc` | ref `0x6ce`, accepted/analysis `0x6c8` (-0x6) |
+| `.reloc` | ref `0x6ce`, accepted/analysis `0x6d2` (+0x4) |
 | toolchain | VS6 **SP3** (`0x0b/8447` module object, 1 TU) + RTM `VC98\LIB`, `/ML`, `/GX-`; flag set `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` |
 | Rich | **`LIB-DIFF`**: all module/CRT product entries and counts match except one reference-only library entry `0x000606c7` (product 6, build 1735, x1); ref 8 entries / ours 7 |
 | structure audit | module range `0x10001000..0x10002b8f` (first module function through before first library marker `??2@YAPAXI@Z` at `0x10002b90`): **0 spans**; `structure_only_outside` 2 (`0x10002b10` jump table, `0x10005a9f`), **0 strong**; `code_span_starts` only CRT `0x100053b1`, `0x10006f95`; `blindspots`: 129 procedures, 27 annotated at start, 0 interior-only, 0 documented-unannotated, 102 blind CRT (16079 B), `gap-unexplained` 1 (0 non-padding bytes), Ghidra 111 same-start / 0 Ghidra-only |
@@ -60,7 +60,7 @@ For the 16 inventory module bodies:
 | 0x10001140 | 32 | Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x10001160 | 654 | `CINEMASUN::ProcessMessage` - type 0x0D preset-by-angle, type 0x0E/id 0x13C state copy + fallback, id 0x58 sea update, type 0x4020 index select | `?ProcessMessage@CINEMASUN@@UAEKPAUMESSAGE@@@Z` | 65.13 |
 | 0x100013f0 | 8 | `CINEMASUN::f5` (`mov eax,1; ret 0Ch`) | `?f5@CINEMASUN@@UAEKKKK@Z` | 100 |
-| 0x10001400 | 1309 | `CINEMASUN::Apply` - coordinator parameters, sun vector, sky/sea/model events and texture handles | `?Apply@CINEMASUN@@QAEXXZ` | 79.24 |
+| 0x10001400 | 1309 | `CINEMASUN::Apply` - coordinator parameters, sun vector, sky/sea/model events and texture handles | `?Apply@CINEMASUN@@QAEXXZ` | 97.36 |
 | 0x10001920 | 190 | `CINEMASUN::f4` - render states, sun/moon texture by day/night flag, `v11` billboard | `?f4@CINEMASUN@@UAEKKK@Z` | 100 |
 | 0x100019e0 | 8 | `CINEMASUN::Realize` (`mov eax,1; ret 4`) | `?Realize@CINEMASUN@@UAEKK@Z` | 100 |
 | 0x100019f0 | 4384 | `CINEMASUN::LoadWeatherIni` - initialize 25x4 textures, 31-keyword table, read `RESOURCE\weather.ini`, parse 30 field cases, count/close | `?LoadWeatherIni@CINEMASUN@@QAEXXZ` | 67.39 |
@@ -203,25 +203,28 @@ reference `.data` literal placement and `Init`'s exact constant/order. Baseline
    Every reference branch, constant (`0x0D`, `0x0E`, `0x4020`, `0x13C`,
    `0x58`, fallback index 9, `-1.0f` multiply), call and store exists; no
    missing statement/handler.
-2. **`CINEMASUN::Apply` 79.24%** (186/298 matched; PDB body 1213 B vs ref
-   1309 B, difference -0x60 exactly accounts for the `.text` size difference).
-   Same 20+ interface calls, coordinator indices, floats, events and
-   string handles. Differences:
-   - reference reserves a larger stack frame (`sub esp,0x38` vs ours `0x20`)
-     because it keeps three separate vector temporaries (two color vectors at
-     `+0x30/+0x3c` and direction at `+0x24`) plus per-channel float temporaries
-     `+0x18/+0x1c/+0x20`; ours reuses one `VEC3 vec` and spills less,
-     so all color-conversion stack stores differ in slot number (same signed
-     `sar/and/fild/fmul 0.0039215689f` sequence, same `SetVec3` calls);
-   - reference stores `cos(m_A0)` to the stack and multiplies it from memory
-     (`fmul [esp+0x10]`) and keeps the sun x/y/z stack copies for the norm;
-     ours keeps the x87 values on the FPU stack (`fmul st(1)`) and computes
-     `1/sqrt` in the compact order, with identical results and the same
-     `fsqrt` / `fdivr 1.0f` / multiply sequence;
-   - `v42` argument push order is matched (`push class; ... push type` as the
-     reference's right-to-left call), and all event format strings/argument
-     orders match; the remaining hunks are stack-slot and virtual-call
-     register-role tie-breaks.
+2. **`CINEMASUN::Apply` 97.36%** (369/379 matched; body 1309 B on both sides,
+   379 instructions on both sides; frame `sub esp,0x38` matches). The source
+   now uses the reference's shape: separate `FindEntityByName` handle for the
+   coordinator and nested `GetEntity(FindEntityByName(...))` for the sky, a
+   reusable `VEC3 temp` for the two `ColorToVec` results and raw sun vector,
+   `cosElevation` stored once, `VEC3 sunDirVector = temp` normalized in place,
+   and a shared `ColorToVec(long, VEC3 *)` helper. Same 20+ interface calls,
+   coordinator indices, floats, events and string handles. Remaining 10
+   mismatched instructions are compiler scheduling tie-breaks only:
+   - sun block: three independent direction-copy stores are scheduled between
+     `/ around` the `sqrt` term evaluation differently (ref copies x/y/z after
+     `fmul [esp+0x1c]`, ours copies x/z before it and y earlier), and the
+     `push &sunDirVector; push 1` pair is placed before the x-squared term in
+     ours vs after its `fmul` in ref; all operands, stack slots and x87 order
+     are otherwise identical;
+   - one load-order swap before `SetFloat(6, m_seaSpeed)`: ref loads the
+     vtable (`mov eax,[edi]`) before the member (`mov ecx,[esi+0x6f14]`), ours
+     reverses those two independent loads;
+   - sky event argument setup: ref loads `skyFogFar`/`m_api`/vtable a couple of
+     instructions later relative to the `fstp qword [esp]` stores; same
+     registers and same arguments, only independent load placement differs.
+   No missing statement, call, field or branch.
 3. **`CINEMASUN::LoadWeatherIni` 67.39%** (716/1079 matched; PDB body 4500 B vs
    ref 4384 B). Every one of the 31 keyword rows, all 30 switch arms (0..29
    plus default for `wind_speed`), all 25x4 texture initializations, the
