@@ -3,7 +3,7 @@
 
 #include <windows.h>
 #include "d_types.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -126,7 +126,7 @@ union CINEMA_FLOAT_DWORD
 // Type 6 payload: flag placement, optional link target and its name.
 struct CINEMA_EVENT6_PAYLOAD
 {
-    VEC3 position;              // +0x00 .. +0x0B
+    CVECTOR position;           // +0x00 .. +0x0B
     dword unk_0C;               // +0x0C
     CINEMA_FLOAT_DWORD unk_10;  // +0x10
     int linkTargetId;           // +0x14
@@ -179,8 +179,8 @@ public:
     byte pad_C4[0x20];   // +0xC4 .. +0xE3
     float unk_E4;        // +0xE4
     byte pad_E8[0x28];   // +0xE8 .. +0x10F
-    VEC3 m_boundsA;      // +0x110 .. +0x11B
-    VEC3 m_boundsB;      // +0x11C .. +0x127
+    CVECTOR m_boundsA;   // +0x110 .. +0x11B
+    CVECTOR m_boundsB;   // +0x11C .. +0x127
     CINE_DWORD3 unk_128;  // +0x128 .. +0x133
     float m_radius;       // +0x134
     byte pad_138[8];     // +0x138 .. +0x13F

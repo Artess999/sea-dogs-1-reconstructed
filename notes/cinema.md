@@ -66,7 +66,7 @@ accepted/analysis parity.
   typed payload layout access).
 - Replaced unnamed arrays with typed/named fields: `CINEMA_TRACK_FRAME`
   (`x/y/z/rotX/rotY/rotZ/unk_18`), `CINEMA_MODEL_RECORD`
-  (`x/y/z/rotX/rotY/rotZ`), `CINEMA_MODEL_OBJ::m_110/m_11C` (`VEC3`),
+  (`x/y/z/rotX/rotY/rotZ`), `CINEMA_MODEL_OBJ::m_110/m_11C` (`CVECTOR`),
   and named/offset-commented `unk_XX` fields and padding arrays.
 - Added typed timeline/event payload structures: `CINEMA_HEADER`,
   `CINEMA_INT_PAYLOAD`, `CINEMA_FLOAT_PAYLOAD`, `CINEMA_ID_PAYLOAD`,
@@ -260,3 +260,6 @@ Remaining open residues in the current report:
   `".ani"` literals at the selected `strcat` sites because that matches the
   reference compiler's known-length inline expansion, leaving only operand
   label differences in `Load`/`Dispatch`.
+
+- The Cinema position/bounds fields and parse locals use the original common
+  `CVECTOR` (`COMMON_H/cvector.h`).

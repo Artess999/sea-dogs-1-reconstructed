@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "vec3.h"
+#include "cvector.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1292,14 +1292,14 @@ dword CINEMA_FRAME::ApplyEvent(CINEMA_RECORD record, void *payload)
         {
             // Case 25 copies the payload position through a typed snapshot before
             // passing its address to the engine event dispatcher.
-            float posX = ((const VEC3 *)payload)->x;
-            float posY = ((const VEC3 *)payload)->y;
-            float posZ = ((const VEC3 *)payload)->z;
-            VEC3 sourcePosition;
+            float posX = ((const CVECTOR *)payload)->x;
+            float posY = ((const CVECTOR *)payload)->y;
+            float posZ = ((const CVECTOR *)payload)->z;
+            CVECTOR sourcePosition;
             sourcePosition.x = posX;
             sourcePosition.y = posY;
             sourcePosition.z = posZ;
-            VEC3 position = sourcePosition;
+            CVECTOR position = sourcePosition;
             dword explosionId = m_api->CreateEntityDefault(g_strExplosionX, 45, 0);
             m_api->Send_Message(0x0E, explosionId, 0, g_strS_3, 12, (char *)&position);
             return 0;
