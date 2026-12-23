@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23). All **86/86** reccmp
 function rows are implemented (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **98.60%**, with `datacmp` **34 variables / 0 issues**,
+Accuracy/Progress is **98.99%**, with `datacmp` **34 variables / 0 issues**,
 empty `verexp`, all **9 vtables 100%**, and a clean PE missed-method audit
 (0 blind, 0 unexplained gaps, 0 strong structure-only starts). 77 functions
 are raw 100% (81 effective including 4 reccmp-effective rows); the
@@ -14,7 +14,7 @@ and data byte present. The target remains IN PROGRESS until reccmp closure.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.60%**, Progress **98.60%**, Implemented **100.00% (86 / 86)** |
+| `reccmp --nolib` | Accuracy **98.99%**, Progress **98.99%**, Implemented **100.00% (86 / 86)** |
 | exact rows | **77 / 86** functions raw 100%; 4 reccmp-effective (`SAIL::SAIL`, `SAIL::ProcessMessage`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **81 / 86** effective 100%; 9 / 9 vtables 100.00%; 5 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **34 variables, 0 issues** (tables, month names/date format, module strings, globals) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -178,7 +178,22 @@ Reverse-engineered layout:
   blocks. `SAIL_MESH_LOD0::Advance` is now 99.16%; only noise-block
   instruction scheduling/register assignment (first sample/pointer load order
   and tail-merged `g_noiseIndex` store) and the resulting early-branch
-  displacement remain.
+  displacement remain. `SAIL_MESH_LOD1_LOW::Advance` is 99.40%: the
+  transition condition is a bitwise `&` of three `== 0` comparisons (VC6
+  emits `setcc`/`and`), the step gate is `m_stepTimer >= 100`, the level test
+  is `if (m_level <= 1)` with `m_level == 1` falling through and `jnz` to the
+  level-0 block, the inline physics bodies use one `velocity` local with
+  `pos = velocity + pos; pos = pos + vel;`, the transition-dirty commit uses
+  a local `SAIL_VERTEX *vertex`, the two level tests are separate `m_level`
+  branches, level-1 noise computes both `sample` locals before the stores,
+  and the offset multiply at the three sites is split into
+  `offset = pos; offset = offset * normalOffset;` to reproduce the reference
+  x87 operand order. Only the first level-0 noise sample differs (4 reference
+  instructions: ref keeps `noiseIndex` in ecx and loads sample0 into eax then
+  reuses eax for `m_render`, loading `[esi+0x50]` after the stack spill and
+  scheduling `inc ecx` after `fild`; ours uses eax/ecx swapped with `lea ecx`
+  and hoists the `[esi+0x50]` load), with all branches, offsets, calls,
+  constants and remaining 666 instructions identical.
 - `SAIL_MESH_LOD0::CommitVertex`: keeps the local `renderVertex` pointer for
   the base fields while computing `offset = scale * m_normalOffset *
   m_render[index].pos` directly; the unparenthesized direct operand reproduces
@@ -219,7 +234,7 @@ differences:
 | `0x10003870` | `SAIL_MESH::BuildVertex` | 59.94% |
 | `0x10003eb0` | `SAIL_MESH_LOD0::Advance` | 99.16% |
 | `0x10006a10` | `SAIL_MESH_LOD1::BuildVertex` | 57.31% |
-| `0x100070f0` | `SAIL_MESH_LOD1_LOW::Advance` | 65.72% |
+| `0x100070f0` | `SAIL_MESH_LOD1_LOW::Advance` | 99.40% |
 
 Representative causes (all resolved to the same logic as `ref/`):
 
@@ -247,7 +262,14 @@ Representative causes (all resolved to the same logic as `ref/`):
   instead of `eax`, `inc ecx` placed before `fild`, and the common
   `g_noiseIndex` tail store merged after the branch instead of before the
   last `fmul`/`fstp`) plus the early `jne` displacement that depends on that
-  block size.
+  block size. `SAIL_MESH_LOD1_LOW::Advance` has only the first level-0 noise
+  sample's register allocation/schedule residue: reference loads
+  `g_noiseIndex` into ecx, sign-extends the byte into eax, spills it, loads
+  `m_render` into eax after the spill, `fild`s then `inc ecx`, while ours
+  assigns eax to the index, ecx to the sample, moves the incremented index
+  with `lea ecx,[eax+1]`, and loads `m_render` before `fild`; the remaining
+  666 instructions (including all branch/control-flow structure, offsets,
+  constants and calls) match the reference.
 - `SAIL_MESH_LOD0::MoveVertexToward`: rewriting the target/source vertices as
   local vertex indices (as in `AddVertexPosition`) instead of held pointers
   produces the reference register allocation and matches 100.00%.
