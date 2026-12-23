@@ -162,9 +162,7 @@ void CMainMap::LoadFlags()
             for (int j = 0; j < 10; ++j)
             {
                 sprintf(buffer, g_flagTexturePathFormat, i, j);
-                int image = MapLoadImage(buffer, ReturnedString);
-                g_flagTextures[j + i * 10] = image;
-                if (image < 0)
+                if ((g_flagTextures[j + i * 10] = MapLoadImage(buffer, ReturnedString)) < 0)
                 {
                     g_flagMissing[i] = j;
                     break;

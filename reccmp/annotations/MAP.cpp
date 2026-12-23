@@ -1980,6 +1980,12 @@ class CScrollBar {};
 
 // Generated global init/atexit thunks (PDB local symbols).
 // Zero-initialized BSS globals referenced by the CRT initializers.
+// GLOBAL: MAP 0x10020630
+int g_flagTextures[40];
+// GLOBAL: MAP 0x100206F8
+int g_flagCounts[4];
+// GLOBAL: MAP 0x1002070C
+int g_flagMissing[4];
 // GLOBAL: MAP 0x10020740
 char g_emptyDirs[6][4];
 // GLOBAL: MAP 0x10020770
@@ -1996,6 +2002,8 @@ WorldData g_worldData;
 int g_cursorOffsetX;
 // GLOBAL: MAP 0x10054098
 int g_cursorOffsetY;
+// GLOBAL: MAP 0x1005409C
+char ReturnedString[4096];
 // GLOBAL: MAP 0x10055544
 int g_cursorIndex;
 // GLOBAL: MAP 0x100555F4
