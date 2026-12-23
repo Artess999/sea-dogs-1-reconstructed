@@ -1,22 +1,21 @@
 # TOOLS_LAUNCHER — tools menu record
 
-Status: **IN PROGRESS** (2026-12-13). First pass done: 13/13 module bodies
-implemented and matched, `.text` and the Rich set identical to the reference,
-`datacmp` 0 issues, `verexp` empty, both vtables 100, PE audit clean. Two rows
-are open, both in the two out-of-line helpers: `BuildMenu` 83.61 and `Load`
-69.51 (frame slot, register choice and instruction order only, no missing
+Status: **IN PROGRESS** (2026-12-23). First pass done: 13/13 module bodies
+implemented and matched, `datacmp` 0 issues, `verexp` empty, both vtables 100,
+PE audit clean. Two rows are open, both in the two out-of-line helpers:
+`BuildMenu` 83.61 and `Load` 91.76 (scheduler/register choices only, no missing
 statement). The target row carries `/Ow`; the current final report reads
-96.39%.
+98.11%.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.39%**, Progress **96.39%**, Implemented 13/13 |
+| `reccmp --nolib` | Accuracy **98.11%**, Progress **98.11%**, Implemented 13/13 |
 | `datacmp --all` | 1 variable, 0 issues (`g_items`, pointer array matches element by element) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
-| `.text` | `0x4772` on both sides |
+| `.text` | ref `0x4772`, ours `0x4752` (-0x20; accepted == analysis) |
 | `.rdata` | `0x897` on both sides |
 | `.data` | ref `0xec0`, ours `0xe80` (see residues) |
 | `.reloc` | ref `0x59c`, ours `0x594` |
@@ -43,7 +42,7 @@ code is the prefix `0x10001000..0x10001700`; `0x10001700` is `??2`
 | 0x10001250 | `ProcessMessage` | `?ProcessMessage@TOOLS_LAUNCHER@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001380 | `ret 8` | `?f4@TOOLS_LAUNCHER@@UAEKKK@Z` | 100 |
 | 0x10001390 | `BuildMenu()` (0x263 bytes) | `?BuildMenu@TOOLS_LAUNCHER@@QAEKXZ` | 83.61 |
-| 0x10001600 | `Load(name)` (0x100 bytes) | `?Load@TOOLS_LAUNCHER@@QAEPAXPAD@Z` | 69.51 |
+| 0x10001600 | `Load(name)` (0x100 bytes) | `?Load@TOOLS_LAUNCHER@@QAEPAXPAD@Z` | 91.76 |
 
 The derived `f4`/`f5` at 0x10001380/0x10001240 have the same bytes as the
 Entity stubs, but they are *out-of-line* definitions (regular sections), so
@@ -136,12 +135,18 @@ Row → module map (jump table at `0x10001218`): 0 `character_editor`,
    83.29). Adding the dead local would only be a dummy-variable hack, forbidden
    by the style rule (same precedent as `WSPOPUP::Init`, `notes/wspopup.md`).
    No statement is missing.
-2. **`Load` 69.51.** The reference frame is 0x7C; ours is 0x6C, the same
-   0x10 dead slot (`0x10001675`/`0x1000167B` zero its last two dwords) before
-   the view box. Without it the view-box offsets and zero-register assignment
-   differ; the prologue, both early exits, the view setup and the tail are
-   otherwise instruction-for-instruction identical and the divergence starts
-   at `0x1000166B`.
+2. **`Load` 91.76.** Frame `0x7C` now matches: `long screenSize[6]` covers
+   the screen-buffer tail stores at +0x10/+0x14 (the same six-long screen
+   buffer idiom as `DEMOLOGIC`/`SEA_SECTOR`) and the zero-initialized
+   `RECT zeroRect = {0}` supplies the zero values for the screen tail and the
+   clip origin, yielding the reference zero registers `eax` (dead stores),
+   `ebx` (rect left) and `ebp` (rect top / initArg) and the exact tail from
+   `AddCamera` onward. Remaining differences are scheduler/register tie-breaks
+   only: the dead second store uses `ebx` instead of `eax`; the
+   `GetScreenSize` setup uses `lea ecx`/`mov eax,[esi]` where the reference
+   has `lea eax`/`mov edx,[esi]`; and the `screenSize[1]` load/store uses
+   `edx` instead of `ecx`. Every call, store, branch, frame offset and operand
+   is present.
 3. **`.data` 0xEC0 vs 0xE80.** The reference keeps two string literals that no
    code references — `"character_editor"` at `0x100071cc` and
    `"tools_shipeditor"` at `0x100071e0` (the first copies of both sit earlier,

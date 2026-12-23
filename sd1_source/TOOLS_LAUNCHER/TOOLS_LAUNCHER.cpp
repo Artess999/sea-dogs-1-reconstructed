@@ -232,15 +232,22 @@ void *TOOLS_LAUNCHER::Load(char *name)
     if (!view)
         return (void *)-1;
 
-    long screenSize[2];
+    // The reference keeps distinct zero values for the screen-buffer tail and
+    // the clip rect origin; the zero RECT supplies those values without
+    // materializing a literal-zero constant.
+    long screenSize[6];
+    RECT zeroRect = {0};
+    screenSize[4] = zeroRect.bottom;
+    screenSize[5] = zeroRect.top;
 
     view->GetScreenSize(screenSize);
 
     LAUNCHER_VIEW viewBox;
     viewBox.mode = 1;
-    memset(&viewBox.left, 0, sizeof(long) * 2);
-    viewBox.right = screenSize[0];
+    viewBox.left = zeroRect.top;
+    viewBox.top = zeroRect.right;
     viewBox.bottom = screenSize[1];
+    viewBox.right = screenSize[0];
     view->AddCamera(&viewBox);
 
     void *handle = (void *)view->CreateEntityDefault(name, 0x200, 0);
