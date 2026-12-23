@@ -574,3 +574,26 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `?SetScrollPos@TWN_EDITBOX@@QAEXH@Z`
   confirms `void __thiscall TWN_EDITBOX::SetScrollPos(int)`. No reference
   DLL/REA string mentions `SetScrollPos` or `position`.
+
+## `TWN_EDITBOX::UpdateScrollBar` exact match (2026-12-23)
+
+- REA IDA disassembly `0x10010e00` is byte-identical to RANSACK
+  `RansackEditBox::UpdateScrollBar` (`0x1000deb0`, 278 bytes), which already
+  matches at 100.00%: it loads `m_rect.top` into `eax` and `m_rect.bottom`
+  into `ecx`, keeps `m_scrollMin` in `edi` and `m_scrollMax` in `ebx`,
+  overwrites `ebx` with `max - min`, and reuses the `[esp+0x18]` stack slot
+  for the height and range integer-to-float conversions.
+- Our separate `range`, `avail`, and `start` locals were the MAP
+  `CScrollBar::UpdateScrollBar` shape: VC6 swapped the min/max registers
+  and allocated a separate stack slot for the range. Rewriting the body with
+  the RANSACK shape (direct `m_scrollMax - m_scrollMin` in the `rangeF` and
+  `SetActive` expressions, inline `height - 40.0f` in the thumb clamp, and no
+  `range`/`avail` locals) restored the reference register assignment, FPU
+  stack-slot reuse, and `setge`/`cmp ebx, ebp` sequence.
+- `TWN_EDITBOX::UpdateScrollBar` is now **100.00%**; re-measured TOWN
+  Accuracy/Progress **87.56% / 87.56%**, Implemented 210/210, perfect function
+  rows 138/210, `.text` parity `0x1866a`, `datacmp` 860/0, 10/10 vtables 100%,
+  `verexp` empty.
+- Naming recheck: decorated symbol `?UpdateScrollBar@TWN_EDITBOX@@QAEXXZ`
+  confirms `void __thiscall TWN_EDITBOX::UpdateScrollBar()`. No reference
+  DLL/REA string mentions `UpdateScrollBar`.
