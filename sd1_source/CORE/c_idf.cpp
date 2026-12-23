@@ -401,14 +401,12 @@ CORE_DATE::CORE_DATE()
     memset(&unk_04, 0, 0x18);
     memset(unk_1C, 0, 0x18);
     unk_04 = 60000;
+    unk_1C[0] = 0;
     unk_1C[1] = 1;
+    unk_1C[2] = 0;
     unk_1C[3] = 1;
     unk_1C[4] = 1;
-    unk_1C[0] = 0;
-    unk_1C[2] = 0;
     unk_1C[5] = 0;
-    unk_54 = 0;
-    unk_58 = 0;
     unk_4C = 1065353216;
     unk_08 = 60;
     unk_0C = 24;
@@ -416,6 +414,8 @@ CORE_DATE::CORE_DATE()
     unk_14 = 12;
     unk_18 = -1;
     unk_50 = -1;
+    unk_54 = 0;
+    unk_58 = 0;
 }
 
 void CORE_DATE::Set(int year, int month, int day, int hour, int minute)

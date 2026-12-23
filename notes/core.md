@@ -20,8 +20,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 81.00% / Progress 81.00%**
-  - **61 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 81.19% / Progress 81.19%**
+  - **62 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14e0a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
@@ -199,7 +199,7 @@ or handlers.
 Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 72.92, `LCORE::LoadSublevel` 73.22, `CORE_ACTION::CORE_ACTION` 75.00,
 `AddChild` 75.00, `Init` 76.23, `FindChildSlot` 76.92, `LoadInterface` 84.67,
-`FindRecord` 77.88, `FindPlayerByLocation` 79.01, `CORE_DATE::CORE_DATE` 79.01,
+`FindRecord` 77.88, `FindPlayerByLocation` 79.01,
 `CORE_DIALOG::Load` 84.80,
 `SaveAuto` 98.00,
 `ClearGameData` 93.94,
