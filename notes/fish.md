@@ -1,19 +1,19 @@
 # Fish - shark school entity
 
-Status: **IN PROGRESS** (2026-12-22). First pass done: 26/26 module bodies
+Status: **IN PROGRESS** (2026-12-23). First pass done: 26/26 module bodies
 implemented and matched, `datacmp` 1 variable / 0 issues (`__pRawDllMain`),
 `verexp` empty, all four vtables 100%, Rich `COMPILER-MATCH`, audit clean in
-the module range. Two effective rows are below 100: `FISH_UNIT::MakeMatrix`
-70.75 and `CreateEntity` 61.36; `FISH_UNIT::Update` is raw 96.81 / effective
-100 and `FISH_GROUP::Update` is raw 99.61 / effective 100. All differences are
-compiler stack-slot / register-allocation / instruction-scheduling tie-breaks,
-with every reference statement, call, field update and branch present.
+the module range. One effective row is below 100: `CreateEntity` 61.36;
+`FISH_UNIT::Update` is raw 96.81 / effective 100 and `FISH_GROUP::Update` is
+raw 99.61 / effective 100. All differences are compiler stack-slot /
+register-allocation / instruction-scheduling tie-breaks, with every reference
+statement, call, field update and branch present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.39%**, Progress **97.39%**, Implemented 26/26 (raw sum 25.285283, effective sum 25.321119, 4 raw / 2 effective below 100) |
+| `reccmp --nolib` | Accuracy **98.51%**, Progress **98.51%**, Implemented 26/26 (raw sum 25.577800, effective sum 25.613636, 3 raw / 1 effective below 100) |
 | `datacmp --all` | 1 variable, 0 issues (`__pRawDllMain` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% |
@@ -40,7 +40,7 @@ rows.
 | 0x10001030 | `FISH_UNIT` scalar deleting destructor | `??_EFISH_UNIT@@UAEPAXI@Z` | 100 |
 | 0x10001050 | `FISH_UNIT::~FISH_UNIT` (vptr store) | `??1FISH_UNIT@@UAE@XZ` | 100 |
 | 0x10001060 | `FISH_UNIT::Update` (301 B) - heading/pitch integration, water clamp | `?Update@FISH_UNIT@@QAEXM@Z` | 96.81 effective 100 |
-| 0x10001190 | `FISH_UNIT::MakeMatrix` (224 B) - 4x4 rotation/translation matrix | `?MakeMatrix@FISH_UNIT@@QAEXPAM@Z` | 70.75 |
+| 0x10001190 | `FISH_UNIT::MakeMatrix` (224 B) - 4x4 rotation/translation matrix | `?MakeMatrix@FISH_UNIT@@QAEXPAM@Z` | 100 |
 | 0x10001270 | `CreateEntity` (160 B) - `new 0x6A4`, 16 groups, 16 units, seed | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 61.36 |
 | 0x10001310 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x10001320 | Entity `f5` (`ret 0Ch`, 0) | `?f5@Entity@@UAEKKKK@Z` | 100 |
@@ -154,7 +154,10 @@ accumulators `m_forceX/m_forceZ` at +2C/+30.
   `step = delta*m_speed`, clamps y to <= 0 and clears the `m_04` flag.
 - **MakeMatrix**: 4x4 matrix from yaw+pi/2, roll and pitch: three zero
   right-column entries, translation (m_x, m_y, m_z), [15] = 1, and the rotation
-  rows computed as in the reference (ca/sa, cr/sr, cp/sp).
+  rows computed as in the reference (ca/sa, cr/sr, cp/sp). The rotation rows
+  are assigned before the zero/translation fill; that statement order makes
+  the frame allocator reuse the argument slot for the `cosPitch*sinRoll`
+  temporary and emit the reference `fst [esp+4]` instead of `fstp`/`fld`.
 - **Group Init**: `dist = rand()*(15/32767)+5`, `angle = rand()*(2pi/32767)`;
   clears `m_y`, stores `m_x = cos(angle)*dist`, `m_z = sin(angle)*dist`; for
   each child sets x/z near the centre (+/-2.5/32767 over `rand`) and
@@ -176,19 +179,13 @@ accumulators `m_forceX/m_forceZ` at +2C/+30.
    product, and uses `fchs; fmul; fadd` where ours folds the negation of pitch
    into `fsubr`; same values and order of updates, reccmp scores the row
    effective because the result is indistinguishable.
-2. **`FISH_UNIT::MakeMatrix` 70.75.** Same instruction sequence and formulas;
-   only the local stack-slot assignment differs (`ca` at `[esp+0x14]` vs
-   `[esp]`, and the other spilled trig values rotated by one slot), which also
-   forces one `fstp [esp]/fld [esp]` pair instead of the reference `fst`.
-   Declaration order and named temporaries did not change the allocator's
-   choice.
-3. **`CreateEntity` 61.36.** The reference keeps the new object in `ecx`
+2. **`CreateEntity` 61.36.** The reference keeps the new object in `ecx`
    (`mov ecx,eax; jmp`) and pushes `ebx/esi/edi` after the null check, uses
    `ebx` as the 16-count and the shared zero register for `m_98`/`m_6A0`/
    `m_sea`; ours pushes `esi` before the null check, uses `ebp` for the count
    and immediate zero stores. Calls, allocation, constructor sequence and
    initial values are identical.
-4. **`FISH_GROUP::Update` raw 99.61 / effective 100.** The matching source form
+3. **`FISH_GROUP::Update` raw 99.61 / effective 100.** The matching source form
    reuses `offsetX`/`offsetZ` for the combined force (so the two temporaries
    share the reference `[esp+0x18]` / `[esp+0x20]` slots and the `_rand` int
    scratch takes `[esp+0x24]`) and declares the function-scope

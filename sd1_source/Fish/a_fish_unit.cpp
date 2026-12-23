@@ -58,13 +58,6 @@ void FISH_UNIT::Update(float delta)
 void FISH_UNIT::MakeMatrix(float *matrix)
 {
     float angle = m_yaw + 1.5707964f;
-    matrix[3] = 0.0f;
-    matrix[7] = 0.0f;
-    matrix[11] = 0.0f;
-    matrix[12] = m_x;
-    matrix[13] = m_y;
-    matrix[15] = 1.0f;
-
     float cosAngle, sinPitch, cosRoll, sinRoll, sinAngle, cosPitch;
     cosAngle = cos(angle);
     sinAngle = sin(angle);
@@ -72,8 +65,6 @@ void FISH_UNIT::MakeMatrix(float *matrix)
     sinRoll = sin(m_roll);
     cosPitch = cos(m_pitch);
     sinPitch = sin(m_pitch);
-
-    matrix[14] = m_z;
 
     matrix[0] = sinPitch * sinRoll * sinAngle + cosPitch * cosAngle;
     matrix[1] = sinPitch * cosRoll;
@@ -84,4 +75,12 @@ void FISH_UNIT::MakeMatrix(float *matrix)
     matrix[8] = cosRoll * sinAngle;
     matrix[9] = -sinRoll;
     matrix[10] = cosRoll * cosAngle;
+
+    matrix[3] = 0.0f;
+    matrix[7] = 0.0f;
+    matrix[11] = 0.0f;
+    matrix[12] = m_x;
+    matrix[13] = m_y;
+    matrix[14] = m_z;
+    matrix[15] = 1.0f;
 }
