@@ -231,28 +231,30 @@ char *MenuPath::GetKey(const char *app, const char *key)
     ResolveApp(app, value);
     unsigned int out = 0;
     expanded[0] = 0;
-    if (!value)
-        return 0;
-    unsigned int in = 0;
-    if (strlen(value) != (unsigned int)-1)
+    if (value)
     {
-        do
+        unsigned int in = 0;
+        if (strlen(value) + 1 != 0)
         {
-            char c = value[in];
-            if (c == '$')
+            do
             {
-                strcat(expanded, m_language);
-                out = (unsigned int)strlen(expanded);
-            }
-            else
-            {
-                expanded[out++] = c;
-            }
-            expanded[out] = 0;
-            ++in;
-        } while (in < strlen(value) + 1);
+                char c = value[in];
+                if (c == '$')
+                {
+                    strcat(expanded, m_language);
+                    out = (unsigned int)strlen(expanded);
+                    expanded[out] = 0;
+                }
+                else
+                {
+                    expanded[out++] = c;
+                    expanded[out] = 0;
+                }
+                ++in;
+            } while (in < strlen(value) + 1);
+        }
+        strcpy(value, expanded);
     }
-    strcpy(value, expanded);
     return value;
 }
 

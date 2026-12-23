@@ -5,20 +5,20 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **88.55%**, Progress **88.55%**:
-**168 of 241** function rows are exact (100.00%); the remaining 73 rows
+`reccmp --nolib` reports Accuracy **88.65%**, Progress **88.65%**:
+**169 of 241** function rows are exact (100.00%); the remaining 72 rows
 are open codegen/source-form residues (49 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **88.55%**, Progress **88.55%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **168 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **88.65%**, Progress **88.65%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **169 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
-| `build_debug_vc6.py --target MENU` | `.text` **0x18ef2** bytes on both sides (accepted == analysis); ref `.text` virtual size 0x18eea / raw 0x19000 |
+| `build_debug_vc6.py --target MENU` | `.text` **0x18f12** bytes on both sides (accepted == analysis); ref `.text` virtual size 0x18eea / raw 0x19000 |
 | sections | ref `.text` 0x18eea/0x19000, `.rdata` 0xe2d/0x1000, `.data` 0x28518/0x3000, `.reloc` 0x1be8/0x2000; ours accepted `.text` 0x18ef2/0x19000, `.rdata` 0xdcd/0x1000, `.data` 0x281d8/0x3000, `.reloc` 0x1852/0x2000 |
 | toolchain | VS6 **SP3** per fingerprint: ref module objects `0x0b/8447` x23 (C2 12.00.8447); RTM `VC98\LIB` CRT `0x0a/8168`; verdict **LIB-DIFF** (ref-only `0xc1c7b` product 12 build 7291 x3; count diffs `0x10000` 72/70, `0xa1fe8` 84/79, `0xb20ff` 23/29; our 29 TUs including data TUs) |
 | target row | `targets.json` MENU cflags `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow"]` with per-file `/Gy` on `path_2d.cpp` and `ui_controls.cpp` (folds the out-of-line empty stubs into the reference `0x1000eef0` group), libs/ldflags empty. Global `/Gy` is wrong: it also folds inline COMDAT-ANY stubs and collapses unrelated virtuals. |
@@ -185,3 +185,5 @@ Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` f
 `MenuEntity::Init` 78.85 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x10005930`. Fixes: make `screenSize` signed (`int[2]`) so `fild dword` replaces the unsigned-to-double `fild qword` temp (frame 0x108); initialize `g_screenRect` with `memset` then set `right`/`bottom` in the reference zero-then-assign schedule (same shape as `TOWN::Init`); reload `((ENGINE_CONFIG *)g_gameInfo)->language` directly for the `MenuPath` constructor instead of keeping a cached local, which frees `ebp` as the zero constant and makes the language pointer `edi`; nest `LoadImageCached(g_menuPath->GetKey(...), g_pathPrefix)` in the slider loop so `mov ecx,eax` schedules before `mov edx,g_pathPrefix`; and give `g_sliderImages` an initializer with `g_unusedSurface` immediately after it in `0_globals.cpp` so the loop-end pointer symbolizes as `g_unusedSurface` as in the reference. Re-measured Accuracy/Progress **88.38%**, 241/241 implemented, **167/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18ef2`.
 
 `MenuEntity::Realize` 77.42 -> 96.97 (2026-12-23): functional identity checked against REA IDA disassembly `0x10006280` (same `GetMenuCursorPos`, `g_vapi->GetCameraSlotByIndex`, `MenuUiManager::Update` and `g_api2d->DrawSpriteBlend` calls/fields/return paths). The reference keeps an EBP frame even though MENU is built with `/Oy`; adding a scoped `#pragma optimize("y", off)` around `Realize` (mirroring the `TOWN::Realize`/`SEA::Realize` precedents) reproduces the full frame, branch and call shape. Residue: after `MenuUiManager::Update`, the reference runs `rdtsc` + `mov [ebp+0xc], eax`; the source has no statement for it under the no-inline-assembly/intrinsics rule, so the 2-instruction timing read is omitted and `Realize` stays at 96.97%. Re-measured Accuracy/Progress **88.55%**, 241/241 implemented, **168/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18f02`.
+
+`MenuPath::GetKey` 77.36 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x1000f520`, which is structurally identical to `MenuPath::ReadKey` (`0x1000f410`) except for the return/copy tail. Mirror the verified ReadKey source shape: wrap the expansion loop and `strcpy(value, expanded)` in `if (value) { ... }` and return `value` at the end (instead of the early `if (!value) return 0;`), use the `strlen(value) + 1 != 0` guard with the `do/while` tail (instead of `strlen(value) != (unsigned)-1`), and zero `expanded[out]` inside both the `$` and `else` branches. VC6 then keeps `this` in `ebp`, spills the loop index `edx` to `[esp+0x10]`, and emits the reference inlined `strcat`/`strcpy` and branch layout. Re-measured Accuracy/Progress **88.65%**, 241/241 implemented, **169/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18f12`.
