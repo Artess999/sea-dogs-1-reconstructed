@@ -1,7 +1,7 @@
 # MAN - reconstruction record
 
 Status: **IN PROGRESS** (2026-12-23). `reccmp --nolib` reads Accuracy/Progress
-**96.76%** with **32/32** module bodies implemented (`Implemented ==
+**97.10%** with **32/32** module bodies implemented (`Implemented ==
 function_count`), `datacmp` **20 variables / 0 issues**, `verexp` empty, all
 **5 vtables 100%**, and a clean PE missed-method audit (0 blind, 0 unexplained
 gaps, 0 strong structure-only starts). Twenty-six rows are raw 100% plus one
@@ -14,19 +14,19 @@ offset, string, event and data byte is present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.76%**, Progress **96.76%**, Implemented **100.00% (32 / 32)** |
+| `reccmp --nolib` | Accuracy **97.10%**, Progress **97.10%**, Implemented **100.00% (32 / 32)** |
 | exact rows | **26 / 32** raw 100% + `MAN::LoadActions` effective `100.00%*` (raw JSON 0.9614) + **5 / 5** vtables at 100.00%; 5 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **20 variables, 0 issues** (all remaining `.data` globals MATCH); 87 `STRING` markers cover the module literal block; 33 `.rdata` constants are compiler literal-pool entries emitted from numeric literals, not named globals |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `MAN_BASE` `0x1000c0c0`, `Entity` `0x1000c0ec`, `MAN_IDF` `0x1000c110`, `MAN` `0x1000c118`, `MAN_CORE` `0x1000c144` |
-| `.text` | ref virtual **`0xa60c`**, accepted/analysis **`0xa568`**; analysis parity `.text 0xa568` on both sides |
+| `.text` | ref virtual **`0xa60c`**, accepted/analysis **`0xa578`**; analysis parity `.text 0xa578` on both sides |
 | `.rdata` | ref **`0xadc`**, accepted **`0xaec`**, analysis **`0xb0c`** (debug-directory shift `0x1c` at `0x1000c0c0` plus 4-byte alignment before constants); module block `0x1000c0c0..0x1000c21c`: accepted vtables sit at the reference addresses/order (slots differ only in relocated function addresses; all 5 tables 100% by symbol), constants `0x1000c170..0x1000c21c` are byte-identical to ref, analysis constants at `0x1000c190..0x1000c23c` are byte-identical |
 | `.data` | ref virtual **`0x2598`**, accepted/analysis **`0x2558`**; module initialized block **`0x1000d030..0x1000d447`** (`0x418` bytes) is byte-identical to ref, including all literal strings, dead controls/model globals, month pointer table/names and date format; remaining delta is CRT closure |
 | `.reloc` | ref **`0xaec`**, accepted/analysis **`0xa72`** |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; module objects `0x0b/8447` x5 + RTM CRT `0xa1fe8` 8168; Rich **LIB-DIFF** (ref 8 entries / ours 7; ref-only `0x0c1c7b` product 12 build 7291 x1; count diffs `0x10000` 50/48, `0xa1fe8` 77/74, `0xe1c83` 15/14; module objects 5/5 match) |
 | target row | `tools/recon/targets.json`: `cflags` `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]`; `/Ob2` is reference-required so `MAN_IDF`'s scalar deleting destructor inlines its destructor body (100% instead of a call) |
 | source layout | five TUs: `a_base.cpp` (dead controls globals, `CreateEntity`, `MAN_BASE`), `b_idf.cpp` (`MAN_CONTROLS::Find`, `MAN_IDF`), `c_man.cpp` (`MAN` ctor, `f2` stub, `Init`, `ProcessMessage`, `f5`), `d_logic.cpp` (`Update`, `CheckCollision`, `Execute`, `LoadActions`, `LoadSnd`), `e_data.cpp` (month/date `.data` globals only; numeric literals emit the `.rdata` constant pool) |
-| analysis parity | `.text 0xa568 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target MAN --skip-build`) |
+| analysis parity | `.text 0xa578 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target MAN --skip-build`) |
 | structure audit | module code range `0x10001000..0x10004b00` (first module `FUNCTION` to first `LIBRARY` `??3` at `0x10004b00`): no `code` span, `structure_only_strong` empty; two 1-byte `unclassified` spans at `0x100020d3` and `0x10002503` are documented switch-table pointer bytes (see Audit evidence); all other spans are CRT/library at `>= 0x10004b00` |
 | `blindspots` | 198 procedures loaded, 194 annotated at start / 2 interior-only / 2 documented-unannotated, **0 blind**, **`gap-unexplained: 0` (0 with non-padding bytes)**, Ghidra 171 procedures / 169 same-start / 29 IDA-only / **0 Ghidra-only**; 6 outside-IDA starts, **0 strong** (4 module switch-table bases `0x100020c4`, `0x100024e8`, `0x10003dac`, `0x10003db8` + CRT tables `0x10006721`, `0x100097af`) |
 | annotations lint | `annotations_lint.py reccmp\annotations\MAN.cpp --strict` clean (exit 0) |
@@ -94,7 +94,7 @@ value directly.
 | 0x100017a0 | `MAN::Init` | `?Init@MAN@@UAEKPAX@Z` | 96.49 |
 | 0x10001a80 | `MAN::ProcessMessage(MESSAGE *)` | `?ProcessMessage@MAN@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10002150 | `MAN::f5(DWORD,DWORD,DWORD)` | `?f5@MAN@@UAEKKKK@Z` | 62.80 |
-| 0x10002520 | `MAN::Update(int)` | `?Update@MAN@@QAEXH@Z` | 80.92 |
+| 0x10002520 | `MAN::Update(int)` | `?Update@MAN@@QAEXH@Z` | 91.90 |
 | 0x100029b0 | `MAN::CheckCollision` | `?CheckCollision@MAN@@QAEXXZ` | 62.92 |
 | 0x100031a0 | `MAN::Execute(DWORD)` | `?Execute@MAN@@UAEKK@Z` | 93.08 |
 | 0x10003ef0 | `MAN::f2` stub (`mov eax,1; ret 4`) | `?f2@MAN@@UAEKK@Z` | 100 |
@@ -172,14 +172,27 @@ present in each residual body. The five open rows (plus the effective
    encoding) and the outer dispatch/return epilogues differ. Removing the
    `result` local, rewriting the `0x101` cases as a switch, and fixing case
    2 improved 50.83 -> 63.08.
-3. **`MAN::Update` 80.92**: all 7 calls (`_rand`, `_srand`, `GetTickCount`
+3. **`MAN::Update` 91.90**: all 7 calls (`_rand`, `_srand`, `GetTickCount`
    via the IAT, and vcall slots `0xA0`, `0xA8`, `0xAC`, `0xB8`) match.
-   Correcting the `m_positions[]` indices (many were off by one/two),
-   inverting `if (fabs(v11) < 0.25f)` to put the reference branch inline, and
-   reusing the angle expressions raised 60.31 -> 80.92. Remaining diff is
-   x87/stack-slot scheduling and the initial distance expression's x87
-   stack order (`dx`/`dz` evaluation); all field offsets and stores now
-   match.
+   Correcting the `m_positions[]` indices, inverting `if (fabs(v11) < 0.25f)`
+   to put the reference branch inline, and reusing the angle expressions
+   raised 60.31 -> 80.92. Further reconstruction of the source forms raised
+   it to 91.90: `lateralOffset` is `float` (the reference compares the second
+   sign test with a dword zero), the zombie distance uses `dz`/`dx` with
+   squared-term `const float &` temporaries (forcing the reference stack
+   temporaries), `probeForwardX`/`probeForwardZ` are `double` (the reference
+   keeps `probeForwardZ` as a qword stack temporary), redundant `(float)`
+   casts in the probe expressions are removed (restoring the reference add
+   order), the `probeY` copies follow the `probeAZ` store, `probePositions[19]`
+   follows the `probePositions[20]` store, and positions 15/20 use the
+   reference term grouping; `probeBackZ` records the position-20 base term.
+   Remaining diff: the reference allocates the first probe locals in a
+   different stack-slot order (`originOffsetZ` 0x10, `probeY` 0x14,
+   `originOffsetX` 0x18, versus our `probeY` 0x10, `originOffsetX` 0x14,
+   `originOffsetZ` 0x18), which shifts all later stack operands and one
+   position-17 operand order; the initial zombie distance computes `dz`
+   through the reference's `value.z` temp (`fsubr` form) rather than our
+   direct load. All field offsets, stores and branch arms match.
 4. **`MAN::CheckCollision` 62.92**: the five `v32` calls through slot
    `0x80`, all seven oriented probe vector pairs, and the movement/angle
    branches match the reference pseudocode. Our frame is `0x74` vs ref
