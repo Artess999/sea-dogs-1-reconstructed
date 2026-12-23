@@ -41,36 +41,37 @@ int SQUAD_CONTROL::ADD_sco(long engine_id)
 
 int SQUAD_CONTROL::DEL_sco(long engine_id)
 {
+    int index;
+    int j;
+    SQC_SHIP_OBJECT *oldShip;
     try
     {
-        SQC_SHIP_OBJECT *oldShip = 0;
-        int selected = m_selectedIndex;
-        if (selected >= 0 && selected < m_shipCount)
-            oldShip = m_entries[selected].m_ship;
-        int i;
-        for (i = 0; i < m_shipCount; ++i)
+        if (m_selectedIndex >= 0 && m_selectedIndex < m_shipCount)
+            oldShip = m_entries[m_selectedIndex].m_ship;
+        else
+            oldShip = 0;
+        for (index = 0; index < m_shipCount; ++index)
         {
-            if (m_entries[i].m_shipId == engine_id)
+            if (m_entries[index].m_shipId != engine_id)
+                continue;
+            j = index;
+            while (j < m_shipCount - 1)
             {
-                while (i < m_shipCount - 1)
-                {
-                    memcpy(&m_entries[i], &m_entries[i + 1], 0x658);
-                    ++i;
-                }
-                --m_shipCount;
-                int newSelectedIndex;
-                for (newSelectedIndex = 0; newSelectedIndex < m_shipCount; ++newSelectedIndex)
-                {
-                    if (m_entries[newSelectedIndex].m_ship == oldShip)
-                        break;
-                }
-                if (newSelectedIndex >= m_shipCount)
-                    newSelectedIndex = FindPlayerIndex();
-                m_selectedIndex = newSelectedIndex;
-                return newSelectedIndex;
+                memcpy(&m_entries[j], &m_entries[j + 1], 0x658);
+                ++j;
             }
+            --m_shipCount;
+            for (index = 0; index < m_shipCount; ++index)
+            {
+                if (m_entries[index].m_ship == oldShip)
+                {
+                    m_selectedIndex = index;
+                    return index;
+                }
+            }
+            m_selectedIndex = FindPlayerIndex();
+            return m_selectedIndex;
         }
-        return i;
     }
     catch (int errorCode)
     {
@@ -83,6 +84,7 @@ int SQUAD_CONTROL::DEL_sco(long engine_id)
         ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::DEL_sco(long engine_id)");
         throw;
     }
+    return index;
 }
 
 void SQUAD_CONTROL::ADDALL_sco()
