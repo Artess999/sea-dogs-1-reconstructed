@@ -322,13 +322,9 @@ SAIL_CLOTH *SAIL::CreateCloth(char create, char startExpanded)
 void SAIL::ReleaseCloth()
 {
     SAIL_PLAYER *player = m_player;
-    if (!player)
+    if (player)
     {
-        m_clothReleased = 1;
-    }
-    else
-    {
-        float clothValue = 0.0f;
+        float clothValue;
         if (m_cloth && !m_clothReleased)
         {
             dword mask = m_cloth->m_mask;
@@ -343,13 +339,21 @@ void SAIL::ReleaseCloth()
             if (clothValue < 0.0f)
                 clothValue = 0.0f;
         }
+        else
+        {
+            clothValue = 0.0f;
+        }
         float newRig = player->m_curRig - clothValue;
         player->m_curRig = newRig;
         if (newRig < 0.0f)
             player->m_curRig = 0.0f;
         player->m_rigRatio = player->m_curRig / (float)player->m_maxRig;
-        m_clothReleased = 1;
         player->m_clothMasks[m_slotIndex] = m_cloth->m_mask;
+        m_clothReleased = 1;
+    }
+    else
+    {
+        m_clothReleased = 1;
     }
 }
 
