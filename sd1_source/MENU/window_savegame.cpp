@@ -776,8 +776,7 @@ void __fastcall SaveGameMessageNotify(int id, int button)
             {
                 case 1:
                     g_saveGameWindow->SaveSelectedFile();
-                    g_saveGameWindow->m_refresh = 1;
-                    return;
+                    break;
                 case 4:
                     g_saveGameWindow->DeleteSelectedFile();
                     break;
