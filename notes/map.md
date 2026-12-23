@@ -1,5 +1,23 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MAP_PLAYER::GetSkill functional identity and matching closure (2026-12-23)
+
+REA IDA at `0x1000BB20` (`0x1000BB20..0x1000BB7E`, 95 bytes) confirms the
+complete body: return `m_level` for index 9, return 1 for an out-of-range
+index, start from `m_stats[index]`, add `sub->unk_83C[index]` for each non-null
+`m_officerStats[i]` over six slots, subtract `m_level`, clamp a negative result
+to 0 and return it. The 68.57% row used `if (result < 0) return 0; return
+result;`, which VC6 canonicalised to the branchless `sets al; dec eax; and`
+max idiom and allocated the accumulator in `edx`; writing `if (result < 0)
+result = 0; return result;` produces the reference `sub eax, edx; jns`
+sequence with the accumulator in `eax` and an empty diff. The row is now
+100.00% and left the queue. Naming recheck: the canonical decorated symbol
+`?GetSkill@MAP_PLAYER@@QAEHH@Z` confirms `int __thiscall MAP_PLAYER::GetSkill(int)`;
+no reference DLL string mentions `GetSkill` or its parameter, so the semantic
+`index` name is kept. Measured after a full rebuild: `.text 0x1925a bytes on
+both sides`; reccmp `--nolib` Accuracy **84.41%**, Progress **83.56%**,
+Implemented **197 / 199**; `datacmp` 699 variables, 0 issues.
+
 ## MAP_FONT::MAP_FONT functional identity and matching closure (2026-12-23)
 
 REA IDA/Ghidra at `0x1000FC50` (`0x1000FC50..0x1000FD36`, 230 bytes) confirms

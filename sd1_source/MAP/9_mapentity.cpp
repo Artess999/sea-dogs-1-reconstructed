@@ -144,7 +144,7 @@ int MAP_PLAYER::GetSkill(int index)
     }
     result -= m_level;
     if (result < 0)
-        return 0;
+        result = 0;
     return result;
 }
 
