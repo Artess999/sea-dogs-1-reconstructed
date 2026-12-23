@@ -429,21 +429,15 @@ dword CSChest::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     {
         POINT point;
         GetCursorPoint(&point);
-        dword msg = iMsg;
-        if (iMsg != 256 && iMsg == 522)
-        {
-            int delta = (short)((int)wParam >> 16);
-            int steps = (int)((double)delta * g_wheelDeltaScale);
-            int count = steps < 0 ? -steps : steps;
-            for (int i = 0; i < count; ++i)
-            {
-                int key = (steps <= 0) ? 40 : 38;
-                ProcessMessage(256, key, 0);
-            }
-            msg = 522;
-        }
         if (iMsg == 256 || iMsg == 522)
         {
+            if (iMsg == 522)
+            {
+                short delta = (short)(wParam >> 16);
+                int steps = (int)(delta * g_wheelDeltaScale);
+                for (int i = 0; i < abs(steps); ++i)
+                    ProcessMessage(256, steps > 0 ? 38 : 40, 0);
+            }
             switch (wParam)
             {
                 case 27:
@@ -474,7 +468,7 @@ dword CSChest::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                     break;
             }
         }
-        m_wrapper->ProcessMessage(&point, msg, wParam, lParam);
+        m_wrapper->ProcessMessage(&point, iMsg, wParam, lParam);
         return 1;
     }
     catch (int errorCode)
