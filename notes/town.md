@@ -1330,9 +1330,16 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   functionally identical. The remaining gap was expression shape and VC6
   stack-slot coloring: stage `spread` as `float` (`fabs(buyPrice - sellPrice) *
   0.5`, then `spread *= modifier`, `spread *= 0.01f`), declare `sellPrice`
-  before `buyPrice`, and compute the ship-value and cost float terms with
-  C-style casts so VC6 emits the reference `fmul 0.01f` / `fmul st(1)` /
-  `fmul 0.25f` sequence instead of folding them.
+  before `buyPrice`, and compute the ship-value float terms with C-style casts
+  so VC6 emits the reference `fmul 0.01f` / `fmul st(1)` / `fmul 0.25f`
+  sequence instead of folding them.
+- The four repair-cost formulas use scoped blocks that stage `int damage` and
+  `float fraction = static_cast<float>(damage) * 0.01f` before the cost
+  expression. The named `fraction` boundary stops VC6 from reassociating
+  `0.01f` and `0.25f` into `0.0025f` (the flat one-expression
+  `static_cast<float>(damage) * 0.01f * sellPrice * 0.25f` scored 97%), so the
+  clean form keeps the reference `fmul 0.01f` / `fmul st(1)` / `fmul 0.25f`
+  instruction stream at **100.00%** without redundant nested C-style casts.
 - Reusing the `sellPrice` local for the rounded 100-unit price restores the
   reference `0x10c` stack frame and three-slot layout (`sellPrice`/rounded
   price/`rigCost` scratch in `var_10C`, `rigBase` in `var_108`,

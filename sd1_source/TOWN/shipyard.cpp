@@ -556,20 +556,36 @@ void TWN_SHIPYARD::UpdateCost()
         rigModifier = static_cast<int>(static_cast<float>(classModifier) * 0.5f);
     }
 
-    int hullCost = static_cast<int>(((float)((float)(m_hullTarget - hullBase) * 0.01f)) * sellPrice * 0.25f
-                                    - (m_hullTarget - hullBase) * hullModifier);
+    int hullCost;
+    {
+        int damage = m_hullTarget - hullBase;
+        float fraction = static_cast<float>(damage) * 0.01f;
+        hullCost = static_cast<int>(fraction * sellPrice * 0.25f - damage * hullModifier);
+    }
     m_hullRepairCost = hullCost;
 
-    int rigCost = static_cast<int>(((float)((float)(m_rigTarget - rigBase) * 0.01f)) * sellPrice * 0.125f
-                                   - (m_rigTarget - rigBase) * rigModifier);
+    int rigCost;
+    {
+        int damage = m_rigTarget - rigBase;
+        float fraction = static_cast<float>(damage) * 0.01f;
+        rigCost = static_cast<int>(fraction * sellPrice * 0.125f - damage * rigModifier);
+    }
     m_rigRepairCost = rigCost;
 
-    int hullAllCost = static_cast<int>(((float)((float)(100 - hullBase) * 0.01f)) * sellPrice * 0.25f
-                                       - (100 - hullBase) * hullModifier);
+    int hullAllCost;
+    {
+        int damage = 100 - hullBase;
+        float fraction = static_cast<float>(damage) * 0.01f;
+        hullAllCost = static_cast<int>(fraction * sellPrice * 0.25f - damage * hullModifier);
+    }
     m_hullRepairAllCost = hullAllCost;
 
-    int rigAllCost = static_cast<int>(((float)((float)(100 - rigBase) * 0.01f)) * sellPrice * 0.125f
-                                      - (100 - rigBase) * rigModifier);
+    int rigAllCost;
+    {
+        int damage = 100 - rigBase;
+        float fraction = static_cast<float>(damage) * 0.01f;
+        rigAllCost = static_cast<int>(fraction * sellPrice * 0.125f - damage * rigModifier);
+    }
     m_rigRepairAllCost = rigAllCost;
 
     if (hullCost < 0)
