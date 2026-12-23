@@ -297,11 +297,7 @@ int ZOMBI::AvoidCollisions()
         }
     }
 
-    if (rightHit > 1.0f || frontRightHit > 1.0f)
-    {
-        rightSideBlocked = 0;
-    }
-    else
+    if (rightHit <= 1.0f && frontRightHit <= 1.0f)
     {
         rightAngle = m_model->angle + 1.5707964f;
         rightDistance = rightHit * 0.375f;
