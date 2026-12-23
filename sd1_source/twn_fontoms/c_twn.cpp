@@ -286,9 +286,10 @@ dword TWN_FONTOMS::Execute(dword delta)
     if (!m_active)
         return 1;
 
-    float oldX = pos.x;
-    float oldY = pos.y;
-    float oldZ = pos.z;
+    CVECTOR oldPos;
+    oldPos.x = pos.x;
+    oldPos.y = pos.y;
+    oldPos.z = pos.z;
 
     dword accum = m_accum + delta;
     m_timer += delta;
@@ -308,7 +309,8 @@ dword TWN_FONTOMS::Execute(dword delta)
 
         if (m_flag != 0)
         {
-            if (m_queue[(signed char)m_slot] >= 2 && m_queue[(signed char)m_slot] <= 3)
+            if (m_queue[(signed char)m_slot] != 1 && m_queue[(signed char)m_slot] > 1
+                && m_queue[(signed char)m_slot] <= 3)
                 SetQueue(3, -1, -1, -1);
             else
                 SetQueue(2, -1, -1, -1);
@@ -319,13 +321,16 @@ dword TWN_FONTOMS::Execute(dword delta)
             if (m_queue[(signed char)m_slot] >= 2 && m_queue[(signed char)m_slot] <= 3)
                 SetQueue(4, -1, -1, -1);
             else
-                SetQueue(rand() % 3 + 24, 1, -1, -1);
+            {
+                int nextAction = rand() % 3 + 24;
+                SetQueue(nextAction, 1, -1, -1);
+            }
         }
 
         if (m_frame == m_frameEnd)
         {
             m_queue[(signed char)m_slot] = 1;
-            m_slot = (char)((m_slot + 1) % 15);
+            m_slot = (char)(m_slot + 1) % 15;
             m_frame = m_actions[m_queue[(signed char)m_slot]].start_action;
             m_frameEnd = m_actions[m_queue[(signed char)m_slot]].end_action;
         }
@@ -333,30 +338,27 @@ dword TWN_FONTOMS::Execute(dword delta)
         if (m_speed > g_zeroF && m_timer > 6000)
         {
             int randomValue = rand();
-            float effectPos[3] = {oldX, oldY, oldZ};
+            CVECTOR effectPos(oldPos.x, oldPos.y, oldPos.z);
             m_timer = 8 * (25 * (randomValue % 10));
-            m_soundService->PlaySoundByName("chicken", (dword)effectPos, 0);
+            m_soundService->PlaySoundByName("chicken", (dword)&effectPos, 0);
         }
 
         m_activeAnim = m_animHandle;
 
         if (m_actions[m_queue[(signed char)m_slot]].start_action == m_actions[m_queue[(signed char)m_slot]].end_action)
-            m_meshService->ComputeAnimation(m_animHandle, (float)m_frame);
+            m_meshService->ComputeAnimation(m_activeAnim, (float)m_frame);
 
         if (m_actions[m_queue[(signed char)m_slot]].start_action < m_actions[m_queue[(signed char)m_slot]].end_action)
         {
-            m_meshService->ComputeAnimation(m_animHandle, (float)m_frame);
-            ++m_frame;
+            m_meshService->ComputeAnimation(m_activeAnim, (float)m_frame++);
         }
-        else if (m_actions[m_queue[(signed char)m_slot]].start_action
-                 > m_actions[m_queue[(signed char)m_slot]].end_action)
+        if (m_actions[m_queue[(signed char)m_slot]].start_action > m_actions[m_queue[(signed char)m_slot]].end_action)
         {
-            m_meshService->ComputeAnimation(m_animHandle, (float)m_frame);
-            --m_frame;
+            m_meshService->ComputeAnimation(m_activeAnim, (float)m_frame--);
         }
 
-        m_target->m_z = (float)(cos(m_target->m_angle) * m_speed + m_target->m_z);
-        m_target->m_x = (float)(sin(m_target->m_angle) * m_speed + m_target->m_x);
+        m_target->m_z = (float)(cos(m_target->m_angle) * m_speed) + m_target->m_z;
+        m_target->m_x = (float)(sin(m_target->m_angle) * m_speed) + m_target->m_x;
 
         pos.x = m_target->m_x;
         pos.y = m_target->m_y;

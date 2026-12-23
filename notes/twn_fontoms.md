@@ -1,25 +1,25 @@
-# twn_fontoms - town font/chicken entity first pass
+# twn_fontoms - town font/chicken entity
 
-Status: **IN PROGRESS** (2026-12-23). First pass complete: **36/36**
+Status: **CLOSED** (2026-12-23). reccmp closure reached: **36/36**
 catalogued module bodies implemented and matched
-(`Implemented == function_count`); `datacmp` **12 variables / 0 issues**;
-`verexp` empty; all four vtables **100%**; PE structural missed-method audit
-clean in the module code range. 33 function rows are exact 100%; two more
-(`UpdateDirection` 96.61 raw, `LoadActions` 96.05 raw) are 100.00% effective;
-the remaining raw row (`Execute`) is a compiler code-generation residue with
-every reference call, branch, field offset, string and store present.
+(`Implemented == function_count`), Accuracy **100.00%**, Progress **100.00%**;
+`datacmp` **12 variables / 0 issues**; `verexp` empty; all four vtables
+**100%**; PE structural missed-method audit clean in the module code range.
+34 function rows are exact raw 100%; two rows (`UpdateDirection` 96.61 raw,
+`LoadActions` 96.05 raw) are 100.00% effective with only x87 operand order or
+callee-saved register roles differing.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **99.30%**, Progress **99.30%**, Implemented **36 / 36** (`function_count` 36) |
-| exact rows | **33 / 36** function rows at raw 100% + `UpdateDirection` 96.61 raw / effective 100% + `LoadActions` 96.05 raw / effective 100%; remaining raw row `Execute` 74.65; 4 / 4 vtables 100%; residues listed below |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **36 / 36** (`function_count` 36) |
+| exact rows | **34 / 36** function rows at raw 100% + `UpdateDirection` 96.61 raw / effective 100% + `LoadActions` 96.05 raw / effective 100%; 4 / 4 vtables 100%; effective-only residues listed below |
 | `reccmp-datacmp --all --verbose` | **12 variables, 0 issues**, all MATCH: `g_dist2`, `g_zeroF`, `g_nearDist`, `g_farDist`, `g_oneF`, `g_traceRadius`, `g_halfD`, `g_pi6F`, `g_turnStep`, `g_turnMul`, `g_slowScale`, `g_speedScale` |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `TWN_FONTOMS_BASE` `0x100090b8`, `Entity` `0x100090e4`, `TWN_IDF` `0x10009108`, `TWN_FONTOMS` `0x10009110` |
-| `build_debug_vc6.py` | `.text 0x7616 bytes on both sides` (accepted vs analysis) |
-| `.text` | ref **0x764c**, accepted/analysis **0x7616** (-0x36); module prefix ref `0x10001000..0x10002dfd` |
+| `build_debug_vc6.py` | `.text 0x7646 bytes on both sides` (accepted vs analysis) |
+| `.text` | ref **0x764c**, accepted/analysis **0x7646** (-0x6); module prefix ref `0x10001000..0x10002dfd` |
 | `.rdata` | ref **0x984**, accepted **0x994** (+0x10), analysis **0x9b4** (debug directory +0x20); module constants `0x3c` bytes at ref `0x10009140..0x1000917b` byte-identical; module vtable block `0x100090b8..0x1000913b` same size/order with only relocated function pointers differing; +0x10 is CRT/import closure |
 | `.data` | ref **0x2398**, accepted/analysis **0x2358** (-0x40); module string block **0x22c bytes byte-identical** at ref `0x1000a034` / ours `0x1000a030` (-4 CRT prefix shift); remaining size difference is CRT/library data |
 | `.reloc` | ref **0x85e**, ours **0x840** |
@@ -96,7 +96,7 @@ C++ export name `?CreateEntity@@YAPAVEntity@@PAD@Z`.
 | 0x10001ad0 | 404 | `TWN_FONTOMS::CheckMan` (same for `"man"`) | `?CheckMan@TWN_FONTOMS@@QAEHXZ` | 100 |
 | 0x10001c70 | 489 | `TWN_FONTOMS::CheckTrace` (3-point v32 traces, bitmask) | `?CheckTrace@TWN_FONTOMS@@QAEHXZ` | 100 |
 | 0x10001e60 | 217 | `TWN_FONTOMS::UpdateDirection` (combine masks, angle step/speed) | `?UpdateDirection@TWN_FONTOMS@@QAEXK@Z` | 96.61 raw / 100 eff |
-| 0x10001f40 | 996 | `TWN_FONTOMS::Execute` (33 ms loop, action queue, speed, event, v23, movement) | `?Execute@TWN_FONTOMS@@UAEKK@Z` | 74.65 |
+| 0x10001f40 | 996 | `TWN_FONTOMS::Execute` (33 ms loop, action queue, speed, event, v23, movement) | `?Execute@TWN_FONTOMS@@UAEKK@Z` | 100 |
 | 0x10002330 | 137 | `TWN_FONTOMS::SetQueue` (write up to 4 future queue slots) | `?SetQueue@TWN_FONTOMS@@QAEXHHHH@Z` | 100 |
 | 0x100023c0 | 8 | `TWN_FONTOMS::Execute` (`mov eax,1; ret 4`) | `?Execute@TWN_FONTOMS@@UAEKK@Z` | 100 |
 | 0x100023d0 | 2605 | `TWN_FONTOMS::LoadActions` (35x35 name table + IDF fields -> actions) | `?LoadActions@TWN_FONTOMS@@QAEXPBD@Z` | 96.05 raw / 100 eff |
@@ -147,10 +147,10 @@ CreateState, SetValue, Set6), `Entity` at `0x100090e4` (9 slots),
   `GAME_TARGET` types. Reference-visible
   strings are byte-identical.
 
-## Residues (functional identity, compiler codegen differences)
+## Effective-only residues (not reccmp-closure blockers)
 
-Every open row has the same reference call/branch/field-offset/store set;
-none is missing a body, handler, annotation or call.
+Both affected rows are effective 100.00% and exact for all observed calls,
+branches, offsets and stores.
 
 1. **`TWN_FONTOMS::UpdateDirection` 96.61 raw / 100.00 effective.** Two
    instructions differ only in x87 operand order for the two angle-step
@@ -159,20 +159,7 @@ none is missing a body, handler, annotation or call.
    reccmp's effective match treats this as equal. All three
    `CheckZombi/Man/Trace` calls, mask tests, angle step/direction/speed
    stores are exact.
-2. **`TWN_FONTOMS::Execute` 74.65 (current report).** Reference keeps zero in `edi` and
-   the 33 ms loop counter in `ebx`; ours has `ebx` as zero and the loop
-   counter in a stack slot (frame 0x34 vs 0x30), so snapshot/event stack
-   offsets are shifted by 0x0c and several helper calls have swapped
-   register roles. The reference also writes the event position through
-   `fld/fstp` while ours copies dwords, and the queue-range branch is
-   encoded as signed `jl/jg` vs reference `cmp 1/jz/jbe/cmp 3/ja`; the
-   slot increment wraps after `inc cl` vs `inc eax`, and the three v23
-   calls are scheduled with slightly different argument/temp order. All
-   action cases (10/11/0 speed scales), UpdateDirection, both SetQueue
-   choice blocks, 15-slot wrap/frame advance, `timer>6000`/`rand`/
-   `m_soundService` `"chicken"` event, all three v23 frame branches, target
-   movement and base copy are present and exact in values/offsets.
-3. **`TWN_FONTOMS::LoadActions` 96.05 raw / 100.00% effective.** Both loops
+2. **`TWN_FONTOMS::LoadActions` 96.05 raw / 100.00% effective.** Both loops
    use `while (1)` with a top `break` so VC6 leaves them unrotated, the
    inner result is carried by a `bool matched` flag (compiled away to a
    direct branch), and `m_actions[row]` is indexed directly so the action

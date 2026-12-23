@@ -127,7 +127,7 @@ public:
 
     union
     {
-        int m_queue[17];  // +0x229B0 .. +0x229F3 (indices 0..14 used)
+        dword m_queue[17];  // +0x229B0 .. +0x229F3 (indices 0..14 used)
 
         struct
         {
