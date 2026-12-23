@@ -346,11 +346,12 @@ void SAIL_MESH::ApplyColors(float *color, float *)
     for (unsigned int vertexIndex = 0; vertexIndex < 25; ++vertexIndex)
     {
         float scale = g_colorScale[vertexIndex];
-        float red = scale * color[0];
-        float green = scale * color[1];
-        float blue = scale * color[2];
-        dword packedColor =
-            (TruncToDword(red * 255.0f) << 16) | (TruncToDword(green * 255.0f) << 8) | TruncToDword(blue * 255.0f);
+        CVECTOR channels;
+        channels.x = scale * color[0];
+        channels.y = scale * color[1];
+        channels.z = scale * color[2];
+        dword packedColor = (TruncToDword(channels.x * 255.0f) << 16) | (TruncToDword(channels.y * 255.0f) << 8)
+                            | TruncToDword(channels.z * 255.0f);
         m_verts[vertexIndex].color = packedColor;
     }
 }
@@ -962,11 +963,12 @@ void SAIL_MESH_LOD1::ApplyColors(float *color, float *)
     for (unsigned int vertexIndex = 0; vertexIndex < 15; ++vertexIndex)
     {
         float scale = g_colorScaleLod1[vertexIndex];
-        float red = scale * color[0];
-        float green = scale * color[1];
-        float blue = scale * color[2];
-        dword packedColor =
-            (TruncToDword(red * 255.0f) << 16) | (TruncToDword(green * 255.0f) << 8) | TruncToDword(blue * 255.0f);
+        CVECTOR channels;
+        channels.x = scale * color[0];
+        channels.y = scale * color[1];
+        channels.z = scale * color[2];
+        dword packedColor = (TruncToDword(channels.x * 255.0f) << 16) | (TruncToDword(channels.y * 255.0f) << 8)
+                            | TruncToDword(channels.z * 255.0f);
         m_verts[vertexIndex].color = packedColor;
     }
 }

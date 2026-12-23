@@ -39,11 +39,3 @@ char g_month_oct[] = "October";
 char g_month_nov[] = "November";
 char g_month_dec[] = "December";
 char g_dateFormat[] = "%s %d, %d, %d.%d";
-
-// Module BSS tables.
-signed char g_noise[0x4000];
-dword g_noiseIndex;
-float g_colorScale[25];
-byte g_scaleReady;
-float g_colorScaleLod1[15];
-byte g_scaleReadyLod1;

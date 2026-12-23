@@ -2,11 +2,11 @@
 
 Status: **IN PROGRESS** (2026-12-23). All **86/86** reccmp
 function rows are implemented (`Implemented 100.00%`); reccmp `--nolib`
-Accuracy/Progress is **97.87%**, with `datacmp` **34 variables / 0 issues**,
+Accuracy/Progress is **98.60%**, with `datacmp` **34 variables / 0 issues**,
 empty `verexp`, all **9 vtables 100%**, and a clean PE missed-method audit
-(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 75 functions
-are raw 100% (79 effective including 4 reccmp-effective rows); the
-remaining 7 rows are compiler/source-shape residues (scheduling, x87 spill,
+(0 blind, 0 unexplained gaps, 0 strong structure-only starts). 77 functions
+are raw 100% (81 effective including 4 reccmp-effective rows); the
+remaining 5 rows are compiler/source-shape residues (scheduling, x87 spill,
 register choice, block layout) with every branch, field offset, call, string
 and data byte present. The target remains IN PROGRESS until reccmp closure.
 
@@ -14,15 +14,15 @@ and data byte present. The target remains IN PROGRESS until reccmp closure.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.87%**, Progress **97.87%**, Implemented **100.00% (86 / 86)** |
-| exact rows | **75 / 86** functions raw 100%; 4 reccmp-effective (`SAIL::SAIL`, `SAIL::ProcessMessage`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **79 / 86** effective 100%; 9 / 9 vtables 100.00%; 7 open rows listed below |
+| `reccmp --nolib` | Accuracy **98.60%**, Progress **98.60%**, Implemented **100.00% (86 / 86)** |
+| exact rows | **77 / 86** functions raw 100%; 4 reccmp-effective (`SAIL::SAIL`, `SAIL::ProcessMessage`, `SAIL_MESH::UpdateNeighbors`, `SAIL_MESH_LOD1_LOW::CommitVertex`) = **81 / 86** effective 100%; 9 / 9 vtables 100.00%; 5 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **34 variables, 0 issues** (tables, month names/date format, module strings, globals) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **9 tables, 100%**: `SAIL_BASE` `0x100100d0`, `Entity` `0x100100fc`, `SAIL` `0x10010124`, `SAIL_CLOTH` `0x1001023c`, `SAIL_MESH` `0x100102c0`, `SAIL_MESH_LOD0` `0x10010308`, `SAIL_MESH_LOD1` `0x10010370`, `SAIL_MESH_LOD1_LOW` `0x100103a4`, `ifstream` `0x100108ac` |
 | `.text` | analysis parity `.text 0xe5be bytes on both sides` (`build_debug_vc6.py --target SAIL`) |
-| toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; Rich **LIB-DIFF** (ref 8 entries / ours 7; ref-only `0xc1c7b`; count diffs `0x10000` 52/51, `0xb20ff` 8/3, `0xc1c7b` 1/0, `0x131f62` 5/3; module objects `0x0b/8447` 8 / 3) |
+| toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; Rich **LIB-DIFF** (ref 8 entries / ours 7; ref-only `0xc1c7b`; count diffs `0x10000` 52/51, `0xc1c7b` 1/0, `0x131f62` 5/3; module objects `0x0b/8447` 8 / 8) |
 | target row | `tools/recon/targets.json` SAIL: `cflags` `["/Ow"]` (reference-required aliasing flag) |
-| source layout | four files in `sd1_source/SAIL/`: `SAIL.h` (typed module/engine interfaces and layouts), `0_data.cpp` (module strings + month/date data + BSS), `a_sail.cpp` (`Entity` hierarchy, player helpers, SAIL lifecycle/resource/messages/realize), `b_mesh.cpp` (cloth/mesh LOD classes and mesh helpers) |
+| source layout | `SAIL.h` (typed module/engine interfaces and layouts), `0_data.cpp` (initialized module strings + month/date data), `a_sail.cpp` (`Entity` hierarchy, player helpers, SAIL lifecycle/resource/messages/realize), `b_mesh.cpp` (cloth/mesh LOD classes and mesh helpers), and BSS TU files `c0_noise.cpp`, `c1_noiseIndex.cpp`, `c2_colorScale.cpp` (`g_colorScale` + `g_scaleReady`), `c4_colorScaleLod1.cpp`, `c5_scaleReadyLod1.cpp` (8 module TUs; one-per-TU BSS preserves reference `.bss` order `g_noise`, `g_noiseIndex`, `g_colorScale`, `g_scaleReady`, `g_colorScaleLod1`, `g_scaleReadyLod1`) |
 | catalogue | `reccmp/annotations/SAIL.cpp`: 86 FUNCTION, 258 LIBRARY, 34 GLOBAL, 9 VTABLE markers; check-catalogue `module bodies: 84, marked: 344` with no missing module body |
 | annotations lint | `tools\reccmp\annotations_lint.py reccmp\annotations\SAIL.cpp --strict` clean (exit 0) |
 | structure audit | module code range `0x10001000..0x10007fe0` (first module `FUNCTION` to first `LIBRARY` `__CIacos` at `0x10007fe0`): only padding spans `0x10001aa9` (3 B) and `0x10007ff4` (9 B); no `code`/`unclassified` span in the module range; `structure_only_strong` empty. The two `code_span_starts` reported globally (`0x10009335`, `0x1000c739`) are CRT library-region code, not game bodies |
@@ -189,6 +189,12 @@ Reverse-engineered layout:
   `m_color1 = b`, `m_color2 = a`. Both match 100.00%; LOD1 initializes
   `upperFacePtr` from the first loop cursor before the first pass and advances
   it before `lowerFacePtr` in the second loop, matching the reference schedule.
+- `SAIL_MESH::ApplyColors` and `SAIL_MESH_LOD1::ApplyColors` compute the three
+  scaled channels into a local `CVECTOR channels` before packing; the local
+  struct allocates the 12-byte home slot and reproduces the reference's two
+  stack spills and x87 schedule (both 100.00%). Splitting the BSS definitions
+  into separate TUs gives the reference `.bss` layout so the loop-end address
+  resolves to `g_scaleReady` / `g_scaleReadyLod1` as in the reference.
 - All raw-pointer arithmetic was kept out of source; binary records use typed
   `SAIL_FILE_*` structs in `SAIL.h`, and all fields are accessed through
   named struct/class members.
@@ -203,7 +209,7 @@ documented (not marked) in `reccmp/annotations/SAIL.cpp`; `blindspots` reports
 
 ## Residual rows (no missing statement / handler / body)
 
-`reccmp --nolib` reports 86 function rows, 75 raw 100% (79 effective
+`reccmp --nolib` reports 86 function rows, 77 raw 100% (81 effective
 including the 4 reccmp-effective rows); remaining compiler/source-shape
 differences:
 
@@ -211,10 +217,8 @@ differences:
 |---|---|---|
 | `0x10001ce0` | `SAIL::Execute` | 97.58% |
 | `0x10003870` | `SAIL_MESH::BuildVertex` | 59.94% |
-| `0x10003c80` | `SAIL_MESH::ApplyColors` | 68.42% |
 | `0x10003eb0` | `SAIL_MESH_LOD0::Advance` | 99.16% |
 | `0x10006a10` | `SAIL_MESH_LOD1::BuildVertex` | 57.31% |
-| `0x10006f20` | `SAIL_MESH_LOD1::ApplyColors` | 68.42% |
 | `0x100070f0` | `SAIL_MESH_LOD1_LOW::Advance` | 65.72% |
 
 Representative causes (all resolved to the same logic as `ref/`):
@@ -234,10 +238,6 @@ Representative causes (all resolved to the same logic as `ref/`):
   and constants match. Tested explicit assignment/operand order, compound
   assignment, temporaries, helper inlining and declaration placement without
   changing the VC6 tie-break.
-- `SAIL::ApplyColors` (both LODs): same three float products, conversions and
-  loop; VC6 spills two intermediates on the reference, while our build folds
-  the first conversion before forming the others (x87 scheduling residue).
-  Loop counter is unsigned to match the reference `jb` back-edge.
 - `BuildVertex`/`Advance`: local x87 stack slots,
   strength-reduction and register-choice residues; constants (including
   `0.05f` ramp floor and `0.6/0.99` LOD1_LOW constants) and formulas match.
