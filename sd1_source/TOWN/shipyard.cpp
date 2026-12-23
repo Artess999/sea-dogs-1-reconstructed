@@ -253,10 +253,7 @@ int TWN_SHIPYARD::Create()
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
 
-    m_screenRect.left = static_cast<LONG>(g_screenLeft);
-    m_screenRect.top = static_cast<LONG>(g_screenTop);
-    m_screenRect.right = static_cast<LONG>(g_screenRight);
-    m_screenRect.bottom = static_cast<LONG>(g_screenBottom);
+    m_screenRect = *reinterpret_cast<RECT *>(&g_screenLeft);
 
     m_screenSurface = static_cast<dword>(TWN_CreateSurface(&m_screenRect));
     int secondSurface = TWN_CreateSurface(&m_screenRect);
@@ -332,8 +329,8 @@ int TWN_SHIPYARD::Create()
         m_buttonSlots[9].widget->SetActive(0);
 
     m_buttonSlots[5].widget->m_flags |= 0x10;
-    m_buttonSlots[6].widget->m_flags |= 0x10;
     m_buttonSlots[7].widget->m_flags |= 0x10;
+    m_buttonSlots[6].widget->m_flags |= 0x10;
     m_buttonSlots[8].widget->m_flags |= 0x10;
 
     TWN_ParseFormat(g_strShipYard_23, g_strTitle0, static_cast<int>(m_backgroundSurface), &m_titleDescs[0]);
@@ -479,12 +476,11 @@ int TWN_SHIPYARD::Create()
             g_townPath->ResolveTemplate(m_weapons[i].m_name);
             g_townPath->ResolveText(m_weapons[i].m_name);
 
-            GAME_CANNON_RECORD &cannon = g_worldData->m_cannons[i];
-            strcpy(m_weapons[i].m_filename, cannon.filename);
-            m_weapons[i].m_price = cannon.price;
-            m_weapons[i].m_param0 = cannon.params[0];
-            m_weapons[i].m_param1 = cannon.params[1];
-            m_weapons[i].m_reload = cannon.reloadTime;
+            strcpy(m_weapons[i].m_filename, g_worldData->m_cannons[i].filename);
+            m_weapons[i].m_price = g_worldData->m_cannons[i].price;
+            m_weapons[i].m_param0 = g_worldData->m_cannons[i].params[0];
+            m_weapons[i].m_param1 = g_worldData->m_cannons[i].params[1];
+            m_weapons[i].m_reload = g_worldData->m_cannons[i].reloadTime;
 
             sprintf(Buffer, g_strGoodsGoodsS64Tga, m_weapons[i].m_filename);
             m_weapons[i].m_image = TWN_LoadImage(Buffer, g_emptyWeaponPrefix);
@@ -533,18 +529,14 @@ int TWN_SHIPYARD::Create()
     int count = 0;
     if (g_worldData->m_shipCount > 0)
     {
-        char *description = m_shipDescriptions[0];
-        dword *image = m_shipImages;
         do
         {
             TOWN_GAME_INFO *info = reinterpret_cast<TOWN_GAME_INFO *>(g_gameInfo);
             sprintf(Buffer, g_strResourceTextsGoodsShipsTxt, info->m_name, g_worldData->m_ships[count].filename);
-            TWN_ReadFile(Buffer, description, 0x200);
+            TWN_ReadFile(Buffer, m_shipDescriptions[count], 0x200);
             sprintf(Buffer, g_strGoodsShipsSLgTga, g_worldData->m_ships[count].filename);
-            *image = static_cast<dword>(TWN_LoadImage(Buffer, g_emptyShipImagePrefix));
+            m_shipImages[count] = static_cast<dword>(TWN_LoadImage(Buffer, g_emptyShipImagePrefix));
             ++count;
-            description += 0x200;
-            ++image;
         } while (count < g_worldData->m_shipCount);
     }
 

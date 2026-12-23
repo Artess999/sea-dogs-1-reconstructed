@@ -977,3 +977,31 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms `void __thiscall TWN_PATH::GetRectKey(const char *, const char *,
   int *, float, float)`. No reference TOWN DLL/REA string mentions `GetRectKey`;
   the canonical name is retained.
+
+## `TWN_SHIPYARD::Create` exact match (2026-12-23)
+
+- REA IDA disassembly `0x10003d10` (4000 bytes, `0x10003d10..0x10004caf`)
+  already matched the reconstruction functionally; the 72.75% row was
+  source-shape and register-allocation residue. Four source-shape fixes close
+  it:
+  - `m_screenRect` is copied as a 16-byte struct from the contiguous
+    `g_screenLeft..g_screenBottom` block (`m_screenRect =
+    *reinterpret_cast<RECT *>(&g_screenLeft)`), restoring the reference
+    `lea esi,[ebx+0x44]; mov edx,esi; ... [edx+0xc]` copy and the following
+    `TWN_SyncLayoutRect`/`TWN_CreateText` call register roles.
+  - The button flag OR order is slots 5, 7, 6, 8 (reference `0xa648`, `0xa9e8`,
+    `0xa818`, `0xabb8`), not ascending 5, 6, 7, 8.
+  - Cannon fields are read directly through `g_worldData->m_cannons[i]` instead
+    of a cached reference, restoring the reference `[edx+esi+...]` SIB operand
+    order in the weapon loop.
+  - The ship description/image loop indexes `m_shipDescriptions[count]` and
+    `m_shipImages[count]` directly; VC6 strength-reduces them to the reference
+    induction pointers with `description` spilled and `image` in `ebp`,
+    matching the reference store/increment/count schedule.
+- `TWN_SHIPYARD::Create` is now **100.00%**; re-measured TOWN Accuracy/Progress
+  **89.42% / 89.42%**, Implemented 210/210, `.text` parity `0x1863a`,
+  `datacmp` 861 variables / 0 issues, 10/10 vtables 100%, `verexp` empty,
+  `annotations_lint --strict` clean.
+- Naming recheck: decorated symbol `?Create@TWN_SHIPYARD@@UAEHXZ` confirms
+  `int __thiscall TWN_SHIPYARD::Create()`. No reference TOWN DLL string mentions
+  `Create`; the canonical name is retained.
