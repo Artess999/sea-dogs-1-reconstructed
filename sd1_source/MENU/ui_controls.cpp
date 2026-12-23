@@ -847,16 +847,15 @@ void MenuEditBox::SetActive(int)
 // 0x10011620
 void MenuEditBox::UpdateScrollBar()
 {
-    int range = m_scrollMax - m_scrollMin;
-    int start = m_scrollMin;
     int top = m_rect.top;
     float height = (float)(m_rect.bottom - top);
-    float rangeF = (float)range;
+    int start = m_scrollMin;
+    float rangeF = (float)(m_scrollMax - start);
     float denom = (rangeF != g_zeroFloat) ? rangeF : g_oneFloat;
     int page = m_pageSize;
     float pageF = (float)page;
     float avail = height - g_scrollBarMargin;
-    int thumb = (int)((height - g_scrollBarMargin) * pageF / denom);
+    int thumb = (int)(avail * pageF / denom);
     m_thumbSize = thumb;
     if (m_thumbSize < 0)
         m_thumbSize = 1;
@@ -868,7 +867,7 @@ void MenuEditBox::UpdateScrollBar()
         scrollRange = g_oneFloat;
     int pos = (int)((float)(m_scrollPos - start) * track / scrollRange + (float)top);
     m_thumbPos = pos;
-    SetActive(range >= page);
+    SetActive(m_scrollMax - start >= page);
 }
 
 // 0x10011740
