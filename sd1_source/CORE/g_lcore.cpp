@@ -331,48 +331,51 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
         }
         m_mode = 2;
         m_api->SetupCursor(2, 0);
-        VAPI *iface = m_slots[2].iface;
+        VAPI *iface = m_slots[m_mode].iface;
         CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
-        if (env && (env->unk_000[20] & 1))
+        if (env->unk_000[20] & 1)
             m_service->SetRenderState(2, 2);
         g_loadingFrame = 0;
-        int tex = m_renderer->LoadSprite(g_loadingScreenPathSublevel);
-        if (tex >= 0)
+        if (g_loadingScreenPathSublevel)
         {
-            RECT src;
-            RECT rc;
-            m_renderer->GetSpriteRect(tex, &src);
-            rc = src;
-            OffsetRect(&rc, 5, 5);
-            m_renderer->DrawSpriteBlend(0, -1, tex, &rc, &src, 0);
-            m_renderer->ReleaseSprite(tex);
+            int tex = m_renderer->LoadSprite(g_loadingScreenPathSublevel);
+            if (tex >= 0)
+            {
+                RECT src;
+                RECT rc;
+                m_renderer->GetSpriteRect(tex, &src);
+                rc = src;
+                OffsetRect(&rc, 5, 5);
+                m_renderer->DrawSpriteBlend(0, -1, tex, &rc, &src, 0);
+                m_renderer->ReleaseSprite(tex);
+            }
         }
-        m_api->DestroyCore(m_slots[2].handle);
-        m_slots[2].handle = m_api->CreateCore(0);
-        if (m_slots[2].handle < 0)
+        m_api->DestroyCore(m_slots[m_mode].handle);
+        m_slots[m_mode].handle = m_api->CreateCore(0);
+        if (m_slots[m_mode].handle < 0)
             return 0;
-        m_slots[2].iface = (VAPI *)m_api->GetCoreInterface(m_slots[2].handle);
-        if (!m_slots[2].iface)
+        m_slots[m_mode].iface = (VAPI *)m_api->GetCoreInterface(m_slots[m_mode].handle);
+        if (!m_slots[m_mode].iface)
             return 0;
-        iface = m_slots[2].iface;
-        strcpy(m_slots[2].name, logic_name);
+        iface = m_slots[m_mode].iface;
+        strcpy(m_slots[m_mode].name, logic_name);
         int shader = iface->CreateEntityDefault(g_sublevelShaderWidgetType, 512, 0);
         VAPI_SEND_MESSAGE_OF(iface)(iface, 13, shader, 0, g_sublevelShaderEventArgTypes, 1, 1, 5000);
-        m_slots[2].window = iface->CreateEntityDefault(m_slots[2].name, 0, 0);
-        iface->SetControlledEntity(m_slots[2].window);
-        CORE_UI_NODE *node = (CORE_UI_NODE *)iface->GetEntity(m_slots[2].window);
+        m_slots[m_mode].window = iface->CreateEntityDefault(m_slots[m_mode].name, 0, 0);
+        iface->SetControlledEntity(m_slots[m_mode].window);
+        CORE_UI_NODE *node = (CORE_UI_NODE *)iface->GetEntity(m_slots[m_mode].window);
         if (node && m_selectedPlayer >= 0)
             node->player = m_players[m_selectedPlayer];
         VAPI_SEND_MESSAGE_OF(iface)(iface, 14, iface->GetSelectedEntityId(), 0, 0);
+        iface = m_slots[m_mode].iface;
         int nodeHandle = (int)VAPI_SEND_MESSAGE_OF(iface)(iface, 2001, iface->GetSelectedEntityId(), 0,
                                                           g_argTypeSublevelNode, sub_PTR);
-        CORE_UI_NODE *itemNode = (CORE_UI_NODE *)iface->GetEntity(nodeHandle);
-        if (itemNode && m_selectedPlayer >= 0)
-            itemNode->player = m_players[m_selectedPlayer];
-        m_api->SetWorldState(2, m_slots[2].handle, 0);
+        node = (CORE_UI_NODE *)iface->GetEntity(nodeHandle);
+        if (node)
+            node->player = m_players[m_selectedPlayer];
+        m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
         m_api->SetFrameFlags(4);
         VAPI_SEND_MESSAGE_OF(m_api)(m_api, 42, 2, 0, g_argTypeLoadSublevelEnd, 0);
-        return 1;
     }
     catch (int e)
     {
@@ -385,6 +388,7 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
         g_log->AppendTrace((void *)g_lcoreLoadSublevelName);
         throw;
     }
+    return 1;
 }
 
 // ---------------------------------------------------------------------------

@@ -20,9 +20,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 82.17% / Progress 82.17%**
+  - **Accuracy 82.33% / Progress 82.33%**
   - **66 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14e1a` bytes on
+- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14eca` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -197,7 +197,7 @@ or handlers.
 | 0x100037b0 | `CORE_ACTION::GetGoodsText` | 68.82 | Local buffer/format/loop register shape differs |
 
 Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
-72.92, `LCORE::LoadSublevel` 73.22,
+72.92, `LCORE::LoadSublevel` 91.00,
 `FindChildSlot` 76.92, `LoadInterface` 84.67,
 `CORE_DIALOG::Load` 84.80,
 `LCORE::Init` 95.18,
@@ -794,3 +794,37 @@ Naming recheck: the canonical decorated symbol
 `?AddChild@CORE_PLAYER@@QAEHPAV1@@Z` confirms `int __thiscall
 CORE_PLAYER::AddChild(CORE_PLAYER *)`; no reference DLL/trace string
 mentions `AddChild`, so the semantic parameter name `child` is kept.
+
+## LCORE::LoadSublevel functional identity and residue (2026-12-23)
+
+REA IDA/Ghidra at `0x10007F00` (1214 bytes) confirms the complete body: start
+message 42/`LoadSublevelStart`, `ENGINE_CONFIG` view (`changeFlags=0x10`,
+`clearScreen=0`) via `ChangeMode`, save `m_mode`, stop sound/music, pending
+music replay, `m_mode=2`, `SetupCursor(2,0)`, the old `m_slots[m_mode].iface`,
+`GetGameConfig` CORE_ENV test (`unk_000[20] & 1` -> `SetRenderState(2,2)`),
+guarded `loading0.tga` sprite load/rect/blend/release, destroy/create slot core
+and interface checks, `strcpy(m_slots[m_mode].name, logic_name)`, shader
+creation and message 13 (`lll`, `1,1,5000`), window creation/controlled entity,
+first node player hookup (guarded by `m_selectedPlayer >= 0`), message 14,
+reload `iface` from `m_slots[m_mode].iface`, message 2001 with `sub_PTR`,
+second node hookup (unguarded `m_selectedPlayer`), world state, frame flags,
+end message 42, and the two catch handlers (including the normal path's EH
+state reset before returning 1).  Source fixes made for the reference shapes:
+`m_slots[m_mode]` instead of constant-folded `m_slots[2]`, restored the
+`g_loadingScreenPathSublevel` guard, dropped the `env` null check (reference
+tests `env->unk_000[20]` directly), reused one `node` local and kept the
+second hookup as `if (node)` only, reloaded `iface` after message 14, and
+moved `return 1` after the catch blocks so VC6 emits the reference
+`mov dword ptr [ebp-4], -1` on the normal try exit.  The canonical symbol
+`?LoadSublevel@LCORE@@QAEHPADPAVPLAYER@@@Z` and reference trace string
+`"LCORE::LoadSublevel(char * logic_name,PLAYER * sub_PTR)"` confirm
+`int __thiscall LCORE::LoadSublevel(char *, PLAYER *)` and both parameter
+names; no rename was needed.  Row is 91.00% (CORE Accuracy 82.17 -> 82.33,
+Implemented 114 / 114, `datacmp` 462 MATCH / 0 issues).  Remaining residue is
+stack-layout/register shape only: the reference frame is `0x24c` vs our
+`0x130`, with a 0x108-byte unaccessed stack region between the `node` slot
+(`-0x208`) and the `view` base (`-0xfc`), a dead `src.right` stack temp in the
+`rc = src` copy block, and different compiler slot-density placement of
+`env`/`node`/`src`/`rc`/`tex`; no missing statement, guard, handler or body.
+Adding an unused local buffer to reproduce the reference frame gap would
+violate the dummy-local rule, so the clean functional-identity source is kept.
