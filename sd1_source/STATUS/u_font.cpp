@@ -502,45 +502,38 @@ void STATUS_FONT::ClipBlit(dword surface, RECT *srcRect, RECT *dstRect)
 {
     if ((int)surface < 0)
         return;
+
     RECT bounds;
     m_api2d->GetSpriteRect(surface, &bounds);
-    int dstBottom = dstRect->bottom;
     int dstLeft = dstRect->left;
-    int dstWidth = dstRect->right - dstRect->left;
     int dstTop = dstRect->top;
-    int dstHeight = dstBottom - dstTop;
+    int dstWidth = dstRect->right - dstRect->left;
+    int dstHeight = dstRect->bottom - dstRect->top;
     int srcRight = srcRect->right;
     int srcLeft = srcRect->left;
     float scaleX = (float)dstWidth / (float)(srcRight - srcLeft);
     int srcBottom = srcRect->bottom;
-    int savedDstLeft = dstLeft;
     int srcTop = srcRect->top;
     float scaleY = (float)dstHeight / (float)(srcBottom - srcTop);
     if (dstLeft < 0)
     {
         dstRect->left = 0;
-        long clippedSrcLeft = (long)((double)srcLeft - (double)dstLeft * scaleX);
-        dstLeft = savedDstLeft;
-        srcRect->left = clippedSrcLeft;
+        srcRect->left = (long)(srcLeft - dstLeft * scaleX);
     }
     if (dstTop < 0)
     {
         dstRect->top = 0;
-        long clippedSrcTop = (long)((double)srcTop - (double)dstTop * scaleY);
-        dstLeft = savedDstLeft;
-        srcRect->top = clippedSrcTop;
+        srcRect->top = (long)(srcTop - dstTop * scaleY);
     }
     if (dstWidth + dstLeft > bounds.right)
     {
-        int excessWidth = dstWidth - bounds.right;
         dstRect->right = bounds.right;
-        srcRect->right = (long)((double)srcRight - (double)(dstLeft + excessWidth) * scaleX);
+        srcRect->right = (long)(srcRight - (dstLeft + dstWidth - bounds.right) * scaleX);
     }
     if (dstTop + dstHeight > bounds.bottom)
     {
-        int excessHeight = dstHeight - bounds.bottom;
         dstRect->bottom = bounds.bottom;
-        srcRect->bottom = (long)((double)srcBottom - (double)(dstTop + excessHeight) * scaleY);
+        srcRect->bottom = (long)(srcBottom - (dstTop + dstHeight - bounds.bottom) * scaleY);
     }
 }
 
