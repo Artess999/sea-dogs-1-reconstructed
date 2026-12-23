@@ -1393,7 +1393,7 @@ class CScrollBar {};
 
 // Module functions.
 // FUNCTION: MAP 0x10001000 SYMBOL
-// ?Realize@Entity@@UAEJKJ@Z
+// ?CreateState@Entity@@UAEKKK@Z
 
 // FUNCTION: MAP 0x10001010 SYMBOL
 // ?f2@Entity@@UAEKK@Z
@@ -1438,7 +1438,7 @@ class CScrollBar {};
 // ?Realize@MAP_WINDOW_BASE@@UAEHXZ
 
 // FUNCTION: MAP 0x100016D0 SYMBOL
-// ?ProcessMessage@MAP_WINDOW_BASE@@UAEHPAE@Z
+// ?Init@Entity@@UAEKPAX@Z
 
 // FUNCTION: MAP 0x100016E0 SYMBOL
 // ?ProcessMessage@MAP_WINDOW_BASE@@UAEHKKK@Z
@@ -1690,7 +1690,7 @@ class CScrollBar {};
 // ?SetEnabled@CControl@@UAEXK@Z
 
 // FUNCTION: MAP 0x1000D3B0 SYMBOL
-// ?Update@CControl@@UAEXXZ
+// ?v9@MAP_WINDOW_BASE@@UAEXXZ
 
 // FUNCTION: MAP 0x1000D3C0 SYMBOL
 // ?PointInRect@CControl@@UAEKPAH0@Z
