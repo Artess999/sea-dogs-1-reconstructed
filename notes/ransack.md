@@ -746,3 +746,34 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK --skip-build`
 reports `.text 0x1563a bytes on both sides`; reccmp reports
 `RansackWorld::LoadCannons (0x10005490) is 100.00% similar to the original`,
 Accuracy **89.60%**, Progress **89.60%**, Implemented **196 / 196**.
+
+## RANSACK_UI_MANAGER::UiBringToFront functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x1000EEE0` (104 bytes) and the reconstructed source are functionally
+identical: reject a negative index, an index at or past `count`, a modal
+`widgets[0]`, or a widget whose `m_canBringToFront` is clear; scan `widgets`
+for the target widget and, on a match, shift the preceding entries right by one
+and put the target in `widgets[0]`; if the scan is exhausted, clear `active` and
+`pressed`. The row is now **100.00%** (was 82.61%).
+
+The remaining differences were source-shape details:
+
+- The break-based scan plus a post-loop `if (i >= count)` check made VC6 emit
+  a second `cmp eax, esi; jl`, schedule `test eax, eax` between the
+  `push esi`/`push edi` pair, and split the epilogue (`pop edi` before the
+  zero stores). Rewriting the scan with the nested match-branch form shared by
+  MAP and TOWN (shift and `widgets[0] = target;` inside the match branch, zero
+  stores after the loop) restores the reference direct shift-loop branch,
+  prologue schedule, and both epilogues.
+
+Naming recheck: the canonical decorated symbol
+`?UiBringToFront@RANSACK_UI_MANAGER@@QAEXH@Z` confirms
+`void __thiscall RANSACK_UI_MANAGER::UiBringToFront(int)`. No reference DLL
+string contains `UiBringToFront` or the `index` parameter; the semantic name is
+retained (same conclusion as the MAP and TOWN rows).
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1563a bytes on both sides`; reccmp reports
+`RANSACK_UI_MANAGER::UiBringToFront (0x1000eee0) is 100.00% similar to the original`,
+Accuracy **89.69%**, Progress **89.69%**, Implemented **196 / 196**, datacmp
+710 variables / 0 issues.
