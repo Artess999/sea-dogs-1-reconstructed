@@ -4,21 +4,22 @@ Status: **IN PROGRESS** (2026-12-23). All module bodies are implemented and
 matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
-`.text` accepted == analysis (`0xc0b0`). `reccmp --nolib` reports Accuracy
-**92.20%**, Progress **92.20%**; **65 of 81** function rows are
-effective-exact (64 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
-effective 100%), the remaining 16 rows are compiler register/scheduling/FP
-tie-breaks (no missing statements, handlers or bodies).
+`.text` accepted == analysis (`0xc0d0`). `reccmp --nolib` reports Accuracy
+**92.56%**, Progress **92.56%**; **66 of 81** function rows are
+effective-exact (65 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
+effective 100%), the remaining 16 raw non-exact rows (15 effective non-exact)
+are compiler register/scheduling/FP tie-breaks (no missing statements, handlers
+or bodies).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.20%**, Progress **92.20%**, Implemented **81/81** (65 effective-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **92.56%**, Progress **92.56%**, Implemented **81/81** (66 effective-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xc0b0` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xc0d0` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x14 in ref; our 10 TUs), RTM `VC98\LIB` CRT (`0x0a/8168`); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3, ref has 4 more module objects) |
 | audit | `blindspots`: 0 blind, documented-unannotated 2 (`0x10004ba6`, `0x100022fe`), `gap-unexplained` 0 (0 with non-padding bytes), outside-IDA 3 weak / **0 strong**; `structure_audit`: no `code`/`unclassified`/strong span in the module code range `0x10001000..0x100069f3` (only the 3-byte `0x10004b4d` padding span); code/unclassified spans are all in the CRT region `>= 0x10006ca5` |
 
@@ -104,8 +105,8 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 81 module bodies are implemented and matched. The 17 raw non-exact rows
-(16 effective non-exact after `INTRO_PATH::GetString`):
+All 81 module bodies are implemented and matched. The 16 raw non-exact rows
+(15 effective non-exact after `INTRO_PATH::GetString`):
 
 - `BlendSurfaces` 25.64% - short 16-bit mask/branchless arithmetic and typed
   row-pointer/pitch register allocation differ; formula/masks/behavior match.
@@ -126,10 +127,9 @@ All 81 module bodies are implemented and matched. The 17 raw non-exact rows
   store / `rep stosd` at different spots from same field order.
 - `GetFont` 69.83% - local stack slot order and loop register allocation.
 - `LoadConfig` 70.69% - stack frame 4 bytes larger from local temp layout.
-- `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36%, `ClipBlit` 70.53%,
-  `LoadRecord` 72.02% - minor
-  instruction scheduling / register allocation / stack-slot differences; all
-  calls, branches, field offsets and data references match the reference.
+- `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36%, `ClipBlit` 70.53% -
+  minor instruction scheduling / register allocation / stack-slot differences;
+  all calls, branches, field offsets and data references match the reference.
 - `Execute` `0x10001530` is exact (100%): `GetGameConfig()` is called only at
   the two aliasing checks (no early `gi` local), the fade uses the duplicated
   conditional expression (`1.0f - ...` / `...`) so VC6 emits `fsubr` and a
@@ -152,6 +152,18 @@ All 81 module bodies are implemented and matched. The 17 raw non-exact rows
   epilogue and not a separate CRT body. Naming rechecked: no reference string
   mentions `ProcessMessage` or its parameters; `msg`/`wParam`/`lParam` match
   the window-message roles (`0x100`, `0x202`, `0x20A`).
+- `LoadRecord` `0x10001ee0` is exact (100%): the `m_rectB` left/right casts
+  live in `float left`/`float right` locals before the loop, while
+  `centerX = (left + right) * 0.5f` stays inside the loop body; VC6 hoists the
+  loop-invariant `fadd`/`fmul`/`fstp`/`__ftol` into the preheader after the
+  loop guard while keeping the two `fild` conversions before it (producing the
+  non-popping `fadd st(1)` with `fstp st(0)` cleanup on both paths), direct
+  `m_textBox->m_lines[i]` accesses keep the reload after `strncpy`, and the
+  loop condition reads `m_textBox->m_lineCount` directly. Naming rechecked: no
+  reference string names `LoadRecord` or its `name` parameter; `left`/`right`/
+  `centerX` match the rect-midpoint roles. The catalogue library symbol at
+  `0x10006a70` is named `__chkstk` (our PDB symbol) instead of
+  `__alloca_probe` so the prologue call matches the reference.
 - `InputChar` 89.51% - the reference lowers the printable-range predicate as a
   branch (`cmp ebx,7Fh; jae; mov eax,1`), while the same VC6 build emits the
   branchless `sbb/neg` sequence for `result = ch < 0x7F`; this also changes the
