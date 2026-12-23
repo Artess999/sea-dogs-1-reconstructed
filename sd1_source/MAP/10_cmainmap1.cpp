@@ -50,9 +50,7 @@ CMainMap::~CMainMap()
         SaveAllFiles();
         if (m_map2d)
         {
-            m_map2d->~MAP_2D();
-            operator delete(m_map2d);
-            m_map2d = 0;
+            delete m_map2d;
         }
     }
     catch (int e)

@@ -1,5 +1,27 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::~CMainMap functional identity and matching closure (2026-12-23)
+
+REA IDA/Ghidra at `0x10001B60` (`0x10001B60..0x10001C22`, body plus catch
+handlers) confirms the complete body: store the `CMainMap` vtable, call
+`SaveAllFiles()`, delete the non-null `m_map2d` (`+0x167B80`) through
+`MAP_2D::~MAP_2D` and `operator delete`, then run the implicit `IDF::~IDF`
+member destructor at `+0x68`; both catch blocks log `g_logCMainMapDtor` and
+rethrow. The 69.33% row used an explicit `m_map2d->~MAP_2D(); operator
+delete(m_map2d); m_map2d = 0;` sequence, which compiled with `this` in ESI, a
+`0x14` frame, a reload of `m_map2d` before delete, and an extra zero store.
+Writing the natural `delete m_map2d;` reproduces the reference instruction
+stream exactly: the compiler's delete-EH temporaries create the two pointer
+spills `[ebp-0x1c]`/`[ebp-0x18]` and the `0x18` frame, keep `this` in EDI, and
+reuse the saved pointer for the delete call without clearing the member. The
+row is now 100.00% with an empty diff and left the queue. Naming recheck: the
+canonical symbol `??1CMainMap@@QAE@XZ` confirms
+`void __thiscall CMainMap::~CMainMap(void)` and the reference trace string
+`g_logCMainMapDtor` reads `"CMainMap::~CMainMap()"`; no parameters exist.
+Measured after a full rebuild: `.text 0x1926a bytes on both sides`; reccmp
+`--nolib` Accuracy **84.01%**, Progress **82.75%**, Implemented **196 / 199**;
+`datacmp` 698 variables, 0 issues; `verexp` empty; annotations lint clean.
+
 ## CMainMap::TryBunt functional identity and naming recheck (2026-12-23)
 
 REA IDA at `0x10008C40` (`0x10008C40..0x10008D2F`, body plus catch handlers
