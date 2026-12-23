@@ -1263,3 +1263,24 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: the reference TOWN DLL has no string mentioning `Process` or
   its parameter names; the existing `TWN_BUTTON::Process(POINT *, int, int,
   int)` semantic names are retained.
+
+## `TWN_SHIPYARD::SelectItem` exact match (2026-12-23)
+
+- REA IDA disassembly `0x10005c00` (770 bytes) confirms the reconstruction is
+  functionally identical. The remaining gap was source shape and register
+  colouring: access `m_scroll` directly instead of through a local pointer, put
+  the `index >= 3` arm first, access `g_worldData->m_ships[m_selectedShip]`
+  directly instead of through local `record`/`world` pointers, and use the
+  reference `switch (weaponLevel)` layouts for the alt weapons and the
+  `m_cannonCost = abs(diff0)` cases 1/2 (VC6 emits the `dec edx` / `dec edx`
+  chain and restores the reference base-pointer register split).
+- The price block declares `sellPrice` before `buyPrice` and uses a `float`
+  spread staged as `fabs(buyPrice - sellPrice) * 0.5`, then `spread *= modifier`,
+  then `spread *= 0.01f`, restoring the reference `fmul qword 0.5` / `fimul`
+  int modifier / `fmul dword 0.01f` sequence and rounding two independent
+  100-unit fields.
+- `TWN_SHIPYARD::SelectItem` is now **100.00%** and drops out of the method
+  queue; re-measured TOWN Implemented 210/210, `.text` parity `0x185da`.
+- Naming recheck: decorated symbol `?SelectItem@TWN_SHIPYARD@@QAEXH@Z`
+  confirms `void TWN_SHIPYARD::SelectItem(int index)`; no reference TOWN DLL
+  string mentions `SelectItem` or `index`, so the semantic names are retained.
