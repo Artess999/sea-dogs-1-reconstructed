@@ -661,11 +661,11 @@ void SAIL_MESH_LOD0::UpdateVertexBottomEdgeScaled(int index, float scale)
 
 void SAIL_MESH_LOD0::MoveVertexToward(int target, int source, float factor)
 {
-    SAIL_VERTEX *targetVertex = &m_verts[m_render[target].index];
-    SAIL_VERTEX *sourceVertex = &m_verts[m_render[source].index];
-    targetVertex->x = (targetVertex->x - sourceVertex->x) * factor;
-    targetVertex->y = (targetVertex->y - sourceVertex->y) * factor;
-    targetVertex->z = (targetVertex->z - sourceVertex->z) * factor;
+    int targetIndex = m_render[target].index;
+    int sourceIndex = m_render[source].index;
+    m_verts[targetIndex].x = (m_verts[targetIndex].x - m_verts[sourceIndex].x) * factor;
+    m_verts[targetIndex].y = (m_verts[targetIndex].y - m_verts[sourceIndex].y) * factor;
+    m_verts[targetIndex].z = (m_verts[targetIndex].z - m_verts[sourceIndex].z) * factor;
 }
 
 void SAIL_MESH_LOD0::AddVertexPosition(int target, int source)
