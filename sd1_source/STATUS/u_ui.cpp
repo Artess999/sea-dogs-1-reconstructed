@@ -476,8 +476,10 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
         return 1;
 
     int p[2];
-    p[0] = point->x - m_viewportX;
-    p[1] = point->y - m_viewportY;
+    p[0] = point->x;
+    p[1] = point->y;
+    p[0] -= m_viewportX;
+    p[1] -= m_viewportY;
 
     if (m_closeFlag)
     {
@@ -512,16 +514,16 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
             break;
         case 0x202:
             m_mouseDown = 0;
-            if (m_active >= 0)
+            if (m_active < 0)
+            {
+                for (i = 0; i < m_widgetCount; ++i)
+                    m_widgets[i]->ProcessMessage(p, 514, wParam, lParam);
+            }
+            else
             {
                 m_widgets[m_active]->ProcessMessage(p, 514, wParam, lParam);
                 if (m_widgets[m_active]->m_type != 2)
                     m_active = -1;
-            }
-            else
-            {
-                for (i = 0; i < m_widgetCount; ++i)
-                    m_widgets[i]->ProcessMessage(p, 514, wParam, lParam);
             }
             break;
         case 0x204:
@@ -562,10 +564,10 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
             if (wParam == 9)
             {
                 int count = m_widgetCount;
+                int searchOffset = 0;
                 if (count >= 0)
                 {
-                    int searchOffset;
-                    for (searchOffset = 0; searchOffset <= count; ++searchOffset)
+                    for (; searchOffset <= count && count >= 0; ++searchOffset)
                     {
                         int idx = m_active + searchOffset + 1;
                         if (idx >= count)
