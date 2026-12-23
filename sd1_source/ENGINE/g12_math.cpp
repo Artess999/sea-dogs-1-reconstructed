@@ -653,9 +653,11 @@ void ENGINE_G12_RENDERER::DrawGridSprite(float x, float y, float z, float size, 
     float invColumns = g_f_one_1 / columns;
     int sheet = frame / (rows * columns);
     float invRows = g_f_one_1 / rows;
-    int sheetLayer = sheet + layer;
+    layer += sheet;
     float texU0 = (float)(cell % columns) * invColumns;
     float texV0 = (float)(cell / columns) * invRows;
+    float texU1 = texU0 + invColumns;
+    float texV1 = texV0 + invRows;
 
     m_device->SetRenderState(22, 1);
 
@@ -665,81 +667,107 @@ void ENGINE_G12_RENDERER::DrawGridSprite(float x, float y, float z, float size, 
     float tx = dx * m_view[0] + dy * m_view[1] + dz * m_view[2];
     float ty = dx * m_view[3] + dy * m_view[4] + dz * m_view[5];
     float tz = dx * m_view[6] + dy * m_view[7] + dz * m_view[8];
-    if (tz >= g_f_zero)
+    if (tz < g_f_zero)
+        return;
+
+    float halfWidth = size;
+    halfWidth *= m_projScale;
+    halfWidth *= g_f_half;
+    halfWidth /= tz;
+    g_screenVertices[0].u = texU0;
+    g_screenVertices[0].v = texV0;
+    g_screenVertices[0].x = tx * m_projScale / tz + m_centerX - halfWidth;
+    g_screenVertices[0].y = m_centerY - ty * m_projScale / tz - halfWidth;
+    g_screenVertices[0].z = g_depthFogScale / tz;
+    g_screenVertices[0].rhw = g_f_one_1 / tz;
+    float scaledAlpha = alpha;
+    scaledAlpha *= g_f_neg255;
+    g_screenVertices[0].color0 = (dword)0xFFFFFF - (TruncToDword(scaledAlpha) << 24);
+    g_screenVertices[0].color1 = 0xFF000000;
+
+    g_screenVertices[2] = g_screenVertices[0];
+    g_screenVertices[2].x = tx * m_projScale / tz + m_centerX + halfWidth;
+    g_screenVertices[2].y = m_centerY - ty * m_projScale / tz + halfWidth;
+    g_screenVertices[2].u = texU1;
+    g_screenVertices[2].v = texV1;
+
+    if ((float)m_screenWidth > g_screenVertices[0].x && g_screenVertices[2].x >= g_f_zero
+        && g_screenVertices[0].y < m_clipBottom && g_screenVertices[2].y >= m_clipTop)
     {
-        float halfSize = size * m_projScale;
-        g_screenVertices[0].u = texU0;
-        g_screenVertices[0].v = texV0;
-        float halfWidth = halfSize * g_f_half / tz;
-        float cx = tx * m_projScale / tz + m_centerX;
-        float cy = m_centerY - ty * m_projScale / tz;
-        g_screenVertices[0].x = cx - halfWidth;
-        g_screenVertices[0].y = cy - halfWidth;
-        g_screenVertices[0].z = g_depthFogScale / tz;
-        g_screenVertices[0].rhw = g_f_one_1 / tz;
-        g_screenVertices[0].color0 = (dword)0xFFFFFF - (TruncToDword(alpha * g_f_neg255) << 24);
-        g_screenVertices[0].color1 = 0xFF000000;
-
-        g_screenVertices[2] = g_screenVertices[0];
-        g_screenVertices[2].x = cx + halfWidth;
-        g_screenVertices[2].y = cy + halfWidth;
-        g_screenVertices[2].v = texV0 + invRows;
-        g_screenVertices[2].u = texU0 + invColumns;
-
-        float width = (float)m_screenWidth;
-        if (width > g_screenVertices[0].x && g_screenVertices[2].x >= g_f_zero && g_screenVertices[0].y < m_clipBottom
-            && g_screenVertices[2].y >= m_clipTop)
+        if (g_screenVertices[0].x < m_clipLeft)
         {
-            if (g_screenVertices[0].x < m_clipLeft)
-            {
-                float newX = m_clipLeft + g_f_half;
-                g_screenVertices[0].u = (newX - g_screenVertices[0].x) * invColumns * g_f_half / halfWidth + texU0;
-                g_screenVertices[0].x = newX;
-            }
-            if (g_screenVertices[0].y < m_clipTop)
-            {
-                float newY = m_clipTop + g_f_half;
-                g_screenVertices[0].v = (newY - g_screenVertices[0].y) * invRows * g_f_half / halfWidth + texV0;
-                g_screenVertices[0].y = newY;
-            }
+            float newX = m_clipLeft;
+            newX += g_f_half;
+            float newU = newX - g_screenVertices[0].x;
+            newU *= invColumns;
+            newU *= g_f_half;
+            newU /= halfWidth;
+            newU += texU0;
+            g_screenVertices[0].u = newU;
+            g_screenVertices[0].x = newX;
+        }
+        if (g_screenVertices[0].y < m_clipTop)
+        {
+            float newY = m_clipTop;
+            newY += g_f_half;
+            float newV = newY - g_screenVertices[0].y;
+            newV *= invRows;
+            newV *= g_f_half;
+            newV /= halfWidth;
+            newV += texV0;
+            g_screenVertices[0].v = newV;
+            g_screenVertices[0].y = newY;
+        }
 
-            for (int i = 1; i < 6; ++i)
-            {
-                if (i != 2)
-                    g_screenVertices[i] = g_screenVertices[0];
-            }
+        for (int i = 1; i < 6; ++i)
+        {
+            if (i != 2)
+                g_screenVertices[i] = g_screenVertices[0];
+        }
 
-            if (g_screenVertices[2].x > m_clipRight)
-            {
-                float uRight = texU0 + invColumns;
-                g_screenVertices[2].u =
-                    uRight - (g_screenVertices[2].x - m_clipRight + g_f_half) * invColumns * g_f_half / halfWidth;
-                g_screenVertices[2].x = m_clipRight - g_f_half;
-            }
-            if (g_screenVertices[2].y > m_clipBottom)
-            {
-                float vBottom = texV0 + invRows;
-                g_screenVertices[2].v =
-                    vBottom - (g_screenVertices[2].y - m_clipBottom + g_f_half) * invRows * g_f_half / halfWidth;
-                g_screenVertices[2].y = m_clipBottom - g_f_half;
-            }
+        if (g_screenVertices[2].x > m_clipRight)
+        {
+            float newU = g_screenVertices[2].x - m_clipRight;
+            newU += g_f_half;
+            newU *= invColumns;
+            newU *= g_f_half;
+            newU /= halfWidth;
+            g_screenVertices[2].u = texU1 - newU;
+            g_screenVertices[2].x = m_clipRight - g_f_half;
+        }
+        if (g_screenVertices[2].y > m_clipBottom)
+        {
+            float newV = g_screenVertices[2].y - m_clipBottom;
+            newV += g_f_half;
+            newV *= invRows;
+            newV *= g_f_half;
+            newV /= halfWidth;
+            g_screenVertices[2].v = texV1 - newV;
+            g_screenVertices[2].y = m_clipBottom - g_f_half;
+        }
 
-            g_screenVertices[1].x = g_screenVertices[2].x;
-            g_screenVertices[1].u = g_screenVertices[2].u;
-            g_screenVertices[4] = g_screenVertices[2];
-            g_screenVertices[5].y = g_screenVertices[2].y;
-            g_screenVertices[5].v = g_screenVertices[2].v;
+        g_screenVertices[1].x = g_screenVertices[2].x;
+        g_screenVertices[1].u = g_screenVertices[2].u;
+        g_screenVertices[4] = g_screenVertices[2];
+        g_screenVertices[5].y = g_screenVertices[2].y;
+        g_screenVertices[5].v = g_screenVertices[2].v;
 
-            float area =
-                (g_screenVertices[2].y - g_screenVertices[0].y) * (g_screenVertices[2].x - g_screenVertices[0].x)
-                - (g_screenVertices[1].y - g_screenVertices[0].y) * (g_screenVertices[2].x - g_screenVertices[0].x);
-            if (g_accumulatedArea < g_f_areaLimit || area < g_f_minTriangleArea)
-            {
-                m_statVertices += 2;
-                ViewAs<ENGINE>(this)->BindTexture(sheetLayer, 0);
-                m_device->DrawPrimitive(4, 452, g_screenVertices, 6, 28);
-                g_accumulatedArea += area;
-            }
+        float area =
+            (g_screenVertices[2].y - g_screenVertices[0].y) * (g_screenVertices[2].x - g_screenVertices[0].x)
+            - (g_screenVertices[1].y - g_screenVertices[0].y) * (g_screenVertices[2].x - g_screenVertices[0].x);
+        if (g_accumulatedArea < g_f_areaLimit)
+        {
+            m_statVertices += 2;
+            ViewAs<ENGINE>(this)->BindTexture(layer, 0);
+            m_device->DrawPrimitive(4, 452, g_screenVertices, 6, 28);
+            g_accumulatedArea += area;
+        }
+        else if (area < g_f_minTriangleArea)
+        {
+            m_statVertices += 2;
+            ViewAs<ENGINE>(this)->BindTexture(layer, 0);
+            m_device->DrawPrimitive(4, 452, g_screenVertices, 6, 28);
+            g_accumulatedArea += area;
         }
     }
 }
