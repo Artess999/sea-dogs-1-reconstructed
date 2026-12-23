@@ -261,8 +261,7 @@ Current lowest rows after the second pass:
   `CBoarding::f5` 63.81%, `CBoarding::OnActorHit` 64.75%,
   `CBOARDING_ACTOR::OnEvent` 65.95%, `CBOARDING_HOOK::ToggleSwords` 66.12%,
   `CBOARDING_CAMERA::SetAngles` 66.67%, `CBOARDING_PLAYER::CheckAction`
-  66.67%, `PLAYER::GetStat` 67.65%, `CBOARDING_HUD::SetPower` 68.53%,
-  `CBOARDING_CAMERA::UpdateOrbit` 69.09%.
+  66.67%, `PLAYER::GetStat` 67.65%, `CBOARDING_HUD::SetPower` 68.53%.
 - `CBOARDING_CAMERA::Update` 89.26%: the main block and both key branches
   match the reference after using direct `m_target` accesses (as in
   `UpdateOrbit`) and the parenthesized unary-minus y update shape. The
@@ -320,7 +319,9 @@ Current lowest rows after the second pass:
   passes it as a dword to the same-size hook method, which matches VC6's
   char-parameter codegen. Other high rows
   include `CreateLight` 100%, `LoadActions` 100%,
-  `CBOARDING_CAMERA::AddDelta` 100%, `CBOARDING_ACTOR::CBOARDING_ACTOR` 98%+,
+  `CBOARDING_CAMERA::AddDelta` 100%, `CBOARDING_CAMERA::UpdateOrbit` 100%
+  (direct `m_target` accesses keep the reference `fsin`/`fcos` pair and avoid
+  VC6 caching `cos(elevation)` across the x/y/z stores), `CBOARDING_ACTOR::CBOARDING_ACTOR` 98%+,
   `CBOARDING_ACTOR::SetActionPos`/`StopAction`/`GetCurrentActionId`/`FindAction`/
   `PlayHook` 100%, and `CBOARDING_ACTOR::GetActionPos2` ~80%.
   `CBOARDING_ACTOR::OnHit` reaches 100% with the opening attack-power read

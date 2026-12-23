@@ -303,10 +303,9 @@ void CBOARDING_CAMERA::UpdateOrbit()
 {
     if (m_locked)
         return;
-    BRD_ORBIT *target = m_target;
-    target->x = -(float)sin(target->yaw) * (float)cos(target->elevation) * m_sensitivity;
-    target->y = (float)sin(target->elevation) * m_sensitivity + 0.2f;
-    target->z = (float)cos(target->yaw) * (float)cos(target->elevation) * m_sensitivity * -0.800000012f;
+    m_target->x = -(float)sin(m_target->yaw) * (float)cos(m_target->elevation) * m_sensitivity;
+    m_target->y = (float)sin(m_target->elevation) * m_sensitivity + 0.2f;
+    m_target->z = (float)cos(m_target->yaw) * (float)cos(m_target->elevation) * m_sensitivity * -0.800000012f;
 }
 
 void CBOARDING_CAMERA::Update(float delta)
