@@ -7,15 +7,22 @@
 CBOARDING_PLAYER::CBOARDING_PLAYER(CBOARDING_HOOK *hook, PLAYER *player, CBOARDING_HUD *hud)
     : CBOARDING_ACTOR(hook, player, hud)
 {
-    m_modifierHeld = 0;
-    m_blockHighRequest = 0;
-    m_blockLowRequest = 0;
-    m_attackModifier = 0;
     m_hit4Request = 0;
     m_hit3Request = 0;
     m_hit1Request = 0;
     m_hit2Request = 0;
-    m_stepSound = g_boarding->IsFort() ? g_strStoneStepLeft : g_strWoodStepLeft;
+    m_blockHighRequest = 0;
+    m_blockLowRequest = 0;
+    m_modifierHeld = 0;
+    const char *stepSound;
+    if (g_boarding->IsFort())
+        stepSound = g_strStoneStepLeft;
+    else
+    {
+        stepSound = g_strWoodStepLeft;
+        m_stepSound = g_strWoodStepLeft;
+    }
+    m_stepSound = stepSound;
 }
 
 CBOARDING_PLAYER::~CBOARDING_PLAYER()
