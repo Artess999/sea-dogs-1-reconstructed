@@ -175,11 +175,7 @@ void CORE_ACTION::GetGoodsText(char *name, const char *key, char *out)
         return;
 
     char fileName[260];
-    if (_strcmpi(name, g_goodsItems))
-    {
-        wsprintfA(fileName, g_goodsTextFormatAlt, env->lang, name, key);
-    }
-    else
+    if (_strcmpi(name, g_goodsItemsLegacy) == 0)
     {
         wsprintfA(fileName, g_worldIdfPathFormat, name);
         if (!idf.Open(fileName))
@@ -190,18 +186,21 @@ void CORE_ACTION::GetGoodsText(char *name, const char *key, char *out)
             return;
         wsprintfA(fileName, g_goodsTextFormat, env->lang, name, desc);
     }
+    else
+    {
+        wsprintfA(fileName, g_goodsTextFormatAlt, env->lang, name, key);
+    }
     HANDLE h = CreateFileA(fileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (h != (HANDLE)-1)
     {
-        DWORD size = GetFileSize(h, 0);
-        if (size != (DWORD)-1)
+        int size = (int)GetFileSize(h, 0);
+        if (size != -1)
         {
-            DWORD nread = size;
             if (size >= 260)
-                nread = 259;
-            DWORD got = 0;
-            ReadFile(h, fileName, nread, &got, 0);
-            fileName[nread] = 0;
+                size = 259;
+            DWORD got;
+            ReadFile(h, fileName, size, &got, 0);
+            fileName[size] = 0;
             strcpy(out, fileName);
         }
         CloseHandle(h);

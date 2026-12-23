@@ -193,7 +193,6 @@ or handlers.
 | 0x10003b50 | `LCORE::~LCORE` | 67.48 | Deallocation loop/register scheduling differs |
 | 0x100090f0 | `LCORE::SetStoryLineQuest` | 68.81 | Inline `m_scripts[]` and local `fileName` frame/register roles differ |
 | 0x10008c00 | `LCORE::OpenDialogTerminal` | 68.34 | Local/call-order register shape differs |
-| 0x100037b0 | `CORE_ACTION::GetGoodsText` | 68.82 | Local buffer/format/loop register shape differs |
 
 Rows above 70% (e.g. `SetPause` 97.12,
 `LCORE::LoadSublevel` 91.00, `LCORE::LoadMain` 94.31,
