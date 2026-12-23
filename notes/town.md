@@ -956,3 +956,24 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `int TWN_BlitBackground()`. No reference TOWN DLL/REA string mentions
   `TWN_BlitBackground`; the semantic name and `surface`/`dx`/`dy` locals are
   retained.
+
+## `TWN_PATH::GetRectKey` match (2026-12-23)
+
+- REA IDA disassembly `0x1000f300` (403 bytes) confirms the reconstruction is
+  functionally identical; the 72.92% row was source-shape residue in the
+  inlined `strcat`/terminator loop and the `sscanf` locals.
+- Mirroring the exact `TWN_PATH::ReadKey`/`GetKey` loop shape (zero
+  `expanded[outCount]` inside each branch instead of after the `if`) restores
+  the reference register roles (`in` in `edx`, `expanded` base in `ebp`), and
+  dropping the `= 0` initializers from `left`/`top`/`width`/`height` removes
+  the four extra zero stores and restores the reference stack slots and
+  x87 conversion schedule.
+- `TWN_PATH::GetRectKey` is now **100% effective** (99.27% raw; the single
+  diff is the commutative operand order `[edx+ebx]` vs `[ebx+edx]` on
+  `m_value[in]`) and drops out of the method queue; re-measured TOWN
+  Accuracy/Progress **89.29% / 89.29%**, Implemented 210/210, 161/210 perfect
+  rows.
+- Naming recheck: decorated symbol `?GetRectKey@TWN_PATH@@QAEXPBD0PAHMM@Z`
+  confirms `void __thiscall TWN_PATH::GetRectKey(const char *, const char *,
+  int *, float, float)`. No reference TOWN DLL/REA string mentions `GetRectKey`;
+  the canonical name is retained.
