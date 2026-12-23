@@ -8,9 +8,9 @@
 // FUNCTION: twn_fontoms 0x10001000 SYMBOL
 // ??0TWN_FONTOMS_BASE@@QAE@XZ
 // FUNCTION: twn_fontoms 0x10001050 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAE@Z
+// ?LoadState@Entity@@UAEKK@Z
 // FUNCTION: twn_fontoms 0x10001060 SYMBOL
-// ??_GEntity@@UAEPAXI@Z
+// ??_ETWN_FONTOMS_BASE@@UAEPAXI@Z
 // FUNCTION: twn_fontoms 0x10001080 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: twn_fontoms 0x10001090 SYMBOL
@@ -20,7 +20,7 @@
 // FUNCTION: twn_fontoms 0x100010b0 SYMBOL
 // ?Init@TWN_FONTOMS_BASE@@UAEKPAX@Z
 // FUNCTION: twn_fontoms 0x100010c0 SYMBOL
-// ?ProcessMessage@TWN_FONTOMS_BASE@@UAEKPAE@Z
+// ?Execute@TWN_FONTOMS_BASE@@UAEKK@Z
 // FUNCTION: twn_fontoms 0x100010d0 SYMBOL
 // ?SetAllValues@TWN_FONTOMS_BASE@@UAEKMMMMMM@Z
 // FUNCTION: twn_fontoms 0x10001120 SYMBOL

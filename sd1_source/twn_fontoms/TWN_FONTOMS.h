@@ -4,6 +4,7 @@
 #include <windows.h>
 #include <math.h>
 #include "d_types.h"
+#include "cvector.h"
 #include "game_data.h"
 #include "idf.h"
 #include "entity.h"
@@ -29,12 +30,6 @@ union TWN_WORD_FLOAT
 
 // A three-float direction/position helper. The module uses plain CVECTOR
 // storage for its trace points and for the effect-service position argument.
-struct TWN_VECTOR
-{
-    float x;  // +0x00
-    float y;  // +0x04
-    float z;  // +0x08
-};
 
 #include "twn_idf.h"
 
@@ -145,7 +140,7 @@ public:
     byte pad_229F4[4];                          // +0x229F4 .. +0x229F7
     dword m_contextId;                          // +0x229F8
     byte pad_229FC[4];                          // +0x229FC .. +0x229FF
-    TWN_VECTOR m_tracePoints[6];                // +0x22A00 .. +0x22A47
+    CVECTOR m_tracePoints[6];                   // +0x22A00 .. +0x22A47
     byte pad_22A48[0x30];                       // +0x22A48 .. +0x22A77
     float m_traceOut[3];                        // +0x22A78 .. +0x22A83
     dword m_targetId;                           // +0x22A84

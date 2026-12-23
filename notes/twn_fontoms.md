@@ -53,8 +53,8 @@ floating constants, placed after the c_twn vtable in `.rdata`).
 `TWN_FONTOMS.h` defines the complete layouts.
 
 Folded/ICF catalogue names use our PDB survivors:
-`?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` for the folded zero-ret4
-Entity/base body (`0x10001050`), `?ProcessMessage@TWN_FONTOMS_BASE@@UAEKPAUMESSAGE@@@Z`
+`?LoadState@Entity@@UAEKK@Z` for the folded zero-ret4
+Entity body (`0x10001050`), `?Execute@TWN_FONTOMS_BASE@@UAEKK@Z`
 for the folded base Realize/ProcessMessage zero-ret4 body (`0x100010c0`),
 `?Init@Entity@@UAEKPAX@Z` (`0x10001080`), `?f4@Entity@@UAEKKK@Z`
 (`0x10001090`), `?f5@Entity@@UAEKKKK@Z` (`0x100010a0`), `??_GEntity@@UAEPAXI@Z`
@@ -65,14 +65,14 @@ C++ export name `?CreateEntity@@YAPAVEntity@@PAD@Z`.
 | ref address | size | body | catalogue symbol / row name | row |
 |---|---:|---|---|---:|
 | 0x10001000 | 69 | `TWN_FONTOMS_BASE` ctor (vptr, zero matrix/104/value, +18=1, +10=-1) | `??0TWN_FONTOMS_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | 5 | folded zero `ret 4` Entity Execute/Realize/LoadState body | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001060 | 32 | shared Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x10001050 | 5 | folded zero `ret 4` Entity Execute/Realize/LoadState body | `?LoadState@Entity@@UAEKK@Z` | 100 |
+| 0x10001060 | 32 | shared Entity scalar deleting destructor | `??_ETWN_FONTOMS_BASE@@UAEPAXI@Z` | 100 |
 | 0x10001080 | 8 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x10001090 | 5 | folded zero `ret 8` f4/CreateState | `?f4@Entity@@UAEKKK@Z` | 100 |
 | 0x100010a0 | 5 | folded zero `ret 0C` f5 | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x100010b0 | 15 | base `Init`: `m_flags=0x10; return 1` | `?Init@TWN_FONTOMS_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | 5 | folded base Realize/ProcessMessage zero `ret 4` | `?ProcessMessage@TWN_FONTOMS_BASE@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x100010d0 | 68 | base `Set6`: six dwords into +0x140 | `?Set6@TWN_FONTOMS_BASE@@UAEKMMMMMM@Z` | 100 |
+| 0x100010c0 | 5 | folded base Realize/ProcessMessage zero `ret 4` | `?Execute@TWN_FONTOMS_BASE@@UAEKK@Z` | 100 |
+| 0x100010d0 | 68 | base `SetAllValues`: six dwords into +0x140 | `?SetAllValues@TWN_FONTOMS_BASE@@UAEKMMMMMM@Z` | 100 |
 | 0x10001120 | 23 | base `SetValue`: `m_value[index]=value` | `?SetValue@TWN_FONTOMS_BASE@@UAEKKM@Z` | 100 |
 | 0x10001140 | 8 | base `f4`: `mov eax,1; ret 8` | `?f4@TWN_FONTOMS_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | 67 | `TWN_IDF` ctor | `??0TWN_IDF@@QAE@XZ` | 100 |
@@ -224,3 +224,7 @@ CRT library range).
 - Rich `LIB-DIFF` is the CRT/linker closure only: three module objects
   match `0x0b/8447`, the reference-only `0x0c1c7b` LNK entry and 3
   missing CRT product-10 objects account for the count diffs.
+
+- Vector fields and trace-point locals use the original common `CVECTOR`
+  (`COMMON_H/cvector.h`); `m_tracePoints[6]` is `CVECTOR[6]` and the
+  trace-service arguments pass `&m_tracePoints[n]`.
