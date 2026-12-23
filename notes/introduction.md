@@ -5,9 +5,9 @@ matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
 `.text` accepted == analysis (`0xc0d0`). `reccmp --nolib` reports Accuracy
-**93.56%**, Progress **93.56%**; **68 of 81** function rows are
-effective-exact (67 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
-effective 100%), the remaining 14 raw non-exact rows (13 effective non-exact)
+**93.93%**, Progress **93.93%**; **69 of 81** function rows are
+effective-exact (68 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
+effective 100%), the remaining 13 raw non-exact rows (12 effective non-exact)
 are compiler register/scheduling/FP tie-breaks (no missing statements, handlers
 or bodies).
 
@@ -15,7 +15,7 @@ or bodies).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.56%**, Progress **93.56%**, Implemented **81/81** (68 effective-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **93.93%**, Progress **93.93%**, Implemented **81/81** (69 effective-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -105,8 +105,8 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 81 module bodies are implemented and matched. The 14 raw non-exact rows
-(13 effective non-exact after `INTRO_PATH::GetString`):
+All 81 module bodies are implemented and matched. The 13 raw non-exact rows
+(12 effective non-exact after `INTRO_PATH::GetString`):
 
 - `BlendSurfaces` 25.64% - short 16-bit mask/branchless arithmetic and typed
   row-pointer/pitch register allocation differ; formula/masks/behavior match.
@@ -127,9 +127,6 @@ All 81 module bodies are implemented and matched. The 14 raw non-exact rows
   store / `rep stosd` at different spots from same field order.
 - `GetFont` 69.83% - local stack slot order and loop register allocation.
 - `LoadConfig` 93.48% - the rectA fractional math is float (`m_rectB.right -= m_rectB.left` etc. and a local `fontColor`/`textBox` pair match the frame/layout and register assignment); the remaining diff is the instruction order of the rect stack copy vs. the bottom-height subtraction and argument setup (all calls, branches, field offsets and data references match).
-- `INTRO_FONT::INTRO_FONT` 70.27% - minor instruction scheduling / register
-  allocation / stack-slot differences; all calls, branches, field offsets and
-  data references match the reference.
 - `Realize` `0x10001a00` is exact (100%): the shade write is computed inside
   the 5-face loop as `m_shade | (m_shade << 8) | (m_shade << 16)`, the
   per-line `dx` uses a `(float)` cast (VC6 folds the `(double)` round-trip),
@@ -145,6 +142,11 @@ All 81 module bodies are implemented and matched. The 14 raw non-exact rows
   casts; the right/bottom inline expressions (`scaleX * (destWidth -
   bounds.right + destLeft)` and `(destHeight - bounds.bottom + destTop) *
   scaleY`) reproduce the reference register/FPU schedule exactly.
+- `INTRO_FONT::INTRO_FONT` `0x100058b0` is exact (100%): route the API2D
+  service lookup through `m_api` after storing it
+  (`m_api->GetService(m_api->GetLayerId(), 1)`) so VC6 reloads `m_api` between
+  the two calls and drops the extra callee-saved register; all calls, branches,
+  field offsets and data references match the reference.
 - `Execute` `0x10001530` is exact (100%): `GetGameConfig()` is called only at
   the two aliasing checks (no early `gi` local), the fade uses the duplicated
   conditional expression (`1.0f - ...` / `...`) so VC6 emits `fsubr` and a

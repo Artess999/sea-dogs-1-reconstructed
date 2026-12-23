@@ -56,7 +56,7 @@ INTRO_FONT::INTRO_FONT(VAPI *api, API2D *)
     r.right = 5;
     r.bottom = 5;
     m_api = api;
-    m_api2d = (API2D *)api->GetService(api->GetLayerId(), 1);
+    m_api2d = (API2D *)m_api->GetService(m_api->GetLayerId(), 1);
     if (m_api && m_api2d)
     {
         m_path = new INTRO_PATH(g_strFontsIni, g_strResourceIni, g_emptyLang);
