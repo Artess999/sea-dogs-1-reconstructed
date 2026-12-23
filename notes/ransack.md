@@ -1133,3 +1133,41 @@ Accuracy **91.00%**, Progress **91.00%**, Implemented **196 / 196**,
 148/196 exact function rows, vtables 10/10 100%, datacmp 710 variables /
 0 issues, `verexp` empty; `method_queue.py refresh` drops the row from the
 queue.
+
+## RansackParseFormatEx functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x10003970` (1225 bytes) and the reconstructed source are
+functionally identical: reject a null output, clear the 0x174-byte format
+descriptor and set its default colour, load the layout key (return 0 when
+empty), parse `font` (including the scale-flag fallback), `txt` (measure and
+set the rect), `dx`/`dy` scaling, the `xo`/`yo`/`xl`/`yl`/`xr`/`yr` alignment
+tokens and flags, `rgb` colour, `rgbfont` font-average colour, then parse
+`rawX`/`rawY`, scale and offset the stored x/y, apply the centring/right/bottom
+adjustments to the final offsets, offset the rect, optionally draw the text,
+and clear the font average. The row is now **100.00%** (was 75.25%).
+
+The remaining differences were the same source-shape, x87 and stack-slot
+details as the sibling `TWN_ParseFormatEx` fix:
+
+- `red`/`green`/`blue` are block-local to the `rgb:` branch and the `rgbfont:`
+  branch parses directly into `g_ransackFont->m_avgR/m_avgG/m_avgB`, matching
+  the reference stack-slot packing and direct field stores.
+- The scaling expressions use float arithmetic (`dxValue * scaleX`,
+  `dyValue * scaleY`, `(offsetX + rawX) * scaleX`, `finalX -
+  formatDesc->rect.right * 0.5f`) without `(double)` promotions, matching the
+  reference `fild`/`fmul`/`fsubp` and `fstp st(0)` sequence.
+- `formatDesc->rect.top = 0;` precedes `rect.left = 0;`, and `finalX`/`finalY`
+  are copied from the stored `formatDesc->x/y`.
+
+Naming recheck: the canonical decorated symbol
+`?RansackParseFormatEx@@YIHPBD0HPAXHHHH@Z` confirms
+`int __fastcall (const char *, const char *, int, void *, int, int, int, int)`.
+No reference RANSACK DLL string contains `RansackParseFormatEx` or its
+parameter/local names; the semantic names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1562a bytes on both sides`; reccmp reports
+`RansackParseFormatEx (0x10003970) is 100.00% similar to the original`,
+Accuracy **91.13%**, Progress **91.13%**, Implemented **196 / 196**, datacmp
+710 variables / 0 issues, vtables 10/10 100%, `verexp` empty;
+`method_queue.py refresh` drops the row from the queue.
