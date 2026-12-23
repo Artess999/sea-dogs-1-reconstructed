@@ -302,24 +302,21 @@ const char *RansackPath::GetKeyInto(const char *app, const char *key, char *sour
     expanded[0] = 0;
     if (m_value)
     {
-        unsigned int in = 0;
-        if (strlen(m_value) != (unsigned int)-1)
+        char *value = m_value;
+        for (unsigned int in = 0; in < strlen(m_value) + 1; ++in)
         {
-            do
+            char ch = value[in];
+            if (ch == '$')
             {
-                char ch = m_value[in];
-                if (ch == '$')
-                {
-                    strcat(expanded, m_language);
-                    outCount = (unsigned int)strlen(expanded);
-                }
-                else
-                {
-                    expanded[outCount++] = ch;
-                }
+                strcat(expanded, m_language);
+                outCount = (unsigned int)strlen(expanded);
                 expanded[outCount] = 0;
-                ++in;
-            } while (in < strlen(m_value) + 1);
+            }
+            else
+            {
+                expanded[outCount++] = ch;
+                expanded[outCount] = 0;
+            }
         }
         strcpy(m_value, expanded);
     }

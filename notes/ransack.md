@@ -1340,3 +1340,45 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 196**, 151/196 raw perfect function rows, datacmp 710 variables / 0 issues,
 vtables 10/10 100%, `verexp` empty; `method_queue.py refresh` drops the row
 from the queue.
+
+## RansackPath::GetKeyInto functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x1000C250` (343 bytes) and the reconstructed source are
+functionally identical: read the INI value into `m_value` with
+`GetPrivateProfileStringA(app, key, g_getKeyDefault, m_value, 0x1000, m_dir)`,
+run `ResolveTemplate(m_value)` and `ResolveApp(app, m_value)`, expand each `$`
+in `m_value` into the local `expanded` buffer by appending `m_language`
+(updating `outCount` with `strlen(expanded)`) or copying the ordinary
+character, terminate the expanded string in both branches, copy `expanded`
+back to `m_value` with `strcpy`, then unescape literal `\n` sequences from
+`m_value` into `source` and return `ResolveTemplate(source)`. The row is now
+**100.00%** (was 71.04%).
+
+The remaining differences were source-shape details matching the 100% `GetKey`
+sibling:
+
+- Replace the `do`/`while` plus `strlen(m_value) != (unsigned int)-1` guard
+  with `for (unsigned int in = 0; in < strlen(m_value) + 1; ++in)`, which
+  reproduces the reference `dec ecx; mov [esp+0x14], edx; inc ecx; je` guard
+  and the per-iteration spill/reload of `in` around the inlined `strcat`.
+- Use the local alias `char *value = m_value;` for `value[in]`, producing the
+  reference `mov al, [edx+ebx]` SIB encoding and the matching inlined `strcpy`
+  register choice (`eax` count instead of `edx`).
+- Keep `expanded[outCount] = 0;` in both the `$` branch and the character
+  branch; this reproduces the duplicated branch stores and lets the compiler
+  keep `this` spilled as in the reference (rather than the shared tail store
+  that also added a reload block).
+
+Naming recheck: the canonical decorated symbol
+`?GetKeyInto@RansackPath@@QAEPBDPBD0PAD@Z` confirms
+`const char *__thiscall (const char *, const char *, char *)`. No reference
+RANSACK DLL ASCII or UTF-16 string contains `GetKeyInto` or `RansackPath`; the
+only `source` bytes are inside lowercase `resource\...` path literals. The
+semantic `app`/`key`/`source` parameter names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK --skip-build`
+reports `.text 0x1562a bytes on both sides`; reccmp reports
+`RansackPath::GetKeyInto (0x1000c250) is 100.00% similar to the original`,
+Accuracy **91.78%**, Progress **91.78%**, Implemented **196 / 196**, 152/196
+raw perfect function rows, datacmp 710 variables / 0 issues, vtables 10/10
+100%, `verexp` empty; `method_queue.py refresh` drops the row from the queue.
