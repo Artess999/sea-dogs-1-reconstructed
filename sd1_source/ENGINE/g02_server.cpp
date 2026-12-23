@@ -168,15 +168,10 @@ int SERVER::HardwareRestart()
 
         for (int i = 0; i < m_coreCount; ++i)
         {
-            LAYER *core = m_cores[i];
-            if (core)
+            if (m_cores[i])
             {
-                core->Reset();
-                core = m_cores[i];
-                if (core)
-                {
-                    delete core;
-                }
+                m_cores[i]->Reset();
+                delete m_cores[i];
                 m_cores[i] = 0;
             }
         }
@@ -209,65 +204,53 @@ int SERVER::HardwareRestart()
         lpContext->EnumerateDisplayDevices(&g_consoleLines[0][0]);
         MoveWindow(m_hwnd, 0, 0, m_config.windowWidth, m_config.windowHeight, 1);
 
-        int flags = (int)m_config.windowMode | (4 * (int)m_config.antialiasMode);
-        const char *error = lpContext->SetDisplayMode((int)m_config.ddrawDevice, (int)m_config.windowWidth,
-                                                      (int)m_config.windowHeight, 16, flags, m_hwnd);
+        m_config.bpp = 16;
+        const char *error =
+            lpContext->SetDisplayMode((int)m_config.ddrawDevice, (int)m_config.windowWidth, (int)m_config.windowHeight,
+                                      16, (int)m_config.windowMode | (4 * (int)m_config.antialiasMode), m_hwnd);
         if (error)
         {
-            lpContext = &g_engineContext;
-            if (lpContext->m_modeCounter > 1)
-            {
-                m_config.ddrawDevice = 0;
-                for (;;)
-                {
-                    if (m_config.ddrawDevice >= lpContext->m_modeCounter)
-                        break;
-                    flags = (int)m_config.windowMode | (4 * (int)m_config.antialiasMode);
-                    m_config.bpp = 16;
-                    error = lpContext->SetDisplayMode((int)m_config.ddrawDevice, (int)m_config.windowWidth,
-                                                      (int)m_config.windowHeight, 16, flags, m_hwnd);
-                    if (!error)
-                        break;
-                    lpContext = &g_engineContext;
-                    ++lpContext->m_modeCounter;
-                }
-                if (error)
-                {
-                    ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
-                    MessageBoxA(lpContext->m_hwnd, error, g_strDxInitCaption, 0);
-                }
-            }
-            else
+            if (lpContext->m_modeCounter <= 1)
             {
                 ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
                 MessageBoxA(lpContext->m_hwnd, error, g_strDxInitTitle, 0);
+                return 0;
             }
-            return 0;
+
+            m_config.ddrawDevice = 0;
+            while ((int)m_config.ddrawDevice < lpContext->m_modeCounter)
+            {
+                m_config.bpp = 16;
+                error = lpContext->SetDisplayMode((int)m_config.ddrawDevice, (int)m_config.windowWidth,
+                                                  (int)m_config.windowHeight, 16,
+                                                  (int)m_config.windowMode | (4 * (int)m_config.antialiasMode), m_hwnd);
+                if (!error)
+                    break;
+                ++lpContext->m_modeCounter;
+            }
+            if (error)
+            {
+                ViewAs<EngineRenderDevice>(lpContext)->ShutdownDirect3D();
+                MessageBoxA(lpContext->m_hwnd, error, g_strDxInitCaption, 0);
+                return 0;
+            }
         }
 
         ViewAs<FontTextureCache>(&g_dataTable)->SetDevice(lpContext->m_device);
         g_renderCache.ResetColors();
-        ViewAs<SERVER>(this)->SetupCursor(2, 0);
+        SetupCursor(2, 0);
 
-        lpContext = &g_engineContext;
         m_cursorCenter.x = lpContext->m_width / 2;
         m_cursorCenter.y = lpContext->m_height / 2;
-        m_cursorSaved.x = m_cursorCenter.x;
-        m_cursorPos.x = m_cursorCenter.x;
-        m_cursorPos.y = m_cursorCenter.y;
-        m_cursorSaved.y = m_cursorCenter.y;
+        m_cursorSaved = m_cursorCenter;
+        m_cursorPos = m_cursorCenter;
         SetCursorPos(m_cursorPos.x, m_cursorSaved.y);
 
         m_overrideDelta = 0;
         m_exitCode = 0;
         strcpy(m_coreName, m_config.moduleName);
         int module = LoadModule(m_coreName);
-        if (module < 0)
-        {
-            m_state = 1;
-            m_frameActive = 1;
-        }
-        else
+        if (module >= 0)
         {
             m_coreModule = ViewAs<ENGINE_ENTITY>(m_modules[module].createProc(0));
             if (m_coreModule)
@@ -278,15 +261,18 @@ int SERVER::HardwareRestart()
                 m_coreModule->m.m_active = 1;
             }
         }
+        else
+        {
+            m_state = 1;
+            m_frameActive = 1;
+        }
 
         lpContext->SetClipScaleB(0x43800000u);
         m_api.m_texture = g_geometryCache.LoadFile(g_strCursorClf, -1);
         m_api.m_flags = 18;
         m_api.m_boundsRadius =
             ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds((int)m_api.m_texture, &m_api.m_boundsA0, &m_api.m_boundsB0);
-        m_api.m_unk_128 = 0;
-        m_api.m_unk_12C = 0;
-        m_api.m_unk_130 = 0;
+        memset(&m_api.m_unk_128, 0, 12);
         m_api.m_cameraPosZ = 2.0f;
         m_api.m_cameraPosX = -0.2f;
         m_api.m_cameraPosY = 0.2f;
