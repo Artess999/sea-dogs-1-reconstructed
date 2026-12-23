@@ -20,9 +20,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 81.73% / Progress 81.73%**
-  - **64 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14e3a` bytes on
+  - **Accuracy 82.17% / Progress 82.17%**
+  - **66 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14e1a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -198,7 +198,7 @@ or handlers.
 
 Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 72.92, `LCORE::LoadSublevel` 73.22,
-`AddChild` 75.00, `FindChildSlot` 76.92, `LoadInterface` 84.67,
+`FindChildSlot` 76.92, `LoadInterface` 84.67,
 `CORE_DIALOG::Load` 84.80,
 `LCORE::Init` 95.18,
 `SaveAuto` 98.00,
@@ -772,3 +772,25 @@ assignment before `m_logEnabled = 0` reproduces that sequence exactly
 Naming recheck: the canonical decorated symbol `??0CORE_ACTION@@QAE@XZ`
 confirms the `__thiscall` constructor and member names come from `CORE.h`;
 no reference string mentions the constructor.
+
+## CORE_PLAYER::AddChild functional identity and naming recheck (2026-12-23)
+
+REA/reccmp at `0x1000E2D0` (0xAF bytes) confirms the body: null `child`
+returns 3; scan `m_children[1..7]` (`+0x130`) from slot 1 and return 2 when
+the loop exhausts; otherwise capture `oldParent = child->m_parent`
+(`+0x128`), store `m_children[slot] = child`, detach `child` from `oldParent`
+when non-null by scanning `oldParent->m_children[1..7]` for it, shifting the
+remaining entries down and clearing `oldParent->m_children[7]` (`+0x148`),
+then write `child->m_parent = m_children[0]` and return 0. The reference
+compiles as one body with the `oldParent->RemoveChild(child)` helper inlined
+(the ignored return still yields the two return-0 tails and the
+`jz` oldParent-null path into the found tail). Expressing the body that way
+with the outer slot scan as the reference's `while (slot < 8)`/found
+`if (!m_children[slot])` block reproduces the reference byte-for-byte
+instruction sequence, including the deferred `push edi` at the found block
+(100.00%; `CORE_PLAYER::AddChild`, 0x1000E2D0; CORE Accuracy 81.95 ->
+82.17, 66 / 114 rows at 1.0, `datacmp` 462 MATCH / 0 issues, `verexp` empty).
+Naming recheck: the canonical decorated symbol
+`?AddChild@CORE_PLAYER@@QAEHPAV1@@Z` confirms `int __thiscall
+CORE_PLAYER::AddChild(CORE_PLAYER *)`; no reference DLL/trace string
+mentions `AddChild`, so the semantic parameter name `child` is kept.

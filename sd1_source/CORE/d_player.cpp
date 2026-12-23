@@ -169,28 +169,20 @@ int CORE_PLAYER::AddChild(CORE_PLAYER *child)
     if (!child)
         return 3;
     int slot = 1;
-    while (slot < 8 && m_children[slot])
-        ++slot;
-    if (slot >= 8)
-        return 2;
-    CORE_PLAYER *oldParent = child->m_parent;
-    m_children[slot] = child;
-    if (oldParent)
+    while (slot < 8)
     {
-        int idx = 1;
-        while (idx < 8 && oldParent->m_children[idx] != child)
-            ++idx;
-        if (idx >= 8)
+        if (!m_children[slot])
         {
+            CORE_PLAYER *oldParent = child->m_parent;
+            m_children[slot] = child;
+            if (oldParent)
+                oldParent->RemoveChild(child);
             child->m_parent = m_children[0];
             return 0;
         }
-        for (; idx < 7; ++idx)
-            oldParent->m_children[idx] = oldParent->m_children[idx + 1];
-        oldParent->m_children[7] = 0;
+        ++slot;
     }
-    child->m_parent = m_children[0];
-    return 0;
+    return 2;
 }
 
 int CORE_PLAYER::RemoveChild(CORE_PLAYER *child)
