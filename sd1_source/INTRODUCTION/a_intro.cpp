@@ -376,16 +376,18 @@ dword INTRODUCTION::ProcessMessage(LPBYTE pData)
     if (!pData)
         return 0;
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-    if (head.type == 14)
+    if (head.type != 14)
+    {
+        if (head.type == 23)
+        {
+            m_dispatch->Send_Message(0x205, 5, 0, g_strSll_2, strlen(g_strMain_4) + 1, (dword)g_strMain_3, 2, 600);
+            m_api->SetupCursor(2, 0);
+        }
+    }
+    else
     {
         MESSAGE_EDIT *editMessage = (MESSAGE_EDIT *)pData;
         memcpy(m_recordName, editMessage->text, editMessage->length);
-    }
-    else if (head.type == 23)
-    {
-        m_dispatch->Send_Message(0x205, 5, 0, g_strSll_2, strlen(g_strMain_4) + 1, (dword)g_strMain_3, 2, 600);
-        m_api->SetupCursor(2, 0);
-        return 1;
     }
     return 1;
 }

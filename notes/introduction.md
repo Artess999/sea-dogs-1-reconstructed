@@ -5,9 +5,9 @@ matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
 `.text` accepted == analysis (`0xc0b0`). `reccmp --nolib` reports Accuracy
-**94.68%**, Progress **94.68%**; **71 of 81** function rows are
-effective-exact (70 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
-effective 100%), the remaining 11 raw non-exact rows (10 effective non-exact)
+**95.10%**, Progress **95.10%**; **72 of 81** function rows are
+effective-exact (71 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
+effective 100%), the remaining 10 raw non-exact rows (9 effective non-exact)
 are compiler register/scheduling/FP tie-breaks (no missing statements, handlers
 or bodies).
 
@@ -15,7 +15,7 @@ or bodies).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.68%**, Progress **94.68%**, Implemented **81/81** (71 effective-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **95.10%**, Progress **95.10%**, Implemented **81/81** (72 effective-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -105,8 +105,8 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 81 module bodies are implemented and matched. The 11 raw non-exact rows
-(10 effective non-exact after `INTRO_PATH::GetString`):
+All 81 module bodies are implemented and matched. The 10 raw non-exact rows
+(9 effective non-exact after `INTRO_PATH::GetString`):
 
 - `BlendSurfaces` 25.64% - short 16-bit mask/branchless arithmetic and typed
   row-pointer/pitch register allocation differ; formula/masks/behavior match.
@@ -121,8 +121,16 @@ All 81 module bodies are implemented and matched. The 11 raw non-exact rows
 - `ClipRects` 48.85% - x87 spill order/register choice.
 - `ResolveAt` 56.57%, `ResolveIni` 61.54% - stack buffer slot layout and key
   extraction loop register allocation.
-- `ProcessMessage(unsigned char *)` 66.18% - equal logic with `je/jne`
-  branch layout and shrink-wrapping around type 14/23.
+- `ProcessMessage(unsigned char *)` `0x10002170` is exact (100%): remove the
+  redundant inner `return 1;` from the type-23 arm so VC6 shrink-wraps the
+  `push esi`/`push edi` saves after the null-check return and shares the
+  default/type-14 epilogue; write the dispatch as
+  `if (head.type != 14) { if (head.type == 23) ... } else ...` so the
+  reference emits `cmp 14; je type14` with the type-23 arm as fall-through,
+  the type-14 block out of line, and `mov edx, ecx` for its saved length.
+  Naming rechecked: the reference symbol is
+  `?ProcessMessage@INTRODUCTION@@UAEKPAE@Z`; no reference string names
+  `ProcessMessage` or `pData`.
 - `INTRO_ELEMENT::INTRO_ELEMENT` `0x100041c0` is exact (100%): the source order
   matches the sibling `CControl` constructors (`MAP`/`STATUS`/`TOWN`): zeros
   for `m_dragAccum`, `m_flags`, `m_state`, then `m_id = -1`, `m_userData = 0`,
