@@ -182,13 +182,12 @@ BOOL CMainMap::TryBuntInSea()
     {
         if (g_player->m_reputationScore < -0x23)
             g_player->m_reputationScore = -0x23;
-        int rep = g_player->m_reputationScore;
-        if (rep < -0x1E)
+        if (g_player->m_reputationScore < -0x1E)
         {
-            int limit = (-rep - 0x1E) * 6;
+            int limit = (abs(g_player->m_reputationScore) - 0x1E) * 6;
             if (limit != 0)
             {
-                if ((int)(rand() % limit) == limit / 2)
+                if ((int)(rand() % limit) == (limit >> 1))
                 {
                     m_pendingMessage = 0xC;
                     return 1;

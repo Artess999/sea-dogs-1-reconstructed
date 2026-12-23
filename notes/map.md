@@ -673,3 +673,26 @@ parameter names exist and all locals use semantic names. Measured after a full
 rebuild: `.text 0x192aa bytes on both sides`; reccmp `--nolib` Accuracy
 82.42%, Progress 81.59%, Implemented 197/199; `datacmp` 697 variables, 0
 issues; `verexp` empty; annotations lint clean.
+
+## CMainMap::TryBuntInSea functional identity and naming recheck (2026-12-23)
+
+REA IDA/Ghidra at `0x10008B50` (`0x10008B50..0x10008BEF`, 160 bytes plus the
+SEH funclets at `0x10008BF0..0x10008C3C`) confirms the complete body: clamp
+`g_player->m_reputationScore` (`+0x3D8`) to `-0x23`; if it is below `-0x1E`,
+compute `limit = (abs(score) - 0x1E) * 6`; when `limit != 0`, return 1 and set
+`m_pendingMessage = 0xC` only when `rand() % limit == (limit >> 1)`, otherwise
+return 0; both catch blocks log `g_logTryBuntInSea` and rethrow. The 76.11% row
+kept the clamped score in an extra local (frame `0x18` vs reference `0x14`),
+formed `-score - 0x1E` (`mov eax, 0xffffffe2; sub eax, ecx`) instead of the
+reference `abs()` sequence (`cdq / xor / sub / sub 0x1e`), and used signed
+`limit / 2` (extra `cdq / sub / sar`) instead of arithmetic `limit >> 1`
+(`sar esi, 1`). Reading `g_player->m_reputationScore` directly, using `abs()`
+and `limit >> 1` reproduces the reference instruction stream exactly; the row
+is now 100.00% (empty diff) and the method left the queue. Naming recheck: the
+canonical decorated symbol `?TryBuntInSea@CMainMap@@QAEHXZ` confirms
+`BOOL __thiscall CMainMap::TryBuntInSea(void)`, and the reference trace string
+`g_logTryBuntInSea` reads `"void CMainMap::TryBuntInSea()"`; no parameter
+names exist, so the existing declaration and semantic locals are kept.
+Measured after a full rebuild: `.text 0x192aa bytes on both sides`; reccmp
+`--nolib` Accuracy 82.66%, Progress 81.83%, Implemented 197/199; `datacmp` 697
+variables, 0 issues; `verexp` empty.
