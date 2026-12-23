@@ -106,10 +106,10 @@ long EXPLOSION::Realize(dword, long)
 
     for (particleIndex = 19; particleIndex >= 0; --particleIndex)
     {
-        EXPLOSION_PARTICLE *particle = &m_particle[particleIndex];
-
-        if (particle->ratio < 1.0f)
+        if (m_particle[particleIndex].ratio < 1.0f)
         {
+            const VEC3_UNION &velocity = m_particle[particleIndex].vel;
+            VEC3_UNION normalizedVelocity;
             VEC3_UNION position;
             float weight;
             long animationFrame;
@@ -118,28 +118,33 @@ long EXPLOSION::Realize(dword, long)
             float speed;
             float scale;
 
-            animationFrame = (long)(particle->ratio * 8.0f);
+            animationFrame = (long)(m_particle[particleIndex].ratio * 8.0f);
 
-            if (particle->ratio < 0.5f)
-                weight = 1.0f - particle->ratio * 2.0f;
+            if (m_particle[particleIndex].ratio < 0.5f)
+                weight = 1.0f - m_particle[particleIndex].ratio * 2.0f;
             else
-                weight = (particle->ratio - 0.5f) * 2.0f;
+                weight = (m_particle[particleIndex].ratio - 0.5f) * 2.0f;
 
-            elapsedTime = (float)particle->counter * 0.001f;
+            elapsedTime = (float)m_particle[particleIndex].counter * 0.001f;
 
-            speed = EXPLOSION_LENGTH(particle->vel) * elapsedTime - elapsedTime * elapsedTime * 0.0005f;
+            speed = EXPLOSION_LENGTH(velocity) * elapsedTime - elapsedTime * elapsedTime * 0.0005f;
 
-            velocityLength = EXPLOSION_LENGTH(particle->vel);
+            velocityLength = EXPLOSION_LENGTH(velocity);
 
-            position.x = particle->vel.x / velocityLength * speed;
-            position.y = particle->vel.y / velocityLength * speed;
-            position.z = particle->vel.z / velocityLength * speed;
-            particle->pos = position;
+            normalizedVelocity.x = velocity.x / velocityLength;
+            normalizedVelocity.y = velocity.y / velocityLength;
+            normalizedVelocity.z = velocity.z / velocityLength;
 
-            scale = (1.0f - particle->ratio) * 0.15f;
+            position.x = normalizedVelocity.x * speed;
+            position.y = normalizedVelocity.y * speed;
+            position.z = normalizedVelocity.z * speed;
+            m_particle[particleIndex].pos = position;
 
-            m_service->DrawGridSprite(particle->pos.x + m_origin.x, particle->pos.y + m_origin.y,
-                                      particle->pos.z + m_origin.z, scale, m_handle, weight, 4, 4, animationFrame);
+            scale = (1.0f - m_particle[particleIndex].ratio) * 0.15f;
+
+            m_service->DrawGridSprite(
+                m_particle[particleIndex].pos.x + m_origin.x, m_particle[particleIndex].pos.y + m_origin.y,
+                m_particle[particleIndex].pos.z + m_origin.z, scale, m_handle, weight, 4, 4, animationFrame);
         }
     }
 

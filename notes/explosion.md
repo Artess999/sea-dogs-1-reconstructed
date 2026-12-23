@@ -1,30 +1,30 @@
 # EXPLOSION - first round record
 
-Status: **IN PROGRESS** (2026-12-13). 10 module functions, all implemented,
-Accuracy **92.79%**, Progress **92.79%**, Implemented 10/10. `datacmp` 2 variables
+Status: **IN PROGRESS** (2026-12-23). 10 module functions, all implemented,
+Accuracy **95.04%**, Progress **95.04%**, Implemented 10/10. `datacmp` 2 variables
 / 0 issues; `verexp` empty; both vtables 100; Rich set identical including counts
 (`COMPILER-MATCH`). `.rdata` `0x87f`, `.data` `0xd20` and `.reloc` `0x57c` equal
-the reference; `.text` `0x46e2` now equals the reference (the four open rows
-below are scheduling/layout). Structure audit: `gap-unexplained` 0, 0 strong structure-only starts, no
+the reference; our `.text` is `0x46f2` against the reference `0x46e2` (`Init`
+is still 640 B against 620; the four open rows are scheduling/layout).
+Structure audit: `gap-unexplained` 0, 0 strong structure-only starts, no
 `code`/`unclassified` span inside the module range `0x10001000 .. 0x1000164f`.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.79%**, Progress **92.79%**, Implemented 10/10 |
+| `reccmp --nolib` | Accuracy **95.04%**, Progress **95.04%**, Implemented 10/10 |
 | `datacmp --all` | 2 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
-| `.text` | `0x46e2` on both sides |
+| `.text` | reference `0x46e2`, ours `0x46f2` (Realize body 472 B) |
 | `.rdata` / `.data` / `.reloc` | identical (`0x87f` / `0xd20` / `0x57c`) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (38 / 1 / 40 / 3 / 1 / 10 / 3) |
 
 Rows at 100: the factory, every Entity stub including the deleting destructor,
-and both tables. The target row carries `/Ow`; earlier it raised `f4`
-62.75 -> 77.50 and Accuracy 91.31 -> 92.79, and brought `.text` to the
-reference size. Current report open rows: `Init` 75.36, `Realize` 77.50,
-`ProcessMessage` 75.00, `Execute` 96.61 (effective 100.00*).
+and both tables. The target row carries `/Ow`. Current report open rows:
+`Init` 75.36, `Realize` 98.14, `ProcessMessage` 75.00, `Execute` 96.61
+(effective 100.00*).
 
 ## Inventory
 
@@ -42,7 +42,7 @@ first body, the TOUCH shape). IDA 120 / Ghidra 103, crosscheck ok (18 IDA-only).
 | 0x10001050 | `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` | 100 |
 | 0x10001060 | deleting destructor | catalogued `??_EEXPLOSION@@UAEPAXI@Z` | 100 |
 | 0x10001080 | `Init` (620 B) | `?Init@EXPLOSION@@UAEKPAX@Z` | 0.7536 |
-| 0x100012f0 | `Realize` (472 B) | `?Realize@EXPLOSION@@UAEJKJ@Z` | 0.7750 |
+| 0x100012f0 | `Realize` (472 B) | `?Realize@EXPLOSION@@UAEJKJ@Z` | 0.9814 |
 | 0x100014d0 | `ProcessMessage` (197 B) | `?ProcessMessage@EXPLOSION@@UAEKPAUMESSAGE@@@Z` | 0.7500 |
 | 0x100015a0 | `Execute` (168 B) | `?Execute@EXPLOSION@@UAEKK@Z` | 0.9661 |
 
@@ -81,24 +81,30 @@ match ... with symbol").
   `pos.z = cos1*cos2*radius`; `vel = pos * 1.1f` (written through a struct
   local, which is what produces the reference's temp-then-copy stores);
   `limit = 2500 + (int)((float)((rand()-0x3FFF) * 700) * (1/32767))`.
-- **`f4`** sets four device states (`0x1B,1`, `0x13,5`, `0x14,4`, `0x0E,0`),
+- **`Realize`** sets four device states (`0x1B,1`, `0x13,5`, `0x14,4`, `0x0E,0`),
   walks the particles backwards and for `ratio < 1.0f` computes
   `frame = (int)(ratio*8.0f)`,
   `weight = ratio < 0.5f ? 1.0f - 2*ratio : (ratio-0.5f)*2`,
   `t = counter * 0.001f`, `len = |vel|`, `speed = len*t - t*t*0.0005f`, a
   **second** `|vel|` for the normalization, `pos = vel/len * speed` (again
   through a struct local), `scale = (1-ratio)*0.15f`, then
-  `v11(pos.x+m_84, pos.y+m_88, pos.z+m_8C, scale, m_handle, weight, 4, 4, frame)`.
-  The two lengths come from an **inlined helper taking the vector by `const`
-  reference** (`EXPLOSION_LENGTH`): VC6 inlines it twice and does *not* merge the
-  two `fsqrt`s, which is the reference's shape. One `sqrt(...)` expression
-  written twice is merged into a single `fsqrt` (probe TU confirmed), and passing
-  the vector by value instead copies it to the stack first.
+  `DrawGridSprite(pos.x+m_84, pos.y+m_88, pos.z+m_8C, scale, m_handle, weight,
+  4, 4, frame)`. The two lengths come from an **inlined helper taking the vector
+  by `const` reference** (`EXPLOSION_LENGTH`): VC6 inlines it twice and does
+  *not* merge the two `fsqrt`s, which is the reference's shape. One `sqrt(...)`
+  expression written twice is merged into a single `fsqrt` (probe TU confirmed),
+  and passing the vector by value instead copies it to the stack first. The
+  accepted form unpacks `z,y,x` into three locals in the helper, keeps
+  `normalizedVelocity` and `position` as `VEC3_UNION` locals, aliases
+  `m_particle[particleIndex].vel` through a `const` reference, and indexes
+  `m_particle[particleIndex]` directly: this reproduces the `this+0x374` anchor,
+  the `fild qword` counter, the x/y normalization spills and the fill-then-copy
+  particle stores instruction for instruction.
 - **`ProcessMessage`** returns 0 on a null message; for `head.type == 0x0E` it
   copies the payload struct at `+0x14` into the origin, copies the payload
   struct at `+0x24` into a local, adds 10% of it per axis, then calls
   `SERVICE::v01("eboom", &m_origin, 0)` on the second service.
-- **`Realize`** subtracts the delta from `+0xA0`, walks the particles backwards
+- **`Execute`** subtracts the delta from `+0xA0`, walks the particles backwards
   and for `ratio < 1.0f` does `counter += delta`,
   `ratio = (float)counter / limit`, `if (ratio < 1.0) ++alive;`; when nothing is
   alive and the budget went negative it calls the cdecl api slot `0xB4` with
@@ -117,13 +123,18 @@ match ... with symbol").
   uses 8 (it keeps `a1`/`a2` and copies `c3` into its own slot instead of
   reusing `a2`'s). The instruction multiset is the same; the stores and the
   `fild`of the rand results sit in a different schedule.
-- `f4` 0.7750: 448 bytes against 472. The two `fsqrt` blocks now match the
-  reference instruction for instruction (the inlined length helper); what is
-  left is that our allocator spills `t` to the frame instead of holding it in
-  `ST(1)` across the first `sqrt`, anchors the particle pointer on `pos.y`
-  rather than `vel.z`, and emits the three `pos` stores in the divisions' order
-  instead of the reference's fill-then-copy. Writing the two lengths into two
-  plain variables did not defeat the CSE; the helper did.
+- `Realize` 0.9814 (0.7750 -> 0.9814): 472 bytes, the complete reference
+  instruction multiset and operands. The two `fsqrt` blocks, anchor `this+0x374`,
+  normalization spills and fill-then-copy particle stores now match exactly.
+  The only difference is a three-instruction C2 scheduler placement in the tail:
+  the reference emits `mov [ecx+8],ebp; mov ecx,[edi+0x37c]; mov
+  edx,[edi+0x10]; mov ebp,[ecx]` before `fstp st(0); fld 1.0; fsub [esi-0x18]`,
+  while ours places `fstp st(0); fld 1.0` before the first two moves and `fsub`
+  before the last two. All instructions and operands are present and identical;
+  only the independent integer-chain/x87-chain order differs. Direct indexing
+  raised the row from 97.52 (local particle pointer) to 98.14; further clean
+  source orders/aliases and `/G3`-`/G6` did not remove the residual scheduler
+  swap.
 - `ProcessMessage` 0.7500: 208 bytes against 197. The payload pointers are
   materialized differently (`lea esi,[edx+0x14]` + `add edx,0x24` against the
   reference's `lea edx,[eax+0x14]; mov esi,edx; add edx,0x10`), and the null

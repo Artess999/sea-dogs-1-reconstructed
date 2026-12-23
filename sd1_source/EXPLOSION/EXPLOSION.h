@@ -23,7 +23,10 @@
 // single one.
 inline float EXPLOSION_LENGTH(const VEC3_UNION &v)
 {
-    return (float)sqrt(v.x * v.x + v.y * v.y + v.z * v.z);
+    float z = v.z;
+    float y = v.y;
+    float x = v.x;
+    return (float)sqrt(x * x + y * y + z * z);
 }
 
 // One particle (0x24 bytes): the life limit/counter, the ratio the draw and
