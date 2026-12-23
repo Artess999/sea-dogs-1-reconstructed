@@ -66,7 +66,7 @@ The 0x158 base prefix is the same shape as the FIRE1/FIRE2/MODEL family:
 +0x014  m_14 / +0x018 m_18 (ctor 1) / +0x020 m_20 / +0x034 m_34
 +0x084  m_84[0x40], zeroed by the ctor
 +0x104  m_104[3], zeroed by the ctor
-+0x110  VEC3_UNION m_110 / +0x11C VEC3_UNION m_11C / +0x128 m_128[3]
++0x110  CVECTOR m_110 / +0x11C CVECTOR m_11C / +0x128 m_128[3]
 +0x134  float m_134       v19 return value
 +0x140  m_pos[3] / +0x14C m_dir[3], the Set6/SetValue block zeroed by the ctor
 ```
@@ -83,7 +83,7 @@ The 0x158 base prefix is the same shape as the FIRE1/FIRE2/MODEL family:
 ```
 
 `ITEM_NODE` is the engine node resolved from `m_164` by `VAPI::v40`: target
-dword at `+0x04`, the two `VEC3_UNION` blocks at `+0x110`/`+0x11C` and the
+dword at `+0x04`, the two `CVECTOR` blocks at `+0x110`/`+0x11C` and the
 3-dword position block at `+0x140`.
 
 ## Interface slots
@@ -127,7 +127,7 @@ dword at `+0x04`, the two `VEC3_UNION` blocks at `+0x110`/`+0x11C` and the
   `m_handle = m_api->v06(1, names[m_158])` and returns 1 on `-1`; then calls
   `m_api->v81(m_id, node->m_04)`, sets `m_flags |= 0x802`, stores
   `m_134 = (float)m_service->v19(m_handle, &m_11C, &m_110)` and assigns the
-  `VEC3_UNION` blocks `m_11C`/`m_110` to the node (the struct assignment is what
+  `CVECTOR` blocks `m_11C`/`m_110` to the node (the struct assignment is what
   reproduces the reference's 3-dword copies and the 8-byte spill slot). For
   type `0x15` payload dwords 0/1 are two destination pointers that receive
   `m_158` and `m_15C`. All non-null paths return 1.
@@ -169,3 +169,7 @@ structure-only starts, 1 outside-IDA start (CRT, not game code).
 `0x10001000..0x100014bb`; all unexplained spans and the single outside-IDA
 start are in the CRT range. All 16 module bodies carry markers on their real
 starts.
+
+- The node/base bound and position/direction blocks use the original common
+  `CVECTOR` (`COMMON_H/cvector.h`); GetBounds receives `.v` pointers and
+  SetValue indexes `v[3]`. The closed target stays at 100.00%.

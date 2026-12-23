@@ -2,7 +2,7 @@
 #define _ITEM_H_
 
 #include "d_types.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -23,8 +23,8 @@ struct ITEM_NODE
     char pad_000[0x04];    // +0x00 .. +0x03
     dword m_id;            // +0x04
     char pad_008[0x108];   // +0x08 .. +0x10F
-    VEC3_UNION m_boundsA;  // +0x110 .. +0x11B
-    VEC3_UNION m_boundsB;  // +0x11C .. +0x127
+    CVECTOR m_boundsA;     // +0x110 .. +0x11B
+    CVECTOR m_boundsB;     // +0x11C .. +0x127
     char pad_128[0x18];    // +0x128 .. +0x13F
     dword m_position[3];   // +0x140 .. +0x14B
 };
@@ -59,14 +59,14 @@ public:
     char unk_0C0[4];       // +0x0C0 .. +0x0C3
     char pad_0C4[0x40];    // +0x0C4 .. +0x103
     dword unk_104[3];      // +0x104 .. +0x10F
-    VEC3_UNION m_boundsA;  // +0x110 .. +0x11B
-    VEC3_UNION m_boundsB;  // +0x11C .. +0x127
+    CVECTOR m_boundsA;     // +0x110 .. +0x11B
+    CVECTOR m_boundsB;     // +0x11C .. +0x127
     float unk_128[3];      // +0x128 .. +0x133
     float m_radius;        // +0x134
     dword unk_138;         // +0x138
     dword unk_13C;         // +0x13C
-    VEC3_UNION m_pos;      // +0x140 .. +0x14B
-    VEC3_UNION m_dir;      // +0x14C .. +0x157
+    CVECTOR m_pos;         // +0x140 .. +0x14B
+    CVECTOR m_dir;         // +0x14C .. +0x157
 };
 
 class ITEM : public ITEM_BASE

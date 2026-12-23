@@ -76,8 +76,7 @@ dword ITEM::ProcessMessage(LPBYTE pData)
             m_api->LinkEntity(m_id, node->m_id);
             m_flags |= 0x802;
 
-            m_radius = m_service->GetBounds(reinterpret_cast<const float &>(m_handle), PointerBitsToFloat(m_boundsB.f),
-                                            PointerBitsToFloat(m_boundsA.f));
+            m_radius = m_service->GetBounds(m_handle, m_boundsB.v, m_boundsA.v);
 
             node->m_boundsB = m_boundsB;
             node->m_boundsA = m_boundsA;

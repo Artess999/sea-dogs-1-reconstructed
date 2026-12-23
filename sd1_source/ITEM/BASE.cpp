@@ -33,7 +33,7 @@ dword ITEM_BASE::SetAllValues(float posX, float posY, float posZ, float dirX, fl
 
 dword ITEM_BASE::SetValue(dword index, float value)
 {
-    m_pos.f[index] = value;
+    m_pos.v[index] = value;
     return 1;
 }
 
