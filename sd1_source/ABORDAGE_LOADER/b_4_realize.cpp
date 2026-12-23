@@ -11,8 +11,8 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
 
     m_world.service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
     m_world.service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-    m_world.service->SetRenderState(RENDER_STATE_SRCBLEND, 1);
-    m_world.service->SetRenderState(RENDER_STATE_DESTBLEND, 3);
+    m_world.service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ZERO);
+    m_world.service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCCOLOR);
 
     for (int faceIndex = 0; faceIndex < 5; ++faceIndex)
     {

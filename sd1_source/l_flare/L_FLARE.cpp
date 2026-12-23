@@ -152,8 +152,8 @@ long L_FLARE::Realize(dword, long)
             color.z = record->b * m_alpha;
 
             m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-            m_renderer->SetRenderState(RENDER_STATE_SRCBLEND, 2);
-            m_renderer->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+            m_renderer->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
+            m_renderer->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
             m_renderer->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
 
             long colorR = (long)color.x;

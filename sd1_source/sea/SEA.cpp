@@ -980,16 +980,16 @@ long SEA::Realize(dword, long viewIndex)
     }
 
     m_meshBlockCount = m_blockCount;
-    m_service->SetRenderState(22, 1);
-    m_service->SetRenderState(21, 2);
-    m_service->SetRenderState(27, 1);
-    m_service->SetRenderState(15, 0);
-    m_service->SetRenderState(19, 2);
-    m_service->SetRenderState(20, 6);
-    m_service->SetRenderState(28, 1);
+    m_service->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
+    m_service->SetRenderState(RENDER_STATE_TEXTUREMAPBLEND, RENDER_TBLEND_MODULATE);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+    m_service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
+    m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_INVSRCALPHA);
+    m_service->SetRenderState(RENDER_STATE_FOGENABLE, 1);
     m_service->DrawMesh((dword)&unk_38180);
-    m_service->SetRenderState(27, 0);
-    m_service->SetRenderState(22, 3);
+    m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+    m_service->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_CCW);
     return 1;
 }
 

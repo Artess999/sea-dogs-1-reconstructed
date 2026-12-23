@@ -429,7 +429,8 @@ void CBOARDING_ACTOR::OnEvent(int type, int id, char flag)
             if (flag & 1)
                 return;
 
-            if (id == 0x66 || id == 0x67 || id == 0x82 || (id >= 0x6D && id <= 0x70))
+            if (id == BRD_ACTION_HIT_1 || id == BRD_ACTION_HIT_3 || id == BRD_ACTION_TO_ATTACK_POS
+                || (id >= BRD_ACTION_BLOCK_2 && id <= BRD_ACTION_BLOCK_4))
             {
                 g_boarding->OnInvoke((void *)m_stepSound);
             }
@@ -438,17 +439,17 @@ void CBOARDING_ACTOR::OnEvent(int type, int id, char flag)
             {
                 if (rand() & 1)
                 {
-                    StartAction(0x3D, 0.0f, 1.0f, 0);
+                    StartAction(BRD_ACTION_PAUSE_1, 0.0f, 1.0f, 0);
                     return;
                 }
                 else if (rand() & 7)
                 {
-                    StartAction(0x3E, 0.0f, 1.0f, 0);
+                    StartAction(BRD_ACTION_PAUSE_2, 0.0f, 1.0f, 0);
                     return;
                 }
                 else
                 {
-                    StartAction(0x3F, 0.0f, 1.0f, 0);
+                    StartAction(BRD_ACTION_PAUSE_3, 0.0f, 1.0f, 0);
                     return;
                 }
             }
@@ -457,16 +458,16 @@ void CBOARDING_ACTOR::OnEvent(int type, int id, char flag)
                 if (!m_deathStarted)
                 {
                     m_deathStarted = 1;
-                    int deathId = (rand() & 1) ? 0x29 : 0x2A;
+                    int deathId = (rand() & 1) ? BRD_ACTION_DEATH_1 : BRD_ACTION_DEATH_2;
                     StartAction(deathId, 0.0f, 1.0f, 0);
                     g_boarding->OnInvoke((void *)g_strDeath);
-                    ratio = deathId == 0x29 ? 0.800000012f : 0.699999988f;
+                    ratio = deathId == BRD_ACTION_DEATH_1 ? 0.800000012f : 0.699999988f;
                     SetActionPos(ratio);
                 }
-                if (id >= 0x29 && id <= 0x2A && m_opponent)
+                if (id >= BRD_ACTION_DEATH_1 && id <= BRD_ACTION_DEATH_2 && m_opponent)
                 {
                     m_opponent->m_dying = 1;
-                    m_opponent->StartAction(0x82, 0.0f, 0.400000006f, 6);
+                    m_opponent->StartAction(BRD_ACTION_TO_ATTACK_POS, 0.0f, 0.400000006f, 6);
                 }
             }
             return;
@@ -474,18 +475,18 @@ void CBOARDING_ACTOR::OnEvent(int type, int id, char flag)
         case 6:
             switch (id)
             {
-                case 0x82:
+                case BRD_ACTION_TO_ATTACK_POS:
                     if (m_actionFlags & 2)
                         g_boarding->OnActorSide(0, this);
                     else
                         g_boarding->OnActorSide(1, this);
                     return;
-                case 0x66:
-                case 0x67:
+                case BRD_ACTION_HIT_1:
+                case BRD_ACTION_HIT_3:
                     g_boarding->OnInvoke((void *)m_stepSound);
                     // fall through
-                case 0x65:
-                case 0x68:
+                case BRD_ACTION_HIT_2:
+                case BRD_ACTION_HIT_4:
                 {
                     if (m_opponent)
                     {
@@ -497,7 +498,7 @@ void CBOARDING_ACTOR::OnEvent(int type, int id, char flag)
                             m_opponent->OnHit(1);
                             return;
                         }
-                        if (m_opponent->GetCurrentActionId() < 0x65)
+                        if (m_opponent->GetCurrentActionId() < BRD_ACTION_HIT_2)
                             m_opponent->StartAction(id + 4, 0.0f, 0.699999988f, 8);
                         m_opponent->OnHit(0);
                         g_boarding->OnInvoke((void *)g_strPain);
@@ -512,11 +513,11 @@ void CBOARDING_ACTOR::OnEvent(int type, int id, char flag)
             break;
 
         case 7:
-            if (id >= 0x6D && id <= 0x70)
+            if (id >= BRD_ACTION_BLOCK_2 && id <= BRD_ACTION_BLOCK_4)
                 g_boarding->OnInvoke((void *)m_stepSound);
-            if (id >= 0x65 && id <= 0x6C)
+            if (id >= BRD_ACTION_HIT_2 && id <= BRD_ACTION_TURN_RIGHT_ATTACK_4)
                 g_boarding->OnInvoke((void *)g_strFinch);
-            if (id >= 0x29 && id <= 0x2A)
+            if (id >= BRD_ACTION_DEATH_1 && id <= BRD_ACTION_DEATH_2)
                 g_boarding->OnInvoke((void *)g_strBfall);
             return;
     }

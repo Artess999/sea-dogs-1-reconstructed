@@ -152,7 +152,7 @@ void WATER_TRAIL_CORE::Render(SERVICE *renderer, float alpha, float *color)
     int count = 0;
     for (int i = 0; i < 128; ++i)
         m_points[i].Append(m_vertices, &count, alpha, color);
-    renderer->SetRenderState(19, 2);
-    renderer->SetRenderState(20, 2);
+    renderer->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
+    renderer->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
     renderer->DrawSpriteQuads(0, (dword)g_frothTexture, 1, 1, (dword)count, (dword)m_vertices);
 }

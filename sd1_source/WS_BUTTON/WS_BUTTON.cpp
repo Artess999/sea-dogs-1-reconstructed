@@ -220,7 +220,7 @@ long WS_BUTTON::Realize(dword a, long b)
         box.bottom = (float)g_widget->fontHeight + box.top + 1.0f;
 
         dword state = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&old);
-        m_service->SetRenderState(RENDER_STATE_ZFUNC, 8);
+        m_service->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);
 
         WS_BOX faces;
         SetBox(box, &faces);

@@ -33,7 +33,7 @@ void CBOARDING_PLAYER::Update(float delta)
 {
     if (m_stopped)
         return;
-    if (GetCurrentActionId() >= 0x65)
+    if (GetCurrentActionId() >= BRD_ACTION_HIT_2)
         return;
 
     if (m_blockLowRequest)
@@ -41,11 +41,12 @@ void CBOARDING_PLAYER::Update(float delta)
         m_blockLowRequest = 0;
         if (m_opponent)
         {
-            int blockIndex = m_opponent->GetCurrentActionId() - 0x65;
-            if (m_opponent->GetCurrentActionId() < 0x65 || m_opponent->GetCurrentActionId() > 0x6C)
+            int blockIndex = m_opponent->GetCurrentActionId() - BRD_ACTION_HIT_2;
+            if (m_opponent->GetCurrentActionId() < BRD_ACTION_HIT_2
+                || m_opponent->GetCurrentActionId() > BRD_ACTION_TURN_RIGHT_ATTACK_4)
                 blockIndex = rand();
             blockIndex &= 1;
-            StartAction(blockIndex + 0x6D, 0.0f, 1.0f, 0);
+            StartAction(blockIndex + BRD_ACTION_BLOCK_2, 0.0f, 1.0f, 0);
             SetActionPos(0.400000006f);
             return;
         }
@@ -56,11 +57,12 @@ void CBOARDING_PLAYER::Update(float delta)
         m_blockHighRequest = 0;
         if (m_opponent)
         {
-            int blockIndex = m_opponent->GetCurrentActionId() - 0x65;
-            if (m_opponent->GetCurrentActionId() < 0x65 || m_opponent->GetCurrentActionId() > 0x6C)
+            int blockIndex = m_opponent->GetCurrentActionId() - BRD_ACTION_HIT_2;
+            if (m_opponent->GetCurrentActionId() < BRD_ACTION_HIT_2
+                || m_opponent->GetCurrentActionId() > BRD_ACTION_TURN_RIGHT_ATTACK_4)
                 blockIndex = rand();
             blockIndex = (blockIndex & 1) | 2;
-            StartAction(blockIndex + 0x6D, 0.0f, 1.0f, 0);
+            StartAction(blockIndex + BRD_ACTION_BLOCK_2, 0.0f, 1.0f, 0);
             SetActionPos(0.400000006f);
             return;
         }
@@ -68,7 +70,7 @@ void CBOARDING_PLAYER::Update(float delta)
 
     if (m_hit2Request)
     {
-        if (CheckAction(0x65))
+        if (CheckAction(BRD_ACTION_HIT_2))
         {
             m_hit4Request = 0;
             m_hit3Request = 0;
@@ -80,7 +82,7 @@ void CBOARDING_PLAYER::Update(float delta)
 
     if (m_hit1Request)
     {
-        if (CheckAction(0x66))
+        if (CheckAction(BRD_ACTION_HIT_1))
         {
             m_hit4Request = 0;
             m_hit3Request = 0;
@@ -92,7 +94,7 @@ void CBOARDING_PLAYER::Update(float delta)
 
     if (m_hit3Request)
     {
-        if (CheckAction(0x67))
+        if (CheckAction(BRD_ACTION_HIT_3))
         {
             m_hit4Request = 0;
             m_hit3Request = 0;
@@ -104,7 +106,7 @@ void CBOARDING_PLAYER::Update(float delta)
 
     if (m_hit4Request)
     {
-        if (CheckAction(0x68))
+        if (CheckAction(BRD_ACTION_HIT_4))
         {
             m_hit4Request = 0;
             m_hit3Request = 0;
@@ -119,7 +121,9 @@ byte CBOARDING_PLAYER::CheckAction(int id)
 {
     if (!m_attackModifier)
     {
-        if (m_opponent && (m_opponent->GetCurrentActionId() < 0x65 || m_opponent->GetCurrentActionId() > 0x6C))
+        if (m_opponent
+            && (m_opponent->GetCurrentActionId() < BRD_ACTION_HIT_2
+                || m_opponent->GetCurrentActionId() > BRD_ACTION_TURN_RIGHT_ATTACK_4))
         {
             StartAction(id, 0.0f, 0.5f, 4);
             return 1;
@@ -139,7 +143,7 @@ void CBOARDING_PLAYER::OnKeyDown(int key)
     if (g_blockKey == 0)
     {
         canStart = true;
-        if (GetCurrentActionId() >= 0x65)
+        if (GetCurrentActionId() >= BRD_ACTION_HIT_2)
         {
             float pos = GetActionPos();
             float duration = GetActionDuration();
@@ -199,15 +203,15 @@ void CBOARDING_PLAYER::OnKeyDown(int key)
             break;
         case 28:
             m_blockLowRequest = 1;
-            if (g_attackKey == 0 && GetCurrentActionId() < 0x65)
+            if (g_attackKey == 0 && GetCurrentActionId() < BRD_ACTION_HIT_2)
             {
                 if (m_opponent)
                 {
-                    int blockIndex = m_opponent->GetCurrentActionId() - 0x65;
+                    int blockIndex = m_opponent->GetCurrentActionId() - BRD_ACTION_HIT_2;
                     int opponentActionId = m_opponent->GetCurrentActionId();
-                    if (opponentActionId < 0x65 || opponentActionId > 0x6C)
+                    if (opponentActionId < BRD_ACTION_HIT_2 || opponentActionId > BRD_ACTION_TURN_RIGHT_ATTACK_4)
                         blockIndex = rand();
-                    StartAction((blockIndex & 1) + 0x6D, 0.0f, 1.0f, 0);
+                    StartAction((blockIndex & 1) + BRD_ACTION_BLOCK_2, 0.0f, 1.0f, 0);
                     SetActionPos(0.400000006f);
                 }
                 g_attackKey = 1;
@@ -215,15 +219,15 @@ void CBOARDING_PLAYER::OnKeyDown(int key)
             break;
         case 29:
             m_blockHighRequest = 1;
-            if (g_attackKey == 0 && GetCurrentActionId() < 0x65)
+            if (g_attackKey == 0 && GetCurrentActionId() < BRD_ACTION_HIT_2)
             {
                 if (m_opponent)
                 {
-                    int blockIndex = m_opponent->GetCurrentActionId() - 0x65;
+                    int blockIndex = m_opponent->GetCurrentActionId() - BRD_ACTION_HIT_2;
                     int opponentActionId = m_opponent->GetCurrentActionId();
-                    if (opponentActionId < 0x65 || opponentActionId > 0x6C)
+                    if (opponentActionId < BRD_ACTION_HIT_2 || opponentActionId > BRD_ACTION_TURN_RIGHT_ATTACK_4)
                         blockIndex = rand();
-                    StartAction((blockIndex & 1 | 2) + 0x6D, 0.0f, 1.0f, 0);
+                    StartAction((blockIndex & 1 | 2) + BRD_ACTION_BLOCK_2, 0.0f, 1.0f, 0);
                     SetActionPos(0.400000006f);
                 }
                 g_attackKey = 1;

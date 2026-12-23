@@ -203,10 +203,10 @@ long TACTIC::Realize(dword, long)
     dword state17Set = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&savedState17);
     dword state1BSet = m_service->GetRenderState(RENDER_STATE_ALPHABLENDENABLE, (dword)&savedState1B);
 
-    m_service->SetRenderState(RENDER_STATE_ZFUNC, 8);
+    m_service->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-    m_service->SetRenderState(RENDER_STATE_SRCBLEND, 2);
-    m_service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+    m_service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
+    m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
 
     TEXTURED_FACE windFaces[5];
     float cornerYOffsets[4] = {0.0f, 1.0f, 1.0f, 0.0f};
@@ -256,14 +256,14 @@ long TACTIC::Realize(dword, long)
             m_sectors[sectorIndex].a = ((m_screen[sectorIndex].a - 0.5f) * g_mapScale) / mapFactor + 0.5f;
             m_sectors[sectorIndex].b = ((m_screen[sectorIndex].b - 0.5f) * g_mapScale) / mapFactor + 0.5f;
         }
-        m_service->SetRenderState(3, 3);
+        m_service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_CLAMP);
         TEXTURED_FACE *sector = m_sectors;
         for (int drawIndex = 0; drawIndex < 64; ++drawIndex)
         {
             m_service->DrawProjectedTriangles((dword)sector, m_mapTexture);
             sector += 3;
         }
-        m_service->SetRenderState(3, 1);
+        m_service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_WRAP);
     }
 
     DrawShips();

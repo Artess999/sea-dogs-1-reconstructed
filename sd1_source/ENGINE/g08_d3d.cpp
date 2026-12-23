@@ -279,31 +279,31 @@ const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int 
 
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ZENABLE, 1);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ZWRITEENABLE, 1);
-    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ZFUNC, 7);
-    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_SHADEMODE, 2);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ZFUNC, D3DCMP_GREATEREQUAL);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_SHADEMODE, D3DSHADE_GOURAUD);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_DITHERENABLE, 1);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_TEXTUREPERSPECTIVE, 1);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_TEXTUREMIN, filter);
-    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_TEXTUREMAG, 2);
-    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_FILLMODE, 3);
-    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_CULLMODE, 1);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_TEXTUREMAG, D3DFILTER_LINEAR);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_FILLMODE, D3DFILL_SOLID);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_CULLMODE, D3DCULL_NONE);
 
     if ((m_flags & 4) != 0)
     {
-        if (m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ANTIALIAS, 2) != 0)
-            m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ANTIALIAS, 1);
+        if (m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ANTIALIAS, D3DANTIALIAS_SORTINDEPENDENT) != 0)
+            m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ANTIALIAS, D3DANTIALIAS_SORTDEPENDENT);
     }
     else
     {
-        m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ANTIALIAS, 0);
+        m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ANTIALIAS, D3DANTIALIAS_NONE);
     }
 
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ALPHABLENDENABLE, 0);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ALPHATESTENABLE, 0);
-    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_TEXTUREMAPBLEND, 2);
-    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_SRCBLEND, 5);
-    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_DESTBLEND, 6);
-    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ALPHAFUNC, 3);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_TEXTUREMAPBLEND, D3DTBLEND_MODULATE);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ALPHAFUNC, D3DCMP_EQUAL);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ALPHAREF, 0);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_FOGENABLE, 1);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_FOGCOLOR, 0xFFFFFF);
@@ -312,14 +312,14 @@ const char *ENGINE::SetDisplayMode(int adapterIndex, int width, int height, int 
     for (int stage = 0; stage < 8; ++stage)
     {
         m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_TEXCOORDINDEX, 0);
-        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_COLORARG1, 2);
-        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_COLORARG2, 1);
-        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_COLOROP, 1);
-        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_MAGFILTER, 2);
-        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_MINFILTER, 2);
-        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_MIPFILTER, 3);
+        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_COLORARG2, D3DTA_CURRENT);
+        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_COLOROP, D3DTOP_DISABLE);
+        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_MAGFILTER, D3DTFG_LINEAR);
+        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_MINFILTER, D3DTFN_LINEAR);
+        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_MIPFILTER, D3DTFP_LINEAR);
     }
-    m_device->lpVtbl->SetTextureStageState(m_device, 0, D3DTSS_COLOROP, 4);
+    m_device->lpVtbl->SetTextureStageState(m_device, 0, D3DTSS_COLOROP, D3DTOP_MODULATE);
     m_device->lpVtbl->SetTextureStageState(m_device, 1, D3DTSS_TEXCOORDINDEX, 1);
 
     memset(g_alphaRamp, 0xFF, 0x10000);
@@ -571,31 +571,31 @@ char *EngineRenderDevice::ResetDirect3D(int width, int height)
 
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ZENABLE, 1);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ZWRITEENABLE, 1);
-    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ZFUNC, 7);
-    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_SHADEMODE, 2);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ZFUNC, D3DCMP_GREATEREQUAL);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_SHADEMODE, D3DSHADE_GOURAUD);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_DITHERENABLE, 1);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_TEXTUREPERSPECTIVE, 1);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_TEXTUREMIN, filter);
-    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_TEXTUREMAG, 2);
-    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_FILLMODE, 3);
-    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_CULLMODE, 1);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_TEXTUREMAG, D3DFILTER_LINEAR);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_FILLMODE, D3DFILL_SOLID);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_CULLMODE, D3DCULL_NONE);
 
     if ((m_flags & 4) != 0)
     {
-        if (m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ANTIALIAS, 2) != 0)
-            m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ANTIALIAS, 1);
+        if (m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ANTIALIAS, D3DANTIALIAS_SORTINDEPENDENT) != 0)
+            m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ANTIALIAS, D3DANTIALIAS_SORTDEPENDENT);
     }
     else
     {
-        m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ANTIALIAS, 0);
+        m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ANTIALIAS, D3DANTIALIAS_NONE);
     }
 
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ALPHABLENDENABLE, 0);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ALPHATESTENABLE, 0);
-    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_TEXTUREMAPBLEND, 2);
-    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_SRCBLEND, 5);
-    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_DESTBLEND, 6);
-    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ALPHAFUNC, 3);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_TEXTUREMAPBLEND, D3DTBLEND_MODULATE);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_SRCBLEND, D3DBLEND_SRCALPHA);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_DESTBLEND, D3DBLEND_INVSRCALPHA);
+    m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ALPHAFUNC, D3DCMP_EQUAL);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_ALPHAREF, 0);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_FOGENABLE, 1);
     m_device->lpVtbl->SetRenderState(m_device, D3DRENDERSTATE_FOGCOLOR, 0xFFFFFF);
@@ -604,14 +604,14 @@ char *EngineRenderDevice::ResetDirect3D(int width, int height)
     for (int stage = 0; stage < 8; ++stage)
     {
         m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_TEXCOORDINDEX, 0);
-        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_COLORARG1, 2);
-        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_COLORARG2, 1);
-        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_COLOROP, 1);
-        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_MAGFILTER, 2);
-        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_MINFILTER, 2);
-        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_MIPFILTER, 3);
+        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_COLORARG2, D3DTA_CURRENT);
+        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_COLOROP, D3DTOP_DISABLE);
+        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_MAGFILTER, D3DTFG_LINEAR);
+        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_MINFILTER, D3DTFN_LINEAR);
+        m_device->lpVtbl->SetTextureStageState(m_device, stage, D3DTSS_MIPFILTER, D3DTFP_LINEAR);
     }
-    m_device->lpVtbl->SetTextureStageState(m_device, 0, D3DTSS_COLOROP, 4);
+    m_device->lpVtbl->SetTextureStageState(m_device, 0, D3DTSS_COLOROP, D3DTOP_MODULATE);
     m_device->lpVtbl->SetTextureStageState(m_device, 1, D3DTSS_TEXCOORDINDEX, 1);
 
     hr = m_primarySurface->lpVtbl->QueryInterface(m_primarySurface, g_guidDirectDrawGammaControl, (void **)&m_gamma);

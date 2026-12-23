@@ -70,8 +70,8 @@ void EXPLOSION_X_MANAGER::Render(SERVICE *service)
 {
     service->ApplyTransform((dword)m_matrix);
     service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-    service->SetRenderState(RENDER_STATE_SRCBLEND, 0x0A);
-    service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+    service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_INVDESTCOLOR);
+    service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
     service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
     for (int i = 0; i < m_capacity; ++i)
     {

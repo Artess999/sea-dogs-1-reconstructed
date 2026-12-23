@@ -167,12 +167,12 @@ dword INTRODUCTION::Execute(dword delta)
             m_api->SetupCursor(2, 0);
             m_dispatch->Send_Command(0xBBE, 5, 0, 0);
             if ((((GAME_INFO *)m_api->GetGameConfig())->m_aliasing & 1) != 0)
-                m_renderApi->SetRenderState(2, 2);
+                m_renderApi->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
         }
         if (m_state == 1)
         {
             if ((((GAME_INFO *)m_api->GetGameConfig())->m_aliasing & 1) != 0)
-                m_renderApi->SetRenderState(2, 0);
+                m_renderApi->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_NONE);
             m_api->SetupCursor(2, 0);
             int sumR = 0;
             int sumG = 0;
@@ -234,8 +234,8 @@ long INTRODUCTION::Realize(dword delta, long viewIndex)
     {
         m_renderApi->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
         m_renderApi->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-        m_renderApi->SetRenderState(RENDER_STATE_SRCBLEND, 1);
-        m_renderApi->SetRenderState(RENDER_STATE_DESTBLEND, 3);
+        m_renderApi->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ZERO);
+        m_renderApi->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCCOLOR);
         for (int i = 0; i < 5; ++i)
             m_faces[i].color = m_shade | (m_shade << 8) | (m_shade << 16);
         m_renderApi->DrawProjectedTriangles((dword)&m_faces[0], m_texture);

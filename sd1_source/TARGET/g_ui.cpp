@@ -83,7 +83,7 @@ long TARGET::Realize(dword delta, long viewIndex)
             glassLevel = 4;
     }
 
-    m_service->SetRenderState(7, 0);
+    m_service->SetRenderState(RENDER_STATE_ZENABLE, 0);
 
     m_panelTimer -= (int)delta;
     if (m_panelTimer <= 0)
@@ -92,7 +92,7 @@ long TARGET::Realize(dword delta, long viewIndex)
     {
         dword previousState;
         int stateWasSet = (int)m_service->GetRenderState(RENDER_STATE_TEXTUREMAG, (dword)&previousState);
-        m_service->SetRenderState(RENDER_STATE_TEXTUREMAG, 1);
+        m_service->SetRenderState(RENDER_STATE_TEXTUREMAG, RENDER_FILTER_NEAREST);
         m_leftPanel.Draw();
         m_rightPanel.Draw();
         m_centerPanel.Draw();
@@ -144,15 +144,15 @@ long TARGET::Realize(dword delta, long viewIndex)
 
         m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
         m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-        m_service->SetRenderState(RENDER_STATE_SRCBLEND, 1);
-        m_service->SetRenderState(RENDER_STATE_DESTBLEND, 3);
-        m_service->SetRenderState(3, 3);
+        m_service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ZERO);
+        m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCCOLOR);
+        m_service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_CLAMP);
 
         for (int faceIndex = 0; faceIndex < 4; ++faceIndex)
             m_service->DrawProjectedTriangles((dword)&Default.m_faces[faceIndex * 4], g_textureFill);
 
         m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
-        m_service->SetRenderState(3, 1);
+        m_service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_WRAP);
 
         int size[2];
         m_api->GetScreenSize(size);
@@ -313,6 +313,6 @@ long TARGET::Realize(dword delta, long viewIndex)
         }
     }
 
-    m_service->SetRenderState(7, 1);
+    m_service->SetRenderState(RENDER_STATE_ZENABLE, 1);
     return 0;
 }

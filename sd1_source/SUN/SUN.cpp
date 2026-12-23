@@ -205,8 +205,8 @@ long SUN::Realize(dword, long viewIndex)
                                       lightYC * 99999.0f, lightXC * 99999.0f);
     }
 
-    m_renderer->SetRenderState(RENDER_STATE_SRCBLEND, 0x0A);
-    m_renderer->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+    m_renderer->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_INVDESTCOLOR);
+    m_renderer->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
     m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
 
     int sunShade = 128 - (int)(lightYC * -25499744.0f / m_sunSize);
@@ -347,8 +347,8 @@ long SUN::Realize(dword, long viewIndex)
         m_renderer->DrawClippedPolygon((dword)m_textureMoon, (dword)&billboardFaces[0], 0);
     }
 
-    m_renderer->SetRenderState(RENDER_STATE_SRCBLEND, 2);
-    m_renderer->SetRenderState(RENDER_STATE_DESTBLEND, 1);
+    m_renderer->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
+    m_renderer->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ZERO);
     m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
 
     long day = (long)floor(m_time * -0.041666668f);

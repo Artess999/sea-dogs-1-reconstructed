@@ -337,7 +337,7 @@ void CBOARDING_CAMERA::Update(float delta)
     {
         m_elevationDelta = 0.0f;
         m_yawDelta = 0.0f;
-        if (GetAsyncKeyState(1) < 0)
+        if (GetAsyncKeyState(VK_LBUTTON) < 0)
         {
             float elevationAngle = m_target->elevation;
             float yawCos = (float)cos(m_target->yaw);
@@ -345,7 +345,7 @@ void CBOARDING_CAMERA::Update(float delta)
             m_target->y = (-(float)sin(elevationAngle)) * 0.1f + m_target->y;
             m_target->z = (float)cos(elevationAngle) * yawCos * 0.1f + m_target->z;
         }
-        if (GetAsyncKeyState(2) < 0)
+        if (GetAsyncKeyState(VK_RBUTTON) < 0)
         {
             float elevationAngle = m_target->elevation;
             float yawCos = (float)cos(m_target->yaw);

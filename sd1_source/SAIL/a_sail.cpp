@@ -670,7 +670,7 @@ long SAIL::Realize(dword delta, long viewIndex)
         m_advanceRequested = 0;
         m_context = (void *)&m_cloth->m_next;
     }
-    m_renderService->SetRenderState(RENDER_STATE_CULLMODE, 1);
+    m_renderService->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
     m_renderService->SetRenderState(RENDER_STATE_FOGENABLE, 1);
     if (m_cloth)
         m_renderService->RenderCoreItem(m_id);
@@ -688,7 +688,7 @@ long SAIL::Realize(dword delta, long viewIndex)
     }
     if (m_cloth)
         m_context = (void *)&m_cloth->m_active;
-    m_renderService->SetRenderState(RENDER_STATE_CULLMODE, 3);
+    m_renderService->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_CCW);
     return 1;
 }
 

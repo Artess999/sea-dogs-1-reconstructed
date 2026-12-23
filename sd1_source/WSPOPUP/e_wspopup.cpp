@@ -145,9 +145,9 @@ void WSPOPUP::Draw()
     RECT panelRect = m_panelRect;
     OffsetRect(&panelRect, 0, (long)m_scrollY);
 
-    m_service->SetRenderState(RENDER_STATE_ZFUNC, 8);
+    m_service->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);
     m_panel.SetRect(&panelRect);
-    m_service->SetRenderState(RENDER_STATE_ZFUNC, 7);
+    m_service->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_GREATEREQUAL);
 
     m_api->SetCurrentFontPage((dword)m_font);
     m_api->SetFontCacheClipRect(&cameraView->left);

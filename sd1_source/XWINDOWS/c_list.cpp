@@ -177,7 +177,7 @@ void WS_LIST::Draw()
 
             dword old;
             dword state = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&old);
-            m_service->SetRenderState(RENDER_STATE_ZFUNC, 8);
+            m_service->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);
 
             m_service->DrawProjectedTriangles((dword)&m_faceSelected[0], m_texGray);
             m_service->DrawProjectedTriangles((dword)&m_faceSelected[3], m_texGray);
@@ -189,7 +189,7 @@ void WS_LIST::Draw()
         {
             dword old;
             dword state = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&old);
-            m_service->SetRenderState(RENDER_STATE_ZFUNC, 8);
+            m_service->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);
 
             m_service->DrawProjectedTriangles((dword)&m_faceNormal[0], m_texNormal);
             m_service->DrawProjectedTriangles((dword)&m_faceNormal[3], m_texNormal);
@@ -670,7 +670,7 @@ void WS_LIST::DrawArrows()
 {
     dword old;
     dword state = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&old);
-    m_service->SetRenderState(RENDER_STATE_ZFUNC, 8);
+    m_service->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);
 
     if (m_first > 0)
     {

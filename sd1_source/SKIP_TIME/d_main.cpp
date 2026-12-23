@@ -457,7 +457,7 @@ dword SKIP_TIME::Execute(dword)
 
             GAME_INFO *gameInfo = (GAME_INFO *)m_world.api->GetGameConfig();
             if ((gameInfo->m_aliasing & 1) != 0)
-                m_world.m_renderService->SetRenderState(2, 2);
+                m_world.m_renderService->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
 
             m_world.api->Send_Message(2030, m_world.navigatorId, 0, g_navigationResetLl, m_world.navigatorEvent == 0,
                                       900);
@@ -524,8 +524,8 @@ long SKIP_TIME::Realize(dword, long eventId)
     {
         m_world.m_renderService->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
         m_world.m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-        m_world.m_renderService->SetRenderState(RENDER_STATE_SRCBLEND, 1);
-        m_world.m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, 3);
+        m_world.m_renderService->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ZERO);
+        m_world.m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCCOLOR);
 
         for (int faceIndex = 0; faceIndex < 5; ++faceIndex)
         {

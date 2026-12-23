@@ -637,8 +637,8 @@ long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
             stateHistory[i + 4] = (int)m_renderService->GetRenderState(renderStateIndices[i], (dword)&stateHistory[i]);
             m_renderService->SetRenderState(renderStateIndices[i], stateSettings[i]);
         }
-        m_renderService->SetRenderState(23, 8);
-        m_renderService->SetRenderState(27, 0);
+        m_renderService->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);
+        m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
 
         player = m_playerShip;
         flags = player->m_stateFlags;

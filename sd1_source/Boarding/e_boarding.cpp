@@ -655,8 +655,8 @@ byte CBoarding::Init(PLAYER *RealPlayer, PLAYER *RivalPlayer)
         m_introTimer = -1;
         m_ended = 0;
         m_api->MoveEntityToEdge(m_id, 1);
-        m_actorLeft->StartAction(0x3D, 0.0f, 0.4f, 0);
-        m_actorRight->StartAction(0x3D, 0.0f, 0.4f, 0);
+        m_actorLeft->StartAction(BRD_ACTION_PAUSE_1, 0.0f, 0.4f, 0);
+        m_actorRight->StartAction(BRD_ACTION_PAUSE_1, 0.0f, 0.4f, 0);
         m_hookLeft->ToggleSwords(1);
         m_hookRight->ToggleSwords(1);
         m_actorLeft->Advance(0.0099999998f);

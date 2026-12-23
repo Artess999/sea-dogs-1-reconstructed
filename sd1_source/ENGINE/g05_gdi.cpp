@@ -67,7 +67,7 @@ void ENGINE::DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, 
     lpContext->BindTexture(textureId, 0);
 
     ENGINE_RENDERER *renderer = m_renderer;
-    renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_CULLMODE, 1);
+    renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_CULLMODE, D3DCULL_NONE);
 
     if (count > 0)
     {
@@ -173,7 +173,7 @@ void ENGINE::DrawSpriteQuads(int, int textureId, int gridWidth, int gridHeight, 
     }
 
     renderer = m_renderer;
-    renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_CULLMODE, 3);
+    renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_CULLMODE, D3DCULL_CCW);
 }
 
 // ---------------------------------------------------------------------------
@@ -586,7 +586,7 @@ int FontTexturePage::Draw(int x, int y, byte *text)
         renderer->m_vtable->m_getRenderState(renderer, (int)s_renderStates[i], &oldRenderStates[i]);
     }
 
-    renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_CULLMODE, 1);
+    renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_CULLMODE, D3DCULL_NONE);
     renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_ALPHATESTENABLE, 0);
     renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_ALPHABLENDENABLE, 1);
     renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_ZENABLE, 0);
@@ -596,11 +596,11 @@ int FontTexturePage::Draw(int x, int y, byte *text)
         renderer->m_vtable->m_getTextureStageState(renderer, 0, (int)s_stageStates[i], &oldStageStates[i]);
     }
 
-    renderer->m_vtable->m_setTextureStageState(renderer, 0, D3DTSS_COLOROP, 4);
-    renderer->m_vtable->m_setTextureStageState(renderer, 0, D3DTSS_COLORARG1, 2);
-    renderer->m_vtable->m_setTextureStageState(renderer, 0, D3DTSS_COLORARG2, 0);
-    renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_SRCBLEND, 6);
-    renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_DESTBLEND, 5);
+    renderer->m_vtable->m_setTextureStageState(renderer, 0, D3DTSS_COLOROP, D3DTOP_MODULATE);
+    renderer->m_vtable->m_setTextureStageState(renderer, 0, D3DTSS_COLORARG1, D3DTA_TEXTURE);
+    renderer->m_vtable->m_setTextureStageState(renderer, 0, D3DTSS_COLORARG2, D3DTA_DIFFUSE);
+    renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_SRCBLEND, D3DBLEND_INVSRCALPHA);
+    renderer->m_vtable->m_setRenderState(renderer, D3DRENDERSTATE_DESTBLEND, D3DBLEND_SRCALPHA);
 
     int advance = 0;
     if (text && *text)

@@ -53,8 +53,8 @@ long CANCLOUDS::Realize(dword, long)
 {
 
     m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-    m_renderer->SetRenderState(RENDER_STATE_SRCBLEND, 5);
-    m_renderer->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+    m_renderer->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_SRCALPHA);
+    m_renderer->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
     m_renderer->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
     m_renderer->SetRenderState(RENDER_STATE_ZENABLE, 1);
     m_renderer->SetRenderState(RENDER_STATE_DITHERENABLE, 0);

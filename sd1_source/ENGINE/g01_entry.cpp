@@ -29,7 +29,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int)
     g_hInstance = hInstance;
     RegisterClassExA(&wc);
 
-    HWND hWnd = CreateWindowExA(0, g_strWindowClassName, g_strWindowClassName, 0x80000000, 0, 0, 800, 600, NULL, NULL,
+    HWND hWnd = CreateWindowExA(0, g_strWindowClassName, g_strWindowClassName, WS_POPUP, 0, 0, 800, 600, NULL, NULL,
                                 hInstance, NULL);
     g_hWnd = hWnd;
     ShowWindow(hWnd, 1);

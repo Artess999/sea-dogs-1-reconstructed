@@ -147,7 +147,7 @@ void WS_PROGRESS::Draw()
     BuildBox(fillRect, &box);
 
     m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
-    m_service->SetRenderState(RENDER_STATE_ZFUNC, 8);
+    m_service->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
 
     m_service->DrawProjectedTriangles((dword)&box.face[0], m_texture);
@@ -177,7 +177,7 @@ void WS_PROGRESS::Draw()
 
     m_api->DrawFontText(0, &captionRect, text, 0);
 
-    m_service->SetRenderState(RENDER_STATE_ZFUNC, 7);
+    m_service->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_GREATEREQUAL);
 }
 
 long WS_PROGRESS::Realize(dword, long)

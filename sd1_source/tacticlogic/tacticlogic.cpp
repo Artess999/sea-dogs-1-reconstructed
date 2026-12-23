@@ -341,7 +341,7 @@ int TACTICLOGIC::StartBattle(const char *missingName, char *oceanName)
     wsprintfA(g_buffer, g_loading);
     (VAPI_SEND_MESSAGE_OF(m_uiApi))(m_uiApi, 24, 2, 0, g_loadingFormatS, strlen(g_buffer), g_buffer);
     if (m_overlayService && (worldInfo->antialiasModeBytes[0] & 1))
-        m_overlayService->SetRenderState(2, 2);
+        m_overlayService->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
 
     long sectorId = (long)g_api->CreateEntityDefault(g_seaSector, 0, 0);
     m_seaSectorId = sectorId;

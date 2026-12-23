@@ -141,8 +141,8 @@ long FIRE::Realize(dword, long)
     m_service->UpdateCamera((const ENGINE_FLOAT3 *)&pos, (const ENGINE_FLOAT3 *)transformOut);
 
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-    m_service->SetRenderState(RENDER_STATE_SRCBLEND, 0x0A);
-    m_service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+    m_service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_INVDESTCOLOR);
+    m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
     m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
 
     for (long i = 49; i >= 0; --i)

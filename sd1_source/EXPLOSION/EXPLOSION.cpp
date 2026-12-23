@@ -93,8 +93,8 @@ long EXPLOSION::Realize(dword, long)
     long particleIndex;
 
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-    m_service->SetRenderState(RENDER_STATE_SRCBLEND, 5);
-    m_service->SetRenderState(RENDER_STATE_DESTBLEND, 4);
+    m_service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_SRCALPHA);
+    m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_INVSRCCOLOR);
     m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
 
     for (particleIndex = 19; particleIndex >= 0; --particleIndex)

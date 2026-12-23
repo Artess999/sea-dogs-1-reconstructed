@@ -108,31 +108,31 @@ void CBOARDING_FIGHTER::OnEvent(int type, int id, char flag)
         case 2:
             switch (id)
             {
-                case 0x65:
+                case BRD_ACTION_HIT_2:
                     AttackHit(0);
                     break;
-                case 0x66:
+                case BRD_ACTION_HIT_1:
                     AttackHit(1);
                     break;
-                case 0x67:
+                case BRD_ACTION_HIT_3:
                     AttackHit(2);
                     break;
-                case 0x68:
+                case BRD_ACTION_HIT_4:
                     AttackHit(3);
                     break;
-                case 0x6D:
+                case BRD_ACTION_BLOCK_2:
                     AdjustWeights(m_attackWeights, 0, 0.949999988f);
                     ClampWeights(m_attackWeights, m_attackWeightMax, m_attackWeightMin);
                     break;
-                case 0x6E:
+                case BRD_ACTION_BLOCK_1:
                     AdjustWeights(m_attackWeights, 1, 0.949999988f);
                     ClampWeights(m_attackWeights, m_attackWeightMax, m_attackWeightMin);
                     break;
-                case 0x6F:
+                case BRD_ACTION_BLOCK_3:
                     AdjustWeights(m_attackWeights, 2, 0.949999988f);
                     ClampWeights(m_attackWeights, m_attackWeightMax, m_attackWeightMin);
                     break;
-                case 0x70:
+                case BRD_ACTION_BLOCK_4:
                     AdjustWeights(m_attackWeights, 3, 0.949999988f);
                     ClampWeights(m_attackWeights, m_attackWeightMax, m_attackWeightMin);
                     break;
@@ -172,8 +172,9 @@ void CBOARDING_FIGHTER::Update(float delta)
         CBOARDING_ACTOR *opponent = m_opponent;
         if (opponent)
         {
-            if ((opponent->GetCurrentActionId() < 0x65 || m_opponent->GetCurrentActionId() > 0x6C)
-                && GetCurrentActionId() < 0x65 && !m_stopped)
+            if ((opponent->GetCurrentActionId() < BRD_ACTION_HIT_2
+                 || m_opponent->GetCurrentActionId() > BRD_ACTION_TURN_RIGHT_ATTACK_4)
+                && GetCurrentActionId() < BRD_ACTION_HIT_2 && !m_stopped)
             {
                 if (m_attackCooldown <= 0.0f)
                 {
@@ -237,7 +238,7 @@ void CBOARDING_FIGHTER::ChooseSpecial(int index)
         m_specialPowerThreshold = 0.71f;
     AdjustWeights(m_attackWeights, index, 0.5f);
     ClampWeights(m_attackWeights, m_attackWeightMax, m_attackWeightMin);
-    StartAction(index + 0x65, 0.0f, 0.200000003f, 1);
+    StartAction(index + BRD_ACTION_HIT_2, 0.0f, 0.200000003f, 1);
     m_followUpAttack = ((rand() & 3) != 0);
 }
 
@@ -245,7 +246,7 @@ void CBOARDING_FIGHTER::ChooseAttack(int index)
 {
     if (m_power < 0.2f)
         return;
-    StartAction(index + 0x65, 0.0f, 0.5f, 4);
+    StartAction(index + BRD_ACTION_HIT_2, 0.0f, 0.5f, 4);
     m_followUpAttack = 0;
     SetActionPos(0.449999988f);
     m_attackCooldown = ((float)rand() * 0.000015259255f + 0.899999976f) * m_attackCooldownFactor * 0.2f;
@@ -257,7 +258,7 @@ void CBOARDING_FIGHTER::AttackHit(int index)
         return;
     if (!m_opponent)
         return;
-    if (GetCurrentActionId() >= 0x65 && GetActionTimeToEnd() > 0.0500000007f)
+    if (GetCurrentActionId() >= BRD_ACTION_HIT_2 && GetActionTimeToEnd() > 0.0500000007f)
         return;
 
     if (m_opponent->m_actionFlags & 1)
@@ -275,7 +276,7 @@ void CBOARDING_FIGHTER::AttackHit(int index)
     int randomValue2 = rand();
     if ((float)randomValue2 * 3.05185094e-05f <= blockChance)
     {
-        StartAction(index + 0x6D, 0.333333343f, 1.0f, 0);
+        StartAction(index + BRD_ACTION_BLOCK_2, 0.333333343f, 1.0f, 0);
         SetActionPos(0.400000006f);
     }
     AdjustWeights(m_blockWeights, index, 1.02999997f);

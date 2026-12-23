@@ -175,8 +175,8 @@ long NSEA::Realize(dword, long)
     m_service->ApplyTransform((dword)matrix);
     m_service->SetRenderState(RENDER_STATE_FOGENABLE, 1);
     m_service->SetRenderState(RENDER_STATE_FOGCOLOR, 0x77aa);
-    m_service->SetRenderState(RENDER_STATE_CULLMODE, 1);
-    m_service->SetRenderState(7, 1);
+    m_service->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
+    m_service->SetRenderState(RENDER_STATE_ZENABLE, 1);
     m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
 

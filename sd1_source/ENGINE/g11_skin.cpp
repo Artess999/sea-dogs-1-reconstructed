@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "service.h"
 #include "g11_skin.h"
 
 // ---------------------------------------------------------------------------
@@ -329,23 +330,23 @@ void ENGINE::RenderGeometry(int geometryIndex, int meshIndex, dword flags)
 
     g_geometryCullFlag = header.flags & 1;
     if (g_geometryCullFlag)
-        m_renderDeviceInterface->SetRenderState(22, 1);
+        m_renderDeviceInterface->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
     else
-        m_renderDeviceInterface->SetRenderState(22, 3);
+        m_renderDeviceInterface->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_CCW);
 
     for (int subIndex = 0; subIndex < header.submeshCount; ++subIndex)
     {
         ENGINE_SUBMESH &sub = header.submeshes[subIndex];
         G11_BindTexture(this, sub.textureIndex, subIndex);
-        m_renderDeviceInterface->SetTextureStageState((dword)subIndex, 2, sub.stageValue2);
-        m_renderDeviceInterface->SetTextureStageState((dword)subIndex, 3, sub.stageValue3);
-        m_renderDeviceInterface->SetTextureStageState((dword)subIndex, 1, sub.stageValue1);
+        m_renderDeviceInterface->SetTextureStageState((dword)subIndex, TEXTURE_STAGE_COLORARG1, sub.stageValue2);
+        m_renderDeviceInterface->SetTextureStageState((dword)subIndex, TEXTURE_STAGE_COLORARG2, sub.stageValue3);
+        m_renderDeviceInterface->SetTextureStageState((dword)subIndex, TEXTURE_STAGE_COLOROP, sub.stageValue1);
     }
 
     m_processedTriangles += (dword)header.triangleCount;
     m_renderDeviceInterface->DrawIndexedPrimitive(4, 0x2C4, g_geometryVertexBuffer, (dword)header.vertexCount,
                                                   indexStart, (dword)(3 * header.triangleCount), 28);
-    m_renderDeviceInterface->SetTextureStageState(1, 1, 1);
+    m_renderDeviceInterface->SetTextureStageState(1, TEXTURE_STAGE_COLOROP, RENDER_TOP_DISABLE);
 }
 
 // ---------------------------------------------------------------------------
@@ -408,7 +409,7 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
         }
     }
 
-    m_renderDeviceInterface->SetRenderState(22, 1);
+    m_renderDeviceInterface->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
 
     int outputVertexCount = 0;
     for (int triIndex = 0; triIndex < header.triangleCount; ++triIndex)
@@ -419,9 +420,9 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
             {
                 ENGINE_SUBMESH &sub = header.submeshes[s];
                 G11_BindTexture(this, sub.textureIndex, s);
-                m_renderDeviceInterface->SetTextureStageState((dword)s, 2, sub.stageValue2);
-                m_renderDeviceInterface->SetTextureStageState((dword)s, 3, sub.stageValue3);
-                m_renderDeviceInterface->SetTextureStageState((dword)s, 1, sub.stageValue1);
+                m_renderDeviceInterface->SetTextureStageState((dword)s, TEXTURE_STAGE_COLORARG1, sub.stageValue2);
+                m_renderDeviceInterface->SetTextureStageState((dword)s, TEXTURE_STAGE_COLORARG2, sub.stageValue3);
+                m_renderDeviceInterface->SetTextureStageState((dword)s, TEXTURE_STAGE_COLOROP, sub.stageValue1);
             }
             m_processedTriangles += (dword)(outputVertexCount / 3);
             m_renderDeviceInterface->DrawPrimitive(4, 0x2C4, g_clippedVertexBuffer, (dword)outputVertexCount, 28);
@@ -608,15 +609,15 @@ void ENGINE::RenderClippedGeometry(int geometryIndex, int meshIndex, dword)
         {
             ENGINE_SUBMESH &sub = header.submeshes[s];
             G11_BindTexture(this, sub.textureIndex, s);
-            m_renderDeviceInterface->SetTextureStageState((dword)s, 2, sub.stageValue2);
-            m_renderDeviceInterface->SetTextureStageState((dword)s, 3, sub.stageValue3);
-            m_renderDeviceInterface->SetTextureStageState((dword)s, 1, sub.stageValue1);
+            m_renderDeviceInterface->SetTextureStageState((dword)s, TEXTURE_STAGE_COLORARG1, sub.stageValue2);
+            m_renderDeviceInterface->SetTextureStageState((dword)s, TEXTURE_STAGE_COLORARG2, sub.stageValue3);
+            m_renderDeviceInterface->SetTextureStageState((dword)s, TEXTURE_STAGE_COLOROP, sub.stageValue1);
         }
         m_processedTriangles += (dword)(outputVertexCount / 3);
         m_renderDeviceInterface->DrawPrimitive(4, 0x2C4, g_clippedVertexBuffer, (dword)outputVertexCount, 28);
     }
 
-    m_renderDeviceInterface->SetTextureStageState(1, 1, 1);
+    m_renderDeviceInterface->SetTextureStageState(1, TEXTURE_STAGE_COLOROP, RENDER_TOP_DISABLE);
 }
 
 // ---------------------------------------------------------------------------

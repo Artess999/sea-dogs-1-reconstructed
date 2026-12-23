@@ -119,16 +119,16 @@ long SHADOW::Realize(dword, long viewContext)
     corners[3].texV = 1.0f;
 
     m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
-    m_service->SetRenderState(RENDER_STATE_CULLMODE, 1);
+    m_service->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
     m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-    m_service->SetRenderState(RENDER_STATE_TEXTUREMAPBLEND, 2);
-    m_service->SetRenderState(RENDER_STATE_SRCBLEND, 1);
-    m_service->SetRenderState(RENDER_STATE_DESTBLEND, 4);
+    m_service->SetRenderState(RENDER_STATE_TEXTUREMAPBLEND, RENDER_TBLEND_MODULATE);
+    m_service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ZERO);
+    m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_INVSRCCOLOR);
     m_service->DrawClippedPolygon((dword)g_texture, (dword)&corners[0], 0);
     m_service->DrawClippedPolygon((dword)g_texture, (dword)&corners[1], 0);
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
-    m_service->SetRenderState(RENDER_STATE_CULLMODE, 3);
+    m_service->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_CCW);
     m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
     return 1;
 }

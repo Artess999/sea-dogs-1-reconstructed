@@ -147,10 +147,10 @@ void CSmoke::Draw(SERVICE *service)
 
     service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
     service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-    service->SetRenderState(RENDER_STATE_TEXTUREMAPBLEND, 2);
+    service->SetRenderState(RENDER_STATE_TEXTUREMAPBLEND, RENDER_TBLEND_MODULATE);
     service->SetRenderState(RENDER_STATE_ZENABLE, 1);
     service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
-    service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, 3);
+    service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_CLAMP);
 
     int lastRenderState = -1;
     for (int particleIndex = 0; particleIndex < 32; ++particleIndex)
@@ -162,8 +162,8 @@ void CSmoke::Draw(SERVICE *service)
                 if (lastRenderState != 1)
                 {
                     lastRenderState = 1;
-                    service->SetRenderState(RENDER_STATE_SRCBLEND, 1);
-                    service->SetRenderState(RENDER_STATE_DESTBLEND, 4);
+                    service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ZERO);
+                    service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_INVSRCCOLOR);
                 }
             }
             else
@@ -171,8 +171,8 @@ void CSmoke::Draw(SERVICE *service)
                 if (lastRenderState != 2)
                 {
                     lastRenderState = 2;
-                    service->SetRenderState(RENDER_STATE_SRCBLEND, 0x0A);
-                    service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+                    service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_INVDESTCOLOR);
+                    service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
                 }
             }
             service->DrawGridSprite(m_particles[particleIndex].x, m_particles[particleIndex].y,
@@ -181,9 +181,9 @@ void CSmoke::Draw(SERVICE *service)
         }
     }
 
-    service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, 1);
-    service->SetRenderState(RENDER_STATE_SRCBLEND, 0x0A);
-    service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+    service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_WRAP);
+    service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_INVDESTCOLOR);
+    service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
     m_fire.Draw(service);
     service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
     service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);

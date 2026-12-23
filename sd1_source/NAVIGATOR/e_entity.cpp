@@ -981,12 +981,12 @@ long NAVIGATOR::Realize(dword, long viewIndex)
             panelStates[i + 3] = savedState;
             m_renderService->SetRenderState((dword)panelId, (dword)modes[i]);
         }
-        m_renderService->SetRenderState(3, 3);
-        m_renderService->SetRenderState(23, 8);
-        m_renderService->SetRenderState(27, 0);
-        m_renderService->SetRenderState(15, 0);
-        m_renderService->SetRenderState(19, 1);
-        m_renderService->SetRenderState(20, 3);
+        m_renderService->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_CLAMP);
+        m_renderService->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);
+        m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+        m_renderService->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+        m_renderService->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ZERO);
+        m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCCOLOR);
 
         if (!m_ui.m_hideInterface)
         {
@@ -1091,16 +1091,16 @@ long NAVIGATOR::Realize(dword, long viewIndex)
             }
         }
 
-        m_renderService->SetRenderState(27, 0);
-        m_renderService->SetRenderState(3, 1);
-        m_renderService->SetRenderState(23, 7);
+        m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+        m_renderService->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_WRAP);
+        m_renderService->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_GREATEREQUAL);
         SHIP_API *current = (SHIP_API *)m_api->GetEntity((dword)m_map.m_currentId);
-        m_renderService->SetRenderState(3, 3);
-        m_renderService->SetRenderState(23, 8);
-        m_renderService->SetRenderState(27, 0);
-        m_renderService->SetRenderState(15, 0);
-        m_renderService->SetRenderState(19, 1);
-        m_renderService->SetRenderState(20, 3);
+        m_renderService->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_CLAMP);
+        m_renderService->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);
+        m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+        m_renderService->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+        m_renderService->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ZERO);
+        m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCCOLOR);
         if (m_map.m_currentId > 0 && m_ui.m_currentShip)
         {
             m_ui.m_ammoCounts[NAV_AMMO_CANNONBALLS] = m_ui.m_currentShip->GetItemCount(g_ammoItemNameCannonballs);
@@ -1152,8 +1152,8 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                 }
             }
         }
-        m_renderService->SetRenderState(27, 0);
-        m_renderService->SetRenderState(23, 8);
+        m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+        m_renderService->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);
         if (!m_ui.m_hideInterface && (m_map.m_mapMode & 1))
         {
             if (m_map.m_showCompass)
@@ -1168,19 +1168,19 @@ long NAVIGATOR::Realize(dword, long viewIndex)
             DrawMap();
             UpdateCompass();
             RotateCompassUV(m_map.m_targets[m_map.m_currentIndex].id, m_map.m_verts);
-            m_renderService->SetRenderState(18, 6);
-            m_renderService->SetRenderState(17, 6);
-            m_renderService->SetRenderState(15, 0);
-            m_renderService->SetRenderState(27, 1);
-            m_renderService->SetRenderState(19, 6);
-            m_renderService->SetRenderState(20, 5);
+            m_renderService->SetRenderState(RENDER_STATE_TEXTUREMIN, RENDER_FILTER_LINEARMIPLINEAR);
+            m_renderService->SetRenderState(RENDER_STATE_TEXTUREMAG, RENDER_FILTER_LINEARMIPLINEAR);
+            m_renderService->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+            m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+            m_renderService->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_INVSRCALPHA);
+            m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCALPHA);
             for (i = 0; i < 28; ++i)
                 m_renderService->DrawProjectedTriangles((dword)&m_map.m_compassB[i * 3],
                                                         (dword)(dword)m_map.m_compassGearTextureA);
             for (i = 0; i < 4; ++i)
                 m_renderService->SetRenderState((dword)ids[i], (dword)modes[i]);
-            m_renderService->SetRenderState(15, 1);
-            m_renderService->SetRenderState(27, 0);
+            m_renderService->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 1);
+            m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
             int px = m_map.m_compassCenterX;
             int py = m_map.m_compassCenterY;
             BuildQuad((float)(px - 64), (float)(px + 64), (float)(py + 64), (float)(py - 64), m_map.m_verts);
@@ -1204,15 +1204,15 @@ long NAVIGATOR::Realize(dword, long viewIndex)
                 m_api->DrawCurrentPageText((dword)windX, (dword)windY, m_map.m_windSpeedText);
             }
         }
-        m_renderService->SetRenderState(27, 0);
-        m_renderService->SetRenderState(15, 0);
+        m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+        m_renderService->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
         for (k = 0; k < 4; ++k)
         {
             if (!panelStates[k + 3])
                 m_renderService->SetRenderState((dword)ids[k], (dword)panelStates[k + 7]);
         }
-        m_renderService->SetRenderState(3, 1);
-        m_renderService->SetRenderState(23, 7);
+        m_renderService->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_WRAP);
+        m_renderService->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_GREATEREQUAL);
     }
     return 0;
 }

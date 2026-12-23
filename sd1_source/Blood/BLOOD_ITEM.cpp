@@ -82,8 +82,8 @@ void BLOOD_ITEM::Update(SERVICE *service, dword delta)
         service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
         service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
         service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-        service->SetRenderState(RENDER_STATE_SRCBLEND, 2);
-        service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+        service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
+        service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
         service->DrawSpriteQuads(0, (dword)s_texture, 1, 1, 32, (dword)&m_vertex[0]);
         service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
         service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);

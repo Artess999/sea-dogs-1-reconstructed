@@ -107,10 +107,10 @@ long SHADER::Realize(dword frameDelta, long)
 
     if (m_currentFrame < m_endFrame)
     {
-        m_render->SetRenderState(15, 0);
+        m_render->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
         m_render->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-        m_render->SetRenderState(RENDER_STATE_SRCBLEND, 1);
-        m_render->SetRenderState(RENDER_STATE_DESTBLEND, 3);
+        m_render->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ZERO);
+        m_render->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCCOLOR);
 
         long currentFrame = (long)m_currentFrame;
         float endFrame = (float)m_endFrame;

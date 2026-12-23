@@ -137,20 +137,20 @@ long WATER_TRAIL::Realize(dword delta, long viewIndex)
     }
 
     float alpha = 1.0f - distanceFactor * 0.0000125f;
-    m_renderService->SetRenderState(22, 1);
-    m_renderService->SetRenderState(19, 2);
-    m_renderService->SetRenderState(20, 2);
-    m_renderService->SetRenderState(27, 1);
-    m_renderService->SetRenderState(14, 0);
+    m_renderService->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
+    m_renderService->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
+    m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
+    m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_renderService->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
     float scale = shipEntity->speed * 10.0f;
     if (scale > 1.0f)
         scale = 1.0f;
     m_particles[0].Render(m_renderService, alpha, color.v);
     if (enabled)
         m_core.Render(m_renderService, scale * alpha, color.v);
-    m_renderService->SetRenderState(14, 1);
-    m_renderService->SetRenderState(27, 0);
-    m_renderService->SetRenderState(22, 3);
+    m_renderService->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
+    m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+    m_renderService->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_CCW);
     return 0;
 }
 

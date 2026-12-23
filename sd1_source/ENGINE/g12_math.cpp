@@ -1,4 +1,5 @@
 #include <windows.h>
+#include "service.h"
 #include "g_view.h"
 #include <math.h>
 #include <string.h>
@@ -530,7 +531,7 @@ int __stdcall ClipPolygonVertices(ENGINE_G12_VERTEX *verts, const float *plane, 
 void ENGINE_G12_RENDERER::DrawClippedPolygon(int textureId, const ENGINE_G12_VERTEX *verts, int mode)
 {
     int i;
-    m_device->SetRenderState(22, 1);
+    m_device->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
     g_clipCounts.plane0 = 0;
     g_clipCounts.plane1 = 0;
     g_clipCounts.plane2 = 0;
@@ -659,7 +660,7 @@ void ENGINE_G12_RENDERER::DrawGridSprite(float x, float y, float z, float size, 
     float texU1 = texU0 + invColumns;
     float texV1 = texV0 + invRows;
 
-    m_device->SetRenderState(22, 1);
+    m_device->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
 
     float dz = z - m_posZ;
     float dy = y - m_posY;
@@ -778,7 +779,7 @@ void ENGINE_G12_RENDERER::DrawGridSprite(float x, float y, float z, float size, 
 // ---------------------------------------------------------------------------
 void ENGINE_G12_RENDERER::DrawProjectedTriangles(const ENGINE_G12_VERTEX *verts, int textureId)
 {
-    m_device->SetRenderState(22, 1);
+    m_device->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
     ENGINE_G12_VERTEX buf[8];
     memcpy(&buf[0], &verts[0], sizeof(ENGINE_G12_VERTEX));
     memcpy(&buf[1], &verts[1], sizeof(ENGINE_G12_VERTEX));

@@ -139,14 +139,14 @@ void WS_BACKGROUND::DrawBorders()
     dword state = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&old);
     dword state1B = m_service->GetRenderState(RENDER_STATE_ALPHABLENDENABLE, (dword)&old1B);
 
-    m_service->SetRenderState(RENDER_STATE_ZFUNC, 8);
+    m_service->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);
 
     if (m_flags & 8)
     {
         m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-        m_service->SetRenderState(RENDER_STATE_TEXTUREMAPBLEND, 2);
-        m_service->SetRenderState(RENDER_STATE_SRCBLEND, 2);
-        m_service->SetRenderState(RENDER_STATE_DESTBLEND, 3);
+        m_service->SetRenderState(RENDER_STATE_TEXTUREMAPBLEND, RENDER_TBLEND_MODULATE);
+        m_service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
+        m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCCOLOR);
     }
 
     m_service->DrawProjectedTriangles((dword)&m_face[0], m_texture0);
@@ -165,7 +165,7 @@ void WS_BACKGROUND::DrawFrame()
     dword old;
 
     dword state = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&old);
-    m_service->SetRenderState(RENDER_STATE_ZFUNC, 8);
+    m_service->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);
 
     if (m_altTexture)
     {
@@ -557,15 +557,15 @@ void WS_BACKGROUND::DrawQuads()
 
     old17 = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&out17);
     old1B = m_service->GetRenderState(RENDER_STATE_ALPHABLENDENABLE, (dword)&out1B);
-    old03 = m_service->GetRenderState(3, (dword)&out03);
+    old03 = m_service->GetRenderState(RENDER_STATE_TEXTUREADDRESS, (dword)&out03);
     old12 = m_service->GetRenderState(RENDER_STATE_TEXTUREMIN, (dword)&out12);
     old11 = m_service->GetRenderState(RENDER_STATE_TEXTUREMAG, (dword)&out11);
 
-    m_service->SetRenderState(RENDER_STATE_ZFUNC, 8);
+    m_service->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
-    m_service->SetRenderState(3, 3);
-    m_service->SetRenderState(RENDER_STATE_TEXTUREMIN, 1);
-    m_service->SetRenderState(RENDER_STATE_TEXTUREMAG, 1);
+    m_service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_CLAMP);
+    m_service->SetRenderState(RENDER_STATE_TEXTUREMIN, RENDER_FILTER_NEAREST);
+    m_service->SetRenderState(RENDER_STATE_TEXTUREMAG, RENDER_FILTER_NEAREST);
 
     for (int band = 0; band < 8; ++band)
     {
@@ -580,7 +580,7 @@ void WS_BACKGROUND::DrawQuads()
         m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, out1B);
 
     if (!old03)
-        m_service->SetRenderState(3, out03);
+        m_service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, out03);
 
     if (!old12)
         m_service->SetRenderState(RENDER_STATE_TEXTUREMIN, out12);

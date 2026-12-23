@@ -207,15 +207,15 @@ long DAMAGE::Realize(dword DeltaTime, long vp_ind)
         if (m_render.m_stainCount == 0)
             return 1;
 
-        m_service->SetRenderState(22, 1);
-        m_service->SetRenderState(28, 0);
-        m_service->SetRenderState(14, 0);
-        m_service->SetRenderState(3, 3);
-        m_service->SetRenderState(15, 0);
-        m_service->SetRenderState(27, 1);
-        m_service->SetRenderState(21, 2);
-        m_service->SetRenderState(19, 1);
-        m_service->SetRenderState(20, 4);
+        m_service->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
+        m_service->SetRenderState(RENDER_STATE_FOGENABLE, 0);
+        m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
+        m_service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_CLAMP);
+        m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
+        m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+        m_service->SetRenderState(RENDER_STATE_TEXTUREMAPBLEND, RENDER_TBLEND_MODULATE);
+        m_service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ZERO);
+        m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_INVSRCCOLOR);
         m_service->ApplyTransform((dword)m_matrix);
 
         DAMAGE_VIEW *viewInfo = (DAMAGE_VIEW *)m_api->GetCamera((dword)m_api->GetCameraSlotByIndex(vp_ind));
@@ -261,11 +261,11 @@ long DAMAGE::Realize(dword DeltaTime, long vp_ind)
         }
 
         m_service->DrawMesh((dword)&m_render);
-        m_service->SetRenderState(27, 0);
-        m_service->SetRenderState(3, 1);
-        m_service->SetRenderState(22, 3);
-        m_service->SetRenderState(28, 1);
-        m_service->SetRenderState(14, 1);
+        m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
+        m_service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_WRAP);
+        m_service->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_CCW);
+        m_service->SetRenderState(RENDER_STATE_FOGENABLE, 1);
+        m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
         return 1;
     }
     catch (int e)

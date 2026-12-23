@@ -59,7 +59,7 @@ void CBOARDING_ACTOR::LoadActionFile(const char *name)
                         if (entry->speed == 0.0f)
                             entry->speed = 16.0f;
 
-                        if (entry->id >= 101 && entry->id <= 108)
+                        if (entry->id >= BRD_ACTION_HIT_2 && entry->id <= BRD_ACTION_TURN_RIGHT_ATTACK_4)
                         {
                             if (m_minAttackPower <= 0.0f)
                                 m_minAttackPower = entry->power;
@@ -70,7 +70,7 @@ void CBOARDING_ACTOR::LoadActionFile(const char *name)
                             else if (m_maxAttackPower < entry->power)
                                 m_maxAttackPower = entry->power;
                         }
-                        if (entry->id >= 109 && entry->id <= 112)
+                        if (entry->id >= BRD_ACTION_BLOCK_2 && entry->id <= BRD_ACTION_BLOCK_4)
                         {
                             if (m_minBlockPower <= 0.0f)
                                 m_minBlockPower = entry->power;

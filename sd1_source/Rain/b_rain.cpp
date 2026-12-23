@@ -81,8 +81,8 @@ long RAIN::Realize(dword, long)
 
     m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 1);
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-    m_service->SetRenderState(RENDER_STATE_SRCBLEND, 2);
-    m_service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+    m_service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
+    m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
     m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
 
     for (int splashIndex = 0; splashIndex < m_splashCount; ++splashIndex)
@@ -204,8 +204,8 @@ void RAIN::DrawDrops()
 
     m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 1);
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-    m_service->SetRenderState(RENDER_STATE_SRCBLEND, 2);
-    m_service->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+    m_service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
+    m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
     m_service->DrawMesh((dword)&mesh);
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
     m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);

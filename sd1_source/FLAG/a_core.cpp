@@ -342,10 +342,10 @@ long FLAG::Realize(dword deltaTime, long viewIndex)
     if (!mesh->faceCount)
         return 0;
 
-    m_service->SetRenderState(22, 1);
-    m_service->SetRenderState(28, 1);
+    m_service->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
+    m_service->SetRenderState(RENDER_STATE_FOGENABLE, 1);
     m_service->RenderCoreItem(m_id);
-    m_service->SetRenderState(22, 3);
+    m_service->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_CCW);
     return 1;
 }
 

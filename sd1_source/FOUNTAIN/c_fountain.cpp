@@ -90,14 +90,14 @@ dword FOUNTAIN::Execute(dword delta)
 
 long FOUNTAIN::Realize(dword delta, long viewIndex)
 {
-    m_renderer->SetRenderState(RENDER_STATE_CULLMODE, 1);
-    m_renderer->SetRenderState(RENDER_STATE_TEXTUREADDRESSV, 4);
+    m_renderer->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_NONE);
+    m_renderer->SetRenderState(RENDER_STATE_TEXTUREADDRESSV, RENDER_TADDRESS_BORDER);
     m_renderer->SetRenderState(RENDER_STATE_ZENABLE, 1);
     m_renderer->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
     m_renderer->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
     m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-    m_renderer->SetRenderState(RENDER_STATE_SRCBLEND, 2);
-    m_renderer->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+    m_renderer->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
+    m_renderer->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
     m_renderer->ApplyTransform((dword)m_matrix);
 
     // The engine view descriptor: camera position at +0x18, look at +0x24.
@@ -123,7 +123,7 @@ long FOUNTAIN::Realize(dword delta, long viewIndex)
 
     m_renderer->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
     m_renderer->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
-    m_renderer->SetRenderState(RENDER_STATE_TEXTUREADDRESSV, 1);
-    m_renderer->SetRenderState(RENDER_STATE_CULLMODE, 3);
+    m_renderer->SetRenderState(RENDER_STATE_TEXTUREADDRESSV, RENDER_TADDRESS_WRAP);
+    m_renderer->SetRenderState(RENDER_STATE_CULLMODE, RENDER_CULL_CCW);
     return 0;
 }

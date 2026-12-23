@@ -48,14 +48,14 @@ long BINOKULAR::Realize(dword a, long b)
 
     m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-    m_service->SetRenderState(RENDER_STATE_SRCBLEND, 1);
-    m_service->SetRenderState(RENDER_STATE_DESTBLEND, 3);
-    m_service->SetRenderState(3, 3);
+    m_service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ZERO);
+    m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_SRCCOLOR);
+    m_service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_CLAMP);
     m_service->DrawProjectedTriangles((dword)&m_face[0], m_texture);
     m_service->DrawProjectedTriangles((dword)&m_face[2], m_texture);
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
-    m_service->SetRenderState(3, 1);
-    m_service->SetRenderState(7, 1);
+    m_service->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_WRAP);
+    m_service->SetRenderState(RENDER_STATE_ZENABLE, 1);
     return 1;
 }
 

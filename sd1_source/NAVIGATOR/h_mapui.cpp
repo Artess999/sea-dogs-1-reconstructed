@@ -27,9 +27,9 @@ void NAVIGATOR::UpdateCompass()
     if (!m_ui.m_filterEnemies)
         return;
 
-    m_renderService->SetRenderState(27, 1);
-    m_renderService->SetRenderState(19, 2);
-    m_renderService->SetRenderState(20, 2);
+    m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_renderService->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
+    m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
 
     D3D_TLVERTEX tri[16];
     for (int i = 0; i < 3; ++i)
@@ -140,7 +140,7 @@ void NAVIGATOR::UpdateCompass()
             } while (targetIndex < m_map.m_targetCount);
         }
     }
-    m_renderService->SetRenderState(27, 0);
+    m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
 }
 
 int NAVIGATOR::LoadMap()
@@ -694,9 +694,9 @@ int NAVIGATOR::DrawMap()
         results[i] = (int)m_renderService->GetRenderState((dword)ids[i], (dword)&saved[i]);
         m_renderService->SetRenderState((dword)ids[i], (dword)modes[i]);
     }
-    m_renderService->SetRenderState(27, 1);
-    m_renderService->SetRenderState(19, 2);
-    m_renderService->SetRenderState(20, 2);
+    m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
+    m_renderService->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_ONE);
+    m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
 
     D3D_TLVERTEX quad[6];
     double cosOverZoom = 0.0;
@@ -791,7 +791,7 @@ int NAVIGATOR::DrawMap()
                 if (!e)
                 {
                     RemoveTarget(t->id);
-                    m_renderService->SetRenderState(27, 0);
+                    m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
                 }
                 else
                 {
@@ -920,7 +920,7 @@ int NAVIGATOR::DrawMap()
         if (!results[j])
             m_renderService->SetRenderState((dword)ids[j], (dword)saved[j]);
     }
-    m_renderService->SetRenderState(27, 0);
+    m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
     return 0;
 }
 

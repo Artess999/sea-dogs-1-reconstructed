@@ -105,7 +105,7 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
             m_renderer->DrawSpriteBlend(0, m_screenTexture, -2, (RECT *)fullRect, (RECT *)fullRect, 0);
         if (!m_forceInterfaceReload && !strcmp(m_slots[m_mode].name, logic_name))
         {
-            m_service->SetRenderState(2, 0);
+            m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_NONE);
             VAPI_SEND_MESSAGE_OF(iface)(iface, 2001, iface->GetSelectedEntityId(), 0, g_argTypeReuseInterface,
                                         m_subPlayer);
             VAPI_SEND_MESSAGE_OF(iface)(iface, 23, iface->GetSelectedEntityId(), 0, g_argTypeReuseInterfaceReady, 1);
@@ -151,7 +151,7 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         strcpy(m_slots[m_mode].name, logic_name);
         int newScreen[2];
         m_api->GetScreenSize(newScreen);
-        m_service->SetRenderState(2, 0);
+        m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_NONE);
         CORE_INTERFACE_DESC desc;
         desc.screen[0] = 0;
         desc.screen[1] = 0;
@@ -232,7 +232,7 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
         VAPI *iface = m_slots[m_mode].iface;
         env = (CORE_ENV *)m_api->GetGameConfig();
         if (env->unk_000[20] & 1)
-            m_service->SetRenderState(2, 2);
+            m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
         g_loadingFrame = 0;
         if (g_loadingScreenPathMain)
         {
@@ -341,7 +341,7 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
         VAPI *iface = m_slots[m_mode].iface;
         CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
         if (env->unk_000[20] & 1)
-            m_service->SetRenderState(2, 2);
+            m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
         g_loadingFrame = 0;
         if (g_loadingScreenPathSublevel)
         {

@@ -157,7 +157,7 @@ long WS_HMENU::Realize(dword a, long b)
 
             dword old;
             dword state = m_service->GetRenderState(RENDER_STATE_ZFUNC, (dword)&old);
-            m_service->SetRenderState(RENDER_STATE_ZFUNC, 8);
+            m_service->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_ALWAYS);
 
             WS_BOX quad;
             SetBox(box, &quad);

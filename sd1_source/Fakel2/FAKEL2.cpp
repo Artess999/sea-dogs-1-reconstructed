@@ -120,8 +120,8 @@ long FAKEL2::Realize(dword, long)
 
     m_renderService->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
     m_renderService->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
-    m_renderService->SetRenderState(RENDER_STATE_SRCBLEND, 0x0A);
-    m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, 2);
+    m_renderService->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_INVDESTCOLOR);
+    m_renderService->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_ONE);
     m_renderService->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
     m_renderService->DrawGridSprite(pos.x, pos.y, pos.z, 0.25f, m_texture, 1.0f, 4, 4, m_frame);
     m_renderService->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);

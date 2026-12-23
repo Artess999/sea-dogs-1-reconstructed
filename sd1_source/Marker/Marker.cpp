@@ -86,10 +86,10 @@ long MARKER::Realize(dword deltaMs, long mode)
 
     float step = (float)deltaMs * 0.001f;
 
-    m_service->SetRenderState(RENDER_STATE_TEXTUREMAPBLEND, 4);
+    m_service->SetRenderState(RENDER_STATE_TEXTUREMAPBLEND, RENDER_TBLEND_MODULATEALPHA);
     m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
-    m_service->SetRenderState(RENDER_STATE_SRCBLEND, 5);
-    m_service->SetRenderState(RENDER_STATE_DESTBLEND, 6);
+    m_service->SetRenderState(RENDER_STATE_SRCBLEND, RENDER_BLEND_SRCALPHA);
+    m_service->SetRenderState(RENDER_STATE_DESTBLEND, RENDER_BLEND_INVSRCALPHA);
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 1);
     m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
 
@@ -98,7 +98,7 @@ long MARKER::Realize(dword deltaMs, long mode)
 
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
     m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 1);
-    m_service->SetRenderState(RENDER_STATE_TEXTUREMAPBLEND, 2);
+    m_service->SetRenderState(RENDER_STATE_TEXTUREMAPBLEND, RENDER_TBLEND_MODULATE);
     return 0;
 }
 
