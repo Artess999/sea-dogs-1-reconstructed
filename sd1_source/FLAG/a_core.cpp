@@ -218,13 +218,13 @@ void FLAG::RebuildMesh()
     m_length = 0.15f;
     m_size[0] = 0.15f;
     m_size[2] = 0.15f;
+    FLAG_FACE *oldFaces = mesh->faces;
     m_width = 0.006f;
     m_size[1] = 0.006f;
     m_segments = 30;
     unk_134 = 0.45000002f;
-
-    dword oldColor = mesh->faces[0].color;
-    delete mesh->faces;
+    dword oldColor = oldFaces[0].color;
+    delete oldFaces;
     FLAG_FACE *faces = new FLAG_FACE[60];
     mesh->faces = faces;
     delete mesh->vertices;
@@ -240,15 +240,14 @@ void FLAG::RebuildMesh()
     unsigned short column = 0;
     for (int vertexIndex = 0; vertexIndex < 62; ++vertexIndex)
     {
-        FLAG_VERTEX *vertex = &vertices[vertexIndex];
-        vertex->color = 0x00FFFFFF;
-        vertex->specular = 0;
-        vertex->z = (float)((double)rowIndex * segmentStep);
-        vertex->y = (float)((double)column * m_width);
-        vertex->x = 0.0f;
-        vertex->unk_0C = 1.0f;
-        vertex->unk_10 = 0.0f;
-        vertex->unk_14 = 0.0f;
+        vertices[vertexIndex].color = 0x00FFFFFF;
+        vertices[vertexIndex].specular = 0;
+        vertices[vertexIndex].z = (float)((double)rowIndex * segmentStep);
+        vertices[vertexIndex].y = (float)(column * m_width);
+        vertices[vertexIndex].x = 0.0f;
+        vertices[vertexIndex].unk_0C = 1.0f;
+        vertices[vertexIndex].unk_10 = 0.0f;
+        vertices[vertexIndex].unk_14 = 0.0f;
         ++column;
         if (column == 2)
         {
@@ -265,12 +264,22 @@ void FLAG::RebuildMesh()
         FLAG_FACE *face = &faces[faceIndex];
         int vertexBase = 2 * rowIndex;
         float uCoord = (float)((double)rowIndex * invSegments);
-        face->color = oldColor;
         float nextUCoord = (float)((double)(rowIndex + 1) * invSegments);
-        if (faceColumn)
+        face->color = oldColor;
+        switch (faceColumn)
         {
-            if (faceColumn == 1)
-            {
+            case 0:
+                face->i0 = vertexBase;
+                face->i1 = vertexBase + 1;
+                face->i2 = vertexBase + 3;
+                vertices[vertexBase].u = uCoord;
+                vertices[vertexBase].v = 1.0f;
+                vertices[vertexBase + 1].u = uCoord;
+                vertices[vertexBase + 1].v = 0.0f;
+                vertices[vertexBase + 3].u = nextUCoord;
+                vertices[vertexBase + 3].v = 0.0f;
+                break;
+            case 1:
                 face->i0 = vertexBase;
                 face->i1 = vertexBase + 3;
                 face->i2 = vertexBase + 2;
@@ -279,19 +288,9 @@ void FLAG::RebuildMesh()
                 vertices[vertexBase + 3].u = nextUCoord;
                 vertices[vertexBase + 2].u = nextUCoord;
                 vertices[vertexBase + 3].v = 1.0f;
-            }
-        }
-        else
-        {
-            face->i0 = vertexBase;
-            face->i1 = vertexBase + 1;
-            face->i2 = vertexBase + 3;
-            vertices[vertexBase].u = uCoord;
-            vertices[vertexBase].v = 1.0f;
-            vertices[vertexBase + 1].u = uCoord;
-            vertices[vertexBase + 1].v = 0.0f;
-            vertices[vertexBase + 3].u = nextUCoord;
-            vertices[vertexBase + 3].v = 0.0f;
+                break;
+            default:
+                break;
         }
         ++faceColumn;
         if (faceColumn == 2)
