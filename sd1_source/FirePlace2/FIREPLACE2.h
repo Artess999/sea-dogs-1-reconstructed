@@ -24,11 +24,11 @@ union FIREPLACE2_MESSAGE_CURSOR
 // api/renderer/sound service triple at +0x198..+0x1A3.
 struct FIREPLACE2_STATE
 {
-    dword unk_00;       // +0x00
-    dword unk_04;       // +0x04
-    dword unk_08;       // +0x08
-    float unk_0C;       // +0x0C
-    VEC3_UNION colour;  // +0x10 .. +0x1B
+    dword unk_00;    // +0x00
+    dword unk_04;    // +0x04
+    dword unk_08;    // +0x08
+    float unk_0C;    // +0x0C
+    CVECTOR colour;  // +0x10 .. +0x1B
 };
 
 // The engine node VAPI/SERVICE v40 resolves a handle to: kind at +0x08,

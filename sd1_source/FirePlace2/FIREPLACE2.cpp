@@ -142,50 +142,63 @@ long FIREPLACE2::Realize(dword delta, long)
     m_renderer->SetRenderState(0x0E, 0);
 
     TEXTURED_VERTEX3 face[3];
-    float leftHalfExtent = m_radius * -0.5f;
+    {
+        float leftHalfExtent = m_radius * -0.5f;
+        face[0].color = 0xFFFFFF;
+        face[0].back = 0xFF000000;
+        face[0].y = m_height;
+        face[0].x = leftHalfExtent * cosAngle + pos.x;
+        face[0].y += pos.y;
+        face[0].z = pos.z - leftHalfExtent * sinAngle;
+        face[0].u = 0.5f;
+        face[0].tw = m_textureOffsetX;
+        face[0].th = m_textureOffsetY;
+    }
 
-    face[0].x = leftHalfExtent * cosAngle + pos.x;
-    face[0].y = m_height + pos.y;
-    face[0].z = pos.z - leftHalfExtent * sinAngle;
-    face[0].u = 0.5f;
-    face[0].color = 0xFFFFFF;
-    face[0].back = 0xFF000000;
-    face[0].tw = m_textureOffsetX;
-    face[0].th = m_textureOffsetY;
+    {
+        float leftHalfExtent = m_radius * -0.5f;
+        face[1].color = 0xFFFFFF;
+        face[1].back = 0xFF000000;
+        face[1].x = leftHalfExtent * cosAngle + pos.x;
+        face[1].y = pos.y;
+        face[1].z = pos.z - leftHalfExtent * sinAngle;
+        face[1].u = 0.5f;
+        face[1].tw = m_textureOffsetX;
+        face[1].th = m_textureOffsetY + 0.25f;
+    }
 
-    face[1].x = leftHalfExtent * cosAngle + pos.x;
-    face[1].y = pos.y;
-    face[1].z = pos.z - leftHalfExtent * sinAngle;
-    face[1].u = 0.5f;
-    face[1].color = 0xFFFFFF;
-    face[1].back = 0xFF000000;
-    face[1].tw = m_textureOffsetX;
-    face[1].th = m_textureOffsetY + 0.25f;
-
-    float rightHalfExtent = m_radius * 0.5f;
-    face[2].x = rightHalfExtent * cosAngle + pos.x;
-    face[2].y = pos.y;
-    face[2].z = pos.z - rightHalfExtent * sinAngle;
-    face[2].u = 0.5f;
-    face[2].color = 0xFFFFFF;
-    face[2].back = 0xFF000000;
-    face[2].tw = m_textureOffsetX + 0.25f;
-    face[2].th = m_textureOffsetY + 0.25f;
+    {
+        float rightHalfExtent = m_radius * 0.5f;
+        face[2].color = 0xFFFFFF;
+        face[2].back = 0xFF000000;
+        face[2].x = rightHalfExtent * cosAngle + pos.x;
+        face[2].y = pos.y;
+        face[2].z = pos.z - rightHalfExtent * sinAngle;
+        face[2].u = 0.5f;
+        face[2].tw = m_textureOffsetX + 0.25f;
+        face[2].th = m_textureOffsetY + 0.25f;
+    }
 
     m_renderer->DrawClippedPolygon((dword)m_textureHandle, (dword)&face[0], 0);
 
-    float rightHalfExtentRepeat = m_radius * 0.5f;
-    face[1].x = rightHalfExtentRepeat * cosAngle + pos.x;
-    face[1].y = pos.y;
-    face[1].z = pos.z - rightHalfExtentRepeat * sinAngle;
-    face[1].tw = m_textureOffsetX + 0.25f;
-    face[1].th = m_textureOffsetY + 0.25f;
+    {
+        float rightHalfExtent = m_radius * 0.5f;
+        face[1].x = rightHalfExtent * cosAngle + pos.x;
+        face[1].y = pos.y;
+        face[1].z = pos.z - rightHalfExtent * sinAngle;
+        face[1].tw = m_textureOffsetX + 0.25f;
+        face[1].th = m_textureOffsetY + 0.25f;
+    }
 
-    face[2].x = rightHalfExtentRepeat * cosAngle + pos.x;
-    face[2].y = m_height + pos.y;
-    face[2].z = pos.z - rightHalfExtentRepeat * sinAngle;
-    face[2].tw = m_textureOffsetX + 0.25f;
-    face[2].th = m_textureOffsetY;
+    {
+        float rightHalfExtent = m_radius * 0.5f;
+        face[2].y = m_height;
+        face[2].x = rightHalfExtent * cosAngle + pos.x;
+        face[2].y += pos.y;
+        face[2].z = pos.z - rightHalfExtent * sinAngle;
+        face[2].tw = m_textureOffsetX + 0.25f;
+        face[2].th = m_textureOffsetY;
+    }
 
     m_renderer->DrawClippedPolygon((dword)m_textureHandle, (dword)&face[0], 0);
 
@@ -202,7 +215,7 @@ dword FIREPLACE2::ProcessMessage(LPBYTE pData)
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     FIREPLACE2_MESSAGE_CURSOR cursor;
     cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
-    VEC3_UNION colour;
+    CVECTOR colour;
     float nodeX, nodeY, nodeZ;
 
     if (head.type == 0x0D)

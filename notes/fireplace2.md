@@ -1,22 +1,22 @@
 # FirePlace2 — rotated two-triangle flame record
 
-Status: **IN PROGRESS** (2026-12-14). First pass done: 18/18 module bodies
+Status: **IN PROGRESS** (2026-12-23). First pass done: 18/18 module bodies
 implemented and matched, `datacmp` 0 issues (0 variables), `verexp` empty, all
-three vtables 100, PE audit clean. Four raw rows are open (`Init` 98.61
-effective-only, `Realize` 70.35, `ProcessMessage` 43.19, `Execute` 97.06); the
-effective open rows are `Realize`, `ProcessMessage` and `Execute`. All are compiler
-codegen tie-breaks (FPU scheduling, register roles and stack-slot
-materialization), and no statement is missing.
+three vtables 100, PE audit clean. `Realize` closed at raw 100.00; three raw
+rows remain open (`Init` 98.61 effective-only, `ProcessMessage` 43.19,
+`Execute` 97.06), so the effective open rows are `ProcessMessage` and `Execute`.
+All remaining rows are compiler codegen tie-breaks (FPU scheduling, register
+roles and stack-slot materialization), and no statement is missing.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.03%**, Progress **95.03%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **96.68%**, Progress **96.68%**, Implemented 18/18 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | ref `0x49e2`, ours `0x49b2` (48 bytes short) |
+| `.text` | ref `0x49e2`, ours `0x49c2` (32 bytes short) |
 | `.rdata` | accepted `0x8b0` on both sides; analysis `0x8d0` (debug directory) |
 | `.data` | `0xd20` on both sides |
 | `.reloc` | `0x58c` on both sides |
@@ -46,7 +46,7 @@ code is the prefix `0x10001000..0x1000197d`; `0x10001980` is `??3`
 | 0x10001180 | derived scalar deleting destructor | `??_EFIREPLACE2@@UAEPAXI@Z` | 100 |
 | 0x100011a0 | derived `~FIREPLACE2` (91 B, out-of-line) | `??1FIREPLACE2@@UAE@XZ` | 100 |
 | 0x10001200 | derived `Init(api)` (232 B) | `?Init@FIREPLACE2@@UAEKPAX@Z` | 98.61 effective 100 (`m_flags` store slot) |
-| 0x100012f0 | derived `Realize(delta, long)` — animation + rotated triangles (793 B) | `?Realize@FIREPLACE2@@UAEJKJ@Z` | 70.35 |
+| 0x100012f0 | derived `Realize(delta, long)` - animation + rotated triangles (793 B) | `?Realize@FIREPLACE2@@UAEJKJ@Z` | 100 |
 | 0x10001610 | derived `ProcessMessage` (620 B) | `?ProcessMessage@FIREPLACE2@@UAEKPAE@Z` | 43.19 |
 | 0x10001880 | derived `Execute(delta)` (253 B) | `?Execute@FIREPLACE2@@UAEKK@Z` | 97.06 |
 
@@ -163,13 +163,12 @@ position at `+0x0C`, colour at `+0x24`, and the two floats at `+0x30`/`+0x34`.
 1. **`Init` 98.61 effective 100.** The single mismatch is the `m_flags = 0x19`
    store, placed before the `"fire2.tf"` push instead of between the push and
    the virtual `v06` call. Every instruction is present.
-2. **`Realize` 70.35.** Same statements, vertices and calls. The reference keeps the
-   half-radius on the x87 stack across the first triangle (`fmul`/`fld`
-   interleave) and reuses the second `+r/2` across face1/face2 of the second
-   triangle; our build reloads/reorders those FPU values and schedules the
-   constant stores to the face array differently (the reference reuses two
-   `m_184+0.25`/`m_188+0.25` temporaries and only updates the changed fields
-   of triangle 2). No missing vertex, field or draw call.
+2. **`Realize` raw 100 (closed 2026-12-23).** Each vertex's half-extent is a
+   scoped local (`m_radius * -0.5f` / `m_radius * 0.5f`) so C2 does not merge
+   the rotated products, and the two height-based y values start at `m_height`
+   before the x computation and add `pos.y` afterwards; the face field order
+   keeps constants first and `u` after the coordinates. The generated stream is
+   202/202 instructions with 0 diff and no missing vertex, field or draw call.
 3. **`ProcessMessage` 43.19.** Every statement matches; the row is dominated by
    stack-slot materialization and branch layout. The reference keeps the base
    position locals (`px/py/pz`) and a three-float colour local in stack slots
