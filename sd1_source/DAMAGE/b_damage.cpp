@@ -471,29 +471,30 @@ void DAMAGE::FreeStain(UINT i)
 {
     try
     {
-        if (m_stains[i].m_state & 0x80000000)
+        if (!(m_stains[i].m_state & 0x80000000))
+            return;
+
+        UINT k = 0;
+        UINT best = i;
+        for (; k < 16; ++k)
         {
-            UINT best = i;
-            for (UINT k = 0; k < 16; ++k)
-            {
-                if ((m_stains[k].m_state & 0x80000000) && m_stains[k].m_group < m_stains[best].m_group)
-                    best = k;
-            }
-
-            if (best != i)
-            {
-                m_vertices[3 * m_stains[best].m_group] = m_vertices[3 * m_stains[i].m_group];
-                m_vertices[3 * m_stains[best].m_group + 1] = m_vertices[3 * m_stains[i].m_group + 1];
-                m_vertices[3 * m_stains[best].m_group + 2] = m_vertices[3 * m_stains[i].m_group + 2];
-                m_stains[best].m_group = m_stains[i].m_group;
-            }
-
-            m_stains[i].m_state = 0;
-            if (m_owner)
-                m_owner->m_states[i] = 0;
-            m_render.m_stainCount--;
-            m_render.m_vertexCount -= 3;
+            if ((m_stains[k].m_state & 0x80000000) && m_stains[best].m_group < m_stains[k].m_group)
+                best = k;
         }
+
+        if (best != i)
+        {
+            m_vertices[3 * m_stains[i].m_group] = m_vertices[3 * m_stains[best].m_group];
+            m_vertices[3 * m_stains[i].m_group + 1] = m_vertices[3 * m_stains[best].m_group + 1];
+            m_vertices[3 * m_stains[i].m_group + 2] = m_vertices[3 * m_stains[best].m_group + 2];
+            m_stains[best].m_group = m_stains[i].m_group;
+        }
+
+        m_stains[i].m_state = 0;
+        if (m_owner)
+            m_owner->m_states[i] = 0;
+        m_render.m_stainCount--;
+        m_render.m_vertexCount -= 3;
     }
     catch (int e)
     {

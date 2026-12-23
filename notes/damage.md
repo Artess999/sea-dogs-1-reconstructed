@@ -4,9 +4,9 @@ Status: **IN PROGRESS** (2026-12-23). First pass plus review rework complete:
 **25/25** catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **14 variables / 0 issues**;
 `verexp` empty; all **3 vtables 100%**; PE structural audit clean in the
-module code range. Twenty-one function rows are exact; four rows are open
+module code range. Twenty-two function rows are exact; three rows are open
 codegen/stack-allocation/source-form residues (`CreateEntity` raw 0.9722,
-`SetStain`, `FreeStain`, `RestoreStain`). `f4` matches the reference exactly
+`SetStain`, `RestoreStain`). `f4` matches the reference exactly
 through `sqrtf` expression form, a single `vertexColor`/loop `i`, and
 slot-aligned `viewInfo`/`vertexBase` names. `MoveByNormal` matches through the
 inline `MakeEdge`/`MakeCross`/`Normalize`/`AddNormal` helper form.
@@ -14,8 +14,13 @@ inline `MakeEdge`/`MakeCross`/`Normalize`/`AddNormal` helper form.
 emits the reference sequential `add esi,4`/cursor-spill pattern, and the
 early-return type-14 tail (`if (!ownerEntity) return 0; ... if (!ownerEntity)
 return 1; ... return 1;`) reproduces the reference separate zero-return and
-one-return epilogues and name-hash `/Od` frame slots. `FindFreeStain` matches:
-the `/Od` frame is name-hash ordered, so
+one-return epilogues and name-hash `/Od` frame slots. `FreeStain` matches
+exactly: it selects the maximum active group (`m_stains[best].m_group <
+m_stains[k].m_group`), copies that group's three vertices into the freed
+group's slot, and uses the early-return guard (`if (!(m_stains[i].m_state &
+0x80000000)) return;`) plus `k = 0` before `best = i` so the reference
+`je` target, `edx`/`esi` loop/index registers and `/Od` frame slots match.
+`FindFreeStain` matches: the `/Od` frame is name-hash ordered, so
 `freeSlot`/`longest`/`maxElapsed`/`j` buckets align the reference
 `i`/`best` stack slots; `SetStain`/`RestoreStain` use matching `for` loops and
 base-index vertex addressing. No raw pointer arithmetic, dummy variables,
@@ -25,18 +30,18 @@ volatility, inline assembly, cast chains or `COMMON_H` hacks were added.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.17%**, Progress **96.17%**, Implemented **100.00% (25 / 25)** |
-| exact rows | **21 / 25** function rows at 1.0 + **3 / 3** vtables at 100.00% (24 / 28 JSON rows; `CreateEntity` raw `0.9722` displays as `100.00%*`); 4 open rows listed below |
+| `reccmp --nolib` | Accuracy **97.19%**, Progress **97.19%**, Implemented **100.00% (25 / 25)** |
+| exact rows | **22 / 25** function rows at 1.0 + **3 / 3** vtables at 100.00% (25 / 28 JSON rows; `CreateEntity` raw `0.9722` displays as `100.00%*`); 3 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **14 variables, 0 issues**: 12 exception strings + `g_holeTf` + `g_log` |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `DAMAGE_BASE` `0x100080b0`, `Entity` `0x100080dc`, `DAMAGE` `0x10008358` |
-| `.text` | ref **`0x6f0a`**, accepted/analysis **`0x6f1a`** (+`0x10`; analysis parity `.text 0x6f1a bytes on both sides`) |
+| `.text` | ref **`0x6f0a`**, accepted/analysis **`0x6f2a`** (+`0x20`; analysis parity `.text 0x6f2a bytes on both sides`) |
 | `.rdata` | ref **`0x11bf`**, accepted **`0x11bf`** (analysis **`0x11df`**, +`0x20` debug-directory shift) |
 | `.data` | ref **`0xda0`**, accepted/analysis **`0xda0`**; module `hole.tf` at `0x1000a030` matches bytes, module initialized string/constant block in `.rdata` matches ref bytes at the same addresses; `g_log` BSS is at `0x1000a810` vs ref `0x1000a820` (`0x10` CRT/BSS closure shift) and matches by name |
 | `.reloc` | ref **`0x8bc`**, ours **`0x8b6`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x2) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`COMPILER-MATCH`** (all 7 entries identical, 0 ref-only/ours-only) |
 | target row | `tools/recon/targets.json`: `libs` `[]`, cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; `/GX-` default emits the reference SEH/catch funclets with the expected C4530 warning (same pattern as FORT) |
-| analysis parity | `.text 0x6f1a bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target DAMAGE`) |
+| analysis parity | `.text 0x6f2a bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target DAMAGE`) |
 | structure audit | module range `0x10001000..0x10002ea0` (first module `FUNCTION` to first `LIBRARY`): **0** spans; all 33 audit spans are CRT/library above the module range (`padding=315B/23s`, `data=93B/3s`, `code=27B/1s`, `unclassified=26B/6s`); `structure_only_strong` empty, weak outside `0x10007738`; `blindspots`: `gap-unexplained: 1 (0 with non-padding bytes)`, 0 strong outside-IDA, Ghidra 178 procedures / 153 same-start / 33 IDA-only / 0 Ghidra-only |
 | catalogue | `ref_inventory --check-catalogue`: **25 module bodies, marked, no missing body**; annotation has **25 FUNCTION**, **9 LIBRARY**, **14 GLOBAL**, **3 VTABLE** markers; `annotations_lint.py` clean (exit 0) |
 
@@ -84,7 +89,7 @@ implemented as the overrides `DAMAGE::Realize` (slot 3) and `DAMAGE::f4`
 | 0x10001b70 | `CodeDamageState` static `__fastcall` | `?CodeDamageState@DAMAGE@@SIKHMM@Z` | 100 |
 | 0x10001cc0 | `DecodeDamageState` static `__fastcall` | `?DecodeDamageState@DAMAGE@@SI_NKAAHAAM1@Z` | 100 |
 | 0x10001db0 | `SetStain`: segment search, query, CopyVertex x3, UV/random, state/owner | `?SetStain@DAMAGE@@QAEXJJJMMM@Z` | 63.12 |
-| 0x10002400 | `FreeStain`: min-group compaction, state clear/counters | `?FreeStain@DAMAGE@@QAEXI@Z` | 74.59 |
+| 0x10002400 | `FreeStain`: max-group compaction, state clear/counters | `?FreeStain@DAMAGE@@QAEXI@Z` | 100 |
 | 0x100025b0 | `FindFreeStain`: free search / full oldest-stain reuse | `?FindFreeStain@DAMAGE@@QAEHXZ` | 100 |
 | 0x10002710 | `RestoreStain`: Decode, segment search, CopyVertex x3, random, UV, state | `?RestoreStain@DAMAGE@@QAEXJK@Z` | 66.54 |
 | 0x10002b00 | `MoveByNormal`: cross product, normalize *1e-4, add to 3 vertices | `?MoveByNormal@DAMAGE@@QAEXI@Z` | 100 |
@@ -175,11 +180,18 @@ Module data:
    materialization; all calls, segment checks, query, three `CopyVertex` calls,
    random duration/inverse, matrix/Gram-Schmidt/UV math, `MoveByNormal`,
    state/owner save and counters match.
-4. **`DAMAGE::FreeStain` 74.59.** Unchanged: same 88-instruction logic
-   (reference 419 B, ours 416 B), active-test, 16-slot min-group scan, three
-   40-byte `rep movsd` vertex copies, group update, state/owner clear and
-   count decrements. Only register allocation differs (`edx`/`esi` loop/index
-   swap and index stack slots).
+4. **`DAMAGE::FreeStain` 100.00 (resolved, was 74.59).** Functional identity
+   fix plus exact codegen: the active-slot scan selects the maximum group
+   (`m_stains[best].m_group < m_stains[k].m_group`), and the three 40-byte
+   vertex copies move the maximum group's vertices into the freed group's slot
+   (`m_vertices[3 * m_stains[i].m_group] = m_vertices[3 * m_stains[best].m_group]`
+   for the three vertices) before reassigning `m_stains[best].m_group =
+   m_stains[i].m_group`. An early-return guard (`if (!(m_stains[i].m_state &
+   0x80000000)) return;`) reproduces the reference `je` to the epilogue, and
+   declaring/initializing `k = 0` before `best = i` aligns the `edx`/`esi`
+   loop/index registers and `/Od` stack slots. The 342-byte body matches the
+   reference instruction-for-instruction (only the EH handler pointer literal
+   differs); no residue remains.
 5. **`DAMAGE::RestoreStain` 66.54 (was 58.56).** Replaced the `for (;;)` +
    `if (total > trg) break;` form with `for (i = 0; total <= trg; ++i)`, which
    improved the row from 58.56% to 66.54% and aligned the loop check/jump
@@ -207,10 +219,10 @@ Module data:
 
 ### Diagnostics outside acceptance
 
-- `.text` is `0x6f1a` vs ref `0x6f0a` (+`0x10`); the difference is the
+- `.text` is `0x6f2a` vs ref `0x6f0a` (+`0x20`); the difference is the
   remaining update/stack-slot forms and frame/code-size differences in the
-  open rows. `ProcessMessage` now matches the reference size at the same
-  `0x10001370..0x10001570` slot.
+  open rows. `ProcessMessage` and `FreeStain` match the reference size at the
+  same `0x10001370..0x10001570` and `0x10002400..0x10002556` slots.
 - `.rdata` accepted size equals ref (`0x11bf`) and module strings/constants/
   vtable layout matches at the same addresses; only code-pointer values in the
   vtables differ because our functions are at slightly different addresses.
