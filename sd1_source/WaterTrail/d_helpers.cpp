@@ -105,31 +105,34 @@ void __fastcall ProjectVertexToEdges(TRAIL_MESH_VERTEX *vertex, TRAIL_PARTICLE *
     }
     if ((g_projectionMode & 4) == 0)
     {
-        if (g_edgeLengthScale == 0.0f)
-        {
-            vertex->v = 0.0f;
-        }
-        else
+        if (g_edgeLengthScale != 0.0f)
         {
             float dx = refParticle->leftX - outAx;
             float dz = refParticle->leftZ - outAz;
-            vertex->v = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
+            float dist = sqrt(dx * dx + dz * dz);
+            vertex->v = dist * g_edgeLengthScale;
+        }
+        else
+        {
+            vertex->v = 0.0f;
         }
     }
     else
     {
         float dx = refParticle->rightX - outAx;
         float dz = refParticle->rightZ - outAz;
-        vertex->v = sqrt(dx * dx + dz * dz) * g_edgeLengthScale;
+        float dist = sqrt(dx * dx + dz * dz);
+        vertex->v = dist * g_edgeLengthScale;
     }
-    float spanZ = outAz - outBz;
     float spanX = outAx - outBx;
+    float spanZ = outAz - outBz;
     float denom = spanZ * spanZ + spanX * spanX;
     if (denom != 0.0f)
     {
         float dz = vertex->z - outAz;
         float dx = vertex->x - outAx;
-        vertex->u = sqrt((dx * dx + dz * dz) / denom);
+        float uValue = sqrt((dx * dx + dz * dz) / denom);
+        vertex->u = uValue;
     }
     else
     {

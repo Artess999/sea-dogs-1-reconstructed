@@ -6,7 +6,7 @@ IDA-misnamed scalar deleting destructors (`TRAIL_POINT` `0x100017a0` and
 `TRAIL_PARTICLE` `0x10001c40`) = **47/47** catalogued module `FUNCTION`
 rows (`Implemented == function_count`); `datacmp` **35 variables / 0
 issues**; `verexp` empty; all **6 vtables 100%**; PE structural audit clean
-in the module code range. Thirty-seven function rows are exact; ten
+in the module code range. Thirty-eight function rows are exact; nine
 rows are open source-form/scheduling/register-allocation residues or the
 documented `BuildStrip` `int3` caveat. No raw pointer arithmetic, dummy
 variables, artificial volatility, inline assembly, cast chains or
@@ -33,8 +33,8 @@ uses those folded names.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.28%**, Progress **94.28%**, Implemented **100.00% (47 / 47)** |
-| exact rows | **37 / 47** function rows at 100% + **6 / 6** vtables at 100% (43 / 53 JSON function+vtable rows); 10 open function rows listed below |
+| `reccmp --nolib` | Accuracy **94.68%**, Progress **94.68%**, Implemented **100.00% (47 / 47)** |
+| exact rows | **38 / 47** function rows at 100% + **6 / 6** vtables at 100% (44 / 53 JSON function+vtable rows); 9 open function rows listed below |
 | `reccmp-datacmp --all --verbose` | **35 variables, 0 issues** (all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **6 tables, 100%**: `WATER_TRAIL_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `WATER_TRAIL_CORE` `0x1000a0f0`, `TRAIL_POINT` `0x1000a10c`, `TRAIL_PARTICLE` `0x1000a168`, `WATER_TRAIL` `0x1000a180` |
@@ -83,10 +83,11 @@ Module layout recovered from the reference:
 
 ## Non-exact function rows
 
-All 37 other function rows are exact 100% (base/Entity folded stubs, core
+All 38 other function rows are exact 100% (base/Entity folded stubs, core
 ctor/destructor/render/field setters, point/particle ctor/destructor/update,
 clip/line/projection helpers, `CopyXYZ`, `Eval` overloads,
-`IntersectClipVertices`, `ProjectVertexD10`, `FinishVertexFA0`, `ClipPolygon`,
+`IntersectClipVertices`, `ProjectVertexToLines`, `ProjectVertexToEdges`,
+`FinishVertexUV`, `ClipPolygon`,
 `WATER_TRAIL_CORE`/`TRAIL_POINT`/`TRAIL_PARTICLE`/`WATER_TRAIL` scalar
 deleting destructors, `WATER_TRAIL::ProcessMessage` and all six vtables). Remaining rows:
 
@@ -98,7 +99,6 @@ deleting destructors, `WATER_TRAIL::ProcessMessage` and all six vtables). Remain
 | 0x10001ac0 | `TRAIL_POINT::Append` | 75.13 | Changed to reference `void` return (callers ignore it) to remove the artificial return-value spill; remaining lines are FPU/field-store scheduling and the green-channel stack spill. Semantics match. |
 | 0x10001db0 | `TRAIL_PARTICLE::Render` | 99.63 | One instruction-order difference remains: the reference `memset` expansion (`rep stosd`) precedes the descriptor zero/-1 stores, while ours follows them. Source ordering the zero/-1 stores before `memset` keeps the shared zero constant in `eax` (only the `rep` position differs); placing `memset` first makes VC6 color the zero constant `edi` across the tail loop, adding two `xor edi,edi` definitions and `cmp` in place of `test` (94.66). Candidate bound compares signed int addresses against the reference end symbol; semantics match. |
 | 0x10002130 | `BuildStrip` | 48.04 | Source-form/stack-frame/register allocation and branch layout differ; all geometry, line clipping, candidate drop/swap, fan triangulation, projections and diffuse packing follow the reference. **Caveat:** reference contains a literal `int3` at `0x10002500` in the degenerate zero-length-first-edge branch; the no-inline-assembly rule forbids emitting it, so our code takes the normal zero-length fallback there. That byte also creates the reference structural audit's single padding-class span `0x10002501..0x10002530` (47 bytes). `#pragma optimize("y", off)` is scoped to this function to force the reference EBP frame (the reference's inline debug trap/frame pointer is the likely original cause); it is the only pragma in the module. |
-| 0x10002e00 | `ProjectVertexE00` | 81.17 | FPU outA/outB spill ordering and branch layout; fixed to the reference `(g_579DC & 4)` branch: `x1/z1` with `g_579D8` zero guard when clear, `x2/z2` without guard when set; u/v math matches. |
 | 0x10003140 | `CreateEntity` | 56.47 | Compiler register-save/zero-register allocation around operator `new` and inline `WATER_TRAIL` constructor. Source uses explicit `::operator new(sizeof(WATER_TRAIL))`, null check and placement new; object layout/initialisers match. |
 | 0x100034d0 | `WATER_TRAIL::Realize` | 99.42 | One scheduling line: alpha `fsubr` moved across the service method setup; same sequence/colors/rendering. |
 | 0x100038a0 | `WATER_TRAIL::UpdateTrail` | 61.20 | Register allocation/stack layout (`delta`/zero/p0/chosen) and matrix-term scheduling remain; fixed particle life init to reference **`1000000.0f`** (not 15000), matched matrix output term order, and moved `m_particles[0]` accesses to the reference direct form. Logic and all fields match. |
