@@ -3,6 +3,10 @@
 #include <string.h>
 #include "SQUAD_CONTROL.h"
 
+SQC_PATH::~SQC_PATH()
+{
+}
+
 SQC_PATH::SQC_PATH(const char *pathSuffix, const char *pathPrefix, const char *language)
 {
     GetCurrentDirectoryA(0xFF, m_path);

@@ -7,17 +7,17 @@ reccmp closure not reached).
 
 | item | result |
 |---|---|
-| module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 92 markers incl. 8 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 89.10%**, **Progress 89.10%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 63 / 84 at 100.00% |
+| module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 93 markers incl. 9 LIBRARY rows; no missing module body) |
+| reccmp (`--nolib`) | **Accuracy 89.43%**, **Progress 89.43%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 64 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc13a bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc20a bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 89.10%`, `Progress 89.10%`, with
+The current report records `Accuracy 89.43%`, `Progress 89.43%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -31,10 +31,36 @@ received `WM_KEYDOWN`/`WM_KEYUP` after loading a save. It also calls
 texture/white color instead of the dimmed normal one. Verified live against
 `backup/MODULES`: Enter opens the command bar (with the NAVIGATOR distance-init
 fix below, the initial command is `Карта` with bright map/town/chase icons).
-Row `SQUAD_CONTROL::Init` 70.46% -> **71.94%**; `reccmp --nolib`
-Accuracy/Progress **86.81%**, `Implemented 100.00% (84/84)`, `datacmp` 137
+Row `SQUAD_CONTROL::Init` is now **100.00%** and module `reccmp --nolib`
+Accuracy/Progress is **89.43%**, `Implemented 100.00% (84/84)`, `datacmp` 137
 variables / 0 issues, `verexp` empty, 3/3 vtables 100%, `.text` parity
-`0xc0da`.
+`0xc20a`.
+
+## SQUAD_CONTROL::Init closure (2026-12-23)
+
+`SQUAD_CONTROL::Init` matches the reference instruction-for-instruction
+(`0x10003ed0`, 100.00%). The concrete source shapes that closed it:
+
+- `m_quadTime.SetupEx(m_renderService->LoadTextureResource(...), ...)` keeps the
+  texture lookup inline, matching the reference right-to-left argument schedule.
+- One shared loop index `i` declared in the `try` scope is reused by the glass
+  scan and both text-table loops; `shipPtr` holds the player ship across the
+  scan; `SQC_PATH::~SQC_PATH` is an empty out-of-line destructor before the
+  constructor in `g_path.cpp`, matching the reference `0x100033d0` body and the
+  `delete resolver` null check/destructor call. `0x100033d0` is catalogued as a
+  `LIBRARY` symbol `??1SQC_PATH@@QAE@XZ`.
+- At `/Od` VC6 orders frame slots by scope and VS6 name-hash buckets. The
+  semantic locals `infoBuf`, `configData`, `rc`, `imageRect`, `resolver`,
+  `sourceArea`, `shipPtr`, `i` were named so their buckets reproduce the
+  reference slots `-0x110`, `-0x114`, `-0x124`, `-0x134`, `-0x138`, `-0x148`,
+  `-0x14c`, `-0x150`; `sourceArea` holds the 64x50 source rect and `imageRect`
+  the 64x64 texture rect.
+- The reference reassigns `sourceArea` (30x16) and `imageRect` (32x16) after
+  the second `OffsetRect`; those stores are present in the reference body, so
+  the reconstructed source keeps them.
+- The folded Entity stub at `0x10003bc0` is catalogued with the public name our
+  PDB actually exposes, `?Execute@Entity@@UAEKK@Z`; this restores 84/84
+  implemented and `Entity` vtable 100%.
 
 The ICF representative for the folded Entity stubs is `Execute` / `f4` as in
 the reference and the first pass. `j_entity.cpp` was renamed to `e_entity.cpp`
@@ -46,11 +72,12 @@ conventions; the PDB therefore exposes `?Execute@Entity@@UAEKK@Z` and
 ## Source layout
 
 18 TUs under `sd1_source/SQUAD_CONTROL/` plus `SQUAD_CONTROL.h` and
-`reccmp/annotations/SQUAD_CONTROL.cpp` (84 FUNCTION, 8 LIBRARY [including
-`_sprintf` at `0x10006f00`, `_strncat` at `0x10007440`, `??3@YAXPAX@Z` at
-`0x10007563`, `_free` at `0x1000756e`, `_malloc` at `0x1000759d`,
-`??2@YAPAXI@Z` at `0x10007611`, `__DllMainCRTStartup@12` at `0x100076d7` and
-`__strcmpi` at `0x1000d2e0`], 137 GLOBAL, 3 VTABLE markers, plus audit notes). The main
+`reccmp/annotations/SQUAD_CONTROL.cpp` (84 FUNCTION, 9 LIBRARY [including
+`??1SQC_PATH@@QAE@XZ` at `0x100033d0`, `_sprintf` at `0x10006f00`, `_strncat`
+at `0x10007440`, `??3@YAXPAX@Z` at `0x10007563`, `_free` at `0x1000756e`,
+`_malloc` at `0x1000759d`, `??2@YAPAXI@Z` at `0x10007611`,
+`__DllMainCRTStartup@12` at `0x100076d7` and `__strcmpi` at `0x1000d2e0`],
+137 GLOBAL, 3 VTABLE markers, plus audit notes). The main
 entity TU is `e_entity.cpp` (formerly `j_entity.cpp`); the other split pairs
 are unchanged. Small functions
 are split into separate TUs (`b_quad`/`b2_quad_draw`, `g_path`/`g2_path2`,
@@ -159,15 +186,15 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
   reference x87 spill/reload pattern and `mov eax, 1` placement exactly.
 - Pass2 kept: `ICON_HP::SetState 96.15`, `ICON_HP::Flash 96.88`,
   `DelAllShips 97.44`,
-  `ICON_HP::SetupEx 73.39`, `SQC_FindChar 61.08`, `SQUAD_CONTROL::Init 70.46`,
+  `ICON_HP::SetupEx 73.39`, `SQC_FindChar 61.08`,
   `Realize 44.71`, `ProcessMessage 46.72`, `AddShip 57.38`, `DelShip 74.29`,
   `AddAllShips 94.64`.
 
 ## Audit evidence
 
-- `blindspots.py --module SQUAD_CONTROL`: 282 reference procedures; 85 annotated
-  at start, 0 interior-only; `documented-unannotated: 3`; **`gap-unexplained: 0
-  (0 with non-padding bytes)`**; 194 blind procedures (all CRT/library/startup);
+- `blindspots.py --module SQUAD_CONTROL`: 282 reference procedures; 93 annotated
+  at start, 0 interior-only; `documented-unannotated: 2`; **`gap-unexplained: 0
+  (0 with non-padding bytes)`**; 187 blind procedures (all CRT/library/startup);
   Ghidra 274 procedures / 247 same-start / 35 IDA-only / 0 Ghidra-only;
   structure 961 starts, 276 IDA starts reached, 262 confirmed, 9 outside-IDA
   starts **0 strong**.
@@ -192,7 +219,7 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 21
+handlers on all 13 EH functions. All 84 module rows are matched; the 20
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot / RECT-call-shape tie-breaks, not missing statements or handlers.
 The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
@@ -202,8 +229,8 @@ The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
 `CycleCommandNext` 49.44%, `ADD_sco` 55.74%, `SQC_SHIP_INFO::Draw` 56.28%,
 `SQC_COMMAND::Setup` 56.36%, `SQC_FindChar` 61.08%, `SQC_SHIP_DATA::Draw`
 64.36%, scalar deleting destructor 65.45%, `ICON_HP::Setup` 67.13%,
-`SQC_QUAD::Setup` 68.93%, `Init` 71.94%,
-`SQC_COMMAND::Draw` 89.23%, `SQC_ACTION_ICON::Draw` 90.72%.
+`SQC_QUAD::Setup` 68.93%, `SQC_COMMAND::Draw` 89.23%,
+`SQC_ACTION_ICON::Draw` 90.72%.
 
 Notable structural causes:
 

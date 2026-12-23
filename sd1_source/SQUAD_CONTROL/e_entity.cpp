@@ -19,6 +19,7 @@ dword SQUAD_CONTROL::Init(void *_API)
     g_logObject = m_api->GetLog();
     try
     {
+        int i;
         m_dispatch = (SQC_DISPATCH *)m_api->GetCoreInterface(0xFFFFFFFF);
         if (!m_dispatch)
             return 0;
@@ -64,66 +65,75 @@ dword SQUAD_CONTROL::Init(void *_API)
         rc.right = 64;
         rc.bottom = 50;
         OffsetRect(&rc, 5, 5);
-        RECT texRect;
-        texRect.left = 0;
-        texRect.top = 0;
-        texRect.right = 64;
-        texRect.bottom = 64;
-        RECT srcRect;
-        srcRect.left = 0;
-        srcRect.top = 0;
-        srcRect.right = 64;
-        srcRect.bottom = 50;
-        int tex = m_renderService->LoadTextureResource((dword)g_strIconsTimeActiveTf);
-        m_quadTime.SetupEx(tex, rc, m_renderService, texRect, srcRect);
+        RECT sourceArea;
+        sourceArea.left = 0;
+        sourceArea.top = 0;
+        sourceArea.right = 64;
+        sourceArea.bottom = 50;
+        RECT imageRect;
+        imageRect.left = 0;
+        imageRect.top = 0;
+        imageRect.right = 64;
+        imageRect.bottom = 64;
+        m_quadTime.SetupEx(m_renderService->LoadTextureResource((dword)g_strIconsTimeActiveTf), rc, m_renderService,
+                           imageRect, sourceArea);
 
         rc.left = 0;
         rc.top = 0;
         rc.right = 30;
         rc.bottom = 16;
         OffsetRect(&rc, 48, 42);
+        sourceArea.left = 0;
+        sourceArea.top = 0;
+        sourceArea.right = 30;
+        sourceArea.bottom = 16;
+        imageRect.left = 0;
+        imageRect.top = 0;
+        imageRect.right = 32;
+        imageRect.bottom = 16;
 
         m_commandIndex = 0;
         m_commandIcons[0].SetActive(1);
         m_hasSpyglass = 0;
         m_viewMode = 0;
-        if (m_playerShip)
+        SQC_SHIP_OBJECT *shipPtr = m_playerShip;
+        if (shipPtr)
         {
-            for (int i = 0; i < 3; ++i)
+            for (i = 0; i < 3; ++i)
             {
-                if (m_playerShip->GetItemCountByName(g_glassNames[i]))
+                if (shipPtr->GetItemCountByName(g_glassNames[i]))
                 {
                     m_hasSpyglass = 1;
                     break;
                 }
             }
-            m_viewMode = m_playerShip->m_viewMode;
+            m_viewMode = shipPtr->m_viewMode;
         }
 
         m_markerHandle = m_api->CreateEntityDefault(g_strMarker, 128, 0);
-        SQC_GAME_INFO *info = (SQC_GAME_INFO *)m_api->GetGameConfig();
-        if (!info)
+        SQC_GAME_INFO *configData = (SQC_GAME_INFO *)m_api->GetGameConfig();
+        if (!configData)
             return 0;
 
-        SQC_PATH *path = new SQC_PATH(g_pathSuffix, g_pathPrefix, info->m_language);
-        if (!path)
+        SQC_PATH *resolver = new SQC_PATH(g_pathSuffix, g_pathPrefix, configData->m_language);
+        if (!resolver)
             return 0;
-        char buffer[256];
+        char infoBuf[256];
 
-        for (int i = 0; i < 4; ++i)
+        for (i = 0; i < 4; ++i)
         {
             g_actionText[i][0] = 0;
-            path->GetString(g_actionText[i], g_actionNames[i]);
+            resolver->GetString(g_actionText[i], g_actionNames[i]);
         }
-        for (int j = 0; j < 5; ++j)
+        for (i = 0; i < 5; ++i)
         {
-            g_commandText[j][0] = 0;
-            path->GetString(g_commandText[j], g_commandNames[j]);
+            g_commandText[i][0] = 0;
+            resolver->GetString(g_commandText[i], g_commandNames[i]);
         }
         m_command.SetText(g_commandText[0]);
-        path->GetString(buffer, g_strInfoBar);
-        m_shipInfo.SetFormat(buffer);
-        delete path;
+        resolver->GetString(infoBuf, g_strInfoBar);
+        m_shipInfo.SetFormat(infoBuf);
+        delete resolver;
         return 1;
     }
     catch (int errorCode)
