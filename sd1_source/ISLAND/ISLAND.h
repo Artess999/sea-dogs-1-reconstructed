@@ -22,7 +22,7 @@ public:
     ISLAND_PATH(const char *file, const char *dir, const char *lang);
     ~ISLAND_PATH();
 
-    int ResolveIni(char *source);
+    void ResolveIni(char *source);
     char *GetKey(const char *key);
 
     char m_dir[0x100];       // +0x000 .. +0x0FF

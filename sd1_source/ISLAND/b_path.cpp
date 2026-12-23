@@ -103,59 +103,57 @@ ISLAND_PATH::ISLAND_PATH(const char *file, const char *dir, const char *lang)
         sprintf(m_ini, g_strResourceTextsIniInterfaceIni, lang);
 }
 
-int ISLAND_PATH::ResolveIni(char *source)
+void ISLAND_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
     char returned[1024];
-    const char *scan;
-    const char *marker;
-
     memset(destination, 0, sizeof(destination));
-    scan = source;
-    marker = FindMarker(source, g_iniHashMarker);
-    if (!marker)
-        return 0;
-
-    do
+    const char *marker = FindMarker(source, g_iniHashMarker);
+    if (marker)
     {
-        strncat(destination, scan, marker - scan - 1);
-        scan = marker;
-        if (scan && g_iniKeyDelim && g_iniKeyDelim[0])
+        const char *scan = source;
+        do
         {
-            int len = (int)strlen(scan);
-            char *dst = keyName;
-            int remaining = len - 1;
-            if (len != 0)
+            strncat(destination, scan, marker - scan - 1);
+            scan = marker;
+            if (scan && keyName && g_iniKeyDelim)
             {
-                char delim = g_iniKeyDelim[0];
-                do
+                int remaining = (int)strlen(scan);
+                int len = remaining;
+                char *dst = keyName;
+                --remaining;
+                if (len != 0)
                 {
-                    if (*scan == delim)
-                        break;
-                    *dst++ = *scan++;
-                } while (remaining--);
+                    char delim = g_iniKeyDelim[0];
+                    while (1)
+                    {
+                        if (*scan == delim)
+                            break;
+                        *dst++ = *scan++;
+                        if (!remaining--)
+                            break;
+                    }
+                }
+                *dst = 0;
+                if (remaining > 0)
+                    ++scan;
             }
-            *dst = 0;
-            if (remaining > 0)
-                ++scan;
-        }
-        else
-        {
-            scan = 0;
-        }
+            else
+            {
+                scan = 0;
+            }
 
-        returned[0] = 0;
-        GetPrivateProfileStringA(g_strIniAppName, keyName, g_defaultStrings, returned, 0x400, m_ini);
-        strcat(destination, returned);
-        marker = FindMarker(scan, g_iniNextMarker);
-    } while (marker);
+            returned[0] = 0;
+            GetPrivateProfileStringA(g_strIniAppName, keyName, g_defaultStrings, returned, 0x400, m_ini);
+            strcat(destination, returned);
+            marker = FindMarker(scan, g_iniNextMarker);
+        } while (marker);
 
-    if (scan)
-        strcat(destination, scan);
-    int result = (int)strlen(destination) + 1;
-    memcpy(source, destination, (size_t)result);
-    return result;
+        if (scan)
+            strcat(destination, scan);
+        strcpy(source, destination);
+    }
 }
 
 char *ISLAND_PATH::GetKey(const char *key)

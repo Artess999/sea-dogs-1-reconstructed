@@ -12,7 +12,7 @@ reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.53%**, Progress **94.53%**, Implemented **100.00% (40 / 40)** |
+| `reccmp --nolib` | Accuracy **95.25%**, Progress **95.25%**, Implemented **100.00% (40 / 40)** |
 | exact rows | **34 / 40** function rows at 1.0 + **6 / 6** vtables at 100.00%; 6 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **49 variables, 0 issues** (all module globals/strings MATCH, including the dead shared parser format constants and `g_default`; the `.def` literal at `0x1000a140` is a STRING marker, not a GLOBAL) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -63,7 +63,7 @@ and **6 VTABLE** markers.
 | 0x10001150 | `FindMarker` (`#`/space scanner) | `FindMarker` | 52.76 |
 | 0x10001210 | empty `ISLAND_PATH` dtor | `??1ISLAND_PATH@@QAE@XZ` | 100 |
 | 0x10001220 | `ISLAND_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0ISLAND_PATH@@QAE@PBD00@Z` | 100 |
-| 0x10001300 | `ISLAND_PATH::ResolveIni` (`#key#` -> INI lookup) | `?ResolveIni@ISLAND_PATH@@QAEHPAD@Z` | 62.94 |
+| 0x10001300 | `ISLAND_PATH::ResolveIni` (`#key#` -> INI lookup) | `?ResolveIni@ISLAND_PATH@@QAEXPAD@Z` | 91.76 |
 | 0x10001480 | `ISLAND_PATH::GetKey` (`#%s#` + resolve) | `?GetKey@ISLAND_PATH@@QAEPADPBD@Z` | 100 |
 | 0x100014c0 | export `CreateEntity` (`new ISLAND`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001520 | `ISLAND::Init` (services, seed, event 3013, path info) | `?Init@ISLAND@@UAEKPAX@Z` | 56.59 |
@@ -141,11 +141,21 @@ and **6 VTABLE** markers.
    register/stack-slot allocation (frame `0x0c` vs `0x10`, one extra spill),
    early-exit block coalescing and pointer-role permutation in the nested
    scan; every `strlen`/marker compare/reset/space-skip path is present.
-2. **`ISLAND_PATH::ResolveIni` 62.94**: frame `0xc04` on both sides, but
-   the compiler pushes `esi` at entry instead of inside the marker branch;
-   key-copy and `GetPrivateProfileStringA` argument/register roles and
-   `strncat`/copy loop scheduling differ. Every `#` split, key extraction,
-   INI lookup, append and final copy is present.
+2. **`ISLAND_PATH::ResolveIni` 91.76**: signature restored to the canonical
+   `void ResolveIni(char *source)` (`?ResolveIni@ISLAND_PATH@@QAEXPAD@Z`; the
+   reference tail is an inline `strcpy` copy block whose leftover EAX is
+   `strlen + 1`, not an explicit return). Frame `0xc04` matches on both sides;
+   the marker condition includes `keyName`, and key extraction uses the
+   reference `remaining = strlen(scan)` / `len = remaining` / `--remaining`
+   split with the `while (1)` loop and post-decrement guard. Every `#` split,
+   key extraction, `GetPrivateProfileStringA` lookup, `strcat` append, final
+   `strcat` and inline `strcpy` copy is present. Remaining raw differences are
+   C2 register-allocation/scheduler ties: the prologue loads `source` into
+   `ebp` before `memset` (reference reloads it into `ecx` after `memset` and
+   copies to `ebp`), the length guard copies `len` to `eax` instead of `edx`,
+   and the loop-invariant `GetPrivateProfileStringA` import target hoists into
+   `ebx` (reference calls the IAT entry directly and reserves `ebx` for the
+   inlined `strcat` length).
 3. **`ISLAND::Init` 56.59**: callee-saved role swap (reference keeps vtable
    in `edi` and zero in `eax`; ours keeps vtable in `ebx` and zero in `edi`),
    branch epilogue layout and the `new ISLAND_PATH` allocation block;
