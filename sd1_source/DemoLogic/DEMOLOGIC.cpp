@@ -153,7 +153,7 @@ dword DEMOLOGIC::Init(void *api)
 dword DEMOLOGIC::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
-    if (msg == 0x100 && wparam == 0x1B)
+    if (msg == WM_KEYDOWN && wparam == VK_ESCAPE)
     {
         void *event = m_api->GetCoreInterface(-1);
 

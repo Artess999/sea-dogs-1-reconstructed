@@ -154,7 +154,7 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
 
     switch (msg)
     {
-        case 514:
+        case WM_LBUTTONUP:
             if (::PtInRect(&m_rect, *pt) && m_dragging)
             {
                 m_result = 1;
@@ -164,7 +164,7 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
             m_dragging = 0;
             return 0;
 
-        case 513:
+        case WM_LBUTTONDOWN:
             if (m_state == 3)
                 return 0;
             if (!::PtInRect(&m_rect, *pt))
@@ -179,7 +179,7 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
             ProcessMessage(point, 512, wParam, lParam);
             return 1;
 
-        case 512:
+        case WM_MOUSEMOVE:
         {
             BOOL inside = ::PtInRect(&m_rect, *pt);
             int hover;
@@ -202,7 +202,7 @@ dword CButton::ProcessMessage(int *point, dword msg, dword wParam, dword lParam)
             return 0;
         }
 
-        case 275:
+        case WM_TIMER:
             if (m_state != 3)
             {
                 BOOL inside = ::PtInRect(&m_rect, *pt);
@@ -555,7 +555,7 @@ void CEdit::HandleKey(int key)
 {
     switch (key)
     {
-        case 8:
+        case VK_BACK:
         {
             if (m_clearFlag)
             {
@@ -582,19 +582,19 @@ void CEdit::HandleKey(int key)
             }
             break;
         }
-        case 13:
+        case VK_RETURN:
             m_clearFlag = 0;
             m_result = 1;
             m_redraw = 1;
             return;
-        case 35:
-        case 36:
-        case 38:
-        case 40:
+        case VK_END:
+        case VK_HOME:
+        case VK_UP:
+        case VK_DOWN:
             m_clearFlag = 0;
             m_redraw = 1;
             return;
-        case 37:
+        case VK_LEFT:
             m_clearFlag = 0;
             if (m_cursor > 0)
             {
@@ -603,7 +603,7 @@ void CEdit::HandleKey(int key)
                 return;
             }
             break;
-        case 39:
+        case VK_RIGHT:
             m_clearFlag = 0;
             if ((unsigned int)m_cursor < strlen(m_text))
             {
@@ -612,7 +612,7 @@ void CEdit::HandleKey(int key)
                 return;
             }
             break;
-        case 46:
+        case VK_DELETE:
         {
             if (m_clearFlag)
             {
@@ -661,13 +661,13 @@ dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
 
     switch ((unsigned int)event)
     {
-        case 0x200:
+        case WM_MOUSEMOVE:
             if (PointInRect(point, (int *)&m_rect))
             {
                 m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
             }
             break;
-        case 0x100:
+        case WM_KEYDOWN:
             if (m_inputEnabled)
             {
                 m_relayout = 1;
@@ -680,7 +680,7 @@ dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
                 Update();
             }
             break;
-        case 0x102:
+        case WM_CHAR:
             if (m_inputEnabled)
             {
                 m_relayout = 1;
@@ -692,7 +692,7 @@ dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
                 }
             }
             break;
-        case 0x113:
+        case WM_TIMER:
             if (m_inputActive)
             {
                 dword tick = GetTickCount() % 0x1F4;
@@ -704,7 +704,7 @@ dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
                 }
             }
             break;
-        case 0x201:
+        case WM_LBUTTONDOWN:
             if (PointInRect(point, (int *)&m_rect))
             {
                 m_result = 1;
@@ -712,7 +712,7 @@ dword CEdit::ProcessMessage(int *point, dword event, dword wParam, dword lParam)
                 return 1;
             }
             break;
-        case 0x202:
+        case WM_LBUTTONUP:
             if (PointInRect(point, (int *)&m_rect))
             {
                 m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;

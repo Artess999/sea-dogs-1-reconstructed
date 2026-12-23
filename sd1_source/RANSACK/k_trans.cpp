@@ -442,9 +442,9 @@ int RansackTransfer::Input(int event, int wParam, int lParam)
 {
     POINT pt;
     RansackGetCursor(&pt);
-    if (event == 256 || event == 522)
+    if (event == WM_KEYDOWN || event == WM_MOUSEWHEEL)
     {
-        if (event == 522)
+        if (event == WM_MOUSEWHEEL)
         {
             int wheel = (short)(((unsigned)wParam) >> 16);
             int steps = (int)(wheel * 0.0083333338f);
@@ -461,16 +461,16 @@ int RansackTransfer::Input(int event, int wParam, int lParam)
         }
         switch (wParam)
         {
-            case 27:
+            case VK_ESCAPE:
                 RansackSwitchScreen(15);
                 break;
-            case 37:
+            case VK_LEFT:
                 AdjustItem(1, m_selectedIndex);
                 break;
-            case 39:
+            case VK_RIGHT:
                 AdjustItem(-1, m_selectedIndex);
                 break;
-            case 38:
+            case VK_UP:
                 if (m_selectedIndex > m_scrollBox->m_scrollMin)
                 {
                     int oldScroll = m_scrollBox->m_scrollPos;
@@ -480,7 +480,7 @@ int RansackTransfer::Input(int event, int wParam, int lParam)
                     SelectItem(m_selectedIndex);
                 }
                 break;
-            case 40:
+            case VK_DOWN:
                 if (m_selectedIndex < m_itemCount - 1)
                 {
                     int oldScroll = m_scrollBox->m_scrollPos;
@@ -504,7 +504,7 @@ void RansackTransfer::AdjustItem(int amount, int itemIndex)
 {
     int moved = 0;
     amount = amount * (m_items[itemIndex].m_type == 1 ? 20 : 1);
-    if (GetAsyncKeyState(16) < 0)
+    if (GetAsyncKeyState(VK_SHIFT) < 0)
         amount *= 10;
     int count = 0;
     double limit = fabs((double)amount);

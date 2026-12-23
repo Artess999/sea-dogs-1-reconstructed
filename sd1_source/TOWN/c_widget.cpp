@@ -193,7 +193,7 @@ int TWN_BUTTON::Process(POINT *pt, int msg, int wParam, int lParam)
 
     switch (msg)
     {
-        case 514:  // WM_LBUTTONUP
+        case WM_LBUTTONUP:  // WM_LBUTTONUP
             if (::PtInRect(&m_rect, *pt) && m_dragging)
             {
                 m_result = 1;
@@ -203,7 +203,7 @@ int TWN_BUTTON::Process(POINT *pt, int msg, int wParam, int lParam)
             m_dragging = 0;
             return 0;
 
-        case 513:  // WM_LBUTTONDOWN
+        case WM_LBUTTONDOWN:  // WM_LBUTTONDOWN
             if (m_state == 3)
                 return 0;
             if (!::PtInRect(&m_rect, *pt))
@@ -221,7 +221,7 @@ int TWN_BUTTON::Process(POINT *pt, int msg, int wParam, int lParam)
             Process(pt, 512, wParam, lParam);
             return 1;
 
-        case 512:  // WM_MOUSEMOVE
+        case WM_MOUSEMOVE:  // WM_MOUSEMOVE
         {
             BOOL inside = ::PtInRect(&m_rect, *pt);
             int hover = m_dragging ? ((inside != 0) + 1) : (inside != 0);
@@ -240,7 +240,7 @@ int TWN_BUTTON::Process(POINT *pt, int msg, int wParam, int lParam)
             return 0;
         }
 
-        case 275:  // WM_TIMER
+        case WM_TIMER:  // WM_TIMER
             if (m_state != 3)
             {
                 BOOL inside = ::PtInRect(&m_rect, *pt);
@@ -525,7 +525,7 @@ void TWN_TEXTPANEL::HandleKey(int key)
     int result = key - 8;
     switch (key)
     {
-        case 46:
+        case VK_DELETE:
         {
             if (m_clearFlag)
             {
@@ -548,7 +548,7 @@ void TWN_TEXTPANEL::HandleKey(int key)
             }
             break;
         }
-        case 37:
+        case VK_LEFT:
             result = m_cursor;
             m_clearFlag = 0;
             if (result <= 0)
@@ -559,7 +559,7 @@ void TWN_TEXTPANEL::HandleKey(int key)
             m_cursor = --result;
             m_redraw = 1;
             return;
-        case 39:
+        case VK_RIGHT:
             result = 0;
             m_clearFlag = 0;
             if ((unsigned int)m_cursor >= strlen(m_text))
@@ -570,19 +570,19 @@ void TWN_TEXTPANEL::HandleKey(int key)
             m_cursor = m_cursor + 1;
             m_redraw = 1;
             break;
-        case 13:
+        case VK_RETURN:
             m_clearFlag = 0;
             m_result = 1;
             m_redraw = 1;
             break;
-        case 35:
-        case 36:
-        case 38:
-        case 40:
+        case VK_END:
+        case VK_HOME:
+        case VK_UP:
+        case VK_DOWN:
             m_clearFlag = 0;
             m_redraw = 1;
             break;
-        case 8:
+        case VK_BACK:
         {
             if (m_clearFlag)
             {
@@ -694,13 +694,13 @@ int TWN_TEXTPANEL::Process(POINT *pt, int event, int wParam, int lParam)
 
     switch ((unsigned int)event)
     {
-        case 0x200:
+        case WM_MOUSEMOVE:
             if (PointInRect((RECT *)pt, &m_rect))
             {
                 m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
             }
             break;
-        case 0x100:
+        case WM_KEYDOWN:
             if (m_inputEnabled)
             {
                 m_relayout = 1;
@@ -713,7 +713,7 @@ int TWN_TEXTPANEL::Process(POINT *pt, int event, int wParam, int lParam)
                 Update();
             }
             break;
-        case 0x102:
+        case WM_CHAR:
             if (m_inputEnabled)
             {
                 m_relayout = 1;
@@ -725,7 +725,7 @@ int TWN_TEXTPANEL::Process(POINT *pt, int event, int wParam, int lParam)
                 }
             }
             break;
-        case 0x113:
+        case WM_TIMER:
             if (m_inputActive)
             {
                 dword tick = GetTickCount() % 0x1F4;
@@ -737,7 +737,7 @@ int TWN_TEXTPANEL::Process(POINT *pt, int event, int wParam, int lParam)
                 }
             }
             break;
-        case 0x201:
+        case WM_LBUTTONDOWN:
             if (PointInRect((RECT *)pt, &m_rect))
             {
                 m_result = 1;
@@ -745,7 +745,7 @@ int TWN_TEXTPANEL::Process(POINT *pt, int event, int wParam, int lParam)
                 return 1;
             }
             break;
-        case 0x202:
+        case WM_LBUTTONUP:
             if (PointInRect((RECT *)pt, &m_rect))
             {
                 m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;

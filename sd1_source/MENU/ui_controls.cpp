@@ -162,7 +162,7 @@ int MenuButton::Process(POINT *pt, int event, int wParam, int lParam)
 
     switch (event)
     {
-        case 514:
+        case WM_LBUTTONUP:
             if (::PtInRect(&m_rect, *pt) && m_dragging)
             {
                 m_clickCode = 1;
@@ -172,7 +172,7 @@ int MenuButton::Process(POINT *pt, int event, int wParam, int lParam)
             m_dragging = 0;
             return 0;
 
-        case 513:
+        case WM_LBUTTONDOWN:
             if (m_state == 3)
                 return 0;
             if (!::PtInRect(&m_rect, *pt))
@@ -190,7 +190,7 @@ int MenuButton::Process(POINT *pt, int event, int wParam, int lParam)
             Process(pt, 512, wParam, lParam);
             return 1;
 
-        case 512:
+        case WM_MOUSEMOVE:
         {
             BOOL inside = ::PtInRect(&m_rect, *pt);
             int hover;
@@ -213,7 +213,7 @@ int MenuButton::Process(POINT *pt, int event, int wParam, int lParam)
             return 0;
         }
 
-        case 275:
+        case WM_TIMER:
             if (m_state != 3)
             {
                 BOOL inside = ::PtInRect(&m_rect, *pt);
@@ -562,7 +562,7 @@ void MenuTextPanel::HandleKey(int key)
 {
     switch (key)
     {
-        case 46:
+        case VK_DELETE:
             if (m_clearFlag)
             {
                 m_text[0] = 0;
@@ -580,31 +580,31 @@ void MenuTextPanel::HandleKey(int key)
                 }
             }
             break;
-        case 37:
+        case VK_LEFT:
             m_clearFlag = 0;
             if (m_cursor > 0)
                 --m_cursor;
             m_redraw = 1;
             break;
-        case 39:
+        case VK_RIGHT:
             m_clearFlag = 0;
             if ((dword)m_cursor < strlen(m_text))
                 ++m_cursor;
             m_redraw = 1;
             break;
-        case 13:
+        case VK_RETURN:
             m_clearFlag = 0;
             m_clickCode = 1;
             m_redraw = 1;
             break;
-        case 35:
-        case 36:
-        case 38:
-        case 40:
+        case VK_END:
+        case VK_HOME:
+        case VK_UP:
+        case VK_DOWN:
             m_clearFlag = 0;
             m_redraw = 1;
             break;
-        case 8:
+        case VK_BACK:
             if (m_clearFlag)
             {
                 m_text[0] = 0;
@@ -653,12 +653,12 @@ int MenuTextPanel::Process(POINT *pt, int event, int wParam, int lParam)
 
     switch ((unsigned int)event)
     {
-        case 0x200:
+        case WM_MOUSEMOVE:
             if (PointInRect((RECT *)pt, &m_rect))
                 m_clickLine = (pt->y - m_rect.top) / m_lineHeight + m_topLine;
             break;
 
-        case 0x100:
+        case WM_KEYDOWN:
             if (m_inputEnabled)
             {
                 m_relayout = 1;
@@ -672,7 +672,7 @@ int MenuTextPanel::Process(POINT *pt, int event, int wParam, int lParam)
             }
             break;
 
-        case 0x102:
+        case WM_CHAR:
             if (m_inputEnabled)
             {
                 m_relayout = 1;
@@ -685,7 +685,7 @@ int MenuTextPanel::Process(POINT *pt, int event, int wParam, int lParam)
             }
             break;
 
-        case 0x113:
+        case WM_TIMER:
             if (m_scrollEnabled)
             {
                 dword tick = GetTickCount() % 500;
@@ -698,7 +698,7 @@ int MenuTextPanel::Process(POINT *pt, int event, int wParam, int lParam)
             }
             break;
 
-        case 0x201:
+        case WM_LBUTTONDOWN:
             if (PointInRect((RECT *)pt, &m_rect))
             {
                 m_clickCode = 1;
@@ -707,7 +707,7 @@ int MenuTextPanel::Process(POINT *pt, int event, int wParam, int lParam)
             }
             break;
 
-        case 0x202:
+        case WM_LBUTTONUP:
             if (PointInRect((RECT *)pt, &m_rect))
             {
                 m_clickCode = 100;

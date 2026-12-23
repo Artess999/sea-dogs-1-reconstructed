@@ -127,7 +127,7 @@ dword CBoarding::ProcessMessage(dword Msg, dword wParam, dword lParam)
     {
         switch (Msg)
         {
-            case 0x100:
+            case WM_KEYDOWN:
                 if (!m_battleOn)
                 {
                     wParam = m_keyTable->Find(2, (int)wParam);
@@ -135,7 +135,7 @@ dword CBoarding::ProcessMessage(dword Msg, dword wParam, dword lParam)
                     m_actorRight->OnKeyDown((int)wParam);
                 }
                 break;
-            case 0x101:
+            case WM_KEYUP:
                 if (!m_battleOn)
                 {
                     wParam = m_keyTable->Find(2, (int)wParam);
@@ -144,11 +144,11 @@ dword CBoarding::ProcessMessage(dword Msg, dword wParam, dword lParam)
                 }
                 else
                 {
-                    if ((wParam == 0x20 || wParam == 0x0D) && m_endKeyDelay <= 0)
+                    if ((wParam == VK_SPACE || wParam == VK_RETURN) && m_endKeyDelay <= 0)
                         m_battleTimeLeft = 0;
                 }
                 break;
-            case 0x200:
+            case WM_MOUSEMOVE:
                 if (!m_battleOn)
                 {
                     BRD_POINT pt;

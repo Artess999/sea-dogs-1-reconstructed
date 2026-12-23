@@ -127,7 +127,7 @@ void TACTIC::OnMouseMove(float x, float y)
         }
         if (m_selectedMode == 1)
         {
-            if (m_mouseState == 0x201)
+            if (m_mouseState == WM_LBUTTONDOWN)
             {
                 float ourOriginX = m_ourX / g_mapScale + centerX + 0.01f;
                 float ourOriginY = m_ourY / g_mapScale + centerY;
@@ -162,7 +162,7 @@ void TACTIC::OnMouseMove(float x, float y)
         }
         if (m_selectedMode == 2)
         {
-            if (m_mouseState == 0x201)
+            if (m_mouseState == WM_LBUTTONDOWN)
             {
                 float enemyOriginX = m_enemyX / g_mapScale + centerX + 0.01f;
                 float enemyOriginY = m_enemyY / g_mapScale + centerY;
@@ -202,25 +202,25 @@ dword TACTIC::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     switch (msg)
     {
-        case 0x100:
+        case WM_KEYDOWN:
             switch (wparam)
             {
-                case 27:
+                case VK_ESCAPE:
                     if (g_extraApi)
                         (VAPI_SEND_MESSAGE_OF(g_extraApi))(g_extraApi, 0x391, 3, m_id, 0);
                     return 0;
-                case 107:
+                case VK_ADD:
                     g_mapScale = g_mapScale - 0.02f;
                     if (g_mapScale <= 0.05f)
                         g_mapScale = 0.05f;
                     return 0;
-                case 109:
+                case VK_SUBTRACT:
                     g_mapScale = g_mapScale + 0.02f;
                     return 0;
             }
             return 0;
 
-        case 0x200:
+        case WM_MOUSEMOVE:
             if (m_mouseState >= 0)
             {
                 float x = WordToFloat(lparam);
@@ -230,8 +230,8 @@ dword TACTIC::ProcessMessage(dword msg, dword wparam, dword lparam)
             }
             return 0;
 
-        case 0x201:
-            m_mouseState = 0x201;
+        case WM_LBUTTONDOWN:
+            m_mouseState = WM_LBUTTONDOWN;
             {
                 float x = WordToFloat(lparam);
                 float y = (float)HIWORD(lparam);
@@ -239,12 +239,12 @@ dword TACTIC::ProcessMessage(dword msg, dword wparam, dword lparam)
             }
             return 0;
 
-        case 0x202:
+        case WM_LBUTTONUP:
             m_mouseState = -1;
             return 0;
 
-        case 0x204:
-            m_mouseState = 0x204;
+        case WM_RBUTTONDOWN:
+            m_mouseState = WM_RBUTTONDOWN;
             {
                 float x = WordToFloat(lparam);
                 float y = (float)HIWORD(lparam);
@@ -252,7 +252,7 @@ dword TACTIC::ProcessMessage(dword msg, dword wparam, dword lparam)
             }
             return 0;
 
-        case 0x205:
+        case WM_RBUTTONUP:
             m_mouseState = -1;
             return 0;
     }

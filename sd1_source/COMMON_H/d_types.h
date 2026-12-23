@@ -1,6 +1,12 @@
 #ifndef _D_TYPES_H_
 #define _D_TYPES_H_
 
+// VC6 WinUser.h only defines WM_MOUSEWHEEL when _WIN32_WINNT >= 0x0400 or
+// _WIN32_WINDOWS > 0x0400, neither of which is defined by the default build.
+#ifndef WM_MOUSEWHEEL
+#define WM_MOUSEWHEEL 0x020A
+#endif
+
 typedef unsigned long dword;
 typedef unsigned short word;
 typedef unsigned char byte;

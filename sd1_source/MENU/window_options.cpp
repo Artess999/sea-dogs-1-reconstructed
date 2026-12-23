@@ -351,7 +351,7 @@ int OptionsWindow::Input(int msg, int wParam, int lParam)
 {
     POINT pt;
     GetMenuCursorPos(&pt);
-    if (msg == 256 && wParam == 27)
+    if (msg == WM_KEYDOWN && wParam == VK_ESCAPE)
         RequestScreenSwitch(0);
     m_ui2d->ProcessEvent(&pt, msg, wParam, lParam);
     return 1;

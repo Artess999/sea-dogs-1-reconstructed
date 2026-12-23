@@ -197,7 +197,7 @@ long SHIP_EDITOR::Realize(dword, long)
 
 dword SHIP_EDITOR::ProcessMessage(dword eventType, dword eventCode, dword)
 {
-    if (eventType == 0x100 && eventCode == 0x1B)
+    if (eventType == WM_KEYDOWN && eventCode == VK_ESCAPE)
     {
         if (g_extraApi)
             (VAPI_SEND_MESSAGE_OF(g_extraApi))(g_extraApi, 0x391, 3, m_id, 0);

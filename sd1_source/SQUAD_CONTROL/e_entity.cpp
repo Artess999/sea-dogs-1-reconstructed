@@ -281,9 +281,9 @@ dword SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     try
     {
         UpdateCommandState();
-        if (iMsg == 0x100)
+        if (iMsg == WM_KEYDOWN)
         {
-            if (wParam == 27)
+            if (wParam == VK_ESCAPE)
             {
                 m_uiMode = 1;
                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_markerHandle, 0, g_strFormatLb, -1, 0);
@@ -583,7 +583,7 @@ dword SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                 }
             }
         }
-        else if (iMsg == 0x101 && ((SQC_KEY_TABLE *)g_keyTable)->Find(0, wParam) == 21)
+        else if (iMsg == WM_KEYUP && ((SQC_KEY_TABLE *)g_keyTable)->Find(0, wParam) == 21)
         {
             m_hideInterface = 0;
         }

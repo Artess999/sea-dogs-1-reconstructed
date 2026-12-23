@@ -565,7 +565,7 @@ dword Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
             m_coordinator = (COORDINATOR_API *)m_api->GetEntity(m_api->FindEntityByName(g_strCoordinator, 0));
         }
 
-        if (GetAsyncKeyState(0x11) != 0 && Msg == 0x100 && wParam == 'L' && m_coordinator != 0
+        if (GetAsyncKeyState(VK_CONTROL) != 0 && Msg == WM_KEYDOWN && wParam == 'L' && m_coordinator != 0
             && (m_coordinator->GetInt(13) & 0x10) != 0)
         {
             dword entityId = m_api->FindEntityByName(g_strShip, 0);
@@ -586,8 +586,8 @@ dword Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
             }
         }
 
-        bool ctrlDown = GetAsyncKeyState(0x11) != 0;
-        if (Msg == 0x100)
+        bool ctrlDown = GetAsyncKeyState(VK_CONTROL) != 0;
+        if (Msg == WM_KEYDOWN)
         {
             if (ctrlDown && wParam == 'F')
             {
@@ -614,7 +614,7 @@ dword Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
                     }
                 }
             }
-            else if (wParam == 0x60)
+            else if (wParam == VK_NUMPAD0)
             {
                 if (m_coordinator != 0 && (m_coordinator->GetInt(13) & 4) != 0)
                 {
@@ -626,7 +626,7 @@ dword Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
             }
         }
 
-        if (Msg == 0x100)
+        if (Msg == WM_KEYDOWN)
         {
             if (m_controls->Find(0, (int)wParam) == 9)
             {
@@ -751,7 +751,7 @@ dword Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
                     return 0;
             }
         }
-        else if (Msg == 0x101)
+        else if (Msg == WM_KEYUP)
         {
             switch (m_controls->Find(0, (int)wParam))
             {
@@ -779,7 +779,7 @@ dword Camera::ProcessMessage(dword Msg, dword wParam, dword lParam)
                     return 0;
             }
         }
-        else if (Msg == 0x200 && m_controlsEnabled)
+        else if (Msg == WM_MOUSEMOVE && m_controlsEnabled)
         {
             CAMERA_ENTITY *targetEntity = (CAMERA_ENTITY *)m_api->GetEntity((dword)m_targetId);
             long cursorPos[2];

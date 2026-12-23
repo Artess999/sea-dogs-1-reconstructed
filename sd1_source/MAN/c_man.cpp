@@ -279,7 +279,7 @@ dword MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
 
     switch (msg)
     {
-        case 0x100:
+        case WM_KEYDOWN:
         {
             int controlIndex = m_controls->Find(1, (int)wParam);
             controlIndex -= 24;
@@ -324,7 +324,7 @@ dword MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
                     return 1;
             }
         }
-        case 0x101:
+        case WM_KEYUP:
         {
             int controlIndex = m_controls->Find(1, (int)wParam);
             controlIndex -= 24;
@@ -346,7 +346,7 @@ dword MAN::ProcessMessage(dword msg, dword wParam, dword lParam)
                     return 1;
             }
         }
-        case 0x200:
+        case WM_MOUSEMOVE:
         {
             if (!m_controlsLocked)
             {

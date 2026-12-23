@@ -402,7 +402,7 @@ dword CLogBook::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     {
         POINT pt;
         GetCursorPoint(&pt);
-        if (iMsg == 0x100 && wParam == 0x1B)
+        if (iMsg == WM_KEYDOWN && wParam == VK_ESCAPE)
             STATUS_SwitchScreen(0x0A);
         m_wrapper->ProcessMessage(&pt, iMsg, wParam, lParam);
         return 1;

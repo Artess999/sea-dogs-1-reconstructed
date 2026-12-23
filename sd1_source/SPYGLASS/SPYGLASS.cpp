@@ -162,7 +162,7 @@ dword SPYGLASS::ProcessMessage(LPBYTE pData)
 dword SPYGLASS::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
-    if (msg != 0x100)
+    if (msg != WM_KEYDOWN)
         return 1;
 
     SPYGLASS_DESC desc;

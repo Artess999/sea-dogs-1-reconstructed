@@ -258,8 +258,8 @@ dword WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
 
     switch (msg)
     {
-        case 0x202:
-        case 0x205:
+        case WM_LBUTTONUP:
+        case WM_RBUTTONUP:
         {
             if (m_108C == 3)
                 return 0;
@@ -274,8 +274,8 @@ dword WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
             return 0;
         }
 
-        case 0x201:
-        case 0x204:
+        case WM_LBUTTONDOWN:
+        case WM_RBUTTONDOWN:
         {
             if (m_108C == 3)
                 return 0;
@@ -288,13 +288,13 @@ dword WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
             m_108C = 2;
             m_10BC = 1;
 
-            if (msg == 0x204)
+            if (msg == WM_RBUTTONDOWN)
                 m_10BC = 10;
 
             return 0;
         }
 
-        case 0x200:
+        case WM_MOUSEMOVE:
         {
             if (m_108C == 3)
                 return 0;

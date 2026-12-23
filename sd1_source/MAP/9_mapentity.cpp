@@ -364,9 +364,9 @@ dword MAP::ProcessMessage(dword msg, dword wParam, dword lParam)
 {
     switch (msg)
     {
-        case 0x100:
-        case 0x201:
-        case 0x204:
+        case WM_KEYDOWN:
+        case WM_LBUTTONDOWN:
+        case WM_RBUTTONDOWN:
             if (g_pendingIslandOpen)
             {
                 g_api->SetupCursor((dword)g_savedCursorMode, 0);

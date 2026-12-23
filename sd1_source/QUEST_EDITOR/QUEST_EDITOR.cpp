@@ -97,7 +97,7 @@ long QUEST_EDITOR::Realize(dword, long)
 
 dword QUEST_EDITOR::ProcessMessage(dword msg, dword wparam, dword)
 {
-    if (msg == 0x100 && wparam == 0x1B)
+    if (msg == WM_KEYDOWN && wparam == VK_ESCAPE)
         (VAPI_SEND_MESSAGE_OF(m_eventApi))(m_eventApi, 0x391, 3, m_id, 0);
     return 0;
 }

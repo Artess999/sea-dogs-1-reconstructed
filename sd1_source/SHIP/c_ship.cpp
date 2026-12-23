@@ -588,7 +588,7 @@ dword SHIP::ProcessMessage(dword msg, dword key, dword flags)
 {
     switch (msg)
     {
-        case 257:
+        case WM_KEYUP:
         {
             switch (m_controls->FindControl(0, key))
             {
@@ -602,7 +602,7 @@ dword SHIP::ProcessMessage(dword msg, dword key, dword flags)
                     return 1;
             }
         }
-        case 256:
+        case WM_KEYDOWN:
         {
             switch (m_controls->FindControl(0, key))
             {

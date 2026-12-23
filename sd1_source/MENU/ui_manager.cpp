@@ -185,7 +185,7 @@ int MenuUiManager::Dispatch(int event, int wParam, int lParam)
 {
     if (count <= 0)
         return 1;
-    if (event == 0x201)
+    if (event == WM_LBUTTONDOWN)
         pressed = -1;
     POINT pt;
     GetMenuCursorPos(&pt);
@@ -202,7 +202,7 @@ int MenuUiManager::Dispatch(int event, int wParam, int lParam)
         hit = -1;
     if (active >= 0)
         hit = active;
-    else if (pressed >= 0 && event != 0x200)
+    else if (pressed >= 0 && event != WM_MOUSEMOVE)
         hit = pressed;
 
     if (reinterpret_cast<MenuWindowBase *>(widgets[0])->m_modal && hit != 0)
@@ -212,7 +212,7 @@ int MenuUiManager::Dispatch(int event, int wParam, int lParam)
         reinterpret_cast<MenuWindowBase *>(widgets[hit])->Input(event, wParam, lParam);
     }
 
-    if (event == 0x201)
+    if (event == WM_LBUTTONDOWN)
     {
         GetMenuCursorPos(&pt);
         int index;
@@ -240,7 +240,7 @@ int MenuUiManager::Dispatch(int event, int wParam, int lParam)
             index = -1;
         active = index;
     }
-    else if (event == 0x202)
+    else if (event == WM_LBUTTONUP)
     {
         int active = this->active;
         this->active = -1;

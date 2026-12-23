@@ -185,7 +185,7 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
 {
     if (m_count <= 0)
         return 1;
-    if (iMsg == 0x201)
+    if (iMsg == WM_LBUTTONDOWN)
         m_prevHover = -1;
     POINT pt;
     GetCursorPoint(&pt);
@@ -203,7 +203,7 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
     int target = hit;
     if (m_hover >= 0)
         target = m_hover;
-    else if (m_prevHover >= 0 && iMsg != 0x200)
+    else if (m_prevHover >= 0 && iMsg != WM_MOUSEMOVE)
         target = m_prevHover;
 
     if (m_widgets[0]->m_modal)
@@ -219,7 +219,7 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
     if (target >= 0)
         m_widgets[target]->ProcessMessage(iMsg, wParam, lParam);
 
-    if (iMsg == 0x201)
+    if (iMsg == WM_LBUTTONDOWN)
     {
         GetCursorPoint(&pt);
         int frontHit = 0;
@@ -249,7 +249,7 @@ dword STATUS_UI_MANAGER::Dispatch(dword iMsg, dword wParam, dword lParam)
         m_hover = hoverHit;
         return 1;
     }
-    if (iMsg == 0x202)
+    if (iMsg == WM_LBUTTONUP)
     {
         int oldHover = m_hover;
         m_hover = -1;
@@ -475,7 +475,7 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
     int i;
     switch (msg)
     {
-        case 0x201:
+        case WM_LBUTTONDOWN:
             m_mouseDown = 1;
             for (i = 0; i < m_widgetCount; ++i)
             {
@@ -489,7 +489,7 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
                 }
             }
             break;
-        case 0x202:
+        case WM_LBUTTONUP:
             m_mouseDown = 0;
             if (m_active < 0)
             {
@@ -503,11 +503,11 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
                     m_active = -1;
             }
             break;
-        case 0x204:
+        case WM_RBUTTONDOWN:
             for (i = 0; i < m_widgetCount; ++i)
                 m_widgets[i]->ProcessMessage(p, 516, wParam, lParam);
             break;
-        case 512:
+        case WM_MOUSEMOVE:
             if (m_moveX != p[0] || m_moveY != p[1])
             {
                 if (m_active < 0 || m_widgets[m_active]->m_type == 2)
@@ -523,11 +523,11 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
                 m_moveY = p[1];
             }
             break;
-        case 0x113:
+        case WM_TIMER:
             if (m_active >= 0 && (m_widgets[m_active]->m_flags & 0x10))
                 m_widgets[m_active]->ProcessMessage(p, 275, wParam, lParam);
             break;
-        case 0x102:
+        case WM_CHAR:
             if (m_active >= 0)
                 m_widgets[m_active]->ProcessMessage(p, 258, wParam, lParam);
             break;
@@ -535,7 +535,7 @@ dword STATUS_UI_WRAPPER::ProcessMessage(POINT *point, dword msg, dword wParam, d
             for (i = 0; i < m_widgetCount; ++i)
                 m_widgets[i]->ProcessMessage(p, 15, wParam, lParam);
             break;
-        case 0x100:
+        case WM_KEYDOWN:
             if (m_active >= 0)
                 m_widgets[m_active]->ProcessMessage(p, 256, wParam, lParam);
             if (wParam == 9)

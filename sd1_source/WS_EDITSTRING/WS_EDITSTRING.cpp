@@ -378,7 +378,7 @@ void WS_EDITSTRING::KeyPress(dword key)
 {
     switch (key)
     {
-        case 0x2E:
+        case VK_DELETE:
         {
             if (m_allSelected)
             {
@@ -397,7 +397,7 @@ void WS_EDITSTRING::KeyPress(dword key)
             memcpy(m_text + m_cursor, m_text + m_cursor + 1, 0xFFE - m_cursor);
             break;
         }
-        case 0x25:
+        case VK_LEFT:
             m_allSelected = 0;
 
             if (m_cursor > 0)
@@ -408,7 +408,7 @@ void WS_EDITSTRING::KeyPress(dword key)
 
             break;
 
-        case 0x27:
+        case VK_RIGHT:
             m_allSelected = 0;
 
             if (m_cursor < (long)strlen(m_text))
@@ -419,30 +419,30 @@ void WS_EDITSTRING::KeyPress(dword key)
 
             break;
 
-        case 0x26:
-        case 0x28:
+        case VK_UP:
+        case VK_DOWN:
             m_allSelected = 0;
             break;
 
-        case 0x0D:
+        case VK_RETURN:
             if (m_handle)
                 (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, 0x393, m_target, m_id, "s", strlen(m_text) + 1, m_text);
             break;
 
-        case 0x24:
+        case VK_HOME:
             m_allSelected = 0;
             m_cursor = 0;
             m_scroll = 0;
             AdjustScroll();
             break;
 
-        case 0x23:
+        case VK_END:
             m_allSelected = 0;
             m_cursor = (long)strlen(m_text);
             AdjustScroll();
             break;
 
-        case 0x08:
+        case VK_BACK:
         {
             if (m_allSelected)
             {
@@ -491,7 +491,7 @@ dword WS_EDITSTRING::ProcessMessage(dword msg, dword wparam, dword lparam)
 
     switch (msg)
     {
-        case 0x100:
+        case WM_KEYDOWN:
             if (m_active && m_inside)
             {
                 KeyPress(wparam);
@@ -499,7 +499,7 @@ dword WS_EDITSTRING::ProcessMessage(dword msg, dword wparam, dword lparam)
             }
             break;
 
-        case 0x102:
+        case WM_CHAR:
             if (m_active && m_inside)
             {
                 InsertChar(wparam);
@@ -507,7 +507,7 @@ dword WS_EDITSTRING::ProcessMessage(dword msg, dword wparam, dword lparam)
             }
             break;
 
-        case 0x201:
+        case WM_LBUTTONDOWN:
             m_inside = m_rect.IsInside(cursorPos.x, cursorPos.y);
             break;
     }

@@ -405,7 +405,7 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
             SelectItem(m_selectedGroup, m_selectedItem, 0);
             return 1;
         }
-        if (msg != 0x101)
+        if (msg != WM_KEYUP)
             return 1;
 
         int newKey = -1;
@@ -416,7 +416,7 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
                 return 1;
             newKey = wParam;
         }
-        else if (wParam == 27)
+        else if (wParam == VK_ESCAPE)
         {
             m_editing = 0;
             SelectItem(m_selectedGroup, m_selectedItem, 0);
@@ -468,9 +468,9 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
         return 1;
     }
 
-    if (msg > 0x200)
+    if (msg > WM_MOUSEMOVE)
     {
-        if (msg == 0x20A)
+        if (msg == WM_MOUSEWHEEL)
         {
             int delta = (short)HIWORD(lParam);
             int steps = (int)((float)delta * g_wheelStepScale);
@@ -480,19 +480,19 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
             button->Update();
         }
     }
-    else if (msg == 0x200)
+    else if (msg == WM_MOUSEMOVE)
     {
         int hit = HitTest(&pt);
         if (hit >= 0)
             SelectItem(HIWORD(hit), (unsigned short)hit, 0);
     }
-    else if (msg == 0x100)
+    else if (msg == WM_KEYDOWN)
     {
-        if (wParam == 27)
+        if (wParam == VK_ESCAPE)
         {
             RequestScreenSwitch(1);
         }
-        else if (wParam == 38)
+        else if (wParam == VK_UP)
         {
             int group = m_selectedGroup;
             int item = m_selectedItem - 1;
@@ -518,7 +518,7 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
                     ClampScroll();
             }
         }
-        else if (wParam == 40)
+        else if (wParam == VK_DOWN)
         {
             int group = m_selectedGroup;
             int item = m_selectedItem + 1;
@@ -545,7 +545,7 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
             }
         }
     }
-    else if (msg == 0x101)
+    else if (msg == WM_KEYUP)
     {
         if (wParam == 1)
         {
@@ -573,7 +573,7 @@ int KeyControlsWindow::Input(int msg, int wParam, int lParam)
                 }
             }
         }
-        else if (wParam == 13)
+        else if (wParam == VK_RETURN)
         {
             int group = m_selectedGroup;
             int item = m_selectedItem;

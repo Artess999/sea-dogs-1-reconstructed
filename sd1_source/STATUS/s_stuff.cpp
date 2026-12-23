@@ -700,9 +700,9 @@ dword CSStuff::ProcessMessage(dword iMsg, dword wParam, dword lParam)
         POINT pt;
         GetCursorPoint(&pt);
         m_wrapper->ProcessMessage(&pt, iMsg, wParam, lParam);
-        if (iMsg > 0x201)
+        if (iMsg > WM_LBUTTONDOWN)
         {
-            if (iMsg == 0x20A)
+            if (iMsg == WM_MOUSEWHEEL)
             {
                 int delta = (int)(ShortToDouble(wParam >> 16) * g_wheelDeltaScale);
                 int buttonId = -1;
@@ -723,7 +723,7 @@ dword CSStuff::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                 }
             }
         }
-        else if (iMsg == 0x201)
+        else if (iMsg == WM_LBUTTONDOWN)
         {
             int x = (int)(lParam & 0xFFFF);
             int y = (int)(lParam >> 16);
@@ -752,20 +752,20 @@ dword CSStuff::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                 }
             }
         }
-        else if (iMsg == 0x100)
+        else if (iMsg == WM_KEYDOWN)
         {
             switch (wParam)
             {
-                case 27:
+                case VK_ESCAPE:
                     m_buttons[11].m_control->m_result = 1;
                     m_buttons[11].m_control->Update();
                     STATUS_SwitchScreen(10);
                     break;
-                case 46:
+                case VK_DELETE:
                     FireCurrentOfficer();
                     break;
-                case 61:
-                case 107:
+                case '=':
+                case VK_ADD:
                     AddOneSkillPoint();
                     break;
                 default:

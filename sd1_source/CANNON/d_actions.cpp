@@ -741,7 +741,7 @@ dword CANNON::ProcessMessage(dword iMsg, dword wParam, dword lParam)
             return 0;
         if (m_ship->m_isPlayer != 1)
             return 0;
-        if (iMsg != 0x100)
+        if (iMsg != WM_KEYDOWN)
             return 0;
         switch (g_keyTable->Find(0, wParam))
         {

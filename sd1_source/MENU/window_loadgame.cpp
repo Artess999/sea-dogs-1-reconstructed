@@ -259,11 +259,11 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
     bool repaint = false;
     switch (msg)
     {
-        case 256:
+        case WM_KEYDOWN:
         {
             switch (wParam)
             {
-                case 13:
+                case VK_RETURN:
                     sprintf(Buffer, m_saveFiles[m_selected].name);
                     strcat(Buffer, ".sav");
                     VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3015, 5, 0, g_strSaveRequestTag,
@@ -272,16 +272,16 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
                     RequestScreenSwitch(0);
                     break;
 
-                case 27:
+                case VK_ESCAPE:
                     RequestScreenSwitch(0);
                     break;
 
-                case 46:
+                case VK_DELETE:
                     sprintf(Source, m_deleteFormat, m_saveFiles[m_selected].name);
                     g_messageBoxWindow->OpenDialog(m_screenSurface, Source, 4, 3, (int)LoadGameDeleteConfirm);
                     break;
 
-                case 38:
+                case VK_UP:
                     if (m_selected > m_columns)
                         m_selected -= m_columns;
                     else
@@ -291,7 +291,7 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
                     repaint = true;
                     break;
 
-                case 37:
+                case VK_LEFT:
                     if (m_selected <= 0)
                         break;
                     --m_selected;
@@ -300,7 +300,7 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
                     repaint = true;
                     break;
 
-                case 40:
+                case VK_DOWN:
                     if (m_selected < m_count - m_columns)
                         m_selected += m_columns;
                     else
@@ -310,7 +310,7 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
                     repaint = true;
                     break;
 
-                case 39:
+                case VK_RIGHT:
                     if (m_selected >= m_count - 1)
                         break;
                     ++m_selected;
@@ -324,7 +324,7 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
             }
             break;
         }
-        case 514:
+        case WM_LBUTTONUP:
         {
             int firstRow = m_scrollBox->m_scrollPos;
             int endRow = firstRow + m_rows;
@@ -366,7 +366,7 @@ int LoadGameWindow::Input(int msg, int wParam, int lParam)
             }
             break;
         }
-        case 522:
+        case WM_MOUSEWHEEL:
         {
             int steps = (int)(ShortToFloat(HIWORD(wParam)) * g_wheelStepScale);
             int count = abs(steps);

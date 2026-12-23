@@ -433,7 +433,7 @@ int RansackShipExchange::Input(int event, int wParam, int lParam)
     POINT pt;
     RansackGetCursor(&pt);
 
-    if (event == 256 && wParam == 27)
+    if (event == WM_KEYDOWN && wParam == VK_ESCAPE)
     {
         m_buttonSlots[0].m_widget->m_dragStep = 1;
         m_buttonSlots[0].m_widget->Update();

@@ -551,7 +551,7 @@ int MAP_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
 {
     if (count <= 0)
         return 1;
-    if (event == 0x201)
+    if (event == WM_LBUTTONDOWN)
         pressed = -1;
     POINT pt;
     MapGetCursor(&pt);
@@ -567,13 +567,13 @@ int MAP_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
         hit = -1;
     if (active >= 0)
         hit = active;
-    else if (pressed >= 0 && event != 512)
+    else if (pressed >= 0 && event != WM_MOUSEMOVE)
         hit = pressed;
     if (widgets[0]->m_modal && hit != 0)
         return 1;
     if (hit >= 0)
         widgets[hit]->ProcessMessage(event, wParam, lParam);
-    if (event == 0x201)
+    if (event == WM_LBUTTONDOWN)
     {
         MapGetCursor(&pt);
         int index;
@@ -599,7 +599,7 @@ int MAP_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
             index = -1;
         active = index;
     }
-    else if (event == 0x202)
+    else if (event == WM_LBUTTONUP)
     {
         int old = active;
         active = -1;

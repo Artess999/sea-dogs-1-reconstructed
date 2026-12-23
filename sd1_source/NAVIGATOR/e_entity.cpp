@@ -1224,7 +1224,7 @@ dword NAVIGATOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     int result = 1;
     switch (iMsg)
     {
-        case 256:
+        case WM_KEYDOWN:
             switch (g_keyTable->Find(0, wParam))
             {
                 case 5:
@@ -1267,7 +1267,7 @@ dword NAVIGATOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                     return result;
             }
             break;
-        case 257:
+        case WM_KEYUP:
         {
             int keyOffset = (int)g_keyTable->Find(0, wParam) - 16;
             if (keyOffset == 0)
@@ -1288,7 +1288,7 @@ dword NAVIGATOR::ProcessMessage(dword iMsg, dword wParam, dword lParam)
             }
             break;
         }
-        case 522:
+        case WM_MOUSEWHEEL:
         {
             POINT point;
             GetCursorPos(&point);

@@ -153,7 +153,7 @@ long WS_VRADIO::Realize(dword a, long b)
 dword WS_VRADIO::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
-    if (msg != 0x202)
+    if (msg != WM_LBUTTONUP)
         return 0;
 
     int x = (int)(lparam & 0xFFFF);

@@ -110,7 +110,7 @@ dword MODULE_LOADER::Execute(dword delta)
         if (entity)
         {
             dword viewportId = (((viewportRect[1] + 1) & 0xFFFF) << 16) ^ ((viewportRect[0] + 1) & 0xFFFF);
-            entity->ProcessMessage(0x200, 0, viewportId);
+            entity->ProcessMessage(WM_MOUSEMOVE, 0, viewportId);
         }
 
         g_pending = 0;

@@ -305,7 +305,7 @@ dword WS_HMENU::ProcessMessage(dword msg, dword wparam, dword lparam)
 
     switch (msg)
     {
-        case 0x200:
+        case WM_MOUSEMOVE:
         {
             long index = 0;
 
@@ -334,7 +334,7 @@ dword WS_HMENU::ProcessMessage(dword msg, dword wparam, dword lparam)
             break;
         }
 
-        case 0x201:
+        case WM_LBUTTONDOWN:
         {
             long index = 0;
 
@@ -362,7 +362,7 @@ dword WS_HMENU::ProcessMessage(dword msg, dword wparam, dword lparam)
             break;
         }
 
-        case 0x202:
+        case WM_LBUTTONUP:
         {
             long index;
 

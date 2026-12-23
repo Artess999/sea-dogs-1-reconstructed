@@ -416,7 +416,7 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 m_api->SetupCursor(2, 0);
                 modelItem = (GAME_ENTITY_VIEW *)m_api->GetEntity(unk_5198);
                 if (modelItem)
-                    modelItem->ProcessMessage(0x100, 0x116, 0);
+                    modelItem->ProcessMessage(WM_KEYDOWN, 0x116, 0);
                 if (m_nationIndex < 0)
                     break;
                 if (!recordReader.Open(g_strResourceWorldsNationsIdf))

@@ -376,12 +376,12 @@ dword WS_SLIDER::ProcessMessage(dword msg, dword, dword)
 
     switch (msg)
     {
-        case 0x200:
+        case WM_MOUSEMOVE:
             if (m_drag == 1)
                 TrackPoint(&point);
             return 0;
 
-        case 0x201:
+        case WM_LBUTTONDOWN:
         {
             if (!m_rect.IsInside(point.x, point.y))
                 return 0;
@@ -406,7 +406,7 @@ dword WS_SLIDER::ProcessMessage(dword msg, dword, dword)
             return 1;
         }
 
-        case 0x202:
+        case WM_LBUTTONUP:
             m_drag = -1;
             return 0;
     }

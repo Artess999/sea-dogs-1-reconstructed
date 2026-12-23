@@ -199,33 +199,33 @@ int CreditsWindow::Input(int msg, int wParam, int lParam)
     GetMenuCursorPos(&pt);
 
     unsigned int event = (unsigned int)msg;
-    if (event > 0x204)
+    if (event > WM_RBUTTONDOWN)
     {
-        if (event == 0x205)
+        if (event == WM_RBUTTONUP)
         {
             m_scrollBack = 0;
         }
-        else if (event == 0x20A)
+        else if (event == WM_MOUSEWHEEL)
         {
             int steps = (int)(ShortToFloat(wParam >> 16) * g_wheelStepScale);
             m_scrollPause = 3000;
             m_scrollPos += (float)(25 * steps);
         }
     }
-    else if (event == 0x204)
+    else if (event == WM_RBUTTONDOWN)
     {
         m_scrollBack = 1;
     }
-    else if (event == 0x100)
+    else if (event == WM_KEYDOWN)
     {
-        if (wParam == 0x1B)
+        if (wParam == VK_ESCAPE)
             RequestScreenSwitch(0);
     }
-    else if (event == 0x201)
+    else if (event == WM_LBUTTONDOWN)
     {
         m_scrollForward = 1;
     }
-    else if (event == 0x202)
+    else if (event == WM_LBUTTONUP)
     {
         m_scrollForward = 0;
     }

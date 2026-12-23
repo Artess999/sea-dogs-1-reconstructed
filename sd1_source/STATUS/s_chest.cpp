@@ -26,14 +26,10 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
     BlitRect(panel->m_canvasSurface, panel->m_backgroundSurface, &edit->m_rect, 0, 0, 0);
     int fontId = g_uiFont->GetFont(edit->m_fontName, edit->m_fontSize);
     int top = edit->m_rect.top;
-    int lines = edit->m_lineCount;
-    int lineHeight = edit->m_lineHeight;
-    if (lines > edit->m_visibleLines)
-        lines = edit->m_visibleLines;
-    int offset = (edit->m_rect.bottom - top - lineHeight * lines) >> 1;
+    int lines = edit->m_lineCount > edit->m_visibleLines ? edit->m_visibleLines : edit->m_lineCount;
+    int offset = (edit->m_rect.bottom - top - edit->m_lineHeight * lines) >> 1;
 
-    int lineEnd = edit->m_topLine + edit->m_visibleLines;
-    for (int lineIndex = edit->m_topLine; lineIndex < lineEnd; ++lineIndex)
+    for (int lineIndex = edit->m_topLine; lineIndex < edit->m_topLine + edit->m_visibleLines; ++lineIndex)
     {
         if (lineIndex >= edit->m_lineCount)
             continue;
@@ -53,18 +49,18 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
                     break;
                 strcpy(line, &line[1]);
             }
-            int y = top + offset + lineHeight * (lineIndex - edit->m_topLine);
+            int y = top + offset + edit->m_lineHeight * (lineIndex - edit->m_topLine);
             STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, panel->m_canvasSurface, edit->m_rect.left, y,
                             0, 1, edit->m_color, g_strFormatStr_14, line);
         }
         else
         {
-            int wordCount = 0;
             float totalWidth = 0.0f;
+            int wordCount = 0;
+            char *wordPointer = line;
+            char *scan = wordPointer;
             if (strlen(line))
             {
-                char *wordPointer = line;
-                char *scan = wordPointer;
                 do
                 {
                     wordStart[wordCount] = wordPointer;
@@ -89,9 +85,8 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
                     {
                         wordLength[wordCount] = strlen(word);
                         g_uiFont->MeasureFont(fontId, word, &wordWidth[wordCount], 0);
-                        wordPointer = scan;
+                        totalWidth = (float)wordWidth[wordCount] + totalWidth;
                         ++wordCount;
-                        totalWidth = (float)wordWidth[wordCount - 1] + totalWidth;
                     }
                 } while (strlen(scan));
             }
@@ -101,17 +96,17 @@ void __fastcall STATUS_EditTextCallback(CEdit *edit, UI_PANEL *panel)
                 spacing = ((float)(edit->m_rect.right - edit->m_rect.left) - totalWidth - (float)wordCount)
                           / (float)(wordCount - 1);
 
-            float pos = 0.0f;
+            totalWidth = 0.0f;
             for (int wi = 0; wi < wordCount; ++wi)
             {
                 size_t len = wordLength[wi];
                 strncpy(word, wordStart[wi], len);
                 word[len] = 0;
-                int y = top + offset + lineHeight * (lineIndex - edit->m_topLine);
-                int x = (int)((double)edit->m_rect.left + pos);
+                int y = top + offset + edit->m_lineHeight * (lineIndex - edit->m_topLine);
+                int x = (int)((double)edit->m_rect.left + totalWidth);
                 STATUS_DrawText(g_uiFont, edit->m_fontName, edit->m_fontSize, panel->m_canvasSurface, x, y, 0, 1,
                                 edit->m_color, g_strFormatStr_17, word);
-                pos = (float)wordWidth[wi] + spacing + pos;
+                totalWidth = (float)wordWidth[wi] + spacing + totalWidth;
             }
         }
     }
@@ -434,21 +429,21 @@ dword CSChest::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     {
         POINT point;
         GetCursorPoint(&point);
-        if (iMsg == 256 || iMsg == 522)
+        if (iMsg == WM_KEYDOWN || iMsg == WM_MOUSEWHEEL)
         {
-            if (iMsg == 522)
+            if (iMsg == WM_MOUSEWHEEL)
             {
                 short delta = (short)(wParam >> 16);
                 int steps = (int)(delta * g_wheelDeltaScale);
                 for (int i = 0; i < abs(steps); ++i)
-                    ProcessMessage(256, steps > 0 ? 38 : 40, 0);
+                    ProcessMessage(WM_KEYDOWN, steps > 0 ? VK_UP : VK_DOWN, 0);
             }
             switch (wParam)
             {
-                case 27:
+                case VK_ESCAPE:
                     STATUS_SwitchScreen(10);
                     break;
-                case 38:
+                case VK_UP:
                     if (m_selectedItem > 0)
                     {
                         int oldSelection = m_selectedItem;
@@ -459,7 +454,7 @@ dword CSChest::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                         NewInventorySelect(m_selectedItem);
                     }
                     break;
-                case 40:
+                case VK_DOWN:
                     if (m_selectedItem < m_inventoryCount - 1)
                     {
                         int oldSelection = m_selectedItem;
@@ -508,13 +503,13 @@ void __fastcall CSChest::ButtonCallback(CButton *b, char *Temp)
                 case 6:
                 {
                     for (int i = 0; i < count; ++i)
-                        self->ProcessMessage(256, 38, 0);
+                        self->ProcessMessage(WM_KEYDOWN, VK_UP, 0);
                     break;
                 }
                 case 7:
                 {
                     for (int j = 0; j < count; ++j)
-                        self->ProcessMessage(256, 40, 0);
+                        self->ProcessMessage(WM_KEYDOWN, VK_DOWN, 0);
                     break;
                 }
                 case 0:

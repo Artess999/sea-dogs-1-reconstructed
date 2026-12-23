@@ -313,7 +313,7 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
                     return 0;
                 return (dword)m_players[m_selectedPlayer];
             case 3014:
-                if (GetAsyncKeyState(16) >= 0)
+                if (GetAsyncKeyState(VK_SHIFT) >= 0)
                 {
                     m_questCheckPending = 1;
                     m_state = 1;

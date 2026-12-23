@@ -399,7 +399,7 @@ dword CAM_TWN::ProcessMessage(dword Msg, dword wParam, dword lParam)
         {
             switch (Msg)
             {
-                case 256:
+                case WM_KEYDOWN:
                     switch (wParam)
                     {
                         case 0x115:
@@ -417,10 +417,10 @@ dword CAM_TWN::ProcessMessage(dword Msg, dword wParam, dword lParam)
                     }
                     return 0;
 
-                case 257:
+                case WM_KEYUP:
                     if (g_controls->Find(1, (int)wParam) != 0x29)
                     {
-                        if (wParam == 0x53)
+                        if (wParam == 'S')
                             unk_4F8 -= 0.7853981633974483;
                     }
                     else
@@ -438,7 +438,7 @@ dword CAM_TWN::ProcessMessage(dword Msg, dword wParam, dword lParam)
                     }
                     return 0;
 
-                case 512:
+                case WM_MOUSEMOVE:
                 {
                     dword mouseX = lParam & 0xFFFF;
                     dword mouseY = lParam >> 16;

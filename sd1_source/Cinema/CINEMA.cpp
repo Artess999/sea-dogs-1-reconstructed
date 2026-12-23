@@ -195,12 +195,12 @@ long CINEMA::Realize(dword wParam, long lParam)
 
 dword CINEMA::ProcessMessage(dword message, dword wParam, dword lParam)
 {
-    if (message != 0x100)
+    if (message != WM_KEYDOWN)
     {
-        if (message == 0x201)
+        if (message == WM_LBUTTONDOWN)
             StartEffect(2);
     }
-    else if (wParam == 0x1B)
+    else if (wParam == VK_ESCAPE)
     {
         StartEffect(2);
     }

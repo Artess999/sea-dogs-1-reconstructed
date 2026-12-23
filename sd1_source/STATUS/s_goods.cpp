@@ -449,40 +449,40 @@ dword CSGoods::ProcessMessage(dword iMsg, dword wParam, dword lParam)
         POINT point;
         GetCursorPoint(&point);
 
-        if (iMsg == 0x100 || iMsg == 0x20A)
+        if (iMsg == WM_KEYDOWN || iMsg == WM_MOUSEWHEEL)
         {
-            if (iMsg == 0x20A)
+            if (iMsg == WM_MOUSEWHEEL)
             {
                 short delta = (short)(wParam >> 16);
                 int steps = (int)(delta * g_wheelDeltaScale);
                 for (int wheelStep = 0; wheelStep < abs(steps); ++wheelStep)
-                    ProcessMessage(0x100, steps > 0 ? 38 : 40, 0);
+                    ProcessMessage(WM_KEYDOWN, steps > 0 ? VK_UP : VK_DOWN, 0);
             }
 
             switch (wParam)
             {
-                case 27:
+                case VK_ESCAPE:
                     STATUS_SwitchScreen(10);
                     break;
-                case 13:
+                case VK_RETURN:
                 {
                     ((CButton *)m_buttons[BUTTON_OK].m_control)->m_dragStep = 1;
                     ((CButton *)m_buttons[BUTTON_OK].m_control)->Update();
                     break;
                 }
-                case 37:
+                case VK_LEFT:
                 {
                     ((CButton *)m_buttons[BUTTON_LEFT].m_control)->m_dragStep = 1;
                     ((CButton *)m_buttons[BUTTON_LEFT].m_control)->Update();
                     break;
                 }
-                case 39:
+                case VK_RIGHT:
                 {
                     ((CButton *)m_buttons[BUTTON_RIGHT].m_control)->m_dragStep = 1;
                     ((CButton *)m_buttons[BUTTON_RIGHT].m_control)->Update();
                     break;
                 }
-                case 38:
+                case VK_UP:
                 {
                     if (m_selectedIndex > 0)
                     {
@@ -496,7 +496,7 @@ dword CSGoods::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                     }
                     break;
                 }
-                case 40:
+                case VK_DOWN:
                 {
                     if (m_selectedIndex < m_goodVisibleCount - 1)
                     {
@@ -550,7 +550,7 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
                       b->m_rect.top, 1);
 
         int step = 1;
-        if (GetAsyncKeyState(0x10) < 0)
+        if (GetAsyncKeyState(VK_SHIFT) < 0)
             step = 10;
 
         if (wasPressed || oldClicked != 0)
@@ -607,13 +607,13 @@ void __fastcall CSGoods::ButtonCallback(CButton *b, char *Temp)
                 case BUTTON_ITEMUP:
                 {
                     for (int upStep = 0; upStep < oldClicked; ++upStep)
-                        self->ProcessMessage(0x100, 38, 0);
+                        self->ProcessMessage(WM_KEYDOWN, VK_UP, 0);
                     break;
                 }
                 case BUTTON_ITEMDOWN:
                 {
                     for (int downStep = 0; downStep < oldClicked; ++downStep)
-                        self->ProcessMessage(0x100, 40, 0);
+                        self->ProcessMessage(WM_KEYDOWN, VK_DOWN, 0);
                     break;
                 }
                 default:

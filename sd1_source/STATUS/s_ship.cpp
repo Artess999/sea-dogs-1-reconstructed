@@ -476,7 +476,7 @@ dword CSShip::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     {
         POINT point;
         GetCursorPoint(&point);
-        if (iMsg == 0x100 && wParam == 0x1B)
+        if (iMsg == WM_KEYDOWN && wParam == VK_ESCAPE)
             STATUS_SwitchScreen(10);
         m_wrapper->ProcessMessage(&point, iMsg, wParam, lParam);
         return 1;

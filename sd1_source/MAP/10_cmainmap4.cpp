@@ -196,11 +196,11 @@ BOOL CMainMap::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
     {
         POINT pt;
         MapGetCursor(&pt);
-        if (iMsg == 0x201)
+        if (iMsg == WM_LBUTTONDOWN)
         {
             m_suppressIslandMessage = 0;
         }
-        else if (iMsg == 0x202)
+        else if (iMsg == WM_LBUTTONUP)
         {
             m_suppressIslandMessage = 0;
             if (m_messageOpen == 0)
@@ -242,9 +242,9 @@ BOOL CMainMap::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
                 }
             }
         }
-        else if (iMsg == 0x100)
+        else if (iMsg == WM_KEYDOWN)
         {
-            if (wParam == 0x0D || wParam == 0x20)
+            if (wParam == VK_RETURN || wParam == VK_SPACE)
             {
                 if (m_messageOpen != 0)
                 {
@@ -263,7 +263,7 @@ BOOL CMainMap::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
                     control->Update();
                 }
             }
-            else if (wParam == 0x1B)
+            else if (wParam == VK_ESCAPE)
             {
                 if (m_messageOpen == 0)
                 {

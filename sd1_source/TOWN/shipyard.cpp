@@ -750,29 +750,27 @@ void TWN_SHIPYARD::SelectItem(int index)
         return;
 
     m_selectedRow = index;
-    TWN_EDITBOX *scroll = m_scroll;
-    if (index <= scroll->m_scrollPos)
-        scroll->SetScrollPos(index);
-    if (m_selectedRow >= scroll->m_scrollPos + scroll->m_pageSize - 1)
-        scroll->SetScrollPos(m_selectedRow - scroll->m_pageSize + 1);
+    if (index <= m_scroll->m_scrollPos)
+        m_scroll->SetScrollPos(index);
+    if (m_selectedRow >= m_scroll->m_scrollPos + m_scroll->m_pageSize - 1)
+        m_scroll->SetScrollPos(m_selectedRow - m_scroll->m_pageSize + 1);
 
-    if (index < 3)
+    if (index >= 3)
     {
-        m_selectedShip = static_cast<int>(g_shipIndex);
-        m_weaponLevel = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_weaponIndex;
+        m_selectedShip = m_shipListShipIndex[index];
+        m_weaponLevel = 0;
     }
     else
     {
-        m_weaponLevel = 0;
-        m_selectedShip = m_shipListShipIndex[index];
+        m_selectedShip = static_cast<int>(g_shipIndex);
+        m_weaponLevel = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_weaponIndex;
     }
 
     m_buttonSlots[13].widget->SetActive(0);
 
     m_selectedWeaponChoice = 0;
     m_weaponChoiceCount = 0;
-    GAME_SHIP_RECORD *record = &g_worldData->m_ships[m_selectedShip];
-    int weaponType = record->weaponType;
+    int weaponType = g_worldData->m_ships[m_selectedShip].weaponType;
     if (weaponType & 1)
         m_weaponChoiceCount = 1;
     if (weaponType & 2)
@@ -783,55 +781,53 @@ void TWN_SHIPYARD::SelectItem(int index)
         --m_weaponChoiceCount;
 
     int weaponLevel = m_weaponLevel;
-    int cannonsTotal = record->cannonsTotal;
-    TWN_DATA *world = g_worldData;
-    int currentPrice = cannonsTotal * world->m_cannons[weaponLevel].price;
+    int cannonsTotal = g_worldData->m_ships[m_selectedShip].cannonsTotal;
+    int currentPrice = cannonsTotal * g_worldData->m_cannons[weaponLevel].price;
 
-    if (weaponLevel)
+    switch (weaponLevel)
     {
-        if (weaponLevel != 1)
-        {
-            if (weaponLevel == 2)
-            {
-                m_weaponAlts[0].weapon = 0;
-                m_weaponAlts[1].weapon = 1;
-            }
-        }
-        else
-        {
+        case 0:
+            m_weaponAlts[0].weapon = 1;
+            m_weaponAlts[1].weapon = 2;
+            break;
+        case 1:
             m_weaponAlts[0].weapon = 0;
             m_weaponAlts[1].weapon = 2;
-        }
-    }
-    else
-    {
-        m_weaponAlts[0].weapon = 1;
-        m_weaponAlts[1].weapon = 2;
+            break;
+        case 2:
+            m_weaponAlts[0].weapon = 0;
+            m_weaponAlts[1].weapon = 1;
+            break;
     }
 
-    int altPrice0 = cannonsTotal * world->m_cannons[m_weaponAlts[0].weapon].price;
-    int diff0 = altPrice0 - currentPrice;
+    int diff0 = cannonsTotal * g_worldData->m_cannons[m_weaponAlts[0].weapon].price - currentPrice;
     m_cannonCost = 0;
     m_weaponAlts[0].cost = diff0;
-    m_weaponAlts[1].cost = cannonsTotal * world->m_cannons[m_weaponAlts[1].weapon].price - currentPrice;
-    if (static_cast<unsigned int>(weaponLevel - 1) <= 1)
-        m_cannonCost = abs(diff0);
+    m_weaponAlts[1].cost = cannonsTotal * g_worldData->m_cannons[m_weaponAlts[1].weapon].price - currentPrice;
+    switch (weaponLevel)
+    {
+        case 1:
+            m_cannonCost = abs(diff0);
+            break;
+        case 2:
+            m_cannonCost = abs(diff0);
+            break;
+    }
 
-    int buyPrice = record->buyPrice;
-    int sellPrice = record->sellPrice;
+    int sellPrice = g_worldData->m_ships[m_selectedShip].sellPrice;
+    int buyPrice = g_worldData->m_ships[m_selectedShip].buyPrice;
     m_buyPrice = buyPrice;
-    int modifier = static_cast<int>(g_priceModifier) + static_cast<int>(g_tradeSkillBonus);
     m_sellPrice = sellPrice;
-    double spread =
-        fabs(static_cast<double>(buyPrice - sellPrice)) * 0.5 * static_cast<double>(modifier) * 0.0099999998;
-    int adjustedSell = static_cast<int>(static_cast<double>(sellPrice) + spread);
-    m_sellPrice = adjustedSell;
-    int adjustedBuy = static_cast<int>(static_cast<double>(buyPrice) - spread);
-    m_buyPrice = adjustedBuy;
-    if (adjustedSell > adjustedBuy)
-        m_sellPrice = adjustedBuy;
+    int modifier = static_cast<int>(g_priceModifier) + static_cast<int>(g_tradeSkillBonus);
+    float spread = fabs(buyPrice - sellPrice) * 0.5;
+    spread *= modifier;
+    spread *= 0.01f;
+    m_sellPrice = static_cast<int>(sellPrice + spread);
+    m_buyPrice = static_cast<int>(buyPrice - spread);
+    if (m_sellPrice > m_buyPrice)
+        m_sellPrice = m_buyPrice;
     m_sellPrice = 100 * (m_sellPrice / 100);
-    m_buyPrice = 100 * (adjustedBuy / 100);
+    m_buyPrice = 100 * (m_buyPrice / 100);
 
     m_editDesc->SetText(m_shipDescriptions[m_selectedShip]);
     TWN_BlitRect(static_cast<int>(m_backgroundSurface), static_cast<int>(m_shipImages[m_selectedShip]),
@@ -1045,17 +1041,17 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
 
     switch (event)
     {
-        case 256:
+        case WM_KEYDOWN:
             switch (wParam)
             {
-                case 27:
+                case VK_ESCAPE:
                 {
                     TWN_BUTTON *button = m_buttonSlots[0].widget;
                     button->m_dragStep = 1;
                     button->Update();
                 }
                 break;
-                case 38:
+                case VK_UP:
                 {
                     int next = m_selectedRow - (m_selectedRow != 3 ? 1 : 3);
                     if (next > 0 && static_cast<unsigned int>(m_shipListShipIndex[next]) > 100)
@@ -1064,7 +1060,7 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
                     m_refresh = 1;
                 }
                 break;
-                case 40:
+                case VK_DOWN:
                 {
                     int next = m_selectedRow + (m_selectedRow != 0 ? 1 : 3);
                     if (next < m_itemCount - 1 && static_cast<unsigned int>(m_shipListShipIndex[next]) > 100)
@@ -1077,7 +1073,7 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
                     break;
             }
             break;
-        case 513:
+        case WM_LBUTTONDOWN:
         {
             for (int i = 0; i < m_weaponChoiceCount + 1; ++i)
             {
@@ -1116,7 +1112,7 @@ int TWN_SHIPYARD::Input(int event, int wParam, int lParam)
             }
         }
         break;
-        case 522:
+        case WM_MOUSEWHEEL:
         {
             int wheel = static_cast<short>(static_cast<unsigned int>(wParam) >> 16);
             int delta = static_cast<int>(static_cast<double>(wheel) * 0.0083333338);
@@ -1276,7 +1272,7 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
     BOOL clicked = (button->m_result == 1);
     int dragStep = button->m_dragStep;
     int step = 1;
-    if (GetAsyncKeyState(16) < 0)
+    if (GetAsyncKeyState(VK_SHIFT) < 0)
         step = 10;
 
     button->m_dragStep = 0;

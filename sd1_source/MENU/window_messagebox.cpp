@@ -118,11 +118,11 @@ int MessageBoxWindow::Input(int msg, int wParam, int lParam)
 {
     POINT pt;
     GetMenuCursorPos(&pt);
-    if (msg == 256)
+    if (msg == WM_KEYDOWN)
     {
         switch (wParam)
         {
-            case 13:
+            case VK_RETURN:
                 if (m_currentButton >= 0)
                 {
                     MenuButton *button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
@@ -130,7 +130,7 @@ int MessageBoxWindow::Input(int msg, int wParam, int lParam)
                     button->Update();
                 }
                 break;
-            case 27:
+            case VK_ESCAPE:
                 if (m_dialogFlags & 8)
                 {
                     MenuButton *button = (MenuButton *)m_slots[3].m_widget;
@@ -144,7 +144,7 @@ int MessageBoxWindow::Input(int msg, int wParam, int lParam)
                     button->Update();
                 }
                 break;
-            case 37:
+            case VK_LEFT:
             {
                 MenuButton *button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
                 button->SetState(0);
@@ -156,7 +156,7 @@ int MessageBoxWindow::Input(int msg, int wParam, int lParam)
                 button->SetState(1);
                 break;
             }
-            case 39:
+            case VK_RIGHT:
             {
                 MenuButton *button = (MenuButton *)m_slots[m_buttonOrder[m_currentButton]].m_widget;
                 button->SetState(0);

@@ -127,7 +127,7 @@ LRESULT CALLBACK EngineWndProc(HWND hWnd, UINT Msg, WPARAM wParam, LPARAM lParam
     if (Msg == WM_KEYDOWN || Msg == WM_KEYUP || Msg == WM_CHAR || Msg == WM_MOUSEMOVE || Msg == WM_LBUTTONDOWN
         || Msg == WM_LBUTTONUP || Msg == WM_LBUTTONDBLCLK || Msg == WM_RBUTTONDOWN || Msg == WM_RBUTTONUP
         || Msg == WM_RBUTTONDBLCLK || Msg == WM_MBUTTONDOWN || Msg == WM_MBUTTONUP || Msg == WM_MBUTTONDBLCLK
-        || Msg == 0x20A || Msg == 0x3B9)
+        || Msg == WM_MOUSEWHEEL || Msg == 0x3B9)
     {
         EngineServer()->PushEvent(Msg, wParam, lParam);
     }

@@ -773,17 +773,17 @@ int TWN_TRADE::Input(int event, int wParam, int lParam)
     POINT pt;
     TWN_GetCursor(&pt);
 
-    if (event == 256)
+    if (event == WM_KEYDOWN)
     {
         switch (wParam)
         {
-            case 13:
+            case VK_RETURN:
                 if (m_tradeMode == 1)
                     TriggerTradeButton(m_slotSell.widget);
                 if (m_tradeMode == 0)
                     TriggerTradeButton(m_slotBuy.widget);
                 break;
-            case 27:
+            case VK_ESCAPE:
                 if (m_tradeMode == -1)
                     TWN_SwitchScreen(15);
                 if (m_tradeMode == 1)
@@ -791,11 +791,11 @@ int TWN_TRADE::Input(int event, int wParam, int lParam)
                 if (m_tradeMode == 0)
                     TriggerTradeButton(m_slotSCancel.widget);
                 break;
-            case 37:
+            case VK_LEFT:
                 if (m_tradeMode != -1)
                     ChangeQuantity(-1);
                 break;
-            case 38:
+            case VK_UP:
             {
                 if (m_tradeMode != -1)
                     break;
@@ -808,11 +808,11 @@ int TWN_TRADE::Input(int event, int wParam, int lParam)
                 SelectGoodsRow(m_selectedRow);
                 break;
             }
-            case 39:
+            case VK_RIGHT:
                 if (m_tradeMode != -1)
                     ChangeQuantity(1);
                 break;
-            case 40:
+            case VK_DOWN:
             {
                 if (m_tradeMode != -1)
                     break;
@@ -825,15 +825,15 @@ int TWN_TRADE::Input(int event, int wParam, int lParam)
                 SelectGoodsRow(m_selectedRow);
                 break;
             }
-            case 65:
+            case 'A':
                 if (m_tradeMode != -1)
                     TriggerTradeButton(m_slotAll.widget);
                 break;
-            case 66:
+            case 'B':
                 if (m_tradeMode == -1 || m_tradeMode == 0)
                     TriggerTradeButton(m_slotBuy.widget);
                 break;
-            case 83:
+            case 'S':
                 if (m_tradeMode == -1 || m_tradeMode == 1)
                     TriggerTradeButton(m_slotSell.widget);
                 break;
@@ -841,7 +841,7 @@ int TWN_TRADE::Input(int event, int wParam, int lParam)
                 break;
         }
     }
-    else if (event == 522)
+    else if (event == WM_MOUSEWHEEL)
     {
         int wheel = static_cast<int>(static_cast<short>(wParam >> 16) * 0.0083333338f);
         if (m_tradeMode == -1)
@@ -885,7 +885,7 @@ void TWN_TRADE::ResetTradeMode(int active)
 // 0x1000CDB0
 void TWN_TRADE::ChangeQuantity(int delta)
 {
-    int scaled = (GetAsyncKeyState(16) >= 0) ? delta : 10 * delta;
+    int scaled = (GetAsyncKeyState(VK_SHIFT) >= 0) ? delta : 10 * delta;
     int row = m_selectedRow;
     TWN_TRADE_GOOD *good = &m_goods[row];
     int step = (good->type == 1) ? 20 * scaled : scaled;

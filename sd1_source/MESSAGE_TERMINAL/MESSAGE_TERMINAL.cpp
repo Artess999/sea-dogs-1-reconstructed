@@ -299,8 +299,8 @@ dword MESSAGE_TERMINAL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
     {
         switch (iMsg)
         {
-            case 0x100:
-                if (wParam == 0x1B)
+            case WM_KEYDOWN:
+                if (wParam == VK_ESCAPE)
                     return 0;
 
                 if (wParam == 0xBD)
@@ -311,7 +311,7 @@ dword MESSAGE_TERMINAL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 
                 break;
 
-            case 0x101:
+            case WM_KEYUP:
                 if (g_keytable->Find(0, wParam) == 0x15)
                     m_keyDown = 0;
 

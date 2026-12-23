@@ -647,7 +647,7 @@ dword MAN::Execute(dword delta)
                 dword currentAction = m_actionId;
                 if ((currentAction == 220 || currentAction == 235 || currentAction == 250 || currentAction == 265)
                     && m_actionRing[(int)m_actionRingIndex] == m_actionRing[(int)m_actionRingIndex + 1]
-                    && GetAsyncKeyState(16) != 0)
+                    && GetAsyncKeyState(VK_SHIFT) != 0)
                 {
                     m_meshService->ComputeAnimation(m_animationHandle, (float)m_actionId);
                 }

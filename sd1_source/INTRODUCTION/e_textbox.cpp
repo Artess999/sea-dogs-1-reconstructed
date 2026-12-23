@@ -289,7 +289,7 @@ void INTRO_TEXTBOX::HandleKey(int key)
 {
     switch (key)
     {
-        case 46:
+        case VK_DELETE:
             if (m_clearFlag)
             {
                 m_text[0] = 0;
@@ -307,31 +307,31 @@ void INTRO_TEXTBOX::HandleKey(int key)
                 }
             }
             break;
-        case 37:
+        case VK_LEFT:
             m_clearFlag = 0;
             if (m_cursor > 0)
                 --m_cursor;
             m_redraw = 1;
             break;
-        case 39:
+        case VK_RIGHT:
             m_clearFlag = 0;
             if ((dword)m_cursor < strlen(m_text))
                 ++m_cursor;
             m_redraw = 1;
             break;
-        case 13:
+        case VK_RETURN:
             m_clearFlag = 0;
             m_result = 1;
             m_redraw = 1;
             break;
-        case 35:
-        case 36:
-        case 38:
-        case 40:
+        case VK_END:
+        case VK_HOME:
+        case VK_UP:
+        case VK_DOWN:
             m_clearFlag = 0;
             m_redraw = 1;
             break;
-        case 8:
+        case VK_BACK:
             if (m_clearFlag)
             {
                 m_text[0] = 0;
@@ -385,13 +385,13 @@ dword INTRO_TEXTBOX::ProcessMessage(int *point, dword event, dword x, dword y)
     m_lastLParam = y;
     switch (event)
     {
-        case 0x200:
+        case WM_MOUSEMOVE:
             if (PointInRect(point, (int *)&m_rect))
             {
                 m_clickLine = (point[1] - (int)m_rect.top) / m_lineHeight + m_topLine;
             }
             break;
-        case 0x100:
+        case WM_KEYDOWN:
             if (m_inputEnabled)
             {
                 m_relayout = 1;
@@ -404,7 +404,7 @@ dword INTRO_TEXTBOX::ProcessMessage(int *point, dword event, dword x, dword y)
                 Update();
             }
             break;
-        case 0x102:
+        case WM_CHAR:
             if (m_inputEnabled)
             {
                 m_relayout = 1;
@@ -416,7 +416,7 @@ dword INTRO_TEXTBOX::ProcessMessage(int *point, dword event, dword x, dword y)
                 }
             }
             break;
-        case 0x113:
+        case WM_TIMER:
             if (m_inputActive)
             {
                 dword blinkOn = (GetTickCount() % 0x1F4) > 0xFA ? 1 : 0;
@@ -427,7 +427,7 @@ dword INTRO_TEXTBOX::ProcessMessage(int *point, dword event, dword x, dword y)
                 }
             }
             break;
-        case 0x201:
+        case WM_LBUTTONDOWN:
             if (PointInRect(point, (int *)&m_rect))
             {
                 m_result = 1;
@@ -435,7 +435,7 @@ dword INTRO_TEXTBOX::ProcessMessage(int *point, dword event, dword x, dword y)
                 return 1;
             }
             break;
-        case 0x202:
+        case WM_LBUTTONUP:
             if (PointInRect(point, (int *)&m_rect))
             {
                 m_clickLine = (point[1] - (int)m_rect.top) / m_lineHeight + m_topLine;

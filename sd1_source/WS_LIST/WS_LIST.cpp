@@ -411,7 +411,7 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
 
     switch (msg)
     {
-        case 0x100:
+        case WM_KEYDOWN:
             if (wparam == '.')
             {
                 if (m_inside && m_selected >= 0 && m_selected < m_count && m_owner)
@@ -423,10 +423,10 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
             }
             return 0;
 
-        case 0x200:
+        case WM_MOUSEMOVE:
             break;
 
-        case 0x201:
+        case WM_LBUTTONDOWN:
         {
             x = lparam & 0xFFFF;
             y = lparam >> 16;
@@ -461,7 +461,7 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
             goto done;
         }
 
-        case 0x202:
+        case WM_LBUTTONUP:
         {
             x = lparam & 0xFFFF;
             y = lparam >> 16;
@@ -516,7 +516,7 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
             return 0;
         }
 
-        case 0x204:
+        case WM_RBUTTONDOWN:
         {
             x = lparam & 0xFFFF;
             y = lparam >> 16;
@@ -536,12 +536,12 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
             goto done;
         }
 
-        case 0x208:
+        case WM_MBUTTONUP:
             m_dragY = (long)(lparam >> 16);
             m_dragScroll ^= 1;
             return 0;
 
-        case 0x20A:
+        case WM_MOUSEWHEEL:
         {
             x = lparam & 0xFFFF;
             y = lparam >> 16;
@@ -552,7 +552,7 @@ dword WS_LIST::ProcessMessage(dword msg, dword wparam, dword lparam)
                     && (float)y <= m_rect.bottom)
                 {
                     long step = 1;
-                    if (GetAsyncKeyState(0x10) < 0)
+                    if (GetAsyncKeyState(VK_SHIFT) < 0)
                         step = 10;
 
                     long delta = (long)((short)(wparam >> 16) * -0.0083333338f);

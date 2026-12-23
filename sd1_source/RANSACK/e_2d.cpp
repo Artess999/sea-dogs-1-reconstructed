@@ -220,9 +220,9 @@ int Ransack2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         m_closeFlag = 0;
     }
 
-    if (event > 0x200)
+    if (event > WM_MOUSEMOVE)
     {
-        if (event == 0x201)
+        if (event == WM_LBUTTONDOWN)
         {
             m_mouseDown = 1;
             for (int i = 0; i < m_widgetCount; ++i)
@@ -237,7 +237,7 @@ int Ransack2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
                 }
             }
         }
-        else if (event == 0x202)
+        else if (event == WM_LBUTTONUP)
         {
             m_mouseDown = 0;
             if (m_active >= 0)
@@ -252,7 +252,7 @@ int Ransack2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
                     m_widgets[i]->Process(&localPoint, 514, wParam, lParam);
             }
         }
-        else if (event == 0x204)
+        else if (event == WM_RBUTTONDOWN)
         {
             for (int i = 0; i < m_widgetCount; ++i)
                 m_widgets[i]->Process(&localPoint, 516, wParam, lParam);
@@ -262,7 +262,7 @@ int Ransack2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
             m_widgets[m_active]->Process(&localPoint, event, wParam, lParam);
         }
     }
-    else if (event == 512)
+    else if (event == WM_MOUSEMOVE)
     {
         if (m_moveX != localPoint.x || m_moveY != localPoint.y)
         {
@@ -279,9 +279,9 @@ int Ransack2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
             m_moveY = localPoint.y;
         }
     }
-    else if (event > 0x102)
+    else if (event > WM_CHAR)
     {
-        if (event == 0x113)
+        if (event == WM_TIMER)
         {
             if (m_active >= 0 && (m_widgets[m_active]->m_flags & 0x10))
                 m_widgets[m_active]->Process(&localPoint, 0x113, wParam, lParam);
@@ -291,7 +291,7 @@ int Ransack2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
             m_widgets[m_active]->Process(&localPoint, event, wParam, lParam);
         }
     }
-    else if (event == 0x102)
+    else if (event == WM_CHAR)
     {
         if (m_active >= 0)
             m_widgets[m_active]->Process(&localPoint, 0x102, wParam, lParam);
@@ -301,7 +301,7 @@ int Ransack2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         for (int i = 0; i < m_widgetCount; ++i)
             m_widgets[i]->Process(&localPoint, 15, wParam, lParam);
     }
-    else if (event == 0x100)
+    else if (event == WM_KEYDOWN)
     {
         if (m_active >= 0)
             m_widgets[m_active]->Process(&localPoint, 0x100, wParam, lParam);
@@ -848,7 +848,7 @@ int RANSACK_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
 {
     if (this->count <= 0)
         return 1;
-    if (event == 0x201)
+    if (event == WM_LBUTTONDOWN)
         this->pressed = -1;
     POINT pt;
     RansackGetCursor(&pt);
@@ -865,7 +865,7 @@ int RANSACK_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
         hit = -1;
     if (this->active >= 0)
         hit = this->active;
-    else if (this->pressed >= 0 && event != 512)
+    else if (this->pressed >= 0 && event != WM_MOUSEMOVE)
         hit = this->pressed;
 
     if (static_cast<RansackWindowBase *>(this->widgets[0])->m_modal && hit != 0)
@@ -875,7 +875,7 @@ int RANSACK_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
         static_cast<RansackWindowBase *>(this->widgets[hit])->Input(event, wParam, lParam);
     }
 
-    if (event == 0x201)
+    if (event == WM_LBUTTONDOWN)
     {
         RansackGetCursor(&pt);
         int index;
@@ -903,7 +903,7 @@ int RANSACK_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
             index = -1;
         this->active = index;
     }
-    else if (event == 0x202)
+    else if (event == WM_LBUTTONUP)
     {
         int active = this->active;
         this->active = -1;

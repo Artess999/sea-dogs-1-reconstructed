@@ -165,11 +165,11 @@ dword COORDINATOR::ProcessMessage(LPBYTE pData)
 dword COORDINATOR::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
 
-    if (msg == 0x100)
+    if (msg == WM_KEYDOWN)
     {
-        if (wparam == 0x5A)
+        if (wparam == 'Z')
         {
-            if (GetAsyncKeyState(0x11) < 0)
+            if (GetAsyncKeyState(VK_CONTROL) < 0)
             {
                 m_cheatCursor = 0;
                 m_cheatIndex = -1;
@@ -182,7 +182,7 @@ dword COORDINATOR::ProcessMessage(dword msg, dword wparam, dword lparam)
         {
             char *cheatCursor;
 
-            if (GetAsyncKeyState(0x11) < 0)
+            if (GetAsyncKeyState(VK_CONTROL) < 0)
             {
                 m_cheatCursor = 0;
                 goto fail;

@@ -843,18 +843,18 @@ dword DIALOG_TERMINAL::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     switch (msg)
     {
-        case 0x100:
+        case WM_KEYDOWN:
         {
             switch (wparam)
             {
-                case 38:
+                case VK_UP:
                     if (m_showNext)
                         return 0;
                     if (--m_selected >= 0)
                         return 0;
                     m_selected = m_nodeCount - 1;
                     return 0;
-                case 33:
+                case VK_PRIOR:
                     if (!m_showPrev)
                         return 0;
                     {
@@ -863,8 +863,8 @@ dword DIALOG_TERMINAL::ProcessMessage(dword msg, dword wparam, dword lparam)
                         m_scrollAmount = -(m_lineHeight * page);
                     }
                     return 0;
-                case 13:
-                case 32:
+                case VK_RETURN:
+                case VK_SPACE:
                     if (m_showNext)
                     {
                         long page = (m_textRect.bottom - m_textRect.top) / m_lineHeight;
@@ -877,7 +877,7 @@ dword DIALOG_TERMINAL::ProcessMessage(dword msg, dword wparam, dword lparam)
                         return 0;
                     SelectLink(m_recordId, m_selected);
                     return 0;
-                case 34:
+                case VK_NEXT:
                     if (!m_showNext)
                         return 0;
                     {
@@ -886,7 +886,7 @@ dword DIALOG_TERMINAL::ProcessMessage(dword msg, dword wparam, dword lparam)
                         m_scrollAmount = m_lineHeight * page;
                     }
                     return 0;
-                case 40:
+                case VK_DOWN:
                     if (m_showNext)
                     {
                         long page = (m_textRect.bottom - m_textRect.top) / m_lineHeight;
@@ -902,7 +902,7 @@ dword DIALOG_TERMINAL::ProcessMessage(dword msg, dword wparam, dword lparam)
                     return 0;
             }
         }
-        case 0x202:
+        case WM_LBUTTONUP:
         {
             long y;
             POINT pt;
@@ -940,8 +940,8 @@ dword DIALOG_TERMINAL::ProcessMessage(dword msg, dword wparam, dword lparam)
             }
             return 0;
         }
-        case 0x200:
-        case 0x20A:
+        case WM_MOUSEMOVE:
+        case WM_MOUSEWHEEL:
         {
             long y;
             POINT pt;

@@ -348,9 +348,9 @@ dword LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     try
     {
-        if (iMsg != 256)
+        if (iMsg != WM_KEYDOWN)
         {
-            if (iMsg == 257 && g_controls.Find(0, wParam) == 15 && !m_paused)
+            if (iMsg == WM_KEYUP && g_controls.Find(0, wParam) == 15 && !m_paused)
                 m_api->GetSetTimeScale(1.0f, 0);
             return 0;
         }
@@ -362,7 +362,7 @@ dword LCORE::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                 SetPause(1);
             return 0;
         }
-        if (wParam == 27)
+        if (wParam == VK_ESCAPE)
         {
             if (m_sequenceTimer > 0)
                 m_sequenceTimer = 0;

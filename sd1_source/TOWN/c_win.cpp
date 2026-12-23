@@ -115,11 +115,11 @@ int TWN_WINDOW::Input(int event, int wParam, int lParam)
 {
     POINT pt;
     TWN_GetCursor(&pt);
-    if (event == 256)
+    if (event == WM_KEYDOWN)
     {
         switch (wParam)
         {
-            case 27:
+            case VK_ESCAPE:
                 if (m_dialogFlags & 8)
                 {
                     m_slots[3].m_widget->m_result = 1;
@@ -131,7 +131,7 @@ int TWN_WINDOW::Input(int event, int wParam, int lParam)
                     m_slots[1].m_widget->Update();
                 }
                 break;
-            case 37:
+            case VK_LEFT:
                 m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(0);
                 if (m_currentButton > 0)
                     m_currentButton = m_currentButton - 1;
@@ -139,7 +139,7 @@ int TWN_WINDOW::Input(int event, int wParam, int lParam)
                     m_currentButton = m_buttonCount - 1;
                 m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(1);
                 break;
-            case 39:
+            case VK_RIGHT:
                 m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(0);
                 if (m_currentButton < m_buttonCount - 1)
                     m_currentButton = m_currentButton + 1;
@@ -147,7 +147,7 @@ int TWN_WINDOW::Input(int event, int wParam, int lParam)
                     m_currentButton = 0;
                 m_slots[m_buttonOrder[m_currentButton]].m_widget->SetState(1);
                 break;
-            case 13:
+            case VK_RETURN:
                 if (m_currentButton >= 0)
                 {
                     m_slots[m_buttonOrder[m_currentButton]].m_widget->m_result = 1;

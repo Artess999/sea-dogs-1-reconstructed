@@ -215,9 +215,9 @@ int TWN_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         m_closeFlag = 0;
     }
 
-    if (event > 0x200)
+    if (event > WM_MOUSEMOVE)
     {
-        if (event == 0x201)
+        if (event == WM_LBUTTONDOWN)
         {
             m_mouseDown = 1;
             for (int i = 0; i < m_widgetCount; ++i)
@@ -232,7 +232,7 @@ int TWN_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
                 }
             }
         }
-        else if (event == 0x202)
+        else if (event == WM_LBUTTONUP)
         {
             m_mouseDown = 0;
             if (m_active >= 0)
@@ -247,7 +247,7 @@ int TWN_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
                     m_widgets[i]->Process(&p, 514, wParam, lParam);
             }
         }
-        else if (event == 0x204)
+        else if (event == WM_RBUTTONDOWN)
         {
             for (int i = 0; i < m_widgetCount; ++i)
                 m_widgets[i]->Process(&p, 516, wParam, lParam);
@@ -257,7 +257,7 @@ int TWN_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
             m_widgets[m_active]->Process(&p, event, wParam, lParam);
         }
     }
-    else if (event == 512)
+    else if (event == WM_MOUSEMOVE)
     {
         if (m_moveX != p.x || m_moveY != p.y)
         {
@@ -274,9 +274,9 @@ int TWN_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
             m_moveY = p.y;
         }
     }
-    else if (event > 0x102)
+    else if (event > WM_CHAR)
     {
-        if (event == 0x113)
+        if (event == WM_TIMER)
         {
             if (m_active >= 0 && (m_widgets[m_active]->m_flags & 0x10))
                 m_widgets[m_active]->Process(&p, 0x113, wParam, lParam);
@@ -286,7 +286,7 @@ int TWN_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
             m_widgets[m_active]->Process(&p, event, wParam, lParam);
         }
     }
-    else if (event == 0x102)
+    else if (event == WM_CHAR)
     {
         if (m_active >= 0)
             m_widgets[m_active]->Process(&p, 0x102, wParam, lParam);
@@ -296,7 +296,7 @@ int TWN_2D::ProcessEvent(POINT *pt, int event, int wParam, int lParam)
         for (int i = 0; i < m_widgetCount; ++i)
             m_widgets[i]->Process(&p, 15, wParam, lParam);
     }
-    else if (event == 0x100)
+    else if (event == WM_KEYDOWN)
     {
         if (m_active >= 0)
             m_widgets[m_active]->Process(&p, 0x100, wParam, lParam);
@@ -862,7 +862,7 @@ int TWN_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
 {
     if (this->count <= 0)
         return 1;
-    if (event == 0x201)
+    if (event == WM_LBUTTONDOWN)
         this->pressed = -1;
     POINT pt;
     TWN_GetCursor(&pt);
@@ -879,7 +879,7 @@ int TWN_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
         hit = -1;
     if (this->active >= 0)
         hit = this->active;
-    else if (this->pressed >= 0 && event != 512)
+    else if (this->pressed >= 0 && event != WM_MOUSEMOVE)
         hit = this->pressed;
 
     if (static_cast<TWN_WINDOW_BASE *>(this->widgets[0])->m_modal && hit != 0)
@@ -889,7 +889,7 @@ int TWN_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
         static_cast<TWN_WINDOW_BASE *>(this->widgets[hit])->Input(event, wParam, lParam);
     }
 
-    if (event == 0x201)
+    if (event == WM_LBUTTONDOWN)
     {
         TWN_GetCursor(&pt);
         int index;
@@ -917,7 +917,7 @@ int TWN_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
             index = -1;
         this->active = index;
     }
-    else if (event == 0x202)
+    else if (event == WM_LBUTTONUP)
     {
         int active = this->active;
         this->active = -1;

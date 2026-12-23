@@ -285,7 +285,7 @@ long TACTICLOGIC::Realize(dword, long)
 
 dword TACTICLOGIC::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
-    if (msg == 0x100 && wparam == 0x1B)
+    if (msg == WM_KEYDOWN && wparam == VK_ESCAPE)
     {
         dword toolId = g_toolsApi->FindEntityByName(g_toolsTactic, 0);
         (VAPI_SEND_MESSAGE_OF(g_toolsApi))(g_toolsApi, 0x391, toolId, (dword)-1, g_toolsTacticFormatL, 0);

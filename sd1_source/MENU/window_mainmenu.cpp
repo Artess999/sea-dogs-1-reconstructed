@@ -163,18 +163,18 @@ int MainMenuWindow::Input(int msg, int wParam, int lParam)
     POINT point;
     GetMenuCursorPos(&point);
 
-    if (msg == 256)
+    if (msg == WM_KEYDOWN)
     {
         switch (wParam)
         {
-            case 27:
+            case VK_ESCAPE:
                 if (VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3012, 5, 0, 0))
                 {
                     VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3002, 5, 0, 0);
                 }
                 break;
 
-            case 38:
+            case VK_UP:
                 if (m_currentButton >= 0)
                     ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 0;
                 do
@@ -188,7 +188,7 @@ int MainMenuWindow::Input(int msg, int wParam, int lParam)
                 ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 1;
                 break;
 
-            case 40:
+            case VK_DOWN:
                 if (m_currentButton >= 0)
                     ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_state = 0;
                 do
@@ -202,7 +202,7 @@ int MainMenuWindow::Input(int msg, int wParam, int lParam)
                 m_refresh = 1;
                 break;
 
-            case 13:
+            case VK_RETURN:
                 if (m_currentButton >= 0)
                 {
                     ((MenuButton *)m_buttonSlots[m_currentButton].m_widget)->m_clickCode = 1;

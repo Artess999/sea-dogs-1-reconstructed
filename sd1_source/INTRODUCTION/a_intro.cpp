@@ -396,19 +396,19 @@ dword INTRODUCTION::ProcessMessage(dword msg, dword wParam, dword lParam)
 {
     switch (msg)
     {
-        case 0x100:
-            if (wParam != 0x0D && wParam != 0x1B && wParam != 0x20)
+        case WM_KEYDOWN:
+            if (wParam != VK_RETURN && wParam != VK_ESCAPE && wParam != VK_SPACE)
                 return 1;
             m_state = (dword)-1;
             m_elapsed = 1500.0f;
             m_api->SetupCursor(2, 0);
             return 1;
-        case 0x202:
+        case WM_LBUTTONUP:
             m_state = (dword)-1;
             m_elapsed = 1500.0f;
             m_api->SetupCursor(2, 0);
             return 1;
-        case 0x20A:
+        case WM_MOUSEWHEEL:
         {
             int wheelDelta = ShortToInt((wParam >> 16) & 0xFFFF);
             m_scrollDelay = 3000.0f;

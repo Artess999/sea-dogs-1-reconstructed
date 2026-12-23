@@ -152,8 +152,8 @@ dword WS_VMENU::ProcessMessage(dword msg, dword wparam, dword lparam)
 
     switch (msg)
     {
-        case 0x202:
-        case 0x205:
+        case WM_LBUTTONUP:
+        case WM_RBUTTONUP:
         {
             m_current = -1;
 
@@ -179,13 +179,13 @@ dword WS_VMENU::ProcessMessage(dword msg, dword wparam, dword lparam)
                 Layout(m_current);
 
             if (m_handle && m_current >= 0)
-                (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, (msg == 0x202) ? 0x38D : 0x38F, m_target, m_id, "ll",
+                (VAPI_SEND_MESSAGE_OF(m_handle))(m_handle, (msg == WM_LBUTTONUP) ? 0x38D : 0x38F, m_target, m_id, "ll",
                                                  m_current, m_api);
 
             break;
         }
 
-        case 0x200:
+        case WM_MOUSEMOVE:
         {
             m_current = -1;
 

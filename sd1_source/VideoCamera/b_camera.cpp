@@ -472,7 +472,7 @@ dword VideoCamera::Execute(dword delta)
     if (obj == 0)
     {
         float speed = 0.5f;
-        if (GetAsyncKeyState(0x10) != 0)
+        if (GetAsyncKeyState(VK_SHIFT) != 0)
             speed = 2.0f;
         desiredX = m_cameraPos.x;
         desiredY = m_cameraPos.y;
@@ -622,31 +622,31 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
 {
     switch (msg)
     {
-        case 0x100:
+        case WM_KEYDOWN:
         {
             switch (wparam)
             {
-                case 17:
+                case VK_CONTROL:
                     m_inputFlags |= 1u;
                     if (!m_attached)
                         return 0;
                     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_targetMarkerId, -1, g_lKeyDown, 1);
                     return 0;
 
-                case 104:
+                case 'h':
                     m_inputFlags |= 2u;
                     return 0;
 
-                case 98:
+                case 'b':
                     m_inputFlags |= 4u;
                     return 0;
-                case 100:
+                case 'd':
                     m_inputFlags |= 8u;
                     return 0;
-                case 102:
+                case 'f':
                     m_inputFlags |= 0x10u;
                     return 0;
-                case 81:
+                case 'Q':
                 {
                     m_followEntityId = m_targetEntityId;
                     if (m_attached)
@@ -709,7 +709,7 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     return 0;
                 }
 
-                case 84:
+                case 'T':
                 {
                     dword entityId = m_api->FindEntityByName(g_ship, 0);
                     VIDEO_ENTITY *entity;
@@ -729,7 +729,7 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     return 0;
                 }
 
-                case 70:
+                case 'F':
                 {
                     if (m_attached)
                         return 0;
@@ -753,7 +753,7 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     return 0;
                 }
 
-                case 96:
+                case VK_NUMPAD0:
                 {
                     dword eventId = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(
                         m_api, 14, 0, m_targetEntityId, g_fireFmt, m_id, m_matrix[12], m_matrix[13], m_matrix[14],
@@ -762,7 +762,7 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     return 0;
                 }
 
-                case 115:
+                case 's':
                 {
                     if (m_recording || m_bytesPerPixel == -1)
                         return 0;
@@ -774,7 +774,7 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                             break;
                         ++fileIndex;
                     }
-                    SHORT shiftState = GetAsyncKeyState(0x10);
+                    SHORT shiftState = GetAsyncKeyState(VK_SHIFT);
                     bool shiftDown = shiftState != 0;
                     if (shiftDown)
                         ShowCursor(1);
@@ -789,7 +789,7 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
                     return 0;
                 }
 
-                case 116:
+                case 't':
                 {
                     if (!m_recording)
                         return 0;
@@ -805,24 +805,24 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
             }
         }
 
-        case 0x101:
+        case WM_KEYUP:
         {
             switch (wparam)
             {
-                case 17:
+                case VK_CONTROL:
                     m_inputFlags &= ~1u;
                     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_targetMarkerId, -1, g_lKeyUp, 0);
                     return 0;
-                case 104:
+                case 'h':
                     m_inputFlags &= ~2u;
                     return 0;
-                case 98:
+                case 'b':
                     m_inputFlags &= ~4u;
                     return 0;
-                case 100:
+                case 'd':
                     m_inputFlags &= ~8u;
                     return 0;
-                case 102:
+                case 'f':
                     m_inputFlags &= ~0x10u;
                     return 0;
                 default:
@@ -830,7 +830,7 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
             }
         }
 
-        case 0x200:
+        case WM_MOUSEMOVE:
         {
             if (!m_mouseLookEnabled)
                 return 0;
@@ -866,23 +866,23 @@ dword VideoCamera::ProcessMessage(dword msg, dword wparam, dword lparam)
             return 0;
         }
 
-        case 0x201:
+        case WM_LBUTTONDOWN:
             m_moveForward = 1;
             return 0;
 
-        case 0x202:
+        case WM_LBUTTONUP:
             m_moveForward = 0;
             return 0;
 
-        case 0x204:
+        case WM_RBUTTONDOWN:
             m_moveBackward = 1;
             return 0;
 
-        case 0x205:
+        case WM_RBUTTONUP:
             m_moveBackward = 0;
             return 0;
 
-        case 0x207:
+        case WM_MBUTTONDOWN:
             if (m_api->GetCursorState(0) == 1)
             {
                 m_api->SetupCursor(2, 0);
