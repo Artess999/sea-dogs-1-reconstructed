@@ -1067,3 +1067,24 @@ differences are compiler tie-breaks and implementation-detail residues.
   instruction, statement or exception handler is missing.
 - Accuracy/Progress is **82.84%**, Implemented **541/541**, 13/13 vtables
   100%, `.text` parity `0x2b04a`.
+
+## LAYER::AppendStream (2026-12-23)
+
+- `LAYER::AppendStream` (`0x413150`) now matches **100.00%** (was 65.67%).
+  REA (`0x413150`..`0x4131BA`) confirms the existing behaviour was already
+  functionally identical: reject `m_streamLength + length >= 0xFFFF`, copy
+  `length` bytes into `m_streamBuffer + m_streamLength`, update
+  `m_streamLength`, and return 1. The reference copies the 16-byte
+  `ENGINE_STREAM_PACKET` header to a stack local before testing `m_size`; the
+  local's first field stays in `ecx` while the other three are spilled, and
+  the copy uses the original packet pointer as `memcpy` source. Defining
+  `ENGINE_STREAM_PACKET` as the full 16-byte header (`m_size`, `m_message`,
+  `m_destination`, `m_source`, matching `ENGINE_MESSAGE_BUFFER`'s first four
+  fields) and copying it by value in `AppendStream` reproduces the reference
+  frame (`0x10` bytes), `ebx` new-length register, pre-copy
+  `m_streamLength` store, and `lea ebx,[edx+ecx]` operand order exactly.
+  Naming recheck: reference strings do not mention `AppendStream` or its
+  parameter; the canonical symbol `?AppendStream@LAYER@@QAEHPBUENGINE_STREAM_PACKET@@@Z`
+  and parameter name `packet` remain.
+- Accuracy/Progress is **82.90%**, Implemented **541/541**, 13/13 vtables
+  100%, `.text` parity `0x2b06a`.

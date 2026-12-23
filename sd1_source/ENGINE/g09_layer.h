@@ -151,8 +151,10 @@ struct ENGINE_CAMERA_RECORD
 
 struct ENGINE_STREAM_PACKET
 {
-    dword m_size;     // +0x00
-    dword m_data[1];  // +0x04
+    dword m_size;         // +0x00
+    dword m_message;      // +0x04
+    dword m_destination;  // +0x08
+    dword m_source;       // +0x0C
 };
 
 struct ENGINE_CREATE_PAYLOAD

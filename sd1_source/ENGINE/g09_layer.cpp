@@ -648,11 +648,11 @@ int LAYER::CreateEntityDefault(const char *name, int type, int initArg)
 
 int LAYER::AppendStream(const ENGINE_STREAM_PACKET *packet)
 {
-    dword length = packet->m_size;
-    int newLength = m_streamLength + length;
+    ENGINE_STREAM_PACKET copy = *packet;
+    int newLength = m_streamLength + copy.m_size;
     if (newLength >= 0xFFFF)
         return 0;
-    memcpy(m_streamBuffer + m_streamLength, packet, length);
+    memcpy(m_streamBuffer + m_streamLength, packet, copy.m_size);
     m_streamLength = newLength;
     return 1;
 }
