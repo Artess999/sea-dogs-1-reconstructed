@@ -6,25 +6,31 @@
 
 int PLAYER::XpForLevel(int level)
 {
-    if (level <= 0)
-        return level;
     int step = 3000;
-    int total = 0;
     int i = 0;
-    do
+    if (level > 0)
     {
-        if (i == 0)
-            total = 0;
-        else if (i == 1)
-            total = 3000;
-        else
+        int total = level;
+        do
         {
-            step = (int)(step * 1.92f);
-            total += step;
-        }
-        ++i;
-    } while (i < level);
-    return total;
+            if (i == 0)
+            {
+                total = 0;
+            }
+            else if (i == 1)
+            {
+                total = 3000;
+            }
+            else
+            {
+                step = (int)(step * 1.92f);
+                total += step;
+            }
+            ++i;
+        } while (i < level);
+        return total;
+    }
+    return level;
 }
 
 int PLAYER::CalcLevel(int xp)

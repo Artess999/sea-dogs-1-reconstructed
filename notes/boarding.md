@@ -8,7 +8,7 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **96.31% Accuracy / 96.31% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| reccmp (`--nolib`) | **96.56% Accuracy / 96.56% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
 | `.text` | `0xda6a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **125 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
@@ -292,8 +292,16 @@ Current lowest rows after the second pass:
 - `CBoarding::InitPlayers` 59.01%: all hooks, HUDs, actors, lights, view
   state and view restore are present; remaining deltas are the local
   variable/block layout around the large load sequence.
-- `CBOARDING_ACTOR::CalcDamage` 62.37%, `PLAYER::XpForLevel` 62.86%,
-  `PLAYER::GetStat` 67.65%.
+- `CBOARDING_ACTOR::CalcDamage` 62.37%.
+- `PLAYER::XpForLevel` 91.89%: the clean reference-shaped source
+  (`step = 3000`, `i = 0`, positive-level block with `int total = level` and
+  the `do`/`while` loop) matches every instruction except the two `level`
+  reads; our build keeps `level` in `ebx` (`mov edi,ebx` / `mov eax,ebx`)
+  while the reference reloads the stack argument (`mov edi,[esp+0x14]` /
+  `mov eax,[esp+0x10]`). The identical body and the same C2 copy-coalescing
+  residue are documented under `CHARACTER_DATA::CalcExperience` in
+  `notes/character_editor.md`; reproducing the reloads needs the forbidden
+  artificial `volatile` qualifier, so the clean source stays at 91.89%.
 - `CBOARDING_CAMERA::Update` 89.26%: the main block and both key branches
   match the reference after using direct `m_target` accesses (as in
   `UpdateOrbit`) and the parenthesized unary-minus y update shape. The
