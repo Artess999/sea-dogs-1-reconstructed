@@ -373,10 +373,9 @@ void PLANE::ChooseShipOrder(int index)
         if (m_records[index].m_flags & 2)
             return;
         int friendlyCount = 0;
-        PLANE_RECORD *record = m_records;
-        for (int i = 0; i < m_count; ++i, ++record)
+        for (int i = 0; i < m_count; ++i)
         {
-            if (!IsHostile(m_currentId, record->m_id))
+            if (!IsHostile(m_currentId, m_records[i].m_id))
                 ++friendlyCount;
         }
         if (friendlyCount == 0)
