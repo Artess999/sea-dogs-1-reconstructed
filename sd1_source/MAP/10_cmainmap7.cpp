@@ -310,7 +310,7 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
                 || m_cachedMonths != g_player->m_time.dateParts[4])
             {
                 int month = g_player->m_time.dateParts[4];
-                const char *monthName = (month >= 1 && month <= 12) ? g_monthTable[month - 1] : "";
+                const char *monthName = (month >= 1 && month <= 12) ? g_monthTable[month] : "";
                 sprintf(buffer, g_intAndStringFormat, g_player->m_time.dateParts[3], monthName);
                 m_editTime->SetText(buffer);
                 m_cachedSeconds = g_player->m_time.dateParts[0];
@@ -334,7 +334,7 @@ BOOL CMainMap::Execute(DWORD DeltaTime)
             int minute = g_player->m_time.dateParts[1];
             int day = g_player->m_time.dateParts[3];
             int month = g_player->m_time.dateParts[4];
-            const char *monthName = (month >= 1 && month <= 12) ? g_monthTable[month - 1] : "";
+            const char *monthName = (month >= 1 && month <= 12) ? g_monthTable[month] : "";
             const char *period;
             int displayHour = hour;
             if (hour < 12)

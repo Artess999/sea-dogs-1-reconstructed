@@ -321,42 +321,36 @@ void CMainMap::LoadPatterns()
 
 void CMainMap::LoadMessages()
 {
-    char key[256];
+    char key[2048];
     char buffer[2048];
-    char monthBuf[2048];
-    MAP_PATH *path = 0;
+    int month;
     try
     {
         memset(m_messages, 0, sizeof(m_messages));
-        path = new MAP_PATH(g_mapParamPathMessages, g_emptyDirs[2], g_gameInfo->name);
-        sscanf(path->GetKey(g_commonSectionFirstStartLoad, g_firstStartLoadKey), g_firstStartLoadFormat, &m_firstStart);
-        sscanf(path->GetKey(g_messagesSectionRead, g_numMessagesKey), g_messageCountFormat, &m_messageCount);
+        MAP_PATH *ini = new MAP_PATH(g_mapParamPathMessages, g_emptyDirs[2], g_gameInfo->name);
+        sscanf(ini->GetKey(g_commonSectionFirstStartLoad, g_firstStartLoadKey), g_firstStartLoadFormat, &m_firstStart);
+        sscanf(ini->GetKey(g_messagesSectionRead, g_numMessagesKey), g_messageCountFormat, &m_messageCount);
+        char *cursor;
         for (int i = 0; i < m_messageCount; ++i)
         {
             sprintf(key, g_messageKeyFormat, i);
-            path->GetKey(g_messagesSectionGet, key, buffer);
+            ini->GetKey(g_messagesSectionGet, key, buffer);
             sscanf(buffer, g_messageNumberFormat, &m_messages[i].number);
-            const char *text = MapFindToken(buffer, g_messageNumberDelim);
-            if (text)
-                strncpy(m_messages[i].text, text, 0x800);
-            path->GetText(m_messages[i].text);
+            cursor = MapFindToken(buffer, g_messageNumberDelim);
+            if (cursor)
+                strncpy(m_messages[i].text, cursor, 0x800);
+            ini->GetText(m_messages[i].text);
         }
-        if (path)
-            delete path;
-        strcpy(monthBuf, g_monthsTemplateKey);
-        g_path->ResolveTemplate(monthBuf);
-        memset(&g_unk_1e060, 0, sizeof(g_unk_1e060));
+        delete ini;
+        strcpy(key, g_monthsTemplateKey);
+        g_path->ResolveTemplate(key);
+        cursor = key;
+        month = 1;
         memset(g_monthTable, 0, sizeof(g_monthTable));
-        char *cursor = monthBuf;
-        int index = 0;
-        for (;;)
+        while (cursor && strlen(cursor))
         {
-            if (!cursor || !*cursor)
-                break;
-            cursor = MapSplitToken(cursor, g_monthTable[index], g_monthDelim);
-            ++index;
-            if (index >= 12)
-                break;
+            cursor = MapSplitToken(cursor, g_monthTable[month], g_monthDelim);
+            ++month;
         }
     }
     catch (int e)

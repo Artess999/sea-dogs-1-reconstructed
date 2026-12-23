@@ -185,10 +185,8 @@ int g_lastClickTick = 1000;
 // ref 0x1001e05c
 int g_lastMessageValue = -1;
 // ref 0x1001e060
-int g_unk_1e060 = 0;
-// ref 0x1001e080
-char g_monthTable[12][32] = {"January", "February", "March",     "April",   "May",      "June",
-                             "July",    "August",   "September", "October", "November", "December"};
+char g_monthTable[13][32] = {"",     "January", "February",  "March",   "April",    "May",     "June",
+                             "July", "August",  "September", "October", "November", "December"};
 // ref 0x1001e200
 int g_firstMovePending = 1;
 // ref 0x1001e204

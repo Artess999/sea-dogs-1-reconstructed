@@ -215,9 +215,7 @@ int g_lastClickTick = 1000;
 // GLOBAL: MAP 0x1001E05C
 int g_lastMessageValue = -1;
 // GLOBAL: MAP 0x1001E060
-int g_unk_1e060 = 0;
-// GLOBAL: MAP 0x1001E080
-char g_monthTable[12][32] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
+char g_monthTable[13][32] = {"", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
 // GLOBAL: MAP 0x1001E200
 int g_firstMovePending = 1;
 // GLOBAL: MAP 0x1001E204
@@ -2183,7 +2181,7 @@ void * __pRawDllMain;
 // _strncpy
 
 // LIBRARY: MAP 0x100124D0 SYMBOL
-// __alloca_probe
+// __chkstk
 
 // LIBRARY: MAP 0x10012509 SYMBOL
 // _rand

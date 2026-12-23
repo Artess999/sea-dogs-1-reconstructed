@@ -642,3 +642,34 @@ matching rules. Naming recheck: the reference trace string `g_logInit` reads
 no parameter names exist and all locals keep semantic names. Final measured
 state after recheck: Accuracy 82.30%, Progress 81.47%, Implemented 197/199;
 `datacmp` 0 issues (698 variables).
+
+## CMainMap::LoadMessages functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x10002F90` (`0x10002F90..0x10003235`, 677 bytes) confirms the
+complete body: zero `m_messages`, allocate and construct the `MAP_PATH` for
+`RESOURCE\INI\mapparam.ini`, read `Common/first_start` and
+`Messages/nummessages`, then for each message format `message%d`, read
+`Messages/<key>` into the output buffer, parse the number, take the text after
+the `,` delimiter with `MapFindToken`/`strncpy`, and call `GetText`; after the
+loop delete the path, copy `#months#` into the key buffer, resolve it through
+`g_path->ResolveTemplate`, clear the month table, and split the resolved string
+into `g_monthTable[month]` starting at `month = 1` while
+`cursor && strlen(cursor)`. Source-shape fixes: the reference has exactly two
+`0x800` buffers (the key buffer is reused for `#months#`, the output buffer is
+separate), the month table is a single `13x32` table at `0x1001E060` whose
+row 0 is the old `g_unk_1e060` zero padding (display code now indexes
+`g_monthTable[month]`), `cursor` is reused for the token and month cursor,
+`delete ini` is unconditional, and the loop condition uses `strlen(cursor)`.
+Local names follow C1XX hash buckets so the reference `0x1028` frame slots
+match (`month` bucket 1 at `-0x14`, `key` 6, `buffer` 11, try-block `cursor`
+3, `i` 9, `ini` 10, catch `e` 5). The LIBRARY symbol at `0x100124D0` is
+annotated with our PDB name `__chkstk` instead of IDA's `__alloca_probe`,
+which resolves the prologue `call` operand. The row is now 100.00% (empty
+diff). Naming recheck: the canonical decorated symbol
+`?LoadMessages@CMainMap@@QAEXXZ` confirms
+`void __thiscall CMainMap::LoadMessages(void)`, and the reference trace
+string `g_logLoadMessages` reads `"void CMainMap::LoadMessages()"`; no
+parameter names exist and all locals use semantic names. Measured after a full
+rebuild: `.text 0x192aa bytes on both sides`; reccmp `--nolib` Accuracy
+82.42%, Progress 81.59%, Implemented 197/199; `datacmp` 697 variables, 0
+issues; `verexp` empty; annotations lint clean.
