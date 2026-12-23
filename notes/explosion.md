@@ -1,11 +1,11 @@
 # EXPLOSION - first round record
 
 Status: **IN PROGRESS** (2026-12-23). 10 module functions, all implemented,
-Accuracy **95.04%**, Progress **95.04%**, Implemented 10/10. `datacmp` 2 variables
+Accuracy **97.50%**, Progress **97.50%**, Implemented 10/10. `datacmp` 2 variables
 / 0 issues; `verexp` empty; both vtables 100; Rich set identical including counts
 (`COMPILER-MATCH`). `.rdata` `0x87f`, `.data` `0xd20` and `.reloc` `0x57c` equal
-the reference; our `.text` is `0x46f2` against the reference `0x46e2` (`Init`
-is still 640 B against 620; the four open rows are scheduling/layout).
+the reference; our `.text` is `0x46e2`, the same size as the reference (the
+folded Entity stub order differs from the reference, see below).
 Structure audit: `gap-unexplained` 0, 0 strong structure-only starts, no
 `code`/`unclassified` span inside the module range `0x10001000 .. 0x1000164f`.
 
@@ -13,18 +13,18 @@ Structure audit: `gap-unexplained` 0, 0 strong structure-only starts, no
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.04%**, Progress **95.04%**, Implemented 10/10 |
+| `reccmp --nolib` | Accuracy **97.50%**, Progress **97.50%**, Implemented 10/10 |
 | `datacmp --all` | 2 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
-| `.text` | reference `0x46e2`, ours `0x46f2` (Realize body 472 B) |
+| `.text` | reference `0x46e2`, ours `0x46e2` (`Init` body 620 B, exact) |
 | `.rdata` / `.data` / `.reloc` | identical (`0x87f` / `0xd20` / `0x57c`) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (38 / 1 / 40 / 3 / 1 / 10 / 3) |
 
 Rows at 100: the factory, every Entity stub including the deleting destructor,
-and both tables. The target row carries `/Ow`. Current report open rows:
-`Init` 75.36, `Realize` 98.14, `ProcessMessage` 75.00, `Execute` 96.61
-(effective 100.00*).
+`Init`, both effective rows (`Realize` 98.14 effective 100, `Execute` 96.61
+effective 100) and both tables. The target row carries `/Ow`. The only open
+row is `ProcessMessage` 75.00.
 
 ## Inventory
 
@@ -41,7 +41,7 @@ first body, the TOUCH shape). IDA 120 / Ghidra 103, crosscheck ok (18 IDA-only).
 | 0x10001040 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x10001050 | `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` | 100 |
 | 0x10001060 | deleting destructor | catalogued `??_EEXPLOSION@@UAEPAXI@Z` | 100 |
-| 0x10001080 | `Init` (620 B) | `?Init@EXPLOSION@@UAEKPAX@Z` | 0.7536 |
+| 0x10001080 | `Init` (620 B) | `?Init@EXPLOSION@@UAEKPAX@Z` | 100 |
 | 0x100012f0 | `Realize` (472 B) | `?Realize@EXPLOSION@@UAEJKJ@Z` | 0.9814 |
 | 0x100014d0 | `ProcessMessage` (197 B) | `?ProcessMessage@EXPLOSION@@UAEKPAUMESSAGE@@@Z` | 0.7500 |
 | 0x100015a0 | `Execute` (168 B) | `?Execute@EXPLOSION@@UAEKK@Z` | 0.9661 |
@@ -49,13 +49,12 @@ first body, the TOUCH shape). IDA 120 / Ghidra 103, crosscheck ok (18 IDA-only).
 Vtables: **0x10006098** `EXPLOSION` (9 slots - the class adds no virtuals of its
 own) and **0x100060bc** `Entity` (9 slots), both 100.
 
-The reference's deleting destructor row needs the **vector** symbol
-`??_EEXPLOSION@@UAEPAXI@Z`, not `??_G...`: the class declares no destructor, so
-ICF folds `??_GEXPLOSION` and `??_GEntity` onto one body and the analysis PDB
-keeps two publics at that address (`??_GEXPLOSION` then `??_EEXPLOSION`). The
-importer keeps the last decorated name, so `??_G` and `??_GEntity` both fail to
-match and the row drops out of the report entirely (`--debug` prints "Failed to
-match ... with symbol").
+The reference folded Entity stubs are named by the **analysis PDB survivor**.
+With the particle's `CVECTOR` members the compiler orders the folded Entity
+COMDATs as shown above and ICF keeps `?ProcessMessage@Entity@@UAEKPAE@Z` for the
+`ret 4` zero stub, `?Realize@Entity@@UAEJKJ@Z` for the `ret 8` zero stub and
+`??_GEntity@@UAEPAXI@Z` for the deleting destructor. Those are the symbols in
+the catalogue; the reference addresses, bodies and vtables all match.
 
 ## Contract facts
 
@@ -74,13 +73,18 @@ match ... with symbol").
   `v59`, sets `m_flags = 1`, `m_A0 = 500`, the origin to zero, `+0x90 = 1.0f`,
   and caches the `fire.tf` handle in the module global `s_texture` (starts at
   -1; a second `Init` reuses it). The 20 particles then get a *spherical* launch
-  direction: `radius = (rand()-0x3FFF) * (1/32767) * 0.09f` and three angles
-  `rand() * (1/32767) * 6.2831998f`, so
+  direction: `radius = (rand()-0x3FFF) * (1/32767) * 0.09f` and a stack
+  `float angle[3]` holding `rand() * (1/32767) * 6.2831998f`, so
   `pos.x = (sin3*sin1*cos2 - cos3*sin2) * radius`,
   `pos.y = (cos3*sin1*cos2 + sin3*sin2) * radius`,
-  `pos.z = cos1*cos2*radius`; `vel = pos * 1.1f` (written through a struct
-  local, which is what produces the reference's temp-then-copy stores);
+  `pos.z = cos1*cos2*radius`; `vel = pos * 1.1f` through `CVECTOR::operator*`
+  (which produces the reference's stack temp-then-copy stores);
   `limit = 2500 + (int)((float)((rand()-0x3FFF) * 700) * (1/32767))`.
+  The `angle[3]` array gives the reference frame its `0x28` size: `angle[2]`
+  keeps an unused slot because its value stays in x87, and the array prevents
+  slot sharing with `cosAngle3`. `EXPLOSION_PARTICLE::pos` and `::vel` are
+  `CVECTOR`, so both `Init` and `Realize` use that layout; `Init` now matches
+  the reference instruction stream and stack layout exactly (620 B).
 - **`Realize`** sets four device states (`0x1B,1`, `0x13,5`, `0x14,4`, `0x0E,0`),
   walks the particles backwards and for `ratio < 1.0f` computes
   `frame = (int)(ratio*8.0f)`,
@@ -95,7 +99,7 @@ match ... with symbol").
   expression written twice is merged into a single `fsqrt` (probe TU confirmed),
   and passing the vector by value instead copies it to the stack first. The
   accepted form unpacks `z,y,x` into three locals in the helper, keeps
-  `normalizedVelocity` and `position` as `VEC3_UNION` locals, aliases
+  `normalizedVelocity` and `position` as `CVECTOR` locals, aliases
   `m_particle[particleIndex].vel` through a `const` reference, and indexes
   `m_particle[particleIndex]` directly: this reproduces the `this+0x374` anchor,
   the `fild qword` counter, the x/y normalization spills and the fill-then-copy
@@ -117,12 +121,6 @@ match ... with symbol").
 
 ## Residues
 
-- `Init` 0.7536: 640 bytes against 620. The particle pointer is anchored on
-  `this+0xB8` instead of the reference's `this+0xBC`, so every displacement
-  reads four lower, and the angle temps pack into 6 slots where the reference
-  uses 8 (it keeps `a1`/`a2` and copies `c3` into its own slot instead of
-  reusing `a2`'s). The instruction multiset is the same; the stores and the
-  `fild`of the rand results sit in a different schedule.
 - `Realize` 0.9814 (0.7750 -> 0.9814): 472 bytes, the complete reference
   instruction multiset and operands. The two `fsqrt` blocks, anchor `this+0x374`,
   normalization spills and fill-then-copy particle stores now match exactly.

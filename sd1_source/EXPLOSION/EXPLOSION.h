@@ -9,6 +9,7 @@
 #include "vapi.h"
 #include "service.h"
 #include "sound_api.h"
+#include "cvector.h"
 
 // The vapi command table: slot 0xB4 is called cdecl with the api as its first
 // argument, the shape FIRE uses too.
@@ -21,7 +22,7 @@
 // helper at both call sites and does not merge the two `fsqrt`s, which is what
 // the reference does - one `sqrt()` expression written twice is folded into a
 // single one.
-inline float EXPLOSION_LENGTH(const VEC3_UNION &v)
+inline float EXPLOSION_LENGTH(const CVECTOR &v)
 {
     float z = v.z;
     float y = v.y;
@@ -33,11 +34,11 @@ inline float EXPLOSION_LENGTH(const VEC3_UNION &v)
 // update passes test, the current position and the launch velocity.
 struct EXPLOSION_PARTICLE
 {
-    dword limit;     // +0x00
-    dword counter;   // +0x04
-    float ratio;     // +0x08
-    VEC3_UNION pos;  // +0x0C
-    VEC3_UNION vel;  // +0x18
+    dword limit;    // +0x00
+    dword counter;  // +0x04
+    float ratio;    // +0x08
+    CVECTOR pos;    // +0x0C
+    CVECTOR vel;    // +0x18
 };
 
 // The payload of message type 0x0E: the position at +0x14 and the direction

@@ -53,12 +53,8 @@ dword EXPLOSION::Init(void *api)
 
     for (particleIndex = 0; particleIndex < 20; ++particleIndex)
     {
-        EXPLOSION_PARTICLE *particle = &m_particle[particleIndex];
-        VEC3_UNION velocity;
         float radius;
-        float angle1;
-        float angle2;
-        float angle3;
+        float angle[3];
         float cosAngle1;
         float cosAngle2;
         float sinAngle2;
@@ -67,30 +63,27 @@ dword EXPLOSION::Init(void *api)
         float sinAngle3;
 
         radius = (float)(rand() - 0x3FFF) * s_rand_scale * 0.09f;
-        angle1 = (float)rand() * s_rand_scale * 6.2831998f;
-        angle2 = (float)rand() * s_rand_scale * 6.2831998f;
-        angle3 = (float)rand() * s_rand_scale * 6.2831998f;
+        angle[0] = (float)rand() * s_rand_scale * 6.2831998f;
+        angle[1] = (float)rand() * s_rand_scale * 6.2831998f;
+        angle[2] = (float)rand() * s_rand_scale * 6.2831998f;
 
-        cosAngle2 = (float)cos(angle2);
-        sinAngle2 = (float)sin(angle2);
-        sinAngle1 = (float)sin(angle1);
-        cosAngle3 = (float)cos(angle3);
-        sinAngle3 = (float)sin(angle3);
-        cosAngle1 = (float)cos(angle1);
+        cosAngle2 = (float)cos(angle[1]);
+        sinAngle2 = (float)sin(angle[1]);
+        sinAngle1 = (float)sin(angle[0]);
+        cosAngle3 = (float)cos(angle[2]);
+        sinAngle3 = (float)sin(angle[2]);
+        cosAngle1 = (float)cos(angle[0]);
 
-        particle->pos.x = (sinAngle3 * sinAngle1 * cosAngle2 - cosAngle3 * sinAngle2) * radius;
-        particle->pos.y = (cosAngle3 * sinAngle1 * cosAngle2 + sinAngle3 * sinAngle2) * radius;
-        particle->pos.z = cosAngle1 * cosAngle2 * radius;
+        m_particle[particleIndex].pos.x = (sinAngle3 * sinAngle1 * cosAngle2 - cosAngle3 * sinAngle2) * radius;
+        m_particle[particleIndex].pos.y = (cosAngle3 * sinAngle1 * cosAngle2 + sinAngle3 * sinAngle2) * radius;
+        m_particle[particleIndex].pos.z = cosAngle1 * cosAngle2 * radius;
 
-        velocity.x = particle->pos.x * 1.1f;
-        velocity.y = particle->pos.y * 1.1f;
-        velocity.z = particle->pos.z * 1.1f;
-        particle->vel = velocity;
+        m_particle[particleIndex].vel = m_particle[particleIndex].pos * 1.1f;
 
         float lifetime = (float)((rand() - 0x3FFF) * 700) * s_rand_scale;
-        particle->limit = 2500 + (long)lifetime;
-        particle->counter = 0;
-        particle->ratio = 0.0f;
+        m_particle[particleIndex].limit = 2500 + (long)lifetime;
+        m_particle[particleIndex].counter = 0;
+        m_particle[particleIndex].ratio = 0.0f;
     }
     return 1;
 }
@@ -108,9 +101,9 @@ long EXPLOSION::Realize(dword, long)
     {
         if (m_particle[particleIndex].ratio < 1.0f)
         {
-            const VEC3_UNION &velocity = m_particle[particleIndex].vel;
-            VEC3_UNION normalizedVelocity;
-            VEC3_UNION position;
+            const CVECTOR &velocity = m_particle[particleIndex].vel;
+            CVECTOR normalizedVelocity;
+            CVECTOR position;
             float weight;
             long animationFrame;
             float elapsedTime;
