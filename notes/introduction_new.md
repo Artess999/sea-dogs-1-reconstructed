@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-23). **78/78** function rows implemented and
 matched (`Implemented == function_count`), all module bodies present in the
 catalogue, `datacmp` 223 variables / 0 issues, `verexp` empty, all **5/5
 vtables 100%**, missed-method audit clean/documented, `.text` accepted ==
-analysis (`0xbe10`). **68 of 78** function rows are exact (100.00%); 10 rows
+analysis (`0xbe10`). **69 of 78** function rows are exact (100.00%); 9 rows
 remain compiler register/scheduling/FP tie-breaks. Raw pointer arithmetic in
 game code was removed in the second pass; `Layout` removed its goto flow,
 while `InputChar` uses standard cleanup `goto done` exits to the shared
@@ -15,7 +15,7 @@ labels.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.33%**, Progress **94.33%**, Implemented **78/78** (68 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **94.72%**, Progress **94.72%**, Implemented **78/78** (69 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -167,7 +167,12 @@ Key layout facts verified against `ref`:
   truncation order.
 - `INTRO_ELEMENT` ctor stores zero fields in reference order (`+0x48,+0x28,
   +0x20,+0x44`), `-1` at `+0x1C/+0x08`, `1` at `+0x4C/+0x50`, zeros 128-byte
-  title, stores `0x50` at `+0x70` and `0xCEFFFF` at `+0x2C`.
+  title, stores `0x50` at `+0x70` and `0xCEFFFF` at `+0x2C`. The source order
+  `m_dragAccum, m_flags, m_state, m_id, m_userData, m_type, m_enabled,
+  m_inputActive, m_stepSize, m_color, memset(m_title)` makes VC6 schedule the
+  zero stores contiguously, materialize `-1` in `ecx` before `push edi`, delay
+  the `memset` count/vtable block, and emits the reference 23-instruction body
+  exactly (100.00%).
 - `ResolveIni`/`ResolveAt`: include path (`sub_10004E20` = `FindMarker`),
   literal key extraction at `g_hashA/B/C` / `g_atA/B/C`, INI lookup through
   `GetPrivateProfileStringA(..., m_ini)`, recursive `$` language substitution
@@ -224,7 +229,7 @@ Key layout facts verified against `ref`:
 
 All module bodies are implemented and all functional controls/calls/field
 accesses are present; `Implemented 78/78`. The remaining rows mismatch on VC6
-instruction/register/stack placement. The 10 non-exact rows:
+instruction/register/stack placement. The 9 non-exact rows:
 
 - `BlendSurfaces` 25.64% - the reference's short 16-bit `setz/neg/and` masks
   compile to a longer branchless mask sequence from the typed source; register
@@ -245,8 +250,6 @@ instruction/register/stack placement. The 10 non-exact rows:
   extra compiled temp, register roles and FP cast order differ.
 - `ProcessMessage` 66.18% - equal code with `je`/`jne` branch layout swapped
   around type 14/23 and esi/edi push shrink-wrapping; all three paths match.
-- `INTRO_ELEMENT::INTRO_ELEMENT` 69.57% - constructor scheduler emits vtable
-  store/rep stosd at different spots from the same field order.
 - `LoadConfig` **88.50%** - the four `m_rectA` edges now multiply the
   `m_size` int in single precision in reference evaluation order
   (`left`, `right`, `top`, `bottom`), removing the 8-byte double temporary
