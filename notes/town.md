@@ -931,3 +931,28 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   void *, int, int, int, int)`. No reference TOWN DLL/REA string mentions
   `TWN_ParseFormatEx` or its local/parameter names; the semantic names are
   retained.
+
+## `TWN_BlitBackground` first pass (2026-12-23)
+
+- REA IDA/Ghidra disassembly `0x100110b0` (142 bytes) confirms the same
+  `GetSpriteRect(surface, &src)` / `dst = src` / `OffsetRect(&dst, dx, dy)` /
+  `TWN_ClipScreenRects(&src, &dst)` / `DrawSpriteBlend(0, g_currentSurface,
+  surface, &dst, &src, 0)` body and signed `surface >= 0` guard. The reference
+  holds `surface` in `esi` and the two offsets in `edi` (`g_dragOffsetY`) and
+  `ebx` (`g_dragOffsetX`).
+- `TWN_BlitBackground` is now **91.67%** (44/48 instructions, up from 74.23%);
+  all calls, fields, branches and returns match. Remaining diff is one compiler
+  shrink-wrap tie-break: with `dy`/`dx` assigned inside the guard VC6
+  shrink-wraps `push ebx`/`push edi` into the true block; assigning them before
+  the guard restores the reference eager `push ebx; push esi; mov esi,[surface];
+  push edi` prologue and register roles, but the two global loads then precede
+  `test/jl` (reference places them after `jl`) and `mov eax,[ecx]` schedules
+  after the argument pushes. Source declaration/scope/loop/early-return/
+  ternary/memcpy/memmove variants and flag checks do not move only the loads
+  while keeping eager saves.
+- Re-measured TOWN Accuracy/Progress **89.04% / 89.04%**, Implemented 210/210,
+  `datacmp` 861 variables / 0 issues.
+- Naming recheck: decorated symbol `?TWN_BlitBackground@@YAHXZ` confirms
+  `int TWN_BlitBackground()`. No reference TOWN DLL/REA string mentions
+  `TWN_BlitBackground`; the semantic name and `surface`/`dx`/`dy` locals are
+  retained.

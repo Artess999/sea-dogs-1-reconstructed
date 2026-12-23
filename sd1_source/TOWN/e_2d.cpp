@@ -369,17 +369,17 @@ int TWN_BlitBackground()
 {
     RECT src;
     RECT dst;
-    if ((int)g_draggedSurface >= 0)
+    int surface = (int)g_draggedSurface;
+    int dy = (int)g_dragOffsetY;
+    int dx = (int)g_dragOffsetX;
+    if (surface >= 0)
     {
-        int dx = (int)g_dragOffsetX;
-        int yoff = (int)g_dragOffsetY;
-        g_renderer->GetSpriteRect(g_draggedSurface, &src);
+        g_renderer->GetSpriteRect(surface, &src);
         dst = src;
-        OffsetRect(&dst, dx, yoff);
+        OffsetRect(&dst, dx, dy);
         TWN_ClipScreenRects(&src, &dst);
-        return (int)g_renderer->DrawSpriteBlend(0, g_currentSurface, g_draggedSurface, &dst, &src, 0);
+        return (int)g_renderer->DrawSpriteBlend(0, g_currentSurface, surface, &dst, &src, 0);
     }
-    return (int)g_draggedSurface;
 }
 
 void __fastcall TWN_ScaleRect(RECT *rc)
