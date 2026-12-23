@@ -405,15 +405,14 @@ void CBOARDING_ACTOR::Advance(float delta)
 
 float CBOARDING_ACTOR::CalcDamage()
 {
-    CBOARDING_ACTOR *opponent = m_opponent;
-    float opponentAttack = opponent->m_attackSkill * 9.0f + 1.0f;
+    float opponentAttack = m_opponent->m_attackSkill * 9.0f + 1.0f;
     float ownAttack = m_attackSkill * 9.0f + 1.0f;
     if (opponentAttack < 1.0f)
         opponentAttack = 1.0f;
     if (ownAttack < 1.0f)
         ownAttack = 1.0f;
     int randomValue = rand();
-    float damage = (((float)randomValue * 6.10370189e-05f - 1.0f) + (float)opponent->m_player->m_ship.m_crewCur)
+    float damage = (((float)randomValue * 6.10370189e-05f - 1.0f) + (float)m_opponent->m_player->m_ship.m_crewCur)
                    * opponentAttack * 0.1f / ownAttack;
     if (damage < 0.5f)
         damage = 0.5f;
