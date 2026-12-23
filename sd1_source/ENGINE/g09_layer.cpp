@@ -557,29 +557,29 @@ int LAYER::CreateEntity(const char *name, const char *category, int configId, in
         int handle = m_handleCursor;
         m_handleMap[handle] = slot;
         int tries = 0;
-        while (tries < 0x2800)
+        for (; tries < 0x2800; ++tries)
         {
             if (m_handleMap[m_handleCursor] == -1)
                 break;
-            int next = m_handleCursor + 1;
-            if (next >= 0x2800)
-                next = 10;
-            m_handleCursor = next;
-            ++tries;
+            ++m_handleCursor;
+            if (m_handleCursor >= 0x2800)
+                m_handleCursor = 10;
         }
         if (tries >= 0x2800)
             handle = -1;
         entity->m.m_id = handle;
 
         if (m_active)
+        {
             m_entityCount = m_issued + 1;
+        }
+        else if (m_currentPriority < 0)
+        {
+            m_entityCount = 1;
+        }
         else
         {
-            int cur = m_currentPriority;
-            if (cur < 0)
-                m_entityCount = 1;
-            else
-                m_entityCount = m_slots[cur].m_last + 1;
+            m_entityCount = m_slots[m_currentPriority].m_last + 1;
         }
 
         entity->m.m_ownerId = -1;
@@ -617,6 +617,7 @@ int LAYER::CreateEntity(const char *name, const char *category, int configId, in
             return -1;
         }
 
+        entity->m.m_type = type;
         if (entity->m.m_flags & 0x10)
         {
             UpdateEntityTransform(entity->m.m_id);
