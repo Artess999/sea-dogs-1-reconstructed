@@ -100,32 +100,43 @@ dword DAMAGE::ProcessMessage(BYTE *pData)
 {
     try
     {
-        DAMAGE_ENTITY *entity = 0;
+        DAMAGE_ENTITY *ownerEntity = 0;
+        int slot;
+        MESSAGE_HEAD messageInfo;
+        long geoID;
+        float x;
+        float y;
+        float z;
+        long subObj;
+        long trg;
+
         if (!pData)
             return 0;
 
-        MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
-        DAMAGE_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
+        messageInfo = ((MESSAGE_CURSOR *)pData)->head;
+        DAMAGE_MESSAGE_CURSOR cursorBytes;
+        cursorBytes.words = (dword *)pData;
+        cursorBytes.words += 4;
 
-        if (head.type != 14)
+        if (messageInfo.type != 14)
         {
-            if (head.type == 25 && rand() <= 2000)
+            if (messageInfo.type == 25 && rand() <= 2000)
             {
-                if (m_ownerId == head.command)
+                if (m_ownerId == messageInfo.command)
                 {
-                    long subObjectIndex = (long)*cursor.words++;
-                    long targetIndex = (long)*cursor.words++;
-                    if (subObjectIndex >= 0 && targetIndex >= 0)
+                    subObj = (long)*cursorBytes.words++;
+                    trg = (long)*cursorBytes.words++;
+                    if (subObj >= 0 && trg >= 0)
                     {
-                        float x = *cursor.floats++;
-                        float y = *cursor.floats++;
-                        float z = *cursor.floats++;
-                        entity = (DAMAGE_ENTITY *)m_api->GetEntity(m_ownerId);
-                        if (entity)
+                        x = *cursorBytes.floats++;
+                        y = *cursorBytes.floats++;
+                        z = *cursorBytes.floats++;
+                        ownerEntity = (DAMAGE_ENTITY *)m_api->GetEntity(m_ownerId);
+                        if (ownerEntity)
                         {
-                            long geoID = entity->m_geometryId;
+                            geoID = ownerEntity->m_geometryId;
                             if (geoID != -1)
-                                SetStain(geoID, subObjectIndex, targetIndex, x, y, z);
+                                SetStain(geoID, subObj, trg, x, y, z);
                         }
                     }
                 }
@@ -133,23 +144,20 @@ dword DAMAGE::ProcessMessage(BYTE *pData)
             return 1;
         }
 
-        entity = (DAMAGE_ENTITY *)m_api->GetEntity(m_ownerId);
-        if (entity)
-        {
-            m_syncState = entity->m_syncState;
-            entity = (DAMAGE_ENTITY *)m_api->GetEntity(m_ownerId);
-            if (entity)
-            {
-                long geoID = entity->m_geometryId;
-                if (geoID != -1 && m_owner)
-                {
-                    for (int i = 0; i < 16; ++i)
-                        RestoreStain(geoID, m_owner->m_states[i]);
-                }
-            }
+        ownerEntity = (DAMAGE_ENTITY *)m_api->GetEntity(m_ownerId);
+        if (!ownerEntity)
+            return 0;
+        m_syncState = ownerEntity->m_syncState;
+        ownerEntity = (DAMAGE_ENTITY *)m_api->GetEntity(m_ownerId);
+        if (!ownerEntity)
             return 1;
+        geoID = ownerEntity->m_geometryId;
+        if (geoID != -1 && m_owner)
+        {
+            for (slot = 0; slot < 16; ++slot)
+                RestoreStain(geoID, m_owner->m_states[slot]);
         }
-        return 0;
+        return 1;
     }
     catch (int e)
     {
