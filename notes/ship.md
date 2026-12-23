@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (reccmp closure not reached yet). All **58/58** reccmp
 function rows are implemented/matched at row level (`Implemented 100.00%`);
-reccmp `--nolib` Accuracy/Progress is **83.84%**; `datacmp` **171 variables /
+reccmp `--nolib` Accuracy/Progress is **84.49%**; `datacmp` **171 variables /
 0 issues**; empty `verexp`; all
 **5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
 The target remains IN PROGRESS until reccmp closure. The rows below 100% are
@@ -14,8 +14,8 @@ placeholder comments, no simplified paths).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **83.84%**, Progress **83.84%**, Implemented **100.00% (58 / 58)** |
-| exact/inspected rows | 39 function rows raw 100% + all 5 vtable rows raw 100% (44 rows total); `SHIP::Sink` is effective 100% (raw 98.42%); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record/Open, VecDivide, SHIP::Execute, SHIP::f4, `SHIP::IsMode`, PLAYER::UpdateExperienceFor, `SHIP::CriticalHit`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
+| `reccmp --nolib` | Accuracy **84.49%**, Progress **84.49%**, Implemented **100.00% (58 / 58)** |
+| exact/inspected rows | 40 function rows raw 100% + all 5 vtable rows raw 100% (45 rows total); `SHIP::Sink` is effective 100% (raw 98.42%); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record/Open, VecDivide, SHIP::Execute, SHIP::f4, `SHIP::IsMode`, PLAYER::UpdateExperienceFor, PLAYER::ApplyDamage, `SHIP::CriticalHit`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
 | `reccmp-datacmp --all --verbose` | **171 variables, 0 issues** (all module strings, mutable globals, BSS buffers and `flt_1001E844[16]`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `SHIP_BASE` `0x1001b0e0`, `Entity` `0x1001b10c`, `SHIP_IDF` `0x1001b21c`, `SHIP` `0x1001b338`, `SHIP_MID` `0x1001b378` |
@@ -167,8 +167,10 @@ Reverse-engineered layout:
   texture/entry events), CreateEntity/~SHIP (factory/dtor order).
 - **a_core/a_base/z_vec**: ResolveText exact 100%; GetField/FindRecord
   rewritten as direct loops to 100%; SHIP_BASE ctor to 100%; IsMode switch
-  to 100%; TakeGoods exact 100%; UpdateExperience/ApplyDamage/UpdateExperienceFor
-  retained with their implemented logic; FindDelimiter structured without goto/LABEL_*.
+  to 100%; TakeGoods exact 100%; ApplyDamage exact 100% (void return, `switch`
+  on damage type with `case 2`/`case 0` in source order); UpdateExperience/
+  UpdateExperienceFor retained with their implemented logic; FindDelimiter
+  structured without goto/LABEL_*.
 
 ## Pass 3 source-shape refinements (current)
 
@@ -227,7 +229,6 @@ as an excuse to omit logic.
 | 0x10002dd0 | SHIP_PATH::ResolveIni | 53.38% | full substitution/INI loop/copy logic present; reference spills `this` and uses a different key-copy register/branch layout |
 | 0x10002fd0 | SHIP_IDF::`scalar deleting destructor' | 37.50% | body matches destructor semantics, but VC6 emits a call to out-of-line `~SHIP_IDF` (100%) instead of duplicating it; inline header destructor made this row 100% but eliminated the standalone destructor row and altered `SHIP::~SHIP`, so out-of-line is kept |
 | 0x10003620 | PLAYER::UpdateExperience | 53.40% | calendar/rank/reputation logic present; VC6 peeled/constant-folded the first step and reordered the reputation branch layout |
-| 0x10003780 | PLAYER::ApplyDamage | 62.34% | all hull/crew/type-2/clamp/ratio/return branches present; source-shape/register order differs |
 | 0x100038e0 | CreateEntity | 39.15% | `new SHIP()` expands all constructor fields; inlined constructor register/stack setup differs from the reference's `operator new`/ctor sequence |
 | 0x10004810 | SHIP::AdvancedExecute | 39.52% | all player/item/IDF/Move/storm logic + SEH present; reference manual ctor/dtor and stack/register shape differ |
 | 0x100051a0 | SHIP::Move | 26.73% | full normal path + sinking branch + nested SEH present; inlined geometry/raycast locals and stack/register scheduling differ |

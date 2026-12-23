@@ -109,7 +109,7 @@ public:
     int CalcLevel(int xp);
     int XpForLevel(int level);
     int TakeGoods(const char *name, int count);
-    int ApplyDamage(int amount, int type);
+    void ApplyDamage(int amount, int type);
     int UpdateExperienceFor(int delta, PLAYER *other, int extra);
 
     byte m_unk_000[0x84];      // +0x000 .. +0x083

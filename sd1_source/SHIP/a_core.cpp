@@ -443,31 +443,31 @@ int PLAYER::UpdateExperience(int delta)
     }
 }
 
-int PLAYER::ApplyDamage(int amount, int type)
+void PLAYER::ApplyDamage(int amount, int type)
 {
-    if (type)
+    switch (type)
     {
-        if (type == 2)
+        case 2:
         {
-            int remainingCrew = m_ship.m_crewCur - amount;
-            m_ship.m_crewCur = remainingCrew;
-            if (remainingCrew < 0)
+            m_ship.m_crewCur -= amount;
+            if (m_ship.m_crewCur < 0)
                 m_ship.m_crewCur = 0;
             int maxCrew = m_ship.m_crewMax;
             if (maxCrew)
                 m_ship.m_crewRatio = (float)m_ship.m_crewCur / (float)maxCrew;
-            return maxCrew;
+            break;
         }
-        return type - 2;
+        case 0:
+        {
+            m_ship.m_hullCur -= amount;
+            if (m_ship.m_hullCur < 0)
+                m_ship.m_hullCur = 0;
+            int maxHull = m_ship.m_hullMax;
+            if (maxHull)
+                m_ship.m_hullRatio = (float)m_ship.m_hullCur / (float)maxHull;
+            break;
+        }
     }
-    int remainingHull = m_ship.m_hullCur - amount;
-    m_ship.m_hullCur = remainingHull;
-    if (remainingHull < 0)
-        m_ship.m_hullCur = 0;
-    int maxHull = m_ship.m_hullMax;
-    if (maxHull)
-        m_ship.m_hullRatio = (float)m_ship.m_hullCur / (float)maxHull;
-    return maxHull;
 }
 
 int PLAYER::UpdateExperienceFor(int delta, PLAYER *other, int extra)
