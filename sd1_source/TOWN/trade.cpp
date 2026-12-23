@@ -727,15 +727,11 @@ int TWN_TRADE::MouseMove(int delta)
 
     int sellEnabled = 1;
     if (m_fleetShipIndex)
-    {
         sellEnabled = 0;
-        if (g_selectedShip && !TradeShip540()->m_slot)
-            sellEnabled = 1;
-    }
+    if (m_fleetShipIndex && g_selectedShip && !TradeShip540()->m_slot)
+        sellEnabled = 1;
     if (m_selectedRow < 0 || !TradeShip540()->cargo[m_selectedRow])
-    {
         sellEnabled = 0;
-    }
     m_slotSell.widget->SetEnabledState(sellEnabled);
 
     int buyEnabled = 1;
@@ -743,11 +739,15 @@ int TWN_TRADE::MouseMove(int delta)
         buyEnabled = 0;
     m_slotBuy.widget->SetEnabledState(buyEnabled);
 
-    int upEnabled = (m_selectedRow != m_scrollEdit->m_scrollMin);
+    int upEnabled = 1;
+    if (m_selectedRow == m_scrollEdit->m_scrollMin)
+        upEnabled = 0;
     m_slotTovarUp.widget->SetEnabledState(upEnabled);
     m_slotTovarUp1.widget->SetEnabledState(upEnabled);
 
-    int downEnabled = (m_selectedRow != m_scrollEdit->m_scrollMax - 1);
+    int downEnabled = 1;
+    if (m_selectedRow == m_scrollEdit->m_scrollMax - 1)
+        downEnabled = 0;
     m_slotTovarDown.widget->SetEnabledState(downEnabled);
     m_slotTovarDown1.widget->SetEnabledState(downEnabled);
 

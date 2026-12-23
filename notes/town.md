@@ -1151,3 +1151,29 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms `void __thiscall TWN_FONT::ClipBlit(int, RECT *, RECT *)`. No
   reference TOWN DLL string mentions `ClipBlit`, `srcRect`, or `dstRect`; the
   canonical method and parameter names are retained.
+
+## `TWN_TRADE::MouseMove` exact match (2026-12-23)
+
+- REA IDA disassembly `0x1000c7f0` (365 bytes) confirms the reconstruction was
+  functionally identical; the 69.04% row was source-shape/register-colouring
+  residue. The reference computes the sell-button state with two independent
+  `m_fleetShipIndex` tests (`if (m_fleetShipIndex) sellEnabled = 0;` then
+  `if (m_fleetShipIndex && g_selectedShip && !TradeShip540()->m_slot)
+  sellEnabled = 1;`), so VC6 emits the duplicate `test eax,eax` and loads
+  `g_selectedShip` only after the first guard. The reconstruction had a nested
+  block that hoisted the `g_selectedShip` load and produced different register
+  roles for the rest of the method.
+- The up/down button states are reference branch form (`int upEnabled = 1;
+  if (m_selectedRow == m_scrollEdit->m_scrollMin) upEnabled = 0;` and the
+  analogous `m_scrollMax - 1` down check), not value-context `(a != b)`
+  comparisons that lower to `setne`/`mov edi,edx`. Writing the two conditions as
+  imperative clears restores the reference `mov edi,1` / `cmp` / `jne` /
+  `xor edi,edi` blocks and leaves the final `ProcessEvent` argument setup in
+  the reference registers.
+- `TWN_TRADE::MouseMove` is now **100.00%** and drops out of the method queue;
+  re-measured TOWN Accuracy/Progress **90.70% / 90.70%**, Implemented 210/210,
+  `.text` parity `0x1861a`, `datacmp` 861 variables / 0 issues, 10/10 vtables
+  100%, `verexp` empty.
+- Naming recheck: decorated symbol `?MouseMove@TWN_TRADE@@UAEHH@Z` confirms
+  `int __thiscall TWN_TRADE::MouseMove(int)`. No reference TOWN DLL/REA string
+  mentions `MouseMove` or `delta`; the semantic parameter name is retained.
