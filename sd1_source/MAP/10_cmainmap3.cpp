@@ -409,16 +409,15 @@ long CMainMap::GetNationFromLayer(long layer, long x, long z, long near_island, 
 
 long CMainMap::GetShipType(BOOL merchant, long class_code)
 {
-    int matches[128];
-    int count = 0;
     try
     {
+        int matches[128];
+        int count = 0;
         if (merchant)
         {
             for (int i = 0; i < g_worldData.m_shipCount; ++i)
             {
-                GAME_SHIP_RECORD *ship = &g_worldData.m_ships[i];
-                if (ship->shipClass == class_code && (ship->name & 2) != 0)
+                if (g_worldData.m_ships[i].shipClass == class_code && (g_worldData.m_ships[i].name & 2) != 0)
                     matches[count++] = i;
             }
         }
@@ -426,8 +425,7 @@ long CMainMap::GetShipType(BOOL merchant, long class_code)
         {
             for (int i = 0; i < g_worldData.m_shipCount; ++i)
             {
-                GAME_SHIP_RECORD *ship = &g_worldData.m_ships[i];
-                if (ship->shipClass == class_code && (ship->name & 1) != 0)
+                if (g_worldData.m_ships[i].shipClass == class_code && (g_worldData.m_ships[i].name & 1) != 0)
                     matches[count++] = i;
             }
         }

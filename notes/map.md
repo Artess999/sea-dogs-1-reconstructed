@@ -505,3 +505,27 @@ issues (694 variables) and the method left the queue. Naming recheck: the
 canonical decorated symbol `?UiRemove@MAP_UI_MANAGER@@QAEHPAX@Z` confirms
 `int __thiscall MAP_UI_MANAGER::UiRemove(void *)`; no reference string mentions
 `UiRemove` or `windowPtr`, so the semantic parameter name is kept.
+
+## CMainMap::GetShipType(BOOL, long) functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x10004F80` (`0x10004F80..0x100050CF`, 335 bytes) confirms the
+complete body: initialise `count = 0`, then in the `try` block scan
+`g_worldData.m_ships[0..m_shipCount)` for entries whose `shipClass == class_code`
+and whose `name` has bit 2 set when `merchant` is non-zero (bit 1 otherwise),
+recording matching indices in `matches[count++]`; if any matched return a random
+entry (`rand() % count`), otherwise return -1. The catch handlers log
+`g_logGetShipTypeByClass` and rethrow, as before. The 80.75% row declared local
+`GAME_SHIP_RECORD *ship` pointers, which made VC6 spill the computed element
+address into stack temps (`[ebp-0x21c]`/`[ebp-0x224]`) and emit a separate
+`add eax, base` instead of the reference's direct indexed global operands
+(`cmp [eax+0x10042AD0], edx` / `test [eax+0x10042BA8], bl`), and initialised
+`count` before the SEH `try` state store. Indexing
+`g_worldData.m_ships[i].shipClass` and `.name` directly and moving the `matches`
+and `count` declarations inside the `try` block reproduces the reference
+instruction stream exactly; the row is now 100.00% (Accuracy 81.42%, Progress
+80.60%, Implemented 197/199) and the method left the queue. Naming recheck: the
+canonical decorated symbol `?GetShipType@CMainMap@@QAEJHJ@Z` confirms
+`long __thiscall CMainMap::GetShipType(int, long)`, and the reference trace
+string `g_logGetShipTypeByClass` reads
+`"long CMainMap::GetShipType(BOOL merchant, long class_code)"`; the BOOL/int
+parameter and `merchant`/`class_code` names are kept.
