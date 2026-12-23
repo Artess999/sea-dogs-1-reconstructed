@@ -890,25 +890,24 @@ int CORE_ACTION::ParseLocation(CORE_LOCATION *out, char *text)
         } while (text[dot] != '.');
     }
     text[dot] = 0;
-    char *tail = &text[dot + 1];
     strcpy(out->name, text);
-    if (!_strcmpi(tail, g_locationVoid))
+    if (!_strcmpi(&text[dot + 1], g_locationVoid))
         out->type = 0;
-    if (!_strcmpi(tail, g_locationShip))
+    if (!_strcmpi(&text[dot + 1], g_locationShip))
         out->type = 1;
-    if (!_strcmpi(tail, g_locationStreet))
+    if (!_strcmpi(&text[dot + 1], g_locationStreet))
         out->type = 2;
-    if (!_strcmpi(tail, g_locationTavern))
+    if (!_strcmpi(&text[dot + 1], g_locationTavern))
         out->type = 3;
-    if (!_strcmpi(tail, g_locationStore))
+    if (!_strcmpi(&text[dot + 1], g_locationStore))
         out->type = 4;
-    if (!_strcmpi(tail, g_locationShipyard))
+    if (!_strcmpi(&text[dot + 1], g_locationShipyard))
         out->type = 5;
-    if (!_strcmpi(tail, g_locationTownhall))
+    if (!_strcmpi(&text[dot + 1], g_locationTownhall))
         out->type = 6;
-    if (!_strcmpi(tail, g_locationReflection))
+    if (!_strcmpi(&text[dot + 1], g_locationReflection))
         out->type = 7;
-    if (!_strcmpi(tail, g_locationFort))
+    if (!_strcmpi(&text[dot + 1], g_locationFort))
         out->type = 8;
     return 1;
 }
