@@ -6,6 +6,7 @@
 #include <string.h>
 #include "MENU_font.h"
 #include "MENU_path.h"
+#include "MENU_2d.h"
 
 // ---------------------------------------------------------------------------
 // Font manager (0x9FD6C bytes): 196 entries of 0xD0C bytes plus the 0x3C-byte
@@ -47,8 +48,12 @@ MenuFont::~MenuFont()
         DeleteObject(m_fonts[i].font);
     m_api2d->ReleaseSpriteDC(m_surface, m_hdc);
     m_api2d->ReleaseSprite(m_surface);
-    if (m_path)
-        delete m_path;
+    MenuPath *path = m_path;
+    if (path)
+    {
+        MenuEmptyCallback(path);
+        operator delete(path);
+    }
     m_tail.fontCount = 0;
 }
 
