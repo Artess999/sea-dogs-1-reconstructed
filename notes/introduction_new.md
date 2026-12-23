@@ -250,8 +250,13 @@ instruction/register/stack placement. The 14 non-exact rows:
   source statements (font-size init before `strcpy`, `m_rectB.left = 0`
   between width and height, `idf.Close()` before the colour store) picks
   the closest clean allocation.
-- `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36%, `ClipBlit` 70.53% - register
+- `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36% - register
   selection/local FP spill order.
+- `ClipBlit` `0x100058b0` is exact (100%): keep `destLeft`/`destTop` locals for
+  the branch tests/ratios while `destWidth`/`destHeight` read `destRect->right -
+  destRect->left` / `destRect->bottom - destRect->top` directly; this selects
+  the reference `edx`/`ecx` register coloring, and the branch arithmetic uses
+  single-precision float expressions without double casts.
 - `Execute` `0x10001580` is exact (100%): fade uses an `if`/`else` assignment
   pair (common `fmul` hoisted, `fsubr 1.0`), shade/colour expressions are
   inlined per branch (no `shadeDelta` local), `GetGameConfig()` is called in
