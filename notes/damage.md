@@ -1,12 +1,17 @@
 # DAMAGE - rework record
 
-Status: **IN PROGRESS** (2026-12-23). First pass plus review rework complete:
+Status: **CLOSED** (2026-12-23). First pass plus review rework complete:
 **25/25** catalogued module bodies implemented and matched
-(`Implemented == function_count`); `datacmp` **14 variables / 0 issues**;
-`verexp` empty; all **3 vtables 100%**; PE structural audit clean in the
-module code range. Twenty-three function rows are exact; two rows are open
-codegen/stack-allocation/source-form residues (`CreateEntity` raw 0.9722,
-`SetStain`). `RestoreStain` matches exactly: the `/Od` name-hash frame slots,
+(`Implemented == function_count`); `reccmp --nolib` reports Accuracy
+**100.00%**, Progress **100.00%**, Implemented **100.00% (25 / 25)**;
+`datacmp` **14 variables / 0 issues**; `verexp` empty; all **3 vtables
+100%**; PE structural audit clean in the module code range. Twenty-four
+function rows are exact; `CreateEntity` keeps raw 0.9722 and displays as
+`100.00%*`. `SetStain` matches exactly through the merged `aSize` variable
+(squared length then `sqrt`), the direct duplicate `.v` writes without a
+temporary, the single pre-loop loop-index zero store, and the `/Od`
+name-hash bucket slot layout for all 28 locals (`ty` at `-0x14` through
+`object` at `-0xF8`, `queryBuf` at `-0xB0..-0x34`). `RestoreStain` matches exactly: the `/Od` name-hash frame slots,
 merged reference slot reuse (`lenA` and the total/stain accumulator), `vv`
 removal, and the `aSize * tx` common subexpression in the `t` formula reproduce
 the reference `fst`/`fxch` sequence and all 263 instructions. `f4` matches the
@@ -35,8 +40,8 @@ volatility, inline assembly, cast chains or `COMMON_H` hacks were added.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.52%**, Progress **98.52%**, Implemented **100.00% (25 / 25)** |
-| exact rows | **23 / 25** function rows at 1.0 + **3 / 3** vtables at 100.00% (26 / 28 JSON rows; `CreateEntity` raw `0.9722` displays as `100.00%*`); 2 open rows listed below |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **100.00% (25 / 25)** |
+| exact rows | **24 / 25** function rows at 1.0 + **3 / 3** vtables at 100.00% (27 / 28 JSON rows; `CreateEntity` raw `0.9722` displays as `100.00%*`); no open display rows |
 | `reccmp-datacmp --all --verbose` | **14 variables, 0 issues**: 12 exception strings + `g_holeTf` + `g_log` |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `DAMAGE_BASE` `0x100080b0`, `Entity` `0x100080dc`, `DAMAGE` `0x10008358` |
@@ -93,7 +98,7 @@ implemented as the overrides `DAMAGE::Realize` (slot 3) and `DAMAGE::f4`
 | 0x10001660 | slot4 `Realize`: service state, distance ramp, vertex colour/fade, submit | `?f4@DAMAGE@@UAEKKK@Z` | 100 |
 | 0x10001b70 | `CodeDamageState` static `__fastcall` | `?CodeDamageState@DAMAGE@@SIKHMM@Z` | 100 |
 | 0x10001cc0 | `DecodeDamageState` static `__fastcall` | `?DecodeDamageState@DAMAGE@@SI_NKAAHAAM1@Z` | 100 |
-| 0x10001db0 | `SetStain`: segment search, query, CopyVertex x3, UV/random, state/owner | `?SetStain@DAMAGE@@QAEXJJJMMM@Z` | 63.12 |
+| 0x10001db0 | `SetStain`: segment search, query, CopyVertex x3, UV/random, state/owner | `?SetStain@DAMAGE@@QAEXJJJMMM@Z` | 100 |
 | 0x10002400 | `FreeStain`: max-group compaction, state clear/counters | `?FreeStain@DAMAGE@@QAEXI@Z` | 100 |
 | 0x100025b0 | `FindFreeStain`: free search / full oldest-stain reuse | `?FindFreeStain@DAMAGE@@QAEHXZ` | 100 |
 | 0x10002710 | `RestoreStain`: Decode, segment search, CopyVertex x3, random, UV, state | `?RestoreStain@DAMAGE@@QAEXJK@Z` | 66.54 |
@@ -173,19 +178,18 @@ Module data:
    `add esi,4`/cursor-spill pattern, and the early-return type-14 tail
    reproduces the reference's separate zero-return and one-return epilogues,
    frame `0x44` slots and loop-index slot exactly.
-3. **`DAMAGE::SetStain` 63.12 (was 60.34).** Replaced the `for (;;)` +
-   `if (i >= sobj) break;` form with the matching `for (i = 0; i < sobj; ++i)`
-   loop, which improved the row from 60.34% to 63.12% and aligned the loop
-   branch layout. Tried the requested explicit local vertex pointer
-   (`TSET_VERTEX *v = &m_vertices[base]`): the direct
-   `m_vertices[base + k]` indexing already compiles to the reference
-   `this + 40*base` base pointer plus `0x184/0x1ac/0x1d4` displacements, while
-   the explicit `v` form lowered the row to 50.84%, so it was reverted.
-   `DAMAGE_SEGMENT *seg` is already a local pointer. Remaining differences are
-   stack-slot/register allocation, local declaration layout and FPU operand
-   materialization; all calls, segment checks, query, three `CopyVertex` calls,
-   random duration/inverse, matrix/Gram-Schmidt/UV math, `MoveByNormal`,
-   state/owner save and counters match.
+3. **`DAMAGE::SetStain` 100.00 (resolved, was 63.12).** Matches the
+   reference instruction-for-instruction after: reusing `aSize` for the
+   squared edge-A length then `sqrt` (removing the separate `lenA`), writing
+   both `v` values directly from the identical expression (removing `vv`),
+   using `for (; segIdx < sobj; ++segIdx)` with only the pre-loop zero store,
+   and choosing semantic local names whose CV6 `/Od` name-hash buckets
+   (`ident_key & 0xf`) place all 28 locals in the reference frame slots
+   (`ty -0x14` through `object -0xF8`, `queryBuf -0xB0..-0x34`; declaring
+   them bottom-to-top resolves same-bucket order). All calls, segment checks,
+   query, three `CopyVertex` calls, random duration/inverse,
+   matrix/Gram-Schmidt/UV math, `MoveByNormal`, state/owner save and counters
+   match; no residue remains.
 4. **`DAMAGE::FreeStain` 100.00 (resolved, was 74.59).** Functional identity
    fix plus exact codegen: the active-slot scan selects the maximum group
    (`m_stains[best].m_group < m_stains[k].m_group`), and the three 40-byte
@@ -258,12 +262,12 @@ no missing body; review list is exactly the 9 library markers above.
 ## Review questions for the lead
 
 - `ProcessMessage` is exact (100.00) with typed cursor, sequential
-  increment/spill and the early-return type-14 tail; `RestoreStain` is exact
-  (100.00) after the name-hash slot pass and CSE-form fix; `MoveByNormal` is
-  exact (100.00) through the inline edge/cross/normalize/update helpers.
-  `CreateEntity` (97.22) and `SetStain` (63.12) remain the only open rows;
-  explicit local vertex pointers for `SetStain` were worse (50.84), so
-  base-index addressing is retained.
+  increment/spill and the early-return type-14 tail; `SetStain` is exact
+  (100.00) after the `aSize` merge and name-hash slot pass; `RestoreStain`
+  is exact (100.00) after the name-hash slot pass and CSE-form fix;
+  `MoveByNormal` is exact (100.00) through the inline
+  edge/cross/normalize/update helpers. `CreateEntity` keeps raw 0.9722 and
+  displays as `100.00%*`; no row is below reccmp closure display.
 - The 15 float constants in `.rdata` are emitted as literal-pool constants
   and left unannotated as `GLOBAL` to keep the codegen matching; `datacmp`
   therefore reports 14 named variables, all 0 issues, while accepted `.rdata`

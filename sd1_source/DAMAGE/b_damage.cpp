@@ -342,117 +342,145 @@ void DAMAGE::SetStain(long geoID, long sobj, long trg, float x, float y, float z
 {
     try
     {
-        int stain = FindFreeStain();
-        if (stain < 0)
+        DAMAGE_MODEL_OBJECT *object;
+        float edgeZDiff;
+        float tx;
+        float ayDelta;
+        float axDelta;
+        float invA;
+        float perpDistance;
+        DAMAGE_SEGMENT *seg;
+        float aProjection;
+        int stainSlotIndex;
+        word *indexValues;
+        dword firstVertex;
+        float hgt;
+        float aSize;
+        float lenBsq;
+        float lenRel2;
+        float bProj;
+        int totalCount;
+        DAMAGE_QUERY queryBuf;
+        float bzDiff;
+        int segIdx;
+        float byDelta;
+        float zPos;
+        MESH_VERTEX *pVerts;
+        float bxDelta;
+        float yLoc;
+        float xLoc;
+        float ty;
+
+        stainSlotIndex = FindFreeStain();
+        if (stainSlotIndex < 0)
             return;
 
-        MESH_VERTEX *verts = 0;
-        word *indices = 0;
-        DAMAGE_SEGMENT *seg = 0;
-        int i = 0;
-        int total = 0;
+        pVerts = 0;
+        indexValues = 0;
+        seg = 0;
+        segIdx = 0;
+        totalCount = 0;
 
-        for (i = 0; i < sobj; ++i)
+        for (; segIdx < sobj; ++segIdx)
         {
-            seg = (DAMAGE_SEGMENT *)m_service->GetTrack((dword)&verts, (dword)&indices, (dword)geoID, (dword)i);
-            if (!seg || !verts || !indices)
+            seg =
+                (DAMAGE_SEGMENT *)m_service->GetTrack((dword)&pVerts, (dword)&indexValues, (dword)geoID, (dword)segIdx);
+            if (!seg || !pVerts || !indexValues)
                 return;
-            total += seg->m_vertexCount;
+            totalCount += seg->m_vertexCount;
         }
 
-        seg = (DAMAGE_SEGMENT *)m_service->GetTrack((dword)&verts, (dword)&indices, (dword)geoID, (dword)sobj);
-        if (!seg || !verts || !indices)
+        seg = (DAMAGE_SEGMENT *)m_service->GetTrack((dword)&pVerts, (dword)&indexValues, (dword)geoID, (dword)sobj);
+        if (!seg || !pVerts || !indexValues)
             return;
         if (trg >= seg->m_vertexCount)
             return;
 
-        DAMAGE_MODEL_OBJECT *model = (DAMAGE_MODEL_OBJECT *)m_service->GetContextSlot(seg->m_modelId);
-        if (!model)
+        object = (DAMAGE_MODEL_OBJECT *)m_service->GetContextSlot(seg->m_modelId);
+        if (!object)
             return;
 
-        DAMAGE_QUERY query;
-        memset(&query, 0, sizeof(query));
-        query.m_size = 0x7C;
-        model->m_geometry->m_vtable->m_query(model->m_geometry, &query);
-        if (query.m_result)
+        memset(&queryBuf, 0, sizeof(queryBuf));
+        queryBuf.m_size = 0x7C;
+        object->m_geometry->m_vtable->m_query(object->m_geometry, &queryBuf);
+        if (queryBuf.m_result)
             return;
 
-        total += trg;
-        if (!(CodeDamageState(total, 0.0f, 0.0f) & 0x80000000))
+        totalCount += trg;
+        if (!(CodeDamageState(totalCount, 0.0f, 0.0f) & 0x80000000))
             return;
 
-        dword base = m_sets[m_stains[stain].m_group].m_vertex0;
+        firstVertex = m_sets[m_stains[stainSlotIndex].m_group].m_vertex0;
 
-        CopyVertex(m_vertices[base + 0], verts[indices[3 * trg + 0]]);
-        CopyVertex(m_vertices[base + 1], verts[indices[3 * trg + 1]]);
-        CopyVertex(m_vertices[base + 2], verts[indices[3 * trg + 2]]);
+        CopyVertex(m_vertices[firstVertex + 0], pVerts[indexValues[3 * trg + 0]]);
+        CopyVertex(m_vertices[firstVertex + 1], pVerts[indexValues[3 * trg + 1]]);
+        CopyVertex(m_vertices[firstVertex + 2], pVerts[indexValues[3 * trg + 2]]);
 
-        m_stains[stain].m_elapsed = 0.0f;
-        m_stains[stain].m_duration = (float)rand() * 0.0054933317f + 300.0f;
-        m_stains[stain].m_invDuration = 1.0f / m_stains[stain].m_duration;
+        m_stains[stainSlotIndex].m_elapsed = 0.0f;
+        m_stains[stainSlotIndex].m_duration = (float)rand() * 0.0054933317f + 300.0f;
+        m_stains[stainSlotIndex].m_invDuration = 1.0f / m_stains[stainSlotIndex].m_duration;
 
-        float ax = m_vertices[base + 1].x - m_vertices[base + 0].x;
-        float ay = m_vertices[base + 1].y - m_vertices[base + 0].y;
-        float az = m_vertices[base + 1].z - m_vertices[base + 0].z;
-        float lenA2 = az * az + ay * ay + ax * ax;
-        if (lenA2 == 0.0f)
+        axDelta = m_vertices[firstVertex + 1].x - m_vertices[firstVertex + 0].x;
+        ayDelta = m_vertices[firstVertex + 1].y - m_vertices[firstVertex + 0].y;
+        edgeZDiff = m_vertices[firstVertex + 1].z - m_vertices[firstVertex + 0].z;
+        aSize = edgeZDiff * edgeZDiff + ayDelta * ayDelta + axDelta * axDelta;
+        if (aSize == 0.0f)
         {
-            FreeStain(stain);
+            FreeStain(stainSlotIndex);
             return;
         }
 
-        float bx = m_vertices[base + 2].x - m_vertices[base + 0].x;
-        float by = m_vertices[base + 2].y - m_vertices[base + 0].y;
-        float bz = m_vertices[base + 2].z - m_vertices[base + 0].z;
-        float lenB2 = bz * bz + by * by + bx * bx;
-        if (lenB2 == 0.0f)
+        bxDelta = m_vertices[firstVertex + 2].x - m_vertices[firstVertex + 0].x;
+        byDelta = m_vertices[firstVertex + 2].y - m_vertices[firstVertex + 0].y;
+        bzDiff = m_vertices[firstVertex + 2].z - m_vertices[firstVertex + 0].z;
+        lenBsq = bzDiff * bzDiff + byDelta * byDelta + bxDelta * bxDelta;
+        if (lenBsq == 0.0f)
         {
-            FreeStain(stain);
+            FreeStain(stainSlotIndex);
             return;
         }
 
         x -= m_matrix[12];
         y -= m_matrix[13];
         z -= m_matrix[14];
-        float lx = x * m_matrix[0] + y * m_matrix[1] + z * m_matrix[2];
-        float ly = x * m_matrix[4] + y * m_matrix[5] + z * m_matrix[6];
-        float lz = x * m_matrix[8] + y * m_matrix[9] + z * m_matrix[10];
-        lx -= m_vertices[base + 0].x;
-        ly -= m_vertices[base + 0].y;
-        lz -= m_vertices[base + 0].z;
-        float lenP2 = lz * lz + ly * ly + lx * lx;
-        if (lenP2 == 0.0f)
+        xLoc = x * m_matrix[0] + y * m_matrix[1] + z * m_matrix[2];
+        yLoc = x * m_matrix[4] + y * m_matrix[5] + z * m_matrix[6];
+        zPos = x * m_matrix[8] + y * m_matrix[9] + z * m_matrix[10];
+        xLoc -= m_vertices[firstVertex + 0].x;
+        yLoc -= m_vertices[firstVertex + 0].y;
+        zPos -= m_vertices[firstVertex + 0].z;
+        lenRel2 = zPos * zPos + yLoc * yLoc + xLoc * xLoc;
+        if (lenRel2 == 0.0f)
         {
-            FreeStain(stain);
+            FreeStain(stainSlotIndex);
             return;
         }
 
-        float lenA = (float)sqrt(lenA2);
-        float invLenA = 1.0f / lenA;
-        float projB = (bz * az + by * ay + bx * ax) * invLenA;
-        float height = (float)sqrt(lenB2 - projB * projB);
-        float tx = (lz * az + ly * ay + lx * ax) * invLenA * invLenA;
-        float ty = (lz * bz + ly * by + lx * bx) / lenB2;
-        float projA = tx * lenA;
-        float distP = (float)sqrt(lenP2 - projA * projA);
+        aSize = (float)sqrt(aSize);
+        invA = 1.0f / aSize;
+        bProj = (bzDiff * edgeZDiff + byDelta * ayDelta + bxDelta * axDelta) * invA;
+        hgt = (float)sqrt(lenBsq - bProj * bProj);
+        tx = (zPos * edgeZDiff + yLoc * ayDelta + xLoc * axDelta) * invA * invA;
+        ty = (zPos * bzDiff + yLoc * byDelta + xLoc * bxDelta) / lenBsq;
+        aProjection = tx * aSize;
+        perpDistance = (float)sqrt(lenRel2 - aProjection * aProjection);
 
-        m_vertices[base + 0].u = 0.5f - projA * 30.0f;
-        m_vertices[base + 1].u = (lenA - projA) * 30.0f + 0.5f;
-        m_vertices[base + 2].u = (projB - projA) * 30.0f + 0.5f;
-        float vv = 0.5f - distP * 30.0f;
-        m_vertices[base + 0].v = vv;
-        m_vertices[base + 1].v = vv;
-        m_vertices[base + 2].v = (height - distP) * 30.0f + 0.5f;
+        m_vertices[firstVertex + 0].u = 0.5f - aProjection * 30.0f;
+        m_vertices[firstVertex + 1].u = (aSize - aProjection) * 30.0f + 0.5f;
+        m_vertices[firstVertex + 2].u = (bProj - aProjection) * 30.0f + 0.5f;
+        m_vertices[firstVertex + 0].v = 0.5f - perpDistance * 30.0f;
+        m_vertices[firstVertex + 1].v = 0.5f - perpDistance * 30.0f;
+        m_vertices[firstVertex + 2].v = (hgt - perpDistance) * 30.0f + 0.5f;
 
-        MoveByNormal(m_stains[stain].m_group);
-        m_stains[stain].m_state = CodeDamageState(total, tx, ty);
+        MoveByNormal(m_stains[stainSlotIndex].m_group);
+        m_stains[stainSlotIndex].m_state = CodeDamageState(totalCount, tx, ty);
         if (m_render.m_stainCount < 16)
         {
             m_render.m_vertexCount += 3;
             m_render.m_stainCount++;
         }
         if (m_owner)
-            m_owner->m_states[stain] = m_stains[stain].m_state;
+            m_owner->m_states[stainSlotIndex] = m_stains[stainSlotIndex].m_state;
     }
     catch (int e)
     {
