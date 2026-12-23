@@ -11,6 +11,8 @@
 
 struct FORT_EVENT_DATA;
 struct FORT_HANDLE_OBJECT;
+struct CVECTOR;
+struct FORT_RAW_VEC3;
 struct FORT_TARGET_GROUP;
 struct FORT_POINT;
 
@@ -77,35 +79,13 @@ struct FORT_TARGET_GROUP
     int count;          // +0x08
 };
 
-// Message layout for hit event type 0x19 (payload starts right after the
-// 16-byte head; same field layout as the SHIP hit-event payload).
-struct FORT_MESSAGE_19
+// Typed cursor over the message payload starting at MESSAGE::reserved
+// (+0x10). Hit event 0x19: long, x, y, z, long, two skipped floats,
+// direction x/y/z, hit kind, owner entity id, scale; 0xF0AA: five floats.
+union FORT_MESSAGE_CURSOR
 {
-    MESSAGE_HEAD head;  // +0x00
-    dword hitParam0;    // +0x10
-    float hitX;         // +0x14
-    float hitY;         // +0x18
-    float hitZ;         // +0x1C
-    dword hitParam4;    // +0x20
-    float unk_24;       // +0x24
-    float unk_28;       // +0x28
-    dword dirX;         // +0x2C
-    dword dirY;         // +0x30
-    dword dirZ;         // +0x34
-    dword hitKind;      // +0x38
-    dword ownerEntityId;  // +0x3C
-    float damageScale;    // +0x40
-};
-
-// Message layout for type 0xF0AA (shot position and yaw direction).
-struct FORT_MESSAGE_AA
-{
-    MESSAGE_HEAD head;  // +0x00
-    float x;            // +0x10
-    float y;            // +0x14
-    float z;            // +0x18
-    float sinYaw;       // +0x1C
-    float cosYaw;       // +0x20
+    dword *words;
+    float *floats;
 };
 
 class FORT_BASE : public Entity
@@ -159,6 +139,7 @@ public:
     virtual dword ProcessMessage(LPBYTE pData);
 
     void FindTarget(float shellPosX, float shellPosY, float shellPosZ, float dirYawSin, float dirYawCosine);
+    dword SendFortEvent(CVECTOR *hitPosition, FORT_RAW_VEC3 *direction);
     char UpdateTarget(dword packedTarget, int index);
     void CollectTargets(int index, float x, float y, float z);
     void ReleaseTargets(int index);

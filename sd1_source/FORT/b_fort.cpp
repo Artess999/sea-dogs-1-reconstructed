@@ -4,6 +4,7 @@
 #include <string.h>
 #include "FORT.h"
 #include "message_cursor.h"
+#include "cvector.h"
 
 static const char g_funcInitName[] = "FORT::Init(void * _API)";
 static const char g_funcProcessName[] = "FORT::ProcessMessage(LPBYTE pData)";
@@ -73,29 +74,60 @@ dword FORT::Init(void *_API)
     }
 }
 
-static FORT_MESSAGE_19 *FortMessage19(LPBYTE pData)
+struct FORT_RAW_VEC3
 {
-    return (FORT_MESSAGE_19 *)pData;
-}
+    dword x;
+    dword y;
+    dword z;
 
-static FORT_MESSAGE_AA *FortMessageAA(LPBYTE pData)
+    FORT_RAW_VEC3()
+    {
+    }
+
+    FORT_RAW_VEC3(dword xValue, dword yValue, dword zValue) : x(xValue), y(yValue), z(zValue)
+    {
+    }
+};
+
+__inline dword FORT::SendFortEvent(CVECTOR *hitPosition, FORT_RAW_VEC3 *direction)
 {
-    return (FORT_MESSAGE_AA *)pData;
+    dword eventId = (dword)m_api->Send_Event_For_Reply(0x0E, 0, 0, g_ss, 12, hitPosition, 12, direction);
+    return eventId;
 }
 
 dword FORT::ProcessMessage(LPBYTE pData)
 {
     try
     {
-        float hitDamage = ((float)rand() * 1.5259255e-5f + 0.5f) * 0.002f;
+        float posZ;
+        float posY;
+        float shellCoordX;
+        float cos;
+        float sinValue;
+        long soundResult;
+        int slot;
+        FORT_HANDLE_OBJECT *damageObject;
+        FORT_RAW_VEC3 dirVector;
+        FORT_MESSAGE_CURSOR cursor;
+        MESSAGE_HEAD msgHdr;
+        dword param0;
+        float dmg;
+        dword sourceHandle;
+        CVECTOR position;
+        char hasRemainingTarget;
+        dword hitArg4;
+        dword hitKind;
+        float damageScale;
+
+        dmg = ((float)rand() * 1.5259255e-5f + 0.5f) * 0.002f;
 
         if (m_damageHandle == -1)
         {
             m_damageHandle = (long)m_api->CreateEntityDefault(g_damage, m_level + 1, 0);
-            FORT_HANDLE_OBJECT *handlePointer = (FORT_HANDLE_OBJECT *)m_api->GetEntity((dword)m_damageHandle);
-            if (handlePointer)
+            damageObject = (FORT_HANDLE_OBJECT *)m_api->GetEntity((dword)m_damageHandle);
+            if (damageObject)
             {
-                handlePointer->m_owner = m_id;
+                damageObject->m_owner = m_id;
                 m_api->Send_Message(0x0E, (dword)m_damageHandle, m_id, 0);
             }
         }
@@ -103,26 +135,27 @@ dword FORT::ProcessMessage(LPBYTE pData)
         if (!pData)
             return 0;
 
-        MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+        cursor.words = &((MESSAGE_CURSOR *)pData)->head.id;
+        msgHdr = ((MESSAGE_CURSOR *)pData)->head;
+        cursor.words += 4;
 
-        switch (head.type)
+        switch (msgHdr.type)
         {
             case 0x0E:
             {
-                char hasRemainingTarget = 0;
+                hasRemainingTarget = 0;
                 if (!m_systemData)
                     return 0;
 
-                for (int currentSlot = 0; currentSlot < 16; ++currentSlot)
+                for (slot = 0; slot < 16; ++slot)
                 {
-                    dword slotTargetValue = m_systemData->targets[currentSlot];
-                    if (!slotTargetValue)
+                    if (!m_systemData->targets[slot])
                         continue;
 
-                    if (UpdateTarget(slotTargetValue, currentSlot))
-                        hasRemainingTarget = 1;
+                    if (!UpdateTarget(m_systemData->targets[slot], slot))
+                        m_systemData->targets[slot] = 0;
                     else
-                        m_systemData->targets[currentSlot] = 0;
+                        hasRemainingTarget = 1;
                 }
 
                 if (!hasRemainingTarget)
@@ -130,78 +163,70 @@ dword FORT::ProcessMessage(LPBYTE pData)
                 else
                     m_api->Send_Command(0x3000, m_api->FindEntityByName(g_fortCannon2, 0), 0, 0);
 
-                FORT_SYSTEMDATA *systemPtr = m_systemData;
-                strcpy(systemPtr->name, g_fort);
-                systemPtr->unk_7C0 = 0;
-                systemPtr->hullMax = 20000;
-                systemPtr->hullCur = 20000;
-                systemPtr->hullRatio = 1.0f;
+                strcpy(m_systemData->name, g_fort);
+                m_systemData->unk_7C0 = 0;
+                m_systemData->hullMax = 20000;
+                m_systemData->hullCur = 20000;
+                m_systemData->hullRatio = 1.0f;
                 return 0;
             }
             case 0x19:
             {
-                dword firstHitValue = FortMessage19(pData)->hitParam0;
-                float pos[3];
-                pos[0] = FortMessage19(pData)->hitX;
-                pos[1] = FortMessage19(pData)->hitY;
-                pos[2] = FortMessage19(pData)->hitZ;
-                dword secondHitData = FortMessage19(pData)->hitParam4;
-                dword directionComponentX = FortMessage19(pData)->dirX;
-                dword yDirComponent = FortMessage19(pData)->dirY;
-                dword directionZValue = FortMessage19(pData)->dirZ;
-                dword damageCategory = FortMessage19(pData)->hitKind;
-                dword ownerHandle = FortMessage19(pData)->ownerEntityId;
-                float damageScale = FortMessage19(pData)->damageScale;
+                param0 = *cursor.words++;
+                position.x = *cursor.floats++;
+                position.y = *cursor.floats++;
+                position.z = *cursor.floats++;
+                hitArg4 = *cursor.words++;
+                damageScale = *cursor.floats++;
+                damageScale = *cursor.floats++;
+                dirVector.x = *cursor.words++;
+                dirVector.y = *cursor.words++;
+                dirVector.z = *cursor.words++;
+                hitKind = *cursor.words++;
+                sourceHandle = *cursor.words++;
+                damageScale = *cursor.floats++;
 
-                hitDamage = damageScale * hitDamage;
-                switch (damageCategory)
+                dmg = damageScale * dmg;
+                switch (hitKind)
                 {
                     case 0:
+                        dmg *= 1.0f;
                         break;
                     case 1:
-                        hitDamage *= 0.3f;
+                        dmg *= 0.3f;
                         break;
                     case 2:
-                        hitDamage *= 0.7f;
+                        dmg *= 0.7f;
                         break;
                     case 3:
-                        hitDamage *= 2.5f;
+                        dmg *= 2.5f;
                         break;
                     default:
                         break;
                 }
 
-                m_api->Send_Message(0x200, m_ownerId, m_id, g_fsll, hitDamage, 12, pos, ownerHandle, m_id);
+                m_api->Send_Message(0x200, m_ownerId, m_id, g_fsll, dmg, 12, &position, sourceHandle, m_id);
 
-                dword dirVec3[3];
-                float hitPos[3];
-                dirVec3[0] = directionComponentX;
-                dirVec3[1] = yDirComponent;
-                dirVec3[2] = directionZValue;
-                hitPos[0] = pos[0];
-                hitPos[1] = pos[1];
-                hitPos[2] = pos[2];
-
-                dword explosionFxId = (dword)m_api->Send_Event_For_Reply(0x0E, 0, 0, g_ss, 12, hitPos, 12, dirVec3);
-                m_api->CreateEntityDefault(g_explosion, 40, explosionFxId);
+                m_api->CreateEntityDefault(g_explosion, 40,
+                                           SendFortEvent(&CVECTOR(position), &FORT_RAW_VEC3(dirVector)));
 
                 if (m_damageHandle != -1)
                 {
-                    m_api->Send_Message(0x19, (dword)m_damageHandle, m_id, g_llFff, firstHitValue, secondHitData,
-                                        pos[0], pos[1], pos[2]);
+                    m_api->Send_Message(0x19, (dword)m_damageHandle, m_id, g_llFff, param0, hitArg4, position.x,
+                                        position.y, position.z);
                 }
 
-                m_soundService->PlaySoundByName(g_fhit, (dword)pos, 0);
+                soundResult = m_soundService->PlaySoundByName(g_fhit, (dword)&position, 0);
                 return 0;
             }
             case 0xF0AA:
             {
-                float shellPosX = FortMessageAA(pData)->x;
-                float shellPosY = FortMessageAA(pData)->y;
-                float shellPosZ = FortMessageAA(pData)->z;
-                float dirYawSin = FortMessageAA(pData)->sinYaw;
-                float dirYawCosine = FortMessageAA(pData)->cosYaw;
-                FindTarget(shellPosX, shellPosY, shellPosZ, dirYawSin, dirYawCosine);
+                shellCoordX = *cursor.floats++;
+                posY = *cursor.floats++;
+                posZ = *cursor.floats++;
+                sinValue = *cursor.floats++;
+                cos = *cursor.floats++;
+                FindTarget(shellCoordX, posY, posZ, sinValue, cos);
                 break;
             }
         }

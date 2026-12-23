@@ -5,7 +5,7 @@ module bodies implemented and matched; `datacmp` **17 variables / 0 issues**;
 `verexp` empty; all three vtables 100%; Rich `LIB-DIFF` (3 module TUs
 `0x0b/8447` match); PE structural audit clean in the module range. Eighteen
 rows are exact; three rows are open compiler tie-breaks:
-`FORT::ProcessMessage` 0.6224, `FORT::FindTarget` 0.5996 and
+`FORT::ProcessMessage` 0.9077, `FORT::FindTarget` 0.5996 and
 `FORT::UpdateTarget` 0.9928 (one `movsx`/`movsx` order pair). Every reference
 statement, call, handler, field offset, global read, event format and switch
 arm is present.
@@ -14,8 +14,8 @@ arm is present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.30%**, Progress **96.30%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 18/21 functions at 1.0 + 3 vtables at 100%; open rows: `ProcessMessage` 0.6224, `FindTarget` 0.5996, `UpdateTarget` 0.9928 (console rounds this row to 100.00%* / raw 0.9928) |
+| `reccmp --nolib` | Accuracy **97.65%**, Progress **97.65%**, Implemented **100.00% (21 / 21)** |
+| exact rows | 18/21 functions at 1.0 + 3 vtables at 100%; open rows: `ProcessMessage` 0.9077, `FindTarget` 0.5996, `UpdateTarget` 0.9928 (console rounds this row to 100.00%* / raw 0.9928) |
 | `datacmp --all --verbose` | **17 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcProcessName`, `g_funcExecuteName`, `g_smoke`, `g_damage`, `g_fortCannon1`, `g_fortCannon2`, `g_fort`, `g_fsll`, `g_llFff`, `g_fhit`, `g_fortExecuteSys`, `g_ss`, `g_explosion`, `g_lLFffFf`, `g_log`, `_TI2PAD` |
 | `verexp` | empty (exit 0) |
 | `vtable` | **3 tables, 100%**: `FORT_BASE` `0x100080a8`, `Entity` `0x100080d4`, `FORT` `0x10008150` |
@@ -70,7 +70,7 @@ missing module body; the review list is exactly the 11 library markers.
 | 0x10001150 | export `CreateEntity`: `new FORT` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001180 | `FORT` scalar deleting dtor: release `m_164`/`m_168` via `m_api->v37`, derived/base vptr, delete | `??_EFORT@@UAEPAXI@Z` | 100 |
 | 0x100011e0 | `FORT::Init`: log, context-2/3 services, flags/40/164, smoke handle `v35("smoke",0x21,0)`, `v40` owner, init 16 records | `?Init@FORT@@UAEKPAX@Z` | 100 |
-| 0x10001370 | `FORT::ProcessMessage`: lazy damage handle, message 0x0E/0x19/0xF0AA, target update/release, fsll/ss/ll_fff/fhit events, FindTarget | `?ProcessMessage@FORT@@UAEKPAUMESSAGE@@@Z` | 62.15 |
+| 0x10001370 | `FORT::ProcessMessage`: lazy damage handle, message 0x0E/0x19/0xF0AA, target update/release, fsll/ss/ll_fff/fhit events, FindTarget | `?ProcessMessage@FORT@@UAEKPAE@Z` | 90.77 |
 | 0x100017e0 | `FORT::f4`: release valid records, `m_meshService->v26(m_id)` | `?f4@FORT@@UAEKKK@Z` | 100 |
 | 0x10001820 | `FORT::Realize`: throw `g_fortExecuteSys` if `!m_50`, release valid records | `?Realize@FORT@@UAEKK@Z` | 100 |
 | 0x10001900 | `FORT::FindTarget`: slot search, matrix transform, nearest point search, key/collect/event/verify | `?FindTarget@FORT@@QAEXMMMMM@Z` | 59.96 |
@@ -114,18 +114,21 @@ missing module body; the review list is exactly the 11 library markers.
 
 ## Residues
 
-1. **`FORT::ProcessMessage` 62.24 (1113-byte reference body).** Every
-   reference statement, call, event format/argument list, switch arm and
-   handler is present; the source uses typed `FORT_MESSAGE_19`/`FORT_MESSAGE_AA`
-   structs instead of the reference's `LPBYTE pData` cursor walk. The gap is
-   compiler generation: the reference advances a local byte-pointer (`var_4C`)
-   after every 4-byte payload read and materialises dead header/payload
-   temporaries; our clean struct-field reads have direct `[eax+off]` loads and
-   different local stack-slot numbering (frame matches `0x9c`). The inner
-   `switch (v47)` uses the reference jump table and constants (`2.5/0.7/0.3`),
-   and all event arguments/order (`fsll`, `ss`, `ll_fff`, `fhit`, `v45` IDs
-   `0x3001/0x3000`) match. No reference call, handler, store or branch lacks a
-   counterpart.
+1. **`FORT::ProcessMessage` 90.77 (1113-byte reference body).** The source now
+   uses the reference's `FORT_MESSAGE_CURSOR` payload cursor walk, including the
+   repeated zero-length/skip float reads, the jump-table switch
+   (`2.5/0.7/0.3`), the explicit local layout and the inlined
+   `FORT::SendFortEvent` event helper; all source variables occupy the
+   reference stack slots. The remaining instruction differences are: (a) the
+   `0xF0AA` branch register allocation (reference keeps the first three loaded
+   floats in `ecx/edx/edi`, ours reloads them at the `FindTarget` push);
+   (b) compiler-temporary slot ordering for the two argument temporaries,
+   the inline helper's `eventId` and the `throw 0` temporary (same instruction
+   stream, shifted stack offsets); and (c) the `g_log` `catch` block operands,
+   which reference `0x10009960` while ours emits `0x100098c8` because the
+   reference link closure carries 0x98 more bytes of CRT `.data` (the known
+   module `.data` size delta). Every reference statement, call, handler, field
+   offset, global read, event format and switch arm is present.
 2. **`FORT::FindTarget` 59.96 (912-byte reference body).** All logic is
    present: 16-slot scan, matrix translation/transform `tx/ty/tz`, group point
    loop, squared-distance `<=' best`, key derivation and final key verify.
