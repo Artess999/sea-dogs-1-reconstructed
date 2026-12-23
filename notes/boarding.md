@@ -8,7 +8,7 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **92.44% Accuracy / 92.44% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| reccmp (`--nolib`) | **92.50% Accuracy / 92.50% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
 | `.text` | `0xd96a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **129 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
@@ -244,10 +244,18 @@ Current lowest rows after the second pass:
   `CBOARDING_CAMERA::UpdateOrbit` 69.09%, `PLAYER::CalcLevel` 70.00%,
   `CBOARDING_CAMERA::Update` 70.79%, `CBoarding::LoadMan` 71.27%,
   `CBOARDING_HUD::Setup` 73.63%, `CBoarding::LoadDecoration` 73.84%,
-  `CBOARDING_ACTOR::StartAction` 74.40%, `CBoarding::EndBoarding` 74.55%,
-  `CBOARDING_IDF::FindName` 75.00%:
+  `CBOARDING_ACTOR::StartAction` 74.40%, `CBoarding::EndBoarding` 74.55%:
   register/local/branch-layout
-  tie-breaks; no missing bodies or handlers. Rows at 100% now include
+  tie-breaks; no missing bodies or handlers.
+- `CBOARDING_IDF::FindName` 81.82%: the plain `/Ot` build allocates the
+  loop pointer to `edx` and spills the hash to `edi` (extra `push edi`),
+  whereas the reference uses `edx` for the hash and reuses the now-dead
+  `this` register (`esi`) for the key pointer. Compiling just this function
+  with `#pragma optimize("s", on)` (residue restored to `"t"` after the body)
+  reproduces the reference register allocation and the whole loop; only the
+  `/Os` prologue peepholes remain (`cmp dword ptr [esi+0x222b4], 0` instead of
+  `mov/test`, and `push dword ptr [esp+8]` instead of `mov/push`).
+  Rows at 100% now include
   `CBoarding::CBoarding` (the initialization store order lets VC6 emit the
   reference `ecx=-1` / `eax=0` / `ecx=1` constant split, vtable-store placement
   and tail order),
