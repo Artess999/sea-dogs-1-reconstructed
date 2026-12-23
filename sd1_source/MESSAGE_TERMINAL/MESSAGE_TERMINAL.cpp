@@ -3,6 +3,7 @@
 // target builds with /GX (targets.json cflags) while the other modules keep
 // /GX-.
 #include <windows.h>
+#include <d3dtypes.h>
 #include "log.h"
 #include <string.h>
 #include "MESSAGE_TERMINAL.h"
@@ -167,7 +168,8 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
                 return 0;
         }
 
-        long ids[4] = {0x17, 0x1B, 0x12, 0x11};
+        long ids[4] = {D3DRENDERSTATE_ZFUNC, D3DRENDERSTATE_ALPHABLENDENABLE, D3DRENDERSTATE_TEXTUREMIN,
+                       D3DRENDERSTATE_TEXTUREMAG};
         long flags[4] = {8, 0, 1, 1};
         long old[4];
         long state[4];
@@ -178,7 +180,7 @@ long MESSAGE_TERMINAL::Realize(dword DeltaTime, long viewport_code)
             m_renderService->SetRenderState(ids[i], flags[i]);
         }
 
-        m_renderService->SetRenderState(0x17, 8);
+        m_renderService->SetRenderState(D3DRENDERSTATE_ZFUNC, 8);
 
         long shift = 0;
 
