@@ -1,6 +1,6 @@
 # Documentation index — the single map
 
-> **Status: ACTIVE MAP (2026-12-21).** This page is the only map of the
+> **Status: ACTIVE MAP (2026-12-23).** This page is the only map of the
 > documentation. It never overrides `plan.md`. **Goal of record:** reproduce
 > `ref/` (104 DLLs + `ENGINE.exe`) function by function, measured by
 > `reccmp --nolib` at `Accuracy 100.00%` / `Progress 100.00%`.
@@ -15,16 +15,16 @@ python tools\recon\project_totals.py
 ```
 
 Current summary (source: `project_totals.py` over the final 105 `--nolib`
-reports, 2026-12-22):
+reports, 2026-12-23):
 
 | measure | value |
 |---|---|
 | targets | 105 |
-| closed | 29 (28 at 100.00% + `PLAYER` closed structurally, decision 11) |
-| in progress (first pass done, open residues) | 76 |
+| closed | 35 (34 at 100.00% + `PLAYER` closed structurally, decision 11) |
+| in progress (first pass done, open residues) | 70 |
 | open (no first pass) | 0 |
 | canonical `--nolib` reports | 105 |
-| project Accuracy / Progress | 90.25% / 90.25% |
+| project Accuracy / Progress | 92.93% / 92.89% |
 | pilot | `TOUCH` |
 
 Per-target facts and residue evidence live in `notes/<target>.md`. Initial
