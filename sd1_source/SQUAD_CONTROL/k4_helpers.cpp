@@ -182,12 +182,12 @@ int SQUAD_CONTROL::CycleCommandPrev()
 {
     for (int i = 0; i < 5; ++i)
         m_commandIcons[i].SetActive(0);
+    SQC_SHIP_OBJECT *ship = m_playerShip;
     for (;;)
     {
-        int flags = (int)m_playerShip->m_stateFlags;
-        int prev = m_commandIndex - 1;
-        m_commandIndex = prev;
-        if (prev < 0)
+        int flags = (int)ship->m_stateFlags;
+        m_commandIndex--;
+        if (m_commandIndex < 0)
             m_commandIndex = 4;
         int commandEnabled = 1;
         switch (m_commandIndex)

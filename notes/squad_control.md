@@ -8,8 +8,8 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 92 markers incl. 8 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 87.60%**, **Progress 87.60%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 58 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 87.88%**, **Progress 87.88%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 59 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
@@ -17,7 +17,7 @@ reccmp closure not reached).
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 87.60%`, `Progress 87.60%`, with
+The current report records `Accuracy 87.88%`, `Progress 87.88%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -62,6 +62,8 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 `CountInactive` externally as in the reference.
 
 ## Latest improvements
+
+- `SQUAD_CONTROL::CycleCommandPrev` **76.47 -> 100.00**: hoisted `ship = m_playerShip` after the icon reset loop and decremented `m_commandIndex` directly before the `< 0` clamp, matching the reference register choice and load schedule; Accuracy/Progress **87.60 -> 87.88**, 59 / 84 exact rows.
 
 - `ICON_HP::Realize` **78.38 -> 100.00**: early return for `!m_owner || !m_service` inside the `try` reproduces the reference jumps past the try-end state reset; masking `m_state & 2` into the flag local removes the owner temp slot, and duplicating the two `DrawProjectedTriangles` calls per `m_state` branch matches the reference reload/merge shape and `0x18` frame. Accuracy/Progress **87.34 -> 87.60**, 58 / 84 exact rows.
 
@@ -183,7 +185,7 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 27
+handlers on all 13 EH functions. All 84 module rows are matched; the 25
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot / RECT-call-shape tie-breaks, not missing statements or handlers.
 The lowest rows are `f5` 34.20%, `f4` 37.31%, `SQC_SHIP_DATA::Init` 38.22%,
