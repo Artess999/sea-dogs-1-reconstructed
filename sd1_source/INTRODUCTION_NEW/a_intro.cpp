@@ -122,31 +122,29 @@ dword INTRODUCTION::Execute(dword delta)
     m_delta = now - m_lastTime;
     unk_34AAC = now;
     m_lastTime = now;
-    GAME_INFO *gi = (GAME_INFO *)m_api->GetGameConfig();
     INTRO_VIEW *view = (INTRO_VIEW *)m_api->GetCamera(0);
 
     if (m_state)
     {
-        float fadeValue = m_elapsed * 0.00066666666f;
         if ((int)m_state > 0)
-            fadeValue = 1.0f - fadeValue;
-        m_fade = fadeValue;
+            m_fade = 1.0f - m_elapsed * 0.00066666666f;
+        else
+            m_fade = m_elapsed * 0.00066666666f;
         m_api->GetSetTimeScale(m_fade, 0);
 
         m_fadeA = 0.0f;
         m_fadeB = 1.0f;
         m_elapsed = m_elapsed + (float)m_delta;
         float normalizedTime = m_elapsed * 0.00066666666f;
-        float shadeDelta = normalizedTime * 105.0f;
         if ((int)m_state > 0)
         {
-            m_shade = TruncToDword(255.0f - shadeDelta);
+            m_shade = TruncToDword(255.0f - normalizedTime * 105.0f);
             m_colB = normalizedTime * 0.15000001f;
             m_colA = 1.0f - normalizedTime * 0.15000001f;
         }
         else
         {
-            m_shade = TruncToDword(shadeDelta + 150.0f);
+            m_shade = TruncToDword(normalizedTime * 105.0f + 150.0f);
             m_colB = 0.15000001f - normalizedTime * 0.15000001f;
             m_colA = normalizedTime * 0.15000001f + 0.85000002f;
         }
@@ -159,9 +157,8 @@ dword INTRODUCTION::Execute(dword delta)
         view->unk_34 = LongToDword(colBHeight);
         view->unk_3C = LongToDword(colAHeight);
         view->unk_00 = 1;
-        float alphaValue = normalizedTime * 0.2f * (float)m_state + m_baseAlpha;
-        m_alpha = alphaValue;
-        view->unk_10 = alphaValue;
+        m_alpha = (normalizedTime * 0.2f) * (float)(int)m_state + m_baseAlpha;
+        view->unk_10 = m_alpha;
         m_api->UpdateCamera(0, view);
         if (m_elapsed < 1500.0f)
             return 1;
@@ -169,68 +166,71 @@ dword INTRODUCTION::Execute(dword delta)
         m_baseAlpha = m_alpha;
         if (m_state == (dword)-1)
         {
-            m_api->Send_Command(0x11, 0, 0, g_strS, (dword)strlen(g_strNone_2), (dword)g_strNone);
+            m_api->Send_Command(0x11, 0, 0, g_strS, (dword)strlen(g_strNone_2) + 1, (dword)g_strNone);
             m_api->SetupCursor(2, 0);
             m_dispatch->Send_Message(0xBC3, 5, 0, 0);
+            GAME_INFO *gi = (GAME_INFO *)m_api->GetGameConfig();
             if ((gi->m_aliasing & 1) != 0)
                 m_renderApi->SetRenderState(2, 2);
             m_api->Send_Message(2030, m_navId, 0, (char *)g_strLl_2, (m_surfaceId == 0) ? 1 : 0, 900);
         }
         if (m_state == 1)
         {
+            GAME_INFO *gi = (GAME_INFO *)m_api->GetGameConfig();
             if ((gi->m_aliasing & 1) != 0)
                 m_renderApi->SetRenderState(2, 0);
-            g_api2dGlobal->DrawSpriteBlend(0, m_surfaceA, (dword)-2, &m_clientRect, &m_clientRect, 0);
-            g_api2dGlobal->DrawSpriteBlend(0, m_surfaceB, (dword)-2, &m_clientRect, &m_clientRect, 0);
+            m_api2d->DrawSpriteBlend(0, m_surfaceA, (dword)-2, &m_clientRect, &m_clientRect, 0);
+            m_api2d->DrawSpriteBlend(0, m_surfaceB, (dword)-2, &m_clientRect, &m_clientRect, 0);
             m_api->Send_Message(34, 0, 1, 0);
             m_api->SetupCursor(2, 0);
-            HDC hdc = g_api2dGlobal->GetSpriteDC(m_surfaceB);
             int sumR = 0;
             int sumG = 0;
             int sumB = 0;
+            HDC hdc = m_api2d->GetSpriteDC(m_surfaceB);
             for (int i = 200; i > 0; --i)
             {
-                int x = rand() % (m_rectA.right - m_rectA.left) + m_rectA.left;
-                int y = rand() % (m_rectA.bottom - m_rectA.top) + m_rectA.top;
-                COLORREF c = GetPixel(hdc, x, y);
-                sumR += (unsigned char)c;
-                sumG += (unsigned char)(c >> 8);
-                sumB += (unsigned char)(c >> 16);
+                int x = rand() % (m_rectA.right - m_rectA.left);
+                int y = rand() % (m_rectA.bottom - m_rectA.top);
+                x += m_rectA.left;
+                COLORREF c = GetPixel(hdc, x, y + m_rectA.top);
+                sumR += c & 0xff;
+                sumG += (c >> 8) & 0xff;
+                sumB += (c >> 16) & 0xff;
             }
             m_font->m_hasAvg = 1;
             m_font->m_avgR = sumR / 200;
             m_font->m_avgG = sumG / 200;
             m_font->m_avgB = sumB / 200;
-            g_api2dGlobal->ReleaseSpriteDC(m_surfaceB, hdc);
+            m_api2d->ReleaseSpriteDC(m_surfaceB, hdc);
             LoadRecord(m_recordName);
         }
         m_state = 0;
         return 1;
     }
 
-    if (m_scrollDelay > 0.0f)
-    {
-        m_scrollDelay -= (float)m_delta;
-    }
-    else
+    if (m_scrollDelay <= 0.0f)
     {
         INTRO_TEXTBOX *tb = m_textBox;
         int limit = tb->m_lineHeight * tb->m_lineCount + m_rectB.bottom + 30;
         float newScroll = (float)tb->m_lineHeight * m_lineSpeed * (float)m_delta * 0.001f + m_scroll;
         m_scroll = newScroll;
-        if ((double)newScroll >= (double)limit)
+        if (newScroll >= limit)
         {
-            m_api->Send_Message(34, 0, 2, 0);
             m_state = (dword)-1;
             m_elapsed = 0.0f;
+            m_api->Send_Message(34, 0, 2, 0);
             m_api->SetupCursor(2, 0);
         }
+    }
+    else
+    {
+        m_scrollDelay -= (float)m_delta;
     }
 
     if (m_pendingStop)
     {
-        m_dispatch->Send_Message(0xBC3, 5, 0, 0);
         m_pendingStop = 0;
+        m_dispatch->Send_Message(0xBBA, 5, 0, 0);
         m_api->Send_Command(0x0C, 0, unk_04, 0);
     }
     return 1;

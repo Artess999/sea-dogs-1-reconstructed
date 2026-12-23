@@ -1,11 +1,11 @@
 # INTRODUCTION_NEW - first-pass reconstruction
 
-Status: **IN PROGRESS** (2026-12-22). Second pass cleanup complete: **78/78**
+Status: **IN PROGRESS** (2026-12-23). Second pass cleanup complete: **78/78**
 function rows implemented and matched (`Implemented == function_count`), all
 module bodies present in the catalogue, `datacmp` 223 variables / 0 issues,
 `verexp` empty, all **5/5 vtables 100%**, missed-method audit clean/documented,
-`.text` accepted == analysis (`0xbe10`). **61 of 78** function rows are exact
-(100.00%); 17 rows remain compiler register/scheduling/FP tie-breaks. Raw
+`.text` accepted == analysis (`0xbe00`). **62 of 78** function rows are exact
+(100.00%); 16 rows remain compiler register/scheduling/FP tie-breaks. Raw
 pointer arithmetic in game code and goto flow in `Layout`/`InputChar` were
 removed in the second pass; `FindMarker` keeps its standard search
 `goto fail/found` return labels.
@@ -14,11 +14,11 @@ removed in the second pass; `FindMarker` keeps its standard search
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.67%**, Progress **91.67%**, Implemented **78/78** (61 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **91.94%**, Progress **91.94%**, Implemented **78/78** (62 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xbe10` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xbe00` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x10) + RTM `VC98\LIB` (`0x0a/8168` CRT); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3; ref has 14 module objects vs our 10 TUs) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 2 (0 with non-padding bytes); `structure_audit`: no `code` or strong outside start in module range; module range has only padding + one documented 1-byte switch-table span |
 
@@ -203,7 +203,7 @@ Key layout facts verified against `ref`:
 
 All module bodies are implemented and all functional controls/calls/field
 accesses are present; `Implemented 78/78`. The remaining rows mismatch on VC6
-instruction/register/stack placement. The 17 non-exact rows:
+instruction/register/stack placement. The 16 non-exact rows:
 
 - `BlendSurfaces` 25.64% - the reference's short 16-bit `setz/neg/and` masks
   compile to a longer branchless mask sequence from the typed source; register
@@ -232,8 +232,18 @@ instruction/register/stack placement. The 17 non-exact rows:
   layout); `INTRO_IDF` ctor slot shifted accordingly.
 - `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36%, `ClipBlit` 70.53% - register
   selection/local FP spill order.
-- `HandleKey` 74.27%, `InputChar` 76.19%, `Execute` 78.74% - minor instruction
+- `HandleKey` 74.27%, `InputChar` 76.19% - minor instruction
   scheduling / register assignment differences.
+- `Execute` `0x10001580` is exact (100%): fade uses an `if`/`else` assignment
+  pair (common `fmul` hoisted, `fsubr 1.0`), shade/colour expressions are
+  inlined per branch (no `shadeDelta` local), `GetGameConfig()` is called in
+  each state branch, state/loop messages use the reference IDs
+  (`0xBC3` for the end state, `0xBBA` for pending stop), the side-effect
+  stores are ordered before their calls, `m_api2d` is used for the 2D calls,
+  the colour sums use `c & 0xff` / `(c >> 8) & 0xff` / `(c >> 16) & 0xff`,
+  `(normalizedTime * 0.2f)` is parenthesized before the `m_state` multiply,
+  and the loop computes `x`/`y` remainders first, adds `m_rectA.left` to `x`,
+  and passes `y + m_rectA.top` in the `GetPixel` call.
 - `INTRO_FONT::~INTRO_FONT` `0x10005ae0` is exact (100%): the plain
   `for (i = 0; i < m_fontCount; ++i)` loop (no redundant outer `m_fontCount > 0`
   guard) and unguarded `delete m_path;` (the compiler emits the null check)
