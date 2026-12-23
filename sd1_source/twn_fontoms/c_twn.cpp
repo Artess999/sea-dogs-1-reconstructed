@@ -122,8 +122,8 @@ dword TWN_FONTOMS::ProcessMessage(dword, dword, dword)
 int TWN_FONTOMS::CheckZombi()
 {
     int found = 0;
-    int left = 0;
     int right = 0;
+    int left = 0;
     int nearby = 0;
 
     int id = (int)m_api->FindEntityByName("zombi", 0);
@@ -138,7 +138,7 @@ int TWN_FONTOMS::CheckZombi()
             {
                 float dx = target->m_x - pos.x;
                 float dz = target->m_z - pos.z;
-                float fwd = (float)(dx * sin(pos.angle) + dz * cos(pos.angle));
+                const float &fwd = (float)(dx * sin(pos.angle) + dz * cos(pos.angle));
                 float side = (float)(dx * cos(pos.angle) - dz * sin(pos.angle));
                 if (fwd > g_zeroF)
                 {

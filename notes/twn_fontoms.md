@@ -4,17 +4,17 @@ Status: **IN PROGRESS** (2026-12-23). First pass complete: **36/36**
 catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **12 variables / 0 issues**;
 `verexp` empty; all four vtables **100%**; PE structural missed-method audit
-clean in the module code range. 32 function rows are exact 100%; two more
+clean in the module code range. 33 function rows are exact 100%; two more
 (`UpdateDirection` 96.61 raw, `LoadActions` 96.05 raw) are 100.00% effective;
-the remaining raw rows are compiler code-generation residues with every
-reference call, branch, field offset, string and store present.
+the remaining raw row (`Execute`) is a compiler code-generation residue with
+every reference call, branch, field offset, string and store present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.67%**, Progress **98.67%**, Implemented **36 / 36** (`function_count` 36) |
-| exact rows | **32 / 36** function rows at raw 100% + `UpdateDirection` 96.61 raw / effective 100% + `LoadActions` 96.05 raw / effective 100%; remaining raw rows `CheckZombi` 77.31 and `Execute` 74.65; 4 / 4 vtables 100%; residues listed below |
+| `reccmp --nolib` | Accuracy **99.30%**, Progress **99.30%**, Implemented **36 / 36** (`function_count` 36) |
+| exact rows | **33 / 36** function rows at raw 100% + `UpdateDirection` 96.61 raw / effective 100% + `LoadActions` 96.05 raw / effective 100%; remaining raw row `Execute` 74.65; 4 / 4 vtables 100%; residues listed below |
 | `reccmp-datacmp --all --verbose` | **12 variables, 0 issues**, all MATCH: `g_dist2`, `g_zeroF`, `g_nearDist`, `g_farDist`, `g_oneF`, `g_traceRadius`, `g_halfD`, `g_pi6F`, `g_turnStep`, `g_turnMul`, `g_slowScale`, `g_speedScale` |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `TWN_FONTOMS_BASE` `0x100090b8`, `Entity` `0x100090e4`, `TWN_IDF` `0x10009108`, `TWN_FONTOMS` `0x10009110` |
@@ -92,7 +92,7 @@ C++ export name `?CreateEntity@@YAPAVEntity@@PAD@Z`.
 | 0x100016e0 | 429 | `TWN_FONTOMS::Init` (services 2/3, LoadActions, model target, anim, timer, queue) | `?Init@TWN_FONTOMS@@UAEKPAX@Z` | 100 |
 | 0x10001890 | 141 | `TWN_FONTOMS::ProcessMessage` (type 0x7E9 payload: context id + x/y/z) | `?ProcessMessage@TWN_FONTOMS@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x10001920 | 8 | `TWN_FONTOMS::f5` (`mov eax,1; ret 0C`) | `?f5@TWN_FONTOMS@@UAEKKKK@Z` | 100 |
-| 0x10001930 | 404 | `TWN_FONTOMS::CheckZombi` (zombi scan, distance/side/front bitmask) | `?CheckZombi@TWN_FONTOMS@@QAEHXZ` | 77.31 |
+| 0x10001930 | 404 | `TWN_FONTOMS::CheckZombi` (zombi scan, distance/side/front bitmask) | `?CheckZombi@TWN_FONTOMS@@QAEHXZ` | 100 |
 | 0x10001ad0 | 404 | `TWN_FONTOMS::CheckMan` (same for `"man"`) | `?CheckMan@TWN_FONTOMS@@QAEHXZ` | 100 |
 | 0x10001c70 | 489 | `TWN_FONTOMS::CheckTrace` (3-point v32 traces, bitmask) | `?CheckTrace@TWN_FONTOMS@@QAEHXZ` | 100 |
 | 0x10001e60 | 217 | `TWN_FONTOMS::UpdateDirection` (combine masks, angle step/speed) | `?UpdateDirection@TWN_FONTOMS@@QAEXK@Z` | 96.61 raw / 100 eff |
@@ -152,23 +152,14 @@ CreateState, SetValue, Set6), `Entity` at `0x100090e4` (9 slots),
 Every open row has the same reference call/branch/field-offset/store set;
 none is missing a body, handler, annotation or call.
 
-1. **`TWN_FONTOMS::CheckZombi` 77.31 (identical body to the closed
-   `CheckMan` except the `"zombi"`/`"man"` literal).** Reference evaluates
-   `fwd` first (stores it to a float stack slot) then `side` (kept in x87
-   across the branches); the current `CheckZombi` source schedules `side`
-   first and permutes the flag stack slots. `CheckMan` closed at 100% by
-   binding `fwd` as `const float &fwd` (the same reference-to-temporary
-   pattern used by `ZOMBI::ScanZombies`/`ScanMen`) and declaring `right`
-   before `left`; its full assembly now matches, and the same source form
-   remains the candidate fix for `CheckZombi`.
-2. **`TWN_FONTOMS::UpdateDirection` 96.61 raw / 100.00 effective.** Two
+1. **`TWN_FONTOMS::UpdateDirection` 96.61 raw / 100.00 effective.** Two
    instructions differ only in x87 operand order for the two angle-step
    updates: reference `fld [eax+150]; fadd g_turnStep` vs ours
    `fld g_turnStep; fadd [eax+150]` (same subtraction order pair);
    reccmp's effective match treats this as equal. All three
    `CheckZombi/Man/Trace` calls, mask tests, angle step/direction/speed
    stores are exact.
-3. **`TWN_FONTOMS::Execute` 74.65 (current report).** Reference keeps zero in `edi` and
+2. **`TWN_FONTOMS::Execute` 74.65 (current report).** Reference keeps zero in `edi` and
    the 33 ms loop counter in `ebx`; ours has `ebx` as zero and the loop
    counter in a stack slot (frame 0x34 vs 0x30), so snapshot/event stack
    offsets are shifted by 0x0c and several helper calls have swapped
@@ -181,7 +172,7 @@ none is missing a body, handler, annotation or call.
    choice blocks, 15-slot wrap/frame advance, `timer>6000`/`rand`/
    `m_soundService` `"chicken"` event, all three v23 frame branches, target
    movement and base copy are present and exact in values/offsets.
-4. **`TWN_FONTOMS::LoadActions` 96.05 raw / 100.00% effective.** Both loops
+3. **`TWN_FONTOMS::LoadActions` 96.05 raw / 100.00% effective.** Both loops
    use `while (1)` with a top `break` so VC6 leaves them unrotated, the
    inner result is carried by a `bool matched` flag (compiled away to a
    direct branch), and `m_actions[row]` is indexed directly so the action
