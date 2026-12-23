@@ -1,5 +1,37 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::GetNationFromLayer functional identity and matching closure (2026-12-23)
+
+REA IDA at `0x10004D40` (`0x10004D40..0x10004E59`, 281 bytes: body plus both
+catch blocks) confirms the complete body: read the layer pattern from
+`m_patterns[layer][x][z]` (the `m_layer[300]` table follows the
+`int m_patterns[4][20][15]` array contiguously, so `layer == 4` naturally
+lands on `m_layer[x * 15 + z]`), return -1 when it is zero, store it to
+`*pattern` when non-null, set `nation = layer`, and for `layer == 4` derive
+`nation = (near_island >= 0) ? m_islands[near_island].nation : -1` and when
+`nation == 1` with a non-null pattern whose value is `<= 0x14` replace it with
+`rand() % m_patternCount2 + 0x15`; both catch blocks log
+`g_logGetNationFromLayer` and rethrow. The 63.86% row used a ternary
+`(layer < 4) ? m_patterns[...] : m_layer[...]` (an extra branch, second array
+path and `0x18` frame) plus a named `layerPattern` local; the reference indexes
+`m_patterns[layer][x][z]` directly. Writing the positive guard
+`if (m_patterns[layer][x][z] != 0) { ... return nation; } return -1;` lets
+C1XX CSE the second array read into `eax`, keeps the single `return -1` block
+out of line after the normal epilogue, and restores the `0x14` frame. Changing
+`*pattern < 0x15` to `*pattern <= 0x14` emits the reference
+`cmp [ebx], 0x14; jg`, and spelling the near-island selection as the ternary
+restores the `jl`/`jmp` arms merging through `eax` into `mov edi, eax` plus the
+`[ebp - 0x14]` spill. The row is now 100.00% with an empty diff and left the
+queue. Naming recheck: the canonical decorated symbol
+`?GetNationFromLayer@CMainMap@@QAEJJJJJPAJ@Z` confirms
+`long __thiscall CMainMap::GetNationFromLayer(long layer, long x, long z, long near_island, long *pattern)`,
+and the reference trace string `g_logGetNationFromLayer` reads the same
+signature with those parameter names; the remaining local `nation` keeps its
+semantic name. Measured after a full rebuild: `.text 0x1921a bytes on both
+sides`; reccmp `--nolib` Accuracy **85.75%**, Progress **84.46%**, Implemented
+**98.49% (196 / 199)**; `datacmp` 702 variables, 0 issues; `verexp` empty;
+annotations lint clean.
+
 ## CMainMap::Start functional identity and matching closure (2026-12-23)
 
 REA IDA at `0x10003E40` (`0x10003E40..0x10004264`, body plus catch funcs)

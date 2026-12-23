@@ -373,22 +373,20 @@ long CMainMap::GetNationFromLayer(long layer, long x, long z, long near_island, 
 {
     try
     {
-        int layerPattern = (layer < 4) ? m_patterns[layer][x][z] : m_layer[x * 15 + z];
-        if (layerPattern == 0)
-            return -1;
-        if (pattern)
-            *pattern = layerPattern;
-        long nation = layer;
-        if (layer == 4)
+        if (m_patterns[layer][x][z] != 0)
         {
-            if (near_island < 0)
-                nation = -1;
-            else
-                nation = m_islands[near_island].nation;
-            if (nation == 1 && pattern && *pattern < 0x15)
-                *pattern = rand() % m_patternCount2 + 0x15;
+            if (pattern)
+                *pattern = m_patterns[layer][x][z];
+            long nation = layer;
+            if (layer == 4)
+            {
+                nation = (near_island >= 0) ? m_islands[near_island].nation : -1;
+                if (nation == 1 && pattern && *pattern <= 0x14)
+                    *pattern = rand() % m_patternCount2 + 0x15;
+            }
+            return nation;
         }
-        return nation;
+        return -1;
     }
     catch (int e)
     {
