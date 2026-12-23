@@ -851,10 +851,10 @@ char g_strSpanishFallbackRecordKey[5];
 char g_strModelTemplate[6];
 // GLOBAL: Boarding 0x10011520
 char g_strModels[7];
-// GLOBAL: Boarding 0x10011528
-char g_strFormatInt[3];
-// GLOBAL: Boarding 0x1001152c
-char g_strCffSuffix[5];
+// STRING: Boarding 0x10011528
+// "%i"
+// STRING: Boarding 0x1001152c
+// ".cff"
 // GLOBAL: Boarding 0x10011534
 char g_strLsModel[3];
 // GLOBAL: Boarding 0x10011538

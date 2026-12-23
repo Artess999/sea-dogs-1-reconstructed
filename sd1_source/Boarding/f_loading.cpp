@@ -278,122 +278,125 @@ int CBoarding::LoadMan(PLAYER *player, char *name)
 {
     try
     {
-        int modelId = (int)m_api->CreateEntityDefault(g_strModelMan, 0, 0);
-        if (modelId < 0)
+        int model = (int)m_api->CreateEntityDefault(g_strModelMan, 0, 0);
+        if (model < 0)
             return -1;
 
-        CBOARDING_IDF idf;
-        if (!idf.Open(g_strResourceWorldsCharactersBrdMansIdf))
+        CBOARDING_IDF manFile;
+        if (!manFile.Open(g_strResourceWorldsCharactersBrdMansIdf))
             return -1;
 
-        bool useOriginal = false;
+        const char *field;
+        int index;
+        int nameLen;
+
         if (player->m_profile.m_model[0])
         {
             strcpy(name, player->m_profile.m_model);
-            int nameLength = (int)strlen(name);
-            if (nameLength > 5)
+            nameLen = (int)strlen(name);
+            if (nameLen > 5)
             {
-                name[nameLength - 4] = 0;
-                char *digitChar = &name[nameLength - 5];
-                if (*digitChar >= '1' && *digitChar <= '9')
-                    *digitChar = 0;
+                name[nameLen - 4] = 0;
+                if (name[nameLen - 5] >= '1' && name[nameLen - 5] <= '9')
+                    name[nameLen - 5] = 0;
 
-                int record = idf.FindName(g_strEnglishRecordKey);
-                const char *modelName = idf.FindField(record, g_strEnglishModelField);
-                if (modelName && !_strcmpi(modelName, name))
-                    useOriginal = true;
-                if (!useOriginal)
+                index = manFile.FindName(g_strEnglishRecordKey);
+                field = manFile.FindField(index, g_strEnglishModelField);
+                if (field && !_strcmpi(field, name))
                 {
-                    record = idf.FindName(g_strFrenchRecordKey);
-                    modelName = idf.FindField(record, g_strFrenchModelField);
-                    if (modelName && !_strcmpi(modelName, name))
-                        useOriginal = true;
+                    strcpy(name, player->m_profile.m_model);
+                    goto send;
                 }
-                if (!useOriginal)
+
+                index = manFile.FindName(g_strFrenchRecordKey);
+                field = manFile.FindField(index, g_strFrenchModelField);
+                if (field && !_strcmpi(field, name))
                 {
-                    record = idf.FindName(g_strSpanishRecordKey);
-                    modelName = idf.FindField(record, g_strSpanishModelField);
-                    if (modelName && !_strcmpi(modelName, name))
-                        useOriginal = true;
+                    strcpy(name, player->m_profile.m_model);
+                    goto send;
                 }
-                if (!useOriginal)
+
+                index = manFile.FindName(g_strSpanishRecordKey);
+                field = manFile.FindField(index, g_strSpanishModelField);
+                if (field && !_strcmpi(field, name))
                 {
-                    record = idf.FindName(g_strPirateRecordKey);
-                    modelName = idf.FindField(record, g_strPirateModelField);
-                    if (modelName && !_strcmpi(modelName, name))
-                        useOriginal = true;
+                    strcpy(name, player->m_profile.m_model);
+                    goto send;
                 }
-                if (!useOriginal)
+
+                index = manFile.FindName(g_strPirateRecordKey);
+                field = manFile.FindField(index, g_strPirateModelField);
+                if (field && !_strcmpi(field, name))
                 {
-                    record = idf.FindName(g_strOtherRecordKey);
-                    for (modelName = idf.FindField(record, g_strOtherModelField); modelName;
-                         modelName = idf.NextField(record, g_strOtherModelNextField))
+                    strcpy(name, player->m_profile.m_model);
+                    goto send;
+                }
+
+                index = manFile.FindName(g_strOtherRecordKey);
+                for (field = manFile.FindField(index, g_strOtherModelField); field;
+                     field = manFile.NextField(index, g_strOtherModelNextField))
+                {
+                    if (!_strcmpi(field, name))
                     {
-                        if (!_strcmpi(modelName, name))
-                        {
-                            useOriginal = true;
-                            break;
-                        }
+                        strcpy(name, player->m_profile.m_model);
+                        goto send;
                     }
                 }
             }
         }
 
-        if (useOriginal)
+        switch (player->m_profile.m_nation)
         {
-            strcpy(name, player->m_profile.m_model);
-        }
-        else
-        {
-            int record;
-            switch (player->m_profile.m_nation)
-            {
-                case 0:
-                    record = idf.FindName(g_strEnglishFallbackRecordKey);
-                    break;
-                case 1:
-                    record = idf.FindName(g_strPirateFallbackRecordKey);
-                    break;
-                case 2:
-                    record = idf.FindName(g_strFrenchFallbackRecordKey);
-                    break;
-                case 3:
-                    record = idf.FindName(g_strSpanishFallbackRecordKey);
-                    break;
-                default:
-                    return -1;
-            }
-
-            const char *modelTemplate = idf.FindField(record, g_strModelTemplate);
-            if (!modelTemplate)
+            case 0:
+                index = manFile.FindName(g_strEnglishFallbackRecordKey);
+                break;
+            case 1:
+                index = manFile.FindName(g_strPirateFallbackRecordKey);
+                break;
+            case 2:
+                index = manFile.FindName(g_strFrenchFallbackRecordKey);
+                break;
+            case 3:
+                index = manFile.FindName(g_strSpanishFallbackRecordKey);
+                break;
+            default:
                 return -1;
-            strcpy(name, modelTemplate);
-            const char *modelCountField = idf.FindField(record, g_strModels);
-            if (modelCountField)
-            {
-                int modelCount = atol(modelCountField);
-                if (modelCount >= 0 && modelCount != 0)
-                {
-                    int modelVariant = rand() % modelCount;
-                    if (modelVariant != 0)
-                        sprintf(name + strlen(name), "%i", modelVariant);
-                }
-            }
-            strcat(name, ".cff");
         }
 
-        if ((int)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1A, modelId, m_id, g_strLsModel, 0, strlen(name) + 1, name) < 0)
+        field = manFile.FindField(index, g_strModelTemplate);
+        if (!field)
+            return -1;
+        strcpy(name, field);
+        field = manFile.FindField(index, g_strModels);
+        index = 0;
+        if (field)
         {
-            m_api->DeleteEntity(modelId);
+            index = (int)atol(field);
+            if (index < 0)
+                index = 0;
+            else if (index != 0)
+            {
+                index = rand() % index;
+                if (index != 0)
+                    sprintf(name + strlen(name), "%i", index);
+            }
+        }
+        strcat(name, ".cff");
+
+send:
+        if ((int)(VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x1A, model, m_id, g_strLsModel, 0, strlen(name) + 1, name) < 0)
+        {
+            m_api->DeleteEntity(model);
             return -1;
         }
-        return modelId;
+        return model;
     }
     catch (int e)
     {
         g_logObject->AppendTrace((void *)e);
         g_logObject->AppendTrace((void *)"CBoarding::LoadMan(PLAYER * player, char * name)");
         throw 0;
+        return -1;
     }
     catch (...)
     {

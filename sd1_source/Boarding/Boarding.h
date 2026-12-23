@@ -639,8 +639,6 @@ extern char g_strFrenchFallbackRecordKey[];
 extern char g_strSpanishFallbackRecordKey[];
 extern char g_strModelTemplate[];
 extern char g_strModels[];
-extern char g_strFormatInt[];
-extern char g_strCffSuffix[];
 extern char g_strLsModel[];
 extern char g_strSwout[];
 extern char g_strSwin[];

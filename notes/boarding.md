@@ -8,9 +8,9 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **93.30% Accuracy / 93.30% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
-| `.text` | `0xd99a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
-| datacmp | **127 variables, 0 issues** (all `MATCH`) |
+| reccmp (`--nolib`) | **93.55% Accuracy / 93.55% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| `.text` | `0xda0a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
+| datacmp | **125 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
 | verexp | **empty (0 differences)** |
 | inventory | 114 module bodies + 1 compiler-generated camera scalar deleting destructor (`0x100051c0`, inventory `unknown`); `--check-catalogue` reports no missing module body |
@@ -46,10 +46,13 @@ body). The target remains IN PROGRESS in `plan.md`.
 - `f_loading.cpp` no longer type-puns strings through `dword *`: the three
   `"none"` tests use `memcmp(s, "none", 4)`, preserving the 4-byte prefix
   semantics of the reference's `cmp dword ptr [s], 656E6F6Eh`.
-- `LoadMan` no longer uses `goto useOriginal` / `goto done`. It is a structured
-  `useOriginal` branch with a single event/return path; the row rose from
-  43.47% to 71.27%, and its stack frame shrank from `0x22310` to `0x2230c`
-  (reference `0x222fc`).
+- `CBoarding::LoadMan` (`0x100040d0`) is now 100%: the reference try-scope
+  locals (`model`, `manFile`, `field`, `index`, `nameLen`) reproduce the `/Od`
+  name-hash frame slots, each model-record match branch repeats the inline
+  `strcpy` and jumps to the single send/cleanup exit (`goto send`), the `%i`
+  and `.cff` literals are `STRING` catalogue entries, and one unreachable
+  trailing `return -1` after the `catch (int e)` throw reproduces the reference
+  `this`/compiler-temp stack layout (frame `0x222fc`).
 - `CBOARDING_ACTOR::m_34` was corrected from a 16-bit field to `dword`
   (reference reads/writes `[esi+34h]` as a dword), `StartAction`'s `flags`
   parameter is `dword`, and the unused `entry` local in `Advance` was removed.
@@ -179,8 +182,10 @@ All 114 reference module bodies plus the camera scalar deleting destructor
   module strings; `g_boarding` `0x100122d0`, `g_logObject` `0x100122d4`,
   `g_blockKey` `0x100122dc`, `g_attackKey` `0x100122dd`.
 - Module strings are marked as named `GLOBAL` character arrays at their
-  reference addresses, except the two underscore literals `0x10011558` and
-  `0x10011574` which use `STRING` markers (127 variables compared, 0 issues); the catalogue uses
+  reference addresses, except the underscore literals `0x10011558` and
+  `0x10011574` and the `LoadMan` format/extension literals `0x10011528` (`%i`)
+  and `0x1001152c` (`.cff`), which use `STRING` markers (125 variables compared,
+  0 issues); the catalogue uses
   the wrong-free PDB symbol names for vtables and references, including MI
   `{for CBOARDING_IFACE}` and `{for CBOARDING_BASE}`.
 - `0x100051c0` is the compiler-generated scalar deleting destructor for
@@ -254,7 +259,7 @@ Current lowest rows after the second pass:
   `CBOARDING_CAMERA::SetAngles` 66.67%, `CBOARDING_PLAYER::CheckAction`
   66.67%, `PLAYER::GetStat` 67.65%, `CBOARDING_HUD::SetPower` 68.53%,
   `CBOARDING_CAMERA::UpdateOrbit` 69.09%, `PLAYER::CalcLevel` 70.00%,
-  `CBOARDING_CAMERA::Update` 70.79%, `CBoarding::LoadMan` 71.47%.
+  `CBOARDING_CAMERA::Update` 70.79%.
 - `CBOARDING_ACTOR::StartAction` 88.62%: its condition uses `fabs` directly
   (reference `fabs` without the `fcom 0` / `fchs` pair), `m_actionFlags ^= 2`
   follows the `m_hitPos` assignment in the reverse branch so VC6 keeps the
