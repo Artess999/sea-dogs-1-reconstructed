@@ -52,10 +52,7 @@ int RansackWindow::Create()
     m_offsetX = 0;
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
-    m_screenRect.left = (LONG)g_screenLeft;
-    m_screenRect.top = (LONG)g_screenTop;
-    m_screenRect.right = (LONG)g_screenRight;
-    m_screenRect.bottom = (LONG)g_screenBottom;
+    m_screenRect = *reinterpret_cast<RECT *>(&g_screenLeft);
     m_screenSurface = RansackCreateSurface(&m_screenRect);
     m_backgroundSurface = RansackCreateSurface(&m_screenRect);
     m_modal = 1;

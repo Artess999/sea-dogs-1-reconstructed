@@ -43,13 +43,13 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1563a bytes on both sides` |
-| reccmp Accuracy | **90.88%** |
-| reccmp Progress | **90.88%** |
+| reccmp Accuracy | **91.00%** |
+| reccmp Progress | **91.00%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 147 of 196 |
+| perfect function rows | 148 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
-| datacmp | **712 variables, 0 issues** |
+| datacmp | **710 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
 | annotation lint `--strict` | clean |
 | blindspots | inventory 378, annotated 371 at start + 1 interior, documented-unannotated 6, **blind 0 procedures / 0 bytes**, **gap-unexplained 0**, Ghidra 300 same_start / 0 Ghidra-only |
@@ -217,7 +217,7 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-133 rows are perfect; the remaining 63 are listed below (sorted worst first).
+148 rows are perfect; the remaining 48 are listed below (sorted worst first).
 No row is missing a body; checked differences are block layout, register
 allocation, stack-frame/temporary layout, local variable/struct-copy shape,
 float/double promotion choices, or symbol naming for shared empty/virtual
@@ -301,12 +301,12 @@ slots. Largest remaining causes:
   76.52%, `RansackEntity::f4` 77.33%, `RansackTransfer::AdjustItem` 78.02%,
   `RansackControl::SetSize` 80.00%, `RansackEntity::Init` 81.22%,
   `RansackWorld::LoadCannons` 82.76%, `RansackTransfer::Update` 82.82%,
-  `RansackWindow::Create` 75.46%, `Ransack2D::CreateButton` 75.93%, etc.) are
+  `Ransack2D::CreateButton` 75.93%, etc.) are
   verified source-shape/register
   residues; none is an unimplemented body or missing call.
 
 <details>
-<summary>All 61 rows below 100% matching (current report)</summary>
+<summary>All 48 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -354,20 +354,7 @@ slots. Largest remaining causes:
 | 74.01% | 0x10002fb0 | RansackLayoutPositions |
 | 74.23% | 0x1000e160 | RansackBlitBackground |
 | 75.25% | 0x10003970 | RansackParseFormatEx |
-| 75.46% | 0x100016d0 | RansackWindow::Create |
-| 76.19% | 0x1000b540 | RansackTextPanel::InputChar |
-| 76.52% | 0x10005cf0 | RansackWorld::LoadItems |
-| 77.33% | 0x10002dd0 | RansackEntity::Realize |
-| 78.02% | 0x10009dc0 | RansackTransfer::AdjustItem |
-| 79.60% | 0x1000c020 | RansackPath::ReadKey |
-| 80.00% | 0x1000a9b0 | RansackControl::SetSize |
-| 81.19% | 0x1000ec70 | RANSACK_UI_MANAGER::UiRemove |
-| 81.22% | 0x10002410 | RansackEntity::Init |
-| 82.08% | 0x1000c130 | RansackPath::GetKey |
-| 82.61% | 0x1000eee0 | RANSACK_UI_MANAGER::UiBringToFront |
-| 82.76% | 0x10005490 | RansackWorld::LoadCannons |
-| 82.82% | 0x100090e0 | RansackTransfer::Update |
-| 82.93% | 0x1000deb0 | RansackEditBox::UpdateScrollBar |
+| 97.50% | 0x10002dd0 | RansackEntity::Realize |
 | 98.04% | 0x1000a520 | RansackTransferShipDescNotify |
 | 98.10% | 0x10002010 | RansackWindowEditNotify |
 | 99.69% | 0x100031e0 | RansackParseFormat |
@@ -1112,3 +1099,37 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 original`, Accuracy **90.64%**, Progress **90.64%**, Implemented **196 / 196**,
 datacmp 710 variables / 0 issues, vtables 10/10 100%, `verexp` empty;
 `method_queue.py refresh` drops the row from the queue.
+
+## RansackWindow::Create functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x100016D0` (486 bytes) and the reconstructed source are
+functionally identical: allocate the `Ransack2D` (0x838 bytes), load the
+`MessageBox`/`background` image, clear the window offsets, set the 2D viewport,
+copy the `g_screenLeft..g_screenBottom` rect into `m_screenRect`, create the
+screen and background surfaces, set the modal flag, read the `fon_rect` frame,
+create the edit text control, then create the five message buttons
+(Yes/Ok/No/Cancel/Retry) and reset `m_buttonCount`. The row is now **100.00%**
+(was 75.46%).
+
+The remaining differences were source-shape details:
+
+- The reference copies `m_screenRect` as a 16-byte RECT struct from the
+  contiguous `g_screenLeft..g_screenBottom` block (`lea edi,[esi+0x44];
+  mov edx,edi; ... [edx+0xc]`), not four member stores. Writing
+  `m_screenRect = *reinterpret_cast<RECT *>(&g_screenLeft)` reproduces the
+  reference loads and the copy base; this single change closes the function and
+  rearranges all following call-argument register allocations to match.
+
+Naming recheck: the canonical decorated symbol
+`?Create@RansackWindow@@UAEHXZ` confirms
+`int __thiscall RansackWindow::Create()`. No reference RANSACK DLL method or
+string names `RansackWindow` or `Create` (the only `Create` bytes belong to the
+`CreateFileA` import), so the semantic method name is retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1563a bytes on both sides`; reccmp reports
+`RansackWindow::Create (0x100016d0) is 100.00% similar to the original`,
+Accuracy **91.00%**, Progress **91.00%**, Implemented **196 / 196**,
+148/196 exact function rows, vtables 10/10 100%, datacmp 710 variables /
+0 issues, `verexp` empty; `method_queue.py refresh` drops the row from the
+queue.
