@@ -1,7 +1,7 @@
 #include <windows.h>
 #include "engine_views.h"
 #include "face.h"
-#include "vec3.h"
+#include "cvector.h"
 #include <math.h>
 #include <stdlib.h>
 #include "FIREPLACE2.h"
@@ -32,20 +32,20 @@ dword FIREPLACE2_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword FIREPLACE2_BASE::SetAllValues(dword posX, dword posY, dword posZ, dword dirX, dword dirY, dword dirZ)
+dword FIREPLACE2_BASE::SetAllValues(float posX, float posY, float posZ, float dirX, float dirY, float dirZ)
 {
-    m_pos.bits[0] = posX;
-    m_pos.bits[1] = posY;
-    m_pos.bits[2] = posZ;
-    m_dir.bits[0] = dirX;
-    m_dir.bits[1] = dirY;
-    m_dir.bits[2] = dirZ;
+    m_pos.x = posX;
+    m_pos.y = posY;
+    m_pos.z = posZ;
+    m_dir.x = dirX;
+    m_dir.y = dirY;
+    m_dir.z = dirZ;
     return 1;
 }
 
 dword FIREPLACE2_BASE::SetValue(dword index, float value)
 {
-    m_pos.f[index] = value;
+    m_pos.v[index] = value;
     return 1;
 }
 
@@ -127,7 +127,7 @@ long FIREPLACE2::Realize(dword delta, long)
             m_textureOffsetY = 0.0f;
     }
 
-    VEC3_UNION pos;
+    CVECTOR pos;
     pos.x = m_pos.x;
     pos.y = m_pos.y;
     pos.z = m_pos.z;
