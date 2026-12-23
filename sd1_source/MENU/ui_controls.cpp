@@ -77,10 +77,10 @@ int MenuButton::Setup(int id, RECT *rect, int state, int flags, int callback, in
 {
     m_id = id;
     m_rect = *rect;
-    m_flags = flags;
     m_state = state;
-    m_userData = user;
+    m_flags = flags;
     m_callback = (MENU_NOTIFY)callback;
+    m_userData = user;
     return 1;
 }
 
