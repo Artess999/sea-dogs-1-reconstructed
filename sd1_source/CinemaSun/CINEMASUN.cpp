@@ -1,6 +1,6 @@
 #include <windows.h>
 #include "engine_views.h"
-#include "vec3.h"
+#include "cvector.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -19,7 +19,7 @@ static char g_modelFormat[] = "ffff_ll_fff_f";
 static char g_weatherIni[] = "RESOURCE\\weather.ini";
 static char g_defaultTexture[] = "";
 
-static inline void ColorToVec(long color, VEC3 *out)
+static inline void ColorToVec(long color, CVECTOR *out)
 {
     out->x = (float)((color >> 16) & 0xFF) * 0.0039215689f;
     out->y = (float)((color >> 8) & 0xFF) * 0.0039215689f;
@@ -192,9 +192,9 @@ void CINEMASUN::Apply()
         || !m_current.m_textureSea[0])
         return;
 
-    VEC3 temp;
+    CVECTOR temp;
     ColorToVec(m_current.m_directSpectrum, &temp);
-    VEC3 directColor = temp;
+    CVECTOR directColor = temp;
     coordinator->SetVec3(0, &directColor);
 
     coordinator->SetFloat(3, m_current.m_fogDensity);
@@ -210,7 +210,7 @@ void CINEMASUN::Apply()
     temp.y = m_sunY;
     temp.z = m_sunZ;
 
-    VEC3 sunDirVector = temp;
+    CVECTOR sunDirVector = temp;
     float sunLength = (float)sqrt(sunDirVector.x * sunDirVector.x + sunDirVector.y * sunDirVector.y
                                   + sunDirVector.z * sunDirVector.z);
     float invLength = 1.0f / sunLength;
@@ -222,7 +222,7 @@ void CINEMASUN::Apply()
     coordinator->SetInt(2, m_current.m_fogColor);
 
     ColorToVec(m_current.m_ambientSpectrum, &temp);
-    VEC3 ambientColor = temp;
+    CVECTOR ambientColor = temp;
     coordinator->SetVec3(2, &ambientColor);
 
     coordinator->SetFloat(4, m_current.m_specular);

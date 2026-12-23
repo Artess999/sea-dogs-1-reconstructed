@@ -207,9 +207,9 @@ reference `.data` literal placement and `Init`'s exact constant/order. Baseline
    379 instructions on both sides; frame `sub esp,0x38` matches). The source
    now uses the reference's shape: separate `FindEntityByName` handle for the
    coordinator and nested `GetEntity(FindEntityByName(...))` for the sky, a
-   reusable `VEC3 temp` for the two `ColorToVec` results and raw sun vector,
-   `cosElevation` stored once, `VEC3 sunDirVector = temp` normalized in place,
-   and a shared `ColorToVec(long, VEC3 *)` helper. Same 20+ interface calls,
+   reusable `CVECTOR temp` for the two `ColorToVec` results and raw sun vector,
+   `cosElevation` stored once, `CVECTOR sunDirVector = temp` normalized in place,
+   and a shared `ColorToVec(long, CVECTOR *)` helper. Same 20+ interface calls,
    coordinator indices, floats, events and string handles. Remaining 10
    mismatched instructions are compiler scheduling tie-breaks only:
    - sun block: three independent direction-copy stores are scheduled between
@@ -277,3 +277,6 @@ reference `.data` literal placement and `Init`'s exact constant/order. Baseline
 
 `sd1_source/CinemaSun/CinemaSun.rc` restores the reference dialog resource (type 5, ID 101, lang 1049, "Weather Settings"); `tools/recon/build.ps1` compiles `.rc` files with Windows SDK `rc.exe` and VC6 `cvtres.exe`. The accepted/analysis `.rsrc` section is byte-identical to the reference (1064 B), and the Rich `0x606c7` entry is present; Rich verdict is now **COMPILER-MATCH**.
 
+
+- The sun/moon color and direction vectors use the original common `CVECTOR`
+  (`COMMON_H/cvector.h`).
