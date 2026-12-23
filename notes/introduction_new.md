@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-23). **78/78** function rows implemented and
 matched (`Implemented == function_count`), all module bodies present in the
 catalogue, `datacmp` 223 variables / 0 issues, `verexp` empty, all **5/5
 vtables 100%**, missed-method audit clean/documented, `.text` accepted ==
-analysis (`0xbe30`). **66 of 78** function rows are exact (100.00%); 12 rows
+analysis (`0xbe30`). **67 of 78** function rows are exact (100.00%); 11 rows
 remain compiler register/scheduling/FP tie-breaks. Raw pointer arithmetic in
 game code was removed in the second pass; `Layout` removed its goto flow,
 while `InputChar` uses standard cleanup `goto done` exits to the shared
@@ -15,7 +15,7 @@ labels.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.56%**, Progress **93.56%**, Implemented **78/78** (66 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **93.94%**, Progress **93.94%**, Implemented **78/78** (67 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -214,7 +214,7 @@ Key layout facts verified against `ref`:
 
 All module bodies are implemented and all functional controls/calls/field
 accesses are present; `Implemented 78/78`. The remaining rows mismatch on VC6
-instruction/register/stack placement. The 12 non-exact rows:
+instruction/register/stack placement. The 11 non-exact rows:
 
 - `BlendSurfaces` 25.64% - the reference's short 16-bit `setz/neg/and` masks
   compile to a longer branchless mask sequence from the typed source; register
@@ -250,7 +250,13 @@ instruction/register/stack placement. The 12 non-exact rows:
   source statements (font-size init before `strcpy`, `m_rectB.left = 0`
   between width and height, `idf.Close()` before the colour store) picks
   the closest clean allocation.
-- `INTRO_FONT::INTRO_FONT` 70.27% - register selection/local FP spill order.
+
+Exact-row evidence:
+
+- `INTRO_FONT::INTRO_FONT` `0x100059f0` is exact (100%): store `m_api = api`
+  first and take both service calls through `m_api` (not the `api` parameter),
+  so VC6 reloads `[esi]` before `GetService`, keeps `ecx`/`edi` for the
+  interface/vtable and `ebx` as the zero constant, and drops the extra `ebp`.
 - `Realize` `0x10001af0` is exact (100%): the face-colour expression is
   written inline in the `for (i = 0; i < 5; ++i)` loop
   (`m_shade | (m_shade << 8) | (m_shade << 16)`), so VC6 reloads `m_shade`
