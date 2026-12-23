@@ -6,14 +6,14 @@ catalogued module bodies implemented and matched
 `verexp` empty; all five vtables **100%**; PE structural audit clean in the
 module range. 25 function rows are exact 100.00%; three rows are compiler
 register/scheduling/stack-colour residues with every reference operation,
-call, branch and store present: `DRUNKARD::ProcessMessage` **68.55**,
+call, branch and store present: `DRUNKARD::ProcessMessage` **83.05**,
 `DRUNKARD::Execute` **66.76**, `DRUNKARD::LoadAnimSet` **95.43**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.53%**, Progress **97.53%**, Implemented **28 / 28** (`function_count` 28) |
+| `reccmp --nolib` | Accuracy **98.04%**, Progress **98.04%**, Implemented **28 / 28** (`function_count` 28) |
 | exact function rows | **25 / 28** at 100.00%; three open rows listed below |
 | `reccmp-datacmp --all --verbose` | **25 variables, 0 issues**, all 25 module string-array GLOBAL markers MATCH |
 | `reccmp-verexp` | empty (exit 0) |
@@ -69,7 +69,7 @@ base 0x100010c0 `?Realize@DRUNKARD_BASE@@UAEKK@Z` (both base `Realize` and
 | 0x10001150 | 58 | `CreateEntity`: `new DRUNKARD` (`0x2333C`), inlined ctor stores | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001190 | 49 | `DRUNKARD` scalar deleting destructor (destroys file member/fields, deletes if flag) | `??_EDRUNKARD@@UAEPAXI@Z` | 100 |
 | 0x100011d0 | 280 | `DRUNKARD::Init`: VAPI contexts 2/3, screen size, flags 0x1B, queue clear, `srand(GetTickCount())` | `?Init@DRUNKARD@@UAEKPAX@Z` | 100 |
-| 0x100012f0 | 1005 | `DRUNKARD::ProcessMessage`: type `0x7E9` model load/anim service/4 frame arrays; `0x2380/0x238C`/`0x2381/0x2397` mode | `?ProcessMessage@DRUNKARD@@UAEKPAUMESSAGE@@@Z` | 68.55 |
+| 0x100012f0 | 1005 | `DRUNKARD::ProcessMessage`: type `0x7E9` model load/anim service/4 frame arrays; `0x2380/0x238C`/`0x2381/0x2397` mode | `?ProcessMessage@DRUNKARD@@UAEKPAUMESSAGE@@@Z` | 83.05 |
 | 0x100016e0 | 5 | `DRUNKARD::f5` (`ret 0C`, 0) | `?f5@DRUNKARD@@UAEKKKK@Z` | 100 |
 | 0x100016f0 | 1201 | `DRUNKARD::Realize`: 32 ms accumulator, 15-slot animation queue, weighted random choice, frame advance, btl1/btl2/mug1/mug2 visibility flags, service `v23` | `?Realize@DRUNKARD@@UAEKK@Z` | 66.76 |
 | 0x10001bb0 | 8 | `DRUNKARD::Execute` (`mov eax,1; ret 4`) | `?Execute@DRUNKARD@@UAEKK@Z` | 100 |
@@ -184,18 +184,12 @@ defines the complete 0x2333C object layout.
     `ProcessMessage` and was removed in favor of the typed cursor.
   - Making `+0x2318C` a real `DRUNKARD_FRAME *m_currentFrame` and using it
     uniformly in all four tag branches removed the `(dword)frame` /
-    `(DRUNKARD_FRAME *)` type puns. `ProcessMessage` stayed at **68.55**
-    (the uniform field form and the local-frame/mixed test had the same
-    score; the compiler still kept the frame in `eax` for the first branch
-    and reloaded the field later).
+    `(DRUNKARD_FRAME *)` type puns; the compiler keeps the frame in `eax`
+    for the first branch and reloads the field later.
   - Named static arrays for `g_btl1`..`g_mug2` were required to annotate
-    their reference `GLOBAL`s and make `datacmp` check them. Using `strcmp`
-    against a named array changed codegen; `memcmp(m_modelName, g_btlN, 5)`
-    emitted the reference inline `repe cmpsb` with `ecx=5` and restored
-    `ProcessMessage` from the named-array regression to **68.55** (vs
-    **69.68** with raw string literals before this rework; the -1.13 is a
-    small scheduling difference around `mov ecx,5`/data load in the first
-    comparison).
+    their reference `GLOBAL`s and make `datacmp` check them. `memcmp(m_modelName,
+    g_btlN, 5)` emits the reference inline `repe cmpsb` with `ecx=5` while
+    keeping those named globals in the code.
   - Moving `LoadAnimSet` into `b_drunkard.cpp` and leaving `c_load.cpp` as
     the 17 shared string-array definitions produced the reference module
     `.data` layout (502-byte block equal); `LoadAnimSet` remained **83.99**.
@@ -220,22 +214,29 @@ defines the complete 0x2333C object layout.
     (`m_queue[queueIndex] = 0`) is idiom-lowered by VC6 to `rep stosd` with
     the reference schedule (`lea edi` before `mov ecx,0x11` / `xor eax,eax`);
     the `memset` form scheduled `lea edi` after those setup instructions.
-  - `ProcessMessage`: aligning the `GetBounds` call with the shared
-    `SERVICE::GetBounds(dword, float *, float *)` signature (passing the
-    `target->m_boundsB`/`m_boundsA` pointers) restores the row to **68.55**.
+  - `ProcessMessage`: signed switch dispatch on `(int)head.type`, direct
+    `m_target` member accesses (no local target/extra-word aliases),
+    `memset` zeroing of `unk_128`, `GetBounds(m_target->m_animHandle,
+    m_target->m_boundsB, m_target->m_boundsA)`, and typed cursor word reads
+    (`cursor.words[0]` + `cursor.words += 1`) raise the row from 68.55 to
+    **83.05** with the module at **98.04%**.
 
 ## Residues (functional identity, tie-break differences)
 
 No missing handler, body, call, loop or store remains in any of these rows;
 the differences are VC6 scheduler/register-allocator/spill choices.
 
-1. **`DRUNKARD::ProcessMessage` 68.55** (ref 267 ins / 1005 B / 10 calls;
-   ours 264 / 1010 / 10). All message handling, type `0x7E9` case, all 10
+1. **`DRUNKARD::ProcessMessage` 83.05** (ref 267 ins / 1005 B / 10 calls;
+   ours 270 / 1015 / 10). All message handling, type `0x7E9` case, all 10
    calls, four frame name comparisons (`btl1`/`btl2`/`mug1`/`mug2`), typed
-   payload cursor, target writes and mode transitions are present. Differences
-   are register allocation, stack frame offsets, tail materialization and
-   instruction scheduling; mnemonic counts differ modestly (`add` 12 vs 13,
-   `cmp` 7 vs 6, `lea` 12 vs 10, `mov` 136 vs 135, `xor` 9 vs 7).
+   payload cursor, target writes and mode transitions are present. Remaining
+   differences are VC6 tie-breaks: the reference keeps a zero constant in
+   `ecx` from the prologue through the `m_mode = 0` arm (saving `esi` before
+   the switch), the switch arms/epilogues and tag-compare setup are scheduled
+   in a different order, the target block uses a different register for the
+   bounds pointers (extra `xor edi`/reload), and the payload copy/cursor tail
+   differ in load/store scheduling and `[ebx+4]` addressing. No reference
+   call, branch, handler or store is missing.
 2. **`DRUNKARD::Realize` 66.76** (ref 348 ins / 1201 B / 10 calls; ours
    335 / 1149 / 10). All mode branches, weighted random loops, queue/frame
    logic, eight visibility-flag loops, service `v23` and `target->m_E4`

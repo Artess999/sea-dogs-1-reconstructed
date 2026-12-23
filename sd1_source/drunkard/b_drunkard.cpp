@@ -91,11 +91,12 @@ dword DRUNKARD::ProcessMessage(LPBYTE pData)
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     DRUNKARD_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
 
-    switch (head.type)
+    switch ((int)head.type)
     {
         case 0x7E9:
         {
-            dword nameLength = *cursor.words++;
+            dword nameLength = cursor.words[0];
+            cursor.words += 1;
             memcpy(m_modelName, cursor.bytes, nameLength);
             cursor.bytes += nameLength;
 
@@ -103,22 +104,20 @@ dword DRUNKARD::ProcessMessage(LPBYTE pData)
             LoadAnimSet(m_modelPath);
 
             m_modelHandle = m_api->CreateEntityDefault(g_model, 2, 0);
-            GAME_TARGET *target = (GAME_TARGET *)m_api->GetEntity(m_modelHandle);
-            m_target = target;
+            m_target = (GAME_TARGET *)m_api->GetEntity(m_modelHandle);
 
-            if (target)
+            if (m_target)
             {
-                m_api->ReleaseGeometryRecord(target->m_animHandle);
+                m_api->ReleaseGeometryRecord(m_target->m_animHandle);
                 m_animObject = m_api->LoadResourceByName(1, m_modelName);
-                target->m_animHandle = m_animObject;
-                target->flags |= 0x802;
-                target->m_boundsRadius = m_service->GetBounds(m_animObject, target->m_boundsB, target->m_boundsA);
-                target->unk_128[0] = 0.0f;
-                target->unk_128[1] = 0.0f;
-                target->unk_128[2] = 0.0f;
-                target->m_x = 0.0f;
-                target->m_y = 0.0f;
-                target->m_z = 4.0f;
+                m_target->m_animHandle = m_animObject;
+                m_target->flags |= 0x802;
+                m_target->m_boundsRadius =
+                    m_service->GetBounds(m_target->m_animHandle, m_target->m_boundsB, m_target->m_boundsA);
+                memset(m_target->unk_128, 0, sizeof(m_target->unk_128));
+                m_target->m_x = 0.0f;
+                m_target->m_y = 0.0f;
+                m_target->m_z = 4.0f;
             }
 
             int frameCount = (int)m_service->GetFrameCount(m_target->m_animHandle);
@@ -150,24 +149,25 @@ dword DRUNKARD::ProcessMessage(LPBYTE pData)
             m_animHandle = m_animObject;
             m_service->ComputeAnimation(m_animObject, 0.0f);
 
-            GAME_TARGET *targetPtr = m_target;
-            dword extraWord;
-
-            unk_23150 = *cursor.words++;
-            m_wordFloat.u = *cursor.words++;
-            targetPtr->m_x = m_wordFloat.f;
-            m_wordFloat.u = *cursor.words++;
-            targetPtr->m_y = m_wordFloat.f;
-            m_wordFloat.u = *cursor.words++;
-            targetPtr->m_z = m_wordFloat.f;
-            m_wordFloat.u = *cursor.words++;
-            extraWord = *cursor.words;
-            unk_2317C = extraWord;
-            unk_7C = extraWord;
-            m_values.f[0] = targetPtr->m_x;
-            m_values.f[1] = targetPtr->m_y;
-            m_values.f[2] = targetPtr->m_z;
-            m_values.f[4] = targetPtr->m_angle = m_wordFloat.f;
+            unk_23150 = cursor.words[0];
+            cursor.words += 1;
+            m_wordFloat.u = cursor.words[0];
+            cursor.words += 1;
+            m_target->m_x = m_wordFloat.f;
+            m_wordFloat.u = cursor.words[0];
+            cursor.words += 1;
+            m_target->m_y = m_wordFloat.f;
+            m_wordFloat.u = cursor.words[0];
+            cursor.words += 1;
+            m_target->m_z = m_wordFloat.f;
+            m_wordFloat.u = cursor.words[0];
+            cursor.words += 1;
+            unk_2317C = cursor.words[0];
+            unk_7C = cursor.words[0];
+            m_values.f[4] = m_target->m_angle = m_wordFloat.f;
+            m_values.f[0] = m_target->m_x;
+            m_values.f[1] = m_target->m_y;
+            m_values.f[2] = m_target->m_z;
 
             m_queue[(m_slot + 1) % 15] = 1;
             m_frameEnd = 0;
