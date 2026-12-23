@@ -112,18 +112,18 @@ dword LAND_SECTOR::f2(dword apiValue)
     return 1;
 }
 
-static void SetVector(LAND_VECTOR3 &dst, float x, float y, float z)
+static void SetVector(CVECTOR &dst, float x, float y, float z)
 {
-    LAND_VECTOR3 value;
+    CVECTOR value;
     value.z = z;
     value.y = y;
     value.x = x;
     dst = value;
 }
 
-static void SetVector(VEC3_UNION &dst, float x, float y, float z)
+static void SetNodeVector(CVECTOR &dst, float x, float y, float z)
 {
-    VEC3_UNION value;
+    CVECTOR value;
     value.x = x;
     value.y = y;
     value.z = z;
@@ -263,10 +263,10 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
                 {
                     lightNode = (RENDER_NODE_UNION *)m_renderService->GetLight(m_effectIdA);
                     lightNode->m_kind = 1;
-                    SetVector(lightNode->pos, -0.4f, 0.75f, -0.6f);
+                    SetNodeVector(lightNode->pos, -0.4f, 0.75f, -0.6f);
                     lightNode->m_exponent = 1.0f;
                     lightNode->m_scale = 0.32f;
-                    SetVector(lightNode->colour, 1.0f, 0.8f, 0.6f);
+                    SetNodeVector(lightNode->colour, 1.0f, 0.8f, 0.6f);
                 }
 
                 m_effectIdB = m_renderService->AddLight();
@@ -274,10 +274,10 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
                 {
                     lightNode = (RENDER_NODE_UNION *)m_renderService->GetLight(m_effectIdB);
                     lightNode->m_kind = 1;
-                    SetVector(lightNode->pos, -0.4f, 1.3f, 0.3f);
+                    SetNodeVector(lightNode->pos, -0.4f, 1.3f, 0.3f);
                     lightNode->m_exponent = 1.0f;
                     lightNode->m_scale = 2.0f;
-                    SetVector(lightNode->colour, 1.0f, 0.8f, 0.6f);
+                    SetNodeVector(lightNode->colour, 1.0f, 0.8f, 0.6f);
                 }
             }
         }

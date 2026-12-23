@@ -7,6 +7,7 @@
 #include <string.h>
 #include <math.h>
 #include "d_types.h"
+#include "cvector.h"
 #include "idf.h"
 #include "entity.h"
 #include "message.h"
@@ -22,13 +23,6 @@
 class LAND_SECTOR_PATH;
 class LAND_SECTOR_IDF;
 class LAND_SECTOR;
-
-struct LAND_VECTOR3
-{
-    float x;
-    float y;
-    float z;
-};
 
 struct LAND_PLAYER
 {
@@ -104,7 +98,7 @@ struct LAND_EFFECT_STATE
     dword unk_04;          // +0x04
     dword unk_08;          // +0x08
     float unk_0C;          // +0x0C
-    LAND_VECTOR3 m_scale;  // +0x10
+    CVECTOR m_scale;       // +0x10
 };
 
 // The localized INI path helper. 0x700 bytes.

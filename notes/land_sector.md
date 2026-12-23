@@ -39,7 +39,7 @@
 ## Source layout
 
 - `sd1_source/land_sector/LAND_SECTOR.h`: object layouts, API/service/model
-  interfaces, inline `LAND_SECTOR` constructor; `LAND_VECTOR3` for model/effect
+  interfaces, inline `LAND_SECTOR` constructor; `CVECTOR` for model/effect
   vector fields.
 - `a_path.cpp`: `LAND_SECTOR_PATH` INI/path helper and `FindMarker`.
 - `b_idf.cpp`: `LAND_SECTOR_IDF` constructor/destructor/index/record/field
@@ -66,7 +66,7 @@ Refinements made during matching:
 - `Realize` uses the inlined `CalcDistance(self, z)` helper with four float
   locals, meaningful rotation variables `deltaX`/`deltaZ`/`rotX`/`rotZ` (the
   reference's dead reassignments to the old dx/dz slots are omitted), and the
-  inlined `SetVector` helper (a local `LAND_VECTOR3` copied by value) for
+  inlined `SetVector` helper (a local `CVECTOR` copied by value) for
   model/effect color and scale assignments (`LAND_MODEL` color/head and
   `m_scale` are overlays in `LAND_SECTOR.h`). Model `m_c7` is stored before
   `m_c6` (reference order).
@@ -148,8 +148,8 @@ Refinements made during matching:
   is the clean direct `sqrt` expression; the reference's inlined CalcDistance
   helper adds four slots and eight store/load instructions but makes the
   vector temp slots miss the reference offsets, dropping the measured row to
-  91.21%. `SetVector(LAND_VECTOR3&)` assigns `z,y,x` so the all-ones state
-  scale stores match the reference order. `SetVector(VEC3_UNION&)` keeps
+  91.21%. `SetVector(CVECTOR&)` assigns `z,y,x` so the all-ones state
+  scale stores match the reference order. `SetNodeVector(CVECTOR&)` keeps
   `x,y,z` and matches all four render-node copies.
 - `ProcessMessage(dword,dword,dword)` 86.21% (82.35 -> 86.21%): adds the
   reference `LAND_SECTOR_IDF recordReader;` declaration before `return 1;`, so
@@ -557,3 +557,9 @@ Naming recheck: the reference EH string at `0x1000e15c`
 names the function and parameters `iMsg`, `wParam`, `lParam`; the local
 object is not named by any reference string and stays the semantic
 `recordReader`.
+
+- The local `LAND_VECTOR3` clone and `VEC3_UNION` render-node aliases are
+  replaced by the original common `CVECTOR` (`COMMON_H/cvector.h`). Because
+  the two former helper overloads now share one type, the state-scale helper
+  stays `SetVector` (z/y/x stores) and the render-node helper is
+  `SetNodeVector` (x/y/z stores), preserving both reference schedules.
