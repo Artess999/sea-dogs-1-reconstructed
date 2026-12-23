@@ -269,6 +269,7 @@ public:
 
     // Inline helpers mirroring the reference's expanded code.
     ENGINE_ENTITY *FindEntityInline(int handle);
+    G10_LAYER_NODE *FindNodeInline(int handle);
     void MoveEntitySlot(int fromIndex, int toIndex);
     int RemoveWatcherInline(int handle);
     __forceinline void ComputeEntityMatrix(ENGINE_ENTITY *entity, ENGINE_ENTITY *parent);

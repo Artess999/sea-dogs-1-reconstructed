@@ -7,6 +7,22 @@
 // LAYER tree / chain-list methods (reference 0x415120 .. 0x415CD0).
 // ---------------------------------------------------------------------------
 
+inline G10_LAYER_NODE *LAYER::FindNodeInline(int handle)
+{
+    G10_LAYER_NODE *node = 0;
+    int count = m_entityCount;
+    if (count != 0 && handle >= 10 && handle < 0x2800)
+    {
+        int index = m_handleMap[handle];
+        if (index >= 0 && index < count)
+        {
+            if (m_nodes[index] != 0)
+                node = m_nodes[index];
+        }
+    }
+    return node;
+}
+
 // 0x415120: link childId below parentId at the end of the parent's child list.
 int LAYER::Link(long child_id, long parent_id)
 {
@@ -227,15 +243,7 @@ int LAYER::FindRoot(long child_id)
 {
     try
     {
-        int count = m_entityCount;
-        if (!count)
-            return -1;
-        if (child_id < 0x0A || child_id >= 0x2800)
-            return -1;
-        int index = m_handleMap[child_id];
-        if (index < 0 || index >= count)
-            return -1;
-        G10_LAYER_NODE *node = m_nodes[index];
+        G10_LAYER_NODE *node = FindNodeInline((int)child_id);
         if (!node)
             return -1;
 
@@ -246,22 +254,11 @@ int LAYER::FindRoot(long child_id)
             return -1;
 
         m_chainCount = 0;
-        m_chain[0] = parent;
-        m_chainCount = 1;
+        m_chain[m_chainCount++] = parent;
 
-        for (;;)
+        while (parent > 0)
         {
-            if (parent <= 0)
-                return -1;
-            count = m_entityCount;
-            if (!count)
-                return -1;
-            if (parent < 0x0A || parent >= 0x2800)
-                return -1;
-            int parentIndex = m_handleMap[parent];
-            if (parentIndex < 0 || parentIndex >= count)
-                return -1;
-            G10_LAYER_NODE *parentNode = m_nodes[parentIndex];
+            G10_LAYER_NODE *parentNode = FindNodeInline(parent);
             if (!parentNode)
                 return -1;
 
@@ -280,10 +277,10 @@ int LAYER::FindRoot(long child_id)
                     if (m_chain[i] == parent)
                         throw g_strInfinityCycleAlt1;
                 }
-                m_chain[chainLen] = parent;
-                m_chainCount = chainLen + 1;
+                m_chain[m_chainCount++] = parent;
             }
         }
+        return -1;
     }
     catch (char *errorText)
     {

@@ -839,10 +839,10 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **82.17%**, Progress **82.17%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| `reccmp --nolib` | Accuracy **82.64%**, Progress **82.64%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
 | function rows | 541 function rows; 375 of 554 total rows (362 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
-| datacmp | **504 variables, 0 issues** |
+| datacmp | **505 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
 | `.text` parity | `.text 0x2af5a bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
@@ -874,6 +874,18 @@ differences are compiler tie-breaks and implementation-detail residues.
   confirmed functional identity against the IDA/Ghidra dumps and verified that
   no reference string names `ResetDirect3D` or its parameters; `width`/`height`
   remain the canonical names.
+- **`0x415640` `LAYER::FindRoot` (74.19%, was 67.74%)**: REA confirms the
+  parent walk, the post-increment `m_chain[m_chainCount++]` append, and the
+  repeated `m_entityCount`/handle bounds/`m_handleMap`/node null lookup per
+  step. The source now uses the inline `FindNodeInline` lookup helper and
+  `m_chain[m_chainCount++]`; the int `ThrowInfo` at `0x432420` is catalogued as
+  `_TI1H` so the `throw 0` handler resolves. Remaining residue is compiler
+  tie-break: the reference preserves both the helper's node-null check and the
+  caller's redundant null check (`test edi,edi; jz; mov eax,edi; test eax,eax;
+  jz`), while VC6 folds the inlined check into one test and swaps the
+  count/child-id registers; the next-parent test is scheduled as `test esi`
+  then `mov eax,esi` instead of `mov eax,esi` then `test eax`. Behaviour
+  matches the REA pseudocode.
 - **`0x414690` `LAYER::ProcessEvent` (74.22%, was 69.80%)**: REA at
   `0x414690` confirms the loop over `m_eventCount`, the field-index range
   check, and the `event_code` 1/2 branches with `g_strLetterSAlt1/Alt2`.
