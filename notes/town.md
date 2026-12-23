@@ -1132,3 +1132,22 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `??0TWN_CONTROL@@QAE@XZ` confirms
   `TWN_CONTROL::TWN_CONTROL()`. No reference TOWN DLL string mentions
   `TWN_CONTROL`; the canonical constructor name is retained.
+
+## `TWN_FONT::ClipBlit` exact match (2026-12-23)
+
+- REA IDA disassembly `0x10010280` (313 bytes) confirms the reconstruction
+  was functionally identical; the 69.57% row was x87/source-shape residue.
+  The reference uses the shared `MAP_FONT`/`MenuFont`/`STATUS_FONT` form: both
+  scales are single-precision float divisions of the cached dest/src spans,
+  the clipping arithmetic has no `(double)` casts, and the source keeps the
+  reference local order (`destLeft`, `destTop`, `destWidth`, `destHeight`,
+  `srcRight`, `srcLeft`, `float scaleX`, `srcBottom`, `srcTop`, `float
+  scaleY`) without the `originalDstLeft`/offset temporaries.
+- `TWN_FONT::ClipBlit` is now **100.00%** and drops out of the method queue;
+  re-measured TOWN Accuracy/Progress **90.55% / 90.55%**, Implemented 210/210,
+  perfect function rows 159/210, `.text` parity `0x1861a`, `datacmp` 861
+  variables / 0 issues, 10/10 vtables 100%, `verexp` empty.
+- Naming recheck: decorated symbol `?ClipBlit@TWN_FONT@@QAEXHPAUtagRECT@@0@Z`
+  confirms `void __thiscall TWN_FONT::ClipBlit(int, RECT *, RECT *)`. No
+  reference TOWN DLL string mentions `ClipBlit`, `srcRect`, or `dstRect`; the
+  canonical method and parameter names are retained.

@@ -227,45 +227,38 @@ void TWN_FONT::ClipBlit(int surface, RECT *srcRect, RECT *dstRect)
 {
     if (surface < 0)
         return;
+
     RECT bounds;
     m_api2d->GetSpriteRect(surface, &bounds);
-    int dstBottom = dstRect->bottom;
-    int dstLeft = dstRect->left;
-    int dstWidth = dstRect->right - dstRect->left;
-    int dstTop = dstRect->top;
-    int dstHeight = dstBottom - dstTop;
+    int destLeft = dstRect->left;
+    int destTop = dstRect->top;
+    int destWidth = dstRect->right - dstRect->left;
+    int destHeight = dstRect->bottom - dstRect->top;
     int srcRight = srcRect->right;
     int srcLeft = srcRect->left;
-    double scaleX = (double)dstWidth / (double)(srcRight - srcLeft);
+    float scaleX = (float)destWidth / (float)(srcRight - srcLeft);
     int srcBottom = srcRect->bottom;
-    int originalDstLeft = dstLeft;
     int srcTop = srcRect->top;
-    float scaleY = (float)dstHeight / (float)(srcBottom - srcTop);
-    if (dstLeft < 0)
+    float scaleY = (float)destHeight / (float)(srcBottom - srcTop);
+    if (destLeft < 0)
     {
         dstRect->left = 0;
-        long clippedSrcLeft = (long)((double)srcLeft - (double)dstLeft * scaleX);
-        dstLeft = originalDstLeft;
-        srcRect->left = clippedSrcLeft;
+        srcRect->left = (long)(srcLeft - destLeft * scaleX);
     }
-    if (dstTop < 0)
+    if (destTop < 0)
     {
         dstRect->top = 0;
-        long clippedSrcTop = (long)((double)srcTop - (double)dstTop * scaleY);
-        dstLeft = originalDstLeft;
-        srcRect->top = clippedSrcTop;
+        srcRect->top = (long)(srcTop - destTop * scaleY);
     }
-    if (dstWidth + dstLeft > bounds.right)
+    if (destWidth + destLeft > bounds.right)
     {
-        int rightOffset = dstWidth - bounds.right;
         dstRect->right = bounds.right;
-        srcRect->right = (long)((double)srcRight - (double)(dstLeft + rightOffset) * scaleX);
+        srcRect->right = (long)(srcRight - (destLeft + destWidth - bounds.right) * scaleX);
     }
-    if (dstTop + dstHeight > bounds.bottom)
+    if (destTop + destHeight > bounds.bottom)
     {
-        int bottomOffset = dstHeight - bounds.bottom;
         dstRect->bottom = bounds.bottom;
-        srcRect->bottom = (long)((double)srcBottom - (double)(dstTop + bottomOffset) * scaleY);
+        srcRect->bottom = (long)(srcBottom - (destTop + destHeight - bounds.bottom) * scaleY);
     }
 }
 
