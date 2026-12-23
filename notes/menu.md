@@ -5,20 +5,20 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **88.84%**, Progress **88.84%**:
-**171 of 241** function rows are exact (100.00%); the remaining 70 rows
-are open codegen/source-form residues (49 rows below 70%), listed below.
+`reccmp --nolib` reports Accuracy **88.94%**, Progress **88.94%**:
+**172 of 241** function rows are exact (100.00%); the remaining 69 rows
+are open codegen/source-form residues (48 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **88.74%**, Progress **88.74%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **170 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **88.94%**, Progress **88.94%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **172 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
-| `build_debug_vc6.py --target MENU` | `.text` **0x18f12** bytes on both sides (accepted == analysis); ref `.text` virtual size 0x18eea / raw 0x19000 |
+| `build_debug_vc6.py --target MENU` | `.text` **0x18f22** bytes on both sides (accepted == analysis); ref `.text` virtual size 0x18eea / raw 0x19000 |
 | sections | ref `.text` 0x18eea/0x19000, `.rdata` 0xe2d/0x1000, `.data` 0x28518/0x3000, `.reloc` 0x1be8/0x2000; ours accepted `.text` 0x18ef2/0x19000, `.rdata` 0xdcd/0x1000, `.data` 0x281d8/0x3000, `.reloc` 0x1852/0x2000 |
 | toolchain | VS6 **SP3** per fingerprint: ref module objects `0x0b/8447` x23 (C2 12.00.8447); RTM `VC98\LIB` CRT `0x0a/8168`; verdict **LIB-DIFF** (ref-only `0xc1c7b` product 12 build 7291 x3; count diffs `0x10000` 72/70, `0xa1fe8` 84/79, `0xb20ff` 23/29; our 29 TUs including data TUs) |
 | target row | `targets.json` MENU cflags `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow"]` with per-file `/Gy` on `path_2d.cpp` and `ui_controls.cpp` (folds the out-of-line empty stubs into the reference `0x1000eef0` group), libs/ldflags empty. Global `/Gy` is wrong: it also folds inline COMDAT-ANY stubs and collapses unrelated virtuals. |
@@ -191,3 +191,5 @@ Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` f
 `MenuButton::Process` 76.87 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x1000e050` and Ghidra pseudocode (`1000E050.c`). The reference lays out switch bodies `514, 513, 512, 275` (descending case order), so reordering the source cases aligns the jump-table targets and body addresses. Case 275 computes the quotient once and the remainder as `dragOffset - steps * stepSize` (a second `%` emits a second `idiv`), with the `steps > 0` branch first so `jle` targets the zero path. Case 512 uses the `if (m_dragging) ... else ...` hover calculation with ternary `inside ? 1 : 0` normalization, and `if (hover == 1 && !(m_flags & 2)) hover = 0;` gives the reference `test byte [esi+28h],2` / `xor` form. Re-measured Accuracy/Progress **88.74%**, 241/241 implemented, **170/241** exact function rows; method_queue refresh drops the row from the queue.
 
 `MenuPath::GetKeyCopy` 76.56 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x1000f640` (same `GetPrivateProfileStringA`/`ResolveTemplate`/`ResolveApp` expansion loop and `\n` unescape tail as `GetKey`/`GetText`). Mirror the verified `GetKey` expansion shape (`strlen(value) + 1 != 0` guard, zero terminator inside both the `$` and `else` branches) and use `m_value[i]`/`m_value[i + 1]`/`strlen(m_value)` in the unescape loop so VC6 emits the reference `[ebx+esi]` load, the `this`-relative `[esi+ecx+0x101]` newline test and the `this` spill at `[esp+0x10]` with `in` at `[esp+0x14]`. Re-measured Accuracy/Progress **88.84%**, 241/241 implemented, **171/241** exact function rows, 14/14 vtables 100%, `verexp` empty; method_queue refresh drops the row from the queue.
+
+`MenuWorld::LoadItems` 76.52 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x1000d580` (same `memset`/`Open`, inlined `GetField` filename/description parsing and per-item count loop). Moving `int index = 0;` above the `Open` call, guarding the two `GetField` results with `if (filename)` / `if (description)` and keeping the indexed `&m_items[index]` form (no explicit pointer local) reproduces the reference stack-slot coloring (`index` at local0, strength-reduced record pointer at local1) and branch layout. Re-measured Accuracy/Progress **88.94%**, 241/241 implemented, **172/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18f22`; method_queue refresh drops the row from the queue.
