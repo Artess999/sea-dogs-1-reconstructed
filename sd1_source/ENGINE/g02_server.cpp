@@ -14,7 +14,6 @@ dword g_renderTicks;
 int g_frameValue;  // ref 0x7C8D20
 int g_soundCount;
 int g_soundBufferCount;
-char g_dllExtension[5] = ".dll";
 
 // 0x431CB8: 1 / 1048576 (float bit pattern 0x35800000).
 const float g_mbScale = 9.5367431640625e-07f;
@@ -1192,50 +1191,39 @@ int ENGINE_SERVER::LoadModule(const char *name)
         return -1;
 
     int count = m_moduleCount;
-    if (count > 0)
+    for (int i = 0; i < count; ++i)
     {
-        for (int i = 0; i < count; ++i)
+        if (strcmp(name, m_modules[i].name) == 0 && m_modules[i].refCount != 0)
         {
-            if (strcmp(name, m_modules[i].name) == 0 && m_modules[i].refCount != 0)
-            {
-                ++m_modules[i].refCount;
-                return i;
-            }
+            ++m_modules[i].refCount;
+            return i;
         }
     }
 
-    int index = 0;
+    int index = -1;
     int addCount = 0;
-    if (count > 0)
+    for (int j = 0; j < count; ++j)
     {
-        for (index = 0; index < count; ++index)
+        if (m_modules[j].refCount == 0)
         {
-            if (m_modules[index].refCount == 0)
-                break;
-        }
-        if (index >= count)
-        {
-            if (count >= 1024)
-                return -1;
-            index = count;
-            addCount = 1;
+            index = j;
+            break;
         }
     }
-    else
+    if (index < 0)
     {
-        if (count >= 1024)
-            return -1;
         index = count;
         addCount = 1;
+        if (count >= 1024)
+            return -1;
     }
 
     char fileName[32];
     strcpy(fileName, g_strModulesDir);
-    strcat(fileName, name);
-    strcat(fileName, g_dllExtension);
-
     strcpy(m_modules[index].name, name);
     _strlwr(m_modules[index].name);
+    strcat(fileName, name);
+    strcat(fileName, ".dll");
 
     HMODULE library = LoadLibraryA(fileName);
     m_modules[index].hModule = library;

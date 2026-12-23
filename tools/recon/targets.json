@@ -2386,6 +2386,19 @@
       "/GX",
       "/Ow"
     ],
+    "file_cflags": {
+      "g02_server.cpp": [
+        "/Od",
+        "/Og",
+        "/Oi",
+        "/Ot",
+        "/Oy",
+        "/Ob2",
+        "/Gs",
+        "/Gy",
+        "/Ow"
+      ]
+    },
     "ldflags": ["/INCLUDE:__CIsqrt"]
   }
 }

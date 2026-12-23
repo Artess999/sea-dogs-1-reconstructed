@@ -125,7 +125,6 @@ extern dword g_renderTicks;
 extern int g_frameValue;
 extern int g_soundCount;
 extern int g_soundBufferCount;
-extern char g_dllExtension[5];
 extern const float g_mbScale;
 extern const unsigned char g_creditsEncoded[0x25];
 extern char g_traceMessageBuffer[260];

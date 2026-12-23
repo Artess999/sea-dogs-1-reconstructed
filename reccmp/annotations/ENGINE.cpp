@@ -2748,8 +2748,8 @@ char g_strTraceServerProcessSystemMessagesDirect[74];
 // GLOBAL: ENGINE 0x004377A4
 char g_strModulesDir[9];
 
-// GLOBAL: ENGINE 0x004377B0
-char g_dllExtension[5];
+// STRING: ENGINE 0x004377B0
+// ".dll"
 
 // GLOBAL: ENGINE 0x004377B8
 char g_strFormatSpaceStringInt[7];
