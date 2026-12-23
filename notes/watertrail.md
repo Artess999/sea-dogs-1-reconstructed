@@ -1,12 +1,12 @@
 # WATER TRAIL - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-22). First pass complete: **45/45**
+Status: **IN PROGRESS** (2026-12-23). First pass complete: **45/45**
 inventory module bodies implemented and matched, plus the two
 IDA-misnamed scalar deleting destructors (`TRAIL_POINT` `0x100017a0` and
 `TRAIL_PARTICLE` `0x10001c40`) = **47/47** catalogued module `FUNCTION`
 rows (`Implemented == function_count`); `datacmp` **35 variables / 0
 issues**; `verexp` empty; all **6 vtables 100%**; PE structural audit clean
-in the module code range. Thirty-eight function rows are exact; nine
+in the module code range. Thirty-nine function rows are exact; eight
 rows are open source-form/scheduling/register-allocation residues or the
 documented `BuildStrip` `int3` caveat. No raw pointer arithmetic, dummy
 variables, artificial volatility, inline assembly, cast chains or
@@ -33,8 +33,8 @@ uses those folded names.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.68%**, Progress **94.68%**, Implemented **100.00% (47 / 47)** |
-| exact rows | **38 / 47** function rows at 100% + **6 / 6** vtables at 100% (44 / 53 JSON function+vtable rows); 9 open function rows listed below |
+| `reccmp --nolib` | Accuracy **95.15%**, Progress **95.15%**, Implemented **100.00% (47 / 47)** |
+| exact rows | **39 / 47** function rows at 100% + **6 / 6** vtables at 100% (45 / 53 JSON function+vtable rows); 8 open function rows listed below |
 | `reccmp-datacmp --all --verbose` | **35 variables, 0 issues** (all MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **6 tables, 100%**: `WATER_TRAIL_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `WATER_TRAIL_CORE` `0x1000a0f0`, `TRAIL_POINT` `0x1000a10c`, `TRAIL_PARTICLE` `0x1000a168`, `WATER_TRAIL` `0x1000a180` |
@@ -83,9 +83,9 @@ Module layout recovered from the reference:
 
 ## Non-exact function rows
 
-All 38 other function rows are exact 100% (base/Entity folded stubs, core
+All 39 other function rows are exact 100% (base/Entity folded stubs, core
 ctor/destructor/render/field setters, point/particle ctor/destructor/update,
-clip/line/projection helpers, `CopyXYZ`, `Eval` overloads,
+including `TRAIL_POINT::Reset`, clip/line/projection helpers, `CopyXYZ`, `Eval` overloads,
 `IntersectClipVertices`, `ProjectVertexToLines`, `ProjectVertexToEdges`,
 `FinishVertexUV`, `ClipPolygon`,
 `WATER_TRAIL_CORE`/`TRAIL_POINT`/`TRAIL_PARTICLE`/`WATER_TRAIL` scalar
@@ -95,7 +95,6 @@ deleting destructors, `WATER_TRAIL::ProcessMessage` and all six vtables). Remain
 |---|---|---:|---|
 | 0x10001210 | `WATER_TRAIL_CORE::Update` | 31.30 | Source-form/stack-frame/register tie-break: 194 vs 166 lines; reference allocates `sub esp,0x3c` and keeps the bisection endpoint copies in stack slots, ours uses `0x20` and reuses registers; all arithmetic, midpoint bisection, `Spawn` loop, frame division and state writes match the reference pseudocode. No missing handler/statement. |
 | 0x100015f0 | `WATER_TRAIL_CORE::Spawn` | 96.83 | Two-line register initialisation order (`test/mov` setup vs `mov dl,1`); logic identical. |
-| 0x100017d0 | `TRAIL_POINT::Reset` | 77.91 | Stack-slot/FPU expression scheduling (`v33`/`v30`, `v15`, `v27`, `v22`, `m_10`) and rand-call interleaving; every formula, constant and field write matches the pseudocode. |
 | 0x10001ac0 | `TRAIL_POINT::Append` | 75.13 | Changed to reference `void` return (callers ignore it) to remove the artificial return-value spill; remaining lines are FPU/field-store scheduling and the green-channel stack spill. Semantics match. |
 | 0x10001db0 | `TRAIL_PARTICLE::Render` | 99.63 | One instruction-order difference remains: the reference `memset` expansion (`rep stosd`) precedes the descriptor zero/-1 stores, while ours follows them. Source ordering the zero/-1 stores before `memset` keeps the shared zero constant in `eax` (only the `rep` position differs); placing `memset` first makes VC6 color the zero constant `edi` across the tail loop, adding two `xor edi,edi` definitions and `cmp` in place of `test` (94.66). Candidate bound compares signed int addresses against the reference end symbol; semantics match. |
 | 0x10002130 | `BuildStrip` | 48.04 | Source-form/stack-frame/register allocation and branch layout differ; all geometry, line clipping, candidate drop/swap, fan triangulation, projections and diffuse packing follow the reference. **Caveat:** reference contains a literal `int3` at `0x10002500` in the degenerate zero-length-first-edge branch; the no-inline-assembly rule forbids emitting it, so our code takes the normal zero-length fallback there. That byte also creates the reference structural audit's single padding-class span `0x10002501..0x10002530` (47 bytes). `#pragma optimize("y", off)` is scoped to this function to force the reference EBP frame (the reference's inline debug trap/frame pointer is the likely original cause); it is the only pragma in the module. |

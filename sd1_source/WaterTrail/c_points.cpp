@@ -22,55 +22,48 @@ int TRAIL_POINT::Reset(int slotIndex, float px, float pz, float power, float sin
                        float pAz)
 {
     float sizeScale = size * 4.0f;
-    age = 0.0f;
     float lifeValue = ((float)rand() * 2.4414809e-5f + 0.5f) * 0.7f;
+    age = 0.0f;
     life = lifeValue;
     invLife = 1.0f / lifeValue;
-    float velocity = ((0.7f - (float)rand() * 4.2725911e-5f) * sizeScale + 1.0f) * power;
-    vx = velocity * sinv;
-    vz = velocity * cosv;
+    // The reference reuses the power argument as the scaled velocity factor.
+    power = ((0.7f - (float)rand() * 4.2725911e-5f) * sizeScale + 1.0f) * power;
+    vx = power * sinv;
+    vz = power * cosv;
     float lateralDistance = ((float)rand() * 3.0518511e-6f + 0.9f) * size * 0.9f;
-    float sideXOffset = -(lateralDistance * cosv);
-    float sideZOffset = lateralDistance * sinv;
-    float targetX;
-    float targetZ;
+    float offsetX = -(lateralDistance * cosv);
+    float offsetZ = lateralDistance * sinv;
     if (slotIndex & 0x20)
     {
-        targetX = sideXOffset + pAx - sinv * trailOffset * 0.35f;
-        targetZ = sideZOffset + pAz - cosv * trailOffset * 0.35f;
+        offsetX = offsetX + pAx - sinv * trailOffset * 0.35f;
+        offsetZ = offsetZ + pAz - cosv * trailOffset * 0.35f;
     }
     else
     {
-        targetX = pAx - sideXOffset - sinv * trailOffset * 0.35f;
-        targetZ = pAz - sideZOffset - cosv * trailOffset * 0.35f;
+        offsetX = pAx - offsetX - sinv * trailOffset * 0.35f;
+        offsetZ = pAz - offsetZ - cosv * trailOffset * 0.35f;
     }
     float spawnBlend = (float)rand() * 9.5370342e-7f + (float)(slotIndex & 0x1F) * 0.03125f;
-    x = (targetX - px) * spawnBlend + px;
-    z = (targetZ - pz) * spawnBlend + pz;
+    x = (offsetX - px) * spawnBlend + px;
+    z = (offsetZ - pz) * spawnBlend + pz;
     y = g_sea->WaveHeight(x, z);
-    float rawSpeedScale = velocity * 10.0f;
-    float speedScale = rawSpeedScale;
-    if (rawSpeedScale <= 1.0f)
-    {
-        if (speedScale < 0.3f)
-            speedScale = 0.3f;
-    }
-    else
-    {
-        speedScale = 1.0f;
-    }
+    power = power * 10.0f;
+    if (power > 1.0f)
+        power = 1.0f;
+    else if (power < 0.3f)
+        power = 0.3f;
     if (autoSize)
         baseSize = sizeScale * 0.8f;
     float invBlend = 1.0f - spawnBlend;
-    pointSize = (invBlend * 0.2f + 0.8f) * baseSize * speedScale;
-    float opacityBase = ((float)rand() * 4.8829617e-5f + 0.2f) * speedScale;
+    pointSize = (invBlend * 0.2f + 0.8f) * baseSize * power;
+    float opacityBase = ((float)rand() * 4.8829617e-5f + 0.2f) * power;
     float opacityValue = opacityBase + opacityBase;
     opacity = opacityValue;
     if (opacityValue < 0.0f)
         opacity = 0.0f;
     if (opacity > 1.0f)
         opacity = 1.0f;
-    arcHeight = (invBlend * 0.4f + 0.6f) * sizeScale * speedScale * 0.04f;
+    arcHeight = (invBlend * 0.4f + 0.6f) * sizeScale * power * 0.04f;
     int randValue = rand();
     active = 1;
     rotation = (float)randValue * 0.00019175345f;
