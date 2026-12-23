@@ -20,9 +20,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 84.08% / Progress 84.08%**
-  - **70 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14fea` bytes on
+  - **Accuracy 84.65% / Progress 84.65%**
+  - **71 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+- `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14f8a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -189,7 +189,6 @@ or handlers.
 | 0x10003600 | `CORE_ACTION::FindArgDesc` | 61.40 | Token scan/loop register roles differ |
 | 0x1000dd10 | `CORE_IDF::FindKey` | 62.65 | Hash loop rewritten; register swap and loop check order differ |
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 64.17 | Local file/name-buffer scoping differs |
-| 0x1000afd0 | `CORE_ReadChunk` | 66.39 | Local buffer/file loop layout differs |
 | 0x10003b50 | `LCORE::~LCORE` | 98.78 | Full deallocation order and register/prologue match; only the final loading-texture sign check encodes `cmp eax,ebx` instead of the reference `test eax,eax` (VC6 constant-candidate promotion) |
 | 0x10008c00 | `LCORE::OpenDialogTerminal` | 98.73 | Two call-setup instructions (`mov edx,[ebx]` vtable load and `push NewFileName`) differ in order under `/Ow`-off scheduling; `/Ow` reproduces reference exactly but regresses HandlePlayerDeath (see section below) |
 
@@ -1019,3 +1018,25 @@ flags) reproduce the reference instruction sequence but leave this same
 constant-candidate promotion.  CORE Accuracy/Progress **84.35%**, Implemented
 114 / 114, 70 / 114 function rows at 1.0, `.text` parity `0x14fea`, `verexp`
 empty, `datacmp` 462 / 0.
+
+## CORE_ReadChunk functional identity and naming recheck (2026-12-23)
+
+REA IDA/Ghidra at `0x1000AFD0` (278 bytes, frame `0x110`) confirms the full
+body: `ReadFile` the 4-byte name length and reject a failed read, zero byte
+count, negative length or length `>= 0x104`; `ReadFile` the name into
+`fileName[260]`, then the 4-byte file size and reject `-1`; `malloc` the
+payload and `ReadFile` it; `CreateFileA(fileName, 0x40000000, 1, 0, 2, 0x80,
+0)` and reject `-1`; `WriteFile` the payload, `CloseHandle`, `free`, return 1.
+All failure checks jump to one shared `fail` epilogue (`xor eax,eax`), while
+the success path returns 1 before it. The previous source used separate
+`return 0` statements (a separate epilogue before every later block) and
+zero-initialized the locals, which added dead zero stores and changed the
+signed length test. Removing the initializers, using a function-top
+declaration block with `goto fail`, and declaring `nameLen` as signed `int`
+with `if (nameLen < 0 || nameLen >= 0x104)` reproduces the reference body
+exactly (100.00%; `CORE_ReadChunk`, 0x1000afd0; CORE Accuracy/Progress 84.35
+-> 84.65, 71 / 114 function rows at 1.0, `.text` parity `0x14f8a`, `datacmp`
+462 MATCH / 0 issues, `verexp` empty). Naming recheck: the canonical decorated
+symbol `?CORE_ReadChunk@@YGHPAX@Z` confirms `int __stdcall
+CORE_ReadChunk(HANDLE)`; no reference DLL/trace string mentions it, so the
+semantic parameter name `hFile` is kept.

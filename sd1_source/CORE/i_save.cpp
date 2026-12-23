@@ -43,34 +43,38 @@ int LCORE::WriteChunk(HANDLE hSaveFile, const char *fileName)
 
 int __stdcall CORE_ReadChunk(HANDLE hFile)
 {
-    dword nameLen = 0;
-    dword read = 0;
-    if (!ReadFile(hFile, &nameLen, 4, &read, 0))
-        return 0;
-    if (!read)
-        return 0;
-    if (nameLen >= 0x104)
-        return 0;
+    int nameLen;
+    dword read;
     char fileName[260];
+    dword fileSize;
+    void *buf;
+    HANDLE h;
+    if (!ReadFile(hFile, &nameLen, 4, &read, 0))
+        goto fail;
+    if (!read)
+        goto fail;
+    if (nameLen < 0 || nameLen >= 0x104)
+        goto fail;
     if (!ReadFile(hFile, fileName, nameLen, &read, 0))
-        return 0;
-    dword fileSize = 0;
+        goto fail;
     if (!ReadFile(hFile, &fileSize, 4, &read, 0))
-        return 0;
+        goto fail;
     if (fileSize == (dword)-1)
-        return 0;
-    void *buf = malloc(fileSize);
+        goto fail;
+    buf = malloc(fileSize);
     if (!buf)
-        return 0;
+        goto fail;
     if (!ReadFile(hFile, buf, fileSize, &read, 0))
-        return 0;
-    HANDLE h = CreateFileA(fileName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
+        goto fail;
+    h = CreateFileA(fileName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
     if (h == (HANDLE)-1)
-        return 0;
+        goto fail;
     WriteFile(h, buf, fileSize, &read, 0);
     CloseHandle(h);
     free(buf);
     return 1;
+fail:
+    return 0;
 }
 
 // ---------------------------------------------------------------------------
