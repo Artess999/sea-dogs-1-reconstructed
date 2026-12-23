@@ -2,11 +2,35 @@
 
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
-- `Implemented: 96.91% (94/97)`
-- `Accuracy: 84.13%`, `Progress: 81.53%`
-- `.text` accepted/analysis parity: `0x12280` bytes on both sides
+- `Implemented: 100.00% (97/97)`
+- `Accuracy: 84.67%`, `Progress: 84.67%`
+- `.text` accepted/analysis parity: `0x12290` bytes on both sides
 - `datacmp` 363 variables / 0 issues, `verexp` empty
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR::UpdateCompass` 78.34% -> 82.80%
+
+Functional identity was rechecked against the IDA/Ghidra dumps for
+`0x10006510`. Two source-level fixes:
+
+1. The target bearing is `atan(dy / dx)`, not `atan2(dy / dx, 1.0)`. The
+   reference has `fld1` before `fpatan` (atan's implicit second argument);
+   `atan2(..., 1.0)` emitted a constant-pool `fld qword [1.0]`. This is the
+   same mathematical result and raised the row 78.34 -> 80.51.
+2. The fan loop keeps the previous endpoints in `oldX`/`oldY`, computes the
+   new `endX`/`endY` first, and assigns the vertices in the reference
+   store order (`tri[0].x`, `tri[1].x`, `tri[0].y`, `tri[1].y`, colors,
+   `tri[2]`). This reproduces the reference 192-instruction shape and the
+   `fsub`/`fadd` schedule; row 80.51 -> 82.80.
+
+Residue: the reference frame is `0x220` (8 scalar slots, including a separate
+slot for `shipScreenX`/`__ftol` temp and two previous-endpoint temporaries)
+while ours is `0x21c` (7 slots); slot ordering, the color accumulator
+(`edx` in the reference vs `eax`), and the target-loop compare/`fpatan`
+placement are VC6 stack/register scheduling ties. No missing reference logic.
+Module measured Accuracy **84.67%**, Progress **84.67%**, Implemented
+**100.00% (97/97)**; `.text` parity `0x12290`; `datacmp` 363 variables /
+0 issues; `verexp` empty.
 
 ## Thirtieth pass: `NAVIGATOR::Init` 83.76% -> 99.86%
 

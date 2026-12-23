@@ -53,17 +53,19 @@ void NAVIGATOR::UpdateCompass()
     {
         double nextAngleDouble = angle + 0.034906585f;
         nextAngle = nextAngleDouble;
-        tri[1].x = endX;
-        tri[1].y = endY;
+        float oldX = endX;
+        float oldY = endY;
+        endX = (float)(cos(nextAngleDouble) * 63.0 + centerX);
+        endY = (float)(sin(nextAngle) * 63.0 + centerY);
         int shade = shadeStep / 30;
         int argbColor = ((shade | (shade << 8)) << 8) | shade;
         tri[0].x = centerX;
+        tri[1].x = oldX;
         tri[0].y = centerY;
+        tri[1].y = oldY;
         tri[0].color = argbColor;
         tri[1].color = argbColor;
         tri[2].color = argbColor;
-        endX = (float)(cos(nextAngleDouble) * 63.0 + centerX);
-        endY = (float)(sin(nextAngle) * 63.0 + centerY);
         tri[2].x = endX;
         tri[2].y = endY;
         m_renderService->DrawProjectedTriangles((dword)tri, (dword)m_map.m_whiteTexture);
@@ -103,7 +105,7 @@ void NAVIGATOR::UpdateCompass()
                     }
                     else
                     {
-                        float atanAngle = atan2((e->m_matrix[14] - shipScreenZ) / (targetScreenX - shipScreenX), 1.0);
+                        float atanAngle = atan((e->m_matrix[14] - shipScreenZ) / (targetScreenX - shipScreenX));
                         if (targetScreenX > shipScreenX)
                             bearingAngle = 1.5707963267948966 - atanAngle;
                         else
