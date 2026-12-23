@@ -155,8 +155,15 @@ volatile/cast variants, and the `SHELF.h` layout experiments.
    identical 7 calls / 15 jcc / 5 jmp / frame, 256 instructions both sides;
    difference is compiler register and scheduling choice in the midpoint
    blocks (`v` in `eax` vs reference `ecx`, load `b` before `imul`, store via
-   `al` vs `cl`), not missing logic. Source permutations and all tested flags
-   did not flip it.
+   `al` vs `cl`), not missing logic. REA pseudocode confirms the current
+   algorithm (four midpoint blocks, centre average, recursive tail loop) is
+   functionally identical. Rechecked source variants: stepwise/temp/idempotent
+   arithmetic expressions, inline and auto-inlined helpers, cached-index and
+   pointer stores, every declaration-scope/qualifier/type permutation and
+   manual `while` loop all normalise to the same 256-instruction listing;
+   cached index changes only the compare operand order, and the reference
+   register tie-break was not reachable. Source permutations and all tested
+   flags did not flip it.
 3. **Diagnostics outside acceptance:** `.text` `0x5362` against `0x53b2`
    (-0x50), `.rdata` accepted and `.data` equal, `.reloc` `0x5ac` against
    `0x5a8`, Rich `COMPILER-MATCH`, analysis `.text` equal to accepted
