@@ -2,7 +2,7 @@
 #define _SKY_H_
 
 #include "d_types.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -33,7 +33,7 @@ struct SKY_MESSAGE_PAYLOAD
     dword colorPacked;      // +0x0C (message +0x1C)
     dword rangeHighPacked;  // +0x10 (message +0x20)
     dword color;            // +0x14 (message +0x24)
-    VEC3 light;             // +0x18 (message +0x28)
+    CVECTOR light;          // +0x18 (message +0x28)
     float exponent;         // +0x24 (message +0x34)
 };
 
@@ -42,8 +42,8 @@ struct SKY_MESSAGE_PAYLOAD
 struct SKY_VIEW
 {
     char pad_000[0x18];
-    VEC3 pos;  // +0x18
-    VEC3 dir;  // +0x24
+    CVECTOR pos;  // +0x18
+    CVECTOR dir;  // +0x24
 };
 
 class SKY : public Entity
@@ -75,7 +75,7 @@ public:
     dword m_color;         // +0x0B4 colour
     long m_randomTimer;    // +0x0B8 timer
     long m_randomEnabled;  // +0x0BC randomize enable
-    VEC3 m_light;          // +0x0C0 light x/y/z
+    CVECTOR m_light;       // +0x0C0 light x/y/z
     long m_redScale;       // +0x0CC red scale
     long m_greenScale;     // +0x0D0 green scale
     long m_blueScale;      // +0x0D4 blue scale

@@ -84,7 +84,7 @@ slot 2 of SKY); the two real 9-slot tables are annotated at `0x100080a8` and
 +0x0B4  dword m_B4 colour (ctor 0xFFFFFF)
 +0x0B8  long m_B8  timer (ctor 0)
 +0x0BC  long m_BC  randomize enable (ctor 0)
-+0x0C0  VEC3 m_light  light x/y/z (ctor {0,0,1})
++0x0C0  CVECTOR m_light  light x/y/z (ctor {0,0,1})
 +0x0CC  long m_CC  channel R scale (ctor 0)
 +0x0D0  long m_D0  channel G scale (ctor 0)
 +0x0D4  long m_D4  channel B scale (ctor 0)
@@ -126,7 +126,7 @@ types.
 ## Behaviour
 
 - **Construct**: sets the ctor fields from the table above, `m_handle = -1`,
-  assigns a local `VEC3 light = {0,0,1}` to `m_light` (reproducing the
+  assigns a local `CVECTOR light = {0,0,1}` to `m_light` (reproducing the
   reference 0x0C stack frame and `lea` to `+0xC0`), vptr to the SKY table.
 - **Init**: stores `api`, takes the context-2 service through `v50(2)`/`v59`,
   sets `m_flags = 1`, returns 1; returns 0 on null api/service.
@@ -160,7 +160,7 @@ match the reference sizes. Target flags are the default `/O2` (`cflags` empty).
 ## Residues
 
 1. **`SKY::SKY` raw 0.9167 (33/36 instructions), effective 100 aligned.**
-   Grouping `+0xC0..+0xC8` into `VEC3 m_light` and assigning the local
+   Grouping `+0xC0..+0xC8` into `CVECTOR m_light` and assigning the local
    `{0,0,1}` vector reproduced the reference 0x0C stack frame, `lea` to
    `+0xC0`, the `edx`/`ecx` constant registers and 33 of 36 instruction slots
    (38.10 -> 91.67 raw). The only remaining ordering differences are the
@@ -195,3 +195,7 @@ unexplained span is the CRT padding at `0x10001c39`, and the four `code`
 spans (`0x10004cb7`, `0x10005156`, `0x100053a6`, `0x10007869`) are all in the
 CRT range. Both module vtables and all 11 module bodies carry markers on their
 real starts.
+
+- All sky view, message-light and local vectors use the original common
+  `CVECTOR` (`COMMON_H/cvector.h`); the initial light is constructed with
+  `CVECTOR(0.0f, 0.0f, 1.0f)`.

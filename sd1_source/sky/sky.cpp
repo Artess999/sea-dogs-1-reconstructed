@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "vec3.h"
+#include "cvector.h"
 #include <stdlib.h>
 #include <math.h>
 #include "sky.h"
@@ -36,7 +36,7 @@ SKY::SKY()
     m_phaseSpeed = 0.0f;
     m_exponent = 1.0f;
 
-    VEC3 initialLight = {0.0f, 0.0f, 1.0f};
+    CVECTOR initialLight(0.0f, 0.0f, 1.0f);
     m_light = initialLight;
 
     unk_88 = 0.0f;
@@ -102,7 +102,7 @@ long SKY::Realize(dword, long)
     SKY_VIEW_BUFFER viewBuffer;
     m_service->GetRenderState(0x17, (dword)viewBuffer.d);
 
-    VEC3 camPos;
+    CVECTOR camPos;
     SKY_VIEW *view = (SKY_VIEW *)((VAPI *)m_api)->GetCamera(0);
     if (view)
     {
