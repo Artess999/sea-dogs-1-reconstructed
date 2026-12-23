@@ -5,16 +5,16 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **87.96%**, Progress **87.96%**:
-**162 of 241** function rows are exact (100.00%); the remaining 79 rows
+`reccmp --nolib` reports Accuracy **88.04%**, Progress **88.04%**:
+**163 of 241** function rows are exact (100.00%); the remaining 78 rows
 are open codegen/source-form residues (49 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **87.96%**, Progress **87.96%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **162 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **88.04%**, Progress **88.04%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **163 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
@@ -173,3 +173,5 @@ Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` f
 `OptionsApplyConfirm` 83.64 -> 100.00 (2026-12-23): the reference guards the handler with `switch (button) { case 1: ... }`, which VC6 compiles as `mov eax, edx; dec eax; jnz` and tail-duplicates `g_optionsWindow->m_refresh = 1` into each return path; mirror the verified `MainMenuConfirmNotify` switch shape (`case 1: if (data == 13) { ... } break; default: break;`) instead of the flat `if (button == 1 && data == 13)`, which emitted `cmp edx, 1` and reused `edx` as the constant `1` argument to `ChangeMode`. Re-measured Accuracy/Progress **87.67%**, 241/241 implemented, **159/241** exact function rows, 14/14 vtables 100%, datacmp 820 variables / 0 issues, `verexp` empty, `.text` parity `0x18f22`.
 
 `LoadGameButtonNotify` 82.24 -> 100.00 (2026-12-23): the reference `.sav` append is the VC6 constant-length `strcat` lowering (`repne scasb` on the destination, `dec edi`, dword+byte copy), not a `memcpy(Buffer + strlen(Buffer), g_strSaveExtension, 5)` expansion (which materializes `not ecx; dec ecx; lea`). The bytes at `0x1001b564` are a `.sav` string literal, not a module global; the invented `g_strSaveExtension` variable/annotation was removed and the marker changed to `// STRING: MENU 0x1001b564` with `// ".sav"`. All four `window_loadgame.cpp` append sites now use `strcat(Buffer, ".sav")`, which also raised `LoadGameWindow::Input` 58.12 -> 66.26 and `LoadGameEditFilesNotify` 46.31 -> 55.72. Re-measured Accuracy/Progress **87.96%**, 241/241 implemented, **162/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18ef2`.
+
+`MenuUiManager::Remove` 81.19 -> 100.00 (2026-12-23): mirror the verified MAP/TOWN `UiRemove` source shape: the shift loop condition is `for (int j = i; j < count; ++j)` (the `count - 1` form made VC6 compute and reload `count - 1` with extra `dec edx` instructions), and the refresh tail counts down `result` directly with `int i = 0; do { ... } while (--result);` returning `result`, so the loop's final zero `eax` is the return value and no explicit `xor eax, eax` is emitted. Re-measured Accuracy/Progress **88.04%**, 241/241 implemented, **163/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18ef2`.

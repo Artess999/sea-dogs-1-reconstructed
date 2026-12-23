@@ -59,7 +59,7 @@ int MenuUiManager::Remove(MenuControl *widget)
                 {
                     active = 0;
                     pressed = 0;
-                    for (int j = i; j < count - 1; ++j)
+                    for (int j = i; j < count; ++j)
                         widgets[j] = widgets[j + 1];
                     count = count - 1;
                     break;
@@ -70,9 +70,12 @@ int MenuUiManager::Remove(MenuControl *widget)
     int result = count;
     if (result > 0)
     {
-        for (int i = 0; i < result; ++i)
+        int i = 0;
+        do
+        {
             reinterpret_cast<MenuWindowBase *>(widgets[i])->m_refresh = 1;
-        return 0;
+            ++i;
+        } while (--result);
     }
     return result;
 }
