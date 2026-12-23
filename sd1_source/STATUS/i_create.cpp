@@ -294,13 +294,13 @@ CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surfac
 int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface, STATUS_LABEL_DESC *desc, int baseX,
                                   int baseY, int textFlags, int drawNow)
 {
+    int xMarker = 0;
+    int yMarker = 0;
     int alreadyScaled = 1;
-    int red, green, dyValue, dxValue, textWidth, markerX, textHeight, markerY, blue;
+    int dyValue, dxValue, textWidth, markerX, textHeight, markerY;
     char token[256];
     const char *value;
     const char *mark;
-    int xMarker = 0;
-    int yMarker = 0;
 
     if (!desc)
         return 0;
@@ -315,16 +315,17 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
     {
         const char *rest = STATUS_CutToken(mark, desc->m_fontName, g_labelFontDelim);
         sscanf(rest, g_strFormatInt2_2, &desc->m_fontSize, &alreadyScaled);
+        float scale = g_fontScaleBias + g_scaleXBase;
         if (!alreadyScaled && g_scaleXBase != g_zeroFloat)
-            desc->m_fontSize = (int)((double)desc->m_fontSize / (g_fontScaleBias + g_scaleXBase));
+            desc->m_fontSize = (int)((double)desc->m_fontSize / scale);
     }
     mark = FindMarker(value, g_strLabelTextTag);
     if (mark)
     {
         STATUS_CutToken(mark, desc->m_text, g_labelTextQuote);
         g_uiFont->Measure(desc->m_fontName, desc->m_fontSize, textFlags, desc->m_text, &textWidth, &textHeight);
-        desc->m_rect.left = 0;
         desc->m_rect.top = 0;
+        desc->m_rect.left = 0;
         desc->m_rect.right = textWidth;
         desc->m_rect.bottom = textHeight;
     }
@@ -333,14 +334,14 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
     {
         STATUS_CutToken(mark, token, g_labelDxQuote);
         sscanf(token, g_strFormatInt_35, &dxValue);
-        desc->m_rect.right = (int)((double)dxValue * (alreadyScaled ? g_scaleXBase : g_oneFloat));
+        desc->m_rect.right = (int)((alreadyScaled ? g_scaleXBase : g_oneFloat) * dxValue);
     }
     mark = FindMarker(value, g_strLabelDyTag);
     if (mark)
     {
         STATUS_CutToken(mark, token, g_labelDyQuote);
         sscanf(token, g_strFormatInt_36, &dyValue);
-        desc->m_rect.bottom = (int)((double)dyValue * (alreadyScaled ? g_scaleYBase : g_oneFloat));
+        desc->m_rect.bottom = (int)((alreadyScaled ? g_scaleYBase : g_oneFloat) * dyValue);
     }
     mark = FindMarker(value, g_strLabelXoMarker);
     if (mark)
@@ -375,6 +376,7 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
     mark = FindMarker(value, g_strLabelRgbTag);
     if (mark)
     {
+        int red, green, blue;
         sscanf(mark, g_strFormatInt3_6, &red, &green, &blue);
         desc->m_color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
@@ -386,13 +388,11 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
     }
     sscanf((const char *)xMarker, g_strFormatInt_37, &markerX);
     sscanf((const char *)yMarker, g_strFormatInt_38, &markerY);
-    int x = (int)((double)(baseX + markerX) * (alreadyScaled ? g_scaleXBase : g_oneFloat));
-    int y = (int)((double)(baseY + markerY) * (alreadyScaled ? g_scaleYBase : g_oneFloat));
-    desc->m_x = x;
-    desc->m_y = y;
+    desc->m_x = (int)((alreadyScaled ? g_scaleXBase : g_oneFloat) * (baseX + markerX));
+    desc->m_y = (int)((alreadyScaled ? g_scaleYBase : g_oneFloat) * (baseY + markerY));
     int flags = desc->m_flags;
-    int drawX = x;
-    int drawY = y;
+    int drawX = desc->m_x;
+    int drawY = desc->m_y;
     if (flags & 1)
         drawX = (int)((double)drawX - desc->m_rect.right * g_half);
     if (flags & 4)
@@ -403,8 +403,8 @@ int __fastcall STATUS_CreateLabel(const char *app, const char *key, int surface,
         drawY -= desc->m_rect.bottom;
     OffsetRect(&desc->m_rect, drawX, drawY);
     if (drawNow)
-        STATUS_DrawText(g_uiFont, desc->m_fontName, desc->m_fontSize, surface, desc->m_x, desc->m_y, flags, textFlags,
-                        desc->m_color, desc->m_text);
+        STATUS_DrawText(g_uiFont, desc->m_fontName, desc->m_fontSize, surface, desc->m_x, desc->m_y, desc->m_flags,
+                        textFlags, desc->m_color, desc->m_text);
     g_uiFont->m_hasAvg = 0;
     return 1;
 }
