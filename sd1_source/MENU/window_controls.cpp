@@ -358,23 +358,21 @@ void KeyControlsWindow::ClampScroll()
     int baseScroll = m_scrollY;
     for (int g = 0; g < 6; ++g)
     {
-        MENU_KEY_GROUP *group = &m_groups[g];
-        if (group->count)
+        if (m_groups[g].count)
         {
             if (g == m_selectedGroup)
             {
-                MENU_CONTROL_ENTRY *item = &group->items[m_selectedItem];
-                if (item->rect.top + y <= m_controlsRect.top)
-                    m_scrollY = baseScroll + m_controlsRect.top - item->rect.top - y;
+                if (m_groups[g].items[m_selectedItem].rect.top + y <= m_controlsRect.top)
+                    m_scrollY = baseScroll + m_controlsRect.top - m_groups[g].items[m_selectedItem].rect.top - y;
 
+                double itemBottom = (double)(m_groups[g].items[m_selectedItem].rect.bottom + y);
                 double bottomLimit =
                     (double)(m_controlsRect.bottom - m_controlsRect.top) - g_scrollBarMargin * g_uiScaleY;
-                double itemBottom = (double)(item->rect.bottom + y);
                 if (itemBottom >= bottomLimit)
                     m_scrollY = (int)((double)m_scrollY - (itemBottom - bottomLimit));
                 break;
             }
-            y = (int)((double)group->rect.bottom + g_groupSpacing * g_uiScaleY + (double)y);
+            y = (int)((double)m_groups[g].rect.bottom + g_groupSpacing * g_uiScaleY + (double)y);
         }
     }
 
