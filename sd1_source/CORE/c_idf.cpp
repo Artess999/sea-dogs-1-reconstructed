@@ -314,31 +314,19 @@ int CORE_IDF::LoadRecord(int index)
 int CORE_IDF::FindRecord(const char *fieldName, const char *fieldValue)
 {
     m_queryRecord = 0;
-    if (!m_recordCount)
-        return -1;
-    int record = 0;
-    for (;;)
+    for (unsigned int recordIndex = 0; recordIndex < m_recordCount; ++recordIndex)
     {
-        LoadRecord(record);
-        unsigned int i = 0;
-        if (m_fieldCount)
+        LoadRecord(recordIndex);
+        for (unsigned int fieldIndex = 0; fieldIndex < m_fieldCount; ++fieldIndex)
         {
-            for (; _strcmpi(fieldName, m_fields[i].name) || _strcmpi(fieldValue, m_fields[i].value);)
+            if (!_strcmpi(fieldName, m_fields[fieldIndex].name) && !_strcmpi(m_fields[fieldIndex].value, fieldValue))
             {
-                ++i;
-                if (i >= m_fieldCount)
-                    break;
-            }
-            if (i < m_fieldCount)
-            {
-                m_queryRecord = record;
-                return record;
+                m_queryRecord = recordIndex;
+                return recordIndex;
             }
         }
-        ++record;
-        if ((unsigned int)record >= m_recordCount)
-            return -1;
     }
+    return -1;
 }
 
 int CORE_IDF::FindKey(const char *key)

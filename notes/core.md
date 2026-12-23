@@ -20,8 +20,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 81.37% / Progress 81.37%**
-  - **63 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 81.56% / Progress 81.56%**
+  - **64 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14e0a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
@@ -199,7 +199,6 @@ or handlers.
 Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 72.92, `LCORE::LoadSublevel` 73.22, `CORE_ACTION::CORE_ACTION` 75.00,
 `AddChild` 75.00, `Init` 76.23, `FindChildSlot` 76.92, `LoadInterface` 84.67,
-`FindRecord` 77.88,
 `CORE_DIALOG::Load` 84.80,
 `SaveAuto` 98.00,
 `ClearGameData` 93.94,
@@ -718,3 +717,23 @@ Naming recheck: the canonical decorated symbol
 confirms `CORE_PLAYER *__thiscall LCORE::FindPlayerByLocation(CORE_LOCATION *)`;
 no reference string mentions the method, so `loc` and the semantic field names
 stay. `datacmp` stays 462 MATCH / 0 issues; `verexp` stays empty.
+
+## CORE_IDF::FindRecord functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x1000DC90` (127 bytes) confirms the body: clear `m_queryRecord`,
+scan records while `recordIndex < m_recordCount` (unsigned), call
+`LoadRecord(recordIndex)`, scan fields while `fieldIndex < m_fieldCount`, match
+`_strcmpi(fieldName, m_fields[fieldIndex].name) == 0` and
+`_strcmpi(m_fields[fieldIndex].value, fieldValue) == 0`, set
+`m_queryRecord = recordIndex` and return it, else return -1. The reference
+shapes the two loops as plain unsigned `for` loops (entry `cmp/jbe` on
+`m_recordCount`, `test/jbe` on `m_fieldCount`, single bottom compare per loop)
+and swaps the second `_strcmpi` arguments to `(value, fieldValue)`. Rewriting
+the old manual `for(;;)`/`break`/post-loop `i < m_fieldCount` shape to the
+sibling `SHIP_IDF::FindRecord` loop form reproduces the reference exactly
+(100.00%; `CORE_IDF::FindRecord`, 0x1000dc90; CORE Accuracy 81.37 -> 81.56,
+64 / 114 rows at 1.0, `datacmp` 462 MATCH / 0 issues). Naming recheck: the
+canonical decorated symbol `?FindRecord@CORE_IDF@@QAEHPBD0@Z` confirms
+`int __thiscall CORE_IDF::FindRecord(const char *, const char *)`; no reference
+DLL/trace string mentions the method, so the semantic parameter names
+`fieldName` and `fieldValue` stay.
