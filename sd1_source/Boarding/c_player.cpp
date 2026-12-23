@@ -117,12 +117,7 @@ void CBOARDING_PLAYER::Update(float delta)
 
 byte CBOARDING_PLAYER::CheckAction(int id)
 {
-    if (m_attackModifier)
-    {
-        StartAction(id, 0.0f, 0.200000003f, 1);
-        return 1;
-    }
-    else
+    if (!m_attackModifier)
     {
         if (m_opponent && (m_opponent->GetCurrentActionId() < 0x65 || m_opponent->GetCurrentActionId() > 0x6C))
         {
@@ -134,6 +129,8 @@ byte CBOARDING_PLAYER::CheckAction(int id)
             return 0;
         }
     }
+    StartAction(id, 0.0f, 0.200000003f, 1);
+    return 1;
 }
 
 void CBOARDING_PLAYER::OnKeyDown(int key)
