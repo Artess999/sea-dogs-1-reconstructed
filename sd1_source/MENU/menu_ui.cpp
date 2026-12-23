@@ -68,11 +68,12 @@ int __fastcall RequestScreenSwitch(int screenIndex)
 int __fastcall ParseLayoutPosition(const char *layout, RECT *rect, int *xOut, int *yOut)
 {
     const char *found;
-    int center;
-    int x;
-    int y;
     int valueX;
     int valueY;
+    int centerX;
+    int centerY;
+    int x;
+    int y;
     char Buffer[256];
 
     found = FindLayoutToken(layout, g_strXo);
@@ -80,12 +81,12 @@ int __fastcall ParseLayoutPosition(const char *layout, RECT *rect, int *xOut, in
     {
         CopyToken(found, Buffer, g_strComma);
         sscanf(Buffer, g_strFormatInt, &valueX);
-        center = rect->right / 2;
-        x = (int)((double)valueX * g_uiScaleX - (double)center);
+        centerX = rect->right / 2;
+        x = (int)(valueX * g_uiScaleX - centerX);
     }
     else
     {
-        x = center;
+        x = centerX;
     }
 
     found = FindLayoutToken(layout, g_strYo);
@@ -93,12 +94,12 @@ int __fastcall ParseLayoutPosition(const char *layout, RECT *rect, int *xOut, in
     {
         CopyToken(found, Buffer, g_strComma_2);
         sscanf(Buffer, g_strFormatInt_2, &valueY);
-        center = rect->bottom / 2;
-        y = (int)((double)valueY * g_uiScaleY - (double)center);
+        centerY = rect->bottom / 2;
+        y = (int)(valueY * g_uiScaleY - centerY);
     }
     else
     {
-        y = center;
+        y = centerY;
     }
 
     found = FindLayoutToken(layout, g_strXl);
@@ -106,7 +107,7 @@ int __fastcall ParseLayoutPosition(const char *layout, RECT *rect, int *xOut, in
     {
         CopyToken(found, Buffer, g_strComma_3);
         sscanf(Buffer, g_strFormatInt_3, &valueX);
-        x = (int)((double)valueX * g_uiScaleX);
+        x = (int)(valueX * g_uiScaleX);
     }
 
     found = FindLayoutToken(layout, g_strYl);
@@ -114,7 +115,7 @@ int __fastcall ParseLayoutPosition(const char *layout, RECT *rect, int *xOut, in
     {
         CopyToken(found, Buffer, g_strComma_4);
         sscanf(Buffer, g_strFormatInt_4, &valueY);
-        y = (int)((double)valueY * g_uiScaleY);
+        y = (int)(valueY * g_uiScaleY);
     }
 
     found = FindLayoutToken(layout, g_strXr);
@@ -122,7 +123,7 @@ int __fastcall ParseLayoutPosition(const char *layout, RECT *rect, int *xOut, in
     {
         CopyToken(found, Buffer, g_strComma_5);
         sscanf(Buffer, g_strFormatInt_5, &valueX);
-        x = (int)((double)valueX * g_uiScaleX - (double)rect->right);
+        x = (int)(valueX * g_uiScaleX - rect->right);
     }
 
     found = FindLayoutToken(layout, g_strYr);
@@ -130,13 +131,13 @@ int __fastcall ParseLayoutPosition(const char *layout, RECT *rect, int *xOut, in
     {
         CopyToken(found, Buffer, g_strComma_6);
         sscanf(Buffer, g_strFormatInt_6, &valueY);
-        y = (int)((double)valueY * g_uiScaleY - (double)rect->bottom);
+        y = (int)(valueY * g_uiScaleY - rect->bottom);
         *xOut = x;
         *yOut = y;
         return y;
     }
-    *yOut = y;
     *xOut = x;
+    *yOut = y;
     return (int)xOut;
 }
 
