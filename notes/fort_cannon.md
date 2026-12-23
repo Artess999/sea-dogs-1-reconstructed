@@ -13,7 +13,7 @@ every reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.00%**, Progress **92.00%**, Implemented **100.00% (35 / 35)**; 26 function rows raw 100 + 4 / 4 vtables |
+| `reccmp --nolib` | Accuracy **92.82%**, Progress **92.82%**, Implemented **100.00% (35 / 35)**; 26 function rows raw 100 + 4 / 4 vtables |
 | exact rows | **26 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; `FORT_CANNON_GUN::Update` effective 100 (raw 90.74); 8 effective-open rows listed below |
 | `reccmp-datacmp --all --verbose` | **44 variables, 0 issues** (all module globals/strings MATCH, including dead parser format tables and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -79,7 +79,7 @@ markers.
 | 0x10002e50 | `FindMarker` (`#`/space scanner) | `FindMarker` | 52.76 |
 | 0x10002f10 | empty `FORT_CANNON_PATH` dtor | `??1FORT_CANNON_PATH@@QAE@XZ` | 100 |
 | 0x10002f20 | `FORT_CANNON_PATH` ctor (cwd + slash + dirs + interface.ini) | `??0FORT_CANNON_PATH@@QAE@PBD00@Z` | 100 |
-| 0x10003000 | `FORT_CANNON_PATH::ResolveIni` (`#key#` -> INI lookup) | `?ResolveIni@FORT_CANNON_PATH@@QAEHPAD@Z` | 62.94 |
+| 0x10003000 | `FORT_CANNON_PATH::ResolveIni` (`#key#` -> INI lookup) | `?ResolveIni@FORT_CANNON_PATH@@QAEXPAD@Z` | 91.76 |
 | 0x10003180 | `FORT_CANNON_PATH::GetKey` (`#%s#` + resolve) | `?GetKey@FORT_CANNON_PATH@@QAEPADPBD@Z` | 100 |
 | 0x100031c0 | `FORT_CANNON_GUN` ctor | `??0FORT_CANNON_GUN@@QAE@XZ` | 100 |
 | 0x100031e0 | `FORT_CANNON_GUN` scalar deleting dtor | `??_GFORT_CANNON_GUN@@UAEPAXI@Z` | 100 |
@@ -161,10 +161,22 @@ markers.
    register/stack-slot allocation (frame `0x0c` vs `0x10`), early-exit block
    coalescing and pointer-role permutation in the nested scan; every
    `strlen`/marker compare/reset/space-skip path is present.
-2. **`FORT_CANNON_PATH::ResolveIni` 62.94**: same ISLAND residue; frame
-   `0xc04` on both sides, but `esi` push/copy-loop scheduling and
-   `GetPrivateProfileStringA`/`strncat` argument/register roles differ; every
-   `#` split, key extraction, INI lookup and append is present.
+2. **`FORT_CANNON_PATH::ResolveIni` 91.76**: signature restored to the
+   canonical `void ResolveIni(char *source)` (`QAEXPAD@Z`; the reference tail
+   is an inline `strcpy` copy block whose leftover EAX is not an explicit
+   return); token extraction is inlined with the reference `while (1)` loop,
+   destination/remaining register split and post-decrement guard, and
+   `strcpy(source, destination)` closes the tail. Frame `0xc04`, array layout,
+   `#` splitting, key copy, INI lookup, both inline `strcat` appends and the
+   tail copy match; every statement, call and branch is present. Remaining
+   differences are C2 register-allocation/scheduling tie-breaks: the prologue
+   hoists the `source`/`g_iniHashMarker` loads before `rep stosd`, and `/Og`
+   hoists the `GetPrivateProfileStringA` import target into EBX across the
+   loop instead of the reference direct `call dword ptr [import]`; that forces
+   the inline `strcat` saved length into EDX (ref EBX) and the token `len`
+   guard copy into EAX (ref EDX). Source variants that move `cursor` to
+   function scope or change the token loop shape suppress the import hoist but
+   alter the frame/register roles and score lower (76.60-89.53).
 3. **`FORT_CANNON::ProcessMessage` 95.79**: the message payload now uses the
    reference's typed cursor (`FORT_CANNON_MESSAGE_CURSOR`, `eax=message+0x10`
    with `add eax,..`/cursor increments), a signed `switch ((int)head.type)`,
