@@ -148,12 +148,12 @@ int QUEST_FILE::DeleteRecord(int recordIndex)
     if (!m_opened)
         return 0;
     if (!fileHeader)
-        return 0;
+        goto fail;
 
     wsprintfA(m_path, g_questPathFormatHeaderRead, m_dir, m_file);
     hFile = CreateFileA(m_path, GENERIC_READ, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
-        return 0;
+        goto fail;
 
     if (!ReadFile(hFile, fileHeader, 12, &bytesRead, NULL))
     {
@@ -193,10 +193,7 @@ int QUEST_FILE::DeleteRecord(int recordIndex)
     wsprintfA(m_path, g_questPathFormatCreate, m_dir, m_file);
     hFile = CreateFileA(m_path, GENERIC_WRITE, FILE_SHARE_READ, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
-    {
-        free(dataBuffer);
-        return 0;
-    }
+        goto failFree;
 
     m_header[0] = 0;
     m_header[1] = 0;
@@ -204,33 +201,33 @@ int QUEST_FILE::DeleteRecord(int recordIndex)
     if (!WriteFile(hFile, m_header, 12, &bytesRead, NULL))
     {
         CloseHandle(hFile);
-        free(dataBuffer);
-        return 0;
+        goto failFree;
     }
     CloseHandle(hFile);
 
     Open(m_file);
 
-    scanCursor = dataBuffer + 12;
-    for (int currentRecordIndex = 0; currentRecordIndex < (int)fileHeader[1]; ++currentRecordIndex)
     {
-        memcpy(&recordData, scanCursor, sizeof(recordData));
-        byte *nextRecordPtr = scanCursor + sizeof(recordData);
-        recordData.data = nextRecordPtr;
-        if (currentRecordIndex != recordIndex)
-            SaveRecord(&recordData);
-        scanCursor = nextRecordPtr + recordData.size;
+        scanCursor = dataBuffer + 12;
+        for (int currentRecordIndex = 0; currentRecordIndex < (int)fileHeader[1]; ++currentRecordIndex)
+        {
+            memcpy(&recordData, scanCursor, sizeof(recordData));
+            recordData.data = scanCursor + sizeof(recordData);
+            if (currentRecordIndex != recordIndex)
+                SaveRecord(&recordData);
+            scanCursor = (byte *)recordData.data + recordData.size;
+        }
     }
     --fileHeader[1];
     free(dataBuffer);
 
     if (!m_opened)
-        return 0;
+        goto fail;
 
     wsprintfA(m_path, g_questPathFormatHeaderWrite, m_dir, m_file);
     hFile = CreateFileA(m_path, GENERIC_WRITE, FILE_SHARE_READ, NULL, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, NULL);
     if (hFile == INVALID_HANDLE_VALUE)
-        return 0;
+        goto fail;
 
     if (!WriteFile(hFile, fileHeader, 12, &bytesRead, NULL))
     {
@@ -243,6 +240,10 @@ int QUEST_FILE::DeleteRecord(int recordIndex)
     m_header[1] = fileHeader[1];
     m_header[2] = fileHeader[2];
     return 1;
+failFree:
+    free(dataBuffer);
+fail:
+    return 0;
 }
 
 int QUEST_FILE::ReplaceRecord(int recordIndex, QUEST_RECORD *newRecord)

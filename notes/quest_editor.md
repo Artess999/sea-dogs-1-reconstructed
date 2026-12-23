@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS**. All 49 module bodies are implemented and matched;
 remaining rows are compiler tie-breaks only (listed below). Accuracy/Progress
-**98.82%**, 43 / 49 function rows raw exact, `QUEST_EDITOR::Init` effective
+**98.94%**, 43 / 49 function rows raw exact, `QUEST_EDITOR::Init` effective
 100.00% (raw 98.95), 3 / 3 vtables 100%, `datacmp` 314/0, `verexp` empty,
 missed-method audit clean in the module code range.
 
@@ -10,12 +10,12 @@ missed-method audit clean in the module code range.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.82%**, Progress **98.82%**, Implemented **100.00% (49 / 49)** |
+| `reccmp --nolib` | Accuracy **98.94%**, Progress **98.94%**, Implemented **100.00% (49 / 49)** |
 | exact rows | **43 / 49** rows at 1.0; `QUEST_EDITOR::Init` raw 98.95 / effective 100.00; `QUEST_EDITOR::ProcessMessage(unsigned char *)` 96.96; `QUEST_FILE::ReadHeader` 93.33; **3 / 3** vtables at 100.00%; open rows below |
 | `reccmp-datacmp --all --verbose` | **314 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `QUEST_EDITOR`, `Entity`, `QUEST_IDF` |
-| `.text` | ref **`0x895c`**, accepted/analysis **`0x89e6`** (+0x8a); `build_debug_vc6.py`: `.text 0x89e6 bytes on both sides` |
+| `.text` | ref **`0x895c`**, accepted/analysis **`0x89a6`** (+0x4a); `build_debug_vc6.py`: `.text 0x89a6 bytes on both sides` |
 | `.rdata` | ref **`0xa25`**, accepted **`0x975`** (analysis **`0x9a5`** from debug-directory shift) |
 | `.data` | ref virtual **`0x2078`** / raw `0x2000`, ours virtual **`0x1f18`** / raw `0x2000`; 314 module globals/strings/tables annotated and match by name; remainder is CRT/library data and literal-pool placement |
 | `.reloc` | ref **`0xb00`**, ours **`0xa44`** |
@@ -98,7 +98,7 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
 | 0x10004390 | 100.00 | `QUEST_FILE::Create` |
 | 0x100044c0 | 100.00 | `QUEST_FILE::Open` |
 | 0x10004570 | 95.47 | `QUEST_FILE::SaveRecord` |
-| 0x10004760 | 78.76 | `QUEST_FILE::DeleteRecord` |
+| 0x10004760 | 84.58 | `QUEST_FILE::DeleteRecord` |
 | 0x10004b30 | 77.76 | `QUEST_FILE::ReplaceRecord` |
 | 0x10004f10 | 100.00 | `QUEST_FILE::LoadRecord` |
 | 0x10005110 | 100.00 | `QUEST_FILE::GetIndex` |
@@ -224,13 +224,19 @@ annotated `// STRING: QUEST_EDITOR 0x1000b6c0 // ".ql"`.
   build keeps the second CreateFile failure inline at that point and places
   the goto label block at the final CreateFile check; the dead-argument
   write-counter slot described above also remains.
-- **`QUEST_FILE::DeleteRecord` 78.76** / **`ReplaceRecord` 77.76**: full
+- **`QUEST_FILE::DeleteRecord` 84.58** / **`ReplaceRecord` 77.76**: full
   read-all / recreate / copy-or-replace / header-update path present; frame
-  `0x12c` matches. Residue: duplicated early-return epilogues vs merged bare
-  return blocks, register roles in the record copy loop (`next` held in `esi`
-  vs spilled to the bytes counter slot) and internal 4-byte slot ordering
-  between `data`/`fileSize`/`header`/`bytesRead`. No missing branch or
-  statement.
+  `0x12c` matches. DeleteRecord uses shared `failFree`/`fail` blocks for the
+  dead-header guard, first CreateFile failure, post-free `m_opened` check and
+  final CreateFile failure; the loop computes `recordData.data` from
+  `scanCursor + sizeof(recordData)` without an extra local spill, keeping the
+  frame at `0x12c`. Residue: the shared `fail` epilogue is placed at the final
+  CreateFile check while the `failFree` block gets its own epilogue (reference
+  falls through `failFree` into one shared epilogue before the open/loop code),
+  four-byte slot order between `bytesRead`/`dataBuffer`/`fileHeader`, the
+  missing loop scratch spill of the next-pointer at the bytesRead slot, and
+  `m_header` zero-fill / CreateFile zero-argument register scheduling. No
+  missing branch or statement.
 - **`QUEST_FILE::ReadHeader` 93.33**: all guards, file open/read/close, header
   copy and return value match the reference byte-for-byte. Residue is only
   fail-block placement: the reference branches the dead `if (!headerBuffer)`
