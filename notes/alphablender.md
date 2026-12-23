@@ -16,18 +16,18 @@ added.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.01%**, Progress **95.01%**, Implemented **100.00% (36 / 36)** |
+| `reccmp --nolib` | Accuracy **95.39%**, Progress **95.39%**, Implemented **100.00% (36 / 36)** |
 | exact rows | **29 / 36** function rows at raw 1.0 + **4 / 4** vtables at 100.00% (33 / 40 JSON rows; `Load` raw `0.98305` displays as `100.00%*`); 7 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues**: `g_service` (ref `0x100097b4`, BSS pointer, MATCH null) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `ALPHABLENDER_BASE` `0x10008098`, `Entity` `0x100080c4`, `AlphaBlender` `0x100080e8`, `ALPHABLENDER_ITEM` `0x10008114` |
-| `.text` | ref **`0x6012`**, accepted/analysis **`0x5fe2`** (-`0x30`; accepted/analysis parity `.text 0x5fe2 bytes on both sides`) |
+| `.text` | ref **`0x6012`**, accepted/analysis **`0x6022`** (+`0x10`; accepted/analysis parity `.text 0x6022 bytes on both sides`) |
 | `.rdata` | ref **`0x8c5`**, accepted **`0x8c5`**, analysis **`0x8e5`** (+`0x20` debug-directory shift) |
 | `.data` | ref **`0xd38`**, accepted/analysis **`0xd18`** (-`0x20`; `g_service` matches by name at `0x100097b4`) |
-| `.reloc` | ref **`0x5ce`**, accepted/analysis **`0x5be`** (-`0x10`) |
+| `.reloc` | ref **`0x5ce`**, accepted/analysis **`0x5c8`** (-`0x6`) |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x4) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **`COMPILER-MATCH`** (all 7 entries identical, 0 ref-only/ours-only) |
 | target row | `tools/recon/targets.json`: `libs` `[]`, cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; `/GX-` default; expected C4530 warning absent because module uses no C++ exceptions |
-| analysis parity | `.text 0x5fe2 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target AlphaBlender`) |
+| analysis parity | `.text 0x6022 bytes on both sides` (`python tools\reccmp\build_debug_vc6.py --target AlphaBlender`) |
 | structure audit | module code range `0x10001000..0x10002bb0` (first module `FUNCTION` to first `LIBRARY` `??3`): only span `0x100016fe` size 2 `padding` (`mov edi,edi` align); no `code`/`unclassified` span, `structure_only_strong` empty; weak outside-IDA starts `0x10001700` (7-entry switch jump table in `.text` after `ProcessMessage`, targets `0x10001313..0x1000168f`) and `0x100068a8` (CRT pointer table in library range); `blindspots`: `gap-unexplained: 1 (0 with non-padding bytes)`, 0 strong outside-IDA, Ghidra 115 procedures / 115 same-start / 31 IDA-only / 0 Ghidra-only; global audit spans `padding=4188B/23s`, `data=54B/2s`, `code=27B/1s`, `unclassified=28B/6s` (the non-padding spans are all CRT/library above the module range) |
 | catalogue | `ref_inventory --check-catalogue`: **36 module bodies, marked, no missing body**; annotation has **36 FUNCTION**, **8 LIBRARY**, **1 GLOBAL**, **4 VTABLE** markers; `annotations_lint.py` clean (exit 0) |
 
@@ -91,7 +91,7 @@ displays the folded bodies under the public name our PDB keeps (`Entity::f4`,
 | 0x10002380 | `ALPHABLENDER_RENDER_MANAGER` ctor | 100 |
 | 0x100023b0 | render manager destructor: free indices/vertices/entries/temp | 100 |
 | 0x10002400 | `SetTransform`: store plane, clear count/cache | 100 |
-| 0x10002420 | `AddRecord`: capacity growth, transform origin by matrix A or cached A*B, FPU matrix product | 72.18 |
+| 0x10002420 | `AddRecord`: capacity growth, transform origin by matrix A or cached A*B, FPU matrix product | 85.98 |
 | 0x100028f0 | `BuildRenderList`: temp growth, sort, index/vertex growth and copy, info fields | 100 |
 | 0x10002a70 | `SortEntries` local static merge sort | 52.31 |
 
@@ -180,10 +180,20 @@ Key layouts:
    reference keeps the count in `ecx`, pointer in `eax` and forms the first
    pointer with `mov eax,[ecx+0xc]; mov ecx,edx; add eax,4; dec ecx`; ours
    keeps pointer in `ecx`, count in `edx` and uses `lea`/`dec edx`.
-6. **`AddRecord` 72.18.** Capacity/realloc/zeroing, all three vertex
-   transform paths, cached A*B matrix product and cache invalidation are
-   present; differences are FPU operand order (`fld`/`fmul` operand swap),
-   stack frame layout and local spill order.
+6. **`AddRecord` 85.98 (was 72.18).** Capacity/realloc/zeroing, all three
+   vertex transform paths, cached A*B matrix product and cache invalidation
+   are present. The final key block is exact: copying the first origin through
+   a local `float v0[3]` with `memcpy`, accumulating the `v0[0]`/`v0[1]` sums
+   in place, scaling by `1/3`, and indexing `m_transform` directly reproduces
+   the reference stack-frame/copy/FPU sequence byte-for-byte. The direct
+   transform helper now takes pointer arguments `(outVertex, origin, matrix)`,
+   which aligns nearly all nine direct-transform rows; the remaining direct
+   residue is three FPU operand/order tie-breaks (V0 x term-0 orientation and
+   V2 y/z first-term ordering). The cached product and cached-vertex transform
+   use the reference term identities and statement shape; the remaining
+   cached-path differences are compiler-canonical term order/orientation
+   (`fld`/`fmul` operand swaps), with some column-0 products and most transform
+   terms matching exactly. All statements, calls and handlers are present.
 7. **`SortEntries` 52.31.** Recursive split, left/right merge compare, all
    remaining-entry copy loops and final temp-to-entries copy are present;
    the compiler assigns `start`/`left` to opposite callee-saved registers

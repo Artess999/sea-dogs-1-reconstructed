@@ -42,10 +42,9 @@ void ALPHABLENDER_RENDER_MANAGER::SetTransform(float *plane)
     m_cachedB = 0;
 }
 
-static __inline void TransformRecordVertex(ALPHABLENDER_RECORD *record, int vertex, const float *matrix)
+static __inline void TransformRecordVertex(ALPHABLENDER_RECORD_VERTEX *outVertex, const float *origin,
+                                           const float *matrix)
 {
-    ALPHABLENDER_RECORD_VERTEX *outVertex = &record->m_vertex[vertex];
-    const float *origin = &record->m_origin[3 * vertex];
     outVertex->x = origin[2] * matrix[8] + origin[1] * matrix[4] + origin[0] * matrix[0] + matrix[12];
     outVertex->y = origin[2] * matrix[9] + origin[1] * matrix[5] + origin[0] * matrix[1] + matrix[13];
     outVertex->z = origin[2] * matrix[10] + origin[1] * matrix[6] + origin[0] * matrix[2] + matrix[14];
@@ -75,47 +74,34 @@ void ALPHABLENDER_RENDER_MANAGER::AddRecord(ALPHABLENDER_RECORD *record)
         ALPHABLENDER_MATRIX *matrixB = record->m_matrixB;
         if (!matrixB)
         {
-            TransformRecordVertex(record, 0, record->m_matrixA->m);
-            TransformRecordVertex(record, 1, record->m_matrixA->m);
-            TransformRecordVertex(record, 2, record->m_matrixA->m);
+            TransformRecordVertex(&record->m_vertex[0], record->m_origin, record->m_matrixA->m);
+            TransformRecordVertex(&record->m_vertex[1], record->m_origin + 3, record->m_matrixA->m);
+            TransformRecordVertex(&record->m_vertex[2], record->m_origin + 6, record->m_matrixA->m);
         }
         else
         {
             if (m_cachedA != matrixA || m_cachedB != matrixB)
             {
-                float *cachedMatrix = m_cached.m;
-                float productA = matrixA->m[2] * matrixB->m[8];
-                float productB = matrixB->m[4] * matrixA->m[1];
-
+                const float *b = matrixB->m;
+                const float *a = matrixA->m;
+                float *out = m_cached.m;
                 m_cachedA = matrixA;
                 m_cachedB = matrixB;
+                out[0] = a[2] * b[8] + a[1] * b[4] + a[0] * b[0];
+                out[1] = b[5] * a[1] + b[1] * a[0] + b[9] * a[2];
+                out[2] = a[2] * b[10] + a[1] * b[6] + a[0] * b[2];
 
-                cachedMatrix[0] = productA + productB + matrixA->m[0] * matrixB->m[0];
-                cachedMatrix[1] =
-                    matrixB->m[5] * matrixA->m[1] + matrixB->m[1] * matrixA->m[0] + matrixB->m[9] * matrixA->m[2];
-                cachedMatrix[2] =
-                    matrixA->m[2] * matrixB->m[10] + matrixA->m[1] * matrixB->m[6] + matrixA->m[0] * matrixB->m[2];
+                out[4] = a[6] * b[8] + a[4] * b[0] + b[4] * a[5];
+                out[5] = a[6] * b[9] + b[1] * a[4] + a[5] * b[5];
+                out[6] = a[5] * b[6] + a[6] * b[10] + a[4] * b[2];
 
-                cachedMatrix[4] =
-                    matrixA->m[6] * matrixB->m[8] + matrixA->m[4] * matrixB->m[0] + matrixB->m[4] * matrixA->m[5];
-                cachedMatrix[5] =
-                    matrixA->m[6] * matrixB->m[9] + matrixB->m[1] * matrixA->m[4] + matrixA->m[5] * matrixB->m[5];
-                cachedMatrix[6] =
-                    matrixA->m[5] * matrixB->m[6] + matrixA->m[6] * matrixB->m[10] + matrixA->m[4] * matrixB->m[2];
+                out[8] = a[10] * b[8] + a[8] * b[0] + b[4] * a[9];
+                out[9] = b[9] * a[10] + b[1] * a[8] + b[5] * a[9];
+                out[10] = a[9] * b[6] + a[10] * b[10] + a[8] * b[2];
 
-                cachedMatrix[8] =
-                    matrixA->m[10] * matrixB->m[8] + matrixA->m[8] * matrixB->m[0] + matrixB->m[4] * matrixA->m[9];
-                cachedMatrix[9] =
-                    matrixB->m[9] * matrixA->m[10] + matrixB->m[1] * matrixA->m[8] + matrixB->m[5] * matrixA->m[9];
-                cachedMatrix[10] =
-                    matrixA->m[9] * matrixB->m[6] + matrixA->m[10] * matrixB->m[10] + matrixA->m[8] * matrixB->m[2];
-
-                cachedMatrix[12] = matrixA->m[14] * matrixB->m[8] + matrixA->m[12] * matrixB->m[0]
-                                   + matrixB->m[4] * matrixA->m[13] + matrixB->m[12];
-                cachedMatrix[13] = matrixB->m[9] * matrixA->m[14] + matrixB->m[1] * matrixA->m[12]
-                                   + matrixB->m[5] * matrixA->m[13] + matrixB->m[13];
-                cachedMatrix[14] = matrixA->m[13] * matrixB->m[6] + matrixA->m[14] * matrixB->m[10]
-                                   + matrixA->m[12] * matrixB->m[2] + matrixB->m[14];
+                out[12] = a[14] * b[8] + a[12] * b[0] + b[4] * a[13] + b[12];
+                out[13] = b[9] * a[14] + b[1] * a[12] + b[5] * a[13] + b[13];
+                out[14] = a[13] * b[6] + a[14] * b[10] + a[12] * b[2] + b[14];
             }
 
             TransformRecordVertexCached(record, 0, m_cached.m);
@@ -124,13 +110,15 @@ void ALPHABLENDER_RENDER_MANAGER::AddRecord(ALPHABLENDER_RECORD *record)
         }
     }
 
-    float *transform = m_transform;
-    float sumVertexY = record->m_vertex[0].y + record->m_vertex[1].y;
-    float totalVertexY = sumVertexY + record->m_vertex[2].y;
-    m_entries[m_count].m_key =
-        (transform[2] + transform[1]) * (totalVertexY * (1.0f / 3.0f))
-        + (record->m_vertex[0].x + record->m_vertex[1].x + record->m_vertex[2].x) * (1.0f / 3.0f) * transform[0]
-        + transform[3];
+    float v0[3];
+    memcpy(v0, &record->m_vertex[0], sizeof(v0));
+    v0[0] += record->m_vertex[1].x;
+    v0[1] += record->m_vertex[1].y;
+    v0[0] += record->m_vertex[2].x;
+    v0[1] += record->m_vertex[2].y;
+    v0[0] *= (1.0f / 3.0f);
+    v0[1] *= (1.0f / 3.0f);
+    m_entries[m_count].m_key = (m_transform[2] + m_transform[1]) * v0[1] + v0[0] * m_transform[0] + m_transform[3];
     m_entries[m_count].m_record = record;
     m_count++;
 }
