@@ -140,60 +140,57 @@ BOOL SaveGameWindow::RefreshFileList()
     {
         do
         {
-            MENU_SAVE_FILE_RECORD *entry = &m_files[m_count];
-            strncpy(entry->name, findData.cFileName, strlen(findData.cFileName) - 4);
-            sprintf(Buffer, g_strSavesSTga_2, entry->name);
-            entry->icon = LoadImageUncached(Buffer, g_savePreviewPrefix);
-            sprintf(Buffer, g_strResourceSavesSTxt_3, entry->name);
+            strncpy(m_files[m_count].name, findData.cFileName, strlen(findData.cFileName) - 4);
+            sprintf(Buffer, g_strSavesSTga_2, m_files[m_count].name);
+            m_files[m_count].icon = LoadImageUncached(Buffer, g_savePreviewPrefix);
+            sprintf(Buffer, g_strResourceSavesSTxt_3, m_files[m_count].name);
             FILE *file = fopen(Buffer, g_strReadBinaryMode);
             if (file)
             {
-                fread(entry->description, 1, 0x100, file);
+                fread(m_files[m_count].description, 1, 0x100, file);
                 fclose(file);
             }
             ++m_count;
         } while (FindNextFileA(hFind, &findData) && m_count < 256);
     }
 
-    if (m_count > 0)
+    for (int entryIndex = 0; entryIndex < m_count; ++entryIndex)
     {
-        for (int i = 0; i < m_count - 1; ++i)
+        for (int nextIndex = entryIndex + 1; nextIndex < m_count; ++nextIndex)
         {
-            for (int j = i + 1; j < m_count; ++j)
+            if (CompareFileTime(&m_files[entryIndex].lastWrite, &m_files[nextIndex].lastWrite) > 0)
             {
-                if (CompareFileTime(&m_files[i].lastWrite, &m_files[j].lastWrite) > 0)
-                {
-                    MENU_SAVE_FILE_RECORD temporary = m_files[i];
-                    m_files[i] = m_files[j];
-                    m_files[j] = temporary;
-                }
+                MENU_SAVE_FILE_RECORD temporary = m_files[entryIndex];
+                m_files[entryIndex] = m_files[nextIndex];
+                m_files[nextIndex] = temporary;
             }
         }
     }
 
-    MENU_SAVEGAME_GAMEINFO *info = reinterpret_cast<MENU_SAVEGAME_GAMEINFO *>(g_gameObject);
-    MENU_SAVE_FILE_RECORD *entry = &m_files[m_count];
-    if (strlen(info->islandName) != 0)
+    if (strlen(reinterpret_cast<MENU_SAVEGAME_GAMEINFO *>(g_gameObject)->islandName) != 0)
     {
-        int island = g_menuWorld->FindIsland(info->islandName);
+        int island = g_menuWorld->FindIsland(reinterpret_cast<MENU_SAVEGAME_GAMEINFO *>(g_gameObject)->islandName);
         if (island >= 0)
-            strcpy(entry->description, g_menuWorld->m_islands[island].className);
+            strcpy(m_files[m_count].description, g_menuWorld->m_islands[island].className);
     }
     else
     {
-        strcpy(entry->description, g_strOpenSea);
+        strcpy(m_files[m_count].description, g_strOpenSea);
     }
 
-    sprintf(entry->name, g_strFormatSaveTitle, entry->description, info->year, g_monthNames[info->month]);
-    sprintf(Buffer, g_strFormatSaveDate, info->year, g_monthNames[info->month]);
-    strcat(entry->description, Buffer);
+    sprintf(m_files[m_count].name, g_strFormatSaveTitle, m_files[m_count].description,
+            reinterpret_cast<MENU_SAVEGAME_GAMEINFO *>(g_gameObject)->year,
+            g_monthNames[reinterpret_cast<MENU_SAVEGAME_GAMEINFO *>(g_gameObject)->month]);
+    sprintf(Buffer, g_strFormatSaveDate, reinterpret_cast<MENU_SAVEGAME_GAMEINFO *>(g_gameObject)->year,
+            g_monthNames[reinterpret_cast<MENU_SAVEGAME_GAMEINFO *>(g_gameObject)->month]);
+    strcat(m_files[m_count].description, Buffer);
 
     int shot = (int)VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 3017, 5, 0, 0);
     if (shot >= 0)
     {
         m_screenshotSurface = CreateTrackedSurface(&m_screenshotRect);
         DrawImageRect(m_screenshotSurface, shot, &m_screenshotRect, 0);
-        entry->icon = m_screenshotSurface;
+        m_files[m_count].icon = m_screenshotSurface;
     }
 
     m_selected = m_count;
