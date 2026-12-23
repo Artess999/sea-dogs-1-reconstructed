@@ -295,39 +295,38 @@ int SQUAD_CONTROL::SelectNextShip()
 
 int SQUAD_CONTROL::SelectOtherPrev()
 {
+    BOOL targetSeen;
+    int i;
     try
     {
-        BOOL targetSeen = 0;
-        for (int i = m_shipCount - 1; i >= 0; --i)
+        targetSeen = 0;
+        for (i = m_shipCount - 1; i >= 0; --i)
         {
             if (!m_entries[i].m_active)
             {
                 m_entries[i].m_data.SetSelected(0);
                 m_entries[i].m_icon.SetState(0);
-                int selectionPosition = m_selectedIndex;
                 if (targetSeen)
                 {
-                    m_entries[selectionPosition].m_data.m_target = (dword)m_entries[i].m_ship;
+                    m_entries[m_selectedIndex].m_data.m_target = (dword)m_entries[i].m_ship;
                     m_entries[i].m_data.SetSelected(1);
                     m_entries[i].m_icon.SetState(1);
-                    return (int)((VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, g_strFormatLb_5,
-                                                               m_entries[i].m_ship->m_id, 1));
+                    return (int)m_api->Send_Message(0x0E, m_markerHandle, 0, g_strFormatLb_5,
+                                                    m_entries[i].m_ship->GetId(), 1);
                 }
-                targetSeen = (m_entries[selectionPosition].m_data.m_target == (dword)m_entries[i].m_ship);
+                if (m_entries[m_selectedIndex].m_data.m_target == (dword)m_entries[i].m_ship)
+                    targetSeen = 1;
             }
         }
-        for (int prevPos = m_shipCount - 1; prevPos >= 0; --prevPos)
+        for (i = m_shipCount - 1; i >= 0; --i)
         {
-            if (!m_entries[prevPos].m_active)
-            {
-                m_entries[m_selectedIndex].m_data.m_target = (dword)m_entries[prevPos].m_ship;
-                m_entries[prevPos].m_data.SetSelected(1);
-                m_entries[prevPos].m_icon.SetState(1);
-                return (int)((VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, g_strFormatLb_6,
-                                                           m_entries[prevPos].m_ship->m_id, 1));
-            }
+            if (m_entries[i].m_active)
+                continue;
+            m_entries[m_selectedIndex].m_data.m_target = (dword)m_entries[i].m_ship;
+            m_entries[i].m_data.SetSelected(1);
+            m_entries[i].m_icon.SetState(1);
+            return (int)m_api->Send_Message(0x0E, m_markerHandle, 0, g_strFormatLb_6, m_entries[i].m_ship->GetId(), 1);
         }
-        return 0;
     }
     catch (int errorCode)
     {
@@ -340,4 +339,5 @@ int SQUAD_CONTROL::SelectOtherPrev()
         ((LOG *)g_logObject)->AppendTrace((void *)"SQUAD_CONTROL::SelectOtherPrev()");
         throw;
     }
+    return i;
 }

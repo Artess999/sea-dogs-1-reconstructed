@@ -140,6 +140,11 @@ struct SQC_SHIP_OBJECT
     int FindItemIndex(const char *name);
     dword GetItemCountByName(const char *name);
 
+    long GetId() const
+    {
+        return m_id;
+    }
+
     byte pad_000[0x94];             // +0x000 .. +0x093
     int m_stateFlags;               // +0x094 command availability flags
     SQC_SHIP_OBJECT *m_targetShip;  // +0x098
