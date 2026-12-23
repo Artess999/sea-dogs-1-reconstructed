@@ -1,30 +1,30 @@
 # EXPLOSION - first round record
 
-Status: **IN PROGRESS** (2026-12-23). 10 module functions, all implemented,
-Accuracy **97.50%**, Progress **97.50%**, Implemented 10/10. `datacmp` 2 variables
-/ 0 issues; `verexp` empty; both vtables 100; Rich set identical including counts
-(`COMPILER-MATCH`). `.rdata` `0x87f`, `.data` `0xd20` and `.reloc` `0x57c` equal
-the reference; our `.text` is `0x46e2`, the same size as the reference (the
-folded Entity stub order differs from the reference, see below).
-Structure audit: `gap-unexplained` 0, 0 strong structure-only starts, no
+Status: **CLOSED** (2026-12-23). 10 module functions, all implemented,
+Accuracy **100.00%**, Progress **100.00%**, Implemented 10/10. `datacmp` 2
+variables / 0 issues; `verexp` empty; both vtables 100; Rich set identical
+including counts (`COMPILER-MATCH`). `.rdata` `0x87f`, `.data` `0xd20` and
+`.reloc` `0x57c` equal the reference; our `.text` is `0x46e2`, the same size as
+the reference (the folded Entity stub order differs from the reference, see
+below). Structure audit: `gap-unexplained` 0, 0 strong structure-only starts, no
 `code`/`unclassified` span inside the module range `0x10001000 .. 0x1000164f`.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.50%**, Progress **97.50%**, Implemented 10/10 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 10/10 |
 | `datacmp --all` | 2 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
-| `.text` | reference `0x46e2`, ours `0x46e2` (`Init` body 620 B, exact) |
+| `.text` | reference `0x46e2`, ours `0x46e2` (`Init` 620 B, `ProcessMessage` 197 B) |
 | `.rdata` / `.data` / `.reloc` | identical (`0x87f` / `0xd20` / `0x57c`) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts (38 / 1 / 40 / 3 / 1 / 10 / 3) |
 
-Rows at 100: the factory, every Entity stub including the deleting destructor,
-`Init`, both effective rows (`Realize` 98.14 effective 100, `Execute` 96.61
-effective 100) and both tables. The target row carries `/Ow`. The only open
-row is `ProcessMessage` 75.00.
+All rows are at 100: the factory, every Entity stub including the deleting
+destructor, `Init`, `ProcessMessage`, both effective rows (`Realize` 0.9814
+effective 100, `Execute` 0.9661 effective 100) and both tables. The target row
+carries `/Ow`; no open row remains.
 
 ## Inventory
 
@@ -42,9 +42,9 @@ first body, the TOUCH shape). IDA 120 / Ghidra 103, crosscheck ok (18 IDA-only).
 | 0x10001050 | `xor eax,eax; ret 8` | `?CreateState@Entity@@UAEKKK@Z` | 100 |
 | 0x10001060 | deleting destructor | catalogued `??_EEXPLOSION@@UAEPAXI@Z` | 100 |
 | 0x10001080 | `Init` (620 B) | `?Init@EXPLOSION@@UAEKPAX@Z` | 100 |
-| 0x100012f0 | `Realize` (472 B) | `?Realize@EXPLOSION@@UAEJKJ@Z` | 0.9814 |
-| 0x100014d0 | `ProcessMessage` (197 B) | `?ProcessMessage@EXPLOSION@@UAEKPAUMESSAGE@@@Z` | 0.7500 |
-| 0x100015a0 | `Execute` (168 B) | `?Execute@EXPLOSION@@UAEKK@Z` | 0.9661 |
+| 0x100012f0 | `Realize` (472 B) | `?Realize@EXPLOSION@@UAEJKJ@Z` | 0.9814 (effective 100) |
+| 0x100014d0 | `ProcessMessage` (197 B) | `?ProcessMessage@EXPLOSION@@UAEKPAE@Z` | 100 |
+| 0x100015a0 | `Execute` (168 B) | `?Execute@EXPLOSION@@UAEKK@Z` | 0.9661 (effective 100) |
 
 Vtables: **0x10006098** `EXPLOSION` (9 slots - the class adds no virtuals of its
 own) and **0x100060bc** `Entity` (9 slots), both 100.
@@ -105,9 +105,14 @@ the catalogue; the reference addresses, bodies and vtables all match.
   the `fild qword` counter, the x/y normalization spills and the fill-then-copy
   particle stores instruction for instruction.
 - **`ProcessMessage`** returns 0 on a null message; for `head.type == 0x0E` it
-  copies the payload struct at `+0x14` into the origin, copies the payload
-  struct at `+0x24` into a local, adds 10% of it per axis, then calls
-  `SERVICE::v01("eboom", &m_origin, 0)` on the second service.
+  reads the 0x1C-byte body at message `+0x14` through one base pointer
+  (`EXPLOSION_MSG_BODY`: `pos` at +0x00, unused dword at +0x0C, `dir` at +0x10),
+  copies `pos` into the origin, copies `dir` into a local, adds 10% of it per
+  axis, then calls `SERVICE::v01("eboom", &m_origin, 0)` on the second service.
+  The single body pointer makes VC6 compute the direction address as
+  `lea edx,[eax+0x14]; add edx,0x10` (matching the reference 197-byte body);
+  flattening the two vectors into separate fields makes it keep the message
+  base live and swap the eax/edx colors (row 0.7500).
 - **`Execute`** subtracts the delta from `+0xA0`, walks the particles backwards
   and for `ratio < 1.0f` does `counter += delta`,
   `ratio = (float)counter / limit`, `if (ratio < 1.0) ++alive;`; when nothing is
@@ -133,8 +138,5 @@ the catalogue; the reference addresses, bodies and vtables all match.
   raised the row from 97.52 (local particle pointer) to 98.14; further clean
   source orders/aliases and `/G3`-`/G6` did not remove the residual scheduler
   swap.
-- `ProcessMessage` 0.7500: 208 bytes against 197. The payload pointers are
-  materialized differently (`lea esi,[edx+0x14]` + `add edx,0x24` against the
-  reference's `lea edx,[eax+0x14]; mov esi,edx; add edx,0x10`), and the null
-  path needs an explicit `xor eax,eax` because our scheduler keeps `message` in
-  `edx` rather than `eax`.
+- `ProcessMessage` matches exactly (197 B); its former register-coloring
+  residue is resolved by the shared payload-body pointer above.

@@ -159,9 +159,10 @@ dword EXPLOSION::ProcessMessage(LPBYTE pData)
     if (head.type == 0x0E)
     {
         payload = (EXPLOSION_MSG *)pData;
+        EXPLOSION_MSG_BODY &body = payload->body;
 
-        m_origin = payload->pos;
-        direction = payload->dir;
+        m_origin = body.pos;
+        direction = body.dir;
 
         m_origin.x += direction.x * 0.1f;
         m_origin.y += direction.y * 0.1f;

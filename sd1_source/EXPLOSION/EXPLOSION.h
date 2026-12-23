@@ -41,14 +41,23 @@ struct EXPLOSION_PARTICLE
     CVECTOR vel;    // +0x18
 };
 
-// The payload of message type 0x0E: the position at +0x14 and the direction
-// the pass folds into the emitter origin at 10% at +0x24.
+// The 0x1C-byte body carried at message +0x14: the position at +0x00, an
+// unresolved dword at +0x0C, and the direction folded into the emitter origin
+// at 10% at +0x10 (message +0x24).
+struct EXPLOSION_MSG_BODY
+{
+    VEC3_UNION pos;  // +0x00 (= message +0x14)
+    dword unk_0C;    // +0x0C (= message +0x20)
+    VEC3_UNION dir;  // +0x10 (= message +0x24)
+};
+
+// The payload of message type 0x0E: the message head and reserved dword are
+// followed by the body.
 struct EXPLOSION_MSG
 {
-    dword pad0[5];   // +0x00 .. +0x13
-    VEC3_UNION pos;  // +0x14
-    dword pad1[1];   // +0x20
-    VEC3_UNION dir;  // +0x24
+    MESSAGE_HEAD head;        // +0x00 .. +0x0F
+    dword reserved;           // +0x10
+    EXPLOSION_MSG_BODY body;  // +0x14
 };
 
 class EXPLOSION : public Entity
