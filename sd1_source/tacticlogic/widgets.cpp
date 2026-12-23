@@ -7,7 +7,7 @@ void __fastcall SetResultContext(VAPI *api, dword owner)
     g_resultOwner = owner;
 }
 
-int __fastcall CreateButtonControl(int id, const char *text, float x, float y, float w, float h, int param)
+int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, const char *text, int param)
 {
     float rect[4];
     float scaled;
@@ -36,7 +36,7 @@ int __fastcall CreateButtonControl(int id, const char *text, float x, float y, f
     return handle;
 }
 
-int __fastcall CreateEditControl(int id, const char *text, float x, float y, float w, float h, int param)
+int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int param)
 {
     float rect[4];
     float scaled;
@@ -65,7 +65,7 @@ int __fastcall CreateEditControl(int id, const char *text, float x, float y, flo
     return handle;
 }
 
-int __fastcall CreateBackgroundControl(int id, int style, float x, float y, float w, float h)
+int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float h, int style)
 {
     float rect[4];
     float scaled;

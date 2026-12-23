@@ -64,7 +64,7 @@ int TACTICLOGIC::ShowResult(int index)
     char messages[5][64];
     int playerExperience, enemyExperience, playerLosses, playerClassSum;
     int enemyDamage, enemyClassSum, playerDamage, enemyLosses;
-    dword elapsed, hours, rem, minutes;
+    dword hours, minutes;
     int seconds;
 
     memcpy(messages[0], g_msgWinAll, 57);
@@ -81,14 +81,14 @@ int TACTICLOGIC::ShowResult(int index)
     if (!g_resultShown)
     {
         m_uiApi->SetupCursor(1, 0);
+        enemyLosses = 0;
+        playerLosses = 0;
         playerExperience = 0;
         enemyExperience = 0;
-        playerLosses = 0;
         playerClassSum = 0;
-        enemyDamage = 0;
         enemyClassSum = 0;
         playerDamage = 0;
-        enemyLosses = 0;
+        enemyDamage = 0;
 
         long camera = (long)g_api->FindEntityByName(g_cameraFollow, 0);
         if (camera > 0)
@@ -97,27 +97,25 @@ int TACTICLOGIC::ShowResult(int index)
             g_api->DeleteEntity((dword)camera);
         }
 
-        elapsed = g_battleTime;
-        hours = elapsed / 3600000;
-        rem = elapsed - hours * 3600000;
-        minutes = rem / 60000;
-        rem = rem - minutes * 60000;
-        seconds = rem / 1000;
-        g_battleTime = rem;
+        hours = g_battleTime / 3600000;
+        g_battleTime -= hours * 3600000;
+        minutes = g_battleTime / 60000;
+        g_battleTime -= minutes * 60000;
+        seconds = g_battleTime / 1000;
 
         SetResultContext(g_api, m_id);
-        CreateBackgroundControl(63, 11, 200.0f, 90.0f, 400.0f, 320.0f);
-        CreateEditControl(512, g_resultTable, 300.0f, 105.0f, 200.0f, 24.0f, 0x2000);
-        CreateEditControl(512, messages[index], 200.0f, 125.0f, 400.0f, 24.0f, 0x2000);
-        CreateEditControl(512, g_shipsSunk, 220.0f, 185.0f, 200.0f, 28.0f, 0);
-        CreateEditControl(512, g_shipsLost, 220.0f, 210.0f, 200.0f, 28.0f, 0);
-        CreateEditControl(512, g_damageInflicted, 220.0f, 235.0f, 200.0f, 28.0f, 0);
-        CreateEditControl(512, g_experienceGained, 220.0f, 260.0f, 200.0f, 28.0f, 0);
-        CreateEditControl(512, g_classObtained, 220.0f, 285.0f, 200.0f, 28.0f, 0);
+        CreateBackgroundControl(63, 200.0f, 90.0f, 400.0f, 320.0f, 11);
+        CreateEditControl(512, 300.0f, 105.0f, 200.0f, 24.0f, g_resultTable, 0x2000);
+        CreateEditControl(512, 200.0f, 125.0f, 400.0f, 24.0f, messages[index], 0x2000);
+        CreateEditControl(512, 220.0f, 185.0f, 200.0f, 28.0f, g_shipsSunk, 0);
+        CreateEditControl(512, 220.0f, 210.0f, 200.0f, 28.0f, g_shipsLost, 0);
+        CreateEditControl(512, 220.0f, 235.0f, 200.0f, 28.0f, g_damageInflicted, 0);
+        CreateEditControl(512, 220.0f, 260.0f, 200.0f, 28.0f, g_experienceGained, 0);
+        CreateEditControl(512, 220.0f, 285.0f, 200.0f, 28.0f, g_classObtained, 0);
         sprintf(Buffer, g_timeFormat, hours, minutes, seconds);
-        CreateEditControl(512, Buffer, 220.0f, 320.0f, 340.0f, 28.0f, 0);
-        CreateEditControl(512, g_we, 390.0f, 150.0f, 200.0f, 28.0f, 0);
-        CreateEditControl(512, g_enemy, 480.0f, 150.0f, 200.0f, 28.0f, 0);
+        CreateEditControl(512, 220.0f, 320.0f, 340.0f, 28.0f, Buffer, 0);
+        CreateEditControl(512, 390.0f, 150.0f, 200.0f, 28.0f, g_we, 0);
+        CreateEditControl(512, 480.0f, 150.0f, 200.0f, 28.0f, g_enemy, 0);
 
         int i;
         for (i = 0; i < 8; i++)
@@ -146,43 +144,44 @@ int TACTICLOGIC::ShowResult(int index)
         }
 
         sprintf(Buffer, g_resultIntFormat1, enemyLosses);
-        CreateEditControl(512, Buffer, 390.0f, 185.0f, 200.0f, 28.0f, 0);
+        CreateEditControl(512, 390.0f, 185.0f, 200.0f, 28.0f, Buffer, 0);
         sprintf(Buffer, g_resultIntFormat2, playerLosses);
-        CreateEditControl(512, Buffer, 480.0f, 185.0f, 200.0f, 28.0f, 0);
+        CreateEditControl(512, 480.0f, 185.0f, 200.0f, 28.0f, Buffer, 0);
         sprintf(Buffer, g_resultIntFormat3, playerLosses);
-        CreateEditControl(512, Buffer, 390.0f, 210.0f, 200.0f, 28.0f, 0);
+        CreateEditControl(512, 390.0f, 210.0f, 200.0f, 28.0f, Buffer, 0);
         sprintf(Buffer, g_resultIntFormat4, enemyLosses);
-        CreateEditControl(512, Buffer, 480.0f, 210.0f, 200.0f, 28.0f, 0);
+        CreateEditControl(512, 480.0f, 210.0f, 200.0f, 28.0f, Buffer, 0);
         sprintf(Buffer, g_resultIntFormat5, playerDamage);
-        CreateEditControl(512, Buffer, 390.0f, 235.0f, 200.0f, 28.0f, 0);
+        CreateEditControl(512, 390.0f, 235.0f, 200.0f, 28.0f, Buffer, 0);
         sprintf(Buffer, g_resultIntFormat6, enemyDamage);
-        CreateEditControl(512, Buffer, 480.0f, 235.0f, 200.0f, 28.0f, 0);
+        CreateEditControl(512, 480.0f, 235.0f, 200.0f, 28.0f, Buffer, 0);
 
         if (g_allShips[0] && m_playerCount > 0)
         {
             sprintf(Buffer, g_resultPairFormat1, playerExperience, g_allShips[0]->m_body.m_experience);
-            CreateEditControl(512, Buffer, 390.0f, 260.0f, 200.0f, 28.0f, 0);
+            CreateEditControl(512, 390.0f, 260.0f, 200.0f, 28.0f, Buffer, 0);
         }
         if (m_enemyCount > 0)
         {
             sprintf(Buffer, g_resultIntFormat7, enemyExperience);
-            CreateEditControl(512, Buffer, 480.0f, 260.0f, 200.0f, 28.0f, 0);
+            CreateEditControl(512, 480.0f, 260.0f, 200.0f, 28.0f, Buffer, 0);
         }
         if (m_playerCount > 0 && g_allShips[0])
         {
             sprintf(Buffer, g_resultPairFormat2, playerClassSum / m_playerCount, g_allShips[0]->m_body.m_rankNum);
-            CreateEditControl(512, Buffer, 390.0f, 285.0f, 200.0f, 28.0f, 0);
+            CreateEditControl(512, 390.0f, 285.0f, 200.0f, 28.0f, Buffer, 0);
         }
         if (m_enemyCount > 0)
         {
             sprintf(Buffer, g_resultIntFormat8, enemyClassSum / m_enemyCount);
-            CreateEditControl(512, Buffer, 480.0f, 285.0f, 200.0f, 28.0f, 0);
+            CreateEditControl(512, 480.0f, 285.0f, 200.0f, 28.0f, Buffer, 0);
         }
 
-        m_resultButton = (dword)CreateButtonControl(-1, g_close, 360.0f, 360.0f, 80.0f, 24.0f, 130);
+        m_resultButton = (dword)CreateButtonControl(-1, 360.0f, 360.0f, 80.0f, 24.0f, g_close, 130);
         g_resultShown = 1;
+        return (int)m_resultButton;
     }
-    return (int)m_resultButton;
+    return (int)g_resultShown;
 }
 
 dword TACTICLOGIC::Execute(dword delta)

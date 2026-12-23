@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-22). First pass done: **38/38** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **160 variables / 0 issues**; `verexp` empty; all **5 vtables 100%**;
-PE missed-method audit clean in the module code range. Thirty-three function
-rows are exact at 1.0 (plus `LoadNames` effective 100); four effective rows
+PE missed-method audit clean in the module code range. Thirty-four function
+rows are exact at 1.0 (plus `LoadNames` effective 100); three effective rows
 remain open compiler codegen tie-breaks (register allocation, stack-slot
 colouring, branch scheduling and expression strength-reduction), with every
 reference call, branch, field offset, event and handler present.
@@ -13,8 +13,8 @@ reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.86%**, Progress **97.86%**, Implemented **100.00% (38 / 38)** |
-| exact rows | **33 / 38** function rows at 1.0 (plus `LoadNames` effective 100) + **5 / 5** vtables at 100.00%; 4 effective open rows listed below |
+| `reccmp --nolib` | Accuracy **98.27%**, Progress **98.27%**, Implemented **100.00% (38 / 38)** |
+| exact rows | **34 / 38** function rows at 1.0 (plus `LoadNames` effective 100) + **5 / 5** vtables at 100.00%; 3 effective open rows listed below |
 | `reccmp-datacmp --all --verbose` | **160 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `Entity` `0x1000a0c0`, `IDF` `0x1000a0ec`, `TACTIC_SHIP_TIME` `0x1000a0f4`, `TACTIC_SHIP` `0x1000a0f8`, `TACTICLOGIC` `0x1000a11c` |
@@ -76,7 +76,7 @@ reference call, branch, field offset, event and handler present.
 | 0x10001ce0 | `TACTICLOGIC` scalar deleting dtor | `??_GTACTICLOGIC@@UAEPAXI@Z` | 100 |
 | 0x10001d00 | `TACTICLOGIC::Init` | `?Init@TACTICLOGIC@@UAEKPAX@Z` | 100 |
 | 0x10001e00 | `TACTICLOGIC::Execute` | `?Execute@TACTICLOGIC@@UAEKK@Z` | 100 |
-| 0x10001e10 | `TACTICLOGIC::ShowResult` | `?ShowResult@TACTICLOGIC@@QAEHH@Z` | 84.57 |
+| 0x10001e10 | `TACTICLOGIC::ShowResult` | `?ShowResult@TACTICLOGIC@@QAEHH@Z` | 100 |
 | 0x10002530 | `TACTICLOGIC::Realize` | `?Realize@TACTICLOGIC@@UAEKK@Z` | 100 |
 | 0x10002740 | `TACTICLOGIC::f5` | `?f5@TACTICLOGIC@@UAEKKKK@Z` | 100 |
 | 0x10002790 | `TACTICLOGIC::ProcessMessage` | `?ProcessMessage@TACTICLOGIC@@UAEKPAUMESSAGE@@@Z` | 71.64 |
@@ -128,6 +128,19 @@ Key layouts:
   `StartBattle` config block is the shared `ENGINE_CONFIG` returned by
   `VAPI::GetGameConfig()`, and entity +0x50 link slots use the shared
   `GAME_ENTITY_VIEW::m_owner` view.
+- The widget helpers use the reference declaration order
+  `(id, x, y, w, h, text/style[, param])`. `__fastcall` skips the float
+  arguments when filling `ecx`/`edx`, so `id` stays in `ecx`, `text`/`style`
+  stays in `edx`, and the float stack homes are unchanged: the helper bodies
+  remain instruction-identical while the call-site `mov edx` / float-push
+  schedule matches. Catalogue symbols use the resulting PDB names
+  `?CreateButtonControl@@YIHHMMMMPBDH@Z`,
+  `?CreateEditControl@@YIHHMMMMPBDH@Z` and
+  `?CreateBackgroundControl@@YIHHMMMMH@Z`.
+- `ShowResult` decomposes `g_battleTime` in place (`hours = g_battleTime /
+  3600000; g_battleTime -= hours * 3600000; ...`), reads `seconds` from
+  `g_battleTime`, initializes the stat accumulators in the reference emit
+  order, and returns through the reference early-return shape.
 - `StartBattle` constructs an otherwise unused local `IDF` at entry
   (`0x222c0`-byte stack frame, constructed before the `g_api` null check and
   destroyed on all three exit paths); the member test at `+0x8c` is a
@@ -144,25 +157,17 @@ tie-breaks:
    register selection (`ecx/eax` for constants `1`/`-1` vs zero) around the
    three `rep stosd` clears and day/calendar constants; every byte layout
    field and value matches; same residue as `ISLAND_FORT_TIME`.
-2. **`TACTICLOGIC::ShowResult` 84.57**: the time decomposition is
-   strength-reduced differently (reference hours product uses `neg/shl/sub`,
-   minutes product uses `imul -60000`; ours uses VC6's `lea` chain), and the
-   reference keeps `seconds` in `ebx` across the widget calls while ours
-   rematerializes the `/1000` reciprocal multiply at `sprintf`. Local
-   stat/message arrays are stack-slot-permuted. Every widget creation,
-   message copy, `SetResultContext` call, stat accumulation, format string and
-   event call is present.
-3. **`TACTICLOGIC::ProcessMessage` 71.64**: the reference keeps `this` in
+2. **`TACTICLOGIC::ProcessMessage` 71.64**: the reference keeps `this` in
    `edx` before the null test, while ours keeps it in `ecx`; the register swap
    cascades through the copied `MESSAGE_HEAD` fields and the three switch
    bodies. The `0x38d`, `0x391` and `0xbb8` tests, event calls, `ShowResult`
    call and `memcpy` of the result block all match.
-4. **`TACTICLOGIC::LoadNames` 98.23 (effective 100)**: after each `strcpy`
+3. **`TACTICLOGIC::LoadNames` 98.23 (effective 100)**: after each `strcpy`
    loop, the reference reloads `esi`/`edi` from stack slots in one order and
    ours in the opposite order (two `mov` instructions). All loops, `Open`/
    `Close`/`FindField`/`strcpy` calls and count stores match; `reccmp`
    reports 100% effective match.
-5. **`TACTICLOGIC::LoadShips` 83.59**: all ship loading, table setup,
+4. **`TACTICLOGIC::LoadShips` 83.59**: all ship loading, table setup,
     `fread`/`fclose` calls, link setup, event 2001 calls, counters and final
     event 2008 call match. Remaining differences are stack-slot colouring for
     `i`/`name`/`field534`/`loadedA`, argument-push scheduling around the two

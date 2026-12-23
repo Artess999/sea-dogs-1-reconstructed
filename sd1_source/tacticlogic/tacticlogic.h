@@ -151,9 +151,9 @@ public:
 
 // Widget helpers (internal module functions).
 void __fastcall SetResultContext(VAPI *api, dword owner);
-int __fastcall CreateButtonControl(int id, const char *text, float x, float y, float w, float h, int param);
-int __fastcall CreateEditControl(int id, const char *text, float x, float y, float w, float h, int param);
-int __fastcall CreateBackgroundControl(int id, int style, float x, float y, float w, float h);
+int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, const char *text, int param);
+int __fastcall CreateEditControl(int id, float x, float y, float w, float h, const char *text, int param);
+int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float h, int style);
 
 // Floats used by the widget helpers.
 extern const float g_inv800;

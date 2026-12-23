@@ -15,11 +15,11 @@
 // FUNCTION: tacticlogic 0x10001060 SYMBOL
 // ?SetResultContext@@YIXPAVVAPI@@K@Z
 // FUNCTION: tacticlogic 0x10001070 SYMBOL
-// ?CreateButtonControl@@YIHHPBDMMMMH@Z
+// ?CreateButtonControl@@YIHHMMMMPBDH@Z
 // FUNCTION: tacticlogic 0x10001190 SYMBOL
-// ?CreateEditControl@@YIHHPBDMMMMH@Z
+// ?CreateEditControl@@YIHHMMMMPBDH@Z
 // FUNCTION: tacticlogic 0x100012b0 SYMBOL
-// ?CreateBackgroundControl@@YIHHHMMMM@Z
+// ?CreateBackgroundControl@@YIHHMMMMH@Z
 // FUNCTION: tacticlogic 0x100013a0 SYMBOL
 // ??0IDF@@QAE@XZ
 // FUNCTION: tacticlogic 0x100013f0 SYMBOL
