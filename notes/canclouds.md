@@ -1,8 +1,8 @@
 # CANCLOUDS — smoke cloud record
 
-Status: **IN PROGRESS** (2026-12-14). First pass done: 10/10 module bodies
+Status: **IN PROGRESS** (2026-12-23). First pass done: 10/10 module bodies
 implemented and matched, `datacmp` 0 issues, `verexp` empty, both vtables 100,
-PE audit clean. Two rows are open (`ProcessMessage` 87.50 and `Execute` 73.93);
+PE audit clean. Two rows are open (`ProcessMessage` 87.50 and `Execute` 86.32);
 both are compiler codegen tie-breaks (register allocation, stack-slot reuse and
 instruction order), and no statement is missing.
 
@@ -10,11 +10,11 @@ instruction order), and no statement is missing.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.14%**, Progress **96.14%**, Implemented 10/10 |
+| `reccmp --nolib` | Accuracy **97.38%**, Progress **97.38%**, Implemented 10/10 |
 | `datacmp --all` | 3 variables, 0 issues (`s_rand_scale`, `g_texture`, `g_eventData`) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
-| `.text` | ref `0x4872`, ours `0x4862` (16 bytes short) |
+| `.text` | ref `0x4872`, ours `0x4852` (32 bytes short) |
 | `.rdata` | accepted `0x8bf` on both sides; analysis `0x8df` (debug directory) |
 | `.data` | ref `0xd40`, ours `0xd20` |
 | `.reloc` | `0x5a6` on both sides |
@@ -38,7 +38,7 @@ code is the prefix `0x10001000..0x100017d6`; `0x100017e0` is `??2`
 | 0x10001080 | `Init(api)` (247 B) | `?Init@CANCLOUDS@@UAEKPAX@Z` | 100 |
 | 0x10001180 | `f4(a,b)` — draw pass (312 B) | `?f4@CANCLOUDS@@UAEKKK@Z` | 100 |
 | 0x100012c0 | `ProcessMessage` (235 B) | `?ProcessMessage@CANCLOUDS@@UAEKPAUMESSAGE@@@Z` | 87.50 |
-| 0x100013b0 | `Execute(delta)` - spawn/update (1063 B) | `?Execute@CANCLOUDS@@UAEKK@Z` | 100 |
+| 0x100013b0 | `Execute(delta)` - spawn/update (1063 B) | `?Execute@CANCLOUDS@@UAEKK@Z` | 86.32 |
 
 `CreateEntity` is `new CANCLOUDS` (size `0x47C`); the base vtable at
 `0x100060C0` shares the Entity destructor and the three stubs. The derived
@@ -140,6 +140,23 @@ The event is **5 arguments** here: `VAPI_SEND_COMMAND_OF(m_api)(m_api, 0x0C, 0, 
    node-vtable call registers (`eax`/`edx`) also differ. The trig sequence,
    radius/angle math, wind formula and node slot offset match instruction for
    instruction.
+2. **`Execute` 86.32.** Every statement matches; the reference and our code
+   execute the same spawn/update math and event path (`ProcessMessage`/`Execute`
+   checked against the REA disassembly). The remaining gap is compiler
+   tie-breaks: the reference keeps `ebx` as the zero constant and spills
+   `spawned` into `[esp+0x18]`, while ours coalesces the initial `spawned = 0`
+   with the zero constant and rematerialises zero with `xor eax,eax`; the
+   reference performs the three spawn position zero stores before loading the
+   direction components and copies them with x87 `fld`/`fstp` into the
+   `[esp+0x20]/[esp+0x1c]/[esp+0x14]` slots, while ours schedules them after the
+   first velocity expression and uses integer moves into
+   `[esp+0x20]/[esp+0x1c]/[esp+0x18]`; the counter/limit conversion scratch
+   slots are swapped (`0x30/0x28` vs `0x28/0x30`) and the first horizontal clamp
+   emits `fld st(0)` one instruction later. Moving the independent position
+   zero-initialisation after the `vx` assignment and writing the horizontal
+   clamp as an `if` plus one ternary reproduce the reference register roles and
+   most of the layout; no instruction is missing.
+
 ## Missed-method audit
 
 `blindspots --module CANCLOUDS`: 120 procedures, annotated 20 at start, 0

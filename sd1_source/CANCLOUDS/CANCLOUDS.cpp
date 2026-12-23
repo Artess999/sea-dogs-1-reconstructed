@@ -134,10 +134,6 @@ dword CANCLOUDS::Execute(dword delta)
 
             if (!particle->flags)
             {
-                particle->x = 0.0f;
-                particle->y = 0.0f;
-                particle->z = 0.0f;
-
                 float speed = (float)fabs((float)rand() * s_rand_scale
                                           / (float)sqrt(m_directionX * m_directionX + m_directionY * m_directionY
                                                         + m_directionZ * m_directionZ))
@@ -145,6 +141,10 @@ dword CANCLOUDS::Execute(dword delta)
                               + 4.0f;
 
                 particle->vx = ((float)(rand() + rand() - 0x7FFE) * s_rand_scale * 0.5f + 0.1f) * m_directionX * speed;
+                particle->x = 0.0f;
+                particle->y = 0.0f;
+                particle->z = 0.0f;
+
                 particle->vy = ((float)(rand() + rand() - 0x7FFE) * s_rand_scale * 0.5f + 0.1f) * m_directionY * speed;
                 particle->vz = ((float)(rand() - 0x3FFF) * s_rand_scale + 0.1f) * m_directionZ * speed;
 
@@ -188,8 +188,9 @@ dword CANCLOUDS::Execute(dword delta)
             else
             {
                 float horizontalDecay = 1.0f - dt * 2.8f;
-
-                particle->vx *= (horizontalDecay < 0.0f) ? 0.0f : horizontalDecay;
+                if (horizontalDecay < 0.0f)
+                    horizontalDecay = 0.0f;
+                particle->vx *= horizontalDecay;
                 particle->vy *= (horizontalDecay < 0.0f) ? 0.0f : horizontalDecay;
 
                 float verticalDecay = 1.0f - dt * 3.4f;
