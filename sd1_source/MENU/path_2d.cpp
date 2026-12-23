@@ -319,15 +319,14 @@ void MenuPath::GetText(char *source)
     if (source)
     {
         ResolveTemplate(source);
-        char *value = m_value;
-        strcpy(value, source);
+        strcpy(m_value, source);
         int dst = 0;
         source[0] = 0;
         unsigned int i = 0;
         do
         {
-            char c = value[i];
-            if (c == '\\' && value[i + 1] == 'n')
+            char c = m_value[i];
+            if (c == '\\' && m_value[i + 1] == 'n')
             {
                 source[dst++] = '\n';
                 i += 2;
@@ -337,7 +336,7 @@ void MenuPath::GetText(char *source)
                 source[dst++] = c;
                 ++i;
             }
-        } while (i < strlen(value));
+        } while (i < strlen(m_value));
         source[dst] = 0;
     }
 }
