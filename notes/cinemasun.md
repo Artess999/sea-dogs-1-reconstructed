@@ -8,22 +8,22 @@ accepted and analysis builds, and the PE audit clean in the module range.
 Fourteen function rows and both vtable rows are exact 100.00%; the three open
 rows are compiler scheduler / register-allocation tie-breaks:
 `CINEMASUN::ProcessMessage` **65.13**, `CINEMASUN::Apply` **97.36**,
-`CINEMASUN::LoadWeatherIni` **67.39**. Every reference call, statement, field
-update, switch arm and branch has a counterpart in our source. Apply now has
-the reference's exact 1309-byte body, 379 instructions on both sides, and the
-module `.text` is `0x5fe6` on both sides.
+`CINEMASUN::LoadWeatherIni` **85.87**. Every reference call, statement, field
+update, switch arm and branch has a counterpart in our source. Apply has the
+reference's exact 1309-byte body and 379 instructions on both sides; the
+module `.text` is now `0x5ff6` vs ref `0x5fe6` (+0x10).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.87%**, Progress **95.87%**, Implemented **17 / 17** (`function_count` 17) |
-| exact rows | **14 / 17** functions + **2 / 2** vtables at 100.00%; open rows: `ProcessMessage` 65.13, `Apply` 97.36, `LoadWeatherIni` 67.39 |
+| `reccmp --nolib` | Accuracy **96.96%**, Progress **96.96%**, Implemented **17 / 17** (`function_count` 17) |
+| exact rows | **14 / 17** functions + **2 / 2** vtables at 100.00%; open rows: `ProcessMessage` 65.13, `Apply` 97.36, `LoadWeatherIni` 85.87 |
 | `reccmp-datacmp --all --verbose` | **12 variables, 0 issues** (`g_coordinatorClass`, `g_coordinatorType`, `g_sky`, `g_skyFormat`, `g_skyAgain`, `g_sea`, `g_model`, `g_modelFormat`, `g_weatherIni`, `g_hInstance`, `g_cinemaSun`, `g_defaultTexture` all MATCH) |
 | `reccmp-verexp` | empty |
 | `reccmp-vtable` | **2 tables, 100%** (`0x100070a8` `CINEMASUN`, `0x100070cc` `Entity`; IDA merged the two adjacent 9-slot tables into one 18-slot listing) |
-| `build_debug_vc6.py` | `.text 0x5fe6 bytes on both sides` |
-| `.text` | ref `0x5fe6`, accepted/analysis **`0x5fe6`** (equal) |
+| `build_debug_vc6.py` | `.text 0x5ff6 bytes on both sides` |
+| `.text` | ref `0x5fe6`, accepted/analysis **`0x5ff6`** (+0x10) |
 | `.rdata` | ref `0x8af`, accepted **`0x8af`** (equal), analysis `0x8cf` (+0x20 debug directory) |
 | `.data` | ref `0xf40`, accepted/analysis **`0xf40`** (equal size; module string block same bytes/order) |
 | `.reloc` | ref `0x6ce`, accepted/analysis `0x6d2` (+0x4) |
@@ -63,7 +63,7 @@ For the 16 inventory module bodies:
 | 0x10001400 | 1309 | `CINEMASUN::Apply` - coordinator parameters, sun vector, sky/sea/model events and texture handles | `?Apply@CINEMASUN@@QAEXXZ` | 97.36 |
 | 0x10001920 | 190 | `CINEMASUN::f4` - render states, sun/moon texture by day/night flag, `v11` billboard | `?f4@CINEMASUN@@UAEKKK@Z` | 100 |
 | 0x100019e0 | 8 | `CINEMASUN::Realize` (`mov eax,1; ret 4`) | `?Realize@CINEMASUN@@UAEKK@Z` | 100 |
-| 0x100019f0 | 4384 | `CINEMASUN::LoadWeatherIni` - initialize 25x4 textures, 31-keyword table, read `RESOURCE\weather.ini`, parse 30 field cases, count/close | `?LoadWeatherIni@CINEMASUN@@QAEXXZ` | 67.39 |
+| 0x100019f0 | 4384 | `CINEMASUN::LoadWeatherIni` - initialize 25x4 textures, 31-keyword table, read `RESOURCE\weather.ini`, parse 30 field cases, count/close | `?LoadWeatherIni@CINEMASUN@@QAEXXZ` | 85.87 |
 | 0x10002ec5 | 23 | CRT `strtoul` wrapper (`_strtoxl(..., FL_UNSIGNED=1)`) classified module by reachability | `_strtoul` | 100 |
 
 The extra real module body `0x10001050` (`_DllMain@12`) is exact 100.
@@ -146,7 +146,11 @@ four 256-byte texture names at +0x68/+0x168/+0x268/+0x368.
   index from case 0; floats via `strtod`; ints and packed `R,G,B` colors via
   `strtoul(base 0)`; texture names concatenated with `strcat`; finally
   `m_count = period + 1` and closes the file. `CreateFileA` failure leaves
-  `m_count` unchanged.
+  `m_count` unchanged. The value cursor is `tokenBuffer - 1` with a 0-based
+  index; on a newline terminator the NUL is written one byte before the
+  newline (stripping CRLF's CR), otherwise at the last value byte when
+  `bytesRead == 1`. Direct `tokenBuffer` indexing also strips the CR before
+  the newline.
 - **DllMain**: on `DLL_PROCESS_ATTACH` stores `hinstDLL` into `g_hInstance`
   (ref `0x100089c0`), returns TRUE.
 
@@ -225,28 +229,30 @@ reference `.data` literal placement and `Init`'s exact constant/order. Baseline
      instructions later relative to the `fstp qword [esp]` stores; same
      registers and same arguments, only independent load placement differs.
    No missing statement, call, field or branch.
-3. **`CINEMASUN::LoadWeatherIni` 67.39%** (716/1079 matched; PDB body 4500 B vs
-   ref 4384 B). Every one of the 31 keyword rows, all 30 switch arms (0..29
-   plus default for `wind_speed`), all 25x4 texture initializations, the
-   first-line skip, whitespace skip, value-read/line-flush loop, `lstrcmpiA`
-   lookup, `strtoul`/`strtod`/`strcat` calls and final
-   `m_count = period+1` + `CloseHandle` is present. Differences:
-   - reference stack frame `0x59c` vs ours `0x598`: the reference keeps a
-     spilled `char *` pointer at `+0x24` (`String1-1` base) and places `v33`
-     at `+0x18`, `hFile` at `+0x1c`, `v35` at `+0x23`, 8-byte conversion temp
-     at `+0x28`; ours keeps the line pointer in a register and packs locals as
-     `v33 +0x1c`, `hFile +0x20`, `v35 +0x1b`, temp `+0x24`, so the keyNames
-     table shifts from `+0x30` to `+0x2c` (all 31 local keyword-table
-     initialization stores therefore differ only by 4-byte stack
-     displacement);
-   - value-read loop in the reference uses a fixed base pointer plus an
-     incrementing index (`v36[edi+1]`, `v18[++v17]`) with `hFile` reloaded
-     from the stack; ours uses an advancing line pointer (`pLine`) with the
-     same checks/order and same store/terminator logic, so the read/compare
-     instructions are a register/scheduling permutation;
-   - switch dispatch uses the same `sub ecx,0x0d` / `dec` / `sub 0x4012`
-     lowering and same jump table order; case bodies differ only in
-     `strtoul`/`strtod` argument register and field-address register roles.
+3. **`CINEMASUN::LoadWeatherIni` 85.87%** (source shape now follows the
+   reference: `lineCursor = tokenBuffer - 1` in the outer parse loop, a single
+   `currentKey` key-match loop, the indexed value loop with `lineCursor`, and
+   the CRLF NUL write one byte before the newline; frame `0x59c`, keyNames at
+   `+0x30`, tokenBuffer at `+0x48c`, headerBuffer at `+0x58c`, temp at
+   `+0x28` all match). Every one of the 31 keyword rows, all 30 switch arms
+   (0..29 plus default for `wind_speed`), all 25x4 texture initializations,
+   the first-line skip, whitespace skip, value-read/line-flush loop,
+   `lstrcmpiA` lookup, `strtoul`/`strtod`/`strcat` calls and final
+   `m_count = period+1` + `CloseHandle` is present. Remaining differences:
+   - stack slot rotation: our `lineCursor` is at `+0x1c`, `hFile` at `+0x20`,
+     `discardChar` at `+0x27`; the reference has `hFile` at `+0x1c`,
+     `discardChar` at `+0x23`, `lineCursor` at `+0x24` (`bytesRead` `+0x14`
+     and `currentKey` `+0x18` match);
+   - register allocation: our compiler keeps `hFile` in `esi` across the key
+     whitespace/value loops and reloads `lineCursor` from the stack, while
+     the reference keeps `lineCursor` in `esi` and reloads `hFile` per
+     `ReadFile`; this also swaps `esi`/`edi` in the header/cursor loops;
+   - the first token loop is strength-reduced in our build to an advancing
+     `edi` pointer plus `esi` index (reference recomputes
+     `[esp+esi+0x48c]` from the index only); the key lookup loop is peeled
+     once (reference has one shared `lstrcmpiA` call site); case 1 uses
+     `edi` instead of `esi` for the preset address and schedules its final
+     `fstp` before `add esp,0x14`.
    No missing handler, branch, call or data annotation.
 
 ## Gotchas / decisions for review

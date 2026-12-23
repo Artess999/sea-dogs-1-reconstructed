@@ -282,7 +282,8 @@ void CINEMASUN::LoadWeatherIni()
     int currentKey;
     HANDLE fileHandle;
     char discardChar;
-    char *linePtr;
+    char *lineCursor;
+    int lineIndex;
 
     for (int presetSlot = 0; presetSlot < 25; ++presetSlot)
     {
@@ -341,10 +342,9 @@ void CINEMASUN::LoadWeatherIni()
         headerBuffer[currentKey - 1] = 0;
 
         int tokenLength;
-        int keyMatchIndex;
-        char *candidateKeyName;
         for (;;)
         {
+            lineCursor = tokenBuffer - 1;
             tokenLength = 0;
             memset(tokenBuffer, 0, sizeof(tokenBuffer));
             while (1)
@@ -359,17 +359,14 @@ void CINEMASUN::LoadWeatherIni()
             tokenBuffer[tokenLength - 1] = 0;
             SetFilePointer(fileHandle, -1, NULL, FILE_CURRENT);
 
-            keyMatchIndex = 0;
-            candidateKeyName = keyNames[0];
-            while (lstrcmpiA(tokenBuffer, candidateKeyName) != 0)
+            currentKey = 0;
+            while (lstrcmpiA(tokenBuffer, keyNames[currentKey]) != 0)
             {
-                ++keyMatchIndex;
-                candidateKeyName += 36;
-                if (keyMatchIndex >= 31)
+                ++currentKey;
+                if (currentKey >= 31)
                     break;
             }
-            currentKey = keyMatchIndex;
-            if (keyMatchIndex >= 31)
+            if (currentKey >= 31)
                 continue;
 
             while (1)
@@ -381,25 +378,28 @@ void CINEMASUN::LoadWeatherIni()
             }
             SetFilePointer(fileHandle, -1, NULL, FILE_CURRENT);
 
-            linePtr = tokenBuffer;
+            lineIndex = 0;
             while (1)
             {
-                if (!ReadFile(fileHandle, linePtr, 1, &bytesRead, NULL))
+                if (!ReadFile(fileHandle, &lineCursor[lineIndex + 1], 1, &bytesRead, NULL))
                     goto done;
-                char readChar = *linePtr;
-                ++linePtr;
+                char readChar = lineCursor[++lineIndex];
                 if (readChar == '\n' || readChar == ' ' || readChar == '\t' || bytesRead != 1)
                 {
-                    if (linePtr[-1] != '\n')
+                    if (lineCursor[lineIndex] != '\n')
                     {
-                        while (ReadFile(fileHandle, &discardChar, 1, &bytesRead, NULL) && bytesRead == 1
-                               && discardChar != '\n')
-                            ;
+                        while (1)
+                        {
+                            if (ReadFile(fileHandle, &discardChar, 1, &bytesRead, NULL) != 1)
+                                break;
+                            if (bytesRead != 1 || discardChar == '\n')
+                                break;
+                        }
                     }
-                    if (linePtr[-1] == '\n')
-                        linePtr[-1] = 0;
+                    if (lineCursor[lineIndex] == '\n')
+                        lineCursor[lineIndex - 1] = 0;
                     else if (bytesRead == 1)
-                        linePtr[-1] = 0;
+                        lineCursor[lineIndex] = 0;
 
                     switch (currentKey)
                     {
@@ -409,7 +409,7 @@ void CINEMASUN::LoadWeatherIni()
                         case 1:
                             m_presets[periodIndex].m_angle = (float)strtoul(tokenBuffer, &endPtr, 0) * 24.0f;
                             m_presets[periodIndex].m_angle =
-                                (float)(m_presets[periodIndex].m_angle + strtod(endPtr + 1, &endPtr));
+                                (float)(strtod(endPtr + 1, &endPtr) + m_presets[periodIndex].m_angle);
                             break;
                         case 2:
                             m_presets[periodIndex].m_fogColor = (dword)strtoul(tokenBuffer, &endPtr, 0) << 16;
