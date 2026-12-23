@@ -281,10 +281,10 @@ dword CSGoods::Realize()
             m_redrawGoods = 1;
             m_redraw = 1;
 
-            int capacity = g_data->m_ships[g_partyShipIndex].m_capacity;
             STATUS_DrawText(g_uiFont, m_labelMaxWeight.m_fontName, m_labelMaxWeight.m_fontSize, m_canvasSurface,
                             m_labelMaxWeight.m_x, m_labelMaxWeight.m_y, m_labelMaxWeight.m_flags, 1,
-                            m_labelMaxWeight.m_color, m_labelMaxWeight.m_text, capacity);
+                            m_labelMaxWeight.m_color, m_labelMaxWeight.m_text,
+                            g_data->m_ships[g_partyShipIndex].m_capacity);
 
             long weight = CalculateVirtualWeight();
             STATUS_DrawText(g_uiFont, m_labelTotalWeight.m_fontName, m_labelTotalWeight.m_fontSize, m_canvasSurface,

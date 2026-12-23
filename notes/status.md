@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **88.81%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **88.94%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -18,7 +18,7 @@ present).
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **88.81%**, Progress **88.81%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 172 rows raw 100%, 69 rows below 100% |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 173 rows raw 100%, 68 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -698,6 +698,22 @@ Catalogue/name decisions checked against the reference PE and PDB:
   sequence. `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12
   vtables 100%, `.text` parity `0x1b32a`; reccmp `--nolib`
   Accuracy/Progress **88.81%**.
+- **CSGoods::Realize (0x10008ba0) exact and REA recheck (2026-12-23):**
+  row is now `100%`. REA IDA/Ghidra bodies confirm the rebuild block,
+  `BlitImageAuto`/`UpdateAll` calls, the three flag stores
+  (`m_rebuild`/`m_redrawGoods`/`m_redraw`), the two `STATUS_DrawText` calls
+  (max weight with ship capacity vararg, total weight with
+  `CalculateVirtualWeight` result), `isDrawTovars`, the guarded
+  `DrawImageRect` and both SEH catch handlers. The only residual was source
+  shape: passing the ship capacity through a local `capacity` changed the
+  `STATUS_DrawText` argument-load/register schedule (and the following
+  `DrawImageRect` call); inlining
+  `g_data->m_ships[g_partyShipIndex].m_capacity` as the vararg reproduces the
+  reference instruction order and registers exactly. No reference string names
+  the method parameters or locals; the canonical `"BOOL CSGoods::Realize()"`
+  string anchors the method name. `datacmp` remains 1078 variables / 0 issues,
+  `verexp` empty, 12 vtables 100%, `.text` parity `0x1b32a`; reccmp `--nolib`
+  Accuracy/Progress **88.94%**.
 - **Accepted first-pass bar:** functional identity + audit passed; reccmp
   accuracy closure (100.00%) is still open. Worktree note: `sd1_source/STATUS/`
   and `reccmp/annotations/STATUS.cpp` are new files; `tools/recon/targets.json`
