@@ -279,21 +279,21 @@ void CMainMap::StartNewSector(long island)
         {
             try
             {
-                throw g_logStartNewSectorNoApiUnused;
+                throw g_logStartNewSectorNoApi;
             }
             catch (int e)
             {
                 if (g_log)
                 {
                     g_log->AppendTrace((void *)e);
-                    g_log->AppendTrace(g_logStartNewSectorNoApiUnused);
+                    g_log->AppendTrace(g_logStartNewSectorNoApi);
                 }
                 throw 0;
             }
             catch (...)
             {
                 if (g_log)
-                    g_log->AppendTrace(g_logStartNewSectorNoApiUnused);
+                    g_log->AppendTrace(g_logStartNewSectorNoApi);
                 throw;
             }
         }
