@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **87.54%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **87.64%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,7 +17,7 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **87.54%**, Progress **87.54%**, Implemented **100.00% (229 / 229)** |
+| `reccmp --nolib` | Accuracy **87.64%**, Progress **87.64%**, Implemented **100.00% (229 / 229)** |
 | rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 162 rows raw 100%, 79 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -544,6 +544,17 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `cmp esi, 0x17` and SEH handlers match exactly. REA IDA/Ghidra bodies confirm
   every branch/call/field; the canonical `"STATUS::ProcessMessage(LPBYTE
   pMData)"` string anchors the parameter name.
+- **CEdit::InputChar (0x1000F9D0) exact and REA recheck (2026-12-23):**
+  row is now `100%`. REA IDA/Ghidra bodies confirm the mode-2 digit guard,
+  printable-ASCII/high-byte validation, clear-flag reset, `strlen`/`m_maxLen`
+  insertion guard, append/shift branches and cursor/redraw updates. No
+  reference string names the method or its parameter; the canonical PDB symbol
+  `?InputChar@CEdit@@QAEHI@Z` and semantic `ch` name are retained. Source shape
+  uses the reference validation branch form (`result` flag with `if (result)`)
+  and the `m_cursor != len` / `4095 > m_cursor` operand order, reproducing the
+  reference register allocation and branch layout. `datacmp` remains 1078
+  variables / 0 issues, `verexp` empty, 12 vtables 100%, `.text` parity
+  `0x1b30a`; reccmp `--nolib` Accuracy/Progress **87.64%**.
 - **STATUS_DATA::LoadSkills (0x10003D60) exact and loader closure (2026-12-22):**
   row is now `100%`. REA IDA/Ghidra bodies confirm the loop, `SetString`,
   inlined `GetField` fallback to `m_scratch` (`"0"` fill) and field offsets.
