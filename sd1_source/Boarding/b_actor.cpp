@@ -112,10 +112,7 @@ byte CBOARDING_ACTOR::StartAction(int id, float delay, float hitFraction, dword 
     int index = FindAction(id);
     if (index != -1)
     {
-        float duration = (float)m_actions[index].end - m_actions[index].start;
-        if (duration < 0)
-            duration = -duration;
-        if (duration * m_actions[index].power > m_power)
+        if ((float)fabs(m_actions[index].end - m_actions[index].start) * m_actions[index].power > m_power)
             return 0;
     }
 
@@ -133,8 +130,8 @@ byte CBOARDING_ACTOR::StartAction(int id, float delay, float hitFraction, dword 
     else
         m_startDelay = 0.0f;
 
-    BRD_ACTION_ENTRY *entry = &m_actions[index];
     m_actionFlags = flags & 0xFFFF;
+    BRD_ACTION_ENTRY *entry = &m_actions[index];
     if (entry->start < entry->end)
     {
         m_actionStart = entry->start;
@@ -145,18 +142,13 @@ byte CBOARDING_ACTOR::StartAction(int id, float delay, float hitFraction, dword 
     {
         m_actionStart = entry->end;
         m_actionEnd = entry->start;
-        m_actionFlags ^= 2;
         m_hitPos = (entry->end - entry->start) * (1.0f - hitFraction) + entry->start;
+        m_actionFlags ^= 2;
     }
 
     if (m_actionFlags & 1)
         m_actionEnd = m_hitPos;
-    if (flags & 8)
-        m_actionPos = m_hitPos;
-    else if (m_actionFlags & 2)
-        m_actionPos = m_actionEnd;
-    else
-        m_actionPos = m_actionStart;
+    m_actionPos = (flags & 8) ? m_hitPos : ((m_actionFlags & 2) ? m_actionEnd : m_actionStart);
 
     OnEvent(1, id, 1);
     if (m_opponent)

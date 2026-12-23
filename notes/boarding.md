@@ -8,8 +8,8 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **92.95% Accuracy / 92.95% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
-| `.text` | `0xd9ba` accepted/analysis on both sides; reference `.text` `0xdbfa` |
+| reccmp (`--nolib`) | **93.07% Accuracy / 93.07% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| `.text` | `0xd9aa` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **127 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
 | verexp | **empty (0 differences)** |
@@ -255,10 +255,20 @@ Current lowest rows after the second pass:
   66.67%, `PLAYER::GetStat` 67.65%, `CBOARDING_HUD::SetPower` 68.53%,
   `CBOARDING_CAMERA::UpdateOrbit` 69.09%, `PLAYER::CalcLevel` 70.00%,
   `CBOARDING_CAMERA::Update` 70.79%, `CBoarding::LoadMan` 71.27%,
-  `CBOARDING_HUD::Setup` 73.63%,
-  `CBOARDING_ACTOR::StartAction` 74.40%:
-  register/local/branch-layout
-  tie-breaks; no missing bodies or handlers.
+  `CBOARDING_HUD::Setup` 73.63%.
+- `CBOARDING_ACTOR::StartAction` 88.62%: its condition uses `fabs` directly
+  (reference `fabs` without the `fcom 0` / `fchs` pair), `m_actionFlags ^= 2`
+  follows the `m_hitPos` assignment in the reverse branch so VC6 keeps the
+  duplicated `fadd`/`fstp` leaves, and `m_actionPos` is a nested conditional
+  expression (reference common `fld`/`fstp`). The remaining difference is
+  instruction scheduling only: the same 123 instructions and registers are
+  emitted, but VC6 `/Ow` alias refinement treats the `m_actions` entry pointer
+  as disjoint from `this` fields, so the scheduler moves the condition x87
+  loads above the `[esi+0x34]` flags store and the branch x87 loads above the
+  `[esi+0x24]`/`[esi+0x28]` stores. Without `/Ow` the function is 100% and the
+  reference keeps stores before loads, which is the conservative alias order;
+  a per-function `#pragma optimize` would be required to reproduce it under
+  the target's mandatory `/Ow`, so it stays an alias/scheduling residue.
 - `CBOARDING_IDF::FindName` 81.82%: the plain `/Ot` build allocates the
   loop pointer to `edx` and spills the hash to `edi` (extra `push edi`),
   whereas the reference uses `edx` for the hash and reuses the now-dead
