@@ -503,73 +503,70 @@ int RansackTransfer::Input(int event, int wParam, int lParam)
 void RansackTransfer::AdjustItem(int amount, int itemIndex)
 {
     int moved = 0;
-    int delta = amount * (m_items[itemIndex].m_type == 1 ? 20 : 1);
+    amount = amount * (m_items[itemIndex].m_type == 1 ? 20 : 1);
     if (GetAsyncKeyState(16) < 0)
-        delta *= 10;
+        amount *= 10;
     int count = 0;
-    double limit = fabs((double)delta);
-    if (limit > 0.0)
+    double limit = fabs((double)amount);
+    if (0.0 < limit)
     {
-        RANSACK_TRANSFER_SHIP_OVERLAY *ownShip = TransferShipOverlay(g_ownShip);
         RANSACK_TRANSFER_SHIP_OVERLAY *shopShip = TransferShipOverlay(g_targetShip);
+        RANSACK_TRANSFER_SHIP_OVERLAY *ownShip = TransferShipOverlay(g_ownShip);
         do
         {
-            if (delta > 0)
+            if (amount > 0)
             {
-                int available = TransferShipOverlay(g_targetShip)->m_goods[itemIndex];
+                int available = shopShip->m_goods[itemIndex];
                 if (available > 0)
                 {
-                    int remaining = available - 1;
-                    TransferShipOverlay(g_targetShip)->m_goods[itemIndex] = remaining;
-                    TransferShipOverlay(g_ownShip)->m_goods[itemIndex] =
-                        TransferShipOverlay(g_ownShip)->m_goods[itemIndex] + 1;
                     ++moved;
+                    int remaining = available - 1;
+                    shopShip->m_goods[itemIndex] = remaining;
+                    ownShip->m_goods[itemIndex] = ownShip->m_goods[itemIndex] + 1;
                     int total = 0;
                     int itemCount = m_weightItemCount;
-                    for (int i = 0; i < itemCount; ++i)
+                    if (itemCount > 0)
                     {
-                        if (m_items[i].m_type != 1)
-                            total = m_items[i].m_weight * TransferShipOverlay(g_ownShip)->m_goods[i] + total;
-                        else
-                            total =
-                                (int)(TransferShipOverlay(g_ownShip)->m_goods[i] * (float)m_items[i].m_weight * 0.05f
-                                      + total);
+                        for (int i = 0; i < itemCount; ++i)
+                        {
+                            if (m_items[i].m_type != 1)
+                                total = m_items[i].m_weight * ownShip->m_goods[i] + total;
+                            else
+                                total = (int)((float)m_items[i].m_weight * ownShip->m_goods[i] * 0.05f + total);
+                        }
                     }
                     if (total > g_worldData->m_ships[(int)g_ownShipIndex].capacity)
                     {
-                        TransferShipOverlay(g_targetShip)->m_goods[itemIndex] =
-                            TransferShipOverlay(g_targetShip)->m_goods[itemIndex] + 1;
-                        TransferShipOverlay(g_ownShip)->m_goods[itemIndex] =
-                            TransferShipOverlay(g_ownShip)->m_goods[itemIndex] - 1;
+                        shopShip->m_goods[itemIndex] = shopShip->m_goods[itemIndex] + 1;
+                        ownShip->m_goods[itemIndex] = ownShip->m_goods[itemIndex] - 1;
                     }
                 }
             }
-            else if (delta < 0)
+            else if (amount < 0)
             {
-                int available = TransferShipOverlay(g_ownShip)->m_goods[itemIndex];
+                int available = ownShip->m_goods[itemIndex];
                 if (available > 0)
                 {
-                    int remaining = available - 1;
-                    TransferShipOverlay(g_ownShip)->m_goods[itemIndex] = remaining;
-                    TransferShipOverlay(g_targetShip)->m_goods[itemIndex] =
-                        TransferShipOverlay(g_targetShip)->m_goods[itemIndex] + 1;
                     --moved;
+                    shopShip->m_goods[itemIndex] = shopShip->m_goods[itemIndex] + 1;
+                    int remaining = available - 1;
+                    ownShip->m_goods[itemIndex] = remaining;
                     int total = 0;
                     int itemCount = m_weightItemCount;
-                    for (int i = 0; i < itemCount; ++i)
+                    if (itemCount > 0)
                     {
-                        if (m_items[i].m_type != 1)
-                            total = m_items[i].m_weight * TransferShipOverlay(g_targetShip)->m_goods[i] + total;
-                        else
-                            total =
-                                (int)(TransferShipOverlay(g_targetShip)->m_goods[i] * (float)m_items[i].m_weight * 0.05f
-                                      + total);
+                        for (int i = 0; i < itemCount; ++i)
+                        {
+                            if (m_items[i].m_type != 1)
+                                total = shopShip->m_goods[i] * m_items[i].m_weight + total;
+                            else
+                                total = (int)((float)shopShip->m_goods[i] * m_items[i].m_weight * 0.05f + total);
+                        }
                     }
                     if (total > g_worldData->m_ships[(int)g_targetShipIndex].capacity)
                     {
-                        TransferShipOverlay(g_targetShip)->m_goods[itemIndex] =
-                            TransferShipOverlay(g_targetShip)->m_goods[itemIndex] - 1;
-                        TransferShipOverlay(g_ownShip)->m_goods[itemIndex] = remaining + 1;
+                        shopShip->m_goods[itemIndex] = shopShip->m_goods[itemIndex] - 1;
+                        ownShip->m_goods[itemIndex] = remaining + 1;
                     }
                 }
             }
@@ -579,27 +576,32 @@ void RansackTransfer::AdjustItem(int amount, int itemIndex)
     UpdateRow(itemIndex, moved);
     RenderList();
     m_editOurMoney->SetText(TransferIntOverlay(g_goldPtr)->m_value);
-    RANSACK_TRANSFER_SHIP_OVERLAY *ownShip = TransferShipOverlay(g_ownShip);
-    RANSACK_TRANSFER_SHIP_OVERLAY *shopShip = TransferShipOverlay(g_targetShip);
     int total = 0;
     int itemCount = m_weightItemCount;
-    for (int i = 0; i < itemCount; ++i)
+    if (itemCount > 0)
     {
-        if (m_items[i].m_type != 1)
-            total = m_items[i].m_weight * TransferShipOverlay(g_ownShip)->m_goods[i] + total;
-        else
-            total = (int)(TransferShipOverlay(g_ownShip)->m_goods[i] * (float)m_items[i].m_weight * 0.05f + total);
+        for (int i = 0; i < itemCount; ++i)
+        {
+            if (m_items[i].m_type != 1)
+                total = m_items[i].m_weight * TransferShipOverlay(g_ownShip)->m_goods[i] + total;
+            else
+                total = (int)((float)m_items[i].m_weight * TransferShipOverlay(g_ownShip)->m_goods[i] * 0.05f + total);
+        }
     }
     m_editOurWeight->SetText(total);
     m_editOurCapacity->SetText(g_worldData->m_ships[(int)g_ownShipIndex].capacity);
     total = 0;
     itemCount = m_weightItemCount;
-    for (int j = 0; j < itemCount; ++j)
+    if (itemCount > 0)
     {
-        if (m_items[j].m_type != 1)
-            total = m_items[j].m_weight * TransferShipOverlay(g_targetShip)->m_goods[j] + total;
-        else
-            total = (int)(TransferShipOverlay(g_targetShip)->m_goods[j] * (float)m_items[j].m_weight * 0.05f + total);
+        for (int j = 0; j < itemCount; ++j)
+        {
+            if (m_items[j].m_type != 1)
+                total = TransferShipOverlay(g_targetShip)->m_goods[j] * m_items[j].m_weight + total;
+            else
+                total =
+                    (int)((float)TransferShipOverlay(g_targetShip)->m_goods[j] * m_items[j].m_weight * 0.05f + total);
+        }
     }
     m_editEnemyWeight->SetText(total);
     m_editEnemyCapacity->SetText(g_worldData->m_ships[(int)g_targetShipIndex].capacity);

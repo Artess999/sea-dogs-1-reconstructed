@@ -964,3 +964,41 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `RansackPath::ReadKey (0x1000c020) is 100.00% similar to the original`,
 Accuracy **90.18%**, Progress **90.18%**, Implemented **196 / 196**, datacmp
 710 variables / 0 issues, vtables 10/10 100%, verexp empty.
+
+## RansackTransfer::AdjustItem functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x10009DC0` (939 bytes) and the reconstructed source are functionally
+identical: scale `amount` by 20 for `m_type == 1` goods (else 1), apply the
+Shift x10 multiplier when `GetAsyncKeyState(VK_SHIFT) < 0`, and loop while
+`(double)count < fabs((double)amount)`. Each iteration transfers one unit in
+the requested direction, recomputes the ship weight (with the `0.05f` factor
+for `m_type == 1`), rolls the transfer back when it exceeds the capacity, then
+updates the row/list, money, own weight/capacity and target weight/capacity
+texts. The row is now **100.00%** (was 78.02%).
+
+The remaining differences were source-shape details of the two pointer sets
+and the weight-sum loops:
+
+- Reuse the `amount` parameter as the signed delta (the reference keeps it in
+  the argument slot) and write the positivity test as `0.0 < limit`.
+- Initialize the ship pointers in target/own order so the reference assigns
+  `ebx = g_targetShip`, `ebp = g_ownShip`, and use them in the transfer
+  branches.
+- Wrap the zero-count weight loops with the reference `if (itemCount > 0)`
+  guard and use a local target pointer inside the final target-weight loop;
+  this reproduces the reference loop preheader placement, the `ecx` scratch
+  accumulator in the target loop, and the capacity report register order.
+- Keep `m_weight * goods` on the own-ship loops and `goods * m_weight` on the
+  target loops (with the matching float cast order) to reproduce the
+  reference `mov ecx`/`imul` and `fild`/`fimul` operand order.
+
+Naming recheck: the canonical decorated symbol
+`?AdjustItem@RansackTransfer@@QAEXHH@Z` confirms
+`void __thiscall (int, int)`. No reference RANSACK DLL string contains
+`AdjustItem`, `amount` or `itemIndex`; the semantic parameter names are
+retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1563a bytes on both sides`; reccmp reports
+`RansackTransfer::AdjustItem (0x10009dc0) is 100.00% similar to the
+original`, Accuracy **90.29%**, Progress **90.29%**, Implemented **196 / 196**.
