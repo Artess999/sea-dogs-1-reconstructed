@@ -97,13 +97,13 @@ void __fastcall STATUS_ParseRect(const char *value, RECT *rect, int *outX, int *
 // 0x100054E0
 int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, STATUS_ITEM_DESC *desc)
 {
-    int fontSize = 0;
-    int hasImage = 0;
     int alreadyScaled = 1;
+    int hasImage = 0;
     int color = 40191;
+    int fontSize;
     int red, green, blue;
-    int textWidth = 0;
-    int textHeight = 0;
+    int textWidth;
+    int textHeight;
     RECT workRect;
     RECT textRect;
     RECT imageRect;
@@ -115,7 +115,6 @@ int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, 
     if (!desc)
         return 0;
     memset(desc, 0, 0x1D0);
-    desc->m_type = -1;
     desc->m_surfaces[0] = (int)0xFFFFFB2E;
     value = g_path->GetString(app, key);
     if (!strlen(value))
@@ -127,7 +126,11 @@ int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, 
         const char *rest = STATUS_CutToken(mark, fontName, g_textFontDelim);
         sscanf(rest, g_strFormatInt2_0, &fontSize, &alreadyScaled);
         if (!alreadyScaled && g_scaleXBase != g_zeroFloat)
-            fontSize = (int)((double)fontSize / (g_fontScaleBias + g_scaleXBase));
+        {
+            float scale = g_scaleXBase;
+            scale += g_fontScaleBias;
+            fontSize = (int)((double)fontSize / scale);
+        }
     }
     mark = FindMarker(value, g_strTextFileTag);
     if (mark)
@@ -149,8 +152,8 @@ int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, 
     {
         STATUS_CutToken(mark, desc->m_text, g_textTextQuote);
         g_uiFont->Measure(fontName, fontSize, 0, desc->m_text, &textWidth, &textHeight);
-        textRect.left = 0;
         textRect.top = 0;
+        textRect.left = 0;
         textRect.right = textWidth;
         textRect.bottom = textHeight;
     }
@@ -186,10 +189,9 @@ int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, 
 
     workRect = textRect;
     STATUS_ParseRect(value, &workRect, &desc->m_dx, &desc->m_dy);
-    value = (const char *)desc->m_surfaces[0];
+    int oldSurface = desc->m_surfaces[0];
     if (strlen(desc->m_text))
     {
-        int oldSurface = desc->m_surfaces[0];
         int newSurface = CreateSurface(&workRect);
         desc->m_surfaces[0] = newSurface;
         if (hasImage)
