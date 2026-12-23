@@ -2,6 +2,9 @@
 #define _TOWN_H_
 
 #include <windows.h>
+#ifndef WM_MOUSEWHEEL
+#define WM_MOUSEWHEEL 0x020A
+#endif
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

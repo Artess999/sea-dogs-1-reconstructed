@@ -1242,3 +1242,24 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `long __cdecl TWN_DrawText(TWN_FONT *, char *, int, int, int, int, int, int,
   COLORREF, const char *, ...)`. No reference TOWN DLL string mentions
   `TWN_DrawText` or its local names; the semantic names are retained.
+
+## `TWN_BUTTON::Process` exact match (2026-12-23)
+
+- REA IDA disassembly `0x1000db10` (576 bytes, including the 5-dword jump
+  table and 240-byte case map) confirms the reconstruction is functionally
+  identical. The remaining gap was source shape: the switch cases must be
+  ordered 514, 513, 512, 275 so VC6 emits the reference block layout and
+  register allocation; the WM_TIMER remainder uses `dragOffset - dragSteps *
+  repeatPeriod` (which lets VC6 reuse the quotient in `eax` with `imul`/`sub`
+  instead of a second `idiv`), with the positive branch written first; the
+  mouse-move hover uses the normalized `(inside != 0)` ternary and the
+  `hover == 1 && !(m_flags & 2)` guard, restoring the `test byte ptr
+  [esi+0x28],2` / `jne` / `xor eax,eax` sequence.
+- `TOWN.h` carries a guarded `WM_MOUSEWHEEL` fallback (`0x020A`) because the
+  VC6 headers hide that message unless `_WIN32_WINNT >= 0x0400`.
+- `TWN_BUTTON::Process` is now **100.00%** and drops out of the method queue;
+  re-measured TOWN Accuracy/Progress **91.61% / 91.61%**, Implemented 210/210,
+  `.text` parity `0x185ca`, `datacmp` 861 variables / 0 issues, `verexp` empty.
+- Naming recheck: the reference TOWN DLL has no string mentioning `Process` or
+  its parameter names; the existing `TWN_BUTTON::Process(POINT *, int, int,
+  int)` semantic names are retained.

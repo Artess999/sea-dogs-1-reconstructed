@@ -193,49 +193,15 @@ int TWN_BUTTON::Process(POINT *pt, int msg, int wParam, int lParam)
 
     switch (msg)
     {
-        case 275:  // WM_TIMER
-            if (m_state != 3)
+        case 514:  // WM_LBUTTONUP
+            if (::PtInRect(&m_rect, *pt) && m_dragging)
             {
-                BOOL inside = ::PtInRect(&m_rect, *pt);
-                int dragOffset = m_dragOffset;
-                int repeatPeriod = m_repeatPeriod;
-                int dragSteps = dragOffset / repeatPeriod;
-                m_dragStep = dragSteps;
-                if (dragSteps <= 0)
-                    m_dragStep = 0;
-                else
-                    m_dragOffset = dragOffset % repeatPeriod;
-                int dragRemainder = m_dragOffset;
-                if (dragRemainder == -300)
-                    m_dragStep = 1;
-                if (inside)
-                {
-                    m_dragAccum += wParam;
-                    m_dragOffset = wParam + dragRemainder;
-                }
-                Update();
-                m_dragStep = 0;
-            }
-            return 0;
-
-        case 512:  // WM_MOUSEMOVE
-        {
-            BOOL inside = ::PtInRect(&m_rect, *pt);
-            int hover = m_dragging ? ((int)inside + 1) : (int)inside;
-            if (m_state != 3 && hover != m_state)
-            {
-                if (hover == 1)
-                    hover = (m_flags & 2) != 0;
-                m_state = hover;
+                m_result = 1;
                 Update();
             }
-            if (!m_dragging)
-                return 0;
-            if (m_state != 2 && m_state != 1)
-                return 0;
-            Update();
+            Process(pt, 512, wParam, lParam);
+            m_dragging = 0;
             return 0;
-        }
 
         case 513:  // WM_LBUTTONDOWN
             if (m_state == 3)
@@ -255,14 +221,48 @@ int TWN_BUTTON::Process(POINT *pt, int msg, int wParam, int lParam)
             Process(pt, 512, wParam, lParam);
             return 1;
 
-        case 514:  // WM_LBUTTONUP
-            if (::PtInRect(&m_rect, *pt) && m_dragging)
+        case 512:  // WM_MOUSEMOVE
+        {
+            BOOL inside = ::PtInRect(&m_rect, *pt);
+            int hover = m_dragging ? ((inside != 0) + 1) : (inside != 0);
+            if (m_state != 3 && hover != m_state)
             {
-                m_result = 1;
+                if (hover == 1 && !(m_flags & 2))
+                    hover = 0;
+                m_state = hover;
                 Update();
             }
-            Process(pt, 512, wParam, lParam);
-            m_dragging = 0;
+            if (!m_dragging)
+                return 0;
+            if (m_state != 2 && m_state != 1)
+                return 0;
+            Update();
+            return 0;
+        }
+
+        case 275:  // WM_TIMER
+            if (m_state != 3)
+            {
+                BOOL inside = ::PtInRect(&m_rect, *pt);
+                int dragOffset = m_dragOffset;
+                int repeatPeriod = m_repeatPeriod;
+                int dragSteps = dragOffset / repeatPeriod;
+                m_dragStep = dragSteps;
+                if (dragSteps > 0)
+                    m_dragOffset = dragOffset - dragSteps * repeatPeriod;
+                else
+                    m_dragStep = 0;
+                int dragRemainder = m_dragOffset;
+                if (dragRemainder == -300)
+                    m_dragStep = 1;
+                if (inside)
+                {
+                    m_dragAccum += wParam;
+                    m_dragOffset = wParam + dragRemainder;
+                }
+                Update();
+                m_dragStep = 0;
+            }
             return 0;
 
         default:
