@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-23). **78/78** function rows implemented and
 matched (`Implemented == function_count`), all module bodies present in the
 catalogue, `datacmp` 223 variables / 0 issues, `verexp` empty, all **5/5
 vtables 100%**, missed-method audit clean/documented, `.text` accepted ==
-analysis (`0xbe00`). **63 of 78** function rows are exact (100.00%); 15 rows
+analysis (`0xbe00`). **64 of 78** function rows are exact (100.00%); 14 rows
 remain compiler register/scheduling/FP tie-breaks. Raw pointer arithmetic in
 game code was removed in the second pass; `Layout` removed its goto flow,
 while `InputChar` uses standard cleanup `goto done` exits to the shared
@@ -15,7 +15,7 @@ labels.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.24%**, Progress **92.24%**, Implemented **78/78** (63 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **92.57%**, Progress **92.57%**, Implemented **78/78** (64 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -214,7 +214,7 @@ Key layout facts verified against `ref`:
 
 All module bodies are implemented and all functional controls/calls/field
 accesses are present; `Implemented 78/78`. The remaining rows mismatch on VC6
-instruction/register/stack placement. The 15 non-exact rows:
+instruction/register/stack placement. The 14 non-exact rows:
 
 - `BlendSurfaces` 25.64% - the reference's short 16-bit `setz/neg/and` masks
   compile to a longer branchless mask sequence from the typed source; register
@@ -243,8 +243,6 @@ instruction/register/stack placement. The 15 non-exact rows:
   layout); `INTRO_IDF` ctor slot shifted accordingly.
 - `INTRO_FONT::INTRO_FONT` 70.27%, `Realize` 70.36%, `ClipBlit` 70.53% - register
   selection/local FP spill order.
-- `HandleKey` 74.27% - minor instruction scheduling / register assignment
-  differences.
 - `Execute` `0x10001580` is exact (100%): fade uses an `if`/`else` assignment
   pair (common `fmul` hoisted, `fsubr 1.0`), shade/colour expressions are
   inlined per branch (no `shadeDelta` local), `GetGameConfig()` is called in
