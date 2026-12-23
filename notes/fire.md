@@ -38,13 +38,13 @@ body.
 | ref address | body | our symbol | row |
 |---|---|---|---|
 | 0x10001000 | `FIRE_BASE` constructor (69 B) | `??0FIRE_BASE@@QAE@XZ` | 100 |
-| 0x10001050 | `ret 8`, returns 0 | `?CreateState@Entity@@UAEKKK@Z` | 100 |
-| 0x10001060 | deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
+| 0x10001050 | `ret 8`, returns 0 | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x10001060 | deleting destructor | `??_EFIRE_BASE@@UAEPAXI@Z` | 100 |
 | 0x10001080 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001090 | `ret 4`, returns 0 | `?Execute@Entity@@UAEKK@Z` | 100 |
-| 0x100010a0 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001090 | `ret 4`, returns 0 | `?ProcessMessage@Entity@@UAEKPAE@Z` | 100 |
+| 0x100010a0 | `ret 0Ch` | `?ProcessMessage@Entity@@UAEKKKK@Z` | 100 |
 | 0x100010b0 | `m_flags = 0x10` | `?Init@FIRE_BASE@@UAEKPAX@Z` | 100 |
-| 0x100010c0 | six dwords into `+0x140` | `?SetAllValues@FIRE_BASE@@UAEKKKKKKK@Z` | 100 |
+| 0x100010c0 | six float stores into `+0x140` | `?SetAllValues@FIRE_BASE@@UAEKMMMMMM@Z` | 100 |
 | 0x10001110 | `m_pos[index] = value` | `?SetValue@FIRE_BASE@@UAEKKM@Z` | 100 |
 | 0x10001130 | `ret 4`, returns 0 | `?Execute@FIRE_BASE@@UAEKK@Z` | 100 |
 | 0x10001140 | `mov eax,1; ret 8` | `?Realize@FIRE_BASE@@UAEJKJ@Z` | 100 |
@@ -58,6 +58,12 @@ Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
 (9 slots), **0x100060e8** `FIRE` (11 slots), all 100.
 
 ## Contract facts
+- **Vectors use the original common `CVECTOR`** (`COMMON_H/cvector.h`);
+  `FIRE_PARTICLE` and the base `m_pos`/`m_dir` fields are `CVECTOR`,
+  `SetAllValues` takes six floats with direct `x/y/z` stores, and `SetValue`
+  indexes `v[3]`. The `UCVECTOR`/float signatures changed the ICF survivor
+  names for the folded Entity stubs, so the catalogue uses the fresh PDB
+  names (`Entity::Realize`, `??_EFIRE_BASE`, `ProcessMessage(LPBYTE)`).
 
 - **The export takes no argument.** FIRE.dll exports
   `?CreateEntity@@YAPAVEntity@@XZ`, not the `PAD` form every other module uses,
@@ -90,13 +96,14 @@ Vtables: **0x10006098** `FIRE_BASE` (11 slots), **0x100060c4** `Entity`
   array and, for every live particle, a draw through `0x2C` with
   `(x, y, z, 0.07f, m_handle, 1.0f, 4, 4, (int)(ratio * 12.0f))`, then the two
   restoring states (`0x0E,1`, `0x1B,0`). The position copy and zeroed output
-  vector use a dword bit copy into `VEC3_UNION pos` and a `float[3]` zeroed
-  output, which reproduces the reference prologue and register schedule.
+  vector use `CVECTOR pos` with explicit `x`/`y`/`z` field stores and a
+  `float[3]` zeroed output, which reproduces the reference prologue and
+  register schedule.
 - **`Execute`**: `step = delta * 0.001f`, service transform, `m_timer -= delta`.
-  The transform arguments are value-type vectors built with the reference's
-  temporary copy-construction shape (`FIRE_VEC3 pos = FIRE_VEC3(m_pos.x, ...)`
-  and `FIRE_VEC3 transformOut = FIRE_VEC3(0.0f)`), reproducing the reference
-  prologue frame `0x34` and all three temporary slots exactly.
+  The transform arguments are value-type `CVECTOR` vectors built with the
+  reference's temporary copy-construction shape (`CVECTOR pos = CVECTOR(m_pos.x,
+  ...)` and `CVECTOR transformOut = CVECTOR(0.0f, 0.0f, 0.0f)`), reproducing the
+  reference prologue frame `0x34` and all three temporary slots exactly.
   While the timer is positive it computes
   `count = (int)((rand() - 0x3FFF) * 0.00015259255f + step * 8.0f + m_16C)`,
   keeps the fraction in `m_16C` and spawns that many into the first slot whose

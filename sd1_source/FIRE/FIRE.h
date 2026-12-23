@@ -2,7 +2,7 @@
 #define _FIRE_H_
 
 #include "d_types.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -26,11 +26,11 @@ union FIRE_MESSAGE_CURSOR
 // draw and update passes test (below 1.0 means alive) and the velocity.
 struct FIRE_PARTICLE
 {
-    VEC3_UNION pos;       // +0x00 .. +0x0B
+    CVECTOR pos;          // +0x00 .. +0x0B
     dword lifetime;       // +0x0C (init 1)
     dword age;            // +0x10 (init 2, zeroed on spawn)
     float lifeRatio;      // +0x14 (init 2.0f, zeroed on spawn)
-    VEC3_UNION velocity;  // +0x18 .. +0x23
+    CVECTOR velocity;     // +0x18 .. +0x23
 };
 
 // The engine node a fire is attached to: the angles at +0x104 and the
@@ -52,7 +52,7 @@ public:
     virtual long Realize(dword, long);
     virtual dword ProcessMessage(LPBYTE pData);
     virtual dword SetValue(dword index, float value);
-    virtual dword SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5);
+    virtual dword SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5);
 
     dword m_id;           // +0x004
     dword unk_08;         // +0x008
@@ -76,8 +76,8 @@ public:
     float m_radius;       // +0x134
     dword unk_138;        // +0x138
     dword unk_13C;        // +0x13C
-    VEC3_UNION m_pos;     // +0x140 .. +0x14B
-    VEC3_UNION m_dir;     // +0x14C .. +0x157
+    CVECTOR m_pos;        // +0x140 .. +0x14B
+    CVECTOR m_dir;        // +0x14C .. +0x157
 };
 
 class FIRE : public FIRE_BASE

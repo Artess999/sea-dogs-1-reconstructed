@@ -1,26 +1,9 @@
 #include <windows.h>
-#include "vec3.h"
+#include "cvector.h"
 #include <math.h>
 #include <stdlib.h>
 #include "FIRE.h"
 #include "message_cursor.h"
-
-struct FIRE_VEC3
-{
-    float x, y, z;
-
-    FIRE_VEC3()
-    {
-    }
-
-    FIRE_VEC3(float value) : x(value), y(value), z(value)
-    {
-    }
-
-    FIRE_VEC3(float px, float py, float pz) : x(px), y(py), z(pz)
-    {
-    }
-};
 
 FIRE_BASE::FIRE_BASE()
 {
@@ -47,20 +30,20 @@ dword FIRE_BASE::ProcessMessage(LPBYTE pData)
     return 0;
 }
 
-dword FIRE_BASE::SetAllValues(dword value0, dword value1, dword value2, dword value3, dword value4, dword value5)
+dword FIRE_BASE::SetAllValues(float value0, float value1, float value2, float value3, float value4, float value5)
 {
-    m_pos.bits[0] = value0;
-    m_pos.bits[1] = value1;
-    m_pos.bits[2] = value2;
-    m_dir.bits[0] = value3;
-    m_dir.bits[1] = value4;
-    m_dir.bits[2] = value5;
+    m_pos.x = value0;
+    m_pos.y = value1;
+    m_pos.z = value2;
+    m_dir.x = value3;
+    m_dir.y = value4;
+    m_dir.z = value5;
     return 1;
 }
 
 dword FIRE_BASE::SetValue(dword index, float value)
 {
-    m_pos.f[index] = value;
+    m_pos.v[index] = value;
     return 1;
 }
 
@@ -149,10 +132,10 @@ dword FIRE::ProcessMessage(LPBYTE pData)
 
 long FIRE::Realize(dword, long)
 {
-    VEC3_UNION pos;
-    pos.bits[0] = m_pos.bits[0];
-    pos.bits[1] = m_pos.bits[1];
-    pos.bits[2] = m_pos.bits[2];
+    CVECTOR pos;
+    pos.x = m_pos.x;
+    pos.y = m_pos.y;
+    pos.z = m_pos.z;
     float transformOut[3] = {0.0f, 0.0f, 0.0f};
 
     m_service->UpdateCamera((const ENGINE_FLOAT3 *)&pos, (const ENGINE_FLOAT3 *)transformOut);
@@ -182,8 +165,8 @@ long FIRE::Realize(dword, long)
 dword FIRE::Execute(dword delta)
 {
     float step = (float)delta * 0.001f;
-    FIRE_VEC3 pos = FIRE_VEC3(m_pos.x, m_pos.y, m_pos.z);
-    FIRE_VEC3 transformOut = FIRE_VEC3(0.0f);
+    CVECTOR pos = CVECTOR(m_pos.x, m_pos.y, m_pos.z);
+    CVECTOR transformOut = CVECTOR(0.0f, 0.0f, 0.0f);
 
     m_service->UpdateCamera((const ENGINE_FLOAT3 *)&pos, (const ENGINE_FLOAT3 *)&transformOut);
 
