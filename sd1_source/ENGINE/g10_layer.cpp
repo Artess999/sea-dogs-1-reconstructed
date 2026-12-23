@@ -7,9 +7,8 @@
 // LAYER tree / chain-list methods (reference 0x415120 .. 0x415CD0).
 // ---------------------------------------------------------------------------
 
-inline G10_LAYER_NODE *LAYER::FindNodeInline(int handle)
+inline int LAYER::IsValidNode(int handle)
 {
-    G10_LAYER_NODE *node = 0;
     int count = m_entityCount;
     if (count != 0 && handle >= 10 && handle < 0x2800)
     {
@@ -17,10 +16,25 @@ inline G10_LAYER_NODE *LAYER::FindNodeInline(int handle)
         if (index >= 0 && index < count)
         {
             if (m_nodes[index] != 0)
-                node = m_nodes[index];
+                return 1;
         }
     }
-    return node;
+    return 0;
+}
+
+inline G10_LAYER_NODE *LAYER::FindNodeInline(int handle)
+{
+    int count = m_entityCount;
+    if (count != 0 && handle >= 10 && handle < 0x2800)
+    {
+        int index = m_handleMap[handle];
+        if (index >= 0 && index < count)
+        {
+            if (m_nodes[index] != 0)
+                return m_nodes[index];
+        }
+    }
+    return 0;
 }
 
 // 0x415120: link childId below parentId at the end of the parent's child list.
@@ -301,34 +315,21 @@ int LAYER::Add_ChainNode(long root_id)
 {
     try
     {
-        int count = m_entityCount;
-        if (!count)
+        if (!IsValidNode((int)root_id))
             return 0;
-        if (root_id < 0x0A || root_id >= 0x2800)
-            return 0;
-        int index = m_handleMap[root_id];
-        if (index < 0 || index >= count)
-            return 0;
-        G10_LAYER_NODE *node = m_nodes[index];
+        G10_LAYER_NODE *node = m_nodes[m_handleMap[root_id]];
         if (!node)
             return 0;
 
-        int chainLen = m_chainCount;
+        m_chain[m_chainCount] = node->u.f.id;
         int first = node->u.f.firstChild;
-        m_chain[chainLen] = node->u.f.id;
-        m_chainCount = chainLen + 1;
+        ++m_chainCount;
         if (first == -1)
             return 1;
 
-        count = m_entityCount;
-        if (!count)
+        if (!IsValidNode(first))
             return 0;
-        if (first < 0x0A || first >= 0x2800)
-            return 0;
-        int firstIndex = m_handleMap[first];
-        if (firstIndex < 0 || firstIndex >= count)
-            return 0;
-        G10_LAYER_NODE *child = m_nodes[firstIndex];
+        G10_LAYER_NODE *child = m_nodes[m_handleMap[first]];
         if (!child)
             return 0;
 
@@ -337,15 +338,9 @@ int LAYER::Add_ChainNode(long root_id)
         int firstNext = next;
         while (next != -1)
         {
-            count = m_entityCount;
-            if (!count)
+            if (!IsValidNode(next))
                 return 0;
-            if (next < 0x0A || next >= 0x2800)
-                return 0;
-            int nextIndex = m_handleMap[next];
-            if (nextIndex < 0 || nextIndex >= count)
-                return 0;
-            G10_LAYER_NODE *sibling = m_nodes[nextIndex];
+            G10_LAYER_NODE *sibling = m_nodes[m_handleMap[next]];
             if (!sibling)
                 return 0;
 

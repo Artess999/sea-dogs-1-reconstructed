@@ -839,12 +839,12 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **82.64%**, Progress **82.64%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 375 of 554 total rows (362 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **82.70%**, Progress **82.70%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 383 of 554 total rows (370 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
 | datacmp | **505 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2af5a bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2b01a bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
@@ -874,18 +874,32 @@ differences are compiler tie-breaks and implementation-detail residues.
   confirmed functional identity against the IDA/Ghidra dumps and verified that
   no reference string names `ResetDirect3D` or its parameters; `width`/`height`
   remain the canonical names.
+- **`0x415820` `LAYER::Add_ChainNode` (100.00%, was 67.39%)**: REA confirms
+  the recursive chain append, the first-child lookup, the sibling walk with
+  the `g_strInfinityCycleAlt2` cycle check, and both `catch` handlers. The
+  source now uses the inline `IsValidNode` validation predicate (entity count,
+  handle range, `m_handleMap` slot bounds, node non-null) and re-indexes the
+  node with `m_nodes[m_handleMap[id]]` plus a caller null check; that source
+  shape preserves the reference's two node-null tests (`test edx,edx; jz;
+  mov eax,edx; test eax,eax; jz`) instead of folding them. The chain append
+  stores `node->u.f.id` before loading `firstChild` and reloads `m_chainCount`
+  after the store, matching the reference schedule. Naming recheck: reference
+  string `g_strTraceLayerAddChainNode` is
+  `"LAYER::Add_ChainNode(long root_id)"`, so the method and parameter names
+  remain unchanged. Accuracy/Progress is **82.70%**, Implemented
+  **541/541**, 13/13 vtables 100%, `.text` parity `0x2b01a`.
 - **`0x415640` `LAYER::FindRoot` (74.19%, was 67.74%)**: REA confirms the
   parent walk, the post-increment `m_chain[m_chainCount++]` append, and the
   repeated `m_entityCount`/handle bounds/`m_handleMap`/node null lookup per
   step. The source now uses the inline `FindNodeInline` lookup helper and
   `m_chain[m_chainCount++]`; the int `ThrowInfo` at `0x432420` is catalogued as
-  `_TI1H` so the `throw 0` handler resolves. Remaining residue is compiler
-  tie-break: the reference preserves both the helper's node-null check and the
-  caller's redundant null check (`test edi,edi; jz; mov eax,edi; test eax,eax;
-  jz`), while VC6 folds the inlined check into one test and swaps the
-  count/child-id registers; the next-parent test is scheduled as `test esi`
-  then `mov eax,esi` instead of `mov eax,esi` then `test eax`. Behaviour
-  matches the REA pseudocode.
+  `_TI1H` so the `throw 0` handler resolves. Remaining residue is the lookup
+  source shape (the reference preserves both the predicate's node-null check
+  and the caller's redundant null check; the `Add_ChainNode` fix shows that a
+  validation predicate plus re-indexing reproduces it) plus VC6 register
+  swaps: the count/child-id registers differ, and the next-parent test is
+  scheduled as `test esi` then `mov eax,esi` instead of `mov eax,esi` then
+  `test eax`. Behaviour matches the REA pseudocode.
 - **`0x414690` `LAYER::ProcessEvent` (74.22%, was 69.80%)**: REA at
   `0x414690` confirms the loop over `m_eventCount`, the field-index range
   check, and the `event_code` 1/2 branches with `g_strLetterSAlt1/Alt2`.
