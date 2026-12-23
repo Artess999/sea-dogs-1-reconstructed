@@ -4,22 +4,22 @@ Status: **IN PROGRESS**. First pass complete: **28/28**
 catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **25 variables / 0 issues**;
 `verexp` empty; all five vtables **100%**; PE structural audit clean in the
-module range. 25 function rows are exact 100.00%; three rows are compiler
-register/scheduling/stack-colour residues with every reference operation,
-call, branch and store present: `DRUNKARD::ProcessMessage` **83.05**,
-`DRUNKARD::Execute` **66.76**, `DRUNKARD::LoadAnimSet` **95.43**.
+module range. 26 function rows are exact 100.00% (including `DRUNKARD::Execute`);
+two rows are compiler register/scheduling/stack-colour residues with every
+reference operation, call, branch and store present: `DRUNKARD::ProcessMessage`
+**83.05**, `DRUNKARD::LoadAnimSet` **95.43**.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.04%**, Progress **98.04%**, Implemented **28 / 28** (`function_count` 28) |
-| exact function rows | **25 / 28** at 100.00%; three open rows listed below |
+| `reccmp --nolib` | Accuracy **99.23%**, Progress **99.23%**, Implemented **28 / 28** (`function_count` 28) |
+| exact function rows | **26 / 28** at 100.00%; two open rows listed below |
 | `reccmp-datacmp --all --verbose` | **25 variables, 0 issues**, all 25 module string-array GLOBAL markers MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%** (`0x100090c0` `DRUNKARD_BASE`, `0x100090ec` `Entity`, `0x10009110` `DRUNKARD`, `0x1000913c` `DRUNKARD_MIDDLE`, `0x10009168` `DRUNKARD_FILE`) |
-| `build_debug_vc6.py` | `.text 0x7d0c bytes on both sides` |
-| `.text` | ref **0x7d1c**, accepted/analysis **0x7d0c** (-0x10) |
+| `build_debug_vc6.py` | `.text 0x7d4c bytes on both sides` |
+| `.text` | ref **0x7d1c**, accepted/analysis **0x7d4c** (+0x30) |
 | `.rdata` | ref **0xa21**, accepted **0xa31** (+0x10), analysis **0xa51** (+0x20 debug directory) |
 | `.data` | ref **0x2418**, accepted/analysis **0x2358** (-0xc0); 25 module string GLOBAL markers all MATCH; difference is CRT/library closure data (see below) |
 | `.reloc` | ref **0x8a0**, accepted/analysis **0x82e** (-0x72) |
@@ -70,9 +70,9 @@ base 0x100010c0 `?Realize@DRUNKARD_BASE@@UAEKK@Z` (both base `Realize` and
 | 0x10001190 | 49 | `DRUNKARD` scalar deleting destructor (destroys file member/fields, deletes if flag) | `??_EDRUNKARD@@UAEPAXI@Z` | 100 |
 | 0x100011d0 | 280 | `DRUNKARD::Init`: VAPI contexts 2/3, screen size, flags 0x1B, queue clear, `srand(GetTickCount())` | `?Init@DRUNKARD@@UAEKPAX@Z` | 100 |
 | 0x100012f0 | 1005 | `DRUNKARD::ProcessMessage`: type `0x7E9` model load/anim service/4 frame arrays; `0x2380/0x238C`/`0x2381/0x2397` mode | `?ProcessMessage@DRUNKARD@@UAEKPAUMESSAGE@@@Z` | 83.05 |
-| 0x100016e0 | 5 | `DRUNKARD::f5` (`ret 0C`, 0) | `?f5@DRUNKARD@@UAEKKKK@Z` | 100 |
-| 0x100016f0 | 1201 | `DRUNKARD::Realize`: 32 ms accumulator, 15-slot animation queue, weighted random choice, frame advance, btl1/btl2/mug1/mug2 visibility flags, service `v23` | `?Realize@DRUNKARD@@UAEKK@Z` | 66.76 |
-| 0x10001bb0 | 8 | `DRUNKARD::Execute` (`mov eax,1; ret 4`) | `?Execute@DRUNKARD@@UAEKK@Z` | 100 |
+| 0x100016e0 | 5 | 3-dword `ProcessMessage` overload (`ret 0C`, 0) | `?ProcessMessage@DRUNKARD@@UAEKKKK@Z` | 100 |
+| 0x100016f0 | 1201 | `DRUNKARD::Execute`: 32 ms accumulator, 15-slot animation queue, weighted random choice, frame advance, btl1/btl2/mug1/mug2 visibility flags, service `v23` | `?Execute@DRUNKARD@@UAEKK@Z` | 100 |
+| 0x10001bb0 | 8 | `DRUNKARD::f2` (`mov eax,1; ret 4`) | `?f2@DRUNKARD@@UAEKK@Z` | 100 |
 | 0x10001bc0 | 2160 | `DRUNKARD::LoadAnimSet`: strip path, open anim_types.idf, find character, open anim IDF, parse name/start/end/class into 35 anims | `?LoadAnimSet@DRUNKARD@@QAEXPBD@Z` | 95.43 |
 | 0x10002430 | 67 | `DRUNKARD_FILE` ctor | `??0DRUNKARD_FILE@@QAE@XZ` | 100 |
 | 0x10002480 | 121 | `DRUNKARD_FILE` scalar deleting destructor | `??_EDRUNKARD_FILE@@UAEPAXI@Z` | 100 |
@@ -91,7 +91,7 @@ base 0x100010c0 `?Realize@DRUNKARD_BASE@@UAEKK@Z` (both base `Realize` and
 
 Four TUs: `a_base.cpp` (`DRUNKARD_BASE` ctor and methods; shared Entity
 inline stubs via `entity.h` COMDAT), `b_drunkard.cpp` (`CreateEntity`,
-`DRUNKARD::Init/Execute/f5/ProcessMessage/Realize` and `LoadAnimSet`),
+`DRUNKARD::Init/f2/Execute/ProcessMessage` overloads and `LoadAnimSet`),
 `c_load.cpp` (the 17 shared character/anim string arrays used by
 `LoadAnimSet`), `d_file.cpp` (`DRUNKARD_FILE` methods). Header `drunkard.h`
 defines the complete 0x2333C object layout.
@@ -158,10 +158,10 @@ defines the complete 0x2333C object layout.
   This corresponds to the Rich `LIB-DIFF` (ref-only LNK 5.12 entry
   `0x0c1c7b`) and the different CRT closure; our module data block itself
   matches exactly.
-- `.text` is `0x7d0c` vs reference `0x7d1c` (-0x10). Our PDB places
-  `Execute`/`f5` before `ProcessMessage` compared with the reference layout;
-  all 28 module bodies and all calls are present, and `build_debug_vc6.py`
-  confirms accepted/analysis `.text` parity.
+- `.text` is `0x7d4c` vs reference `0x7d1c` (+0x30). Our PDB places
+  `Execute`/`f2` before the pointer `ProcessMessage` compared with the
+  reference layout; all 28 module bodies and all calls are present, and
+  `build_debug_vc6.py` confirms accepted/analysis `.text` parity.
 
 ## Flag and source experiments
 
@@ -174,7 +174,7 @@ defines the complete 0x2333C object layout.
   were selected against the reference: default `/O2` did not reproduce the
   literal `strcmp`/`memcmp` `repe cmpsb` form; `/Ob2` made `DRUNKARD_FILE`'s
   scalar deleting destructor exact 100%; `/Ow` improved register/scheduling
-  rows (`Init`, `ProcessMessage`, `Realize`).
+  rows (`Init`, `ProcessMessage`, `Execute`).
 - Review rework experiments:
   - Replacing the type `0x7E9` `(dword *)((char *)payload + len)` walk with
     the typed `DRUNKARD_MESSAGE_CURSOR` union (`words`/`bytes` views) plus
@@ -206,8 +206,13 @@ defines the complete 0x2333C object layout.
     the data/layout rework but was not kept; a `for(;;)` head-field variant
     scored 83.07; keeping `m_file` direct without a reference alias restored
     86.60 at that stage.
-  - `Realize`: branch-local `float f` scored 65.80 and was reverted to the
-    current single `float f = (float)frame;` before the branch (66.76).
+  - `Execute`: reaching 100.00% requires two separate mode `if`s
+    (`m_mode == 0`, then `m_mode != 0`), direct `m_anims[m_queue[m_slot]]`
+    frame loads (no local `nextAnim`), the mug threshold tested as
+    `m_frame >= m_anims[8].start_action`, `++m_slot; m_slot %= 15;` (keeps the
+    increment in `dl`), and `ComputeAnimation(m_animHandle, (float)m_frame++)`
+    / `(float)m_frame--` in the two branches. That emits the reference
+    1201-byte body and reaches **100.00%**.
   - `Open`: combining the null-file and `ReadFile` failures with `||` scored
     82.96; keeping separate `if` returns is the exact form.
   - `Init`: clearing the queue through the explicit 17-entry loop
@@ -219,7 +224,7 @@ defines the complete 0x2333C object layout.
     `memset` zeroing of `unk_128`, `GetBounds(m_target->m_animHandle,
     m_target->m_boundsB, m_target->m_boundsA)`, and typed cursor word reads
     (`cursor.words[0]` + `cursor.words += 1`) raise the row from 68.55 to
-    **83.05** with the module at **98.04%**.
+    **83.05** with the module at **99.23%**.
 
 ## Residues (functional identity, tie-break differences)
 
@@ -237,13 +242,7 @@ the differences are VC6 scheduler/register-allocator/spill choices.
    bounds pointers (extra `xor edi`/reload), and the payload copy/cursor tail
    differ in load/store scheduling and `[ebx+4]` addressing. No reference
    call, branch, handler or store is missing.
-2. **`DRUNKARD::Realize` 66.76** (ref 348 ins / 1201 B / 10 calls; ours
-   335 / 1149 / 10). All mode branches, weighted random loops, queue/frame
-   logic, eight visibility-flag loops, service `v23` and `target->m_E4`
-   stores are present. Remaining differences are global register/stack-slot
-   coloring, `~2` mask hoisting, stack frame (`0xc` vs ref `0x14`),
-   `fild` placement and loop-shape scheduling.
-3. **`DRUNKARD::LoadAnimSet` 95.43** (ref 545 ins / 2160 B / 18 calls; ours
+2. **`DRUNKARD::LoadAnimSet` 95.43** (ref 545 ins / 2160 B / 18 calls; ours
    549 / 2196 / 18). Path stripping, both file opens, character lookup,
    direct nested `_strcmpi(FindField(...), path)`, 45x45 name table search,
    four `sscanf` field parses, weight sum and error box are all present.
@@ -262,26 +261,27 @@ the differences are VC6 scheduler/register-allocator/spill choices.
 
 ## Doubts / follow-ups
 
-- Achieving 100% on the three residue rows would require matching VC6's
+- Achieving 100% on the two residue rows would require matching VC6's
   register/scheduling tie-breaks by further source permutation; the current
   rows have complete behavior and all reference calls/operations, so this is
-  recorded as residue rather than unfinished logic. `ProcessMessage`,
-  `Realize` and `LoadAnimSet` are the largest opportunities.
+  recorded as residue rather than unfinished logic. `ProcessMessage` and
+  `LoadAnimSet` are the largest opportunities.
 - The module `.data` block now matches the reference layout and bytes exactly;
   the remaining `.data` size delta (-0xc0) is CRT/library closure data
   (`January`..`December`, date format, pointer table and the 4-byte prefix),
   matching the reference-only library object in Rich `LIB-DIFF`.
-- Reference `.text` layout has `ProcessMessage` before `f5/Realize/Execute`
-  and `LoadAnimSet` after `Execute`; source/TU definition order in this tree
-  differs and accounts for the -0x10 `.text` delta. No acceptance gate uses
-  raw `.text` size, but reordering would be needed for closer byte layout.
+- Reference `.text` layout has the pointer `ProcessMessage` before the 3-dword
+  `ProcessMessage`/`Execute`/`f2`, with `LoadAnimSet` after `f2`; source/TU
+  definition order and the remaining residue body sizes account for the +0x30
+  `.text` delta. No acceptance gate uses raw `.text` size, but reordering would
+  be needed for closer byte layout.
 
 ## Missing CRT code closure restored (2026-12-18)
 
 The reference's discarded closure member(s) `__ftol` (`ftol.obj`) were missing from our
 `.text`. `tools/recon/targets.json` now passes the corresponding
 `/INCLUDE:` linker flag(s), so LINK pulls the exact `LIBC.LIB` members without
-changing module code. `.text` is now `0x7d0c` accepted/analysis vs ref
+changing module code. `.text` is now `0x7d4c` accepted/analysis vs ref
 `0x7d1c`; the missing-member scan reports no reference code member absent from
 ours; imports are unchanged.
 

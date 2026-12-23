@@ -196,132 +196,125 @@ dword DRUNKARD::Execute(dword delta)
         return 1;
 
     m_accum += delta;
-    if (m_accum & 0xFFFFFFE0)
+    for (dword iteration = 0; iteration < (m_accum >> 5); ++iteration)
     {
-        for (dword iteration = 0; iteration < (m_accum >> 5); ++iteration)
+        if (m_mode == 0)
         {
-            if (m_mode == 0)
+            dword currentAction = m_queue[m_slot];
+            if (currentAction > 9 || currentAction == 8)
             {
-                dword currentAction = m_queue[m_slot];
-                if (currentAction > 9 || currentAction == 8)
-                {
-                    m_queue[(m_slot + 1) % 15] = 9;
-                }
-                else
-                {
-                    m_totalWeight = 0;
-                    for (int weightIndex = 0; weightIndex < 8; ++weightIndex)
-                        m_totalWeight += m_anims[weightIndex].priority;
-
-                    if (!m_totalWeight)
-                        MessageBoxA(NULL, g_maxPrior, g_errorUpdate, 0);
-
-                    srand(rand() * m_id + GetTickCount() % m_id);
-                    int roll = rand() % m_totalWeight;
-                    int animIndex = 0;
-                    int weightSum = 0;
-                    while (weightSum <= roll)
-                    {
-                        weightSum += m_anims[animIndex].priority;
-                        ++animIndex;
-                    }
-                    int chosenAnim = animIndex - 1;
-                    if (chosenAnim == m_prevChoice)
-                        chosenAnim = (m_prevChoice + chosenAnim) % 8;
-                    if (chosenAnim % 8 >= 0)
-                        m_queue[(m_slot + 1) % 15] = chosenAnim % 8;
-                }
+                m_queue[(m_slot + 1) % 15] = 9;
             }
             else
             {
-                dword currentAction = m_queue[m_slot];
-                if (currentAction < 8 || currentAction == 9)
+                m_totalWeight = 0;
+                for (int weightIndex = 0; weightIndex < 8; ++weightIndex)
+                    m_totalWeight += m_anims[weightIndex].priority;
+
+                if (!m_totalWeight)
+                    MessageBoxA(NULL, g_maxPrior, g_errorUpdate, 0);
+
+                srand(rand() * m_id + GetTickCount() % m_id);
+                int roll = rand() % m_totalWeight;
+                int animIndex = 0;
+                int weightSum = 0;
+                while (weightSum <= roll)
                 {
-                    m_queue[(m_slot + 1) % 15] = 8;
+                    weightSum += m_anims[animIndex].priority;
+                    ++animIndex;
                 }
-                else
-                {
-                    m_totalWeight = 0;
-                    for (int weightIndex = 10; weightIndex < 22; ++weightIndex)
-                        m_totalWeight += m_anims[weightIndex].priority;
-
-                    srand(rand() * m_id + GetTickCount() % m_id);
-                    int roll = rand() % m_totalWeight;
-                    int animIndex = 10;
-                    int weightSum = 0;
-                    while (weightSum <= roll)
-                    {
-                        weightSum += m_anims[animIndex].priority;
-                        ++animIndex;
-                    }
-                    int chosenAnim = animIndex - 1;
-                    if (chosenAnim == m_prevChoice)
-                        chosenAnim = (m_prevChoice + chosenAnim) % 10 + 10;
-                    int selectedAnim = chosenAnim % 10 + 10;
-                    if (selectedAnim >= 0)
-                        m_queue[(m_slot + 1) % 15] = selectedAnim;
-                }
+                int chosenAnim = animIndex - 1;
+                if (chosenAnim == m_prevChoice)
+                    chosenAnim = (m_prevChoice + chosenAnim) % 8;
+                if (chosenAnim % 8 >= 0)
+                    m_queue[(m_slot + 1) % 15] = chosenAnim % 8;
             }
-
-            if (m_frame == m_frameEnd)
-            {
-                m_prevChoice = (int)m_queue[m_slot];
-                m_queue[m_slot] = 1;
-                m_slot = (m_slot + 1) % 15;
-                int nextAnim = (int)m_queue[m_slot];
-                m_frame = m_anims[nextAnim].start_action;
-                m_frameEnd = m_anims[nextAnim].end_action;
-            }
-
-            dword currentFrame = m_frame;
-            if (currentFrame < (dword)m_anims[22].end_action && currentFrame > (dword)m_anims[22].start_action)
-            {
-                int frameCount = m_btl2Count;
-                for (int btl2Index = 0; btl2Index < frameCount; ++btl2Index)
-                    m_btl2[btl2Index]->flags |= 2;
-                frameCount = m_btl1Count;
-                for (int btl1Index = 0; btl1Index < frameCount; ++btl1Index)
-                    m_btl1[btl1Index]->flags &= ~2;
-            }
-            else
-            {
-                int frameCount = m_btl1Count;
-                for (int btl1Index = 0; btl1Index < frameCount; ++btl1Index)
-                    m_btl1[btl1Index]->flags |= 2;
-                frameCount = m_btl2Count;
-                for (int btl2Index = 0; btl2Index < frameCount; ++btl2Index)
-                    m_btl2[btl2Index]->flags &= ~2;
-            }
-
-            if (currentFrame < (dword)m_anims[8].start_action)
-            {
-                int frameCount = m_mug1Count;
-                for (int mug1Index = 0; mug1Index < frameCount; ++mug1Index)
-                    m_mug1[mug1Index]->flags |= 2;
-                frameCount = m_mug2Count;
-                for (int mug2Index = 0; mug2Index < frameCount; ++mug2Index)
-                    m_mug2[mug2Index]->flags &= ~2;
-            }
-            else
-            {
-                int frameCount = m_mug2Count;
-                for (int mug2Index = 0; mug2Index < frameCount; ++mug2Index)
-                    m_mug2[mug2Index]->flags |= 2;
-                frameCount = m_mug1Count;
-                for (int mug1Index = 0; mug1Index < frameCount; ++mug1Index)
-                    m_mug1[mug1Index]->flags &= ~2;
-            }
-
-            int currentAnim = (int)m_queue[m_slot];
-            float frameValue = (float)currentFrame;
-            if (m_anims[currentAnim].start_action < m_anims[currentAnim].end_action)
-                ++currentFrame;
-            else
-                --currentFrame;
-            m_frame = currentFrame;
-            m_service->ComputeAnimation(m_animHandle, frameValue);
-            m_target->unk_E4 = 100.0f;
         }
+        if (m_mode != 0)
+        {
+            dword currentAction = m_queue[m_slot];
+            if (currentAction < 8 || currentAction == 9)
+            {
+                m_queue[(m_slot + 1) % 15] = 8;
+            }
+            else
+            {
+                m_totalWeight = 0;
+                for (int weightIndex = 10; weightIndex < 22; ++weightIndex)
+                    m_totalWeight += m_anims[weightIndex].priority;
+
+                srand(rand() * m_id + GetTickCount() % m_id);
+                int roll = rand() % m_totalWeight;
+                int animIndex = 10;
+                int weightSum = 0;
+                while (weightSum <= roll)
+                {
+                    weightSum += m_anims[animIndex].priority;
+                    ++animIndex;
+                }
+                int chosenAnim = animIndex - 1;
+                if (chosenAnim == m_prevChoice)
+                    chosenAnim = (m_prevChoice + chosenAnim) % 10 + 10;
+                int selectedAnim = chosenAnim % 10 + 10;
+                if (selectedAnim >= 0)
+                    m_queue[(m_slot + 1) % 15] = selectedAnim;
+            }
+        }
+
+        if (m_frame == m_frameEnd)
+        {
+            m_prevChoice = (int)m_queue[m_slot];
+            m_queue[m_slot] = 1;
+            ++m_slot;
+            m_slot %= 15;
+            m_frame = m_anims[m_queue[m_slot]].start_action;
+            m_frameEnd = m_anims[m_queue[m_slot]].end_action;
+        }
+
+        if (m_frame < (dword)m_anims[22].end_action && m_frame > (dword)m_anims[22].start_action)
+        {
+            int frameCount = m_btl2Count;
+            for (int btl2Index = 0; btl2Index < frameCount; ++btl2Index)
+                m_btl2[btl2Index]->flags |= 2;
+            frameCount = m_btl1Count;
+            for (int btl1Index = 0; btl1Index < frameCount; ++btl1Index)
+                m_btl1[btl1Index]->flags &= ~2;
+        }
+        else
+        {
+            int frameCount = m_btl1Count;
+            for (int btl1Index = 0; btl1Index < frameCount; ++btl1Index)
+                m_btl1[btl1Index]->flags |= 2;
+            frameCount = m_btl2Count;
+            for (int btl2Index = 0; btl2Index < frameCount; ++btl2Index)
+                m_btl2[btl2Index]->flags &= ~2;
+        }
+
+        if (m_frame >= (dword)m_anims[8].start_action)
+        {
+            int frameCount = m_mug2Count;
+            for (int mug2Index = 0; mug2Index < frameCount; ++mug2Index)
+                m_mug2[mug2Index]->flags |= 2;
+            frameCount = m_mug1Count;
+            for (int mug1Index = 0; mug1Index < frameCount; ++mug1Index)
+                m_mug1[mug1Index]->flags &= ~2;
+        }
+        else
+        {
+            int frameCount = m_mug1Count;
+            for (int mug1Index = 0; mug1Index < frameCount; ++mug1Index)
+                m_mug1[mug1Index]->flags |= 2;
+            frameCount = m_mug2Count;
+            for (int mug2Index = 0; mug2Index < frameCount; ++mug2Index)
+                m_mug2[mug2Index]->flags &= ~2;
+        }
+
+        int currentAnim = (int)m_queue[m_slot];
+        if (m_anims[currentAnim].start_action < m_anims[currentAnim].end_action)
+            m_service->ComputeAnimation(m_animHandle, (float)m_frame++);
+        else
+            m_service->ComputeAnimation(m_animHandle, (float)m_frame--);
+        m_target->unk_E4 = 100.0f;
     }
 
     if (m_accum / 30)
