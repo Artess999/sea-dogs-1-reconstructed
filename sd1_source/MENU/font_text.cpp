@@ -292,7 +292,6 @@ void MenuFont::ClipBlit(int surface, RECT *sourceRect, RECT *destRect)
 LONG __cdecl MenuDrawText(MenuFont *font, char *face, int size, int surface, int x, int y, int flags, int flags2,
                           COLORREF color, const char *fmt, ...)
 {
-    LONG result;
     int fontId;
     int drawSurface;
     HDC hdc;
@@ -309,8 +308,8 @@ LONG __cdecl MenuDrawText(MenuFont *font, char *face, int size, int surface, int
     int workSurface;
     int alignCenterX;
     int w;
-    int hgt;
     int alignCenterY;
+    int hgt;
     int alignBottom;
     RECT blitSourceRect;
     RECT blitDestRect;
@@ -322,12 +321,10 @@ LONG __cdecl MenuDrawText(MenuFont *font, char *face, int size, int surface, int
     xPositioned = 0;
     yPositioned = 0;
     vsprintf(chText, fmt, va);
-    result = font->GetFont(face, size);
-    fontId = result;
-    if (result >= 0)
+    fontId = font->GetFont(face, size);
+    if (fontId >= 0)
     {
         font->MeasureFont(fontId, chText, &w, &hgt);
-        result = w;
         textRect.left = 0;
         textRect.right = w;
         textRect.top = 0;
@@ -335,37 +332,39 @@ LONG __cdecl MenuDrawText(MenuFont *font, char *face, int size, int surface, int
         if (w > 0 && hgt > 0)
         {
             workSurface = (int)font->m_api2d->CreateSprite(&textRect);
+            scaledTextRect = textRect;
             rc = textRect;
-            result = 2 * (textRect.right - textRect.left);
+            scaledTextRect.right = scaledTextRect.right - scaledTextRect.left;
             scaledTextRect.left = 0;
+            scaledTextRect.bottom = scaledTextRect.bottom - scaledTextRect.top;
             scaledTextRect.top = 0;
-            scaledTextRect.right = result;
-            scaledTextRect.bottom = 2 * (textRect.bottom - textRect.top);
-            if (result != 0)
+            scaledTextRect.right += scaledTextRect.right;
+            scaledTextRect.bottom += scaledTextRect.bottom;
+            if (scaledTextRect.right != 0)
             {
                 if (scaledTextRect.bottom != 0)
                 {
                     drawSurface = (int)font->m_api2d->CreateSprite(&scaledTextRect);
                     alignCenterX = flags & 1;
-                    if (alignCenterX != 0)
+                    if ((flags & 1) != 0)
                     {
                         OffsetRect(&rc, (LONG)(x - textRect.right * g_half), 0);
                         xPositioned = 1;
                     }
                     alignCenterY = flags & 4;
-                    if (alignCenterY != 0)
+                    if ((flags & 4) != 0)
                     {
                         OffsetRect(&rc, 0, (LONG)(y - textRect.bottom * g_half));
                         yPositioned = 1;
                     }
                     alignRight = flags & 2;
-                    if (alignRight != 0)
+                    if ((flags & 2) != 0)
                     {
                         OffsetRect(&rc, x - textRect.right, 0);
                         xPositioned = 1;
                     }
                     alignBottom = flags & 8;
-                    if (alignBottom != 0)
+                    if ((flags & 8) != 0)
                     {
                         OffsetRect(&rc, 0, y - textRect.bottom);
                         yPositioned = 1;
@@ -409,5 +408,4 @@ LONG __cdecl MenuDrawText(MenuFont *font, char *face, int size, int surface, int
             }
         }
     }
-    return result;
 }
