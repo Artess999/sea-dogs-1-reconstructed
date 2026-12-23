@@ -1215,3 +1215,35 @@ no parameters exist and semantic locals are used. Measured after a full
 rebuild: `.text 0x1920a bytes on both sides`; reccmp `--nolib` Accuracy 86.15%,
 Progress 84.85%; `datacmp` 703 variables, 0 issues; `verexp` empty; annotations
 lint clean.
+
+## MAP_UI_MANAGER::UiDispatch functional identity and naming recheck (2026-12-23)
+
+REA IDA/Ghidra at `0x10011820` (`0x10011820..0x10011A49`, 554 bytes) confirms
+the complete body: reject `count <= 0` with 1; clear `pressed` on
+`WM_LBUTTONDOWN`; `MapGetCursor`; scan widgets for the first containing rect or
+modal widget, then override the hit with `active`, then with `pressed` when
+`active < 0 && pressed >= 0 && event != WM_MOUSEMOVE` (two separate `if`
+checks); reject when `widgets[0]->m_modal && hit != 0`; call virtual
+`ProcessMessage(event, wParam, lParam)` on a valid hit; switch on
+`WM_LBUTTONUP` (`pressed = active; active = -1; return 1`) and
+`WM_LBUTTONDOWN` (refresh cursor, hit-test, `UiBringToFront`, refresh cursor,
+hit-test and set `active`). All named calls and paths are present. The 61.99%
+row used `for` loops with a post-loop count compare, an `else if` for
+`active`/`pressed`, `if`/`else if` event dispatch, and an `old` temporary in
+the button-up path. Switching to `for (;;)` loops with `index = -1` inside the
+exhaustion branch, an explicit pointer `p` with `(*p)->m_modal` in the first
+scan, separate `if` checks for `active`/`pressed`, array indexing with
+`widgets[index]` modal reload in the two `WM_LBUTTONDOWN` scans, and
+`switch (event)` with `pressed = active; active = -1; return 1;` reproduces
+the reference instruction stream except for one scheduler tie-break: the
+reference emits `jle notfound` before the first-scan preheader `mov edi, esi`,
+while VC6 schedules `mov edi, esi` before `jle` in this build. The two
+instructions are independent (`p = widgets` and `index >= count`), so behavior
+is identical; the row reaches 99.51% (204/205 instructions matched) and remains
+in the queue as a scheduler residue. Naming recheck: the canonical decorated
+symbol `?UiDispatch@MAP_UI_MANAGER@@QAEHHHH@Z` confirms
+`int __thiscall MAP_UI_MANAGER::UiDispatch(int, int, int)`; no reference string
+mentions `UiDispatch` or its parameter/local names, so semantic names are kept.
+Measured after a full rebuild: `.text 0x191fa bytes on both sides`; reccmp
+`--nolib` Accuracy 86.41%, Progress 85.54%, Implemented 197/199; `datacmp`
+703 variables, 0 issues.

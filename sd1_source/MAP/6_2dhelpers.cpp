@@ -555,56 +555,77 @@ int MAP_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
         pressed = -1;
     POINT pt;
     MapGetCursor(&pt);
-    int hit;
-    for (hit = 0; hit < count; ++hit)
+    int index = 0;
+    MAP_WINDOW_BASE **p = widgets;
+    for (;;)
     {
-        RECT rc = widgets[hit]->m_screenRect;
-        OffsetRect(&rc, widgets[hit]->m_offsetX, widgets[hit]->m_offsetY);
-        if (PtInRect(&rc, pt) || widgets[hit]->m_modal)
+        if (index >= count)
+        {
+            index = -1;
             break;
+        }
+        MAP_WINDOW_BASE *w = *p;
+        RECT rc = w->m_screenRect;
+        OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
+        if (PtInRect(&rc, pt) || (*p)->m_modal)
+            break;
+        ++index;
+        ++p;
     }
-    if (hit >= count)
-        hit = -1;
     if (active >= 0)
-        hit = active;
-    else if (pressed >= 0 && event != WM_MOUSEMOVE)
-        hit = pressed;
-    if (widgets[0]->m_modal && hit != 0)
+        index = active;
+    if (active < 0 && pressed >= 0 && event != WM_MOUSEMOVE)
+        index = pressed;
+    if (widgets[0]->m_modal && index != 0)
         return 1;
-    if (hit >= 0)
-        widgets[hit]->ProcessMessage(event, wParam, lParam);
-    if (event == WM_LBUTTONDOWN)
+    if (index >= 0)
+        widgets[index]->ProcessMessage(event, wParam, lParam);
+    switch (event)
     {
-        MapGetCursor(&pt);
-        int index;
-        for (index = 0; index < count; ++index)
+        case WM_LBUTTONUP:
         {
-            RECT rc = widgets[index]->m_screenRect;
-            OffsetRect(&rc, widgets[index]->m_offsetX, widgets[index]->m_offsetY);
-            if (PtInRect(&rc, pt) || widgets[index]->m_modal)
-                break;
+            pressed = active;
+            active = -1;
+            return 1;
         }
-        if (index >= count)
-            index = -1;
-        UiBringToFront(index);
-        MapGetCursor(&pt);
-        for (index = 0; index < count; ++index)
+        case WM_LBUTTONDOWN:
         {
-            RECT rc = widgets[index]->m_screenRect;
-            OffsetRect(&rc, widgets[index]->m_offsetX, widgets[index]->m_offsetY);
-            if (PtInRect(&rc, pt) || widgets[index]->m_modal)
-                break;
+            MapGetCursor(&pt);
+            index = 0;
+            for (;;)
+            {
+                if (index >= count)
+                {
+                    index = -1;
+                    break;
+                }
+                MAP_WINDOW_BASE *w = widgets[index];
+                RECT rc = w->m_screenRect;
+                OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
+                if (PtInRect(&rc, pt) || widgets[index]->m_modal)
+                    break;
+                ++index;
+            }
+            UiBringToFront(index);
+            MapGetCursor(&pt);
+            index = 0;
+            for (;;)
+            {
+                if (index >= count)
+                {
+                    index = -1;
+                    break;
+                }
+                MAP_WINDOW_BASE *w = widgets[index];
+                RECT rc = w->m_screenRect;
+                OffsetRect(&rc, w->m_offsetX, w->m_offsetY);
+                if (PtInRect(&rc, pt) || widgets[index]->m_modal)
+                    break;
+                ++index;
+            }
+            active = index;
+            break;
         }
-        if (index >= count)
-            index = -1;
-        active = index;
-    }
-    else if (event == WM_LBUTTONUP)
-    {
-        int old = active;
-        active = -1;
-        pressed = old;
-        return 1;
     }
     return 1;
 }
