@@ -558,77 +558,96 @@ void DAMAGE::RestoreStain(long geoID, dword state)
 {
     try
     {
-        int trg;
+        int localIndex;
         float tx;
+        float azDelta;
+        float ayDelta;
+        float axDelta;
+        float invA;
+        float tParam;
+        DAMAGE_SEGMENT *seg;
+        float projAResult;
+        int i;
+        int accum;
+        word *indexValues;
+        dword firstVertex;
+        float hgt;
+        float aSize;
+        float lenBsq;
+        float bProj;
+        int targetPos;
+        float bzDelta;
+        float byDelta;
+        MESH_VERTEX *pVerts;
+        float bxDelta;
         float ty;
-        if (!DecodeDamageState(state, trg, tx, ty))
+
+        if (!DecodeDamageState(state, targetPos, tx, ty))
             return;
 
-        MESH_VERTEX *verts = 0;
-        word *indices = 0;
-        DAMAGE_SEGMENT *seg = 0;
-        int total = 0;
-        int i = 0;
-        for (i = 0; total <= trg; ++i)
+        pVerts = 0;
+        indexValues = 0;
+        seg = 0;
+        accum = 0;
+        for (i = 0; accum <= targetPos; ++i)
         {
-            seg = (DAMAGE_SEGMENT *)m_service->GetTrack((dword)&verts, (dword)&indices, (dword)geoID, (dword)i);
-            if (!seg || !verts || !indices)
+            seg = (DAMAGE_SEGMENT *)m_service->GetTrack((dword)&pVerts, (dword)&indexValues, (dword)geoID, (dword)i);
+            if (!seg || !pVerts || !indexValues)
                 return;
-            total += seg->m_vertexCount;
+            accum += seg->m_vertexCount;
         }
 
-        int indexInSegment = seg->m_vertexCount - total + trg;
-        int stain = FindFreeStain();
-        if (stain < 0)
+        localIndex = seg->m_vertexCount - accum + targetPos;
+        accum = FindFreeStain();
+        if (accum < 0)
             return;
 
-        dword base = m_sets[m_stains[stain].m_group].m_vertex0;
+        firstVertex = m_sets[m_stains[accum].m_group].m_vertex0;
 
-        CopyVertex(m_vertices[base + 0], verts[indices[3 * indexInSegment + 0]]);
-        CopyVertex(m_vertices[base + 1], verts[indices[3 * indexInSegment + 1]]);
-        CopyVertex(m_vertices[base + 2], verts[indices[3 * indexInSegment + 2]]);
+        CopyVertex(m_vertices[firstVertex + 0], pVerts[indexValues[3 * localIndex + 0]]);
+        CopyVertex(m_vertices[firstVertex + 1], pVerts[indexValues[3 * localIndex + 1]]);
+        CopyVertex(m_vertices[firstVertex + 2], pVerts[indexValues[3 * localIndex + 2]]);
 
-        m_stains[stain].m_duration = (float)rand() * 0.0054933317f + 300.0f;
-        m_stains[stain].m_elapsed = ((float)rand() * 0.000021362956f + 0.3f) * m_stains[stain].m_duration;
-        m_stains[stain].m_invDuration = 1.0f / m_stains[stain].m_duration;
+        m_stains[accum].m_duration = (float)rand() * 0.0054933317f + 300.0f;
+        m_stains[accum].m_elapsed = ((float)rand() * 0.000021362956f + 0.3f) * m_stains[accum].m_duration;
+        m_stains[accum].m_invDuration = 1.0f / m_stains[accum].m_duration;
 
-        float ax = m_vertices[base + 1].x - m_vertices[base + 0].x;
-        float ay = m_vertices[base + 1].y - m_vertices[base + 0].y;
-        float az = m_vertices[base + 1].z - m_vertices[base + 0].z;
-        float lenA2 = az * az + ay * ay + ax * ax;
-        if (lenA2 == 0.0f)
+        axDelta = m_vertices[firstVertex + 1].x - m_vertices[firstVertex + 0].x;
+        ayDelta = m_vertices[firstVertex + 1].y - m_vertices[firstVertex + 0].y;
+        azDelta = m_vertices[firstVertex + 1].z - m_vertices[firstVertex + 0].z;
+        aSize = azDelta * azDelta + ayDelta * ayDelta + axDelta * axDelta;
+        if (aSize == 0.0f)
         {
-            FreeStain(stain);
+            FreeStain(accum);
             return;
         }
 
-        float bx = m_vertices[base + 2].x - m_vertices[base + 0].x;
-        float by = m_vertices[base + 2].y - m_vertices[base + 0].y;
-        float bz = m_vertices[base + 2].z - m_vertices[base + 0].z;
-        float lenB2 = bz * bz + by * by + bx * bx;
-        if (lenB2 == 0.0f)
+        bxDelta = m_vertices[firstVertex + 2].x - m_vertices[firstVertex + 0].x;
+        byDelta = m_vertices[firstVertex + 2].y - m_vertices[firstVertex + 0].y;
+        bzDelta = m_vertices[firstVertex + 2].z - m_vertices[firstVertex + 0].z;
+        lenBsq = bzDelta * bzDelta + byDelta * byDelta + bxDelta * bxDelta;
+        if (lenBsq == 0.0f)
         {
-            FreeStain(stain);
+            FreeStain(accum);
             return;
         }
 
-        float lenA = (float)sqrt(lenA2);
-        float invLenA = 1.0f / lenA;
-        float projB = (bz * az + by * ay + bx * ax) * invLenA;
-        float height = (float)sqrt(lenB2 - projB * projB);
-        float projA = lenA * tx;
-        float t = (1.0f - (projA - projB * ty) / (lenB2 * ty / projB - projB * ty)) * height * ty;
+        aSize = (float)sqrt(aSize);
+        invA = 1.0f / aSize;
+        bProj = (bzDelta * azDelta + byDelta * ayDelta + bxDelta * axDelta) * invA;
+        hgt = (float)sqrt(lenBsq - bProj * bProj);
+        projAResult = aSize * tx;
+        tParam = (1.0f - (aSize * tx - bProj * ty) / (lenBsq * ty / bProj - bProj * ty)) * hgt * ty;
 
-        m_vertices[base + 0].u = 0.5f - projA * 30.0f;
-        m_vertices[base + 1].u = (lenA - projA) * 30.0f + 0.5f;
-        m_vertices[base + 2].u = (projB - projA) * 30.0f + 0.5f;
-        float vv = 0.5f - t * 30.0f;
-        m_vertices[base + 0].v = vv;
-        m_vertices[base + 1].v = vv;
-        m_vertices[base + 2].v = (height - t) * 30.0f + 0.5f;
+        m_vertices[firstVertex + 0].u = 0.5f - projAResult * 30.0f;
+        m_vertices[firstVertex + 1].u = (aSize - projAResult) * 30.0f + 0.5f;
+        m_vertices[firstVertex + 2].u = (bProj - projAResult) * 30.0f + 0.5f;
+        m_vertices[firstVertex + 0].v = 0.5f - tParam * 30.0f;
+        m_vertices[firstVertex + 1].v = 0.5f - tParam * 30.0f;
+        m_vertices[firstVertex + 2].v = (hgt - tParam) * 30.0f + 0.5f;
 
-        MoveByNormal(m_stains[stain].m_group);
-        m_stains[stain].m_state = state;
+        MoveByNormal(m_stains[accum].m_group);
+        m_stains[accum].m_state = state;
         if (m_render.m_stainCount < 16)
         {
             m_render.m_vertexCount += 3;
