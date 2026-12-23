@@ -57,14 +57,14 @@ static double __stdcall CalcAngle(float sourceX, float sourceY, float targetX, f
 static void __fastcall InitFace(TEXTURED_SPRITE_FACE *face, dword color, float x, float y, float u, float v, float tw,
                                 float th, dword back)
 {
-    face->color = color;
     face->x = x;
     face->y = y;
     face->u = u;
-    face->back = back;
     face->tw = tw;
     face->th = th;
     face->v = v;
+    face->color = color;
+    face->back = back;
 }
 
 __declspec(dllexport) Entity *CreateEntity(char *name)
