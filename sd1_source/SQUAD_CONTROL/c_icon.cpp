@@ -20,7 +20,7 @@ int ICON_HP::Setup(int texture, RECT rc, RECT texRect, SERVICE *service)
         return 0;
 
     m_texNormal = service->LoadTextureResource((dword)g_strIconsShipStatusTf);
-    m_texDisabled = service->LoadTextureResource((dword)g_strIconsShipStatusDisabledTf);
+    m_texDisabled = m_service->LoadTextureResource((dword)g_strIconsShipStatusDisabledTf);
     m_rect = rc;
 
     memset(&m_faces[0], 0, 0xC0);
@@ -36,42 +36,41 @@ int ICON_HP::Setup(int texture, RECT rc, RECT texRect, SERVICE *service)
         m_faces[i + 6].u = 0.99999f;
     }
 
-    int width = m_rect.right - m_rect.left;
     m_bars[0].m_topOffset = 3;
     m_bars[0].m_bottomOffset = 7;
     m_bars[1].m_topOffset = 8;
-    m_faces[0].x = (float)m_rect.left;
-    m_faces[0].y = (float)m_rect.top;
     m_bars[1].m_bottomOffset = 12;
-    m_faces[1].x = (float)m_rect.left;
-    m_faces[1].y = (float)m_rect.bottom;
-    m_faces[4].y = (float)m_rect.bottom;
-    m_faces[2].x = (float)m_rect.right;
-    m_faces[2].y = (float)m_rect.top;
-    m_faces[5].x = (float)m_rect.right;
-    m_faces[3].x = (float)m_rect.right;
-    m_faces[5].y = (float)m_rect.bottom;
-    m_faces[3].y = (float)m_rect.top;
-    m_faces[4].x = (float)m_rect.left;
     m_bars[2].m_topOffset = 13;
     m_bars[2].m_bottomOffset = 17;
+    m_faces[0].x = (float)m_rect.left;
+    m_faces[0].y = (float)m_rect.top;
+    m_faces[1].x = (float)m_rect.left;
+    m_faces[1].y = (float)m_rect.bottom;
+    m_faces[2].x = (float)m_rect.right;
+    m_faces[2].y = (float)m_rect.top;
+    m_faces[3].x = (float)m_rect.right;
+    m_faces[3].y = (float)m_rect.top;
+    m_faces[4].x = (float)m_rect.left;
+    m_faces[4].y = (float)m_rect.bottom;
+    m_faces[5].x = (float)m_rect.right;
+    m_faces[5].y = (float)m_rect.bottom;
 
-    float du = 0.4f / (float)width;
+    float du = 0.4f / (float)(m_rect.right - m_rect.left);
     m_faces[0].a = du;
     m_faces[0].b = du;
     m_faces[1].a = du;
     float du2 = du + 1.0f;
     m_faces[1].b = du2;
     m_faces[2].a = du2;
-    m_faces[4].b = du2;
     m_faces[2].b = du;
-    m_faces[5].b = du2;
-    m_faces[5].a = du2;
     m_faces[3].a = du2;
     m_faces[3].b = du;
     m_faces[4].a = du;
+    m_faces[4].b = du2;
+    m_faces[5].a = du2;
+    m_faces[5].b = du2;
 
-    float barDu = 3.0f / (float)width;
+    float barDu = 3.0f / (float)(m_rect.right - m_rect.left);
     m_faces[8].a = 1.0f;
     m_faces[9].a = 1.0f;
     m_faces[11].a = 1.0f;
