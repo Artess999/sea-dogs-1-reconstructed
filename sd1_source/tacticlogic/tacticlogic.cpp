@@ -449,9 +449,9 @@ int TACTICLOGIC::LoadShips()
     memset(g_allShips + 8, 0, 8 * sizeof(TACTIC_SHIP *));
 
     playerLoaded = 0;
-    shipName = m_result.m_shipNamesA[0];
-    shipSlot = g_allShips;
     i = 0;
+    shipSlot = g_allShips;
+    shipName = m_result.m_shipNamesA[0];
     do
     {
         if (strlen(shipName))
@@ -473,7 +473,7 @@ int TACTICLOGIC::LoadShips()
             cannonballs = (*shipSlot)->m_state.m_ammoName;
             strcpy(cannonballs, g_cannonballs1);
             (*shipSlot)->m_body.m_nation = m_result.m_playerTeam;
-            if (shipSlot > g_allShips)
+            if ((int)shipSlot > (int)g_allShips)
             {
                 (*shipSlot)->m_body.m_isPlayer = 0;
                 g_allShips[0]->AddLink(*shipSlot);
@@ -494,9 +494,9 @@ int TACTICLOGIC::LoadShips()
     if (playerLoaded > 0)
         g_allShips[0]->m_links[0] = g_allShips[0];
 
-    shipName = m_result.m_shipNamesB[0];
-    shipSlot = g_allShips + 8;
     i = 0;
+    shipSlot = g_allShips + 8;
+    shipName = m_result.m_shipNamesB[0];
     do
     {
         if (strlen(shipName))

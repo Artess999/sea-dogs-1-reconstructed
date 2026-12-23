@@ -13,7 +13,7 @@ reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.27%**, Progress **98.27%**, Implemented **100.00% (38 / 38)** |
+| `reccmp --nolib` | Accuracy **98.31%**, Progress **98.31%**, Implemented **100.00% (38 / 38)** |
 | exact rows | **34 / 38** function rows at 1.0 (plus `LoadNames` effective 100) + **5 / 5** vtables at 100.00%; 3 effective open rows listed below |
 | `reccmp-datacmp --all --verbose` | **160 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
@@ -83,7 +83,7 @@ reference call, branch, field offset, event and handler present.
 | 0x10002870 | `TACTICLOGIC::f4` | `?f4@TACTICLOGIC@@UAEKKK@Z` | 100 |
 | 0x10002880 | `TACTICLOGIC::StartBattle` | `?StartBattle@TACTICLOGIC@@QAEHPBDPAD@Z` | 100 |
 | 0x10002c30 | `TACTICLOGIC::LoadNames` | `?LoadNames@TACTICLOGIC@@QAEHXZ` | 98.23 (effective 100) |
-| 0x10002d70 | `TACTICLOGIC::LoadShips` | `?LoadShips@TACTICLOGIC@@QAEHXZ` | 83.59 |
+| 0x10002d70 | `TACTICLOGIC::LoadShips` | `?LoadShips@TACTICLOGIC@@QAEHXZ` | 84.97 |
 
 ## Source and data layout
 
@@ -167,15 +167,18 @@ tie-breaks:
    ours in the opposite order (two `mov` instructions). All loops, `Open`/
    `Close`/`FindField`/`strcpy` calls and count stores match; `reccmp`
    reports 100% effective match.
-4. **`TACTICLOGIC::LoadShips` 83.59**: all ship loading, table setup,
+4. **`TACTICLOGIC::LoadShips` 84.97**: all ship loading, table setup,
     `fread`/`fclose` calls, link setup, event 2001 calls, counters and final
-    event 2008 call match. Remaining differences are stack-slot colouring for
-    `i`/`name`/`field534`/`loadedA`, argument-push scheduling around the two
-    event calls, and register roles in the second-loop event call. The source
-    preserves the reference semantics that the `slot` pointer advances only
-    when a non-empty ship name is loaded (`if (slot > g_allShips)` for the first
-    ship link decision; slot increment inside the non-empty branch), not on
-    every array index.
+    event 2008 call match. Initializer statement order and the signed
+    `shipSlot`/`g_allShips` comparison now match the reference prologue and
+    first-loop branch; the remaining differences are stack-slot colouring for
+    `cannonballs`/`playerLoaded` (the compiler rematerializes `cannonballs` in
+    the second loop where the reference keeps its stack home), copy-address
+    scheduling in the first loop, argument-push scheduling/register roles in
+    the second-loop event call, and the shared early-return block layout. The
+    source preserves the reference semantics that the `slot` pointer advances
+    only when a non-empty ship name is loaded (slot increment inside the
+    non-empty branch), not on every array index.
 
 ## Audit
 
