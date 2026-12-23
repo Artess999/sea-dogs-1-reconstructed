@@ -30,13 +30,12 @@ int PLAYER::XpForLevel(int level)
 int PLAYER::CalcLevel(int xp)
 {
     int remaining = xp;
-    int step = 3000;
     int level = 1;
-    for (;;)
+    int step = 3000;
+    while (true)
     {
-        int currentStep = step;
-        remaining -= currentStep;
-        step = (int)(currentStep * 1.92f);
+        remaining -= step;
+        step = (int)(step * 1.92f);
         if (remaining <= 0)
             break;
         ++level;

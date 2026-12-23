@@ -8,7 +8,7 @@
 | toolchain | VS6 SP3 (`C2` 12.00.8447, module objects `0x0b/8447`; 10 module TUs) + RTM `VC98\LIB` (`0x0a/8168`); `/ML`, `/GX-` |
 | target flags | `libs: ["winmm.lib"]`, `cflags: ["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob1", "/Gs", "/Gy", "/Ow"]` |
 | fingerprint | `LIB-DIFF`: module objects match `0x000b20ff x10` (reference has 11 module objects); reference-only `0x000c1c7b x1` (product 12 build 7291); CRT count diffs `0x10000 55/53`, `0xa1fe8 82/74`, `0xb20ff 11/10`. No compiler mismatch. |
-| reccmp (`--nolib`) | **93.71% Accuracy / 93.71% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
+| reccmp (`--nolib`) | **93.97% Accuracy / 93.97% Progress**, **115 / 115 Implemented** (100.00%); 6 rows aligned |
 | `.text` | `0xda0a` accepted/analysis on both sides; reference `.text` `0xdbfa` |
 | datacmp | **125 variables, 0 issues** (all `MATCH`) |
 | vtables | **12 found, 100% match** |
@@ -105,6 +105,10 @@ body). The target remains IN PROGRESS in `plan.md`.
 - `CBOARDING_ACTOR::GetActionPos` (`0x10001480`) is now 100%: returning
   `fabs(start - m_actionPos)` directly emits the reference `fsub` + `fabs`
   sequence instead of the compare/branch/negate form.
+- `PLAYER::CalcLevel` (`0x100067a0`) is now 100%: keeping `remaining = xp`,
+  declaring `level` before `step`, and using a `while (true)` loop with
+  `remaining -= step` directly avoids VC6's first-iteration constant peeling
+  and reproduces the reference's 55-byte loop and register allocation.
 
 ## Structure and layout
 
@@ -258,7 +262,7 @@ Current lowest rows after the second pass:
   `CBOARDING_ACTOR::OnEvent` 65.95%, `CBOARDING_HOOK::ToggleSwords` 66.12%,
   `CBOARDING_CAMERA::SetAngles` 66.67%, `CBOARDING_PLAYER::CheckAction`
   66.67%, `PLAYER::GetStat` 67.65%, `CBOARDING_HUD::SetPower` 68.53%,
-  `CBOARDING_CAMERA::UpdateOrbit` 69.09%, `PLAYER::CalcLevel` 70.00%.
+  `CBOARDING_CAMERA::UpdateOrbit` 69.09%.
 - `CBOARDING_CAMERA::Update` 89.26%: the main block and both key branches
   match the reference after using direct `m_target` accesses (as in
   `UpdateOrbit`) and the parenthesized unary-minus y update shape. The
