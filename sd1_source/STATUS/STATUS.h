@@ -132,7 +132,7 @@ public:
     char *GetString(const char *app, const char *key);
     const char *GetValue(const char *app, const char *key, char *out);
     const char *GetText(const char *app, const char *key, char *out);
-    void ExpandText(char *text);
+    void ExpandText(char *source);
     void GetRectScaled(const char *app, const char *key, int *out, float sx, float sy);
     void GetRect(const char *app, const char *key, int *out);
     void GetRectEx(const char *app, const char *key, int *out, float sx, float sy);

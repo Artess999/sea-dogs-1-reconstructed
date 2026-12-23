@@ -315,18 +315,21 @@ void STATUS_PATH::ExpandText(char *source)
     strcpy(tmp, source);
     int outIndex = 0;
     source[0] = 0;
-    for (unsigned int sourceIndex = 0; sourceIndex < strlen(tmp);)
+    unsigned int sourceIndex = 0;
+    do
     {
-        if (tmp[sourceIndex] == '\\' && tmp[sourceIndex + 1] == 'n')
+        char ch = m_key[sourceIndex];
+        if (ch == '\\' && m_key[sourceIndex + 1] == 'n')
         {
             source[outIndex++] = '\n';
             sourceIndex += 2;
         }
         else
         {
-            source[outIndex++] = tmp[sourceIndex++];
+            source[outIndex++] = ch;
+            sourceIndex++;
         }
-    }
+    } while (sourceIndex < strlen(tmp));
     source[outIndex] = 0;
 }
 

@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **87.34%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **87.44%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **87.34%**, Progress **87.34%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 160 rows raw 100%, 81 rows below 100% |
+| `reccmp --nolib` | Accuracy **87.44%**, Progress **87.44%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 161 rows raw 100%, 80 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -243,6 +243,20 @@ Catalogue/name decisions checked against the reference PE and PDB:
   no reference string names the method or its parameters. `datacmp` remains
   1078 variables / 0 issues, `verexp` empty, 12 vtables 100%, `.text` parity
   `0x1b31a`.
+- **STATUS_PATH::ExpandText (0x10010840) closure and REA recheck (2026-12-23):**
+  row is now `100%` raw. REA IDA/Ghidra bodies confirm the full expansion body:
+  null-source return, `ResolveIni(source)`, `strcpy(m_key, source)`,
+  `source[0] = 0`, the `\`+`n` to newline loop over `m_key` (using
+  `m_key[sourceIndex + 1] == 'n'`), and the trailing terminator store. The loop
+  is a `do { ... } while (sourceIndex < strlen(tmp));` (the reference has no
+  initial length pre-check), reads the current character into a local `char
+  ch = m_key[sourceIndex]` before testing it (reference `mov al, [ebx+edx]` /
+  `cmp al, 0x5c`, `[ebx+edx]` SIB order), and the else branch stores `ch` then
+  increments `sourceIndex` separately. The canonical PDB symbol has no
+  reference string naming the method or parameters; `source` matches the
+  in-place expansion role (header declaration aligned to `source`). `datacmp`
+  remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%, `.text`
+  parity `0x1b31a`.
 - **STATUS_CreateLabel (0x10005C40) closure and REA recheck (2026-12-23):**
   row is now `100%`. REA IDA/Ghidra bodies confirm the marker parsing, font
   measurement, marker flags, RGB/RGBFONT parsing, coordinate scaling,
