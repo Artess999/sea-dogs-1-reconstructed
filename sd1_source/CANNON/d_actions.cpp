@@ -575,19 +575,20 @@ double CANNON::GetMaximumDistance()
 {
     try
     {
-        float angle = 5.8f;
-        float shotRange = m_fireRangeMod * m_borts[1].m_fireRange;
-        float cosineX = (float)cos(-angle);
-        float sineValue = (float)sin(-angle);
-        CVECTOR muzzleLocation = m_guns[GetFirstCannonIdxFromBort(1)].m_localPosition;
-        float gravityAccel = -4.9f;
-        float gunHeight = muzzleLocation.x * m_matrix[1] + muzzleLocation.y * m_matrix[5]
-                          + muzzleLocation.z * m_matrix[9] + m_matrix[13];
-        float trajectoryTerm = (sqrt(gunHeight * cosineX * cosineX * (-4.0f * gravityAccel) / (shotRange * shotRange)
-                                     + sineValue * cosineX * (sineValue * cosineX))
-                                + sineValue * cosineX)
-                               / (-2.0f * gravityAccel / (shotRange * shotRange));
-        return trajectoryTerm * trajectoryTerm;
+        float firingAngle = 5.8f;
+        float maxRange = m_fireRangeMod * m_borts[1].m_fireRange;
+        float cosAngle = (float)cos(-firingAngle);
+        float sinAngle = (float)sin(-firingAngle);
+        CVECTOR muzzlePoint = m_guns[GetFirstCannonIdxFromBort(1)].m_localPosition;
+        float gravityConst = -4.9f;
+        float startHeight =
+            muzzlePoint.x * m_matrix[1] + muzzlePoint.y * m_matrix[5] + muzzlePoint.z * m_matrix[9] + m_matrix[13];
+        float trajectory =
+            ((float)sqrt(startHeight * cosAngle * cosAngle * (-4.0f * gravityConst) / (maxRange * maxRange)
+                         + (sinAngle * cosAngle) * (sinAngle * cosAngle))
+             + sinAngle * cosAngle)
+            / (-2.0f * gravityConst / (maxRange * maxRange));
+        return trajectory * trajectory;
     }
     catch (int exceptionCode)
     {
