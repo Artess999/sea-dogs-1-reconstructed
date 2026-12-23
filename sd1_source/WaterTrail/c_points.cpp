@@ -106,15 +106,14 @@ void TRAIL_POINT::Append(TRAIL_CORE_VERTEX *buffer, int *count, float alpha, flo
         blue = 0;
 
     int index = *count;
-    TRAIL_CORE_VERTEX *vertex = &buffer[index];
-    vertex->unk_00 = 0;
-    vertex->diffuse = (blue | ((green | (red << 8)) << 8));
-    vertex->unk_1C = 0;
-    vertex->size = (progress + 1.0f) * 0.5f * pointSize;
-    vertex->rotation = rotation;
-    vertex->x = x;
-    vertex->z = z;
-    vertex->y = ((0.25f - (progress - 0.5f) * (progress - 0.5f)) * 4.0f - 0.5f) * arcHeight + y;
+    buffer[index].unk_00 = 0;
+    buffer[index].diffuse = (blue | ((green | (red << 8)) << 8));
+    buffer[index].unk_1C = 0;
+    buffer[index].size = (progress * 0.5f + 0.5f) * pointSize;
+    buffer[index].rotation = rotation;
+    buffer[index].x = x;
+    buffer[index].y = ((0.25f - (progress - 0.5f) * (progress - 0.5f)) * 4.0f - 0.5f) * arcHeight + y;
+    buffer[index].z = z;
     *count = index + 1;
 }
 
