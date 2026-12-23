@@ -775,23 +775,18 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
 int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
 {
     MENU_CONTROL_FORMAT *controlFormat = (MENU_CONTROL_FORMAT *)out;
+    const char *xToken = 0;
+    const char *yToken = 0;
     int scaleFlag = 1;
+    int finalX;
+    int finalY;
     int dxValue;
     int dyValue;
     int rawX;
     int rawY;
     int width;
     int height;
-    int red;
-    int green;
-    int blue;
-    int scaledX;
-    int scaledY;
-    int finalX;
-    int finalY;
     int flags;
-    const char *xToken = 0;
-    const char *yToken = 0;
     const char *layout;
     const char *found;
     const char *rest;
@@ -809,7 +804,11 @@ int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
         rest = CopyToken(found, controlFormat->fontName, g_strComma_14);
         sscanf(rest, g_strFormatInt2_5, &controlFormat->fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != g_zeroFloat)
-            controlFormat->fontSize = (int)((double)controlFormat->fontSize / (g_uiScaleX + g_fontSizeAdjust));
+        {
+            float denom = g_uiScaleX;
+            denom += g_fontSizeAdjust;
+            controlFormat->fontSize = (int)((double)controlFormat->fontSize / denom);
+        }
     }
 
     found = FindLayoutToken(layout, g_strTxt_4);
@@ -829,7 +828,7 @@ int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
     {
         CopyToken(found, Buffer, g_strQuote_14);
         sscanf(Buffer, g_strFormatInt_18, &dxValue);
-        controlFormat->rect.right = (LONG)((double)dxValue * (scaleFlag ? g_uiScaleX : g_oneFloat));
+        controlFormat->rect.right = (LONG)(dxValue * (scaleFlag ? g_uiScaleX : g_oneFloat));
     }
 
     found = FindLayoutToken(layout, g_strDy_4);
@@ -837,7 +836,7 @@ int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
     {
         CopyToken(found, Buffer, g_strQuote_15);
         sscanf(Buffer, g_strFormatInt_19, &dyValue);
-        controlFormat->rect.bottom = (LONG)((double)dyValue * (scaleFlag ? g_uiScaleY : g_oneFloat));
+        controlFormat->rect.bottom = (LONG)(dyValue * (scaleFlag ? g_uiScaleY : g_oneFloat));
     }
 
     found = FindLayoutToken(layout, g_strXo_3);
@@ -879,6 +878,9 @@ int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
     found = FindLayoutToken(layout, g_strRgb_4);
     if (found)
     {
+        int red;
+        int green;
+        int blue;
         sscanf(found, g_strFormatInt3_12, &red, &green, &blue);
         controlFormat->color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
@@ -894,13 +896,10 @@ int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
     sscanf(xToken, g_strFormatInt_22, &rawX);
     sscanf(yToken, g_strFormatInt_23, &rawY);
 
-    scaledX = (int)((double)rawX * (scaleFlag ? g_uiScaleX : g_oneFloat));
-    controlFormat->x = scaledX;
-    scaledY = (int)((double)rawY * (scaleFlag ? g_uiScaleY : g_oneFloat));
-    controlFormat->y = scaledY;
-
-    finalX = scaledX;
-    finalY = scaledY;
+    controlFormat->x = (int)(rawX * (scaleFlag ? g_uiScaleX : g_oneFloat));
+    controlFormat->y = (int)(rawY * (scaleFlag ? g_uiScaleY : g_oneFloat));
+    finalX = controlFormat->x;
+    finalY = controlFormat->y;
     flags = controlFormat->flags;
     if (flags & 1)
         finalX = (int)((double)finalX - (double)controlFormat->rect.right * g_half);

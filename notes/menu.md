@@ -5,20 +5,20 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **86.43%**, Progress **86.43%**:
-**140 of 241** function rows are exact (100.00%); the remaining 101 rows
+`reccmp --nolib` reports Accuracy **86.52%**, Progress **86.52%**:
+**141 of 241** function rows are exact (100.00%); the remaining 100 rows
 are open codegen/source-form residues (49 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **86.43%**, Progress **86.43%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **140 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **86.52%**, Progress **86.52%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **141 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
-| `build_debug_vc6.py --target MENU` | `.text` **0x18fc2** bytes on both sides (accepted == analysis); ref `.text` virtual size 0x18eea / raw 0x19000 |
+| `build_debug_vc6.py --target MENU` | `.text` **0x18fb2** bytes on both sides (accepted == analysis); ref `.text` virtual size 0x18eea / raw 0x19000 |
 | sections | ref `.text` 0x18eea/0x19000, `.rdata` 0xe2d/0x1000, `.data` 0x28518/0x3000, `.reloc` 0x1be8/0x2000; ours accepted `.text` 0x18fb2/0x19000, `.rdata` 0xdcd/0x1000, `.data` 0x281f8/0x3000, `.reloc` 0x1868/0x2000 |
 | toolchain | VS6 **SP3** per fingerprint: ref module objects `0x0b/8447` x23 (C2 12.00.8447); RTM `VC98\LIB` CRT `0x0a/8168`; verdict **LIB-DIFF** (ref-only `0xc1c7b` product 12 build 7291 x3; count diffs `0x10000` 72/70, `0xa1fe8` 84/79, `0xb20ff` 23/29; our 29 TUs including data TUs) |
 | target row needed | `targets.json` MENU cflags must be `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow"]` (NO `/Gy`); libs/ldflags empty. This edit was made locally in `tools/recon/targets.json` only and NOT committed (lead to centralize). `/Gy` was tried and rejected: ICF collapsed distinct reference stubs/empty virtuals and broke vtables. |
@@ -143,3 +143,5 @@ Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` f
 `MenuEditBox::Reset` 90.91 -> 100.00 (2026-12-22): the reference body ends with `mov dword ptr [ecx], offset off_1001A2E4` (MenuControl vftable), i.e. an inlined explicit base-destructor call. Moving `Reset` from `ui_controls.cpp` to `path_2d.cpp` next to `MenuControl::~MenuControl()`, and moving `Menu2D::CreateEditBox` to `path_2d_widgets.cpp`, reproduces the inline vptr reset while keeping the CreateEditBox call out-of-line. Re-measured Accuracy/Progress **86.43%**, 241/241 implemented, 140/241 exact function rows, `.text` parity `0x18fc2`, datacmp 819/0, 14/14 vtables, `verexp` empty.
 
 `CreditsWindow::Create` 88.85 -> 99.61 (2026-12-22): the title scan is a `while (i < 0x40)` loop (the `do`/`while` form made VC6 peel and rotate the body, swapping `i`/`title` registers); each `((ENGINE_CONFIG *)g_gameInfo)->language` use is loaded separately for `sprintf` and the `MenuPath` constructor; the content RECT computes `right` and stores `m_totalHeight` before the zero/`bottom` stores; and the second 512-line pass uses a separate `drawIndex` counter so VC6 evaluates `m_lines[i].y` before `m_defaultDy` in both accumulation loops. Residue: `delete creditsPath` calls the empty `MenuPath` destructor helper at `0x1000eef0`, which the reference folded to `MenuEditBox::Update`; our link cannot ICF-fold `MenuEmptyCallback` into that non-COMDAT body, leaving one instruction (`call MenuEditBox::Update` vs `call MenuEmptyCallback`).
+
+`ParseControlEntry` 88.67 -> 100.00 (2026-12-23): the scaling expressions use single-precision arithmetic (no `(double)` casts) so VC6 emits the reference `fild`/`fmul st(1)`/`fstp` sequence; the font-size denominator accumulates with `float denom = g_uiScaleX; denom += g_fontSizeAdjust;` so the x87 load order is `fld g_uiScaleX; fadd g_fontSizeAdjust`; the tail computes `controlFormat->x`/`y` before copying them to `finalX`/`finalY`, keeping the reference register roles and stack stores; and `red`/`green`/`blue` are declared inside the `rgb:` block, which restores the reference stack-slot coloring (they share slots with `finalX`/`finalY`). Re-measured Accuracy/Progress **86.52%**, 241/241 implemented, 141/241 exact function rows, `.text` parity `0x18fb2`, datacmp 819/0, 14/14 vtables, `verexp` empty.
