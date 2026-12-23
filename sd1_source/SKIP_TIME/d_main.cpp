@@ -10,7 +10,7 @@
 static __inline double CalcAngle(float sourceX, float sourceY, float targetX, float targetY)
 {
     float deltaX = sourceX - targetX;
-    double angle;
+    float angle;
     if (deltaX == g_zeroF)
     {
         angle = g_zeroF;
@@ -26,7 +26,7 @@ static __inline double CalcAngle(float sourceX, float sourceY, float targetX, fl
     angle = angle - g_pi;
     if (angle >= g_twoPi)
         angle = angle - (double)((int)(angle * g_inv2Pi) * 2) * g_pi;
-    if ((float)angle < g_zeroF)
+    if (angle < g_zeroF)
     {
         angle = angle + (double)((int)(angle * g_inv2Pi) * -2) * g_pi;
         angle = angle + g_twoPi;
@@ -361,31 +361,29 @@ void SKIP_TIME::SelectBehavior7()
 
     for (int linkIndex = -1; linkIndex < m_world.shipLinkCount; ++linkIndex)
     {
-        if (linkIndex >= 0)
+        if (linkIndex < 0
+            || (IsOwnShip((int)m_world.shipLinks[linkIndex].id)
+                && (int)m_world.shipLinks[linkIndex].id != (int)m_world.primaryShip->m_entityId))
         {
-            int linkedShipId = (int)m_world.shipLinks[linkIndex].id;
-            if (!IsOwnShip(linkedShipId))
+            int shipId = (int)m_world.primaryShip->m_entityId;
+            if (linkIndex >= 0)
+                shipId = (int)m_world.shipLinks[linkIndex].id;
+            SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->GetEntity((dword)shipId);
+            if (!linkedEntity)
                 continue;
-            if (linkedShipId == (int)m_world.primaryShip->m_entityId)
+            SKIP_SHIP_DATA *shipData = linkedEntity->m_ship;
+            if (shipData && (float)shipData->m_hullCur <= g_zeroF)
                 continue;
-        }
 
-        int shipId = (linkIndex < 0) ? (int)m_world.primaryShip->m_entityId : (int)m_world.shipLinks[linkIndex].id;
-        SKIP_ENTITY *linkedEntity = (SKIP_ENTITY *)m_world.api->GetEntity((dword)shipId);
-        if (!linkedEntity)
-            continue;
-        SKIP_SHIP_DATA *shipData = linkedEntity->m_ship;
-        if (shipData && (float)shipData->m_hullCur <= g_zeroF)
-            continue;
+            m_world.api->Send_Message(2016, shipId, 0, g_formationFlag4, 0.0);
+            m_world.api->Send_Message(2032, m_world.navigatorId, 0, g_navigatorLink4, shipId, 12, navigatorPosition);
 
-        m_world.api->Send_Message(2016, shipId, 0, g_formationFlag4, 0.0);
-        m_world.api->Send_Message(2032, m_world.navigatorId, 0, g_navigatorLink4, shipId, 12, navigatorPosition);
-
-        if (shipId == (int)m_world.primaryShip->m_entityId)
-        {
-            primaryEntity->m_angle =
-                (float)CalcAngle(primaryEntity->m_x, primaryEntity->m_z, navigatorPosition[0], navigatorPosition[2]);
-            m_world.api->Send_Message(1639, shipId, 0, 0);
+            if (shipId == (int)m_world.primaryShip->m_entityId)
+            {
+                primaryEntity->m_angle = (float)CalcAngle(primaryEntity->m_x, primaryEntity->m_z, navigatorPosition[0],
+                                                          navigatorPosition[2]);
+                m_world.api->Send_Message(1639, shipId, 0, 0);
+            }
         }
     }
 }

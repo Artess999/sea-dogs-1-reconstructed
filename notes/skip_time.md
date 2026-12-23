@@ -3,21 +3,22 @@
 Status: **IN PROGRESS** (2026-12-22). First pass done: **37/37** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **181 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
-PE structural audit clean in the module range. Thirty-five rows are effective
-100% (34 raw exact plus `SKIP_TIME::Init` at 99.63% effective); two rows are
-open compiler codegen tie-breaks (x87 expression order, store/branch scheduling,
-register/stack-slot colouring and pointer-loop shape), with every reference
-call, branch, field offset and event present. The target's reference `/Ow`
-alias flag is in `targets.json`; the reference `3.0f` constant and Execute's
-nine float constants are emitted as compiler float literals rather than named
-globals.
+PE structural audit clean in the module range. Thirty-six rows are effective
+100% (35 raw exact plus `SKIP_TIME::Init` at 99.63% effective); one row is open
+at 99.28 (`SKIP_TIME::SelectBehavior8`, store/branch placement), with every
+reference call, branch, field offset and event present. The target's reference
+`/Ow` alias flag is in `targets.json`; the reference `3.0f` constant and
+Execute's nine float constants are emitted as compiler float literals rather
+than named globals. `CalcAngle` keeps its normalized value in a `float` local
+(reference float×double x87 promotion), which reproduces the reference
+`fld st(0)`/`fxch` sequence and closes `SelectBehavior7`.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.98%**, Progress **98.98%**, Implemented **100.00% (37 / 37)** |
-| exact rows | **34 / 37** function rows raw 1.0, plus `Init` 99.63% effective + **3 / 3** vtables at 100.00%; 2 open rows listed below |
+| `reccmp --nolib` | Accuracy **99.98%**, Progress **99.98%**, Implemented **100.00% (37 / 37)** |
+| exact rows | **35 / 37** function rows raw 1.0, plus `Init` 99.63% effective + **3 / 3** vtables at 100.00%; 1 open row listed below |
 | `reccmp-datacmp --all` | **181 variables, 0 issues** (174 initialized `.data` globals/strings + 7 named `.rdata` constants, all MATCH; Execute's nine compiler float literals and `3.0f` auto-match as FLOAT) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `IDF` `0x1000a0b8`, `Entity` `0x1000a0c4`, `SKIP_TIME` `0x1000a0e8` (catalogue ref addresses) |
@@ -74,9 +75,9 @@ module body and only `_srand` in the non-module review list.
 | 0x10003650 | `SKIP_TIME::Realize` | `?Realize@SKIP_TIME@@UAEJKJ@Z` | 100 |
 | 0x100037c0 | `SKIP_TIME::ProcessMessage` | `?ProcessMessage@SKIP_TIME@@UAEKPAE@Z` | 100 |
 | 0x10003870 | `SKIP_TIME::IsOwnShip` | `?IsOwnShip@SKIP_TIME@@QAEHH@Z` | 100 |
-| 0x100038e0 | `SKIP_TIME::SelectBehavior8` | `?SelectBehavior8@SKIP_TIME@@QAEXXZ` | 94.00 |
+| 0x100038e0 | `SKIP_TIME::SelectBehavior8` | `?SelectBehavior8@SKIP_TIME@@QAEXXZ` | 99.28 |
 | 0x10003ed0 | `SKIP_TIME::SelectBehaviorDefault` | `?SelectBehaviorDefault@SKIP_TIME@@QAEXXZ` | 100 |
-| 0x10004000 | `SKIP_TIME::SelectBehavior7` | `?SelectBehavior7@SKIP_TIME@@QAEXXZ` | 68.39 |
+| 0x10004000 | `SKIP_TIME::SelectBehavior7` | `?SelectBehavior7@SKIP_TIME@@QAEXXZ` | 100 |
 | 0x10004270 | `SKIP_TIME::AddShip` | `?AddShip@SKIP_TIME@@QAEHH@Z` | 100 |
 | 0x10004310 | `SKIP_TIME::f5` stub | `?f5@SKIP_TIME@@UAEKKKK@Z` | 100 |
 | 0x1000447b | CRT `_srand` body called from `Init` | `_srand` | 100 |
@@ -121,20 +122,12 @@ module body and only `_srand` in the non-module review list.
 
 ## Residues (compiler codegen, all statements present)
 
-1. **`SKIP_TIME::SelectBehavior8` 94.00**: shared `eventPosition`/loop-index
-   locals reproduce the reference 0x28 frame and stack offsets; the slow-loop
-   inline normalization still selects `fld [g_inv2Pi]/fmul st(1)` instead of
-   the reference `fld st(0)/fmul [g_inv2Pi]`, the redundant `fxch st(1)` before
-   `faddp` is absent in both angle sites, and one `eventPosition[1] = 0` store
-   is scheduled four instructions early; these are compiler tie-breaks with
-   every branch, call, field offset and event (`2016`/`2032`/`1639`) present.
-2. **`SKIP_TIME::SelectBehavior7` 68.39**: reference strength-reduces the
-   `i=-1` loop with a pointer starting before `shipLinks` and keeps the
-   primary entity in a stack slot; ours indexes `m_world.shipLinks[i]` and
-   keeps the primary entity in `ebp`, plus the missing redundant `fxch st(1)`
-   in the inlined angle normalization. All loop filtering
-   (`IsOwnShip`/primary id), events (`2016`/`2032`/`1639`) and angle
-   calculations match.
+1. **`SKIP_TIME::SelectBehavior8` 99.28**: the inlined angle normalization now
+   matches the reference (`fld st(0)`, `fmul [g_inv2Pi]`, `fxch st(1)`) after
+   `CalcAngle` keeps its value in a `float` local; the remaining difference is
+   branch placement of the two loop-entry `jle` checks and one scheduled
+   `eventPosition[1] = 0` store. Every branch, call, field offset and event
+   (`2016`/`2032`/`1639`) is present.
 
 ## Audit notes
 
