@@ -101,9 +101,9 @@ void SaveGameWindow::Create()
     LoadLayoutRect(g_strSaveGame_25, g_strRamka_4, -1, 0, 0, m_backgroundSurface, 0);
 
     g_menuPath->GetRect(g_strSaveGame_26, g_strIconsRect_2, &m_iconsRect, g_uiScaleX, g_uiScaleY);
-    m_icon1 = LoadImageCached(g_menuPath->GetKey(g_strSaveGame_27, g_strIcon1_2), g_pathPrefix);
-    m_icon2 = LoadImageCached(g_menuPath->GetKey(g_strSaveGame_28, g_strIcon2_2), g_pathPrefix);
-    g_api2d->GetSpriteRect(m_icon1, &m_iconRect);
+    m_icons[0] = LoadImageCached(g_menuPath->GetKey(g_strSaveGame_27, g_strIcon1_2), g_pathPrefix);
+    m_icons[1] = LoadImageCached(g_menuPath->GetKey(g_strSaveGame_28, g_strIcon2_2), g_pathPrefix);
+    g_api2d->GetSpriteRect(m_icons[0], &m_iconRect);
     m_iconRect.right += 10;
     m_columns = (m_iconsRect.right - m_iconsRect.left) / m_iconRect.right;
     m_rows = (m_iconsRect.bottom - m_iconsRect.top) / m_iconRect.bottom;
@@ -278,11 +278,11 @@ int SaveGameWindow::Input(int msg, int wParam, int lParam)
     bool repaint = false;
     switch (msg)
     {
-        case 0x100:
+        case WM_KEYDOWN:
         {
             switch (wParam)
             {
-                case 13:
+                case VK_RETURN:
                     if (m_ui2d->m_active >= 0 && m_ui2d->m_widgets[m_ui2d->m_active] == m_editDesc)
                     {
                         bool overwrite = false;
@@ -311,11 +311,11 @@ int SaveGameWindow::Input(int msg, int wParam, int lParam)
                     }
                     break;
 
-                case 27:
+                case VK_ESCAPE:
                     RequestScreenSwitch(0);
                     break;
 
-                case 37:
+                case VK_LEFT:
                     if (m_ui2d->m_widgets[m_ui2d->m_active] != m_editDesc && m_selected > 0)
                     {
                         --m_selected;
@@ -325,7 +325,7 @@ int SaveGameWindow::Input(int msg, int wParam, int lParam)
                     }
                     break;
 
-                case 38:
+                case VK_UP:
                     if (m_ui2d->m_widgets[m_ui2d->m_active] != m_editDesc)
                     {
                         if (m_selected <= m_columns)
@@ -338,7 +338,7 @@ int SaveGameWindow::Input(int msg, int wParam, int lParam)
                     }
                     break;
 
-                case 39:
+                case VK_RIGHT:
                     if (m_ui2d->m_widgets[m_ui2d->m_active] != m_editDesc && m_selected < m_count - 1)
                     {
                         ++m_selected;
@@ -348,7 +348,7 @@ int SaveGameWindow::Input(int msg, int wParam, int lParam)
                     }
                     break;
 
-                case 40:
+                case VK_DOWN:
                     if (m_ui2d->m_widgets[m_ui2d->m_active] != m_editDesc)
                     {
                         if (m_selected >= m_count - m_columns)
@@ -361,7 +361,7 @@ int SaveGameWindow::Input(int msg, int wParam, int lParam)
                     }
                     break;
 
-                case 46:
+                case VK_DELETE:
                 {
                     sprintf(Buffer, m_deleteText, m_files[m_selected].name);
                     if (m_ui2d->m_active < 0 || m_ui2d->m_widgets[m_ui2d->m_active] != m_editDesc)
@@ -376,7 +376,7 @@ int SaveGameWindow::Input(int msg, int wParam, int lParam)
             }
         }
         break;
-        case 0x202:
+        case WM_LBUTTONUP:
         {
             int firstRow = m_scrollBox->m_scrollPos;
             int endRow = firstRow + m_rows;
@@ -425,7 +425,7 @@ int SaveGameWindow::Input(int msg, int wParam, int lParam)
             }
         }
         break;
-        case 0x20A:
+        case WM_MOUSEWHEEL:
         {
             int steps = (int)(ShortToFloat(HIWORD(wParam)) * g_wheelStepScale);
             int count = abs(steps);
@@ -468,21 +468,15 @@ int SaveGameWindow::Input(int msg, int wParam, int lParam)
 // ref 0x1000B950
 void SaveGameWindow::RenderFileList()
 {
+    char *fontName = m_editFiles->m_fontName;
+    int fontSize = m_editFiles->m_fontSize;
     DrawImageClippedToSurface(m_screenSurface, m_backgroundSurface, &m_iconsRect, 0, 0, 0);
     int measuredWidth;
     int measuredHeight;
-    g_menuFont->MeasureText(m_editFiles->m_fontName, m_editFiles->m_fontSize, 1, g_strWicked_2, &measuredWidth,
-                            &measuredHeight);
+    g_menuFont->MeasureText(fontName, fontSize, 1, g_strWicked_2, &measuredWidth, &measuredHeight);
 
-    int firstRow = m_scrollBox->m_scrollPos;
-    int endRow = firstRow + m_rows;
-    if (firstRow >= endRow)
-    {
-        m_redraw = 1;
-        return;
-    }
-
-    for (int row = firstRow; row < endRow; ++row)
+    RECT rc;
+    for (int row = m_scrollBox->m_scrollPos; row < m_scrollBox->m_scrollPos + m_rows; ++row)
     {
         for (int col = 0; col < m_columns; ++col)
         {
@@ -490,22 +484,19 @@ void SaveGameWindow::RenderFileList()
             if (index >= m_count)
                 continue;
 
-            int cellHeight = m_iconRect.bottom;
-            int cellWidth = m_iconRect.right;
-            int y = m_iconsRect.top + (row - m_scrollBox->m_scrollPos) * cellHeight;
-            int x = m_iconsRect.left + col * cellWidth;
+            int y = m_iconsRect.top + (row - m_scrollBox->m_scrollPos) * m_iconRect.bottom;
+            int x = m_iconsRect.left + col * m_iconRect.right;
 
-            MENU_SAVE_FILE_RECORD *entry = &m_files[index];
-            if (entry->icon >= 0)
+            if (m_files[index].icon >= 0)
             {
-                RECT rc = m_spriteRect;
+                rc = m_spriteRect;
                 OffsetRect(&rc, x, y);
-                DrawImageRect(m_screenSurface, entry->icon, &rc, 0);
+                DrawImageRect(m_screenSurface, m_files[index].icon, &rc, 0);
             }
-            DrawImageAt(m_screenSurface, index == m_selected ? m_icon1 : m_icon2, x, y, 1);
+            DrawImageAt(m_screenSurface, m_icons[index != m_selected], x, y, 1);
 
-            RECT nameRect = m_fileNameRect;
-            OffsetRect(&nameRect, x, y);
+            rc = m_fileNameRect;
+            OffsetRect(&rc, x, y);
             dword oldFileNameColor = m_editFileName->m_color;
             dword oldFileTextColor = m_editFileText->m_color;
             m_editFileText->m_color = 0xDCDCDC;
@@ -513,21 +504,21 @@ void SaveGameWindow::RenderFileList()
             {
                 m_editFileText->m_color = 0xFFFF;
                 DrawImageClippedToSurface(m_screenSurface, m_backgroundSurface, &m_editDesc->m_rect, 0, 0, 0);
-                m_editDesc->SetText(entry->name);
+                m_editDesc->SetText(m_files[index].name);
             }
             else
             {
                 m_editFileName->m_color = 0xDCDCDC;
             }
-            m_editFileName->m_rect = nameRect;
-            m_editFileName->SetText(entry->name);
+            m_editFileName->m_rect = rc;
+            m_editFileName->SetText(m_files[index].name);
             m_editFileName->m_color = oldFileNameColor;
-            if (strlen(entry->description) != 0)
+            if (strlen(m_files[index].description) != 0)
             {
-                RECT textRect = m_fileTextRect;
-                OffsetRect(&textRect, x, y);
-                m_editFileText->m_rect = textRect;
-                m_editFileText->SetText(entry->description);
+                rc = m_fileTextRect;
+                OffsetRect(&rc, x, y);
+                m_editFileText->m_rect = rc;
+                m_editFileText->SetText(m_files[index].description);
             }
             m_editFileText->m_color = oldFileTextColor;
         }

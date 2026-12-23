@@ -68,8 +68,7 @@ public:
     RECT m_spriteRect;                   // +0x214F4 "savesprite_rect" preview rect
     int m_columns;                       // +0x21504 grid columns
     int m_rows;                          // +0x21508 grid rows
-    int m_icon1;                         // +0x2150C selected tile surface
-    int m_icon2;                         // +0x21510 normal tile surface
+    int m_icons[2];                      // +0x2150C selected ("icon1") / normal ("icon2") tile surfaces
     RECT m_fileNameRect;                 // +0x21514 "FileNameRect"
     RECT m_fileTextRect;                 // +0x21524 "FileTextRect"
     RECT m_screenshotRect;               // +0x21534 "screenshot_rect"
