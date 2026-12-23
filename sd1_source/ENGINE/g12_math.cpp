@@ -1034,11 +1034,7 @@ void ENGINE_G12_RENDERER::ApplyTransform(const ENGINE_G12_MATRIX4 *matrix)
     m_cameraRotation[1][1] = camRot11;
     float camRot12 = matrix->m[2][2] * m_view[5] + matrix->m[2][1] * m_view[4] + matrix->m[2][0] * m_view[3];
     m_cameraRotation[1][2] = camRot12;
-    float dxView10 = deltaX * m_view[3];
-    float dzView12 = deltaZ * m_view[5];
-    float xzView1 = dxView10 + dzView12;
-    float dyView11 = deltaY * m_view[4];
-    float camPos1 = xzView1 + dyView11;
+    float camPos1 = deltaX * m_view[3] + deltaZ * m_view[5] + deltaY * m_view[4];
     m_cameraPosition[1] = camPos1;
 
     float camRot20 = m_view[7] * matrix->m[0][1] + matrix->m[0][2] * m_view[8] + m_view[6] * matrix->m[0][0];
@@ -1047,28 +1043,24 @@ void ENGINE_G12_RENDERER::ApplyTransform(const ENGINE_G12_MATRIX4 *matrix)
     m_cameraRotation[2][1] = camRot21;
     float camRot22 = matrix->m[2][1] * m_view[7] + matrix->m[2][2] * m_view[8] + matrix->m[2][0] * m_view[6];
     m_cameraRotation[2][2] = camRot22;
-    float dxView20 = deltaX * m_view[6];
-    float dzView22 = deltaZ * m_view[8];
-    float xzView2 = dxView20 + dzView22;
-    float dyView21 = deltaY * m_view[7];
-    float camPos2 = xzView2 + dyView21;
+    float camPos2 = deltaX * m_view[6] + deltaZ * m_view[8] + deltaY * m_view[7];
     m_cameraPosition[2] = camPos2;
 
-    g_clipM02 = camRot02;
-    g_clipM10 = camRot10;
-    g_clipM12 = camRot12;
-    g_clipM20 = camRot20;
-    g_clipM01 = camRot01;
-    g_clipTx = camPos0;
-    g_clipM11 = camRot11;
-    g_clipTy = camPos1;
-    g_clipM22 = camRot22;
-    g_clipM21 = camRot21;
-    g_projScaleCached = m_projScale;
-    g_screenCenterY = m_centerY;
-    g_clipTz = camPos2;
     g_clipM00 = camRot00;
+    g_clipM01 = camRot01;
+    g_clipM02 = camRot02;
+    g_clipTx = camPos0;
+    g_clipM10 = camRot10;
+    g_clipM11 = camRot11;
+    g_clipM12 = camRot12;
+    g_clipTy = camPos1;
+    g_clipM20 = camRot20;
+    g_clipM21 = camRot21;
+    g_clipM22 = camRot22;
+    g_clipTz = camPos2;
+    g_projScaleCached = m_projScale;
     g_screenCenterX = m_centerX;
+    g_screenCenterY = m_centerY;
     g_planeScaleACached = m_projTan;
     g_planeScaleBCached = m_projAspect;
 }
