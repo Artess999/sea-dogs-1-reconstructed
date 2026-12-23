@@ -386,8 +386,8 @@ public:
     int LoadCannon(long idx);
     int isFriend(long id);
     int isEnemy(long id);
-    static int __stdcall GetBortFromAngle(float angle);
-    static int __stdcall GetBortFromAngleForShip(float angle);
+    int GetBortFromAngle(float angle);
+    int GetBortFromAngleForShip(float angle);
     double GetMaximumDistance();
     double GetMaximumDistance(long bort);
     BOOL isCanFire(long bort, CVECTOR *v_src, CVECTOR *v_dst);

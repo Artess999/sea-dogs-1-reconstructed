@@ -26,13 +26,13 @@ Second pass (2026-12-19) focused on the low source-shape rows:
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.45%**, Progress **95.45%**, Implemented **100.00% (70 / 70)** |
+| `reccmp --nolib` | Accuracy **95.85%**, Progress **95.85%**, Implemented **100.00% (70 / 70)** |
 | exact rows | **62 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 8 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **212 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `CANNON_BASE` `0x100110c8` (11 slots), `Entity` `0x100110f4` (9), `CANNON` `0x10011514` (11), `CANNON_IDF` `0x10011624` (2), `CANNON_LIGHT` `0x1001162c` (1); no `CANNON_WORLD` vtable |
-| `.text` | ref `0xf18a`, accepted/analysis **`0xeeaa`**; analysis parity **`.text 0xeeaa bytes on both sides`** (`build_debug_vc6.py --target CANNON`) |
-| `.rdata` / `.data` / `.reloc` | ref `0x1aef` / `0x2ad8` / `0x1132`; accepted `0x16bf` / `0x32b8` / `0x102c`; analysis `.rdata` debug-directory shift, `.data`/`.reloc` equal accepted |
+| `.text` | ref `0xf18a`, accepted/analysis **`0xeefa`**; analysis parity **`.text 0xeefa bytes on both sides`** (`build_debug_vc6.py --target CANNON`) |
+| `.rdata` / `.data` / `.reloc` | ref `0x1aef` / `0x2ad8` / `0x1132`; accepted `0x16ef` / `0x32b8` / `0x1064`; analysis `.rdata` debug-directory shift, `.data`/`.reloc` equal accepted |
 | toolchain | VS6 **SP3** (`C2` 12.00.**8447**, `C1`/`C1XX` 12.00.8472, `CL` 12.00.8168, `LINK` 6.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **LIB-DIFF**: ref 8 entries / ours 7, ref-only `0xc1c7b` (product 12 build 7291 x2), count diffs `0x10000` 53/51, `0xa1fe8` 74/72, `0xb20ff` 7/6, `0xc1c7b` 2/0, `0x131f62` 5/3; ours has 6 module objects `0x0b/8447` (ref 7) |
 | target row | `tools/recon/targets.json` CANNON: `libs` `[]`; cflags `["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"]` (unchanged from HEAD) |
 | catalogue | `reccmp/annotations/CANNON.cpp`: 70 FUNCTION, 145 LIBRARY, 212 GLOBAL, 5 VTABLE markers; `ref_inventory --check-catalogue` reports `module bodies: 70, marked: 215`; no missing module body |
@@ -133,9 +133,11 @@ recompiled PDB) (with the existing
   `0.6200000047683716f`, `0.05000000074505806f`, `0.6000000238418579f`,
   `0.30000001192092896f`, `0.019999999552965164f`, `0.009999999776482582f`,
   `1.75f` and `2.0f`.
-- `GetBortFromAngle` and `GetBortFromAngleForShip` are `__stdcall` (`retn 4`;
-  symbols `?GetBortFromAngle@CANNON@@SGHM@Z` /
-  `?GetBortFromAngleForShip@CANNON@@SGHM@Z`) and swap sector results 1/3.
+- `GetBortFromAngle` and `GetBortFromAngleForShip` are non-static member
+  functions with the default `__thiscall` convention (`retn 4`, `this` in
+  `ecx`; symbols `?GetBortFromAngle@CANNON@@QAEHM@Z` /
+  `?GetBortFromAngleForShip@CANNON@@QAEHM@Z`); the body ignores `this` and the
+  reference call sites set `ecx=this`. They swap sector results 1/3.
   The reference catch handler logs `(void *)exceptionCode` (the caught int
   value, not its address) and rethrows `throw 0` (`__TI1H` temp); the throw
   temporary is the extra 4-byte frame slot. Both functions match the full
@@ -214,7 +216,7 @@ recompiled PDB) (with the existing
 
 Current open rows (8), `Accuracy` per row:
 
-1. `CANNON::Fire` **30.69** - frame/local layout and inline
+1. `CANNON::Fire` **40.20** - frame/local layout and inline
    `BearingRaw`/`NormalizeAngle` spill slots; every branch, event, filter
    list and state store matches.
 2. `CANNON::isEnemy` **44.04** - nested local/boolean spill slots and
@@ -225,11 +227,26 @@ Current open rows (8), `Accuracy` per row:
 4. `CANNON::ProcessMessage(unsigned char *)` **47.21** - reader cursor/local
    layout (`CANNON_MESSAGE_CURSOR` and case-14 temporaries; frame `0x2231c`
    vs ref `0x22310`); switch arms, local IDF, events and log paths match.
-5. `CANNON::isCanFire` **59.50** - `CVECTOR` copies/`BearingRaw` inline
+5. `CANNON::isCanFire` **59.82** - `CVECTOR` copies/`BearingRaw` inline
    temps/stack colouring (frame `0x8c` vs ref `0xc4`); all checks/formulas
    match.
-6. `CANNON::Execute` **63.77** - stack/local schedule and inline
-   normalization spills; all events/loops/Fire dispatch match.
+6. `CANNON::Execute` **82.10** - the body now uses the inline
+   `NormalizeAngleF` helper (matching the reference angle/fullCycles compiler
+   temps), direct `m_ship->m_crewCount` / `m_ship->m_minCrew` expressions,
+   the shared outer `i` / `item` counters and shared `dx` / `dz`, the
+   cameraUsable-scope local set with hash-bucket-ordered semantic names, the
+   reference `CVECTOR` stores (`aimPoint`, `zeroVector`, `shooterPos`,
+   `muzzlePoint`), and the non-static `GetBortFromAngle` call (`ecx=this`).
+   All events, loops, comparisons, stores and Fire dispatch match. The
+   remaining diff is two compiler/source-shape residues: (a) the reference
+   frame has an unaccessed 4-byte local slot at `-0x24` between `item` and
+   `ammo`, so the reference frame is `0xf0` versus our `0xec`; reserving it
+   would require an unused dummy local (forbidden, same class as LoadCannon /
+   CalculateAllSkills), and it shifts every later stack operand by 4; (b) on
+   the fort-shot hit path the reference keeps the `hit` value cached in `esi`
+   (`mov esi,1; mov [hit],esi`, then pushes `esi` to `Send_Message`) while our
+   clean source stores the immediate and reloads `esi` before the call (same
+   CFG, one-byte size tie and branch offsets).
 7. `CANNON::CalculateAllSkills` **92.49** - REA IDA (`ref/rea/ida/CANNON/asm/10004B40.asm`,
     0x10004b40, 0x245 bytes) confirms the complete body, both catch funclets
     and every statement/formula/clamp; the canonical name is also the log
@@ -294,8 +311,9 @@ contains only library `0x1000d815`, and `rtti_unmarked` is empty.
 `CANNON_data.h` (module strings/months), `a_idf.cpp` (`KEY_TABLE`,
 `CANNON_IDF`, `CANNON_LIGHT`, `CANNON_SHIP`, `CANNON_BASE`), `b_world.cpp`
 (`CANNON_WORLD` + loaders), `c_cannon.cpp` (`CreateEntity`, `CANNON::Init`,
-`ProcessMessage`, `Realize`), `d_actions.cpp` (angle/bort/cannon/target/
-skill helpers + `AddLight`), `e_fire.cpp` (`FireSingleCannon`, `Fire`).
+`ProcessMessage`, `Realize`, `Execute`, inline `NormalizeAngleF` copy),
+`d_actions.cpp` (angle/bort/cannon/target/skill helpers + `AddLight`),
+`e_fire.cpp` (`FireSingleCannon`, `Fire`).
 `tools/recon/targets.json` is unchanged from HEAD (CANNON row uses
 `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`); `/GX` was tested and lowered Accuracy
 from ~82% to ~71.6% while changing destructor/vtable shape, so the build
