@@ -37,7 +37,7 @@ KeyControlsWindow::~KeyControlsWindow()
 }
 
 // ref 0x10001DD0 (slot 0)
-int KeyControlsWindow::Create()
+void KeyControlsWindow::Create()
 {
     m_ui2d = new Menu2D(g_vapi, 0);
     g_keyTable = VAPI_SEND_MESSAGE_OF(g_vapiDispatch)(g_vapiDispatch, 0xBD4, 5, 0, 0);
@@ -88,7 +88,7 @@ int KeyControlsWindow::Create()
         ++title;
     }
 
-    return BuildControls();
+    BuildControls();
 }
 
 // ref 0x10002050

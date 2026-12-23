@@ -42,7 +42,7 @@ public:
     SaveGameWindow();   // 0x1000A700
     ~SaveGameWindow();  // 0x1000A750
 
-    virtual int Create();                       // slot 0  0x1000A7B0
+    virtual void Create();                      // slot 0  0x1000A7B0
     virtual void Show();                        // slot 1  0x1000B0B0
     virtual int Update();                       // slot 4  0x1000B100
     virtual int MouseMove(int delta);           // slot 5  0x1000B1B0

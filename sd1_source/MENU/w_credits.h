@@ -38,7 +38,7 @@ public:
     CreditsWindow();   // 0x10001020
     ~CreditsWindow();  // 0x10001090
 
-    virtual int Create();                       // slot 0  0x100010C0
+    virtual void Create();                      // slot 0  0x100010C0
     virtual void Show();                        // slot 1  0x10001430
     virtual int Update();                       // slot 4  0x100014A0
     virtual int MouseMove(int delta);           // slot 5  0x10001500

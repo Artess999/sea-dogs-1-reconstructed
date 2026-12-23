@@ -43,7 +43,7 @@ SaveGameWindow::~SaveGameWindow()
 }
 
 // ref 0x1000A7B0 (slot 0)
-int SaveGameWindow::Create()
+void SaveGameWindow::Create()
 {
     char Buffer[256];
 
@@ -88,14 +88,14 @@ int SaveGameWindow::Create()
 
     int i = 0;
     MENU_UI_SLOT *title = &m_titles[0];
-    do
+    while (i < 0x40)
     {
         sprintf(Buffer, g_strTitleD_6, i);
         if (!ParseTextFormatSlot(g_strSaveGame_24, Buffer, m_backgroundSurface, title))
             break;
         ++i;
         ++title;
-    } while (i < 0x40);
+    }
 
     m_count = 0;
     LoadLayoutRect(g_strSaveGame_25, g_strRamka_4, -1, 0, 0, m_backgroundSurface, 0);
@@ -118,7 +118,6 @@ int SaveGameWindow::Create()
     g_menuPath->GetText(m_overNameText);
     strcpy(m_overwriteText, g_strSaveTOverwrite);
     g_menuPath->GetText(m_overwriteText);
-    return 0;
 }
 
 // ref 0x1000AC90

@@ -35,7 +35,7 @@ public:
         m_refresh = 1;
     }
 
-    virtual int Create() = 0;                       // slot 0
+    virtual void Create() = 0;                      // slot 0
     virtual void Show() = 0;                        // slot 1
     virtual int Activate();                         // slot 2
     virtual int AlwaysOne();                        // slot 3

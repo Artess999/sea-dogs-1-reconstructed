@@ -23,7 +23,7 @@ public:
     LoadGameWindow();   // 0x100034E0
     ~LoadGameWindow();  // 0x10003530
 
-    virtual int Create();                       // slot 0  0x10003560
+    virtual void Create();                      // slot 0  0x10003560
     virtual void Show();                        // slot 1  0x10003C40
     virtual int Update();                       // slot 4  0x10003C90
     virtual int MouseMove(int delta);           // slot 5  0x10003D40

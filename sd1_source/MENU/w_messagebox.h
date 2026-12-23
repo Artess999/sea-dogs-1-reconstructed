@@ -16,7 +16,7 @@ public:
     MessageBoxWindow();   // 0x10008190
     ~MessageBoxWindow();  // 0x100081E0
 
-    virtual int Create();                                                     // slot 0  0x10008220
+    virtual void Create();                                                    // slot 0  0x10008220
     virtual void Show();                                                      // slot 1  0x10008410
     virtual int Update();                                                     // slot 4  0x10008470
     virtual int MouseMove(int delta);                                         // slot 5  0x10008500

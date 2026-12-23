@@ -55,7 +55,7 @@ CreditsWindow::~CreditsWindow()
 }
 
 // ref 0x100010C0 (slot 0)
-int CreditsWindow::Create()
+void CreditsWindow::Create()
 {
     m_ui2d = new Menu2D(g_vapi, 0);
     m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey(g_strCredits, g_strBackground), g_pathPrefix);
@@ -125,8 +125,8 @@ int CreditsWindow::Create()
     }
 
     m_scrollPos = (float)(m_viewRect.bottom - m_viewRect.top + 10);
-    return CreateLayoutButton(g_strCredits_8, g_strLbExit, m_backgroundSurface, 0, 0, 15,
-                              (int)CreditsWindowButtonNotify, (int)this, &m_buttonSlots[0], m_ui2d);
+    CreateLayoutButton(g_strCredits_8, g_strLbExit, m_backgroundSurface, 0, 0, 15, (int)CreditsWindowButtonNotify,
+                       (int)this, &m_buttonSlots[0], m_ui2d);
 }
 
 // ref 0x10001430 (slot 1)

@@ -12,7 +12,7 @@ public:
     MainMenuWindow();   // 0x10004D30
     ~MainMenuWindow();  // 0x10004D70
 
-    virtual int Create();                       // slot 0  0x10004DA0
+    virtual void Create();                      // slot 0  0x10004DA0
     virtual void Show();                        // slot 1  0x10005050
     virtual int Update();                       // slot 4  0x100050E0
     virtual int Input(int msg, int wParam, int lParam);  // slot 6  0x100051B0

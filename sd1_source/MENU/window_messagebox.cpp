@@ -39,7 +39,7 @@ MessageBoxWindow::~MessageBoxWindow()
 }
 
 // ref 0x10008220 (slot 0)
-int MessageBoxWindow::Create()
+void MessageBoxWindow::Create()
 {
     m_ui2d = new Menu2D(g_vapi, 0);
     m_backgroundImage = LoadImageUncached(g_menuPath->GetKey(g_strMessageBox, g_strBackground_5), g_pathPrefix);
@@ -61,10 +61,9 @@ int MessageBoxWindow::Create()
                        m_ui2d);
     CreateLayoutButton(g_strMessageBox_7, g_strLbCancel, -1, 3, 0, 15, (int)MessageBoxButtonNotify, (int)this,
                        &m_slots[3], m_ui2d);
-    int result = CreateLayoutButton(g_strMessageBox_8, g_strLbRetry, -1, 4, 0, 15, (int)MessageBoxButtonNotify,
-                                    (int)this, &m_slots[4], m_ui2d);
+    CreateLayoutButton(g_strMessageBox_8, g_strLbRetry, -1, 4, 0, 15, (int)MessageBoxButtonNotify, (int)this,
+                       &m_slots[4], m_ui2d);
     m_buttonCount = 0;
-    return result;
 }
 
 // ref 0x10008410 (slot 1)

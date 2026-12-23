@@ -15,7 +15,7 @@
 // FUNCTION: MENU 0x10001090 SYMBOL
 // ??1CreditsWindow@@QAE@XZ
 // FUNCTION: MENU 0x100010c0 SYMBOL
-// ?Create@CreditsWindow@@UAEHXZ
+// ?Create@CreditsWindow@@UAEXXZ
 // FUNCTION: MENU 0x10001430 SYMBOL
 // ?Show@CreditsWindow@@UAEXXZ
 // FUNCTION: MENU 0x10001490 SYMBOL
@@ -51,7 +51,7 @@
 // FUNCTION: MENU 0x10001da0 SYMBOL
 // ??1KeyControlsWindow@@QAE@XZ
 // FUNCTION: MENU 0x10001dd0 SYMBOL
-// ?Create@KeyControlsWindow@@UAEHXZ
+// ?Create@KeyControlsWindow@@UAEXXZ
 // FUNCTION: MENU 0x10002050 SYMBOL
 // ?BuildControls@KeyControlsWindow@@QAEHXZ
 // FUNCTION: MENU 0x10002380 SYMBOL
@@ -81,7 +81,7 @@
 // FUNCTION: MENU 0x10003530 SYMBOL
 // ??1LoadGameWindow@@QAE@XZ
 // FUNCTION: MENU 0x10003560 SYMBOL
-// ?Create@LoadGameWindow@@UAEHXZ
+// ?Create@LoadGameWindow@@UAEXXZ
 // FUNCTION: MENU 0x100039a0 SYMBOL
 // ?RefreshFiles@LoadGameWindow@@QAEHXZ
 // FUNCTION: MENU 0x10003c40 SYMBOL
@@ -111,7 +111,7 @@
 // FUNCTION: MENU 0x10004d70 SYMBOL
 // ??1MainMenuWindow@@QAE@XZ
 // FUNCTION: MENU 0x10004da0 SYMBOL
-// ?Create@MainMenuWindow@@UAEHXZ
+// ?Create@MainMenuWindow@@UAEXXZ
 // FUNCTION: MENU 0x10005050 SYMBOL
 // ?Show@MainMenuWindow@@UAEXXZ
 // FUNCTION: MENU 0x100050e0 SYMBOL
@@ -183,7 +183,7 @@
 // FUNCTION: MENU 0x100081e0 SYMBOL
 // ??1MessageBoxWindow@@QAE@XZ
 // FUNCTION: MENU 0x10008220 SYMBOL
-// ?Create@MessageBoxWindow@@UAEHXZ
+// ?Create@MessageBoxWindow@@UAEXXZ
 // FUNCTION: MENU 0x10008410 SYMBOL
 // ?Show@MessageBoxWindow@@UAEXXZ
 // FUNCTION: MENU 0x10008470 SYMBOL
@@ -203,7 +203,7 @@
 // FUNCTION: MENU 0x10008dd0 SYMBOL
 // ??1OptionsWindow@@QAE@XZ
 // FUNCTION: MENU 0x10008e00 SYMBOL
-// ?Create@OptionsWindow@@UAEHXZ
+// ?Create@OptionsWindow@@UAEXXZ
 // FUNCTION: MENU 0x100099f0 SYMBOL
 // ?Show@OptionsWindow@@UAEXXZ
 // FUNCTION: MENU 0x10009ae0 SYMBOL
@@ -227,7 +227,7 @@
 // FUNCTION: MENU 0x1000a750 SYMBOL
 // ??1SaveGameWindow@@QAE@XZ
 // FUNCTION: MENU 0x1000a7b0 SYMBOL
-// ?Create@SaveGameWindow@@UAEHXZ
+// ?Create@SaveGameWindow@@UAEXXZ
 // FUNCTION: MENU 0x1000ac90 SYMBOL
 // ?RefreshFileList@SaveGameWindow@@QAEHXZ
 // FUNCTION: MENU 0x1000b0b0 SYMBOL

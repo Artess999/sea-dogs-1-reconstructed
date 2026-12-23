@@ -50,7 +50,7 @@ public:
     OptionsWindow();   // 0x10008C90
     ~OptionsWindow();  // 0x10008DD0
 
-    virtual int Create();                       // slot 0  0x10008E00
+    virtual void Create();                      // slot 0  0x10008E00
     virtual void Show();                        // slot 1  0x100099F0
     virtual int Update();                       // slot 4  0x10009AE0
     virtual int MouseMove(int delta);           // slot 5  0x10009B40

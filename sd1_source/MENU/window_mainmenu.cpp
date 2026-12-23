@@ -60,7 +60,7 @@ MainMenuWindow::~MainMenuWindow()
 }
 
 // ref 0x10004DA0 (slot 0)
-int MainMenuWindow::Create()
+void MainMenuWindow::Create()
 {
     m_ui2d = new Menu2D(g_vapi, 0);
     m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey(g_strMainMenu, g_strBackground_4), g_pathPrefix);
@@ -105,9 +105,8 @@ int MainMenuWindow::Create()
                        (int)this, &m_buttonSlots[6], m_ui2d);
 
     g_menuPath->ReadKey(g_strMainMenu_11, g_strExitConfirmKey, m_exitText);
-    const char *result = g_menuPath->GetKeyCopy(g_strMainMenu_12, g_strTNewGame, m_newGameText);
+    g_menuPath->GetKeyCopy(g_strMainMenu_12, g_strTNewGame, m_newGameText);
     m_currentButton = 0;
-    return (int)result;
 }
 
 // ref 0x10005050 (slot 1)

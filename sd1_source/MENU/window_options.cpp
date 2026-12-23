@@ -68,7 +68,7 @@ OptionsWindow::~OptionsWindow()
 }
 
 // ref 0x10008E00 (slot 0)
-int OptionsWindow::Create()
+void OptionsWindow::Create()
 {
     m_ui2d = new Menu2D(g_vapi, 0);
     m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey(g_strOptions, g_strBackground_6), g_pathPrefix);
@@ -272,7 +272,7 @@ int OptionsWindow::Create()
             ((MenuButton *)m_slots[60 + i].m_widget)->SetText(g_strChange_10);
         }
     }
-    return (int)g_menuPath->GetKeyCopy(g_strOptions_31, g_strTApply, m_applyText);
+    g_menuPath->GetKeyCopy(g_strOptions_31, g_strTApply, m_applyText);
 }
 
 // ref 0x100099F0 (slot 1)

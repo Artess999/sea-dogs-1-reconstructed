@@ -38,7 +38,7 @@ LoadGameWindow::~LoadGameWindow()
 }
 
 // ref 0x10003560 (slot 0)
-int LoadGameWindow::Create()
+void LoadGameWindow::Create()
 {
     m_ui2d = new Menu2D(g_vapi, 0);
     m_backgroundSurface = LoadImageUncached(g_menuPath->GetKey(g_strLoadGame, g_strBackground_3), g_pathPrefix);
@@ -104,7 +104,6 @@ int LoadGameWindow::Create()
 
     strcpy(m_deleteFormat, g_strSaveTDelete);
     g_menuPath->GetText(m_deleteFormat);
-    return 0;
 }
 
 // ref 0x100039A0
