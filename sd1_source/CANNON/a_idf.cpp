@@ -1,6 +1,6 @@
 #include <windows.h>
 #include "engine_views.h"
-#include "vec3.h"
+#include "cvector.h"
 #include <stdlib.h>
 #include <string.h>
 #include "CANNON.h"
@@ -211,7 +211,7 @@ void CANNON_LIGHT::Launch(float x, float y, float z, float vx, float vy, float v
         m_node = (RENDER_NODE *)m_service->GetLight((dword)m_handle);
         m_node->kind = 2;
         m_velocity.x = vx * 0.001f;
-        VEC3 color;
+        CVECTOR color;
         color.x = 1.0f;
         color.y = 0.7f;
         color.z = 0.5f;
@@ -219,7 +219,7 @@ void CANNON_LIGHT::Launch(float x, float y, float z, float vx, float vy, float v
         m_velocity.y = vy * 0.001f;
         m_node->m_scale = 0.1f;
         m_node->m_exponent = 2.0f;
-        VEC3 pos;
+        CVECTOR pos;
         pos.x = x;
         pos.y = y;
         pos.z = z;
@@ -243,7 +243,7 @@ void CANNON_LIGHT::Update(dword delta)
     RENDER_NODE *node = m_node;
     if (node)
     {
-        VEC3 velocity = m_velocity;
+        CVECTOR velocity = m_velocity;
         float step = (float)delta;
         velocity.x = velocity.x * step;
         velocity.y = velocity.y * step;

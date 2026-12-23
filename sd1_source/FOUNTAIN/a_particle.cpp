@@ -10,7 +10,7 @@ void FOUNTAIN_PARTICLE::Setup(float positionX, float positionY, int particleType
     {
         speedScale = coordinator->GetFloat(3);
         fadeCap = (float)coordinator->GetInt(0) * 0.0039215689f;
-        coordinator->GetVec3(2, (VEC3 *)&colour);
+        coordinator->GetVec3(2, (CVECTOR *)&colour);
 
         float scale = coordinator->GetFloat(2);
         VEC3_UNION *color = &colour;

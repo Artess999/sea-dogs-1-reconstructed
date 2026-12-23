@@ -95,11 +95,15 @@ recompiled PDB) (with the existing
   `0xC4`), skills `+0x31EC0` (32 x `0xCC`), default string `+0x33844`;
   `sizeof(CANNON)` is `0x45D64`.
 - `CANNON_LIGHT` is `0x30` bytes: `m_04/m_08/m_0C` at `+0x04/+0x08/+0x0C`,
-  `VEC3 m_velocity` (`+0x10`..`+0x1B`), `m_handle` `+0x1C`, `m_timer`
+  `CVECTOR m_velocity` (`+0x10`..`+0x1B`), `m_handle` `+0x1C`, `m_timer`
   `+0x20`, `m_node` `+0x24`, `SERVICE *m_service` `+0x28`, `m_angle` `+0x2C`.
-  `Launch` uses local `VEC3 color`/`pos` copies and `Update` copies
+  `Launch` uses local `CVECTOR color`/`pos` copies and `Update` copies
   `m_velocity` into a local vector before scaling, matching the reference
   `FORT_CANNON_GUN` family shapes.
+- All vector fields, parameters and locals use the original common `CVECTOR`
+  type (`COMMON_H/cvector.h`); the legacy `VEC3`/`VEC3_UNION` aliases are no
+  longer referenced by this module. `CANNON::AddCannon`/`isCanFire` carry
+  `UCVECTOR` in the recompiled PDB and catalogue symbols.
 - `KEY_TABLE` entries are `0x14` bytes at `+0x104`: `key` at `+0x0C`,
   `desc` at `+0x10`; `Find` matches `unk_00 == a && (key == b || desc == b)`
   over 96 entries.
@@ -202,7 +206,7 @@ Current open rows (13), `Accuracy` per row:
 4. `CANNON::ProcessMessage(unsigned char *)` **47.21** - reader cursor/local
    layout (`CANNON_MESSAGE_CURSOR` and case-14 temporaries; frame `0x2231c`
    vs ref `0x22310`); switch arms, local IDF, events and log paths match.
-5. `CANNON::isCanFire` **59.50** - `VEC3` copies/`BearingRaw` inline
+5. `CANNON::isCanFire` **59.50** - `CVECTOR` copies/`BearingRaw` inline
    temps/stack colouring (frame `0x8c` vs ref `0xc4`); all checks/formulas
    match.
 6. `CANNON::Execute` **63.77** - stack/local schedule and inline

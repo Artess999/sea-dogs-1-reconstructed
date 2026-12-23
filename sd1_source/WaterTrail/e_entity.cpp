@@ -120,7 +120,7 @@ long WATER_TRAIL::Realize(dword delta, long viewIndex)
     {
         (void)m_coordinator->GetFloat(3);
         m_coordinator->GetInt(0);
-        m_coordinator->GetVec3(2, (VEC3 *)color);
+        m_coordinator->GetVec3(2, (CVECTOR *)color);
         float colorScale = m_coordinator->GetFloat(2) * 255.0f;
         color[0] = colorScale * color[0];
         color[1] = colorScale * color[1];

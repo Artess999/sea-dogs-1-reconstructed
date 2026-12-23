@@ -834,7 +834,7 @@ dword NAVIGATOR::Execute(dword delta)
                     if (m_map.m_coordinator->GetInt(11) & 4)
                     {
                         float vec[3];
-                        m_map.m_coordinator->GetVec3(3, (VEC3 *)vec);
+                        m_map.m_coordinator->GetVec3(3, (CVECTOR *)vec);
                         float dz = vec[2] - cur->m_value[2];
                         float dx = vec[0] - cur->m_value[0];
                         float dist = dz * dz + dx * dx;

@@ -4,7 +4,7 @@
 #include <windows.h>
 #include "d_types.h"
 #include "entity.h"
-#include "vec3.h"
+#include "cvector.h"
 
 // Full SEA entity view (15 slots), matching sea.dll SEA : SEA_BASE.
 // Slots 0..8 are Entity, 9 SetValue, 10 SetAllValues, 11 WaveHeight,
@@ -30,9 +30,9 @@ public:
 // slots 0..8 are Entity, 9 GetValue, 10 SetValue, 11 GetFloat, 12 SetFloat,
 // 13 GetInt, 14 SetInt, 15 GetVec3, 16 SetVec3, 17 GetData.
 // GetInt returns dword to match COORDINATOR::GetInt and BALLISTIC_COORD's
-// unsigned shifts.  GetVec3/SetVec3 use VEC3 to keep the current module
+// unsigned shifts.  GetVec3/SetVec3 use CVECTOR to keep the current module
 // callers compiling; the coordinator owner header uses the layout-identical
-// VEC3_UNION.
+// CVECTOR.
 class COORDINATOR_API : public Entity
 {
 public:
@@ -42,8 +42,8 @@ public:
     virtual dword SetFloat(int index, float value);             // slot 12 +0x30
     virtual dword GetInt(int index);                            // slot 13 +0x34
     virtual dword SetInt(int index, dword value);               // slot 14 +0x38
-    virtual dword GetVec3(int index, VEC3 *out);                // slot 15 +0x3C
-    virtual dword SetVec3(int index, const VEC3 *in);           // slot 16 +0x40
+    virtual dword GetVec3(int index, CVECTOR *out);             // slot 15 +0x3C
+    virtual dword SetVec3(int index, const CVECTOR *in);        // slot 16 +0x40
     virtual dword *GetData();                                   // slot 17 +0x44
 };
 
@@ -52,21 +52,21 @@ struct RENDER_NODE
 {
     byte unk_00[0x08];
     dword kind;
-    VEC3 pos;
+    CVECTOR pos;
     byte unk_18[0x0C];
-    VEC3 color;
+    CVECTOR color;
     float m_scale;
     float m_exponent;
 };
 
-// Render node variant using the union VEC3 layout.
+// Render node variant using the union CVECTOR layout.
 struct RENDER_NODE_UNION
 {
     char pad0[0x08];
     dword m_kind;
-    VEC3_UNION pos;
+    CVECTOR pos;
     char pad1[0x0C];
-    VEC3_UNION colour;
+    CVECTOR colour;
     float m_scale;
     float m_exponent;
 };

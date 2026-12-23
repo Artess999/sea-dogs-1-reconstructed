@@ -54,7 +54,7 @@ dword TORNADO::Init(void *api)
     m_accumMs = 0;
 
     float pos[3];
-    m_coordinator->GetVec3(3, (VEC3 *)pos);
+    m_coordinator->GetVec3(3, (CVECTOR *)pos);
     m_value[0] = pos[0];
     m_value[1] = pos[1];
     m_value[2] = pos[2];
@@ -78,7 +78,7 @@ dword TORNADO::ProcessMessage(LPBYTE pData)
     if (((MESSAGE_CURSOR *)pData)->head.type == 0x0E)
     {
         float pos[3];
-        m_coordinator->GetVec3(4, (VEC3 *)pos);
+        m_coordinator->GetVec3(4, (CVECTOR *)pos);
         TORNADO_SMOKE *smoke = m_smoke;
         smoke->m_ringPhase = pos[0];
         smoke->m_radialPhase = pos[1];
@@ -136,8 +136,8 @@ dword TORNADO::Execute(dword delta)
     float coordY = m_value[1];
     float coordZ = m_value[2];
     float pos[3] = {coordX, coordY, coordZ};
-    m_coordinator->SetVec3(3, (const VEC3 *)pos);
-    m_coordinator->SetVec3(4, (const VEC3 *)pos);
+    m_coordinator->SetVec3(3, (const CVECTOR *)pos);
+    m_coordinator->SetVec3(4, (const CVECTOR *)pos);
 
     return 0;
 }

@@ -1350,7 +1350,7 @@ int NAVIGATOR::UpdateGame(float angleParam, int, int)
         spawnPos.x = (float)(cos(spawnAngle) * spawnDistance + pos.x);
         spawnPos.y = 0.0f;
         spawnPos.z = (float)(sin(spawnAngle) * spawnDistance + pos.z);
-        m_map.m_coordinator->SetVec3(3, &spawnPos);
+        m_map.m_coordinator->SetVec3(3, (const CVECTOR *)&spawnPos);
         dword coordinatorFlags = m_map.m_coordinator->GetInt(11);
         coordinatorFlags |= 4;
         m_map.m_coordinator->SetInt(11, coordinatorFlags);

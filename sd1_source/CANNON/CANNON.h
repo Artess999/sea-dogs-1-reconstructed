@@ -5,7 +5,7 @@
 #include "d_types.h"
 #include "engine_views.h"
 #include "game_data.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "idf.h"
 #include "entity.h"
 #include "message.h"
@@ -127,7 +127,7 @@ public:
     float m_posX;         // +0x04
     float m_posY;         // +0x08
     float m_posZ;         // +0x0C
-    VEC3 m_velocity;      // +0x10 .. +0x1B
+    CVECTOR m_velocity;   // +0x10 .. +0x1B
     long m_handle;        // +0x1C
     int m_timer;          // +0x20
     RENDER_NODE *m_node;  // +0x24
@@ -250,8 +250,8 @@ struct CANNON_FORT_SHOT
 // One gun record (0x2C bytes) at CANNON + 0x33E74.
 struct CANNON_GUN
 {
-    VEC3 m_localPosition;  // +0x00 .. +0x0B
-    VEC3 m_localRotation;  // +0x0C .. +0x17
+    CVECTOR m_localPosition;  // +0x00 .. +0x0B
+    CVECTOR m_localRotation;  // +0x0C .. +0x17
     int unk_18;            // +0x18
     int m_active;  // +0x1C
     int m_bort;    // +0x20
@@ -262,7 +262,7 @@ struct CANNON_GUN
 // One bort slot (0x38 bytes) at CANNON + 0x33D50.
 struct CANNON_BORT
 {
-    VEC3 aim;    // +0x00 .. +0x0B
+    CVECTOR aim;             // +0x00 .. +0x0B
     float m_pitch;           // +0x0C
     float m_yaw;             // +0x10
     float m_roll;            // +0x14
@@ -297,9 +297,9 @@ struct CANNON_MESSAGE_0E
     MESSAGE_HEAD head;  // +0x00 .. +0x0F
     dword pad_10;       // +0x10
     dword pad_14;       // +0x14
-    VEC3 localPosition;  // +0x18 .. +0x23
+    CVECTOR localPosition;  // +0x18 .. +0x23
     dword direction;    // +0x24
-    VEC3 localRotation;  // +0x28 .. +0x33
+    CVECTOR localRotation;  // +0x28 .. +0x33
     int weaponType;      // +0x34
     float dispersion;    // +0x38
     float reloadTime;    // +0x3C
@@ -312,7 +312,7 @@ union CANNON_MESSAGE_CURSOR
     dword *words;
     float *floats;
     char *chars;
-    VEC3 *vecs;
+    CVECTOR *vecs;
 };
 
 // Plane engagement record returned by event 2300.
@@ -335,9 +335,9 @@ struct CANNON_PAYLOAD_0E
 {
     dword unk_00;        // +0x00 (= message +0x10)
     dword unk_04;        // +0x04 (= message +0x14)
-    VEC3 localPosition;  // +0x08 (= message +0x18)
+    CVECTOR localPosition;  // +0x08 (= message +0x18)
     dword direction;  // +0x14 (= message +0x24)
-    VEC3 localRotation;  // +0x18 (= message +0x28)
+    CVECTOR localRotation;  // +0x18 (= message +0x28)
     int weaponType;      // +0x24 (= message +0x34)
     float dispersion;    // +0x28 (= message +0x38)
     float reloadTime;    // +0x2C (= message +0x3C)
@@ -436,7 +436,7 @@ public:
     void FireSingleCannon(long idx);
     int AcceptStateChanges();
     void LoadWeaponTypes();
-    dword AddCannon(VEC3 v1, VEC3 v2, long direction, long wtype, float dispers, float rtime);
+    dword AddCannon(CVECTOR v1, CVECTOR v2, long direction, long wtype, float dispers, float rtime);
     int Add_Object(long id);
     int Del_Object(long id);
     void UnloadCannons();
@@ -447,7 +447,7 @@ public:
     static int __stdcall GetBortFromAngleForShip(float angle);
     double GetMaximumDistance();
     double GetMaximumDistance(long bort);
-    BOOL isCanFire(long bort, VEC3 *v_src, VEC3 *v_dst);
+    BOOL isCanFire(long bort, CVECTOR *v_src, CVECTOR *v_dst);
     void CalculateAllSkills();
     void Fire();
     void AddLight(float x, float y, float z, float vx, float vy, float vz, float angle);

@@ -875,8 +875,8 @@ dword SAIL::Execute(dword delta)
         m_lastCoordinatorState = coordinatorState;
         float colorVec[3];
         float auxColor[3];
-        m_coordinator->GetVec3(2, (VEC3 *)colorVec);
-        m_coordinator->GetVec3(0, (VEC3 *)auxColor);
+        m_coordinator->GetVec3(2, (CVECTOR *)colorVec);
+        m_coordinator->GetVec3(0, (CVECTOR *)auxColor);
         colorVec[0] *= 0.5f;
         colorVec[1] *= 0.5f;
         colorVec[2] *= 0.5f;
@@ -886,7 +886,7 @@ dword SAIL::Execute(dword delta)
         colorVec[0] += auxColor[0];
         colorVec[1] += auxColor[1];
         colorVec[2] += auxColor[2];
-        m_coordinator->GetVec3(1, (VEC3 *)auxColor);
+        m_coordinator->GetVec3(1, (CVECTOR *)auxColor);
         float colorGain = m_coordinator->GetFloat(2);
         float colorBias = (colorVec[2] * 0.2f + colorVec[1] * 0.5f + colorVec[0] * 0.3f) * 0.1f;
         colorVec[0] = colorVec[0] * colorGain;

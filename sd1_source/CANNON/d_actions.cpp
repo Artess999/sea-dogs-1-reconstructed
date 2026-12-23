@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "vec3.h"
+#include "cvector.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -212,7 +212,7 @@ void CANNON::LoadWeaponTypes()
     }
 }
 
-dword CANNON::AddCannon(VEC3 v1, VEC3 v2, long direction, long wtype, float dispers, float rtime)
+dword CANNON::AddCannon(CVECTOR v1, CVECTOR v2, long direction, long wtype, float dispers, float rtime)
 {
     try
     {
@@ -581,7 +581,7 @@ double CANNON::GetMaximumDistance()
         float shotRange = m_fireRangeMod * m_borts[1].m_fireRange;
         float cosineX = (float)cos(-angle);
         float sineValue = (float)sin(-angle);
-        VEC3 muzzleLocation = m_guns[GetFirstCannonIdxFromBort(1)].m_localPosition;
+        CVECTOR muzzleLocation = m_guns[GetFirstCannonIdxFromBort(1)].m_localPosition;
         float gravityAccel = -4.9f;
         float gunHeight = muzzleLocation.x * m_matrix[1] + muzzleLocation.y * m_matrix[5]
                           + muzzleLocation.z * m_matrix[9] + m_matrix[13];
@@ -612,7 +612,7 @@ double CANNON::GetMaximumDistance(long bort)
         float shotRange = m_borts[bort].m_fireRange * m_fireRangeMod;
         float cosineX = (float)cos(-elevationAngle);
         float sineValue = (float)sin(-elevationAngle);
-        VEC3 muzzleLocation = m_guns[GetFirstCannonIdxFromBort(bort)].m_localPosition;
+        CVECTOR muzzleLocation = m_guns[GetFirstCannonIdxFromBort(bort)].m_localPosition;
         float gravityAccel = -4.9f;
         float gunHeight = muzzleLocation.x * m_matrix[1] + muzzleLocation.y * m_matrix[5]
                           + muzzleLocation.z * m_matrix[9] + m_matrix[13];
@@ -635,12 +635,12 @@ double CANNON::GetMaximumDistance(long bort)
     }
 }
 
-BOOL CANNON::isCanFire(long bort, VEC3 *v_src, VEC3 *v_dst)
+BOOL CANNON::isCanFire(long bort, CVECTOR *v_src, CVECTOR *v_dst)
 {
     try
     {
-        VEC3 sourceAnchor = *v_src;
-        VEC3 endPoint = *v_dst;
+        CVECTOR sourceAnchor = *v_src;
+        CVECTOR endPoint = *v_dst;
         CANNON_ENTITY *ship = (CANNON_ENTITY *)m_api->GetEntity((dword)m_ship->m_entityId);
         if (!ship)
             return 0;
@@ -655,7 +655,7 @@ BOOL CANNON::isCanFire(long bort, VEC3 *v_src, VEC3 *v_dst)
         if (distanceSpan == 0.0f)
             return 0;
         int barrelIndex = GetFirstCannonIdxFromBort(bort);
-        VEC3 muzzleLocation = m_guns[barrelIndex].m_localPosition;
+        CVECTOR muzzleLocation = m_guns[barrelIndex].m_localPosition;
         float gunLevel = muzzleLocation.z * m_matrix[9] + muzzleLocation.y * m_matrix[5]
                          + muzzleLocation.x * m_matrix[1] + m_matrix[13];
         float targetY = endPoint.y;

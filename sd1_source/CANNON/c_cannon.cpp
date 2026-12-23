@@ -1,7 +1,7 @@
 #include <windows.h>
 #include "engine_views.h"
 #include "log.h"
-#include "vec3.h"
+#include "cvector.h"
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
@@ -137,8 +137,8 @@ dword CANNON::ProcessMessage(LPBYTE pMData)
         cursor.words += 4;
         dword msgWord;
         dword reservedWord;
-        VEC3 shotPosition;
-        VEC3 aimDirection;
+        CVECTOR shotPosition;
+        CVECTOR aimDirection;
         long direction;
         long cannonType;
         float dispersion;

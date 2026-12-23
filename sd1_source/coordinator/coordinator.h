@@ -2,7 +2,7 @@
 #define _COORDINATOR_H_
 
 #include "d_types.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -24,7 +24,7 @@ struct COORDINATOR_STATE
     void *m_palette;    // +0x04 palette bytes
     float unk_08;       // +0x08
     float unk_0C;       // +0x0C
-    VEC3_UNION unk_10;  // +0x10
+    CVECTOR unk_10;     // +0x10
     dword unk_1C;       // +0x1C
 };
 
@@ -53,8 +53,8 @@ public:
     virtual dword SetFloat(int index, float value);
     virtual dword GetInt(int index);
     virtual dword SetInt(int index, dword value);
-    virtual dword GetVec3(int index, VEC3_UNION *out);
-    virtual dword SetVec3(int index, const VEC3_UNION *in);
+    virtual dword GetVec3(int index, CVECTOR *out);
+    virtual dword SetVec3(int index, const CVECTOR *in);
     virtual dword *GetData();
 
     void UpdateWeather();
@@ -69,7 +69,7 @@ public:
     SERVICE *m_service;              // +0x08C
     dword m_ints[32];                // +0x090 .. +0x10F
     COORDINATOR_FLOAT m_floats[32];  // +0x110 .. +0x18F
-    VEC3_UNION m_vecs[32];           // +0x190 .. +0x30F
+    CVECTOR m_vecs[32];              // +0x190 .. +0x30F
     byte *m_texbuf;                  // +0x310
     long m_nodeHandle;               // +0x314 node handle
     long m_rainHandle;               // +0x318 rain entity

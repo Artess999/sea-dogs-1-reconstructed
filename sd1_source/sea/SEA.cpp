@@ -360,7 +360,7 @@ dword SEA::Execute(dword delta)
         m_skySpecular =
             SEA_VEC3((float)(skySpecular >> 16), (float)((skySpecular >> 8) & 0xFF), (float)(skySpecular & 0xFF));
 
-        coordinator->GetVec3(0, (VEC3 *)m_directColor.v);
+        coordinator->GetVec3(0, (CVECTOR *)m_directColor.v);
 
         int frequency = coordinator->GetInt(3);
         if (m_seaFrequency != (dword)frequency)
@@ -408,7 +408,7 @@ dword SEA::Execute(dword delta)
         }
 
         SEA_VEC3 sunDir;
-        coordinator->GetVec3(1, (VEC3 *)sunDir.v);
+        coordinator->GetVec3(1, (CVECTOR *)sunDir.v);
 
         float length = (float)sqrt(m_sunDir.x * m_sunDir.x + m_sunDir.y * m_sunDir.y + m_sunDir.z * m_sunDir.z);
         SEA_VEC3 dir;

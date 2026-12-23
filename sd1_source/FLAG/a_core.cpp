@@ -416,7 +416,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
         {
             m_lastCoord = coordinatorValue;
             VEC3 color;
-            m_coordinator->GetVec3(2, &color);
+            m_coordinator->GetVec3(2, (CVECTOR *)&color);
             float colorScale = m_coordinator->GetFloat(2);
             float averageColor = (color.z * 0.2f + color.y * 0.5f + color.x * 0.3f) * 0.3f;
             color.x = color.x * colorScale + averageColor;
@@ -429,7 +429,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
             if (color.z > 1.0f)
                 color.z = 1.0f;
             VEC3 secondColor;
-            m_coordinator->GetVec3(1, &secondColor);
+            m_coordinator->GetVec3(1, (CVECTOR *)&secondColor);
             dword packedColor = (TruncToDword(color.x * 255.0f) << 16) | (TruncToDword(color.y * 255.0f) << 8)
                                 | TruncToDword(color.z * 255.0f);
             for (int vertexIndex = 0; vertexIndex < mesh->vertexCount; ++vertexIndex)

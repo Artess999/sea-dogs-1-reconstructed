@@ -1,5 +1,5 @@
 #include <windows.h>
-#include "vec3.h"
+#include "cvector.h"
 #include <stdlib.h>
 #include <stdio.h>
 #include <string.h>
@@ -47,7 +47,7 @@ void CANNON::FireSingleCannon(long idx)
         if (!gun->m_active)
             return;
 
-        VEC3 shotPosition;
+        CVECTOR shotPosition;
         shotPosition.x = gun->m_localPosition.z * m_matrix[8] + gun->m_localPosition.y * m_matrix[4]
                          + gun->m_localPosition.x * m_matrix[0] + m_matrix[12];
         shotPosition.y = gun->m_localPosition.z * m_matrix[9] + gun->m_localPosition.y * m_matrix[5]
@@ -60,7 +60,7 @@ void CANNON::FireSingleCannon(long idx)
 
         int bort = gun->m_bort;
         CANNON_BORT *bortPtr = &m_borts[bort];
-        VEC3 aim = bortPtr->aim;
+        CVECTOR aim = bortPtr->aim;
         float shotRange = m_fireRangeMod * bortPtr->m_fireRange;
         float distanceSpan = (float)sqrt((shotPosition.z - aim.z) * (shotPosition.z - aim.z)
                                          + (shotPosition.x - aim.x) * (shotPosition.x - aim.x));
@@ -216,7 +216,7 @@ void CANNON::Fire()
                 if (gunportData->m_reloadTimer > 0 && ammo != 0)
                     continue;
 
-                VEC3 sourceAnchor, endPoint;
+                CVECTOR sourceAnchor, endPoint;
                 sourceAnchor.x = shooter->m_posX;
                 sourceAnchor.y = shooter->m_posY;
                 sourceAnchor.z = shooter->m_posZ;
@@ -313,11 +313,11 @@ void CANNON::Fire()
                             continue;
                         if (GetMaximumDistance(bort) < dist2)
                             continue;
-                        VEC3 sourceAnchor;
+                        CVECTOR sourceAnchor;
                         sourceAnchor.x = shooter->m_posX;
                         sourceAnchor.y = shooter->m_posY;
                         sourceAnchor.z = shooter->m_posZ;
-                        if (!isCanFire(bort, &sourceAnchor, (VEC3 *)shot))
+                        if (!isCanFire(bort, &sourceAnchor, (CVECTOR *)shot))
                             continue;
                         gunportData->m_targetDistance = dist2;
                         gunportData->aim.x = shot->x;
