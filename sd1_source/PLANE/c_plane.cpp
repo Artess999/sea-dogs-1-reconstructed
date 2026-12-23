@@ -935,41 +935,41 @@ int PLANE::UpdateTactics()
 
 dword PLANE::ProcessMessage(LPBYTE pData)
 {
-    int i;
     if (!pData)
         return 0;
-    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    MESSAGE_CURSOR *cursor = (MESSAGE_CURSOR *)pData;
+    MESSAGE_HEAD head = cursor->head;
     int messageType = (int)head.type;
+    int i;
+    int targetId;
+    PLANE_ENTITY *entity;
     switch (messageType)
     {
         case 2007:
-            SetShipOrder((int)head.source, (int)((MESSAGE_CURSOR *)pData)->payload.word.word0,
-                         &((MESSAGE_CURSOR *)pData)->payload.word.word1);
+            SetShipOrder(head.source, cursor->payload.word.word0, &cursor->payload.word.word1);
             ProcessEngagements();
             return 1;
         case 2000:
-            HandleCommand2000((int)head.source, (int)((MESSAGE_CURSOR *)pData)->payload.word.word0,
-                              &((MESSAGE_CURSOR *)pData)->payload.word.word1);
+            HandleCommand2000(head.source, cursor->payload.word.word0, &cursor->payload.word.word1);
             return 1;
         case 2004:
             m_active = 1;
-            return 1;
+            break;
         case 2026:
-            m_currentId = (int)((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            m_currentId = (int)cursor->payload.word.word0;
+            entity = (PLANE_ENTITY *)m_api->GetEntity(cursor->payload.word.word0);
+            if (entity)
             {
-                PLANE_ENTITY *entity = (PLANE_ENTITY *)m_api->GetEntity(((MESSAGE_CURSOR *)pData)->payload.word.word0);
-                if (entity)
-                {
-                    m_currentShip = entity->m_ship;
-                    if (m_currentShip)
-                        m_sideFlags = m_currentShip->m_sideFlagsPtr;
-                }
+                m_currentShip = entity->m_ship;
+                if (m_currentShip)
+                    m_sideFlags = m_currentShip->m_sideFlagsPtr;
             }
             return 1;
         case 2300:
+            targetId = (int)cursor->payload.word.word0;
             for (i = 0; i < m_count; ++i)
             {
-                if (m_records[i].m_id == (int)((MESSAGE_CURSOR *)pData)->payload.word.word0)
+                if (targetId == m_records[i].m_id)
                     return (dword)&m_records[i];
             }
             return 0;
@@ -977,27 +977,32 @@ dword PLANE::ProcessMessage(LPBYTE pData)
             m_mode = 1;
             return 1;
         case 516:
-            memcpy(&m_command, &((MESSAGE_CURSOR *)pData)->payload.word.word1, sizeof(m_command));
+            memcpy(&m_command, &cursor->payload.word.word1, sizeof(m_command));
             return 1;
         case 21:
             switch (head.command)
             {
                 case 1:
-                    AddShip((int)((MESSAGE_CURSOR *)pData)->payload.word.word1);
+                    targetId = (int)cursor->payload.word.word1;
+                    AddShip(targetId);
                     return 1;
                 case 2:
                 {
-                    for (i = 0; i < m_count; ++i)
+                    targetId = (int)cursor->payload.word.word1;
+                    if (m_count > 0)
                     {
-                        if ((int)((MESSAGE_CURSOR *)pData)->payload.word.word1 == m_records[i].m_id)
+                        for (i = 0; i < m_count; ++i)
                         {
-                            int lastIndex = m_count - 1;
-                            m_records[i] = m_records[lastIndex];
-                            if (i == lastIndex)
-                                m_records[i].m_id = -1;
-                            --m_count;
-                            ProcessEngagements();
-                            return 1;
+                            if (targetId == m_records[i].m_id)
+                            {
+                                int lastIndex = m_count - 1;
+                                m_records[i] = m_records[lastIndex];
+                                if (i == lastIndex)
+                                    m_records[i].m_id = -1;
+                                --m_count;
+                                ProcessEngagements();
+                                return 1;
+                            }
                         }
                     }
                     return 1;
@@ -1006,8 +1011,9 @@ dword PLANE::ProcessMessage(LPBYTE pData)
                     return 1;
             }
         default:
-            return 1;
+            break;
     }
+    return 1;
 }
 
 int PLANE::AddShip(int id)

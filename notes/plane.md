@@ -12,11 +12,11 @@ reference call, field store, constant and branch present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.04%**, Progress **94.04%**, Implemented 43/43 (8 rows effective below 100) |
+| `reccmp --nolib` | Accuracy **94.36%**, Progress **94.36%**, Implemented 43/43 (8 rows effective below 100) |
 | `datacmp --all` | 26 variables, 0 issues (real module data and dead reference data all MATCH) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | 4 tables, 100%: `0x1000a0b0` `PLANE_BASE`, `0x1000a0dc` `Entity`, `0x1000a100` `PLANE_IDF`, `0x1000a108` `PLANE` |
-| `.text` | ref `0x82bc`, accepted/analysis `0x8274` (accepted == analysis; `build_debug_vc6.py`: `.text 0x8274 bytes on both sides`) |
+| `.text` | ref `0x82bc`, accepted/analysis `0x8284` (accepted == analysis; `build_debug_vc6.py`: `.text 0x8284 bytes on both sides`) |
 | `.rdata` | ref `0x9ce`, accepted `0x95e`, analysis `0x96e` (debug-directory shift); module string/constant block matches bytes/order |
 | `.data` | ref `0x24b8`, accepted/analysis `0x2478`; module block `0x1000b030..0x1000b378` byte-identical |
 | `.reloc` | ref `0x8b8`, accepted/analysis `0x7d8` |
@@ -88,7 +88,7 @@ compiler allocation/order/scheduling. Exact per-row evidence from reccmp diffs:
 | 0x10002970 | 72.94 | `PLANE::UpdateFleetOrders` | register/stack allocation differs (ref `ebx=index`, `best` on stack; ours `ebx=best`, index spilled); consequently count/max/sum stack offsets are shifted by one 4-byte slot and loop pointer/count registers differ; condition and ratio operand order match. |
 | 0x10002d10 | 90.20 raw / 100* eff | `PLANE::HandleCommand2000` | only temp register choice in `switch` case bodies (`mov ecx,[ecx]` vs `mov edx,[ecx]`); effective 100*. |
 | 0x10002db0 | 52.56 | `PLANE::SetShipOrder` | callee-saved allocation swap: ref `esi=this`, `edi=record base`, `ebp=id/orderArg`, `ebx=cmd`; ours `edi=this`, `esi=record base/id`, `ebp=orderArg`, `ebx=cmd`; all branches/calls/case order match. |
-| 0x100034a0 | 82.56 | `PLANE::ProcessMessage` | case 2300 has `m_count` tested twice (early guard plus loop guard) and a separate early epilogue; case 2004 hoists `mov eax,1` before store/epilogue; argument register ordering for `HandleCommand2000`/`SetShipOrder` (`lea ecx` before `mov eax` vs ref load/add order); `AddShip` arg temp `edx` vs `eax`. |
+| 0x100034a0 | 95.92 | `PLANE::ProcessMessage` | shared `break`/final `return 1` reproduces the duplicate `m_count` guard, case-2004 immediate store/epilogue and case-2300 loop register allocation; remaining diffs are only argument register/order: `AddShip` payload load uses `edx` vs ref `eax`, and cases 2007/2000 emit `lea ecx,[eax+0x14]; mov eax,[eax+0x10]` vs ref `mov ecx,[eax+0x10]; add eax,0x14` (same behavior, call args pushed in same order). |
 | 0x10003860 | 50.41 | `PLANE::IsHostile` | callee-saved allocation swap for `this`/`shipA` (`esi`/`edi` roles swapped); branch/return-value structure now matches (single shared return-1/return-0 paths), all calls/field tests same. |
 
 Rows at 100 include constructors/destructors and Entity stubs, every
