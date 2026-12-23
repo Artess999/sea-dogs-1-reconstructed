@@ -264,10 +264,7 @@ int LCORE::SaveDialogFiles(HANDLE hFile)
 
 CORE_PLAYER *LCORE::FindPlayerByLocation(CORE_LOCATION *loc)
 {
-    int playerIndex = 0;
-    if (m_playerCount <= 0)
-        return 0;
-    for (;;)
+    for (int playerIndex = 0; playerIndex < m_playerCount; ++playerIndex)
     {
         CORE_PLAYER *player = m_players[playerIndex];
         if (player->m_profile.isPlayer != 1)
@@ -276,13 +273,11 @@ CORE_PLAYER *LCORE::FindPlayerByLocation(CORE_LOCATION *loc)
             if (locationType)
             {
                 if (loc->type == locationType && !_strcmpi(loc->name, player->m_profile.location.name))
-                    break;
+                    return m_players[playerIndex];
             }
         }
-        if (++playerIndex >= m_playerCount)
-            return 0;
     }
-    return m_players[playerIndex];
+    return 0;
 }
 
 // ---------------------------------------------------------------------------

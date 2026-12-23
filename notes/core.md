@@ -20,8 +20,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 81.19% / Progress 81.19%**
-  - **62 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 81.37% / Progress 81.37%**
+  - **63 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14e0a` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
@@ -199,7 +199,7 @@ or handlers.
 Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
 72.92, `LCORE::LoadSublevel` 73.22, `CORE_ACTION::CORE_ACTION` 75.00,
 `AddChild` 75.00, `Init` 76.23, `FindChildSlot` 76.92, `LoadInterface` 84.67,
-`FindRecord` 77.88, `FindPlayerByLocation` 79.01,
+`FindRecord` 77.88,
 `CORE_DIALOG::Load` 84.80,
 `SaveAuto` 98.00,
 `ClearGameData` 93.94,
@@ -698,3 +698,23 @@ Naming recheck: the canonical decorated symbol
 `?UpdateExperience@CORE_PLAYER@@QAEHH@Z` and plan decision 12 confirm
 `int __thiscall CORE_PLAYER::UpdateExperience(int delta)`; no reference
 string overrides the name or parameter.
+
+## LCORE::FindPlayerByLocation functional identity and naming recheck (2026-12-23)
+
+REA IDA/Ghidra at `0x1000BF90` (107 bytes) confirms the body: return 0 when
+`m_playerCount <= 0`; walk `m_players[0..m_playerCount)`, skip entries whose
+`m_profile.isPlayer == 1`, skip zero location types, require
+`loc->type == player->m_profile.location.type` and
+`_strcmpi(loc->name, player->m_profile.location.name) == 0`, then return the
+matched `m_players[index]`; return 0 after the loop. The reference loop has a
+single bottom compare and one shared failure epilogue. Our separate `for (;;)`
+plus `if (++playerIndex >= m_playerCount) return 0;` emitted an extra jump
+and a second zero-return block (79.01%). Replacing it with a plain
+`for (int playerIndex = 0; playerIndex < m_playerCount; ++playerIndex)` and
+`return m_players[playerIndex]` inside the match reproduces the reference
+exactly (100.00%; CORE Accuracy 81.19 -> 81.37, 63 / 114 rows at 1.0).
+Naming recheck: the canonical decorated symbol
+`?FindPlayerByLocation@LCORE@@QAEPAVCORE_PLAYER@@PAUCORE_LOCATION@@@Z`
+confirms `CORE_PLAYER *__thiscall LCORE::FindPlayerByLocation(CORE_LOCATION *)`;
+no reference string mentions the method, so `loc` and the semantic field names
+stay. `datacmp` stays 462 MATCH / 0 issues; `verexp` stays empty.
