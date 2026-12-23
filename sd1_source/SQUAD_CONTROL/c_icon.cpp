@@ -96,12 +96,12 @@ int ICON_HP::SetupEx(SQC_SHIP_OBJECT *ship, int texture, RECT rc, SERVICE *servi
     if (!Setup(texture, rc, texRect, service))
         return 0;
 
+    m_owner = ship;
     int width = m_rect.right - m_rect.left;
+    float w = 1.0f / (float)width;
     m_texRect = texRect;
     m_srcRect = srcRect;
-    m_owner = ship;
 
-    float w = 1.0f / (float)width;
     float uStart = (float)m_srcRect.left / (float)m_texRect.right;
     float uEnd = (float)m_srcRect.right / (float)m_texRect.right;
     float vStart = (float)m_srcRect.top / (float)m_texRect.bottom;
@@ -111,14 +111,14 @@ int ICON_HP::SetupEx(SQC_SHIP_OBJECT *ship, int texture, RECT rc, SERVICE *servi
     m_faces[0].b = vStart + w;
     m_faces[1].a = uStart + w;
     m_faces[1].b = vEnd + w;
-    m_faces[4].b = vEnd + w;
-    m_faces[5].b = vEnd + w;
     m_faces[2].a = uEnd + w;
     m_faces[2].b = vStart + w;
-    m_faces[5].a = uEnd + w;
     m_faces[3].a = uEnd + w;
     m_faces[3].b = vStart + w;
     m_faces[4].a = uStart + w;
+    m_faces[4].b = vEnd + w;
+    m_faces[5].a = uEnd + w;
+    m_faces[5].b = vEnd + w;
     return 1;
 }
 

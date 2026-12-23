@@ -8,16 +8,16 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 92 markers incl. 8 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 88.46%**, **Progress 88.46%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 61 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 88.78%**, **Progress 88.78%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 62 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc12a bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc13a bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 88.46%`, `Progress 88.46%`, with
+The current report records `Accuracy 88.78%`, `Progress 88.78%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -62,6 +62,8 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 `CountInactive` externally as in the reference.
 
 ## Latest improvements
+
+- `ICON_HP::SetupEx` **73.39 -> 100.00**: assigned `m_owner` before computing `width`/`w` and wrote the 12 UV sums in canonical face 0..5 order (each `.a` then `.b`), reproducing the reference register allocation (`edx` width, `ecx` owner) and FPU/store schedule exactly. Accuracy/Progress **88.46 -> 88.78**, 62 / 84 exact rows.
 
 - `ICON_HP::SetRect` **74.73 -> 100.00**: replaced the interleaved local float temporaries with the natural face 0..5 order and direct `(float)m_rect.*` assignments, matching the reference `push ecx` spill slot and MOV bit-copies for `bottom`/`right` exactly (same shape as `SQC_QUAD::SetRect`). Accuracy/Progress **88.16 -> 88.46**, 61 / 84 exact rows.
 
@@ -189,18 +191,18 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 25
+handlers on all 13 EH functions. All 84 module rows are matched; the 22
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot / RECT-call-shape tie-breaks, not missing statements or handlers.
-The lowest rows are `f5` 34.20%, `f4` 37.31%, `SQC_SHIP_DATA::Init` 38.22%,
-`SQC_SHIP_INFO::Init` 42.29%, `SQUAD_CONTROL::Realize` 44.71%,
-`ICON_HP::Update` 45.29%, `ProcessMessage` 46.72%, `SQC_SkipToChar` 47.42%,
-`SQC_ACTION_ICON::Setup` 49.26%, `CycleCommandNext` 50.00%,
-`SQC_COMMAND::Setup` 56.36%, `SQC_SHIP_INFO::Draw` 56.53%,
-`AddShip` 57.38%, `SQC_FindChar` 61.08%, scalar deleting destructor 61.82%,
-`SQC_SHIP_DATA::Draw` 64.36%, `ICON_HP::Setup` 67.13%,
-`SQC_QUAD::Setup` 68.93%, `Init` 70.46%, `ICON_HP::SetupEx` 73.39%,
-`DelShip` 74.29%.
+The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
+`Realize` 37.65%, `SQC_SHIP_DATA::Init` 38.22%, `SQC_SHIP_INFO::Init`
+42.29%, `ICON_HP::Update` 45.29%, `Execute` 45.32%, `SQC_SkipToChar`
+47.42%, `ProcessMessage(byte)` 48.18%, `SQC_ACTION_ICON::Setup` 49.26%,
+`CycleCommandNext` 49.44%, `ADD_sco` 55.74%, `SQC_SHIP_INFO::Draw` 56.28%,
+`SQC_COMMAND::Setup` 56.36%, `SQC_FindChar` 61.08%, `SQC_SHIP_DATA::Draw`
+64.36%, scalar deleting destructor 65.45%, `ICON_HP::Setup` 67.13%,
+`SQC_QUAD::Setup` 68.93%, `Init` 71.94%, `DEL_sco` 73.14%,
+`SQC_COMMAND::Draw` 89.23%, `SQC_ACTION_ICON::Draw` 90.72%.
 
 Notable structural causes:
 
