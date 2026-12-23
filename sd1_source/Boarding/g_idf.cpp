@@ -313,28 +313,27 @@ void CBOARDING_CAMERA::Update(float delta)
 {
     if (m_elevationDelta != 0.0f || m_yawDelta != 0.0f)
     {
-        BRD_ORBIT *target = m_target;
-        target->elevation = delta * m_elevationDelta + target->elevation;
-        target->yaw = delta * m_yawDelta + target->yaw;
+        m_target->elevation = delta * m_elevationDelta + m_target->elevation;
+        m_target->yaw = delta * m_yawDelta + m_target->yaw;
         if (!m_locked)
         {
-            if (target->elevation < 0.1f)
-                target->elevation = 0.1f;
-            if (target->elevation > 0.600000024f)
-                target->elevation = 0.600000024f;
-            if (target->yaw > 6.28318548f)
-                target->yaw = target->yaw - 6.28318548f;
-            if (target->yaw < -6.28318548f)
-                target->yaw = target->yaw + 6.28318548f;
+            if (m_target->elevation < 0.1f)
+                m_target->elevation = 0.1f;
+            if (m_target->elevation > 0.600000024f)
+                m_target->elevation = 0.600000024f;
+            if (m_target->yaw > 6.28318548f)
+                m_target->yaw = m_target->yaw - 6.28318548f;
+            if (m_target->yaw < -6.28318548f)
+                m_target->yaw = m_target->yaw + 6.28318548f;
         }
         UpdateOrbit();
         float elevationDelta = m_elevationDelta * 0.5f;
         m_elevationDelta = elevationDelta;
         float yawDelta = m_yawDelta * 0.800000012f;
         m_yawDelta = yawDelta;
-        if (fabs(elevationDelta) < 9.99999975e-05f)
+        if ((float)fabs(elevationDelta) < 9.99999975e-05f)
             m_elevationDelta = 0.0f;
-        if (fabs(yawDelta) < 9.99999975e-05f)
+        if ((float)fabs(yawDelta) < 9.99999975e-05f)
             m_yawDelta = 0.0f;
     }
 
@@ -344,21 +343,19 @@ void CBOARDING_CAMERA::Update(float delta)
         m_yawDelta = 0.0f;
         if (GetAsyncKeyState(1) < 0)
         {
-            BRD_ORBIT *target = m_target;
-            float elevationAngle = target->elevation;
-            float yawCos = (float)cos(target->yaw);
-            target->x = (float)sin(target->yaw) * (float)cos(elevationAngle) * 0.1f + target->x;
-            target->y = -(float)sin(elevationAngle) * 0.1f + target->y;
-            target->z = (float)cos(elevationAngle) * yawCos * 0.1f + target->z;
+            float elevationAngle = m_target->elevation;
+            float yawCos = (float)cos(m_target->yaw);
+            m_target->x = (float)sin(m_target->yaw) * (float)cos(m_target->elevation) * 0.1f + m_target->x;
+            m_target->y = (-(float)sin(elevationAngle)) * 0.1f + m_target->y;
+            m_target->z = (float)cos(elevationAngle) * yawCos * 0.1f + m_target->z;
         }
         if (GetAsyncKeyState(2) < 0)
         {
-            BRD_ORBIT *target = m_target;
-            float elevationAngle = target->elevation;
-            float yawCos = (float)cos(target->yaw);
-            target->x = target->x - (float)sin(target->yaw) * (float)cos(elevationAngle) * 0.1f;
-            target->y = target->y - -(float)sin(elevationAngle) * 0.1f;
-            target->z = target->z - (float)cos(elevationAngle) * yawCos * 0.1f;
+            float elevationAngle = m_target->elevation;
+            float yawCos = (float)cos(m_target->yaw);
+            m_target->x = m_target->x - (float)sin(m_target->yaw) * (float)cos(m_target->elevation) * 0.1f;
+            m_target->y = m_target->y - (-(float)sin(elevationAngle)) * 0.1f;
+            m_target->z = m_target->z - (float)cos(elevationAngle) * yawCos * 0.1f;
         }
     }
 }
