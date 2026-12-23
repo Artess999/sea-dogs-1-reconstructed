@@ -203,24 +203,23 @@ int KeyControlsWindow::Update()
         DrawImageAt(m_screenSurface, m_backgroundSurface, 0, 0, 0);
         m_ui2d->Reset();
         int y = m_scrollY;
-        for (int g = 0; g < 6; ++g)
+        MENU_KEY_GROUP *group = &m_groups[0];
+        for (int g = 0; g < 6; ++g, ++group)
         {
-            MENU_KEY_GROUP *group = &m_groups[g];
             if (group->count)
             {
                 DrawImageClipped(m_screenSurface, (int)group->surface, &m_controlsRect, m_controlsRect.left,
                                  m_controlsRect.top + y, 1);
-                y = (int)(group->rect.bottom + g_groupSpacing * g_uiScaleY + (double)y);
+                float bottom = group->rect.bottom;
+                y = (int)(bottom + g_groupSpacing * g_uiScaleY + y);
             }
         }
         m_refresh = 0;
         m_redraw = 1;
     }
     if (m_redraw)
-    {
         DrawSurfaceAt(m_screenSurface, m_offsetX, m_offsetY, 0);
-        m_redraw = 0;
-    }
+    m_redraw = 0;
     return 1;
 }
 
