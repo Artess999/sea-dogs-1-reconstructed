@@ -1,6 +1,6 @@
 #include <windows.h>
 #include "face.h"
-#include "vec3.h"
+#include "cvector.h"
 #include <stdlib.h>
 #include <math.h>
 #include <string.h>
@@ -142,7 +142,7 @@ long LIGHTNING::Realize(dword delta, long)
         quad->m_exponent = 0;
         quad->m_scale = 3.0f;
         quad->pos = m_points[m_progress + 2];
-        VEC3 scale;
+        CVECTOR scale;
         scale.x = 1.0f;
         scale.y = 0.8f;
         scale.z = 0.8f;
@@ -161,8 +161,8 @@ long LIGHTNING::Realize(dword delta, long)
 
 void LIGHTNING::GenerateStrike()
 {
-    VEC3 currentPoint;
-    VEC3 nextPoint;
+    CVECTOR currentPoint;
+    CVECTOR nextPoint;
 
     float angle = 0.6f - (float)rand() * 0.000036622212f + m_view->m_yaw;
     float radius = (float)rand() * 0.0045777764f + 50.0f;
@@ -231,7 +231,7 @@ void LIGHTNING::GenerateStrike()
     m_mesh.m_vertices = m_vertices;
 }
 
-void LIGHTNING::AddSegment(VEC3 start, VEC3 end)
+void LIGHTNING::AddSegment(CVECTOR start, CVECTOR end)
 {
     if (m_vertexCursor < 1024 && m_triangleCursor < 512)
     {

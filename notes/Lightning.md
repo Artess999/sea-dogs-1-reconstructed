@@ -106,7 +106,7 @@ Derived fields:
 +0x17D byte  m_quadVisible      sprite quad position copied once per bolt
 +0x17E byte  m_thunder          1 after bolt ends; thunder sound path in f4
 +0x17F byte  pad
-+0x180 VEC3 m_points[128]         12 B each (0x600)
++0x180 CVECTOR m_points[128]         12 B each (0x600)
 +0x780 LIGHTNING_VERTEX m_vertices[1024]    40 B each (0xA000)
 +0xA780 LIGHTNING_TRIANGLE m_triangles[512] 16 B each (0x2000)
 +0xC780 LIGHTNING_MESH m_mesh              7 dwords: mode, vertices, triangles,
@@ -230,3 +230,6 @@ span and no strong structure-only start. `structure_only_outside` is only
 weak `0x10005b78` (CRT, 36 B); `structure_only_strong` is empty. All 20
 module bodies carry `FUNCTION` markers on their real starts; `0x100022b9`
 is marked `LIBRARY` `_srand` and verified 100% in the full report.
+
+- The lightning path points, quad vectors and `AddSegment` parameters use the
+  original common `CVECTOR` (`COMMON_H/cvector.h`).

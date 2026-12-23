@@ -2,7 +2,7 @@
 #define _LIGHTNING_H_
 
 #include "d_types.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -71,9 +71,9 @@ struct LIGHTNING_QUAD
 {
     char pad_00[0x08];  // +0x00 .. +0x07
     int unk_08;         // +0x08 (2)
-    VEC3 pos;           // +0x0C .. +0x14
+    CVECTOR pos;        // +0x0C .. +0x14
     char pad_18[0x0C];  // +0x18 .. +0x23
-    VEC3 scale;         // +0x24 .. +0x2C (1.0, 0.8, 0.8)
+    CVECTOR scale;      // +0x24 .. +0x2C (1.0, 0.8, 0.8)
     float m_scale;      // +0x30 (3.0f)
     int m_exponent;     // +0x34 (0)
 };
@@ -122,7 +122,7 @@ public:
     virtual long Realize(dword delta, long);
 
     void GenerateStrike();
-    void AddSegment(VEC3 start, VEC3 end);
+    void AddSegment(CVECTOR start, CVECTOR end);
     void DrawThunder(dword mode);
 
     dword m_timer;         // +0x158
@@ -139,7 +139,7 @@ public:
     byte m_thunder;        // +0x17E
     byte pad_17F;          // +0x17F
 
-    VEC3 m_points[128];                   // +0x180 .. +0x77F
+    CVECTOR m_points[128];                // +0x180 .. +0x77F
     LIGHTNING_VERTEX m_vertices[1024];    // +0x780 .. +0xA77F
     LIGHTNING_TRIANGLE m_triangles[512];  // +0xA780 .. +0xC77F
     LIGHTNING_MESH m_mesh;                // +0xC780 .. +0xC79B
