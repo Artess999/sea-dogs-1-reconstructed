@@ -632,10 +632,9 @@ void KeyControlsWindow::SaveControls()
     MenuPath *controlPath = new MenuPath(g_strControlsIni_2, g_strResourceIni_2, 0);
     char Buffer[256];
     char String[256];
-    MenuKeyTable *table = (MenuKeyTable *)g_keyTable;
     for (int i = 0; i < 0x60; ++i)
     {
-        MENU_KEY_LINE *line = table->GetLineAt(i);
+        MENU_KEY_LINE *line = ((MenuKeyTable *)g_keyTable)->GetLineAt(i);
         if (!line)
             break;
         if (line->m_primaryKey < 0)

@@ -5,16 +5,16 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **88.94%**, Progress **88.94%**:
-**172 of 241** function rows are exact (100.00%); the remaining 69 rows
+`reccmp --nolib` reports Accuracy **89.04%**, Progress **89.04%**:
+**173 of 241** function rows are exact (100.00%); the remaining 68 rows
 are open codegen/source-form residues (48 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **88.94%**, Progress **88.94%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **172 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **89.04%**, Progress **89.04%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **173 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
@@ -193,3 +193,5 @@ Warnings kept from reference-shaped code: `menu_ui.cpp` uninitialized `center` f
 `MenuPath::GetKeyCopy` 76.56 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x1000f640` (same `GetPrivateProfileStringA`/`ResolveTemplate`/`ResolveApp` expansion loop and `\n` unescape tail as `GetKey`/`GetText`). Mirror the verified `GetKey` expansion shape (`strlen(value) + 1 != 0` guard, zero terminator inside both the `$` and `else` branches) and use `m_value[i]`/`m_value[i + 1]`/`strlen(m_value)` in the unescape loop so VC6 emits the reference `[ebx+esi]` load, the `this`-relative `[esi+ecx+0x101]` newline test and the `this` spill at `[esp+0x10]` with `in` at `[esp+0x14]`. Re-measured Accuracy/Progress **88.84%**, 241/241 implemented, **171/241** exact function rows, 14/14 vtables 100%, `verexp` empty; method_queue refresh drops the row from the queue.
 
 `MenuWorld::LoadItems` 76.52 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x1000d580` (same `memset`/`Open`, inlined `GetField` filename/description parsing and per-item count loop). Moving `int index = 0;` above the `Open` call, guarding the two `GetField` results with `if (filename)` / `if (description)` and keeping the indexed `&m_items[index]` form (no explicit pointer local) reproduces the reference stack-slot coloring (`index` at local0, strength-reduced record pointer at local1) and branch layout. Re-measured Accuracy/Progress **88.94%**, 241/241 implemented, **172/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18f22`; method_queue refresh drops the row from the queue.
+
+`KeyControlsWindow::SaveControls` 76.40 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x10003260` (same `MenuPath` allocation, `GetLineAt` loop, five negative-key clamps, `sprintf`/`WriteKey` calls and folded destructor/delete tail). Dropping the cached `MenuKeyTable *table` local and calling `((MenuKeyTable *)g_keyTable)->GetLineAt(i)` directly inside the loop removes the spilled pointer slot: the frame returns to `sub esp, 0x200` (matching the two 256-byte buffers), the `sprintf` argument loads and `lea` offsets align with the reference, and the loop reloads `g_keyTable` each iteration. Re-measured Accuracy/Progress **89.04%**, 241/241 implemented, **173/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18f22`; method_queue refresh drops the row from the queue.
