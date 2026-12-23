@@ -339,12 +339,13 @@ const char *TWN_PATH::GetKeyInto(const char *app, const char *key, char *source)
                 {
                     strcat(expanded, m_language);
                     outCount = (unsigned int)strlen(expanded);
+                    expanded[outCount] = 0;
                 }
                 else
                 {
                     expanded[outCount++] = c;
+                    expanded[outCount] = 0;
                 }
-                expanded[outCount] = 0;
                 ++in;
             } while (in < strlen(m_value) + 1);
         }
