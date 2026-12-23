@@ -7,6 +7,36 @@
 #include "SHIP.h"
 #include "game_views.h"
 
+struct SHIP_VECTOR_FROM_FLOATS : CVECTOR
+{
+    SHIP_VECTOR_FROM_FLOATS(float xValue, float yValue, float zValue)
+    {
+        x = xValue;
+        y = yValue;
+        z = zValue;
+    }
+};
+
+struct SHIP_DATE_PAYLOAD
+{
+    dword unk_00;
+    dword m_minute;
+    dword m_hour;
+    dword m_day;
+    dword m_month;
+    dword m_year;
+};
+
+static inline double ShipDateValue(SHIP_DATE_PAYLOAD *date)
+{
+    return ((((double)date->m_minute * 0.016666666666666666 + (double)date->m_hour) * 0.041666666666666664
+             + (double)date->m_day)
+                * 0.03225806451612903
+            + (double)date->m_month)
+               * 0.08333333333333333
+           + (double)date->m_year;
+}
+
 // ---------------------------------------------------------------------------
 // 0x10003bc0: SHIP::Init(void *api)
 // ---------------------------------------------------------------------------
@@ -148,19 +178,19 @@ dword SHIP::Init(void *apiPtr)
 
 dword SHIP::Execute(dword delta)
 {
-    PLAYER *player = m_player;
-    if (!player)
+    PLAYER *owner = m_player;
+    if (!owner)
         throw g_strErrorShipExecuteZeroLogic;
 
-    SHIP_PLAYER_HOLDER *enemy = (SHIP_PLAYER_HOLDER *)m_api->GetEntity(m_state.m_enemyId);
-    if (enemy && !enemy->m_player)
+    SHIP_PLAYER_HOLDER *other = (SHIP_PLAYER_HOLDER *)m_api->GetEntity(m_state.m_enemyId);
+    if (other && !other->m_player)
         return 0;
 
     m_spawnSettleCounter++;
     try
     {
-        if (enemy && enemy->m_player)
-            strcpy(m_state.m_enemyName, enemy->m_player->m_profile.m_name);
+        if (other && other->m_player)
+            strcpy(m_state.m_enemyName, other->m_player->m_profile.m_name);
     }
     catch (int errorCode)
     {
@@ -174,11 +204,11 @@ dword SHIP::Execute(dword delta)
         throw;
     }
 
-    SHIP_PLAYER_HOLDER *other = (SHIP_PLAYER_HOLDER *)m_api->GetEntity(m_state.m_entityId);
+    other = (SHIP_PLAYER_HOLDER *)m_api->GetEntity(m_state.m_entityId);
     if (other && other->m_player)
         strcpy(m_state.m_entityName, other->m_player->m_profile.m_name);
 
-    if (m_coordinator && m_mainPlayer && m_mainPlayer == player)
+    if (m_coordinator && m_mainPlayer && m_mainPlayer == owner)
     {
         dword coordinatorStatus = m_coordinator->GetInt(13);
         if (coordinatorStatus & 8)
@@ -189,24 +219,20 @@ dword SHIP::Execute(dword delta)
             m_mainPlayer->m_ship.m_crewCur = m_mainPlayer->m_ship.m_crewMax;
             m_mainPlayer->m_ship.m_crewRatio = 1.0f;
 
-            dword coordinatorData[2];
-            coordinatorData[0] = 0;
-            coordinatorData[1] = 1104006501u;
+            double deadline = 1000000000.0;
             for (int entrySlot = 0; entrySlot < m_entryCount; ++entrySlot)
             {
-                SHIP_ENTRY *entry = &m_entries[entrySlot];
-                if (entry->m_type == 0xCA)
+                if (m_entries[entrySlot].m_type == 0xCA)
                 {
-                    m_api->Send_Message(0x15, (dword)entry->m_entityId, 0, g_strFormatLongSlice, 0x1005, 8,
-                                        coordinatorData);
+                    m_api->Send_Message(0x15, (dword)m_entries[entrySlot].m_entityId, 0, g_strFormatLongSlice, 0x1005,
+                                        8, &deadline);
                 }
             }
         }
         if (coordinatorStatus & 0x80)
         {
             coordinatorStatus &= ~0x80u;
-            int randomStep = rand();
-            m_mainPlayer->UpdateExperience(randomStep + 100);
+            m_mainPlayer->UpdateExperience(rand() + 100);
         }
         if (coordinatorStatus & 0x100)
         {
@@ -237,63 +263,45 @@ dword SHIP::Execute(dword delta)
     PLAYER *repairTarget = m_player;
     if (repairTarget && m_mainPlayer && repairTarget->m_ship.m_hullRatio < 1.0f)
     {
-        int stat = repairTarget->GetStat(1);
-        if (1.5f / (fabs((double)stat) + 1.0f) <= repairTarget->m_ship.m_hullRatio)
+        if (1.5f / (fabsf((float)repairTarget->GetStat(1)) + 1.0f) <= repairTarget->m_ship.m_hullRatio)
         {
-            double date =
-                ((((double)repairTarget->m_date.m_minute * 0.016666666666666666 + (double)repairTarget->m_date.m_hour)
-                      * 0.041666666666666664
-                  + (double)repairTarget->m_date.m_day)
-                     * 0.03225806451612903
-                 + (double)repairTarget->m_date.m_month)
-                    * 0.08333333333333333
-                + (double)repairTarget->m_date.m_year;
-
-            if (m_lastDate == 0.0)
+            if (m_lastDate != 0.0)
             {
+                double date = ShipDateValue((SHIP_DATE_PAYLOAD *)&m_mainPlayer->m_date.m_unk_34);
+                if (date - m_lastDate > 0.0)
+                {
+                    double power = (repairTarget->m_ship.m_crewCur * 0.7f) * ((date - m_lastDate) * 372.0);
+                    double repairValue = repairTarget->GetStat(1) * 0.44444445f;
+                    repairValue = ((float)repairValue > 5.0f) ? 5.0f : (float)repairValue;
+                    repairValue = repairValue * power;
+                    if ((double)repairTarget->m_ship.m_hullCur + repairValue > (double)repairTarget->m_ship.m_hullMax)
+                        repairValue = (double)(repairTarget->m_ship.m_hullMax - repairTarget->m_ship.m_hullCur);
+                    repairValue = repairValue * 0.1f;
+                    m_state.m_plankCredit += (double)repairTarget->TakeGoods(
+                        g_strGoodsPlanks, (int)ceil(repairValue - m_state.m_hullRepairFraction));
+                    if (repairValue > m_state.m_plankCredit)
+                        repairValue = m_state.m_plankCredit;
+                    m_state.m_plankCredit -= repairValue;
+
+                    repairTarget->m_ship.m_hullCur +=
+                        (int)(repairValue * 9.99999985098839 + m_state.m_hullRepairFraction);
+                    m_state.m_hullRepairFraction =
+                        repairValue * 9.99999985098839 + m_state.m_hullRepairFraction
+                        - (double)(int)(repairValue * 9.99999985098839 + m_state.m_hullRepairFraction);
+
+                    if (repairTarget->m_ship.m_hullCur >= repairTarget->m_ship.m_hullMax)
+                    {
+                        repairTarget->m_ship.m_hullCur = repairTarget->m_ship.m_hullMax;
+                        m_state.m_hullRepairFraction = 0.0;
+                    }
+                    repairTarget->m_ship.m_hullRatio =
+                        (double)repairTarget->m_ship.m_hullCur / (double)repairTarget->m_ship.m_hullMax;
+                }
                 m_lastDate = date;
             }
             else
             {
-                double diff = date - m_lastDate;
-                if (diff > 0.0)
-                {
-                    double power = (double)repairTarget->m_ship.m_crewCur * 0.7f * (diff * 372.0);
-                    int stat2 = repairTarget->GetStat(1);
-                    double scale = (double)stat2 * 0.44444445f;
-                    if (scale > 5.0f)
-                        scale = 5.0f;
-                    double repair = scale * power;
-
-                    int hullCur = repairTarget->m_ship.m_hullCur;
-                    int hullMax = repairTarget->m_ship.m_hullMax;
-                    if ((double)hullMax < (double)hullCur + repair)
-                        repair = (double)(hullMax - hullCur);
-
-                    double amount = repair * 0.1f;
-                    double planks = ceil(amount - m_state.m_hullRepairFraction);
-                    int taken = repairTarget->TakeGoods(g_strGoodsPlanks, (int)planks);
-                    double accum = (double)taken + m_state.m_plankCredit;
-                    m_state.m_plankCredit = accum;
-                    if (amount > accum)
-                        amount = accum;
-                    m_state.m_plankCredit = accum - amount;
-
-                    double total = amount * 9.99999985098839 + m_state.m_hullRepairFraction;
-                    int whole = (int)total;
-                    int newCur = whole + repairTarget->m_ship.m_hullCur;
-                    repairTarget->m_ship.m_hullCur = newCur;
-                    m_state.m_hullRepairFraction = total - (double)whole;
-
-                    int maxHull = repairTarget->m_ship.m_hullMax;
-                    if (newCur >= maxHull)
-                    {
-                        repairTarget->m_ship.m_hullCur = maxHull;
-                        m_state.m_hullRepairFraction = 0.0;
-                    }
-                    repairTarget->m_ship.m_hullRatio = (double)repairTarget->m_ship.m_hullCur / (double)maxHull;
-                }
-                m_lastDate = date;
+                m_lastDate = ShipDateValue((SHIP_DATE_PAYLOAD *)&m_mainPlayer->m_date.m_unk_34);
             }
         }
     }
@@ -303,12 +311,8 @@ dword SHIP::Execute(dword delta)
         for (int settleIteration = 0; settleIteration < 200; ++settleIteration)
         {
             m_renderService->UpdateEntityTransform(m_id);
-            m_state.m_pos.x = m_value[0];
-            m_state.m_pos.y = m_value[1];
-            m_state.m_pos.z = m_value[2];
-            m_state.m_ang.x = m_value[3];
-            m_state.m_ang.y = m_value[4];
-            m_state.m_ang.z = m_value[5];
+            m_state.m_pos = SHIP_VECTOR_FROM_FLOATS(m_value[0], m_value[1], m_value[2]);
+            m_state.m_ang = SHIP_VECTOR_FROM_FLOATS(m_value[3], m_value[4], m_value[5]);
             WaveMotion(0.03f);
             m_value[0] = m_state.m_pos.x;
             m_value[1] = m_state.m_pos.y;
@@ -319,10 +323,11 @@ dword SHIP::Execute(dword delta)
         }
     }
 
-    for (int timeRemaining = (int)delta; timeRemaining >= 0; timeRemaining -= 1700)
     {
-        dword stepMs = (timeRemaining <= 1700) ? (dword)timeRemaining : 1700u;
-        AdvancedExecute(stepMs);
+        for (int timeRemaining = (int)delta; timeRemaining >= 0; timeRemaining -= 1700)
+        {
+            AdvancedExecute((timeRemaining > 1700) ? 1700u : (dword)timeRemaining);
+        }
     }
 
     return 1;
