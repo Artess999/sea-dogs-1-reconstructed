@@ -20,8 +20,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 82.33% / Progress 82.33%**
-  - **66 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 82.56% / Progress 82.56%**
+  - **67 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE --skip-build`: `.text 0x14eca` bytes on
   both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
@@ -196,8 +196,8 @@ or handlers.
 | 0x100078b0 | `LCORE::LoadMain` | 68.74 | Event call arguments corrected; local frame/register layout and guard removal remain |
 | 0x100037b0 | `CORE_ACTION::GetGoodsText` | 68.82 | Local buffer/format/loop register shape differs |
 
-Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47, `AddGoods`
-72.92, `LCORE::LoadSublevel` 91.00,
+Rows above 70% (e.g. `SetPause` 70.14, `RestoreGameState` 71.47,
+`LCORE::LoadSublevel` 91.00,
 `FindChildSlot` 76.92, `LoadInterface` 84.67,
 `CORE_DIALOG::Load` 84.80,
 `LCORE::Init` 95.18,

@@ -60,18 +60,16 @@ int CORE_PLAYER::AddGoods(const char *name, int amount)
         int index = 0;
         for (int offset = 0; offset < 4096; offset += 32, ++index)
         {
-            const char *entry = m_goodsNames + offset;
-            if (!entry)
+            if (!(m_goodsNames + offset))
                 return 0;
-            if (!_strcmpi(name, entry))
+            if (!_strcmpi(name, m_goodsNames + offset))
             {
                 if (index < 0 || index >= 0x80)
                     return 0;
-                int result = amount;
                 m_ship.goods[index] += amount;
                 if (m_profile.items[index] < 0)
                     m_profile.items[index] = 0;
-                return result;
+                return amount;
             }
         }
     }
