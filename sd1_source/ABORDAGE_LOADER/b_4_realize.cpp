@@ -52,8 +52,8 @@ long ABORDAGE_LOADER::Realize(dword, long eventId)
             m_world.api->Send_Message(0x0E, (dword)m_world.api->FindEntityByName(g_messageTerminalKey, 0), 0,
                                       g_eventTypeString, strlen(expText) + 1, expText);
 
-            m_world.entity2->m_position[0] = m_world.entity2X;
-            m_world.entity2->m_position[2] = m_world.entity2Y;
+            m_world.entity2->m_position[0] = m_world.entity2Pos.x;
+            m_world.entity2->m_position[2] = m_world.entity2Pos.z;
 
             m_world.extra->Send_Message(3007, 5, 0, g_boardingCommandSl, strlen(g_boardingString) + 1,
                                         g_boardingStringArg, m_world.entity2->m_owner);

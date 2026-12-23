@@ -87,10 +87,10 @@ dword ABORDAGE_LOADER::Execute(dword)
             }
         }
 
-        m_world.entity2->m_position[0] = m_world.posX;
-        m_world.entity2->m_position[2] = m_world.posZ;
-        m_world.entity1->m_position[0] = m_world.entity1X;
-        m_world.entity1->m_position[2] = m_world.entity1Y;
+        m_world.entity2->m_position[0] = m_world.pos.x;
+        m_world.entity2->m_position[2] = m_world.pos.z;
+        m_world.entity1->m_position[0] = m_world.entity1Pos.x;
+        m_world.entity1->m_position[2] = m_world.entity1Pos.z;
     }
     else
     {
@@ -98,17 +98,17 @@ dword ABORDAGE_LOADER::Execute(dword)
 
         GAME_ENTITY_VIEW *entity2 = m_world.entity2;
         GAME_ENTITY_VIEW *entity1 = m_world.entity1;
-        entity1->m_position[0] = m_world.entity1X;
+        entity1->m_position[0] = m_world.entity1Pos.x;
 
-        m_world.posX =
+        m_world.pos.x =
             (m_world.distance - m_world.stopDistance) * (m_world.fadeTimer / m_world.travelDuration) * m_world.deltaX
-            + m_world.entity2X;
-        m_world.posZ =
+            + m_world.entity2Pos.x;
+        m_world.pos.z =
             (m_world.distance - m_world.stopDistance) * (m_world.fadeTimer / m_world.travelDuration) * m_world.deltaY
-            + m_world.entity2Y;
-        entity2->m_position[0] = m_world.posX;
-        entity2->m_position[2] = m_world.posZ;
-        float startY = m_world.entity1Y;
+            + m_world.entity2Pos.z;
+        entity2->m_position[0] = m_world.pos.x;
+        entity2->m_position[2] = m_world.pos.z;
+        float startY = m_world.entity1Pos.z;
         entity1->m_position[2] = startY;
 
         if (m_world.fadeTimer >= m_world.travelDuration)

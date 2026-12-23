@@ -17,6 +17,7 @@
 #include "api2d.h"
 #include "service.h"
 #include "sound_api.h"
+#include "cvector.h"
 
 // ---------------------------------------------------------------------------
 // Strings and zero-initialised module globals shared between translation units.
@@ -123,15 +124,9 @@ public:
     GAME_ENTITY_VIEW *entity2;         // +0x33890
     dword entity1Id;                   // +0x33894
     dword entity2Id;                   // +0x33898
-    float entity1X;                    // +0x3389C
-    dword unk_338A0;                   // +0x338A0
-    float entity1Y;                    // +0x338A4
-    float entity2X;                    // +0x338A8
-    float unk_338AC;                   // +0x338AC
-    float entity2Y;                    // +0x338B0
-    float posX;                        // +0x338B4
-    float posY;                        // +0x338B8
-    float posZ;                        // +0x338BC
+    CVECTOR entity1Pos;                // +0x3389C
+    CVECTOR entity2Pos;                // +0x338A8
+    CVECTOR pos;                       // +0x338B4
     float distance;                    // +0x338C0
     float stopDistance;                // +0x338C4
     float deltaX;                      // +0x338C8

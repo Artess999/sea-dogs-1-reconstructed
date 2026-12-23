@@ -2,33 +2,33 @@
 
 Status: **IN PROGRESS** (2026-12-23). First pass done: **50/50** catalogued
 body rows implemented and matched (`Implemented == function_count`);
-`reccmp --nolib` reads Accuracy **98.23%**, Progress **98.23%**;
+`reccmp --nolib` reads Accuracy **98.89%**, Progress **98.89%**;
 `datacmp` **148 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
-PE structural audit clean in the module range. Forty-six function rows are
+PE structural audit clean in the module range. Forty-seven function rows are
 exact (`NormalizeAngle`, `CalcAngle`, `InitFace`, `Realize`, `ResolveIni`,
-`FindMarker` and the helper/loader bodies remain exact; `Execute` improved
-from 68.09% to **89.53%** in the 2026-12-23 pass). Four rows are open compiler
-codegen tie-breaks (Init instruction scheduling, Execute frame-slot
-assignment and nonfade tail scheduling, ProcessMessage FPU/register order,
-and ExtractToken lazy save/loop order), with every reference call, branch,
-field offset, string, event and handler present.
+`FindMarker`, `ProcessMessage(unsigned char *)` and the helper/loader bodies
+remain exact; `Execute` improved from 68.09% to **89.53%** in the 2026-12-23
+pass). Three rows are open compiler codegen tie-breaks (Init instruction
+scheduling, Execute frame-slot assignment and nonfade tail scheduling, and
+ExtractToken lazy save/loop order), with every reference call, branch, field
+offset, string, event and handler present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.23%**, Progress **98.23%**, Implemented **100.00% (50 / 50)** |
-| exact rows | **46 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 4 open rows listed below |
+| `reccmp --nolib` | Accuracy **98.89%**, Progress **98.89%**, Implemented **100.00% (50 / 50)** |
+| exact rows | **47 / 50** function rows at 1.0 + **3 / 3** vtables at 100.00%; 3 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **148 variables, 0 issues** (all catalogued module globals/strings MATCH; literal-pool float/double constants except `g_zeroF`/`g_pi` are matched by value) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ABORDAGE_LOADER` `0x1000a0c8`, `Entity` `0x1000a0ec`, `IDF` `0x1000a17c` |
-| `.text` | ref **`0x8b3c`**, accepted/analysis **`0x8b12`** (-`0x2a`; analysis parity equal) |
+| `.text` | ref **`0x8b3c`**, accepted/analysis **`0x8b22`** (-`0x1a`; analysis parity equal) |
 | `.rdata` | ref **`0xa98`**, accepted **`0xa98`** (exact module constants/vtables layout; analysis shifts by debug-directory entry) |
 | `.data` | ref virtual **`0x24ed8`**, accepted/analysis **`0x3738`**; module initialized strings/constants/globals block matches the reference byte-for-byte (`datacmp` 148/148), remaining size difference is CRT/library closure |
 | `.reloc` | ref **`0xd16`**, ours **`0x8dc`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, module objects `0x0b/8447` x13 vs ref x14) + RTM `VC98\LIB`, `/ML`; Rich **`LIB-DIFF`** (verified benign discarded-TU/library closure: ref-only `0x0c1c7b` product 12 build 7291 = `AliasObj60` weak-alias objects x3; count diffs `0x10000` 63/50, `0xa1fe8` 81/65, `0xb20ff` 14/13, `0x131f62` 7/5; see "Rich LIB-DIFF" below) |
 | target row | `tools/recon/targets.json`: `libs` `[]`; cflags `/Od /Og /Oi /Ot /Oy /Ob1 /Gs /Gy /Ow` (without `/Ow` accuracy drops to 86.78; default `/O2` drops to 87.70) |
-| analysis parity | `.text 0x8b12 bytes on both sides` (`build_debug_vc6.py --target ABORDAGE_LOADER --skip-build`) |
+| analysis parity | `.text 0x8b22 bytes on both sides` (`build_debug_vc6.py --target ABORDAGE_LOADER --skip-build`) |
 | structure audit | module range `0x10001000..0x10003683`: **no** `code`, `unclassified`, `data` or padding spans inside the module code range (there are 0 spans below `0x10003683`); no strong structure-only start; all unexplained spans are CRT/library at/above `0x100037c0`. `blindspots`: `gap-unexplained: 1 (0 with non-padding bytes)`, 2 outside-IDA starts (0 strong: `0x1000497b`, `0x1000870f`), Ghidra 178 procedures / 177 same-start / 29 IDA-only / 0 Ghidra-only |
 
 ## Inventory and catalogue
@@ -76,7 +76,7 @@ and **3 VTABLE** markers.
 | 0x10001230 | `ABORDAGE_LOADER::Init` (services, path, faces, nodes, loaders, event 2030) | `?Init@ABORDAGE_LOADER@@UAEKPAX@Z` | 99.67 |
 | 0x10001670 | `ABORDAGE_LOADER::Execute` (tick/fade, node placement, travel interpolation) | `?Execute@ABORDAGE_LOADER@@UAEKK@Z` | 89.53 |
 | 0x10001ab0 | `ABORDAGE_LOADER::Realize` (check v73, textures, fade end, events 3007/0x0e/2030) | `?Realize@ABORDAGE_LOADER@@UAEJKJ@Z` | 100 |
-| 0x10001e10 | `ABORDAGE_LOADER::ProcessMessage` (0x0e boarding setup, 0x17 v77) | `?ProcessMessage@ABORDAGE_LOADER@@UAEKPAUMESSAGE@@@Z` | 66.67 |
+| 0x10001e10 | `ABORDAGE_LOADER::ProcessMessage` (0x0e boarding setup, 0x17 v77) | `?ProcessMessage@ABORDAGE_LOADER@@UAEKPAE@Z` | 100 |
 | 0x10002010 | `ABORDAGE_LOADER::f5` stub | `?f5@ABORDAGE_LOADER@@UAEKKKK@Z` | 100 |
 | 0x10002020 | `IDF` ctor | `??0IDF@@QAE@XZ` | 100 |
 | 0x10002070 | `IDF` scalar deleting destructor | `??_GIDF@@UAEPAXI@Z` | 100 |
@@ -136,7 +136,9 @@ and **3 VTABLE** markers.
   `IDF m_idf` at `+0x000`, then `ships[64]` (+0x222c0),
   `shipCount`/`shipMaxClass`, `cannons[32]`, `nations[5]`, `islands[48]`,
   `officers[16]`, `items[128]`, `skills[32]`, `defaultField[0x40]`,
-  `screenW/H`, entity pointers/coordinates, `dx/dy/distance/stopDistance/
+  `screenW/H`, entity pointers and the three `CVECTOR` position members
+  `entity1Pos` (+0x3389C), `entity2Pos` (+0x338A8), `pos` (+0x338B4),
+  `dx/dy/distance/stopDistance/
   travelDen`, `VAPI* api/extra`, `nodeApi`, services, `path`, `spriteRect`,
   `scaleX/Y`, `shipData1/2`, tick/shade fields, `faces[5]` (+0x34a70),
   `m_34B30..m_34B3C`, `state`, `texture`, `timer`, `screenWf`, `fov/baseFov`,
@@ -178,6 +180,15 @@ and **3 VTABLE** markers.
   (mode/music toggle), v06 `+0x18` (texture), v12 `+0x30` (face blit),
   v27 `+0x6c` (service flag). Events use `"s"`, `"sl"`, `"ll"`, 2030/3007/
   0x0e payloads and `exp_point_for_abordage` INI format resolution.
+
+- `ProcessMessage(unsigned char *)` is exact: the entity positions are
+  `CVECTOR` members written per-component (`entity1Pos.x/z`, `entity2Pos.x/z`),
+  and `m_world.pos = m_world.entity2Pos` is a 12-byte struct copy (the
+  reference `lea edx,[esi+0x33b10]` plus `edi` loads). The expression order
+  `shipData1/2`, four position components, `pos` copy, `stopDistance`,
+  `deltaX/Y`, `distance`, `CalcAngle`, angle selection matches the reference
+  schedule; both switch arms `break` to the single final `return 1` so VC6
+  keeps the lazy `push edi` after the `pData` guard and shares the epilogue.
 
 ## Rich LIB-DIFF (verified 2026-12-18)
 
@@ -256,14 +267,7 @@ module debt.
    register/scheduler choices; every call, branch, field store, x87 arithmetic
    operation, string, camera event and entity write is present. Source
    declaration/order variants do not change the slot selection.
-3. **`ProcessMessage` 66.67**: `edi` is popped early (ours does not keep a
-   callee-saved register through the boarding arm), message-head source/
-   command spill slot reuse, FPU scheduling for stop distance/position/sqrt
-   and the `CalcAngle` arguments, and ternary `/` branch inversion; all four
-   head fields copied, null guards, both switch arms (`0x0e` and `0x17`),
-   event 2030/3007 calls, id lookups, `sqrt`, both `NormalizeAngle` calls and
-   the `angleOffset` pi/zero selection match.
-4. **`ExtractToken` 55.10**: lazy callee-save placement (`ebp` pushed before
+3. **`ExtractToken` 55.10**: lazy callee-save placement (`ebp` pushed before
    the argument guards in ours, after them in reference), loop rotation/
    compare placement, and `ebx/ebp/edx` vs `ebp/edx` local roles; all three
    null guards, delimiter scan, NUL terminator and positive-remaining
