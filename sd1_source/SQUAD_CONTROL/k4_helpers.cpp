@@ -260,45 +260,35 @@ int SQUAD_CONTROL::UpdateCommandState()
 int SQUAD_CONTROL::SelectNextShip()
 {
     BOOL passedTarget = 0;
-    int i = 0;
-    if (m_shipCount > 0)
+    for (int i = 0; i < m_shipCount; ++i)
     {
-        do
+        if (!m_entries[i].m_active)
         {
-            if (!m_entries[i].m_active)
+            m_entries[i].m_data.SetSelected(0);
+            m_entries[i].m_icon.SetState(0);
+            if (passedTarget)
             {
-                m_entries[i].m_data.SetSelected(0);
-                m_entries[i].m_icon.SetState(0);
-                if (passedTarget)
-                {
-                    m_entries[m_selectedIndex].m_data.m_target = (dword)m_entries[i].m_ship;
-                    m_entries[i].m_data.SetSelected(1);
-                    m_entries[i].m_icon.SetState(1);
-                    return (int)((VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, g_strFormatLb_3,
-                                                               m_entries[i].m_ship->m_id, 1));
-                }
-                if (m_entries[m_selectedIndex].m_data.m_target == (dword)m_entries[i].m_ship)
-                    passedTarget = 1;
+                m_entries[m_selectedIndex].m_data.m_target = (dword)m_entries[i].m_ship;
+                m_entries[i].m_data.SetSelected(1);
+                m_entries[i].m_icon.SetState(1);
+                return (int)((VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, g_strFormatLb_3,
+                                                           m_entries[i].m_ship->m_id, 1));
             }
-            ++i;
-        } while (i < m_shipCount);
-    }
-    int nextIndex = 0;
-    if (m_shipCount > 0)
-    {
-        for (;;)
-        {
-            if (!m_entries[nextIndex].m_active)
-                break;
-            ++nextIndex;
-            if (nextIndex >= m_shipCount)
-                return nextIndex;
+            if (m_entries[m_selectedIndex].m_data.m_target == (dword)m_entries[i].m_ship)
+                passedTarget = 1;
         }
-        m_entries[m_selectedIndex].m_data.m_target = (dword)m_entries[nextIndex].m_ship;
-        m_entries[nextIndex].m_data.SetSelected(1);
-        m_entries[nextIndex].m_icon.SetState(1);
-        return (int)((VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, g_strFormatLb_4,
-                                                   m_entries[nextIndex].m_ship->m_id, 1));
+    }
+    int nextIndex;
+    for (nextIndex = 0; nextIndex < m_shipCount; ++nextIndex)
+    {
+        if (!m_entries[nextIndex].m_active)
+        {
+            m_entries[m_selectedIndex].m_data.m_target = (dword)m_entries[nextIndex].m_ship;
+            m_entries[nextIndex].m_data.SetSelected(1);
+            m_entries[nextIndex].m_icon.SetState(1);
+            return (int)((VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, g_strFormatLb_4,
+                                                       m_entries[nextIndex].m_ship->m_id, 1));
+        }
     }
     return nextIndex;
 }

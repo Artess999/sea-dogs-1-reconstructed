@@ -8,8 +8,8 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 92 markers incl. 8 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 86.81%**, **Progress 86.81%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 55 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 87.01%**, **Progress 87.01%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 56 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
@@ -17,7 +17,7 @@ reccmp closure not reached).
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 86.81%`, `Progress 86.81%`, with
+The current report records `Accuracy 87.01%`, `Progress 87.01%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -116,8 +116,10 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 - `SQC_SHIP_INFO::Init` **40.23 -> 42.29** (RECT declaration order);
   `SQC_SHIP_DATA::Draw` **60.78 -> 64.36** (zero-init `rcFlag`, compute
   `x`/`y` before `v22`); `SQC_SHIP_INFO::Draw` **53.08 -> 56.53**.
-- `SQUAD_CONTROL::SelectNextShip` **61.04 -> 83.40** (flag became a branch
-  instead of `sete`).
+- `SQUAD_CONTROL::SelectNextShip` **83.40 -> 100.00**: both scans are plain
+  `for` loops over `m_shipCount` with the inactive-ship return block inside
+  the loop body; this reproduces the reference rotated loop tests, shared
+  epilogues and block layout.
 - `CreateEntity` **98.08 -> 100.00**: marked the CRT bodies `??3@YAXPAX@Z`
   (`0x10007563`) and `??2@YAPAXI@Z` (`0x10007611`) as `LIBRARY`, so the
   operator-new/delete call targets resolve on both sides across the module;
@@ -163,7 +165,7 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 30
+handlers on all 13 EH functions. All 84 module rows are matched; the 28
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot / RECT-call-shape tie-breaks, not missing statements or handlers.
 The lowest rows are `f5` 34.20%, `f4` 37.31%, `SQC_SHIP_DATA::Init` 38.22%,
