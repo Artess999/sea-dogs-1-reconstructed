@@ -737,24 +737,27 @@ dword CANNON::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     try
     {
-        int i;
-        if (m_ship && m_ship->m_isPlayer == 1 && iMsg == 0x100)
+        if (!m_ship)
+            return 0;
+        if (m_ship->m_isPlayer != 1)
+            return 0;
+        if (iMsg != 0x100)
+            return 0;
+        switch (g_keyTable->Find(0, wParam))
         {
-            switch (g_keyTable->Find(0, wParam))
+            case 4:
             {
-                case 4:
-                    i = 0;
-                    while (i < 5)
-                    {
-                        m_borts[i].m_targetDistance = 100000.0f;
-                        ++i;
-                    }
-                    Fire();
-                    break;
-                case 9:
-                    m_manualAim ^= 1;
-                    break;
+                int i;
+                for (i = 0; i < 5; i++)
+                {
+                    m_borts[i].m_targetDistance = 100000.0f;
+                }
+                Fire();
+                break;
             }
+            case 9:
+                m_manualAim ^= 1;
+                break;
         }
         return 0;
     }
