@@ -529,3 +529,26 @@ canonical decorated symbol `?GetShipType@CMainMap@@QAEJHJ@Z` confirms
 string `g_logGetShipTypeByClass` reads
 `"long CMainMap::GetShipType(BOOL merchant, long class_code)"`; the BOOL/int
 parameter and `merchant`/`class_code` names are kept.
+
+## MapParseFormat functional identity and naming recheck (2026-12-23)
+
+REA IDA/Ghidra at `0x1000A7A0` (`0x1000A7A0..0x1000AB9F`, 1026 bytes) confirms
+the complete body: validate `out`, clear the 0x1D0-byte descriptor and set
+`surfaces[0] = -1234`, read the layout string, then parse the optional `font`,
+`file`, `rgb`, `txt`, `run` and `rgbfont` tokens, scale the font size when
+requested, load the image/rect, parse the color/font average, blit and create
+the image surface, draw the text to the format surface and target surface, and
+clear `m_hasAvg` before returning 1. The 79.43% row had three source-shape
+differences: it initialised `fontSize`/`width`/`height` (absent at prologue in
+the reference), used `0.0f`/`0.1f` literals instead of the catalogue constants
+`g_zeroFloat`/`g_unk_1bb1c`, and assigned `textRect.left` before `textRect.top`
+(reference stores `top` then `left`). Removing the redundant zero-initializers,
+using the named constants with a local denominator, and writing `top` before
+`left` reproduces the reference instruction stream exactly; the row is now
+100.00% with an empty diff, and the method left the queue. The new `g_font`
+GLOBAL marker at `0x10055A08` resolves the four `g_font` loads in this body and
+is confirmed by `datacmp` 0 issues (696 variables). Naming recheck: the
+canonical decorated symbol `?MapParseFormat@@YIHPBD0HPAX@Z` confirms
+`int __fastcall MapParseFormat(const char *, const char *, int, void *)`; no
+reference string names the parameters, so the semantic `app`/`key`/`surface`/`out`
+names are kept.

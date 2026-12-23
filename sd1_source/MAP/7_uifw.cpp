@@ -102,9 +102,9 @@ int __fastcall MapParseFormat(const char *app, const char *key, int surface, voi
 {
     int scaleFlag = 1;
     int hasImage = 0;
-    int fontSize = 0;
+    int fontSize;
     int red, green, blue;
-    int width = 0, height = 0;
+    int width, height;
     int image;
     int newSurface;
     COLORREF color = 40191;
@@ -134,8 +134,12 @@ int __fastcall MapParseFormat(const char *app, const char *key, int surface, voi
     {
         rest = MapSplitToken(found, fontName, g_formatFontDelim);
         sscanf(rest, g_formatFontSizeFormat, &fontSize, &scaleFlag);
-        if (!scaleFlag && g_uiScaleX != 0.0f)
-            fontSize = (int)((double)fontSize / (g_uiScaleX + 0.1f));
+        if (!scaleFlag && g_uiScaleX != g_zeroFloat)
+        {
+            float denom = g_uiScaleX;
+            denom += g_unk_1bb1c;
+            fontSize = (int)((double)fontSize / denom);
+        }
     }
 
     found = MapFindToken(layout, g_formatFileToken);
@@ -160,8 +164,8 @@ int __fastcall MapParseFormat(const char *app, const char *key, int surface, voi
     {
         MapSplitToken(found, formatBlock->head.text, g_formatTxtQuote);
         g_font->MeasureText(fontName, fontSize, 0, formatBlock->head.text, &width, &height);
-        textRect.left = 0;
         textRect.top = 0;
+        textRect.left = 0;
         textRect.right = width;
         textRect.bottom = height;
     }

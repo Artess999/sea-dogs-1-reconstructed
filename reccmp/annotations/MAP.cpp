@@ -2022,6 +2022,8 @@ VAPI *g_api;
 API2D *g_api2d;
 // GLOBAL: MAP 0x100559F4
 int g_pendingIslandOpen;
+// GLOBAL: MAP 0x10055A08
+MAP_FONT *g_font;
 // GLOBAL: MAP 0x10055A0C
 MAP_PLAYER *g_player;
 // GLOBAL: MAP 0x10055A44
