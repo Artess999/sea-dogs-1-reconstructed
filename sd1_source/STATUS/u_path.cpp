@@ -202,30 +202,38 @@ const char *STATUS_PATH::ResolveAt(const char *app, char *source)
 }
 
 // 0x100104B0
-const char *STATUS_PATH::GetValue(const char *app, const char *key, char *out)
+void STATUS_PATH::GetValue(const char *app, const char *key, char *out)
 {
+    char expanded[1024];
     GetPrivateProfileStringA(app, key, g_defaultStrings + 4, out, 0x400, m_dir);
     ResolveIni(out);
     ResolveAt(app, out);
-    char expanded[1024];
+    unsigned int outCount = 0;
     expanded[0] = 0;
-    unsigned int outPos = 0;
-    for (unsigned int i = 0; i < strlen(out) + 1; ++i)
+    if (out)
     {
-        char ch = out[i];
-        if (ch == '$')
+        unsigned int in = 0;
+        if (strlen(out) + 1 != 0)
         {
-            strcat(expanded, m_language);
-            outPos = (unsigned int)strlen(expanded);
+            do
+            {
+                char c = out[in];
+                if (c == '$')
+                {
+                    strcat(expanded, m_language);
+                    outCount = (unsigned int)strlen(expanded);
+                    expanded[outCount] = 0;
+                }
+                else
+                {
+                    expanded[outCount++] = c;
+                    expanded[outCount] = 0;
+                }
+                ++in;
+            } while (in < strlen(out) + 1);
         }
-        else
-        {
-            expanded[outPos++] = ch;
-        }
-        expanded[outPos] = 0;
+        strcpy(out, expanded);
     }
-    memcpy(out, expanded, strlen(expanded) + 1);
-    return out;
 }
 
 // 0x100105C0

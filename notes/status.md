@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **89.99%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **90.13%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **89.99%**, Progress **89.99%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 180 rows raw 100%, 61 rows below 100% |
+| `reccmp --nolib` | Accuracy **90.13%**, Progress **90.13%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 181 rows raw 100%, 60 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -835,6 +835,20 @@ Catalogue/name decisions checked against the reference PE and PDB:
   signature. `datacmp` remains 1078 variables / 0 issues, `verexp` empty,
   12 vtables 100%, `.text` parity `0x1b2ca`; reccmp `--nolib`
   Accuracy/Progress **89.99%**.
+- **STATUS_PATH::GetValue (0x100104B0) exact and REA/naming recheck
+  (2026-12-23):** row is now `100%`. REA IDA body confirms the
+  `GetPrivateProfileStringA` + `ResolveIni`/`ResolveAt` load, `out` null guard,
+  `$` language expansion over the full `strlen(out) + 1` range with the
+  terminator stored in both branches, and final `strcpy(out, expanded)`. The
+  reference body is byte-for-byte the same shape as `TWN_PATH::ReadKey`
+  (0x1000EEE0, `void`) and leaves EAX untouched as a void helper does; the
+  earlier reconstructed `const char *` return type was a naming/signature
+  error (no reference string names the method, all call sites ignore the
+  return). Corrected to `void` in `STATUS.h`, the implementation, and the
+  catalogue symbol `?GetValue@STATUS_PATH@@QAEXPBD0PAD@Z`; the TWN-style
+  `do/while` with the guarded loop matches the reference 260-byte body
+  exactly. `datacmp` remains 1078 variables / 0 issues, `verexp` empty,
+  12 vtables 100%; reccmp `--nolib` Accuracy/Progress **90.13%**.
 - **Accepted first-pass bar:** functional identity + audit passed; reccmp
   accuracy closure (100.00%) is still open. Worktree note: `sd1_source/STATUS/`
   and `reccmp/annotations/STATUS.cpp` are new files; `tools/recon/targets.json`

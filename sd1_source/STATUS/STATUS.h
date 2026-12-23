@@ -130,7 +130,7 @@ public:
     const char *ResolveAt(const char *app, char *source);
     const char *ResolveHashString(char *buffer, const char *text);
     char *GetString(const char *app, const char *key);
-    const char *GetValue(const char *app, const char *key, char *out);
+    void GetValue(const char *app, const char *key, char *out);
     const char *GetText(const char *app, const char *key, char *out);
     void ExpandText(char *source);
     void GetRectScaled(const char *app, const char *key, int *out, float sx, float sy);
