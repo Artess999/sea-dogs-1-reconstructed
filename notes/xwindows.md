@@ -1,8 +1,8 @@
 # XWINDOWS - first pass record
 
-Status: **IN PROGRESS** (2026-12-22). 38 module functions implemented and
-matched (`Implemented 38/38`), Accuracy **96.82%**, Progress **96.82%**
-(effective sum 36.792 / 38; `WS_LIST::Init` bare raw 99.49 and
+Status: **IN PROGRESS** (2026-12-23). 38 module functions implemented and
+matched (`Implemented 38/38`), Accuracy **97.34%**, Progress **97.34%**
+(effective sum 36.988 / 38; `WS_LIST::Init` bare raw 99.49 and
 `WS_LIST::ProcessMessage(dword, dword, dword)` raw 91.90/effective 100).
 `datacmp --all` 0 issues (21 variables, all MATCH); `verexp` empty; all four
 vtables 100%; Rich set identical including counts (`COMPILER-MATCH`); module
@@ -12,7 +12,7 @@ PE-range audit shows only data/padding, no strong missed start.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.82%**, Progress **96.82%**, Implemented **38 / 38** |
+| `reccmp --nolib` | Accuracy **97.34%**, Progress **97.34%**, Implemented **38 / 38** |
 | `datacmp --all --verbose` | **21 variables, 0 issues** (all MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, **100%** (`WS_BACKGROUND` 0x10009098, `Entity` 0x100090bc, `WS_LIST` 0x100090ec, `XWINDOWS` 0x10009128) |
@@ -60,7 +60,7 @@ All rows not listed below are raw 100.00%:
 | 0x10001b40 | `WS_BACKGROUND::QuadBand` | 51.16 |
 | 0x100021b0 | `WS_LIST::Init` | 99.49 (effective 100.00, one scheduling op) |
 | 0x10002d60 | `WS_LIST::ProcessMessage(dword, dword, dword)` | 91.90 (effective 100.00, register coloring only) |
-| 0x10003980 | `XWINDOWS::ProcessMessage` | 64.23 |
+| 0x10003980 | `XWINDOWS::ProcessMessage` | 83.90 |
 
 The other 33 module rows and the four vtables are raw 100:
 `RECT_F::Offset`, `Floor`, `WS_BACKGROUND::WS_BACKGROUND`,
@@ -173,16 +173,23 @@ only by VC6 scheduling/register allocation/stack-slot choices.
    frame; ours uses four base-field registers (esi/ebx/edi/ebp), one extra
    frame slot and stack reloads in the shared q-store tail. Same 12 q stores
    and 8 switch cases.
-3. **`XWINDOWS::ProcessMessage` 64.23%** - all three switch cases
+3. **`XWINDOWS::ProcessMessage` 83.90%** - all three switch cases
    (0x0C/0x13/0x21), default forwarding, create/copy/alloc and both -1
-   returns present. Remaining: prologue saves `edi` globally instead of
-   shrink-wrapping it into case 0x21; message pointer is `ecx` instead of the
-   reference `esi`; payload pointer is recomputed from message instead of
-   kept in `edx`; our loop-bound `if (slot >= 0x100)` emits one extra
-   `cmp/jl` after the slot scan. Tried head-first/arg-first, local `result`
-   vs direct `m_count`, nested vs local `ev`, and three slot-loop shapes;
-   none removed the register-allocation cascade cleanly. Every case and
-   return value matches the reference logic.
+   returns present. The cursor now advances through the payload (`++cursor.words`,
+   giving the reference `lea edx,[+0x10]` / `add edx,4` access), the slot scan
+   is the reference `while (slot < 0x100)` / `goto found` form with the
+   loop-body `cmp [edx],-1` and `inc/add/cmp/jl` sequence matching, and the
+   item/result checks/order allocate `item` in `esi` and `result` in `eax`
+   (result check precedes item check in our emitted block order). Remaining
+   differences: `edi` is saved globally rather than shrink-wrapped into
+   case 0x21 (so head copies use `[esp+0xc]/[esp+0x14]` instead of `+8/+0x10`,
+   and all epilogues pop `edi`); the `push edx` for `CreateWidget` is
+   scheduled after `repne scasb` instead of before it in the inline `strcpy`
+   block. Every reference branch, call, field offset and constant is present;
+   checked many loop/condition/locals forms (`while`/`for`/pointer/break/goto`,
+   `long`/`int`/cast variants, declaration and case order) and the reversed
+   result/item check order is the best measured form (baseline original-order
+   cursor form scores 79.40%).
 4. **`WS_LIST::ProcessMessage(dword, dword, dword)` 91.90% raw / 100 effective** - the 543
    reference instructions, operands, stack slots and control-flow targets all
    match (no missing/extra instruction); only register roles differ

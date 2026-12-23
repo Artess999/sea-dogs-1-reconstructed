@@ -78,26 +78,33 @@ dword XWINDOWS::ProcessMessage(LPBYTE pData)
 
         case 0x21:
         {
-            strcpy(g_windowName, cursor.text + 4);
+            ++cursor.words;
 
-            XW_WIDGET *item = CreateWidget(cursor.text + 4);
+            strcpy(g_windowName, cursor.text);
 
-            if (!item)
-                return (dword)-1;
+            XW_WIDGET *item = CreateWidget(cursor.text);
 
             long result = m_count;
 
             if (result >= 0x100)
                 return (dword)-1;
 
-            int slot = 0;
-
-            while (slot < 0x100 && m_map[slot] != -1)
-                ++slot;
-
-            if (slot >= 0x100)
+            if (!item)
                 return (dword)-1;
 
+            int slot = 0;
+
+            while (slot < 0x100)
+            {
+                if (m_map[slot] == -1)
+                    goto found;
+
+                ++slot;
+            }
+
+            return (dword)-1;
+
+found:
             if (slot < 0)
                 return (dword)-1;
 
