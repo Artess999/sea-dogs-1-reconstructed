@@ -542,42 +542,43 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
 int __fastcall CreateLayoutButton(const char *app, const char *key, int surface, int id, int style, int flags,
                                   int callback, int owner, MENU_UI_SLOT *slot, Menu2D *menu2d)
 {
-    UI_FORMAT_BLOCK *formatBlock = (UI_FORMAT_BLOCK *)slot;
     int scaleFlag = 1;
     int fontSize;
     int copyCaption2;
-    int styleFlags;
-    int dxValue;
-    int dyValue;
-    int width;
-    int height;
     int red;
     int green;
     int blue;
+    int width;
+    int height;
+    int dxValue;
+    int dyValue;
     int image;
     int newSurface;
-    int count;
+    char Buffer[256];
+    char fontName[256];
+    char fileName[256];
+    char savedCaption[256];
+    // Reference frame reserves five 4-byte entries for the button colours;
+    // only the four states are initialised and used.
+    COLORREF colors[5];
     RECT rc;
     RECT imageRect;
     RECT iconRect;
     RECT localRect;
-    COLORREF colors[4];
-    char Buffer[256];
-    char fileName[256];
-    char fontName[256];
-    char savedCaption[256];
     const char *layout;
     const char *found;
     const char *rest;
     const char *suffix;
     dword *surfaceSlot;
-    COLORREF *colorPtr;
-    dword *surfacePtr;
+    int count;
+    int i;
     MenuButton *widget;
     UI_BUTTON_STATE *state;
+    UI_FORMAT_BLOCK *formatBlock;
 
-    if (!formatBlock)
+    if (!slot)
         return 0;
+    formatBlock = (UI_FORMAT_BLOCK *)slot;
     copyCaption2 = style & 0x80000;
     if (copyCaption2)
         strcpy(savedCaption, formatBlock->head.button.caption2);
@@ -599,7 +600,11 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
         rest = CopyToken(found, fontName, g_strComma_12);
         sscanf(rest, g_strFormatInt2_4, &fontSize, &scaleFlag);
         if (!scaleFlag && g_uiScaleX != g_zeroFloat)
-            fontSize = (int)((double)fontSize / (g_uiScaleX + g_fontSizeAdjust));
+        {
+            float denom = g_uiScaleX;
+            denom += g_fontSizeAdjust;
+            fontSize = (int)((double)fontSize / denom);
+        }
     }
 
     found = FindLayoutToken(layout, g_strFile_2);
@@ -621,9 +626,9 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
                     *surfaceSlot = (dword)newSurface;
                     DrawImageAt(newSurface, image, 0, 0, 0);
                 }
-                suffix += 20;
                 ++surfaceSlot;
-            } while (suffix < MenuButtonSuffixes[0] + sizeof(MenuButtonSuffixes));
+                suffix += 20;
+            } while ((int)suffix < (int)(MenuButtonSuffixes[0] + sizeof(MenuButtonSuffixes)));
             g_api2d->GetSpriteRect(formatBlock->surfaces[0], &imageRect);
         }
     }
@@ -645,10 +650,10 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
         CopyToken(found, formatBlock->head.button.caption, g_strQuote_11);
         if (copyCaption2)
             strcpy(formatBlock->head.button.caption, savedCaption);
-        if (strlen(formatBlock->head.button.caption) <= 1)
-            sprintf(Buffer, g_strFormatStr_5, formatBlock->head.button.caption);
-        else
+        if (strlen(formatBlock->head.button.caption) > 1)
             sprintf(Buffer, g_strASA, formatBlock->head.button.caption);
+        else
+            sprintf(Buffer, g_strFormatStr_5, formatBlock->head.button.caption);
         g_menuFont->MeasureText(fontName, fontSize, 0, Buffer, &width, &height);
         rc.top = 0;
         rc.left = 0;
@@ -662,20 +667,20 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
         }
     }
 
-    styleFlags = style & 0xFFF7FFFF;
+    style &= 0xFFF7FFFF;
 
     found = FindLayoutToken(layout, g_strDx_3);
     if (found)
     {
         sscanf(found, g_strFormatInt_16, &dxValue);
-        rc.right = (LONG)((double)dxValue * (scaleFlag ? g_uiScaleX : g_oneFloat));
+        rc.right = (LONG)(dxValue * (scaleFlag ? g_uiScaleX : g_oneFloat));
     }
 
     found = FindLayoutToken(layout, g_strDy_3);
     if (found)
     {
         sscanf(found, g_strFormatInt_17, &dyValue);
-        rc.bottom = (LONG)((double)dyValue * (scaleFlag ? g_uiScaleY : g_oneFloat));
+        rc.bottom = (LONG)(dyValue * (scaleFlag ? g_uiScaleY : g_oneFloat));
     }
 
     found = FindLayoutToken(layout, g_strRun_2);
@@ -724,43 +729,39 @@ int __fastcall CreateLayoutButton(const char *app, const char *key, int surface,
         rc = imageRect;
     ParseLayoutPosition(layout, &rc, &formatBlock->x, &formatBlock->y);
 
+    rc.bottom = rc.bottom + 1;
     localRect.left = rc.left;
     localRect.top = rc.top;
     localRect.right = rc.right;
-    localRect.bottom = rc.bottom + 1;
-    rc.bottom = localRect.bottom;
+    localRect.bottom = rc.bottom;
     OffsetRect(&rc, formatBlock->x, formatBlock->y);
 
-    surfacePtr = &formatBlock->surfaces[0];
-    colorPtr = colors;
-    count = 4;
-    do
+    for (count = 0; count < 4; ++count)
     {
         if (!strlen(fileName))
         {
             newSurface = CreateTrackedSurface(&localRect);
-            *surfacePtr = (dword)newSurface;
+            formatBlock->surfaces[count] = (dword)newSurface;
             BlitClipped(newSurface, surface, &localRect, &rc, 0);
         }
-        if (strlen(formatBlock->head.text))
+        if (strlen(formatBlock->head.button.caption))
         {
-            MenuDrawText(g_menuFont, fontName, fontSize, (int)*surfacePtr, (localRect.right - localRect.left) / 2,
-                         (localRect.bottom - localRect.top) / 2 + 1, 5, 0, *colorPtr, formatBlock->head.text);
+            MenuDrawText(g_menuFont, fontName, fontSize, (int)formatBlock->surfaces[count],
+                         (int)((localRect.right - localRect.left) / 2),
+                         (int)((localRect.bottom - localRect.top) / 2 + 1), 5, 0, colors[count],
+                         formatBlock->head.button.caption);
         }
         if (formatBlock->type >= 0)
         {
-            FillScaledRect((int)*surfacePtr, formatBlock->type, localRect.left, localRect.top, localRect.right,
-                           localRect.bottom, 0);
+            FillScaledRect((int)formatBlock->surfaces[count], formatBlock->type, localRect.left, localRect.top,
+                           localRect.right, localRect.bottom, 0);
         }
-        ++colorPtr;
-        ++surfacePtr;
-        --count;
-    } while (count);
+    }
 
-    widget = menu2d->CreateButton(id, &rc, styleFlags, flags, callback, owner);
+    widget = menu2d->CreateButton(id, &rc, style, flags, callback, owner);
     formatBlock->widget = widget;
     state = (UI_BUTTON_STATE *)widget;
-    for (int i = 0; i < 4; ++i)
+    for (i = 0; i < 4; ++i)
     {
         state->surfaces[i] = formatBlock->surfaces[i];
         state->colors[i] = (dword)colors[i];

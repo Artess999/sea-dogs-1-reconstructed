@@ -24,7 +24,6 @@ MenuWindowBase *g_screenWindows[7];
 dword g_currentScreen = 0;
 dword g_screenSwitchPending = 0;
 dword g_lastFrameDelta = 0;
-dword g_pendingScreen = 0xFFFFFFFF;
 dword g_defaultFaceImage = 0xFFFFFFFF;
 dword g_playerExperience = 2;
 void *g_gameObject = 0;
