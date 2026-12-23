@@ -8,7 +8,7 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 92 markers incl. 8 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 87.21%**, **Progress 87.21%**, **Implemented 100.00% (84 / 84)** |
+| reccmp (`--nolib`) | **Accuracy 87.34%**, **Progress 87.34%**, **Implemented 100.00% (84 / 84)** |
 | exact rows | 57 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
@@ -17,7 +17,7 @@ reccmp closure not reached).
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 87.21%`, `Progress 87.21%`, with
+The current report records `Accuracy 87.34%`, `Progress 87.34%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -63,6 +63,14 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 
 ## Latest improvements
 
+- `SQC_COMMAND::Draw` **78.53 -> 89.23**: the reference keeps the text origin in
+  a 16-byte local float array (`pos[0]`/`pos[3]`), whose indexed updates make
+  VC6 preserve the x87 evaluation order (`fild rc->left`, `fild rc->top`, width
+  calculation, `fadd st(1)`). Replacing the scalar `x`/`y` locals with this
+  array makes the whole body instruction-identical; the only remaining diff is
+  the prologue's two dead zero-init stores for the unused tail elements (VC6
+  DSE drops them at the current source shape). Accuracy/Progress **87.21 ->
+  87.34**.
 - `SQUAD_CONTROL::SelectOtherPrev` **82.81 -> 100.00**: moved the loop counter
   `i` and final return outside the `try`, made the second scan use
   `if (active) continue;`, and read the ship id through the inline

@@ -100,10 +100,13 @@ void SQC_COMMAND::Draw(RECT *rc)
     RECT srcRect = {0, 0, 128, 20};
     m_quad.SetupEx(m_texture, *rc, m_service, texRect, srcRect);
     m_quad.SetRect(rc);
-    float x = (float)(128 - (int)m_textWidth) * 0.5f + (float)rc->left;
-    float y = (float)rc->top + 2.0f;
+    float pos[4];
+    pos[0] = (float)rc->left;
+    pos[3] = (float)rc->top;
+    pos[0] += (float)(128 - (int)m_textWidth) * 0.5f;
+    pos[3] += 2.0f;
     m_api->SetCurrentFontPage((dword)m_font);
     m_api->SetFontColor(0, 0, 0);
     m_api->SetFontCacheClipRect(0);
-    m_api->DrawCurrentPageText(TruncToDword(x), TruncToDword(y), m_text);
+    m_api->DrawCurrentPageText(TruncToDword(pos[0]), TruncToDword(pos[3]), m_text);
 }
