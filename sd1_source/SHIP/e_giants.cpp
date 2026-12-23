@@ -1387,12 +1387,12 @@ dword SHIP::ProcessMessage(BYTE *pData)
                 target->m_destAxisY = 0.0f;
                 target->m_destAxisZ = 0.0f;
 
-                fall->m_minX = 0.0f;
-                fall->m_minY = 0.0f;
-                fall->m_minZ = 0.0f;
-                fall->m_maxX = target->m_maxX;
-                fall->m_maxY = target->m_maxY;
-                fall->m_maxZ = target->m_maxZ;
+                fall->m_min.x = 0.0f;
+                fall->m_min.y = 0.0f;
+                fall->m_min.z = 0.0f;
+                fall->m_max.x = target->m_max.x;
+                fall->m_max.y = target->m_max.y;
+                fall->m_max.z = target->m_max.z;
 
                 hitEntry->m_entityId = -1;
 

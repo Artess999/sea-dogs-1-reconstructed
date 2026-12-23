@@ -686,7 +686,7 @@ dword SHIP::ProcessMessage(dword msg, dword key, dword flags)
 //    left-to-right in the call so VC6's right-to-left evaluation evaluates
 //    f7, f6(random), f5, f4, f3(random), f2, f1(random), matching the asm.
 
-int SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
+bool SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
 {
     try
     {
@@ -709,11 +709,14 @@ int SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
         iam->ApplyDamage(3000, 0);
         enemy->UpdateExperienceFor(iam->m_ship.m_hullMax / 4, iam, 2);
 
-        int diff = enemy->m_ship.m_shipClass - iam->m_ship.m_shipClass;
-        int mult = 1;
-        if (diff > 0)
-            mult = diff;
-        int exp = mult * (iam->m_ship.m_hullMax / 4);
+        int diff;
+        diff = enemy->m_ship.m_shipClass - iam->m_ship.m_shipClass;
+        int multiplier;
+        if (diff <= 0)
+            multiplier = 1;
+        else
+            multiplier = diff;
+        int exp = multiplier * (iam->m_ship.m_hullMax / 4);
 
         if (enemy->m_profile.m_isPlayer == 1)
         {
@@ -732,16 +735,17 @@ int SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
             m_soundService->PlaySoundByName(g_strSoundMastFall_0, (dword)&m_state.m_pos, 0);
             srand(GetTickCount());
 
-            for (int entrySlot = 2; entrySlot < m_entryCount; ++entrySlot)
+            SHIP_ENTITY *tgt;
+            int entrySlot;
+            for (entrySlot = 2; entrySlot < m_entryCount; ++entrySlot)
             {
-                SHIP_ENTRY *entry = &m_entries[entrySlot];
-                if (entry->m_entityId != -1 && entry->m_type == 200)
+                if (m_entries[entrySlot].m_entityId != -1 && m_entries[entrySlot].m_type == 200)
                 {
-                    SHIP_ENTITY *src = (SHIP_ENTITY *)(dword)m_api->GetEntity((dword)entry->m_entityId);
+                    SHIP_ENTITY *src = (SHIP_ENTITY *)(dword)m_api->GetEntity((dword)m_entries[entrySlot].m_entityId);
                     if (src->m_flags & 8)
                     {
-                        dword fallId = m_api->CreateEntityDefault(g_strEntityTypeFall_0, 2, 0);
-                        SHIP_ENTITY *tgt = (SHIP_ENTITY *)(dword)m_api->GetEntity(fallId);
+                        tgt = (SHIP_ENTITY *)(dword)m_api->GetEntity(
+                            m_api->CreateEntityDefault(g_strEntityTypeFall_0, 2, 0));
                         if (!tgt)
                             break;
 
@@ -763,31 +767,28 @@ int SHIP::CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt)
                         src->m_flags = 0x812;
                         memset(&src->m_destX, 0, 0x18);
 
-                        tgt->m_minX = 0.0f;
-                        tgt->m_minY = 0.0f;
-                        tgt->m_minZ = 0.0f;
-                        tgt->m_maxX = src->m_maxX;
-                        tgt->m_maxY = src->m_maxY;
-                        tgt->m_maxZ = src->m_maxZ;
+                        tgt->m_min = CVECTOR(0.0f);
+                        tgt->m_max = src->m_max;
 
                         m_entries[entrySlot].m_entityId = -1;
                     }
                 }
             }
 
-            for (int removalEntryIndex = 2; removalEntryIndex < m_entryCount; ++removalEntryIndex)
+            for (entrySlot = 2; entrySlot < m_entryCount; ++entrySlot)
             {
-                SHIP_ENTRY *entry = &m_entries[removalEntryIndex];
-                if (entry->m_entityId != -1 && entry->m_type == 200 && entry->m_subtype == 220)
+                if (m_entries[entrySlot].m_entityId != -1 && m_entries[entrySlot].m_type == 200
+                    && m_entries[entrySlot].m_subtype == 220)
                 {
-                    SHIP_ENTITY *entity = (SHIP_ENTITY *)(dword)m_api->GetEntity((dword)entry->m_entityId);
+                    SHIP_ENTITY *entity =
+                        (SHIP_ENTITY *)(dword)m_api->GetEntity((dword)m_entries[entrySlot].m_entityId);
                     if (entity)
                     {
                         m_api->Send_Message(0x10005, (dword)m_alphablenderHandle, 0, (char *)"l", entity->m_meshHandle);
                     }
-                    m_api->UnlinkEntity((dword)m_entries[removalEntryIndex].m_entityId);
-                    m_api->DeleteEntity((dword)m_entries[removalEntryIndex].m_entityId);
-                    m_entries[removalEntryIndex].m_entityId = -1;
+                    m_api->UnlinkEntity((dword)m_entries[entrySlot].m_entityId);
+                    m_api->DeleteEntity((dword)m_entries[entrySlot].m_entityId);
+                    m_entries[entrySlot].m_entityId = -1;
                 }
             }
         }
@@ -1266,7 +1267,7 @@ int SHIP::LoadDef()
                 {
                     entity->m_flags |= 1;
                     entity->m_meshHandle = (dword)-1;
-                    entity->m_radius = m_renderService->GetBounds((dword)-1, &entity->m_maxX, &entity->m_minX);
+                    entity->m_radius = m_renderService->GetBounds((dword)-1, &entity->m_max.x, &entity->m_min.x);
                     entity->unk_128 = 0;
                     entity->unk_12C = 0;
                     entity->unk_130 = 0;
@@ -1279,7 +1280,7 @@ int SHIP::LoadDef()
                     entity->m_meshHandle = m_api->LoadResourceByName(1, rec->m_name);
                     entity->m_flags = 27;
                     entity->m_radius =
-                        m_renderService->GetBounds(entity->m_meshHandle, &entity->m_maxX, &entity->m_minX);
+                        m_renderService->GetBounds(entity->m_meshHandle, &entity->m_max.x, &entity->m_min.x);
                     entity->unk_128 = 0;
                     entity->unk_12C = 0;
                     entity->unk_130 = 0;
@@ -1315,7 +1316,7 @@ int SHIP::LoadDef()
                         }
                     }
                     entity->m_radius =
-                        m_renderService->GetBounds(entity->m_meshHandle, &entity->m_maxX, &entity->m_minX);
+                        m_renderService->GetBounds(entity->m_meshHandle, &entity->m_max.x, &entity->m_min.x);
                     entity->unk_128 = 0;
                     entity->unk_12C = 0;
                     entity->unk_130 = 0;
@@ -1374,9 +1375,9 @@ int SHIP::LoadDef()
         if (defRecordIndex == 1)
         {
             m_shipMeshHandle = entity->m_meshHandle;
-            m_boxX = (float)fabs(entity->m_minX) + entity->m_maxX;
-            m_boxY = (float)fabs(entity->m_minY) + entity->m_maxY;
-            m_boxZ = (float)fabs(entity->m_minZ) + entity->m_maxZ;
+            m_boxX = (float)fabs(entity->m_min.x) + entity->m_max.x;
+            m_boxY = (float)fabs(entity->m_min.y) + entity->m_max.y;
+            m_boxZ = (float)fabs(entity->m_min.z) + entity->m_max.z;
             m_meshOffsetX = entity->m_destX;
             m_meshOffsetY = entity->m_destY;
             m_meshOffsetZ = entity->m_destZ;

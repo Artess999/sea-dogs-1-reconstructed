@@ -176,12 +176,8 @@ struct SHIP_ENTITY
     float m_axisX;         // +0x104
     float m_axisY;         // +0x108
     float m_axisZ;         // +0x10C
-    float m_minX;          // +0x110
-    float m_minY;          // +0x114
-    float m_minZ;          // +0x118
-    float m_maxX;          // +0x11C
-    float m_maxY;          // +0x120
-    float m_maxZ;          // +0x124
+    CVECTOR m_min;         // +0x110
+    CVECTOR m_max;         // +0x11C
     dword unk_128;         // +0x128
     dword unk_12C;         // +0x12C
     dword unk_130;         // +0x130
@@ -356,7 +352,7 @@ public:
     int Update(SHIP_STATE *state, CVECTOR *wind, float dtime);
     int LoadDef();
     void Ship2Ship(PLAYER *player);
-    int CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt);
+    bool CriticalHit(PLAYER *iam, PLAYER *enemy, CVECTOR pnt);
     void HitEffect(float x, float y, float z, int flag);
     int UpdateSails();
     bool IsMode(int mode);
