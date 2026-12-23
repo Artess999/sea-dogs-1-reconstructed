@@ -777,3 +777,44 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `RANSACK_UI_MANAGER::UiBringToFront (0x1000eee0) is 100.00% similar to the original`,
 Accuracy **89.69%**, Progress **89.69%**, Implemented **196 / 196**, datacmp
 710 variables / 0 issues.
+
+## RansackPath::GetKey functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x1000C130` (275 bytes) and the reconstructed source are functionally
+identical: load the key with `GetPrivateProfileStringA(app, key,
+g_getKeyDefault, m_value, 0x1000, m_dir)`, run `ResolveTemplate(m_value)` and
+`ResolveApp(app, m_value)`, expand each `$` from `m_value` into the local
+`expanded` buffer by appending `m_language` (updating `out` with
+`strlen(expanded)`) or copying the ordinary character and terminating the
+string, copy `expanded` back to `m_value` with `strcpy`, and return `m_value`
+(returning the null `m_value` early when it is null). The row is now
+**100.00%** (was 82.08%).
+
+The remaining differences were source-shape details:
+
+- Writing the scan as `for (unsigned int in = 0; in < strlen(m_value) + 1;
+  ++in)` produces the reference `dec ecx; mov [esp+0x10], edx; inc ecx; je`
+  guard and the per-definition spill/restore of `in` around the inlined
+  `strcat`, instead of the reconstructed `do`/`while` + explicit
+  `strlen(m_value) != -1` guard (`cmp ecx, -1`).
+- A local `char *value = m_value;` alias makes VC6 emit the reference
+  `mov al, [edx+ebx]` SIB encoding for `value[in]`; using `m_value[in]`
+  directly emitted the swapped `[ebx+edx]` encoding (same address, different
+  SIB base/index order) and changed the inlined `strcpy` register choice.
+- Keeping the null terminator store in both branches (`expanded[out] = 0;`
+  after the `strlen` update in the `$` branch and after `expanded[out++] = ch`
+  in the character branch) reproduces the reference duplicated `mov [esp+esi+0x14], al`
+  / immediate-zero stores; a single shared trailing store was sunk after the
+  loop comparison and also caused `this` to spill instead of `in`.
+
+Naming recheck: the canonical decorated symbol
+`?GetKey@RansackPath@@QAEPADPBD0@Z` confirms
+`char *__thiscall (const char *, const char *)`. No reference DLL string
+contains `GetKey` or its parameter names; the semantic `app`/`key` names are
+retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1564a bytes on both sides`; reccmp reports
+`RansackPath::GetKey (0x1000c130) is 100.00% similar to the original`,
+Accuracy **89.78%**, Progress **89.78%**, Implemented **196 / 196**, datacmp
+710 variables / 0 issues.

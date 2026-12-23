@@ -271,24 +271,21 @@ char *RansackPath::GetKey(const char *app, const char *key)
     expanded[0] = 0;
     if (m_value)
     {
-        unsigned int in = 0;
-        if (strlen(m_value) != (unsigned int)-1)
+        char *value = m_value;
+        for (unsigned int in = 0; in < strlen(m_value) + 1; ++in)
         {
-            do
+            char ch = value[in];
+            if (ch == '$')
             {
-                char ch = m_value[in];
-                if (ch == '$')
-                {
-                    strcat(expanded, m_language);
-                    out = (unsigned int)strlen(expanded);
-                }
-                else
-                {
-                    expanded[out++] = ch;
-                }
+                strcat(expanded, m_language);
+                out = (unsigned int)strlen(expanded);
                 expanded[out] = 0;
-                ++in;
-            } while (in < strlen(m_value) + 1);
+            }
+            else
+            {
+                expanded[out++] = ch;
+                expanded[out] = 0;
+            }
         }
         strcpy(m_value, expanded);
     }
