@@ -833,3 +833,26 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: decorated symbol `?LoadItems@TWN_DATA@@QAEHXZ` confirms
   `int __thiscall TWN_DATA::LoadItems()`. No reference TOWN DLL string
   mentions `LoadItems`; the semantic name is retained.
+
+## `TWN_TEXTPANEL::InputChar` exact match (2026-12-23)
+
+- REA IDA disassembly `0x1000e3f0` (251 bytes) keeps `ch` in `ebx` and
+  `m_mode` in `esi`, then validates the printable range with `cmp ebx,0x1f;
+  jbe`, `cmp ebx,0x7f; jae`, `mov eax,1`. The previous ternary condition
+  `result = (ch < 0x7F) ? 1 : 0;` compiled to branchless `sbb eax,eax; neg
+  eax`; the branchy `if (ch > 0x1F && ch < 0x7F) result = 1;` restores the
+  reference conditional instructions.
+- The condition change also perturbed C2's register allocation: `ch` moved
+  out of `ebx` and the prologue/save set changed. Writing the buffer-bound
+  guard in the reference operand order, `if (4095 > m_cursor)` (C2 still
+  emits the same `cmp eax,0xfff; jge`), restores the correct `ebx`/`esi`/`ecx`
+  assignment and the exact body/epilogue layout. Both nested and combined
+  printable checks then produce the reference instruction sequence.
+- `TWN_TEXTPANEL::InputChar` is now **100.00%**; re-measured TOWN
+  Accuracy/Progress **88.60% / 88.60%**, Implemented 210/210, perfect function
+  rows 147/210, `.text` parity `0x1866a`, `datacmp` 861/0, `verexp` empty,
+  10/10 vtables 100%, `annotations_lint --strict` clean.
+- Naming recheck: decorated symbol `?InputChar@TWN_TEXTPANEL@@QAEHI@Z`
+  confirms `int __thiscall TWN_TEXTPANEL::InputChar(unsigned int)`. No
+  reference TOWN DLL string mentions `InputChar` or `ch`; the semantic
+  parameter name is retained.
