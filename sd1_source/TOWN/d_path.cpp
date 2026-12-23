@@ -304,12 +304,13 @@ char *TWN_PATH::GetKey(const char *app, const char *key)
                 {
                     strcat(expanded, m_language);
                     out = (unsigned int)strlen(expanded);
+                    expanded[out] = 0;
                 }
                 else
                 {
                     expanded[out++] = c;
+                    expanded[out] = 0;
                 }
-                expanded[out] = 0;
                 ++in;
             } while (in < strlen(m_value) + 1);
         }
