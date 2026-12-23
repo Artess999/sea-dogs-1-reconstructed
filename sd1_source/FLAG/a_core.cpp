@@ -1,6 +1,6 @@
 #include <windows.h>
 #include "engine_views.h"
-#include "vec3.h"
+#include "cvector.h"
 #include <string.h>
 #include <math.h>
 #include "FLAG.h"
@@ -79,7 +79,7 @@ dword FLAG::Init(void *api)
 
     m_length = 0.05f;
     {
-        VEC3 zero = {0.0f, 0.0f, 0.0f};
+        CVECTOR zero(0.0f, 0.0f, 0.0f);
         unk_110 = zero;
     }
     m_size[0] = 0.05f;
@@ -87,7 +87,7 @@ dword FLAG::Init(void *api)
     m_width = 0.02f;
     m_size[1] = 0.02f;
     {
-        VEC3 zero = {0.0f, 0.0f, 0.0f};
+        CVECTOR zero(0.0f, 0.0f, 0.0f);
         unk_128 = zero;
     }
     m_flags = 0x51;
@@ -362,7 +362,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
     if (!view)
         return 0;
 
-    VEC3 pos = view->pos;
+    CVECTOR pos = view->pos;
     float deltaZ = pos.z - m_matrix[14];
     float deltaY = pos.y - m_matrix[13];
     float deltaX = pos.x - m_matrix[12];
@@ -415,8 +415,8 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
         if (coordinatorValue != m_lastCoord || !m_ready)
         {
             m_lastCoord = coordinatorValue;
-            VEC3 color;
-            m_coordinator->GetVec3(2, (CVECTOR *)&color);
+            CVECTOR color;
+            m_coordinator->GetVec3(2, &color);
             float colorScale = m_coordinator->GetFloat(2);
             float averageColor = (color.z * 0.2f + color.y * 0.5f + color.x * 0.3f) * 0.3f;
             color.x = color.x * colorScale + averageColor;
@@ -428,8 +428,8 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
                 color.y = 1.0f;
             if (color.z > 1.0f)
                 color.z = 1.0f;
-            VEC3 secondColor;
-            m_coordinator->GetVec3(1, (CVECTOR *)&secondColor);
+            CVECTOR secondColor;
+            m_coordinator->GetVec3(1, &secondColor);
             dword packedColor = (TruncToDword(color.x * 255.0f) << 16) | (TruncToDword(color.y * 255.0f) << 8)
                                 | TruncToDword(color.z * 255.0f);
             for (int vertexIndex = 0; vertexIndex < mesh->vertexCount; ++vertexIndex)

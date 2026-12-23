@@ -4,7 +4,7 @@
 #include <windows.h>
 #include "d_types.h"
 #include "engine_views.h"
-#include "vec3.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -138,7 +138,7 @@ extern float g_waveBase;
 struct FLAG_VIEW
 {
     byte pad_000[0x18];  // +0x00 .. +0x17
-    VEC3 pos;            // +0x18 .. +0x20
+    CVECTOR pos;         // +0x18 .. +0x20
     byte pad_024[0x20];  // +0x24 .. +0x43
     float unk_44;        // +0x44
     byte pad_048[0x0C];  // +0x48 .. +0x53
@@ -212,9 +212,9 @@ public:
     float m_matrix[16];  // +0x084 .. +0x0C3
     byte pad_0C4[0x40];  // +0x0C4 .. +0x103
     float m_angles[3];   // +0x104 .. +0x10F (m_angles[1] is the base angle)
-    VEC3 unk_110;        // +0x110 .. +0x11B
+    CVECTOR unk_110;     // +0x110 .. +0x11B
     float m_size[3];     // +0x11C .. +0x127
-    VEC3 unk_128;        // +0x128 .. +0x133
+    CVECTOR unk_128;     // +0x128 .. +0x133
     float unk_134;       // +0x134
     dword unk_138;       // +0x138
     dword unk_13C;       // +0x13C

@@ -201,8 +201,8 @@ the style guide forbids.
 1. **`FLAG::Init` 87.55**. All 4 face cases, 33 vertex and 40 face
    iterations, field defaults, coordinator/service setup and both
    allocations are present; the face loop and switch body now match
-   instruction-for-instruction. `unk_110`/`unk_128` are `VEC3` fields
-   zeroed by local `VEC3` block temporaries; the remaining difference is
+   instruction-for-instruction. `unk_110`/`unk_128` are `CVECTOR` fields
+   zeroed by local `CVECTOR` block temporaries; the remaining difference is
    that the reference schedules two zero-vector copies through one shared
    12-byte stack temporary, interleaving the two destinations per
    component (`A.x`, `B.x`, `A.y`, `B.y`, `B.z`, `A.z`) and pushing `ebp`
@@ -320,3 +320,7 @@ the style guide forbids.
 - **No changes to `plan.md` / `docs/INDEX.md`** (left for the lead after
   review). No files outside FLAG, its catalogue, `notes/FLAG.md` and the
   FLAG row of `tools/recon/targets.json` were modified.
+
+- The view/color/zero local vectors and the base `unk_110`/`unk_128` fields
+  use the original common `CVECTOR` (`COMMON_H/cvector.h`); `FLAG_VEC4` and
+  `FLAG_POINT` remain the 32-byte four-double types.
