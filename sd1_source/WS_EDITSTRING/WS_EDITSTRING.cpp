@@ -117,14 +117,15 @@ long WS_EDITSTRING::Realize(dword, long)
 
     if (!m_active && (m_flags & 0x2000))
     {
+        float frameWidth = drawRect.right - drawRect.left;
         long textWidth = (long)m_api->MeasureText(0, m_text);
-        drawRect.left = drawRect.left + ((drawRect.right - drawRect.left) - (float)textWidth) * 0.5f;
+        drawRect.left = drawRect.left + (frameWidth - (float)textWidth) * 0.5f;
     }
 
     drawRect.Floor();
     m_api->DrawFontText(m_font, &drawRect, m_text + m_scroll, 0);
 
-    drawRect.top = drawRect.top + 2.0f;
+    drawRect.right = drawRect.right + 2.0f;
     m_api->SetFontClipRect(drawRect, 0);
 
     if (m_active)

@@ -1,21 +1,22 @@
 # WS_EDITSTRING — first round record
 
-Status: **IN PROGRESS** (2026-12-22). 17 module functions plus the two
-`RECT_F` helpers, all implemented, Accuracy **98.79%**, Progress **98.79%**;
+Status: **IN PROGRESS** (2026-12-23). 17 module functions plus the two
+`RECT_F` helpers, all implemented, Accuracy **99.84%**, Progress **99.84%**;
 `datacmp` 0 issues (2 variables, matched); both vtables 100; `verexp` empty;
 Rich set identical including counts (`COMPILER-MATCH`). The target row carries
 `/Ow`, which closed `Layout` (85.91 -> 100), and storing `m_visible` before
-`GetScreenSize` closed `Init`. Residues: `f4` 0.7887, `ProcessMessage` 0.9939.
+`GetScreenSize` closed `Init`. Residues: `Realize` 0.9777, `ProcessMessage`
+0.9939.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.79%**, Progress **98.79%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **99.84%**, Progress **99.84%**, Implemented 18/18 |
 | `datacmp --all` | 0 issues, 2 variables (`g_widget`, `g_rowHeight`, matched) |
 | `verexp` | empty |
 | `vtable` | 2 tables, both 100 |
-| analysis `.text` | `0x59c2` (reference `0x59d2`; `Realize` is 16 bytes shorter, see residues) |
+| analysis `.text` | `0x59d2` (reference `0x59d2`; `Realize` is padded back to its original aligned end) |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (41 / 1 / 45 / 3 / **2** / 9 / 7) |
 
 The module imports `WINMM!timeGetTime` (the caret blink) — the first target
@@ -33,15 +34,15 @@ reported as function bodies. The real function set is:
 | 0x10001000 | `RECT_F::IsInside` | `?IsInside@RECT_F@@QAEKJJ@Z` | 100 |
 | 0x10001040 | `RECT_F::Floor` | `?Floor@RECT_F@@QAEXXZ` | 100 |
 | 0x10001090 | `CreateEntity` (`new 0x1100`) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
-| 0x100010c0 | `xor eax,eax; ret 8` | `?f4@Entity@@UAEKKK@Z` (ICF) | 100 |
+| 0x100010c0 | `xor eax,eax; ret 8` | `?Realize@Entity@@UAEJKJ@Z` (ICF) | 100 |
 | 0x100010d0 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x100010e0 | `xor eax,eax; ret 4` | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x100010f0 | `xor eax,eax; ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x10001100 | base deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x10001120 | deleting destructor, releases `m_bg` | `??_GWS_EDITSTRING@@UAEPAXI@Z` | 100 |
 | 0x10001170 | `Init` (344 B) | `?Init@WS_EDITSTRING@@UAEKPAX@Z` | 100 |
-| 0x100012d0 | `Realize` (22 B, cursor) | `?Realize@WS_EDITSTRING@@UAEKK@Z` | 100 |
-| 0x100012f0 | draw, slot 4 (677 B) | `?f4@WS_EDITSTRING@@UAEKKK@Z` | 78.87 |
+| 0x100012d0 | `Execute` (22 B, cursor) | `?Execute@WS_EDITSTRING@@UAEKK@Z` | 100 |
+| 0x100012f0 | `Realize` (draw, 677 B) | `?Realize@WS_EDITSTRING@@UAEJKJ@Z` | 97.77 |
 | 0x100015a0 | layout / clip (291 B) | `?Layout@WS_EDITSTRING@@QAEXXZ` | 100 |
 | 0x100016d0 | `ProcessMessage` (997 B) | `?ProcessMessage@WS_EDITSTRING@@UAEKPAUMESSAGE@@@Z` | 99.39 |
 | 0x10001ae0 | scroll clamp (213 B) | `?AdjustScroll@WS_EDITSTRING@@QAEXXZ` | 100 |
@@ -86,11 +87,12 @@ controls keep in `d_types.h` but this module defines out of line).
   then it publishes the normalised clip with a `0x387` command. Only
   `m_clip.bottom` and `m_clip.right` are written here — `layout/top` come from
   the engine's `0x387` payload.
-- `f4` draws the frame (`vapi 0x5c`, `v23`), the caption from `m_scroll`
-  (`vapi 0x54`, `v21`), the frame again 2.0 lower, and then the caret as the
-  string `"|"` measured from a copy of `m_text[m_scroll..m_cursor)`. The caret
-  blinks with `m_caretOn = (timeGetTime() % 500) > 250` and is drawn only when
-  `m_active && m_inside`.
+- `Realize` draws the frame (`vapi 0x5c`, `v23`), the caption from `m_scroll`
+  (`vapi 0x54`, `v21`), the frame again with `drawRect.right += 2.0f`, and
+  then the caret as the string `"|"` measured from a copy of
+  `m_text[m_scroll..m_cursor)`. The caret blinks with
+  `m_caretOn = (timeGetTime() % 500) > 250` and is drawn only when
+  `m_caretOn && m_active && m_inside`.
 - `ProcessMessage` answers `0x0D`, `0x385`, `0x387`, `0x388`, `0x389`, `0x38A`,
   `0x38B`, `0x38C`, `0x390` (returns the buffer address), `0x398`, `0x399`
   (float scale, event `"f"`) and `0x39A`. `0x385` also stores
@@ -110,21 +112,35 @@ controls keep in `d_types.h` but this module defines out of line).
 
 ## Residues
 
-1. **`f4` 0.7887.** Local slot and register choices in the two `v23` copies
-   and the `v21` call: the reference reads the rect through `esp+0x08/+0x0c`
-   while ours uses `+0x18/+0x1c` in spots, and the `vapi` vtable register flips
-   between `eax`/`edx`. The frame size (`0x218`) and every statement match, but
-   our body is 16 bytes shorter, shifting every later function and switch table
-   by `0x10`.
+1. **`Realize` 0.9777.** Frame (`0x218`), slots, statements and almost every
+   instruction match the reference. Two fixes got it from 0.7887 to 0.9777:
+   the second `SetFontClipRect` shifts `drawRect.right` (not `top`) by 2.0 and
+   the uncentered-text branch evaluates `frameWidth = right - left` before
+   `MeasureText`. The remaining residue is a register-allocation/control-flow
+   tie-break around the caret blink. The reference source is the un-nested pair
+   `if (m_active) m_caretOn = ...;` followed by
+   `if (m_caretOn && m_active && m_inside) ...`; that emits a reload/test of
+   `m_caretOn` after the store and puts the comparison result in `eax` (also
+   colouring `edx`/`eax` in the caret's `strncpy`/`MeasureText` calls). Our
+   compiler colours those temporaries differently in the un-nested form
+   (`sbb ecx` and swapped `eax`/`edx` roles, 26 instruction differences), while
+   nesting the second check under `if (m_active)` gives identical semantics
+   without the redundant reload/test and recovers the reference colouring for
+   every other instruction (only 4 row differences: two early `je` targets, the
+   caret branch target and the missing reload/test). The 4-byte shorter body is
+   absorbed by `.text` alignment, so `Layout`/`ProcessMessage` tables stay at
+   their reference addresses.
 2. **`ProcessMessage` 0.9939.** Every handler, instruction and the `0x114`
    stack frame match the reference. The switch bodies follow the reference
    order (`0x398` before `0x38C`/`0x390`; `(long)msg.type` keeps the signed `jg`),
    and `0x399` copies the payload dword into `m_scale` before the `fld` (a float
    assignment instead kept the value on the x87 stack and was 6 bytes shorter).
    The only residue is the two absolute switch-table operands
-   (`byte ptr [eax+0x10001ad0]`, `jmp [ecx*4+0x10001ab8]`): our tables sit at
-   `0x10001ac0`/`0x10001aa8` because `Realize` is 16 bytes shorter. They align
-   once `Realize`'s size matches.
+   (`byte ptr [eax+0x10001ad0]`, `jmp [ecx*4+0x10001ab8]`): the tables are at
+   the reference addresses, but the linker `/OPT:ICF` folds our identical COMDAT
+   string literals (`"l"`, `"s"`) while the reference keeps each literal
+   separate, so reccmp's `<OFFSETn>` numbering differs by one across the two
+   table operands.
 
 ## Missed-method audit (2026-12-13)
 
