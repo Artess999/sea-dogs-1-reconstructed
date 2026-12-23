@@ -315,7 +315,7 @@ int RansackShipExchange::UpdateShipInfo(void *shipPtr, int side)
         return shipIndex;
 
     GAME_SHIP_RECORD *record = &g_worldData->m_ships[shipIndex];
-    int xOffset = (int)(g_uiScaleX * 520.0f * side);
+    int xOffset = (int)((g_uiScaleX * 520.0f) * side);
     char buffer[256];
     char source[256];
 
@@ -333,7 +333,7 @@ int RansackShipExchange::UpdateShipInfo(void *shipPtr, int side)
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, (int)m_screenSurface,
                     xOffset + m_statTexts[2].m_x, m_statTexts[2].m_y, (int)m_statTexts[2].m_flags, 1,
-                    m_statTexts[2].m_color, g_strFormatFloat1, record->speedRate);
+                    m_statTexts[2].m_color, g_strFormatFloat1, record->speedRate, m_statTexts[2].m_text);
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, (int)m_screenSurface,
                     xOffset + m_statTexts[3].m_x, m_statTexts[3].m_y, (int)m_statTexts[3].m_flags, 1,
@@ -341,15 +341,15 @@ int RansackShipExchange::UpdateShipInfo(void *shipPtr, int side)
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, (int)m_screenSurface,
                     xOffset + m_statTexts[4].m_x, m_statTexts[4].m_y, (int)m_statTexts[4].m_flags, 1,
-                    m_statTexts[4].m_color, g_strFormatInt_58, record->maxCrew);
+                    m_statTexts[4].m_color, g_strFormatInt_58, record->maxCrew, m_statTexts[4].m_text);
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, (int)m_screenSurface,
                     xOffset + m_statTexts[5].m_x, m_statTexts[5].m_y, (int)m_statTexts[5].m_flags, 1,
-                    m_statTexts[5].m_color, g_strFormatInt_59, record->minCrew);
+                    m_statTexts[5].m_color, g_strFormatInt_59, record->minCrew, m_statTexts[5].m_text);
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, (int)m_screenSurface,
                     xOffset + m_statTexts[6].m_x, m_statTexts[6].m_y, (int)m_statTexts[6].m_flags, 1,
-                    m_statTexts[6].m_color, g_strFormatInt_60, record->capacity);
+                    m_statTexts[6].m_color, g_strFormatInt_60, record->capacity, m_statTexts[6].m_text);
 
     RansackDrawText(g_ransackFont, m_editChar->m_fontName, m_editChar->m_fontSize, (int)m_screenSurface,
                     xOffset + m_statTexts[19].m_x, m_statTexts[19].m_y, (int)m_statTexts[19].m_flags, 1,
@@ -363,24 +363,23 @@ int RansackShipExchange::UpdateShipInfo(void *shipPtr, int side)
     g_ransackPath->ResolveTemplate(source);
 
     static_cast<PLAYER *>(shipPtr)->m_rig.m_rigRatio =
-        (float)(static_cast<PLAYER *>(shipPtr)->m_rig.m_curRig
-                / (double)static_cast<PLAYER *>(shipPtr)->m_rig.m_maxRig);
+        static_cast<PLAYER *>(shipPtr)->m_rig.m_curRig / static_cast<PLAYER *>(shipPtr)->m_rig.m_maxRig;
 
-    sprintf(buffer, g_strFormatFloat0Pct, static_cast<PLAYER *>(shipPtr)->m_ship.m_hullRatio * 100.0);
+    sprintf(buffer, g_strFormatFloat0Pct, static_cast<PLAYER *>(shipPtr)->m_ship.m_hullRatio * 100.0f);
     m_editHullPercent[side]->SetText(buffer);
-    sprintf(buffer, g_strFormatFloat0Pct_2, static_cast<PLAYER *>(shipPtr)->m_rig.m_rigRatio * 100.0);
+    sprintf(buffer, g_strFormatFloat0Pct_2, static_cast<PLAYER *>(shipPtr)->m_rig.m_rigRatio * 100.0f);
     m_editRigPercent[side]->SetText(buffer);
 
-    sprintf(buffer, g_strFormatParenIntIntStr,
-            (int)((double)static_cast<PLAYER *>(shipPtr)->m_ship.m_hullMax
-                  * static_cast<PLAYER *>(shipPtr)->m_ship.m_hullRatio),
-            static_cast<PLAYER *>(shipPtr)->m_ship.m_hullMax, source);
+    sprintf(
+        buffer, g_strFormatParenIntIntStr,
+        (int)(static_cast<PLAYER *>(shipPtr)->m_ship.m_hullMax * static_cast<PLAYER *>(shipPtr)->m_ship.m_hullRatio),
+        static_cast<PLAYER *>(shipPtr)->m_ship.m_hullMax, source);
     m_editHullHP[side]->SetText(buffer);
 
     sprintf(buffer, g_strFormatParenIntIntStr_2,
-            (int)((double)static_cast<PLAYER *>(shipPtr)->m_rig.m_maxRig
-                  * static_cast<PLAYER *>(shipPtr)->m_rig.m_rigRatio * 100.0),
-            (int)((double)static_cast<PLAYER *>(shipPtr)->m_rig.m_maxRig * 100.0), source);
+            (int)(static_cast<PLAYER *>(shipPtr)->m_rig.m_maxRig * static_cast<PLAYER *>(shipPtr)->m_rig.m_rigRatio
+                  * 100.0f),
+            (int)(static_cast<PLAYER *>(shipPtr)->m_rig.m_maxRig * 100.0f), source);
     m_editRigHP[side]->SetText(buffer);
 
     g_ransackPath->GetKeyInto(g_strShipExchange_48, g_strSHullRepair0, m_hullRepair0Text);

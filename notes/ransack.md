@@ -296,7 +296,7 @@ slots. Largest remaining causes:
 - `RansackParseFormat` 99.69%: single instruction-order / store-order
   residue.
 - Remaining sub-75 rows (`RansackTextPanel::InputChar` 76.19%,
-  `RansackShipExchange::UpdateShipInfo` 76.26%, `RansackWorld::LoadItems`
+  `RansackWorld::LoadItems`
   76.52%, `RansackEntity::f4` 77.33%, `RansackTransfer::AdjustItem` 78.02%,
   `RansackControl::SetSize` 80.00%, `RansackEntity::Init` 81.22%,
   `RansackWorld::LoadCannons` 82.76%, `RansackTransfer::Update` 82.82%,
@@ -305,7 +305,7 @@ slots. Largest remaining causes:
   residues; none is an unimplemented body or missing call.
 
 <details>
-<summary>All 63 rows below 100% matching (current report)</summary>
+<summary>All 62 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -356,7 +356,6 @@ slots. Largest remaining causes:
 | 75.46% | 0x100016d0 | RansackWindow::Create |
 | 76.00% | 0x1000e5d0 | RansackSplitToken |
 | 76.19% | 0x1000b540 | RansackTextPanel::InputChar |
-| 76.26% | 0x10007100 | RansackShipExchange::UpdateShipInfo |
 | 76.52% | 0x10005cf0 | RansackWorld::LoadItems |
 | 77.33% | 0x10002dd0 | RansackEntity::Realize |
 | 78.02% | 0x10009dc0 | RansackTransfer::AdjustItem |
@@ -1073,3 +1072,43 @@ reports `.text 0x1563a bytes on both sides`; reccmp reports
 Accuracy **90.51%**, Progress **90.51%**, Implemented **196 / 196**, 144/196
 exact function rows, vtables 10/10 100%, datacmp 710 variables / 0 issues,
 `verexp` empty; `method_queue.py refresh` drops the row from the queue.
+
+## RansackShipExchange::UpdateShipInfo functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x10007100` (1344 bytes) and the reconstructed source are
+functionally identical: resolve `RansackFindShipIndex(shipPtr)` (return it when
+negative), compute the side text offset from `g_uiScaleX * 520.0f * side`, and
+draw the ship name (`m_shipNames[shipIndex]`), class, hull, speed, turn, crew,
+capacity, cannons and ship-name labels from the `m_statTexts` descriptors. It
+then resolves the `#RanShipHP#` template, stores the rig ratio, formats the
+hull/rig percentage and HP `sprintf` strings into the matching edit panels, and
+loads the four repair key texts via `GetKeyInto`. The row is now **100.00%**
+(was 76.26%).
+
+The remaining differences were source-shape details:
+
+- Parenthesize the offset as `(int)((g_uiScaleX * 520.0f) * side)`: VC6 uses
+  `fld`/`fmul`/`fimul` with the integer `side` directly, whereas the unparenthesized
+  product reassociated to `fild`/`fmul`/`fmul`.
+- The reference calls for `m_statTexts[2]`, `[4]`, `[5]` and `[6]` pass the
+  matching `m_statTexts[i].m_text` as a second (unused by the `%` format)
+  variadic argument after the displayed value; these extra stack arguments
+  also determine the reference's deferred `add esp` schedule for the following
+  draw calls.
+- Use float arithmetic for the rig ratio and the `%.0f%%`/`(%d/%d %s)`
+  formatting: `m_curRig / m_maxRig`, `100.0f`, and `(int)(m_hullMax *
+  m_hullRatio)` / `(int)(m_maxRig * m_rigRatio * 100.0f)` / `(int)(m_maxRig *
+  100.0f)` replace the double casts and `100.0` literals.
+
+Naming recheck: the canonical decorated symbol
+`?UpdateShipInfo@RansackShipExchange@@QAEHPAXH@Z` confirms
+`int __thiscall (void *, int)`. No reference RANSACK DLL string contains
+`UpdateShipInfo`, `shipPtr` or `side`; the semantic parameter names are
+retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1564a bytes on both sides`; reccmp reports
+`RansackShipExchange::UpdateShipInfo (0x10007100) is 100.00% similar to the
+original`, Accuracy **90.64%**, Progress **90.64%**, Implemented **196 / 196**,
+datacmp 710 variables / 0 issues, vtables 10/10 100%, `verexp` empty;
+`method_queue.py refresh` drops the row from the queue.
