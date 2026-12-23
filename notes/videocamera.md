@@ -6,8 +6,8 @@ First pass: **32/32** reccmp rows implemented and matched; `datacmp`
 PE structural missed-method audit clean in the module range.
 **27/32** function rows are exact (including `VIDEO_AVI::Open`, restored to
 100% in this pass); five rows remain compiler/source-shape residues:
-`Realize` 32.86, `f5` 66.11, `ProcessMessage` 59.28, `Collide` 34.62 and
-`Frame` 31.52. Every reference call site, virtual slot, switch arm, field
+`Realize` 32.86, `f5` 66.11, `ProcessMessage` 81.88, `Collide` 34.62 and
+`Frame` 31.15. Every reference call site, virtual slot, switch arm, field
 offset, global read, event format, constant and loop is present; the call
 multisets and float/double constant multisets match the reference exactly for
 all five open rows.
@@ -16,12 +16,12 @@ all five open rows.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.40%**, Progress **91.40%**, Implemented **100.00% (32 / 32)** |
-| exact rows | 27/32 function rows at 1.0 + 5 vtables at 100%; open rows: `Realize` 32.86, `f5` 66.11, `ProcessMessage` 59.28, `Collide` 34.62, `Frame` 31.52 |
+| `reccmp --nolib` | Accuracy **91.87%**, Progress **91.87%**, Implemented **100.00% (32 / 32)** |
+| exact rows | 27/32 function rows at 1.0 + 5 vtables at 100%; open rows: `Realize` 32.86, `f5` 66.11, `ProcessMessage` 81.88, `Collide` 34.62, `Frame` 31.15 |
 | `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: 25 module strings + `_errno` + `__doserrno`; module `.data` block `0x1000b030..0x1000b0f4` (196 bytes) and `_errno`/`__doserrno` (`0x1000bdfc`/`0x1000be00`) byte-identical |
 | `verexp` | empty (exit 0) |
 | `vtable` | **5 tables, 100%**: `VIDEO_BASE` `0x1000a110`, `Entity` `0x1000a13c`, `VideoCamera` `0x1000a160`, `VIDEO_HUD` `0x1000a1fc`, `VIDEO_AVI` `0x1000a208` |
-| `.text` | ref `0x8dd2`, accepted/analysis `0x8c86`; analysis parity `.text 0x8c86 bytes on both sides` (`build_debug_vc6.py --target VideoCamera`) |
+| `.text` | ref `0x8dd2`, accepted/analysis `0x8cb6`; analysis parity `.text 0x8cb6 bytes on both sides` (`build_debug_vc6.py --target VideoCamera`) |
 | `.rdata` | ref `0xd74`, accepted `0xd74`, analysis `0xd94` (debug-directory shift) |
 | `.data` | ref `0x2360`, accepted/analysis `0x2340`; remaining difference is CRT closure |
 | `.reloc` | ref `0x886`, accepted/analysis `0x876` |
@@ -60,7 +60,25 @@ all five open rows.
   reference `if (m_1AD != 0)` fall-through order. All 39 calls/12 virtual
   slots and all constants remain exact; remaining difference is the frame
   layout (`0x14c` ref vs `0x104` ours) and x87 spill/stack-slot colouring.
-- **`VideoCamera::ProcessMessage` 52.43 -> 59.28.** Restored the clean
+- **`VideoCamera::ProcessMessage(dword, dword, dword)` 59.28 -> 81.88.**
+  Matched the reference source shapes: reordered the `0x100`/`0x101` switch
+  arms to the reference block layout (`17,104,98,100,102,81,84,70,96,115,116`),
+  restored `CVECTOR` constructor copies for `m_savedCameraPos`/`m_cameraPos`
+  and the triangle accumulator (`CVECTOR pos = CVECTOR(0,0,0)`), split the
+  `m_cameraDistance` dot products into `facingDot`/`facingDotZ`, moved
+  `m_followEntityId` before `GetEntity`, loaded `entity->owner` before the
+  null test, updated the `m_matrix * m_cameraDistance` operand order, and
+  used the reference `pitchDelta` expression/order and saved-position sum
+  order. The remaining residue is the frame mode: VC6 emits an aligned
+  EBP frame (`push ebp/mov ebp,esp/and esp,-8`) while the reference uses
+  `sub esp,0x20` with no EBP; this comes from the `choose_frame_pointer_mode`
+  double-alignment score (5 float->double varargs conversions with
+  address-exposed locals) and changes stack-slot/register allocation, the
+  `ShowCursor` EBP cache in case 115, and a few x87 operand orders in
+  `m_values.pos` updates and the saved-position sum. Functional identity is
+  intact: all call sites, virtual slots, constants, switch tables and loops
+  match.
+- **`VideoCamera::ProcessMessage(LPBYTE)` 52.43 -> 59.28.** Restored the clean
   `MESSAGE_HEAD head = message->head;` copy, `m_1C0` copy from the payload
   struct, `m_1B4 = CVECTOR(...)` constructor copy, and direct view-field
   locals; all 15 call sites, virtual slot counts and constants are exact.
