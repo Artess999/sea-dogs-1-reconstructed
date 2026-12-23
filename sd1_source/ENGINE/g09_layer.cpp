@@ -49,9 +49,8 @@ inline void LAYER::MoveEntitySlot(int fromIndex, int toIndex)
         {
             m_entities[toIndex] = entity;
             m_entities[fromIndex] = 0;
-            ENGINE_ENTITY *moved = m_entities[toIndex];
             *mapEntry = toIndex;
-            moved->m.m_slotIndex = toIndex;
+            m_entities[toIndex]->m.m_slotIndex = toIndex;
         }
     }
 }
@@ -63,7 +62,7 @@ inline int LAYER::RemoveWatcherInline(int handle)
     {
         for (int i = 0; i < count; ++i)
         {
-            if (m_watchers[i].m_id == handle)
+            if (handle == m_watchers[i].m_id)
             {
                 int last = count - 1;
                 m_watchers[i] = m_watchers[last];
@@ -323,17 +322,16 @@ BOOL LAYER::_DeleteEntity(int Id, int free_entity_memory)
 
         if (free_entity_memory)
         {
-            ENGINE_ENTITY *entity = m_entities[slotIndex];
-            if (entity->m.m_flags2 & 1)
+            if (m_entities[slotIndex]->m.m_flags2 & 1)
                 RemoveWatcherInline(Id);
-            if (entity->m.m_flags2 & 4)
+            if (m_entities[slotIndex]->m.m_flags2 & 4)
             {
                 int count = m_eventCount;
                 if (count > 0)
                 {
                     for (int j = 0; j < count; ++j)
                     {
-                        if (m_events[j].m_entityHandle == Id)
+                        if (Id == m_events[j].m_entityHandle)
                         {
                             int last = count - 1;
                             m_events[j] = m_events[last];
@@ -345,7 +343,7 @@ BOOL LAYER::_DeleteEntity(int Id, int free_entity_memory)
                     }
                 }
             }
-            if (entity->m.m_flags2 & 2)
+            if (m_entities[slotIndex]->m.m_flags2 & 2)
             {
                 for (int k = 0; k < m_cameraCount; ++k)
                 {
@@ -362,7 +360,7 @@ BOOL LAYER::_DeleteEntity(int Id, int free_entity_memory)
         ENGINE_ENTITY *entity = m_entities[slotIndex];
         int serviceId = entity->m.m_serviceId;
         int type = entity->m.m_type;
-        ENGINE_ENTITY *savedEntity = 0;
+        ENGINE_ENTITY *savedEntity;
         if (free_entity_memory)
             savedEntity = entity;
         m_entities[slotIndex] = 0;
@@ -371,32 +369,25 @@ BOOL LAYER::_DeleteEntity(int Id, int free_entity_memory)
         {
             if (!m_active)
                 return 0;
-            int issued = m_issued;
-            if (issued != slotIndex)
-                MoveEntitySlot(issued, slotIndex);
-            int newIssued = issued - 1;
-            m_issued = newIssued;
-            if (newIssued < m_scanIndex)
-                m_active = 0;
+            if (m_issued != slotIndex)
+                MoveEntitySlot(m_issued, slotIndex);
+            --m_issued;
         }
         else
         {
-            int cur = m_currentPriority;
-            if (type == cur)
+            if (type == m_currentPriority)
             {
-                int last = m_slots[type].m_last;
-                if (last != slotIndex)
-                    MoveEntitySlot(last, slotIndex);
+                if (m_slots[type].m_last != slotIndex)
+                    MoveEntitySlot(m_slots[type].m_last, slotIndex);
                 --m_slots[type].m_last;
                 if (m_active)
                 {
-                    int to = m_scanIndex - 1;
-                    MoveEntitySlot(m_issued, to);
+                    MoveEntitySlot(m_issued, m_scanIndex - 1);
                     --m_issued;
-                    m_scanIndex = to;
+                    --m_scanIndex;
                 }
             }
-            else if (type >= 0 && type < cur)
+            else if (type >= 0 && type < m_currentPriority)
             {
                 int last = m_slots[type].m_last;
                 if (last != slotIndex)
@@ -406,32 +397,33 @@ BOOL LAYER::_DeleteEntity(int Id, int free_entity_memory)
                 {
                     if (m_slots[p].m_used)
                     {
-                        int from = m_slots[p].m_last;
-                        int to = m_slots[p].m_first - 1;
-                        MoveEntitySlot(from, to);
-                        m_slots[p].m_first = to;
+                        MoveEntitySlot(m_slots[p].m_last, m_slots[p].m_first - 1);
+                        --m_slots[p].m_first;
                         --m_slots[p].m_last;
                     }
                 }
                 if (m_active)
                 {
-                    int to = m_scanIndex - 1;
-                    MoveEntitySlot(m_issued, to);
+                    MoveEntitySlot(m_issued, m_scanIndex - 1);
                     --m_issued;
-                    m_scanIndex = to;
+                    --m_scanIndex;
                 }
             }
-            if (type != 0x200)
+        }
+        if (type != 0x200)
+        {
+            if (m_slots[type].m_last < m_slots[type].m_first)
             {
-                if (m_slots[type].m_last < m_slots[type].m_first)
-                {
-                    m_slots[type].m_used = 0;
-                    int n = 511;
-                    while (n >= 0 && !m_slots[n].m_used)
-                        --n;
-                    m_currentPriority = n;
-                }
+                m_slots[type].m_used = 0;
+                int n = 511;
+                while (n >= 0 && !m_slots[n].m_used)
+                    --n;
+                m_currentPriority = n;
             }
+        }
+        else if (m_issued < m_scanIndex)
+        {
+            m_active = 0;
         }
 
         --m_entityCount;
@@ -443,7 +435,9 @@ BOOL LAYER::_DeleteEntity(int Id, int free_entity_memory)
                 delete savedEntity;
             m_baseApi.ReleaseResource((dword)serviceId);
         }
-        return m_entities[slotIndex] != 0 || slotIndex >= m_entityCount;
+        if (m_entities[slotIndex] != 0 || slotIndex >= m_entityCount)
+            return 1;
+        return 0;
     }
     catch (char *errorText)
     {
