@@ -26,15 +26,6 @@ extern const double g_inv2Pi;
 extern const double g_twoPi;
 extern const double g_threePiHalf;
 extern const double g_piHalf;
-extern const float g_0p2;
-extern const float g_0p85;
-extern const float g_150;
-extern const float g_0p15;
-extern const float g_255;
-extern const float g_105;
-extern const float g_one;
-extern const float g_inv1500;
-extern const float g_fadeTime;
 extern const double g_seven;
 
 // ---------------------------------------------------------------------------

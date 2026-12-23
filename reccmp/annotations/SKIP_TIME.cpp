@@ -666,24 +666,6 @@ double g_twoPi;
 double g_threePiHalf;
 // GLOBAL: SKIP_TIME 0x1000a130
 double g_piHalf;
-// GLOBAL: SKIP_TIME 0x1000a13c
-float g_0p2;
-// GLOBAL: SKIP_TIME 0x1000a140
-float g_0p85;
-// GLOBAL: SKIP_TIME 0x1000a144
-float g_150;
-// GLOBAL: SKIP_TIME 0x1000a148
-float g_0p15;
-// GLOBAL: SKIP_TIME 0x1000a14c
-float g_255;
-// GLOBAL: SKIP_TIME 0x1000a150
-float g_105;
-// GLOBAL: SKIP_TIME 0x1000a154
-float g_one;
-// GLOBAL: SKIP_TIME 0x1000a158
-float g_inv1500;
-// GLOBAL: SKIP_TIME 0x1000a15c
-float g_fadeTime;
 // GLOBAL: SKIP_TIME 0x1000a160
 double g_seven;
 

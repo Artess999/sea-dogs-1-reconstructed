@@ -2,31 +2,32 @@
 
 Status: **IN PROGRESS** (2026-12-22). First pass done: **37/37** catalogued
 module bodies implemented and matched (`Implemented == function_count`);
-`datacmp` **190 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
-PE structural audit clean in the module range. Thirty-four rows are effective
-100% (33 raw exact plus `SKIP_TIME::Init` at 99.63% effective); three rows are
+`datacmp` **181 variables / 0 issues**; `verexp` empty; all **3 vtables 100%**;
+PE structural audit clean in the module range. Thirty-five rows are effective
+100% (34 raw exact plus `SKIP_TIME::Init` at 99.63% effective); two rows are
 open compiler codegen tie-breaks (x87 expression order, store/branch scheduling,
 register/stack-slot colouring and pointer-loop shape), with every reference
 call, branch, field offset and event present. The target's reference `/Ow`
-alias flag is in `targets.json`; the reference `3.0f` constant is emitted as a
-compiler float literal rather than a named global.
+alias flag is in `targets.json`; the reference `3.0f` constant and Execute's
+nine float constants are emitted as compiler float literals rather than named
+globals.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.42%**, Progress **98.42%**, Implemented **100.00% (37 / 37)** |
-| exact rows | **33 / 37** function rows raw 1.0, plus `Init` 99.63% effective + **3 / 3** vtables at 100.00%; 3 open rows listed below |
-| `reccmp-datacmp --all` | **190 variables, 0 issues** (174 initialized `.data` globals/strings + 16 named `.rdata` constants, all MATCH) |
+| `reccmp --nolib` | Accuracy **98.98%**, Progress **98.98%**, Implemented **100.00% (37 / 37)** |
+| exact rows | **34 / 37** function rows raw 1.0, plus `Init` 99.63% effective + **3 / 3** vtables at 100.00%; 2 open rows listed below |
+| `reccmp-datacmp --all` | **181 variables, 0 issues** (174 initialized `.data` globals/strings + 7 named `.rdata` constants, all MATCH; Execute's nine compiler float literals and `3.0f` auto-match as FLOAT) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `IDF` `0x1000a0b8`, `Entity` `0x1000a0c4`, `SKIP_TIME` `0x1000a0e8` (catalogue ref addresses) |
-| `.text` | ref virtual **`0x8c8c`**, accepted/analysis **`0x8c84`**; analysis parity `.text 0x8c84` on both sides |
-| `.rdata` | ref virtual **`0xa12`**, accepted **`0x992`**, analysis **`0x9b2`**; the `3.0f` literal is a compiler float constant (`0x1000a10c` accepted vs ref `0x1000a138`) and shifts the following named constants; all 190 named variables match by name/value in datacmp; vtable region bytes differ because our function addresses/order differ (all 3 tables 100% by symbol); remainder is CRT closure |
+| `.text` | ref virtual **`0x8c8c`**, accepted/analysis **`0x8c74`**; analysis parity `.text 0x8c74` on both sides |
+| `.rdata` | ref virtual **`0xa12`**, accepted **`0x992`**, analysis **`0x9b2`**; the `3.0f` literal and Execute's nine float constants are compiler float constants (accepted `0x1000a10c`.. vs ref `0x1000a138`..) and shift the following named constants; all 181 annotated variables match by name/value in datacmp; vtable region bytes differ because our function addresses/order differ (all 3 tables 100% by symbol); remainder is CRT closure |
 | `.data` | ref virtual **`0x29b8`**, accepted/analysis **`0x2978`**; module initialized block `0x1000b030..0x1000b883` (**0x854 bytes**) is byte-identical to ref, including all strings and dead date/month tables; remaining size difference is CRT/library closure |
-| `.reloc` | ref **`0xa12`**, ours **`0x902`** |
+| `.reloc` | ref **`0xa12`**, ours **`0x900`** |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447; module objects `0x0b/8447` x6) + RTM `VC98\LIB`, `/ML`; Rich **`LIB-DIFF`** (ref-only `0x0c1c7b` product 12 build 7291 x2; count diffs `0x10000` 48/47, `0xa1fe8` 69/60, `0xb20ff` 4/6, `0xe1c83` 15/13, `0x131f62` 5/3) |
 | target row | `tools/recon/targets.json`: `cflags` `["/Ob2", "/Ow"]`; `/Ob2` inlines the `IDF` scalar deleting destructor body and `/Ow` reproduces the reference alias assumption (fixes `ProcessMessage` to 100.00%) |
-| analysis parity | `.text 0x8c84 bytes on both sides` (`build_debug_vc6.py --target SKIP_TIME --skip-build`) |
+| analysis parity | `.text 0x8c74 bytes on both sides` (`build_debug_vc6.py --target SKIP_TIME --skip-build`) |
 | structure audit | module range `0x10001000..0x10004485`: no `code`/`unclassified` span and no strong structure-only start; all 37 unexplained spans are CRT/library at `0x1000690c..0x10009c8c`; `blindspots`: `gap-unexplained: 2 (0 with non-padding bytes)` (alignment gaps `0x10001043..0x100010d0` and `0x10002e03..0x10002e80` before scalar destructors), 1 outside-IDA weak start `0x100075bb` (0 strong, CRT region), Ghidra 155 procedures / 155 same-start / 26 IDA-only / 0 Ghidra-only |
 
 ## Inventory and catalogue
@@ -107,11 +108,12 @@ module body and only `_srand` in the non-module review list.
 - Module data: 174 `.data` globals at `0x1000b030..0x1000b883` (shared ship
   fields, event/navigator strings, dead loader strings, month names and the
   `g_monthTable[13][32]` date table with empty leading row at `0x1000b678`)
-  plus 16 named `.rdata` constants (`g_zeroF` and 15 float/double constants).
-  All 190 are annotated `GLOBAL` and MATCH in `datacmp`; module `.data` block
-  is byte-identical to reference. The reference `3.0f` at `0x1000a138` is
-  emitted as a compiler literal (`3.0 (FLOAT)`) with no `GLOBAL` marker and
-  matches as an auto-detected FLOAT on both sides.
+  plus 7 named `.rdata` constants (`g_zeroF`, the five angle doubles and
+  `g_seven`). All 181 are annotated `GLOBAL` and MATCH in `datacmp`; module
+  `.data` block is byte-identical to reference. The reference `3.0f` at
+  `0x1000a138` and Execute's nine float constants at `0x1000a13c..0x1000a15c`
+  are emitted as compiler literals with no `GLOBAL` marker and match as
+  auto-detected FLOATs on both sides.
 - Source is split into six translation units (`a_data.cpp`, `b_idf.cpp`,
   `b_zero.cpp`, `c_world.cpp`, `d_main.cpp`, `e_const.cpp`) to pin `.data`
   order and `.rdata` constant order; `a_data.cpp` reproduces the reference
@@ -119,21 +121,14 @@ module body and only `_srand` in the non-module review list.
 
 ## Residues (compiler codegen, all statements present)
 
-1. **`SKIP_TIME::Execute` 79.27**: x87 expression order in timer/alpha/shade
-   calculations, tick store scheduling and branch/epilogue layout. The
-   source follows the IDA pseudocode statement order; changing the clamp
-   assignment to literal `1500.0f` regressed to 69.25, so the annotated
-   `g_fadeTime` constant is kept. All API calls, node updates, state
-   transitions, events (`17`, `34`, `2030`, `v46`, `v77`) and behavior
-   dispatch branches are present.
-2. **`SKIP_TIME::SelectBehavior8` 94.00**: shared `eventPosition`/loop-index
+1. **`SKIP_TIME::SelectBehavior8` 94.00**: shared `eventPosition`/loop-index
    locals reproduce the reference 0x28 frame and stack offsets; the slow-loop
    inline normalization still selects `fld [g_inv2Pi]/fmul st(1)` instead of
    the reference `fld st(0)/fmul [g_inv2Pi]`, the redundant `fxch st(1)` before
    `faddp` is absent in both angle sites, and one `eventPosition[1] = 0` store
    is scheduled four instructions early; these are compiler tie-breaks with
    every branch, call, field offset and event (`2016`/`2032`/`1639`) present.
-3. **`SKIP_TIME::SelectBehavior7` 68.39**: reference strength-reduces the
+2. **`SKIP_TIME::SelectBehavior7` 68.39**: reference strength-reduces the
    `i=-1` loop with a pointer starting before `shipLinks` and keeps the
    primary entity in a stack slot; ours indexes `m_world.shipLinks[i]` and
    keeps the primary entity in `ebp`, plus the missing redundant `fxch st(1)`

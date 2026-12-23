@@ -399,101 +399,108 @@ dword SKIP_TIME::Execute(dword)
     m_world.lastTick = now;
 
     CAMERA_NODE *node = (CAMERA_NODE *)m_world.api->GetCamera(0);
-    dword elapsed = m_world.tickDelta;
 
-    if (m_world.fadeState == 0)
+    if (m_world.fadeState != 0)
     {
-        m_world.autoCloseTimer -= elapsed;
-        return 1;
-    }
+        m_world.fadeTimer = (float)m_world.tickDelta + m_world.fadeTimer;
+        if (m_world.fadeTimer > 1500.0f)
+            m_world.fadeTimer = 1500.0f;
 
-    m_world.fadeTimer = (float)m_world.tickDelta + m_world.fadeTimer;
-    if (m_world.fadeTimer > g_fadeTime)
-        m_world.fadeTimer = g_fadeTime;
-
-    m_world.alpha = m_world.fadeTimer * g_inv1500;
-    if (m_world.fadeState > 0)
-        m_world.alpha = g_one - m_world.alpha;
-    m_world.api->GetSetTimeScale(m_world.alpha, 0);
-    m_world.m_soundService->SetMasterVolume(m_world.alpha);
-
-    m_world.unk_35568 = 0;
-    m_world.screenWf = 1.0f;
-
-    float fadeProgress = m_world.fadeTimer * g_inv1500;
-    if (m_world.fadeState > 0)
-    {
-        m_world.shadeLevel = (int)(g_255 - fadeProgress * g_105);
-        float fadeAmount = fadeProgress * g_0p15;
-        m_world.viewportTop = fadeAmount;
-        m_world.viewportBottom = g_one - fadeAmount;
-    }
-    else
-    {
-        m_world.shadeLevel = (int)(fadeProgress * g_105 + g_150);
-        float fadeAmount = fadeProgress * g_0p15;
-        m_world.viewportTop = g_0p15 - fadeAmount;
-        m_world.viewportBottom = fadeAmount + g_0p85;
-    }
-
-    m_world.unk_35568 = 0;
-    m_world.screenWf = (float)m_world.screenWidth;
-    m_world.viewportTop = (float)m_world.screenHeight * m_world.viewportTop;
-    m_world.viewportBottom = (float)m_world.screenHeight * m_world.viewportBottom;
-
-    node->top = (int)m_world.viewportTop;
-    node->bottom = (int)m_world.viewportBottom;
-    node->m_flags = 1;
-
-    m_world.fov = fadeProgress * g_0p2 * m_world.fadeState + m_world.baseFov;
-    node->m_fov = m_world.fov;
-
-    m_world.api->UpdateCamera(0, node);
-
-    if (m_world.fadeTimer < g_fadeTime)
-        return 1;
-
-    m_world.baseFov = m_world.fov;
-
-    if (m_world.fadeState == -1)
-    {
-        m_world.api->GetSetTimeScale(1.0f, 0);
-        m_world.api->Send_Command(17, 0, 0, g_eventTypeString, strlen(g_noneString) + 1, g_noneStringArg);
-        m_world.api->SetupCursor(2, 0);
-
-        GAME_INFO *gameInfo = (GAME_INFO *)m_world.api->GetGameConfig();
-        if ((gameInfo->m_aliasing & 1) != 0)
-            m_world.m_renderService->SetRenderState(2, 2);
-
-        m_world.api->Send_Message(2030, m_world.navigatorId, 0, g_navigationResetLl, m_world.navigatorEvent == 0, 900);
-        m_gameInfo1.clearScreen = m_gameInfo2.clearScreen;
-        m_gameInfo1.changeFlags = 0x10;
-        m_world.api->ChangeMode(&m_gameInfo1, 0);
-    }
-
-    if (m_world.fadeState == 1)
-    {
-        m_world.fadeState = 0;
-        m_world.api->GetGameConfig();
-
-        long nodeHandle = m_world.nodeApi->CreateSprite((RECT *)&m_world.spriteRect);
-        m_handle = nodeHandle;
-        m_world.nodeApi->DrawSpriteBlend(0, nodeHandle, (dword)-1, (RECT *)&m_world.spriteRect,
-                                         (RECT *)&m_world.spriteRect, 0);
-
-        m_world.api->Send_Message(34, 0, 3, 0);
-        m_world.api->SetupCursor(2, 0);
-
-        if (m_world.selection == 7)
-            SelectBehavior7();
-        else if (m_world.selection == 8)
-            SelectBehavior8();
+        if (m_world.fadeState > 0)
+            m_world.alpha = 1.0f - m_world.fadeTimer * 0.00066666666f;
         else
-            SelectBehaviorDefault();
+            m_world.alpha = m_world.fadeTimer * 0.00066666666f;
+        m_world.api->GetSetTimeScale(m_world.alpha, 0);
+        m_world.m_soundService->SetMasterVolume(m_world.alpha);
+
+        m_world.unk_35568 = 0;
+        m_world.screenWf = 1.0f;
+
+        float fadeProgress = m_world.fadeTimer * 0.00066666666f;
+        if (m_world.fadeState > 0)
+        {
+            m_world.shadeLevel = (int)(255.0f - fadeProgress * 105.0f);
+            float fadeAmount = fadeProgress * 0.15f;
+            m_world.viewportTop = fadeAmount;
+            m_world.viewportBottom = 1.0f - fadeAmount;
+        }
+        else
+        {
+            m_world.shadeLevel = (int)(fadeProgress * 105.0f + 150.0f);
+            float fadeAmount = fadeProgress * 0.15f;
+            m_world.viewportTop = 0.15f - fadeAmount;
+            m_world.viewportBottom = fadeAmount + 0.85f;
+        }
+
+        m_world.unk_35568 = 0;
+        m_world.screenWf = (float)m_world.screenWidth;
+        m_world.viewportTop = (float)m_world.screenHeight * m_world.viewportTop;
+        m_world.viewportBottom = (float)m_world.screenHeight * m_world.viewportBottom;
+
+        node->top = (int)m_world.viewportTop;
+        node->bottom = (int)m_world.viewportBottom;
+        node->m_flags = 1;
+
+        m_world.fov = (fadeProgress * 0.2f) * m_world.fadeState + m_world.baseFov;
+        node->m_fov = m_world.fov;
+
+        m_world.api->UpdateCamera(0, node);
+
+        if (m_world.fadeTimer < 1500.0f)
+            return 1;
+
+        m_world.baseFov = m_world.fov;
+
+        if (m_world.fadeState == -1)
+        {
+            m_world.api->GetSetTimeScale(1.0f, 0);
+            m_world.api->Send_Command(17, 0, 0, g_eventTypeString, strlen(g_noneString) + 1, g_noneStringArg);
+            m_world.api->SetupCursor(2, 0);
+
+            GAME_INFO *gameInfo = (GAME_INFO *)m_world.api->GetGameConfig();
+            if ((gameInfo->m_aliasing & 1) != 0)
+                m_world.m_renderService->SetRenderState(2, 2);
+
+            m_world.api->Send_Message(2030, m_world.navigatorId, 0, g_navigationResetLl, m_world.navigatorEvent == 0,
+                                      900);
+            m_gameInfo1.clearScreen = m_gameInfo2.clearScreen;
+            m_gameInfo1.changeFlags = 0x10;
+            m_world.api->ChangeMode(&m_gameInfo1, 0);
+        }
+
+        if (m_world.fadeState == 1)
+        {
+            m_world.fadeState = 0;
+            m_world.api->GetGameConfig();
+
+            long nodeHandle = m_world.nodeApi->CreateSprite((RECT *)&m_world.spriteRect);
+            m_handle = nodeHandle;
+            m_world.nodeApi->DrawSpriteBlend(0, nodeHandle, (dword)-1, (RECT *)&m_world.spriteRect,
+                                             (RECT *)&m_world.spriteRect, 0);
+
+            m_world.api->Send_Message(34, 0, 3, 0);
+            m_world.api->SetupCursor(2, 0);
+
+            switch (m_world.selection)
+            {
+                case 7:
+                    SelectBehavior7();
+                    break;
+                case 8:
+                    SelectBehavior8();
+                    break;
+                default:
+                    SelectBehaviorDefault();
+                    break;
+            }
+        }
+
+        m_world.fadeState = 0;
+        m_world.autoCloseTimer = 3000;
+        return 1;
     }
 
-    m_world.fadeState = 0;
-    m_world.autoCloseTimer = 3000;
+    m_world.autoCloseTimer -= m_world.tickDelta;
     return 1;
 }
 
