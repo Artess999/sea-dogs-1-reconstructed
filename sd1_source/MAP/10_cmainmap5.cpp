@@ -560,13 +560,12 @@ void __fastcall CMainMap::EditMessagesCallback(CEdit *e, char *Temp)
 
 void __fastcall CMainMap::EditAnchorCallback(CEdit *e, char *Temp)
 {
-    CEdit *edit = static_cast<CEdit *>(static_cast<CControl *>(e));
-    CMainMap *owner = reinterpret_cast<CMainMap *>(Temp);
     try
     {
-        if (edit->m_result == 100 && owner->m_messageOpen == 0)
+        CMainMap *owner = reinterpret_cast<CMainMap *>(Temp);
+        if (e->m_result == 100 && owner->m_messageOpen == 0)
         {
-            int line = edit->m_clickLine;
+            int line = e->m_clickLine;
             if (line < 0 || line >= owner->m_anchorCount)
                 return;
             if (owner->m_currentAnchor < 0)
@@ -574,18 +573,18 @@ void __fastcall CMainMap::EditAnchorCallback(CEdit *e, char *Temp)
                 g_soundApi->PlaySoundByName(g_soundAnchor, 0, 0);
                 owner->m_currentAnchor = line;
                 owner->m_timeFactor = 20.0f;
-                int islandRef = owner->m_anchors[owner->m_currentAnchor].island;
-                if (islandRef == -2)
+                if (owner->m_anchors[owner->m_currentAnchor].island != -2)
                 {
-                    if (g_player->m_time.dateParts[2] == 0x12)
-                        g_player->m_time.dateParts[2] = 0x13;
+                    if (owner->m_anchors[owner->m_currentAnchor].island == -1 && g_player->m_time.dateParts[2] == 6)
+                        g_player->m_time.dateParts[2] = 7;
                 }
-                else if (islandRef == -1 && g_player->m_time.dateParts[2] == 6)
+                else if (g_player->m_time.dateParts[2] == 0x12)
                 {
-                    g_player->m_time.dateParts[2] = 7;
+                    g_player->m_time.dateParts[2] = 0x13;
                 }
-                if (islandRef > 0)
-                    owner->m_anchorExpireDay = (g_player->m_time.dateParts[3] + islandRef) % 0x1F;
+                if (owner->m_anchors[owner->m_currentAnchor].island > 0)
+                    owner->m_anchorExpireDay =
+                        (dword)(g_player->m_time.dateParts[3] + owner->m_anchors[owner->m_currentAnchor].island) % 0x1F;
                 owner->DrawAnchors();
                 owner->SetMessages(1, 7, owner->m_messages[7].text);
                 g_firstMovePending = 0;

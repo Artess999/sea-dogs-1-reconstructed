@@ -1,5 +1,37 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::EditAnchorCallback functional identity and naming recheck (2026-12-23)
+
+REA IDA at `0x10009710` (`0x10009710..0x100098AE`, 414 bytes plus SEH
+handlers) confirms the complete body: when `e->m_result == 100` and
+`owner->m_messageOpen == 0`, read `line = e->m_clickLine`, reject out-of-range
+lines, and when `m_currentAnchor < 0` play `g_soundAnchor` ("yakor"), set
+`m_currentAnchor = line`, `m_timeFactor = 20.0f`, adjust the hour for anchor
+islands `-2` (18 -> 19) and `-1` (6 -> 7), set `m_anchorExpireDay` for positive
+islands as the unsigned `(dateParts[3] + island) % 0x1F`, then call
+`DrawAnchors()`, `SetMessages(1, 7, m_messages[7].text)`, clear
+`g_firstMovePending` and set `m_redraw = 1`; both catch blocks log
+`g_logEditAnchorCallback` and rethrow. The 75.41% row declared an `edit` local
+and hoisted `owner` outside the try block, allocated an extra `islandRef` slot
+(frame `0x24` vs reference `0x1c`), used signed `idiv` instead of unsigned
+`div`, and laid out the `-2` block inline whereas the reference branches to
+`-2` after the `-1` block. Using `e` directly, declaring `owner` inside the
+try block (restoring the reference `[ebp-0x14]` spill and `[ebp-0x18]` line
+slot), writing the island expression directly so C1XX reloads `m_currentAnchor`
+and CSEs the loaded island into ECX, casting the modulo to `dword`, and
+expressing the condition as `island != -2` with the `-1` test nested and the
+`-2` date check in the `else` branch reproduces the reference instruction stream
+exactly. Added the `g_soundApi` GLOBAL marker at `0x100559E8`, which resolves
+the `<OFFSET2>` operand. The row is now 100.00% with an empty diff and left the
+queue. Measured after a full rebuild: `.text 0x192aa bytes on both sides`;
+reccmp `--nolib` Accuracy **83.08%**, Progress **82.25%**, Implemented
+**197 / 199**; `datacmp` 698 variables, 0 issues; `verexp` empty; annotations
+lint clean. Naming recheck: the reference trace string `g_logEditAnchorCallback`
+reads `"void CMainMap::EditAnchorCallback(CEdit *e, char *Temp)"` and the
+canonical decorated symbol is `?EditAnchorCallback@CMainMap@@SIXPAVCEdit@@PAD@Z`,
+confirming the existing `static void __fastcall` declaration and `e`/`Temp`
+parameter names; the remaining locals use semantic names.
+
 ## MapCreateButton closure (2026-12-23)
 
 `MapCreateButton` now matches the reference at **100.00%** (`0x1000af30`,
