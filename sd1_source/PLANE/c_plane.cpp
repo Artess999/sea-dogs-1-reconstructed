@@ -285,40 +285,39 @@ void PLANE::UpdateAmmoSelection(int index, float distance)
 
 float PLANE::GetGroupRatio(int id, int *outSum, int *outTargetersStrength)
 {
-    int sum = 0;
-    int i = 0;
-    int targetersStrength = 0;
     int targetStrength = 0;
+    int sum = 0;
+    int targetersStrength = 0;
+    int i = 0;
     int result = 0;
-    if (m_count <= 0)
-        return 0.0f;
-    for (i = 0; i < m_count; ++i)
+    for (i = 0;; ++i)
     {
+        if (i >= m_count)
+            goto zero;
         if (id == m_records[i].m_id)
         {
-            if (i >= 0)
+            if (i < 0)
+                goto zero;
+            BuildTargeters(m_records[i].m_id, &targetersStrength);
+            int *target = m_records[i].m_targets;
+            while (1)
             {
-                BuildTargeters(m_records[i].m_id, &targetersStrength);
-                int *target = m_records[i].m_targets;
-                for (;;)
-                {
-                    int nextId = *target;
-                    if (nextId <= 0)
-                        break;
-                    BuildTargeters(nextId, &targetStrength);
-                    sum += targetStrength;
-                    ++target;
-                }
-                result = sum;
-                if (outSum)
-                    *outSum = sum;
-                if (outTargetersStrength)
-                    *outTargetersStrength = targetersStrength;
-                return (float)result / ((float)targetersStrength + 1.0f);
+                if (*target <= 0)
+                    break;
+                BuildTargeters(*target, &targetStrength);
+                sum += targetStrength;
+                ++target;
             }
-            return 0.0f;
+            result = sum;
+            if (outSum)
+                *outSum = sum;
+            if (outTargetersStrength)
+                *outTargetersStrength = targetersStrength;
+            return (float)result / ((float)targetersStrength + 1.0f);
         }
     }
+    return 0.0f;
+zero:
     return 0.0f;
 }
 
