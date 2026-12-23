@@ -1,7 +1,7 @@
 # WS_BACKGROUND — first round record
 
-Status: **IN PROGRESS** (2026-12-22). 19 rows (18 module functions + the CRT
-startup), all implemented, Accuracy **92.50%**, Progress **92.50%**; `datacmp`
+Status: **IN PROGRESS** (2026-12-23). 19 rows (18 module functions + the CRT
+startup), all implemented, Accuracy **93.42%**, Progress **93.42%**; `datacmp`
 0 issues (5 globals, raw compare); both vtables 100; Rich set identical
 including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 
@@ -9,9 +9,10 @@ including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.50%**, Progress **92.50%**, Implemented 19/19 |
+| `reccmp --nolib` | Accuracy **93.42%**, Progress **93.42%**, Implemented 19/19 |
 | `datacmp --all` | 0 issues, 5 variables |
 | toolchain | VS6 SP3 (`C2` 12.00.8447) + RTM `VC98\LIB`, `/ML`; Rich identical including counts (39 / 1 / 45 / 3 / **2** / 9 / 3) |
+| target flags | `/O2` plus `/Ow` (`tools/recon/targets.json` row `WS_BACKGROUND`) |
 
 ## Rows
 
@@ -25,14 +26,14 @@ including counts (`COMPILER-MATCH`, two module objects like `WS_VMENU`).
 | 0x10001120 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x10001130 | `ret 0Ch` | `?f5@Entity@@UAEKKKK@Z` | 100 |
 | 0x10001140 | deleting `Delete` | `?Delete@Entity@@UAEKK@Z` | 100 |
-| 0x10001160 | `Init` (656 B) | `?Init@WS_BACKGROUND@@UAEKPAX@Z` | 79.60 |
+| 0x10001160 | `Init` (656 B) | `?Init@WS_BACKGROUND@@UAEKPAX@Z` | 100 |
 | 0x100013f0 | border pass (233 B) | `?DrawBorders@WS_BACKGROUND@@QAEXXZ` | 100 |
 | 0x100014e0 | panel + text pass (436 B) | `?DrawFrame@WS_BACKGROUND@@QAEXXZ` | 100 |
 | 0x100016a0 | slot 4, flag dispatch (65 B) | `?f4@WS_BACKGROUND@@UAEKKK@Z` | 100 |
 | 0x100016f0 | `ProcessMessage` (547 B) | `?ProcessMessage@WS_BACKGROUND@@UAEKPAE@Z` | 100 |
 | 0x10001960 | face expansion (125 B) | `?Faces@WS_BACKGROUND@@QAEXKM@Z` | 100 |
-| 0x100019e0 | quad init (483 B) | `?QuadInit@WS_BACKGROUND@@QAEXXZ` | 39.66 |
-| 0x10001bf0 | band layout (1120 B) | `?QuadBand@WS_BACKGROUND@@QAEXXZ` | 32.38 |
+| 0x100019e0 | quad init (483 B) | `?QuadInit@WS_BACKGROUND@@QAEXXZ` | 39.13 |
+| 0x10001bf0 | band layout (1120 B) | `?QuadBand@WS_BACKGROUND@@QAEXXZ` | 35.92 |
 | 0x10002070 | quad pass (387 B) | `?DrawQuads@WS_BACKGROUND@@QAEXXZ` | 100 |
 | 0x10002200 | `ret 0Ch` (slot 5) | `?f5@WS_BACKGROUND@@UAEKKKK@Z` | 100 |
 | 0x10002400 | `__DllMainCRTStartup@12` | (CRT, auto-matched) | 100 |
@@ -147,7 +148,7 @@ at +0x18/+0x1C.
 
 ## Residues
 
-1. **`QuadBand` 0.3238** — the face pass and the band values are ported (schedule left, the band loop
+1. **`QuadBand` 0.3592** — the face pass and the band values are ported (schedule left, the band loop
    is still a guess. Recovered from the reference's FP stack:
    `H = (float)(m_widget ? *(long *)(m_widget + 0x1314) * 2 : 0)` (one `fild`,
    kept in st through the second box), `W = (float)m_width * m_k` (one `fild` +
@@ -160,7 +161,7 @@ at +0x18/+0x1C.
    area coordinates, then writes the six quads' corner pairs; the reference
    stores one of them from the FP stack, so the same value is written twice.
    The remaining gap is the exact per-case values and the scheduling.
-2. **`QuadInit` 0.3966** — the structure is right (zero 0x600, 48 quads with
+2. **`QuadInit` 0.3913** — the structure is right (zero 0x600, 48 quads with
    `color/back/v/u`, then 8 bands with a switch on the offset and six corner
    pairs) but the rect/switch scheduling still differs; reference wastes no
    space between the band switch and the shared `Offset` call. Tried and
@@ -171,9 +172,19 @@ at +0x18/+0x1C.
    the initialiser then stops being loop-invariant for the scheduler. The
    per-case stores in the reference are tail-merged copies of one initialiser,
    not eight source assignments.
-3. **`Init` 0.7960** — register allocation (`ebx` as the zero constant and `edi`
-   as -1 in the reference, the reverse here) and the placement of the texture
-   `v06` calls relative to the face stores.
+
+## Init closure (2026-12-23)
+
+`WS_BACKGROUND::Init` (0x10001160, 656 B) is raw 100.00. The source now uses
+`memset(&m_area, 0, sizeof(m_area))` (which VC6 inlines as the reference's
+`lea ecx,[esi+0xA0]; xor eax,eax; mov [ecx]...` four-dword clear),
+`m_widget = (WIDGET_OBJECT *)m_api->GetFont(m_font)` (the reference pushes the
+`LoadFont` result `eax` into `[edx+0x34]`, not 0; the pseudocode also passes
+`v22`/m_font), and the module row carries `/Ow` (`tools/recon/targets.json`).
+`/Ow` removes the store/load alias edge that kept the texture-call setup after
+the face stores; the reference hoists `m_service`, the `SERVICE` vtable and the
+first texture path ahead of them. With `/Ow` every other 100% row in the module
+stays 100%; `QuadInit` stays 39.13, `QuadBand` moves 36.67 -> 35.92.
 
 ## Faces closure (2026-12-22)
 
@@ -206,7 +217,7 @@ The canonical signature is `?ProcessMessage@WS_BACKGROUND@@UAEKPAE@Z`
 (`unsigned char *`, queued as `WS_BACKGROUND::ProcessMessage(unsigned char *)`);
 the reference has no signature string for this module. `datacmp` remains 0
 issues, and the method left the queue after refresh (`reccmp --nolib`:
-Implemented 19/19, Accuracy 92.50%, Progress 92.50%).
+Implemented 19/19, Accuracy 93.42%, Progress 93.42%).
 
 ## Audit round (2026-12-13): residues are shape, not missing work
 
@@ -218,7 +229,7 @@ output) and the member-store sets:
 | `DrawFrame` | 127 / 127 | 0 / 0 | pure ordering |
 | `QuadBand` | 274 / 249 | all 22 `[esi+off]` member stores present, same offsets and counts | scheduling/register |
 | `QuadInit` | 135 / 95 | 52 / 12 (the per-case rect rebuild, `0x3966`) | shape, reachable but not matched |
-| `Init` | 150 / 149 | 11 / 10 (ebx/edi register roles, one `lea`-built local) | register/order |
+| `Init` | 150 / 150 | 0 / 0 | exact (closed 2026-12-23) |
 | `ProcessMessage` | 227 / 228 | 6 / 7 (head-copy base register) | register/order |
 | `Faces` | 24 / 22 | 3 / 1 (reference keeps `h` in an `[esp+8]` temp and reloads it for the second store) | scheduling |
 

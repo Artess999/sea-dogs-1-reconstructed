@@ -2069,7 +2069,9 @@
       "WS_BACKGROUND_EXPORTS"
     ],
     "libs": [],
-    "cflags": [],
+    "cflags": [
+      "/Ow"
+    ],
     "ldflags": []
   },
   "WS_BUTTON": {

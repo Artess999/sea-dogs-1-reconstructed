@@ -48,10 +48,7 @@ dword WS_BACKGROUND::Init(void *api)
     m_textOn = 0;
     m_texture0 = (dword)-1;
 
-    m_area.left = 0.0f;
-    m_area.right = 0.0f;
-    m_area.bottom = 0.0f;
-    m_area.top = 0.0f;
+    memset(&m_area, 0, sizeof(m_area));
 
     memset(m_face, 0, sizeof(m_face));
     memset(m_face2, 0, sizeof(m_face2));
@@ -121,7 +118,7 @@ dword WS_BACKGROUND::Init(void *api)
     m_border = m_service->LoadTextureResource((dword) "sle\\border.tf");
 
     m_font = m_api->LoadFont("fonts\\_font12h.tf", "fonts\\_font12.tff");
-    m_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
+    m_widget = (WIDGET_OBJECT *)m_api->GetFont(m_font);
 
     m_k = 0.0027f;
 
