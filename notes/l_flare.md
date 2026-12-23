@@ -7,7 +7,7 @@ module range. With target flag `/Ow` fifteen rows are exact; the two open rows
 are compiler tie-breaks (`L_FLARE::f4` 61.29, `L_FLARE::DrawQuad` 69.23), with
 every reference statement, call, field update and branch present. `f4` was
 raised from 43.66 by reconstructing the original vector-operator source shape
-(`LFLARE_VEC3` inline operators, struct `m_sun`/`m_center`, the `-screenCenter.z`
+(`CVECTOR` inline operators, struct `m_sun`/`m_center`, the `-screenCenter.z`
 offset, and the record-field pointer loop). A flag sweep (see Flag sweep) found
 no flag set that raises the effective score above the earlier 94.88 baseline;
 the current source measures 95.91 with `/Ow`.
@@ -85,15 +85,15 @@ SHADER/SPYGLASS:
 
 ```
 +0x158  long m_tex[4]       texture handles lensflare0..3.tf
-+0x168  LFLARE_VEC3 m_sun   (x, y, z)
++0x168  CVECTOR m_sun   (x, y, z)
 +0x174  dword m_sunValid     ctor 0, message 0x0E sets 1
 +0x178  float m_base         Init 0.5
 +0x17C  float m_fade         0..1, +/- m_step*3
 +0x180  float m_step         Realize: delta * 0.001f
-+0x184  LFLARE_VEC3 m_center (last visible sun projection x,y,z)
++0x184  CVECTOR m_center (last visible sun projection x,y,z)
 +0x190  float m_alpha        m_base * m_fade
-+0x194  LFLARE_VEC3 m_screenCenter (width/2, height/2, 0)
-+0x1A0  LFLARE_VEC3 m_sunOffset    projected sun - screen centre
++0x194  CVECTOR m_screenCenter (width/2, height/2, 0)
++0x1A0  CVECTOR m_sunOffset    projected sun - screen centre
 +0x1AC  float m_1AC         unreferenced padding slot
 +0x1B0  dword m_visible
 +0x1B4  LFLARE_VIEW *m_view  v75(0)
@@ -210,7 +210,7 @@ After the vector-operator source reshape the current `/Ow` build measures
    `DrawQuad`, six `v27`), same 3 `fcos`/3 `fsin`, `fsqrt`, four `fild`
    conversions, 44 `fmul`, 10 `faddp`, 2 `fchs`, 2 `fsubp`, and the same
    branch/compare/field updates. The source now uses the original
-   `LFLARE_VEC3` operator form: inline `+`/`-`/`*`, `m_sun` and `m_center` as
+   `CVECTOR` operator form: inline `+`/`-`/`*`, `m_sun` and `m_center` as
    vectors, `m_sunOffset.z = -m_screenCenter.z`, and a pointer into the
    record's `size` field (`p[-1]` pos, `p[0]` size, `p[1..3]` rgb,
    `((dword *)p)[-2]` texture) with a do/while count loop. Remaining
@@ -234,3 +234,7 @@ non-padding bytes), 0 strong structure-only starts, 1 outside-IDA start
 (`0x100059c1`, inside the CRT range, 0 strong). `structure_audit`: zero spans
 in the module's own range `0x10001000..0x10001c4f`; every span reported starts
 at `0x10003c07` or above (CRT), and `structure_only_strong` is empty.
+
+- All vectors use the original common `CVECTOR` (`COMMON_H/cvector.h`); the
+  local `+`/`-`/`*` operators and struct were removed in favour of the shared
+  `CVECTOR` operators, and the trace endpoints read `v[3]`.

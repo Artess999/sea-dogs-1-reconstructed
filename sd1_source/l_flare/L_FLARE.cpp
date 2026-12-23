@@ -61,8 +61,8 @@ long L_FLARE::Realize(dword, long)
     LFLARE_VIEW *view = m_view;
     long width = view->right - view->left;
     long height = view->bottom - view->top;
-    LFLARE_VEC3 viewPos = view->pos;
-    LFLARE_VEC3 viewAngles = view->angle;
+    CVECTOR viewPos = view->pos;
+    CVECTOR viewAngles = view->angle;
 
     float cosYaw = (float)cos(viewAngles.y);
     float sinYaw = (float)sin(viewAngles.y);
@@ -86,7 +86,7 @@ long L_FLARE::Realize(dword, long)
     float halfWidth = width / 2;
     float halfHeight = height / 2;
 
-    LFLARE_VEC3 projected;
+    CVECTOR projected;
     projected.z = 0.0f;
     projected.x = ((sinRoll * sinPitch * cosYaw - cosRoll * sinYaw) * sunDz
                    + (sinRoll * sinPitch * sinYaw + cosRoll * cosYaw) * sunDx + sinRoll * cosPitch * sunDy)
@@ -97,21 +97,21 @@ long L_FLARE::Realize(dword, long)
                      + (sinPitch * cosRoll * sinYaw - sinRoll * cosYaw) * sunDx + cosRoll * cosPitch * sunDy)
                         * invDepth * projectionScale;
 
-    LFLARE_VEC3 flareCenter = projected;
+    CVECTOR flareCenter = projected;
 
-    LFLARE_VEC3 start = viewPos;
-    LFLARE_VEC3 sunPos = m_sun;
-    LFLARE_VEC3 sunDelta = sunPos - viewPos;
+    CVECTOR start = viewPos;
+    CVECTOR sunPos = m_sun;
+    CVECTOR sunDelta = sunPos - viewPos;
 
     float distance = (float)sqrt(sunDelta.z * sunDelta.z + sunDelta.y * sunDelta.y + sunDelta.x * sunDelta.x);
-    LFLARE_VEC3 rayEnd = viewPos + sunDelta * (1000.0f / distance);
+    CVECTOR rayEnd = viewPos + sunDelta * (1000.0f / distance);
 
     float hitParam;
     float traceResult[6];
 
     if (m_sun.y < 0.0f || viewDepth < 0.0f || projected.x < 0.0f || projected.x > widthFloat || projected.y < 0.0f
         || height < projected.y
-        || m_renderer->TraceModel((dword)start.f, (dword)rayEnd.f, (dword)&hitParam, (dword)&hitParam, (dword)&hitParam,
+        || m_renderer->TraceModel((dword)start.v, (dword)rayEnd.v, (dword)&hitParam, (dword)&hitParam, (dword)&hitParam,
                                   (dword)traceResult, 3, (dword)0)
                <= 1.0f)
     {
@@ -133,7 +133,7 @@ long L_FLARE::Realize(dword, long)
     m_alpha = m_baseAlpha * m_fade;
     if (m_alpha != 0.0f)
     {
-        m_screenCenter = LFLARE_VEC3(halfWidth, halfHeight, 0.0f);
+        m_screenCenter = CVECTOR(halfWidth, halfHeight, 0.0f);
         m_sunOffset.x = flareCenter.x - m_screenCenter.x;
         m_sunOffset.y = flareCenter.y - m_screenCenter.y;
         m_sunOffset.z = -m_screenCenter.z;
@@ -146,7 +146,7 @@ long L_FLARE::Realize(dword, long)
             float screenY = recordPos * m_sunOffset.y + m_screenCenter.y;
             float quadSize = widthFloat * record->size;
 
-            LFLARE_VEC3 color;
+            CVECTOR color;
             color.x = record->r * m_alpha;
             color.y = record->g * m_alpha;
             color.z = record->b * m_alpha;

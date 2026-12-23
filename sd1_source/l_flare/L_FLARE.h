@@ -2,6 +2,7 @@
 #define _L_FLARE_H_
 
 #include "d_types.h"
+#include "cvector.h"
 #include "entity.h"
 #include "message.h"
 #include "vapi.h"
@@ -20,56 +21,14 @@ union LFLARE_MESSAGE_CURSOR
 // f4 projects the sun and draws the 17 textured flare quads along the line
 // from the screen centre to the projected sun.
 
-struct LFLARE_VEC3
-{
-    union
-    {
-        struct
-        {
-            float x;
-            float y;
-            float z;
-        };
-
-        float f[3];
-        dword bits[3];
-    };
-
-    LFLARE_VEC3()
-    {
-    }
-
-    LFLARE_VEC3(float xValue, float yValue, float zValue)
-    {
-        x = xValue;
-        y = yValue;
-        z = zValue;
-    }
-};
-
-static inline LFLARE_VEC3 operator+(const LFLARE_VEC3 &left, const LFLARE_VEC3 &right)
-{
-    return LFLARE_VEC3(left.x + right.x, left.y + right.y, left.z + right.z);
-}
-
-static inline LFLARE_VEC3 operator-(const LFLARE_VEC3 &left, const LFLARE_VEC3 &right)
-{
-    return LFLARE_VEC3(left.x - right.x, left.y - right.y, left.z - right.z);
-}
-
-static inline LFLARE_VEC3 operator*(const LFLARE_VEC3 &vec, float scale)
-{
-    return LFLARE_VEC3(vec.x * scale, vec.y * scale, vec.z * scale);
-}
-
 // The engine face record SERVICE::DrawProjectedTriangles draws (three vertices per triangle).
 // angles at +0x24, the screen rect at +0x30..+0x3F and the projection factor
 // at +0x44.
 struct LFLARE_VIEW
 {
     char pad_000[0x18];  // +0x00 .. +0x17
-    LFLARE_VEC3 pos;     // +0x18
-    LFLARE_VEC3 angle;   // +0x24
+    CVECTOR pos;         // +0x18
+    CVECTOR angle;       // +0x24
     long left;           // +0x30
     long top;            // +0x34
     long right;          // +0x38
@@ -136,15 +95,15 @@ public:
     void DrawQuad(long x, long y, long size, dword color, dword texture);
 
     long m_tex[4];                // +0x158 .. +0x167 texture handles
-    LFLARE_VEC3 m_sun;            // +0x168
+    CVECTOR m_sun;                // +0x168
     dword m_sunValid;             // +0x174
     float m_baseAlpha;            // +0x178 0.5
     float m_fade;                 // +0x17C 0..1
     float m_deltaSeconds;         // +0x180 delta in seconds
-    LFLARE_VEC3 m_lastCenter;     // +0x184 last projected sun
+    CVECTOR m_lastCenter;         // +0x184 last projected sun
     float m_alpha;                // +0x190
-    LFLARE_VEC3 m_screenCenter;   // +0x194
-    LFLARE_VEC3 m_sunOffset;      // +0x1A0
+    CVECTOR m_screenCenter;       // +0x194
+    CVECTOR m_sunOffset;          // +0x1A0
     float unk_1AC;                // +0x1AC unused
     dword m_visible;              // +0x1B0
     LFLARE_VIEW *m_view;          // +0x1B4
