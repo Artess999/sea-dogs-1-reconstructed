@@ -1708,21 +1708,18 @@ int ENGINE_SERVER::CreateCore(const char *fileName)
     if (slot >= 1024)
         return -1;
 
-    LAYER *core = new LAYER;
-
-    int index = m_coreCount;
-    m_cores[index] = core;
-    if (!m_cores[index])
+    m_cores[m_coreCount] = new LAYER;
+    if (!m_cores[m_coreCount])
         return -1;
 
-    m_coreIndexMap[slot] = index;
-    core->Init(&m_idf, slot, index);
+    m_coreIndexMap[slot] = m_coreCount;
+    m_cores[m_coreCount]->Init(&m_idf, slot, m_coreCount);
 
     if (fileName)
     {
-        int result = core->CreateEntityDefault(fileName, 0, 0);
+        int result = m_cores[m_coreCount]->CreateEntityDefault(fileName, 0, 0);
         if (result >= 0)
-            core->SetControlledEntity(result);
+            m_cores[m_coreCount]->SetControlledEntity(result);
     }
 
     ++m_coreCount;
