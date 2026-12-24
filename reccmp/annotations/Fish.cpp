@@ -16,12 +16,14 @@
 // ?MakeMatrix@FISH_UNIT@@QAEXPAM@Z
 // FUNCTION: Fish 0x10001270 SYMBOL
 // ?CreateEntity@@YAPAVEntity@@PAD@Z
+// FUNCTION: Fish 0x10001290 SYMBOL
+// ??0FISH@@QAE@XZ
 // FUNCTION: Fish 0x10001310 SYMBOL
 // ?Init@Entity@@UAEKPAX@Z
 // FUNCTION: Fish 0x10001320 SYMBOL
 // ?ProcessMessage@Entity@@UAEKKKK@Z
 // FUNCTION: Fish 0x10001330 SYMBOL
-// ?ProcessMessage@Entity@@UAEKPAE@Z
+// ?LoadState@Entity@@UAEKK@Z
 // FUNCTION: Fish 0x10001340 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z
 // FUNCTION: Fish 0x10001350 SYMBOL

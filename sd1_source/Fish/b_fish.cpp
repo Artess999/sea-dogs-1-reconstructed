@@ -4,7 +4,12 @@
 #include <math.h>
 #include "FISH.h"
 
-inline FISH::FISH()
+__declspec(dllexport) Entity *CreateEntity(char *name)
+{
+    return new FISH;
+}
+
+FISH::FISH()
 {
     m_spawnTimer = 20;
     m_schoolActive = 0;
@@ -12,11 +17,6 @@ inline FISH::FISH()
     srand(GetTickCount() ^ (unsigned int)this);
     m_handle = -1;
     m_sea = 0;
-}
-
-__declspec(dllexport) Entity *CreateEntity(char *name)
-{
-    return new FISH;
 }
 
 FISH::~FISH()

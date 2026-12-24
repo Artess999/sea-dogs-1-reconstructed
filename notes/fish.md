@@ -1,28 +1,30 @@
 # Fish - shark school entity
 
-Status: **IN PROGRESS** (2026-12-23). First pass done: 26/26 module bodies
-implemented and matched, `datacmp` 1 variable / 0 issues (`__pRawDllMain`),
-`verexp` empty, all four vtables 100%, Rich `COMPILER-MATCH`, audit clean in
-the module range. One effective row is below 100: `CreateEntity` 61.36;
-`FISH_UNIT::Update` is raw 96.81 / effective 100 and `FISH_GROUP::Update` is
-raw 99.61 / effective 100. All differences are compiler stack-slot /
-register-allocation / instruction-scheduling tie-breaks, with every reference
-statement, call, field update and branch present.
+Status: **CLOSED** (2026-12-24). `reccmp --nolib` is **100.00% / 100.00%**,
+Implemented 27/27, `datacmp` 1 variable / 0 issues (`__pRawDllMain`), `verexp`
+empty, all four vtables 100%, Rich `COMPILER-MATCH`, audit clean in the module
+range. The former `CreateEntity` residue was a catalogue split: the reference
+has an out-of-line `FISH::FISH` constructor at `0x10001290`, tail-jumped from
+`CreateEntity`; IDA/Ghidra had merged it into `CreateEntity`. With the
+constructor emitted after `CreateEntity` (non-inline) both bodies match the
+reference bytes exactly. `FISH_UNIT::Update` (raw 96.81) and
+`FISH_GROUP::Update` (raw 99.61) are effective 100 compiler tie-breaks with
+every reference statement, call, field update and branch present.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.51%**, Progress **98.51%**, Implemented 26/26 (raw sum 25.577800, effective sum 25.613636, 3 raw / 1 effective below 100) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented **27/27** (2 raw tie-break rows, both effective 100) |
 | `datacmp --all` | 1 variable, 0 issues (`__pRawDllMain` MATCH) |
 | `verexp` | empty |
 | `vtable` | 4 tables, 100% |
-| `.text` | ref `0x4da2`, accepted/analysis `0x4db2` (0x10 longer) |
+| `.text` | ref `0x4da2`, accepted/analysis `0x4da2` (equal) |
 | `.rdata` | ref `0x90d`, accepted `0x90d` (same size) |
 | `.data` | ref `0xd20`, accepted `0xd20` (same size; module literals same bytes, order differs - see Gotchas) |
 | `.reloc` | ref `0x5e8`, ours `0x5e8` (equal) |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects, **three** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; target flag `/Ow`; Rich identical including counts, `COMPILER-MATCH` |
-| analysis parity | `.text` `0x4db2` on both accepted and analysis builds |
+| analysis parity | `.text` `0x4da2` on both accepted and analysis builds |
 | structure audit | every unexplained span starts at `0x100034a7` or above (CRT range); the single `code` span is the CRT jump table at `0x10005ab1`. `blindspots`: `gap-unexplained` 2 (0 non-padding bytes), 0 strong structure-only starts, 1 outside-IDA start (0 strong) |
 
 ## Inventory
@@ -31,8 +33,11 @@ statement, call, field update and branch present.
 `0x10001270` (`?CreateEntity@@YAPAVEntity@@PAD@Z`). The two unknowns are the
 virtual deleting destructors of the unit and group classes; together with the
 CRT `_srand` body at `0x10001d79` (IDA left it as `sub_10001D79`, and the
-reachability scan therefore classes it as module), they give the 26 catalogued
-rows.
+reachability scan therefore classes it as module) and the flow-discovered
+out-of-line `FISH::FISH` constructor at `0x10001290` (inside the body IDA
+merged into `CreateEntity`; the reference has 5 bytes of `0x90` alignment pad
+after `CreateEntity`'s `ret` at `0x1000128a`, and the flow start is visible to
+`structure_audit`), they give the 27 catalogued rows.
 
 | ref address | body | catalogue symbol | row |
 |---|---|---|---|
@@ -41,10 +46,11 @@ rows.
 | 0x10001050 | `FISH_UNIT::~FISH_UNIT` (vptr store) | `??1FISH_UNIT@@UAE@XZ` | 100 |
 | 0x10001060 | `FISH_UNIT::Update` (301 B) - heading/pitch integration, water clamp | `?Update@FISH_UNIT@@QAEXM@Z` | 96.81 effective 100 |
 | 0x10001190 | `FISH_UNIT::MakeMatrix` (224 B) - 4x4 rotation/translation matrix | `?MakeMatrix@FISH_UNIT@@QAEXPAM@Z` | 100 |
-| 0x10001270 | `CreateEntity` (160 B) - `new 0x6A4`, 16 groups, 16 units, seed | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 61.36 |
+| 0x10001270 | `CreateEntity` (32 B) - `new 0x6A4`, null check, tail-jump to `FISH::FISH` | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
+| 0x10001290 | `FISH::FISH` (128 B) - Entity vtable, 16 group + 16 unit ctors, FISH vtable, seed | `??0FISH@@QAE@XZ` | 100 |
 | 0x10001310 | Entity `Init` (`mov eax,1; ret 4`) | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x10001320 | Entity `f5` (`ret 0Ch`, 0) | `?f5@Entity@@UAEKKKK@Z` | 100 |
-| 0x10001330 | folded `ret 4` zero body | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (PDB friendly `Entity::LoadState`) | 100 |
+| 0x10001330 | folded `ret 4` zero body | `?LoadState@Entity@@UAEKK@Z` (PDB friendly `Entity::LoadState`) | 100 |
 | 0x10001340 | folded `ret 8` zero body | `?CreateState@Entity@@UAEKKK@Z` | 100 |
 | 0x10001350 | Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x10001370 | `FISH` scalar deleting destructor | `??_GFISH@@UAEPAXI@Z` | 100 |
@@ -123,11 +129,17 @@ accumulators `m_forceX/m_forceZ` at +2C/+30.
 
 ## Behaviour
 
-- **CreateEntity**: `operator new(0x6A4)`, base/member constructors, sets the
-  `FISH` vptr, `m_94 = 20`, clears `m_98`/`m_6A0`, seeds the CRT RNG with
-  `GetTickCount() ^ (unsigned int)this`, sets `m_handle = -1`, `m_sea = 0`.
-  The target flag `/Ow` was required for the exact FPU codegen of the update
-  routines; the module body set is otherwise the default `/O2`.
+- **CreateEntity**: `operator new(0x6A4)`, null check, then `mov ecx,eax` and
+  tail-jump to the out-of-line `FISH::FISH` constructor; the null path returns
+  0. Defining the constructor non-inline after `CreateEntity` reproduces the
+  reference split, NOP pad and both bodies byte-for-byte.
+- **FISH::FISH**: sets the `Entity` vptr, constructs the 16 `FISH_GROUP` and
+  16 `FISH_UNIT` members, sets the `FISH` vptr, `m_94 = 20`, clears
+  `m_98`/`m_6A0` with a shared zero register, seeds the CRT RNG with
+  `GetTickCount() ^ (unsigned int)this`, sets `m_handle = -1`, `m_sea = 0`,
+  and returns `this`. The target flag `/Ow` was required for the exact FPU
+  codegen of the update routines; the module body set is otherwise the
+  default `/O2`.
 - **Init**: stores the api and rejects null; `m_renderer = v59(v50(2))`, rejects
   null; sets bit 0 in `m_0C`; loads `"shark.cff"` with `v06(1, ...)`; returns
   the signed `handle >= 0`.
@@ -179,13 +191,7 @@ accumulators `m_forceX/m_forceZ` at +2C/+30.
    product, and uses `fchs; fmul; fadd` where ours folds the negation of pitch
    into `fsubr`; same values and order of updates, reccmp scores the row
    effective because the result is indistinguishable.
-2. **`CreateEntity` 61.36.** The reference keeps the new object in `ecx`
-   (`mov ecx,eax; jmp`) and pushes `ebx/esi/edi` after the null check, uses
-   `ebx` as the 16-count and the shared zero register for `m_98`/`m_6A0`/
-   `m_sea`; ours pushes `esi` before the null check, uses `ebp` for the count
-   and immediate zero stores. Calls, allocation, constructor sequence and
-   initial values are identical.
-3. **`FISH_GROUP::Update` raw 99.61 / effective 100.** The matching source form
+2. **`FISH_GROUP::Update` raw 99.61 / effective 100.** The matching source form
    reuses `offsetX`/`offsetZ` for the combined force (so the two temporaries
    share the reference `[esp+0x18]` / `[esp+0x20]` slots and the `_rand` int
    scratch takes `[esp+0x24]`) and declares the function-scope
@@ -202,16 +208,19 @@ accumulators `m_forceX/m_forceZ` at +2C/+30.
 
 ## Gotchas
 
-- **Folded Entity stub survivor can flip.** With the final source shape the
-  PDB public for the folded `ret 4` body at our `0x10001340` is
-  `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` (the report displays its
-  friendly name `Entity::LoadState`), so the catalogue marker on reference
-  `0x10001330` uses `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` and pairs
-  with that body. An earlier build with a different constructor placement left
-  `?LoadState@Entity@@UAEKK@Z` as the last public instead; when editing
-  `b_fish.cpp`, re-check `cvdump -p` and point the marker at the surviving
-  public name, or the row disappears and both `FISH` and `Entity` vtables drop
-  to 66.67/55.56.
+- **Folded Entity stub survivor can flip.** With the constructor defined
+  non-inline after `CreateEntity`, the surviving public at the folded `ret 4`
+  body is `?LoadState@Entity@@UAEKK@Z` (the report displays `Entity::LoadState`),
+  so the catalogue marker on reference `0x10001330` must name that symbol. An
+  earlier inline-constructor build left `?ProcessMessage@Entity@@UAEKPAE@Z`
+  as the last public and dropped the row; when editing `b_fish.cpp`, re-check
+  the PDB public and point the marker at the surviving name, or both `FISH`
+  and `Entity` vtables drop to 66.67/55.56.
+- **`FISH::FISH` is a real reference function.** IDA/Ghidra merged
+  `0x10001290` into `CreateEntity` because it is reached only by a tail-jump.
+  The reference bytes have a 16-byte-aligned start (5 `0x90` pad bytes after
+  `CreateEntity`'s `ret`) and the body is a separate catalogued FUNCTION row;
+  splitting the catalogue raised Fish from 98.51% to 100.00%.
 - **The deleting destructors are inventory "unknown" bodies.**
   `0x10001030` and `0x10001810` are real module bodies (the virtual deleting
   destructors of `FISH_UNIT` and `FISH_GROUP`); both are catalogued as
