@@ -93,7 +93,7 @@ public:
     void SetText(char *text);        // 0x1000B280
     void SetText(int value);         // 0x1000B300
     int InputChar(unsigned int ch);  // 0x1000B540
-    int HandleKey(int key);          // 0x1000B640
+    void HandleKey(int key);         // 0x1000B640
     int SetInputEnabled(int value);  // 0x1000B3C0
 
     virtual void Update();                                              // slot 1  0x1000B3D0

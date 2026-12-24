@@ -547,73 +547,11 @@ done:
 }
 
 // 0x1000B640
-int RansackTextPanel::HandleKey(int key)
+void RansackTextPanel::HandleKey(int key)
 {
     int result = key - 8;
     switch (key)
     {
-        case VK_BACK:
-        {
-            if (m_clearFlag)
-            {
-                m_text[0] = 0;
-                m_clearFlag = 0;
-                m_cursor = 0;
-            }
-            result = 0;
-            int len = (int)strlen(m_text);
-            if (len >= 0)
-            {
-                result = m_cursor;
-                if (result > 0)
-                {
-                    if (result == len)
-                        m_text[len - 1] = 0;
-                    else
-                        memcpy(&m_text[result - 1], &m_text[result], 4095 - result);
-                    int old = m_cursor;
-                    m_redraw = 1;
-                    result = old - 1;
-                    m_cursor = result;
-                }
-            }
-            m_redraw = 1;
-            return result;
-        }
-        case VK_RETURN:
-            m_clearFlag = 0;
-            m_result = 1;
-            m_redraw = 1;
-            return result;
-        case VK_END:
-        case VK_HOME:
-        case VK_UP:
-        case VK_DOWN:
-            m_clearFlag = 0;
-            m_redraw = 1;
-            return result;
-        case VK_LEFT:
-            result = m_cursor;
-            m_clearFlag = 0;
-            if (result <= 0)
-            {
-                m_redraw = 1;
-                return result;
-            }
-            m_cursor = --result;
-            m_redraw = 1;
-            return result;
-        case VK_RIGHT:
-            result = 0;
-            m_clearFlag = 0;
-            if ((unsigned int)m_cursor >= strlen(m_text))
-            {
-                m_redraw = 1;
-                return result;
-            }
-            m_cursor = m_cursor + 1;
-            m_redraw = 1;
-            return result;
         case VK_DELETE:
         {
             if (m_clearFlag)
@@ -623,22 +561,84 @@ int RansackTextPanel::HandleKey(int key)
             }
             result = 0;
             int len = (int)strlen(m_text);
-            if (len <= 0)
-                return result;
+            if (len > 0)
+            {
+                result = m_cursor;
+                if (result >= len)
+                {
+                    m_redraw = 1;
+                    break;
+                }
+                memcpy(&m_text[m_cursor], &m_text[m_cursor + 1], 4094 - m_cursor);
+                m_redraw = 1;
+                break;
+            }
+            break;
+        }
+        case VK_LEFT:
             result = m_cursor;
-            if (result >= len)
+            m_clearFlag = 0;
+            if (result <= 0)
             {
                 m_redraw = 1;
-                return result;
+                break;
             }
-            result = 4094 - result;
-            memcpy(&m_text[m_cursor], &m_text[m_cursor + 1], result);
+            m_cursor = --result;
             m_redraw = 1;
-            return result;
+            return;
+        case VK_RIGHT:
+            result = 0;
+            m_clearFlag = 0;
+            if ((unsigned int)m_cursor >= strlen(m_text))
+            {
+                m_redraw = 1;
+                break;
+            }
+            m_cursor = m_cursor + 1;
+            m_redraw = 1;
+            break;
+        case VK_RETURN:
+            m_clearFlag = 0;
+            m_result = 1;
+            m_redraw = 1;
+            break;
+        case VK_END:
+        case VK_HOME:
+        case VK_UP:
+        case VK_DOWN:
+            m_clearFlag = 0;
+            m_redraw = 1;
+            break;
+        case VK_BACK:
+        {
+            if (m_clearFlag)
+            {
+                m_text[0] = 0;
+                m_clearFlag = 0;
+                m_cursor = 0;
+            }
+            int len = (int)strlen(m_text);
+            result = 0;
+            if (len >= 0)
+            {
+                result = m_cursor;
+                if (result > 0)
+                {
+                    if (result != len)
+                        memcpy(&m_text[result - 1], &m_text[result], 4095 - result);
+                    else
+                        m_text[len - 1] = 0;
+                    result = m_cursor - 1;
+                    m_cursor = result;
+                    m_redraw = 1;
+                }
+            }
+            m_redraw = 1;
+            break;
         }
         default:
             m_redraw = 1;
-            return result;
+            break;
     }
 }
 

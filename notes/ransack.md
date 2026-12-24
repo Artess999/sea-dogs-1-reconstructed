@@ -1611,3 +1611,39 @@ reports `.text 0x1560a bytes on both sides`; reccmp reports
 Accuracy **92.57%**, Progress **92.57%**, Implemented **196 / 196**, datacmp
 710 variables / 0 issues, vtables 10/10 100%, `verexp` empty;
 `method_queue.py refresh` drops the row from the queue.
+
+## RansackTextPanel::HandleKey functional identity and naming recheck (2026-12-24)
+
+REA IDA at `0x1000B640` (`sub_1000B640`, 461 bytes) and the reconstructed
+source are functionally identical: on `VK_DELETE` clear a pending clear flag
+and its first text byte, compute `strlen`, and when the cursor is before the
+end shift the tail with `memcpy(..., 4094 - m_cursor)`; on `VK_BACK` clear the
+pending flag/text/cursor, reject an empty text, and either terminate the last
+byte or shift the tail left; clamp `m_cursor` at zero on `VK_LEFT` and at the
+text length on `VK_RIGHT`; set `m_result = 1` on `VK_RETURN`; clear the flag
+and redraw on `VK_END`/`VK_HOME`/`VK_UP`/`VK_DOWN` and the default arm. The row
+is now **100.00%** (was 68.16%).
+
+The reference body is byte-for-byte the same 461-byte shape as the verified
+`TOWN` sibling `TWN_TEXTPANEL::HandleKey` (`0x1000E4F0`), and the previous
+`int` declaration added explicit returns and reordered the switch arms. The
+source now mirrors the TOWN void helper shape: declare `HandleKey` `void`
+(the only call site discards the value and the reference performs no return
+materialisation), order the arms `46, 37, 39, 13, 35/36/38/40, 8, default`,
+use `break`-terminated arms with the shared default redraw, keep the
+`result = m_cursor - 1; m_cursor = result;` backspace tail, and use the
+`result != len` memcpy fall-through condition.
+
+Naming recheck: the updated decorated symbol is
+`?HandleKey@RansackTextPanel@@QAEXH@Z` (`void __thiscall (int)`) after the
+return-type correction; the catalogue marker was updated to the same PDB
+symbol. No reference RANSACK DLL ASCII or UTF-16 string contains `HandleKey`
+or `RansackTextPanel`; `key` is a semantic parameter name and is retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x155fa bytes on both sides`; reccmp reports
+`RansackTextPanel::HandleKey (0x1000b640) is 100.00% similar to the original`,
+Accuracy **92.73%**, Progress **92.73%**, Implemented **196 / 196**, perfect
+function rows **160 / 196**, datacmp 710 variables / 0 issues, vtables 10/10
+100%, `verexp` empty, annotation lint clean; `method_queue.py refresh` drops
+the row from the queue.

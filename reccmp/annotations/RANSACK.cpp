@@ -1834,7 +1834,7 @@ void * __pRawDllMain;
 // ?InputChar@RansackTextPanel@@QAEHI@Z
 
 // FUNCTION: RANSACK 0x1000b640 SYMBOL
-// ?HandleKey@RansackTextPanel@@QAEHH@Z
+// ?HandleKey@RansackTextPanel@@QAEXH@Z
 
 // FUNCTION: RANSACK 0x1000b860 SYMBOL
 // ?OnEvent@RansackTextPanel@@UAEXXZ
