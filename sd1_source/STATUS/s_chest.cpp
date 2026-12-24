@@ -154,19 +154,17 @@ void __fastcall STATUS_LoadGoods()
     memset(g_chestGoodsType, 0, sizeof(g_chestGoodsType));
 
     STATUS_IDF idf;
-    if (idf.Open(g_strResourceWorldsGoodsIdfLower))
+    if (!idf.Open(g_strResourceWorldsGoodsIdfLower))
+        return;
+    for (int i = 0; i < idf.m_recordCount; ++i)
     {
-        for (int i = 0; i < idf.m_recordCount; ++i)
-        {
-            if (!idf.FindField(i, g_strName_6))
-                break;
-            const char *type = idf.FindField(i, g_strType_3);
-            sscanf(type, g_strFormatInt_42, &g_chestGoodsType[i]);
-            const char *weight = idf.FindField(i, g_strWeight_0);
-            sscanf(weight, g_strFormatInt_43, &g_chestGoodsWeight[i]);
-        }
-        idf.Close();
+        const char *name = idf.FindField(i, g_strName_6);
+        if (!name)
+            break;
+        sscanf(idf.FindField(i, g_strType_3), g_strFormatInt_42, &g_chestGoodsType[i]);
+        sscanf(idf.FindField(i, g_strWeight_0), g_strFormatInt_43, &g_chestGoodsWeight[i]);
     }
+    idf.Close();
 }
 
 // ---------------------------------------------------------------------------
