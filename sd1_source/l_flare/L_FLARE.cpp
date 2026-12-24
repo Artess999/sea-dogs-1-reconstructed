@@ -78,8 +78,8 @@ long L_FLARE::Realize(dword, long)
     float sunDy = m_sun.y - viewPos.y;
     float sunDz = m_sun.z - viewPos.z;
 
-    float viewDepth = cosPitch * cosYaw * sunDz;
-    viewDepth = viewDepth + cosPitch * sinYaw * sunDx;
+    float viewDepth = (cosPitch * cosYaw) * sunDz;
+    viewDepth = viewDepth + (cosPitch * sinYaw) * sunDx;
     viewDepth = viewDepth + (-sinPitch) * sunDy;
     float invDepth = 1.0f / viewDepth;
 
@@ -89,12 +89,12 @@ long L_FLARE::Realize(dword, long)
     CVECTOR projected;
     projected.z = 0.0f;
     projected.x = ((sinRoll * sinPitch * cosYaw - cosRoll * sinYaw) * sunDz
-                   + (sinRoll * sinPitch * sinYaw + cosRoll * cosYaw) * sunDx + sinRoll * cosPitch * sunDy)
+                   + (sinRoll * sinPitch * sinYaw + cosRoll * cosYaw) * sunDx + (sinRoll * cosPitch) * sunDy)
                       * invDepth * projectionScale
                   + halfWidth;
     projected.y = halfHeight
                   - ((sinPitch * cosRoll * cosYaw + sinRoll * sinYaw) * sunDz
-                     + (sinPitch * cosRoll * sinYaw - sinRoll * cosYaw) * sunDx + cosRoll * cosPitch * sunDy)
+                     + (sinPitch * cosRoll * sinYaw - sinRoll * cosYaw) * sunDx + (cosRoll * cosPitch) * sunDy)
                         * invDepth * projectionScale;
 
     CVECTOR flareCenter = projected;
