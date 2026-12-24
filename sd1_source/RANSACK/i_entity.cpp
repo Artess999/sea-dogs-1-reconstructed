@@ -52,7 +52,7 @@ dword RansackEntity::Init(void *api)
     if (!api)
         return 0;
 
-    g_dispatch = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(g_api->GetCoreInterface((dword)-1));
+    g_dispatch = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(g_api->GetCoreInterface(0xFFFFFFFF));
     if (!g_dispatch)
         return 0;
 

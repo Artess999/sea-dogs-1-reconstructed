@@ -48,7 +48,7 @@ dword CANNON::Init(void *api)
         m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
         if (!m_renderService)
             return 0;
-        m_dispatch = (VAPI_DISPATCH_OBJECT *)m_api->GetCoreInterface((dword)-1);
+        m_dispatch = (VAPI_DISPATCH_OBJECT *)m_api->GetCoreInterface(0xFFFFFFFF);
         if (!m_dispatch)
             return 0;
         g_keyTable = (KEY_TABLE *)VAPI_SEND_MESSAGE_OF(m_dispatch)(m_dispatch, 0xBD4, 5, 0, 0);

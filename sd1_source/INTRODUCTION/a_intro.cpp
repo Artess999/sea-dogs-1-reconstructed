@@ -41,7 +41,7 @@ dword INTRODUCTION::Init(void *api)
     if (!api)
         return 0;
 
-    m_dispatch = (VAPI *)m_api->GetCoreInterface((dword)-1);
+    m_dispatch = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
     if (!m_dispatch)
         return 0;
 

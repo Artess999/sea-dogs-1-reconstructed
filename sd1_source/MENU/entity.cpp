@@ -66,7 +66,7 @@ dword MenuEntity::Init(void *api)
     if (!g_vapi)
         return 0;
 
-    g_vapiDispatch = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(g_vapi->GetCoreInterface((dword)-1));
+    g_vapiDispatch = reinterpret_cast<VAPI_DISPATCH_OBJECT *>(g_vapi->GetCoreInterface(0xFFFFFFFF));
     if (!g_vapiDispatch)
         return 0;
 

@@ -426,7 +426,7 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
                     sscanf(musicString, g_strFormatStr_2, musicData);
                 recordReader.Close();
                 trackApi = 0;
-                trackApi = (VAPI *)m_api->GetCoreInterface((dword)-1);
+                trackApi = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
                 if (!trackApi)
                     return 1;
                 trackApi->Send_Message(517, 5, 0, g_strSll, strlen(musicData) + 1, musicData, 10, 700);
@@ -518,7 +518,7 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
                         g_popupId = -1;
                     }
                     m_realizePaused = 1;
-                    popupInterface = (VAPI *)m_api->GetCoreInterface((dword)-1);
+                    popupInterface = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
                     if (popupInterface)
                     {
                         memcpy(&m_msgC, &m_msgB, sizeof(m_msgC));
@@ -566,7 +566,7 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 }
                 if (m_targetEntityId > 0)
                 {
-                    uiApi = (VAPI *)m_api->GetCoreInterface((dword)-1);
+                    uiApi = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
                     if (uiApi)
                     {
                         fieldModel = (GAME_ENTITY_VIEW *)m_api->GetEntity(m_targetEntityId);
@@ -586,7 +586,7 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
                     if (m_msgC.name[strlen(m_msgC.name) - 1] == '_')
                         m_msgC.name[strlen(m_msgC.name) - 1] = 0;
                 }
-                uiApi = (VAPI *)m_api->GetCoreInterface((dword)-1);
+                uiApi = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
                 uiApi->Send_Message(8000, 5, 0, g_strS_3, 72, m_msgC.name);
                 uiApi->Send_Message(3010, 5, 0, 0);
                 break;

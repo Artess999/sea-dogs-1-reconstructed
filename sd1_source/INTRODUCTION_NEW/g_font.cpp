@@ -15,7 +15,7 @@ INTRO_API2D_WRAPPER::INTRO_API2D_WRAPPER(VAPI *api, dword cookie)
     m_api = api;
     g_wrapperApi2d = (dword)m_api->GetService(m_api->GetLayerId(), 1);
     g_wrapperSound = (dword)m_api->GetService(m_api->GetLayerId(), 3);
-    g_serviceApi = (dword)m_api->GetCoreInterface((dword)-1);
+    g_serviceApi = (dword)m_api->GetCoreInterface(0xFFFFFFFF);
     m_curWidget = -1;
     m_widgetCount = 0;
     unk_82C = 0;

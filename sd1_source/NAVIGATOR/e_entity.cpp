@@ -36,7 +36,7 @@ dword NAVIGATOR::Init(void *api)
     m_soundService = static_cast<SOUND_API *>(m_api->GetService(m_api->GetLayerId(), 3));
     if (!m_soundService)
         return 0;
-    m_dispatch = (VAPI *)m_api->GetCoreInterface((dword)-1);
+    m_dispatch = (VAPI *)m_api->GetCoreInterface(0xFFFFFFFF);
     if (!m_dispatch)
         return 0;
     g_keyTable = (KEY_TABLE *)m_dispatch->Send_Message(3028, 5, 0, 0);

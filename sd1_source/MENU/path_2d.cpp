@@ -512,7 +512,7 @@ Menu2D::Menu2D(VAPI *api, void *cookie)
     m_api = api;
     g_menu2dApi2d = (dword)m_api->GetService(m_api->GetLayerId(), 1);
     g_menu2dSound = (dword)m_api->GetService(m_api->GetLayerId(), 3);
-    g_menu2dDispatch = (dword)m_api->GetCoreInterface((dword)-1);
+    g_menu2dDispatch = (dword)m_api->GetCoreInterface(0xFFFFFFFF);
     m_active = -1;
     m_widgetCount = 0;
     m_mouseDown = 0;
