@@ -192,52 +192,45 @@ long FIRE1::Realize(dword delta, long)
 
 dword FIRE1::ProcessMessage(LPBYTE pData)
 {
+    MESSAGE_HEAD head;
+    CVECTOR pos;
+    FIRE1_MESSAGE_CURSOR cursor;
+
     if (!pData)
         return 0xFFFFFFFF;
 
-    CVECTOR pos;
-    FIRE1_MESSAGE_CURSOR cursor;
-    MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    head = ((MESSAGE_CURSOR *)pData)->head;
+    cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
 
     if (head.type == 0x0E)
     {
-        cursor.words = &((MESSAGE_CURSOR *)pData)->payload.word.word0;
-
         m_pos.x = *cursor.floats++;
         m_pos.y = *cursor.floats++;
         m_pos.z = *cursor.floats++;
 
         float radius = *cursor.floats++;
-        m_height = *cursor.floats++;
+        float *heightPtr = &m_height;
+        *heightPtr = *cursor.floats++;
         float angle = *cursor.floats;
 
-        if (radius == 0.0f)
-            return 0;
-        if (m_height == 0.0f)
+        if (radius == 0.0f || m_height == 0.0f)
             return 0;
 
         m_offsetX = (float)cos(angle) * radius;
         m_offsetZ = (float)sin(angle) * radius;
 
-        float flameX = radius * 0.5f + m_pos.x + 0.06f;
-        float flameY = m_height * 0.5f + m_pos.y + 0.09f;
-        float flameZ = m_pos.z - 0.15f;
-        pos.x = flameX;
-        pos.y = flameY;
-        pos.z = flameZ;
-
-        CVECTOR colour;
-        colour.x = 1.0f;
-        colour.y = 1.0f;
-        colour.z = 1.0f;
+        pos = CVECTOR(radius * 0.5f + m_pos.x + 0.06f, m_height * 0.5f + m_pos.y + 0.09f, m_pos.z - 0.15f);
 
         FIRE1_STATE *state = (FIRE1_STATE *)m_renderer->GetLayerData();
         state->unk_00 = 0;
         state->unk_08 = 0;
         state->unk_0C = 0.33f;
-        state->m_colourX = colour.x;
-        state->m_colourY = colour.y;
-        state->m_colourZ = colour.z;
+
+        CVECTOR colour;
+        colour.z = 1.0f;
+        colour.y = 1.0f;
+        colour.x = 1.0f;
+        state->m_colour = colour;
         m_renderer->ResetLayerLights();
 
         m_firstNodeHandle = m_renderer->AddLight();
@@ -247,12 +240,9 @@ dword FIRE1::ProcessMessage(LPBYTE pData)
 
             node->m_kind = 1;
             node->pos = pos;
-            node->m_scale = 3.0f;
             node->m_exponent = 1.0f;
-            colour.x = 1.0f;
-            colour.y = 0.46f;
-            colour.z = 0.2f;
-            node->colour = colour;
+            node->m_scale = 3.0f;
+            node->colour = CVECTOR(1.0f, 0.46f, 0.2f);
         }
 
         m_secondNodeHandle = m_renderer->AddLight();
@@ -264,12 +254,9 @@ dword FIRE1::ProcessMessage(LPBYTE pData)
             m_secondNode = node;
             node->m_kind = 2;
             node->pos = pos;
-            node->m_scale = 0.8f;
             node->m_exponent = 1.0f;
-            colour.x = 1.0f;
-            colour.y = 0.46f;
-            colour.z = 0.2f;
-            node->colour = colour;
+            node->m_scale = 0.8f;
+            node->colour = CVECTOR(1.0f, 0.46f, 0.2f);
         }
     }
 

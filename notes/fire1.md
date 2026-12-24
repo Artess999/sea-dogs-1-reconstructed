@@ -1,26 +1,25 @@
 # FIRE1 — two-triangle flame record
 
-Status: **IN PROGRESS** (2026-12-14). First pass done: 17/17 module bodies
-implemented and matched, `datacmp` 0 issues (0 variables), `verexp` empty, all
-three vtables 100, PE audit clean. Two raw rows are open (`Init` 98.53
-effective-only, `ProcessMessage` 59.78); the effective open row is
-`ProcessMessage`. All differences are compiler codegen tie-breaks
-(store scheduling, stack-slot coloring and register choices), and no statement
-is missing.
+Status: **CLOSED** (2026-12-24). 17/17 module bodies implemented and matched,
+`datacmp` 0 issues (0 variables), `verexp` empty, all three vtables 100, PE
+audit clean. `reccmp --nolib` reads Accuracy **100.00%**, Progress **100.00%**,
+Implemented 17/17. `ProcessMessage` has raw similarity 98.90% (effective
+100.00%): one two-instruction store-scheduling tie remains, with no missing
+statement, branch or call.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.63%**, Progress **97.63%**, Implemented 17/17 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 17/17 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | ref `0x49b2`, ours `0x49a2` (16 bytes short) |
+| `.text` | `0x49b2` on both sides |
 | `.rdata` | accepted `0x8ab` on both sides; analysis `0x8cb` (debug directory) |
 | `.data` | `0xd20` on both sides |
 | `.reloc` | ref `0x58c`, ours `0x588` |
-| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich identical including counts, `COMPILER-MATCH` |
+| toolchain | VS6 **SP3** (`0x0b/8447` module objects, **two** TUs) + RTM `VC98\LIB`, `/ML`, `/GX-`, `/Ow` in `targets.json` cflags; Rich identical including counts, `COMPILER-MATCH` |
 
 ## Inventory
 
@@ -44,9 +43,9 @@ code is the prefix `0x10001000..0x10001946`; `0x10001950` is `??3`
 | 0x10001140 | base `f4` — `mov eax,1; ret 8` | `?f4@FIRE1_BASE@@UAEKKK@Z` | 100 |
 | 0x10001150 | `CreateEntity` — `new FIRE1` (0x1A0) | `?CreateEntity@@YAPAVEntity@@XZ` | 100 |
 | 0x10001180 | derived scalar deleting destructor | `??_EFIRE1@@UAEPAXI@Z` | 100 |
-| 0x100011f0 | derived `Init(api)` (211 B) | `?Init@FIRE1@@UAEKPAX@Z` | 98.53 effective 100 (`m_flags` store slot) |
+| 0x100011f0 | derived `Init(api)` (211 B) | `?Init@FIRE1@@UAEKPAX@Z` | 100 |
 | 0x100012d0 | derived `Realize(delta, long)` - animation + two triangles (794 B) | `?Realize@FIRE1@@UAEJKJ@Z` | 100 |
-| 0x100015f0 | derived `ProcessMessage` (717 B) | `?ProcessMessage@FIRE1@@UAEKPAUMESSAGE@@@Z` | 59.78 |
+| 0x100015f0 | derived `ProcessMessage` (717 B) | `?ProcessMessage@FIRE1@@UAEKPAUMESSAGE@@@Z` | 98.90 effective 100 |
 | 0x100018c0 | derived `Execute(delta)` (134 B) | `?Execute@FIRE1@@UAEKK@Z` | 100 |
 
 The second translation unit (`FIRE1_TU2.cpp`) is an empty object, the same
@@ -153,20 +152,15 @@ The mesh node layout is the same `RENDER_NODE_UNION` / `FAKEL2_NODE` shape: kind
 
 ## Residues
 
-1. **`Init` 98.53 effective 100.** The single mismatch is the `m_flags = 0x19`
-   store placed two instructions later than the reference (the reference stores
-   it between the `push "fire2.tf"` and the virtual call); every instruction is
-   present and the effective row is full.
-2. **`ProcessMessage` 59.78.** Every statement matches; the row is dominated by
-   VC6 stack-slot coloring and instruction scheduling. The reference materialises
-   the payload pointer (`add eax, 0x10`) before the head copy and keeps the
-   position expressions in a separate three-float temporary that is later
-   reused for the node colour; our build folds the payload offset into the
-   first load, coalesces the `pos`/colour temporaries, and schedules the payload
-   loads and the two `v38`/`v40` node blocks slightly differently. The node
-   colour uses integer copies in both builds, the geometry/colour constants are
-   identical, and the state/node/service calls match slot for slot. There is no
-   missing branch, statement or call.
+1. **`ProcessMessage` raw 98.90 (effective 100.00).** All 181 instructions are
+   present in the reference order except two independent stores in the second
+   node block: `node->m_exponent = 1.0f` and `node->m_scale = 0.8f` are emitted
+   just before `node->pos`'s final `pos.z` store, while the reference emits them
+   just after that store. Registers, operands, constants and the state/node/
+   service calls are identical. The FIRE1 build uses `/Ow` (no-alias
+   assumption) to match the reference's early payload-load scheduling and the
+   removed `Init` `m_flags` store-slot residue; `state->m_colour` is filled with
+   z/y/x field order so its three stack temp stores match the reference order.
 
 ## Missed-method audit
 

@@ -29,9 +29,7 @@ struct FIRE1_STATE
     dword unk_04;     // +0x04
     dword unk_08;     // +0x08
     float unk_0C;     // +0x0C
-    float m_colourX;  // +0x10
-    float m_colourY;  // +0x14
-    float m_colourZ;  // +0x18
+    CVECTOR m_colour;  // +0x10 .. +0x1B
 };
 
 // The engine node VAPI::v40 resolves a handle to: kind at +0x08, position at
