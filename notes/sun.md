@@ -1,11 +1,11 @@
 # SUN - sun/moon/sky weather controller
 
-Status: **IN PROGRESS** (2026-12-17). First pass done: **13/13** module bodies
+Status: **IN PROGRESS** (2026-12-24). First pass done: **13/13** module bodies
 implemented and matched (`Implemented == function_count`), `datacmp` 2 variables
 / 0 issues, `verexp` empty, both vtables 100%, module `.data`/`.rdata` blocks
 match the reference, Rich **COMPILER-MATCH** (7/7 entries identical), and the
 PE audit is clean (no strong structure-only start, `gap-unexplained: 0`).
-Eight function rows and both vtables are exact 100%. The five open rows are
+Ten function rows and both vtables are exact 100%. The three open rows are
 source-shape / register / stack-slot / scheduling residues listed below; every
 reference call, branch, switch arm, field update and handler has a counterpart
 in our source.
@@ -14,8 +14,8 @@ in our source.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **88.56%**, Progress **88.56%**, Implemented **13 / 13** (`function_count` 13) |
-| exact rows | **9 / 13** functions + **2 / 2** vtables at 100.00%; open: `f4` 49.30, `Realize` 60.55, `LoadWeatherIni` 85.59, `ProcessMessage` 55.86 |
+| `reccmp --nolib` | Accuracy **91.60%**, Progress **91.60%**, Implemented **13 / 13** (`function_count` 13) |
+| exact rows | **10 / 13** functions + **2 / 2** vtables at 100.00%; open: `Realize` 49.30, `LoadWeatherIni` 85.59, `ProcessMessage` 55.86 |
 | `reccmp-datacmp --all --verbose` | **2 variables, 0 issues** (`g_funderTime`, `g_defaultTexture`, both MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **2 tables, 100%** (`0x1000a0c0` SUN, `0x1000a0e4` Entity; IDA merged the two adjacent 9-slot tables into one 18-slot listing) |
@@ -45,8 +45,8 @@ reachability; it is emitted by calling `strtoul` and matches 100%.
 | 0x100010a0 | 8 | Entity `Init` (`mov eax,1; ret 4`, slot 1) | `?Init@Entity@@UAEKPAX@Z` | 100 |
 | 0x100010b0 | 5 | folded ret 4 / return-0 stub (slots 2, 3, 6, 7) | `?LoadState@Entity@@UAEKK@Z` (row displays `Entity::ProcessMessage`) | 100 |
 | 0x100010c0 | 275 | `SUN::Init` | `?Init@SUN@@UAEKPAX@Z` | 100 |
-| 0x100011e0 | 3349 | `SUN::f4` - coordinator/sky/l_flare events, sun/moon quads, debug day string | `?f4@SUN@@UAEKKK@Z` | 49.30 |
-| 0x10001f00 | 183 | `SUN::Realize` - funder timer/event, time-of-day advance | `?Realize@SUN@@UAEKK@Z` | 60.55 |
+| 0x100011e0 | 3349 | `SUN::Realize` - coordinator/sky/l_flare events, sun/moon quads, debug day string | `?Realize@SUN@@UAEJKJ@Z` | 49.30 |
+| 0x10001f00 | 183 | `SUN::Execute` - funder timer/event, time-of-day advance | `?Execute@SUN@@UAEKK@Z` | 100 |
 | 0x10001fc0 | 4523 | `SUN::LoadWeatherIni` - 64x4 textures, 31-key table, ini parse | `?LoadWeatherIni@SUN@@QAEXXZ` | 85.59 |
 | 0x100031f0 | 267 | `SUN::UpdateWeather` - `sea_sector` check, coordinator flags 11 | `?UpdateWeather@SUN@@QAEXXZ` | 100 |
 | 0x10003300 | 768 | `SUN::ProcessMessage` - types 13/14 time/speed/flags | `?ProcessMessage@SUN@@UAEKPAUMESSAGE@@@Z` | 55.86 |
@@ -103,7 +103,7 @@ The constructor inlined into `CreateEntity` initialises `m_presetIndex=11`,
   then `v40` if the signed handle is >=0; sets `m_0C=1`, `m_angle=0.78539819`,
   `m_time=0`, `unk_11BCC=-5e-7`, `m_fade=10.0`; calls `LoadWeatherIni`; sets
   `m_time = -m_presets[m_presetIndex].m_angle` and `m_counter=0`; returns 1.
-- **f4** (`0x100011e0`, open): uses `cur = m_presets[m_presetIndex]`; builds
+- **Realize** (`0x100011e0`, open): uses `cur = m_presets[m_presetIndex]`; builds
   ambient/direct colour vectors from the two spectrum dwords; sets `m_dayFlag`
   from bit 1 of the preset flags; computes the sun direction from
   `((flags&1)*moonAngle - time + 12)*pi/12`, `m_angle` and `contrast`,
@@ -123,12 +123,14 @@ The constructor inlined into `CreateEntity` initialises `m_presetIndex=11`,
   non-zero; repeats for the moon (`m_moonSize`, its own phase/size/colour) and
   restores states 19=2, 20=1, 27=0; formats `"day:%lu, time:%f"` into a local
   256-byte buffer; returns 1.
-- **Realize** (`0x10001f00`, open): if coordinator exists, its `GetInt(11)` is
+- **Execute** (`0x10001f00`, exact): if coordinator exists, its `GetInt(11)` is
   odd and `GetTickCount() > g_funderTime`, computes
-  `delay = (dword)(15000*rand())/0x7FFF`, stores
-  `g_funderTime = delay + GetTickCount() + 10000` and calls
-  `m_soundService->v01("funder",0,0)`. Always advances
-  `m_time -= delta * m_speed * 0.001f * 0.00027777778f` and returns 1.
+  `g_funderTime = (dword)(15000 * rand()) / 0x7FFF + GetTickCount() + 10000`
+  directly in one expression and calls
+  `m_soundService->PlaySoundByName("funder", 0, 0)`. Always advances
+  `m_time -= delta * m_speed * 0.001f * 0.00027777778f` and returns 1. The
+  direct expression is required: a separate `randomDelay` local adds a
+  `mov` copy and swaps the `esi`/`edi` register roles (60.55%).
 - **LoadWeatherIni** (`0x10001fc0`, open): fills all 64x4 texture buffers from
   the empty default; builds the 31x36 local key table; opens
   `RESOURCE\weather.ini`; reads the first CRLF line, replaces the CR with NUL
@@ -196,7 +198,7 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
 
 ## Residues (no missing call, branch, arm or handler)
 
-1. **`SUN::f4` 49.30** (ref 0x1f00-0x11e0 = 0xd20 bytes incl. padding / IDA
+1. **`SUN::Realize` 49.30** (ref 0x1f00-0x11e0 = 0xd20 bytes incl. padding / IDA
    3349 B; ours `0x11e0..0x1df0` = 0xc10 = 3088 B; normalized harness 902 ref
    instructions vs ours 822). All 54 call sites and all 11 virtual-dispatch
    offsets/counts match exactly (8x+0x30, 3x+0x40, 7x+0x38, 4x+0xa8, 2x+0xb8,
@@ -225,18 +227,7 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
      state, event argument order, texture lookup, face vertex/uv/colour update
      and the final `sprintf` is present and verified against the reference
      pseudocode/assembly.
-2. **`SUN::Realize` 60.55** (same size 0xc0 on both sides, 54 vs 55
-   instructions). The entire body matches modulo callee-saved register roles:
-   reference keeps `this` in `edi` and the timer delay in `esi`; our build
-   keeps `this` in `esi` and the delay in `edi` (the compiler swapped the two
-   equivalent registers, affecting every `[reg+off]` operand and the
-   shrink-wrapped `push/pop`). Our unsigned-division magic `0x20005`, two
-   `fmul` constants (`0.001f`, `0.00027777778f`), `GetTickCount` ordering,
-   timer global store and service call are all identical. This is a pure
-   register-allocation tie-break (the same source compiled with this VC6
-   backend cannot be steered to `edi` by declaration order, local order or
-   nested-if spelling; tried variants all produced `esi`).
-3. **`SUN::LoadWeatherIni` 85.59** (our function incl. jump table
+2. **`SUN::LoadWeatherIni` 85.59** (our function incl. jump table
    `0x10001eb0..0x10003110`; ref `0x10001fc0..0x100031f0`; code mnemonics now
    agree at 0.9688 ratio). All 31 keyword rows, all 31 cases 0..30, all 64x4
    texture initialisations, the first-line parse, whitespace/value/flush loops,
@@ -277,7 +268,7 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
      whereas the reference has A after case 2 (cases 2/6/8) and B after
      case 15 (cases 13/15). Same instruction content, different tail-merge
      layout; avoiding `goto` spaghetti is per the style guide.
-4. **`SUN::ProcessMessage` 55.86** (ours `0x10003220..0x10003500` = 0x2e0 =
+3. **`SUN::ProcessMessage` 55.86** (ours `0x10003220..0x10003500` = 0x2e0 =
    736 B; ref 0x300 = 768 B; normalized harness 226 ref instructions vs ours
    218). All calls/branches match: `v60(-1)` + event slot `0xB8` on the
    type-14 path, two `ceil` and two `__ftol` calls and the two `UpdateWeather`
@@ -324,9 +315,14 @@ no ref-only or ours-only entries. Those flags were added to the `SUN` row of
   not-found); the type-13 branch stores `m_presetIndex` and returns 1 without
   calling it. Our source mirrors this; a quick source diff previously showed
   one merged call when type 13 also called it.
-- **`f4` uses the object's `m_flags` (set by ProcessMessage, default -1) for
-  the coordinator update bits, and the current preset's `m_flags` for
+- **`Realize` uses the object's `m_flags` (set by ProcessMessage, default -1)
+  for the coordinator update bits, and the current preset's `m_flags` for
   `m_dayFlag` and the sun phase toggle.** Both are implemented separately.
+- **`Execute` must keep the timer delay inline in the `g_funderTime`
+  expression.** Storing `(dword)(15000 * rand()) / 0x7FFF` in a local first
+  emits an extra copy and gives `this` in `esi` / the delay in `edi`
+  (60.55%); the inline form assigns `this` to `edi` / the delay to `esi` and
+  matches 100%.
 - **ICF survivor name.** The scalar deleting destructor is currently
   `??_GEntity@@UAEPAXI@Z` at `0x100010a0` (and `??_GSUN`/`??_EEntity` aliases
   may move with link order). The catalogue uses `??_GEntity`; vtables are

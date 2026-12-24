@@ -358,13 +358,11 @@ long SUN::Realize(dword, long viewIndex)
 
 dword SUN::Execute(dword delta)
 {
-    dword randomDelay;
     float timeStep;
 
     if (m_coordinator && (m_coordinator->GetInt(11) & 1) && GetTickCount() > g_funderTime)
     {
-        randomDelay = (dword)(15000 * rand()) / 0x7FFF;
-        g_funderTime = randomDelay + GetTickCount() + 10000;
+        g_funderTime = (dword)(15000 * rand()) / 0x7FFF + GetTickCount() + 10000;
         m_soundService->PlaySoundByName("funder", 0, 0);
     }
 
