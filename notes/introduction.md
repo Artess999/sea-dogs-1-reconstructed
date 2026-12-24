@@ -337,3 +337,18 @@ workarounds were used.
 ## LIBC `_srand` closure restored (2026-12-20)
 
 `0x100069e9` is the reference's `LIBC.LIB` `_srand` body (10 B), not a module `SetTimeValue`: it and `_rand` at `0x100069f3` share the CRT `_holdrand` seed at `0x1000e890`. The source now calls CRT `srand(GetTickCount())`; the local `SetTimeValue` helper and module `g_timeValue` duplicate are removed and the marker is `LIBRARY _srand`. Folded 0x10001050 marker remapped to PDB survivor `?LoadState@Entity`; missing-member scan clean, imports unchanged. Verified: `reccmp` 81/81 Implemented, Accuracy/Progress 89.43%, 5/5 vtables 100%, `datacmp` 227/0, `verexp` empty, `.text` parity `0xc010`. Remaining Rich diff is `0xc1c7b`/closure counts (`0x10000 65/61`, `0xa1fe8 81/67`, `0xb20ff 14/10`).
+
+## Init queue recheck (2026-12-24)
+
+REA IDA `0x10001110` (`sub_10001110`, 1041 bytes) confirms the earlier
+functional identity and naming recheck: the body initializes the VAPI, core
+interface, renderer/API2D, sound, screen size, faces, managed surfaces and
+scale, data, font, cursor, main message, wrapper, config and tail state as
+documented above. The canonical decorated symbol remains
+`?Init@INTRODUCTION@@UAEKPAX@Z`; no reference INTRODUCTION DLL string
+contains `Init` or `api`.
+
+A fresh VS6 SP3 build reports `INTRODUCTION::Init (0x10001110) is 100.00%
+similar to the original`, Accuracy **95.10%**, Progress **95.10%**,
+Implemented **81 / 81**, datacmp 226 variables / 0 issues, vtables 5/5 100%,
+`verexp` empty; `method_queue.py refresh` drops the row from the queue.
