@@ -1533,3 +1533,18 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 Accuracy **92.40%**, Progress **92.40%**, Implemented **196 / 196**, datacmp
 710 variables / 0 issues, vtables 10/10 100%, `verexp` empty;
 `method_queue.py refresh` drops the row from the queue.
+
+## RansackEntity::Init queue recheck (2026-12-24)
+
+REA IDA `0x10002410` (`sub_10002410`, 1381 bytes) confirms the earlier
+functional identity and naming recheck: the body initializes the API, 2D and
+sound globals, screen rect/surface/scale, paths, world, font, window objects,
+image tables and slider assets as documented in the 2026-12-23 section. The
+canonical decorated symbol remains `?Init@RansackEntity@@UAEKPAX@Z`; no
+reference RANSACK DLL string contains `Init`.
+
+A fresh `SD1_TC=rtm` rebuild reports `.text 0x1560a bytes on both sides`,
+`RansackEntity::Init (0x10002410) is 100.00% similar to the original`,
+Accuracy **92.40%**, Progress **92.40%**, Implemented **196 / 196**, datacmp
+710 variables / 0 issues, vtables 10/10 100%, `verexp` empty, and annotation
+lint clean; `method_queue.py refresh` drops the row from the queue.
