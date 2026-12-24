@@ -2,14 +2,14 @@
 
 Status: **CLOSED** (2026-12-17). First pass done: 24/24 module bodies
 implemented and matched, `reccmp --nolib` reads Accuracy **100.00%**, Progress
-**100.00%**, Implemented **24/24** effective (raw sum 23.991150; only `Realize`
+**100.00%**, Implemented **24/24** effective (raw sum 23.991150; only `Execute`
 is effective-only at raw 99.12). `datacmp` 0 issues (10 variables), `verexp`
 empty, both vtables 100, PE audit clean in the module range
 (`gap-unexplained` 1 with 0 non-padding bytes, 0 strong structure-only starts),
 and the Rich set is `COMPILER-MATCH`. The target row carries `/Ow`; it closed the
 scalar deleting destructor, `SetValue` and `SetVec3` (all raw 100), raised
-`Realize` 90.27 -> 99.12 (effective 100), made `Init` exact (both nested calls
-through `m_api`), and made `f5` exact (shared failure/cleanup label restores the
+`Execute` 90.27 -> 99.12 (effective 100), made `Init` exact (both nested calls
+through `m_api`), and made `ProcessMessage(msg, wparam, lparam)` exact (shared failure/cleanup label restores the
 reference block layout); Accuracy/Progress went 99.07 -> 99.31 -> 99.48 ->
 100.00.
 
@@ -17,7 +17,7 @@ reference block layout); Accuracy/Progress went 99.07 -> 99.31 -> 99.48 ->
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 24/24 (raw sum 23.991150; `Realize` effective 100) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 24/24 (raw sum 23.991150; `Execute` effective 100) |
 | `datacmp --all` | 10 variables, 0 issues (9 cheat string arrays + `g_cheats`) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -42,18 +42,18 @@ disassembly. The module's own code is `0x10001000..0x10001962`; `0x10001970` is
 |---|---|---|---|
 | 0x10001000 | `CreateEntity` — `new COORDINATOR` (0x338) | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001020 | `mov eax,1; ret 4` | `?Init@Entity@@UAEKPAX@Z` | 100 |
-| 0x10001030 | folded `ret 8`, returns 0 (f4/CreateState) | `?CreateState@Entity@@UAEKKK@Z` | 100 |
-| 0x10001040 | folded `ret 4`, returns 0 (Execute/Realize/ProcessMessage/LoadState) | `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001050 | `ret 0C`, returns 0 | `?f5@Entity@@UAEKKKK@Z` | 100 |
+| 0x10001030 | folded `ret 8`, returns 0 (Realize/CreateState) | `?Realize@Entity@@UAEJKJ@Z` | 100 |
+| 0x10001040 | folded `ret 4`, returns 0 (Execute/Realize/ProcessMessage/LoadState) | `?ProcessMessage@Entity@@UAEKPAE@Z` | 100 |
+| 0x10001050 | `ret 0C`, returns 0 | `?ProcessMessage@Entity@@UAEKKKK@Z` | 100 |
 | 0x10001060 | Entity scalar deleting destructor | `??_GEntity@@UAEPAXI@Z` | 100 |
 | 0x10001080 | COORDINATOR scalar deleting destructor (cleanup + delete) | `??_GCOORDINATOR@@UAEPAXI@Z` | 100 |
 | 0x100010e0 | `COORDINATOR::COORDINATOR` (0x338 object) | `??0COORDINATOR@@QAE@XZ` | 100 |
 | 0x10001180 | `Init(api)` | `?Init@COORDINATOR@@UAEKPAX@Z` | 100 |
 | 0x10001200 | `Execute(delta)` — returns 1 | `?Execute@COORDINATOR@@UAEKK@Z` | 100 |
-| 0x10001210 | `Realize(delta)` — palette/texture + node update (425 B) | `?Realize@COORDINATOR@@UAEKK@Z` | 99.12 effective 100 |
-| 0x100013c0 | `ProcessMessage` — type 0xBD2 weather event (97 B) | `?ProcessMessage@COORDINATOR@@UAEKPAUMESSAGE@@@Z` | 100 |
-| 0x10001430 | `f5(msg, wparam, lparam)` - keyboard cheat parser (385 B) | `?f5@COORDINATOR@@UAEKKKK@Z` | 100 |
-| 0x100015c0 | `f4` — return 0 | `?f4@COORDINATOR@@UAEKKK@Z` | 100 |
+| 0x10001210 | `Execute(delta)` — palette/texture + node update (425 B) | `?Execute@COORDINATOR@@UAEKK@Z` | 99.12 effective 100 |
+| 0x100013c0 | `ProcessMessage(pData)` — type 0xBD2 weather event (97 B) | `?ProcessMessage@COORDINATOR@@UAEKPAE@Z` | 100 |
+| 0x10001430 | `ProcessMessage(msg, wparam, lparam)` - keyboard cheat parser (385 B) | `?ProcessMessage@COORDINATOR@@UAEKKKK@Z` | 100 |
+| 0x100015c0 | `Realize(delta, mode)` — return 0 | `?Realize@COORDINATOR@@UAEJKJ@Z` | 100 |
 | 0x100015d0 | `GetValue(type, index, out)` | `?GetValue@COORDINATOR@@UAEKKHPAK@Z` | 100 |
 | 0x10001640 | `SetValue(type, index, in)` | `?SetValue@COORDINATOR@@UAEKKHPAK@Z` | 100 |
 | 0x100016b0 | `GetFloat(index)` | `?GetFloat@COORDINATOR@@UAEMH@Z` | 100 |
@@ -140,8 +140,8 @@ node `+0x30`), `m_vecs[0]` (`+0x190` colour), `m_vecs[1]` (`+0x19C` position),
   `m_service = m_api->v59(m_api->v50(2))` (both calls through `m_api`),
   returns 0 if null; sets `m_0C=1`, `m_dirty=0`; `m_314 = m_service->v38()`;
   notifies `m_api->v62(1, m_04, 0)`; returns 1.
-- **`Execute`**: returns 1 (ignores delta).
-- **`Realize(delta)`**:
+- **`f2(delta)`**: returns 1 (ignores delta).
+- **`Execute(delta)`**:
   - Cheat timer: if `m_328`, then when `m_32C > 0` decrement it, otherwise
     `m_32C=0; m_328=0; m_330=-1`.
   - If `m_dirty`: takes `state = m_service->v29()`, caches
@@ -158,7 +158,7 @@ node `+0x30`), `m_vecs[0]` (`+0x190` colour), `m_vecs[1]` (`+0x19C` position),
   `head.type == 0xBD2` calls `UpdateWeather()`, then if `m_320 != -1` sends event
   `0x0E` through `m_api->vtable[0xB8]` as `(m_api, 14, m_320, 0, 0)`; returns 0
   for all other types and for both branches.
-- **`f5(msg, wparam, lparam)`**: keyboard handler; only `msg == 0x100` acts.
+- **`ProcessMessage(msg, wparam, lparam)`**: keyboard handler; only `msg == 0x100` acts.
   - `wparam == 0x5A` ('Z'): if Ctrl is down, arms/restarts a 1000 ms window by
     setting `m_328=0; m_330=-1; m_32C=1000`; returns 0.
   - Otherwise, if `m_32C > 0`: if Ctrl is down, clears `m_328`, `m_330=-1`,
@@ -179,8 +179,8 @@ node `+0x30`), `m_vecs[0]` (`+0x190` colour), `m_vecs[1]` (`+0x19C` position),
     NUL byte) live in `.rdata` at `0x100080a0..0x10008127`; the pointer table
     `char *g_cheats[10]` lives in `.data` at `0x10009030` and ends with null.
   - If `m_32C <= 0`, only `m_328=0` is done.
-- **`f4(a,b)`**: returns 0 (separate out-of-line body, not folded with Entity's
-  stub under ICF).
+- **`Realize(delta, mode)`**: returns 0 (separate out-of-line body, not folded
+  with Entity's stub under ICF).
 - **`GetValue(type,index,out)` / `SetValue(type,index,in)`**: signed bounds
   `index < 0 || index >= 0x20`; null pointer check; type 0 = one dword at
   `m_ints[index]`, type 1 = one dword view at `m_floats[index]` (offset 0x110),
@@ -210,7 +210,7 @@ node `+0x30`), `m_vecs[0]` (`+0x190` colour), `m_vecs[1]` (`+0x19C` position),
 
 ## Residues
 
-1. **`Realize` 99.12 (effective 100).** Same statements, calls and values; only expression
+1. **`Execute` 99.12 (effective 100).** Same statements, calls and values; only expression
    scheduling and stack-slot assignment differ. The reference evaluates and
    schedules the `pow` argument (fld 2.71828, fld `m_floats[3]`, fchs, fmul
    0.00390625) before the state-field stores and keeps the `255.0` double at
@@ -221,7 +221,7 @@ node `+0x30`), `m_vecs[0]` (`+0x190` colour), `m_vecs[1]` (`+0x19C` position),
    All 65536-iteration loop instructions match (including the `dl` byte path),
    the `v30` commit, the node resolves and the `v40(m_314)` placement are
    identical.
-2. **`f5` exact (2026-12-17):** `f5` went 87.45 -> 100.00 by restoring the
+2. **`ProcessMessage(msg, wparam, lparam)` exact (2026-12-17):** the method went 87.45 -> 100.00 by restoring the
    cleanup-label source shape: `char * p;`, the Ctrl-fail branch does
    `m_328 = 0; goto fail;`, and `fail:` is the shared failure suffix
    (`m_330 = -1; m_32C = 0; return 0;`) reached from the cheat-search guard
@@ -240,10 +240,11 @@ node `+0x30`), `m_vecs[0]` (`+0x190` colour), `m_vecs[1]` (`+0x19C` position),
    before the first call. With both receivers through `m_api`, the prologue,
    calls, flag stores (between `v38` vtable load and call) and `v62` tail match
    instruction-for-instruction.
-4. **Folded base-stub names.** The catalogue uses `?CreateState@Entity@@UAEKKK@Z`
-   for the ret-8 folded pair (f4/CreateState) at `0x10001030` and
-   `?ProcessMessage@Entity@@UAEKPAUMESSAGE@@@Z` for the ret-4 folded group at
-   `0x10001040`; these are the ICF survivors of this link. If the link order or
+4. **Folded base-stub names.** The catalogue uses `?Realize@Entity@@UAEJKJ@Z`
+   for the ret-8 folded pair at `0x10001030`, `?ProcessMessage@Entity@@UAEKPAE@Z`
+   for the ret-4 folded group at `0x10001040`, and
+   `?ProcessMessage@Entity@@UAEKKKK@Z` for the ret-0C folded body at
+   `0x10001050`; these are the ICF survivors of this link. If the link order or
    object changes, re-check the PDB survivor names before trusting the rows.
    `??_G` is used for both deleting destructors (both names exist at the address).
 5. **Inventory quirk, not missing code.** `ref_inventory` sees 1 module body
@@ -258,8 +259,25 @@ node `+0x30`), `m_vecs[0]` (`+0x190` colour), `m_vecs[1]` (`+0x19C` position),
 6. **Section sizes.** `.rdata` (`0xa74`), `.data` (`0x1080`) and the Rich set
    and counts are identical to the reference; `.reloc` is `0x72a` against
    `0x72e` and `.text` is `0x6942` against `0x6952`, the 16-byte difference
-   coming from the scheduler/layout of `Realize`/`f5` (same instructions and
+   coming from the scheduler/layout of `Execute`/`ProcessMessage` (same instructions and
    no missing body).
 
 - The coordinator vector store and GetVec3/SetVec3 contract use the original
   common `CVECTOR` (`COMMON_H/cvector.h`); annotated symbols carry `UCVECTOR`.
+
+## ProcessMessage queue recheck (2026-12-24)
+
+REA IDA `0x10001430` (`sub_10001430`, 385 bytes) confirms the keyboard cheat
+parser described above: `WM_KEYDOWN` (`0x100`), `'Z'`/`VK_CONTROL` arming,
+the 1000 ms timeout, the encoded `g_cheatTable` scan and the `GetInt(0x0D)` /
+`SetInt(0x0D, ...)` toggle. The canonical symbol is
+`?ProcessMessage@COORDINATOR@@UAEKKKK@Z` (Entity virtual slot 5 overload), not
+the old `f5` placeholder; no reference DLL string names the method.
+
+A fresh VS6 SP3 build (Rich `COMPILER-MATCH`) reports
+`COORDINATOR::ProcessMessage(unsigned long, unsigned long, unsigned long)
+(0x10001430) is 100.00% similar to the original`, Accuracy **100.00%**,
+Progress **100.00%**, Implemented **24 / 24**, datacmp 10 variables / 0
+issues, vtables 2/2 100%, `verexp` empty, accepted/analysis `.text` parity
+`0x6952` bytes, blindspots `gap-unexplained: 1` with 0 non-padding bytes.
+`method_queue.py refresh` drops the row from the queue.
