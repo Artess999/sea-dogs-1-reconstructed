@@ -747,34 +747,35 @@ int __fastcall RansackTransferEditNotify(RansackTextPanel *edit, RansackTransfer
 // 0x1000A520
 int __fastcall RansackTransferShipDescNotify(RansackTextPanel *panel, RansackTransfer *transfer)
 {
+    RansackTextPanel *edit = panel;
     transfer->m_redraw = 1;
-    RansackBlitScaled((int)transfer->m_screenSurface, (int)transfer->m_backgroundSurface, &panel->m_rect, 0, 0, 0);
-    int top = panel->m_rect.top;
+    RansackBlitScaled((int)transfer->m_screenSurface, (int)transfer->m_backgroundSurface, &edit->m_rect, 0, 0, 0);
+    int top = edit->m_rect.top;
     int lineHeight;
-    RansackMeasureText(g_ransackFont, panel->m_fontName, panel->m_fontSize, 1, g_strABCD_4, 0, &lineHeight);
-    int lines = panel->m_lineCount;
-    int visible = panel->m_visibleLines;
+    RansackMeasureText(g_ransackFont, edit->m_fontName, edit->m_fontSize, 1, g_strABCD_4, 0, &lineHeight);
+    int lines = edit->m_lineCount;
+    int visible = edit->m_visibleLines;
     if (lines > visible)
         lines = visible;
-    int yOffset = (int)((panel->m_rect.bottom - lineHeight * lines - panel->m_rect.top) * 0.5f);
+    int yOffset = (int)((edit->m_rect.bottom - lineHeight * lines - edit->m_rect.top) * 0.5f);
     int result = yOffset;
-    int lineIndex = panel->m_topLine;
-    if (lineIndex < panel->m_topLine + panel->m_visibleLines)
+    int lineIndex = edit->m_topLine;
+    if (lineIndex < edit->m_topLine + edit->m_visibleLines)
     {
         do
         {
-            if (lineIndex < panel->m_lineCount)
+            if (lineIndex < edit->m_lineCount)
             {
-                TEXT_LINE *line = &panel->m_lines[lineIndex];
+                TEXT_LINE *line = &edit->m_lines[lineIndex];
                 char destination[256];
                 strncpy(destination, line->start, line->count);
                 destination[line->count] = 0;
-                int y = top + yOffset + lineHeight * (lineIndex - panel->m_topLine);
-                RansackDrawText(g_ransackFont, panel->m_fontName, panel->m_fontSize, (int)transfer->m_screenSurface,
-                                panel->m_rect.left, y, 0, 1, panel->m_color, g_strFormatStr_14, destination);
+                int y = top + yOffset + lineHeight * (lineIndex - edit->m_topLine);
+                RansackDrawText(g_ransackFont, edit->m_fontName, edit->m_fontSize, (int)transfer->m_screenSurface,
+                                edit->m_rect.left, y, 0, 1, edit->m_color, g_strFormatStr_14, destination);
             }
             ++lineIndex;
-            result = panel->m_topLine + panel->m_visibleLines;
+            result = edit->m_topLine + edit->m_visibleLines;
         } while (lineIndex < result);
     }
     return result;
