@@ -418,16 +418,14 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
 {
     if (m_shots[shotIndex].m_health != 0.0f)
     {
-        float shotX = m_shots[shotIndex].pos.x;
-        float shotY = m_shots[shotIndex].pos.y;
-        float shotZ = m_shots[shotIndex].pos.z;
-        float dist = (float)sqrt((shotZ - targetPos[2]) * (shotZ - targetPos[2])
-                                 + (shotX - targetPos[0]) * (shotX - targetPos[0]));
+        CVECTOR shotPos = m_shots[shotIndex].pos;
+        float dist = (float)sqrt((shotPos.z - targetPos[2]) * (shotPos.z - targetPos[2])
+                                 + (shotPos.x - targetPos[0]) * (shotPos.x - targetPos[0]));
         if (dist > 0.0f)
         {
             int kind = 2;
-            float spread = 0.1f;
             float speed = (float)(rand() + rand() - 0x8000) * 1.5258789e-5f;
+            float spread = 0.1f;
             speed = (speed * spread + 1.0f) * 15.0f;
             if (m_fort)
             {
@@ -445,12 +443,12 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
                 kind = 1;
 
             float flightTerm = dist * m_halfGravity / (speed * speed);
-            float discriminant = 1.0f - ((targetPos[1] - shotY) / dist + flightTerm) * flightTerm * 4.0f;
+            float discriminant = 1.0f - ((targetPos[1] - shotPos.y) / dist + flightTerm) * flightTerm * 4.0f;
             if (discriminant >= 0.0f)
             {
-                float yawOffset = (float)atan2((1.0f - (float)sqrt(discriminant)) / (flightTerm + flightTerm), 1.0f);
-                float pitch = (float)asin(((shotX - targetPos[0]) * m_shots[shotIndex].m_yawCos
-                                           - (shotZ - targetPos[2]) * m_shots[shotIndex].m_yawSin)
+                float yawOffset = (float)atan2((1.0f - (float)sqrt(discriminant)) / (flightTerm + flightTerm), 1.0);
+                float pitch = (float)asin(((shotPos.x - targetPos[0]) * m_shots[shotIndex].m_yawCos
+                                           - (shotPos.z - targetPos[2]) * m_shots[shotIndex].m_yawSin)
                                           / dist);
                 if (pitch > 0.45f)
                     pitch = 0.45f;
@@ -464,26 +462,29 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
                     kind = (rand() & 1) == 0 ? 3 : 1;
                 }
 
-                float jitteredYawOffset =
-                    ((float)(rand() + rand() - 0x8000) * 1.5258789e-5f * spread + 1.0f) * yawOffset;
-                float jitteredAim = ((float)(rand() + rand() - 0x8000) * 1.5258789e-5f * spread + 1.0f) * aim;
+                float jitteredYawOffset = (float)(rand() + rand() - 0x8000) * 1.5258789e-5f;
+                jitteredYawOffset = (jitteredYawOffset * spread + 1.0f) * yawOffset;
+                float jitteredAim = (float)(rand() + rand() - 0x8000) * 1.5258789e-5f;
+                jitteredAim = (jitteredAim * spread + 1.0f) * aim;
 
                 dword ballisticId = m_api->CreateEntityDefault(g_strBallistic, 0xFFFFFFFF, 0);
                 m_api->Send_Message(0xBABA, ballisticId, m_id, g_strFormatL, kind);
-                m_api->Send_Message(0x0E, ballisticId, m_id, g_strFormatBallistic, m_ownerId, shotX, shotY, shotZ,
-                                    jitteredYawOffset, jitteredAim, speed, m_falloffScale);
+                m_api->Send_Message(0x0E, ballisticId, m_id, g_strFormatBallistic, m_ownerId, shotPos.x, shotPos.y,
+                                    shotPos.z, jitteredYawOffset, jitteredAim, speed, m_falloffScale);
                 m_shots[shotIndex].m_timer =
                     m_shotInterval
-                    - (int)((float)(m_shotSpread * rand()) * 3.0518509e-5f + (float)m_shotSpread * -0.5f);
+                    - (int)((float)(rand() * m_shotSpread) * 3.0518509e-5f + (float)m_shotSpread * -0.5f);
 
                 dword cloudId = m_api->CreateEntityDefault(g_strCanClouds, 40, 0);
-                m_api->Send_Message(0x0E, cloudId, 0, g_strFormatFfffff, shotX, shotY, shotZ,
-                                    m_shots[shotIndex].m_pitch, m_shots[shotIndex].m_yaw, m_shots[shotIndex].m_roll);
+                m_api->Send_Message(0x0E, cloudId, 0, g_strFormatFfffff, m_shots[shotIndex].pos.x,
+                                    m_shots[shotIndex].pos.y, m_shots[shotIndex].pos.z, m_shots[shotIndex].m_pitch,
+                                    m_shots[shotIndex].m_yaw, m_shots[shotIndex].m_roll);
 
                 float sinPitch = (float)sin(m_shots[shotIndex].m_pitch);
                 float sinYaw = (float)sin(m_shots[shotIndex].m_yaw);
                 float cosPitch = (float)cos(m_shots[shotIndex].m_pitch);
                 float cosYaw = (float)cos(m_shots[shotIndex].m_yaw);
+                CVECTOR pos = m_shots[shotIndex].pos;
                 int best = -1;
                 int minTimer = 0x7FFFFFFF;
                 for (int gunIndex = 0; gunIndex < 4; ++gunIndex)
@@ -496,13 +497,9 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
                 }
                 if (best >= 0)
                 {
-                    m_guns[best].Launch(shotX, shotY, shotZ, cosPitch * sinYaw, sinPitch, cosYaw * cosPitch);
+                    m_guns[best].Launch(pos.x, pos.y, pos.z, cosPitch * sinYaw, sinPitch, cosYaw * cosPitch);
                 }
-                float pos[3];
-                pos[0] = m_shots[shotIndex].pos.x;
-                pos[1] = m_shots[shotIndex].pos.y;
-                pos[2] = m_shots[shotIndex].pos.z;
-                m_soundService->PlaySoundByName(g_strFgun, (dword)pos, 0);
+                m_soundService->PlaySoundByName(g_strFgun, (dword)&pos, 0);
             }
         }
     }
