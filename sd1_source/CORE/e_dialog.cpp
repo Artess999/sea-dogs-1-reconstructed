@@ -48,7 +48,7 @@ int CORE_DIALOG::Load(const char *fileName)
     if (h == (HANDLE)-1)
         return 0;
     m_dataSize = GetFileSize(h, 0);
-    if (m_dataSize == (dword)-1)
+    if (m_dataSize == 0xFFFFFFFF)
     {
         CloseHandle(h);
         return 0;

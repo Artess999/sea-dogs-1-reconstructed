@@ -29,7 +29,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
 
     item->m_count = 0;
     item->m_owner = 0;
-    item->m_bg = (dword)-1;
+    item->m_bg = 0xFFFFFFFF;
     item->m_enabled = 1;
 
     return item;
@@ -600,7 +600,7 @@ done:
 dword WS_LIST::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
-        return (dword)-1;
+        return 0xFFFFFFFF;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
     WS_LIST_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};

@@ -18,7 +18,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     if (!addressMaker)
         return 0;
 
-    addressMaker->m_addressType = (dword)-1;
+    addressMaker->m_addressType = 0xFFFFFFFF;
     addressMaker->m_xwindowsHandle = -1;
 
     return addressMaker;

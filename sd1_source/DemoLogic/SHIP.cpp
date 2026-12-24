@@ -20,8 +20,8 @@ DEMOLOGIC_INNER::DEMOLOGIC_INNER()
     unk_04[2] = 24;
     unk_04[3] = 31;
     unk_04[4] = 12;
-    unk_04[5] = (dword)-1;
-    unk_50 = (dword)-1;
+    unk_04[5] = 0xFFFFFFFF;
+    unk_50 = 0xFFFFFFFF;
     unk_54 = 0;
     unk_58 = 0;
 }
@@ -42,5 +42,5 @@ DEMOLOGIC_SHIP::DEMOLOGIC_SHIP()
     memset(&m_state, 0, sizeof(m_state));
     unk_84 = 3000;
     m_body.m_active = 1;
-    m_state.unk_A3C = (dword)-1;
+    m_state.unk_A3C = 0xFFFFFFFF;
 }

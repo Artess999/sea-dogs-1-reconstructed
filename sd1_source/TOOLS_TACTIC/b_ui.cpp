@@ -34,10 +34,10 @@ int __fastcall CreateRadioControl(int id, float x, float y, float w, float h, in
         id = 512;
 
     int handle = (int)g_widgetApi->CreateEntityDefault(g_strWidgetRadioClass, id, 0);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, handle, (dword)-1, g_strRadioContextProp, g_widgetOwner,
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, handle, 0xFFFFFFFF, g_strRadioContextProp, g_widgetOwner,
                                         g_widgetApi);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, handle, (dword)-1, g_strRadioStyleProp, style);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, (dword)-1, g_strRadioRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, handle, 0xFFFFFFFF, g_strRadioStyleProp, style);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, 0xFFFFFFFF, g_strRadioRectProp, 16, rect);
     return handle;
 }
 
@@ -62,12 +62,12 @@ int __fastcall CreateButtonControl(int id, float x, float y, float w, float h, c
         id = 512;
 
     int handle = (int)g_widgetApi->CreateEntityDefault(g_strWidgetButtonClass, id, 0);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, handle, (dword)-1, g_strButtonContextProp, g_widgetOwner,
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, handle, 0xFFFFFFFF, g_strButtonContextProp, g_widgetOwner,
                                         g_widgetApi);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, handle, (dword)-1, g_strButtonStyleProp, param);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, (dword)-1, g_strButtonRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, handle, 0xFFFFFFFF, g_strButtonStyleProp, param);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, 0xFFFFFFFF, g_strButtonRectProp, 16, rect);
     if (text)
-        (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38B, handle, (dword)-1, g_strButtonTextProp,
+        (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38B, handle, 0xFFFFFFFF, g_strButtonTextProp,
                                             strlen(text) + 1, text);
     return handle;
 }
@@ -93,10 +93,10 @@ int __fastcall CreateCheckControl(int id, float x, float y, float w, float h, in
         id = 512;
 
     int handle = (int)g_widgetApi->CreateEntityDefault(g_strWidgetCheckClass, id, 0);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, handle, (dword)-1, g_strCheckContextProp, g_widgetOwner,
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, handle, 0xFFFFFFFF, g_strCheckContextProp, g_widgetOwner,
                                         g_widgetApi);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, handle, (dword)-1, g_strCheckStyleProp, param);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, (dword)-1, g_strCheckRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, handle, 0xFFFFFFFF, g_strCheckStyleProp, param);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, 0xFFFFFFFF, g_strCheckRectProp, 16, rect);
     return handle;
 }
 
@@ -121,12 +121,12 @@ int __fastcall CreateEditControl(int id, float x, float y, float w, float h, con
         id = 512;
 
     int handle = (int)g_widgetApi->CreateEntityDefault(g_strWidgetEditClass, id, 0);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, handle, (dword)-1, g_strEditContextProp, g_widgetOwner,
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, handle, 0xFFFFFFFF, g_strEditContextProp, g_widgetOwner,
                                         g_widgetApi);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, handle, (dword)-1, g_strEditStyleProp, param);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, (dword)-1, g_strEditRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, handle, 0xFFFFFFFF, g_strEditStyleProp, param);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, 0xFFFFFFFF, g_strEditRectProp, 16, rect);
     if (text)
-        (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38B, handle, (dword)-1, g_strEditTextProp, strlen(text) + 1,
+        (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38B, handle, 0xFFFFFFFF, g_strEditTextProp, strlen(text) + 1,
                                             text);
     return handle;
 }
@@ -152,10 +152,10 @@ int __fastcall CreateBackgroundControl(int id, float x, float y, float w, float 
         id = 512;
 
     int handle = (int)g_widgetApi->CreateEntityDefault(g_strWidgetBackgroundClass, id, 0);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, handle, (dword)-1, g_strBackgroundContextProp,
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, handle, 0xFFFFFFFF, g_strBackgroundContextProp,
                                         g_widgetOwner, g_widgetApi);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, handle, (dword)-1, g_strBackgroundStyleProp, style);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, (dword)-1, g_strBackgroundRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, handle, 0xFFFFFFFF, g_strBackgroundStyleProp, style);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, handle, 0xFFFFFFFF, g_strBackgroundRectProp, 16, rect);
     return handle;
 }
 
@@ -181,11 +181,11 @@ int __fastcall CreateSpinControl(dword *out, int value, int low, int high, int i
         id = 512;
 
     *out = (dword)g_widgetApi->CreateEntityDefault(g_strWidgetSpinClass, id, 0);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, *out, (dword)-1, g_strSpinContextProp, g_widgetOwner,
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, *out, 0xFFFFFFFF, g_strSpinContextProp, g_widgetOwner,
                                         g_widgetApi);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, *out, (dword)-1, g_strSpinStyleProp, param);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, (dword)-1, g_strSpinRectProp, 16, rect);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 13, *out, (dword)-1, g_strSpinRangeProp, value, low, high);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, *out, 0xFFFFFFFF, g_strSpinStyleProp, param);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, 0xFFFFFFFF, g_strSpinRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 13, *out, 0xFFFFFFFF, g_strSpinRangeProp, value, low, high);
     return (int)*out;
 }
 
@@ -210,10 +210,10 @@ int __fastcall CreateVMenuControl(dword *out, int id, float x, float y, float w,
         id = 512;
 
     *out = (dword)g_widgetApi->CreateEntityDefault(g_strWidgetVMenuClass, id, 0);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, *out, (dword)-1, g_strVMenuContextProp, g_widgetOwner,
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, *out, 0xFFFFFFFF, g_strVMenuContextProp, g_widgetOwner,
                                         g_widgetApi);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, *out, (dword)-1, g_strVMenuStyleProp, param);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, (dword)-1, g_strVMenuRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, *out, 0xFFFFFFFF, g_strVMenuStyleProp, param);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, 0xFFFFFFFF, g_strVMenuRectProp, 16, rect);
     return (int)*out;
 }
 
@@ -238,10 +238,10 @@ int __fastcall CreateHMenuControl(dword *out, int id, float x, float y, float w,
         id = 512;
 
     *out = (dword)g_widgetApi->CreateEntityDefault(g_strWidgetHMenuClass, id, 0);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, *out, (dword)-1, g_strHMenuContextProp, g_widgetOwner,
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, *out, 0xFFFFFFFF, g_strHMenuContextProp, g_widgetOwner,
                                         g_widgetApi);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, *out, (dword)-1, g_strHMenuStyleProp, param);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, (dword)-1, g_strHMenuRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, *out, 0xFFFFFFFF, g_strHMenuStyleProp, param);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, 0xFFFFFFFF, g_strHMenuRectProp, 16, rect);
     return (int)*out;
 }
 
@@ -267,11 +267,11 @@ int __fastcall CreateSliderControl(dword *out, int value, int low, int high, int
         id = 512;
 
     *out = (dword)g_widgetApi->CreateEntityDefault(g_strWidgetSliderClass, id, 0);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, *out, (dword)-1, g_strSliderContextProp, g_widgetOwner,
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, *out, 0xFFFFFFFF, g_strSliderContextProp, g_widgetOwner,
                                         g_widgetApi);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, (dword)-1, g_strSliderRectProp, 16, rect);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 13, *out, (dword)-1, g_strSliderRangeProp, value, low, high);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, *out, (dword)-1, g_strSliderStyleProp, param);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, 0xFFFFFFFF, g_strSliderRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 13, *out, 0xFFFFFFFF, g_strSliderRangeProp, value, low, high);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, *out, 0xFFFFFFFF, g_strSliderStyleProp, param);
     return (int)*out;
 }
 
@@ -296,12 +296,12 @@ int __fastcall CreateListControl(dword *out, int id, float x, float y, float w, 
         id = 512;
 
     *out = (dword)g_widgetApi->CreateEntityDefault(g_strWidgetListClass, id, 0);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, *out, (dword)-1, g_strListRowsProp, rows);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, (dword)-1, g_strListRectProp, 16, rect);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x385, *out, 0xFFFFFFFF, g_strListRowsProp, rows);
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x387, *out, 0xFFFFFFFF, g_strListRectProp, 16, rect);
     if (text)
-        (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x388, *out, (dword)-1, g_strListTextProp, strlen(text) + 1,
+        (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x388, *out, 0xFFFFFFFF, g_strListTextProp, strlen(text) + 1,
                                             text);
-    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, *out, (dword)-1, g_strListContextProp, g_widgetOwner,
+    (VAPI_SEND_MESSAGE_OF(g_widgetApi))(g_widgetApi, 0x38A, *out, 0xFFFFFFFF, g_strListContextProp, g_widgetOwner,
                                         g_widgetApi);
     return (int)*out;
 }

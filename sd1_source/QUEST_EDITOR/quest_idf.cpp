@@ -10,7 +10,7 @@ QUEST_IDF::QUEST_IDF()
     unk_0C = 0;
     m_offsets = 0;
     m_keys = 0;
-    m_currentRecord = (dword)-1;
+    m_currentRecord = 0xFFFFFFFF;
     m_cacheCount = 0;
     m_cacheNext = 0;
     m_cacheEnabled = 1;
@@ -47,7 +47,7 @@ BOOL QUEST_IDF::Open(const char *filename)
         return 0;
 
     strcpy(m_filename, filename);
-    m_currentRecord = (dword)-1;
+    m_currentRecord = 0xFFFFFFFF;
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;

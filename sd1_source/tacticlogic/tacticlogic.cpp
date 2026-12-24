@@ -288,7 +288,7 @@ dword TACTICLOGIC::ProcessMessage(dword msg, dword wparam, dword lparam)
     if (msg == WM_KEYDOWN && wparam == VK_ESCAPE)
     {
         dword toolId = g_toolsApi->FindEntityByName(g_toolsTactic, 0);
-        (VAPI_SEND_MESSAGE_OF(g_toolsApi))(g_toolsApi, 0x391, toolId, (dword)-1, g_toolsTacticFormatL, 0);
+        (VAPI_SEND_MESSAGE_OF(g_toolsApi))(g_toolsApi, 0x391, toolId, 0xFFFFFFFF, g_toolsTacticFormatL, 0);
     }
     return 0;
 }
@@ -305,7 +305,7 @@ dword TACTICLOGIC::ProcessMessage(LPBYTE pData)
             if (head.command == m_resultButton)
             {
                 dword toolId = g_toolsApi->FindEntityByName(g_toolsTactic2, 0);
-                (VAPI_SEND_MESSAGE_OF(g_toolsApi))(g_toolsApi, 0x391, toolId, (dword)-1, g_toolsTactic2FormatL, 0);
+                (VAPI_SEND_MESSAGE_OF(g_toolsApi))(g_toolsApi, 0x391, toolId, 0xFFFFFFFF, g_toolsTactic2FormatL, 0);
             }
             break;
         case 0x391:
@@ -349,7 +349,7 @@ int TACTICLOGIC::StartBattle(const char *missingName, char *oceanName)
     {
         wsprintfA(g_buffer, g_missingModule, missingName);
         (VAPI_SEND_MESSAGE_OF(m_uiApi))(m_uiApi, 24, 2, 0, g_missingModuleFormatS, strlen(g_buffer), g_buffer);
-        m_uiApi->SetWorldState((dword)-1, unk_CD674, 200);
+        m_uiApi->SetWorldState(0xFFFFFFFF, unk_CD674, 200);
         strcpy(m_error1, g_err1);
         strcpy(m_error2, g_err2);
         return 0;

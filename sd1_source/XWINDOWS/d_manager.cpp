@@ -87,10 +87,10 @@ dword XWINDOWS::ProcessMessage(LPBYTE pData)
             long result = m_count;
 
             if (result >= 0x100)
-                return (dword)-1;
+                return 0xFFFFFFFF;
 
             if (!item)
-                return (dword)-1;
+                return 0xFFFFFFFF;
 
             int slot = 0;
 
@@ -102,11 +102,11 @@ dword XWINDOWS::ProcessMessage(LPBYTE pData)
                 ++slot;
             }
 
-            return (dword)-1;
+            return 0xFFFFFFFF;
 
 found:
             if (slot < 0)
-                return (dword)-1;
+                return 0xFFFFFFFF;
 
             m_map[slot] = (int)result;
             item->m_id = (dword)slot;

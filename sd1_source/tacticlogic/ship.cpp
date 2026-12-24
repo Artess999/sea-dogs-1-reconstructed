@@ -20,8 +20,8 @@ TACTIC_SHIP_TIME::TACTIC_SHIP_TIME()
     m_calendarState[3] = 1;
     m_calendarState[4] = 1;
     m_calendarState[5] = 0;
-    m_units[5] = (dword)-1;
-    unk_50 = (dword)-1;
+    m_units[5] = 0xFFFFFFFF;
+    unk_50 = 0xFFFFFFFF;
     unk_54 = 0;
     unk_58 = 0;
 }

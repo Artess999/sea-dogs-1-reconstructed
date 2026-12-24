@@ -373,7 +373,7 @@ dword SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
                                                                               target->m_id);
                                             else
                                                 (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 2007, 3, 0, g_strFormatLl_8, 7,
-                                                                              (dword)-1);
+                                                                              0xFFFFFFFF);
                                         }
                                     }
                                 }

@@ -39,7 +39,7 @@ SEA_BASE::SEA_BASE()
     memset(unk_104, 0, sizeof(unk_104));
     memset(m_value, 0, sizeof(m_value));
     unk_18 = 1;
-    m_mesh = (dword)-1;
+    m_mesh = 0xFFFFFFFF;
 }
 
 dword SEA_BASE::Init(void *api)
@@ -257,8 +257,8 @@ dword SEA::Init(void *api)
     unk_128 = CVECTOR(0.0f, 0.0f, 0.0f);
     unk_11C = CVECTOR(99999.0f, 99999.0f, 99999.0f);
 
-    m_islandHandle = (dword)-1;
-    m_islandRow = (dword)-1;
+    m_islandHandle = 0xFFFFFFFF;
+    m_islandRow = 0xFFFFFFFF;
     m_flags = 0x51;
     m_meshBlockCount = 0;
     unk_134 = 99999.0f;
@@ -573,7 +573,7 @@ long SEA::Realize(dword, long viewIndex)
     SEA_VIEW *view = (SEA_VIEW *)m_api->GetCamera(viewportId);
     m_angleStep = view->m_fovScale * 0.037500001f;
 
-    if (m_islandHandle != (dword)-1)
+    if (m_islandHandle != 0xFFFFFFFF)
     {
         int row = (int)m_islandRow;
         if (row >= 0)
@@ -615,7 +615,7 @@ long SEA::Realize(dword, long viewIndex)
                 }
             }
             if (end == m_mapHeight)
-                m_islandRow = (dword)-1;
+                m_islandRow = 0xFFFFFFFF;
             else
                 m_islandRow = (dword)end;
         }
@@ -813,7 +813,7 @@ long SEA::Realize(dword, long viewIndex)
                 }
                 else
                 {
-                    if (m_islandHandle == (dword)-1 || cellX < 0 || cellY < 0 || cellX >= width - 1
+                    if (m_islandHandle == 0xFFFFFFFF || cellX < 0 || cellY < 0 || cellX >= width - 1
                         || cellY >= m_mapHeight - 1)
                     {
                         terrain = invFracZ * invFracX + invFracX * fracZ + invFracZ * fracX + fracZ * fracX;

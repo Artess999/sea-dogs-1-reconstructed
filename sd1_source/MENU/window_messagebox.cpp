@@ -22,7 +22,7 @@
 MessageBoxWindow::MessageBoxWindow()
 {
     m_ui2d = 0;
-    m_backgroundImage = (dword)-1;
+    m_backgroundImage = 0xFFFFFFFF;
 }
 
 // ref 0x100081E0

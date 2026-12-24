@@ -110,7 +110,7 @@ dword WS_HMENU::Init(void *api)
 
     m_flags = 0;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, (dword)m_bg, (dword)-1, "l", 0);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, (dword)m_bg, 0xFFFFFFFF, "l", 0);
 
     m_texture = m_service->LoadTextureResource((dword) "sline.tf");
 
@@ -220,7 +220,7 @@ void WS_HMENU::Layout()
 dword WS_HMENU::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
-        return (dword)-1;
+        return 0xFFFFFFFF;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
     WS_HMENU_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};

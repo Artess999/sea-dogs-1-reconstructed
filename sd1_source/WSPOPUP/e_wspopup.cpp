@@ -319,7 +319,7 @@ dword WSPOPUP::ProcessMessage(LPBYTE pData)
 
     if (!pData)
     {
-        return (dword)-1;
+        return 0xFFFFFFFF;
     }
 
     messageHead = ((MESSAGE_CURSOR *)pData)->head;

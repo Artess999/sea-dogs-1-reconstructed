@@ -6,7 +6,7 @@
 
 TWN_WINDOW::TWN_WINDOW()
 {
-    m_frameImage = (dword)-1;
+    m_frameImage = 0xFFFFFFFF;
     m_ui2d = 0;
 }
 

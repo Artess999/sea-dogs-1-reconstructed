@@ -33,8 +33,8 @@ SHIP_EDITOR_TIME::SHIP_EDITOR_TIME()
     m_timeUnits[2] = 24;
     m_timeUnits[3] = 31;
     m_timeUnits[4] = 12;
-    m_timeUnits[5] = (dword)-1;
-    unk_50 = (dword)-1;
+    m_timeUnits[5] = 0xFFFFFFFF;
+    unk_50 = 0xFFFFFFFF;
     unk_54 = 0;
     unk_58 = 0;
 }
@@ -55,7 +55,7 @@ SHIP_EDITOR_STATE::SHIP_EDITOR_STATE()
     memset(&m_tail, 0, sizeof(m_tail));
     unk_84 = 3000;
     m_body.m_playerSkill = 1;
-    m_tail.unk_A3C = (dword)-1;
+    m_tail.unk_A3C = 0xFFFFFFFF;
 }
 
 void SHIP_EDITOR_STATE::SetTables(void *goods, void *items)

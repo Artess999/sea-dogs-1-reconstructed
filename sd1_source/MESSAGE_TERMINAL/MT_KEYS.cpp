@@ -15,5 +15,5 @@ dword MT_KEYTABLE::Find(dword key, dword code)
             return i;
     }
 
-    return (dword)-1;
+    return 0xFFFFFFFF;
 }

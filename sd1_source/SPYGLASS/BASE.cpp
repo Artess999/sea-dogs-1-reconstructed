@@ -12,7 +12,7 @@ SPYGLASS_BASE::SPYGLASS_BASE()
     memset(unk_104, 0, sizeof(unk_104));
     memset(m_value, 0, sizeof(m_value));
     unk_18 = 1;
-    m_handle = (dword)-1;
+    m_handle = 0xFFFFFFFF;
 }
 
 dword SPYGLASS_BASE::Init(void *api)

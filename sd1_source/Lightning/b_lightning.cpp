@@ -92,7 +92,7 @@ long LIGHTNING::Realize(dword delta, long)
 {
 
     if (!m_active)
-        return (dword)-1;
+        return 0xFFFFFFFF;
 
     if (m_thunder)
     {

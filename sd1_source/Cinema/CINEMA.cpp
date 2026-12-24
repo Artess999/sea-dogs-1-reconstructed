@@ -130,7 +130,7 @@ CINEMA::~CINEMA()
     }
 
     if (m_keepResources)
-        m_soundService->ReleaseSound((dword)-1);
+        m_soundService->ReleaseSound(0xFFFFFFFF);
 
     if (m_data)
         operator delete(m_data);
@@ -817,7 +817,7 @@ dword CINEMA_FRAME::Init(void *api)
     m_api->UnknownStub54(m_api->GetLayerId(), 1);
 
     m_view = -1;
-    m_modelId = (dword)-1;
+    m_modelId = 0xFFFFFFFF;
     m_nextTime = -1;
     unk_D4 = -1;
     m_modelTexB = -1;
@@ -1011,7 +1011,7 @@ dword CINEMA_FRAME::CreateEvent(CINEMA_RECORD record, void *payload)
         case 13:
             return (dword)m_soundService->PlaySoundByName((const char *)payload, 0, payload36->unk_20 | 2);
         default:
-            return (dword)-1;
+            return 0xFFFFFFFF;
     }
 }
 

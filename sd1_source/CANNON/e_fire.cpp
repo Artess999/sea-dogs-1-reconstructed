@@ -228,19 +228,19 @@ void CANNON::Fire()
                 int filterSize = 0;
                 dword modelId = m_api->FindResourceHandle(g_strModel, 0);
                 filterList[filterSize] = modelId;
-                if (modelId != (dword)-1)
+                if (modelId != 0xFFFFFFFF)
                     ++filterSize;
                 dword fortId = m_api->FindResourceHandle(g_strFort_2, 0);
                 filterList[filterSize] = fortId;
-                if (fortId != (dword)-1)
+                if (fortId != 0xFFFFFFFF)
                     ++filterSize;
                 dword islandId = m_api->FindResourceHandle(g_strIsland, 0);
                 filterList[filterSize] = islandId;
-                if (islandId != (dword)-1)
+                if (islandId != 0xFFFFFFFF)
                     ++filterSize;
-                filterList[filterSize++] = (dword)-1;
+                filterList[filterSize++] = 0xFFFFFFFF;
                 filterList[filterSize++] = (dword)m_ship->m_entityId;
-                filterList[filterSize++] = (dword)-1;
+                filterList[filterSize++] = 0xFFFFFFFF;
 
                 byte bufferHitA[16];
                 char bufferHitB[12];

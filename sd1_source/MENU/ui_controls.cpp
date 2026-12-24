@@ -483,7 +483,7 @@ void MenuTextPanel::Update()
             m_callback(this, m_userData);
         m_redraw = 0;
         m_clickCode = 0;
-        m_lastEvent = (dword)-1;
+        m_lastEvent = 0xFFFFFFFF;
         m_lastWParam = 0;
         m_lastLParam = 0;
     }

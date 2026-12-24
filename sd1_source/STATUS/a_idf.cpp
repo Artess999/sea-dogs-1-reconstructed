@@ -38,7 +38,7 @@ BOOL STATUS_IDF::Open(const char *filename)
         return 0;
 
     strcpy(m_filename, filename);
-    m_currentRecord = (dword)-1;
+    m_currentRecord = 0xFFFFFFFF;
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;

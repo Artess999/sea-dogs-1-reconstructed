@@ -228,7 +228,7 @@ void INTRO_TEXTBOX::Update()
             m_callback(this, m_userData);
         m_redraw = 0;
         m_result = 0;
-        m_lastEvent = (dword)-1;
+        m_lastEvent = 0xFFFFFFFF;
         m_lastWParam = 0;
         m_lastLParam = 0;
     }

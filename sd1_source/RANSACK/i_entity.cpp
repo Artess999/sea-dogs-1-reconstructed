@@ -69,8 +69,8 @@ dword RansackEntity::Init(void *api)
     g_soundApi->PlayMusic(g_strMain, 1);
 
     m_flags = 1;
-    g_mainSurface = (dword)-1;
-    m_cursorImage = (dword)-1;
+    g_mainSurface = 0xFFFFFFFF;
+    m_cursorImage = 0xFFFFFFFF;
 
     int screen[2];
     g_api->GetScreenSize(screen);
@@ -128,7 +128,7 @@ dword RansackEntity::Init(void *api)
     g_screenSwitchPending = 1;
     g_screenWindows[1] = g_shipExchangeWindow;
     g_screenWindows[0] = g_transferWindow;
-    g_activeScreen = (dword)-1;
+    g_activeScreen = 0xFFFFFFFF;
     g_requestedScreen = 0;
 
     for (int row = 0; row < 32; ++row)

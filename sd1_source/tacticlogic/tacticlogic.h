@@ -98,7 +98,7 @@ public:
     TACTICLOGIC()
     {
         m_showResult = 0;
-        unk_CE01C = (dword)-1;
+        unk_CE01C = 0xFFFFFFFF;
     }
 
     virtual ~TACTICLOGIC();

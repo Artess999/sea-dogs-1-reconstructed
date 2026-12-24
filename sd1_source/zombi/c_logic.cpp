@@ -66,7 +66,7 @@ dword ZOMBI::Init(void *api)
         m_actionRing[ringIndex] = 1;
 
     m_actionRingIndex = 0;
-    unk_224BC = (dword)-1;
+    unk_224BC = 0xFFFFFFFF;
     unk_22D54 = 0;
     unk_22CEC = 0;
     unk_22D68 = 0;
@@ -184,7 +184,7 @@ dword ZOMBI::ProcessMessage(LPBYTE pData)
                 separatorIndex = currentIndex;
             } while (currentIndex >= 0 && m_actionsPath[currentIndex] != '\\');
             ++separatorIndex;
-            m_voiceType = (dword)-1;
+            m_voiceType = 0xFFFFFFFF;
             char *fileName = &m_actionsPath[separatorIndex];
 
             if (!_strcmpi(fileName, "devka1.idf") || !_strcmpi(fileName, "devka2.idf")
@@ -216,7 +216,7 @@ dword ZOMBI::ProcessMessage(LPBYTE pData)
             {
                 dword fakel2Id = m_api->CreateEntityDefault("fakel2", 2, 0);
                 if ((int)fakel2Id >= 0)
-                    m_api->Send_Message(0x0E, fakel2Id, (dword)-1, "l", m_modelId);
+                    m_api->Send_Message(0x0E, fakel2Id, 0xFFFFFFFF, "l", m_modelId);
             }
 
             dword segmentCount = (dword)m_meshService->GetFrameCount(m_model->m_handle);

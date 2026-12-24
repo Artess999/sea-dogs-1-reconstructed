@@ -65,7 +65,7 @@ dword DRUNKARD::Init(void *api)
     for (int queueIndex = 0; queueIndex < 17; ++queueIndex)
         m_queue[queueIndex] = 0;
     m_slot = 0;
-    unk_224E0 = (dword)-1;
+    unk_224E0 = 0xFFFFFFFF;
     m_active = 0;
     m_mode = 0;
 

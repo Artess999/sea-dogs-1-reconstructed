@@ -18,7 +18,7 @@ int LCORE::WriteChunk(HANDLE hSaveFile, const char *fileName)
     if (h == (HANDLE)-1)
         return 0;
     dword fileSize = GetFileSize(h, 0);
-    if (fileSize == (dword)-1)
+    if (fileSize == 0xFFFFFFFF)
         return 0;
     void *buf = malloc(fileSize);
     if (!buf)
@@ -59,7 +59,7 @@ int __stdcall CORE_ReadChunk(HANDLE hFile)
         goto fail;
     if (!ReadFile(hFile, &fileSize, 4, &read, 0))
         goto fail;
-    if (fileSize == (dword)-1)
+    if (fileSize == 0xFFFFFFFF)
         goto fail;
     buf = malloc(fileSize);
     if (!buf)
@@ -87,7 +87,7 @@ int __stdcall CORE_CompressFile(const char *lpFileName, const char *outName)
     if (src == (HANDLE)-1)
         return 0;
     dword size = GetFileSize(src, 0);
-    if (size == (dword)-1)
+    if (size == 0xFFFFFFFF)
     {
         CloseHandle(src);
         return 0;
@@ -164,7 +164,7 @@ int __stdcall CORE_DecompressFile(const char *lpFileName, const char *outName)
     if (src == (HANDLE)-1)
         return 0;
     dword size = GetFileSize(src, 0);
-    if (size == (dword)-1)
+    if (size == 0xFFFFFFFF)
     {
         CloseHandle(src);
         return 0;
@@ -474,7 +474,7 @@ int LCORE::SaveGame(const char *file)
         if (questFile != (HANDLE)-1)
         {
             questSize = GetFileSize(questFile, 0);
-            if (questSize == (dword)-1)
+            if (questSize == 0xFFFFFFFF)
                 questSize = 0;
         }
         WriteFile(h, findData.cFileName, 0x104, &written, 0);

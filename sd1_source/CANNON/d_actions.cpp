@@ -316,7 +316,7 @@ int CANNON::Del_Object(long id)
                 endPosition = m_targetCount - 1;
                 m_targets[index] = m_targets[endPosition];
                 if (index == endPosition)
-                    m_targets[index].id = (dword)-1;
+                    m_targets[index].id = 0xFFFFFFFF;
                 --m_targetCount;
                 return 1;
             }

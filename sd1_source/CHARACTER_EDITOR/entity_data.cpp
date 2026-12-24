@@ -21,8 +21,8 @@ CHARACTER_TIME::CHARACTER_TIME()
     unk_04[2] = 24;
     unk_04[3] = 31;
     unk_04[4] = 12;
-    unk_04[5] = (dword)-1;
-    unk_50 = (dword)-1;
+    unk_04[5] = 0xFFFFFFFF;
+    unk_50 = 0xFFFFFFFF;
     unk_54 = 0;
     unk_58 = 0;
 }
@@ -43,7 +43,7 @@ CHARACTER_DATA::CHARACTER_DATA()
     memset(&m_tail, 0, sizeof(m_tail));
     m_nextRank = 3000;
     m_body.m_class = 1;
-    m_tail.m_rank = (dword)-1;
+    m_tail.m_rank = 0xFFFFFFFF;
 }
 
 void *CHARACTER_DATA::Serialize(int *size)

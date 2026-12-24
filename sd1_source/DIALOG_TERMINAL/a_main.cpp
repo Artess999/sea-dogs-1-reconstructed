@@ -530,7 +530,7 @@ dword DIALOG_TERMINAL::ProcessMessage(LPBYTE pData)
                 VAPI_SEND_MESSAGE_OF(m_event)(m_event, 2010, 5, m_id, 0);
                 VAPI_SEND_MESSAGE_OF(m_api)(m_api, 32, 0, m_id, 0);
                 VAPI_SEND_MESSAGE_OF(m_event)(m_event, 32, 5, m_id, 0);
-                return (dword)-1;
+                return 0xFFFFFFFF;
             }
             message = ((MESSAGE_PAYLOAD_STRING *)message)->text;
             m_text.LoadFile(message);

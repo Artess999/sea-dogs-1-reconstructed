@@ -2,7 +2,7 @@
 
 // Module initialized data in reference address order.
 
-dword g_resultOwner = (dword)-1;
+dword g_resultOwner = 0xFFFFFFFF;
 
 char g_vradioClass[10] = "ws_vradio";
 char g_vradioFormatLL[3] = "ll";

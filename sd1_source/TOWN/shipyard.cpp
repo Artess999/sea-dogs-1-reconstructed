@@ -1384,7 +1384,7 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
                 int shipValue = shipyard->m_shipValue;
                 int upgradeCost = shipyard->m_cannonCost;
                 reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->filename[0] = 0;
-                g_shipIndex = (dword)-1;
+                g_shipIndex = 0xFFFFFFFF;
                 *TwnShipyardGold() += upgradeCost + shipValue;
                 shipyard->SelectItem(3);
                 if (shipyard->m_fleetIndex != 0)

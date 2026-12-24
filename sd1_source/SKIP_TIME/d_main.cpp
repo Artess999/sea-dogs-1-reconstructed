@@ -142,8 +142,8 @@ dword SKIP_TIME::Init(void *api)
     m_gameInfo1.changeFlags = 0x10;
     m_world.api->ChangeMode(&m_gameInfo1, 0);
 
-    m_world.selection = (dword)-1;
-    m_world.selectionArg = (dword)-1;
+    m_world.selection = 0xFFFFFFFF;
+    m_world.selectionArg = 0xFFFFFFFF;
     m_world.unk_3432C = 0;
     m_world.unk_34330 = 0;
     m_world.autoCloseTimer = 3000;
@@ -473,7 +473,7 @@ dword SKIP_TIME::Execute(dword)
 
             long nodeHandle = m_world.nodeApi->CreateSprite((RECT *)&m_world.spriteRect);
             m_handle = nodeHandle;
-            m_world.nodeApi->DrawSpriteBlend(0, nodeHandle, (dword)-1, (RECT *)&m_world.spriteRect,
+            m_world.nodeApi->DrawSpriteBlend(0, nodeHandle, 0xFFFFFFFF, (RECT *)&m_world.spriteRect,
                                              (RECT *)&m_world.spriteRect, 0);
 
             m_world.api->Send_Message(34, 0, 3, 0);

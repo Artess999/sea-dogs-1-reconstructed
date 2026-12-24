@@ -13,7 +13,7 @@ dword KEY_TABLE::Find(dword type, dword code)
         if (m_entries[i].m_type == type && (m_entries[i].code1 == code || m_entries[i].code2 == code))
             return (dword)i;
     }
-    return (dword)-1;
+    return 0xFFFFFFFF;
 }
 
 CANNON_IDF::CANNON_IDF()
@@ -23,7 +23,7 @@ CANNON_IDF::CANNON_IDF()
     m_header2 = 0;
     m_offsets = 0;
     m_keys = 0;
-    m_currentRecord = (dword)-1;
+    m_currentRecord = 0xFFFFFFFF;
     m_cacheCount = 0;
     m_cacheNext = 0;
     m_cacheEnabled = 1;
@@ -60,7 +60,7 @@ int CANNON_IDF::Open(const char *filename)
     if (!LoadIndex())
         return 0;
     strcpy(m_filename, filename);
-    m_currentRecord = (dword)-1;
+    m_currentRecord = 0xFFFFFFFF;
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;

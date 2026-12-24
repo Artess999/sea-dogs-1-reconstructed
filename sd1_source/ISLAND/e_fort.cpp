@@ -20,8 +20,8 @@ ISLAND_FORT_TIME::ISLAND_FORT_TIME()
     unk_1C[3] = 1;
     unk_1C[4] = 1;
     unk_1C[5] = 0;
-    unk_04[5] = (dword)-1;
-    unk_50 = (dword)-1;
+    unk_04[5] = 0xFFFFFFFF;
+    unk_50 = 0xFFFFFFFF;
     unk_54 = 0;
     unk_58 = 0;
 }
@@ -42,7 +42,7 @@ ISLAND_FORT_DATA::ISLAND_FORT_DATA()
     memset(&m_links, 0, sizeof(m_links));
     unk_84 = 3000;
     m_region.unk_1CC = 1;
-    m_links.unk_A3C = (dword)-1;
+    m_links.unk_A3C = 0xFFFFFFFF;
 }
 
 int ISLAND_FORT_DATA::GetSkill(int index)

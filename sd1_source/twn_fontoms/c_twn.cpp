@@ -208,7 +208,7 @@ int TWN_FONTOMS::CheckMan()
 int TWN_FONTOMS::CheckTrace()
 {
     dword context[2];
-    context[1] = (dword)-1;
+    context[1] = 0xFFFFFFFF;
     context[0] = m_contextId;
 
     int plusResult = 0;

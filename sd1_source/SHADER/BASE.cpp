@@ -13,7 +13,7 @@ SHADER_BASE::SHADER_BASE()
     memset(unk_104, 0, sizeof(unk_104));
     memset(m_value, 0, sizeof(m_value));
     m_active = 1;
-    unk_10 = (dword)-1;
+    unk_10 = 0xFFFFFFFF;
 }
 
 dword SHADER_BASE::Init(void *api)

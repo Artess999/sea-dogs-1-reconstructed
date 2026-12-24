@@ -8,8 +8,8 @@ CBOARDING_HUD::CBOARDING_HUD()
 {
     m_api = 0;
     m_service = 0;
-    m_texBg = (dword)-1;
-    m_font = (dword)-1;
+    m_texBg = 0xFFFFFFFF;
+    m_font = 0xFFFFFFFF;
     m_alpha = 0.0f;
 }
 
@@ -31,7 +31,7 @@ byte CBOARDING_HUD::Setup(VAPI *api, SERVICE *service, PLAYER *player, float x, 
     m_texMask = (dword)m_service->LoadTextureResource((dword)g_strBoardingBrdMaskTf);
     m_texEnergy = (dword)m_service->LoadTextureResource((dword)g_strBoardingEngybrTf);
     m_font = m_api->LoadFont(g_strFontsFont10hTf, g_strFontsFont10hTff);
-    if (m_font == (dword)-1 || m_texBg == (dword)-1)
+    if (m_font == 0xFFFFFFFF || m_texBg == 0xFFFFFFFF)
         return 0;
 
     for (int i = 0; i < 4; ++i)
@@ -136,8 +136,8 @@ void CBOARDING_HUD::Draw()
     m_service->SetRenderState(RENDER_STATE_ZWRITEENABLE, 0);
     m_service->SetRenderState(RENDER_STATE_ALPHABLENDENABLE, 0);
     m_service->SetRenderState(RENDER_STATE_ALPHATESTENABLE, 0);
-    m_service->DrawProjectedTriangles((dword)&m_shadowFaces[0], (dword)-1);
-    m_service->DrawProjectedTriangles((dword)&m_shadowFaces[1], (dword)-1);
+    m_service->DrawProjectedTriangles((dword)&m_shadowFaces[0], 0xFFFFFFFF);
+    m_service->DrawProjectedTriangles((dword)&m_shadowFaces[1], 0xFFFFFFFF);
     m_service->DrawProjectedTriangles((dword)&m_healthFaces[0], m_texMask);
     m_service->DrawProjectedTriangles((dword)&m_healthFaces[1], m_texMask);
     m_service->DrawProjectedTriangles((dword)&m_powerFaces[0], m_texMask);

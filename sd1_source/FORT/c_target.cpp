@@ -76,12 +76,12 @@ void FORT::FindTarget(float shellPosX, float shellPosY, float shellPosZ, float d
     if (m_systemData)
     {
         FORT_EVENT_DATA *eventData =
-            (FORT_EVENT_DATA *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, (dword)-1, 0);
+            (FORT_EVENT_DATA *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, 0xFFFFFFFF, 0);
         key = ((eventData->day + 31 * eventData->month + 365 * eventData->year) % 0xFFFE) + 1;
     }
     else
     {
-        key = (dword)-1;
+        key = 0xFFFFFFFF;
     }
     m_records[slot].key = key;
 
@@ -100,7 +100,7 @@ void FORT::FindTarget(float shellPosX, float shellPosY, float shellPosZ, float d
         if (m_records[slot].id >= 0)
         {
             FORT_EVENT_DATA *eventData =
-                (FORT_EVENT_DATA *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, (dword)-1, 0);
+                (FORT_EVENT_DATA *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, 0xFFFFFFFF, 0);
             dword currentKey = ((eventData->day + 31 * eventData->month + 365 * eventData->year) % 0xFFFE) + 1;
             if (m_records[slot].key == currentKey)
                 m_systemData->targets[slot] = (m_records[slot].key << 16) | ((dword)m_records[slot].id & 0xFFFF);
@@ -129,7 +129,7 @@ char FORT::UpdateTarget(dword packedTarget, int index)
     else
     {
         FORT_EVENT_DATA *eventData =
-            (FORT_EVENT_DATA *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, (dword)-1, 0);
+            (FORT_EVENT_DATA *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(0xBC5, 0, 0xFFFFFFFF, 0);
         currentKey = (int)(((eventData->day + 31 * eventData->month + 365 * eventData->year) % 0xFFFE) + 1);
     }
 

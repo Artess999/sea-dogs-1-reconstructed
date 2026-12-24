@@ -193,7 +193,7 @@ dword WS_VRADIO::ProcessMessage(LPBYTE pData)
     char text[0x104];
 
     if (!pData)
-        return (dword)-1;
+        return 0xFFFFFFFF;
 
     msg = ((MESSAGE_CURSOR *)pData)->head;
     WS_VRADIO_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};

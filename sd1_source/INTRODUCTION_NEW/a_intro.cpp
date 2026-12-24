@@ -58,7 +58,7 @@ dword INTRODUCTION::Init(void *api)
     m_textBuffer = 0;
     unk_3394C = 0;
     m_pendingStop = 0;
-    m_surfaceA = (dword)-1;
+    m_surfaceA = 0xFFFFFFFF;
     m_api->GetScreenSize(&m_size);
     INTRO_SIZE clientSize;
     m_api->GetScreenSize(&clientSize);
@@ -164,7 +164,7 @@ dword INTRODUCTION::Execute(dword delta)
             return 1;
 
         m_baseAlpha = m_alpha;
-        if (m_state == (dword)-1)
+        if (m_state == 0xFFFFFFFF)
         {
             m_api->Send_Command(0x11, 0, 0, g_strS, (dword)strlen(g_strNone_2) + 1, (dword)g_strNone);
             m_api->SetupCursor(2, 0);
@@ -216,7 +216,7 @@ dword INTRODUCTION::Execute(dword delta)
         m_scroll = newScroll;
         if (newScroll >= limit)
         {
-            m_state = (dword)-1;
+            m_state = 0xFFFFFFFF;
             m_elapsed = 0.0f;
             m_api->Send_Message(34, 0, 2, 0);
             m_api->SetupCursor(2, 0);
@@ -408,7 +408,7 @@ dword INTRODUCTION::ProcessMessage(dword msg, dword wParam, dword lParam)
             if (wParam != VK_ESCAPE && wParam != VK_SPACE)
                 return 1;
         case WM_LBUTTONUP:
-            m_state = (dword)-1;
+            m_state = 0xFFFFFFFF;
             m_elapsed = 0.0f;
             m_api->Send_Message(0x22, 0, 2, 0);
             m_api->SetupCursor(2, 0);

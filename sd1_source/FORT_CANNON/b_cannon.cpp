@@ -92,7 +92,7 @@ dword FORT_CANNON::Init(void *api)
 
     for (int targetIndex = 0; targetIndex < 256; ++targetIndex)
     {
-        m_targets[targetIndex].id = (dword)-1;
+        m_targets[targetIndex].id = 0xFFFFFFFF;
         m_targets[targetIndex].entity = 0;
     }
 
@@ -207,7 +207,7 @@ dword FORT_CANNON::ProcessMessage(LPBYTE pData)
                                 int lastTarget = targetCount - 1;
                                 m_targets[targetIndex] = m_targets[lastTarget];
                                 if (targetIndex == lastTarget)
-                                    m_targets[targetIndex].id = (dword)-1;
+                                    m_targets[targetIndex].id = 0xFFFFFFFF;
                                 --m_targetCount;
                                 break;
                             }
@@ -391,7 +391,7 @@ dword FORT_CANNON::SpawnShot(CVECTOR pos, CVECTOR angles, dword extra)
 
     dword targetPair[2];
     targetPair[0] = (dword)m_api->FindEntityByName(g_strIsland, 0);
-    targetPair[1] = (dword)-1;
+    targetPair[1] = 0xFFFFFFFF;
 
     CVECTOR rayEnd;
     float normal[3];
@@ -468,7 +468,7 @@ void FORT_CANNON::FireShot(int shotIndex, float *targetPos)
                     ((float)(rand() + rand() - 0x8000) * 1.5258789e-5f * spread + 1.0f) * yawOffset;
                 float jitteredAim = ((float)(rand() + rand() - 0x8000) * 1.5258789e-5f * spread + 1.0f) * aim;
 
-                dword ballisticId = m_api->CreateEntityDefault(g_strBallistic, (dword)-1, 0);
+                dword ballisticId = m_api->CreateEntityDefault(g_strBallistic, 0xFFFFFFFF, 0);
                 m_api->Send_Message(0xBABA, ballisticId, m_id, g_strFormatL, kind);
                 m_api->Send_Message(0x0E, ballisticId, m_id, g_strFormatBallistic, m_ownerId, shotX, shotY, shotZ,
                                     jitteredYawOffset, jitteredAim, speed, m_falloffScale);

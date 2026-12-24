@@ -209,7 +209,7 @@ STATUS_IDF::STATUS_IDF()
     m_cacheCount = 0;
     m_cacheNext = 0;
     m_hFile = 0;
-    m_currentRecord = (dword)-1;
+    m_currentRecord = 0xFFFFFFFF;
     m_offsets = 0;
     m_keys = 0;
 }

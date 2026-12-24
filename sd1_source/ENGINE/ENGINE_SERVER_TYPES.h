@@ -253,7 +253,7 @@ public:
 
     virtual dword PlayMovie(const char *fileName)
     {
-        return (dword)-1;
+        return 0xFFFFFFFF;
     }
 };
 

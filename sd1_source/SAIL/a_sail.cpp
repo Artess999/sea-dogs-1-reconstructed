@@ -198,7 +198,7 @@ dword SAIL::Init(void *api)
     if ((int)coordinatorId >= 0)
         m_coordinator = (COORDINATOR_API *)m_api->GetEntity(coordinatorId);
     VAPI_DISPATCH_OBJECT *dispatch = (VAPI_DISPATCH_OBJECT *)m_api->GetCoreInterface(0xFFFFFFFF);
-    m_timeObj = (SAIL_TIME_OBJECT *)VAPI_SEND_MESSAGE_OF(dispatch)(dispatch, 0xBC5, 0, (dword)-1, 0);
+    m_timeObj = (SAIL_TIME_OBJECT *)VAPI_SEND_MESSAGE_OF(dispatch)(dispatch, 0xBC5, 0, 0xFFFFFFFF, 0);
     return 1;
 }
 

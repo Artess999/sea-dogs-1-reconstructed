@@ -99,8 +99,8 @@ dword SHIP::Init(void *apiPtr)
     unk_4760 = 0;
     m_waypointCount = 0;
     m_requestNavigator = 1;
-    m_state.m_entityId = (dword)-1;
-    m_state.m_enemyId = (dword)-1;
+    m_state.m_entityId = 0xFFFFFFFF;
+    m_state.m_enemyId = 0xFFFFFFFF;
     m_avoidingEnemy = 0;
     unk_47BC = 9.0e9f;
     m_entries = 0;
@@ -109,7 +109,7 @@ dword SHIP::Init(void *apiPtr)
     m_alphablenderHandle = (int)m_api->FindEntityByName(g_strEntityTypeAlphablender, 0);
 
     void *mainDispatch = m_api->GetCoreInterface(-1);
-    m_mainPlayer = (PLAYER *)((VAPI *)mainDispatch)->Send_Message(0xBC5, 0, (dword)-1, 0);
+    m_mainPlayer = (PLAYER *)((VAPI *)mainDispatch)->Send_Message(0xBC5, 0, 0xFFFFFFFF, 0);
 
     m_explosionHandle = (int)m_api->FindEntityByName(g_strEntityNameExplosionX, 0);
     if (m_explosionHandle == -1)
@@ -434,7 +434,7 @@ int SHIP::AdvancedExecute(dword dtime)
                 bool opened = false;
                 int cargoWeight = 0;
                 dword itemId = m_api->FindEntityByName(g_strEntityNameItem, 0);
-                while (itemId != (dword)-1)
+                while (itemId != 0xFFFFFFFF)
                 {
                     SHIP_ENTITY *item = (SHIP_ENTITY *)m_api->GetEntity(itemId);
                     float ex = item->m_matrix.m30 - m_matrix.m30;
@@ -484,7 +484,7 @@ int SHIP::AdvancedExecute(dword dtime)
                         if (cargoWeight + amount * weight <= m_state.m_cargoCapacity)
                         {
                             for (int tailIndex = 0; tailIndex < 32; ++tailIndex)
-                                m_tailIds[tailIndex] = (dword)-1;
+                                m_tailIds[tailIndex] = 0xFFFFFFFF;
                             player->m_ship.m_goods[goodsIndex] += amount;
                             if (m_state.m_flags & 1)
                             {
@@ -522,7 +522,7 @@ int SHIP::AdvancedExecute(dword dtime)
                                 }
                                 for (int freeTailIndex = 0; freeTailIndex < 32; ++freeTailIndex)
                                 {
-                                    if (m_tailIds[freeTailIndex] == (dword)-1)
+                                    if (m_tailIds[freeTailIndex] == 0xFFFFFFFF)
                                     {
                                         m_tailIds[freeTailIndex] = itemId;
                                         break;
@@ -1267,8 +1267,8 @@ int SHIP::LoadDef()
                 if (entity)
                 {
                     entity->m_flags |= 1;
-                    entity->m_meshHandle = (dword)-1;
-                    entity->m_radius = m_renderService->GetBounds((dword)-1, &entity->m_max.x, &entity->m_min.x);
+                    entity->m_meshHandle = 0xFFFFFFFF;
+                    entity->m_radius = m_renderService->GetBounds(0xFFFFFFFF, &entity->m_max.x, &entity->m_min.x);
                     entity->unk_128 = 0;
                     entity->unk_12C = 0;
                     entity->unk_130 = 0;
@@ -1426,7 +1426,7 @@ int SHIP::LoadDef()
 
     free(records);
 
-    unk_26E10 = (dword)-1;
+    unk_26E10 = 0xFFFFFFFF;
     unk_26E14 = 0;
     unk_26E18 = 0;
     m_api->Send_Message(0x10006, (dword)m_alphablenderHandle, m_id, (char *)"l", (dword)m_alphablenderData);

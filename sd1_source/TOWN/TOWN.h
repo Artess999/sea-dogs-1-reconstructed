@@ -110,8 +110,8 @@ public:
     {
         m_active = 1;
         m_created = 0;
-        m_backgroundSurface = (dword)-1;
-        m_screenSurface = (dword)-1;
+        m_backgroundSurface = 0xFFFFFFFF;
+        m_screenSurface = 0xFFFFFFFF;
         m_redraw = 1;
         unk_040 = 0;
         m_canBringToFront = 0;

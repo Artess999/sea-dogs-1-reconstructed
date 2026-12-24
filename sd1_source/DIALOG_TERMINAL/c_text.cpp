@@ -39,7 +39,7 @@ int DT_TEXT::LoadFile(char *name)
     if (fileHandle == INVALID_HANDLE_VALUE)
         return 0;
     m_fileSize = GetFileSize(fileHandle, 0);
-    if (m_fileSize == (dword)-1)
+    if (m_fileSize == 0xFFFFFFFF)
     {
         CloseHandle(fileHandle);
         return 0;

@@ -116,7 +116,7 @@ dword FALL::Execute(dword delta)
 
     FALL_OBJECT *obj = (FALL_OBJECT *)m_api->GetEntity(targetId);
     if (!obj)
-        return (dword)-1;
+        return 0xFFFFFFFF;
 
     SEA_API *sea = (SEA_API *)m_api->GetEntity(m_api->FindEntityByName(g_sea, 0));
 

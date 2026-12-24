@@ -105,7 +105,7 @@ void SHIP::Move(float ftime)
             dword targetIds[3];
             targetIds[0] = m_api->FindEntityByName(g_strEntityNameIsland, 0);
             targetIds[1] = m_api->FindEntityByName(g_strEntityNameFort, 0);
-            targetIds[2] = (dword)-1;
+            targetIds[2] = 0xFFFFFFFF;
 
             float scanRange = (m_state.m_speed.z + m_boxZ) * 10.0f;
 
@@ -1177,7 +1177,7 @@ dword SHIP::ProcessMessage(BYTE *pData)
                 if ((hitKind == 0 || hitKind == 3) && CriticalHit(player, ownerPlayer, hitPos))
                 {
                     damageScale = 9999.9004f;
-                    sender = (dword)-1;
+                    sender = 0xFFFFFFFF;
                 }
             }
 
@@ -1301,7 +1301,7 @@ dword SHIP::ProcessMessage(BYTE *pData)
                         }
                     }
                     m_waypointCount = 0;
-                    m_state.m_enemyId = (dword)-1;
+                    m_state.m_enemyId = 0xFFFFFFFF;
                 }
             }
 
@@ -1615,7 +1615,7 @@ dword SHIP::ProcessMessage(BYTE *pData)
                         m_state.m_enemyId = msg->payload[1].d;
                         m_state.m_flags |= 0x20;
                         m_state.m_flags &= ~8u;
-                        m_state.m_entityId = (dword)-1;
+                        m_state.m_entityId = 0xFFFFFFFF;
                         return 1;
                     case 4:
                         m_state.m_navTargetX = msg->payload[2].f;
@@ -1631,7 +1631,7 @@ dword SHIP::ProcessMessage(BYTE *pData)
                         }
                         m_waypointCount = 0;
                         m_state.m_flags |= 2;
-                        m_state.m_enemyId = (dword)-1;
+                        m_state.m_enemyId = 0xFFFFFFFF;
                         return 1;
                     case 0:
                     {
@@ -1675,7 +1675,7 @@ dword SHIP::ProcessMessage(BYTE *pData)
                         }
                         m_waypointCount = 0;
                         m_state.m_flags |= 2;
-                        m_state.m_enemyId = (dword)-1;
+                        m_state.m_enemyId = 0xFFFFFFFF;
                         return 1;
                     }
                     case 5:
@@ -1684,7 +1684,7 @@ dword SHIP::ProcessMessage(BYTE *pData)
                         m_state.m_enemyId = msg->payload[1].d;
                         m_state.m_flags |= 4;
                         m_state.m_flags &= ~8u;
-                        m_state.m_entityId = (dword)-1;
+                        m_state.m_entityId = 0xFFFFFFFF;
                         return 1;
                     case 1:
                     case 9:

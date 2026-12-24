@@ -57,5 +57,5 @@ dword KEY_TABLE::Find(dword type, dword code)
         if (m_entries[i].m_type == type && (m_entries[i].code1 == code || m_entries[i].code2 == code))
             return (dword)i;
     }
-    return (dword)-1;
+    return 0xFFFFFFFF;
 }

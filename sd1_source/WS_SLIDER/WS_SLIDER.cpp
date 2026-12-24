@@ -21,8 +21,8 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     if (!item)
         return 0;
 
-    item->m_texture = (dword)-1;
-    item->m_notifyId = (dword)-1;
+    item->m_texture = 0xFFFFFFFF;
+    item->m_notifyId = 0xFFFFFFFF;
 
     return item;
 }
@@ -46,7 +46,7 @@ dword WS_SLIDER::Init(void *api)
     g_height = (float)m_width * 0.00125f;
     unk_B8 = 0;
     m_ready = 0;
-    m_texture = (dword)-1;
+    m_texture = 0xFFFFFFFF;
     m_owner = 0;
 
     g_widget = (WIDGET_OBJECT *)m_api->GetFont(0);
@@ -66,7 +66,7 @@ dword WS_SLIDER::Init(void *api)
     m_child = m_api->CreateEntityDefault("ws_background", 0x40, 0);
     m_flags = 0;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_child, (dword)-1, "l", 2);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_child, 0xFFFFFFFF, "l", 2);
 
     m_api->SetWatcher(1, m_id, 2);
 
@@ -298,7 +298,7 @@ dword WS_SLIDER::ProcessMessage(LPBYTE pData)
     char text[0x100];
 
     if (!pData)
-        return (dword)-1;
+        return 0xFFFFFFFF;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
     WS_SLIDER_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};

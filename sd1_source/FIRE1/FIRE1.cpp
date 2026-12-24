@@ -193,7 +193,7 @@ long FIRE1::Realize(dword delta, long)
 dword FIRE1::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
-        return (dword)-1;
+        return 0xFFFFFFFF;
 
     CVECTOR pos;
     FIRE1_MESSAGE_CURSOR cursor;
@@ -285,7 +285,7 @@ dword FIRE1::ProcessMessage(LPBYTE pData)
 dword FIRE1::Execute(dword delta)
 {
     if (!m_ready)
-        return (dword)-1;
+        return 0xFFFFFFFF;
 
     m_deltaAccumulator += delta;
 

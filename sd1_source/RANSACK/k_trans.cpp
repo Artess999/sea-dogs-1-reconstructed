@@ -94,17 +94,17 @@ int RansackTransfer::Create()
     RansackCreateButton(g_strTransfer_6, g_strLbWOnboard, (int)m_backgroundSurface, 3, 0, 15,
                         (int)RansackTransferButtonNotify, (int)this, &m_slots[3], m_ui2d);
     UI_BUTTON_STATE *buttonState = reinterpret_cast<UI_BUTTON_STATE *>(m_slots[3].widget);
-    buttonState->surfaces[0] = (dword)-1;
-    buttonState->surfaces[1] = (dword)-1;
-    buttonState->surfaces[2] = (dword)-1;
-    buttonState->surfaces[3] = (dword)-1;
+    buttonState->surfaces[0] = 0xFFFFFFFF;
+    buttonState->surfaces[1] = 0xFFFFFFFF;
+    buttonState->surfaces[2] = 0xFFFFFFFF;
+    buttonState->surfaces[3] = 0xFFFFFFFF;
     RansackCreateButton(g_strTransfer_7, g_strLbWAllowed, (int)m_backgroundSurface, 4, 0, 15,
                         (int)RansackTransferButtonNotify, (int)this, &m_slots[4], m_ui2d);
     buttonState = reinterpret_cast<UI_BUTTON_STATE *>(m_slots[4].widget);
-    buttonState->surfaces[0] = (dword)-1;
-    buttonState->surfaces[1] = (dword)-1;
-    buttonState->surfaces[2] = (dword)-1;
-    buttonState->surfaces[3] = (dword)-1;
+    buttonState->surfaces[0] = 0xFFFFFFFF;
+    buttonState->surfaces[1] = 0xFFFFFFFF;
+    buttonState->surfaces[2] = 0xFFFFFFFF;
+    buttonState->surfaces[3] = 0xFFFFFFFF;
     RansackCreateButton(g_strTransfer_8, g_strLbExit_2, (int)m_backgroundSurface, 0, 0, 15,
                         (int)RansackTransferButtonNotify, (int)this, &m_slots[0], m_ui2d);
     RansackCreateButton(g_strTransfer_9, g_strLbLeft, (int)m_backgroundSurface, 1, 0, 31,

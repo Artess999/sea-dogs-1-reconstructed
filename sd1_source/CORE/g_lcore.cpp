@@ -64,7 +64,7 @@ int LCORE::LoadInterface(char *logic_name, char *sub_name)
         m_api->ChangeMode(&view, 0);
         try
         {
-            m_audio->ControlSound((dword)-1, 0);
+            m_audio->ControlSound(0xFFFFFFFF, 0);
         }
         catch (int e)
         {
@@ -216,7 +216,7 @@ int LCORE::LoadMain(char *logic_name, char *sub_name)
         view.changeFlags = 16;
         view.clearScreen = 0;
         m_api->ChangeMode(&view, 0);
-        m_audio->ControlSound((dword)-1, 0);
+        m_audio->ControlSound(0xFFFFFFFF, 0);
         if (m_musicPending)
         {
             m_audio->PlaySoundByName(m_musicName, 0, 0);
@@ -329,7 +329,7 @@ int LCORE::LoadSublevel(char *logic_name, PLAYER *sub_PTR)
         view.clearScreen = 0;
         m_api->ChangeMode(&view, 0);
         m_previousMode = m_mode;
-        m_audio->ControlSound((dword)-1, 0);
+        m_audio->ControlSound(0xFFFFFFFF, 0);
         m_audio->ControlMusic(0);
         if (m_musicPending)
         {

@@ -18,7 +18,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     if (!item)
         return 0;
 
-    item->m_texture = (dword)-1;
+    item->m_texture = 0xFFFFFFFF;
     item->m_target = -1;
 
     return item;
@@ -89,7 +89,7 @@ dword WS_BUTTON::Init(void *api)
     m_10E4 = 1;
     m_10C0 = 0;
     m_ready = 0;
-    m_texture = (dword)-1;
+    m_texture = 0xFFFFFFFF;
     m_handle = 0;
     m_108C = 0;
 
@@ -103,7 +103,7 @@ dword WS_BUTTON::Init(void *api)
     m_bg = m_api->CreateEntityDefault("ws_background", 0x40, 0);
     m_10A8 = 0;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_bg, (dword)-1, "l", 0);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_bg, 0xFFFFFFFF, "l", 0);
 
     m_texture = m_service->LoadTextureResource((dword) "sline.tf");
 
@@ -317,7 +317,7 @@ dword WS_BUTTON::ProcessMessage(dword msg, dword a, dword b)
 dword WS_BUTTON::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
-        return (dword)-1;
+        return 0xFFFFFFFF;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
     WS_BUTTON_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};

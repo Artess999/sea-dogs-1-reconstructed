@@ -198,16 +198,16 @@ long TARGET::Realize(dword delta, long viewIndex)
             dword filterIds[8];
             int filterCount = 0;
             dword entityId = m_api->FindResourceHandle(g_strEntityTypeModel, 0);
-            if (entityId != (dword)-1)
+            if (entityId != 0xFFFFFFFF)
                 filterIds[filterCount++] = entityId;
             entityId = m_api->FindResourceHandle(g_strEntityTypeFort, 0);
-            if (entityId != (dword)-1)
+            if (entityId != 0xFFFFFFFF)
                 filterIds[filterCount++] = entityId;
-            filterIds[filterCount++] = (dword)-1;
+            filterIds[filterCount++] = 0xFFFFFFFF;
             filterIds[filterCount++] = m_items->m_profile.m_nodeHandle;
-            filterIds[filterCount] = (dword)-1;
+            filterIds[filterCount] = 0xFFFFFFFF;
 
-            dword hitId = (dword)-1;
+            dword hitId = 0xFFFFFFFF;
             dword hitFlag = 0;
             dword hitParam = 0;
             float hitPoint[3];

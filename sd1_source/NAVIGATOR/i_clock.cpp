@@ -64,7 +64,7 @@ NAV_CLOCK::NAV_CLOCK()
     unk_1C[1] = 1;
     unk_1C[3] = 1;
     unk_1C[4] = 1;
-    unk_04[5] = (dword)-1;
+    unk_04[5] = 0xFFFFFFFF;
     unk_50 = -1;
     unk_1C[2] = 0;
     unk_1C[5] = 0;

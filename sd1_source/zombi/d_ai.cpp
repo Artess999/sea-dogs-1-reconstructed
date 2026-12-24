@@ -195,7 +195,7 @@ int ZOMBI::AvoidCollisions()
     float frontLeftDistance;
     float leftZVector;
 
-    targetPair[1] = (dword)-1;
+    targetPair[1] = 0xFFFFFFFF;
     targetPair[0] = m_collisionTargetId;
     centerPos[0] = m_model->x;
     centerPos[1] = 0.3f;
@@ -355,7 +355,7 @@ int ZOMBI::SelectPathPoint()
     dword targetPair[2];
     targetPair[0] = m_collisionTargetId;
     m_filteredCount = 0;
-    targetPair[1] = (dword)-1;
+    targetPair[1] = 0xFFFFFFFF;
 
     float startPoint[3];
     startPoint[0] = m_value[0];
@@ -492,7 +492,7 @@ void ZOMBI::UpdateAI(dword delta)
             }
             else
             {
-                m_avoidDirection = (dword)-1;
+                m_avoidDirection = 0xFFFFFFFF;
             }
         }
     }
@@ -870,7 +870,7 @@ long ZOMBI::Realize(dword delta, long viewIndex)
     ZOMBI_LAND_SECTOR *landSector = (ZOMBI_LAND_SECTOR *)m_api->GetEntity((dword)landId);
 
     targetPair[0] = landSector->m_collisionId;
-    targetPair[1] = (dword)-1;
+    targetPair[1] = 0xFFFFFFFF;
 
     startPoint.x = sin(scene->angle) * 0.06 + scene->x;
     startPoint.y = scene->y;

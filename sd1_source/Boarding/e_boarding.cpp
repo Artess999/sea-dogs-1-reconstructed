@@ -15,14 +15,14 @@ CBoarding::CBoarding() : m_camera(&m_values.m_orbit)
 {
     m_started = 0;
 
-    m_texBlood = (dword)-1;
+    m_texBlood = 0xFFFFFFFF;
     m_modelId = -1;
     m_modelLeft = -1;
     m_modelRight = -1;
     m_light1 = -1;
     m_light2 = -1;
-    m_texLight = (dword)-1;
-    m_texShader = (dword)-1;
+    m_texLight = 0xFFFFFFFF;
+    m_texShader = 0xFFFFFFFF;
 
     m_startTimer = 3000;
     g_boarding = this;

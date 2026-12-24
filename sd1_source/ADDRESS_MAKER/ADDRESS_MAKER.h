@@ -34,7 +34,7 @@ public:
         if ((long)m_listHandle >= 0)
             (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0C, (dword)m_xwindowsHandle, (dword)m_listHandle, "l", m_listHandle);
 
-        m_api->SetWatcherLimit((dword)-1);
+        m_api->SetWatcherLimit(0xFFFFFFFF);
     }
 
     virtual dword Init(void *api);

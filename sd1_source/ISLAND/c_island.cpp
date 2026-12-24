@@ -78,7 +78,7 @@ dword ISLAND::Init(void *api)
 
     srand((unsigned int)((dword)this ^ timeGetTime()));
 
-    result = (dword)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(3013, 0, (dword)-1, 0);
+    result = (dword)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(3013, 0, 0xFFFFFFFF, 0);
     m_worldFort = (ISLAND_FORT_DATA *)result;
     m_fortIndex = -1;
 
@@ -171,7 +171,7 @@ dword ISLAND::ProcessMessage(LPBYTE pData)
             {
                 if (notifyOnLoad)
                     m_api->Send_Message(514, (dword)m_islandId, m_id, g_strFormatS_2, 12, &m_notifyDataA);
-                return (dword)-1;
+                return 0xFFFFFFFF;
             }
             if (notifyOnLoad)
                 m_api->Send_Message(514, (dword)m_islandId, m_id, g_strFormatS, 12, &m_notifyDataA);
@@ -194,18 +194,18 @@ dword ISLAND::ProcessMessage(LPBYTE pData)
             payloadBlock[2] = blockPtr[2];
             m_api->Send_Message(512, (dword)mainModelId, (dword)islandId, g_strFormatFsll, floatValue, intValue,
                                 payloadBlock, extraValueA, extraValueB);
-            return (dword)-1;
+            return 0xFFFFFFFF;
         }
         case 513:
             if (rand() & 0x3F)
                 FortAssault();
             else
                 FortYouCanEnter();
-            return (dword)-1;
+            return 0xFFFFFFFF;
         case 0x2000:
             return (dword)m_modelsID;
         default:
-            return (dword)-1;
+            return 0xFFFFFFFF;
     }
 }
 
@@ -226,7 +226,7 @@ void ISLAND::LoadContext(char *name)
     queryParams[16] = 8;
 
     ISLAND_FORT_DATA *fortContext =
-        (ISLAND_FORT_DATA *)worldApi->Send_Message(3023, 0, (dword)-1, g_strFormatS_3, 72, queryParams);
+        (ISLAND_FORT_DATA *)worldApi->Send_Message(3023, 0, 0xFFFFFFFF, g_strFormatS_3, 72, queryParams);
     if (!fortContext)
     {
         m_fort = 0;
@@ -510,9 +510,9 @@ int ISLAND::LoadModels()
                     if (setupEntity)
                     {
                         setupEntity->m_flags |= 1;
-                        setupEntity->m_texHandle = (dword)-1;
+                        setupEntity->m_texHandle = 0xFFFFFFFF;
                         setupEntity->m_radius =
-                            m_renderService->GetBounds((dword)-1, setupEntity->m_boundsB, setupEntity->m_boundsA);
+                            m_renderService->GetBounds(0xFFFFFFFF, setupEntity->m_boundsB, setupEntity->m_boundsA);
                         memset(&setupEntity->unk_128, 0, 12);
                     }
                     break;
@@ -584,7 +584,7 @@ void ISLAND::FortYouCanEnter()
     }
 
     VAPI *world = (VAPI *)m_api->GetCoreInterface(-1);
-    ISLAND_FORT_DATA *globalFort = (ISLAND_FORT_DATA *)world->Send_Message(3013, 0, (dword)-1, 0);
+    ISLAND_FORT_DATA *globalFort = (ISLAND_FORT_DATA *)world->Send_Message(3013, 0, 0xFFFFFFFF, 0);
     if (globalFort)
     {
         globalFort->m_ptrs.m_statusFlags |= 0x10;
@@ -624,7 +624,7 @@ void ISLAND::FortAssault()
     }
 
     VAPI *world = (VAPI *)m_api->GetCoreInterface(-1);
-    ISLAND_FORT_DATA *globalFort = (ISLAND_FORT_DATA *)world->Send_Message(3013, 0, (dword)-1, 0);
+    ISLAND_FORT_DATA *globalFort = (ISLAND_FORT_DATA *)world->Send_Message(3013, 0, 0xFFFFFFFF, 0);
     if (globalFort)
     {
         globalFort->m_ptrs.m_statusFlags |= 0x10;

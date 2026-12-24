@@ -95,7 +95,7 @@ int CORE_ACTION::LoadAction(VAPI *api, const char *name)
         return 0;
     }
     DWORD size = GetFileSize(h, 0);
-    if (size == (DWORD)-1)
+    if (size == 0xFFFFFFFF)
     {
         wsprintfA(m_text, g_invalidActionFileFormat, name);
         int handle = m_api->FindEntityByName(g_actionLogTerminalLookup, 0);
@@ -349,7 +349,7 @@ int CORE_ACTION::RunAction(char *text)
                     if (h != (HANDLE)-1)
                     {
                         DWORD size = GetFileSize(h, 0);
-                        if (size == (DWORD)-1)
+                        if (size == 0xFFFFFFFF)
                         {
                             wsprintfA(m_text, g_invalidRecordFileFormat, firstArg);
                             LogMessage(0, m_text);

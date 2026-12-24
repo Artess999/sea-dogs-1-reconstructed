@@ -10,7 +10,7 @@ ZOMBI_IDF::ZOMBI_IDF()
     m_header2 = 0;
     m_offsets = 0;
     m_keys = 0;
-    m_currentRecord = (dword)-1;
+    m_currentRecord = 0xFFFFFFFF;
     m_cacheCount = 0;
     m_cacheNext = 0;
     m_cacheEnabled = 1;
@@ -32,7 +32,7 @@ BOOL ZOMBI_IDF::Open(const char *filename)
         return 0;
 
     strcpy(m_filename, filename);
-    m_currentRecord = (dword)-1;
+    m_currentRecord = 0xFFFFFFFF;
     m_cacheCount = 0;
     m_cacheNext = 0;
     return 1;

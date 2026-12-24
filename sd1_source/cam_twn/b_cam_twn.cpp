@@ -73,9 +73,9 @@ dword CAM_TWN::Init(void *_API)
             return 0;
 
         unk_334 = 0;
-        unk_344 = (dword)-1;
-        unk_348 = (dword)-1;
-        unk_34C = (dword)-1;
+        unk_344 = 0xFFFFFFFF;
+        unk_348 = 0xFFFFFFFF;
+        unk_34C = 0xFFFFFFFF;
         m_useFixedMan = 0;
         m_freePosActive = 0;
         m_cursorX = 0xA0;
@@ -97,8 +97,8 @@ dword CAM_TWN::Init(void *_API)
         unk_378 = 1.5f;
         m_mouseDeltaY = m_value[3];
         m_mouseDeltaX = m_value[4];
-        unk_35C = (dword)-1;
-        unk_360 = (dword)-1;
+        unk_35C = 0xFFFFFFFF;
+        unk_360 = 0xFFFFFFFF;
         unk_384 = 0;
         m_cameraLocked = 0;
         unk_3AC = 0;
@@ -204,7 +204,7 @@ dword CAM_TWN::Execute(dword time)
     {
         dword context[2];
         context[0] = unk_364;
-        context[1] = (dword)-1;
+        context[1] = 0xFFFFFFFF;
 
         if (m_active)
         {
@@ -472,7 +472,7 @@ float CAM_TWN::chaek_free_pos(int id1, int id2)
     {
         dword context[2];
         context[0] = unk_364;
-        context[1] = (dword)-1;
+        context[1] = 0xFFFFFFFF;
 
         float probeAngles[6] = {-1.5707964f, 1.5707964f, -0.7853982f, 0.7853982f, -2.3561945f, 2.3561945f};
 

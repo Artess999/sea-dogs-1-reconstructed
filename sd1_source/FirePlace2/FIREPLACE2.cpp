@@ -210,7 +210,7 @@ long FIREPLACE2::Realize(dword delta, long)
 dword FIREPLACE2::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
-        return (dword)-1;
+        return 0xFFFFFFFF;
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     FIREPLACE2_MESSAGE_CURSOR cursor;
@@ -283,7 +283,7 @@ dword FIREPLACE2::ProcessMessage(LPBYTE pData)
 dword FIREPLACE2::Execute(dword delta)
 {
     if (!m_ready)
-        return (dword)-1;
+        return 0xFFFFFFFF;
 
     if (!m_realizeToggle)
     {

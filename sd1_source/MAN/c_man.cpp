@@ -86,7 +86,7 @@ dword MAN::Init(void *api)
 
     unk_22C9D = 1;
     m_actionRingIndex = 0;
-    unk_224DC = (dword)-1;
+    unk_224DC = 0xFFFFFFFF;
     unk_22C84 = 0;
     unk_22C1C = 0;
     unk_22C98 = 0;
@@ -175,7 +175,7 @@ dword MAN::ProcessMessage(LPBYTE pData)
                 m_isFakel2 = 1;
                 dword fakel2Id = m_api->CreateEntityDefault("fakel2", 5, 0);
                 if ((int)fakel2Id >= 0)
-                    m_api->Send_Message(0x0E, fakel2Id, (dword)-1, "l", m_modelId);
+                    m_api->Send_Message(0x0E, fakel2Id, 0xFFFFFFFF, "l", m_modelId);
             }
 
             dword segmentCount = (dword)m_meshService->GetFrameCount(m_model->m_handle);

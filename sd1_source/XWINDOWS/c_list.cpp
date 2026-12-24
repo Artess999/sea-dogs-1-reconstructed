@@ -21,7 +21,7 @@ WS_LIST::WS_LIST()
 {
     m_count = 0;
     m_owner = 0;
-    m_bg = (dword)-1;
+    m_bg = 0xFFFFFFFF;
     m_enabled = 1;
     m_bgChild = 0;
 }
@@ -265,7 +265,7 @@ long WS_LIST::Realize(dword delta, long b)
 dword WS_LIST::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
-        return (dword)-1;
+        return 0xFFFFFFFF;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
     XWINDOWS_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};

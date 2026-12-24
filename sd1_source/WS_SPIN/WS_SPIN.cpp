@@ -13,8 +13,8 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     if (!item)
         return 0;
 
-    item->m_texture = (dword)-1;
-    item->m_notifyId = (dword)-1;
+    item->m_texture = 0xFFFFFFFF;
+    item->m_notifyId = 0xFFFFFFFF;
 
     return item;
 }
@@ -37,7 +37,7 @@ dword WS_SPIN::Init(void *api)
     g_height = (float)m_screenW * 0.00125f;
 
     m_ready = 0;
-    m_texture = (dword)-1;
+    m_texture = 0xFFFFFFFF;
     m_edit = -1;
     m_owner = 0;
     m_value = 0;
@@ -52,7 +52,7 @@ dword WS_SPIN::Init(void *api)
 
     m_flags = 0;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_unusedChild, (dword)-1, "l", 0);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_unusedChild, 0xFFFFFFFF, "l", 0);
 
     m_api->SetWatcher(1, m_id, 2);
 
@@ -116,13 +116,13 @@ void WS_SPIN::Layout()
     }
 
     if ((long)m_edit > 0)
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, (dword)m_edit, (dword)-1, "s", 0x10, &editRect);
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, (dword)m_edit, 0xFFFFFFFF, "s", 0x10, &editRect);
 }
 
 dword WS_SPIN::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
-        return (dword)-1;
+        return 0xFFFFFFFF;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
     WS_SPIN_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};
@@ -155,7 +155,7 @@ dword WS_SPIN::ProcessMessage(LPBYTE pData)
             long textLength;
 
             if ((textLength = (long)cursor.string->length, (long)m_edit > 0 && m_owner))
-                (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x38B, (dword)m_edit, (dword)-1, "s", textLength,
+                (VAPI_SEND_MESSAGE_OF(m_owner))(m_owner, 0x38B, (dword)m_edit, 0xFFFFFFFF, "s", textLength,
                                                 cursor.string->text);
 
             Layout();

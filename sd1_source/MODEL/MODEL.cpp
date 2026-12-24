@@ -95,7 +95,7 @@ dword MODEL::ProcessMessage(LPBYTE pData)
                 memset(unk_128, 0, 0x0C);
                 return 0;
             }
-            return (dword)-1;
+            return 0xFFFFFFFF;
         }
         case 0x1B:
         {

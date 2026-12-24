@@ -188,14 +188,14 @@ int DIALOG_EDITOR::BuildMenu()
 
     m_hmenu = m_api->CreateEntityDefault("ws_hmenu", 0x41, 0);
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_hmenu, (dword)-1, "l", 0x83);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_hmenu, (dword)-1, "s", 0x10, rect);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_hmenu, (dword)-1, "ll", m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_hmenu, 0xFFFFFFFF, "l", 0x83);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_hmenu, 0xFFFFFFFF, "s", 0x10, rect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_hmenu, 0xFFFFFFFF, "ll", m_id, m_api);
 
     wsprintfA(g_status, " [ %s ] ", m_file);
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_hmenu, (dword)-1, "s", strlen(g_status) + 1, g_status);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_hmenu, (dword)-1, "s", strlen(g_exit) + 1, g_exit);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_hmenu, 0xFFFFFFFF, "s", strlen(g_status) + 1, g_status);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_hmenu, 0xFFFFFFFF, "s", strlen(g_exit) + 1, g_exit);
 
     return 1;
 }

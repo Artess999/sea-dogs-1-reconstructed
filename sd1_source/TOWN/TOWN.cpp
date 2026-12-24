@@ -81,8 +81,8 @@ dword TOWN::Init(void *apiArg)
     TWN_RegisterApi2D(g_api2d);
     g_api->SetWatcher(1, m_id, 0);
     m_flags = 1;
-    g_mainSurface = (dword)-1;
-    m_cursorImage = (dword)-1;
+    g_mainSurface = 0xFFFFFFFF;
+    m_cursorImage = 0xFFFFFFFF;
 
     int screen[2];
     g_api->GetScreenSize(screen);
@@ -127,7 +127,7 @@ dword TOWN::Init(void *apiArg)
     g_shipyardWindow = new TWN_SHIPYARD;
     g_dialogWindow = new TWN_WINDOW;
 
-    g_activeScreen = (dword)-1;
+    g_activeScreen = 0xFFFFFFFF;
     g_screenSwitchPending = 1;
     g_requestedScreen = 1;
     g_screenWindows[1] = static_cast<TWN_TRADE *>(g_tradeWindow);

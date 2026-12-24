@@ -232,17 +232,17 @@ int CHARACTER_EDITOR::BuildMenu()
     rect.bottom = 0.025f;
 
     m_hmenu = m_api->CreateEntityDefault(g_wsHmenu, 0x41, 0);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_hmenu, (dword)-1, g_fmtL_menuList, 0x83);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_hmenu, (dword)-1, g_fmtS_menuRect, 0x10, &rect);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_hmenu, (dword)-1, g_fmtLL_menu, m_id, m_api);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_hmenu, 0xFFFFFFFF, g_fmtL_menuList, 0x83);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_hmenu, 0xFFFFFFFF, g_fmtS_menuRect, 0x10, &rect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_hmenu, 0xFFFFFFFF, g_fmtLL_menu, m_id, m_api);
 
     wsprintfA(g_textBuffer, g_formatMenuTitle, m_name);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_hmenu, (dword)-1, g_fmtS_menuTitle, strlen(g_textBuffer) + 1,
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_hmenu, 0xFFFFFFFF, g_fmtS_menuTitle, strlen(g_textBuffer) + 1,
                                   g_textBuffer);
 
     for (int i = 0; i < 3; ++i)
     {
-        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_hmenu, (dword)-1, g_fmtS_menuItem, strlen(g_menuStrings[i]) + 1,
+        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38B, m_hmenu, 0xFFFFFFFF, g_fmtS_menuItem, strlen(g_menuStrings[i]) + 1,
                                       g_menuStrings[i]);
     }
 

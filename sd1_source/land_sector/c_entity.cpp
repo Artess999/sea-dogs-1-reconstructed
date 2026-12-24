@@ -156,7 +156,7 @@ dword LAND_SECTOR::Execute(dword DeltaTime)
         m_targetEntityId = -1;
         scanId = m_api->FindEntityByName(g_strZombi_2, 0);
         scanModel = (GAME_ENTITY_VIEW *)m_api->GetEntity(scanId);
-        while (scanId != (dword)-1)
+        while (scanId != 0xFFFFFFFF)
         {
             if ((float)sqrt((m_playerModel->m_position[2] - scanModel->m_position[2])
                                 * (m_playerModel->m_position[2] - scanModel->m_position[2])
@@ -420,7 +420,7 @@ dword LAND_SECTOR::ProcessMessage(LPBYTE pData)
                 if (m_nationIndex < 0)
                     break;
                 if (!recordReader.Open(g_strResourceWorldsNationsIdf))
-                    return (dword)-1;
+                    return 0xFFFFFFFF;
                 musicString = recordReader.FindField(m_nationIndex, g_strTownMusic);
                 if (musicString)
                     sscanf(musicString, g_strFormatStr_2, musicData);

@@ -22,7 +22,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     if (!item)
         return 0;
 
-    item->m_texture = (dword)-1;
+    item->m_texture = 0xFFFFFFFF;
     item->m_owner = -1;
 
     return item;
@@ -97,7 +97,7 @@ dword WS_PROGRESS::Init(void *api)
 
     unk_1A0 = 0;
     m_ready = 0;
-    m_texture = (dword)-1;
+    m_texture = 0xFFFFFFFF;
     m_user = 0;
 
     memset(m_text, 0, sizeof(m_text));
@@ -105,11 +105,11 @@ dword WS_PROGRESS::Init(void *api)
     m_texture = m_service->LoadTextureResource((dword) "toolbar\\white-zapolnenie.tf");
 
     m_child = m_api->CreateEntityDefault("ws_editstring", 0x40, 0);
-    unk_8C = (dword)-1;
+    unk_8C = 0xFFFFFFFF;
 
     m_flags = 0;
 
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_child, (dword)-1, "l", 0x2002);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_child, 0xFFFFFFFF, "l", 0x2002);
 
     m_color = 0xFF;
     m_direction = -1;
@@ -222,7 +222,7 @@ dword WS_PROGRESS::ProcessMessage(LPBYTE pData)
     char text[0x100];
 
     if (!pData)
-        return (dword)-1;
+        return 0xFFFFFFFF;
 
     MESSAGE_HEAD msg = ((MESSAGE_CURSOR *)pData)->head;
     WS_PROGRESS_MESSAGE_CURSOR cursor = {&((MESSAGE_CURSOR *)pData)->payload.word.word0};

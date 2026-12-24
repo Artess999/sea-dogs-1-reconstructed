@@ -16,7 +16,7 @@
 // 0x10001610
 RansackWindow::RansackWindow()
 {
-    m_frameImage = (dword)-1;
+    m_frameImage = 0xFFFFFFFF;
     m_ui2d = 0;
 }
 

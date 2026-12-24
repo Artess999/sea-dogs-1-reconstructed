@@ -126,7 +126,7 @@ void ENGINE_LIGHT_ITEM::ApplyDiffuse(int mode, int layerSlot, G10_LAYER_NODE *no
 
                 dword refs[3];
                 refs[0] = (dword)node->u.f.id;
-                refs[1] = (dword)-1;
+                refs[1] = 0xFFFFFFFF;
                 refs[2] = 0;
                 dword scratch[16];
                 float outNormal[3];

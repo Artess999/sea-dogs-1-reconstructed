@@ -84,8 +84,8 @@ dword MenuEntity::Init(void *api)
         return 0;
 
     m_flags = 1;
-    g_primarySurface = (dword)-1;
-    m_cursorImage = (dword)-1;
+    g_primarySurface = 0xFFFFFFFF;
+    m_cursorImage = 0xFFFFFFFF;
 
     int screenSize[2];
     g_vapi->GetScreenSize(screenSize);
@@ -145,7 +145,7 @@ dword MenuEntity::Init(void *api)
     g_creditsWindow = credits;
     g_screenWindows[6] = credits;
 
-    g_currentScreen = (dword)-1;
+    g_currentScreen = 0xFFFFFFFF;
     g_screenSwitchPending = 1;
     g_pendingScreen = 0;
 

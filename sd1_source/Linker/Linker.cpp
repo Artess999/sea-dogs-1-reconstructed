@@ -60,8 +60,8 @@ dword LINKER::Init(void *api)
     m_service = (SERVICE *)((VAPI *)m_api)->GetService(((VAPI *)m_api)->GetLayerId(), 2);
 
     m_texture = -1;
-    m_nodeId = (dword)-1;
-    m_frameIndex = (dword)-1;
+    m_nodeId = 0xFFFFFFFF;
+    m_frameIndex = 0xFFFFFFFF;
     m_flags = 0x11;
     m_offset.z = 0.0f;
     m_offset.y = 0.0f;

@@ -86,7 +86,7 @@ dword CANNON::Init(void *api)
         int loopIndex;
         for (loopIndex = 0; loopIndex < 256; ++loopIndex)
         {
-            m_targets[loopIndex].id = (dword)-1;
+            m_targets[loopIndex].id = 0xFFFFFFFF;
             m_targets[loopIndex].ship = 0;
         }
         m_targetCount = 0;
@@ -341,7 +341,7 @@ dword CANNON::Execute(dword dtime)
             int bort = GetBortFromAngle(NormalizeAngleF(camera->m_axisY - m_axes[1]));
             if (!CheckAngleX(bort, camera->m_axisX))
                 camUsable = 0;
-            m_api->Send_Message(2029, m_cameraId, (dword)-1, g_strFormatL_2, bort >= 0 && camUsable);
+            m_api->Send_Message(2029, m_cameraId, 0xFFFFFFFF, g_strFormatL_2, bort >= 0 && camUsable);
             if (camUsable)
             {
                 CANNON_ENTITY *entityPtr;
