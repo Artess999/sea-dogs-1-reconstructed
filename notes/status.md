@@ -1,8 +1,8 @@
 # STATUS - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-23; reccmp closure not reached yet). All
+Status: **IN PROGRESS** (2026-12-24; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **90.58%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **90.72%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.58%**, Progress **90.58%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 184 rows raw 100%, 57 rows below 100% |
+| `reccmp --nolib` | Accuracy **90.72%**, Progress **90.72%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 186 rows raw 100%, 55 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -877,6 +877,21 @@ Catalogue/name decisions checked against the reference PE and PDB:
   `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables
   100%, `.text` parity `0x1b2aa`; reccmp `--nolib` Accuracy/Progress
   **90.28%**.
+- **CSChest::DrawInventory (0x10007790) exact and REA/naming recheck
+  (2026-12-24):** row is now `100%`. REA IDA/Ghidra bodies confirm the
+  `BlitRect` background restore, `Measure(..., g_strSampleWicked, &width,
+  &height)`, loop over `m_scroll->m_pos .. m_visibleLines + m_pos`, selected-row
+  highlight blits, item description `sprintf`/`STATUS_LoadTextFromFile`/
+  `STATUS_DrawText`, two control updates and `m_redraw = 1`, plus both SEH
+  handlers. Source-shape closure: leave `textWidth`/`textHeight` uninitialized
+  (the reference has no zero stores before `Measure`), keep the loop bound and
+  `m_scroll->m_pos` reads in the `for` condition/body (the reference reloads
+  them each iteration instead of caching `first`/`end`), and assign the
+  highlight rectangle in reference order left/right/bottom/top. The canonical
+  `"void CSChest::DrawInventory()"` string anchors the method name; no
+  reference string names the locals. `datacmp` remains 1078 variables / 0
+  issues, `verexp` empty, 12 vtables 100%, `.text` parity `0x1b29a`; reccmp
+  `--nolib` Accuracy/Progress **90.72%**.
 - **Accepted first-pass bar:** functional identity + audit passed; reccmp
   accuracy closure (100.00%) is still open. Worktree note: `sd1_source/STATUS/`
   and `reccmp/annotations/STATUS.cpp` are new files; `tools/recon/targets.json`

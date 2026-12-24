@@ -691,16 +691,14 @@ void CSChest::DrawInventory()
     {
         BlitRect(m_canvasSurface, m_backgroundSurface, &m_editInventory->m_rect, 0, 0, 0);
 
-        int textWidth = 0;
-        int textHeight = 0;
+        int textWidth;
+        int textHeight;
         g_uiFont->Measure(m_editInventory->m_fontName, m_editInventory->m_fontSize, 1, g_strSampleWicked, &textWidth,
                           &textHeight);
 
-        int first = m_scroll->m_pos;
-        int end = m_editInventory->m_visibleLines + m_scroll->m_pos;
         char source[0x100];
         char buffer[0x100];
-        for (int i = first; i < end; ++i)
+        for (int i = m_scroll->m_pos; i < m_editInventory->m_visibleLines + m_scroll->m_pos; ++i)
         {
             if (i >= m_inventoryCount)
                 continue;
@@ -710,9 +708,9 @@ void CSChest::DrawInventory()
             {
                 RECT highlight;
                 highlight.left = x;
-                highlight.top = y;
                 highlight.right = m_editInventory->m_rect.right;
                 highlight.bottom = y + textHeight;
+                highlight.top = y;
                 BlitImageRect(m_canvasSurface, g_textureTrans, &highlight, 0);
                 BlitImageRect(m_canvasSurface, m_inventoryImage, &m_inventoryPictRect, 0);
             }
