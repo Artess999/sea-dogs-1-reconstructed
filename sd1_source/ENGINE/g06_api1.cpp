@@ -338,69 +338,71 @@ void __cdecl API_BASE_CON::Send_Command(long message, long destination, long sou
 
 long __cdecl API_BASE_CON::Send_Message(long _Message, long _Destination, long _Source, char *_Data_Format, ...)
 {
-    ENGINE_MESSAGE_BUFFER *msg;
-    if (m_nLayerIndex < 0)
-        msg = &g_server.m_defaultMessage;
-    else
-        msg = &g_server.m_layerPtrs[m_nLayerIndex]->m_message;
-
-    msg->m_message = (dword)_Message;
-    msg->m_destination = (dword)_Destination;
-    msg->m_source = (dword)_Source;
-
-    byte *out = msg->m_data;
-    if (_Data_Format)
-    {
-        va_list ap;
-        va_start(ap, _Data_Format);
-        for (int i = 0; _Data_Format[i]; ++i)
-        {
-            switch (_Data_Format[i])
-            {
-                case 'B':
-                case 'b':
-                    *out = (byte)va_arg(ap, int);
-                    out += 1;
-                    break;
-                case 'W':
-                case 'w':
-                    *(word *)out = (word)va_arg(ap, int);
-                    out += 2;
-                    break;
-                case 'L':
-                case 'l':
-                    *(dword *)out = va_arg(ap, dword);
-                    out += 4;
-                    break;
-                case 'F':
-                case 'f':
-                    *(float *)out = (float)va_arg(ap, double);
-                    out += 4;
-                    break;
-                case 'S':
-                case 's':
-                {
-                    dword len = va_arg(ap, dword);
-                    void *src = va_arg(ap, void *);
-                    *(dword *)out = len;
-                    out += 4;
-                    memcpy(out, src, len);
-                    out += len;
-                    break;
-                }
-                default:
-                    break;
-            }
-        }
-        va_end(ap);
-    }
-    msg->m_size = (dword)(out - (byte *)msg);
-
     try
     {
-        if (m_nLayerIndex < 0)
-            return (long)ViewAs<SERVER>(&g_server)->Transfer_Message((MESSAGE *)msg);
-        return (long)g_server.m_layerPtrs[m_nLayerIndex]->Transfer_Message((ENGINE_SERVER_MESSAGE *)msg);
+        ENGINE_MESSAGE_BUFFER *msg;
+        if (m_nLayerIndex >= 0)
+            msg = &g_server.m_layerPtrs[m_nLayerIndex]->m_message;
+        else
+            msg = &g_server.m_defaultMessage;
+
+        msg->m_message = (dword)_Message;
+        msg->m_destination = (dword)_Destination;
+        msg->m_source = (dword)_Source;
+
+        byte *out = msg->m_data;
+        if (_Data_Format)
+        {
+            va_list ap;
+            va_start(ap, _Data_Format);
+            int i = 0;
+            while (_Data_Format[i])
+            {
+                switch (_Data_Format[i])
+                {
+                    case 'B':
+                    case 'b':
+                        *out = (byte)va_arg(ap, int);
+                        out += 1;
+                        break;
+                    case 'W':
+                    case 'w':
+                        *(word *)out = (word)va_arg(ap, int);
+                        out += 2;
+                        break;
+                    case 'L':
+                    case 'l':
+                        *(dword *)out = va_arg(ap, dword);
+                        out += 4;
+                        break;
+                    case 'S':
+                    case 's':
+                    {
+                        dword len = va_arg(ap, dword);
+                        *(dword *)out = len;
+                        out += 4;
+                        void *src = va_arg(ap, void *);
+                        memcpy(out, src, len);
+                        out += len;
+                        break;
+                    }
+                    case 'F':
+                    case 'f':
+                        *(float *)out = (float)va_arg(ap, double);
+                        out += 4;
+                        break;
+                    default:
+                        break;
+                }
+                ++i;
+            }
+            va_end(ap);
+        }
+        msg->m_size = (dword)(out - (byte *)msg);
+
+        if (m_nLayerIndex >= 0)
+            return (long)g_server.m_layerPtrs[m_nLayerIndex]->Transfer_Message((ENGINE_SERVER_MESSAGE *)msg);
+        return (long)ViewAs<SERVER>(&g_server)->Transfer_Message((MESSAGE *)msg);
     }
     catch (char *errorText)
     {

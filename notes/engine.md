@@ -1122,3 +1122,25 @@ differences are compiler tie-breaks and implementation-detail residues.
   and the semantic `slot` name remain.
 - Accuracy/Progress is **83.03%**, Implemented **541/541**, 13/13 vtables
   100%.
+
+## API_BASE_CON::Send_Message (2026-12-24)
+
+- `API_BASE_CON::Send_Message` (`0x4023A0`) now matches **100.00%** (was
+  63.76%). REA (`0x4023A0`..`0x402508`) confirms the complete behaviour:
+  select the layer message buffer (`LAYER+0x3D4C`) when `m_nLayerIndex >= 0`,
+  else the server default message (`g_server+0x37784`); store
+  message/destination/source at `+4/+8/+0xC`; if `_Data_Format` is non-null,
+  iterate its characters by index (not a pointer) and parse `B`/`b`,
+  `W`/`w`, `L`/`l`, `S`/`s` and `F`/`f` into `msg+0x10` with the `S` length
+  stored before copying, write the total size at `+0`; then call
+  `LAYER::Transfer_Message` or `SERVER::Transfer_Message`. The source wraps
+  the entire body in the `try`/`catch` block (so the SEH state is initialized
+  at entry and the frame is `0x10`), uses the positive `m_nLayerIndex >= 0`
+  guard for both layer dispatch branches and keeps the indexed formatting
+  loop; this reproduces the reference registers (`edi` buffer, `edx`
+  `va_list`, `esi` format reload/index), frame and branch layout exactly.
+- Naming recheck: the reference trace string `0x431240` names
+  `API_BASE_CON::Send_Message(long _Message,long _Destination,long _Source,char *_Data_Format,...)`
+  for `0x4023A0`; canonical `Send_Message` and parameter names remain.
+  Accuracy/Progress is **83.30%**, Implemented **541/541**, 13/13 vtables
+  100%, `.text` parity `0x2b01a`.
