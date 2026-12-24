@@ -158,21 +158,64 @@ dword CButton::ProcessMessage(int *point, dword event, dword x, dword y)
         return 0;
     switch (event)
     {
+        case WM_LBUTTONUP:
+        {
+            if (PtInRect(&m_rect, *(POINT *)point) && m_dragging)
+            {
+                m_result = 1;
+                Update();
+            }
+            ProcessMessage(point, WM_MOUSEMOVE, x, y);
+            m_dragging = 0;
+            return 0;
+        }
+        case WM_LBUTTONDOWN:
+        {
+            if (m_state == 3)
+                return 0;
+            if (!PtInRect(&m_rect, *(POINT *)point))
+                return 0;
+            m_dragX = point[0] - m_rect.left;
+            m_dragY = point[1] - m_rect.top;
+            m_dragOffset = -300;
+            m_dragAccum = -300;
+            m_dragging = 1;
+            if (g_sound)
+                g_sound->PlaySoundByName(m_title, 0, 0);
+            ProcessMessage(point, WM_MOUSEMOVE, x, y);
+            return 1;
+        }
+        case WM_MOUSEMOVE:
+        {
+            BOOL inside = PtInRect(&m_rect, *(POINT *)point);
+            int state = m_dragging ? (inside != 0) + 1 : (inside != 0);
+            int oldState = m_state;
+            if (oldState != 3 && state != oldState)
+            {
+                if (state == 1 && !(m_flags & 2))
+                    state = 0;
+                m_state = state;
+                Update();
+            }
+            if (m_dragging && (m_state == 2 || m_state == 1))
+            {
+                Update();
+                return 0;
+            }
+            return 0;
+        }
         case WM_TIMER:
         {
             if (m_state != 3)
             {
-                POINT pt;
-                pt.x = point[0];
-                pt.y = point[1];
-                BOOL inside = PtInRect(&m_rect, pt);
+                BOOL inside = PtInRect(&m_rect, *(POINT *)point);
                 int amount = m_dragOffset;
                 int step = m_stepSize;
                 m_dragStep = amount / step;
-                if (m_dragStep <= 0)
-                    m_dragStep = 0;
+                if (m_dragStep > 0)
+                    m_dragOffset = amount - m_dragStep * step;
                 else
-                    m_dragOffset = amount % step;
+                    m_dragStep = 0;
                 int rest = m_dragOffset;
                 if (rest == -300)
                     m_dragStep = 1;
@@ -184,61 +227,6 @@ dword CButton::ProcessMessage(int *point, dword event, dword x, dword y)
                 Update();
                 m_dragStep = 0;
             }
-            return 0;
-        }
-        case WM_MOUSEMOVE:
-        {
-            POINT pt;
-            pt.x = point[0];
-            pt.y = point[1];
-            BOOL inside = PtInRect(&m_rect, pt);
-            int state = m_dragging ? (int)inside + 1 : (int)inside;
-            int oldState = m_state;
-            if (oldState != 3 && state != oldState)
-            {
-                if (state == 1)
-                    state = (m_flags & 2) ? 1 : 0;
-                m_state = state;
-                Update();
-            }
-            if (!m_dragging)
-                return 0;
-            if (m_state != 2 && m_state != 1)
-                return 0;
-            Update();
-            return 0;
-        }
-        case WM_LBUTTONDOWN:
-        {
-            if (m_state == 3)
-                return 0;
-            POINT pt;
-            pt.x = point[0];
-            pt.y = point[1];
-            if (!PtInRect(&m_rect, pt))
-                return 0;
-            m_dragX = point[0] - m_rect.left;
-            m_dragY = point[1] - m_rect.top;
-            m_dragOffset = -300;
-            m_dragAccum = -300;
-            m_dragging = 1;
-            if (g_sound)
-                g_sound->PlaySoundByName(m_title, 0, 0);
-            ProcessMessage(point, 512, x, y);
-            return 1;
-        }
-        case WM_LBUTTONUP:
-        {
-            POINT pt;
-            pt.x = point[0];
-            pt.y = point[1];
-            if (PtInRect(&m_rect, pt) && m_dragging)
-            {
-                m_result = 1;
-                Update();
-            }
-            ProcessMessage(point, 512, x, y);
-            m_dragging = 0;
             return 0;
         }
         default:

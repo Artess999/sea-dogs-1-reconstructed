@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-24; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **91.04%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **91.17%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.04%**, Progress **91.04%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 187 rows raw 100%, 54 rows below 100% |
+| `reccmp --nolib` | Accuracy **91.17%**, Progress **91.17%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 189 rows raw 100%, 52 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -950,4 +950,22 @@ import or resource is missing.
   `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%,
   `.text` parity `0x1b27a`; reccmp `--nolib` Accuracy/Progress **91.13%**,
   Implemented **229 / 229**.
+- **CButton::ProcessMessage (0x1000EFA0) exact and REA/naming recheck
+  (2026-12-24):** row is now `100%`. REA IDA/Ghidra bodies confirm the
+  enabled guard, switch over `WM_TIMER`/`WM_MOUSEMOVE`/`WM_LBUTTONDOWN`/
+  `WM_LBUTTONUP`, `PtInRect(&m_rect, ...)` hit tests, drag offset/step
+  arithmetic, `g_sound->PlaySoundByName(m_title, 0, 0)`, recursive
+  `ProcessMessage(point, WM_MOUSEMOVE, x, y)` calls and `m_dragging` resets.
+  Source-shape closure: order the case blocks as `WM_LBUTTONUP`,
+  `WM_LBUTTONDOWN`, `WM_MOUSEMOVE`, `WM_TIMER`; pass `*(POINT *)point`
+  directly to `PtInRect` (the local `POINT` copy produced rotated register
+  allocation in every hit test); normalize the move state with
+  `(inside != 0)` and clear `state` via `if (state == 1 && !(m_flags & 2))`;
+  and compute the timer step with `if (m_dragStep > 0) m_dragOffset =
+  amount - m_dragStep * step; else m_dragStep = 0;` (single `idiv`/`imul`, no
+  second modulo). No reference string names the method or locals; the canonical
+  `?ProcessMessage@CButton@@UAEKPAHKKK@Z` symbol anchors the signature and
+  semantic names are retained. `datacmp` remains 1078 variables / 0 issues,
+  `verexp` empty, 12 vtables 100%, `.text` parity `0x1b29a`; reccmp `--nolib`
+  Accuracy/Progress **91.17%**, Implemented **229 / 229**.
 
