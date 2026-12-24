@@ -153,3 +153,20 @@ changing module code. `.text` is now `0x8ca4` accepted/analysis vs ref
 `0x8c8c`; the missing-member scan reports no reference code member absent from
 ours; imports are unchanged.
 
+## Init queue recheck (2026-12-24)
+
+REA IDA `0x10002e80` (`sub_10002E80`, 1056 bytes) confirms the earlier
+functional identity and naming recheck: the body initializes the VAPI, core
+interface, renderer/API2D/sound services, watcher, screen size, texture,
+faces, sprite rect, scale, world data, cursor, viewport/fade/fov, srand/ticks,
+navigator, ship links, config copies and tail state as documented above. The
+canonical decorated symbol remains `?Init@SKIP_TIME@@UAEKPAX@Z`; no reference
+SKIP_TIME DLL string contains `Init` or `api`.
+
+A fresh VS6 SP3 build reports `SKIP_TIME::Init (0x10002e80) is 100.00%*
+similar to the original` (effective match; raw 99.63% with the harmless
+reordered `faces` store already recorded above), Accuracy **99.98%**, Progress
+**99.98%**, Implemented **37 / 37**, datacmp 181 variables / 0 issues, vtables
+3/3 100%, `verexp` empty, annotation lint clean, `.text` parity `0x8c74` on
+both sides; `method_queue.py refresh` drops the row from the queue.
+
