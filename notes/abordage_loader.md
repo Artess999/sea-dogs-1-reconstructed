@@ -312,3 +312,22 @@ changing module code. `.text` is now `0x8b12` accepted/analysis vs ref
 `0x8b3c`; the missing-member scan reports no reference code member absent from
 ours; imports are unchanged.
 
+## Init queue recheck (2026-12-24)
+
+REA IDA `0x10001230` (`sub_10001230`, 1078 bytes) confirms the earlier
+functional identity and naming recheck: the body initializes the VAPI, core
+interface, services, node API, watcher, sound service, loader path, screen
+sizes, texture, four faces plus `memcpy` copy, sprite rect, node handles,
+scale/current node, world data, cursor, viewport/fade/fov state, srand/ticks,
+navigator id/event, config copies and tail state as documented above. The
+canonical decorated symbol remains `?Init@ABORDAGE_LOADER@@UAEKPAX@Z`; no
+reference ABORDAGE_LOADER DLL string contains `Init` or `api`.
+
+A fresh VS6 SP3 build reports `ABORDAGE_LOADER::Init (0x10001230) is 100.00%*
+similar to the original` (effective match; raw 99.67% with the single
+reordered `InitFace` stack-argument push already recorded above), Accuracy
+**98.89%**, Progress **98.89%**, Implemented **50 / 50**, datacmp 148
+variables / 0 issues, vtables 3/3 100%, `verexp` empty, annotation lint
+clean, `.text` parity `0x8b22` on both sides; `method_queue.py refresh` drops
+the row from the queue.
+
