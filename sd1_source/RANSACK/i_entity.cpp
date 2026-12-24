@@ -321,34 +321,36 @@ dword RansackEntity::ProcessMessage(LPBYTE pData)
 
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
     g_uiManager.UiNotify((int)pData);
-    if (head.type == 23)
+    switch (head.type)
     {
-        g_soundApi->SetMasterVolume(1.0f);
-        g_api->SetupCursor(1, 0);
-        g_screenSwitchPending = 1;
-        g_requestedScreen = 0;
-        if ((int)g_activeScreen >= 0)
-            static_cast<RansackWindowBase *>(g_screenWindows[g_activeScreen])->Activate();
-        (reinterpret_cast<RANSACK_TRANSFER_OVERLAY *>(g_transferWindow))->m_showFoundFlag = 1;
-        return 1;
-    }
-    if (head.type != 2001)
-        return 1;
+        case 23:
+            g_soundApi->SetMasterVolume(1.0f);
+            g_api->SetupCursor(1, 0);
+            g_screenSwitchPending = 1;
+            g_requestedScreen = 0;
+            if ((int)g_activeScreen >= 0)
+                static_cast<RansackWindowBase *>(g_screenWindows[g_activeScreen])->Activate();
+            (reinterpret_cast<RANSACK_TRANSFER_OVERLAY *>(g_transferWindow))->m_showFoundFlag = 1;
+            break;
+        case 2001:
+        {
+            g_targetShip = (void *)((MESSAGE_CURSOR *)pData)->payload.word.word0;
+            if (!g_targetShip)
+                break;
 
-    g_targetShip = (void *)((MESSAGE_CURSOR *)pData)->payload.word.word0;
-    if (!g_targetShip)
-        return 1;
-
-    PLAYER *target = reinterpret_cast<PLAYER *>(g_targetShip);
-    target->m_state &= ~2u;
-    if (g_dispatch && target->m_profile.m_isPlayer != 2)
-    {
-        VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 21, 5, 0, g_strLl, 2011, target);
-        target = reinterpret_cast<PLAYER *>(g_targetShip);
+            PLAYER *target = reinterpret_cast<PLAYER *>(g_targetShip);
+            target->m_state &= ~2u;
+            if (g_dispatch && target->m_profile.m_isPlayer != 2)
+            {
+                VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 21, 5, 0, g_strLl, 2011, target);
+                target = reinterpret_cast<PLAYER *>(g_targetShip);
+            }
+            target->m_ship.m_goods[0] = 0;
+            target->m_ship.m_goods[1] = 0;
+            target->m_ship.m_goods[2] = 0;
+            break;
+        }
     }
-    target->m_ship.m_goods[0] = 0;
-    target->m_ship.m_goods[1] = 0;
-    target->m_ship.m_goods[2] = 0;
     return 1;
 }
 

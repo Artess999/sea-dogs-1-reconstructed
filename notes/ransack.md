@@ -42,9 +42,9 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1564a bytes on both sides` |
-| reccmp Accuracy | **93.91%** |
-| reccmp Progress | **93.91%** |
+| `build_debug_vc6.py` `.text` parity | `0x1561a bytes on both sides` |
+| reccmp Accuracy | **94.10%** |
+| reccmp Progress | **94.10%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
 | perfect function rows | 165 of 196 |
@@ -283,10 +283,10 @@ slots. Largest remaining causes:
   62.50% / `UiRemove` 81.19% / `UiBringToFront` 82.61% / `UiMouseMove` 85.00%:
   tiled UI manager paths match; remaining diffs are loop register allocation
   and branch layout.
-- `RansackEntity::ProcessMessage` 63.22%, `RansackShipExchange::Create` 65.04%:
-  body logic verified; remaining diff is register/temporary scheduling.
-  `RansackShipExchange::SwapShips` reached 94.12% with only the initial
+- `RansackShipExchange::SwapShips` reached 94.12% with only the initial
   block's global-pointer register roles remaining (see the section below).
+  `RansackEntity::ProcessMessage` is effective 100.00% (raw 98.84%, one
+  epilogue-scheduling residue; see the section at the end).
 - `RansackBlitBackground` 91.67% and `RansackEntity::Realize` 97.50% are
   verified source-shape/register residues.
 - `RansackPath::GetRectKey` is effective 100.00% (raw 99.27%, one base/index
@@ -298,7 +298,7 @@ slots. Largest remaining causes:
   residue.
 
 <details>
-<summary>All 32 rows below 100% matching (current report)</summary>
+<summary>All 31 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -326,11 +326,10 @@ slots. Largest remaining causes:
 | 61.99% | 0x1000ef50 | RANSACK_UI_MANAGER::UiDispatch |
 | 62.07% | 0x10002280 | RANSACK_FLEET_OVERLAY::RemoveSlot |
 | 62.50% | 0x1000ebd0 | RANSACK_UI_MANAGER::RANSACK_UI_MANAGER |
-| 63.22% | 0x10002e50 | RansackEntity::ProcessMessage(unsigned char *) |
-| 65.04% | 0x10006530 | RansackShipExchange::Create |
 | 91.67% | 0x1000e160 | RansackBlitBackground |
 | 94.12% | 0x10007800 | RansackShipExchange::SwapShips |
 | 97.50% | 0x10002dd0 | RansackEntity::Realize |
+| 98.84% | 0x10002e50 | RansackEntity::ProcessMessage(unsigned char *) |
 | 99.02% | 0x1000a660 | RansackTransferShopDescNotify |
 | 99.27% | 0x1000c3b0 | RansackPath::GetRectKey |
 | 99.69% | 0x100031e0 | RansackParseFormat |
@@ -1884,3 +1883,51 @@ Measured with `SD1_TC=rtm`: reccmp reports
 Accuracy **93.91%**, Progress **93.91%**, Implemented **196 / 196**, perfect
 function rows **165 / 196**; `method_queue.py refresh` drops the row from the
 queue.
+
+## RansackEntity::ProcessMessage functional identity and switch layout (2026-12-24)
+
+REA IDA at `0x10002E50` (295 bytes) and the reconstructed source are
+functionally identical: a null message returns 0; otherwise it copies the
+`MESSAGE_HEAD` into a local, calls `g_uiManager.UiNotify(pData)`, dispatches
+`head.type == 23` (restore master volume to 1.0, `SetupCursor(1, 0)`, set
+`g_screenSwitchPending = 1` and `g_requestedScreen = 0`, activate the window at
+`g_screenWindows[g_activeScreen]` when the active screen index is non-negative,
+and set the transfer window's `+0xE890` flag to 1) and
+`head.type == 2001` (store the payload word at `+0x10` into `g_targetShip`,
+return 1 if it is null, clear bit 1 of the target's `m_state` at `+0xAC`, send
+the dispatcher case `21/5/0/g_strLl/2011` when `g_dispatch` is present and
+`m_profile.m_isPlayer != 2`, reload `g_targetShip`, and zero the first three
+`m_ship.m_goods` entries), then returns 1.
+
+Source-shape fixes that close the row at **effective 100.00%** (was 63.22%):
+
+- Replacing the early-return `if` chain with `switch (head.type)` over
+  `case 23:` and `case 2001:` (both ending in `break;`, one trailing
+  `return 1;`) reproduces the reference block layout: `cmp edi, 0x17; je case23;
+  cmp edi, 0x7d1; jne common_return; case2001; case23; common_return`, the
+  deferred `push edi` after the null-message branch, and the separate `case
+  2001` epilogue. The old `if` chain placed the type-23 block inline and
+  changed the branch and epilogue layout.
+
+Naming recheck: the canonical decorated symbol is
+`?ProcessMessage@RansackEntity@@UAEKPAE@Z` (`dword __thiscall
+RansackEntity::ProcessMessage(LPBYTE)`). No reference RANSACK DLL ASCII or
+UTF-16 string contains `RansackEntity`, `ProcessMessage` or `pData`; the four
+`Ransack*` strings are UI text keys (`#RansackMoneyFound#`,
+`#RansackItemFound#`, `#RansackMoreItemFound#` and related), so the existing
+canonical method and `pData` parameter names are retained.
+
+Remaining raw residue: **98.84%** (85 of 86 instruction positions), a single
+epilogue-scheduling difference: the reference places `pop edi` between the
+`m_goods[1]` and `m_goods[2]` stores, while our identical instruction stream
+places it before `m_goods[0]`. The row is flagged `effective: true`, and
+`method_queue.py refresh` drops it from the queue.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1561a bytes on both sides`; reccmp reports
+`RansackEntity::ProcessMessage(unsigned char *) (0x10002e50) is 100.00%*
+similar to the original`, Accuracy **94.10%**, Progress **94.10%**,
+Implemented **196 / 196**, perfect function rows **165 / 196**; datacmp 710
+variables / 0 issues, vtables 10/10 100%, `verexp` empty, annotation lint
+clean, blindspots gap-unexplained 0 and structure audit 0 strong
+structure-only starts.
