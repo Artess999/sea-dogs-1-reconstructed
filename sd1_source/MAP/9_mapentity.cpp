@@ -200,7 +200,7 @@ dword MAP::Init(void *__API)
         g_soundApi = (SOUND_API *)g_api->GetService((dword)g_api->GetLayerId(), 3);
         if (!g_soundApi)
             return 0;
-        g_dispatch = (VAPI_DISPATCH_OBJECT *)g_api->GetCoreInterface((dword)-1);
+        g_dispatch = (VAPI_DISPATCH_OBJECT *)g_api->GetCoreInterface(0xFFFFFFFF);
         if (!g_dispatch)
             return 0;
         MapRegisterApi2D(g_api2d);
