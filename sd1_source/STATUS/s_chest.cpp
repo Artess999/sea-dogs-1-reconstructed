@@ -711,7 +711,7 @@ void CSChest::DrawInventory()
                 RECT highlight;
                 highlight.left = x;
                 highlight.top = y;
-                highlight.right = x + textWidth;
+                highlight.right = m_editInventory->m_rect.right;
                 highlight.bottom = y + textHeight;
                 BlitImageRect(m_canvasSurface, g_textureTrans, &highlight, 0);
                 BlitImageRect(m_canvasSurface, m_inventoryImage, &m_inventoryPictRect, 0);
