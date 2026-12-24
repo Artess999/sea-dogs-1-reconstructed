@@ -116,7 +116,8 @@ dword NAVIGATOR::Init(void *api)
         m_map.m_targets[i].m_highlightTimer = 0;
         memset(m_map.m_targets[i].name, 0, sizeof(m_map.m_targets[i].name));
     }
-    memset(m_map.m_mapScratch, 0, sizeof(m_map.m_mapScratch));
+    for (i = 0; i < (int)sizeof(m_map.m_mapScratch); ++i)
+        m_map.m_mapScratch[i] = 0;
     m_world.m_worldScale = 0.3125f;
     m_map.m_worldToMapScale = 0.3125f;
     m_ui.m_compassScale = 1.5f;
@@ -334,12 +335,16 @@ dword NAVIGATOR::Init(void *api)
         memcpy(names[2], g_keyRightCharge, sizeof(g_keyRightCharge));
         memset(&names[2][sizeof(g_keyRightCharge)], 0, sizeof(names[2]) - sizeof(g_keyRightCharge));
         record = m_idf.FindKey(g_chargeIndicatorSection);
+        float *chargeRight = &m_map.m_chargeIndicator[0].right;
+        char *name = names[0];
         for (i = 0; i < 3; ++i)
         {
-            const char *text = m_idf.GetField(record, names[i]);
+            RECT_F *rect = CONTAINING_RECORD(chargeRight, RECT_F, right);
+            const char *text = m_idf.GetField(record, name);
             if (text)
-                sscanf(text, g_formatFourFloatsComma, &m_map.m_chargeIndicator[i].left, &m_map.m_chargeIndicator[i].top,
-                       &m_map.m_chargeIndicator[i].right, &m_map.m_chargeIndicator[i].bottom);
+                sscanf(text, g_formatFourFloatsComma, &rect->left, &rect->top, &rect->right, &rect->bottom);
+            name += sizeof(names[0]);
+            chargeRight += sizeof(RECT_F) / sizeof(float);
         }
     }
     memset(m_map.m_ammoText, 0, 0x200);

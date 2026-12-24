@@ -8,6 +8,28 @@ Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 - `datacmp` 363 variables / 0 issues, `verexp` empty
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
 
+## `NAVIGATOR::Init` closure (2026-12-24)
+
+`NAVIGATOR::Init` (`0x10001ad0`) is **100.00%** (0 diff hunks). The two remaining
+differences recorded in the thirtieth pass were source-form differences, not
+compiler ties:
+
+1. `m_map.m_mapScratch` is zero-filled by the reference's manual byte loop
+   (`for (i = 0; i < (int)sizeof(m_map.m_mapScratch); ++i) m_map.m_mapScratch[i] = 0;`),
+   which VC6 recognizes as a block fill and lowers to `lea edi` before
+   `mov ecx, 0x1000; rep stosd`; the `memset` form emitted the count load before
+   the address.
+2. The charge-indicator loop walks an explicit `float *chargeRight` over the
+   `.right` fields and a `char *name` over the `names` rows, recovering each
+   entry with `CONTAINING_RECORD(chargeRight, RECT_F, right)`. This emits the
+   reference `lea esi` (charge indicator) before `lea edi` (names) and keeps the
+   loop setup/update schedule identical.
+
+Module measured Accuracy **84.81%**, Progress **84.81%**, Implemented
+**100.00% (97/97)**, `.text` accepted/analysis parity `0x12290`, `datacmp`
+363 variables / 0 issues, `verexp` empty, 6/6 vtables 100%, annotation lint and
+`ref_inventory --check-catalogue` clean.
+
 ## `NAVIGATOR::ReduceMip` 76.84% -> 90.91% (functional address fix + isolated loop-opt setting)
 
 The reference body scales the block pointer by `edx*2` where `edx = i + j`
