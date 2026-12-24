@@ -43,8 +43,8 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x155fa bytes on both sides` |
-| reccmp Accuracy | **94.87%** |
-| reccmp Progress | **94.87%** |
+| reccmp Accuracy | **95.07%** |
+| reccmp Progress | **95.07%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
 | perfect function rows | 168 of 196 |
@@ -118,8 +118,8 @@ pragma changes no codegen. None is an error or a functional divergence.
   arithmetic (`height`, `range`, `page`, scroll range), matching the reference
   x87 dword operations. **82.93%** (pass 2: 73.05%).
 - `RansackCreateTextBox`: corrected `offset` and position arithmetic from
-  double to float, matching the reference dword x87 sequence. **60.50%**
-  (pass 2: 56.00%).
+  double to float, matching the reference dword x87 sequence. The row later
+  closed to **99.50%** (see the final section).
 - `RANSACK_GAME_SHIP` gained the missing `unk_1C4` field, fixing the 4-byte
   shift for `m_stats`, `m_block7C4`, `m_block7EC`, `m_1C8`, and `m_prizeShip`;
   this fixed `RansackShipExchange::Show` and improved swap/notify code.
@@ -276,8 +276,8 @@ slots. Largest remaining causes:
   present; stack-frame/local layout differs.
 - `RansackWindowButtonNotify` 60.00%: switch/dispatch layout and callee-saved
   register assignment residues.
-- `RansackCreateTextBox` 60.50%: float arithmetic now matches; remaining diff
-  is argument/temporary register order and stack local scheduling.
+- `RansackCreateTextBox` 99.50%: last residue is one VC6 `lea` SIB base/index
+  encoding swap (`[ebx+ecx+1]` vs `[ecx+ebx+1]`); see the final section.
 - `RANSACK_UI_MANAGER::UiDispatch` 73.17% (effective 100.00%*): the loop,
   override and switch shapes now reproduce the reference control flow; the
   remaining raw diff is only VC6 callee-saved register coloring (index/pointer
@@ -320,7 +320,7 @@ slots. Largest remaining causes:
 | 59.91% | 0x1000bdb0 | RansackPath::ResolveApp |
 | 60.00% | 0x10001ef0 | RansackWindowButtonNotify |
 | 60.14% | 0x10009610 | RansackTransfer::UpdateRow |
-| 60.50% | 0x100049e0 | RansackCreateTextBox |
+| 99.50% | 0x100049e0 | RansackCreateTextBox |
 | 73.17% | 0x1000ef50 | RANSACK_UI_MANAGER::UiDispatch |
 | 91.67% | 0x1000e160 | RansackBlitBackground |
 | 94.12% | 0x10007800 | RansackShipExchange::SwapShips |
@@ -2080,3 +2080,52 @@ effective 100.00% rows), datacmp 710 variables / 0 issues, vtables 10/10 100%,
 `verexp` empty, annotation lint clean, blindspots `gap-unexplained 0` / blind 0 /
 0 Ghidra-only, structure audit 0 strong; `method_queue.py refresh` drops the
 row from the queue.
+
+## RansackCreateTextBox functional identity and SIB residue (2026-12-24)
+
+REA IDA at `0x100049E0` (660 bytes) and Ghidra at the same address confirm
+the reconstruction is functionally identical: parse `%d,%d,%d,%d` from the
+path key into `selector,xCoord,yCoord,bottomCoord`, fetch the scroll
+up/down sprite rects, choose the horizontal offset (`-0.6f` for selector -2,
+`rectA.right + 0.6f` otherwise), scale `xCoord/yCoord/bottomCoord` into
+`xPos/yPos/bottom`, derive `top = yPos + 1 + rectA.bottom` and
+`height = bottom - top`, fill the `UI_EDITBOX_LAYOUT` fields and box rect,
+create the edit box with page size 10, offset the copied scroll rects and
+attach the edit-box buttons, then fetch the three decor sprite rects for
+selector -1 / three alternate rects for selector -2 and fill the background
+rect for selector >= 0. The row is now **99.50%** (was 60.50%).
+
+The matching source shape came from the reference frame and schedule: call
+`sscanf(g_ransackPath->GetKey(app, key), ...)` inline (no `text` local),
+declare `float offset` after the two `GetSpriteRect` calls, interleave the
+layout stores with the x87 coordinate conversions in the reference order, and
+use `box.bottom = top + layout->height`. The four decor descriptor offsets
+differed because the three decor RECTs were function-scope locals reused
+across both branches; declaring three block-local RECTs inside each `if`
+reproduces the reference's three shared 0x60/0x70/0x80 descriptor slots and
+removes all four offset diffs.
+
+Remaining residue: one instruction in 200, `top = yPos + 1 + rectA.bottom`,
+at `0x10004AC3`: reference `lea ecx, [ebx + ecx + 1]`, ours
+`lea ecx, [ecx + ebx + 1]`. The operands, registers (`ebx = yPos`,
+`ecx = rectA.bottom`, destination `ecx`), displacement and semantics are
+identical; only the SIB base/index encoding order is swapped. Source-shape
+probes (all operand/parenthesis orders, split assignments/`top++`,
+`layout->top` assignment chains, casts, unsigned/short types, local/struct/
+declaration/name/ordering variants) do not change the VC6 `/Og` operand-order
+tie. The clean source is retained with this compiler tie-break residue.
+
+Naming recheck: the canonical decorated symbol
+`?RansackCreateTextBox@@YIHPBD0PAXPAVRansack2D@@H1HH@Z` confirms the
+signature. No reference RANSACK DLL ASCII or UTF-16 string contains
+`RansackCreateTextBox`, the local names or `decor`; semantic names are
+retained.
+
+Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` and
+`build_debug_vc6.py --target RANSACK --skip-build` report `.text 0x155fa bytes
+on both sides`; reccmp reports RansackCreateTextBox 99.50% with one `lea`
+operand-order difference, Accuracy **95.07%**, Progress **95.07%**,
+Implemented **196 / 196**, exact function rows **168 / 196** (174 effective
+100.00% rows), datacmp 710 variables / 0 issues, vtables 10/10 100%, `verexp`
+empty; `method_queue.py refresh` drops the row as effective 100.00% with the
+single SIB encoding residue documented above.

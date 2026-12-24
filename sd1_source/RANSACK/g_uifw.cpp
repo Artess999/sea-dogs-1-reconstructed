@@ -848,47 +848,41 @@ int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surf
     int yPos;
     int bottom;
     int top;
-    float offset;
     RECT rectA;
     RECT rectB;
     RECT box;
     RECT rc1;
     RECT rc2;
-    RECT decorRectA;
-    RECT decorRectB;
-    RECT decorRectC;
-    const char *text;
     RansackEditBox *edit;
     UI_EDITBOX_LAYOUT *layout;
 
     layout = reinterpret_cast<UI_EDITBOX_LAYOUT *>(desc);
-    text = g_ransackPath->GetKey(app, key);
-    sscanf(text, g_strFormatInt4_2, &selector, &xCoord, &yCoord, &bottomCoord);
+    sscanf(g_ransackPath->GetKey(app, key), g_strFormatInt4_2, &selector, &xCoord, &yCoord, &bottomCoord);
     g_api2d->GetSpriteRect(g_scrollUpNormal, &rectA);
     g_api2d->GetSpriteRect(g_scrollDownNormal, &rectB);
 
+    float offset;
     if (selector == -2)
         offset = -0.6f;
     else
         offset = rectA.right + 0.6f;
 
     xPos = (int)(xCoord * g_uiScaleX - offset);
-    yPos = (int)(yCoord * g_uiScaleY);
-    bottom = (int)(bottomCoord * g_uiScaleY - 0.6f - rectB.bottom);
-    top = yPos + rectA.bottom + 1;
-
     layout->xPos = xPos;
+    yPos = (int)(yCoord * g_uiScaleY);
     layout->xPos2 = xPos;
     layout->yPos = yPos;
+    bottom = (int)(bottomCoord * g_uiScaleY - 0.6f - rectB.bottom);
     layout->bottom = bottom;
     layout->xPos3 = xPos;
+    top = yPos + 1 + rectA.bottom;
     layout->top = top;
     layout->height = bottom - top;
 
     box.left = xPos;
     box.top = top;
     box.right = xPos + rectA.right;
-    box.bottom = bottom;
+    box.bottom = top + layout->height;
 
     edit = r2d->CreateEditBox(id, &box, 10, callback, owner);
 
@@ -900,15 +894,17 @@ int __fastcall RansackCreateTextBox(const char *app, const char *key, void *surf
 
     if (selector == -1)
     {
-        g_api2d->GetSpriteRect(g_decorImageUp, &decorRectA);
-        g_api2d->GetSpriteRect(g_decorImageDown, &decorRectB);
-        g_api2d->GetSpriteRect(g_decorImageVLine, &decorRectC);
+        RECT upRect, downRect, vlineRect;
+        g_api2d->GetSpriteRect(g_decorImageUp, &upRect);
+        g_api2d->GetSpriteRect(g_decorImageDown, &downRect);
+        g_api2d->GetSpriteRect(g_decorImageVLine, &vlineRect);
     }
     if (selector == -2)
     {
-        g_api2d->GetSpriteRect(g_decorImageUp2, &decorRectC);
-        g_api2d->GetSpriteRect(g_decorImageDown2, &decorRectB);
-        g_api2d->GetSpriteRect(g_decorImageVLine2, &decorRectA);
+        RECT upRect, downRect, vlineRect;
+        g_api2d->GetSpriteRect(g_decorImageUp2, &upRect);
+        g_api2d->GetSpriteRect(g_decorImageDown2, &downRect);
+        g_api2d->GetSpriteRect(g_decorImageVLine2, &vlineRect);
     }
     if (selector >= 0)
     {
