@@ -58,6 +58,23 @@ const char *__fastcall TWN_FindToken(const char *text, const char *token)
     return search;
 }
 
+static __inline const char *SplitPathToken(const char *s, char *out, const char *delim)
+{
+    if (!s || !out || !delim)
+        return 0;
+    char *dst = out;
+    int length = (int)strlen(s);
+    while (length--)
+    {
+        char delimiter = *delim;
+        if (*s == delimiter)
+            break;
+        *dst++ = *s++;
+    }
+    *dst = 0;
+    return length > 0 ? s + 1 : s;
+}
+
 TWN_PATH::~TWN_PATH()
 {
 }
@@ -170,52 +187,29 @@ void TWN_PATH::ResolveText(char *source)
 const char *TWN_PATH::ResolveApp(const char *app, char *source)
 {
     char returned[1024];
-    char expanded[1024];
     char destination[1024];
+    char expanded[1024];
     char keyName[1024];
     memset(destination, 0, sizeof(destination));
     const char *segment = source;
     const char *p = TWN_FindToken(source, g_appOpenMarker);
-    const char *result = p;
-    const char *next = 0;
-    if (p)
+    if (!p)
+        return 0;
+    do
     {
-        while (1)
+        strncat(destination, segment, (size_t)(p - segment - 1));
+        const char *next = SplitPathToken(p, keyName, &g_appDelimiter);
+        segment = next;
+        GetPrivateProfileStringA(app, keyName, g_readKeyDefault, returned, 0x400, m_dir);
+        ResolveTemplate(returned);
+        ResolveApp(app, returned);
+        unsigned int out = 0;
+        expanded[0] = 0;
+        if (returned)
         {
-            strncat(destination, segment, (size_t)(p - segment - 1));
-            const char *keyPos = p;
-            if (p)
-            {
-                int len = (int)strlen(p) + 1;
-                char *dst = keyName;
-                int remaining = len - 2;
-                if (len != 1)
-                {
-                    char delim = g_appDelimiter;
-                    do
-                    {
-                        if (*keyPos == delim)
-                            break;
-                        *dst++ = *keyPos++;
-                    } while (remaining--);
-                }
-                *dst = 0;
-                if (remaining > 0)
-                    ++keyPos;
-                next = keyPos;
-            }
-            else
-            {
-                next = 0;
-            }
-            GetPrivateProfileStringA(app, keyName, g_readKeyDefault, returned, 0x400, m_dir);
-            ResolveTemplate(returned);
-            ResolveApp(app, returned);
-            expanded[0] = 0;
-            unsigned int out = 0;
+            unsigned int in = 0;
             if (strlen(returned) + 1 != 0)
             {
-                unsigned int in = 0;
                 do
                 {
                     char c = returned[in];
@@ -230,21 +224,16 @@ const char *TWN_PATH::ResolveApp(const char *app, char *source)
                     }
                     expanded[out] = 0;
                     ++in;
-                } while (in <= strlen(returned));
+                } while (in < strlen(returned) + 1);
             }
             strcpy(returned, expanded);
-            strcat(destination, returned);
-            p = TWN_FindToken(next, g_appCloseMarker);
-            if (!p)
-                break;
-            segment = next;
         }
-        if (next)
-            strcat(destination, next);
-        result = (const char *)(strlen(destination) + 1);
-        memcpy(source, destination, (size_t)result);
-    }
-    return result;
+        strcat(destination, returned);
+        p = TWN_FindToken(next, g_appCloseMarker);
+    } while (p);
+    if (segment)
+        strcat(destination, segment);
+    strcpy(source, destination);
 }
 
 // 0x1000eee0

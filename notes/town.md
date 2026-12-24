@@ -1428,3 +1428,35 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `void __thiscall TWN_SHIPYARD::Show()`; no reference TOWN DLL string
   mentions `Show`, `islandPath`, `GetRigPercent`, or the local buffer names,
   so the semantic names are retained.
+
+## `TWN_PATH::ResolveApp` reconstruction (2026-12-24)
+
+- REA IDA `0x1000EC70` (624 bytes) and `0x1000EAC0` confirm the shared
+  `#`/`@` token expansion path: inline `TWN_SplitToken`-equivalent checks and
+  `remaining--` loop, `GetPrivateProfileStringA` read, recursive
+  `ResolveTemplate`/`ResolveApp` calls, the `ReadKey`/`GetKey` `$` language
+  expansion loop (`unsigned int out = 0; expanded[0] = 0; if (returned) {
+  unsigned int in = 0; ... }`), tail `strcat(destination, segment)` and
+  inlined `strcpy(source, destination)`.
+- Added a file-local inline `SplitPathToken` with the exact `TWN_SplitToken`
+  body (`if (!s || !out || !delim) return 0`, `remaining--` loop, ternary
+  `s + 1 : s`) and rewrote `ResolveApp` to the reference control flow: early
+  `if (!p) return 0;`, `do { ... } while (p);`, helper result in `next`,
+  `segment = next` before the profile read, same failure-return behavior as
+  `ResolveTemplate` (`strcpy` tail), and the reference `in < strlen(returned)
+  + 1` loop condition. This removes the manual split code, the `memcpy`
+  `result` pair and the `<=`-condition residue.
+- `TWN_PATH::ResolveApp` rose from **60.81% to 82.85%**; re-measured TOWN
+  Accuracy/Progress **92.82% / 92.82%**, Implemented 210/210, perfect function
+  rows 171/210. Remaining residue is a VC6 register-coloring tie-break: the
+  reference keeps `this` in `ebx` and spills `next`/`segment` to the two
+  scalar slots, while our build spills `this` and keeps `next` in `ebx` (the
+  helper, expansion loop, tail copy and all branches/calls are instruction-
+  identical otherwise). Source-shape variants tested against the real
+  compiler (helper declaration forms, pointer scopes/declarations, name-hash
+  renames, loop forms, aliases, register keyword and early-return layouts)
+  all canonicalize to the same spill choice.
+- Naming recheck: decorated symbol `?ResolveApp@TWN_PATH@@QAEPBDPBDPAD@Z`
+  confirms `const char *__thiscall TWN_PATH::ResolveApp(const char *, char *)`;
+  no reference TOWN DLL string mentions `ResolveApp`, `segment`, `next`,
+  `SplitPathToken` or the local buffer names, so the semantic names are kept.
