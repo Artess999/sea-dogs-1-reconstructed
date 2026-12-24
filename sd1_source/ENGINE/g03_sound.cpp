@@ -967,17 +967,16 @@ int CSOUND::IsSoundPlaying(const char *name)
     int idx = 0;
     if (m_soundCount <= 0)
         return 0;
-    for (;;)
+    while (idx < m_soundCount)
     {
-        G03_SOUND_ENTRY *entry = &m_sounds[idx];
-        if (_strcmpi(entry->m_name, name) == 0)
+        if (_strcmpi(m_sounds[idx].m_name, name) == 0)
         {
             for (int sub = 0; sub < 16; ++sub)
             {
-                IDirectSoundBuffer *buf = entry->m_buffers[sub];
+                IDirectSoundBuffer *buf = m_sounds[idx].m_buffers[sub];
                 if (buf)
                 {
-                    DWORD status = 0;
+                    DWORD status;
                     buf->GetStatus(&status);
                     if (status & DSBSTATUS_PLAYING)
                         return 1;
@@ -986,13 +985,12 @@ int CSOUND::IsSoundPlaying(const char *name)
         }
         else
         {
-            if (entry->m_variantCount > 1)
-                idx += entry->m_variantCount - 1;
+            if (m_sounds[idx].m_variantCount > 1)
+                idx += m_sounds[idx].m_variantCount - 1;
         }
         ++idx;
-        if (idx >= m_soundCount)
-            return 0;
     }
+    return 0;
 }
 
 // 0x424A50
