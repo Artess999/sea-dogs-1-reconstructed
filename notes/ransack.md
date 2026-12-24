@@ -42,12 +42,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1562a bytes on both sides` |
-| reccmp Accuracy | **91.63%** |
-| reccmp Progress | **91.63%** |
+| `build_debug_vc6.py` `.text` parity | `0x1560a bytes on both sides` |
+| reccmp Accuracy | **92.42%** |
+| reccmp Progress | **92.42%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 151 of 196 |
+| perfect function rows | 158 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **710 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -72,7 +72,10 @@ and documented), `f_font.cpp(400) C4806` (mirrors reference's
 `((flags2 & 1) == 0) | 4` DrawText flag expression), and `k_select.cpp(17) C4715`
 (`RansackTransfer::SelectItem` has an early return of `m_selectionLocked` and
 the unlocked path falls through to the `SetText` call result, matching the
-reference's single epilogue). None is an error or a functional divergence.
+reference's single epilogue). `RansackWindowEditNotify` has no explicit return
+and is wrapped in `#pragma warning(push/disable 4716/pop)` so VC6 reproduces the
+reference EAX-leftover epilogue while keeping its `int` decorated symbol; the
+pragma changes no codegen. None is an error or a functional divergence.
 
 ## Pass 3 changes (rebuilt source shapes and cleanup)
 
@@ -307,7 +310,7 @@ slots. Largest remaining causes:
   residues; none is an unimplemented body or missing call.
 
 <details>
-<summary>All 45 rows below 100% matching (current report)</summary>
+<summary>All 38 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -344,16 +347,9 @@ slots. Largest remaining causes:
 | 66.77% | 0x1000d840 | RansackDrawText |
 | 67.32% | 0x1000a660 | RansackTransferShopDescNotify |
 | 68.16% | 0x1000b640 | RansackTextPanel::HandleKey |
-| 69.57% | 0x1000a8c0 | RansackControl::RansackControl |
 | 69.57% | 0x1000c550 | RansackPath::GetIntList |
-| 69.57% | 0x1000d330 | RansackFont::ClipBlit |
-| 69.78% | 0x1000d5e0 | RansackFont::GetFont |
-| 70.27% | 0x1000d470 | RansackFont::RansackFont |
-| 71.04% | 0x1000c250 | RansackPath::GetKeyInto |
 | 91.67% | 0x1000e160 | RansackBlitBackground |
 | 97.50% | 0x10002dd0 | RansackEntity::Realize |
-| 98.04% | 0x1000a520 | RansackTransferShipDescNotify |
-| 98.10% | 0x10002010 | RansackWindowEditNotify |
 | 99.27% | 0x1000c3b0 | RansackPath::GetRectKey |
 | 99.69% | 0x100031e0 | RansackParseFormat |
 </details>
@@ -395,39 +391,26 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `RansackTransferEditNotify (0x1000a3d0) is 100.00% similar to the original`,
 Accuracy **88.89%**, Progress **88.89%**, Implemented **196 / 196**.
 
-## RansackWindowEditNotify functional identity and naming recheck (2026-12-22)
+## RansackWindowEditNotify closure and naming recheck (2026-12-24)
 
 REA IDA at `0x10002010` (330 bytes) and the reconstructed source are
 functionally identical: mark `win->m_redraw = 1`, blit the edit panel rect from
 the window background, measure the `"ABCD"` line height, compute the vertically
 centred offset, and draw each visible line from `m_topLine` through
 `m_topLine + m_visibleLines` with `strncpy`/termination and the `"%s"` format.
-The loop returns the `yOffset` value only when the initial visible-range test
-fails; after any iteration it returns `m_topLine + m_visibleLines`. The row is
-now **98.10%** (was 86.67%).
+EAX is left untouched at the shared epilogue: the initial visible-range skip
+returns `yOffset`, and the loop path returns `m_topLine + m_visibleLines` from
+the loop-condition add. The row is now **100.00%** (was 98.10%).
 
-The row reached 98.10% by matching the reference source shape:
-
-- `lineHeight` is left uninitialized before `RansackMeasureText`; the call
-  writes through `outHeight`, and the reference has no zero store.
-- The `yOffset` subtraction reloads `edit->m_rect.top` directly instead of
-  using the `top` local; `top` stays spilled at `[esp+0x14]` for the per-line
-  `y` coordinate (`lineHeight` at `[esp+0x10]`, `yOffset` at `[esp+0xc]`).
-- The loop is the sibling `if` + `do`/`while` shape with `++lineIndex` before
-  `result = m_topLine + m_visibleLines`, matching the reference tail's
-  `loads, inc edi, add` sequence and epilogue.
-
-Remaining residue (compiler tie-break only): the reference emits
-`mov edx,[esi+0x10]` before `mov eax,[esp+0x10]; imul eax,[esi+0x1980]` and
-then `sub ecx,edx`; our compiler emits the same arithmetic but loads the field
-after `sub ecx,eax` into `eax` and does `sub ecx,eax`. All other 103 of 105
-instructions match. Source-shape permutations of the expression, declaration
-order, loop/result form, pointer aliases, and compiler optimisation flags were
-tested; no clean source shape produced the reference register choice without
-adding instructions (`return edit->m_topLine + edit->m_visibleLines;` flips the
-register choice but adds a 3-instruction tail recomputation absent from the
-reference). The reference `TOWN.dll` sibling `TWN_WindowEditNotify` has the
-identical `yOffset` instruction sequence (including the early `mov edx` load).
+The last diff was the `yOffset` register/schedule tie: the reference loads
+`edit->m_rect.top` into EDX before `imul eax,[esi+0x1980]`; our result-local or
+early-`return yOffset` shapes made c2 load it into EAX after the subtract. The
+reference codegen matches the `TOWN.dll` sibling `TWN_WindowEditNotify` body
+shape exactly: uninitialized `lineHeight`, direct `edit->m_rect.top` reload, and
+a `for` loop with no explicit return. Because the canonical symbol returns
+`int`, the function body is wrapped in `#pragma warning(push/disable 4716/pop)`
+to suppress VC6's error for the missing return without changing codegen; all
+instructions now match.
 
 Naming recheck: the canonical decorated symbol
 `?RansackWindowEditNotify@@YIHPAVRansackTextPanel@@PAVRansackWindow@@@Z`
@@ -436,10 +419,11 @@ DLL string contains `RansackWindowEditNotify` or its parameter names; `edit`
 and `win` are semantic names matching the sibling callbacks.
 
 Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
-`.text 0x1563a bytes on both sides`; reccmp reports
-`RansackWindowEditNotify (0x10002010) is 98.10% similar to the original`,
-Accuracy **88.94%**, Progress **88.94%**, Implemented **196 / 196**, datacmp
-0 issues.
+`.text 0x1560a bytes on both sides`; reccmp reports
+`RansackWindowEditNotify (0x10002010) is 100.00% similar to the original`,
+Accuracy **92.42%**, Progress **92.42%**, Implemented **196 / 196**, 158 perfect
+function rows, datacmp 710 variables / 0 issues, vtables 10/10 100%, verexp
+empty.
 
 ## RansackCreateButton functional identity and naming recheck (2026-12-22)
 
@@ -1548,3 +1532,39 @@ A fresh `SD1_TC=rtm` rebuild reports `.text 0x1560a bytes on both sides`,
 Accuracy **92.40%**, Progress **92.40%**, Implemented **196 / 196**, datacmp
 710 variables / 0 issues, vtables 10/10 100%, `verexp` empty, and annotation
 lint clean; `method_queue.py refresh` drops the row from the queue.
+
+## RansackTransferShipDescNotify functional identity and naming recheck (2026-12-24)
+
+REA IDA at `0x1000A520` (312 bytes) and the reconstructed source are functionally
+identical: mark `transfer->m_redraw = 1`, blit the panel rect from the transfer
+background surface, save `panel->m_rect.top`, measure the `"ABCD"` line height,
+clamp the line count to the visible line count, compute the vertically centred
+offset, and draw each visible line from `m_topLine` through
+`m_topLine + m_visibleLines` with `strncpy`/termination and the `"%s"` format
+(the ship description uses left alignment `x = m_rect.left` and flags `0, 1`).
+The loop returns the `yOffset` value only when the initial visible-range test
+fails; after any iteration it returns `m_topLine + m_visibleLines`. The row is
+now **100.00%** (was 98.04%).
+
+The only remaining difference was the loop-tail load order: the reference loads
+`m_topLine` into EAX and `m_visibleLines` into EDX before `add eax, edx`, while
+our build loaded the two same-base fields swapped. Introducing the local alias
+`RansackTextPanel *edit = panel;` and addressing the panel through `edit`
+throughout (the same source shape already proven on the 100% sibling
+`RansackTransferEditNotify`) gives the alias local a distinct symbol id and
+restores the reference operand/load order, closing every instruction and the
+0x10C frame layout.
+
+Naming recheck: the canonical decorated symbol
+`?RansackTransferShipDescNotify@@YIHPAVRansackTextPanel@@PAVRansackTransfer@@@Z`
+confirms `int __fastcall (RansackTextPanel *, RansackTransfer *)`. No reference
+RANSACK DLL ASCII or UTF-16 string contains `RansackTransferShipDescNotify`,
+`RansackTextPanel` or `RansackTransfer`, so the semantic `panel`/`transfer`
+parameter names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK --skip-build`
+reports `.text 0x1560a bytes on both sides`; reccmp reports
+`RansackTransferShipDescNotify (0x1000a520) is 100.00% similar to the original`,
+Accuracy **92.42%**, Progress **92.42%**, Implemented **196 / 196**, datacmp
+710 variables / 0 issues, vtables 10/10 100%, `verexp` empty;
+`method_queue.py refresh` drops the row from the queue.

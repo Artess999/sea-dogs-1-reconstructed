@@ -99,7 +99,7 @@ exist yet, so only the reference side is measured.
 | `tacticlogic` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0xa1fe8 75/71, 0xc1c7b 1/0 |
 | `TARGET` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 53/51, 0xa1fe8 81/76, 0xc1c7b 2/0 |
 | `TOOLS_LAUNCHER` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `TOOLS_SHIPEDITOR` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 54/53, 0xa1fe8 91/86, 0xb20ff 6/7, 0xc1c7b 2/0, 0x131f62 5/3 |
+| `TOOLS_SHIPEDITOR` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 54/53, 0xa1fe8 91/86, 0xc1c7b 2/0, 0x131f62 5/3 |
 | `TOOLS_TACTIC` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 51/49, 0xa1fe8 85/75, 0xc1c7b 2/0 |
 | `Tornado` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `TOUCH` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |

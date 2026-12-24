@@ -306,6 +306,8 @@ int __fastcall RansackWindowButtonNotify(RansackButton *button, RansackWindow *w
 }
 
 // 0x10002010
+#pragma warning(push)
+#pragma warning(disable : 4716)
 int __fastcall RansackWindowEditNotify(RansackTextPanel *edit, RansackWindow *win)
 {
     win->m_redraw = 1;
@@ -314,29 +316,23 @@ int __fastcall RansackWindowEditNotify(RansackTextPanel *edit, RansackWindow *wi
     int lineHeight;
     RansackMeasureText(g_ransackFont, edit->m_fontName, edit->m_fontSize, 1, g_strABCD, 0, &lineHeight);
     int yOffset = (int)((edit->m_rect.bottom - edit->m_lineCount * lineHeight - edit->m_rect.top) * 0.5f);
-    int result = yOffset;
-    int lineIndex = edit->m_topLine;
-    if (lineIndex < edit->m_topLine + edit->m_visibleLines)
+    for (int lineIndex = edit->m_topLine; lineIndex < edit->m_topLine + edit->m_visibleLines; ++lineIndex)
     {
-        do
+        if (lineIndex < edit->m_lineCount)
         {
-            if (lineIndex < edit->m_lineCount)
-            {
-                TEXT_LINE *line = &edit->m_lines[lineIndex];
-                char text[256];
-                strncpy(text, line->start, line->count);
-                text[line->count] = 0;
-                int x = (int)((edit->m_rect.left + edit->m_rect.right) * 0.5f);
-                int y = top + yOffset + lineHeight * (lineIndex - edit->m_topLine);
-                RansackDrawText(g_ransackFont, edit->m_fontName, edit->m_fontSize, win->m_screenSurface, x, y, 1, 1,
-                                edit->m_color, g_strFormatStr, text);
-            }
-            ++lineIndex;
-            result = edit->m_topLine + edit->m_visibleLines;
-        } while (lineIndex < result);
+            TEXT_LINE *line = &edit->m_lines[lineIndex];
+            char text[256];
+            strncpy(text, line->start, line->count);
+            text[line->count] = 0;
+            int x = (int)((edit->m_rect.left + edit->m_rect.right) * 0.5f);
+            int y = top + yOffset + lineHeight * (lineIndex - edit->m_topLine);
+            RansackDrawText(g_ransackFont, edit->m_fontName, edit->m_fontSize, win->m_screenSurface, x, y, 1, 1,
+                            edit->m_color, g_strFormatStr, text);
+        }
     }
-    return result;
 }
+
+#pragma warning(pop)
 
 // 0x100021C0
 int RANSACK_FLEET_OVERLAY::AddShip(void *shipPtr)
