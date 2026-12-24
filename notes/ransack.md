@@ -222,7 +222,7 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-166 rows are perfect; the remaining 30 rows below 100% raw matching are listed
+167 rows are perfect; the remaining 29 rows below 100% raw matching are listed
 below (sorted worst first; `RansackTransferShopDescNotify` and
 `RansackPath::GetRectKey` are effective 100.00%*).
 No row is missing a body; checked differences are block layout, register
@@ -268,9 +268,9 @@ slots. Largest remaining causes:
 - `RansackPath::ResolveTemplate` 58.06% / `ResolveApp` 59.91%: token expansion
   and recursive app substitution are implemented; loop/register shapes around
   the local 4 KiB buffers differ (and `ResolveApp` uses the global `@` string).
-- `RANSACK_FLEET_OVERLAY::AddShip` 58.91% / `RemoveSlot` 62.07%: pointer-loop
-  variants were tested and reverted (they scored lower); current indexed loops
-  keep the reference behavior but the compiler hoists the first array element.
+- `RANSACK_FLEET_OVERLAY::AddShip` 58.91%: pointer-loop variants were tested and
+  reverted (they scored lower); the current indexed loop keeps the reference
+  behavior but the compiler hoists the first array element.
 - `RansackTransfer::UpdateRow` 60.14%: row update and text measure/blit calls
   present; stack-frame/local layout differs.
 - `RansackWindowButtonNotify` 60.00%: switch/dispatch layout and callee-saved
@@ -296,7 +296,7 @@ slots. Largest remaining causes:
   residue.
 
 <details>
-<summary>All 30 rows below 100% matching (current report)</summary>
+<summary>All 29 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -322,7 +322,6 @@ slots. Largest remaining causes:
 | 60.50% | 0x100049e0 | RansackCreateTextBox |
 | 61.59% | 0x100093e0 | RansackTransfer::Render |
 | 61.99% | 0x1000ef50 | RANSACK_UI_MANAGER::UiDispatch |
-| 62.07% | 0x10002280 | RANSACK_FLEET_OVERLAY::RemoveSlot |
 | 91.67% | 0x1000e160 | RansackBlitBackground |
 | 94.12% | 0x10007800 | RansackShipExchange::SwapShips |
 | 97.50% | 0x10002dd0 | RansackEntity::Realize |
@@ -1953,3 +1952,48 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `RANSACK_UI_MANAGER::RANSACK_UI_MANAGER (0x1000ebd0) is 100.00% similar to
 the original`, Accuracy **94.29%**, Progress **94.29%**, Implemented
 **196 / 196**, perfect function rows **166 / 196**.
+
+## RANSACK_FLEET_OVERLAY::RemoveSlot functional identity and naming recheck (2026-12-24)
+
+REA IDA at `0x10002280` (74 bytes) and the reconstructed source are functionally
+identical: reject a null ship pointer with `3`; scan `m_reserve[0..5]` for the
+matching ship pointer, returning `-1` when the scan is exhausted; retain the
+reference's dead `slot < 0` check; clear the matched slot and return `0`. The
+row is now **100.00%** (was 62.07%).
+
+The remaining difference was the loop shape. Writing the scan as
+`while (m_reserve[slot] != ship)` let VC6 rotate the loop and hoist the first
+array element into `EDI`, adding a `push/pop edi` pair and loading the element
+instead of comparing memory directly. The reference shape is an unconditional
+loop with the match test as an early `break`:
+
+```cpp
+int slot = 0;
+while (true)
+{
+    if (m_reserve[slot] == ship)
+        break;
+    if (++slot >= 6)
+        return -1;
+}
+```
+
+This reproduces the reference prologue (`push esi` only), the
+`lea edx,[ecx+0xa40]` / `cmp [edx],esi` scan loop with `inc eax; add edx,4;
+cmp eax,6; jl`, the `or eax,-1` exhaustion return, and the `test eax,eax`
+found-path check.
+
+Naming recheck: the canonical decorated symbol
+`?RemoveSlot@RANSACK_FLEET_OVERLAY@@QAEHPAX@Z` confirms
+`int __thiscall RANSACK_FLEET_OVERLAY::RemoveSlot(void *)`. No reference
+RANSACK DLL ASCII or UTF-16 string contains `RemoveSlot`,
+`RANSACK_FLEET_OVERLAY`, `shipPtr` or `m_reserve`, so the semantic parameter
+name is retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK --skip-build`
+reports `.text 0x1560a bytes on both sides`; reccmp reports
+`RANSACK_FLEET_OVERLAY::RemoveSlot (0x10002280) is 100.00% similar to the
+original`, Accuracy **94.48%**, Progress **94.48%**, Implemented **196 / 196**,
+perfect function rows **167 / 196**, datacmp 710 variables / 0 issues, vtables
+10/10 100%, `verexp` empty; `method_queue.py refresh` drops the row from the
+queue.

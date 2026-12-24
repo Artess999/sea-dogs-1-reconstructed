@@ -381,8 +381,10 @@ int RANSACK_FLEET_OVERLAY::RemoveSlot(void *shipPtr)
     if (!ship)
         return 3;
     int slot = 0;
-    while (m_reserve[slot] != ship)
+    while (true)
     {
+        if (m_reserve[slot] == ship)
+            break;
         if (++slot >= 6)
             return -1;
     }
