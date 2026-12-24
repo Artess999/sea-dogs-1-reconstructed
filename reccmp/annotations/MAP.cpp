@@ -189,7 +189,7 @@ float g_unk_1bb1c = 0.100000001f;
 // GLOBAL: MAP 0x1001BB20
 double g_unk_1bb20 = 1.2;
 // GLOBAL: MAP 0x1001BB28
-float g_unk_1bb28 = 22.0f;
+float g_editBoxScrollWidth = 22.0f;
 // GLOBAL: MAP 0x1001BBAC
 float g_unk_1bbac = 40.0f;
 // GLOBAL: MAP 0x1001BBB0

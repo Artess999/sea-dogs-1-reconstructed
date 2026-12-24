@@ -159,7 +159,7 @@ float g_uiBaseScaleX = 0.00124999997f;
 // ref 0x1001bb1c
 float g_unk_1bb1c = 0.100000001f;
 // ref 0x1001bb28
-float g_unk_1bb28 = 22.0f;
+float g_editBoxScrollWidth = 22.0f;
 // ref 0x1001bbac
 float g_unk_1bbac = 40.0f;
 // ref 0x1001bbb0

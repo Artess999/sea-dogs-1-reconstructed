@@ -79,7 +79,7 @@ extern float g_uiBaseScaleY;
 extern float g_uiBaseScaleX;
 extern float g_unk_1bb1c;
 extern double g_unk_1bb20;
-extern float g_unk_1bb28;
+extern float g_editBoxScrollWidth;
 extern float g_unk_1bbac;
 extern float g_screenBaseHeight;
 extern float g_screenRoundBias;

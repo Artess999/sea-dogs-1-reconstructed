@@ -6,7 +6,7 @@ REA IDA at `0x1000B700` (`0x1000B700..0x1000B930`, 563 bytes) confirms the
 complete body: initialise only the first parsed value to -1, read the layout
 string through `g_path->GetKey(app, key)` inline inside the `sscanf` call, scale
 the eight `%d` fields with `g_uiScaleX`/`g_uiScaleY` (x fields subtract the
-`g_unk_1bb28` 22.0 constant) into `MAP_EDITBOX_LAYOUT` at `+0x04..+0x18`,
+`g_editBoxScrollWidth` 22.0 constant) into `MAP_EDITBOX_LAYOUT` at `+0x04..+0x18`,
 `+0x4C`, build the edit box RECT from x3/y3/height, call
 `MAP_2D::CreateEditBox`, fetch/offset the scroll-up and scroll-down sprite
 rects and call `AttachEditBoxButtons`, optionally fetch three unused sprite
@@ -17,7 +17,7 @@ under `/Og` pack_frame_locals the 32-byte array was a single large slot
 allocated at the top of the frame, whereas eight 4-byte locals sort after the
 six 16-byte RECT slots and land in the reference bottom `-0x80..-0x64` block,
 reproducing the exact `-0x80..-0x10` frame layout. The source calls
-`sscanf` with `g_path->GetKey(app, key)` directly, uses `g_unk_1bb28` instead of
+`sscanf` with `g_path->GetKey(app, key)` directly, uses `g_editBoxScrollWidth` instead of
 the literal `22.0f`, and uses `layout->x3`/`layout->y3`/`layout->height` for the
 box RECT. `MAP_EDITBOX_LAYOUT::height` was moved from `+0x50` to the reference
 `+0x4C` (`unk_1C[12]`, height, `unk_50` keeps the struct size and the

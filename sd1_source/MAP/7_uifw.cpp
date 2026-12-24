@@ -578,11 +578,11 @@ CScrollBar *__fastcall MapCreateTextBox(const char *app, const char *key, int su
     sscanf(g_path->GetKey(app, key), g_textBoxLayoutFormat, &type, &x1, &y1, &x2, &y2, &x3, &y3, &height);
 
     MAP_EDITBOX_LAYOUT *layout = (MAP_EDITBOX_LAYOUT *)desc;
-    layout->x1 = (int)(x1 * g_uiScaleX - g_unk_1bb28);
+    layout->x1 = (int)(x1 * g_uiScaleX - g_editBoxScrollWidth);
     layout->y1 = (int)(y1 * g_uiScaleY);
-    layout->x2 = (int)(x2 * g_uiScaleX - g_unk_1bb28);
+    layout->x2 = (int)(x2 * g_uiScaleX - g_editBoxScrollWidth);
     layout->y2 = (int)(y2 * g_uiScaleY);
-    layout->x3 = (int)(x3 * g_uiScaleX - g_unk_1bb28);
+    layout->x3 = (int)(x3 * g_uiScaleX - g_editBoxScrollWidth);
     layout->y3 = (int)(y3 * g_uiScaleY);
     layout->height = (int)(height * g_uiScaleY);
 
