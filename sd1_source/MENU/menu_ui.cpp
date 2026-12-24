@@ -398,17 +398,14 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
     const char *xToken = 0;
     const char *yToken = 0;
     int scaleFlag = 1;
-    int red;
-    int green;
-    int blue;
+    int finalX;
+    int finalY;
     int dxValue;
     int dyValue;
     int rawX;
     int rawY;
     int width;
     int height;
-    int finalX;
-    int finalY;
     const char *layout;
     const char *found;
     const char *rest;
@@ -502,6 +499,9 @@ int __fastcall ParseTextFormat(const char *lpAppName, const char *lpKeyName, int
     found = FindLayoutToken(layout, g_strRgb_3);
     if (found)
     {
+        int red;
+        int green;
+        int blue;
         sscanf(found, g_strFormatInt3_5, &red, &green, &blue);
         formatDesc->color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
