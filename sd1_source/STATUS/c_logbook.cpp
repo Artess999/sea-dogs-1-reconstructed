@@ -428,8 +428,7 @@ void CLogBook::NewPage(long delta)
         if (!m_questText)
             return;
 
-        int cur = m_firstLine + (int)delta;
-        m_firstLine = cur;
+        m_firstLine += delta;
         if (m_lineCount <= 0)
         {
             ((CButton *)m_buttons[7].m_control)->SetState(0);
@@ -443,18 +442,15 @@ void CLogBook::NewPage(long delta)
         if (m_firstLine > m_lineCount - 2)
             m_firstLine = ((m_lineCount - 1) / 2) * 2;
 
-        char buffer[0x10008];
-        int idx = m_firstLine;
-        int len = (int)(m_lines[idx + 1] - m_lines[idx]);
-        strncpy(buffer, m_lines[idx], len);
-        buffer[len] = 0;
+        char buffer[0x10000];
+        strncpy(buffer, m_lines[m_firstLine], m_lines[m_firstLine + 1] - m_lines[m_firstLine]);
+        buffer[m_lines[m_firstLine + 1] - m_lines[m_firstLine]] = 0;
         m_editPage1->SetText(buffer);
 
         if (m_firstLine + 2 <= m_lineCount)
         {
-            int len2 = (int)(m_lines[m_firstLine + 2] - m_lines[m_firstLine + 1]);
-            strncpy(buffer, m_lines[m_firstLine + 1], len2);
-            buffer[len2] = 0;
+            strncpy(buffer, m_lines[m_firstLine + 1], m_lines[m_firstLine + 2] - m_lines[m_firstLine + 1]);
+            buffer[m_lines[m_firstLine + 2] - m_lines[m_firstLine + 1]] = 0;
             m_editPage2->SetText(buffer);
         }
         else
@@ -462,10 +458,8 @@ void CLogBook::NewPage(long delta)
             m_editPage2->SetText(g_logbookNoPageText);
         }
 
-        int prevEnabled = (m_firstLine > 0) ? 1 : 0;
-        ((CButton *)m_buttons[7].m_control)->SetState(prevEnabled);
-        int nextEnabled = (m_firstLine < m_lineCount - 2) ? 1 : 0;
-        ((CButton *)m_buttons[6].m_control)->SetState(nextEnabled);
+        ((CButton *)m_buttons[7].m_control)->SetState(m_firstLine > 0);
+        ((CButton *)m_buttons[6].m_control)->SetState(m_firstLine < m_lineCount - 2);
     }
     catch (int errorCode)
     {
