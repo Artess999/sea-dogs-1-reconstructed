@@ -1,5 +1,37 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MAP::Execute functional identity and matching closure (2026-12-24)
+
+REA IDA at `0x1000A290` (`0x1000A290..0x1000A397`, 263 bytes) confirms the
+complete body: lazily recover `g_player` from `m_owner` (`+0x50`), return 0 when
+it is still null, otherwise copy `g_playerMonth` from `g_player->m_time` at
+`+0xF4` (`m_time + 0x44`); when `g_mapActive` is set, require either a negative
+`g_prevMapIndex` or the previous map's `m_active` (`+0x14`), remove that old map
+when `g_prevMapIndex >= 0`, add `g_maps[g_activeMapIndex]` to the UI manager,
+save the previous index, clear `g_mapActive`, and open a pending island through
+`g_mainMapA->OpenIsland(g_islandNameBuf, 0)`; finally capture the cursor, blit
+the background, dispatch the mouse move, and update the frame/FPS accumulators
+before returning 1. Source-shape fixes: the early null-owner return is `0` (the
+reference returns the still-zero `eax`, not a merged `return 1` epilogue); the
+map activation guard is the combined condition
+`g_prevMapIndex < 0 || g_maps[g_prevMapIndex]->m_active` so both rejection
+branches share the reference skip target at `0x1000A32B`; the frame counters
+are updated directly as globals (`g_frameTimeAccum += ...; g_frameCount++;`)
+so VC6 emits the reference `add`/`inc` and store schedule instead of `lea`
+temporaries. Added the missing catalogue globals `g_playerMonth` (`0x100555F0`),
+`g_islandNameBuf` (`0x1005560C`), `g_lastDelta` (`0x100559FC`), `g_fps`
+(`0x10055A10`), `g_frameTimeAccum` (`0x10055A14`) and `g_frameCount`
+(`0x10055A18`), resolving all `<OFFSET>` operands in the row. The row is now
+100.00% with an empty diff and left the queue. Naming recheck: the canonical
+decorated symbol `?Execute@MAP@@UAEKK@Z` confirms
+`dword __thiscall MAP::Execute(dword)`; the reference strings name only
+`CMainMap::Execute(DWORD DeltaTime)` and `_ValidateExecute`, not this method,
+and no reference string renames its parameter, so `delta` and the existing
+semantic global names are kept. Measured after a full rebuild: `.text 0x191aa
+bytes on both sides`; reccmp `--nolib` Accuracy **86.72%**, Progress **84.98%**,
+Implemented **97.99% (195 / 199)**; `datacmp` 725 variables, 0 issues;
+annotations lint clean.
+
 ## MAP::Init functional identity and matching closure (2026-12-24)
 
 REA IDA at `0x10009BC0` (`0x10009bc0..0x1000a13d`, body plus both catch

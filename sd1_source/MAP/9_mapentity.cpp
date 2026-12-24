@@ -296,36 +296,33 @@ dword MAP::Execute(dword delta)
     {
         g_player = (MAP_PLAYER *)m_owner;
         if (!g_player)
-            return 1;
+            return 0;
         g_playerMonth = g_player->m_time.dateParts[4];
     }
     if (g_mapActive)
     {
-        if (g_prevMapIndex >= 0)
+        if (g_prevMapIndex < 0 || g_maps[g_prevMapIndex]->m_active)
         {
-            CMainMap *oldMap = g_maps[g_prevMapIndex];
-            if (oldMap && oldMap->m_active)
-                g_uiManager.UiRemove(oldMap);
+            if (g_prevMapIndex >= 0)
+                g_uiManager.UiRemove(g_maps[g_prevMapIndex]);
+            CMainMap *map = g_maps[g_activeMapIndex];
+            g_uiManager.UiAdd(map);
+            g_prevMapIndex = g_activeMapIndex;
+            g_mapActive = 0;
+            if (g_pendingIslandOpen)
+                g_mainMapA->OpenIsland(g_islandNameBuf, 0);
         }
-        CMainMap *map = g_maps[g_activeMapIndex];
-        g_uiManager.UiAdd(map);
-        g_prevMapIndex = g_activeMapIndex;
-        g_mapActive = 0;
-        if (g_pendingIslandOpen)
-            g_mainMapA->OpenIsland(g_islandNameBuf, 0);
     }
     POINT pt;
     MapGetCursor(&pt);
     MapBlitBackground();
     g_uiManager.UiMouseMove((int)delta);
     g_lastDelta = (int)delta;
-    int elapsedMs = g_frameTimeAccum + (int)delta;
-    int frameCount = g_frameCount + 1;
-    g_frameTimeAccum = elapsedMs;
-    g_frameCount = frameCount;
-    if (elapsedMs >= 1000)
+    g_frameTimeAccum += (int)delta;
+    g_frameCount++;
+    if (g_frameTimeAccum >= 1000)
     {
-        g_fps = frameCount;
+        g_fps = g_frameCount;
         g_frameTimeAccum = 0;
         g_frameCount = 0;
     }

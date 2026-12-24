@@ -2024,8 +2024,12 @@ RECT g_screenRect2;
 MAP_TYPE_ICON g_typeIcons[32];
 // GLOBAL: MAP 0x10055544
 int g_cursorIndex;
+// GLOBAL: MAP 0x100555F0
+int g_playerMonth;
 // GLOBAL: MAP 0x100555F4
 int g_screenSurface;
+// GLOBAL: MAP 0x1005560C
+char g_islandNameBuf[0x100];
 // GLOBAL: MAP 0x100555F8
 int g_scrollTexUp[3];
 // GLOBAL: MAP 0x10055548
@@ -2058,12 +2062,20 @@ SOUND_API *g_soundApi;
 int g_mapActive;
 // GLOBAL: MAP 0x100559F4
 int g_pendingIslandOpen;
+// GLOBAL: MAP 0x100559FC
+int g_lastDelta;
 // GLOBAL: MAP 0x10055A04
 CMainMap *g_mainMapA;
 // GLOBAL: MAP 0x10055A08
 MAP_FONT *g_font;
 // GLOBAL: MAP 0x10055A0C
 MAP_PLAYER *g_player;
+// GLOBAL: MAP 0x10055A10
+int g_fps;
+// GLOBAL: MAP 0x10055A14
+int g_frameTimeAccum;
+// GLOBAL: MAP 0x10055A18
+int g_frameCount;
 // GLOBAL: MAP 0x10055A1C
 char g_emptyPath[4];
 // GLOBAL: MAP 0x10055A20
