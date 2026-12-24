@@ -1,5 +1,50 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MAP::Init functional identity and matching closure (2026-12-24)
+
+REA IDA at `0x10009BC0` (`0x10009bc0..0x1000a13d`, body plus both catch
+handlers) confirms the complete body: fetch `g_log`, start the try block by
+storing `g_api`, create `g_api2d` from service layer 1 and `g_soundApi` from
+layer 3, fetch `g_dispatch` with `GetCoreInterface(-1)`, call
+`MapRegisterApi2D`, mark `m_ready`, register the watcher, reset
+`g_screenSurface` and `g_cursorTex[0]` to -1, query `Screen[2]`, zero
+`g_screenRect` then set its right/bottom from `Screen` and copy it to
+`g_screenRect2`, create the screen surface, compute the scale pair, set the
+surface/scale/current surface, read `g_gameInfo`, check `RESOURCE\INI\map.ini`,
+allocate and load `g_path`, load the cursor image and sprite rect, call
+`WorldData::LoadAll`, allocate `g_font` and set `m_scale = g_uiScaleY`,
+allocate `g_mainMapA`, publish `g_maps[0]`, reset the map indices/state, load
+the shadow/highlight textures, read scroll up/down keys and three variants
+each, loop three scroll-thumb keys, clear `g_unk_10055888` (0x55 dwords), loop
+27 face textures and the nation colour keys, clear the cursor offsets/index and
+return 1; failures return 0 from inside the try block, and both catch handlers
+log `g_logMapInit` unconditionally (the int handler also logs the code) and
+rethrow. The previous 61.76% row used a local `mapApi`/`path`/`cursorName`/`key`
+and separate loop counters, placed the null check and `return 0` outside the
+try, initialized the wrong global (`g_savedCursorMode` instead of
+`g_cursorTex[0]`), and omitted data markers for the referenced globals. The
+source now uses the reference local frame names/order `Screen[2]`, `i`,
+`Buffer[256]` (hash buckets 11, 9, 1 place `Buffer` at -0x110, `i` at -0x114
+and `Screen` at -0x11c; one `i` is reused by all three loops), calls the
+GetKey/MapLoadImage pairs nested, keeps the `return 0` inside the try, and
+treats both handlers as unconditional. The annotation catalogue now marks
+`g_log`, `g_screenRect2`, `g_facesTex`, `g_scrollTexUp`, `g_scrollUpTex`,
+`g_scrollDownTex`, `g_maps`, `g_cursorBaseRect`, `g_unk_10055888`,
+`g_path`, `g_mapActive`, `g_emptyPath`/`g_emptyPath2`,
+`g_prevMapIndex`, `g_shadowTexture` and `g_highlightTexture`, names the
+initialized active-index data as `g_activeMapIndex`/`g_unk_1edac` (-1,-1)
+instead of the folded placeholder, and zeroes the BSS-style initial values
+(`g_prevMapIndex`, `g_mapActive`) to match the reference image. The row is now
+100.00% with an empty diff and left the queue. Naming recheck: the canonical
+decorated symbol `?Init@MAP@@UAEKPAX@Z` confirms
+`dword __thiscall MAP::Init(void *)`, and the reference trace string
+`g_logMapInit` reads `"MAP::Init(void * __API)"`, confirming the parameter name
+`__API`; no reference string renames the semantic locals, so `Screen`/`i`/
+`Buffer` are kept. Measured after a full rebuild: `.text 0x191aa bytes on both
+sides`; reccmp `--nolib` Accuracy **86.82%**, Progress **86.82%**, Implemented
+**100.00% (199 / 199)**; `datacmp` 719 variables, 0 issues; `verexp` empty;
+vtables 9/9, **100% match**; annotations lint clean; `MAP::Init` 100.00%.
+
 ## CMainMap::SaveAllFiles functional identity and matching closure (2026-12-24)
 
 REA IDA at `0x10001700` (`0x10001700..0x10001b5b`, 1115 bytes: body plus both

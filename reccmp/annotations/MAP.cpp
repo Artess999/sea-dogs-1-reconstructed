@@ -701,7 +701,9 @@ char g_paxExtensionUnused[5] = ".PAX";
 // GLOBAL: MAP 0x1001ED58
 char g_buttonSuffixes[4][20] = { "-nor", "-hi", "-down", "-dis" };
 // GLOBAL: MAP 0x1001EDA8
-int g_unk_1eda8[2] = {-1, -1};
+int g_activeMapIndex = -1;
+// GLOBAL: MAP 0x1001EDAC
+int g_unk_1edac = -1;
 // GLOBAL: MAP 0x1001EEA0
 char g_mapIniPath[21] = "RESOURCE\\INI\\map.ini";
 // GLOBAL: MAP 0x1001EEB8
@@ -1992,10 +1994,14 @@ char g_emptyDirs[6][4];
 RECT g_screenRect;
 // GLOBAL: MAP 0x10020770
 VAPI_DISPATCH_OBJECT *g_dispatch;
+// GLOBAL: MAP 0x10020774
+int g_shadowTexture;
 // GLOBAL: MAP 0x10020778
 MAP_UI_MANAGER g_uiManager;
 // GLOBAL: MAP 0x100207C8
 int g_savedCursorMode;
+// GLOBAL: MAP 0x100207CC
+int g_highlightTexture;
 // GLOBAL: MAP 0x100207D0
 int g_cursorTex[9];
 // GLOBAL: MAP 0x10020810
@@ -2006,20 +2012,40 @@ int g_cursorOffsetX;
 int g_cursorOffsetY;
 // GLOBAL: MAP 0x1005409C
 char ReturnedString[4096];
+// GLOBAL: MAP 0x1005509C
+int g_facesTex[27];
+// GLOBAL: MAP 0x10055114
+LOG *g_log;
+// GLOBAL: MAP 0x10055118
+int g_prevMapIndex;
+// GLOBAL: MAP 0x10055120
+RECT g_screenRect2;
 // GLOBAL: MAP 0x10055140
 MAP_TYPE_ICON g_typeIcons[32];
 // GLOBAL: MAP 0x10055544
 int g_cursorIndex;
 // GLOBAL: MAP 0x100555F4
 int g_screenSurface;
+// GLOBAL: MAP 0x100555F8
+int g_scrollTexUp[3];
 // GLOBAL: MAP 0x10055548
 float g_uiScaleX;
 // GLOBAL: MAP 0x1005558C
 float g_uiScaleY;
+// GLOBAL: MAP 0x1005570C
+int g_scrollUpTex[3];
+// GLOBAL: MAP 0x10055720
+int g_scrollDownTex[3];
 // GLOBAL: MAP 0x10055734
 MAP_GAME_INFO *g_gameInfo;
+// GLOBAL: MAP 0x10055738
+CMainMap *g_maps[20];
+// GLOBAL: MAP 0x10055788
+RECT g_cursorBaseRect;
 // GLOBAL: MAP 0x10055798
 RECT g_cursorRects[8];
+// GLOBAL: MAP 0x10055888
+int g_unk_10055888[0x55];
 // GLOBAL: MAP 0x100559DC
 MAP_PATH *g_path;
 // GLOBAL: MAP 0x100559E0
@@ -2028,6 +2054,8 @@ VAPI *g_api;
 API2D *g_api2d;
 // GLOBAL: MAP 0x100559E8
 SOUND_API *g_soundApi;
+// GLOBAL: MAP 0x100559EC
+int g_mapActive;
 // GLOBAL: MAP 0x100559F4
 int g_pendingIslandOpen;
 // GLOBAL: MAP 0x10055A04
@@ -2036,6 +2064,10 @@ CMainMap *g_mainMapA;
 MAP_FONT *g_font;
 // GLOBAL: MAP 0x10055A0C
 MAP_PLAYER *g_player;
+// GLOBAL: MAP 0x10055A1C
+char g_emptyPath[4];
+// GLOBAL: MAP 0x10055A20
+char g_emptyPath2[4];
 // GLOBAL: MAP 0x10055A38
 SOUND_API *g_sound;
 // GLOBAL: MAP 0x10055A44

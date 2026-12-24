@@ -672,7 +672,9 @@ char g_paxExtensionUnused[5] = ".PAX";
 // ref 0x1001ed58
 char g_buttonSuffixes[4][20] = {"-nor", "-hi", "-down", "-dis"};
 // ref 0x1001eda8
-int g_unk_1eda8[2] = {-1, -1};
+int g_activeMapIndex = -1;
+// ref 0x1001edac
+int g_unk_1edac = -1;
 // ref 0x1001eea0
 char g_mapIniPath[21] = "RESOURCE\\INI\\map.ini";
 // ref 0x1001eeb8

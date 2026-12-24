@@ -32,9 +32,8 @@ WorldData g_worldData;
 CMainMap *g_mainMapA = 0;
 CMainMap *g_maps[20] = {0};
 
-int g_activeMapIndex = 0;
-int g_prevMapIndex = -1;
-int g_mapActive = 1;
+int g_prevMapIndex = 0;
+int g_mapActive = 0;
 int g_pendingIslandOpen = 0;
 int g_playerMonth = 0;
 int g_screenSurface = 0;

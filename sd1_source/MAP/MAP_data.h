@@ -335,7 +335,7 @@ extern char g_editMessagesTextFormat[3];
 extern char g_soundAnchor[6];
 extern char g_paxExtensionUnused[5];
 extern char g_buttonSuffixes[4][20];
-extern int g_unk_1eda8[2];
+extern int g_unk_1edac;
 extern char g_mapIniPath[21];
 extern char g_mapIniNotFoundMessage[30];
 extern char g_pathKey[5];
