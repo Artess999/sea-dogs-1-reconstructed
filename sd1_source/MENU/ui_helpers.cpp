@@ -164,29 +164,25 @@ void __fastcall ClipRectToScreen(RECT *src, RECT *dst)
 {
     int screenWidth = (int)(g_virtualScreenWidth * g_helperScaleX + g_screenRoundBias);
     int screenHeight = (int)(g_virtualScreenHeight * g_helperScaleY + g_screenRoundBias);
-    int dstTop = dst->top;
     int dstLeft = dst->left;
+    int dstTop = dst->top;
     int width = dst->right - dst->left;
     int height = dst->bottom - dst->top;
     int srcRight = src->right;
-    float scaleX = (float)width / (float)(srcRight - src->left);
     int srcLeft = src->left;
+    float scaleX = (float)width / (float)(srcRight - srcLeft);
     int srcBottom = src->bottom;
-    int origLeft = dst->left;
     int srcTop = src->top;
     float scaleY = (float)height / (float)(srcBottom - srcTop);
-
-    if (dst->left < 0)
+    if (dstLeft < 0)
     {
         dst->left = 0;
-        src->left = (int)((float)srcLeft - (float)origLeft * scaleX);
-        dstLeft = origLeft;
+        src->left = (int)((float)srcLeft - (float)dstLeft * scaleX);
     }
     if (dstTop < 0)
     {
         dst->top = 0;
         src->top = (int)((float)srcTop - (float)dstTop * scaleY);
-        dstLeft = origLeft;
     }
     if (width + dstLeft > screenWidth)
     {
