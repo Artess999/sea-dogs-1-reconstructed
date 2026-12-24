@@ -450,6 +450,9 @@
       "/Gy"
     ],
     "file_cflags": {
+      "d_player.cpp": [
+        "/Ow"
+      ],
       "e_dialog.cpp": [
         "/Ow"
       ]

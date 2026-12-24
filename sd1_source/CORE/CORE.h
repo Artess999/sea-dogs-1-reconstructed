@@ -201,7 +201,8 @@ struct CORE_PLAYER_SAVE
     int state;                    // 1
     CORE_PLAYER *parent;          // 2
     CORE_PLAYER *children[8];     // 3
-    int unk_14C[11];              // 11
+    int unk_14C[8];               // 11
+    int unk_16C[3];               // 19
     CORE_PLAYER_PROFILE profile;  // 22 (206 dwords)
     int unk_4B0[9];               // 228
     CORE_SHIP_DATA ship;          // 237 (188 dwords)
@@ -294,7 +295,8 @@ public:
     byte unk_10C[0x1C];             // +0x10C .. +0x127
     CORE_PLAYER *m_parent;          // +0x128
     CORE_PLAYER *m_children[8];     // +0x12C .. +0x14B
-    int unk_14C[11];                // +0x14C .. +0x177
+    int unk_14C[8];                 // +0x14C .. +0x16B
+    int unk_16C[3];                 // +0x16C .. +0x177
     CORE_PLAYER_PROFILE m_profile;  // +0x178 .. +0x4AF
     int unk_4B0[9];                 // +0x4B0 .. +0x4D3
     CORE_SHIP_DATA m_ship;          // +0x4D4 .. +0x7C3

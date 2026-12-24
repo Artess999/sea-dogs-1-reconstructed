@@ -7,7 +7,10 @@
   cflags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy`, plus per-file `/Ow` for
   `e_dialog.cpp` (`tools/recon/targets.json` CORE entry; the reference
   `CORE_DIALOG::Load` matches the sibling `DIALOG_TERMINAL` `DT_TEXT::LoadFile`
-  build only with `/Ow` on that TU).  `/Od` clears `/O2`'s `/Gf` string
+  build only with `/Ow` on that TU) and `d_player.cpp` (the reference
+  `CORE_PLAYER::SaveRecord`/`LoadRecord` sequential record cursor matches the
+  sibling `CHARACTER_EDITOR` `CHARACTER_DATA::SerializeData`/`DeserializeData`
+  schedule only with `/Ow` on that TU).  `/Od` clears `/O2`'s `/Gf` string
   pooling, so string literals stay
   unnamed role-`'%'` data symbols as in the reference (`strcat(..., "\\")`
   takes C2's known-length `lower_strcat` path).  Rich fingerprint: `LIB-DIFF`
@@ -20,9 +23,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 86.74% / Progress 86.74%**
-  - **74 / 114 function rows at matching 1.0**; CLI prints 7 functions aligned (6.14%).
-- `build_debug_vc6.py --target CORE`: `.text 0x1509a` bytes on both sides.
+  - **Accuracy 87.48% / Progress 87.48%**
+  - **76 / 114 function rows at matching 1.0**; CLI prints 7 functions aligned (6.14%).
+- `build_debug_vc6.py --target CORE`: `.text 0x150ca` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
@@ -197,9 +200,7 @@ or handlers.
 | 0x10008f00 | `LCORE::AdvanceStoryLine` | 55.46 | Inline `m_scripts[]` and local `name` frame/register roles differ; behavior matches |
 | 0x10001150 | `CORE_ACTION::LoadAction` | 55.50 | Inline parse loop/local layout and duplicated reference log sites differ |
 | 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 55.99 | SEH frame and switch/branch scheduling differ; logic matches |
-| 0x1000e570 | `CORE_PLAYER::SaveRecord` | 56.10 | Field copy schedule/register roles differ |
 | 0x100092d0 | `LCORE::CheckQuests` | 85.40 | Dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites and reference self-compare bug restored; remaining differences are C2 tie-breaks: `players`/`found` stack slots swapped (0x1c/0x18 vs 0x18/0x1c), dead cursor increments folded to `lea` instead of `add`+`mov`, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, and the item/goods success checks not cross-jumped |
-| 0x1000e6a0 | `CORE_PLAYER::LoadRecord` | 59.90 | Field copy/time recurrence register schedule differs |
 | 0x1000d5c0 | `CORE_PATH::ResolveIni` | 91.76 | C2 register/scheduling tie: prologue source-load hoist, `len` guard copy EAX vs EDX, IAT target hoist into EBX vs direct call + EBX strcat length; all statements match |
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 95.88 | Short early-failure block layout differs: reference shares the `count = 0; goto check` tail for m_isOpen/header/CreateFile and places it after the m_isOpen test; our source keeps a duplicate tail after the CreateFile check. Logic and all register roles match |
 | 0x10003b50 | `LCORE::~LCORE` | 98.78 | Full deallocation order and register/prologue match; only the final loading-texture sign check encodes `cmp eax,ebx` instead of the reference `test eax,eax` (VC6 constant-candidate promotion) |
@@ -1172,3 +1173,33 @@ forms, declaration scopes, semantic local/array names, parameter bounds,
 `/Zp*` and all `/O` sub-flag combinations) either keep these three ties or
 change the loop/prologue instruction count; the clean functional-identity
 source is kept.
+
+## CORE_PLAYER::LoadRecord/SaveRecord functional identity (2026-12-24)
+
+REA IDA at `0x1000E6A0` (361 bytes) and `0x1000E570` (301 bytes) shows the
+player-record load/save pair is instruction-for-instruction identical to the
+sibling `CHARACTER_EDITOR` `CHARACTER_DATA::DeserializeData` (`0x10003EF0`) /
+`SerializeData` (`0x10003DC0`), including the sequential dword cursor that
+advances by 4 / 8 / 0x20 / 0x24 / ... between `rep movsd` copies and the
+`m_nextRank` recurrence.  Reconstructed `CORE_PLAYER::LoadRecord` and
+`SaveRecord` now use the same typed `dword *cursor` record walk over the
+0x950-byte `CORE_PLAYER_SAVE` layout: tag check, state/parent, children(8),
+`unk_14C[8]`, `unk_16C[3]`, profile(0x338), `unk_4B0[9]`, ship(0x2F0),
+`unk_7C4[10]`, `unk_7EC[20]`, date(6), block(0x200), and the contiguous
+slot+slots(7) tail; `LoadRecord` then recomputes `m_nextRank` with the
+0/3000/`*1.92f` recurrence (sibling `CalcExperience`/`DeserializeData` loop
+shape).  `CORE_PLAYER_SAVE` and `CORE_PLAYER` split `unk_14C[11]` into
+`unk_14C[8]` plus `unk_16C[3]` to match the 0x20 + 0xC field groups.
+
+The reference schedule requires `/Ow` on `d_player.cpp` (same sibling
+`CHARACTER_EDITOR` flag); it is added to the CORE `file_cflags` in
+`tools/recon/targets.json`.  All other `d_player.cpp` rows are unchanged
+(CORE_SCRIPT rows keep their scores); both `SaveRecord` and `LoadRecord` are
+now 100.00%.  Naming recheck: canonical symbols
+`?LoadRecord@CORE_PLAYER@@QAEHPAUCORE_PLAYER_SAVE@@@Z` and
+`?SaveRecord@CORE_PLAYER@@QAEPAUCORE_PLAYER_SAVE@@PAK@Z` confirm the
+signatures; no reference string mentions either method, so the semantic
+parameter names `saveData` and `size` stay.
+
+CORE Accuracy/Progress 86.74 -> 87.48, 76 / 114 function rows at 1.0,
+`.text` parity `0x150ca`, `datacmp` 462 MATCH / 0 issues, `verexp` empty.
