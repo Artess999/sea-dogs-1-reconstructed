@@ -255,7 +255,15 @@ instruction/register/stack placement. The 8 non-exact rows:
   scheduling, IAT target hoist into EBX vs direct call, len-guard copy EAX vs
   EDX, strcat length temp EDX vs EBX). `ResolveAt` still differs in stack
   buffer slot layout and key extraction loop register allocation; parse/recurse
-  logic matches.
+  logic matches. Source-form probes for `ResolveIni` (cursor initialized before
+  vs inside the initial marker guard, `len = strlen+1`/`remaining = len-2`
+  split, top/block local declarations and renamed locals, early-return and
+  `while (1)` loop shapes, string-literal vs global marker operands, `/O1`
+  `/Os` `/O2` and `/Oa`/`/Ow` variants) all stayed at or below 91.76%; moving
+  `cursor = source` before `FindMarker` drops to 80.87% (keeps `this` in EBX
+  instead of spilling it), and removing `/Og` drops to 34.50%, confirming the
+  four remaining differences are C2 register-allocation/scheduler tie-breaks
+  rather than missing logic.
 - `LoadRecord` 58.63% - local IDF/RECT slot layout shifted by 4 bytes from an
   extra compiled temp, register roles and FP cast order differ.
 - `LoadConfig` **88.50%** - the four `m_rectA` edges now multiply the
