@@ -1,6 +1,6 @@
 # CANNON - reconstruction record
 
-Status: **IN PROGRESS** (2026-12-23). Second pass complete: **70/70**
+Status: **IN PROGRESS** (2026-12-24). Second pass complete: **70/70**
 module bodies implemented and matched (`Implemented == function_count`);
 `datacmp` **212 variables / 0 issues**; `verexp` empty; all **5 vtables
 100%**; PE structural audit clean in the module range. **62 / 70** function
@@ -26,13 +26,13 @@ Second pass (2026-12-19) focused on the low source-shape rows:
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.85%**, Progress **95.85%**, Implemented **100.00% (70 / 70)** |
+| `reccmp --nolib` | Accuracy **96.05%**, Progress **96.05%**, Implemented **100.00% (70 / 70)** |
 | exact rows | **62 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 8 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **212 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `CANNON_BASE` `0x100110c8` (11 slots), `Entity` `0x100110f4` (9), `CANNON` `0x10011514` (11), `CANNON_IDF` `0x10011624` (2), `CANNON_LIGHT` `0x1001162c` (1); no `CANNON_WORLD` vtable |
-| `.text` | ref `0xf18a`, accepted/analysis **`0xeefa`**; analysis parity **`.text 0xeefa bytes on both sides`** (`build_debug_vc6.py --target CANNON`) |
-| `.rdata` / `.data` / `.reloc` | ref `0x1aef` / `0x2ad8` / `0x1132`; accepted `0x16ef` / `0x32b8` / `0x1064`; analysis `.rdata` debug-directory shift, `.data`/`.reloc` equal accepted |
+| `.text` | ref `0xf18a`, accepted/analysis **`0xef0a`**; analysis parity **`.text 0xef0a bytes on both sides`** (`build_debug_vc6.py --target CANNON`) |
+| `.rdata` / `.data` / `.reloc` | ref `0x1aef` / `0x2ad8` / `0x1132`; accepted `0x16ef` / `0x32b8` / `0x1060`; analysis `.rdata` debug-directory shift, `.data`/`.reloc` equal accepted |
 | toolchain | VS6 **SP3** (`C2` 12.00.**8447**, `C1`/`C1XX` 12.00.8472, `CL` 12.00.8168, `LINK` 6.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **LIB-DIFF**: ref 8 entries / ours 7, ref-only `0xc1c7b` (product 12 build 7291 x2), count diffs `0x10000` 53/51, `0xa1fe8` 74/72, `0xb20ff` 7/6, `0xc1c7b` 2/0, `0x131f62` 5/3; ours has 6 module objects `0x0b/8447` (ref 7) |
 | target row | `tools/recon/targets.json` CANNON: `libs` `[]`; cflags `["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"]` (unchanged from HEAD) |
 | catalogue | `reccmp/annotations/CANNON.cpp`: 70 FUNCTION, 145 LIBRARY, 212 GLOBAL, 5 VTABLE markers; `ref_inventory --check-catalogue` reports `module bodies: 70, marked: 215`; no missing module body |
@@ -227,8 +227,30 @@ Current open rows (8), `Accuracy` per row:
 4. `CANNON::ProcessMessage(unsigned char *)` **47.21** - reader cursor/local
    layout (`CANNON_MESSAGE_CURSOR` and case-14 temporaries; frame `0x2231c`
    vs ref `0x22310`); switch arms, local IDF, events and log paths match.
-5. `CANNON::isCanFire` **59.82** - `CVECTOR` copies/`BearingRaw` inline
-   temps/stack colouring (frame `0x8c` vs ref `0xc4`); all checks/formulas
+5. `CANNON::isCanFire` **73.71** - instruction sequence matches the
+   reference after normalisation except one dead store: ref
+   `0x100049b2 mov [ebp-0x2c], 0x3d4ccccd` (a `0.05f` local initializer with
+   no subsequent read). Compiler-source findings applied: VC6 `/Oi` lowers
+   one-argument `atan(x)` to `fld1; fpatan` while `atan2(x,1.0)` loads a
+   `qword` constant; the reference EH prolog is non-FPO, so the module's
+   favour-speed flag is active and the source form must be `atan(x)` (same
+   for the shot arc). `BearingRaw` now computes `zShift` before the zero test,
+   branches on `toX > fromX`, and returns the final bearing
+   (`direction - 3.141592653589793`) in the same inline temp slot as the
+   reference; `isCanFire` reuses one local (`radicand`) for the under-root and
+   arc angle, calls `GetFirstCannonIdxFromBort` inline in the muzzle index
+   expression, and returns through `if (!CheckAngleX(...)) return 0; return 1;`.
+   Locals were renamed/ordered by VC6's C1XX identifier hash buckets (bucket =
+   folded name hash & 0xf) so `anchorPoint`, `slope`, `shotRange`,
+   `trajectoryCoef`, `targetPoint`, `shipBearing`, `radicand` and
+   `targetHeight` land on the reference slots (`-0x14..-0x48`). Remaining
+   residue: the reference frame is `0xc4` vs our `0x8c`; both have 33 used
+   local slots, but the reference has 15 unaccessed slots vs our 1 (14 extra
+   holes; 13 FE local gaps plus one C2 gap). Reproducing those holes plus the
+   dead `0.05f` initializer would require unused/filler local declarations,
+   which the style rules forbid; the shifted frame also keeps the remaining
+   FE locals and BearingRaw/NormalizeAngleF C2 temps off the reference stack
+   offsets. All semantic instructions, branches, calls, events and formulas
    match.
 6. `CANNON::Execute` **82.10** - the body now uses the inline
    `NormalizeAngleF` helper (matching the reference angle/fullCycles compiler

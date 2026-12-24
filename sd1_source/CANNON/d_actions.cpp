@@ -26,14 +26,16 @@ static inline float NormalizeAngleF(float angle)
 static inline float BearingRaw(float fromX, float fromZ, float toX, float toZ)
 {
     float xShift = toX - fromX;
+    float zShift = toZ - fromZ;
     if (xShift == 0.0f)
         return 0.0f;
-    float zShift = toZ - fromZ;
     float slope = zShift / xShift;
-    double lineDirection = atan2(slope, 1.0);
-    if (toX <= fromX)
-        return (float)(4.71238898038469 - lineDirection);
-    return (float)(1.570796326794897 - lineDirection);
+    float direction;
+    if (toX > fromX)
+        direction = (float)(1.570796326794897 - atan(slope));
+    else
+        direction = (float)(4.71238898038469 - atan(slope));
+    return (float)(direction - 3.141592653589793);
 }
 
 float CANNON::CalculateAngleForCannon(int bort, float angle)
@@ -639,33 +641,46 @@ BOOL CANNON::isCanFire(long bort, CVECTOR *v_src, CVECTOR *v_dst)
 {
     try
     {
-        CVECTOR sourceAnchor = *v_src;
-        CVECTOR endPoint = *v_dst;
-        CANNON_ENTITY *ship = (CANNON_ENTITY *)m_api->GetEntity((dword)m_ship->m_entityId);
-        if (!ship)
+        float rangeDistance;
+        CANNON_ENTITY *shipEntity;
+        float rawFromX;
+        float targetHeight;
+        float gunLevel;
+        float shotRange;
+        float slope;
+        float radicand;
+        float shipBearing;
+        CVECTOR anchorPoint = *v_src;
+        CVECTOR targetPoint = *v_dst;
+        float sourceZ;
+        float trajectoryCoef;
+        CVECTOR gunPos;
+        shipEntity = (CANNON_ENTITY *)m_api->GetEntity((dword)m_ship->m_entityId);
+        if (!shipEntity)
             return 0;
-        float bearing = BearingRaw(endPoint.x, endPoint.z, ship->m_posX, ship->m_posZ);
-        bearing = (float)(bearing - 3.141592653589793);
-        float relative = NormalizeAngleF(ship->m_yaw - bearing);
-        if ((int)bort != GetBortFromAngleForShip(relative))
+        rawFromX = targetPoint.x;
+        sourceZ = targetPoint.z;
+        shipBearing =
+            NormalizeAngleF(shipEntity->m_yaw - BearingRaw(rawFromX, sourceZ, shipEntity->m_posX, shipEntity->m_posZ));
+        if ((int)bort != GetBortFromAngleForShip(shipBearing))
             return 0;
-        float shotRange = m_borts[bort].m_fireRange * m_fireRangeMod;
-        float distanceSpan = (float)sqrt((sourceAnchor.z - endPoint.z) * (sourceAnchor.z - endPoint.z)
-                                         + (sourceAnchor.x - endPoint.x) * (sourceAnchor.x - endPoint.x));
-        if (distanceSpan == 0.0f)
+        shotRange = m_borts[bort].m_fireRange * m_fireRangeMod;
+        rangeDistance = (float)sqrt((anchorPoint.z - targetPoint.z) * (anchorPoint.z - targetPoint.z)
+                                    + (anchorPoint.x - targetPoint.x) * (anchorPoint.x - targetPoint.x));
+        if (rangeDistance == 0.0f)
             return 0;
-        int barrelIndex = GetFirstCannonIdxFromBort(bort);
-        CVECTOR muzzleLocation = m_guns[barrelIndex].m_localPosition;
-        float gunLevel = muzzleLocation.z * m_matrix[9] + muzzleLocation.y * m_matrix[5]
-                         + muzzleLocation.x * m_matrix[1] + m_matrix[13];
-        float targetY = endPoint.y;
-        float slope = (targetY - gunLevel) / distanceSpan;
-        float trajectoryTerm = distanceSpan * 4.9050002f / (shotRange * shotRange);
-        float underRoot = 1.0f - (trajectoryTerm + slope) * trajectoryTerm * 4.0f;
-        if (underRoot < 0.0f)
+        gunPos = m_guns[GetFirstCannonIdxFromBort(bort)].m_localPosition;
+        gunLevel = gunPos.z * m_matrix[9] + gunPos.y * m_matrix[5] + gunPos.x * m_matrix[1] + m_matrix[13];
+        targetHeight = targetPoint.y;
+        slope = (targetHeight - gunLevel) / rangeDistance;
+        trajectoryCoef = rangeDistance * 4.9050002f / (shotRange * shotRange);
+        radicand = 1.0f - (trajectoryCoef + slope) * trajectoryCoef * 4.0f;
+        if (radicand < 0.0f)
             return 0;
-        float shotArc = (float)atan2((1.0f - (float)sqrt(underRoot)) / (trajectoryTerm + trajectoryTerm), 1.0);
-        return CheckAngleX(bort, shotArc);
+        radicand = (float)atan((1.0f - (float)sqrt(radicand)) / (trajectoryCoef + trajectoryCoef));
+        if (!CheckAngleX(bort, radicand))
+            return 0;
+        return 1;
     }
     catch (int exceptionCode)
     {
