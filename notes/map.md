@@ -1,5 +1,34 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MapCreateText functional identity and matching closure (2026-12-24)
+
+REA IDA at `0x1000ABB0` (`0x1000ABB0..0x1000AF27`, 887 bytes) confirms the
+complete body: fetch the layout through `g_path->GetKey`, leave with 0 when it
+is empty, parse the font/type/shadow/dx/dy/rgb/rgb1 tokens (`fontSize` scaled by
+`g_uiScaleX` with `g_zeroFloat`/`g_unk_1bb1c`, dx/dy scaled by the inline
+`g_uiScaleX`/`g_uiScaleY` or `g_oneFloat` ternary), reset and populate `rc`
+through `MapLayoutPositions`/`OffsetRect`, fill the optional type-icon extent
+and shadow blit, then create the panel with `MAP_2D::CreateTextPanel` and store
+`color2` into the panel's `shadowColor` (`+0x30`) and `color` into its
+`color` field (`+0x2C`).
+Source-shape fixes: the initial value stores belong only to `scaleFlag`, `type`,
+`shadow`, `color` and `color2` (the other locals are uninitialized), the scale
+expressions use the module globals rather than literals and the font-size add
+uses the `denom` form so x87 emits `fld g_uiScaleX; fadd g_unk_1bb1c`, and
+`red`/`green`/`blue` are block-local in each rgb `if` body, which makes the
+VC6 `/Od` frame slots match the reference exactly (block-1 `red`/`green`/`blue`
+at `S+0x10/0x08/0x04`, block-2 `red`/`green`/`blue` at
+`S+0x2C/0x08/0x10`, with `color` at `S+0x04`, `rc` at `S+0x18`, `imageRect` at
+`S+0x40`, `token` at `S+0x50`, `fontName` at `S+0x150`). The row is now 100.00%
+with an empty diff and left the queue. Naming recheck: the canonical decorated
+symbol `?MapCreateText@@YIPAVCEdit@@PBD0HHP6IXPAXK@ZKPAVMAP_2D@@@Z` confirms
+`CEdit *__fastcall MapCreateText(const char *, const char *, int, int, UI_NOTIFY, dword, MAP_2D *)`;
+no reference DLL string mentions this function or renames its parameters/locals,
+so the semantic parameter/local names are kept. Measured after a full rebuild:
+`.text 0x191aa bytes on both sides`; reccmp `--nolib` Accuracy **86.91%**,
+Progress **85.17%**, Implemented **97.99% (195 / 199)**; `datacmp` 725
+variables, 0 issues; `verexp` empty.
+
 ## MAP::Execute functional identity and matching closure (2026-12-24)
 
 REA IDA at `0x1000A290` (`0x1000A290..0x1000A397`, 263 bytes) confirms the

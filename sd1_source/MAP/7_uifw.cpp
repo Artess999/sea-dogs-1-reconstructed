@@ -235,15 +235,13 @@ CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, i
     int scaleFlag = 1;
     int type = -1;
     int shadow = 1;
-    int fontSize = 0;
+    int fontSize;
     int color = 0xCEFFFF;
     int color2 = 0xCEFFFF;
-    int dxValue = 0;
-    int dyValue = 0;
+    int dxValue;
+    int dyValue;
     int xOffset;
     int yOffset;
-    int red, green, blue;
-    float scale;
     char fontName[256];
     char token[256];
     RECT rc;
@@ -263,8 +261,12 @@ CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, i
     {
         rest = MapSplitToken(found, fontName, g_textFontDelim);
         sscanf(rest, g_textFontSizeFormat, &fontSize, &scaleFlag);
-        if (!scaleFlag && g_uiScaleX != 0.0f)
-            fontSize = (int)((double)fontSize / (g_uiScaleX + 0.1f));
+        if (!scaleFlag && g_uiScaleX != g_zeroFloat)
+        {
+            float denom = g_uiScaleX;
+            denom += g_unk_1bb1c;
+            fontSize = (int)((double)fontSize / denom);
+        }
     }
 
     found = MapFindToken(layout, g_textTypeToken);
@@ -286,8 +288,7 @@ CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, i
     {
         MapSplitToken(found, token, g_textDxQuote);
         sscanf(token, g_textDxFormat, &dxValue);
-        scale = scaleFlag ? g_uiScaleX : 1.0f;
-        rc.right = (LONG)((double)dxValue * scale);
+        rc.right = (LONG)(dxValue * (scaleFlag ? g_uiScaleX : g_oneFloat));
     }
 
     found = MapFindToken(layout, g_textDyToken);
@@ -295,13 +296,13 @@ CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, i
     {
         MapSplitToken(found, token, g_textDyQuote);
         sscanf(token, g_textDyFormat, &dyValue);
-        scale = scaleFlag ? g_uiScaleY : 1.0f;
-        rc.bottom = (LONG)((double)dyValue * scale);
+        rc.bottom = (LONG)(dyValue * (scaleFlag ? g_uiScaleY : g_oneFloat));
     }
 
     found = MapFindToken(layout, g_textRgbToken);
     if (found)
     {
+        int red, green, blue;
         sscanf(found, g_textColorFormat, &red, &green, &blue);
         color = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
@@ -309,6 +310,7 @@ CEdit *__fastcall MapCreateText(const char *app, const char *key, int surface, i
     found = MapFindToken(layout, g_textRgb1Token);
     if (found)
     {
+        int red, green, blue;
         sscanf(found, g_textColor2Format, &red, &green, &blue);
         color2 = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
