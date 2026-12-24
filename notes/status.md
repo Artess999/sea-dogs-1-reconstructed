@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-24; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **91.82%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **91.98%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **91.82%**, Progress **91.82%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 193 rows raw 100%, 48 rows below 100% |
+| `reccmp --nolib` | Accuracy **91.98%**, Progress **91.98%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 194 rows raw 100%, 47 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -989,3 +989,20 @@ import or resource is missing.
   `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%,
   `.text` parity `0x1b2ea`; reccmp `--nolib` Accuracy/Progress **91.82%**,
   Implemented **229 / 229**.
+- **CLogBook::LoadFile (0x10001e50) exact and REA/naming recheck
+  (2026-12-24):** row is now `100%`. REA IDA body confirms the
+  `CreateFileA`/`GetFileSize`/two `malloc`s/`ReadFile`/`CloseHandle` setup,
+  the `\n\r`/`\r\n` pair collapse, the single `\n`/`\r` collapse, the
+  unchanged-character copy, and the `free(raw)`/return path. Source-shape
+  closure: the loop iterates on the original `size` variable directly, the
+  `*dst++ = '\r'` store is written in both the pair and single branches, the
+  pair/single conditions dereference `*src` directly, and the ordinary branch
+  uses `*dst++ = *src; src++; size--;`. That shape reproduces the reference
+  `push ecx` local `read`, the `out` spill into the incoming argument slot,
+  the `bl = 0x0D` constant CSE, and the exact loop block layout/register
+  allocation (`ecx`=src, `eax`=dst, `dl`=char, `bl`=`'\r'`, `esi`=size).
+  The canonical PDB symbol `?LoadFile@CLogBook@@QAEPADPAD@Z` anchors the
+  signature; no reference string names the method or parameter, and `filename`
+  matches the `CreateFileA` file-name role. `datacmp` remains 1078 variables /
+  0 issues, `verexp` empty, 12 vtables 100%, `.text` parity `0x1b2ea`; reccmp
+  `--nolib` Accuracy/Progress **91.98%**, Implemented **229 / 229**.

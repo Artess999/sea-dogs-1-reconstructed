@@ -176,34 +176,32 @@ char *CLogBook::LoadFile(char *filename)
 
     char *raw = (char *)malloc(size);
     char *out = (char *)malloc(size);
-    DWORD read = 0;
+    DWORD read;
     ReadFile(h, raw, size, &read, 0);
     CloseHandle(h);
 
     char *src = raw;
     char *dst = out;
-    unsigned int remaining = size;
-    while (remaining > 0)
+    while (size > 0)
     {
-        char ch = *src;
-        if ((ch == '\n' && src[1] == '\r') || (ch == '\r' && src[1] == '\n'))
+        if ((*src == '\n' && src[1] == '\r') || (*src == '\r' && src[1] == '\n'))
         {
             src += 2;
-            remaining -= 2;
+            size -= 2;
+            *dst++ = '\r';
         }
-        else if (ch == '\n' || ch == '\r')
+        else if (*src == '\n' || *src == '\r')
         {
             src++;
-            remaining--;
+            size--;
+            *dst++ = '\r';
         }
         else
         {
-            *dst++ = ch;
+            *dst++ = *src;
             src++;
-            remaining--;
-            continue;
+            size--;
         }
-        *dst++ = '\r';
     }
     *dst = 0;
     free(raw);
