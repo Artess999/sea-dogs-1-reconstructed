@@ -1494,3 +1494,42 @@ original`, Accuracy **92.24%**, Progress **92.24%**, Implemented **196 / 196**,
 155/196 raw perfect function rows, datacmp 710 variables / 0 issues,
 vtables 10/10 100%, `verexp` empty; `method_queue.py refresh` drops the row
 from the queue.
+
+## RansackFont::ClipBlit functional identity and naming recheck (2026-12-24)
+
+REA IDA at `0x1000D330` (103 instructions, 313 bytes) and the reconstructed
+source are functionally identical: reject a negative surface, fetch the sprite
+bounds with `GetSpriteRect`, derive the destination rectangle left/top/width/
+height and the source right/left/bottom/top, compute the single-precision
+`scaleX`/`scaleY` ratios, then clip a negative destination left/top by moving
+the source left/top and clip an overflowing right/bottom edge against the
+sprite bounds while updating the source rectangle. The row is now **100.00%**
+(was 69.57%).
+
+The remaining differences were the source shape already proven by the 100%
+sibling `TWN_FONT::ClipBlit`/`MAP_FONT::ClipBlit` rows:
+
+- Use `float` for both ratios (`fild`/`fidiv` single-precision sequence instead
+  of the double `fild`/`fild`/`fdivp` sequence) and single-precision
+  expressions in all four clip branches, with no double casts.
+- Drop the reconstructed extra `dstBottom`, `originalDstLeft`, `rightOffset`
+  and `bottomOffset` locals; derive `destHeight` directly from
+  `dstRect->bottom - dstRect->top` and write the right/bottom offsets inline
+  as `(destLeft + destWidth - bounds.right)` /
+  `(destTop + destHeight - bounds.bottom)`. Declaring `destLeft`, `destTop`,
+  `destWidth`, `destHeight`, then `srcRight`, `srcLeft`, `scaleX`, `srcBottom`,
+  `srcTop`, `scaleY` restores the reference stack slots, register allocation
+  (`edx` keeps `destLeft`) and every branch instruction order.
+
+Naming recheck: the canonical decorated symbol
+`?ClipBlit@RansackFont@@QAEXHPAUtagRECT@@0@Z` confirms
+`void __thiscall (int, RECT *, RECT *)`. No reference RANSACK DLL string
+contains `ClipBlit`, `srcRect`, `dstRect` or the local names; the semantic
+names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1560a bytes on both sides`; reccmp reports
+`RansackFont::ClipBlit (0x1000d330) is 100.00% similar to the original`,
+Accuracy **92.40%**, Progress **92.40%**, Implemented **196 / 196**, datacmp
+710 variables / 0 issues, vtables 10/10 100%, `verexp` empty;
+`method_queue.py refresh` drops the row from the queue.
