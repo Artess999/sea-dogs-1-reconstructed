@@ -189,62 +189,77 @@ int MenuUiManager::Dispatch(int event, int wParam, int lParam)
         pressed = -1;
     POINT pt;
     GetMenuCursorPos(&pt);
-    int hit;
-    for (hit = 0; hit < count; ++hit)
+    int index = 0;
+    MenuControl **p = widgets;
+    for (;;)
     {
-        MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(widgets[hit]);
+        if (index >= count)
+        {
+            index = -1;
+            break;
+        }
+        MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(*p);
         RECT rc = w->m_screenRect;
         OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
-        if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(widgets[hit])->m_modal)
+        if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(*p)->m_modal)
             break;
+        ++index;
+        ++p;
     }
-    if (hit >= count)
-        hit = -1;
     if (active >= 0)
-        hit = active;
-    else if (pressed >= 0 && event != WM_MOUSEMOVE)
-        hit = pressed;
-
-    if (reinterpret_cast<MenuWindowBase *>(widgets[0])->m_modal && hit != 0)
+        index = active;
+    if (active < 0 && pressed >= 0 && event != WM_MOUSEMOVE)
+        index = pressed;
+    if (reinterpret_cast<MenuWindowBase *>(widgets[0])->m_modal && index != 0)
         return 1;
-    if (hit >= 0)
+    if (index >= 0)
+        reinterpret_cast<MenuWindowBase *>(widgets[index])->Input(event, wParam, lParam);
+    switch (event)
     {
-        reinterpret_cast<MenuWindowBase *>(widgets[hit])->Input(event, wParam, lParam);
-    }
-
-    if (event == WM_LBUTTONDOWN)
-    {
-        GetMenuCursorPos(&pt);
-        int index;
-        for (index = 0; index < count; ++index)
+        case WM_LBUTTONDOWN:
         {
-            MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(widgets[index]);
-            RECT rc = w->m_screenRect;
-            OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
-            if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(widgets[index])->m_modal)
-                break;
+            GetMenuCursorPos(&pt);
+            index = 0;
+            for (;;)
+            {
+                if (index >= count)
+                {
+                    index = -1;
+                    break;
+                }
+                MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(widgets[index]);
+                RECT rc = w->m_screenRect;
+                OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
+                if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(widgets[index])->m_modal)
+                    break;
+                ++index;
+            }
+            BringToFront(index);
+            GetMenuCursorPos(&pt);
+            index = 0;
+            for (;;)
+            {
+                if (index >= count)
+                {
+                    index = -1;
+                    break;
+                }
+                MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(widgets[index]);
+                RECT rc = w->m_screenRect;
+                OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
+                if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(widgets[index])->m_modal)
+                    break;
+                ++index;
+            }
+            active = index;
+            break;
         }
-        if (index >= count)
-            index = -1;
-        BringToFront(index);
-        GetMenuCursorPos(&pt);
-        for (index = 0; index < count; ++index)
+        case WM_LBUTTONUP:
         {
-            MenuWindowBase *w = reinterpret_cast<MenuWindowBase *>(widgets[index]);
-            RECT rc = w->m_screenRect;
-            OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
-            if (PtInRect(&rc, pt) || reinterpret_cast<MenuWindowBase *>(widgets[index])->m_modal)
-                break;
+            pressed = active;
+            active = -1;
+            return 1;
         }
-        if (index >= count)
-            index = -1;
-        active = index;
-    }
-    else if (event == WM_LBUTTONUP)
-    {
-        int active = this->active;
-        this->active = -1;
-        pressed = active;
     }
     return 1;
 }
