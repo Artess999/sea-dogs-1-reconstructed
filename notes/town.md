@@ -65,12 +65,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x185fa bytes on both sides` |
-| reccmp Accuracy | **92.71%** |
-| reccmp Progress | **92.71%** |
+| `build_debug_vc6.py` `.text` parity | `0x1862a bytes on both sides` |
+| reccmp Accuracy | **93.00%** |
+| reccmp Progress | **93.00%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 171 of 210 (39 rows below 100%, 30 below 70%) |
+| perfect function rows | 182 of 210 (38 rows below 100%, 28 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **861 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -239,8 +239,6 @@ Rows below 70% (all verified as above):
 | 0x1000b2e0 | `TWN_TRADE::GenerateGoods` | 60.05% |
 | 0x10007b00 | `TWN_ShipyardDialogCallback` | 60.32% |
 | 0x1000a420 | `TWN_CreateTextBox` | 60.50% |
-| 0x100056c0 | `TWN_SHIPYARD::UpdateMode` | 60.78% |
-| 0x1000ec70 | `TWN_PATH::ResolveApp` | 60.81% |
 
 This is the functional-identity state; the target remains IN PROGRESS until
 reccmp closure (Accuracy/Progress 100.00%).
@@ -1460,3 +1458,36 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms `const char *__thiscall TWN_PATH::ResolveApp(const char *, char *)`;
   no reference TOWN DLL string mentions `ResolveApp`, `segment`, `next`,
   `SplitPathToken` or the local buffer names, so the semantic names are kept.
+
+## `TWN_SHIPYARD::UpdateMode` exact match (2026-12-24)
+
+- REA IDA disassembly `0x100056C0` (1342 bytes) confirms the reconstruction is
+  functionally identical. Every return path ends directly after the
+  `m_refresh = 1` store with no EAX materialization, so the method returns
+  `void`; updated `shipyard.h`, `shipyard.cpp` and the catalogue symbol to
+  `?UpdateMode@TWN_SHIPYARD@@QAEXH@Z`.
+- The mode assignment is written as `if (selectedRow == 0) m_actionMode = 0;
+  else if (selectedRow > 1) m_actionMode = 1;`, matching the reference
+  `test eax,eax; jnz ...; mov [esi+0x1400c],eax; jmp ...; cmp eax,edi; jle ...;
+  mov [esi+0x1400c],edi` layout.
+- The dispatch is a `switch (m_actionMode)` with cases 0/1/2 and a shared
+  trailing `m_refresh = 1;`; VC6 emits the reference `sub eax,0; je ...;
+  dec eax; je ...; dec eax; jne ...` chain and lays the blocks out in the
+  reference order (case 2, case 1, case 0, shared tail), with the common tail
+  duplicated into each case epilogue.
+- Inverting the mode-1 conditions (`g_shipIndex >= 0`, `m_minClass >
+  record->shipClass`, `*TwnShipyardGold() < m_buyPrice`) reproduces the
+  reference fallthrough arms and branch order (`jge`/`jle` polarity and the
+  negative-path block placement).
+- Placing `m_hullTarget = m_hullBase;` before `m_rigTarget = m_rigBase;` in
+  case 0 produces the reference load/store schedule (`rigBase` into `ecx`,
+  `hullBase` into `eax`, `rigTarget` store, then `hullTarget` store).
+- `TWN_SHIPYARD::UpdateMode` is now **100.00%** and drops out of the method
+  queue; re-measured TOWN Accuracy/Progress **93.00% / 93.00%**, Implemented
+  210/210, perfect function rows 182/210, `.text` parity `0x1862a bytes on both
+  sides`, `datacmp` 861 variables / 0 issues, 10/10 vtables 100%, `verexp`
+  empty, `annotations_lint --strict` clean.
+- Naming recheck: decorated symbol `?UpdateMode@TWN_SHIPYARD@@QAEXH@Z`
+  confirms `void __thiscall TWN_SHIPYARD::UpdateMode(int)`. No reference TOWN
+  DLL string mentions `UpdateMode` or `selectedRow`; the semantic parameter
+  name is retained.

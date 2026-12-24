@@ -638,18 +638,13 @@ int TWN_SHIPYARD::Update()
 }
 
 // 0x100056C0
-int TWN_SHIPYARD::UpdateMode(int selectedRow)
+void TWN_SHIPYARD::UpdateMode(int selectedRow)
 {
     char buffer[256];
-    if (selectedRow)
-    {
-        if (selectedRow > 1)
-            m_actionMode = 1;
-    }
-    else
-    {
+    if (selectedRow == 0)
         m_actionMode = 0;
-    }
+    else if (selectedRow > 1)
+        m_actionMode = 1;
 
     m_buttonSlots[1].widget->SetActive(0);
     m_buttonSlots[2].widget->SetActive(0);
@@ -678,99 +673,91 @@ int TWN_SHIPYARD::UpdateMode(int selectedRow)
     sprintf(buffer, m_statDescs[18].text, player->items[0]);
     m_editHelp2->SetText(buffer);
 
-    int mode = m_actionMode;
-    if (mode == 0)
+    switch (m_actionMode)
     {
-        m_rigTarget = m_rigBase;
-        m_hullTarget = m_hullBase;
+        case 0:
+            m_hullTarget = m_hullBase;
+            m_rigTarget = m_rigBase;
 
-        m_buttonSlots[1].widget->SetActive(1);
-        m_buttonSlots[1].widget->SetState(m_fleetIndex != 0 ? 3 : 0);
-        if (m_fleetIndex != 0 && reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_slot == 0)
-            m_buttonSlots[1].widget->SetState(0);
+            m_buttonSlots[1].widget->SetActive(1);
+            m_buttonSlots[1].widget->SetState(m_fleetIndex != 0 ? 3 : 0);
+            if (m_fleetIndex != 0 && reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_slot == 0)
+                m_buttonSlots[1].widget->SetState(0);
 
-        m_buttonSlots[2].widget->SetActive(1);
-        m_buttonSlots[16].widget->SetActive(1);
-        m_buttonSlots[5].widget->SetActive(1);
-        m_buttonSlots[6].widget->SetActive(1);
-        m_buttonSlots[7].widget->SetActive(1);
-        m_buttonSlots[8].widget->SetActive(1);
+            m_buttonSlots[2].widget->SetActive(1);
+            m_buttonSlots[16].widget->SetActive(1);
+            m_buttonSlots[5].widget->SetActive(1);
+            m_buttonSlots[6].widget->SetActive(1);
+            m_buttonSlots[7].widget->SetActive(1);
+            m_buttonSlots[8].widget->SetActive(1);
 
-        TWN_DrawText(g_townFont, m_statDescs[12].fontName, m_statDescs[12].fontSize, static_cast<int>(m_screenSurface),
-                     m_statDescs[12].x, m_statDescs[12].y, m_statDescs[12].flags, 0, m_statDescs[12].color,
-                     g_strFormatStr_7, m_statDescs[12].text);
-        TWN_DrawText(g_townFont, m_statDescs[13].fontName, m_statDescs[13].fontSize, static_cast<int>(m_screenSurface),
-                     m_statDescs[13].x, m_statDescs[13].y, m_statDescs[13].flags, 0, m_statDescs[13].color,
-                     g_strFormatStr_8, m_statDescs[13].text);
+            TWN_DrawText(g_townFont, m_statDescs[12].fontName, m_statDescs[12].fontSize,
+                         static_cast<int>(m_screenSurface), m_statDescs[12].x, m_statDescs[12].y, m_statDescs[12].flags,
+                         0, m_statDescs[12].color, g_strFormatStr_7, m_statDescs[12].text);
+            TWN_DrawText(g_townFont, m_statDescs[13].fontName, m_statDescs[13].fontSize,
+                         static_cast<int>(m_screenSurface), m_statDescs[13].x, m_statDescs[13].y, m_statDescs[13].flags,
+                         0, m_statDescs[13].color, g_strFormatStr_8, m_statDescs[13].text);
 
-        m_editHull->SetActive(1);
-        m_editRig->SetActive(1);
-        m_editHullSum->SetActive(1);
-        m_editRigSum->SetActive(1);
-        UpdateCost();
-        m_editSumma->SetActive(1);
-        m_editDamages->SetActive(1);
-        UpdateCost();
-        sprintf(buffer, m_statDescs[19].text, m_cannonCost + m_shipValue);
-        m_editSumma->SetText(buffer);
-        m_refresh = 1;
-        return 1;
-    }
+            m_editHull->SetActive(1);
+            m_editRig->SetActive(1);
+            m_editHullSum->SetActive(1);
+            m_editRigSum->SetActive(1);
+            UpdateCost();
+            m_editSumma->SetActive(1);
+            m_editDamages->SetActive(1);
+            UpdateCost();
+            sprintf(buffer, m_statDescs[19].text, m_cannonCost + m_shipValue);
+            m_editSumma->SetText(buffer);
+            m_refresh = 1;
+            return;
 
-    if (mode == 1)
-    {
-        sprintf(buffer, m_statDescs[19].text, m_buyPrice);
-        if (static_cast<int>(g_shipIndex) < 0)
-        {
-            GAME_SHIP_RECORD *record = &g_worldData->m_ships[m_selectedShip];
-            if (m_minClass <= record->shipClass)
+        case 1:
+            sprintf(buffer, m_statDescs[19].text, m_buyPrice);
+            if (static_cast<int>(g_shipIndex) >= 0)
             {
-                if (*TwnShipyardGold() >= m_buyPrice)
+                m_buttonSlots[3].widget->SetActive(0);
+                m_editBuy->SetText(m_buyButSellText);
+                m_editSummaNew->SetActive(1);
+                m_editSummaNew->SetText(buffer);
+            }
+            else
+            {
+                GAME_SHIP_RECORD *record = &g_worldData->m_ships[m_selectedShip];
+                if (m_minClass > record->shipClass)
                 {
+                    m_buttonSlots[3].widget->SetActive(0);
                     m_editSummaNew->SetActive(1);
                     m_editSummaNew->SetText(buffer);
-                    m_buttonSlots[3].widget->SetActive(1);
+                    sprintf(buffer, m_buyButClassText, m_minClass);
+                    m_editBuy->SetText(buffer);
                 }
-                else
+                else if (*TwnShipyardGold() < m_buyPrice)
                 {
                     m_buttonSlots[3].widget->SetActive(0);
                     m_editBuy->SetText(m_buyButMoneyText);
                     m_editSummaNew->SetActive(1);
                     m_editSummaNew->SetText(buffer);
                 }
+                else
+                {
+                    m_editSummaNew->SetActive(1);
+                    m_editSummaNew->SetText(buffer);
+                    m_buttonSlots[3].widget->SetActive(1);
+                }
             }
-            else
-            {
-                m_buttonSlots[3].widget->SetActive(0);
-                m_editSummaNew->SetActive(1);
-                m_editSummaNew->SetText(buffer);
-                sprintf(buffer, m_buyButClassText, m_minClass);
-                m_editBuy->SetText(buffer);
-            }
-        }
-        else
-        {
-            m_buttonSlots[3].widget->SetActive(0);
-            m_editBuy->SetText(m_buyButSellText);
-            m_editSummaNew->SetActive(1);
-            m_editSummaNew->SetText(buffer);
-        }
-        m_refresh = 1;
-        return 1;
-    }
+            m_refresh = 1;
+            return;
 
-    if (mode == 2)
-    {
-        m_editSummaNew->SetActive(1);
-        sprintf(buffer, g_strSheatheCostDGold, m_buyPrice);
-        m_editSummaNew->SetText(buffer);
-        m_buttonSlots[4].widget->SetActive(1);
-        m_refresh = 1;
-        return 1;
+        case 2:
+            m_editSummaNew->SetActive(1);
+            sprintf(buffer, g_strSheatheCostDGold, m_buyPrice);
+            m_editSummaNew->SetText(buffer);
+            m_buttonSlots[4].widget->SetActive(1);
+            m_refresh = 1;
+            return;
     }
 
     m_refresh = 1;
-    return 1;
 }
 
 // 0x10005C00

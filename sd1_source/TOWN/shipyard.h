@@ -136,7 +136,7 @@ public:
 
     float GetRigPercent();            // 0x10005270
     void UpdateCost();                // 0x10005310
-    int UpdateMode(int selectedRow);  // 0x100056C0
+    void UpdateMode(int selectedRow);  // 0x100056C0
     void SelectItem(int index);  // 0x10005C00
     void UpdateWeaponDisplay();  // 0x10005F10
     void UpdateInfo();           // 0x10006120
