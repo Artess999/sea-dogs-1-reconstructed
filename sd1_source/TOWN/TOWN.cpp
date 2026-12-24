@@ -385,18 +385,15 @@ dword TOWN::ProcessMessage(dword event, dword wParam, dword lParam)
 
 int __fastcall TWN_SwitchScreen(int index)
 {
-    int result;
     if (index >= 0)
     {
         if (index == 15)
         {
             return (int)VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 3002, 5, 0, 0);
         }
-        result = (int)g_activeScreen;
         g_screenSwitchPending = 1;
         g_requestedScreen = (dword)index;
         if ((int)g_activeScreen >= 0)
             return g_screenWindows[g_activeScreen]->Activate();
     }
-    return result;
 }

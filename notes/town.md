@@ -65,12 +65,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x185ea bytes on both sides` |
-| reccmp Accuracy | **92.32%** |
-| reccmp Progress | **92.32%** |
+| `build_debug_vc6.py` `.text` parity | `0x185da bytes on both sides` |
+| reccmp Accuracy | **92.52%** |
+| reccmp Progress | **92.52%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 168 of 210 (42 rows below 100%, 32 below 70%) |
+| perfect function rows | 170 of 210 (40 rows below 100%, 31 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **861 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -186,7 +186,7 @@ classes are:
    RANSACK flags are kept.
 2. **Compiler scheduling / branch layout / register allocation** in the shared
    UI framework port (the same kind of residues as RANSACK pass 3):
-   `TOWN::Realize`, `ProcessMessage`, `TWN_SwitchScreen`, `TWN_DrawTextBlock`,
+   `TOWN::Realize`, `ProcessMessage`, `TWN_DrawTextBlock`,
    `TWN_CreateTextBox`, `TWN_2D::ProcessEvent`, `TWN_FONT::BlendSurfaces`,
    `TWN_TEXTPANEL::Layout`, `TWN_PATH` helpers, and the `TWN_UI_MANAGER`
    dispatch methods. Diffs show the same branches/handlers with reordered
@@ -242,7 +242,6 @@ Rows below 70% (all verified as above):
 | 0x100056c0 | `TWN_SHIPYARD::UpdateMode` | 60.78% |
 | 0x1000ec70 | `TWN_PATH::ResolveApp` | 60.81% |
 | 0x10004cc0 | `TWN_SHIPYARD::Show` | 61.16% |
-| 0x10008410 | `TWN_SwitchScreen` | 61.54% |
 | 0x10005310 | `TWN_SHIPYARD::UpdateCost` | 61.81% |
 | 0x10011f20 | `TWN_UI_MANAGER::UiDispatch` | 61.99% |
 | 0x10011ba0 | `TWN_UI_MANAGER::TWN_UI_MANAGER` | 62.50% |
@@ -1373,3 +1372,23 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: the decorated symbol `?TWN_ShipyardButtonNotify@@YIXPAVTWN_BUTTON@@PAVTWN_SHIPYARD@@@Z`
   confirms the callback parameter types; no reference TOWN string mentions the
   callback or its local `shipyard` handle, so the semantic names are retained.
+
+## `TWN_SwitchScreen` exact match (2026-12-24)
+
+- REA IDA disassembly `0x10008410` (75 bytes) confirms the reconstruction is
+  functionally identical: `index < 0` returns immediately with no frame, the
+  `index == 15` branch calls the dispatch virtual slot and returns its result,
+  and the screen-change branch stores `g_screenSwitchPending = 1` and
+  `g_requestedScreen = index`, then tail-jumps through
+  `g_screenWindows[g_activeScreen]->Activate()` (`jmp dword ptr [edx+8]`).
+- The local `int result` in `TOWN.cpp` forced a `push ecx`/`pop ecx` frame and
+  made VC6 emit a call/return pair instead of the reference tail jump. Removing
+  the local and using direct returns (falling off the non-negative branches
+  like the reference) restored the exact 75-byte instruction stream.
+- `TWN_SwitchScreen` is now **100.00%** and drops out of the method queue;
+  re-measured TOWN Accuracy/Progress **92.52% / 92.52%**, Implemented 210/210,
+  perfect function rows 170/210, `.text` parity `0x185da`, `datacmp` 861
+  variables / 0 issues, 10/10 vtables 100%, `verexp` empty.
+- Naming recheck: the decorated symbol `?TWN_SwitchScreen@@YIHH@Z` confirms
+  `int __fastcall TWN_SwitchScreen(int index)`. No reference TOWN DLL string
+  mentions `TWN_SwitchScreen` or `index`, so the semantic names are retained.
