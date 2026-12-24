@@ -70,19 +70,52 @@ Full diff:
  }
 ```
 
+## Ctrl-held case (HUD hidden)
+
+Holding Ctrl sets `NAVIGATOR::m_ui.m_hideInterface = 1` and also hides
+`SQUAD_CONTROL`; the compass/HUD draw calls are skipped entirely.
+
+With the FOUNTAIN fix alone, the holes/shrouds still turn black while Ctrl is
+held. The remaining problem is that the 3D pass leaves texture-alpha render
+state that only gets flushed/applied when a later draw uses an alpha texture
+(the visible HUD normally performs such draws). With the interface hidden, no
+such draw occurs after the 3D pass, so stage 0 alpha state is left in the wrong
+state for the next frame.
+
+Adding a zero-area texture draw in `NAVIGATOR::Realize` when
+`m_ui.m_hideInterface` is set (using the already-loaded compass gear alpha
+texture) restores the required state flush without drawing any visible pixels:
+
+```cpp
+    m_renderService->SetRenderState(RENDER_STATE_TEXTUREADDRESS, RENDER_TADDRESS_WRAP);
+    m_renderService->SetRenderState(RENDER_STATE_ZFUNC, RENDER_COMPARE_GREATEREQUAL);
+    if (m_ui.m_hideInterface)
+    {
+        BuildQuadColor(5.0f, 5.0f, 5.0f, 5.0f, 0.0062500001f, 1.0f, 0.7875000238f, 0.0062500001f, m_map.m_verts);
+        m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[0], (dword)m_map.m_compassGearTextureA);
+        m_renderService->DrawProjectedTriangles((dword)&m_map.m_verts[3], (dword)m_map.m_compassGearTextureA);
+    }
+```
+
+Both fixes are needed: FOUNTAIN's alpha restore fixes normal HUD-visible
+play, and NAVIGATOR's hidden-mode flush fixes the Ctrl-held case.
+
 ## Verification
 
-- Build `FOUNTAIN` (`tools\recon\build.ps1 -Target FOUNTAIN`), then
-  `NAVIGATOR`/`ENGINE` if needed, and copy the build into the game folder.
+- Build `FOUNTAIN` (`tools\recon\build.ps1 -Target FOUNTAIN`) and `NAVIGATOR`
+  (`$env:SD1_TC='rtm'; tools\recon\build.ps1 -Target NAVIGATOR`), then copy the
+  builds into the game folder.
 - Load `Open sea. 14 June.sav` and let the enemy fire (or temporarily zero the
   reload time in `CANNON::LoadWeaponTypes` to speed up the test).
 - Expected behavior: the compass stays blue with its markings, the shrouds
   render normally, the holes in the sails are transparent (sky/sea/background
-  shows through), and nothing goes black when the firing/splashes stop.
+  shows through), nothing goes black when the firing/splashes stop, and the
+  same transparency remains correct while Ctrl is held (HUD hidden).
 
 ## State
 
 The fixed build is left in the game folder
-(`C:\Program Files (x86)\1C\Sea Dogs\MODULES\FOUNTAIN.dll` and the staged build
-in `sd1_source\BUILD\game\`); the sources in git were reverted to their
-original state (the fix is intentionally uncommitted).
+(`C:\Program Files (x86)\1C\Sea Dogs\MODULES\FOUNTAIN.dll`,
+`MODULES\NAVIGATOR.dll`, and the staged build in `sd1_source\BUILD\game\`);
+the sources in git were reverted to their original state (the fix is
+intentionally uncommitted).
