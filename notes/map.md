@@ -1268,3 +1268,29 @@ mentions `UiDispatch` or its parameter/local names, so semantic names are kept.
 Measured after a full rebuild: `.text 0x191fa bytes on both sides`; reccmp
 `--nolib` Accuracy 86.41%, Progress 85.54%, Implemented 197/199; `datacmp`
 703 variables, 0 issues.
+
+## MAP_UI_MANAGER::UiDispatch compiler tie-break recheck (2026-12-24)
+
+Rechecked the remaining 99.51% row against the VC6 optimizer references
+(`MSVC6-decomp/c2/regalloc/score_live_ranges.c`,
+`insert_live_range_by_priority.c`, `choose_register_for_live_range.c` and
+`build_live_ranges.c`) and probed source shapes with the real MAP compiler
+flags in a scratch translation unit. Every shape that makes C2 emit the
+reference `jle notfound` before the first-scan pointer init (moving `p =
+widgets` behind the `count > 0` branch, or using `widgets[index]` so C2 creates
+the pointer induction inside the guard) also makes C2 color the pointer live
+range before `index`, yielding the swapped `xor edi,edi; ...; mov ebx,esi`
+pair: the resulting 93.66% row matches the reference control flow but not the
+register roles. Keeping the explicit pointer before the loop preserves the
+reference `ebx` index / `edi` pointer split (all 204 other instructions match)
+but C2 schedules `mov edi,esi` before `jle`. Tested declaration/name/scope
+changes (which the `/Od` frame-order probe says can affect only frame-slot
+buckets), loop forms (`for(;;)`, `while`, `for(;cond;)`, `do/while`), single
+`index = -1` normalisation after the loop, conditional pointer init, pointer
+alias/const, and pointer recomputation; none produced both the reference
+branch order and register split without changing another instruction or the
+count<=0 semantics. The clean baseline source is kept unchanged; the row stays
+at 99.51% (204/205 instructions, one independent `jle`/`mov` scheduler
+tie-break) as a documented residue. Measured after a full rebuild: `.text
+0x191fa bytes on both sides`; reccmp `--nolib` Accuracy 86.27%, Progress
+84.54%, Implemented 97.99% (195/199); `datacmp` 703 variables, 0 issues.
