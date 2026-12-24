@@ -2028,6 +2028,12 @@ RECT g_screenRect2;
 MAP_TYPE_ICON g_typeIcons[32];
 // GLOBAL: MAP 0x10055544
 int g_cursorIndex;
+// GLOBAL: MAP 0x100555A0
+int g_unk_100555A0;
+// GLOBAL: MAP 0x100555A4
+int g_unk_100555A4;
+// GLOBAL: MAP 0x100555A8
+int g_unk_100555A8;
 // GLOBAL: MAP 0x100555F0
 int g_playerMonth;
 // GLOBAL: MAP 0x100555F4

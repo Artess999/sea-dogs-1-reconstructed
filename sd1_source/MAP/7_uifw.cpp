@@ -573,59 +573,44 @@ int __fastcall MapCreateButton(const char *app, const char *key, int surface, in
 CScrollBar *__fastcall MapCreateTextBox(const char *app, const char *key, int surface, MAP_2D *r2d, int id, void *desc,
                                         UI_NOTIFY callback, dword owner)
 {
-    int values[8];
-    int xPos, yPos, xPos2, yPos2, left, top, right, bottom;
-    RECT rectUp;
-    RECT rectDown;
-    RECT unusedRect1;
-    RECT unusedRect2;
-    RECT unusedRect3;
-    char *text;
-    CScrollBar *edit;
-
-    for (int i = 0; i < 8; ++i)
-        values[i] = -1;
-    text = g_path->GetKey(app, key);
-    sscanf(text, g_textBoxLayoutFormat, &values[0], &values[1], &values[2], &values[3], &values[4], &values[5],
-           &values[6], &values[7]);
-
-    xPos = (int)(values[1] * g_uiScaleX - 22.0f);
-    yPos = (int)(values[2] * g_uiScaleY);
-    xPos2 = (int)(values[3] * g_uiScaleX - 22.0f);
-    yPos2 = (int)(values[4] * g_uiScaleY);
-    left = (int)(values[5] * g_uiScaleX - 22.0f);
-    top = (int)(values[6] * g_uiScaleY);
-    bottom = (int)(values[6] * g_uiScaleY) + (int)(values[7] * g_uiScaleY);
+    int type, x1, y1, x2, y2, x3, y3, height;
+    type = -1;
+    sscanf(g_path->GetKey(app, key), g_textBoxLayoutFormat, &type, &x1, &y1, &x2, &y2, &x3, &y3, &height);
 
     MAP_EDITBOX_LAYOUT *layout = (MAP_EDITBOX_LAYOUT *)desc;
-    layout->x1 = xPos;
-    layout->y1 = yPos;
-    layout->x2 = xPos2;
-    layout->y2 = yPos2;
-    layout->x3 = left;
-    layout->y3 = (int)(values[6] * g_uiScaleY);
-    layout->height = (int)(values[7] * g_uiScaleY);
+    layout->x1 = (int)(x1 * g_uiScaleX - g_unk_1bb28);
+    layout->y1 = (int)(y1 * g_uiScaleY);
+    layout->x2 = (int)(x2 * g_uiScaleX - g_unk_1bb28);
+    layout->y2 = (int)(y2 * g_uiScaleY);
+    layout->x3 = (int)(x3 * g_uiScaleX - g_unk_1bb28);
+    layout->y3 = (int)(y3 * g_uiScaleY);
+    layout->height = (int)(height * g_uiScaleY);
 
     RECT box;
-    box.left = left;
-    box.top = top;
-    box.right = left + 22;
-    box.bottom = bottom;
-    edit = r2d->CreateEditBox(id, &box, 10, callback, owner);
+    box.left = layout->x3;
+    box.top = layout->y3;
+    box.right = layout->x3 + 22;
+    box.bottom = layout->y3 + layout->height;
+    CScrollBar *edit = r2d->CreateEditBox(id, &box, 10, callback, owner);
 
+    RECT rectUp;
+    RECT rectDown;
     g_api2d->GetSpriteRect(g_scrollUpTex[0], &rectUp);
     OffsetRect(&rectUp, layout->x1, layout->y1);
     g_api2d->GetSpriteRect(g_scrollDownTex[0], &rectDown);
     OffsetRect(&rectDown, layout->x2, layout->y2);
     r2d->AttachEditBoxButtons(edit, &rectUp, &rectDown, 0, 7);
 
-    if (values[0] == -1)
+    if (type == -1)
     {
+        RECT unusedRect1;
+        RECT unusedRect2;
+        RECT unusedRect3;
         g_api2d->GetSpriteRect(g_unk_100555A0, &unusedRect1);
         g_api2d->GetSpriteRect(g_unk_100555A4, &unusedRect2);
         g_api2d->GetSpriteRect(g_unk_100555A8, &unusedRect3);
     }
-    if (values[0] >= 0)
+    if (type >= 0)
     {
         MapFillRect(surface, 2, rectUp.left - 7, rectUp.top - 7, rectDown.right + 7, rectDown.bottom + 7, 0);
     }

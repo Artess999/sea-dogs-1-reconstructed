@@ -274,8 +274,9 @@ struct MAP_EDITBOX_LAYOUT
     int y2;
     int x3;
     int y3;
-    int unk_1C[13];
+    int unk_1C[12];
     int height;
+    int unk_50;
 };
 
 // ---------------------------------------------------------------------------

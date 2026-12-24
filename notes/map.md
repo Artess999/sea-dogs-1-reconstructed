@@ -1,5 +1,39 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MapCreateTextBox functional identity and matching closure (2026-12-24)
+
+REA IDA at `0x1000B700` (`0x1000B700..0x1000B930`, 563 bytes) confirms the
+complete body: initialise only the first parsed value to -1, read the layout
+string through `g_path->GetKey(app, key)` inline inside the `sscanf` call, scale
+the eight `%d` fields with `g_uiScaleX`/`g_uiScaleY` (x fields subtract the
+`g_unk_1bb28` 22.0 constant) into `MAP_EDITBOX_LAYOUT` at `+0x04..+0x18`,
+`+0x4C`, build the edit box RECT from x3/y3/height, call
+`MAP_2D::CreateEditBox`, fetch/offset the scroll-up and scroll-down sprite
+rects and call `AttachEditBoxButtons`, optionally fetch three unused sprite
+rects when the first value is -1, and draw the fill rect when it is >= 0.
+Source-shape fixes: the eight parsed integers are eight separate `int` locals
+(`type`, `x1`, `y1`, `x2`, `y2`, `x3`, `y3`, `height`), not `int values[8]`;
+under `/Og` pack_frame_locals the 32-byte array was a single large slot
+allocated at the top of the frame, whereas eight 4-byte locals sort after the
+six 16-byte RECT slots and land in the reference bottom `-0x80..-0x64` block,
+reproducing the exact `-0x80..-0x10` frame layout. The source calls
+`sscanf` with `g_path->GetKey(app, key)` directly, uses `g_unk_1bb28` instead of
+the literal `22.0f`, and uses `layout->x3`/`layout->y3`/`layout->height` for the
+box RECT. `MAP_EDITBOX_LAYOUT::height` was moved from `+0x50` to the reference
+`+0x4C` (`unk_1C[12]`, height, `unk_50` keeps the struct size and the
+`CMainMap::Init` allocation shape unchanged). Added `GLOBAL` markers for
+`g_unk_100555A0` (`0x100555A0`), `g_unk_100555A4` (`0x100555A4`) and
+`g_unk_100555A8` (`0x100555A8`), resolving the remaining `<OFFSET>` operands.
+The row is now 100.00% with an empty diff and left the queue. Naming recheck:
+the canonical decorated symbol
+`?MapCreateTextBox@@YIPAVCScrollBar@@PBD0HPAVMAP_2D@@HPAXP6IX2K@ZK@Z` confirms
+`CScrollBar *__fastcall MapCreateTextBox(const char *, const char *, int, MAP_2D *, int, void *, UI_NOTIFY, dword)`;
+no reference string mentions the method or its parameter/local names, so the
+semantic names are kept. Measured after a full rebuild: `.text 0x1915a bytes on
+both sides`; reccmp `--nolib` Accuracy **87.72%**, Progress **85.96%**,
+Implemented **97.99% (195 / 199)**; `datacmp` 731 variables, 0 issues; `verexp`
+empty; annotations lint clean.
+
 ## CMainMap::ProcessMessage(DWORD,DWORD,DWORD) functional identity and matching closure (2026-12-24)
 
 REA IDA at `0x10007CC0` (`0x10007cc0..0x10007ff0`, 816 bytes: body, both
