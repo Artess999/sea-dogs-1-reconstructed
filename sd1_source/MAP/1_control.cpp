@@ -555,51 +555,31 @@ void CEdit::HandleKey(int key)
 {
     switch (key)
     {
-        case VK_BACK:
+        case VK_DELETE:
         {
             if (m_clearFlag)
             {
                 m_text[0] = 0;
                 m_clearFlag = 0;
-                m_cursor = 0;
             }
             int len = (int)strlen(m_text);
-            if (len >= 0)
+            if (len <= 0)
+                return;
+            int cursor = m_cursor;
+            if (cursor < len)
             {
-                int cursor = m_cursor;
-                if (cursor > 0)
-                {
-                    if (cursor == len)
-                        m_text[cursor - 1] = 0;
-                    else
-                    {
-                        for (int j = cursor; j <= 4095; ++j)
-                            m_text[j - 1] = m_text[j];
-                    }
-                    m_redraw = 1;
-                    m_cursor = cursor - 1;
-                }
+                memcpy(&m_text[cursor], &m_text[cursor + 1], 0xFFE - cursor);
+                m_redraw = 1;
+                return;
             }
             break;
         }
-        case VK_RETURN:
-            m_clearFlag = 0;
-            m_result = 1;
-            m_redraw = 1;
-            return;
-        case VK_END:
-        case VK_HOME:
-        case VK_UP:
-        case VK_DOWN:
-            m_clearFlag = 0;
-            m_redraw = 1;
-            return;
         case VK_LEFT:
             m_clearFlag = 0;
             if (m_cursor > 0)
             {
-                --m_cursor;
                 m_redraw = 1;
+                --m_cursor;
                 return;
             }
             break;
@@ -612,23 +592,37 @@ void CEdit::HandleKey(int key)
                 return;
             }
             break;
-        case VK_DELETE:
+        case VK_RETURN:
+            m_clearFlag = 0;
+            m_result = 1;
+            m_redraw = 1;
+            return;
+        case VK_END:
+        case VK_HOME:
+        case VK_UP:
+        case VK_DOWN:
+            m_clearFlag = 0;
+            m_redraw = 1;
+            return;
+        case VK_BACK:
         {
             if (m_clearFlag)
             {
                 m_text[0] = 0;
                 m_clearFlag = 0;
+                m_cursor = 0;
             }
             int len = (int)strlen(m_text);
-            if (len >= 1)
+            if (len >= 0)
             {
-                int cursor = m_cursor;
-                if (cursor < len)
+                if (m_cursor > 0)
                 {
-                    for (int j = cursor; j < 4095; ++j)
-                        m_text[j] = m_text[j + 1];
+                    if (m_cursor == len)
+                        m_text[m_cursor - 1] = 0;
+                    else
+                        memcpy(&m_text[m_cursor - 1], &m_text[m_cursor], 0xFFF - m_cursor);
                     m_redraw = 1;
-                    return;
+                    --m_cursor;
                 }
             }
             break;
