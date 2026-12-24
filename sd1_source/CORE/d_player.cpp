@@ -12,8 +12,8 @@ CORE_PLAYER::CORE_PLAYER()
 {
     memset(&m_profile, 0, 0x338);
     memset(&m_ship, 0, 0x2F0);
-    memset(unk_4B0, 0, 0x24);
-    memset(unk_7EC, 0, 0x50);
+    memset(&m_shipSkills, 0, 0x24);
+    memset(&m_rig, 0, 0x50);
     memset(&m_block, 0, 0x200);
     m_goodsNames = 0;
     m_itemNames = 0;
@@ -229,14 +229,14 @@ CORE_PLAYER_SAVE *CORE_PLAYER::SaveRecord(dword *size)
     cursor += 3;
     memcpy(cursor, &m_profile, sizeof(m_profile));
     cursor += sizeof(m_profile) / sizeof(dword);
-    memcpy(cursor, unk_4B0, sizeof(unk_4B0));
+    memcpy(cursor, &m_shipSkills, sizeof(m_shipSkills));
     cursor += 9;
     memcpy(cursor, &m_ship, sizeof(m_ship));
     cursor += sizeof(m_ship) / sizeof(dword);
-    memcpy(cursor, unk_7C4, sizeof(unk_7C4));
+    memcpy(cursor, m_borts, sizeof(m_borts));
     cursor += 10;
-    memcpy(cursor, unk_7EC, sizeof(unk_7EC));
-    cursor += sizeof(unk_7EC) / sizeof(dword);
+    memcpy(cursor, &m_rig, sizeof(m_rig));
+    cursor += sizeof(m_rig) / sizeof(dword);
     memcpy(cursor, &m_date.unk_34, 6 * sizeof(dword));
     cursor += 6;
     memcpy(cursor, &m_block, sizeof(m_block));
@@ -267,14 +267,14 @@ int CORE_PLAYER::LoadRecord(CORE_PLAYER_SAVE *saveData)
     cursor += 3;
     memcpy(&m_profile, cursor, sizeof(m_profile));
     cursor += sizeof(m_profile) / sizeof(dword);
-    memcpy(unk_4B0, cursor, sizeof(unk_4B0));
+    memcpy(&m_shipSkills, cursor, sizeof(m_shipSkills));
     cursor += 9;
     memcpy(&m_ship, cursor, sizeof(m_ship));
     cursor += sizeof(m_ship) / sizeof(dword);
-    memcpy(unk_7C4, cursor, sizeof(unk_7C4));
+    memcpy(m_borts, cursor, sizeof(m_borts));
     cursor += 10;
-    memcpy(unk_7EC, cursor, sizeof(unk_7EC));
-    cursor += sizeof(unk_7EC) / sizeof(dword);
+    memcpy(&m_rig, cursor, sizeof(m_rig));
+    cursor += sizeof(m_rig) / sizeof(dword);
     memcpy(&m_date.unk_34, cursor, 6 * sizeof(dword));
     cursor += 6;
     memcpy(&m_block, cursor, sizeof(m_block));
@@ -363,7 +363,7 @@ int CORE_PLAYER::UpdateExperience(int delta)
             }
         }
         int half = (cur->m_profile.rankNum - 1) / 2;
-        int result = 6 - half - cur->m_ship.unk_2EC;
+        int result = 6 - half - cur->m_ship.shipClass;
         cur->m_block.level = result;
         if (result < 0)
             cur->m_block.level = 0;

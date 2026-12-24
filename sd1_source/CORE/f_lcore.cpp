@@ -619,14 +619,14 @@ int LCORE::LoadCharacterFiles()
             DWORD got = 0;
             ReadFile(ship, &read, 4u, &got, 0);
             ReadFile(ship, &p->m_ship, 0x2F0u, &got, 0);
-            ReadFile(ship, p->unk_4B0, 0x24u, &got, 0);
+            ReadFile(ship, &p->m_shipSkills, 0x24u, &got, 0);
             CloseHandle(ship);
         }
         p->UpdateExperience(0);
         p->m_date.Set(1601, 6, 12, 17, 0);
         p->m_state = 3;
         if (p->m_profile.isPlayer == 1)
-            p->unk_4B0[2] = 5;
+            p->m_shipSkills.unk_000[2] = 5;
         ++playerIndex;
     }
     if (playerIndex < m_playerCount)

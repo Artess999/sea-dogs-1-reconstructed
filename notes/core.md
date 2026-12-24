@@ -1203,3 +1203,58 @@ parameter names `saveData` and `size` stay.
 
 CORE Accuracy/Progress 86.74 -> 87.48, 76 / 114 function rows at 1.0,
 `.text` parity `0x150ca`, `datacmp` 462 MATCH / 0 issues, `verexp` empty.
+
+## CORE_PLAYER save-record field naming (2026-12-24)
+
+Named the serialized `CORE_PLAYER`/`CORE_PLAYER_SAVE` sub-fields from the
+reconstructed sibling views and reference accesses; layout, offsets and total
+sizes are unchanged.
+
+- `CORE_PLAYER_PROFILE::unk_3D4` (player+0x3D4) -> `relation`:
+  `CHARACTER_EDITOR` `CHARACTER_DATA_BODY::m_relation` at the same offset is
+  the `relations.idf` record index saved from the "relation:" field.
+- `unk_4B0[9]` (player+0x4B0..0x4D3) -> `CORE_SHIP_SKILLS`: CORE
+  `LoadCharacterFiles`/`RunAction` read the 0x24-byte tail of
+  `RESOURCE/SHIPS/*.shp`; `TOOLS_SHIPEDITOR` writes the same 0x24-byte block as
+  `SHIP_EDITOR_SKILLS` (`soldierSkill`/`cannoneerSkill`/`sailorSkill` at
+  +0x4BC/+0x4C0/+0x4C4 and derived `soldierValue`/`cannoneerValue`/
+  `sailorValue` floats at +0x4C8/+0x4CC/+0x4D0).  The first three dwords
+  (+0x4B0..+0x4BB) stay `unk_000[3]`: the reference only tests
+  `[+0x4B4] & 3` in the SHIP speed setup (adds 4 to the crew stat) and writes
+  `[+0x4B8] = 5` for the player in `LCORE::LoadCharacterFiles`; no name
+  anchors those three words.
+- `CORE_SHIP_DATA::unk_024[0x20]` -> `model`: player+0x4F8 ship model filename
+  (`PLAYER_SHIP::m_model`; `SHIP` looks it up under ships.idf `filename`,
+  `TARGET` compares it with `model_fort`).
+- `CORE_SHIP_DATA::unk_054` -> `crewMin`: player+0x528 minimum crew
+  (`PLAYER_SHIP::m_minCrew`; CANNON/RANSACK/TOWN/SHIP minimum-crew checks).
+- `CORE_SHIP_DATA::unk_060[0x2C]` -> `ammoName[0x20]` + `weaponIndex` +
+  `unk_558[8]`: CANNON/STATUS/TARGET/SHIP access player+0x534 loaded ammo name
+  and player+0x554 cannon weapon type index (`m_ammoName`/`m_weaponIndex`);
+  +0x558 padding stays unknown.
+- `CORE_SHIP_DATA::unk_2EC` -> `shipClass`: player+0x7C0 ship class
+  (`PLAYER_SHIP::m_shipClass`, 7 = special; CORE `UpdateExperience` and
+  RANSACK/TOWN/SHIP/NAVIGATOR/PLANE use the same field).
+- `unk_7C4[10]` (player+0x7C4..0x7EB) -> `CORE_SHIP_BORT borts[5]`:
+  `CANNON_SHIP` aliases the same block as 5 x `{int count; float progress;}`
+  (`m_borts[5]`): CANNON writes per-side gun count and reload progress,
+  NAVIGATOR reads both, and FORT_CANNON writes +0x7C4 (fort shot/cannon count,
+  read as `m_fortCannonCount` in TARGET).
+- `unk_7EC[20]` (player+0x7EC..0x83B) -> `CORE_SHIP_RIG rig`: STATUS/SAIL/
+  RANSACK/TOWN/PLANE/TARGET/MAP use player+0x7F0 max sail/rig segments,
+  +0x7F4 current rig HP, +0x7F8 rig ratio and +0x7FC..+0x83B 16 per-segment
+  damage/cloth masks (`maxRig`, `curRig`, `rigRatio`, `rigDamage[16]`);
+  +0x7EC stays `unk_00`.
+- `CORE_PLAYER_BLOCK::unk_000[9]` -> `stats[9]`: SHIP/STATUS/TOWN/BOARDING/
+  CANNON/NAVIGATOR/SAIL read skill ranks 0..8 at player+0x83C
+  (`PLAYER_BLOCK::m_stats`/`GetStat`), with `level` at +0x860 and `flags` at
+  +0x864; +0x868..+0xA3B stays `unk_02C[117]`.
+- Kept `unk_14C[8]`/`unk_16C[3]` (player+0x14C..0x177),
+  `CORE_SHIP_DATA::unk_000[4]` (+0x4D4..+0x4D7), `unk_28C[0x60]`
+  (+0x760..+0x7BF), `CORE_LOCATION::unk_44` and `CORE_DATE::unk_34`: no
+  reference body reads them with a discernible meaning (only save-record copies
+  and constructor clears carry them).
+
+`CORE_PLAYER::SaveRecord` and `LoadRecord` remain 100.00%, CORE
+Accuracy/Progress remain 87.48%, `datacmp` 462 MATCH / 0 issues, `verexp`
+empty and `.text` parity stays `0x150ca`.

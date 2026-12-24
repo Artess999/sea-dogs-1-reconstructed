@@ -152,7 +152,7 @@ struct CORE_PLAYER_PROFILE
     int rankNum;             // +0x054 (player+0x1CC) rank number
     int experience;          // +0x058 (player+0x1D0) experience points
     int items[128];          // +0x05C (player+0x1D4)
-    int unk_3D4;             // +0x25C (player+0x3D4)
+    int relation;            // +0x25C (player+0x3D4) relations.idf record index
     int reputation;          // +0x260 (player+0x3D8) reputation score
     int originalNation;      // +0x264 (player+0x3DC)
     int freeSkillPoints;     // +0x268 (player+0x3E0) unspent skill points
@@ -163,22 +163,54 @@ struct CORE_PLAYER_PROFILE
     CORE_LOCATION location;  // +0x2F0 (player+0x468)
 };
 
+// Ship crew/officer block at player+0x4B0 (0x24 bytes, also stored at the end
+// of RESOURCE/SHIPS/*.shp; TOOLS_SHIPEDITOR writes it as its skills block).
+struct CORE_SHIP_SKILLS
+{
+    int unk_000[3];        // +0x000 .. +0x00B (player+0x4B0 .. +0x4BB)
+    int soldierSkill;      // +0x00C (player+0x4BC)
+    int cannoneerSkill;    // +0x010 (player+0x4C0)
+    int sailorSkill;       // +0x014 (player+0x4C4)
+    float soldierValue;    // +0x018 (player+0x4C8)
+    float cannoneerValue;  // +0x01C (player+0x4CC)
+    float sailorValue;     // +0x020 (player+0x4D0)
+};
+
 struct CORE_SHIP_DATA
 {
     byte unk_000[4];        // +0x000 (player+0x4D4 .. +0x4D7)
     char m_shipName[0x20];  // +0x004 (player+0x4D8 .. +0x4F7)
-    byte unk_024[0x20];     // +0x024 .. +0x043
+    char model[0x20];       // +0x024 .. +0x043 (player+0x4F8 .. +0x517) ship model filename
     int hullMax;            // +0x044 (player+0x518)
-    int hullCur;         // +0x048 (player+0x51C)
-    float hullRatio;     // +0x04C (player+0x520)
-    int crewMax;         // +0x050 (player+0x524)
-    int unk_054;         // +0x054 (player+0x528)
-    int crewCur;         // +0x058 (player+0x52C)
-    float crewRatio;     // +0x05C (player+0x530)
-    byte unk_060[0x2C];  // +0x060 .. +0x08B
-    int goods[128];      // +0x08C (player+0x560)
-    byte unk_28C[0x60];  // +0x28C .. +0x2EB
-    int unk_2EC;         // +0x2EC (player+0x7C0)
+    int hullCur;            // +0x048 (player+0x51C)
+    float hullRatio;        // +0x04C (player+0x520)
+    int crewMax;            // +0x050 (player+0x524)
+    int crewMin;            // +0x054 (player+0x528) minimum crew
+    int crewCur;            // +0x058 (player+0x52C)
+    float crewRatio;        // +0x05C (player+0x530)
+    char ammoName[0x20];    // +0x060 .. +0x07F (player+0x534 .. +0x553) loaded ammo
+    int weaponIndex;        // +0x080 (player+0x554) cannon weapon type index
+    byte unk_558[8];        // +0x084 .. +0x08B (player+0x558 .. +0x55F)
+    int goods[128];         // +0x08C (player+0x560)
+    byte unk_28C[0x60];     // +0x28C .. +0x2EB
+    int shipClass;          // +0x2EC (player+0x7C0) ship class (7 = special)
+};
+
+// One broadside slot at player+0x7C4 (5 entries x 8 bytes).
+struct CORE_SHIP_BORT
+{
+    int count;       // +0x000 (player+0x7C4) broadside gun count / fort cannon count
+    float progress;  // +0x004 (player+0x7C8) reload progress 0..1
+};
+
+// Rig state at player+0x7EC (0x50 bytes).
+struct CORE_SHIP_RIG
+{
+    dword unk_00;         // +0x000 (player+0x7EC)
+    int maxRig;           // +0x004 (player+0x7F0) sail segment count
+    float curRig;         // +0x008 (player+0x7F4) current rig HP
+    float rigRatio;       // +0x00C (player+0x7F8) curRig / maxRig
+    dword rigDamage[16];  // +0x010 .. +0x04F (player+0x7FC .. +0x83B) per-segment damage bits
 };
 
 struct CORE_PLAYER_HEADER
@@ -189,10 +221,10 @@ struct CORE_PLAYER_HEADER
 
 struct CORE_PLAYER_BLOCK
 {
-    int unk_000[9];    // +0x000
-    int level;         // +0x024
-    int flags;         // +0x028
-    int unk_02C[117];  // +0x02C
+    int stats[9];      // +0x000 skill ranks (player+0x83C .. +0x85F)
+    int level;         // +0x024 (player+0x860) computed ship/character level penalty
+    int flags;         // +0x028 (player+0x864)
+    int unk_02C[117];  // +0x02C (player+0x868 .. +0xA3B)
 };
 
 struct CORE_PLAYER_SAVE
@@ -204,10 +236,10 @@ struct CORE_PLAYER_SAVE
     int unk_14C[8];               // 11
     int unk_16C[3];               // 19
     CORE_PLAYER_PROFILE profile;  // 22 (206 dwords)
-    int unk_4B0[9];               // 228
+    CORE_SHIP_SKILLS shipSkills;  // 228 (9 dwords)
     CORE_SHIP_DATA ship;          // 237 (188 dwords)
-    int unk_7C4[10];              // 425
-    int unk_7EC[20];              // 435
+    CORE_SHIP_BORT borts[5];      // 425 (10 dwords)
+    CORE_SHIP_RIG rig;            // 435 (20 dwords)
     dword date[6];                // 455
     CORE_PLAYER_BLOCK block;      // 461 (128 dwords)
     int slot;                     // 589
@@ -298,10 +330,10 @@ public:
     int unk_14C[8];                 // +0x14C .. +0x16B
     int unk_16C[3];                 // +0x16C .. +0x177
     CORE_PLAYER_PROFILE m_profile;  // +0x178 .. +0x4AF
-    int unk_4B0[9];                 // +0x4B0 .. +0x4D3
+    CORE_SHIP_SKILLS m_shipSkills;  // +0x4B0 .. +0x4D3
     CORE_SHIP_DATA m_ship;          // +0x4D4 .. +0x7C3
-    int unk_7C4[10];                // +0x7C4 .. +0x7EB
-    int unk_7EC[20];                // +0x7EC .. +0x83B
+    CORE_SHIP_BORT m_borts[5];      // +0x7C4 .. +0x7EB
+    CORE_SHIP_RIG m_rig;            // +0x7EC .. +0x83B
     CORE_PLAYER_BLOCK m_block;      // +0x83C .. +0xA3B
     int m_slot;                     // +0xA3C
     CORE_PLAYER *m_slots[6];        // +0xA40 .. +0xA57

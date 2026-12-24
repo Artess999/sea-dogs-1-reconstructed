@@ -604,7 +604,7 @@ int CORE_ACTION::RunAction(char *text)
                             DWORD got = 0;
                             ReadFile(h, &shipHeader, 4u, &got, 0);
                             ReadFile(h, &p->m_ship, 0x2F0u, &got, 0);
-                            ReadFile(h, p->unk_4B0, 0x24u, &got, 0);
+                            ReadFile(h, &p->m_shipSkills, 0x24u, &got, 0);
                             CloseHandle(h);
                             wsprintfA(m_text, g_eventText[19], secondArg);
                             LogMessage(0, m_text);
