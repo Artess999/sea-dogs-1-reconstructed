@@ -2,7 +2,7 @@
 
 Shared `CVECTOR` definition lives in `COMMON_H/cvector.h` (layout and inline operators shared with the other camera/geometry modules).
 
-Status: **IN PROGRESS** (2026-12-23). First pass done: **21/21** catalogued
+Status: **IN PROGRESS** (2026-12-24). First pass done: **21/21** catalogued
 module bodies implemented and matched; `datacmp` **27 variables / 0 issues**;
 `verexp` empty; all three vtables 100%; PE structural missed-method audit
 clean in the module range. Fifteen module rows are exact, one more
@@ -18,8 +18,8 @@ descriptors).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.18%**, Progress **92.18%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 15/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 94.06); open rows: `CAM_TWN::Execute` 60.29, `CAM_TWN::xyztoaxay` 52.00, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 95.27, `CAM_TWN::chaek_free_pos` 35.32, `CAM_TWN::ProcessMessage(MESSAGE*)` 92.92 |
+| `reccmp --nolib` | Accuracy **93.41%**, Progress **93.41%**, Implemented **100.00% (21 / 21)** |
+| exact rows | 15/21 functions at 1.0 + 3 vtables at 100%; effective row: `CAM_TWN::CheckZombi` 100.00%* (raw 94.06); open rows: `CAM_TWN::Execute` 86.11, `CAM_TWN::xyztoaxay` 52.00, `CAM_TWN::ProcessMessage(DWORD,DWORD,DWORD)` 95.27, `CAM_TWN::chaek_free_pos` 35.32, `CAM_TWN::ProcessMessage(MESSAGE*)` 92.92 |
 | `datacmp --all --verbose` | **27 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcCheckName`, `g_funcExecuteName`, `g_funcXyzName`, `g_funcSetVertName`, `g_funcProcessName`, `g_funcCheckPosName`, `g_funcFreePosName`, `g_funcProcessDataName`, `g_model`, `g_ballCff`, `g_zombi`, `g_drunkard`, `g_manExec`, `g_lOn`, `g_manOn`, `g_lOff`, `g_manOff`, `g_manDead`, `g_manProcA`, `g_manProcB`, `g_controlsIni`, `g_controlFormat`, `g_controlsSection`, `g_controlsValuesFormat`, `g_log`, `g_controls` |
 | `verexp` | empty (exit 0) |
 | `vtable` | **3 tables, 100%**: `CAM_TWN_BASE` `0x100090c0`, `Entity` `0x100090ec`, `CAM_TWN` `0x10009300` |
@@ -193,16 +193,28 @@ differences are compiler code-generation choices, not missing statements.
    distinct id variables, entity declared in the loop) all measured raw
    <=94.06; the remaining difference is a register-choice tie-break ignored by
    the effective metric.
-2. **`CAM_TWN::Realize` 60.29 (308-instruction reference body / 399 including
-   catch funclets).** All 13 calls match and are in reference order; both
-   branches share one `m_soundService->SetSoundParams(...)` call at the common tail like the
-   reference; all object field offsets match. The reference materialises
-   intermediate camera values into `var_E0/E4/E8` and extra 12-byte CVECTOR
-   argument temporaries (frame `0xe0`); ours keeps the same values in x87
-   temporaries / direct stores (frame `0xcc`, 15 fewer instructions), and the
-   compiler inverts several comparison branches and the `m_4F0 ? ...`
-   selection layout. The two `v32` trace calls, `CheckZombi`, `xyztoaxay`,
-   the 0.27/0.5/0.9 clamps, `sin/cos` terms, and both view calls are present.
+2. **`CAM_TWN::Execute` 86.11 (308-instruction reference body / 399 including
+   catch funclets).** All 13 calls match and are in reference order; the
+   `m_4F0` selection uses the reference `jne` fixed-id layout, the locked
+   branch has the reference early-return `SetSoundParams`/return tail merged
+   with the unlocked tail, the free branch uses the reference
+   `hit <= 1.0f` condition orientation and `p2.x/p2.z/p2.y` order, and all
+   field offsets, constants, clamps and both traces match. The reference
+   frame is `0xe0` with 49 named dwords; our frame is `0x94` with 30 named
+   dwords. The 19 extra reference dwords are never referenced by the body or
+   either catch funclet (the same unreferenced-local class documented for
+   `LAND_SECTOR::LoadGoodsWeight` and `CAM_TWN::ProcessMessage(MESSAGE*)`), so
+   clean source cannot reserve them. All 30 used locals are declared at the
+   try-scope with names chosen to place the reachable set at the reference
+   offsets (`result`/`outScalar` -0x14, `context` -0x20/-0x1c, `p1` -0x2c,
+   first trace endpoint -0x38, second trace endpoint -0x44, `rayHit` -0x48,
+   `manPos` -0x80, `cameraDist` -0x84); the other used locals fill the 13
+   unreferenced top slots of our frame so their offsets stay shallower than
+   the reference. Remaining mismatches are therefore stack displacements for
+   those deeper locals (and the shifted compiler temp slots `-0x94..-0xa0`
+   vs `-0xe0..-0xec`) plus two minor x87 scheduling choices (the
+   `cameraHeight + freePosHeight` add operand order and one value reload
+   between `p1` and `p3`).
 3. **`CAM_TWN::xyztoaxay` 52.00 (124-instruction reference).** Uses the same
    two CVECTOR normalizations and `atan2` pair; all 5 calls match (the only
    calls are the two `LOG::v01` pairs in catch handlers). Ours has 126

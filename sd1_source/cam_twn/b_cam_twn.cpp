@@ -203,46 +203,60 @@ dword CAM_TWN::Execute(dword time)
     try
     {
         dword context[2];
+        int manId;
+        float result;
+        CVECTOR p1;
+        CVECTOR p2;
+        CVECTOR worldAngles;
+        float rayHit;
+        CVECTOR p3;
+        CVECTOR outVec;
+        CVECTOR coords;
+        float cameraDist;
+        CVECTOR manPos;
+        float distZ;
+        float dx;
+
         context[0] = unk_364;
         context[1] = 0xFFFFFFFF;
 
         if (m_active)
         {
-            int manId = m_useFixedMan ? (int)m_fixedManId : (int)m_api->FindEntityByName(g_manExec, 0);
+            if (!m_useFixedMan)
+                manId = (int)m_api->FindEntityByName(g_manExec, 0);
+            else
+                manId = (int)m_fixedManId;
             if (manId > 0)
             {
                 m_man = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)manId);
                 if (!m_positionInitialized)
                 {
-                    CAM_TWN_ENTITY *man = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)manId);
-                    m_man = man;
-                    m_value[0] = (float)(sin(man->angle + 3.141592653589793) * 0.1f + man->x);
-                    m_value[2] = (float)(cos(man->angle + 3.141592653589793) * 0.1f + man->z);
+                    m_man = (CAM_TWN_ENTITY *)m_api->GetEntity((dword)manId);
+                    m_value[0] = (float)(sin(m_man->angle + 3.141592653589793) * 0.1f + m_man->x);
+                    m_value[2] = (float)(cos(m_man->angle + 3.141592653589793) * 0.1f + m_man->z);
                     m_positionInitialized = 1;
                 }
 
-                CVECTOR pos;
-                CVECTOR angles;
-
                 if (m_cameraLocked)
                 {
-                    CAM_TWN_ENTITY *man = m_man;
-                    m_value[0] = m_value[0] - (m_value[0] - man->x);
-                    m_value[2] = m_value[2] - (m_value[2] - man->z);
+                    m_value[0] = m_value[0] - (m_value[0] - m_man->x);
+                    m_value[2] = m_value[2] - (m_value[2] - m_man->z);
                     m_value[1] = m_value[1] - (m_value[1] - 0.7) * 0.1;
-                    m_value[4] = man->angle;
+                    m_value[4] = m_man->angle;
                     m_value[3] += m_mouseDeltaY;
                     if (m_value[3] < -3.141592653589793 / 2.0)
                         m_value[3] = -1.5707964f;
                     if (m_value[3] > 3.141592653589793 / 4.0)
                         m_value[3] = 0.7853982f;
 
-                    pos.x = m_value[0];
-                    pos.y = m_value[1];
-                    pos.z = m_value[2];
-                    angles.x = m_value[3];
-                    angles.y = m_value[4];
-                    angles.z = m_value[5];
+                    coords.x = m_value[0];
+                    coords.y = m_value[1];
+                    coords.z = m_value[2];
+                    worldAngles.x = m_value[3];
+                    worldAngles.y = m_value[4];
+                    worldAngles.z = m_value[5];
+                    m_soundService->SetSoundParams(coords, worldAngles);
+                    return 1;
                 }
                 else
                 {
@@ -256,37 +270,30 @@ dword CAM_TWN::Execute(dword time)
                         if (m_cameraHeight > 0.9f)
                             m_cameraHeight = 0.9f;
 
-                        float dist = 2.0f;
-                        CAM_TWN_ENTITY *man = m_man;
-                        CVECTOR p1;
-                        p1.x = man->x;
+                        cameraDist = 2.0f;
+                        p1.x = m_man->x;
                         p1.y = 0.6f;
-                        p1.z = man->z;
-                        CVECTOR p2;
-                        p2.x = (float)(sin(m_manAngle + 3.141592653589793) * 2.0 + man->x);
+                        p1.z = m_man->z;
+                        p2.x = (float)(sin(m_manAngle + 3.141592653589793) * 2.0 + m_man->x);
                         p2.y = 0.6f;
-                        p2.z = (float)(cos(m_manAngle + 3.141592653589793) * 2.0 + man->z);
+                        p2.z = (float)(cos(m_manAngle + 3.141592653589793) * 2.0 + m_man->z);
 
-                        CVECTOR outVec;
-                        float outScalar;
-                        float hit =
-                            m_renderService->TraceModel((dword)&p1, (dword)&p2, (dword)&outScalar, (dword)&outScalar,
-                                                        (dword)&outScalar, (dword)&outVec, 1, (dword)context);
-                        if (hit > 1.0f)
-                            dist = 2.0f;
+                        rayHit = m_renderService->TraceModel((dword)&p1, (dword)&p2, (dword)&result, (dword)&result,
+                                                             (dword)&result, (dword)&outVec, 1, (dword)context);
+                        if (rayHit <= 1.0f)
+                            cameraDist = (rayHit - 0.15f) * 2.0f;
                         else
-                            dist = (hit - 0.15f) * 2.0f;
-                        if (dist < 0.27)
-                            dist = 0.27f;
+                            cameraDist = 2.0f;
+                        if (cameraDist < 0.27)
+                            cameraDist = 0.27f;
 
-                        man = m_man;
-                        m_manAngle = man->angle;
-                        m_cameraTargetX = (float)(sin(m_manAngle + 3.141592653589793) * dist + man->x);
+                        m_manAngle = m_man->angle;
+                        m_cameraTargetX = (float)(sin(m_manAngle + 3.141592653589793) * cameraDist + m_man->x);
                         m_freePosHeight = 0.0f;
-                        m_cameraTargetZ = (float)(cos(m_manAngle + 3.141592653589793) * dist + man->z);
-                        m_lookAtX = man->x;
+                        m_cameraTargetZ = (float)(cos(m_manAngle + 3.141592653589793) * cameraDist + m_man->z);
+                        m_lookAtX = m_man->x;
                         m_lookAtY = 0.7f;
-                        m_lookAtZ = man->z;
+                        m_lookAtZ = m_man->z;
                     }
                     else
                     {
@@ -296,55 +303,49 @@ dword CAM_TWN::Execute(dword time)
                         m_cameraHeight = 0.0f;
                     }
 
-                    float dx = (m_cameraTargetX - m_value[0]) * 0.1f;
-                    float dz = (m_cameraTargetZ - m_value[2]) * 0.1f;
-                    m_value[0] += dx;
-                    m_value[2] += dz;
-                    float newY = (m_cameraHeight + m_freePosHeight - m_value[1]) * 0.14285715f + m_value[1];
-                    m_value[1] = newY;
+                    dx = (m_cameraTargetX - m_value[0]) * 0.1f;
+                    distZ = (m_cameraTargetZ - m_value[2]) * 0.1f;
+                    m_value[0] = m_value[0] + dx;
+                    m_value[2] = m_value[2] + distZ;
+                    m_value[1] = (m_cameraHeight + m_freePosHeight - m_value[1]) * 0.14285715f + m_value[1];
 
-                    CVECTOR p1;
                     p1.x = m_value[0];
-                    p1.y = newY - 0.2f;
+                    p1.y = m_value[1] - 0.2f;
                     p1.z = m_value[2];
-                    CVECTOR p2;
-                    p2.x = m_value[0];
-                    p2.y = newY + 0.25f;
-                    p2.z = m_value[2];
+                    p3.x = m_value[0];
+                    p3.z = m_value[2];
+                    p3.y = m_value[1] + 0.25f;
 
-                    CVECTOR outVec;
-                    float outScalar;
-                    float hit =
-                        m_renderService->TraceModel((dword)&p1, (dword)&p2, (dword)&outScalar, (dword)&outScalar,
-                                                    (dword)&outScalar, (dword)&outVec, 1, (dword)context);
-                    if (hit <= 1.0f)
+                    rayHit = m_renderService->TraceModel((dword)&p1, (dword)&p3, (dword)&result, (dword)&result,
+                                                         (dword)&result, (dword)&outVec, 1, (dword)context);
+                    if (rayHit <= 1.0f)
                     {
-                        m_value[1] = m_value[1] - (p2.y - p1.y) * (1.0f - hit) * 0.14285715f;
+                        m_value[1] = m_value[1] - (p3.y - p1.y) * (1.0f - rayHit) * 0.14285715f;
                     }
 
                     xyztoaxay(m_value[0], m_value[1], m_value[2], m_lookAtX, m_lookAtY, m_lookAtZ, &m_value[3],
                               &m_value[4]);
 
-                    CAM_TWN_ENTITY *man = m_man;
-                    pos.x = m_value[0];
-                    pos.y = m_value[1];
-                    pos.z = m_value[2];
-                    angles.x = m_value[3];
-                    angles.y = m_value[4];
-                    angles.z = m_value[5];
+                    manPos.x = m_man->x;
+                    manPos.y = m_man->y;
+                    manPos.z = m_man->z;
+                    coords.x = m_value[0];
+                    coords.y = m_value[1];
+                    coords.z = m_value[2];
+                    worldAngles.x = m_value[3];
+                    worldAngles.y = m_value[4];
+                    worldAngles.z = m_value[5];
 
-                    float ddx = pos.x - man->x;
-                    float ddz = pos.z - man->z;
-                    float distance = (float)sqrt(ddz * ddz + ddx * ddx);
-                    if (distance < 0.27f)
+                    cameraDist = (float)sqrt((coords.z - manPos.z) * (coords.z - manPos.z)
+                                             + (coords.x - manPos.x) * (coords.x - manPos.x));
+                    if (cameraDist < 0.27f)
                     {
-                        float push = 0.27f - distance;
-                        m_value[0] = (float)(sin(m_value[4] + 3.141592653589793) * push + m_value[0]);
-                        m_value[2] = (float)(cos(m_value[4] + 3.141592653589793) * push + m_value[2]);
+                        m_value[0] = (float)(sin(m_value[4] + 3.141592653589793) * (0.27f - cameraDist) + m_value[0]);
+                        m_value[2] = (float)(cos(m_value[4] + 3.141592653589793) * (0.27f - cameraDist) + m_value[2]);
                     }
                 }
 
-                m_soundService->SetSoundParams(pos, angles);
+                m_soundService->SetSoundParams(coords, worldAngles);
             }
         }
 
