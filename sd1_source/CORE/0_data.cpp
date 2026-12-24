@@ -785,8 +785,6 @@ char g_iniHashDelimiter2[4] = "#";
 // ref 0x1001a510
 char g_iniHashDelimiter3[4] = "#";
 
-// ref 0x10019170
-char g_tokenDelimiters[5] = " \t\n\r";
 // ref 0x100193e4
 char g_argTypeSetInterface[2] = "l";
 // ref 0x10019418
@@ -883,6 +881,8 @@ CORE_ARG_DESC g_argDesc[29] = {
     {g_argHullHpName, g_argHullHpType},
     {g_argTeamHpName, g_argTeamHpType},
 };
+// ref 0x10019170
+char g_tokenDelimiters[5] = " \t\n\r";
 // ref 0x100198f4
 char *g_eventNames[27] = {
     g_eventLevelUp,  g_eventGameSaved, g_eventGamePaused,    g_eventGameUnpaused,    g_eventExpPoints,

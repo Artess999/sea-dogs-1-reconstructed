@@ -20,9 +20,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 85.46% / Progress 85.46%**
-  - **72 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE`: `.text 0x14f7a` bytes on both sides.
+  - **Accuracy 86.12% / Progress 86.12%**
+  - **73 / 114 function rows at matching 1.0**; CLI prints 7 functions aligned (6.14%).
+- `build_debug_vc6.py --target CORE`: `.text 0x14f5a` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
@@ -129,6 +129,14 @@
   `aSeaSector` in `LoadGame` at `0x1000bc37` `test eax,eax; jz`); restoring
   such a guard has a real codegen effect and is recorded in the residue rows
   when it is not matched.
+- `sd1_source/CORE/z_action_tokens.cpp` — `FindCommand`/`FindArgDesc` use the
+  inlined `IsTokenDelimiter` helper; keeping them in a separate translation
+  unit keeps the reference standalone calls from `RunAction` (the helper makes
+  the bodies small enough for `/Ob2` to inline into `RunAction` when they stay
+  in `a_action.cpp`). `g_tokenDelimiters` is declared immediately after
+  `g_argDesc` so the table-end compare resolves to `g_tokenDelimiters` on both
+  sides. The `0x10003c70` folded stub marker uses
+  `?Realize@Entity@@UAEJKJ@Z`, the ICF survivor our PDB has for that address.
 
 - `sd1_source/CORE/f_lcore.cpp` - `LCORE::LoadCharacterFiles` strips the
   four-character `.mtx` extension when copying `findData.cFileName` into
@@ -171,7 +179,7 @@ or handlers.
 | 0x1000a430 | `LCORE::SaveGame` | 39.35 | In-place `m_prevLocation` fixed; long-lived locals and register/write-branch roles differ (frame 0x2bc vs ref 0x2c8) |
 | 0x1000b0f0 | `LCORE::LoadGame` | 41.97 | Typed headers/save buffers and remap logic match; frame 0x174 vs ref 0x2b8 from scoped buffers; inlined string/name scans differ |
 | 0x1000d410 | `CORE_FindDelimiter` | 42.21 | Reference `goto found` search skeleton retained; register allocation (`esi`/`edx`/`ebx`) and local spill order differ |
-| 0x100014a0 | `CORE_ACTION::RunAction` | 43.27 | Reference duplicates inline log blocks; our `LogMessage` call shape, case-local frame and switch/layout differ |
+| 0x100014a0 | `CORE_ACTION::RunAction` | 44.30 | Reference duplicates inline log blocks; our `LogMessage` call shape, case-local frame and switch/layout differ |
 | 0x1000c810 | `LCORE::UpdateLoadingScreen` | 44.23 | Reference loop/handling restored and 12-byte append matches; compiler loop/register roles and buffer frame (0x200 vs 0x208) differ |
 | 0x10006960 | `LCORE::LoadCharacterFiles` | 46.15 | File/loader branches match; frame 0x258 vs ref 0x254 and register/local spill roles differ; reference array-address guards removed |
 | 0x1000d270 | `CORE_DIALOG::SetState` | 47.91 | Logic matches; nested loop layout, local `linkName` and register roles differ |
@@ -190,11 +198,15 @@ or handlers.
 | 0x10009a30 | `LCORE::SomeEventA` | 59.20 | Packet union access and removed array-address guards; call/register scheduling differs |
 | 0x1000e6a0 | `CORE_PLAYER::LoadRecord` | 59.90 | Field copy/time recurrence register schedule differs |
 | 0x1000d5c0 | `CORE_PATH::ResolveIni` | 60.07 | Key parse pointer/register shape differs |
-| 0x10003580 | `CORE_ACTION::FindCommand` | 61.40 | Token scan/loop register roles differ |
-| 0x10003600 | `CORE_ACTION::FindArgDesc` | 61.40 | Token scan/loop register roles differ |
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 95.88 | Short early-failure block layout differs: reference shares the `count = 0; goto check` tail for m_isOpen/header/CreateFile and places it after the m_isOpen test; our source keeps a duplicate tail after the CreateFile check. Logic and all register roles match |
 | 0x10003b50 | `LCORE::~LCORE` | 98.78 | Full deallocation order and register/prologue match; only the final loading-texture sign check encodes `cmp eax,ebx` instead of the reference `test eax,eax` (VC6 constant-candidate promotion) |
 | 0x10008c00 | `LCORE::OpenDialogTerminal` | 98.73 | Two call-setup instructions (`mov edx,[ebx]` vtable load and `push NewFileName`) differ in order under `/Ow`-off scheduling; `/Ow` reproduces reference exactly but regresses HandlePlayerDeath (see section below) |
+
+`CORE_ACTION::FindArgDesc` is now 100.00%. `CORE_ACTION::FindCommand` is
+98.08%: the sole remaining line is `cmp esi, <end of g_cmdNames>` (reference
+raw `0x10019084` vs our raw table-end address; the four-byte alignment gap has
+no symbol on either side), while the token-scan loop matches instruction for
+instruction.
 
 Rows above 70% (e.g. `SetPause` 97.12,
 `LCORE::LoadSublevel` 91.00, `LCORE::LoadMain` 94.31,

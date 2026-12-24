@@ -799,84 +799,8 @@ int CORE_ACTION::RunAction(char *text)
 }
 
 // ---------------------------------------------------------------------------
-// 0x10003580 . 0x10003680: action token parsing.
+// 0x10003680 . 0x10003970: action location/control parsing.
 // ---------------------------------------------------------------------------
-
-int CORE_ACTION::FindCommand(char *text, dword *outPos)
-{
-    int start = 0;
-    for (;;)
-    {
-        int i;
-        for (i = 0; i < 5; ++i)
-        {
-            if (text[start] == g_tokenDelimiters[i])
-                break;
-        }
-        if (i >= 5)
-            break;
-        ++start;
-    }
-    int end = start;
-    for (;;)
-    {
-        int i = 0;
-        while (text[end] != g_tokenDelimiters[i])
-        {
-            if (++i >= 5)
-                break;
-        }
-        if (i < 5)
-            break;
-        ++end;
-    }
-    text[end] = 0;
-    *outPos = (dword)end;
-    for (int c = 0; c < 13; ++c)
-    {
-        if (!_strcmpi(g_cmdNames[c], &text[start]))
-            return c;
-    }
-    return -1;
-}
-
-int CORE_ACTION::FindArgDesc(char *text, dword *outPos)
-{
-    int start = 0;
-    for (;;)
-    {
-        int i;
-        for (i = 0; i < 5; ++i)
-        {
-            if (text[start] == g_tokenDelimiters[i])
-                break;
-        }
-        if (i >= 5)
-            break;
-        ++start;
-    }
-    int end = start;
-    for (;;)
-    {
-        int i = 0;
-        while (text[end] != g_tokenDelimiters[i])
-        {
-            if (++i >= 5)
-                break;
-        }
-        if (i < 5)
-            break;
-        ++end;
-    }
-    text[end] = 0;
-    *outPos = (dword)end;
-    for (int c = 0; c < 29; ++c)
-    {
-        if (!_strcmpi(g_argDesc[c].name, &text[start]))
-            return c;
-    }
-    return -1;
-}
 
 int CORE_ACTION::ParseLocation(CORE_LOCATION *out, char *text)
 {
