@@ -1276,3 +1276,20 @@ differences are compiler tie-breaks and implementation-detail residues.
   reproduced the dead guard without adding artificial state.
 - Report: Accuracy/Progress **83.74%**, Implemented **541/541**, `datacmp`
   0 issues, `vercmp` 0 issues, 13/13 vtables 100%, `.text` parity `0x2b0aa`.
+
+## ENGINE_FONT_MANAGER::LoadFont (2026-12-24)
+
+- `ENGINE_FONT_MANAGER::LoadFont` (`0x40D6A0`) now matches **100.00%** (was
+  62.11%). REA (`ref/rea/ida/ENGINE/asm/40D6A0.asm`; Ghidra/IDA pseudocode)
+  confirms the implementation was functionally identical; the differences were
+  source shape. Addressing `m_fonts[i]`/`m_fonts[slot]` directly instead of
+  keeping local `existing`/`font` pointers restores the reference register
+  allocation, reloads and block order. `read` is left uninitialised before
+  `ReadFile` (the reference has no zeroing store), and the font height uses
+  `float` `256.0f` factors so the reference emits `fmul dword ptr [256.0]`.
+- Naming recheck: the canonical mangled symbol
+  `?LoadFont@ENGINE_FONT_MANAGER@@QAEHPBD0@Z` confirms the method, `int`
+  return, and two `const char *` parameters; no reference string mentions the
+  parameters.
+- Report: Accuracy/Progress **83.81%**, Implemented **541/541**, `datacmp`
+  0 issues, `vercmp` 0 issues, 13/13 vtables 100%, `.text` parity `0x2b10a`.

@@ -23,15 +23,16 @@ ENGINE_FONT_DATA *ENGINE_FONT_MANAGER::GetFont(int index)
 // 0x40D6A0: load (or reference) a bitmap font resource.
 int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
 {
-    if (!name || !fileName)
+    if (!name)
+        return -1;
+    if (!fileName)
         return -1;
 
     for (int i = 0; i < 0x100; ++i)
     {
-        ENGINE_FONT_DATA *existing = m_fonts[i];
-        if (existing && strcmp(existing->m_fontName, name) == 0)
+        if (m_fonts[i] && strcmp(m_fonts[i]->m_fontName, name) == 0)
         {
-            ++existing->m_refCount;
+            ++m_fonts[i]->m_refCount;
             return i;
         }
     }
@@ -45,31 +46,30 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
     if (slot >= 0x100)
         return -1;
 
-    ENGINE_FONT_DATA *font = new ENGINE_FONT_DATA;
-    m_fonts[slot] = font;
-    if (!font)
+    m_fonts[slot] = new ENGINE_FONT_DATA;
+    if (!m_fonts[slot])
         return -1;
 
-    strcpy(font->m_fontName, name);
-    strcpy(font->m_fileName, fileName);
+    strcpy(m_fonts[slot]->m_fontName, name);
+    strcpy(m_fonts[slot]->m_fileName, fileName);
 
-    int handle = lpContext->CreateTexture(font->m_fontName);
-    font->m_textureHandle = handle;
+    int handle = lpContext->CreateTexture(m_fonts[slot]->m_fontName);
+    m_fonts[slot]->m_textureHandle = handle;
     if (handle < 0)
     {
-        delete font;
+        delete m_fonts[slot];
         m_fonts[slot] = 0;
         return -1;
     }
 
     char path[260];
     strcpy(path, g_strResourceTexturesDirAlt);
-    strcat(path, font->m_fileName);
+    strcat(path, m_fonts[slot]->m_fileName);
 
     HANDLE file = CreateFileA(path, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (file == INVALID_HANDLE_VALUE)
     {
-        delete font;
+        delete m_fonts[slot];
         m_fonts[slot] = 0;
         return -1;
     }
@@ -78,24 +78,25 @@ int ENGINE_FONT_MANAGER::LoadFont(const char *name, const char *fileName)
     if (fileSize == 0xFFFFFFFFu)
     {
         CloseHandle(file);
-        delete font;
+        delete m_fonts[slot];
         m_fonts[slot] = 0;
         return -1;
     }
 
-    DWORD read = 0;
-    if (!ReadFile(file, font, fileSize, &read, 0))
+    DWORD read;
+    if (!ReadFile(file, m_fonts[slot], fileSize, &read, 0))
     {
         CloseHandle(file);
-        delete font;
+        delete m_fonts[slot];
         m_fonts[slot] = 0;
         return -1;
     }
 
     CloseHandle(file);
-    font->m_fontHeight = (int)((double)font->m_glyphs[0].m_y0 * 256.0 - (double)font->m_glyphs[0].m_y1 * 256.0);
-    font->m_refCount = 1;
-    font->m_spacing = 0;
+    m_fonts[slot]->m_fontHeight =
+        (int)(m_fonts[slot]->m_glyphs[0].m_y0 * 256.0f - m_fonts[slot]->m_glyphs[0].m_y1 * 256.0f);
+    m_fonts[slot]->m_refCount = 1;
+    m_fonts[slot]->m_spacing = 0;
     return slot;
 }
 
