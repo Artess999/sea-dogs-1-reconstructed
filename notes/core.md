@@ -20,7 +20,7 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 86.14% / Progress 86.14%**
+  - **Accuracy 86.47% / Progress 86.47%**
   - **74 / 114 function rows at matching 1.0**; CLI prints 7 functions aligned (6.14%).
 - `build_debug_vc6.py --target CORE`: `.text 0x14f5a` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
@@ -199,7 +199,6 @@ or handlers.
 | 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 55.99 | SEH frame and switch/branch scheduling differ; logic matches |
 | 0x1000e570 | `CORE_PLAYER::SaveRecord` | 56.10 | Field copy schedule/register roles differ |
 | 0x100092d0 | `LCORE::CheckQuests` | 85.40 | Dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites and reference self-compare bug restored; remaining differences are C2 tie-breaks: `players`/`found` stack slots swapped (0x1c/0x18 vs 0x18/0x1c), dead cursor increments folded to `lea` instead of `add`+`mov`, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, and the item/goods success checks not cross-jumped |
-| 0x10009a30 | `LCORE::SomeEventA` | 59.20 | Packet union access and removed array-address guards; call/register scheduling differs |
 | 0x1000e6a0 | `CORE_PLAYER::LoadRecord` | 59.90 | Field copy/time recurrence register schedule differs |
 | 0x1000d5c0 | `CORE_PATH::ResolveIni` | 60.07 | Key parse pointer/register shape differs |
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 95.88 | Short early-failure block layout differs: reference shares the `count = 0; goto check` tail for m_isOpen/header/CreateFile and places it after the m_isOpen test; our source keeps a duplicate tail after the CreateFile check. Logic and all register roles match |
@@ -209,6 +208,17 @@ or handlers.
 The `0x10003580` find-loop immediate now resolves through the shared
 `g_cmdNames` entity offset, so both `CORE_ACTION::FindCommand` and
 `CORE_ACTION::FindArgDesc` are at 100.00%.
+
+`LCORE::HandlePlayerDeath` (0x10009A30) is at 97.80%.  The body uses the
+reference two-case `switch (packet->argument)` for 2011/2018, restores the
+`g_menu*`/`g_subMenu*` array-address guards with the `g_defaultSubName`
+fallback, matches the tick-bit branch order, returns early after the
+player-death cinematic setup, and inlines `FindEntityByName` as the
+`Send_Message` argument so the trailing zero arguments schedule before the
+nested call.  The sole residue is the dispatch address shape: the reference
+computes `add eax,0x10; add eax,4; mov eax,[eax]` while the equivalent typed
+`packet->player` member access compiles to `mov eax,[eax+0x14]` with identical
+semantics and register roles.
 
 Rows above 70% (e.g. `SetPause` 97.12,
 `LCORE::LoadSublevel` 91.00, `LCORE::LoadMain` 94.31,

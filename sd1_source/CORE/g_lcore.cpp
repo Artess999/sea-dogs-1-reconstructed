@@ -1013,141 +1013,180 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
     if (!packet)
         return;
     CORE_PLAYER *p = 0;
-    if (packet->argument == 2011)
+    switch (packet->argument)
     {
-        p = packet->player;
-        if (p && p->m_profile.isPlayer == 1)
-        {
-            if (GetTickCount() & 1)
+        case 2011:
+            p = packet->player;
+            if (p->m_profile.isPlayer == 1)
             {
-                m_questCheckPending = 1;
-                m_state = 1;
-                strcpy(m_menuName, g_menuCinemaDeathAlt);
-                strcpy(m_subName, g_subMenuDeathAlt);
-                if (!_strcmpi(m_menuName, g_menuCinema))
+                if (GetTickCount() & 1)
                 {
-                    m_forceInterfaceReload = 1;
-                    m_cinemaMenu = 1;
-                    unk_988 = 0;
-                }
-            }
-            else
-            {
-                DWORD tickCount = GetTickCount();
-                m_questCheckPending = 1;
-                m_state = 1;
-                if ((tickCount & 2) == 0)
-                {
-                    strcpy(m_menuName, g_menuCinemaUnderwaterAlt);
-                    strcpy(m_subName, g_subMenuUnderwaterAlt);
-                    if (!_strcmpi(m_menuName, g_menuCinema))
+                    m_questCheckPending = 1;
+                    m_state = 1;
+                    if (g_menuCinemaDeathAlt)
                     {
-                        m_forceInterfaceReload = 1;
-                        m_cinemaMenu = 1;
-                        unk_988 = 0;
+                        strcpy(m_menuName, g_menuCinemaDeathAlt);
+                        if (g_subMenuDeathAlt)
+                            strcpy(m_subName, g_subMenuDeathAlt);
+                        else
+                            strcpy(m_subName, g_defaultSubName);
+                        if (!_strcmpi(m_menuName, g_menuCinema))
+                        {
+                            m_forceInterfaceReload = 1;
+                            m_cinemaMenu = 1;
+                            unk_988 = 0;
+                        }
                     }
                 }
                 else
                 {
-                    strcpy(m_menuName, g_menuCinemaDeathSharkAlt);
-                    strcpy(m_subName, g_subMenuDeathSharkAlt);
-                    if (!_strcmpi(m_menuName, g_menuCinema))
+                    DWORD tickCount = GetTickCount();
+                    m_questCheckPending = 1;
+                    m_state = 1;
+                    if (tickCount & 2)
                     {
-                        m_forceInterfaceReload = 1;
-                        m_cinemaMenu = 1;
-                        unk_988 = 0;
+                        if (g_menuCinemaDeathSharkAlt)
+                        {
+                            strcpy(m_menuName, g_menuCinemaDeathSharkAlt);
+                            if (g_subMenuDeathSharkAlt)
+                                strcpy(m_subName, g_subMenuDeathSharkAlt);
+                            else
+                                strcpy(m_subName, g_defaultSubName);
+                            if (!_strcmpi(m_menuName, g_menuCinema))
+                            {
+                                m_forceInterfaceReload = 1;
+                                m_cinemaMenu = 1;
+                                unk_988 = 0;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        if (g_menuCinemaUnderwaterAlt)
+                        {
+                            strcpy(m_menuName, g_menuCinemaUnderwaterAlt);
+                            if (g_subMenuUnderwaterAlt)
+                                strcpy(m_subName, g_subMenuUnderwaterAlt);
+                            else
+                                strcpy(m_subName, g_defaultSubName);
+                            if (!_strcmpi(m_menuName, g_menuCinema))
+                            {
+                                m_forceInterfaceReload = 1;
+                                m_cinemaMenu = 1;
+                                unk_988 = 0;
+                            }
+                        }
                     }
                 }
-            }
-            m_returnToMenu = 1;
-            unk_330 = 1;
-            m_slots[m_mode].iface->SetWatcherLimit(1);
-            m_slots[0].name[0] = 0;
-            if (m_slots[0].iface)
-            {
-                int h = m_slots[0].iface->FindEntityByName(g_cameraFollowWindowNameAlt, 0);
-                VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(m_slots[0].iface, 19, h, 0, 0);
-            }
-            m_sequenceTimer = 10000;
-        }
-        else if (p)
-        {
-            if ((p->m_profile.flags & 1) || m_selectedPlayer < 0)
-            {
+                m_returnToMenu = 1;
+                unk_330 = 1;
+                m_slots[m_mode].iface->SetWatcherLimit(1);
+                m_slots[0].name[0] = 0;
+                if (m_slots[0].iface)
+                {
+                    VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(
+                        m_slots[0].iface, 19, m_slots[0].iface->FindEntityByName(g_cameraFollowWindowNameAlt, 0), 0, 0);
+                }
+                m_sequenceTimer = 10000;
+                return;
             }
             else
             {
-                m_players[m_selectedPlayer]->RemoveChild(p);
-            }
-        }
-    }
-    else if (packet->argument == 2018)
-    {
-        p = packet->player;
-        if (p && p->m_profile.isPlayer == 1)
-        {
-            if (GetTickCount() & 1)
-            {
-                m_questCheckPending = 1;
-                m_state = 1;
-                strcpy(m_menuName, g_menuCinemaDeath);
-                strcpy(m_subName, g_subMenuDeath);
-                if (!_strcmpi(m_menuName, g_menuCinema))
+                if ((p->m_profile.flags & 1) || m_selectedPlayer < 0)
                 {
-                    m_forceInterfaceReload = 1;
-                    m_cinemaMenu = 1;
-                    unk_988 = 0;
+                }
+                else
+                {
+                    m_players[m_selectedPlayer]->RemoveChild(p);
                 }
             }
-            else
+            break;
+        case 2018:
+            p = packet->player;
+            if (p && p->m_profile.isPlayer == 1)
             {
-                DWORD tickCount = GetTickCount();
-                m_questCheckPending = 1;
-                m_state = 1;
-                if ((tickCount & 2) == 0)
+                if (GetTickCount() & 1)
                 {
-                    strcpy(m_menuName, g_menuCinemaUnderwater);
-                    strcpy(m_subName, g_subMenuUnderwater);
-                    if (!_strcmpi(m_menuName, g_menuCinema))
+                    m_questCheckPending = 1;
+                    m_state = 1;
+                    if (g_menuCinemaDeath)
                     {
-                        m_forceInterfaceReload = 1;
-                        m_cinemaMenu = 1;
-                        unk_988 = 0;
+                        strcpy(m_menuName, g_menuCinemaDeath);
+                        if (g_subMenuDeath)
+                            strcpy(m_subName, g_subMenuDeath);
+                        else
+                            strcpy(m_subName, g_defaultSubName);
+                        if (!_strcmpi(m_menuName, g_menuCinema))
+                        {
+                            m_forceInterfaceReload = 1;
+                            m_cinemaMenu = 1;
+                            unk_988 = 0;
+                        }
                     }
                 }
                 else
                 {
-                    strcpy(m_menuName, g_menuCinemaDeathShark);
-                    strcpy(m_subName, g_subMenuDeathShark);
-                    if (!_strcmpi(m_menuName, g_menuCinema))
+                    DWORD tickCount = GetTickCount();
+                    m_questCheckPending = 1;
+                    m_state = 1;
+                    if (tickCount & 2)
                     {
-                        m_forceInterfaceReload = 1;
-                        m_cinemaMenu = 1;
-                        unk_988 = 0;
+                        if (g_menuCinemaDeathShark)
+                        {
+                            strcpy(m_menuName, g_menuCinemaDeathShark);
+                            if (g_subMenuDeathShark)
+                                strcpy(m_subName, g_subMenuDeathShark);
+                            else
+                                strcpy(m_subName, g_defaultSubName);
+                            if (!_strcmpi(m_menuName, g_menuCinema))
+                            {
+                                m_forceInterfaceReload = 1;
+                                m_cinemaMenu = 1;
+                                unk_988 = 0;
+                            }
+                        }
+                    }
+                    else
+                    {
+                        if (g_menuCinemaUnderwater)
+                        {
+                            strcpy(m_menuName, g_menuCinemaUnderwater);
+                            if (g_subMenuUnderwater)
+                                strcpy(m_subName, g_subMenuUnderwater);
+                            else
+                                strcpy(m_subName, g_defaultSubName);
+                            if (!_strcmpi(m_menuName, g_menuCinema))
+                            {
+                                m_forceInterfaceReload = 1;
+                                m_cinemaMenu = 1;
+                                unk_988 = 0;
+                            }
+                        }
                     }
                 }
+                m_returnToMenu = 1;
+                unk_330 = 1;
+                m_slots[m_mode].iface->SetWatcherLimit(1);
+                m_slots[0].name[0] = 0;
+                if (m_slots[0].iface)
+                {
+                    VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(
+                        m_slots[0].iface, 19, m_slots[0].iface->FindEntityByName(g_cameraFollowWindowName, 0), 0, 0);
+                }
+                m_sequenceTimer = 0;
+                return;
             }
-            m_returnToMenu = 1;
-            unk_330 = 1;
-            m_slots[m_mode].iface->SetWatcherLimit(1);
-            m_slots[0].name[0] = 0;
-            if (m_slots[0].iface)
+            else if (p)
             {
-                int h = m_slots[0].iface->FindEntityByName(g_cameraFollowWindowName, 0);
-                VAPI_SEND_MESSAGE_OF(m_slots[0].iface)(m_slots[0].iface, 19, h, 0, 0);
+                if ((p->m_profile.flags & 1) || m_selectedPlayer < 0)
+                {
+                }
+                else
+                {
+                    m_players[m_selectedPlayer]->RemoveChild(p);
+                }
             }
-            m_sequenceTimer = 0;
-        }
-        else if (p)
-        {
-            if ((p->m_profile.flags & 1) || m_selectedPlayer < 0)
-            {
-            }
-            else
-            {
-                m_players[m_selectedPlayer]->RemoveChild(p);
-            }
-        }
+            break;
     }
     if (m_questCheckPending)
     {
