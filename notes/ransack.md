@@ -42,12 +42,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1560a bytes on both sides` |
-| reccmp Accuracy | **92.42%** |
-| reccmp Progress | **92.42%** |
+| `build_debug_vc6.py` `.text` parity | `0x155fa bytes on both sides` |
+| reccmp Accuracy | **93.07%** |
+| reccmp Progress | **93.07%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 158 of 196 |
+| perfect function rows | 161 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **710 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -66,10 +66,12 @@ catalogue uses the resulting PDB survivors (`0x10001680` `?Noop@...`,
 **100.00%** because `RansackPath` has a declared out-of-line destructor, matching
 the reference delete-expression call to the folded empty body.
 
-Build warnings: `g_uifw.cpp(43) C4700 local 'center' used uninitialized` (the
-reference function also has the uninitialized `center` fallback; kept to match
-and documented), `f_font.cpp(400) C4806` (mirrors reference's
-`((flags2 & 1) == 0) | 4` DrawText flag expression), and `k_select.cpp(17) C4715`
+Build warnings: `g_uifw.cpp(34/47) C4700 local 'centerX'/'centerY' used
+uninitialized` (the reference function also has the uninitialized fallback;
+kept to match and documented), `f_font.cpp(370) C4806` (mirrors reference's
+`((flags2 & 1) == 0) | 4` DrawText flag expression), `f_font.cpp(400) C4715`
+(`RansackDrawText` intentionally falls off the end on failure paths like the
+reference), and `k_select.cpp(17) C4715`
 (`RansackTransfer::SelectItem` has an early return of `m_selectionLocked` and
 the unlocked path falls through to the `SetText` call result, matching the
 reference's single epilogue). `RansackWindowEditNotify` has no explicit return
@@ -220,7 +222,9 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-148 rows are perfect; the remaining 48 are listed below (sorted worst first).
+161 rows are perfect; the remaining 35 rows below 100% raw matching are listed
+below (sorted worst first; `RansackTransferShopDescNotify` and
+`RansackPath::GetRectKey` are effective 100.00%*).
 No row is missing a body; checked differences are block layout, register
 allocation, stack-frame/temporary layout, local variable/struct-copy shape,
 float/double promotion choices, or symbol naming for shared empty/virtual
@@ -250,12 +254,12 @@ slots. Largest remaining causes:
 - `RansackFindToken` 50.00%: goto-free structured rewrite; reference uses
   stored loop counters/`tokenBase` on a 12-byte frame while our version keeps
   extra state on a 16-byte frame.
-- `RansackEntity::Realize` 50.30%: large body with many locals; all paths and
+- `RansackEntity::Execute` 50.30%: large body with many locals; all paths and
   calls present, remaining diff is stack-frame/local layout and register order.
 - `RansackLoadImageVariant` 50.47%: reference emits redundant non-null checks
   around the stack buffer/delimiter and a pointer-difference copy loop; kept
   the clean null-safe source shape.
-- `RansackShipExchangeButtonNotify` 51.40%: all switch cases and guards present;
+- `RansackShipExchangeButtonNotify` 51.23%: all switch cases and guards present;
   compiler swaps self/dragStep/clicked register roles and uses an 8-byte spill
   frame versus the reference's 4-byte frame; case 6 locals spill differently.
 - `RansackTransfer::RenderList` 52.76%: reference keeps row/top values in
@@ -269,7 +273,7 @@ slots. Largest remaining causes:
   keep the reference behavior but the compiler hoists the first array element.
 - `RansackTransfer::UpdateRow` 60.14%: row update and text measure/blit calls
   present; stack-frame/local layout differs.
-- `RansackWindowButtonNotify` 60.44%: switch/dispatch layout and callee-saved
+- `RansackWindowButtonNotify` 60.00%: switch/dispatch layout and callee-saved
   register assignment residues.
 - `RansackCreateTextBox` 60.50%: float arithmetic now matches; remaining diff
   is argument/temporary register order and stack local scheduling.
@@ -279,38 +283,22 @@ slots. Largest remaining causes:
   62.50% / `UiRemove` 81.19% / `UiBringToFront` 82.61% / `UiMouseMove` 85.00%:
   tiled UI manager paths match; remaining diffs are loop register allocation
   and branch layout.
-- `RansackEntity::ProcessMessage` 63.22%, `RansackShipExchange::Create` 64.56%,
+- `RansackEntity::ProcessMessage` 63.22%, `RansackShipExchange::Create` 64.73%,
   `RansackTransfer::Create` 65.66%, `RansackButton::Process` 66.28%,
-  `RansackShipExchange::SwapShips` 66.54%, `RansackButton::Setup` 66.67%,
-  `RansackDrawText` 66.77%, `RansackTransferShopDescNotify` 67.32%: body logic
-  verified; remaining diff is register/temporary scheduling.
-- `RansackTransferShipDescNotify` 98.04%: `lineHeight` is left uninitialized
-  (the measure call writes it), the `yOffset` subtraction reloads
-  `panel->m_rect.top`, and `top` is spilled before the measure call. The only
-  remaining diff is the loop-tail `m_topLine + m_visibleLines` add: the
-  reference loads `m_topLine` into EAX and `m_visibleLines` into EDX, while our
-  build swaps the two loads/registers. The cost-sort hash orders the two
-  same-base memory operands by displacement (`m_visibleLines` first), and the
-  source order does not change it; behaviour and all other instructions match.
-  Noted as a compiler cost-sort operand-order residue.
-- `RansackPath` getters `GetIntList` 69.57% and `GetKeyInto` 71.04%: loop
-  counter hoisting and call-order experiments are at their best observed
-  shapes; remaining diff is register/stack order. `GetRectKey` is now
-  effective 100.00% (raw 99.27%, one base/index encoding byte) and `ReadKey` /
-  `GetKey` close at 100.00%.
+  `RansackShipExchange::SwapShips` 66.54%, `RansackButton::Setup` 66.67%:
+  body logic verified; remaining diff is register/temporary scheduling.
+- `RansackBlitBackground` 91.67% and `RansackEntity::Realize` 97.50% are
+  verified source-shape/register residues.
+- `RansackPath::GetRectKey` is effective 100.00% (raw 99.27%, one base/index
+  encoding byte); `GetIntList`, `GetKeyInto`, `ReadKey` and `GetKey` are
+  100.00%.
+- `RansackTransferShopDescNotify` is effective 100.00% (raw 99.02%, one
+  adjacent independent load-pair order residue).
 - `RansackParseFormat` 99.69%: single instruction-order / store-order
   residue.
-- Remaining sub-75 rows (`RansackTextPanel::InputChar` 76.19%,
-  `RansackWorld::LoadItems`
-  76.52%, `RansackEntity::f4` 77.33%, `RansackTransfer::AdjustItem` 78.02%,
-  `RansackControl::SetSize` 80.00%, `RansackEntity::Init` 81.22%,
-  `RansackWorld::LoadCannons` 82.76%, `RansackTransfer::Update` 82.82%,
-  `Ransack2D::CreateButton` 75.93%, etc.) are
-  verified source-shape/register
-  residues; none is an unimplemented body or missing call.
 
 <details>
-<summary>All 38 rows below 100% matching (current report)</summary>
+<summary>All 35 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -344,12 +332,9 @@ slots. Largest remaining causes:
 | 66.28% | 0x1000abb0 | RansackButton::Process |
 | 66.54% | 0x10007800 | RansackShipExchange::SwapShips |
 | 66.67% | 0x1000aa70 | RansackButton::Setup |
-| 66.77% | 0x1000d840 | RansackDrawText |
-| 67.32% | 0x1000a660 | RansackTransferShopDescNotify |
-| 68.16% | 0x1000b640 | RansackTextPanel::HandleKey |
-| 69.57% | 0x1000c550 | RansackPath::GetIntList |
 | 91.67% | 0x1000e160 | RansackBlitBackground |
 | 97.50% | 0x10002dd0 | RansackEntity::Realize |
+| 99.02% | 0x1000a660 | RansackTransferShopDescNotify |
 | 99.27% | 0x1000c3b0 | RansackPath::GetRectKey |
 | 99.69% | 0x100031e0 | RansackParseFormat |
 </details>
@@ -1682,4 +1667,45 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `RansackTransferShopDescNotify (0x1000a660) is 100.00%* similar to the original`,
 Accuracy **92.90%**, Progress **92.90%**, Implemented **196 / 196**, perfect
 function rows **160 / 196**, datacmp 710 variables / 0 issues, vtables 10/10
+100%, `verexp` empty; `method_queue.py refresh` drops the row from the queue.
+
+## RansackDrawText functional identity and matching closure (2026-12-24)
+
+REA IDA at `0x1000D840` (1024 bytes) and the reconstructed source are
+functionally identical: format the varargs text, resolve the font id and
+measure the text, create the text sprite and doubled scaled sprite, apply the
+four alignment offsets, blend the text into the scaled surface with `DrawTextA`,
+then blit and release both sprites. The row is now **100.00%** (was 66.77%).
+
+The reference body is the same 1024-byte shape as the verified sibling
+`TWN_DrawText` (`0x10010790`) and `MapDrawText`/`MenuDrawText`, so mirroring the
+TWN source closed every instruction:
+
+- Drop the separate `result` local so `fontId = font->GetFont(face, size)`
+  stays in `edi` and failure paths keep the reference leftover `eax`; the
+  function intentionally falls off the end on failure paths like the sibling.
+- Copy `renderRect = measuredRect` before `textRect = measuredRect` and scale
+  the copied rect in place (`right -= left; left = 0; bottom -= top; top = 0;
+  right += right; bottom += bottom`), restoring the `/Od` frame-slot order
+  (`renderRect` at `+0x38`, `renderSurface` at `+0x4c`,
+  `sourceRect`/`destRect` at `+0x64`/`+0x74`) and the `sub`/`add reg,reg`
+  sequence.
+- Declare `w` before `centerVertically` before `hgt`, matching the reference
+  stack slots.
+- Branch on `(flags & bit) != 0` while still storing the same mask in the
+  `align*`/`center*` locals, restoring the reference `mov eax,[flags]` reloads
+  instead of VC6 caching `flags` in `ecx`.
+
+Naming recheck: the canonical decorated symbol
+`?RansackDrawText@@YAJPAVRansackFont@@PADHHHHHHKPBDZZ` confirms
+`long __cdecl RansackDrawText(RansackFont *, char *, int, int, int, int, int,
+int, COLORREF, const char *, ...)`. No reference RANSACK DLL ASCII or UTF-16
+string contains `RansackDrawText`, `RansackFont` or any local parameter name,
+so the semantic names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x155fa bytes on both sides`; reccmp reports
+`RansackDrawText (0x1000d840) is 100.00% similar to the original`,
+Accuracy **93.07%**, Progress **93.07%**, Implemented **196 / 196**, perfect
+function rows **161 / 196**, datacmp 710 variables / 0 issues, vtables 10/10
 100%, `verexp` empty; `method_queue.py refresh` drops the row from the queue.
