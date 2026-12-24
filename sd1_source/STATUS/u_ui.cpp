@@ -10,10 +10,10 @@
 // ---------------------------------------------------------------------------
 STATUS_UI_MANAGER::STATUS_UI_MANAGER()
 {
-    m_modal = 0;
     m_count = 0;
     m_hover = -1;
     m_prevHover = -1;
+    m_modal = 0;
 }
 
 STATUS_UI_MANAGER::~STATUS_UI_MANAGER()

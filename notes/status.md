@@ -968,4 +968,13 @@ import or resource is missing.
   semantic names are retained. `datacmp` remains 1078 variables / 0 issues,
   `verexp` empty, 12 vtables 100%, `.text` parity `0x1b29a`; reccmp `--nolib`
   Accuracy/Progress **91.17%**, Implemented **229 / 229**.
-
+- **STATUS_UI_MANAGER::STATUS_UI_MANAGER (0x100134e0) exact and REA/naming
+  recheck (2026-12-24):** row is now `100%`. REA IDA body confirms the simple
+  field initializer (`m_count = 0`, `m_hover = -1`, `m_prevHover = -1`,
+  `m_modal = 0` at +0x44/+0x48/+0x4c/+0x40 with no arguments beyond `this`).
+  Reordering the assignments to match the reference store order reproduces its
+  registers and instruction order exactly. Canonical
+  `??0STATUS_UI_MANAGER@@QAE@XZ` anchors the constructor signature; field names
+  are confirmed by the manager methods. `verexp` empty, 12 vtables 100%,
+  `.text` parity `0x1b2ea`; reccmp `--nolib` Accuracy/Progress **91.65%**,
+  Implemented **229 / 229**.
