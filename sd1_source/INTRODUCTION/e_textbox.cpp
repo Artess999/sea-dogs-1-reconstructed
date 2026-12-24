@@ -237,15 +237,18 @@ void INTRO_TEXTBOX::Update()
 int INTRO_TEXTBOX::InputChar(unsigned int ch)
 {
     int result = 0;
+    int len;
     if (m_mode == 2)
     {
-        if (ch < 0x30 || ch > 0x39)
+        if (ch < 0x30)
+            goto done;
+        if (ch > 0x39)
             goto done;
     }
     else
     {
-        if (ch > 0x1F)
-            result = ch < 0x7F;
+        if (ch > 0x1F && ch < 0x7F)
+            result = 1;
         if (!(ch >= 0xC0 && ch <= 0xFF || result))
             goto done;
     }
@@ -257,29 +260,31 @@ int INTRO_TEXTBOX::InputChar(unsigned int ch)
         m_cursor = 0;
         m_topLine = 0;
     }
+    len = (int)strlen(m_text);
+    result = m_maxLen - 1;
+    if (len < result)
     {
-        int len = (int)strlen(m_text);
-        result = m_maxLen - 1;
-        if (len < result)
+        if (m_cursor != len)
         {
-            if (m_cursor != len)
+            if (m_cursor < 4095)
             {
-                if (m_cursor < 4095)
+                int j = 4095;
+                do
                 {
-                    for (int j = 4095; j > m_cursor; --j)
-                        m_text[j] = m_text[j - 1];
-                }
-                m_text[m_cursor] = (char)ch;
+                    m_text[j] = m_text[j - 1];
+                    --j;
+                } while (j > m_cursor);
             }
-            else
-            {
-                m_text[len] = (char)ch;
-                m_text[len + 1] = 0;
-            }
-            m_redraw = 1;
-            result = m_cursor + 1;
-            m_cursor = result;
+            m_text[m_cursor] = (char)ch;
         }
+        else
+        {
+            m_text[len] = (char)ch;
+            m_text[len + 1] = 0;
+        }
+        m_redraw = 1;
+        result = m_cursor + 1;
+        m_cursor = result;
     }
 done:
     return result;

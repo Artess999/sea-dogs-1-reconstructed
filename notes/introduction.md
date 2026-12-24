@@ -1,13 +1,13 @@
 # INTRODUCTION - first-pass reconstruction
 
-Status: **IN PROGRESS** (2026-12-23). All module bodies are implemented and
+Status: **IN PROGRESS** (2026-12-24). All module bodies are implemented and
 matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
 `.text` accepted == analysis (`0xc0b0`). `reccmp --nolib` reports Accuracy
-**95.10%**, Progress **95.10%**; **72 of 81** function rows are
-effective-exact (71 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
-effective 100%), the remaining 10 raw non-exact rows (9 effective non-exact)
+**95.23%**, Progress **95.23%**; **73 of 81** function rows are
+effective-exact (72 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
+effective 100%), the remaining 9 raw non-exact rows (8 effective non-exact)
 are compiler register/scheduling/FP tie-breaks (no missing statements, handlers
 or bodies).
 
@@ -15,7 +15,7 @@ or bodies).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.10%**, Progress **95.10%**, Implemented **81/81** (72 effective-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **95.23%**, Progress **95.23%**, Implemented **81/81** (73 effective-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
@@ -105,8 +105,8 @@ Ten translation units under `sd1_source/INTRODUCTION/`:
 
 ## Residues (compiler tie-breaks, not unfinished bodies)
 
-All 81 module bodies are implemented and matched. The 10 raw non-exact rows
-(9 effective non-exact after `INTRO_PATH::GetString`):
+All 81 module bodies are implemented and matched. The 9 raw non-exact rows
+(8 effective non-exact after `INTRO_PATH::GetString`):
 
 - `BlendSurfaces` 25.64% - short 16-bit mask/branchless arithmetic and typed
   row-pointer/pitch register allocation differ; formula/masks/behavior match.
@@ -203,14 +203,16 @@ All 81 module bodies are implemented and matched. The 10 raw non-exact rows
   `centerX` match the rect-midpoint roles. The catalogue library symbol at
   `0x10006a70` is named `__chkstk` (our PDB symbol) instead of
   `__alloca_probe` so the prologue call matches the reference.
-- `InputChar` 89.51% - the reference lowers the printable-range predicate as a
-  branch (`cmp ebx,7Fh; jae; mov eax,1`), while the same VC6 build emits the
-  branchless `sbb/neg` sequence for `result = ch < 0x7F`; this also changes the
-  register allocation of the zero constant and the mode-2 early-exit block
-  layout. The clean single-return `goto done` form matches calls, field
-  offsets, insertion loop and data references; forcing the branchy predicate
-  with `if (ch > 0x1F && ch < 0x7F) result = 1;` changes register allocation to
-  spill `ch` and the mode value and drops the score to 52.41%.
+- `InputChar` `0x10004880` is exact (100%): use the sibling source shape with
+  split mode-2 digit checks (`if (ch < 0x30) goto done; if (ch > 0x39) goto
+  done;`), the branchy `if (ch > 0x1F && ch < 0x7F) result = 1;` predicate,
+  function-scope `int len;` assigned after the clear-flag block, and the
+  `do { ... --j; } while (j > m_cursor);` shift loop. This reproduces the
+  reference callee-saved register allocation (`ebx`=ch, `esi`=m_mode,
+  `edi`=strlen/loop), the mode-2 `ja`/`jmp` block layout, and the branchy
+  printable-range predicate. Naming rechecked: `InputChar` is the reference
+  symbol; no reference string names it or `ch`, and `ch` is the input
+  character.
 - `Init` `0x10001110` is exact (100%): the four face inits use the file-static
   `__inline InitFace` helper (same assignment order `x,y,u,a,b,v,color,back`
   as `TARGET::SetupFace`), `memcpy` copies face 0 to face 4, and the client
