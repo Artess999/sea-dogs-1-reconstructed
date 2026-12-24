@@ -1,10 +1,10 @@
 # INTRODUCTION_NEW - first-pass reconstruction
 
-Status: **IN PROGRESS** (2026-12-23). **78/78** function rows implemented and
+Status: **IN PROGRESS** (2026-12-24). **78/78** function rows implemented and
 matched (`Implemented == function_count`), all module bodies present in the
 catalogue, `datacmp` 223 variables / 0 issues, `verexp` empty, all **5/5
 vtables 100%**, missed-method audit clean/documented, `.text` accepted ==
-analysis (`0xbe10`). **70 of 78** function rows are exact (100.00%); 8 rows
+analysis (`0xbe00`). **70 of 78** function rows are exact (100.00%); 8 rows
 remain compiler register/scheduling/FP tie-breaks. Raw pointer arithmetic in
 game code was removed in the second pass; `Layout` removed its goto flow,
 while `InputChar` uses standard cleanup `goto done` exits to the shared
@@ -15,11 +15,11 @@ labels.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.15%**, Progress **95.15%**, Implemented **78/78** (70 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **95.54%**, Progress **95.54%**, Implemented **78/78** (70 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xbe10` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xbe00` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x10) + RTM `VC98\LIB` (`0x0a/8168` CRT); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3; ref has 14 module objects vs our 10 TUs) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 2 (0 with non-padding bytes); `structure_audit`: no `code` or strong outside start in module range; module range has only padding + one documented 1-byte switch-table span |
 
@@ -78,8 +78,9 @@ Key layout facts verified against `ref`:
   replaced by `m_lines[0].start`. `Setup` zeroes `0x1000` text bytes and
   `0x1800` line bytes.
 - `SetEnabled` is `void` (decorated `UAEXK`), matching the reference non-return
-  body; `ResolveIni`/`ResolveAt` return `const char *` (reference leaves
-  `strlen(destination)+1` in eax after the inlined copy).
+  body; `ResolveIni` is `void` (canonical sibling form; the reference leaves
+  `strlen(destination)+1` in eax after the inlined `strcpy`), and `ResolveAt`
+  returns `const char *`.
 - `INTRO_ELEMENT` has a trivial inline destructor so `INTRO_TEXTBOX::~` emits
   only the reference `mov [ecx], INTRO_ELEMENT::vftable; ret` body (called by
   `CreateText` when `Setup` fails). Empty `Update`/`OnNotify` fold to the
@@ -248,8 +249,13 @@ instruction/register/stack placement. The 8 non-exact rows:
   constant materialization; call order/arguments match the reference.
 - `ClipRects` 48.85% - x87 floating spill order and register assignment differ;
   scale/clamp logic matches.
-- `ResolveAt` 56.57%, `ResolveIni` 61.54% - stack buffer slot layout and key
-  extraction loop register allocation differ; parse/recurse logic matches.
+- `ResolveAt` 56.57%, `ResolveIni` 91.76% - `ResolveIni` now uses the
+  canonical `void` signature and inlined token extraction/`strcpy` tail; its
+  remaining diff is C2 register/scheduling tie-breaks (source-load
+  scheduling, IAT target hoist into EBX vs direct call, len-guard copy EAX vs
+  EDX, strcat length temp EDX vs EBX). `ResolveAt` still differs in stack
+  buffer slot layout and key extraction loop register allocation; parse/recurse
+  logic matches.
 - `LoadRecord` 58.63% - local IDF/RECT slot layout shifted by 4 bytes from an
   extra compiled temp, register roles and FP cast order differ.
 - `LoadConfig` **88.50%** - the four `m_rectA` edges now multiply the

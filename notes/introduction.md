@@ -4,8 +4,8 @@ Status: **IN PROGRESS** (2026-12-24). All module bodies are implemented and
 matched (`Implemented == function_count`, **81/81**), module data is annotated
 and `datacmp` reports **226 variables / 0 issues**, `verexp` is empty, all
 **5/5 vtables are 100%**, missed-method audit is clean/documented, and
-`.text` accepted == analysis (`0xc0b0`). `reccmp --nolib` reports Accuracy
-**95.23%**, Progress **95.23%**; **73 of 81** function rows are
+`.text` accepted == analysis (`0xc0a0`). `reccmp --nolib` reports Accuracy
+**95.60%**, Progress **95.60%**; **73 of 81** function rows are
 effective-exact (72 raw 100.00% plus `INTRO_PATH::GetString` at 99.07% raw /
 effective 100%), the remaining 9 raw non-exact rows (8 effective non-exact)
 are compiler register/scheduling/FP tie-breaks (no missing statements, handlers
@@ -15,11 +15,11 @@ or bodies).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.23%**, Progress **95.23%**, Implemented **81/81** (73 effective-exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **95.60%**, Progress **95.60%**, Implemented **81/81** (73 effective-exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 226 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xc0b0` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xc0a0` (`build_debug_vc6.py`; reference `.text` virtual size is `0xbfda`; size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x14 in ref; our 10 TUs), RTM `VC98\LIB` CRT (`0x0a/8168`); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3, ref has 4 more module objects) |
 | audit | `blindspots`: 0 blind, documented-unannotated 2 (`0x10004ba6`, `0x100022fe`), `gap-unexplained` 0 (0 with non-padding bytes), outside-IDA 3 weak / **0 strong**; `structure_audit`: no `code`/`unclassified`/strong span in the module code range `0x10001000..0x100069f3` (only the 3-byte `0x10004b4d` padding span); code/unclassified spans are all in the CRT region `>= 0x10006ca5` |
 
@@ -119,8 +119,14 @@ All 81 module bodies are implemented and matched. The 9 raw non-exact rows
   typed RECT source recomputes in a different order). Logic/math matches the
   reference branches.
 - `ClipRects` 48.85% - x87 spill order/register choice.
-- `ResolveAt` 56.57%, `ResolveIni` 61.54% - stack buffer slot layout and key
-  extraction loop register allocation.
+- `ResolveAt` 57.02%, `ResolveIni` 91.76% - `ResolveIni` uses the canonical
+  `void` signature and sibling inlined token extraction/`strcpy` tail (the
+  reference leaves `strlen(destination)+1` in EAX after the inlined copy); its
+  remaining diff is C2 register/scheduling tie-breaks: source-load scheduling
+  (EBP load before memset vs ECX load then EBP), IAT target hoist into EBX vs
+  direct `call [IAT]`, len-guard copy EAX vs EDX, and the resulting `strcat`
+  length temporary EDX vs EBX. `ResolveAt` still differs mainly in stack
+  buffer slot layout and key extraction register allocation.
 - `ProcessMessage(unsigned char *)` `0x10002170` is exact (100%): remove the
   redundant inner `return 1;` from the type-23 arm so VC6 shrink-wraps the
   `push esi`/`push edi` saves after the null-check return and shares the

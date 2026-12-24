@@ -113,7 +113,7 @@ public:
     INTRO_PATH(const char *file, const char *dir, const char *lang);
     ~INTRO_PATH();
 
-    const char *ResolveIni(char *source);
+    void ResolveIni(char *source);
     const char *ResolveAt(const char *app, char *source);
     char *GetString(const char *app, const char *key);
 

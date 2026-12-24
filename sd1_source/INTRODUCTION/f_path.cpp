@@ -82,55 +82,55 @@ INTRO_PATH::INTRO_PATH(const char *file, const char *dir, const char *lang)
         sprintf(m_ini, g_strResourceTextsIniInterfaceIni, lang);
 }
 
-const char *INTRO_PATH::ResolveIni(char *source)
+void INTRO_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
     char returned[1024];
     memset(destination, 0, sizeof(destination));
-    const char *scan = source;
-    const char *result = FindMarker(source, g_iniHashMarker);
-    const char *nextMarker = result;
-    if (result)
+    const char *marker = FindMarker(source, g_iniHashMarker);
+    if (marker)
     {
+        const char *cursor = source;
         do
         {
-            strncat(destination, scan, nextMarker - scan - 1);
-            scan = nextMarker;
-            if (nextMarker && g_iniKeyDelim)
+            strncat(destination, cursor, marker - cursor - 1);
+            cursor = marker;
+            if (cursor && keyName && g_iniKeyDelim)
             {
-                int len = (int)strlen(nextMarker) + 1;
+                int remaining = (int)strlen(cursor);
+                int len = remaining;
                 char *dst = keyName;
-                int remaining = len - 2;
-                if (len != 1)
+                --remaining;
+                if (len != 0)
                 {
                     char delim = g_iniKeyDelim[0];
-                    do
+                    while (1)
                     {
-                        if (*scan == delim)
+                        if (*cursor == delim)
                             break;
-                        *dst++ = *scan++;
-                    } while (remaining--);
+                        *dst++ = *cursor++;
+                        if (!remaining--)
+                            break;
+                    }
                 }
                 *dst = 0;
                 if (remaining > 0)
-                    ++scan;
+                    ++cursor;
             }
             else
             {
-                scan = 0;
+                cursor = 0;
             }
             returned[0] = 0;
             GetPrivateProfileStringA(g_strIniAppName, keyName, g_defaultStrings, returned, 0x400, m_ini);
             strcat(destination, returned);
-            nextMarker = FindMarker(scan, g_iniNextMarker);
-        } while (nextMarker);
-        if (scan)
-            strcat(destination, scan);
-        result = (const char *)(strlen(destination) + 1);
-        memcpy(source, destination, (size_t)result);
+            marker = FindMarker(cursor, g_iniNextMarker);
+        } while (marker);
+        if (cursor)
+            strcat(destination, cursor);
+        strcpy(source, destination);
     }
-    return result;
 }
 
 const char *INTRO_PATH::ResolveAt(const char *app, char *source)
