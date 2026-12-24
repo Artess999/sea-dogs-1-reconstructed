@@ -1230,3 +1230,22 @@ differences are compiler tie-breaks and implementation-detail residues.
   no reference string mentions the method.
 - Accuracy/Progress is **83.63%**, Implemented **541/541**, 13/13 vtables
   100%, `.text` parity `0x2b09a`.
+
+## LAYER::GetEntity (2026-12-24)
+
+- `LAYER::GetEntity` (`0x4125C0`, 68 bytes) is functionally identical to REA
+  (`ref/rea/ghidra/ENGINE/asm/4125C0.asm`): count/handle/handle-map/index
+  bounds, slot null check, return entity or 0. The row remains **62.22%**
+  because VC6 chooses the tail layout differently: the reference tests the
+  slot directly (`cmp dword ptr [ecx+eax*4],0; jnz load; xor eax,eax; ret 4;
+  load: mov eax,[ecx+eax*4]; ret 4`) while the reconstructed nested-if source
+  materialises the load once (`mov eax,[ecx+eax*4]; test eax,eax; jnz ...`).
+  REA and a local probe matrix (source forms, inline helpers, aliases, and
+  VC6 `/O1`/`/O2`/`/Ox`/`/Og`/`/Os`/`/Ot`/`/Ow`/`/Oy`/`/Gy`/`/G5`/`/G6`
+  combinations on the RTM and SP3 backends) show the difference is the
+  compiler's load-saving/rematerialisation choice on the redundant null guard;
+  no clean source form reproduces the split load without changing the live
+  register set or branch layout. No source change was made.
+- Naming recheck: reference strings do not mention `GetEntity`; the mangled
+  symbol `?GetEntity@LAYER@@QAEPAVENGINE_ENTITY@@H@Z` and the semantic
+  `handle`/`m_entityCount`/`m_handleMap`/`m_entities` names remain.
