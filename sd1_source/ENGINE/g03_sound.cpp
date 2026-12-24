@@ -259,31 +259,25 @@ unsigned int CSOUND::PlaySoundByName(const char *name, int position, int flags)
 int CSOUND::AllocateStreamBuffer()
 {
     int idx = 0;
-    for (;;)
+    for (; idx < 16; ++idx)
     {
         IDirectSoundBuffer *buf = m_sounds[m_currentSound].m_buffers[idx];
         if (!buf)
+        {
+            if (idx == 0)
+                return 0;
+            if (m_dsound->DuplicateSoundBuffer(m_sounds[m_currentSound].m_buffers[0],
+                                               &m_sounds[m_currentSound].m_buffers[idx])
+                != DS_OK)
+                return 0;
+            m_sounds[m_currentSound].m_buffers[0]->AddRef();
             break;
-        DWORD status = 0;
+        }
+        DWORD status;
         buf->GetStatus(&status);
         if (!(status & DSBSTATUS_PLAYING))
-        {
-            m_currentSub = idx;
-            return 1;
-        }
-        ++idx;
-        if (idx >= 16)
-        {
-            m_currentSub = idx;
-            return 1;
-        }
+            break;
     }
-    if (idx == 0)
-        return 0;
-    if (m_dsound->DuplicateSoundBuffer(m_sounds[m_currentSound].m_buffers[0], &m_sounds[m_currentSound].m_buffers[idx])
-        != DS_OK)
-        return 0;
-    m_sounds[m_currentSound].m_buffers[0]->AddRef();
     m_currentSub = idx;
     return 1;
 }

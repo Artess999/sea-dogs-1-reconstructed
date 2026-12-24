@@ -1211,3 +1211,22 @@ differences are compiler tie-breaks and implementation-detail residues.
   `out`/`left`/`right` names remain semantic.
 - Accuracy/Progress is **83.56%**, Implemented **541/541**, 13/13 vtables
   100%, `.text` parity `0x2b0aa`.
+
+## CSOUND::AllocateStreamBuffer (2026-12-24)
+
+- `CSOUND::AllocateStreamBuffer` (`0x4234C0`) now matches **100.00%** (was
+  62.50%). REA (`ref/rea/ida/ENGINE/procedures.json`: `0x4234c0`, size 193)
+  confirms the complete behaviour: scan the sixteen buffer slots of the current
+  sound; if an existing buffer is not `DSBSTATUS_PLAYING`, or all sixteen slots
+  are playing, store that slot index in `m_currentSub` and return 1. When a null
+  slot is found, return 0 for slot 0, otherwise call `DuplicateSoundBuffer`
+  from slot 0 into it, `AddRef` slot 0 and return 1 with `m_currentSub` set.
+  Keeping the duplicate block inside the loop's `!buf` branch and breaking to
+  the shared `m_currentSub = idx; return 1;` epilogue restores the reference
+  loop shape (no first-iteration peel), register allocation and stack frame;
+  `status` is left uninitialised before `GetStatus` as in the reference.
+- Naming recheck: the canonical mangled symbol
+  `?AllocateStreamBuffer@CSOUND@@QAEHXZ` confirms the class and `int` return;
+  no reference string mentions the method.
+- Accuracy/Progress is **83.63%**, Implemented **541/541**, 13/13 vtables
+  100%, `.text` parity `0x2b09a`.
