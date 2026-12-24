@@ -73,31 +73,26 @@ const char *STATUS_PATH::ResolveIni(char *source)
     char keyName[1024];
     char returned[1024];
     memset(destination, 0, sizeof(destination));
-    const char *cursor = source;
     const char *mark = FindMarker(source, g_iniHashMarker);
     if (!mark)
         return 0;
+    const char *cursor = source;
     do
     {
         strncat(destination, cursor, mark - cursor - 1);
         cursor = mark;
-        if (cursor && g_iniKeyDelim[0])
+        if (cursor && keyName && g_iniKeyDelim)
         {
-            int len = (int)strlen(cursor) + 1;
+            int len = (int)strlen(cursor);
             char *dst = keyName;
-            int remaining = len - 2;
-            if (len != 1)
+            while (len--)
             {
-                char delim = g_iniKeyDelim[0];
-                do
-                {
-                    if (*cursor == delim)
-                        break;
-                    *dst++ = *cursor++;
-                } while (remaining--);
+                if (*cursor == g_iniKeyDelim[0])
+                    break;
+                *dst++ = *cursor++;
             }
             *dst = 0;
-            if (remaining > 0)
+            if (len > 0)
                 ++cursor;
         }
         else
@@ -111,9 +106,7 @@ const char *STATUS_PATH::ResolveIni(char *source)
     } while (mark);
     if (cursor)
         strcat(destination, cursor);
-    size_t copiedLength = strlen(destination) + 1;
-    memcpy(source, destination, copiedLength);
-    return (const char *)copiedLength;
+    strcpy(source, destination);
 }
 
 // 0x10010210

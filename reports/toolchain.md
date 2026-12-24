@@ -29,7 +29,7 @@ exist yet, so only the reference side is measured.
 | `cam_twn` | COUNT-DIFF | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | 0x10000 50/48, 0xa1fe8 66/53 |
 | `CAMERA_FOLLOW` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 52/49, 0xa1fe8 71/58, 0xc1c7b 1/0 |
 | `CANCLOUDS` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
-| `CANNON` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 53/51, 0xa1fe8 74/72, 0xb20ff 7/6, 0xc1c7b 2/0, 0x131f62 5/3 |
+| `CANNON` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 53/51, 0xa1fe8 74/72, 0xb20ff 7/6, 0xc1c7b 2/0, 0xe1c83 18/19, 0x131f62 5/3 |
 | `CHARACTER_EDITOR` | LIB-DIFF | 0x0a/8168, 0x0b/8168+8447 | 8 | 7 | 0xc1c7b | - | 0x10000 49/48, 0xa1fe8 51/43, 0xc1c7b 1/0 |
 | `Cinema` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 7 | 7 | - | - | - |
 | `CinemaSun` | COMPILER-MATCH | 0x0a/8168, 0x0b/8168+8447 | 8 | 8 | - | - | - |
