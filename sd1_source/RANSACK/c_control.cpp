@@ -14,12 +14,12 @@ RansackControl::RansackControl()
     m_dragAccum = 0;
     m_flags = 0;
     m_state = 0;
-    m_userData = 0;
     m_id = -1;
+    m_userData = 0;
     m_type = -1;
     m_enabled = 1;
     m_inputActive = 1;
-    memset(m_title, 0, sizeof(m_title));
     m_repeatPeriod = 80;
     m_color = 0xCEFFFF;
+    memset(m_title, 0, sizeof(m_title));
 }

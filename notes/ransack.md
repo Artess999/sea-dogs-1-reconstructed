@@ -1463,3 +1463,34 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 Accuracy **92.09%**, Progress **92.09%**, Implemented **196 / 196**, 154/196
 raw perfect function rows, datacmp 710 variables / 0 issues, vtables 10/10
 100%, `verexp` empty; `method_queue.py refresh` drops the row from the queue.
+
+## RansackControl::RansackControl functional identity and naming recheck (2026-12-24)
+
+REA IDA at `0x1000A8C0` (76 bytes) and the reconstructed source are functionally
+identical: store zero to `m_dragAccum`, `m_flags`, `m_state` and `m_userData`;
+store `-1` to `m_id` and `m_type`; store `1` to `m_enabled` and
+`m_inputActive`; set the `RansackControl` vftable; store `80` to
+`m_repeatPeriod` and `0xCEFFFF` to `m_color`; clear `m_title` with `rep stosd`;
+and return `this`. The row is now **100.00%** (was 69.57%).
+
+The remaining difference was VC6 register allocation and scheduling: with the
+four zero stores before the `-1` stores, our build reused `eax` for `-1` and
+hoisted `mov ecx, 0x20` and `lea edi, [edx+0xfc]` to the prologue. Moving
+`m_userData = 0` between `m_id = -1` and `m_type = -1` in source keeps the zero
+value live across the `-1` definition while the scheduler still emits all four
+zero stores together, reproducing the reference `or ecx, -1`, register roles,
+store order, vftable placement and memset sequence exactly. This is the same
+source shape verified for the sibling `TWN_CONTROL::TWN_CONTROL` constructor.
+
+Naming recheck: the canonical decorated symbol `??0RansackControl@@QAE@XZ`
+confirms `RansackControl::RansackControl()` (`__thiscall`). No reference
+RANSACK DLL string contains `RansackControl`, and the semantic field names are
+retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1560a bytes on both sides`; reccmp reports
+`RansackControl::RansackControl (0x1000a8c0) is 100.00% similar to the
+original`, Accuracy **92.24%**, Progress **92.24%**, Implemented **196 / 196**,
+155/196 raw perfect function rows, datacmp 710 variables / 0 issues,
+vtables 10/10 100%, `verexp` empty; `method_queue.py refresh` drops the row
+from the queue.
