@@ -1191,3 +1191,23 @@ differences are compiler tie-breaks and implementation-detail residues.
   text; no reference string mentions `WrapText` or its parameters.
 - Accuracy/Progress is **83.49%**, Implemented **541/541**, 13/13 vtables
   100%, `.text` parity `0x2b08a`.
+
+## GeometryCross (2026-12-24)
+
+- `GeometryCross` (`0x406640`) now matches **100.00%** (was 62.96%). REA
+  (`0x406640`..`0x406694`) confirms the complete behaviour: the three
+  cross-product components are evaluated in `x`, `y`, `z` order
+  (`right.z * left.y - left.z * right.y`,
+  `left.z * right.x - right.z * left.x`,
+  `left.x * right.y - right.x * left.y`), each spilled to a stack local, then
+  copied to `out` and the `out` pointer returned. The reference evaluates all
+  three components before writing `out`; materializing them in a
+  `GeometryVec3 result` local and copying it through a typed view forces VC6
+  to keep the three stack slots and reproduces the reference instruction
+  sequence, stack offsets and register allocation exactly.
+- Naming recheck: the mangled symbol `?GeometryCross@@YIPAMPAMPBM1@Z` confirms
+  the `float *` return, `__fastcall` convention and three `float *`/`const
+  float *` parameters; no reference string mentions `GeometryCross`. The
+  `out`/`left`/`right` names remain semantic.
+- Accuracy/Progress is **83.56%**, Implemented **541/541**, 13/13 vtables
+  100%, `.text` parity `0x2b0aa`.

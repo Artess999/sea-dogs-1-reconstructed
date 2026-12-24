@@ -77,18 +77,11 @@ double __fastcall GeometryDot(const float *left, const float *right)
 // 0x406640
 float *__fastcall GeometryCross(float *out, const float *left, const float *right)
 {
-    double leftRightProduct;
-    double rightLeftProduct;
-    float crossX;
-    float crossY;
-    float crossZ;
-    crossX = right[2] * left[1] - left[2] * right[1];
-    crossY = left[2] * right[0] - right[2] * left[0];
-    leftRightProduct = left[0] * right[1];
-    rightLeftProduct = right[0] * left[1];
-    out[0] = crossX;
-    out[1] = crossY;
-    crossZ = (float)(leftRightProduct - rightLeftProduct);
-    out[2] = crossZ;
+    GeometryVec3 result;
+    result.m_x = right[2] * left[1] - left[2] * right[1];
+    result.m_y = left[2] * right[0] - right[2] * left[0];
+    result.m_z = left[0] * right[1] - right[0] * left[1];
+    GeometryVec3 *outVector = reinterpret_cast<GeometryVec3 *>(out);
+    *outVector = result;
     return out;
 }
