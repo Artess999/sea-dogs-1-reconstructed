@@ -62,10 +62,7 @@ void RansackShipExchange::Create()
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
 
-    m_screenRect.left = (LONG)g_screenLeft;
-    m_screenRect.top = (LONG)g_screenTop;
-    m_screenRect.right = (LONG)g_screenRight;
-    m_screenRect.bottom = (LONG)g_screenBottom;
+    m_screenRect = *reinterpret_cast<RECT *>(&g_screenLeft);
     m_screenSurface = (dword)RansackCreateSurface(&m_screenRect);
     int secondSurface = RansackCreateSurface(&m_screenRect);
     RansackBlitRect(secondSurface, (int)m_backgroundSurface, (RECT *)&g_screenLeft, 0);
@@ -169,16 +166,16 @@ void RansackShipExchange::Create()
     m_shipCountPlus3 = g_worldData->m_shipCount + 3;
     g_ransackPath->ReadKey(g_strShipExchange_32, g_strTGold, m_goldText);
 
-    RansackWorld *world = g_worldData;
-    const char *language = ((const ENGINE_CONFIG *)g_gameInfo)->language;
-    for (int ship = 0; ship < world->m_shipCount; ++ship)
+    for (int ship = 0; ship < g_worldData->m_shipCount; ++ship)
     {
-        sprintf(buffer, g_strResourceTextsGoodsShipsNme, language, world->m_ships[ship].filename);
+        sprintf(buffer, g_strResourceTextsGoodsShipsNme, ((const ENGINE_CONFIG *)g_gameInfo)->language,
+                g_worldData->m_ships[ship].filename);
         RansackReadFile(buffer, m_shipNames[ship], 0x40);
     }
-    for (int shipDesc = 0; shipDesc < world->m_shipCount; ++shipDesc)
+    for (int shipDesc = 0; shipDesc < g_worldData->m_shipCount; ++shipDesc)
     {
-        sprintf(buffer, g_strResourceTextsGoodsShipsTxt, language, world->m_ships[shipDesc].filename);
+        sprintf(buffer, g_strResourceTextsGoodsShipsTxt, ((const ENGINE_CONFIG *)g_gameInfo)->language,
+                g_worldData->m_ships[shipDesc].filename);
         RansackReadFile(buffer, m_shipDescriptions[shipDesc], 0x200);
     }
 

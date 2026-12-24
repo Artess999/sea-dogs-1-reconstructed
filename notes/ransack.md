@@ -43,11 +43,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1564a bytes on both sides` |
-| reccmp Accuracy | **93.73%** |
-| reccmp Progress | **93.73%** |
+| reccmp Accuracy | **93.91%** |
+| reccmp Progress | **93.91%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 164 of 196 |
+| perfect function rows | 165 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **710 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -1849,3 +1849,38 @@ similar to the original`, Accuracy **93.73%**, Progress **93.73%**, Implemented
 **196 / 196**, perfect function rows **164 / 196**; datacmp 710 variables /
 0 issues, vtables 10/10 100%, `verexp` empty; `method_queue.py refresh` drops
 the row from the queue.
+
+## RansackShipExchange::Create functional identity and matching closure (2026-12-24)
+
+REA IDA at `0x10006530` (2491 bytes) and the reconstructed source are
+functionally identical: it allocates the `Ransack2D` overlay, gets the host
+VAPI, loads and blits the ship-exchange background, creates the help/stat text
+panels and the nine buttons, parses the title/stat descriptors and `s_ship%d`
+slots, scales `m_shipRect`, reads the localized ship names/descriptions into
+`m_shipNames`/`m_shipDescriptions`, creates the two columns of percent/HP/
+repair/upgrade text panels, expands the change/buy/prize/get-ship button
+templates, reads `shipsprite_rect` and sets `g_clearTargetHullOnExit`.
+
+Source-shape fixes that close the row at **100.00%** (was 65.04%):
+
+- Use the reference `RECT` struct copy
+  `m_screenRect = *reinterpret_cast<RECT *>(&g_screenLeft);` (as in
+  `RansackTransfer::Create`), reproducing the four-dword copy and the frame
+  offset for the following surface creation.
+- Remove the `RansackWorld *world` and `const char *language` locals from
+  the ship name/description loops and read `g_worldData`/`g_gameInfo`
+  directly in the loop condition and body. This eliminates the two stack
+  spills, restores the reference `sub esp, 0x274` frame, and yields the
+  reference `ebp`/`esi` induction-variable split and register rotation
+  for the rest of the function.
+
+Naming recheck: the canonical decorated symbol is
+`?Create@RansackShipExchange@@UAEXXZ`, matching the void virtual override;
+no reference RANSACK DLL ASCII or UTF-16 string mentions the method or its
+parameter names, and the method takes no parameters.
+
+Measured with `SD1_TC=rtm`: reccmp reports
+`RansackShipExchange::Create (0x10006530) is 100.00% similar to the original`,
+Accuracy **93.91%**, Progress **93.91%**, Implemented **196 / 196**, perfect
+function rows **165 / 196**; `method_queue.py refresh` drops the row from the
+queue.
