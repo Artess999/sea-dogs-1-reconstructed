@@ -490,11 +490,12 @@ int RansackShipExchange::SwapShips()
     static_cast<PLAYER *>(g_targetShip)->m_rig = temp7EC;
 
     int count = 0;
-    int *ids = reinterpret_cast<int *>(
-        m_host->BuildChainList(static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle, &count));
-    if (ids && count > 0)
+    int i;
+    int ownNode = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
+    int *ids = reinterpret_cast<int *>(m_host->BuildChainList(ownNode, &count));
+    if (ids && 0 < count)
     {
-        for (int i = 0; i < count; ++i)
+        for (i = 0; i < count; ++i)
         {
             GAME_ENTITY_VIEW *component = reinterpret_cast<GAME_ENTITY_VIEW *>(m_host->GetEntity(ids[i]));
             if (component)
@@ -507,15 +508,16 @@ int RansackShipExchange::SwapShips()
                          (dword)(strlen(static_cast<PLAYER *>(g_ownShip)->m_ship.m_ammoName) + 1),
                          static_cast<PLAYER *>(g_ownShip)->m_ship.m_ammoName);
 
-    m_host->Send_Message(0x7EA, m_host->FindEntityByName(g_strCameraFollow, 0), 0, g_strLl_2, 0,
-                         static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle);
-
-    SHIP_API *currentObject =
-        reinterpret_cast<SHIP_API *>(m_host->GetEntity(static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle));
-    if (currentObject)
+    int targetNode = static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle;
+    ids = reinterpret_cast<int *>(m_host->BuildChainList(targetNode, &count));
+    if (ids)
     {
-        m_host->Send_Message(0x7EA, m_host->FindEntityByName(g_strCameraFollow_2, 0), 0, g_strLl_3, 1,
-                             currentObject->m_modelId);
+        for (i = 0; i < count; ++i)
+        {
+            GAME_ENTITY_VIEW *component = reinterpret_cast<GAME_ENTITY_VIEW *>(m_host->GetEntity(ids[i]));
+            if (component)
+                component->m_owner = static_cast<PLAYER *>(g_targetShip);
+        }
     }
 
     static_cast<PLAYER *>(g_ownShip)->m_ship.m_crewCur = remainingCurrent;
@@ -524,13 +526,26 @@ int RansackShipExchange::SwapShips()
     g_ownShipIndex = (dword)RansackFindShipIndex(static_cast<PLAYER *>(g_ownShip));
     g_targetShipIndex = (dword)RansackFindShipIndex(static_cast<PLAYER *>(g_targetShip));
 
-    if (static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle >= 0)
+    int cameraNode = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
+    m_host->Send_Message(0x7EA, m_host->FindEntityByName(g_strCameraFollow, 0), 0, g_strLl_2, 0, cameraNode);
+
+    int currentObjectNode = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
+    SHIP_API *currentObject = reinterpret_cast<SHIP_API *>(m_host->GetEntity(currentObjectNode));
+    if (currentObject)
     {
-        m_host->Send_Message(0x669, static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle, 0, 0);
+        m_host->Send_Message(0x7EA, m_host->FindEntityByName(g_strCameraFollow_2, 0), 0, g_strLl_3, 1,
+                             currentObject->m_modelId);
     }
-    if (static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle >= 0)
+
+    int ownShipNode = static_cast<PLAYER *>(g_ownShip)->m_profile.m_nodeHandle;
+    if (ownShipNode >= 0)
     {
-        m_host->Send_Message(0x669, static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle, 0, 0);
+        m_host->Send_Message(0x669, ownShipNode, 0, 0);
+    }
+    int targetShipNode = static_cast<PLAYER *>(g_targetShip)->m_profile.m_nodeHandle;
+    if (targetShipNode >= 0)
+    {
+        m_host->Send_Message(0x669, targetShipNode, 0, 0);
     }
 
     m_host->Send_Message(0x0E, m_host->FindEntityByName(g_strSquadControl, 0), 0, 0);

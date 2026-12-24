@@ -42,12 +42,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x155fa bytes on both sides` |
-| reccmp Accuracy | **93.07%** |
-| reccmp Progress | **93.07%** |
+| `build_debug_vc6.py` `.text` parity | `0x1564a bytes on both sides` |
+| reccmp Accuracy | **93.38%** |
+| reccmp Progress | **93.38%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 161 of 196 |
+| perfect function rows | 162 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **710 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -222,7 +222,7 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-161 rows are perfect; the remaining 35 rows below 100% raw matching are listed
+162 rows are perfect; the remaining 34 rows below 100% raw matching are listed
 below (sorted worst first; `RansackTransferShopDescNotify` and
 `RansackPath::GetRectKey` are effective 100.00%*).
 No row is missing a body; checked differences are block layout, register
@@ -284,9 +284,10 @@ slots. Largest remaining causes:
   tiled UI manager paths match; remaining diffs are loop register allocation
   and branch layout.
 - `RansackEntity::ProcessMessage` 63.22%, `RansackShipExchange::Create` 64.73%,
-  `RansackTransfer::Create` 65.66%, `RansackButton::Process` 66.28%,
-  `RansackShipExchange::SwapShips` 66.54%, `RansackButton::Setup` 66.67%:
+  `RansackTransfer::Create` 65.66%, `RansackButton::Process` 66.28%:
   body logic verified; remaining diff is register/temporary scheduling.
+  `RansackShipExchange::SwapShips` reached 94.12% with only the initial
+  block's global-pointer register roles remaining (see the section below).
 - `RansackBlitBackground` 91.67% and `RansackEntity::Realize` 97.50% are
   verified source-shape/register residues.
 - `RansackPath::GetRectKey` is effective 100.00% (raw 99.27%, one base/index
@@ -298,7 +299,7 @@ slots. Largest remaining causes:
   residue.
 
 <details>
-<summary>All 35 rows below 100% matching (current report)</summary>
+<summary>All 34 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -330,14 +331,67 @@ slots. Largest remaining causes:
 | 64.73% | 0x10006530 | RansackShipExchange::Create |
 | 65.66% | 0x10008160 | RansackTransfer::Create |
 | 66.28% | 0x1000abb0 | RansackButton::Process |
-| 66.54% | 0x10007800 | RansackShipExchange::SwapShips |
-| 66.67% | 0x1000aa70 | RansackButton::Setup |
 | 91.67% | 0x1000e160 | RansackBlitBackground |
+| 94.12% | 0x10007800 | RansackShipExchange::SwapShips |
 | 97.50% | 0x10002dd0 | RansackEntity::Realize |
 | 99.02% | 0x1000a660 | RansackTransferShopDescNotify |
 | 99.27% | 0x1000c3b0 | RansackPath::GetRectKey |
 | 99.69% | 0x100031e0 | RansackParseFormat |
 </details>
+
+## RansackShipExchange::SwapShips functional identity and register residue (2026-12-24)
+
+REA IDA at `0x10007800` (957 bytes), with the Ghidra pseudocode cross-check, and
+the reconstructed source are functionally identical: compute the transferable
+crew counts (own count capped to the target's maximum crew, overflow added to
+the target's count), swap `m_shipExtras`, `m_ship`, the profile node handles
+(with `GetEntity(oldTargetId)` retained as `targetObject`), and `m_rig`; fix up
+both ships' component chains with two `BuildChainList` passes (own components
+set `m_owner = g_ownShip`, then target components set `m_owner = g_targetShip`);
+send the `0x7EB`/`0x7EC` navigator and ammo messages; restore both `m_crewCur`
+values, update `g_ownShipIndex`/`g_targetShipIndex`, send the two
+`camera_follow` messages (`0x7EA`, the second with the current object's model
+id), the `0x669` node messages, and the `0x06`/`0x0E` squad-control message;
+compute `6 - (rank - 1) / 2`, clamp to at least 1, subtract the own ship class,
+store the block level and clamp it to zero, mark `m_refresh = 1` and return the
+result. The missing second (target ship) chain fixup and the ordering of the
+camera messages after the crew/index updates were corrected; the row is now
+**94.12%** (was 66.54%).
+
+Source-shape details that match the reference instruction stream:
+
+- The first chain check uses the Yoda comparison `if (ids && 0 < count)`, which
+  makes VC6 compare the count directly in memory (`cmp [esp+0x10], edi; jle`)
+  instead of loading it into ECX first.
+- Local node temporaries (`ownNode`, `targetNode`, `cameraNode`,
+  `currentObjectNode`, `ownShipNode`, `targetShipNode`) reproduce the reference
+  register/stack shape for the second chain pass, the camera messages, and the
+  two `0x669` messages.
+
+Remaining residue: the first basic block (`0x10007800..0x100078c5`) matches
+instruction-for-instruction except that VC6 assigns the two global base pointers
+`g_targetShip`/`g_ownShip` to EAX/EDX in our build versus EDX/EAX in the
+reference (and therefore all its base/displacement uses through the node swap
+are swapped), with the related `mov eax, esi; push eax` versus `push esi` for
+the `oldTargetId` argument to `GetEntity`. No instruction is missing and the
+control flow, calls, stack frame (`0x350`) and data flow are identical. Many
+source-shape probes (local pointer/reference aliases, declaration and statement
+ordering, block scopes, comparison forms, typed globals, semicolon/formatting
+variants) and compiler-flag probes (`/Ow-`, `/Oa`, `/Os`, `/Od`, `/O2`) could not
+flip that VC6 `/Ow` register-coloring tie without changing the stack frame or
+unrelated code; the clean source is left as the residue.
+
+Naming recheck: the canonical decorated symbol
+`?SwapShips@RansackShipExchange@@QAEHXZ` confirms `int __thiscall ()`. No
+reference DLL string contains `SwapShips` or its local names, so the semantic
+local names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK --skip-build`
+reports `.text 0x1564a bytes on both sides`; reccmp reports
+`RansackShipExchange::SwapShips (0x10007800) is 94.12% similar to the original`,
+Accuracy **93.38%**, Progress **93.38%**, Implemented **196 / 196**, perfect
+rows 162 of 196, datacmp 710 variables / 0 issues, vtables 10/10 100%, verexp
+empty.
 
 ## RansackTransferEditNotify functional identity and naming recheck (2026-12-22)
 
