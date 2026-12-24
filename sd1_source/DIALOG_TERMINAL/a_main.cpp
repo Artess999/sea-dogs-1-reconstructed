@@ -158,9 +158,9 @@ DIALOG_TERMINAL::~DIALOG_TERMINAL()
 void DIALOG_TERMINAL::Layout(float slide)
 {
     float height = (float)m_screenH;
-    m_layout.right = 1.0f;
     float ratio = slide / height;
     m_layout.left = 0.0f;
+    m_layout.right = 1.0f;
     float bottomCoord = (float)(ratio + 1.0);
     m_layout.bottom = bottomCoord;
     m_layout.top = (float)(ratio + 0.76);
@@ -187,132 +187,127 @@ void DIALOG_TERMINAL::Layout(float slide)
 
     float faceXLeft = width * 0.925f;
     float faceXMiddle = width * 0.018750001f + faceXLeft;
-    float faceXMiddleCopy = faceXMiddle;
     float faceXRight = faceXMiddle - faceXLeft + faceXMiddle;
     float faceYBase = (bottomCoord - 0.12f) * height;
     float faceYStep = height * 0.05f;
     float faceYUpper = faceYStep + faceYBase;
     float faceYLower = height * 0.06666667f + faceYUpper;
-    float faceYLowerCopy = faceYLower;
     float faceYInset = faceYLower - faceYStep;
 
     m_faces[0].x = faceXLeft;
     m_faces[0].y = faceYUpper;
     m_faces[0].u = 0.0f;
+    m_faces[0].a = 0.0f;
+    m_faces[0].b = 1.0f;
     m_faces[0].v = 0.5f;
     m_faces[0].color = 0x00FFFFFF;
     m_faces[0].back = 0xFF000000;
-    m_faces[0].a = 0.0f;
-    m_faces[0].b = 1.0f;
 
     m_faces[1].x = faceXMiddle;
     m_faces[1].y = faceYBase;
     m_faces[1].u = 0.0f;
+    m_faces[1].a = 0.125f;
+    m_faces[1].b = 0.0f;
     m_faces[1].v = 0.5f;
     m_faces[1].color = 0x00FFFFFF;
     m_faces[1].back = 0xFF000000;
-    m_faces[1].a = 0.125f;
-    m_faces[1].b = 0.0f;
 
     m_faces[2].x = faceXRight;
     m_faces[2].y = faceYUpper;
     m_faces[2].u = 0.0f;
+    m_faces[2].a = 0.25f;
+    m_faces[2].b = 1.0f;
     m_faces[2].v = 0.5f;
     m_faces[2].color = 0x00FFFFFF;
     m_faces[2].back = 0xFF000000;
-    m_faces[2].a = 0.25f;
-    m_faces[2].b = 1.0f;
 
     m_faces[3].x = faceXLeft;
     m_faces[3].y = faceYUpper;
     m_faces[3].u = 0.0f;
+    m_faces[3].a = 0.25f;
+    m_faces[3].b = 1.0f;
     m_faces[3].v = 0.5f;
     m_faces[3].color = 0x00FFFFFF;
     m_faces[3].back = 0xFF000000;
-    m_faces[3].a = 0.25f;
-    m_faces[3].b = 1.0f;
 
     m_faces[4].x = faceXMiddle;
     m_faces[4].y = faceYBase;
     m_faces[4].u = 0.0f;
+    m_faces[4].a = 0.375f;
+    m_faces[4].b = 0.0f;
     m_faces[4].v = 0.5f;
     m_faces[4].color = 0x00FFFFFF;
     m_faces[4].back = 0xFF000000;
-    m_faces[4].a = 0.3125f;
-    m_faces[4].b = 0.0f;
 
     m_faces[5].x = faceXRight;
     m_faces[5].y = faceYUpper;
     m_faces[5].u = 0.0f;
+    m_faces[5].a = 0.5f;
+    m_faces[5].b = 1.0f;
     m_faces[5].v = 0.5f;
     m_faces[5].color = 0x00FFFFFF;
     m_faces[5].back = 0xFF000000;
-    m_faces[5].a = 0.5f;
-    m_faces[5].b = 1.0f;
 
     m_faces[6].x = faceXLeft;
     m_faces[6].y = faceYInset;
     m_faces[6].u = 0.0f;
+    m_faces[6].a = 0.5f;
+    m_faces[6].b = 0.0f;
     m_faces[6].v = 0.5f;
     m_faces[6].color = 0x00FFFFFF;
     m_faces[6].back = 0xFF000000;
-    m_faces[6].a = 0.5f;
-    m_faces[6].b = 0.0f;
 
     m_faces[7].x = faceXMiddle;
-    m_faces[7].y = faceYLowerCopy;
+    m_faces[7].y = faceYLower;
     m_faces[7].u = 0.0f;
+    m_faces[7].a = 0.625f;
+    m_faces[7].b = 1.0f;
     m_faces[7].v = 0.5f;
     m_faces[7].color = 0x00FFFFFF;
     m_faces[7].back = 0xFF000000;
-    m_faces[7].a = 0.625f;
-    m_faces[7].b = 1.0f;
 
     m_faces[8].x = faceXRight;
     m_faces[8].y = faceYInset;
     m_faces[8].u = 0.0f;
+    m_faces[8].a = 0.75f;
+    m_faces[8].b = 0.0f;
     m_faces[8].v = 0.5f;
     m_faces[8].color = 0x00FFFFFF;
     m_faces[8].back = 0xFF000000;
-    m_faces[8].a = 0.75f;
-    m_faces[8].b = 0.0f;
 
     m_faces[9].x = faceXLeft;
     m_faces[9].y = faceYInset;
     m_faces[9].u = 0.0f;
+    m_faces[9].a = 0.75f;
+    m_faces[9].b = 0.0f;
     m_faces[9].v = 0.5f;
     m_faces[9].color = 0x00FFFFFF;
     m_faces[9].back = 0xFF000000;
-    m_faces[9].a = 0.75f;
-    m_faces[9].b = 0.0f;
 
-    m_faces[10].x = faceXMiddleCopy;
-    m_faces[10].y = faceYLowerCopy;
+    m_faces[10].x = faceXMiddle;
+    m_faces[10].y = faceYLower;
     m_faces[10].u = 0.0f;
+    m_faces[10].a = 0.875f;
+    m_faces[10].b = 1.0f;
     m_faces[10].v = 0.5f;
     m_faces[10].color = 0x00FFFFFF;
     m_faces[10].back = 0xFF000000;
-    m_faces[10].a = 0.875f;
-    m_faces[10].b = 1.0f;
 
     m_faces[11].x = faceXRight;
     m_faces[11].y = faceYInset;
     m_faces[11].u = 0.0f;
+    m_faces[11].a = 1.0f;
+    m_faces[11].b = 0.0f;
     m_faces[11].v = 0.5f;
     m_faces[11].color = 0x00FFFFFF;
     m_faces[11].back = 0xFF000000;
-    m_faces[11].a = 1.0f;
-    m_faces[11].b = 0.0f;
 
-    unk_rect508.left = 0.0f;
-    unk_rect508.right = 0.0f;
-    unk_rect508.bottom = 0.0f;
-    unk_rect508.top = 0.0f;
+    memset(&unk_rect508, 0, sizeof(unk_rect508));
     unk_rect508.right = 0.01f;
     unk_rect508.bottom = 0.01f;
-    float slideUnit = (float)((double)m_layout.top - (double)m_lineHeight / (double)m_screenH);
+    float slideUnit = m_layout.top - (float)m_lineHeight / (float)m_screenH;
     unk_rect508.Offset(0.02f, slideUnit);
-    unk_rect508.top = (float)((double)m_layout.top - 0.0016666667f);
+    unk_rect508.top = m_layout.top - 0.0016666667f;
 }
 
 dword DIALOG_TERMINAL::Init(void *api_)

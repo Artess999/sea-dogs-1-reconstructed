@@ -7,7 +7,7 @@
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 94.52% / Progress 94.52%**, Implemented **100.00% (50/50)**.
+- reccmp (nolib): **Accuracy 94.90% / Progress 94.90%**, Implemented **100.00% (50/50)**.
 - 40 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
 - `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa452 bytes on both sides`.
 - datacmp: **83 variables MATCH, 0 issues**.
@@ -33,6 +33,27 @@
 
 Target flags in `tools/recon/targets.json` (committed with 98148e7):
 `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`.
+
+## Layout pass (2026-12-24)
+
+- Rechecked the reference body (`0x100012e0`) and fixed the semantic errors:
+  `m_faces[4].a` is `0.375f` (reference immediate `0x3EC00000`, not
+  `0.3125f`); the tail uses single-precision arithmetic
+  (`m_layout.top - (float)m_lineHeight / (float)m_screenH` and
+  `m_layout.top - 0.0016666667f`), removing the extra `double` temp/frame
+  slot; and the 16 zero bytes of `unk_rect508` come from the inlined
+  `memset(&unk_rect508, 0, sizeof(unk_rect508))`.
+- Reordered face-field assignments to `x, y, u, a, b, v, color, back`
+  (reference constant-store order `u, a, b, v, color`), moved `m_layout.left`
+  before `m_layout.right`, and dropped the redundant
+  `faceXMiddleCopy`/`faceYLowerCopy` temporaries. The compiled function now
+  has the exact reference instruction multiset (only .rdata constant addresses
+  differ), including the `fld/fstp` x87 stack pop order and the integer
+  `mov ebp,[esp+0x1c]` copy for `m_faces[10].x`.
+- 61.06 -> 80.08 (overall Accuracy 94.52 -> 94.90). Remaining difference is
+  pure C2 memory-store scheduling order: the same face stores are interleaved
+  around the FPU ops/constants in a different order (no missing instructions,
+  branches, calls, values or offsets).
 
 ## UpdateSlide pass (2026-12-22)
 
@@ -287,7 +308,7 @@ Tried and reverted (did not improve instruction match):
 
 | Address | Function | Match | Remaining difference |
 |---|---|---:|---|
-| 0x100012e0 | DIALOG_TERMINAL::Layout | 61.06% | extra FP spill slot (0x14 vs 0x10 frame), face store scheduling/FP order |
+| 0x100012e0 | DIALOG_TERMINAL::Layout | 80.08% | pure C2 store scheduling order around x87 ops (same instruction multiset) |
 | 0x10002130 | DIALOG_TERMINAL::ProcessMessage(LPBYTE) | 95.05% | case-7 C2 scheduler tie-break: reference emits `mov ebx,[edx]` then `add edx,4` late; ours emits `add edx,4` early and loads `[edx-4]` late (sched_break_dep_by_displacement), shifting one lea and xor/and slot; jump/table offsets +1 |
 | 0x10002580 | DIALOG_TERMINAL::Render | 48.69% | stack-local layout/scheduling across large draw block |
 | 0x10002c50 | DIALOG_TERMINAL::UpdateSlide | 98.20% | two-instruction C2 scheduler swap in tail: reference interleaves `movsb`/`surfaceDesc[0]=1` between `fsubr`/`fadd m_slide`/`fadd 1.0`; ours groups the two `fadd`s before `movsb` |
