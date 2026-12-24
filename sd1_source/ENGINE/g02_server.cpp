@@ -319,25 +319,22 @@ int SERVER::Init(HWND hwnd)
         lpContext->EnumerateDisplayDevices(&g_consoleLines[0][0]);
         MoveWindow(hwnd, 0, 0, m_config.windowWidth, m_config.windowHeight, 1);
 
-        int flags = (int)m_config.windowMode | (4 * (int)m_config.antialiasMode);
-        const char *error = lpContext->SetDisplayMode((int)m_config.ddrawDevice, (int)m_config.windowWidth,
-                                                      (int)m_config.windowHeight, 16, flags, hwnd);
+        const char *error =
+            lpContext->SetDisplayMode((int)m_config.ddrawDevice, (int)m_config.windowWidth, (int)m_config.windowHeight,
+                                      m_config.bpp, (int)m_config.windowMode | (4 * (int)m_config.antialiasMode), hwnd);
         if (error)
         {
             if (lpContext->m_modeCounter > 1)
             {
                 m_config.ddrawDevice = 0;
-                for (;;)
+                while ((int)m_config.ddrawDevice < lpContext->m_modeCounter)
                 {
-                    if (m_config.ddrawDevice >= lpContext->m_modeCounter)
-                        break;
-                    flags = (int)m_config.windowMode | (4 * (int)m_config.antialiasMode);
                     m_config.bpp = 16;
-                    error = lpContext->SetDisplayMode((int)m_config.ddrawDevice, (int)m_config.windowWidth,
-                                                      (int)m_config.windowHeight, 16, flags, m_hwnd);
+                    error = lpContext->SetDisplayMode(
+                        (int)m_config.ddrawDevice, (int)m_config.windowWidth, (int)m_config.windowHeight, 16,
+                        (int)m_config.windowMode | (4 * (int)m_config.antialiasMode), m_hwnd);
                     if (!error)
                         break;
-                    lpContext = &g_engineContext;
                     ++lpContext->m_modeCounter;
                 }
                 if (error)
@@ -374,15 +371,12 @@ int SERVER::Init(HWND hwnd)
             g_server.m_config.changeFlags |= 3;
             if (!g_sound.InitDirectSound(hwnd))
             {
-                m_config.soundOff = 1;
                 m_config.musicOff = 1;
+                m_config.soundOff = 1;
             }
         }
 
-        m_timing[0] = 0;
-        m_timing[1] = 0;
-        m_timing[2] = 0;
-        m_timing[3] = 0;
+        memset(m_timing, 0, sizeof(m_timing));
         m_timing[2] = (int)(lpContext->m_width * 6) / 100;
         m_timing[3] = m_timing[2];
 
@@ -392,7 +386,18 @@ int SERVER::Init(HWND hwnd)
 
         strcpy(m_coreName, m_config.moduleName);
         int module = LoadModule(m_coreName);
-        if (module < 0)
+        if (module >= 0)
+        {
+            m_coreModule = ViewAs<ENGINE_ENTITY>(m_modules[module].createProc(0));
+            if (m_coreModule)
+            {
+                g_apiBaseCon.m_nLayerId = -1;
+                g_apiBaseCon.m_nLayerIndex = -1;
+                m_coreModule->Init(&g_apiBaseCon);
+                m_coreModule->m.m_active = 1;
+            }
+        }
+        else
         {
             wsprintfA(g_sharedMessageBuffer, g_strNoCoreFormat, m_coreName);
 
@@ -426,24 +431,11 @@ int SERVER::Init(HWND hwnd)
                 m_quitFlag = 1;
             }
         }
-        else
-        {
-            m_coreModule = ViewAs<ENGINE_ENTITY>(m_modules[module].createProc(0));
-            if (m_coreModule)
-            {
-                g_apiBaseCon.m_nLayerId = -1;
-                g_apiBaseCon.m_nLayerIndex = -1;
-                m_coreModule->Init(&g_apiBaseCon);
-                m_coreModule->m.m_active = 1;
-            }
-        }
 
         m_cursorCenter.x = lpContext->m_width / 2;
         m_cursorCenter.y = lpContext->m_height / 2;
-        m_cursorSaved.x = m_cursorCenter.x;
-        m_cursorPos.x = m_cursorCenter.x;
-        m_cursorPos.y = m_cursorCenter.y;
-        m_cursorSaved.y = m_cursorCenter.y;
+        m_cursorSaved = m_cursorCenter;
+        m_cursorPos = m_cursorCenter;
         SetCursorPos(m_cursorPos.x, m_cursorSaved.y);
 
         ViewAs<FontTextureCache>(&g_dataTable)->SetDevice(lpContext->m_device);
@@ -451,9 +443,7 @@ int SERVER::Init(HWND hwnd)
         m_api.m_flags = 18;
         m_api.m_boundsRadius =
             ViewAs<G04_CACHE>(&g_geometryCache)->GetBounds((int)m_api.m_texture, &m_api.m_boundsA0, &m_api.m_boundsB0);
-        m_api.m_unk_128 = 0;
-        m_api.m_unk_12C = 0;
-        m_api.m_unk_130 = 0;
+        memset(&m_api.m_unk_128, 0, 12);
         m_api.m_cameraPosZ = 2.0f;
         m_api.m_cameraPosX = -0.2f;
         m_api.m_cameraPosY = 0.2f;

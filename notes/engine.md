@@ -1249,3 +1249,30 @@ differences are compiler tie-breaks and implementation-detail residues.
 - Naming recheck: reference strings do not mention `GetEntity`; the mangled
   symbol `?GetEntity@LAYER@@QAEPAVENGINE_ENTITY@@H@Z` and the semantic
   `handle`/`m_entityCount`/`m_handleMap`/`m_entities` names remain.
+
+## SERVER::Init (2026-12-24)
+
+- `SERVER::Init` (`0x41F390`) improved from 62.17% to **86.54%**. REA
+  (`ref/rea/ghidra/ENGINE/asm/41F390.asm`, `pseudocode/functions/41F390.c`;
+  IDA `41F390.c`) confirms the functional shape restored here: the first
+  `SetDisplayMode` passes `m_config.bpp` (not a literal), the retry loop is
+  a `while ((int)m_config.ddrawDevice < lpContext->m_modeCounter)` loop that
+  increments only `lpContext->m_modeCounter`, the sound-failure stores write
+  `musicOff` before `soundOff`, `m_timing` is zeroed as a block (`memset`),
+  the core load tests `module >= 0` as the fallthrough branch, the cursor
+  points are copied as `POINT` structs, and the `m_api` 12-byte zero block is
+  a `memset`.
+- Remaining residue is VC6 code generation, not missing logic: the reference
+  has a dead four-instruction guard after `SetupCursor` (`mov eax,1;
+  mov [m_exitCode],edi; cmp eax,edi; je 0x41F7D4`; both REA decompilers drop
+  it because `1 != 0` is always true). That guard also pins the constant zero
+  in `EDI`, so our build uses immediate `push 0` and a different zero/error
+  register allocation through the `FindResourceA`/sound/timing block, and
+  `SetGamma` uses `ecx` instead of `edx`. In the error-dialog block the
+  instruction sequence is otherwise identical, but VC6 tail-merges the two
+  `MessageBoxA` calls into the opposite block (our alternate-dialog branch
+  jumps forward to the shared call instead of the retry-failure path jumping
+  back to it), shifting the `je`/`jg` displacements. No clean source form
+  reproduced the dead guard without adding artificial state.
+- Report: Accuracy/Progress **83.74%**, Implemented **541/541**, `datacmp`
+  0 issues, `vercmp` 0 issues, 13/13 vtables 100%, `.text` parity `0x2b0aa`.
