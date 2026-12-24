@@ -680,10 +680,10 @@ void __fastcall RansackBlitRects(int surface, int image, RECT *dst, RECT *src, i
 // ---------------------------------------------------------------------------
 RANSACK_UI_MANAGER::RANSACK_UI_MANAGER()
 {
-    redrawAll = 0;
     count = 0;
     active = -1;
     pressed = -1;
+    redrawAll = 0;
 }
 
 RANSACK_UI_MANAGER::~RANSACK_UI_MANAGER()

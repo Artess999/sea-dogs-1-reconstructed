@@ -222,7 +222,7 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-164 rows are perfect; the remaining 32 rows below 100% raw matching are listed
+166 rows are perfect; the remaining 30 rows below 100% raw matching are listed
 below (sorted worst first; `RansackTransferShopDescNotify` and
 `RansackPath::GetRectKey` are effective 100.00%*).
 No row is missing a body; checked differences are block layout, register
@@ -279,10 +279,8 @@ slots. Largest remaining causes:
   is argument/temporary register order and stack local scheduling.
 - `RansackTransfer::Render` 61.59%: text drawing loop implemented; local and
   x87 temporaries differ.
-- `RANSACK_UI_MANAGER::UiDispatch` 61.99% / `RANSACK_UI_MANAGER` constructor
-  62.50% / `UiRemove` 81.19% / `UiBringToFront` 82.61% / `UiMouseMove` 85.00%:
-  tiled UI manager paths match; remaining diffs are loop register allocation
-  and branch layout.
+- `RANSACK_UI_MANAGER::UiDispatch` 61.99%: tiled UI manager path matches;
+  remaining diffs are loop register allocation and branch layout.
 - `RansackShipExchange::SwapShips` reached 94.12% with only the initial
   block's global-pointer register roles remaining (see the section below).
   `RansackEntity::ProcessMessage` is effective 100.00% (raw 98.84%, one
@@ -298,7 +296,7 @@ slots. Largest remaining causes:
   residue.
 
 <details>
-<summary>All 31 rows below 100% matching (current report)</summary>
+<summary>All 30 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -325,7 +323,6 @@ slots. Largest remaining causes:
 | 61.59% | 0x100093e0 | RansackTransfer::Render |
 | 61.99% | 0x1000ef50 | RANSACK_UI_MANAGER::UiDispatch |
 | 62.07% | 0x10002280 | RANSACK_FLEET_OVERLAY::RemoveSlot |
-| 62.50% | 0x1000ebd0 | RANSACK_UI_MANAGER::RANSACK_UI_MANAGER |
 | 91.67% | 0x1000e160 | RansackBlitBackground |
 | 94.12% | 0x10007800 | RansackShipExchange::SwapShips |
 | 97.50% | 0x10002dd0 | RansackEntity::Realize |
@@ -1931,3 +1928,28 @@ Implemented **196 / 196**, perfect function rows **165 / 196**; datacmp 710
 variables / 0 issues, vtables 10/10 100%, `verexp` empty, annotation lint
 clean, blindspots gap-unexplained 0 and structure audit 0 strong
 structure-only starts.
+
+## RANSACK_UI_MANAGER::RANSACK_UI_MANAGER functional identity and matching closure (2026-12-24)
+
+REA IDA at `0x1000EBD0` (20 bytes) matches the reconstructed source: the
+constructor is the trivial memberwise initialization of `count` (0x44) = 0,
+`active` (0x48) = -1, `pressed` (0x4C) = -1, then `redrawAll` (0x40) = 0, and
+returns `this` (`mov eax, ecx`). The reference stores them in that exact order
+with the two constants materialized once (`xor edx, edx` / `or ecx, -1`).
+
+The only mismatch was the source assignment order (`redrawAll`, `count`,
+`active`, `pressed`). Reordering the member assignments to `count = 0;
+active = -1; pressed = -1; redrawAll = 0;` reproduces the reference instruction
+stream exactly; the row closes at **100.00%** (was 62.50%).
+
+Naming recheck: the canonical decorated symbol
+`??0RANSACK_UI_MANAGER@@QAE@XZ` confirms
+`RANSACK_UI_MANAGER::RANSACK_UI_MANAGER()`; no reference RANSACK DLL ASCII or
+UTF-16 string contains `RANSACK_UI_MANAGER`, `redrawAll`, `count`, `active` or
+`pressed`, so the semantic field names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1561a bytes on both sides`; reccmp reports
+`RANSACK_UI_MANAGER::RANSACK_UI_MANAGER (0x1000ebd0) is 100.00% similar to
+the original`, Accuracy **94.29%**, Progress **94.29%**, Implemented
+**196 / 196**, perfect function rows **166 / 196**.
