@@ -1628,11 +1628,20 @@ int SERVER::ProcessMessages()
 
 void *ENGINE_SERVER::ProcessSystemMessage(MESSAGE *message)
 {
-    dword type = message->head.type;
-    dword value = message->reserved;
+    MESSAGE_HEAD head = message->head;
 
-    switch (type)
+    switch (head.type)
     {
+        case 0x2A:
+        {
+            dword reserved = message->reserved;
+            if (!reserved)
+                m_exclusiveLayerActive = reserved;
+            else
+                m_exclusiveLayerActive = 1;
+            return 0;
+        }
+
         case 0x0B:
             m_exitCode = 11;
             m_messageAbort = 1;
@@ -1640,7 +1649,7 @@ void *ENGINE_SERVER::ProcessSystemMessage(MESSAGE *message)
 
         case 0x18:
         {
-            unsigned int length = value;
+            unsigned int length = message->reserved;
             if ((int)length < 0 || length >= 0x100)
                 return 0;
             memset(g_sharedMessageBuffer, 0, sizeof(g_sharedMessageBuffer));
@@ -1663,19 +1672,15 @@ void *ENGINE_SERVER::ProcessSystemMessage(MESSAGE *message)
 
         case 0x23:
             m_overrideDelta = 1;
-            m_overrideDeltaValue = (int)value;
-            if ((int)value < 0)
+            m_overrideDeltaValue = (int)message->reserved;
+            if ((int)message->reserved < 0)
                 m_overrideDelta = 0;
             return 0;
 
-        case 0x2A:
-            m_exclusiveLayerActive = value ? 1 : 0;
-            return 0;
-
         case 0x2B:
-            if ((int)value < 0 || (int)value >= 4)
+            if ((int)message->reserved < 0 || (int)message->reserved >= 4)
                 return 0;
-            return &g_consoleLines[value][0];
+            return &g_consoleLines[message->reserved][0];
 
         case 0x2C:
             return (void *)lpContext->m_modeCounter;

@@ -839,12 +839,12 @@ differences are compiler tie-breaks and implementation-detail residues.
 
 | Check | Result |
 |---|---|
-| `reccmp --nolib` | Accuracy **82.70%**, Progress **82.70%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
-| function rows | 541 function rows; 383 of 554 total rows (370 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
+| `reccmp --nolib` | Accuracy **83.36%**, Progress **83.36%**, Implemented **100.00% (541 / 541)**, `function_count` 541 |
+| function rows | 541 function rows; 393 of 554 total rows (380 function rows + 13 vtables) in the report are exact 100%; remaining rows are schedule/register/control-flow residues |
 | vtables | **13 found, 13 at 100%** (`VTABLE:0`; `reccmp-vtable`: `Vtables found: 13. 100% match.`) |
-| datacmp | **505 variables, 0 issues** |
+| datacmp | **504 variables, 0 issues** |
 | verexp | empty (no exports, exit 0) |
-| `.text` parity | `.text 0x2b01a bytes on both sides` (accepted == analysis) |
+| `.text` parity | `.text 0x2b06a bytes on both sides` (accepted == analysis) |
 | annotations lint | clean (`--strict`, exit 0) |
 | blindspots | 944 procedures, 932 annotated at start, 3 interior, 9 documented-unannotated, **blind 0**, **gap-unexplained 0 (0 non-padding)** |
 | structure audit | 2823 starts, 750 IDA starts reached, 743 confirmed, 0 outside-IDA (0 strong); 12796 unexplained bytes / 163 spans; global span classes padding 102B/21, data 3409B/71, code 1968B/12, unclassified 7317B/59 |
@@ -1144,3 +1144,26 @@ differences are compiler tie-breaks and implementation-detail residues.
   for `0x4023A0`; canonical `Send_Message` and parameter names remain.
   Accuracy/Progress is **83.30%**, Implemented **541/541**, 13/13 vtables
   100%, `.text` parity `0x2b01a`.
+
+## ENGINE_SERVER::ProcessSystemMessage (2026-12-24)
+
+- `ENGINE_SERVER::ProcessSystemMessage` (`0x421A50`) now matches **100.00%**
+  (was 63.70%). REA (`0x421A50`..`0x421BCD`) confirms the reference copies the
+  full 16-byte `MESSAGE_HEAD` into stack locals (`sub esp,10h` and four dword
+  copies), switches on `head.type`, and reloads `message->reserved` (+0x10)
+  independently in each case. The source now uses `MESSAGE_HEAD head =
+  message->head;` and reads `message->reserved` per case instead of one
+  function-level `value` local, which restores the reference frame, register
+  allocation and case block order. In case `0x2A`, using
+  `dword reserved = message->reserved; if (!reserved) m_exclusiveLayerActive =
+  reserved; else m_exclusiveLayerActive = 1;` reproduces the reference's
+  `mov edx,[edx+0x10]; test edx,edx; jne` branch with the zero path storing
+  `edx` (not an immediate) and the nonzero path storing 1.
+- Naming recheck: no reference string mentions `ProcessSystemMessage` (the
+  trace strings name `SERVER::ProcessSystemMessages*`); the mangled symbol
+  `?ProcessSystemMessage@ENGINE_SERVER@@QAEPAXPAUMESSAGE@@@Z` confirms the
+  class, method and `MESSAGE *` parameter, and existing field names
+  (`m_exclusiveLayerActive`, `m_overrideDelta`, `m_eventCount`, `m_exitCode`,
+  `m_messageAbort`) match the reference offsets.
+- Accuracy/Progress is **83.36%**, Implemented **541/541**, 13/13 vtables
+  100%, `.text` parity `0x2b06a`.
