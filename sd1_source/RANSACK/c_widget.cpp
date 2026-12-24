@@ -110,10 +110,10 @@ int RansackButton::Setup(int id, RECT *rect, int state, int flags, int callback,
 {
     m_id = id;
     m_rect = *rect;
-    m_flags = flags;
     m_state = state;
-    m_userData = userData;
+    m_flags = flags;
     m_callback = (RANSACK_NOTIFY)callback;
+    m_userData = userData;
     return 1;
 }
 
