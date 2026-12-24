@@ -17,51 +17,52 @@ const char *__fastcall SQC_FindChar(const char *text, const char *substring)
 {
     if (!text || !substring)
         return 0;
+
+    const char *substringStart = substring;
+
     if (!strlen(text))
         return 0;
 
     int textLen = (int)strlen(text);
     int subLen = (int)strlen(substring);
-    const char *scan = text;
-    const char *subScan = substring;
     int pos = 0;
 
-    if (textLen > 0)
+    while (textLen > 0)
     {
-        do
+        const char *matchStart = text;
+        if (*text == *substring)
         {
-            const char *matchStart = scan;
-            if (*scan == *subScan)
+            int i = 0;
+            if (subLen <= 0)
+                goto found;
+            while (1)
             {
-                int i = 0;
-                if (subLen <= 0)
+                if (*text++ != *substring++)
+                    break;
+                if (++i >= subLen)
                     goto found;
-                while (1)
-                {
-                    char subChar = *subScan;
-                    char textChar = *scan;
-                    ++subScan;
-                    ++scan;
-                    if (textChar != subChar)
-                        break;
-                    if (++i >= subLen)
-                        goto found;
-                }
-                subScan = substring;
-                scan = matchStart;
             }
-            ++scan;
-            ++pos;
-        } while (pos < textLen);
-        return 0;
+            substring = substringStart;
+            text = matchStart;
+        }
+        ++text;
+        ++pos;
+        if (pos >= textLen)
+            break;
     }
-    if (textLen + 1 == 1)
-        return 0;
+
+    if (textLen <= 0)
+    {
+        if (((unsigned)textLen + 2) == 2)
+            return 0;
+        goto found;
+    }
+    return 0;
 
 found:
-    while (*scan == ' ')
-        ++scan;
-    return scan;
+    while (*text == ' ')
+        ++text;
+    return text;
 }
 
 const char *__fastcall SQC_SkipToChar(const char *text, char *out, const char *stop)

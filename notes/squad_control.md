@@ -8,16 +8,16 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 93 markers incl. 9 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 90.84%**, **Progress 90.84%**, **Implemented 100.00% (84 / 84)** |
+| reccmp (`--nolib`) | **Accuracy 91.28%**, **Progress 91.28%**, **Implemented 100.00% (84 / 84)** |
 | exact rows | 67 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc24a bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc25a bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 90.84%`, `Progress 90.84%`, with
+The current report records `Accuracy 91.28%`, `Progress 91.28%`, with
 **84 / 84 implemented** and **3 / 3 vtables at 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -92,6 +92,24 @@ selection/cycle helpers so `CycleCommandNext`/`UpdateCommandState` call
 `CountInactive` externally as in the reference.
 
 ## Latest improvements
+
+- `SQC_FindChar` **61.08 -> 97.62**: restored the reference loop shape
+  (`while (textLen > 0)` with `if (pos >= textLen) break;` and post-loop
+  `if (textLen <= 0)`), which reproduces the reference register allocation
+  (`textLen` spilled to `[esp+0x18]`, `matchStart` in `eax`, `bl`/`cl` char
+  temporaries), loop-bottom order (`inc esi; inc eax; cmp; mov [esp+0x10];
+  jge return0; jmp loop`), and block layout byte-for-byte in all but the
+  eight-byte post-loop test. The source condition `if (((unsigned)textLen + 2)
+  == 2)` is the exact zero test (`x + 2 == 2` modulo 2^32 iff `x == 0`) chosen
+  to stop VC6 from folding `textLen == 0` into the loop-guard flags; plain
+  `if (textLen == 0)` compiles to a flag-reused `je` and loses the spill/layout
+  (169 bytes), while the reference emits `mov eax,[esp+0x18]; test eax,eax;
+  je`. Only those two reference instructions differ (`add ebx,2; cmp ebx,2`
+  instead, same byte/instruction count and identical offsets); reproducing
+  them exactly would require artificial `volatile`/address-taking (forbidden
+  by the style rules), so this remains a documented 2/84 residue. Module
+  Accuracy/Progress **90.84 -> 91.28**, 67 / 84 exact rows, datacmp 137/0,
+  `.text` parity `0xc25a`.
 
 - `SQC_SHIP_DATA::Draw` **64.36 -> 84.51**: wrapped the body in `if (m_ship) { ... return m_api->DrawCurrentPageText(...); }` (the reference guard is a single `je` to the shared callee-save tail with `eax` still zero, not a duplicated `return 0` epilogue), restored the reference branch layout with `else if (!m_selected)` for the colour selection and `if (!m_selected) m_quad2.SetRect(rc); else m_quad1.SetRect(rc)` (so `ebp` holds `rc` after the join). All logic, calls, branches and string/data references are instruction-identical; 120 / 142 instructions match. The residual is the VC6 `/Og` frame layout (`sub esp,0x20` with `rcFlag` at `-0x20`, `x` at `-0x10`, `y` at `-0x4` and an 8-byte unaccessed gap) versus our `sub esp,0x14` (`rcFlag -0x10`, `x -0x14`, `y` reusing the `rc` argument slot), plus the resulting x87 load/add schedule after `SetFontCacheClipRect` (reference `fld x/fadd 6; fld y/fadd 27` before the two `__ftol` calls; ours loads and converts `y` before loading `x`). Tried declaration order/scope, `{0}` vs initializer list, `double`/`__int64` casts, temp locals, and compound expressions in a scratch TU: the slot layout and x87 schedule are C2 frame-packing/scheduling tie-breaks over the same statements; adding unreferenced locals to force the frame is forbidden by the AGENTS style rule.
 
@@ -236,7 +254,7 @@ The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
 42.29%, `ICON_HP::Update` 45.29%, `Execute` 45.32%, `SQC_SkipToChar`
 47.42%, `ProcessMessage(byte)` 48.18%, `SQC_ACTION_ICON::Setup` 49.26%,
 `CycleCommandNext` 49.44%, `ADD_sco` 55.74%, `SQC_SHIP_INFO::Draw` 56.28%,
-`SQC_COMMAND::Setup` 56.36%, `SQC_FindChar` 61.08%, `SQC_SHIP_DATA::Draw`
+`SQC_COMMAND::Setup` 56.36%, `SQC_FindChar` 97.62%, `SQC_SHIP_DATA::Draw`
 84.51%, `SQC_COMMAND::Draw` 89.23%, `SQC_ACTION_ICON::Draw` 90.72%.
 
 Notable structural causes:
@@ -291,9 +309,15 @@ Notable structural causes:
 - `SQUAD_CONTROL::Realize` / `ProcessMessage` / helper loops: register choices,
   local spill slots, and switch layout; all reference branches, calls, event
   format globals and string/table data are present and `datacmp` is clean.
-- `SQC_FindChar` / `SQC_SkipToChar` / `GetString`: branch/register tie-breaks
-  and the original fall-through/missing-return epilogue shape; semantically
-  identical for normal callers.
+- `SQC_FindChar` (97.62%): loop/block layout, allocation and every branch
+  offset match the reference; only the post-loop zero test is
+  `add ebx,2; cmp ebx,2` instead of `mov eax,[esp+0x18]; test eax,eax`
+  (2/84 reference instructions). VC6 folds a direct `textLen == 0` test into
+  flag reuse and changes the register allocation; the equivalent unsigned
+  `+2` form preserves the reference shape without forbidden volatility.
+  `SQC_SkipToChar` / `GetString`: branch/register tie-breaks and the original
+  fall-through/missing-return epilogue shape; semantically identical for
+  normal callers.
 - `AddShip`: reference has a dead `ent->m_08` read into an unused local; our
   clean source omits it. The remaining differences are address recomputation
   and `SQC_ENTRY &` shape.
