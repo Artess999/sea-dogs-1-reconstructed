@@ -5,7 +5,7 @@
 
 extern char g_lLFffFf[];
 
-void FORT::FindTarget(float shellPosX, float shellPosY, float shellPosZ, float dirYawSin, float dirYawCosine)
+void FORT::FindTarget(float x, float y, float z, float dirYawSin, float dirYawCosine)
 {
     int slot;
     for (slot = 0; slot < 16; ++slot)
@@ -16,23 +16,23 @@ void FORT::FindTarget(float shellPosX, float shellPosY, float shellPosZ, float d
     if (slot >= 16)
         return;
 
-    float dx = shellPosX - m_matrix[12];
-    float dy = shellPosY - m_matrix[13];
-    float dz = shellPosZ - m_matrix[14];
-
-    float tx = dx * m_matrix[0] + dy * m_matrix[1] + dz * m_matrix[2];
-    float ty = dx * m_matrix[4] + dy * m_matrix[5] + dz * m_matrix[6];
-    float tz = dx * m_matrix[8] + dy * m_matrix[9] + dz * m_matrix[10];
-
-    int total = 0;
-    int best = -1;
-    int groups = (int)m_meshService->GetFrameCount(m_handle);
-    float bestDist = 1000000.0f;
-    float bestX;
-    float bestY;
-    float bestZ;
+    float shellPosX = x;
+    float shellPosY = y;
+    float shellPosZ = z;
     FORT_POINT *points = 0;
     void *other = 0;
+    x = x - m_matrix[12];
+    y = y - m_matrix[13];
+    z = z - m_matrix[14];
+
+    float tx = x * m_matrix[0] + y * m_matrix[1] + z * m_matrix[2];
+    float ty = x * m_matrix[4] + y * m_matrix[5] + z * m_matrix[6];
+    float tz = x * m_matrix[8] + y * m_matrix[9] + z * m_matrix[10];
+
+    int groups = (int)m_meshService->GetFrameCount(m_handle);
+    int total = 0;
+    int best = -1;
+    float bestDist = 1000000.0f;
 
     for (int gi = 0; gi < groups; ++gi)
     {
@@ -48,17 +48,17 @@ void FORT::FindTarget(float shellPosX, float shellPosY, float shellPosZ, float d
             int left = count;
             do
             {
-                float ex = p->x - tx;
-                float ey = p->y - ty;
                 float ez = p->z - tz;
+                float ey = p->y - ty;
+                float ex = p->x - tx;
                 float dist = ex * ex + ey * ey + ez * ez;
                 if (dist <= bestDist)
                 {
-                    bestX = p->x;
+                    x = p->x;
                     best = total;
                     bestDist = dist;
-                    bestY = p->y;
-                    bestZ = p->z;
+                    y = p->y;
+                    z = p->z;
                 }
                 ++p;
                 ++total;
@@ -85,7 +85,7 @@ void FORT::FindTarget(float shellPosX, float shellPosY, float shellPosZ, float d
     }
     m_records[slot].key = key;
 
-    CollectTargets(slot, bestX, bestY, bestZ);
+    CollectTargets(slot, x, y, z);
 
     if (m_smokeHandle != -1)
     {

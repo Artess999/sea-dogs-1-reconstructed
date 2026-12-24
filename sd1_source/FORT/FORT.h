@@ -138,7 +138,7 @@ public:
     virtual long Realize(dword delta, long viewIndex);
     virtual dword ProcessMessage(LPBYTE pData);
 
-    void FindTarget(float shellPosX, float shellPosY, float shellPosZ, float dirYawSin, float dirYawCosine);
+    void FindTarget(float x, float y, float z, float dirYawSin, float dirYawCosine);
     dword SendFortEvent(CVECTOR *hitPosition, FORT_RAW_VEC3 *direction);
     char UpdateTarget(dword packedTarget, int index);
     void CollectTargets(int index, float x, float y, float z);
