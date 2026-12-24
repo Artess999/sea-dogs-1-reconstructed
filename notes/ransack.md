@@ -1417,3 +1417,49 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 Accuracy **91.93%**, Progress **91.93%**, Implemented **196 / 196**, 153/196
 raw perfect function rows, datacmp 710 variables / 0 issues, vtables 10/10
 100%, `verexp` empty; `method_queue.py refresh` drops the row from the queue.
+
+## RansackFont::GetFont functional identity and naming recheck (2026-12-24)
+
+REA IDA at `0x1000D5E0` (602 bytes) and the reconstructed source are
+functionally identical: return -1 for a null `faceName`, copy the face name into
+the temporary buffer, read the optional `%f,%d,%d,%s` font override from
+`m_path->GetKey(info->language, faceName)` when `GetGameConfig()` returns a
+config, compute `height = (int)(size * scale * fontScale)` in single precision,
+scan `m_tail.fontCount` entries for a matching height and case-insensitive face
+name, otherwise create the font with `CreateFontA`, copy the entry face name,
+lowercase and compare it with `g_strBoldFontName` ("seadogs"), measure all 256
+character widths through `GetTextExtentPoint32A` (substituting 5 only when the
+measured width is zero), clear glyph widths 10/13, restore the old font and
+increment `m_tail.fontCount`. The row is now **100.00%** (was 69.78%).
+
+The remaining differences were source-shape details mirroring the verified
+`MAP_FONT`/`TWN_FONT`/`MenuFont` siblings:
+
+- swap the scale declarations so `float fontScale = 1.0f;` is followed by
+  `float scale = m_scale;`, and use the single-precision height product
+  `int height = (int)(size * scale * fontScale);` instead of the double-cast
+  form;
+- reload `m_tail.fontCount` directly in the scan guard and loop condition, and
+  increment `m_tail.fontCount = m_tail.fontCount + 1;` at the end, removing the
+  cached `count` local;
+- nest `_strcmpi(_strlwr(entry->faceName), g_strBoldFontName)` instead of
+  holding a `lower` local, restoring the reference argument-push order around
+  the inlined `strcpy`;
+- make `RANSACK_FONT_GLYPH::cx` `unsigned int` (as in `MAP_FONT_GLYPH` and
+  `TWN_FONT_GLYPH`) and write each measured width directly through the
+  contiguous `m_fonts[index].glyphs[ch].cx` layout for all 256 glyphs, so VC6
+  emits the reference `test eax,eax; mov [esi],eax; ja` zero-width test and the
+  linear `esi += 0xC` glyph loop instead of the split `ch < 251` branches.
+
+Naming recheck: the canonical decorated symbol
+`?GetFont@RansackFont@@QAEHPADH@Z` confirms
+`int __thiscall RansackFont::GetFont(char *, int)`. No reference RANSACK DLL
+ASCII or UTF-16 string contains `RansackFont`, `GetFont`, or `faceName`, so the
+semantic names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1560a bytes on both sides`; reccmp reports
+`RansackFont::GetFont (0x1000d5e0) is 100.00% similar to the original`,
+Accuracy **92.09%**, Progress **92.09%**, Implemented **196 / 196**, 154/196
+raw perfect function rows, datacmp 710 variables / 0 issues, vtables 10/10
+100%, `verexp` empty; `method_queue.py refresh` drops the row from the queue.

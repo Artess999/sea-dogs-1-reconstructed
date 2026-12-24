@@ -22,9 +22,9 @@ extern dword g_backgroundOffsetY;
 // ---------------------------------------------------------------------------
 struct RANSACK_FONT_GLYPH
 {
-    int cx;      // +0x00 (advance width)
-    int unk_04;  // +0x04
-    int unk_08;  // +0x08
+    unsigned int cx;  // +0x00 (advance width)
+    int unk_04;       // +0x04
+    int unk_08;       // +0x08
 };
 
 struct RANSACK_FONT_ENTRY
