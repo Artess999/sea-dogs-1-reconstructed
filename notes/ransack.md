@@ -43,11 +43,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1564a bytes on both sides` |
-| reccmp Accuracy | **93.38%** |
-| reccmp Progress | **93.38%** |
+| reccmp Accuracy | **93.55%** |
+| reccmp Progress | **93.55%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 162 of 196 |
+| perfect function rows | 163 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **710 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -222,7 +222,7 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-162 rows are perfect; the remaining 34 rows below 100% raw matching are listed
+163 rows are perfect; the remaining 33 rows below 100% raw matching are listed
 below (sorted worst first; `RansackTransferShopDescNotify` and
 `RansackPath::GetRectKey` are effective 100.00%*).
 No row is missing a body; checked differences are block layout, register
@@ -284,7 +284,7 @@ slots. Largest remaining causes:
   tiled UI manager paths match; remaining diffs are loop register allocation
   and branch layout.
 - `RansackEntity::ProcessMessage` 63.22%, `RansackShipExchange::Create` 64.73%,
-  `RansackTransfer::Create` 65.66%, `RansackButton::Process` 66.28%:
+  `RansackTransfer::Create` 65.66%:
   body logic verified; remaining diff is register/temporary scheduling.
   `RansackShipExchange::SwapShips` reached 94.12% with only the initial
   block's global-pointer register roles remaining (see the section below).
@@ -299,7 +299,7 @@ slots. Largest remaining causes:
   residue.
 
 <details>
-<summary>All 34 rows below 100% matching (current report)</summary>
+<summary>All 33 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -330,7 +330,6 @@ slots. Largest remaining causes:
 | 63.22% | 0x10002e50 | RansackEntity::ProcessMessage(unsigned char *) |
 | 64.73% | 0x10006530 | RansackShipExchange::Create |
 | 65.66% | 0x10008160 | RansackTransfer::Create |
-| 66.28% | 0x1000abb0 | RansackButton::Process |
 | 91.67% | 0x1000e160 | RansackBlitBackground |
 | 94.12% | 0x10007800 | RansackShipExchange::SwapShips |
 | 97.50% | 0x10002dd0 | RansackEntity::Realize |
@@ -1762,4 +1761,50 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 `RansackDrawText (0x1000d840) is 100.00% similar to the original`,
 Accuracy **93.07%**, Progress **93.07%**, Implemented **196 / 196**, perfect
 function rows **161 / 196**, datacmp 710 variables / 0 issues, vtables 10/10
+100%, `verexp` empty; `method_queue.py refresh` drops the row from the queue.
+
+## RansackButton::Process functional identity and matching closure (2026-12-24)
+
+REA IDA at `0x1000ABB0` (576 bytes) and the reconstructed source are
+functionally identical: reject a disabled control; dispatch `WM_TIMER`,
+`WM_MOUSEMOVE`, `WM_LBUTTONDOWN` and `WM_LBUTTONUP`; on `WM_TIMER` compute the
+drag quotient/remainder from `m_dragOffset`/`m_repeatPeriod`, special-case the
+`-300` remainder as step 1, accumulate drag while the cursor is inside and
+call `Update`; on `WM_MOUSEMOVE` derive the normalized hover state from
+`PtInRect`/`m_dragging`, apply the style bit when entering state 1, call
+`Update` on state changes and while dragging in states 1/2; on
+`WM_LBUTTONDOWN` store the drag offsets, seed the `-300` accumulator and
+offset, play the UI sound when available and recurse into message 512; on
+`WM_LBUTTONUP` set `m_result` and update when inside while dragging, recurse
+with message 512 and clear `m_dragging`. The row is now **100.00%** (was
+66.28%).
+
+The remaining differences were source-shape details:
+
+- Case block order must follow the reference layout:
+  `WM_LBUTTONUP` (case 514), `WM_LBUTTONDOWN` (513), `WM_MOUSEMOVE` (512),
+  `WM_TIMER` (275). Reordering the switch cases aligns all four blocks and the
+  jump table.
+- `WM_TIMER` uses `m_dragOffset = dragOffset - dragSteps * repeatPeriod;`
+  instead of `%`, reproducing the single `idiv` plus `imul`/`sub` remainder;
+  the branch is written as `if (dragSteps > 0)` with the `m_dragStep = 0`
+  else arm after the block so VC6 emits `jle` to the trailing zero store.
+- `WM_MOUSEMOVE` normalizes the hover state with `(inside != 0)` in both arms
+  of the `m_dragging` ternary (reference `setnz` + `inc`), and clears hover
+  with `if (hover == 1) { if (!(m_flags & 2)) hover = 0; }` (reference
+  `test byte ptr [esi+0x28], 2; jnz; xor eax, eax`), not a boolean assignment
+  that VC6 folds into `shr`/`and`.
+
+Naming recheck: the canonical decorated symbol
+`?Process@RansackButton@@UAEHPAUtagPOINT@@HHH@Z` confirms
+`int __thiscall RansackButton::Process(POINT *, int, int, int)`. No reference
+RANSACK DLL ASCII or UTF-16 string contains `RansackButton`, `Process` or the
+parameter names, so the existing semantic `pt`, `msg`, `wParam`, `lParam`
+names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x1566a bytes on both sides`; reccmp reports
+`RansackButton::Process (0x1000abb0) is 100.00% similar to the original`,
+Accuracy **93.55%**, Progress **93.55%**, Implemented **196 / 196**, perfect
+function rows **163 / 196**, datacmp 710 variables / 0 issues, vtables 10/10
 100%, `verexp` empty; `method_queue.py refresh` drops the row from the queue.
