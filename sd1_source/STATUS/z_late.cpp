@@ -204,14 +204,14 @@ const char *STATUS_IDF::FindField(int record, const char *fieldName)
 STATUS_IDF::STATUS_IDF()
 {
     m_recordCount = 0;
-    m_header2 = 0;
-    m_cacheEnabled = 1;
-    m_cacheCount = 0;
-    m_cacheNext = 0;
     m_hFile = 0;
-    m_currentRecord = 0xFFFFFFFF;
+    m_header2 = 0;
     m_offsets = 0;
     m_keys = 0;
+    m_currentRecord = 0xFFFFFFFF;
+    m_cacheCount = 0;
+    m_cacheNext = 0;
+    m_cacheEnabled = 1;
 }
 
 // 0x10002B60
