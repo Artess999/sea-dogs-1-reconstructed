@@ -2082,6 +2082,8 @@ char g_emptyPath[4];
 char g_emptyPath2[4];
 // GLOBAL: MAP 0x10055A38
 SOUND_API *g_sound;
+// GLOBAL: MAP 0x10055A40
+char Default[4];
 // GLOBAL: MAP 0x10055A44
 char g_empty1[4];
 // GLOBAL: MAP 0x10055A48

@@ -1,5 +1,34 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MAP_PATH::ResolveTemplate functional identity and matching closure (2026-12-24)
+
+REA IDA at `0x1000E4D0` (`0x1000E4D0..0x1000E650`, 384 bytes) confirms the
+complete body: zero `destination`, find the first `#` token with
+`MapFindToken`, loop over `strncat(destination, segment, marker - segment - 1)`,
+split the key through the `#` delimiter into `keyName` (the inlined
+`MapSplitToken` guards and remaining-count loop), read
+`GetPrivateProfileStringA(g_interfaceIniSection, keyName, Default, returned,
+0x400, m_interface)`, append `returned`, look up the next `#` end token, then
+append the tail and `strcpy(source, destination)`. The 60.97% row manually
+inlined key extraction with a different loop and no null guards; the reference
+inlines `MapSplitToken` with its `if (!source || !out || !delim)` guards and
+`remaining--` loop, and completes with inlined `strcpy` (`strlen + 1` copy), not
+an explicit `memcpy` result local. A file-local `__inline SplitTemplateToken`
+reproduces the reference inline expansion while keeping the out-of-line
+`MapSplitToken` body at `0x10010D80` unchanged, and using `next` for the
+helper return before assigning `segment` makes VC6 spill `this` into the
+reference `0xc04` frame slot and allocate `ebx` to the inlined `strcat` length
+(otherwise `this` stays in `ebx` at `0xc00`, capping the row at 82.31%). Added
+the missing `GLOBAL` marker for `Default` (`0x10055A40`), resolving the
+`push <OFFSET5>` operand. The row is now 100.00% with an empty diff and left
+the queue. Naming recheck: the canonical decorated symbol
+`?ResolveTemplate@MAP_PATH@@QAEXPAD@Z` confirms
+`void __thiscall MAP_PATH::ResolveTemplate(char *)`; no reference string
+mentions the method or renames its semantic locals, so they are kept. Measured
+after a full rebuild: `.text 0x191ba bytes on both sides`; reccmp `--nolib`
+Accuracy **87.11%**, Progress **85.36%**, Implemented **97.99% (195 / 199)**;
+`datacmp` 726 variables, 0 issues; `verexp` empty; annotations lint clean.
+
 ## MapCreateText functional identity and matching closure (2026-12-24)
 
 REA IDA at `0x1000ABB0` (`0x1000ABB0..0x1000AF27`, 887 bytes) confirms the

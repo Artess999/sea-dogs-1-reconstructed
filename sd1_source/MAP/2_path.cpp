@@ -8,6 +8,22 @@ MAP_PATH::~MAP_PATH()
 {
 }
 
+static __inline char *SplitTemplateToken(const char *source, char *out, const char *delim)
+{
+    if (!source || !out || !delim)
+        return 0;
+    char *dst = out;
+    int remaining = (int)strlen(source);
+    while (remaining-- != 0)
+    {
+        if (*source == *delim)
+            break;
+        *dst++ = *source++;
+    }
+    *dst = 0;
+    return remaining > 0 ? (char *)(source + 1) : (char *)source;
+}
+
 MAP_PATH::MAP_PATH(const char *file, const char *dir, const char *lang)
 {
     GetCurrentDirectoryA(0xFF, m_path);
@@ -39,23 +55,8 @@ void MAP_PATH::ResolveTemplate(char *source)
         do
         {
             strncat(destination, segment, (size_t)(marker - segment - 1));
-            segment = marker;
-            int len = (int)strlen(segment) + 1;
-            char *dst = keyName;
-            int remaining = len - 2;
-            if (len != 1)
-            {
-                char delim = g_templateDelimiter[0];
-                do
-                {
-                    if (*segment == delim)
-                        break;
-                    *dst++ = *segment++;
-                } while (remaining--);
-            }
-            *dst = 0;
-            if (remaining > 0)
-                ++segment;
+            const char *next = SplitTemplateToken(marker, keyName, g_templateDelimiter);
+            segment = next;
             returned[0] = 0;
             GetPrivateProfileStringA(g_interfaceIniSection, keyName, Default, returned, 0x400, m_interface);
             strcat(destination, returned);
@@ -63,8 +64,7 @@ void MAP_PATH::ResolveTemplate(char *source)
         } while (marker);
         if (segment)
             strcat(destination, segment);
-        size_t result = strlen(destination) + 1;
-        memcpy(source, destination, result);
+        strcpy(source, destination);
     }
 }
 
