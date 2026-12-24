@@ -394,35 +394,28 @@ void RansackPath::GetIntList(const char *app, const char *key, int *out, int tra
     expanded[0] = 0;
     if (m_value)
     {
-        unsigned int in = 0;
-        if (strlen(m_value) != (unsigned int)-1)
+        char *value = m_value;
+        for (unsigned int in = 0; in < strlen(m_value) + 1; ++in)
         {
-            do
+            char ch = value[in];
+            if (ch == '$')
             {
-                char ch = m_value[in];
-                if (ch == '$')
-                {
-                    strcat(expanded, m_language);
-                    outCount = (unsigned int)strlen(expanded);
-                }
-                else
-                {
-                    expanded[outCount++] = ch;
-                }
+                strcat(expanded, m_language);
+                outCount = (unsigned int)strlen(expanded);
                 expanded[outCount] = 0;
-                ++in;
-            } while (in < strlen(m_value) + 1);
+            }
+            else
+            {
+                expanded[outCount++] = ch;
+                expanded[outCount] = 0;
+            }
         }
         strcpy(m_value, expanded);
     }
-    int left = 0;
-    int top = 0;
-    int width = 0;
-    int height = 0;
+    int left, top, width, height;
     // The reference uses the fourth stack argument as the %s destination
     // pointer (callers pass 0 when no trailing token is expected).
-    char *trailing = (char *)trailingDest;
-    sscanf(m_value, g_strFormatInt4Str, &left, &top, &width, &height, trailing);
+    sscanf(m_value, g_strFormatInt4Str, &left, &top, &width, &height, (char *)trailingDest);
     out[0] = left;
     out[1] = top;
     out[2] = width + left;

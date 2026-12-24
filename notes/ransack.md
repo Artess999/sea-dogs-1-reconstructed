@@ -1568,3 +1568,46 @@ reports `.text 0x1560a bytes on both sides`; reccmp reports
 Accuracy **92.42%**, Progress **92.42%**, Implemented **196 / 196**, datacmp
 710 variables / 0 issues, vtables 10/10 100%, `verexp` empty;
 `method_queue.py refresh` drops the row from the queue.
+
+## RansackPath::GetIntList functional identity and naming recheck (2026-12-24)
+
+REA IDA at `0x1000C550` (339 bytes) and the reconstructed source are now
+instruction-for-instruction identical: read the key into `m_value` with
+`GetPrivateProfileStringA(app, key, g_getKeyDefault, m_value, 0x1000, m_dir)`,
+run `ResolveTemplate(m_value)` and `ResolveApp(app, m_value)`, expand `$` in
+`m_value` into the local `expanded` buffer by appending `m_language` and
+updating `outCount` or copying the ordinary character with its terminator,
+copy `expanded` back to `m_value`, parse
+`sscanf(m_value, "%d,%d,%d,%d,%s", &left, &top, &width, &height, trailing)`
+using the fourth stack argument as the `%s` destination, and write
+`out[0] = left`, `out[1] = top`, `out[2] = width + left`,
+`out[3] = height + top`. The row is now **100.00%** (was 69.57%).
+
+The remaining differences were source-shape details already proven by the
+100% sibling `RansackPath::GetKey`:
+
+- Use the same expansion loop shape: `char *value = m_value;` and
+  `for (unsigned int in = 0; in < strlen(m_value) + 1; ++in)` with
+  `expanded[outCount] = 0` in both branches. This restores the reference
+  `xor edx,edx` / stored `in` slot / `inc ecx; je` guard and the
+  `[edx + ebx]` SIB encoding, and removes the extra `this` spill.
+- Leave `left`, `top`, `width` and `height` uninitialized before `sscanf`
+  (the reference has no zero stores) and pass `(char *)trailingDest` directly,
+  so the compiler emits the reference argument-push sequence and post-call
+  store order without extra temporaries or `add esp` placement.
+- Keep the `m_value` null guard, whose `test ebx,ebx; je` jumps directly to
+  the `sscanf` block, matching the reference branch layout.
+
+Naming recheck: the canonical decorated symbol
+`?GetIntList@RansackPath@@QAEXPBD0PAHH@Z` confirms
+`void __thiscall RansackPath::GetIntList(const char *, const char *, int *, int)`.
+No reference RANSACK DLL ASCII or UTF-16 string contains `GetIntList`,
+`RansackPath` or the parameter names; the semantic `app`, `key`, `out` and
+`trailingDest` names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK --skip-build`
+reports `.text 0x1560a bytes on both sides`; reccmp reports
+`RansackPath::GetIntList (0x1000c550) is 100.00% similar to the original`,
+Accuracy **92.57%**, Progress **92.57%**, Implemented **196 / 196**, datacmp
+710 variables / 0 issues, vtables 10/10 100%, `verexp` empty;
+`method_queue.py refresh` drops the row from the queue.
