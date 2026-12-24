@@ -22,7 +22,7 @@
   - **Implemented 100.00% (114 / 114)**
   - **Accuracy 86.47% / Progress 86.47%**
   - **74 / 114 function rows at matching 1.0**; CLI prints 7 functions aligned (6.14%).
-- `build_debug_vc6.py --target CORE`: `.text 0x14f5a` bytes on both sides.
+- `build_debug_vc6.py --target CORE`: `.text 0x1509a` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
