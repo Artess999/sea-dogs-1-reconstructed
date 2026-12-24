@@ -20,7 +20,7 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 86.47% / Progress 86.47%**
+  - **Accuracy 86.74% / Progress 86.74%**
   - **74 / 114 function rows at matching 1.0**; CLI prints 7 functions aligned (6.14%).
 - `build_debug_vc6.py --target CORE`: `.text 0x1509a` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
@@ -200,7 +200,7 @@ or handlers.
 | 0x1000e570 | `CORE_PLAYER::SaveRecord` | 56.10 | Field copy schedule/register roles differ |
 | 0x100092d0 | `LCORE::CheckQuests` | 85.40 | Dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites and reference self-compare bug restored; remaining differences are C2 tie-breaks: `players`/`found` stack slots swapped (0x1c/0x18 vs 0x18/0x1c), dead cursor increments folded to `lea` instead of `add`+`mov`, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, and the item/goods success checks not cross-jumped |
 | 0x1000e6a0 | `CORE_PLAYER::LoadRecord` | 59.90 | Field copy/time recurrence register schedule differs |
-| 0x1000d5c0 | `CORE_PATH::ResolveIni` | 60.07 | Key parse pointer/register shape differs |
+| 0x1000d5c0 | `CORE_PATH::ResolveIni` | 91.76 | C2 register/scheduling tie: prologue source-load hoist, `len` guard copy EAX vs EDX, IAT target hoist into EBX vs direct call + EBX strcat length; all statements match |
 | 0x1000ecb0 | `CORE_SCRIPT::LoadRecordByName` | 95.88 | Short early-failure block layout differs: reference shares the `count = 0; goto check` tail for m_isOpen/header/CreateFile and places it after the m_isOpen test; our source keeps a duplicate tail after the CreateFile check. Logic and all register roles match |
 | 0x10003b50 | `LCORE::~LCORE` | 98.78 | Full deallocation order and register/prologue match; only the final loading-texture sign check encodes `cmp eax,ebx` instead of the reference `test eax,eax` (VC6 constant-candidate promotion) |
 | 0x10008c00 | `LCORE::OpenDialogTerminal` | 98.73 | Two call-setup instructions (`mov edx,[ebx]` vtable load and `push NewFileName`) differ in order under `/Ow`-off scheduling; `/Ow` reproduces reference exactly but regresses HandlePlayerDeath (see section below) |
@@ -1115,3 +1115,60 @@ VC6 relocate the labeled block after the CreateFile check.  Naming recheck:
 the canonical decorated symbol `?LoadRecordByName@CORE_SCRIPT@@QAEHPAD@Z`
 confirms `int __thiscall CORE_SCRIPT::LoadRecordByName(char *)`; no reference
 DLL/trace string mentions it, so the semantic parameter name `name` is kept.
+
+## CORE_PATH::ResolveIni functional identity, signature and residue (2026-12-24)
+
+REA IDA/Ghidra at `0x1000D5C0` (384 bytes, frame `0xC04`) confirms the whole
+body: zero `destination[1024]`; find the first `#` with
+`CORE_FindDelimiter(source, g_iniHashDelimiter1)`; reject no marker; for each
+marker append the preceding segment with `strncat(destination, cursor,
+marker - cursor - 1)`, set `cursor = marker`, and when `cursor`, `keyName`
+and the `g_iniHashDelimiter2` array address are non-null copy the key up to
+`g_iniHashDelimiter2[0]` or the string end (the sibling `remaining =
+strlen(cursor); len = remaining; --remaining; if (len != 0)` split with the
+`while (1)` loop and post-decrement break), advance past the delimiter, look
+it up with `GetPrivateProfileStringA(g_interfaceIniSection, keyName,
+g_defaultIniValue, returned, 0x400, m_iniFile)`, append `returned` with
+`strcat`, and find the next marker with `g_iniHashDelimiter3`; after the
+loop append the remaining cursor segment and finish with
+`strcpy(source, destination)`.  The non-obvious `len != 0` guard and
+`remaining--` post-decrement break replace the earlier `strlen + 1` /
+`remaining = len - 2` shape and match the reference loop instructions exactly.
+
+The reference tail is the inline `strcpy(source, destination)` expansion
+whose leftover EAX is `strlen(destination) + 1`; it is not a returned
+pointer.  `ResolveIni` and `ResolveText` are therefore canonical `void`
+members (`?ResolveIni@CORE_PATH@@QAEXPAD@Z`,
+`?ResolveText@CORE_PATH@@QAEXPADPBD@Z`; the earlier `const char *` form and
+`memcpy`/length tail produced a different `dec/inc` copy block).  No
+reference string anchors the signatures; the callers (`ResolveText` in CORE
+and the other module call sites) ignore the result, and the reconstructed
+sibling `ISLAND`/`DIALOG_TERMINAL`/`INTRODUCTION`/`FORT_CANNON` form is
+`void ResolveIni(char *)`.
+`keyName`/`returned` names also restore the reference `/Od` name-hash stack
+slot order (`destination` bucket 15 at `S+4`, `keyName` bucket 12 at
+`S+0x404`, `returned` bucket 6 at `S+0x804`).
+
+Row is now 91.76% (up from 60.07; CORE Accuracy/Progress 86.47 -> 86.74,
+Implemented 114 / 114, 74 / 114 function rows at 1.0, `.text` parity
+`0x1509a`, `datacmp` 462 MATCH / 0 issues, `verexp` empty, 7 vtables 100%).
+The remaining diff is the same C2 register-allocation/scheduling tie seen in
+the sibling `ISLAND`/`DIALOG_TERMINAL`/`INTRO`/`FORT_CANNON` `ResolveIni`
+rows (all 91.76): (1) our `/Og` scheduler hoists the initial
+`mov ebp,[source]` before `rep stosd` (reference reloads the source into ECX
+after the clear and copies `mov ebp,ecx`), (2) the token length guard copy is
+`mov eax,ecx` vs reference `mov edx,ecx`, and (3) C2's loop-invariant load
+from the `GetPrivateProfileStringA` IAT slot is kept in `EBX` (`call ebx`)
+instead of being rematerialized as `call dword ptr [IAT]`, forcing the inline
+`strcat` length into `EDX` instead of reference `EBX`.  Compiler-source
+inspection (`c2/lower/lower_call_site.c` creating the register load,
+`c2/globopt/hoist_invariants_in_block.c` / `try_hoist_invariant_tuple.c`,
+`c2/regalloc/cache_loop_memory_base.c`, `score_live_ranges.c`,
+`choose_register_for_live_range.c`, `try_rematerialize_live_range.c`)
+confirms these are allocation/rematerialization priority ties, not missing
+statements.  Source probes (cursor declaration/assignment placement, loop
+forms, declaration scopes, semantic local/array names, parameter bounds,
+`sizeof`/constant spellings, return types, `/Ow`, `/Oa`, `/G*`, `/Ob*`,
+`/Zp*` and all `/O` sub-flag combinations) either keep these three ties or
+change the loop/prologue instruction count; the clean functional-identity
+source is kept.

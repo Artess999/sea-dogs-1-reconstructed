@@ -110,63 +110,64 @@ found:
     return cursor;
 }
 
-const char *CORE_PATH::ResolveIni(char *source)
+void CORE_PATH::ResolveIni(char *source)
 {
     char destination[1024];
     char keyName[1024];
-    char returnedString[1024];
+    char returned[1024];
     memset(destination, 0, sizeof(destination));
-    const char *p = source;
-    const char *found = CORE_FindDelimiter(source, g_iniHashDelimiter1);
-    if (!found)
-        return 0;
+    const char *marker = CORE_FindDelimiter(source, g_iniHashDelimiter1);
+    if (!marker)
+        return;
+    const char *cursor = source;
 
     do
     {
-        strncat(destination, p, found - p - 1);
-        p = found;
-        if (found && g_iniHashDelimiter2[0])
+        strncat(destination, cursor, marker - cursor - 1);
+        cursor = marker;
+        if (cursor && keyName && g_iniHashDelimiter2)
         {
-            int len = (int)strlen(found) + 1;
-            char *key = keyName;
-            int remain = len - 2;
-            if (len != 1)
+            int remaining = (int)strlen(cursor);
+            int len = remaining;
+            char *dst = keyName;
+            --remaining;
+            if (len != 0)
             {
-                char stop = g_iniHashDelimiter2[0];
-                do
+                char delim = g_iniHashDelimiter2[0];
+                while (1)
                 {
-                    if (*p == stop)
+                    if (*cursor == delim)
                         break;
-                    *key++ = *p++;
-                } while (remain--);
+                    *dst++ = *cursor++;
+                    if (!remaining--)
+                        break;
+                }
             }
-            *key = 0;
-            if (remain > 0)
-                ++p;
+            *dst = 0;
+            if (remaining > 0)
+                ++cursor;
         }
         else
         {
-            p = 0;
+            cursor = 0;
         }
-        returnedString[0] = 0;
-        GetPrivateProfileStringA(g_interfaceIniSection, keyName, g_defaultIniValue, returnedString, 0x400u, m_iniFile);
-        strcat(destination, returnedString);
-        found = CORE_FindDelimiter(p, g_iniHashDelimiter3);
-    } while (found);
+        returned[0] = 0;
+        GetPrivateProfileStringA(g_interfaceIniSection, keyName, g_defaultIniValue, returned, 0x400u, m_iniFile);
+        strcat(destination, returned);
+        marker = CORE_FindDelimiter(cursor, g_iniHashDelimiter3);
+    } while (marker);
 
-    if (p)
-        strcat(destination, p);
-    int len = (int)strlen(destination) + 1;
-    memcpy(source, destination, len);
-    return (const char *)len;
+    if (cursor)
+        strcat(destination, cursor);
+    strcpy(source, destination);
 }
 
-const char *CORE_PATH::ResolveText(char *buffer, const char *key)
+void CORE_PATH::ResolveText(char *buffer, const char *key)
 {
     if (buffer && key)
     {
         sprintf(buffer, g_localizedKeyFormat, key);
-        return ResolveIni(buffer);
+        ResolveIni(buffer);
     }
 }
 
