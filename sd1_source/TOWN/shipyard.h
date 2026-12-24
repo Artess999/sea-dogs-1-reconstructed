@@ -116,9 +116,6 @@ struct TWN_SHIPYARD_ALT
     int cost;    // +0x04
 };
 
-// 0x10005270: average rig condition percentage of g_selectedShip.
-float TWN_GetRigPercent();
-
 // ---------------------------------------------------------------------------
 // Shipyard window (reference object size 0x177C8, vtable 0x1001A168).
 // ---------------------------------------------------------------------------
@@ -137,6 +134,7 @@ public:
     virtual int Input(int event, int wParam, int lParam);  // slot 6  0x10006940
     virtual BOOL OnNotify(void *message);                  // slot 7  0x100068F0
 
+    float GetRigPercent();            // 0x10005270
     void UpdateCost();                // 0x10005310
     int UpdateMode(int selectedRow);  // 0x100056C0
     void SelectItem(int index);  // 0x10005C00

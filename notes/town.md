@@ -65,12 +65,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x185da bytes on both sides` |
-| reccmp Accuracy | **92.52%** |
-| reccmp Progress | **92.52%** |
+| `build_debug_vc6.py` `.text` parity | `0x185fa bytes on both sides` |
+| reccmp Accuracy | **92.71%** |
+| reccmp Progress | **92.71%** |
 | reccmp Implemented | **100.00% (210 / 210)** |
 | `function_count` | 210 (209 `FUNCTION` markers, 210 report rows) |
-| perfect function rows | 170 of 210 (40 rows below 100%, 31 below 70%) |
+| perfect function rows | 171 of 210 (39 rows below 100%, 30 below 70%) |
 | vtables | 10/10, **100% match** (`Entity`, `TWN_IDF`, `TWN_WINDOW`, `TWN_SHIPYARD`, `TOWN`, `TWN_TRADE`, `TWN_CONTROL`, `TWN_BUTTON`, `TWN_TEXTPANEL`, `TWN_EDITBOX`) |
 | datacmp | **861 variables, 0 issues** |
 | verexp | empty (no export mismatches) |
@@ -173,7 +173,7 @@ the four switch-table blocks and the `0x1000e716` interior split above.
 ## Remaining residues
 
 All 210 reference functions are implemented and paired (`Implemented 210/210`);
-the remaining accuracy gap is instruction-level codegen (162 rows exact, 39
+the remaining accuracy gap is instruction-level codegen (171 rows exact, 30
 rows below 70%, 9 between 70% and 100%). No row is missing a body, handler or
 statement: every low row was checked against its reference diff. The residue
 classes are:
@@ -219,7 +219,7 @@ Rows below 70% (all verified as above):
 | 0x1000c270 | `TWN_TRADE::CalcShipWeight` | 39.69% |
 | 0x10006e10 | `TWN_SHIPYARD::SelectShip` | 40.00% |
 | 0x1000c350 | `TWN_TRADE::DrawGoodsRows` | 43.06% |
-| 0x10006ba0 | `TWN_SHIPYARD::ApplyRepair` | 43.66% |
+| 0x10006ba0 | `TWN_SHIPYARD::ApplyRepair` | 43.99% |
 | 0x10011580 | `TWN_ClipScreenRects` | 44.76% |
 | 0x1000a050 | `TWN_DrawTextBlock` | 45.59% |
 | 0x10008460 | `TOWN::Execute` | 46.00% |
@@ -241,14 +241,6 @@ Rows below 70% (all verified as above):
 | 0x1000a420 | `TWN_CreateTextBox` | 60.50% |
 | 0x100056c0 | `TWN_SHIPYARD::UpdateMode` | 60.78% |
 | 0x1000ec70 | `TWN_PATH::ResolveApp` | 60.81% |
-| 0x10004cc0 | `TWN_SHIPYARD::Show` | 61.16% |
-| 0x10005310 | `TWN_SHIPYARD::UpdateCost` | 61.81% |
-| 0x10011f20 | `TWN_UI_MANAGER::UiDispatch` | 61.99% |
-| 0x10011ba0 | `TWN_UI_MANAGER::TWN_UI_MANAGER` | 62.50% |
-| 0x10005c00 | `TWN_SHIPYARD::SelectItem` | 64.27% |
-| 0x1000db10 | `TWN_BUTTON::Process` | 66.28% |
-| 0x1000d9d0 | `TWN_BUTTON::Setup` | 66.67% |
-| 0x10006fa0 | `TWN_ShipyardButtonNotify` | 68.26% |
 
 This is the functional-identity state; the target remains IN PROGRESS until
 reccmp closure (Accuracy/Progress 100.00%).
@@ -1392,3 +1384,47 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: the decorated symbol `?TWN_SwitchScreen@@YIHH@Z` confirms
   `int __fastcall TWN_SwitchScreen(int index)`. No reference TOWN DLL string
   mentions `TWN_SwitchScreen` or `index`, so the semantic names are retained.
+
+## `TWN_SHIPYARD::Show` exact match (2026-12-24)
+
+- REA IDA/Ghidra disassembly `0x10004CC0` already matched the reconstruction
+  functionally; the 61.16% row was source-shape, frame-layout and scheduling
+  residue. The reference frame is `0x225cc`: `TWN_IDF` at `[esp+0x31c]`, a
+  main 256-byte buffer at `[esp+0x21c]` used for every path/title/final
+  `sprintf`, a `temp` buffer at `[esp+0x11c]` used as the island text read
+  destination and title format source, and a third 256-byte island-path buffer
+  at `[esp+0x1c]`. Splitting the island path buffer from the main buffer,
+  removing the local `world`/`shipClass`/`row` copies, and accessing
+  `g_worldData->m_ships[i]` directly restored the frame size, all buffer
+  offsets and the outer ship-list register coloring (offset in `ebx`, inner
+  index in `esi`, line pointer in `edi`).
+- The `m_buttonSlots[9]` comparison uses the signed
+  `m_fleetIndex < static_cast<int>(g_fleetCount) - 1` form, and the
+  `SelectItem` call uses the reference inverted ternary
+  `static_cast<int>(g_shipIndex) >= 0 ? 0 : 3`, reproducing the reference
+  `setl`/`and`/`add` sequence.
+- The island file loop is written as `while (1) { if (feof(file)) break; ... }`
+  so VC6 keeps the reference top-of-loop `test _flag,0x10` plus back-edge
+  `jmp` instead of rotating the loop. The ship-list `sprintf` passes
+  `g_worldData->m_ships[i].filename` directly (the reference recomputes the
+  address from the `ebx` record offset instead of loading the cached local).
+- The rig-ratio store is placed between `m_rigBase = rigPercent;` and the
+  `m_hullTarget`/`m_rigTarget` stores; VC6 then schedules the reference load
+  order (`g_selectedShip` into `ecx`, `m_hullBase` into `edx`, `fild` from
+  `[esp+0x10]`, `mov ecx,ebp` after `fstp`) and reaches **100.00%**.
+- `TWN_GetRigPercent` was actually a `TWN_SHIPYARD` member: every reference
+  call site loads `ecx = this` before the call (`Show` `0x10005133`,
+  `ApplyRepair` `0x10006cdd`/`0x10006cff`). It is now
+  `TWN_SHIPYARD::GetRigPercent()` with annotation symbol
+  `?GetRigPercent@TWN_SHIPYARD@@QAEMXZ`; this also aligns the call sites and
+  improves `ApplyRepair` from 43.66% to 43.99%. `GetRigPercent` remains
+  effective 100% (raw 80% register-swap residue).
+- `TWN_SHIPYARD::Show` is now **100.00%** and drops out of the method queue;
+  re-measured TOWN Accuracy/Progress **92.71% / 92.71%**, Implemented 210/210,
+  perfect function rows 171/210, `.text` parity `0x185fa bytes on both sides`,
+  `datacmp` 861 variables / 0 issues, 10/10 vtables 100%, `verexp` empty,
+  `annotations_lint --strict` clean.
+- Naming recheck: decorated symbol `?Show@TWN_SHIPYARD@@UAEXXZ` confirms
+  `void __thiscall TWN_SHIPYARD::Show()`; no reference TOWN DLL string
+  mentions `Show`, `islandPath`, `GetRigPercent`, or the local buffer names,
+  so the semantic names are retained.

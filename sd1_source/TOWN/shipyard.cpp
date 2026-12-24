@@ -17,7 +17,7 @@ static int *TwnShipyardGold()
 }
 
 // 0x10005270
-float TWN_GetRigPercent()
+float TWN_SHIPYARD::GetRigPercent()
 {
     TWN_GAME_SHIP *ship = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip);
     if (ship->m_maxRig <= 0)
@@ -385,7 +385,12 @@ int TWN_SHIPYARD::Create()
 void TWN_SHIPYARD::Show()
 {
     char buffer[256];
+    char islandPath[256];
     char temp[256];
+    int i;
+    int k;
+    int lastClass;
+    const char *filename;
 
     if (!m_created)
     {
@@ -398,7 +403,7 @@ void TWN_SHIPYARD::Show()
 
     if (m_fleetIndex == 0)
         m_buttonSlots[10].widget->SetActive(0);
-    m_buttonSlots[9].widget->SetActive(static_cast<dword>(m_fleetIndex) < g_fleetCount - 1);
+    m_buttonSlots[9].widget->SetActive(m_fleetIndex < static_cast<int>(g_fleetCount) - 1);
 
     int levelReduction = (*g_shipRankNumPtr - 1) / 2;
     m_minClass = 6 - levelReduction;
@@ -414,16 +419,14 @@ void TWN_SHIPYARD::Show()
     m_editTitle->SetText(g_emptyIslandTitle);
     if (idf.Open(::g_strIslandsIdfPath))
     {
-        TWN_GAME_SHIP *ship = reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip);
-        if (strlen(ship->islandName))
+        if (strlen(reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->islandName))
         {
-            int record = idf.FindRecord(g_strNameField, ship->islandName);
+            int record = idf.FindRecord(g_strNameField, reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->islandName);
             if (record >= 0)
             {
-                const char *name = idf.GetField(record, g_strName_8);
-                TOWN_GAME_INFO *info = reinterpret_cast<TOWN_GAME_INFO *>(g_gameInfo);
-                sprintf(buffer, g_strResourceTextsGoodsIslandsNme, info->m_name, name);
-                TWN_ReadFile(buffer, temp, 0x100);
+                sprintf(islandPath, g_strResourceTextsGoodsIslandsNme,
+                        reinterpret_cast<TOWN_GAME_INFO *>(g_gameInfo)->m_name, idf.GetField(record, g_strName_8));
+                TWN_ReadFile(islandPath, temp, 0x100);
                 sprintf(buffer, m_titleText, temp);
                 m_editTitle->SetText(buffer);
             }
@@ -432,14 +435,15 @@ void TWN_SHIPYARD::Show()
     }
 
     memset(m_islandLines, 0, 0x1000);
-    TWN_GAME_SHIP *player = reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip);
-    sprintf(buffer, g_strResourceImagesGoodsIslandsSht, player->islandName);
+    sprintf(buffer, g_strResourceImagesGoodsIslandsSht, reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->islandName);
     FILE *file = fopen(buffer, g_strReadMode);
     m_islandLineCount = 0;
     if (file)
     {
-        while ((file->_flag & 0x10) == 0)
+        while (1)
         {
+            if (feof(file))
+                break;
             char *line = m_islandLines[m_islandLineCount];
             fgets(line, 64, file);
             while (strlen(line))
@@ -452,19 +456,20 @@ void TWN_SHIPYARD::Show()
         }
     }
 
-    int lastClass = -1;
+    lastClass = -1;
     m_shipListShipIndex[0] = -1;
     m_shipListShipIndex[1] = -1;
     m_itemCount = 2;
-    TWN_DATA *world = g_worldData;
-    for (int i = 0; i < world->m_shipCount; ++i)
+    i = 0;
+    for (; i < g_worldData->m_shipCount; ++i)
     {
-        int shipClass = world->m_ships[i].shipClass;
-        if (shipClass >= m_minClass - 1 && shipClass <= 6)
+        if (g_worldData->m_ships[i].shipClass >= m_minClass - 1 && g_worldData->m_ships[i].shipClass <= 6)
         {
-            const char *filename = world->m_ships[i].filename;
+            filename = g_worldData->m_ships[i].filename;
+            if (!filename)
+                continue;
             bool found = false;
-            for (int k = 0; k < m_islandLineCount; ++k)
+            for (k = 0; k < m_islandLineCount; ++k)
             {
                 if (!_strcmpi(filename, m_islandLines[k]))
                 {
@@ -475,35 +480,34 @@ void TWN_SHIPYARD::Show()
             if (!found)
                 continue;
 
-            if (lastClass != shipClass)
+            if (lastClass != g_worldData->m_ships[i].shipClass)
             {
-                lastClass = shipClass;
-                m_shipListShipIndex[m_itemCount] = shipClass + 100;
+                lastClass = g_worldData->m_ships[i].shipClass;
+                m_shipListShipIndex[m_itemCount] = g_worldData->m_ships[i].shipClass + 100;
                 ++m_itemCount;
             }
 
-            TOWN_GAME_INFO *info = reinterpret_cast<TOWN_GAME_INFO *>(g_gameInfo);
-            sprintf(buffer, g_strResourceTextsGoodsShipsNme, info->m_name, filename);
+            sprintf(buffer, g_strResourceTextsGoodsShipsNme, reinterpret_cast<TOWN_GAME_INFO *>(g_gameInfo)->m_name,
+                    g_worldData->m_ships[i].filename);
             TWN_ReadFile(buffer, m_shipNames[m_itemCount], 0x40);
-            int row = m_itemCount;
-            strcpy(world->m_ships[i].type, m_shipNames[row]);
-            m_shipListShipIndex[row] = i;
+            strcpy(g_worldData->m_ships[i].type, m_shipNames[m_itemCount]);
+            m_shipListShipIndex[m_itemCount] = i;
             ++m_itemCount;
         }
     }
 
-    SelectItem(static_cast<int>(g_shipIndex) < 0 ? 3 : 0);
+    SelectItem(static_cast<int>(g_shipIndex) >= 0 ? 0 : 3);
 
-    TWN_GAME_SHIP *ship = reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip);
-    double hullRatio = static_cast<double>(ship->hullCur) / static_cast<double>(ship->hullMax);
-    ship->hullRatio = static_cast<float>(hullRatio);
-    int hullPercent = static_cast<int>(hullRatio * 100.0 + 0.5);
+    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullRatio =
+        static_cast<float>(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullCur)
+        / static_cast<float>(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullMax);
+    int hullPercent = static_cast<int>(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->hullRatio * 100.0f + 0.5f);
     m_hullBase = hullPercent;
-    int rigPercent = static_cast<int>(TWN_GetRigPercent());
+    int rigPercent = static_cast<int>(GetRigPercent());
     m_rigBase = rigPercent;
+    reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_rigRatio = static_cast<float>(rigPercent) * 0.0099999998f;
     m_hullTarget = m_hullBase;
     m_rigTarget = m_rigBase;
-    ship->m_rigRatio = static_cast<float>(static_cast<double>(m_rigTarget) * 0.0099999998);
 
     UpdateCost();
     sprintf(buffer, m_statDescs[19].text, m_cannonCost + m_shipValue);
@@ -1215,11 +1219,11 @@ int TWN_SHIPYARD::ApplyRepair()
                 if ((ship->m_rigDamage[row] >> bit) & 1)
                 {
                     ship->m_rigDamage[row] &= ~(1 << bit);
-                    if (static_cast<float>(m_rigTarget) <= TWN_GetRigPercent())
+                    if (static_cast<float>(m_rigTarget) <= GetRigPercent())
                         break;
                 }
             }
-            if (static_cast<float>(m_rigTarget) <= TWN_GetRigPercent())
+            if (static_cast<float>(m_rigTarget) <= GetRigPercent())
                 break;
         }
         ship->m_rigRatio = static_cast<float>(m_rigTarget) * 0.01f;
