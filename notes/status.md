@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-24; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **90.72%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **91.04%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.72%**, Progress **90.72%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 186 rows raw 100%, 55 rows below 100% |
+| `reccmp --nolib` | Accuracy **91.04%**, Progress **91.04%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 187 rows raw 100%, 54 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -920,4 +920,18 @@ Implemented 229/229, all 12 vtables 100%, `verexp` empty; `.text` parity is
 Remaining Rich difference is `0xc1c7b` AliasObj and closure counts
 (`0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`); no code member,
 import or resource is missing.
+- **STATUS_CreateEdit (0x100058F0) exact and REA/naming recheck (2026-12-24):**
+  row is now `100%`. REA IDA/Ghidra bodies confirm the font/type/shadow/dx/dy/
+  rgb/rgb1 marker parsing, float font-scale and dx/dy ternary scaling,
+  `sscanf` RGB packing, `rc.left`/`rc.top` zeroing before `STATUS_ParseRect`,
+  `OffsetRect`, type sprite lookup, shadow blit, `STATUS_UI_WRAPPER::CreateEdit`
+  call and `m_color`/`m_shadowColor` stores. The `/Od /Og` frame-pack tie order
+  was the remaining diff: declaring the RGB temporaries block-scoped in each
+  `if` (as in `TWN_CreateText`) like the reference joins each block's
+  `red`/`green`/`blue` into one packed slot and reproduces the reference stack
+  layout; `textColor`/`altColor` initializer declaration order reproduces the
+  prologue register sequence. No reference string names the helper or its
+  parameters; semantic names are retained. `datacmp` remains 1078 variables /
+  0 issues, `verexp` empty, 12 vtables 100%, `reccmp --nolib`
+  Accuracy/Progress **91.04%**.
 

@@ -209,23 +209,23 @@ int __fastcall STATUS_CreateText(const char *app, const char *key, int surface, 
 CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surface, int id, int callback, void *thisArg,
                                     STATUS_UI_WRAPPER *wrapper)
 {
-    int textColor = 13565951;
-    int altColor = 13565951;
     int alreadyScaled = 1;
     int typeIndex = -1;
     int hasShadow = 1;
-    int fontSize = 0;
-    int red, green, blue;
-    int dxValue = 0;
-    int dyValue = 0;
+    int fontSize;
+    int textColor = 13565951;
+    int altColor = 13565951;
+    int dxValue;
+    int dyValue;
+    int offsetX;
+    int offsetY;
+    float scale;
     RECT rc;
     RECT typeRect;
     char token[256];
     char fontName[256];
     const char *value;
     const char *mark;
-    int offsetX = 0;
-    int offsetY = 0;
 
     value = g_path->GetString(app, key);
     if (!strlen(value))
@@ -237,7 +237,11 @@ CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surfac
         const char *rest = STATUS_CutToken(mark, fontName, g_editFontDelim);
         sscanf(rest, g_strFormatInt2_1, &fontSize, &alreadyScaled);
         if (!alreadyScaled && g_scaleXBase != g_zeroFloat)
-            fontSize = (int)((double)fontSize / (g_fontScaleBias + g_scaleXBase));
+        {
+            scale = g_scaleXBase;
+            scale += g_fontScaleBias;
+            fontSize = (int)((double)fontSize / scale);
+        }
     }
     mark = FindMarker(value, g_strEditTypeTag);
     if (mark)
@@ -251,36 +255,38 @@ CEdit *__fastcall STATUS_CreateEdit(const char *app, const char *key, int surfac
         STATUS_CutToken(mark, token, g_editShadowDelim);
         sscanf(token, g_strFormatInt_32, &hasShadow);
     }
-    rc.left = 0;
-    rc.top = 0;
-    rc.right = 0;
-    rc.bottom = 0;
     mark = FindMarker(value, g_strEditDxTag);
     if (mark)
     {
         STATUS_CutToken(mark, token, g_editDxQuote);
         sscanf(token, g_strFormatInt_33, &dxValue);
-        rc.right = (int)((double)dxValue * (alreadyScaled ? g_scaleXBase : g_oneFloat));
+        scale = alreadyScaled ? g_scaleXBase : g_oneFloat;
+        rc.right = (int)(dxValue * scale);
     }
     mark = FindMarker(value, g_strEditDyTag);
     if (mark)
     {
         STATUS_CutToken(mark, token, g_editDyQuote);
         sscanf(token, g_strFormatInt_34, &dyValue);
-        rc.bottom = (int)((double)dyValue * (alreadyScaled ? g_scaleYBase : g_oneFloat));
+        scale = alreadyScaled ? g_scaleYBase : g_oneFloat;
+        rc.bottom = (int)(dyValue * scale);
     }
     mark = FindMarker(value, g_strEditRgbTag);
     if (mark)
     {
+        int red, green, blue;
         sscanf(mark, g_strFormatInt3_4, &red, &green, &blue);
         textColor = (red & 0xFF) | ((green & 0xFF) << 8) | ((blue & 0xFF) << 16);
     }
     mark = FindMarker(value, g_strEditRgbBgrTag);
     if (mark)
     {
+        int blue, green, red;
         sscanf(mark, g_strFormatInt3_5, &blue, &green, &red);
         altColor = (blue & 0xFF) | ((green & 0xFF) << 8) | ((red & 0xFF) << 16);
     }
+    rc.left = 0;
+    rc.top = 0;
     STATUS_ParseRect(value, &rc, &offsetX, &offsetY);
     OffsetRect(&rc, offsetX, offsetY);
     if (typeIndex >= 0)
