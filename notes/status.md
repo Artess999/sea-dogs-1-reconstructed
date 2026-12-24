@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **90.57%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **90.58%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,12 +17,12 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.57%**, Progress **90.57%**, Implemented **100.00% (229 / 229)** |
+| `reccmp --nolib` | Accuracy **90.58%**, Progress **90.58%**, Implemented **100.00% (229 / 229)** |
 | rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 184 rows raw 100%, 57 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
-| `.text` | accepted/analysis parity `.text 0x1b2aa bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
+| `.text` | accepted/analysis parity `.text 0x1b29a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
 | target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, per-file `/Gy` on `s_chest.cpp`, `u_control.cpp`, `u_path.cpp`, `u_ui.cpp` (folds the empty ret stubs like the reference), `ldflags` = `[]`; `libs` unchanged (empty) |
 | source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (module strings/data), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
@@ -270,34 +270,30 @@ Catalogue/name decisions checked against the reference PE and PDB:
   in-place expansion role (header declaration aligned to `source`). `datacmp`
   remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%, `.text`
   parity `0x1b31a`.
-- **STATUS_CreateLabel (0x10005C40) REA and naming recheck (2026-12-23):**
-  row is raw `98.87%` (effective false; one diff hunk). REA IDA/Ghidra bodies
-  confirm the marker parsing, font measurement, marker flags, RGB/RGBFONT
-  parsing, coordinate scaling, drawX/drawY adjustments, `OffsetRect` and
-  `STATUS_DrawText` call; every reference call, branch, field and instruction
-  is present. The residual is the x-scaling integer-sum register allocation
-  only: reference loads `baseX` into `edx` then `markerX` into `eax`
-  (`add eax,edx`), ours loads `markerX` into `edx` then `baseX` into `eax`
-  (`add edx,eax`); the same four-instruction hunk is a VC6 register tie-break,
-  not a missing statement. Rebuilding this source with the older
-  `sound_api.h` (without its `cvector.h` include) reproduces the reference
-  x-scaling order and makes this row raw 100% (only row changed), showing
-  the tie-break is sensitive to TU header/type state rather than source
-  semantics; the current committed headers leave the 98.87% residue. Source
-  shape otherwise: `red`/`green`/`blue` inside the RGB block reproduce the
-  reference frame packing (drawX shares red slot, drawY green slot),
-  `xMarker`/`yMarker` initializers precede `alreadyScaled`, `m_rect.top` is
-  cleared before `m_rect.left`, the scaling expressions use the reference
-  float-ternary/int form (`fld`/`fild`/`fmul`), denominator scale is held in
-  a local `scale` for the `fld g_scaleXBase`/`fadd g_fontScaleBias` order,
-  `desc->m_x/m_y` are assigned from scaled expressions and `drawX/drawY`
-  from the stored fields, and the draw call reloads `desc->m_flags`.
-  Naming/type recheck: no reference string names the helper or parameters;
-  `xMarker`/`yMarker` hold the `FindMarker` substring pointers, so their
-  reconstructed `int`/cast form was corrected to `const char *` (same
-  codegen); semantic names match marker/measure/draw roles. `datacmp` 1078
-  variables / 0 issues, `verexp` empty, 12 vtables 100%, `.text` parity
-  `0x1b31a`.
+- **STATUS_CreateLabel (0x10005C40) exact and REA/naming recheck
+  (2026-12-23):** row is now `100%`. REA IDA/Ghidra bodies confirm the marker
+  parsing, font measurement, marker flags, RGB/RGBFONT parsing, coordinate
+  scaling, drawX/drawY adjustments, `OffsetRect` and `STATUS_DrawText` call;
+  every reference call, branch, field and instruction is present. Source
+  shape: `red`/`green`/`blue` inside the RGB block reproduce the reference
+  frame packing (drawX shares red slot, drawY green slot), `xMarker`/`yMarker`
+  initializers precede `alreadyScaled`, `m_rect.top` is cleared before
+  `m_rect.left`, the scaling expressions use the reference float-ternary/int
+  form (`fld`/`fild`/`fmul`), denominator scale is held in a local `scale` for
+  the `fld g_scaleXBase`/`fadd g_fontScaleBias` order, `desc->m_x/m_y` are
+  assigned from scaled expressions and `drawX/drawY` from the stored fields,
+  and the draw call reloads `desc->m_flags`. The last x-scaling register
+  tie-break (reference loads `markerX` into `edx` then `baseX` into `eax`,
+  `add eax,edx`) was caused by TU header state: `STATUS.h` pulled
+  `sound_api.h` and its `cvector.h` into every STATUS translation unit. Replacing
+  that with a `class SOUND_API;` forward declaration in `STATUS.h` and
+  including `sound_api.h` only in `u_control.cpp` (the other callers already
+  included it explicitly) reproduces the reference instruction/register order
+  and leaves every other STATUS row unchanged. Naming/type recheck: no
+  reference string names the helper or parameters; `xMarker`/`yMarker` hold
+  the `FindMarker` substring pointers (`const char *`), and semantic names
+  match marker/measure/draw roles. `datacmp` 1078 variables / 0 issues,
+  `verexp` empty, 12 vtables 100%, `.text` parity `0x1b29a`.
 - **STATUS_UI_WRAPPER::ProcessMessage (0x10011670) effective closure and REA
   recheck (2026-12-23):** row is effective 100.00% (raw 99.70%; one remaining
   compiler instruction-order tie-break in the shared epilogue: `pop ebx` is

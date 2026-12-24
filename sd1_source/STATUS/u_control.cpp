@@ -4,6 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include "STATUS.h"
+#include "sound_api.h"
 
 // ---------------------------------------------------------------------------
 // CControl (0x17C bytes)

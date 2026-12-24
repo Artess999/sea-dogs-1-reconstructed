@@ -11,7 +11,6 @@
 #include "ui_types.h"
 #include "game_data.h"
 #include "idf.h"
-#include "sound_api.h"
 #include "api2d.h"
 #include "entity.h"
 #include "message.h"
@@ -20,6 +19,7 @@
 #include "log.h"
 #include "STATUS_data.h"
 
+class SOUND_API;
 class STATUS_IDF;
 class STATUS_DATA;
 class STATUS_FONT;
