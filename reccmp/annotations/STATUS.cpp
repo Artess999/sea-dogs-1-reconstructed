@@ -2195,7 +2195,7 @@ void * __pRawDllMain;
 
 // Module functions.
 // FUNCTION: STATUS 0x10001000 SYMBOL
-// ?LoadState@Entity@@UAEKK@Z
+// ?f2@Entity@@UAEKK@Z
 
 // FUNCTION: STATUS 0x10001010 SYMBOL
 // ?CreateState@Entity@@UAEKKK@Z

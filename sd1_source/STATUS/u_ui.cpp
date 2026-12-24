@@ -152,32 +152,27 @@ dword STATUS_UI_MANAGER::Broadcast(dword msg)
 // 0x10013800
 void STATUS_UI_MANAGER::BringToFront(int index)
 {
-    if (index < 0 || index >= m_count)
+    if (index < 0)
+        return;
+    if (index >= m_count)
         return;
     if (m_widgets[0]->m_modal)
         return;
-    UI_PANEL *widget = m_widgets[index];
-    if (!widget->m_canBringToFront)
+    UI_PANEL *target = m_widgets[index];
+    if (!target->m_canBringToFront)
         return;
-    int pos = 0;
-    int i;
-    for (i = 0; i < m_count; ++i)
+    for (int i = 0; i < m_count; ++i)
     {
-        if (m_widgets[i] == widget)
+        if (m_widgets[i] == target)
         {
-            pos = i;
-            break;
+            for (int j = i - 1; j >= 0; --j)
+                m_widgets[j + 1] = m_widgets[j];
+            m_widgets[0] = target;
+            return;
         }
     }
-    if (i >= m_count)
-    {
-        m_hover = 0;
-        m_prevHover = 0;
-        return;
-    }
-    for (i = pos - 1; i >= 0; --i)
-        m_widgets[i + 1] = m_widgets[i];
-    m_widgets[0] = widget;
+    m_hover = 0;
+    m_prevHover = 0;
 }
 
 // 0x10013870

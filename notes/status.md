@@ -934,4 +934,20 @@ import or resource is missing.
   parameters; semantic names are retained. `datacmp` remains 1078 variables /
   0 issues, `verexp` empty, 12 vtables 100%, `reccmp --nolib`
   Accuracy/Progress **91.04%**.
+- **STATUS_UI_MANAGER::BringToFront (0x10013800) exact and REA/naming recheck
+  (2026-12-24):** row is now `100%`. REA IDA body confirms the split index
+  guards, `m_widgets[0]->m_modal` and `m_canBringToFront` checks, pointer walk
+  over `m_widgets[0..m_count)`, shift loop, and the `m_hover`/`m_prevHover`
+  reset when the target is not found. Rewriting the body to the sibling
+  `TWN_UI_MANAGER::UiBringToFront` shape (early separate returns, nested
+  found/shift loops, reset after the scan) reproduces the reference prologue,
+  registers and branch layout exactly. No reference string names the method or
+  `index` parameter; canonical `?BringToFront@STATUS_UI_MANAGER@@QAEXH@Z`
+  anchors the signature. The source change also updated the folded stub
+  survivor in the catalogue: `0x10001000` now names our PDB public
+  `?f2@Entity@@UAEKK@Z` (with `?CreateState@Entity`/`?LoadState@Entity`/
+  `?Execute@Entity` folded), restoring the `Entity`/`STATUS` vftable rows.
+  `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%,
+  `.text` parity `0x1b27a`; reccmp `--nolib` Accuracy/Progress **91.13%**,
+  Implemented **229 / 229**.
 
