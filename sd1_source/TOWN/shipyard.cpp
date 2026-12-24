@@ -1300,14 +1300,15 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
     BOOL clicked = (button->m_result == 1);
     int dragStep = button->m_dragStep;
     int step = 1;
+    TWN_SHIPYARD *shipyard = self;
     if (GetAsyncKeyState(VK_SHIFT) < 0)
         step = 10;
 
     button->m_dragStep = 0;
     button->m_result = 0;
-    TWN_BlitImage(static_cast<int>(self->m_screenSurface),
-                  static_cast<int>(self->m_buttonSlots[button->m_id].surfaces[button->m_state]), button->m_rect.left,
-                  button->m_rect.top, 1);
+    TWN_BlitImage(static_cast<int>(shipyard->m_screenSurface),
+                  static_cast<int>(shipyard->m_buttonSlots[button->m_id].surfaces[button->m_state]),
+                  button->m_rect.left, button->m_rect.top, 1);
 
     if (clicked || dragStep)
     {
@@ -1318,80 +1319,75 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
                 {
                     do
                     {
-                        self->Input(256, 38, 0);
+                        shipyard->Input(256, 38, 0);
                         --dragStep;
                     } while (dragStep);
                 }
-                self->m_redraw = 1;
-                return;
+                break;
             case 11:
                 if (dragStep > 0)
                 {
                     do
                     {
-                        self->Input(256, 40, 0);
+                        shipyard->Input(256, 40, 0);
                         --dragStep;
                     } while (dragStep);
                 }
-                self->m_redraw = 1;
-                return;
+                break;
             case 10:
             {
-                int index = --self->m_fleetIndex;
+                int index = --shipyard->m_fleetIndex;
                 g_selectedShip = g_fleetShips[index];
                 g_shipIndex = static_cast<dword>(TWN_FindShipIndex(g_selectedShip));
-                if (self->m_fleetIndex == 0)
+                if (shipyard->m_fleetIndex == 0)
                     button->SetActive(0);
                 TWN_SwitchScreen(2);
-                self->m_buttonSlots[9].widget->SetActive(1);
-                self->m_redraw = 1;
-                return;
+                shipyard->m_buttonSlots[9].widget->SetActive(1);
+                break;
             }
             case 9:
             {
-                int index = ++self->m_fleetIndex;
+                int index = ++shipyard->m_fleetIndex;
                 g_selectedShip = g_fleetShips[index];
                 g_shipIndex = static_cast<dword>(TWN_FindShipIndex(g_selectedShip));
                 TWN_SwitchScreen(2);
-                if (self->m_fleetIndex >= static_cast<int>(g_fleetCount) - 1)
+                if (shipyard->m_fleetIndex >= static_cast<int>(g_fleetCount) - 1)
                     button->SetActive(0);
-                self->m_buttonSlots[10].widget->SetActive(1);
-                self->m_redraw = 1;
-                return;
+                shipyard->m_buttonSlots[10].widget->SetActive(1);
+                break;
             }
             case 16:
-                self->m_hullTarget = 100;
-                self->UpdateCost();
-                while (*TwnShipyardGold() - self->m_rigRepairCost - self->m_hullRepairCost < 0)
+                shipyard->m_hullTarget = 100;
+                shipyard->UpdateCost();
+                while (*TwnShipyardGold() - shipyard->m_rigRepairCost - shipyard->m_hullRepairCost < 0)
                 {
-                    if (self->m_hullTarget <= self->m_hullBase)
+                    if (shipyard->m_hullTarget <= shipyard->m_hullBase)
                         break;
-                    --self->m_hullTarget;
-                    self->UpdateCost();
+                    --shipyard->m_hullTarget;
+                    shipyard->UpdateCost();
                 }
-                self->m_rigTarget = 100;
-                self->UpdateCost();
-                while (*TwnShipyardGold() - self->m_rigRepairCost - self->m_hullRepairCost < 0)
+                shipyard->m_rigTarget = 100;
+                shipyard->UpdateCost();
+                while (*TwnShipyardGold() - shipyard->m_rigRepairCost - shipyard->m_hullRepairCost < 0)
                 {
-                    if (self->m_rigTarget <= self->m_rigBase)
+                    if (shipyard->m_rigTarget <= shipyard->m_rigBase)
                         break;
-                    --self->m_rigTarget;
-                    self->UpdateCost();
+                    --shipyard->m_rigTarget;
+                    shipyard->UpdateCost();
                 }
                 /* fall through */
             case 2:
-                self->ApplyRepair();
-                self->m_redraw = 1;
-                return;
+                shipyard->ApplyRepair();
+                break;
             case 1:
             {
-                int shipValue = self->m_shipValue;
-                int upgradeCost = self->m_cannonCost;
+                int shipValue = shipyard->m_shipValue;
+                int upgradeCost = shipyard->m_cannonCost;
                 reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->filename[0] = 0;
                 g_shipIndex = (dword)-1;
                 *TwnShipyardGold() += upgradeCost + shipValue;
-                self->SelectItem(3);
-                if (self->m_fleetIndex != 0)
+                shipyard->SelectItem(3);
+                if (shipyard->m_fleetIndex != 0)
                 {
                     reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip)->crewCur +=
                         reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->crewCur;
@@ -1417,8 +1413,8 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
                             ->FleetAssign(reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip));
                     }
 
-                    self->m_buttonSlots[10].widget->m_result = 1;
-                    self->m_buttonSlots[10].widget->Update();
+                    shipyard->m_buttonSlots[10].widget->m_result = 1;
+                    shipyard->m_buttonSlots[10].widget->Update();
 
                     g_fleetCount = 1;
                     g_fleetShips[0] = g_playerShip;
@@ -1432,113 +1428,103 @@ void __fastcall TWN_ShipyardButtonNotify(TWN_BUTTON *button, TWN_SHIPYARD *self)
                         }
                     }
                 }
-                self->m_refresh = 1;
-                self->m_redraw = 1;
-                return;
+                shipyard->m_refresh = 1;
+                break;
             }
             case 3:
-                self->SelectShip(self->m_selectedShip);
+                shipyard->SelectShip(shipyard->m_selectedShip);
                 TWN_SwitchScreen(2);
-                self->m_redraw = 1;
-                return;
+                break;
             case 0:
             {
                 TWN_GAME_SHIP *player = reinterpret_cast<TWN_GAME_SHIP *>(g_playerShip);
                 if (!strlen(player->filename))
                 {
                     TWN_WINDOW *window = reinterpret_cast<TWN_WINDOW *>(g_dialogWindow);
-                    window->OpenDialog(static_cast<int>(self->m_screenSurface), self->m_boatWelcome, 0, 3,
+                    window->OpenDialog(static_cast<int>(shipyard->m_screenSurface), shipyard->m_boatWelcome, 0, 3,
                                        reinterpret_cast<int>(TWN_ShipyardDialogCallback));
                 }
                 else
                 {
                     TWN_SwitchScreen(15);
                 }
-                self->m_redraw = 1;
-                return;
+                break;
             }
             case 5:
                 if (dragStep)
-                    self->m_hullTarget -= step;
-                if (self->m_hullTarget < self->m_hullBase)
-                    self->m_hullTarget = self->m_hullBase;
-                self->UpdateCost();
-                self->m_redraw = 1;
-                return;
+                    shipyard->m_hullTarget -= step;
+                if (shipyard->m_hullTarget < shipyard->m_hullBase)
+                    shipyard->m_hullTarget = shipyard->m_hullBase;
+                shipyard->UpdateCost();
+                break;
             case 6:
                 if (dragStep)
-                    self->m_hullTarget += step;
-                if (self->m_hullTarget > 100)
-                    self->m_hullTarget = 100;
-                self->UpdateCost();
-                while (*TwnShipyardGold() - self->m_rigRepairCost - self->m_hullRepairCost < 0)
+                    shipyard->m_hullTarget += step;
+                if (shipyard->m_hullTarget > 100)
+                    shipyard->m_hullTarget = 100;
+                shipyard->UpdateCost();
+                while (*TwnShipyardGold() - shipyard->m_rigRepairCost - shipyard->m_hullRepairCost < 0)
                 {
-                    if (self->m_hullTarget <= self->m_hullBase)
+                    if (shipyard->m_hullTarget <= shipyard->m_hullBase)
                         break;
-                    --self->m_hullTarget;
-                    self->UpdateCost();
+                    --shipyard->m_hullTarget;
+                    shipyard->UpdateCost();
                 }
-                self->m_redraw = 1;
-                return;
+                break;
             case 14:
                 if (dragStep)
                 {
-                    --self->m_editDesc->m_topLine;
-                    self->m_editDesc->Update();
+                    --shipyard->m_editDesc->m_topLine;
+                    shipyard->m_editDesc->Update();
                 }
-                self->m_redraw = 1;
-                return;
+                break;
             case 15:
                 if (dragStep)
                 {
-                    ++self->m_editDesc->m_topLine;
-                    self->m_editDesc->Update();
+                    ++shipyard->m_editDesc->m_topLine;
+                    shipyard->m_editDesc->Update();
                 }
-                self->m_redraw = 1;
-                return;
+                break;
             case 13:
             {
-                int choice = self->m_selectedWeaponChoice;
+                int choice = shipyard->m_selectedWeaponChoice;
                 if (choice <= 0)
                     break;
-                self->m_refresh = 1;
-                *TwnShipyardGold() -= self->m_weaponAlts[choice - 1].cost;
+                *TwnShipyardGold() -= shipyard->m_weaponAlts[choice - 1].cost;
                 reinterpret_cast<TWN_GAME_SHIP *>(g_selectedShip)->m_weaponIndex =
-                    self->m_weaponAlts[choice - 1].weapon;
-                self->SelectItem(self->m_selectedRow);
+                    shipyard->m_weaponAlts[choice - 1].weapon;
+                shipyard->m_refresh = 1;
+                shipyard->SelectItem(shipyard->m_selectedRow);
                 TWN_SwitchScreen(2);
-                self->m_redraw = 1;
-                return;
+                break;
             }
             case 7:
                 if (dragStep)
-                    self->m_rigTarget -= step;
-                if (self->m_rigTarget < self->m_rigBase)
-                    self->m_rigTarget = self->m_rigBase;
-                self->UpdateCost();
-                self->m_redraw = 1;
-                return;
+                    shipyard->m_rigTarget -= step;
+                if (shipyard->m_rigTarget < shipyard->m_rigBase)
+                    shipyard->m_rigTarget = shipyard->m_rigBase;
+                shipyard->UpdateCost();
+                break;
             case 8:
                 if (dragStep)
-                    self->m_rigTarget += step;
-                if (self->m_rigTarget > 100)
-                    self->m_rigTarget = 100;
-                self->UpdateCost();
-                while (*TwnShipyardGold() - self->m_rigRepairCost - self->m_hullRepairCost < 0)
+                    shipyard->m_rigTarget += step;
+                if (shipyard->m_rigTarget > 100)
+                    shipyard->m_rigTarget = 100;
+                shipyard->UpdateCost();
+                while (*TwnShipyardGold() - shipyard->m_rigRepairCost - shipyard->m_hullRepairCost < 0)
                 {
-                    if (self->m_rigTarget <= self->m_rigBase)
+                    if (shipyard->m_rigTarget <= shipyard->m_rigBase)
                         break;
-                    --self->m_rigTarget;
-                    self->UpdateCost();
+                    --shipyard->m_rigTarget;
+                    shipyard->UpdateCost();
                 }
-                self->m_redraw = 1;
-                return;
+                break;
             default:
                 break;
         }
     }
 
-    self->m_redraw = 1;
+    shipyard->m_redraw = 1;
 }
 
 // 0x10007710

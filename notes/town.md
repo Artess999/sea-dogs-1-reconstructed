@@ -1354,3 +1354,22 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   mentions `UpdateCost`, `roundedPrice`, `hullBase` or `rigBase`; the reference
   DLL does contain IDF field names `sellprice`/`buyprice` matching the
   `GAME_SHIP_RECORD` fields, so the semantic local names are retained.
+
+## `TWN_ShipyardButtonNotify` exact match (2026-12-24)
+
+- REA IDA disassembly `0x10006fa0` (1835 bytes) confirms the reconstruction is
+  functionally identical: all cases, handlers, calls and the four repair-cost
+  loops are present. The shared tail `m_redraw = 1` replaced the duplicated
+  per-case `m_redraw = 1; return;` epilogues, letting VC6 tail-duplicate the
+  common exit into each `break` case.
+- Restoring the local `TWN_SHIPYARD *shipyard = self` handle used throughout
+  the callback fixes VC6's field/subtraction operand ordering in the repair
+  loops; moving `m_refresh = 1` after the weapon update in case 13 fixes the
+  remaining store schedule. `TWN_ShipyardButtonNotify` is now **100.00%**
+  and drops out of the method queue.
+- Re-measured TOWN Accuracy/Progress **92.34% / 92.34%**, Implemented 210/210,
+  perfect function rows 169/210, `.text` parity `0x185ea`, `datacmp` 861
+  variables / 0 issues, 10/10 vtables 100%, `verexp` empty.
+- Naming recheck: the decorated symbol `?TWN_ShipyardButtonNotify@@YIXPAVTWN_BUTTON@@PAVTWN_SHIPYARD@@@Z`
+  confirms the callback parameter types; no reference TOWN string mentions the
+  callback or its local `shipyard` handle, so the semantic names are retained.
