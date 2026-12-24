@@ -164,36 +164,38 @@ float SAIL_CLOTH::GetAngle()
 
 void SAIL_MESH::BuildVertex(unsigned int gx, unsigned int gy, int index, SAIL_DESC *desc)
 {
+    m_verts[index].u = (float)gx * 0.248249992f;
+    m_verts[index].v = (float)gy * 0.248249992f;
+    m_verts[index].color = 0xFFFFFF;
+    m_verts[index].specular = 0;
     SAIL_VERTEX *vertex = &m_verts[index];
-    vertex->u = (float)gx * 0.248249992f;
-    vertex->v = (float)gy * 0.248249992f;
     float normY = (float)gy * 0.25f;
-    vertex->color = 0xFFFFFF;
-    vertex->specular = 0;
     float centeredY = normY - 0.5f;
     float curveX = ((float)gx * 0.25f - 0.5f) * (1.0f - (0.25f - centeredY * centeredY) * 0.4f) + 0.5f;
     float xFalloff = 0.25f - (curveX - 0.5f) * (curveX - 0.5f);
     float curveY = (1.0f - xFalloff * 0.4f) * normY;
-    float yWeight = 1.0f - curveY;
-    float xWeight = 1.0f - curveX;
-    SAIL_RENDER_VERTEX *renderVertex = &m_render[gx + gy * 5];
-    vertex->x = (curveY * desc->m_cornerD[0] + yWeight * desc->m_cornerA[0]) * xWeight
-                + (curveY * desc->m_cornerC[0] + yWeight * desc->m_cornerB[0]) * curveX;
-    renderVertex->baseX = vertex->x;
-    vertex->y = (curveY * desc->m_cornerD[1] + yWeight * desc->m_cornerA[1]) * xWeight
-                + (curveY * desc->m_cornerC[1] + yWeight * desc->m_cornerB[1]) * curveX;
-    renderVertex->baseY = vertex->y;
-    vertex->z = (curveY * desc->m_cornerD[2] + yWeight * desc->m_cornerA[2]) * xWeight
-                + (curveY * desc->m_cornerC[2] + yWeight * desc->m_cornerB[2]) * curveX;
-    renderVertex->baseZ = vertex->z;
+    int renderIndex = gx + gy * 5;
+    float xValue = ((1.0f - curveY) * desc->m_cornerB[0] + curveY * desc->m_cornerC[0]) * curveX
+                   + ((1.0f - curveY) * desc->m_cornerA[0] + curveY * desc->m_cornerD[0]) * (1.0f - curveX);
+    vertex->x = xValue;
+    m_render[renderIndex].baseX = vertex->x;
+    float yValue = ((1.0f - curveY) * desc->m_cornerB[1] + curveY * desc->m_cornerC[1]) * curveX
+                   + ((1.0f - curveY) * desc->m_cornerA[1] + curveY * desc->m_cornerD[1]) * (1.0f - curveX);
+    vertex->y = yValue;
+    m_render[renderIndex].baseY = vertex->y;
+    float zValue = ((1.0f - curveY) * desc->m_cornerB[2] + curveY * desc->m_cornerC[2]) * curveX
+                   + ((1.0f - curveY) * desc->m_cornerA[2] + curveY * desc->m_cornerD[2]) * (1.0f - curveX);
+    vertex->z = zValue;
+    m_render[renderIndex].baseZ = vertex->z;
     float shadeInput = xFalloff * 4.0f;
-    float shade = (shadeInput * 0.8f + 0.2f) * (0.25f - (curveY - 0.5f) * (curveY - 0.5f)) * 4.0f * 3.0f;
-    renderVertex->minPos = shade;
-    renderVertex->pos = shade;
-    renderVertex->index = index;
+    float shade = (shadeInput * 0.8f + 0.2f) * ((0.25f - (curveY - 0.5f) * (curveY - 0.5f)) * 4.0f) * 3.0f;
+    m_render[renderIndex].minPos = shade;
+    m_render[renderIndex].pos = shade;
+    m_render[renderIndex].index = index;
     if (!g_scaleReady)
     {
-        float colorScale = (0.25f - (curveY - 0.3f) * (curveY - 0.3f)) * 4.0f * shadeInput * 0.15f + 0.85f;
+        float colorShape = (0.25f - (curveY - 0.3f) * (curveY - 0.3f)) * 4.0f;
+        float colorScale = colorShape * shadeInput * 0.15f + 0.85f;
         g_colorScale[index] = colorScale;
         if (g_colorScale[index] > 1.0f)
             g_colorScale[index] = 1.0f;
