@@ -259,36 +259,32 @@ void RansackTransfer::Create()
 // 0x100093E0
 RansackFont *RansackTransfer::Render()
 {
-    char *fontName = m_editShipTovars->m_fontName;
-    int outWidth = 0;
-    int outHeight = 0;
+    int outWidth;
+    int outHeight;
     RECT rc = {0, 0, 0, 0};
+    char *fontName = m_editShipTovars->m_fontName;
+    int fontSize = m_editShipTovars->m_fontSize;
     g_ransackFont->m_hasAvg = 1;
     g_ransackFont->m_avgR = 160;
     g_ransackFont->m_avgG = 129;
     g_ransackFont->m_avgB = 95;
-    RansackMeasureText(g_ransackFont, fontName, m_editShipTovars->m_fontSize, 1, g_strWICKED, &outWidth, &outHeight);
+    RansackMeasureText(g_ransackFont, fontName, fontSize, 1, g_strWICKED, &outWidth, &outHeight);
     rc.right = (LONG)(g_uiScaleX * 800.0f);
     rc.bottom = (LONG)(outHeight * (m_itemCount + 1));
     if (m_titleSurface >= 0)
         g_api2d->ReleaseSprite((dword)m_titleSurface);
     m_titleSurface = (int)g_api2d->CreateSprite(&rc);
-    if (m_itemCount > 0)
+    for (int i = 0; i < m_itemCount; ++i)
     {
-        for (int i = 0; i < m_itemCount; ++i)
-        {
-            int rowY = outHeight * i;
-            RansackDrawText(g_ransackFont, fontName, m_editShipTovars->m_fontSize, m_titleSurface, m_xShipTovarName,
-                            rowY, 0, 1, m_editShipTovars->m_color, m_items[i].m_name);
-            RansackDrawText(g_ransackFont, fontName, m_editShipTovars->m_fontSize, m_titleSurface, m_xShipTovarName1,
-                            rowY, 2, 1, m_editShipTovars->m_color, m_items[i].m_name);
-            RansackDrawText(g_ransackFont, fontName, m_editShipTovars->m_fontSize, m_titleSurface, m_xShipOnBoard, rowY,
-                            2, 1, m_editShipTovars->m_color, g_strFormatInt_73,
-                            TransferShipOverlay(g_ownShip)->m_goods[i]);
-            RansackDrawText(g_ransackFont, fontName, m_editShipTovars->m_fontSize + 2, m_titleSurface, m_xShopStore,
-                            rowY, 2, 1, m_editShipTovars->m_color, g_strFormatInt_74,
-                            TransferShipOverlay(g_targetShip)->m_goods[i]);
-        }
+        int rowY = outHeight * i;
+        RansackDrawText(g_ransackFont, fontName, fontSize, m_titleSurface, m_xShipTovarName, rowY, 0, 1,
+                        m_editShipTovars->m_color, m_items[i].m_name);
+        RansackDrawText(g_ransackFont, fontName, fontSize, m_titleSurface, m_xShipTovarName1, rowY, 2, 1,
+                        m_editShipTovars->m_color, m_items[i].m_name);
+        RansackDrawText(g_ransackFont, fontName, fontSize + 2, m_titleSurface, m_xShipOnBoard, rowY, 2, 1,
+                        m_editShipTovars->m_color, g_strFormatInt_73, TransferShipOverlay(g_ownShip)->m_goods[i]);
+        RansackDrawText(g_ransackFont, fontName, fontSize + 2, m_titleSurface, m_xShopStore, rowY, 2, 1,
+                        m_editShipTovars->m_color, g_strFormatInt_74, TransferShipOverlay(g_targetShip)->m_goods[i]);
     }
     m_editDesc->SetText(m_items[m_selectedIndex].m_description);
     g_ransackFont->m_hasAvg = 1;

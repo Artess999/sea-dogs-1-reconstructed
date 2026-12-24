@@ -42,12 +42,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1561a bytes on both sides` |
-| reccmp Accuracy | **94.10%** |
-| reccmp Progress | **94.10%** |
+| `build_debug_vc6.py` `.text` parity | `0x155fa bytes on both sides` |
+| reccmp Accuracy | **94.87%** |
+| reccmp Progress | **94.87%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 165 of 196 |
+| perfect function rows | 168 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **710 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -222,8 +222,8 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-167 rows are perfect; the remaining 29 rows below 100% raw matching are listed
-below (sorted worst first; `RansackEntity::ProcessMessage(unsigned char *)`,
+168 rows are exact 100.00%; the remaining 28 rows below 100% raw matching are
+listed below (sorted worst first; `RansackEntity::ProcessMessage(unsigned char *)`,
 `RansackParseFormat`, `RansackTransferShopDescNotify`, `RansackPath::GetRectKey`
 and `RANSACK_UI_MANAGER::UiDispatch` are effective 100.00%*).
 No row is missing a body; checked differences are block layout, register
@@ -278,8 +278,6 @@ slots. Largest remaining causes:
   register assignment residues.
 - `RansackCreateTextBox` 60.50%: float arithmetic now matches; remaining diff
   is argument/temporary register order and stack local scheduling.
-- `RansackTransfer::Render` 61.59%: text drawing loop implemented; local and
-  x87 temporaries differ.
 - `RANSACK_UI_MANAGER::UiDispatch` 73.17% (effective 100.00%*): the loop,
   override and switch shapes now reproduce the reference control flow; the
   remaining raw diff is only VC6 callee-saved register coloring (index/pointer
@@ -299,7 +297,7 @@ slots. Largest remaining causes:
   residue.
 
 <details>
-<summary>All 29 rows below 100% matching (current report)</summary>
+<summary>All 28 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -323,7 +321,6 @@ slots. Largest remaining causes:
 | 60.00% | 0x10001ef0 | RansackWindowButtonNotify |
 | 60.14% | 0x10009610 | RansackTransfer::UpdateRow |
 | 60.50% | 0x100049e0 | RansackCreateTextBox |
-| 61.59% | 0x100093e0 | RansackTransfer::Render |
 | 73.17% | 0x1000ef50 | RANSACK_UI_MANAGER::UiDispatch |
 | 91.67% | 0x1000e160 | RansackBlitBackground |
 | 94.12% | 0x10007800 | RansackShipExchange::SwapShips |
@@ -2042,3 +2039,44 @@ original`, Accuracy **94.68%**, Progress **94.68%**, Implemented **196 / 196**,
 exact function rows **167 / 196** (172 effective 100.00% rows), datacmp 710
 variables / 0 issues, vtables 10/10 100%, `verexp` empty;
 `method_queue.py refresh` drops the row from the queue.
+
+## RansackTransfer::Render functional identity and naming recheck (2026-12-24)
+
+REA IDA at `0x100093E0` (553 bytes) and the reconstructed source are now
+instruction-for-instruction identical with no diff: set the font average state
+to `(hasAvg=1, 160, 129, 95)`, measure `"WICKED"` with the panel font name and
+size into `outWidth`/`outHeight`, create the title sprite of width
+`(LONG)(g_uiScaleX * 800.0f)` and height `outHeight * (itemCount + 1)`
+(releasing the previous title surface when non-negative), draw every goods row
+at the three text columns with `fontSize` for the two name draws and
+`fontSize + 2` for both the own-ship and target-ship quantity draws, set the
+description panel from the selected item, and restore `g_ransackFont->m_hasAvg
+= 1` before returning the font pointer. The row is now **100.00%** (was
+61.59%).
+
+A functional discrepancy was also fixed: the third `RansackDrawText` call
+(own-ship on-board quantity) must use `fontSize + 2`, matching the reference
+`mov eax,[fontSize]; add eax,2` and the fourth call; the source previously
+passed bare `fontSize`. The matching source shape then followed from the
+reference stack frame and register roles: keep the local `fontSize` (spilled at
+`[esp+0]`), leave `outWidth`/`outHeight` uninitialized (the measure call writes
+them), declare `RECT rc` before the `fontName`/`fontSize` locals so VC6 emits the
+`lea ebx,[eax+0x7c]` load after the four zero stores, and use a plain
+`for (int i = 0; i < m_itemCount; ++i)` without an outer `if` so the index
+initialization stays before the `jle` and `EBP` holds the `0x560` goods offset.
+
+Naming recheck: the canonical decorated symbol
+`?Render@RansackTransfer@@QAEPAVRansackFont@@XZ` confirms
+`RansackFont *__thiscall RansackTransfer::Render()`. No reference RANSACK DLL
+ASCII or UTF-16 string contains `RansackTransfer`, `Render`, `fontSize`,
+`outWidth`, `outHeight` or `fontName`; the semantic local names are retained.
+
+Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` and
+`build_debug_vc6.py --target RANSACK` report `.text 0x155fa bytes on both
+sides`; reccmp reports `RansackTransfer::Render (0x100093e0) is 100.00%
+similar to the original` with an empty diff, Accuracy **94.87%**, Progress
+**94.87%**, Implemented **196 / 196**, exact function rows **168 / 196** (173
+effective 100.00% rows), datacmp 710 variables / 0 issues, vtables 10/10 100%,
+`verexp` empty, annotation lint clean, blindspots `gap-unexplained 0` / blind 0 /
+0 Ghidra-only, structure audit 0 strong; `method_queue.py refresh` drops the
+row from the queue.
