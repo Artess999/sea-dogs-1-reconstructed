@@ -787,16 +787,16 @@ int __fastcall RansackTransferShopDescNotify(RansackTextPanel *panel, RansackTra
     transfer->m_redraw = 1;
     RansackBlitScaled((int)transfer->m_screenSurface, (int)transfer->m_backgroundSurface, &panel->m_rect, 0, 0, 0);
     int top = panel->m_rect.top;
-    int lineHeight = 0;
+    int lineHeight;
     RansackMeasureText(g_ransackFont, panel->m_fontName, panel->m_fontSize, 1, g_strABCD_5, 0, &lineHeight);
-    int lines = panel->m_lineCount;
     int visible = panel->m_visibleLines;
+    int lines = panel->m_lineCount;
     if (lines > visible)
         lines = visible;
-    int yOffset = (int)((panel->m_rect.bottom - lineHeight * lines - top) * 0.5f);
+    int yOffset = (int)((panel->m_rect.bottom - lineHeight * lines - panel->m_rect.top) * 0.5f);
     int result = panel->m_topLine + visible;
     int lineIndex = panel->m_topLine;
-    if (lineIndex < panel->m_topLine + panel->m_visibleLines)
+    if (lineIndex < result)
     {
         do
         {
@@ -806,9 +806,9 @@ int __fastcall RansackTransferShopDescNotify(RansackTextPanel *panel, RansackTra
                 char destination[256];
                 strncpy(destination, line->start, line->count);
                 destination[line->count] = 0;
-                int y = top + yOffset + lineHeight * (lineIndex - panel->m_topLine);
                 result = (int)RansackDrawText(g_ransackFont, panel->m_fontName, panel->m_fontSize,
-                                              (int)transfer->m_screenSurface, panel->m_rect.right, y, 2, 1,
+                                              (int)transfer->m_screenSurface, panel->m_rect.right,
+                                              top + yOffset + lineHeight * (lineIndex - panel->m_topLine), 2, 1,
                                               panel->m_color, g_strFormatStr_15, destination);
             }
             ++lineIndex;

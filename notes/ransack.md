@@ -1647,3 +1647,39 @@ Accuracy **92.73%**, Progress **92.73%**, Implemented **196 / 196**, perfect
 function rows **160 / 196**, datacmp 710 variables / 0 issues, vtables 10/10
 100%, `verexp` empty, annotation lint clean; `method_queue.py refresh` drops
 the row from the queue.
+
+## RansackTransferShopDescNotify functional identity and naming recheck (2026-12-24)
+
+REA IDA at `0x1000A660` (`sub_1000A660`, 311 bytes) and the reconstructed
+source are functionally identical: set `transfer->m_redraw = 1`, blit the panel
+rect from the transfer background surface, save `panel->m_rect.top`, measure
+the `"ABCD"` line height, clamp the line count to the visible line count,
+compute the vertically centred offset from the panel bottom and top, and draw
+each visible line from `m_topLine` through `m_topLine + m_visibleLines` with
+`strncpy`/termination and the `"%s"` format (right-aligned at
+`m_rect.right`, flags `2, 1`). The loop returns `result` (initialised to
+`m_topLine + visible`, then assigned the `RansackDrawText` result per drawn
+line).
+
+The remaining instruction difference is a compiler scheduling tie-break:
+declaring `visible` before `lines` makes VC6 emit the pair as
+`mov edi, [esi+0x198c]` then `mov eax, [esi+0x1980]` instead of the reference
+order (`m_lineCount` then `m_visibleLines`), while it reproduces the reference
+loop-tail `m_topLine`/`m_visibleLines` load order. The lines-first form emits
+the early pair in reference order but swaps the loop-tail pair (raw 98.04%).
+The visible-first form is accepted as an effective match: reccmp reports
+**100.00%*** (raw 99.02%, one adjacent independent load-pair order residue).
+
+Naming recheck: the canonical decorated symbol
+`?RansackTransferShopDescNotify@@YIHPAVRansackTextPanel@@PAVRansackTransfer@@@Z`
+confirms `int __fastcall (RansackTextPanel *, RansackTransfer *)`. No reference
+RANSACK DLL ASCII or UTF-16 string contains `RansackTransferShopDescNotify`,
+`RansackTextPanel` or `RansackTransfer`, so the semantic `panel`/`transfer`
+parameter names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x155fa bytes on both sides`; reccmp reports
+`RansackTransferShopDescNotify (0x1000a660) is 100.00%* similar to the original`,
+Accuracy **92.90%**, Progress **92.90%**, Implemented **196 / 196**, perfect
+function rows **160 / 196**, datacmp 710 variables / 0 issues, vtables 10/10
+100%, `verexp` empty; `method_queue.py refresh` drops the row from the queue.
