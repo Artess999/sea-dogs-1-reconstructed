@@ -852,62 +852,78 @@ int RANSACK_UI_MANAGER::UiDispatch(int event, int wParam, int lParam)
         this->pressed = -1;
     POINT pt;
     RansackGetCursor(&pt);
-    int hit;
-    for (hit = 0; hit < this->count; ++hit)
+    int index = 0;
+    for (;;)
     {
-        RansackWindowBase *w = static_cast<RansackWindowBase *>(this->widgets[hit]);
+        if (index >= this->count)
+        {
+            index = -1;
+            break;
+        }
+        RansackWindowBase *w = static_cast<RansackWindowBase *>(this->widgets[index]);
         RECT rc = w->m_screenRect;
         OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
-        if (PtInRect(&rc, pt) || static_cast<RansackWindowBase *>(this->widgets[hit])->m_modal)
+        if (PtInRect(&rc, pt) || static_cast<RansackWindowBase *>(this->widgets[index])->m_modal)
             break;
+        ++index;
     }
-    if (hit >= this->count)
-        hit = -1;
     if (this->active >= 0)
-        hit = this->active;
-    else if (this->pressed >= 0 && event != WM_MOUSEMOVE)
-        hit = this->pressed;
-
-    if (static_cast<RansackWindowBase *>(this->widgets[0])->m_modal && hit != 0)
+        index = this->active;
+    if (this->active < 0 && this->pressed >= 0 && event != WM_MOUSEMOVE)
+        index = this->pressed;
+    if (static_cast<RansackWindowBase *>(this->widgets[0])->m_modal && index != 0)
         return 1;
-    if (hit >= 0)
+    if (index >= 0)
     {
-        static_cast<RansackWindowBase *>(this->widgets[hit])->Input(event, wParam, lParam);
+        static_cast<RansackWindowBase *>(this->widgets[index])->Input(event, wParam, lParam);
     }
-
-    if (event == WM_LBUTTONDOWN)
+    switch (event)
     {
-        RansackGetCursor(&pt);
-        int index;
-        for (index = 0; index < this->count; ++index)
+        case WM_LBUTTONDOWN:
         {
-            RansackWindowBase *w = static_cast<RansackWindowBase *>(this->widgets[index]);
-            RECT rc = w->m_screenRect;
-            OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
-            if (PtInRect(&rc, pt) || static_cast<RansackWindowBase *>(this->widgets[index])->m_modal)
-                break;
+            RansackGetCursor(&pt);
+            index = 0;
+            for (;;)
+            {
+                if (index >= this->count)
+                {
+                    index = -1;
+                    break;
+                }
+                RansackWindowBase *w = static_cast<RansackWindowBase *>(this->widgets[index]);
+                RECT rc = w->m_screenRect;
+                OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
+                if (PtInRect(&rc, pt) || static_cast<RansackWindowBase *>(this->widgets[index])->m_modal)
+                    break;
+                ++index;
+            }
+            this->UiBringToFront(index);
+            RansackGetCursor(&pt);
+            index = 0;
+            for (;;)
+            {
+                if (index >= this->count)
+                {
+                    index = -1;
+                    break;
+                }
+                RansackWindowBase *w = static_cast<RansackWindowBase *>(this->widgets[index]);
+                RECT rc = w->m_screenRect;
+                OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
+                if (PtInRect(&rc, pt) || static_cast<RansackWindowBase *>(this->widgets[index])->m_modal)
+                    break;
+                ++index;
+            }
+            this->active = index;
+            break;
         }
-        if (index >= this->count)
-            index = -1;
-        this->UiBringToFront(index);
-        RansackGetCursor(&pt);
-        for (index = 0; index < this->count; ++index)
+        case WM_LBUTTONUP:
         {
-            RansackWindowBase *w = static_cast<RansackWindowBase *>(this->widgets[index]);
-            RECT rc = w->m_screenRect;
-            OffsetRect(&rc, (int)w->m_offsetX, (int)w->m_offsetY);
-            if (PtInRect(&rc, pt) || static_cast<RansackWindowBase *>(this->widgets[index])->m_modal)
-                break;
+            int active = this->active;
+            this->active = -1;
+            this->pressed = active;
+            break;
         }
-        if (index >= this->count)
-            index = -1;
-        this->active = index;
-    }
-    else if (event == WM_LBUTTONUP)
-    {
-        int active = this->active;
-        this->active = -1;
-        this->pressed = active;
     }
     return 1;
 }

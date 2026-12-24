@@ -223,8 +223,9 @@ documented as non-bodies below.
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
 167 rows are perfect; the remaining 29 rows below 100% raw matching are listed
-below (sorted worst first; `RansackTransferShopDescNotify` and
-`RansackPath::GetRectKey` are effective 100.00%*).
+below (sorted worst first; `RansackEntity::ProcessMessage(unsigned char *)`,
+`RansackParseFormat`, `RansackTransferShopDescNotify`, `RansackPath::GetRectKey`
+and `RANSACK_UI_MANAGER::UiDispatch` are effective 100.00%*).
 No row is missing a body; checked differences are block layout, register
 allocation, stack-frame/temporary layout, local variable/struct-copy shape,
 float/double promotion choices, or symbol naming for shared empty/virtual
@@ -279,8 +280,10 @@ slots. Largest remaining causes:
   is argument/temporary register order and stack local scheduling.
 - `RansackTransfer::Render` 61.59%: text drawing loop implemented; local and
   x87 temporaries differ.
-- `RANSACK_UI_MANAGER::UiDispatch` 61.99%: tiled UI manager path matches;
-  remaining diffs are loop register allocation and branch layout.
+- `RANSACK_UI_MANAGER::UiDispatch` 73.17% (effective 100.00%*): the loop,
+  override and switch shapes now reproduce the reference control flow; the
+  remaining raw diff is only VC6 callee-saved register coloring (index/pointer
+  and `WM_LBUTTONUP` temporary roles; see the section at the end).
 - `RansackShipExchange::SwapShips` reached 94.12% with only the initial
   block's global-pointer register roles remaining (see the section below).
   `RansackEntity::ProcessMessage` is effective 100.00% (raw 98.84%, one
@@ -321,7 +324,7 @@ slots. Largest remaining causes:
 | 60.14% | 0x10009610 | RansackTransfer::UpdateRow |
 | 60.50% | 0x100049e0 | RansackCreateTextBox |
 | 61.59% | 0x100093e0 | RansackTransfer::Render |
-| 61.99% | 0x1000ef50 | RANSACK_UI_MANAGER::UiDispatch |
+| 73.17% | 0x1000ef50 | RANSACK_UI_MANAGER::UiDispatch |
 | 91.67% | 0x1000e160 | RansackBlitBackground |
 | 94.12% | 0x10007800 | RansackShipExchange::SwapShips |
 | 97.50% | 0x10002dd0 | RansackEntity::Realize |
@@ -1997,3 +2000,45 @@ original`, Accuracy **94.48%**, Progress **94.48%**, Implemented **196 / 196**,
 perfect function rows **167 / 196**, datacmp 710 variables / 0 issues, vtables
 10/10 100%, `verexp` empty; `method_queue.py refresh` drops the row from the
 queue.
+
+## RANSACK_UI_MANAGER::UiDispatch effective match (2026-12-24)
+
+REA IDA disassembly at `0x1000ef50` (554 bytes, `0x1000ef50..0x1000f17a`)
+confirms the reconstruction is functionally identical: reject `count <= 0`
+with 1; clear `pressed` on `WM_LBUTTONDOWN`; refresh the cursor with
+`RansackGetCursor`; scan widgets for the first containing rect or modal window,
+then override the hit with `active` and independently with `pressed` when
+`active < 0 && pressed >= 0 && event != WM_MOUSEMOVE`; reject when
+`widgets[0]->m_modal && index != 0`; dispatch the virtual
+`Input(event, wParam, lParam)` on a valid hit; and handle `switch (event)` cases
+`WM_LBUTTONDOWN` (refresh cursor, scan, `UiBringToFront`, refresh cursor,
+scan, set `active`) and `WM_LBUTTONUP` (`pressed = active; active = -1`).
+
+The 61.99% row used post-loop count comparisons, an `else if` override and an
+`if`/`else if` event dispatch. Rewriting all three scans as `for (;;)` loops
+with `if (index >= this->count) { index = -1; break; }` at the top, replacing
+the override with two independent `if` statements, and using the two-case
+`switch (event)` with `WM_LBUTTONDOWN` first reproduces the reference control
+flow. Keeping the first scan array-indexed (`this->widgets[index]`) makes VC6
+create the pointer induction inside the guard and emit `jle` before `mov
+ebx, esi`, matching the reference branch layout; source-shape probes with the
+real VC6 target flags showed that an explicit `void **p = widgets` hoists
+`mov edi, esi` before the guard. The remaining raw difference is only
+callee-saved register coloring (the index/pointer roles and the
+`WM_LBUTTONUP` temporary are swapped between `ebx`/`edi` and `ecx`/`eax`), so
+reccmp marks the row **100.00% effective** (raw matching 73.17%, was 61.99%)
+and it drops out of the method queue.
+
+Naming recheck: decorated symbol `?UiDispatch@RANSACK_UI_MANAGER@@QAEHHHH@Z`
+confirms `int __thiscall RANSACK_UI_MANAGER::UiDispatch(int, int, int)`; no
+reference RANSACK DLL ASCII or UTF-16 string contains `UiDispatch`,
+`RANSACK_UI_MANAGER`, `event`, `wParam` or `lParam`, and the canonical symbol
+confirms the signature, so semantic names are retained.
+
+Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
+`.text 0x155fa bytes on both sides`; reccmp reports
+`RANSACK_UI_MANAGER::UiDispatch (0x1000ef50) is 100.00%* similar to the
+original`, Accuracy **94.68%**, Progress **94.68%**, Implemented **196 / 196**,
+exact function rows **167 / 196** (172 effective 100.00% rows), datacmp 710
+variables / 0 issues, vtables 10/10 100%, `verexp` empty;
+`method_queue.py refresh` drops the row from the queue.
