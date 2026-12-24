@@ -22,7 +22,7 @@
 // (TWN_WINDOW::Create).
 // UNCOVERED: 0x10007bab is padding after CreateEntity (0x10007b90) before the
 // TOWN scalar destructor (0x10007bb0); 0x1000a04f is the gap before
-// TWN_CreateTextBox (0x1000a050).
+// TWN_DrawTextBlock (0x1000a050).
 // UNCOVERED: 0x1000cc38 is the gap after TWN_TRADE::Input containing the
 // ResetTradeMode body 0x1000ccb0 (marked) and the case-map table at 0x1000cc60.
 // UNCOVERED: 0x1000d86c is the alignment gap after TWN_CONTROL::TWN_CONTROL

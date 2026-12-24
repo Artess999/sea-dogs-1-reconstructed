@@ -832,7 +832,7 @@ int __fastcall TWN_DrawTextBlock(TWN_TEXTPANEL *panel, TWN_WINDOW *window)
     return result;
 }
 
-// 0x100049E0
+// 0x1000A420
 int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface, TWN_2D *r2d, int id, void *desc,
                                  int callback, int owner)
 {
@@ -844,6 +844,7 @@ int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface
     int yPos;
     int bottom;
     int top;
+    int height;
     RECT rectA;
     RECT rectB;
     RECT box;
@@ -852,13 +853,11 @@ int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface
     RECT r36;
     RECT r37;
     RECT r38;
-    const char *text;
     TWN_EDITBOX *edit;
     UI_EDITBOX_LAYOUT *layout;
 
     layout = reinterpret_cast<UI_EDITBOX_LAYOUT *>(desc);
-    text = g_townPath->GetKey(app, key);
-    sscanf(text, g_strFormatInt8, &selector, &xCoord, &yCoord, &bottomCoord);
+    sscanf(g_townPath->GetKey(app, key), g_strFormatInt8, &selector, &xCoord, &yCoord, &bottomCoord);
     g_api2d->GetSpriteRect(g_scrollUpNormal, &rectA);
     g_api2d->GetSpriteRect(g_scrollDownNormal, &rectB);
 
@@ -869,22 +868,22 @@ int __fastcall TWN_CreateTextBox(const char *app, const char *key, void *surface
         offset = (float)rectA.right - 2.0f;
 
     xPos = (int)(xCoord * g_uiScaleX - offset);
-    yPos = (int)(yCoord * g_uiScaleY);
-    bottom = (int)(bottomCoord * g_uiScaleY - 0.6f - rectB.bottom);
-    top = yPos + rectA.bottom + 1;
-
     layout->xPos = xPos;
+    yPos = (int)(yCoord * g_uiScaleY);
     layout->xPos2 = xPos;
     layout->yPos = yPos;
+    bottom = (int)(bottomCoord * g_uiScaleY - 0.6f - rectB.bottom);
     layout->bottom = bottom;
     layout->xPos3 = xPos;
+    top = yPos + rectA.bottom + 1;
     layout->top = top;
-    layout->height = bottom - top;
+    height = bottom - top;
+    layout->height = height;
 
     box.left = xPos;
     box.top = top;
     box.right = xPos + rectA.right;
-    box.bottom = bottom;
+    box.bottom = top + height;
 
     edit = r2d->CreateEditBox(id, &box, 10, callback, owner);
 

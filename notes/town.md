@@ -1491,3 +1491,41 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms `void __thiscall TWN_SHIPYARD::UpdateMode(int)`. No reference TOWN
   DLL string mentions `UpdateMode` or `selectedRow`; the semantic parameter
   name is retained.
+
+## `TWN_CreateTextBox` reconstruction (2026-12-24)
+
+- Functional identity checked against REA IDA `0x1000A420` (660 bytes):
+  same `sscanf`/`GetKey` call, `GetSpriteRect` layout reads, x87 coordinate
+  math, layout-field stores, box fields, `CreateEditBox`, `OffsetRect` x2,
+  `AttachEditBoxButtons`, decor rect calls and `TWN_FillRect` tail; every
+  branch and call is present.
+- The `sscanf` argument evaluation is nested
+  (`sscanf(g_townPath->GetKey(app, key), ...)`), so VC6 pushes the format and
+  destination pointers before the `GetKey` call; the old separate `text`
+  local evaluated `GetKey` first.
+- Layout stores are interleaved with the coordinate computations
+  (`xPos`, then `yPos`/`xPos2`/`yPos`, then `bottom`/`xPos3`, then
+  `top`/`height`), and `box.bottom = top + height` reproduces the reference
+  `sub eax,ecx; mov [esi+0x4c],eax; add eax,ecx` reuse.
+- `TWN_CreateTextBox` rose from **60.50% to 97.50%**; re-measured TOWN
+  Accuracy/Progress **93.18% / 93.18%**, Implemented 210/210, exact function
+  rows 172/210, `.text` parity `0x1862a bytes on both sides`, `datacmp` 861
+  variables / 0 issues, 10/10 vtables 100%, `verexp` empty.
+- Residue (2 rows of codegen, all behavior identical):
+  1. The `top = yPos + rectA.bottom + 1` LEA is encoded
+     `lea ecx,[ecx+ebx+1]` instead of `lea ecx,[ebx+ecx+1]` while the
+     destination and source registers are the same (`ebx` = yPos,
+     `ecx` = rectA.bottom).
+  2. The three unused decor `RECT` locals are allocated in reverse stack
+     order: our block1 passes `0x80,0x70,0x60`, reference `0x60,0x70,0x80`
+     (block2 is the inverse). C2's `order_stack_object` /
+     `pack_stack_slots` / `sort_stack_slots_by_density` path orders the
+     equal-size, equal-ref locals by reference order; making them a 48-byte
+     array or struct restores the decor addresses but changes the frame-slot
+     set and rotates the other 16-byte and 4-byte local slots away from the
+     reference. The method is left at 97.50% and marked done in the queue.
+- Naming recheck: decorated symbol
+  `?TWN_CreateTextBox@@YIHPBD0PAXPAVTWN_2D@@H1HH@Z` confirms the parameter
+  types; no reference TOWN DLL string mentions the local names, so the
+  existing semantic names are kept (the three scratch rects keep their
+  inherited `r36`/`r37`/`r38` names).
