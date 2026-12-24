@@ -553,7 +553,7 @@ public:
     int LoadQuest(const char *name, int loadAction);         // 0x10008DC0
     int AdvanceStoryLine(long sl_index);                     // 0x10008F00
     int SetStoryLineQuest(char *story_name, char *quest_name);  // 0x100090F0
-    int CheckQuests();                                       // 0x100092D0
+    void CheckQuests();                                         // 0x100092D0
     void HandlePlayerDeath(CORE_PACKET *packet);             // 0x10009A30
     void RestoreGameState();                                 // 0x10009FF0
     int SaveGame(const char *file);                          // 0x1000A430

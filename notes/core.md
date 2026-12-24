@@ -20,9 +20,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 85.25% / Progress 85.25%**
+  - **Accuracy 85.46% / Progress 85.46%**
   - **72 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE`: `.text 0x14f9a` bytes on both sides.
+- `build_debug_vc6.py --target CORE`: `.text 0x14f7a` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
@@ -67,11 +67,17 @@
   slot (the `GetSelectedEntityId()` result is the event's target argument)
   instead of folding them into a helper call; packet payloads use the typed
   union/scalar `memcpy`.
-- `sd1_source/CORE/g_lcore.cpp` — `CheckQuests` was restructured into the
-  reference dispatcher shape (`type == 1/2/3/4`, one shared `advance` tail),
-  with the reference bug `while (strcmp(nationName, nationName))` corrected to
-  compare against `g_worldTable.islands[nationIdx].name`; script reads use typed cursor
-  helpers.  `LoadCharacters` now uses the reference nesting
+- `sd1_source/CORE/g_lcore.cpp` — `CheckQuests` is `void`, declares the large
+  buffers separately (`char dataBuffer[72]; char name[256]; CORE_IDF idf;`)
+  to reproduce the reference frame slot layout, uses the reference switch case
+  order (12, 0, 24, 20, 3, 4), and calls `AdvanceStoryLine(scriptIdx)` directly
+  at each advancing site (no shared `advance` flag; VC6 cross-jumps the call
+  tail as in the reference).  The type-4 tag-7 island lookup deliberately keeps
+  the reference's self-comparison `strcmp(dataBuffer, dataBuffer)`; the earlier
+  fix that compared against `g_worldTable.islands[nationIdx].name` changed
+  behavior and lowered the match.  Rank/reputation/officer checks use signed
+  `int` bounds and player lookup loops cache `count`/`players` in local
+  variables; cursor reads use typed `memcpy` loads.  `LoadCharacters` now uses the reference nesting
   `if (!m_flag964) { if (!m_flag960) {...} } else if (!m_flag960) {...}` with
   the common `m_flag960` tail; its location match and
   `SyncLocationToPlayers` compare `m_location.type` (`+0xEC`) rather than the
@@ -180,7 +186,7 @@ or handlers.
 | 0x10001150 | `CORE_ACTION::LoadAction` | 55.50 | Inline parse loop/local layout and duplicated reference log sites differ |
 | 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 55.99 | SEH frame and switch/branch scheduling differ; logic matches |
 | 0x1000e570 | `CORE_PLAYER::SaveRecord` | 56.10 | Field copy schedule/register roles differ |
-| 0x100092d0 | `LCORE::CheckQuests` | 57.65 | Dispatcher/shared AdvanceStoryLine tail restored and nation bug fixed; cursor helper inlining/local frame scheduling still differs |
+| 0x100092d0 | `LCORE::CheckQuests` | 85.40 | Dispatcher/case order, separate buffer locals, direct AdvanceStoryLine call sites and reference self-compare bug restored; remaining differences are C2 tie-breaks: `players`/`found` stack slots swapped (0x1c/0x18 vs 0x18/0x1c), dead cursor increments folded to `lea` instead of `add`+`mov`, combined `mov ebp,[eax+ebp]` vs `add ebp,eax; mov ebp,[ebp]` in item/goods, and the item/goods success checks not cross-jumped |
 | 0x10009a30 | `LCORE::SomeEventA` | 59.20 | Packet union access and removed array-address guards; call/register scheduling differs |
 | 0x1000e6a0 | `CORE_PLAYER::LoadRecord` | 59.90 | Field copy/time recurrence register schedule differs |
 | 0x1000d5c0 | `CORE_PATH::ResolveIni` | 60.07 | Key parse pointer/register shape differs |

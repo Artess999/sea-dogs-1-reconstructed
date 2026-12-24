@@ -23,30 +23,6 @@ static int CoreStrLen(const char *text)
     return (int)strlen(text);
 }
 
-struct CORE_QUEST_LOCALS
-{
-    char dataBuffer[72];
-    char name[256];
-    CORE_IDF idf;
-};
-
-static dword CoreReadDword(const unsigned char **cursor)
-{
-    dword value;
-    memcpy(&value, *cursor, sizeof(value));
-    *cursor += sizeof(value);
-    return value;
-}
-
-static const char *CoreReadScriptString(const unsigned char **cursor, char *out)
-{
-    dword len = CoreReadDword(cursor);
-    const char *text = (const char *)*cursor;
-    memcpy(out, text, len);
-    *cursor += len;
-    return text;
-}
-
 // ---------------------------------------------------------------------------
 // 0x10007150: LoadInterface.
 // ---------------------------------------------------------------------------
@@ -792,9 +768,11 @@ int LCORE::SetStoryLineQuest(char *story_name, char *quest_name)
 // 0x100092D0: CheckQuests.
 // ---------------------------------------------------------------------------
 
-int LCORE::CheckQuests()
+void LCORE::CheckQuests()
 {
-    CORE_QUEST_LOCALS locals;
+    char dataBuffer[72];
+    char name[256];
+    CORE_IDF idf;
     CORE_Trace(this, g_questsCheckingTrace);
     for (int cmd = 0; cmd < 5; ++cmd)
     {
@@ -805,83 +783,106 @@ int LCORE::CheckQuests()
                 continue;
             if (!script->m_isOpen)
                 continue;
-            const unsigned char *data = (const unsigned char *)script->m_recData;
-            unsigned char type = data[0];
+            const unsigned char *cursor = (const unsigned char *)script->m_recData;
+            unsigned char sub;
+            unsigned char type = *cursor++;
             if (type != cmd)
                 continue;
-            const unsigned char *cursor = data + 1;
             CORE_Trace(this, g_storyLineQuestTrace, script->m_fileName, script->m_recName);
-            unsigned char sub = *cursor++;
-            int advance = 0;
+            sub = *cursor++;
             if (type == 1)
             {
                 switch (sub)
                 {
+                    case 12:
+                    {
+                        CORE_Trace(this, g_traceObtainRank);
+                        dword value;
+                        memcpy(&value, cursor, sizeof(value));
+                        cursor += sizeof(value);
+                        CORE_PLAYER *cur = m_players[m_selectedPlayer];
+                        if (cur->m_profile.rankNum >= (int)value)
+                            AdvanceStoryLine(scriptIdx);
+                        break;
+                    }
                     case 0:
                     {
                         CORE_Trace(this, g_traceObtainPerson);
-                        CoreReadScriptString(&cursor, locals.name);
+                        dword len;
+                        memcpy(&len, cursor, sizeof(len));
+                        cursor += sizeof(len);
+                        memcpy(name, cursor, len);
+                        cursor += len;
+                        int count = m_playerCount;
+                        CORE_PLAYER **players = m_players;
                         int idx = -1;
-                        for (int j = 0; j < m_playerCount; ++j)
+                        for (int j = 0; j < count; ++j)
                         {
-                            if (!strcmp(m_players[j]->m_profile.name, locals.name))
+                            if (!strcmp(players[j]->m_profile.name, name))
                             {
                                 idx = j;
                                 break;
                             }
                         }
                         if (idx >= 0 && idx != m_selectedPlayer
-                            && m_players[m_selectedPlayer]->FindChild(m_players[idx]) >= 0)
-                            advance = 1;
-                        break;
-                    }
-                    case 3:
-                    {
-                        CORE_Trace(this, g_traceObtainItem);
-                        CoreReadScriptString(&cursor, locals.name);
-                        int need = (int)CoreReadDword(&cursor);
-                        CORE_PLAYER *cur = m_players[m_selectedPlayer];
-                        int have = cur->GetItem(locals.name);
-                        if (have >= need && have)
-                            advance = 1;
-                        break;
-                    }
-                    case 4:
-                    {
-                        CORE_Trace(this, g_traceObtainGoods);
-                        CoreReadScriptString(&cursor, locals.name);
-                        int need = (int)CoreReadDword(&cursor);
-                        CORE_PLAYER *cur = m_players[m_selectedPlayer];
-                        int have = cur->GetGoods(locals.name);
-                        if (have >= need && have)
-                            advance = 1;
-                        break;
-                    }
-                    case 12:
-                    {
-                        CORE_Trace(this, g_traceObtainRank);
-                        dword value = CoreReadDword(&cursor);
-                        CORE_PLAYER *cur = m_players[m_selectedPlayer];
-                        if (cur->m_profile.rankNum >= (int)value)
-                            advance = 1;
-                        break;
-                    }
-                    case 20:
-                    {
-                        CORE_Trace(this, g_traceObtainReputation);
-                        dword value = CoreReadDword(&cursor);
-                        CORE_PLAYER *cur = m_players[m_selectedPlayer];
-                        if (cur->m_profile.reputation >= (int)value)
-                            advance = 1;
+                            && players[m_selectedPlayer]->FindChild(players[idx]) >= 0)
+                            AdvanceStoryLine(scriptIdx);
                         break;
                     }
                     case 24:
                     {
                         CORE_Trace(this, g_traceObtainOfficer);
-                        dword slot = CoreReadDword(&cursor);
+                        int slot;
+                        memcpy(&slot, cursor, sizeof(slot));
+                        cursor += sizeof(slot);
                         CORE_PLAYER *cur = m_players[m_selectedPlayer];
-                        if (slot <= 5 && cur->m_slots[slot])
-                            advance = 1;
+                        if (slot >= 0 && slot < 6 && cur->m_slots[slot])
+                            AdvanceStoryLine(scriptIdx);
+                        break;
+                    }
+                    case 20:
+                    {
+                        CORE_Trace(this, g_traceObtainReputation);
+                        dword value;
+                        memcpy(&value, cursor, sizeof(value));
+                        cursor += sizeof(value);
+                        CORE_PLAYER *cur = m_players[m_selectedPlayer];
+                        if (cur->m_profile.reputation >= (int)value)
+                            AdvanceStoryLine(scriptIdx);
+                        break;
+                    }
+                    case 3:
+                    {
+                        CORE_Trace(this, g_traceObtainItem);
+                        dword len;
+                        memcpy(&len, cursor, sizeof(len));
+                        cursor += sizeof(len);
+                        memcpy(name, cursor, len);
+                        cursor += len;
+                        CORE_PLAYER *cur = m_players[m_selectedPlayer];
+                        int need;
+                        memcpy(&need, cursor, sizeof(need));
+                        cursor += sizeof(need);
+                        int have = cur->GetItem(name);
+                        if (have >= need && have)
+                            AdvanceStoryLine(scriptIdx);
+                        break;
+                    }
+                    case 4:
+                    {
+                        CORE_Trace(this, g_traceObtainGoods);
+                        dword len;
+                        memcpy(&len, cursor, sizeof(len));
+                        cursor += sizeof(len);
+                        memcpy(name, cursor, len);
+                        cursor += len;
+                        CORE_PLAYER *cur = m_players[m_selectedPlayer];
+                        int need;
+                        memcpy(&need, cursor, sizeof(need));
+                        cursor += sizeof(need);
+                        int have = cur->GetGoods(name);
+                        if (have >= need && have)
+                            AdvanceStoryLine(scriptIdx);
                         break;
                     }
                     default:
@@ -893,11 +894,17 @@ int LCORE::CheckQuests()
                 if (!sub)
                 {
                     CORE_Trace(this, g_traceKillPerson);
-                    CoreReadScriptString(&cursor, locals.name);
+                    dword len;
+                    memcpy(&len, cursor, sizeof(len));
+                    cursor += sizeof(len);
+                    memcpy(name, cursor, len);
+                    cursor += len;
+                    int count = m_playerCount;
+                    CORE_PLAYER **players = m_players;
                     int idx = -1;
-                    for (int j = 0; j < m_playerCount; ++j)
+                    for (int j = 0; j < count; ++j)
                     {
-                        if (!strcmp(m_players[j]->m_profile.name, locals.name))
+                        if (!strcmp(players[j]->m_profile.name, name))
                         {
                             idx = j;
                             break;
@@ -905,10 +912,10 @@ int LCORE::CheckQuests()
                     }
                     if (idx >= 0 && idx != m_selectedPlayer)
                     {
-                        CORE_PLAYER *p = m_players[idx];
+                        CORE_PLAYER *p = players[idx];
                         int st = p->m_state;
                         if (!((st & 1) && (st & 2)))
-                            advance = 1;
+                            AdvanceStoryLine(scriptIdx);
                     }
                 }
             }
@@ -917,11 +924,15 @@ int LCORE::CheckQuests()
                 if (!sub)
                 {
                     CORE_Trace(this, g_traceEscortPerson);
-                    CoreReadScriptString(&cursor, locals.name);
+                    dword len;
+                    memcpy(&len, cursor, sizeof(len));
+                    cursor += sizeof(len);
+                    memcpy(name, cursor, len);
+                    cursor += len;
                     int idx = -1;
                     for (int j = 0; j < m_playerCount; ++j)
                     {
-                        if (!strcmp(m_players[j]->m_profile.name, locals.name))
+                        if (!strcmp(m_players[j]->m_profile.name, name))
                         {
                             idx = j;
                             break;
@@ -929,15 +940,14 @@ int LCORE::CheckQuests()
                     }
                     if (idx >= 0)
                     {
-                        unsigned char tag = *cursor++;
-                        if (tag == 7)
+                        cursor++;
+                        if (cursor[-1] == 7)
                         {
                             cursor += sizeof(dword);
-                            memcpy(locals.dataBuffer, cursor, sizeof(locals.dataBuffer));
+                            memcpy(dataBuffer, cursor, sizeof(dataBuffer));
                             CORE_PLAYER *p = m_players[idx];
-                            if (!strcmp(p->m_profile.location.name, locals.dataBuffer)
-                                && p->m_profile.location.type != 1)
-                                advance = 1;
+                            if (!strcmp(p->m_profile.location.name, dataBuffer) && p->m_profile.location.type != 1)
+                                AdvanceStoryLine(scriptIdx);
                         }
                     }
                 }
@@ -945,53 +955,53 @@ int LCORE::CheckQuests()
             else if (type == 4 && sub == 18)
             {
                 CORE_Trace(this, g_traceMatch);
-                CoreReadScriptString(&cursor, locals.name);
-                locals.idf.Open(g_nationsIdfPathQuest);
-                int found = locals.idf.FindRecord(g_idfNameFieldQuest, locals.name);
-                locals.idf.Close();
+                dword len;
+                memcpy(&len, cursor, sizeof(len));
+                cursor += sizeof(len);
+                memcpy(name, cursor, len);
+                cursor += len;
+                idf.Open(g_nationsIdfPathQuest);
+                int found = idf.FindRecord(g_idfNameFieldQuest, name);
+                idf.Close();
                 if (found < 0)
                     found = 0;
                 unsigned char tag = *cursor++;
-                dword next = CoreReadDword(&cursor);
                 if (tag)
                 {
                     if (tag == 7)
                     {
-                        memcpy(locals.dataBuffer, cursor, sizeof(locals.dataBuffer));
-                        if (g_worldTable.count > 0)
+                        memcpy(dataBuffer, cursor + sizeof(dword), sizeof(dataBuffer));
+                        for (int nationIdx = 0; nationIdx < (int)g_worldTable.count; ++nationIdx)
                         {
-                            int nationIdx = 0;
-                            while (strcmp(locals.dataBuffer, g_worldTable.islands[nationIdx].name))
+                            if (!strcmp(dataBuffer, dataBuffer))
                             {
-                                if (++nationIdx >= (int)g_worldTable.count)
-                                    break;
+                                if (g_worldTable.islands[nationIdx].nation == found)
+                                    AdvanceStoryLine(scriptIdx);
+                                break;
                             }
-                            if (nationIdx < (int)g_worldTable.count && g_worldTable.islands[nationIdx].nation == found)
-                                advance = 1;
                         }
                     }
                 }
                 else
                 {
-                    memcpy(locals.name, cursor, next);
+                    memcpy(&len, cursor, sizeof(len));
+                    cursor += sizeof(len);
+                    memcpy(name, cursor, len);
                     int idx = -1;
                     for (int j = 0; j < m_playerCount; ++j)
                     {
-                        if (!strcmp(m_players[j]->m_profile.name, locals.name))
+                        if (!strcmp(m_players[j]->m_profile.name, name))
                         {
                             idx = j;
                             break;
                         }
                     }
                     if (idx >= 0 && m_players[idx]->m_profile.nation == found)
-                        advance = 1;
+                        AdvanceStoryLine(scriptIdx);
                 }
             }
-            if (advance)
-                AdvanceStoryLine(scriptIdx);
         }
     }
-    return 0;
 }
 
 // 0x10009A30: HandlePlayerDeath (player death / event handling).
