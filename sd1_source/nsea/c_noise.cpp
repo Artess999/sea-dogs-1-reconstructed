@@ -28,31 +28,44 @@ void NSEA_LOD::GenerateSpectrum(float angleCount, float amplitudeScale, float wi
 {
     float windScale = windSpeed * windSpeed / m_scale;
     float len = (float)sqrt(windDirZ * windDirZ + windDirX * windDirX);
-    float dirX = windDirX / len;
-    float dirZ = windDirZ / len;
+
+    struct NSEA_DIR2
+    {
+        float x;
+        float z;
+    } dir;
+
+    dir.x = windDirX / len;
+    dir.z = windDirZ / len;
     m_angleStep = (float)(6.28318530717959 / (double)angleCount);
     for (int j = 0; j < m_size; ++j)
     {
         for (int i = 0; i < m_size; ++i)
         {
-            int jc = (j >= m_size / 2) ? j - m_size : j;
-            int ic = (i >= m_size / 2) ? i - m_size : i;
-            float x = (float)ic * m_angleStep;
-            float y = (float)jc * m_angleStep;
+            int ic = i;
+            if (ic >= m_size / 2)
+                ic -= m_size;
+            int jc = j;
+            if (jc >= m_size / 2)
+                jc -= m_size;
+            double x = (float)ic * m_angleStep;
+            double y = (float)jc * m_angleStep;
             float r2 = x * x + y * y;
-            float dot = dirX * x + y * dirZ;
+            float dot = y * dir.z;
+            dot += dir.x * x;
             float cosSq = dot * dot / r2;
             float expFactor = (float)exp(-1.0f / ((windScale * windScale) * r2));
-            float amplitude = (float)sqrt(cosSq * cosSq * cosSq * expFactor * amplitudeScale * 0.5 / (r2 * r2));
+            float amplitude = (float)sqrt(amplitudeScale * 0.5 * cosSq * cosSq * cosSq * expFactor / (r2 * r2));
             float specIm = NormalRandom() * amplitude;
             float specRe = NormalRandom() * amplitude;
-            int idx = j * m_size + i;
-            m_spectrum[idx].m_re = specRe;
-            m_spectrum[idx].m_im = specIm;
+            NSEA_COMPLEX *s = &m_spectrum[j * m_size + i];
+            s->m_re = specRe;
+            s->m_im = specIm;
         }
     }
-    m_spectrum[0].m_re = 0.0f;
-    m_spectrum[0].m_im = 0.0f;
+    NSEA_COMPLEX *z = m_spectrum;
+    z->m_re = 0.0f;
+    z->m_im = 0.0f;
 }
 
 // 1D radix-2 FFT over a strided array of 16-byte cells.  Each cell holds two
