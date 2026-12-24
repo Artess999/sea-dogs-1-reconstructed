@@ -282,12 +282,25 @@ int SaveGameWindow::Input(int msg, int wParam, int lParam)
         {
             switch (wParam)
             {
+                case VK_ESCAPE:
+                    RequestScreenSwitch(0);
+                    break;
+
+                case VK_DELETE:
+                {
+                    sprintf(Buffer, m_deleteText, m_files[m_selected].name);
+                    if (m_ui2d->m_active < 0 || m_ui2d->m_widgets[m_ui2d->m_active] != m_editDesc)
+                    {
+                        g_messageBoxWindow->OpenDialog(m_screenSurface, Buffer, 4, 3, (int)SaveGameMessageNotify);
+                    }
+                    break;
+                }
+
                 case VK_RETURN:
                     if (m_ui2d->m_active >= 0 && m_ui2d->m_widgets[m_ui2d->m_active] == m_editDesc)
                     {
                         bool overwrite = false;
-                        int count = m_count - 1;
-                        for (int i = 0; i < count; ++i)
+                        for (int i = 0; i < m_count - 1; ++i)
                         {
                             if (_strcmpi(m_files[i].name, m_editDesc->m_text) == 0)
                             {
@@ -311,8 +324,17 @@ int SaveGameWindow::Input(int msg, int wParam, int lParam)
                     }
                     break;
 
-                case VK_ESCAPE:
-                    RequestScreenSwitch(0);
+                case VK_UP:
+                    if (m_ui2d->m_widgets[m_ui2d->m_active] != m_editDesc)
+                    {
+                        if (m_selected > m_columns)
+                            m_selected -= m_columns;
+                        else
+                            m_selected = 0;
+                        if (m_selected / m_columns < m_scrollBox->m_scrollPos)
+                            m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos - 1);
+                        repaint = true;
+                    }
                     break;
 
                 case VK_LEFT:
@@ -325,15 +347,15 @@ int SaveGameWindow::Input(int msg, int wParam, int lParam)
                     }
                     break;
 
-                case VK_UP:
+                case VK_DOWN:
                     if (m_ui2d->m_widgets[m_ui2d->m_active] != m_editDesc)
                     {
-                        if (m_selected <= m_columns)
-                            m_selected = 0;
+                        if (m_selected < m_count - m_columns)
+                            m_selected += m_columns;
                         else
-                            m_selected -= m_columns;
-                        if (m_selected / m_columns < m_scrollBox->m_scrollPos)
-                            m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos - 1);
+                            m_selected = m_count - 1;
+                        if (m_selected / m_columns >= m_scrollBox->m_scrollPos + m_scrollBox->m_pageSize)
+                            m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos + 1);
                         repaint = true;
                     }
                     break;
@@ -348,29 +370,6 @@ int SaveGameWindow::Input(int msg, int wParam, int lParam)
                     }
                     break;
 
-                case VK_DOWN:
-                    if (m_ui2d->m_widgets[m_ui2d->m_active] != m_editDesc)
-                    {
-                        if (m_selected >= m_count - m_columns)
-                            m_selected = m_count - 1;
-                        else
-                            m_selected += m_columns;
-                        if (m_selected / m_columns >= m_scrollBox->m_scrollPos + m_scrollBox->m_pageSize)
-                            m_scrollBox->SetScrollPos(m_scrollBox->m_scrollPos + 1);
-                        repaint = true;
-                    }
-                    break;
-
-                case VK_DELETE:
-                {
-                    sprintf(Buffer, m_deleteText, m_files[m_selected].name);
-                    if (m_ui2d->m_active < 0 || m_ui2d->m_widgets[m_ui2d->m_active] != m_editDesc)
-                    {
-                        g_messageBoxWindow->OpenDialog(m_screenSurface, Buffer, 4, 3, (int)SaveGameMessageNotify);
-                    }
-                    break;
-                }
-
                 default:
                     break;
             }
@@ -378,49 +377,38 @@ int SaveGameWindow::Input(int msg, int wParam, int lParam)
         break;
         case WM_LBUTTONUP:
         {
-            int firstRow = m_scrollBox->m_scrollPos;
-            int endRow = firstRow + m_rows;
-            if (firstRow < endRow)
+            for (int row = m_scrollBox->m_scrollPos; row < m_scrollBox->m_scrollPos + m_rows; ++row)
             {
-                for (int row = firstRow; row < endRow; ++row)
+                for (int col = 0; col < m_columns; ++col)
                 {
-                    int rowBase = row * m_columns;
-                    for (int col = 0; col < m_columns; ++col)
-                    {
-                        int index = rowBase + col;
-                        if (index >= m_count)
-                            continue;
-                        int cellHeight = m_iconRect.bottom;
-                        int cellWidth = m_iconRect.right;
-                        int y = m_iconsRect.top + (row - m_scrollBox->m_scrollPos) * cellHeight;
-                        int x = m_iconsRect.left + col * cellWidth;
-                        if (point.x < x || point.x > x + cellWidth || point.y < y || point.y > y + cellHeight)
-                            continue;
+                    int index = row * m_columns + col;
+                    if (index >= m_count)
+                        continue;
+                    int y = m_iconsRect.top + (row - m_scrollBox->m_scrollPos) * m_iconRect.bottom;
+                    int x = m_iconsRect.left + col * m_iconRect.right;
+                    if (point.x < x || point.x > x + m_iconRect.right || point.y < y || point.y > y + m_iconRect.bottom)
+                        continue;
 
-                        m_ui2d->SelectWidget(0);
-                        g_soundApi->PlaySoundByName(g_strClick_4, 0, 0);
-                        DWORD previous = GetTickCount();
-                        DWORD elapsed = previous - m_lastClickTick;
-                        DWORD now = GetTickCount();
-                        m_lastClickTick = now;
-                        if (m_selected == index && elapsed <= 0x190)
+                    m_ui2d->SelectWidget(0);
+                    g_soundApi->PlaySoundByName(g_strClick_4, 0, 0);
+                    DWORD elapsed = GetTickCount() - m_lastClickTick;
+                    m_lastClickTick = GetTickCount();
+                    if (m_selected == index && elapsed <= 0x190)
+                    {
+                        if (m_selected != m_count - 1)
                         {
-                            if (m_selected == m_count - 1)
-                            {
-                                SaveSelectedFile();
-                            }
-                            else
-                            {
-                                sprintf(Buffer, m_overwriteText, m_files[m_selected].name);
-                                g_messageBoxWindow->OpenDialog(m_screenSurface, Buffer, 1, 3,
-                                                               (int)SaveGameMessageNotify);
-                            }
-                            return 1;
+                            sprintf(Buffer, m_overwriteText, m_files[m_selected].name);
+                            g_messageBoxWindow->OpenDialog(m_screenSurface, Buffer, 1, 3, (int)SaveGameMessageNotify);
                         }
-                        m_selected = index;
-                        RenderFileList();
+                        else
+                        {
+                            SaveSelectedFile();
+                        }
                         return 1;
                     }
+                    m_selected = index;
+                    RenderFileList();
+                    return 1;
                 }
             }
         }
