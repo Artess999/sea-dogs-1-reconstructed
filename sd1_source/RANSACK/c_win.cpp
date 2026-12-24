@@ -45,7 +45,7 @@ RansackWindow::~RansackWindow()
 }
 
 // 0x100016D0 (slot 0)
-int RansackWindow::Create()
+void RansackWindow::Create()
 {
     m_ui2d = new Ransack2D(g_api, 0);
     m_frameImage = RansackCreateImage(g_ransackPath->GetKey(g_strMessageBox, g_strBackground), g_pathPrefix);
@@ -67,10 +67,9 @@ int RansackWindow::Create()
                         reinterpret_cast<char *>(&m_slots[1]), m_ui2d);
     RansackCreateButton(g_strMessageBox_7, g_strLbCancel, -1, 3, 0, 15, (int)RansackWindowButtonNotify, (int)this,
                         reinterpret_cast<char *>(&m_slots[3]), m_ui2d);
-    int result = RansackCreateButton(g_strMessageBox_8, g_strLbRetry, -1, 4, 0, 15, (int)RansackWindowButtonNotify,
-                                     (int)this, reinterpret_cast<char *>(&m_slots[4]), m_ui2d);
+    RansackCreateButton(g_strMessageBox_8, g_strLbRetry, -1, 4, 0, 15, (int)RansackWindowButtonNotify, (int)this,
+                        reinterpret_cast<char *>(&m_slots[4]), m_ui2d);
     m_buttonCount = 0;
-    return result;
 }
 
 // 0x100018C0 (slot 1)

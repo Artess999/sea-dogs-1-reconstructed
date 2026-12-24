@@ -60,7 +60,7 @@ public:
     RansackShipExchange();
     ~RansackShipExchange();
 
-    virtual int Create();                       // slot 0  0x10006530
+    virtual void Create();                      // slot 0  0x10006530
     virtual void Show();                        // slot 1  0x10006FE0
     virtual int Activate();                     // slot 2  0x10006FD0
     virtual int Update();                       // slot 4  0x10007640

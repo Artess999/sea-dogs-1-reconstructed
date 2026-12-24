@@ -58,27 +58,18 @@ RansackTransfer::~RansackTransfer()
 }
 
 // 0x10008160 (slot 0)
-int RansackTransfer::Create()
+void RansackTransfer::Create()
 {
-    Ransack2D *r2d = new Ransack2D(g_api, 0);
-    m_ui2d = r2d;
-    const char *key = g_ransackPath->GetKey(g_strTransfer_3, g_strBackground_3);
-    m_backgroundSurface = (dword)RansackLoadImage(key, g_pathPrefix);
+    m_ui2d = new Ransack2D(g_api, 0);
+    m_backgroundSurface =
+        (dword)RansackLoadImage(g_ransackPath->GetKey(g_strTransfer_3, g_strBackground_3), g_pathPrefix);
     m_offsetX = 0;
     m_offsetY = 0;
     m_ui2d->SetViewport(0, 0);
-    m_screenRect.left = (LONG)g_screenLeft;
-    m_screenRect.top = (LONG)g_screenTop;
-    m_screenRect.right = (LONG)g_screenRight;
-    m_screenRect.bottom = (LONG)g_screenBottom;
+    m_screenRect = *reinterpret_cast<RECT *>(&g_screenLeft);
     m_screenSurface = (dword)RansackCreateSurface(&m_screenRect);
     int secondSurface = RansackCreateSurface(&m_screenRect);
-    RECT screenRect;
-    screenRect.left = (LONG)g_screenLeft;
-    screenRect.top = (LONG)g_screenTop;
-    screenRect.right = (LONG)g_screenRight;
-    screenRect.bottom = (LONG)g_screenBottom;
-    RansackBlitRect(secondSurface, (int)m_backgroundSurface, &screenRect, 0);
+    RansackBlitRect(secondSurface, (int)m_backgroundSurface, reinterpret_cast<RECT *>(&g_screenLeft), 0);
     m_backgroundSurface = (dword)secondSurface;
     m_showFoundFlag = 1;
     RansackParseFormat(g_strTransfer_4, g_strTitle0_2, (int)m_backgroundSurface, &m_titles[63]);
@@ -94,17 +85,11 @@ int RansackTransfer::Create()
     RansackCreateButton(g_strTransfer_6, g_strLbWOnboard, (int)m_backgroundSurface, 3, 0, 15,
                         (int)RansackTransferButtonNotify, (int)this, &m_slots[3], m_ui2d);
     UI_BUTTON_STATE *buttonState = reinterpret_cast<UI_BUTTON_STATE *>(m_slots[3].widget);
-    buttonState->surfaces[0] = 0xFFFFFFFF;
-    buttonState->surfaces[1] = 0xFFFFFFFF;
-    buttonState->surfaces[2] = 0xFFFFFFFF;
-    buttonState->surfaces[3] = 0xFFFFFFFF;
+    memset(buttonState->surfaces, 0xFF, sizeof(buttonState->surfaces));
     RansackCreateButton(g_strTransfer_7, g_strLbWAllowed, (int)m_backgroundSurface, 4, 0, 15,
                         (int)RansackTransferButtonNotify, (int)this, &m_slots[4], m_ui2d);
     buttonState = reinterpret_cast<UI_BUTTON_STATE *>(m_slots[4].widget);
-    buttonState->surfaces[0] = 0xFFFFFFFF;
-    buttonState->surfaces[1] = 0xFFFFFFFF;
-    buttonState->surfaces[2] = 0xFFFFFFFF;
-    buttonState->surfaces[3] = 0xFFFFFFFF;
+    memset(buttonState->surfaces, 0xFF, sizeof(buttonState->surfaces));
     RansackCreateButton(g_strTransfer_8, g_strLbExit_2, (int)m_backgroundSurface, 0, 0, 15,
                         (int)RansackTransferButtonNotify, (int)this, &m_slots[0], m_ui2d);
     RansackCreateButton(g_strTransfer_9, g_strLbLeft, (int)m_backgroundSurface, 1, 0, 31,
@@ -157,19 +142,19 @@ int RansackTransfer::Create()
                                               (int)RansackTransferListNotify, (int)this, m_ui2d);
 
     sscanf(g_ransackPath->GetKey(g_strTransfer_30, g_strPShipTovarName), g_strFormatInt_62, &m_xShipTovarName);
-    m_xShipTovarName = (int)((double)m_xShipTovarName * g_uiScaleX);
+    m_xShipTovarName = (int)(m_xShipTovarName * g_uiScaleX);
     sscanf(g_ransackPath->GetKey(g_strTransfer_31, g_strPShipTovarName1), g_strFormatInt_63, &m_xShipTovarName1);
-    m_xShipTovarName1 = (int)((double)m_xShipTovarName1 * g_uiScaleX);
+    m_xShipTovarName1 = (int)(m_xShipTovarName1 * g_uiScaleX);
     sscanf(g_ransackPath->GetKey(g_strTransfer_32, g_strPShipPrice), g_strFormatInt_64, &m_xShipPrice);
-    m_xShipPrice = (int)((double)m_xShipPrice * g_uiScaleX);
+    m_xShipPrice = (int)(m_xShipPrice * g_uiScaleX);
     sscanf(g_ransackPath->GetKey(g_strTransfer_33, g_strPShipOnBoard), g_strFormatInt_65, &m_xShipOnBoard);
-    m_xShipOnBoard = (int)((double)m_xShipOnBoard * g_uiScaleX);
+    m_xShipOnBoard = (int)(m_xShipOnBoard * g_uiScaleX);
     sscanf(g_ransackPath->GetKey(g_strTransfer_34, g_strPShopStore), g_strFormatInt_66, &m_xShopStore);
-    m_xShopStore = (int)((double)m_xShopStore * g_uiScaleX);
+    m_xShopStore = (int)(m_xShopStore * g_uiScaleX);
     sscanf(g_ransackPath->GetKey(g_strTransfer_35, g_strPShopBuyPrice), g_strFormatInt_67, &m_xShopBuyPrice);
-    m_xShopBuyPrice = (int)((double)m_xShopBuyPrice * g_uiScaleX);
+    m_xShopBuyPrice = (int)(m_xShopBuyPrice * g_uiScaleX);
     sscanf(g_ransackPath->GetKey(g_strTransfer_36, g_strPShopBalance), g_strFormatInt_68, &m_xShopBalance);
-    m_xShopBalance = (int)((double)m_xShopBalance * g_uiScaleX);
+    m_xShopBalance = (int)(m_xShopBalance * g_uiScaleX);
 
     strcpy(m_moneyFormat, g_strRansackMoneyFound);
     g_ransackPath->ResolveTemplate(m_moneyFormat);
@@ -182,16 +167,14 @@ int RansackTransfer::Create()
     IDF islandsIdf;
     if (goodsIdf.Open(g_strResourceWorldsGoodsIdf) && islandsIdf.Open(g_strResourceWorldsIslandsXIdf_2))
     {
-        RANSACK_TRANSFER_LOCALE_OVERLAY *locale = TransferLocaleOverlay(g_gameInfo);
-        RANSACK_TRANSFER_SHIP_OVERLAY *ownShip = TransferShipOverlay(g_ownShip);
+        int bit = 0;
         int classMask = 0;
-        if (strlen(ownShip->m_islandName))
+        if (strlen(TransferShipOverlay(g_ownShip)->m_islandName))
         {
-            int islandIndex = islandsIdf.FindRecord(g_strName_8, ownShip->m_islandName);
+            int islandIndex = islandsIdf.FindRecord(g_strName_8, TransferShipOverlay(g_ownShip)->m_islandName);
             if (islandIndex >= 0)
             {
                 strcpy(Buffer, islandsIdf.GetField(islandIndex, g_strType_5));
-                int bit = 0;
                 while (strlen(Buffer))
                 {
                     if (Buffer[strlen(Buffer) - 1] != '0')
@@ -203,39 +186,38 @@ int RansackTransfer::Create()
         }
 
         m_itemCount = 0;
-        int loaded = 0;
+        int itemIndex = 0;
         char imageName[256];
-        for (int index = 0; index < 32; ++index)
+        for (; itemIndex < 32; ++itemIndex)
         {
-            const char *itemName = goodsIdf.GetField(index, g_strName_9);
+            const char *itemName = goodsIdf.GetField(itemIndex, g_strName_9);
             if (!itemName)
                 break;
-            RANSACK_TRANSFER_ITEM *item = &m_items[index];
-            strcpy(item->m_name, itemName);
-            const char *filename = goodsIdf.GetField(index, g_strFilename_9);
-            sprintf(Buffer, g_strResourceTextsGoodsGoodsTxt, locale->m_language, filename);
+            strcpy(m_items[itemIndex].m_name, itemName);
+            const char *filename = goodsIdf.GetField(itemIndex, g_strFilename_9);
+            sprintf(Buffer, g_strResourceTextsGoodsGoodsTxt, TransferLocaleOverlay(g_gameInfo)->m_language, filename);
             sprintf(imageName, g_strGoodsGoodsS64Tga, filename);
-            int classValue = 0;
-            sscanf(goodsIdf.GetField(index, g_strClass_7), g_strFormatInt_69, &classValue);
-            RansackReadFile(Buffer, item->m_description, 0x200);
-            sprintf(Buffer, g_strResourceTextsGoodsGoodsNme, locale->m_language, filename);
-            RansackReadFile(Buffer, item->m_name, 0x40);
-            int parsedPrice = 0;
-            sscanf(goodsIdf.GetField(index, g_strPrice_2), g_strFormatInt_70, &parsedPrice);
+            int classValue;
+            sscanf(goodsIdf.GetField(itemIndex, g_strClass_7), g_strFormatInt_69, &classValue);
+            RansackReadFile(Buffer, m_items[itemIndex].m_description, 0x200);
+            sprintf(Buffer, g_strResourceTextsGoodsGoodsNme, TransferLocaleOverlay(g_gameInfo)->m_language, filename);
+            RansackReadFile(Buffer, m_items[itemIndex].m_name, 0x40);
+            int parsedPrice;
+            sscanf(goodsIdf.GetField(itemIndex, g_strPrice_2), g_strFormatInt_70, &parsedPrice);
             int roll = (rand() % 2) ? (rand() % 20) : 0;
-            m_itemPrices[index * 2] = roll;
-            item->m_classMask = classMask & classValue;
-            item->m_image = RansackLoadImage(imageName, g_emptyGoodsPrefix);
-            sscanf(goodsIdf.GetField(index, g_strType_6), g_strFormatInt_71, &item->m_type);
-            sscanf(goodsIdf.GetField(index, g_strParams_2), g_strFormatInt5_3, &item->m_params[0], &item->m_params[1],
-                   &item->m_params[2], &item->m_params[3], &item->m_params[4]);
-            sscanf(goodsIdf.GetField(index, g_strWeight_3), g_strFormatInt_72, &item->m_weight);
-            ++loaded;
+            m_itemPrices[itemIndex * 2] = roll;
+            m_items[itemIndex].m_classMask = classMask & classValue;
+            m_items[itemIndex].m_image = RansackLoadImage(imageName, g_emptyGoodsPrefix);
+            sscanf(goodsIdf.GetField(itemIndex, g_strType_6), g_strFormatInt_71, &m_items[itemIndex].m_type);
+            sscanf(goodsIdf.GetField(itemIndex, g_strParams_2), g_strFormatInt5_3, &m_items[itemIndex].m_params[0],
+                   &m_items[itemIndex].m_params[1], &m_items[itemIndex].m_params[2], &m_items[itemIndex].m_params[3],
+                   &m_items[itemIndex].m_params[4]);
+            sscanf(goodsIdf.GetField(itemIndex, g_strWeight_3), g_strFormatInt_72, &m_items[itemIndex].m_weight);
         }
         goodsIdf.Close();
         islandsIdf.Close();
-        m_itemCount = loaded;
-        m_weightItemCount = loaded;
+        m_itemCount = itemIndex;
+        m_weightItemCount = itemIndex;
         m_scrollBox = (RansackEditBox *)RansackCreateTextBox(g_strTransfer_37, g_strScrollTovar,
                                                              reinterpret_cast<void *>(m_backgroundSurface), m_ui2d, 0,
                                                              &m_scrollLayout, (int)RansackNoopCallback, (int)this);
@@ -264,15 +246,14 @@ int RansackTransfer::Create()
         }
         RECT oneByOne;
         oneByOne.left = 0;
-        oneByOne.top = 0;
         oneByOne.right = 1;
+        oneByOne.top = 0;
         oneByOne.bottom = 1;
         m_pixelSurface = RansackCreateSurface(&oneByOne);
         unk_E89C = 0;
         unk_E898 = 0;
         unk_E894 = 0;
     }
-    return 0;
 }
 
 // 0x100093E0

@@ -28,7 +28,7 @@ public:
         m_refresh = 1;
     }
 
-    virtual int Create() = 0;                       // slot 0
+    virtual void Create() = 0;                      // slot 0
     virtual void Show() = 0;                        // slot 1
     virtual int Activate() = 0;                     // slot 2
     virtual int AlwaysOne();                        // slot 3  0x10001660
@@ -101,7 +101,7 @@ public:
     RansackWindow();   // 0x10001610
     ~RansackWindow();  // 0x10001690
 
-    virtual int Create();                       // slot 0  0x100016D0
+    virtual void Create();                      // slot 0  0x100016D0
     virtual void Show();                        // slot 1  0x100018C0
     virtual int Activate();                     // slot 2  0x10001920
     virtual int Update();                       // slot 4  0x10001930

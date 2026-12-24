@@ -1504,7 +1504,7 @@ void * __pRawDllMain;
 // ??1RansackWindow@@QAE@XZ
 
 // FUNCTION: RANSACK 0x100016d0 SYMBOL
-// ?Create@RansackWindow@@UAEHXZ
+// ?Create@RansackWindow@@UAEXXZ
 
 // FUNCTION: RANSACK 0x100018c0 SYMBOL
 // ?Show@RansackWindow@@UAEXXZ
@@ -1660,7 +1660,7 @@ void * __pRawDllMain;
 // ??1RansackShipExchange@@QAE@XZ
 
 // FUNCTION: RANSACK 0x10006530 SYMBOL
-// ?Create@RansackShipExchange@@UAEHXZ
+// ?Create@RansackShipExchange@@UAEXXZ
 
 // FUNCTION: RANSACK 0x10006ef0 SYMBOL
 // ?UpdateShipDisplay@RansackShipExchange@@QAEXPAX@Z
@@ -1708,7 +1708,7 @@ void * __pRawDllMain;
 // ??1RansackTransfer@@QAE@XZ
 
 // FUNCTION: RANSACK 0x10008160 SYMBOL
-// ?Create@RansackTransfer@@UAEHXZ
+// ?Create@RansackTransfer@@UAEXXZ
 
 // FUNCTION: RANSACK 0x10008df0 SYMBOL
 // ?Show@RansackTransfer@@UAEXXZ

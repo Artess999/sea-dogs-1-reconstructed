@@ -49,7 +49,7 @@ int RansackShipExchange::Activate()
 // ---------------------------------------------------------------------------
 // 0x10006530 (slot 0)
 // ---------------------------------------------------------------------------
-int RansackShipExchange::Create()
+void RansackShipExchange::Create()
 {
     char buffer[256];
     char format[0x174];
@@ -236,7 +236,6 @@ int RansackShipExchange::Create()
     g_ransackPath->GetRectKey(g_strShipExchange_47, g_strShipspriteRect, (int *)&m_shipSpriteRect, g_uiScaleX,
                               g_uiScaleY);
     g_clearTargetHullOnExit = 1;
-    return (int)m_shipSpriteRect.bottom;
 }
 
 // ---------------------------------------------------------------------------

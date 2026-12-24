@@ -57,7 +57,7 @@ public:
     RansackTransfer();
     ~RansackTransfer();
 
-    virtual int Create();
+    virtual void Create();
     virtual void Show();
     virtual int Activate();
     virtual int Update();

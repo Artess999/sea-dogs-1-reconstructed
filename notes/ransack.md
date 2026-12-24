@@ -43,11 +43,11 @@ Results:
 | Check | Result |
 |---|---|
 | `build_debug_vc6.py` `.text` parity | `0x1564a bytes on both sides` |
-| reccmp Accuracy | **93.55%** |
-| reccmp Progress | **93.55%** |
+| reccmp Accuracy | **93.73%** |
+| reccmp Progress | **93.73%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 163 of 196 |
+| perfect function rows | 164 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **710 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -222,7 +222,7 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-163 rows are perfect; the remaining 33 rows below 100% raw matching are listed
+164 rows are perfect; the remaining 32 rows below 100% raw matching are listed
 below (sorted worst first; `RansackTransferShopDescNotify` and
 `RansackPath::GetRectKey` are effective 100.00%*).
 No row is missing a body; checked differences are block layout, register
@@ -283,8 +283,7 @@ slots. Largest remaining causes:
   62.50% / `UiRemove` 81.19% / `UiBringToFront` 82.61% / `UiMouseMove` 85.00%:
   tiled UI manager paths match; remaining diffs are loop register allocation
   and branch layout.
-- `RansackEntity::ProcessMessage` 63.22%, `RansackShipExchange::Create` 64.73%,
-  `RansackTransfer::Create` 65.66%:
+- `RansackEntity::ProcessMessage` 63.22%, `RansackShipExchange::Create` 65.04%:
   body logic verified; remaining diff is register/temporary scheduling.
   `RansackShipExchange::SwapShips` reached 94.12% with only the initial
   block's global-pointer register roles remaining (see the section below).
@@ -299,7 +298,7 @@ slots. Largest remaining causes:
   residue.
 
 <details>
-<summary>All 33 rows below 100% matching (current report)</summary>
+<summary>All 32 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -328,8 +327,7 @@ slots. Largest remaining causes:
 | 62.07% | 0x10002280 | RANSACK_FLEET_OVERLAY::RemoveSlot |
 | 62.50% | 0x1000ebd0 | RANSACK_UI_MANAGER::RANSACK_UI_MANAGER |
 | 63.22% | 0x10002e50 | RansackEntity::ProcessMessage(unsigned char *) |
-| 64.73% | 0x10006530 | RansackShipExchange::Create |
-| 65.66% | 0x10008160 | RansackTransfer::Create |
+| 65.04% | 0x10006530 | RansackShipExchange::Create |
 | 91.67% | 0x1000e160 | RansackBlitBackground |
 | 94.12% | 0x10007800 | RansackShipExchange::SwapShips |
 | 97.50% | 0x10002dd0 | RansackEntity::Realize |
@@ -1808,3 +1806,46 @@ Measured with `SD1_TC=rtm`: `build_debug_vc6.py --target RANSACK` reports
 Accuracy **93.55%**, Progress **93.55%**, Implemented **196 / 196**, perfect
 function rows **163 / 196**, datacmp 710 variables / 0 issues, vtables 10/10
 100%, `verexp` empty; `method_queue.py refresh` drops the row from the queue.
+
+## RansackTransfer::Create functional identity and signature correction (2026-12-24)
+
+REA IDA at `0x10008160` (3202 bytes) and the reconstructed source are
+functionally identical: it creates the `Ransack2D` overlay, loads and blits
+the transfer background, parses the title/button/text descriptors, loads the
+seven scaled coordinate values, expands the three message templates, opens
+`goods.idf`/`islands_x.idf`, builds the island class bitmask and the 32 item
+records with their localized names/descriptions/prices/images, creates the
+scroll box and remaining text controls, reads the rects and `t_%d` type
+formats, and creates the 1x1 pixel surface.
+
+Source-shape fixes that close the row at **100.00%** (was 65.66%):
+
+- The reference creates the three `Create()` virtuals as `void`: the bodies
+  end after `RansackCreateButton` / `GetRectKey` / `RansackCreateSurface`
+  without setting a return value, and `RansackShipExchange::Create` had an
+  extra `mov eax, [m_shipSpriteRect.bottom]` from the previous `int` source.
+  `RansackWindowBase::Create`, the three overrides, and the three catalogue
+  symbols now use `...@@UAEXXZ`; `RansackWindow::Create` stays 100.00% and
+  `RansackShipExchange::Create` rises 64.73% -> 65.04%.
+- `m_screenRect` uses the `RECT` copy from `&g_screenLeft` and passes the
+  global rect to `RansackBlitRect`; the redundant local `RECT`/`key`/`r2d`
+  locals are gone. Query `g_gameInfo` inline instead of keeping a `locale`
+  pointer (`TransferLocaleOverlay(g_gameInfo)->m_language`), and initialize
+  `classValue`/`parsedPrice` without the dead `= 0` stores.
+- The button surface resets are `memset(buttonState->surfaces, 0xFF, sizeof(...))`
+  (VC6 expands to the reference `add eax,0x54` plus four `or edx,-1` stores),
+  the title/type loops keep their local loop shape, the item loop uses one
+  `itemIndex` plus `m_itemCount = 0;` before it, the coordinate scale is
+  `m_x = (int)(m_x * g_uiScaleX)` (not a `double` cast), and the item fields
+  index `m_items[itemIndex]` directly.
+- The island class-mask block declares `int bit = 0;` with `classMask`, uses
+  `TransferShipOverlay(g_ownShip)->m_islandName` inline, and assigns the
+  `oneByOne` rect in `left, right, top, bottom` order; this reproduces the
+  reference register allocation (`xor eax,eax`/`test eax,eax`/`ebx` bit
+  counter) and the final store order.
+
+Measured with `SD1_TC=rtm`: `RansackTransfer::Create (0x10008160) is 100.00%
+similar to the original`, Accuracy **93.73%**, Progress **93.73%**, Implemented
+**196 / 196**, perfect function rows **164 / 196**; datacmp 710 variables /
+0 issues, vtables 10/10 100%, `verexp` empty; `method_queue.py refresh` drops
+the row from the queue.
