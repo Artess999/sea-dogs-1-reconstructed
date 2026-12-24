@@ -338,7 +338,6 @@ void ENGINE_FONT_MANAGER::DrawText(int fontIndex, float *rect, const char *text,
 // 0x40E0B0: word-wrap a string, writing byte offsets of line starts.
 int ENGINE_FONT_MANAGER::WrapText(int fontIndex, void **lineStarts, const char *text)
 {
-    int count = 0;
     *lineStarts = m_lineStarts;
 
     if (fontIndex < 0 || fontIndex >= 0x100)
@@ -346,22 +345,23 @@ int ENGINE_FONT_MANAGER::WrapText(int fontIndex, void **lineStarts, const char *
     if (!m_fonts[fontIndex])
         return 0;
 
-    const unsigned char *p = (const unsigned char *)text;
-    int charIndex = 0;
     float lineOrigin = m_clipRect.left + 1.0f;
     float lineX = lineOrigin;
+    int lineCount = 0;
+    const char *p = text;
 
     if (*p)
     {
+        int charIndex = 0;
         int *out = m_lineStarts;
         do
         {
-            int wordWidth = MeasureWord(fontIndex, (const char *)p);
+            int wordWidth = MeasureWord(fontIndex, p);
             if ((float)wordWidth + lineX >= m_clipRect.right)
             {
-                ++count;
+                ++lineCount;
                 *out++ = charIndex;
-                if (count >= 0x400)
+                if (lineCount >= 0x400)
                     return 0;
                 lineX = lineOrigin;
             }
@@ -370,17 +370,14 @@ int ENGINE_FONT_MANAGER::WrapText(int fontIndex, void **lineStarts, const char *
             unsigned char glyphIndex = font->m_charMap[*p];
             if ((int)glyphIndex <= font->m_glyphCount)
             {
-                ENGINE_GLYPH_BOUNDS *bounds = &font->m_glyphs[glyphIndex];
-                float width = (bounds->m_x1 - bounds->m_x0) * 256.0f;
+                float width = (font->m_glyphs[glyphIndex].m_x1 - font->m_glyphs[glyphIndex].m_x0) * 256.0f;
                 lineX = width + (float)font->m_spacing + lineX;
             }
 
-            char next = (char)*++p;
             ++charIndex;
-            if (!next)
-                break;
-        } while (1);
+            p++;
+        } while (*p);
     }
 
-    return count;
+    return lineCount;
 }

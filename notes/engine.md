@@ -1167,3 +1167,27 @@ differences are compiler tie-breaks and implementation-detail residues.
   `m_messageAbort`) match the reference offsets.
 - Accuracy/Progress is **83.36%**, Implemented **541/541**, 13/13 vtables
   100%, `.text` parity `0x2b06a`.
+
+## ENGINE_FONT_MANAGER::WrapText (2026-12-24)
+
+- `ENGINE_FONT_MANAGER::WrapText` (`0x40E0B0`) is now **96.51%** similar
+  (was 63.16%). REA (`0x40E0B0`..`0x40E1C3`) confirms the complete behaviour:
+  validate the font slot, initialize `lineOrigin` from `m_clipRect.left + 1.0f`,
+  scan the NUL-terminated text with a `do`/`while (*p)` loop, measure each word
+  with `MeasureWord`, wrap and record byte offsets in `m_lineStarts` when the
+  measured word plus `lineX` reaches `m_clipRect.right`, and advance `lineX` by
+  the glyph bounds width plus font spacing. Moving `charIndex` and `out` inside
+  the `if (*p)` block, using a signed `const char *` cursor for `m_charMap`,
+  referencing the glyph bounds directly, and counting lines in `lineCount`
+  restores the reference register allocation (`ebx` font index, `ebp` line
+  count), stack slots and instruction texts. Remaining residue is VC6
+  scheduling/code-shape only: the reference uses the shared `g_f_one_1`
+  (`0x4312DC`) global in `fadd` whereas the source literal produces
+  `[1.0 (FLOAT)]`, and `charIndex = 0` is placed after `je` in our build versus
+  before the text test in the reference (shift of `je` displacement).
+- Naming recheck: the canonical mangled symbol
+  `?WrapText@ENGINE_FONT_MANAGER@@QAEHHPAPAXPBD@Z` confirms the method,
+  `int` return, `int` font slot, `void **` line starts and `const char *`
+  text; no reference string mentions `WrapText` or its parameters.
+- Accuracy/Progress is **83.49%**, Implemented **541/541**, 13/13 vtables
+  100%, `.text` parity `0x2b08a`.
