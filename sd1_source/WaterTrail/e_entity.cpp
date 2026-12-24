@@ -218,21 +218,22 @@ void WATER_TRAIL::ResetTrail()
 
 void WATER_TRAIL::UpdateTrail(dword delta)
 {
+    TRAIL_PARTICLE *head = &m_particles[0];
     m_value[1] = 0.0f;
     byte systemActive = 1;
-    m_particles[0].life = 1000000.0f;
-    m_particles[0].age = 0;
-    m_particles[0].radius = 0.0f;
+    head->life = 1000000.0f;
+    head->age = 0;
+    head->radius = 0.0f;
     float sinHeading = (float)sin(shipEntity->angle);
     float cosHeading = (float)cos(shipEntity->angle);
     float newX = sinHeading * sternOffset + shipEntity->x;
     float newZ = cosHeading * sternOffset + shipEntity->z;
     m_value[0] = newX;
     m_value[2] = newZ;
-    m_particles[0].x = newX;
-    m_particles[0].z = newZ;
-    m_particles[0].dirSin = sinHeading;
-    m_particles[0].dirCos = cosHeading;
+    head->x = newX;
+    head->z = newZ;
+    head->dirSin = sinHeading;
+    head->dirCos = cosHeading;
     float dx = newX - anchorX;
     float dz = newZ - anchorZ;
     float distSqMinus = dx * dx + dz * dz - 0.01f;
@@ -263,7 +264,8 @@ void WATER_TRAIL::UpdateTrail(dword delta)
                 speedFactor = 0.0f;
             else if (speedFactor > 1.0f)
                 speedFactor = 1.0f;
-            float spawnThreshold = (float)pow((double)speedFactor, 0.2f) * m_particles[0].timeScale * 20000.0f + 100.0f;
+            head = &m_particles[0];
+            float spawnThreshold = (float)pow((double)speedFactor, 0.2f) * head->timeScale * 20000.0f + 100.0f;
             dword spawnThresholdMs = TruncToDword(spawnThreshold);
             spawnInterval = spawnThresholdMs;
             float fadeRange = spawnThreshold * 1.2f;
@@ -273,45 +275,47 @@ void WATER_TRAIL::UpdateTrail(dword delta)
             TRAIL_PARTICLE *chosen = 0;
             for (int i = 1; i < 32; ++i)
             {
-                TRAIL_PARTICLE *particle = &m_particles[i];
-                TRAIL_PARTICLE *previous = particle->prev;
-                if (!previous || ((float)particle->age >= particle->life && (float)previous->age >= previous->life))
+                TRAIL_PARTICLE *previous = m_particles[i].prev;
+                if (!previous
+                    || ((float)m_particles[i].age >= m_particles[i].life && (float)previous->age >= previous->life))
                 {
-                    chosen = particle;
+                    chosen = &m_particles[i];
                     break;
                 }
             }
             if (!chosen)
             {
-                chosen = m_particles[0].next;
-                while (chosen && chosen->next)
+                chosen = head->next;
+                while (chosen->next)
                     chosen = chosen->next;
                 if (chosen)
                 {
-                    TRAIL_PARTICLE *previous = chosen->prev;
-                    if (previous)
-                        previous->next = 0;
-                    chosen->prev = 0;
+                    for (TRAIL_PARTICLE *particle = chosen; particle; particle = particle->next)
+                    {
+                        if (chosen->prev)
+                            chosen->prev->next = 0;
+                        particle->prev = 0;
+                    }
                 }
             }
-            float particleLife = (float)pow((double)speedFactor, 0.005f) * m_particles[0].timeScale * 15000.0f;
+            float particleLife = (float)pow((double)speedFactor, 0.005f) * head->timeScale * 15000.0f;
             chosen->life = particleLife;
             if (particleLife > 0.0f)
             {
-                TRAIL_PARTICLE *oldHead = m_particles[0].next;
+                TRAIL_PARTICLE *oldHead = head->next;
                 if (oldHead)
                     oldHead->prev = chosen;
                 chosen->next = oldHead;
-                chosen->x = m_particles[0].x;
-                chosen->z = m_particles[0].z;
-                chosen->dirSin = m_particles[0].dirSin;
-                chosen->dirCos = m_particles[0].dirCos;
-                chosen->prev = &m_particles[0];
-                m_particles[0].next = chosen;
+                chosen->x = head->x;
+                chosen->z = head->z;
+                chosen->dirSin = head->dirSin;
+                chosen->dirCos = head->dirCos;
+                chosen->prev = head;
+                head->next = chosen;
                 chosen->age = 0;
                 chosen->fadeIn = 0.0f;
-                chosen->radius = (speedFactor * 0.6f + 0.4f) * m_particles[0].widthScale * 0.8f;
-                chosen->fadeRate = 1.0f / (maxFadeInterval * m_particles[0].timeScale);
+                chosen->radius = (speedFactor * 0.6f + 0.4f) * head->widthScale * 0.8f;
+                chosen->fadeRate = 1.0f / (maxFadeInterval * head->timeScale);
             }
             anchorX = newX;
             anchorZ = newZ;
@@ -319,25 +323,37 @@ void WATER_TRAIL::UpdateTrail(dword delta)
         }
     }
 
-    m_particles[0].Update((int)delta);
+    head->Update((int)delta);
     if (!enabled)
         return;
 
     float worldA[3];
     float worldB[3];
     TRAIL_WORLD_ENTITY *matrixEntity = emitterEntity;
-    worldA[0] = matrixEntity->matrix[8] * localAz + matrixEntity->matrix[4] * localAy
-                + matrixEntity->matrix[0] * localAx + matrixEntity->matrix[12];
-    worldA[1] = matrixEntity->matrix[1] * localAx + matrixEntity->matrix[9] * localAz
-                + matrixEntity->matrix[5] * localAy + matrixEntity->matrix[13];
-    worldA[2] = matrixEntity->matrix[6] * localAy + matrixEntity->matrix[2] * localAx
-                + matrixEntity->matrix[10] * localAz + matrixEntity->matrix[14];
-    worldB[0] = matrixEntity->matrix[4] * localBy + matrixEntity->matrix[8] * localBz
-                + matrixEntity->matrix[0] * localBx + matrixEntity->matrix[12];
+    float A0q = matrixEntity->matrix[8] * localAz;
+    A0q += matrixEntity->matrix[4] * localAy;
+    A0q += matrixEntity->matrix[0] * localAx;
+    A0q += matrixEntity->matrix[12];
+    worldA[0] = A0q;
+    float A1q = matrixEntity->matrix[1] * localAx;
+    A1q += matrixEntity->matrix[9] * localAz;
+    A1q += matrixEntity->matrix[5] * localAy;
+    worldA[1] = A1q + matrixEntity->matrix[13];
+    float A2q = matrixEntity->matrix[6] * localAy;
+    A2q += matrixEntity->matrix[2] * localAx;
+    A2q += matrixEntity->matrix[10] * localAz;
+    A2q += matrixEntity->matrix[14];
+    worldA[2] = A2q;
+    float B0p = matrixEntity->matrix[4] * localBy;
+    float B0q = matrixEntity->matrix[8] * localBz;
+    worldB[0] = B0p + B0q + matrixEntity->matrix[0] * localBx + matrixEntity->matrix[12];
     worldB[1] = matrixEntity->matrix[9] * localBz + matrixEntity->matrix[5] * localBy
                 + matrixEntity->matrix[1] * localBx + matrixEntity->matrix[13];
-    worldB[2] = matrixEntity->matrix[2] * localBx + matrixEntity->matrix[10] * localBz
-                + matrixEntity->matrix[6] * localBy + matrixEntity->matrix[14];
+    float B2q = matrixEntity->matrix[2] * localBx;
+    B2q += matrixEntity->matrix[10] * localBz;
+    B2q += matrixEntity->matrix[6] * localBy;
+    B2q += matrixEntity->matrix[14];
+    worldB[2] = B2q;
     float power;
     if (systemActive)
         power = shipEntity->speed;
