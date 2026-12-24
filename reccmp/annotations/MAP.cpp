@@ -1990,6 +1990,10 @@ int g_sectorActive;
 float g_timeRate;
 // GLOBAL: MAP 0x10020740
 char g_emptyDirs[6][4];
+// GLOBAL: MAP 0x10020758
+char g_emptyDescription[4];
+// GLOBAL: MAP 0x1002075C
+char g_emptyMessage[4];
 // GLOBAL: MAP 0x10020760
 RECT g_screenRect;
 // GLOBAL: MAP 0x10020770

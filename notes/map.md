@@ -1,5 +1,48 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::ProcessMessage(DWORD,DWORD,DWORD) functional identity and matching closure (2026-12-24)
+
+REA IDA at `0x10007CC0` (`0x10007cc0..0x10007ff0`, 816 bytes: body, both
+catch funclets and EH tables) confirms the complete body: capture the cursor
+with `MapGetCursor(&pt)`, dispatch `iMsg` through a `switch` with cases
+`WM_LBUTTONUP` (0x202), `WM_LBUTTONDOWN` (0x201) and `WM_KEYDOWN` (0x100);
+`WM_LBUTTONUP` clears `m_suppressIslandMessage`, and when `m_messageOpen == 0`
+checks `GetTickCount() - g_lastClickTick < 300` for `m_pendingSectorStart`,
+updates `g_lastClickTick`, clears the description edit, offsets `m_mapRect` by
+the map position and on `PtInRect` updates the target coordinates, computes the
+cell from the two grid scales, scans `m_visibleIslands` for a matching active
+island (`Sail2Island` on hit), redraws islands on miss and calls `GoGoGo` when
+no island open is pending. `WM_KEYDOWN` is a nested switch on `wParam`:
+`VK_RETURN`/`VK_SPACE` press buttons 4, 5, 11 and 8 when a message is open;
+`VK_ESCAPE` either calls `PressExit` (no message) or closes a type-7 anchor
+and presses buttons 6, 12 and 7. Finally it calls
+`m_map2d->ProcessEvent(&pt, iMsg, wParam, lParam)`. The source-shape fixes:
+the dispatch is a `switch` in descending case order (VC6 emits the
+`sub 0x100`/`sub 0x101`/`dec` chain) with the inner `wParam` switch sharing
+the return/space body, `GetTickCount()` is called directly (no `now` local),
+the cell expression is inline (no `row`/`col` locals), `m_islands[...]` is
+indexed directly (no `islandIndex` local), button presses use direct
+`static_cast<CControl *>(m_buttons[n].widget)` expressions (a named pointer
+forces a frame home under EH), `return 1` sits inside the `try` block (no
+state-clear store, with the reference `fwait`), and both catches log
+unconditionally (the reference has no `g_log` null check). Locals are hoisted
+to the try scope and named so the C1XX name-hash buckets reproduce the exact
+frame (`rc` bucket 2 at `-0x20`, `islandMissing` 5 at `-0x24`, `i` 9 at
+`-0x28`, `pt` 11 at `-0x30`, `cell` 14 at `-0x34`, catch `e` at `-0x38`,
+throw temp at `-0x3c`, frame `0x34`). Added `GLOBAL` markers for
+`g_emptyDescription` (`0x10020758`) and `g_emptyMessage` (`0x1002075C`),
+resolving the remaining `push <OFFSET5>` operand. The row is now 100.00% with
+an empty diff and left the queue. Naming recheck: the canonical decorated
+symbol `?ProcessMessage@CMainMap@@UAEHKKK@Z` confirms
+`BOOL __thiscall CMainMap::ProcessMessage(DWORD, DWORD, DWORD)`, and the
+reference trace string `g_logProcessMessage` reads
+`"BOOL CMainMap::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)"`,
+confirming the parameter names `iMsg`/`wParam`/`lParam`; no reference string
+mentions the locals, so the semantic hash-aligned names are kept. Measured
+after a full rebuild: `.text 0x1918a bytes on both sides`; reccmp `--nolib`
+Accuracy **87.32%**, Progress **85.56%**, Implemented **97.99% (195 / 199)**;
+`datacmp` 728 variables, 0 issues; annotations lint clean.
+
 ## MAP_PATH::ResolveTemplate functional identity and matching closure (2026-12-24)
 
 REA IDA at `0x1000E4D0` (`0x1000E4D0..0x1000E650`, 384 bytes) confirms the

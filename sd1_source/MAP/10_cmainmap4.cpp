@@ -195,119 +195,112 @@ BOOL CMainMap::ProcessMessage(DWORD iMsg, DWORD wParam, DWORD lParam)
     try
     {
         POINT pt;
+        RECT rc;
+        int cell;
+        int i;
+        BOOL islandMissing;
         MapGetCursor(&pt);
-        if (iMsg == WM_LBUTTONDOWN)
+        switch (iMsg)
         {
-            m_suppressIslandMessage = 0;
-        }
-        else if (iMsg == WM_LBUTTONUP)
-        {
-            m_suppressIslandMessage = 0;
-            if (m_messageOpen == 0)
-            {
-                DWORD now = GetTickCount();
-                if (now - g_lastClickTick < 300)
-                    m_pendingSectorStart = 1;
-                else
-                    m_pendingSectorStart = 0;
-                g_lastClickTick = GetTickCount();
-                m_editDesc->SetText(g_emptyDescription);
-                RECT rc = m_mapRect;
-                OffsetRect(&rc, (int)m_mapPosX, (int)m_mapPosY);
-                if (PtInRect(&rc, pt))
-                {
-                    m_targetX = (float)pt.x + m_mapShiftX - m_mapPosX;
-                    m_targetY = (float)pt.y + m_mapShiftY - m_mapPosY;
-                    int row = (int)(m_targetY * g_negCellGridScale);
-                    int col = (int)(m_targetX * g_cellGridScale);
-                    int cell = col - row * 20;
-                    m_currentIsland = -1;
-                    bool notFound = true;
-                    for (int visibleIndex = 0; visibleIndex < m_visibleIslandCount; ++visibleIndex)
-                    {
-                        int islandIndex = m_visibleIslands[visibleIndex];
-                        if (m_islands[islandIndex].mapCell == cell && m_islands[islandIndex].active != 0)
-                        {
-                            Sail2Island(visibleIndex);
-                            notFound = false;
-                            break;
-                        }
-                    }
-                    m_targetX = (float)pt.x + m_mapShiftX - m_mapPosX;
-                    m_targetY = (float)pt.y + m_mapShiftY - m_mapPosY;
-                    if (notFound)
-                        DrawIslands();
-                    if (g_pendingIslandOpen == 0)
-                        GoGoGo();
-                }
-            }
-        }
-        else if (iMsg == WM_KEYDOWN)
-        {
-            if (wParam == VK_RETURN || wParam == VK_SPACE)
-            {
-                if (m_messageOpen != 0)
-                {
-                    CControl *control;
-                    control = static_cast<CControl *>(m_buttons[4].widget);
-                    control->m_result = 1;
-                    control->Update();
-                    control = static_cast<CControl *>(m_buttons[5].widget);
-                    control->m_result = 1;
-                    control->Update();
-                    control = static_cast<CControl *>(m_buttons[11].widget);
-                    control->m_result = 1;
-                    control->Update();
-                    control = static_cast<CControl *>(m_buttons[8].widget);
-                    control->m_result = 1;
-                    control->Update();
-                }
-            }
-            else if (wParam == VK_ESCAPE)
-            {
+            case WM_LBUTTONUP:
+                m_suppressIslandMessage = 0;
                 if (m_messageOpen == 0)
                 {
-                    PressExit();
-                }
-                else
-                {
-                    if (m_currentAnchor >= 0 && m_messageType == 7)
+                    if (GetTickCount() - g_lastClickTick < 300)
+                        m_pendingSectorStart = 1;
+                    else
+                        m_pendingSectorStart = 0;
+                    g_lastClickTick = GetTickCount();
+                    m_editDesc->SetText(g_emptyDescription);
+                    rc = m_mapRect;
+                    OffsetRect(&rc, (int)m_mapPosX, (int)m_mapPosY);
+                    if (PtInRect(&rc, pt))
                     {
-                        SetMessages(0, 0, 0);
-                        m_currentAnchor = -1;
-                        DrawAnchors();
+                        m_targetX = (float)pt.x + m_mapShiftX - m_mapPosX;
+                        m_targetY = (float)pt.y + m_mapShiftY - m_mapPosY;
+                        cell = (int)(m_targetX * g_cellGridScale) - (int)(m_targetY * g_negCellGridScale) * 20;
+                        m_currentIsland = -1;
+                        islandMissing = TRUE;
+                        for (i = 0; i < m_visibleIslandCount; ++i)
+                        {
+                            if (m_islands[m_visibleIslands[i]].mapCell == cell
+                                && m_islands[m_visibleIslands[i]].active != 0)
+                            {
+                                Sail2Island(i);
+                                islandMissing = FALSE;
+                                break;
+                            }
+                        }
+                        m_targetX = (float)pt.x + m_mapShiftX - m_mapPosX;
+                        m_targetY = (float)pt.y + m_mapShiftY - m_mapPosY;
+                        if (islandMissing)
+                            DrawIslands();
+                        if (g_pendingIslandOpen == 0)
+                            GoGoGo();
                     }
-                    CControl *control;
-                    control = static_cast<CControl *>(m_buttons[6].widget);
-                    control->m_result = 1;
-                    control->Update();
-                    control = static_cast<CControl *>(m_buttons[12].widget);
-                    control->m_result = 1;
-                    control->Update();
-                    control = static_cast<CControl *>(m_buttons[7].widget);
-                    control->m_result = 1;
-                    control->Update();
                 }
-            }
+                break;
+
+            case WM_LBUTTONDOWN:
+                m_suppressIslandMessage = 0;
+                break;
+
+            case WM_KEYDOWN:
+                switch (wParam)
+                {
+                    case VK_RETURN:
+                    case VK_SPACE:
+                        if (m_messageOpen != 0)
+                        {
+                            static_cast<CControl *>(m_buttons[4].widget)->m_result = 1;
+                            static_cast<CControl *>(m_buttons[4].widget)->Update();
+                            static_cast<CControl *>(m_buttons[5].widget)->m_result = 1;
+                            static_cast<CControl *>(m_buttons[5].widget)->Update();
+                            static_cast<CControl *>(m_buttons[11].widget)->m_result = 1;
+                            static_cast<CControl *>(m_buttons[11].widget)->Update();
+                            static_cast<CControl *>(m_buttons[8].widget)->m_result = 1;
+                            static_cast<CControl *>(m_buttons[8].widget)->Update();
+                        }
+                        break;
+
+                    case VK_ESCAPE:
+                        if (m_messageOpen == 0)
+                        {
+                            PressExit();
+                        }
+                        else
+                        {
+                            if (m_currentAnchor >= 0 && m_messageType == 7)
+                            {
+                                SetMessages(0, 0, 0);
+                                m_currentAnchor = -1;
+                                DrawAnchors();
+                            }
+                            static_cast<CControl *>(m_buttons[6].widget)->m_result = 1;
+                            static_cast<CControl *>(m_buttons[6].widget)->Update();
+                            static_cast<CControl *>(m_buttons[12].widget)->m_result = 1;
+                            static_cast<CControl *>(m_buttons[12].widget)->Update();
+                            static_cast<CControl *>(m_buttons[7].widget)->m_result = 1;
+                            static_cast<CControl *>(m_buttons[7].widget)->Update();
+                        }
+                        break;
+                }
+                break;
         }
         m_map2d->ProcessEvent(&pt, (int)iMsg, (int)wParam, (int)lParam);
+        return 1;
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logProcessMessage);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logProcessMessage);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logProcessMessage);
+        g_log->AppendTrace(g_logProcessMessage);
         throw;
     }
-    return 1;
 }
 
 void CMainMap::DrawIslands()
