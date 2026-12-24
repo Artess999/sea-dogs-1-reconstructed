@@ -20,8 +20,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 86.12% / Progress 86.12%**
-  - **73 / 114 function rows at matching 1.0**; CLI prints 7 functions aligned (6.14%).
+  - **Accuracy 86.14% / Progress 86.14%**
+  - **74 / 114 function rows at matching 1.0**; CLI prints 7 functions aligned (6.14%).
 - `build_debug_vc6.py --target CORE`: `.text 0x14f5a` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -135,8 +135,12 @@
   the bodies small enough for `/Ob2` to inline into `RunAction` when they stay
   in `a_action.cpp`). `g_tokenDelimiters` is declared immediately after
   `g_argDesc` so the table-end compare resolves to `g_tokenDelimiters` on both
-  sides. The `0x10003c70` folded stub marker uses
-  `?Realize@Entity@@UAEJKJ@Z`, the ICF survivor our PDB has for that address.
+  sides. `g_cmdNames` carries a trailing null pointer (`[14]`, with the loop
+  still over 13 commands); its last element occupies the reference's zero
+  alignment word at `0x10019084`, so the table-end compare resolves to the
+  same `g_cmdNames` array offset on both sides. The `0x10003c70` folded stub
+  marker uses `?Realize@Entity@@UAEJKJ@Z`, the ICF survivor our PDB has for
+  that address.
 
 - `sd1_source/CORE/f_lcore.cpp` - `LCORE::LoadCharacterFiles` strips the
   four-character `.mtx` extension when copying `findData.cFileName` into
@@ -202,11 +206,9 @@ or handlers.
 | 0x10003b50 | `LCORE::~LCORE` | 98.78 | Full deallocation order and register/prologue match; only the final loading-texture sign check encodes `cmp eax,ebx` instead of the reference `test eax,eax` (VC6 constant-candidate promotion) |
 | 0x10008c00 | `LCORE::OpenDialogTerminal` | 98.73 | Two call-setup instructions (`mov edx,[ebx]` vtable load and `push NewFileName`) differ in order under `/Ow`-off scheduling; `/Ow` reproduces reference exactly but regresses HandlePlayerDeath (see section below) |
 
-`CORE_ACTION::FindArgDesc` is now 100.00%. `CORE_ACTION::FindCommand` is
-98.08%: the sole remaining line is `cmp esi, <end of g_cmdNames>` (reference
-raw `0x10019084` vs our raw table-end address; the four-byte alignment gap has
-no symbol on either side), while the token-scan loop matches instruction for
-instruction.
+The `0x10003580` find-loop immediate now resolves through the shared
+`g_cmdNames` entity offset, so both `CORE_ACTION::FindCommand` and
+`CORE_ACTION::FindArgDesc` are at 100.00%.
 
 Rows above 70% (e.g. `SetPause` 97.12,
 `LCORE::LoadSublevel` 91.00, `LCORE::LoadMain` 94.31,

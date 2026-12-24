@@ -392,7 +392,7 @@ extern char g_iniHashDelimiter2[4];
 extern char g_iniHashDelimiter3[4];
 extern char g_defaultIniValue[16];
 extern CORE_ARG_DESC g_argDesc[29];
-extern char *g_cmdNames[13];
+extern char *g_cmdNames[14];
 extern char *g_eventNames[27];
 extern char *g_monthNames[12];
 extern char g_tokenDelimiters[5];

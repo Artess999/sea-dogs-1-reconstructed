@@ -846,9 +846,13 @@ char g_argTypeDialogTerminal[2] = "l";
 char g_emptyProfileDefault[1];
 
 // ref 0x10019050
-char *g_cmdNames[13] = {g_commandClose,   g_commandAdd,        g_commandDelete, g_commandSetFor, g_commandComplete,
-                        g_commandDestroy, g_commandPlay,       g_commandLaunch, g_commandCheck,  g_commandAdvance,
-                        g_commandOpen,    g_commandMessageBox, g_commandSet};
+char *g_cmdNames[14] = {g_commandClose,    g_commandAdd,
+                        g_commandDelete,   g_commandSetFor,
+                        g_commandComplete, g_commandDestroy,
+                        g_commandPlay,     g_commandLaunch,
+                        g_commandCheck,    g_commandAdvance,
+                        g_commandOpen,     g_commandMessageBox,
+                        g_commandSet,      0};
 // ref 0x10019088
 CORE_ARG_DESC g_argDesc[29] = {
     {g_argPersonName, g_argPersonType},
