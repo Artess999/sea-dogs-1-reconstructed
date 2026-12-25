@@ -42,12 +42,12 @@ Results:
 
 | Check | Result |
 |---|---|
-| `build_debug_vc6.py` `.text` parity | `0x1560a bytes on both sides` |
-| reccmp Accuracy | **95.56%** |
-| reccmp Progress | **95.56%** |
+| `build_debug_vc6.py` `.text` parity | `0x155fa bytes on both sides` |
+| reccmp Accuracy | **95.77%** |
+| reccmp Progress | **95.77%** |
 | reccmp Implemented | **100.00% (196 / 196)** |
 | `function_count` | 196 (195 FUNCTION markers + automatically paired DLL entry point) |
-| perfect function rows | 169 of 196 |
+| perfect function rows | 170 of 196 |
 | vtables | 10/10, **100% match** (`IDF`, `RansackWindow`, `Entity`, `RansackEntity`, `RansackShipExchange`, `RansackTransfer`, `RansackControl`, `RansackButton`, `RansackTextPanel`, `RansackEditBox`) |
 | datacmp | **711 variables, 0 issues** |
 | verexp | empty (no export mismatches; `nolib ok`, `full ok`) |
@@ -224,7 +224,7 @@ documented as non-bodies below.
 
 All 196 reccmp rows are implemented and paired; `Implemented` is 196/196.
 The remaining Accuracy gap is instruction-level codegen in function bodies.
-169 rows are exact 100.00%; the remaining 27 rows below 100% raw matching are
+170 rows are exact 100.00%; the remaining 26 rows below 100% raw matching are
 listed below (sorted worst first; `RansackEntity::ProcessMessage(unsigned char *)`,
 `RansackParseFormat`, `RansackTransferShopDescNotify`, `RansackPath::GetRectKey`
 and `RANSACK_UI_MANAGER::UiDispatch` are effective 100.00%*).
@@ -274,9 +274,6 @@ slots. Largest remaining causes:
   only the VC6 register-coloring residue (reference keeps `this` in `ebx` and
   spills `next`/`segment`; our build spills `this` and keeps `next` in `ebx`).
   `ResolveTemplate` still differs around the local 4 KiB buffers.
-- `RANSACK_FLEET_OVERLAY::AddShip` 58.91%: pointer-loop variants were tested and
-  reverted (they scored lower); the current indexed loop keeps the reference
-  behavior but the compiler hoists the first array element.
 - `RansackTransfer::UpdateRow` 92.09%: row update and text measure/blit calls
   present with the reference 0x38 frame; the first rect setup has a VC6 /Og
   register-allocation/schedule residue (see the final section).
@@ -301,7 +298,7 @@ slots. Largest remaining causes:
   residue.
 
 <details>
-<summary>All 27 rows below 100% matching (current report)</summary>
+<summary>All 26 rows below 100% matching (current report)</summary>
 
 | Matching | Address | Function |
 |---:|---|---|
@@ -320,7 +317,6 @@ slots. Largest remaining causes:
 | 52.76% | 0x100097d0 | RansackTransfer::RenderList |
 | 56.45% | 0x1000c9b0 | Ransack2D::AttachEditBoxButtons |
 | 58.06% | 0x1000bc00 | RansackPath::ResolveTemplate |
-| 58.91% | 0x100021c0 | RANSACK_FLEET_OVERLAY::AddShip |
 | 82.85% | 0x1000bdb0 | RansackPath::ResolveApp |
 | 92.09% | 0x10009610 | RansackTransfer::UpdateRow |
 | 99.50% | 0x100049e0 | RansackCreateTextBox |
@@ -2256,4 +2252,40 @@ Accuracy **95.56%**, Progress **95.56%**, Implemented **196 / 196**, perfect
 function rows **169 / 196**, datacmp 711 variables / 0 issues, vtables 10/10
 100%, `verexp` empty; `method_queue.py refresh` leaves the row below 100% and
 it is marked `done` in the method queue.
+
+## RANSACK_FLEET_OVERLAY::AddShip functional identity and matching closure (2026-12-25)
+
+REA IDA at `0x100021C0` (177 bytes) and the reconstructed source are
+functionally identical: reject a null ship with `3`; scan `m_ships[0..6]`
+until the first empty slot, returning `2` when all slots are occupied; load
+the ship's old fleet, store the ship in the free slot, and when the old fleet
+exists scan its `m_ships[0..6]` for the ship, shift the following entries down
+by one slot, clear slot 6, then set `ship->m_fleet = m_leader` and return `0`.
+The row is now **100.00%** (was 58.91%).
+
+The reference loop shapes are:
+
+- the first scan is an unconditional `while (true)` loop with an early
+  `if (!m_ships[slot - 1]) break;` and the overflow return after the increment;
+- the old-fleet scan is a counted `while (oldSlot < 8)` loop whose match branch
+  performs the shift/clear and `break`s. Moving the shift and clear into the
+  match branch (instead of a post-loop `if (oldSlot < 8)`) lets VC6 shrink-wrap
+  `push edi` into the found block, place the tail assignment in `ecx` on both
+  return paths, and reproduce the reference `jl` scan latch with the exact
+  instruction stream.
+
+Naming recheck: the canonical decorated symbol
+`?AddShip@RANSACK_FLEET_OVERLAY@@QAEHPAX@Z` confirms
+`int __thiscall RANSACK_FLEET_OVERLAY::AddShip(void *)`. No reference RANSACK
+DLL ASCII or UTF-16 string contains `AddShip`, `RANSACK_FLEET_OVERLAY`,
+`shipPtr`, `oldFleet`, `oldSlot` or `m_ships`; the semantic names are retained.
+
+Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` and
+`build_debug_vc6.py --target RANSACK --skip-build` report
+`.text 0x155fa bytes on both sides`; reccmp reports
+`RANSACK_FLEET_OVERLAY::AddShip (0x100021c0) is 100.00% similar to the
+original`, Accuracy **95.77%**, Progress **95.77%**, Implemented **196 / 196**,
+perfect function rows **170 / 196**, datacmp 711 variables / 0 issues, vtables
+10/10 100%, `verexp` empty; `method_queue.py refresh` drops the row from the
+queue.
 

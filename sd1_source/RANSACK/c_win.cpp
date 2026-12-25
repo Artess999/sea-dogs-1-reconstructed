@@ -337,9 +337,12 @@ int RANSACK_FLEET_OVERLAY::AddShip(void *shipPtr)
         return 3;
     RANSACK_FLEET_SHIP_OVERLAY *ship = reinterpret_cast<RANSACK_FLEET_SHIP_OVERLAY *>(shipPtr);
     int slot = 1;
-    for (int i = 0; m_ships[i]; ++i)
+    while (true)
     {
-        if (++slot >= 8)
+        if (!m_ships[slot - 1])
+            break;
+        ++slot;
+        if (slot >= 8)
             return 2;
     }
     RANSACK_FLEET_OVERLAY *oldFleet = ship->m_fleet;
@@ -347,25 +350,20 @@ int RANSACK_FLEET_OVERLAY::AddShip(void *shipPtr)
     if (oldFleet)
     {
         int oldSlot = 1;
-        for (int j = 0; oldFleet->m_ships[j] != ship; ++j)
+        while (oldSlot < 8)
         {
-            if (++oldSlot >= 8)
+            if (oldFleet->m_ships[oldSlot - 1] == ship)
             {
-                ship->m_fleet = m_leader;
-                return 0;
+                if (oldSlot < 7)
+                {
+                    for (int k = oldSlot; k < 7; ++k)
+                        oldFleet->m_ships[k - 1] = oldFleet->m_ships[k];
+                }
+                oldFleet->m_ships[6] = 0;
+                break;
             }
+            ++oldSlot;
         }
-        if (oldSlot < 7)
-        {
-            RANSACK_FLEET_SHIP_OVERLAY **dst = &oldFleet->m_ships[oldSlot - 1];
-            int count = 7 - oldSlot;
-            do
-            {
-                dst[0] = dst[1];
-                ++dst;
-            } while (--count);
-        }
-        oldFleet->m_ships[6] = 0;
     }
     ship->m_fleet = m_leader;
     return 0;
