@@ -7,8 +7,8 @@
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 94.90% / Progress 94.90%**, Implemented **100.00% (50/50)**.
-- 40 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
+- reccmp (nolib): **Accuracy 95.80% / Progress 95.80%**, Implemented **100.00% (50/50)**.
+- 41 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
 - `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa452 bytes on both sides`.
 - datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
@@ -264,6 +264,18 @@ Tried and reverted (did not improve instruction match):
   `IsLinkOne` extra local 38.96 vs 55.26.
 - Earlier: GetString do-while 77.36, Realize generated locals 73.63,
   SelectLink local api 79.84.
+
+## IsLinkOne pass
+
+- Rewrote the scan to the reference `while (pos < (int)m_fileSize - 1)` loop with
+  the inline comma-count check and an early `return rawData[pos + 1] == '1'`.
+  Keeping `m_fileSize - 1` as an inline expression instead of a local makes VC6
+  hold `rawData` in EDX and compute the unsigned bound through `ECX`/`LEA ESI`,
+  which in turn forces the byte temporaries into BL and yields the reference
+  body byte-for-byte; 55.26 -> 100.00 (overall Accuracy 94.90 -> 95.80).
+- Definition lives in `sd1_source/DIALOG_TERMINAL/f_link.cpp` (a separate TU) so
+  `/Ob2` does not inline it into `SelectRecord` and drop the standalone symbol;
+  `SelectRecord` remains at its prior 47.34%.
 
 ## Data / catalogue notes
 

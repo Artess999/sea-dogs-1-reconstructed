@@ -177,35 +177,6 @@ int DT_TEXT::SelectRecord(char *name)
     return 1;
 }
 
-int DT_TEXT::IsLinkOne(int pos)
-{
-    char *rawData = m_rawData;
-    char tagChar = rawData[pos];
-    if (tagChar == '<' && rawData[pos + 1] == 'L')
-    {
-        int scanLimit = (int)m_fileSize - 1;
-        int commaCount = 0;
-        if (pos < scanLimit)
-        {
-            while (1)
-            {
-                char currentChar = rawData[pos];
-                if (currentChar == ',')
-                    ++commaCount;
-                if (commaCount == 2)
-                    break;
-                if (currentChar == '>')
-                    return 0;
-                if (++pos >= scanLimit)
-                    return 0;
-            }
-            tagChar = rawData[pos + 1];
-            return tagChar == '1';
-        }
-    }
-    return 0;
-}
-
 int DT_TEXT::FindTag(int start, char tag, char **out)
 {
     int tagFound = 0;
