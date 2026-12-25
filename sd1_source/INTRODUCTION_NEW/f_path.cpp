@@ -133,7 +133,7 @@ void INTRO_PATH::ResolveIni(char *source)
     }
 }
 
-const char *INTRO_PATH::ResolveAt(const char *app, char *source)
+void INTRO_PATH::ResolveAt(const char *app, char *source)
 {
     char ReturnedString[1024];
     char expandedText[1024];
@@ -211,7 +211,6 @@ const char *INTRO_PATH::ResolveAt(const char *app, char *source)
         result = (const char *)(strlen(Destination) + 1);
         memcpy(source, Destination, (size_t)result);
     }
-    return result;
 }
 
 char *INTRO_PATH::GetString(const char *app, const char *key)

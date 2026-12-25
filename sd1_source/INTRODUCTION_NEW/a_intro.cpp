@@ -352,26 +352,21 @@ void INTRODUCTION::LoadRecord(const char *name)
 
                 RECT lineRect = m_rectB;
                 lineRect.right = m_textX + lineRect.right;
-                lineRect.bottom = m_textY + m_textBox->m_lineHeight;
+                lineRect.bottom = m_textBox->m_lineHeight + m_textY;
 
                 char lineText[1024];
-                int lineCount = m_textBox->m_lineCount;
-                if (lineCount > 0)
+                float left = (float)m_rectB.left;
+                float right = (float)m_rectB.right;
+                for (int i = 0; i < m_textBox->m_lineCount; ++i)
                 {
-                    float centerX = (float)(((double)m_rectB.left + (double)m_rectB.right) * 0.5);
-                    for (int i = 0; i < lineCount; ++i)
-                    {
-                        const char *src = m_textBox->m_lines[i].start;
-                        int count = m_textBox->m_lines[i].count;
-                        strncpy(lineText, src, count);
-                        lineText[count] = 0;
-                        m_lineIds[i] = (int)CreateManagedSurface(&lineRect);
-                        IntroDrawText(m_font, m_textBox->m_fontName, m_textBox->m_fontSize, m_lineIds[i],
-                                      (int)((double)m_textX + centerX), m_textY, 1, 0, 0x80808, g_strFormatStr,
-                                      lineText);
-                        IntroDrawText(m_font, m_textBox->m_fontName, m_textBox->m_fontSize, m_lineIds[i], (int)centerX,
-                                      0, 1, 0, m_textBox->m_color, g_strFormatStr_2, lineText);
-                    }
+                    float centerX = (left + right) * 0.5f;
+                    strncpy(lineText, m_textBox->m_lines[i].start, m_textBox->m_lines[i].count);
+                    lineText[m_textBox->m_lines[i].count] = 0;
+                    m_lineIds[i] = (int)CreateManagedSurface(&lineRect);
+                    IntroDrawText(m_font, m_textBox->m_fontName, m_textBox->m_fontSize, m_lineIds[i],
+                                  (int)(m_textX + centerX), m_textY, 1, 0, 0x80808, g_strFormatStr, lineText);
+                    IntroDrawText(m_font, m_textBox->m_fontName, m_textBox->m_fontSize, m_lineIds[i], (int)centerX, 0,
+                                  1, 0, m_textBox->m_color, g_strFormatStr_2, lineText);
                 }
                 idf.Close();
             }

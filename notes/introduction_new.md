@@ -80,7 +80,7 @@ Key layout facts verified against `ref`:
 - `SetEnabled` is `void` (decorated `UAEXK`), matching the reference non-return
   body; `ResolveIni` is `void` (canonical sibling form; the reference leaves
   `strlen(destination)+1` in eax after the inlined `strcpy`), and `ResolveAt`
-  returns `const char *`.
+  is `void` (canonical declaration shared with `INTRODUCTION`).
 - `INTRO_ELEMENT` has a trivial inline destructor so `INTRO_TEXTBOX::~` emits
   only the reference `mov [ecx], INTRO_ELEMENT::vftable; ret` body (called by
   `CreateText` when `Setup` fails). Empty `Update`/`OnNotify` fold to the
@@ -108,11 +108,18 @@ Key layout facts verified against `ref`:
   `0x202` (state -1, elapsed 0, `v46(0x22,0,2,0)`, `v77(2,0)`); `0x20A`
   computes `m_scroll += delta * 0.0083333338 * lineHeight * -0.5` using
   `SHIWORD(b)` and sets `m_scrollDelay = 3000.0f`.
-- `LoadRecord`: nested early-exit-free flow (IDF destructor at one tail),
-  copies `m_rectB` to the temporary rect before adding `m_textX`/`m_textY` to
-  right/bottom, computes `v18 = (left+right)/2` only when `lineCount > 0`,
-  uses line `i` `start/count`, and calls `IntroDrawText` twice per line with
-  the reference flag/colour/format arguments.
+- `INTRODUCTION::LoadRecord` `0x10001fd0` is exact (100.00%): the `m_rectB`
+  left/right casts live in `float left`/`float right` locals before the loop
+  while `centerX = (left + right) * 0.5f` stays inside the loop body; VC6
+  hoists the loop-invariant `fadd`/`fmul`/`fstp`/`__ftol` into the preheader
+  after the loop guard while keeping the two `fild` conversions before it
+  (producing the non-popping `fadd st(1)` with `fstp st(0)` cleanup on both
+  paths). `lineRect.bottom` uses the reference
+  `m_textBox->m_lineHeight + m_textY` order; direct `m_textBox->m_lines[i]`
+  accesses keep the count reload after `strncpy`, and the loop condition reads
+  `m_textBox->m_lineCount` directly. The catalogue library symbol at
+  `0x10006810` is named `__chkstk` (our PDB symbol) instead of
+  `__alloca_probe` so the prologue call matches.
 - `INTRO_TEXTBOX::SetText`: null guard, `m_relayout = 1`, length clamped to
   4095, zero/`strncpy`/terminate `m_text`, clears `m_topLine` then `m_cursor`
   (does not touch `m_redraw`), and calls virtual `Update` when `m_enabled`.
@@ -181,7 +188,7 @@ Key layout facts verified against `ref`:
 - `ResolveIni`/`ResolveAt`: include path (`sub_10004E20` = `FindMarker`),
   literal key extraction at `g_hashA/B/C` / `g_atA/B/C`, INI lookup through
   `GetPrivateProfileStringA(..., m_ini)`, recursive `$` language substitution
-  in `ResolveAt`, and return value `strlen(destination)+1` after the inlined
+  in `ResolveAt`, and copy length `strlen(destination)+1` after the inlined
   copy.
 
 ## Second pass cleanup (style review)
@@ -249,7 +256,7 @@ instruction/register/stack placement. The 8 non-exact rows:
   constant materialization; call order/arguments match the reference.
 - `ClipRects` 48.85% - x87 floating spill order and register assignment differ;
   scale/clamp logic matches.
-- `ResolveAt` 56.57%, `ResolveIni` 91.76% - `ResolveIni` now uses the
+- `ResolveAt` 58.90%, `ResolveIni` 91.76% - `ResolveIni` uses the
   canonical `void` signature and inlined token extraction/`strcpy` tail; its
   remaining diff is C2 register/scheduling tie-breaks (source-load
   scheduling, IAT target hoist into EBX vs direct call, len-guard copy EAX vs
@@ -264,8 +271,6 @@ instruction/register/stack placement. The 8 non-exact rows:
   instead of spilling it), and removing `/Og` drops to 34.50%, confirming the
   four remaining differences are C2 register-allocation/scheduler tie-breaks
   rather than missing logic.
-- `LoadRecord` 58.63% - local IDF/RECT slot layout shifted by 4 bytes from an
-  extra compiled temp, register roles and FP cast order differ.
 - `LoadConfig` **88.50%** - the four `m_rectA` edges now multiply the
   `m_size` int in single precision in reference evaluation order
   (`left`, `right`, `top`, `bottom`), removing the 8-byte double temporary
