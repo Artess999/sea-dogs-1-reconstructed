@@ -26,7 +26,7 @@ Second pass (2026-12-19) focused on the low source-shape rows:
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.90%**, Progress **97.90%**, Implemented **100.00% (70 / 70)** |
+| `reccmp --nolib` | Accuracy **98.14%**, Progress **98.14%**, Implemented **100.00% (70 / 70)** |
 | exact rows | **63 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 7 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **212 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -222,9 +222,20 @@ recompiled PDB) (with the existing
 
 Current open rows (7), `Accuracy` per row:
 
-1. `CANNON::Fire` **40.20** - frame/local layout and inline
-   `BearingRaw`/`NormalizeAngle` spill slots; every branch, event, filter
-   list and state store matches.
+1. `CANNON::Fire` **56.71** - recovered the shared file-local inline
+   `NormalizeAngleF`/`BearingRaw` source shapes (the latter matching
+   `d_actions.cpp` including the final `- pi`), corrected the target/fort
+   `GetBortFromAngleForShip` calls, moved `bort`/`buffer` to function scope,
+   shared the try-scope target/shooter/loop locals with hash-bucket-aligned
+   names, direct `m_targets`/`m_fortShots`/filter-list accesses, vector-shot
+   aim copy, and removed the spurious record/filter/fraction locals and
+   extra pi subtraction.  Instruction count remains 1213 vs 1297 because the
+   reference frame `0x3f8` has 44 unaccessed slots (0x144..0x180,
+   0x198..0x1bc, etc.) and extra one-store locals from the original source;
+   our clean source frame is `0x368`.  Remaining residue is that frame/local
+   hash layout plus inline spill/register tie-breaks (e.g. the conditional
+   knippels lift without a named local); every branch, event, filter list
+   and state store matches.
 2. `CANNON::isEnemy` **67.42** - recovered with file-local inline
    `GetShipNation`/`GetShipFlagId` helpers (the 12 inlined field-load temps
    `-0x44..-0x70`), top-level `try` locals ordered to the reference VC6
