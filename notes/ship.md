@@ -15,7 +15,7 @@ placeholder comments, no simplified paths).
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **94.88%**, Progress **94.88%**, Implemented **100.00% (59 / 59)** |
-| exact/inspected rows | 46 function rows raw 100% + all 5 vtable rows raw 100% (51 rows total); `CreateEntity` (0x100038e0) and the split-out out-of-line `SHIP::SHIP` constructor (0x10003900) both raw 100%; exact rows include the folded Entity/SHIP_BASE stubs, controls lookup, CVECTOR::Set/LengthSq, SHIP_IDF lifecycle/load record/Open and scalar deleting destructor, VecDivide, `SHIP::Init`, `SHIP::f2`, `SHIP::IsMode`, PLAYER::UpdateExperienceFor, PLAYER::ApplyDamage, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
+| exact/inspected rows | 47 function rows raw 100% + all 5 vtable rows raw 100% (52 rows total); `CreateEntity` (0x100038e0) and the split-out out-of-line `SHIP::SHIP` constructor (0x10003900) both raw 100%; exact rows include the folded Entity/SHIP_BASE stubs, controls lookup, CVECTOR::Set/LengthSq, SHIP_IDF lifecycle/load record/Open and scalar deleting destructor, VecDivide, `SHIP::Init`, `SHIP::f2`, `SHIP::IsMode`, `SHIP::CriticalHit`, PLAYER::UpdateExperienceFor, PLAYER::ApplyDamage, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
 | `reccmp-datacmp --all --verbose` | **174 variables, 0 issues** (all module strings, mutable globals, the three INI `g_iniHashDelimiter` arrays, BSS buffers and `flt_1001E844[16]`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `SHIP_BASE` `0x1001b0e0`, `Entity` `0x1001b10c`, `SHIP_IDF` `0x1001b21c`, `SHIP` `0x1001b338`, `SHIP_MID` `0x1001b378` |
@@ -227,7 +227,8 @@ Reverse-engineered layout:
   single shared `return 1` after the break-based dispatch); `CriticalHit`
   closes at **100.00%** with a `bool`
   return (reference callers test `al`), `SHIP_ENTITY::m_min`/`m_max` typed as
-  `CVECTOR`, the reference chained `CVECTOR(float)` zeroing order, and the
+  `CVECTOR`, the reference reverse-slot `CVECTOR(float)` zeroing order via the
+  file-local `SHIP_VECTOR_FROM_FLOAT_REVERSED` temporary, and the
   reference local-slot order (`multiplier`, `tgt` declared before the entry
   loop); `LoadDef` second switch array slots and record/value shape `88.34%`, `UpdateSails` branch/texture/loop shape `99.61%`; `WaveMotion` closes to raw/effective 100.00% after reconstructing the `CVECTOR m_box` length via `~m_box`, the `CVECTOR` torque local and the reference local declaration/symbol-hash layout (the latter also matching the 0x78 frame and every stack slot).
 - `annotations/SHIP.cpp` folded markers were remapped to the final PDB
