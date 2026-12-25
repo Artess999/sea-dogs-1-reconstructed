@@ -628,30 +628,30 @@ BOOL CMainMap::isEnemy(long nation1, long nation2)
 
 BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long near_island, long *nation)
 {
-    int nations[5];
     int patterns[5];
-    int layers[5];
+    long localPattern;
+    int layerCount;
     try
     {
-        int layerCount = 0;
         int layerIndex;
+        int matchCount = 0;
+        int layers[5];
+        int nations[5];
+        layerCount = 0;
         for (layerIndex = 0; layerIndex < 5; ++layerIndex)
         {
-            int layerPattern = (layerIndex < 4) ? m_patterns[layerIndex][x][y] : m_layer[x * 15 + y];
-            if (layerPattern != 0)
+            if (m_patterns[layerIndex][x][y] != 0)
                 ++layerCount;
         }
         if (layerCount <= 1)
             return 0;
-        int matchCount = 0;
         for (layerIndex = 0; layerIndex < 5; ++layerIndex)
         {
-            long patternValue = (layerIndex < 4) ? m_patterns[layerIndex][x][y] : m_layer[x * 15 + y];
-            if (patternValue != 0 && patternValue != exist_layer)
+            if (m_patterns[layerIndex][x][y] != 0 && m_patterns[layerIndex][x][y] != exist_layer)
             {
+                long otherNation;
                 long existNation = GetNationFromLayer(exist_layer, x, y, near_island, 0);
-                long localPattern = 0;
-                long otherNation = GetNationFromLayer(layerIndex, x, y, near_island, &localPattern);
+                otherNation = GetNationFromLayer(layerIndex, x, y, near_island, &localPattern);
                 if (isEnemy(existNation, otherNation))
                 {
                     nations[matchCount] = (int)otherNation;
@@ -663,14 +663,11 @@ BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long 
         }
         if (matchCount > 0)
         {
-            int eventRoll = rand() % 300;
-            if (eventRoll > 0xDC)
+            if (rand() % 300 > 0xDC)
             {
                 int pickedIndex = rand() % matchCount;
                 m_eventType = 9;
                 ProcessPattern(1, nations[pickedIndex], patterns[pickedIndex]);
-                if (nation)
-                    *nation = nations[pickedIndex];
                 return 1;
             }
         }

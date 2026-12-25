@@ -212,7 +212,7 @@ void CMainMap::UpdateIslandsLayer()
                         continue;
                     int pattern = (m_islands[i].nation < 0) ? 0 : m_patternIsland[r - row + halfH][c - col + halfW];
                     if (pattern != 0)
-                        m_layer[r + c * 15] = pattern;
+                        m_patterns[4][c][r] = pattern;
                 }
             }
         }

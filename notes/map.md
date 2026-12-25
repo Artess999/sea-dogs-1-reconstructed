@@ -1,5 +1,39 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::GetWar functional identity and matching closure (2026-12-25)
+
+REA IDA at `0x10005480` (`0x10005480..0x10005634`, 436 bytes including EH
+funclets) confirms the complete body: scan the five pattern layers at
+`m_patterns[layer][x][y]`, count non-zero layers, return 0 when at most one is
+set, then for each non-zero layer different from `exist_layer` resolve both
+nations with `GetNationFromLayer`, collect `isEnemy` matches, and roll
+`rand() % 300 > 0xDC` to set `m_eventType = 9`, call
+`ProcessPattern(1, nations[pickedIndex], patterns[pickedIndex])` and return 1.
+The reference does not write `*nation` and does not use `first_nation`; the
+extra out-param store in our source was removed.
+
+Source-shape fixes: the original data is five contiguous pattern layers,
+`int m_patterns[5][20][15]` (the old `m_layer[300]` was the fifth layer), so
+the struct now exposes that array directly and `UpdateIslandsLayer` /
+`MapSailAndEvent` index it as `m_patterns[4][c][r]` / `m_patterns[layer][x][z]`.
+`GetWar` indexes `m_patterns[layerIndex][x][y]` directly (no `layerIndex < 4`
+ternary), leaves `localPattern` uninitialized, computes `rand() % 300` inline,
+and relies on the `/Od` frame's name-hash bucket ordering: `patterns` (0),
+`localPattern` (3), `layerCount` (14) in function scope with `layerCount = 0`
+assigned inside the `try`; `layerIndex` (1), `matchCount` (9), `layers` (11),
+`nations` (13) in the `try` scope; `otherNation` (6), `existNation` (9) in the
+condition block; `pickedIndex` (13) in the inner block. This reproduces the
+exact `-0x68..-0x10` frame and an empty diff. Naming recheck: the canonical
+symbol `?GetWar@CMainMap@@QAEHJJJJJPAJ@Z` and trace string
+`"BOOL CMainMap::GetWar(long exist_layer, long x, long y, long first_nation, long near_island, long *nation)"`
+confirm the signature; `first_nation` and `nation` are intentionally unused in
+the body, and local names are not present in reference strings, so the semantic
+names are kept. The row is now 100.00% with an empty diff and left the queue.
+Measured after a full rebuild: `.text 0x1909a bytes on both sides`; reccmp
+`--nolib` Accuracy **88.83%**, Progress **88.83%**, Implemented
+**100.00% (199 / 199)**; `datacmp` 731 variables, 0 issues; analysis parity
+clean.
+
 ## MapCreateTextBox functional identity and matching closure (2026-12-24)
 
 REA IDA at `0x1000B700` (`0x1000B700..0x1000B930`, 563 bytes) confirms the

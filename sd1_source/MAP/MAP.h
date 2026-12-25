@@ -631,8 +631,7 @@ public:
     char m_repairText[6][0x100];
     int m_patternWidth;
     int m_patternHeight;
-    int m_patterns[4][20][15];
-    int m_layer[300];
+    int m_patterns[5][20][15];
     int m_patternIsland[32][32];
     MAP_PATTERN_INFO m_patternInfo[64];
     int m_patternCount2;

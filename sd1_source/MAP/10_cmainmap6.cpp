@@ -117,9 +117,7 @@ void CMainMap::Start()
 
 static int MapPatternAt(CMainMap *map, int layer, int x, int z)
 {
-    if (layer < 4)
-        return map->m_patterns[layer][x][z];
-    return map->m_layer[x * 15 + z];
+    return map->m_patterns[layer][x][z];
 }
 
 void CMainMap::MapSailAndEvent(DWORD DeltaTime, float x, float z)
