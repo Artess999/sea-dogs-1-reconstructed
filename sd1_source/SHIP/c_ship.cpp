@@ -1012,46 +1012,43 @@ int SHIP::UpdateSails()
 
     const char *flagTextureName = g_strCheckerTextureFile_0;
     idfOpened = m_idf.Open(g_strWorldsNationsIdf_0);
-    PLAYER *player = m_player;
-    if (player && idfOpened)
-        flagTextureName = m_idf.GetField(player->m_profile.m_nation, g_strFieldFlag_1);
+    if (m_player && idfOpened)
+    {
+        int flagNation = m_player->m_profile.m_nation;
+        flagTextureName = m_idf.GetField(flagNation, g_strFieldFlag_1);
+    }
 
     flagTexture = (word)m_renderService->LoadTextureResource((dword)flagTextureName);
 
-    int result = m_entryCount;
-    if (result > 0)
+    for (entryIndex = 0; entryIndex < m_entryCount; ++entryIndex)
     {
-        entryIndex = 0;
-        do
+        if (m_entries[entryIndex].m_type == 204)
         {
-            SHIP_ENTRY *entry = &m_entries[entryIndex];
-            if (entry->m_type == 204)
+            m_api->Send_Message(13, m_entries[entryIndex].m_entityId, 0, g_strCommandBw_0, 75, (dword)flagTexture);
+        }
+        if (m_entries[entryIndex].m_type == 202 && idfOpened)
+        {
+            const char *sailBase;
+            int nation;
+            if (m_entries[entryIndex].m_subtype == 6 && m_player && m_player->m_profile.m_rankNum > 4)
             {
-                m_api->Send_Message(13, entry->m_entityId, 0, g_strCommandBw_0, 75, (dword)flagTexture);
+                nation = m_player->m_profile.m_nation;
+                sailBase = m_idf.GetField(nation, g_strFieldEmbSail_0);
             }
-            if (entry->m_type == 202 && idfOpened)
+            else
             {
-                const char *sailBase;
-                if (entry->m_subtype == 6 && m_player && m_player->m_profile.m_rankNum > 4)
-                {
-                    sailBase = m_idf.GetField(m_player->m_profile.m_nation, g_strFieldEmbSail_0);
-                }
-                else
-                {
-                    sailBase = m_idf.GetField(m_player->m_profile.m_nation, g_strFieldSail_1);
-                }
-                sprintf(pathBuffer, g_strSailDirkTextureFormat_0, sailBase);
-                int textureA = (int)m_renderService->LoadTextureResource((dword)pathBuffer);
-                sprintf(pathBuffer, g_strSailTextureFormat_0, sailBase);
-                int textureB = (int)m_renderService->LoadTextureResource((dword)pathBuffer);
-                m_api->Send_Message(21, entry->m_entityId, 0, g_strFormatLong3, 0x2000, (dword)textureB,
-                                    (dword)textureA);
+                nation = m_player->m_profile.m_nation;
+                sailBase = m_idf.GetField(nation, g_strFieldSail_1);
             }
-            result = entryIndex + 1;
-            ++entryIndex;
-        } while (entryIndex < m_entryCount);
+            sprintf(pathBuffer, g_strSailDirkTextureFormat_0, sailBase);
+            int textureA = (int)m_renderService->LoadTextureResource((dword)pathBuffer);
+            sprintf(pathBuffer, g_strSailTextureFormat_0, sailBase);
+            int textureB = (int)m_renderService->LoadTextureResource((dword)pathBuffer);
+            m_api->Send_Message(21, m_entries[entryIndex].m_entityId, 0, g_strFormatLong3, 0x2000, (dword)textureB,
+                                (dword)textureA);
+        }
     }
-    return result;
+    return m_entryCount;
 }
 
 // ---------------------------------------------------------------------------

@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (reccmp closure not reached yet). All **58/58** reccmp
 function rows are implemented/matched at row level (`Implemented 100.00%`);
-reccmp `--nolib` Accuracy/Progress is **84.49%**; `datacmp` **171 variables /
+reccmp `--nolib` Accuracy/Progress is **85.23%**; `datacmp` **171 variables /
 0 issues**; empty `verexp`; all
 **5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
 The target remains IN PROGRESS until reccmp closure. The rows below 100% are
@@ -14,7 +14,7 @@ placeholder comments, no simplified paths).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **84.49%**, Progress **84.49%**, Implemented **100.00% (58 / 58)** |
+| `reccmp --nolib` | Accuracy **85.23%**, Progress **85.23%**, Implemented **100.00% (58 / 58)** |
 | exact/inspected rows | 40 function rows raw 100% + all 5 vtable rows raw 100% (45 rows total); `SHIP::Sink` is effective 100% (raw 98.42%); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record/Open, VecDivide, SHIP::Execute, SHIP::f4, `SHIP::IsMode`, PLAYER::UpdateExperienceFor, PLAYER::ApplyDamage, `SHIP::CriticalHit`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
 | `reccmp-datacmp --all --verbose` | **171 variables, 0 issues** (all module strings, mutable globals, BSS buffers and `flt_1001E844[16]`) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -208,7 +208,7 @@ Reverse-engineered layout:
   `CVECTOR`, the reference chained `CVECTOR(float)` zeroing order, and the
   reference local-slot order (`multiplier`, `tgt` declared before the entry
   loop); `LoadDef` second switch case order `55.24%`, `WaveMotion` local
-  declaration shape `52.77%`, `UpdateSails` loop/local order `56.59%`.
+  declaration shape `52.77%`, `UpdateSails` branch/texture/loop shape `99.61%`.
 - `annotations/SHIP.cpp` folded markers were remapped to the final PDB
   symbol names above, restoring `Implemented 58/58` and `5/5` vtables 100%.
 
@@ -237,7 +237,7 @@ as an excuse to omit logic.
 | 0x1000b990 | SHIP::PointMove | 32.60% | full repeated vector/dot/heading/cleanup branches + SEH present; local arithmetic/scheduling differs |
 | 0x1000cb70 | SHIP::HitEffect | 51.43% | full mesh search/triangle nearest/event payload present; x87 matrix-transform scheduling/stack layout differs |
 | 0x1000cfc0 | SHIP::Sink | 98.42% (effective 100%) | implemented as `void` (`?Sink@SHIP@@UAEXPAVPLAYER@@@Z`, matching the reference's no-return-reload tail); the `spawnIndex` increment sits after `localOffsetZ` to reproduce the reference frame slots; the remaining raw diff is only `fidiv` scheduling position and `[eax+edi]`/`[edi+eax]` SIB operand print order |
-| 0x1000d7e0 | SHIP::UpdateSails | 56.59% | full flag/sail texture/entry events present; register/field local shape differs |
+| 0x1000d7e0 | SHIP::UpdateSails | 99.61% | full flag/sail texture/entry events, branch, guard and texture codegen match; return path adds one `mov eax,[esi+0x4ad8]` reload after the loop (reference reuses EAX from the loop counter) |
 | 0x1000d990 | SHIP::OnWave | 23.66% | full OBB SAT/response and island mesh collision logic present; reference inlines geometry/allocations into one large body, our non-inline helpers/stack shape differ |
 
 No byte patches, dummy variables, artificial volatility, inline assembly,
