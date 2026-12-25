@@ -414,7 +414,9 @@ dword SEA::Execute(dword delta)
         dir.x = m_sunDir.x / length;
         dir.y = m_sunDir.y / length;
         dir.z = m_sunDir.z / length;
-        float alignment = sunDir.z * dir.z + sunDir.y * dir.y + sunDir.x * dir.x;
+        float dirX = dir.x;
+        float alignment = sunDir.z * dir.z + sunDir.y * dir.y;
+        alignment += dirX * sunDir.x;
         if (alignment < 0.95f)
         {
             m_islandRow = 0;
