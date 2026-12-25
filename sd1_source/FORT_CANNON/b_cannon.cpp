@@ -328,30 +328,33 @@ void FORT_CANNON::DistributeShots()
         }
 
         int shots = (m_shotCount * zeroTargets) >> 4;
-        while (shots)
+        while (1)
         {
+            if (!shots)
+                break;
             char any = 0;
             int shotIndex = 0;
             if (m_shotCount <= 0)
                 break;
-            do
+            while (shotIndex < m_shotCount)
             {
                 if (!shots)
                     break;
                 char *cell = &fortData->m_shotHealthBits[shotIndex >> 2];
                 char bitShift = (char)(2 * (shotIndex & 3));
-                any |= ((*cell >> bitShift) & 3) != 0;
-                if (((*cell >> bitShift) & 3) != 0)
+                char occupied = (char)(((*cell >> bitShift) & 3) != 0);
+                any |= occupied;
+                if (occupied)
                 {
                     if (rand() & 3)
                     {
                         m_shots[shotIndex].m_health = 1.0f;
+                        *cell &= ~(3 << bitShift);
                         --shots;
-                        *cell &= (char)~(3 << bitShift);
                     }
                 }
                 ++shotIndex;
-            } while (shotIndex < m_shotCount);
+            }
             if (!any)
                 break;
         }

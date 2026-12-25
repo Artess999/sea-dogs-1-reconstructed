@@ -3,8 +3,8 @@
 Status: **IN PROGRESS** (2026-12-25). First pass done: **35/35** catalogued
 function rows implemented and matched (`Implemented == function_count`);
 `datacmp` **44 variables / 0 issues**; `verexp` empty; all **4 vtables 100%**;
-PE structural audit clean in the module range. Twenty-eight function rows are
-exact and `FORT_CANNON_GUN::Update` is effective 100 (raw 90.74); six rows
+PE structural audit clean in the module range. Twenty-nine function rows are
+exact and `FORT_CANNON_GUN::Update` is effective 100 (raw 90.74); five rows
 remain below 100% as compiler codegen tie-breaks (register allocation,
 stack-slot colouring, address-form/scheduling and constant reassociation), with
 every reference call, branch, field offset, event and handler present.
@@ -13,8 +13,8 @@ every reference call, branch, field offset, event and handler present.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.03%**, Progress **96.03%**, Implemented **100.00% (35 / 35)**; 28 function rows raw 100 + 4 / 4 vtables |
-| exact rows | **28 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; `FORT_CANNON_GUN::Update` effective 100 (raw 90.74); 6 effective-open rows listed below |
+| `reccmp --nolib` | Accuracy **97.40%**, Progress **97.40%**, Implemented **100.00% (35 / 35)**; 29 function rows raw 100 + 4 / 4 vtables |
+| exact rows | **29 / 35** function rows at 1.0 + **4 / 4** vtables at 100.00%; `FORT_CANNON_GUN::Update` effective 100 (raw 90.74); 5 effective-open rows listed below |
 | `reccmp-datacmp --all --verbose` | **44 variables, 0 issues** (all module globals/strings MATCH, including dead parser format tables and `g_default`) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **4 tables, 100%**: `FORT_CANNON_BASE` `0x1000a0c0`, `Entity` `0x1000a0ec`, `FORT_CANNON` `0x1000a118`, `FORT_CANNON_GUN` `0x1000a1d4` |
@@ -70,7 +70,7 @@ markers.
 | 0x10001220 | `FORT_CANNON::Init` (services, path, gun slots, event 3013) | `?Init@FORT_CANNON@@UAEKPAX@Z` | 100 |
 | 0x100014d0 | `FORT_CANNON::Execute` (shot timers, target/fire) | `?Execute@FORT_CANNON@@UAEKK@Z` | 100 |
 | 0x100015d0 | `FORT_CANNON::ProcessMessage` (0e/15/200/7d3/3000/3001/ca00/cacc/ecec) | `?ProcessMessage@FORT_CANNON@@UAEKPAUMESSAGE@@@Z` | 95.79 |
-| 0x10001970 | `FORT_CANNON::DistributeShots` | `?DistributeShots@FORT_CANNON@@QAEXXZ` | 52.12 |
+| 0x10001970 | `FORT_CANNON::DistributeShots` | `?DistributeShots@FORT_CANNON@@QAEXXZ` | 100 |
 | 0x10001a60 | `FORT_CANNON::SpawnShot` (pos/angles + height ray fan) | `?SpawnShot@FORT_CANNON@@QAEKUVEC3@@0K@Z` | 100 |
 | 0x10001d90 | `FORT_CANNON::FireShot` (ballistic/cloud/gun/fgun events) | `?FireShot@FORT_CANNON@@QAEXHPAM@Z` | 83.02 |
 | 0x10002280 | `FORT_CANNON::AddTarget` | `?AddTarget@FORT_CANNON@@QAEKK@Z` | 100 |
@@ -147,6 +147,13 @@ markers.
   `(*cell & ~(3 << bitShift)) | (((healthLevel ^ 3) & 0xFF) << bitShift)`
   (`cell` at `m_fort->m_shotHealthBits[shotIndex >> 2]`) and local
   `shotX`/`shotZ`/`launchY`/`velocityX` values before the gun loop.
+  `DistributeShots` keeps the count-zero loop as `while (1)` with explicit
+  `if (!shots) break;` at the top, a `char occupied` boolean reused for both
+  `any |= occupied` and the `if (occupied)` arm, an inner
+  `while (shotIndex < m_shotCount) { if (!shots) break; ... }`, and the rand
+  arm ordered `m_health = 1.0f; *cell &= ~(3 << bitShift); --shots;`; that
+  source shape reproduces the reference register layout and instruction order
+  byte-for-byte (100%).
   `SelectTarget` keeps higher score (`<` comparison updates best) and sorts
   candidates by the reference's own-index/type predicate; score comparisons
   were corrected against the reference during this pass. `AddTarget` references
@@ -201,13 +208,7 @@ markers.
    `eax` (`mov eax, 1; mov dword ptr [esi+0x228], eax`); this 4-byte shorter
    store encoding shifts every later branch displacement by 4, accounting for
    the branch-offset rows in the diff. All statements are present.
-3. **`FORT_CANNON::DistributeShots` 52.12**: register/stack colouring: our
-   compiler keeps `data`/this in `edi` and spills `shots`/index into
-   different slots; reference keeps `shots` in `ebp`, health pointer in `edi`
-   and spills `this`/`m_50`. The byte shift also compiles as `and al,3;
-   setne dl` vs ref `test al,3; setne al`; all zero-count, shot-count, rand
-   and cell-clear paths are present.
-4. **`FORT_CANNON::FireShot` 83.02**: recovered source forms close the
+3. **`FORT_CANNON::FireShot` 83.02**: recovered source forms close the
    earlier mismatches: local `CVECTOR shotPos` snapshot for distance/ballistic,
    direct `m_shots[shotIndex].pos` fields for the cloud event, split
    `jitteredYawOffset`/`jitteredAim` two-step chains so the reference emits
@@ -224,14 +225,14 @@ markers.
    branches, discriminant, clamp, random rolls, events (`0xBABA`, `0x0E`
    ballistic/cloud, `0x0E` cannon cloud), gun Launch and fgun service call are
    present and ordered as reference.
-5. **`FORT_CANNON::SelectTarget` 45.33**: frame `0x2c` vs `0x28` (one extra
+4. **`FORT_CANNON::SelectTarget` 45.33**: frame `0x2c` vs `0x28` (one extra
    stack temp from `dot`/dist spill colouring), index/register roles and
    address/loop expansion differ; every condition (`m_4A5C`, health, m_50/
    m_1C8, targetCount, 256 cap, entity/logic, m_170 capture, `m_AC & 2`,
    range 225, non-zero, aim cos, height interpolation, candidate predicate,
    score modifiers, min distance/penalty, nearest-4 fallback and final y
    offset) is present and ordered as ref.
-6. **`FORT_CANNON::ApplyDamage` 93.00**: frame `0x34` matches and the stack
+5. **`FORT_CANNON::ApplyDamage` 93.00**: frame `0x34` matches and the stack
     slots line up (including `shotX`/`shotZ`/`launchY`, `velocityX`,
     `velocityZ`, `sinPitch`, `cosPitch` slot reuse). Remaining difference:
     reference keeps `cosPitch` in a stack slot (`fst`/reload around the gun
@@ -244,7 +245,7 @@ markers.
     (`14`, `61610`, `513`, `a46` message strings), falloff math, gun launch
     variants, health-total/shot-count ratio, `m_fort->m_strength`/
     `m_shotHealthBits` and `UpdateExperience` thresholds are present.
-7. **`FORT_CANNON_GUN::Update` 90.74 (effective 100)**: expired arm
+6. **`FORT_CANNON_GUN::Update` 90.74 (effective 100)**: expired arm
     register/push/store ordering differs (reference loads handle into `eax`,
     pushes before `m_timer=0` and loads vtable into `edx`; ours uses
     `edx`/`eax` ordering and stores `m_timer=0` earlier), plus the timer
