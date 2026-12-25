@@ -30,43 +30,28 @@ struct FGROUP_FRAME
 };
 
 // The node of the billboard group: the position at +0x0C, the RGB colour at
-// +0x24..+0x2F and the two trailing payload dwords at +0x30/+0x34.
+// +0x24..+0x2F and the scale/exponent at +0x30/+0x34.
 struct FGROUP_NODE
 {
     char pad_00[0x0C];  // +0x00 .. +0x0B
     CVECTOR pos;        // +0x0C .. +0x17
     char pad_18[0x0C];  // +0x18 .. +0x23
-    dword m_colourR;    // +0x24
-    dword m_colourG;    // +0x28
-    dword m_colourB;    // +0x2C
-    dword m_scale;      // +0x30
-    dword m_exponent;   // +0x34
+    CVECTOR m_colour;   // +0x24 .. +0x2F
+    float m_scale;      // +0x30
+    float m_exponent;   // +0x34
 };
 
-#pragma pack(push, 1)
-
-// Type 0x0E payload starting at message +0x14: a 3-byte tag, an unaligned
-// length and the variable-length texture name that ends the record header.
-struct FGROUP_MESSAGE_0E
+// Typed cursor over the variable-length type 0x0E payload starting at
+// message +0x14: a 3-byte tag, an unaligned dword name length, the
+// zero-padded texture name, two scalar values, the RGB colour triple,
+// the model dword and the vertical offset.
+union FGROUP_MESSAGE_CURSOR
 {
-    char tag[3];          // +0x00 (= message +0x14)
-    dword len;            // +0x03 (= message +0x17)
-    char textureName[1];  // +0x07 (= message +0x1B), variable length
+    byte *bytes;
+    char *text;
+    dword *words;
+    float *floats;
 };
-
-// The seven fixed fields following the name in a type 0x0E message.
-struct FGROUP_MESSAGE_TAIL
-{
-    dword unk_A;             // +0x00
-    dword unk_B;             // +0x04
-    dword colourR;           // +0x08
-    dword colourG;           // +0x0C
-    dword colourB;           // +0x10
-    dword model;             // +0x14
-    float m_verticalOffset;  // +0x18
-};
-
-#pragma pack(pop)
 
 class FAKELS_GROUP_BASE : public Entity
 {

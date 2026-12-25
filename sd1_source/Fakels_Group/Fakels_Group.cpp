@@ -90,15 +90,11 @@ dword FAKELS_GROUP::ProcessMessage(LPBYTE pData)
     char tag[4];
     MESSAGE_HEAD head;
     long frameCount;
-    dword unkA;
-    CVECTOR posStatic;
+    float unkA;
     float *frameScale;
-    CVECTOR posAnim;
-    dword unkB;
-    dword colourR;
-    dword colourG;
-    dword colourB;
-    dword frameAux;
+    float unkB;
+    float colour[3];
+    float frameAux;
     char textureName[64];
 
     if (!pData)
@@ -108,23 +104,26 @@ dword FAKELS_GROUP::ProcessMessage(LPBYTE pData)
 
     if (head.type == 0x0E)
     {
+        FGROUP_MESSAGE_CURSOR cursor;
+        cursor.bytes = (byte *)&((MESSAGE_CURSOR *)pData)->payload.word.word1;
+
         memset(textureName, 0, 64);
 
-        FGROUP_MESSAGE_0E *payload = (FGROUP_MESSAGE_0E *)&((MESSAGE_CURSOR *)pData)->payload.word.word1;
-        memcpy(tag, payload->tag, 3);
+        memcpy(tag, cursor.bytes, 3);
         tag[3] = 0;
+        cursor.bytes += 3;
 
-        dword nameLength = payload->len;
-        memcpy(textureName, payload->textureName, nameLength);
+        dword nameLength = *cursor.words;
+        cursor.bytes += 4;
+        memcpy(textureName, cursor.bytes, nameLength);
+        cursor.bytes += nameLength;
 
-        FGROUP_MESSAGE_TAIL *tail = (FGROUP_MESSAGE_TAIL *)&payload->textureName[nameLength];
-        unkA = tail->unk_A;
-        unkB = tail->unk_B;
-        colourR = tail->colourR;
-        colourG = tail->colourG;
-        colourB = tail->colourB;
-        m_model = tail->model;
-        m_verticalOffset = tail->m_verticalOffset;
+        unkA = *cursor.floats++;
+        unkB = *cursor.floats++;
+        memcpy(colour, cursor.floats, 3 * sizeof(float));
+        cursor.floats += 3;
+        m_model = *cursor.words;
+        m_verticalOffset = cursor.floats[1];
 
         m_texture = m_renderer->LoadTextureResource((dword)textureName);
         if (m_texture < 0)
@@ -143,30 +142,32 @@ dword FAKELS_GROUP::ProcessMessage(LPBYTE pData)
 
             if (frame->m_isAnimated == 0)
             {
-                posStatic.x = frame->x;
-                posStatic.y = frame->y + m_verticalOffset * 0.5f;
-                posStatic.z = frame->z;
+                CVECTOR posStatic(frame->x, frame->y + m_verticalOffset * 0.5f, frame->z);
                 m_points[m_pointCount] = posStatic;
             }
             else
             {
-                float *scale = frameScale;
+                CVECTOR posAnim;
 
-                float x = frame->matrix[4] * scale[1];
-                x = x + frame->matrix[8] * scale[2];
-                x = x + frame->matrix[0] * scale[0];
-                posAnim.x = x + frame->matrix[12];
+                float x = frame->matrix[4] * frameScale[1];
+                x = x + frame->matrix[8] * frameScale[2];
+                x = x + frame->matrix[0] * frameScale[0];
+                x = x + frame->matrix[12];
 
-                float y = frame->matrix[5] * scale[1];
-                y = y + frame->matrix[1] * scale[0];
-                y = y + frame->matrix[9] * scale[2];
+                float y = frame->matrix[5] * frameScale[1];
+                y = y + frame->matrix[1] * frameScale[0];
+                y = y + frame->matrix[9] * frameScale[2];
                 y = y + frame->matrix[13];
-                posAnim.y = y + m_verticalOffset * 0.5f;
+                y = y + m_verticalOffset * 0.5f;
 
-                float z = frame->matrix[6] * scale[1];
-                z = z + frame->matrix[2] * scale[0];
-                z = z + frame->matrix[10] * scale[2];
-                posAnim.z = z + frame->matrix[14];
+                float z = frame->matrix[6] * frameScale[1];
+                z = z + frame->matrix[2] * frameScale[0];
+                z = z + frame->matrix[10] * frameScale[2];
+                z = z + frame->matrix[14];
+
+                posAnim.x = x;
+                posAnim.y = y;
+                posAnim.z = z;
 
                 m_points[m_pointCount] = posAnim;
                 m_pointFrames[m_pointCount] = (word)i;
@@ -181,9 +182,7 @@ dword FAKELS_GROUP::ProcessMessage(LPBYTE pData)
                 node->pos = m_points[m_pointCount];
                 node->m_exponent = unkA;
                 node->m_scale = unkB;
-                node->m_colourR = colourR;
-                node->m_colourG = colourG;
-                node->m_colourB = colourB;
+                node->m_colour = CVECTOR(colour[0], colour[1], colour[2]);
             }
             ++m_pointCount;
         }

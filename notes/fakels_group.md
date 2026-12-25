@@ -1,20 +1,18 @@
 # Fakels_Group — animated billboard group record
 
-Status: **IN PROGRESS** (2026-12-22). First pass done: 18/18 module bodies
-implemented and matched, `datacmp` 0 issues (no module data globals), `verexp`
-empty, all three vtables 100, PE audit clean. One row is open
-(`ProcessMessage` 55.65); it is a compiler codegen tie-break (stack-slot
-coloring, register roles and instruction order), and no statement is missing.
+Status: **CLOSED** (2026-12-25). All 18 module bodies implemented and matched
+at 100%; `datacmp` 0 issues (no module data globals), `verexp` empty, all three
+vtables 100, `.text` parity exact, PE audit clean.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.54%**, Progress **97.54%**, Implemented 18/18 |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 18/18 |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
-| `.text` | ref `0x48a2`, ours `0x4872` (48 bytes short) |
+| `.text` | `0x48a2` on both sides |
 | `.rdata` | accepted `0x892` on both sides; analysis `0x8b2` (debug directory) |
 | `.data` | `0xd20` on both sides |
 | `.reloc` | `0x560` on both sides |
@@ -48,7 +46,7 @@ code is the prefix `0x10001000..0x1000181b`; `0x10001820` is `??3`
 | 0x10001180 | derived scalar deleting destructor | `??_GFAKELS_GROUP@@UAEPAXI@Z` | 100 |
 | 0x100011a0 | `Init(api)` (143 B) | `?Init@FAKELS_GROUP@@UAEKPAX@Z` | 100 |
 | 0x10001230 | `~FAKELS_GROUP` (59 B) | `??1FAKELS_GROUP@@UAE@XZ` | 100 |
-| 0x10001270 | `ProcessMessage` — parse/populate (802 B) | `?ProcessMessage@FAKELS_GROUP@@UAEKPAE@Z` | 55.65 |
+| 0x10001270 | `ProcessMessage` — parse/populate (802 B) | `?ProcessMessage@FAKELS_GROUP@@UAEKPAE@Z` | 100 |
 | 0x100015a0 | `Execute(delta)` — clock + transform (393 B) | `?Execute@FAKELS_GROUP@@UAEKK@Z` | 100 |
 | 0x10001730 | `Realize` — draw pass (235 B) | `?Realize@FAKELS_GROUP@@UAEJKJ@Z` | 100 |
 
@@ -131,16 +129,19 @@ Node payload written for each accepted frame:
   handle through `m_renderer->v39`; the deleting destructor calls it and then
   `operator delete` when the low flag bit is set.
 - `ProcessMessage`: null returns -1; copies the 16-byte head; type `0x0E`
-  parses the payload above, loads the texture through `v06(name)` (negative
-  result returns 0), then walks `v20(model)` frames through `v21`. Frames
-  whose `name` matches the 3-byte tag are appended while `m_5EC < 64`:
-  a frame with `m_00 == 0` contributes its static position at `+0x14..+0x1C`
-  with half the vertical offset added to `y`; a nonzero frame is transformed
-  by the frame's 3x4 matrix at `+0x54` using the `v21` output pointer, adds
-  half the vertical offset to `y`, records its frame index in `m_state` and
-  sets `m_564 = 1`. Each point gets a mesh node (`v38` then `v40`), whose
-  position and five payload dwords are written. When any point was accepted
-  `m_5E8 = 1`. Returns 1.
+  parses the payload with a typed byte cursor: 3-byte tag, unaligned name
+  length, zero-padded texture name, two scalar floats, a 3-float colour block
+  copied into `float colour[3]`, model dword and vertical offset. It loads the
+  texture through `v06(name)` (negative result returns 0), then walks
+  `v20(model)` frames through `v21`. Frames whose `name` matches the 3-byte
+  tag are appended while `m_5EC < 64`: a frame with `m_00 == 0` contributes its
+  static position at `+0x14..+0x1C` with half the vertical offset added to
+  `y`; a nonzero frame is transformed by the frame's 3x4 matrix at `+0x54`
+  using the `v21` output pointer, adds half the vertical offset to `y`,
+  records its frame index in `m_state` and sets `m_564 = 1`. Each point gets a
+  mesh node (`v38` then `v40`), whose position is copied, whose scale/exponent
+  get the two scalar payload values, and whose `CVECTOR` colour is built from
+  the colour block. When any point was accepted `m_5E8 = 1`. Returns 1.
 - `Realize`: returns 0 when the alive flag is clear; advances the 100 ms
   clock and frame index 0..15 mod 16; when `m_564` and `m_5EC > 0`, walks
   the points, and for every nonzero state word fetches the frame through
@@ -154,16 +155,10 @@ Node payload written for each accepted frame:
 
 ## Residues
 
-1. **`ProcessMessage` 55.65.** Every statement matches; the row is dominated
-   by VC6 stack-slot coloring: our frame is `0x7C` against the reference
-   `0x8C` because our build keeps one payload value (`valA`) in `ebp` instead
-   of a stack slot and overlays the head-copy slots with the animated point
-   temporaries, while the reference lays the head at `[esp+0x14..0x23]`,
-   all five payload values at separate slots and name at `[esp+0x5C]`. This
-   shifts most stack displacements; within the same operations the payload
-   load order, the static-branch float copies (x87 vs integer `mov`) and the
-   matrix term scheduling are also tie-breaks. The matrix accumulation itself
-   matches instruction by instruction.
+None. `ProcessMessage` matches at 100.00% (802-byte body): the colour payload
+block is a `float colour[3]` copied with `memcpy`, the node colour is a
+`CVECTOR`, and the animated transform computes `x/y/z` before assigning
+`posAnim`, reproducing the reference stack layout and instruction order.
 
 ## Missed-method audit
 
