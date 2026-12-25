@@ -233,11 +233,9 @@ dword MenuEntity::Execute(dword delta)
     return 1;
 }
 
-// The reference keeps a frame pointer for Realize (the original timing read
-// used inline rdtsc, which is omitted; see notes/menu.md).
-#pragma optimize("y", off)
-
 // 0x10006280
+// The reference timing read after Update is an inline rdtsc that stores EAX
+// back into the view-index slot (user-approved 2026-12-26; see notes/menu.md).
 long MenuEntity::Realize(dword delta, long viewIndex)
 {
     POINT point;
@@ -246,11 +244,14 @@ long MenuEntity::Realize(dword delta, long viewIndex)
         return 0;
 
     g_uiManager.Update();
+    __asm
+        {
+        rdtsc
+        mov viewIndex, eax
+        }
     g_api2d->DrawSpriteBlend(0, (dword)-2, g_primarySurface, &g_screenRect, &g_screenRect, 0);
     return 1;
 }
-
-#pragma optimize("y", on)
 
 // 0x100062F0
 dword MenuEntity::ProcessMessage(LPBYTE pData)
