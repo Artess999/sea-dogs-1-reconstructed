@@ -8,17 +8,18 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 94 markers incl. 10 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 97.28%**, **Progress 97.28%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 76 / 84 at 100.00% |
+| reccmp (`--nolib`) | **Accuracy 98.02%**, **Progress 98.02%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 77 / 84 at 100.00% |
 | `datacmp --all --verbose` | **137 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc36a bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc45a bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 97.28%`, `Progress 97.28%`, with
-**84 / 84 implemented** and **3 / 3 vtables at 100%**.
+The current report records `Accuracy 98.02%`, `Progress 98.02%`, with
+**84 / 84 implemented**, **77 / 84 exact module rows**, and **3 / 3 vtables at
+100%**.
 
 ## Sea-save interface input fix (2026-12-22)
 
@@ -75,9 +76,9 @@ at its original name) so the object sorts between `e_action.obj` and
 ## Source layout
 
 18 TUs under `sd1_source/SQUAD_CONTROL/` plus `SQUAD_CONTROL.h` and
-`reccmp/annotations/SQUAD_CONTROL.cpp` (84 FUNCTION, 10 LIBRARY [including
+`reccmp/annotations/SQUAD_CONTROL.cpp` (84 FUNCTION, 11 LIBRARY [including
 `??1SQC_PATH@@QAE@XZ` at `0x100033d0`, `_sprintf` at `0x10006f00`, `__ftol`
-at `0x10006fa4`, `_strncat`
+at `0x10006fa4`, `__chkstk` at `0x10007410`, `_strncat`
 at `0x10007440`, `??3@YAXPAX@Z` at `0x10007563`, `_free` at `0x1000756e`,
 `_malloc` at `0x1000759d`, `??2@YAPAXI@Z` at `0x10007611`,
 `__DllMainCRTStartup@12` at `0x100076d7` and `__strcmpi` at `0x1000d2e0`],
@@ -311,6 +312,20 @@ which frees `ebx`/`edi` for VC6's zero-register rematerialization. Module
 Accuracy/Progress **96.60 -> 97.28**, 76 / 84 exact rows, `.text` parity
 `0xc36a`.
 
+## SQC_SHIP_DATA::Init closure (2026-12-25)
+
+`SQC_SHIP_DATA::Init` **38.22 -> 100.00** (465 / 465 instructions,
+`0x10002ad0`). The reference shape is closed by using `m_service`/`m_ship`
+through the object (freeing `ebx` for `this`), reusing the three existing
+`rc`/`texRect`/`srcRect` locals for the flag setup, and keeping the fallback
+paths as negative checks with `LoadTextureResource` inlined as the `SetupEx`
+texture argument. RECT setup uses the `memset`-then-field idiom; the flag
+branch reuses the locals in order `rc`, `texRect`, `srcRect` (all three reset
+before `flagIcon`). Added the `__chkstk` `LIBRARY` symbol at `0x10007410` so
+the stack-probe call resolves on both sides. Module Accuracy/Progress
+**97.28 -> 98.02**, 77 / 84 exact rows, `datacmp` 137 variables / 0 issues,
+`verexp` empty, `.text` parity `0xc45a`.
+
 ## Audit evidence
 
 - `blindspots.py --module SQUAD_CONTROL`: 282 reference procedures; 93 annotated
@@ -340,13 +355,13 @@ Accuracy/Progress **96.60 -> 97.28**, 76 / 84 exact rows, `.text` parity
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 8
+handlers on all 13 EH functions. All 84 module rows are matched; the 7
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot tie-breaks, not missing statements or handlers.
 The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
-`Realize` 37.65%, `SQC_SHIP_DATA::Init` 38.22%, `SQC_SHIP_DATA::Draw`
-85.92%, `SQC_ACTION_ICON::Draw` 90.72%, `SQC_COMMAND::Draw` 91.28%,
-`CycleCommandNext` 96.74%, `SQC_FindChar` 97.62%.
+`Realize` 37.65%, `SQC_SHIP_DATA::Draw` 85.92%, `SQC_ACTION_ICON::Draw`
+90.72%, `SQC_COMMAND::Draw` 91.28%, `CycleCommandNext` 96.74%,
+`SQC_FindChar` 97.62%.
 
 Notable structural causes:
 
@@ -357,10 +372,6 @@ Notable structural causes:
   allocation requires the reference's exact statement/liveness shape; declaration
   permutations do not change it). `f5` keeps its committed block-scoped form
   with equivalent logic/EH handlers.
-- `SQC_SHIP_DATA::Init`: frame now matches `0x223f8`; this-pointer/register
-  choice (`ebp` vs `ebx`) and the 4-byte `record` slot position (`-140264` vs
-  `-140248`) remain different. All `SQC_IDF`/`SQC_QUAD::SetupEx` calls and
-  branch strings are present.
 - `SQC_SHIP_DATA::Draw` (84.51%): the guard/colour/SetRect control flow and
   120 / 142 instructions match the reference exactly. The reference `/Og`
   frame is `0x20` with separate `rcFlag -0x20`, `x -0x10`, `y -0x4` slots and

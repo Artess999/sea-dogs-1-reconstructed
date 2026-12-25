@@ -23,83 +23,98 @@ int SQC_SHIP_DATA::Init(SQC_SHIP_OBJECT *ship, SERVICE *service, VAPI *api)
         return 0;
 
     unk_330 = 0;
+    m_service = service;
     if (!service)
         return 0;
-    m_service = service;
+    m_ship = ship;
     if (!ship)
         return 0;
-    m_ship = ship;
 
     m_class[0] = 0;
     char buf[260];
-    RECT rc = {0};
+    RECT rc;
+    memset(&rc, 0, sizeof(rc));
     rc.right = 64;
     rc.bottom = 50;
-    RECT texRect = {0};
+    RECT texRect;
+    memset(&texRect, 0, sizeof(texRect));
     texRect.right = 64;
     texRect.bottom = 64;
-    RECT srcRect = {0};
+    RECT srcRect;
+    memset(&srcRect, 0, sizeof(srcRect));
     srcRect.right = 64;
     srcRect.bottom = 51;
     m_font = api->LoadFontPage(g_strArial_3, 10, 0);
 
-    if (idf.Open(g_strResourceWorldsShipsIdf))
+    if (!idf.Open(g_strResourceWorldsShipsIdf))
     {
-        int record = idf.FindRecord(g_strFieldFilename, ship->m_model);
-        if (record >= 0)
-        {
-            const char *cls = idf.FindField(record, g_strFieldClass);
-            if (cls)
-                strcpy(m_class, cls);
-            else
-                strcpy(m_class, g_strZero);
-
-            const char *icon = idf.FindField(record, g_strFieldIcon);
-            if (icon)
-            {
-                wsprintfA(buf, g_strIconsShipSelectedTfFormat, icon);
-                int texSelected = service->LoadTextureResource((dword)buf);
-                if (texSelected >= 0)
-                {
-                    m_quad1.SetupEx(texSelected, rc, service, texRect, srcRect);
-                }
-                else
-                {
-                    int fallbackTex = service->LoadTextureResource((dword)g_strIconsUnknown1Tf_3);
-                    m_quad1.SetupEx(fallbackTex, rc, service, texRect, srcRect);
-                }
-                wsprintfA(buf, g_strIconsShipNormalTfFormat, icon);
-                int texNormal = service->LoadTextureResource((dword)buf);
-                if (texNormal < 0)
-                    texNormal = service->LoadTextureResource((dword)g_strIconsUnknown2Tf);
-                m_quad2.SetupEx(texNormal, rc, service, texRect, srcRect);
-            }
-            else
-            {
-                int fallbackTex = service->LoadTextureResource((dword)g_strIconsUnknown1Tf_2);
-                m_quad1.SetupEx(fallbackTex, rc, service, texRect, srcRect);
-            }
-        }
-        else
-        {
-            int fallbackTex = service->LoadTextureResource((dword)g_strIconsUnknown1Tf);
-            m_quad1.SetupEx(fallbackTex, rc, service, texRect, srcRect);
-        }
-
-        idf.Close();
-        int flagIcon = ship->m_nation;
-        if (flagIcon < 0)
-            flagIcon = 0;
-        wsprintfA(buf, g_strIconsFlagTfFormat, flagIcon);
-        int flagTex = service->LoadTextureResource((dword)buf);
-        RECT rcFlag = {0, 0, 19, 17};
-        RECT texFlag = {0, 0, 32, 32};
-        m_quad3.SetupEx(flagTex, rcFlag, service, texFlag, rcFlag);
+        m_quad1.SetupEx(m_service->LoadTextureResource((dword)g_strIconsItemUnknownTf), rc, m_service, texRect,
+                        srcRect);
     }
     else
     {
-        int fallbackTex = service->LoadTextureResource((dword)g_strIconsItemUnknownTf);
-        m_quad1.SetupEx(fallbackTex, rc, service, texRect, srcRect);
+        int record = idf.FindRecord(g_strFieldFilename, m_ship->m_model);
+        if (record < 0)
+        {
+            m_quad1.SetupEx(m_service->LoadTextureResource((dword)g_strIconsUnknown1Tf), rc, m_service, texRect,
+                            srcRect);
+        }
+        else
+        {
+            const char *cls = idf.FindField(record, g_strFieldClass);
+            if (!cls)
+                strcpy(m_class, g_strZero);
+            else
+                strcpy(m_class, cls);
+
+            const char *icon = idf.FindField(record, g_strFieldIcon);
+            if (!icon)
+            {
+                m_quad1.SetupEx(m_service->LoadTextureResource((dword)g_strIconsUnknown1Tf_2), rc, m_service, texRect,
+                                srcRect);
+            }
+            else
+            {
+                wsprintfA(buf, g_strIconsShipSelectedTfFormat, icon);
+                int texSelected = m_service->LoadTextureResource((dword)buf);
+                if (texSelected < 0)
+                {
+                    m_quad1.SetupEx(m_service->LoadTextureResource((dword)g_strIconsUnknown1Tf_3), rc, m_service,
+                                    texRect, srcRect);
+                }
+                else
+                {
+                    m_quad1.SetupEx(texSelected, rc, m_service, texRect, srcRect);
+                }
+                wsprintfA(buf, g_strIconsShipNormalTfFormat, icon);
+                int texNormal = m_service->LoadTextureResource((dword)buf);
+                if (texNormal < 0)
+                {
+                    m_quad2.SetupEx(m_service->LoadTextureResource((dword)g_strIconsUnknown2Tf), rc, m_service, texRect,
+                                    srcRect);
+                }
+                else
+                {
+                    m_quad2.SetupEx(texNormal, rc, m_service, texRect, srcRect);
+                }
+            }
+        }
+
+        idf.Close();
+        memset(&rc, 0, sizeof(rc));
+        rc.right = 19;
+        rc.bottom = 17;
+        memset(&texRect, 0, sizeof(texRect));
+        texRect.right = 32;
+        texRect.bottom = 32;
+        memset(&srcRect, 0, sizeof(srcRect));
+        srcRect.right = 19;
+        srcRect.bottom = 17;
+        int flagIcon = m_ship->m_nation;
+        if (flagIcon < 0)
+            flagIcon = 0;
+        wsprintfA(buf, g_strIconsFlagTfFormat, flagIcon);
+        m_quad3.SetupEx(m_service->LoadTextureResource((dword)buf), rc, m_service, texRect, srcRect);
     }
     return 1;
 }
