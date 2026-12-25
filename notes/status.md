@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-25; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **96.65%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **96.82%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,12 +17,12 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.65%**, Progress **96.65%**, Implemented **100.00% (229 / 229)** |
+| `reccmp --nolib` | Accuracy **96.82%**, Progress **96.82%**, Implemented **100.00% (229 / 229)** |
 | rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 212 rows raw 100%, 29 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
-| `.text` | accepted/analysis parity `.text 0x1b2aa bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
+| `.text` | accepted/analysis parity `.text 0x1b2fa bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
 | target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, per-file `/Gy` on `s_chest.cpp`, `u_control.cpp`, `u_path.cpp`, `u_ui.cpp` (folds the empty ret stubs like the reference), `ldflags` = `[]`; `libs` unchanged (empty) |
 | source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (module strings/data), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
@@ -1464,3 +1464,25 @@ import or resource is missing.
   Canonical string `"void CSShip::EditShipNameCallback(CEdit *e, char *Temp)"`
   anchors the method and parameter names (`e`/`Temp`). `datacmp` remains 1078
   variables / 0 issues, `verexp` empty, 12 vtables 100%.
+
+- **STATUS::Execute (0x10004AE0) source-shape pass and REA recheck
+  (2026-12-25):** row is now **85.67%** (up from 47.08%; STATUS
+  Accuracy/Progress 96.65 -> **96.82%**, Implemented 229 / 229, `.text`
+  parity `0x1b2fa`, `datacmp` 1078 variables / 0 issues). REA IDA asm confirms
+  the full 1310-byte body: lazy `g_player` fetch through `Send_Message(0xBC5)`,
+  face/title/rank/crew pointer setup, ship-index search in `g_data->m_ships`,
+  tavern-list update with daily crew drift (`rand() % (m_type + 1)`, the
+  `rand() % 14 == 7` reduction, 800 cap), party child scan, screen-change UI
+  dispatch and the three EH handler pairs. Source-shape fixes: use global
+  `g_player`/`g_tavernInfo` accesses (the compiler reloads them around calls
+  exactly as in the reference), drop the local `months`/`cur` temporaries
+  (keeping the single `days` expression inline as the reference does), compute
+  `g_partyCount` directly during the party scan, and keep the reference
+  `try`/`catch (...)` scope around the party scan (the two EH states 5/6 and the
+  state-5/state-0 stores around the party loop match the reference). Remaining
+  residue is register/scheduling only: the ship-loop index merge leaves an
+  extra post-loop compare/reload, `list` is allocated to EDI instead of the
+  reference EBX (so the tavern loop entry address is recomputed after
+  `FindIsland` and the post-loop zero lives in EBX instead of ECX), and
+  `g_fontScale = 0.0f` stores an immediate instead of the live zero register.
+  All statements, branches, calls, fields and EH handlers are present.

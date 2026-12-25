@@ -189,8 +189,8 @@ dword STATUS::Execute(dword DeltaTime)
     {
         if (!g_player)
         {
-            STATUS_PLAYER *player;
             STATUS_TAVERN_LIST *list;
+            int i;
             try
             {
                 g_player = (STATUS_PLAYER *)g_dispatch->table->Send_Message(g_dispatch, 0xBC5, 5, 0, 0);
@@ -200,27 +200,27 @@ dword STATUS::Execute(dword DeltaTime)
                 g_partyPlayer = g_player;
                 g_fontScale = 0.0f;
                 g_faceImage = LoadCachedImage(g_strOurFaceTga, g_strFacesDir);
-                player = g_player;
-                g_playerGoldPtr = &player->m_items[0];
-                strcpy(g_playerTitle, player->m_title);
-                g_playerCrewPtr = &player->m_crewCur;
-                g_playerRankNumPtr = &player->m_rankNum;
+                g_playerGoldPtr = &g_player->m_items[0];
+                strcpy(g_playerTitle, g_player->m_title);
+                g_playerRankNumPtr = &g_player->m_rankNum;
+                g_playerCrewPtr = &g_player->m_crewCur;
 
-                int shipIndex = -1;
-                if (g_data)
+                i = -1;
+                if (g_player)
                 {
-                    for (int i = 0; i < g_data->m_shipCount; ++i)
+                    STATUS_PLAYER *player = g_player;
+                    for (i = 0; i < g_data->m_shipCount; ++i)
                     {
                         if (!_strcmpi(player->m_model, g_data->m_ships[i].m_filename))
-                        {
-                            shipIndex = i;
                             break;
-                        }
                     }
+                    if (i == g_data->m_shipCount)
+                        i = -1;
                 }
-                g_partyShipIndex = shipIndex;
+                g_partyShipIndex = i;
+                i = 0;
 
-                list = player->m_pWorldTable;
+                list = g_player->m_pWorldTable;
             }
             catch (int errorCode)
             {
@@ -238,48 +238,46 @@ dword STATUS::Execute(dword DeltaTime)
             {
                 if (list)
                 {
-                    for (int i = 0; i < list->m_count; ++i)
+                    for (; i < list->m_count; ++i)
                     {
-                        STATUS_TAVERN_INFO *entry = &list->m_entries[i];
-                        if (_strcmpi(player->m_locationName, entry->m_name))
+                        if (_strcmpi(g_player->m_locationName, list->m_entries[i].m_name))
                             continue;
 
-                        int islandIndex = g_data->FindIsland(player->m_locationName);
+                        int islandIndex = g_data->FindIsland(g_player->m_locationName);
                         if (islandIndex < 0)
                             break;
-                        g_tavernInfo = entry;
+                        g_tavernInfo = &list->m_entries[i];
 
-                        int day = (int)player->m_date.m_day;
-                        int month = (int)player->m_date.m_month;
-                        int year = (int)player->m_date.m_year;
-                        if (!entry->m_year)
+                        int day = (int)g_player->m_date.m_day;
+                        int month = (int)g_player->m_date.m_month;
+                        int year = (int)g_player->m_date.m_year;
+                        if (!g_tavernInfo->m_year)
                         {
-                            entry->m_year = year;
-                            entry->m_month = month - 1;
-                            entry->m_day = day;
+                            g_tavernInfo->m_year = year;
+                            g_tavernInfo->m_month = month - 1;
+                            g_tavernInfo->m_day = day;
                         }
-                        int months = month - entry->m_month;
-                        int days = months * 31 + (year - entry->m_year) * 367 - entry->m_day + day;
-                        GAME_ISLAND_DATA *island = &g_data->m_islands[islandIndex];
+                        int days = (month - g_tavernInfo->m_month) * 31 + (year - g_tavernInfo->m_year) * 367
+                                   - g_tavernInfo->m_day + day;
                         for (int dayIndex = 0; dayIndex < days; ++dayIndex)
                         {
-                            entry->m_crewAvailable += rand() % (island->m_type[0] + 1);
-                            entry->m_crewAvailable -= rand() % (island->m_type[1] + 1);
-                            if (entry->m_crewAvailable < 0)
-                                entry->m_crewAvailable = 0;
+                            g_tavernInfo->m_crewAvailable += rand() % (g_data->m_islands[islandIndex].m_type[0] + 1);
+                            g_tavernInfo->m_crewAvailable -= rand() % (g_data->m_islands[islandIndex].m_type[1] + 1);
+                            if (g_tavernInfo->m_crewAvailable < 0)
+                                g_tavernInfo->m_crewAvailable = 0;
                             if (rand() % 14 == 7)
                             {
-                                int cur = entry->m_crewAvailable;
-                                entry->m_crewAvailable = cur - rand() % (cur + 1);
+                                g_tavernInfo->m_crewAvailable =
+                                    g_tavernInfo->m_crewAvailable - rand() % (g_tavernInfo->m_crewAvailable + 1);
                             }
-                            if (entry->m_crewAvailable < 0)
-                                entry->m_crewAvailable = 0;
-                            if (entry->m_crewAvailable > 800)
-                                entry->m_crewAvailable = 800 - rand() % 200;
+                            if (g_tavernInfo->m_crewAvailable < 0)
+                                g_tavernInfo->m_crewAvailable = 0;
+                            if (g_tavernInfo->m_crewAvailable > 800)
+                                g_tavernInfo->m_crewAvailable = 800 - rand() % 200;
                         }
-                        entry->m_year = year;
-                        entry->m_day = day;
-                        entry->m_month = month;
+                        g_tavernInfo->m_year = year;
+                        g_tavernInfo->m_day = day;
+                        g_tavernInfo->m_month = month;
                         break;
                     }
                 }
@@ -298,19 +296,23 @@ dword STATUS::Execute(dword DeltaTime)
                 throw;
             }
 
-            g_party[0] = g_player;
-            g_partyCount = 1;
-            g_partyIndex = 0;
-            int count = 1;
-            for (int i = 1; i < 8; ++i)
+            try
             {
-                STATUS_PLAYER *child = g_player->m_children[i];
-                if (!child)
-                    continue;
-                if (!strlen(child->m_model))
-                    continue;
-                g_party[count++] = child;
-                g_partyCount = count;
+                g_party[0] = g_player;
+                g_partyCount = 1;
+                g_partyIndex = 0;
+                for (int i = 1; i < 8; ++i)
+                {
+                    STATUS_PLAYER *child = g_player->m_children[i];
+                    if (!child)
+                        continue;
+                    if (!strlen(child->m_model))
+                        continue;
+                    g_party[g_partyCount++] = child;
+                }
+            }
+            catch (...)
+            {
             }
         }
 
