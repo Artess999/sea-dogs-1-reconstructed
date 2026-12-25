@@ -13,6 +13,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int)
 {
 
     WNDCLASSEXA wc;
+    g_hInstance = hInstance;
     wc.cbSize = sizeof(WNDCLASSEXA);
     wc.style = CS_HREDRAW | CS_VREDRAW;
     wc.lpfnWndProc = EngineWndProc;
@@ -26,7 +27,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int)
     wc.lpszClassName = g_strWindowClassName;
     wc.hIconSm = LoadIconA(NULL, (LPCSTR)0x7F00);
 
-    g_hInstance = hInstance;
     RegisterClassExA(&wc);
 
     HWND hWnd = CreateWindowExA(0, g_strWindowClassName, g_strWindowClassName, WS_POPUP, 0, 0, 800, 600, NULL, NULL,
@@ -36,19 +36,26 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE, LPSTR, int)
     UpdateWindow(hWnd);
 
     MSG Msg;
-    for (;;)
+    try
     {
-        if (PeekMessageA(&Msg, NULL, 0, 0, 1))
+        for (;;)
         {
-            if (Msg.message == WM_QUIT)
-                break;
-            TranslateMessage(&Msg);
-            DispatchMessageA(&Msg);
+            if (PeekMessageA(&Msg, NULL, 0, 0, 1))
+            {
+                if (Msg.message == WM_QUIT)
+                    break;
+                TranslateMessage(&Msg);
+                DispatchMessageA(&Msg);
+            }
+            else if (g_engineRunning && g_server.Execute() < 0)
+            {
+                SendMessageA(hWnd, WM_CLOSE, 0, 0);
+            }
         }
-        else if (g_engineRunning && g_server.Execute() < 0)
-        {
-            SendMessageA(hWnd, WM_CLOSE, 0, 0);
-        }
+    }
+    catch (...)
+    {
+        ExitProcess(0xFFBADBAD);
     }
     ClipCursor(NULL);
     return Msg.wParam;

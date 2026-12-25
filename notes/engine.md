@@ -1718,3 +1718,19 @@ differences are compiler tie-breaks and implementation-detail residues.
   names the method or parameter, so `text` remains semantic.
 - Report: Accuracy/Progress **87.18% / 86.70%** for `ENGINE`, Implemented
   **538/541**, `.text` parity `0x2b24a`, `datacmp` issues **0**.
+
+## WinMain (2026-12-26)
+
+- `WinMain` (`0x417B20`) is raised from 46.23% to **100.00%**. REA
+  (`ref/rea/ida/ENGINE/asm/417B20.asm`; Ghidra `417B20.c`) and the EH table
+  `stru_432CD0` show the message loop is wrapped in a `try`/`catch (...)`
+  whose catch funclet at `0x417C4D` calls `ExitProcess(0xFFBADBAD)`. Restoring
+  that try/catch reproduces the reference SEH prologue/frame, the `[ebp-4]`
+  state transition before the loop, the `EBX` zero register and `CMP EAX, EBX`
+  test; placing `g_hInstance = hInstance` before the `WNDCLASSEXA` field
+  stores matches the reference store schedule.
+- Naming recheck: the canonical `_WinMain@16` symbol confirms the four `WINAPI`
+  arguments; the three unused startup arguments stay unnamed, and no reference
+  string names `WinMain` or its locals.
+- Report: Accuracy/Progress **87.45% / 86.96%** for `ENGINE`, Implemented
+  **538/541**, `.text` parity `0x2b2da`, `datacmp` issues **0**.
