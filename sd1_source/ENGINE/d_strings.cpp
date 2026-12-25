@@ -310,6 +310,12 @@ char g_strFormatStringInt[6] = "%sr%d";
 char g_strFormatStringIntIntAlt[7] = "%s%d%d";
 char g_strResourceTexturesDirAlt[19] = "RESOURCE\\TEXTURES\\";
 char g_strResourceModelsDir[17] = "RESOURCE\\MODELS\\";
+char *g04_iniKeys[17] = {g_strIniKeyCoreModule,    g_strIniKeyWindowWidth,   g_strIniKeyWindowHeight,
+                         g_strIniKeyWindowMode,    g_strIniKeyDdrawDevice,   g_strIniKeyAntialiasMode,
+                         g_strIniKeySoundOn,       g_strIniKeyMusicOn,       g_strIniKeyBpp,
+                         g_strIniKeyGamma,         g_strIniKeySoundVol,      g_strIniKeyMusicVol,
+                         g_strIniKeyTextureDetail, g_strIniKeySystemMonitor, g_strIniKeySleepTime,
+                         g_strIniKeyEax,           g_strIniKeyLanguage};
 char g_strIniKeyCoreModule[12] = "CORE_MODULE";
 char g_strIniKeyWindowWidth[13] = "WINDOW_WIDTH";
 char g_strIniKeyWindowHeight[14] = "WINDOW_HEIGHT";
@@ -318,12 +324,14 @@ char g_strIniKeyDdrawDevice[13] = "DDRAW_DEVICE";
 char g_strIniKeyAntialiasMode[15] = "ANTIALIAS_MODE";
 char g_strIniKeySoundOn[9] = "SOUND_ON";
 char g_strIniKeyMusicOn[9] = "MUSIC_ON";
+char g_strIniKeyBpp[4] = "BPP";
 char g_strIniKeyGamma[6] = "GAMMA";
 char g_strIniKeySoundVol[10] = "SOUND_VOL";
 char g_strIniKeyMusicVol[10] = "MUSIC_VOL";
 char g_strIniKeyTextureDetail[15] = "TEXTURE_DETAIL";
 char g_strIniKeySystemMonitor[15] = "SYSTEM_MONITOR";
 char g_strIniKeySleepTime[11] = "SLEEP_TIME";
+char g_strIniKeyEax[4] = "EAX";
 char g_strIniKeyLanguage[9] = "LANGUAGE";
 char g_strIniValueCore[5] = "core";
 char g_strIniValueEnglish[8] = "ENGLISH";

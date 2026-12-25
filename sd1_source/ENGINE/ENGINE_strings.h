@@ -509,6 +509,8 @@ extern char g_strIniKeySoundOn[9];
 
 extern char g_strIniKeyMusicOn[9];
 
+extern char g_strIniKeyBpp[4];
+
 extern char g_strIniKeyGamma[6];
 
 extern char g_strIniKeySoundVol[10];
@@ -521,7 +523,11 @@ extern char g_strIniKeySystemMonitor[15];
 
 extern char g_strIniKeySleepTime[11];
 
+extern char g_strIniKeyEax[4];
+
 extern char g_strIniKeyLanguage[9];
+
+extern char *g04_iniKeys[17];
 
 extern char g_strIniValueCore[5];
 

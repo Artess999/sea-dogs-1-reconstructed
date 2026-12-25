@@ -3,14 +3,6 @@
 #include <string.h>
 #include "g04_common.h"
 
-static bool G04_ReadOneByte(HANDLE hFile, char &value)
-{
-    DWORD read = 0;
-    if (!ReadFile(hFile, &value, 1, &read, 0))
-        return false;
-    return read == 1;
-}
-
 int G04_INI_FILE::Parse(ENGINE_CONFIG *config)
 {
     if (config == 0)
@@ -32,9 +24,9 @@ int G04_INI_FILE::Parse(ENGINE_CONFIG *config)
     HANDLE hFile = CreateFileA(m_fileName, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, FILE_ATTRIBUTE_NORMAL, 0);
     if (hFile == INVALID_HANDLE_VALUE)
         return 0;
+    DWORD read;
 
-    bool ok = true;
-    for (int line = 0; line < 17 && ok; ++line)
+    for (int line = 0; line < 17; ++line)
     {
         char text[260];
         memset(text, 0, sizeof(text));
@@ -42,18 +34,23 @@ int G04_INI_FILE::Parse(ENGINE_CONFIG *config)
         char ch;
         do
         {
-            if (!G04_ReadOneByte(hFile, ch))
+            if (!ReadFile(hFile, &ch, 1, &read, 0))
             {
-                ok = false;
-                break;
+                CloseHandle(hFile);
+                return 0;
+            }
+            if (read != 1)
+            {
+                CloseHandle(hFile);
+                return 0;
             }
             text[len++] = ch;
         } while (ch != 9 && ch != 32);
 
-        if (!ok || len <= 0)
+        if (len <= 0)
         {
-            ok = false;
-            break;
+            CloseHandle(hFile);
+            return 0;
         }
         text[len - 1] = 0;
 
@@ -69,14 +66,17 @@ int G04_INI_FILE::Parse(ENGINE_CONFIG *config)
 
         do
         {
-            if (!G04_ReadOneByte(hFile, ch))
+            if (!ReadFile(hFile, &ch, 1, &read, 0))
             {
-                ok = false;
-                break;
+                CloseHandle(hFile);
+                return 0;
+            }
+            if (read != 1)
+            {
+                CloseHandle(hFile);
+                return 0;
             }
         } while (ch == 9 || ch == 32);
-        if (!ok)
-            break;
 
         SetFilePointer(hFile, -1, 0, FILE_CURRENT);
 
@@ -84,26 +84,28 @@ int G04_INI_FILE::Parse(ENGINE_CONFIG *config)
         len = 0;
         do
         {
-            if (!G04_ReadOneByte(hFile, ch))
+            if (!ReadFile(hFile, &ch, 1, &read, 0))
             {
-                ok = false;
-                break;
+                CloseHandle(hFile);
+                return 0;
+            }
+            if (read != 1)
+            {
+                CloseHandle(hFile);
+                return 0;
             }
             text[len++] = ch;
         } while (ch != 9 && ch != 32 && ch != 10 && ch != 13);
 
-        if (!ok || len <= 0)
+        if (len <= 0)
         {
-            ok = false;
-            break;
+            CloseHandle(hFile);
+            return 0;
         }
         text[len - 1] = 0;
 
         switch (keyIndex)
         {
-            case 0:
-                strcpy(config->moduleName, text);
-                break;
             case 1:
                 config->windowWidth = atol(text);
                 break;
@@ -123,14 +125,26 @@ int G04_INI_FILE::Parse(ENGINE_CONFIG *config)
             {
                 int soundOnValue = atol(text);
                 config->soundOnRaw = soundOnValue;
-                config->soundOff = (soundOnValue == 0) ? 1 : 0;
+                if (soundOnValue)
+                    config->soundOff = 0;
+                else
+                    config->soundOff = 1;
                 break;
             }
             case 7:
-                config->musicOff = (atol(text) == 0) ? 1 : 0;
+                if (atol(text))
+                    config->musicOff = 0;
+                else
+                    config->musicOff = 1;
                 break;
             case 8:
                 config->bpp = atol(text);
+                break;
+            case 0:
+                strcpy(config->moduleName, text);
+                break;
+            case 16:
+                strcpy(config->language, text);
                 break;
             case 9:
                 config->gamma = (float)atof(text);
@@ -153,9 +167,6 @@ int G04_INI_FILE::Parse(ENGINE_CONFIG *config)
             case 15:
                 config->eaxSetting = atol(text);
                 break;
-            case 16:
-                strcpy(config->language, text);
-                break;
             default:
                 break;
         }
@@ -164,10 +175,15 @@ int G04_INI_FILE::Parse(ENGINE_CONFIG *config)
         {
             for (;;)
             {
-                if (!G04_ReadOneByte(hFile, ch))
+                if (!ReadFile(hFile, &ch, 1, &read, 0))
                 {
-                    ok = false;
-                    break;
+                    CloseHandle(hFile);
+                    return 0;
+                }
+                if (read != 1)
+                {
+                    CloseHandle(hFile);
+                    return 0;
                 }
                 if (ch != 9 && ch != 32 && ch != 10 && ch != 13)
                 {
@@ -179,7 +195,7 @@ int G04_INI_FILE::Parse(ENGINE_CONFIG *config)
     }
 
     CloseHandle(hFile);
-    return ok ? 1 : 0;
+    return 1;
 }
 
 int G04_INI_FILE::Save(ENGINE_CONFIG *config)

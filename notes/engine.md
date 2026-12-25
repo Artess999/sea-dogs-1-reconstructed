@@ -1517,3 +1517,25 @@ differences are compiler tie-breaks and implementation-detail residues.
   `_ENGINE_TraceLog`, `0x411C10` -> `?GetAnimTime@ICoreApi@@UAEMM@Z`.
 - Report: Accuracy/Progress **84.89%** for `ENGINE`, Implemented **541/541**,
   `.text` parity `0x2b15a`.
+
+## G04_INI_FILE::Parse (2026-12-25)
+
+- `G04_INI_FILE::Parse` (`0x410B80`) is raised from 57.47% to **100.00%**.
+  REA (`ref/rea/ida/ENGINE/asm/410B80.asm`) shows the parser has no `ok`
+  flag: every `ReadFile` failure and empty-token check closes `hFile` and
+  returns `0` directly, while the loop always finishes with `CloseHandle` and
+  `return 1`. Source shape follows that flow with one shared, uninitialized
+  `DWORD read`, a separate `ReadFile` check and `read != 1` check at each
+  site, and `if (soundOnValue)` / `if (atol(text))` branches for the sound and
+  music flags; this restores the reference frame (`0x118`), local slots and
+  cleanup-block layout.
+- The switch cases are emitted in reference source order (1-8, 0, 16, 9-15).
+  The `g04_iniKeys` pointer table and the `BPP`/`EAX` strings were moved into
+  `d_strings.cpp` alongside the other ini key strings, matching the reference
+  data layout where `g04_iniKeys[17]` ends at `g_strIniKeyCoreModule`; this
+  resolves the `cmp esi, g_strIniKeyCoreModule` operand label as well.
+- Naming recheck: the catalogue symbol `?Parse@G04_INI_FILE@@QAEHPAUENGINE_CONFIG@@@Z`
+  confirms the class/method name; no reference string names `Parse` or its
+  parameter, so the semantic `config` name remains.
+- Report: Accuracy/Progress **84.97%** for `ENGINE`, Implemented **541/541**,
+  `.text` parity `0x2b15a`.
