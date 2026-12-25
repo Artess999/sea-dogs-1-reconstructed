@@ -128,10 +128,10 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
         case 1:
         {
             int width = (int)m_bih.biWidth;
+            int stride = m_stride;
             int height = (int)m_bih.biHeight;
-            unsigned int dstStride = (unsigned int)m_stride;
             unsigned char *srcRow = (unsigned char *)pixels;
-            unsigned char *dstRow = m_buffer + (height - 1) * (int)dstStride;
+            unsigned char *dstRow = m_buffer + (height - 1) * stride;
             do
             {
                 unsigned char *srcPtr = srcRow;
@@ -153,18 +153,18 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
                     dstPtr += 3;
                 } while (--pixelCount);
                 srcRow += pitch;
-                dstRow -= dstStride;
+                dstRow -= stride;
             } while (--height);
             return;
         }
 
         case 2:
         {
-            int width = (int)m_bih.biWidth;
             int height = (int)m_bih.biHeight;
-            unsigned int dstStride = (unsigned int)m_stride;
+            int stride = m_stride;
+            int width = (int)m_bih.biWidth;
             unsigned char *srcRow = (unsigned char *)pixels;
-            unsigned char *dstRow = m_buffer + (height - 1) * (int)dstStride;
+            unsigned char *dstRow = m_buffer + (height - 1) * stride;
             do
             {
                 unsigned char *srcPtr = srcRow;
@@ -173,12 +173,12 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
                 do
                 {
                     unsigned int pixel = *(const unsigned int *)srcPtr;
-                    unsigned int blue = (pixel & 0x1f) << 3;
-                    unsigned int green = (pixel & 0x7e0) << 5;
                     unsigned int red = pixel & 0xf800;
-                    unsigned char *blueBytes = (unsigned char *)&blue;
-                    unsigned char *greenBytes = (unsigned char *)&green;
+                    unsigned int green = (pixel & 0x7e0) << 5;
+                    unsigned int blue = (pixel & 0x1f) << 3;
                     unsigned char *redBytes = (unsigned char *)&red;
+                    unsigned char *greenBytes = (unsigned char *)&green;
+                    unsigned char *blueBytes = (unsigned char *)&blue;
                     dstPtr[0] = blueBytes[0];
                     dstPtr[1] = greenBytes[1];
                     dstPtr[2] = redBytes[1];
@@ -186,7 +186,7 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
                     dstPtr += 3;
                 } while (--pixelCount);
                 srcRow += pitch;
-                dstRow -= dstStride;
+                dstRow -= stride;
             } while (--height);
             return;
         }
@@ -195,9 +195,9 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
         {
             int width = (int)m_bih.biWidth;
             int height = (int)m_bih.biHeight;
-            unsigned int dstStride = (unsigned int)m_stride;
             unsigned char *srcRow = (unsigned char *)pixels;
-            unsigned char *dstRow = m_buffer + (height - 1) * (int)dstStride;
+            int stride = m_stride;
+            unsigned char *dstRow = m_buffer + (height - 1) * stride;
             do
             {
                 unsigned char *srcPtr = srcRow;
@@ -206,25 +206,26 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
                 do
                 {
                     unsigned int pixel = *(const unsigned int *)srcPtr;
-                    short pixel16 = (short)pixel;
-                    memcpy(dstPtr, &pixel16, sizeof(pixel16));
-                    dstPtr[2] = (unsigned char)(pixel >> 16);
+                    *(unsigned short *)dstPtr = (unsigned short)pixel;
+                    unsigned int shifted = pixel >> 8;
+                    unsigned char *shiftedBytes = (unsigned char *)&shifted;
+                    dstPtr[2] = shiftedBytes[1];
                     srcPtr += 3;
                     dstPtr += 3;
                 } while (--pixelCount);
                 srcRow += pitch;
-                dstRow -= dstStride;
+                dstRow -= stride;
             } while (--height);
             return;
         }
 
         case 4:
         {
-            int width = (int)m_bih.biWidth;
             int height = (int)m_bih.biHeight;
-            unsigned int dstStride = (unsigned int)m_stride;
+            int stride = m_stride;
             unsigned char *srcRow = (unsigned char *)pixels;
-            unsigned char *dstRow = m_buffer + (height - 1) * (int)dstStride;
+            unsigned char *dstRow = m_buffer + (height - 1) * stride;
+            int width = (int)m_bih.biWidth;
             do
             {
                 unsigned char *srcPtr = srcRow;
@@ -233,14 +234,15 @@ void VIDEO_AVI::Frame(unsigned int *pixels, int pitch, int format)
                 do
                 {
                     unsigned int pixel = *(const unsigned int *)srcPtr;
-                    short pixel16 = (short)pixel;
-                    memcpy(dstPtr, &pixel16, sizeof(pixel16));
-                    dstPtr[2] = (unsigned char)(pixel >> 16);
+                    *(unsigned short *)dstPtr = (unsigned short)pixel;
+                    unsigned int shifted = pixel >> 8;
+                    unsigned char *shiftedBytes = (unsigned char *)&shifted;
+                    dstPtr[2] = shiftedBytes[1];
                     srcPtr += 3;
                     dstPtr += 4;
                 } while (--pixelCount);
                 srcRow += pitch;
-                dstRow -= dstStride;
+                dstRow -= stride;
             } while (--height);
             return;
         }
