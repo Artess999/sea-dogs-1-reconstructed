@@ -991,18 +991,19 @@ int CSOUND::IsSoundPlaying(const char *name)
 // 0x424A50
 int CSOUND::IsSoundPlayingId(unsigned int id)
 {
-    unsigned int soundIdx = id & 0xFFFF;
-    unsigned int sub = id >> 16;
-    if (soundIdx >= (unsigned int)m_soundCount)
+    int soundIdx = id & 0xFFFF;
+    int sub = id >> 16;
+    if (soundIdx < 0 || soundIdx >= m_soundCount)
         return 0;
-    if (sub >= 16)
+    if (sub < 0 || sub >= 16)
         return 0;
     IDirectSoundBuffer *buf = m_sounds[soundIdx].m_buffers[sub];
     if (!buf)
         return 0;
-    DWORD status = 0;
+    DWORD status;
     buf->GetStatus(&status);
-    if ((status & DSBSTATUS_PLAYING) == 0)
-        return 0;
-    return 1;
+    int playing = 1;
+    if (!(status & DSBSTATUS_PLAYING))
+        playing = 0;
+    return playing;
 }

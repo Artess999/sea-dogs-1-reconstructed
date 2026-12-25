@@ -1604,3 +1604,23 @@ differences are compiler tie-breaks and implementation-detail residues.
   `factor` stays semantic.
 - Report: Accuracy/Progress **85.72%** for `ENGINE`, Implemented **541/541**,
   `.text` parity `0x2b1aa`, `datacmp` issues **0**.
+
+## CSOUND::IsSoundPlayingId (2026-12-26)
+
+- `CSOUND::IsSoundPlayingId` (`0x424A50`) is raised from 52.94% to **100.00%**.
+  REA (`ref/rea/ida/ENGINE/asm/424A50.asm`) shows signed range checks on both
+  index values (`test eax,eax; jl`, `cmp eax,[ecx+0x6A6EC]; jge`,
+  `test edx,edx; jl`, `cmp edx,0x10; jge`), so `soundIdx` and `sub` are `int`
+  locals derived from the unsigned `id`; the lookup keeps
+  `m_sounds[soundIdx].m_buffers[sub]` as an array index. The final flag path
+  initializes an `int playing = 1` and clears it when
+  `!(status & DSBSTATUS_PLAYING)`, reproducing the reference
+  `mov cl, byte ptr [esp+8]; mov eax,1; test al,cl; jne; xor eax,eax` shared
+  epilogue instead of the branchless `and eax,1` form from a direct return of
+  `!= 0`. The `DWORD status` local stays uninitialized, matching the reference
+  `GetStatus(&status)` call with no preceding store.
+- Naming recheck: the canonical symbol `?IsSoundPlayingId@CSOUND@@QAEHI@Z`
+  confirms the `int` return, `CSOUND` owner and `unsigned int id` parameter; no
+  reference string names the method or parameter, so `id` remains semantic.
+- Report: Accuracy/Progress **85.95%** for `ENGINE`, Implemented **541/541**,
+  `datacmp` issues **0**.
