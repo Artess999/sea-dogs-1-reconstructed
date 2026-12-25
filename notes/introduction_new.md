@@ -4,8 +4,10 @@ Status: **IN PROGRESS** (2026-12-24). **78/78** function rows implemented and
 matched (`Implemented == function_count`), all module bodies present in the
 catalogue, `datacmp` 223 variables / 0 issues, `verexp` empty, all **5/5
 vtables 100%**, missed-method audit clean/documented, `.text` accepted ==
-analysis (`0xbe10`). **72 of 78** function rows are exact (100.00%); 6 rows
-remain compiler register/scheduling/FP tie-breaks. Raw pointer arithmetic in
+analysis (`0xbda0`). **73 of 78** function rows are exact (100.00%); 5 rows
+remain compiler register/scheduling/FP tie-breaks. `INTRO_FONT::BlendSurfaces`
+uses the user-approved (2026-12-25) reference-matching `__asm` pixel loop and
+is exact (100.00%). Raw pointer arithmetic in
 game code was removed in the second pass; `Layout` removed its goto flow,
 while `InputChar` uses standard cleanup `goto done` exits to the shared
 epilogue and `FindMarker` keeps its standard search `goto fail/found` return
@@ -15,11 +17,11 @@ labels.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.63%**, Progress **96.63%**, Implemented **78/78** (72 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **97.58%**, Progress **97.58%**, Implemented **78/78** (73 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xbe10` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xbda0` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x10) + RTM `VC98\LIB` (`0x0a/8168` CRT); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3; ref has 14 module objects vs our 10 TUs) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 2 (0 with non-padding bytes); `structure_audit`: no `code` or strong outside start in module range; module range has only padding + one documented 1-byte switch-table span |
 
@@ -166,11 +168,13 @@ Key layout facts verified against `ref`:
 - `BlendSurfaces`: channel-mask selection for 565 (`shift=11`, mask `0x3F003F`)
   and 555 (`shift=10`, mask `0x1F001F`); average packing formula uses
   `m_avgR/m_avgG/m_avgB` with R in the high component and B in the low
-  `>>3` component (`g_conv474 = (B>>3) + 8*((G & 0x1FFFFFFC)+32*(R & 0xFFFFF8))`
-  for 565, analogous `4*(...)` for 555); fill masks truncate to 16 bits;
-  `v07(a2,&rect)` width/height are `rect.right`/`rect.bottom`; destination row
-  pointer advances from the saved row start by `g_conv440`, source by
-  `2*g_conv438`.
+  `>>3` component (`g_blendTransparentColor = (B>>3) + 8*((G & 0x1FFFFFFC)+
+  32*(R & 0xFFFFF8))` for 565, analogous `4*(...)` for 555); `v07` width/height
+  are `rect.right`/`rect.bottom`. The reference pixel loop (659 bytes) is
+  hand-written assembly identical to the approved `TWN_FONT`/`MenuFont`/
+  `INTRODUCTION::INTRO_FONT` bodies; the user-approved (2026-12-25) `__asm`
+  block in `sd1_source/INTRODUCTION_NEW/g_font.cpp` reproduces the EBP frame,
+  register allocation and instruction stream exactly (100.00%).
 - `ClipBlit`: scales source rect (`a3`) to destination (`a4`) with float
   ratios; clamps destination against surface bounds (`bounds.right/bottom`)
   and maps clipped deltas back into source coordinates.
@@ -209,14 +213,14 @@ Key layout facts verified against `ref`:
     (`unk_00`, `unk_10`, `unk_34`, `unk_3C` with named padding fields covering
     the full `0x40` bytes), casts once to `INTRO_VIEW *view`, and writes
     `view->unk_00/unk_10/unk_34/unk_3C` with no `(char *)` offset arithmetic.
-  - `INTRO_FONT::BlendSurfaces` keeps the reference byte-pitch globals
-    `g_conv438/g_conv440` (data comparison unchanged) but computes local
-    element pitches `srcPitch = g_conv438 / sizeof(dword)` and
-    `dstPitch = g_conv440 / sizeof(WORD)`; row reads use
-    `dword *rowNext = row + srcPitch; *rowNext`, and outer row advances use
-    `dst += dstPitch`, `src += srcPitch * 2`. Behavior is identical, pitch is
-    in typed elements, and the row-start advance bug from the first pass was
-    already corrected (`dst` advances from the saved row start).
+  - `INTRO_FONT::BlendSurfaces` (user-approved 2026-12-25) is the reference
+    hand-written `__asm` pixel loop matched byte-for-byte to the already
+    approved `TWN_FONT`/`MenuFont`/`INTRODUCTION::INTRO_FONT` form, keeping this
+    module's globals (`g_blendSrcPitch`, `g_blendDstPitch`,
+    `g_blendTransparentColor`, `g_blendBlueShift`, `g_blendGreenMask`,
+    `g_blendWidth`, `g_blendHeight`, `g_blendRow`, `g_blendCol`,
+    `g_blendPixel0`, `g_blendPixel1`). The typed clean-C pixel loop from the
+    second pass is superseded; the row now matches at 100.00%.
   - Remaining `(char *)` uses are benign string/API conversions
     (`(char *)music`, `(char *)faceName`/`str`, `malloc` result) and not
     pointer arithmetic or raw offset writes.
@@ -246,14 +250,8 @@ Key layout facts verified against `ref`:
 
 All module bodies are implemented and all functional controls/calls/field
 accesses are present; `Implemented 78/78`. The remaining rows mismatch on VC6
-instruction/register/stack placement. The 6 non-exact rows:
+instruction/register/stack placement. The 5 non-exact rows:
 
-- `BlendSurfaces` 25.64% - the reference's short 16-bit `setz/neg/and` masks
-  compile to a longer branchless mask sequence from the typed source; register
-  roles for the typed row pointers, pitch conversions and FP/color temporaries
-  differ. Formula/masks/row pitch match the reference behavior; typed pitch
-  conversion (from byte pitch globals to `dword *`/`WORD *` elements) accounts
-  for the small second-pass drop from 26.35%.
 - `Layout` 40.73% - pointer/base variable register roles (`v4`/line width),
   local 1024-byte stack buffer slot offsets and compiler spills differ.
 - `IntroDrawText` 41.32% - local RECT/variable stack-slot order differs
@@ -411,3 +409,17 @@ count); no byte patches or toolchain workarounds were used.
 ## LIBC `_srand` closure restored (2026-12-20)
 
 `0x10006788` is the reference's 10-byte `LIBC.LIB` `_srand` body; `_rand` at `0x10006792` reads the same CRT `_holdrand` seed at `0x1000e898`. Source now calls CRT `srand(GetTickCount())`; the custom `SetTimeValue` helper and duplicate `g_timeValue` module global were removed. Folded markers remapped (`0x10001070` -> `?LoadState@Entity`, `0x100042d0` -> `??1INTRO_PATH@@QAE@XZ`). Verified: `reccmp` 78/78 Implemented, Accuracy/Progress 90.07%, 5/5 vtables 100%, `datacmp` 224/0, `verexp` empty, `.text` parity `0xbdc0`. Remaining Rich diff is `0xc1c7b`/closure counts (`0x10000 65/61`, `0xa1fe8 81/67`, `0xb20ff 14/10`).
+
+## `INTRO_FONT::BlendSurfaces` inline asm (user-approved 2026-12-25)
+
+The reference body at `0x10005610` (659 bytes) is byte-identical to the
+already approved/closed `TWN_FONT::BlendSurfaces`, `MenuFont::BlendSurfaces`
+and `INTRODUCTION::INTRO_FONT::BlendSurfaces` bodies (only global addresses
+and field names differ). The user approved the inline asm block for the
+`INTRODUCTION_NEW` method as well; the verified source form was ported to
+`sd1_source/INTRODUCTION_NEW/g_font.cpp` with this module's globals, keeping
+the original `if (!m_hasAvg)` branch layout. Verified after rebuild
+(accepted + analysis): `reccmp --nolib` **78/78** Implemented, Accuracy/Progress
+**97.58%**, `INTRO_FONT::BlendSurfaces` **100.00%** (73/78 exact rows),
+`datacmp --all` 223 variables / 0 issues, `verexp` empty, vtables 5/5 100%,
+`.text` parity `0xbda0` on both sides.
