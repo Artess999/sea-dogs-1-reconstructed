@@ -9,13 +9,18 @@ static int CoreScanDelimiter(const char *text)
     int i = 0;
     for (;;)
     {
+        char c = text[i];
         int j;
+        int found = 0;
         for (j = 0; j < 4; ++j)
         {
-            if (text[i] == g_idfDelims[j])
+            if (c == g_idfDelims[j])
+            {
+                found = 1;
                 break;
+            }
         }
-        if (j >= 4)
+        if (!found)
             break;
         ++i;
     }
@@ -205,30 +210,40 @@ int CORE_DIALOG::FindTag(int start, char tag, char **out)
     int pos = start;
     int inTag = 0;
     int tagPos = -1;
+    int star = 0;
+    int dataSize;
+    char *data;
+    if (tag == '*')
+        star = 1;
     if (pos < 0)
-        return -1;
-    int dataSize = (int)m_dataSize;
-    int limit = dataSize;
+        goto error;
+    dataSize = (int)m_dataSize;
     if (pos >= dataSize)
-        return -1;
-    char *data = m_origData;
+        goto error;
+    data = m_origData;
     if (!data)
-        return -1;
-    int star = (tag == '*');
-    for (;;)
+        goto error;
+    while (pos < dataSize)
     {
         if (inTag && data[pos] == '>')
-            break;
+        {
+            m_editData[pos] = 0;
+            return tagPos;
+        }
         if (data[pos] == '<')
         {
-            if (pos >= limit - 1)
+            if (pos >= dataSize - 1)
                 return -1;
             if (star)
             {
                 inTag = 1;
                 tagPos = pos;
                 char *p = data + pos + 2;
-                int delimiterLen = p ? CoreScanDelimiter(p) : 0;
+                int delimiterLen = 0;
+                if (!p)
+                    delimiterLen = 0;
+                else
+                    delimiterLen = CoreScanDelimiter(p);
                 pos += delimiterLen + 2;
                 *out = m_editData + pos;
             }
@@ -237,17 +252,19 @@ int CORE_DIALOG::FindTag(int start, char tag, char **out)
                 inTag = 1;
                 tagPos = pos;
                 char *p = data + pos + 2;
-                int delimiterLen = p ? CoreScanDelimiter(p) : 0;
+                int delimiterLen = 0;
+                if (!p)
+                    delimiterLen = 0;
+                else
+                    delimiterLen = CoreScanDelimiter(p);
                 pos += delimiterLen + 2;
                 *out = m_editData + pos;
             }
         }
         ++pos;
-        if (pos >= limit)
-            return -1;
     }
-    m_editData[pos] = 0;
-    return tagPos;
+error:
+    return -1;
 }
 
 int CORE_DIALOG::SetState(char *pathName, const char *nodeName, int state)

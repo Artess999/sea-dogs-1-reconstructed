@@ -25,7 +25,7 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 97.57% / Progress 97.57%**
+  - **Accuracy 98.11% / Progress 98.11%**
   - **90 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE`: `.text 0x155ca` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **461 variables MATCH,
@@ -116,11 +116,15 @@
   reference `rep movsd`/`rep movsb` and `rep stosd`/`rep stosb` dword-plus-tail
   expansion.  A hand-written scalar dword loop was tested and compiled to
   scalar instructions, so the intrinsic source form is retained.
-- `sd1_source/CORE/e_dialog.cpp`, `c_idf.cpp` - `FindTag` shares one
-  `CoreScanDelimiter` loop between the `*` and tag branches; `FindLinkAt`
+- `sd1_source/CORE/e_dialog.cpp`, `c_idf.cpp` - `CoreScanDelimiter` scans a
+  cached `char c` and a `found` flag (the two inlined star/tag copies match
+  the reference scan loops); `FindTag` validates `pos`/data up front, sets
+  `inTag`/`tagPos`, walks `while (pos < dataSize)` and returns inside the
+  loop on `>`, with the per-branch `p` null check and `else` scan call
+  reproducing the reference branch layout; `FindLinkAt`
   matches the reference exactly with inline `(int)m_dataSize - 1` bounds
   (hoisted to the reference `ecx`/`esi` limit pair), early `char` flag load
-  and a local `char` for the found-state test; `FindTag`,
+  and a local `char` for the found-state test;
   `FindNextAttribute`, `SetState`, `FindKey`, `GetField` and
   `FindRecord` follow the reference branches.  `Parse` reproduces the
   reference with a `pos` variable, a `found` loop guard, `FindTag(..., &nodeName)`
@@ -257,7 +261,7 @@ or handlers.
 
 | Address | Row | Score | Evidence / residue |
 |---|---|---:|---|
-| 0x1000d130 | `CORE_DIALOG::FindTag` | 29.25 | Shared `CoreScanDelimiter` helper inlines into the two reference star/tag branches; register roles (`eax`/`edx`/`esi`) and repeated scan sequence remain |
+| 0x1000d130 | `CORE_DIALOG::FindTag` | 90.38 | Functional identity: validation/loop CFG, frame, registers (`edx` pos, `esi` this/scan index, `edi` dataSize/`p`, `ecx` inTag, `bl` tag/scan char, `ebp` scan index), stack slots (`star` `[esp+0x14]`, `dataSize` `[esp+0x18]`, `tagPos` `[esp+0x20]`), both inlined `CoreScanDelimiter` copies, null path (`jne`/`xor`/`jmp`) and tail epilogue all match. Residue is the early `star` flag test: `star = 0; if (tag == '*') star = 1;` is evaluated before validation (the reference emits it after the checks), which is required to reproduce the reference C2 register allocation; the early block adds `mov al, tag`/`cmp al,'*'` before the checks and omits the reference's post-check `mov bl,tag` block, shifting the preamble branch offsets. Any source move of the flag test after the checks switches C2 to the default allocation (`pos` in `esi`, `this` in `ebp`, `dataSize` in `ebx`) and loses ~0.45 of the match, so the clean early form is retained |
 | 0x10004d40 | `LCORE::ProcessMessage` | 89.75 | Functional identity: every case body, guard, packet cursor update, helper expansion and both catch handlers match. Source uses inline `UpdateLoading`, `SetCoreMenu`, `ProcessStoryPacket` and `FindScript` helpers; residue is missing original unreferenced helper-local slots (reference frame `0x32c` vs ours `0x318`, holes at `-0x178`, `-0x1a0`, `-0x1ac`, `-0x1b0`, `-0x2d8`), helper-local/temp slot offsets shifted by those holes (including 19 inlined-strcpy temps), two extra header local stores for `msgCmd`/`dialogPlayer`, and C2 block-order tie-break in the `3010` location switch (shared cinema tail after the middle branch rather than the first, shifting jump-table offsets) |
 | 0x1000c210 | `CORE_DecompressFile` | 96.12 | Frame 0x18, callee-saved roles, stack slots and the shared `byte len` temp reusing the dead argument slot now match; the RLE copy/fill loops expand to the reference `rep movsd`/`rep stosd` forms. Remaining residue is instruction-order tie-breaks only: the `got != size` test loads through EAX in the reference instead of comparing memory, the fill-branch argument setup interleaves the length conversion and value load differently, and the literal branch emits the destination LEA before the length zero-extension |
 | 0x100014a0 | `CORE_ACTION::RunAction` | 63.57 | Functional identity restored: `LogActionMessage` inlines the action-log blocks with `g_actionLog*` globals, `ParseQuotedValue` is inlined with the reference quote scan and 15/16-argument bound, the address-taken shared `amount` scratch restores frame `0x22940`, and the negative `slotIdx` guard is present. Residue is C2 stack-slot pair ordering (`cmd`/`prev` and `typePtr`/`textPtr`), the `rem` computation (`sub`/`dec` vs reference `or`/`sub`/`add`), and register/spill tie-breaks in the switch cases |
