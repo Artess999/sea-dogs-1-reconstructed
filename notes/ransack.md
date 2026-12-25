@@ -240,9 +240,6 @@ slots. Largest remaining causes:
   stack temporaries. Logic verified against reference asm.
 - `RansackTextPanel::Layout` 38.64%: word-wrap scan/line state matches the
   reference pseudocode; local/stack/register allocation around `line[]` differs.
-- `Ransack2D::AttachEditBoxButtons` 56.45%: reference keeps `this` in ESI and
-  the new button in EDI; our compiler swaps them. The callback pointer now
-  resolves to the same folded empty address; no missing handler/body.
 - `RansackTransferButtonNotify` 50.65%: callback is `void`; cases 1/2 and the
   scroll loops use direct `return` epilogues. Button/transfer parameter register
   roles and the case-7 weight loop remain register/block-layout residues.
@@ -315,7 +312,6 @@ slots. Largest remaining causes:
 | 50.65% | 0x1000a170 | RansackTransferButtonNotify |
 | 51.23% | 0x10007bc0 | RansackShipExchangeButtonNotify |
 | 52.76% | 0x100097d0 | RansackTransfer::RenderList |
-| 56.45% | 0x1000c9b0 | Ransack2D::AttachEditBoxButtons |
 | 58.06% | 0x1000bc00 | RansackPath::ResolveTemplate |
 | 82.85% | 0x1000bdb0 | RansackPath::ResolveApp |
 | 92.09% | 0x10009610 | RansackTransfer::UpdateRow |
@@ -2338,3 +2334,39 @@ perfect function rows **170 / 196**, datacmp 711 variables / 0 issues, vtables
 10/10 100%, `verexp` empty; `method_queue.py refresh` drops the row from the
 queue.
 
+## Ransack2D::AttachEditBoxButtons functional identity and matching closure (2026-12-25)
+
+REA IDA at `0x1000C9B0` (377 bytes) and the reconstructed source are
+functionally identical: reject a null edit box; scan `m_widgets[0..m_widgetCount)`
+for the edit box and return when not found; create the scroll-up
+`RansackButton` with `state` and `flags | 0x10`, call `Setup(0, rc1, ...,
+RansackNoopCallback, edit)`, release it on failure, register it in `m_widgets`
+with `m_type = 0` and store it in `edit->m_scrollUp`; call `SetSize(60)` on the
+stored pointer (even when creation failed, matching the reference null
+dereference documented in `docs/original-engine-bugs.md`); then repeat the
+same sequence for the scroll-down button (`Setup(1, rc2, ...)`,
+`edit->m_scrollDown`). The row is now **100.00%** (was 56.45%).
+
+The remaining differences were resolved by restoring the reference source
+shape used by the MENU sibling: keep a separate `createdUp`/`createdDown`
+local for the result of `new` and a `up`/`down` result local initialized to 0
+and assigned in both arms (`up = 0` on failure, `up = createdUp` on success).
+VC6 then colors `this` to ESI, `createdUp` to EDI, the final `up` to ECX, and
+keeps `edit` in EBP and the flags in EBX, giving the reference registration
+store, the direct `mov ecx, edi` before `SetSize`, and the two epilogues.
+The callback still resolves to the same folded empty body.
+
+Naming recheck: the canonical decorated symbol
+`?AttachEditBoxButtons@Ransack2D@@QAEXPAVRansackEditBox@@PAUtagRECT@@1HH@Z`
+confirms `void __thiscall Ransack2D::AttachEditBoxButtons(RansackEditBox *,
+RECT *, RECT *, int, int)`. No reference RANSACK DLL ASCII or UTF-16 string
+contains `AttachEditBoxButtons`, `extraFlags`, `rc1`, `rc2`, `scrollUp` or
+`scrollDown`; the semantic names are retained.
+
+Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` and
+`build_debug_vc6.py --target RANSACK` report `.text 0x1561a bytes on both
+sides`; reccmp reports `Ransack2D::AttachEditBoxButtons (0x1000c9b0) is
+100.00% similar to the original`, Accuracy **96.20%**, Progress **96.20%**,
+Implemented **196 / 196**, perfect function rows **172 / 196**, datacmp 711
+variables / 0 issues, vtables 10/10 100%, `verexp` empty;
+`method_queue.py refresh` drops the row from the queue.

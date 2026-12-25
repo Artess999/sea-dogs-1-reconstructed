@@ -221,3 +221,21 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Reconstruction status: preserved verbatim to match `ref/`; the C4716
   missing-return warning is suppressed locally with `#pragma warning(disable :
   4716)` so the generated body is instruction-identical.
+
+### 14. `Ransack2D::AttachEditBoxButtons` dereferences a null button pointer on allocation or setup failure (`RANSACK`, `0x1000c9b0`)
+
+- Source: `sd1_source/RANSACK/e_2d.cpp`, `Ransack2D::AttachEditBoxButtons`.
+- Both button creation blocks release the new `RansackButton` on `Setup`
+  failure and leave the result pointer at 0 (the `operator new` failure path
+  also sets it to 0), then unconditionally store that pointer in
+  `edit->m_scrollUp` / `edit->m_scrollDown` and call the virtual `SetSize(60)`
+  through it. The reference reaches `xor ecx,ecx; jmp 0x1000ca68` (first
+  button) and `xor ecx,ecx` at `0x1000cad8` (second button), then executes
+  `mov eax,[ecx]` and `call dword ptr [eax+18h]` with `ecx` equal to 0.
+- Evidence: REA IDA ASM `ref/rea/ida/RANSACK/asm/1000C9B0.asm`
+  (`0x1000ca0e..0x1000ca72`, `0x1000ca97..0x1000caa3`,
+  `0x1000cad8..0x1000cae7`); `notes/ransack.md`
+  (`Ransack2D::AttachEditBoxButtons functional identity and matching closure`).
+- Reconstruction status: preserved verbatim to match `ref/` (the source still
+  calls `up->SetSize(60)`/`down->SetSize(60)` after the failure path leaves the
+  pointer null). Setup or allocation failure therefore crashes.

@@ -105,39 +105,51 @@ void Ransack2D::AttachEditBoxButtons(RansackEditBox *edit, RECT *rc1, RECT *rc2,
 
     int flags = extraFlags | 0x10;
 
-    RansackButton *up = new RansackButton(m_owner);
-    if (up)
+    RansackButton *up = 0;
+    RansackButton *createdUp = new RansackButton(m_owner);
+    if (!createdUp)
     {
-        if (!up->Setup(0, rc1, state, flags, (int)RansackNoopCallback, (int)edit))
+        up = 0;
+    }
+    else
+    {
+        if (!createdUp->Setup(0, rc1, state, flags, (int)RansackNoopCallback, (int)edit))
         {
-            static_cast<RansackControl *>(up)->~RansackControl();
-            operator delete(up);
+            static_cast<RansackControl *>(createdUp)->~RansackControl();
+            operator delete(createdUp);
             up = 0;
         }
         else
         {
-            m_widgets[m_widgetCount] = up;
+            m_widgets[m_widgetCount] = createdUp;
             m_widgets[m_widgetCount]->m_type = 0;
             ++m_widgetCount;
+            up = createdUp;
         }
     }
     edit->m_scrollUp = up;
     up->SetSize(60);
 
-    RansackButton *down = new RansackButton(m_owner);
-    if (down)
+    RansackButton *down = 0;
+    RansackButton *createdDown = new RansackButton(m_owner);
+    if (!createdDown)
     {
-        if (!down->Setup(1, rc2, state, flags, (int)RansackNoopCallback, (int)edit))
+        down = 0;
+    }
+    else
+    {
+        if (!createdDown->Setup(1, rc2, state, flags, (int)RansackNoopCallback, (int)edit))
         {
-            static_cast<RansackControl *>(down)->~RansackControl();
-            operator delete(down);
+            static_cast<RansackControl *>(createdDown)->~RansackControl();
+            operator delete(createdDown);
             down = 0;
         }
         else
         {
-            m_widgets[m_widgetCount] = down;
+            m_widgets[m_widgetCount] = createdDown;
             m_widgets[m_widgetCount]->m_type = 0;
             ++m_widgetCount;
+            down = createdDown;
         }
     }
     edit->m_scrollDown = down;
