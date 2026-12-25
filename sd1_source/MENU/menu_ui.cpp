@@ -918,78 +918,73 @@ int __fastcall ParseControlEntry(const char *app, const char *key, void *out)
 int __fastcall CreateLayoutEditBox(const char *app, const char *key, int surface, Menu2D *menu2d, int id, void *desc,
                                    int callback, int owner)
 {
-    MENU_EDITBOX_LAYOUT *layout = (MENU_EDITBOX_LAYOUT *)desc;
     int selector = -1;
-    int coordX;
-    int coordY;
-    int coordBottom;
-    double offset;
+    int xCoord;
+    int yCoord;
+    int bottomCoord;
     int xPos;
-    int yPos;
     int bottom;
     int top;
     RECT rectA;
     RECT rectB;
-    RECT rc;
-    RECT rc2;
     RECT box;
-    RECT surfaceRect0;
-    RECT surfaceRect1;
-    RECT surfaceRect2;
-    const char *text;
+    RECT rc1;
+    RECT rc2;
     MenuEditBox *edit;
+    MENU_EDITBOX_LAYOUT *layout;
 
-    text = g_menuPath->GetKey(app, key);
-    sscanf(text, g_strFormatInt8, &selector, &coordX, &coordY, &coordBottom);
+    layout = reinterpret_cast<MENU_EDITBOX_LAYOUT *>(desc);
+    sscanf(g_menuPath->GetKey(app, key), g_strFormatInt8, &selector, &xCoord, &yCoord, &bottomCoord);
     g_api2d->GetSpriteRect(g_scrollUpNormal, &rectA);
     g_api2d->GetSpriteRect(g_scrollDownNormal, &rectB);
 
+    float offset;
     if (selector == -2)
-        offset = (double)g_editBoxLeftMargin;
+        offset = g_editBoxLeftMargin;
     else
-        offset = (double)rectA.right + (double)g_editBoxMargin;
+        offset = rectA.right + g_editBoxMargin;
 
-    xPos = (int)((double)coordX * g_uiScaleX - offset);
-    yPos = (int)((double)coordY * g_uiScaleY);
-    bottom = (int)((double)coordBottom * g_uiScaleY - (double)g_editBoxMargin - (double)rectB.bottom);
-
+    xPos = (int)(xCoord * g_uiScaleX - offset);
     layout->xPos = xPos;
+    layout->yPos = (int)(yCoord * g_uiScaleY);
     layout->xPos2 = xPos;
-    layout->yPos = yPos;
+    bottom = (int)(bottomCoord * g_uiScaleY - g_editBoxMargin - rectB.bottom);
     layout->bottom = bottom;
     layout->xPos3 = xPos;
-    top = yPos + rectA.bottom + 1;
+    top = layout->yPos + (rectA.bottom + 1);
     layout->top = top;
     layout->height = bottom - top;
 
     box.left = xPos;
     box.top = top;
     box.right = xPos + rectA.right;
-    box.bottom = bottom;
+    box.bottom = top + layout->height;
 
     edit = menu2d->CreateEditBox(id, &box, 10, callback, owner);
 
-    rc = rectA;
-    OffsetRect(&rc, layout->xPos, layout->yPos);
+    rc1 = rectA;
+    OffsetRect(&rc1, layout->xPos, layout->yPos);
     rc2 = rectB;
     OffsetRect(&rc2, layout->xPos2, layout->bottom);
-    menu2d->AttachEditBoxButtons(edit, &rc, &rc2, 0, 7);
+    menu2d->AttachEditBoxButtons(edit, &rc1, &rc2, 0, 7);
 
     if (selector == -1)
     {
-        g_api2d->GetSpriteRect(g_scrollSurfaceSets[0].surface0, &surfaceRect0);
-        g_api2d->GetSpriteRect(g_scrollSurfaceSets[0].surface1, &surfaceRect1);
-        g_api2d->GetSpriteRect(g_scrollSurfaceSets[0].surface2, &surfaceRect2);
+        RECT upRect, downRect, vlineRect;
+        g_api2d->GetSpriteRect(g_scrollSurfaceSets[0].surface0, &upRect);
+        g_api2d->GetSpriteRect(g_scrollSurfaceSets[0].surface1, &downRect);
+        g_api2d->GetSpriteRect(g_scrollSurfaceSets[0].surface2, &vlineRect);
     }
     if (selector == -2)
     {
-        g_api2d->GetSpriteRect(g_scrollSurfaceSets[1].surface0, &surfaceRect2);
-        g_api2d->GetSpriteRect(g_scrollSurfaceSets[1].surface1, &surfaceRect1);
-        g_api2d->GetSpriteRect(g_scrollSurfaceSets[1].surface2, &surfaceRect0);
+        RECT upRect, downRect, vlineRect;
+        g_api2d->GetSpriteRect(g_scrollSurfaceSets[1].surface0, &upRect);
+        g_api2d->GetSpriteRect(g_scrollSurfaceSets[1].surface1, &downRect);
+        g_api2d->GetSpriteRect(g_scrollSurfaceSets[1].surface2, &vlineRect);
     }
     if (selector >= 0)
     {
-        FillScaledRect(surface, 2, rc.left - 7, rc.top - 7, rc2.right + 7, rc2.bottom + 7, 0);
+        FillScaledRect(surface, 2, rc1.left - 7, rc1.top - 7, rc2.right + 7, rc2.bottom + 7, 0);
     }
     return (int)edit;
 }

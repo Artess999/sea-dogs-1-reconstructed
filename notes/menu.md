@@ -5,16 +5,16 @@ implemented and matched (`Implemented == function_count`, **241/241**),
 module data is annotated (`datacmp`: **819 variables, 0 issues**),
 `verexp` is empty, all **14/14 vtables are 100%**, and the missed-method
 audit has blind 0 / gap-unexplained 0 / 0 strong structure-only starts.
-`reccmp --nolib` reports Accuracy **93.80%**, Progress **93.80%**:
-**205 of 241** function rows are exact (100.00%); the remaining 36 rows
-are open codegen/source-form residues (27 rows below 70%), listed below.
+`reccmp --nolib` reports Accuracy **93.98%**, Progress **93.98%**:
+**206 of 241** function rows are exact (100.00%); the remaining 35 rows
+are open codegen/source-form residues (26 rows below 70%), listed below.
 
 ## Numbers (final analysis build)
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **93.80%**, Progress **93.80%**, Implemented **100.00% (241 / 241)**; function_count 241 |
-| exact function rows | **205 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
+| `reccmp --nolib` | Accuracy **93.98%**, Progress **93.98%**, Implemented **100.00% (241 / 241)**; function_count 241 |
+| exact function rows | **206 / 241** at 100.00%; 14 / 14 vtables at 100.00% |
 | `reccmp-datacmp --all --verbose` | **819 variables, 0 issues**, all MATCH |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **14 tables, 100% match**: `CreditsWindow`, `MenuIdf`, `KeyControlsWindow`, `LoadGameWindow`, `MainMenuWindow`, `MenuEntity`, `Entity`, `MessageBoxWindow`, `OptionsWindow`, `SaveGameWindow`, `MenuControl`, `MenuButton`, `MenuTextPanel`, `MenuEditBox` |
@@ -63,7 +63,9 @@ Other non-padding/module-range spans are `padding` (8 spans listed by JSON: 0x10
 
 ## Open residues / review notes
 
-All 241 module bodies are implemented from their pseudocode+asm, including every branch, string, call and field found in the reference; no body is a stub or placeholder. Accuracy is 93.80% because 36 open rows (27 below 70%) still differ in source form/codegen (local ordering, switch/loop shape, x87/float expression ordering, inline vs call, frame-pointer choice). These are open residues for review, not claimed irreducible.
+All 241 module bodies are implemented from their pseudocode+asm, including every branch, string, call and field found in the reference; no body is a stub or placeholder. Accuracy is 93.98% because 35 open rows (26 below 70%) still differ in source form/codegen (local ordering, switch/loop shape, x87/float expression ordering, inline vs call, frame-pointer choice). These are open residues for review, not claimed irreducible.
+
+`CreateLayoutEditBox` 56.50 -> 100.00 (2026-12-25): functional identity checked against REA IDA disassembly `0x10007EF0` (660 bytes: `%d,%d,%d,%d` parse, scroll sprite rect queries, selector-dependent offset/positions, layout stores, box/edit creation, two `OffsetRect` calls, `AttachEditBoxButtons`, selector `-1`/`-2` sprite-rect queries and final `FillScaledRect`). Mirroring the RANSACK/TOWN edit-box source shape with single-precision arithmetic and selector-branch offset matched the reference instruction schedule and register roles; assigning `layout->yPos = (int)(yCoord * g_uiScaleY);` directly (no local `yPos`) and reading `layout->yPos` in `top = layout->yPos + (rectA.bottom + 1);` reproduces the reference `lea ecx,[ebx+ecx+1]` SIB base/index order while keeping the reference store schedule (`[esi+4]`, `[esi+0xc]`, `[esi+8]`). Re-measured Accuracy/Progress **93.98%**, 241/241 implemented, **206/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty; `method_queue.py refresh` drops the row from the queue.
 
 `CopyToken` 56.57 -> 100.00 (2026-12-25): functional identity checked against REA IDA disassembly `0x10011CA0` (90 bytes: null guards, inline `strlen` (`repne scasb`), delimiter scan/copy loop with hoisted `*delim` load into `dl`, terminator and `count > 0 ? src + 1 : src` return). Assigning `const char *src = text;` before the null guard and `char *dst = out;` after it, then returning the ternary directly, reproduces the reference register roles (`esi`=src, `ebp`=dst, `ebx`=delim, `edi`=strlen temp), prologue order (`push ebx; push esi; ... push ebp; push edi`), shared epilogue and `xor eax,eax` fail block exactly. Re-measured Accuracy/Progress **93.80%**, 241/241 implemented, **205/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18f12`; method_queue refresh drops the row from the queue.
 
@@ -87,7 +89,7 @@ Pass 2 source-form fixes that raised rows without changing behavior: split `Menu
 
 Pass 3 form fixes: `switch(event)`/direct-member form in `MainMenuWindow::Input` 44.03 -> 76.13; `switch` forms for `SaveGameMessageNotify` 43.24 -> 87.18 and `LoadGameDeleteConfirm` 42.11 -> 58.82; clicked-before-state declaration order in `LoadGameButtonNotify` 66.67 -> 75.84 and `OptionsButtonNotify` 46.53 -> 50.51; `HIWORD` sign-extension in LoadGame/SaveGame Input (58.08 -> 58.32, 60.30 -> 60.52). Save screen fix (2026-12-21): `SaveGameWindow::Show` calls `RefreshFileList()` at reference 0x1000b0ee before setting `m_refresh`; the missing call left the save list empty and blocked saving (95.65 -> 100.00). `MenuUiManager::Update` 96.47 -> 100.00 (2026-12-22): the reference guards the hit-branch virtual `Input` call with `if (i >= 0)`, producing the `test edi,edi; jl` guard and aligning the body size and branch displacements. `MenuEntity::~MenuEntity` 94.32 -> 98.88 (2026-12-22): the reference `delete g_menuPath` calls the empty `MenuPath` destructor folded by linker ICF into `MenuEditBox::Update` (0x1000eef0); `entity.cpp` now holds the global in a local pointer and calls `MenuEmptyCallback(menuPath)` before `operator delete`, matching the reference instruction stream. Residue: our build cannot fold that call target, so the sole remaining difference is `call MenuEmptyCallback` vs `call MenuEditBox::Update` (88 / 89 instructions). `LoadImageUncached` 94.29 -> 100.00 (2026-12-22): early-return `if (!strlen(path)) return -1;` matches the reference `jnz` to `LoadSprite` with the `-1` return placed before the call. `MenuEditBox::Setup` 94.29 -> 100.00 (2026-12-22): restoring the sibling edit-box statement order (`m_callback`, `m_scrollPos = 0`, `m_pageSize`, `m_userData`) makes VC6 emit load/store pairs for the callback/page/user arguments instead of hoisting the page-size load. `CreditsWindowButtonNotify` 93.67 -> 100.00 (2026-12-22): the reference body returns without setting `eax`, so its callback return type is `void` (`?CreditsWindowButtonNotify@@YIX...`), not `int`; declaring it `void` removes the artificial `xor eax,eax`/result handling and matches the reference exactly. `SaveGameFileTextNotify` 93.81 -> 100.00 (2026-12-22): its two remaining mismatches were caused by a `(double)` cast and a local copy of `m_rect.top` in `topOffset`; the reference uses `m_rect.top` directly with the single-precision multiply by `g_half`, which also restores VC6's entry-bound register allocation. `LoadImageCached` 93.02 -> 100.00 (2026-12-22): the reference has no outer `g_trackedSurfaceCount > 0` guard ahead of the cache loop, and its cache-miss path indexes through `g_trackedSurfaceCount` directly rather than a local `index`, which lets VC6 CSE the count into `ebx` and keeps the sprite result in `edx`. `KeyControlsWindow::Create` 91.73 -> 100.00 (2026-12-22): the overlay RECT stores are emitted left/right/top/bottom, and the title scan is a `while (i < 0x40)` loop with `break` (the `do`/`while` form made VC6 peel the first iteration and duplicate the body, assigning `i` to `ebx`; `while` restores `i` in `edi` and `title` in `ebx`). `MenuIdf::LoadRecord` 91.53 -> 100.00 (2026-12-22): remove the redundant `count > 0` guard around the cache scan (the reference emits one count test) and index `m_cache[m_cacheNext]` directly instead of through a `slot` local, so VC6 reloads `m_cacheNext` for the field-count, copy and cache-key stores. `MenuUiManager::Add` 91.53 -> 100.00 (2026-12-22): mirror `RANSACK_UI_MANAGER::UiAdd` by handling the found-widget path inside the loop with an early `return`; VC6 then branches directly from the match test to the match shift loop instead of emitting a separate `i == count` test, and schedules `xor ebx, ebx`/`push edi` in the reference order.
 
-27 rows below 70% as reported by `reports/reccmp/MENU.json`:
+26 rows below 70% as reported by `reports/reccmp/MENU.json`:
 
 | address | row | % |
 |---|---|---:|
@@ -117,7 +119,6 @@ Pass 3 form fixes: `switch(event)`/direct-member form in `MainMenuWindow::Input`
 | `0x10001670` | CreditsWindow::Input | 55.38 |
 | `0x100048a0` | LoadGameEditFilesNotify | 55.72 |
 | `0x100100c0` | Menu2D::AttachEditBoxButtons | 56.45 |
-| `0x10007ef0` | CreateLayoutEditBox | 56.50 |
 
 `SaveGameWindow::RefreshFileList` 65.46 -> 100.00 (2026-12-23): functional identity checked against REA IDA disassembly `0x1000AC90` (same cleanup loop, find/save-record load loop, `CompareFileTime` sort, island/open-sea description, title/date formatting and screenshot/scroll tail). The reference recomputes `m_files[m_count]` at each access (no cached `entry` pointer) and reloads `g_gameObject` fields through the cast at each use (no cached `info` pointer); removing both locals and writing direct member/cast accesses restores the reference index expressions throughout. The sort is a plain nested `for (i = 0; i < m_count; ++i) for (j = i + 1; j < m_count; ++j)` without an outer `if (m_count > 0)` guard, which removes the extra pre-loop decrement/test and matches the reference `test eax,eax; jle` + outer-loop tail. Re-measured Accuracy/Progress **91.71%**, 241/241 implemented, **192/241** exact function rows, 14/14 vtables 100%, datacmp 819 variables / 0 issues, `verexp` empty, `.text` parity `0x18f22`; method_queue refresh drops the row from the queue.
 
