@@ -665,37 +665,69 @@ int LAYER::Transfer_Message(ENGINE_SERVER_MESSAGE *pTemp)
 {
     try
     {
-        int type = (int)pTemp->m_targetId;
+        ENGINE_STREAM_PACKET packet = *(const ENGINE_STREAM_PACKET *)pTemp;
+        int type = (int)packet.m_destination;
 
-        ENGINE_ENTITY *entity = FindEntityInline(type);
-        if (entity != 0)
+        ENGINE_ENTITY *entity = 0;
+        if (m_entityCount != 0 && type >= 10 && type < 0x2800)
+        {
+            int index = m_handleMap[type];
+            if (index >= 0 && index < m_entityCount)
+            {
+                if (m_entities[index] != 0)
+                    entity = m_entities[index];
+            }
+        }
+        if (entity == 0)
+        {
+            wsprintfA(m_errorBuffer, g_strTraceLayerTransferMessageUnknown);
+        }
+        else
         {
             char *outA;
             char *outB;
             m_baseApi.GetResourceNames(entity->m.m_serviceId, &outA, &outB);
             wsprintfA(m_errorBuffer, g_strTraceLayerTransferMessage, outB);
         }
-        else
-        {
-            wsprintfA(m_errorBuffer, g_strTraceLayerTransferMessageUnknown);
-        }
 
-        if (type == 0)
-            return ExecuteServerMessage(pTemp);
-        if (type == 3)
+        ENGINE_ENTITY *target = 0;
+        switch (type)
         {
-            if (m_exclusiveEntity != 0)
-                return m_exclusiveEntity->ProcessMessage((LPBYTE)pTemp);
-            return 0;
+            case 0:
+                return ExecuteServerMessage(pTemp);
+            case 3:
+                if (m_exclusiveEntity != 0)
+                    return m_exclusiveEntity->ProcessMessage((LPBYTE)pTemp);
+                break;
+            case 4:
+            {
+                if (m_entityCount != 0 && m_selectedEntityId >= 10 && m_selectedEntityId < 0x2800)
+                {
+                    int index = m_handleMap[m_selectedEntityId];
+                    if (index >= 0 && index < m_entityCount)
+                    {
+                        ENGINE_ENTITY *candidate = m_entities[index];
+                        if (candidate != 0)
+                            target = candidate;
+                    }
+                }
+                break;
+            }
+            default:
+            {
+                if (m_entityCount != 0 && type >= 10 && type < 0x2800)
+                {
+                    int index = m_handleMap[type];
+                    if (index >= 0 && index < m_entityCount)
+                    {
+                        ENGINE_ENTITY *candidate = m_entities[index];
+                        if (candidate != 0)
+                            target = candidate;
+                    }
+                }
+                break;
+            }
         }
-        if (type == 4)
-        {
-            ENGINE_ENTITY *target = FindEntityInline(m_selectedEntityId);
-            if (target != 0)
-                return target->ProcessMessage((LPBYTE)pTemp);
-            return 0;
-        }
-        ENGINE_ENTITY *target = FindEntityInline(type);
         if (target != 0)
             return target->ProcessMessage((LPBYTE)pTemp);
         return 0;
