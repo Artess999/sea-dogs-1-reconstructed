@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-25; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **92.48%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **92.66%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.48%**, Progress **92.48%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 196 rows raw 100%, 45 rows below 100% |
+| `reccmp --nolib` | Accuracy **92.66%**, Progress **92.66%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 197 rows raw 100%, 44 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -323,6 +323,15 @@ Catalogue/name decisions checked against the reference PE and PDB:
   the `FindMarker` substring pointers (`const char *`), and semantic names
   match marker/measure/draw roles. `datacmp` 1078 variables / 0 issues,
   `verexp` empty, 12 vtables 100%, `.text` parity `0x1b29a`.
+- **STATUS_UI_WRAPPER::STATUS_UI_WRAPPER (0x100110F0) exact (2026-12-25):**
+  row is now `100%` (raw 57.83% -> 100%). REA confirms the constructor caches
+  the API in `m_api` after writing `g_uiApi`, then routes both `GetService`
+  chains and `GetCoreInterface` through `m_api` (`mov ecx,[esi]` before each
+  call and vtable reloads between service pairs), rather than keeping the
+  parameter pointer in `edi`/vtable in `ebx`. Switching the three calls to
+  `m_api->...` reproduces the reference exactly. `datacmp` remains 1078
+  variables / 0 issues, `verexp` empty, 12 vtables 100%, `.text` parity
+  `0x1b30a`.
 - **STATUS_UI_WRAPPER::ProcessMessage (0x10011670) effective closure and REA
   recheck (2026-12-23):** row is effective 100.00% (raw 99.70%; one remaining
   compiler instruction-order tie-break in the shared epilogue: `pop ebx` is
