@@ -558,7 +558,7 @@ int __fastcall OptionsCheckNotify(MenuButton *button, OptionsWindow *window)
 }
 
 // ref 0x1000A250
-int __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window)
+void __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window)
 {
     POINT pt;
     GetMenuCursorPos(&pt);
@@ -568,10 +568,9 @@ int __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window)
     if (dragging && (state == 2 || state == 1))
     {
         int x = pt.x - button->m_dragX;
-        MENU_OPTION_SLOT_VIEW *slot = OptionsSlotView(&window->m_slots[button->m_id]);
-        if (x < slot->m_sliderRect.left)
-            x = slot->m_sliderRect.left;
-        int maxX = slot->m_sliderRect.right - window->m_sliderWidth;
+        if (x < OptionsSlotView(&window->m_slots[button->m_id])->m_sliderRect.left)
+            x = OptionsSlotView(&window->m_slots[button->m_id])->m_sliderRect.left;
+        int maxX = OptionsSlotView(&window->m_slots[button->m_id])->m_sliderRect.right - window->m_sliderWidth;
         if (x > maxX)
             x = maxX;
         button->OffsetPosition(x, button->m_rect.top);
@@ -580,7 +579,7 @@ int __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window)
     {
         window->m_soundTest = g_soundApi->PlaySoundByName(g_strVolumeTest, 0, 1);
     }
-    if (!button->m_dragging && button->m_id == 8 && state <= 1)
+    if (!button->m_dragging && button->m_id == 8 && (state == 0 || state == 1))
     {
         if (window->m_soundTest >= 0)
         {
@@ -589,20 +588,22 @@ int __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window)
         }
     }
 
-    int id = button->m_id;
-    MENU_OPTION_SLOT_VIEW *slot = OptionsSlotView(&window->m_slots[id]);
     RECT rc = button->m_rect;
-    rc.left = slot->m_sliderRect.left;
-    int offset = button->m_rect.left - slot->m_sliderRect.left;
-    rc.right = slot->m_sliderRect.right + button->m_rect.right - button->m_rect.left;
+    rc.left = OptionsSlotView(&window->m_slots[button->m_id])->m_sliderRect.left;
+    int offset = button->m_rect.left - OptionsSlotView(&window->m_slots[button->m_id])->m_sliderRect.left;
+    rc.right = OptionsSlotView(&window->m_slots[button->m_id])->m_sliderRect.right + button->m_rect.right
+               - button->m_rect.left;
+    float width = window->m_polsunWidth;
+    float fOffset = (float)offset;
     DrawImageClippedToSurface(window->m_screenSurface, window->m_backgroundSurface, &rc, 0, 0, 0);
-    DrawImageAt(window->m_screenSurface, slot->m_surfaces[state], button->m_rect.left, button->m_rect.top, 1);
+    DrawImageAt(window->m_screenSurface, OptionsSlotView(&window->m_slots[button->m_id])->m_surfaces[state],
+                button->m_rect.left, button->m_rect.top, 1);
 
-    switch (id - 8)
+    switch (button->m_id)
     {
-        case 0:
+        case 8:
         {
-            g_optionSoundVolume = (float)offset / window->m_polsunWidth;
+            g_optionSoundVolume = fOffset / width;
             ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
             if (game)
             {
@@ -614,24 +615,24 @@ int __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window)
             }
             break;
         }
-        case 1:
+        case 9:
         {
-            g_optionMusicVolume = (float)offset / window->m_polsunWidth;
+            g_optionMusicVolume = fOffset / width;
             ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
             if (game)
             {
                 game->changeFlags |= 2;
-                game->musicVolume = g_optionMusicVolume;
                 game->soundVolume = g_optionSoundVolume;
+                game->musicVolume = g_optionMusicVolume;
                 game->musicOff = g_optionMusicOff;
                 game->soundOff = g_optionSoundOff;
             }
             break;
         }
-        case 2:
+        case 10:
         {
             g_optionFlags |= 4;
-            g_optionGamma = ((float)offset / window->m_polsunWidth) * g_gammaRange + g_gammaMin;
+            g_optionGamma = (fOffset / width) * g_gammaRange + g_gammaMin;
             g_vapi->ChangeMode(&g_optionSettings, 0);
             g_optionFlags &= ~4;
             char Buffer[256];
@@ -643,7 +644,6 @@ int __fastcall OptionsSliderNotify(MenuButton *button, OptionsWindow *window)
             break;
     }
     window->m_redraw = 1;
-    return 0;
 }
 
 // ref 0x1000A550
