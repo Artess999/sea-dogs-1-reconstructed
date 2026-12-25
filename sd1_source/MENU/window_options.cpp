@@ -324,22 +324,23 @@ int OptionsWindow::MouseMove(int delta)
 {
     POINT pt;
     GetMenuCursorPos(&pt);
-    ENGINE_CONFIG *game = (ENGINE_CONFIG *)g_vapi->GetGameConfig();
-    g_gameInfo = game;
-    int changed = game->windowWidth != g_optionWidth;
-    if (game->ddrawDevice != g_optionDevice)
+    int changed = 0;
+    g_gameInfo = g_vapi->GetGameConfig();
+    if (((ENGINE_CONFIG *)g_gameInfo)->windowWidth != g_optionWidth)
         changed = 1;
-    if (((byte)game->windowMode ^ (byte)g_optionSettings.windowMode) & 1)
+    if (((ENGINE_CONFIG *)g_gameInfo)->ddrawDevice != g_optionDevice)
         changed = 1;
-    if (game->bpp != g_optionColorDepth)
+    if ((g_optionSettings.windowMode ^ ((ENGINE_CONFIG *)g_gameInfo)->windowMode) & 1)
         changed = 1;
-    if (game->antialiasMode != g_optionAliasing)
+    if (g_optionColorDepth != ((ENGINE_CONFIG *)g_gameInfo)->bpp)
         changed = 1;
-    if (game->musicOff != g_optionMusicOff)
+    if (g_optionAliasing != ((ENGINE_CONFIG *)g_gameInfo)->antialiasMode)
         changed = 1;
-    if (game->soundOff != g_optionSoundOff)
+    if (g_optionMusicOff != ((ENGINE_CONFIG *)g_gameInfo)->musicOff)
         changed = 1;
-    if (_strcmpi(g_optionLanguageBuffer, game->language))
+    if (g_optionSoundOff != ((ENGINE_CONFIG *)g_gameInfo)->soundOff)
+        changed = 1;
+    if (_strcmpi(g_optionLanguageBuffer, ((ENGINE_CONFIG *)g_gameInfo)->language))
         changed = 1;
     ((MenuButton *)m_slots[13].m_widget)->SetEnabledState(changed);
     m_ui2d->ProcessEvent(&pt, 275, delta, 0);
