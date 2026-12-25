@@ -1,9 +1,9 @@
 # exp_piece - flying explosion piece entity
 
-Status: **IN PROGRESS** (2026-12-22). First pass done: **15/15** module bodies
+Status: **IN PROGRESS** (2026-12-25). First pass done: **15/15** module bodies
 implemented and matched, `datacmp` 0 variables / 0 issues, `verexp` empty, all
 three vtables 100, Rich set identical (`COMPILER-MATCH`), PE audit clean in the
-module range. Fourteen rows are exact; the one open row (`Execute` 60.92) is
+module range. Fourteen rows are exact; the one open row (`Execute` 62.22) is
 a compiler generation residual with no missing statement, call or handler.
 `Init` is instruction-for-instruction exact after inlining the texture index
 expression into the `LoadResourceByName` call (the `m_api`/vtable loads precede
@@ -12,16 +12,15 @@ store schedules inside that assignment's FPU sequence). `ProcessMessage` is
 instruction-for-instruction exact after the payload cursor is brace-initialized
 before the message-type branch (same shape as the sibling modules), which also
 restores the reference `.text` size (`0x4b82`). `Execute` is written through
-inline `CVECTOR` struct operators (the
-reference's vector temp-copy shape): it matches the reference's
-337-instruction count and most blocks instruction for instruction, with the
-remainder stack-slot/layout and compare/scheduling tie-breaks.
+inline `CVECTOR` struct operators and matches the reference functionally; 322
+instructions against 337, frame `0x74` against `0x6c`, with the remainder
+stack-slot/layout and x87 compare/scheduling tie-breaks.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.39%**, Progress **97.39%**, Implemented 15/15 (raw sum 14.609212, effective sum 14.609212) |
+| `reccmp --nolib` | Accuracy **97.48%**, Progress **97.48%**, Implemented 15/15 (raw sum 14.622155, effective sum 14.622155) |
 | `datacmp --all` | 0 variables, 0 issues |
 | `verexp` | empty |
 | `vtable` | 3 tables, 100% |
@@ -56,7 +55,7 @@ class and export) and `exp_piece.cpp` second (derived class).
 | 0x10001150 | `CreateEntity`: `new EXP_PIECE` (0x19C), base ctor, derived vptr | `?CreateEntity@@YAPAVEntity@@PAD@Z` | 100 |
 | 0x10001180 | derived `Init(api)` (688 B) | `?Init@EXP_PIECE@@UAEKPAX@Z` | 100 |
 | 0x10001430 | derived `ProcessMessage` (464 B) | `?ProcessMessage@EXP_PIECE@@UAEKPAE@Z` | 100 |
-| 0x10001600 | derived `Execute(delta)` (1273 B) | `?Execute@EXP_PIECE@@UAEKK@Z` | 60.92 |
+| 0x10001600 | derived `Execute(delta)` (1273 B) | `?Execute@EXP_PIECE@@UAEKK@Z` | 62.22 |
 
 Three tables, contiguous at `0x10006098`, `0x100060c4`, `0x100060e8`:
 **EXP_PIECE_BASE** (11 slots: Entity's 9 plus `SetValue`/`Set6`), **Entity**
@@ -103,7 +102,7 @@ floats at `+0x140..+0x154`. `EXP_PIECE` is 0x19C bytes.
 | API 0xBC | event (cdecl) | same cdecl event shape: `"lfff"` or `"ff"` with double args |
 | API 0xC8 | v50 | context kind 2 (renderer) |
 | API 0xEC | v59 | context object -> `SERVICE *` |
-| SERVICE 0x80 | v32 | float trace/collision call `(oldPos, newPos, &probe x3, out, 24, info)`; returns fraction in ST0 and fills the 6-float `out` block (normal at [0..2], surface value at [3]) |
+| SERVICE 0x80 | v32 | float trace/collision call `(oldPos, newPos, &probe x3, out, 24, info)`; returns fraction in ST0 and fills the 4-float `out` block (normal at [0..2], value at [3]) |
 
 `service.h` gained the real `v32` signature; `vapi.h` gained `v34(char*,dword,
 dword)` (thiscall returning a handle).
@@ -143,7 +142,7 @@ dword)` (thiscall returning a handle).
   `half = speed*0.5`; if `half < 0.02f && timer > -1000000` sets timer to
   `-1000000`; `v8 = half * dt`; advances `m_value[3] += v8`,
   `m_value[4] += 2*v8`, `m_value[5] += 4*v8`; builds old/new positions and the
-  6-float output block; sets info `{m_34, -1}` and calls `m_service->v32`.
+  4-float output block; sets info `{m_34, -1}` and calls `m_service->v32`.
   Let `t = (float)result`. If `t <= 1.0f`: computes the collision point by
   scaling the old->new delta by `t`, scales `speed` clamp factor
   `0.6/speed` (or `0.8` when `speed < 0.6`); when `speed > 1.0f` applies `t`
@@ -173,18 +172,17 @@ emitted in a different order. The reference `_rand` (`0x10001b69`) and `__ftol` 
 
 ## Residues
 
-1. **`Execute` 60.92.** Rewriting the body with `CVECTOR` struct locals and
-   inline `+`/`-`/`*` operators reproduces the reference's vector temp-copy
-   shape and its 337-instruction count (8 calls, 40 pushes, 19 `fadd`, 29
-   `fmul`, 1 `fild`, 1 `fsqrt`, 1 `fdiv`, 9 `sub`, 3 `cmp`); the collision
-   vector block matches instruction for instruction once stack offsets are
-   normalised. Remaining differences: our frame is `0x7c` against `0x6c`
-   because VC6 keeps three 12-byte expression-temp structs where the reference
-   reuses two plus the `out[4..5]` tail, and keeps `factor` in its own 4-byte
-   slot while the reference reuses the speed slot for factor/dot; the x87
-   reflection multiplication order, the `0.6/speed` `fdiv` operand form, the
-   two `fcom`/`fcomp` probes and the velocity prologue store schedule differ by
-   a few positions. No reference instruction lacks a semantic counterpart.
+1. **`Execute` 62.22.** The body uses `CVECTOR` struct locals and inline
+   `+`/`-`/`*` operators, `float out[4]`, `pos += velocity * 0.01f` and
+   `velocity = velocity - normal * (dot * 2.0f)`. It matches the reference's
+   337-instruction body functionally with 322 instructions, frame `0x74`
+   against `0x6c`, and all 8 calls, handlers, fields and constants present.
+   Remaining differences are VC6 codegen/scheduling tie-breaks: expression
+   temporary stack-slot reuse, the x87 reflection multiply order,
+   `fdiv st(1)` vs `fdiv` memory operand for `0.6/speed`, `fcom` vs
+   `fld`+`fcomp`, and velocity prologue store scheduling. Standalone VC6
+   probes confirmed the reference `fdiv st(1)`/`fcom` shapes are context
+   dependent, and alternate clean operator/stack layouts did not close them.
 2. **Folded stubs / section sizes.** Our folded Entity stubs link in the order
    `f5` (`0x10001050`), ret-4 zero (`0x10001060`), ret-8 zero (`0x10001070`),
    scalar deleting destructor (`0x10001080`), `Init` (`0x100010a0`) against

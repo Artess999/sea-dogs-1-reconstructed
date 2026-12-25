@@ -133,7 +133,7 @@ dword EXP_PIECE::Execute(dword delta)
     info[1] = 0xFFFFFFFF;
 
     float probe;
-    float out[6];
+    float out[4];
     float frac = m_service->TraceModel((dword)oldPos.v, (dword)pos.v, (dword)&probe, (dword)&probe, (dword)&probe,
                                        (dword)out, 0x18, (dword)info);
     float fraction = frac;
@@ -162,13 +162,13 @@ dword EXP_PIECE::Execute(dword delta)
         velocity = velocity * factor;
 
         float dot = normal.x * velocity.x + normal.y * velocity.y + normal.z * velocity.z;
-        velocity = velocity - normal * 2.0f * dot;
+        velocity = velocity - normal * (dot * 2.0f);
 
         m_vx = velocity.x;
         m_vy = velocity.y;
         m_vz = velocity.z;
 
-        pos = pos + velocity * 0.01f;
+        pos += velocity * 0.01f;
     }
 
     if (pos.y < 0.0f || m_lifetimeMs < -1004000)
