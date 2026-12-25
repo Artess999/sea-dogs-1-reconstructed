@@ -70,7 +70,6 @@ void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE *node, int, int layerSlot)
     if (layerIndex < 0)
         return;
 
-    int i;
     LAYER *layer = g_server.m_layerPtrs[layerIndex];
     int red = (int)(layer->m_layerData.m_lightR * layer->m_layerData.m_lightScale * 255.0f);
     int green = (int)(layer->m_layerData.m_lightG * layer->m_layerData.m_lightScale * 255.0f);
@@ -78,6 +77,7 @@ void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE *node, int, int layerSlot)
     dword layerColor = (dword)(((red << 8) | green) << 8 | blue);
     color = layerColor;
 
+    int i;
     if (node->u.f.flags & 0x40)
     {
         G10_MESH *mesh = node->u.f.meshRef.mesh;
@@ -94,36 +94,29 @@ void ENGINE_LIGHT_CACHE::RealizeNode(G10_LAYER_NODE *node, int, int layerSlot)
             }
         }
 
-        G10_RENDER_CLUSTER *cluster = &clusters[layerSlot];
-        int count = cluster->count;
-        for (i = 0; i < count; ++i)
-            cluster->items[i]->ApplyMesh(0, layerSlot, node);
+        ENGINE_LIGHT_ITEM **items = clusters[layerSlot].items;
+        for (i = 0; i < clusters[layerSlot].count; ++i)
+            items[i]->ApplyMesh(0, layerSlot, node);
         return;
     }
 
-    G10_RENDER_CLUSTER *cluster = &clusters[layerSlot];
-    int count = cluster->count;
-    if (count > 0)
-    {
-        int meshId = node->u.f.meshRef.meshId;
-        for (i = count - 1; i >= 0; --i)
-            cluster->items[i]->RemoveMesh(meshId);
+    ENGINE_LIGHT_ITEM **items = clusters[layerSlot].items;
+    for (i = clusters[layerSlot].count - 1; i > -1; --i)
+        items[i]->RemoveMesh(node->u.f.meshRef.meshId);
 
-        for (i = 0; i < cluster->count; ++i)
+    for (i = 0; i < clusters[layerSlot].count; ++i)
+    {
+        if (node->u.f.flags & 0x400)
         {
-            ENGINE_LIGHT_ITEM *item = cluster->items[i];
-            if (node->u.f.flags & 0x400)
-            {
-                item->ApplyDiffuse(1, layerSlot, node);
-            }
-            else if (cache->m_records[meshId].m_frames[0]->m_length <= 0)
-            {
-                item->ApplyDiffuse(2, layerSlot, node);
-            }
-            else
-            {
-                item->ApplySpecular(layerSlot, node);
-            }
+            items[i]->ApplyDiffuse(1, layerSlot, node);
+        }
+        else if (cache->m_records[node->u.f.meshRef.meshId].m_frames[0]->m_length > 0)
+        {
+            items[i]->ApplySpecular(layerSlot, node);
+        }
+        else
+        {
+            items[i]->ApplyDiffuse(2, layerSlot, node);
         }
     }
 }
