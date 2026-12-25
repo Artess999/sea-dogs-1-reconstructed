@@ -141,101 +141,86 @@ dword CANNON::Init(void *api)
 
 dword CANNON::ProcessMessage(LPBYTE pMData)
 {
-    if (!pMData)
-        return 0;
-
     try
     {
-        CANNON_MESSAGE_CURSOR cursor;
-        cursor.words = &((MESSAGE_CURSOR *)pMData)->head.id;
-        int messageType = (int)cursor.words[1];
-        dword command = cursor.words[3];
-        cursor.words += 4;
-        dword msgWord;
-        dword reservedWord;
-        CVECTOR shotPosition;
+        if (!pMData)
+            return 0;
+
+        CANNON_MESSAGE_CURSOR payloadIterator;
+        payloadIterator.words = &((MESSAGE_CURSOR *)pMData)->head.id;
+        MESSAGE_HEAD messageHead = *(MESSAGE_HEAD *)payloadIterator.words;
+        payloadIterator.words += 4;
+        dword msgValue;
+        dword reservedData;
         CVECTOR aimDirection;
-        long direction;
-        long cannonType;
-        float dispersion;
-        float fireInterval;
-        char *nameString;
-        long objectId;
-        switch (messageType)
+        CVECTOR shotPos;
+        long gunType;
+        float spread;
+        float fireTime;
+        switch ((int)messageHead.type)
         {
             case 2028:
             {
                 m_ship = m_shipData;
-                msgWord = *cursor.words++;
-                nameString = cursor.chars;
-                if (m_ship && strlen(nameString) && _strcmpi(nameString, m_ship->m_ammoName))
+                msgValue = *payloadIterator.words++;
+                if (m_ship && strlen(payloadIterator.chars) && _strcmpi(payloadIterator.chars, m_ship->m_ammoName))
                     UnloadCannons();
-                if (strlen(nameString))
+                if (strlen(payloadIterator.chars))
                 {
                     CANNON_IDF idf;
                     if (idf.Open(g_strResourceWorldsGoodsIdf))
                     {
-                        int recordIndex = idf.FindRecord(g_strName, nameString);
-                        const char *rangeModificator = idf.GetField(recordIndex, g_strFirerangeModificator);
-                        m_fireRangeMod = (float)strtod(rangeModificator, 0);
+                        int recordIndex = idf.FindRecord(g_strName, payloadIterator.chars);
+                        m_fireRangeMod = (float)strtod(idf.GetField(recordIndex, g_strFirerangeModificator), 0);
                         idf.Close();
                         if (m_ship && m_ship->m_isPlayer == 1)
                             m_api->Send_Message(2034, m_navigatorId, m_id, g_strFormatF, GetMaximumDistance());
                     }
                 }
-                return 1;
+                break;
             }
             case 3026:
                 m_preserveReload = 1;
-                return 1;
+                break;
             case 2003:
                 m_ready = 0;
                 AcceptStateChanges();
-                return 1;
+                break;
             case 14:
             {
-                reservedWord = *cursor.words++;
-                msgWord = *cursor.words++;
-                shotPosition.x = cursor.floats[0];
-                shotPosition.y = cursor.floats[1];
-                shotPosition.z = cursor.floats[2];
-                cursor.words += 3;
-                msgWord = *cursor.words++;
-                direction = (long)msgWord;
-                aimDirection.x = cursor.floats[0];
-                aimDirection.y = cursor.floats[1];
-                aimDirection.z = cursor.floats[2];
-                cursor.words += 3;
-                cannonType = (long)*cursor.words++;
-                dispersion = *cursor.floats++;
-                fireInterval = *cursor.floats++;
-                AddCannon(shotPosition, aimDirection, direction, cannonType, dispersion, fireInterval);
-                return 1;
+                reservedData = *payloadIterator.words++;
+                msgValue = *payloadIterator.words++;
+                shotPos = *payloadIterator.vecs++;
+                msgValue = *payloadIterator.words++;
+                aimDirection = *payloadIterator.vecs++;
+                gunType = (long)*payloadIterator.words++;
+                spread = *payloadIterator.floats++;
+                fireTime = *payloadIterator.floats++;
+                AddCannon(shotPos, aimDirection, (long)msgValue, gunType, spread, fireTime);
+                break;
             }
             case 21:
             {
-                if (command == 1)
+                switch ((int)messageHead.command)
                 {
-                    msgWord = *cursor.words++;
-                    objectId = (long)*cursor.words++;
-                    Add_Object(objectId);
+                    case 1:
+                        msgValue = *payloadIterator.words++;
+                        msgValue = *payloadIterator.words++;
+                        Add_Object((long)msgValue);
+                        break;
+                    case 2:
+                        msgValue = *payloadIterator.words++;
+                        msgValue = *payloadIterator.words++;
+                        Del_Object((long)msgValue);
+                        break;
                 }
-                else if (command == 2)
-                {
-                    msgWord = *cursor.words++;
-                    objectId = (long)*cursor.words++;
-                    Del_Object(objectId);
-                    msgWord = *cursor.words++;
-                    return 1;
-                }
-                msgWord = *cursor.words++;
-                return 1;
             }
             case 515:
+                msgValue = *payloadIterator.words++;
+                break;
             default:
                 break;
         }
-        msgWord = *cursor.words++;
         return 1;
     }
     catch (int exceptionCode)

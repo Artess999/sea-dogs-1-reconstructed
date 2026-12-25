@@ -26,12 +26,12 @@ Second pass (2026-12-19) focused on the low source-shape rows:
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **96.05%**, Progress **96.05%**, Implemented **100.00% (70 / 70)** |
+| `reccmp --nolib` | Accuracy **96.79%**, Progress **96.79%**, Implemented **100.00% (70 / 70)** |
 | exact rows | **62 / 70** functions raw 100%; **5 / 5** vtables 100.00%; 8 open rows listed below |
 | `reccmp-datacmp --all --verbose` | **212 variables, 0 issues** (all module strings, month tables, `g_log`, `g_keyTable` MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **5 tables, 100%**: `CANNON_BASE` `0x100110c8` (11 slots), `Entity` `0x100110f4` (9), `CANNON` `0x10011514` (11), `CANNON_IDF` `0x10011624` (2), `CANNON_LIGHT` `0x1001162c` (1); no `CANNON_WORLD` vtable |
-| `.text` | ref `0xf18a`, accepted/analysis **`0xef0a`**; analysis parity **`.text 0xef0a bytes on both sides`** (`build_debug_vc6.py --target CANNON`) |
+| `.text` | ref `0xf18a`, accepted/analysis **`0xef7a`**; analysis parity **`.text 0xef7a bytes on both sides`** (`build_debug_vc6.py --target CANNON`) |
 | `.rdata` / `.data` / `.reloc` | ref `0x1aef` / `0x2ad8` / `0x1132`; accepted `0x16ef` / `0x32b8` / `0x1060`; analysis `.rdata` debug-directory shift, `.data`/`.reloc` equal accepted |
 | toolchain | VS6 **SP3** (`C2` 12.00.**8447**, `C1`/`C1XX` 12.00.8472, `CL` 12.00.8168, `LINK` 6.00.8447) + RTM `VC98\LIB`, `/ML`, `/GX-`; Rich **LIB-DIFF**: ref 8 entries / ours 7, ref-only `0xc1c7b` (product 12 build 7291 x2), count diffs `0x10000` 53/51, `0xa1fe8` 74/72, `0xb20ff` 7/6, `0xc1c7b` 2/0, `0x131f62` 5/3; ours has 6 module objects `0x0b/8447` (ref 7) |
 | target row | `tools/recon/targets.json` CANNON: `libs` `[]`; cflags `["/Od", "/Og", "/Oi", "/Ot", "/Oy", "/Ob2", "/Gs", "/Gy", "/Ow"]` (unchanged from HEAD) |
@@ -224,9 +224,15 @@ Current open rows (8), `Accuracy` per row:
 3. `CANNON::FireSingleCannon` **45.13** - local slot permutation/frame
    (`0x9c` vs ref `0xbc`) and x87 schedule; formulas, events, spread and
    light calls match.
-4. `CANNON::ProcessMessage(unsigned char *)` **47.21** - reader cursor/local
-   layout (`CANNON_MESSAGE_CURSOR` and case-14 temporaries; frame `0x2231c`
-   vs ref `0x22310`); switch arms, local IDF, events and log paths match.
+4. `CANNON::ProcessMessage(unsigned char *)` **98.84** - frame `0x22310`,
+   cursor/local slots, switch arms, eight inline epilogues, local IDF
+   destructor/events and catch funclets match the reference. The switch now
+   uses per-case `break` plus a single `return 1` after the switch (and the
+   command-2 path falls through to the shared case-515 word load), which lets
+   VC6 duplicate the return tail into each predecessor; all epilogues and
+   branch layout match. Remaining residue is one register-allocation
+   tie-break in case 14: ref `push edi`, ours `mov esi,edi; push esi`, which
+   also shifts subsequent branch targets by two bytes; behavior is identical.
 5. `CANNON::isCanFire` **73.71** - instruction sequence matches the
    reference after normalisation except one dead store: ref
    `0x100049b2 mov [ebp-0x2c], 0x3d4ccccd` (a `0.05f` local initializer with
