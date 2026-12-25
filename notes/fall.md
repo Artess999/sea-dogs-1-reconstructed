@@ -1,36 +1,40 @@
 # FALL - first pass record
 
-Status: **IN PROGRESS** (2026-12-16). First pass done: **15/15**
+Status: **IN PROGRESS** (2026-12-25). First pass done: **15/15**
 catalogued module bodies implemented and matched
 (`Implemented == function_count`); `datacmp` **6 variables / 0 issues**;
 `verexp` empty; all three vtables 100%; Rich `COMPILER-MATCH`; PE structural
 audit clean in the module range. Fourteen function rows and all three tables
-are exact (100.00%); the only open row is `FALL::Realize` **38.73%** (raw,
-effective 100% for this row is not reached yet; all reference calls, fields,
-branches and arithmetic operations have analogs, the remaining gap is
-compiler stack-slot/source-temporary materialisation and x87 scheduling).
+are exact (100.00%); the only open row is `FALL::Execute` (catalog symbol
+`?Execute@FALL@@UAEKK@Z`, noted earlier as `FALL::Realize`) **50.88%** (raw;
+all reference calls, fields, branches and arithmetic operations have analogs,
+the remaining gap is compiler stack-slot/source-temporary materialisation and
+x87 scheduling).
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **95.92%**, Progress **95.92%**, Implemented **15 / 15** (`function_count` 15) |
-| exact rows | 14/15 functions at 100.00% + 3 vtables 100%; open row `FALL::Realize` 0.3873 |
+| `reccmp --nolib` | Accuracy **96.73%**, Progress **96.73%**, Implemented **15 / 15** (`function_count` 15) |
+| exact rows | 14/15 functions at 100.00% + 3 vtables 100%; open row `FALL::Execute` 0.5088 |
 | `reccmp-datacmp --all --verbose` | **6 variables, 0 issues**, all MATCH: `g_sea`, `g_island`, `g_fort`, `g_model`, `g_alphablender`, `g_l` at `0x1000a030..0x1000a05d` |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%** (`FALL_BASE` `0x100090a0`, `Entity` `0x100090cc`, `FALL` `0x100090f0`) |
-| `.text` | ref **0x7522**, accepted/analysis **0x7502** (-0x20) |
+| `.text` | ref **0x7522**, accepted/analysis **0x74e2** (-0x40) |
 | `.rdata` | ref **0x9fd**, accepted **0x9fd** (equal size; analysis `0xa0d` = +0x10 debug directory) |
 | `.data` | ref/accepted/analysis **0x1060** (module strings `sea`, `island`, `fort`, `model`, `alphablender`, `l` at the reference offsets `0x1000a030..0x1000a05f`) |
 | `.reloc` | ref **0x782**, accepted/analysis **0x77e** (-4) |
 | toolchain | VS6 **SP3** (`0x0b/8447` module objects x2) + RTM `VC98\LIB`, `/ML /GX-`; target flag **`/Ow`**; Rich **COMPILER-MATCH**, all 7 entries and counts identical |
-| analysis parity | `.text 0x7502` bytes on both sides (`build_debug_vc6.py --target FALL`) |
+| analysis parity | `.text 0x74e2` bytes on both sides (`build_debug_vc6.py --target FALL`) |
 | structure audit | module range `0x10001000..0x1000257f` contains no `code`/`unclassified` span and no strong structure-only start; first audit span is CRT at `0x10002609`; `blindspots`: `gap-unexplained: 1` (0 with non-padding bytes), 0 strong structure-only starts, 1 outside-IDA start (0 strong), Ghidra 128 same-start / 0 Ghidra-only, 154 IDA starts reached / 156 confirmed |
 
-`/Ow` raised `FALL::Realize` 37.94 -> 38.73 (Accuracy 95.86 -> 95.92) and kept
-`.text`/`.rdata`/`.data` sizes unchanged; `/Ow /Ob2` gave the same 38.73 row.
-The default flags (`[]`) also produce a functionally equivalent binary with
-the same sizes and 37.94 on the open row.
+`FALL::Execute` improved 38.81% (Accuracy 95.92%) to 50.88% (Accuracy 96.73%)
+by matching the original source constructs: `CVECTOR step = linearStep` copy,
+compound `+=`/`-=`/`*=` vector operators, direct `m_values` component updates,
+`(normal + normal) * dot` reflection form, direct `obj->m_handle` /
+`group->count` loop expressions, and uninitialized `scanResult`/points locals.
+The remaining gap is compiler FPU/stack-slot tie-break; `/Ow` is required for
+the matching stack-slot / scheduling behaviour.
 
 ## Inventory and catalogue
 
@@ -139,45 +143,42 @@ a handle at `+0x10` and its 4x4 matrix at `+0x84`.
 
 ## Residues
 
-1. **`FALL::Realize` 38.73 (4841-byte reference body, 1141 instructions).**
-   The source was reconstructed with the reference's own vector-operator style
-   (`CVECTOR` with inline `+`, `-`, unary `-`, `*`, `/`, `Dot`, `Cross`),
-   which raised the row from 18.99 (scalar source, `.text` 0x40 short) to
-   38.73 and brought `.text` to 0x7502 against 0x7522 (-0x20). All 21 call
-   sites match in order and target offsets: `s85/+0x154`, two `__CIpow` calls,
-   `s37/+0x94` twice, `v40/+0xA0` twice, `v42/+0xA8`, `sea +0x2C`, `s05/+0x14`
-   three times, `s31/+0x7C`, `s20/+0x50`, `s21/+0x54`, `s32/+0x80`,
-   `v42/+0xA8`, `v40/+0xA0`, `VAPI_SEND_MESSAGE_OF +0xB8`, `s37/+0x94`,
+1. **`FALL::Execute` 50.88 (4841-byte reference body, 1142 instructions).**
+   The source uses the original vector-operator style (`CVECTOR` with inline
+   `+`, `-`, unary `-`, `*`, `/`, `Dot`, `Cross`), including a `CVECTOR step`
+   copy of `linearStep`, compound `+=`/`-=`/`*=` updates, direct `m_values`
+   component adds, the `(normal + normal) * dot` reflection form, and direct
+   `obj->m_handle` / `group->count` loop expressions. All 21 call sites match
+   in order and target offsets: `s85/+0x154`, two `__CIpow` calls, `s37/+0x94`
+   twice, `v40/+0xA0` twice, `v42/+0xA8`, `sea +0x2C`, `s05/+0x14` three
+   times, `s31/+0x7C`, `s20/+0x50`, `s21/+0x54`, `s32/+0x80`, `v42/+0xA8`,
+   `v40/+0xA0`, `VAPI_SEND_MESSAGE_OF +0xB8`, `s37/+0x94`,
    `VAPI_SEND_COMMAND_OF +0xB4`. The opcode multiset difference is:
 
    | opcode | ref | ours | delta |
    |---|---:|---:|---:|
-   | fld | 220 | 200 | -20 |
-   | fstp | 155 | 135 | -20 |
-   | mov | 218 | 244 | +26 |
-   | fadd | 46 | 41 | -5 |
+   | fld | 220 | 213 | -7 |
+   | fstp | 155 | 148 | -7 |
    | fmul | 161 | 155 | -6 |
-   | fsub | 26 | 25 | -1 |
    | faddp | 52 | 50 | -2 |
+   | fsub | 26 | 25 | -1 |
    | fdiv | 18 | 20 | +2 |
-   | fxch | 13 | 15 | +2 |
-   | fst | 2 | 6 | +4 |
-   | other | - | - | <=4 |
+   | mov | 218 | 218 | 0 |
+   | fadd | 46 | 46 | 0 |
+   | other | - | - | <=1 |
 
-   Total instructions 1125 vs 1141 (-16). The function's frame is `0x554`
+   Total instructions 1122 vs 1142 (-20). The function's frame is `0x560`
    against the reference `0x558`; the large `ids[256]` array is at the same
-   entry-relative offset `E-0x400` and the `.text` size is within 0x20 bytes.
-   The remaining differences are compiler stack-slot coloring of the vector
-   temporaries (our local layout puts `scan` at `E-0x414` vs reference
-   `E-0x49C`, and the same temporary vectors occupy different slots), x87
-   spill/reload count (20 fewer `fld`/`fstp` pairs, 26 more `mov`s), and
-   instruction scheduling/register roles; no reference call, field offset,
-   branch, constant, handler or arithmetic operation lacks a counterpart.
-   Probes that did not improve the row: scalar-only source 18.99 (`.text`
-   0x7122), explicit named cross-product intermediates 38.50, default flags
-   37.94. The residue is recorded as a compiler code-generation tie-break,
-   not as missing functionality.
-2. **Diagnostics outside acceptance.** `.text` is 0x20 short (`0x7502` vs
+   entry-relative offset `E-0x400`. The remaining differences are compiler
+   stack-slot coloring of the vector temporaries, x87 spill/reload count
+   (7 fewer `fld`/`fstp` pairs), and FPU evaluation order/scheduling/register
+   roles; no reference call, field offset, branch, constant, handler or
+   arithmetic operation lacks a counterpart. Probes that did not improve the
+   row: scalar-only source 18.99 (`.text` 0x7122), explicit named cross-product
+   intermediates 38.50, explicit parenthesis grouping of the extent sqrt
+   (44.60), default flags 37.94. The residue is recorded as a compiler
+   code-generation tie-break, not as missing functionality.
+2. **Diagnostics outside acceptance.** `.text` is 0x40 short (`0x74e2` vs
    `0x7522`), `.reloc` 4 bytes short (`0x77e` vs `0x782`); `.rdata` accepted
    equals the reference size (`0x9fd`) and `.data` equals `0x1060`; Rich is
    `COMPILER-MATCH` with identical 7 entries/counts.

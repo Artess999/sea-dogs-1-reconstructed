@@ -83,18 +83,16 @@ dword FALL::Execute(dword delta)
     CVECTOR angularStep = dt * m_angularVelocity;
 
     CVECTOR linearStep = dt * m_velocity;
-    float deltaX = linearStep.x;
-    float deltaY = linearStep.y;
-    float deltaZ = linearStep.z;
+    CVECTOR step = linearStep;
 
     if (m_state & 0x100)
     {
         float factor = (float)fabs(m_angularVelocity.z) * 0.1f - 0.03f;
         if (factor < 0.0f)
             factor = 0.0f;
-        deltaY = linearStep.y * factor;
+        step.y = linearStep.y * factor;
         if (factor == 0.0f)
-            deltaY = dt * 0.05f;
+            step.y = dt * 0.05f;
 
         if (m_angularVelocity.z < 0.0f)
             m_angularVelocity.z = m_angularVelocity.z - ((float)pow(1.2f, dt) - 1.0f);
@@ -102,14 +100,13 @@ dword FALL::Execute(dword delta)
             m_angularVelocity.z = ((float)pow(1.2f, dt) - 1.0f) + m_angularVelocity.z;
     }
 
-    CVECTOR basePos = GetPos();
-    CVECTOR pos;
-    pos.x = basePos.x + deltaX;
-    pos.y = basePos.y + deltaY;
-    pos.z = basePos.z + deltaZ;
-
-    SetPos(CVECTOR(deltaX + basePos.x, deltaY + basePos.y, deltaZ + basePos.z));
-    SetVel(GetVel() + angularStep);
+    CVECTOR pos = GetPos() + step;
+    m_values.f[0] += step.x;
+    m_values.f[1] += step.y;
+    m_values.f[2] += step.z;
+    m_values.f[3] += angularStep.x;
+    m_values.f[4] += angularStep.y;
+    m_values.f[5] += angularStep.z;
 
     m_service->UpdateEntityTransform(targetId);
     m_service->UpdateEntityTransform(m_id);
@@ -152,54 +149,40 @@ dword FALL::Execute(dword delta)
                     other.y = pt.x * obj->matrix[1] + pt.y * obj->matrix[5] + pt.z * obj->matrix[9] + obj->matrix[13];
                     other.z = pt.y * obj->matrix[6] + pt.z * obj->matrix[10] + pt.x * obj->matrix[2] + obj->matrix[14];
 
-                    float nextAccelY;
-                    if (own.y - sea->WaveHeight(own.x, own.z) >= 0.0f)
+                    if (own.y - sea->WaveHeight(own.x, own.z) < 0.0f)
                     {
-                        nextAccelY = accel.y;
-                    }
-                    else
-                    {
-                        float buoyantAccelY = 1.0f / m_mass + accel.y;
-                        CVECTOR dragAccel = m_velocity * 3.0f;
-                        accel.x = accel.x - dragAccel.x;
-                        nextAccelY = buoyantAccelY - dragAccel.y;
-                        accel.z = accel.z - dragAccel.z;
+                        accel.y = 1.0f / m_mass + accel.y;
+                        accel -= m_velocity * 3.0f;
 
                         float extentLength = (float)sqrt(m_halfExtentX * m_halfExtentX + m_halfExtentY * m_halfExtentY
                                                          + m_halfExtentZ * m_halfExtentZ);
-                        CVECTOR buoyancyAxis;
-                        buoyancyAxis.x = m_matrix[1] / m_mass;
-                        buoyancyAxis.y = m_matrix[5] / m_mass;
-                        buoyancyAxis.z = m_matrix[9] / m_mass;
-                        torque = torque + Cross(pt, buoyancyAxis) * 10.0f / extentLength;
+                        torque += Cross(pt, CVECTOR(m_matrix[1] / m_mass, m_matrix[5] / m_mass, m_matrix[9] / m_mass))
+                                  * 10.0f / extentLength;
 
                         CVECTOR diff = other - own;
                         CVECTOR local;
                         local.x = diff.y * m_matrix[1] + diff.z * m_matrix[2] + diff.x * m_matrix[0];
                         local.y = diff.x * m_matrix[4] + diff.y * m_matrix[5] + diff.z * m_matrix[6];
                         local.z = diff.x * m_matrix[8] + diff.y * m_matrix[9] + diff.z * m_matrix[10];
-                        torque = torque
-                                 + Cross(pt, local) * 30.0f
-                                       / (m_halfExtentX * m_halfExtentX + m_halfExtentY * m_halfExtentY
-                                          + m_halfExtentZ * m_halfExtentZ);
-                        torque = torque - m_angularVelocity * 5.0f;
+                        torque += Cross(pt, local) * 30.0f
+                                  / (m_halfExtentX * m_halfExtentX + m_halfExtentY * m_halfExtentY
+                                     + m_halfExtentZ * m_halfExtentZ);
+                        torque -= m_angularVelocity * 5.0f;
                     }
-
-                    accel.y = nextAccelY - 1.0f;
+                    accel.y -= 1.0f;
 
                     CVECTOR upAxis = CVECTOR(m_matrix[1], m_matrix[5], m_matrix[9]);
-                    torque = torque
-                             + Cross(pt, -upAxis) * 10.0f
-                                   / (float)sqrt(m_halfExtentX * m_halfExtentX + m_halfExtentY * m_halfExtentY
-                                                 + m_halfExtentZ * m_halfExtentZ);
+                    torque += Cross(pt, -upAxis) * 10.0f
+                              / (float)sqrt(m_halfExtentX * m_halfExtentX + m_halfExtentY * m_halfExtentY
+                                            + m_halfExtentZ * m_halfExtentZ);
                 }
             }
         }
 
-        accel = accel * 0.015625f;
-        torque = torque * 0.015625f;
-        m_velocity = m_velocity + accel * dt;
-        m_angularVelocity = m_angularVelocity + torque * dt;
+        accel *= 0.015625f;
+        torque *= 0.015625f;
+        m_velocity += accel * dt;
+        m_angularVelocity += torque * dt;
         m_angularVelocity.y = 0.0f;
     }
 
@@ -223,7 +206,7 @@ dword FALL::Execute(dword delta)
         CVECTOR scanVelocity = GetVel();
         CVECTOR scanExtent = CVECTOR(m_halfExtentX * 8.0f, m_halfExtentY * 8.0f, m_halfExtentZ * 8.0f);
 
-        dword scanResult = 0;
+        dword scanResult;
         obj->flags = obj->flags & ~8;
         if (m_service->QueryCollision((dword)&pos, (dword)&scanVelocity, (dword)&scanExtent, (dword)&scanResult, 4,
                                       (dword)targets))
@@ -233,17 +216,16 @@ dword FALL::Execute(dword delta)
             CVECTOR nextVelocity = m_velocity;
             CVECTOR nextAngularVelocity = m_angularVelocity;
 
-            dword handle = obj->m_handle;
-            int groups = (int)m_service->GetFrameCount(handle);
+            int groups = (int)m_service->GetFrameCount(obj->m_handle);
 
             for (int gi = 0; gi < groups; ++gi)
             {
-                FALL_POINT *points = 0;
-                void *otherInfo = 0;
-                FALL_GROUP *group = (FALL_GROUP *)m_service->GetTrack((dword)&points, (dword)&otherInfo, handle, gi);
-                int count = group->count;
+                FALL_POINT *points;
+                void *otherInfo;
+                FALL_GROUP *group =
+                    (FALL_GROUP *)m_service->GetTrack((dword)&points, (dword)&otherInfo, obj->m_handle, gi);
 
-                for (int pi = 0; pi < count; ++pi)
+                for (int pi = 0; pi < group->count; ++pi)
                 {
                     FALL_POINT *point = points + pi;
 
@@ -275,9 +257,10 @@ dword FALL::Execute(dword delta)
                         hitPos = pos + (other - own) * hitScale;
 
                         CVECTOR incomingVelocity = m_velocity;
-                        float normalDot = normal.x * incomingVelocity.x + incomingVelocity.y * normal.y
-                                          + incomingVelocity.z * normal.z;
-                        CVECTOR reflected = incomingVelocity - normal * (normalDot + normalDot);
+                        CVECTOR reflected = incomingVelocity
+                                            - (normal + normal)
+                                                  * (normal.x * incomingVelocity.x + incomingVelocity.y * normal.y
+                                                     + incomingVelocity.z * normal.z);
                         float velocityLength = (float)sqrt(incomingVelocity.x * incomingVelocity.x
                                                            + incomingVelocity.z * incomingVelocity.z
                                                            + incomingVelocity.y * incomingVelocity.y);
