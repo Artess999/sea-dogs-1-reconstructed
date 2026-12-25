@@ -3,15 +3,13 @@
 Status: **CLOSED** (2026-12-17). 13/13 module bodies implemented and matched,
 `reccmp --nolib` Accuracy **100.00%** / Progress **100.00%**, `datacmp` 0
 issues (3 variables), `verexp` empty, both vtables 100, PE audit clean in the
-module range. Twelve function rows are raw exact (including `ProcessMessage`
-and `Init`); `BuildMenu` is raw 98.02 / effective 100 (compiler tie-break
-only; no statement is missing).
+module range. All 13 function rows are raw exact.
 
 ## Numbers
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 13/13 (12 raw exact; `BuildMenu` raw 0.9802 / effective 100) |
+| `reccmp --nolib` | Accuracy **100.00%**, Progress **100.00%**, Implemented 13/13 (13 raw exact) |
 | `datacmp --all` | 3 variables, 0 issues (`g_exit`, `g_widget`, `g_status` all MATCH) |
 | `verexp` | empty |
 | `vtable` | 2 tables, 100% |
@@ -40,7 +38,7 @@ prefix `0x10001000..0x1000191a`; `0x10001920` is `operator new`.
 | 0x10001350 | `f5(msg, wparam, lparam)` — ESC closes (53 B) | `?f5@DIALOG_EDITOR@@UAEKKKK@Z` | 100 |
 | 0x10001390 | `ProcessMessage` (330 B) | `?ProcessMessage@DIALOG_EDITOR@@UAEKPAUMESSAGE@@@Z` | 100 |
 | 0x100014e0 | `f4` — return 0 | `?f4@DIALOG_EDITOR@@UAEKKK@Z` | 100 |
-| 0x100014f0 | `BuildMenu` — ws_hmenu create/fill (353 B) | `?BuildMenu@DIALOG_EDITOR@@QAEHXZ` | 98.02 effective 100 |
+| 0x100014f0 | `BuildMenu` — ws_hmenu create/fill (353 B) | `?BuildMenu@DIALOG_EDITOR@@QAEHXZ` | 100 |
 | 0x10001660 | `BuildList` — ws_list + file scan (699 B) | `?BuildList@DIALOG_EDITOR@@QAEJJURECT_F@@PAD1@Z` | 100 |
 
 The second translation unit (`DIALOG_EDITOR_TU2.cpp`) is a dead helper: its
@@ -157,11 +155,7 @@ buffer).
    an `if (command == m_hmenu)` block with `switch (reserved) { case 1: ... }`
    produces the reference switch-dispatch sequence exactly; the whole row is
    raw 100.00.
-3. **`BuildMenu` 98.02 effective 100.** Two store placements: the reference
-   materials the `0.025f` rect word after the trailing `0` store, and stores
-   `m_hmenu` after the 0x385 argument pushes instead of just before them. Every
-   instruction, call and value is present.
-4. **Dead second TU.**
+3. **Dead second TU.**
    - Reference `.data` carries ~0x527 bytes of dead string literals from
      discarded old editor code; ours has only the live literals. `.data` is
      `0xef8` vs `0x1e18`.

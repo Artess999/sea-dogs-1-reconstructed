@@ -180,16 +180,16 @@ int DIALOG_EDITOR::BuildMenu()
     if (m_hmenu > 0)
         m_api->DeleteEntity(m_hmenu);
 
-    float rect[4];
-    rect[0] = 0.0f;
-    rect[1] = 1.0f;
-    rect[2] = 0.025f;
-    rect[3] = 0.0f;
+    RECT_F rect;
+    rect.left = 0.0f;
+    rect.right = 1.0f;
+    rect.top = 0.0f;
+    rect.bottom = 0.025f;
 
     m_hmenu = m_api->CreateEntityDefault("ws_hmenu", 0x41, 0);
 
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x385, m_hmenu, 0xFFFFFFFF, "l", 0x83);
-    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_hmenu, 0xFFFFFFFF, "s", 0x10, rect);
+    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x387, m_hmenu, 0xFFFFFFFF, "s", 0x10, &rect);
     (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x38A, m_hmenu, 0xFFFFFFFF, "ll", m_id, m_api);
 
     wsprintfA(g_status, " [ %s ] ", m_file);
