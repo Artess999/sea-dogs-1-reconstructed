@@ -3,10 +3,37 @@
 Status: **IN PROGRESS** (target closure still open). Current RTM measurement:
 
 - `Implemented: 100.00% (97/97)`
-- `Accuracy: 87.90%`, `Progress: 87.90%`
+- `Accuracy: 88.52%`, `Progress: 88.52%`
 - `.text` accepted/analysis parity: `0x125c0` bytes on both sides
 - `datacmp` 362 variables / 0 issues, `verexp` empty, 6/6 vtables 100%
 - C4715 is expected for `SendTargetEvent` (reference leaves EAX unchanged on non-return paths); existing `h_mapui.cpp` C4244 warnings remain
+
+## `NAVIGATOR_MAP::StepDir` 40.38% -> 100.00% (2026-12-25)
+
+Functional identity was checked against `ref/rea/ida/NAVIGATOR/asm/1000B750.asm`
+and the IDA/Ghidra pseudocode: both direction branches, the 0..7 wrap / turn
+walk, 8-step cap, grid bounds/center checks, and final next-point returns
+already matched. The remaining differences were source-form residues:
+
+1. The from-point is a local `NAV_POINT fromPt = *from;`, so its x/y fields
+   land at the reference frame slots `-8`/`-4` (`fromPt[esp+]` x/y order).
+   Separate `int fromX/fromY` locals were ordered the other way by c2's
+   reference-count stack packing.
+2. There is no local `width`: direct `m_width` uses let c2 cache it in the
+   dead `from` argument slot before the branch, matching the reference
+   `arg_4` home.
+3. Declaring `unsigned int stepCount;` and assigning it `stepCount = 0` at the
+   start of both branches lets c2 hoist the shared zero store and emit the
+   reference `mov edx, turn; xor eax, eax; cmp edx, eax; mov [arg_8], eax`
+   sequence, with `width` loaded afterwards into `eax`.
+4. The shared success tail writes a local `NAV_POINT result` (fields then
+   `*out = result`), matching the reference register order in the common
+   return block; bounds exits keep the direct shared fail block.
+
+`NAVIGATOR_MAP::StepDir` is **100.00%** (156/156 instructions). Module measured
+Accuracy **88.52%**, Progress **88.52%**, Implemented **100.00% (97/97)**,
+`.text` parity `0x125c0`, `datacmp` 362 variables / 0 issues, `verexp` empty,
+6/6 vtables 100%.
 
 ## `NAVIGATOR_MAP::Offscreen` 42.62% -> 100.00% (2026-12-25)
 
@@ -1240,7 +1267,6 @@ Previous pass-2 commit: `4c5b309` (Accuracy/Progress 73.94%, 39 exact,
 | 0x1000c3b0 | `FindPath3` | 14.09 | Present: both search halves, `StepDir` dirs 0/1, `NextDir`, `LineClearTarget`, 2048 temp limit, distance/path copies, `a10` flags. Large control-flow/stack layout rewrite; unresolved source form. |
 | 0x1000ba70 | `AtTarget` | 26.45 | Present: height loop, row offsets, `a3`/`a4` tests, flag toggle, write `a2`. Reference goto structure differs; unresolved source form. |
 | 0x1000be40 | `CheckPoint` | 21.12 | Present: Bresenham init/clamp 2048, bounds zero sample, `*a8` flag/run test, return 0/1. Source-form/register residue. |
-| 0x1000b750 | `StepDir` | 40.38 | Present: both turn directions, 8 steps, center/bounds/grid tests, final/8th-step return. Reference goto loop differs. |
 | 0x1000c760 | `PrunePath` | 28.77 | Present: all LineClear pairs, farthest index `v3`, path rewrite, final copy and count update. Source-form residue. |
 | 0x1000ba10 | `MarkPath` | 30.77 | Present: width/count/height-half, temp pointer walk and exact `grid[x + width*y + width/2]` store. Still register allocation/stack slot difference. |
 | 0x1000bfe0 | `ScanBlock` | 31.97 | Present: 2048 clamp, boundary zero load, x/y Bresenham accumulators, block outputs and `a6/a7/a8`. Source-form residue. |

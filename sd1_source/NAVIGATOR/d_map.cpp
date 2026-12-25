@@ -64,86 +64,92 @@ NAV_POINT *NAVIGATOR_MAP::NextDir(NAV_POINT *out, NAV_POINT *from, NAV_POINT *to
 
 NAV_POINT *NAVIGATOR_MAP::StepDir(NAV_POINT *out, NAV_POINT *from, NAV_POINT *to, int turn)
 {
-    int fromY = from->y;
-    int fromX = from->x;
+    NAV_POINT fromPt = *from;
     int toX = to->x;
     int toY = to->y;
-    int dir;
-    if (toY >= fromY)
+    unsigned int dir;
+    if (toY < fromPt.y)
     {
-        if (toY <= fromY)
-        {
-            dir = (toX >= fromX) ? 3 : 7;
-        }
-        else
-        {
-            if (toX < fromX)
-                dir = 6;
-            else
-                dir = (toX <= fromX) + 4;
-        }
-    }
-    else
-    {
-        if (toX < fromX)
+        if (toX < fromPt.x)
             dir = 0;
         else
-            dir = (toX > fromX) + 1;
+            dir = (toX > fromPt.x) + 1;
     }
-    int stepCount = 0;
-    int width = m_width;
+    else if (toY > fromPt.y)
+    {
+        if (toX < fromPt.x)
+            dir = 6;
+        else
+            dir = (toX <= fromPt.x) + 4;
+    }
+    else
+    {
+        dir = (toX < fromPt.x) ? 7 : 3;
+    }
+    unsigned int stepCount;
     int nextX = 0;
     int nextY = 0;
-    if (turn)
+    if (turn != 0)
     {
+        stepCount = 0;
         while (1)
         {
-            if ((unsigned int)++dir >= 7)
+            if (++dir >= 7)
                 dir = 0;
-            nextX = fromX + g_dirs[dir][0];
-            nextY = fromY + g_dirs[dir][1];
+            nextX = fromPt.x + g_dirs[dir][0];
+            nextY = fromPt.y + g_dirs[dir][1];
             int gridX = m_width / 2 + nextX;
-            if (gridX < 0 || gridX >= width)
-                break;
-            int gridY = nextY + m_height / 2;
-            if (gridY < 0 || gridY >= m_height || !m_grid[gridY * m_width + gridX])
-                break;
-            if (++stepCount >= 8)
+            if (gridX < 0 || gridX >= m_width)
             {
-                out->x = fromX + g_dirs[dir][0];
-                out->y = from->y + g_dirs[dir][1];
+                out->x = nextX;
+                out->y = nextY;
                 return out;
             }
+            int gridY = nextY + m_height / 2;
+            if (gridY < 0 || gridY >= m_height || !m_grid[gridY * m_width + gridX])
+            {
+                out->x = nextX;
+                out->y = nextY;
+                return out;
+            }
+            if (++stepCount >= 8)
+                break;
         }
     }
     else
     {
+        stepCount = 0;
         int halfWidth = m_width / 2;
         while (1)
         {
-            if (dir)
+            if (dir > 0)
                 --dir;
             else
                 dir = 7;
-            nextX = fromX + g_dirs[dir][0];
-            nextY = fromY + g_dirs[dir][1];
+            nextX = fromPt.x + g_dirs[dir][0];
+            nextY = fromPt.y + g_dirs[dir][1];
             int sampleX = halfWidth + nextX;
-            if (sampleX < 0 || sampleX >= width)
-                break;
-            int sampleY = nextY + m_height / 2;
-            if (sampleY < 0 || sampleY >= m_height || !m_grid[sampleY * m_width + sampleX])
-                break;
-            fromX = from->x;
-            if (++stepCount >= 8)
+            if (sampleX < 0 || sampleX >= m_width)
             {
-                out->x = fromX + g_dirs[dir][0];
-                out->y = from->y + g_dirs[dir][1];
+                out->x = nextX;
+                out->y = nextY;
                 return out;
             }
+            int sampleY = nextY + m_height / 2;
+            if (sampleY < 0 || sampleY >= m_height || !m_grid[sampleY * m_width + sampleX])
+            {
+                out->x = nextX;
+                out->y = nextY;
+                return out;
+            }
+            if (++stepCount >= 8)
+                break;
         }
     }
-    out->x = nextX;
-    out->y = nextY;
+    NAV_POINT result;
+    result.x = fromPt.x + g_dirs[dir][0];
+    result.y = fromPt.y + g_dirs[dir][1];
+    *out = result;
     return out;
 }
 
