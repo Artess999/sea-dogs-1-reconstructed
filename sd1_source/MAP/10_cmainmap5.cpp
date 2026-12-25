@@ -257,6 +257,37 @@ void CMainMap::ProcessButtonYes()
         SetMessages(0, 0, 0);
         switch (m_messageType)
         {
+            case 0x21:
+                g_player->m_reputationScore -= 5;
+                m_pendingMessage = 0xB;
+                break;
+            case 6:
+                if (m_crewSalary > g_player->m_gold)
+                {
+                    m_crewAngryFlag = 1;
+                    m_pendingMessage = 0x21;
+                }
+                else
+                {
+                    m_crewAngryFlag = 0;
+                    g_player->m_gold -= m_crewSalary;
+                }
+                break;
+            case 0x20:
+                if (m_crewSalary > g_player->m_gold)
+                {
+                    m_crewAngryFlag = 1;
+                    m_pendingMessage = 0x21;
+                }
+                else
+                {
+                    m_crewAngryFlag = 0;
+                    g_player->m_gold -= m_crewSalary;
+                }
+                break;
+            case 0xC:
+                g_dispatch->table->Send_Message(g_dispatch, 0xBD3, 5, 0, g_buntEventTag, 7, g_buntEventString);
+                break;
             case 0:
             case 1:
             case 2:
@@ -269,45 +300,17 @@ void CMainMap::ProcessButtonYes()
                 g_dispatch->table->Send_Message(g_dispatch, 0x204, 5, 0, g_eventTagYes, 0xE8, &m_eventType);
                 StartNewSector(m_nearIsland);
                 break;
-            case 6:
-            case 0x20:
-            {
-                int salary = m_crewSalary;
-                int gold = g_player->m_gold;
-                if (salary <= gold)
-                {
-                    m_crewAngryFlag = 0;
-                    g_player->m_gold = gold - salary;
-                }
-                else
-                {
-                    m_crewAngryFlag = 1;
-                    m_pendingMessage = 0x21;
-                }
-                break;
-            }
-            case 0xC:
-                g_dispatch->table->Send_Message(g_dispatch, 0xBD3, 5, 0, g_buntEventTag, 7, g_buntEventString);
-                break;
-            case 0x21:
-                g_player->m_reputationScore -= 5;
-                m_pendingMessage = 0xB;
-                break;
         }
     }
     catch (int e)
     {
-        if (g_log)
-        {
-            g_log->AppendTrace((void *)e);
-            g_log->AppendTrace(g_logProcessButtonYes);
-        }
+        g_log->AppendTrace((void *)e);
+        g_log->AppendTrace(g_logProcessButtonYes);
         throw 0;
     }
     catch (...)
     {
-        if (g_log)
-            g_log->AppendTrace(g_logProcessButtonYes);
+        g_log->AppendTrace(g_logProcessButtonYes);
         throw;
     }
 }

@@ -1,5 +1,44 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## CMainMap::ProcessButtonYes functional identity and residue (2026-12-25)
+
+REA IDA at `0x10008d30` (`0x10008d30..0x10008f00`, main body plus both catch
+funclets) confirms the complete body: call `SetMessages(0, 0, 0)`; switch on
+`m_messageType` where cases 0-5, 9, 10 copy `m_eventType = m_messageType`, call
+`Send_Message(g_dispatch, 0x204, 5, 0, g_eventTagYes, 0xE8, &m_eventType)` and
+`StartNewSector(m_nearIsland)`; cases 6 and 0x20 compare `m_crewSalary` with
+`g_player->m_gold`, setting `m_crewAngryFlag = 1`/`m_pendingMessage = 0x21` when
+the salary exceeds gold and otherwise clearing `m_crewAngryFlag` and
+subtracting the salary from gold; case 0xC sends `0xBD3` with
+`g_buntEventTag`/`g_buntEventString`; case 0x21 subtracts 5 from
+`m_reputationScore` and sets `m_pendingMessage = 0xB`. The `int` catch logs the
+exception value and `g_logProcessButtonYes`, then `throw 0`; the `...` catch
+logs `g_logProcessButtonYes` and rethrows; both log unconditionally (no
+`g_log` null guard). Source-shape fixes: removed the `if (g_log)` guards and
+the `salary`/`gold` locals, expanded cases 6 and 0x20 as separate direct
+`m_crewSalary > g_player->m_gold` blocks, and ordered the cases as 0x21, 6,
+0x20, 0xC, then the 0-5/9/10 group to match the reference jump-table indices,
+case-block layout and branch directions. `g_logProcessButtonYes` is
+`"void CMainMap::ProcessButtonYes()"`, and the canonical
+`?ProcessButtonYes@CMainMap@@QAEXXZ` confirms `void __thiscall
+CMainMap::ProcessButtonYes()` with no parameters; no reference string names
+any locals, so the semantic locals/field names are kept.
+
+Residue: the reference has a 4-byte float local at `[ebp-0x14]` initialized to
+zero before `SetMessages` (`wait` + `mov dword ptr [ebp-0x14], edi`) that is
+never read anywhere in the body or either catch funclet. A compiler probe
+confirms VC6 emits exactly `fwait` + that zero store for an unreferenced
+`float x = 0.0f;` at the top of the try block (and reserves the 4-byte slot,
+giving the reference frame `0x14`). Adding that declaration raises this row to
+100.00%, but it would be an unused variable added only for codegen, which the
+AGENTS dummy-local rule forbids. The clean source therefore keeps frame `0x10`;
+the only reccmp differences are `sub esp, 0x14` vs `0x10`, the missing
+`wait`/dead float store, and the jump-table relative addresses shifted by the
+4-byte frame difference. Measured after a full rebuild: `.text 0x1931a bytes on
+both sides`; reccmp `--nolib` row **93.70%**, Accuracy **92.43%**, Progress
+**90.57%**, Implemented **97.99% (195 / 199)**; `datacmp` 737 variables, 0
+issues; analysis parity clean.
+
 ## CMainMap::LoadIslands functional identity and matching closure (2026-12-25)
 
 REA IDA at `0x100033b0` (`0x100033b0..0x10003788`, 985-byte main body plus both
