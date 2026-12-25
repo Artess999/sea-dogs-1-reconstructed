@@ -726,17 +726,10 @@ int FontTexturePage::DrawGlyph(unsigned char ch, int x, int y)
 int FontTexturePage::MeasureText(byte *text)
 {
     int total = 0;
-    if (!text)
-        return 0;
-    const unsigned char *p = (const unsigned char *)text;
-    while (*p)
+    for (int i = 0; text[i]; i++)
     {
-        unsigned char ch = *p++;
-        if (ch >= 0x20 && ch < 0x100)
-        {
-            ENGINE_GDIFONT_GLYPH *glyph = &m_glyphs[ch];
-            total += glyph->m_rect.right - glyph->m_rect.left;
-        }
+        if (text[i] >= 0x20 && text[i] < 0x100)
+            total += m_glyphs[text[i]].m_rect.right - m_glyphs[text[i]].m_rect.left;
     }
     return total;
 }

@@ -1700,3 +1700,21 @@ differences are compiler tie-breaks and implementation-detail residues.
   remain semantic.
 - Report: Accuracy/Progress **86.52%** for `ENGINE`, Implemented **541/541**,
   `.text` parity `0x2b17a`, `datacmp` issues **0**.
+
+## FontTexturePage::MeasureText (2026-12-26)
+
+- `FontTexturePage::MeasureText` (`0x40D520`) is raised from 46.67% to
+  **100.00%**. REA (`ref/rea/ida/ENGINE/asm/40D520.asm`; Ghidra `40D520.c`)
+  shows the reference reads the first text byte without a NULL guard and walks
+  the string with an index/induction pointer, adding
+  `m_glyphs[ch].m_rect.right - m_glyphs[ch].m_rect.left` for `0x20 <= ch < 0x100`.
+- Removing the NULL check and writing the loop as `for (int i = 0; text[i]; i++)`
+  with direct `m_glyphs[text[i]]` indexing makes VC6 strength-reduce the index
+  to the reference `esi` pointer and emit the `xor edx, edx` / `mov dl, [esi]`
+  zero-extension plus the same glyph `lea`/`mov`/`sub`/`add` sequence
+  instruction-for-instruction.
+- Naming recheck: the canonical symbol `?MeasureText@FontTexturePage@@QAEHPAE@Z`
+  confirms the class, `int` return and `byte *` parameter; no reference string
+  names the method or parameter, so `text` remains semantic.
+- Report: Accuracy/Progress **87.18% / 86.70%** for `ENGINE`, Implemented
+  **538/541**, `.text` parity `0x2b24a`, `datacmp` issues **0**.
