@@ -1913,3 +1913,32 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
 - Naming recheck: the reference TOWN DLL contains no `FindToken`,
   `TWN_FindToken` or `token` strings, so the semantic function and
   parameter names are retained.
+
+## `TWN_TRADE::DrawRowAdjust` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA disassembly `0x1000c070`
+  (511 bytes): the method sets the town-font average colour, negates
+  `delta` when `m_unitPrice < 0`, measures `"012345"` with the ship-tovars
+  font, covers the old ship-on-board and shop-store numbers with the
+  1x1 pixel surface at `m_pShipOnBoard - width` and `m_pShopStore - width`,
+  then draws `cargo[row] - delta` and `stock[row] + delta` at `fontSize + 2`.
+- Source-shape fixes that closed the row: the reference has three
+  16-byte RECT locals (`sourceRect` at -0x10, `sizeRect` at -0x20 and
+  `rc` at -0x30). `sizeRect` is the `{0, 0, width, height}` text-cell
+  rectangle, and `rc` is a copy of it (`RECT rc = sizeRect;`) before each
+  `OffsetRect`; VC6 keeps only `sizeRect.right`/`.bottom` live and emits
+  the reference reloads from those slots, while the old per-field
+  `rc.left = 0; rc.top = 0; ...` form hoisted the zero constant into
+  `edi` across both calls and shifted the codegen. Passing `row * height`
+  and `fontSize + 2` directly in the `TWN_DrawText` calls (same form as
+  `BuildGoodsOverlay`) restores the `ebp`/`ebx` callee-saved pair and the
+  reference instruction schedule.
+- `TWN_TRADE::DrawRowAdjust` is now **100.00%** and drops out of the
+  method queue; re-measured TOWN Accuracy/Progress **96.13% / 96.13%**,
+  Implemented **210 / 210**, perfect function rows **185 / 210**, `.text`
+  parity `0x1864a bytes on both sides`, `datacmp` 861 variables / 0 issues.
+- Naming recheck: decorated symbol `?DrawRowAdjust@TWN_TRADE@@QAEXHH@Z`
+  confirms `void __thiscall TWN_TRADE::DrawRowAdjust(int, int)`; no
+  reference TOWN DLL string mentions `DrawRowAdjust` or its locals, so the
+  semantic names (`row`, `delta`, `sizeRect`, `rc`, `sourceRect`) are
+  retained.

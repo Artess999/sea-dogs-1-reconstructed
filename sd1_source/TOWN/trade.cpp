@@ -565,26 +565,19 @@ void TWN_TRADE::DrawRowAdjust(int row, int delta)
     RECT sourceRect;
     g_api2d->GetSpriteRect(static_cast<dword>(m_pixelSurface), &sourceRect);
 
-    RECT rc;
-    rc.left = 0;
-    rc.top = 0;
-    rc.right = width;
-    rc.bottom = height;
-    OffsetRect(&rc, m_pShipOnBoard - width, height * row);
+    RECT sizeRect = {0, 0, width, height};
+    RECT rc = sizeRect;
+    OffsetRect(&rc, m_pShipOnBoard - width, row * height);
     g_api2d->DrawSpriteBlend(0, static_cast<dword>(m_goodsSurface), static_cast<dword>(m_pixelSurface), &rc,
                              &sourceRect, 0);
-    rc.left = 0;
-    rc.top = 0;
-    rc.right = width;
-    rc.bottom = height;
-    OffsetRect(&rc, m_pShopStore - width, height * row);
+    rc = sizeRect;
+    OffsetRect(&rc, m_pShopStore - width, row * height);
     g_api2d->DrawSpriteBlend(0, static_cast<dword>(m_goodsSurface), static_cast<dword>(m_pixelSurface), &rc,
                              &sourceRect, 0);
 
-    fontSize += 2;
-    TWN_DrawText(g_townFont, faceName, fontSize, m_goodsSurface, m_pShipOnBoard, height * row, 2, 1,
+    TWN_DrawText(g_townFont, faceName, fontSize + 2, m_goodsSurface, m_pShipOnBoard, row * height, 2, 1,
                  m_editShipTovars->m_color, g_strFormatInt_79, TradeSelectedShip()->cargo[row] - delta);
-    TWN_DrawText(g_townFont, faceName, fontSize, m_goodsSurface, m_pShopStore, height * row, 2, 1,
+    TWN_DrawText(g_townFont, faceName, fontSize + 2, m_goodsSurface, m_pShopStore, row * height, 2, 1,
                  m_editShipTovars->m_color, g_strFormatInt_80,
                  static_cast<int>(TradeRegionStock()->stock[row]) + delta);
     g_townFont->m_hasAvg = 0;
