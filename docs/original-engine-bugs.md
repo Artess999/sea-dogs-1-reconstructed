@@ -239,3 +239,30 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
 - Reconstruction status: preserved verbatim to match `ref/` (the source still
   calls `up->SetSize(60)`/`down->SetSize(60)` after the failure path leaves the
   pointer null). Setup or allocation failure therefore crashes.
+
+### 15. `Layout` reads an uninitialized `line[]` buffer and subtracts off-by-one glyph widths (`STATUS`, `0x1000f4f0`; same body in `INTRODUCTION`, `0x100044a0`)
+
+- Source: `sd1_source/STATUS/u_control.cpp`, `CEdit::Layout`; the identical
+  instruction body exists in `sd1_source/INTRODUCTION/e_textbox.cpp`,
+  `INTRO_TEXTBOX::Layout`.
+- The line-scanning loop updates `lineWidth`/`charCount` but never stores the
+  consumed characters into the local `char line[1024]`; only `line[0] = 0` is
+  written. The later trailing-trim block nevertheless reads
+  `line[charCount - 1]` (for both CR and LF), so it inspects uninitialized
+  stack bytes and may truncate the returned line count when a stale CR/LF is
+  present. This is undefined behaviour.
+- While backing up to a word boundary, `breakScan` (and `scan` in the fallback
+  trim) already points one character past the last character counted in
+  `lineWidth`, yet the loops subtract `glyphs[(unsigned char)*breakScan].cx` /
+  `glyphs[(unsigned char)*scan].cx` before decrementing the pointer: they use
+  the width of the next, not-yet-included character instead of the character
+  being removed. The computed line widths for wrapped lines are therefore
+  off by one glyph position.
+- Evidence: REA IDA/Ghidra ASM `ref/rea/ida/STATUS/asm/1000F4F0.asm`
+  (`0x1000f50e`/`0x1000f594` initialize only `line[0]`; no store to the line
+  buffer in `0x1000f59b..0x1000f5bc`; read of `line[edi-1]` at
+  `0x1000f685`/`0x1000f690`; width subtraction before pointer decrement at
+  `0x1000f631..0x1000f63a` and `0x1000f65c..0x1000f669`) and the byte-identical
+  `ref/rea/ida/INTRODUCTION/asm/100044A0.asm`.
+- Reconstruction status: preserved verbatim to match `ref/` (no line stores,
+  same off-by-one subtraction order); `CEdit::Layout` matches at 100%.

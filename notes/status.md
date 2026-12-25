@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-25; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **94.13%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **94.34%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,12 +17,12 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **94.13%**, Progress **94.13%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 203 rows raw 100%, 38 rows below 100% |
+| `reccmp --nolib` | Accuracy **94.34%**, Progress **94.34%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 204 rows raw 100%, 37 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
-| `.text` | accepted/analysis parity `.text 0x1b2ea bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
+| `.text` | accepted/analysis parity `.text 0x1b29a bytes on both sides` (`build_debug_vc6.py --target STATUS`) |
 | toolchain | VS6 **SP3** `C2` 12.00.**8447**, `CL` 12.00.8168, `C1`/`C1XX` 12.00.8472, `LINK` 6.00.8447 + RTM `VC98\LIB`, `/ML`; ref Rich 8 entries (module objects `0x0b/8447` x20), ours 7 entries (`0x0b/8447` x17), ref-only `0xc1c7b`, count diffs `0x10000 73/70`, `0xa1fe8 86/81`, `0xb20ff 20/17`, verdict **LIB-DIFF** (AliasObj/closure residue; no missing code/import/resource) |
 | target row | `tools/recon/targets.json` STATUS `cflags` = `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Ow","/GX"]`, per-file `/Gy` on `s_chest.cpp`, `u_control.cpp`, `u_path.cpp`, `u_ui.cpp` (folds the empty ret stubs like the reference), `ldflags` = `[]`; `libs` unchanged (empty) |
 | source layout | `sd1_source/STATUS/`: `STATUS.h` (types/interfaces/layouts), `STATUS_data.h` + `0_data.cpp` (module strings/data), `0_globals.cpp` (module mutable globals), `a_idf.cpp` (STATUS_IDF methods, STATUS_DATA loaders/checks), `c_logbook.cpp` (CLogBook), `i_create.cpp` (token/rect/UI creation helpers), `p_player.cpp` (player advance/fire), `s_status.cpp` (STATUS + CreateEntity/switch/draw), `s_chest.*`, `s_goods.*`, `s_ship.*`, `s_stuff.*` (four panels + helpers), `u_control.cpp`, `u_font.cpp`, `u_misc.cpp`, `u_path.cpp`, `u_ui.cpp` (UI/control/font/path framework), `z_late.cpp` (out-of-line base methods, skill helpers, moved IDF ctor/find, CutToken, STATUS_DATA dtor) |
@@ -1239,3 +1239,22 @@ import or resource is missing.
   residual as the two sibling managers; no reference string names the method or
   parameters, and canonical `?Dispatch@STATUS_UI_MANAGER@@QAEKKKK@Z` anchors
   the signature.
+- **CEdit::Layout (0x1000F4F0) closure and REA/naming recheck (2026-12-25):**
+  row is now `100%` (up from 53.71%; STATUS Accuracy/Progress 94.13 -> 94.34,
+  Implemented 229 / 229, rows raw 100% 204, `.text` parity `0x1b29a`, `datacmp`
+  1078 variables / 0 issues, `verexp` empty, 12 vtables 100%). REA IDA/Ghidra
+  bodies confirm the 488-byte function is instruction-identical to
+  `INTRODUCTION::INTRO_TEXTBOX::Layout` (`0x100044A0`): `line[0]=0` and
+  `lineIndex=0` before the empty-string check, `m_lines[0].start=text`,
+  `GetFontId`, `maxWidth = 2 * (m_rect.right - m_rect.left) - 20`, glyph table
+  pointer, and a running `TEXT_LINE *outLine` pointer. The word-break pass uses
+  the direct range checks plus `strchr(g_strTokenDelimiters, prevChar)` (VC6
+  inlines them), `breakScan`/`breakCount` declared before the `if (*scan)`
+  block, a shared `if (breakCount > 0)` accept path and the fallback trim
+  outside `if (charCount > 0)`; the source does not store characters into
+  `line[]` (see `docs/original-engine-bugs.md` entry 15). Adopting that exact
+  source shape removes the extra frame slots (frame returns to `0x418`),
+  reproduces the reference register/stack allocation, and matches all 488
+  bytes. The canonical `?Layout@CEdit@@QAEHHPBDH@Z` symbol anchors the method
+  and `text` parameter names; the unused first/third parameters stay unnamed.
+  `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%.

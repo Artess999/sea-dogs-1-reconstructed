@@ -296,9 +296,10 @@ BOOL __fastcall IsEditCharAllowed(unsigned char ch)
 // 0x1000F4F0
 int CEdit::Layout(int, const char *text, int)
 {
-    const char *sourceCursor = text;
+    const char *scan = text;
     char line[1024];
     line[0] = 0;
+    int lineIndex = 0;
     if (!strlen(text))
         return 0;
 
@@ -308,9 +309,8 @@ int CEdit::Layout(int, const char *text, int)
         return 0;
 
     int maxWidth = 2 * (m_rect.right - m_rect.left) - 20;
-    STATUS_FONT_ENTRY *fe = &m_font->m_fonts[fontId];
-    STATUS_GLYPH *glyphs = fe->glyphs;
-    int lineIndex = 0;
+    STATUS_GLYPH *glyphs = m_font->m_fonts[fontId].glyphs;
+    TEXT_LINE *outLine = m_lines;
 
     while (1)
     {
@@ -319,73 +319,64 @@ int CEdit::Layout(int, const char *text, int)
         line[0] = 0;
         for (; lineWidth < maxWidth; ++charCount)
         {
-            char ch = *sourceCursor;
-            if (!*sourceCursor)
+            char ch = *scan;
+            if (!ch)
                 break;
             if (ch == 13 || ch == 10)
             {
-                ++sourceCursor;
+                ++scan;
                 break;
             }
-            line[charCount] = ch;
-            lineWidth += glyphs[(unsigned char)*sourceCursor++].cx;
+            lineWidth += glyphs[(unsigned char)*scan++].cx;
         }
 
-        int fitCount = charCount;
-        const char *backCursor = sourceCursor;
-        int candidateCount = charCount;
-        if (*sourceCursor)
+        const char *breakScan = scan;
+        int breakCount = charCount;
+        if (*scan)
         {
-            int lineEmpty = (charCount == 0);
-            bool lineKept = false;
             if (charCount > 0)
             {
                 while (1)
                 {
-                    unsigned char prevChar = (unsigned char)*(backCursor - 1);
+                    unsigned char prevChar = (unsigned char)*(breakScan - 1);
                     if (!prevChar)
                         break;
-                    if (!IsEditCharAllowed(prevChar))
+                    if ((prevChar < 0x41 || prevChar > 0x5A) && (prevChar < 0x61 || prevChar > 0x7A)
+                        && (prevChar < 0x30 || prevChar > 0x39) && (prevChar < 0xC0 || prevChar > 0xDF)
+                        && (prevChar < 0xE0 || prevChar > 0xFF))
                     {
-                        fitCount = candidateCount;
-                        break;
+                        if (!strchr(g_strTokenDelimiters, prevChar))
+                            break;
                     }
-                    lineWidth -= glyphs[(unsigned char)*backCursor].cx;
-                    --backCursor;
-                    candidateCount = --fitCount;
-                    if (fitCount <= 0)
+                    lineWidth -= glyphs[(unsigned char)*breakScan].cx;
+                    --breakScan;
+                    --breakCount;
+                    if (breakCount <= 0)
                         break;
-                }
-                if (fitCount > 0)
-                {
-                    sourceCursor = backCursor;
-                    charCount = fitCount;
-                    lineKept = true;
-                }
-                else
-                {
-                    lineEmpty = (charCount == 0);
                 }
             }
-            if (!lineKept && !lineEmpty)
+            if (breakCount > 0)
             {
-                do
+                scan = breakScan;
+                charCount = breakCount;
+            }
+            else
+            {
+                while (charCount && lineWidth > maxWidth)
                 {
-                    if (lineWidth <= maxWidth)
-                        break;
-                    lineWidth -= glyphs[(unsigned char)*sourceCursor].cx;
+                    lineWidth -= glyphs[(unsigned char)*scan].cx;
                     --charCount;
-                    --sourceCursor;
-                } while (charCount);
+                    --scan;
+                }
             }
         }
-        if (*sourceCursor == ' ')
+        if (*scan == ' ')
         {
-            char spaceChar;
+            char skippedChar;
             do
             {
-                spaceChar = *++sourceCursor;
-            } while (spaceChar == ' ');
+                skippedChar = *++scan;
+            } while (skippedChar == ' ');
         }
         if (charCount)
         {
@@ -394,11 +385,12 @@ int CEdit::Layout(int, const char *text, int)
             if (charCount && line[charCount - 1] == 10)
                 --charCount;
         }
-        m_lines[lineIndex].count = charCount;
-        m_lines[lineIndex].width = lineWidth;
-        m_lines[lineIndex + 1].start = sourceCursor;
+        outLine->count = charCount;
+        outLine->width = lineWidth;
+        (outLine + 1)->start = scan;
         ++lineIndex;
-        if (!*sourceCursor || lineIndex >= 511)
+        ++outLine;
+        if (!*scan || lineIndex >= 511)
             return lineIndex;
     }
 }
