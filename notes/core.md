@@ -25,9 +25,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 96.47% / Progress 96.47%**
+  - **Accuracy 96.97% / Progress 96.97%**
   - **89 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE`: `.text 0x1503a` bytes on both sides.
+- `build_debug_vc6.py --target CORE`: `.text 0x155ea` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **461 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
@@ -255,7 +255,7 @@ or handlers.
 |---|---|---:|---|
 | 0x1000d130 | `CORE_DIALOG::FindTag` | 29.25 | Shared `CoreScanDelimiter` helper inlines into the two reference star/tag branches; register roles (`eax`/`edx`/`esi`) and repeated scan sequence remain |
 | 0x1000cf20 | `CORE_DIALOG::Parse` | 31.05 | Reference reuses its parameter stack slot for `out` and one shared FindTag loop; our structured outer/inner loop and register roles differ |
-| 0x10004d40 | `LCORE::ProcessMessage` | 32.40 | Flat switch matches all reference cases (including 2010); frame 0x39c vs ref 0x32c; reference array-address guards removed; event-call nesting and switch jump-table layout differ |
+| 0x10004d40 | `LCORE::ProcessMessage` | 89.75 | Functional identity: every case body, guard, packet cursor update, helper expansion and both catch handlers match. Source uses inline `UpdateLoading`, `SetCoreMenu`, `ProcessStoryPacket` and `FindScript` helpers; residue is missing original unreferenced helper-local slots (reference frame `0x32c` vs ours `0x318`, holes at `-0x178`, `-0x1a0`, `-0x1ac`, `-0x1b0`, `-0x2d8`), helper-local/temp slot offsets shifted by those holes (including 19 inlined-strcpy temps), two extra header local stores for `msgCmd`/`dialogPlayer`, and C2 block-order tie-break in the `3010` location switch (shared cinema tail after the middle branch rather than the first, shifting jump-table offsets) |
 | 0x1000c210 | `CORE_DecompressFile` | 96.12 | Frame 0x18, callee-saved roles, stack slots and the shared `byte len` temp reusing the dead argument slot now match; the RLE copy/fill loops expand to the reference `rep movsd`/`rep stosd` forms. Remaining residue is instruction-order tie-breaks only: the `got != size` test loads through EAX in the reference instead of comparing memory, the fill-branch argument setup interleaves the length conversion and value load differently, and the literal branch emits the destination LEA before the length zero-extension |
 | 0x100014a0 | `CORE_ACTION::RunAction` | 63.57 | Functional identity restored: `LogActionMessage` inlines the action-log blocks with `g_actionLog*` globals, `ParseQuotedValue` is inlined with the reference quote scan and 15/16-argument bound, the address-taken shared `amount` scratch restores frame `0x22940`, and the negative `slotIdx` guard is present. Residue is C2 stack-slot pair ordering (`cmd`/`prev` and `typePtr`/`textPtr`), the `rem` computation (`sub`/`dec` vs reference `or`/`sub`/`add`), and register/spill tie-breaks in the switch cases |
 | 0x1000c810 | `LCORE::UpdateLoadingScreen` | 91.35 | Source matches the unpatched compiler output byte-for-byte (frame 0x208, loops, `strcat("seadogs.dat")`, handle check). Remaining residue is three binary patches in the reference image: `0x1000c84b` six NOPs replace `jle 0x1000c90e`, `0x1000c857` `EB 11` replaces `75 11`, and `0x1000c8ed` `EB 2C` replaces `75 2C`. Reccmp treats the skipped dead blocks in the reference as unreachable while our clean conditional branches keep them reachable; clean source cannot emit the patched NOPs/forced jumps |
@@ -1549,3 +1549,34 @@ branch structure are present and matched. The reference's failure paths
 return 0 without `CloseHandle` (and the quest file buffer is freed only
 inside the valid-handle branch); the source preserves that original
 behaviour (`docs/original-engine-bugs.md`).
+
+## LCORE::ProcessMessage functional identity and residue (2026-12-25)
+
+REA IDA/Ghidra at `0x10004d40` and the reccmp diff confirm the complete flat
+packet dispatcher: header decode (`pMData`, `header0`, `cmd`, `reserved8`,
+`dialogPlayer`, cursor at `+0x10`), every case 42/21/516/517/803/2010/805/804/
+2017/3011/3002/3001/3007/3003/3009/3010/3006/3012/3028/3027/3022/3021/3017/
+3018/3016/3015/3023/3013/3025/3024/3014/8000/9003/9002/9001 body and the
+`catch (int)`/`catch (...)` trace-and-rethrow handlers are reconstructed, with
+the 14 top-level packet/local slots matching reference offsets through
+`messagePtr` (`-0x16c`).  The repeated sea/land/boarding/return/quit/cinema
+menu setup is the inlined `SetCoreMenu` helper (11 expansions with one dead
+reload-local initialisation each), and the 9001 story lookup is the inlined
+`FindScript` helper (loop index in EDI plus the caller index local); the
+source case order reproduces the reference case-body layout and inline-local
+allocation groups.
+
+Measured row: **89.75%** (`0x10004d40`), CORE Accuracy/Progress **96.97%**,
+`Implemented 114 / 114`, **89 / 114 function rows at 1.0**, `.text` parity
+`0x155ea` bytes on both sides, `datacmp` unchanged (no data edits).  Residue
+is compiler tie-break/frame layout only: the reference frame is `0x32c` vs
+ours `0x318` because five 4-byte helper-local slots are unreferenced in the
+reference (holes at `-0x178`, `-0x1a0`, `-0x1ac`, `-0x1b0`, `-0x2d8`), which
+also shift the referenced UpdateLoading/SetCoreMenu/FindScript locals and the
+19 inlined-`strcpy` temp slots by 4-0x14 bytes; the two header locals
+`msgCmd`/`dialogPlayer` are stack-resident in our source (two extra stores and
++10 code bytes vs reference register-only values); and C2 places the shared
+`3010` location-menu cinema tail after the middle branch instead of the first,
+changing the two conditional jump encodings and the switch jump-table byte
+offsets (67 table entries).  No missing statement, guard, handler, case body or
+call remains.

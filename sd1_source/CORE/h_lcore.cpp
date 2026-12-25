@@ -9,133 +9,357 @@
 // 0x10004D40: ProcessMessage(LPBYTE pMData) - packet dispatcher.
 // ---------------------------------------------------------------------------
 
+static __inline void SetCoreMenu(LCORE *self, const char *menuPtr, int state)
+{
+    int reload = 0;
+    self->m_questCheckPending = 1;
+    self->m_state = state;
+    if (menuPtr)
+    {
+        strcpy(self->m_menuName, menuPtr);
+        strcpy(self->m_subName, g_defaultSubName);
+        if (!_strcmpi(self->m_menuName, g_menuCinema))
+        {
+            self->m_forceInterfaceReload = 1;
+            self->m_cinemaMenu = 1;
+            self->unk_988 = reload;
+        }
+    }
+}
+
+static __inline int FindScript(LCORE *core, const char *fileName)
+{
+    for (int i = 0; i < core->m_scriptCount; ++i)
+    {
+        if (!_strcmpi(core->m_scripts[i]->m_fileName, fileName))
+            return i;
+    }
+    return -1;
+}
+
+static __inline void ProcessStoryPacket(LCORE *self, const char *scriptPath)
+{
+    int index;
+    char name[256];
+    wsprintfA(name, g_questScriptExtensionFormat, scriptPath);
+    index = FindScript(self, name);
+    self->AdvanceStoryLine(index);
+}
+
+static __inline void UpdateLoading(LCORE *self)
+{
+    DWORD startTime;
+    RECT targetRect;
+    RECT boundsRect;
+    DWORD interval;
+    LONG rightEdge;
+    startTime = GetTickCount();
+    interval = startTime - (DWORD)g_lastLoadingTick;
+    if (interval >= 0x1E)
+    {
+        g_lastLoadingTick = (int)startTime;
+        g_loadingFrame++;
+        if (g_loadingFrame >= 3)
+            g_loadingFrame = 0;
+        self->m_renderer->GetSpriteRect(g_loadingTextures[g_loadingFrame], &boundsRect);
+        rightEdge = boundsRect.right;
+        targetRect.left = boundsRect.left;
+        targetRect.top = boundsRect.top;
+        targetRect.right = rightEdge;
+        targetRect.bottom = boundsRect.bottom;
+        OffsetRect(&targetRect, 5, 5);
+        self->m_renderer->DrawSpriteBlend(0, -1, g_loadingTextures[g_loadingFrame], &targetRect, &boundsRect, 0);
+    }
+}
+
 dword LCORE::ProcessMessage(LPBYTE pMData)
 {
     try
     {
+        CORE_ENV *coreSettings;
+        ENGINE_CONFIG configView;
+        char townName[72];
+        dword reserved8;
+        int msgCmd;
+        CORE_PLAYER *dialogPlayer;
+        dword headerField0;
+        char *menuPath;
+        int targetIndex;
+        byte *payload;
+        char *messagePtr;
+        int islandCounter;
+        dword value;
+        int marqueIdx;
+
         if (m_sequenceTimer > 0 || !pMData)
             return 0;
-        CORE_PACKET *packet = reinterpret_cast<CORE_PACKET *>(pMData);
-        dword cmd = packet->command;
-        dword arg = packet->argument;
-        char *data = packet->data;
-        switch (cmd)
+
+        payload = (byte *)pMData;
+        headerField0 = *(dword *)payload;
+        msgCmd = *(int *)(payload + 4);
+        reserved8 = *(dword *)(payload + 8);
+        dialogPlayer = *(CORE_PLAYER **)(payload + 0xc);
+        payload += 0x10;
+
+        switch (msgCmd)
         {
             case 42:
-            {
-                DWORD tickCount = GetTickCount();
-                if (tickCount - (DWORD)g_lastLoadingTick >= 0x1E)
+                UpdateLoading(this);
+                break;
+            case 3028:
+                return (dword)&g_controls;
+            case 3027:
+                value = *(dword *)payload;
+                payload += 4;
+                m_questCheckPending = 1;
+                m_state = 1;
+                if (g_menuCinemaPlay)
                 {
-                    g_lastLoadingTick = (int)tickCount;
-                    int idx = g_loadingFrame + 1;
-                    g_loadingFrame = idx;
-                    if (idx >= 3)
+                    strcpy(m_menuName, g_menuCinemaPlay);
+                    if (payload)
+                        strcpy(m_subName, (const char *)payload);
+                    else
+                        strcpy(m_subName, g_defaultSubName);
+                    if (!_strcmpi(m_menuName, g_menuCinema))
                     {
-                        idx = 0;
-                        g_loadingFrame = 0;
+                        m_forceInterfaceReload = 1;
+                        m_cinemaMenu = 1;
+                        unk_988 = 0;
                     }
-                    RECT src;
-                    m_renderer->GetSpriteRect(g_loadingTextures[idx], &src);
-                    RECT rc = src;
-                    OffsetRect(&rc, 5, 5);
-                    m_renderer->DrawSpriteBlend(0, -1, g_loadingTextures[g_loadingFrame], &rc, &src, 0);
-                    return 1;
                 }
-                return 1;
-            }
+                m_returnToMenu = 1;
+                unk_330 = 1;
+                m_slots[0].iface->SetWatcherLimit(1);
+                m_slots[0].name[0] = 0;
+                break;
+            case 3022:
+                m_musicPending = 1;
+                value = *(dword *)payload;
+                payload += 4;
+                strcpy(m_musicName, (const char *)payload);
+                break;
+            case 3021:
+                value = *(dword *)payload;
+                payload += 4;
+                if (value)
+                    m_escapeBlocked = 1;
+                else
+                    m_escapeBlocked = 0;
+                break;
+            case 3017:
+                return (dword)m_screenTexture;
+            case 3018:
+                return (dword)m_slots[0].iface;
+            case 3016:
+                value = *(dword *)payload;
+                payload += 4;
+                wsprintfA(NewFileName, g_saveLoadPathFormat, (const char *)payload);
+                SaveGame(NewFileName);
+                break;
+            case 3015:
+                value = *(dword *)payload;
+                payload += 4;
+                wsprintfA(NewFileName, g_saveSavePathFormat, (const char *)payload);
+                LoadGame(NewFileName);
+                break;
+            case 3023:
+                value = *(dword *)payload;
+                payload += 4;
+                return (dword)FindPlayerByLocation((CORE_LOCATION *)payload);
+            case 3013:
+                if (m_selectedPlayer < 0)
+                    return 0;
+                return (dword)m_players[m_selectedPlayer];
+            case 3025:
+                unk_330 = 0;
+                if (m_returnToMenu)
+                {
+                    SetCoreMenu(this, g_menuQuit, 1);
+                    m_cinemaMenu = 0;
+                    break;
+                }
+                if (!m_slots[0].name[0])
+                {
+                    RestoreGameState();
+                    m_cinemaMenu = 0;
+                    break;
+                }
+                {
+                    if (m_cinemaMenu && unk_988)
+                    {
+                        m_cinemaMenu = 0;
+                        switch (m_location.type)
+                        {
+                            case 1:
+                                SetCoreMenu(this, g_menuSeaSector, 0);
+                                break;
+                            case 2:
+                            case 3:
+                            case 4:
+                            case 5:
+                            case 6:
+                                SetCoreMenu(this, g_menuLandSector, 0);
+                                break;
+                            case 8:
+                                SetCoreMenu(this, g_menuBoarding, 0);
+                                break;
+                            default:
+                                break;
+                        }
+                        unk_988 = 0;
+                        break;
+                    }
+                    if (_strcmpi(m_slots[m_mode].name, g_menuCinemaCurrent))
+                        m_mode = 0;
+                    else
+                        m_mode = m_previousMode;
+                    m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
+                    VAPI_SEND_MESSAGE_OF(m_slots[m_mode].iface)(m_slots[m_mode].iface, 23,
+                                                                m_slots[m_mode].iface->GetSelectedEntityId(), 0,
+                                                                g_argTypeRefreshMainInterface, 1);
+                    coreSettings = (CORE_ENV *)m_api->GetGameConfig();
+                    if (coreSettings->unk_000[20] & 1)
+                        m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
+                    m_api->SetFrameFlags(4);
+                    configView.changeFlags = 16;
+                    configView.clearScreen = 0;
+                    m_api->ChangeMode(&configView, 0);
+                    m_cinemaMenu = 0;
+                    break;
+                }
+            case 3024:
+                if (!m_questCheckPending)
+                    break;
+                g_action.SetInterface(m_slots[0].iface, 5000);
+                do
+                {
+                    m_questAdvanced = 0;
+                    CheckQuests();
+                } while (m_questAdvanced);
+                m_questCheckPending = 0;
+                break;
+            case 3014:
+                if (GetAsyncKeyState(VK_SHIFT) < 0)
+                {
+                    RestoreGameState();
+                    break;
+                }
+                m_questCheckPending = 1;
+                m_state = 1;
+                if (g_menuCinemaIntro)
+                {
+                    strcpy(m_menuName, g_menuCinemaIntro);
+                    if (g_subMenuIntro)
+                        strcpy(m_subName, g_subMenuIntro);
+                    else
+                        strcpy(m_subName, g_defaultSubName);
+                    if (!_strcmpi(m_menuName, g_menuCinema))
+                    {
+                        m_forceInterfaceReload = 1;
+                        m_cinemaMenu = 1;
+                        unk_988 = 0;
+                    }
+                }
+                m_slots[0].name[0] = 0;
+                m_returnToMenu = 0;
+                break;
+            case 3011:
+                unk_330 = 0;
+                if (m_returnToMenu)
+                {
+                    SetCoreMenu(this, g_menuReturn, 1);
+                }
+                m_slots[0].iface->SetWatcherLimit(-1);
+                break;
             case 21:
-                HandlePlayerDeath(packet);
-                return 1;
+                HandlePlayerDeath((CORE_PACKET *)pMData);
+                break;
             case 516:
-            {
                 m_cinemaMenu = 0;
-                m_interfaceDataSize = (int)arg;
-                if ((int)arg <= 0)
-                    return 1;
-                void *buf = realloc(m_interfaceData, arg);
-                m_interfaceData = buf;
-                if (buf)
-                    memcpy(buf, data, arg);
+                m_interfaceDataSize = *(int *)payload;
+                payload += 4;
+                if (m_interfaceDataSize <= 0)
+                    break;
+                m_interfaceData = realloc(m_interfaceData, m_interfaceDataSize);
+                if (m_interfaceData)
+                    memcpy(m_interfaceData, payload, m_interfaceDataSize);
                 else
                     m_interfaceDataSize = 0;
-                return 1;
-            }
+                break;
             case 517:
-            {
-                dword len = arg;
-                if ((int)len <= 0)
+                value = *(dword *)payload;
+                payload += 4;
+                if ((int)value > 0)
+                {
+                    messagePtr = (char *)payload;
+                    payload += value;
+                    m_messageFlags = *(int *)payload;
+                    payload += 4;
+                    value = *(dword *)payload;
+                    payload += 4;
+                    SetStatusMessage(messagePtr, m_messageFlags, (int)value);
+                }
+                else
                 {
                     SetStatusMessage(0, 0, 0);
                 }
-                else
-                {
-                    const char *text = (const char *)data;
-                    memcpy(&m_messageFlags, data + len, sizeof(m_messageFlags));
-                    int time;
-                    memcpy(&time, data + len + 4, sizeof(time));
-                    SetStatusMessage((char *)text, m_messageFlags, time);
-                }
-                return 1;
-            }
+                break;
             case 803:
-                g_action.LoadAction(m_slots[m_mode].iface, (const char *)data);
-                return 1;
+                value = *(dword *)payload;
+                payload += 4;
+                g_action.LoadAction(m_slots[m_mode].iface, (const char *)payload);
+                break;
+            case 2010:
+                m_api->SetupCursor(2, 0);
+                break;
+            case 805:
+                value = *(dword *)payload;
+                payload += 4;
+                marqueIdx = *(int *)payload;
+                payload += 4;
+                if ((int)value != m_selectedPlayer)
+                    break;
+                if (m_players[m_selectedPlayer]->m_profile.nation < 0
+                    || m_players[m_selectedPlayer]->m_profile.nation >= 5)
+                    m_players[m_selectedPlayer]->m_profile.nation = 0;
+                if (marqueIdx < 0 || marqueIdx >= 5)
+                    marqueIdx = 0;
+                if (g_marqueStates[marqueIdx] == 1)
+                    g_marqueStates[marqueIdx] = 2;
+                g_marqueStates[m_players[m_selectedPlayer]->m_profile.nation] = 1;
+                break;
             case 804:
-            {
-                int target = (int)arg;
-                if (target >= 0 && target != m_selectedPlayer)
+                targetIndex = *(int *)payload;
+                payload += 4;
+                value = *(dword *)payload;
+                payload += 4;
+                if (targetIndex >= 0 && targetIndex != m_selectedPlayer)
                 {
-                    CORE_PLAYER *p = m_players[target];
-                    memcpy(&p->m_profile.location, data + 4, sizeof(p->m_profile.location));
-                    return 1;
+                    memcpy(&m_players[targetIndex]->m_profile.location, payload, sizeof(CORE_LOCATION));
+                    payload += sizeof(CORE_LOCATION);
+                    break;
                 }
                 SaveAuto();
                 m_prevLocation = m_location;
-                memcpy(&m_location, data + 4, sizeof(m_location));
+                memcpy(&m_location, payload, sizeof(CORE_LOCATION));
+                payload += sizeof(CORE_LOCATION);
                 SyncLocationToPlayers();
                 if (!m_cinemaMenu)
                 {
                     switch (m_location.type)
                     {
                         case 1:
-                            m_questCheckPending = 1;
-                            m_state = 0;
-                            strcpy(m_menuName, g_menuSeaSector);
-                            strcpy(m_subName, g_defaultSubName);
-                            if (!_strcmpi(m_menuName, g_menuCinema))
-                            {
-                                m_forceInterfaceReload = 1;
-                                m_cinemaMenu = 1;
-                                unk_988 = 0;
-                            }
+                            SetCoreMenu(this, g_menuSeaSector, 0);
                             break;
                         case 2:
                         case 3:
                         case 4:
                         case 5:
                         case 6:
-                            m_questCheckPending = 1;
-                            m_state = 0;
-                            strcpy(m_menuName, g_menuLandSector);
-                            strcpy(m_subName, g_defaultSubName);
-                            if (!_strcmpi(m_menuName, g_menuCinema))
-                            {
-                                m_forceInterfaceReload = 1;
-                                m_cinemaMenu = 1;
-                                unk_988 = 0;
-                            }
+                            SetCoreMenu(this, g_menuLandSector, 0);
                             break;
                         case 8:
-                            m_questCheckPending = 1;
-                            m_state = 0;
-                            strcpy(m_menuName, g_menuBoarding);
-                            strcpy(m_subName, g_defaultSubName);
-                            if (!_strcmpi(m_menuName, g_menuCinema))
-                            {
-                                m_forceInterfaceReload = 1;
-                                m_cinemaMenu = 1;
-                                unk_988 = 0;
-                            }
+                            SetCoreMenu(this, g_menuBoarding, 0);
                             break;
                         default:
                             break;
@@ -144,384 +368,38 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
                 unk_984 = 1;
                 unk_988 = 1;
                 return 0;
-            }
-            case 805:
-            {
-                int target = (int)arg;
-                int newIdx;
-                memcpy(&newIdx, data, sizeof(newIdx));
-                if (target != m_selectedPlayer)
-                    return 1;
-                CORE_PLAYER *p = m_players[m_selectedPlayer];
-                if (p->m_profile.nation > 4)
-                    p->m_profile.nation = 0;
-                if (newIdx > 4)
-                    newIdx = 0;
-                if (g_marqueStates[newIdx] == 1)
-                    g_marqueStates[newIdx] = 2;
-                g_marqueStates[p->m_profile.nation] = 1;
-                return 1;
-            }
-            case 2010:
-                m_api->SetupCursor(2, 0);
-                return 1;
             case 2017:
-            {
-                char name[72];
-                memcpy(name, data, sizeof(name));
-                int nation;
-                memcpy(&nation, data + sizeof(name), sizeof(nation));
-                for (int i = 0; i < (int)g_worldTable.count; ++i)
+                value = *(dword *)payload;
+                payload += 4;
+                memcpy(townName, payload, sizeof(townName));
+                payload += sizeof(townName);
+                value = *(dword *)payload;
+                payload += 4;
+                for (islandCounter = 0;; ++islandCounter)
                 {
-                    if (!_strcmpi(g_worldTable.islands[i].name, name))
+                    if (islandCounter >= (int)g_worldTable.count)
+                        break;
+                    if (!_strcmpi(g_worldTable.islands[islandCounter].name, townName))
                     {
-                        g_worldTable.islands[i].nation = nation;
+                        g_worldTable.islands[islandCounter].nation = (int)value;
                         return 0;
                     }
                 }
-                return 1;
-            }
-            case 3001:
-            {
-                dword argLength = arg;
-                const char *menu = data;
-                const char *subName = data + argLength + 4;
-                m_questCheckPending = 1;
-                m_state = 1;
-                strcpy(m_menuName, menu);
-                strcpy(m_subName, subName ? subName : g_defaultSubName);
-                if (!_strcmpi(m_menuName, g_menuCinema))
-                {
-                    m_forceInterfaceReload = 1;
-                    m_cinemaMenu = 1;
-                    unk_988 = 0;
-                }
-                return 1;
-            }
-            case 3002:
-                m_mode = 0;
-                m_cinemaMenu = 0;
-                m_api->SetWorldState(2, m_slots[0].handle, 0);
-                {
-                    VAPI *iface = m_slots[0].iface;
-                    VAPI_SEND_MESSAGE_OF(iface)(iface, 23, iface->GetSelectedEntityId(), 0,
-                                                g_argTypeRefreshSubInterface, 1);
-                    CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
-                    if (env && (env->unk_000[20] & 1))
-                        m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
-                }
-                m_api->SetupCursor(m_previousViewMode, 0);
-                {
-                    ENGINE_CONFIG view;
-                    view.changeFlags = 16;
-                    view.clearScreen = 0;
-                    m_api->ChangeMode(&view, 0);
-                }
-                return 1;
-            case 3003:
-            {
-                dword argLength = arg;
-                const char *menu = data;
-                const char *subName = data + argLength + 4;
-                m_questCheckPending = 1;
-                m_state = 0;
-                strcpy(m_menuName, menu);
-                strcpy(m_subName, subName ? subName : g_defaultSubName);
-                if (!_strcmpi(m_menuName, g_menuCinema))
-                {
-                    m_forceInterfaceReload = 1;
-                    m_cinemaMenu = 1;
-                    unk_988 = 0;
-                }
-                return 1;
-            }
-            case 3006:
-                RestoreGameState();
-                return 1;
-            case 3007:
-            {
-                dword len = arg;
-                strcpy(m_menuName, (const char *)data);
-                memcpy(&m_subPlayer, data + len, sizeof(m_subPlayer));
-                m_state = 2;
-                return 1;
-            }
-            case 3009:
-                OpenDialogTerminal(packet->dialogPlayer);
-                return 1;
-            case 3010:
-                if (m_cinemaMenu)
-                {
-                    unk_988 = 1;
-                    return 1;
-                }
-                switch (m_location.type)
-                {
-                    case 1:
-                        m_questCheckPending = 1;
-                        m_state = 0;
-                        strcpy(m_menuName, g_menuSeaSector);
-                        strcpy(m_subName, g_defaultSubName);
-                        break;
-                    case 2:
-                    case 3:
-                    case 4:
-                    case 5:
-                    case 6:
-                        m_questCheckPending = 1;
-                        m_state = 0;
-                        strcpy(m_menuName, g_menuLandSector);
-                        strcpy(m_subName, g_defaultSubName);
-                        break;
-                    case 8:
-                        m_questCheckPending = 1;
-                        m_state = 0;
-                        strcpy(m_menuName, g_menuBoarding);
-                        strcpy(m_subName, g_defaultSubName);
-                        break;
-                    default:
-                        return 1;
-                }
-                if (!_strcmpi(m_menuName, g_menuCinema))
-                {
-                    m_forceInterfaceReload = 1;
-                    m_cinemaMenu = 1;
-                    unk_988 = 0;
-                }
-                return 1;
-            case 3011:
-                unk_330 = 0;
-                if (m_returnToMenu)
-                {
-                    m_questCheckPending = 1;
-                    m_state = 1;
-                    strcpy(m_menuName, g_menuReturn);
-                    strcpy(m_subName, g_defaultSubName);
-                    if (!_strcmpi(m_menuName, g_menuCinema))
-                    {
-                        m_forceInterfaceReload = 1;
-                        m_cinemaMenu = 1;
-                        unk_988 = 0;
-                    }
-                }
-                m_slots[0].iface->SetWatcherLimit(-1);
-                return 1;
-            case 3012:
-                return strlen(m_slots[0].name) != 0;
-            case 3013:
-                if (m_selectedPlayer < 0)
-                    return 0;
-                return (dword)m_players[m_selectedPlayer];
-            case 3014:
-                if (GetAsyncKeyState(VK_SHIFT) >= 0)
-                {
-                    m_questCheckPending = 1;
-                    m_state = 1;
-                    strcpy(m_menuName, g_menuCinemaIntro);
-                    strcpy(m_subName, g_subMenuIntro);
-                    if (!_strcmpi(m_menuName, g_menuCinema))
-                    {
-                        m_forceInterfaceReload = 1;
-                        m_cinemaMenu = 1;
-                        unk_988 = 0;
-                    }
-                    m_slots[0].name[0] = 0;
-                    m_returnToMenu = 0;
-                    return 1;
-                }
-                RestoreGameState();
-                return 1;
-            case 3015:
-            {
-                const char *name = (const char *)data;
-                wsprintfA(NewFileName, g_saveLoadPathFormat, name);
-                LoadGame(NewFileName);
-                return 1;
-            }
-            case 3016:
-            {
-                const char *name = (const char *)data;
-                wsprintfA(NewFileName, g_saveSavePathFormat, name);
-                SaveGame(NewFileName);
-                return 1;
-            }
-            case 3017:
-                return (dword)m_screenTexture;
-            case 3018:
-                return (dword)m_slots[0].iface;
-            case 3021:
-                m_escapeBlocked = arg ? 1 : 0;
-                return 1;
-            case 3022:
-                m_musicPending = 1;
-                strcpy(m_musicName, (const char *)data);
-                return 1;
-            case 3023:
-                return (dword)FindPlayerByLocation(&packet->location);
-            case 3024:
-                if (!m_questCheckPending)
-                    return 1;
-                g_action.SetInterface(m_slots[0].iface, 5000);
-                do
-                {
-                    m_questAdvanced = 0;
-                    CheckQuests();
-                } while (m_questAdvanced);
-                m_questCheckPending = 0;
-                return 1;
-            case 3025:
-                unk_330 = 0;
-                if (m_returnToMenu)
-                {
-                    m_questCheckPending = 1;
-                    m_state = 1;
-                    strcpy(m_menuName, g_menuQuit);
-                    strcpy(m_subName, g_defaultSubName);
-                    if (!_strcmpi(m_menuName, g_menuCinema))
-                    {
-                        m_forceInterfaceReload = 1;
-                        m_cinemaMenu = 1;
-                        unk_988 = 0;
-                    }
-                    m_cinemaMenu = 0;
-                    return 1;
-                }
-                if (m_slots[0].name[0])
-                {
-                    if (m_cinemaMenu && unk_988)
-                    {
-                        m_cinemaMenu = 0;
-                        switch (m_location.type)
-                        {
-                            case 1:
-                                m_questCheckPending = 1;
-                                m_state = 0;
-                                strcpy(m_menuName, g_menuSeaSector);
-                                strcpy(m_subName, g_defaultSubName);
-                                if (!_strcmpi(m_menuName, g_menuCinema))
-                                {
-                                    m_forceInterfaceReload = 1;
-                                    m_cinemaMenu = 1;
-                                    unk_988 = 0;
-                                }
-                                break;
-                            case 2:
-                            case 3:
-                            case 4:
-                            case 5:
-                            case 6:
-                                m_questCheckPending = 1;
-                                m_state = 0;
-                                strcpy(m_menuName, g_menuLandSector);
-                                strcpy(m_subName, g_defaultSubName);
-                                if (!_strcmpi(m_menuName, g_menuCinema))
-                                {
-                                    m_forceInterfaceReload = 1;
-                                    m_cinemaMenu = 1;
-                                    unk_988 = 0;
-                                }
-                                break;
-                            case 8:
-                                m_questCheckPending = 1;
-                                m_state = 0;
-                                strcpy(m_menuName, g_menuBoarding);
-                                strcpy(m_subName, g_defaultSubName);
-                                if (!_strcmpi(m_menuName, g_menuCinema))
-                                {
-                                    m_forceInterfaceReload = 1;
-                                    m_cinemaMenu = 1;
-                                    unk_988 = 0;
-                                }
-                                break;
-                            default:
-                                break;
-                        }
-                        unk_988 = 0;
-                        return 1;
-                    }
-                    if (_strcmpi(m_slots[m_mode].name, g_menuCinemaCurrent))
-                        m_mode = 0;
-                    else
-                        m_mode = m_previousMode;
-                    m_api->SetWorldState(2, m_slots[m_mode].handle, 0);
-                    VAPI *iface = m_slots[m_mode].iface;
-                    VAPI_SEND_MESSAGE_OF(iface)(iface, 23, iface->GetSelectedEntityId(), 0,
-                                                g_argTypeRefreshMainInterface, 1);
-                    CORE_ENV *env = (CORE_ENV *)m_api->GetGameConfig();
-                    if (env && (env->unk_000[20] & 1))
-                        m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
-                    m_api->SetFrameFlags(4);
-                    {
-                        ENGINE_CONFIG view;
-                        view.changeFlags = 16;
-                        view.clearScreen = 0;
-                        m_api->ChangeMode(&view, 0);
-                    }
-                    m_cinemaMenu = 0;
-                    return 1;
-                }
-                RestoreGameState();
-                m_cinemaMenu = 0;
-                return 1;
-            case 3027:
-            {
-                m_questCheckPending = 1;
-                m_state = 1;
-                strcpy(m_menuName, g_menuCinemaPlay);
-                if (data)
-                    strcpy(m_subName, (const char *)data);
-                else
-                    strcpy(m_subName, g_defaultSubName);
-                if (!_strcmpi(m_menuName, g_menuCinema))
-                {
-                    m_forceInterfaceReload = 1;
-                    m_cinemaMenu = 1;
-                    unk_988 = 0;
-                }
-                m_returnToMenu = 1;
-                unk_330 = 1;
-                m_slots[0].iface->SetWatcherLimit(1);
-                m_slots[0].name[0] = 0;
-                return 1;
-            }
-            case 3028:
-                return (dword)&g_controls;
+                break;
             case 8000:
                 SaveAuto();
                 m_prevLocation = m_location;
-                memcpy(&m_location, data, sizeof(m_location));
+                value = *(dword *)payload;
+                payload += 4;
+                memcpy(&m_location, payload, sizeof(CORE_LOCATION));
+                payload += sizeof(CORE_LOCATION);
                 SyncLocationToPlayers();
-                return 1;
-            case 9001:
-            {
-                char name[256];
-                wsprintfA(name, g_questScriptExtensionFormat, (const char *)data);
-                int index = -1;
-                for (int i = 0; i < m_scriptCount; ++i)
-                {
-                    if (!_strcmpi(m_scripts[i]->m_fileName, name))
-                    {
-                        index = i;
-                        break;
-                    }
-                }
-                AdvanceStoryLine(index);
-                return 1;
-            }
-            case 9002:
-            {
-                dword len = arg;
-                const char *story = data;
-                strcpy(ExistingFileName, story);
-                const char *quest = data + len + 4;
-                SetStoryLineQuest(ExistingFileName, (char *)quest);
-                return 1;
-            }
+                break;
             case 9003:
-            {
-                const char *name = data;
-                strcpy(NewFileName, name);
-                strcat(NewFileName, g_questListExtension);
+                value = *(dword *)payload;
+                payload += 4;
+                strcpy(NewFileName, (const char *)payload);
+                strcat(NewFileName, ".ql");
                 LoadQuest(NewFileName, 1);
                 m_questCheckPending = 1;
                 g_action.SetInterface(m_slots[0].iface, 5000);
@@ -531,10 +409,129 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
                     CheckQuests();
                 } while (m_questAdvanced);
                 m_questCheckPending = 0;
-                return 1;
-            }
+                break;
+            case 9002:
+                value = *(dword *)payload;
+                payload += 4;
+                strcpy(ExistingFileName, (const char *)payload);
+                payload += value;
+                value = *(dword *)payload;
+                payload += 4;
+                SetStoryLineQuest(ExistingFileName, (char *)payload);
+                break;
+            case 9001:
+                value = *(dword *)payload;
+                payload += 4;
+                ProcessStoryPacket(this, (const char *)payload);
+                break;
+            case 3002:
+                m_mode = 0;
+                m_cinemaMenu = 0;
+                m_api->SetWorldState(2, m_slots[0].handle, 0);
+                VAPI_SEND_MESSAGE_OF(m_slots[m_mode].iface)(m_slots[m_mode].iface, 23,
+                                                            m_slots[m_mode].iface->GetSelectedEntityId(), 0,
+                                                            g_argTypeRefreshSubInterface, 1);
+                coreSettings = (CORE_ENV *)m_api->GetGameConfig();
+                if (coreSettings->unk_000[20] & 1)
+                    m_service->SetRenderState(RENDER_STATE_ANTIALIAS, RENDER_ANTIALIAS_SORTINDEPENDENT);
+                m_api->SetupCursor(m_previousViewMode, 0);
+                configView.changeFlags = 16;
+                configView.clearScreen = 0;
+                m_api->ChangeMode(&configView, 0);
+                break;
+            case 3001:
+                value = *(dword *)payload;
+                payload += 4;
+                menuPath = (char *)payload;
+                payload += value;
+                value = *(dword *)payload;
+                payload += 4;
+                m_questCheckPending = 1;
+                m_state = 1;
+                if (menuPath)
+                {
+                    strcpy(m_menuName, menuPath);
+                    if (payload)
+                        strcpy(m_subName, (const char *)payload);
+                    else
+                        strcpy(m_subName, g_defaultSubName);
+                    if (!_strcmpi(m_menuName, g_menuCinema))
+                    {
+                        m_forceInterfaceReload = 1;
+                        m_cinemaMenu = 1;
+                        unk_988 = 0;
+                    }
+                }
+                break;
+            case 3007:
+                value = *(dword *)payload;
+                payload += 4;
+                menuPath = (char *)payload;
+                payload += value;
+                m_subPlayer = *(PLAYER **)payload;
+                payload += 4;
+                m_state = 2;
+                strcpy(m_menuName, menuPath);
+                break;
+            case 3003:
+                value = *(dword *)payload;
+                payload += 4;
+                menuPath = (char *)payload;
+                payload += value;
+                value = *(dword *)payload;
+                payload += 4;
+                m_questCheckPending = 1;
+                m_state = 0;
+                if (menuPath)
+                {
+                    strcpy(m_menuName, menuPath);
+                    if (payload)
+                        strcpy(m_subName, (const char *)payload);
+                    else
+                        strcpy(m_subName, g_defaultSubName);
+                    if (!_strcmpi(m_menuName, g_menuCinema))
+                    {
+                        m_forceInterfaceReload = 1;
+                        m_cinemaMenu = 1;
+                        unk_988 = 0;
+                    }
+                }
+                break;
+            case 3009:
+                OpenDialogTerminal(dialogPlayer);
+                break;
+            case 3010:
+                if (m_cinemaMenu)
+                {
+                    unk_988 = 1;
+                    break;
+                }
+                switch (m_location.type)
+                {
+                    case 1:
+                        SetCoreMenu(this, g_menuSeaSector, 0);
+                        break;
+                    case 2:
+                    case 3:
+                    case 4:
+                    case 5:
+                    case 6:
+                        SetCoreMenu(this, g_menuLandSector, 0);
+                        break;
+                    case 8:
+                        SetCoreMenu(this, g_menuBoarding, 0);
+                        break;
+                    default:
+                        break;
+                }
+                break;
+            case 3006:
+                RestoreGameState();
+                break;
+            case 3012:
+                return strlen(m_slots[0].name) > 0;
             default:
-                return 1;
+                break;
         }
     }
     catch (int e)
@@ -548,4 +545,5 @@ dword LCORE::ProcessMessage(LPBYTE pMData)
         g_log->AppendTrace((void *)g_lcoreProcessMessageName);
         throw;
     }
+    return 1;
 }
