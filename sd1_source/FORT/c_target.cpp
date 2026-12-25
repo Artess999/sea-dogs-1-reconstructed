@@ -134,7 +134,9 @@ char FORT::UpdateTarget(dword packedTarget, int index)
     }
 
     dword targetKey = packedTarget >> 16;
-    if (abs((short)targetKey - (short)currentKey) <= 6)
+    int currentKey16 = (short)currentKey;
+    int targetKey16 = (short)targetKey;
+    if (abs(targetKey16 - currentKey16) <= 6)
     {
         int groups = (int)m_meshService->GetFrameCount(m_handle);
         int total = 0;

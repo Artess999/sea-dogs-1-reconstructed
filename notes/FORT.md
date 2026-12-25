@@ -3,10 +3,9 @@
 Status: **IN PROGRESS**. First pass done: **21/21** catalogued
 module bodies implemented and matched; `datacmp` **17 variables / 0 issues**;
 `verexp` empty; all three vtables 100%; Rich `LIB-DIFF` (3 module TUs
-`0x0b/8447` match); PE structural audit clean in the module range. Eighteen
-rows are exact; three rows are open compiler tie-breaks:
-`FORT::ProcessMessage` 0.9077, `FORT::FindTarget` 0.7831 and
-`FORT::UpdateTarget` 0.9928 (one `movsx`/`movsx` order pair). Every reference
+`0x0b/8447` match); PE structural audit clean in the module range. Nineteen
+rows are exact; two rows are open compiler tie-breaks:
+`FORT::ProcessMessage` 0.9077 and `FORT::FindTarget` 0.7831. Every reference
 statement, call, handler, field offset, global read, event format and switch
 arm is present.
 
@@ -15,7 +14,7 @@ arm is present.
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **98.53%**, Progress **98.53%**, Implemented **100.00% (21 / 21)** |
-| exact rows | 18/21 functions at 1.0 + 3 vtables at 100%; open rows: `ProcessMessage` 0.9077, `FindTarget` 0.7831, `UpdateTarget` 0.9928 (console rounds this row to 100.00%* / raw 0.9928) |
+| exact rows | 19/21 functions at 1.0 + 3 vtables at 100%; open rows: `ProcessMessage` 0.9077, `FindTarget` 0.7831 |
 | `datacmp --all --verbose` | **17 variables, 0 issues**, all MATCH: `g_funcInitName`, `g_funcProcessName`, `g_funcExecuteName`, `g_smoke`, `g_damage`, `g_fortCannon1`, `g_fortCannon2`, `g_fort`, `g_fsll`, `g_llFff`, `g_fhit`, `g_fortExecuteSys`, `g_ss`, `g_explosion`, `g_lLFffFf`, `g_log`, `_TI2PAD` |
 | `verexp` | empty (exit 0) |
 | `vtable` | **3 tables, 100%**: `FORT_BASE` `0x100080a8`, `Entity` `0x100080d4`, `FORT` `0x10008150` |
@@ -74,7 +73,7 @@ missing module body; the review list is exactly the 11 library markers.
 | 0x100017e0 | `FORT::f4`: release valid records, `m_meshService->v26(m_id)` | `?f4@FORT@@UAEKKK@Z` | 100 |
 | 0x10001820 | `FORT::Realize`: throw `g_fortExecuteSys` if `!m_50`, release valid records | `?Realize@FORT@@UAEKK@Z` | 100 |
 | 0x10001900 | `FORT::FindTarget`: slot search, matrix transform, nearest point search, key/collect/event/verify | `?FindTarget@FORT@@QAEXMMMMM@Z` | 78.31 |
-| 0x10001c90 | `FORT::UpdateTarget`: key tolerance, group/point search, collect/release | `?UpdateTarget@FORT@@QAEDKH@Z` | 99.28 |
+| 0x10001c90 | `FORT::UpdateTarget`: key tolerance, group/point search, collect/release | `?UpdateTarget@FORT@@QAEDKH@Z` | 100 |
 | 0x10001e10 | `FORT::CollectTargets`: group point release list, distance filter 0.09, 128 nearest hits | `?CollectTargets@FORT@@QAEXHMMM@Z` | 100 |
 | 0x10001fa0 | `FORT::ReleaseTargets`: clear point `+0x14/+0x18` per record hit, grouped `v21` lookup | `?ReleaseTargets@FORT@@QAEXH@Z` | 100 |
 
@@ -141,12 +140,7 @@ missing module body; the review list is exactly the 11 library markers.
    `slot` in `ebp`, `gi` in `ebx` and spills `best` to `[esp+0x10]`, with the
    resulting post-loop register roles. No call, event operand, key step,
    transform or store is absent.
-3. **`FORT::UpdateTarget` 99.28 (381-byte reference body).** Only one
-   instruction-order pair differs: reference `movsx eax,ax; movsx edx,dx`
-   vs ours `movsx edx,dx; movsx eax,ax` around the signed 16-bit key delta;
-   all blocks, branches, constants, calls and stores match. The console
-   prints this row rounded as `100.00%*`; the JSON report value is `0.9928`.
-4. **Diagnostics outside acceptance.** `.text` is 0x80 short (`0x603a` vs
+3. **Diagnostics outside acceptance.** `.text` is 0x80 short (`0x603a` vs
    `0x60ba`), `.rdata` accepted `0xc2d` vs `0xc3d` (analysis `0xc5d`),
    `.data` `0xe40` vs `0xef8`, `.reloc` `0x726` vs `0x794`. Rich is
    `LIB-DIFF`: the three module TUs `0x0b/8447 x3` match the reference; the
