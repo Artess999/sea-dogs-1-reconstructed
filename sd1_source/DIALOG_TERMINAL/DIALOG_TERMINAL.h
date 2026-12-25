@@ -14,7 +14,7 @@
 class DT_QUAD
 {
 public:
-    void Setup(float left, float right, float bottom, float top);
+    void Setup(RECT_F rect);
 
     TEXTURED_FACE m_face[6];  // +0x00 .. +0xBF
 };

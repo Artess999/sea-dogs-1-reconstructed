@@ -80,7 +80,7 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new DIALOG_TERMINAL;
 }
 
-void DT_QUAD::Setup(float left, float right, float bottom, float top)
+void DT_QUAD::Setup(RECT_F rect)
 {
     memset(m_face, 0, sizeof(m_face));
     for (int i = 0; i < 6; ++i)
@@ -91,28 +91,28 @@ void DT_QUAD::Setup(float left, float right, float bottom, float top)
         m_face[i].u = 0.99999f;
     }
 
-    m_face[0].x = left;
-    m_face[0].y = top;
+    m_face[0].x = rect.left;
+    m_face[0].y = rect.top;
     m_face[0].a = 0.0f;
     m_face[0].b = 0.0f;
-    m_face[1].x = left;
-    m_face[1].y = bottom;
+    m_face[1].x = rect.left;
+    m_face[1].y = rect.bottom;
     m_face[1].a = 0.0f;
     m_face[1].b = 1.0f;
-    m_face[2].x = right;
-    m_face[2].y = top;
+    m_face[2].x = rect.right;
+    m_face[2].y = rect.top;
     m_face[2].a = 1.0f;
     m_face[2].b = 0.0f;
-    m_face[3].x = right;
-    m_face[3].y = top;
+    m_face[3].x = rect.right;
+    m_face[3].y = rect.top;
     m_face[3].a = 1.0f;
     m_face[3].b = 0.0f;
-    m_face[4].x = left;
-    m_face[4].y = bottom;
+    m_face[4].x = rect.left;
+    m_face[4].y = rect.bottom;
     m_face[4].a = 0.0f;
     m_face[4].b = 1.0f;
-    m_face[5].x = right;
-    m_face[5].y = bottom;
+    m_face[5].x = rect.right;
+    m_face[5].y = rect.bottom;
     m_face[5].a = 1.0f;
     m_face[5].b = 1.0f;
 }
@@ -587,50 +587,49 @@ void DIALOG_TERMINAL::PushStates()
 
 dword DIALOG_TERMINAL::Render(long a, long b)
 {
-    int more = 0;
     int scrolled = 0;
+    int more = 0;
     m_showNext = 0;
     m_showPrev = 0;
 
     for (int i = 0; i < 4; ++i)
     {
         RECT_F rect = m_layout;
+        DT_QUAD quad;
         rect.left = (float)i * 0.25f;
         rect.right = (float)(i + 1) * 0.25f;
         rect.left = (float)m_screenW * rect.left;
         rect.right = (float)m_screenW * rect.right;
         rect.top = (float)m_screenH * rect.top;
         rect.bottom = (float)m_screenH * rect.bottom;
-        DT_QUAD quad;
-        quad.Setup(rect.left, rect.right, rect.bottom, rect.top);
+        quad.Setup(rect);
         m_service->DrawProjectedTriangles((dword)&quad.m_face[0], (dword)m_textures[i]);
         m_service->DrawProjectedTriangles((dword)&quad.m_face[3], (dword)m_textures[i]);
     }
 
-    float overflow = (float)m_contentHeight - (m_textRect.bottom - m_textRect.top);
+    float overflow = (float)m_contentHeight - (float)(m_textRect.bottom - m_textRect.top);
     if (overflow > 0.0f)
         more = 1;
     if (m_scroll < 0.0f)
         m_scroll = 0.0f;
     int scrollLineHeight = m_lineHeight;
-    if (TruncToDouble(scrollLineHeight * (int)((int)overflow / scrollLineHeight + 1.0f)) <= m_scroll)
+    if (scrollLineHeight * (int)((int)overflow / scrollLineHeight + 1.0f) <= m_scroll)
     {
+        m_scroll = (float)(scrollLineHeight * (int)(overflow / scrollLineHeight + 1.0f) + 1);
         more = 0;
         m_scrollAmount = 0;
-        m_scroll = (float)(scrollLineHeight * (int)(overflow / scrollLineHeight + 1.0f) + 1);
     }
     if (overflow < 0.0f)
         m_scroll = 0.0f;
     if (m_scroll > 0.0f)
         scrolled = 1;
 
-    RECT clip;
-    clip.left = m_textRect.left;
-    clip.top = (long)((double)m_textRect.top + (double)m_slide);
-    clip.right = m_textRect.right;
-    clip.bottom = (long)((double)m_textRect.bottom + (double)m_slide);
+    RECT clip = m_textRect;
+    clip.top = (long)(clip.top + m_slide);
+    clip.bottom = (long)(clip.bottom + m_slide);
     float textLeft = (float)clip.left;
     float textTop = (float)clip.top;
+    int contentY = m_header.m_height;
     if (clip.top > m_screenH)
         clip.top = m_screenH;
     if (clip.bottom > m_screenH)
@@ -639,97 +638,79 @@ dword DIALOG_TERMINAL::Render(long a, long b)
     m_api->SetFontCacheClipRect(&clip);
 
     int lineHeight = m_lineHeight;
-    int titleX = (int)textLeft;
-    int titleYOff = 0;
-    if (m_lines[0].lineCount > 0)
+    for (i = 0; i < m_lines[0].lineCount; ++i)
     {
-        char *text = m_lines[0].lines[0];
-        for (int i = 0; i < m_lines[0].lineCount; ++i)
+        if (m_fontShadowFlag)
         {
-            if (m_fontShadowFlag)
-            {
-                m_api->SetFontColor(0, 0, 0);
-                m_api->DrawCurrentPageText(TruncToDword(textLeft + 1.0f),
-                                           TruncToDword(textTop + 1.0f - m_scroll + titleYOff), text);
-            }
-            dword color = g_colorNpcSpeech;
-            m_api->SetFontColor(color, color >> 8, color >> 16);
-            m_api->DrawCurrentPageText((dword)titleX, TruncToDword(textTop - m_scroll + titleYOff), text);
-            titleYOff += lineHeight;
-            text += 0x180;
+            m_api->SetFontColor(0, 0, 0);
+            m_api->DrawCurrentPageText(TruncToDword(textLeft + 1.0f),
+                                       TruncToDword(textTop + 1.0f - m_scroll + i * lineHeight), m_lines[0].lines[i]);
         }
+        dword color = g_colorNpcSpeech;
+        m_api->SetFontColor(color, color >> 8, color >> 16);
+        m_api->DrawCurrentPageText(TruncToDword(textLeft), TruncToDword(textTop - m_scroll + i * lineHeight),
+                                   m_lines[0].lines[i]);
     }
 
-    int contentY = m_header.m_height;
-    if (more)
+    if (!more)
     {
-        if (!m_scrollAmount)
+        for (i = 0; i < m_nodeCount; ++i)
         {
-            dword color = m_hoverNext ? g_colorOurSpeechActive : g_colorOurSpeechNormal;
-            m_showNext = 1;
-            m_api->SetCurrentFontPage((dword)m_font);
-            m_api->SetFontCacheClipRect(0);
-            m_api->SetFontColor(color, color >> 8, color >> 16);
-            m_api->DrawCurrentPageText((dword)m_btnNext.left, TruncToDword((double)m_btnNext.top + (double)m_slide),
-                                       m_dtNextText);
+            float yBase = (float)contentY + textTop;
+            m_nodes[i].m_rect.top = yBase - m_scroll;
+            m_nodes[i].m_rect.bottom = yBase - m_scroll + m_nodes[i].m_height;
+            for (int j = 0; j < m_lines[i + 1].lineCount; ++j)
+            {
+                if (m_selected == i)
+                    m_api->SetCurrentFontPage(m_font);
+                else
+                    m_api->SetCurrentFontPage(m_fontShadow);
+                if (m_selected == i)
+                {
+                    if (m_fontShadowFlag)
+                    {
+                        m_api->SetFontColor(0, 0, 0);
+                        m_api->DrawCurrentPageText(TruncToDword(textLeft + 1.0f),
+                                                   TruncToDword(yBase + 1.0f - m_scroll + j * lineHeight),
+                                                   m_lines[i + 1].lines[j]);
+                    }
+                }
+                if (m_selected == i)
+                {
+                    dword color = g_colorOurSpeechNormal;
+                    m_api->SetFontColor(color, color >> 8, color >> 16);
+                }
+                else
+                {
+                    m_api->SetFontColor(0, 0, 0);
+                }
+                m_api->DrawCurrentPageText(TruncToDword(textLeft), TruncToDword(yBase - m_scroll + j * lineHeight),
+                                           m_lines[i + 1].lines[j]);
+            }
+            contentY += m_nodes[i].m_height;
         }
     }
     else
     {
-        if (m_nodeCount > 0)
+        if (!m_scrollAmount)
         {
-            DT_NODE *node = &m_nodes[0];
-            DT_LINE_RECORD *lineRecord = &m_lines[1];
-            for (int nodeIdx = 0; nodeIdx < m_nodeCount; ++nodeIdx)
-            {
-                float yBase = (float)contentY + textTop;
-                node->m_rect.top = yBase - m_scroll;
-                node->m_rect.bottom = yBase - m_scroll + (float)node->m_height;
-                int lineOffset = 0;
-                if (lineRecord->lineCount > 0)
-                {
-                    char *text = lineRecord->lines[0];
-                    for (int j = 0; j < lineRecord->lineCount; ++j)
-                    {
-                        dword font = (m_selected == nodeIdx) ? (dword)m_font : (dword)m_fontShadow;
-                        m_api->SetCurrentFontPage(font);
-                        if (m_selected == nodeIdx)
-                        {
-                            if (m_fontShadowFlag)
-                            {
-                                m_api->SetFontColor(0, 0, 0);
-                                m_api->DrawCurrentPageText(TruncToDword(textLeft + 1.0f),
-                                                           TruncToDword(yBase + 1.0f - m_scroll + lineOffset), text);
-                            }
-                            dword color = g_colorOurSpeechNormal;
-                            m_api->SetFontColor(color, color >> 8, color >> 16);
-                        }
-                        else
-                        {
-                            m_api->SetFontColor(0, 0, 0);
-                        }
-                        m_api->DrawCurrentPageText(TruncToDword(textLeft), TruncToDword(yBase - m_scroll + lineOffset),
-                                                   text);
-                        lineOffset += lineHeight;
-                        text += 0x180;
-                    }
-                }
-                contentY += node->m_height;
-                node++;
-                lineRecord++;
-            }
+            m_showNext = 1;
+            dword color = m_hoverNext ? g_colorOurSpeechActive : g_colorOurSpeechNormal;
+            m_api->SetCurrentFontPage((dword)m_font);
+            m_api->SetFontCacheClipRect(0);
+            m_api->SetFontColor(color, color >> 8, color >> 16);
+            m_api->DrawCurrentPageText((dword)m_btnNext.left, TruncToDword(m_btnNext.top + m_slide), m_dtNextText);
         }
     }
 
     if (scrolled && !m_scrollAmount)
     {
-        dword color = m_hoverPrev ? g_colorOurSpeechActive : g_colorOurSpeechNormal;
         m_showPrev = 1;
+        dword color = m_hoverPrev ? g_colorOurSpeechActive : g_colorOurSpeechNormal;
         m_api->SetCurrentFontPage((dword)m_font);
         m_api->SetFontCacheClipRect(0);
         m_api->SetFontColor(color, color >> 8, color >> 16);
-        m_api->DrawCurrentPageText((dword)m_btnPrev.left, TruncToDword((double)m_btnPrev.top + (double)m_slide),
-                                   m_dtPrevText);
+        m_api->DrawCurrentPageText((dword)m_btnPrev.left, TruncToDword(m_btnPrev.top + m_slide), m_dtPrevText);
     }
     return 1;
 }

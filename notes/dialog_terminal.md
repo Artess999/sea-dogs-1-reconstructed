@@ -7,9 +7,9 @@
   earlier passes.
 - Catalogue: `reccmp/annotations/DIALOG_TERMINAL.cpp` (50 module functions, 4 vtables,
   CRT LIBRARY markers, 83 GLOBAL + 1 STRING data markers).
-- reccmp (nolib): **Accuracy 95.80% / Progress 95.80%**, Implemented **100.00% (50/50)**.
+- reccmp (nolib): **Accuracy 96.79% / Progress 96.79%**, Implemented **100.00% (50/50)**.
 - 41 of 50 functions are at 100.00%; all 4 vtables are 100.00%.
-- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa452 bytes on both sides`.
+- `build_debug_vc6.py --target DIALOG_TERMINAL`: `.text 0xa482 bytes accepted/analysis` (ref `0xa45c`).
 - datacmp: **83 variables MATCH, 0 issues**.
 - verexp: empty (exit 0).
 - vtable: 4 vtables found, 100% match.
@@ -277,10 +277,32 @@ Tried and reverted (did not improve instruction match):
   `/Ob2` does not inline it into `SelectRecord` and drop the standalone symbol;
   `SelectRecord` remains at its prior 47.34%.
 
+## Render pass
+
+- Rebuilt `DIALOG_TERMINAL::Render` from the reference `0x10002580` body:
+  `DT_QUAD::Setup` takes `RECT_F` by value (fixes the `sub esp,0x10` outgoing
+  copy and restores the 0x110 frame slot layout); the first-loop, title, and
+  node loops share the function-scope loop index `i` (matching the reference
+  slot reuse and `ebp` node index); `clip` is copied from `m_textRect` before
+  applying the slide; `more` uses the reversed branch layout (`if (!more)`
+  node pass, else next button); title/node text uses direct
+  `lines[i]`/`lines[j]` indexing and `i * lineHeight` so C2 emits the reference
+  induction variables; node font selection is an if/else call pair and the
+  selected-color check is a second independent `if`, matching the reference
+  control flow; `Setup` is annotated as
+  `?Setup@DT_QUAD@@QAEXURECT_F@@@Z`.
+- Render 48.69 -> 98.48 (overall Accuracy 95.80 -> 96.79). 460/460
+  instructions are present with the same branches/calls/constants and stack
+  offsets; only the first-loop temp-register/`lea` placement and the overflow
+  `fisub`/`fisubr` operand form remain (7 instruction differences, C2
+  register-allocation/operand-lowering tie-breaks).
+
 ## Data / catalogue notes
 
-- `DT_QUAD::Setup` is `void Setup(float,float,float,float)` because reference
-  0x10001020 does not return `this`; symbol `?Setup@DT_QUAD@@QAEXMMMM@Z`.
+- `DT_QUAD::Setup` takes `RECT_F` by value (the reference caller copies the
+  16-byte rectangle with `sub esp,0x10` and the callee reads the fields from the
+  outgoing stack block); reference 0x10001020 does not return `this`; symbol
+  `?Setup@DT_QUAD@@QAEXURECT_F@@@Z`. The body remains 100.00%.
 - `VAPI_DISPATCH_TABLE` is the shared table with `Send_Command`/`Send_Message`/
   `Send_Event_For_Reply` at +0xB4/+0xB8/+0xBC; `VAPI::GetSelectedEntityId()`
   sits at +0x108.
@@ -322,7 +344,7 @@ Tried and reverted (did not improve instruction match):
 |---|---|---:|---|
 | 0x100012e0 | DIALOG_TERMINAL::Layout | 80.08% | pure C2 store scheduling order around x87 ops (same instruction multiset) |
 | 0x10002130 | DIALOG_TERMINAL::ProcessMessage(LPBYTE) | 95.05% | case-7 C2 scheduler tie-break: reference emits `mov ebx,[edx]` then `add edx,4` late; ours emits `add edx,4` early and loads `[edx-4]` late (sched_break_dep_by_displacement), shifting one lea and xor/and slot; jump/table offsets +1 |
-| 0x10002580 | DIALOG_TERMINAL::Render | 48.69% | stack-local layout/scheduling across large draw block |
+| 0x10002580 | DIALOG_TERMINAL::Render | 98.48% | 7 instructions: first draw-loop argument-copy temps use `ecx` instead of `eax` and `lea ecx,[quad]` lands after the copies; `overflow` emits `fild [content]; fisub [diff]` instead of `fild [diff]; fisubr [content]` (C2 operand-lowering/register-allocation tie; instruction multiset, branches, calls, constants and all 0x110 frame offsets match) |
 | 0x10002c50 | DIALOG_TERMINAL::UpdateSlide | 98.20% | two-instruction C2 scheduler swap in tail: reference interleaves `movsb`/`surfaceDesc[0]=1` between `fsubr`/`fadd m_slide`/`fadd 1.0`; ours groups the two `fadd`s before `movsb` |
 | 0x10003d00 | DT_TEXT::SelectRecord | 47.34% | ESI/EDI swap and return0 epilogue placement |
 | 0x10003e50 | DT_TEXT::IsLinkOne | 55.26% | register choice (no EBX) and epilogue order |
