@@ -214,7 +214,17 @@ Strictly forbidden (do not use to force a match):
    `RansackFont::BlendSurfaces` (`sd1_source/RANSACK/f_font.cpp`),
    `MAP_FONT::BlendSurfaces` (`sd1_source/MAP/4_font.cpp`), `INTRO_FONT`
    `BlendSurfaces` in `INTRODUCTION_NEW` (`sd1_source/INTRODUCTION_NEW/g_font.cpp`)
-   and `VIDEO_AVI::Frame` (`sd1_source/VideoCamera/d_avi.cpp`).
+   and `VIDEO_AVI::Frame` (`sd1_source/VideoCamera/d_avi.cpp`). Also
+   **user-approved 2026-12-26** from the full divergence audit:
+   `ENGINE_2D_API::SaveScreenTga` (`sd1_source/ENGINE/g06_api2.cpp`),
+   `TakeScreenshot` (`sd1_source/ENGINE/g03_texture.cpp`), the `rdtsc` timing
+   asm in `MenuEntity::Realize` (`sd1_source/MENU/entity.cpp`),
+   `RansackEntity::Realize` (`sd1_source/RANSACK/i_entity.cpp`),
+   `TOWN::Realize` (`sd1_source/TOWN/TOWN.cpp`), `SEA::Realize`
+   (`sd1_source/sea/SEA.cpp`), `LAYER::ExecuteNormal`
+   (`sd1_source/ENGINE/g09_layer.cpp`), `SERVER::Realize_Layers`
+   (`sd1_source/ENGINE/g02_server.cpp`), and the `fninit` in
+   `VideoCamera::Execute` (`sd1_source/VideoCamera/b_camera.cpp`).
    **Recognising reference inline asm (MSVC6):** prove the reference source
    contained an asm block before writing one. Evidence from the decompiled
    compiler (`D:\msvc6-research\MSVC6-decomp`):
