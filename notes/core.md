@@ -1323,3 +1323,19 @@ constructor; no reference string anchors any field name, so the existing names
 stay. CORE Accuracy/Progress 88.47 -> 88.86, 78 / 114 function rows at 1.0,
 `.text` parity `0x1513a` on both sides, `datacmp` 462 MATCH / 0 issues,
 `verexp` empty and 7 vtables 100%.
+
+## LCORE::Execute functional identity (2026-12-25)
+
+REA Ghidra at 0x10004440 (497 bytes) and the reccmp diff confirm the body:
+CD-present early exit, sequence-timer countdown, level-up message on the
+selected player (`wsprintfA` into `NewFileName`, `g_action.LogMessage` with
+`m_slots[0].iface` as the first argument, not 0), a `switch (m_state)` with
+cases 0 `LoadMain`, 1 `LoadInterface`, 2 `LoadSublevel` (the old nested
+`stateOffset` form mis-shaped the dispatch), case 0's `unk_994 = 1` and
+`m_mode == 2` core rebuild that destroys `m_slots[2].handle` but stores the new
+handle/iface through `m_slots[m_mode]`, then `Tick`, `m_state = -1` and the
+timescale restore. `return 1` belongs after the catch handlers, as in the
+reference; this makes VC6 emit the try-end trylevel reset and keep EBX as the
+zero constant / EDI as the scratch+(-1) register, reproducing the reference
+instruction-for-instruction (100.00%). CORE Accuracy/Progress 89.92 -> 90.06,
+114 / 114 implemented, `datacmp` 462 MATCH / 0 issues, `verexp` empty.

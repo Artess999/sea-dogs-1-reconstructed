@@ -280,52 +280,42 @@ dword LCORE::Execute(dword DeltaTime)
             UpdateLoadingScreen();
             return 0;
         }
-        int sequenceTimer = m_sequenceTimer;
-        if (sequenceTimer > 0)
+        if (m_sequenceTimer > 0)
         {
-            int remainingTime = sequenceTimer - (int)DeltaTime;
-            m_sequenceTimer = remainingTime;
-            if (remainingTime < 0)
+            m_sequenceTimer -= (int)DeltaTime;
+            if (m_sequenceTimer < 0)
                 m_sequenceTimer = 0;
             return 0;
         }
-        int selectedIndex = m_selectedPlayer;
-        if (selectedIndex >= 0 && m_players[selectedIndex]->m_levelUpPending)
+        if (m_selectedPlayer >= 0 && m_players[m_selectedPlayer]->m_levelUpPending)
         {
             wsprintfA(NewFileName, g_eventText[0]);
-            g_action.LogMessage(0, NewFileName);
+            g_action.LogMessage((int)m_slots[0].iface, NewFileName);
             m_players[m_selectedPlayer]->m_levelUpPending = 0;
         }
-        int pendingState = m_state;
-        if (pendingState)
+        switch (m_state)
         {
-            int stateOffset = pendingState - 1;
-            if (stateOffset)
-            {
-                if (stateOffset == 1)
-                    LoadSublevel(m_menuName, m_subPlayer);
-            }
-            else
-            {
+            case 0:
+                unk_994 = 1;
+                if (m_mode == 2)
+                {
+                    m_api->DestroyCore(m_slots[2].handle);
+                    m_slots[m_mode].handle = m_api->CreateCore(0);
+                    m_slots[m_mode].iface = (VAPI *)m_api->GetCoreInterface(m_slots[m_mode].handle);
+                }
+                LoadMain(m_menuName, m_subName);
+                break;
+            case 1:
                 LoadInterface(m_menuName, m_subName);
-            }
-        }
-        else
-        {
-            unk_994 = 1;
-            if (m_mode == 2)
-            {
-                m_api->DestroyCore(m_slots[2].handle);
-                m_slots[2].handle = m_api->CreateCore(0);
-                m_slots[2].iface = (VAPI *)m_api->GetCoreInterface(m_slots[2].handle);
-            }
-            LoadMain(m_menuName, m_subName);
+                break;
+            case 2:
+                LoadSublevel(m_menuName, m_subPlayer);
+                break;
         }
         Tick(DeltaTime);
         m_state = -1;
         if (!m_paused && m_mode)
             m_api->GetSetTimeScale(1.0f, 0);
-        return 1;
     }
     catch (int e)
     {
@@ -338,6 +328,7 @@ dword LCORE::Execute(dword DeltaTime)
         g_log->AppendTrace((void *)g_lcoreExecuteName);
         throw;
     }
+    return 1;
 }
 
 // ---------------------------------------------------------------------------
