@@ -55,19 +55,22 @@ CORE_PATH::~CORE_PATH()
 const char *__fastcall CORE_FindDelimiter(const char *text, const char *delim)
 {
     const char *cursor = text;
-    if (!text)
-        return 0;
-    if (!delim)
-        return 0;
-    const char *delimStart = delim;
+    const char *delimStart;
+    int textLen;
+    int delimLen;
+    int scanPos;
+    int spilledLength;
+    if (!text || !delim)
+        goto fail;
+    delimStart = delim;
     if (!strlen(text))
-        return 0;
-    unsigned int textLenPlusOne = (unsigned int)strlen(cursor) + 1;
-    int scanLimit = (int)textLenPlusOne - 1;
-    int delimLen = (int)strlen(delim);
-    int scanPos = 0;
-    if (scanLimit > 0)
+        goto fail;
+    textLen = (int)strlen(text);
+    delimLen = (int)strlen(delim);
+    scanPos = 0;
+    if (textLen > 0)
     {
+        spilledLength = textLen;
         do
         {
             const char *matchStart = cursor;
@@ -78,36 +81,27 @@ const char *__fastcall CORE_FindDelimiter(const char *text, const char *delim)
                     goto found;
                 while (1)
                 {
-                    char expected = *delim;
-                    char actual = *cursor;
-                    ++delim;
-                    ++cursor;
-                    if (actual != expected)
+                    if (*cursor++ != *delim++)
                         break;
                     if (++matchIndex >= delimLen)
                         goto found;
                 }
                 delim = delimStart;
-                scanLimit = (int)textLenPlusOne - 1;
                 cursor = matchStart;
             }
             ++cursor;
             ++scanPos;
-        } while (scanPos < scanLimit);
-        return 0;
+        } while (scanPos < textLen);
+        goto fail;
     }
-    if (textLenPlusOne == 1)
-        return 0;
+    if (spilledLength == 0)
+        goto fail;
 found:
-    if (*cursor == ' ')
-    {
-        char ch;
-        do
-        {
-            ch = *++cursor;
-        } while (ch == ' ');
-    }
+    while (*cursor == ' ')
+        ++cursor;
     return cursor;
+fail:
+    return 0;
 }
 
 void CORE_PATH::ResolveIni(char *source)
