@@ -3,7 +3,7 @@
 Status: **IN PROGRESS** (2026-12-25). **69/69** catalogued module bodies
 implemented and matched, `Implemented == function_count`, `datacmp` 6
 variables / 0 issues, `verexp` empty, PE audit clean in the module range,
-`.text` parity accepted == analysis (`0x8892`), and **all 4/4 vtables 100%**.
+`.text` parity accepted == analysis (`0x8882`), and **all 4/4 vtables 100%**.
 `NSEA::NSEA` is the aligned row (effective 100.00%); 12 remaining effective
 rows are compiler stack/scheduling/register tie-breaks.
 
@@ -11,11 +11,11 @@ rows are compiler stack/scheduling/register tie-breaks.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.16%**, Progress **90.16%**, Implemented 69/69 (1 aligned row + 56 raw-exact function rows + 4/4 vtables 100%) |
+| `reccmp --nolib` | Accuracy **90.19%**, Progress **90.19%**, Implemented 69/69 (1 aligned row + 56 raw-exact function rows + 4/4 vtables 100%) |
 | `datacmp --all` | 6 variables, 0 issues, all MATCH (`g_skyEnv`, `g_ambientColor`, `g_deadVecA`, `g_deadVecC`, `g_deadVecB`, `g_nseaTime`) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | **4/4 tables 100%** (`NSEA_BASE`, `Entity`, `NSEA`, `NSEA_MID`) |
-| `.text` | accepted == analysis `0x8892` (`build_debug_vc6.py`); module body layout matches reference pull order |
+| `.text` | accepted == analysis `0x8882` (`build_debug_vc6.py`); module body layout matches reference pull order |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, three module objects `0x0b/8447`) + RTM `VC98\LIB`, `/ML`, target flags `/Od /Og /Oi /Ot /Ob1 /Oy /Gs /Gy /Ow`; fingerprint **COMPILER-MATCH** (7/7 Rich entries, no ref/ours-only) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 1 (0 with non-padding bytes); `structure_audit`: all spans in module range `0x10001000..0x10005bb0` are padding/data; no `code`/`unclassified` span or strong outside start in range |
 
@@ -142,7 +142,7 @@ Key layout facts verified against `ref`:
   unclassified=40 B/8 (all in CRT/library range `>=0x10007b97`). In the
   module's own code range `0x10001000..0x10005bb0` there are no
   `code`/`unclassified` spans and no non-padding unexplained spans.
-- `build_debug_vc6.py --target nsea --skip-build`: `.text 0x8892 bytes on both
+- `build_debug_vc6.py --target nsea --skip-build`: `.text 0x8882 bytes on both
   sides`.
 
 ## Residues (remaining compiler tie-breaks)
@@ -160,7 +160,7 @@ loop-pointer vs index addressing, x87 scheduling, or CSE decisions.
 | 0x10003b10 | 23.50 | `NSEA::AddColumnCorrection` | Typed grid/vertex pointer walks and slopes are in place; reference prologue/register assignment and stack temporary ordering still differ. |
 | 0x10005700 | 16.91 | `NSEA_LOD::Update` | Running row/cell pointers and quadrant downsample pointer walks are in place; reference uses explicit temporary offsets and dword-wise quadrant copies with different stack slots. |
 | 0x10001ad0 | 25.84 | `NSEA::UpdateTransform` | Reference interleaves rotation-entry stores with the transposed 3x3 stack copy and keeps extra locals; ours computes named trig terms and explicit `rotCopy`/`work`. All matrix/plane/inverse math matches. |
-| 0x10003320 | 29.04 | `NSEA::FillPatchVertices` | Reference keeps many pointer/offset temporaries and interleaves copies; ours uses array indexing/local increments. Same base-grid layer loop, 4-quadrant interpolation, right/bottom edges and layer>=branch. |
+| 0x10003320 | 31.08 | `NSEA::FillPatchVertices` | Same base-grid layer loop, pointer walks over `m_lods[].m_grids[]` (`gridBase`/`gridLevel`), do-while count loops, 4-quadrant interpolation, right/bottom edges and direct branch. Remaining differences are local stack-slot assignment (`/Od /Og` frame packing) and preserved-register allocation (`this`/`cells`/`layer`), which reorder the init loop, direct-grid copy and x87 right-edge update. |
 | 0x100021b0 | 47.06 | `NSEA::CalcDistanceFactor` | Reference computes the difference and `Mat3MulVec` result through a local `CVECTOR` temp, copies the result into the `point` parameter, stores the projections in the dead temp's x/y slots, and keeps `denom`/`invDenomSq` in the x87 stack across all four inverse-dot expressions. A closer local-temp transform matches the reference opcode stream, but VC6 still spills `denom`/`invDenomSq` and reallocates the frame (42.29%, reverted); the direct-point form remains at 47.06%. |
 | 0x10003ed0 | 99.02 | `NSEA::ColorizeVertices` | All 711 bytes and 202/204 matched rows align; only the `color.Copy(&tmp)` call-setup schedule differs: we hoist `lea ecx, [esp+0x60]` before the `tmp.z` store/push while the reference emits `lea ecx, [esp+0x64]` after `push &tmp`. The vector helper results (`*Vec3Div(&divTmp, ...)`, `*Vec3Set(&setTmp, ...)`), `CVECTOR` operators (`~`, `/`, `|`, scalar `*`/`+`), repeated `1.0f - reflectance` products and loop-bound re-evaluation are instruction-identical. |
 | 0x10002370 | 98.52 | `NSEA::UpdateLodLevels` | Four `CalcDistanceFactor` calls and min/max/log2 math match with `CVECTOR` arguments. Remaining: after the first call the reference loads `max.x`/`min.z` into `ecx`/`edx` before storing `minFactor`/`maxFactor`; ours stores the x87 results first. |
