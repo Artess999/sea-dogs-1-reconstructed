@@ -8,17 +8,17 @@ reccmp closure not reached).
 | item | result |
 |---|---|
 | module bodies | 84 (`ref_inventory --check-catalogue`: 84 module bodies, 94 markers incl. 10 LIBRARY rows; no missing module body) |
-| reccmp (`--nolib`) | **Accuracy 98.02%**, **Progress 98.02%**, **Implemented 100.00% (84 / 84)** |
-| exact rows | 77 / 84 at 100.00% |
-| `datacmp --all --verbose` | **137 variables, 0 issues** |
+| reccmp (`--nolib`) | **Accuracy 99.51%**, **Progress 99.51%**, **Implemented 100.00% (84 / 84)** |
+| exact rows | 78 / 84 at 100.00% |
+| `datacmp --all --verbose` | **138 variables, 0 issues** |
 | `verexp` | empty |
 | vtables | **3 / 3, 100%** (`SQC_IDF`, `Entity`, `SQUAD_CONTROL`) |
-| `.text` parity | accepted == analysis **0xc45a bytes** (`build_debug_vc6.py`) |
+| `.text` parity | accepted == analysis **0xc3ea bytes** (`build_debug_vc6.py`) |
 | toolchain | VS6 SP3 `C2` 12.00.8447 (`0x0b/8447` module objects 11/11); CRT RTM `0x0a/8168`; `/ML`; fingerprint **LIB-DIFF** (benign CRT closure, ref-only product 12 build 7291) |
 | target flags | `["/Od","/Og","/Oi","/Ot","/Oy","/Ob2","/Gs","/Gy","/Ow"]` in `tools/recon/targets.json` |
 
-The current report records `Accuracy 98.02%`, `Progress 98.02%`, with
-**84 / 84 implemented**, **77 / 84 exact module rows**, and **3 / 3 vtables at
+The current report records `Accuracy 99.51%`, `Progress 99.51%`, with
+**84 / 84 implemented**, **78 / 84 exact module rows**, and **3 / 3 vtables at
 100%**.
 
 ## Sea-save interface input fix (2026-12-22)
@@ -355,13 +355,23 @@ the stack-probe call resolves on both sides. Module Accuracy/Progress
 ## Remaining residues (functional identity reached)
 
 Every reference module body has an implementation, including both catch
-handlers on all 13 EH functions. All 84 module rows are matched; the 7
+handlers on all 13 EH functions. All 84 module rows are matched; the 6
 non-exact rows are compiler register-allocation / scheduling / FPU / local
 stack-slot tie-breaks, not missing statements or handlers.
-The lowest rows are `ProcessMessage(dword,dword,dword)` 33.69%,
-`Realize` 37.65%, `SQC_SHIP_DATA::Draw` 85.92%, `SQC_ACTION_ICON::Draw`
-90.72%, `SQC_COMMAND::Draw` 91.28%, `CycleCommandNext` 96.74%,
-`SQC_FindChar` 97.62%.
+The lowest rows are `SQC_SHIP_DATA::Draw` 85.92%, `SQC_ACTION_ICON::Draw`
+90.72%, `SQC_COMMAND::Draw` 91.28%, `ProcessMessage(dword,dword,dword)`
+96.64%, `CycleCommandNext` 96.74%, `SQC_FindChar` 97.62%.
+
+`SQUAD_CONTROL::ProcessMessage(dword,dword,dword)` was raised from 33.69% to
+96.64% by restoring the shared outer frame locals (`eventBuf[18]`, `flags`,
+`playerIdx`, `ship`, `targetObj`, `entity`, `planeEntity`, `messagePtr`) with
+the reference `/Od` bucket order, using one `eventBuf` across all event sends,
+matching the reference switch-case order and early-return tails, and removing
+the extra `SetSquadActive(1)` from the action 1/2 branch. The remaining diff is
+the reference `targetObj` register allocation in the entity lookup block
+(`esi` keeping `targetObj` live across calls) and its downstream effect on the
+two entity sends and the escape/catch register picks; all statements, calls,
+branches, handlers and data references match.
 
 Notable structural causes:
 

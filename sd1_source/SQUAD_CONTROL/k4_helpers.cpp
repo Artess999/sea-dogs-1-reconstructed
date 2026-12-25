@@ -37,7 +37,7 @@ void SQUAD_CONTROL::ActivateSelection()
                     {
                         m_entries[k].m_data.SetSelected(0);
                         m_entries[k].m_icon.SetState(0);
-                        if (m_entries[m_selectedIndex].m_data.m_target == (dword)m_entries[k].m_ship)
+                        if (m_entries[m_selectedIndex].m_data.m_target == m_entries[k].m_ship)
                         {
                             m_entries[k].m_data.SetSelected(1);
                             m_entries[k].m_icon.SetState(1);
@@ -70,7 +70,7 @@ void SQUAD_CONTROL::ActivateSelection()
                 {
                     m_entries[k].m_data.SetSelected(0);
                     m_entries[k].m_icon.SetState(0);
-                    if (m_entries[m_selectedIndex].m_data.m_target == (dword)m_entries[k].m_ship)
+                    if (m_entries[m_selectedIndex].m_data.m_target == m_entries[k].m_ship)
                     {
                         m_entries[k].m_data.SetSelected(1);
                         m_entries[k].m_icon.SetState(1);
@@ -93,7 +93,7 @@ void SQUAD_CONTROL::ActivateSelection()
         {
             m_entries[k].m_data.SetSelected(0);
             m_entries[k].m_icon.SetState(0);
-            if (m_entries[m_selectedIndex].m_data.m_target == (dword)m_entries[k].m_ship)
+            if (m_entries[m_selectedIndex].m_data.m_target == m_entries[k].m_ship)
             {
                 m_entries[k].m_data.SetSelected(1);
                 m_entries[k].m_icon.SetState(1);
@@ -268,13 +268,13 @@ int SQUAD_CONTROL::SelectNextShip()
             m_entries[i].m_icon.SetState(0);
             if (passedTarget)
             {
-                m_entries[m_selectedIndex].m_data.m_target = (dword)m_entries[i].m_ship;
+                m_entries[m_selectedIndex].m_data.m_target = m_entries[i].m_ship;
                 m_entries[i].m_data.SetSelected(1);
                 m_entries[i].m_icon.SetState(1);
                 return (int)((VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, g_strFormatLb_3,
                                                            m_entries[i].m_ship->m_id, 1));
             }
-            if (m_entries[m_selectedIndex].m_data.m_target == (dword)m_entries[i].m_ship)
+            if (m_entries[m_selectedIndex].m_data.m_target == m_entries[i].m_ship)
                 passedTarget = 1;
         }
     }
@@ -283,7 +283,7 @@ int SQUAD_CONTROL::SelectNextShip()
     {
         if (!m_entries[nextIndex].m_active)
         {
-            m_entries[m_selectedIndex].m_data.m_target = (dword)m_entries[nextIndex].m_ship;
+            m_entries[m_selectedIndex].m_data.m_target = m_entries[nextIndex].m_ship;
             m_entries[nextIndex].m_data.SetSelected(1);
             m_entries[nextIndex].m_icon.SetState(1);
             return (int)((VAPI_SEND_MESSAGE_OF(m_api))(m_api, 0x0E, m_markerHandle, 0, g_strFormatLb_4,
@@ -308,13 +308,13 @@ int SQUAD_CONTROL::SelectOtherPrev()
                 m_entries[i].m_icon.SetState(0);
                 if (targetSeen)
                 {
-                    m_entries[m_selectedIndex].m_data.m_target = (dword)m_entries[i].m_ship;
+                    m_entries[m_selectedIndex].m_data.m_target = m_entries[i].m_ship;
                     m_entries[i].m_data.SetSelected(1);
                     m_entries[i].m_icon.SetState(1);
                     return (int)m_api->Send_Message(0x0E, m_markerHandle, 0, g_strFormatLb_5,
                                                     m_entries[i].m_ship->GetId(), 1);
                 }
-                if (m_entries[m_selectedIndex].m_data.m_target == (dword)m_entries[i].m_ship)
+                if (m_entries[m_selectedIndex].m_data.m_target == m_entries[i].m_ship)
                     targetSeen = 1;
             }
         }
@@ -322,7 +322,7 @@ int SQUAD_CONTROL::SelectOtherPrev()
         {
             if (m_entries[i].m_active)
                 continue;
-            m_entries[m_selectedIndex].m_data.m_target = (dword)m_entries[i].m_ship;
+            m_entries[m_selectedIndex].m_data.m_target = m_entries[i].m_ship;
             m_entries[i].m_data.SetSelected(1);
             m_entries[i].m_icon.SetState(1);
             return (int)m_api->Send_Message(0x0E, m_markerHandle, 0, g_strFormatLb_6, m_entries[i].m_ship->GetId(), 1);

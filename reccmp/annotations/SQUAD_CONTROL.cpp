@@ -392,6 +392,8 @@ char g_strGotoTown_8[9];
 char g_strFormatS_11[2];
 // GLOBAL: SQUAD_CONTROL 0x1001051c
 char g_strFormatLl_4[3];
+// GLOBAL: SQUAD_CONTROL 0x10010520
+char g_strFormatL[2];
 // GLOBAL: SQUAD_CONTROL 0x10010524
 char g_strFormatLb_2[3];
 // GLOBAL: SQUAD_CONTROL 0x10010528

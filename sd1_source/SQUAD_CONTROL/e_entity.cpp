@@ -290,313 +290,328 @@ dword SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
 {
     try
     {
+        int eventBuf[18];
+        SQC_SHIP_OBJECT *ship;
+        SQC_SHIP_OBJECT *targetObj;
+        SQC_ENTITY *entity;
+        Entity *planeEntity;
+        dword messagePtr;
+        int playerIdx;
+        dword flags;
+
         UpdateCommandState();
-        if (iMsg == WM_KEYDOWN)
+        switch (iMsg)
         {
-            if (wParam == VK_ESCAPE)
-            {
-                m_uiMode = 1;
-                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_markerHandle, 0, g_strFormatLb, -1, 0);
-                SetSquadActive(0);
-            }
-            else
-            {
-                if (wParam == 'g')
-                    m_hideInterface = (m_hideInterface == 0);
-                switch (((SQC_KEY_TABLE *)g_keyTable)->Find(0, wParam))
+            case WM_KEYDOWN:
+                if (wParam != VK_ESCAPE)
                 {
-                    case 12:
-                        switch (m_uiMode)
+                    if (wParam == 'g')
+                        m_hideInterface = (m_hideInterface == 0);
+                    switch (((SQC_KEY_TABLE *)g_keyTable)->Find(0, wParam))
+                    {
+                        case 21:
+                            m_hideInterface = 1;
+                            break;
+                        case 19:
                         {
-                            case 1:
-                                ActivateSelection();
-                                break;
-                            case 3:
-                                SelectNextShip();
-                                break;
-                            case 4:
-                                CycleActionNext();
-                                break;
-                            case 5:
-                                CycleCommandNext();
-                                break;
-                            default:
-                                return 0;
+                            m_viewMode++;
+                            if (m_viewMode >= 3)
+                                m_viewMode = 0;
+                            ship = m_playerShip;
+                            flags = m_viewMode << 8;
+                            flags |= ship->m_viewState & 0xFFFF00FF;
+                            if (ship)
+                                ship->m_viewState = flags;
+                            break;
                         }
-                        break;
-                    case 13:
-                        SetSquadActive(1);
-                        switch (m_uiMode)
-                        {
-                            case 1:
-                                if (m_entries[m_selectedIndex].m_ship == m_playerShip)
-                                {
-                                    m_uiMode = 5;
-                                    m_command.SetText(g_commandText[m_commandIndex]);
-                                }
-                                else
-                                {
-                                    m_uiMode = 4;
-                                    m_command.SetText(g_actionText[m_entries[m_selectedIndex].m_data.m_actionIndex]);
-                                }
-                                SetSquadActive(1);
-                                break;
-                            case 3:
+                        case 14:
+                            ship = m_playerShip;
+                            if (ship)
                             {
-                                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_markerHandle, 0, g_strFormatLb_2, -1, 0);
-                                m_uiMode = 1;
-                                SetSquadActive(0);
-                                int selectedIndex = m_selectedIndex;
-                                if (selectedIndex != FindPlayerIndex())
+                                flags = ship->m_stateFlags;
+                                if (flags & 4)
                                 {
-                                    SQC_ENTRY &entry = m_entries[selectedIndex];
-                                    if (entry.m_data.m_actionIndex == 1)
-                                    {
-                                        SQC_SHIP_OBJECT *target = (SQC_SHIP_OBJECT *)entry.m_data.m_target;
-                                        if (target)
-                                            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 2007, entry.m_shipId, m_id,
-                                                                          g_strFormatLl_5, 5, target->m_id);
-                                    }
-                                    else if (entry.m_data.m_actionIndex == 2)
-                                    {
-                                        SQC_SHIP_OBJECT *target = (SQC_SHIP_OBJECT *)entry.m_data.m_target;
-                                        if (target)
-                                            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 2007, entry.m_shipId, m_id,
-                                                                          g_strFormatLl_6, 5, target->m_id);
-                                    }
+                                    targetObj = ship->m_targetShip;
+                                    messagePtr = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(
+                                        m_api, 2007, ship->m_id, 0, g_strFormatLl, 5, targetObj->m_id);
+                                    planeEntity = (Entity *)m_api->GetEntity(m_api->FindEntityByName(g_strPlane, 0));
+                                    if (planeEntity)
+                                        planeEntity->ProcessMessage((LPBYTE)messagePtr);
+                                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 17, 0, 2, g_strFormatS,
+                                                                  strlen(g_strAbordageLoader_2) + 1,
+                                                                  g_strAbordageLoader);
+                                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, 3, 0, g_strFormatLl_2, ship->m_id,
+                                                                  targetObj->m_id);
+                                    m_soundService->PlaySoundByName(g_strGotoBoard, 0, 0);
                                 }
-                                int currentIndex = m_selectedIndex;
-                                if (currentIndex == FindPlayerIndex() && m_commandIndex == 3)
+                                else if ((flags & 2) && (flags & 0x40))
                                 {
-                                    SQC_SHIP_OBJECT *target =
-                                        (SQC_SHIP_OBJECT *)m_entries[currentIndex].m_data.m_target;
-                                    if (target)
+                                    memcpy(eventBuf, ship->m_location, sizeof(eventBuf));
+                                    eventBuf[16] = 2;
+                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 8000, 5, 0, g_strFormatS_2, 72,
+                                                                       eventBuf);
+                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
+                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3022, 5, 0, g_strFormatS_3,
+                                                                       strlen(g_strGotoTown_2) + 1, g_strGotoTown);
+                                }
+                                else if ((flags & 0x10) && (flags & 0x40))
+                                {
+                                    memcpy(eventBuf, ship->m_location, sizeof(eventBuf));
+                                    eventBuf[16] = 8;
+                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 8000, 5, 0, g_strFormatS_4, 72,
+                                                                       eventBuf);
+                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
+                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3022, 5, 0, g_strFormatS_5,
+                                                                       strlen(g_strGotoTown_4) + 1, g_strGotoTown_3);
+                                    return 0;
+                                }
+                            }
+                            break;
+                        case 43:
+                            switch (m_uiMode)
+                            {
+                                case 3:
+                                    SelectNextShip();
+                                    break;
+                                case 4:
+                                    CycleActionNext();
+                                    break;
+                                case 5:
+                                    CycleCommandNext();
+                                    break;
+                            }
+                            break;
+                        case 42:
+                            switch (m_uiMode)
+                            {
+                                case 3:
+                                    SelectOtherPrev();
+                                    break;
+                                case 4:
+                                    CycleActionPrev();
+                                    break;
+                                case 5:
+                                    CycleCommandPrev();
+                                    break;
+                            }
+                            break;
+                        case 12:
+                            switch (m_uiMode)
+                            {
+                                case 1:
+                                    ActivateSelection();
+                                    break;
+                                case 3:
+                                    SelectNextShip();
+                                    break;
+                                case 4:
+                                    CycleActionNext();
+                                    return 0;
+                                case 5:
+                                    CycleCommandNext();
+                                    break;
+                                default:
+                                    return 0;
+                            }
+                            break;
+                        case 13:
+                            SetSquadActive(1);
+                            switch (m_uiMode)
+                            {
+                                case 1:
+                                    if (m_entries[m_selectedIndex].m_ship == m_playerShip)
                                     {
-                                        SQC_ENTITY *shipEntity = (SQC_ENTITY *)m_api->GetEntity(target->m_id);
-                                        if (shipEntity)
+                                        m_uiMode = 5;
+                                        m_command.SetText(g_commandText[m_commandIndex]);
+                                    }
+                                    else
+                                    {
+                                        m_uiMode = 4;
+                                        m_command.SetText(
+                                            g_actionText[m_entries[m_selectedIndex].m_data.m_actionIndex]);
+                                    }
+                                    SetSquadActive(1);
+                                    return 0;
+                                case 5:
+                                    m_uiMode = 1;
+                                    SetSquadActive(0);
+                                    switch (m_commandIndex)
+                                    {
+                                        case 0:
+                                            (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3001, 5, 0, g_strFormatSs,
+                                                                               strlen(g_strMap_4) + 1, g_strMap_3,
+                                                                               strlen(g_strMap_2) + 1, g_strMap);
+                                            (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3022, 5, 0, g_strFormatS_6,
+                                                                               strlen(g_strGotoMap_2) + 1,
+                                                                               g_strGotoMap);
+                                            break;
+                                        case 1:
                                         {
-                                            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 17, 0, 2, g_strFormatS_12,
-                                                                          strlen(g_strSkipTime_2) + 1, g_strSkipTime);
-                                            dword shipServiceId = m_api->FindResourceHandle(g_strShip_2, g_strShip);
-                                            if (shipEntity->unk_08 == shipServiceId)
-                                                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 2007, 3, 0, g_strFormatLl_7, 8,
-                                                                              target->m_id);
-                                            else
-                                                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 2007, 3, 0, g_strFormatLl_8, 7,
-                                                                              0xFFFFFFFF);
+                                            ship = m_playerShip;
+                                            if (ship)
+                                            {
+                                                flags = ship->m_stateFlags;
+                                                if (flags & 2)
+                                                {
+                                                    memcpy(eventBuf, ship->m_location, sizeof(eventBuf));
+                                                    eventBuf[16] = 2;
+                                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 8000, 5, 0,
+                                                                                       g_strFormatS_7, 72, eventBuf);
+                                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
+                                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(
+                                                        m_dispatch, 3022, 5, 0, g_strFormatS_8,
+                                                        strlen(g_strGotoTown_6) + 1, g_strGotoTown_5);
+                                                }
+                                            }
+                                            break;
+                                        }
+                                        case 2:
+                                            ship = m_playerShip;
+                                            targetObj = ship->m_targetShip;
+                                            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 17, 0, 2, g_strFormatS_9,
+                                                                          strlen(g_strAbordageLoader_4) + 1,
+                                                                          g_strAbordageLoader_3);
+                                            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, 3, 0, g_strFormatLl_3, ship->m_id,
+                                                                          targetObj->m_id);
+                                            m_soundService->PlaySoundByName(g_strGotoBoard_2, 0, 0);
+                                            break;
+                                        case 3:
+                                            m_uiMode = 3;
+                                            SelectNextShip();
+                                            SetSquadActive(1);
+                                            break;
+                                        case 4:
+                                        {
+                                            m_uiMode = 1;
+                                            ship = m_playerShip;
+                                            if (ship)
+                                            {
+                                                dword stateFlags = ship->m_stateFlags;
+                                                if (stateFlags & 0x10)
+                                                {
+                                                    memcpy(eventBuf, ship->m_location, sizeof(eventBuf));
+                                                    eventBuf[16] = 8;
+                                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 8000, 5, 0,
+                                                                                       g_strFormatS_10, 72, eventBuf);
+                                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
+                                                    (VAPI_SEND_MESSAGE_OF(m_dispatch))(
+                                                        m_dispatch, 3022, 5, 0, g_strFormatS_11,
+                                                        strlen(g_strGotoTown_8) + 1, g_strGotoTown_7);
+                                                }
+                                            }
+                                            break;
+                                        }
+                                        default:
+                                            return 0;
+                                    }
+                                    break;
+                                case 4:
+                                    switch (m_entries[m_selectedIndex].m_data.m_actionIndex)
+                                    {
+                                        case 0:
+                                        {
+                                            m_uiMode = 1;
+                                            SetSquadActive(0);
+                                            playerIdx = FindPlayerIndex();
+                                            if (playerIdx >= 0)
+                                                (VAPI_SEND_MESSAGE_OF(m_api))(
+                                                    m_api, 2007, m_entries[m_selectedIndex].m_shipId, m_id,
+                                                    g_strFormatLl_4, 2, m_entries[playerIdx].m_shipId);
+                                            break;
+                                        }
+                                        case 1:
+                                            m_uiMode = 3;
+                                            SelectNextShip();
+                                            break;
+                                        case 2:
+                                            m_uiMode = 3;
+                                            SelectNextShip();
+                                            break;
+                                        case 3:
+                                            m_uiMode = 1;
+                                            SetSquadActive(0);
+                                            (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 2007,
+                                                                          m_entries[m_selectedIndex].m_shipId, m_id,
+                                                                          g_strFormatL, 0);
+                                            break;
+                                        default:
+                                            return 0;
+                                    }
+                                    break;
+                                case 3:
+                                {
+                                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_markerHandle, 0, g_strFormatLb_2, -1, 0);
+                                    m_uiMode = 1;
+                                    SetSquadActive(0);
+                                    if (m_selectedIndex != FindPlayerIndex())
+                                    {
+                                        switch (m_entries[m_selectedIndex].m_data.m_actionIndex)
+                                        {
+                                            case 1:
+                                                targetObj =
+                                                    (SQC_SHIP_OBJECT *)m_entries[m_selectedIndex].m_data.m_target;
+                                                if (targetObj)
+                                                    (VAPI_SEND_MESSAGE_OF(m_api))(
+                                                        m_api, 2007, m_entries[m_selectedIndex].m_shipId, m_id,
+                                                        g_strFormatLl_5, 5, targetObj->m_id);
+                                                break;
+                                            case 2:
+                                                targetObj =
+                                                    (SQC_SHIP_OBJECT *)m_entries[m_selectedIndex].m_data.m_target;
+                                                if (targetObj)
+                                                    (VAPI_SEND_MESSAGE_OF(m_api))(
+                                                        m_api, 2007, m_entries[m_selectedIndex].m_shipId, m_id,
+                                                        g_strFormatLl_6, 5, targetObj->m_id);
+                                                break;
                                         }
                                     }
-                                }
-                                break;
-                            }
-                            case 4:
-                                switch (m_entries[m_selectedIndex].m_data.m_actionIndex)
-                                {
-                                    case 0:
+                                    if (m_selectedIndex == FindPlayerIndex())
                                     {
-                                        m_uiMode = 1;
-                                        SetSquadActive(0);
-                                        int playerIndex = FindPlayerIndex();
-                                        if (playerIndex >= 0)
-                                            (VAPI_SEND_MESSAGE_OF(m_api))(
-                                                m_api, 2007, m_entries[m_selectedIndex].m_shipId, m_id, g_strFormatLl_4,
-                                                2, m_entries[playerIndex].m_shipId);
-                                        break;
-                                    }
-                                    case 1:
-                                    case 2:
-                                        m_uiMode = 3;
-                                        SelectNextShip();
-                                        SetSquadActive(1);
-                                        break;
-                                    case 3:
-                                        m_uiMode = 1;
-                                        SetSquadActive(0);
-                                        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 2007, m_entries[m_selectedIndex].m_shipId,
-                                                                      m_id, g_strFormatL, 0);
-                                        break;
-                                    default:
-                                        return 0;
-                                }
-                                break;
-                            case 5:
-                                m_uiMode = 1;
-                                SetSquadActive(0);
-                                switch (m_commandIndex)
-                                {
-                                    case 0:
-                                        (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3001, 5, 0, g_strFormatSs,
-                                                                           strlen(g_strMap_4) + 1, g_strMap_3,
-                                                                           strlen(g_strMap_2) + 1, g_strMap);
-                                        (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3022, 5, 0, g_strFormatS_6,
-                                                                           strlen(g_strGotoMap_2) + 1, g_strGotoMap);
-                                        break;
-                                    case 1:
-                                    {
-                                        SQC_SHIP_OBJECT *ship = m_playerShip;
-                                        if (ship)
+                                        if (m_commandIndex == 3)
                                         {
-                                            dword flags = ship->m_stateFlags;
-                                            if (flags & 2)
+                                            targetObj = (SQC_SHIP_OBJECT *)m_entries[m_selectedIndex].m_data.m_target;
+                                            if (targetObj)
                                             {
-                                                int eventBuf[18];
-                                                memcpy(eventBuf, ship->m_location, sizeof(eventBuf));
-                                                eventBuf[16] = 2;
-                                                (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 8000, 5, 0,
-                                                                                   g_strFormatS_7, 72, eventBuf);
-                                                (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
-                                                (VAPI_SEND_MESSAGE_OF(m_dispatch))(
-                                                    m_dispatch, 3022, 5, 0, g_strFormatS_8, strlen(g_strGotoTown_6) + 1,
-                                                    g_strGotoTown_5);
+                                                entity = (SQC_ENTITY *)m_api->GetEntity(targetObj->m_id);
+                                                if (entity)
+                                                {
+                                                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 17, 0, 2, g_strFormatS_12,
+                                                                                  strlen(g_strSkipTime_2) + 1,
+                                                                                  g_strSkipTime);
+                                                    if (entity->unk_08
+                                                        == m_api->FindResourceHandle(g_strShip_2, g_strShip))
+                                                        (VAPI_SEND_MESSAGE_OF(m_api))(
+                                                            m_api, 2007, 3, 0, g_strFormatLl_7, 8, targetObj->m_id);
+                                                    else
+                                                        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 2007, 3, 0,
+                                                                                      g_strFormatLl_8, 7, 0xFFFFFFFF);
+                                                }
                                             }
                                         }
-                                        break;
                                     }
-                                    case 2:
-                                    {
-                                        SQC_SHIP_OBJECT *ship = m_playerShip;
-                                        SQC_SHIP_OBJECT *target = ship ? ship->m_targetShip : 0;
-                                        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 17, 0, 2, g_strFormatS_9,
-                                                                      strlen(g_strAbordageLoader_4) + 1,
-                                                                      g_strAbordageLoader_3);
-                                        (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, 3, 0, g_strFormatLl_3, ship->m_id,
-                                                                      target ? target->m_id : 0);
-                                        m_soundService->PlaySoundByName(g_strGotoBoard_2, 0, 0);
-                                        break;
-                                    }
-                                    case 3:
-                                        m_uiMode = 3;
-                                        SelectNextShip();
-                                        SetSquadActive(1);
-                                        break;
-                                    case 4:
-                                    {
-                                        m_uiMode = 1;
-                                        SQC_SHIP_OBJECT *ship = m_playerShip;
-                                        if (ship)
-                                        {
-                                            dword flags = ship->m_stateFlags;
-                                            if (flags & 0x10)
-                                            {
-                                                int eventBuf[18];
-                                                memcpy(eventBuf, ship->m_location, sizeof(eventBuf));
-                                                eventBuf[16] = 8;
-                                                (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 8000, 5, 0,
-                                                                                   g_strFormatS_10, 72, eventBuf);
-                                                (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
-                                                (VAPI_SEND_MESSAGE_OF(m_dispatch))(
-                                                    m_dispatch, 3022, 5, 0, g_strFormatS_11,
-                                                    strlen(g_strGotoTown_8) + 1, g_strGotoTown_7);
-                                            }
-                                        }
-                                        break;
-                                    }
-                                    default:
-                                        return 0;
+                                    break;
                                 }
-                                break;
-                            default:
-                                return 0;
-                        }
-                        break;
-                    case 14:
-                    {
-                        SQC_SHIP_OBJECT *ship = m_playerShip;
-                        if (ship)
-                        {
-                            dword flags = ship->m_stateFlags;
-                            if (flags & 4)
-                            {
-                                SQC_SHIP_OBJECT *target = ship->m_targetShip;
-                                dword messagePtr = (dword)(VAPI_SEND_EVENT_FOR_REPLY_OF(m_api))(
-                                    m_api, 2007, ship->m_id, 0, g_strFormatLl, 5, target ? target->m_id : 0);
-                                dword planeId = m_api->FindEntityByName(g_strPlane, 0);
-                                Entity *plane = (Entity *)m_api->GetEntity(planeId);
-                                if (plane)
-                                    plane->ProcessMessage((LPBYTE)messagePtr);
-                                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 17, 0, 2, g_strFormatS,
-                                                              strlen(g_strAbordageLoader_2) + 1, g_strAbordageLoader);
-                                (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, 3, 0, g_strFormatLl_2, ship->m_id,
-                                                              target ? target->m_id : 0);
-                                m_soundService->PlaySoundByName(g_strGotoBoard, 0, 0);
+                                default:
+                                    return 0;
                             }
-                            else if ((flags & 2) && (flags & 0x40))
-                            {
-                                int eventBuf[18];
-                                memcpy(eventBuf, ship->m_location, sizeof(eventBuf));
-                                eventBuf[16] = 2;
-                                (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 8000, 5, 0, g_strFormatS_2, 72,
-                                                                   eventBuf);
-                                (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
-                                (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3022, 5, 0, g_strFormatS_3,
-                                                                   strlen(g_strGotoTown_2) + 1, g_strGotoTown);
-                            }
-                            else if ((flags & 0x10) && (flags & 0x40))
-                            {
-                                int eventBuf[18];
-                                memcpy(eventBuf, ship->m_location, sizeof(eventBuf));
-                                eventBuf[16] = 8;
-                                (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 8000, 5, 0, g_strFormatS_4, 72,
-                                                                   eventBuf);
-                                (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3010, 5, 0, 0);
-                                (VAPI_SEND_MESSAGE_OF(m_dispatch))(m_dispatch, 3022, 5, 0, g_strFormatS_5,
-                                                                   strlen(g_strGotoTown_4) + 1, g_strGotoTown_3);
-                            }
-                        }
-                        break;
+                            break;
+                        default:
+                            return 0;
                     }
-                    case 19:
-                    {
-                        dword nextMode = m_viewMode + 1;
-                        m_viewMode = nextMode;
-                        if (nextMode >= 3)
-                            m_viewMode = 0;
-                        SQC_SHIP_OBJECT *ship = m_playerShip;
-                        dword viewState = (m_viewMode << 8) | (ship->m_viewState & 0xFFFF00FF);
-                        if (ship)
-                            ship->m_viewState = viewState;
-                        break;
-                    }
-                    case 21:
-                        m_hideInterface = 1;
-                        break;
-                    case 42:
-                        switch (m_uiMode)
-                        {
-                            case 3:
-                                SelectOtherPrev();
-                                break;
-                            case 4:
-                                CycleActionPrev();
-                                break;
-                            case 5:
-                                CycleCommandPrev();
-                                break;
-                        }
-                        break;
-                    case 43:
-                        switch (m_uiMode)
-                        {
-                            case 3:
-                                SelectNextShip();
-                                break;
-                            case 4:
-                                CycleActionNext();
-                                break;
-                            case 5:
-                                CycleCommandNext();
-                                break;
-                        }
-                        break;
-                    default:
-                        return 0;
                 }
-            }
+                else
+                {
+                    m_uiMode = 1;
+                    (VAPI_SEND_MESSAGE_OF(m_api))(m_api, 14, m_markerHandle, 0, g_strFormatLb, -1, 0);
+                    SetSquadActive(0);
+                }
+                break;
+            case WM_KEYUP:
+                if (((SQC_KEY_TABLE *)g_keyTable)->Find(0, wParam) == 21)
+                    m_hideInterface = 0;
+                break;
         }
-        else if (iMsg == WM_KEYUP && ((SQC_KEY_TABLE *)g_keyTable)->Find(0, wParam) == 21)
-        {
-            m_hideInterface = 0;
-        }
+        return 0;
     }
     catch (int errorCode)
     {
@@ -611,7 +626,6 @@ dword SQUAD_CONTROL::ProcessMessage(dword iMsg, dword wParam, dword lParam)
             ->AppendTrace((void *)"SQUAD_CONTROL::ProcessMessage(DWORD iMsg,DWORD wParam,DWORD lParam)");
         throw;
     }
-    return 0;
 }
 
 long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
@@ -830,7 +844,7 @@ long SQUAD_CONTROL::Realize(dword DeltaTime, long viewport_code)
             {
                 if (!m_entries[k].m_active)
                 {
-                    if ((dword)m_entries[k].m_ship == m_entries[m_selectedIndex].m_data.m_target)
+                    if ((dword)m_entries[k].m_ship == (dword)m_entries[m_selectedIndex].m_data.m_target)
                     {
                         m_entries[k].m_data.SetSelected(1);
                         m_entries[k].m_icon.SetState(1);

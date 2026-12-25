@@ -298,7 +298,7 @@ public:
     char m_class[0x20];       // +0x310 .. +0x32F
     dword unk_330;            // +0x330
     int m_actionIndex;        // +0x334
-    dword m_target;           // +0x338 target ship pointer
+    SQC_SHIP_OBJECT *m_target;  // +0x338 target ship pointer
 };
 
 class SQC_ENTRY
