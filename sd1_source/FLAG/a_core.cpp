@@ -417,10 +417,13 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
             CVECTOR color;
             m_coordinator->GetVec3(2, &color);
             float colorScale = m_coordinator->GetFloat(2);
-            float averageColor = (color.z * 0.2f + color.y * 0.5f + color.x * 0.3f) * 0.3f;
-            color.x = color.x * colorScale + averageColor;
-            color.y = color.y * colorScale + averageColor;
-            color.z = color.z * colorScale + averageColor;
+            float averageColor = (color.x * 0.3f + color.y * 0.5f + color.z * 0.2f) * 0.3f;
+            color.x = color.x * colorScale;
+            color.y = color.y * colorScale;
+            color.z = color.z * colorScale;
+            color.x = color.x + averageColor;
+            color.y = color.y + averageColor;
+            color.z = color.z + averageColor;
             if (color.x > 1.0f)
                 color.x = 1.0f;
             if (color.y > 1.0f)
@@ -459,7 +462,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
 
         double angle = (double)m_angles[1] - m_angleOffset;
         FLAG_VEC4 ribbonDir(cos(angle), (m_waveValue - 20.0f) * 0.045, sin(angle), 0.0);
-        double dirLength = sqrt(ribbonDir.x * ribbonDir.x + ribbonDir.y * ribbonDir.y + ribbonDir.z * ribbonDir.z);
+        double dirLength = sqrt(ribbonDir.y * ribbonDir.y + ribbonDir.z * ribbonDir.z + ribbonDir.x * ribbonDir.x);
         ribbonDir.x /= dirLength;
         ribbonDir.y /= dirLength;
         ribbonDir.z /= dirLength;
@@ -467,7 +470,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
 
         FLAG_VEC4 sideDir;
         sideDir = FLAG_CrossVec(ribbonDir, widthDir);
-        double sideLength = sqrt(sideDir.x * sideDir.x + sideDir.y * sideDir.y + sideDir.z * sideDir.z);
+        double sideLength = sqrt(sideDir.y * sideDir.y + sideDir.z * sideDir.z + sideDir.x * sideDir.x);
         sideDir.x /= sideLength;
         sideDir.y /= sideLength;
         sideDir.z /= sideLength;
@@ -475,29 +478,28 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
         FLAG_VEC4 upRaw = FLAG_CrossVec(ribbonDir, sideDir);
         FLAG_VEC4 upDir;
         upDir = FLAG_NegVec(upRaw);
-        double upLength = sqrt(upDir.x * upDir.x + upDir.y * upDir.y + upDir.z * upDir.z);
+        double upLength = sqrt(upDir.y * upDir.y + upDir.z * upDir.z + upDir.x * upDir.x);
         upDir.x /= upLength;
         upDir.y /= upLength;
         upDir.z /= upLength;
 
-        float amplitude = m_waveValue;
         float waveAmplitude, twistAmplitude;
-        if (amplitude > 8.0f)
+        if (m_waveValue > 8.0f)
         {
-            float excess = amplitude - 8.0f;
+            float excess = m_waveValue - 8.0f;
             waveAmplitude = 0.025 - excess * 0.00166;
-            twistAmplitude = (20.0f - amplitude) * 0.00088;
+            twistAmplitude = (20.0f - m_waveValue) * 0.00088;
         }
         else
         {
-            waveAmplitude = (amplitude - 1.0f) * 0.0025 + 0.005;
-            twistAmplitude = amplitude * 0.00132;
+            waveAmplitude = (m_waveValue - 1.0f) * 0.0025 + 0.005;
+            twistAmplitude = m_waveValue * 0.00132;
         }
-        int wavePeriod = (int)((20.0f - amplitude) * 205.0f + 300.0f);
-        if (m_phase >= (dword)(wavePeriod * 3))
-            m_phase = 0;
+        int wavePeriod = (int)((20.0f - m_waveValue) * 205.0f + 300.0f);
         float invSegments = 1.0f / (float)m_segments;
         float angleStep = invSegments * 18.8493;
+        if ((int)m_phase >= wavePeriod * 3)
+            m_phase = 0;
         float baseAngle = (float)((double)m_phase * 6.2831 / (double)wavePeriod);
 
         FLAG_VERTEX *outVertex = vertices;
@@ -514,21 +516,21 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
                 stepVector = FLAG_ScaleVec(ribbonDir, segmentDistance, 0.0);
                 spinePoint = FLAG_AddVec(stepVector, startPoint, 1.0);
                 float phase = (float)vertexIndex * angleStep - baseAngle;
-                float wave1 = (sin(phase * 0.33333334f) * (waveAmplitude + waveAmplitude) + sin(phase) * waveAmplitude)
-                              * invSegments * (float)vertexIndex;
+                float wave1 = (sin(phase) * waveAmplitude + (waveAmplitude + waveAmplitude) * sin(phase * 0.33333334f))
+                              * invSegments * segmentDistance;
                 offsetA = FLAG_ScaleVec(sideDir, wave1, 0.0);
                 spinePoint = FLAG_AddVec(spinePoint, offsetA, 1.0);
-                float wave2 = sin(phase) * invSegments * (float)vertexIndex * 0.008f;
+                float wave2 = sin(phase) * invSegments * segmentDistance * 0.008f;
                 offsetB = FLAG_ScaleVec(upDir, wave2, 0.0);
                 spinePoint = FLAG_AddVec(spinePoint, offsetB, 1.0);
                 double stepLength =
-                    sqrt(stepVector.x * stepVector.x + stepVector.y * stepVector.y + stepVector.z * stepVector.z);
+                    sqrt(stepVector.y * stepVector.y + stepVector.z * stepVector.z + stepVector.x * stepVector.x);
                 stepVector.x /= stepLength;
                 stepVector.y /= stepLength;
                 stepVector.z /= stepLength;
                 if (vertexIndex > 2)
                 {
-                    float wave3 = sin(phase + phase) * invSegments * twistAmplitude * (float)vertexIndex;
+                    float wave3 = sin(phase + phase) * invSegments * twistAmplitude * segmentDistance;
                     offsetA = FLAG_ScaleVec(stepVector, wave3, 0.0);
                     spinePoint = FLAG_SubVec(spinePoint, offsetA, 1.0);
                 }
@@ -547,11 +549,10 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
         return 1;
     }
 
-    float amplitude = m_waveValue;
     float waveAmplitude, lateralAmplitude;
-    if (amplitude > 8.0f)
+    if (m_waveValue > 8.0f)
     {
-        float excess = amplitude - 8.0f;
+        float excess = m_waveValue - 8.0f;
         if (m_mode == 0)
         {
             waveAmplitude = 0.001f;
@@ -565,7 +566,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
     }
     else
     {
-        float diff = amplitude - 1.0f;
+        float diff = m_waveValue - 1.0f;
         if (m_mode == 0)
         {
             waveAmplitude = 0.001f;
@@ -577,7 +578,7 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
             waveAmplitude = 0.003f;
         }
     }
-    int wavePeriod = (int)((20.0f - amplitude) * 205.0f + 300.0f);
+    int wavePeriod = (int)((20.0f - m_waveValue) * 205.0f + 300.0f);
     if (m_phase >= (dword)wavePeriod)
         m_phase = 0;
     float baseAngle = (float)((double)m_phase * 6.2831 / (double)wavePeriod);
@@ -632,8 +633,8 @@ int FLAG::Render(dword timeAccum, dword viewIndex)
             stepVector = FLAG_DirScale(ribbonDir, segmentDistance);
             spinePoint = FLAG_PointSum(stepVector, originPoint);
             float phase = (float)vertexIndex * angleStep - baseAngle;
-            float waveSide = sin(phase) * lateralAmplitude * (float)vertexIndex * 0.1f;
-            double waveUp = (double)((float)vertexIndex * 0.1f) * sin(phase + phase) * waveAmplitude;
+            float waveSide = sin(phase) * lateralAmplitude * (float)vertexIndex * 0.1;
+            double waveUp = (double)vertexIndex * 0.1f * sin(phase + phase) * waveAmplitude;
             offsetA = FLAG_DirScale(upDir, waveUp);
             spinePoint = FLAG_PointSum(spinePoint, offsetA);
             edgePoint1 = FLAG_PointSum(spinePoint, widthHalf);

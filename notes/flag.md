@@ -15,15 +15,15 @@ loop is present in our source and has a counterpart in the reference.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **97.12%**, Progress **97.12%**, Implemented **24 / 24** (`function_count` 24) |
+| `reccmp --nolib` | Accuracy **97.41%**, Progress **97.41%**, Implemented **24 / 24** (`function_count` 24) |
 | exact function rows | **21 / 24** at 100.00%: `FLAG_BASE::FLAG_BASE`, `Entity::Realize`, `Entity::Init`, `Entity::ProcessMessage` (both overloads), `Entity::scalar deleting destructor`, `FLAG_BASE::Init`, `FLAG_BASE::SetAllValues`, `FLAG_BASE::SetValue`, `FLAG_BASE::ProcessMessage`, `FLAG_BASE::Realize`, `CreateEntity`, `FLAG::scalar deleting destructor`, `FLAG::Realize`, `FLAG_AddVectors`, `FLAG_VEC4::FLAG_VEC4`, `FLAG_VEC4::operator=`, `FLAG_POINT::FLAG_POINT`, `FLAG_DIRECTION::FLAG_DIRECTION`, `FLAG::UpdateWave`, `FLAG::ProcessMessage` |
 | effective function rows | **22 / 24**: the 21 exact rows plus `FLAG::RebuildMesh` (effective `100.00%*`, raw 97.30 — 4 scheduling-only instructions) |
-| open function rows | `FLAG::Init` 87.55, `FLAG::Render` 43.41 |
+| open function rows | `FLAG::Init` 87.55, `FLAG::Render` 50.36 |
 | `reccmp-datacmp --all --verbose` | **1 variable, 0 issues** (`g_waveBase` at `0x1000b030` = 13.0 MATCH) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%** (`FLAG_BASE` `0x1000a0a0`, `Entity` `0x1000a0cc`, `FLAG` `0x1000a0f0`; IDA merged the three adjacent tables into one 31-slot listing) |
-| `build_debug_vc6.py` | `.text 0x8692 bytes on both sides` |
-| `.text` | ref `0x86d2`, accepted/analysis **`0x8692`** (-0x40) |
+| `build_debug_vc6.py` | `.text 0x86f2 bytes on both sides` |
+| `.text` | ref `0x86d2`, accepted/analysis **`0x86f2`** (+0x20) |
 | `.rdata` | ref `0xaaa`, accepted **`0xaaa`**, analysis `0xaca` (literal-pool order differs, see below) |
 | `.data` | ref `0x1060`, accepted/analysis **`0x1060`**; module block `0x1000b030..0x1000b04c` byte-identical to ref |
 | `.reloc` | ref `0x7e6`, accepted/analysis **`0x7dc`** (-0xa) |
@@ -60,7 +60,7 @@ because `build.ps1` links objects in directory order.
 | 0x100011e0 | 1024 | `FLAG::Init` - service/coordinator, field defaults, 33 verts / 40 faces | `?Init@FLAG@@UAEKPAX@Z` | 87.55 |
 | 0x100015f0 | 528 | `FLAG::RebuildMesh` - Q-mode 62 verts / 60 faces | `?RebuildMesh@FLAG@@QAEXXZ` | 97.30 (effective) |
 | 0x10001800 | 234 | `FLAG::Realize` - delta accumulation, LOD thresholds, render states | `?Realize@FLAG@@UAEJKJ@Z` | 100 |
-| 0x100018f0 | 6586 | `FLAG::Render` - 3x11 / 2x31 vertex wave animation | `?Render@FLAG@@QAEHKK@Z` | 43.41 |
+| 0x100018f0 | 6586 | `FLAG::Render` - 3x11 / 2x31 vertex wave animation | `?Render@FLAG@@QAEHKK@Z` | 50.36 |
 | 0x100032b0 | 88 | `FLAG_AddVectors` (w=1 sum into out) | `?FLAG_AddVectors@@YIAAUFLAG_VEC4@@AAU1@ABU1@1@Z` | 100 |
 | 0x10003310 | 60 | `FLAG_VEC4::FLAG_VEC4(x,y,z,w)` | `??0FLAG_VEC4@@QAE@NNNN@Z` | 100 |
 | 0x10003350 | 55 | `FLAG_VEC4::operator=` (copy ctor folded here) | `??4FLAG_VEC4@@QAEAAU0@ABU0@@Z` | 100 |
@@ -237,28 +237,22 @@ the style guide forbids.
    moved instructions are VC6 `/Od /Og` list-scheduler tie-breaks (same
    priority graph, no missing operation), and source-order/declaration/flag
    permutations do not change them without non-idiomatic tricks.
-3. **`FLAG::Render` 43.41** (ours `0x1970` / 1594 instructions against ref
-   `0x19c0` / 1632). This is the large cloth animation and its source shape
-   is the biggest residue. Every coordinator call (same six virtual
-   offsets), UpdateWave call, view fetch, LOD threshold, render-state path,
-   both mode branches, all 8 prelude vector constructions and all 8 helper
-   call types (3310/3390/33d0/3350/32b0) are present, and the reference's
-   constructor / assignment call counts are matched by inline helpers
-   returning by value. Remaining differences:
-   - frame `0x624` vs ref `0x5ec` (56 bytes more local scratch from our
-     helper-return temporaries; reference stack-colours them more tightly);
-   - prologue/epilogue register roles (reference reserves `ebx` as the zero
-     register; ours reloads/moves zero and spills mesh/view temporaries in
-     different slots);
-   - the coordinator colour block and wave arithmetic have the same
-     expressions and constants but different x87 instruction scheduling and
-     stack-slot selection (e.g. reference loads/copies `pos` through
-     `[esp+10..18]`, our copy uses the same structure but different
-     downstream slots);
-   - the view->pos/`m_matrix[12..14]` and colour-clamp/coordinator blocks
-     therefore diff on operand registers and some stack offsets; no
-     statement, call or field update is missing (the 38-instruction net
-     difference is code-size/frame materialisation).
+3. **`FLAG::Render` 50.36** (ours `0x19d0` against ref `0x19c0`; 1595 vs
+   1626 instructions). This is the large cloth animation and its source shape
+   is the biggest residue. Every coordinator call (same six virtual offsets),
+   UpdateWave call, view fetch, LOD threshold, render-state path, both mode
+   branches, all 8 prelude vector constructions and all 8 helper call types
+   (3310/3390/33d0/3350/32b0) are present. Reference-matched expression shape
+   was recovered for the coordinator colour average/scale (x,y,z term order
+   and separate scale/add), the amplitude branches (direct `m_waveValue`),
+   mode-2 wave-period ordering and signed phase comparison, `segmentDistance`
+   reuse in wave amplitudes, vector length summation order, and the
+   double-precision `0.1` / `(double)vertexIndex` wave terms. Remaining
+   differences are compiler register / stack-slot / x87 scheduling residues
+   (frame `0x62c` vs ref `0x5ec`, helper-return temporaries and stack-colour
+   order, operand stack offsets, and the missing reference x87 preload/cleanup
+   sequences for the double-vector lengths). No statement, call, branch or
+   field update is missing; the remaining rows are compiler tie-breaks.
 ## Missed-method audit
 
 - `blindspots.py --module FLAG`: 232 reference procedures, 39 annotated at
