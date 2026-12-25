@@ -25,8 +25,8 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 90.48% / Progress 90.48%**
-  - **82 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+  - **Accuracy 91.31% / Progress 91.31%**
+  - **83 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
 - `build_debug_vc6.py --target CORE`: `.text 0x14fda` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
@@ -207,7 +207,7 @@ or handlers.
 | 0x10006960 | `LCORE::LoadCharacterFiles` | 46.15 | File/loader branches match; frame 0x258 vs ref 0x254 and register/local spill roles differ; reference array-address guards removed |
 | 0x1000d270 | `CORE_DIALOG::SetState` | 47.91 | Logic matches; nested loop layout, local `linkName` and register roles differ |
 | 0x1000ea80 | `CORE_SCRIPT::LoadRecordAt` | 50.47 | File/record loop and `rec[67]` local frame layout differ; same reads/seek/target logic |
-| 0x1000c000 | `CORE_CompressFile` | 50.62 | RLE literal/run loops match; register allocation (edi/ebp roles), prologue and temporary ordering differ |
+| 0x1000c000 | `CORE_CompressFile` | 96.48 | RLE loops, frame and registers match; four independent load/push/xor pairs schedule in opposite order (compiler list-scheduler tie) |
 | 0x1000dd70 | `CORE_IDF::GetField` | 55.10 | Loop/name-pointer register roles and stack spill layout differ; logic and field offset verified |
 | 0x10008f00 | `LCORE::AdvanceStoryLine` | 97.39 | `name[260]`, split bounds/`m_isOpen` early-return checks, clamp-before-advance branch layout and try/catch/return shape match; remaining residue is the clamp assignment order (`cur = count - 1; m_currentRecord = cur;` stores `cur` before `m_currentRecord` in our build) and the following `LoadRecord` receiver (`mov ecx, [ebx+esi*4+0x338]` vs reference `mov ecx, edx`), 3 instruction slots net; behavior matches |
 | 0x10004680 | `LCORE::ProcessMessage` (3-arg) | 82.68 | Functional identity: nested `switch` dispatch, guards, rect copy and handlers match. Residue is frame/name-hash slot layout only: reference frame `0x190` vs ours `0x7c` (a 0x100-byte unreferenced local slot plus two 4-byte dead-init slots), local hash-bucket order, and the compiler tail-merging the two `SetPause` calls; no missing statement, guard, handler or body |
@@ -1363,3 +1363,29 @@ function rows at 1.0, `.text` parity `0x14fda` on both sides, `datacmp`
 462 MATCH / 0 issues, `verexp` empty, 7 vtables 100%. Naming recheck:
 canonical symbol confirms `LCORE::GetLocationText(CORE_LOCATION *, char *)`;
 no reference string names the method or parameters, so `loc`/`out` stay.
+
+## CORE_CompressFile functional identity and residue (2026-12-25)
+
+REA IDA/Ghidra at `0x1000C000` (519 bytes) confirms the complete body:
+read-only `CreateFileA`/`GetFileSize`/`malloc`/`ReadFile`/`CloseHandle` with the
+shared size/failure epilogues, destination `CreateFileA`/`WriteFile(&size)`/RLE
+loop/`free`/`CloseHandle`/return 1. Source fixes to the reference shape: one
+reused `HANDLE h` (so both file handles use the same callee-saved register),
+`got` left uninitialized before `ReadFile` (the reference does not store zero
+to the read-count slot), function-scope `byte litCount`/`byte run` so the
+frame is `0x10` with `litCount`/`got`/`size`/`buf` at the reference offsets
+(`run` shares the dead `lpFileName` argument slot), `if (litCount > 1)` with
+the literal branch first, and the loop forms `while (k < 126 && p[k] != p[k+1])`
+and `while (j < 126 && *p == p[j+1])` that reproduce the reference rotated
+loops, increments and register roles. Row is 96.48% (`0x1000C000`; CORE
+Accuracy 91.31%, Implemented 114 / 114, 83 / 114 rows at 1.0). Remaining
+residue is four independent instruction pairs scheduled in opposite order by
+C2 (`push esi` vs `mov eax, [got]`/`mov ecx, [size]` after `ReadFile`,
+`mov ecx, [outName]` vs the destination `CreateFileA` constant pushes,
+`xor ebp, ebp` vs `mov eax, [size]` at the loop guard, and `mov eax, [litCount]`
+vs `lea/push` in the literal `WriteFile` setup); instruction set, registers,
+frame, branches and behavior match. Naming recheck: canonical symbol
+`?CORE_CompressFile@@YGHPBD0@Z` confirms
+`int __stdcall CORE_CompressFile(const char *, const char *)`; no reference
+string anchors parameter or local names, so `lpFileName`, `outName`, `h`,
+`size`, `buf`, `got`, `litCount`, `run`, `pos`, `k`, `p`, `j` stay.

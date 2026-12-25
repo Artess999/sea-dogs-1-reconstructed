@@ -83,74 +83,75 @@ fail:
 
 int __stdcall CORE_CompressFile(const char *lpFileName, const char *outName)
 {
-    HANDLE src = CreateFileA(lpFileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (src == (HANDLE)-1)
+    HANDLE h = CreateFileA(lpFileName, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+    if (h == (HANDLE)-1)
         return 0;
-    dword size = GetFileSize(src, 0);
+    dword size = GetFileSize(h, 0);
     if (size == 0xFFFFFFFF)
     {
-        CloseHandle(src);
+        CloseHandle(h);
         return 0;
     }
     char *buf = (char *)malloc(size);
     if (!buf)
     {
-        CloseHandle(src);
+        CloseHandle(h);
         return 0;
     }
-    dword got = 0;
-    ReadFile(src, buf, size, &got, 0);
+    dword got;
+    byte litCount;
+    byte run;
+    ReadFile(h, buf, size, &got, 0);
     if (got != size)
     {
-        CloseHandle(src);
+        CloseHandle(h);
         free(buf);
         return 0;
     }
-    CloseHandle(src);
-    HANDLE dst = CreateFileA(outName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
-    if (dst == (HANDLE)-1)
+    CloseHandle(h);
+    h = CreateFileA(outName, 0x40000000u, 1u, 0, 2u, 0x80u, 0);
+    if (h == (HANDLE)-1)
     {
         free(buf);
         return 0;
     }
-    WriteFile(dst, &size, 4, &got, 0);
+    WriteFile(h, &size, 4, &got, 0);
     int pos = 0;
     while (pos < (int)size)
     {
-        byte litCount = 0;
+        litCount = 0;
         int k = 0;
         char *p = buf + pos;
-        do
+        while (k < 126 && p[k] != p[k + 1])
         {
-            if (p[k] == p[k + 1])
-                break;
             ++k;
             ++litCount;
-        } while (k < 126);
-        byte run = 1;
-        for (int j = 0; j < 126; ++j)
+        }
+        run = 1;
+        int j = 0;
+        while (j < 126 && *p == p[j + 1])
         {
-            if (*p != p[j + 1])
-                break;
+            ++j;
             ++run;
         }
-        if (litCount <= 1)
+        if (litCount > 1)
         {
-            byte tag = (byte)(run | 0x80);
-            WriteFile(dst, &tag, 1, &got, 0);
-            WriteFile(dst, p, 1, &got, 0);
-            pos += run;
+            litCount &= 0x7F;
+            WriteFile(h, &litCount, 1, &got, 0);
+            WriteFile(h, p, litCount, &got, 0);
+            pos += litCount;
         }
         else
         {
-            byte tag = (byte)(litCount & 0x7F);
-            WriteFile(dst, &tag, 1, &got, 0);
-            WriteFile(dst, p, tag, &got, 0);
-            pos += tag;
+            run |= 0x80;
+            WriteFile(h, &run, 1, &got, 0);
+            WriteFile(h, p, 1, &got, 0);
+            run &= 0x7F;
+            pos += run;
         }
     }
     free(buf);
-    CloseHandle(dst);
+    CloseHandle(h);
     return 1;
 }
 
