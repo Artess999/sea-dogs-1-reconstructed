@@ -2770,3 +2770,48 @@ reports `.text 0x1557a bytes on both sides`; reccmp reports
 Accuracy **98.76%**, Progress **98.76%**, Implemented **100.00% (196 / 196)**,
 perfect function rows **181 / 196**; datacmp **711 variables / 0 issues**;
 vtables **10/10 100%**; `verexp` empty; annotation lint `--strict` clean.
+
+## RansackTextPanel::Layout functional identity and naming recheck (2026-12-26)
+
+REA IDA at `0x1000B090` (488 bytes) and the reconstructed source are
+functionally identical: reject empty text, store `m_lines[0].start`, resolve
+the font id, then repeatedly measure one glyph row up to `2 * width - 20`,
+wrap at punctuation/alphanumeric run boundaries, trim an overlong last line,
+skip spaces, trim CR/LF and store `count`/`width`/next `start` until the end of
+the string or 511 lines. The row closed from **38.64% to 100.00%**.
+
+Source-shape details that reproduce the reference codegen:
+
+- `lineIndex` is initialized at function entry (before `strlen`) and after
+  `line[0] = 0`; the font lookup is the direct
+  `m_font->GetFontId(m_fontName, m_fontSize)` call so `ecx` receives
+  `&m_fontName` before the pushed arguments and `m_font` afterwards.
+- `glyphs` is a local pointer computed before the outer loop; `keepCount` and
+  `wrapPos` are initialized outside `if (*scan)` with `wrapPos` declared first.
+  The fallback trim is the `else` of `if (keepCount > 0)` and uses
+  `while (charCount) { if (lineWidth <= maxWidth) break; ... }`, matching the
+  reference loop rotation and branch layout.
+- `RANSACK_FONT_GLYPH` is the 12-byte record `{ unk_00, cx, unk_08 }` and the
+  glyph array starts at entry offset `0x144` (with a trailing `unk_D08` keeping
+  the 3340-byte entry stride). The physical `cx` offset remains `0x148`, so
+  `GetFont`/`MeasureText` stay 100%, while a local glyph pointer now reproduces
+  the reference `base = entry + 0x144`, `[base + index*12 + 4]` addressing in
+  `Layout`.
+- The punctuation guard keeps the reference explicit
+  `prevChar < 0xE0 || prevChar > 0xFF` range test.
+
+Naming recheck: the canonical decorated symbol
+`?Layout@RansackTextPanel@@QAEHHPBDH@Z` confirms
+`int __thiscall RansackTextPanel::Layout(int, const char *, int)`. No reference
+RANSACK DLL ASCII or UTF-16 string contains `RansackTextPanel`, `Layout` or
+`RansackFont`, so the semantic class/method and parameter positions are
+retained.
+
+Measured with `SD1_TC=rtm`: `build.ps1 -Target RANSACK` (accepted + analysis),
+then `build_debug_vc6.py --target RANSACK --skip-build` reports
+`.text 0x1554a bytes on both sides`; reccmp reports
+`RansackTextPanel::Layout (0x1000b090) is 100.00% similar to the original`,
+Accuracy **99.36%**, Progress **99.36%**, Implemented **100.00% (196 / 196)**,
+perfect function rows **183 / 196**; datacmp **711 variables / 0 issues**;
+vtables **10/10 100%**; `verexp` empty; annotation lint `--strict` clean.
+`method_queue.py refresh` drops the row from the queue.

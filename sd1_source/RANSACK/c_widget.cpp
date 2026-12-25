@@ -330,18 +330,18 @@ int RansackTextPanel::Layout(int, const char *text, int)
     const char *scan = text;
     char line[1024];
     line[0] = 0;
+    int lineIndex = 0;
     if (!strlen(text))
         return 0;
 
     m_lines[0].start = text;
-    int fontId = RansackGetFontId(m_font, m_fontName, m_fontSize);
+    int fontId = m_font->GetFontId(m_fontName, m_fontSize);
     if (fontId < 0)
         return 0;
 
     int maxWidth = 2 * (m_rect.right - m_rect.left) - 20;
     RANSACK_FONT_ENTRY *entry = &m_font->m_fonts[fontId];
     RANSACK_FONT_GLYPH *glyphs = entry->glyphs;
-    int lineIndex = 0;
 
     while (1)
     {
@@ -351,7 +351,7 @@ int RansackTextPanel::Layout(int, const char *text, int)
         for (; lineWidth < maxWidth; ++charCount)
         {
             char ch = *scan;
-            if (!*scan)
+            if (!ch)
                 break;
             if (ch == 13 || ch == 10)
             {
@@ -361,13 +361,10 @@ int RansackTextPanel::Layout(int, const char *text, int)
             lineWidth += glyphs[(unsigned char)*scan++].cx;
         }
 
-        int keepCount = charCount;
         const char *wrapPos = scan;
-        int candidateCount = charCount;
+        int keepCount = charCount;
         if (*scan)
         {
-            int emptyLine = (charCount == 0);
-            bool lineKept = false;
             if (charCount > 0)
             {
                 while (1)
@@ -377,40 +374,33 @@ int RansackTextPanel::Layout(int, const char *text, int)
                         break;
                     if ((prevChar < 0x41 || prevChar > 0x5A) && (prevChar < 0x61 || prevChar > 0x7A)
                         && (prevChar < 0x30 || prevChar > 0x39) && (prevChar < 0xC0 || prevChar > 0xDF)
-                        && (prevChar < 0xE0))
+                        && (prevChar < 0xE0 || prevChar > 0xFF))
                     {
-                        char *punctPos = strchr(g_strPunctuationChars, (unsigned char)*(wrapPos - 1));
-                        keepCount = candidateCount;
-                        if (!punctPos)
+                        if (!strchr(g_strPunctuationChars, prevChar))
                             break;
                     }
                     lineWidth -= glyphs[(unsigned char)*wrapPos].cx;
                     --wrapPos;
-                    candidateCount = --keepCount;
+                    --keepCount;
                     if (keepCount <= 0)
                         break;
                 }
-                if (keepCount > 0)
-                {
-                    scan = wrapPos;
-                    charCount = keepCount;
-                    lineKept = true;
-                }
-                else
-                {
-                    emptyLine = (charCount == 0);
-                }
             }
-            if (!lineKept && !emptyLine)
+            if (keepCount > 0)
             {
-                do
+                scan = wrapPos;
+                charCount = keepCount;
+            }
+            else
+            {
+                while (charCount)
                 {
                     if (lineWidth <= maxWidth)
                         break;
                     lineWidth -= glyphs[(unsigned char)*scan].cx;
                     --charCount;
                     --scan;
-                } while (charCount);
+                }
             }
         }
         if (*scan == ' ')
