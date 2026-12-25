@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-25; reccmp closure not reached yet). All
 **229/229** reccmp function rows are implemented/matched at row level
-(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **92.66%**;
+(`Implemented 100.00%`); reccmp `--nolib` Accuracy/Progress is **92.84%**;
 `datacmp` **1078 variables / 0 issues**;
 empty `verexp`; all **12 vtables 100%**; annotations lint clean and the PE
 missed-method audit clean (`gap-unexplained: 0`, `0 strong` outside-IDA).
@@ -17,8 +17,8 @@ present).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **92.66%**, Progress **92.66%**, Implemented **100.00% (229 / 229)** |
-| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 197 rows raw 100%, 44 rows below 100% |
+| `reccmp --nolib` | Accuracy **92.84%**, Progress **92.84%**, Implemented **100.00% (229 / 229)** |
+| rows | 241 rows = 229 `FUNCTION` markers + 12 vtables; 198 rows raw 100%, 43 rows below 100% |
 | `reccmp-datacmp --all --verbose` | **1078 variables, 0 issues** (`_holdrand` from `rand.obj` is not a PDB public) |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **12 tables, 100%**: `Entity` `0x1001d120`, `STATUS_IDF` `0x1001d144`, `CLogBook` `0x1001d2f8`, `STATUS` `0x1001d45c`, `CSChest` `0x1001d798`, `CSGoods` `0x1001da3c`, `CSShip` `0x1001dc34`, `CSStuff` `0x1001dec0`, `CControl` `0x1001dee8`, `CButton` `0x1001df08`, `CEdit` `0x1001df28`, `CScroll` `0x1001df48` |
@@ -1073,3 +1073,22 @@ import or resource is missing.
   `datacmp` remains 1078 variables / 0 issues, `verexp` empty, 12 vtables 100%,
   `.text` parity `0x1b30a`; reccmp `--nolib` Accuracy/Progress **92.48%**,
   Implemented **229 / 229**.
+- **CSStuff::CrewEditCallback (0x1000EA70) exact and REA/naming recheck
+  (2026-12-25):** row is now `100%`. REA IDA body/pseudocode confirm the no-SEH
+  callback shape: `self->m_redraw = 1`, `BlitRect(self->m_canvasSurface,
+  self->m_backgroundSurface, &edit->m_rect, 0, 0, 0)`, `Measure(...,
+  g_strSampleAbcd_0, 0, &lineHeight)`, `min(m_lineCount, m_visibleLines)` for
+  the vertical offset alongside the captured `top` local for `y`, and the loop
+  bound recomputed as `edit->m_topLine + edit->m_visibleLines` each iteration;
+  `STATUS_DrawText` uses horizontal flag `0` and `"%s"` (`g_strFormatStr_15`).
+  Source-shape closure: `lineHeight` stays uninitialized for `Measure`, the
+  ternary `edit->m_lineCount > edit->m_visibleLines ? edit->m_visibleLines :
+  edit->m_lineCount` and direct `edit->m_rect.top` term match the reference
+  register allocation, and removing the cached `lineEnd` local restores
+  `sub esp, 0x40c` and the reference block layout. No reference string names
+  the callback or its parameters; canonical PDB symbol
+  `?CrewEditCallback@CSStuff@@SIXPAVCEdit@@PAD@Z` anchors the signature and
+  semantic `edit`/`userData` names are retained. `datacmp` remains 1078
+  variables / 0 issues, `verexp` empty, 12 vtables 100%, `.text` parity
+  `0x1b30a`; reccmp `--nolib` Accuracy/Progress **92.84%**, Implemented
+  **229 / 229**.
