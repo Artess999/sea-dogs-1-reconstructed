@@ -2244,3 +2244,29 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   confirms `dword __thiscall TOWN::ProcessMessage(unsigned char *)`; no
   reference TOWN DLL string mentions `ProcessMessage`, `pData` or `head`, so
   the canonical name and semantic local/parameter names are retained.
+
+## `TWN_BlitImageRect` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA disassembly `0x10011a40`
+  (127 bytes): guard `surface >= -2 && image >= 0`, build a source RECT from
+  `*rect`, normalize it to `left = 0`, `top = 0`, width `right - left` and
+  height `bottom - top`, offset by `(dx, dy)`, clip against the screen, then
+  draw the sprite blend with the clipped source and destination rects.
+- Source-shape fix that closed the row: initializing the local from the
+  destination (`RECT src = *rect;`) and normalizing it in place
+  (`src.right -= src.left; src.left = 0; src.bottom -= src.top; src.top = 0;`)
+  reproduces the reference 51-instruction body exactly, including the
+  `ebp`/`ebx` surface/image roles, the `edi` copy of `rect`, the `xor eax,eax`
+  zero stores and the OffsetRect/DrawSpriteBlend argument schedule. The earlier
+  field-by-field construction (36.73%) made VC6 keep surface/image in
+  `ebx`/`edi` and emit 47 instructions with a different store order.
+- `TWN_BlitImageRect` is now **100.00%** and drops out of the method queue;
+  re-measured TOWN Accuracy/Progress **99.11% / 99.11%**, Implemented
+  **210 / 210**, effective matching rows **201 / 210**, `.text` parity
+  `0x185ea bytes on both sides`, `datacmp` 862 variables / 0 issues, 10/10
+  vtables 100%, `verexp` empty.
+- Naming recheck: decorated symbol
+  `?TWN_BlitImageRect@@YIXHHPAUtagRECT@@HHH@Z` confirms
+  `void __fastcall TWN_BlitImageRect(int, int, RECT *, int, int, int)`; no
+  reference TOWN DLL string mentions the function or its local names, so the
+  semantic parameter/local names are retained.

@@ -589,11 +589,11 @@ void __fastcall TWN_BlitImageRect(int surface, int image, RECT *rect, int dx, in
 {
     if (surface >= -2 && image >= 0)
     {
-        RECT src;
+        RECT src = *rect;
+        src.right -= src.left;
         src.left = 0;
+        src.bottom -= src.top;
         src.top = 0;
-        src.right = rect->right - rect->left;
-        src.bottom = rect->bottom - rect->top;
         OffsetRect(&src, dx, dy);
         TWN_ClipScreenRects(rect, &src);
         g_renderer->DrawSpriteBlend(0, surface, image, &src, rect, flag);
