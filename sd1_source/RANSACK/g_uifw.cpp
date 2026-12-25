@@ -146,8 +146,8 @@ int __fastcall RansackParseFormat(const char *app, const char *key, int surface,
     {
         RansackSplitToken(found, formatDesc->head.text, g_strQuote_2);
         g_ransackFont->MeasureText(fontName, fontSize, 0, formatDesc->head.text, &width, &height);
-        textRect.left = 0;
         textRect.top = 0;
+        textRect.left = 0;
         textRect.right = width;
         textRect.bottom = height;
     }

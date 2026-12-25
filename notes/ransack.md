@@ -292,8 +292,6 @@ slots. Largest remaining causes:
   100.00%.
 - `RansackTransferShopDescNotify` is effective 100.00% (raw 99.02%, one
   adjacent independent load-pair order residue).
-- `RansackParseFormat` 99.69%: single instruction-order / store-order
-  residue.
 
 <details>
 <summary>All 26 rows below 100% matching (current report)</summary>
@@ -324,7 +322,6 @@ slots. Largest remaining causes:
 | 98.84% | 0x10002e50 | RansackEntity::ProcessMessage(unsigned char *) |
 | 99.02% | 0x1000a660 | RansackTransferShopDescNotify |
 | 99.27% | 0x1000c3b0 | RansackPath::GetRectKey |
-| 99.69% | 0x100031e0 | RansackParseFormat |
 </details>
 
 ## `RansackLoadImageVariant` exact match (2026-12-25)
@@ -2864,3 +2861,14 @@ Accuracy **99.71%**, Progress **99.71%**, Implemented **100.00% (196 / 196)**,
 perfect function rows **184 / 196**; datacmp **711 variables / 0 issues**;
 vtables **10/10 100%**; `verexp` empty; annotation lint `--strict` clean.
 `method_queue.py refresh` drops the row from the queue.
+
+## RansackParseFormat store-order closure (2026-12-26)
+
+REA IDA `0x100031e0` matches the reconstructed behavior; the only remaining
+diff was the two `textRect.top`/`textRect.left` zero stores at `0x100033b1`
+(reference emits `top` then `left`, our source emitted `left` then `top`).
+Swapping those two independent assignments to `textRect.top = 0;
+textRect.left = 0;` reproduces the reference store order and closes
+`RansackParseFormat` at **100.00%** (`?RansackParseFormat@@YIHPBD0HPAX@Z`
+confirms `int __fastcall (const char *, const char *, int, void *)`; no
+reference RANSACK string names its parameters/locals).
