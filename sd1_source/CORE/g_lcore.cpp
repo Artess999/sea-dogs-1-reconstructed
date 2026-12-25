@@ -1204,16 +1204,13 @@ void LCORE::HandlePlayerDeath(CORE_PACKET *packet)
 
 void LCORE::CheckMarques()
 {
-    int result = m_selectedPlayer;
-    if (result >= 0 && m_players[result])
+    if (m_selectedPlayer >= 0 && m_players[m_selectedPlayer])
     {
-        CORE_PLAYER *p = m_players[result];
-        if (p->GetItem(g_englishLetterOfMarque) > 0 && g_marqueStates[0] != 1)
-            p->TakeItem(g_englishLetterOfMarqueTake, 1);
-        if (p->GetItem(g_spanishLetterOfMarque) > 0 && g_marqueStates[3] != 1)
-            p->TakeItem(g_spanishLetterOfMarqueTake, 1);
-        result = p->GetItem(g_frenchLetterOfMarque);
-        if (result > 0 && g_marqueStates[2] != 1)
-            p->TakeItem(g_frenchLetterOfMarqueTake, 1);
+        if (m_players[m_selectedPlayer]->GetItem(g_englishLetterOfMarque) > 0 && g_marqueStates[0] != 1)
+            m_players[m_selectedPlayer]->TakeItem(g_englishLetterOfMarqueTake, 1);
+        if (m_players[m_selectedPlayer]->GetItem(g_spanishLetterOfMarque) > 0 && g_marqueStates[3] != 1)
+            m_players[m_selectedPlayer]->TakeItem(g_spanishLetterOfMarqueTake, 1);
+        if (m_players[m_selectedPlayer]->GetItem(g_frenchLetterOfMarque) > 0 && g_marqueStates[2] != 1)
+            m_players[m_selectedPlayer]->TakeItem(g_frenchLetterOfMarqueTake, 1);
     }
 }
