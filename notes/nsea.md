@@ -11,11 +11,11 @@ rows are compiler stack/scheduling/register tie-breaks.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **90.30%**, Progress **90.30%**, Implemented 69/69 (1 aligned row + 56 raw-exact function rows + 4/4 vtables 100%) |
+| `reccmp --nolib` | Accuracy **90.83%**, Progress **90.83%**, Implemented 69/69 (1 aligned row + 56 raw-exact function rows + 4/4 vtables 100%) |
 | `datacmp --all` | 6 variables, 0 issues, all MATCH (`g_skyEnv`, `g_ambientColor`, `g_deadVecA`, `g_deadVecC`, `g_deadVecB`, `g_nseaTime`) |
 | `verexp` | empty (exit 0, 0 lines) |
 | `vtable` | **4/4 tables 100%** (`NSEA_BASE`, `Entity`, `NSEA`, `NSEA_MID`) |
-| `.text` | accepted == analysis `0x8892` (`build_debug_vc6.py`); module body layout matches reference pull order |
+| `.text` | accepted == analysis `0x88a2` (`build_debug_vc6.py`); module body layout matches reference pull order |
 | toolchain | VS6 **SP3** (`C2` 12.00.8447, three module objects `0x0b/8447`) + RTM `VC98\LIB`, `/ML`, target flags `/Od /Og /Oi /Ot /Ob1 /Oy /Gs /Gy /Ow`; fingerprint **COMPILER-MATCH** (7/7 Rich entries, no ref/ours-only) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 1 (0 with non-padding bytes); `structure_audit`: all spans in module range `0x10001000..0x10005bb0` are padding/data; no `code`/`unclassified` span or strong outside start in range |
 
@@ -91,7 +91,10 @@ Key layout facts verified against `ref`:
     `gridLevel += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *) - 1`), a
     `NSEA_VERTEX * p` walking rows with `stride = cells * 4 + 2`, and stores
     the pre-multiplied slopes (`h/nx/nz` plus `dh/dnx/dnz`) across the factor
-    sub-rows. Result: **23.50%** (up from 16.19%).
+    sub-rows. The direct row pass indexes `grid[...]` inline (no explicit
+    `col`/`cell` locals) in a `for` loop; the interpolated pass keeps the grid
+    row pointers and inlines `(startX & mask)` in the row loop. Result:
+    **60.00%** (up from 23.50%).
   - `AddCornerVertex` uses the same typed grid-array pointer walk (reference
     layer `m_lods` offset `0x30`, grid pointer slot `0x2c`) and sums the four
     layer cells into `y/nx/nz`. Result: **23.08%** (up from 15.30%).
@@ -160,7 +163,7 @@ loop-pointer vs index addressing, x87 scheduling, or CSE decisions.
 | 0x100038b0 | 19.34 | `NSEA::AddRowCorrection` | Reference pointer walks rows/columns with stack temporaries; ours uses indexed `m_lods` accesses and factor interpolation. A first pointer rewrite regressed to 15.38 and was reverted to the cleaner first-pass form. Same masks/interpolation/edge node. |
 | 0x10003da0 | 23.08 | `NSEA::AddCornerVertex` | Typed pointer walk over `m_lods[].m_grids[]` is in place; remaining differences are branch layout/prologue register allocation and stack slot reuse. |
 | 0x100053e0 | 23.30 | `FFT1D` | Expression order and loop variables aligned; reference keeps extra float/pointer locals (and a `+4` biased field pointer) in stack slots, so x87 scheduling/register allocation still differs. |
-| 0x10003b10 | 23.50 | `NSEA::AddColumnCorrection` | Typed grid/vertex pointer walks and slopes are in place; reference prologue/register assignment and stack temporary ordering still differ. |
+| 0x10003b10 | 60.00 | `NSEA::AddColumnCorrection` | Prologue, init loop and most of the direct row pass align with the reference (inline grid indexing removes the explicit `col`/`cell` locals); the interpolated pass still chooses different registers/stack slots (`dim`/`grid` spilled vs. reference `EBX`/`EDI`, `row`/`endZ` kept in registers) and the outer/interp frame slot order differs. |
 | 0x10005700 | 16.91 | `NSEA_LOD::Update` | Running row/cell pointers and quadrant downsample pointer walks are in place; reference uses explicit temporary offsets and dword-wise quadrant copies with different stack slots. |
 | 0x10001ad0 | 33.42 | `NSEA::UpdateTransform` | Reference computes `m_inv[0..8]` in source order and keeps `invDet` on the x87 stack; ours hoists cofactors 6..8 for the determinant and spills `invDet`, and the density-sorted frame still assigns `vec`/`tmpVec`/cell-vector slots differently (the `tmp`/`work` slots now match). All matrix/plane/inverse math matches. |
 | 0x10003320 | 31.08 | `NSEA::FillPatchVertices` | Same base-grid layer loop, pointer walks over `m_lods[].m_grids[]` (`gridBase`/`gridLevel`), do-while count loops, 4-quadrant interpolation, right/bottom edges and direct branch. Remaining differences are local stack-slot assignment (`/Od /Og` frame packing) and preserved-register allocation (`this`/`cells`/`layer`), which reorder the init loop, direct-grid copy and x87 right-edge update. |

@@ -1127,68 +1127,60 @@ void NSEA::AddRowCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int lod
 
 void NSEA::AddColumnCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int lod)
 {
+    NSEA_VERTEX *p = verts;
     int stride = cells * 4 + 2;
     if (cells >= 0)
     {
-        NSEA_VERTEX *p = verts;
         int n = cells + 1;
         do
         {
-            p->nz = 0.0f;
             p->y = m_origin.y;
+            p->nz = 0.0f;
             p->nx = 0.0f;
             p += stride;
         } while (--n);
     }
-    int layer = 0;
     int level = lod;
+    int layer = 0;
     NSEA_GRID_CELL **gridBase = &m_lods[0].m_grids[0];
     NSEA_GRID_CELL **gridLevel = &m_lods[0].m_grids[lod];
     do
     {
+        p = verts;
         if (lod < layer + 5)
         {
-            NSEA_VERTEX *p = verts;
             if (lod >= layer)
             {
-                int dim = m_baseGrid >> level;
                 NSEA_GRID_CELL *grid = *gridLevel;
+                int dim = m_baseGrid >> level;
                 int endZ = z + cells;
-                if (z <= endZ)
+                for (int row = z; row <= endZ; ++row)
                 {
-                    int col = x & (dim - 1);
-                    int row = z;
-                    do
-                    {
-                        NSEA_GRID_CELL *cell = &grid[(row & (dim - 1)) * dim + col];
-                        p->y += cell->m_height.m_re;
-                        p->nx += cell->m_normal.m_re;
-                        p->nz += cell->m_normal.m_im;
-                        p += stride;
-                        ++row;
-                    } while (row <= endZ);
+                    p->y += grid[(row & (dim - 1)) * dim + (x & (dim - 1))].m_height.m_re;
+                    p->nx += grid[(row & (dim - 1)) * dim + (x & (dim - 1))].m_normal.m_re;
+                    p->nz += grid[(row & (dim - 1)) * dim + (x & (dim - 1))].m_normal.m_im;
+                    p += stride;
                 }
             }
             else
             {
                 int shift = layer - lod;
                 int factor = 1 << shift;
+                NSEA_GRID_CELL *grid = *gridBase;
                 int dim = m_baseGrid;
                 int mask = dim - 1;
-                NSEA_GRID_CELL *grid = *gridBase;
-                int startX = x >> shift;
                 int startZ = z >> shift;
                 int endZ = startZ + (cells >> shift);
                 float inv = 1.0f / (float)factor;
+                int row = startZ;
+                int startX = x >> shift;
                 if (startZ < endZ)
                 {
-                    int col = startX & mask;
-                    int row = startZ;
                     do
                     {
-                        NSEA_GRID_CELL *n0 = &grid[(row & mask) * dim + col];
+                        NSEA_GRID_CELL *n0 = &grid[(row & mask) * dim + (startX & mask)];
                         ++row;
-                        NSEA_GRID_CELL *n1 = &grid[(row & mask) * dim + col];
+                        NSEA_GRID_CELL *n1 = &grid[(row & mask) * dim + (startX & mask)];
                         float h = n0->m_height.m_re;
                         float dh = (n1->m_height.m_re - h) * inv;
                         float nx = n0->m_normal.m_re;
@@ -1204,23 +1196,23 @@ void NSEA::AddColumnCorrection(NSEA_VERTEX *verts, int x, int z, int cells, int 
                                 p->nx += nx;
                                 p->nz += nz;
                                 p += stride;
+                                nz += dnz;
                                 h += dh;
                                 nx += dnx;
-                                nz += dnz;
                             } while (--k);
                         }
                     } while (row < endZ);
-                    NSEA_GRID_CELL *end = &grid[(row & mask) * dim + col];
-                    p->y += end->m_height.m_re;
-                    p->nx += end->m_normal.m_re;
-                    p->nz += end->m_normal.m_im;
                 }
+                NSEA_GRID_CELL *end = &grid[(row & mask) * dim + (startX & mask)];
+                p->y += end->m_height.m_re;
+                p->nx += end->m_normal.m_re;
+                p->nz += end->m_normal.m_im;
             }
         }
         ++layer;
+        gridLevel += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *) - 1;
         --level;
         gridBase += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *);
-        gridLevel += sizeof(NSEA_LOD) / sizeof(NSEA_GRID_CELL *) - 1;
     } while (layer < 4);
 }
 
