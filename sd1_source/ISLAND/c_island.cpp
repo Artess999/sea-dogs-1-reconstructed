@@ -48,29 +48,22 @@ __declspec(dllexport) Entity *CreateEntity(char *name)
     return new ISLAND;
 }
 
-dword ISLAND::Init(void *api)
+dword ISLAND::Init(void *apiArg)
 {
-    dword result;
-    void *gameInfo;
-
-    m_api = (VAPI *)api;
-    if (!api)
+    m_api = (VAPI *)apiArg;
+    if (!apiArg)
         return 0;
 
-    result = (dword)m_api->GetService(m_api->GetLayerId(), 2);
-    m_renderService = (SERVICE *)result;
-    if (!result)
-        return result;
+    m_renderService = (SERVICE *)m_api->GetService(m_api->GetLayerId(), 2);
+    if (!m_renderService)
+        return 0;
 
-    result = (dword)m_api->GetService(m_api->GetLayerId(), 3);
-    m_soundService = (SOUND_API *)result;
-    if (!result)
-        return result;
+    m_soundService = (SOUND_API *)m_api->GetService(m_api->GetLayerId(), 3);
+    if (!m_soundService)
+        return 0;
 
     m_flags = 26;
-    unk_11C = 0;
-    unk_120 = 0;
-    unk_124 = 0;
+    memset(&unk_11C, 0, 12);
     m_notifyOnLoad = 0;
     m_models = 0;
     m_modelCount = 0;
@@ -78,15 +71,14 @@ dword ISLAND::Init(void *api)
 
     srand((unsigned int)((dword)this ^ timeGetTime()));
 
-    result = (dword)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(3013, 0, 0xFFFFFFFF, 0);
-    m_worldFort = (ISLAND_FORT_DATA *)result;
+    m_worldFort = (ISLAND_FORT_DATA *)((VAPI *)m_api->GetCoreInterface(-1))->Send_Message(3013, 0, 0xFFFFFFFF, 0);
     m_fortIndex = -1;
 
-    gameInfo = m_api->GetGameConfig();
+    GAME_INFO *gameInfo = (GAME_INFO *)m_api->GetGameConfig();
     if (!gameInfo)
         return 0;
 
-    m_path = new ISLAND_PATH(&g_defaultStrings[20], &g_defaultStrings[16], ((GAME_INFO *)gameInfo)->m_language);
+    m_path = new ISLAND_PATH(&g_defaultStrings[20], &g_defaultStrings[16], gameInfo->m_language);
     return m_path != 0;
 }
 
