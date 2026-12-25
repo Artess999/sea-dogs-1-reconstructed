@@ -2212,3 +2212,35 @@ The source now calls CRT `srand((unsigned)tick)` in `TOWN::Init`; the custom `TW
   `int __thiscall TWN_TEXTPANEL::Layout(int, const char *, int)`; no reference
   TOWN DLL string mentions `Layout` or `TWN_TEXTPANEL`, so the canonical method
   name and parameters are retained.
+
+## `TOWN::ProcessMessage(unsigned char *)` exact match (2026-12-25)
+
+- Functional identity checked against REA IDA disassembly `0x10008850`
+  (358 bytes): reject a null message with 0, copy the 16-byte `MESSAGE_HEAD`,
+  notify the UI manager, then dispatch on `head.type`: case 14 selects the
+  requested screen from the `"trade"`/`"shipyard"` payload text (clearing
+  `g_unk_1F550`/setting `g_selectedShip`, setting switch-pending and requesting
+  screen 1 or 2, and activating the active window when non-negative), case 23
+  resets the master volume and player ship and either sends message 3002 for
+  active screen 15 or reactivates the active screen, then restores the cursor;
+  all fall through to the shared `return 1`.
+- Source-shape fixes that closed the row: replaced the early-return `if` chain
+  and `TOWN_EVENT_TEXT` overlay with the shared `MESSAGE_CURSOR`/payload-pointer
+  shape and `switch ((int)head.type)` cases 14 then 23 plus one shared
+  `return 1;` (letting VC6 hoist `ebx = 1` and lay out case 14 out of line like
+  the sibling UI handlers); assigning
+  `message = ((MESSAGE_PAYLOAD_STRING *)message)->text;` inside case 14
+  restores the reference `lea esi,[eax+0x10]` before `UiNotify`, the
+  `add esi,4`, and the `push eax` argument order; expressing the shipyard test
+  as `else if` preserves the reference skip after a trade match.
+- `TOWN::ProcessMessage(unsigned char *)` is now **100.00%** and drops out of
+  the method queue; re-measured TOWN Accuracy/Progress **98.81% / 98.81%**,
+  Implemented **210 / 210**, effective matching rows 200/210 (193 raw exact +
+  7 effective), `.text` parity `0x185fa bytes on both sides`, `datacmp` 862
+  variables / 0 issues, 10/10 vtables 100%, `verexp` empty,
+  `annotations_lint --strict` clean, blindspots/structure audit unchanged
+  (0 strong outside-IDA starts, 0 unexplained module bytes).
+- Naming recheck: decorated symbol `?ProcessMessage@TOWN@@UAEKPAE@Z`
+  confirms `dword __thiscall TOWN::ProcessMessage(unsigned char *)`; no
+  reference TOWN DLL string mentions `ProcessMessage`, `pData` or `head`, so
+  the canonical name and semantic local/parameter names are retained.

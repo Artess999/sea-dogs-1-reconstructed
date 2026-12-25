@@ -8,13 +8,6 @@
 #include "shipyard.h"
 #include "message_cursor.h"
 
-struct TOWN_EVENT_TEXT
-{
-    MESSAGE_HEAD head;  // +0x00
-    dword reserved;     // +0x10
-    char text[1];       // +0x14
-};
-
 class TOWN : public Entity
 {
 public:
@@ -319,50 +312,52 @@ dword TOWN::ProcessMessage(LPBYTE pData)
 {
     if (!pData)
         return 0;
-    TOWN_EVENT_TEXT *ev = reinterpret_cast<TOWN_EVENT_TEXT *>(pData);
     MESSAGE_HEAD head = ((MESSAGE_CURSOR *)pData)->head;
+    char *message = reinterpret_cast<char *>(&((MESSAGE_CURSOR *)pData)->payload.word.word0);
     g_uiManager.UiNotify((int)pData);
-    if (head.type == 14)
+    switch ((int)head.type)
     {
-        g_unk_1F550 = 0;
-        g_selectedShip = g_playerShip;
-        if (!_strcmpi(ev->text, g_strTrade))
+        case 14:
         {
-            g_screenSwitchPending = 1;
-            g_requestedScreen = 1;
+            message = ((MESSAGE_PAYLOAD_STRING *)message)->text;
+            g_unk_1F550 = 0;
+            g_selectedShip = g_playerShip;
+            if (!_strcmpi(message, g_strTrade))
+            {
+                g_screenSwitchPending = 1;
+                g_requestedScreen = 1;
+                if ((int)g_activeScreen >= 0)
+                    g_screenWindows[g_activeScreen]->Activate();
+            }
+            else if (!_strcmpi(message, g_strShipyard))
+            {
+                g_screenSwitchPending = 1;
+                g_requestedScreen = 2;
+                if ((int)g_activeScreen >= 0)
+                    g_screenWindows[g_activeScreen]->Activate();
+            }
+            break;
+        }
+        case 23:
+            g_soundApi->SetMasterVolume(1.0f);
+            g_playerShip = 0;
             if ((int)g_activeScreen >= 0)
-                g_screenWindows[g_activeScreen]->Activate();
-            return 1;
-        }
-        if (!_strcmpi(ev->text, g_strShipyard))
-        {
-            g_screenSwitchPending = 1;
-            g_requestedScreen = 2;
-            if ((int)g_activeScreen >= 0)
-                g_screenWindows[g_activeScreen]->Activate();
-        }
-        return 1;
+            {
+                if (g_activeScreen == 15)
+                {
+                    VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 3002, 5, 0, 0);
+                }
+                else
+                {
+                    g_requestedScreen = g_activeScreen;
+                    TWN_WINDOW_BASE *window = g_screenWindows[g_activeScreen];
+                    g_screenSwitchPending = 1;
+                    window->Activate();
+                }
+            }
+            g_api->SetupCursor(1, 0);
+            break;
     }
-    if (head.type != 23)
-        return 1;
-
-    g_soundApi->SetMasterVolume(1.0f);
-    g_playerShip = 0;
-    if ((int)g_activeScreen >= 0)
-    {
-        if (g_activeScreen == 15)
-        {
-            VAPI_SEND_MESSAGE_OF(g_dispatch)(g_dispatch, 3002, 5, 0, 0);
-        }
-        else
-        {
-            g_requestedScreen = g_activeScreen;
-            TWN_WINDOW_BASE *window = g_screenWindows[g_activeScreen];
-            g_screenSwitchPending = 1;
-            window->Activate();
-        }
-    }
-    g_api->SetupCursor(1, 0);
     return 1;
 }
 
