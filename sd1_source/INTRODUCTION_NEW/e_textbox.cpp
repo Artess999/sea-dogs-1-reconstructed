@@ -53,9 +53,9 @@ int INTRO_TEXTBOX::Setup(dword controlId, RECT *rect, const char *fontName, int 
 
 int INTRO_TEXTBOX::Layout(int mode, const char *text, int maxHeight)
 {
-    const char *scan = text;
     char line[1024];
     line[0] = 0;
+    int lineIndex = 0;
     if (!strlen(text))
         return 0;
 
@@ -67,7 +67,6 @@ int INTRO_TEXTBOX::Layout(int mode, const char *text, int maxHeight)
     int maxWidth = 2 * (m_rect.right - m_rect.left) - 20;
     INTRO_FONT_ENTRY *fe = &m_font->m_fonts[fontId];
     INTRO_GLYPH *glyphs = fe->glyphs;
-    int lineIndex = 0;
 
     while (1)
     {
@@ -76,75 +75,59 @@ int INTRO_TEXTBOX::Layout(int mode, const char *text, int maxHeight)
         line[0] = 0;
         for (; lineWidth < maxWidth; ++charCount)
         {
-            char ch = *scan;
-            if (!*scan)
+            char ch = *text;
+            if (!*text)
                 break;
             if (ch == 13 || ch == 10)
             {
-                ++scan;
+                ++text;
                 break;
             }
-            lineWidth += glyphs[(unsigned char)*scan++].cx;
+            lineWidth += glyphs[(unsigned char)*text++].cx;
         }
 
+        const char *breakScan = text;
         int breakCount = charCount;
-        const char *breakScan = scan;
-        int prevCount = charCount;
-        if (*scan)
+        if (*text)
         {
-            int lineEmpty = (charCount == 0);
-            bool lineKept = false;
-            if (charCount > 0)
+            while (charCount > 0)
             {
-                while (1)
+                unsigned char prevChar = (unsigned char)*(breakScan - 1);
+                if (!prevChar)
+                    break;
+                if ((prevChar < 0x41 || prevChar > 0x5A) && (prevChar < 0x61 || prevChar > 0x7A)
+                    && (prevChar < 0x30 || prevChar > 0x39) && (prevChar < 0xC0 || prevChar > 0xDF)
+                    && (prevChar < 0xE0 || prevChar > 0xFF))
                 {
-                    unsigned char prevChar = (unsigned char)*(breakScan - 1);
-                    if (!prevChar)
-                        break;
-                    if ((prevChar < 0x41 || prevChar > 0x5A) && (prevChar < 0x61 || prevChar > 0x7A)
-                        && (prevChar < 0x30 || prevChar > 0x39) && (prevChar < 0xC0 || prevChar > 0xDF)
-                        && (prevChar < 0xE0))
-                    {
-                        char *punctPos = strchr(g_strPunctuationChars, (unsigned char)*(breakScan - 1));
-                        breakCount = prevCount;
-                        if (!punctPos)
-                            break;
-                    }
-                    lineWidth -= glyphs[(unsigned char)*breakScan].cx;
-                    --breakScan;
-                    prevCount = --breakCount;
-                    if (breakCount <= 0)
+                    if (!strchr(g_strPunctuationChars, prevChar))
                         break;
                 }
-                if (breakCount > 0)
-                {
-                    scan = breakScan;
-                    charCount = breakCount;
-                    lineKept = true;
-                }
-                else
-                {
-                    lineEmpty = (charCount == 0);
-                }
+                lineWidth -= glyphs[(unsigned char)*breakScan].cx;
+                --breakScan;
+                if (--breakCount <= 0)
+                    break;
             }
-            if (!lineKept && !lineEmpty)
+            if (breakCount > 0)
             {
-                do
+                text = breakScan;
+                charCount = breakCount;
+            }
+            else
+            {
+                while (charCount && lineWidth > maxWidth)
                 {
-                    if (lineWidth <= maxWidth)
-                        break;
-                    lineWidth -= glyphs[(unsigned char)*scan].cx;
+                    lineWidth -= glyphs[(unsigned char)*text].cx;
                     --charCount;
-                    --scan;
-                } while (charCount);
+                    --text;
+                }
             }
         }
-        if (*scan == ' ')
+        if (*text == ' ')
         {
             char skippedChar;
             do
             {
-                skippedChar = *++scan;
+                skippedChar = *++text;
             } while (skippedChar == ' ');
         }
         if (charCount)
@@ -156,9 +139,9 @@ int INTRO_TEXTBOX::Layout(int mode, const char *text, int maxHeight)
         }
         m_lines[lineIndex].count = charCount;
         m_lines[lineIndex].width = lineWidth;
-        m_lines[lineIndex + 1].start = scan;
+        m_lines[lineIndex + 1].start = text;
         ++lineIndex;
-        if (!*scan || lineIndex >= 511)
+        if (!*text || lineIndex >= 511)
             return lineIndex;
     }
 }

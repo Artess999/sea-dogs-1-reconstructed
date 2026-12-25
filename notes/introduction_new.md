@@ -4,7 +4,7 @@ Status: **IN PROGRESS** (2026-12-26). **78/78** function rows implemented and
 matched (`Implemented == function_count`), all module bodies present in the
 catalogue, `datacmp` 223 variables / 0 issues, `verexp` empty, all **5/5
 vtables 100%**, missed-method audit clean/documented, `.text` accepted ==
-analysis (`0xbd90`). **74 of 78** function rows are exact (100.00%); 4 rows
+analysis (`0xbd60`). **75 of 78** function rows are exact (100.00%); 3 rows
 remain compiler register/scheduling/FP tie-breaks. `INTRO_FONT::BlendSurfaces`
 uses the user-approved (2026-12-25) reference-matching `__asm` pixel loop and
 is exact (100.00%). Raw pointer arithmetic in
@@ -17,11 +17,11 @@ labels.
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **98.92%**, Progress **98.92%**, Implemented **78/78** (74 exact function rows + 5/5 vtables 100%) |
+| `reccmp --nolib` | Accuracy **99.68%**, Progress **99.68%**, Implemented **78/78** (75 exact function rows + 5/5 vtables 100%) |
 | `datacmp --all` | 223 variables, 0 issues, all MATCH |
 | `verexp` | empty |
 | `vtable` | **5/5** tables 100%: `INTRODUCTION`, `Entity`, `INTRO_IDF`, `INTRO_ELEMENT`, `INTRO_TEXTBOX` |
-| `.text` | accepted == analysis `0xbd90` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
+| `.text` | accepted == analysis `0xbd60` (`build_debug_vc6.py`); reference `.text` virtual size is `0xbd5a` (size is not an acceptance gate) |
 | toolchain | VS6 **SP3** `C2` 12.00.8447 (`0x0b/8447` module objects x10) + RTM `VC98\LIB` (`0x0a/8168` CRT); `/ML`, target flags `/Od /Og /Oi /Ot /Oy /Ob2 /Gs /Gy /Ow`; fingerprint **LIB-DIFF** (ref-only product 12 build 7291 x3; ref has 14 module objects vs our 10 TUs) |
 | audit | `blindspots`: 0 blind, 0 strong outside-IDA, `gap-unexplained` 2 (0 with non-padding bytes); `structure_audit`: no `code` or strong outside start in module range; module range has only padding + one documented 1-byte switch-table span |
 
@@ -140,10 +140,15 @@ Key layout facts verified against `ref`:
   module header declares the reference 32-bit `int flags, int flags2` overload
   (`?IntroDrawText@@YAJPAVINTRO_FONT@@PADHHHHHHK1ZZ`); `flags`/`flags2` are read
   as 32-bit argument slots from the shared callers.
-- `Layout`: line width limit `2*(right-left)-20`, glyph `cx` at `+4` of each
-  12-byte glyph, word-wrap punctuation list `".,;:\"'()^%$!?<>&"`, space
-  skipping, same `line[v11-1]` CR/LF strip quirk, writes `count`, `width`,
-  and next line `start`, stops at `*v4 == 0` or 511 lines.
+- `Layout` is exact (100.00%): line width limit `2*(right-left)-20`, glyph
+  `cx` at `+4` of each 12-byte glyph, word-wrap punctuation list
+  `".,;:\"'()^%$!?<>&"`, space skipping, same `line[v11-1]` CR/LF strip quirk,
+  writes `count`, `width`, and next line `start`, stops at `*text == 0` or 511
+  lines. The reference form mutates the `text` parameter directly (no separate
+  scan local), initializes `line[0]` before `lineIndex`, hoists
+  `breakScan`/`breakCount` above `if (*text)`, tests the full Cyrillic range
+  with explicit `E0..FF` bounds, and uses
+  `while (charCount && lineWidth > maxWidth)` for the fallback trim.
 - `Update`: double `strlen(m_text)` in the masked (`m_mode != 0`) branch,
   cursor line lookup relative to `m_lines[0].start`, `m_activeLine` gated by
   `m_50`, and `m_lineOffset`/`m_topLine` clamping.
@@ -234,10 +239,11 @@ Key layout facts verified against `ref`:
     (`(char *)music`, `(char *)faceName`/`str`, `malloc` result) and not
     pointer arithmetic or raw offset writes.
 - **Goto flow removed**:
-  - `INTRO_TEXTBOX::Layout`: `goto LABEL_30` / `goto LABEL_34` replaced by a
-    `lineKept` flag; the same three paths (trim-to-word -> skip fallback,
-    trim exhaustion -> fallback, empty line -> skip fallback) and the
-    `do/while` fallback order are preserved.
+  - `INTRO_TEXTBOX::Layout`: `goto LABEL_30` / `goto LABEL_34` replaced by
+    direct structured control flow; the reference form is now exact (100.00%)
+    with the `while (charCount > 0)` word-break search, the
+    `if (breakCount > 0)` kept-word path, and the fallback
+    `while (charCount && lineWidth > maxWidth)` trim.
   - `INTRO_TEXTBOX::InputChar`: uses standard cleanup `goto done` exits to a
     shared epilogue; mode-2 bound checks are separate exits, the printable flag
     is the explicit `if (ch > 0x1F && ch < 0x7F) result = 1;`, and the
@@ -259,10 +265,8 @@ Key layout facts verified against `ref`:
 
 All module bodies are implemented and all functional controls/calls/field
 accesses are present; `Implemented 78/78`. The remaining rows mismatch on VC6
-instruction/register/stack placement. The 4 non-exact rows:
+instruction/register/stack placement. The 3 non-exact rows:
 
-- `Layout` 40.73% - pointer/base variable register roles (`v4`/line width),
-  local 1024-byte stack buffer slots and compiler spills differ.
 - `IntroDrawText` **94.06%** - the reference body is functionally matched and
   all frame slots equal the reference layout (`0x10 xAligned/destX`, `0x14
   yAligned/previousFont`, `0x18 textRect`, `0x28 positionRect`, `0x38 drawRect`,
