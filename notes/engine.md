@@ -1678,3 +1678,25 @@ differences are compiler tie-breaks and implementation-detail residues.
   parameter, so `config` remains semantic.
 - Report: Accuracy/Progress **86.31%** for `ENGINE`, Implemented **541/541**,
   `.text` parity `0x2b19a`, `datacmp` issues **0**.
+
+## G04_CACHE::IsInstanceVisible (2026-12-26)
+
+- `G04_CACHE::IsInstanceVisible` (`0x410920`) is raised from 46.06% to
+  **100.00%**. REA (`ref/rea/ida/ENGINE/asm/410920.asm`; Ghidra `410920.c`)
+  shows four frustum-corner visibility tests against `inst->m_radius`, with
+  `lpContext` kept in `ECX` and the corner/light operands read directly from
+  memory.
+- Removed the four hoisted float locals (`lx`, `ly`, `lz`, `radius`) that
+  forced a spill frame (`sub esp, 8`) and stack loads; the reference reads
+  `ctx->m_corners[i][j]` and `ctx->m_lightDir[j]` directly and compares
+  against `inst->m_radius`.
+- The x87 expression order matches VC6 right-to-left evaluation: the reference
+  evaluates the four conditions with term orders `z, x, y` (corners 0, 3) and
+  `x, z, y` (corners 1, 2), so writing the same operand order reproduces the
+  reference `fld`/`fmul`/`faddp` sequence instruction-for-instruction.
+- Naming recheck: the canonical symbol `?IsInstanceVisible@G04_CACHE@@QAEHHH@Z`
+  confirms the class, `int` return and two `int` parameters; no reference
+  string names the method or its parameters, so `modelHandle`/`coreItemId`
+  remain semantic.
+- Report: Accuracy/Progress **86.52%** for `ENGINE`, Implemented **541/541**,
+  `.text` parity `0x2b17a`, `datacmp` issues **0**.

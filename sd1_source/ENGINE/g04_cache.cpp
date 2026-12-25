@@ -173,18 +173,22 @@ int G04_CACHE::IsInstanceVisible(int modelHandle, int coreItemId)
         return 0;
 
     ENGINE *ctx = lpContext;
-    float lx = ctx->m_lightDir[0];
-    float ly = ctx->m_lightDir[1];
-    float lz = ctx->m_lightDir[2];
-    float radius = inst->m_radius;
 
-    if (ctx->m_corners[0][0] * lx + ctx->m_corners[0][1] * ly + ctx->m_corners[0][2] * lz > radius)
+    if (ctx->m_corners[0][2] * ctx->m_lightDir[2] + ctx->m_corners[0][0] * ctx->m_lightDir[0]
+            + ctx->m_corners[0][1] * ctx->m_lightDir[1]
+        > inst->m_radius)
         return 0;
-    if (ctx->m_corners[1][0] * lx + ctx->m_corners[1][1] * ly + ctx->m_corners[1][2] * lz > radius)
+    if (ctx->m_corners[1][0] * ctx->m_lightDir[0] + ctx->m_corners[1][2] * ctx->m_lightDir[2]
+            + ctx->m_corners[1][1] * ctx->m_lightDir[1]
+        > inst->m_radius)
         return 0;
-    if (ctx->m_corners[3][0] * lx + ctx->m_corners[3][1] * ly + ctx->m_corners[3][2] * lz > radius)
+    if (ctx->m_corners[3][2] * ctx->m_lightDir[2] + ctx->m_corners[3][0] * ctx->m_lightDir[0]
+            + ctx->m_corners[3][1] * ctx->m_lightDir[1]
+        > inst->m_radius)
         return 0;
-    if (ctx->m_corners[2][0] * lx + ctx->m_corners[2][1] * ly + ctx->m_corners[2][2] * lz > radius)
+    if (ctx->m_corners[2][0] * ctx->m_lightDir[0] + ctx->m_corners[2][2] * ctx->m_lightDir[2]
+            + ctx->m_corners[2][1] * ctx->m_lightDir[1]
+        > inst->m_radius)
         return 0;
     return 1;
 }
