@@ -2090,6 +2090,12 @@ int g_frameCount;
 char g_emptyPath[4];
 // GLOBAL: MAP 0x10055A20
 char g_emptyPath2[4];
+// GLOBAL: MAP 0x10055A2C
+VAPI_DISPATCH_OBJECT *g_uiDispatch;
+// GLOBAL: MAP 0x10055A30
+VAPI *g_uiApi;
+// GLOBAL: MAP 0x10055A34
+API2D *g_uiApi2d;
 // GLOBAL: MAP 0x10055A38
 SOUND_API *g_sound;
 // GLOBAL: MAP 0x10055A40

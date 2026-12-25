@@ -1,5 +1,31 @@
 # MAP.dll - reconstruction notes (first pass)
 
+## MAP_2D::MAP_2D functional identity and matching closure (2026-12-25)
+
+REA IDA/Ghidra at `0x1000EE90` (`0x1000EE90..0x1000EF1E`, 145 bytes) confirms
+the complete constructor: store `g_uiApi = api`, `m_api = api`, initialise
+`g_uiApi2d` with `GetService(GetLayerId(), 1)` and `g_sound` with
+`GetService(GetLayerId(), 3)`, set `g_uiDispatch` to
+`GetCoreInterface(0xFFFFFFFF)`, clear `m_active` to -1 and
+`m_widgetCount`/`m_mouseDown`/`m_modal`/`m_closeFlag`/`m_viewportX`/`m_viewportY`
+to 0, store `m_cookie = cookie`, and return `this`. The 53.01% row called all
+three service methods through the `api` parameter, keeping `api` live across
+calls in an extra callee-saved register (`push ebx`/`mov edi,[esp+0x10]`/
+vtable kept in `ebx`). The reference reloads `m_api` from `[esi]` for each
+call and only keeps `this`/vtable in `esi`/`edi`; calling through `m_api` in
+the source reproduces the reference registration and instruction stream
+exactly. Added the missing `GLOBAL` markers `g_uiDispatch` (`0x10055A2C`),
+`g_uiApi` (`0x10055A30`) and `g_uiApi2d` (`0x10055A34`), resolving the three
+`<OFFSET>` operands. The row is now 100.00% with an empty diff and left the
+queue. Naming recheck: the canonical decorated symbol
+`??0MAP_2D@@QAE@PAVVAPI@@PAX@Z` confirms
+`__thiscall MAP_2D::MAP_2D(VAPI *, void *)`; no reference DLL string mentions
+the constructor or its parameter names, so the semantic `api`/`cookie` names
+are kept. Measured after a full rebuild: `.text 0x191aa bytes on both sides`;
+reccmp `--nolib` Accuracy **89.28%**, Progress **87.48%**, Implemented
+**97.99% (195 / 199)**; `datacmp` 734 variables, 0 issues; annotations lint
+clean.
+
 ## CMainMap::GetWar functional identity and matching closure (2026-12-25)
 
 REA IDA at `0x10005480` (`0x10005480..0x10005634`, 436 bytes including EH
