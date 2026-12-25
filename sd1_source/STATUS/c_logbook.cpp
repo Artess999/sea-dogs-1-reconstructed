@@ -519,12 +519,9 @@ void __fastcall CLogBook::EditHelpCallback(CEdit *e, CLogBook *Temp)
 {
     try
     {
-        RECT rc;
-        rc.left = e->m_rect.left;
-        rc.top = e->m_rect.top;
-        rc.right = (int)(g_editHelpExtraWidth * g_scaleXBase + e->m_rect.right);
-        rc.bottom = e->m_rect.bottom;
         Temp->m_redraw = 1;
+        RECT rc = e->m_rect;
+        rc.right = (int)(g_editHelpExtraWidth * g_scaleXBase + rc.right);
         BlitRect(Temp->m_canvasSurface, Temp->m_backgroundSurface, &rc, 0, 0, 0);
 
         g_uiFont->m_hasAvg = 1;
@@ -533,9 +530,7 @@ void __fastcall CLogBook::EditHelpCallback(CEdit *e, CLogBook *Temp)
         g_uiFont->m_avgB = 0xB5;
 
         char buffer[1024];
-        int startLine = e->m_topLine;
-        int endLine = e->m_visibleLines + e->m_topLine;
-        for (int i = startLine; i < endLine; ++i)
+        for (int i = e->m_topLine; i < e->m_visibleLines + e->m_topLine; ++i)
         {
             if (i >= e->m_lineCount)
                 continue;
