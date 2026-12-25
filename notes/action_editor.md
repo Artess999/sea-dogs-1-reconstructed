@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (2026-12-23). First pass was committed at
 `501e0ad` (94.94%), second pass at **97.61%**; the current pass is at
-**Accuracy 99.69% / Progress 99.69%**, **43 / 47** rows raw exact, 47 / 47
+**Accuracy 99.69% / Progress 99.69%**, **44 / 47** rows raw exact, 47 / 47
 implemented, all 3 vtables 100%, `datacmp` 285/0, `verexp` empty,
 missed-method audit clean in the module code range.
 
@@ -11,7 +11,7 @@ missed-method audit clean in the module code range.
 | run | value |
 |---|---|
 | `reccmp --nolib` | Accuracy **99.69%**, Progress **99.69%**, Implemented **100.00% (47 / 47)** |
-| exact rows | **43 / 47** rows at 1.0; **3 / 3** vtables at 100.00%; 4 open rows below |
+| exact rows | **44 / 47** rows at 1.0; **3 / 3** vtables at 100.00%; 3 open rows below |
 | `reccmp-datacmp --all --verbose` | **285 variables, 0 issues** |
 | `reccmp-verexp` | empty (exit 0) |
 | `reccmp-vtable` | **3 tables, 100%**: `ACTION_EDITOR` `0x100090c0`, `Entity` `0x100090e4`, `ACTION_IDF` `0x10009110` |
@@ -76,7 +76,7 @@ all 47 module markers match the current PDB (see `reccmp/annotations/ACTION_EDIT
 | 0x10002c70 | 100.00 | `ACTION_EDITOR::BuildStates` |
 | 0x10002e10 | 100.00 | `ACTION_EDITOR::BuildItems` |
 | 0x10002fd0 | 100.00 | `ACTION_EDITOR::BuildDialogs` |
-| 0x100032d0 | 99.40 | `ACTION_EDITOR::BuildQuests` |
+| 0x100032d0 | 100.00 | `ACTION_EDITOR::BuildQuests` |
 | 0x100034f0 | 100.00 | `ACTION_EDITOR::BuildDialogNodes` |
 | 0x100037c0 | 100.00 | `ACTION_EDITOR::BuildDialogLinks` |
 | 0x10003b40 | 100.00 | `ACTION_EDITOR::BuildGoods` |
@@ -318,6 +318,17 @@ returns so VC6 tail-merges that `CloseHandle` with the outer one (skipping
 (`[esp+0x14]`), and `ebx=ReadFile` register roles of the reference; the extra
 `usedSizePtr` local was the reason for the old shrink-wrap and `m_buffer`
 pointer spill.
+
+## Sixth-pass fix (`BuildQuests`)
+
+**`ACTION_EDITOR::BuildQuests` 99.40 -> 100.00**: the only difference was the
+order of the two post-call reloads at the end of the `if (recordName)` block
+(reference `mov ebp,[esp+0x30]` then `mov edi,[esp+0x2c]`; ours reversed).
+Moving `int recordIndex = 0;` to the top of the `if` block and reusing it in
+the `for` header (`for (recordIndex = 0; ...)`) changes the front-end tuple
+order that C2 uses for the edge-copy pass, while the dead declaration
+initializer is eliminated and the machine code stays identical; the row is now
+raw exact at 100.00%.
 
 ## Audit notes
 

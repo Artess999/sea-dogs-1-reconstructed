@@ -694,13 +694,14 @@ void ACTION_EDITOR::BuildQuests()
 
     if ((int)m_used >= 3 && (byte)m_buffer[1] == 0x0F)
     {
+        int recordIndex = 0;
         char questFileName[256];
         strcpy(questFileName, m_buffer + 6);
         strcat(questFileName, ".ql");
         m_quest.SetDirectory(g_questsDir);
         m_quest.Open(questFileName);
         int recordCount = m_quest.ReadHeader();
-        for (int recordIndex = 0; recordIndex < recordCount; ++recordIndex)
+        for (recordIndex = 0; recordIndex < recordCount; ++recordIndex)
         {
             const char *recordName = m_quest.GetRecordName(recordIndex);
             if (recordName)
