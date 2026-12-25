@@ -262,9 +262,7 @@ public:
     SHIP_MATRIX m_matrix;          // +0x084 .. +0x0C3
     byte unk_0C4[0x104 - 0xC4];    // +0x0C4 .. +0x103
     float unk_104[3];              // +0x104 .. +0x10F zeroed by the constructor
-    float m_meshOffsetX;           // +0x110 model mesh offset X
-    float m_meshOffsetY;           // +0x114
-    float m_meshOffsetZ;           // +0x118
+    CVECTOR m_meshOffset;          // +0x110 model mesh offset
     float m_boxX;                  // +0x11C
     float m_boxY;                  // +0x120
     float m_boxZ;                  // +0x124

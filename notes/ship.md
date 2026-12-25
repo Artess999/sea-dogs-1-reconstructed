@@ -2,7 +2,7 @@
 
 Status: **IN PROGRESS** (reccmp closure not reached yet). All **58/58** reccmp
 function rows are implemented/matched at row level (`Implemented 100.00%`);
-reccmp `--nolib` Accuracy/Progress is **85.23%**; `datacmp` **171 variables /
+reccmp `--nolib` Accuracy/Progress is **85.80%**; `datacmp` **171 variables /
 0 issues**; empty `verexp`; all
 **5 vtables 100%**; annotations lint clean and PE missed-method audit clean.
 The target remains IN PROGRESS until reccmp closure. The rows below 100% are
@@ -14,7 +14,7 @@ placeholder comments, no simplified paths).
 
 | run | value |
 |---|---|
-| `reccmp --nolib` | Accuracy **85.23%**, Progress **85.23%**, Implemented **100.00% (58 / 58)** |
+| `reccmp --nolib` | Accuracy **85.80%**, Progress **85.80%**, Implemented **100.00% (58 / 58)** |
 | exact/inspected rows | 40 function rows raw 100% + all 5 vtable rows raw 100% (45 rows total); `SHIP::Sink` is effective 100% (raw 98.42%); exact rows include the Entity/SHIP_BASE stubs, controls lookup, CVECTOR ctor/LengthSq, SHIP_IDF lifecycle/load record/Open, VecDivide, SHIP::Execute, SHIP::f4, `SHIP::IsMode`, PLAYER::UpdateExperienceFor, PLAYER::ApplyDamage, `SHIP::CriticalHit`, Entity/SHIP destructors, CRT `_fopen`/`__fsopen`/`_srand` |
 | `reccmp-datacmp --all --verbose` | **171 variables, 0 issues** (all module strings, mutable globals, BSS buffers and `flt_1001E844[16]`) |
 | `reccmp-verexp` | empty (exit 0) |
@@ -207,7 +207,7 @@ Reverse-engineered layout:
   return (reference callers test `al`), `SHIP_ENTITY::m_min`/`m_max` typed as
   `CVECTOR`, the reference chained `CVECTOR(float)` zeroing order, and the
   reference local-slot order (`multiplier`, `tgt` declared before the entry
-  loop); `LoadDef` second switch case order `55.24%`, `WaveMotion` local
+  loop); `LoadDef` second switch array slots and record/value shape `88.34%`, `WaveMotion` local
   declaration shape `52.77%`, `UpdateSails` branch/texture/loop shape `99.61%`.
 - `annotations/SHIP.cpp` folded markers were remapped to the final PDB
   symbol names above, restoring `Implemented 58/58` and `5/5` vtables 100%.
@@ -224,7 +224,7 @@ as an excuse to omit logic.
 |---|---:|---:|---|
 | 0x10001160 | SHIP::UpdateState | 35.67% | all formulas/calls/fields present; reference expands vector temporaries into a 0x1F0-byte frame and evaluates in a different x87/local order |
 | 0x10001990 | SHIP::WaveMotion | 52.77% | full 11x11 grid/physics; local temp/stack layout and x87 spill order still differ |
-| 0x10001e60 | SHIP::LoadDef | 55.24% | all record types/branches/events/fields present; inlined IDF/entity locals and register layout differ |
+| 0x10001e60 | SHIP::LoadDef | 88.34% | all record types/branches/events/fields present; remaining diff is stack-slot rotation (player vs assignedCount/entryIndex), case-202 register allocation (sailBase/firstTex), shared-tail placement, and the literal `.def` display name |
 | 0x10002c20 | SHIP_FindDelimiter | 45.45% | semantics complete; reference uses a pointer-mutating single-exit match loop, our clean structured loops differ in branch/local shape |
 | 0x10002dd0 | SHIP_PATH::ResolveIni | 53.38% | full substitution/INI loop/copy logic present; reference spills `this` and uses a different key-copy register/branch layout |
 | 0x10002fd0 | SHIP_IDF::`scalar deleting destructor' | 37.50% | body matches destructor semantics, but VC6 emits a call to out-of-line `~SHIP_IDF` (100%) instead of duplicating it; inline header destructor made this row 100% but eliminated the standalone destructor row and altered `SHIP::~SHIP`, so out-of-line is kept |

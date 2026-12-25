@@ -1079,7 +1079,7 @@ int SHIP::LoadDef()
 
     strcpy(m_formatBuffer, g_strResourceDescDirectory);
     strcat(m_formatBuffer, player->m_ship.m_model);
-    strcat(m_formatBuffer, g_strDefExtension);
+    strcat(m_formatBuffer, ".def");
 
     HANDLE file = CreateFileA(m_formatBuffer, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (file == (HANDLE)-1)
@@ -1088,7 +1088,7 @@ int SHIP::LoadDef()
         throw g_defErrorBuffer;
     }
 
-    DWORD bytesRead = 0;
+    DWORD bytesRead;
     ReadFile(file, &m_entryCount, 4u, &bytesRead, 0);
     m_cannonId = -1;
     if (m_entries)
@@ -1098,16 +1098,16 @@ int SHIP::LoadDef()
     if (!m_entries)
         return 0;
 
-    int recordCount = m_entryCount;
-    SHIP_DEF_RECORD *records = (SHIP_DEF_RECORD *)malloc(sizeof(SHIP_DEF_RECORD) * recordCount);
+    SHIP_DEF_RECORD *records = (SHIP_DEF_RECORD *)malloc(sizeof(SHIP_DEF_RECORD) * m_entryCount);
     if (!records)
         return 0;
 
-    ReadFile(file, records, sizeof(SHIP_DEF_RECORD) * recordCount, &bytesRead, 0);
-    if (bytesRead != (DWORD)(sizeof(SHIP_DEF_RECORD) * recordCount))
+    ReadFile(file, records, sizeof(SHIP_DEF_RECORD) * m_entryCount, &bytesRead, 0);
+    if (bytesRead != (DWORD)(sizeof(SHIP_DEF_RECORD) * m_entryCount))
         return 0;
     CloseHandle(file);
 
+    int recordCount = m_entryCount;
     for (int recordIndex = 0; recordIndex < recordCount; ++recordIndex)
     {
         int parent = records[recordIndex].m_parent;
@@ -1179,41 +1179,50 @@ int SHIP::LoadDef()
                                 rec->m_values[5].f);
         }
 
-        SHIP_ENTRY *entry = &m_entries[defRecordIndex];
         if (!typeName)
         {
-            entry->m_entityId = -1;
+            m_entries[defRecordIndex].m_entityId = -1;
             continue;
         }
 
-        entry->m_type = rec->m_type;
-        entry->m_subtype = rec->m_subtype;
+        m_entries[defRecordIndex].m_type = rec->m_type;
+        m_entries[defRecordIndex].m_subtype = rec->m_subtype;
 
-        SHIP_DEF_VALUE linkValues[6];
-        linkValues[0].d = rec->m_values[0].d;
-        linkValues[1].d = rec->m_values[1].d;
-        linkValues[2].d = rec->m_values[2].d;
-        linkValues[3].d = rec->m_values[3].d;
-        linkValues[4].d = rec->m_values[4].d;
-        linkValues[5].d = rec->m_values[5].d;
+        SHIP_DEF_VALUE linkPos[3];
+        SHIP_DEF_VALUE linkAxis[3];
+        linkPos[0].d = rec->m_values[0].d;
+        linkPos[1].d = rec->m_values[1].d;
+        linkPos[2].d = rec->m_values[2].d;
+        linkAxis[0].d = rec->m_values[3].d;
+        linkAxis[1].d = rec->m_values[4].d;
+        linkAxis[2].d = rec->m_values[5].d;
 
-        SHIP_ENTITY *entity = 0;
-        if (rec->m_type == 203)
+        if (rec->m_type != 203)
         {
-            if (m_cannonId >= 0)
+            dword spawnedId =
+                m_api->CreateEntityDefault(typeName, m_entries[defRecordIndex].m_level + m_levelOffset + 1, 0);
+            m_entries[defRecordIndex].m_entityId = (int)spawnedId;
+            SHIP_ENTITY *createdEntity = (SHIP_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
+            if (createdEntity)
+                createdEntity->m_player = (dword)m_player;
+        }
+        else
+        {
+            if (m_cannonId < 0)
             {
-                entry->m_entityId = -1;
+                dword spawnedId =
+                    m_api->CreateEntityDefault(typeName, m_entries[defRecordIndex].m_level + m_levelOffset + 1, 0);
+                m_cannonId = (int)spawnedId;
+                m_entries[defRecordIndex].m_entityId = (int)spawnedId;
             }
             else
             {
-                dword spawnedId = m_api->CreateEntityDefault(typeName, entry->m_level + m_levelOffset + 1, 0);
-                m_cannonId = (int)spawnedId;
-                entry->m_entityId = (int)spawnedId;
+                m_entries[defRecordIndex].m_entityId = -1;
             }
 
-            entity = (SHIP_ENTITY *)m_api->GetEntity((dword)entry->m_entityId);
-            if (entity)
-                entity->m_player = (dword)player;
+            SHIP_ENTITY *cannonEntity = (SHIP_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
+            if (cannonEntity)
+                cannonEntity->m_player = (dword)m_player;
 
             int cannonType = 0;
             if (player->m_ship.m_goods[0] < 0)
@@ -1223,113 +1232,102 @@ int SHIP::LoadDef()
             player->GetStat(1);
 
             m_api->Send_Message(0x0E, (dword)m_cannonId, m_id, g_strCannonLinkEventFormat, rec->m_subtype, 12,
-                                &linkValues[0].f, 12, &linkValues[3].f, cannonType, 0.3f, 1.0f);
-            linkValues[0].d = 0;
-            linkValues[1].d = 0;
-            linkValues[2].d = 0;
-            linkValues[3].d = 0;
-            linkValues[4].d = 0;
-            linkValues[5].d = 0;
+                                &linkPos[0].f, 12, &linkAxis[0].f, cannonType, 0.3f, 1.0f);
+            linkPos[0].d = 0;
+            linkAxis[0].d = 0;
+            linkPos[1].d = 0;
+            linkAxis[1].d = 0;
+            linkPos[2].d = 0;
+            linkAxis[2].d = 0;
 
-            m_api->Send_Message(0x7EC, (dword)entry->m_entityId, 0, g_strFormatSlice,
+            m_api->Send_Message(0x7EC, (dword)m_entries[defRecordIndex].m_entityId, 0, g_strFormatSlice,
                                 (dword)(strlen(player->m_ship.m_ammoName) + 1), player->m_ship.m_ammoName);
         }
-        else
-        {
-            dword spawnedId = m_api->CreateEntityDefault(typeName, entry->m_level + m_levelOffset + 1, 0);
-            entry->m_entityId = (int)spawnedId;
-            entity = (SHIP_ENTITY *)m_api->GetEntity((dword)entry->m_entityId);
-            if (entity)
-                entity->m_player = (dword)player;
-        }
 
-        if (entry->m_entityId < 0)
+        if (m_entries[defRecordIndex].m_entityId < 0)
             continue;
 
-        entry->m_hitCount = 0;
-        entity = (SHIP_ENTITY *)m_api->GetEntity((dword)entry->m_entityId);
-        if (entity)
+        m_entries[defRecordIndex].m_hitCount = 0;
+        SHIP_ENTITY *spawnedEntity = (SHIP_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
+        if (spawnedEntity)
         {
-            entity->m_destX = linkValues[0].f;
-            entity->m_destY = linkValues[1].f;
-            entity->m_destZ = linkValues[2].f;
-            entity->m_destAxisX = linkValues[3].f;
-            entity->m_destAxisY = linkValues[4].f;
-            entity->m_destAxisZ = linkValues[5].f;
+            spawnedEntity->m_destX = linkPos[0].f;
+            spawnedEntity->m_destY = linkPos[1].f;
+            spawnedEntity->m_destZ = linkPos[2].f;
+            spawnedEntity->m_destAxisX = linkAxis[0].f;
+            spawnedEntity->m_destAxisY = linkAxis[1].f;
+            spawnedEntity->m_destAxisZ = linkAxis[2].f;
         }
 
+        SHIP_ENTITY *entity;
         switch (rec->m_type)
         {
             case 203:
+                entity = (SHIP_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
                 if (entity)
                 {
                     entity->m_flags |= 1;
                     entity->m_meshHandle = 0xFFFFFFFF;
                     entity->m_radius = m_renderService->GetBounds(0xFFFFFFFF, &entity->m_max.x, &entity->m_min.x);
-                    entity->unk_128 = 0;
-                    entity->unk_12C = 0;
-                    entity->unk_130 = 0;
+                    memset(&entity->unk_128, 0, 3 * sizeof(dword));
                 }
                 break;
 
             case 206:
+                entity = (SHIP_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
                 if (entity)
                 {
                     entity->m_meshHandle = m_api->LoadResourceByName(1, rec->m_name);
                     entity->m_flags = 27;
                     entity->m_radius =
                         m_renderService->GetBounds(entity->m_meshHandle, &entity->m_max.x, &entity->m_min.x);
-                    entity->unk_128 = 0;
-                    entity->unk_12C = 0;
-                    entity->unk_130 = 0;
-                    m_modelId = entry->m_entityId;
+                    memset(&entity->unk_128, 0, 3 * sizeof(dword));
+                    m_modelId = m_entries[defRecordIndex].m_entityId;
                 }
                 if (player->m_profile.m_isPlayer == 1)
                 {
                     m_api->SetWatcher(1, m_id, 2);
                     m_state.m_flags = 1;
-                    dword cameraId = m_api->FindEntityByName(g_strCameraFollowEntity, 0);
-                    m_api->Send_Message(2026, cameraId, m_id, g_strFormatLong2, 1, (dword)m_modelId);
+                    m_api->Send_Message(2026, m_api->FindEntityByName(g_strCameraFollowEntity, 0), m_id,
+                                        g_strFormatLong2, 1, (dword)m_modelId);
                 }
                 break;
 
             case 200:
             case 201:
+                entity = (SHIP_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
                 if (entity)
                 {
                     entity->m_meshHandle = m_api->LoadResourceByName(1, rec->m_name);
-                    entity->m_flags = (rec->m_subtype == 0xDC || rec->m_subtype == 0xE0) ? 0x812u : 0x81Au;
+                    entity->m_flags = 0x812;
+                    if (rec->m_subtype != 0xDC && rec->m_subtype != 0xE0)
+                        entity->m_flags = 0x81A;
                     if (m_alphablenderHandle >= 0)
                     {
                         ALPHABLENDER_ITEM_API *alphaBlender = (ALPHABLENDER_ITEM_API *)m_api->Send_Message(
                             0x10002, (dword)m_alphablenderHandle, m_id, (char *)"l", (dword)m_alphablenderData);
-                        if (alphaBlender)
+                        alphaBlender->Load(entity->m_meshHandle);
+                        if (alphaBlender->GetCount())
                         {
-                            alphaBlender->Load(entity->m_meshHandle);
-                            if (alphaBlender->GetCount())
-                            {
-                                alphaBlender->SetMatrix((ALPHABLENDER_MATRIX *)&entity->m_matrix);
-                                alphaBlender->ComputeBounds();
-                            }
+                            alphaBlender->SetMatrix((ALPHABLENDER_MATRIX *)&entity->m_matrix);
+                            alphaBlender->ComputeBounds();
                         }
                     }
                     entity->m_radius =
                         m_renderService->GetBounds(entity->m_meshHandle, &entity->m_max.x, &entity->m_min.x);
-                    entity->unk_128 = 0;
-                    entity->unk_12C = 0;
-                    entity->unk_130 = 0;
+                    memset(&entity->unk_128, 0, 3 * sizeof(dword));
                 }
                 break;
 
             case 202:
                 player->m_rig.m_maxRig++;
+                entity = (SHIP_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
                 if (entity)
                 {
-                    const char *sailBase;
-                    if (rec->m_subtype == 6 && m_player && m_player->m_profile.m_rankNum > 4)
-                        sailBase = m_idf.GetField(m_player->m_profile.m_nation, g_strFieldEmbSail);
-                    else
-                        sailBase = m_idf.GetField(m_player->m_profile.m_nation, g_strFieldSail_0);
+                    const char *sailBase = m_idf.GetField(
+                        player->m_profile.m_nation,
+                        (rec->m_subtype == 6 && m_player && m_player->m_profile.m_rankNum > 4) ? g_strFieldEmbSail
+                                                                                               : g_strFieldSail_0);
                     if (!sailBase)
                         sailBase = g_strSailBaseFallback;
 
@@ -1347,6 +1345,7 @@ int SHIP::LoadDef()
                 break;
 
             case 204:
+                entity = (SHIP_ENTITY *)m_api->GetEntity((dword)m_entries[defRecordIndex].m_entityId);
                 if (entity)
                 {
                     const char *flagField = m_idf.GetField(player->m_profile.m_nation, g_strFieldFlag_0);
@@ -1376,9 +1375,7 @@ int SHIP::LoadDef()
             m_boxX = (float)fabs(entity->m_min.x) + entity->m_max.x;
             m_boxY = (float)fabs(entity->m_min.y) + entity->m_max.y;
             m_boxZ = (float)fabs(entity->m_min.z) + entity->m_max.z;
-            m_meshOffsetX = entity->m_destX;
-            m_meshOffsetY = entity->m_destY;
-            m_meshOffsetZ = entity->m_destZ;
+            m_meshOffset = SHIP_VECTOR_FROM_FLOATS(entity->m_destX, entity->m_destY, entity->m_destZ);
             m_radius = entity->m_radius;
 
             dword damageDefIndex = entity->m_damageIndex + 1;
@@ -1387,7 +1384,7 @@ int SHIP::LoadDef()
             if (damageEntity)
             {
                 damageEntity->m_ownerEntityId = entity->m_entityId;
-                damageEntity->m_player = (dword)player;
+                damageEntity->m_player = (dword)m_player;
             }
             m_api->Send_Message(0x0E, (dword)m_damageHandle, m_id, (char *)0);
 
@@ -1407,13 +1404,12 @@ int SHIP::LoadDef()
 
     for (int entryIndex = 0; entryIndex < m_entryCount; ++entryIndex)
     {
-        SHIP_ENTRY *entry = &m_entries[entryIndex];
-        SHIP_ENTITY *entity = (SHIP_ENTITY *)m_api->GetEntity((dword)entry->m_entityId);
+        SHIP_ENTITY *entity = (SHIP_ENTITY *)m_api->GetEntity((dword)m_entries[entryIndex].m_entityId);
         if (entity)
         {
             entity->m_player = (dword)m_player;
             entity->m_ownerShipId = m_id;
-            int ownerIndex = entry->m_ownerIndex;
+            int ownerIndex = m_entries[entryIndex].m_ownerIndex;
             if (ownerIndex == 0)
                 m_api->LinkEntity(entity->m_entityId, m_id);
             else
@@ -1430,9 +1426,8 @@ int SHIP::LoadDef()
 
     for (int flagEntryIndex = 0; flagEntryIndex < m_entryCount; ++flagEntryIndex)
     {
-        SHIP_ENTRY *entry = &m_entries[flagEntryIndex];
-        if (entry->m_type == 204)
-            m_api->Send_Message(13, (dword)entry->m_entityId, m_id, g_strCommandB_1, 90);
+        if (m_entries[flagEntryIndex].m_type == 204)
+            m_api->Send_Message(13, (dword)m_entries[flagEntryIndex].m_entityId, m_id, g_strCommandB_1, 90);
     }
 
     return 1;

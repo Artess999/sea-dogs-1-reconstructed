@@ -2354,9 +2354,9 @@ void SHIP::OnWave(float value)
 
                 for (int vertexIndex = 0; vertexIndex < vertexCount; ++vertexIndex)
                 {
-                    float lx = meshVertices[vertexIndex].x + m_meshOffsetX;
-                    float ly = meshVertices[vertexIndex].y + m_meshOffsetY;
-                    float lz = meshVertices[vertexIndex].z + m_meshOffsetZ;
+                    float lx = meshVertices[vertexIndex].x + m_meshOffset.x;
+                    float ly = meshVertices[vertexIndex].y + m_meshOffset.y;
+                    float lz = meshVertices[vertexIndex].z + m_meshOffset.z;
 
                     if (hitRecordCount <= 0)
                         continue;
