@@ -360,7 +360,7 @@ public:
     dword m_recordCount;      // +0x004
     dword unk_08;             // +0x008
     dword unk_rec0;           // +0x00C
-    dword m_recLength;        // +0x010
+    int m_recLength;          // +0x010
     void *m_recData;          // +0x014
     char m_recName[0x40];     // +0x018 .. +0x057
     char m_recCommand[0x40];  // +0x058 .. +0x097
@@ -371,7 +371,7 @@ public:
     char m_fullPath[260];     // +0x324
     int m_isOpen;             // +0x428
     void *m_buffer;           // +0x42C
-    dword m_bufferCap;        // +0x430
+    int m_bufferCap;          // +0x430
 };
 
 // ---------------------------------------------------------------------------

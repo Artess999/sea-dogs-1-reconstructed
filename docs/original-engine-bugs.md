@@ -150,3 +150,20 @@ Full analysis, reproduction and candidate fix: [`fountain-alpha-state-bug.md`](f
   `notes/ISLAND.md` (`LoadContext` closure).
 - Reconstruction status: preserved verbatim (`!m_flags & 1`) to match the
   reference byte-for-byte.
+
+### 10. `CORE_SCRIPT::LoadRecordAt` leaks the record-file handle when the index is not found (`CORE`, `0x1000ea80`)
+
+- Source: `sd1_source/CORE/d_player.cpp`, `CORE_SCRIPT::LoadRecordAt`.
+- The function opens the script file a second time with `CreateFileA` and scans
+  records in a `for (current = 0; current < header[1]; ++current)` loop.  If
+  `index` does not match any record, the loop exhausts and falls into the inline
+  `return 0` epilogue at `0x1000ebb9` without closing the handle; the
+  `CloseHandle(f)` block at `0x1000ec68` is reached only from the `ReadFile`
+  and `malloc` failure branches.
+- Evidence: REA IDA/Ghidra ASM at `0x1000ea80` (second `CreateFileA` result in
+  `ebp`, loop back-edge `jl 0x1000eb7b`, loop-exhaustion epilogue
+  `0x1000ebb9..0x1000ebc5` with no `CloseHandle`, shared close block
+  `0x1000ec68..0x1000ec6f`), pseudocode `1000EA80.c`; `notes/core.md`
+  (`CORE_SCRIPT::LoadRecordAt` functional identity).
+- Reconstruction status: preserved verbatim to match `ref/` (the `for` loop
+  falls into return 0 without `CloseHandle`; failure branches close `f`).

@@ -25,9 +25,9 @@
   `annotations_lint.py --strict` exits 0.
 - Final reccmp (`--nolib`):
   - **Implemented 100.00% (114 / 114)**
-  - **Accuracy 91.31% / Progress 91.31%**
-  - **83 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
-- `build_debug_vc6.py --target CORE`: `.text 0x14fda` bytes on both sides.
+  - **Accuracy 91.74% / Progress 91.74%**
+  - **84 / 114 function rows at matching 1.0**; CLI prints 6 functions aligned (5.26%).
+- `build_debug_vc6.py --target CORE`: `.text 0x1500a` bytes on both sides.
 - `reccmp-datacmp --target CORE --all --verbose`: **462 variables MATCH,
   0 issues**.  `reccmp-verexp`: empty.  `reccmp-vtable`: **7 vtables,
   100% match** (ACTION, Entity, LCORE, DIALOG, IDF, DATE, PLAYER).
@@ -206,7 +206,6 @@ or handlers.
 | 0x1000c810 | `LCORE::UpdateLoadingScreen` | 44.23 | Reference loop/handling restored and 12-byte append matches; compiler loop/register roles and buffer frame (0x200 vs 0x208) differ |
 | 0x10006960 | `LCORE::LoadCharacterFiles` | 46.15 | File/loader branches match; frame 0x258 vs ref 0x254 and register/local spill roles differ; reference array-address guards removed |
 | 0x1000d270 | `CORE_DIALOG::SetState` | 47.91 | Logic matches; nested loop layout, local `linkName` and register roles differ |
-| 0x1000ea80 | `CORE_SCRIPT::LoadRecordAt` | 50.47 | File/record loop and `rec[67]` local frame layout differ; same reads/seek/target logic |
 | 0x1000c000 | `CORE_CompressFile` | 96.48 | RLE loops, frame and registers match; four independent load/push/xor pairs schedule in opposite order (compiler list-scheduler tie) |
 | 0x1000dd70 | `CORE_IDF::GetField` | 55.10 | Loop/name-pointer register roles and stack spill layout differ; logic and field offset verified |
 | 0x10008f00 | `LCORE::AdvanceStoryLine` | 97.39 | `name[260]`, split bounds/`m_isOpen` early-return checks, clamp-before-advance branch layout and try/catch/return shape match; remaining residue is the clamp assignment order (`cur = count - 1; m_currentRecord = cur;` stores `cur` before `m_currentRecord` in our build) and the following `LoadRecord` receiver (`mov ecx, [ebx+esi*4+0x338]` vs reference `mov ecx, edx`), 3 instruction slots net; behavior matches |
@@ -1389,3 +1388,33 @@ frame, branches and behavior match. Naming recheck: canonical symbol
 `int __stdcall CORE_CompressFile(const char *, const char *)`; no reference
 string anchors parameter or local names, so `lpFileName`, `outName`, `h`,
 `size`, `buf`, `got`, `litCount`, `run`, `pos`, `k`, `p`, `j` stay.
+
+## CORE_SCRIPT::LoadRecordAt functional identity and naming recheck (2026-12-25)
+
+REA IDA/Ghidra at `0x1000EA80` (510 bytes, frame `0x124`) confirms the complete
+body: `m_isOpen` (`+0x428`) gate, local `header[3]` null guard, initial
+`wsprintfA` with `g_scriptRecordPathFormat` (`"%s\\%s"`), `CreateFileA`,
+12-byte header `ReadFile`/failure `CloseHandle`, `header[1] > 0` guard, second
+`wsprintfA` with the distinct `g_pathJoinFormatAlt2` string, `CreateFileA`,
+`SetFilePointer(12)`, count-prechecked `for (current = 0; current <
+header[1]; ++current)` loop: record `ReadFile(saveData, 0x10C)` with failure
+`CloseHandle`+return 0, `current == index` record copy (`rep movsd` 0x43 dwords),
+signed `m_recLength > m_bufferCap` growth (`free`+`malloc`, `m_bufferCap =
+m_recLength`), payload `ReadFile` with separate `read` count, `m_recData =
+m_buffer`/`m_currentRecord = index`/`CloseHandle`/return 1, otherwise
+`SetFilePointer(saveData[1], 1)` and loop increment.  Source fixes that
+reproduce the reference exactly: `int header[3]` (signed `header[1]` compares),
+`int m_recLength`/`m_bufferCap` in `CORE_SCRIPT` (signed `jle` growth test),
+separate `bytesRead` (header read) and `read` (record/payload reads), local
+array guard `if (!header)`, explicit `CloseHandle(f); return 0;` on loop/payload
+failures (shared out-of-line close block), the `for` loop with precheck and
+bottom `inc/cmp/jl` (no duplicated `ReadFile` tail), and the second format
+string `g_pathJoinFormatAlt2`.  Row is now 100.00% (`0x1000EA80`; CORE
+Accuracy/Progress 91.74%, 84 / 114 function rows at 1.0).  Naming recheck: the
+canonical decorated symbol `?LoadRecordAt@CORE_SCRIPT@@QAEHH@Z` confirms
+`BOOL __thiscall CORE_SCRIPT::LoadRecordAt(int)`; no reference DLL/trace string
+mentions the method or its parameters, so the semantic `index`, `header`,
+`read`, `bytesRead`, `h`, `f`, `saveData`, `current` names stay.  The reference
+leaks the second handle when `index` is not found (loop exhausts into an inline
+return-0 epilogue that skips `CloseHandle`); the matched source preserves that
+behaviour (`docs/original-engine-bugs.md` entry 10).

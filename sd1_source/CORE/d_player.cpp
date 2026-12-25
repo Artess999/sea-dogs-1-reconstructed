@@ -469,33 +469,37 @@ BOOL CORE_SCRIPT::LoadRecordAt(int index)
 {
     if (!m_isOpen)
         return 0;
+    int header[3];
+    if (!header)
+        return 0;
+    DWORD read;
+    HANDLE h;
     wsprintfA(m_fullPath, g_scriptRecordPathFormat, m_basePath, m_fileName);
-    HANDLE h = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+    h = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
     if (h == (HANDLE)-1)
         return 0;
-    dword header[3];
-    DWORD read;
-    if (!ReadFile(h, header, 0x0Cu, &read, 0))
+    DWORD bytesRead;
+    if (!ReadFile(h, header, 0x0Cu, &bytesRead, 0))
     {
         CloseHandle(h);
         return 0;
     }
     CloseHandle(h);
-    int count = header[1];
-    if (count <= 0)
-        return 0;
-
-    wsprintfA(m_fullPath, g_scriptRecordPathFormat, m_basePath, m_fileName);
-    HANDLE f = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
-    if (f == (HANDLE)-1)
-        return 0;
-    SetFilePointer(f, 12, 0, 0);
+    if (header[1] > 0)
     {
+        wsprintfA(m_fullPath, g_pathJoinFormatAlt2, m_basePath, m_fileName);
+        HANDLE f = CreateFileA(m_fullPath, 0x80000000u, 1u, 0, 3u, 0x80u, 0);
+        if (f == (HANDLE)-1)
+            return 0;
+        SetFilePointer(f, 12, 0, 0);
         dword saveData[67];
-        DWORD got;
-        int current = 0;
-        while (ReadFile(f, saveData, 0x10Cu, &got, 0))
+        for (int current = 0; current < header[1]; ++current)
         {
+            if (!ReadFile(f, saveData, 0x10Cu, &read, 0))
+            {
+                CloseHandle(f);
+                return 0;
+            }
             if (current == index)
             {
                 memcpy(&unk_rec0, saveData, 0x10C);
@@ -503,26 +507,28 @@ BOOL CORE_SCRIPT::LoadRecordAt(int index)
                 {
                     if (m_buffer)
                         free(m_buffer);
-                    dword cap = m_recLength;
                     m_buffer = 0;
-                    m_bufferCap = cap;
-                    m_buffer = malloc(cap);
+                    m_bufferCap = m_recLength;
+                    m_buffer = malloc(m_recLength);
                     if (!m_buffer)
-                        break;
+                    {
+                        CloseHandle(f);
+                        return 0;
+                    }
                 }
-                if (!ReadFile(f, m_buffer, m_recLength, &got, 0))
-                    break;
+                if (!ReadFile(f, m_buffer, m_recLength, &read, 0))
+                {
+                    CloseHandle(f);
+                    return 0;
+                }
                 m_recData = m_buffer;
                 m_currentRecord = index;
                 CloseHandle(f);
                 return 1;
             }
             SetFilePointer(f, saveData[1], 0, 1);
-            if (++current >= count)
-                break;
         }
     }
-    CloseHandle(f);
     return 0;
 }
 
