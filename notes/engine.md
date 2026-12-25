@@ -938,13 +938,6 @@ differences are compiler tie-breaks and implementation-detail residues.
   `ENGINE_FONT_MANAGER::DrawText` (15.18%), `0x414cc0` `LAYER::UpdateCamera`
   (16.81%), `0x4066c0` `CollisionWorld::TestObject` (16.88%), `0x40b940`
   `ENGINE::BlendRawSprite` (17.96%), and factored helper layout.
-- **`0x421f90` `ENGINE_SERVER::GetCoreVisual` (57.14%)**: the return value
-  is now behaviourally exact (`&core->m_baseApi`, the 95-slot `VAPI` at
-  `LAYER+0x0C`; it previously returned `&core->m_coreApi`, a 45-slot
-  interface, so `CORE::LoadInterface`'s `AddCamera` virtual call read past
-  the vtable and faulted). The row residue is block layout only: the
-  reference places `jne +3; ret 4; add eax, 0xc; ret 4` at the tail, while
-  our build emits the zero-return block at the tail.
 - **Folded VTABLE symbols are build-order sensitive**: the annotation
   markers above must use the exact PDB-selected names. A rebuild after source
   or link-order changes should re-dump the PDB and re-check the folded
@@ -1539,3 +1532,21 @@ differences are compiler tie-breaks and implementation-detail residues.
   parameter, so the semantic `config` name remains.
 - Report: Accuracy/Progress **84.97%** for `ENGINE`, Implemented **541/541**,
   `.text` parity `0x2b15a`.
+
+## ENGINE_SERVER::GetCoreVisual (2026-12-25)
+
+- `ENGINE_SERVER::GetCoreVisual` (`0x421F90`) is raised from 57.14% to
+  **100.00%**. REA (`ref/rea/ida/ENGINE/asm/421F90.asm`) shows the handle
+  validation is exactly `GetCoreIndex`'s checks plus the `handle == -1` visual
+  shortcut (`&g_apiBaseCon`). The original source called `GetCoreIndex(handle)`
+  and checked the returned index; VC6 `/Ob2` inlines it and produces the
+  reference block layout (`jl` to the final core block, shared fail `xor
+  eax,eax; ret 4`, then `test eax,eax; jnz; ret 4; add eax,0Ch; ret 4`).
+  Calling `GetCoreIndex` from `GetCoreVisual` reproduces the reference
+  instruction-for-instruction.
+- Naming recheck: no reference string contains `GetCoreVisual`, `m_baseApi` or
+  `g_apiBaseCon`; the canonical symbol
+  `?GetCoreVisual@ENGINE_SERVER@@QAEPAXH@Z` confirms the `void *` return and
+  `int` parameter, and `handle`/`index`/`core` remain semantic names.
+- Report: Accuracy/Progress **85.05%** for `ENGINE`, Implemented **541/541**,
+  `.text` parity `0x2b16a`.

@@ -1834,12 +1834,8 @@ void *ENGINE_SERVER::GetCoreVisual(int handle)
 {
     if (handle == -1)
         return &g_apiBaseCon;
-    if (m_coreCount <= 0)
-        return 0;
-    if (handle < 0 || handle >= 1024)
-        return 0;
-    int index = m_coreIndexMap[handle];
-    if (index < 0 || index >= 1024)
+    int index = GetCoreIndex(handle);
+    if (index < 0)
         return 0;
     LAYER *core = m_cores[index];
     if (!core)
